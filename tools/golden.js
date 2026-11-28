@@ -1,7 +1,7 @@
-/* Prüfstand: lädt die Module aus RD (Standard /home/claude/re), setzt den Zufall fest und hasht
-   Kampagnen-Zustände, Schlachtverläufe und die HTML-Ausgabe. Aufruf: node golden.js [> datei] */
+/* Prüfstand: lädt die Module aus RD (Standard: src/), setzt den Zufall fest und hasht
+   Kampagnen-Zustände, Schlachtverläufe und die HTML-Ausgabe. Aufruf: node tools/golden.js > vorher.txt, umbauen, erneut aufrufen und vergleichen (diff). RD = Quellordner */
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
-const RD = process.env.RD || '/home/claude/re';
+const RD = process.env.RD || path.join(__dirname, '..', 'src');
 const order = JSON.parse(fs.readFileSync(path.join(RD, 'order.json'), 'utf8'));
 const game = order.map(f => fs.readFileSync(path.join(RD, 'js', f), 'utf8')).join('\n');
 const stub = `let __s=12345;Math.random=()=>((__s=(Math.imul(__s,1103515245)+12345)>>>0)/4294967296);
