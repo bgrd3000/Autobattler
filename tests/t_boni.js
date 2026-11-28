@@ -1,32 +1,13 @@
 const click=(a,v)=>CLICK({target:{closest:()=>({dataset:{a,v}})}});
 const chk=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
 click('restart');click('fac','zw');click('autoD');
-// Boni-Werte
-const b=bonus({e:9,k:6,t:3,a:9,s:6});
-chk(b.arm===3&&b.sp.includes('e'),'Eisen III: +3 Rüstung und Gehärteter Stahl');
-chk(b.vis===16,'Kristall II: +16 Sicht');
-chk(b.towers===1&&b.eye===3&&b.silver===2,'Türme, Auge, Silber-Stufen');
-// Türme und Augen
-S.col={t:6,a:9};syncPieces(true);
-chk(S.pieces.filter(p=>p.k==='twr').length===2&&S.pieces.filter(p=>p.k==='eye').length===2,'2 Türme, 2 Augen');
-/* Feldstücke stehen bei seitlichen Karten im gedrehten Rahmen – dort prüfen */
-chk(withFrame(S.map,()=>S.pieces.filter(p=>p.k==='twr').every(p=>p.y>=ZY)),'Türme in der Aufstellungszone');
-const tw=S.pieces.find(p=>p.k==='twr');movePiece(tw,20,10);chk(withFrame(S.map,()=>tw.y>=ZY),'Turm nicht in Feindeshälfte verschiebbar');
-// Silberschatz: ohne Silber kein Söldner, ab Stufe III Söldner und Bestechung
-S.col={s:0};click('go','deploy');click('autoP');chk(!mySide().merc&&!mySide().bribe,'ohne Silber kein Söldner, keine Bestechung');
-S.col={s:9};chk(mySide().merc&&mySide().bribe,'Silber III: Söldner und Bestechung');
-S.col={s:9,t:3,a:3,e:9,k:6};
-const n0=S.enemy.length,pw=u=>stats(u).hp*stats(u).atk,cand=S.enemy.filter(u=>!U[u.t].king&&!U[u.t].cre),wk=Math.min(...cand.map(pw));click('fight');
-chk(cand.some(u=>U[u.t].n===S.bribed&&pw(u)===wk),'Bestechung trifft das schwächste Regiment');
-chk(!!S.merc&&!!S.bribed,'Söldner '+S.merc+', bestochen: '+S.bribed);
-chk(S.frames[0].us.some(o=>o.t==='TWR'&&o.side===0),'Turm kämpft mit');
-chk(S.eyes[0].length===1&&S.eyes[0][0].r===15,'Auge Radius 15 (Arkan I)');
-chk(S.res&&S.res.out,'Schlacht endet: '+S.res.out);
-// Turm schießt
-{const T=mk('TWR','');T.pos={x:40,y:100};const K=S.units.find(isK)||mk('KNG','');K.pos={x:40,y:125};
- const e=mk('zHB','');e.ord='halt';e.b.hp=999;e.pos={x:40,y:75};const K2=mk('KNG','');K2.pos={x:40,y:5};
- const m2=mk('zHB','');m2.ord='halt';m2.b.hp=999;m2.pos={x:70,y:120};const z=simulate([K,T,m2],[K2,e],false,null,null,{map:mkMap(0),w:'klar'});
- const shots=z.frames.flatMap(f=>f.ev||[]).filter(ev=>ev.k==='shot'&&ev.n==='TWR').length;chk(shots>0,'Turm schießt auf Feind in Reichweite ('+shots+' Schüsse)');}
+// Sammelboni sind entfernt: keine Stufen, Türme, Augen, Söldner, Bestechung
+chk(typeof bonus==='undefined'&&typeof SETS==='undefined'&&typeof syncPieces==='undefined'&&!U.TWR,'Sammelboni, Feldstücke und Wachturm entfernt');
+S.col={s:9,t:9,a:9,e:9,k:9};click('go','deploy');click('autoP');
+{const m=mySide();chk(m.us.length===fielded().length&&!m.merc&&!m.bribe&&!m.eyes&&Object.keys(m.b).join()==='kHp','Seite: nur aufgestellte Regimenter, Bonus nur fürs Lager');
+ chk(!S.units.some(u=>u.pos&&(U[u.t].meta||[]).includes('recon'))?!hasRecon():true,'viele Steine einer Sorte geben keine Aufklärung mehr');}
+click('fight');chk(S.res&&S.res.out,'Schlacht endet: '+S.res.out);
+chk(!/Sammelbon|Silberschatz|Wachturm|Elementarbund/.test($('rules').innerHTML),'Regeln ohne Sammelboni');
 // Alchemie: gleiches Rezept für alle Völker, Ergebnis Wesen/Charakter/Gegenstand/Talisman
 {const kU=Object.keys(ALC).find(k=>ALC[k].u),kI=Object.keys(ALC).find(k=>ALC[k].it&&k.length===3),stOf=k=>[...k].map(e=>({type:'st',k:e.toUpperCase(),q:1}));
 for (const F of ['zw','he','or','ba','de']) {
@@ -110,7 +91,7 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
  chk(fmOf('hPL')==='skirm'&&fmOf('bRB')==='skirm','Plänkler');
  chk(fmOf('oSB')==='horde'&&fmOf('bPL')==='horde','Horde');
  chk(fmOf('bSM')==='tight'&&fmOf('hBG')==='line','Schildwall, Linie');
- let bad=0;for(const t in U){const B=U[t];if(B.king||B.cre||B.twr||isSingle(t))continue;for(const n of [1,3,7,10,23,45,100]){const F=formOf(t,n),seen=new Set();for(let i=0;i<n;i++){const [x,y]=fmSlot(F.fm,i,n,F.f,F.rk),k=x.toFixed(2)+','+y.toFixed(2);if(x<0||y<0||x>F.f||y>F.rk||seen.has(k))bad++;seen.add(k)}}}
+ let bad=0;for(const t in U){const B=U[t];if(B.king||B.cre||isSingle(t))continue;for(const n of [1,3,7,10,23,45,100]){const F=formOf(t,n),seen=new Set();for(let i=0;i<n;i++){const [x,y]=fmSlot(F.fm,i,n,F.f,F.rk),k=x.toFixed(2)+','+y.toFixed(2);if(x<0||y<0||x>F.f||y>F.rk||seen.has(k))bad++;seen.add(k)}}}
  chk(bad===0,'Formationsplätze gültig ('+bad+' Fehler)');
  chk(formOf('hGK',38,4).fm==='line','in der Marschkolonne (Furt) keine Sonderform');}
 // Befehlsführung: Rollen, Befehlsradius, Speere von vorn
@@ -177,7 +158,3 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
  chk(z.out&&ax(0)<45&&ax(1)>75&&GW===120,'Schlacht seitlich: eigene links ('+ax(0).toFixed(0)+'), Gegner rechts ('+ax(1).toFixed(0)+')');
  const fa=z.frames[0].us.find(u=>u.side===0&&!U[u.t].king).fa;chk(Math.abs(Math.cos(fa))>0.7&&Math.cos(fa)>0,'Blickrichtung nach rechts ('+fa.toFixed(2)+')');
  click('restart');click('fac','or');click('autoD');S.map.v=4;S.units.forEach(u=>u.pos=null);place(S.units.filter(isK),0,S.map);click('go','deploy');click('autoP');click('fight');chk(S.phase==='battle'&&S.frames.length>5&&GW===120,'Feldzug-Schlacht seitlich läuft');}
-// Türme bei normalen und seitlichen Karten (seitlich: im gedrehten Rahmen)
-let bad=0;for(let i=0;i<30;i++){click('restart');click('fac','zw');for(const lat of [0,4]){S.map.v=(S.map.v&3)|lat;S.col={t:6,a:9};syncPieces(true);
-const ok1=withFrame(S.map,()=>S.pieces.filter(p=>p.k==='twr').every(p=>p.y>=ZY));const tw=S.pieces.find(p=>p.k==='twr');movePiece(tw,20,10);const ok2=withFrame(S.map,()=>tw.y>=ZY);if(!ok1||!ok2)bad++;}}
-chk(bad===0,'Türme auf beiden Kartenarten '+bad);

@@ -383,7 +383,7 @@ const GM_ART = {
     g.shadowBlur = 0;
   }
 };
-/* Gestalt eines Einzelmodells (Wachtürme und Unbekanntes: Golem) */
+/* Gestalt eines Einzelmodells (Unbekanntes: Golem) */
 const gmArch = t => (GM_ART[U[t].ic] ? U[t].ic : U[t].cls === 'fly' ? 'wing' : 'golem');
 /* Elementfarbe: aus dem Element des Modells, sonst aus dem Rezeptschlüssel des Wesens */
 function gmColor(o) {

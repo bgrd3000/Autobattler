@@ -385,34 +385,7 @@ h1 {
   padding: 4px 10px;
   font-size: 14px;
 }
-.setl {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 6px;
-  margin-top: 6px;
-}
-.setl div {
-  border: 1px solid var(--ln);
-  border-radius: 7px;
-  padding: 6px 8px;
-  font-size: 13.5px;
-  color: var(--mut);
-  opacity: 0.7;
-}
-.setl div.on {
-  opacity: 1;
-  border-color: var(--br);
-  background: #d2a24f14;
-}
-.setl small {
-  display: block;
-  font-size: 12.5px;
-  line-height: 1.25;
-  margin-top: 2px;
-}
-.setl b {
-  color: var(--ink);
-}
+
 .mor {
   display: flex;
   flex-wrap: wrap;
@@ -577,14 +550,7 @@ h1 {
 .radar b {
   color: var(--ink);
 }
-.coll {
-  margin-top: 8px;
-  font-size: 13.5px;
-  color: var(--mut);
-}
-.coll b {
-  color: var(--ink);
-}
+
 .opts {
   display: flex;
   flex-wrap: wrap;
@@ -1171,7 +1137,7 @@ div.urow {
   width: auto;
   max-width: none;
 }
-#draftP, #resP, #armyP, .bwrap, #collP, #facP {
+#draftP, #resP, #armyP, .bwrap, #facP {
   display: none;
 }
 [data-st='fac'] #facP {
@@ -1189,13 +1155,13 @@ div.urow {
   opacity: 0.8;
   line-height: 1.35;
 }
-[data-st='draft'] #draftP, [data-st='draft'] #resP, [data-st='draft'] #collP {
+[data-st='draft'] #draftP, [data-st='draft'] #resP {
   display: block;
 }
 [data-st='draft'] #opts, [data-st='draft'] #selinfo {
   display: none;
 }
-[data-st='build'] #resP, [data-st='build'] #armyP, [data-st='build'] #collP {
+[data-st='build'] #resP, [data-st='build'] #armyP {
   display: flex;
 }
 [data-st='deploy'] .bwrap, [data-st='deploy'] #armyP {
@@ -1576,7 +1542,7 @@ div.urow {
   outline: 2px dashed #e0505a;
   outline-offset: 1px;
 }
-/* Draft: Sammelboni-Leiste und Rezept-Chips */
+/* Draft: Rezept-Chips */
 .sbh {
   margin: 10px 0 4px;
   font-size: 15px;
@@ -1585,64 +1551,7 @@ div.urow {
   font: 400 12px sans-serif;
   color: var(--mut);
 }
-.sbs {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 5px;
-  margin-bottom: 10px;
-}
-.sb {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 4px;
-  align-items: center;
-  border: 1px solid var(--ln);
-  border-radius: 8px;
-  padding: 4px 6px;
-  font-size: 12.5px;
-  line-height: 1.2;
-  min-width: 0;
-}
-.sb .sbt {
-  font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.sb .dot {
-  margin-right: 4px;
-}
-.sb .sbn {
-  font-weight: 700;
-  color: var(--ink);
-}
-.sb .sbb {
-  grid-column: 1 / -1;
-  display: block;
-  height: 4px;
-  margin: 3px 0 2px;
-  border-radius: 2px;
-  background: #ffffff14;
-  overflow: hidden;
-}
-.sb .sbb span {
-  display: block;
-  height: 100%;
-  background: var(--br);
-}
-.sb small {
-  grid-column: 1 / -1;
-  color: var(--mut);
-  font-size: 11px;
-  line-height: 1.2;
-}
-.sb.on {
-  border-color: var(--br);
-  background: #d2a24f1a;
-}
-.sb.near {
-  border-color: #6fcf6a;
-}
+
 .rc {
   border: 1px solid var(--ln);
   border-radius: 6px;
@@ -1694,16 +1603,7 @@ div.urow {
   color: #bfeebb;
   font-weight: 600;
 }
-.sb small.s3, .setl small.s3 {
-  color: #b9a36a;
-}
-.sb small.s3.on, .setl small.s3.on {
-  color: #f2c64c;
-  font-weight: 700;
-}
-.sbl.s3 b {
-  color: #f2c64c;
-}
+
 /* Leiste unter dem Feld */
 .fbar {
   display: none;
@@ -1761,18 +1661,256 @@ div.urow {
 .rep {
   display: none;
 }
+/* Ergebnis- und Strategie-Fenster: abgedunkelter Hintergrund, Karte in der Mitte, innen scrollbar */
 .rep.on {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: fixed;
   inset: 0;
   z-index: 50;
-  overflow-y: auto;
-  background: var(--bg, #1d0b0e);
-  padding: 12px;
+  background: #000000a8;
+  padding: 10px;
 }
-.repin {
-  max-width: 720px;
-  margin: 0 auto;
+.repin,
+.smin {
+  width: min(680px, 100%);
+  max-height: calc(100dvh - 20px);
+  overflow-y: auto;
+  background: var(--pn);
+  border: 2px solid var(--br);
+  border-radius: 14px;
+  padding: 12px 14px 0;
+  box-shadow: 0 14px 40px #000c;
+  animation: repIn 0.25s ease-out;
+}
+.smin {
+  padding-bottom: 12px;
+}
+@keyframes repIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .repin,
+  .smin {
+    animation: none;
+  }
+}
+.repin h2,
+.smin h2 {
+  margin: 0;
+}
+.repin.win h2 {
+  color: var(--br);
+  font-size: 30px;
+}
+.repin.loss h2 {
+  color: #e98a7a;
+  font-size: 30px;
+}
+.rwhy {
+  margin: 2px 0 10px;
+  color: var(--mut);
+}
+.rwhy b {
+  color: var(--ink);
+}
+.rsum {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.rsum > div,
+.aw {
+  border: 1px solid var(--ln);
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: #00000026;
+  font-size: 13px;
+}
+.rsum small,
+.aw small {
+  display: block;
+  color: var(--mut);
+  font-size: 11px;
+}
+.rsum b {
+  font-size: 17px;
+}
+.rsum em {
+  display: block;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--mut);
+}
+.aws {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.aw {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  column-gap: 6px;
+  align-items: center;
+  border-color: #d2a24f80;
+}
+.aw small {
+  grid-column: 1 / -1;
+  color: var(--br);
+  font-weight: 700;
+}
+.aw .ti {
+  grid-row: span 2;
+}
+.aw .ti svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+.aw b,
+.aw em {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aw em {
+  white-space: normal;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--mut);
+}
+.rfoe summary {
+  cursor: pointer;
+  font-weight: 700;
+  margin: 4px 0 8px;
+}
+.rfoot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding: 10px 0 12px;
+  background: linear-gradient(#3a1b2000, var(--pn) 30%);
+}
+/* Befehlsleiste beim Aufstellen (über der Karte) */
+.cmdb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.cmdb:empty {
+  display: none;
+}
+.btn.cmd {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 5px 12px 5px 8px;
+  line-height: 1.15;
+}
+.btn.cmd svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+.btn.cmd small {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mut);
+}
+.btn.cmd.set {
+  border-color: var(--br);
+}
+.btn.cmd.off {
+  opacity: 0.6;
+}
+/* „todo“: hier ist noch etwas zu tun – leuchtet, bis es erledigt ist */
+.btn.cmd.todo {
+  border-color: #f2c64c;
+  background: #f2c64c22;
+  animation: todoP 1.6s ease-in-out infinite;
+}
+.btn.cmd.todo small {
+  color: #f2c64c;
+}
+@keyframes todoP {
+  50% {
+    box-shadow: 0 0 0 3px #f2c64c55, 0 0 14px #f2c64c66;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn.cmd.todo {
+    animation: none;
+    box-shadow: 0 0 0 2px #f2c64c66;
+  }
+}
+/* Strategie-Karten im Fenster */
+.scards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+.scard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--ln);
+  background: #00000026;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+.scard:hover:not(:disabled) {
+  border-color: var(--br);
+}
+.scard.on {
+  border: 2px solid var(--br);
+  background: #d2a24f1f;
+}
+.scard:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.scard .sh {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.scard .sh svg {
+  width: 20px;
+  height: 20px;
+}
+.scard .sh small {
+  font-size: 11px;
+  color: var(--mut);
+  border: 1px solid var(--ln);
+  border-radius: 6px;
+  padding: 0 5px;
+}
+.scard .sh small.cur {
+  color: var(--br);
+  border-color: var(--br);
+}
+.scard .sd {
+  font-size: 13px;
+}
+.scard .sv {
+  font-size: 11px;
+  color: var(--mut);
 }
 .reph {
   display: flex;
@@ -1953,30 +2091,7 @@ div.urow {
   fill: #000;
 }
 /* Aufstellbares: Wachtürme und Arkane Augen */
-.ptwr rect, .ptwr path {
-  fill: #6b6258;
-  stroke: #2a241e;
-  stroke-width: 0.3;
-}
-.peyr {
-  fill: #b98cff1a;
-  stroke: #c9a7ff;
-  stroke-width: 0.35;
-  stroke-dasharray: 1.2 0.9;
-}
-.peyo {
-  fill: #f4eaff;
-  stroke: #6a3fb5;
-  stroke-width: 0.35;
-}
-.peyp {
-  fill: #6a3fb5;
-}
-.psel {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 0.4;
-}
+
 /* Magie sichtbar: Schein in Elementfarbe,Aura-Ringe,Marken in der Armeeliste */
 .tk.mag .bk, .tk.mag:not(.blk) .tin {
   box-shadow:
@@ -2566,7 +2681,7 @@ h1 {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-/* Menü (Armee im Detail,Rezeptbuch,Sammelboni,Bestenliste,Regeln) als eigenes Fenster */
+/* Menü (Armee im Detail,Rezeptbuch,Bestenliste,Regeln) als eigenes Fenster */
 .menu {
   display: none;
 }
@@ -2673,18 +2788,14 @@ body.menuOn {
 .pki.open {
   grid-column: 1 / -1;
 }
-.radar summary, .sbd summary, .chd summary {
+.radar summary, .chd summary {
   cursor: pointer;
   color: var(--br);
   font-size: 13px;
   font-weight: 700;
   padding: 3px 0;
 }
-.sbd summary span {
-  font-weight: 400;
-  color: var(--mut);
-  font-size: 11.5px;
-}
+
 .radar {
   margin-top: 8px;
   padding: 8px 10px;
@@ -3381,21 +3492,7 @@ body.lobbyOn {
   padding-left: 22px;
 }
 /* Silberschatz-Hinweis beim Aufstellen */
-.silv {
-  flex-basis: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 7px 10px;
-  border: 1px solid #c9ced699;
-  border-radius: 9px;
-  background: #c9ced614;
-  font-size: 12.5px;
-  line-height: 1.35;
-}
-.silv > b {
-  color: #dfe3ea;
-}
+
 /* Feldzug einrichten */
 .cfg {
   margin: 0 0 8px;
@@ -4057,9 +4154,41 @@ body.typing .navb, body.typing #acts {
 .eslot.on small {
   color: var(--ink);
 }
-.echip.rare {
-  border-style: dashed;
-  border-color: #f2c64c99;
+/* seltene Element-Steine: überall goldener Rahmen mit Schein; im Draft zusätzlich ein Schild „✦ selten“ */
+.echip.rare,
+.gem.rare,
+.pki.rare {
+  border-color: #f2c64c;
+  box-shadow: 0 0 0 1px #f2c64c, 0 0 12px #f2c64c66;
+}
+.pki.rare {
+  position: relative;
+  padding-bottom: 30px;
+  background: linear-gradient(135deg, #f2c64c22, transparent 60%);
+  animation: rareglow 2.4s ease-in-out infinite;
+}
+.rarem {
+  position: absolute;
+  bottom: 6px;
+  right: 8px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: #f2c64c;
+  color: #3a2a08;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+@keyframes rareglow {
+  50% {
+    box-shadow: 0 0 0 1px #f2c64c, 0 0 20px #f2c64caa;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pki.rare {
+    animation: none;
+  }
 }
 .echip:disabled, .cbt .btn:disabled {
   opacity: 0.45;
@@ -4595,4 +4724,45 @@ body.typing .navb, body.typing #acts {
   .tutp.min {
     left: auto;
   }
+}
+
+/* Tross beim Aufstellen: eine Zeile je Heeresvorteil */
+.tross {
+  width: 100%;
+  border: 1px solid var(--ln, #5a2a30);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 6px;
+}
+.tross p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--mut);
+}
+.tross p b {
+  color: var(--br);
+  font-size: 14px;
+}
+.trs {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  gap: 8px;
+  align-items: start;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.trs svg {
+  width: 20px;
+  height: 20px;
+}
+.trs small {
+  color: var(--mut);
+}
+.trs .trn {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.trs.l2 b, .trs.l3 b {
+  color: var(--br);
 }

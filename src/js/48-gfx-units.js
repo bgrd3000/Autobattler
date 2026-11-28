@@ -114,6 +114,9 @@ function gfxModels(o, deg, ms, seen) {
     m.sz = sz;
     m.big = big;
     m.ghost = !!o.ghost;
+    /* Spuren (38-gfx-tracks): nur ein Teil der Modelle, Feuerwesen hinterlassen Brandspuren */
+    if (m.tk === undefined) m.tk = Math.random() < TRK.per / n ? trkKind(o.t, o.ghost) : null;
+    m.tf = /f/.test(U[o.t].el || '');
     m.side = side;
     m.w = w;
     m.ac = o.ac || 'h';
@@ -219,6 +222,7 @@ function guTick() {
     if (!calm) m.ph += step * (m.big ? 1.6 : 3.2);
     /* Reiter und Tiere wirbeln beim Laufen Staub auf */
     if (m.big && step > 0.05) gfxStepDust(m.x, m.y, m.sz);
+    if (moving && m.tk) gfxTrack(m, dx, dy, step);
     /* Flucht: Blick in Laufrichtung statt zum Feind */
     let rot = m.r;
     if (m.fl && moving) m.hd = Math.atan2(dy, dx) + Math.PI / 2;

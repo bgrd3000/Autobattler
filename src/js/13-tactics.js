@@ -1,4 +1,4 @@
-/* Autobattler · Formationen der Regimenter, Feldlager-Boni (META), Formationen und Strategien des Generals, Aufklärung */
+/* Autobattler · Formationen der Regimenter, Tross (META: Heeresvorteile mit Stufen), Formationen und Strategien des Generals, Aufklärung */
 /* Formationen: fest im Einheitenprofil (fmOf), keine Wahl im Spiel – wie im Tabletop steht jede Truppe in ihrer Ordnung */
 const FM = {
   line: { n: 'Linie', d: 'Gewöhnliche Schlachtreihe in Gliedern.' },
@@ -28,25 +28,38 @@ const FM = {
 };
 /* Tempo je Formation */
 const FMSPD = { tight: 0.7, square: 0.6 };
+/* Tross: Vorteile fürs ganze Heer. Jedes aufgestellte Regiment bringt seinen Vorteil mit; gleiche Vorteile sammeln sich:
+   1 / 3 / 5 Regimenter (TROSS_LV) = Stufe I / II / III. t = Wirkung je Stufe.
+   VORERST ABGESCHALTET (TROSS.on = false): keine Wirkung, keine Anzeige, kein Regel- und Tutorialtext.
+   Zum Wiedereinschalten TROSS.on auf true setzen – alles Übrige ist vorhanden und getestet.
+   Neuer Vorteil: hier eintragen, Einheiten zuordnen (11-units), Wirkung über trossLv(M, k) abfragen. */
+const TROSS = { on: false },
+  TROSS_LV = [1, 3, 5];
 const META = {
-  loot: { n: 'Plünderer', d: 'Nach jedem Sieg 1 zufälliger Rohstoff ins Lager.' },
-  drill: { n: 'Drill', d: 'Jeder Verlust kostet ein Drittel weniger Moral.' },
-  recon: { n: 'Aufklärung', d: 'Auch ohne Spione siehst du die vorderste Linie des Gegners.' },
-  escort: { n: 'Geleitschutz', d: '+5 Moral zu Beginn jeder Schlacht – die Reiter sichern den Tross.' },
-  hunt: { n: 'Jagd', d: 'Nach jedem Sieg 1 Leder ins Lager.' },
-  siege: { n: 'Belagerungsgerät', d: 'Reißt vor jeder Schlacht 1 gegnerische Schanze ein.' },
-  morale: { n: 'Zuversicht', d: '+10 Moral zu Beginn jeder Schlacht.' },
-  scent: {
-    n: 'Spürnase',
-    d: 'Versteckte Gegner (Wald, Dorf, Kornfeld) bemerkt dein Heer aus doppelter Entfernung; vor der Schlacht siehst du die vorderste Linie des Gegners.'
+  loot: { n: 'Plünderer', ic: 'b-coin', t: ['1 zufälliger Rohstoff', '2 zufällige Rohstoffe', '3 zufällige Rohstoffe'], d: 'Beute nach jedem Sieg.' },
+  hunt: { n: 'Jagd', ic: 'u-arrows', t: ['1 Leder', '2 Leder', '3 Leder'], d: 'Leder nach jedem Sieg.' },
+  drill: { n: 'Drill', ic: 'b-lines', t: ['20 % weniger', '33 % weniger', '45 % weniger'], d: 'Verluste kosten weniger Armee-Moral.' },
+  morale: { n: 'Zuversicht', ic: 'b-flag', t: ['+5 Moral', '+10 Moral', '+15 Moral'], d: 'Höhere Armee-Moral zu Beginn der Schlacht.' },
+  camp: { n: 'Lagerwache', ic: 'b-camp', t: ['Lager +8 LP', 'Lager +16 LP', 'Lager +24 LP'], d: 'Dein Lager hält mehr aus.' },
+  recon: {
+    n: 'Aufklärung',
+    ic: 'b-eye',
+    t: ['vorderste Linie des Gegners sichtbar', 'ganzes gegnerisches Heer sichtbar', 'ganzes Heer sichtbar, dein Heer kennt die Stellungen von Beginn an'],
+    d: 'Vor der Schlacht siehst du den Gegner („Gegner zeigen“).'
   },
-  weather: { n: 'Wetterkunde', d: 'Einmal je Schlacht das Wetter neu bestimmen (Knopf beim Aufstellen).' },
-  camp: { n: 'Lagerwache', d: 'Dein Lager hat +10 LP in jeder Schlacht.' },
-  spy: { n: 'Späher-Netz', d: 'Vor der Schlacht siehst du das ganze gegnerische Heer und seine Strategie.' },
-  fort1: { n: 'Pioniere', d: '1 Schanze gratis vor jeder Schlacht (selbst platzieren).' },
-  burn: { n: 'Brandrodung', d: 'Vor jeder Schlacht brennt 1 Wald im Feindgebiet nieder.' },
-  grove: { n: 'Hain', d: 'Vor jeder Schlacht wächst 1 Wald in deinem Gebiet.' }
+  scent: { n: 'Spürnase', ic: 'u-wolf', t: ['aus 1,5-facher Entfernung', 'aus doppelter Entfernung', 'aus 2,5-facher Entfernung'], d: 'Versteckte Gegner (Wald, Dorf, Kornfeld) werden früher bemerkt.' },
+  siege: { n: 'Belagerungsgerät', ic: 'u-cannon', t: ['1 Schanze', '2 Schanzen', '3 Schanzen'], d: 'Reißt vor der Schlacht gegnerische Schanzen ein.' },
+  fort1: { n: 'Pioniere', ic: 'b-grid', t: ['1 Schanze', '2 Schanzen', '3 Schanzen'], d: 'Gratis-Schanzen vor deiner Front.' },
+  weather: { n: 'Wetterkunde', ic: 'u-star', t: ['1-mal', '2-mal', '3-mal'], d: 'Wetter beim Aufstellen neu bestimmen (nicht im Mehrspieler).' },
+  burn: { n: 'Brandrodung', ic: 'u-torch', t: ['1 Wald', '2 Wälder', '3 Wälder'], d: 'Vor der Schlacht brennt Wald im Feindgebiet nieder.' },
+  grove: { n: 'Hain', ic: 'u-leafstaff', t: ['1 Wald', '2 Wälder', '3 Wälder'], d: 'Vor der Schlacht wächst Wald in deinem Gebiet.' }
 };
+/* Aufklärer (Einheiten mit dem Vorteil „Aufklärung“) dürfen SCOUT_Y Schritt vor dem Aufstellungsstreifen stehen.
+   Gilt unabhängig vom abgeschalteten Tross. zoneY = vorderste erlaubte Linie (Mitte der Einheit kommt F.d / 2 dahinter). */
+const SCOUT_Y = 15,
+  isScout = t => !!U[t] && !U[t].king && (U[t].meta || []).includes('recon'),
+  zoneY = t => (U[t].king ? ZC : isScout(t) ? ZY - SCOUT_Y : ZY);
+/* Vorteile eines Heeres: { Vorteil: [Namen der Regimenter, die ihn bringen] } */
 const actMeta = units => {
   const M = {};
   units.forEach(u => {
@@ -57,6 +70,10 @@ const actMeta = units => {
   });
   return M;
 };
+/* Stufe 0–3 eines Vorteils und Zahl der Regimenter bis zur nächsten Stufe */
+const trossN = (M, k) => (TROSS.on && M && Array.isArray(M[k]) ? M[k].length : 0),
+  trossLv = (M, k) => TROSS_LV.filter(x => trossN(M, k) >= x).length,
+  trossTxt = k => `${META[k].d} ${META[k].t.map((x, i) => 'I'.repeat(i + 1) + ': ' + x).join(' · ')}`;
 /* Strategien des Generals – nach historischen Vorbildern. place = Aufstellung (formPos), lv = nötige Stufe des Generals.
    Die Strategie bestimmt, welche Aufgaben der General im Kampf verteilt (22-command.js). */
 const STRAT = {
@@ -129,8 +146,8 @@ const fieldMeta = () => actMeta(S.units.filter(u => u.pos)),
   genRes = () => !genOnField() && genLv(S.units, S.chr || []) > 0,
   genResTxt = () =>
     `Dein ${genName(S.fac)} steht mit seinem Regiment in der Reserve – stell es auf, sonst gilt er als abwesend.`,
-  /* Aufklärung vor der Schlacht: Silberschatz Stufe 1 (Späher) oder Späher-Netz zeigen das ganze gegnerische Heer,
-     Aufklärer (recon) und Spürnasen (scent) nur seine vorderste Linie */
-  hasSpy = () => lvl(S.col, 's') >= 1 || !!fieldMeta().spy,
-  hasRecon = () => hasSpy() || !!fieldMeta().recon || !!fieldMeta().scent,
-  fullView = () => hasSpy();
+  /* Aufklärung vor der Schlacht (Tross): Stufe I zeigt die vorderste Linie, ab II das ganze Heer,
+     III gibt dem eigenen Heer zusätzlich die gegnerischen Stellungen von Beginn an (know) */
+  reconLv = () => trossLv(fieldMeta(), 'recon'),
+  hasRecon = () => reconLv() >= 1,
+  fullView = () => reconLv() >= 2;

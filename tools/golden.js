@@ -1,12 +1,12 @@
-/* Prüfstand: lädt die Module aus RD (Standard: src/), setzt den Zufall fest und hasht
-   Kampagnen-Zustände, Schlachtverläufe und die HTML-Ausgabe. Aufruf: node tools/golden.js > vorher.txt, umbauen, erneut aufrufen und vergleichen (diff). RD = Quellordner */
+/* Prüfstand: lädt die Module aus RD (Standard /home/claude/re), setzt den Zufall fest und hasht
+   Kampagnen-Zustände, Schlachtverläufe und die HTML-Ausgabe. Aufruf: node golden.js [> datei] */
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
-const RD = process.env.RD || path.join(__dirname, '..', 'src');
+const RD = process.env.RD || '/home/claude/re';
 const order = JSON.parse(fs.readFileSync(path.join(RD, 'order.json'), 'utf8'));
 const game = order.map(f => fs.readFileSync(path.join(RD, 'js', f), 'utf8')).join('\n');
 const stub = `let __s=12345;Math.random=()=>((__s=(Math.imul(__s,1103515245)+12345)>>>0)/4294967296);
 const mkEl=()=>({addEventListener(){},getBoundingClientRect(){return{left:0,top:0,width:80,height:100}},innerHTML:'',textContent:'',hidden:false,style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},appendChild(){},append(){},remove(){},setAttribute(){},querySelector(){return mkEl()},querySelectorAll(){return[]},animate(){},offsetWidth:0});
-const els={};var CLICK;globalThis.document={getElementById:id=>els[id]||(els[id]=mkEl()),createElement:mkEl,createElementNS:mkEl,addEventListener:(t,f)=>{if(t==='click')CLICK=f}};
+const els={};var CLICK;globalThis.document={currentScript:{src:'test'},getElementById:id=>els[id]||(els[id]=mkEl()),createElement:mkEl,createElementNS:mkEl,addEventListener:(t,f)=>{if(t==='click')CLICK=f}};
 globalThis.setInterval=()=>0;globalThis.clearInterval=()=>0;globalThis.setTimeout=()=>0;globalThis.performance={now:()=>0};`;
 const test = `
 const H=x=>__h(JSON.stringify(x,(k,v)=>typeof v==='number'?Math.round(v*1000)/1000:v));

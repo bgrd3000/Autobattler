@@ -32,7 +32,7 @@ const CMDR = { 3: 30, 2: 20, 1: 15 },
 const isHunter = u => !!U[u.t].hunt && ['beast', 'cav', 'fly'].includes(U[u.t].cls),
   alone = (o, us) =>
     !us.some(
-      a => a !== o && a.side === o.side && a.hp > 0 && !U[a.t].king && !U[a.t].twr && dist(a, o) <= 20
+      a => a !== o && a.side === o.side && a.hp > 0 && !U[a.t].king && dist(a, o) <= 20
     );
 function preyScore(u, f, us) {
   let s = dist(u, f);
@@ -54,7 +54,7 @@ function lurkPt(u, g) {
   /* einmal gewählt, bleibt der Lauerplatz 5 s stehen – sonst pendelt die Reiterei mit jeder Bewegung des Ziels */
   if (u.lkP && CTX.t < u.lkT && u.lkG === (g && g.id)) return arrive(u, u.lkP, 4);
   const own = (CTX.us || []).filter(
-      o => o.side === u.side && o.hp > 0 && !U[o.t].king && !U[o.t].twr && o !== u
+      o => o.side === u.side && o.hp > 0 && !U[o.t].king && o !== u
     ),
     fy = own.length ? own.reduce((a, o) => a + o.y, 0) / own.length : u.y,
     back = u.side ? -8 : 8,
@@ -136,7 +136,7 @@ const hasGeneral = (us, s) => commanders(us, s).some(c => c.gen);
 const powerOf = o => o.hp * (o.atk + 0.5 * (o.arm || 0));
 function cmdInit(us) {
   CTX.cmd = [0, 1].map(s => {
-    const own = us.filter(o => o.side === s && !U[o.t].king && !U[o.t].twr),
+    const own = us.filter(o => o.side === s && !U[o.t].king),
       cx = own.reduce((a, o) => a + o.x, 0) / (own.length || 1);
     own.forEach(o => (o.wing = o.x < cx - 8 ? 'L' : o.x > cx + 8 ? 'R' : 'C'));
     const cms = commanders(us, s);
@@ -154,7 +154,7 @@ function cmdInit(us) {
 }
 /* aktuelle Stärke einer Seite im Verhältnis zum Beginn (für „Zermürben“) */
 const strengthOf = (us, s) =>
-  us.filter(o => o.side === s && o.hp > 0 && !U[o.t].king && !U[o.t].twr).reduce((a, o) => a + o.hp, 0) /
+  us.filter(o => o.side === s && o.hp > 0 && !U[o.t].king).reduce((a, o) => a + o.hp, 0) /
   CTX.cmd[s].str0;
 
 /* jede Runde: neue Feinde gesichtet → nach kurzer Bedenkzeit neuer Plan; sonst alle 6 s nachsteuern */
@@ -184,8 +184,8 @@ function commandTick(us, ev) {
 function plan(us, s, ev) {
   const cms = commanders(us, s),
     V = CTX.V[s],
-    foes = us.filter(o => o.hp > 0 && o.side !== s && V.has(o.id) && !U[o.t].king && !U[o.t].twr),
-    own = us.filter(o => o.hp > 0 && o.side === s && !U[o.t].king && !U[o.t].twr && !o.flee);
+    foes = us.filter(o => o.hp > 0 && o.side !== s && V.has(o.id) && !U[o.t].king),
+    own = us.filter(o => o.hp > 0 && o.side === s && !U[o.t].king && !o.flee);
   if (!foes.length) return;
   const by = r => foes.filter(f => roleOf(f) === r),
     eRng = [...by('shoot'), ...by('siege'), ...by('skir')],
@@ -296,7 +296,7 @@ function arrive(u, p, a) {
 const meleeKind = k => k === 'line' || k === 'stoss' || k === 'wall' || k === 'pike' || k === 'mon';
 /* eigene Front: wie weit die Nahkämpfer im Schnitt vorgerückt sind (y; Seite 0 rückt nach oben vor) */
 function frontY(s, us) {
-  const m = us.filter(o => o.side === s && o.hp > 0 && !U[o.t].king && !U[o.t].twr && meleeKind(kindOf(o)));
+  const m = us.filter(o => o.side === s && o.hp > 0 && !U[o.t].king && meleeKind(kindOf(o)));
   if (!m.length) return null;
   const ys = m.map(o => o.y).sort((a, b) => (s ? b - a : a - b));
   return (
@@ -309,11 +309,11 @@ const behind = (u, y, d, us) => {
   if (f == null) return y;
   return u.side ? Math.min(y, f - d) : Math.max(y, f + d);
 };
-const live = (L, u) => L.filter(o => o.hp > 0 && o.side !== u.side && !U[o.t].king && !U[o.t].twr);
+const live = (L, u) => L.filter(o => o.hp > 0 && o.side !== u.side && !U[o.t].king);
 /* Zielwahl nach Typ (aus sichtbaren Feinden) */
 function kindTarget(u, foes, us) {
   const k = kindOf(u),
-    F = foes.filter(o => !U[o.t].king && !U[o.t].twr),
+    F = foes.filter(o => !U[o.t].king),
     noFlee = F.filter(o => !o.flee),
     near = L => L.slice().sort((a, b) => dist(u, a) - dist(u, b))[0],
     best = (L, f) => L.slice().sort((a, b) => f(a) - f(b))[0];
@@ -359,7 +359,7 @@ function kindTarget(u, foes, us) {
 function kindGoal(u, g, foesA) {
   const k = kindOf(u),
     us = CTX.us || [],
-    al = us.filter(o => o.side === u.side && o.hp > 0 && o !== u && !U[o.t].king && !U[o.t].twr),
+    al = us.filter(o => o.side === u.side && o.hp > 0 && o !== u && !U[o.t].king),
     melee = live(foesA, u).filter(o => !isRanged(o.t) && !U[o.t].nomelee),
     th = melee.filter(o => !o.flee).sort((a, b) => gapAB(u, a) - gapAB(u, b))[0],
     toCamp = d => {
@@ -436,7 +436,7 @@ function kindGoal(u, g, foesA) {
 /* Umfassung möglich? Das Regiment steht seitlich über das Ende der feindlichen Linie hinaus */
 function outflank(u, foesA) {
   const e = foesA.filter(
-    o => o.hp > 0 && !U[o.t].king && !U[o.t].twr && !o.flee && !isRanged(o.t) && dist(u, o) < 70
+    o => o.hp > 0 && !U[o.t].king && !o.flee && !isRanged(o.t) && dist(u, o) < 70
   );
   if (e.length < 2) return null;
   const L = e.reduce((a, o) => (o.x - o.r * 0.5 < a.x - a.r * 0.5 ? o : a)),
@@ -496,7 +496,7 @@ function taskGoal(u, foesA) {
   u.lurk = false;
   if (T.k === 'prey') {
     /* Beute alle 2 s neu wählen; frische Blöcke nicht anrennen, sondern lauern */
-    const vis = foesA.filter(o => !U[o.t].king && !U[o.t].twr && CTX.V[u.side].has(o.id));
+    const vis = foesA.filter(o => !U[o.t].king && CTX.V[u.side].has(o.id));
     if (CTX.t >= (u.pT || 0) && vis.length) {
       T.tid = bestPrey(u, vis, CTX.us || []).id;
       u.pT = CTX.t + 2;

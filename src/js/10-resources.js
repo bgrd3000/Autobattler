@@ -1,4 +1,4 @@
-/* Autobattler · Rohstoffe, Güteklassen, Elemente, Sammelboni, Füttern */
+/* Autobattler · Rohstoffe, Güteklassen, Elemente, Füttern */
 const RES = {
   e: { n: 'Eisen', c: '#9aa0a8', w: 22, v: 1 },
   h: { n: 'Holz', c: '#5d9d5f', w: 14, v: 1 },
@@ -18,7 +18,7 @@ const RES = {
   B: { n: 'Luft', c: '#dff3ff', v: 2, el: 'b' },
   R: { n: 'Erde', c: '#c08a4f', v: 2, el: 'r' },
   D: { n: 'Dunkelheit', c: '#8a6bb8', v: 2, el: 'd' },
-  /* seltene Element-Steine: im Schnitt einer je Draft am Tisch, wirken über die Alchemie (15-alchemy.js) */
+  /* seltene Element-Steine: etwa einer je vier bis fünf Drafts (RAREP, 30-state.js), wirken über die Alchemie (15-alchemy.js) */
   L: { n: 'Licht', c: '#ffe27a', v: 3, el: 'l' },
   Z: { n: 'Blitz', c: '#b8a7ff', v: 3, el: 'z' },
   Y: { n: 'Leben', c: '#6fdc7a', v: 3, el: 'y' },
@@ -30,7 +30,7 @@ const RES = {
   A: { n: 'Blut', c: '#c2303e', v: 3, el: 'a' }
 };
 const RK = ['e', 'h', 'l', 'o', 'n', 't', 'p', 'k', 'a', 'u', 'c', 's'],
-  ESK = ['F', 'I', 'B', 'R', 'D'] /* Grundsteine: Wesen, Sammelbund */,
+  ESK = ['F', 'I', 'B', 'R', 'D'] /* Grundsteine: Wesen */,
   ESR = ['L', 'Z', 'Y', 'X', 'G', 'T', 'V', 'C', 'A'] /* seltene Steine */;
 const GRN = {
     e: ['Bronze', 'Eisen', 'Stahl'],
@@ -128,74 +128,3 @@ const FEED = {
     A: { atk: 1, hp: 4 }
   },
   FN = { hp: 'LP', atk: 'Angriff', arm: 'Rüstung', ini: 'Initiative', dark: 'Dunkel (Furcht und Tarnung)' };
-/* Stufe 3 (9 Steine) gibt zusätzlich eine besondere Wirkung (SP3) */
-const SP3 = {
-  e: ['Gehärteter Stahl', 'Rüstungsdurchschlag (Musketen, Kanonen) wirkt gegen dich nur halb'],
-  h: ['Waldvolk', 'Wald bremst deine Einheiten nicht mehr'],
-  l: ['Sturmangriff', 'der erste Nahkampfangriff jedes Regiments zählt doppelt'],
-  p: ['Brandgeschosse', 'Fernkampftreffer setzen das Ziel in Brand'],
-  k: ['Kristallschild', 'der erste Treffer auf jedes Regiment verpufft'],
-  a: ['Zweites Auge', 'du stellst ein zweites Arkanes Auge auf'],
-  s: ['Bestechung', 'das schwächste feindliche Regiment desertiert vor jeder Schlacht'],
-  o: ['Schlachtrösser', 'Reiterei +2 Angriff'],
-  n: ['Weitschuss', 'Fernkämpfer +10 Reichweite'],
-  t: ['Bollwerk', 'deine Türme haben doppelte LP und +2 Rüstung'],
-  u: ['Heilquellen', 'alle Einheiten regenerieren alle 2 s 1 LP je Stern'],
-  c: ['Furchtlos', 'Mutproben deiner Regimenter +2']
-};
-const SETS = {
-  e: ['Schmiede', '+1 Rüstung für alle'],
-  h: ['Waldläufer', '+1 Initiative für alle'],
-  l: ['Sattlerei', '+1 Angriff für Nahkämpfer'],
-  p: ['Pulverkammer', '+1 Angriff für Fernkämpfer'],
-  k: ['Kristallhort', '+8 Sichtweite für alle'],
-  a: ['Arkanum', 'Arkanes Auge: macht einen Kreis auf dem Feld sichtbar (Radius 15 / 22 / 30)'],
-  s: [
-    'Silberschatz',
-    'I Späher: du siehst das gegnerische Heer · II Söldner: ein fremdes Regiment kämpft mit · III Bestechung'
-  ],
-  o: ['Gestüt', '+0,5 Tempo für alle'],
-  n: ['Seilerei', '+1 Initiative für Fernkämpfer'],
-  t: ['Steinbruch', 'je Stufe ein Wachturm, frei in deiner Aufstellungszone'],
-  u: ['Kräutergarten', '+1 Heilung für Heiler und Lager'],
-  c: ['Beinhaus', '+2 LP für Nahkämpfer']
-};
-const TH = k => [3, 6, 9],
-  lvl = (col, k) => TH(k).filter(x => (col[k] || 0) >= x).length,
-  nEl = col => ESK.filter(k => col[k]).length;
-function bonus(col) {
-  col = col || {};
-  const L = k => lvl(col, k),
-    ne = nEl(col);
-  return {
-    hp: 0,
-    ini: L('h'),
-    atkM: L('l'),
-    atkR: L('p'),
-    arm: L('e'),
-    vis: 8 * L('k'),
-    eye: L('a'),
-    silver: L('s'),
-    towers: L('t'),
-    atkW: ne >= 4 ? 1 : 0,
-    hpW: ne >= 2 ? 3 : 0,
-    kHp: 0,
-    atk: 0,
-    spd: 0.5 * L('o'),
-    iniR: L('n'),
-    kArm: 0,
-    heal: L('u'),
-    hpM: 2 * L('c'),
-    sp: RK.filter(k => L(k) >= 3)
-  };
-}
-function bonusTxt(col) {
-  const r = [];
-  RK.forEach(k => {
-    const L = lvl(col, k);
-    if (L) r.push(`${SETS[k][0]} ${'I'.repeat(L)}${L >= 3 ? ' (' + SP3[k][0] + ')' : ''}`);
-  });
-  const ne = nEl(col);
-  if (ne >= 2) r.push(`Elementarbund ${ne >= 4 ? 'II' : 'I'}`);
-  return r.join(' · ') || 'keine';
-}

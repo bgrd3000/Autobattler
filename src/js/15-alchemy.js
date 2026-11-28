@@ -217,9 +217,59 @@ const ALC = {};
     ALC[k] = R.u ? { u: R.u } : R.ch ? { ch: R.ch } : { it: R.it };
   }
 })();
+/* Seltene Steine ergeben (fast) immer etwas Besonderes: Mischungen mit einem seltenen Stein ohne eigenes Rezept
+   werden zu Reliquien des Elements – eine Kraft aus RAREF (je Mischung fest gewählt) plus die kleinen Boni der Steine.
+   Der Platz folgt der Kraft: Waffen- und Rüstungskräfte für Regimenter, Bannerkräfte als Banner, sonst Artefakt. */
+const RAREF = {
+  l: { p: 'Sonnen', tr: [{ glare: 1 }, { mend: 1 }, { dodge: 0.15 }] },
+  z: { p: 'Donner', tr: [{ chain: 1 }, { stun: 1 }, { haste: 0.2 }] },
+  y: { p: 'Lebens', tr: [{ rg: 2 }, { mend: 1 }] },
+  x: { p: 'Toten', tr: [{ sap: 1 }, { deathB: 6 }, { hunt: 3 }] },
+  g: { p: 'Geister', tr: [{ mist: 1 }, { dread: 1 }] },
+  t: { p: 'Tiefen', tr: [{ pull: 1 }, { gravity: 1 }] },
+  v: { p: 'Leeren', tr: [{ imm: 1 }, { dispel: 1 }] },
+  c: { p: 'Zeit', tr: [{ echo: 0.2 }, { haste: 0.2 }] },
+  a: { p: 'Blut', tr: [{ ls: 1 }, { berserk: 1 }] }
+};
+/* Platz und Name je Kraft (Waffen und Rüstungen der Regimenter in der Mehrzahl) */
+const RARESL = {
+  w: ['chain', 'stun', 'haste', 'hunt', 'echo', 'ls', 'berserk'],
+  r: ['glare', 'dodge', 'rg', 'mist', 'imm', 'gravity', 'deathB', 'mend'],
+  b: ['sap', 'dread', 'pull', 'dispel']
+};
+const RARENM = { w: 'waffen', r: 'harnische', b: 'standarte', a: 'reliquie' };
+/* fester Wert je Schlüssel (für die Wahl der Kraft) */
+const keyHash = k => [...k].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
+function rareRelic(k) {
+  const e = [...k].find(x => RAREF[x]);
+  if (!e) return null;
+  const F = RAREF[e],
+    tr = F.tr[keyHash(k) % F.tr.length],
+    t = Object.keys(tr)[0],
+    sl = Object.keys(RARESL).find(s => RARESL[s].includes(t)) || 'a';
+  return { e, tr, sl, n: F.p + RARENM[sl] };
+}
 (function () {
   for (const k of alcAll()) {
     const R = ALC[k];
+    const RR = !R && rareRelic(k);
+    if (RR) {
+      const id = 'ar' + k,
+        st = sumStones(k),
+        rest = [...k].filter(x => x !== RR.e);
+      RELI[id] = {
+        n: RR.n + (rest.length ? ' (' + rest.map(x => EL[x].n).join(', ') + ')' : ''),
+        ic: RR.e,
+        c: EL[RR.e].c,
+        d: itemTxt(st, RR.tr),
+        tr: RR.tr,
+        sl: RR.sl,
+        alc: 1,
+        rare: 1
+      };
+      RS[id] = st;
+      continue;
+    }
     if (R && R.it) {
       const id = 'al' + k;
       RELI[id] = { n: R.it.n, ic: R.it.ic, c: EL[k[0]].c, d: itemTxt(R.it.st, R.it.tr), tr: R.it.tr || {}, alc: 1 };
@@ -239,5 +289,5 @@ function alcResult(key) {
   const R = ALC[k];
   if (R && R.u) return { type: 'u', t: CREC[R.u], k };
   if (R && R.ch) return { type: 'ch', c: R.ch, k };
-  return { type: 'rel', r: (R && R.it ? 'al' : 'tl') + k, k };
+  return { type: 'rel', r: (R && R.it ? 'al' : RELI['ar' + k] ? 'ar' : 'tl') + k, k };
 }

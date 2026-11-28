@@ -1,4 +1,8 @@
 /* Autobattler · Hilfsfunktionen und Erweiterungspunkte */
+/* Test-Build: die Module werden als einzelne Dateien geladen (claude.ai). Das Release (tools/build.py)
+   bündelt alles in eine index.html – dort ist das Skript eingebettet und TESTB falsch.
+   Nur im Test-Build gibt es Abkürzungen wie „Rest automatisch wählen“ und „Automatisch aufstellen“. */
+const TESTB = typeof document !== 'undefined' && !!(document.currentScript && document.currentScript.src);
 const $ = id => document.getElementById(id),
   rnd = n => Math.floor(Math.random() * n);
 /* Erweiterungspunkte: Module hängen sich an, ohne den Kern zu ändern.

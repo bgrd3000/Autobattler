@@ -48,7 +48,7 @@ const MPX = {
     /* ohne Heer verliert, wer keins hat (Unentschieden gibt es nicht) */
     if (!(a.army || []).length) return 'loss';
     if (!(b.army || []).length) return 'win';
-    return simulate(cp(a, 0), cp(b, 1), true, bonus(a.col), bonus(b.col), { map, w: wx }).out;
+    return simulate(cp(a, 0), cp(b, 1), true, null, null, { map, w: wx }).out;
   },
   /* Objektverweise entfernen, damit das Ergebnis als JSON gespeichert werden kann */
   slim(r) {
@@ -61,7 +61,6 @@ const MPX = {
     const d = aiSide(ai);
     d.abs = 0;
     d.us = d.us.map(u => (u.pos ? { ...u, pos: flipP(u.pos) } : u));
-    d.eyes = d.eyes.map(flipP);
     return d;
   },
   rollWx,

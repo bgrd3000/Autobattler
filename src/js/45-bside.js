@@ -27,7 +27,7 @@ function bsRow(o, sel, byId) {
   const P = U[o.t],
     p = o.max ? o.hp / o.max : 0,
     [an, ac] = bsDoing(o, byId),
-    men = o.sg || P.twr ? `${Math.max(0, Math.ceil(o.hp))} LP` : `${o.n}/${o.n0} Mann`,
+    men = o.sg ? `${Math.max(0, Math.ceil(o.hp))} LP` : `${o.n}/${o.n0} Mann`,
     mg = (o.en || '') + (o.bn || '') + (o.rl && EL[o.rl.slice(2, 3)] ? o.rl.slice(2, 3) : ''),
     dots =
       [...new Set(mg)]
@@ -74,8 +74,8 @@ function bsLog(fi) {
 
 /* Kopf einer Seite: Moral, Gesamtstärke, Regimenter */
 function bsHead(s, fr, f0, name) {
-  const cur = fr.us.filter(o => o.side === s && !U[o.t].twr),
-    st0 = f0.us.filter(o => o.side === s && !U[o.t].twr),
+  const cur = fr.us.filter(o => o.side === s),
+    st0 = f0.us.filter(o => o.side === s),
     hp = cur.reduce((a, o) => a + o.hp, 0),
     hp0 = st0.reduce((a, o) => a + o.max, 0) || 1,
     m = fr.mor[s],

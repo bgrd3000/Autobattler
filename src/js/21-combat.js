@@ -132,12 +132,12 @@ const ACCT = { foot: 1, heavy: 1.3, cav: 1.6, beast: 0.8, fly: 0.8, siege: 2, gi
 /* Kleine Überlappung während eines Takts ist erlaubt – separate() löst sie am Ende des Takts vollständig auf.
    So können Regimenter dicht nebeneinander noch drehen und sich vorbeischieben, statt festzustecken. */
 const OVTOL = 0.6;
-/* Harte Regel: eigene Regimenter überlappen nicht. Summe der Überlappung mit Freunden (ohne Lager und Türme) */
+/* Harte Regel: eigene Regimenter überlappen nicht. Summe der Überlappung mit Freunden (ohne Lager) */
 function friendOv(u) {
-  if (!CTX || !CTX.us || UB(u).king || UB(u).twr) return 0;
+  if (!CTX || !CTX.us || UB(u).king) return 0;
   let s = 0;
   for (const o of CTX.us) {
-    if (o === u || o.side !== u.side || o.hp <= 0 || UB(o).king || UB(o).twr) continue;
+    if (o === u || o.side !== u.side || o.hp <= 0 || UB(o).king) continue;
     if (Math.abs(o.x - u.x) > o.r + u.r || Math.abs(o.y - u.y) > o.r + u.r) continue;
     const g = sat(u, o).gap;
     if (g < -0.05) s += -g;
@@ -218,7 +218,7 @@ function moveU(u, dx, dy, mult, back) {
       /* von einem Freund blockiert: an ihm vorbei – Umgehungspunkt seitlich neben ihm, kurz warten */
       u.blkT = CTX.t + 2;
       const b = (CTX.us || [])
-        .filter(o => o !== u && o.side === u.side && o.hp > 0 && !UB(o).king && !UB(o).twr)
+        .filter(o => o !== u && o.side === u.side && o.hp > 0 && !UB(o).king)
         .sort((p, q) => dist(u, p) - dist(u, q))[0];
       if (b && dist(u, b) <= u.r + b.r + 1 && !back) {
         const px = -b.sa,
@@ -253,8 +253,6 @@ function separate(us) {
         const p = a[i],
           q = a[j];
         if (dist(p, q) > p.r + q.r) continue;
-        /* eigene Türme (wie das Lager) lassen die eigenen Regimenter durch */
-        if (p.side === q.side && (UB(p).twr || UB(q).twr)) continue;
         const S2 = sat(p, q);
         if (S2.gap >= (p.side === q.side ? -0.05 : -0.15)) continue;
         /* eigene Regimenter überlappen nicht: wer marschiert, weicht dem Stehenden aus (sanft, damit niemand festklemmt) */
@@ -387,8 +385,8 @@ function computeV(us) {
       const fo = inForest(o),
         /* versteckt: Wald und Dorf ab 8, Kornfeld ab 15, Schattenläufer im Wald ab 3 */
         lim0 = fo && UB(o).stealth ? 3 : fo || inVillage(o) ? 8 : inField(o) ? 15 : 0,
-        /* Spürnase (Feldlager-Bonus): Versteckte bemerkt man aus doppelter Entfernung */
-        lim = CTX.scent[s] ? lim0 * 2 : lim0;
+        /* Spürnase (Tross): Versteckte bemerkt man je Stufe aus größerer Entfernung (×1,5 / ×2 / ×2,5) */
+        lim = lim0 * (1 + 0.5 * (CTX.scent[s] || 0));
       for (const [w] of eyes) {
         const d = dist(w, o);
         if (!seesO(w, o)) continue;
@@ -397,38 +395,23 @@ function computeV(us) {
         V.add(o.id);
         break;
       }
-      if (!V.has(o.id) && CTX.eyes[s].some(e => Math.hypot(e.x - o.x, e.y - o.y) <= e.r + o.r)) V.add(o.id);
     }
     CTX.V[s] = V;
     for (const o of al)
       if (o.side !== s && V.has(o.id)) CTX.mem[s].set(o.id, { x: o.x, y: o.y, t: CTX.t, k: !!UB(o).king });
   }
 }
+/* Drill (Tross): Anteil der Moral, den ein Verlust je Stufe 0–3 kostet */
+const DRILLF = [1, 0.8, 2 / 3, 0.55];
 let bid = 0;
 function bu(u, side, bn) {
   const st = stats(u),
     B0 = UB(u);
   let sp = B0.spd;
-  if (bn) {
-    const mel = !(B0.rng || B0.line);
-    st.hp += bn.hp + (B0.king ? bn.kHp : 0) + (B0.cre ? bn.hpW : 0) + (mel && !B0.king ? bn.hpM || 0 : 0);
-    st.atk += bn.atk + (mel ? bn.atkM : bn.atkR) + (B0.cre ? bn.atkW : 0);
-    st.ini += bn.ini + (!mel ? bn.iniR || 0 : 0);
-    st.arm += bn.arm + (B0.king ? bn.kArm || 0 : 0);
-    if (st.heal) st.heal += bn.heal || 0;
-    if (sp) sp += bn.spd || 0;
-  }
+  /* Seitenbonus: Lagerwache (Tross) */
+  if (bn && B0.king) st.hp += bn.kHp || 0;
   const C = u.ch ? chFx(u.ch) : {},
-    sp3 = (bn && bn.sp) || [],
-    has = k => sp3.includes(k),
-    rngU = !!(B0.rng || B0.line),
-    en = enchOf(u) || C.ench || (has('p') && rngU && !B0.king ? 'f' : '');
-  if (has('o') && B0.cls === 'cav') st.atk += 2;
-  /* Wachturm: Bollwerk (Stein III) verdoppelt LP, +2 Rüstung */
-  if (B0.twr && has('t')) {
-    st.hp *= 2;
-    st.arm += 2;
-  }
+    en = enchOf(u) || C.ench || '';
   /* Fähigkeiten aus Gegenstand (Alchemie), Charakter und Einzelstein-Verzauberung wirken im Kampf wie angeborene (o.B) */
   const RR = eqStats(u),
     tr = Object.assign({}, en && ESS1[en[0]], eqTr(u), C.tr || {}),
@@ -449,7 +432,7 @@ function bu(u, side, bn) {
     ch: u.ch ? u.ch.c : '',
     chl: u.ch ? u.ch.lv || 1 : 0,
     /* Munition: Schüsse bzw. Salven je Schlacht; danach kämpft das Regiment im Nahkampf oder zieht sich zurück */
-    am: B0.twr ? 1e9 : ammoOf(u.t),
+    am: ammoOf(u.t),
     am0: ammoOf(u.t),
     fm: fmOf(u.t),
     dis: Math.min(10, (B.dis || 5) + (u.ch ? CHR[u.ch.c].rk : 0)),
@@ -461,18 +444,12 @@ function bu(u, side, bn) {
           (B.tier || 1) +
           (u.ch ? CHR[u.ch.c].rk : 0) +
           (u.s > 1 ? 1 : 0) +
-          (has('c') ? 2 : 0) +
           (fmOf(u.t) === 'horde' ? 1 : 0) +
           (fs.ld || 0),
     rward: C.rward || 0,
     bolt: C.bolt || 0,
     spell: C.spell || '' /* Schlachtfeldzauber eines Elementar-Charakters (16-magic.js) */,
-    wood: has('h'),
-    rchg: has('l') && !rngU && !B.king,
-    shld: has('k') && !B.king,
-    rngB: has('n') && rngU ? 10 : 0,
-    rgn: has('u') && !B.king ? 1 : 0,
-    vx: (C.vis || 0) + (bn && bn.vis ? bn.vis / 10 : 0) + (fs.vis || 0) / 10,
+    vx: (C.vis || 0) + (fs.vis || 0) / 10,
     el: u.el || B.el || en || '',
     ench: en,
     amR,
@@ -697,7 +674,7 @@ function hurt(t, v, us, src) {
     if (CTX && !T.king)
       CTX.mor[t.side] = Math.max(
         0,
-        CTX.mor[t.side] - Math.round(CTX.ml[t.side] * (CTX.drill && CTX.drill[t.side] ? 2 / 3 : 1))
+        CTX.mor[t.side] - Math.round(CTX.ml[t.side] * DRILLF[(CTX.drill && CTX.drill[t.side]) || 0])
       );
   }
   if (t.hp <= 0 && T.spawn && !t.sp) {
@@ -792,8 +769,8 @@ function hitMods(u, t, us, B, T, ranged, ev, a) {
   /* Gelände gegen Sturmangriff: Wald, Geröll (Reiterei), Dorf (gegen Reiterei), Hecke vor dem Ziel */
   const noChg = inForest(u) || (B.cls === 'cav' && (inRubble(u) || inVillage(t))) || nearHedge(t),
     tDen = (t.den || 2) - (inRuin(t) ? 1 : 0);
-  if (!ranged && (u.run || 0) >= 8 && (B.charge || u.rchg || B.cls === 'cav') && noChg) u.run = 0;
-  if (!ranged && (u.run || 0) >= 8 && (B.charge || u.rchg || B.cls === 'cav') && !noChg) {
+  if (!ranged && (u.run || 0) >= 8 && (B.charge || B.cls === 'cav') && noChg) u.run = 0;
+  if (!ranged && (u.run || 0) >= 8 && (B.charge || B.cls === 'cav') && !noChg) {
     u.run = 0;
     /* Speere wirken nur von vorn: dort heben sie den Sturmangriff auf und treffen die anstürmende Reiterei */
     const pikeFront = T.pike && !t.flee && angD(Math.atan2(u.y - t.y, u.x - t.x), t.fa) <= 1.0;
@@ -802,7 +779,7 @@ function hitMods(u, t, us, B, T, ranged, ev, a) {
       if (ev) ev.pikes = 1;
     }
     if (!pikeFront) {
-      let base = (B.charge || u.rchg ? 2 : 1.5) + (u.fm === 'wedge' ? 0.4 : 0);
+      let base = (B.charge ? 2 : 1.5) + (u.fm === 'wedge' ? 0.4 : 0);
       /* ins Karree verpufft der Sturmangriff zur Hälfte */
       if (t.fm === 'square') base = 1 + (base - 1) / 2;
       const f = Math.max(0.5, Math.min(1.6, 1 + 0.15 * ((u.den || 2) - tDen)));
@@ -838,9 +815,7 @@ function hitMods(u, t, us, B, T, ranged, ev, a) {
 /* Schaden aus dem Angriff: Rüstung (Tiefendruck, Schutzbanner), Stellung, Deckung, Formation, Schild, Flucht, Ausweichen */
 function hitDamage(u, t, us, T, pierce, ranged, ev, a, ward, crush) {
   let v = pierce
-    ? CTX && CTX.hard[t.side]
-      ? Math.max(Math.ceil(a / 2), a - Math.floor(t.arm / 2))
-      : a
+    ? a
     : Math.max(
         Math.ceil(a / 2),
         a -
@@ -861,7 +836,7 @@ function hitDamage(u, t, us, T, pierce, ranged, ev, a, ward, crush) {
   if (ranged && (t.fm === 'tight' || t.fm === 'skirm')) v = Math.ceil(v * 0.6);
   if (ranged && t.fm === 'square') v = Math.round(v * 1.2);
   if (!ranged && t.fm === 'skirm') v = Math.round(v * 1.25);
-  if ((T.shield || t.shld) && !t.shU) {
+  if (T.shield && !t.shU) {
     t.shU = 1;
     v = 0;
     if (ev) ev.block = 1;
@@ -1252,11 +1227,6 @@ function actStatus(u, us, B, t) {
       morTest(o, us, 'fear')
     );
   }
-  if (u.rgn && t >= (u.rgT || 0)) {
-    u.rgT = t + 2;
-    u.hp = Math.min(u.max, u.hp + u.rgn * u.st);
-    updForm(u);
-  }
   if (u.ld && t >= (u.mT || 0)) {
     u.mT = t + 2;
     /* Paniktest wie im Tabletop: erst bei schweren Verlusten (25 % in 2 s). Allein stehen kostet nur bei
@@ -1388,7 +1358,7 @@ function actPin(A) {
   /* Nahkampf bindet: wer Feindkontakt hat, sitzt fest (kein Ausweichen, kein Schießen, kein Rückzug) */
   u.pin = inC.length > 0;
   /* Gasse bilden: steht ein Regiment einem Freund im Weg, der dahinter festhängt, tritt es langsam zur Seite */
-  if (MVX.mway && !u.pin && !u.flee && !B.king && !B.twr && !u.sg && u.stl > 0) {
+  if (MVX.mway && !u.pin && !u.flee && !B.king && !u.sg && u.stl > 0) {
     const f = us.find(
       o =>
         o !== u &&
@@ -1504,7 +1474,7 @@ function actAbilities(A) {
 function actRanged(A) {
   const { u, us, ev, B, t, foes, ready, rb, gap, fire, pickS, aim, shoot, still } = A;
   if (B.rng && !u.pin && u.am > 0) {
-    const RR = B.rng * 10 + rb + (u.rngB || 0),
+    const RR = B.rng * 10 + rb,
       inR = foes.filter(o => gap(o) <= RR && los(u, o));
     if (inR.length) {
       if (ready && !aim(pickS(inR))) return still(), true;
@@ -1765,7 +1735,7 @@ function actAvoid(A, dx, dy) {
   const look = 6 + Math.max(4, (u.spd || 3) * spF(u) * MVX.look),
     tlook = 4 + Math.max(2, (u.spd || 3) * spF(u) * MVX.tlook);
   for (const o of al) {
-    if (o === u || UB(o).king || UB(o).twr || o.hp <= 0) continue;
+    if (o === u || UB(o).king || o.hp <= 0) continue;
     const rx = o.x - u.x,
       ry = o.y - u.y,
       ahead = rx * ux + ry * uy,
@@ -1805,7 +1775,7 @@ function actAvoid(A, dx, dy) {
       const cx = Math.cos(a),
         cy = Math.sin(a);
       for (const o of al) {
-        if (o === u || UB(o).king || UB(o).twr || o.hp <= 0) continue;
+        if (o === u || UB(o).king || o.hp <= 0) continue;
         const rx = o.x - u.x,
           ry = o.y - u.y,
           ah = rx * cx + ry * cy,
@@ -1882,7 +1852,7 @@ function actMove(A, goal) {
   ) {
     u.stl = 0;
     /* Sturmangriff sichtbar machen: genug Anlauf und ein Feind kurz voraus */
-    if ((B.charge || u.rchg || B.cls === 'cav') && (u.run || 0) >= 8 && foes.some(o => gap(o) <= 14))
+    if ((B.charge || B.cls === 'cav') && (u.run || 0) >= 8 && foes.some(o => gap(o) <= 14))
       u.cgT = t + 0.8;
     if (B.thunder && t >= (u.thc || 0)) {
       const hl = foesA.filter(o => gapAB(o, u) <= 3);
@@ -1918,7 +1888,7 @@ function assess(us) {
   for (const s of [0, 1]) CTX.ag[s] = f[1 - s] > 0 && f[1 - s] > f[s] * 1.3 + 1;
 }
 /* Kampf-Kontext einer Schlacht (global CTX, solange simulate läuft) */
-function simCtx(m, w, opt, b0, b1) {
+function simCtx(m, w, opt) {
   return {
     R: m ? cloneR(baked(m, w === 'frost')) : null,
     drill: opt.drill || [0, 0],
@@ -1926,14 +1896,10 @@ function simCtx(m, w, opt, b0, b1) {
     mor: (opt.mor ? [...opt.mor] : [100, 100]).map((v, s) => v + ((opt.form || [])[s] === 'linie' ? 10 : 0)),
     form: opt.form || ['', ''],
     scent: opt.scent || [0, 0],
-    /* Arkane Augen je Seite: [{x, y, r}] – alles im Kreis ist sichtbar */
-    eyes: opt.eyes || [[], []],
     /* Stufe eines Generals ohne Regiment (führt vom Lager aus) */
     genFree: opt.genFree || [0, 0],
     cmd: null,
     ag: [false, false],
-    /* Gehärteter Stahl (Eisen III): Durchschlag gegen diese Seite wirkt nur halb */
-    hard: [!!(b0 && b0.sp && b0.sp.includes('e')), !!(b1 && b1.sp && b1.sp.includes('e'))],
     t: 0,
     ff: new Map(),
     mods: [],
@@ -1975,7 +1941,7 @@ function actOf(o) {
 /* Lager gefallen? Seite noch kampffähig (Lager steht, Moral > 0, mindestens ein Regiment)? */
 const simKd = (us, s) => us.some(o => o.side === s && UB(o).king && o.hp <= 0),
   simAlive = (us, s) =>
-    !simKd(us, s) && CTX.mor[s] > 0 && us.some(o => o.side === s && o.hp > 0 && !UB(o).king && !UB(o).twr);
+    !simKd(us, s) && CTX.mor[s] > 0 && us.some(o => o.side === s && o.hp > 0 && !UB(o).king);
 /* Bild eines Takts für die Wiedergabe und die Seitenleiste */
 function simSnap(us, ev) {
   return {
@@ -2018,7 +1984,7 @@ function simSnap(us, ev) {
         atk: o.atk,
         arm: o.arm,
         ac: actOf(o),
-        tk: UB(o).king || UB(o).twr ? '' : taskName(o),
+        tk: UB(o).king ? '' : taskName(o),
         am: o.am0 ? o.am : -1,
         am0: o.am0,
         cg: o.cgT > CTX.t ? 1 : 0,
@@ -2130,7 +2096,7 @@ function simulate(pl, en, noFrames, b0, b1, opt) {
   opt = opt || {};
   const m = opt.map || null,
     w = opt.w || 'klar';
-  CTX = simCtx(m, w, opt, b0, b1);
+  CTX = simCtx(m, w, opt);
   const us = [...pl.map(u => bu(u, 0, b0)), ...en.map(u => bu(u, 1, b1))];
   simSetup(us, opt);
   computeV(us);

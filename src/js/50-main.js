@@ -182,12 +182,33 @@ document.addEventListener('click', e => {
     detach: () => detach(+v),
     equipC: () => equipC(+v),
     refine,
-    form: () => setForm(v),
-    go: () => goStep(v),
-    autoD: () => {
-      autoDraft();
+    form: () => {
+      setForm(v);
+      if (S.form === v) S.stratM = false;
     },
-    autoP: autoPlace,
+    stratM: () => (S.stratM = !S.stratM),
+    /* General steht in der Reserve: sein Regiment auswählen, dann auf den Streifen tippen */
+    genUp: () => {
+      const u = bench().find(x => x.ch && CHR[x.ch.c] && CHR[x.ch.c].gen);
+      if (!u) return;
+      S.selC = null;
+      S.selU = [u.uid];
+      S.msg = `Tippe eine Stelle im hellen Streifen, um ${uname(u.t, u.el)} samt ${genName(S.fac)} aufzustellen.`;
+    },
+    go: () => goStep(v),
+    /* Abkürzungen nur im Test-Build – Draft und Aufstellung sind das Spiel */
+    autoD: () => TESTB && autoDraft(),
+    autoP: () => TESTB && autoPlace(),
+    /* freie Plätze: stärkstes Regiment der Reserve auswählen, dann in den Streifen tippen */
+    resPick: () => {
+      const u = bench()
+        .filter(x => !isK(x))
+        .sort((a, b) => U[b.t].val * b.s - U[a.t].val * a.s)[0];
+      if (!u) return;
+      S.selC = null;
+      S.selU = [u.uid];
+      S.msg = `Tippe eine Stelle im hellen Streifen, um ${uname(u.t, u.el)} aufzustellen – oder wähle unten ein anderes Regiment.`;
+    },
     allRes,
     abt: () => {
       ABS = !ABS;
@@ -224,9 +245,9 @@ document.addEventListener('click', e => {
     prev,
     equipA,
     wx: () => {
-      if (fieldMeta().weather && !S.wxUsed) {
+      if (!S.mp && trossLv(fieldMeta(), 'weather') > (S.wxUsed || 0)) {
         S.wx = rollWx();
-        S.wxUsed = true;
+        S.wxUsed = (S.wxUsed || 0) + 1;
         S.msg = `Wetterkunde: neues Wetter ${WX[S.wx].n} – ${WX[S.wx].d}.`;
       }
     },

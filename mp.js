@@ -381,7 +381,7 @@ function ready(G, s, side, mods) {
   if (G.sub[s]) throw new Error('Du bist schon bereit.');
   if (!side || !Array.isArray(side.us)) throw new Error('Heer fehlt.');
   side.abs = 0;
-  ['O', 'eyes'].forEach(k => (side[k] = Array.isArray(side[k]) ? side[k] : []));
+  side.O = Array.isArray(side.O) ? side.O : [];
   side.M = side.M || {};
   side.b = side.b || {};
   G.sub[s] = { side, mods: Array.isArray(mods) ? mods.slice(0, 300) : [] };

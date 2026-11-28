@@ -49,7 +49,7 @@ const TUTC = [
         h: 'Seltene Steine',
         el: '#booster',
         t: () =>
-          'Selten liegen <b>seltene Element-Steine</b> (Licht, Blitz, Leben …) oder <b>edle Rohstoffe</b> im Pack – Kristall, Arkan, Kräuter, Silber oder Stein der Güte 4–6, etwa Mithril. Greif zu: Nur mit ihnen entstehen in der Alchemie starke Dinge.'
+          'Manchmal liegen <b>edle Rohstoffe</b> im Pack – Kristall, Arkan, Kräuter, Silber oder Stein der Güte 4–6, etwa Mithril –, sehr selten ein <b>seltener Element-Stein</b> (Licht, Blitz, Leben …). Greif zu: Nur mit ihnen entstehen in der Alchemie starke Dinge.'
       },
       {
         h: 'Einheitenbaum',
@@ -58,15 +58,10 @@ const TUTC = [
           'Der Baum zeigt alle Einheiten deines Volkes und welche Steine sie brauchen. Mit <b>🔖</b> merkst du dir ein Ziel – passende Steine im Pack werden dann markiert.'
       },
       {
-        h: 'Sammelboni',
-        el: '#draftP .sbd',
-        t: () => 'Sammelst du <b>3 / 6 / 9</b> gleiche Rohstoffe, bekommst du einen Bonus der Stufe 1 / 2 / 3.'
-      },
-      {
         h: 'Schlachtfeld und Gegner',
         el: '#mapT',
         t: () =>
-          'Oben steht, wo die nächste Schlacht stattfindet. Darunter siehst du die Gegner im Überblick. Keine Lust zu wählen? <b>„Rest automatisch wählen“</b> übernimmt den Draft.'
+          'Oben steht, wo die nächste Schlacht stattfindet. Darunter siehst du die Gegner im Überblick.'
       }
     ]
   },
@@ -180,7 +175,7 @@ const TUTC = [
         h: 'Aufstellen',
         el: '#fbar',
         t: () =>
-          `In dieser Schlacht dürfen <b>${cap()} Regimenter</b> aufs Feld, in jeder weiteren eines mehr (höchstens 10). Tippe ein Regiment in der Leiste an und dann eine Stelle im hellen Streifen – oder zieh es hinein.`
+          `In dieser Schlacht dürfen <b>${cap()} Regimenter</b> aufs Feld, in jeder weiteren eines mehr (höchstens 10). Tippe ein Regiment in der Leiste an und dann eine Stelle im hellen Streifen – oder zieh es hinein. <b>Aufklärer</b> dürfen ein Stück weiter vor, bis zur gepunkteten Linie.`
       },
       {
         h: 'Das Gelände',
@@ -190,10 +185,20 @@ const TUTC = [
       },
       {
         h: 'Strategie',
-        el: '#acts',
+        el: '#cmdb',
         t: () =>
-          '<b>„Automatisch aufstellen“</b> hilft beim Anfang. Steht ein General auf dem Feld, wählst du hier die <b>Strategie</b> deines Heeres; ohne ihn handelt jedes Regiment für sich.'
+          'Die Leiste über der Karte zeigt, was vor dem Kampf noch offen ist – leuchtende Knöpfe brauchen dich. Steht ein General auf dem Feld, wählst du dort die <b>Strategie</b> deines Heeres; ohne ihn handelt jedes Regiment für sich.'
       },
+      ...(TROSS.on
+        ? [
+      {
+        h: 'Tross',
+        el: '#acts .tross',
+        t: () =>
+          'Jedes aufgestellte Regiment bringt einen <b>Vorteil fürs ganze Heer</b> mit, etwa Drill oder Aufklärung. <b>1 / 3 / 5</b> Regimenter mit demselben Vorteil geben Stufe I / II / III – so lohnt es sich, ein Heer mit Schwerpunkt zu bauen.'
+      }
+          ]
+        : []),
       {
         h: 'Kampf starten',
         el: '#navb',
@@ -233,7 +238,7 @@ const TUTC = [
         h: 'Ergebnis',
         el: '#navb',
         t: () =>
-          'Oben stehen Sieg oder Niederlage und dein <b>Score</b>. Der <b>Schlachtbericht</b> zeigt die Einzelheiten. Mit „Weiter“ geht es zur Rangliste.'
+          'Nach jeder Schlacht öffnet sich das Ergebnis mit Verlusten, Auszeichnungen und der Leistung jedes Regiments. Der Knopf <b>„Schlachtbericht“</b> holt es wieder hervor. Mit „Weiter“ geht es zur Rangliste.'
       }
     ]
   },

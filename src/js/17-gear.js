@@ -170,14 +170,15 @@ Object.assign(GRN, {
 });
 /* Name je Güte (stName in 10-resources kennt nur 1–3) */
 const stNameQ = st => (!RES[st.k].el && GRN[st.k] && GRN[st.k][stQ(st) - 1]) || stName(st);
-/* im Draft: ein Teil der fünf Rohstoffe kommt in höherer Güte (selten, mit den Runden etwas häufiger) */
+/* im Draft: Kristall, Arkan, Kräuter, Silber und Stein kommen manchmal edel (Güte 4–6), mit den Runden etwas häufiger.
+   Etwa jeder zehnte dieser Steine ist edel – im Schnitt sieht man ungefähr einen je Draft (0.16; vorher fast nie) */
 function rollQ6(it, r) {
-  if (!it || !GQ6.includes(it.k) || it.q < 3) return it;
+  if (!it || !GQ6.includes(it.k)) return it;
   const y = Math.random(),
-    b = Math.min(0.06, r * 0.004);
-  if (y < 0.004 + b / 3) it.q = 6;
-  else if (y < 0.02 + b / 2) it.q = 5;
-  else if (y < 0.07 + b) it.q = 4;
+    b = Math.min(0.04, r * 0.004);
+  if (y < 0.006 + b / 4) it.q = 6;
+  else if (y < 0.025 + b / 2) it.q = 5;
+  else if (y < 0.08 + b) it.q = 4;
   return it;
 }
 
@@ -267,17 +268,17 @@ const GEARR = [
   { th: '1v', n: 'Leerenkristall', pw: 2, ic: 'MA', sl: 'a', tr: { dispel: 1, imm: 1 } },
   /* Tränke und Zauber (einmalig) */
   /* ── edle Rezepte (pw 3): nur mit Rohstoffen der Güte 4–6 (Ziffern 6–0) ── */
-  { th: '9', pw: 3, n: '%-Kettenhemd', mat: '%', ic: 'SI', sl: 'r', st: { arm: 3, ini: 2 } },
+  { th: '9', pw: 3, n: '%-Kettenhemden', mat: '%', ic: 'SI', sl: 'r', st: { arm: 3, ini: 2 } },
   { th: '96', pw: 3, n: '%-Plattenpanzer', mat: '%', ic: 'SI', sl: 'r', st: { arm: 5, hp: 8 } },
-  { th: '09', pw: 3, n: '%harnisch', mat: '%', ic: 'SI', sl: 'r', st: { arm: 5, ini: -1 }, tr: { steady: 1 } },
+  { th: '09', pw: 3, n: '%harnische', mat: '%', ic: 'SI', sl: 'r', st: { arm: 5, ini: -1 }, tr: { steady: 1 } },
   { th: '6', pw: 3, n: 'Sternenstahlplatte', mat: 'kristall', ic: 'SI', sl: 'r', st: { arm: 4 }, tr: { glare: 1 } },
   { th: '7', pw: 3, n: 'Runenrüstung der Ahnen', mat: 'runen', ic: 'MA', sl: 'r', st: { arm: 3 }, tr: { rhalf: 1, imm: 1 } },
   { th: '8', pw: 3, n: 'Lebende Rinde', mat: 'rinde', ic: 'ctree', sl: 'r', st: { arm: 2, hp: 12 }, tr: { rg: 3 } },
-  { th: '9', pw: 3, n: '%klinge', ic: 'LI', sl: 'w', st: { atk: 4, ini: 2 } },
+  { th: '9', pw: 3, n: '%klingen', ic: 'LI', sl: 'w', st: { atk: 4, ini: 2 } },
   { th: '6', pw: 3, n: 'Sternenstahlklinge', ic: 'LI', sl: 'w', st: { atk: 5 }, tr: { pierceM: 1 } },
   { th: '7', pw: 3, n: 'Runenklinge der Ahnen', ic: 'MA', sl: 'w', st: { atk: 3 }, tr: { echo: 0.3, dispel: 1 } },
   { th: '8', pw: 3, n: 'Giftdornklinge', ic: 'cserpent', sl: 'w', st: { atk: 2 }, tr: { plague: 2 } },
-  { th: '09', pw: 3, n: '%hammer', ic: 'cgolem', sl: 'w', st: { atk: 4 }, tr: { stun: 1, splash: 1 } },
+  { th: '09', pw: 3, n: '%hämmer', ic: 'cgolem', sl: 'w', st: { atk: 4 }, tr: { stun: 1, splash: 1 } },
   { th: '9', pw: 3, n: 'Drachenbanner', ic: 'GE', sl: 'b', st: { ld: 3 }, tr: { fear: 1, aura: 1 } },
   { th: '8', pw: 3, n: 'Banner des Lebensbaums', ic: 'KL', sl: 'b', st: { ld: 2 }, tr: { mend: 3 } },
   { th: '6', pw: 3, n: 'Sternenbanner', ic: 'u-star', sl: 'b', st: { ini: 2, ld: 2 }, tr: { banner: 1, haste: 0.15 } },
@@ -352,6 +353,31 @@ const GDOM = {
   9: { n: 'Mithrilwimpel', sl: 'b', st: { ld: 3 }, ic: 'GE' },
   0: { n: 'Runensteinpanzer', mat: 'runen', sl: 'r', st: { arm: 3 }, ic: 'SI' }
 };
+/* Waffen und Rüstungen tragen ganze Regimenter: Namen in der Mehrzahl (Grundname ohne Element-Zusatz in Klammern) */
+const PLUR = {
+  Aschensense: 'Aschensensen', Berserkerhalsband: 'Berserkerhalsbänder', Blutdorn: 'Blutdornen', Blutklinge: 'Blutklingen',
+  Diamantklinge: 'Diamantklingen', Donnerkeil: 'Donnerkeile', Donnerklinge: 'Donnerklingen', Echoklinge: 'Echoklingen',
+  Flammenschwert: 'Flammenschwerter', Frostklinge: 'Frostklingen', Gewitterhorn: 'Gewitterhörner', Giftdornklinge: 'Giftdornklingen',
+  Glutklinge: 'Glutklingen', Glutkristall: 'Glutkristalle', Höllenbrand: 'Höllenbrände', Jägermantel: 'Jägermäntel',
+  Kriegsklinge: 'Kriegsklingen', Kristallklinge: 'Kristallklingen', Kristalllanze: 'Kristalllanzen', Magmahammer: 'Magmahämmer',
+  Moorlaterne: 'Moorlaternen', Runenaxt: 'Runenäxte', 'Runenklinge der Ahnen': 'Runenklingen der Ahnen',
+  Schwarzstahl: 'Schwarzstahlklingen', Silberklinge: 'Silberklingen', Sonnenschwert: 'Sonnenschwerter',
+  Sternenstahlklinge: 'Sternenstahlklingen', Sternkristallklinge: 'Sternkristallklingen', Streithammer: 'Streithämmer',
+  Sturmglocke: 'Sturmglocken', Sturmrohr: 'Sturmrohre', Vampirzahn: 'Vampirzähne', Zeitglas: 'Zeitgläser',
+  Ankerkette: 'Ankerketten', Dampfhelm: 'Dampfhelme', Dornenkranz: 'Dornenkränze', Erdschild: 'Erdschilde',
+  Geistermantel: 'Geistermäntel', Grabstein: 'Grabsteine', 'Heiliger Kelch': 'Heilige Kelche', Kettenhemd: 'Kettenhemden',
+  Kräuterwams: 'Kräuterwämser', Lebensquelle: 'Lebensquellen', Lederwams: 'Lederwämser', Leerenamulett: 'Leerenamulette',
+  Lichtschild: 'Lichtschilde', Nebelumhang: 'Nebelumhänge', Obsidianplatte: 'Obsidianplatten', Quellstein: 'Quellsteine',
+  'Runenrüstung der Ahnen': 'Runenrüstungen der Ahnen', Schattenharnisch: 'Schattenharnische', Schattenmantel: 'Schattenmäntel',
+  Silberkettenhemd: 'Silberkettenhemden', Steinhautharnisch: 'Steinhautharnische', Sternenstahlplatte: 'Sternenstahlplatten',
+  Totenkrone: 'Totenkronen', Turmschild: 'Turmschilde', Uhrwerk: 'Uhrwerke', Wurzelharnisch: 'Wurzelharnische',
+  Zwielichtmantel: 'Zwielichtmäntel'
+};
+const plN = (n, sl) => {
+  if (sl !== 'w' && sl !== 'r') return n;
+  const m = n.match(/^(.*?)( \(.*\))?$/);
+  return (PLUR[m[1]] || m[1]) + (m[2] || '');
+};
 /* Gegenstand zu einem Schlüssel anlegen (einmal, dann in RELI/RS) */
 function gearDef(key) {
   const k = gearKey(key),
@@ -365,12 +391,15 @@ function gearDef(key) {
       G = GDOM[dom],
       st = {};
     for (const d of ds) for (const s in GDOM[d].st || {}) if (GDOM[d].sl === G.sl) st[s] = (st[s] || 0) + GDOM[d].st[s];
-    const els = [...k].filter(e => ELS.includes(e));
+    const els = [...k].filter(e => ELS.includes(e)),
+      /* ein seltener Stein gibt auch ohne Rezept seine Kraft dazu (RAREF in 15-alchemy.js) */
+      RR = !G.use && rareRelic(els.join(''));
     if (!G.use) for (const e of els) for (const s in STONE[e]) st[s] = +((st[s] || 0) + STONE[e][s]).toFixed(1);
     R = {
       n: G.n + (els.length ? ' (' + els.map(e => EL[e].n).join(', ') + ')' : ''),
       sl: G.sl,
       st,
+      tr: RR ? RR.tr : undefined,
       ic: G.ic,
       mat: G.mat,
       use: G.use ? { k: G.use.k, v: G.use.v * cnt(dom) } : undefined
@@ -379,7 +408,7 @@ function gearDef(key) {
   const e0 = [...k].find(e => ELS.includes(e)),
     col = e0 ? EL[e0].c : RES[grRes([...k].find(e => GRD.includes(e)))].c;
   RELI[id] = {
-    n: R.n.replace('%', 'Mithril'),
+    n: plN(R.n.replace('%', 'Mithril'), R.sl),
     ic: R.ic,
     /* Rüstung leuchtet in der Farbe ihres Werkstoffs (Mithril silberblau, Gold golden …) */
     c: R.mat && MAT[R.mat === '%' ? 'mithril' : R.mat] ? '#' + MAT[R.mat === '%' ? 'mithril' : R.mat].t.toString(16).padStart(6, '0') : col,
@@ -403,13 +432,15 @@ function gearMetal(id, g) {
   const vid = id + '-' + g;
   if (!RELI[vid]) {
     const m = METAL[g];
-    RELI[vid] = { ...RELI[id], n: R.n.replace('%', MAT[m].n), mat: R.mat === '%' ? m : RELI[id].mat };
+    RELI[vid] = { ...RELI[id], n: plN(R.n.replace('%', MAT[m].n), R.sl), mat: R.mat === '%' ? m : RELI[id].mat };
     if (R.mat === '%') RELI[vid].c = '#' + MAT[m].t.toString(16).padStart(6, '0');
     RS[vid] = { ...RS[id] };
   }
   return vid;
 }
 for (const k in GALC) if (GALC[k].n.includes('%')) [5, 6].forEach(g => gearMetal('gq' + k, g));
+/* übrige Gegenstände (Element-Alchemie, alte Werkstätten) für Regimenter in die Mehrzahl */
+for (const id in RELI) if (!RELI[id].gear) RELI[id].n = plN(RELI[id].n, slotOf(id));
 /* Ergebnis einer Mischung mit Rohstoffen: Rezept nach Zutaten (edle Rohstoffe zählen eigens), Güte nach Seltenheit */
 function gearMake(stones, stash) {
   const key = stones.map(st => (RES[st.k].el ? RES[st.k].el : grSym(st))).join(''),

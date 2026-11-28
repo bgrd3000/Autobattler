@@ -1,6 +1,22 @@
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.15.0';
+const VERSION = '0.16.0';
 const CHANGES = [
+  {
+    v: '0.16.0',
+    t: [
+      '„Rest automatisch wählen“ und „Automatisch aufstellen“ gibt es nur noch im Test-Build – Draft und Aufstellung macht man selbst; freie Plätze auf dem Feld zeigt die Befehlsleiste',
+      'Nach jeder Schlacht öffnet sich das Ergebnis als Fenster: Sieg oder Niederlage, Score, Verluste beider Seiten, Auszeichnungen (Schlachtentscheider, Vernichter, Fels in der Brandung) und die Leistung jedes Regiments – „Weiter“ direkt im Fenster',
+      'Aufstellen: Befehlsleiste über der Karte – Strategie, Charaktere ohne Regiment und freie Plätze leuchten, solange dort etwas zu tun ist; Strategien wählt man in einem eigenen Fenster statt weit unten',
+      'Seltene Element-Steine: etwa einer je vier bis fünf Drafts (vorher fast in jedem) und überall klar markiert – goldener Ring mit Funkelstern, im Draft goldener Rahmen und Schild „✦ selten“',
+      'Edle Rohstoffe kommen jetzt wirklich vor: etwa jeder zehnte Kristall, Arkan, Kräuter, Silber oder Stein im Draft hat Güte 4–6 (vorher fast nie)',
+      'Seltene Steine ergeben immer etwas Besonderes: ohne eigenes Rezept eine Reliquie ihres Elements (Waffen, Harnische oder Standarten mit einer Kraft wie Blitzkette, Seelenraub, Nebelleib oder Lebensraub); auch Ausrüstung aus Rohstoffen bekommt mit einem seltenen Stein dessen Kraft',
+      'Sammelboni entfernt: keine Stufen mehr für 3/6/9 gleiche Rohstoffe – damit entfallen auch Wachtürme, Arkane Augen, Silberschatz (Späher, Söldner, Bestechung) und Elementarbund. Stärke kommt aus Einheiten, Ausrüstung und Alchemie',
+      'Feldlager-Boni vorerst abgeschaltet (Drill, Zuversicht, Lagerwache, Aufklärung, Spürnase, Plünderer, Jagd, Belagerungsgerät, Pioniere, Wetterkunde, Brandrodung, Hain): keine Wirkung und keine Anzeige mehr, bis sie überarbeitet zurückkommen. Das gegnerische Heer sieht man damit erst in der Schlacht',
+      'Aufklärer (vor allem leichte Reiterei, steht auf der Einheitenkarte) dürfen 15 Schritt vor dem Aufstellungsstreifen stehen – eine gepunktete Linie zeigt das Vorfeld',
+      'Spuren im Gelände: Fußvolk hinterlässt Fußabdrücke, Reiter Hufspuren, Tiere Tatzen, Riesen große Abdrücke, Geschütze und Streitwagen Radspuren – Feuerwesen brennen sie ein, bei Regen und im Sumpf dunkler, bei Frost im Raureif; Flieger und Geister hinterlassen keine',
+      'Waffen und Rüstungen der Regimenter heißen in der Mehrzahl: Diamantklingen, Mithril-Kettenhemden, Steinhautharnische …'
+    ]
+  },
   {
     v: '0.15.0',
     t: [

@@ -25,3 +25,20 @@ let bad=0;for(const F of ['or','he']){const L=Object.keys(U).filter(t=>U[t].fac=
 chk(!bad,'alle neuen Einheiten kämpfen ohne Fehler');
 // Texte
 for(const F of FK){click('restart');click('fac',F);click('autoD');chk(!/undefined|NaN/.test($('rules').innerHTML),'Texte '+F)}
+// Spuren (38-gfx-tracks): Art je Einheit
+{const byN=n=>Object.keys(U).find(t=>U[t].n===n);
+ chk(trkKind(byN('Pegasusreiter'))===null&&trkKind('MGO')===null&&trkKind('WYR')==='snake','Spuren: Flieger/Windhose keine, Seeschlange kriecht');
+ chk(trkKind(byN('Steppenreiter'))==='hoof'&&trkKind(byN('Streitwagen'))==='chariot'&&trkKind(byN('Bronzekanone'))==='wheel','Spuren: Hufe, Streitwagen, Räder');
+ chk(trkKind(byN('Kriegshunde'))==='paw'&&trkKind(byN('Berggigant'))==='giant'&&trkKind(byN('Plünderer'))==='foot'&&trkKind(byN('Schildträger'))==='boot','Spuren: Tatzen, Riesen, Füße, Stiefel');
+ chk(trkKind(byN('Plünderer'),true)===null&&Object.keys(U).every(t=>{const k=trkKind(t);return k===null||k==='chariot'||TRK_STEP[k]}),'Spuren: Geister keine, alle Arten bekannt');}
+// Aufklärer dürfen ins Vorfeld (SCOUT_Y vor dem Streifen), alle anderen nicht
+for (const lat of [0,4]) {click('restart');click('fac','zw');click('autoD');S.map.v=(S.map.v&3)|lat;S.units=S.units.filter(isK);
+ const sc=mk(Object.keys(U).find(t=>U[t].fac==='zw'&&U[t].tier===1&&isScout(t)),''),nf=mk(Object.keys(U).find(t=>U[t].fac==='zw'&&U[t].tier===1&&!isScout(t)&&U[t].cls==='foot'),'');S.units.push(sc,nf);
+ withFrame(S.map,()=>{const R=baked(S.map);let done=0;
+  for(let x=10;x<GW-10&&!done;x+=4){const y=ZY-SCOUT_Y+uForm(sc).d/2+1;
+   if(!spotRect(R,U[sc.t].cls,x,y,uForm(sc).w,uForm(sc).d)||!spotRect(R,U[nf.t].cls,x,ZY+uForm(nf).d/2,uForm(nf).w,uForm(nf).d))continue;
+   sc.pos=null;placeAt(sc,x,y);const a=sc.pos&&sc.pos.y<ZY;sc.pos=null;placeAt(sc,x,ZY-SCOUT_Y-20);const b=sc.pos&&sc.pos.y>=ZY-SCOUT_Y;sc.pos=null;
+   placeAt(nf,x,y);const c=nf.pos&&nf.pos.y>=ZY;
+   chk(a&&b&&c,'Aufklärer im Vorfeld, Fußvolk bleibt im Streifen ('+(lat?'seitlich':'normal')+')');done=1;}
+  if(!done)chk(true,'Aufklärer: kein freier Platz im Vorfeld auf dieser Karte ('+(lat?'seitlich':'normal')+')');});}
+chk(FK.every(f=>Object.keys(U).some(t=>U[t].fac===f&&U[t].tier===1&&isScout(t)))&&!isScout('KNG'),'jedes Volk hat Aufklärer der Stufe 1');

@@ -1327,6 +1327,198 @@ function paintDetail(g, R, PX) {
       g.restore();
     }
 }
+/* Dorfplan aus dem Gelände: Häuser (gleiche Lagen wie bisher, auch für Fahnen/Rauch in 39-gfx-life), zusammenhängende
+   Dorfflächen mit Platz in der Mitte; ab einer gewissen Größe gibt es dort einen Markt. Ergebnis landet in R.town. */
+function townPlan(R) {
+  const J = (a, b) => hsh((a * 7) | 0, (b * 13) | 0),
+    isV = i => R.ter[i] === TC.village && R.dep[i] <= 0.15,
+    seen = new Uint8Array(GW * GH),
+    plazas = [],
+    houses = [];
+  for (let i = 0; i < GW * GH; i++) {
+    if (seen[i] || !isV(i)) continue;
+    const q = [i];
+    seen[i] = 1;
+    let n = 0,
+      sx = 0,
+      sy = 0;
+    while (q.length) {
+      const k = q.pop(),
+        x = k % GW,
+        y = (k / GW) | 0;
+      n++;
+      sx += x + 0.5;
+      sy += y + 0.5;
+      [k - 1, k + 1, k - GW, k + GW].forEach(m => {
+        if (m >= 0 && m < GW * GH && !seen[m] && isV(m) && Math.abs((m % GW) - x) <= 1) {
+          seen[m] = 1;
+          q.push(m);
+        }
+      });
+    }
+    if (n >= 20) plazas.push({ x: sx / n, y: sy / n, r: Math.min(6, 1.4 + Math.sqrt(n) * 0.2), n, market: n >= 45 });
+  }
+  for (let y = 1.6; y < GH; y += 4)
+    for (let x = 1.6; x < GW; x += 4) {
+      const jx = x + (J(x, y) - 0.5) * 1.4,
+        jy = y + (J(y, x) - 0.5) * 1.4,
+        i = ci(jx, jy);
+      if (!isV(i) || J(x + 5, y) < 0.22) continue;
+      /* Häuser nicht mitten auf den Platz stellen */
+      if (plazas.some(p => Math.hypot(p.x - jx, p.y - jy) < p.r + 0.6)) continue;
+      houses.push([jx, jy, x, y]);
+    }
+  return { plazas, houses };
+}
+/* Gassen von jedem Haus zum nächsten Platz, Platz als festgetretene Fläche mit Pflasterrand */
+function townStreets(g, town, PX, bio) {
+  const dirt = bio === 'winter' ? 'rgba(170,176,180,.75)' : bio === 'wueste' ? 'rgba(186,150,100,.7)' : 'rgba(150,120,80,.62)';
+  g.lineCap = 'round';
+  town.houses.forEach(([x, y]) => {
+    const p = town.plazas.reduce((b, q) => (!b || Math.hypot(q.x - x, q.y - y) < Math.hypot(b.x - x, b.y - y) ? q : b), null);
+    if (!p || Math.hypot(p.x - x, p.y - y) > 18) return;
+    g.strokeStyle = dirt;
+    g.lineWidth = 0.9 * PX;
+    g.beginPath();
+    g.moveTo(x * PX, y * PX);
+    g.quadraticCurveTo(((x + p.x) / 2 + (y - p.y) * 0.12) * PX, ((y + p.y) / 2 - (x - p.x) * 0.12) * PX, p.x * PX, p.y * PX);
+    g.stroke();
+  });
+  town.plazas.forEach(p => {
+    g.fillStyle = dirt;
+    g.beginPath();
+    g.arc(p.x * PX, p.y * PX, p.r * PX, 0, 7);
+    g.fill();
+    g.strokeStyle = 'rgba(120,110,96,.7)';
+    g.lineWidth = 0.18 * PX;
+    g.setLineDash([0.35 * PX, 0.25 * PX]);
+    g.beginPath();
+    g.arc(p.x * PX, p.y * PX, p.r * PX, 0, 7);
+    g.stroke();
+    g.setLineDash([]);
+  });
+}
+/* Markt: Stände mit gestreiften Markisen und Waren, dazu Karren, Fässer, Kisten, Säcke; kleine Plätze bekommen ein Marktkreuz */
+function townMarket(g, town, PX) {
+  const AW = [
+      ['#c0392b', '#f2e6cc'],
+      ['#2c5aa0', '#f2e6cc'],
+      ['#3a7a3a', '#f2e6cc'],
+      ['#d9a63c', '#7a3a22']
+    ],
+    GOOD = ['#c0392b', '#e0a030', '#6a9a3a', '#d8c49a', '#8a4a8a'],
+    H = (a, b) => hsh((a * 11) | 0, (b * 17) | 0),
+    ink = 'rgba(30,20,12,.8)';
+  town.plazas.forEach(p => {
+    if (!p.market) {
+      /* Marktkreuz / Dorflinde */
+      g.fillStyle = 'rgba(30,20,12,.4)';
+      g.beginPath();
+      g.arc((p.x + 0.3) * PX, (p.y + 0.4) * PX, 0.9 * PX, 0, 7);
+      g.fill();
+      g.fillStyle = '#4c7a3a';
+      g.beginPath();
+      g.arc(p.x * PX, p.y * PX, 0.9 * PX, 0, 7);
+      g.fill();
+      g.fillStyle = 'rgba(160,200,110,.6)';
+      g.beginPath();
+      g.arc((p.x - 0.25) * PX, (p.y - 0.25) * PX, 0.4 * PX, 0, 7);
+      g.fill();
+      return;
+    }
+    const n = Math.min(9, 3 + ((p.n / 50) | 0));
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + H(p.x, p.y),
+        x = p.x + Math.cos(a) * p.r * 0.68,
+        y = p.y + Math.sin(a) * p.r * 0.68,
+        c = AW[(k + ((p.x | 0) % 4)) % 4];
+      g.save();
+      g.translate(x * PX, y * PX);
+      g.rotate(a + Math.PI / 2);
+      const w = 2.1 * PX,
+        h = 1.25 * PX;
+      g.fillStyle = 'rgba(30,20,12,.4)';
+      g.fillRect(-w / 2 + 1, -h / 2 + 1.5, w, h);
+      for (let s = 0; s < 5; s++) {
+        g.fillStyle = c[s % 2];
+        g.fillRect(-w / 2 + (s * w) / 5, -h / 2, w / 5 + 0.5, h);
+      }
+      g.strokeStyle = ink;
+      g.lineWidth = 0.06 * PX;
+      g.strokeRect(-w / 2, -h / 2, w, h);
+      /* Auslage vor dem Stand */
+      for (let s = 0; s < 4; s++) {
+        g.fillStyle = GOOD[(k + s) % GOOD.length];
+        g.beginPath();
+        g.arc(-w / 2 + ((s + 0.5) * w) / 4, h / 2 + 0.22 * PX, 0.17 * PX, 0, 7);
+        g.fill();
+      }
+      g.restore();
+    }
+    /* Karren, Fässer, Kisten, Säcke in der Mitte */
+    const cx = p.x,
+      cy = p.y;
+    g.save();
+    g.translate(cx * PX, cy * PX);
+    g.rotate(H(cx, cy + 1) * 3);
+    g.fillStyle = '#7a5530';
+    g.fillRect(-0.7 * PX, -0.4 * PX, 1.4 * PX, 0.8 * PX);
+    g.strokeStyle = ink;
+    g.lineWidth = 0.06 * PX;
+    g.strokeRect(-0.7 * PX, -0.4 * PX, 1.4 * PX, 0.8 * PX);
+    g.fillStyle = '#d8c49a';
+    g.fillRect(-0.55 * PX, -0.28 * PX, 1.1 * PX, 0.56 * PX);
+    g.fillStyle = '#3b2a18';
+    g.fillRect(-0.3 * PX, -0.55 * PX, 0.6 * PX, 0.15 * PX);
+    g.fillRect(-0.3 * PX, 0.4 * PX, 0.6 * PX, 0.15 * PX);
+    g.strokeStyle = '#5a3e22';
+    g.lineWidth = 0.1 * PX;
+    g.beginPath();
+    g.moveTo(0.7 * PX, -0.2 * PX);
+    g.lineTo(1.6 * PX, -0.3 * PX);
+    g.moveTo(0.7 * PX, 0.2 * PX);
+    g.lineTo(1.6 * PX, 0.3 * PX);
+    g.stroke();
+    g.restore();
+    [
+      [0.9, 1.1, 'b'],
+      [1.3, 0.8, 'b'],
+      [-1.1, 0.9, 'k'],
+      [-1.4, 0.4, 's'],
+      [-0.9, -1.1, 'k'],
+      [1.1, -1, 's']
+    ].forEach(([ox, oy, k]) => {
+      const x = (cx + ox) * PX,
+        y = (cy + oy) * PX;
+      g.fillStyle = 'rgba(30,20,12,.35)';
+      g.beginPath();
+      g.arc(x + 1, y + 1.2, 0.3 * PX, 0, 7);
+      g.fill();
+      if (k === 'b') {
+        g.fillStyle = '#7a5530';
+        g.beginPath();
+        g.arc(x, y, 0.3 * PX, 0, 7);
+        g.fill();
+        g.strokeStyle = '#3b2a18';
+        g.lineWidth = 0.05 * PX;
+        g.beginPath();
+        g.arc(x, y, 0.18 * PX, 0, 7);
+        g.stroke();
+      } else if (k === 'k') {
+        g.fillStyle = '#a07a48';
+        g.fillRect(x - 0.28 * PX, y - 0.28 * PX, 0.56 * PX, 0.56 * PX);
+        g.strokeStyle = ink;
+        g.lineWidth = 0.05 * PX;
+        g.strokeRect(x - 0.28 * PX, y - 0.28 * PX, 0.56 * PX, 0.56 * PX);
+      } else {
+        g.fillStyle = '#d6c8a4';
+        g.beginPath();
+        g.ellipse(x, y, 0.3 * PX, 0.22 * PX, 0.4, 0, 7);
+        g.fill();
+      }
+    });
+  });
+}
 /* Geländedetails: Steine im Geröll, Mauerreste in Ruinen, Häuser im Dorf, Büsche an Hecken */
 function paintDeco(g, R, PX) {
   const T = (x, y) => (R.dep[ci(x, y)] > 0.15 ? -1 : R.ter[ci(x, y)]),
@@ -1363,28 +1555,78 @@ function paintDeco(g, R, PX) {
       g.fillRect(0, 0, v ? th : L, v ? th * 0.4 : th * 0.4);
       g.restore();
     }
-  for (let y = 1.6; y < GH; y += 4)
-    for (let x = 1.6; x < GW; x += 4) {
-      const jx = x + (J(x, y) - 0.5) * 1.4,
-        jy = y + (J(y, x) - 0.5) * 1.4;
-      if (T(jx, jy) !== TC.village || J(x + 5, y) < 0.22) continue;
-      const w = (2 + J(x, y + 1) * 0.8) * PX,
-        hh = (1.5 + J(x + 1, y) * 0.5) * PX,
-        rf = J(x + 7, y) > 0.35 ? ['#9a4a36', '#b85c40'] : ['#6c6a66', '#8a8682'];
-      g.save();
-      g.translate(jx * PX, jy * PX);
-      g.rotate((J(x + 3, y + 3) - 0.5) * 0.5);
+  /* Dorf: erst Gassen und Platz, dann Häuser (Dach je Biom, Ziegelreihen, Anbau), dann Markt auf dem Platz */
+  const town = townPlan(R);
+  R.town = town;
+  townStreets(g, town, PX, R.bio);
+  const bio = R.bio || 'gras',
+    snow = bio === 'winter',
+    flat = bio === 'wueste',
+    thatch = bio === 'heide' || bio === 'herbst';
+  town.houses.forEach(([jx, jy, x, y]) => {
+    const w = (2 + J(x, y + 1) * 0.8) * PX,
+      hh = (1.5 + J(x + 1, y) * 0.5) * PX,
+      rf = flat ? ['#d2b688', '#c0a274'] : thatch ? ['#c4a462', '#a88a4c'] : J(x + 7, y) > 0.35 ? ['#9a4a36', '#b85c40'] : ['#6c6a66', '#8a8682'],
+      ann = J(x + 9, y) > 0.62;
+    g.save();
+    g.translate(jx * PX, jy * PX);
+    g.rotate((J(x + 3, y + 3) - 0.5) * 0.5);
+    const roof = (cx, cy, rw, rh) => {
       g.fillStyle = 'rgba(30,20,12,.45)';
-      g.fillRect(-w / 2 + 1.5, -hh / 2 + 2, w, hh);
+      g.fillRect(cx - rw / 2 + 1.5, cy - rh / 2 + 2, rw, rh);
       g.fillStyle = rf[0];
-      g.fillRect(-w / 2, -hh / 2, w, hh / 2);
+      g.fillRect(cx - rw / 2, cy - rh / 2, rw, rh / 2);
       g.fillStyle = rf[1];
-      g.fillRect(-w / 2, 0, w, hh / 2);
+      g.fillRect(cx - rw / 2, cy, rw, rh / 2);
+      if (flat) {
+        /* Flachdach mit Brüstung */
+        g.fillStyle = rf[1];
+        g.fillRect(cx - rw / 2, cy - rh / 2, rw, rh);
+        g.strokeStyle = '#e4cc9c';
+        g.lineWidth = 0.18 * PX;
+        g.strokeRect(cx - rw / 2 + 0.12 * PX, cy - rh / 2 + 0.12 * PX, rw - 0.24 * PX, rh - 0.24 * PX);
+      } else {
+        /* Ziegelreihen oder Strohstriche parallel zum First */
+        g.strokeStyle = thatch ? 'rgba(90,66,30,.45)' : 'rgba(40,16,8,.3)';
+        g.lineWidth = 0.05 * PX;
+        for (let k = 1; k < 4; k++) {
+          const o = (rh / 2) * (k / 4);
+          g.beginPath();
+          g.moveTo(cx - rw / 2, cy - o);
+          g.lineTo(cx + rw / 2, cy - o);
+          g.moveTo(cx - rw / 2, cy + o);
+          g.lineTo(cx + rw / 2, cy + o);
+          g.stroke();
+        }
+        if (snow) {
+          g.fillStyle = 'rgba(246,250,252,.88)';
+          g.fillRect(cx - rw / 2, cy - rh / 2, rw, rh * 0.42);
+          g.fillStyle = 'rgba(226,234,240,.8)';
+          g.fillRect(cx - rw / 2, cy + rh * 0.08, rw, rh * 0.36);
+        }
+        g.strokeStyle = 'rgba(255,240,210,.45)';
+        g.lineWidth = 0.1 * PX;
+        g.beginPath();
+        g.moveTo(cx - rw / 2, cy);
+        g.lineTo(cx + rw / 2, cy);
+        g.stroke();
+      }
       g.strokeStyle = 'rgba(40,20,10,.7)';
       g.lineWidth = 1;
-      g.strokeRect(-w / 2, -hh / 2, w, hh);
+      g.strokeRect(cx - rw / 2, cy - rh / 2, rw, rh);
+    };
+    if (ann) {
+      /* Anbau quer am Ende */
+      g.save();
+      g.translate(w * 0.38, hh * 0.55);
+      g.rotate(Math.PI / 2);
+      roof(0, 0, hh * 0.9, w * 0.42);
       g.restore();
     }
+    roof(0, 0, w, hh);
+    g.restore();
+  });
+  townMarket(g, town, PX);
   for (let y = 0.5; y < GH; y += 1.1)
     for (let x = 0.5; x < GW; x += 1.1) {
       if (T(x, y) !== TC.hedge) continue;
@@ -1424,7 +1666,7 @@ function placeAt(u, x, y) {
   const P = U[u.t],
     F = uForm(u);
   x = Math.max(F.w / 2, Math.min(GW - F.w / 2, x));
-  y = Math.max((P.king ? ZC : ZY) + F.d / 2, Math.min(GH - 0.3 - F.d / 2, y));
+  y = Math.max(zoneY(u.t) + F.d / 2, Math.min(GH - 0.3 - F.d / 2, y));
   if (!spotRect(baked(S.map), P.cls, x, y, F.w, F.d)) {
     S.msg = `Zu nah am Wasser oder zu tief für ${P.n} (Wattiefe ${fmt(CL[P.cls].wd)}).`;
     return;
@@ -1450,20 +1692,6 @@ const prevFoes = () =>
 function tapBoard(x, y) {
   if (latBuild()) return withFrame(S.map, () => tapBoard(x, y));
   if (S.phase !== 'build') return;
-  if (S.selP && !fielded().some(u => hitU(u, x, y))) {
-    movePiece(S.selP, x, y);
-    S.selP = null;
-    return;
-  }
-  if (S.step === 'deploy' && pieceAt(x, y)) {
-    S.selP = pieceAt(x, y);
-    S.selU = [];
-    S.msg =
-      S.selP.k === 'twr'
-        ? 'Turm gewählt: Stelle in deinem Streifen antippen.'
-        : 'Arkanes Auge gewählt: Stelle auf dem Feld antippen.';
-    return;
-  }
   const o = fielded().find(u => hitU(u, x, y));
   if (o) {
     tapUnit(o.uid);
@@ -1477,10 +1705,14 @@ function tapBoard(x, y) {
     S.msg = '';
     return;
   }
-  if (y < ZY) {
-    S.msg = isLat(S.map)
-      ? 'Nur der Streifen links der gestrichelten Linie gehört dir.'
-      : 'Nur der Streifen unter der gestrichelten Linie gehört dir.';
+  /* Aufklärer dürfen ins Vorfeld (bis zur gepunkteten Linie), alle anderen nur in den Streifen */
+  const one = S.selU.length === 1 && !S.selS.length ? gu(S.selU[0]) : null;
+  if (y < (one ? zoneY(one.t) : ZY)) {
+    S.msg =
+      (isLat(S.map)
+        ? 'Nur der Streifen links der gestrichelten Linie gehört dir'
+        : 'Nur der Streifen unter der gestrichelten Linie gehört dir') +
+      (y >= ZY - SCOUT_Y ? ' – ins Vorfeld dürfen nur Aufklärer.' : '.');
     return;
   }
   if (S.selU.length !== 1 || S.selS.length) {
@@ -1531,25 +1763,15 @@ const inRect = (el, e) => {
       if (inBattle()) return;
       if (S.phase !== 'build') return;
       const [x, y] = wposB(e),
-        u = fielded().find(o => hitU(o, x, y)),
-        p = !u && S.step === 'deploy' ? pieceAt(x, y) : null;
-      drag = { x, y, u, p, mv: false };
-      if ((u || p) && bd.setPointerCapture) bd.setPointerCapture(e.pointerId);
+        u = fielded().find(o => hitU(o, x, y));
+      drag = { x, y, u, mv: false };
+      if (u && bd.setPointerCapture) bd.setPointerCapture(e.pointerId);
     });
     bd.addEventListener('pointermove', e => {
-      if (!drag || !(drag.u || drag.p)) return;
+      if (!drag || !drag.u) return;
       const [x, y] = wposB(e);
       if (!drag.mv && Math.hypot(x - drag.x, y - drag.y) < 1.5) return;
       drag.mv = true;
-      if (drag.p) {
-        if (pieceOK(drag.p, x, y)) {
-          drag.p.x = +x.toFixed(1);
-          drag.p.y = +y.toFixed(1);
-          /* wie render(): in der Aufbauphase das Aufstellungsbild – nie das letzte Schlachtbild */
-          boardRender(S.phase === 'build' || S.phase === 'wait');
-        }
-        return;
-      }
       const el = TK.get('p' + drag.u.uid);
       if (el) {
         el.style.transition = 'none';
@@ -1564,10 +1786,7 @@ const inRect = (el, e) => {
       const d = drag;
       drag = null;
       const [x, y] = wposB(e);
-      if (d.p && d.mv) {
-        S.selP = null;
-        S.msg = '';
-      } else if (d.u && d.mv && !isK(d.u) && inRect($('fbar'), e)) {
+      if (d.u && d.mv && !isK(d.u) && inRect($('fbar'), e)) {
         /* vom Feld zurück in den Pool ziehen */
         d.u.pos = null;
         S.selU = [];
@@ -1603,13 +1822,9 @@ function boardRender(B) {
     let ob = '',
       L = [];
     const mkB = () => {
-    ob += `<rect x="0" y="${ZY}" width="${GW}" height="${GH - ZY}" class="zn"/><line x1="0" y1="${ZY}" x2="${GW}" y2="${ZY}" class="znl"/><line x1="0" y1="${ZC}" x2="${GW}" y2="${ZC}" class="znc"/><text x="${GW - 1.5}" y="${ZY + 3.6}" class="znt" text-anchor="end">Aufstellung</text><text x="${GW - 1.5}" y="${ZC + 3.6}" class="znt" text-anchor="end">Lager</text><line x1="0" y1="${GH - ZY}" x2="${GW}" y2="${GH - ZY}" class="znl e"/>`;
-    if (!hasSpy())
+    ob += `<rect x="0" y="${ZY}" width="${GW}" height="${GH - ZY}" class="zn"/><line x1="0" y1="${ZY}" x2="${GW}" y2="${ZY}" class="znl"/><line x1="0" y1="${ZC}" x2="${GW}" y2="${ZC}" class="znc"/><text x="${GW - 1.5}" y="${ZY + 3.6}" class="znt" text-anchor="end">Aufstellung</text><text x="${GW - 1.5}" y="${ZC + 3.6}" class="znt" text-anchor="end">Lager</text><line x1="0" y1="${ZY - SCOUT_Y}" x2="${GW}" y2="${ZY - SCOUT_Y}" class="znc"/><text x="${GW - 1.5}" y="${ZY - SCOUT_Y + 3.6}" class="znt" text-anchor="end">Aufklärer</text><line x1="0" y1="${GH - ZY}" x2="${GW}" y2="${GH - ZY}" class="znl e"/>`;
+    if (!fullView())
       ob += `<rect x="0" y="0" width="${GW}" height="${hasRecon() && S.prev ? 27 : GH / 2}" class="fogb"/>`;
-    if (S.step === 'deploy')
-      ob +=
-        piecesSVG(S.pieces) +
-        (S.selP ? `<circle cx="${S.selP.x}" cy="${S.selP.y}" r="3.4" class="psel"/>` : '');
     const sel = su && su.pos ? su : se;
     if (sel) {
       const P = U[sel.t],
@@ -1693,10 +1908,7 @@ function boardRender(B) {
       })
       .join(
         ''
-      )}${((S.eyes && S.eyes[0]) || []).map(e => `<circle cx="${e.x}" cy="${e.y}" r="${e.r}" fill="#000"/>`).join('')}</mask><rect x="0" y="0" width="${GW}" height="${GH}" class="fogm" mask="url(#fm)"/>${piecesSVG(
-      ((S.eyes && S.eyes[0]) || []).map(e => ({ k: 'eye', x: e.x, y: e.y })),
-      true
-    )}`;
+      )}</mask><rect x="0" y="0" width="${GW}" height="${GH}" class="fogm" mask="url(#fm)"/>`;
     const vis = fr.us.filter(u => u.side === 0 || fv.has(u.id));
     o += auraRings(vis.map(u => ({ ...u, w: u.sg ? 0 : u.w })));
     drawLayer(

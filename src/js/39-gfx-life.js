@@ -40,6 +40,7 @@ function lifeCanvas(id) {
 /* Neue Karte: Orte für Wasser, Flüsse, Wiesen, Wälder, Tiere, Häuser, Mühlen und Fahnen einmal ermitteln */
 /* Häuser im Dorf (gleiche Lagen wie paintDeco), ohne überschwemmte: [[x, y], …] */
 function lifeHouses(R) {
+  if (R.town) return R.town.houses.map(([x, y]) => [x, y]);
   const Jd = (a, b) => hsh((a * 7) | 0, (b * 13) | 0),
     out = [];
   for (let y = 1.6; y < GH; y += 4)
@@ -54,6 +55,7 @@ function lifeHouses(R) {
 }
 function lifeSetup(R) {
   LIFE.R = R;
+  LIFE.mdat = null;
   if (!LIFE.lo) {
     LIFE.lo = lifeCanvas('lifeLo');
     LIFE.hi = lifeCanvas('lifeHi');
@@ -104,6 +106,23 @@ function lifeSetup(R) {
     const rv = new Set(st.river.map(([x, y]) => ci(x, y)));
     st.lake = st.lake.filter(([x, y]) => !rv.has(ci(x, y)));
   }
+  /* Halme auf Feldern (für wogendes Korn) und Wiesenmaske für Windböen */
+  st.crop = [];
+  for (let y = 0.3; y < GH; y += 0.55)
+    for (let x = 0.3; x < GW; x += 0.5) {
+      const i = ci(x, y);
+      if (R.ter[i] === TC.field && R.dep[i] < 0.1) st.crop.push([x + ((y * 7.3) % 0.25), y]);
+    }
+  /* Dorfbewohner: laufen zwischen Häusern und Platz hin und her */
+  st.folk = [];
+  if (R.town)
+    R.town.plazas.forEach(p => {
+      const hs = R.town.houses.filter(([x, y]) => Math.hypot(x - p.x, y - p.y) < 18);
+      for (let k = 0; k < Math.min(p.market ? 9 : 4, hs.length + 2); k++) {
+        const h = hs[k % Math.max(1, hs.length)] || [p.x + 2, p.y];
+        st.folk.push({ p, h, f: Math.random(), dir: Math.random() < 0.5 ? 1 : -1, v: lr(0.05, 0.09), wait: lr(0, 3), c: ['#7a3a22', '#2c4a7a', '#5a6a2a', '#8a6a3a', '#6a2a4a'][k % 5] });
+      }
+    });
   /* Wahrzeichen: Aura, Fahnen, Mühlen */
   (R.marks || []).forEach(([k, x, y, z, rot]) => {
     st.marks.push({ k, x, y, z, ph: Math.random() * 6, motes: [] });
@@ -210,6 +229,7 @@ function lifeFrame(dt, still) {
   lifeWater(lo, st, t, dt);
   lifeAuras(lo, hi, st, t, dt);
   lifeCritters(lo, st, t, dt);
+  lifeFolk(lo, st, t, dt);
   lifeMills(hi, st, t, dt, wind);
   lifeFlags(hi, st, t, wind);
   lifeLeaves(hi, st, R, dt, wind);
@@ -223,43 +243,88 @@ function lifeFrame(dt, still) {
   }
 }
 
-/* Wogende Wiesen: helle Windwellen ziehen über Gras und Korn (maskiert auf Ebene und Felder) */
+/* Wogende Wiesen und Felder: Windböen laufen als helle Wellen über das Gras (Bild 1 Punkt je Schritt, maskiert),
+   auf Feldern biegen sich die Halme sichtbar mit der Welle */
 function lifeMeadow(g, t, wind) {
   const c = LIFE.tmp,
     q = c.getContext('2d');
-  q.globalCompositeOperation = 'source-over';
-  q.clearRect(0, 0, GW, GH);
-  const sh = (t * 9 * wind) % 40,
-    gr = q.createLinearGradient(-40 + sh, 0, sh + 10, 18);
-  for (let k = 0; k <= 4; k++) {
-    gr.addColorStop(k / 4, k % 2 ? 'rgba(255,250,200,.55)' : 'rgba(255,250,200,0)');
-  }
-  q.fillStyle = gr;
-  q.save();
-  for (let o = -80; o < GW + GH; o += 40) {
-    q.setTransform(1, 0, 0, 1, o, 0);
-    q.fillRect(-40, 0, 50, GH);
-  }
-  q.restore();
-  q.setTransform(1, 0, 0, 1, 0, 0);
-  /* dunkle Gegenwelle */
-  const gr2 = q.createLinearGradient(-20 + sh, 0, sh + 30, 18);
-  gr2.addColorStop(0, 'rgba(30,50,20,0)');
-  gr2.addColorStop(0.5, 'rgba(30,50,20,.35)');
-  gr2.addColorStop(1, 'rgba(30,50,20,0)');
-  q.fillStyle = gr2;
-  for (let o = -80; o < GW + GH; o += 40) {
-    q.setTransform(1, 0, 0, 1, o + 20, 0);
-    q.fillRect(-40, 0, 50, GH);
-  }
-  q.setTransform(1, 0, 0, 1, 0, 0);
-  q.globalCompositeOperation = 'destination-in';
-  q.drawImage(LIFE.mask, 0, 0);
+  if (!LIFE.mimg) LIFE.mimg = q.createImageData(GW, GH);
+  if (!LIFE.mdat) LIFE.mdat = LIFE.mask.getContext('2d').getImageData(0, 0, GW, GH).data;
+  const im = LIFE.mimg.data,
+    m = LIFE.mdat,
+    sp = 1.5 * wind;
+  for (let y = 0, i = 0; y < GH; y++)
+    for (let x = 0; x < GW; x++, i += 4) {
+      const a = m[i + 3];
+      if (!a) {
+        im[i + 3] = 0;
+        continue;
+      }
+      /* zwei überlagerte Wellen in Windrichtung (von links oben), dazu langsame Böen-Flecken */
+      const w = Math.sin(x * 0.32 + y * 0.12 - t * sp * 2.2) * 0.6 + Math.sin(x * 0.11 - y * 0.07 - t * sp * 0.9) * 0.4,
+        v = w > 0 ? w * w : 0;
+      im[i] = 255;
+      im[i + 1] = 248;
+      im[i + 2] = 190;
+      im[i + 3] = (v * a * 0.55) | 0;
+    }
+  q.putImageData(LIFE.mimg, 0, 0);
   g.save();
-  g.globalAlpha = 0.18;
   g.imageSmoothingEnabled = true;
   g.drawImage(c, 0, 0, GW, GH);
   g.restore();
+  /* Korn: Halmspitzen neigen sich mit der Welle, Farbe von Schatten bis Glanz */
+  const st = LIFE.st;
+  if (!st.crop || !st.crop.length) return;
+  const B = [new Path2D(), new Path2D(), new Path2D()];
+  for (const [x, y] of st.crop) {
+    const w = Math.sin(x * 0.32 + y * 0.12 - t * sp * 2.2) * 0.6 + Math.sin(x * 0.11 - y * 0.07 - t * sp * 0.9) * 0.4,
+      b = w * 0.42 * wind,
+      k = w > 0.3 ? 2 : w < -0.3 ? 0 : 1;
+    B[k].moveTo(x, y + 0.25);
+    B[k].lineTo(x + b + 0.1, y - 0.3 + Math.abs(b) * 0.25);
+  }
+  g.lineCap = 'round';
+  g.lineWidth = 0.13;
+  ['rgba(120,86,30,.55)', 'rgba(196,156,70,.55)', 'rgba(255,236,150,.75)'].forEach((c, k) => {
+    g.strokeStyle = c;
+    g.stroke(B[k]);
+  });
+}
+
+/* Dorfbewohner gehen die Gassen entlang, bleiben am Platz kurz stehen */
+function lifeFolk(g, st, t, dt) {
+  (st.folk || []).forEach(f => {
+    if (f.wait > 0) f.wait -= dt;
+    else {
+      f.f += f.dir * f.v * dt * 3;
+      if (f.f >= 1 || f.f <= 0) {
+        f.f = Math.max(0, Math.min(1, f.f));
+        f.dir *= -1;
+        f.wait = lr(1, 4);
+      }
+    }
+    const [hx, hy] = f.h,
+      p = f.p,
+      u = f.f,
+      mx = (hx + p.x) / 2 + (hy - p.y) * 0.12,
+      my = (hy + p.y) / 2 - (hx - p.x) * 0.12,
+      x = (1 - u) * (1 - u) * hx + 2 * (1 - u) * u * mx + u * u * (p.x + Math.cos(f.c.length + u * 9) * p.r * 0.4),
+      y = (1 - u) * (1 - u) * hy + 2 * (1 - u) * u * my + u * u * (p.y + Math.sin(f.c.length + u * 9) * p.r * 0.4),
+      step = f.wait > 0 ? 0 : Math.sin(t * 12 + f.h[0]) * 0.06;
+    g.fillStyle = 'rgba(20,14,8,.3)';
+    g.beginPath();
+    g.ellipse(x + 0.15, y + 0.2, 0.3, 0.18, 0, 0, 7);
+    g.fill();
+    g.fillStyle = f.c;
+    g.beginPath();
+    g.ellipse(x, y + step, 0.26, 0.2, 0, 0, 7);
+    g.fill();
+    g.fillStyle = '#e8c8a0';
+    g.beginPath();
+    g.arc(x, y + step, 0.12, 0, 7);
+    g.fill();
+  });
 }
 
 /* Wasser: Glitzern und Kreise auf Seen, Strömungsstriche in Flüssen */

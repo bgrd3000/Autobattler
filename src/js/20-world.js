@@ -98,15 +98,6 @@ function rotR(Rd) {
     riv: (Rd.riv || []).map(F => ({ ...F, p: F.p.map(P) }))
   };
 }
-/* Positionen beim Wechsel zwischen normaler und seitlicher Karte umrechnen: Zone bleibt Zone, Rest bleibt Rest */
-function remapPt(p, toLat) {
-  if (!p) return p;
-  const [Wa, Ha, Wb, Hb] = toLat ? [GWD, GHD, GHD, GWD] : [GHD, GWD, GWD, GHD],
-    za = (Ha * 102) / GHD,
-    zb = (Hb * 102) / GHD,
-    y = p.y >= za ? zb + ((p.y - za) * (Hb - zb)) / (Ha - za) : (p.y * zb) / za;
-  return { ...p, x: +((p.x * Wb) / Wa).toFixed(1), y: +y.toFixed(1) };
-}
 /* Punkte eines Kampfereignisses (a, b, area, hits) mit P umrechnen – für Drehen und Spiegeln der Wiedergabe */
 function evPts(e, P) {
   const o = { ...e };
@@ -137,7 +128,6 @@ function rotRes(r) {
     }));
   if (r.mods) out.mods = r.mods.map(fm);
   if (r.all) out.all = r.all.map(fm);
-  if (r.eyes) out.eyes = r.eyes.map(L => (L || []).map(fm));
   return out;
 }
 /* fn im Rahmen rechnen und das Ergebnis zurückdrehen – nur auf der äußersten Ebene */
@@ -1925,7 +1915,7 @@ function steer(u, tx, ty) {
 function spF(u) {
   if (u.cls === 'fly') return 1;
   const c = CL[u.cls];
-  let f = inForest(u) ? (u.wood ? 1 : c.fo) : inSwamp(u) ? c.sw : 1;
+  let f = inForest(u) ? c.fo : inSwamp(u) ? c.sw : 1;
   const k = u.cls.replace(/W$/, ''),
     tt = terAt(u);
   if (tt === TC.rubble) f *= k === 'cav' || k === 'siege' ? 0.5 : k === 'beast' ? 0.75 : 0.85;

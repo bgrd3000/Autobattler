@@ -32,7 +32,7 @@ const FST = { ba: 'c', de: 'a', zw: 'e', or: 'o', he: 'p' },
   FSTB = { hp: 0.1, atk: 1 };
 const FK = Object.keys(FAC);
 const U = {};
-/* Grundeinheiten: [Volk, Kürzel, Name, Rezept, LP, Angriff, Rüstung, Initiative, Wert, Tempo, Klasse, Truppen, Glieder, Symbol, Feldlager, Fähigkeiten] */
+/* Grundeinheiten: [Volk, Kürzel, Name, Rezept, LP, Angriff, Rüstung, Initiative, Wert, Tempo, Klasse, Truppen, Glieder, Symbol, Tross-Vorteil, Fähigkeiten] */
 const UBASE = [
   ['ba', 'bPL', 'Plünderer', 'el', 21, 2, 0, 5, 2, 5.5, 'foot', 60, 5, 'ic-LI', 'loot', { swarm: 1 }],
   ['ba', 'bAX', 'Axtkrieger', 'ee', 24, 4, 1, 4, 3, 4.5, 'foot', 45, 5, 'u-axe', 'drill', { br: 1 }],
@@ -57,7 +57,7 @@ const UBASE = [
   ],
   ['ba', 'bRE', 'Steppenreiter', 'lo', 12, 3, 0, 6, 2, 9, 'cav', 30, 2, 'ic-LK', 'recon', { charge: 1 }],
   ['ba', 'bHU', 'Kriegshunde', 'cl', 17, 4, 0, 7, 3, 9, 'beast', 27, 3, 'ic-HU', 'scent', { hunt: 2 }],
-  ['ba', 'bBA', 'Höhlenbären', 'cc', 32, 5, 1, 4, 4, 6.5, 'beast', 9, 2, 'u-bear', 'escort', { splash: 1 }],
+  ['ba', 'bBA', 'Höhlenbären', 'cc', 32, 5, 1, 4, 4, 6.5, 'beast', 9, 2, 'u-bear', 'morale', { splash: 1 }],
   ['ba', 'bSC', 'Knochenschamane', 'cu', 10, 1, 0, 3, 3, 4, 'foot', 18, 3, 'ic-KL', 'morale', { heal: 4 }],
   [
     'ba',
@@ -115,7 +115,7 @@ const UBASE = [
   ],
   ['ba', 'bHG', 'Häuptlingsgarde', 'es', 24, 4, 3, 3, 4, 4.5, 'heavy', 12, 2, 'ic-PA', 'morale', { ward: 1 }],
   ['ba', 'bRB', 'Reiterbogner', 'no', 15, 2, 0, 6, 3, 9, 'cav', 21, 2, 'u-shoe', 'recon', { rng: 2 }],
-  ['ba', 'bHR', 'Häuptlingsreiter', 'os', 33, 6, 2, 4, 4, 7, 'cav', 12, 2, 'ic-SK', 'escort', { charge: 1 }],
+  ['ba', 'bHR', 'Häuptlingsreiter', 'os', 33, 6, 2, 4, 4, 7, 'cav', 12, 2, 'ic-SK', 'morale', { charge: 1 }],
   [
     'ba',
     'bMW',
@@ -264,7 +264,7 @@ const UBASE = [
     { rng: 2.5, volley: 1 }
   ],
   ['de', 'eHI', 'Schattenreiter', 'lo', 12, 3, 0, 6, 2, 9, 'cav', 30, 2, 'ic-LK', 'recon', { charge: 1 }],
-  ['de', 'eHT', 'Fürstenreiter', 'eo', 19, 5, 2, 3, 4, 7, 'cav', 15, 2, 'ic-SK', 'escort', { push: 1 }],
+  ['de', 'eHT', 'Fürstenreiter', 'eo', 19, 5, 2, 3, 4, 7, 'cav', 15, 2, 'ic-SK', 'morale', { push: 1 }],
   [
     'de',
     'eSW',
@@ -523,7 +523,7 @@ const UBASE = [
     'fort1',
     { rng: 5, splash: 1 }
   ],
-  ['zw', 'zPR', 'Panzerreiter', 'eo', 19, 5, 2, 3, 4, 6.5, 'cav', 15, 2, 'ic-SK', 'escort', { push: 1 }],
+  ['zw', 'zPR', 'Panzerreiter', 'eo', 19, 5, 2, 3, 4, 6.5, 'cav', 15, 2, 'ic-SK', 'morale', { push: 1 }],
   ['zw', 'zLR', 'Leichte Reiter', 'lo', 12, 3, 0, 6, 2, 9, 'cav', 30, 2, 'ic-LK', 'recon', { charge: 1 }],
   ['zw', 'zMO', 'Bergmönche', 'tu', 14, 2, 1, 4, 3, 4.5, 'foot', 18, 3, 'u-fist', 'morale', { heal: 3 }],
   ['zw', 'zTK', 'Tonkrieger', 'tt', 40, 2, 3, 1, 3, 3, 'heavy', 36, 4, 'ic-cgolem', 'drill', { rhalf: 1 }],
@@ -602,7 +602,7 @@ const UBASE = [
     'scent',
     { hunt: 2, charge: 1 }
   ],
-  ['zw', 'zSN', 'Sanitätsreiter', 'ou', 21, 2, 1, 5, 3, 8, 'cav', 12, 2, 'ic-LK', 'escort', { heal: 2 }],
+  ['zw', 'zSN', 'Sanitätsreiter', 'ou', 21, 2, 1, 5, 3, 8, 'cav', 12, 2, 'ic-LK', 'morale', { heal: 2 }],
   [
     'zw',
     'zKR',
@@ -659,7 +659,7 @@ UBASE.push(
     15,
     2,
     'ic-SK',
-    'escort',
+    'morale',
     { charge: 1, push: 1 }
   ],
   [
@@ -812,7 +812,7 @@ UBASE.push(
     { rhalf: 1, th: 1 }
   ],
   ['or', 'oBH', 'Bluthunde', 'cl', 27, 5, 0, 7, 3, 9, 'beast', 27, 3, 'ic-HU', 'scent', { hunt: 2 }],
-  ['or', 'oTK', 'Turnierritter', 'oo', 40, 8, 3, 4, 4, 7, 'cav', 10, 2, 'ic-HE', 'escort', { charge: 1 }],
+  ['or', 'oTK', 'Turnierritter', 'oo', 40, 8, 3, 4, 4, 7, 'cav', 10, 2, 'ic-HE', 'morale', { charge: 1 }],
   ['he', 'hRO', 'Schildfechter', 'el', 26, 4, 1, 6, 2, 5, 'foot', 45, 4, 'ic-LI', 'loot', { br: 1 }],
   [
     'he',
@@ -887,7 +887,7 @@ UBASE.push(
     { rng: 2.4, pierce: 1 }
   ],
   ['he', 'hJI', 'Windreiter', 'lo', 19, 4, 0, 7, 2, 9.5, 'cav', 30, 2, 'ic-LK', 'recon', { rng: 1.6 }],
-  ['he', 'hLA', 'Lanzenreiter', 'eo', 30, 7, 2, 4, 4, 7, 'cav', 15, 2, 'ic-SK', 'escort', { charge: 1 }],
+  ['he', 'hLA', 'Lanzenreiter', 'eo', 30, 7, 2, 4, 4, 7, 'cav', 15, 2, 'ic-SK', 'morale', { charge: 1 }],
   [
     'he',
     'hPR',
@@ -1644,7 +1644,7 @@ Object.entries({
   KOB: 'scent',
   EGO: 'drill',
   WYR: 'siege',
-  IRL: 'spy',
+  IRL: 'recon',
   SGE: 'weather',
   DVO: 'recon',
   FLS: 'fort1',
@@ -1654,9 +1654,9 @@ Object.entries({
   KUG: 'siege',
   LGO: 'camp',
   HWO: 'weather',
-  MAM: 'escort',
+  MAM: 'morale',
   MGO: 'drill',
-  SCH: 'spy',
+  SCH: 'recon',
   NMA: 'scent',
   SDR: 'morale',
   HHU: 'scent',
@@ -1693,23 +1693,6 @@ U.KNG = {
   val: 0,
   vis: 2,
   d: 'Fällt das Lager, ist die Schlacht verloren. Unbeweglich, versorgt Verbündete im Umkreis von 20 Schritt (heilt alle 2 Sekunden). Wird jede Runde stärker; Ausbauten kommen aus dem Draft.'
-};
-/* Wachturm aus dem Steinbruch-Sammelbonus: steht fest, schießt, zählt nicht zum Heer */
-U.TWR = {
-  n: 'Wachturm',
-  hp: 30,
-  atk: 3,
-  arm: 2,
-  ini: 3,
-  twr: 1,
-  nomelee: 1,
-  tier: 1,
-  val: 0,
-  vis: 3,
-  rng: 3.5,
-  unbr: 1,
-  sym: 'u-tower',
-  d: 'Steht fest an seinem Platz, schießt 35 weit und versperrt den Weg. Zählt nicht zum Heer: Fällt er, sinkt die Moral nicht.'
 };
 const comboOf = (a, b) => {
   const A = U[a.t],
@@ -1768,8 +1751,7 @@ const SPD = {
   MGE: [4, 'foot'],
   BSH: [5, 'fly'],
   GRU: [2.5, 'giant'],
-  KNG: [0, 'camp'],
-  TWR: [0, 'siege']
+  KNG: [0, 'camp']
 };
 const CLP = ['cav', 'beast', 'heavy', 'foot', 'siege'];
 function setProps() {
@@ -1786,9 +1768,9 @@ function setProps() {
   }
   for (const t in U) if (U[t].fly) U[t].cls = 'fly';
 }
-/* Munition je Schlacht: Geschütze 8, Büchsen/Kanonen (Schuss) 10, Plänkler 10, Bogen/Armbrust 15; Türme unbegrenzt */
+/* Munition je Schlacht: Geschütze 8, Büchsen/Kanonen (Schuss) 10, Plänkler 10, Bogen/Armbrust 15 */
 const ammoB = B =>
-    !B || B.twr || B.king || !(B.rng || B.line) ? 0 : B.cls === 'siege' ? 18 : B.line ? 20 : B.skir ? 20 : 28,
+    !B || B.king || !(B.rng || B.line) ? 0 : B.cls === 'siege' ? 18 : B.line ? 20 : B.skir ? 20 : 28,
   ammoOf = t => ammoB(U[t]);
 const isRanged = t => {
   const B = U[t];
@@ -1796,8 +1778,7 @@ const isRanged = t => {
 };
 setProps();
 const TR = {
-    KNG: [1, 1],
-    TWR: [1, 1]
+    KNG: [1, 1]
   },
   SPC = {
     foot: [1.4, 1.2],
@@ -1894,7 +1875,7 @@ const HORDE = { oSB: 100, bPL: 110, zDA: 80 };
 (function () {
   for (const t in U) {
     const T = U[t];
-    if (T.king || T.twr || !T.tr || T.tr <= 2) continue;
+    if (T.king || !T.tr || T.tr <= 2) continue;
     T.lpm = Math.max(0.05, Math.round((T.hp / T.tr) * 100) / 100);
     if (TRX[t]) {
       T.tr = TRX[t];
@@ -2086,7 +2067,7 @@ const FMX = {
 const WAGON = ['eSW', 'eSC', 'eSG'];
 function fmOf(t) {
   const T = U[t];
-  if (!T || T.king || T.twr || T.cre || isSingle(t)) return '';
+  if (!T || T.king || T.cre || isSingle(t)) return '';
   if (FMX[t]) return FMX[t];
   if (HORDE[t] || T.swarm) return 'horde';
   if (T.skir) return 'skirm';
@@ -2281,7 +2262,7 @@ const UDROP = {
 };
 const UCUT = ["bHR", "bMW", "bFW", "bST", "bKX", "bAP", "eFS", "eON", "eTW", "eKN", "eSN", "eGM", "zTB", "zGM", "zJS", "zKB", "zAL", "zSN", "zKR", "oLB", "oFT", "oHX", "oGA", "oTK", "hKS", "hMB", "hSG"];
 (function () {
-  for (const t in U) if (!U[t].king && !U[t].twr && !U[t].cre && !FMX[t]) FMX[t] = fmOf(t);
+  for (const t in U) if (!U[t].king && !U[t].cre && !FMX[t]) FMX[t] = fmOf(t);
   for (const t in UDROP) if (U[t]) UDROP[t].forEach(k => delete U[t][k]);
   for (const t of UCUT) {
     const f = U[t] && U[t].fac;

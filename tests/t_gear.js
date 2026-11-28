@@ -66,7 +66,16 @@ click('restart');click('fac','zw');click('autoD');
  chk(trQ({haste:0.25},6).haste>0.25&&trQ({pierceM:1},6).pierceM===1,'Fähigkeitszahlen wachsen mit der Güte, Schalter nicht');
  S.stash=[];const o=gearMake([st('s',5)],S.stash),o2=gearMake([st('s',2)],S.stash);chk(o.R.r!==o2.R.r,'edles Silber ergibt anderes als einfaches');}
 // Edelmetall: Mithril (4), Adamant (5), Orichalkum (6)
-{const k=Object.keys(GALC).find(k=>GALC[k].n==='%-Kettenhemd');
- chk(RELI['gq'+k].n==='Mithril-Kettenhemd'&&RELI[gearMetal('gq'+k,5)].n==='Adamant-Kettenhemd'&&RELI[gearMetal('gq'+k,6)].mat==='orichalkum','Kettenhemd nach Silbergüte: Mithril/Adamant/Orichalkum');
+{const k=Object.keys(GALC).find(k=>GALC[k].n==='%-Kettenhemden');
+ chk(RELI['gq'+k].n==='Mithril-Kettenhemden'&&RELI[gearMetal('gq'+k,5)].n==='Adamant-Kettenhemden'&&RELI[gearMetal('gq'+k,6)].mat==='orichalkum','Kettenhemd nach Silbergüte: Mithril/Adamant/Orichalkum');
  chk(stNameQ({type:'st',k:'s',q:3})==='Feinsilber'&&stNameQ({type:'st',k:'s',q:4})==='Mithril'&&stNameQ({type:'st',k:'s',q:6})==='Orichalkum','Silbernamen 3–6');
  chk(Object.values(RELI).every(r=>!r.n||!r.n.includes('%')),'kein Platzhalter-Name übrig');}
+// 0.16: seltene Steine ergeben immer Besonderes, Waffen/Rüstungen in der Mehrzahl, edle Rohstoffe kommen vor
+{const ks=alcAll().filter(k=>[...k].some(e=>RAREF[e]));
+ chk(ks.every(k=>{const r=alcResult(k);return r.type!=='rel'||!r.r.startsWith('tl');}),'jede Mischung mit seltenem Stein ergibt etwas Besonderes ('+ks.length+')');
+ const ar=Object.keys(RELI).filter(i=>i.startsWith('ar'));chk(ar.length>100&&ar.every(i=>Object.keys(RELI[i].tr).length===1),'Reliquien mit Kraft: '+ar.length);
+ const gk=gearAll().filter(k=>!GALC[k]&&[...k].some(e=>RAREF[e])&&!GDOM[[...k].find(d=>GRD.includes(d))].use);
+ chk(gk.every(k=>Object.keys(RELI[gearDef(k)].tr).length>0),'Ausrüstung mit seltenem Stein hat auch ohne Rezept eine Kraft');
+ chk(RELI[gearAll().map(gearDef).find(id=>RELI[id].n==='Diamantklinge')]===undefined&&gearAll().map(gearDef).some(id=>RELI[id].n==='Diamantklingen'),'Waffen in der Mehrzahl');
+ chk(Object.keys(RELI).filter(i=>['w','r'].includes(slotOf(i))).every(i=>!/^(Kettenhemd|Diamantklinge|Magmahammer|Dampfhelm|Steinhautharnisch)( |$)/.test(RELI[i].n)),'keine Einzahl-Namen bei Waffen/Rüstungen');
+ let n=0;for(let i=0;i<4000;i++){const it=rollQ6({type:'st',k:'s',q:1+(i%3)},4);if(it.q>=4)n++;}chk(n>250&&n<700,'edle Rohstoffe aus jeder Grundgüte ('+n+'/4000)');}

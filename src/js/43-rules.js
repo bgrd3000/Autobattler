@@ -95,7 +95,7 @@ function rulesHTML() {
       'guete',
       'Rohstoffe und Güte',
       ul([
-        `Jeder Rohstoff hat Güteklassen 1–9. Die ersten drei haben Namen (z. B. Bronze – Eisen – Stahl), ab 4 heißt er z. B. „Erz 5“. Kristall, Arkan, Kräuter, Silber und Stein kommen selten schon in Güte 4–6 aus dem Draft und haben dort eigene Namen (z. B. Silber: Mithril, Adamant, Orichalkum).`,
+        `Jeder Rohstoff hat Güteklassen 1–9. Die ersten drei haben Namen (z. B. Bronze – Eisen – Stahl), ab 4 heißt er z. B. „Erz 5“. Kristall, Arkan, Kräuter, Silber und Stein kommen im Draft manchmal schon in Güte 4–6 (etwa jeder zehnte; im Schnitt sieht man einen je Draft) und haben dort eigene Namen (z. B. Silber: Mithril, Adamant, Orichalkum).`,
         `<b>Was bessere Steine bewirken:</b> Eine gebaute Einheit bekommt die Güte <b>Stein A + Stein B − 2</b> (höchstens 10). Jeder Gütepunkt: +8 % LP; je 2 Punkte +1 Angriff; ab 4 Punkten +1 Rüstung.`,
         `Charaktere aus besseren Steinen bekommen Güte.`,
         `<b>Veredeln:</b> Zwei Steine derselben Sorte werden zu einem besseren: Güte A + Güte B (z. B. Stahl 3 + Eisen 2 = Erz 5), bis Güte 9.`
@@ -109,20 +109,6 @@ function rulesHTML() {
               ? `Güte ${q + 1} + Güte 1`
               : `Güte ${Math.ceil((q + 2) / 2)} + Güte ${Math.floor((q + 2) / 2)}`
           ])
-        )
-    ) +
-    sec(
-      'sammel',
-      'Sammelboni',
-      ul([
-        `Jeder gedraftete Stein zählt für seine Sorte. 3 / 6 / 9 Steine = Stufe 1 / 2 / 3; der Bonus gilt je Stufe. Stufe 3 gibt zusätzlich eine besondere Wirkung (★).`,
-        `<b>Wachtürme</b> (Stein) und <b>Arkane Augen</b> (Arkan) stellst du beim Aufstellen selbst auf: antippen und an die gewünschte Stelle ziehen oder tippen. Türme nur in deinem Aufstellungsstreifen, Augen überall. Türme schießen 35 weit, zählen aber nicht zum Heer.`,
-        `<b>Silberschatz</b>: I Späher – du siehst das gegnerische Heer vor der Schlacht · II Söldner – ein fremdes Grundregiment kämpft mit · III Bestechung – das schwächste feindliche Regiment desertiert. Gilt genauso für die KI-Heere.`,
-        `<b>Elementarbund:</b> ab 2 verschiedenen Element-Steinen Wesen +3 LP, ab 4 zusätzlich +1 Angriff.`
-      ]) +
-        tbl(
-          ['Rohstoff', 'Bonus je Stufe', '★ bei 9'],
-          RK.map(k => [FAMN[k], `${SETS[k][0]}: ${SETS[k][1]}`, `${SP3[k][0]}: ${SP3[k][1]}`])
         )
     ) +
     sec(
@@ -155,7 +141,9 @@ function rulesHTML() {
         `<b>Seltenheit:</b> Aus einfachen Element-Steinen (${ESK.map(k => RES[k].n).join(', ')}) und Rohstoffen der Güte 1–3 entstehen nur einfache Dinge. Starke Gegenstände, große Wesen und Charaktere brauchen einen seltenen Element-Stein oder einen <b>edlen Rohstoff</b> (Güte 4–6).`,
         `<b>Edle Rohstoffe</b> zählen als eigene Zutat mit eigenen Rezepten: ${GQ6.map(k => `${RES[k].n}: ${GRN[k].slice(3, 6).join(', ')}`).join(' · ')}. Edelmetall-Ausrüstung heißt nach dem besten Silber der Mischung (Mithril, Adamant, Orichalkum).`,
         `<b>Güte des Ergebnisses:</b> 1 + Summe der Zutaten (einfacher Stein 1, seltener Stein 2, Rohstoff Güte 1–3: 1, Güte 4–5: 2, Güte 6: 3), zwischen 2 und 6. Ein Stein → 2, zwei → 3, drei → 4, mit seltenen bis 6. Wesen und Charaktere werden ab Güte 5 stärker.`,
-        `Ohne Rezept: Element-Steine allein ergeben einen einfachen Talisman (Summe der Stein-Boni), mit Rohstoff einen einfachen Gegenstand nach dem häufigsten Rohstoff.`
+        `<b>Seltene Steine</b> ergeben immer etwas Besonderes: Ohne eigenes Rezept wird eine Mischung mit einem seltenen Element-Stein zur Reliquie seines Elements – Waffen, Harnische oder Standarten mit einer Kraft des Elements (z. B. Blitz: Blitzkette, Betäuben oder Eile; Tod: Seelenraub, Letzter Atem oder Hetzjagd). Auch Ausrüstung aus Rohstoffen bekommt mit einem seltenen Stein dessen Kraft dazu.`,
+        `Ohne Rezept und ohne seltenen Stein: Element-Steine allein ergeben einen einfachen Talisman (Summe der Stein-Boni), mit Rohstoff einen einfachen Gegenstand nach dem häufigsten Rohstoff.`,
+        `Waffen und Rüstungen der Regimenter heißen in der Mehrzahl (ein ganzes Regiment trägt sie): Diamantklingen, Mithril-Kettenhemden …`
       ])
     ) +
     sec(
@@ -197,6 +185,7 @@ function rulesHTML() {
       'Aufstellen und Strategie',
       ul([
         `Aufstellen im hellen Streifen vor deinem Lager: Regiment antippen und Stelle antippen oder hinziehen. Charaktere und Gegenstände unter der Karte auf ein Regiment ziehen (ein Gegenstand kommt auf seinen Platz).`,
+        `<b>Aufklärer</b> (steht auf der Einheitenkarte – vor allem leichte Reiterei) dürfen ${SCOUT_Y} Schritt weiter vorn stehen, im Vorfeld bis zur gepunkteten Linie „Aufklärer“. So besetzen sie früh einen Hügel, Wald oder eine Furt.`,
         `<b>Formationen</b> stehen fest im Profil jeder Einheit: ${Object.keys(FM).map(k => `<b>${FM[k].n}</b> – ${FM[k].d}`).join(' ')}`,
         `<b>Strategie des Generals</b> (statt Befehlen an einzelne Regimenter; der General braucht die angegebene Stufe): ${Object.values(
           STRAT
@@ -205,6 +194,21 @@ function rulesHTML() {
           .join(' ')}`
       ])
     ) +
+    (!TROSS.on
+      ? ''
+      : sec(
+      'tross',
+      'Tross',
+      ul([
+        `Jedes Regiment bringt einen <b>Tross-Vorteil</b> fürs ganze Heer mit (steht auf seiner Karte). Er zählt nur, solange das Regiment <b>aufgestellt</b> ist – nicht in der Reserve.`,
+        `Gleiche Vorteile sammeln sich: <b>${TROSS_LV.join(' / ')} Regimenter</b> mit demselben Vorteil geben <b>Stufe I / II / III</b>. Beim Aufstellen zeigt die Tross-Liste alle aktiven Vorteile, ihre Stufe und wie viele Regimenter zur nächsten fehlen.`,
+        `Kombinierte Einheiten bringen die Vorteile beider Eltern mit. Die KI-Heere nutzen den Tross genauso.`
+      ]) +
+        tbl(
+          ['Vorteil', 'Wirkung', 'I', 'II', 'III'],
+          Object.values(META).map(m => [m.n, m.d, ...m.t])
+        )
+    )) +
     sec(
       'schlacht',
       'Schlacht',
@@ -213,7 +217,7 @@ function rulesHTML() {
         `<b>Bewegung:</b> Regimenter laufen auf den nächsten Feind zu, den ihre Seite sieht; das feindliche Lager kennen sie erst, wenn jemand es gesehen hat (sonst rücken sie vor). Zu tiefes Wasser umgehen sie über Furten; im Wasser und auf Umwegen ziehen sie sich zur Marschkolonne zusammen.`,
         `<b>Disziplin</b> (1–10) bestimmt, wie schnell ein Regiment schwenkt und umformt. Große Wendungen erzwingen ein Umformen (bis 5 s), Drehen auf der Stelle ist besonders langsam.`,
         `<b>Sicht:</b> ein Kegel nach vorn (90°) mit der Sichtweite des Regiments, dazu 8 Schritt rundum; das Lager sieht rundum. Wald verbirgt (Schattenläufer bis auf 3 Schritt), Dunkelheit verbirgt bis auf 15 Schritt, Hügel verdecken, was dahinter liegt, und erhöhen die eigene Sicht.`,
-        `<b>Munition:</b> Bogen und Armbrust 28 Schuss, Büchsen, Kanonen und Plänkler 20, Geschütze 18 je Schlacht (Salven zählen als ein Schuss). Danach kämpfen Schützen im Nahkampf; reine Fernkämpfer ziehen sich zum Lager zurück. Türme haben unbegrenzt.`,
+        `<b>Munition:</b> Bogen und Armbrust 28 Schuss, Büchsen, Kanonen und Plänkler 20, Geschütze 18 je Schlacht (Salven zählen als ein Schuss). Danach kämpfen Schützen im Nahkampf; reine Fernkämpfer ziehen sich zum Lager zurück.`,
         `<b>Befehle:</b> Sobald neue Feinde sichtbar werden, verteilt der General Aufgaben nach Rolle: Linie bindet die feindliche Linie, Speere stellen sich der Reiterei, Reiterei jagt Schützen und Gerät oder greift in die Flanke (nie frontal in Speere), Schützen halten Feuerstellung, Gerät bleibt zurück, Plänkler gehen auf feindliche Schützen. Höchstens zwei Regimenter auf dasselbe Ziel. Befehle erreichen nur Regimenter im Befehlsradius: General 30, Held 20, Unteroffizier 15 Schritt (+5 je Stufe); ein Regiment mit eigenem Charakter ist immer in Befehlsweite. Ein General ohne Regiment führt vom Lager aus.`,
         `<b>Ohne Befehl</b> (kein General oder außer Reichweite) handelt ein Regiment selbst: Es wählt nur alle 2,5 s ein Ziel, meist den nächsten sichtbaren Feind, und marschiert 12 % langsamer. Wie der General die Aufgaben verteilt, bestimmt seine Strategie.`,
         `<b>Eigenständige Taktik:</b> Regimenter warten nicht im Beschuss. Wer von Schützen getroffen wird und keinen Nahkämpfer vor sich hat, stürmt auf die Schützen los – auch Leibwachen und Hügelhalter (nur „Halten“ bleibt stehen). Ist der Gegner im Fernkampf deutlich stärker (×1,3), geben die Leibwachen das Lager frei und die Nahkämpfer suchen gezielt die Schützen.`,
@@ -227,7 +231,7 @@ function rulesHTML() {
       'moral',
       'Moral und Mut',
       ul([
-        `<b>Armee-Moral</b> startet bei 100 (Versorgung +25, Zuversicht +10, Schlachtreihe +10, Raubzug +10, Gewaltmarsch −25). Jedes gefallene Regiment kostet 72 geteilt durch die Armeegröße (mit Drill ein Drittel weniger), jede Flucht drei Viertel davon, jedes Sammeln gibt die Hälfte zurück. Unter 50: −1 Angriff, unter 25: −2 und kein Vorrücken (außer „Lager stürmen“). Bei 0 bricht die Armee – Niederlage. Mit höchstens 2 Einheiten: Todesboden, +2 Angriff ohne Moralabzug.`,
+        `<b>Armee-Moral</b> startet bei 100 (Versorgung +25, ${TROSS.on ? 'Zuversicht +5 je Stufe, ' : ''}Schlachtreihe +10, Raubzug +10, Gewaltmarsch −25). Jedes gefallene Regiment kostet 72 geteilt durch die Armeegröße ${TROSS.on ? '(mit Drill je Stufe 20 / 33 / 45 % weniger)' : ''}, jede Flucht drei Viertel davon, jedes Sammeln gibt die Hälfte zurück. Unter 50: −1 Angriff, unter 25: −2 und kein Vorrücken (außer „Lager stürmen“). Bei 0 bricht die Armee – Niederlage. Mit höchstens 2 Einheiten: Todesboden, +2 Angriff ohne Moralabzug.`,
         `<b>Mutprobe:</b> 2W6 gegen Standhaftigkeit (8 + Stufe − 1, +1 mit Sternen, + Rang des Charakters, +2 mit Furchtlos ★). Ausgelöst durch mehr als ein Fünftel LP-Verlust in 2 s, Treffer in Flanke oder Rücken, Furcht, Schlachtruf, Sturmangriff eines dichteren Gegners – und wenn ein Regiment allein (keine Verbündeten in 15 Schritt) einem Feind nahe kommt.`,
         `Abzüge: unter halben LP −1, unter einem Viertel −3, Flanke/Furcht/Sturmangriff −1, Rücken −2, allein −1, Armee-Moral unter 50 −1, unter 25 −3. Boni: Hügel +1, General oder Kriegsbanner in 15 Schritt +1.`,
         `<b>Flucht:</b> Wer höher würfelt, flieht, kämpft nicht und nimmt doppelten Schaden. Ohne Feind in der Nähe versucht er alle 2 s, sich zu sammeln. Wesen, Unerschütterliche und Rasende fliehen nie. Einzelkämpfer, Wesen, Kolosse und Plänkler sind nie „allein“.`

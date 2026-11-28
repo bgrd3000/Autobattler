@@ -1,10 +1,12 @@
 /* Autobattler · Spielzustand, Feldzug-Einstellungen, Rundenablauf, Draft */
 let S, timer;
-const RAREP = 0.35;
+/* seltene Steine: RAREP je Spieler und Draft erzeugt; weil Packs weitergereicht werden, sieht jeder Spieler
+   etwa das Doppelte – bei 0,1 rund einen seltenen Stein je vier bis fünf Drafts (0.16: vorher 0,75, war zu häufig) */
+const RAREP = 0.1;
 /* Ein Stein für ein Pack: alle Rohstoffe gleich häufig; Element-Steine ab der ersten Runde, dort seltener */
 function roll(r) {
-  /* seltene Steine: im Schnitt etwa einer je drei Drafts am ganzen Tisch (RAREP je Draft) */
-  if (Math.random() < RAREP / (DRP * (S && S.ai ? SEATS() : 5) * DRS)) return { type: 'st', k: ESR[rnd(ESR.length)] };
+  /* seltene Steine: RAREP je Spieler und Draft (ein Draft = DRP Packs × DRS Steine je Spieler) */
+  if (Math.random() < RAREP / (DRP * DRS)) return { type: 'st', k: ESR[rnd(ESR.length)] };
   if (Math.random() < (r >= 2 ? 0.15 : 0.06)) return { type: 'st', k: ESK[rnd(ESK.length)] };
   const k = RK[rnd(RK.length)];
   const y = Math.random(),
@@ -282,12 +284,11 @@ function setFac(f) {
 }
 function startRound() {
   const dr = isDraftR(S.round);
-  if (S.fac) syncPieces(true);
   S.picks = dr ? DRP * DRS : 0;
   S.dr = { p: 0, packs: [], pk: 0 };
   S.alcOut = null;
   S.wx = S.mp ? S.mpWx || 'klar' : rollWx();
-  S.wxUsed = false;
+  S.wxUsed = 0;
   S.fort1 = 0;
   S.phase = 'build';
   S.step = 'draft';
@@ -327,9 +328,6 @@ function itemVal(it, col, stash, f) {
       const r = fromStones(it, o, f);
       if (r.t) v = Math.max(v, R.v + 1.5 + U[r.t].val * 0.5);
     }
-    const c = col[it.k] || 0;
-    if (TH(it.k).includes(c + 1)) v += 1.2;
-    if (R.el && !c && facOf(f) === 'de') v += 0.4;
     return v;
   }
   if (it.type === 'rel') return 2.6;
@@ -362,7 +360,6 @@ function advance() {
 function draftDone() {
   S.step = 'build';
   if (!S.mp) S.ai.forEach(ai => aiBuild(ai, rEq(S.round)));
-  syncPieces();
   S.enemy = S.opp.army;
   S.booster = [];
   S.msg =
@@ -370,7 +367,7 @@ function draftDone() {
       ? S.mp.rest
         ? 'Draft abgeschlossen. Du setzt diese Runde aus – bau dein Heer für die nächste Schlacht.'
         : `Draft abgeschlossen. ${S.ename} stellt selbst auf – sein Heer siehst du erst in der Schlacht.`
-      : `Draft abgeschlossen. ${S.ename} hat aufgestellt – „Gegner zeigen“ zeigt die Armee.`;
+      : `Draft abgeschlossen. ${S.ename} hat aufgestellt${TROSS.on ? ' – mit Aufklärung zeigt „Gegner zeigen“ die Armee' : ''}.`;
 }
 const canTake = it => true;
 function take(it) {

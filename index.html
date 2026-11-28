@@ -398,34 +398,7 @@ h1 {
   padding: 4px 10px;
   font-size: 14px;
 }
-.setl {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 6px;
-  margin-top: 6px;
-}
-.setl div {
-  border: 1px solid var(--ln);
-  border-radius: 7px;
-  padding: 6px 8px;
-  font-size: 13.5px;
-  color: var(--mut);
-  opacity: 0.7;
-}
-.setl div.on {
-  opacity: 1;
-  border-color: var(--br);
-  background: #d2a24f14;
-}
-.setl small {
-  display: block;
-  font-size: 12.5px;
-  line-height: 1.25;
-  margin-top: 2px;
-}
-.setl b {
-  color: var(--ink);
-}
+
 .mor {
   display: flex;
   flex-wrap: wrap;
@@ -590,14 +563,7 @@ h1 {
 .radar b {
   color: var(--ink);
 }
-.coll {
-  margin-top: 8px;
-  font-size: 13.5px;
-  color: var(--mut);
-}
-.coll b {
-  color: var(--ink);
-}
+
 .opts {
   display: flex;
   flex-wrap: wrap;
@@ -1184,7 +1150,7 @@ div.urow {
   width: auto;
   max-width: none;
 }
-#draftP, #resP, #armyP, .bwrap, #collP, #facP {
+#draftP, #resP, #armyP, .bwrap, #facP {
   display: none;
 }
 [data-st='fac'] #facP {
@@ -1202,13 +1168,13 @@ div.urow {
   opacity: 0.8;
   line-height: 1.35;
 }
-[data-st='draft'] #draftP, [data-st='draft'] #resP, [data-st='draft'] #collP {
+[data-st='draft'] #draftP, [data-st='draft'] #resP {
   display: block;
 }
 [data-st='draft'] #opts, [data-st='draft'] #selinfo {
   display: none;
 }
-[data-st='build'] #resP, [data-st='build'] #armyP, [data-st='build'] #collP {
+[data-st='build'] #resP, [data-st='build'] #armyP {
   display: flex;
 }
 [data-st='deploy'] .bwrap, [data-st='deploy'] #armyP {
@@ -1589,7 +1555,7 @@ div.urow {
   outline: 2px dashed #e0505a;
   outline-offset: 1px;
 }
-/* Draft: Sammelboni-Leiste und Rezept-Chips */
+/* Draft: Rezept-Chips */
 .sbh {
   margin: 10px 0 4px;
   font-size: 15px;
@@ -1598,64 +1564,7 @@ div.urow {
   font: 400 12px sans-serif;
   color: var(--mut);
 }
-.sbs {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 5px;
-  margin-bottom: 10px;
-}
-.sb {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 4px;
-  align-items: center;
-  border: 1px solid var(--ln);
-  border-radius: 8px;
-  padding: 4px 6px;
-  font-size: 12.5px;
-  line-height: 1.2;
-  min-width: 0;
-}
-.sb .sbt {
-  font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.sb .dot {
-  margin-right: 4px;
-}
-.sb .sbn {
-  font-weight: 700;
-  color: var(--ink);
-}
-.sb .sbb {
-  grid-column: 1 / -1;
-  display: block;
-  height: 4px;
-  margin: 3px 0 2px;
-  border-radius: 2px;
-  background: #ffffff14;
-  overflow: hidden;
-}
-.sb .sbb span {
-  display: block;
-  height: 100%;
-  background: var(--br);
-}
-.sb small {
-  grid-column: 1 / -1;
-  color: var(--mut);
-  font-size: 11px;
-  line-height: 1.2;
-}
-.sb.on {
-  border-color: var(--br);
-  background: #d2a24f1a;
-}
-.sb.near {
-  border-color: #6fcf6a;
-}
+
 .rc {
   border: 1px solid var(--ln);
   border-radius: 6px;
@@ -1707,16 +1616,7 @@ div.urow {
   color: #bfeebb;
   font-weight: 600;
 }
-.sb small.s3, .setl small.s3 {
-  color: #b9a36a;
-}
-.sb small.s3.on, .setl small.s3.on {
-  color: #f2c64c;
-  font-weight: 700;
-}
-.sbl.s3 b {
-  color: #f2c64c;
-}
+
 /* Leiste unter dem Feld */
 .fbar {
   display: none;
@@ -1774,18 +1674,256 @@ div.urow {
 .rep {
   display: none;
 }
+/* Ergebnis- und Strategie-Fenster: abgedunkelter Hintergrund, Karte in der Mitte, innen scrollbar */
 .rep.on {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: fixed;
   inset: 0;
   z-index: 50;
-  overflow-y: auto;
-  background: var(--bg, #1d0b0e);
-  padding: 12px;
+  background: #000000a8;
+  padding: 10px;
 }
-.repin {
-  max-width: 720px;
-  margin: 0 auto;
+.repin,
+.smin {
+  width: min(680px, 100%);
+  max-height: calc(100dvh - 20px);
+  overflow-y: auto;
+  background: var(--pn);
+  border: 2px solid var(--br);
+  border-radius: 14px;
+  padding: 12px 14px 0;
+  box-shadow: 0 14px 40px #000c;
+  animation: repIn 0.25s ease-out;
+}
+.smin {
+  padding-bottom: 12px;
+}
+@keyframes repIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .repin,
+  .smin {
+    animation: none;
+  }
+}
+.repin h2,
+.smin h2 {
+  margin: 0;
+}
+.repin.win h2 {
+  color: var(--br);
+  font-size: 30px;
+}
+.repin.loss h2 {
+  color: #e98a7a;
+  font-size: 30px;
+}
+.rwhy {
+  margin: 2px 0 10px;
+  color: var(--mut);
+}
+.rwhy b {
+  color: var(--ink);
+}
+.rsum {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.rsum > div,
+.aw {
+  border: 1px solid var(--ln);
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: #00000026;
+  font-size: 13px;
+}
+.rsum small,
+.aw small {
+  display: block;
+  color: var(--mut);
+  font-size: 11px;
+}
+.rsum b {
+  font-size: 17px;
+}
+.rsum em {
+  display: block;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--mut);
+}
+.aws {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.aw {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  column-gap: 6px;
+  align-items: center;
+  border-color: #d2a24f80;
+}
+.aw small {
+  grid-column: 1 / -1;
+  color: var(--br);
+  font-weight: 700;
+}
+.aw .ti {
+  grid-row: span 2;
+}
+.aw .ti svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+.aw b,
+.aw em {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aw em {
+  white-space: normal;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--mut);
+}
+.rfoe summary {
+  cursor: pointer;
+  font-weight: 700;
+  margin: 4px 0 8px;
+}
+.rfoot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding: 10px 0 12px;
+  background: linear-gradient(#3a1b2000, var(--pn) 30%);
+}
+/* Befehlsleiste beim Aufstellen (über der Karte) */
+.cmdb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.cmdb:empty {
+  display: none;
+}
+.btn.cmd {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 5px 12px 5px 8px;
+  line-height: 1.15;
+}
+.btn.cmd svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+.btn.cmd small {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mut);
+}
+.btn.cmd.set {
+  border-color: var(--br);
+}
+.btn.cmd.off {
+  opacity: 0.6;
+}
+/* „todo“: hier ist noch etwas zu tun – leuchtet, bis es erledigt ist */
+.btn.cmd.todo {
+  border-color: #f2c64c;
+  background: #f2c64c22;
+  animation: todoP 1.6s ease-in-out infinite;
+}
+.btn.cmd.todo small {
+  color: #f2c64c;
+}
+@keyframes todoP {
+  50% {
+    box-shadow: 0 0 0 3px #f2c64c55, 0 0 14px #f2c64c66;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn.cmd.todo {
+    animation: none;
+    box-shadow: 0 0 0 2px #f2c64c66;
+  }
+}
+/* Strategie-Karten im Fenster */
+.scards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+.scard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--ln);
+  background: #00000026;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+.scard:hover:not(:disabled) {
+  border-color: var(--br);
+}
+.scard.on {
+  border: 2px solid var(--br);
+  background: #d2a24f1f;
+}
+.scard:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.scard .sh {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.scard .sh svg {
+  width: 20px;
+  height: 20px;
+}
+.scard .sh small {
+  font-size: 11px;
+  color: var(--mut);
+  border: 1px solid var(--ln);
+  border-radius: 6px;
+  padding: 0 5px;
+}
+.scard .sh small.cur {
+  color: var(--br);
+  border-color: var(--br);
+}
+.scard .sd {
+  font-size: 13px;
+}
+.scard .sv {
+  font-size: 11px;
+  color: var(--mut);
 }
 .reph {
   display: flex;
@@ -1966,30 +2104,7 @@ div.urow {
   fill: #000;
 }
 /* Aufstellbares: Wachtürme und Arkane Augen */
-.ptwr rect, .ptwr path {
-  fill: #6b6258;
-  stroke: #2a241e;
-  stroke-width: 0.3;
-}
-.peyr {
-  fill: #b98cff1a;
-  stroke: #c9a7ff;
-  stroke-width: 0.35;
-  stroke-dasharray: 1.2 0.9;
-}
-.peyo {
-  fill: #f4eaff;
-  stroke: #6a3fb5;
-  stroke-width: 0.35;
-}
-.peyp {
-  fill: #6a3fb5;
-}
-.psel {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 0.4;
-}
+
 /* Magie sichtbar: Schein in Elementfarbe,Aura-Ringe,Marken in der Armeeliste */
 .tk.mag .bk, .tk.mag:not(.blk) .tin {
   box-shadow:
@@ -2579,7 +2694,7 @@ h1 {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-/* Menü (Armee im Detail,Rezeptbuch,Sammelboni,Bestenliste,Regeln) als eigenes Fenster */
+/* Menü (Armee im Detail,Rezeptbuch,Bestenliste,Regeln) als eigenes Fenster */
 .menu {
   display: none;
 }
@@ -2686,18 +2801,14 @@ body.menuOn {
 .pki.open {
   grid-column: 1 / -1;
 }
-.radar summary, .sbd summary, .chd summary {
+.radar summary, .chd summary {
   cursor: pointer;
   color: var(--br);
   font-size: 13px;
   font-weight: 700;
   padding: 3px 0;
 }
-.sbd summary span {
-  font-weight: 400;
-  color: var(--mut);
-  font-size: 11.5px;
-}
+
 .radar {
   margin-top: 8px;
   padding: 8px 10px;
@@ -3394,21 +3505,7 @@ body.lobbyOn {
   padding-left: 22px;
 }
 /* Silberschatz-Hinweis beim Aufstellen */
-.silv {
-  flex-basis: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 7px 10px;
-  border: 1px solid #c9ced699;
-  border-radius: 9px;
-  background: #c9ced614;
-  font-size: 12.5px;
-  line-height: 1.35;
-}
-.silv > b {
-  color: #dfe3ea;
-}
+
 /* Feldzug einrichten */
 .cfg {
   margin: 0 0 8px;
@@ -4070,9 +4167,41 @@ body.typing .navb, body.typing #acts {
 .eslot.on small {
   color: var(--ink);
 }
-.echip.rare {
-  border-style: dashed;
-  border-color: #f2c64c99;
+/* seltene Element-Steine: überall goldener Rahmen mit Schein; im Draft zusätzlich ein Schild „✦ selten“ */
+.echip.rare,
+.gem.rare,
+.pki.rare {
+  border-color: #f2c64c;
+  box-shadow: 0 0 0 1px #f2c64c, 0 0 12px #f2c64c66;
+}
+.pki.rare {
+  position: relative;
+  padding-bottom: 30px;
+  background: linear-gradient(135deg, #f2c64c22, transparent 60%);
+  animation: rareglow 2.4s ease-in-out infinite;
+}
+.rarem {
+  position: absolute;
+  bottom: 6px;
+  right: 8px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: #f2c64c;
+  color: #3a2a08;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+@keyframes rareglow {
+  50% {
+    box-shadow: 0 0 0 1px #f2c64c, 0 0 20px #f2c64caa;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pki.rare {
+    animation: none;
+  }
 }
 .echip:disabled, .cbt .btn:disabled {
   opacity: 0.45;
@@ -4608,6 +4737,47 @@ body.typing .navb, body.typing #acts {
   .tutp.min {
     left: auto;
   }
+}
+
+/* Tross beim Aufstellen: eine Zeile je Heeresvorteil */
+.tross {
+  width: 100%;
+  border: 1px solid var(--ln, #5a2a30);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 6px;
+}
+.tross p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--mut);
+}
+.tross p b {
+  color: var(--br);
+  font-size: 14px;
+}
+.trs {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  gap: 8px;
+  align-items: start;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.trs svg {
+  width: 20px;
+  height: 20px;
+}
+.trs small {
+  color: var(--mut);
+}
+.trs .trn {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.trs.l2 b, .trs.l3 b {
+  color: var(--br);
 }
 
 </style>
@@ -5735,12 +5905,9 @@ body.typing .navb, body.typing #acts {
             <div id="marks" class="marks"></div>
           </div>
           <p class="rleg" id="rleg"></p>
-          <details class="sbd">
-            <summary>Sammelboni <span>3/6/9 gleiche Rohstoffe = Stufe 1/2/3</span></summary>
-            <div id="dsb" class="sbs"></div>
-          </details>
           <div id="booster" class="gems sm"></div>
         </div>
+        <div id="cmdb" class="cmdb"></div>
         <div class="bgrid">
           <div id="bs0" class="bside"></div>
           <div class="bwrap">
@@ -5784,13 +5951,8 @@ body.typing .navb, body.typing #acts {
           >
           <button class="btn sm mclose" data-a="menu">Schließen ✕</button>
         </div>
-        <details class="panel" id="collP">
-          <summary>Sammelboni</summary>
-          <div id="coll" class="coll"></div>
-        </details>
         <div class="panel" id="enemyP" hidden>
           <h2>Nächster Gegner <span id="ename"></span></h2>
-          <p class="note" id="esets"></p>
           <div id="enemy"></div>
         </div>
         <details class="panel">
@@ -5811,12 +5973,17 @@ body.typing .navb, body.typing #acts {
         </details>
       </section>
     </main>
-    <div id="rep" class="rep" role="dialog" aria-label="Schlachtbericht"></div>
+    <div id="rep" class="rep" role="dialog" aria-label="Schlachtergebnis"></div>
+    <div id="stratM" class="rep strm" role="dialog" aria-label="Strategie des Generals"></div>
     <div id="startP" class="startP"></div>
     <script defer src="https://cdn.jsdelivr.net/npm/pixi.js@8.20.1/dist/pixi.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/pixi.js@8.20.1/dist/packages/unsafe-eval.min.js"></script>
     <script>
 /* Autobattler · Hilfsfunktionen und Erweiterungspunkte */
+/* Test-Build: die Module werden als einzelne Dateien geladen (claude.ai). Das Release (tools/build.py)
+   bündelt alles in eine index.html – dort ist das Skript eingebettet und TESTB falsch.
+   Nur im Test-Build gibt es Abkürzungen wie „Rest automatisch wählen“ und „Automatisch aufstellen“. */
+const TESTB = typeof document !== 'undefined' && !!(document.currentScript && document.currentScript.src);
 const $ = id => document.getElementById(id),
   rnd = n => Math.floor(Math.random() * n);
 /* Erweiterungspunkte: Module hängen sich an, ohne den Kern zu ändern.
@@ -5885,8 +6052,24 @@ const setHTML = (el, h) => {
 /*TUNE*/const HPT={"bPL":37,"bAX":34,"bSH":49,"bSW":14,"bRE":19,"bHU":27,"bBA":36,"bSC":18,"bSS":18,"bFT":21,"bGR":24,"bHG":31,"bRB":21,"bHR":29,"bMW":43,"bPB":30,"bFW":17,"bST":43,"bKX":19,"bAP":26,"ePE":14,"eMY":24,"eHO":38,"eSK":23,"eTO":10,"eHI":19,"eHT":33,"eSW":36,"eOR":17,"eAK":54,"eSP":18,"eSI":15,"eFS":14,"eON":10,"eSF":23,"eTW":40,"eKN":16,"eSN":27,"eGM":13,"eAG":32,"zDA":29,"zHB":39,"zRA":12,"zFL":17,"zRW":17,"zKA":8,"zTB":13,"zPR":32,"zLR":22,"zMO":22,"zTK":38,"zGD":32,"zGM":41,"zJS":12,"zKB":9,"zAL":21,"zGB":18,"zTI":30,"zSN":28,"zKR":12,"bWU":50,"bSM":53,"bPH":40,"bHZ":48,"bBE":40,"bFR":20,"bAR":60,"bKH":49,"ePH":41,"eSC":49,"eKS":10,"eKT":35,"ePG":30,"eHK":59,"eSS":61,"eAR":53,"zPS":32,"zDW":6,"zFB":11,"zDR":24,"zTM":45,"zES":58,"zER":36,"zDG":50,"bGH":62,"bBK":78,"bAG":57,"bBS":35,"bKW":88,"eUP":46,"eGG":45,"eTR":87,"eSV":39,"eSG":35,"eHA":46,"zJG":84,"zHD":42,"zKK":33,"zWF":90,"zSR":42,"SAL":17,"FEL":26,"PHX":27,"KOB":18,"EGO":33,"WYR":35,"IRL":12,"SGE":9,"DVO":29,"FLS":18,"WHU":26,"BGI":44,"NGE":13,"KUG":15,"LGO":27,"HWO":33,"MAM":29,"MGO":46,"oPA":59,"oHH":41,"oEW":67,"hKA":47,"hKU":45,"oRO":98,"oHB":95,"hGK":65},ATT={"bPL":2,"bAX":5,"bSH":2,"bSW":2,"bRE":5,"bHU":5,"bBA":5,"bSC":1,"bSS":2,"bFT":3,"bGR":1,"bHG":5,"bRB":2,"bHR":5,"bMW":2,"bPB":6,"bFW":3,"bST":1,"bKX":1,"bAP":2,"ePE":1,"eMY":4,"eHO":2,"eSK":6,"eTO":1,"eHI":5,"eHT":7,"eSW":5,"eOR":1,"eAK":1,"eSP":2,"eSI":1,"eFS":4,"eON":3,"eSF":2,"eTW":2,"eKN":1,"eSN":5,"eGM":2,"eAG":5,"zDA":4,"zHB":4,"zRA":1,"zFL":5,"zRW":2,"zKA":3,"zTB":2,"zPR":7,"zLR":5,"zMO":2,"zTK":2,"zGD":5,"zGM":1,"zJS":2,"zKB":3,"zAL":1,"zGB":2,"zTI":5,"zSN":2,"zKR":2,"bWU":5,"bSM":6,"bPH":4,"bHZ":7,"bBE":7,"bFR":4,"bAR":2,"bKH":6,"ePH":5,"eSC":8,"eKS":4,"eKT":7,"ePG":2,"eHK":2,"eSS":2,"eAR":8,"zPS":3,"zDW":3,"zFB":5,"zDR":6,"zTM":5,"zES":4,"zER":8,"zDG":6,"bGH":6,"bBK":9,"bAG":10,"bBS":9,"bKW":11,"eUP":8,"eGG":8,"eTR":7,"eSV":5,"eSG":7,"eHA":3,"zJG":11,"zHD":7,"zKK":5,"zWF":5,"zSR":8,"SAL":4,"FEL":5,"PHX":7,"KOB":4,"EGO":4,"WYR":8,"IRL":4,"SGE":1,"DVO":7,"FLS":3,"WHU":4,"BGI":7,"NGE":4,"KUG":15,"LGO":5,"HWO":1,"MAM":6,"MGO":4,"oPA":8,"oHH":4,"oEW":7,"hKA":5,"hKU":9,"oRO":10,"oHB":7,"hGK":7},HLT={"bSC":5,"bKX":4,"bAP":4,"eOR":4,"eSN":2,"zMO":3,"zAL":4,"zSN":3,"bAR":6,"eHK":5,"zTM":3,"bAG":3,"eGG":3,"eTR":5,"eSV":3,"zWF":3},EFT={},MULT=[0,1,1.748,2.795];/*END*/
 
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.15.0';
+const VERSION = '0.16.0';
 const CHANGES = [
+  {
+    v: '0.16.0',
+    t: [
+      '„Rest automatisch wählen“ und „Automatisch aufstellen“ gibt es nur noch im Test-Build – Draft und Aufstellung macht man selbst; freie Plätze auf dem Feld zeigt die Befehlsleiste',
+      'Nach jeder Schlacht öffnet sich das Ergebnis als Fenster: Sieg oder Niederlage, Score, Verluste beider Seiten, Auszeichnungen (Schlachtentscheider, Vernichter, Fels in der Brandung) und die Leistung jedes Regiments – „Weiter“ direkt im Fenster',
+      'Aufstellen: Befehlsleiste über der Karte – Strategie, Charaktere ohne Regiment und freie Plätze leuchten, solange dort etwas zu tun ist; Strategien wählt man in einem eigenen Fenster statt weit unten',
+      'Seltene Element-Steine: etwa einer je vier bis fünf Drafts (vorher fast in jedem) und überall klar markiert – goldener Ring mit Funkelstern, im Draft goldener Rahmen und Schild „✦ selten“',
+      'Edle Rohstoffe kommen jetzt wirklich vor: etwa jeder zehnte Kristall, Arkan, Kräuter, Silber oder Stein im Draft hat Güte 4–6 (vorher fast nie)',
+      'Seltene Steine ergeben immer etwas Besonderes: ohne eigenes Rezept eine Reliquie ihres Elements (Waffen, Harnische oder Standarten mit einer Kraft wie Blitzkette, Seelenraub, Nebelleib oder Lebensraub); auch Ausrüstung aus Rohstoffen bekommt mit einem seltenen Stein dessen Kraft',
+      'Sammelboni entfernt: keine Stufen mehr für 3/6/9 gleiche Rohstoffe – damit entfallen auch Wachtürme, Arkane Augen, Silberschatz (Späher, Söldner, Bestechung) und Elementarbund. Stärke kommt aus Einheiten, Ausrüstung und Alchemie',
+      'Feldlager-Boni vorerst abgeschaltet (Drill, Zuversicht, Lagerwache, Aufklärung, Spürnase, Plünderer, Jagd, Belagerungsgerät, Pioniere, Wetterkunde, Brandrodung, Hain): keine Wirkung und keine Anzeige mehr, bis sie überarbeitet zurückkommen. Das gegnerische Heer sieht man damit erst in der Schlacht',
+      'Aufklärer (vor allem leichte Reiterei, steht auf der Einheitenkarte) dürfen 15 Schritt vor dem Aufstellungsstreifen stehen – eine gepunktete Linie zeigt das Vorfeld',
+      'Spuren im Gelände: Fußvolk hinterlässt Fußabdrücke, Reiter Hufspuren, Tiere Tatzen, Riesen große Abdrücke, Geschütze und Streitwagen Radspuren – Feuerwesen brennen sie ein, bei Regen und im Sumpf dunkler, bei Frost im Raureif; Flieger und Geister hinterlassen keine',
+      'Waffen und Rüstungen der Regimenter heißen in der Mehrzahl: Diamantklingen, Mithril-Kettenhemden, Steinhautharnische …'
+    ]
+  },
   {
     v: '0.15.0',
     t: [
@@ -6060,7 +6243,7 @@ const CHANGES = [
   }
 ];
 
-/* Autobattler · Rohstoffe, Güteklassen, Elemente, Sammelboni, Füttern */
+/* Autobattler · Rohstoffe, Güteklassen, Elemente, Füttern */
 const RES = {
   e: { n: 'Eisen', c: '#9aa0a8', w: 22, v: 1 },
   h: { n: 'Holz', c: '#5d9d5f', w: 14, v: 1 },
@@ -6080,7 +6263,7 @@ const RES = {
   B: { n: 'Luft', c: '#dff3ff', v: 2, el: 'b' },
   R: { n: 'Erde', c: '#c08a4f', v: 2, el: 'r' },
   D: { n: 'Dunkelheit', c: '#8a6bb8', v: 2, el: 'd' },
-  /* seltene Element-Steine: im Schnitt einer je Draft am Tisch, wirken über die Alchemie (15-alchemy.js) */
+  /* seltene Element-Steine: etwa einer je vier bis fünf Drafts (RAREP, 30-state.js), wirken über die Alchemie (15-alchemy.js) */
   L: { n: 'Licht', c: '#ffe27a', v: 3, el: 'l' },
   Z: { n: 'Blitz', c: '#b8a7ff', v: 3, el: 'z' },
   Y: { n: 'Leben', c: '#6fdc7a', v: 3, el: 'y' },
@@ -6092,7 +6275,7 @@ const RES = {
   A: { n: 'Blut', c: '#c2303e', v: 3, el: 'a' }
 };
 const RK = ['e', 'h', 'l', 'o', 'n', 't', 'p', 'k', 'a', 'u', 'c', 's'],
-  ESK = ['F', 'I', 'B', 'R', 'D'] /* Grundsteine: Wesen, Sammelbund */,
+  ESK = ['F', 'I', 'B', 'R', 'D'] /* Grundsteine: Wesen */,
   ESR = ['L', 'Z', 'Y', 'X', 'G', 'T', 'V', 'C', 'A'] /* seltene Steine */;
 const GRN = {
     e: ['Bronze', 'Eisen', 'Stahl'],
@@ -6190,77 +6373,6 @@ const FEED = {
     A: { atk: 1, hp: 4 }
   },
   FN = { hp: 'LP', atk: 'Angriff', arm: 'Rüstung', ini: 'Initiative', dark: 'Dunkel (Furcht und Tarnung)' };
-/* Stufe 3 (9 Steine) gibt zusätzlich eine besondere Wirkung (SP3) */
-const SP3 = {
-  e: ['Gehärteter Stahl', 'Rüstungsdurchschlag (Musketen, Kanonen) wirkt gegen dich nur halb'],
-  h: ['Waldvolk', 'Wald bremst deine Einheiten nicht mehr'],
-  l: ['Sturmangriff', 'der erste Nahkampfangriff jedes Regiments zählt doppelt'],
-  p: ['Brandgeschosse', 'Fernkampftreffer setzen das Ziel in Brand'],
-  k: ['Kristallschild', 'der erste Treffer auf jedes Regiment verpufft'],
-  a: ['Zweites Auge', 'du stellst ein zweites Arkanes Auge auf'],
-  s: ['Bestechung', 'das schwächste feindliche Regiment desertiert vor jeder Schlacht'],
-  o: ['Schlachtrösser', 'Reiterei +2 Angriff'],
-  n: ['Weitschuss', 'Fernkämpfer +10 Reichweite'],
-  t: ['Bollwerk', 'deine Türme haben doppelte LP und +2 Rüstung'],
-  u: ['Heilquellen', 'alle Einheiten regenerieren alle 2 s 1 LP je Stern'],
-  c: ['Furchtlos', 'Mutproben deiner Regimenter +2']
-};
-const SETS = {
-  e: ['Schmiede', '+1 Rüstung für alle'],
-  h: ['Waldläufer', '+1 Initiative für alle'],
-  l: ['Sattlerei', '+1 Angriff für Nahkämpfer'],
-  p: ['Pulverkammer', '+1 Angriff für Fernkämpfer'],
-  k: ['Kristallhort', '+8 Sichtweite für alle'],
-  a: ['Arkanum', 'Arkanes Auge: macht einen Kreis auf dem Feld sichtbar (Radius 15 / 22 / 30)'],
-  s: [
-    'Silberschatz',
-    'I Späher: du siehst das gegnerische Heer · II Söldner: ein fremdes Regiment kämpft mit · III Bestechung'
-  ],
-  o: ['Gestüt', '+0,5 Tempo für alle'],
-  n: ['Seilerei', '+1 Initiative für Fernkämpfer'],
-  t: ['Steinbruch', 'je Stufe ein Wachturm, frei in deiner Aufstellungszone'],
-  u: ['Kräutergarten', '+1 Heilung für Heiler und Lager'],
-  c: ['Beinhaus', '+2 LP für Nahkämpfer']
-};
-const TH = k => [3, 6, 9],
-  lvl = (col, k) => TH(k).filter(x => (col[k] || 0) >= x).length,
-  nEl = col => ESK.filter(k => col[k]).length;
-function bonus(col) {
-  col = col || {};
-  const L = k => lvl(col, k),
-    ne = nEl(col);
-  return {
-    hp: 0,
-    ini: L('h'),
-    atkM: L('l'),
-    atkR: L('p'),
-    arm: L('e'),
-    vis: 8 * L('k'),
-    eye: L('a'),
-    silver: L('s'),
-    towers: L('t'),
-    atkW: ne >= 4 ? 1 : 0,
-    hpW: ne >= 2 ? 3 : 0,
-    kHp: 0,
-    atk: 0,
-    spd: 0.5 * L('o'),
-    iniR: L('n'),
-    kArm: 0,
-    heal: L('u'),
-    hpM: 2 * L('c'),
-    sp: RK.filter(k => L(k) >= 3)
-  };
-}
-function bonusTxt(col) {
-  const r = [];
-  RK.forEach(k => {
-    const L = lvl(col, k);
-    if (L) r.push(`${SETS[k][0]} ${'I'.repeat(L)}${L >= 3 ? ' (' + SP3[k][0] + ')' : ''}`);
-  });
-  const ne = nEl(col);
-  if (ne >= 2) r.push(`Elementarbund ${ne >= 4 ? 'II' : 'I'}`);
-  return r.join(' · ') || 'keine';
-}
 
 /* Autobattler · Einheiten: Völker, Grundtypen, Kombinationen, Wesen, Armeelager, Bewegungsklassen, Truppenstärke */
 const FAC = {
@@ -6296,7 +6408,7 @@ const FST = { ba: 'c', de: 'a', zw: 'e', or: 'o', he: 'p' },
   FSTB = { hp: 0.1, atk: 1 };
 const FK = Object.keys(FAC);
 const U = {};
-/* Grundeinheiten: [Volk, Kürzel, Name, Rezept, LP, Angriff, Rüstung, Initiative, Wert, Tempo, Klasse, Truppen, Glieder, Symbol, Feldlager, Fähigkeiten] */
+/* Grundeinheiten: [Volk, Kürzel, Name, Rezept, LP, Angriff, Rüstung, Initiative, Wert, Tempo, Klasse, Truppen, Glieder, Symbol, Tross-Vorteil, Fähigkeiten] */
 const UBASE = [
   ['ba', 'bPL', 'Plünderer', 'el', 21, 2, 0, 5, 2, 5.5, 'foot', 60, 5, 'ic-LI', 'loot', { swarm: 1 }],
   ['ba', 'bAX', 'Axtkrieger', 'ee', 24, 4, 1, 4, 3, 4.5, 'foot', 45, 5, 'u-axe', 'drill', { br: 1 }],
@@ -6321,7 +6433,7 @@ const UBASE = [
   ],
   ['ba', 'bRE', 'Steppenreiter', 'lo', 12, 3, 0, 6, 2, 9, 'cav', 30, 2, 'ic-LK', 'recon', { charge: 1 }],
   ['ba', 'bHU', 'Kriegshunde', 'cl', 17, 4, 0, 7, 3, 9, 'beast', 27, 3, 'ic-HU', 'scent', { hunt: 2 }],
-  ['ba', 'bBA', 'Höhlenbären', 'cc', 32, 5, 1, 4, 4, 6.5, 'beast', 9, 2, 'u-bear', 'escort', { splash: 1 }],
+  ['ba', 'bBA', 'Höhlenbären', 'cc', 32, 5, 1, 4, 4, 6.5, 'beast', 9, 2, 'u-bear', 'morale', { splash: 1 }],
   ['ba', 'bSC', 'Knochenschamane', 'cu', 10, 1, 0, 3, 3, 4, 'foot', 18, 3, 'ic-KL', 'morale', { heal: 4 }],
   [
     'ba',
@@ -6379,7 +6491,7 @@ const UBASE = [
   ],
   ['ba', 'bHG', 'Häuptlingsgarde', 'es', 24, 4, 3, 3, 4, 4.5, 'heavy', 12, 2, 'ic-PA', 'morale', { ward: 1 }],
   ['ba', 'bRB', 'Reiterbogner', 'no', 15, 2, 0, 6, 3, 9, 'cav', 21, 2, 'u-shoe', 'recon', { rng: 2 }],
-  ['ba', 'bHR', 'Häuptlingsreiter', 'os', 33, 6, 2, 4, 4, 7, 'cav', 12, 2, 'ic-SK', 'escort', { charge: 1 }],
+  ['ba', 'bHR', 'Häuptlingsreiter', 'os', 33, 6, 2, 4, 4, 7, 'cav', 12, 2, 'ic-SK', 'morale', { charge: 1 }],
   [
     'ba',
     'bMW',
@@ -6528,7 +6640,7 @@ const UBASE = [
     { rng: 2.5, volley: 1 }
   ],
   ['de', 'eHI', 'Schattenreiter', 'lo', 12, 3, 0, 6, 2, 9, 'cav', 30, 2, 'ic-LK', 'recon', { charge: 1 }],
-  ['de', 'eHT', 'Fürstenreiter', 'eo', 19, 5, 2, 3, 4, 7, 'cav', 15, 2, 'ic-SK', 'escort', { push: 1 }],
+  ['de', 'eHT', 'Fürstenreiter', 'eo', 19, 5, 2, 3, 4, 7, 'cav', 15, 2, 'ic-SK', 'morale', { push: 1 }],
   [
     'de',
     'eSW',
@@ -6787,7 +6899,7 @@ const UBASE = [
     'fort1',
     { rng: 5, splash: 1 }
   ],
-  ['zw', 'zPR', 'Panzerreiter', 'eo', 19, 5, 2, 3, 4, 6.5, 'cav', 15, 2, 'ic-SK', 'escort', { push: 1 }],
+  ['zw', 'zPR', 'Panzerreiter', 'eo', 19, 5, 2, 3, 4, 6.5, 'cav', 15, 2, 'ic-SK', 'morale', { push: 1 }],
   ['zw', 'zLR', 'Leichte Reiter', 'lo', 12, 3, 0, 6, 2, 9, 'cav', 30, 2, 'ic-LK', 'recon', { charge: 1 }],
   ['zw', 'zMO', 'Bergmönche', 'tu', 14, 2, 1, 4, 3, 4.5, 'foot', 18, 3, 'u-fist', 'morale', { heal: 3 }],
   ['zw', 'zTK', 'Tonkrieger', 'tt', 40, 2, 3, 1, 3, 3, 'heavy', 36, 4, 'ic-cgolem', 'drill', { rhalf: 1 }],
@@ -6866,7 +6978,7 @@ const UBASE = [
     'scent',
     { hunt: 2, charge: 1 }
   ],
-  ['zw', 'zSN', 'Sanitätsreiter', 'ou', 21, 2, 1, 5, 3, 8, 'cav', 12, 2, 'ic-LK', 'escort', { heal: 2 }],
+  ['zw', 'zSN', 'Sanitätsreiter', 'ou', 21, 2, 1, 5, 3, 8, 'cav', 12, 2, 'ic-LK', 'morale', { heal: 2 }],
   [
     'zw',
     'zKR',
@@ -6923,7 +7035,7 @@ UBASE.push(
     15,
     2,
     'ic-SK',
-    'escort',
+    'morale',
     { charge: 1, push: 1 }
   ],
   [
@@ -7076,7 +7188,7 @@ UBASE.push(
     { rhalf: 1, th: 1 }
   ],
   ['or', 'oBH', 'Bluthunde', 'cl', 27, 5, 0, 7, 3, 9, 'beast', 27, 3, 'ic-HU', 'scent', { hunt: 2 }],
-  ['or', 'oTK', 'Turnierritter', 'oo', 40, 8, 3, 4, 4, 7, 'cav', 10, 2, 'ic-HE', 'escort', { charge: 1 }],
+  ['or', 'oTK', 'Turnierritter', 'oo', 40, 8, 3, 4, 4, 7, 'cav', 10, 2, 'ic-HE', 'morale', { charge: 1 }],
   ['he', 'hRO', 'Schildfechter', 'el', 26, 4, 1, 6, 2, 5, 'foot', 45, 4, 'ic-LI', 'loot', { br: 1 }],
   [
     'he',
@@ -7151,7 +7263,7 @@ UBASE.push(
     { rng: 2.4, pierce: 1 }
   ],
   ['he', 'hJI', 'Windreiter', 'lo', 19, 4, 0, 7, 2, 9.5, 'cav', 30, 2, 'ic-LK', 'recon', { rng: 1.6 }],
-  ['he', 'hLA', 'Lanzenreiter', 'eo', 30, 7, 2, 4, 4, 7, 'cav', 15, 2, 'ic-SK', 'escort', { charge: 1 }],
+  ['he', 'hLA', 'Lanzenreiter', 'eo', 30, 7, 2, 4, 4, 7, 'cav', 15, 2, 'ic-SK', 'morale', { charge: 1 }],
   [
     'he',
     'hPR',
@@ -7908,7 +8020,7 @@ Object.entries({
   KOB: 'scent',
   EGO: 'drill',
   WYR: 'siege',
-  IRL: 'spy',
+  IRL: 'recon',
   SGE: 'weather',
   DVO: 'recon',
   FLS: 'fort1',
@@ -7918,9 +8030,9 @@ Object.entries({
   KUG: 'siege',
   LGO: 'camp',
   HWO: 'weather',
-  MAM: 'escort',
+  MAM: 'morale',
   MGO: 'drill',
-  SCH: 'spy',
+  SCH: 'recon',
   NMA: 'scent',
   SDR: 'morale',
   HHU: 'scent',
@@ -7957,23 +8069,6 @@ U.KNG = {
   val: 0,
   vis: 2,
   d: 'Fällt das Lager, ist die Schlacht verloren. Unbeweglich, versorgt Verbündete im Umkreis von 20 Schritt (heilt alle 2 Sekunden). Wird jede Runde stärker; Ausbauten kommen aus dem Draft.'
-};
-/* Wachturm aus dem Steinbruch-Sammelbonus: steht fest, schießt, zählt nicht zum Heer */
-U.TWR = {
-  n: 'Wachturm',
-  hp: 30,
-  atk: 3,
-  arm: 2,
-  ini: 3,
-  twr: 1,
-  nomelee: 1,
-  tier: 1,
-  val: 0,
-  vis: 3,
-  rng: 3.5,
-  unbr: 1,
-  sym: 'u-tower',
-  d: 'Steht fest an seinem Platz, schießt 35 weit und versperrt den Weg. Zählt nicht zum Heer: Fällt er, sinkt die Moral nicht.'
 };
 const comboOf = (a, b) => {
   const A = U[a.t],
@@ -8032,8 +8127,7 @@ const SPD = {
   MGE: [4, 'foot'],
   BSH: [5, 'fly'],
   GRU: [2.5, 'giant'],
-  KNG: [0, 'camp'],
-  TWR: [0, 'siege']
+  KNG: [0, 'camp']
 };
 const CLP = ['cav', 'beast', 'heavy', 'foot', 'siege'];
 function setProps() {
@@ -8050,9 +8144,9 @@ function setProps() {
   }
   for (const t in U) if (U[t].fly) U[t].cls = 'fly';
 }
-/* Munition je Schlacht: Geschütze 8, Büchsen/Kanonen (Schuss) 10, Plänkler 10, Bogen/Armbrust 15; Türme unbegrenzt */
+/* Munition je Schlacht: Geschütze 8, Büchsen/Kanonen (Schuss) 10, Plänkler 10, Bogen/Armbrust 15 */
 const ammoB = B =>
-    !B || B.twr || B.king || !(B.rng || B.line) ? 0 : B.cls === 'siege' ? 18 : B.line ? 20 : B.skir ? 20 : 28,
+    !B || B.king || !(B.rng || B.line) ? 0 : B.cls === 'siege' ? 18 : B.line ? 20 : B.skir ? 20 : 28,
   ammoOf = t => ammoB(U[t]);
 const isRanged = t => {
   const B = U[t];
@@ -8060,8 +8154,7 @@ const isRanged = t => {
 };
 setProps();
 const TR = {
-    KNG: [1, 1],
-    TWR: [1, 1]
+    KNG: [1, 1]
   },
   SPC = {
     foot: [1.4, 1.2],
@@ -8158,7 +8251,7 @@ const HORDE = { oSB: 100, bPL: 110, zDA: 80 };
 (function () {
   for (const t in U) {
     const T = U[t];
-    if (T.king || T.twr || !T.tr || T.tr <= 2) continue;
+    if (T.king || !T.tr || T.tr <= 2) continue;
     T.lpm = Math.max(0.05, Math.round((T.hp / T.tr) * 100) / 100);
     if (TRX[t]) {
       T.tr = TRX[t];
@@ -8350,7 +8443,7 @@ const FMX = {
 const WAGON = ['eSW', 'eSC', 'eSG'];
 function fmOf(t) {
   const T = U[t];
-  if (!T || T.king || T.twr || T.cre || isSingle(t)) return '';
+  if (!T || T.king || T.cre || isSingle(t)) return '';
   if (FMX[t]) return FMX[t];
   if (HORDE[t] || T.swarm) return 'horde';
   if (T.skir) return 'skirm';
@@ -8545,7 +8638,7 @@ const UDROP = {
 };
 const UCUT = ["bHR", "bMW", "bFW", "bST", "bKX", "bAP", "eFS", "eON", "eTW", "eKN", "eSN", "eGM", "zTB", "zGM", "zJS", "zKB", "zAL", "zSN", "zKR", "oLB", "oFT", "oHX", "oGA", "oTK", "hKS", "hMB", "hSG"];
 (function () {
-  for (const t in U) if (!U[t].king && !U[t].twr && !U[t].cre && !FMX[t]) FMX[t] = fmOf(t);
+  for (const t in U) if (!U[t].king && !U[t].cre && !FMX[t]) FMX[t] = fmOf(t);
   for (const t in UDROP) if (U[t]) UDROP[t].forEach(k => delete U[t][k]);
   for (const t of UCUT) {
     const f = U[t] && U[t].fac;
@@ -8675,7 +8768,7 @@ const INSI = {
   la: { n: 'Lazarett', ic: 'KL', d: 'Lager heilt 3 mehr' }
 };
 
-/* Autobattler · Formationen der Regimenter, Feldlager-Boni (META), Formationen und Strategien des Generals, Aufklärung */
+/* Autobattler · Formationen der Regimenter, Tross (META: Heeresvorteile mit Stufen), Formationen und Strategien des Generals, Aufklärung */
 /* Formationen: fest im Einheitenprofil (fmOf), keine Wahl im Spiel – wie im Tabletop steht jede Truppe in ihrer Ordnung */
 const FM = {
   line: { n: 'Linie', d: 'Gewöhnliche Schlachtreihe in Gliedern.' },
@@ -8705,25 +8798,38 @@ const FM = {
 };
 /* Tempo je Formation */
 const FMSPD = { tight: 0.7, square: 0.6 };
+/* Tross: Vorteile fürs ganze Heer. Jedes aufgestellte Regiment bringt seinen Vorteil mit; gleiche Vorteile sammeln sich:
+   1 / 3 / 5 Regimenter (TROSS_LV) = Stufe I / II / III. t = Wirkung je Stufe.
+   VORERST ABGESCHALTET (TROSS.on = false): keine Wirkung, keine Anzeige, kein Regel- und Tutorialtext.
+   Zum Wiedereinschalten TROSS.on auf true setzen – alles Übrige ist vorhanden und getestet.
+   Neuer Vorteil: hier eintragen, Einheiten zuordnen (11-units), Wirkung über trossLv(M, k) abfragen. */
+const TROSS = { on: false },
+  TROSS_LV = [1, 3, 5];
 const META = {
-  loot: { n: 'Plünderer', d: 'Nach jedem Sieg 1 zufälliger Rohstoff ins Lager.' },
-  drill: { n: 'Drill', d: 'Jeder Verlust kostet ein Drittel weniger Moral.' },
-  recon: { n: 'Aufklärung', d: 'Auch ohne Spione siehst du die vorderste Linie des Gegners.' },
-  escort: { n: 'Geleitschutz', d: '+5 Moral zu Beginn jeder Schlacht – die Reiter sichern den Tross.' },
-  hunt: { n: 'Jagd', d: 'Nach jedem Sieg 1 Leder ins Lager.' },
-  siege: { n: 'Belagerungsgerät', d: 'Reißt vor jeder Schlacht 1 gegnerische Schanze ein.' },
-  morale: { n: 'Zuversicht', d: '+10 Moral zu Beginn jeder Schlacht.' },
-  scent: {
-    n: 'Spürnase',
-    d: 'Versteckte Gegner (Wald, Dorf, Kornfeld) bemerkt dein Heer aus doppelter Entfernung; vor der Schlacht siehst du die vorderste Linie des Gegners.'
+  loot: { n: 'Plünderer', ic: 'b-coin', t: ['1 zufälliger Rohstoff', '2 zufällige Rohstoffe', '3 zufällige Rohstoffe'], d: 'Beute nach jedem Sieg.' },
+  hunt: { n: 'Jagd', ic: 'u-arrows', t: ['1 Leder', '2 Leder', '3 Leder'], d: 'Leder nach jedem Sieg.' },
+  drill: { n: 'Drill', ic: 'b-lines', t: ['20 % weniger', '33 % weniger', '45 % weniger'], d: 'Verluste kosten weniger Armee-Moral.' },
+  morale: { n: 'Zuversicht', ic: 'b-flag', t: ['+5 Moral', '+10 Moral', '+15 Moral'], d: 'Höhere Armee-Moral zu Beginn der Schlacht.' },
+  camp: { n: 'Lagerwache', ic: 'b-camp', t: ['Lager +8 LP', 'Lager +16 LP', 'Lager +24 LP'], d: 'Dein Lager hält mehr aus.' },
+  recon: {
+    n: 'Aufklärung',
+    ic: 'b-eye',
+    t: ['vorderste Linie des Gegners sichtbar', 'ganzes gegnerisches Heer sichtbar', 'ganzes Heer sichtbar, dein Heer kennt die Stellungen von Beginn an'],
+    d: 'Vor der Schlacht siehst du den Gegner („Gegner zeigen“).'
   },
-  weather: { n: 'Wetterkunde', d: 'Einmal je Schlacht das Wetter neu bestimmen (Knopf beim Aufstellen).' },
-  camp: { n: 'Lagerwache', d: 'Dein Lager hat +10 LP in jeder Schlacht.' },
-  spy: { n: 'Späher-Netz', d: 'Vor der Schlacht siehst du das ganze gegnerische Heer und seine Strategie.' },
-  fort1: { n: 'Pioniere', d: '1 Schanze gratis vor jeder Schlacht (selbst platzieren).' },
-  burn: { n: 'Brandrodung', d: 'Vor jeder Schlacht brennt 1 Wald im Feindgebiet nieder.' },
-  grove: { n: 'Hain', d: 'Vor jeder Schlacht wächst 1 Wald in deinem Gebiet.' }
+  scent: { n: 'Spürnase', ic: 'u-wolf', t: ['aus 1,5-facher Entfernung', 'aus doppelter Entfernung', 'aus 2,5-facher Entfernung'], d: 'Versteckte Gegner (Wald, Dorf, Kornfeld) werden früher bemerkt.' },
+  siege: { n: 'Belagerungsgerät', ic: 'u-cannon', t: ['1 Schanze', '2 Schanzen', '3 Schanzen'], d: 'Reißt vor der Schlacht gegnerische Schanzen ein.' },
+  fort1: { n: 'Pioniere', ic: 'b-grid', t: ['1 Schanze', '2 Schanzen', '3 Schanzen'], d: 'Gratis-Schanzen vor deiner Front.' },
+  weather: { n: 'Wetterkunde', ic: 'u-star', t: ['1-mal', '2-mal', '3-mal'], d: 'Wetter beim Aufstellen neu bestimmen (nicht im Mehrspieler).' },
+  burn: { n: 'Brandrodung', ic: 'u-torch', t: ['1 Wald', '2 Wälder', '3 Wälder'], d: 'Vor der Schlacht brennt Wald im Feindgebiet nieder.' },
+  grove: { n: 'Hain', ic: 'u-leafstaff', t: ['1 Wald', '2 Wälder', '3 Wälder'], d: 'Vor der Schlacht wächst Wald in deinem Gebiet.' }
 };
+/* Aufklärer (Einheiten mit dem Vorteil „Aufklärung“) dürfen SCOUT_Y Schritt vor dem Aufstellungsstreifen stehen.
+   Gilt unabhängig vom abgeschalteten Tross. zoneY = vorderste erlaubte Linie (Mitte der Einheit kommt F.d / 2 dahinter). */
+const SCOUT_Y = 15,
+  isScout = t => !!U[t] && !U[t].king && (U[t].meta || []).includes('recon'),
+  zoneY = t => (U[t].king ? ZC : isScout(t) ? ZY - SCOUT_Y : ZY);
+/* Vorteile eines Heeres: { Vorteil: [Namen der Regimenter, die ihn bringen] } */
 const actMeta = units => {
   const M = {};
   units.forEach(u => {
@@ -8734,6 +8840,10 @@ const actMeta = units => {
   });
   return M;
 };
+/* Stufe 0–3 eines Vorteils und Zahl der Regimenter bis zur nächsten Stufe */
+const trossN = (M, k) => (TROSS.on && M && Array.isArray(M[k]) ? M[k].length : 0),
+  trossLv = (M, k) => TROSS_LV.filter(x => trossN(M, k) >= x).length,
+  trossTxt = k => `${META[k].d} ${META[k].t.map((x, i) => 'I'.repeat(i + 1) + ': ' + x).join(' · ')}`;
 /* Strategien des Generals – nach historischen Vorbildern. place = Aufstellung (formPos), lv = nötige Stufe des Generals.
    Die Strategie bestimmt, welche Aufgaben der General im Kampf verteilt (22-command.js). */
 const STRAT = {
@@ -8806,11 +8916,11 @@ const fieldMeta = () => actMeta(S.units.filter(u => u.pos)),
   genRes = () => !genOnField() && genLv(S.units, S.chr || []) > 0,
   genResTxt = () =>
     `Dein ${genName(S.fac)} steht mit seinem Regiment in der Reserve – stell es auf, sonst gilt er als abwesend.`,
-  /* Aufklärung vor der Schlacht: Silberschatz Stufe 1 (Späher) oder Späher-Netz zeigen das ganze gegnerische Heer,
-     Aufklärer (recon) und Spürnasen (scent) nur seine vorderste Linie */
-  hasSpy = () => lvl(S.col, 's') >= 1 || !!fieldMeta().spy,
-  hasRecon = () => hasSpy() || !!fieldMeta().recon || !!fieldMeta().scent,
-  fullView = () => hasSpy();
+  /* Aufklärung vor der Schlacht (Tross): Stufe I zeigt die vorderste Linie, ab II das ganze Heer,
+     III gibt dem eigenen Heer zusätzlich die gegnerischen Stellungen von Beginn an (know) */
+  reconLv = () => trossLv(fieldMeta(), 'recon'),
+  hasRecon = () => reconLv() >= 1,
+  fullView = () => reconLv() >= 2;
 
 /* Autobattler · Charaktere: Unteroffiziere, Helden, Magier und Generäle schließen sich Regimentern an */
 /* rk = Rang: 1 Unteroffizier, 2 Held/Spezialist, 3 General. fx gilt je Stufe (Zahlen × Stufe). */
@@ -9159,9 +9269,59 @@ const ALC = {};
     ALC[k] = R.u ? { u: R.u } : R.ch ? { ch: R.ch } : { it: R.it };
   }
 })();
+/* Seltene Steine ergeben (fast) immer etwas Besonderes: Mischungen mit einem seltenen Stein ohne eigenes Rezept
+   werden zu Reliquien des Elements – eine Kraft aus RAREF (je Mischung fest gewählt) plus die kleinen Boni der Steine.
+   Der Platz folgt der Kraft: Waffen- und Rüstungskräfte für Regimenter, Bannerkräfte als Banner, sonst Artefakt. */
+const RAREF = {
+  l: { p: 'Sonnen', tr: [{ glare: 1 }, { mend: 1 }, { dodge: 0.15 }] },
+  z: { p: 'Donner', tr: [{ chain: 1 }, { stun: 1 }, { haste: 0.2 }] },
+  y: { p: 'Lebens', tr: [{ rg: 2 }, { mend: 1 }] },
+  x: { p: 'Toten', tr: [{ sap: 1 }, { deathB: 6 }, { hunt: 3 }] },
+  g: { p: 'Geister', tr: [{ mist: 1 }, { dread: 1 }] },
+  t: { p: 'Tiefen', tr: [{ pull: 1 }, { gravity: 1 }] },
+  v: { p: 'Leeren', tr: [{ imm: 1 }, { dispel: 1 }] },
+  c: { p: 'Zeit', tr: [{ echo: 0.2 }, { haste: 0.2 }] },
+  a: { p: 'Blut', tr: [{ ls: 1 }, { berserk: 1 }] }
+};
+/* Platz und Name je Kraft (Waffen und Rüstungen der Regimenter in der Mehrzahl) */
+const RARESL = {
+  w: ['chain', 'stun', 'haste', 'hunt', 'echo', 'ls', 'berserk'],
+  r: ['glare', 'dodge', 'rg', 'mist', 'imm', 'gravity', 'deathB', 'mend'],
+  b: ['sap', 'dread', 'pull', 'dispel']
+};
+const RARENM = { w: 'waffen', r: 'harnische', b: 'standarte', a: 'reliquie' };
+/* fester Wert je Schlüssel (für die Wahl der Kraft) */
+const keyHash = k => [...k].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
+function rareRelic(k) {
+  const e = [...k].find(x => RAREF[x]);
+  if (!e) return null;
+  const F = RAREF[e],
+    tr = F.tr[keyHash(k) % F.tr.length],
+    t = Object.keys(tr)[0],
+    sl = Object.keys(RARESL).find(s => RARESL[s].includes(t)) || 'a';
+  return { e, tr, sl, n: F.p + RARENM[sl] };
+}
 (function () {
   for (const k of alcAll()) {
     const R = ALC[k];
+    const RR = !R && rareRelic(k);
+    if (RR) {
+      const id = 'ar' + k,
+        st = sumStones(k),
+        rest = [...k].filter(x => x !== RR.e);
+      RELI[id] = {
+        n: RR.n + (rest.length ? ' (' + rest.map(x => EL[x].n).join(', ') + ')' : ''),
+        ic: RR.e,
+        c: EL[RR.e].c,
+        d: itemTxt(st, RR.tr),
+        tr: RR.tr,
+        sl: RR.sl,
+        alc: 1,
+        rare: 1
+      };
+      RS[id] = st;
+      continue;
+    }
     if (R && R.it) {
       const id = 'al' + k;
       RELI[id] = { n: R.it.n, ic: R.it.ic, c: EL[k[0]].c, d: itemTxt(R.it.st, R.it.tr), tr: R.it.tr || {}, alc: 1 };
@@ -9181,7 +9341,7 @@ function alcResult(key) {
   const R = ALC[k];
   if (R && R.u) return { type: 'u', t: CREC[R.u], k };
   if (R && R.ch) return { type: 'ch', c: R.ch, k };
-  return { type: 'rel', r: (R && R.it ? 'al' : 'tl') + k, k };
+  return { type: 'rel', r: (R && R.it ? 'al' : RELI['ar' + k] ? 'ar' : 'tl') + k, k };
 }
 
 /* Autobattler · Magie: Schlachtfeldzauber der Elementar-Charaktere und magische Geschosse
@@ -9576,14 +9736,15 @@ Object.assign(GRN, {
 });
 /* Name je Güte (stName in 10-resources kennt nur 1–3) */
 const stNameQ = st => (!RES[st.k].el && GRN[st.k] && GRN[st.k][stQ(st) - 1]) || stName(st);
-/* im Draft: ein Teil der fünf Rohstoffe kommt in höherer Güte (selten, mit den Runden etwas häufiger) */
+/* im Draft: Kristall, Arkan, Kräuter, Silber und Stein kommen manchmal edel (Güte 4–6), mit den Runden etwas häufiger.
+   Etwa jeder zehnte dieser Steine ist edel – im Schnitt sieht man ungefähr einen je Draft (0.16; vorher fast nie) */
 function rollQ6(it, r) {
-  if (!it || !GQ6.includes(it.k) || it.q < 3) return it;
+  if (!it || !GQ6.includes(it.k)) return it;
   const y = Math.random(),
-    b = Math.min(0.06, r * 0.004);
-  if (y < 0.004 + b / 3) it.q = 6;
-  else if (y < 0.02 + b / 2) it.q = 5;
-  else if (y < 0.07 + b) it.q = 4;
+    b = Math.min(0.04, r * 0.004);
+  if (y < 0.006 + b / 4) it.q = 6;
+  else if (y < 0.025 + b / 2) it.q = 5;
+  else if (y < 0.08 + b) it.q = 4;
   return it;
 }
 
@@ -9673,17 +9834,17 @@ const GEARR = [
   { th: '1v', n: 'Leerenkristall', pw: 2, ic: 'MA', sl: 'a', tr: { dispel: 1, imm: 1 } },
   /* Tränke und Zauber (einmalig) */
   /* ── edle Rezepte (pw 3): nur mit Rohstoffen der Güte 4–6 (Ziffern 6–0) ── */
-  { th: '9', pw: 3, n: '%-Kettenhemd', mat: '%', ic: 'SI', sl: 'r', st: { arm: 3, ini: 2 } },
+  { th: '9', pw: 3, n: '%-Kettenhemden', mat: '%', ic: 'SI', sl: 'r', st: { arm: 3, ini: 2 } },
   { th: '96', pw: 3, n: '%-Plattenpanzer', mat: '%', ic: 'SI', sl: 'r', st: { arm: 5, hp: 8 } },
-  { th: '09', pw: 3, n: '%harnisch', mat: '%', ic: 'SI', sl: 'r', st: { arm: 5, ini: -1 }, tr: { steady: 1 } },
+  { th: '09', pw: 3, n: '%harnische', mat: '%', ic: 'SI', sl: 'r', st: { arm: 5, ini: -1 }, tr: { steady: 1 } },
   { th: '6', pw: 3, n: 'Sternenstahlplatte', mat: 'kristall', ic: 'SI', sl: 'r', st: { arm: 4 }, tr: { glare: 1 } },
   { th: '7', pw: 3, n: 'Runenrüstung der Ahnen', mat: 'runen', ic: 'MA', sl: 'r', st: { arm: 3 }, tr: { rhalf: 1, imm: 1 } },
   { th: '8', pw: 3, n: 'Lebende Rinde', mat: 'rinde', ic: 'ctree', sl: 'r', st: { arm: 2, hp: 12 }, tr: { rg: 3 } },
-  { th: '9', pw: 3, n: '%klinge', ic: 'LI', sl: 'w', st: { atk: 4, ini: 2 } },
+  { th: '9', pw: 3, n: '%klingen', ic: 'LI', sl: 'w', st: { atk: 4, ini: 2 } },
   { th: '6', pw: 3, n: 'Sternenstahlklinge', ic: 'LI', sl: 'w', st: { atk: 5 }, tr: { pierceM: 1 } },
   { th: '7', pw: 3, n: 'Runenklinge der Ahnen', ic: 'MA', sl: 'w', st: { atk: 3 }, tr: { echo: 0.3, dispel: 1 } },
   { th: '8', pw: 3, n: 'Giftdornklinge', ic: 'cserpent', sl: 'w', st: { atk: 2 }, tr: { plague: 2 } },
-  { th: '09', pw: 3, n: '%hammer', ic: 'cgolem', sl: 'w', st: { atk: 4 }, tr: { stun: 1, splash: 1 } },
+  { th: '09', pw: 3, n: '%hämmer', ic: 'cgolem', sl: 'w', st: { atk: 4 }, tr: { stun: 1, splash: 1 } },
   { th: '9', pw: 3, n: 'Drachenbanner', ic: 'GE', sl: 'b', st: { ld: 3 }, tr: { fear: 1, aura: 1 } },
   { th: '8', pw: 3, n: 'Banner des Lebensbaums', ic: 'KL', sl: 'b', st: { ld: 2 }, tr: { mend: 3 } },
   { th: '6', pw: 3, n: 'Sternenbanner', ic: 'u-star', sl: 'b', st: { ini: 2, ld: 2 }, tr: { banner: 1, haste: 0.15 } },
@@ -9758,6 +9919,31 @@ const GDOM = {
   9: { n: 'Mithrilwimpel', sl: 'b', st: { ld: 3 }, ic: 'GE' },
   0: { n: 'Runensteinpanzer', mat: 'runen', sl: 'r', st: { arm: 3 }, ic: 'SI' }
 };
+/* Waffen und Rüstungen tragen ganze Regimenter: Namen in der Mehrzahl (Grundname ohne Element-Zusatz in Klammern) */
+const PLUR = {
+  Aschensense: 'Aschensensen', Berserkerhalsband: 'Berserkerhalsbänder', Blutdorn: 'Blutdornen', Blutklinge: 'Blutklingen',
+  Diamantklinge: 'Diamantklingen', Donnerkeil: 'Donnerkeile', Donnerklinge: 'Donnerklingen', Echoklinge: 'Echoklingen',
+  Flammenschwert: 'Flammenschwerter', Frostklinge: 'Frostklingen', Gewitterhorn: 'Gewitterhörner', Giftdornklinge: 'Giftdornklingen',
+  Glutklinge: 'Glutklingen', Glutkristall: 'Glutkristalle', Höllenbrand: 'Höllenbrände', Jägermantel: 'Jägermäntel',
+  Kriegsklinge: 'Kriegsklingen', Kristallklinge: 'Kristallklingen', Kristalllanze: 'Kristalllanzen', Magmahammer: 'Magmahämmer',
+  Moorlaterne: 'Moorlaternen', Runenaxt: 'Runenäxte', 'Runenklinge der Ahnen': 'Runenklingen der Ahnen',
+  Schwarzstahl: 'Schwarzstahlklingen', Silberklinge: 'Silberklingen', Sonnenschwert: 'Sonnenschwerter',
+  Sternenstahlklinge: 'Sternenstahlklingen', Sternkristallklinge: 'Sternkristallklingen', Streithammer: 'Streithämmer',
+  Sturmglocke: 'Sturmglocken', Sturmrohr: 'Sturmrohre', Vampirzahn: 'Vampirzähne', Zeitglas: 'Zeitgläser',
+  Ankerkette: 'Ankerketten', Dampfhelm: 'Dampfhelme', Dornenkranz: 'Dornenkränze', Erdschild: 'Erdschilde',
+  Geistermantel: 'Geistermäntel', Grabstein: 'Grabsteine', 'Heiliger Kelch': 'Heilige Kelche', Kettenhemd: 'Kettenhemden',
+  Kräuterwams: 'Kräuterwämser', Lebensquelle: 'Lebensquellen', Lederwams: 'Lederwämser', Leerenamulett: 'Leerenamulette',
+  Lichtschild: 'Lichtschilde', Nebelumhang: 'Nebelumhänge', Obsidianplatte: 'Obsidianplatten', Quellstein: 'Quellsteine',
+  'Runenrüstung der Ahnen': 'Runenrüstungen der Ahnen', Schattenharnisch: 'Schattenharnische', Schattenmantel: 'Schattenmäntel',
+  Silberkettenhemd: 'Silberkettenhemden', Steinhautharnisch: 'Steinhautharnische', Sternenstahlplatte: 'Sternenstahlplatten',
+  Totenkrone: 'Totenkronen', Turmschild: 'Turmschilde', Uhrwerk: 'Uhrwerke', Wurzelharnisch: 'Wurzelharnische',
+  Zwielichtmantel: 'Zwielichtmäntel'
+};
+const plN = (n, sl) => {
+  if (sl !== 'w' && sl !== 'r') return n;
+  const m = n.match(/^(.*?)( \(.*\))?$/);
+  return (PLUR[m[1]] || m[1]) + (m[2] || '');
+};
 /* Gegenstand zu einem Schlüssel anlegen (einmal, dann in RELI/RS) */
 function gearDef(key) {
   const k = gearKey(key),
@@ -9771,12 +9957,15 @@ function gearDef(key) {
       G = GDOM[dom],
       st = {};
     for (const d of ds) for (const s in GDOM[d].st || {}) if (GDOM[d].sl === G.sl) st[s] = (st[s] || 0) + GDOM[d].st[s];
-    const els = [...k].filter(e => ELS.includes(e));
+    const els = [...k].filter(e => ELS.includes(e)),
+      /* ein seltener Stein gibt auch ohne Rezept seine Kraft dazu (RAREF in 15-alchemy.js) */
+      RR = !G.use && rareRelic(els.join(''));
     if (!G.use) for (const e of els) for (const s in STONE[e]) st[s] = +((st[s] || 0) + STONE[e][s]).toFixed(1);
     R = {
       n: G.n + (els.length ? ' (' + els.map(e => EL[e].n).join(', ') + ')' : ''),
       sl: G.sl,
       st,
+      tr: RR ? RR.tr : undefined,
       ic: G.ic,
       mat: G.mat,
       use: G.use ? { k: G.use.k, v: G.use.v * cnt(dom) } : undefined
@@ -9785,7 +9974,7 @@ function gearDef(key) {
   const e0 = [...k].find(e => ELS.includes(e)),
     col = e0 ? EL[e0].c : RES[grRes([...k].find(e => GRD.includes(e)))].c;
   RELI[id] = {
-    n: R.n.replace('%', 'Mithril'),
+    n: plN(R.n.replace('%', 'Mithril'), R.sl),
     ic: R.ic,
     /* Rüstung leuchtet in der Farbe ihres Werkstoffs (Mithril silberblau, Gold golden …) */
     c: R.mat && MAT[R.mat === '%' ? 'mithril' : R.mat] ? '#' + MAT[R.mat === '%' ? 'mithril' : R.mat].t.toString(16).padStart(6, '0') : col,
@@ -9809,13 +9998,15 @@ function gearMetal(id, g) {
   const vid = id + '-' + g;
   if (!RELI[vid]) {
     const m = METAL[g];
-    RELI[vid] = { ...RELI[id], n: R.n.replace('%', MAT[m].n), mat: R.mat === '%' ? m : RELI[id].mat };
+    RELI[vid] = { ...RELI[id], n: plN(R.n.replace('%', MAT[m].n), R.sl), mat: R.mat === '%' ? m : RELI[id].mat };
     if (R.mat === '%') RELI[vid].c = '#' + MAT[m].t.toString(16).padStart(6, '0');
     RS[vid] = { ...RS[id] };
   }
   return vid;
 }
 for (const k in GALC) if (GALC[k].n.includes('%')) [5, 6].forEach(g => gearMetal('gq' + k, g));
+/* übrige Gegenstände (Element-Alchemie, alte Werkstätten) für Regimenter in die Mehrzahl */
+for (const id in RELI) if (!RELI[id].gear) RELI[id].n = plN(RELI[id].n, slotOf(id));
 /* Ergebnis einer Mischung mit Rohstoffen: Rezept nach Zutaten (edle Rohstoffe zählen eigens), Güte nach Seltenheit */
 function gearMake(stones, stash) {
   const key = stones.map(st => (RES[st.k].el ? RES[st.k].el : grSym(st))).join(''),
@@ -9944,15 +10135,6 @@ function rotR(Rd) {
     riv: (Rd.riv || []).map(F => ({ ...F, p: F.p.map(P) }))
   };
 }
-/* Positionen beim Wechsel zwischen normaler und seitlicher Karte umrechnen: Zone bleibt Zone, Rest bleibt Rest */
-function remapPt(p, toLat) {
-  if (!p) return p;
-  const [Wa, Ha, Wb, Hb] = toLat ? [GWD, GHD, GHD, GWD] : [GHD, GWD, GWD, GHD],
-    za = (Ha * 102) / GHD,
-    zb = (Hb * 102) / GHD,
-    y = p.y >= za ? zb + ((p.y - za) * (Hb - zb)) / (Ha - za) : (p.y * zb) / za;
-  return { ...p, x: +((p.x * Wb) / Wa).toFixed(1), y: +y.toFixed(1) };
-}
 /* Punkte eines Kampfereignisses (a, b, area, hits) mit P umrechnen – für Drehen und Spiegeln der Wiedergabe */
 function evPts(e, P) {
   const o = { ...e };
@@ -9983,7 +10165,6 @@ function rotRes(r) {
     }));
   if (r.mods) out.mods = r.mods.map(fm);
   if (r.all) out.all = r.all.map(fm);
-  if (r.eyes) out.eyes = r.eyes.map(L => (L || []).map(fm));
   return out;
 }
 /* fn im Rahmen rechnen und das Ergebnis zurückdrehen – nur auf der äußersten Ebene */
@@ -11771,7 +11952,7 @@ function steer(u, tx, ty) {
 function spF(u) {
   if (u.cls === 'fly') return 1;
   const c = CL[u.cls];
-  let f = inForest(u) ? (u.wood ? 1 : c.fo) : inSwamp(u) ? c.sw : 1;
+  let f = inForest(u) ? c.fo : inSwamp(u) ? c.sw : 1;
   const k = u.cls.replace(/W$/, ''),
     tt = terAt(u);
   if (tt === TC.rubble) f *= k === 'cav' || k === 'siege' ? 0.5 : k === 'beast' ? 0.75 : 0.85;
@@ -11927,12 +12108,12 @@ const ACCT = { foot: 1, heavy: 1.3, cav: 1.6, beast: 0.8, fly: 0.8, siege: 2, gi
 /* Kleine Überlappung während eines Takts ist erlaubt – separate() löst sie am Ende des Takts vollständig auf.
    So können Regimenter dicht nebeneinander noch drehen und sich vorbeischieben, statt festzustecken. */
 const OVTOL = 0.6;
-/* Harte Regel: eigene Regimenter überlappen nicht. Summe der Überlappung mit Freunden (ohne Lager und Türme) */
+/* Harte Regel: eigene Regimenter überlappen nicht. Summe der Überlappung mit Freunden (ohne Lager) */
 function friendOv(u) {
-  if (!CTX || !CTX.us || UB(u).king || UB(u).twr) return 0;
+  if (!CTX || !CTX.us || UB(u).king) return 0;
   let s = 0;
   for (const o of CTX.us) {
-    if (o === u || o.side !== u.side || o.hp <= 0 || UB(o).king || UB(o).twr) continue;
+    if (o === u || o.side !== u.side || o.hp <= 0 || UB(o).king) continue;
     if (Math.abs(o.x - u.x) > o.r + u.r || Math.abs(o.y - u.y) > o.r + u.r) continue;
     const g = sat(u, o).gap;
     if (g < -0.05) s += -g;
@@ -12013,7 +12194,7 @@ function moveU(u, dx, dy, mult, back) {
       /* von einem Freund blockiert: an ihm vorbei – Umgehungspunkt seitlich neben ihm, kurz warten */
       u.blkT = CTX.t + 2;
       const b = (CTX.us || [])
-        .filter(o => o !== u && o.side === u.side && o.hp > 0 && !UB(o).king && !UB(o).twr)
+        .filter(o => o !== u && o.side === u.side && o.hp > 0 && !UB(o).king)
         .sort((p, q) => dist(u, p) - dist(u, q))[0];
       if (b && dist(u, b) <= u.r + b.r + 1 && !back) {
         const px = -b.sa,
@@ -12048,8 +12229,6 @@ function separate(us) {
         const p = a[i],
           q = a[j];
         if (dist(p, q) > p.r + q.r) continue;
-        /* eigene Türme (wie das Lager) lassen die eigenen Regimenter durch */
-        if (p.side === q.side && (UB(p).twr || UB(q).twr)) continue;
         const S2 = sat(p, q);
         if (S2.gap >= (p.side === q.side ? -0.05 : -0.15)) continue;
         /* eigene Regimenter überlappen nicht: wer marschiert, weicht dem Stehenden aus (sanft, damit niemand festklemmt) */
@@ -12182,8 +12361,8 @@ function computeV(us) {
       const fo = inForest(o),
         /* versteckt: Wald und Dorf ab 8, Kornfeld ab 15, Schattenläufer im Wald ab 3 */
         lim0 = fo && UB(o).stealth ? 3 : fo || inVillage(o) ? 8 : inField(o) ? 15 : 0,
-        /* Spürnase (Feldlager-Bonus): Versteckte bemerkt man aus doppelter Entfernung */
-        lim = CTX.scent[s] ? lim0 * 2 : lim0;
+        /* Spürnase (Tross): Versteckte bemerkt man je Stufe aus größerer Entfernung (×1,5 / ×2 / ×2,5) */
+        lim = lim0 * (1 + 0.5 * (CTX.scent[s] || 0));
       for (const [w] of eyes) {
         const d = dist(w, o);
         if (!seesO(w, o)) continue;
@@ -12192,38 +12371,23 @@ function computeV(us) {
         V.add(o.id);
         break;
       }
-      if (!V.has(o.id) && CTX.eyes[s].some(e => Math.hypot(e.x - o.x, e.y - o.y) <= e.r + o.r)) V.add(o.id);
     }
     CTX.V[s] = V;
     for (const o of al)
       if (o.side !== s && V.has(o.id)) CTX.mem[s].set(o.id, { x: o.x, y: o.y, t: CTX.t, k: !!UB(o).king });
   }
 }
+/* Drill (Tross): Anteil der Moral, den ein Verlust je Stufe 0–3 kostet */
+const DRILLF = [1, 0.8, 2 / 3, 0.55];
 let bid = 0;
 function bu(u, side, bn) {
   const st = stats(u),
     B0 = UB(u);
   let sp = B0.spd;
-  if (bn) {
-    const mel = !(B0.rng || B0.line);
-    st.hp += bn.hp + (B0.king ? bn.kHp : 0) + (B0.cre ? bn.hpW : 0) + (mel && !B0.king ? bn.hpM || 0 : 0);
-    st.atk += bn.atk + (mel ? bn.atkM : bn.atkR) + (B0.cre ? bn.atkW : 0);
-    st.ini += bn.ini + (!mel ? bn.iniR || 0 : 0);
-    st.arm += bn.arm + (B0.king ? bn.kArm || 0 : 0);
-    if (st.heal) st.heal += bn.heal || 0;
-    if (sp) sp += bn.spd || 0;
-  }
+  /* Seitenbonus: Lagerwache (Tross) */
+  if (bn && B0.king) st.hp += bn.kHp || 0;
   const C = u.ch ? chFx(u.ch) : {},
-    sp3 = (bn && bn.sp) || [],
-    has = k => sp3.includes(k),
-    rngU = !!(B0.rng || B0.line),
-    en = enchOf(u) || C.ench || (has('p') && rngU && !B0.king ? 'f' : '');
-  if (has('o') && B0.cls === 'cav') st.atk += 2;
-  /* Wachturm: Bollwerk (Stein III) verdoppelt LP, +2 Rüstung */
-  if (B0.twr && has('t')) {
-    st.hp *= 2;
-    st.arm += 2;
-  }
+    en = enchOf(u) || C.ench || '';
   /* Fähigkeiten aus Gegenstand (Alchemie), Charakter und Einzelstein-Verzauberung wirken im Kampf wie angeborene (o.B) */
   const RR = eqStats(u),
     tr = Object.assign({}, en && ESS1[en[0]], eqTr(u), C.tr || {}),
@@ -12244,7 +12408,7 @@ function bu(u, side, bn) {
     ch: u.ch ? u.ch.c : '',
     chl: u.ch ? u.ch.lv || 1 : 0,
     /* Munition: Schüsse bzw. Salven je Schlacht; danach kämpft das Regiment im Nahkampf oder zieht sich zurück */
-    am: B0.twr ? 1e9 : ammoOf(u.t),
+    am: ammoOf(u.t),
     am0: ammoOf(u.t),
     fm: fmOf(u.t),
     dis: Math.min(10, (B.dis || 5) + (u.ch ? CHR[u.ch.c].rk : 0)),
@@ -12256,18 +12420,12 @@ function bu(u, side, bn) {
           (B.tier || 1) +
           (u.ch ? CHR[u.ch.c].rk : 0) +
           (u.s > 1 ? 1 : 0) +
-          (has('c') ? 2 : 0) +
           (fmOf(u.t) === 'horde' ? 1 : 0) +
           (fs.ld || 0),
     rward: C.rward || 0,
     bolt: C.bolt || 0,
     spell: C.spell || '' /* Schlachtfeldzauber eines Elementar-Charakters (16-magic.js) */,
-    wood: has('h'),
-    rchg: has('l') && !rngU && !B.king,
-    shld: has('k') && !B.king,
-    rngB: has('n') && rngU ? 10 : 0,
-    rgn: has('u') && !B.king ? 1 : 0,
-    vx: (C.vis || 0) + (bn && bn.vis ? bn.vis / 10 : 0) + (fs.vis || 0) / 10,
+    vx: (C.vis || 0) + (fs.vis || 0) / 10,
     el: u.el || B.el || en || '',
     ench: en,
     amR,
@@ -12492,7 +12650,7 @@ function hurt(t, v, us, src) {
     if (CTX && !T.king)
       CTX.mor[t.side] = Math.max(
         0,
-        CTX.mor[t.side] - Math.round(CTX.ml[t.side] * (CTX.drill && CTX.drill[t.side] ? 2 / 3 : 1))
+        CTX.mor[t.side] - Math.round(CTX.ml[t.side] * DRILLF[(CTX.drill && CTX.drill[t.side]) || 0])
       );
   }
   if (t.hp <= 0 && T.spawn && !t.sp) {
@@ -12587,8 +12745,8 @@ function hitMods(u, t, us, B, T, ranged, ev, a) {
   /* Gelände gegen Sturmangriff: Wald, Geröll (Reiterei), Dorf (gegen Reiterei), Hecke vor dem Ziel */
   const noChg = inForest(u) || (B.cls === 'cav' && (inRubble(u) || inVillage(t))) || nearHedge(t),
     tDen = (t.den || 2) - (inRuin(t) ? 1 : 0);
-  if (!ranged && (u.run || 0) >= 8 && (B.charge || u.rchg || B.cls === 'cav') && noChg) u.run = 0;
-  if (!ranged && (u.run || 0) >= 8 && (B.charge || u.rchg || B.cls === 'cav') && !noChg) {
+  if (!ranged && (u.run || 0) >= 8 && (B.charge || B.cls === 'cav') && noChg) u.run = 0;
+  if (!ranged && (u.run || 0) >= 8 && (B.charge || B.cls === 'cav') && !noChg) {
     u.run = 0;
     /* Speere wirken nur von vorn: dort heben sie den Sturmangriff auf und treffen die anstürmende Reiterei */
     const pikeFront = T.pike && !t.flee && angD(Math.atan2(u.y - t.y, u.x - t.x), t.fa) <= 1.0;
@@ -12597,7 +12755,7 @@ function hitMods(u, t, us, B, T, ranged, ev, a) {
       if (ev) ev.pikes = 1;
     }
     if (!pikeFront) {
-      let base = (B.charge || u.rchg ? 2 : 1.5) + (u.fm === 'wedge' ? 0.4 : 0);
+      let base = (B.charge ? 2 : 1.5) + (u.fm === 'wedge' ? 0.4 : 0);
       /* ins Karree verpufft der Sturmangriff zur Hälfte */
       if (t.fm === 'square') base = 1 + (base - 1) / 2;
       const f = Math.max(0.5, Math.min(1.6, 1 + 0.15 * ((u.den || 2) - tDen)));
@@ -12633,9 +12791,7 @@ function hitMods(u, t, us, B, T, ranged, ev, a) {
 /* Schaden aus dem Angriff: Rüstung (Tiefendruck, Schutzbanner), Stellung, Deckung, Formation, Schild, Flucht, Ausweichen */
 function hitDamage(u, t, us, T, pierce, ranged, ev, a, ward, crush) {
   let v = pierce
-    ? CTX && CTX.hard[t.side]
-      ? Math.max(Math.ceil(a / 2), a - Math.floor(t.arm / 2))
-      : a
+    ? a
     : Math.max(
         Math.ceil(a / 2),
         a -
@@ -12656,7 +12812,7 @@ function hitDamage(u, t, us, T, pierce, ranged, ev, a, ward, crush) {
   if (ranged && (t.fm === 'tight' || t.fm === 'skirm')) v = Math.ceil(v * 0.6);
   if (ranged && t.fm === 'square') v = Math.round(v * 1.2);
   if (!ranged && t.fm === 'skirm') v = Math.round(v * 1.25);
-  if ((T.shield || t.shld) && !t.shU) {
+  if (T.shield && !t.shU) {
     t.shU = 1;
     v = 0;
     if (ev) ev.block = 1;
@@ -13047,11 +13203,6 @@ function actStatus(u, us, B, t) {
       morTest(o, us, 'fear')
     );
   }
-  if (u.rgn && t >= (u.rgT || 0)) {
-    u.rgT = t + 2;
-    u.hp = Math.min(u.max, u.hp + u.rgn * u.st);
-    updForm(u);
-  }
   if (u.ld && t >= (u.mT || 0)) {
     u.mT = t + 2;
     /* Paniktest wie im Tabletop: erst bei schweren Verlusten (25 % in 2 s). Allein stehen kostet nur bei
@@ -13183,7 +13334,7 @@ function actPin(A) {
   /* Nahkampf bindet: wer Feindkontakt hat, sitzt fest (kein Ausweichen, kein Schießen, kein Rückzug) */
   u.pin = inC.length > 0;
   /* Gasse bilden: steht ein Regiment einem Freund im Weg, der dahinter festhängt, tritt es langsam zur Seite */
-  if (MVX.mway && !u.pin && !u.flee && !B.king && !B.twr && !u.sg && u.stl > 0) {
+  if (MVX.mway && !u.pin && !u.flee && !B.king && !u.sg && u.stl > 0) {
     const f = us.find(
       o =>
         o !== u &&
@@ -13299,7 +13450,7 @@ function actAbilities(A) {
 function actRanged(A) {
   const { u, us, ev, B, t, foes, ready, rb, gap, fire, pickS, aim, shoot, still } = A;
   if (B.rng && !u.pin && u.am > 0) {
-    const RR = B.rng * 10 + rb + (u.rngB || 0),
+    const RR = B.rng * 10 + rb,
       inR = foes.filter(o => gap(o) <= RR && los(u, o));
     if (inR.length) {
       if (ready && !aim(pickS(inR))) return still(), true;
@@ -13560,7 +13711,7 @@ function actAvoid(A, dx, dy) {
   const look = 6 + Math.max(4, (u.spd || 3) * spF(u) * MVX.look),
     tlook = 4 + Math.max(2, (u.spd || 3) * spF(u) * MVX.tlook);
   for (const o of al) {
-    if (o === u || UB(o).king || UB(o).twr || o.hp <= 0) continue;
+    if (o === u || UB(o).king || o.hp <= 0) continue;
     const rx = o.x - u.x,
       ry = o.y - u.y,
       ahead = rx * ux + ry * uy,
@@ -13600,7 +13751,7 @@ function actAvoid(A, dx, dy) {
       const cx = Math.cos(a),
         cy = Math.sin(a);
       for (const o of al) {
-        if (o === u || UB(o).king || UB(o).twr || o.hp <= 0) continue;
+        if (o === u || UB(o).king || o.hp <= 0) continue;
         const rx = o.x - u.x,
           ry = o.y - u.y,
           ah = rx * cx + ry * cy,
@@ -13677,7 +13828,7 @@ function actMove(A, goal) {
   ) {
     u.stl = 0;
     /* Sturmangriff sichtbar machen: genug Anlauf und ein Feind kurz voraus */
-    if ((B.charge || u.rchg || B.cls === 'cav') && (u.run || 0) >= 8 && foes.some(o => gap(o) <= 14))
+    if ((B.charge || B.cls === 'cav') && (u.run || 0) >= 8 && foes.some(o => gap(o) <= 14))
       u.cgT = t + 0.8;
     if (B.thunder && t >= (u.thc || 0)) {
       const hl = foesA.filter(o => gapAB(o, u) <= 3);
@@ -13713,7 +13864,7 @@ function assess(us) {
   for (const s of [0, 1]) CTX.ag[s] = f[1 - s] > 0 && f[1 - s] > f[s] * 1.3 + 1;
 }
 /* Kampf-Kontext einer Schlacht (global CTX, solange simulate läuft) */
-function simCtx(m, w, opt, b0, b1) {
+function simCtx(m, w, opt) {
   return {
     R: m ? cloneR(baked(m, w === 'frost')) : null,
     drill: opt.drill || [0, 0],
@@ -13721,14 +13872,10 @@ function simCtx(m, w, opt, b0, b1) {
     mor: (opt.mor ? [...opt.mor] : [100, 100]).map((v, s) => v + ((opt.form || [])[s] === 'linie' ? 10 : 0)),
     form: opt.form || ['', ''],
     scent: opt.scent || [0, 0],
-    /* Arkane Augen je Seite: [{x, y, r}] – alles im Kreis ist sichtbar */
-    eyes: opt.eyes || [[], []],
     /* Stufe eines Generals ohne Regiment (führt vom Lager aus) */
     genFree: opt.genFree || [0, 0],
     cmd: null,
     ag: [false, false],
-    /* Gehärteter Stahl (Eisen III): Durchschlag gegen diese Seite wirkt nur halb */
-    hard: [!!(b0 && b0.sp && b0.sp.includes('e')), !!(b1 && b1.sp && b1.sp.includes('e'))],
     t: 0,
     ff: new Map(),
     mods: [],
@@ -13770,7 +13917,7 @@ function actOf(o) {
 /* Lager gefallen? Seite noch kampffähig (Lager steht, Moral > 0, mindestens ein Regiment)? */
 const simKd = (us, s) => us.some(o => o.side === s && UB(o).king && o.hp <= 0),
   simAlive = (us, s) =>
-    !simKd(us, s) && CTX.mor[s] > 0 && us.some(o => o.side === s && o.hp > 0 && !UB(o).king && !UB(o).twr);
+    !simKd(us, s) && CTX.mor[s] > 0 && us.some(o => o.side === s && o.hp > 0 && !UB(o).king);
 /* Bild eines Takts für die Wiedergabe und die Seitenleiste */
 function simSnap(us, ev) {
   return {
@@ -13813,7 +13960,7 @@ function simSnap(us, ev) {
         atk: o.atk,
         arm: o.arm,
         ac: actOf(o),
-        tk: UB(o).king || UB(o).twr ? '' : taskName(o),
+        tk: UB(o).king ? '' : taskName(o),
         am: o.am0 ? o.am : -1,
         am0: o.am0,
         cg: o.cgT > CTX.t ? 1 : 0,
@@ -13925,7 +14072,7 @@ function simulate(pl, en, noFrames, b0, b1, opt) {
   opt = opt || {};
   const m = opt.map || null,
     w = opt.w || 'klar';
-  CTX = simCtx(m, w, opt, b0, b1);
+  CTX = simCtx(m, w, opt);
   const us = [...pl.map(u => bu(u, 0, b0)), ...en.map(u => bu(u, 1, b1))];
   simSetup(us, opt);
   computeV(us);
@@ -14040,7 +14187,7 @@ const CMDR = { 3: 30, 2: 20, 1: 15 },
 const isHunter = u => !!U[u.t].hunt && ['beast', 'cav', 'fly'].includes(U[u.t].cls),
   alone = (o, us) =>
     !us.some(
-      a => a !== o && a.side === o.side && a.hp > 0 && !U[a.t].king && !U[a.t].twr && dist(a, o) <= 20
+      a => a !== o && a.side === o.side && a.hp > 0 && !U[a.t].king && dist(a, o) <= 20
     );
 function preyScore(u, f, us) {
   let s = dist(u, f);
@@ -14062,7 +14209,7 @@ function lurkPt(u, g) {
   /* einmal gewählt, bleibt der Lauerplatz 5 s stehen – sonst pendelt die Reiterei mit jeder Bewegung des Ziels */
   if (u.lkP && CTX.t < u.lkT && u.lkG === (g && g.id)) return arrive(u, u.lkP, 4);
   const own = (CTX.us || []).filter(
-      o => o.side === u.side && o.hp > 0 && !U[o.t].king && !U[o.t].twr && o !== u
+      o => o.side === u.side && o.hp > 0 && !U[o.t].king && o !== u
     ),
     fy = own.length ? own.reduce((a, o) => a + o.y, 0) / own.length : u.y,
     back = u.side ? -8 : 8,
@@ -14144,7 +14291,7 @@ const hasGeneral = (us, s) => commanders(us, s).some(c => c.gen);
 const powerOf = o => o.hp * (o.atk + 0.5 * (o.arm || 0));
 function cmdInit(us) {
   CTX.cmd = [0, 1].map(s => {
-    const own = us.filter(o => o.side === s && !U[o.t].king && !U[o.t].twr),
+    const own = us.filter(o => o.side === s && !U[o.t].king),
       cx = own.reduce((a, o) => a + o.x, 0) / (own.length || 1);
     own.forEach(o => (o.wing = o.x < cx - 8 ? 'L' : o.x > cx + 8 ? 'R' : 'C'));
     const cms = commanders(us, s);
@@ -14162,7 +14309,7 @@ function cmdInit(us) {
 }
 /* aktuelle Stärke einer Seite im Verhältnis zum Beginn (für „Zermürben“) */
 const strengthOf = (us, s) =>
-  us.filter(o => o.side === s && o.hp > 0 && !U[o.t].king && !U[o.t].twr).reduce((a, o) => a + o.hp, 0) /
+  us.filter(o => o.side === s && o.hp > 0 && !U[o.t].king).reduce((a, o) => a + o.hp, 0) /
   CTX.cmd[s].str0;
 
 /* jede Runde: neue Feinde gesichtet → nach kurzer Bedenkzeit neuer Plan; sonst alle 6 s nachsteuern */
@@ -14192,8 +14339,8 @@ function commandTick(us, ev) {
 function plan(us, s, ev) {
   const cms = commanders(us, s),
     V = CTX.V[s],
-    foes = us.filter(o => o.hp > 0 && o.side !== s && V.has(o.id) && !U[o.t].king && !U[o.t].twr),
-    own = us.filter(o => o.hp > 0 && o.side === s && !U[o.t].king && !U[o.t].twr && !o.flee);
+    foes = us.filter(o => o.hp > 0 && o.side !== s && V.has(o.id) && !U[o.t].king),
+    own = us.filter(o => o.hp > 0 && o.side === s && !U[o.t].king && !o.flee);
   if (!foes.length) return;
   const by = r => foes.filter(f => roleOf(f) === r),
     eRng = [...by('shoot'), ...by('siege'), ...by('skir')],
@@ -14304,7 +14451,7 @@ function arrive(u, p, a) {
 const meleeKind = k => k === 'line' || k === 'stoss' || k === 'wall' || k === 'pike' || k === 'mon';
 /* eigene Front: wie weit die Nahkämpfer im Schnitt vorgerückt sind (y; Seite 0 rückt nach oben vor) */
 function frontY(s, us) {
-  const m = us.filter(o => o.side === s && o.hp > 0 && !U[o.t].king && !U[o.t].twr && meleeKind(kindOf(o)));
+  const m = us.filter(o => o.side === s && o.hp > 0 && !U[o.t].king && meleeKind(kindOf(o)));
   if (!m.length) return null;
   const ys = m.map(o => o.y).sort((a, b) => (s ? b - a : a - b));
   return (
@@ -14317,11 +14464,11 @@ const behind = (u, y, d, us) => {
   if (f == null) return y;
   return u.side ? Math.min(y, f - d) : Math.max(y, f + d);
 };
-const live = (L, u) => L.filter(o => o.hp > 0 && o.side !== u.side && !U[o.t].king && !U[o.t].twr);
+const live = (L, u) => L.filter(o => o.hp > 0 && o.side !== u.side && !U[o.t].king);
 /* Zielwahl nach Typ (aus sichtbaren Feinden) */
 function kindTarget(u, foes, us) {
   const k = kindOf(u),
-    F = foes.filter(o => !U[o.t].king && !U[o.t].twr),
+    F = foes.filter(o => !U[o.t].king),
     noFlee = F.filter(o => !o.flee),
     near = L => L.slice().sort((a, b) => dist(u, a) - dist(u, b))[0],
     best = (L, f) => L.slice().sort((a, b) => f(a) - f(b))[0];
@@ -14367,7 +14514,7 @@ function kindTarget(u, foes, us) {
 function kindGoal(u, g, foesA) {
   const k = kindOf(u),
     us = CTX.us || [],
-    al = us.filter(o => o.side === u.side && o.hp > 0 && o !== u && !U[o.t].king && !U[o.t].twr),
+    al = us.filter(o => o.side === u.side && o.hp > 0 && o !== u && !U[o.t].king),
     melee = live(foesA, u).filter(o => !isRanged(o.t) && !U[o.t].nomelee),
     th = melee.filter(o => !o.flee).sort((a, b) => gapAB(u, a) - gapAB(u, b))[0],
     toCamp = d => {
@@ -14444,7 +14591,7 @@ function kindGoal(u, g, foesA) {
 /* Umfassung möglich? Das Regiment steht seitlich über das Ende der feindlichen Linie hinaus */
 function outflank(u, foesA) {
   const e = foesA.filter(
-    o => o.hp > 0 && !U[o.t].king && !U[o.t].twr && !o.flee && !isRanged(o.t) && dist(u, o) < 70
+    o => o.hp > 0 && !U[o.t].king && !o.flee && !isRanged(o.t) && dist(u, o) < 70
   );
   if (e.length < 2) return null;
   const L = e.reduce((a, o) => (o.x - o.r * 0.5 < a.x - a.r * 0.5 ? o : a)),
@@ -14504,7 +14651,7 @@ function taskGoal(u, foesA) {
   u.lurk = false;
   if (T.k === 'prey') {
     /* Beute alle 2 s neu wählen; frische Blöcke nicht anrennen, sondern lauern */
-    const vis = foesA.filter(o => !U[o.t].king && !U[o.t].twr && CTX.V[u.side].has(o.id));
+    const vis = foesA.filter(o => !U[o.t].king && CTX.V[u.side].has(o.id));
     if (CTX.t >= (u.pT || 0) && vis.length) {
       T.tid = bestPrey(u, vis, CTX.us || []).id;
       u.pT = CTX.t + 2;
@@ -14607,11 +14754,13 @@ const taskName = o =>
 
 /* Autobattler · Spielzustand, Feldzug-Einstellungen, Rundenablauf, Draft */
 let S, timer;
-const RAREP = 0.35;
+/* seltene Steine: RAREP je Spieler und Draft erzeugt; weil Packs weitergereicht werden, sieht jeder Spieler
+   etwa das Doppelte – bei 0,1 rund einen seltenen Stein je vier bis fünf Drafts (0.16: vorher 0,75, war zu häufig) */
+const RAREP = 0.1;
 /* Ein Stein für ein Pack: alle Rohstoffe gleich häufig; Element-Steine ab der ersten Runde, dort seltener */
 function roll(r) {
-  /* seltene Steine: im Schnitt etwa einer je drei Drafts am ganzen Tisch (RAREP je Draft) */
-  if (Math.random() < RAREP / (DRP * (S && S.ai ? SEATS() : 5) * DRS)) return { type: 'st', k: ESR[rnd(ESR.length)] };
+  /* seltene Steine: RAREP je Spieler und Draft (ein Draft = DRP Packs × DRS Steine je Spieler) */
+  if (Math.random() < RAREP / (DRP * DRS)) return { type: 'st', k: ESR[rnd(ESR.length)] };
   if (Math.random() < (r >= 2 ? 0.15 : 0.06)) return { type: 'st', k: ESK[rnd(ESK.length)] };
   const k = RK[rnd(RK.length)];
   const y = Math.random(),
@@ -14889,12 +15038,11 @@ function setFac(f) {
 }
 function startRound() {
   const dr = isDraftR(S.round);
-  if (S.fac) syncPieces(true);
   S.picks = dr ? DRP * DRS : 0;
   S.dr = { p: 0, packs: [], pk: 0 };
   S.alcOut = null;
   S.wx = S.mp ? S.mpWx || 'klar' : rollWx();
-  S.wxUsed = false;
+  S.wxUsed = 0;
   S.fort1 = 0;
   S.phase = 'build';
   S.step = 'draft';
@@ -14934,9 +15082,6 @@ function itemVal(it, col, stash, f) {
       const r = fromStones(it, o, f);
       if (r.t) v = Math.max(v, R.v + 1.5 + U[r.t].val * 0.5);
     }
-    const c = col[it.k] || 0;
-    if (TH(it.k).includes(c + 1)) v += 1.2;
-    if (R.el && !c && facOf(f) === 'de') v += 0.4;
     return v;
   }
   if (it.type === 'rel') return 2.6;
@@ -14969,7 +15114,6 @@ function advance() {
 function draftDone() {
   S.step = 'build';
   if (!S.mp) S.ai.forEach(ai => aiBuild(ai, rEq(S.round)));
-  syncPieces();
   S.enemy = S.opp.army;
   S.booster = [];
   S.msg =
@@ -14977,7 +15121,7 @@ function draftDone() {
       ? S.mp.rest
         ? 'Draft abgeschlossen. Du setzt diese Runde aus – bau dein Heer für die nächste Schlacht.'
         : `Draft abgeschlossen. ${S.ename} stellt selbst auf – sein Heer siehst du erst in der Schlacht.`
-      : `Draft abgeschlossen. ${S.ename} hat aufgestellt – „Gegner zeigen“ zeigt die Armee.`;
+      : `Draft abgeschlossen. ${S.ename} hat aufgestellt${TROSS.on ? ' – mit Aufklärung zeigt „Gegner zeigen“ die Armee' : ''}.`;
 }
 const canTake = it => true;
 function take(it) {
@@ -15882,107 +16026,38 @@ function aiEquip(us, chr, it) {
   return true;
 }
 
-/* Autobattler · Schlacht vorbereiten und rechnen (Seiten, Silberschatz), Ergebnis, Rangliste, Feldzug */
+/* Autobattler · Schlacht vorbereiten und rechnen (Seiten), Ergebnis, Rangliste, Feldzug */
 /* ── Schlacht zwischen zwei Seiten ─────────────────────────────────────────────────────────
    Eine Seite beschreibt ein Heer in eigenen Koordinaten (eigener Aufstellungsstreifen unten).
    Seite B wird für die Rechnung um 180° gedreht (x → GW − x, y → GH − y), außer abs = 1
    (KI-Heer, das schon oben aufgestellt ist). So rechnet der Server auch Mensch gegen Mensch. */
 const flipP = p => ({ ...p, x: +(GW - p.x).toFixed(2), y: +(GH - p.y).toFixed(2) });
-/* Söldner dieser Runde: einmal ausgelost, damit er schon beim Aufstellen angekündigt werden kann */
-function mercType() {
-  if (!S.mercR || S.mercR.r !== S.round) {
-    const L = UBASE.filter(r => r[0] !== S.fac && U[r[1]]);
-    S.mercR = { r: S.round, t: L[rnd(L.length)][1] };
-  }
-  return S.mercR.t;
-}
-/* das schwächste Regiment einer Liste (Ziel der Bestechung) */
-const weakest = L =>
-  L.filter(u => !U[u.t].king && !U[u.t].cre && !U[u.t].twr).sort(
-    (a, b) => stats(a).hp * stats(a).atk - stats(b).hp * stats(b).atk
-  )[0];
-/* Vor der Schlacht: was Silberschätze beider Seiten bewirken */
-function silverInfo() {
-  const mine = lvl(S.col, 's'),
-    opp = S.opp && !S.opp.human ? lvl(S.opp.col || {}, 's') : 0,
-    L = [];
-  if (mine >= 1) L.push('<b>Späher</b>: Das gegnerische Heer ist sichtbar („Gegner zeigen“).');
-  if (mine >= 2)
-    L.push(`<b>Söldner</b>: ${U[mercType()].n} (${FAC[U[mercType()].fac].n}) kämpft auf deiner Seite mit.`);
-  if (mine >= 3) {
-    const w = S.enemy && weakest(S.enemy);
-    L.push(
-      `<b>Bestechung</b>: ${w ? U[w.t].n : 'Das schwächste feindliche Regiment'} desertiert vor der Schlacht.`
-    );
-  }
-  if (opp >= 2) L.push(`<b>Gegner</b>: Ein Söldner-Regiment kämpft auf seiner Seite mit.`);
-  if (opp >= 3) {
-    const w = weakest(fielded());
-    L.push(
-      `<b>Gegner</b>: Er besticht ${w ? 'dein Regiment ' + U[w.t].n : 'dein schwächstes Regiment'} – es fehlt in der Schlacht.`
-    );
-  }
-  if (S.opp && S.opp.human) L.push('Ob dein Gegner Silber-Effekte hat, siehst du erst in der Schlacht.');
-  return L.length
-    ? `<div class="silv"><b>Silberschatz</b>${L.map(x => `<span>${x}</span>`).join('')}</div>`
-    : '';
-}
-/* Seiten-Beschreibung für battle(): Einheiten, Boni (b), Feldlager-Boni (M), Strategie, Silber-Effekte */
+/* Seiten-Beschreibung für battle(): Einheiten, Seitenbonus (b: Lagerwache), Tross-Vorteile (M), Strategie */
 function mySide() {
-  const M = fieldMeta(),
-    b = bonus(S.col),
-    sv = lvl(S.col, 's');
-  if (M.camp) b.kHp += 10;
-  syncPieces();
-  /* Silberschatz II: Söldner – ein fremdes Grundregiment kämpft mit; III: Bestechung */
-  const extra = [];
-  let merc = '';
-  if (sv >= 2) {
-    const m = mk(mercType(), '');
-    place([m], 0, S.map);
-    extra.push(m);
-    merc = U[m.t].n + ' (' + FAC[U[m.t].fac].n + ')';
-  }
+  const M = fieldMeta();
   return {
     n: '',
     fac: S.fac,
-    us: [...fielded(), ...extra, ...towerUnits(S.pieces)],
-    bribe: sv >= 3,
-    eyes: eyeList(S.pieces, lvl(S.col, 'a')),
-    b,
+    us: [...fielded()],
+    b: { kHp: 8 * trossLv(M, 'camp') },
     M,
     form: genOnField() ? (STRAT[S.form] ? S.form : 'linie') : '',
     gen: freeGen(S.chr),
-    know: hasSpy() ? 1 : 0,
-    merc
+    know: reconLv() >= 3 ? 1 : 0
   };
 }
 function aiSide(ai) {
-  const M = actMeta(ai.army),
-    b = bonus(ai.col),
-    sv = lvl(ai.col, 's'),
-    extra = [];
-  if (sv >= 2) {
-    const L = UBASE.filter(r => r[0] !== ai.fac && U[r[1]]),
-      m = mk(L[rnd(L.length)][1], '');
-    place([m], 1, S.map);
-    extra.push(m);
-  }
-  if (M.camp) b.kHp += 10;
-  const P = aiPieces(ai.col);
+  const M = actMeta(ai.army);
   return {
     abs: 1,
     n: ai.n,
     fac: ai.fac,
-    us: [...ai.army, ...extra, ...towerUnits(P)],
-    eyes: eyeList(P, lvl(ai.col, 'a')),
-    b,
-    bribe: sv >= 3,
+    us: [...ai.army],
+    b: { kHp: 8 * trossLv(M, 'camp') },
     M,
     form: STRAT[ai.form] ? ai.form : '',
     gen: freeGen(ai.chr),
-    know: 0,
-    merc: ''
+    know: 0
   };
 }
 /* Rechnet die Schlacht A (unten) gegen B (oben) auf Karte m. Verändert m.mods (Belagerung, Brand, Hain). */
@@ -16012,55 +16087,43 @@ function battle(A, B, m, wx) {
   [0, 1].forEach(s => {
     const M = S2[s].M,
       foeHalf = y => (s ? y > GH / 2 : y < GH / 2);
-    if (M.siege) {
-      const f = R.forts.filter(([, y]) => foeHalf(y));
-      if (f.length) {
-        const [x, y] = f[rnd(f.length)];
-        mod({ k: 'D', x, y, r: 1 });
-      }
+    /* Tross: je Stufe eine Schanze einreißen, einen Wald niederbrennen, einen Wald wachsen lassen */
+    const f = R.forts.filter(([, y]) => foeHalf(y));
+    for (let n = trossLv(M, 'siege'); n > 0 && f.length; n--) {
+      const [x, y] = f.splice(rnd(f.length), 1)[0];
+      mod({ k: 'D', x, y, r: 1 });
     }
-    if (M.burn) {
-      const p = s ? pt(GH / 2 + 2, GH - 2, i => R.ter[i] === 1) : pt(2, GH / 2 - 2, i => R.ter[i] === 1);
-      if (p) mod({ k: 'A', x: p[0], y: p[1], r: 6 });
+    const burnt = [];
+    for (let n = trossLv(M, 'burn'); n > 0; n--) {
+      const far = (i, x, y) => R.ter[i] === 1 && !burnt.some(b => Math.hypot(b[0] - x, b[1] - y) < 10),
+        p = s ? pt(GH / 2 + 2, GH - 2, far) : pt(2, GH / 2 - 2, far);
+      if (p) burnt.push(p), mod({ k: 'A', x: p[0], y: p[1], r: 6 });
     }
-    if (M.grove) {
+    const grown = [];
+    for (let n = trossLv(M, 'grove'); n > 0; n--) {
       const ok = (i, x, y) =>
+          !grown.some(g => Math.hypot(g[0] - x, g[1] - y) < 9) &&
           R.dep[i] < 0.15 &&
           R.ter[i] === 0 &&
           !U2[s].some(u => u.pos && Math.hypot(u.pos.x - x, u.pos.y - y) < 6),
         p = s ? pt(2, GH - ZY - 2, ok) : pt(ZY + 2, GH - 2, ok);
-      if (p) mod({ k: 'W', x: p[0], y: p[1], r: 4 });
+      if (p) grown.push(p), mod({ k: 'W', x: p[0], y: p[1], r: 4 });
     }
   });
-  /* Silber: Bestechung – das schwächste feindliche Regiment fehlt */
-  const bribed = ['', ''];
-  [0, 1].forEach(s => {
-    if (!S2[s].bribe) return;
-    const f = U2[1 - s],
-      c = f
-        .filter(u => !U[u.t].king && !U[u.t].cre && !U[u.t].twr)
-        .sort((a, b) => stats(a).hp * stats(a).atk - stats(b).hp * stats(b).atk)[0];
-    if (c) {
-      U2[1 - s] = f.filter(u => u !== c);
-      bribed[s] = U[c.t].n;
-    }
-  });
-  /* Startmoral: Zuversicht +10, Geleitschutz +5 */
-  const mor = s => 100 + (S2[s].M.morale ? 10 : 0) + (S2[s].M.escort ? 5 : 0),
-    eyes = [A.eyes || [], (B.eyes || []).map(fl)],
+  /* Startmoral: Zuversicht +5 je Stufe */
+  const mor = s => 100 + 5 * trossLv(S2[s].M, 'morale'),
     bf = [A.form || '', B.form || ''];
   const r = simulate(U2[0], U2[1], false, A.b, B.b, {
-    eyes,
     genFree: [A.gen || 0, B.gen || 0],
     form: bf,
     map: m,
     w: wx,
-    drill: [A.M.drill ? 1 : 0, B.M.drill ? 1 : 0],
+    drill: [trossLv(A.M, 'drill'), trossLv(B.M, 'drill')],
     mor: [mor(0), mor(1)],
-    scent: [A.M.scent ? 1 : 0, B.M.scent ? 1 : 0],
+    scent: [trossLv(A.M, 'scent'), trossLv(B.M, 'scent')],
     know: [A.know || 0, B.know || 0]
   });
-  return Object.assign(r, { bribed, eyes, bf, merc: [A.merc || '', B.merc || ''] });
+  return Object.assign(r, { bf });
 }
 /* Ergebnis aus Sicht von Seite B: Karte um 180° gedreht, Seiten vertauscht */
 function flipRes(r) {
@@ -16100,10 +16163,7 @@ function flipRes(r) {
     mods: r.mods.map(fm),
     all: r.all.map(fm),
     casU: r.casU.map(([s, id, d]) => [1 - s, id, d]),
-    bribed: two(r.bribed),
-    merc: two(r.merc),
-    bf: two(r.bf),
-    eyes: two(r.eyes).map(L => L.map(fm))
+    bf: two(r.bf)
   };
 }
 /* Ergebnis aus eigener Sicht übernehmen: Gelände, Bilder der Schlacht, Score (Regimenter sind danach wieder voll) */
@@ -16117,25 +16177,28 @@ function applyRes(r) {
   /* Score dieser Schlacht (je Runde einmal, auch wenn ein Ergebnis zweimal ankommt) */
   (S.scB = S.scB || {})[S.round] = battleScore(r);
   hookEmit('battle', r);
-  S.merc = r.merc[0];
-  S.bribed = r.bribed[0];
-  S.eyes = r.eyes;
   S.bf = r.bf;
 }
-/* Pioniere auf dem Feld setzen ihre Gratis-Schanze selbst vor die eigene Front */
+/* Pioniere auf dem Feld setzen ihre Gratis-Schanzen (eine je Stufe) selbst vor die eigene Front */
 function autoFort() {
   if (latBuild()) return withFrame(S.map, () => autoFort());
-  if (!fieldMeta().fort1 || S.fort1 === S.round) return;
+  const lv = trossLv(fieldMeta(), 'fort1');
+  if (!lv || S.fort1 === S.round) return;
   S.fort1 = S.round;
   const R = baked(S.map),
     on = onboard(),
-    cx = on.length ? on.reduce((a, u) => a + u.pos.x, 0) / on.length : GW / 2;
-  for (let k = 0; k < 60; k++) {
-    const x = cx + (Math.random() - 0.5) * 30,
+    cx = on.length ? on.reduce((a, u) => a + u.pos.x, 0) / on.length : GW / 2,
+    set = [];
+  for (let k = 0; k < 120 && set.length < lv; k++) {
+    const x = cx + (Math.random() - 0.5) * 40,
       y = ZY + 2 + Math.random() * 6;
-    if (standR(R, 'foot', x, y) && !on.some(u => Math.hypot(u.pos.x - x, u.pos.y - y) < 5)) {
+    if (
+      standR(R, 'foot', x, y) &&
+      !on.some(u => Math.hypot(u.pos.x - x, u.pos.y - y) < 5) &&
+      !set.some(p => Math.hypot(p[0] - x, p[1] - y) < 9)
+    ) {
+      set.push([x, y]);
       S.map.mods.push({ k: 'X', x: +x.toFixed(1), y: +y.toFixed(1), r: 4.5 });
-      return;
     }
   }
 }
@@ -16167,6 +16230,7 @@ function play() {
     else {
       clearInterval(timer);
       S.phase = 'result';
+      S.showRep = true; /* Ergebnis-Fenster öffnet sich von selbst */
     }
     render();
   }, S.spd);
@@ -16175,6 +16239,7 @@ function skip() {
   clearInterval(timer);
   S.fi = S.frames.length - 1;
   S.phase = 'result';
+  S.showRep = true;
 }
 function speed() {
   S.spd = S.spd === 250 ? 90 : 250;
@@ -16191,8 +16256,8 @@ function next() {
           S.col[k] = (S.col[k] || 0) + 1;
         }
       };
-    if (M.loot) add(RK[rnd(RK.length)]);
-    if (M.hunt) add('l');
+    for (let n = trossLv(M, 'loot'); n > 0; n--) add(RK[rnd(RK.length)]);
+    for (let n = trossLv(M, 'hunt'); n > 0; n--) add('l');
   }
   if (S.mp) return mpNext();
   if (S.round >= NB()) {
@@ -16247,7 +16312,7 @@ function aiDuel() {
   for (let i = 0; i + 1 < pr.length; i += 2) {
     const a = pr[i],
       b = pr[i + 1],
-      z = simulate(cp(a, 0), cp(b, 1), true, bonus(a.col), bonus(b.col), { map: S.map, w: S.wx });
+      z = simulate(cp(a, 0), cp(b, 1), true, null, null, { map: S.map, w: S.wx });
     rec(a.n, z.out);
     rec(b.n, inv(z.out));
     S.duels.push({ a: a.n, b: b.n, out: z.out });
@@ -16256,10 +16321,7 @@ function aiDuel() {
 }
 function route(i) {
   if (S.mp) return mpRoute(i);
-  const was = isLat(S.map);
   S.map = mkMap(i);
-  /* Türme und Augen bleiben stehen: bei Wechsel zwischen normaler und seitlicher Aufstellung umrechnen */
-  if (was !== isLat(S.map)) (S.pieces || []).forEach(p => Object.assign(p, remapPt(p, isLat(S.map))));
   S.round++;
   S.units.forEach(u => {
     u.pos = null;
@@ -16271,87 +16333,6 @@ function restart() {
   clearInterval(timer);
   if (S.mp) return mpLeave();
   newRun();
-}
-
-/* Autobattler · Aufstellbares aus Sammelboni: Wachtürme (Stein) und Arkane Augen (Arkan)
-   Spieler: S.pieces = [{ k: 'twr' | 'eye', x, y }] – beim Aufstellen per Ziehen verschiebbar.
-   Gegner: werden automatisch gesetzt. */
-const EYER = [0, 15, 22, 30] /* Radius des Arkanen Auges je Arkan-Stufe */,
-  PIECE_HIT = 3.2;
-const eyeCount = L => (L >= 3 ? 2 : L >= 1 ? 1 : 0);
-/* Zahl der Türme und Augen an die Sammelboni anpassen; neue bekommen Standardplätze */
-function syncPieces(reset) {
-  const b = bonus(S.col),
-    want = { twr: b.towers, eye: eyeCount(b.eye) };
-  if (reset || !S.pieces) S.pieces = [];
-  for (const k of ['twr', 'eye']) {
-    const have = S.pieces.filter(p => p.k === k);
-    for (let i = have.length; i < want[k]; i++) S.pieces.push(defaultPiece(k, i));
-    for (let i = want[k]; i < have.length; i++) S.pieces.splice(S.pieces.indexOf(have[i]), 1);
-  }
-}
-function defaultPiece(k, i) {
-  if (latBuild()) return withFrame(S.map, () => defaultPiece(k, i));
-  if (k === 'eye') return { k, x: GW * (i ? 0.7 : 0.35), y: GH * 0.3 };
-  const R = baked(S.map);
-  for (let n = 0; n < 200; n++) {
-    const x = GW * (0.2 + 0.3 * i) + (Math.random() - 0.5) * (6 + n * 0.3),
-      y = ZY + 6 + Math.random() * 10;
-    if (pieceOK({ k }, x, y, R)) return { k, x: +x.toFixed(1), y: +y.toFixed(1) };
-  }
-  return { k, x: GW * (0.2 + 0.3 * i), y: ZY + 8 };
-}
-/* Türme nur in der eigenen Aufstellungszone auf festem Boden, Augen überall */
-function pieceOK(p, x, y, R) {
-  if (latBuild()) return withFrame(S.map, () => pieceOK(p, x, y, R));
-  if (x < 1 || x > GW - 1 || y < 1 || y > GH - 1) return false;
-  if (p.k === 'eye') return true;
-  return y >= ZY + 2 && spotRect(R || baked(S.map), 'siege', x, y, 3.6, 3.6);
-}
-function movePiece(p, x, y) {
-  if (latBuild()) return withFrame(S.map, () => movePiece(p, x, y));
-  if (!pieceOK(p, x, y)) {
-    S.msg = p.k === 'twr' ? 'Türme nur in deinem Aufstellungsstreifen und nicht im Wasser.' : '';
-    return;
-  }
-  p.x = +x.toFixed(1);
-  p.y = +y.toFixed(1);
-  S.msg = '';
-}
-const pieceAt = (x, y) => (S.pieces || []).find(p => Math.hypot(p.x - x, p.y - y) <= PIECE_HIT);
-/* Für die Schlacht: Turm-Einheiten und Augen einer Seite */
-function towerUnits(pcs) {
-  return pcs
-    .filter(p => p.k === 'twr')
-    .map(p => {
-      const u = mk('TWR', '');
-      u.pos = { x: p.x, y: p.y };
-      return u;
-    });
-}
-const eyeList = (pcs, L) =>
-  pcs.filter(p => p.k === 'eye').map(p => ({ x: p.x, y: p.y, r: EYER[Math.min(3, L)] }));
-/* Gegner: Türme vor dem eigenen Lager, Augen über deiner Seite */
-function aiPieces(col) {
-  const b = bonus(col),
-    T = Array.from({ length: b.towers }, () => mk('TWR', ''));
-  place(T, 1, S.map);
-  const pcs = T.map(u => ({ k: 'twr', x: u.pos.x, y: u.pos.y }));
-  for (let i = 0; i < eyeCount(b.eye); i++) pcs.push({ k: 'eye', x: GW * (i ? 0.3 : 0.65), y: GH * 0.7 });
-  return pcs;
-}
-/* Zeichnen (Aufstellung): Turm als Zinnen-Symbol, Auge mit Sichtkreis */
-function piecesSVG(pcs, live) {
-  const L = lvl(S.col, 'a');
-  return (pcs || [])
-    .map(p =>
-      p.k === 'eye'
-        ? `<g class="peye"><circle cx="${p.x}" cy="${p.y}" r="${EYER[Math.min(3, L)]}" class="peyr"/><ellipse cx="${p.x}" cy="${p.y}" rx="2.4" ry="1.4" class="peyo"/><circle cx="${p.x}" cy="${p.y}" r="0.8" class="peyp"/></g>`
-        : live
-          ? ''
-          : `<g class="ptwr"><rect x="${p.x - 1.6}" y="${p.y - 1.6}" width="3.2" height="3.2" rx="0.3"/><path d="M${p.x - 1.6} ${p.y - 1.6}v-0.8h0.8v0.5h0.8v-0.5h0.8v0.5h0.8v-0.5h0.8v0.8z"/></g>`
-    )
-    .join('');
 }
 
 /* Autobattler · Mehrspieler-Kern: Spiellogik, die der Server mit derselben Engine ausführt.
@@ -16404,7 +16385,7 @@ const MPX = {
     /* ohne Heer verliert, wer keins hat (Unentschieden gibt es nicht) */
     if (!(a.army || []).length) return 'loss';
     if (!(b.army || []).length) return 'win';
-    return simulate(cp(a, 0), cp(b, 1), true, bonus(a.col), bonus(b.col), { map, w: wx }).out;
+    return simulate(cp(a, 0), cp(b, 1), true, null, null, { map, w: wx }).out;
   },
   /* Objektverweise entfernen, damit das Ergebnis als JSON gespeichert werden kann */
   slim(r) {
@@ -16417,7 +16398,6 @@ const MPX = {
     const d = aiSide(ai);
     d.abs = 0;
     d.us = d.us.map(u => (u.pos ? { ...u, pos: flipP(u.pos) } : u));
-    d.eyes = d.eyes.map(flipP);
     return d;
   },
   rollWx,
@@ -16929,6 +16909,186 @@ hookOn('gfxReady', () => {
 /* neue Schlacht oder neues Feld: Bodenmarken weg */
 hookOn('paint', () => gxClearMarks());
 
+/* Autobattler · Spuren im Gelände (PixiJS): Fuß-, Stiefel-, Huf-, Tatzen-, Riesen-, Rad- und Schlangenspuren.
+   48-gfx-units meldet je Bild den Weg jedes laufenden Modells (gfxTrack); alle paar Schritte entsteht ein Abdruck,
+   abwechselnd links und rechts. Nur ein Teil der Modelle hinterlässt Spuren (rund TRK.per je Regiment), Abdrucke
+   werden wiederverwendet (Obergrenze TRK.max) und verblassen nach TRK.life Sekunden.
+   Keine Spuren: Flieger, Geister, Armeelager, Windhose, tiefes Wasser, Lava, Dörfer und Ruinen. Feuerwesen hinterlassen Brandspuren;
+   bei Regen und im Sumpf sind Spuren dunkler, bei Frost heller (Raureif).
+   Neue Spurart: Bild in trkTex ergänzen, Schrittmaß in TRK_STEP, Zuordnung in trkKind. */
+const TRK = { L: null, tex: null, P: [], i: 0, max: 3000, life: 18, per: 7 };
+/* Schrittlänge, Abdruckgröße (beides × Modellgröße), seitlicher Versatz, Abdrucke je Schritt (Hufe: Paar) */
+const TRK_STEP = {
+  foot: { d: 0.85, s: 0.51, o: 0.13 },
+  boot: { d: 0.85, s: 0.57, o: 0.14 },
+  hoof: { d: 0.75, s: 0.36, o: 0.13, n: 2 },
+  paw: { d: 0.7, s: 0.45, o: 0.12, n: 2 },
+  giant: { d: 0.6, s: 0.66, o: 0.17 },
+  wheel: { d: 0.45, s: 1.35, o: 0 },
+  snake: { d: 0.45, s: 1.05, o: 0 }
+};
+/* Sonderfälle nach Einheit: null = keine Spur */
+const TRK_UNIT = { MGO: null, WYR: 'snake' };
+
+/* Spurart eines Einheitentyps (einmal je Modell beim Aufstellen, aus 48-gfx-units) */
+function trkKind(t, ghost) {
+  const u = U[t];
+  if (!u || ghost || u.fly || u.cls === 'camp' || u.cls === 'fly') return null;
+  if (t in TRK_UNIT) return TRK_UNIT[t];
+  const b = bodyOf(t);
+  if (b === 'cannon' || b === 'balli' || b === 'cata') return 'wheel';
+  if (b === 'cav') return /wagen/i.test(u.n) ? 'chariot' : 'hoof';
+  if (b === 'beast') return 'paw';
+  if (b === 'giant') return 'giant';
+  return b === 'hvy' ? 'boot' : 'foot';
+}
+
+/* ---------- Bilder (weiß, Spitze nach oben – Farbe über tint) ---------- */
+function trkTex() {
+  if (TRK.tex) return TRK.tex;
+  const oval = (g, x, y, rx, ry) => {
+    g.beginPath();
+    g.ellipse(x, y, rx, ry, 0, 0, 7);
+    g.fill();
+  };
+  const T = {};
+  T.foot = gxCanvas(16, 32, g => {
+    g.fillStyle = '#fff';
+    oval(g, 8, 11, 5.5, 9);
+    oval(g, 8, 25, 4.2, 5);
+  });
+  T.boot = gxCanvas(16, 32, g => {
+    g.fillStyle = '#fff';
+    oval(g, 8, 11, 6.5, 9.5);
+    g.fillRect(3.5, 21, 9, 9);
+  });
+  T.hoof = gxCanvas(32, 32, g => {
+    g.strokeStyle = '#fff';
+    g.lineWidth = 6;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.arc(16, 15, 10, Math.PI * 0.82, Math.PI * 2.18, false);
+    g.stroke();
+  });
+  T.paw = gxCanvas(32, 32, g => {
+    g.fillStyle = '#fff';
+    oval(g, 16, 21, 8, 7);
+    [[6, 10], [12, 5.5], [20, 5.5], [26, 10]].forEach(([x, y]) => oval(g, x, y, 3.4, 4.2));
+  });
+  T.giant = gxCanvas(32, 48, g => {
+    g.fillStyle = '#fff';
+    oval(g, 16, 26, 11, 16);
+    [[6, 8], [12, 5], [18, 4.5], [24, 6]].forEach(([x, y]) => oval(g, x, y, 3, 3.6));
+  });
+  T.wheel = gxCanvas(32, 16, g => {
+    g.fillStyle = '#fff';
+    g.fillRect(2, 0, 5, 16);
+    g.fillRect(25, 0, 5, 16);
+  });
+  T.snake = gxCanvas(32, 32, g => {
+    g.strokeStyle = '#fff';
+    g.lineWidth = 6;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(16, 0);
+    g.bezierCurveTo(28, 10, 4, 22, 16, 32);
+    g.stroke();
+  });
+  return (TRK.tex = T);
+}
+
+/* Farbe und Deckkraft aus Boden und Wetter; null = keine Spur */
+function trkGround(x, y, fire) {
+  const R = typeof LIFE !== 'undefined' && LIFE.R;
+  let tint = fire ? 0x120a06 : 0x2e2216,
+    a = fire ? 0.45 : 0.32;
+  if (R && x >= 0 && y >= 0 && x < GW && y < GH) {
+    const i = ci(x, y);
+    /* Wasser, Lava, Häuser und Ruinen (Pflaster, Dächer) zeigen keine Spuren */
+    if (R.dep[i] > 0.12 || R.ter[i] === TC.lava || R.ter[i] === TC.village || R.ter[i] === TC.ruins) return null;
+    if (R.ter[i] === TC.swamp) (tint = 0x1c1a10), (a += 0.12);
+    else if (R.ter[i] === TC.ash || R.ter[i] === TC.rubble) tint = 0x161616;
+  }
+  const wx = typeof S !== 'undefined' && S.wx;
+  if (wx === 'regen') a += 0.1;
+  if (wx === 'frost' && !fire) (tint = 0x5a6670), (a += 0.08);
+  return { tint, a };
+}
+
+/* Einen Abdruck setzen (Sprite aus dem Vorrat, älteste zuerst wiederverwendet) */
+function trkStamp(tex, x, y, rot, w, h, gr) {
+  if (!TRK.L) TRK.L = GFX.L.decals.addChildAt(new PIXI.Container(), 0);
+  let p = TRK.P[TRK.i];
+  if (!p) {
+    const sp = new PIXI.Sprite(tex);
+    sp.anchor.set(0.5);
+    TRK.L.addChild(sp);
+    p = TRK.P[TRK.i] = { sp, t: 0, a: 0 };
+  }
+  TRK.i = (TRK.i + 1) % TRK.max;
+  const sp = p.sp;
+  sp.texture = tex;
+  sp.x = x;
+  sp.y = y;
+  sp.rotation = rot;
+  sp.width = w;
+  sp.height = h;
+  sp.tint = gr.tint;
+  sp.alpha = p.a = gr.a;
+  sp.visible = true;
+  p.t = 0;
+}
+
+/* Je Bild aus guTick: Weg des Modells sammeln, nach jeder Schrittlänge Abdruck(e) setzen */
+function gfxTrack(m, dx, dy, step) {
+  if (!m.tk || !gfxFxOn() || typeof S === 'undefined' || S.phase !== 'battle' || !GFX.L.decals) return;
+  m.tq = (m.tq || 0) + step;
+  const kind = m.tk === 'chariot' ? 'hoof' : m.tk,
+    K = TRK_STEP[kind];
+  if (m.tq < K.d * m.sz) return;
+  m.tq = 0;
+  const gr = trkGround(m.x, m.y, m.tf);
+  if (!gr) return;
+  const T = trkTex(),
+    rot = Math.atan2(dy, dx) + Math.PI / 2,
+    nx = -dy / step,
+    ny = dx / step,
+    s = m.sz;
+  m.ts = -(m.ts || 1);
+  const put = (k, off, fw) => {
+    const P = TRK_STEP[k],
+      tex = T[k],
+      h = P.s * s,
+      w = (h * tex.width) / tex.height;
+    trkStamp(tex, m.x + nx * off + (dx / step) * fw, m.y + ny * off + (dy / step) * fw, rot, w, h, gr);
+  };
+  if (K.n === 2) {
+    /* Hufe und Tatzen: zwei Abdrucke versetzt hintereinander */
+    put(kind, K.o * s * m.ts, 0);
+    put(kind, -K.o * s * m.ts, -K.s * s * 0.9);
+  } else put(kind, K.o * s * m.ts, 0);
+  if (m.tk === 'chariot') put('wheel', 0, -s * 0.5);
+}
+
+/* Verblassen: im letzten Drittel der Lebenszeit auf null */
+function trkTick(tk) {
+  const dt = Math.min(0.1, tk.deltaMS / 1000),
+    L = TRK.life;
+  for (const p of TRK.P) {
+    if (!p.sp.visible) continue;
+    p.t += dt;
+    if (p.t >= L) p.sp.visible = false;
+    else if (p.t > L * 0.66) p.sp.alpha = p.a * (1 - (p.t - L * 0.66) / (L * 0.34));
+  }
+}
+function trkClear() {
+  TRK.P.forEach(p => (p.sp.visible = false));
+}
+
+hookOn('gfxReady', () => GFX.app.ticker.add(trkTick));
+/* neue Schlacht oder neues Feld: Spuren weg */
+hookOn('paint', () => trkClear());
+
 /* Autobattler · Grafik-Engine (PixiJS 8 per CDN): WebGL-Bühne im Spielfeld.
    Die Bühne rechnet in Spielkoordinaten (GW × GH Schritte) – Module zeichnen in Schritten, nicht in Pixeln.
    GFX.world folgt der Kamera (37-gfx-cam), GFX.hud (Licht, Rand) bleibt fest.
@@ -17380,6 +17540,7 @@ function lifeCanvas(id) {
 /* Neue Karte: Orte für Wasser, Flüsse, Wiesen, Wälder, Tiere, Häuser, Mühlen und Fahnen einmal ermitteln */
 /* Häuser im Dorf (gleiche Lagen wie paintDeco), ohne überschwemmte: [[x, y], …] */
 function lifeHouses(R) {
+  if (R.town) return R.town.houses.map(([x, y]) => [x, y]);
   const Jd = (a, b) => hsh((a * 7) | 0, (b * 13) | 0),
     out = [];
   for (let y = 1.6; y < GH; y += 4)
@@ -17394,6 +17555,7 @@ function lifeHouses(R) {
 }
 function lifeSetup(R) {
   LIFE.R = R;
+  LIFE.mdat = null;
   if (!LIFE.lo) {
     LIFE.lo = lifeCanvas('lifeLo');
     LIFE.hi = lifeCanvas('lifeHi');
@@ -17444,6 +17606,23 @@ function lifeSetup(R) {
     const rv = new Set(st.river.map(([x, y]) => ci(x, y)));
     st.lake = st.lake.filter(([x, y]) => !rv.has(ci(x, y)));
   }
+  /* Halme auf Feldern (für wogendes Korn) und Wiesenmaske für Windböen */
+  st.crop = [];
+  for (let y = 0.3; y < GH; y += 0.55)
+    for (let x = 0.3; x < GW; x += 0.5) {
+      const i = ci(x, y);
+      if (R.ter[i] === TC.field && R.dep[i] < 0.1) st.crop.push([x + ((y * 7.3) % 0.25), y]);
+    }
+  /* Dorfbewohner: laufen zwischen Häusern und Platz hin und her */
+  st.folk = [];
+  if (R.town)
+    R.town.plazas.forEach(p => {
+      const hs = R.town.houses.filter(([x, y]) => Math.hypot(x - p.x, y - p.y) < 18);
+      for (let k = 0; k < Math.min(p.market ? 9 : 4, hs.length + 2); k++) {
+        const h = hs[k % Math.max(1, hs.length)] || [p.x + 2, p.y];
+        st.folk.push({ p, h, f: Math.random(), dir: Math.random() < 0.5 ? 1 : -1, v: lr(0.05, 0.09), wait: lr(0, 3), c: ['#7a3a22', '#2c4a7a', '#5a6a2a', '#8a6a3a', '#6a2a4a'][k % 5] });
+      }
+    });
   /* Wahrzeichen: Aura, Fahnen, Mühlen */
   (R.marks || []).forEach(([k, x, y, z, rot]) => {
     st.marks.push({ k, x, y, z, ph: Math.random() * 6, motes: [] });
@@ -17550,6 +17729,7 @@ function lifeFrame(dt, still) {
   lifeWater(lo, st, t, dt);
   lifeAuras(lo, hi, st, t, dt);
   lifeCritters(lo, st, t, dt);
+  lifeFolk(lo, st, t, dt);
   lifeMills(hi, st, t, dt, wind);
   lifeFlags(hi, st, t, wind);
   lifeLeaves(hi, st, R, dt, wind);
@@ -17563,43 +17743,88 @@ function lifeFrame(dt, still) {
   }
 }
 
-/* Wogende Wiesen: helle Windwellen ziehen über Gras und Korn (maskiert auf Ebene und Felder) */
+/* Wogende Wiesen und Felder: Windböen laufen als helle Wellen über das Gras (Bild 1 Punkt je Schritt, maskiert),
+   auf Feldern biegen sich die Halme sichtbar mit der Welle */
 function lifeMeadow(g, t, wind) {
   const c = LIFE.tmp,
     q = c.getContext('2d');
-  q.globalCompositeOperation = 'source-over';
-  q.clearRect(0, 0, GW, GH);
-  const sh = (t * 9 * wind) % 40,
-    gr = q.createLinearGradient(-40 + sh, 0, sh + 10, 18);
-  for (let k = 0; k <= 4; k++) {
-    gr.addColorStop(k / 4, k % 2 ? 'rgba(255,250,200,.55)' : 'rgba(255,250,200,0)');
-  }
-  q.fillStyle = gr;
-  q.save();
-  for (let o = -80; o < GW + GH; o += 40) {
-    q.setTransform(1, 0, 0, 1, o, 0);
-    q.fillRect(-40, 0, 50, GH);
-  }
-  q.restore();
-  q.setTransform(1, 0, 0, 1, 0, 0);
-  /* dunkle Gegenwelle */
-  const gr2 = q.createLinearGradient(-20 + sh, 0, sh + 30, 18);
-  gr2.addColorStop(0, 'rgba(30,50,20,0)');
-  gr2.addColorStop(0.5, 'rgba(30,50,20,.35)');
-  gr2.addColorStop(1, 'rgba(30,50,20,0)');
-  q.fillStyle = gr2;
-  for (let o = -80; o < GW + GH; o += 40) {
-    q.setTransform(1, 0, 0, 1, o + 20, 0);
-    q.fillRect(-40, 0, 50, GH);
-  }
-  q.setTransform(1, 0, 0, 1, 0, 0);
-  q.globalCompositeOperation = 'destination-in';
-  q.drawImage(LIFE.mask, 0, 0);
+  if (!LIFE.mimg) LIFE.mimg = q.createImageData(GW, GH);
+  if (!LIFE.mdat) LIFE.mdat = LIFE.mask.getContext('2d').getImageData(0, 0, GW, GH).data;
+  const im = LIFE.mimg.data,
+    m = LIFE.mdat,
+    sp = 1.5 * wind;
+  for (let y = 0, i = 0; y < GH; y++)
+    for (let x = 0; x < GW; x++, i += 4) {
+      const a = m[i + 3];
+      if (!a) {
+        im[i + 3] = 0;
+        continue;
+      }
+      /* zwei überlagerte Wellen in Windrichtung (von links oben), dazu langsame Böen-Flecken */
+      const w = Math.sin(x * 0.32 + y * 0.12 - t * sp * 2.2) * 0.6 + Math.sin(x * 0.11 - y * 0.07 - t * sp * 0.9) * 0.4,
+        v = w > 0 ? w * w : 0;
+      im[i] = 255;
+      im[i + 1] = 248;
+      im[i + 2] = 190;
+      im[i + 3] = (v * a * 0.55) | 0;
+    }
+  q.putImageData(LIFE.mimg, 0, 0);
   g.save();
-  g.globalAlpha = 0.18;
   g.imageSmoothingEnabled = true;
   g.drawImage(c, 0, 0, GW, GH);
   g.restore();
+  /* Korn: Halmspitzen neigen sich mit der Welle, Farbe von Schatten bis Glanz */
+  const st = LIFE.st;
+  if (!st.crop || !st.crop.length) return;
+  const B = [new Path2D(), new Path2D(), new Path2D()];
+  for (const [x, y] of st.crop) {
+    const w = Math.sin(x * 0.32 + y * 0.12 - t * sp * 2.2) * 0.6 + Math.sin(x * 0.11 - y * 0.07 - t * sp * 0.9) * 0.4,
+      b = w * 0.42 * wind,
+      k = w > 0.3 ? 2 : w < -0.3 ? 0 : 1;
+    B[k].moveTo(x, y + 0.25);
+    B[k].lineTo(x + b + 0.1, y - 0.3 + Math.abs(b) * 0.25);
+  }
+  g.lineCap = 'round';
+  g.lineWidth = 0.13;
+  ['rgba(120,86,30,.55)', 'rgba(196,156,70,.55)', 'rgba(255,236,150,.75)'].forEach((c, k) => {
+    g.strokeStyle = c;
+    g.stroke(B[k]);
+  });
+}
+
+/* Dorfbewohner gehen die Gassen entlang, bleiben am Platz kurz stehen */
+function lifeFolk(g, st, t, dt) {
+  (st.folk || []).forEach(f => {
+    if (f.wait > 0) f.wait -= dt;
+    else {
+      f.f += f.dir * f.v * dt * 3;
+      if (f.f >= 1 || f.f <= 0) {
+        f.f = Math.max(0, Math.min(1, f.f));
+        f.dir *= -1;
+        f.wait = lr(1, 4);
+      }
+    }
+    const [hx, hy] = f.h,
+      p = f.p,
+      u = f.f,
+      mx = (hx + p.x) / 2 + (hy - p.y) * 0.12,
+      my = (hy + p.y) / 2 - (hx - p.x) * 0.12,
+      x = (1 - u) * (1 - u) * hx + 2 * (1 - u) * u * mx + u * u * (p.x + Math.cos(f.c.length + u * 9) * p.r * 0.4),
+      y = (1 - u) * (1 - u) * hy + 2 * (1 - u) * u * my + u * u * (p.y + Math.sin(f.c.length + u * 9) * p.r * 0.4),
+      step = f.wait > 0 ? 0 : Math.sin(t * 12 + f.h[0]) * 0.06;
+    g.fillStyle = 'rgba(20,14,8,.3)';
+    g.beginPath();
+    g.ellipse(x + 0.15, y + 0.2, 0.3, 0.18, 0, 0, 7);
+    g.fill();
+    g.fillStyle = f.c;
+    g.beginPath();
+    g.ellipse(x, y + step, 0.26, 0.2, 0, 0, 7);
+    g.fill();
+    g.fillStyle = '#e8c8a0';
+    g.beginPath();
+    g.arc(x, y + step, 0.12, 0, 7);
+    g.fill();
+  });
 }
 
 /* Wasser: Glitzern und Kreise auf Seen, Strömungsstriche in Flüssen */
@@ -19170,15 +19395,17 @@ const itemSVG = it =>
           : insSVG(INSI[it.i].ic),
   coinSVG = v =>
     `<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="14" fill="#a8741c"/><circle cx="20" cy="19" r="14" fill="#f0c04a" stroke="#a8741c" stroke-width="1.5"/><circle cx="20" cy="19" r="9.5" fill="none" stroke="#c8952e" stroke-width="1.2"/><text x="20" y="24" text-anchor="middle" font-size="14" font-weight="800" font-family="sans-serif" fill="#6a4510">${v}</text></svg>`;
+/* seltene Element-Steine: goldener Ring und Funkelstern – überall gleich erkennbar */
+const RARESTAR = '<path d="M33 0.6l1.7 4.3 4.3 1.7-4.3 1.7L33 12.6l-1.7-4.3-4.3-1.7 4.3-1.7z" fill="#ffe28a" stroke="#7a5a10" stroke-width=".7"/>';
 const gemSVG = st => {
   const c = RES[st.k].c,
     E = RES[st.k].el;
   if (E)
-    return `<svg viewBox="0 0 40 40">${ESR.includes(st.k) ? '<circle cx="20" cy="20" r="18.6" fill="none" stroke="#f2c64c" stroke-width="1.6" stroke-dasharray="3 2.2"/>' : ''}<circle cx="20" cy="20" r="15" fill="${c}"/><circle cx="15" cy="14" r="5" fill="#fff" opacity=".35"/><use href="#ic-${E}" x="11" y="11" width="18" height="18" style="color:${['t', 'v', 'a'].includes(E) ? '#f4ead2' : '#2a1216'}"/></svg>`;
+    return `<svg viewBox="0 0 40 40">${ESR.includes(st.k) ? '<circle cx="20" cy="20" r="18.4" fill="none" stroke="#f2c64c" stroke-width="2.6"/><circle cx="20" cy="20" r="18.4" fill="none" stroke="#fff3c4" stroke-width=".8" stroke-dasharray="2 3"/>' : ''}<circle cx="20" cy="20" r="15" fill="${c}"/><circle cx="15" cy="14" r="5" fill="#fff" opacity=".35"/><use href="#ic-${E}" x="11" y="11" width="18" height="18" style="color:${['t', 'v', 'a'].includes(E) ? '#f4ead2' : '#2a1216'}"/>${ESR.includes(st.k) ? RARESTAR : ''}</svg>`;
   return `<svg viewBox="0 0 40 40">${st.el ? `<polygon points="20,1 37,11 37,29 20,39 3,29 3,11" fill="${EL[st.el].c}" opacity=".55"/>` : ''}<polygon points="20,4 34,12.5 34,27.5 20,36 6,27.5 6,12.5" fill="${c}"/><polygon points="20,4 34,12.5 20,18 6,12.5" fill="#fff" opacity=".35"/><polygon points="6,27.5 20,36 34,27.5 20,22" fill="#000" opacity=".22"/><polygon points="20,18 34,12.5 34,27.5 20,22" fill="#000" opacity=".08"/><text x="20" y="25" text-anchor="middle" font-size="11" font-weight="800" font-family="sans-serif" fill="#1a0a0dcc">${stName(st).slice(0, 2)}</text>${RES[st.k].el ? '' : stQ(st) > 3 ? `<text x="20" y="36.5" text-anchor="middle" font-size="9" font-weight="800" font-family="sans-serif" fill="#ffe9a8" stroke="#2a1216" stroke-width="2.2" paint-order="stroke">${stQ(st)}</text>` : [...Array(stQ(st))].map((_, i) => `<circle cx="${20 + (i - (stQ(st) - 1) / 2) * 6}" cy="33" r="2.2" fill="#ffe9a8" stroke="#2a1216" stroke-width=".8"/>`).join('')}${(st.n || 1) > 1 ? `<text x="35" y="12" text-anchor="end" font-size="10" font-weight="800" font-family="sans-serif" fill="#fff" stroke="#2a1216" stroke-width="2.5" paint-order="stroke">×${st.n}</text>` : ''}${st.el ? `<circle cx="30" cy="30" r="8" fill="#2a1216" stroke="${EL[st.el].c}" stroke-width="1.5"/><use href="#ic-${st.el}" x="25" y="25" width="10" height="10" style="color:${EL[st.el].c}"/>` : ''}</svg>`;
 };
 const gem = (st, a, i, sel, off, n, ns) =>
-  `<button class="gem${sel ? ' sel' : ''}${off ? ' off' : ''}" data-a="${a}" data-v="${i}" aria-label="${itName(st)}">${itemSVG(st)}${n > 1 || ns > 1 ? `<b class="gct">${ns ? ns + '/' : '×'}${n}</b>` : ''}<small>${st.type === 'rel' ? RELI[st.r].n : stName(st)}</small></button>`;
+  `<button class="gem${sel ? ' sel' : ''}${off ? ' off' : ''}${ESR.includes(st.k) ? ' rare' : ''}" data-a="${a}" data-v="${i}" aria-label="${itName(st)}">${itemSVG(st)}${n > 1 || ns > 1 ? `<b class="gct">${ns ? ns + '/' : '×'}${n}</b>` : ''}<small>${st.type === 'rel' ? RELI[st.r].n : stName(st)}</small></button>`;
 /* Charakter-Plakette: Rang-Farbe am Rand */
 const chSVG = c =>
   `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#2a1216" stroke="${['', '#b07a3a', '#d3d9e1', '#f2c64c'][CHR[c].rk]}" stroke-width="3"/><use href="#${CHR[c].ic}" x="9" y="9" width="22" height="22" style="color:#f3e6cf"/></svg>`;
@@ -20565,6 +20792,198 @@ function paintDetail(g, R, PX) {
       g.restore();
     }
 }
+/* Dorfplan aus dem Gelände: Häuser (gleiche Lagen wie bisher, auch für Fahnen/Rauch in 39-gfx-life), zusammenhängende
+   Dorfflächen mit Platz in der Mitte; ab einer gewissen Größe gibt es dort einen Markt. Ergebnis landet in R.town. */
+function townPlan(R) {
+  const J = (a, b) => hsh((a * 7) | 0, (b * 13) | 0),
+    isV = i => R.ter[i] === TC.village && R.dep[i] <= 0.15,
+    seen = new Uint8Array(GW * GH),
+    plazas = [],
+    houses = [];
+  for (let i = 0; i < GW * GH; i++) {
+    if (seen[i] || !isV(i)) continue;
+    const q = [i];
+    seen[i] = 1;
+    let n = 0,
+      sx = 0,
+      sy = 0;
+    while (q.length) {
+      const k = q.pop(),
+        x = k % GW,
+        y = (k / GW) | 0;
+      n++;
+      sx += x + 0.5;
+      sy += y + 0.5;
+      [k - 1, k + 1, k - GW, k + GW].forEach(m => {
+        if (m >= 0 && m < GW * GH && !seen[m] && isV(m) && Math.abs((m % GW) - x) <= 1) {
+          seen[m] = 1;
+          q.push(m);
+        }
+      });
+    }
+    if (n >= 20) plazas.push({ x: sx / n, y: sy / n, r: Math.min(6, 1.4 + Math.sqrt(n) * 0.2), n, market: n >= 45 });
+  }
+  for (let y = 1.6; y < GH; y += 4)
+    for (let x = 1.6; x < GW; x += 4) {
+      const jx = x + (J(x, y) - 0.5) * 1.4,
+        jy = y + (J(y, x) - 0.5) * 1.4,
+        i = ci(jx, jy);
+      if (!isV(i) || J(x + 5, y) < 0.22) continue;
+      /* Häuser nicht mitten auf den Platz stellen */
+      if (plazas.some(p => Math.hypot(p.x - jx, p.y - jy) < p.r + 0.6)) continue;
+      houses.push([jx, jy, x, y]);
+    }
+  return { plazas, houses };
+}
+/* Gassen von jedem Haus zum nächsten Platz, Platz als festgetretene Fläche mit Pflasterrand */
+function townStreets(g, town, PX, bio) {
+  const dirt = bio === 'winter' ? 'rgba(170,176,180,.75)' : bio === 'wueste' ? 'rgba(186,150,100,.7)' : 'rgba(150,120,80,.62)';
+  g.lineCap = 'round';
+  town.houses.forEach(([x, y]) => {
+    const p = town.plazas.reduce((b, q) => (!b || Math.hypot(q.x - x, q.y - y) < Math.hypot(b.x - x, b.y - y) ? q : b), null);
+    if (!p || Math.hypot(p.x - x, p.y - y) > 18) return;
+    g.strokeStyle = dirt;
+    g.lineWidth = 0.9 * PX;
+    g.beginPath();
+    g.moveTo(x * PX, y * PX);
+    g.quadraticCurveTo(((x + p.x) / 2 + (y - p.y) * 0.12) * PX, ((y + p.y) / 2 - (x - p.x) * 0.12) * PX, p.x * PX, p.y * PX);
+    g.stroke();
+  });
+  town.plazas.forEach(p => {
+    g.fillStyle = dirt;
+    g.beginPath();
+    g.arc(p.x * PX, p.y * PX, p.r * PX, 0, 7);
+    g.fill();
+    g.strokeStyle = 'rgba(120,110,96,.7)';
+    g.lineWidth = 0.18 * PX;
+    g.setLineDash([0.35 * PX, 0.25 * PX]);
+    g.beginPath();
+    g.arc(p.x * PX, p.y * PX, p.r * PX, 0, 7);
+    g.stroke();
+    g.setLineDash([]);
+  });
+}
+/* Markt: Stände mit gestreiften Markisen und Waren, dazu Karren, Fässer, Kisten, Säcke; kleine Plätze bekommen ein Marktkreuz */
+function townMarket(g, town, PX) {
+  const AW = [
+      ['#c0392b', '#f2e6cc'],
+      ['#2c5aa0', '#f2e6cc'],
+      ['#3a7a3a', '#f2e6cc'],
+      ['#d9a63c', '#7a3a22']
+    ],
+    GOOD = ['#c0392b', '#e0a030', '#6a9a3a', '#d8c49a', '#8a4a8a'],
+    H = (a, b) => hsh((a * 11) | 0, (b * 17) | 0),
+    ink = 'rgba(30,20,12,.8)';
+  town.plazas.forEach(p => {
+    if (!p.market) {
+      /* Marktkreuz / Dorflinde */
+      g.fillStyle = 'rgba(30,20,12,.4)';
+      g.beginPath();
+      g.arc((p.x + 0.3) * PX, (p.y + 0.4) * PX, 0.9 * PX, 0, 7);
+      g.fill();
+      g.fillStyle = '#4c7a3a';
+      g.beginPath();
+      g.arc(p.x * PX, p.y * PX, 0.9 * PX, 0, 7);
+      g.fill();
+      g.fillStyle = 'rgba(160,200,110,.6)';
+      g.beginPath();
+      g.arc((p.x - 0.25) * PX, (p.y - 0.25) * PX, 0.4 * PX, 0, 7);
+      g.fill();
+      return;
+    }
+    const n = Math.min(9, 3 + ((p.n / 50) | 0));
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + H(p.x, p.y),
+        x = p.x + Math.cos(a) * p.r * 0.68,
+        y = p.y + Math.sin(a) * p.r * 0.68,
+        c = AW[(k + ((p.x | 0) % 4)) % 4];
+      g.save();
+      g.translate(x * PX, y * PX);
+      g.rotate(a + Math.PI / 2);
+      const w = 2.1 * PX,
+        h = 1.25 * PX;
+      g.fillStyle = 'rgba(30,20,12,.4)';
+      g.fillRect(-w / 2 + 1, -h / 2 + 1.5, w, h);
+      for (let s = 0; s < 5; s++) {
+        g.fillStyle = c[s % 2];
+        g.fillRect(-w / 2 + (s * w) / 5, -h / 2, w / 5 + 0.5, h);
+      }
+      g.strokeStyle = ink;
+      g.lineWidth = 0.06 * PX;
+      g.strokeRect(-w / 2, -h / 2, w, h);
+      /* Auslage vor dem Stand */
+      for (let s = 0; s < 4; s++) {
+        g.fillStyle = GOOD[(k + s) % GOOD.length];
+        g.beginPath();
+        g.arc(-w / 2 + ((s + 0.5) * w) / 4, h / 2 + 0.22 * PX, 0.17 * PX, 0, 7);
+        g.fill();
+      }
+      g.restore();
+    }
+    /* Karren, Fässer, Kisten, Säcke in der Mitte */
+    const cx = p.x,
+      cy = p.y;
+    g.save();
+    g.translate(cx * PX, cy * PX);
+    g.rotate(H(cx, cy + 1) * 3);
+    g.fillStyle = '#7a5530';
+    g.fillRect(-0.7 * PX, -0.4 * PX, 1.4 * PX, 0.8 * PX);
+    g.strokeStyle = ink;
+    g.lineWidth = 0.06 * PX;
+    g.strokeRect(-0.7 * PX, -0.4 * PX, 1.4 * PX, 0.8 * PX);
+    g.fillStyle = '#d8c49a';
+    g.fillRect(-0.55 * PX, -0.28 * PX, 1.1 * PX, 0.56 * PX);
+    g.fillStyle = '#3b2a18';
+    g.fillRect(-0.3 * PX, -0.55 * PX, 0.6 * PX, 0.15 * PX);
+    g.fillRect(-0.3 * PX, 0.4 * PX, 0.6 * PX, 0.15 * PX);
+    g.strokeStyle = '#5a3e22';
+    g.lineWidth = 0.1 * PX;
+    g.beginPath();
+    g.moveTo(0.7 * PX, -0.2 * PX);
+    g.lineTo(1.6 * PX, -0.3 * PX);
+    g.moveTo(0.7 * PX, 0.2 * PX);
+    g.lineTo(1.6 * PX, 0.3 * PX);
+    g.stroke();
+    g.restore();
+    [
+      [0.9, 1.1, 'b'],
+      [1.3, 0.8, 'b'],
+      [-1.1, 0.9, 'k'],
+      [-1.4, 0.4, 's'],
+      [-0.9, -1.1, 'k'],
+      [1.1, -1, 's']
+    ].forEach(([ox, oy, k]) => {
+      const x = (cx + ox) * PX,
+        y = (cy + oy) * PX;
+      g.fillStyle = 'rgba(30,20,12,.35)';
+      g.beginPath();
+      g.arc(x + 1, y + 1.2, 0.3 * PX, 0, 7);
+      g.fill();
+      if (k === 'b') {
+        g.fillStyle = '#7a5530';
+        g.beginPath();
+        g.arc(x, y, 0.3 * PX, 0, 7);
+        g.fill();
+        g.strokeStyle = '#3b2a18';
+        g.lineWidth = 0.05 * PX;
+        g.beginPath();
+        g.arc(x, y, 0.18 * PX, 0, 7);
+        g.stroke();
+      } else if (k === 'k') {
+        g.fillStyle = '#a07a48';
+        g.fillRect(x - 0.28 * PX, y - 0.28 * PX, 0.56 * PX, 0.56 * PX);
+        g.strokeStyle = ink;
+        g.lineWidth = 0.05 * PX;
+        g.strokeRect(x - 0.28 * PX, y - 0.28 * PX, 0.56 * PX, 0.56 * PX);
+      } else {
+        g.fillStyle = '#d6c8a4';
+        g.beginPath();
+        g.ellipse(x, y, 0.3 * PX, 0.22 * PX, 0.4, 0, 7);
+        g.fill();
+      }
+    });
+  });
+}
 /* Geländedetails: Steine im Geröll, Mauerreste in Ruinen, Häuser im Dorf, Büsche an Hecken */
 function paintDeco(g, R, PX) {
   const T = (x, y) => (R.dep[ci(x, y)] > 0.15 ? -1 : R.ter[ci(x, y)]),
@@ -20601,28 +21020,78 @@ function paintDeco(g, R, PX) {
       g.fillRect(0, 0, v ? th : L, v ? th * 0.4 : th * 0.4);
       g.restore();
     }
-  for (let y = 1.6; y < GH; y += 4)
-    for (let x = 1.6; x < GW; x += 4) {
-      const jx = x + (J(x, y) - 0.5) * 1.4,
-        jy = y + (J(y, x) - 0.5) * 1.4;
-      if (T(jx, jy) !== TC.village || J(x + 5, y) < 0.22) continue;
-      const w = (2 + J(x, y + 1) * 0.8) * PX,
-        hh = (1.5 + J(x + 1, y) * 0.5) * PX,
-        rf = J(x + 7, y) > 0.35 ? ['#9a4a36', '#b85c40'] : ['#6c6a66', '#8a8682'];
-      g.save();
-      g.translate(jx * PX, jy * PX);
-      g.rotate((J(x + 3, y + 3) - 0.5) * 0.5);
+  /* Dorf: erst Gassen und Platz, dann Häuser (Dach je Biom, Ziegelreihen, Anbau), dann Markt auf dem Platz */
+  const town = townPlan(R);
+  R.town = town;
+  townStreets(g, town, PX, R.bio);
+  const bio = R.bio || 'gras',
+    snow = bio === 'winter',
+    flat = bio === 'wueste',
+    thatch = bio === 'heide' || bio === 'herbst';
+  town.houses.forEach(([jx, jy, x, y]) => {
+    const w = (2 + J(x, y + 1) * 0.8) * PX,
+      hh = (1.5 + J(x + 1, y) * 0.5) * PX,
+      rf = flat ? ['#d2b688', '#c0a274'] : thatch ? ['#c4a462', '#a88a4c'] : J(x + 7, y) > 0.35 ? ['#9a4a36', '#b85c40'] : ['#6c6a66', '#8a8682'],
+      ann = J(x + 9, y) > 0.62;
+    g.save();
+    g.translate(jx * PX, jy * PX);
+    g.rotate((J(x + 3, y + 3) - 0.5) * 0.5);
+    const roof = (cx, cy, rw, rh) => {
       g.fillStyle = 'rgba(30,20,12,.45)';
-      g.fillRect(-w / 2 + 1.5, -hh / 2 + 2, w, hh);
+      g.fillRect(cx - rw / 2 + 1.5, cy - rh / 2 + 2, rw, rh);
       g.fillStyle = rf[0];
-      g.fillRect(-w / 2, -hh / 2, w, hh / 2);
+      g.fillRect(cx - rw / 2, cy - rh / 2, rw, rh / 2);
       g.fillStyle = rf[1];
-      g.fillRect(-w / 2, 0, w, hh / 2);
+      g.fillRect(cx - rw / 2, cy, rw, rh / 2);
+      if (flat) {
+        /* Flachdach mit Brüstung */
+        g.fillStyle = rf[1];
+        g.fillRect(cx - rw / 2, cy - rh / 2, rw, rh);
+        g.strokeStyle = '#e4cc9c';
+        g.lineWidth = 0.18 * PX;
+        g.strokeRect(cx - rw / 2 + 0.12 * PX, cy - rh / 2 + 0.12 * PX, rw - 0.24 * PX, rh - 0.24 * PX);
+      } else {
+        /* Ziegelreihen oder Strohstriche parallel zum First */
+        g.strokeStyle = thatch ? 'rgba(90,66,30,.45)' : 'rgba(40,16,8,.3)';
+        g.lineWidth = 0.05 * PX;
+        for (let k = 1; k < 4; k++) {
+          const o = (rh / 2) * (k / 4);
+          g.beginPath();
+          g.moveTo(cx - rw / 2, cy - o);
+          g.lineTo(cx + rw / 2, cy - o);
+          g.moveTo(cx - rw / 2, cy + o);
+          g.lineTo(cx + rw / 2, cy + o);
+          g.stroke();
+        }
+        if (snow) {
+          g.fillStyle = 'rgba(246,250,252,.88)';
+          g.fillRect(cx - rw / 2, cy - rh / 2, rw, rh * 0.42);
+          g.fillStyle = 'rgba(226,234,240,.8)';
+          g.fillRect(cx - rw / 2, cy + rh * 0.08, rw, rh * 0.36);
+        }
+        g.strokeStyle = 'rgba(255,240,210,.45)';
+        g.lineWidth = 0.1 * PX;
+        g.beginPath();
+        g.moveTo(cx - rw / 2, cy);
+        g.lineTo(cx + rw / 2, cy);
+        g.stroke();
+      }
       g.strokeStyle = 'rgba(40,20,10,.7)';
       g.lineWidth = 1;
-      g.strokeRect(-w / 2, -hh / 2, w, hh);
+      g.strokeRect(cx - rw / 2, cy - rh / 2, rw, rh);
+    };
+    if (ann) {
+      /* Anbau quer am Ende */
+      g.save();
+      g.translate(w * 0.38, hh * 0.55);
+      g.rotate(Math.PI / 2);
+      roof(0, 0, hh * 0.9, w * 0.42);
       g.restore();
     }
+    roof(0, 0, w, hh);
+    g.restore();
+  });
+  townMarket(g, town, PX);
   for (let y = 0.5; y < GH; y += 1.1)
     for (let x = 0.5; x < GW; x += 1.1) {
       if (T(x, y) !== TC.hedge) continue;
@@ -20662,7 +21131,7 @@ function placeAt(u, x, y) {
   const P = U[u.t],
     F = uForm(u);
   x = Math.max(F.w / 2, Math.min(GW - F.w / 2, x));
-  y = Math.max((P.king ? ZC : ZY) + F.d / 2, Math.min(GH - 0.3 - F.d / 2, y));
+  y = Math.max(zoneY(u.t) + F.d / 2, Math.min(GH - 0.3 - F.d / 2, y));
   if (!spotRect(baked(S.map), P.cls, x, y, F.w, F.d)) {
     S.msg = `Zu nah am Wasser oder zu tief für ${P.n} (Wattiefe ${fmt(CL[P.cls].wd)}).`;
     return;
@@ -20688,20 +21157,6 @@ const prevFoes = () =>
 function tapBoard(x, y) {
   if (latBuild()) return withFrame(S.map, () => tapBoard(x, y));
   if (S.phase !== 'build') return;
-  if (S.selP && !fielded().some(u => hitU(u, x, y))) {
-    movePiece(S.selP, x, y);
-    S.selP = null;
-    return;
-  }
-  if (S.step === 'deploy' && pieceAt(x, y)) {
-    S.selP = pieceAt(x, y);
-    S.selU = [];
-    S.msg =
-      S.selP.k === 'twr'
-        ? 'Turm gewählt: Stelle in deinem Streifen antippen.'
-        : 'Arkanes Auge gewählt: Stelle auf dem Feld antippen.';
-    return;
-  }
   const o = fielded().find(u => hitU(u, x, y));
   if (o) {
     tapUnit(o.uid);
@@ -20715,10 +21170,14 @@ function tapBoard(x, y) {
     S.msg = '';
     return;
   }
-  if (y < ZY) {
-    S.msg = isLat(S.map)
-      ? 'Nur der Streifen links der gestrichelten Linie gehört dir.'
-      : 'Nur der Streifen unter der gestrichelten Linie gehört dir.';
+  /* Aufklärer dürfen ins Vorfeld (bis zur gepunkteten Linie), alle anderen nur in den Streifen */
+  const one = S.selU.length === 1 && !S.selS.length ? gu(S.selU[0]) : null;
+  if (y < (one ? zoneY(one.t) : ZY)) {
+    S.msg =
+      (isLat(S.map)
+        ? 'Nur der Streifen links der gestrichelten Linie gehört dir'
+        : 'Nur der Streifen unter der gestrichelten Linie gehört dir') +
+      (y >= ZY - SCOUT_Y ? ' – ins Vorfeld dürfen nur Aufklärer.' : '.');
     return;
   }
   if (S.selU.length !== 1 || S.selS.length) {
@@ -20769,25 +21228,15 @@ const inRect = (el, e) => {
       if (inBattle()) return;
       if (S.phase !== 'build') return;
       const [x, y] = wposB(e),
-        u = fielded().find(o => hitU(o, x, y)),
-        p = !u && S.step === 'deploy' ? pieceAt(x, y) : null;
-      drag = { x, y, u, p, mv: false };
-      if ((u || p) && bd.setPointerCapture) bd.setPointerCapture(e.pointerId);
+        u = fielded().find(o => hitU(o, x, y));
+      drag = { x, y, u, mv: false };
+      if (u && bd.setPointerCapture) bd.setPointerCapture(e.pointerId);
     });
     bd.addEventListener('pointermove', e => {
-      if (!drag || !(drag.u || drag.p)) return;
+      if (!drag || !drag.u) return;
       const [x, y] = wposB(e);
       if (!drag.mv && Math.hypot(x - drag.x, y - drag.y) < 1.5) return;
       drag.mv = true;
-      if (drag.p) {
-        if (pieceOK(drag.p, x, y)) {
-          drag.p.x = +x.toFixed(1);
-          drag.p.y = +y.toFixed(1);
-          /* wie render(): in der Aufbauphase das Aufstellungsbild – nie das letzte Schlachtbild */
-          boardRender(S.phase === 'build' || S.phase === 'wait');
-        }
-        return;
-      }
       const el = TK.get('p' + drag.u.uid);
       if (el) {
         el.style.transition = 'none';
@@ -20802,10 +21251,7 @@ const inRect = (el, e) => {
       const d = drag;
       drag = null;
       const [x, y] = wposB(e);
-      if (d.p && d.mv) {
-        S.selP = null;
-        S.msg = '';
-      } else if (d.u && d.mv && !isK(d.u) && inRect($('fbar'), e)) {
+      if (d.u && d.mv && !isK(d.u) && inRect($('fbar'), e)) {
         /* vom Feld zurück in den Pool ziehen */
         d.u.pos = null;
         S.selU = [];
@@ -20841,13 +21287,9 @@ function boardRender(B) {
     let ob = '',
       L = [];
     const mkB = () => {
-    ob += `<rect x="0" y="${ZY}" width="${GW}" height="${GH - ZY}" class="zn"/><line x1="0" y1="${ZY}" x2="${GW}" y2="${ZY}" class="znl"/><line x1="0" y1="${ZC}" x2="${GW}" y2="${ZC}" class="znc"/><text x="${GW - 1.5}" y="${ZY + 3.6}" class="znt" text-anchor="end">Aufstellung</text><text x="${GW - 1.5}" y="${ZC + 3.6}" class="znt" text-anchor="end">Lager</text><line x1="0" y1="${GH - ZY}" x2="${GW}" y2="${GH - ZY}" class="znl e"/>`;
-    if (!hasSpy())
+    ob += `<rect x="0" y="${ZY}" width="${GW}" height="${GH - ZY}" class="zn"/><line x1="0" y1="${ZY}" x2="${GW}" y2="${ZY}" class="znl"/><line x1="0" y1="${ZC}" x2="${GW}" y2="${ZC}" class="znc"/><text x="${GW - 1.5}" y="${ZY + 3.6}" class="znt" text-anchor="end">Aufstellung</text><text x="${GW - 1.5}" y="${ZC + 3.6}" class="znt" text-anchor="end">Lager</text><line x1="0" y1="${ZY - SCOUT_Y}" x2="${GW}" y2="${ZY - SCOUT_Y}" class="znc"/><text x="${GW - 1.5}" y="${ZY - SCOUT_Y + 3.6}" class="znt" text-anchor="end">Aufklärer</text><line x1="0" y1="${GH - ZY}" x2="${GW}" y2="${GH - ZY}" class="znl e"/>`;
+    if (!fullView())
       ob += `<rect x="0" y="0" width="${GW}" height="${hasRecon() && S.prev ? 27 : GH / 2}" class="fogb"/>`;
-    if (S.step === 'deploy')
-      ob +=
-        piecesSVG(S.pieces) +
-        (S.selP ? `<circle cx="${S.selP.x}" cy="${S.selP.y}" r="3.4" class="psel"/>` : '');
     const sel = su && su.pos ? su : se;
     if (sel) {
       const P = U[sel.t],
@@ -20931,10 +21373,7 @@ function boardRender(B) {
       })
       .join(
         ''
-      )}${((S.eyes && S.eyes[0]) || []).map(e => `<circle cx="${e.x}" cy="${e.y}" r="${e.r}" fill="#000"/>`).join('')}</mask><rect x="0" y="0" width="${GW}" height="${GH}" class="fogm" mask="url(#fm)"/>${piecesSVG(
-      ((S.eyes && S.eyes[0]) || []).map(e => ({ k: 'eye', x: e.x, y: e.y })),
-      true
-    )}`;
+      )}</mask><rect x="0" y="0" width="${GW}" height="${GH}" class="fogm" mask="url(#fm)"/>`;
     const vis = fr.us.filter(u => u.side === 0 || fv.has(u.id));
     o += auraRings(vis.map(u => ({ ...u, w: u.sg ? 0 : u.w })));
     drawLayer(
@@ -21047,7 +21486,9 @@ const BION = { gras: 'Grasland', winter: 'Winter', wueste: 'Wüste', herbst: 'He
 function abilH(T, u) {
   const L = abilList(T);
   if (u) eqList(u).forEach(([sl, r, q]) => L.push([SLI[sl] + ' ' + RELI[r].n, relDescQ(r, q)]));
-  (T.meta || []).forEach(k => L.push(['Feldlager · ' + META[k].n, META[k].d]));
+  if ((T.meta || []).includes('recon') && !T.king)
+    L.push(['Aufklärer', `darf beim Aufstellen ${SCOUT_Y} Schritt vor dem Streifen stehen (Vorfeld)`]);
+  if (TROSS.on) (T.meta || []).forEach(k => L.push(['Tross · ' + META[k].n, trossTxt(k)]));
   const desc = [T.dx, T.d].filter(Boolean).join(' ');
   if (ABS) return `<div class="abl kurz">${L.map(([n]) => `<b>${n}</b>`).join('') || '<span>—</span>'}</div>`;
   return `<div class="abl">${desc ? `<p class="abd">${desc}</p>` : ''}${L.map(([n, t]) => `<p><b>${n}</b>${t ? ' – ' + t : ''}</p>`).join('') || '<p>—</p>'}</div>`;
@@ -21136,6 +21577,49 @@ function cfgHTML() {
     v => FAC[v].n
   )}<p class="hint2 one">Die KI-Heere kommen aus den gewählten Völkern; sind es weniger Völker als Heere, kommt ein Volk mehrfach vor.</p></details>`;
 }
+/* Befehlsleiste über der Karte beim Aufstellen: alles, was vor dem Kampf noch zu tun ist, ohne Scrollen.
+   Knöpfe mit Klasse „todo“ leuchten, solange dort etwas offen ist. */
+function cmdBar() {
+  const gl = genOnField(),
+    cur = STRAT[S.form],
+    res = bench(),
+    room = cap() - onboard().length,
+    free = allCh().filter(ch => !chHost(ch)),
+    b = [];
+  /* Strategie: wählen (General da), General aufstellen (in Reserve) oder nicht verfügbar */
+  if (gl)
+    b.push(
+      `<button class="btn cmd${cur ? ' set' : ' todo'}" data-a="stratM">${ico(cur ? cur.ic : 'b-flag')}<span><small>Strategie</small>${cur ? cur.n : 'wählen!'}</span></button>`
+    );
+  else if (genRes())
+    b.push(
+      `<button class="btn cmd todo" data-a="genUp">${ico('b-flag')}<span><small>Strategie</small>${genName(S.fac)} aufstellen</span></button>`
+    );
+  else
+    b.push(
+      `<button class="btn cmd off" data-a="stratM">${ico('b-flag')}<span><small>Strategie</small>ohne ${genName(S.fac)}</span></button>`
+    );
+  if (free.length)
+    b.push(
+      `<button class="btn cmd todo" data-a="chsel" data-v="${free[0].id}">${chSVG(free[0].c)}<span><small>Charaktere</small>${free.length} ohne Regiment</span></button>`
+    );
+  if (res.length && room > 0)
+    b.push(
+      `<button class="btn cmd todo" data-a="resPick">${ico('b-grid')}<span><small>Feld ${onboard().length}/${cap()}</small>${room} ${room > 1 ? 'Plätze' : 'Platz'} frei</span></button>`
+    );
+  return b.join('');
+}
+/* Strategie-Fenster: alle Strategien als Karten, gesperrte mit benötigter Stufe */
+function stratModal() {
+  const gl = genOnField(),
+    cards = Object.entries(STRAT)
+      .map(([k, f]) => {
+        const ok = gl && f.lv <= gl;
+        return `<button class="scard${S.form === k ? ' on' : ''}" data-a="form" data-v="${k}"${ok ? '' : ' disabled'}><span class="sh">${ico(f.ic)}<b>${f.n}</b>${f.lv > 1 ? `<small>Stufe ${f.lv}</small>` : ''}${S.form === k ? '<small class="cur">gewählt</small>' : ''}</span><span class="sd">${f.d}</span><span class="sv">Vorbild: ${f.hist}</span></button>`;
+      })
+      .join('');
+  return `<div class="smin"><div class="reph"><h2>Strategie des Generals</h2><button class="btn sm" data-a="stratM">✕</button></div><p class="note">${gl ? `${genName(S.fac)} (Stufe ${gl}) befiehlt das ganze Heer. Die Wahl stellt die Regimenter passend auf.` : genRes() ? genResTxt() : `Ohne ${genName(S.fac)} keine Strategie – ihn gibt es im Reiter „Charaktere“ beim Bauen.`}</p><div class="scards">${cards}</div></div>`;
+}
 function fieldBar() {
   const res = bench(),
     on = onboard(),
@@ -21167,11 +21651,11 @@ function fieldBar() {
     (its.length ? sec(`Gegenstände <span>${its.length}</span>`, its.map(ix).join('')) : '')
   );
 }
-/* Schlachtbericht: eigene Seite mit beiden Heeren, Schaden je Einheit, Vernichtungen, Verluste und Fluchten */
+/* Schlachtergebnis: öffnet sich nach jedem Kampf als Fenster – Ausgang, Auszeichnungen, Leistung je Regiment */
 function repPage() {
   const R = S.res;
   if (!R || !R.rep) return '';
-  const out = R.out === 'win' ? 'Sieg' : 'Niederlage',
+  const win = R.out === 'win',
     why =
       R.kd === 1
         ? 'Das gegnerische Lager ist gefallen.'
@@ -21182,21 +21666,40 @@ function repPage() {
             : R.brk === 0
               ? 'Deine Armee ist gebrochen.'
               : R.timeout
-                ? 'Zeitlimit erreicht.'
+                ? 'Zeitlimit erreicht – entschieden nach verbliebener Kampfkraft.'
                 : 'Ein Heer wurde vernichtet.',
     mx = Math.max(1, ...R.rep.map(r => r.dd)),
-    tab = side => {
-      const L = R.rep.filter(r => r.side === side).sort((a, b) => b.dd - a.dd),
-        sum = k => L.reduce((s, r) => s + r[k], 0);
+    mine = R.rep.filter(r => r.side === 0),
+    foe = R.rep.filter(r => r.side === 1),
+    /* Verluste einer Seite: Mann (ohne Einzelkämpfer) und vernichtete Regimenter */
+    loss = L => {
+      const n0 = L.reduce((s, r) => s + (r.sg ? 0 : r.n0), 0),
+        n = L.reduce((s, r) => s + (r.sg ? 0 : r.n), 0);
+      return { m: n0 - n, n0, d: L.filter(r => !r.alive).length, k: L.length };
+    },
+    lm = loss(mine),
+    lf = loss(foe),
+    nm = r => U[r.t].n,
+    ic = (r, side) => `<span class="ti">${tokSVG(r.t, side, r.st, r.el)}</span>`,
+    top = (L, f) => L.slice().sort((a, b) => f(b) - f(a))[0],
+    /* Auszeichnungen: wer hat am meisten ausgeteilt, vernichtet, eingesteckt */
+    aw = [
+      ['Schlachtentscheider', top(mine, r => r.dd), r => `${r.dd} Schaden`],
+      ['Vernichter', top(mine, r => r.kl * 1000 + r.dd), r => (r.kl ? `${r.kl} Regiment${r.kl > 1 ? 'er' : ''} vernichtet` : '')],
+      ['Fels in der Brandung', top(mine.filter(r => r.alive), r => r.dt), r => (r.dt ? `${r.dt} Schaden eingesteckt, steht` : '')]
+    ]
+      .map(([h, r, f]) => r && f(r) && `<div class="aw"><small>${h}</small>${ic(r, 0)}<b>${nm(r)}</b><em>${f(r)}</em></div>`)
+      .filter(Boolean)
+      .join(''),
+    tab = (L, side) => {
+      L = L.slice().sort((a, b) => b.dd - a.dd);
       return `<table class="rept"><thead><tr><th>Einheit</th><th>Schaden</th><th>erlitten</th><th title="vernichtete Regimenter">Vern.</th><th>Mann</th></tr></thead><tbody>${L.map(
         r =>
-          `<tr class="${r.alive ? (r.flee ? 'fl' : '') : 'dead'}"><td><span class="ti">${tokSVG(r.t, side, r.st, r.el)}</span><span class="rn">${U[r.t].n}${r.ch && CHR[r.ch] ? `<small>${CHR[r.ch].n}</small>` : ''}<small>${r.alive ? (r.flee ? 'auf der Flucht' : r.fl ? `floh ${r.fl}×, gesammelt` : 'steht') : 'vernichtet'}</small></span></td><td><b>${r.dd}</b><span class="bar"><span style="width:${(100 * r.dd) / mx}%"></span></span></td><td>${r.dt}</td><td>${r.kl || ''}</td><td>${r.sg ? (r.alive ? '1' : '0') : `${r.n}/${r.n0}`}</td></tr>`
-      ).join(
-        ''
-      )}</tbody><tfoot><tr><td>Summe</td><td>${sum('dd')}</td><td>${sum('dt')}</td><td>${sum('kl')}</td><td>${L.reduce((s, r) => s + (r.sg ? 0 : r.n), 0)}/${L.reduce((s, r) => s + (r.sg ? 0 : r.n0), 0)}</td></tr></tfoot></table>`;
-    };
-  const best = R.rep.filter(r => r.side === 0).sort((a, b) => b.dd - a.dd)[0];
-  return `<div class="repin"><div class="reph"><h2>Schlachtbericht: ${out}</h2>${btn('report', 'Schließen', false, 'main')}</div><p class="note">${why} Dauer ${Math.round(R.dur)} s · Moral am Ende: du ${Math.round(R.mor[0])}, ${S.ename} ${Math.round(R.mor[1])}.${best ? ` Stärkstes Regiment: <b>${U[best.t].n}</b> (${best.dd} Schaden).` : ''}</p><h3>Dein Heer</h3>${tab(0)}<h3>Feindliches Heer: ${S.ename}</h3>${tab(1)}</div>`;
+          `<tr class="${r.alive ? (r.flee ? 'fl' : '') : 'dead'}"><td>${ic(r, side)}<span class="rn">${nm(r)}${r.ch && CHR[r.ch] ? `<small>${CHR[r.ch].n}</small>` : ''}<small>${r.alive ? (r.flee ? 'auf der Flucht' : r.fl ? `floh ${r.fl}×, gesammelt` : 'steht') : 'vernichtet'}</small></span></td><td><b>${r.dd}</b><span class="bar"><span style="width:${(100 * r.dd) / mx}%"></span></span></td><td>${r.dt}</td><td>${r.kl || ''}</td><td>${r.sg ? (r.alive ? '1' : '0') : `${r.n}/${r.n0}`}</td></tr>`
+      ).join('')}</tbody></table>`;
+    },
+    sc = S.scB && S.scB[S.round] != null ? `<b>+${S.scB[S.round]} Score</b> · gesamt ${runScore()}` : '';
+  return `<div class="repin ${win ? 'win' : 'loss'}"><div class="reph"><h2>${win ? 'Sieg' : 'Niederlage'}</h2><button class="btn sm" data-a="report" title="Fenster schließen und das Schlachtfeld ansehen">✕</button></div><p class="rwhy">${why}${sc ? `<br>${sc}` : ''}</p><div class="rsum"><div><small>Deine Verluste</small><b>${lm.m}</b> Mann<em>${lm.d} von ${lm.k} Regimentern</em></div><div><small>Feindliche Verluste</small><b>${lf.m}</b> Mann<em>${lf.d} von ${lf.k} Regimentern</em></div><div><small>Dauer</small><b>${Math.round(R.dur)}</b> s<em>Moral ${Math.round(R.mor[0])} : ${Math.round(R.mor[1])}</em></div></div>${aw ? `<div class="aws">${aw}</div>` : ''}<h3>Dein Heer</h3>${tab(mine, 0)}<details class="rfoe"><summary>Feindliches Heer: ${esc(S.ename || '')}</summary>${tab(foe, 1)}</details><div class="rfoot">${btn('report', 'Schlachtfeld ansehen')}${btn('next', 'Weiter', false, 'main')}</div></div>`;
 }
 /* Formation eines Regiments (fest im Profil; Befehle gibt der General über seine Strategie) */
 function ordUI(u) {
@@ -21319,19 +21822,14 @@ const insTxt = u => {
   const n = (u.ins || []).filter(i => INSI[i]).map(i => INSI[i].n);
   return n.length ? `<p><b>Ausbauten:</b> ${n.join(', ')}</p>` : '';
 };
-/* Kurzfassung eines Draft-Steins: wie viele Rezepte, wie viele davon schon möglich, Sammelbonus */
+/* Kurzfassung eines Draft-Steins: wie viele Rezepte, wie viele davon schon möglich */
 function pkShort(it) {
   if (it.type !== 'st' || !S.fac) return '';
   const h = hint(it),
     n = (h.match(/<span class="rc/g) || []).length,
     k = it.k,
     R = RES[k];
-  let sb = '';
-  if (!R.el) {
-    const c = S.col[k] || 0,
-      nx = TH(k).find(x => x > c);
-    if (nx) sb = `${SETS[k][0]} ${c}→${c + (it.n || 1)}/${nx}${c + (it.n || 1) >= nx ? ' ★' : ''}`;
-  } else sb = 'Element';
+  const sb = R.el ? 'Element' : '';
   const un = [...h.matchAll(/<span class="rc( ok)?( \w+)?"><b>([^<]+)<\/b>/g)].map(m => {
     const ut = !m[2] && Object.keys(U).find(x => U[x].n === m[3] && U[x].fac === S.fac),
       t = m[2] ? `<i>${m[3]}</i>` : `${ut ? rtypSVG(roleOf({ t: ut })) : ''}${m[3]}`;
@@ -21392,42 +21890,14 @@ function hint(it) {
         );
       });
   }
-  let sb = '';
-  if (!R.el) {
-    const c = S.col[k] || 0,
-      T3 = TH(k),
-      nx = T3.find(x => x > c);
-    if (nx) {
-      const up = c + n >= nx;
-      const s3 = nx === T3[2];
-      sb = `<span class="sbl${up ? ' up' : ''}${s3 ? ' s3' : ''}">Sammelbonus ${SETS[k][0]}: ${c} → ${c + n}/${nx}${up ? ` – <b>Stufe ${T3.indexOf(nx) + 1} erreicht!</b>` : ''} (${SETS[k][1]}${s3 ? `; dazu <b>★ ${SP3[k][0]}</b>: ${SP3[k][1]}` : ''})</span>`;
-    }
-  } else if (S.fac === 'de' && !S.col[k])
-    sb = `<span class="sbl up">Elementarbund: neues Element (${nEl(S.col) + 1}/4)</span>`;
   const g = stQ(it),
     gq =
       !R.el && g > 1
         ? `<span class="sbl gq">Güte ${g}: macht eine Einheit besser – mit einem Partner der Güte 1 bekommt sie ${qFx(g - 1)}.</span>`
         : '';
-  sb = gq + sb;
   const opp = S.opp && S.opp.plan === k ? '<span class="sbl op">Dein Gegner sammelt das</span>' : '';
   const itl = its.length ? `<span class="itl">◆ Werkstatt: ${its.join(' · ')}</span>` : '';
-  return `<span class="rcs">${rows.join('') || '<span class="rc"><i>kein Rezept für dein Volk</i></span>'}</span>${itl}${sb}${opp}`;
-}
-/* Sammelboni als feste Leiste im Draft */
-function sbStrip() {
-  return (
-    RK.map(k => {
-      const c = S.col[k] || 0,
-        L = lvl(S.col, k),
-        T3 = TH(k),
-        nx = T3.find(x => x > c);
-      return `<div class="sb${L ? ' on' : ''}${nx && nx - c === 1 ? ' near' : ''}" title="${SETS[k][1]}"><span class="sbt"><span class="dot" style="--c:${RES[k].c}"></span>${FAMN[k]}</span><span class="sbn">${c}/${nx || T3[2]}</span><span class="sbb"><span style="width:${Math.min(100, (100 * c) / (nx || T3[2]))}%"></span></span><small>${L ? `Stufe ${L}: ` : ''}${SETS[k][1]}</small><small class="s3${L >= 3 ? ' on' : ''}">★ 9: ${SP3[k][0]}</small></div>`;
-    }).join('') +
-    (S.fac === 'de'
-      ? `<div class="sb${nEl(S.col) >= 2 ? ' on' : ''}"><span class="sbt">Elemente</span><span class="sbn">${nEl(S.col)}/4</span><span class="sbb"><span style="width:${25 * nEl(S.col)}%"></span></span><small>2: Wesen +3 LP · 4: +1 Angriff</small></div>`
-      : '')
-  );
+  return `<span class="rcs">${rows.join('') || '<span class="rc"><i>kein Rezept für dein Volk</i></span>'}</span>${itl}${gq}${opp}`;
 }
 /* Kurzbeschreibung einer Karte für die Routenwahl */
 const MSUM = {
@@ -21519,6 +21989,9 @@ function renderStatus() {
   $('status').innerHTML = st;
   $('mpB').innerHTML = mpBar();
   $('fbar').innerHTML = S.phase === 'build' && S.step === 'deploy' ? fieldBar() : '';
+  $('cmdb').innerHTML = S.phase === 'build' && S.step === 'deploy' ? cmdBar() : '';
+  $('stratM').innerHTML = S.stratM && S.phase === 'build' && S.step === 'deploy' ? stratModal() : '';
+  $('stratM').classList.toggle('on', !!(S.stratM && S.phase === 'build' && S.step === 'deploy'));
   $('rep').innerHTML = S.showRep && S.phase === 'result' ? repPage() : '';
   $('rep').classList.toggle('on', !!(S.showRep && S.phase === 'result'));
   $('facP').innerHTML =
@@ -21614,11 +22087,11 @@ function actButtons(B, su) {
         !S.enemy
           ? btn('x', S.opp && S.opp.human ? 'Gegner stellt selbst auf' : 'Gegner nach dem Draft', true)
           : !hasRecon()
-            ? btn('x', 'Gegner im Nebel (Kundschafter)', true)
+            ? btn('x', TROSS.on ? 'Gegner im Nebel (Aufklärung fehlt)' : 'Gegner im Nebel', true)
             : btn('prev', S.prev ? 'Gegner verbergen' : 'Gegner zeigen', false, S.prev ? 'on' : '')
       );
     if (S.step === 'draft') {
-      if (S.picks > 0) b.push(btn('autoD', 'Rest automatisch wählen', false, 'main'));
+      if (S.picks > 0 && TESTB) b.push(btn('autoD', 'Rest automatisch wählen · Test', false, 'main'));
     } else if (S.step === 'build') {
       b.push(
         btn('go', 'Weiter: Aufstellen', false, 'main').replace('data-a="go"', 'data-a="go" data-v="deploy"')
@@ -21629,25 +22102,14 @@ function actButtons(B, su) {
           `<div class="obar"><span class="oname">${uname(su.t, su.el)}${su.ch ? ' · ' + CHR[su.ch.c].n : ''}${su.pos ? '' : ' (Reserve)'}</span>${ordUI(su).h}${su.pos ? btn('reserve', 'In Reserve') : ''}</div><p class="odesc">${ordUI(su).d}</p>`
         );
       else {
-        b.push(btn('autoP', 'Automatisch aufstellen'), btn('allRes', 'Alle in Reserve'), silverInfo());
-        const gl = genOnField(),
-          hc = gl > 0,
-          cur = STRAT[S.form];
-        b.push(
-          `<div class="obar"><span class="oname">Strategie des Generals</span>${Object.entries(STRAT)
-            .map(
-              ([k, f]) =>
-                `<button class="btn ob2 ib${S.form === k ? ' on' : ''}" data-a="form" data-v="${k}"${f.lv <= gl ? '' : ' disabled'} title="${f.d}">${ico(f.ic)}${f.n}${f.lv > gl ? ` <small>St. ${f.lv}</small>` : ''}</button>`
-            )
-            .join(
-              ''
-            )}</div><p class="odesc">${hc ? (cur ? `<b>${cur.n}</b> (Vorbild: ${cur.hist}) – ${cur.d}` : 'Keine gewählt: Schlachtreihe.') : genRes() ? genResTxt() : `Ohne ${genName(S.fac)} keine Strategie.`}</p>`
-        );
+        b.push(...(TESTB ? [btn('autoP', 'Automatisch aufstellen · Test')] : []), btn('allRes', 'Alle in Reserve'), trossHTML(fieldMeta()));
+        /* Strategie des Generals: Befehlsleiste über der Karte (cmdBar) und Fenster (stratModal) */
       }
       pv();
-      /* Wetterkunde (Feldlager-Bonus): einmal je Schlacht neues Wetter */
-      if (fieldMeta().weather && !S.wxUsed)
-        b.push(btn('wx', `Wetterkunde: neues Wetter (jetzt ${WX[S.wx].n})`));
+      /* Wetterkunde (Tross): je Stufe einmal je Schlacht neues Wetter – nicht im Mehrspieler, dort legt der Server
+         das Wetter für beide Seiten fest */
+      const wxN = S.mp ? 0 : trossLv(fieldMeta(), 'weather') - (S.wxUsed || 0);
+      if (wxN > 0) b.push(btn('wx', `Wetterkunde: neues Wetter (jetzt ${WX[S.wx].n}${wxN > 1 ? `, noch ${wxN}-mal` : ''})`));
       b.push(
         btn('go', 'Zurück: Bauen').replace('data-a="go"', 'data-a="go" data-v="build"'),
         btn('fight', 'Kampf starten', false, 'main')
@@ -21696,13 +22158,25 @@ function renderActs(b, su) {
   setHTML($('navb'), nv.join(''));
   $('navb').classList.toggle('stack', S.phase === 'route');
 }
+/* Tross beim Aufstellen: aktive Heeresvorteile mit Stufe, Wirkung und Weg zur nächsten Stufe */
+function trossHTML(M) {
+  if (!TROSS.on) return '';
+  const rows = Object.keys(META)
+    .filter(k => trossN(M, k))
+    .map(k => {
+      const n = trossN(M, k),
+        lv = trossLv(M, k),
+        nx = TROSS_LV[lv];
+      return `<div class="trs l${lv}">${ico(META[k].ic)}<span><b>${META[k].n} ${'I'.repeat(lv)}</b> ${META[k].t[lv - 1]} <small>– ${META[k].d}</small></span><small class="trn">${nx ? `${n}/${nx} → ${'I'.repeat(lv + 1)}` : 'voll'}</small></div>`;
+    });
+  return `<div class="tross"><p><b>Tross</b> – Vorteile deiner aufgestellten Regimenter. Gleiche sammeln sich: ${TROSS_LV.join(' / ')} Regimenter = Stufe I / II / III.</p>${rows.join('') || '<p class="note">Noch kein Vorteil – stell Regimenter auf.</p>'}</div>`;
+}
 /* Gewählte Einheit (eigene oder gegnerische) und Gegner-Vorschau */
 function renderSel(B, su, se) {
   $('selinfo').innerHTML = su ? selCard(su, 0) : se ? selCard(se, 1) : '';
-  $('enemyP').hidden = !(B && S.enemy && hasSpy());
-  $('esets').textContent = S.opp ? 'Sammelboni: ' + bonusTxt(S.opp.col) : '';
+  $('enemyP').hidden = !(B && S.enemy && fullView());
   $('ename').textContent = S.ename || '';
-  if (B && S.prev && S.enemy && hasSpy())
+  if (B && S.prev && S.enemy && fullView())
     $('enemy').innerHTML = S.enemy
       .map(
         u =>
@@ -21710,7 +22184,7 @@ function renderSel(B, su, se) {
       )
       .join('');
 }
-/* Draft: Pack-Zähler, Kartenvorschau, Sammelboni-Leiste, Lesezeichen, Pack, Sammelboni */
+/* Draft: Pack-Zähler, Kartenvorschau, Lesezeichen, Pack */
 function renderDraft(B) {
   $('picks').textContent =
     B && S.picks > 0
@@ -21730,7 +22204,6 @@ function renderDraft(B) {
     if (M)
       mt.innerHTML = `<div class="mapt-h"><b>${esc(M.n)}</b><span>${BION[M.bio || 'gras']}${M.asym ? ' · ungleiche Seiten' : ''}${isLat(S.map) ? ' · Aufstellung seitlich' : ''} · ${WX[S.wx] ? WX[S.wx].n : ''}</span></div><p>${esc(M.d || '')}</p>`;
   }
-  $('dsb').innerHTML = S.fac ? sbStrip() : '';
   /* Lesezeichen aus dem Einheitenbaum: was fehlt noch? Passende Steine im Pack werden markiert */
   const want = new Set(markNeeds().flatMap(x => Object.keys(x.miss)));
   $('marks').innerHTML = marksHTML();
@@ -21740,24 +22213,13 @@ function renderDraft(B) {
       ? S.booster
           .map(
             (it, i) =>
-              `<button class="pki${S.pend === i ? ' sel' : ''}${S.dinf === i ? ' open' : ''}${!B || !canTake(it) ? ' dim' : ''}${it.type === 'st' && want.has(it.k) ? ' want' : ''}" data-a="boost" data-v="${i}">${it.type === 'st' && want.has(it.k) ? '<span class="wantm" title="fehlt einer gemerkten Einheit">🔖</span>' : ''}<span class="pic">${itemSVG(it)}</span><span><strong>${itName(it)}</strong>${pkShort(it)}<span class="pinf" data-a="dinf" data-v="${i}">${S.dinf === i ? '× weniger' : 'ⓘ mehr'}</span>${S.dinf === i ? hint(it) : ''}</span></button>`
+              `<button class="pki${S.pend === i ? ' sel' : ''}${S.dinf === i ? ' open' : ''}${!B || !canTake(it) ? ' dim' : ''}${it.type === 'st' && want.has(it.k) ? ' want' : ''}${it.type === 'st' && ESR.includes(it.k) ? ' rare' : ''}" data-a="boost" data-v="${i}">${it.type === 'st' && ESR.includes(it.k) ? '<span class="rarem">✦ selten</span>' : ''}${it.type === 'st' && want.has(it.k) ? '<span class="wantm" title="fehlt einer gemerkten Einheit">🔖</span>' : ''}<span class="pic">${itemSVG(it)}</span><span><strong>${itName(it)}</strong>${pkShort(it)}<span class="pinf" data-a="dinf" data-v="${i}">${S.dinf === i ? '× weniger' : 'ⓘ mehr'}</span>${S.dinf === i ? hint(it) : ''}</span></button>`
           )
           .join('')
       : S.mp && S.picks > 0
         ? `<p class="note mpw" style="grid-column:1/-1;margin:0">⏳ Warte auf das nächste Pack – es kommt, sobald ${esc(S.mp.from || 'der Nachbar')} gewählt hat.</p>`
         : `<p class="note" style="grid-column:1/-1;margin:0">Nächster Draft vor Schlacht ${S.round + (isDraftR(S.round) ? 2 : 1)}.</p>`) +
     (S.picks > 0 && S.ai && S.ai.length ? foesHTML() : '');
-  $('coll').innerHTML =
-    `<b>Sammelboni</b> <span class="note">– jeder gedraftete Stein zählt, auch verbaute. Stufen bei 3/6/9.</span><div class="setl">${RK.map(
-      k => {
-        const c = S.col[k] || 0,
-          L = lvl(S.col, k),
-          T3 = TH(k);
-        return `<div class="${L ? 'on' : ''}"><span class="dot" style="--c:${RES[k].c}"></span><b>${SETS[k][0]}</b> <span>${RES[k].n} ${c}/${T3.find(x => x > c) || T3[2]}</span><small>${SETS[k][1]} je Stufe · Stufe ${L}</small><small class="s3${L >= 3 ? ' on' : ''}">★ Stufe 3: ${SP3[k][0]} – ${SP3[k][1]}</small></div>`;
-      }
-    ).join(
-      ''
-    )}${S.fac !== 'de' ? '' : `<div class="${nEl(S.col) >= 2 ? 'on' : ''}"><b>Elementarbund</b> <span>${nEl(S.col)}/${ESK.length} Elemente</span><small>2 Elemente: Wesen +3 LP · 4 Elemente: zusätzlich +1 Angriff</small></div>`}</div>`;
 }
 /* Lager: Rohstoffe und Steine (ohne Gegenstände) */
 function renderStash(B) {
@@ -21920,7 +22382,7 @@ function render0() {
     : '<p class="note">Noch keine Einheiten. Wähle zwei Lagersteine und baue eine.</p>';
 }
 
-/* Gegner im Draft: alle Heere mit Volk, Bilanz, Schwerpunkt, Sammelboni – ab dem zweiten Pack eine Einschätzung,
+/* Gegner im Draft: alle Heere mit Volk, Bilanz, Schwerpunkt – ab dem zweiten Pack eine Einschätzung,
    was sie aus ihren bisher gezogenen Steinen bauen könnten (nur aus dem, was sie gezogen haben, nicht aus ihrem Lager) */
 function foeGuess(a) {
   const R = RECF[a.fac] || {},
@@ -21952,7 +22414,7 @@ function foesHTML() {
           g = known ? foeGuess(a) : null;
         return `<div class="foe${next ? ' next' : ''}"><div class="foeh"><b>${esc(a.n)}</b> <span class="tag">${a.fac ? FAC[a.fac].n : '?'}</span>${next ? ' <span class="tag nx">nächster Gegner</span>' : ''}<span class="foer">${t.w}:${t.l}</span></div>${
           known
-            ? `<p>Sammelt ${a.plan ? '<b>' + RES[a.plan].n + '</b>' : 'noch ohne Schwerpunkt'} · Sammelboni: ${bonusTxt(a.col)}${g.el || g.rare ? ` · Element-Steine: ${g.el}${g.rare ? `, davon <b>${g.rare} selten</b>` : ''}` : ''}</p>` +
+            ? `<p>Sammelt ${a.plan ? '<b>' + RES[a.plan].n + '</b>' : 'noch ohne Schwerpunkt'}${g.el || g.rare ? ` · Element-Steine: ${g.el}${g.rare ? `, davon <b>${g.rare} selten</b>` : ''}` : ''}</p>` +
               (early
                 ? '<p class="note">Einschätzung nach dem ersten Pack.</p>'
                 : `<p>Könnte bauen: ${g.now.length ? g.now.map(x => '<b>' + U[x].n + '</b>').join(', ') : 'noch nichts Klares'}${g.later.length ? ` · später: ${g.later.map(x => U[x].n).join(', ')}` : ''}${g.lean ? ` · Tendenz: ${g.lean}` : ''}</p>`) +
@@ -22084,7 +22546,7 @@ function enchPanel() {
     `<h3>Alchemie</h3><p class="note">Setze ein bis drei Steine in die Fassungen und kombiniere sie: Element-Steine, aber auch Kristall, Arkan, Kräuter, Silber und Stein – die ergeben Ausrüstung. Was dabei entsteht, steht nirgends – probieren geht über Studieren.</p>` +
     (el.length || S.alcOut
       ? `<div class="eslots">${slots}</div><div class="cbt"><button class="btn pri" data-a="alcCombine"${n ? '' : ' disabled'}>Kombinieren</button></div>${alcOutHTML()}${chips ? `<div class="echips">${chips}</div>` : ''}`
-      : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft, die seltenen nur ganz selten.</p>') +
+      : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (✦, goldener Ring) etwa einmal je vier bis fünf Drafts.</p>') +
     `<h3>Ausgerüstet</h3>` +
     (its || '<p class="note">Noch kein Regiment trägt einen Gegenstand aus der Alchemie.</p>')
   );
@@ -22301,7 +22763,7 @@ function rulesHTML() {
       'guete',
       'Rohstoffe und Güte',
       ul([
-        `Jeder Rohstoff hat Güteklassen 1–9. Die ersten drei haben Namen (z. B. Bronze – Eisen – Stahl), ab 4 heißt er z. B. „Erz 5“. Kristall, Arkan, Kräuter, Silber und Stein kommen selten schon in Güte 4–6 aus dem Draft und haben dort eigene Namen (z. B. Silber: Mithril, Adamant, Orichalkum).`,
+        `Jeder Rohstoff hat Güteklassen 1–9. Die ersten drei haben Namen (z. B. Bronze – Eisen – Stahl), ab 4 heißt er z. B. „Erz 5“. Kristall, Arkan, Kräuter, Silber und Stein kommen im Draft manchmal schon in Güte 4–6 (etwa jeder zehnte; im Schnitt sieht man einen je Draft) und haben dort eigene Namen (z. B. Silber: Mithril, Adamant, Orichalkum).`,
         `<b>Was bessere Steine bewirken:</b> Eine gebaute Einheit bekommt die Güte <b>Stein A + Stein B − 2</b> (höchstens 10). Jeder Gütepunkt: +8 % LP; je 2 Punkte +1 Angriff; ab 4 Punkten +1 Rüstung.`,
         `Charaktere aus besseren Steinen bekommen Güte.`,
         `<b>Veredeln:</b> Zwei Steine derselben Sorte werden zu einem besseren: Güte A + Güte B (z. B. Stahl 3 + Eisen 2 = Erz 5), bis Güte 9.`
@@ -22315,20 +22777,6 @@ function rulesHTML() {
               ? `Güte ${q + 1} + Güte 1`
               : `Güte ${Math.ceil((q + 2) / 2)} + Güte ${Math.floor((q + 2) / 2)}`
           ])
-        )
-    ) +
-    sec(
-      'sammel',
-      'Sammelboni',
-      ul([
-        `Jeder gedraftete Stein zählt für seine Sorte. 3 / 6 / 9 Steine = Stufe 1 / 2 / 3; der Bonus gilt je Stufe. Stufe 3 gibt zusätzlich eine besondere Wirkung (★).`,
-        `<b>Wachtürme</b> (Stein) und <b>Arkane Augen</b> (Arkan) stellst du beim Aufstellen selbst auf: antippen und an die gewünschte Stelle ziehen oder tippen. Türme nur in deinem Aufstellungsstreifen, Augen überall. Türme schießen 35 weit, zählen aber nicht zum Heer.`,
-        `<b>Silberschatz</b>: I Späher – du siehst das gegnerische Heer vor der Schlacht · II Söldner – ein fremdes Grundregiment kämpft mit · III Bestechung – das schwächste feindliche Regiment desertiert. Gilt genauso für die KI-Heere.`,
-        `<b>Elementarbund:</b> ab 2 verschiedenen Element-Steinen Wesen +3 LP, ab 4 zusätzlich +1 Angriff.`
-      ]) +
-        tbl(
-          ['Rohstoff', 'Bonus je Stufe', '★ bei 9'],
-          RK.map(k => [FAMN[k], `${SETS[k][0]}: ${SETS[k][1]}`, `${SP3[k][0]}: ${SP3[k][1]}`])
         )
     ) +
     sec(
@@ -22361,7 +22809,9 @@ function rulesHTML() {
         `<b>Seltenheit:</b> Aus einfachen Element-Steinen (${ESK.map(k => RES[k].n).join(', ')}) und Rohstoffen der Güte 1–3 entstehen nur einfache Dinge. Starke Gegenstände, große Wesen und Charaktere brauchen einen seltenen Element-Stein oder einen <b>edlen Rohstoff</b> (Güte 4–6).`,
         `<b>Edle Rohstoffe</b> zählen als eigene Zutat mit eigenen Rezepten: ${GQ6.map(k => `${RES[k].n}: ${GRN[k].slice(3, 6).join(', ')}`).join(' · ')}. Edelmetall-Ausrüstung heißt nach dem besten Silber der Mischung (Mithril, Adamant, Orichalkum).`,
         `<b>Güte des Ergebnisses:</b> 1 + Summe der Zutaten (einfacher Stein 1, seltener Stein 2, Rohstoff Güte 1–3: 1, Güte 4–5: 2, Güte 6: 3), zwischen 2 und 6. Ein Stein → 2, zwei → 3, drei → 4, mit seltenen bis 6. Wesen und Charaktere werden ab Güte 5 stärker.`,
-        `Ohne Rezept: Element-Steine allein ergeben einen einfachen Talisman (Summe der Stein-Boni), mit Rohstoff einen einfachen Gegenstand nach dem häufigsten Rohstoff.`
+        `<b>Seltene Steine</b> ergeben immer etwas Besonderes: Ohne eigenes Rezept wird eine Mischung mit einem seltenen Element-Stein zur Reliquie seines Elements – Waffen, Harnische oder Standarten mit einer Kraft des Elements (z. B. Blitz: Blitzkette, Betäuben oder Eile; Tod: Seelenraub, Letzter Atem oder Hetzjagd). Auch Ausrüstung aus Rohstoffen bekommt mit einem seltenen Stein dessen Kraft dazu.`,
+        `Ohne Rezept und ohne seltenen Stein: Element-Steine allein ergeben einen einfachen Talisman (Summe der Stein-Boni), mit Rohstoff einen einfachen Gegenstand nach dem häufigsten Rohstoff.`,
+        `Waffen und Rüstungen der Regimenter heißen in der Mehrzahl (ein ganzes Regiment trägt sie): Diamantklingen, Mithril-Kettenhemden …`
       ])
     ) +
     sec(
@@ -22403,6 +22853,7 @@ function rulesHTML() {
       'Aufstellen und Strategie',
       ul([
         `Aufstellen im hellen Streifen vor deinem Lager: Regiment antippen und Stelle antippen oder hinziehen. Charaktere und Gegenstände unter der Karte auf ein Regiment ziehen (ein Gegenstand kommt auf seinen Platz).`,
+        `<b>Aufklärer</b> (steht auf der Einheitenkarte – vor allem leichte Reiterei) dürfen ${SCOUT_Y} Schritt weiter vorn stehen, im Vorfeld bis zur gepunkteten Linie „Aufklärer“. So besetzen sie früh einen Hügel, Wald oder eine Furt.`,
         `<b>Formationen</b> stehen fest im Profil jeder Einheit: ${Object.keys(FM).map(k => `<b>${FM[k].n}</b> – ${FM[k].d}`).join(' ')}`,
         `<b>Strategie des Generals</b> (statt Befehlen an einzelne Regimenter; der General braucht die angegebene Stufe): ${Object.values(
           STRAT
@@ -22411,6 +22862,21 @@ function rulesHTML() {
           .join(' ')}`
       ])
     ) +
+    (!TROSS.on
+      ? ''
+      : sec(
+      'tross',
+      'Tross',
+      ul([
+        `Jedes Regiment bringt einen <b>Tross-Vorteil</b> fürs ganze Heer mit (steht auf seiner Karte). Er zählt nur, solange das Regiment <b>aufgestellt</b> ist – nicht in der Reserve.`,
+        `Gleiche Vorteile sammeln sich: <b>${TROSS_LV.join(' / ')} Regimenter</b> mit demselben Vorteil geben <b>Stufe I / II / III</b>. Beim Aufstellen zeigt die Tross-Liste alle aktiven Vorteile, ihre Stufe und wie viele Regimenter zur nächsten fehlen.`,
+        `Kombinierte Einheiten bringen die Vorteile beider Eltern mit. Die KI-Heere nutzen den Tross genauso.`
+      ]) +
+        tbl(
+          ['Vorteil', 'Wirkung', 'I', 'II', 'III'],
+          Object.values(META).map(m => [m.n, m.d, ...m.t])
+        )
+    )) +
     sec(
       'schlacht',
       'Schlacht',
@@ -22419,7 +22885,7 @@ function rulesHTML() {
         `<b>Bewegung:</b> Regimenter laufen auf den nächsten Feind zu, den ihre Seite sieht; das feindliche Lager kennen sie erst, wenn jemand es gesehen hat (sonst rücken sie vor). Zu tiefes Wasser umgehen sie über Furten; im Wasser und auf Umwegen ziehen sie sich zur Marschkolonne zusammen.`,
         `<b>Disziplin</b> (1–10) bestimmt, wie schnell ein Regiment schwenkt und umformt. Große Wendungen erzwingen ein Umformen (bis 5 s), Drehen auf der Stelle ist besonders langsam.`,
         `<b>Sicht:</b> ein Kegel nach vorn (90°) mit der Sichtweite des Regiments, dazu 8 Schritt rundum; das Lager sieht rundum. Wald verbirgt (Schattenläufer bis auf 3 Schritt), Dunkelheit verbirgt bis auf 15 Schritt, Hügel verdecken, was dahinter liegt, und erhöhen die eigene Sicht.`,
-        `<b>Munition:</b> Bogen und Armbrust 28 Schuss, Büchsen, Kanonen und Plänkler 20, Geschütze 18 je Schlacht (Salven zählen als ein Schuss). Danach kämpfen Schützen im Nahkampf; reine Fernkämpfer ziehen sich zum Lager zurück. Türme haben unbegrenzt.`,
+        `<b>Munition:</b> Bogen und Armbrust 28 Schuss, Büchsen, Kanonen und Plänkler 20, Geschütze 18 je Schlacht (Salven zählen als ein Schuss). Danach kämpfen Schützen im Nahkampf; reine Fernkämpfer ziehen sich zum Lager zurück.`,
         `<b>Befehle:</b> Sobald neue Feinde sichtbar werden, verteilt der General Aufgaben nach Rolle: Linie bindet die feindliche Linie, Speere stellen sich der Reiterei, Reiterei jagt Schützen und Gerät oder greift in die Flanke (nie frontal in Speere), Schützen halten Feuerstellung, Gerät bleibt zurück, Plänkler gehen auf feindliche Schützen. Höchstens zwei Regimenter auf dasselbe Ziel. Befehle erreichen nur Regimenter im Befehlsradius: General 30, Held 20, Unteroffizier 15 Schritt (+5 je Stufe); ein Regiment mit eigenem Charakter ist immer in Befehlsweite. Ein General ohne Regiment führt vom Lager aus.`,
         `<b>Ohne Befehl</b> (kein General oder außer Reichweite) handelt ein Regiment selbst: Es wählt nur alle 2,5 s ein Ziel, meist den nächsten sichtbaren Feind, und marschiert 12 % langsamer. Wie der General die Aufgaben verteilt, bestimmt seine Strategie.`,
         `<b>Eigenständige Taktik:</b> Regimenter warten nicht im Beschuss. Wer von Schützen getroffen wird und keinen Nahkämpfer vor sich hat, stürmt auf die Schützen los – auch Leibwachen und Hügelhalter (nur „Halten“ bleibt stehen). Ist der Gegner im Fernkampf deutlich stärker (×1,3), geben die Leibwachen das Lager frei und die Nahkämpfer suchen gezielt die Schützen.`,
@@ -22433,7 +22899,7 @@ function rulesHTML() {
       'moral',
       'Moral und Mut',
       ul([
-        `<b>Armee-Moral</b> startet bei 100 (Versorgung +25, Zuversicht +10, Schlachtreihe +10, Raubzug +10, Gewaltmarsch −25). Jedes gefallene Regiment kostet 72 geteilt durch die Armeegröße (mit Drill ein Drittel weniger), jede Flucht drei Viertel davon, jedes Sammeln gibt die Hälfte zurück. Unter 50: −1 Angriff, unter 25: −2 und kein Vorrücken (außer „Lager stürmen“). Bei 0 bricht die Armee – Niederlage. Mit höchstens 2 Einheiten: Todesboden, +2 Angriff ohne Moralabzug.`,
+        `<b>Armee-Moral</b> startet bei 100 (Versorgung +25, ${TROSS.on ? 'Zuversicht +5 je Stufe, ' : ''}Schlachtreihe +10, Raubzug +10, Gewaltmarsch −25). Jedes gefallene Regiment kostet 72 geteilt durch die Armeegröße ${TROSS.on ? '(mit Drill je Stufe 20 / 33 / 45 % weniger)' : ''}, jede Flucht drei Viertel davon, jedes Sammeln gibt die Hälfte zurück. Unter 50: −1 Angriff, unter 25: −2 und kein Vorrücken (außer „Lager stürmen“). Bei 0 bricht die Armee – Niederlage. Mit höchstens 2 Einheiten: Todesboden, +2 Angriff ohne Moralabzug.`,
         `<b>Mutprobe:</b> 2W6 gegen Standhaftigkeit (8 + Stufe − 1, +1 mit Sternen, + Rang des Charakters, +2 mit Furchtlos ★). Ausgelöst durch mehr als ein Fünftel LP-Verlust in 2 s, Treffer in Flanke oder Rücken, Furcht, Schlachtruf, Sturmangriff eines dichteren Gegners – und wenn ein Regiment allein (keine Verbündeten in 15 Schritt) einem Feind nahe kommt.`,
         `Abzüge: unter halben LP −1, unter einem Viertel −3, Flanke/Furcht/Sturmangriff −1, Rücken −2, allein −1, Armee-Moral unter 50 −1, unter 25 −3. Boni: Hügel +1, General oder Kriegsbanner in 15 Schritt +1.`,
         `<b>Flucht:</b> Wer höher würfelt, flieht, kämpft nicht und nimmt doppelten Schaden. Ohne Feind in der Nähe versucht er alle 2 s, sich zu sammeln. Wesen, Unerschütterliche und Rasende fliehen nie. Einzelkämpfer, Wesen, Kolosse und Plänkler sind nie „allein“.`
@@ -22617,7 +23083,7 @@ function bsRow(o, sel, byId) {
   const P = U[o.t],
     p = o.max ? o.hp / o.max : 0,
     [an, ac] = bsDoing(o, byId),
-    men = o.sg || P.twr ? `${Math.max(0, Math.ceil(o.hp))} LP` : `${o.n}/${o.n0} Mann`,
+    men = o.sg ? `${Math.max(0, Math.ceil(o.hp))} LP` : `${o.n}/${o.n0} Mann`,
     mg = (o.en || '') + (o.bn || '') + (o.rl && EL[o.rl.slice(2, 3)] ? o.rl.slice(2, 3) : ''),
     dots =
       [...new Set(mg)]
@@ -22664,8 +23130,8 @@ function bsLog(fi) {
 
 /* Kopf einer Seite: Moral, Gesamtstärke, Regimenter */
 function bsHead(s, fr, f0, name) {
-  const cur = fr.us.filter(o => o.side === s && !U[o.t].twr),
-    st0 = f0.us.filter(o => o.side === s && !U[o.t].twr),
+  const cur = fr.us.filter(o => o.side === s),
+    st0 = f0.us.filter(o => o.side === s),
     hp = cur.reduce((a, o) => a + o.hp, 0),
     hp0 = st0.reduce((a, o) => a + o.max, 0) || 1,
     m = fr.mor[s],
@@ -24290,6 +24756,9 @@ function gfxModels(o, deg, ms, seen) {
     m.sz = sz;
     m.big = big;
     m.ghost = !!o.ghost;
+    /* Spuren (38-gfx-tracks): nur ein Teil der Modelle, Feuerwesen hinterlassen Brandspuren */
+    if (m.tk === undefined) m.tk = Math.random() < TRK.per / n ? trkKind(o.t, o.ghost) : null;
+    m.tf = /f/.test(U[o.t].el || '');
     m.side = side;
     m.w = w;
     m.ac = o.ac || 'h';
@@ -24395,6 +24864,7 @@ function guTick() {
     if (!calm) m.ph += step * (m.big ? 1.6 : 3.2);
     /* Reiter und Tiere wirbeln beim Laufen Staub auf */
     if (m.big && step > 0.05) gfxStepDust(m.x, m.y, m.sz);
+    if (moving && m.tk) gfxTrack(m, dx, dy, step);
     /* Flucht: Blick in Laufrichtung statt zum Feind */
     let rot = m.r;
     if (m.fl && moving) m.hd = Math.atan2(dy, dx) + Math.PI / 2;
@@ -24837,7 +25307,7 @@ const GM_ART = {
     g.shadowBlur = 0;
   }
 };
-/* Gestalt eines Einzelmodells (Wachtürme und Unbekanntes: Golem) */
+/* Gestalt eines Einzelmodells (Unbekanntes: Golem) */
 const gmArch = t => (GM_ART[U[t].ic] ? U[t].ic : U[t].cls === 'fly' ? 'wing' : 'golem');
 /* Elementfarbe: aus dem Element des Modells, sonst aus dem Rezeptschlüssel des Wesens */
 function gmColor(o) {
@@ -25741,12 +26211,33 @@ document.addEventListener('click', e => {
     detach: () => detach(+v),
     equipC: () => equipC(+v),
     refine,
-    form: () => setForm(v),
-    go: () => goStep(v),
-    autoD: () => {
-      autoDraft();
+    form: () => {
+      setForm(v);
+      if (S.form === v) S.stratM = false;
     },
-    autoP: autoPlace,
+    stratM: () => (S.stratM = !S.stratM),
+    /* General steht in der Reserve: sein Regiment auswählen, dann auf den Streifen tippen */
+    genUp: () => {
+      const u = bench().find(x => x.ch && CHR[x.ch.c] && CHR[x.ch.c].gen);
+      if (!u) return;
+      S.selC = null;
+      S.selU = [u.uid];
+      S.msg = `Tippe eine Stelle im hellen Streifen, um ${uname(u.t, u.el)} samt ${genName(S.fac)} aufzustellen.`;
+    },
+    go: () => goStep(v),
+    /* Abkürzungen nur im Test-Build – Draft und Aufstellung sind das Spiel */
+    autoD: () => TESTB && autoDraft(),
+    autoP: () => TESTB && autoPlace(),
+    /* freie Plätze: stärkstes Regiment der Reserve auswählen, dann in den Streifen tippen */
+    resPick: () => {
+      const u = bench()
+        .filter(x => !isK(x))
+        .sort((a, b) => U[b.t].val * b.s - U[a.t].val * a.s)[0];
+      if (!u) return;
+      S.selC = null;
+      S.selU = [u.uid];
+      S.msg = `Tippe eine Stelle im hellen Streifen, um ${uname(u.t, u.el)} aufzustellen – oder wähle unten ein anderes Regiment.`;
+    },
     allRes,
     abt: () => {
       ABS = !ABS;
@@ -25783,9 +26274,9 @@ document.addEventListener('click', e => {
     prev,
     equipA,
     wx: () => {
-      if (fieldMeta().weather && !S.wxUsed) {
+      if (!S.mp && trossLv(fieldMeta(), 'weather') > (S.wxUsed || 0)) {
         S.wx = rollWx();
-        S.wxUsed = true;
+        S.wxUsed = (S.wxUsed || 0) + 1;
         S.msg = `Wetterkunde: neues Wetter ${WX[S.wx].n} – ${WX[S.wx].d}.`;
       }
     },
@@ -25962,7 +26453,7 @@ const TUTC = [
         h: 'Seltene Steine',
         el: '#booster',
         t: () =>
-          'Selten liegen <b>seltene Element-Steine</b> (Licht, Blitz, Leben …) oder <b>edle Rohstoffe</b> im Pack – Kristall, Arkan, Kräuter, Silber oder Stein der Güte 4–6, etwa Mithril. Greif zu: Nur mit ihnen entstehen in der Alchemie starke Dinge.'
+          'Manchmal liegen <b>edle Rohstoffe</b> im Pack – Kristall, Arkan, Kräuter, Silber oder Stein der Güte 4–6, etwa Mithril –, sehr selten ein <b>seltener Element-Stein</b> (Licht, Blitz, Leben …). Greif zu: Nur mit ihnen entstehen in der Alchemie starke Dinge.'
       },
       {
         h: 'Einheitenbaum',
@@ -25971,15 +26462,10 @@ const TUTC = [
           'Der Baum zeigt alle Einheiten deines Volkes und welche Steine sie brauchen. Mit <b>🔖</b> merkst du dir ein Ziel – passende Steine im Pack werden dann markiert.'
       },
       {
-        h: 'Sammelboni',
-        el: '#draftP .sbd',
-        t: () => 'Sammelst du <b>3 / 6 / 9</b> gleiche Rohstoffe, bekommst du einen Bonus der Stufe 1 / 2 / 3.'
-      },
-      {
         h: 'Schlachtfeld und Gegner',
         el: '#mapT',
         t: () =>
-          'Oben steht, wo die nächste Schlacht stattfindet. Darunter siehst du die Gegner im Überblick. Keine Lust zu wählen? <b>„Rest automatisch wählen“</b> übernimmt den Draft.'
+          'Oben steht, wo die nächste Schlacht stattfindet. Darunter siehst du die Gegner im Überblick.'
       }
     ]
   },
@@ -26093,7 +26579,7 @@ const TUTC = [
         h: 'Aufstellen',
         el: '#fbar',
         t: () =>
-          `In dieser Schlacht dürfen <b>${cap()} Regimenter</b> aufs Feld, in jeder weiteren eines mehr (höchstens 10). Tippe ein Regiment in der Leiste an und dann eine Stelle im hellen Streifen – oder zieh es hinein.`
+          `In dieser Schlacht dürfen <b>${cap()} Regimenter</b> aufs Feld, in jeder weiteren eines mehr (höchstens 10). Tippe ein Regiment in der Leiste an und dann eine Stelle im hellen Streifen – oder zieh es hinein. <b>Aufklärer</b> dürfen ein Stück weiter vor, bis zur gepunkteten Linie.`
       },
       {
         h: 'Das Gelände',
@@ -26103,10 +26589,20 @@ const TUTC = [
       },
       {
         h: 'Strategie',
-        el: '#acts',
+        el: '#cmdb',
         t: () =>
-          '<b>„Automatisch aufstellen“</b> hilft beim Anfang. Steht ein General auf dem Feld, wählst du hier die <b>Strategie</b> deines Heeres; ohne ihn handelt jedes Regiment für sich.'
+          'Die Leiste über der Karte zeigt, was vor dem Kampf noch offen ist – leuchtende Knöpfe brauchen dich. Steht ein General auf dem Feld, wählst du dort die <b>Strategie</b> deines Heeres; ohne ihn handelt jedes Regiment für sich.'
       },
+      ...(TROSS.on
+        ? [
+      {
+        h: 'Tross',
+        el: '#acts .tross',
+        t: () =>
+          'Jedes aufgestellte Regiment bringt einen <b>Vorteil fürs ganze Heer</b> mit, etwa Drill oder Aufklärung. <b>1 / 3 / 5</b> Regimenter mit demselben Vorteil geben Stufe I / II / III – so lohnt es sich, ein Heer mit Schwerpunkt zu bauen.'
+      }
+          ]
+        : []),
       {
         h: 'Kampf starten',
         el: '#navb',
@@ -26146,7 +26642,7 @@ const TUTC = [
         h: 'Ergebnis',
         el: '#navb',
         t: () =>
-          'Oben stehen Sieg oder Niederlage und dein <b>Score</b>. Der <b>Schlachtbericht</b> zeigt die Einzelheiten. Mit „Weiter“ geht es zur Rangliste.'
+          'Nach jeder Schlacht öffnet sich das Ergebnis mit Verlusten, Auszeichnungen und der Leistung jedes Regiments. Der Knopf <b>„Schlachtbericht“</b> holt es wieder hervor. Mit „Weiter“ geht es zur Rangliste.'
       }
     ]
   },

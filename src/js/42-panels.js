@@ -5,7 +5,9 @@ const BION = { gras: 'Grasland', winter: 'Winter', wueste: 'Wüste', herbst: 'He
 function abilH(T, u) {
   const L = abilList(T);
   if (u) eqList(u).forEach(([sl, r, q]) => L.push([SLI[sl] + ' ' + RELI[r].n, relDescQ(r, q)]));
-  (T.meta || []).forEach(k => L.push(['Feldlager · ' + META[k].n, META[k].d]));
+  if ((T.meta || []).includes('recon') && !T.king)
+    L.push(['Aufklärer', `darf beim Aufstellen ${SCOUT_Y} Schritt vor dem Streifen stehen (Vorfeld)`]);
+  if (TROSS.on) (T.meta || []).forEach(k => L.push(['Tross · ' + META[k].n, trossTxt(k)]));
   const desc = [T.dx, T.d].filter(Boolean).join(' ');
   if (ABS) return `<div class="abl kurz">${L.map(([n]) => `<b>${n}</b>`).join('') || '<span>—</span>'}</div>`;
   return `<div class="abl">${desc ? `<p class="abd">${desc}</p>` : ''}${L.map(([n, t]) => `<p><b>${n}</b>${t ? ' – ' + t : ''}</p>`).join('') || '<p>—</p>'}</div>`;
@@ -94,6 +96,49 @@ function cfgHTML() {
     v => FAC[v].n
   )}<p class="hint2 one">Die KI-Heere kommen aus den gewählten Völkern; sind es weniger Völker als Heere, kommt ein Volk mehrfach vor.</p></details>`;
 }
+/* Befehlsleiste über der Karte beim Aufstellen: alles, was vor dem Kampf noch zu tun ist, ohne Scrollen.
+   Knöpfe mit Klasse „todo“ leuchten, solange dort etwas offen ist. */
+function cmdBar() {
+  const gl = genOnField(),
+    cur = STRAT[S.form],
+    res = bench(),
+    room = cap() - onboard().length,
+    free = allCh().filter(ch => !chHost(ch)),
+    b = [];
+  /* Strategie: wählen (General da), General aufstellen (in Reserve) oder nicht verfügbar */
+  if (gl)
+    b.push(
+      `<button class="btn cmd${cur ? ' set' : ' todo'}" data-a="stratM">${ico(cur ? cur.ic : 'b-flag')}<span><small>Strategie</small>${cur ? cur.n : 'wählen!'}</span></button>`
+    );
+  else if (genRes())
+    b.push(
+      `<button class="btn cmd todo" data-a="genUp">${ico('b-flag')}<span><small>Strategie</small>${genName(S.fac)} aufstellen</span></button>`
+    );
+  else
+    b.push(
+      `<button class="btn cmd off" data-a="stratM">${ico('b-flag')}<span><small>Strategie</small>ohne ${genName(S.fac)}</span></button>`
+    );
+  if (free.length)
+    b.push(
+      `<button class="btn cmd todo" data-a="chsel" data-v="${free[0].id}">${chSVG(free[0].c)}<span><small>Charaktere</small>${free.length} ohne Regiment</span></button>`
+    );
+  if (res.length && room > 0)
+    b.push(
+      `<button class="btn cmd todo" data-a="resPick">${ico('b-grid')}<span><small>Feld ${onboard().length}/${cap()}</small>${room} ${room > 1 ? 'Plätze' : 'Platz'} frei</span></button>`
+    );
+  return b.join('');
+}
+/* Strategie-Fenster: alle Strategien als Karten, gesperrte mit benötigter Stufe */
+function stratModal() {
+  const gl = genOnField(),
+    cards = Object.entries(STRAT)
+      .map(([k, f]) => {
+        const ok = gl && f.lv <= gl;
+        return `<button class="scard${S.form === k ? ' on' : ''}" data-a="form" data-v="${k}"${ok ? '' : ' disabled'}><span class="sh">${ico(f.ic)}<b>${f.n}</b>${f.lv > 1 ? `<small>Stufe ${f.lv}</small>` : ''}${S.form === k ? '<small class="cur">gewählt</small>' : ''}</span><span class="sd">${f.d}</span><span class="sv">Vorbild: ${f.hist}</span></button>`;
+      })
+      .join('');
+  return `<div class="smin"><div class="reph"><h2>Strategie des Generals</h2><button class="btn sm" data-a="stratM">✕</button></div><p class="note">${gl ? `${genName(S.fac)} (Stufe ${gl}) befiehlt das ganze Heer. Die Wahl stellt die Regimenter passend auf.` : genRes() ? genResTxt() : `Ohne ${genName(S.fac)} keine Strategie – ihn gibt es im Reiter „Charaktere“ beim Bauen.`}</p><div class="scards">${cards}</div></div>`;
+}
 function fieldBar() {
   const res = bench(),
     on = onboard(),
@@ -125,11 +170,11 @@ function fieldBar() {
     (its.length ? sec(`Gegenstände <span>${its.length}</span>`, its.map(ix).join('')) : '')
   );
 }
-/* Schlachtbericht: eigene Seite mit beiden Heeren, Schaden je Einheit, Vernichtungen, Verluste und Fluchten */
+/* Schlachtergebnis: öffnet sich nach jedem Kampf als Fenster – Ausgang, Auszeichnungen, Leistung je Regiment */
 function repPage() {
   const R = S.res;
   if (!R || !R.rep) return '';
-  const out = R.out === 'win' ? 'Sieg' : 'Niederlage',
+  const win = R.out === 'win',
     why =
       R.kd === 1
         ? 'Das gegnerische Lager ist gefallen.'
@@ -140,21 +185,40 @@ function repPage() {
             : R.brk === 0
               ? 'Deine Armee ist gebrochen.'
               : R.timeout
-                ? 'Zeitlimit erreicht.'
+                ? 'Zeitlimit erreicht – entschieden nach verbliebener Kampfkraft.'
                 : 'Ein Heer wurde vernichtet.',
     mx = Math.max(1, ...R.rep.map(r => r.dd)),
-    tab = side => {
-      const L = R.rep.filter(r => r.side === side).sort((a, b) => b.dd - a.dd),
-        sum = k => L.reduce((s, r) => s + r[k], 0);
+    mine = R.rep.filter(r => r.side === 0),
+    foe = R.rep.filter(r => r.side === 1),
+    /* Verluste einer Seite: Mann (ohne Einzelkämpfer) und vernichtete Regimenter */
+    loss = L => {
+      const n0 = L.reduce((s, r) => s + (r.sg ? 0 : r.n0), 0),
+        n = L.reduce((s, r) => s + (r.sg ? 0 : r.n), 0);
+      return { m: n0 - n, n0, d: L.filter(r => !r.alive).length, k: L.length };
+    },
+    lm = loss(mine),
+    lf = loss(foe),
+    nm = r => U[r.t].n,
+    ic = (r, side) => `<span class="ti">${tokSVG(r.t, side, r.st, r.el)}</span>`,
+    top = (L, f) => L.slice().sort((a, b) => f(b) - f(a))[0],
+    /* Auszeichnungen: wer hat am meisten ausgeteilt, vernichtet, eingesteckt */
+    aw = [
+      ['Schlachtentscheider', top(mine, r => r.dd), r => `${r.dd} Schaden`],
+      ['Vernichter', top(mine, r => r.kl * 1000 + r.dd), r => (r.kl ? `${r.kl} Regiment${r.kl > 1 ? 'er' : ''} vernichtet` : '')],
+      ['Fels in der Brandung', top(mine.filter(r => r.alive), r => r.dt), r => (r.dt ? `${r.dt} Schaden eingesteckt, steht` : '')]
+    ]
+      .map(([h, r, f]) => r && f(r) && `<div class="aw"><small>${h}</small>${ic(r, 0)}<b>${nm(r)}</b><em>${f(r)}</em></div>`)
+      .filter(Boolean)
+      .join(''),
+    tab = (L, side) => {
+      L = L.slice().sort((a, b) => b.dd - a.dd);
       return `<table class="rept"><thead><tr><th>Einheit</th><th>Schaden</th><th>erlitten</th><th title="vernichtete Regimenter">Vern.</th><th>Mann</th></tr></thead><tbody>${L.map(
         r =>
-          `<tr class="${r.alive ? (r.flee ? 'fl' : '') : 'dead'}"><td><span class="ti">${tokSVG(r.t, side, r.st, r.el)}</span><span class="rn">${U[r.t].n}${r.ch && CHR[r.ch] ? `<small>${CHR[r.ch].n}</small>` : ''}<small>${r.alive ? (r.flee ? 'auf der Flucht' : r.fl ? `floh ${r.fl}×, gesammelt` : 'steht') : 'vernichtet'}</small></span></td><td><b>${r.dd}</b><span class="bar"><span style="width:${(100 * r.dd) / mx}%"></span></span></td><td>${r.dt}</td><td>${r.kl || ''}</td><td>${r.sg ? (r.alive ? '1' : '0') : `${r.n}/${r.n0}`}</td></tr>`
-      ).join(
-        ''
-      )}</tbody><tfoot><tr><td>Summe</td><td>${sum('dd')}</td><td>${sum('dt')}</td><td>${sum('kl')}</td><td>${L.reduce((s, r) => s + (r.sg ? 0 : r.n), 0)}/${L.reduce((s, r) => s + (r.sg ? 0 : r.n0), 0)}</td></tr></tfoot></table>`;
-    };
-  const best = R.rep.filter(r => r.side === 0).sort((a, b) => b.dd - a.dd)[0];
-  return `<div class="repin"><div class="reph"><h2>Schlachtbericht: ${out}</h2>${btn('report', 'Schließen', false, 'main')}</div><p class="note">${why} Dauer ${Math.round(R.dur)} s · Moral am Ende: du ${Math.round(R.mor[0])}, ${S.ename} ${Math.round(R.mor[1])}.${best ? ` Stärkstes Regiment: <b>${U[best.t].n}</b> (${best.dd} Schaden).` : ''}</p><h3>Dein Heer</h3>${tab(0)}<h3>Feindliches Heer: ${S.ename}</h3>${tab(1)}</div>`;
+          `<tr class="${r.alive ? (r.flee ? 'fl' : '') : 'dead'}"><td>${ic(r, side)}<span class="rn">${nm(r)}${r.ch && CHR[r.ch] ? `<small>${CHR[r.ch].n}</small>` : ''}<small>${r.alive ? (r.flee ? 'auf der Flucht' : r.fl ? `floh ${r.fl}×, gesammelt` : 'steht') : 'vernichtet'}</small></span></td><td><b>${r.dd}</b><span class="bar"><span style="width:${(100 * r.dd) / mx}%"></span></span></td><td>${r.dt}</td><td>${r.kl || ''}</td><td>${r.sg ? (r.alive ? '1' : '0') : `${r.n}/${r.n0}`}</td></tr>`
+      ).join('')}</tbody></table>`;
+    },
+    sc = S.scB && S.scB[S.round] != null ? `<b>+${S.scB[S.round]} Score</b> · gesamt ${runScore()}` : '';
+  return `<div class="repin ${win ? 'win' : 'loss'}"><div class="reph"><h2>${win ? 'Sieg' : 'Niederlage'}</h2><button class="btn sm" data-a="report" title="Fenster schließen und das Schlachtfeld ansehen">✕</button></div><p class="rwhy">${why}${sc ? `<br>${sc}` : ''}</p><div class="rsum"><div><small>Deine Verluste</small><b>${lm.m}</b> Mann<em>${lm.d} von ${lm.k} Regimentern</em></div><div><small>Feindliche Verluste</small><b>${lf.m}</b> Mann<em>${lf.d} von ${lf.k} Regimentern</em></div><div><small>Dauer</small><b>${Math.round(R.dur)}</b> s<em>Moral ${Math.round(R.mor[0])} : ${Math.round(R.mor[1])}</em></div></div>${aw ? `<div class="aws">${aw}</div>` : ''}<h3>Dein Heer</h3>${tab(mine, 0)}<details class="rfoe"><summary>Feindliches Heer: ${esc(S.ename || '')}</summary>${tab(foe, 1)}</details><div class="rfoot">${btn('report', 'Schlachtfeld ansehen')}${btn('next', 'Weiter', false, 'main')}</div></div>`;
 }
 /* Formation eines Regiments (fest im Profil; Befehle gibt der General über seine Strategie) */
 function ordUI(u) {
@@ -277,19 +341,14 @@ const insTxt = u => {
   const n = (u.ins || []).filter(i => INSI[i]).map(i => INSI[i].n);
   return n.length ? `<p><b>Ausbauten:</b> ${n.join(', ')}</p>` : '';
 };
-/* Kurzfassung eines Draft-Steins: wie viele Rezepte, wie viele davon schon möglich, Sammelbonus */
+/* Kurzfassung eines Draft-Steins: wie viele Rezepte, wie viele davon schon möglich */
 function pkShort(it) {
   if (it.type !== 'st' || !S.fac) return '';
   const h = hint(it),
     n = (h.match(/<span class="rc/g) || []).length,
     k = it.k,
     R = RES[k];
-  let sb = '';
-  if (!R.el) {
-    const c = S.col[k] || 0,
-      nx = TH(k).find(x => x > c);
-    if (nx) sb = `${SETS[k][0]} ${c}→${c + (it.n || 1)}/${nx}${c + (it.n || 1) >= nx ? ' ★' : ''}`;
-  } else sb = 'Element';
+  const sb = R.el ? 'Element' : '';
   const un = [...h.matchAll(/<span class="rc( ok)?( \w+)?"><b>([^<]+)<\/b>/g)].map(m => {
     const ut = !m[2] && Object.keys(U).find(x => U[x].n === m[3] && U[x].fac === S.fac),
       t = m[2] ? `<i>${m[3]}</i>` : `${ut ? rtypSVG(roleOf({ t: ut })) : ''}${m[3]}`;
@@ -350,42 +409,14 @@ function hint(it) {
         );
       });
   }
-  let sb = '';
-  if (!R.el) {
-    const c = S.col[k] || 0,
-      T3 = TH(k),
-      nx = T3.find(x => x > c);
-    if (nx) {
-      const up = c + n >= nx;
-      const s3 = nx === T3[2];
-      sb = `<span class="sbl${up ? ' up' : ''}${s3 ? ' s3' : ''}">Sammelbonus ${SETS[k][0]}: ${c} → ${c + n}/${nx}${up ? ` – <b>Stufe ${T3.indexOf(nx) + 1} erreicht!</b>` : ''} (${SETS[k][1]}${s3 ? `; dazu <b>★ ${SP3[k][0]}</b>: ${SP3[k][1]}` : ''})</span>`;
-    }
-  } else if (S.fac === 'de' && !S.col[k])
-    sb = `<span class="sbl up">Elementarbund: neues Element (${nEl(S.col) + 1}/4)</span>`;
   const g = stQ(it),
     gq =
       !R.el && g > 1
         ? `<span class="sbl gq">Güte ${g}: macht eine Einheit besser – mit einem Partner der Güte 1 bekommt sie ${qFx(g - 1)}.</span>`
         : '';
-  sb = gq + sb;
   const opp = S.opp && S.opp.plan === k ? '<span class="sbl op">Dein Gegner sammelt das</span>' : '';
   const itl = its.length ? `<span class="itl">◆ Werkstatt: ${its.join(' · ')}</span>` : '';
-  return `<span class="rcs">${rows.join('') || '<span class="rc"><i>kein Rezept für dein Volk</i></span>'}</span>${itl}${sb}${opp}`;
-}
-/* Sammelboni als feste Leiste im Draft */
-function sbStrip() {
-  return (
-    RK.map(k => {
-      const c = S.col[k] || 0,
-        L = lvl(S.col, k),
-        T3 = TH(k),
-        nx = T3.find(x => x > c);
-      return `<div class="sb${L ? ' on' : ''}${nx && nx - c === 1 ? ' near' : ''}" title="${SETS[k][1]}"><span class="sbt"><span class="dot" style="--c:${RES[k].c}"></span>${FAMN[k]}</span><span class="sbn">${c}/${nx || T3[2]}</span><span class="sbb"><span style="width:${Math.min(100, (100 * c) / (nx || T3[2]))}%"></span></span><small>${L ? `Stufe ${L}: ` : ''}${SETS[k][1]}</small><small class="s3${L >= 3 ? ' on' : ''}">★ 9: ${SP3[k][0]}</small></div>`;
-    }).join('') +
-    (S.fac === 'de'
-      ? `<div class="sb${nEl(S.col) >= 2 ? ' on' : ''}"><span class="sbt">Elemente</span><span class="sbn">${nEl(S.col)}/4</span><span class="sbb"><span style="width:${25 * nEl(S.col)}%"></span></span><small>2: Wesen +3 LP · 4: +1 Angriff</small></div>`
-      : '')
-  );
+  return `<span class="rcs">${rows.join('') || '<span class="rc"><i>kein Rezept für dein Volk</i></span>'}</span>${itl}${gq}${opp}`;
 }
 /* Kurzbeschreibung einer Karte für die Routenwahl */
 const MSUM = {
@@ -477,6 +508,9 @@ function renderStatus() {
   $('status').innerHTML = st;
   $('mpB').innerHTML = mpBar();
   $('fbar').innerHTML = S.phase === 'build' && S.step === 'deploy' ? fieldBar() : '';
+  $('cmdb').innerHTML = S.phase === 'build' && S.step === 'deploy' ? cmdBar() : '';
+  $('stratM').innerHTML = S.stratM && S.phase === 'build' && S.step === 'deploy' ? stratModal() : '';
+  $('stratM').classList.toggle('on', !!(S.stratM && S.phase === 'build' && S.step === 'deploy'));
   $('rep').innerHTML = S.showRep && S.phase === 'result' ? repPage() : '';
   $('rep').classList.toggle('on', !!(S.showRep && S.phase === 'result'));
   $('facP').innerHTML =
@@ -572,11 +606,11 @@ function actButtons(B, su) {
         !S.enemy
           ? btn('x', S.opp && S.opp.human ? 'Gegner stellt selbst auf' : 'Gegner nach dem Draft', true)
           : !hasRecon()
-            ? btn('x', 'Gegner im Nebel (Kundschafter)', true)
+            ? btn('x', TROSS.on ? 'Gegner im Nebel (Aufklärung fehlt)' : 'Gegner im Nebel', true)
             : btn('prev', S.prev ? 'Gegner verbergen' : 'Gegner zeigen', false, S.prev ? 'on' : '')
       );
     if (S.step === 'draft') {
-      if (S.picks > 0) b.push(btn('autoD', 'Rest automatisch wählen', false, 'main'));
+      if (S.picks > 0 && TESTB) b.push(btn('autoD', 'Rest automatisch wählen · Test', false, 'main'));
     } else if (S.step === 'build') {
       b.push(
         btn('go', 'Weiter: Aufstellen', false, 'main').replace('data-a="go"', 'data-a="go" data-v="deploy"')
@@ -587,25 +621,14 @@ function actButtons(B, su) {
           `<div class="obar"><span class="oname">${uname(su.t, su.el)}${su.ch ? ' · ' + CHR[su.ch.c].n : ''}${su.pos ? '' : ' (Reserve)'}</span>${ordUI(su).h}${su.pos ? btn('reserve', 'In Reserve') : ''}</div><p class="odesc">${ordUI(su).d}</p>`
         );
       else {
-        b.push(btn('autoP', 'Automatisch aufstellen'), btn('allRes', 'Alle in Reserve'), silverInfo());
-        const gl = genOnField(),
-          hc = gl > 0,
-          cur = STRAT[S.form];
-        b.push(
-          `<div class="obar"><span class="oname">Strategie des Generals</span>${Object.entries(STRAT)
-            .map(
-              ([k, f]) =>
-                `<button class="btn ob2 ib${S.form === k ? ' on' : ''}" data-a="form" data-v="${k}"${f.lv <= gl ? '' : ' disabled'} title="${f.d}">${ico(f.ic)}${f.n}${f.lv > gl ? ` <small>St. ${f.lv}</small>` : ''}</button>`
-            )
-            .join(
-              ''
-            )}</div><p class="odesc">${hc ? (cur ? `<b>${cur.n}</b> (Vorbild: ${cur.hist}) – ${cur.d}` : 'Keine gewählt: Schlachtreihe.') : genRes() ? genResTxt() : `Ohne ${genName(S.fac)} keine Strategie.`}</p>`
-        );
+        b.push(...(TESTB ? [btn('autoP', 'Automatisch aufstellen · Test')] : []), btn('allRes', 'Alle in Reserve'), trossHTML(fieldMeta()));
+        /* Strategie des Generals: Befehlsleiste über der Karte (cmdBar) und Fenster (stratModal) */
       }
       pv();
-      /* Wetterkunde (Feldlager-Bonus): einmal je Schlacht neues Wetter */
-      if (fieldMeta().weather && !S.wxUsed)
-        b.push(btn('wx', `Wetterkunde: neues Wetter (jetzt ${WX[S.wx].n})`));
+      /* Wetterkunde (Tross): je Stufe einmal je Schlacht neues Wetter – nicht im Mehrspieler, dort legt der Server
+         das Wetter für beide Seiten fest */
+      const wxN = S.mp ? 0 : trossLv(fieldMeta(), 'weather') - (S.wxUsed || 0);
+      if (wxN > 0) b.push(btn('wx', `Wetterkunde: neues Wetter (jetzt ${WX[S.wx].n}${wxN > 1 ? `, noch ${wxN}-mal` : ''})`));
       b.push(
         btn('go', 'Zurück: Bauen').replace('data-a="go"', 'data-a="go" data-v="build"'),
         btn('fight', 'Kampf starten', false, 'main')
@@ -654,13 +677,25 @@ function renderActs(b, su) {
   setHTML($('navb'), nv.join(''));
   $('navb').classList.toggle('stack', S.phase === 'route');
 }
+/* Tross beim Aufstellen: aktive Heeresvorteile mit Stufe, Wirkung und Weg zur nächsten Stufe */
+function trossHTML(M) {
+  if (!TROSS.on) return '';
+  const rows = Object.keys(META)
+    .filter(k => trossN(M, k))
+    .map(k => {
+      const n = trossN(M, k),
+        lv = trossLv(M, k),
+        nx = TROSS_LV[lv];
+      return `<div class="trs l${lv}">${ico(META[k].ic)}<span><b>${META[k].n} ${'I'.repeat(lv)}</b> ${META[k].t[lv - 1]} <small>– ${META[k].d}</small></span><small class="trn">${nx ? `${n}/${nx} → ${'I'.repeat(lv + 1)}` : 'voll'}</small></div>`;
+    });
+  return `<div class="tross"><p><b>Tross</b> – Vorteile deiner aufgestellten Regimenter. Gleiche sammeln sich: ${TROSS_LV.join(' / ')} Regimenter = Stufe I / II / III.</p>${rows.join('') || '<p class="note">Noch kein Vorteil – stell Regimenter auf.</p>'}</div>`;
+}
 /* Gewählte Einheit (eigene oder gegnerische) und Gegner-Vorschau */
 function renderSel(B, su, se) {
   $('selinfo').innerHTML = su ? selCard(su, 0) : se ? selCard(se, 1) : '';
-  $('enemyP').hidden = !(B && S.enemy && hasSpy());
-  $('esets').textContent = S.opp ? 'Sammelboni: ' + bonusTxt(S.opp.col) : '';
+  $('enemyP').hidden = !(B && S.enemy && fullView());
   $('ename').textContent = S.ename || '';
-  if (B && S.prev && S.enemy && hasSpy())
+  if (B && S.prev && S.enemy && fullView())
     $('enemy').innerHTML = S.enemy
       .map(
         u =>
@@ -668,7 +703,7 @@ function renderSel(B, su, se) {
       )
       .join('');
 }
-/* Draft: Pack-Zähler, Kartenvorschau, Sammelboni-Leiste, Lesezeichen, Pack, Sammelboni */
+/* Draft: Pack-Zähler, Kartenvorschau, Lesezeichen, Pack */
 function renderDraft(B) {
   $('picks').textContent =
     B && S.picks > 0
@@ -688,7 +723,6 @@ function renderDraft(B) {
     if (M)
       mt.innerHTML = `<div class="mapt-h"><b>${esc(M.n)}</b><span>${BION[M.bio || 'gras']}${M.asym ? ' · ungleiche Seiten' : ''}${isLat(S.map) ? ' · Aufstellung seitlich' : ''} · ${WX[S.wx] ? WX[S.wx].n : ''}</span></div><p>${esc(M.d || '')}</p>`;
   }
-  $('dsb').innerHTML = S.fac ? sbStrip() : '';
   /* Lesezeichen aus dem Einheitenbaum: was fehlt noch? Passende Steine im Pack werden markiert */
   const want = new Set(markNeeds().flatMap(x => Object.keys(x.miss)));
   $('marks').innerHTML = marksHTML();
@@ -698,24 +732,13 @@ function renderDraft(B) {
       ? S.booster
           .map(
             (it, i) =>
-              `<button class="pki${S.pend === i ? ' sel' : ''}${S.dinf === i ? ' open' : ''}${!B || !canTake(it) ? ' dim' : ''}${it.type === 'st' && want.has(it.k) ? ' want' : ''}" data-a="boost" data-v="${i}">${it.type === 'st' && want.has(it.k) ? '<span class="wantm" title="fehlt einer gemerkten Einheit">🔖</span>' : ''}<span class="pic">${itemSVG(it)}</span><span><strong>${itName(it)}</strong>${pkShort(it)}<span class="pinf" data-a="dinf" data-v="${i}">${S.dinf === i ? '× weniger' : 'ⓘ mehr'}</span>${S.dinf === i ? hint(it) : ''}</span></button>`
+              `<button class="pki${S.pend === i ? ' sel' : ''}${S.dinf === i ? ' open' : ''}${!B || !canTake(it) ? ' dim' : ''}${it.type === 'st' && want.has(it.k) ? ' want' : ''}${it.type === 'st' && ESR.includes(it.k) ? ' rare' : ''}" data-a="boost" data-v="${i}">${it.type === 'st' && ESR.includes(it.k) ? '<span class="rarem">✦ selten</span>' : ''}${it.type === 'st' && want.has(it.k) ? '<span class="wantm" title="fehlt einer gemerkten Einheit">🔖</span>' : ''}<span class="pic">${itemSVG(it)}</span><span><strong>${itName(it)}</strong>${pkShort(it)}<span class="pinf" data-a="dinf" data-v="${i}">${S.dinf === i ? '× weniger' : 'ⓘ mehr'}</span>${S.dinf === i ? hint(it) : ''}</span></button>`
           )
           .join('')
       : S.mp && S.picks > 0
         ? `<p class="note mpw" style="grid-column:1/-1;margin:0">⏳ Warte auf das nächste Pack – es kommt, sobald ${esc(S.mp.from || 'der Nachbar')} gewählt hat.</p>`
         : `<p class="note" style="grid-column:1/-1;margin:0">Nächster Draft vor Schlacht ${S.round + (isDraftR(S.round) ? 2 : 1)}.</p>`) +
     (S.picks > 0 && S.ai && S.ai.length ? foesHTML() : '');
-  $('coll').innerHTML =
-    `<b>Sammelboni</b> <span class="note">– jeder gedraftete Stein zählt, auch verbaute. Stufen bei 3/6/9.</span><div class="setl">${RK.map(
-      k => {
-        const c = S.col[k] || 0,
-          L = lvl(S.col, k),
-          T3 = TH(k);
-        return `<div class="${L ? 'on' : ''}"><span class="dot" style="--c:${RES[k].c}"></span><b>${SETS[k][0]}</b> <span>${RES[k].n} ${c}/${T3.find(x => x > c) || T3[2]}</span><small>${SETS[k][1]} je Stufe · Stufe ${L}</small><small class="s3${L >= 3 ? ' on' : ''}">★ Stufe 3: ${SP3[k][0]} – ${SP3[k][1]}</small></div>`;
-      }
-    ).join(
-      ''
-    )}${S.fac !== 'de' ? '' : `<div class="${nEl(S.col) >= 2 ? 'on' : ''}"><b>Elementarbund</b> <span>${nEl(S.col)}/${ESK.length} Elemente</span><small>2 Elemente: Wesen +3 LP · 4 Elemente: zusätzlich +1 Angriff</small></div>`}</div>`;
 }
 /* Lager: Rohstoffe und Steine (ohne Gegenstände) */
 function renderStash(B) {
@@ -878,7 +901,7 @@ function render0() {
     : '<p class="note">Noch keine Einheiten. Wähle zwei Lagersteine und baue eine.</p>';
 }
 
-/* Gegner im Draft: alle Heere mit Volk, Bilanz, Schwerpunkt, Sammelboni – ab dem zweiten Pack eine Einschätzung,
+/* Gegner im Draft: alle Heere mit Volk, Bilanz, Schwerpunkt – ab dem zweiten Pack eine Einschätzung,
    was sie aus ihren bisher gezogenen Steinen bauen könnten (nur aus dem, was sie gezogen haben, nicht aus ihrem Lager) */
 function foeGuess(a) {
   const R = RECF[a.fac] || {},
@@ -910,7 +933,7 @@ function foesHTML() {
           g = known ? foeGuess(a) : null;
         return `<div class="foe${next ? ' next' : ''}"><div class="foeh"><b>${esc(a.n)}</b> <span class="tag">${a.fac ? FAC[a.fac].n : '?'}</span>${next ? ' <span class="tag nx">nächster Gegner</span>' : ''}<span class="foer">${t.w}:${t.l}</span></div>${
           known
-            ? `<p>Sammelt ${a.plan ? '<b>' + RES[a.plan].n + '</b>' : 'noch ohne Schwerpunkt'} · Sammelboni: ${bonusTxt(a.col)}${g.el || g.rare ? ` · Element-Steine: ${g.el}${g.rare ? `, davon <b>${g.rare} selten</b>` : ''}` : ''}</p>` +
+            ? `<p>Sammelt ${a.plan ? '<b>' + RES[a.plan].n + '</b>' : 'noch ohne Schwerpunkt'}${g.el || g.rare ? ` · Element-Steine: ${g.el}${g.rare ? `, davon <b>${g.rare} selten</b>` : ''}` : ''}</p>` +
               (early
                 ? '<p class="note">Einschätzung nach dem ersten Pack.</p>'
                 : `<p>Könnte bauen: ${g.now.length ? g.now.map(x => '<b>' + U[x].n + '</b>').join(', ') : 'noch nichts Klares'}${g.later.length ? ` · später: ${g.later.map(x => U[x].n).join(', ')}` : ''}${g.lean ? ` · Tendenz: ${g.lean}` : ''}</p>`) +
@@ -1042,7 +1065,7 @@ function enchPanel() {
     `<h3>Alchemie</h3><p class="note">Setze ein bis drei Steine in die Fassungen und kombiniere sie: Element-Steine, aber auch Kristall, Arkan, Kräuter, Silber und Stein – die ergeben Ausrüstung. Was dabei entsteht, steht nirgends – probieren geht über Studieren.</p>` +
     (el.length || S.alcOut
       ? `<div class="eslots">${slots}</div><div class="cbt"><button class="btn pri" data-a="alcCombine"${n ? '' : ' disabled'}>Kombinieren</button></div>${alcOutHTML()}${chips ? `<div class="echips">${chips}</div>` : ''}`
-      : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft, die seltenen nur ganz selten.</p>') +
+      : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (✦, goldener Ring) etwa einmal je vier bis fünf Drafts.</p>') +
     `<h3>Ausgerüstet</h3>` +
     (its || '<p class="note">Noch kein Regiment trägt einen Gegenstand aus der Alchemie.</p>')
   );
