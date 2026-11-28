@@ -5980,11 +5980,23 @@ const setHTML = (el, h) => {
 /*TUNE*/const HPT={"bPL":37,"bAX":34,"bSH":49,"bSW":14,"bRE":19,"bHU":27,"bBA":36,"bSC":18,"bSS":18,"bFT":21,"bGR":24,"bHG":31,"bRB":21,"bHR":29,"bMW":43,"bPB":30,"bFW":17,"bST":43,"bKX":19,"bAP":26,"ePE":14,"eMY":24,"eHO":38,"eSK":23,"eTO":10,"eHI":19,"eHT":33,"eSW":36,"eOR":17,"eAK":54,"eSP":18,"eSI":15,"eFS":14,"eON":10,"eSF":23,"eTW":40,"eKN":16,"eSN":27,"eGM":13,"eAG":32,"zDA":29,"zHB":39,"zRA":12,"zFL":17,"zRW":17,"zKA":8,"zTB":13,"zPR":32,"zLR":22,"zMO":22,"zTK":38,"zGD":32,"zGM":41,"zJS":12,"zKB":9,"zAL":21,"zGB":18,"zTI":30,"zSN":28,"zKR":12,"bWU":50,"bSM":53,"bPH":40,"bHZ":48,"bBE":40,"bFR":20,"bAR":60,"bKH":49,"ePH":41,"eSC":49,"eKS":10,"eKT":35,"ePG":30,"eHK":59,"eSS":61,"eAR":53,"zPS":32,"zDW":6,"zFB":11,"zDR":24,"zTM":45,"zES":58,"zER":36,"zDG":50,"bGH":62,"bBK":78,"bAG":57,"bBS":35,"bKW":88,"eUP":46,"eGG":45,"eTR":87,"eSV":39,"eSG":35,"eHA":46,"zJG":84,"zHD":42,"zKK":33,"zWF":90,"zSR":42,"SAL":17,"FEL":26,"PHX":27,"KOB":18,"EGO":33,"WYR":35,"IRL":12,"SGE":9,"DVO":29,"FLS":18,"WHU":26,"BGI":44,"NGE":13,"KUG":15,"LGO":27,"HWO":33,"MAM":29,"MGO":46,"oPA":59,"oHH":41,"oEW":67,"hKA":47,"hKU":45,"oRO":98,"oHB":95,"hGK":65},ATT={"bPL":2,"bAX":5,"bSH":2,"bSW":2,"bRE":5,"bHU":5,"bBA":5,"bSC":1,"bSS":2,"bFT":3,"bGR":1,"bHG":5,"bRB":2,"bHR":5,"bMW":2,"bPB":6,"bFW":3,"bST":1,"bKX":1,"bAP":2,"ePE":1,"eMY":4,"eHO":2,"eSK":6,"eTO":1,"eHI":5,"eHT":7,"eSW":5,"eOR":1,"eAK":1,"eSP":2,"eSI":1,"eFS":4,"eON":3,"eSF":2,"eTW":2,"eKN":1,"eSN":5,"eGM":2,"eAG":5,"zDA":4,"zHB":4,"zRA":1,"zFL":5,"zRW":2,"zKA":3,"zTB":2,"zPR":7,"zLR":5,"zMO":2,"zTK":2,"zGD":5,"zGM":1,"zJS":2,"zKB":3,"zAL":1,"zGB":2,"zTI":5,"zSN":2,"zKR":2,"bWU":5,"bSM":6,"bPH":4,"bHZ":7,"bBE":7,"bFR":4,"bAR":2,"bKH":6,"ePH":5,"eSC":8,"eKS":4,"eKT":7,"ePG":2,"eHK":2,"eSS":2,"eAR":8,"zPS":3,"zDW":3,"zFB":5,"zDR":6,"zTM":5,"zES":4,"zER":8,"zDG":6,"bGH":6,"bBK":9,"bAG":10,"bBS":9,"bKW":11,"eUP":8,"eGG":8,"eTR":7,"eSV":5,"eSG":7,"eHA":3,"zJG":11,"zHD":7,"zKK":5,"zWF":5,"zSR":8,"SAL":4,"FEL":5,"PHX":7,"KOB":4,"EGO":4,"WYR":8,"IRL":4,"SGE":1,"DVO":7,"FLS":3,"WHU":4,"BGI":7,"NGE":4,"KUG":15,"LGO":5,"HWO":1,"MAM":6,"MGO":4,"oPA":8,"oHH":4,"oEW":7,"hKA":5,"hKU":9,"oRO":10,"oHB":7,"hGK":7},HLT={"bSC":5,"bKX":4,"bAP":4,"eOR":4,"eSN":2,"zMO":3,"zAL":4,"zSN":3,"bAR":6,"eHK":5,"zTM":3,"bAG":3,"eGG":3,"eTR":5,"eSV":3,"zWF":3},EFT={},MULT=[0,1,1.748,2.795];/*END*/
 
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.13.0';
+const VERSION = '0.14.0';
 const CHANGES = [
+  {
+    v: '0.14.0',
+    t: [
+      'Seitliche Aufstellung: Etwa jede dritte Schlacht steht ihr euch links und rechts gegenüber statt unten und oben – gleiches Gelände, nur die Aufstellungszonen liegen anders (vorerst nur im Einzelspiel)',
+      'Figuren und Gefallene mit deutlicher dunkler Außenlinie, auch die Elementarwesen – besser zu erkennen auf jedem Gelände',
+      'Kleine Umgebungs-Animationen: Rauch aus den Schornsteinen der Dörfer, Schmetterlinge über Wiesen, Libellen und springende Fische an Seen, Glühwürmchen im Wald, Blasen auf Lava, Staub im Sonnenlicht',
+      'Tiere reagieren auf die Truppen: Hasen, Schafe, Füchse und Echsen laufen davon, Rehe am Waldrand springen in Sätzen weg, Krähentrupps und Enten fliegen auf und landen an ruhigen Plätzen, Reiher stehen am Ufer und heben schwerfällig ab, Schmetterlinge stieben auseinander',
+      'Lagerfeuer mit Rauch und Flackern über jedem Armeelager; Regimenter im Wasser ziehen Kielwasser hinter sich her'
+    ]
+  },
   {
     v: '0.13.0',
     t: [
+      'Neue Grafik-Engine (WebGL): gemalte Figuren für jedes Modell mit Laufen, Ausholen, Zuschlagen, Schießen und Fallen; Geschosse im Bogen, Mündungsfeuer, Pulverdampf, Funken, Staub und Krater; Wolkenschatten und Licht; Gefallene bleiben liegen',
+      'Kamera in der Schlacht: mit zwei Fingern oder Mausrad zoomen, ziehen zum Verschieben, Doppeltippen oder ⟲ setzt zurück',
       'Lebendige Karte: Wahrzeichen leuchten mit Aura, Runenring und aufsteigenden Funken; Wolken ziehen, bei klarem Wetter fallen Sonnenstrahlen; Winter mit Schnee (bei Regen und Sturm Hagel), Aschland mit Asche und Glut, Wüste mit Sandschleiern; Herbstlaub weht aus den Wäldern; Seen glitzern und kräuseln sich, Flüsse fließen; Wiesen und Felder wogen im Wind; Vögel ziehen mit Schatten über das Feld, Hasen, Schafe, Füchse und Echsen streifen umher; Mühlen neu gezeichnet mit drehenden Flügeln; Fahnen wehen auf Türmen, Tempeln, Schreinen und Häusern',
       '100 Karten: 25 neue (u. a. Weltentor, Gestrandet, Marktbrunnen, Eissee, Mühlental, Riesenkreis, Lavafelder) mit den Wahrzeichen Portal, Schiffswrack, Brunnen und Statue',
       'Jede Karte in vier Varianten: Original, links/rechts gespiegelt, um 180° gedreht oder beides – jede Schlacht würfelt eine aus (im Mehrspieler für alle gleich)',
@@ -9512,7 +9524,13 @@ const magCol = t => MAGU[t] || (U[t] && U[t].cre && U[t].el && EL[U[t].el[0]] ? 
 
 /* Autobattler · Welt: Karten, Gelände, Wetter, Wegfindung */
 /* Kartenvariante v (0–3): Bit 1 = links/rechts gespiegelt, Bit 2 = um 180° gedreht – jede Karte gibt es viermal */
-const mkMap = i => ({ i, n: MAPS[i].n, mods: [], v: (Math.random() * 4) | 0 });
+/* Bit 4 = seitliche Aufstellung (etwa jede dritte Karte; im Mehrspieler noch nicht) */
+const mkMap = i => ({
+  i,
+  n: MAPS[i].n,
+  mods: [],
+  v: ((Math.random() * 4) | 0) | (typeof S !== 'undefined' && S && S.mp ? 0 : Math.random() < 1 / 3 ? 4 : 0)
+});
 function rollWx() {
   const k = Object.keys(WX),
     t = k.reduce((a, x) => a + WX[x].w, 0);
@@ -9524,14 +9542,126 @@ function rollWx() {
   return 'klar';
 }
 const WS = 1.5,
-  GW = 120,
+  NC = 2.5,
+  DT = 0.5;
+/* Spielfeld in Schritten. let, weil eine Schlacht mit seitlicher Aufstellung im gedrehten Rahmen gerechnet wird (withFrame) */
+let GW = 120,
   GH = 150,
   ZY = 102,
   ZC = 129,
-  NC = 2.5,
   NX = 48,
-  NY = 60,
-  DT = 0.5;
+  NY = 60;
+/* Bildschirm-Maße (fest): so steht das Feld immer auf dem Bildschirm */
+const GWD = 120,
+  GHD = 150;
+/* ── Seitliche Aufstellung (0.14) ────────────────────────────────────────────────────────────────
+   Das Gelände bleibt, wie es ist; nur die Aufstellungszonen liegen links (eigene) und rechts (Gegner).
+   Kampf, Befehle und Aufstellen rechnen dafür in einem um 90° gedrehten Rahmen („Rahmen“: eigene Seite unten,
+   GW × GH = 150 × 120), in dem alle bisherigen Annahmen (vorn = oben) gelten. Auf dem Bildschirm wird zurückgedreht.
+   Kartenvariante: Bit 4 von m.v. Bei seitlichen Karten stehen alle Positionen vor der Schlacht (Einheiten,
+   Türme, Augen, KI-Heere) im Rahmen; Geländeänderungen (m.mods) bleiben in Bildschirm-Koordinaten. */
+const isLat = m => !!(m && m.v & 4);
+const LATF = { on: false };
+/* Rahmen → Bildschirm und zurück (Drehung um 90°): eigene Seite unten im Rahmen = links auf dem Bildschirm */
+const toDisp = (x, y) => [GWD - y, x],
+  toFrame = (x, y) => [y, GWD - x];
+function frameDims(on) {
+  LATF.on = on;
+  GW = on ? GHD : GWD;
+  GH = on ? GWD : GHD;
+  ZY = (GH * 102) / GHD;
+  ZC = (GH * 129) / GHD;
+  NX = Math.round(GW / NC);
+  NY = Math.round(GH / NC);
+}
+/* fn im gedrehten Rahmen ausführen (nur bei seitlichen Karten, verschachtelt ohne Wirkung) */
+function withFrame(m, fn) {
+  if (!isLat(m) || LATF.on) return fn();
+  frameDims(true);
+  try {
+    return fn();
+  } finally {
+    frameDims(false);
+  }
+}
+/* fn in Bildschirm-Maßen ausführen (z. B. Gelände malen, während der Rahmen gilt) */
+function withDisp(fn) {
+  if (!LATF.on) return fn();
+  frameDims(false);
+  try {
+    return fn();
+  } finally {
+    frameDims(true);
+  }
+}
+/* gebackenes Gelände (Bildschirm) in den Rahmen drehen */
+function rotR(Rd) {
+  const Wf = GHD,
+    Hf = GWD,
+    N = Wf * Hf,
+    tr = A => {
+      const o = new A.constructor(N);
+      for (let yf = 0; yf < Hf; yf++)
+        for (let xf = 0; xf < Wf; xf++) o[yf * Wf + xf] = A[xf * GWD + (GWD - 1 - yf)];
+      return o;
+    },
+    P = ([x, y, ...r]) => [...toFrame(x, y), ...r];
+  return {
+    ...Rd,
+    dep: tr(Rd.dep),
+    hgt: tr(Rd.hgt),
+    ter: tr(Rd.ter),
+    ice: tr(Rd.ice),
+    forts: (Rd.forts || []).map(P),
+    marks: (Rd.marks || []).map(([k, x, y, ...r]) => [k, ...toFrame(x, y), ...r]),
+    riv: (Rd.riv || []).map(F => ({ ...F, p: F.p.map(P) }))
+  };
+}
+/* Positionen beim Wechsel zwischen normaler und seitlicher Karte umrechnen: Zone bleibt Zone, Rest bleibt Rest */
+function remapPt(p, toLat) {
+  if (!p) return p;
+  const [Wa, Ha, Wb, Hb] = toLat ? [GWD, GHD, GHD, GWD] : [GHD, GWD, GWD, GHD],
+    za = (Ha * 102) / GHD,
+    zb = (Hb * 102) / GHD,
+    y = p.y >= za ? zb + ((p.y - za) * (Hb - zb)) / (Ha - za) : (p.y * zb) / za;
+  return { ...p, x: +((p.x * Wb) / Wa).toFixed(1), y: +y.toFixed(1) };
+}
+/* Ergebnis einer im Rahmen gerechneten Schlacht auf den Bildschirm zurückdrehen (wie flipRes für 180°) */
+function rotRes(r) {
+  if (!r) return r;
+  const P = a => [...toDisp(a[0], a[1]).map(v => +v.toFixed(2)), ...a.slice(2)],
+    fm = o => {
+      const [x, y] = toDisp(o.x, o.y);
+      return { ...o, x: +x.toFixed(1), y: +y.toFixed(1) };
+    },
+    fe = e => {
+      const o = { ...e };
+      if (o.a) o.a = P(o.a);
+      if (o.b) o.b = P(o.b);
+      if (o.area) o.area = o.area.map(P);
+      if (o.hits) o.hits = o.hits.map(P);
+      return o;
+    },
+    out = { ...r };
+  if (r.frames)
+    out.frames = r.frames.map(f => ({
+      ...f,
+      us: f.us.map(u => {
+        const [x, y] = toDisp(u.x, u.y);
+        return { ...u, x: +x.toFixed(2), y: +y.toFixed(2), fa: +((u.fa || 0) + Math.PI / 2).toFixed(3) };
+      }),
+      ev: (f.ev || []).map(fe)
+    }));
+  if (r.mods) out.mods = r.mods.map(fm);
+  if (r.all) out.all = r.all.map(fm);
+  if (r.eyes) out.eyes = r.eyes.map(L => (L || []).map(fm));
+  return out;
+}
+/* fn im Rahmen rechnen und das Ergebnis zurückdrehen – nur auf der äußersten Ebene */
+function latRun(m, fn) {
+  if (!isLat(m) || LATF.on) return fn();
+  return rotRes(withFrame(m, fn));
+}
 const TER = {
   '.': { n: 'Ebene', d: 'Offenes Gelände.' },
   W: {
@@ -11051,6 +11181,7 @@ function varPt(v, x, y, r = 0, mf = 0) {
 }
 /* Feldwerte einer Variante aus der Grundkarte umsortieren */
 function varBase(b, v) {
+  v &= 3;
   if (!v) return b;
   const N = GW * GH,
     o = { dep: new Float32Array(N), hgt: new Float32Array(N), ter: new Uint8Array(N) };
@@ -11067,7 +11198,7 @@ function varBase(b, v) {
   return o;
 }
 function bake(m, frost, extra) {
-  const v = m.v || 0,
+  const v = (m.v || 0) & 3,
     vk = m.i + 'v' + v,
     key = vk + (m.flip ? 'f' : ''),
     M = MAPS[m.i];
@@ -11105,6 +11236,18 @@ function bake(m, frost, extra) {
   return R;
 }
 function baked(m, frost) {
+  /* im gedrehten Rahmen: dasselbe Gelände, gedreht (eigener Zwischenspeicher) */
+  if (LATF.on) {
+    const k = (frost ? 'f' : 'n') + (m.flip ? 'r' : '') + 'v' + (m.v || 0) + (m.mods || []).length + 'L';
+    if (!m._cl || m._cl.k !== k)
+      Object.defineProperty(m, '_cl', {
+        value: { k, R: rotR(withDisp(() => baked(m, frost))) },
+        writable: true,
+        configurable: true,
+        enumerable: false
+      });
+    return m._cl.R;
+  }
   const k = (frost ? 'f' : 'n') + (m.flip ? 'r' : '') + 'v' + (m.v || 0) + (m.mods || []).length;
   if (!m._c || m._c.k !== k)
     Object.defineProperty(m, '_c', {
@@ -13073,6 +13216,8 @@ function assess(us) {
   for (const s of [0, 1]) CTX.ag[s] = f[1 - s] > 0 && f[1 - s] > f[s] * 1.3 + 1;
 }
 function simulate(pl, en, noFrames, b0, b1, opt) {
+  /* seitliche Aufstellung: im gedrehten Rahmen rechnen (Positionen kommen schon im Rahmen), Ergebnis zurückdrehen */
+  if (opt && isLat(opt.map) && !LATF.on) return latRun(opt.map, () => simulate(pl, en, noFrames, b0, b1, opt));
   opt = opt || {};
   const m = opt.map || null,
     w = opt.w || 'klar';
@@ -13293,6 +13438,7 @@ function rectHit(a, b, g) {
   return Math.abs(a.x - b.x) < (a.w + b.w) / 2 + g && Math.abs(a.y - b.y) < (a.d + b.d) / 2 + g;
 }
 function place(us, side, m) {
+  if (isLat(m) && !LATF.on) return withFrame(m, () => place(us, side, m));
   const R = m ? baked(m) : null,
     used = [],
     Y = y => (side ? GH - y : y);
@@ -14721,6 +14867,7 @@ function equipC(id) {
   S.msg = `${CHR[ch.c].n} trägt jetzt: ${RELI[it.r].n}.`;
 }
 function formPos(us, side, m, k) {
+  if (isLat(m) && !LATF.on) return withFrame(m, () => formPos(us, side, m, k));
   const R = m ? baked(m) : null,
     K = us.find(u => U[u.t].king),
     rest = us.filter(u => !U[u.t].king),
@@ -15313,6 +15460,8 @@ function aiSide(ai) {
 }
 /* Rechnet die Schlacht A (unten) gegen B (oben) auf Karte m. Verändert m.mods (Belagerung, Brand, Hain). */
 function battle(A, B, m, wx) {
+  /* seitliche Aufstellung: alles im gedrehten Rahmen (siehe withFrame in 20-world.js) */
+  if (isLat(m) && !LATF.on) return latRun(m, () => battle(A, B, m, wx));
   const fl = B.abs ? p => p : flipP,
     bU = B.abs ? B.us : B.us.map(u => (u.pos ? { ...u, pos: fl(u.pos) } : u)),
     S2 = [A, B],
@@ -15326,6 +15475,8 @@ function battle(A, B, m, wx) {
       return null;
     },
     mod = o => {
+      /* Geländeänderungen bleiben in Bildschirm-Koordinaten */
+      if (LATF.on) [o.x, o.y] = toDisp(o.x, o.y);
       o.x = +o.x.toFixed(1);
       o.y = +o.y.toFixed(1);
       m.mods.push(o);
@@ -15394,6 +15545,7 @@ function flipRes(r) {
       if (o.a) o.a = P(o.a);
       if (o.b) o.b = P(o.b);
       if (o.area) o.area = o.area.map(P);
+      if (o.hits) o.hits = o.hits.map(P);
       if ('side' in o) o.side = sw(o.side);
       return o;
     },
@@ -15580,7 +15732,10 @@ function aiDuel() {
 }
 function route(i) {
   if (S.mp) return mpRoute(i);
+  const was = isLat(S.map);
   S.map = mkMap(i);
+  /* Türme und Augen bleiben stehen: bei Wechsel zwischen normaler und seitlicher Aufstellung umrechnen */
+  if (was !== isLat(S.map)) (S.pieces || []).forEach(p => Object.assign(p, remapPt(p, isLat(S.map))));
   S.round++;
   S.units.forEach(u => {
     u.pos = null;
@@ -17290,6 +17445,565 @@ function lifePrecip(g, st, R, wx, dt, wind) {
 
 hookOn('paint', (cv, R) => lifeSetup(R));
 hookOn('gfxReady', () => LIFE.st && lifeAttach());
+
+/* Autobattler · Kleine Umgebungs-Animationen (Ergänzung zu 39-gfx-life): Rauch aus Dorfschornsteinen, Schmetterlinge
+   über Wiesen, Libellen und springende Fische an Seen, Glühwürmchen im Wald, Blasen auf Lava, Staub im Sonnenlicht.
+   Hängt sich an lifeSetup/lifeFrame an (zeichnet auf dieselben Leinwände LO/HI, in Spielschritten) und lädt danach
+   die Texturen der Grafik-Engine neu. Alles klein und zurückhaltend; bei „Bewegung reduzieren“ nichts. */
+const LFX = { st: null };
+
+function lfxSetup(R) {
+  const st = { smoke: [], chim: [], fly: [], drag: [], fish: [], glow: [], lava: [], bub: [], dust: [] },
+    Jd = (a, b) => hsh((a * 7) | 0, (b * 13) | 0),
+    L = LIFE.st || {};
+  /* Schornsteine: Häuser wie in paintDeco, jedes zweite raucht */
+  let n = 0;
+  for (let y = 1.6; y < GH; y += 4)
+    for (let x = 1.6; x < GW; x += 4) {
+      const jx = x + (Jd(x, y) - 0.5) * 1.4,
+        jy = y + (Jd(y, x) - 0.5) * 1.4,
+        i = ci(jx, jy);
+      if (R.ter[i] !== TC.village || R.dep[i] > 0.15 || Jd(x + 5, y) < 0.22) continue;
+      if (n++ % 2 === 0) st.chim.push({ x: jx - 0.5, y: jy - 0.7, t: Math.random() * 2 });
+    }
+  st.chim = st.chim.slice(0, 14);
+  /* Lava: Stellen für Blasen */
+  for (let y = 1; y < GH; y += 3)
+    for (let x = 1; x < GW; x += 3) if (R.ter[ci(x, y)] === 3) st.lava.push([x + 0.5, y + 0.5]);
+  const grassy = !['winter', 'asche', 'wueste'].includes(R.bio);
+  /* Schmetterlinge über Wiesen */
+  if (grassy)
+    (L.plain || [])
+      .slice()
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 6)
+      .forEach(([x, y]) =>
+        st.fly.push({ x, y, hx: x, hy: y, a: lr(0, 6), ph: lr(0, 6), c: ['#f4e3a1', '#f2f2f2', '#e7a64a', '#9fc2f0'][(Math.random() * 4) | 0] })
+      );
+  /* Libellen über Seen */
+  const lk = (L.lake || []).filter(p => p[2] < 1.2);
+  if (R.bio !== 'winter')
+    lk.sort(() => Math.random() - 0.5)
+      .slice(0, 3)
+      .forEach(([x, y]) => st.drag.push({ x, y, hx: x, hy: y, tx: x, ty: y, w: 0, ph: lr(0, 6) }));
+  st.lakes = lk;
+  /* Glühwürmchen im Wald */
+  (L.forest || [])
+    .slice()
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 16)
+    .forEach(([x, y]) => st.glow.push({ x: x + lr(-1, 1), y: y + lr(-1, 1), ph: lr(0, 6), v: lr(0.6, 1.4) }));
+  /* Staub im Sonnenlicht */
+  for (let k = 0; k < 26; k++) st.dust.push({ x: lr(0, GW), y: lr(0, GH), ph: lr(0, 6), v: lr(0.3, 0.9) });
+  st.nextFish = lr(1, 4);
+  /* ── Tiere, die vor Truppen fliehen ── */
+  const plain = (L.plain || []).slice().sort(() => Math.random() - 0.5),
+    shore = (L.lake || []).filter(p => p[2] < 0.45),
+    deep = (L.lake || []).filter(p => p[2] >= 0.45),
+    forest = L.forest || [],
+    nearF = plain.filter(([x, y]) => forest.some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) < 8));
+  st.spots = { crow: plain, duck: deep.length ? deep : L.lake || [], heron: shore, deer: nearF.length ? nearF : plain };
+  st.fl = [];
+  st.deer = [];
+  if (R.bio !== 'asche') {
+    /* Krähen: kleine Trupps auf der Ebene */
+    plain.slice(0, 3).forEach(([x, y]) => {
+      const n = 3 + ((Math.random() * 4) | 0);
+      for (let k = 0; k < n; k++) st.fl.push(lfxFlyer('crow', x + lr(-1.5, 1.5), y + lr(-1.2, 1.2)));
+    });
+    /* Enten auf Seen, Reiher am Ufer */
+    if (R.bio !== 'winter' && st.spots.duck.length)
+      st.spots.duck
+        .slice()
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 2)
+        .forEach(([x, y]) => {
+          for (let k = 0; k < 3; k++) st.fl.push(lfxFlyer('duck', x + lr(-1, 1), y + lr(-0.8, 0.8)));
+        });
+    if (shore.length) st.fl.push(lfxFlyer('heron', ...shore[(Math.random() * shore.length) | 0]));
+    /* Rehe am Waldrand */
+    if (['gras', 'heide', 'winter'].includes(R.bio) || !R.bio)
+      st.spots.deer.slice(0, 2).forEach(([x, y]) => {
+        for (let k = 0; k < 2 + (Math.random() < 0.5); k++)
+          st.deer.push({ x: x + lr(-1.5, 1.5), y: y + lr(-1.5, 1.5), a: lr(0, 6), v: 0, t: lr(0, 3), ph: lr(0, 6), fear: 0 });
+      });
+  }
+  st.wake = [];
+  LFX.st = st;
+}
+/* Vogel am Boden oder in der Luft: s = g (Boden/Wasser), f (fliegt), h = Flughöhe in Schritten */
+function lfxFlyer(k, x, y) {
+  return { k, x, y, h: 0, s: 'g', ph: lr(0, 6), tx: x, ty: y, v: { crow: 11, duck: 13, heron: 6 }[k], cd: lr(0, 2) };
+}
+/* Truppen in Bildschirm-Koordinaten [x, y, Radius]: in der Schlacht aus dem Kampfbild, sonst die Aufstellung */
+function lfxTroops() {
+  if (typeof S === 'undefined' || !S) return [];
+  const fr = (S.phase === 'battle' || S.phase === 'result') && S.frames && S.frames[S.fi];
+  if (fr) return fr.us.filter(u => u.hp > 0).map(u => [u.x, u.y, Math.max(u.r || 1, (u.w || 0) / 2), u]);
+  if (S.phase !== 'build' || typeof fielded !== 'function') return [];
+  const lat = typeof isLat === 'function' && isLat(S.map);
+  return fielded()
+    .filter(u => u.pos)
+    .map(u => {
+      const [x, y] = lat ? toDisp(u.pos.x, u.pos.y) : [u.pos.x, u.pos.y];
+      return [x, y, typeof urad === 'function' ? urad(u) : 2, null];
+    });
+}
+/* nächste Truppe: [Abstand bis zum Rand, dx, dy] */
+function lfxNear(T, x, y) {
+  let best = [1e9, 0, 0];
+  for (const [a, b, r] of T) {
+    const d = Math.hypot(x - a, y - b) - r;
+    if (d < best[0]) best = [d, x - a, y - b];
+  }
+  return best;
+}
+/* ruhiger Landeplatz weit weg von den Truppen */
+function lfxSpot(k, T) {
+  const L = LFX.st.spots[k] || [];
+  for (let n = 0; n < 25 && L.length; n++) {
+    const [x, y] = L[(Math.random() * L.length) | 0];
+    if (lfxNear(T, x, y)[0] > 22) return [x + lr(-1, 1), y + lr(-1, 1)];
+  }
+  return null;
+}
+
+function lfxFrame(dt) {
+  const st = LFX.st;
+  if (!st || !LIFE.lo) return;
+  const lo = LIFE.lo.getContext('2d'),
+    hi = LIFE.hi.getContext('2d'),
+    wx = (typeof S !== 'undefined' && S && S.wx) || 'klar',
+    wet = wx === 'regen' || wx === 'sturm',
+    wind = wx === 'sturm' ? 2.6 : 1,
+    t = LIFE.t;
+  /* Rauch: kleine graue Wölkchen steigen auf und treiben mit dem Wind */
+  st.chim.forEach(c => {
+    if ((c.t -= dt) <= 0) {
+      c.t = lr(0.25, 0.5);
+      st.smoke.push({ x: c.x, y: c.y, r: 0.35, a: 0.32, vx: 0.4 * wind, vy: -0.9 });
+    }
+  });
+  st.smoke = st.smoke.filter(p => (p.a -= dt * 0.12) > 0);
+  st.smoke.forEach(p => {
+    p.x += (p.vx + Math.sin(t + p.y) * 0.2) * dt;
+    p.y += p.vy * dt;
+    p.r += dt * 0.35;
+    hi.fillStyle = `rgba(200,196,190,${p.a.toFixed(3)})`;
+    hi.beginPath();
+    hi.arc(p.x, p.y, p.r, 0, 7);
+    hi.fill();
+  });
+  /* Schmetterlinge: taumeln um ihren Platz, Flügel klappen */
+  if (!wet && wx !== 'frost')
+    st.fly.forEach(f => {
+      f.a += lr(-2, 2) * dt;
+      if (Math.hypot(f.x - f.hx, f.y - f.hy) > 6) f.a = Math.atan2(f.hy - f.y, f.hx - f.x);
+      f.x += Math.cos(f.a) * 1.6 * dt;
+      f.y += Math.sin(f.a) * 1.6 * dt;
+      f.ph += dt * 14;
+      const w = 0.45 * (0.3 + Math.abs(Math.sin(f.ph)));
+      lo.fillStyle = f.c;
+      lo.beginPath();
+      lo.ellipse(f.x - w * 0.6, f.y, w, 0.34, 0, 0, 7);
+      lo.ellipse(f.x + w * 0.6, f.y, w, 0.34, 0, 0, 7);
+      lo.fill();
+    });
+  /* Libellen: stehen kurz, schießen dann zu einem neuen Punkt über dem Wasser */
+  if (!wet)
+    st.drag.forEach(d => {
+      if ((d.w -= dt) <= 0) {
+        d.w = lr(0.6, 2);
+        d.tx = d.hx + lr(-4, 4);
+        d.ty = d.hy + lr(-3, 3);
+      }
+      d.x += (d.tx - d.x) * Math.min(1, dt * 6);
+      d.y += (d.ty - d.y) * Math.min(1, dt * 6);
+      d.ph += dt * 40;
+      lo.strokeStyle = 'rgba(40,70,90,.85)';
+      lo.lineWidth = 0.14;
+      lo.beginPath();
+      lo.moveTo(d.x, d.y - 0.45);
+      lo.lineTo(d.x, d.y + 0.45);
+      lo.stroke();
+      lo.strokeStyle = `rgba(220,240,255,${(0.45 + 0.3 * Math.sin(d.ph)).toFixed(2)})`;
+      lo.beginPath();
+      lo.moveTo(d.x - 0.5, d.y - 0.1);
+      lo.lineTo(d.x + 0.5, d.y - 0.1);
+      lo.stroke();
+    });
+  /* Fische: ab und zu ein Sprung mit Ring */
+  if (st.lakes.length && (st.nextFish -= dt) <= 0) {
+    st.nextFish = lr(2, 6);
+    const [x, y] = st.lakes[(Math.random() * st.lakes.length) | 0];
+    st.fish.push({ x, y, t: 0, d: Math.random() < 0.5 ? -1 : 1 });
+  }
+  st.fish = st.fish.filter(f => (f.t += dt) < 1.6);
+  st.fish.forEach(f => {
+    if (f.t < 0.5) {
+      const p = f.t / 0.5,
+        h = Math.sin(p * Math.PI) * 0.9;
+      lo.fillStyle = 'rgba(70,90,100,.8)';
+      lo.beginPath();
+      lo.ellipse(f.x + f.d * (p - 0.5) * 1.2, f.y - h, 0.35, 0.14, f.d * (p - 0.5) * 1.6, 0, 7);
+      lo.fill();
+    }
+    const r = 0.3 + f.t * 0.9;
+    lo.strokeStyle = `rgba(235,245,255,${(0.5 * (1 - f.t / 1.6)).toFixed(2)})`;
+    lo.lineWidth = 0.1;
+    lo.beginPath();
+    lo.ellipse(f.x + f.d * 0.6, f.y, r, r * 0.55, 0, 0, 7);
+    lo.stroke();
+  });
+  /* Glühwürmchen: weiche Lichtpunkte im Wald, langsam an und aus (nicht bei Regen) */
+  if (!wet) {
+    const dim = wx === 'nebel' ? 1 : 0.55;
+    st.glow.forEach(g => {
+      g.ph += dt * g.v;
+      const a = Math.max(0, Math.sin(g.ph)) * 0.6 * dim;
+      if (a < 0.03) return;
+      const x = g.x + Math.sin(g.ph * 0.7) * 0.6,
+        y = g.y + Math.cos(g.ph * 0.5) * 0.5,
+        gr = hi.createRadialGradient(x, y, 0, x, y, 0.8);
+      gr.addColorStop(0, `rgba(230,255,150,${a.toFixed(2)})`);
+      gr.addColorStop(1, 'rgba(230,255,150,0)');
+      hi.fillStyle = gr;
+      hi.fillRect(x - 0.8, y - 0.8, 1.6, 1.6);
+    });
+  }
+  /* Lava: Blasen wachsen und platzen mit einem Funken */
+  if (st.lava.length && Math.random() < dt * 3) {
+    const [x, y] = st.lava[(Math.random() * st.lava.length) | 0];
+    st.bub.push({ x: x + lr(-1, 1), y: y + lr(-1, 1), t: 0, m: lr(0.8, 1.6) });
+  }
+  st.bub = st.bub.filter(b => (b.t += dt) < b.m + 0.3);
+  st.bub.forEach(b => {
+    if (b.t < b.m) {
+      const r = 0.15 + (b.t / b.m) * 0.55;
+      lo.fillStyle = 'rgba(255,170,60,.55)';
+      lo.beginPath();
+      lo.arc(b.x, b.y, r, 0, 7);
+      lo.fill();
+      lo.strokeStyle = 'rgba(90,20,0,.5)';
+      lo.lineWidth = 0.08;
+      lo.stroke();
+    } else {
+      const p = (b.t - b.m) / 0.3;
+      hi.fillStyle = `rgba(255,220,120,${(0.8 * (1 - p)).toFixed(2)})`;
+      hi.beginPath();
+      hi.arc(b.x, b.y - p * 1.2, 0.12, 0, 7);
+      hi.fill();
+    }
+  });
+  const T = lfxTroops();
+  lfxCritFlee(T);
+  lfxDeer(lo, st, T, dt, t);
+  lfxFlyers(lo, hi, st, T, dt, t);
+  lfxCamps(lo, hi, st, T, dt, t);
+  lfxWakes(lo, st, T, dt);
+  /* Schmetterlinge stieben auseinander, wenn Truppen kommen */
+  st.fly.forEach(f => {
+    const [d, dx, dy] = lfxNear(T, f.x, f.y);
+    if (d < 6) {
+      f.a = Math.atan2(dy, dx);
+      f.x += Math.cos(f.a) * 5 * dt;
+      f.y += Math.sin(f.a) * 5 * dt;
+      f.hx = f.x;
+      f.hy = f.y;
+    }
+  });
+  /* Staub im Sonnenlicht: helle Pünktchen schweben (nur bei klarem Wetter) */
+  if (wx === 'klar' && LIFE.R && LIFE.R.bio !== 'asche')
+    st.dust.forEach(d => {
+      d.ph += dt * d.v;
+      d.x += Math.sin(d.ph) * 0.3 * dt + 0.15 * dt;
+      d.y += Math.cos(d.ph * 0.8) * 0.25 * dt;
+      if (d.x > GW) d.x = 0;
+      const a = 0.25 + 0.2 * Math.sin(d.ph * 2.3);
+      hi.fillStyle = `rgba(255,248,220,${a.toFixed(2)})`;
+      hi.fillRect(d.x, d.y, 0.18, 0.18);
+    });
+}
+
+/* Kleintiere der lebendigen Karte (Hasen, Schafe, Füchse, Echsen) laufen vor Truppen davon */
+function lfxCritFlee(T) {
+  const C = (LIFE.st && LIFE.st.crit) || [];
+  C.forEach(c => {
+    const [d, dx, dy] = lfxNear(T, c.x, c.y);
+    if (d < 10) {
+      c.a = Math.atan2(dy, dx) + lr(-0.3, 0.3);
+      c.hop = { schaf: 3, echse: 9, fuchs: 7, hase: 7.5 }[c.k] || 6;
+      c.t = 0.9;
+    }
+  });
+}
+/* Rehe am Waldrand: äsen, heben den Kopf, springen in Sätzen davon */
+function lfxDeer(g, st, T, dt, t) {
+  st.deer.forEach(r => {
+    const [d, dx, dy] = lfxNear(T, r.x, r.y);
+    if (d < 16) {
+      r.fear = 2.5;
+      r.a = Math.atan2(dy, dx) + lr(-0.2, 0.2);
+    }
+    if (r.fear > 0) {
+      r.fear -= dt;
+      r.v = 9;
+    } else if ((r.t -= dt) <= 0) {
+      r.t = lr(2, 5);
+      r.a += lr(-1, 1);
+      r.v = Math.random() < 0.5 ? 0.6 : 0;
+    }
+    const nx = r.x + Math.cos(r.a) * r.v * dt,
+      ny = r.y + Math.sin(r.a) * r.v * dt,
+      i = ci(nx, ny);
+    if (nx > 1 && ny > 1 && nx < GW - 1 && ny < GH - 1 && LIFE.R.dep[i] < 0.1 && LIFE.R.ter[i] !== TC.lava) {
+      r.x = nx;
+      r.y = ny;
+    } else r.a += Math.PI * 0.7;
+    r.ph += dt * (r.fear > 0 ? 9 : 1);
+    const up = r.fear > 0 ? Math.abs(Math.sin(r.ph)) * 0.7 : 0,
+      head = r.fear > 0 || Math.sin(t * 0.7 + r.ph) > 0.3;
+    g.save();
+    g.translate(r.x, r.y);
+    g.fillStyle = 'rgba(20,14,8,.28)';
+    g.beginPath();
+    g.ellipse(0.15, 0.25, 0.7, 0.35, r.a, 0, 7);
+    g.fill();
+    g.translate(0, -up);
+    g.rotate(r.a);
+    g.fillStyle = '#9a6a3c';
+    g.beginPath();
+    g.ellipse(0, 0, 0.7, 0.3, 0, 0, 7);
+    g.fill();
+    g.fillStyle = '#f2ead8';
+    g.beginPath();
+    g.arc(-0.68, 0, 0.13, 0, 7);
+    g.fill();
+    g.fillStyle = '#8a5c32';
+    g.beginPath();
+    g.arc(head ? 0.82 : 0.62, 0, 0.2, 0, 7);
+    g.fill();
+    if (head) {
+      g.strokeStyle = '#5a3c22';
+      g.lineWidth = 0.07;
+      g.beginPath();
+      g.moveTo(0.85, -0.12);
+      g.lineTo(1.05, -0.3);
+      g.moveTo(0.85, 0.12);
+      g.lineTo(1.05, 0.3);
+      g.stroke();
+    }
+    g.restore();
+  });
+}
+/* Krähen, Enten, Reiher: sitzen, picken, schwimmen – fliegen auf, wenn Truppen kommen, und landen woanders */
+function lfxFlyers(lo, hi, st, T, dt, t) {
+  st.fl.forEach(b => {
+    const R0 = { crow: 13, duck: 11, heron: 14 }[b.k],
+      [d] = lfxNear(T, b.x, b.y);
+    b.ph += dt;
+    if (b.s === 'g') {
+      /* am Boden: Krähen trippeln, Enten paddeln, Reiher steht still */
+      if ((b.cd -= dt) <= 0) {
+        b.cd = lr(0.8, 2.5);
+        b.ga = lr(0, 6);
+      }
+      const sp = b.k === 'heron' ? 0 : b.k === 'duck' ? 0.5 : 0.35;
+      const nx = b.x + Math.cos(b.ga || 0) * sp * dt,
+        ny = b.y + Math.sin(b.ga || 0) * sp * dt,
+        i = ci(nx, ny),
+        wet = LIFE.R.dep[i] > 0.15;
+      if (b.k === 'duck' ? wet : !wet) {
+        b.x = nx;
+        b.y = ny;
+      }
+      if (d < R0) {
+        const tg = lfxSpot(b.k, T);
+        b.s = 'f';
+        b.tx = tg ? tg[0] : b.x < GW / 2 ? -12 : GW + 12;
+        b.ty = tg ? tg[1] : b.y + lr(-20, 20);
+        b.d0 = Math.hypot(b.tx - b.x, b.ty - b.y) || 1;
+        b.del = b.k === 'crow' ? lr(0, 0.35) : lr(0, 0.2);
+      }
+    } else {
+      if ((b.del -= dt) > 0) return lfxBird(lo, hi, b, t);
+      const dx = b.tx - b.x,
+        dy = b.ty - b.y,
+        L = Math.hypot(dx, dy);
+      if (L < 0.4) {
+        b.s = 'g';
+        b.h = 0;
+        if (b.x < -8 || b.x > GW + 8) {
+          /* aus dem Bild geflogen: später an einem ruhigen Platz wieder einfallen */
+          const tg = lfxSpot(b.k, T);
+          if (tg) {
+            b.s = 'f';
+            b.x = tg[0] + (Math.random() < 0.5 ? -40 : 40);
+            b.y = tg[1] - 10;
+            b.tx = tg[0];
+            b.ty = tg[1];
+            b.d0 = Math.hypot(b.tx - b.x, b.ty - b.y);
+            b.del = lr(4, 10);
+            b.hide = true;
+          }
+        }
+      } else {
+        const v = Math.min(L, b.v * dt);
+        b.x += (dx / L) * v;
+        b.y += (dy / L) * v;
+        b.a = Math.atan2(dy, dx);
+        /* steigen, dann im Gleitflug landen */
+        const p = 1 - L / b.d0;
+        b.h = Math.max(0, Math.min(1, p * 5, (1 - p) * 4)) * (b.k === 'heron' ? 5 : 4);
+      }
+    }
+    lfxBird(lo, hi, b, t);
+  });
+}
+function lfxBird(lo, hi, b, t) {
+  const fly = b.s === 'f' && b.del <= 0,
+    col = { crow: '#1c1814', duck: '#7a5a3a', heron: '#a8aeb4' }[b.k],
+    z = { crow: 0.32, duck: 0.36, heron: 0.5 }[b.k];
+  if (b.x < -15 || b.x > GW + 15) return;
+  if (b.hide) {
+    if (fly) b.hide = false;
+    else return;
+  }
+  if (!fly) {
+    /* sitzend: Körper, Kopf; Krähen picken (Kopf wippt), Enten mit grünem Kopf und Kielwasser */
+    const peck = b.k === 'crow' ? Math.max(0, Math.sin(t * 5 + b.ph * 7)) * 0.12 : 0,
+      a = b.ga || 0;
+    if (b.k === 'duck') {
+      lo.strokeStyle = 'rgba(235,245,255,.35)';
+      lo.lineWidth = 0.08;
+      lo.beginPath();
+      lo.arc(b.x - Math.cos(a) * 0.3, b.y - Math.sin(a) * 0.3, 0.5, a + 2.3, a + 3.9);
+      lo.stroke();
+    }
+    lo.fillStyle = col;
+    lo.beginPath();
+    lo.ellipse(b.x, b.y, z, z * 0.6, a, 0, 7);
+    lo.fill();
+    lo.fillStyle = b.k === 'duck' ? '#2f6b3a' : col;
+    const hx = b.x + Math.cos(a) * (z + peck),
+      hy = b.y + Math.sin(a) * (z + peck);
+    lo.beginPath();
+    lo.arc(hx, hy, z * 0.42, 0, 7);
+    lo.fill();
+    if (b.k === 'heron') {
+      lo.strokeStyle = '#d8dde2';
+      lo.lineWidth = 0.12;
+      lo.beginPath();
+      lo.moveTo(b.x, b.y);
+      lo.lineTo(hx + Math.cos(a) * 0.5, hy + Math.sin(a) * 0.5);
+      lo.stroke();
+    }
+    return;
+  }
+  /* fliegend: Schatten unten versetzt, Körper oben mit Flügelschlag */
+  lo.fillStyle = 'rgba(20,14,8,.2)';
+  lo.beginPath();
+  lo.ellipse(b.x + b.h * 0.6, b.y + b.h * 0.9, z * 1.2, z * 0.6, 0, 0, 7);
+  lo.fill();
+  const fl = Math.sin(t * (b.k === 'heron' ? 5 : 13) + b.ph * 3),
+    w = z * (b.k === 'heron' ? 3.2 : 2.6);
+  hi.save();
+  hi.translate(b.x, b.y - b.h);
+  hi.rotate(b.a || 0);
+  hi.fillStyle = col;
+  hi.beginPath();
+  hi.ellipse(0, 0, z * 1.1, z * 0.45, 0, 0, 7);
+  hi.fill();
+  hi.strokeStyle = col;
+  hi.lineWidth = z * 0.45;
+  hi.lineCap = 'round';
+  hi.beginPath();
+  hi.moveTo(-z * 0.2, -w * (0.4 + 0.6 * Math.abs(fl)));
+  hi.quadraticCurveTo(z * 0.3, -w * 0.25, 0, 0);
+  hi.quadraticCurveTo(z * 0.3, w * 0.25, -z * 0.2, w * (0.4 + 0.6 * Math.abs(fl)));
+  hi.stroke();
+  if (b.k === 'heron') {
+    hi.lineWidth = z * 0.25;
+    hi.beginPath();
+    hi.moveTo(-z, 0);
+    hi.lineTo(-z * 2.4, 0);
+    hi.stroke();
+  }
+  hi.restore();
+}
+/* Lagerfeuer: Rauch und Flackern über jedem Armeelager */
+function lfxCamps(lo, hi, st, T, dt, t) {
+  T.forEach(([x, y, r, u]) => {
+    const king = u ? U[u.t] && U[u.t].king : false;
+    if (!king) return;
+    if (Math.random() < dt * 3) st.smoke.push({ x: x + lr(-0.6, 0.6), y: y - r * 0.2, r: 0.4, a: 0.3, vx: 0.4, vy: -1.1 });
+    const f = 0.35 + 0.25 * Math.sin(t * 17 + x) * Math.sin(t * 7.3 + y),
+      gr = lo.createRadialGradient(x, y, 0, x, y, 2.2);
+    gr.addColorStop(0, `rgba(255,170,70,${f.toFixed(2)})`);
+    gr.addColorStop(1, 'rgba(255,140,40,0)');
+    lo.fillStyle = gr;
+    lo.fillRect(x - 2.2, y - 2.2, 4.4, 4.4);
+  });
+  /* in der Aufstellung kennt lfxTroops die Einheit nicht: das Lager per Kennung suchen */
+  if (S && S.phase === 'build' && typeof fielded === 'function') {
+    const lat = isLat(S.map);
+    fielded()
+      .filter(u => U[u.t].king && u.pos)
+      .forEach(u => {
+        const [x, y] = lat ? toDisp(u.pos.x, u.pos.y) : [u.pos.x, u.pos.y];
+        if (Math.random() < dt * 3) st.smoke.push({ x: x + lr(-0.6, 0.6), y, r: 0.4, a: 0.3, vx: 0.4, vy: -1.1 });
+      });
+  }
+}
+/* Kielwasser: Regimenter, die durch Wasser waten, ziehen helle Bögen hinter sich her */
+function lfxWakes(lo, st, T, dt) {
+  T.forEach(([x, y, r, u]) => {
+    if (!u || LIFE.R.dep[ci(x, y)] < 0.15) return;
+    const k = u.id + '';
+    const last = (st.wk = st.wk || {})[k];
+    st.wk[k] = [x, y];
+    if (!last || Math.hypot(x - last[0], y - last[1]) < 0.05) return;
+    if (Math.random() < dt * 8) st.wake.push({ x, y, a: Math.atan2(y - last[1], x - last[0]), r: Math.max(1, r * 0.6), t: 0 });
+  });
+  st.wake = st.wake.filter(w => (w.t += dt) < 1.4).slice(-60);
+  st.wake.forEach(w => {
+    const rr = w.r + w.t * 1.6;
+    lo.strokeStyle = `rgba(235,245,255,${(0.45 * (1 - w.t / 1.4)).toFixed(2)})`;
+    lo.lineWidth = 0.12;
+    lo.beginPath();
+    lo.arc(w.x, w.y, rr, w.a + Math.PI - 0.9, w.a + Math.PI + 0.9);
+    lo.stroke();
+  });
+}
+
+/* an die lebendige Karte anhängen (ohne deren Code zu ändern) */
+if (typeof lifeSetup === 'function' && typeof lifeFrame === 'function') {
+  const setup0 = lifeSetup,
+    frame0 = lifeFrame;
+  lifeSetup = function (R) {
+    setup0(R);
+    try {
+      lfxSetup(R);
+    } catch (e) {
+      LFX.st = null;
+      console.warn('Umgebungs-Animationen aus', e);
+    }
+  };
+  lifeFrame = function (dt, still) {
+    frame0(dt, still);
+    if (still || !LFX.st) return;
+    try {
+      lfxFrame(dt);
+      if (LIFE.tLo) {
+        LIFE.tLo.source.update();
+        LIFE.tHi.source.update();
+      }
+    } catch (e) {
+      LFX.st = null;
+      console.warn('Umgebungs-Animationen aus', e);
+    }
+  };
+}
 
 /* Autobattler · Grafiken: Plaketten, Steine, Symbole */
 const RIM = ['', '#b07a3a', '#d3d9e1', '#f2c64c'];
@@ -19457,7 +20171,9 @@ function tapBoard(x, y) {
     return;
   }
   if (y < ZY) {
-    S.msg = 'Nur der Streifen unter der gestrichelten Linie gehört dir.';
+    S.msg = isLat(S.map)
+      ? 'Nur der Streifen links der gestrichelten Linie gehört dir.'
+      : 'Nur der Streifen unter der gestrichelten Linie gehört dir.';
     return;
   }
   if (S.selU.length !== 1 || S.selS.length) {
@@ -19482,6 +20198,8 @@ const inRect = (el, e) => {
     /* mit Kamera (37-gfx-cam): Bildschirmpunkt in Spielkoordinaten umrechnen */
     return typeof camOn === 'function' && camOn() ? camWorld(px, py) : [px, py];
   };
+  /* Aufbauphase bei seitlicher Aufstellung: Punkt im gedrehten Rahmen (wie die Positionen) */
+  const wposB = e => latIn(...wpos(e));
   /* Antippen in der Schlacht: nächstes sichtbares Regiment auswählen (Details in der Seitenleiste).
      Erst beim Loslassen, damit Verschieben der Kamera nichts auswählt. */
   const battleTap = e => {
@@ -19505,7 +20223,7 @@ const inRect = (el, e) => {
     bd.addEventListener('pointerdown', e => {
       if (inBattle()) return;
       if (S.phase !== 'build') return;
-      const [x, y] = wpos(e),
+      const [x, y] = wposB(e),
         u = fielded().find(o => hitU(o, x, y)),
         p = !u && S.step === 'deploy' ? pieceAt(x, y) : null;
       drag = { x, y, u, p, mv: false };
@@ -19513,7 +20231,7 @@ const inRect = (el, e) => {
     });
     bd.addEventListener('pointermove', e => {
       if (!drag || !(drag.u || drag.p)) return;
-      const [x, y] = wpos(e);
+      const [x, y] = wposB(e);
       if (!drag.mv && Math.hypot(x - drag.x, y - drag.y) < 1.5) return;
       drag.mv = true;
       if (drag.p) {
@@ -19528,8 +20246,9 @@ const inRect = (el, e) => {
       const el = TK.get('p' + drag.u.uid);
       if (el) {
         el.style.transition = 'none';
-        el.style.left = (x / GW) * 100 + '%';
-        el.style.top = (y / GH) * 100 + '%';
+        const [dx, dy] = latOn() ? toDisp(x, y) : [x, y];
+        el.style.left = (dx / GWD) * 100 + '%';
+        el.style.top = (dy / GHD) * 100 + '%';
       }
     });
     bd.addEventListener('pointerup', e => {
@@ -19537,7 +20256,7 @@ const inRect = (el, e) => {
       if (!drag) return;
       const d = drag;
       drag = null;
-      const [x, y] = wpos(e);
+      const [x, y] = wposB(e);
       if (d.p && d.mv) {
         S.selP = null;
         S.msg = '';
@@ -19560,6 +20279,7 @@ const inRect = (el, e) => {
   }
 }
 function boardRender(B) {
+  if (LATF.on) return withDisp(() => boardRender(B));
   const fr = !B && S.frames ? S.frames[S.fi] : null,
     R = fr ? frameR(fr) : baked(S.map, S.wx === 'frost');
   paint(
@@ -19571,11 +20291,16 @@ function boardRender(B) {
     se = B && S.selE && S.enemy ? S.enemy.find(u => u.uid === S.selE) : null;
   /* ohne Schlachtbilder (Mehrspieler: Aussetzen, Warten) wie beim Aufstellen zeichnen */
   if (B || !fr) {
-    o += `<rect x="0" y="${ZY}" width="${GW}" height="${GH - ZY}" class="zn"/><line x1="0" y1="${ZY}" x2="${GW}" y2="${ZY}" class="znl"/><line x1="0" y1="${ZC}" x2="${GW}" y2="${ZC}" class="znc"/><text x="${GW - 1.5}" y="${ZY + 3.6}" class="znt" text-anchor="end">Aufstellung</text><text x="${GW - 1.5}" y="${ZC + 3.6}" class="znt" text-anchor="end">Lager</text><line x1="0" y1="${GH - ZY}" x2="${GW}" y2="${GH - ZY}" class="znl e"/>`;
+    /* seitliche Aufstellung: Zonen, Auswahl und Positionen im gedrehten Rahmen bauen, dann aufs Feld zurückdrehen */
+    const lat = isLat(S.map);
+    let ob = '',
+      L = [];
+    const mkB = () => {
+    ob += `<rect x="0" y="${ZY}" width="${GW}" height="${GH - ZY}" class="zn"/><line x1="0" y1="${ZY}" x2="${GW}" y2="${ZY}" class="znl"/><line x1="0" y1="${ZC}" x2="${GW}" y2="${ZC}" class="znc"/><text x="${GW - 1.5}" y="${ZY + 3.6}" class="znt" text-anchor="end">Aufstellung</text><text x="${GW - 1.5}" y="${ZC + 3.6}" class="znt" text-anchor="end">Lager</text><line x1="0" y1="${GH - ZY}" x2="${GW}" y2="${GH - ZY}" class="znl e"/>`;
     if (!hasSpy())
-      o += `<rect x="0" y="0" width="${GW}" height="${hasRecon() && S.prev ? 27 : GH / 2}" class="fogb"/>`;
+      ob += `<rect x="0" y="0" width="${GW}" height="${hasRecon() && S.prev ? 27 : GH / 2}" class="fogb"/>`;
     if (S.step === 'deploy')
-      o +=
+      ob +=
         piecesSVG(S.pieces) +
         (S.selP ? `<circle cx="${S.selP.x}" cy="${S.selP.y}" r="3.4" class="psel"/>` : '');
     const sel = su && su.pos ? su : se;
@@ -19584,7 +20309,7 @@ function boardRender(B) {
         { x, y } = sel.pos,
         rg = P.rng ? P.rng * 10 : P.line ? P.line * 10 : 0,
         r = urad(sel);
-      o +=
+      ob +=
         `<circle cx="${x}" cy="${y}" r="${(P.vis || 2) * 10}" class="cvis"/>` +
         (rg ? `<circle cx="${x}" cy="${y}" r="${rg + r}" class="crng"/>` : '') +
         (P.heal || P.king ? `<circle cx="${x}" cy="${y}" r="${(P.hr || 2) * 10 + r}" class="cheal"/>` : '');
@@ -19593,8 +20318,8 @@ function boardRender(B) {
         const F = uForm(u),
           sg = isSingle(u.t) || isK(u);
         return { w: sg ? 0 : F.w, d: F.d, f: F.f, rk: F.rk, fm: F.fm, n: sg ? 0 : curTroops(u), sg: sg ? 1 : 0 };
-      },
-      list = fielded().map(u => ({
+      };
+    L = fielded().map(u => ({
         k: 'p' + u.uid,
         ob: '',
         ch: u.ch ? u.ch.c : '',
@@ -19611,7 +20336,7 @@ function boardRender(B) {
         fa: -Math.PI / 2
       }));
     prevFoes().forEach(u =>
-      list.push({
+      L.push({
         k: 'e' + u.uid,
         t: u.t,
         ch: u.ch ? u.ch.c : '',
@@ -19627,6 +20352,16 @@ function boardRender(B) {
         fa: Math.PI / 2
       })
     );
+    };
+    if (lat) withFrame(S.map, mkB);
+    else mkB();
+    o += lat ? `<g transform="matrix(0 1 -1 0 ${GWD} 0)">${ob}</g>` : ob;
+    const list = lat
+      ? L.map(u => {
+          const [x, y] = toDisp(u.x, u.y);
+          return { ...u, x, y, fa: (u.fa || 0) + Math.PI / 2 };
+        })
+      : L;
     o += auraRings(list);
     drawLayer(list);
     lastFi = -1;
@@ -20444,7 +21179,7 @@ function render0() {
     const M = S.map && MAPS[S.map.i];
     mt.hidden = !M || !B || !(S.picks > 0);
     if (M)
-      mt.innerHTML = `<div class="mapt-h"><b>${esc(M.n)}</b><span>${BION[M.bio || 'gras']}${M.asym ? ' · ungleiche Seiten' : ''} · ${WX[S.wx] ? WX[S.wx].n : ''}</span></div><p>${esc(M.d || '')}</p>`;
+      mt.innerHTML = `<div class="mapt-h"><b>${esc(M.n)}</b><span>${BION[M.bio || 'gras']}${M.asym ? ' · ungleiche Seiten' : ''}${isLat(S.map) ? ' · Aufstellung seitlich' : ''} · ${WX[S.wx] ? WX[S.wx].n : ''}</span></div><p>${esc(M.d || '')}</p>`;
   }
   $('dsb').innerHTML = S.fac ? sbStrip() : '';
   /* Lesezeichen aus dem Einheitenbaum: was fehlt noch? Passende Steine im Pack werden markiert */
@@ -20948,6 +21683,7 @@ function rulesHTML() {
         `<b>Lesezeichen:</b> Mit 🔖 merkst du dir eine Einheit. Im Draft und beim Bauen steht dann, was noch fehlt und was als Nächstes zu bauen ist; passende Steine im Pack und passende Bau-Optionen sind markiert. Im Baum: gestrichelt = zu bauen, gold = jetzt baubar, grün = im Heer. Steht die Einheit schon im Heer, gilt das Lesezeichen einem weiteren Regiment.`,
         `<b>Bauen:</b> Eine Option unter „Jetzt möglich“ antippen baut sofort. In der Armee zwei Einheiten antippen: verschmelzen (gleiche) oder kombinieren (verschiedene). Einheit + Stein: füttern · Einheit + Gegenstand: ausrüsten.`,
         `<b>Aufstellen:</b> Regiment antippen, dann eine Stelle im hellen Aufstellungsstreifen antippen – oder hineinziehen (am Handy kurz halten). Vom Feld zurück in die Reserve ziehen holt es vom Feld. ▌ = steht auf dem Feld.`,
+        `<b>Seitliche Aufstellung:</b> Bei etwa jeder dritten Schlacht liegt dein Streifen links und der des Gegners rechts. Das Gelände bleibt gleich, deine Regimenter rücken dann nach rechts vor. Die Kartenzeile zeigt „Aufstellung seitlich“.`,
         `<b>Strategie:</b> Nur mit General (Charaktere beim Bauen anwerben). Ohne ihn handelt jedes Regiment selbst, später und nur für sich; ohne gewählte Strategie kämpft der General in Schlachtreihe.`
       ])
     ) +
@@ -22797,13 +23533,40 @@ function gfFrames(t, side) {
     gfPaint(g, s, i);
     g.restore();
   }
-  const src = PIXI.Texture.from(c).source;
+  const oc = gfOutline(c, GF_PX, GF_N),
+    src = PIXI.Texture.from(oc).source;
   F = [];
   for (let i = 0; i < GF_N; i++) F.push(new PIXI.Texture({ source: src, frame: new PIXI.Rectangle(i * GF_PX, 0, GF_PX, GF_PX) }));
   F.key = key;
-  F.canvas = c;
+  F.canvas = oc;
   GF.tex.set(key, F);
   return F;
+}
+/* Deutliche dunkle Außenlinie um jede Figur (auch die Gefallenen): Umriss in 12 Richtungen versetzt, eingefärbt,
+   die Figur darüber. Je Bild mit Ausschnitt, damit nichts ins Nachbarbild blutet. Stärke GF_OL in Bildpunkten der Textur. */
+const GF_OL = 5;
+function gfOutline(c, px, n, ol = GF_OL, col = 'rgba(16,10,6,.92)') {
+  const o = document.createElement('canvas');
+  o.width = c.width;
+  o.height = c.height;
+  const g = o.getContext('2d');
+  for (let i = 0; i < n; i++) {
+    g.save();
+    g.beginPath();
+    g.rect(i * px, 0, px, c.height);
+    g.clip();
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      g.drawImage(c, i * px, 0, px, c.height, i * px + Math.cos(a) * ol, Math.sin(a) * ol, px, c.height);
+    }
+    g.restore();
+  }
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = col;
+  g.fillRect(0, 0, o.width, o.height);
+  g.globalCompositeOperation = 'source-over';
+  g.drawImage(c, 0, 0);
+  return o;
 }
 /* Für Tests und Vorschau: alle Bilder einer Einheit als Canvas */
 const gfSheet = (t, side) => gfFrames(t, side).canvas;
@@ -23499,7 +24262,8 @@ function gmCanvas(arch, col) {
   const c = document.createElement('canvas');
   c.width = c.height = GM_PX;
   GM_ART[arch](c.getContext('2d'), col);
-  return c;
+  /* gleiche dunkle Außenlinie wie bei den Figuren (Geister und Kerne zarter) */
+  return typeof gfOutline === 'function' ? gfOutline(c, GM_PX, 1, arch === 'wisp' || arch === 'orb' ? 4 : 7, arch === 'wisp' || arch === 'orb' ? 'rgba(16,10,6,.45)' : 'rgba(16,10,6,.92)') : c;
 }
 function gmTex(arch, col) {
   const k = arch + col;
@@ -24110,8 +24874,8 @@ const gearOwner = k => (k[0] === 'c' ? gch(+k.slice(1)) : gu(+k.slice(1)));
     const b = bd.getBoundingClientRect();
     if (e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom) {
       S.selE = null;
-      const x = ((e.clientX - b.left) / b.width) * GW,
-        y = ((e.clientY - b.top) / b.height) * GH;
+      /* seitliche Aufstellung: Bildschirmpunkt in den gedrehten Rahmen (placeAt rechnet dort) */
+      const [x, y] = latIn(((e.clientX - b.left) / b.width) * GWD, ((e.clientY - b.top) / b.height) * GHD);
       if (d.uid != null) {
         S.selS = [];
         placeAt(gu(d.uid), x, y);
@@ -24355,6 +25119,17 @@ render();
 START.v = typeof location !== 'undefined' && /[?&]g=/.test(location.search) ? '' : 'title';
 startRender();
 mpBoot();
+
+/* Seitliche Aufstellung: Funktionen der Aufbauphase, die mit Positionen rechnen, laufen im gedrehten Rahmen */
+const latOn = () => typeof S !== 'undefined' && S && S.map && isLat(S.map) && S.phase === 'build',
+  latIn = (x, y) => (latOn() ? toFrame(x, y) : [x, y]);
+['placeAt', 'tapBoard', 'defaultPiece', 'pieceOK', 'movePiece', 'autoFort'].forEach(n => {
+  const f = globalThis[n];
+  if (typeof f === 'function')
+    globalThis[n] = function (...a) {
+      return latOn() && !LATF.on ? withFrame(S.map, () => f.apply(this, a)) : f.apply(this, a);
+    };
+});
 
     </script>
   </body>
