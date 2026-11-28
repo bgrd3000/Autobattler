@@ -1,0 +1,266 @@
+/* Autobattler · KI-Gegner */
+const AIN = [
+  'Aschenbanner',
+  'Graue Legion',
+  'Haus Vellmar',
+  'Kupferhorde',
+  'Die Ungekrönten',
+  'Schwarzer Pass',
+  'Orden der Glut'
+];
+/* ── Heeresplanung nach Rollen ──────────────────────────────────────────────────────────────
+   Wie eine echte Armee: eine Linie als Kern, Schützen dahinter, Reiterei für die Flanken,
+   dazu wenige Spezialisten. Jedes Volk setzt eigene Schwerpunkte. */
+const ROLEG = {
+  line: 'linie',
+  stoss: 'linie',
+  wall: 'linie',
+  pike: 'linie',
+  shoot: 'fern',
+  skir: 'fern',
+  siege: 'fern',
+  cav: 'reiter',
+  jaeger: 'reiter',
+  flieger: 'reiter',
+  mon: 'spezial',
+  heil: 'spezial'
+};
+const roleG = t => ROLEG[kindOf({ t })] || 'linie';
+const AIMIX = {
+  ba: { linie: 0.35, fern: 0.3, reiter: 0.15, spezial: 0.2 },
+  de: { linie: 0.3, fern: 0.2, reiter: 0.2, spezial: 0.3 },
+  he: { linie: 0.4, fern: 0.3, reiter: 0.2, spezial: 0.1 },
+  or: { linie: 0.4, fern: 0.2, reiter: 0.3, spezial: 0.1 },
+  zw: { linie: 0.4, fern: 0.35, reiter: 0.15, spezial: 0.1 }
+};
+/* wie dringend fehlt eine Rolle? (>0: fehlt, <0: zu viel) – gemessen am geplanten Feldheer */
+function roleNeed(fac, us, c) {
+  const mix = AIMIX[facOf(fac)] || AIMIX.ba,
+    n = Math.max(c, 1),
+    have = {};
+  us.filter(u => !isK(u)).forEach(u => (have[roleG(u.t)] = (have[roleG(u.t)] || 0) + 1));
+  const need = {};
+  for (const g in mix) need[g] = mix[g] - (have[g] || 0) / n;
+  return need;
+}
+const aiScore = (ai, it) => {
+  const need = cap() - (ai.units.length + ai.stash.length / 2) > 0;
+  /* Draft nach Rollen: Steine, die eine fehlende Rolle möglich machen, sind mehr wert */
+  let rb = 0;
+  if (it.type === 'st') {
+    const nd = roleNeed(ai.fac, ai.units, cap());
+    for (const o of ai.stash) {
+      const r = fromStones(it, o, ai.fac);
+      if (r.t) rb = Math.max(rb, nd[roleG(r.t)] * 3);
+    }
+  }
+  return (
+    itemVal(it, ai.col, ai.stash, ai.fac) +
+    rb +
+    (it.type === 'st' && ai.plan === it.k ? 1 : 0) +
+    (need ? (it.type === 'st' ? 1.5 : -1) : 0) +
+    Math.random() * 1.2
+  );
+};
+function aiTake(ai, it) {
+  ai.rp.push(it);
+  if (it.type === 'st') {
+    for (let i = 0; i < (it.n || 1); i++) ai.stash.push({ type: 'st', k: it.k, q: it.q || 1 });
+    ai.col[it.k] = (ai.col[it.k] || 0) + (it.n || 1);
+    ai.plan = RK.filter(k => k !== 'e' && k !== 'h').sort((a, b) => (ai.col[b] || 0) - (ai.col[a] || 0))[0];
+    return;
+  }
+  if (it.type === 'rel') ai.rels.push(it.r);
+  else ai.king.ins = (ai.king.ins || []).concat(it.i);
+}
+function aiBuild(ai, r) {
+  const c = cap(),
+    us = ai.units,
+    sv0 = st => RES[st.k].v + (RES[st.k].el ? 1.5 : 0);
+  ai.stash.sort((a, b) => sv0(a) - sv0(b));
+  for (let go = true; go && us.length < c + 3; ) {
+    go = false;
+    let best = null;
+    /* nach Rollen bauen: Wert der Einheit, deutlich höher, wenn ihre Rolle im Heer noch fehlt */
+    const nd = roleNeed(ai.fac, us, c);
+    for (let i = 0; i < ai.stash.length; i++)
+      for (let j = i + 1; j < ai.stash.length; j++) {
+        const r0 = fromStones(ai.stash[i], ai.stash[j], ai.fac),
+          ex = r0.t ? sumExtra(ai.stash, i, j, ai.fac) : -1;
+        if (!r0.t || ex === -2) continue;
+        const v = U[r0.t].val * (1 + Math.max(-0.5, Math.min(1.5, nd[roleG(r0.t)] * 4)));
+        if (!best || v > best.v) best = { i, j, r0, ex, v };
+      }
+    if (best) {
+      const { i, j, r0, ex } = best;
+      const q = qOf(ai.stash[i], ai.stash[j]);
+      ai.stash = ai.stash.filter((_, k) => k !== i && k !== j && k !== ex);
+      us.push(mk(r0.t, r0.el, q));
+      go = true;
+    }
+  }
+  /* Charaktere: General ab Runde 3, dazu je 3 Runden ein weiterer; Stufen steigen mit der Runde */
+  ai.chr = ai.chr || [];
+  us.forEach(u => {
+    if (u.ch) ai.chr.push(u.ch);
+    u.ch = null;
+  });
+  {
+    const want = r >= 11 ? 3 : r >= 6 ? 2 : r >= 3 ? 1 : 0,
+      mine = Object.keys(CHR).filter(c => CHR[c].fac === ai.fac),
+      gc = mine.find(c => CHR[c].gen),
+      oth = mine.filter(c => !CHR[c].gen);
+    let g = ai.chr.find(ch => CHR[ch.c].gen);
+    if (want && !g) ai.chr.push((g = { id: S.uid++, c: gc, lv: want, q: Math.min(6, r >> 1) }));
+    if (g) g.lv = Math.max(g.lv, want);
+    while (ai.chr.filter(ch => !CHR[ch.c].gen).length < Math.floor(r / 3))
+      ai.chr.push({ id: S.uid++, c: oth[rnd(oth.length)], lv: 1, q: 0 });
+    ai.chr.forEach(ch => {
+      if (!CHR[ch.c].gen) ch.lv = Math.min(3, Math.max(ch.lv, 1 + Math.floor(r / 6)));
+    });
+  }
+  /* Alchemie: Element-Steine in Dreier- (sonst Zweier-)Gruppen kombinieren; Gegenstände bekommt die stärkste Einheit ohne */
+  {
+    const el = ai.stash.filter(st => RES[st.k].el);
+    ai.stash = ai.stash.filter(st => !RES[st.k].el);
+    ai.chr = ai.chr || [];
+    while (el.length) {
+      const g = el.splice(0, el.length >= 3 && el.length !== 4 ? 3 : Math.min(2, el.length));
+      const loot = [],
+        o = alcMake(g.map(st => RES[st.k].el).join(''), us, ai.chr, loot, Math.min(6, alcQ(g) + (r >> 3)));
+      loot.forEach(it => aiEquip(us, ai.chr, it));
+      if (!o) break;
+    }
+  }
+  /* Ausrüstungs-Alchemie (0.15): seltene Rohstoffe der Güte 4–6 paarweise zu Ausrüstung */
+  {
+    const gr = ai.stash.filter(st => isGearRes(st) && stQ(st) > 3);
+    ai.stash = ai.stash.filter(st => !gr.includes(st));
+    while (gr.length >= 2) {
+      const loot = [];
+      gearMake(gr.splice(0, 2), loot);
+      loot.forEach(it => aiEquip(us, ai.chr, it));
+    }
+    ai.stash.push(...gr);
+  }
+  const pass = (test, fn) => {
+    for (let again = true; again; ) {
+      again = false;
+      outer: for (let i = 0; i < us.length; i++)
+        for (let j = i + 1; j < us.length; j++)
+          if (test(us[i], us[j])) {
+            fn(us[i], us[j]);
+            us.splice(j, 1);
+            again = true;
+            break outer;
+          }
+    }
+  };
+  pass((a, b) => a.t === b.t && a.s === b.s && a.s < 3, merge);
+  if (r >= 3)
+    pass(
+      (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 1 && Math.random() < Math.min(0.7, 0.12 * r),
+      combine
+    );
+  if (r >= 5)
+    pass(
+      (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 2 && Math.random() < Math.min(0.6, 0.07 * r),
+      combine
+    );
+  for (let i = ai.stash.length - 1; i >= 0 && ai.stash.length > 2; i--) {
+    if (!canEat(ai.stash[i], ai.fac)) continue;
+    const f = us.filter(canFeed);
+    if (!f.length) break;
+    feed(f[rnd(f.length)], ai.stash.splice(i, 1)[0]);
+  }
+  const sv = u => {
+    const q = stats(u);
+    return q.hp + q.atk * 4 + q.arm * 3;
+  };
+  /* Aufstellung nach Plan: zuerst je Rolle die besten bis zum Soll, dann die stärksten übrigen */
+  us.sort((a, b) => sv(b) - sv(a));
+  {
+    const mix = AIMIX[facOf(ai.fac)] || AIMIX.ba,
+      pick = [],
+      rest = us.slice();
+    for (const g of ['linie', 'fern', 'reiter', 'spezial']) {
+      const soll = Math.round(mix[g] * c);
+      rest
+        .filter(u => roleG(u.t) === g)
+        .slice(0, soll)
+        .forEach(u => pick.push(u));
+    }
+    const sel = pick.slice(0, c),
+      fill = us.filter(u => !sel.includes(u));
+    us.splice(0, us.length, ...sel, ...fill);
+  }
+  if (!us.length) us.push(mk(UBASE.find(x => x[0] === ai.fac && x[3] && U[x[1]])[1], ''));
+  us.forEach(u => {
+    if (!u.ord) {
+      const x = Math.random();
+      u.ord = isRanged(u.t) ? 'auto' : x < 0.75 ? 'auto' : x < 0.87 ? 'raid' : 'hunt';
+    }
+  });
+  {
+    const nf = Math.min(us.length, c),
+      nG = nf >= 6 ? 2 : nf >= 3 ? 1 : 0,
+      cand = us.slice(0, nf).filter(u => !isRanged(u.t) && u.ord !== 'raid' && U[u.t].cls !== 'cav');
+    let g = us.slice(0, nf).filter(u => u.ord === 'guard').length;
+    cand.sort((a, b) => stats(b).hp - stats(a).hp);
+    for (const u of cand) {
+      if (g >= nG) break;
+      if (u.ord !== 'guard') {
+        u.ord = 'guard';
+        g++;
+      }
+    }
+  }
+  ai.units = us.slice(0, c + 3);
+  ai.king.kr = r;
+  ai.army = [...ai.units.slice(0, c), ai.king];
+  {
+    const lead = ai.army.filter(canLead),
+      cs = ai.chr.slice().sort((a, b) => CHR[b.c].rk - CHR[a.c].rk);
+    ai.chr = [];
+    cs.forEach((ch, i) => {
+      const u = lead[i];
+      if (!u) return ai.chr.push(ch);
+      u.ch = ch;
+      if (isRanged(u.t) || u.ord === 'guard') return;
+      const rk = CHR[ch.c].rk,
+        pool = ['auto', 'auto', 'counter', 'retreat', 'hill', ...(rk >= 2 ? ['flank', 'flank'] : [])];
+      u.ord = U[u.t].cls === 'cav' && rk >= 2 ? 'flank' : pool[rnd(pool.length)];
+    });
+  }
+  (ai.rels || []).splice(0).forEach(rl => {
+    if (!aiEquip(ai.army, ai.chr, { type: 'rel', r: rl, q: 2 })) ai.rels.push(rl);
+  });
+  place(ai.army, 1, S.map);
+  ai.form = '';
+  const lv = genLv(ai.army, ai.chr || []);
+  if (lv) {
+    const ks = Object.keys(STRAT).filter(k => STRAT[k].lv <= lv);
+    ai.form = ks[rnd(ks.length)];
+    ai.army.forEach(u => {
+      if (!isK(u)) u.pos = u.pos || { x: 0, y: 0 };
+    });
+    formPos(ai.army, 1, S.map, STRAT[ai.form].place);
+  }
+  ai.army.forEach(u => (u.ord = 'auto'));
+}
+
+/* KI legt einen Gegenstand auf den passenden Platz: Regiment (stärkstes ohne diesen Platz) oder Charakter */
+function aiEquip(us, chr, it) {
+  if (!it || !RELI[it.r]) return false;
+  const sl = slotOf(it.r);
+  if (SLC.includes(sl)) {
+    const cs = [...(chr || []), ...us.filter(u => u.ch).map(u => u.ch)].filter(c => !eqOf(c)[sl]);
+    if (!cs.length) return false;
+    eqOf(cs[0])[sl] = { r: it.r, q: it.q || 2 };
+    return true;
+  }
+  const u = us.filter(x => !isK(x) && !eqOf(x)[sl]).sort((a, b) => U[b.t].val * b.s - U[a.t].val * a.s)[0];
+  if (!u) return false;
+  eqOf(u)[sl] = { r: it.r, q: it.q || 2 };
+  return true;
+}

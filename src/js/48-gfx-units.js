@@ -1,0 +1,277 @@
+/* Autobattler · Einzelmodelle auf der Grafik-Engine (PixiJS).
+   Ersetzt die DOM-Modelle aus swarmModels(): gleiche Plätze im Block (fmSlot), gemalte Figuren aus 48-gfx-figures
+   (je Volk, Körper, Waffe, Seite; Schatten eingemalt). Ein Sprite je Modell, Bildwechsel statt Zusatzteilen.
+   Bewegung: weiches Gleiten zwischen den Kampfbildern, Schrittbilder beim Laufen.
+   Kampf (Zustand ac aus dem Kampfbild): Nahkampf – vordere Glieder holen aus und schlagen/stoßen mit kleinem Ausfall;
+   Schießen – Schützen spannen bzw. legen an; Flucht – Blick in Laufrichtung; Sturmangriff – Stangenwaffen gesenkt.
+   Gefallene bleiben als liegende Figur am Boden (Ebene decals, verblasst langsam, Obergrenze).
+   Menge: bis GU_REG Modelle je Regiment; übersteigt die Schlacht das Gesamtbudget (Handy kleiner), stellt jedes Modell
+   mehrere Männer dar – das Verhältnis gilt für die ganze Schlacht.
+   Schalter für Vergleiche: gfxUnitsToggle() in der Konsole (neu ⇄ alt), gemerkt im Browser. */
+const GU = { M: new Map(), rn: new Map(), regs: new Set(), dead: [], ratio: 1, fr: null },
+  GU_REG = 400,
+  GU_DEAD = 500;
+
+/* Schalter: neue Einheiten an/aus (Standard an) */
+GFX.useUnits = (() => {
+  try {
+    return localStorage.getItem('gfxUnits') !== '0';
+  } catch (e) {
+    return true;
+  }
+})();
+const gfxUnitsOn = () => GFX.ok && GFX.useUnits && !GFX.unitFail;
+const GU_RANGED = { bow: 1, gun: 1, xbow: 1, jav: 1, sling: 1, staff: 1 };
+
+/* Gesamtbudget an Modellen: einmal je Schlacht aus dem ersten Kampfbild */
+function guRatio() {
+  if (typeof S === 'undefined' || !S.frames || !S.frames[0]) {
+    GU.fr = null;
+    return (GU.ratio = 1);
+  }
+  if (GU.fr === S.frames) return GU.ratio;
+  GU.fr = S.frames;
+  const cap = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 2600 : 6000,
+    tot = S.frames[0].us.reduce((s, o) => s + (o.sg ? 0 : Math.min(GU_REG, o.n || 0)), 0);
+  return (GU.ratio = tot > cap ? cap / tot : 1);
+}
+
+function guLayers() {
+  if (!GFX.L.models) GFX.L.models = GFX.L.units.addChild(new PIXI.Container());
+  if (!GFX.L.decals) GFX.L.decals = GFX.L.units.addChildAt(new PIXI.Container(), 0);
+}
+function guNew(key) {
+  guLayers();
+  const sp = new PIXI.Sprite(PIXI.Texture.EMPTY);
+  sp.anchor.set(0.5);
+  GFX.L.models.addChild(sp);
+  const m = {
+    sp,
+    F: null,
+    fi: -1,
+    jx: (Math.random() - 0.5) * 0.3,
+    jy: (Math.random() - 0.5) * 0.3,
+    df: 0.92 + Math.random() * 0.16,
+    ph: Math.random() * 6.3,
+    /* eigener Takt im Kampf: Schlag- bzw. Schussrhythmus leicht verschieden */
+    cp: Math.random(),
+    cr: 0.8 + Math.random() * 0.5,
+    fx: 0, fy: 0, fr: 0, tx: 0, ty: 0, tr: 0, t0: 0, dl: 0, du: 1,
+    x: 0, y: 0, r: 0, hd: null,
+    gone: 0,
+    fresh: true
+  };
+  GU.M.set(key, m);
+  return m;
+}
+/* Ersatz für swarmModels(): gleiche Geometrie, gezeichnet auf der Bühne */
+function gfxModels(o, deg, ms, seen) {
+  if (MD.size) gfxDomClear();
+  let F;
+  try {
+    F = gfFrames(o.t, o.side === 1 ? 1 : 0);
+  } catch (e) {
+    /* Figur nicht malbar: zurück zu den DOM-Modellen */
+    console.warn('Figur fehlgeschlagen, alte Einheiten bleiben', e);
+    GFX.unitFail = true;
+    gfxUnitsClear();
+    return swarmModels(o, deg, ms, seen);
+  }
+  const n0 = Math.max(1, o.n || 1),
+    n = Math.max(1, Math.min(GU_REG, Math.round(n0 * guRatio()))),
+    { f, rk, cw, chh } = fmGrid(o, n),
+    a = (deg * Math.PI) / 180,
+    ca = Math.cos(a),
+    sa = Math.sin(a),
+    cls = U[o.t].cls,
+    big = bigCls(cls),
+    sx = (GFX.app.screen.width || 1) / GW,
+    sz = Math.max(1.6 / sx, (Math.min(cw, chh) / skSp(o.t, o.fm)) * (big ? 0.8 : 0.74)),
+    w = wpnOf(o.t),
+    side = o.side === 1 ? 1 : 0,
+    loose = o.fm === 'skirm' || o.fm === 'horde',
+    now = performance.now();
+  /* Mannstärke je Regiment merken: wer über dieser Zahl verschwindet, ist gefallen (nicht bloß außer Sicht) */
+  GU.rn.set(o.k, n);
+  GU.regs.add(o.k);
+  for (let i = 0; i < n; i++) {
+    const key = o.k + '|' + i;
+    let m = GU.M.get(key);
+    if (!m) m = guNew(key);
+    seen.add(key);
+    if (m.F !== F) {
+      m.F = F;
+      m.fi = -1;
+    }
+    const [cx, cy] = fmSlot(o.fm, i, n, f, rk),
+      jit = o.fm === 'skirm' ? (big ? 1.2 : 2.2) : o.fm === 'horde' ? 1.4 : 1,
+      lx = (cx + m.jx * jit) * cw - o.w / 2,
+      ly = (cy + m.jy * jit) * chh - o.d / 2,
+      gx = o.x + lx * ca - ly * sa,
+      gy = o.y + lx * sa + ly * ca,
+      dl = Math.round(Math.min(ms * 0.25, (cy / Math.max(1, rk)) * ms * 0.25));
+    m.gone = 0;
+    m.sz = sz;
+    m.big = big;
+    m.ghost = !!o.ghost;
+    m.side = side;
+    m.w = w;
+    m.ac = o.ac || 'h';
+    m.cg = !!o.cg;
+    m.fl = !!o.fl;
+    /* Rüstung färbt die Figuren (17-gear.js MAT) */
+    m.tn = o.erm && MAT[o.erm] ? MAT[o.erm].t : 0xffffff;
+    /* vorne steht, wer im ersten oder zweiten Glied ist; lockere Ordnungen kämpfen alle */
+    m.front = loose || cy < 2 || big;
+    m.ranged = !!GU_RANGED[w] || cls === 'siege';
+    if (gfxGlide(m, gx, gy, a)) m.du = 1;
+    else {
+      m.t0 = now;
+      m.dl = dl;
+      m.du = Math.max(1, ms * m.df - dl);
+    }
+  }
+}
+/* Ersatz für swarmSweep(): nicht mehr gesehene Modelle verschwinden; Gefallene bleiben liegen */
+function gfxSweep(seen) {
+  const now = performance.now();
+  for (const [k, m] of GU.M)
+    if (!seen.has(k) && !m.gone) {
+      m.gone = now;
+      const j = k.lastIndexOf('|'),
+        rk = k.slice(0, j);
+      if (GU.regs.has(rk) && +k.slice(j + 1) >= GU.rn.get(rk)) {
+        guCorpse(m);
+        m.gone = now - 1e4; /* sofort weg, die Leiche liegt schon */
+        gfxFallen(m.x, m.y, m.sz, m.side, true);
+      }
+    }
+  GU.regs.clear();
+}
+/* Liegende Figur am Boden; nur in der Schlacht */
+function guCorpse(m) {
+  if (typeof S === 'undefined' || S.phase !== 'battle' || !m.F) return;
+  guLayers();
+  if (GU.dead.length >= GU_DEAD) GU.dead.shift().sp.destroy();
+  const sp = new PIXI.Sprite(m.F[6]);
+  sp.anchor.set(0.5);
+  sp.x = m.x;
+  sp.y = m.y;
+  sp.rotation = m.r + (Math.random() - 0.5) * 1.2;
+  sp.scale.set((m.sz * GF_SPAN) / GF_PX);
+  sp.alpha = 0.95;
+  GFX.L.decals.addChild(sp);
+  GU.dead.push({ sp, t: performance.now() });
+}
+function guClearDead() {
+  GU.dead.forEach(d => d.sp.destroy());
+  GU.dead = [];
+}
+/* DOM-Modelle entfernen (beim Umschalten auf die Bühne) */
+function gfxDomClear() {
+  for (const el of MD.values()) el.remove();
+  MD.clear();
+}
+/* Bühnen-Modelle entfernen (beim Umschalten zurück) */
+function gfxUnitsClear() {
+  for (const m of GU.M.values()) m.sp.destroy();
+  GU.M.clear();
+  guClearDead();
+}
+
+/* Bild je Zustand: 0 Stehen, 1/2 Gehen, 3 Ausholen, 4 Schlagen, 5 Schießen */
+function guFrame(m, moving, now) {
+  const tsec = now / 1000;
+  if (moving) {
+    if (m.cg && !m.ranged && (m.w === 'spear' || m.w === 'sspear' || m.w === 'pike' || m.w === 'lance')) return 4;
+    return Math.sin(m.ph) > 0 ? 1 : 2;
+  }
+  if (m.ac === 'm' && m.front && !m.ranged) {
+    const p = (tsec * m.cr + m.cp) % 1;
+    return p < 0.35 ? 0 : p < 0.62 ? 3 : p < 0.82 ? 4 : 0;
+  }
+  if (m.ac === 'm' && m.front && m.ranged) {
+    const p = (tsec * m.cr + m.cp) % 1;
+    return p < 0.5 ? 0 : p < 0.75 ? 3 : 4;
+  }
+  if (m.ac === 's' && m.ranged) {
+    const p = (tsec * m.cr * 0.55 + m.cp) % 1;
+    return p < 0.4 ? 5 : 0;
+  }
+  return 0;
+}
+
+/* Jedes Bild: Lage zwischen zwei Kampfbildern, Bildwahl, Ausfall im Nahkampf, Ausblenden */
+function guTick() {
+  const now = performance.now(),
+    calm = GFX.calm;
+  for (const [k, m] of GU.M) {
+    const p = Math.max(0, Math.min(1, (now - m.t0 - m.dl) / m.du)),
+      ox = m.x,
+      oy = m.y;
+    m.x = m.fx + (m.tx - m.fx) * p;
+    m.y = m.fy + (m.ty - m.fy) * p;
+    m.r = m.fr + (m.tr - m.fr) * p;
+    const dx = m.x - ox,
+      dy = m.y - oy,
+      step = Math.hypot(dx, dy),
+      moving = step > 0.004;
+    if (!calm) m.ph += step * (m.big ? 1.6 : 3.2);
+    /* Reiter und Tiere wirbeln beim Laufen Staub auf */
+    if (m.big && step > 0.05) gfxStepDust(m.x, m.y, m.sz);
+    /* Flucht: Blick in Laufrichtung statt zum Feind */
+    let rot = m.r;
+    if (m.fl && moving) m.hd = Math.atan2(dy, dx) + Math.PI / 2;
+    if (m.fl && m.hd != null) rot = m.hd;
+    else m.hd = null;
+    const fi = calm || !m.F ? 0 : guFrame(m, moving, now),
+      sp = m.sp;
+    if (m.F && fi !== m.fi) {
+      m.fi = fi;
+      sp.texture = m.F[fi];
+    }
+    /* kleiner Ausfall nach vorn beim Zuschlagen */
+    const lunge = fi === 4 && !moving ? m.sz * 0.22 : fi === 3 && !moving ? -m.sz * 0.08 : 0;
+    sp.x = m.x + Math.sin(rot) * lunge;
+    sp.y = m.y - Math.cos(rot) * lunge;
+    sp.rotation = rot;
+    sp.scale.set((m.sz * GF_SPAN) / GF_PX);
+    let al = m.ghost ? 0.55 : 1;
+    if (m.gone) {
+      al *= Math.max(0, 1 - (now - m.gone) / 300);
+      if (al <= 0) {
+        sp.destroy();
+        GU.M.delete(k);
+        continue;
+      }
+    }
+    sp.alpha = al;
+    sp.tint = m.fl ? 0xd8c8c8 : m.tn || 0xffffff;
+  }
+  /* Gefallene verblassen langsam auf halbe Deckkraft */
+  for (const d of GU.dead) {
+    const a = Math.max(0.5, 0.95 - (now - d.t) / 8000);
+    if (d.sp.alpha !== a) d.sp.alpha = a;
+  }
+}
+
+/* Schalter (Konsole): neue ⇄ alte Einheiten */
+function gfxUnitsToggle() {
+  GFX.useUnits = !GFX.useUnits;
+  try {
+    localStorage.setItem('gfxUnits', GFX.useUnits ? '1' : '0');
+  } catch (e) {
+    /* ohne Speicher gilt der Schalter nur bis zum Neuladen */
+  }
+  if (GFX.useUnits) gfxDomClear();
+  else gfxUnitsClear();
+  render();
+}
+
+hookOn('gfxReady', () => {
+  GFX.app.ticker.add(guTick);
+  /* bereits gezeichnete Einheiten sofort auf die Bühne holen */
+  if (gfxUnitsOn()) render();
+});
+/* neues Gelände (neue Schlacht): Gefallene weg */
+hookOn('paint', () => guClearDead());

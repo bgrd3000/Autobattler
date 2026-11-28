@@ -1,0 +1,49 @@
+/* Prüfstand: lädt die Module aus RD (Standard: src/), setzt den Zufall fest und hasht
+   Kampagnen-Zustände, Schlachtverläufe und die HTML-Ausgabe. Aufruf: node tools/golden.js > vorher.txt, umbauen, erneut aufrufen und vergleichen (diff). RD = Quellordner */
+const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
+const RD = process.env.RD || path.join(__dirname, '..', 'src');
+const order = JSON.parse(fs.readFileSync(path.join(RD, 'order.json'), 'utf8'));
+const game = order.map(f => fs.readFileSync(path.join(RD, 'js', f), 'utf8')).join('\n');
+const stub = `let __s=12345;Math.random=()=>((__s=(Math.imul(__s,1103515245)+12345)>>>0)/4294967296);
+const mkEl=()=>({addEventListener(){},getBoundingClientRect(){return{left:0,top:0,width:80,height:100}},innerHTML:'',textContent:'',hidden:false,style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},appendChild(){},append(){},remove(){},setAttribute(){},querySelector(){return mkEl()},querySelectorAll(){return[]},animate(){},offsetWidth:0});
+const els={};var CLICK;globalThis.document={getElementById:id=>els[id]||(els[id]=mkEl()),createElement:mkEl,createElementNS:mkEl,addEventListener:(t,f)=>{if(t==='click')CLICK=f}};
+globalThis.setInterval=()=>0;globalThis.clearInterval=()=>0;globalThis.setTimeout=()=>0;globalThis.performance={now:()=>0};`;
+const test = `
+const H=x=>__h(JSON.stringify(x,(k,v)=>typeof v==='number'?Math.round(v*1000)/1000:v));
+const html=()=>H(Object.keys(els).sort().map(k=>[k,els[k].innerHTML]));
+const click=(a,v)=>CLICK({target:{closest:()=>({dataset:{a,v}})}});
+for(const F of ['ba','de','zw','or','he']){
+  __s=777+F.charCodeAt(0);
+  click('restart');click('fac',F);
+  for(let r=0;r<5&&S.phase!=='over';r++){
+    click('autoD'); __log(F+' r'+r+' build '+H(S.units)+' '+html());
+    for(const t of ['off','ench','gear','units']){click('btab',t);__log(F+' r'+r+' tab '+t+' '+html());}
+    click('go','deploy');click('autoP'); __log(F+' r'+r+' deploy '+H(S.units.map(u=>[u.uid,u.pos]))+' '+html());
+    click('fight');
+    __log(F+' r'+r+' battle '+H(S.frames)+' '+H(S.res||null));
+    S.fi=Math.floor(S.frames.length/2);render();__log(F+' r'+r+' battleview '+html());
+    click('skip');__log(F+' r'+r+' result '+html());
+    if(S.res)click('next');
+    if(S.phase==='route'){const k=Object.keys(globalThis).length;click('route0');}
+    __log(F+' r'+r+' after '+H([S.phase,S.round,S.ai&&S.ai.map(a=>[a.units&&a.units.length,a.pts])]));
+  }
+}
+/* seitliche Aufstellung und Ausrüstung mit Held */
+for(const lat of [0,4]){
+  __s=4242+lat; click('restart');click('fac','zw');click('autoD');
+  S.map.v=(S.map.v&3)|lat;
+  const byS=s=>gearAll().map(gearDef).filter(id=>slotOf(id)===s);
+  const u=S.units.find(x=>!isK(x));
+  if(u){u.eq={b:{r:byS('b')[2],q:5},r:{r:byS('r')[3],q:4},w:{r:byS('w')[1],q:6}};u.ch={id:'g1',c:Object.keys(CHR).find(c=>CHR[c].fac==='zw')||Object.keys(CHR)[0],lv:2,eq:{t:{r:byS('t')[1],q:4},c:{r:byS('c')[2],q:5},a:{r:byS('a')[0],q:3}}};}
+  click('go','deploy');click('autoP');
+  __log('lat'+lat+' deploy '+H(S.units.map(u=>[u.uid,u.pos]))+' '+html());
+  if(typeof placeAt==='function'&&u){try{placeAt(u,20,90);}catch(e){__log('placeAt '+e.message)} __log('lat'+lat+' place '+H(S.units.map(u=>[u.uid,u.pos])));}
+  if(typeof tapBoard==='function'){try{tapBoard(30,95);}catch(e){} __log('lat'+lat+' tap '+H(S.units.map(u=>[u.uid,u.pos])));}
+  click('fight'); __log('lat'+lat+' battle '+H(S.frames)+' '+H(S.res||null));
+}`;
+const out = [];
+const ctx = vm.createContext({ console: { log() {}, warn() {}, error() {} }, process: { exitCode: 0, env: process.env }, URL,
+  __h: s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 12), __log: s => out.push(s) });
+try { vm.runInContext(`${stub}\n${game}\n;{\n${test}\n}`, ctx, { filename: 'golden' }); }
+catch (e) { out.push('ABSTURZ ' + e.message + ' ' + String(e.stack).split('\n').slice(1, 4).join(' | ')); }
+console.log(out.join('\n'));

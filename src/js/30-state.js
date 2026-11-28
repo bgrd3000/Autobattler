@@ -1,0 +1,415 @@
+/* Autobattler · Spielzustand, Feldzug-Einstellungen, Rundenablauf, Draft */
+let S, timer;
+const RAREP = 0.35;
+/* Ein Stein für ein Pack: alle Rohstoffe gleich häufig; Element-Steine ab der ersten Runde, dort seltener */
+function roll(r) {
+  /* seltene Steine: im Schnitt etwa einer je drei Drafts am ganzen Tisch (RAREP je Draft) */
+  if (Math.random() < RAREP / (DRP * (S && S.ai ? SEATS() : 5) * DRS)) return { type: 'st', k: ESR[rnd(ESR.length)] };
+  if (Math.random() < (r >= 2 ? 0.15 : 0.06)) return { type: 'st', k: ESK[rnd(ESK.length)] };
+  const k = RK[rnd(RK.length)];
+  const y = Math.random(),
+    p3 = 0.12 + Math.min(0.12, r * 0.01),
+    q = y < p3 ? 3 : y < p3 + 0.38 ? 2 : 1,
+    n = 1;
+  return rollQ6({ type: 'st', k, q, n }, r);
+}
+const rollItem = r => roll(r);
+function mkPack(sz) {
+  const P = [],
+    fam = new Set();
+  for (let g = 0; P.length < sz && g < 80; g++) {
+    const it = rollItem(rEq(S.round));
+    if (fam.has(it.k)) continue;
+    fam.add(it.k);
+    P.push(it);
+  }
+  return P;
+}
+const aiPick = (ai, pk) => {
+  let bi = 0,
+    bv = -1;
+  pk.forEach((it, i) => {
+    const v = aiScore(ai, it);
+    if (v > bv) {
+      bv = v;
+      bi = i;
+    }
+  });
+  aiTake(ai, pk.splice(bi, 1)[0]);
+};
+/* Feldzug: NB() Schlachten, Draft vor jeder zweiten (1, 3, 5, 7).
+   Draft zu fünft: jedes Volk sitzt am Tisch (Platz 0 = du, 1–4 = die KI-Heere). Jeder öffnet nacheinander
+   DRP Packs mit DRS Steinen, nimmt einen und gibt das Pack weiter – Pack 1 nach links, Pack 2 nach rechts –,
+   bis alle leer sind. So bekommt jeder DRP × DRS Steine pro Draft. */
+/* Feldzug einstellbar: Zahl der Heere (2–5), beteiligte Völker, Zahl der Schlachten */
+const CFG0 = { n: 5, facs: ['ba', 'de', 'he', 'or', 'zw'], nb: 8 },
+  cfgLoad = () => {
+    try {
+      const c = JSON.parse(localStorage.getItem('kampagne.cfg'));
+      if (c && c.n >= 2 && c.n <= 5 && Array.isArray(c.facs) && c.facs.length && c.nb >= 2) return c;
+    } catch (e) {
+      /* kein Speicher */
+    }
+    return { ...CFG0, facs: CFG0.facs.slice() };
+  },
+  NB = () => (S && S.cfg && S.cfg.nb) || 8;
+const isDraftR = r => r % 2 === 1,
+  /* Fortschritt auf der alten 16-Runden-Skala (Steingüte, Feldgröße, KI-Ausbau) */
+  rEq = r => 2 * r - 1,
+  DRP = 2,
+  DRS = 7,
+  SEATS = () => 1 + S.ai.length,
+  drDir = () => (S.dr.p % 2 ? -1 : 1),
+  seatN = i => (i ? `${S.ai[i - 1].n}${S.ai[i - 1].fac ? ' (' + FAC[S.ai[i - 1].fac].n + ')' : ''}` : 'dir'),
+  giveTo = () => seatN((SEATS() + drDir()) % SEATS()),
+  getFrom = () => seatN((SEATS() - drDir()) % SEATS());
+function openPacks() {
+  S.dr.packs = Array.from({ length: SEATS() }, (_, i) => Object.assign(mkPack(DRS), { o: i }));
+  S.dr.pk = 0;
+  S.booster = S.dr.packs[0];
+}
+const zero = () => ({ hp: 0, atk: 0, arm: 0, ini: 0, dark: 0 });
+function mk(t, el, q) {
+  return { uid: S.uid++, t, s: 1, b: zero(), f: 0, pos: null, el: el || '', q: q || 0 };
+}
+const qOf = (a, b) =>
+    U[fromStones(a, b).t] && U[fromStones(a, b).t].cre ? 0 : Math.min(10, Math.max(0, stQ(a) + stQ(b) - 2)),
+  qStr = u => (u && u.q ? ' ' + '◆'.repeat(u.q) : '');
+/* Zuschläge: Kombinationen sollen spürbar mehr sein als ihre zwei Eltern (Ziel: ~70 % Siege gegen beide zusammen)
+   (der frühere Volksstein-Zuschlag steckt seit 0.13 fest in den Einheitenwerten) */
+const CMBB = [0, 0, 0.2, 0.4], /* LP je Stufe (0.13: von 0.4/0.6 – Stufe 2 schlug zwei Stufe-1-Regimenter zu 60–65 %) */
+  CMBA = [0, 0, 1, 2]; /* Angriff je Stufe */
+function extraF(B) {
+  const c = B.par && !B.cre ? 1 : 0;
+  return {
+    hp: 1 + (c ? CMBB[B.tier] : 0),
+    atk: (c ? CMBA[B.tier] : 0) + (B.atkB || 0)
+  };
+}
+function stats(u) {
+  const B = U[u.t],
+    m = MULT[u.s];
+  if (B.king) {
+    const kr = u.kr || 1,
+      ic = i => (u.ins || []).filter(x => x === i).length;
+    return {
+      hp: 20 + 5 * (kr - 1) + u.b.hp + 12 * ic('cr'),
+      atk: 2 + Math.floor(kr / 2),
+      arm: 2 + 2 * ic('ma'),
+      ini: 1,
+      heal: 2 + 3 * ic('la')
+    };
+  }
+  const lvF = u.lv ? 1 + 0.3 * (u.lv - 1) : 1,
+    R = eqStats(u);
+  const q = u.q || 0,
+    C = u.ch ? chFx(u.ch) : {},
+    xF = extraF(B);
+  return {
+    hp:
+      Math.round(B.hp * m * (1 + 0.08 * q) * lvF * (1 + (C.hpP || 0) / 100) * xF.hp) +
+      u.b.hp +
+      (R.hp || 0) +
+      (C.hpF || 0),
+    atk:
+      Math.max(1, Math.round(B.atk * m)) +
+      Math.floor(q / 2) +
+      (u.lv ? u.lv - 1 : 0) +
+      u.b.atk +
+      xF.atk +
+      (R.atk || 0) +
+      (C.atk || 0),
+    arm: B.arm + u.b.arm + (R.arm || 0) + (q >= 4 ? 1 : 0) + (C.arm || 0),
+    ini: B.ini + u.b.ini + (R.ini || 0) + (C.ini || 0),
+    heal: B.heal ? Math.round(B.heal * u.s) : 0
+  };
+}
+function feed(u, st) {
+  for (const p in FEED[st.k]) u.b[p] = (u.b[p] || 0) + FEED[st.k][p];
+  u.f++;
+}
+const canFeed = u => u.f < 3 * u.s,
+  canEat = st => !RES[st.k].el,
+  fdesc = st =>
+    Object.entries(FEED[st.k])
+      .map(([p, v]) => (p === 'dark' ? FN[p] : `+${v} ${FN[p]}`))
+      .join(', ');
+/* Beim Verschmelzen/Kombinieren bleibt ein Charakter, ein zweiter kehrt in den Stab zurück */
+function keepCh(a, b, pool) {
+  if (!b.ch) return;
+  if (!a.ch) a.ch = b.ch;
+  else if (pool) pool.push(b.ch);
+  b.ch = null;
+}
+function merge(a, b, pool) {
+  keepCh(a, b, pool);
+  a.q = Math.max(a.q || 0, b.q || 0);
+  a.s++;
+  for (const p in b.b) a.b[p] = (a.b[p] || 0) + b.b[p];
+  a.ench = a.ench || b.ench;
+  a.f += b.f;
+  if (!a.pos) a.pos = b.pos;
+}
+function combine(a, b, pool) {
+  keepCh(a, b, pool);
+  a.q = Math.max(a.q || 0, b.q || 0);
+  a.t = comboOf(a, b);
+  a.el = U[a.t].el || '';
+  a.s = Math.min(a.s, b.s);
+  for (const p in b.b) a.b[p] = (a.b[p] || 0) + b.b[p];
+  a.ench = a.ench || b.ench;
+  a.f += b.f;
+  if (!a.pos) a.pos = b.pos;
+}
+/* Feldlimit: Schlacht 1 → 3 Regimenter, danach +1 je Schlacht, höchstens 10. Die Armee selbst ist unbegrenzt. */
+const capN = b => Math.min(10, 2 + b);
+const BMAX = Infinity;
+const cap = () => capN(S.round);
+/* Lager als Inventar: gleiche Steine (Rohstoff + Güte) bzw. Gegenstände bilden einen Stapel mit Zähler */
+const stKey = st => (st.type === 'rel' ? 'r' + st.r + ':' + (st.q || 0) : st.k + ':' + stQ(st)),
+  stGroups = () => {
+    const G = new Map();
+    S.stash.forEach((st, i) => {
+      const k = stKey(st);
+      if (!G.has(k)) G.set(k, []);
+      G.get(k).push(i);
+    });
+    const ord = st => (st.type === 'rel' ? 99 : RES[st.k].el ? 50 + ESK.indexOf(st.k) : RK.indexOf(st.k));
+    return [...G.values()].sort(
+      (a, b) => ord(S.stash[a[0]]) - ord(S.stash[b[0]]) || stQ(S.stash[b[0]]) - stQ(S.stash[a[0]])
+    );
+  };
+const isK = u => !!U[u.t].king,
+  bench = () => S.units.filter(u => !u.pos && !isK(u)),
+  onboard = () => S.units.filter(u => u.pos && !isK(u)),
+  fielded = () => S.units.filter(u => u.pos),
+  gu = id => S.units.find(u => u.uid === id);
+function toggle(arr, v, max) {
+  const j = arr.indexOf(v);
+  if (j >= 0) arr.splice(j, 1);
+  else {
+    arr.push(v);
+    if (arr.length > max) arr.shift();
+  }
+}
+function newRun() {
+  S = {
+    btab: 'units',
+    round: 1,
+    stash: [],
+    units: [],
+    chr: [],
+    booster: [],
+    picks: 0,
+    pend: -1,
+    selS: [],
+    selU: [],
+    uid: 1,
+    phase: 'build',
+    msg: '',
+    spd: 250,
+    prev: false,
+    col: {},
+    extra: 0,
+    mi: 0,
+    tab: {}
+  };
+  S.map = mkMap(rnd(MAPS.length));
+  S.units.push({ uid: S.uid++, t: 'KNG', s: 1, b: zero(), f: 0, pos: null, el: '', kr: 1, ins: [] });
+  place([S.units[0]], 0, S.map);
+  S.cfg = typeof SERVER === 'undefined' ? cfgLoad() : { ...CFG0 };
+  S.ai = AIN.slice()
+    .sort(() => Math.random() - 0.5)
+    .slice(0, S.cfg.n - 1)
+    .map(n => ({
+      n,
+      fac: '',
+      chr: [],
+      stash: [],
+      units: [],
+      col: {},
+      rels: [],
+      rp: [],
+      plan: '',
+      king: { uid: S.uid++, t: 'KNG', s: 1, b: zero(), f: 0, pos: null, el: '', kr: 1, ins: [] }
+    }));
+  startRound();
+  S.step = 'fac';
+  hookEmit('newRun');
+  S.msg =
+    'Wähle dein Volk. Alle draften dieselben Rohstoffe, aber jedes Volk baut daraus eigene Einheiten und nutzt Element-Steine anders.';
+}
+/* Einstellung ändern: merken und den Feldzug neu aufsetzen (nur vor der Volkswahl) */
+function cfgSet(o) {
+  if (S.step !== 'fac' || S.fac || S.mp) return;
+  const c = { ...S.cfg, ...o };
+  try {
+    localStorage.setItem('kampagne.cfg', JSON.stringify(c));
+  } catch (e) {
+    /* privater Modus */
+  }
+  newRun();
+}
+/* Volkswahl: Die vier KI-Heere sind die anderen vier Völker, du kämpfst reihum gegen jedes */
+function setFac(f) {
+  if (!FAC[f] || S.step !== 'fac') return;
+  if (S.cfg && !S.cfg.facs.includes(f)) return;
+  S.fac = f;
+  /* Gegner aus den gewählten Völkern; reichen sie nicht, kommt ein Volk mehrfach vor */
+  let o = (S.cfg ? S.cfg.facs : FK).filter(k => k !== f).sort(() => Math.random() - 0.5);
+  if (!o.length) o = [f];
+  S.ai.forEach((a, i) => (a.fac = o[i % o.length]));
+  /* Startheer: je eine Grundeinheit aus Eisen + Leder und Holz + Hanf */
+  const start = k => RECF[k].el && [RECF[k].el, RECF[k].hn];
+  start(f).forEach(t => S.units.push(mk(t, '')));
+  S.ai.forEach(a => start(a.fac).forEach(t => a.units.push(mk(t, ''))));
+  S.ai.forEach(a => {
+    a.stash = [];
+    a.col = {};
+    a.rp = [];
+  });
+  openPacks();
+  S.step = 'draft';
+  S.msg0 = S.msg0.replace(S.ename, S.opp.n + ' · ' + FAC[S.opp.fac].n);
+  S.ename = S.opp.n + ' · ' + FAC[S.opp.fac].n;
+  S.msg =
+    `Du führst die ${FAC[f].n}. Reihenfolge der Gegner: ${S.ai.map(a => FAC[a.fac].n).join(', ')}, dann von vorn. Dein Startheer: ${start(
+      f
+    )
+      .map(t => U[t].n)
+      .join(' und ')}. ` + S.msg0;
+  $('rules').innerHTML = rulesHTML();
+}
+function startRound() {
+  const dr = isDraftR(S.round);
+  if (S.fac) syncPieces(true);
+  S.picks = dr ? DRP * DRS : 0;
+  S.dr = { p: 0, packs: [], pk: 0 };
+  S.alcOut = null;
+  S.wx = S.mp ? S.mpWx || 'klar' : rollWx();
+  S.wxUsed = false;
+  S.fort1 = 0;
+  S.phase = 'build';
+  S.step = 'draft';
+  S.pend = -1;
+  S.units.forEach(u => {
+    if (isK(u)) u.kr = S.round;
+  });
+  S.opp = S.mp ? S.mpFoe || S.ai[0] : S.ai[(S.round - 1) % S.ai.length];
+  S.ai.forEach(a => (a.rp = []));
+  openPacks();
+  S.ename = S.opp.n + (S.opp.fac ? ' · ' + FAC[S.opp.fac].n : '');
+  S.enemy = null;
+  S.prev = false;
+  S.selE = null;
+  S.msg0 =
+    `Schlacht ${S.round}/${NB()} auf ${S.map.n} gegen ${S.ename}. Wetter: ${WX[S.wx].n} (${WX[S.wx].d}). ` +
+    (dr
+      ? `Erst Draft mit allen Heeren (${DRP} Packs zu je ${DRS} Steinen), dann bauen und aufstellen.`
+      : `Diesmal kein Draft (nur vor jeder zweiten Schlacht) – direkt bauen und aufstellen.`);
+  S.msg = S.msg0;
+  if (!dr) {
+    /* ohne Draft gleich weiter zum Bauen */
+    if (S.fac) {
+      draftDone();
+      S.msg = S.msg0 + ' ' + S.msg;
+    }
+  }
+  hookEmit('round');
+}
+function itemVal(it, col, stash, f) {
+  if (it.type === 'st') {
+    const R = RES[it.k];
+    let v =
+      R.v + (R.el ? (facOf(f) === 'ba' ? 1.4 : 0.6) : 0) + 0.45 * (stQ(it) - 1) + ((it.n || 1) > 1 ? 0.9 : 0);
+    for (const o of stash || []) {
+      if (o.type !== 'st') continue;
+      const r = fromStones(it, o, f);
+      if (r.t) v = Math.max(v, R.v + 1.5 + U[r.t].val * 0.5);
+    }
+    const c = col[it.k] || 0;
+    if (TH(it.k).includes(c + 1)) v += 1.2;
+    if (R.el && !c && facOf(f) === 'de') v += 0.4;
+    return v;
+  }
+  if (it.type === 'rel') return 2.6;
+  return 2.2;
+}
+const itName = it =>
+  it.type === 'st'
+    ? ((it.n || 1) > 1 ? it.n + '× ' : '') + stName(it)
+    : it.type === 'rel'
+      ? RELI[it.r].n
+      : INSI[it.i].n;
+/* nach deinem Pick nehmen die KI-Heere aus ihren Packs, dann wandern alle Packs einen Platz weiter */
+function advance() {
+  S.picks--;
+  const P = S.dr.packs,
+    n = SEATS(),
+    d = drDir();
+  for (let i = 1; i < n; i++) if (P[i].length) aiPick(S.ai[i - 1], P[i]);
+  const Q = [];
+  P.forEach((pk, i) => (Q[(i + d + n) % n] = pk));
+  S.dr.packs = Q;
+  S.dr.pk++;
+  if (Q.every(pk => !pk.length)) {
+    S.dr.p++;
+    if (S.dr.p < DRP && S.picks > 0) openPacks();
+    else return draftDone();
+  }
+  S.booster = S.dr.packs[0];
+}
+function draftDone() {
+  S.step = 'build';
+  if (!S.mp) S.ai.forEach(ai => aiBuild(ai, rEq(S.round)));
+  syncPieces();
+  S.enemy = S.opp.army;
+  S.booster = [];
+  S.msg =
+    S.mp && !S.enemy
+      ? S.mp.rest
+        ? 'Draft abgeschlossen. Du setzt diese Runde aus – bau dein Heer für die nächste Schlacht.'
+        : `Draft abgeschlossen. ${S.ename} stellt selbst auf – sein Heer siehst du erst in der Schlacht.`
+      : `Draft abgeschlossen. ${S.ename} hat aufgestellt – „Gegner zeigen“ zeigt die Armee.`;
+}
+const canTake = it => true;
+function take(it) {
+  if (it.type === 'st') {
+    for (let i = 0; i < (it.n || 1); i++) S.stash.push({ type: 'st', k: it.k, q: it.q || 1 });
+    S.col[it.k] = (S.col[it.k] || 0) + (it.n || 1);
+    return;
+  }
+  if (it.type === 'rel') {
+    S.stash.push(it);
+    return;
+  }
+  const K = S.units.find(isK);
+  K.ins = (K.ins || []).concat(it.i);
+}
+function autoDraft() {
+  if (S.mp) {
+    S.mp.auto = 1;
+    S.msg = 'Automatisch: aus jedem ankommenden Pack wird der beste Stein genommen.';
+    return mpAuto();
+  }
+  while (S.picks > 0) {
+    let bi = -1,
+      bv = -1;
+    S.booster.forEach((it, i) => {
+      if (!canTake(it)) return;
+      const need =
+          cap() - (bench().length + onboard().length + S.stash.filter(x => x.type === 'st').length / 2) > 0,
+        v =
+          itemVal(it, S.col, S.stash, S.fac) +
+          (need ? (it.type === 'st' ? 1.5 : -1) : 0) +
+          Math.random() * 0.3;
+      if (v > bv) {
+        bv = v;
+        bi = i;
+      }
+    });
+    if (bi >= 0) take(S.booster.splice(bi, 1)[0]);
+    S.pend = -1;
+    advance();
+  }
+}

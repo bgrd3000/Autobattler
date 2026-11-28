@@ -1,0 +1,239 @@
+/* Autobattler · Regeln: alle Regeln an einer Stelle, aus den Spieldaten erzeugt (bleiben so automatisch aktuell) */
+/* Güte eines Steins (1–9) → was sie in einer gebauten Einheit bewirkt. Einheiten-Güte = Güte A + Güte B − 2. */
+const qFx = q =>
+  q > 0
+    ? `+${8 * q} % LP${q >= 2 ? `, +${Math.floor(q / 2)} Angriff` : ''}${q >= 4 ? ', +1 Rüstung' : ''}`
+    : 'keine Verbesserung';
+/* Verschmelzen: was ein Stern mehr bewirkt */
+const starFx = s =>
+  `Mann und LP ×${String(+(MULT[s + 1] / MULT[s]).toFixed(2)).replace('.', ',')}, Angriff ×${String(+(MULT[s + 1] / MULT[s]).toFixed(2)).replace('.', ',')}, Rüstung bleibt`;
+/* Vorschauen für Entscheidungen: was genau herauskommt */
+const sv = u => {
+    const s = stats(u);
+    return `LP ${s.hp} · Angr. ${s.atk} · Rüst. ${s.arm}`;
+  },
+  prevBuild = (t, q) => {
+    const u = mk(t, U[t].el || '', q);
+    return `${q ? `Güte ${q} (${qFx(q)}) · ` : ''}${isSingle(t) ? '' : troopsOf(u) + ' Mann · '}${sv(u)}`;
+  },
+  prevMerge = a => {
+    const b = { ...a, b: { ...a.b }, s: a.s + 1 },
+      s0 = stats(a),
+      s1 = stats(b);
+    return `${isSingle(a.t) ? '' : `Mann ${troopsOf(a)} → ${troopsOf(b)} · `}LP ${s0.hp} → ${s1.hp} · Angr. ${s0.atk} → ${s1.atk} · Rüst. bleibt ${s1.arm}`;
+  },
+  prevComb = (a, c, k) => {
+    const n = {
+      ...a,
+      b: { ...a.b },
+      t: k,
+      s: Math.min(a.s, c.s),
+      q: Math.max(a.q || 0, c.q || 0),
+      ch: a.ch || c.ch
+    };
+    return `${isSingle(k) ? '' : troopsOf(n) + ' Mann · '}${sv(n)} (vorher ${stats(a).hp} + ${stats(c).hp} LP in zwei Regimentern)`;
+  };
+const ownAb = k => {
+  const h = [...HYB, ...HYB3].find(x => x[2] === k),
+    x = h ? h[4] : {},
+    sp = Object.keys(SPF).filter(f => U[k][f]);
+  const t = abil(Object.assign({}, x, ...sp.map(f => ({ [f]: 1 }))));
+  return (t && t.replace(/<[^>]+>/g, ' ').trim()) || '–';
+};
+function rulesHTML() {
+  const sec = (id, h, body) => `<details class="rsec" id="r-${id}"><summary>${h}</summary>${body}</details>`,
+    ul = a => `<ul class="rules">${a.map(x => `<li>${x}</li>`).join('')}</ul>`,
+    tbl = (head, rows) =>
+      `<table class="rtab"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows
+        .map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`)
+        .join('')}</tbody></table>`;
+  return (
+    sec(
+      'bedienung',
+      'Bedienung',
+      ul([
+        `<b>Draft:</b> Einen Stein antippen = nehmen. ⓘ zeigt, was daraus wird; ✓ = der Partner liegt schon in deinem Lager.`,
+        `<b>Einheitenbaum</b> (Knopf im Draft und beim Bauen, sonst im Menü): Zwei verschiedene Einheiten einer Stufe ergeben eine der nächsten Stufe. Eine Einheit antippen hebt ihre Linie hervor und zeigt Werte, Herkunft und was daraus wird. Unter jeder Einheit stehen die nötigen Steine: gefüllt = im Lager, hohl = fehlt, umrandet = steckt schon in einem Regiment.`,
+        `<b>Lesezeichen:</b> Mit 🔖 merkst du dir eine Einheit. Im Draft und beim Bauen steht dann, was noch fehlt und was als Nächstes zu bauen ist; passende Steine im Pack und passende Bau-Optionen sind markiert. Im Baum: gestrichelt = zu bauen, gold = jetzt baubar, grün = im Heer. Steht die Einheit schon im Heer, gilt das Lesezeichen einem weiteren Regiment.`,
+        `<b>Bauen:</b> Eine Option unter „Jetzt möglich“ antippen baut sofort. In der Armee zwei Einheiten antippen: verschmelzen (gleiche) oder kombinieren (verschiedene). Einheit + Stein: füttern. Gegenstände kommen im Reiter „Ausrüsten“ auf den passenden Platz (ziehen oder erst Gegenstand, dann Platz antippen).`,
+        `<b>Aufstellen:</b> Regiment antippen, dann eine Stelle im hellen Aufstellungsstreifen antippen – oder hineinziehen (am Handy kurz halten). Vom Feld zurück in die Reserve ziehen holt es vom Feld. ▌ = steht auf dem Feld.`,
+        `<b>Seitliche Aufstellung:</b> Bei etwa jeder dritten Schlacht liegt dein Streifen links und der des Gegners rechts. Das Gelände bleibt gleich, deine Regimenter rücken dann nach rechts vor. Die Kartenzeile zeigt „Aufstellung seitlich“.`,
+        `<b>Strategie:</b> Nur mit General (Charaktere beim Bauen anwerben). Ohne ihn handelt jedes Regiment selbst, später und nur für sich; ohne gewählte Strategie kämpft der General in Schlachtreihe.`
+      ])
+    ) +
+    sec(
+      'ziel',
+      'Ziel und Ablauf',
+      ul([
+        `Ein Feldzug hat ${NB()} Schlachten. Wer danach Platz 1 der Rangliste hält, gewinnt den Feldzug.`,
+        `<b>Plaketten:</b> Die Form zeigt das Volk – Barbaren gezackt, Dunkelelfen Raute, Zwerge Achteck, Orks Wappenschild, Hochelfen Tropfen; Wesen sind rund. Hell = deine, rot = gegnerische Einheiten. Der Rand zeigt die Stufe (Bronze, Silber, Gold), kleine Zeichen unten rechts die zweite Einheit einer Kombination. Jedes Volk hat sein eigenes Lager.`,
+        `<b>Heer und Feld:</b> Deine Armee ist unbegrenzt. Aufs Feld dürfen in Schlacht 1 drei Regimenter, danach je Schlacht eines mehr (höchstens 10). Der Rest wartet in der Reserve.`,
+        `Jede Runde hat drei Schritte: <b>Kaufen</b> (Draft, vor jeder zweiten Schlacht, beginnend mit der ersten), <b>Bauen</b>, <b>Aufstellen</b> (mit der Strategie des Generals) – dann folgt die Schlacht.`,
+        `Jede Schlacht findet auf einem anderen Gelände statt: Nach jeder Schlacht wählst du aus zwei Schlachtfeldern das nächste. Veränderungen am Gelände (Brand, Schanzen, Wald, Lava) gelten nur für diese eine Schlacht.`,
+        `Die KI-Heere kommen aus den beim Einrichten gewählten Völkern (Standard: 4 Heere, alle anderen Völker). Du kämpfst reihum gegen jedes. Die übrigen KI-Heere schlagen paarweise eigene Schlachten; bei ungerader Zahl setzt eines aus. Ergebnisse zählen für die Rangliste.`,
+        `Zwischen den Schlachten zeigt die Rangliste alle Heere: Sieg 3 Punkte, Niederlage 0.`,
+        `Wetter: ${Object.values(WX)
+          .map(w => `${w.n} (${w.d})`)
+          .join(', ')}.`,
+        `<b>Gelände:</b><ul>${Object.values(TER)
+          .map(t => `<li><b>${t.n}</b> – ${t.d}</li>`)
+          .join('')}</ul>`,
+        `<b>Armeelager:</b> Jede Armee hat genau eins, LP 20 + 5 je Runde.`
+      ])
+    ) +
+    sec(
+      'draft',
+      'Draft',
+      ul([
+        `Vor jeder zweiten Schlacht (1, 3, 5, 7) draften alle fünf Völker gemeinsam: du und die vier KI-Heere. Jeder öffnet nacheinander ${DRP} Packs mit je ${DRS} Steinen, nimmt einen und gibt das Pack weiter. So bekommt jeder ${DRP * DRS} Steine pro Draft.`,
+        `Weitergabe: Pack 1 geht nach links, Pack 2 nach rechts. Der Draft zeigt bei jedem Pick, an wen du gibst und von wem du bekommst. Die Reihenfolge am Tisch: ${S && S.ai && S.fac ? ['Du', ...S.ai.map(a => a.n)].join(' → ') + ' → Du' : 'Du und die vier KI-Heere im Kreis'}.`,
+        `Jeder Pick ist ein Stein, jede Sorte höchstens einmal je Pack. Gewaltmarsch gibt nach dem Draft ein Zusatzpack mit 3 Steinen, aus dem du einen nimmst.`,
+        `Unter jedem Stein steht, was du daraus bauen kannst; grün mit ✓ heißt: der Partner liegt schon in deinem Lager.`
+      ])
+    ) +
+    sec(
+      'guete',
+      'Rohstoffe und Güte',
+      ul([
+        `Jeder Rohstoff hat Güteklassen 1–9. Die ersten drei haben Namen (z. B. Bronze – Eisen – Stahl), ab 4 heißt er z. B. „Erz 5“. Kristall, Arkan, Kräuter, Silber und Stein kommen selten schon in Güte 4–6 aus dem Draft und haben dort eigene Namen (z. B. Silber: Mithril, Adamant, Orichalkum).`,
+        `<b>Was bessere Steine bewirken:</b> Eine gebaute Einheit bekommt die Güte <b>Stein A + Stein B − 2</b> (höchstens 10). Jeder Gütepunkt: +8 % LP; je 2 Punkte +1 Angriff; ab 4 Punkten +1 Rüstung.`,
+        `Charaktere aus besseren Steinen bekommen Güte.`,
+        `<b>Veredeln:</b> Zwei Steine derselben Sorte werden zu einem besseren: Güte A + Güte B (z. B. Stahl 3 + Eisen 2 = Erz 5), bis Güte 9.`
+      ]) +
+        tbl(
+          ['Einheiten-Güte', 'Wirkung', 'z. B. aus'],
+          [1, 2, 3, 4, 6, 8, 10].map(q => [
+            q,
+            qFx(q),
+            q <= 2
+              ? `Güte ${q + 1} + Güte 1`
+              : `Güte ${Math.ceil((q + 2) / 2)} + Güte ${Math.floor((q + 2) / 2)}`
+          ])
+        )
+    ) +
+    sec(
+      'sammel',
+      'Sammelboni',
+      ul([
+        `Jeder gedraftete Stein zählt für seine Sorte. 3 / 6 / 9 Steine = Stufe 1 / 2 / 3; der Bonus gilt je Stufe. Stufe 3 gibt zusätzlich eine besondere Wirkung (★).`,
+        `<b>Wachtürme</b> (Stein) und <b>Arkane Augen</b> (Arkan) stellst du beim Aufstellen selbst auf: antippen und an die gewünschte Stelle ziehen oder tippen. Türme nur in deinem Aufstellungsstreifen, Augen überall. Türme schießen 35 weit, zählen aber nicht zum Heer.`,
+        `<b>Silberschatz</b>: I Späher – du siehst das gegnerische Heer vor der Schlacht · II Söldner – ein fremdes Grundregiment kämpft mit · III Bestechung – das schwächste feindliche Regiment desertiert. Gilt genauso für die KI-Heere.`,
+        `<b>Elementarbund:</b> ab 2 verschiedenen Element-Steinen Wesen +3 LP, ab 4 zusätzlich +1 Angriff.`
+      ]) +
+        tbl(
+          ['Rohstoff', 'Bonus je Stufe', '★ bei 9'],
+          RK.map(k => [FAMN[k], `${SETS[k][0]}: ${SETS[k][1]}`, `${SP3[k][0]}: ${SP3[k][1]}`])
+        )
+    ) +
+    sec(
+      'bauen',
+      'Bauen, Verschmelzen, Kombinieren',
+      ul([
+        `<b>Bauen:</b> Jede Einheit hat ein Rezept aus zwei Rohstoffen (Einheitenbaum: Steine unter jeder Einheit). Die Mannzahl steht auf der Karte; nach jeder Schlacht ist das Regiment wieder voll. Die Lebenspunkte hängen an der Mannzahl: LP = Mann × LP je Mann (schwere Truppen und Monster haben mehr LP je Mann).`,
+        `<b>Verschmelzen</b> (2 gleiche Einheiten mit gleich vielen Sternen → ein Stern mehr, bis ★★★): ★ → ★★: ${starFx(1)}; ★★ → ★★★: ${starFx(2)}. Das Regiment belegt nur noch einen Platz auf dem Feld. Gefütterte Boni beider werden addiert, die bessere Güte bleibt.`,
+        `<b>Kombinieren</b> (2 verschiedene Einheiten mit Rezept → neue Einheit, Stufe 1 + 1 → 2, 2 + 2 → 3): Die neue Einheit hat eigene Werte, eine eigene Fähigkeit und den Kombi-Bonus: Stufe 2 +${CMBB[2] * 100} % LP, Stufe 3 +${CMBB[3] * 100} % LP, je +1 Angriff. Sie erbt nur Grundarten (Fernkampf, Heilung, Flug, Sicht, Lanzenwall), keine weiteren Fähigkeiten. Sterne: die wenigeren der Eltern.`,
+        `<b>Füttern:</b> Einheit + Stein → kleiner Dauerbonus (höchstens 3 je Stern).`
+      ])
+    ) +
+    sec(
+      'ausruestung',
+      'Ausrüstung',
+      ul([
+        `<b>Plätze:</b> Ein Regiment trägt ${SLU.map(s => SLI[s] + ' ' + SLN[s]).join(', ')}; ein Charakter ${SLC.map(s => SLI[s] + ' ' + SLN[s]).join(', ')}. Jeder Gegenstand passt auf genau einen Platz. Anlegen im Reiter „Ausrüsten“ (ziehen oder antippen), ✕ legt zurück ins Lager.`,
+        `<b>Güte</b> eines Gegenstands (2–6) verstärkt seine Werte: Güte 3 = volle Werte, je Stufe +25 % (Güte 2: −25 %). Auch wachsende Fähigkeiten (Eile, Echo, Regeneration, Heilung, Gewitter …) und Tränke werden stärker.`,
+        `<b>Banner, Rüstung, Waffe</b> wirken auf ihr Regiment. Man sieht sie in der Schlacht: Bannertuch am Feldzeichen, Schein der Waffe an der Front, Rüstungen färben die Figuren in ihrem Werkstoff (Metall und Kristall blitzen).`,
+        `<b>Talisman:</b> wirkt als Aura auf alle eigenen Regimenter im Umkreis von 12 (Angriff, Rüstung, Standhaftigkeit, Initiative; LP werden zu Heilung je Zug). Ring in der Farbe des Talismans.`,
+        `<b>Artefakt:</b> Werte gehen an den Charakter selbst (Held), Fähigkeiten an sein Regiment.`,
+        `<b>Trank oder Zauber:</b> wirkt einmal je Schlacht – Heiltrank unter 40 % LP, Wut- und Steinhauttrank im ersten Nahkampf bzw. beim ersten Treffer, Eiltrank zu Beginn, Mutelixier bei der ersten verpatzten Mutprobe, Feuer- und Frostrolle auf den ersten Gegner in 30 Schritt. Der Kampflog meldet den Einsatz.`
+      ])
+    ) +
+    sec(
+      'alchemie',
+      'Alchemie',
+      ul([
+        `In die drei Fassungen kommen 1–3 Steine: Element-Steine und die Rohstoffe Kristall, Arkan, Kräuter, Silber und Stein. Nur Element-Steine ergeben Elementarwesen, Gegenstände oder Elementar-Charaktere; mit einem Rohstoff entsteht Ausrüstung. Was eine Mischung ergibt, steht nirgends – die Reihenfolge ist egal.`,
+        `<b>Seltenheit:</b> Aus einfachen Element-Steinen (${ESK.map(k => RES[k].n).join(', ')}) und Rohstoffen der Güte 1–3 entstehen nur einfache Dinge. Starke Gegenstände, große Wesen und Charaktere brauchen einen seltenen Element-Stein oder einen <b>edlen Rohstoff</b> (Güte 4–6).`,
+        `<b>Edle Rohstoffe</b> zählen als eigene Zutat mit eigenen Rezepten: ${GQ6.map(k => `${RES[k].n}: ${GRN[k].slice(3, 6).join(', ')}`).join(' · ')}. Edelmetall-Ausrüstung heißt nach dem besten Silber der Mischung (Mithril, Adamant, Orichalkum).`,
+        `<b>Güte des Ergebnisses:</b> 1 + Summe der Zutaten (einfacher Stein 1, seltener Stein 2, Rohstoff Güte 1–3: 1, Güte 4–5: 2, Güte 6: 3), zwischen 2 und 6. Ein Stein → 2, zwei → 3, drei → 4, mit seltenen bis 6. Wesen und Charaktere werden ab Güte 5 stärker.`,
+        `Ohne Rezept: Element-Steine allein ergeben einen einfachen Talisman (Summe der Stein-Boni), mit Rohstoff einen einfachen Gegenstand nach dem häufigsten Rohstoff.`
+      ])
+    ) +
+    sec(
+      'voelker',
+      'Völker und Element-Steine',
+      ul([
+        `Element-Steine (${ESK.map(k => RES[k].n).join(', ')} und selten weitere) werden in der Alchemie kombiniert – bei allen Völkern gleich (siehe Alchemie).`,
+        `<b>Kombinationen</b> sind mehr als ihre Eltern: Stufe 2 bekommt +${CMBB[2] * 100} % LP und +${CMBA[2]} Angriff, Stufe 3 +${CMBB[3] * 100} % LP und +${CMBA[3]} Angriff. Eine Kombination ist etwa so stark wie ihre beiden Eltern zusammen, braucht aber nur einen Platz auf dem Feld.`,
+        ...FK.map(f => `<b>${FAC[f].n}</b>: ${FAC[f].d}`)
+      ])
+    ) +
+    sec(
+      'chars',
+      'Charaktere',
+      ul([
+        `Angeworben im Fenster „Charaktere“ aus 2–4 Rohstoffen (Pflicht-Rohstoffe plus beliebige, keine Elementsteine). Stufe = Rohstoffe − 1. Ein weiterer Rohstoff befördert.`,
+        `Ein Charakter schließt sich einem Regiment an: Er gibt Werte und eine Fähigkeit, +Rang auf Disziplin und Standhaftigkeit und führt Regimenter in seinem Befehlsradius. Der General bestimmt die Strategie des Heeres.`,
+        `<b>Held im Regiment:</b> Der Charakter kämpft vorn mit – eigene LP (8 + 8 × Rang × Stufe) und Angriff (1 + Rang × Stufe), dazu die Werte seines Artefakts. Er fängt ein Viertel des Schadens seines Regiments ab. Fällt er, entfallen seine Boni (Kampflog: „Held gefallen“). In der Seitenleiste: ♛, auf dem Feld: goldener Ring.`,
+        `<b>Elementar-Charaktere</b> gibt es nur über die Alchemie. Sie gleichen keinem anderen Charakter: Jeder wirkt aus seinem Regiment heraus einen starken Schlachtfeldzauber (Abklingzeit 8–15 s, Stärke × Stufe).`,
+        `Magische Regimenter (Zauberer, Beschwörer, Priesterinnen und alle Elementarwesen) verschießen leuchtende Zaubergeschosse in der Farbe ihrer Magie.`
+      ]) +
+        tbl(
+          ['Volk', 'Rang 1', 'Rang 2', 'Rang 3'],
+          FK.map(f => [
+            FAC[f].n,
+            ...[1, 2, 3].map(r =>
+              Object.values(CHR)
+                .filter(C => C.fac === f && C.rk === r)
+                .map(
+                  C => `${C.n} (${chTxt({ c: Object.keys(CHR).find(k => CHR[k] === C), lv: 1 })} je Stufe)`
+                )
+                .join('<br>')
+            )
+          ])
+        )
+    ) +
+    sec(
+      'befehle',
+      'Aufstellen und Strategie',
+      ul([
+        `Aufstellen im hellen Streifen vor deinem Lager: Regiment antippen und Stelle antippen oder hinziehen. Charaktere und Gegenstände unter der Karte auf ein Regiment ziehen (ein Gegenstand kommt auf seinen Platz).`,
+        `<b>Formationen</b> stehen fest im Profil jeder Einheit: ${Object.keys(FM).map(k => `<b>${FM[k].n}</b> – ${FM[k].d}`).join(' ')}`,
+        `<b>Strategie des Generals</b> (statt Befehlen an einzelne Regimenter; der General braucht die angegebene Stufe): ${Object.values(
+          STRAT
+        )
+          .map(f => `<b>${f.n}</b> (Stufe ${f.lv}, Vorbild: ${f.hist}) – ${f.d}`)
+          .join(' ')}`
+      ])
+    ) +
+    sec(
+      'schlacht',
+      'Schlacht',
+      ul([
+        `<b>Ablauf:</b> Echtzeit, höchstens 300 s (oder bis 25 s lang niemand mehr Schaden nimmt). Die Schlacht endet, wenn ein Lager fällt, eine Armee gebrochen oder vernichtet ist; sonst entscheidet die verbliebene Kampfkraft. Unentschieden gibt es nicht: Bei Gleichstand zählt der angerichtete Schaden, dann die Moral. Ohne eigene Einheiten ergibt sich das Lager.`,
+        `<b>Bewegung:</b> Regimenter laufen auf den nächsten Feind zu, den ihre Seite sieht; das feindliche Lager kennen sie erst, wenn jemand es gesehen hat (sonst rücken sie vor). Zu tiefes Wasser umgehen sie über Furten; im Wasser und auf Umwegen ziehen sie sich zur Marschkolonne zusammen.`,
+        `<b>Disziplin</b> (1–10) bestimmt, wie schnell ein Regiment schwenkt und umformt. Große Wendungen erzwingen ein Umformen (bis 5 s), Drehen auf der Stelle ist besonders langsam.`,
+        `<b>Sicht:</b> ein Kegel nach vorn (90°) mit der Sichtweite des Regiments, dazu 8 Schritt rundum; das Lager sieht rundum. Wald verbirgt (Schattenläufer bis auf 3 Schritt), Dunkelheit verbirgt bis auf 15 Schritt, Hügel verdecken, was dahinter liegt, und erhöhen die eigene Sicht.`,
+        `<b>Munition:</b> Bogen und Armbrust 28 Schuss, Büchsen, Kanonen und Plänkler 20, Geschütze 18 je Schlacht (Salven zählen als ein Schuss). Danach kämpfen Schützen im Nahkampf; reine Fernkämpfer ziehen sich zum Lager zurück. Türme haben unbegrenzt.`,
+        `<b>Befehle:</b> Sobald neue Feinde sichtbar werden, verteilt der General Aufgaben nach Rolle: Linie bindet die feindliche Linie, Speere stellen sich der Reiterei, Reiterei jagt Schützen und Gerät oder greift in die Flanke (nie frontal in Speere), Schützen halten Feuerstellung, Gerät bleibt zurück, Plänkler gehen auf feindliche Schützen. Höchstens zwei Regimenter auf dasselbe Ziel. Befehle erreichen nur Regimenter im Befehlsradius: General 30, Held 20, Unteroffizier 15 Schritt (+5 je Stufe); ein Regiment mit eigenem Charakter ist immer in Befehlsweite. Ein General ohne Regiment führt vom Lager aus.`,
+        `<b>Ohne Befehl</b> (kein General oder außer Reichweite) handelt ein Regiment selbst: Es wählt nur alle 2,5 s ein Ziel, meist den nächsten sichtbaren Feind, und marschiert 12 % langsamer. Wie der General die Aufgaben verteilt, bestimmt seine Strategie.`,
+        `<b>Eigenständige Taktik:</b> Regimenter warten nicht im Beschuss. Wer von Schützen getroffen wird und keinen Nahkämpfer vor sich hat, stürmt auf die Schützen los – auch Leibwachen und Hügelhalter (nur „Halten“ bleibt stehen). Ist der Gegner im Fernkampf deutlich stärker (×1,3), geben die Leibwachen das Lager frei und die Nahkämpfer suchen gezielt die Schützen.`,
+        `<b>Fernkampf:</b> Schützen brauchen eine eigene Sichtlinie (Hügel dazwischen blockieren, außer der Schütze steht oben). Wurfgeschütze schießen im Bogen. Ziele im Wald nehmen halben Schaden. Fernkampf trifft schwächer als Nahkampf (×0,8) und verliert ab halber Reichweite weiter an Wucht – an der Reichweitengrenze bleibt noch 40 % davon.`,
+        `<b>Nahkampf bindet:</b> Wer Feindkontakt hat, sitzt fest und kämpft nur nach vorn; Schützen schießen dann nicht mehr. Flanke ×1,5, Rücken ×2. Steht vorn kein Feind mehr, schwenkt das Regiment um und wehrt sich währenddessen nicht.`,
+        `<b>Sturmangriff:</b> Nach mindestens 8 Schritt Anlauf: Reiterei ×1,5, mit Ansturm ×2. Je Punkt Dichte-Unterschied (Angreifer gegen Ziel) ±15 %. Ein dichterer Angreifer zwingt das Ziel zur Mutprobe. Im Wald kein Sturmangriff, Reiterei dort −30 % Angriff. Speere (Lanzenwall) heben den Sturmangriff nur von vorn auf; anstürmende Reiterei erleidet dabei Schaden (3 × Lanzenwall × Sterne). Von der Seite oder hinten wirken Speere nicht. Anstürmende Regimenter sind auf dem Feld an Staubwolke und Leuchten zu erkennen.`,
+        `<b>Ausgedünnte Regimenter</b> schlagen schwächer zu (bis 40 %). Initiative bestimmt, wie schnell ein Regiment nachschlägt.`
+      ])
+    ) +
+    sec(
+      'moral',
+      'Moral und Mut',
+      ul([
+        `<b>Armee-Moral</b> startet bei 100 (Versorgung +25, Zuversicht +10, Schlachtreihe +10, Raubzug +10, Gewaltmarsch −25). Jedes gefallene Regiment kostet 72 geteilt durch die Armeegröße (mit Drill ein Drittel weniger), jede Flucht drei Viertel davon, jedes Sammeln gibt die Hälfte zurück. Unter 50: −1 Angriff, unter 25: −2 und kein Vorrücken (außer „Lager stürmen“). Bei 0 bricht die Armee – Niederlage. Mit höchstens 2 Einheiten: Todesboden, +2 Angriff ohne Moralabzug.`,
+        `<b>Mutprobe:</b> 2W6 gegen Standhaftigkeit (8 + Stufe − 1, +1 mit Sternen, + Rang des Charakters, +2 mit Furchtlos ★). Ausgelöst durch mehr als ein Fünftel LP-Verlust in 2 s, Treffer in Flanke oder Rücken, Furcht, Schlachtruf, Sturmangriff eines dichteren Gegners – und wenn ein Regiment allein (keine Verbündeten in 15 Schritt) einem Feind nahe kommt.`,
+        `Abzüge: unter halben LP −1, unter einem Viertel −3, Flanke/Furcht/Sturmangriff −1, Rücken −2, allein −1, Armee-Moral unter 50 −1, unter 25 −3. Boni: Hügel +1, General oder Kriegsbanner in 15 Schritt +1.`,
+        `<b>Flucht:</b> Wer höher würfelt, flieht, kämpft nicht und nimmt doppelten Schaden. Ohne Feind in der Nähe versucht er alle 2 s, sich zu sammeln. Wesen, Unerschütterliche und Rasende fliehen nie. Einzelkämpfer, Wesen, Kolosse und Plänkler sind nie „allein“.`
+      ])
+    )
+  );
+}
+
+$('rules').innerHTML = rulesHTML();

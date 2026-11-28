@@ -1,0 +1,1163 @@
+/* Autobattler · Oberfläche: Karten, Hinweise, Hauptansicht */
+let ABS = false;
+/* Fähigkeiten einer Einheit: Detail = fett + Erklärung je Zeile, Kurz = nur die fetten Namen */
+const BION = { gras: 'Grasland', winter: 'Winter', wueste: 'Wüste', herbst: 'Herbst', heide: 'Heide', asche: 'Aschland' };
+function abilH(T, u) {
+  const L = abilList(T);
+  if (u) eqList(u).forEach(([sl, r, q]) => L.push([SLI[sl] + ' ' + RELI[r].n, relDescQ(r, q)]));
+  (T.meta || []).forEach(k => L.push(['Feldlager · ' + META[k].n, META[k].d]));
+  const desc = [T.dx, T.d].filter(Boolean).join(' ');
+  if (ABS) return `<div class="abl kurz">${L.map(([n]) => `<b>${n}</b>`).join('') || '<span>—</span>'}</div>`;
+  return `<div class="abl">${desc ? `<p class="abd">${desc}</p>` : ''}${L.map(([n, t]) => `<p><b>${n}</b>${t ? ' – ' + t : ''}</p>`).join('') || '<p>—</p>'}</div>`;
+}
+/* Umschalter Kurz/Detail für alle Einheitenkarten */
+const abT = () => `<span class="abt" data-a="abt" role="button">${ABS ? 'Detail ▸' : 'Kurz ▾'}</span>`;
+/* Fähigkeiten als Liste [Name, Erklärung]; die Beschreibung (B.d) steht getrennt davor */
+function abilList(B) {
+  const r = [];
+  if (B.par && !B.cre) r.push(`Kombi-Bonus: +${CMBB[B.tier] * 100} % LP, +1 Angriff`);
+  if (B.rng) r.push(`Fernkampf: schießt bis ${B.rng * 10} weit, ${ammoB(B)} Schuss je Schlacht`);
+  if (B.line)
+    r.push(`Schuss: Kugel bis ${B.line * 10} weit, ignoriert Rüstung, ${ammoB(B)} Schuss je Schlacht`);
+  if (B.pierce) r.push('Panzerbrechend: ignoriert Rüstung');
+  if (B.heal) r.push(`Heiler: heilt Verbündete um ${B.heal} LP je Stern, Reichweite ${(B.hr || 2) * 10}`);
+  if (B.splash) r.push('Flächenschaden: halber Schaden an Gegnern dicht beim Ziel');
+  if (B.aura) r.push(`Kampfaura: +${B.aura} Angriff für Verbündete im Umkreis von 12`);
+  if (B.ward) r.push(`Schutzaura: +${B.ward} Rüstung für Verbündete im Umkreis von 12`);
+  if (B.br) r.push('Durchbruch: nach einem Sieg sofort der nächste Schlag');
+  if (B.th) r.push(`Dornen: wer es im Nahkampf trifft, erleidet ${B.th} Schaden`);
+  if (B.rg) r.push(`Regeneration: heilt sich um ${B.rg} LP je Stern`);
+  if (B.ls) r.push('Lebensraub: heilt sich um ⅓ des verursachten Schadens');
+  if (B.stun) r.push('Betäuben: das Ziel setzt aus (höchstens jeden 2. Zug)');
+  if (B.spawn) r.push('Rudel: beim Tod erscheint ein Hunderudel (5 LP, 3 Angriff)');
+  if (B.fly) r.push('Flieger: überfliegt Wasser, Wald und Gegner');
+  if (B.swarm) r.push('Schwarm: +1 Angriff je Verbündetem in Berührung (max. +2)');
+  if (B.rhalf) r.push('Schildwall: halber Fernkampfschaden');
+  if (B.charge) r.push('Ansturm: erster Nahkampfangriff doppelt');
+  if (B.push) r.push('Wucht: stößt das Ziel 6 Schritt zurück');
+  if (B.volley) r.push('Salve: 2 Schüsse je 55 %');
+  if (B.thru) r.push('Durchschlag: trifft alle Gegner auf der Schusslinie');
+  if (B.hunt) r.push(`Hetzjagd: +${B.hunt} Schaden gegen Verwundete`);
+  if (B.shield) r.push('Schildwehr: erster Treffer verpufft');
+  if (B.dis && !B.king && !B.cre)
+    r.push(
+      `Disziplin ${B.dis}: ${B.dis >= 7 ? 'schwenkt und formt schnell um' : B.dis <= 3 ? 'schwerfällig, Umformen dauert lange' : 'durchschnittlich beweglich'}`
+    );
+  if (B.skir)
+    r.push('Plänkler: schießt und weicht Nahkämpfern schon auf 14 Schritt aus; allein kein Mutmalus');
+  if (B.fear) r.push('Furcht: Gegner im Nahkampf müssen alle 4 s eine Mutprobe (−1) bestehen');
+  if (B.unbr) r.push('Unerschütterlich: flieht nie');
+  if (B.banner) r.push('Kriegsbanner: Verbündete in 15 Schritt +1 bei Mutproben und sammeln sich leichter');
+  if (B.warcry) r.push('Schlachtruf: der erste Gegner im Nahkampf muss eine Mutprobe bestehen');
+  if (B.berserk) r.push('Raserei: +1 Angriff je verlorenem Viertel LP, flieht nie');
+  if (B.dig) r.push('Verschanzen: steht es still, +2 Rüstung');
+  if (B.impact)
+    r.push('Niederreiten: Sturmangriff trifft auch alle anderen Gegner in Berührung (halber Schaden)');
+  if (B.stealth) r.push('Schattenläufer: im Wald erst auf 3 Schritt zu sehen');
+  if (B.shade && !B.cre) r.push('Schattenleib: Gegner sehen es erst auf 15 Schritt');
+  if (B.snipe) r.push('Scharfschützen: zielen zuerst auf Charaktere und Einzelkämpfer');
+  if (B.cls === 'cav')
+    r.push('Reiterei: Sturmangriff nach Anlauf (×1,5), im Wald −30 % Angriff und kein Sturmangriff');
+  if (B.pike)
+    r.push(
+      `Lanzenwall: +${B.pike} Schaden gegen Reiterei; von vorn kein Sturmangriff gegen sie, anstürmende Reiterei erleidet ${B.pike * 3} Schaden`
+    );
+  return r.map(x => {
+    const i = x.indexOf(':');
+    return i > 0 ? [x.slice(0, i).trim(), x.slice(i + 1).trim()] : [x, ''];
+  });
+}
+const abil = B =>
+  [B.dx, B.d, ...abilList(B).map(([n, t]) => (t ? n + ': ' + t : n))].filter(Boolean).join(' · ') || '—';
+/* Pool unter dem Feld (Aufstellen): Reserve, Regimenter auf dem Feld, Charaktere, Gegenstände.
+   Antippen und dann das Feld antippen – oder ziehen (am Handy kurz halten). Vom Feld zurück in den Pool ziehen = Reserve. */
+/* Feldzug einrichten (Einzelspiel): Heere, Völker, Schlachten */
+function cfgHTML() {
+  const c = S.cfg || CFG0,
+    row = (lbl, a, vals, cur, f) =>
+      `<div class="cfgr"><span class="lbl">${lbl}</span>${vals
+        .map(
+          v =>
+            `<button class="fch${cur(v) ? ' on' : ''}" data-a="${a}" data-v="${v}">${f ? f(v) : v}</button>`
+        )
+        .join('')}</div>`;
+  return `<details class="cfg" open><summary>Feldzug einrichten <span>${c.n} Heere · ${c.nb} Schlachten · ${c.facs.length} Völker</span></summary>${row(
+    'Heere',
+    'cfgn',
+    [2, 3, 4, 5],
+    v => v === c.n
+  )}${row('Schlachten', 'cfgb', [4, 6, 8, 10, 12], v => v === c.nb)}${row(
+    'Völker',
+    'cfgf',
+    FK,
+    v => c.facs.includes(v),
+    v => FAC[v].n
+  )}<p class="hint2 one">Die KI-Heere kommen aus den gewählten Völkern; sind es weniger Völker als Heere, kommt ein Volk mehrfach vor.</p></details>`;
+}
+function fieldBar() {
+  const res = bench(),
+    on = onboard(),
+    chs = allCh(),
+    its = S.stash.map((st, i) => [st, i]).filter(([st]) => st.type === 'rel');
+  const ux = (u, f) =>
+      `<button class="fchip${f ? ' onf' : ''}${S.selU.includes(u.uid) ? ' sel' : ''}" data-a="unit" data-v="${u.uid}" data-drag="${u.uid}"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><small>${uname(u.t, u.el)}${u.s > 1 ? ' ' + '★'.repeat(u.s) : ''}<em>${isSingle(u.t) ? 'Einzelkämpfer' : curTroops(u) + ' Mann'}${u.ch ? ' · ' + CHR[u.ch.c].n : ''}</em></small></button>`,
+    cx = ch => {
+      const h = chHost(ch);
+      return `<button class="fchip ch${S.selC === ch.id ? ' sel' : ''}" data-a="chsel" data-v="${ch.id}" data-dragc="${ch.id}"><span class="ti">${chSVG(ch.c)}</span><small>${CHR[ch.c].n} ${ch.lv}<em>${h ? U[h.t].n : 'frei'}${eqList(ch).length ? ' · ' + eqList(ch).map(([sl]) => SLI[sl]).join('') : ''}</em></small></button>`;
+    },
+    ix = ([st, i]) =>
+      `<button class="fchip it${S.selS.length === 1 && S.selS[0] === i ? ' sel' : ''}" data-a="fitem" data-v="${i}" data-dragi="${i}"><span class="ti">${itemSVG(st)}</span><small>${RELI[st.r].n}</small></button>`,
+    sec = (h, body) => `<div class="fsec"><h4>${h}</h4><div class="fl">${body}</div></div>`,
+    full = on.length >= cap();
+  return (
+    sec(
+      `Reserve <span>${res.length}</span>${full ? ' <span class="full">Feld voll</span>' : ''}`,
+      res.length ? res.map(u => ux(u)).join('') : '<span class="none">alle aufgestellt</span>'
+    ) +
+    sec(
+      `Auf dem Feld <span>${on.length}/${cap()}</span>`,
+      on.length ? on.map(u => ux(u, 1)).join('') : '<span class="none">–</span>'
+    ) +
+    sec(
+      `Charaktere <span>${chs.length}</span>${chs.some(ch => !chHost(ch)) ? ` <span class="full">${chs.filter(ch => !chHost(ch)).length} ohne Regiment</span>` : ''}`,
+      chs.length ? chs.map(cx).join('') : '<span class="none">–</span>'
+    ) +
+    (its.length ? sec(`Gegenstände <span>${its.length}</span>`, its.map(ix).join('')) : '')
+  );
+}
+/* Schlachtbericht: eigene Seite mit beiden Heeren, Schaden je Einheit, Vernichtungen, Verluste und Fluchten */
+function repPage() {
+  const R = S.res;
+  if (!R || !R.rep) return '';
+  const out = R.out === 'win' ? 'Sieg' : 'Niederlage',
+    why =
+      R.kd === 1
+        ? 'Das gegnerische Lager ist gefallen.'
+        : R.kd === 0
+          ? 'Dein Lager ist gefallen.'
+          : R.brk === 1
+            ? 'Die gegnerische Armee ist gebrochen.'
+            : R.brk === 0
+              ? 'Deine Armee ist gebrochen.'
+              : R.timeout
+                ? 'Zeitlimit erreicht.'
+                : 'Ein Heer wurde vernichtet.',
+    mx = Math.max(1, ...R.rep.map(r => r.dd)),
+    tab = side => {
+      const L = R.rep.filter(r => r.side === side).sort((a, b) => b.dd - a.dd),
+        sum = k => L.reduce((s, r) => s + r[k], 0);
+      return `<table class="rept"><thead><tr><th>Einheit</th><th>Schaden</th><th>erlitten</th><th title="vernichtete Regimenter">Vern.</th><th>Mann</th></tr></thead><tbody>${L.map(
+        r =>
+          `<tr class="${r.alive ? (r.flee ? 'fl' : '') : 'dead'}"><td><span class="ti">${tokSVG(r.t, side, r.st, r.el)}</span><span class="rn">${U[r.t].n}${r.ch && CHR[r.ch] ? `<small>${CHR[r.ch].n}</small>` : ''}<small>${r.alive ? (r.flee ? 'auf der Flucht' : r.fl ? `floh ${r.fl}×, gesammelt` : 'steht') : 'vernichtet'}</small></span></td><td><b>${r.dd}</b><span class="bar"><span style="width:${(100 * r.dd) / mx}%"></span></span></td><td>${r.dt}</td><td>${r.kl || ''}</td><td>${r.sg ? (r.alive ? '1' : '0') : `${r.n}/${r.n0}`}</td></tr>`
+      ).join(
+        ''
+      )}</tbody><tfoot><tr><td>Summe</td><td>${sum('dd')}</td><td>${sum('dt')}</td><td>${sum('kl')}</td><td>${L.reduce((s, r) => s + (r.sg ? 0 : r.n), 0)}/${L.reduce((s, r) => s + (r.sg ? 0 : r.n0), 0)}</td></tr></tfoot></table>`;
+    };
+  const best = R.rep.filter(r => r.side === 0).sort((a, b) => b.dd - a.dd)[0];
+  return `<div class="repin"><div class="reph"><h2>Schlachtbericht: ${out}</h2>${btn('report', 'Schließen', false, 'main')}</div><p class="note">${why} Dauer ${Math.round(R.dur)} s · Moral am Ende: du ${Math.round(R.mor[0])}, ${S.ename} ${Math.round(R.mor[1])}.${best ? ` Stärkstes Regiment: <b>${U[best.t].n}</b> (${best.dd} Schaden).` : ''}</p><h3>Dein Heer</h3>${tab(0)}<h3>Feindliches Heer: ${S.ename}</h3>${tab(1)}</div>`;
+}
+/* Formation eines Regiments (fest im Profil; Befehle gibt der General über seine Strategie) */
+function ordUI(u) {
+  const k = fmOf(u.t),
+    F = FM[k];
+  const h = F ? `<span class="olab">Formation:</span><span class="ofm">${F.ic ? ico(F.ic) : ''}${F.n}</span>` : '';
+  const lead = u.ch
+    ? `Geführt von ${CHR[u.ch.c].n} (${RKN[CHR[u.ch.c].rk]}, Stufe ${u.ch.lv}) – immer in Befehlsweite.`
+    : 'Folgt dem Plan des Generals, wenn es in Befehlsweite steht – sonst handelt es selbst.';
+  return { h, d: `${F && k !== 'line' ? F.n + ': ' + F.d + ' ' : ''}${lead}` };
+}
+function chPanel() {
+  const sel = S.selS,
+    one = sel.length === 1 && S.stash[sel[0]],
+    stOne = one && one.type === 'st' && !RES[one.k].el,
+    relOne = one && one.type === 'rel',
+    mine = allCh();
+  const card = ch => {
+    const C = CHR[ch.c],
+      h = chHost(ch);
+    return `<div class="offu${S.selC === ch.id ? ' on' : ''}"><span class="ti">${chSVG(ch.c)}</span><div><strong>${C.n}</strong> <span class="tag">${RKN[C.rk]} · Stufe ${ch.lv}</span><details class="chd"><summary>Wirkung & Befehlsradius</summary>${chExplain(ch.c, ch.lv)}</details>${eqList(ch).length ? `<p>Trägt ${eqList(ch).map(([sl, r]) => SLI[sl] + ' ' + RELI[r].n).join(', ')}.</p>` : ''}<p class="hint2">Kämpft im Regiment mit: ${champOf(ch).hp} LP, Angriff ${champOf(ch).atk}.</p><p class="hint2">${h ? `Führt: <b>${U[h.t].n}</b>` : 'Im Stab – beim Aufstellen einem Regiment zuweisen'}</p><div class="cbt">${
+      ch.lv < 3
+        ? (() => {
+            const pi = stOne ? sel[0] : promoPick(),
+              pk = pi != null ? S.stash[pi] : null;
+            return btn(
+              'promote',
+              `Befördern → Stufe ${ch.lv + 1}${pk ? ` · zahlt 1 ${FAMN[pk.k]}` : ' · kein freier Rohstoff'}`,
+              !pk
+            ).replace('data-a="promote"', `data-a="promote" data-v="${ch.id}"`);
+          })()
+        : ''
+    }${relOne ? btn('equipC', `Tragen: ${RELI[one.r].n}`).replace('data-a="equipC"', `data-a="equipC" data-v="${ch.id}"`) : ''}</div></div></div>`;
+  };
+  return (
+    `<h2>Charaktere</h2><p class="hint2 one">Schließen sich einem Regiment an (Werte, Fähigkeit, Befehlsradius). Ein Tipp wirbt an oder befördert; jede höhere Stufe kostet einen Rohstoff mehr und vergrößert den Befehlsradius.</p>` +
+    (mine.length ? `<h3>Dein Stab</h3>${mine.map(card).join('')}` : '') +
+    chRecruitList(sel)
+  );
+}
+const urow = (u, click) => {
+  const T = U[u.t];
+  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag">Stufe ${T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n} ${u.ch.lv}</span>` : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${click && S.fac === 'ba' ? `<p class="hint2">gefüttert ${u.f}/${3 * u.s}</p>` : ''}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${insTxt(u)}</span></${click ? 'button' : 'div'}>`;
+};
+function propBox(t, u, rest) {
+  const P = U[t],
+    c = CL[P.cls],
+    row = (k, v) => `<span><small>${k}</small><b>${v}</b></span>`;
+  if (P.king)
+    return `<div class="props">${row('Tempo', 'steht')}${row('Größe', fmt(c.r))}${row('Sicht', P.king ? (P.vis || 2) * 10 + ' rundum' : Math.min(95, Math.round((P.vis || 2) * 18)) + ' nach vorn (90°)')}${row('Versorgt', '20')}</div>`;
+  if (rest)
+    return `<div class="props">${row('Klasse', c.n)}${row('Wattiefe', c.wd > 9 ? '∞' : fmt(c.wd))}${row('Wald · Sumpf', '×' + fmt(c.fo) + ' · ×' + fmt(c.sw))}${row('Dichte', P.den || '–')}</div>`;
+  return `<div class="props">${row('Truppen', isSingle(t) ? 'Einzelkämpfer' : u ? curTroops(u) : P.tr)}${row('Tempo', fmt(P.spd))}${row('Klasse', c.n)}${row('Reichweite', P.rng ? P.rng * 10 : P.line ? P.line * 10 + ' (Schuss)' : P.nomelee ? '–' : 'Nahkampf')}${row('Sicht', P.king ? (P.vis || 2) * 10 + ' rundum' : Math.min(95, Math.round((P.vis || 2) * 18)) + ' nach vorn (90°)')}${row('Wattiefe', c.wd > 9 ? '∞' : fmt(c.wd))}${row('Wald · Sumpf', '×' + fmt(c.fo) + ' · ×' + fmt(c.sw))}${row('Dichte', P.den || '–')}${row('Disziplin', P.dis ? P.dis + '/10' : '–')}</div>`;
+}
+function evTxt(e) {
+  const who = e.side ? 'Gegner' : 'Du',
+    n = U[e.n] ? U[e.n].n : '',
+    tn = e.tn && U[e.tn] ? U[e.tn].n : '',
+    tag =
+      (e.flank ? ' · Flanke' : e.rear ? ' · Rücken' : '') +
+      (e.amb ? ' · Hinterhalt' : '') +
+      (e.charge ? ' · Ansturm' : '');
+  if (e.k === 'flee') return `${who}: ${n} verliert den Mut und flieht!`;
+  if (e.k === 'rally') return `${who}: ${n} sammelt sich wieder.`;
+  if (e.k === 'rewind') return `${who}: ${n} dreht die Zeit zurück.`;
+  if (e.k === 'use') return `${who}: ${n} setzt ${e.nm || 'einen Trank'} ein.`;
+  if (e.k === 'chfall') return `${who}: ${CHR[e.c] ? CHR[e.c].n : 'Held'} in ${n} ist gefallen.`;
+  if (e.k === 'revive') return `${who}: ${n} kehrt ins Leben zurück.`;
+  if (e.k === 'soul') return `${who}: ${n} fängt die Seelen von ${tn} – sie kämpfen nun für ${e.side ? 'den Gegner' : 'dich'}.`;
+  return e.k === 'terra'
+    ? `${who}: ${n} verändert das Gelände.`
+    : e.k === 'blink'
+      ? `${who}: ${n} teleportiert sich.`
+      : e.k === 'boom'
+        ? `${who}: ${n} explodiert (−${e.v}).`
+        : e.kill
+          ? `${who}: ${n} besiegt ${tn}${tag}.`
+          : e.k === 'heal'
+            ? `${who}: ${n} heilt ${tn} (+${e.v}).`
+            : e.k === 'hit' || e.k === 'shot'
+              ? `${who}: ${n} ${e.k === 'shot' ? 'beschießt' : 'schlägt'} ${tn} (−${e.v})${tag}.`
+              : '';
+}
+function cmbHint(u) {
+  if (isK(u))
+    return '<p class="cmb">Beschütze es: Fällt das Lager, ist die Schlacht verloren. Steht im hinteren Lagerstreifen.</p>';
+  if (U[u.t].cre)
+    return u.el.length > 1
+      ? '<p class="cmb">Mischwesen: keine weitere Kombination.</p>'
+      : `<p class="cmb">Mit einem Wesen eines anderen Elements kombinierbar:</p><div>${EK.filter(
+          e => e !== u.el
+        )
+          .map(e => `<span class="ci">+ ${EL[e].n}-Wesen → <b>${U[CREC[mix(u.el, e)]].n}</b></span>`)
+          .join('')}</div>`;
+  const b0 = u.t,
+    own = new Set(S.units.filter(o => o !== u).map(o => o.t)),
+    l = Object.entries(COMBO)
+      .filter(([k]) => k.split('+').includes(b0))
+      .map(([k, r]) => {
+        const o = k.split('+').find(x => x !== b0);
+        return { o, r };
+      });
+  if (!l.length)
+    return `<p class="cmb">${U[u.t].tier >= 3 ? 'Höchste Stufe: keine weitere Kombination.' : 'Keine Kombination für diese Einheit.'}</p>`;
+  l.sort((a, b) => own.has(b.o) - own.has(a.o));
+  return `<p class="cmb">Kombinierbar mit (blau = vorhanden):</p><div>${l.map(({ o, r }) => `<span class="ci${own.has(o) ? ' own' : ''}">+ ${U[o].n} → <b>${uname(r, u.el)}</b></span>`).join('')}</div>`;
+}
+function selCard(u, side) {
+  const T = U[u.t],
+    ob =
+      !side && !isK(u) && S.phase === 'build'
+        ? `<div class="uos">${ordUI(u).h}<small>${ordUI(u).d}</small></div>`
+        : '';
+  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag">Stufe ${T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${statBlock(u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}, Stufe ${u.ch.lv}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}${insTxt(u)}
+</div><div class="full">${ob}${side ? '' : cmbHint(u)}${ABS ? '' : `<p>${isK(u) ? 'Steht still.' : 'Bewegt sich frei mit seinem Tempo, sucht Furten, wenn das Wasser zu tief ist, und greift an, was in Reichweite kommt.'}${T.rng ? ' Weicht Nahkämpfern aus, solange er nachlädt.' : ''}${T.heal ? ` Heilt Verbündete im Umkreis von ${(T.hr || 2) * 10}.` : ''}</p>`}</div></div>`;
+}
+/* Pick-Erklärung: alle Einheiten, Wesen, Charaktere und Gegenstände, die dieser Stein ermöglicht – ✓ = Partner liegt schon im Lager */
+/* Lager-Ausbauten als Zeile (alte Werkstatt-Einträge aus früheren Spielständen werden übergangen) */
+const insTxt = u => {
+  const n = (u.ins || []).filter(i => INSI[i]).map(i => INSI[i].n);
+  return n.length ? `<p><b>Ausbauten:</b> ${n.join(', ')}</p>` : '';
+};
+/* Kurzfassung eines Draft-Steins: wie viele Rezepte, wie viele davon schon möglich, Sammelbonus */
+function pkShort(it) {
+  if (it.type !== 'st' || !S.fac) return '';
+  const h = hint(it),
+    n = (h.match(/<span class="rc/g) || []).length,
+    k = it.k,
+    R = RES[k];
+  let sb = '';
+  if (!R.el) {
+    const c = S.col[k] || 0,
+      nx = TH(k).find(x => x > c);
+    if (nx) sb = `${SETS[k][0]} ${c}→${c + (it.n || 1)}/${nx}${c + (it.n || 1) >= nx ? ' ★' : ''}`;
+  } else sb = 'Element';
+  const un = [...h.matchAll(/<span class="rc( ok)?( \w+)?"><b>([^<]+)<\/b>/g)].map(m => {
+    const ut = !m[2] && Object.keys(U).find(x => U[x].n === m[3] && U[x].fac === S.fac),
+      t = m[2] ? `<i>${m[3]}</i>` : `${ut ? rtypSVG(roleOf({ t: ut })) : ''}${m[3]}`;
+    return m[1] ? `<b>${t} ✓</b>` : t;
+  });
+  return `<span class="pks">${un.length ? `<span class="pku">${un.map(x => `<span class="pun">${x}</span>`).join('')}</span>` : ''}${[
+    n ? '' : 'keine Einheit',
+    sb,
+    stQ(it) > 1 ? `Güte ${stQ(it)}` : ''
+  ]
+    .filter(Boolean)
+    .join(' · ')}</span>`;
+}
+function hint(it) {
+  if (it.type !== 'st' || !S.fac) return '';
+  const k = it.k,
+    n = it.n || 1,
+    R = RES[k],
+    have = x => S.stash.filter(st => st.type === 'st' && st.k === x).length + (x === k ? n : 0),
+    its = [],
+    chip = (ok, name, how, cls) =>
+      `<span class="rc${ok ? ' ok' : ''}${cls ? ' ' + cls : ''}"><b>${name}</b> <i>${how}${ok ? ' ✓' : ''}</i></span>`,
+    rows = [];
+  if (R.el) {
+    rows.push(
+      chip(
+        true,
+        'Alchemie',
+        ESR.includes(k)
+          ? 'seltener Stein – mit anderen kombinieren; was entsteht, zeigt erst der Versuch'
+          : 'mit anderen Element-Steinen kombinieren; was entsteht, zeigt erst der Versuch',
+        'it'
+      )
+    );
+  } else {
+    Object.entries(RECF[S.fac])
+      .filter(([p]) => p.includes(k))
+      .map(([p, t]) => {
+        const o = p[0] === k ? p[1] : p[0],
+          ok = o === k ? have(k) >= 2 : have(o) > 0;
+        return [ok, chip(ok, U[t].n, o === k ? '2× ' + FAMN[k] : '+ ' + FAMN[o])];
+      })
+      .sort((a, b) => b[0] - a[0])
+      .forEach(r => rows.push(r[1]));
+    if (S.fac === 'de' && (k === 't' || k === 'k')) rows.push(chip(false, 'Wesen', '+ Element-Stein'));
+    Object.values(CHR)
+      .filter(C => C.fac === S.fac && C.need.includes(k))
+      .forEach(C => {
+        const rest = C.need.slice();
+        rest.splice(rest.indexOf(k), 1);
+        rows.push(
+          chip(
+            rest.every(x => have(x) > 0),
+            C.n,
+            `Charakter, ${C.need.map(x => FAMN[x]).join(' + ')}`,
+            'ch'
+          )
+        );
+      });
+  }
+  let sb = '';
+  if (!R.el) {
+    const c = S.col[k] || 0,
+      T3 = TH(k),
+      nx = T3.find(x => x > c);
+    if (nx) {
+      const up = c + n >= nx;
+      const s3 = nx === T3[2];
+      sb = `<span class="sbl${up ? ' up' : ''}${s3 ? ' s3' : ''}">Sammelbonus ${SETS[k][0]}: ${c} → ${c + n}/${nx}${up ? ` – <b>Stufe ${T3.indexOf(nx) + 1} erreicht!</b>` : ''} (${SETS[k][1]}${s3 ? `; dazu <b>★ ${SP3[k][0]}</b>: ${SP3[k][1]}` : ''})</span>`;
+    }
+  } else if (S.fac === 'de' && !S.col[k])
+    sb = `<span class="sbl up">Elementarbund: neues Element (${nEl(S.col) + 1}/4)</span>`;
+  const g = stQ(it),
+    gq =
+      !R.el && g > 1
+        ? `<span class="sbl gq">Güte ${g}: macht eine Einheit besser – mit einem Partner der Güte 1 bekommt sie ${qFx(g - 1)}.</span>`
+        : '';
+  sb = gq + sb;
+  const opp = S.opp && S.opp.plan === k ? '<span class="sbl op">Dein Gegner sammelt das</span>' : '';
+  const itl = its.length ? `<span class="itl">◆ Werkstatt: ${its.join(' · ')}</span>` : '';
+  return `<span class="rcs">${rows.join('') || '<span class="rc"><i>kein Rezept für dein Volk</i></span>'}</span>${itl}${sb}${opp}`;
+}
+/* Sammelboni als feste Leiste im Draft */
+function sbStrip() {
+  return (
+    RK.map(k => {
+      const c = S.col[k] || 0,
+        L = lvl(S.col, k),
+        T3 = TH(k),
+        nx = T3.find(x => x > c);
+      return `<div class="sb${L ? ' on' : ''}${nx && nx - c === 1 ? ' near' : ''}" title="${SETS[k][1]}"><span class="sbt"><span class="dot" style="--c:${RES[k].c}"></span>${FAMN[k]}</span><span class="sbn">${c}/${nx || T3[2]}</span><span class="sbb"><span style="width:${Math.min(100, (100 * c) / (nx || T3[2]))}%"></span></span><small>${L ? `Stufe ${L}: ` : ''}${SETS[k][1]}</small><small class="s3${L >= 3 ? ' on' : ''}">★ 9: ${SP3[k][0]}</small></div>`;
+    }).join('') +
+    (S.fac === 'de'
+      ? `<div class="sb${nEl(S.col) >= 2 ? ' on' : ''}"><span class="sbt">Elemente</span><span class="sbn">${nEl(S.col)}/4</span><span class="sbb"><span style="width:${25 * nEl(S.col)}%"></span></span><small>2: Wesen +3 LP · 4: +1 Angriff</small></div>`
+      : '')
+  );
+}
+/* Kurzbeschreibung einer Karte für die Routenwahl */
+const MSUM = {
+  rivers: 'Fluss',
+  lakes: 'See',
+  hills: 'Hügel',
+  forest: 'Wald',
+  swamp: 'Sumpf',
+  rubble: 'Geröll',
+  ruins: 'Ruinen',
+  village: 'Dorf',
+  fields: 'Felder',
+  hedges: 'Hecken',
+  lava: 'Lava'
+};
+const mapSum = M =>
+  Object.keys(MSUM)
+    .filter(k => M[k] && M[k].length)
+    .map(k => MSUM[k])
+    .join(' · ');
+/* Neue Ansicht: nach oben; Schlachtbeginn: Schlachtfeld in die Mitte */
+let lastView = '';
+function scrollView() {
+  const v = S.phase + '/' + S.step;
+  if (v === lastView || typeof window === 'undefined' || !window.scrollTo) return;
+  const was = lastView;
+  lastView = v;
+  if (!was) return;
+  requestAnimationFrame(() => {
+    if (S.phase === 'battle') $('board').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+function render() {
+  keepFocus(() => {
+    render0();
+    hookEmit('render');
+  });
+}
+/* Kopf: Schritte Kaufen – Bauen – Aufstellen – Schlacht */
+function renderSteps(B, ST) {
+  const L = [
+      ['draft', 'Kaufen'],
+      ['build', 'Bauen'],
+      ['deploy', 'Aufstellen'],
+      ['battle', 'Schlacht']
+    ],
+    ix = L.findIndex(
+      x => x[0] === (ST === 'result' || ST === 'route' || ST === 'over' || ST === 'wait' ? 'battle' : ST)
+    );
+  const SI = {
+    draft: 'b-coin',
+    build: 'b-hammer',
+    deploy: 'b-grid',
+    battle: 'b-swords'
+  };
+  $('steps').innerHTML = L.map(
+    ([k, n], i) =>
+      `<button data-a="go" data-v="${k}" class="${i === ix ? 'on' : i < ix ? 'done' : ''}"${!B || S.step === 'fac' || k === 'battle' || (k === 'draft' && S.picks <= 0) ? ' disabled' : ''}>${ico(SI[k])}<span>${n}</span></button>`
+  ).join('');
+}
+/* Zeile mit Karte, Schlacht, Gegner, Wetter, Siegen */
+function renderStats() {
+  $('stats').innerHTML =
+    `<span><b>${S.map.n}</b> · Schlacht ${S.round}/${NB()}</span><span>Gegner <b>${S.opp && S.opp.fac ? FAC[S.opp.fac].n : '–'}</b></span><span>Wetter <b>${WX[S.wx].n}</b></span><span>Siege <b>${(S.tab[""] || { w: 0 }).w}</b></span><span>Aktuell aufgestellt <b>${onboard().length}</b>/${cap()}</span>`;
+}
+/* Statuszeile (Moral, Kampflog, Ergebnis, Rangliste), Mehrspieler-Leiste, Feldleiste, Bericht, Volkswahl */
+function renderStatus() {
+  let st = S.msg || '';
+  if (S.phase === 'battle' || S.phase === 'result') {
+    const fm = S.frames[S.fi].mor,
+      mb = (v, c) =>
+        `<span class="mbar"><span style="width:${Math.min(100, v / 1.25)}%;background:${c}"></span></span>`;
+    st = `<div class="mor"><span>Moral du <b>${fm[0]}</b>${mb(fm[0], fm[0] < 25 ? '#e0505a' : fm[0] < 50 ? '#e0b13a' : '#6fcf6a')}</span><span>${S.ename} <b>${fm[1]}</b>${mb(fm[1], fm[1] < 25 ? '#e0505a' : fm[1] < 50 ? '#e0b13a' : '#6fcf6a')}</span></div>`;
+    const f = S.frames[S.fi],
+      e =
+        (f.ev || []).find(x => x.k === 'flee' || x.k === 'rally') ||
+        (f.ev || []).find(x => x.k === 'terra') ||
+        (f.ev || []).find(x => x.kill) ||
+        (f.ev || []).find(x => x.k === 'hit' || x.k === 'shot');
+    st += `<span class="blog"><span class="tm">${Math.round(f.t)} s</span> ${e ? evTxt(e) : ''}</span>`;
+    if (S.phase === 'result')
+      st = `<b>${S.res.out === 'win' ? 'Sieg!' : 'Niederlage.'}</b>${S.res.tb ? ' Knapp entschieden – nach verbliebener Kampfkraft.' : ''} ${S.res.kd === 1 ? 'Das gegnerische Lager ist gefallen. ' : S.res.kd === 0 ? 'Dein Lager ist gefallen. ' : ''}${S.res.kd < 0 && S.res.brk === 1 ? 'Die gegnerische Armee ist gebrochen und flieht. ' : S.res.kd < 0 && S.res.brk === 0 ? 'Deine Armee ist gebrochen und flieht. ' : ''}${S.res.timeout ? 'Zeitlimit: entschieden nach verbliebener Lebenskraft. ' : ''}${S.scB && S.scB[S.round] != null ? `<b>+${S.scB[S.round]} Score</b> (gesamt ${runScore()}). ` : ''}`;
+  }
+  if (S.phase === 'route' || S.phase === 'over' || (S.phase === 'wait' && S.mp && S.mp.wait === 'route'))
+    st += rankHTML();
+  if (S.phase === 'over') st += lbOver();
+  if ($('lbD') && $('lbD').open) $('lb').innerHTML = lbSide();
+  $('status').innerHTML = st;
+  $('mpB').innerHTML = mpBar();
+  $('fbar').innerHTML = S.phase === 'build' && S.step === 'deploy' ? fieldBar() : '';
+  $('rep').innerHTML = S.showRep && S.phase === 'result' ? repPage() : '';
+  $('rep').classList.toggle('on', !!(S.showRep && S.phase === 'result'));
+  $('facP').innerHTML =
+    S.step === 'fac'
+      ? `${S.mp ? '' : '<button class="btn mpgo" data-a="mpLobby">👥 Mehrspieler – mit Freunden spielen</button>' + cfgHTML()}<h2>Volk wählen</h2><div class="facs">${FK.map(
+          f =>
+            `<button class="facc${S.finf === f ? ' open' : ''}${mpTaken(f) || (!S.mp && S.cfg && !S.cfg.facs.includes(f)) ? ' dim' : ''}${S.fac === f ? ' sel' : ''}" data-a="fac" data-v="${f}"${mpTaken(f) || (S.mp && S.fac) || (!S.mp && S.cfg && !S.cfg.facs.includes(f)) ? ' disabled' : ''}><strong>${FAC[f].n}${mpTaken(f) ? ` <small>· ${esc(mpTaken(f))}</small>` : ''}</strong><p>${FAC[f].d}</p><span class="pinf" data-a="finf" data-v="${f}">${S.finf === f ? '× weniger' : 'ⓘ Einheiten & Besonderheiten'}</span>${
+              S.finf !== f
+                ? ''
+                : `<small><b>Element-Steine:</b> ${FAC[f].el}</small><small><b>Einheiten:</b> ${UBASE.filter(
+                    r => r[0] === f && r[3] && U[r[1]]
+                  )
+                    .map(r => r[2])
+                    .join(', ')}</small>`
+            }</button>`
+        ).join('')}</div>`
+      : '';
+}
+/* Aktionsknöpfe je Phase und Auswahl */
+function actButtons(B, su) {
+  let b = [];
+  if (B) {
+    if (
+      S.selS.length === 2 &&
+      !S.selU.length &&
+      S.stash[S.selS[0]].type === 'st' &&
+      S.stash[S.selS[1]].type === 'st'
+    ) {
+      const s0 = S.stash[S.selS[0]],
+        s1 = S.stash[S.selS[1]],
+        r0 = fromStones(s0, s1);
+      if (r0.t) {
+        b.push(
+          btn(
+            'build',
+            bench().length >= BMAX ? 'Reserve voll' : `${U[r0.t].cre ? 'Beschwören' : 'Bauen'}: ${U[r0.t].n}`,
+            bench().length >= BMAX
+          ),
+          `<p class="prev">→ ${prevBuild(r0.t, qOf(s0, s1))}</p>`
+        );
+      }
+      if (!r0.t && !canRefine(s0, s1)) b.push(btn('x', 'Kein Rezept für diese beiden', true));
+      if (canRefine(s0, s1))
+        b.push(
+          btn(
+            'refine',
+            `Veredeln → ${stName({ k: s0.k, q: Math.min(9, stQ(s0) + stQ(s1)) })} (Güte ${Math.min(9, stQ(s0) + stQ(s1))})`
+          ),
+          `<p class="prev">${stName(s0)} (${stQ(s0)}) + ${stName(s1)} (${stQ(s1)}) → ein Stein Güte ${Math.min(9, stQ(s0) + stQ(s1))}. In einer Einheit zählt jede Güte über 1 als Gütepunkt (+8 % LP je Punkt, je 2 Punkte +1 Angriff, ab 4 +1 Rüstung).</p>`
+        );
+    }
+    if (S.selS.length === 1 && S.selU.length === 1) {
+      const u = gu(S.selU[0]);
+      const st0 = S.stash[S.selS[0]];
+      if (st0.type === 'rel') {
+        if (!isK(u)) b.push(btn('equipA', `${eqOf(u)[slotOf(st0.r)] ? 'Ersetzen' : 'Ausrüsten'}: ${RELI[st0.r].n}`));
+      } else if (!isK(u) && canEat(st0))
+        b.push(
+          btn(
+            'feedA',
+            !canFeed(u) ? 'Fütterlimit erreicht' : `${RES[st0.k].el ? 'Essen' : 'Füttern'}: ${fdesc(st0)}`,
+            !canFeed(u)
+          )
+        );
+      else if (!isK(u)) b.push(btn('x', `${FAC[S.fac].n} nutzen Element-Steine anders`, true));
+    }
+    if (S.selU.length === 2 && !S.selS.length) {
+      const [a, c] = S.selU.map(gu);
+      if (a.t === c.t && !isK(a) && a.s === c.s && a.s < 3)
+        b.push(
+          btn('mergeA', `Verschmelzen → ${'★'.repeat(a.s + 1)}`),
+          `<p class="prev">→ ${prevMerge(a)}</p>`
+        );
+      const k = comboOf(a, c);
+      if (k) {
+        b.push(
+          btn('combineA', `Kombinieren → ${U[k].n} ${'★'.repeat(Math.min(a.s, c.s))}`),
+          `<p class="prev">→ ${prevComb(a, c, k)}. Eigene Fähigkeit: ${ownAb(k)}</p>`
+        );
+      } else if (a.t !== c.t) b.push(btn('x', 'Keine Kombination', true));
+    }
+    if (S.selU.length === 1 && !S.selS.length && S.step !== 'deploy') {
+      const u = gu(S.selU[0]);
+      if (!isK(u)) {
+        if (u.pos) b.push(btn('reserve', 'In Reserve', bench().length >= BMAX));
+        b.push(btn('dismiss', 'Entlassen'));
+      }
+    }
+    if ((S.selS.length || S.selU.length || S.pend >= 0) && S.step !== 'deploy')
+      b.push(btn('clear', 'Auswahl aufheben'));
+    const pv = () =>
+      b.push(
+        !S.enemy
+          ? btn('x', S.opp && S.opp.human ? 'Gegner stellt selbst auf' : 'Gegner nach dem Draft', true)
+          : !hasRecon()
+            ? btn('x', 'Gegner im Nebel (Kundschafter)', true)
+            : btn('prev', S.prev ? 'Gegner verbergen' : 'Gegner zeigen', false, S.prev ? 'on' : '')
+      );
+    if (S.step === 'draft') {
+      if (S.picks > 0) b.push(btn('autoD', 'Rest automatisch wählen', false, 'main'));
+    } else if (S.step === 'build') {
+      b.push(
+        btn('go', 'Weiter: Aufstellen', false, 'main').replace('data-a="go"', 'data-a="go" data-v="deploy"')
+      );
+    } else if (S.step === 'deploy') {
+      if (su && !isK(su))
+        b.push(
+          `<div class="obar"><span class="oname">${uname(su.t, su.el)}${su.ch ? ' · ' + CHR[su.ch.c].n : ''}${su.pos ? '' : ' (Reserve)'}</span>${ordUI(su).h}${su.pos ? btn('reserve', 'In Reserve') : ''}</div><p class="odesc">${ordUI(su).d}</p>`
+        );
+      else {
+        b.push(btn('autoP', 'Automatisch aufstellen'), btn('allRes', 'Alle in Reserve'), silverInfo());
+        const gl = genOnField(),
+          hc = gl > 0,
+          cur = STRAT[S.form];
+        b.push(
+          `<div class="obar"><span class="oname">Strategie des Generals</span>${Object.entries(STRAT)
+            .map(
+              ([k, f]) =>
+                `<button class="btn ob2 ib${S.form === k ? ' on' : ''}" data-a="form" data-v="${k}"${f.lv <= gl ? '' : ' disabled'} title="${f.d}">${ico(f.ic)}${f.n}${f.lv > gl ? ` <small>St. ${f.lv}</small>` : ''}</button>`
+            )
+            .join(
+              ''
+            )}</div><p class="odesc">${hc ? (cur ? `<b>${cur.n}</b> (Vorbild: ${cur.hist}) – ${cur.d}` : 'Keine gewählt: Schlachtreihe.') : genRes() ? genResTxt() : `Ohne ${genName(S.fac)} keine Strategie.`}</p>`
+        );
+      }
+      pv();
+      /* Wetterkunde (Feldlager-Bonus): einmal je Schlacht neues Wetter */
+      if (fieldMeta().weather && !S.wxUsed)
+        b.push(btn('wx', `Wetterkunde: neues Wetter (jetzt ${WX[S.wx].n})`));
+      b.push(
+        btn('go', 'Zurück: Bauen').replace('data-a="go"', 'data-a="go" data-v="build"'),
+        btn('fight', 'Kampf starten', false, 'main')
+      );
+    }
+  } else if (S.phase === 'battle')
+    b.push(
+      btn('speed', S.spd === 250 ? 'Schneller' : 'Langsamer'),
+      btn('skip', 'Überspringen', false, 'main')
+    );
+  else if (S.phase === 'result')
+    b.push(btn('report', 'Schlachtbericht'), btn('next', 'Weiter', false, 'main'));
+  else if (S.phase === 'route')
+    S.ropts.forEach(i =>
+      b.push(
+        btn('route' + i, `Nach ${MAPS[i].n}`, false, 'main').replace(
+          '</button>',
+          `<small class="rsub">${mapSum(MAPS[i])}</small></button>`
+        )
+      )
+    );
+  else if (S.phase === 'wait') b.push('<button class="btn main" disabled>Warten …</button>');
+  else
+    b.push(
+      ...(S.mp ? [btn('mpLobby', 'Lobby')] : []),
+      btn('restart', S.mp ? 'Zum Einzelspiel' : 'Neuer Lauf', false, 'main')
+    );
+  return b;
+}
+/* Knöpfe verteilen: Navigation unten (Weiter, Kampf starten …), der Rest bei der Armee */
+function renderActs(b, su) {
+  const nv = b.filter(x => / main"|data-v="(build|deploy)"|data-a="speed"/.test(x)),
+    ot = b
+      .filter(x => !nv.includes(x))
+      .map(x =>
+        /data-a="(build|enchA|equipA|feedA|mergeA|combineA|refine|recruit|promote|equipC)"/.test(x)
+          ? x.replace('class="btn ', 'class="btn pri ')
+          : x
+      );
+  /* nur neu schreiben, wenn sich etwas ändert: in der Schlacht läuft render() bis zu 11-mal je Sekunde –
+     ein ersetzter Knopf zwischen Drücken und Loslassen schluckt sonst den Klick („Schneller“) */
+  setHTML($('acts'), ot.join(''));
+  /* Ist eine Einheit gewählt (ausrüsten, füttern, kombinieren), stehen die Knöpfe unten bei der Armee */
+  if (document.body) document.body.classList.toggle('actsU', S.step === 'build' && S.selU.length > 0);
+  $('selinfo').classList.toggle('dep', S.step === 'deploy' && !!su);
+  setHTML($('navb'), nv.join(''));
+  $('navb').classList.toggle('stack', S.phase === 'route');
+}
+/* Gewählte Einheit (eigene oder gegnerische) und Gegner-Vorschau */
+function renderSel(B, su, se) {
+  $('selinfo').innerHTML = su ? selCard(su, 0) : se ? selCard(se, 1) : '';
+  $('enemyP').hidden = !(B && S.enemy && hasSpy());
+  $('esets').textContent = S.opp ? 'Sammelboni: ' + bonusTxt(S.opp.col) : '';
+  $('ename').textContent = S.ename || '';
+  if (B && S.prev && S.enemy && hasSpy())
+    $('enemy').innerHTML = S.enemy
+      .map(
+        u =>
+          `<button class="urow${S.selE === u.uid ? ' sel' : ''}" data-a="esel" data-v="${u.uid}" style="text-align:left">${urow(u, false).replace(/^<div class="urow">|<\/div>$/g, '')}</button>`
+      )
+      .join('');
+}
+/* Draft: Pack-Zähler, Kartenvorschau, Sammelboni-Leiste, Lesezeichen, Pack, Sammelboni */
+function renderDraft(B) {
+  $('picks').textContent =
+    B && S.picks > 0
+      ? `Pack ${S.dr.p + 1}/${DRP} · Pick ${S.dr.pk + 1}/${DRS} · geöffnet von ${seatN(S.booster.o)}`
+      : 'abgeschlossen';
+  /* Kartenvorschau vor dem Draft: Name, Biom, Wetter und Kurzbeschreibung der kommenden Schlacht */
+  let mt = $('mapT');
+  if (!mt && $('draftP')) {
+    mt = document.createElement('div');
+    mt.id = 'mapT';
+    mt.className = 'mapt';
+    $('draftP').prepend(mt);
+  }
+  if (mt) {
+    const M = S.map && MAPS[S.map.i];
+    mt.hidden = !M || !B || !(S.picks > 0);
+    if (M)
+      mt.innerHTML = `<div class="mapt-h"><b>${esc(M.n)}</b><span>${BION[M.bio || 'gras']}${M.asym ? ' · ungleiche Seiten' : ''}${isLat(S.map) ? ' · Aufstellung seitlich' : ''} · ${WX[S.wx] ? WX[S.wx].n : ''}</span></div><p>${esc(M.d || '')}</p>`;
+  }
+  $('dsb').innerHTML = S.fac ? sbStrip() : '';
+  /* Lesezeichen aus dem Einheitenbaum: was fehlt noch? Passende Steine im Pack werden markiert */
+  const want = new Set(markNeeds().flatMap(x => Object.keys(x.miss)));
+  $('marks').innerHTML = marksHTML();
+  $('booster').className = 'pack';
+  $('booster').innerHTML =
+    (S.booster.length && S.picks > 0
+      ? S.booster
+          .map(
+            (it, i) =>
+              `<button class="pki${S.pend === i ? ' sel' : ''}${S.dinf === i ? ' open' : ''}${!B || !canTake(it) ? ' dim' : ''}${it.type === 'st' && want.has(it.k) ? ' want' : ''}" data-a="boost" data-v="${i}">${it.type === 'st' && want.has(it.k) ? '<span class="wantm" title="fehlt einer gemerkten Einheit">🔖</span>' : ''}<span class="pic">${itemSVG(it)}</span><span><strong>${itName(it)}</strong>${pkShort(it)}<span class="pinf" data-a="dinf" data-v="${i}">${S.dinf === i ? '× weniger' : 'ⓘ mehr'}</span>${S.dinf === i ? hint(it) : ''}</span></button>`
+          )
+          .join('')
+      : S.mp && S.picks > 0
+        ? `<p class="note mpw" style="grid-column:1/-1;margin:0">⏳ Warte auf das nächste Pack – es kommt, sobald ${esc(S.mp.from || 'der Nachbar')} gewählt hat.</p>`
+        : `<p class="note" style="grid-column:1/-1;margin:0">Nächster Draft vor Schlacht ${S.round + (isDraftR(S.round) ? 2 : 1)}.</p>`) +
+    (S.picks > 0 && S.ai && S.ai.length ? foesHTML() : '');
+  $('coll').innerHTML =
+    `<b>Sammelboni</b> <span class="note">– jeder gedraftete Stein zählt, auch verbaute. Stufen bei 3/6/9.</span><div class="setl">${RK.map(
+      k => {
+        const c = S.col[k] || 0,
+          L = lvl(S.col, k),
+          T3 = TH(k);
+        return `<div class="${L ? 'on' : ''}"><span class="dot" style="--c:${RES[k].c}"></span><b>${SETS[k][0]}</b> <span>${RES[k].n} ${c}/${T3.find(x => x > c) || T3[2]}</span><small>${SETS[k][1]} je Stufe · Stufe ${L}</small><small class="s3${L >= 3 ? ' on' : ''}">★ Stufe 3: ${SP3[k][0]} – ${SP3[k][1]}</small></div>`;
+      }
+    ).join(
+      ''
+    )}${S.fac !== 'de' ? '' : `<div class="${nEl(S.col) >= 2 ? 'on' : ''}"><b>Elementarbund</b> <span>${nEl(S.col)}/${ESK.length} Elemente</span><small>2 Elemente: Wesen +3 LP · 4 Elemente: zusätzlich +1 Angriff</small></div>`}</div>`;
+}
+/* Lager: Rohstoffe und Steine (ohne Gegenstände) */
+function renderStash(B) {
+  /* Gegenstände (auch Talismane) stehen nur im Reiter „Ausrüsten“, nicht bei den Rohstoffen */
+  const raw = stGroups().filter(g => S.stash[g[0]].type !== 'rel');
+  $('stc').textContent = raw.reduce((n, g) => n + g.length, 0);
+  $('stash').innerHTML = raw.length
+    ? raw
+        .map(g => {
+          const ns = g.filter(j => S.selS.includes(j)).length;
+          return gem(S.stash[g[0]], 'stash', g[0], ns > 0, !B, g.length, ns);
+        })
+        .join('')
+    : '<p class="note" style="grid-column:1/-1;margin:0">Leer</p>';
+  $('bc').textContent = `Reserve ${bench().length} · Feld ${onboard().length}/${cap()}`;
+}
+/* Paare in der Armee: Verschmelzen (gleiche) und Kombinieren (Rezept) */
+function armyPairs() {
+  const prs = [],
+    us = S.units;
+  for (let i = 0; i < us.length; i++)
+    for (let j = i + 1; j < us.length; j++) {
+      const a = us[i],
+        c = us[j];
+      if (isK(a) || isK(c)) continue;
+      if (a.t === c.t && a.s === c.s && a.s < 3) prs.push({ k: 'm', a, c, res: a.t, s: a.s + 1 });
+      const r = comboOf(a, c);
+      if (r) prs.push({ k: 'c', a, c, res: r, s: Math.min(a.s, c.s) });
+    }
+  return prs;
+}
+/* Armee als Chips (mit Hinweis auf mögliche Partner der gewählten Einheit) */
+function renderChips(B, su, prs) {
+  const us = S.units;
+  const hasP = new Set(prs.flatMap(p => [p.a.uid, p.c.uid])),
+    part = new Set(
+      su ? prs.filter(p => p.a === su || p.c === su).map(p => (p.a === su ? p.c.uid : p.a.uid)) : []
+    );
+  $('chips').innerHTML = us.length
+    ? us
+        .map(
+          u =>
+            `<button class="chip${u.pos ? ' onf' : ''}${S.selU.includes(u.uid) ? ' sel' : ''}${part.has(u.uid) ? ' part' : ''}" data-a="unit" data-v="${u.uid}"${B && !isK(u) ? ` data-drag="${u.uid}"` : ''} aria-label="${uname(u.t, u.el)}">${u.pos ? '<span class="fd">Feld</span>' : ''}${B && hasP.has(u.uid) ? '<span class="cb" title="kombinierbar">+</span>' : ''}<span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}${u.ch ? `<span class="chm">${chSVG(u.ch.c)}</span>` : ''}</span><small>${uname(u.t, u.el)}${qStr(u)}${u.ch ? `<em class="chn">${CHR[u.ch.c].n} ${u.ch.lv}</em>` : ''}</small></button>`
+        )
+        .join('')
+    : '<p class="note">Noch keine Einheiten. Wähle zwei Lagersteine und baue eine.</p>';
+}
+/* „Jetzt möglich“: bauen aus zwei Lagersteinen, verschmelzen, kombinieren */
+function buildOpts(B, prs) {
+  const seen = new Set();
+  let op = [];
+  /* Lesezeichen: Bauschritte auf dem Weg zu gemerkten Einheiten werden markiert */
+  const MP = markPath();
+  if (B) {
+    const bq = new Map(),
+      sn = st => stName(st);
+    for (let i = 0; i < S.stash.length; i++)
+      for (let j = i + 1; j < S.stash.length; j++) {
+        if (S.stash[i].type !== 'st' || S.stash[j].type !== 'st') continue;
+        const r0 = fromStones(S.stash[i], S.stash[j]);
+        if (r0.t) {
+          const q = qOf(S.stash[i], S.stash[j]),
+            ex = sumExtra(S.stash, i, j);
+          if (ex !== -2 && (!bq.has(r0.t) || bq.get(r0.t)[0] < q)) bq.set(r0.t, [q, i, j, ex]);
+        }
+      }
+    op = [
+      ...[...bq].map(
+        ([t, [q, i, j, ex]]) =>
+          `<button class="opt${MP.has(t) ? ' bm' : ''}" data-a="pkb" data-v="${i},${j}">${oiT(t)}<span>${MP.has(t) ? '🔖 ' : ''}${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} <em>${sn(S.stash[i])} + ${sn(S.stash[j])}${ex >= 0 ? ' + ' + sn(S.stash[ex]) : ''}</em><em class="pv">→ ${prevBuild(t, q)}</em></span></button>`
+      ),
+      ...op
+    ];
+    /* Gegenstände anlegen: nur im Reiter „Ausrüsten“ (gearPanel) */
+    prs.forEach(p => {
+      const key = p.k + p.res + p.s + p.a.t + p.c.t;
+      if (seen.has(key)) return;
+      seen.add(key);
+      op.push(
+        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}">${oiT(p.res)}<span>${p.k === 'c' && MP.has(p.res) ? '🔖 ' : ''}${p.k === 'm' ? 'Verschmelzen' : 'Kombinieren'}: ${U[p.res].n} ${'★'.repeat(p.s)}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n} + ${U[p.c.t].n}</em>` : ''}<em class="pv">→ ${p.k === 'm' ? prevMerge(p.a) : prevComb(p.a, p.c, p.res)}</em></span></button>`
+      );
+    });
+  }
+  return op;
+}
+/* Reiter des Bauens (Truppen, Charaktere, Alchemie, Ausrüsten) und die Liste „Jetzt möglich“ mit Filter */
+function renderTabs(B, op) {
+  /* Reiter mit gelber Zahl: wie viele Möglichkeiten es dort gerade gibt */
+  const chH = B && S.step === 'build' ? chPanel() : '',
+    enH = B && S.step === 'build' ? enchPanel() : '',
+    nReady = h => (h.match(/class="offc ready/g) || []).length,
+    grH = B && S.step === 'build' && S.btab === 'gear' ? gearPanel() : '',
+    TN = { units: op.length, off: nReady(chH), ench: nReady(enH), gear: S.stash.filter(x => x.type === 'rel').length };
+  $('btabs').innerHTML =
+    S.step === 'build'
+      ? [
+          ['units', 'Truppen'],
+          ['off', 'Charaktere'],
+          ['ench', 'Alchemie'],
+          ['gear', 'Ausrüsten']
+        ]
+          .map(
+            ([k, n]) =>
+              `<button class="${S.btab === k ? 'on' : ''}" data-a="btab" data-v="${k}">${n}${TN[k] ? `<b class="tbn">${TN[k]}</b>` : ''}</button>`
+          )
+          .join('')
+      : '';
+  $('offP').innerHTML =
+    B && S.step === 'build' && S.btab === 'off'
+      ? chH
+      : B && S.step === 'build' && S.btab === 'ench'
+        ? enH
+        : grH;
+  if ((S.btab === 'off' || S.btab === 'ench' || S.btab === 'gear') && S.step === 'build') op = [];
+  /* Filter über der Liste: Bauen / Verschmelzen / Kombinieren – kurze Liste statt langer Seite */
+  const OK = { b: /<span>(Bauen|Beschwören)/, v: /<span>Verschmelzen/, k: /<span>Kombinieren/ },
+    ocnt = k => op.filter(x => OK[k].test(x)).length,
+    of = OK[S.ofl] && ocnt(S.ofl) ? S.ofl : 'all',
+    shown = of === 'all' ? op : op.filter(x => OK[of].test(x));
+  $('opts').innerHTML = op.length
+    ? `<div class="ofl"><span class="lbl">Jetzt möglich</span>${[
+        ['all', 'Alle', op.length],
+        ['b', 'Bauen', ocnt('b')],
+        ['v', 'Verschmelzen', ocnt('v')],
+        ['k', 'Kombinieren', ocnt('k')]
+      ]
+        .filter(([, , n]) => n)
+        .map(
+          ([k, n, c]) =>
+            `<button class="fch${of === k ? ' on' : ''}" data-a="ofl" data-v="${k}">${n} <b>${c}</b></button>`
+        )
+        .join('')}</div>` +
+      (S.oall || shown.length <= 6
+        ? shown.join('')
+        : shown.slice(0, 6).join('') +
+          `<button class="fch more" data-a="oall">… ${shown.length - 6} weitere zeigen</button>`)
+    : '';
+}
+function render0() {
+  const B = S.phase === 'build',
+    ST = B ? S.step : S.phase;
+  if (document.body && document.body.dataset) document.body.dataset.st = ST;
+  scrollView();
+  renderSteps(B, ST);
+  renderStats();
+  const su = B && S.selU.length === 1 && !S.selS.length ? gu(S.selU[0]) : null,
+    se = B && S.selE && S.prev && S.enemy ? S.enemy.find(u => u.uid === S.selE) : null;
+  boardRender(B || S.phase === 'wait');
+  bsPanels();
+  renderStatus();
+  renderActs(actButtons(B, su), su);
+  renderSel(B, su, se);
+  renderDraft(B);
+  renderStash(B);
+  const prs = armyPairs();
+  renderChips(B, su, prs);
+  renderTabs(B, buildOpts(B, prs));
+  $('bench').innerHTML = S.units.length
+    ? `<div class="abtw">${abT()}</div>` + S.units.map(u => urow(u, true)).join('')
+    : '<p class="note">Noch keine Einheiten. Wähle zwei Lagersteine und baue eine.</p>';
+}
+
+/* Gegner im Draft: alle Heere mit Volk, Bilanz, Schwerpunkt, Sammelboni – ab dem zweiten Pack eine Einschätzung,
+   was sie aus ihren bisher gezogenen Steinen bauen könnten (nur aus dem, was sie gezogen haben, nicht aus ihrem Lager) */
+function foeGuess(a) {
+  const R = RECF[a.fac] || {},
+    col = a.col || {},
+    cand = Object.entries(R)
+      .filter(([k]) => [...new Set(k)].every(c => (col[c] || 0) >= [...k].filter(x => x === c).length))
+      .map(([k, t]) => ({ t, v: (U[t].val || 1) + (a.plan && k.includes(a.plan) ? 1.5 : 0) + [...k].reduce((s, c) => s + Math.min(3, col[c] || 0) * 0.2, 0) }))
+      .sort((x, y) => y.v - x.v),
+    seen = new Set(),
+    now = cand.filter(x => !seen.has(x.t) && seen.add(x.t)).slice(0, 4).map(x => x.t),
+    later = Object.keys(U)
+      .filter(t => U[t].fac === a.fac && U[t].tier === 2 && U[t].par && U[t].par.every(p => cand.some(c => c.t === p)))
+      .slice(0, 2),
+    roles = {};
+  now.forEach(t => (roles[roleG(t)] = (roles[roleG(t)] || 0) + 1));
+  const lean = Object.entries(roles).sort((x, y) => y[1] - x[1])[0],
+    LN = { linie: 'starke Linie', fern: 'viel Fernkampf', reiter: 'Reiterei', spezial: 'Spezialisten' },
+    rare = ESR.reduce((s, k) => s + (col[k] || 0), 0),
+    el = ESK.reduce((s, k) => s + (col[k] || 0), 0);
+  return { now, later, lean: lean && lean[1] >= 2 ? LN[lean[0]] : '', rare, el };
+}
+function foesHTML() {
+  const early = S.dr.p < 1 && S.round <= 1,
+    rows = S.ai
+      .map(a => {
+        const t = S.tab[a.n] || { w: 0, l: 0 },
+          next = S.opp && a.n === S.opp.n,
+          known = a.col && Object.keys(a.col).length,
+          g = known ? foeGuess(a) : null;
+        return `<div class="foe${next ? ' next' : ''}"><div class="foeh"><b>${esc(a.n)}</b> <span class="tag">${a.fac ? FAC[a.fac].n : '?'}</span>${next ? ' <span class="tag nx">nächster Gegner</span>' : ''}<span class="foer">${t.w}:${t.l}</span></div>${
+          known
+            ? `<p>Sammelt ${a.plan ? '<b>' + RES[a.plan].n + '</b>' : 'noch ohne Schwerpunkt'} · Sammelboni: ${bonusTxt(a.col)}${g.el || g.rare ? ` · Element-Steine: ${g.el}${g.rare ? `, davon <b>${g.rare} selten</b>` : ''}` : ''}</p>` +
+              (early
+                ? '<p class="note">Einschätzung nach dem ersten Pack.</p>'
+                : `<p>Könnte bauen: ${g.now.length ? g.now.map(x => '<b>' + U[x].n + '</b>').join(', ') : 'noch nichts Klares'}${g.later.length ? ` · später: ${g.later.map(x => U[x].n).join(', ')}` : ''}${g.lean ? ` · Tendenz: ${g.lean}` : ''}</p>`) +
+              (next && a.rp && a.rp.length ? `<p class="note">Diese Runde genommen: ${a.rp.map(itName).join(', ')}</p>` : '')
+            : '<p class="note">Ein Mensch – was er zieht, siehst du nur an den Packs, die zu dir kommen.</p>'
+        }</div>`;
+      })
+      .join('');
+  return `<details class="radar foes"${early ? '' : ' open'}><summary>Gegner im Überblick</summary><p class="note">Nach deinem Pick gibst du dieses Pack an <b>${giveTo()}</b> und bekommst das nächste von <b>${getFrom()}</b> (Pack 1 links, Pack 2 rechts).</p>${rows}</details>`;
+}
+/* Rangliste aller fünf Heere zwischen den Schlachten */
+function rankHTML() {
+  const L = rankOrder();
+  const du = S.mp
+    ? (S.mpLog || [])
+        .map(
+          l =>
+            `<p class="note">Andere Schlacht: ${esc(mpSeatN(l.a))} gegen ${esc(mpSeatN(l.b))} – ${{ win: `${esc(mpSeatN(l.a))} siegt`, loss: `${esc(mpSeatN(l.b))} siegt` }[l.out]}.</p>`
+        )
+        .join('')
+    : (S.duels || [])
+        .map(
+          d =>
+            `<p class="note">Andere Schlacht: ${d.a} gegen ${d.b} – ${{ win: `${d.a} siegt`, loss: `${d.b} siegt` }[d.out]}.</p>`
+        )
+        .join('') + (S.duelRest ? `<p class="note">${S.duelRest} hat ausgesetzt.</p>` : '');
+  return `<h3 class="sbh">Rangliste</h3><table class="rept rank"><tr><th>#</th><th>Heer</th><th>S</th><th>N</th><th>Pkt</th></tr>${L.map(
+    (x, i) =>
+      `<tr${x.n ? '' : ' class="me"'}><td>${i + 1}</td><td>${x.n || '<b>Du</b>'} <small>${x.f ? FAC[x.f].n : ''}</small></td><td>${x.t.w}</td><td>${x.t.l}</td><td><b>${rankPts(x.t)}</b></td></tr>`
+  ).join(
+    ''
+  )}</table>${du}<p class="note">Sieg 3 Punkte. Wer nach ${NB()} Schlachten vorn liegt, gewinnt den Feldzug.</p>`;
+}
+
+/* Anwerben: oben, was mit deinen Rohstoffen jetzt geht; darunter, was noch fehlt.
+   Ein Tipp auf „Stufe n“ wählt die passenden Steine selbst. */
+function chRecruitList(sel) {
+  const has = k => S.stash.filter(s => s.type === 'st' && s.k === k).length,
+    L = Object.entries(CHR)
+      .filter(([, C]) => C.fac === S.fac)
+      .map(([c, C]) => {
+        const can = [1, 2, 3].filter(lv => chAuto(c, lv)),
+          need = C.need.reduce((m, k) => ((m[k] = (m[k] || 0) + 1), m), {}),
+          chips = Object.entries(need)
+            .map(([k, n]) => {
+              const ok = has(k) >= n;
+              return `<span class="rc ${ok ? 'ok' : 'no'}">${n > 1 ? n + '× ' : ''}${FAMN[k]} ${ok ? '✓' : '– fehlt'}</span>`;
+            })
+            .join(''),
+          k = chCheck(c, sel),
+          btns = can.length
+            ? can
+                .map(lv =>
+                  btn(
+                    'recruit',
+                    `Stufe ${lv} anwerben<small>zahlt ${chAuto(c, lv)
+                      .map(i => FAMN[S.stash[i].k])
+                      .join(
+                        ' + '
+                      )} · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (lv - 1)}${C.gen ? ` · Strategien bis Stufe ${lv}` : ''}</small>`,
+                    false,
+                    lv === 1 ? 'pri' : ''
+                  ).replace('data-a="recruit"', `data-a="recruit" data-v="${c}|${lv}"`)
+                )
+                .join('')
+            : '',
+          manual = k
+            ? btn('recruit', `Mit deiner Auswahl: Stufe ${k.lv}`).replace(
+                'data-a="recruit"',
+                `data-a="recruit" data-v="${c}"`
+              )
+            : '';
+        const html = `<div class="offc${can.length ? ' ready' : ' dim'}"><div class="offh"><span class="ti">${chSVG(c)}</span><div><strong>${C.n}</strong> <span class="tag">${RKN[C.rk]}</span><details class="chd"><summary>Wirkung & Befehlsradius</summary>${chExplain(c, 0)}</details><div class="rcs">${chips}</div></div></div>${btns || manual ? `<div class="cbt">${btns}${manual}</div>` : ''}</div>`;
+        return { html, ok: can.length > 0 };
+      });
+  const ok = L.filter(x => x.ok),
+    no = L.filter(x => !x.ok);
+  return (
+    `<h3>Anwerben – jetzt möglich (${ok.length})</h3>` +
+    (ok.length
+      ? ok.map(x => x.html).join('')
+      : `<p class="note">Mit deinen Rohstoffen geht gerade keiner.</p>`) +
+    (no.length ? `<h3>Noch nicht möglich</h3>` + no.map(x => x.html).join('') : '')
+  );
+}
+
+/* Marken für Magie und Auren: Farbe des Elements (bei Kombinationen beide Farben) */
+const elBg = e =>
+  !e
+    ? '#e6b04a'
+    : e.length > 1
+      ? `linear-gradient(90deg,${[...e].map((c, i) => `${(EL[c] || EL.f).c} ${(i * 100) / e.length}% ${((i + 1) * 100) / e.length}%`).join(',')})`
+      : (EL[e] || EL.f).c;
+const tagsHTML = tags => tags.map(x => `<span class="mtag" style="--eb:${elBg(x.e)}">${x.t}</span>`).join('');
+/* Reiter „Alchemie“ (für alle Völker gleich): 1–3 Element-Steine wählen und kombinieren.
+   Was entsteht – Wesen, Charakter oder Gegenstand –, zeigt sich erst danach. */
+function enchPanel() {
+  /* Element-Steine und (seit 0.15) Kristall, Arkan, Kräuter, Silber, Stein */
+  const okA = st => st && st.type === 'st' && (RES[st.k].el || isGearRes(st)),
+    el = S.stash.map((s, i) => ({ s, i })).filter(x => okA(x.s));
+  S.alc = (S.alc || []).filter(i => okA(S.stash[i]));
+  const n = S.alc.length,
+    stone = st => `<span class="estone">${gemSVG(typeof st === 'string' ? { k: st } : st)}</span>`,
+    /* drei runde Fassungen in der Form der Element-Steine – was herauskommt, verrät das Spiel nicht */
+    slots = [0, 1, 2]
+      .map(j => {
+        const i = S.alc[j],
+          st = i != null && S.stash[i];
+        return st
+          ? `<button class="eslot on" data-a="alcPick" data-v="${i}" title="herausnehmen"><span class="esock">${stone(st)}</span><small>${RES[st.k].el ? RES[st.k].n : stNameQ(st)}</small></button>`
+          : `<span class="eslot"><span class="esock"></span><small>leer</small></span>`;
+      })
+      .join(''),
+    chips = el
+      .filter(x => !S.alc.includes(x.i))
+      .map(
+        x =>
+          `<button class="echip${ESR.includes(x.s.k) || stQ(x.s) > 3 ? ' rare' : ''}" data-a="alcPick" data-v="${x.i}"${n >= ALCMAX ? ' disabled' : ''}>${stone(x.s)}${RES[x.s.k].el ? RES[x.s.k].n : stNameQ(x.s)}</button>`
+      )
+      .join('');
+  const its = S.units
+    .filter(u => eqList(u).length)
+    .map(
+      u =>
+        `<div class="offc"><div class="offh"><span class="mdot" style="--eb:${RELI[eqList(u)[0][1]].c}"></span><div><strong>${U[u.t].n} ${'★'.repeat(u.s)}</strong><p>${elTxt(u)}</p></div></div></div>`
+    )
+    .join('');
+  return (
+    `<h3>Alchemie</h3><p class="note">Setze ein bis drei Steine in die Fassungen und kombiniere sie: Element-Steine, aber auch Kristall, Arkan, Kräuter, Silber und Stein – die ergeben Ausrüstung. Was dabei entsteht, steht nirgends – probieren geht über Studieren.</p>` +
+    (el.length || S.alcOut
+      ? `<div class="eslots">${slots}</div><div class="cbt"><button class="btn pri" data-a="alcCombine"${n ? '' : ' disabled'}>Kombinieren</button></div>${alcOutHTML()}${chips ? `<div class="echips">${chips}</div>` : ''}`
+      : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft, die seltenen nur ganz selten.</p>') +
+    `<h3>Ausgerüstet</h3>` +
+    (its || '<p class="note">Noch kein Regiment trägt einen Gegenstand aus der Alchemie.</p>')
+  );
+}
+/* Ergebnis der letzten Kombination: verwendete Steine → Wesen, Charakter oder Gegenstand mit seinen Werten */
+function alcOutHTML() {
+  const O = S.alcOut;
+  if (!O) return '';
+  const src = O.st.map(k => `<span class="estone sm">${gemSVG(typeof k === 'string' ? { k } : k)}</span>`).join('<i>+</i>');
+  let ic = '',
+    nm = '',
+    kd = '',
+    body = '';
+  if (O.type === 'u') {
+    const u = S.units.find(x => x.uid === O.uid);
+    if (!u) return '';
+    ic = tokSVG(u.t, 0, u.s, u.ench || u.el);
+    nm = U[u.t].n;
+    kd = 'Elementarwesen · steht jetzt in deinem Heer';
+    body = statBlock(u, true) + abilH(U[u.t], u);
+  } else if (O.type === 'ch') {
+    const ch = allCh().find(x => x.id === O.cid);
+    if (!ch) return '';
+    ic = chSVG(ch.c);
+    nm = CHR[ch.c].n;
+    kd = 'Charakter · im Reiter „Charaktere“ einem Regiment zuweisen';
+    body = `<p>${chTxt(ch)}</p>`;
+  } else {
+    const R = RELI[O.r];
+    if (!R) return '';
+    ic = relSVG(R.ic, R.c);
+    nm = R.n;
+    kd = `${SLI[slotOf(O.r)]} ${SLN[slotOf(O.r)]}${O.q > 2 ? ' · Güte ' + O.q : ''} · im Reiter „Ausrüsten“ anlegen`;
+    body = `<p>${relDescQ(O.r, O.q)}</p>`;
+  }
+  return `<div class="eout"><div class="eosrc">${src}<i>→</i></div><div class="eoh"><span class="ti">${ic}</span><div><strong>${nm}</strong><small>${kd}</small></div></div>${body}</div>`;
+}
+
+/* Werte eines Gegenstands bei seiner Güte (wie stats() sie rechnet) */
+/* Ausrüsten: links die Träger (Regimenter, Charaktere), rechts die Gegenstände im Lager.
+   Ziehen und ablegen – oder Gegenstand antippen, dann den Träger. */
+function gearPanel() {
+  const its = S.stash.map((st, i) => [st, i]).filter(([st]) => st.type === 'rel' && RELI[st.r]),
+    selIt = S.selS.length === 1 && S.stash[S.selS[0]] && S.stash[S.selS[0]].type === 'rel' ? S.stash[S.selS[0]] : null,
+    selSl = selIt ? slotOf(selIt.r) : '',
+    key = o => (isChr(o) ? 'c' + o.id : 'u' + o.uid),
+    /* ein Platz: belegt (ziehbar, ✕) oder leer (Ziel) */
+    slot = (o, sl) => {
+      const e = eqOf(o)[sl],
+        k = key(o) + ':' + sl,
+        tg = selSl === sl ? ' tgt' : '';
+      return e && RELI[e.r]
+        ? `<div class="gslot on${tg}" data-a="gOn" data-v="${k}" data-gt="${k}" data-dragr="${k}" style="--eb:${RELI[e.r].c}"><i>${SLI[sl]}</i><span><b>${RELI[e.r].n}</b><small>${relDescQ(e.r, e.q)}</small></span><button class="gx" data-a="gOff" data-v="${k}" aria-label="ablegen">✕</button></div>`
+        : `<div class="gslot${tg}" data-a="gOn" data-v="${k}" data-gt="${k}"><i>${SLI[sl]}</i><span class="gsn">${SLN[sl]}</span></div>`;
+    },
+    us = S.units
+      .filter(u => !isK(u))
+      .map(
+        u =>
+          `<div class="grow2"><div class="grh"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><strong>${uname(u.t, u.el)}${u.s > 1 ? ' ' + '★'.repeat(u.s) : ''}</strong>${u.ch ? `<small class="gch">mit ${CHR[u.ch.c].n}</small>` : ''}</div><div class="gslots">${SLU.map(sl => slot(u, sl)).join('')}</div></div>`
+      )
+      .join(''),
+    chs = allCh()
+      .map(ch => {
+        const h = chHost(ch),
+          H = champOf(ch);
+        return `<div class="grow2 ch"><div class="grh"><span class="ti">${chSVG(ch.c)}</span><strong>${CHR[ch.c].n} ${ch.lv}</strong><small class="gch">${h ? 'kämpft in ' + U[h.t].n : 'im Stab'} · ${H.hp} LP, Angriff ${H.atk}</small></div><div class="gslots">${SLC.map(sl => slot(ch, sl)).join('')}</div></div>`;
+      })
+      .join(''),
+    grp = [...SLU, ...SLC]
+      .map(sl => {
+        const L = its.filter(([st]) => slotOf(st.r) === sl);
+        return L.length
+          ? `<h5>${SLI[sl]} ${SLN[sl]}</h5>` +
+              L.map(
+                ([st, i]) =>
+                  `<button class="gitem${selIt && S.selS[0] === i ? ' sel' : ''}" data-a="fitem" data-v="${i}" data-dragi="${i}"><span class="ti">${itemSVG(st)}</span><span class="gm"><strong>${RELI[st.r].n}${(st.q || 2) > 3 ? ' <em class="gq">Güte ' + st.q + '</em>' : ''}</strong><small>${relDescQ(st.r, st.q)}</small></span></button>`
+              ).join('')
+          : '';
+      })
+      .join('');
+  return `<h3>Ausrüsten</h3><div class="gear"><div class="gcol"><h4>Regimenter</h4>${us || '<p class="note">Noch keine Regimenter.</p>'}${chs ? `<h4>Charaktere</h4>${chs}` : ''}</div><div class="gcol gstash" data-gt="stash"><h4>Lager</h4>${grp || '<p class="note">Keine Gegenstände im Lager.</p>'}</div></div>`;
+}
+
+/* Werteblock einer Einheit (wie ein Profil im Tabletop): verbesserte Werte grün, gesunkene rot.
+   Vergleich mit derselben Einheit frisch gebaut (1 Stern, Güte 0, ohne Füttern, Charakter, Gegenstände). */
+function statBlock(u, compact) {
+  const T = U[u.t],
+    s = stats(u),
+    b = stats({ uid: -1, t: u.t, s: 1, b: zero(), f: 0, el: '', q: 0 }),
+    C = u.ch ? chFx(u.ch) : {},
+    sg = isSingle(u.t) || isK(u),
+    dis = T.dis ? Math.min(10, T.dis + (u.ch ? CHR[u.ch.c].rk : 0)) : 0,
+    cell = (k, v, b0) =>
+      `<span${v > b0 ? ' class="up"' : v < b0 ? ' class="dn"' : ''}><small>${k}</small><b>${String(v).replace('.', ',')}</b></span>`,
+    rows = [
+      sg ? '' : cell('Mann', curTroops(u), T.tr),
+      cell('LP', s.hp, b.hp),
+      sg
+        ? ''
+        : cell('LP/Mann', Math.round((s.hp / troopsOf(u)) * 10) / 10, Math.round((b.hp / T.tr) * 10) / 10),
+      cell('Angr.', s.atk, b.atk),
+      cell('Rüst.', s.arm, b.arm),
+      cell('Init.', s.ini, b.ini),
+      s.heal ? cell('Heilung', s.heal, b.heal || 0) : '',
+      isK(u) ? '' : cell('Tempo', Math.round((T.spd + (C.spd || 0)) * 10) / 10, T.spd),
+      T.rng || T.line ? cell('Reichw.', (T.rng || T.line) * 10, (T.rng || T.line) * 10) : '',
+      compact
+        ? ''
+        : cell(
+            'Sicht',
+            Math.min(95, Math.round(((T.vis || 2) + (C.vis || 0)) * 18)),
+            Math.min(95, Math.round((T.vis || 2) * 18))
+          ),
+      dis && !compact ? cell('Diszipl.', dis, T.dis) : ''
+    ];
+  return `<div class="sblk${compact ? ' c' : ''}">${rows.join('')}</div>`;
+}

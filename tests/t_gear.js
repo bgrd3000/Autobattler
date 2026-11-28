@@ -1,0 +1,72 @@
+const click=(a,v)=>CLICK({target:{closest:()=>({dataset:{a,v}})}});
+const chk=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
+click('restart');click('fac','zw');click('autoD');
+// Güte 4–6
+{let n=0,hi=0;for(let i=0;i<4000;i++){const it=rollQ6({type:'st',k:'s',q:3},10);if(it.q>3)n++;if(it.q===6)hi++;}
+ chk(n>100&&n<800,'Güte 4–6 selten ('+n+'/4000)');chk(hi>0,'Güte 6 kommt vor ('+hi+')');
+ chk(rollQ6({type:'st',k:'e',q:3},10).q===3,'Eisen bleibt bei Güte 1–3');
+ chk(stNameQ({type:'st',k:'s',q:6}).length>0&&stName({type:'st',k:'s',q:5,n:1}).length>0,'Namen für Güte 5/6');}
+// Rezepte
+{chk(gearAll().length>=50,'Ausrüstungs-Rezepte: '+gearAll().length);
+ const sls=new Set(gearAll().map(k=>slotOf(gearDef(k))));chk(['b','r','w','t','a','c'].every(s=>sls.has(s)),'alle sechs Plätze haben Rezepte');
+ S.stash=[];const o=gearMake([{type:'st',k:'s',q:6},{type:'st',k:'k',q:4},{type:'st',k:'F',q:1}],S.stash);
+ chk(o&&o.q===6&&S.stash.length===1&&S.stash[0].type==='rel','gearMake: seltene Zutaten → Güte 6 ('+(o&&o.q)+')');
+ const o2=gearMake([{type:'st',k:'s',q:6},{type:'st',k:'k',q:4},{type:'st',k:'F',q:1}],S.stash);chk(o2.R.r===o.R.r,'gleiches Rezept → gleicher Gegenstand');
+ // Alchemie-Knopf mit Rohstoff
+ S.phase='build';S.stash=[{type:'st',k:'u',q:5},{type:'st',k:'a',q:4}];S.alc=[];click('alcPick','0');click('alcPick','1');
+ chk(S.alc.length===2,'Kräuter/Arkan lassen sich einsetzen');click('alcCombine');
+ chk(S.alcOut&&S.alcOut.type==='rel'&&S.stash.some(x=>x.type==='rel'&&RELI[x.r].gear),'Kombinieren mit Rohstoff ergibt Ausrüstung');
+ chk(alcOutHTML().includes('Ausrüsten'),'Ergebnis-Anzeige für Ausrüstung');}
+// Plätze
+{const byS=s=>gearAll().map(gearDef).find(id=>slotOf(id)===s);
+ const u=S.units.find(x=>!isK(x)&&!U[x.t].cre)||S.units.find(x=>!isK(x));
+ S.stash=[{type:'rel',r:byS('t'),q:3}];chk(!equipSlot(u,0)&&S.stash.length===1,'Talisman passt nicht an ein Regiment');
+ S.stash=[{type:'rel',r:byS('b'),q:4},{type:'rel',r:byS('w'),q:4},{type:'rel',r:byS('r'),q:4}];
+ chk(equipSlot(u,0)&&equipSlot(u,0)&&equipSlot(u,0)&&eqList(u).length===3,'Banner, Waffe, Rüstung am Regiment');
+ const ch={id:'tch',c:Object.keys(CHR).find(c=>CHR[c].rk>=2)||Object.keys(CHR)[0],lv:1};
+ S.stash=[{type:'rel',r:byS('w'),q:3}];chk(!equipSlot(ch,0),'Waffe passt nicht an Charakter');
+ S.stash=[{type:'rel',r:byS('t'),q:4},{type:'rel',r:byS('a'),q:4},{type:'rel',r:'gq33',q:3}];gearDef('33');
+ chk(equipSlot(ch,0)&&equipSlot(ch,0)&&equipSlot(ch,0)&&eqList(ch).length===3,'Talisman, Artefakt, Trank am Charakter');
+ chk(champOf(ch).hp>8,'Held hat eigene LP: '+champOf(ch).hp);
+ unequip(u,'b');chk(!eqOf(u).b&&S.stash.some(x=>x.r===byS('b')),'Ablegen legt zurück ins Lager');}
+// Schlacht mit Held und Trank
+{const rg=gearAll().map(gearDef).find(id=>RELI[id].use&&RELI[id].use.k==='rage');
+ const ch={id:'tc2',c:Object.keys(CHR).find(c=>CHR[c].rk>=2)||Object.keys(CHR)[0],lv:2,eq:{c:{r:rg,q:3}}};
+ const a=mk('zHB','');a.ch=ch;a.pos={x:40,y:110};const K=mk('KNG','');K.pos={x:40,y:125};
+ const e=mk('zHB','');e.pos={x:40,y:80};const e2=mk('zHB','');e2.pos={x:44,y:84};const K2=mk('KNG','');K2.pos={x:40,y:5};
+ const z=simulate([K,a],[K2,e,e2],false,null,null,{map:mkMap(0),w:'klar'});
+ const ev=z.frames.flatMap(f=>f.ev||[]);
+ chk(z.frames.some(f=>f.us.some(o=>o.chp>0)),'Held sichtbar im Regiment (chp)');
+ chk(ev.filter(x=>x.k==='use').length===1,'Wuttrank wirkt genau einmal im Nahkampf');
+ }
+// volle Kampagne mit KI-Ausrüstung läuft
+{click('restart');click('fac','zw');for(let r=0;r<6&&S.phase!=='over';r++){click('autoD');click('go','deploy');click('autoP');click('fight');if(S.res)click('next');}
+ chk(true,'6 Runden Kampagne ohne Absturz');}
+// Rüstung sichtbar: Werkstoff im Kampfbild
+{const mi=gearAll().map(gearDef).find(id=>RELI[id].mat==='mithril');
+ chk(mi&&/Mithril/.test(RELI[mi].n),'Mithril-Rüstung als Rezept: '+(mi&&RELI[mi].n));
+ const a=mk('zHB','');a.eq={r:{r:mi,q:4}};a.pos={x:40,y:110};const K=mk('KNG','');K.pos={x:40,y:125};
+ const e=mk('zHB','');e.pos={x:40,y:80};const K2=mk('KNG','');K2.pos={x:40,y:5};
+ const z=simulate([K,a],[K2,e],false,null,null,{map:mkMap(0),w:'klar'});
+ chk(z.frames[0].us.some(o=>o.erm==='mithril'),'Kampfbild trägt Werkstoff (erm)');
+ chk(relDescQ(mi,4).includes('Mithril'),'Beschreibung nennt das Aussehen');}
+// Seltenheit: einfache Zutaten → einfache Rezepte, mehr und seltener → höhere Güte
+{const top=k=>[...k].some(e=>GHI.includes(e)||(ELS.includes(e)&&!'fibrd'.includes(e)));
+ const g=Object.entries(GALC),a=Object.entries(ALC);
+ chk(g.length===GEARR.length,'alle Ausrüstungs-Rezepte erreichbar ('+g.length+'/'+GEARR.length+')');
+ chk(a.length===ALCR.length,'alle Element-Rezepte erreichbar ('+a.length+'/'+ALCR.length+')');
+ chk(g.every(([k,R])=>(R.pw||1)===1?!top(k):top(k)),'Ausrüstung: einfache Rezepte nur aus einfachen Zutaten, starke nur mit seltenen/edlen');
+ chk(g.filter(([,R])=>R.pw===3).every(([k])=>[...k].some(e=>GHI.includes(e))),'edle Rezepte nur mit Rohstoff der Güte 4–6');
+ const ALCi=ALCR.map(R=>[Object.keys(ALC).find(k=>ALC[k].u===R.u&&ALC[k].ch===R.ch&&ALC[k].it===R.it),R]);
+ chk(ALCi.every(([k,R])=>!k||(R.pw===2||[...R.th].some(e=>!'fibrd'.includes(e))?top(k):!top(k))),'Element: einfache Mischungen nur einfache Rezepte');
+ const st=(k,q)=>({type:'st',k,q:q||1});
+ chk(alcQ([st('F')])===2&&alcQ([st('F'),st('I')])===3&&alcQ([st('F'),st('I'),st('B')])===4,'mehr Steine → höhere Güte (2/3/4)');
+ chk(alcQ([st('F'),st('I'),st('L')])===5,'seltener Stein → Güte 5');
+ chk(alcQ([st('s',6),st('s',6)])===6&&alcQ([st('s',2),st('t',2)])===3,'edle Rohstoffe → Güte 6');
+ chk(trQ({haste:0.25},6).haste>0.25&&trQ({pierceM:1},6).pierceM===1,'Fähigkeitszahlen wachsen mit der Güte, Schalter nicht');
+ S.stash=[];const o=gearMake([st('s',5)],S.stash),o2=gearMake([st('s',2)],S.stash);chk(o.R.r!==o2.R.r,'edles Silber ergibt anderes als einfaches');}
+// Edelmetall: Mithril (4), Adamant (5), Orichalkum (6)
+{const k=Object.keys(GALC).find(k=>GALC[k].n==='%-Kettenhemd');
+ chk(RELI['gq'+k].n==='Mithril-Kettenhemd'&&RELI[gearMetal('gq'+k,5)].n==='Adamant-Kettenhemd'&&RELI[gearMetal('gq'+k,6)].mat==='orichalkum','Kettenhemd nach Silbergüte: Mithril/Adamant/Orichalkum');
+ chk(stNameQ({type:'st',k:'s',q:3})==='Feinsilber'&&stNameQ({type:'st',k:'s',q:4})==='Mithril'&&stNameQ({type:'st',k:'s',q:6})==='Orichalkum','Silbernamen 3–6');
+ chk(Object.values(RELI).every(r=>!r.n||!r.n.includes('%')),'kein Platzhalter-Name übrig');}

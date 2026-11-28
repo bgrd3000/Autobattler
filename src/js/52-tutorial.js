@@ -1,0 +1,385 @@
+/* Autobattler · Tutorial: geführter Feldzug mit Hinweiskarten.
+   Jede Karte gehört zu einem Spielzustand (when) und hebt das passende Bedienelement hervor (el).
+   Läuft nur im Einzelspiel; Start über den Startbildschirm (tutGo) oder das Menü (tutOn).
+   Neue Karte: Eintrag in TUTC ergänzen – Reihenfolge = Vorrang.
+   Bei jedem Update mitpflegen: Texte müssen zum aktuellen Spiel passen (wie die Regeln in 43-rules.js). */
+const TUT = { on: false, seen: {}, cur: '', pg: 0, min: false, key: '' };
+const TUTB = () => typeof S !== 'undefined' && S && S.phase === 'build';
+const TUTC = [
+  {
+    k: 'fac',
+    when: () => TUTB() && S.step === 'fac',
+    p: [
+      {
+        h: 'Willkommen bei „Die Kampagne“',
+        t: () =>
+          `Du führst ein Heer durch einen Feldzug aus <b>${NB()} Schlachten</b> gegen KI-Heere. Die Schlachten laufen von selbst – deine Arbeit ist die Vorbereitung: Rohstoffe draften, Einheiten bauen, das Heer aufstellen. Wer am Ende Platz 1 der Rangliste hält, gewinnt (Sieg = 3 Punkte).`
+      },
+      {
+        h: 'Feldzug einrichten',
+        el: '#facP .cfg',
+        t: () =>
+          'Hier legst du Heere, Schlachten und Völker fest. Für den Anfang reichen <b>2 Heere</b> und <b>4 Schlachten</b> – so lernst du alles in kurzer Zeit.'
+      },
+      {
+        h: 'Volk wählen',
+        el: '#facP .facs',
+        t: () =>
+          'Alle Völker draften dieselben Rohstoffe, bauen daraus aber eigene Einheiten. <b>ⓘ</b> zeigt Einheiten und Besonderheiten. Tippe ein Volk an, um zu beginnen.'
+      }
+    ]
+  },
+  {
+    k: 'draft',
+    when: () => TUTB() && S.step === 'draft' && S.picks > 0,
+    p: [
+      {
+        h: 'Der Draft',
+        el: '#booster',
+        t: () =>
+          `Vor jeder zweiten Schlacht wird gedraftet. Nacheinander öffnest du ${DRP} Packs mit je ${DRS} Steinen, nimmst einen und gibst den Rest weiter – die KI-Heere machen es genauso. So bekommst du <b>${DRP * DRS} Steine</b>.`
+      },
+      {
+        h: 'Was wird aus einem Stein?',
+        el: '#booster',
+        t: () =>
+          'Jede Einheit braucht zwei Rohstoffe. <b>ⓘ mehr</b> an einem Stein zeigt, was daraus wird; <b>✓</b> heißt: Der passende Partner liegt schon in deinem Lager.'
+      },
+      {
+        h: 'Seltene Steine',
+        el: '#booster',
+        t: () =>
+          'Selten liegen <b>seltene Element-Steine</b> (Licht, Blitz, Leben …) oder <b>edle Rohstoffe</b> im Pack – Kristall, Arkan, Kräuter, Silber oder Stein der Güte 4–6, etwa Mithril. Greif zu: Nur mit ihnen entstehen in der Alchemie starke Dinge.'
+      },
+      {
+        h: 'Einheitenbaum',
+        el: '#draftP .treebtn',
+        t: () =>
+          'Der Baum zeigt alle Einheiten deines Volkes und welche Steine sie brauchen. Mit <b>🔖</b> merkst du dir ein Ziel – passende Steine im Pack werden dann markiert.'
+      },
+      {
+        h: 'Sammelboni',
+        el: '#draftP .sbd',
+        t: () => 'Sammelst du <b>3 / 6 / 9</b> gleiche Rohstoffe, bekommst du einen Bonus der Stufe 1 / 2 / 3.'
+      },
+      {
+        h: 'Schlachtfeld und Gegner',
+        el: '#mapT',
+        t: () =>
+          'Oben steht, wo die nächste Schlacht stattfindet. Darunter siehst du die Gegner im Überblick. Keine Lust zu wählen? <b>„Rest automatisch wählen“</b> übernimmt den Draft.'
+      }
+    ]
+  },
+  {
+    k: 'r2',
+    when: () => TUTB() && S.round > 1 && !isDraftR(S.round) && (S.step === 'build' || S.step === 'draft'),
+    end: 1,
+    p: [
+      {
+        h: 'Runde ohne Draft',
+        el: '#armyP',
+        t: () =>
+          `Gedraftet wird nur vor jeder zweiten Schlacht. Deine Regimenter sind wieder voll, und aufs Feld dürfen jetzt <b>${cap()}</b>. Bau weiter, was deine Steine hergeben.`
+      },
+      {
+        h: 'Das Wichtigste kennst du',
+        t: () =>
+          'Das Tutorial endet hier. Alle Einzelheiten stehen im Menü <b>☰</b> unter <b>Regeln</b>, dort kannst du das Tutorial auch neu starten. Viel Erfolg im Feldzug!'
+      }
+    ]
+  },
+  {
+    k: 'units',
+    when: () => TUTB() && S.step === 'build' && S.btab === 'units',
+    p: [
+      {
+        h: 'Bauen',
+        el: '#opts',
+        t: () =>
+          'Unter <b>„Jetzt möglich“</b> stehen alle Einheiten, die du aus deinen Steinen bauen kannst. Antippen baut sofort.'
+      },
+      {
+        h: 'Verschmelzen und Kombinieren',
+        el: '#opts',
+        t: () =>
+          'Zwei <b>gleiche</b> Einheiten verschmelzen zu einer mit einem Stern mehr. Zwei <b>verschiedene</b> ergeben – wenn es ein Rezept gibt – eine stärkere Einheit der nächsten Stufe, die nur einen Platz auf dem Feld braucht. Auch das steht unter „Jetzt möglich“.'
+      },
+      {
+        h: 'Weitere Reiter',
+        el: '#btabs',
+        t: () =>
+          '<b>Charaktere</b>, <b>Alchemie</b> und <b>Ausrüsten</b>. Eine gelbe Zahl am Reiter zeigt, wie viel dort gerade möglich ist.'
+      },
+      {
+        h: 'Deine Armee',
+        el: '#armyP',
+        t: () =>
+          'Hier steht dein ganzes Heer. Das <b>Armeelager</b> gehört immer dazu: Fällt es in der Schlacht, ist sie verloren. Wenn du fertig bist: <b>„Weiter: Aufstellen“</b>.'
+      }
+    ]
+  },
+  {
+    k: 'off',
+    when: () => TUTB() && S.step === 'build' && S.btab === 'off',
+    p: [
+      {
+        h: 'Charaktere',
+        el: '#offP',
+        t: () =>
+          'Charaktere wirbst du aus 2–4 Rohstoffen an (keine Element-Steine). Ein Charakter schließt sich einem Regiment an, stärkt es und führt Regimenter in seiner Nähe. Nur mit einem <b>General</b> kannst du deinem Heer eine Strategie geben.'
+      },
+      {
+        h: 'Der Held kämpft mit',
+        el: '#offP',
+        t: () =>
+          'Im Regiment steht der Charakter als eigene Figur vorn – mit eigenen LP und eigenem Angriff, und er fängt ein Viertel des Schadens ab. <b>Fällt er, sind seine Boni weg.</b> Stell ihn also nicht ins gefährlichste Regiment, wenn du auf seinen Bonus angewiesen bist.'
+      }
+    ]
+  },
+  {
+    k: 'ench',
+    when: () => TUTB() && S.step === 'build' && S.btab === 'ench',
+    p: [
+      {
+        h: 'Alchemie',
+        el: '#offP',
+        t: () =>
+          'Lege 1–3 Steine in die Fassungen und kombiniere sie. <b>Element-Steine</b> allein ergeben Elementarwesen, Gegenstände oder Elementar-Charaktere; mit <b>Kristall, Arkan, Kräutern, Silber oder Stein</b> entsteht Ausrüstung. Was herauskommt, zeigt sich erst nach dem Versuch.'
+      },
+      {
+        h: 'Je seltener, desto besser',
+        el: '#offP',
+        t: () =>
+          'Aus einfachen Steinen entsteht nur Einfaches. Starke Ergebnisse brauchen einen <b>seltenen Element-Stein</b> oder einen <b>edlen Rohstoff</b> (Güte 4–6). Und: Drei Steine geben eine höhere <b>Güte</b> als einer – die Güte macht das Ergebnis stärker.'
+      }
+    ]
+  },
+  {
+    k: 'gear',
+    when: () => TUTB() && S.step === 'build' && S.btab === 'gear',
+    p: [
+      {
+        h: 'Ausrüsten',
+        el: '#offP',
+        t: () =>
+          `Jedes Regiment hat drei Plätze – ${SLU.map(x => SLI[x] + ' ' + SLN[x]).join(', ')} –, jeder Charakter ${SLC.map(x => SLI[x] + ' ' + SLN[x]).join(', ')}. Zieh einen Gegenstand aus dem Lager auf den passenden Platz – oder tippe erst den Gegenstand und dann den Platz an. ✕ legt ihn zurück.`
+      },
+      {
+        h: 'Was die Plätze tun',
+        el: '#offP',
+        t: () =>
+          'Banner, Rüstung und Waffe stärken ihr Regiment – und man sieht sie in der Schlacht. Ein <b>Talisman</b> wirkt als Aura auf alle Regimenter in der Nähe. Ein <b>Trank oder Zauber</b> wirkt einmal je Schlacht, im passenden Moment von selbst.'
+      }
+    ]
+  },
+  {
+    k: 'deploy',
+    when: () => TUTB() && S.step === 'deploy',
+    p: [
+      {
+        h: 'Aufstellen',
+        el: '#fbar',
+        t: () =>
+          `In dieser Schlacht dürfen <b>${cap()} Regimenter</b> aufs Feld, in jeder weiteren eines mehr (höchstens 10). Tippe ein Regiment in der Leiste an und dann eine Stelle im hellen Streifen – oder zieh es hinein.`
+      },
+      {
+        h: 'Das Gelände',
+        el: '#board',
+        t: () =>
+          'Gelände zählt: Wald verbirgt Truppen und nimmt Reiterei den Sturmangriff, Hügel geben Sicht und Mut. Manchmal stehen sich die Heere seitlich gegenüber – die Kartenzeile im Draft verrät es.'
+      },
+      {
+        h: 'Strategie',
+        el: '#acts',
+        t: () =>
+          '<b>„Automatisch aufstellen“</b> hilft beim Anfang. Steht ein General auf dem Feld, wählst du hier die <b>Strategie</b> deines Heeres; ohne ihn handelt jedes Regiment für sich.'
+      },
+      {
+        h: 'Kampf starten',
+        el: '#navb',
+        t: () => 'Ab jetzt kämpfen deine Regimenter selbst. Du kannst nur noch zusehen.'
+      }
+    ]
+  },
+  {
+    k: 'battle',
+    when: () => S && S.phase === 'battle',
+    p: [
+      {
+        h: 'Die Schlacht',
+        el: '#status',
+        t: () =>
+          'Oben steht die <b>Moral</b> beider Armeen – fällt sie auf 0, bricht die Armee. Gewonnen hat, wer das feindliche Lager nimmt oder die Armee bricht; sonst entscheidet die verbliebene Kampfkraft.'
+      },
+      {
+        h: 'Zusehen',
+        el: '#board',
+        t: () =>
+          'Zoomen mit Mausrad oder zwei Fingern, Ziehen verschiebt. Ein Regiment antippen zeigt in der Seitenleiste, was es gerade tut. Unten: <b>„Schneller“</b> und <b>„Überspringen“</b>.'
+      },
+      {
+        h: 'Helden und Ausrüstung',
+        el: '#board',
+        t: () =>
+          'Der <b>goldene Ring</b> markiert einen Helden, in der Seitenleiste steht dafür ♛. Bannertuch, Waffenschein, Rüstungsglanz und Aura-Ringe zeigen die Ausrüstung. Der Kampflog meldet Tränke, Zauber und gefallene Helden.'
+      }
+    ]
+  },
+  {
+    k: 'result',
+    when: () => S && S.phase === 'result' && !S.showRep,
+    p: [
+      {
+        h: 'Ergebnis',
+        el: '#navb',
+        t: () =>
+          'Oben stehen Sieg oder Niederlage und dein <b>Score</b>. Der <b>Schlachtbericht</b> zeigt die Einzelheiten. Mit „Weiter“ geht es zur Rangliste.'
+      }
+    ]
+  },
+  {
+    k: 'route',
+    when: () => S && S.phase === 'route',
+    p: [
+      {
+        h: 'Rangliste und nächstes Schlachtfeld',
+        el: '#navb',
+        t: () =>
+          'Die Rangliste zeigt alle Heere – die KI-Heere kämpfen auch untereinander. Wähle unten, wo die nächste Schlacht stattfindet.'
+      }
+    ]
+  }
+];
+const tutLoad = () => {
+  try {
+    return JSON.parse(localStorage.getItem('kampagne.tut')) || {};
+  } catch (e) {
+    return {};
+  }
+};
+const tutSave = o => {
+  try {
+    localStorage.setItem('kampagne.tut', JSON.stringify(o));
+  } catch (e) {
+    /* privater Modus */
+  }
+};
+/* Startbildschirm: Knopf für das Tutorial (hervorgehoben, solange es noch nie beendet wurde) */
+function tutStartBtn() {
+  return `<button class="btn stbig${tutLoad().done ? '' : ' tutnew'}" data-a="tutGo">📖 Tutorial<small>${tutLoad().done ? 'Ein Feldzug mit Erklärungen' : 'Neu hier? Ein Feldzug mit Erklärungen'}</small></button>`;
+}
+function tutStart() {
+  TUT.on = true;
+  TUT.seen = {};
+  TUT.cur = '';
+  TUT.pg = 0;
+  TUT.min = false;
+  TUT.key = '';
+}
+function tutStop(done) {
+  TUT.on = false;
+  TUT.cur = '';
+  if (done) tutSave({ ...tutLoad(), done: 1 });
+  tutRender();
+}
+/* aktuelle Karte: die erste noch nicht gesehene, deren Zustand gerade gilt; eine verlassene Karte gilt als gesehen */
+function tutPick() {
+  if (TUT.cur) {
+    const c = TUTC.find(x => x.k === TUT.cur);
+    if (c && c.when()) return c;
+    TUT.seen[TUT.cur] = 1;
+    TUT.cur = '';
+  }
+  const c = TUTC.find(x => !TUT.seen[x.k] && x.when());
+  if (c) {
+    TUT.cur = c.k;
+    TUT.pg = 0;
+  }
+  return c;
+}
+function tutHL(sel) {
+  document.querySelectorAll('.tut-hl').forEach(e => (!sel || !e.matches(sel)) && e.classList.remove('tut-hl'));
+  const t = sel && document.querySelector(sel);
+  if (t && !t.classList.contains('tut-hl')) t.classList.add('tut-hl');
+  return t;
+}
+/* Schmaler Bildschirm: Karte oben – außer das hervorgehobene Element liegt in der oberen Hälfte, dann unten */
+function tutPlace(sel) {
+  const box = $('tutP'),
+    e = sel && document.querySelector(sel);
+  if (!box) return;
+  const r = e && e.getBoundingClientRect();
+  box.classList.toggle('low', !!r && r.top + Math.min(r.height, 160) / 2 < innerHeight / 2);
+}
+function tutRender() {
+  if (typeof document === 'undefined' || !document.body) return;
+  let box = $('tutP');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'tutP';
+    box.className = 'tutp';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'Tutorial');
+    box.hidden = true;
+    document.body.appendChild(box);
+  }
+  const bl = document.body.classList,
+    blocked = !TUT.on || (S && S.mp) || START.v || bl.contains('menuOn') || (S && S.showRep),
+    c = blocked ? null : tutPick(),
+    pg = c && c.p[TUT.pg];
+  if (!pg) {
+    /* immer verstecken – auch die frisch angelegte, leere Karte (sonst fängt sie Klicks ab, z. B. auf ☰) */
+    if (!box.hidden) box.hidden = true;
+    if (TUT.key) {
+      setHTML(box, '');
+      TUT.key = '';
+    }
+    tutHL(null);
+    return;
+  }
+  const key = `${c.k}.${TUT.pg}.${TUT.min ? 1 : 0}`,
+    fresh = key !== TUT.key;
+  box.hidden = false;
+  box.classList.toggle('min', TUT.min);
+  const last = TUT.pg === c.p.length - 1;
+  setHTML(
+    box,
+    TUT.min
+      ? `<button class="tutpill" data-a="tutMin">📖 Tutorial</button>`
+      : `<div class="tuth"><b>${pg.h}</b><span class="tutn">${c.p.length > 1 ? `${TUT.pg + 1}/${c.p.length}` : ''}</span><button class="tutx" data-a="tutMin" aria-label="Tutorial einklappen">–</button></div><p>${pg.t()}</p><div class="tutf"><button class="btn sm" data-a="tutEnd">Tutorial beenden</button>${TUT.pg > 0 ? '<button class="btn sm" data-a="tutBack">Zurück</button>' : ''}<button class="btn sm main" data-a="tutNext">${last ? (c.end ? 'Fertig' : 'Verstanden') : 'Weiter'}</button></div>`
+  );
+  const t = tutHL(TUT.min ? null : pg.el);
+  TUT.key = key;
+  if (fresh && t && !TUT.min)
+    setTimeout(() => {
+      const e = document.querySelector(pg.el);
+      if (e && e.scrollIntoView) e.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      setTimeout(() => tutPlace(pg.el), 450);
+    }, 60);
+  if (fresh) tutPlace(pg.el);
+}
+const TUTA = {
+  tutGo: () => {
+    STARTA.stSP();
+    tutStart();
+  },
+  tutOn: () => {
+    document.body.classList.remove('menuOn');
+    tutStart();
+  },
+  tutNext: () => {
+    const c = TUTC.find(x => x.k === TUT.cur);
+    if (!c) return;
+    if (TUT.pg < c.p.length - 1) TUT.pg++;
+    else {
+      TUT.seen[c.k] = 1;
+      TUT.cur = '';
+      if (c.end) tutStop(true);
+    }
+  },
+  tutBack: () => (TUT.pg = Math.max(0, TUT.pg - 1)),
+  tutMin: () => (TUT.min = !TUT.min),
+  tutEnd: () => tutStop(true)
+};
+regAct(TUTA);
+hookOn('render', tutRender);
