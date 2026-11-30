@@ -74,7 +74,7 @@ click('restart');click('fac','zw');click('autoD');
 {const ks=alcAll().filter(k=>[...k].some(e=>RAREF[e]));
  chk(ks.every(k=>{const r=alcResult(k);return r.type!=='rel'||!r.r.startsWith('tl');}),'jede Mischung mit seltenem Stein ergibt etwas Besonderes ('+ks.length+')');
  const ar=Object.keys(RELI).filter(i=>i.startsWith('ar'));chk(ar.length>100&&ar.every(i=>Object.keys(RELI[i].tr).length===1),'Reliquien mit Kraft: '+ar.length);
- const gk=gearAll().filter(k=>!GALC[k]&&[...k].some(e=>RAREF[e])&&!GDOM[[...k].find(d=>GRD.includes(d))].use);
+ const gk=gearAll().filter(k=>!GALC[k]&&[...k].some(e=>RAREF[e])&&!RELI[gearDef(k)].use);
  chk(gk.every(k=>Object.keys(RELI[gearDef(k)].tr).length>0),'Ausrüstung mit seltenem Stein hat auch ohne Rezept eine Kraft');
  chk(RELI[gearAll().map(gearDef).find(id=>RELI[id].n==='Diamantklinge')]===undefined&&gearAll().map(gearDef).some(id=>RELI[id].n==='Diamantklingen'),'Waffen in der Mehrzahl');
  chk(Object.keys(RELI).filter(i=>['w','r'].includes(slotOf(i))).every(i=>!/^(Kettenhemd|Diamantklinge|Magmahammer|Dampfhelm|Steinhautharnisch)( |$)/.test(RELI[i].n)),'keine Einzahl-Namen bei Waffen/Rüstungen');
