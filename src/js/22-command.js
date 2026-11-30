@@ -572,8 +572,11 @@ function outflank(u, foesA) {
   if (e.length < 2) return null;
   const L = e.reduce((a, o) => (o.x - o.r * 0.5 < a.x - a.r * 0.5 ? o : a)),
     R = e.reduce((a, o) => (o.x + o.r * 0.5 > a.x + a.r * 0.5 ? o : a));
-  if (u.x - u.w * 0.3 > R.x + R.r * 0.5) return { o: R, sd: 1 };
-  if (u.x + u.w * 0.3 < L.x - L.r * 0.5) return { o: L, sd: -1 };
+  /* Schlachtlinie (23-lines.js, LINEX.wrap): erst umfassen, wenn der Flügelmann des Gegners schon im Nahkampf
+     gebunden ist – vorher rückt der überstehende Flügel mit der Linie vor */
+  const held = o => !LINEX.on || !LINEX.wrap || (CTX.us || []).some(a => a.side !== o.side && a.hp > 0 && !UB(a).king && gapAB(a, o) <= 1.5);
+  if (u.x - u.w * 0.3 > R.x + R.r * 0.5 && held(R)) return { o: R, sd: 1 };
+  if (u.x + u.w * 0.3 < L.x - L.r * 0.5 && held(L)) return { o: L, sd: -1 };
   return null;
 }
 function cohesion(u, foesA) {

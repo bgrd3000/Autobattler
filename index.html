@@ -7703,6 +7703,9 @@ const CHANGES = [
       '26 neue Namen: Dunkelelfen ohne griechische, Zwerge ohne chinesische Namen (z. B. Schwarze Garde, Hexenreiterinnen, Steinkrieger, Greifenreiter, Orgelgeschütz); dazu Onager, Nachtjägerinnen, Mondreiterinnen, Schattenschar, Sklavenschar, Arkebusiere, Büchsenmeister',
       'Sirenen entfallen. Questritter reiten, der Bestienkönig ist ein Ungeheuer. Steppenreiter sind schwere Reiterei, Sklavenschar eine Horde, Büchsenmeister und Königsdonner Musketiere, Burggarde Speerträger',
       'Elf neue Einheiten: Speerträger, Speerhorde, Minotauren, Schattenlanzen, Kriegslöwen, Hellebardenwache, Hellebardengarde, Axtwerfer, Stollenwache, Kriegskeiler, Burgwache – jedes Volk hat Speere auf Stufe 1 und 2',
+      'Fußvolk hält die Front: Linie, schweres Fußvolk, Speere und Horden schwenken nicht mehr einzeln auf schräge Ziele, sondern rücken ausgerichtet vor und ziehen seitwärts nach. Stehende Regimenter richten sich wieder zum Feind aus',
+      'Die KI stellt immer als Schlachtreihe auf: Fußvolk vorn, Reiterei an den Flügeln, Schützen dahinter. Ihre Strategie zeigt sich im Vorgehen',
+      'Die Schlachtreihe beim Aufstellen stellt Reiterei an die Flügel statt zwischen das Fußvolk; überstehende Flügel umfassen erst, wenn der Gegner gebunden ist',
       'Figuren nach Völkern: Zwerge klein und breit mit mächtigen Bärten, Orks groß mit Topfhelm und Wappenrock, Dunkelelfen schlank mit Kapuze, Dornen-Schultern und gebogenen Klingen, Hochelfen mit Federhut und Degen, Barbaren mit Fellumhang, Zöpfen und Hörnerhelm',
       'Eigene Figuren für Minotauren, Kriegslöwen und gepanzerte Kriegskeiler; Hellebardiere tragen Hellebarden, Axtwerfer Wurfäxte; Greifenreiter reiten echte Greife, so groß wie Pegasi',
       'Große Karten: Im letzten Drittel des Feldzugs wird auf doppelter Fläche gekämpft, mit sechs eigenen Karten – auch im Mehrspieler',
@@ -14991,13 +14994,15 @@ function moveU(u, dx, dy, mult, back) {
     else if (Math.abs(e) > (L > 6 ? MVX.dead : 0.03)) u.hd += e * MVX.lp;
     u.hdT = CTX.t;
   }
-  const hd = back || u.sg ? want : u.hd;
+  /* Front halten (23-lines.js): Fußvolk der Linie bleibt zum Feind ausgerichtet und zieht seitwärts nach */
+  const lh = back || u.sg ? null : lineFace(u, want);
+  const hd = back || u.sg ? want : lh ? lh.fa : u.hd;
   const al = back ? 0.6 : turnTo(u, hd);
   u.acc = Math.min(1, (u.acc || 0) + DT / (ACCT[u.cls] || 1));
   /* vorwärts: Anteil der Zielrichtung, der in Blickrichtung liegt; Einzelkämpfer drehen sofort */
-  const fwd = back || u.sg ? 1 : Math.max(0, Math.cos(hd - u.fa)),
-    mvx = back || u.sg ? dx / L : u.ca,
-    mvy = back || u.sg ? dy / L : u.sa,
+  const fwd = back || u.sg ? 1 : lh ? lh.k : Math.max(0, Math.cos(hd - u.fa)),
+    mvx = back || u.sg ? dx / L : lh ? lh.mx : u.ca,
+    mvy = back || u.sg ? dy / L : lh ? lh.my : u.sa,
     s = Math.min(L, u.spd * spF(u) * DT * (mult || 1) * (u.gvS || 1) * al * (0.35 + 0.65 * u.acc)) * (fwd < 0.25 ? 0 : fwd),
     cx = v => Math.max(u.r, Math.min(GW - u.r, v)),
     cy = v => Math.max(u.r, Math.min(GH - u.r, v)),
@@ -16758,7 +16763,10 @@ function actMove(A, goal) {
         ev.push(E('blaze', u, { v: 1 + u.st, area: hl.map(o => [o.x, o.y, 1 + u.st]) }));
       }
     }
-  } else still();
+  } else {
+    lineRest(u, foes);
+    still();
+  }
 }
 /* Ein Zug eines Regiments (alle DT = 0,5 s) */
 function act(u, us, ev) {
@@ -17714,8 +17722,11 @@ function outflank(u, foesA) {
   if (e.length < 2) return null;
   const L = e.reduce((a, o) => (o.x - o.r * 0.5 < a.x - a.r * 0.5 ? o : a)),
     R = e.reduce((a, o) => (o.x + o.r * 0.5 > a.x + a.r * 0.5 ? o : a));
-  if (u.x - u.w * 0.3 > R.x + R.r * 0.5) return { o: R, sd: 1 };
-  if (u.x + u.w * 0.3 < L.x - L.r * 0.5) return { o: L, sd: -1 };
+  /* Schlachtlinie (23-lines.js, LINEX.wrap): erst umfassen, wenn der Flügelmann des Gegners schon im Nahkampf
+     gebunden ist – vorher rückt der überstehende Flügel mit der Linie vor */
+  const held = o => !LINEX.on || !LINEX.wrap || (CTX.us || []).some(a => a.side !== o.side && a.hp > 0 && !UB(a).king && gapAB(a, o) <= 1.5);
+  if (u.x - u.w * 0.3 > R.x + R.r * 0.5 && held(R)) return { o: R, sd: 1 };
+  if (u.x + u.w * 0.3 < L.x - L.r * 0.5 && held(L)) return { o: L, sd: -1 };
   return null;
 }
 function cohesion(u, foesA) {
@@ -17925,7 +17936,9 @@ const taskName = o =>
       erst kurz vor dem Feind auf sein Ziel ein. Nah am Feind greift es den Gegner auf seiner Höhe an (Block auf Block).
    2. Befehlskette (KETTE): Regimenter mit Unteroffizier geben die Aura des Generals weiter, wenn sie nah genug am General
       oder an einem anderen Glied der Kette stehen. Unteroffizier = angeschlossener Charakter oder fest eingebaut (hasNCO).
-   Aufgerufen aus 21-combat.js (actGoal, simSetup, hitAttack, morTest) und 22-command.js (cohesion). */
+   3. Front halten (LINEX): Fußvolk der Linie schwenkt nicht auf schräge Ziele, sondern bleibt ausgerichtet und zieht
+      seitwärts nach (lineFace, aus moveU); stehend richtet es sich wieder zur Front oder zum nahen Feind aus (lineRest).
+   Aufgerufen aus 21-combat.js (actGoal, simSetup, hitAttack, morTest, moveU) und 22-command.js (cohesion). */
 
 const LANE = {
   on: 1,
@@ -17979,6 +17992,47 @@ function laneGoal(u, goal, foes, foesA) {
   const pick = prev && score(prev) <= score(best) + 6 ? prev : best;
   u.oppId = pick.id;
   return pick;
+}
+
+/* ---------- Front halten (Dez 2026, claude/schlachtlinie.md) ----------
+   Fußvolk der Linie bleibt mit der Front zum Feind ausgerichtet wie eine Schlachtreihe: Liegt sein Ziel schräg vorn
+   (bis LINEX.cone zur Frontrichtung), schwenkt es nicht auf das Ziel, sondern rückt geradeaus vor und zieht dabei
+   seitwärts nach (seitlich nur LINEX.side so schnell). Liegt das Ziel weiter seitlich (Flanke, hinten), dreht es wie
+   bisher. Wirkt in moveU (21-combat.js) über lineFace. */
+/* wrap: Umfassung (outflank, 22-command.js) erst, wenn der äußere Gegner im Nahkampf gebunden ist */
+const LINEX = { on: 1, cone: 1.0, side: 0.5, wrap: 1 };
+/* Frontrichtung einer Seite: Seite 0 steht unten und blickt nach oben */
+const frontA = s => (s ? Math.PI / 2 : -Math.PI / 2);
+/* null = normal schwenken; sonst Blickrichtung fa, Laufrichtung (mx, my) und Tempoanteil k */
+function lineFace(u, want) {
+  if (!LINEX.on || u.flee || !laneUnit(u)) return null;
+  const F = frontA(u.side),
+    d = Math.atan2(Math.sin(want - F), Math.cos(want - F));
+  if (Math.abs(d) > LINEX.cone) return null;
+  const f = Math.cos(d),
+    l = Math.sin(d) * LINEX.side,
+    k = Math.hypot(f, l);
+  /* Vorwärts (Frontrichtung) und seitlich (quer dazu) in Spielkoordinaten */
+  const mx = (Math.cos(F) * f - Math.sin(F) * l) / k,
+    my = (Math.sin(F) * f + Math.cos(F) * l) / k;
+  return { fa: F, mx, my, k };
+}
+
+/* Stehendes Fußvolk der Linie richtet sich wieder aus: zum nächsten sichtbaren Feind, wenn er nah (LINEX.face) und
+   vorn liegt, sonst geradeaus zur Front. Dreht auf der Stelle (ohne Schwenk), aus actMove (21-combat.js). */
+LINEX.face = 20;
+function lineRest(u, foes) {
+  if (!LINEX.on || u.sg || u.flee || u.pin || !laneUnit(u)) return;
+  const F = frontA(u.side),
+    near = foes
+      .filter(o => o.hp > 0 && !UB(o).king && !o.flee && gapAB(u, o) <= LINEX.face)
+      .sort((p, q) => gapAB(u, p) - gapAB(u, q))[0];
+  let a = F;
+  if (near) {
+    const an = Math.atan2(near.y - u.y, near.x - u.x);
+    if (Math.abs(Math.atan2(Math.sin(an - F), Math.cos(an - F))) <= Math.PI / 2) a = an;
+  }
+  turnTo(u, a, true);
 }
 
 /* Nachzügler: liegt ein Regiment hinter seinen Nachbarn, holt es etwas auf (sonst wartet nur, wer vorn ist) */
@@ -18895,14 +18949,27 @@ function formPos(us, side, m, k) {
   };
   const y0 = ZY + 1.5;
   if (k === 'linie') {
-    let y = rows(
-      [...inf, ...cav].sort((a, b) => val(b) - val(a)),
-      y0,
-      GW / 2,
-      GW - 6,
-      1.5
-    );
-    rows(rng, y + 1, GW / 2, GW - 6, 2);
+    /* Schlachtreihe: Fußvolk vorn nebeneinander (das stärkste in der Mitte), Reiterei, Tiere und Flieger an den
+       Flügeln derselben Reihe, Schützen und Geschütze dahinter. Wird die Front zu breit, steht der Rest als zweites
+       Treffen hinter der ersten Reihe. */
+    const midOut = L => L.sort((a, b) => val(b) - val(a)).reduce((r, u, i) => (i % 2 ? r.push(u) : r.unshift(u), r), []),
+      wingW = cav.reduce((a, u) => a + F(u).w + 2, 0),
+      y = rows(midOut(inf), y0, GW / 2, Math.max(GW * 0.5, GW - 6 - wingW), 1.5);
+    /* Ränder der ersten Reihe: dort schließen die Flügel an */
+    const yMin = Math.min(...inf.map(u => out.get(u).y)),
+      first = inf.filter(u => Math.abs(out.get(u).y - yMin) < 0.01),
+      xl0 = first.length ? Math.min(...first.map(u => out.get(u).x - F(u).w / 2)) : GW / 2 + 1,
+      xr0 = first.length ? Math.max(...first.map(u => out.get(u).x + F(u).w / 2)) : GW / 2 - 1;
+    let xl = xl0 - 2,
+      xr = xr0 + 2;
+    cav.sort((a, b) => val(b) - val(a)).forEach((u, i) => {
+      const f = F(u),
+        left = i % 2 === 0;
+      out.set(u, { x: left ? xl - f.w / 2 : xr + f.w / 2, y: y0 + f.d / 2 });
+      if (left) xl -= f.w + 2;
+      else xr += f.w + 2;
+    });
+    rows(rng, Math.max(y, y0 + 4) + 1, GW / 2, GW - 6, 2);
   } else if (k === 'keil') {
     const L = [...inf, ...cav].sort((a, b) => val(b) - val(a));
     let y = y0,
@@ -19419,11 +19486,13 @@ function aiBuild(ai, r) {
     /* eine der Strategien, die am besten zum Heer passen */
     const ks = stratBest(ai.army.filter(u => !isK(u)));
     ai.form = ks[rnd(ks.length)] || 'linie';
-    ai.army.forEach(u => {
-      if (!isK(u)) u.pos = u.pos || { x: 0, y: 0 };
-    });
-    formPos(ai.army, 1, S.map, STRAT[ai.form].place);
   }
+  /* Die KI stellt immer als Schlachtreihe auf (Florens, 30.11.); die Strategie bestimmt nur das Vorgehen in der
+     Schlacht (claude/schlachtlinie.md, Punkt 2) */
+  ai.army.forEach(u => {
+    if (!isK(u)) u.pos = u.pos || { x: 0, y: 0 };
+  });
+  formPos(ai.army, 1, S.map, 'linie');
   ai.army.forEach(u => (u.ord = 'auto'));
 }
 

@@ -400,14 +400,27 @@ function formPos(us, side, m, k) {
   };
   const y0 = ZY + 1.5;
   if (k === 'linie') {
-    let y = rows(
-      [...inf, ...cav].sort((a, b) => val(b) - val(a)),
-      y0,
-      GW / 2,
-      GW - 6,
-      1.5
-    );
-    rows(rng, y + 1, GW / 2, GW - 6, 2);
+    /* Schlachtreihe: Fußvolk vorn nebeneinander (das stärkste in der Mitte), Reiterei, Tiere und Flieger an den
+       Flügeln derselben Reihe, Schützen und Geschütze dahinter. Wird die Front zu breit, steht der Rest als zweites
+       Treffen hinter der ersten Reihe. */
+    const midOut = L => L.sort((a, b) => val(b) - val(a)).reduce((r, u, i) => (i % 2 ? r.push(u) : r.unshift(u), r), []),
+      wingW = cav.reduce((a, u) => a + F(u).w + 2, 0),
+      y = rows(midOut(inf), y0, GW / 2, Math.max(GW * 0.5, GW - 6 - wingW), 1.5);
+    /* Ränder der ersten Reihe: dort schließen die Flügel an */
+    const yMin = Math.min(...inf.map(u => out.get(u).y)),
+      first = inf.filter(u => Math.abs(out.get(u).y - yMin) < 0.01),
+      xl0 = first.length ? Math.min(...first.map(u => out.get(u).x - F(u).w / 2)) : GW / 2 + 1,
+      xr0 = first.length ? Math.max(...first.map(u => out.get(u).x + F(u).w / 2)) : GW / 2 - 1;
+    let xl = xl0 - 2,
+      xr = xr0 + 2;
+    cav.sort((a, b) => val(b) - val(a)).forEach((u, i) => {
+      const f = F(u),
+        left = i % 2 === 0;
+      out.set(u, { x: left ? xl - f.w / 2 : xr + f.w / 2, y: y0 + f.d / 2 });
+      if (left) xl -= f.w + 2;
+      else xr += f.w + 2;
+    });
+    rows(rng, Math.max(y, y0 + 4) + 1, GW / 2, GW - 6, 2);
   } else if (k === 'keil') {
     const L = [...inf, ...cav].sort((a, b) => val(b) - val(a));
     let y = y0,

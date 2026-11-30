@@ -189,13 +189,15 @@ function moveU(u, dx, dy, mult, back) {
     else if (Math.abs(e) > (L > 6 ? MVX.dead : 0.03)) u.hd += e * MVX.lp;
     u.hdT = CTX.t;
   }
-  const hd = back || u.sg ? want : u.hd;
+  /* Front halten (23-lines.js): Fußvolk der Linie bleibt zum Feind ausgerichtet und zieht seitwärts nach */
+  const lh = back || u.sg ? null : lineFace(u, want);
+  const hd = back || u.sg ? want : lh ? lh.fa : u.hd;
   const al = back ? 0.6 : turnTo(u, hd);
   u.acc = Math.min(1, (u.acc || 0) + DT / (ACCT[u.cls] || 1));
   /* vorwärts: Anteil der Zielrichtung, der in Blickrichtung liegt; Einzelkämpfer drehen sofort */
-  const fwd = back || u.sg ? 1 : Math.max(0, Math.cos(hd - u.fa)),
-    mvx = back || u.sg ? dx / L : u.ca,
-    mvy = back || u.sg ? dy / L : u.sa,
+  const fwd = back || u.sg ? 1 : lh ? lh.k : Math.max(0, Math.cos(hd - u.fa)),
+    mvx = back || u.sg ? dx / L : lh ? lh.mx : u.ca,
+    mvy = back || u.sg ? dy / L : lh ? lh.my : u.sa,
     s = Math.min(L, u.spd * spF(u) * DT * (mult || 1) * (u.gvS || 1) * al * (0.35 + 0.65 * u.acc)) * (fwd < 0.25 ? 0 : fwd),
     cx = v => Math.max(u.r, Math.min(GW - u.r, v)),
     cy = v => Math.max(u.r, Math.min(GH - u.r, v)),
@@ -1956,7 +1958,10 @@ function actMove(A, goal) {
         ev.push(E('blaze', u, { v: 1 + u.st, area: hl.map(o => [o.x, o.y, 1 + u.st]) }));
       }
     }
-  } else still();
+  } else {
+    lineRest(u, foes);
+    still();
+  }
 }
 /* Ein Zug eines Regiments (alle DT = 0,5 s) */
 function act(u, us, ev) {

@@ -3,7 +3,9 @@
       erst kurz vor dem Feind auf sein Ziel ein. Nah am Feind greift es den Gegner auf seiner Höhe an (Block auf Block).
    2. Befehlskette (KETTE): Regimenter mit Unteroffizier geben die Aura des Generals weiter, wenn sie nah genug am General
       oder an einem anderen Glied der Kette stehen. Unteroffizier = angeschlossener Charakter oder fest eingebaut (hasNCO).
-   Aufgerufen aus 21-combat.js (actGoal, simSetup, hitAttack, morTest) und 22-command.js (cohesion). */
+   3. Front halten (LINEX): Fußvolk der Linie schwenkt nicht auf schräge Ziele, sondern bleibt ausgerichtet und zieht
+      seitwärts nach (lineFace, aus moveU); stehend richtet es sich wieder zur Front oder zum nahen Feind aus (lineRest).
+   Aufgerufen aus 21-combat.js (actGoal, simSetup, hitAttack, morTest, moveU) und 22-command.js (cohesion). */
 
 const LANE = {
   on: 1,
@@ -57,6 +59,47 @@ function laneGoal(u, goal, foes, foesA) {
   const pick = prev && score(prev) <= score(best) + 6 ? prev : best;
   u.oppId = pick.id;
   return pick;
+}
+
+/* ---------- Front halten (Dez 2026, claude/schlachtlinie.md) ----------
+   Fußvolk der Linie bleibt mit der Front zum Feind ausgerichtet wie eine Schlachtreihe: Liegt sein Ziel schräg vorn
+   (bis LINEX.cone zur Frontrichtung), schwenkt es nicht auf das Ziel, sondern rückt geradeaus vor und zieht dabei
+   seitwärts nach (seitlich nur LINEX.side so schnell). Liegt das Ziel weiter seitlich (Flanke, hinten), dreht es wie
+   bisher. Wirkt in moveU (21-combat.js) über lineFace. */
+/* wrap: Umfassung (outflank, 22-command.js) erst, wenn der äußere Gegner im Nahkampf gebunden ist */
+const LINEX = { on: 1, cone: 1.0, side: 0.5, wrap: 1 };
+/* Frontrichtung einer Seite: Seite 0 steht unten und blickt nach oben */
+const frontA = s => (s ? Math.PI / 2 : -Math.PI / 2);
+/* null = normal schwenken; sonst Blickrichtung fa, Laufrichtung (mx, my) und Tempoanteil k */
+function lineFace(u, want) {
+  if (!LINEX.on || u.flee || !laneUnit(u)) return null;
+  const F = frontA(u.side),
+    d = Math.atan2(Math.sin(want - F), Math.cos(want - F));
+  if (Math.abs(d) > LINEX.cone) return null;
+  const f = Math.cos(d),
+    l = Math.sin(d) * LINEX.side,
+    k = Math.hypot(f, l);
+  /* Vorwärts (Frontrichtung) und seitlich (quer dazu) in Spielkoordinaten */
+  const mx = (Math.cos(F) * f - Math.sin(F) * l) / k,
+    my = (Math.sin(F) * f + Math.cos(F) * l) / k;
+  return { fa: F, mx, my, k };
+}
+
+/* Stehendes Fußvolk der Linie richtet sich wieder aus: zum nächsten sichtbaren Feind, wenn er nah (LINEX.face) und
+   vorn liegt, sonst geradeaus zur Front. Dreht auf der Stelle (ohne Schwenk), aus actMove (21-combat.js). */
+LINEX.face = 20;
+function lineRest(u, foes) {
+  if (!LINEX.on || u.sg || u.flee || u.pin || !laneUnit(u)) return;
+  const F = frontA(u.side),
+    near = foes
+      .filter(o => o.hp > 0 && !UB(o).king && !o.flee && gapAB(u, o) <= LINEX.face)
+      .sort((p, q) => gapAB(u, p) - gapAB(u, q))[0];
+  let a = F;
+  if (near) {
+    const an = Math.atan2(near.y - u.y, near.x - u.x);
+    if (Math.abs(Math.atan2(Math.sin(an - F), Math.cos(an - F))) <= Math.PI / 2) a = an;
+  }
+  turnTo(u, a, true);
 }
 
 /* Nachzügler: liegt ein Regiment hinter seinen Nachbarn, holt es etwas auf (sonst wartet nur, wer vorn ist) */

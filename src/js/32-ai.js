@@ -323,11 +323,13 @@ function aiBuild(ai, r) {
     /* eine der Strategien, die am besten zum Heer passen */
     const ks = stratBest(ai.army.filter(u => !isK(u)));
     ai.form = ks[rnd(ks.length)] || 'linie';
-    ai.army.forEach(u => {
-      if (!isK(u)) u.pos = u.pos || { x: 0, y: 0 };
-    });
-    formPos(ai.army, 1, S.map, STRAT[ai.form].place);
   }
+  /* Die KI stellt immer als Schlachtreihe auf (Florens, 30.11.); die Strategie bestimmt nur das Vorgehen in der
+     Schlacht (claude/schlachtlinie.md, Punkt 2) */
+  ai.army.forEach(u => {
+    if (!isK(u)) u.pos = u.pos || { x: 0, y: 0 };
+  });
+  formPos(ai.army, 1, S.map, 'linie');
   ai.army.forEach(u => (u.ord = 'auto'));
 }
 

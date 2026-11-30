@@ -48,6 +48,8 @@ globalThis.A = {
   S: () => S,
   dims: () => ({ GW, GH }),
   isRanged, isK: u => !!U[u.t].king,
+  /* Schalter des Spiels, die der Test ab- oder umstellen kann (OFF=LINEX,…) */
+  cfg: () => ({ LINEX: typeof LINEX !== 'undefined' ? LINEX : null, LANE: typeof LANE !== 'undefined' ? LANE : null }),
   /* KI gegen KI wie eine echte Schlacht: beide Heere mit Strategie und Aufstellung aus aiBuild, A nach unten gedreht */
   lat: () => isLat(S.map),
   aiVsAi: (i, j) => {
@@ -62,6 +64,8 @@ const ctx = vm.createContext({ console: { log() {}, warn() {}, error() {} }, pro
 vm.runInContext(`${stub}\n${game}\n${bridge}`, ctx, { filename: 'armee' });
 const A = ctx.A,
   U = A.U;
+/* OFF=LINEX,LANE: diese Schalter im Spiel ausschalten (Vergleich vorher/nachher im selben Stand) */
+for (const k of (process.env.OFF || '').split(',').filter(Boolean)) if (A.cfg()[k]) A.cfg()[k].on = 0;
 
 /* ── Kennzahlen einer Schlacht (aus den Kampfbildern) ─────────────────────────────────────────── */
 const MOUNT = t => ['cav', 'fly', 'beast'].includes(U[t].cls);
@@ -74,6 +78,8 @@ function metrics(res) {
     lone = 0,
     behind = 0,
     depthSum = 0,
+    skew = 0,
+    skewN = 0,
     depthN = 0,
     idle = 0,
     idleN = 0,
@@ -110,6 +116,13 @@ function metrics(res) {
         else first[o.id] = { x: o.x, y: o.y };
         last[o.id] = { x: o.x, y: o.y, t: o.t };
       }
+      /* Schräglage: Winkel des Nahkampf-Fußvolks gegen die Frontrichtung (Grad; 0 = parallel zur Front) */
+      for (const o of mine) {
+        if (MOUNT(o.t) || A.isRanged(o.t)) continue;
+        const F = s ? Math.PI / 2 : -Math.PI / 2;
+        skew += Math.abs(Math.atan2(Math.sin(o.fa - F), Math.cos(o.fa - F))) * (180 / Math.PI);
+        skewN++;
+      }
       /* Fronttiefe: Streuung nach vorn/hinten des Fußvolks im Nahkampf (ohne Schützen, Reiterei) */
       const ft = mine.filter(o => !MOUNT(o.t) && !A.isRanged(o.t));
       if (ft.length >= 3) {
@@ -131,6 +144,7 @@ function metrics(res) {
     lone: lone / (n || 1),
     behind: behind / behindN,
     depth: depthN ? depthSum / depthN : 0,
+    skew: skewN ? skew / skewN : 0,
     idle: idleN ? idle / idleN : 0,
     detour: detours.length ? detours.reduce((a, b) => a + b, 0) / detours.length : 1,
     out: res.out
@@ -157,11 +171,18 @@ if (process.env.SHOT) {
       A.click('go', 'deploy');
       if (S.round >= 5 && !A.lat() && S.ai[1] && S.ai[0].army.length >= 7) {
         const one = { fac: F, round: S.round, ai: [S.ai[0].fac, S.ai[1].fac], modes: {} };
-        for (const mode of ['fog', 'touch', 'open']) {
-          A.FOGX.mode = mode;
+        /* SHOTCMP=LINEX: dieselbe Schlacht mit Schalter aus (vorher) und an (nachher) */
+        const cmp = process.env.SHOTCMP,
+          runs2 = cmp
+            ? [['vorher', 0], ['nachher', 1]]
+            : (process.env.SHOTMODES || 'fog,touch,open').split(',').map(m => [m, null]);
+        for (const [mode, on] of runs2) {
+          A.FOGX.mode = cmp ? 'fog' : mode;
+          if (cmp) A.cfg()[cmp].on = on;
           A.seed(777);
           const res = A.aiVsAi(0, 1);
-          one.modes[mode] = { m: metrics(res), frames: res.frames.filter((_, k) => k % 5 === 0).map(f => ({ t: f.t, us: f.us.filter(o => o.hp > 0).map(o => ({ x: o.x, y: o.y, s: o.side, w: o.w, d: o.d, fa: o.fa, c: U[o.t].cls, r: A.role(o.t), k: !!U[o.t].king, f: o.fl })) })) };
+          if (cmp) A.cfg()[cmp].on = 0;
+          one.modes[mode] = { m: metrics(res), frames: res.frames.filter((_, k) => k % 5 === 0).map(f => ({ t: f.t, us: f.us.filter(o => o.hp > 0).map(o => ({ x: o.x, y: o.y, s: o.side, w: o.w, d: o.d, fa: o.fa, c: U[o.t].cls, r: A.role(o.t), k: !!U[o.t].king, f: o.fl, ac: o.ac, t: o.t, tk: o.tkk })) })) };
         }
         shots.push(one);
         break;
@@ -196,12 +217,12 @@ for (const mode of MODES) {
         A.click('council');
         A.click('fight');
         /* gemessen werden die beiden Schlachten KI gegen KI dieser Runde (Heere 1–2 und 3–4) */
-        for (const [i, j] of [[0, 1], [2, 3]]) {
+        for (const [i, j] of process.env.SWAP ? [[1, 0], [3, 2]] : [[0, 1], [2, 3]]) {
           if (!S.ai[j]) continue;
           const res = A.aiVsAi(i, j);
           if (!res || !res.frames) continue;
           const m = metrics(res);
-          if (m) L.push({ fac: S.ai[i].fac + '-' + S.ai[j].fac, round: S.round, ...m });
+          if (m) L.push({ fac: S.ai[i].fac + '-' + S.ai[j].fac, round: S.round, lat: A.lat() ? 1 : 0, ...m });
           if (process.env.SNAP && r === 0 && F === 'he' && b === 5 && i === 0)
             (snap = snap || {})[mode] = res.frames
               .filter((_, k) => k % 5 === 0)
@@ -228,13 +249,14 @@ for (const mode of MODES)
       (avg(L, 'lone') * 100).toFixed(0).padStart(5) + ' %',
       (avg(L, 'behind') * 100).toFixed(0).padStart(5) + ' %',
       avg(L, 'depth').toFixed(1).padStart(6),
+      (avg(L, 'skew').toFixed(0) + '°').padStart(6),
       (avg(L, 'idle') * 100).toFixed(0).padStart(5) + ' %',
       avg(L, 'detour').toFixed(2).padStart(6),
       ((L.filter(x => x.out === 'win').length / Math.max(1, L.length)) * 100).toFixed(0).padStart(4) + ' %'
     ].join(' ')
   );
  }
-console.log('Modus        Schl. Kontakt  Dauer  Nachb. vereinz. dahinter  Tiefe  ziellos Umweg  Sieg unten');
+console.log('Modus        Schl. Kontakt  Dauer  Nachb. vereinz. dahinter  Tiefe  Schräg ziellos Umweg  Sieg unten');
 rows.forEach(r => console.log(r));
 if (process.env.OUT) fs.writeFileSync(process.env.OUT, JSON.stringify(out));
 if (snap) fs.writeFileSync(process.env.SNAP, JSON.stringify(snap));
