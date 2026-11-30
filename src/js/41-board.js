@@ -844,6 +844,8 @@ function paint(R, key) {
   paintDetail(g, R, PX);
   /* Hügel und Wälder im Einzelnen (41-terrain-art.js) */
   paintHillArt(g, R, PX);
+  /* kleine Fundstücke zum Entdecken (41-terrain-finds.js) */
+  paintFinds(g, R, PX);
   paintTrees(g, R, PX);
   /* Lagerplätze beider Seiten als Teil der Landschaft (41-camp.js) */
   if (typeof paintCamps === 'function') paintCamps(g, R, PX);

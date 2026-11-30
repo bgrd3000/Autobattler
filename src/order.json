@@ -38,6 +38,7 @@
  "40-icons.js",
  "41-board.js",
  "41-terrain-art.js",
+ "41-terrain-finds.js",
  "41-camp.js",
  "41-gfx-magic.js",
  "42-panels.js",

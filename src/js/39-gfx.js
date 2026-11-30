@@ -55,28 +55,100 @@ function gfxLight() {
   return s;
 }
 
-/* Wolkenschatten ziehen langsam über das Feld; Asche: Rauchschwaden, Wüste: kaum Wolken */
+/* Wolken: weiße Haufenwolken ziehen hoch über das Feld, ihr Schatten fällt versetzt nach unten rechts (Licht von
+   oben links) auf Gelände und Truppen. Zahl, Farbe und Tempo nach Landschaft und Wetter (GFX_SKY); Asche: Rauchschwaden.
+   Die Wolke selbst ist halb durchsichtig, damit die Schlacht darunter lesbar bleibt. */
+const GFX_SKY = {
+  /* n Zahl, a Deckkraft der Wolke, sh Deckkraft des Schattens, c Farbe (Tönung), v Tempo */
+  klar: { n: 3, a: 0.55, sh: 0.22, c: 0xffffff, v: 1 },
+  regen: { n: 6, a: 0.6, sh: 0.3, c: 0xb8c0cc, v: 1.3 },
+  sturm: { n: 6, a: 0.6, sh: 0.3, c: 0xa8b0bc, v: 2.6 },
+  nebel: { n: 2, a: 0.35, sh: 0.12, c: 0xe8ecf0, v: 0.6 },
+  frost: { n: 3, a: 0.5, sh: 0.18, c: 0xf0f6ff, v: 0.8 }
+};
+/* eine Haufenwolke als Bild (von oben): Kette großer Ballen, kleinere Quellungen am Rand, grauer Unterbauch nach unten
+   rechts, helle Kuppen oben links – Ballen mit recht festem Rand, damit sie wie Wolken und nicht wie Nebel wirken */
+function gfxCloudTex(sd) {
+  const W = 256,
+    H = 168,
+    c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d'),
+    puff = (x, y, r, col, soft = 0.7) => {
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, col + '1)');
+      gr.addColorStop(soft, col + '.92)');
+      gr.addColorStop(1, col + '0)');
+      g.fillStyle = gr;
+      g.beginPath();
+      g.arc(x, y, r, 0, 7);
+      g.fill();
+    },
+    J = k => hsh(sd * 13 + k, sd + k * 7),
+    P = [];
+  /* Kern: 6 große Ballen schräg hintereinander */
+  for (let k = 0; k < 6; k++) P.push([W * (0.22 + k * 0.11) + (J(k) - 0.5) * 16, H * (0.56 - k * 0.03) + (J(k + 9) - 0.5) * 22, 28 + J(k + 20) * 16]);
+  /* Quellungen am Rand */
+  for (let k = 0; k < 14; k++) {
+    const a = (k / 14) * 6.283,
+      [bx, by] = P[(k * 5) % 6];
+    P.push([bx + Math.cos(a) * 30, by + Math.sin(a) * 22, 12 + J(k + 40) * 12]);
+  }
+  P.forEach(([x, y, r]) => puff(x + 7, y + 9, r, 'rgba(150,160,178,', 0.6));
+  P.forEach(([x, y, r]) => puff(x, y, r * 0.94, 'rgba(244,246,250,'));
+  P.forEach(([x, y, r]) => puff(x - r * 0.22, y - r * 0.28, r * 0.55, 'rgba(255,255,255,', 0.5));
+  return PIXI.Texture.from(c);
+}
 function gfxSky(R) {
   const L = GFX.L.clouds;
   L.removeChildren().forEach(s => s.destroy());
   GFX.sky = [];
   const bio = R.bio || 'gras',
-    n = bio === 'wueste' ? 2 : bio === 'asche' ? 6 : 4,
-    a = bio === 'asche' ? 0.4 : bio === 'winter' ? 0.24 : 0.32,
+    wx = (typeof S !== 'undefined' && S && S.wx) || 'klar',
+    K = GFX_SKY[wx] || GFX_SKY.klar,
+    ash = bio === 'asche',
+    n = bio === 'wueste' && wx === 'klar' ? 1 : ash ? 5 : K.n,
     sd = Math.floor(Math.random() * 1000);
-  GFX.blob = GFX.blob || gfxBlob(128, [[0, 'rgba(0,0,0,1)'], [0.55, 'rgba(0,0,0,.55)'], [1, 'rgba(0,0,0,0)']]);
+  GFX.cloudTex = GFX.cloudTex || [0, 1, 2].map(k => gfxCloudTex(k * 7 + 3));
   for (let i = 0; i < n; i++) {
-    const s = new PIXI.Sprite(GFX.blob),
-      w = 40 + hsh(i + sd, 3) * 50;
-    s.anchor.set(0.5);
-    s.width = w;
-    s.height = w * (0.5 + hsh(i + sd, 7) * 0.3);
-    s.alpha = a * (0.7 + hsh(i + sd, 5) * 0.6);
-    s.x = hsh(i + sd, 11) * (GW + 60) - 30;
-    s.y = hsh(i + sd, 13) * GH;
-    L.addChild(s);
-    GFX.sky.push({ s, v: 1.5 + hsh(i + sd, 17) * 1.5, w });
+    const tex = GFX.cloudTex[i % GFX.cloudTex.length],
+      w = 38 + hsh(i + sd, 3) * 26,
+      h = w * 0.66,
+      sh = new PIXI.Sprite(tex),
+      cl = new PIXI.Sprite(tex);
+    for (const s of [sh, cl]) {
+      s.anchor.set(0.5);
+      s.width = w;
+      s.height = h;
+    }
+    sh.tint = 0x000000;
+    sh.alpha = K.sh * (ash ? 1.4 : 1);
+    cl.tint = ash ? 0x8a8078 : K.c;
+    cl.alpha = K.a;
+    L.addChild(sh);
+    GFX.sky.push({
+      sh,
+      cl,
+      w,
+      /* über das ganze Feld verteilt, damit gleich zu Beginn Wolken zu sehen sind */
+      x: -w / 2 + hsh(i + sd, 11) * (GW + w),
+      y: hsh(i + sd, 13) * GH,
+      v: (1.6 + hsh(i + sd, 17) * 1.4) * K.v
+    });
   }
+  /* Wolken über ihren Schatten (eigene Schleife: alle Schatten liegen unter allen Wolken) */
+  GFX.sky.forEach(c => L.addChild(c.cl));
+  gfxSkyPos();
+}
+/* Schatten 9 Schritte nach rechts, 13 nach unten versetzt: die Wolke steht hoch, die Sonne oben links */
+function gfxSkyPos() {
+  GFX.sky.forEach(c => {
+    c.cl.x = c.x;
+    c.cl.y = c.y;
+    c.sh.x = c.x + 9;
+    c.sh.y = c.y + 13;
+  });
 }
 
 function gfxTick(t) {
@@ -91,11 +163,16 @@ function gfxTick(t) {
   if (GFX.calm) return;
   const dt = Math.min(0.1, t.deltaMS / 1000);
   GFX.sky.forEach(c => {
-    c.s.x += c.v * dt;
-    c.s.y += c.v * 0.35 * dt;
-    if (c.s.x - c.w / 2 > GW) c.s.x = -c.w / 2;
-    if (c.s.y - c.w / 2 > GH) c.s.y = -c.w / 2;
+    c.x += c.v * dt;
+    c.y += c.v * 0.3 * dt;
+    /* ganz hinaus (samt Schatten), dann links neu herein */
+    if (c.x - c.w / 2 > GW + 10) {
+      c.x = -c.w / 2 - 10;
+      c.y = Math.random() * GH * 0.9 - 10;
+    }
+    if (c.y - c.w / 2 > GH + 14) c.y = -c.w / 2;
   });
+  gfxSkyPos();
 }
 
 /* Bühne einmal anlegen; danach liefert gfxInit() dieselbe Zusage */
@@ -124,7 +201,8 @@ function gfxInit() {
       app.ticker.maxFPS = 60;
       GFX.world = app.stage.addChild(new PIXI.Container());
       GFX.hud = app.stage.addChild(new PIXI.Container());
-      ['ground', 'units', 'sky', 'fx'].forEach(k => GFX.world.addChild((GFX.L[k] = new PIXI.Container())));
+      /* finds: kleine Fundstücke im Gelände (41-terrain-finds) */
+      ['ground', 'finds', 'units', 'sky', 'fx'].forEach(k => GFX.world.addChild((GFX.L[k] = new PIXI.Container())));
       GFX.L.clouds = GFX.L.sky.addChild(new PIXI.Container());
       GFX.hud.addChild(gfxLight());
       GFX.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -146,7 +224,7 @@ function gfxInit() {
 }
 
 /* Gemaltes Gelände als Textur übernehmen. Kopie der Zeichenfläche, damit eine neue Karte die alte Textur nicht überschreibt. */
-function gfxTerrain(cv, R) {
+function gfxTerrain(cv, R, part) {
   if (!GFX.ok) {
     GFX.todo = [cv, R];
     gfxInit().then(ok => ok && GFX.todo && gfxTerrain(...GFX.todo));
@@ -166,7 +244,11 @@ function gfxTerrain(cv, R) {
   s.height = GH;
   L.addChild(s);
   if (old) old.destroy(true);
-  gfxSky(R);
+  /* nur ein Ausschnitt neu gemalt (Krater, Brand mitten in der Schlacht): Wolken und Fundstücke bleiben, wie sie sind */
+  if (!part) {
+    gfxSky(R);
+    if (typeof gfxFinds === 'function') gfxFinds(R);
+  }
   $('board').classList.add('gfx-on');
 }
 

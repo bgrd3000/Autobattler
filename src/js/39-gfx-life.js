@@ -599,9 +599,11 @@ function lifeBirds(lo, hi, st, t, dt) {
   });
 }
 
-/* Wolken: weiche helle Wolken hoch oben; ohne Grafik-Engine auch ihr Schatten am Boden */
+/* Wolken ohne Grafik-Engine: weiche helle Wolken hoch oben und ihr Schatten am Boden */
 function lifeClouds(lo, hi, st, dt, wind) {
-  const shadow = !(typeof GFX !== 'undefined' && GFX.ok);
+  /* mit Grafik-Engine zieht gfxSky (39-gfx) die Wolken samt Schatten – hier nur die einfache Fassung ohne */
+  if (typeof GFX !== 'undefined' && GFX.ok) return;
+  const shadow = true;
   st.clouds.forEach(c => {
     c.x += c.v * wind * dt;
     c.y += c.v * 0.3 * dt;
