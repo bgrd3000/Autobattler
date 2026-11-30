@@ -1,7 +1,7 @@
 /* Autobattler · Oberfläche: Karten, Hinweise, Hauptansicht */
 let ABS = false;
 /* Fähigkeiten einer Einheit: Detail = fett + Erklärung je Zeile, Kurz = nur die fetten Namen */
-const BION = { gras: 'Grasland', winter: 'Winter', wueste: 'Wüste', herbst: 'Herbst', heide: 'Heide', asche: 'Aschland' };
+const BION = { gras: 'Grasland', winter: 'Winter', wueste: 'Wüste', herbst: 'Herbst', heide: 'Heide', asche: 'Aschland', steppe: 'Steppe', bluete: 'Blütenwiese' };
 function abilH(T, u) {
   const L = abilList(T);
   if (u) eqList(u).forEach(([sl, r, q]) => L.push([SLI[sl] + ' ' + RELI[r].n, relDescQ(r, q)]));
@@ -535,10 +535,12 @@ function routeModal() {
   return `<div class="smin"><div class="reph"><h2>Nächstes Schlachtfeld</h2><button class="btn sm" data-a="rmap" title="Fenster schließen">✕</button></div><p class="note">${S.msg || ''}</p><div class="scards">${cards}</div><details class="rfoe"><summary>Rangliste – du bist auf Platz ${me}</summary>${rankHTML()}</details></div>`;
 }
 const mapSum = M =>
-  Object.keys(MSUM)
-    .filter(k => M[k] && M[k].length)
-    .map(k => MSUM[k])
-    .join(' · ');
+  [
+    ...(M.big ? ['<b>großes Feld</b>'] : []),
+    ...Object.keys(MSUM)
+      .filter(k => M[k] && M[k].length)
+      .map(k => MSUM[k])
+  ].join(' · ');
 /* Neue Ansicht: nach oben; Schlachtbeginn: Schlachtfeld in die Mitte */
 let lastView = '';
 function scrollView() {
@@ -553,6 +555,8 @@ function scrollView() {
   });
 }
 function render() {
+  /* Kartengröße der aktuellen Karte (große Karten in späten Schlachten) vor allem anderen setzen */
+  if (typeof S !== 'undefined' && S && S.map && !LATF.on) mapDims(S.map);
   keepFocus(() => {
     render0();
     hookEmit('render');

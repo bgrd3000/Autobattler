@@ -241,7 +241,9 @@ function newRun() {
     mi: 0,
     tab: {}
   };
-  S.map = mkMap(rnd(MAPS.length));
+  /* erste Schlacht: immer ein normales Feld (große Felder erst im letzten Drittel, siehe mapPool) */
+  const P0 = mapPool(1, NB());
+  S.map = mkMap(P0[rnd(P0.length)]);
   S.units.push({ uid: S.uid++, t: 'KNG', s: 1, b: zero(), f: 0, pos: null, el: '', kr: 1, ins: [] });
   place([S.units[0]], 0, S.map);
   S.cfg = typeof SERVER === 'undefined' ? cfgLoad() : cfgFix({ ...CFG0 });

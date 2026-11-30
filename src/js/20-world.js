@@ -27,9 +27,27 @@ let GW = 120,
   ZC = 129,
   NX = 48,
   NY = 60;
-/* Bildschirm-Maße (fest): so steht das Feld immer auf dem Bildschirm */
-const GWD = 120,
+/* Bildschirm-Maße der Karte: so steht das Feld auf dem Bildschirm. Normal 120 × 150; große Karten (MAPS[i].big)
+   haben die doppelte Fläche (Seiten × MAPK ≈ 170 × 212). Gesetzt von mapDims(m) – vor allem, was mit Gelände rechnet. */
+let GWD = 120,
   GHD = 150;
+const MAPK = Math.SQRT2,
+  mapBig = m => !!(m && typeof MAPS !== 'undefined' && MAPS[m.i] && MAPS[m.i].big),
+  mapWH = big => (big ? [Math.round(120 * MAPK), Math.round(150 * MAPK)] : [120, 150]);
+/* Maße der Karte m übernehmen (Bildschirm und, falls gerade aktiv, gedrehter Rahmen) */
+function mapDims(m) {
+  if (!m) return;
+  const [w, h] = mapWH(mapBig(m));
+  if (w === GWD && h === GHD) return;
+  GWD = w;
+  GHD = h;
+  frameDims(LATF.on);
+}
+/* Große Karten in späten Schlachten: das letzte Drittel des Feldzugs (Schlacht r von nb) wird auf großen Feldern
+   geschlagen, alle anderen auf normalen. mapPool liefert die Kartennummern, die für Schlacht r infrage kommen. */
+const lateBattle = (r, nb) => r > nb - Math.ceil(nb / 3),
+  mapPool = (r, nb) =>
+    MAPS.map((_, i) => i).filter(i => !!MAPS[i].big === lateBattle(r, nb));
 /* ── Seitliche Aufstellung (0.14) ────────────────────────────────────────────────────────────────
    Das Gelände bleibt, wie es ist; nur die Aufstellungszonen liegen links (eigene) und rechts (Gegner).
    Kampf, Befehle und Aufstellen rechnen dafür in einem um 90° gedrehten Rahmen („Rahmen“: eigene Seite unten,
@@ -52,6 +70,7 @@ function frameDims(on) {
 }
 /* fn im gedrehten Rahmen ausführen (nur bei seitlichen Karten, verschachtelt ohne Wirkung) */
 function withFrame(m, fn) {
+  if (!LATF.on) mapDims(m);
   if (!isLat(m) || LATF.on) return fn();
   frameDims(true);
   try {
@@ -141,7 +160,7 @@ const TER = {
     n: 'Wald',
     d: 'Deckung: halber Fernkampfschaden. Wer im Wald steht, ist nur aus 8 Schritt Nähe zu sehen. Bremst – Reiterei am stärksten.'
   },
-  H: { n: 'Hügel', d: 'Anhöhe: +1 Angriff, +10 Reichweite, +10 Sicht.' },
+  H: { n: 'Hügel', d: 'Anhöhe: +1 Angriff, +10 Reichweite, +10 Sicht. Es zählt, was innerhalb der dunklen Höhenlinie liegt – flache Bodenwellen ohne diese Linie sind nur Landschaft.' },
   F: {
     n: 'Flachwasser & Furt',
     d: 'Bremst. Nur wer genug Wattiefe hat, kommt hindurch. Furten haben in der Mitte flaches, am Rand mitteltiefes Wasser: dort kommen auch breite Regimenter durch, aber langsamer.'
@@ -1441,6 +1460,135 @@ const MAPS = [
     ruins: [[50, 46, 4], [34, 62, 4]],
     forest: [[16, 36, 7], [66, 66, 5]],
     hills: [[22, 70, 5, 1, 1.6, 0]]
+  },
+  /* Paket 8 (0.18): offene Felder und Waldgürtel. Flache Hügel (Höhe unter 0,5) sind nur Bild: sanft gewellter Boden
+     ohne Anhöhen-Wirkung. Wald mit Streckung und Drehung: [x, y, r, Streckung, Drehung] */
+  {
+    n: 'Offenes Feld',
+    d: 'Weites, freies Grasland. Nur zwei Wäldchen an den Rändern und sanfte Bodenwellen – hier entscheidet allein das Heer.',
+    forest: mir([4, 42, 4, 1.4, 90]),
+    hills: mir([58, 32, 9, 0.2, 2.2, 10], [22, 56, 8, 0.18, 2, -20])
+  },
+  {
+    n: 'Weite Steppe',
+    bio: 'steppe',
+    d: 'Trockenes, goldenes Gras bis zum Horizont. Ein Tümpel, ein paar Bodenwellen, sonst nichts, was Reiter aufhalten könnte.',
+    hills: mir([20, 40, 10, 0.2, 2.6, -10], [58, 44, 9, 0.18, 2, 30], [40, 30, 7, 0.15, 1.6, 0]),
+    lakes: mir([72, 30, 2.5, 2, 1.2])
+  },
+  {
+    n: 'Blütenwiese',
+    bio: 'bluete',
+    d: 'Eine blühende Wiese mit einzelnen Bäumen und einem seichten Bach, den man fast überall durchwaten kann.',
+    forest: mir([18, 38, 2.6], [54, 30, 2.4], [68, 44, 2.8], [30, 44, 2.2]),
+    rivers: [riv(3.5, [-2, 52, 0.4], [14, 49, 0.45], [28, 51, 0.4], [40, 50, 0.4])],
+    hills: mir([60, 22, 8, 0.2, 2, 0])
+  },
+  {
+    n: 'Schneefeld',
+    bio: 'winter',
+    d: 'Eine offene, verschneite Ebene. Nadelwald säumt die Seiten, in der Mitte liegt nur Schnee unter weitem Himmel.',
+    forest: mir([2, 34, 6, 2.4, 90], [8, 62, 3]),
+    hills: mir([30, 40, 9, 0.22, 2, 0], [62, 54, 6, 0.18, 1.6, 30])
+  },
+  {
+    n: 'Waldgürtel',
+    d: 'Ein langer Waldstreifen zieht sich schräg über das Feld. Drei Lücken führen hindurch – wer sie hält, hält das Feld.',
+    forest: mir([14, 56, 6, 2.6, -22]),
+    rubble: [[40, 50, 3]],
+    hills: mir([60, 24, 6, 1, 1.5, 0]),
+    swamp: mir([28, 56, 2.5])
+  },
+  {
+    n: 'Waldlichtung',
+    bio: 'herbst',
+    d: 'Ein Kampf mitten im Wald: dichte Bäume an beiden Seiten, in der Mitte eine weite Lichtung mit einer alten Eiche.',
+    forest: [[40, 50, 3.2], ...mir([4, 32, 8, 2.6, 90], [0, 68, 9, 2, 90], [17, 50, 3.4])],
+    hills: mir([50, 34, 6, 0.2, 2, 0])
+  },
+  {
+    n: 'Hügelkette',
+    d: 'Eine Kette aus Hügeln riegelt die Mitte ab, mit Sätteln dazwischen. Bewaldete Hänge bieten Deckung beim Aufstieg.',
+    hills: [[40, 50, 6, 1.1, 2.4, 0], ...mir([14, 52, 6, 1.05, 1.8, 8])],
+    forest: mir([26, 44, 2.6], [6, 44, 3]),
+    rivers: []
+  },
+  {
+    n: 'Sanfte Hügel',
+    bio: 'steppe',
+    d: 'Gewelltes Hügelland mit flachen Kuppen und einzelnen Baumgruppen. Nur zwei Anhöhen sind hoch genug, um sie zu nutzen.',
+    hills: mir([16, 30, 8, 0.22, 1.6, 20], [44, 34, 9, 0.2, 2, -10], [70, 44, 7, 0.22, 1.5, 0], [28, 62, 6, 1, 1.4, 30]),
+    forest: mir([60, 30, 2.4], [8, 48, 3, 1.6, 70])
+  },
+  /* Paket 9 (0.19): große Karten (big: 1) – doppelte Fläche, für das letzte Drittel des Feldzugs (mapPool).
+     Im selben Raster 80 × 100, aber weiter gespreizt (× MAPK): Gelände etwas kleiner angeben, dafür mehr davon. */
+  {
+    n: 'Königsfeld',
+    big: 1,
+    d: 'Ein weites Kernland: ein Dorf mit Feldern in der Mitte, Höhenzüge an beiden Flanken, Wälder und Hecken überall. Hier ist Platz für ganze Heere.',
+    village: [[40, 50, 4]],
+    fields: mir([30, 42, 10, 6], [50, 42, 8, 6]),
+    hedges: mirL([22, 46, 22, 54], [58, 40, 66, 40]),
+    hills: mir([10, 30, 5, 1, 2.4, 80], [70, 44, 4, 1, 1.6, 0]),
+    forest: mir([28, 22, 5, 1.6, 10], [6, 60, 4], [52, 28, 3], [66, 62, 3.4], [44, 12, 4, 2, 0]),
+    swamp: mir([16, 46, 2.4]),
+    marks: mirM(['muehle', 44, 40, 2.5], ['schrein', 64, 54, 1.8]),
+    lakes: mir([62, 24, 2.2, 1.6, 1.2])
+  },
+  {
+    n: 'Großer Strom',
+    big: 1,
+    d: 'Ein breiter Strom teilt das Feld, nur drei Furten führen hinüber. Auf beiden Ufern Wälder, Hügel und ein Turm, der die mittlere Furt bewacht.',
+    rivers: [riv(5, [-2, 50, 2], [12, 49, 1.8], [18, 49, 0.35], [24, 50, 2], [36, 51, 2], [40, 50, 0.35])],
+    hills: mir([24, 34, 5, 1, 2, 10], [60, 30, 4, 1, 1.5, -20]),
+    forest: mir([8, 30, 5, 1.8, 90], [42, 26, 4], [70, 40, 3.4], [56, 16, 4, 1.8, 20]),
+    village: mir([62, 40, 3]),
+    fields: mir([66, 32, 8, 5]),
+    marks: mirM(['turm', 46, 44, 2.5]),
+    swamp: mir([30, 56, 2.5])
+  },
+  {
+    n: 'Fürstensteppe',
+    big: 1,
+    bio: 'steppe',
+    d: 'Endlose Steppe mit Hügelgräbern alter Fürsten. Kaum Deckung – Reiterei hat hier alle Freiheit, Fußvolk sucht Schutz an den Kuppen.',
+    hills: mir([20, 34, 4, 1, 1.2, 0], [58, 40, 4, 1, 1.2, 0], [36, 22, 10, 0.2, 2.4, 10], [8, 52, 9, 0.18, 2, 80]),
+    marks: mirM(['statue', 20, 34, 2], ['statue', 58, 40, 2]),
+    forest: mir([70, 22, 3], [44, 34, 2.4], [10, 14, 3]),
+    lakes: mir([30, 46, 2.4, 1.6, 1]),
+    rubble: mir([66, 56, 2.5])
+  },
+  {
+    n: 'Wälderreich',
+    big: 1,
+    bio: 'herbst',
+    d: 'Ein bunter Herbstwald, von Schneisen durchzogen. In der Mitte eine Lichtung mit einem Steinkreis – die Schneisen führen alle dorthin.',
+    marks: [['steinkreis', 40, 50, 6]],
+    forest: mir([12, 34, 6, 1.8, 30], [36, 30, 5, 1.6, -20], [64, 34, 5, 1.6, 40], [20, 54, 4], [70, 56, 3]),
+    hills: mir([48, 20, 4, 1, 1.6, 0]),
+    swamp: mir([28, 44, 2.5])
+  },
+  {
+    n: 'Eisfeld',
+    big: 1,
+    bio: 'winter',
+    d: 'Ein zugefrorener See in der Mitte, rundherum verschneite Grate und dunkle Tannen. Bei Frost trägt das Eis, sonst muss man um den See herum.',
+    lakes: [[40, 50, 9, 6, 1.4]],
+    hills: mir([14, 32, 5, 1, 2.6, 60], [56, 30, 4, 1, 1.8, -30], [34, 70, 8, 0.2, 2, 0]),
+    forest: mir([4, 50, 5, 2, 90], [30, 24, 3], [70, 22, 3]),
+    marks: mirM(['wrack', 26, 46, 2])
+  },
+  {
+    n: 'Wüstenebene',
+    big: 1,
+    bio: 'wueste',
+    d: 'Flimmernde Sandebene mit zwei Pyramiden an den Flanken und einer Oase in der Mitte. Dünenkämme brechen die Sicht, Ruinen bieten Deckung.',
+    marks: mirM(['pyramide', 12, 40, 6]),
+    lakes: [[40, 50, 3, 2.4, 1.2]],
+    forest: mir([36, 46, 2], [46, 46, 1.8]),
+    hills: mir([30, 30, 5, 1, 2.8, 20], [62, 46, 4, 1, 2, -40], [50, 22, 9, 0.2, 2.2, 0]),
+    ruins: mir([24, 52, 3]),
+    rubble: mir([56, 34, 3])
   }
 ];
 /* Kurzbeschreibung je Karte – erscheint als Vorschau vor dem Draft */
@@ -1467,10 +1615,11 @@ MAPS.forEach(M => {
   if (!M.d) M.d = MAPD[M.n] || '';
 });
 MAPS.forEach(M => {
-  const s = WS,
+  /* Raster 80 × 100 → Schritte; große Karten im selben Raster, nur weiter gespreizt */
+  const s = WS * (M.big ? MAPK : 1),
     p = a => a.map(v => [v[0] * s, v[1] * s, ...v.slice(2)]);
   ['forest', 'swamp', 'rubble', 'ruins', 'village', 'lava', 'ash'].forEach(k => {
-    if (M[k]) M[k] = M[k].map(([x, y, r]) => [x * s, y * s, r * s]);
+    if (M[k]) M[k] = M[k].map(([x, y, r, ...e]) => [x * s, y * s, r * s, ...e]);
   });
   ['fields', 'hedges'].forEach(k => {
     if (M[k]) M[k] = M[k].map(v => v.map(c => c * s));
@@ -1480,10 +1629,20 @@ MAPS.forEach(M => {
   if (M.lakes) M.lakes = M.lakes.map(([x, y, rx, ry, d]) => [x * s, y * s, rx * s, ry * s, d]);
   if (M.rivers) M.rivers = M.rivers.map(R => ({ w: R.w * s, p: p(R.p) }));
 });
-const NZ = new Float32Array(GW * GH);
-for (let i = 0; i < GW * GH; i++) NZ[i] = fbm(((i % GW) + 0.5) * 0.08, (Math.floor(i / GW) + 0.5) * 0.08);
+/* Rauschen fürs Gelände je Kartengröße (einmal berechnet) */
+const NZC = {};
+function nzFor(w, h) {
+  const k = w + 'x' + h;
+  if (!NZC[k]) {
+    const A = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) A[i] = fbm(((i % w) + 0.5) * 0.08, (Math.floor(i / w) + 0.5) * 0.08);
+    NZC[k] = A;
+  }
+  return NZC[k];
+}
 function bakeBase(mi) {
-  const M = MAPS[mi],
+  const NZ = nzFor(GW, GH),
+    M = MAPS[mi],
     N = GW * GH,
     dep = new Float32Array(N),
     hgt = new Float32Array(N),
@@ -1546,7 +1705,14 @@ function bakeBase(mi) {
       }
       for (const [a, b, w, hh] of M.fields || [])
         if (Math.abs(cx - a) < w / 2 && Math.abs(cy - b) < hh / 2) t = TC.field;
-      for (const [a, b, r] of M.forest || []) if (Math.hypot(cx - a, cy - b) < r * (0.7 + 0.6 * nz)) t = 1;
+      /* Wald: [x, y, r, Streckung, Drehung] – gestreckt ergibt er Waldgürtel und Waldränder statt runder Flecken */
+      for (const [a, b, r, sx = 1, ang = 0] of M.forest || []) {
+        const co = Math.cos((ang * Math.PI) / 180),
+          si = Math.sin((ang * Math.PI) / 180),
+          u = ((cx - a) * co + (cy - b) * si) / sx,
+          v = -(cx - a) * si + (cy - b) * co;
+        if (Math.hypot(u, v) < r * (0.7 + 0.6 * nz)) t = 1;
+      }
       for (const [a, b, r] of M.swamp || []) if (Math.hypot(cx - a, cy - b) < r * (0.7 + 0.6 * nz)) t = 2;
       for (const [a, b, r] of M.ash || []) if (Math.hypot(cx - a, cy - b) < r * (0.7 + 0.6 * nz)) t = TC.ash;
       for (const [a, b, r] of M.lava || []) if (Math.hypot(cx - a, cy - b) < r * (0.8 + 0.4 * nz)) t = TC.lava;
@@ -1614,7 +1780,8 @@ function modR(R, o) {
   if (o.k === 'D' || o.k === 'C')
     R.forts = R.forts.filter(([a, b]) => Math.hypot(a - o.x, b - o.y) > Math.max(o.r, 1));
   if (o.k === 'D') return;
-  const x0 = Math.max(0, Math.floor(o.x - o.r)),
+  const NZ = nzFor(GW, GH),
+    x0 = Math.max(0, Math.floor(o.x - o.r)),
     x1 = Math.min(GW - 1, Math.floor(o.x + o.r)),
     y0 = Math.max(0, Math.floor(o.y - o.r)),
     y1 = Math.min(GH - 1, Math.floor(o.y + o.r));
@@ -1709,6 +1876,7 @@ function bake(m, frost, extra) {
   return R;
 }
 function baked(m, frost) {
+  if (!LATF.on) mapDims(m);
   /* im gedrehten Rahmen: dasselbe Gelände, gedreht (eigener Zwischenspeicher) */
   if (LATF.on) {
     const k = (frost ? 'f' : 'n') + (m.flip ? 'r' : '') + 'v' + (m.v || 0) + (m.mods || []).length + 'L';

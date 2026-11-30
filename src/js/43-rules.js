@@ -86,6 +86,8 @@ function rulesHTML() {
         `<b>Gelände:</b><ul>${Object.values(TER)
           .map(t => `<li><b>${t.n}</b> – ${t.d}</li>`)
           .join('')}</ul>`,
+        `<b>Große Felder:</b> Im letzten Drittel des Feldzugs wird auf großen Karten mit doppelter Fläche gekämpft – Platz für große Heere, weite Flanken und längere Anmärsche. Mit zwei Fingern (oder dem Mausrad) heranzoomen.`,
+        `<b>Landschaften:</b> ${Object.values(BION).join(', ')} – sie ändern nur das Aussehen (Bewuchs, Bäume, Wetterbild), nicht die Regeln.`,
         `<b>Armeelager:</b> Jede Armee hat genau eins, LP 20 + 5 je Runde.`
       ])
     ) +

@@ -680,11 +680,13 @@ function fx(f) {
 let paintKey = '';
 /* Biome: Farbwelt der Karte (nur Grafik). g Ebene, h Kuppe, f Waldboden, tr Baumschatten/Kronen/Licht, tu Gras, fl Blumen, w Wasser flach/tief */
 const BIO = {
-  gras: { g: [[128, 146, 86], [164, 160, 104]], h: [168, 154, 98], f: [[46, 82, 44], [70, 104, 52]], tr: ['rgba(20,44,22,.55)', ['rgba(84,124,64,.95)'], 'rgba(140,176,98,.5)'], tu: ['rgba(52,80,34,.55)', 'rgba(176,180,98,.5)'], fl: ['#f4f0e0', '#f0d24a', '#b48ad2', '#e86a5a'], w: [[134, 182, 198], [38, 82, 128]] },
+  gras: { g: [[128, 146, 86], [164, 160, 104]], h: [150, 142, 98], f: [[46, 82, 44], [70, 104, 52]], tr: ['rgba(20,44,22,.55)', ['rgba(84,124,64,.95)'], 'rgba(140,176,98,.5)'], tu: ['rgba(52,80,34,.55)', 'rgba(176,180,98,.5)'], fl: ['#f4f0e0', '#f0d24a', '#b48ad2', '#e86a5a'], w: [[134, 182, 198], [38, 82, 128]] },
   winter: { g: [[206, 216, 222], [232, 236, 240]], h: [246, 248, 250], f: [[150, 166, 170], [178, 192, 196]], tr: ['rgba(40,60,70,.45)', ['rgba(40,74,60,.95)', 'rgba(52,88,72,.95)'], 'rgba(246,250,252,.9)'], tu: ['rgba(110,124,120,.45)', 'rgba(150,160,160,.45)'], fl: [], w: [[150, 182, 198], [40, 70, 104]] },
   wueste: { g: [[206, 172, 114], [228, 204, 150]], h: [190, 132, 84], f: [[112, 124, 64], [136, 146, 78]], tr: ['rgba(60,46,20,.45)', ['rgba(92,128,56,.95)', 'rgba(112,142,62,.95)'], 'rgba(190,206,120,.5)'], tu: ['rgba(140,118,60,.5)', 'rgba(168,150,80,.45)'], fl: ['#d86a3a'], w: [[112, 176, 172], [28, 92, 112]] },
   herbst: { g: [[146, 140, 80], [180, 162, 98]], h: [178, 150, 96], f: [[104, 70, 36], [130, 92, 46]], tr: ['rgba(50,30,14,.5)', ['rgba(196,98,40,.95)', 'rgba(214,150,48,.95)', 'rgba(160,60,36,.95)', 'rgba(130,124,52,.95)'], 'rgba(244,206,120,.45)'], tu: ['rgba(130,96,44,.55)', 'rgba(192,162,90,.5)'], fl: ['#e0a030', '#c05030'], w: [[112, 152, 162], [34, 70, 96]] },
   asche: { g: [[84, 80, 74], [104, 98, 90]], h: [124, 114, 102], f: [[50, 46, 40], [66, 60, 52]], tr: ['rgba(10,8,6,.5)', ['rgba(58,52,44,.95)', 'rgba(72,64,52,.95)'], 'rgba(140,120,100,.35)'], tu: ['rgba(60,56,50,.5)', 'rgba(120,110,96,.4)'], fl: ['#e86a2a'], w: [[92, 112, 120], [28, 38, 48]] },
+  steppe: { g: [[178, 164, 100], [198, 182, 116]], h: [168, 146, 96], f: [[82, 94, 48], [102, 110, 58]], tr: ['rgba(40,40,14,.5)', ['rgba(110,120,56,.95)'], 'rgba(200,196,120,.4)'], tu: ['rgba(132,112,54,.6)', 'rgba(214,196,120,.55)'], fl: ['#e0c040', '#c07040'], w: [[130, 168, 164], [40, 80, 104]] },
+  bluete: { g: [[110, 156, 78], [146, 178, 96]], h: [150, 158, 100], f: [[42, 86, 44], [64, 106, 52]], tr: ['rgba(18,44,20,.55)', ['rgba(80,140,64,.95)'], 'rgba(150,196,110,.5)'], tu: ['rgba(50,100,40,.55)', 'rgba(164,200,104,.5)'], fl: ['#f4f0e0', '#f0d24a', '#e88ab0', '#b48ad2', '#ffffff', '#e86a5a'], fr: [0.06, 0.03], w: [[134, 186, 198], [36, 84, 132]] },
   heide: { g: [[108, 108, 80], [128, 122, 92]], h: [148, 138, 104], f: [[38, 58, 42], [56, 74, 54]], tr: ['rgba(14,26,16,.55)', ['rgba(54,84,58,.95)', 'rgba(64,92,62,.95)'], 'rgba(120,150,100,.45)'], tu: ['rgba(132,78,128,.6)', 'rgba(96,110,70,.5)'], fl: ['#b070c0', '#d090d8'], w: [[98, 124, 124], [30, 52, 64]] }
 };
 /* Teil-Neuzeichnen (PAINT): Ändert sich mitten in der Schlacht ein Stück Gelände (Krater, Eis, Brand, Erdwall), wird nur
@@ -779,7 +781,8 @@ function paint(R, key) {
         i = ci(jx, jy),
         hh = smp(R.hgt, x, y),
         d = R.ice[i] ? 0 : smp(R.dep, x, y),
-        sl = hv(x - 1, y - 1, smp(R.hgt, x - 1, y - 1)) - hv(x + 1, y + 1, smp(R.hgt, x + 1, y + 1));
+        /* Hangneigung für das Licht: glatt aus der Höhe, auf echten Hügeln mit etwas Unruhe der Ausbuchtungen */
+        sl = smp(R.hgt, x - 1.2, y - 1.2) - smp(R.hgt, x + 1.2, y + 1.2) + (hh > 0.25 ? (hv(x - 1, y - 1, smp(R.hgt, x - 1, y - 1)) - hv(x + 1, y + 1, smp(R.hgt, x + 1, y + 1))) * 0.35 * Math.min(1, (hh - 0.25) * 4) : 0);
       let t = 0,
         tw = 0.5;
       for (let k = 1; k < 10; k++) {
@@ -793,10 +796,13 @@ function paint(R, key) {
       /* Wüste: Dünenrippen */
       if (R.bio === 'wueste') c = mixc(c, [176, 140, 90], Math.max(0, Math.sin(x * 0.8 + y * 0.35 + fbm(x * 0.2, y * 0.2) * 9) - 0.6) * 0.5);
       /* Hügel: erdige Kuppe, unregelmäßige Höhenlinien (nur Bild – die Spielgrenze bleibt bei halber Höhe) */
-      const hn = hv(x, y, hh);
-      c = mixc(c, BI.h, Math.min(0.8, Math.max(0, hn - 0.25) * 1.2));
-      if (Math.abs(hn - 0.5) < 0.016) c = mixc(c, [92, 70, 40], 0.45);
-      else if (hn > 0.55 && (Math.abs(hn - 0.66) < 0.011 || Math.abs(hn - 0.8) < 0.011)) c = mixc(c, [92, 70, 40], 0.3);
+      const hn = hh > 0.02 ? hv(x, y, hh) : hh;
+      /* Hang behält den Bewuchs, nur die Kuppe wird fleckig kahl und erdig (fbm) */
+      const up = Math.max(0, Math.min(1, (hn - 0.36) / 0.16));
+      if (up > 0) c = mixc(c, BI.h, up * up * (3 - 2 * up) * (0.3 + fbm(x * 0.9 + 4, y * 0.9) * 0.4));
+      /* Höhenlinien: kräftig an der Spielgrenze (halbe Höhe), zart darüber */
+      if (Math.abs(hn - 0.5) < 0.014) c = mixc(c, [80, 62, 36], 0.42);
+      else if (hn > 0.6 && Math.abs(((hn - 0.5) % 0.2) - 0.1) > 0.092) c = mixc(c, [80, 62, 36], 0.14);
       if (t === 1) c = mixc(BI.f[0], BI.f[1], fbm(x * 1.3, y * 1.3));
       else if (t === 2) {
         c = mixc(
@@ -816,7 +822,7 @@ function paint(R, key) {
       else if (d > 0.12)
         c = mixc(mixc(BI.w[0], [BI.w[0][0] + 20, BI.w[0][1] + 12, BI.w[0][2] + 6], n), BI.w[1], Math.min(1, (d - 0.12) / 1.2));
       /* Licht von oben links: Nordwesthänge hell, Südosthänge im Schatten */
-      const s = 1 - Math.max(-0.38, Math.min(0.38, sl * 2.2)),
+      const s = 1 - Math.max(-0.14, Math.min(0.24, sl * 2.4)),
         o = (py * w + px) * 4;
       D[o] = Math.min(255, c[0] * s);
       D[o + 1] = Math.min(255, c[1] * s);
@@ -836,27 +842,11 @@ function paint(R, key) {
   } else g.putImageData(im, 0, 0);
   paintDeco(g, R, PX);
   paintDetail(g, R, PX);
-  for (let y = 1; y < GH; y += 2.2)
-    for (let x = 1; x < GW; x += 2.2) {
-      const jx = x + (hsh((x * 7) | 0, (y * 7) | 0) - 0.5) * 1.6,
-        jy = y + (hsh((y * 5) | 0, (x * 3) | 0) - 0.5) * 1.6,
-        i = ci(jx, jy);
-      if (R.ter[i] !== 1 || R.dep[i] > 0.15) continue;
-      if (part && (jx < part[0] - 3 || jx > part[2] + 3 || jy < part[1] - 3 || jy > part[3] + 3)) continue;
-      const r = (1 + hsh((jx * 9) | 0, (jy * 9) | 0) * 0.7) * PX;
-      g.fillStyle = BI.tr[0];
-      g.beginPath();
-      g.arc(jx * PX + 1.5, jy * PX + 2, r, 0, 7);
-      g.fill();
-      g.fillStyle = BI.tr[1][(hsh((jx * 5) | 0, (jy * 3) | 0) * BI.tr[1].length) | 0];
-      g.beginPath();
-      g.arc(jx * PX, jy * PX, r * 0.85, 0, 7);
-      g.fill();
-      g.fillStyle = BI.tr[2];
-      g.beginPath();
-      g.arc(jx * PX - r * 0.3, jy * PX - r * 0.3, r * 0.35, 0, 7);
-      g.fill();
-    }
+  /* Hügel und Wälder im Einzelnen (41-terrain-art.js) */
+  paintHillArt(g, R, PX);
+  /* kleine Fundstücke zum Entdecken (41-terrain-finds.js) */
+  paintFinds(g, R, PX);
+  paintTrees(g, R, PX);
   /* Lagerplätze beider Seiten als Teil der Landschaft (41-camp.js) */
   if (typeof paintCamps === 'function') paintCamps(g, R, PX);
   paintMarks(g, R, PX);
@@ -1348,32 +1338,21 @@ function paintDetail(g, R, PX) {
       if (t === TC.plain) {
         const nb = near(jx, jy),
           hh = H(jx, jy);
-        if (hh > 0.4 && hh < 0.6 && r < 0.85) {
-          /* Schraffe: kurzer Strich hangabwärts */
-          const gx = H(jx + 0.5, jy) - H(jx - 0.5, jy),
-            gy = H(jx, jy + 0.5) - H(jx, jy - 0.5),
-            gl = Math.hypot(gx, gy) || 1;
-          line(jx, jy, jx - (gx / gl) * 1.2, jy - (gy / gl) * 1.2, gx + gy > 0 ? 'rgba(70,52,28,.7)' : 'rgba(110,90,54,.45)', 0.17);
-          continue;
-        }
-        if (hh > 0.74 && r < 0.09) {
-          dot(jx + 0.15, jy + 0.2, 0.5, 'rgba(40,32,22,.4)');
-          dot(jx, jy, 0.48, '#9c9282');
-          dot(jx - 0.14, jy - 0.14, 0.22, '#bdb4a2');
-          continue;
-        }
+        /* Hänge und Kuppen zeichnet paintHillArt */
+        if (hh > 0.18) continue;
         if (r < (nb ? 0.22 : 0.03)) {
           const c = r < 0.15 ? BIO[R.bio || 'gras'].tu[0] : BIO[R.bio || 'gras'].tu[1];
           line(jx, jy, jx - 0.22, jy - 0.5, c, 0.16);
           line(jx, jy, jx + 0.05, jy - 0.58, c, 0.16);
           line(jx, jy, jx + 0.26, jy - 0.46, c, 0.16);
-        } else if (r > (nb ? 0.98 : 0.996) && BIO[R.bio || 'gras'].fl.length) {
+        } else if (r > 1 - (BIO[R.bio || 'gras'].fr || [0.02, 0.004])[nb ? 0 : 1] && BIO[R.bio || 'gras'].fl.length) {
           const F = BIO[R.bio || 'gras'].fl;
           dot(jx, jy, 0.2, F[(J(x, y + 1) * F.length) | 0]);
         }
         else if (r > 0.96 && r < (nb ? 0.975 : 0.965)) dot(jx, jy, 0.2, 'rgba(120,112,100,.6)');
       } else if (t === TC.forest) {
         if (r < 0.35) dot(jx, jy, 0.3 + r * 0.4, 'rgba(18,36,16,.35)');
+        else if (r > 0.8) dot(jx, jy, 0.2, 'rgba(160,190,110,.18)');
       } else if (t === TC.swamp) {
         if (r < 0.22) {
           for (let k = 0; k < 4; k++) {

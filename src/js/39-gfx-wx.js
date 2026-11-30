@@ -136,7 +136,11 @@ function wxSplash(x, y) {
 
 function wxTick(t) {
   const kind = typeof S !== 'undefined' && S && S.map ? S.wx || 'klar' : '';
-  if (kind !== WXG.kind) wxSetup(kind);
+  /* neu aufbauen bei anderem Wetter oder anderer Kartengröße (große Karten) */
+  if (kind !== WXG.kind || WXG.w !== GW) {
+    WXG.w = GW;
+    wxSetup(kind);
+  }
   if (!WXG.kind || GFX.calm) return;
   const dt = Math.min(0.1, t.deltaMS / 1000),
     K = WXK[WXG.kind] || {},

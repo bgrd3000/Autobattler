@@ -2194,6 +2194,7 @@ function simResult(us, frames, o) {
 }
 /* Eine Schlacht ausrechnen (Takt DT = 0,5 s); frames = Bilder für die Wiedergabe */
 function simulate(pl, en, noFrames, b0, b1, opt) {
+  if (opt && opt.map && !LATF.on) mapDims(opt.map);
   /* seitliche Aufstellung: im gedrehten Rahmen rechnen (Positionen kommen schon im Rahmen), Ergebnis zurückdrehen */
   if (opt && isLat(opt.map) && !LATF.on) return latRun(opt.map, () => simulate(pl, en, noFrames, b0, b1, opt));
   opt = opt || {};
