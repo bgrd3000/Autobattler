@@ -1,12 +1,29 @@
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.18.0';
+const VERSION = '0.19.0';
 const CHANGES = [
+  {
+    v: '0.19.0',
+    t: [
+      'Jede Einheit hat eine feste Rolle – nach ihrem Namen, nicht nach den Einheiten, aus denen sie entstanden ist. Die Rolle steht oben auf der Einheitenkarte, in den Regeln gibt es den Abschnitt „Rollen“ mit allen 13 Aufträgen',
+      'Reiterei, Linie, Horden und Flieger mit Fernwaffe feuern im Anmarsch und gehen dann in den Nahkampf, statt hinten zu stehen (z. B. Kürassiere, Sturmschwadron, Donnerreiter). Ein Karree schießt aus der Stellung und weicht nicht',
+      'Kämpfer mit Heilung (Hammermönche, Pilgerzug, Glaubenssturm, Gorgonengarde, Wandelnde Festung, Silberwacht) kämpfen in der Front und heilen nebenbei',
+      '26 neue Namen: Dunkelelfen ohne griechische, Zwerge ohne chinesische Namen (z. B. Schwarze Garde, Hexenreiterinnen, Steinkrieger, Greifenreiter, Orgelgeschütz); dazu Onager, Nachtjägerinnen, Mondreiterinnen, Schattenschar, Sklavenschar, Arkebusiere, Büchsenmeister',
+      'Sirenen entfallen. Questritter reiten, der Bestienkönig ist ein Ungeheuer. Steppenreiter sind schwere Reiterei, Sklavenschar eine Horde, Büchsenmeister und Königsdonner Musketiere, Burggarde Speerträger',
+      'Elf neue Einheiten: Speerträger, Speerhorde, Minotauren, Schattenlanzen, Kriegslöwen, Hellebardenwache, Hellebardengarde, Axtwerfer, Stollenwache, Kriegskeiler, Burgwache – jedes Volk hat Speere auf Stufe 1 und 2',
+      'Figuren nach Völkern: Zwerge klein und breit mit mächtigen Bärten, Orks groß mit Topfhelm und Wappenrock, Dunkelelfen schlank mit Kapuze, Dornen-Schultern und gebogenen Klingen, Hochelfen mit Federhut und Degen, Barbaren mit Fellumhang, Zöpfen und Hörnerhelm',
+      'Eigene Figuren für Minotauren, Kriegslöwen und gepanzerte Kriegskeiler; Hellebardiere tragen Hellebarden, Axtwerfer Wurfäxte; Greifenreiter reiten echte Greife, so groß wie Pegasi',
+      'Große Karten: Im letzten Drittel des Feldzugs wird auf doppelter Fläche gekämpft, mit sechs eigenen Karten – auch im Mehrspieler',
+      'Gelände neu gezeichnet: Bäume je Landschaft mit Schatten und Unterholz, Hügel mit Licht und Schatten, Felsen und Büsche; acht neue Karten (offene Felder, Waldgürtel, Hügelkette), neue Landschaften Steppe und Blütenwiese',
+      '27 Fundstücke zum Entdecken auf den Karten, je nach Landschaft; neue weiße Haufenwolken mit Schatten nach Wetter',
+      'Gegenstände: Ihre Fähigkeiten wirken deutlich stärker und addieren sich zu angeborenen Fähigkeiten, statt sie zu ersetzen. Talismane sind selten geworden – ein einzelnes Arkan mit Element-Steinen verzaubert jetzt Waffe, Rüstung oder Banner',
+      'Seltene Einheit gebaut? Jetzt gratuliert ein eigenes Fenster: großes Bild, Name, Rolle, Werte und die besondere Fähigkeit – nicht mehr nur eine Zeile Text',
+      'Beim Bauen sieht man sofort, was man bekommt: Jede Bau- und Kombi-Option zeigt die Rolle der Einheit als Marke (Schützen, Speere, Schwere Reiterei …) und ihre Werte als Kästchen – Mann, LP, Angriff, Rüstung, Tempo und Reichweite. Im Einheitenbaum steht die Rolle ohne das Wort „Rolle“',
+      'Oberfläche durchgesehen: Schrift passt jetzt in alle Knöpfe – Schritte und Reiter zeigen ihre Wörter ganz, lange Namen brechen um statt abgeschnitten zu werden (Draft-Karten, „Jetzt möglich“, Reserve-Marken, Einheitenbaum, Schlachtliste), Ergebnis-Tabelle und Menü-Knöpfe am Handy entzerrt'
+    ]
+  },
   {
     v: '0.18.0',
     t: [
-      'Seltene Einheit gebaut? Jetzt gratuliert ein eigenes Fenster: großes Bild, Name, Rolle, Werte und die besondere Fähigkeit – nicht mehr nur eine Zeile Text',
-      'Beim Bauen sieht man sofort, was man bekommt: Jede Bau- und Kombi-Option zeigt die Rolle der Einheit als Marke (Schützen, Speere, Schwere Reiterei …) und ihre Werte als Kästchen – Mann, LP, Angriff, Rüstung, Tempo und Reichweite. Im Einheitenbaum steht die Rolle ohne das Wort „Rolle“',
-      'Oberfläche durchgesehen: Schrift passt jetzt in alle Knöpfe – Schritte und Reiter zeigen ihre Wörter ganz, lange Namen brechen um statt abgeschnitten zu werden (Draft-Karten, „Jetzt möglich“, Reserve-Marken, Einheitenbaum, Schlachtliste), Ergebnis-Tabelle und Menü-Knöpfe am Handy entzerrt',
       'Seltene Einheiten: Baust du eine Einheit aus Steinen höherer Güte, entsteht mit 5 % je Gütepunkt (höchstens 30 %) statt ihrer eine seltene Einheit deines Volkes – 30 neue, sechs je Volk, in vier Arten: eigene Fähigkeit (z. B. Blutschwur-Berserker, Gralsritter), ein besserer Wert (Eichenschildwall, Kaiserliche Tonarmee), ein zusätzlicher Artefakt-Platz (Totemträger, Spartiaten) oder eine ganz neue Truppengattung für das Volk (Adlerreiter, Wyvernritter, Feuerkatapult). Jede höchstens einmal je Heer, violetter Rahmen mit Funkelstern',
       'Veredeln neu (Reiter „Alchemie“): Drei gleiche Steine – gleiche Sorte, gleiche Güte – werden zu einem Stein eine Güte besser. Alle Rohstoffe bis Güte 6, Element-Steine bis Güte 3 mit eigenen Namen (Feuer → Glutstein → Flammenherz); veredelte Element-Steine machen Alchemie-Ergebnisse stärker. Ersetzt das frühere Veredeln im Bauen-Reiter',
       'Alle Rohstoffe haben Namen bis Güte 6: Erz (Damaszener, Meteoreisen, Götterstahl), Holz (Eisenholz, Mondholz, Weltenesche), Leder, Pferde, Faser, Pulver und Knochen',
