@@ -79,6 +79,7 @@ function rulesHTML() {
         `<b>Gelände:</b><ul>${Object.values(TER)
           .map(t => `<li><b>${t.n}</b> – ${t.d}</li>`)
           .join('')}</ul>`,
+        `<b>Landschaften:</b> ${Object.values(BION).join(', ')} – sie ändern nur das Aussehen (Bewuchs, Bäume, Wetterbild), nicht die Regeln.`,
         `<b>Armeelager:</b> Jede Armee hat genau eins, LP 20 + 5 je Runde.`
       ])
     ) +

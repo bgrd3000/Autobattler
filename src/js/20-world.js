@@ -141,7 +141,7 @@ const TER = {
     n: 'Wald',
     d: 'Deckung: halber Fernkampfschaden. Wer im Wald steht, ist nur aus 8 Schritt Nähe zu sehen. Bremst – Reiterei am stärksten.'
   },
-  H: { n: 'Hügel', d: 'Anhöhe: +1 Angriff, +10 Reichweite, +10 Sicht.' },
+  H: { n: 'Hügel', d: 'Anhöhe: +1 Angriff, +10 Reichweite, +10 Sicht. Es zählt, was innerhalb der dunklen Höhenlinie liegt – flache Bodenwellen ohne diese Linie sind nur Landschaft.' },
   F: {
     n: 'Flachwasser & Furt',
     d: 'Bremst. Nur wer genug Wattiefe hat, kommt hindurch. Furten haben in der Mitte flaches, am Rand mitteltiefes Wasser: dort kommen auch breite Regimenter durch, aber langsamer.'
@@ -1441,6 +1441,65 @@ const MAPS = [
     ruins: [[50, 46, 4], [34, 62, 4]],
     forest: [[16, 36, 7], [66, 66, 5]],
     hills: [[22, 70, 5, 1, 1.6, 0]]
+  },
+  /* Paket 8 (0.18): offene Felder und Waldgürtel. Flache Hügel (Höhe unter 0,5) sind nur Bild: sanft gewellter Boden
+     ohne Anhöhen-Wirkung. Wald mit Streckung und Drehung: [x, y, r, Streckung, Drehung] */
+  {
+    n: 'Offenes Feld',
+    d: 'Weites, freies Grasland. Nur zwei Wäldchen an den Rändern und sanfte Bodenwellen – hier entscheidet allein das Heer.',
+    forest: mir([4, 42, 4, 1.4, 90]),
+    hills: mir([58, 32, 9, 0.2, 2.2, 10], [22, 56, 8, 0.18, 2, -20])
+  },
+  {
+    n: 'Weite Steppe',
+    bio: 'steppe',
+    d: 'Trockenes, goldenes Gras bis zum Horizont. Ein Tümpel, ein paar Bodenwellen, sonst nichts, was Reiter aufhalten könnte.',
+    hills: mir([20, 40, 10, 0.2, 2.6, -10], [58, 44, 9, 0.18, 2, 30], [40, 30, 7, 0.15, 1.6, 0]),
+    lakes: mir([72, 30, 2.5, 2, 1.2])
+  },
+  {
+    n: 'Blütenwiese',
+    bio: 'bluete',
+    d: 'Eine blühende Wiese mit einzelnen Bäumen und einem seichten Bach, den man fast überall durchwaten kann.',
+    forest: mir([18, 38, 2.6], [54, 30, 2.4], [68, 44, 2.8], [30, 44, 2.2]),
+    rivers: [riv(3.5, [-2, 52, 0.4], [14, 49, 0.45], [28, 51, 0.4], [40, 50, 0.4])],
+    hills: mir([60, 22, 8, 0.2, 2, 0])
+  },
+  {
+    n: 'Schneefeld',
+    bio: 'winter',
+    d: 'Eine offene, verschneite Ebene. Nadelwald säumt die Seiten, in der Mitte liegt nur Schnee unter weitem Himmel.',
+    forest: mir([2, 34, 6, 2.4, 90], [8, 62, 3]),
+    hills: mir([30, 40, 9, 0.22, 2, 0], [62, 54, 6, 0.18, 1.6, 30])
+  },
+  {
+    n: 'Waldgürtel',
+    d: 'Ein langer Waldstreifen zieht sich schräg über das Feld. Drei Lücken führen hindurch – wer sie hält, hält das Feld.',
+    forest: mir([14, 56, 6, 2.6, -22]),
+    rubble: [[40, 50, 3]],
+    hills: mir([60, 24, 6, 1, 1.5, 0]),
+    swamp: mir([28, 56, 2.5])
+  },
+  {
+    n: 'Waldlichtung',
+    bio: 'herbst',
+    d: 'Ein Kampf mitten im Wald: dichte Bäume an beiden Seiten, in der Mitte eine weite Lichtung mit einer alten Eiche.',
+    forest: [[40, 50, 3.2], ...mir([4, 32, 8, 2.6, 90], [0, 68, 9, 2, 90], [17, 50, 3.4])],
+    hills: mir([50, 34, 6, 0.2, 2, 0])
+  },
+  {
+    n: 'Hügelkette',
+    d: 'Eine Kette aus Hügeln riegelt die Mitte ab, mit Sätteln dazwischen. Bewaldete Hänge bieten Deckung beim Aufstieg.',
+    hills: [[40, 50, 6, 1.1, 2.4, 0], ...mir([14, 52, 6, 1.05, 1.8, 8])],
+    forest: mir([26, 44, 2.6], [6, 44, 3]),
+    rivers: []
+  },
+  {
+    n: 'Sanfte Hügel',
+    bio: 'steppe',
+    d: 'Gewelltes Hügelland mit flachen Kuppen und einzelnen Baumgruppen. Nur zwei Anhöhen sind hoch genug, um sie zu nutzen.',
+    hills: mir([16, 30, 8, 0.22, 1.6, 20], [44, 34, 9, 0.2, 2, -10], [70, 44, 7, 0.22, 1.5, 0], [28, 62, 6, 1, 1.4, 30]),
+    forest: mir([60, 30, 2.4], [8, 48, 3, 1.6, 70])
   }
 ];
 /* Kurzbeschreibung je Karte – erscheint als Vorschau vor dem Draft */
@@ -1470,7 +1529,7 @@ MAPS.forEach(M => {
   const s = WS,
     p = a => a.map(v => [v[0] * s, v[1] * s, ...v.slice(2)]);
   ['forest', 'swamp', 'rubble', 'ruins', 'village', 'lava', 'ash'].forEach(k => {
-    if (M[k]) M[k] = M[k].map(([x, y, r]) => [x * s, y * s, r * s]);
+    if (M[k]) M[k] = M[k].map(([x, y, r, ...e]) => [x * s, y * s, r * s, ...e]);
   });
   ['fields', 'hedges'].forEach(k => {
     if (M[k]) M[k] = M[k].map(v => v.map(c => c * s));
@@ -1546,7 +1605,14 @@ function bakeBase(mi) {
       }
       for (const [a, b, w, hh] of M.fields || [])
         if (Math.abs(cx - a) < w / 2 && Math.abs(cy - b) < hh / 2) t = TC.field;
-      for (const [a, b, r] of M.forest || []) if (Math.hypot(cx - a, cy - b) < r * (0.7 + 0.6 * nz)) t = 1;
+      /* Wald: [x, y, r, Streckung, Drehung] – gestreckt ergibt er Waldgürtel und Waldränder statt runder Flecken */
+      for (const [a, b, r, sx = 1, ang = 0] of M.forest || []) {
+        const co = Math.cos((ang * Math.PI) / 180),
+          si = Math.sin((ang * Math.PI) / 180),
+          u = ((cx - a) * co + (cy - b) * si) / sx,
+          v = -(cx - a) * si + (cy - b) * co;
+        if (Math.hypot(u, v) < r * (0.7 + 0.6 * nz)) t = 1;
+      }
       for (const [a, b, r] of M.swamp || []) if (Math.hypot(cx - a, cy - b) < r * (0.7 + 0.6 * nz)) t = 2;
       for (const [a, b, r] of M.ash || []) if (Math.hypot(cx - a, cy - b) < r * (0.7 + 0.6 * nz)) t = TC.ash;
       for (const [a, b, r] of M.lava || []) if (Math.hypot(cx - a, cy - b) < r * (0.8 + 0.4 * nz)) t = TC.lava;
