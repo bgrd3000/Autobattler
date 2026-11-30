@@ -4,6 +4,7 @@
      0 Stehen · 1/2 Gehen (Schritt links/rechts) · 3 Ausholen · 4 Zuschlagen/Stoßen · 5 Schießen · 6 Gefallen
    Seite = Farbe der Kleidung (Spieler dunkelrot, Gegner hell), Volk = Haut, Kopf, Rüstung, Schild, Reittier.
    Schatten folgt dem Umriss der Figur (weich, ohne Kontur, liegt unter ihr). Dünne schwarze Kontur.
+   Volksgestalt (Rücken, Schultern, Kopf, Klingen) und neue Figuren in 48-gfx-folk.js.
    Genutzt von 48-gfx-units (gfFrames). Ohne DOM-Zugriff beim Laden. */
 const GF_PX = 128, /* Kantenlänge eines Bildes; der Körper (Durchmesser) nimmt 1/2.4 davon ein */
   GF_SPAN = 2.4,
@@ -18,7 +19,7 @@ const GF_SIDE = [
 const GF_FAC = {
   ba: { sk: '#c99470', hr: '#5e3418', mt: '#6f6a64', fur: '#7a5634', wood: '#7b5530', horse: '#6b4428' },
   de: { sk: '#cfc6dc', hr: '#ece8f2', mt: '#b8903f', fur: '#2c2034', wood: '#3a2c2a', horse: '#5a3424', crest: '#3a1840' },
-  zw: { sk: '#d6a272', hr: '#7a4a24', mt: '#9aa1a8', fur: '#8a6a3a', wood: '#8a5a2a', horse: '#b08a52', hat: '#cfae62' },
+  zw: { sk: '#d6a272', hr: '#7a4a24', beard: '#b8642a', mt: '#9aa1a8', fur: '#8a6a3a', wood: '#8a5a2a', horse: '#b08a52', hat: '#cfae62' },
   or: { sk: '#6f8f3c', hr: '#2e2a22', mt: '#7f868e', fur: '#4e3e2a', wood: '#5a4028', horse: '#4a3a2e' },
   he: { sk: '#f0d4b4', hr: '#e6cc84', mt: '#c9ced6', fur: '#efe6d2', wood: '#6a4a2c', horse: '#e4e0d8', plume: '#f2c64c' },
   '': { sk: '#b89a80', hr: '#4a3a2a', mt: '#8a8a8a', fur: '#6a5a44', wood: '#6a4a2c', horse: '#6a5040' }
@@ -80,8 +81,8 @@ function gfLight(g, r) {
   g.fillRect(-GF_PX, -GF_PX, GF_PX * 2, GF_PX * 2);
   g.restore();
 }
-const GF_THRUST = { spear: 1, sspear: 1, pike: 1, lance: 1 },
-  GF_SWING = { sword: 1, shield: 1, axe: 1, hammer: 1, '': 1, torch: 1, banner: 0 };
+const GF_THRUST = { spear: 1, sspear: 1, pike: 1, lance: 1, halb: 1 },
+  GF_SWING = { sword: 1, shield: 1, axe: 1, hammer: 1, '': 1, torch: 1, banner: 0, taxe: 1 };
 /* Haltung je Bild: [Drehung um die Hand, Versatz nach vorn] */
 function gfPose(w, fr) {
   if (fr === 3) return GF_THRUST[w] ? [0, 0.35] : GF_SWING[w] ? [1.15, 0.05] : [0, 0];
@@ -92,11 +93,13 @@ function gfWeapon(g, w, r, P, fr, F, side) {
   const S = GF_SIDE[side],
     mt = P.mt,
     wood = P.wood;
+  /* Hellebarde, Wurfaxt (48-gfx-folk) */
+  if (gfFolkWeapon(g, w, r, P)) return;
   switch (w) {
     case 'sword':
     case 'shield':
-      gfStick(g, 0, 0.1 * r, 0, -1.25 * r, r * 0.14, gfMix(mt, 1.25));
-      gfStick(g, -0.22 * r, -0.05 * r, 0.22 * r, -0.05 * r, r * 0.1, gfMix(mt, 0.8));
+      /* Klinge je Volk (48-gfx-folk) */
+      gfFolkSword(g, r, P, F);
       break;
     case 'axe':
       gfStick(g, 0, 0.25 * r, 0, -1.15 * r, r * 0.11, wood);
@@ -229,96 +232,36 @@ function gfShield(g, r, fc, side, P) {
     gfEll(g, x, y, 0.15 * r, 0.15 * r, gfMix(P.mt, 1.2), 0, 1);
   }
 }
-/* Kopf von oben: Haar, Helm, Hut je Volk */
-function gfHead(g, r, fc, side, P, heavy) {
-  const S = GF_SIDE[side],
-    y = -0.02 * r,
-    h = 0.4 * r;
-  switch (fc) {
-    case 'ba':
-      if (heavy) {
-        gfEll(g, 0, y, h, h * 1.05, P.mt);
-        gfStick(g, 0, y - h, 0, y + h * 0.6, r * 0.08, gfMix(P.mt, 1.3));
-      } else {
-        gfEll(g, 0, y, h, h * 1.05, P.hr);
-        gfStick(g, -0.2 * r, y + 0.25 * r, -0.28 * r, y + 0.62 * r, r * 0.09, P.hr);
-        gfStick(g, 0.2 * r, y + 0.25 * r, 0.28 * r, y + 0.62 * r, r * 0.09, P.hr);
-      }
-      break;
-    case 'de':
-      gfEll(g, 0, y, h, h * 1.08, P.mt);
-      gfEll(g, 0, y - 0.05 * r, 0.12 * r, h * 1.35, heavy ? P.crest : S.cl);
-      break;
-    case 'zw':
-      if (heavy) {
-        gfEll(g, 0, y, h, h, P.mt);
-        gfEll(g, 0, y, 0.12 * r, 0.12 * r, S.tr, 0, 1);
-      } else {
-        gfEll(g, 0, y, 0.5 * r, 0.5 * r, P.hat);
-        gfEll(g, 0, y, 0.3 * r, 0.3 * r, S.cl, 0, 1);
-        gfEll(g, 0, y, 0.08 * r, 0.08 * r, gfMix(P.hat, 0.6), 0, 0);
-      }
-      break;
-    case 'or':
-      if (heavy) {
-        gfPoly(g, [[-h, y - h * 0.9], [h, y - h * 0.9], [h * 1.02, y + h], [-h * 1.02, y + h]], P.mt);
-        gfStick(g, -h * 0.7, y - h * 0.35, h * 0.7, y - h * 0.35, r * 0.06, '#111');
-      } else {
-        gfEll(g, 0, y, 0.45 * r, 0.45 * r, gfMix(P.mt, 0.95));
-        gfEll(g, 0, y, h * 0.7, h * 0.7, P.mt, 0, 1);
-      }
-      break;
-    case 'he':
-      if (heavy) {
-        gfEll(g, 0, y, h * 1.05, h * 1.2, P.mt);
-        gfStick(g, 0, y - h * 1.1, 0, y + h * 1.1, r * 0.08, gfMix(P.mt, 1.25));
-      } else {
-        gfEll(g, 0, y, 0.48 * r, 0.44 * r, S.cl);
-        g.lineCap = 'round';
-        g.strokeStyle = '#111';
-        g.lineWidth = r * 0.16;
-        g.beginPath();
-        g.moveTo(0.1 * r, y);
-        g.quadraticCurveTo(0.38 * r, y + 0.05 * r, 0.4 * r, y + 0.42 * r);
-        g.stroke();
-        g.strokeStyle = P.plume;
-        g.lineWidth = r * 0.1;
-        g.stroke();
-      }
-      break;
-    default:
-      gfEll(g, 0, y, h, h, heavy ? P.mt : P.hr);
-  }
-}
-
 /* ---------- Gestalten ---------- */
 /* Mensch von oben: Füße, Schultern, Arme, Schild/Waffe, Kopf */
 function gfMan(g, r, s, fr) {
   const { w, fc, side, heavy } = s,
     P = GF_FAC[fc] || GF_FAC[''],
     S = GF_SIDE[side],
+    F = GF_FOLK[fc] || GF_FOLK[''],
     walk = fr === 1 ? 1 : fr === 2 ? -1 : 0,
-    ranged = w === 'bow' || w === 'gun' || w === 'xbow';
+    ranged = w === 'bow' || w === 'gun' || w === 'xbow',
+    two = w === 'pike' || w === 'halb';
+  /* Gestalt je Volk (48-gfx-folk): Zwerge klein und breit, Orks groß, Elfen schlank */
+  g.save();
+  g.scale(F.sc, F.sc);
   /* Füße */
   gfEll(g, -0.32 * r, 0.12 * r - walk * 0.42 * r, 0.16 * r, 0.24 * r, '#2a221e', 0, 1.2);
   gfEll(g, 0.32 * r, 0.12 * r + walk * 0.42 * r, 0.16 * r, 0.24 * r, '#2a221e', 0, 1.2);
-  /* Umhang/Fell hinten */
-  if (fc === 'ba' || (fc === 'de' && heavy)) gfEll(g, 0, 0.34 * r, 0.7 * r, 0.32 * r, fc === 'ba' ? P.fur : S.dk);
-  /* Rumpf und Schultern (Seitenfarbe), Schwere mit Schulterplatten */
-  gfEll(g, 0, 0.05 * r, (heavy ? 1.0 : 0.88) * r, (heavy ? 0.56 : 0.5) * r, S.cl);
+  /* Umhang, Fell, Wappenrock hinten */
+  gfFolkBack(g, r, s, P, S);
+  /* Rumpf (Seitenfarbe) mit Saum, Breite und Tiefe je Volk */
+  const bw = (heavy ? F.sw + 0.1 : F.sw) * r,
+    bd = (heavy ? F.sd + 0.06 : F.sd) * r;
+  gfEll(g, 0, 0.05 * r, bw, bd, S.cl);
   g.strokeStyle = S.tr;
   g.lineWidth = r * 0.08;
   g.beginPath();
-  g.ellipse(0, 0.05 * r, (heavy ? 0.86 : 0.74) * r, (heavy ? 0.42 : 0.36) * r, 0, Math.PI * 0.15, Math.PI * 0.85);
+  g.ellipse(0, 0.05 * r, bw - 0.14 * r, bd - 0.14 * r, 0, Math.PI * 0.15, Math.PI * 0.85);
   g.stroke();
-  if (heavy) {
-    gfEll(g, -0.78 * r, -0.02 * r, 0.3 * r, 0.3 * r, P.mt);
-    gfEll(g, 0.78 * r, -0.02 * r, 0.3 * r, 0.3 * r, P.mt);
-  } else if (fc === 'he') {
-    /* geschlitzte Ärmel */
-    gfEll(g, -0.72 * r, 0, 0.22 * r, 0.26 * r, S.tr, 0, 1);
-    gfEll(g, 0.72 * r, 0, 0.22 * r, 0.26 * r, S.tr, 0, 1);
-  } else if (fc === 'ba') gfEll(g, 0, -0.26 * r, 0.5 * r, 0.13 * r, P.fur, 0, 1);
+  if (heavy) gfEll(g, 0, 0.02 * r, bw * 0.55, bd * 0.7, gfMix(P.mt, 0.95), 0, 1.2);
+  /* Schulterstücke, Dornen, Puffärmel */
+  gfFolkShoulders(g, r, s, P, S, F);
   const hand = heavy ? P.mt : P.sk,
     arm = (fr === 1 ? -0.1 : fr === 2 ? 0.1 : 0) * r;
   /* linke Hand: Schild, Bogen, Zweithand */
@@ -326,7 +269,7 @@ function gfMan(g, r, s, fr) {
   else if (w === 'bow') gfBow(g, r, fr === 5, P.wood);
   /* rechte Hand mit Waffe, Haltung je Bild */
   const [rot, fwd] = gfPose(w, fr);
-  const hx = ranged || w === 'pike' || w === 'gun' ? 0.32 * r : 0.6 * r,
+  const hx = ranged || two || w === 'gun' ? 0.32 * r : (F.sw - 0.28) * r,
     hy = -0.32 * r + arm + fwd * r;
   if (w && w !== 'bow') {
     g.save();
@@ -336,9 +279,13 @@ function gfMan(g, r, s, fr) {
     g.restore();
   }
   gfEll(g, hx, hy, 0.15 * r, 0.15 * r, hand, 0, 1.2);
-  if (w === 'gun' || w === 'xbow' || w === 'pike') gfEll(g, hx - 0.05 * r, hy - 0.5 * r, 0.14 * r, 0.14 * r, hand, 0, 1.2);
-  else if (w !== 'shield' && w !== 'sspear' && w !== 'bow') gfEll(g, -0.6 * r, -0.28 * r - arm, 0.15 * r, 0.15 * r, hand, 0, 1.2);
-  gfHead(g, r, fc, side, P, heavy);
+  if (w === 'gun' || w === 'xbow' || two) gfEll(g, hx - 0.05 * r, hy - 0.5 * r, 0.14 * r, 0.14 * r, hand, 0, 1.2);
+  else if (w !== 'shield' && w !== 'sspear' && w !== 'bow') gfEll(g, -(F.sw - 0.28) * r, -0.28 * r - arm, 0.15 * r, 0.15 * r, hand, 0, 1.2);
+  /* Wurfäxte: zwei weitere am Gürtel */
+  if (w === 'taxe') for (const k of [-0.35, 0.05]) gfPoly(g, [[k * r, 0.42 * r], [(k + 0.22) * r, 0.36 * r], [(k + 0.24) * r, 0.58 * r], [k * r, 0.56 * r]], gfMix(P.mt, 1.1), 1);
+  /* Kopf je Volk (48-gfx-folk) */
+  gfFolkHead(g, r, fc, side, P, heavy);
+  g.restore();
 }
 /* Vierbeiner von oben (Pferd, Hund, Bär, Tiger): Körper, Hals/Kopf vorn, Schweif hinten, Beine im Schritt */
 function gfQuad(g, r, s, fr, kind) {
@@ -351,7 +298,9 @@ function gfQuad(g, r, s, fr, kind) {
       bear: { col: s.fc === 'zw' ? '#d88a30' : '#4e3626', bw: 0.72, bl: 1.05, nk: 0.15, hd: 0.36 },
       tiger: { col: '#d88a30', bw: 0.56, bl: 1.15, nk: 0.2, hd: 0.3 },
       boar: { col: '#5a4434', bw: 0.84, bl: 1.05, nk: 0.08, hd: 0.42 },
-      wolf: { col: '#6e6a66', bw: 0.46, bl: 1.05, nk: 0.28, hd: 0.28 }
+      wolf: { col: '#6e6a66', bw: 0.46, bl: 1.05, nk: 0.28, hd: 0.28 },
+      /* Löwe: Hochelfen weiß, sonst sandfarben; Mähne um den Kopf */
+      lion: { col: s.fc === 'he' ? '#ece4d2' : '#d4a050', bw: 0.6, bl: 1.2, nk: 0.18, hd: 0.32 }
     }[kind],
     c = T.col;
   for (const [x, y, k] of [[-1, -0.62, 1], [1, -0.62, -1], [-1, 0.6, -1], [1, 0.6, 1]])
@@ -369,11 +318,23 @@ function gfQuad(g, r, s, fr, kind) {
   if (kind === 'boar') gfStick(g, 0, -T.bl * 0.85 * r, 0, T.bl * 0.7 * r, r * 0.16, gfMix(c, 0.55));
   if (kind === 'tiger')
     for (const y of [-0.5, -0.15, 0.2, 0.55]) gfStick(g, -0.4 * r, y * r, 0.4 * r, (y + 0.08) * r, r * 0.07, '#2a1a10');
+  /* Kriegskeiler ohne Reiter: gepanzert (48-gfx-folk) */
+  if (kind === 'boar' && !s.ride) gfBarding(g, r, s, T, c);
   /* Hals und Kopf */
   gfEll(g, 0, -(T.bl + T.nk * 0.6) * r, T.bw * 0.45 * r, T.nk * r + 0.1 * r, c);
   if (!s.ride) {
     gfEll(g, 0, -T.bl * 0.55 * r, T.bw * 0.95 * r, 0.22 * r, S.cl);
     gfStick(g, -T.bw * 0.8 * r, -T.bl * 0.55 * r, T.bw * 0.8 * r, -T.bl * 0.55 * r, r * 0.06, S.tr);
+  }
+  /* Mähne des Löwen: zottiger Kranz um den Kopf */
+  if (kind === 'lion') {
+    const my = -(T.bl + T.nk + T.hd * 0.6) * r,
+      mc = s.fc === 'he' ? '#d8b060' : '#8a5a2a';
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * Math.PI * 2;
+      gfEll(g, Math.cos(a) * 0.36 * r, my + Math.sin(a) * 0.36 * r, 0.2 * r, 0.2 * r, mc, 0, 1);
+    }
+    gfEll(g, 0, my, 0.42 * r, 0.42 * r, mc, 0, 0);
   }
   gfEll(g, 0, -(T.bl + T.nk + T.hd * 0.8) * r, T.hd * 0.8 * r, T.hd * 1.15 * r, gfMix(c, 1.05));
   if (kind === 'horse') gfStick(g, 0, -(T.bl - 0.1) * r, 0, -(T.bl + T.nk) * r, r * 0.1, gfMix(c, 0.45));
@@ -524,7 +485,7 @@ const GF_RIDE = { m: 0.96, r: 0.53, dy: 0.42 };
 const GF_PEG = { m: 0.55, r: 0.3, wg: 3.1, col: '#ece8f2' };
 /* Maßstab im Bild je Körper: Streitwagen (Gespann ch, Pferde chh), Kentaur, Flieger (Leib fly, Spannweite flw), Tiere je Art.
    Menschen auf Wagen, Kentaur und Flieger sind so groß wie Reiter (GF_RIDE.r). */
-const GF_BIG = { ch: 0.86, chh: 0.9, cen: 0.86, fly: 0.9, flw: 0.75, beast: { bear: 1, tiger: 1, hound: 0.86, wolf: 0.9 } };
+const GF_BIG = { ch: 0.86, chh: 0.9, cen: 0.86, fly: 0.9, flw: 0.75, beast: { bear: 1, tiger: 1, hound: 0.86, wolf: 0.9, boar: 1, lion: 1 } };
 /* Ein Bild malen (ohne Schatten, der kommt in gfShade dazu); fr 6 = gefallen (liegend, dunkler) */
 function gfPaint(g, s, fr) {
   const S = GF_PX / GF_SPAN,
@@ -559,8 +520,10 @@ function gfPaint(g, s, fr) {
       }
       break;
     case 'beast': {
-      const k = /bear/.test(s.sym) ? (s.u === 'zTI' ? 'tiger' : 'bear') : 'hound',
-        m = GF_BIG.beast[k];
+      /* Tierfigur: Löwe nach Namen, sonst fest im Profil (bk, z. B. Kriegskeiler) oder aus dem Symbol */
+      const u = U[s.u] || {},
+        k = /löwe/i.test(u.n || '') ? 'lion' : u.bk || (/bear/.test(s.sym) ? (s.u === 'zTI' ? 'tiger' : 'bear') : 'hound'),
+        m = GF_BIG.beast[k] || 1;
       g.scale(m, m);
       gfQuad(g, r, s, f, k);
       break;
@@ -580,7 +543,9 @@ function gfPaint(g, s, fr) {
       gfEngine(g, r, s, f);
       break;
     case 'giant':
-      gfGiant(g, r, s, f);
+      /* Minotauren: eigene Gestalt (48-gfx-folk) */
+      if (/minotaur/i.test((U[s.u] || {}).n || '')) gfMinotaur(g, r, s, f);
+      else gfGiant(g, r, s, f);
       break;
     default:
       gfMan(g, r, s, f);
@@ -608,11 +573,11 @@ function gfMount(t, u, fc, sym) {
 function gfFrames(t, side) {
   const u = U[t] || {},
     b = bodyOf(t),
-    w = b === 'cannon' || b === 'cata' || b === 'balli' ? '' : wpnOf(t),
+    w = b === 'cannon' || b === 'cata' || b === 'balli' ? '' : gfWpn(t),
     fc = u.cre ? '' : u.fac || '',
     sym = String(u.sym || u.icon || ''),
     mount = b === 'cav' ? gfMount(t, u, fc, sym) : b === 'fly' && /pegasus/i.test(u.n || '') ? 'pegasus' : '',
-    key = [b, w, fc, side, b === 'beast' || b === 'cata' ? t : '', mount].join('|');
+    key = [b, w, fc, side, b === 'beast' || b === 'cata' || b === 'giant' ? t : '', mount].join('|');
   let F = GF.tex.get(key);
   if (F) return F;
   const s = { b, w, fc, side, sym, u: t, mount, heavy: b === 'hvy' || (b === 'cav' && (u.arm || 0) >= 2) },
