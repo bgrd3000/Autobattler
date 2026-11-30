@@ -1792,7 +1792,8 @@ const TR = {
   },
   /* Abstand je Einheit, wo die Klasse nicht passt: Pegasi sind so groß wie Pferde und haben dazu Schwingen */
   SPU = {
-    ePG: [3.6, 3.6]
+    ePG: [3.6, 3.6],
+    zKC: [3.6, 3.6] /* Greifenreiter: so groß wie Pegasi */
   };
 (function () {
   for (const t in TR) {

@@ -300,7 +300,9 @@ function gfQuad(g, r, s, fr, kind) {
       boar: { col: '#5a4434', bw: 0.84, bl: 1.05, nk: 0.08, hd: 0.42 },
       wolf: { col: '#6e6a66', bw: 0.46, bl: 1.05, nk: 0.28, hd: 0.28 },
       /* Löwe: Hochelfen weiß, sonst sandfarben; Mähne um den Kopf */
-      lion: { col: s.fc === 'he' ? '#ece4d2' : '#d4a050', bw: 0.6, bl: 1.2, nk: 0.18, hd: 0.32 }
+      lion: { col: s.fc === 'he' ? '#ece4d2' : '#d4a050', bw: 0.6, bl: 1.2, nk: 0.18, hd: 0.32 },
+      /* Greif: Löwenleib, Adlerhals und -kopf (Kopf unten bei kind === 'griffin') */
+      griffin: { col: s.hc || '#b8925a', bw: 0.62, bl: 1.25, nk: 0.45, hd: 0.3 }
     }[kind],
     c = T.col;
   for (const [x, y, k] of [[-1, -0.62, 1], [1, -0.62, -1], [-1, 0.6, -1], [1, 0.6, 1]])
@@ -338,6 +340,14 @@ function gfQuad(g, r, s, fr, kind) {
   }
   gfEll(g, 0, -(T.bl + T.nk + T.hd * 0.8) * r, T.hd * 0.8 * r, T.hd * 1.15 * r, gfMix(c, 1.05));
   if (kind === 'horse') gfStick(g, 0, -(T.bl - 0.1) * r, 0, -(T.bl + T.nk) * r, r * 0.1, gfMix(c, 0.45));
+  if (kind === 'griffin') {
+    /* weißer Adlerkopf mit gelbem Hakenschnabel */
+    const hy = -(T.bl + T.nk + T.hd * 0.8) * r;
+    gfEll(g, 0, hy, T.hd * 0.95 * r, T.hd * 1.1 * r, '#f0ebe0');
+    gfPoly(g, [[-0.12 * r, hy - T.hd * 0.9 * r], [0.12 * r, hy - T.hd * 0.9 * r], [0, hy - T.hd * 2 * r]], '#e0b030', 1.2);
+    for (const k of [-1, 1]) gfEll(g, k * 0.14 * r, hy - 0.08 * r, 0.05 * r, 0.05 * r, '#111', 0, 0);
+    return;
+  }
   if (kind === 'boar') {
     const hy = -(T.bl + T.nk + T.hd * 1.55) * r;
     gfStick(g, -0.16 * r, hy + 0.12 * r, -0.3 * r, hy - 0.12 * r, r * 0.07, '#f2ead6');
@@ -533,6 +543,11 @@ function gfPaint(g, s, fr) {
         gfPegasus(g, r, s, f);
         break;
       }
+      /* Greifenreiter (48-gfx-folk) */
+      if (s.mount === 'griffin') {
+        gfGriffin(g, r, s, f);
+        break;
+      }
       g.scale(GF_BIG.fly, GF_BIG.fly);
       gfFly(g, r, s, f);
       break;
@@ -576,7 +591,7 @@ function gfFrames(t, side) {
     w = b === 'cannon' || b === 'cata' || b === 'balli' ? '' : gfWpn(t),
     fc = u.cre ? '' : u.fac || '',
     sym = String(u.sym || u.icon || ''),
-    mount = b === 'cav' ? gfMount(t, u, fc, sym) : b === 'fly' && /pegasus/i.test(u.n || '') ? 'pegasus' : '',
+    mount = b === 'cav' ? gfMount(t, u, fc, sym) : b === 'fly' && /pegasus/i.test(u.n || '') ? 'pegasus' : b === 'fly' && /greif|kranich/i.test(u.n || '') ? 'griffin' : '',
     key = [b, w, fc, side, b === 'beast' || b === 'cata' || b === 'giant' ? t : '', mount].join('|');
   let F = GF.tex.get(key);
   if (F) return F;
@@ -596,7 +611,7 @@ function gfFrames(t, side) {
   }
   /* Geschütze werden auf dem Feld viel größer gezogen: dünnere Kontur und knapperer Schatten im Bild, damit sie nicht klobig wirken */
   const eng = b === 'cannon' || b === 'cata' || b === 'balli',
-    ol = eng ? GF_OL_SIEGE : mount === 'pegasus' ? GF_OL_PEG : b === 'cav' ? GF_OL_RIDE : GF_OL,
+    ol = eng ? GF_OL_SIEGE : mount === 'pegasus' || mount === 'griffin' ? GF_OL_PEG : b === 'cav' ? GF_OL_RIDE : GF_OL,
     oc = gfShade(c, gfOutline(c, GF_PX, GF_N, ol), GF_PX, GF_N, [6], eng ? 0.4 : 1),
     src = PIXI.Texture.from(oc).source;
   F = [];
