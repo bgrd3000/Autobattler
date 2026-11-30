@@ -131,6 +131,11 @@ function lineGo(u, foes) {
   return { x: u.lx != null ? u.lx : u.x, y: u.side ? GH - 6 : 6, adv: 1 };
 }
 
+/* Linien-Fußvolk bildet keine Marschkolonne, nur weil ein Nachbar im Weg steht (actColumn, 21-combat.js) – es wartet
+   oder zieht seitwärts; Kolonnen bleiben für Wasser, Engstellen und Hindernisse */
+const lineKeep = u => LINEX.on && LINEX.keep && laneUnit(u);
+LINEX.keep = 1;
+
 /* Nachzügler: liegt ein Regiment hinter seinen Nachbarn, holt es etwas auf (sonst wartet nur, wer vorn ist) */
 const laneCatch = ahead => (LANE.on && ahead < -4 ? LANE.catchUp : 1);
 
