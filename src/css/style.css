@@ -5228,9 +5228,10 @@ em.rar {
   line-height: 1.7;
 }
 
-/* Glückwunsch-Fenster für eine seltene Einheit (rareModal) */
-.smin.rarem {
-  width: min(380px, 100%);
+/* Glückwunsch-Fenster für eine seltene Einheit (rareModal). Klasse .rwin – .rarem ist das Schild „✦ selten“ im Draft */
+.smin.rwin {
+  width: min(300px, 100%);
+  padding: 10px 12px;
   text-align: center;
   position: relative;
   overflow: hidden auto;
@@ -5238,59 +5239,65 @@ em.rar {
   box-shadow: 0 0 0 2px #c9a0ff44, 0 0 34px #b07cffaa, 0 14px 40px #000c;
   animation: rareIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
-.rarem .rkick {
-  margin: 2px 0 0;
+.rwin .rkick {
+  margin: 0;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: #ffd76a;
 }
-.rarem h2 {
-  margin: 2px 0 8px;
+.rwin h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
   color: #e2c9ff;
   text-shadow: 0 0 12px #b07cff;
 }
-.rarem h3 {
-  margin: 6px 0 2px;
-  font-size: 20px;
+.rwin h3 {
+  margin: 4px 0 0;
+  font-size: 17px;
   color: var(--br);
 }
-.rarem p {
-  margin: 5px 0;
+.rwin p {
+  margin: 3px 0;
+  font-size: 12.5px;
 }
-.rarem .rtok {
+.rwin .rtok {
   display: flex;
   justify-content: center;
 }
-.rarem .rtok .ti {
-  width: 96px;
-  height: 96px;
+.rwin .rtok .ti {
+  width: 64px;
+  height: 64px;
   display: block;
   filter: drop-shadow(0 0 10px #c9a0ff) drop-shadow(0 0 22px #b07cff88);
   animation: rarePulse 1.8s ease-in-out infinite;
 }
-.rarem .rtok .ti svg {
+.rwin .rtok .ti svg {
   width: 100%;
   height: 100%;
 }
-.rarem .svs {
+.rwin .svs {
   justify-content: center;
 }
-.rarem .rab {
+.rwin .rab {
   color: #e2c9ff;
 }
-.rarem .rab b {
+.rwin .rab b {
   color: #c9a0ff;
 }
-.rarem .rok {
+.rwin .rok {
   width: 100%;
-  margin-top: 8px;
+  margin-top: 6px;
+  min-height: 0;
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
-.rarem .rsp {
+.rwin .rsp {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-.rarem .rsp i {
+.rwin .rsp i {
   position: absolute;
   top: -8%;
   font-style: normal;
@@ -5299,11 +5306,11 @@ em.rar {
   opacity: 0;
   animation: rareFall 2.6s linear infinite;
 }
-.rarem .rsp i:nth-child(1) { left: 8%; }
-.rarem .rsp i:nth-child(2) { left: 28%; animation-delay: 0.7s; color: #c9a0ff; }
-.rarem .rsp i:nth-child(3) { left: 50%; animation-delay: 1.4s; }
-.rarem .rsp i:nth-child(4) { left: 72%; animation-delay: 0.3s; color: #c9a0ff; }
-.rarem .rsp i:nth-child(5) { left: 90%; animation-delay: 1.9s; }
+.rwin .rsp i:nth-child(1) { left: 8%; }
+.rwin .rsp i:nth-child(2) { left: 28%; animation-delay: 0.7s; color: #c9a0ff; }
+.rwin .rsp i:nth-child(3) { left: 50%; animation-delay: 1.4s; }
+.rwin .rsp i:nth-child(4) { left: 72%; animation-delay: 0.3s; color: #c9a0ff; }
+.rwin .rsp i:nth-child(5) { left: 90%; animation-delay: 1.9s; }
 @keyframes rareIn {
   from {
     opacity: 0;
@@ -5326,9 +5333,9 @@ em.rar {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .smin.rarem,
-  .rarem .rtok .ti,
-  .rarem .rsp i {
+  .smin.rwin,
+  .rwin .rtok .ti,
+  .rwin .rsp i {
     animation: none;
   }
 }

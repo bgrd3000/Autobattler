@@ -5263,9 +5263,10 @@ em.rar {
   line-height: 1.7;
 }
 
-/* Glückwunsch-Fenster für eine seltene Einheit (rareModal) */
-.smin.rarem {
-  width: min(380px, 100%);
+/* Glückwunsch-Fenster für eine seltene Einheit (rareModal). Klasse .rwin – .rarem ist das Schild „✦ selten“ im Draft */
+.smin.rwin {
+  width: min(300px, 100%);
+  padding: 10px 12px;
   text-align: center;
   position: relative;
   overflow: hidden auto;
@@ -5273,59 +5274,65 @@ em.rar {
   box-shadow: 0 0 0 2px #c9a0ff44, 0 0 34px #b07cffaa, 0 14px 40px #000c;
   animation: rareIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
-.rarem .rkick {
-  margin: 2px 0 0;
+.rwin .rkick {
+  margin: 0;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: #ffd76a;
 }
-.rarem h2 {
-  margin: 2px 0 8px;
+.rwin h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
   color: #e2c9ff;
   text-shadow: 0 0 12px #b07cff;
 }
-.rarem h3 {
-  margin: 6px 0 2px;
-  font-size: 20px;
+.rwin h3 {
+  margin: 4px 0 0;
+  font-size: 17px;
   color: var(--br);
 }
-.rarem p {
-  margin: 5px 0;
+.rwin p {
+  margin: 3px 0;
+  font-size: 12.5px;
 }
-.rarem .rtok {
+.rwin .rtok {
   display: flex;
   justify-content: center;
 }
-.rarem .rtok .ti {
-  width: 96px;
-  height: 96px;
+.rwin .rtok .ti {
+  width: 64px;
+  height: 64px;
   display: block;
   filter: drop-shadow(0 0 10px #c9a0ff) drop-shadow(0 0 22px #b07cff88);
   animation: rarePulse 1.8s ease-in-out infinite;
 }
-.rarem .rtok .ti svg {
+.rwin .rtok .ti svg {
   width: 100%;
   height: 100%;
 }
-.rarem .svs {
+.rwin .svs {
   justify-content: center;
 }
-.rarem .rab {
+.rwin .rab {
   color: #e2c9ff;
 }
-.rarem .rab b {
+.rwin .rab b {
   color: #c9a0ff;
 }
-.rarem .rok {
+.rwin .rok {
   width: 100%;
-  margin-top: 8px;
+  margin-top: 6px;
+  min-height: 0;
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
-.rarem .rsp {
+.rwin .rsp {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-.rarem .rsp i {
+.rwin .rsp i {
   position: absolute;
   top: -8%;
   font-style: normal;
@@ -5334,11 +5341,11 @@ em.rar {
   opacity: 0;
   animation: rareFall 2.6s linear infinite;
 }
-.rarem .rsp i:nth-child(1) { left: 8%; }
-.rarem .rsp i:nth-child(2) { left: 28%; animation-delay: 0.7s; color: #c9a0ff; }
-.rarem .rsp i:nth-child(3) { left: 50%; animation-delay: 1.4s; }
-.rarem .rsp i:nth-child(4) { left: 72%; animation-delay: 0.3s; color: #c9a0ff; }
-.rarem .rsp i:nth-child(5) { left: 90%; animation-delay: 1.9s; }
+.rwin .rsp i:nth-child(1) { left: 8%; }
+.rwin .rsp i:nth-child(2) { left: 28%; animation-delay: 0.7s; color: #c9a0ff; }
+.rwin .rsp i:nth-child(3) { left: 50%; animation-delay: 1.4s; }
+.rwin .rsp i:nth-child(4) { left: 72%; animation-delay: 0.3s; color: #c9a0ff; }
+.rwin .rsp i:nth-child(5) { left: 90%; animation-delay: 1.9s; }
 @keyframes rareIn {
   from {
     opacity: 0;
@@ -5361,9 +5368,9 @@ em.rar {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .smin.rarem,
-  .rarem .rtok .ti,
-  .rarem .rsp i {
+  .smin.rwin,
+  .rwin .rtok .ti,
+  .rwin .rsp i {
     animation: none;
   }
 }
@@ -7614,7 +7621,7 @@ body.startOn .startP {
     <div id="rep" class="rep" role="dialog" aria-label="Schlachtergebnis"></div>
     <div id="stratM" class="rep strm" role="dialog" aria-label="Strategie des Generals"></div>
     <div id="routeM" class="rep" role="dialog" aria-label="Nächstes Schlachtfeld"></div>
-    <div id="rareM" class="rep" role="dialog" aria-label="Seltene Einheit"></div>
+    <div id="rareM" class="rep" role="dialog" aria-label="Seltene Einheit" data-a="rareOk"></div>
     <div id="startP" class="startP"></div>
     <script defer src="https://cdn.jsdelivr.net/npm/pixi.js@8.20.1/dist/pixi.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/pixi.js@8.20.1/dist/packages/unsafe-eval.min.js"></script>
@@ -7706,6 +7713,7 @@ const CHANGES = [
       'Fußvolk hält die Front: Linie, schweres Fußvolk, Speere und Horden schwenken nicht mehr einzeln auf schräge Ziele, sondern rücken ausgerichtet vor und ziehen seitwärts nach. Stehende Regimenter richten sich wieder zum Feind aus',
       'Die KI stellt immer als Schlachtreihe auf: Fußvolk vorn, Reiterei an den Flügeln, Schützen dahinter. Ihre Strategie zeigt sich im Vorgehen',
       'Die Schlachtreihe beim Aufstellen stellt Reiterei an die Flügel statt zwischen das Fußvolk; überstehende Flügel umfassen erst, wenn der Gegner gebunden ist',
+      'Füttern entfällt: Rohstoffe werden nur noch zum Bauen, Veredeln und für Ausrüstung gebraucht. Einheiten aus laufenden Feldzügen behalten ihre gefütterten Boni',
       'Figuren nach Völkern: Zwerge klein und breit mit mächtigen Bärten, Orks groß mit Topfhelm und Wappenrock, Dunkelelfen schlank mit Kapuze, Dornen-Schultern und gebogenen Klingen, Hochelfen mit Federhut und Degen, Barbaren mit Fellumhang, Zöpfen und Hörnerhelm',
       'Eigene Figuren für Minotauren, Kriegslöwen und gepanzerte Kriegskeiler; Hellebardiere tragen Hellebarden, Axtwerfer Wurfäxte; Greifenreiter reiten echte Greife, so groß wie Pegasi',
       'Große Karten: Im letzten Drittel des Feldzugs wird auf doppelter Fläche gekämpft, mit sechs eigenen Karten – auch im Mehrspieler',
@@ -8020,7 +8028,7 @@ const skinFoot = () =>
     : '');
 skinApply();
 
-/* Autobattler · Rohstoffe, Güteklassen, Elemente, Füttern */
+/* Autobattler · Rohstoffe, Güteklassen, Elemente */
 const RES = {
   e: { n: 'Eisen', c: '#9aa0a8', w: 22, v: 1 },
   h: { n: 'Holz', c: '#5d9d5f', w: 14, v: 1 },
@@ -8141,35 +8149,6 @@ const mix = (a, b) => {
   if (b.length > 1) return b;
   return [a, b].sort((x, y) => EK.indexOf(x) - EK.indexOf(y)).join('');
 };
-const FEED = {
-    e: { hp: 4 },
-    h: { ini: 1 },
-    l: { hp: 2, ini: 1 },
-    o: { ini: 2 },
-    n: { ini: 1, hp: 1 },
-    t: { arm: 1, hp: 2 },
-    u: { hp: 5 },
-    c: { atk: 1, hp: 1 },
-    p: { atk: 1, ini: 1 },
-    k: { arm: 1 },
-    a: { atk: 1 },
-    s: { hp: 3, arm: 1 },
-    F: { atk: 3 },
-    I: { arm: 2, hp: 3 },
-    B: { ini: 3 },
-    R: { hp: 10 },
-    D: { atk: 1, dark: 1 },
-    L: { hp: 3, ini: 1 },
-    Z: { ini: 2 },
-    Y: { hp: 8 },
-    X: { atk: 2 },
-    G: { ini: 1, hp: 2 },
-    T: { arm: 1, hp: 3 },
-    V: { arm: 1 },
-    C: { ini: 2 },
-    A: { atk: 1, hp: 4 }
-  },
-  FN = { hp: 'LP', atk: 'Angriff', arm: 'Rüstung', ini: 'Initiative', dark: 'Dunkel (Furcht und Tarnung)' };
 
 /* Autobattler · Einheiten: Völker, Grundtypen, Kombinationen, Wesen, Armeelager, Bewegungsklassen, Truppenstärke */
 const FAC = {
@@ -12757,8 +12736,10 @@ function frameDims(on) {
   LATF.on = on;
   GW = on ? GHD : GWD;
   GH = on ? GWD : GHD;
-  ZY = (GH * 102) / GHD;
-  ZC = (GH * 129) / GHD;
+  /* Aufstellung und Lager als Anteil der Feldhöhe (Grundmaß 150 Schritt: Zone ab 102, Lager ab 129).
+     Nicht durch GHD teilen – auf großen Karten (GHD 212) stünde die Zone sonst bei 102, also in der Feldmitte. */
+  ZY = (GH * 102) / 150;
+  ZC = (GH * 129) / 150;
   NX = Math.round(GW / NC);
   NY = Math.round(GH / NC);
 }
@@ -18254,16 +18235,7 @@ function stats(u) {
     heal: B.heal ? Math.round(B.heal * u.s) : 0
   };
 }
-function feed(u, st) {
-  for (const p in FEED[st.k]) u.b[p] = (u.b[p] || 0) + FEED[st.k][p];
-  u.f++;
-}
-const canFeed = u => u.f < 3 * u.s,
-  canEat = st => !RES[st.k].el,
-  fdesc = st =>
-    Object.entries(FEED[st.k])
-      .map(([p, v]) => (p === 'dark' ? FN[p] : `+${v} ${FN[p]}`))
-      .join(', ');
+/* Füttern gibt es seit 0.19 nicht mehr. u.b (Dauerboni) und u.f (Zähler) bleiben am Regiment, damit alte Spielstände ihre Boni behalten. */
 /* Beim Verschmelzen/Kombinieren bleibt ein Charakter, ein zweiter kehrt in den Stab zurück */
 function keepCh(a, b, pool) {
   if (!b.ch) return;
@@ -18730,22 +18702,6 @@ function allRes() {
   S.selU = [];
   S.msg = 'Alle Einheiten in der Reserve.';
 }
-function feedA() {
-  const u = gu(S.selU[0]),
-    st = S.stash[S.selS[0]];
-  if (!canFeed(u) || st.type !== 'st' || !canEat(st)) return;
-  const a = stats(u),
-    d0 = u.b.dark || 0;
-  feed(u, st);
-  const b = stats(u),
-    ch = ['hp', 'atk', 'arm', 'ini'].filter(p => a[p] !== b[p]).map(p => `${FN[p]} ${a[p]} → <b>${b[p]}</b>`);
-  if ((u.b.dark || 0) > d0) ch.push('<b>Furcht und Tarnung</b>');
-  S.stash.splice(S.selS[0], 1);
-  S.selS = [];
-  S.msg = `${uname(u.t, u.el)} ${RES[st.k].el ? 'hat gegessen' : 'wurde gefüttert'} (${RES[st.k].n}): ${
-    ch.join(' · ') || 'keine Wertänderung'
-  } · Fütterlimit ${u.f}/${3 * u.s}`;
-}
 function mergeA() {
   const [a, b] = S.selU.map(gu);
   merge(a, b, S.chr);
@@ -19153,13 +19109,6 @@ function alcCombine() {
   S.alcOut = o ? { st: used, type: o.R.type, uid: o.u && o.u.uid, cid: o.ch && o.ch.id, r: o.R.r, q: o.q || 3, isNew: bk.isNew } : null;
   if (o) S.msg = `Alchemie: <b>${o.n}</b> – ${o.d}`;
 }
-/* Barbaren: Element-Stein direkt an ein Regiment verfüttern */
-function feedApply(v) {
-  const [i, uid] = String(v).split('|').map(Number);
-  S.selS = [i];
-  S.selU = [uid];
-  feedA();
-}
 
 /* Autobattler · KI-Gegner (AIN: Namen der KI-Heere, zufällig gezogen, nie doppelt in einem Feldzug) */
 const AIN = [
@@ -19411,12 +19360,6 @@ function aiBuild(ai, r) {
       (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 2 && Math.random() < Math.min(0.6, 0.07 * r),
       combine
     );
-  for (let i = ai.stash.length - 1; i >= 0 && ai.stash.length > 2; i--) {
-    if (!canEat(ai.stash[i], ai.fac)) continue;
-    const f = us.filter(canFeed);
-    if (!f.length) break;
-    feed(f[rnd(f.length)], ai.stash.splice(i, 1)[0]);
-  }
   const sv = u => {
     const q = stats(u);
     return q.hp + q.atk * 4 + q.arm * 3;
@@ -23321,7 +23264,6 @@ const ico = id => `<svg class="bico" aria-hidden="true"><use href="#${id}"/></sv
   oiT = t => `<span class="oi">${tokSVG(t, 0, 1, '')}</span>`,
   BI = {
     build: 'b-hammer',
-    feedA: 'b-meat',
     enchA: 'b-spark',
     equipA: 'b-shield',
     mergeA: 'b-star',
@@ -27476,7 +27418,7 @@ function rareModal() {
     T = u && U[u.t];
   if (!T) return '';
   const ab = T.ab ? `<p class="rab"><b>${T.ab[0]}</b> – ${T.ab[1]}</p>` : '';
-  return `<div class="smin rarem"><div class="rsp" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i></div><p class="rkick">✦ Glückwunsch ✦</p><h2>Seltene Einheit!</h2><div class="rtok"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span></div><h3>${T.n}</h3><p class="note">statt ${U[S.rareNew.base] ? U[S.rareNew.base].n : 'der gewöhnlichen Einheit'}${typeof roleTag === 'function' && roleTag(u.t) ? ' · ' + roleTag(u.t) : ''}</p>${typeof sv === 'function' ? `<p>${sv(u, isSingle(u.t) ? 0 : troopsOf(u))}</p>` : ''}${ab}${T.d ? `<p class="note">${T.d}</p>` : ''}<button class="btn pri rok" data-a="rareOk">Ins Heer!</button></div>`;
+  return `<div class="smin rwin"><div class="rsp" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i></div><p class="rkick">✦ Glückwunsch ✦</p><h2>Seltene Einheit!</h2><div class="rtok"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span></div><h3>${T.n}</h3><p class="note">statt ${U[S.rareNew.base] ? U[S.rareNew.base].n : 'der gewöhnlichen Einheit'}${typeof roleTag === 'function' && roleTag(u.t) ? ' · ' + roleTag(u.t) : ''}</p>${typeof sv === 'function' ? `<p>${sv(u, isSingle(u.t) ? 0 : troopsOf(u))}</p>` : ''}${ab}${T.d ? `<p class="note">${T.d}</p>` : ''}<button class="btn pri rok" data-a="rareOk">Ins Heer!</button></div>`;
 }
 function fieldBar() {
   const res = bench(),
@@ -27647,7 +27589,7 @@ function chPanel() {
 }
 const urow = (u, click) => {
   const T = U[u.t];
-  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n} ${u.ch.lv}</span>` : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${click && S.fac === 'ba' ? `<p class="hint2">gefüttert ${u.f}/${3 * u.s}</p>` : ''}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${insTxt(u)}</span></${click ? 'button' : 'div'}>`;
+  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n} ${u.ch.lv}</span>` : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${insTxt(u)}</span></${click ? 'button' : 'div'}>`;
 };
 function propBox(t, u, rest) {
   const P = U[t],
@@ -28001,15 +27943,7 @@ function actButtons(B, su) {
       const st0 = S.stash[S.selS[0]];
       if (st0.type === 'rel') {
         if (!isK(u)) b.push(btn('equipA', `${eqOf(u)[slotOf(st0.r)] ? 'Ersetzen' : 'Ausrüsten'}: ${RELI[st0.r].n}`));
-      } else if (!isK(u) && canEat(st0))
-        b.push(
-          btn(
-            'feedA',
-            !canFeed(u) ? 'Fütterlimit erreicht' : `${RES[st0.k].el ? 'Essen' : 'Füttern'}: ${fdesc(st0)}`,
-            !canFeed(u)
-          )
-        );
-      else if (!isK(u)) b.push(btn('x', `${FAC[S.fac].n} nutzen Element-Steine anders`, true));
+      } else if (!isK(u)) b.push(btn('x', 'Steine wirken beim Bauen, in der Alchemie und beim Veredeln', true));
     }
     if (S.selU.length === 2 && !S.selS.length) {
       const [a, c] = S.selU.map(gu);
@@ -28092,14 +28026,14 @@ function renderActs(b, su) {
     ot = b
       .filter(x => !nv.includes(x))
       .map(x =>
-        /data-a="(build|enchA|equipA|feedA|mergeA|combineA|recruit|promote|equipC)"/.test(x)
+        /data-a="(build|enchA|equipA|mergeA|combineA|recruit|promote|equipC)"/.test(x)
           ? x.replace('class="btn ', 'class="btn pri ')
           : x
       );
   /* nur neu schreiben, wenn sich etwas ändert: in der Schlacht läuft render() bis zu 11-mal je Sekunde –
      ein ersetzter Knopf zwischen Drücken und Loslassen schluckt sonst den Klick („Schneller“) */
   setHTML($('acts'), ot.join(''));
-  /* Ist eine Einheit gewählt (ausrüsten, füttern, kombinieren), stehen die Knöpfe unten bei der Armee */
+  /* Ist eine Einheit gewählt (ausrüsten, kombinieren), stehen die Knöpfe unten bei der Armee */
   if (document.body) document.body.classList.toggle('actsU', S.step === 'build' && S.selU.length > 0);
   $('selinfo').classList.toggle('dep', S.step === 'deploy' && !!su);
   setHTML($('navb'), nv.join(''));
@@ -28592,7 +28526,7 @@ function gearPanel() {
 }
 
 /* Werteblock einer Einheit (wie ein Profil im Tabletop): verbesserte Werte grün, gesunkene rot.
-   Vergleich mit derselben Einheit frisch gebaut (1 Stern, Güte 0, ohne Füttern, Charakter, Gegenstände). */
+   Vergleich mit derselben Einheit frisch gebaut (1 Stern, Güte 0, ohne Charakter und Gegenstände). */
 function statBlock(u, compact) {
   const T = U[u.t],
     s = stats(u),
@@ -28690,7 +28624,7 @@ function rulesHTML() {
         `<b>Draft:</b> Einen Stein antippen = nehmen. ⓘ zeigt, was daraus wird; ✓ = der Partner liegt schon in deinem Lager.`,
         `<b>Einheitenbaum</b> (Knopf im Draft und beim Bauen, sonst im Menü): Zwei verschiedene Einheiten einer Stufe ergeben eine der nächsten Stufe. Eine Einheit antippen hebt ihre Linie hervor und zeigt Werte, Herkunft und was daraus wird. Unter jeder Einheit stehen die nötigen Steine: gefüllt = im Lager, hohl = fehlt, umrandet = steckt schon in einem Regiment.`,
         `<b>Lesezeichen:</b> Mit 🔖 merkst du dir eine Einheit. Im Draft und beim Bauen steht dann, was noch fehlt und was als Nächstes zu bauen ist; passende Steine im Pack und passende Bau-Optionen sind markiert. Im Baum: gestrichelt = zu bauen, gold = jetzt baubar, grün = im Heer. Steht die Einheit schon im Heer, gilt das Lesezeichen einem weiteren Regiment.`,
-        `<b>Bauen:</b> Eine Option unter „Jetzt möglich“ antippen baut sofort. In der Armee zwei Einheiten antippen: verschmelzen (gleiche) oder kombinieren (verschiedene). Einheit + Stein: füttern. Gegenstände kommen im Reiter „Ausrüsten“ auf den passenden Platz (ziehen oder erst Gegenstand, dann Platz antippen).`,
+        `<b>Bauen:</b> Eine Option unter „Jetzt möglich“ antippen baut sofort. In der Armee zwei Einheiten antippen: verschmelzen (gleiche) oder kombinieren (verschiedene). Gegenstände kommen im Reiter „Ausrüsten“ auf den passenden Platz (ziehen oder erst Gegenstand, dann Platz antippen).`,
         `<b>Aufstellen:</b> Regiment antippen, dann eine Stelle im hellen Aufstellungsstreifen antippen – oder hineinziehen (am Handy kurz halten). Vom Feld zurück in die Reserve ziehen holt es vom Feld. ▌ = steht auf dem Feld.`,
         `<b>Seitliche Aufstellung:</b> Bei etwa jeder dritten Schlacht liegt dein Streifen links und der des Gegners rechts. Das Gelände bleibt gleich, deine Regimenter rücken dann nach rechts vor. Die Kartenzeile zeigt „Aufstellung seitlich“.`,
         `<b>Strategie:</b> Nur mit General (Charaktere beim Bauen anwerben). Ohne ihn handelt jedes Regiment selbst, später und nur für sich; ohne gewählte Strategie kämpft der General in Schlachtreihe.`
@@ -28755,9 +28689,8 @@ function rulesHTML() {
       'Bauen, Verschmelzen, Kombinieren',
       ul([
         `<b>Bauen:</b> Jede Einheit hat ein Rezept aus zwei Rohstoffen (Einheitenbaum: Steine unter jeder Einheit). Die Mannzahl steht auf der Karte; nach jeder Schlacht ist das Regiment wieder voll. Die Lebenspunkte hängen an der Mannzahl: LP = Mann × LP je Mann (schwere Truppen und Monster haben mehr LP je Mann).`,
-        `<b>Verschmelzen</b> (2 gleiche Einheiten mit gleich vielen Sternen → ein Stern mehr, bis ★★★): ★ → ★★: ${starFx(1)}; ★★ → ★★★: ${starFx(2)}. Das Regiment belegt nur noch einen Platz auf dem Feld. Gefütterte Boni beider werden addiert, die bessere Güte bleibt. Eine <b>seltene Einheit</b> verschmilzt mit einer ihrer Grundeinheiten (gleiche Sterne) und bleibt dabei selten; kombinieren lässt sie sich nicht.`,
-        `<b>Kombinieren</b> (2 verschiedene Einheiten mit Rezept → neue Einheit, Stufe 1 + 1 → 2, 2 + 2 → 3): Die neue Einheit hat eigene Werte, eine eigene Fähigkeit und den Kombi-Bonus: Stufe 2 +${CMBB[2] * 100} % LP, Stufe 3 +${CMBB[3] * 100} % LP, je +1 Angriff. Sie erbt nur Grundarten (Fernkampf, Heilung, Flug, Sicht, Lanzenwall), keine weiteren Fähigkeiten. Sterne: die wenigeren der Eltern.`,
-        `<b>Füttern:</b> Einheit + Stein → kleiner Dauerbonus (höchstens 3 je Stern).`
+        `<b>Verschmelzen</b> (2 gleiche Einheiten mit gleich vielen Sternen → ein Stern mehr, bis ★★★): ★ → ★★: ${starFx(1)}; ★★ → ★★★: ${starFx(2)}. Das Regiment belegt nur noch einen Platz auf dem Feld. Die bessere Güte bleibt. Eine <b>seltene Einheit</b> verschmilzt mit einer ihrer Grundeinheiten (gleiche Sterne) und bleibt dabei selten; kombinieren lässt sie sich nicht.`,
+        `<b>Kombinieren</b> (2 verschiedene Einheiten mit Rezept → neue Einheit, Stufe 1 + 1 → 2, 2 + 2 → 3): Die neue Einheit hat eigene Werte, eine eigene Fähigkeit und den Kombi-Bonus: Stufe 2 +${CMBB[2] * 100} % LP, Stufe 3 +${CMBB[3] * 100} % LP, je +1 Angriff. Sie erbt nur Grundarten (Fernkampf, Heilung, Flug, Sicht, Lanzenwall), keine weiteren Fähigkeiten. Sterne: die wenigeren der Eltern.`
       ])
     ) +
     sec(
@@ -35360,7 +35293,6 @@ document.addEventListener('click', e => {
       equipSlot(o, S.selS[0]);
     },
     gOff: () => unequip(gearOwner(v), String(v).split(':')[1]),
-    feedApply: () => feedApply(v),
     btab: () => {
       S.btab = v;
       S.selS = [];
@@ -35424,7 +35356,6 @@ document.addEventListener('click', e => {
       tapBoard(x, y);
     },
     build,
-    feedA,
     mergeA,
     combineA,
     reserve,

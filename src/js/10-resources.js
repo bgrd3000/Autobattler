@@ -1,4 +1,4 @@
-/* Autobattler · Rohstoffe, Güteklassen, Elemente, Füttern */
+/* Autobattler · Rohstoffe, Güteklassen, Elemente */
 const RES = {
   e: { n: 'Eisen', c: '#9aa0a8', w: 22, v: 1 },
   h: { n: 'Holz', c: '#5d9d5f', w: 14, v: 1 },
@@ -119,32 +119,3 @@ const mix = (a, b) => {
   if (b.length > 1) return b;
   return [a, b].sort((x, y) => EK.indexOf(x) - EK.indexOf(y)).join('');
 };
-const FEED = {
-    e: { hp: 4 },
-    h: { ini: 1 },
-    l: { hp: 2, ini: 1 },
-    o: { ini: 2 },
-    n: { ini: 1, hp: 1 },
-    t: { arm: 1, hp: 2 },
-    u: { hp: 5 },
-    c: { atk: 1, hp: 1 },
-    p: { atk: 1, ini: 1 },
-    k: { arm: 1 },
-    a: { atk: 1 },
-    s: { hp: 3, arm: 1 },
-    F: { atk: 3 },
-    I: { arm: 2, hp: 3 },
-    B: { ini: 3 },
-    R: { hp: 10 },
-    D: { atk: 1, dark: 1 },
-    L: { hp: 3, ini: 1 },
-    Z: { ini: 2 },
-    Y: { hp: 8 },
-    X: { atk: 2 },
-    G: { ini: 1, hp: 2 },
-    T: { arm: 1, hp: 3 },
-    V: { arm: 1 },
-    C: { ini: 2 },
-    A: { atk: 1, hp: 4 }
-  },
-  FN = { hp: 'LP', atk: 'Angriff', arm: 'Rüstung', ini: 'Initiative', dark: 'Dunkel (Furcht und Tarnung)' };

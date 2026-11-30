@@ -248,12 +248,6 @@ function aiBuild(ai, r) {
       (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 2 && Math.random() < Math.min(0.6, 0.07 * r),
       combine
     );
-  for (let i = ai.stash.length - 1; i >= 0 && ai.stash.length > 2; i--) {
-    if (!canEat(ai.stash[i], ai.fac)) continue;
-    const f = us.filter(canFeed);
-    if (!f.length) break;
-    feed(f[rnd(f.length)], ai.stash.splice(i, 1)[0]);
-  }
   const sv = u => {
     const q = stats(u);
     return q.hp + q.atk * 4 + q.arm * 3;
