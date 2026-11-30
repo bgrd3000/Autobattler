@@ -180,6 +180,7 @@ document.addEventListener('click', e => {
       if (S.form === v) S.stratM = false;
     },
     stratM: () => (S.stratM = !S.stratM),
+    rareOk: () => (S.rareNew = null),
     rmap: () => (S.routeHide = !S.routeHide),
     mapFull: () => (S.mapFull = !S.mapFull),
     /* General steht in der Reserve: sein Regiment auswählen, dann auf den Streifen tippen */

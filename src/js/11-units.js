@@ -62,7 +62,7 @@ const UBASE = [
   [
     'ba',
     'bSS',
-    'Steinschleuderer',
+    'Onager',
     'nt',
     7,
     2,
@@ -283,7 +283,7 @@ const UBASE = [
     'morale',
     { charge: 1, splash: 1 }
   ],
-  ['de', 'eOR', 'Orakelpriesterin', 'su', 10, 1, 0, 3, 3, 4, 'foot', 18, 3, 'ic-KL', 'weather', { heal: 4 }],
+  ['de', 'eOR', 'Schicksalsweberin', 'su', 10, 1, 0, 3, 3, 4, 'foot', 18, 3, 'ic-KL', 'weather', { heal: 4 }],
   ['de', 'eAK', 'Arkanisten', 'ak', 20, 1, 0, 3, 4, 4, 'foot', 8, 2, 'ic-MA', 'camp', { rng: 3, splash: 1 }],
   [
     'de',
@@ -357,7 +357,7 @@ const UBASE = [
     'siege',
     { rng: 5, splash: 1 }
   ],
-  ['de', 'eSF', 'Sternfeuer', 'kp', 24, 2, 0, 3, 4, 4, 'foot', 6, 2, 'u-star', 'camp', { rng: 3, pierce: 1 }],
+  ['de', 'eSF', 'Sklavenschar', 'kp', 24, 2, 0, 3, 4, 4, 'foot', 6, 2, 'u-star', 'camp', { rng: 3, pierce: 1 }],
   [
     'de',
     'eTW',
@@ -431,7 +431,7 @@ const UBASE = [
     { rng: 2, hunt: 2 }
   ],
   ['de', 'eAG', 'Thronwache', 'es', 36, 5, 3, 4, 4, 4.5, 'heavy', 12, 2, 'ic-PA', 'camp', { shield: 1 }],
-  ['zw', 'zDA', 'Säbelbrüder', 'el', 22, 3, 0, 4, 2, 4.5, 'foot', 54, 5, 'ic-LI', 'drill', { swarm: 1 }],
+  ['zw', 'zDA', 'Axtbrüder', 'el', 22, 3, 0, 4, 2, 4.5, 'foot', 54, 5, 'ic-LI', 'drill', { swarm: 1 }],
   ['zw', 'zHB', 'Hellebardiere', 'eh', 28, 3, 1, 3, 3, 3.5, 'heavy', 45, 5, 'u-lance', 'camp', { pike: 3 }],
   [
     'zw',
@@ -454,7 +454,7 @@ const UBASE = [
   [
     'zw',
     'zFL',
-    'Feuerlanzen',
+    'Sprengmeister',
     'hp',
     12,
     4,
@@ -525,8 +525,8 @@ const UBASE = [
   ],
   ['zw', 'zPR', 'Panzerreiter', 'eo', 19, 5, 2, 3, 4, 6.5, 'cav', 15, 2, 'ic-SK', 'morale', { push: 1 }],
   ['zw', 'zLR', 'Leichte Reiter', 'lo', 12, 3, 0, 6, 2, 9, 'cav', 30, 2, 'ic-LK', 'recon', { charge: 1 }],
-  ['zw', 'zMO', 'Bergmönche', 'tu', 14, 2, 1, 4, 3, 4.5, 'foot', 18, 3, 'u-fist', 'morale', { heal: 3 }],
-  ['zw', 'zTK', 'Tonkrieger', 'tt', 40, 2, 3, 1, 3, 3, 'heavy', 36, 4, 'ic-cgolem', 'drill', { rhalf: 1 }],
+  ['zw', 'zMO', 'Runenpriester', 'tu', 14, 2, 1, 4, 3, 4.5, 'foot', 18, 3, 'u-fist', 'morale', { heal: 3 }],
+  ['zw', 'zTK', 'Steinkrieger', 'tt', 40, 2, 3, 1, 3, 3, 'heavy', 36, 4, 'ic-cgolem', 'drill', { rhalf: 1 }],
   ['zw', 'zGD', 'Bergkönigsgarde', 'es', 24, 4, 3, 3, 4, 4, 'heavy', 12, 2, 'ic-PA', 'camp', { shield: 1 }],
   ['zw', 'zGM', 'Geomant', 'ak', 24, 1, 0, 3, 4, 4, 'foot', 6, 2, 'u-world', 'grove', { rng: 3, splash: 1 }],
   [
@@ -1056,20 +1056,20 @@ const HYB = [
   ['bSC', 'bGR', 'bAR', 'Ahnenrufer', { rg: 2 }, 'leafstaff'],
   ['bHG', 'bSH', 'bKH', 'Eidgeschworene', { aura: 1, ward: 1 }, 'laurel'],
 
-  ['eHO', 'ePE', 'ePH', 'Speerwall', { ward: 1 }, 'wall'],
+  ['eHO', 'ePE', 'ePH', 'Schattenschar', { ward: 1 }, 'wall'],
   ['eSW', 'eHT', 'eSC', 'Sichelwagen', { th: 1 }, 'wheel'],
   ['eHI', 'eTO', 'eKS', 'Kentaurenschützen', {}, 'shoe'],
   ['eSK', 'eMY', 'eKT', 'Klingentänzer', { br: 1 }, 'fist'],
   ['eHI', 'eAK', 'ePG', 'Pegasusreiter', { fly: 1 }, 'griffin'],
   ['eOR', 'eAK', 'eHK', 'Mondpriesterin', { rg: 2 }, 'star'],
   ['eSP', 'eAK', 'eSS', 'Sturmskorpion', { splash: 1 }, 'crossbow'],
-  ['eHT', 'eHO', 'eAR', 'Schildgefolge', { ward: 1, br: 1 }, 'laurel'],
+  ['eHT', 'eHO', 'eAR', 'Nachtjägerinnen', { ward: 1, br: 1 }, 'laurel'],
 
   ['zHB', 'zRA', 'zPS', 'Pavesenschützen', { ward: 1 }, 'crossbow'],
-  ['zKA', 'zFL', 'zDW', 'Drachenwagen', { burnF: 1 }, 'cannon'],
-  ['zRW', 'zKA', 'zFB', 'Feuerdrachen-Batterie', { splash: 1 }, 'cannon'],
+  ['zKA', 'zFL', 'zDW', 'Dampfwagen', { burnF: 1 }, 'cannon'],
+  ['zRW', 'zKA', 'zFB', 'Orgelgeschütz', { splash: 1 }, 'cannon'],
   ['zLR', 'zFL', 'zDR', 'Donnerreiter', { charge: 1 }, 'lance'],
-  ['zMO', 'zDA', 'zTM', 'Tigermönche', { br: 1 }, 'fist'],
+  ['zMO', 'zDA', 'zTM', 'Hammermönche', { br: 1 }, 'fist'],
   ['zTK', 'zHB', 'zES', 'Eisenschildwall', { ward: 1 }, 'wall'],
   ['zPR', 'zLR', 'zER', 'Eisenreiter', { br: 1 }, 'lance'],
   ['zGD', 'zTK', 'zDG', 'Königliche Leibwache', { aura: 1, ward: 1 }, 'laurel'],
@@ -1083,11 +1083,11 @@ const HYB = [
   ['oBG', 'oPK', 'oEW', 'Eisenwall', { ward: 1 }, 'wall'],
   ['oBH', 'oKR', 'oHJ', 'Hetzjagd', { br: 1, hunt: 2 }, 'wolf'],
   ['hPI', 'hAK', 'hKA', 'Stachelkarree', { ward: 1 }, 'wall'],
-  ['hRO', 'hPI', 'hKH', 'Klingenhecke', { br: 1 }, 'lance'],
+  ['hRO', 'hPI', 'hKH', 'Büchsenmeister', { br: 1 }, 'lance'],
   ['hAK', 'hMU', 'hFR', 'Feuerreihe', { volley: 1 }, 'cannon'],
   ['hLA', 'hPR', 'hKU', 'Kürassiere', { charge: 1 }, 'lance'],
   ['hJI', 'hPL', 'hSF', 'Streifschar', {}, 'shoe'],
-  ['hFA', 'hGR', 'hFB', 'Feldbatterie', { splash: 1 }, 'cannon'],
+  ['hFA', 'hGR', 'hFB', 'Arkebusiere', { splash: 1 }, 'cannon'],
   ['hIN', 'hMA', 'hHM', 'Hochmagier', { rg: 2 }, 'star'],
   ['hKG', 'hSI', 'hLF', 'Leibfechter', { aura: 1, ward: 1 }, 'laurel']
 ];
@@ -1098,15 +1098,15 @@ const HYB3 = [
   ['bFR', 'bHZ', 'bBS', 'Brandschatzer', { splash: 1 }, 'lance'],
   ['bSM', 'bKH', 'bKW', 'Klanwall', { ward: 3 }, 'wall'],
 
-  ['ePH', 'eAR', 'eUP', 'Ewiger Speerwall', { ward: 2 }, 'wall'],
+  ['ePH', 'eAR', 'eUP', 'Mondreiterinnen', { ward: 2 }, 'wall'],
   ['ePH', 'eHK', 'eGG', 'Gorgonengarde', { stun: 1 }, 'hood'],
-  ['eHK', 'eSS', 'eTR', 'Titanenrufer', { rng: 5 }, 'world'],
+  ['eHK', 'eSS', 'eTR', 'Schattenrufer', { rng: 5 }, 'world'],
   ['eKT', 'eHK', 'eSV', 'Schattenkonvent', { ls: 1 }, 'hood'],
   ['eSC', 'eKS', 'eSG', 'Sturmwagen', { br: 1 }, 'wheel'],
   ['ePG', 'eKT', 'eHA', 'Harpyienschwarm', { hunt: 2 }, 'griffin'],
 
-  ['zES', 'zDG', 'zJG', 'Jadegarde', { ward: 2 }, 'tower'],
-  ['zFB', 'zDW', 'zHD', 'Himmelsdonner', { line: 6 }, 'cannon'],
+  ['zES', 'zDG', 'zJG', 'Granitgarde', { ward: 2 }, 'tower'],
+  ['zFB', 'zDW', 'zHD', 'Bergdonner', { line: 6 }, 'cannon'],
   ['zPS', 'zDW', 'zKK', 'Königliche Kanonade', { rng: 4 }, 'cannon'],
   ['zES', 'zTM', 'zWF', 'Wandelnde Festung', { fortB: 1, th: 2 }, 'gear'],
   ['zDR', 'zER', 'zSR', 'Sturmreiter', { br: 1 }, 'lance'],
@@ -1771,10 +1771,16 @@ function setProps() {
 /* Munition je Schlacht: Geschütze 8, Büchsen/Kanonen (Schuss) 10, Plänkler 10, Bogen/Armbrust 15 */
 const ammoB = B =>
     !B || B.king || !(B.rng || B.line) ? 0 : B.cls === 'siege' ? 18 : B.line ? 20 : B.skir ? 20 : 28,
-  ammoOf = t => ammoB(U[t]);
+  /* wer nur im Anmarsch feuert (Rolle, 18-roles.js), hat wenige Schüsse; Flieger behalten ihre volle Munition */
+  ammoOf = t => (fireMode(t) === 'approach' && ROLE[t] !== 'flieger' ? Math.min(APF.am, ammoB(U[t])) : ammoB(U[t]));
+/* Fernkämpfer (bleibt hinten, weicht dem Nahkampf aus)? Mit Rolle (18-roles.js) entscheidet die Rolle,
+   sonst die Eigenschaften: Reichweite, Schuss, Heilung, Hagel */
 const isRanged = t => {
   const B = U[t];
-  return B.rng || B.line || B.heal || B.king || B.hail;
+  if (!B) return false;
+  if (B.king) return true;
+  if (ROLE[t]) return rangedByRole(t, B);
+  return !!(B.rng || B.line || B.heal || B.hail);
 };
 setProps();
 const TR = {
@@ -1960,16 +1966,16 @@ const UDX = {
   eHT: 'adelige Reiterei, Gefolge des Fürsten',
   eAG: 'Leibgarde der Fürstin in schwarzem Erz',
   eON: 'Wurfmaschine für schwere Steine',
-  ePH: 'Schildspeere mit Dornwerfern in der zweiten Reihe',
-  eAR: 'Fürstenreiter und Schildspeere als Elite-Block',
-  eUP: 'ein Speerwall, der niemals weicht',
+  ePH: 'Kernkrieger der Schatten mit Speer und Wurfdornen',
+  eAR: 'leichte Reiterinnen, die bei Nacht jagen',
+  eUP: 'Reiterinnen der Mondnacht mit Lanze und Wurfspeer',
   eHK: 'Hohepriesterin der Dunkelmondin',
   zDA: 'Fußkämpfer mit breitem Krummsäbel',
-  zTK: 'belebte Krieger aus gebranntem Ton, unermüdlich',
+  zTK: 'belebte Krieger aus gemeißeltem Stein, unermüdlich',
   zGD: 'Leibwache des Bergkönigs in Plattenpanzer',
   zKR: 'schwere Armbrüste der königlichen Werkstätten',
-  zDG: 'Bergkönigsgarde und Tonkrieger vereint',
-  zKK: 'Pavesenschützen und Drachenwagen in einer Feuerlinie',
+  zDG: 'Bergkönigsgarde und Steinkrieger vereint',
+  zKK: 'Pavesenschützen und Dampfwagen in einer Feuerlinie',
   oHA: 'Ork-Fußknechte mit Beil und Rundschild',
   oPK: 'schwer gepanzerte Fußkämpfer mit Langschild',
   oBW: 'Armbrustschützen hinter Setzschilden',
@@ -2024,24 +2030,23 @@ const UDX = {
   hSI: 'Meisterfechter mit Silberdegen',
   hFK: 'Fähnrich und Trommler, halten die Reihen',
   hKA: 'Pikenblock mit Schützen an den Ecken',
-  hKH: 'Fechter decken die Piken',
+  hKH: 'Meisterschützen mit schweren Musketen',
   hFR: 'Schützen im Wechsel, feuern in Wellen',
   hKU: 'gepanzerte Pistolenreiter',
   hSF: 'leichte Reiter und Plänkler',
-  hFB: 'Falkonetts und Grenadiere',
+  hFB: 'Arkebusenschützen in dichten Reihen',
   hHM: 'Meister des Lichtordens',
   hLF: 'Garde der Meisterklingen',
   hGK: 'unbezwingbarer Block aus Pike und Pulver',
   hSS: 'die schwere Reiterei der Königin',
-  hKD: 'die große Geschützreihe',
+  hKD: 'Elite-Musketiere der Krone',
   hSW: 'Magier und Garde',
   hKR: 'Garde-Karree der Königin'
 };
 for (const t in UDX) if (U[t]) U[t].dx = UDX[t];
-/* Dichte: wie fest ein Regiment steht (Verteidigung) bzw. wie viel Wucht es hat (Angriff) */
-for (const t in U) {
-  const T = U[t];
-  if (T.king) continue;
+/* Dichte: wie fest ein Regiment steht (Verteidigung) bzw. wie viel Wucht es hat (Angriff);
+   Disziplin: wie geübt es manövriert. Auch für später ergänzte Einheiten (18-roles.js). */
+function setDens(T) {
   let d = { foot: 2, heavy: 4, cav: 3, beast: 3, giant: 5, siege: 1, fly: 2 }[T.cls] || 2;
   if (T.rhalf || T.pike || T.ward || T.dig) d++;
   if (T.arm >= 3) d++;
@@ -2057,6 +2062,7 @@ for (const t in U) {
   ds += (T.tier || 1) - 1 + ({ ba: -1, de: 1, zw: 1, or: 0, he: 1 }[T.fac] || 0);
   T.dis = T.cre ? 8 : Math.max(1, Math.min(10, ds));
 }
+for (const t in U) if (!U[t].king) setDens(U[t]);
 const isSingle = t => U[t].tr <= 2 && !U[t].king,
   troopsOf = u => (U[u.t].king || isSingle(u.t) ? 1 : Math.max(1, Math.round(U[u.t].tr * MULT[u.s])));
 /* fmax = höchstens so viele Mann nebeneinander (Marschkolonne: 4) */

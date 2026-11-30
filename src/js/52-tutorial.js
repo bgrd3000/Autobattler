@@ -178,6 +178,12 @@ const TUTC = [
           `In dieser Schlacht dürfen <b>${cap()} Regimenter</b> aufs Feld, in jeder weiteren eines mehr (höchstens 10). Tippe ein Regiment in der Leiste an und dann eine Stelle im hellen Streifen – oder zieh es hinein. <b>Aufklärer</b> dürfen ein Stück weiter vor, bis zur gepunkteten Linie.`
       },
       {
+        h: 'Rollen',
+        el: '#fbar',
+        t: () =>
+          'Jede Einheit hat eine <b>Rolle</b> – sie steht oben auf ihrer Einheitenkarte und sagt, was das Regiment in der Schlacht tut. Linie und schweres Fußvolk in die Mitte, Speere dorthin, wo feindliche Reiterei kommt, Reiterei an die Flügel, Schützen und Artillerie nach hinten.'
+      },
+      {
         h: 'Das Gelände',
         el: '#board',
         t: () =>

@@ -1474,13 +1474,16 @@ function actAbilities(A) {
     }
   }
   if (u.spell) castSpell(u, us, ev, foesA, foes, al);
-  if (u.heal && ready) {
+  /* Heiler heilen statt anzugreifen; Kämpfer mit Heilung (Rolle, 18-roles.js) heilen nebenbei alle HEALSIDE.t s */
+  const healSide = !isRanged(u.t);
+  if (u.heal && (healSide ? (u.hlT ?? -9) <= t : ready)) {
     const hr = (B.hr || 2) * 10,
       w = al.filter(o => o.hp < o.max && gapAB(o, u) <= hr).sort((p, q) => p.hp / p.max - q.hp / q.max)[0];
     if (w) {
       const v = Math.min(w.max - w.hp, u.heal);
       w.hp += v;
-      fire();
+      if (healSide) u.hlT = t + HEALSIDE.t;
+      else fire();
       ev.push(E('heal', w, { v }));
       /* heilt im Gehen – kein Anhalten */
     }
@@ -1529,8 +1532,29 @@ function actAbilities(A) {
   return false;
 }
 
-/* Fernkampf: Schützen und Geschütze (Linie). true = Zug vorbei */
+/* Feuer im Anmarsch (Rolle, 18-roles.js): Reiterei mit Pistolen, Blöcke mit Wurfspeeren und Flieger schießen,
+   wenn sie bereit sind und ein Feind in Reichweite ist, ohne anzuhalten – dann geht es in den Nahkampf.
+   Steht schon ein Feind in Schlagweite, hat der Nahkampf Vorrang. Gibt nie das Zugende zurück. */
+function actApproachFire(A) {
+  const { u, ev, B, foes, ready, rb, gap, fire, pickS, shoot } = A;
+  if (!ready || u.pin || !(u.am > 0) || foes.some(o => gap(o) <= 1.2)) return false;
+  const RR = B.rng * 10 + rb,
+    inR = foes.filter(o => gap(o) <= RR && los(u, o));
+  if (!inR.length) return false;
+  u.am--;
+  const tt = pickS(inR),
+    e = shoot(tt, B.pierce, rFall(gap(tt), RR));
+  e.kill = tt.hp <= 0;
+  fire();
+  ev.push(e);
+  A.ready = false; /* der Schuss war die Aktion dieses Zugs */
+  return false;
+}
+/* Fernkampf: Schützen und Geschütze (Linie). true = Zug vorbei.
+   Karree mit Feuerwaffen ('stand') schießt wie Schützen, weicht aber nicht zurück. */
 function actRanged(A) {
+  const fm = fireMode(A.u.t);
+  if (fm === 'approach') return actApproachFire(A);
   const { u, us, ev, B, t, foes, ready, rb, gap, fire, pickS, aim, shoot, still } = A;
   if (B.rng && !u.pin && u.am > 0) {
     const RR = B.rng * 10 + rb,
@@ -1557,7 +1581,7 @@ function actRanged(A) {
       const th = foes
         .filter(o => !isRanged(o.t) && !UB(o).nomelee && gap(o) <= (B.skir ? 14 : 4))
         .sort((p, q) => gap(p) - gap(q))[0];
-      if (th && u.ord !== 'halt' && u.root <= t && !B.king) {
+      if (th && fm !== 'stand' && u.ord !== 'halt' && u.root <= t && !B.king) {
         if (moveU(u, u.x - th.x, u.y - th.y, B.skir ? 1 : 0.8, 1)) {
           u.stl = 0;
           /* nach dem Zurückweichen 2 s nicht wieder vorrücken – sonst pendeln Schützen vor und zurück */

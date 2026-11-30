@@ -7,20 +7,27 @@ const qFx = q =>
 /* Verschmelzen: was ein Stern mehr bewirkt */
 const starFx = s =>
   `Mann und LP ×${String(+(MULT[s + 1] / MULT[s]).toFixed(2)).replace('.', ',')}, Angriff ×${String(+(MULT[s + 1] / MULT[s]).toFixed(2)).replace('.', ',')}, Rüstung bleibt`;
-/* Vorschauen für Entscheidungen: was genau herauskommt */
-const sv = u => {
-    const s = stats(u);
-    return `LP ${s.hp} · Angr. ${s.atk} · Rüst. ${s.arm}`;
+/* Vorschauen für Entscheidungen: was genau herauskommt.
+   Beim Bauen muss man Rolle und Werte auf einen Blick sehen: Rolle als Marke, Werte als kleine Kästchen. */
+const roleTag = t => (ROLE[t] ? `<i class="rolt" title="${RL[ROLE[t]].d}">${RL[ROLE[t]].n}</i>` : ''),
+  svc = (k, v) => `<span class="svc">${k} <b>${v}</b></span>`,
+  /* Werte eines Regiments als Kästchen; men = Mannzahl davor (0 = Einzelwesen) */
+  sv = (u, men) => {
+    const s = stats(u),
+      T = U[u.t],
+      rng = T.rng || T.line;
+    return `<span class="svs">${men ? svc('Mann', men) : ''}${svc('LP', s.hp)}${svc('Angr.', s.atk)}${svc('Rüst.', s.arm)}${T.spd ? svc('Tempo', String(T.spd).replace('.', ',')) : ''}${rng ? svc('Reichw.', rng * 10) : ''}</span>`;
   },
   prevBuild = (t, q) => {
     const u = mk(t, U[t].el || '', q);
-    return `${q ? `Güte ${q} (${qFx(q)}) · ` : ''}${isSingle(t) ? '' : troopsOf(u) + ' Mann · '}${sv(u)}`;
+    return `${roleTag(t)}${sv(u, isSingle(t) ? 0 : troopsOf(u))}${q ? ` Güte ${q} (${qFx(q)})` : ''}`;
   },
   prevMerge = a => {
     const b = { ...a, b: { ...a.b }, s: a.s + 1 },
       s0 = stats(a),
-      s1 = stats(b);
-    return `${isSingle(a.t) ? '' : `Mann ${troopsOf(a)} → ${troopsOf(b)} · `}LP ${s0.hp} → ${s1.hp} · Angr. ${s0.atk} → ${s1.atk} · Rüst. bleibt ${s1.arm}`;
+      s1 = stats(b),
+      ch = (k, x, y) => svc(k, `${x} → ${y}`);
+    return `<span class="svs">${isSingle(a.t) ? '' : ch('Mann', troopsOf(a), troopsOf(b))}${ch('LP', s0.hp, s1.hp)}${ch('Angr.', s0.atk, s1.atk)}${svc('Rüst.', s1.arm)}</span>`;
   },
   prevComb = (a, c, k) => {
     const n = {
@@ -31,7 +38,7 @@ const sv = u => {
       q: Math.max(a.q || 0, c.q || 0),
       ch: a.ch || c.ch
     };
-    return `${isSingle(k) ? '' : troopsOf(n) + ' Mann · '}${sv(n)} (vorher ${stats(a).hp} + ${stats(c).hp} LP in zwei Regimentern)`;
+    return `${roleTag(k)}${sv(n, isSingle(k) ? 0 : troopsOf(n))} (vorher ${stats(a).hp} + ${stats(c).hp} LP in zwei Regimentern)`;
   };
 const ownAb = k => {
   const h = [...HYB, ...HYB3].find(x => x[2] === k),
@@ -98,7 +105,7 @@ function rulesHTML() {
       ul([
         `Jeder Rohstoff hat Güteklassen 1–9. Die ersten sechs haben Namen (z. B. Bronze – Eisen – Stahl – Damaszener – Meteoreisen – Götterstahl), ab 7 heißt er z. B. „Erz 7“. Kristall, Arkan, Kräuter, Silber und Stein kommen im Draft manchmal schon in Güte 4–6 (etwa jeder zehnte; im Schnitt sieht man einen je Draft) und haben dort eigene Namen (z. B. Silber: Mithril, Adamant, Orichalkum).`,
         `<b>Was bessere Steine bewirken:</b> Eine gebaute Einheit bekommt die Güte <b>Stein A + Stein B − 2</b> (höchstens 10). Jeder Gütepunkt: +8 % LP; je 2 Punkte +1 Angriff; ab 4 Punkten +1 Rüstung.`,
-        `<b>Seltene Einheiten:</b> Baust du eine Einheit mit Güte, besteht je Gütepunkt eine Chance von ${Math.round(RAREQ * 100)} % (höchstens ${Math.round(RAREMAX * 100)} %), dass statt ihrer eine <b>seltene Einheit</b> ihres Volkes entsteht – Güte 2 + 2 gibt also ${Math.round(rareP(2) * 100)} %, Güte 3 + 3 ${Math.round(rareP(4) * 100)} %. Jedes Volk hat ${Object.keys(RARE).filter(t => U[t] && U[t].fac === 'ba').length} seltene Einheiten, jede kann nur aus bestimmten Grundeinheiten hervorgehen und steht höchstens einmal im Heer; kommen mehrere in Frage, entscheidet der Zufall. Es gibt vier Arten: mit <b>eigener Fähigkeit</b> (dazu +${Math.round((RUF.hp - 1) * 100)} % LP, +${RUF.atk} Angriff), mit einem <b>besseren Wert</b> (z. B. Rüstung, Angriff, LP, Tempo), mit einem <b>zusätzlichen Ausrüstungsplatz</b> (✦ Artefakt, sonst nur für Charaktere) und <b>ganz neue Einheiten</b>, die das Volk sonst nicht hat (z. B. Flieger). Man erkennt sie am violetten Rahmen mit Funkelstern. Was aus welcher Einheit werden kann, zeigt erst das Glück.`,
+        `<b>Seltene Einheiten:</b> Baust du eine Einheit mit Güte, besteht je Gütepunkt eine Chance von ${Math.round(RAREQ * 100)} % (höchstens ${Math.round(RAREMAX * 100)} %), dass statt ihrer eine <b>seltene Einheit</b> ihres Volkes entsteht – Güte 2 + 2 gibt also ${Math.round(rareP(2) * 100)} %, Güte 3 + 3 ${Math.round(rareP(4) * 100)} %. Jedes Volk hat ${Object.keys(RARE).filter(t => U[t] && U[t].fac === 'ba').length} seltene Einheiten, jede kann nur aus bestimmten Grundeinheiten hervorgehen und steht höchstens einmal im Heer; kommen mehrere in Frage, entscheidet der Zufall. Gelingt es, meldet ein Glückwunsch-Fenster die neue Einheit mit Werten und Fähigkeit. Es gibt vier Arten: mit <b>eigener Fähigkeit</b> (dazu +${Math.round((RUF.hp - 1) * 100)} % LP, +${RUF.atk} Angriff), mit einem <b>besseren Wert</b> (z. B. Rüstung, Angriff, LP, Tempo), mit einem <b>zusätzlichen Ausrüstungsplatz</b> (✦ Artefakt, sonst nur für Charaktere) und <b>ganz neue Einheiten</b>, die das Volk sonst nicht hat (z. B. Flieger). Man erkennt sie am violetten Rahmen mit Funkelstern. Was aus welcher Einheit werden kann, zeigt erst das Glück.`,
         `Charaktere aus besseren Steinen bekommen Güte.`,
         `<b>Veredeln</b> (im Reiter „Alchemie“): Drei gleiche Steine – gleiche Sorte, gleiche Güte – werden zu einem Stein eine Güte besser, z. B. 3× ${GRN.e[1]} → ${GRN.e[2]}. Alle Rohstoffe lassen sich so bis Güte 6 veredeln.`
       ]) +
@@ -232,7 +239,8 @@ function rulesHTML() {
         `<b>Schlachtlinie:</b> Fußvolk der Linie (auch Schildwall und Speere) marschiert geradeaus in seiner Spur aus der Aufstellung und schwenkt erst ${LANE.near} Schritt vor dem Feind auf sein Ziel ein. Dann greift es den Gegner auf seiner Höhe an – Block auf Block. Wer vorn liegt, wartet; wer zurückliegt, holt auf. Umfassung und Flankenbefehle gehen vor.`,
         `<b>Disziplin</b> (1–10) bestimmt, wie schnell ein Regiment schwenkt und umformt. Große Wendungen erzwingen ein Umformen (bis 5 s), Drehen auf der Stelle ist besonders langsam.`,
         `<b>Sicht:</b> ein Kegel nach vorn (90°) mit der Sichtweite des Regiments, dazu 8 Schritt rundum; das Lager sieht rundum. Wald verbirgt (Schattenläufer bis auf 3 Schritt), Dunkelheit verbirgt bis auf 15 Schritt, Hügel verdecken, was dahinter liegt, und erhöhen die eigene Sicht.`,
-        `<b>Munition:</b> Bogen und Armbrust 28 Schuss, Büchsen, Kanonen und Plänkler 20, Geschütze 18 je Schlacht (Salven zählen als ein Schuss). Danach kämpfen Schützen im Nahkampf; reine Fernkämpfer ziehen sich zum Lager zurück.`,
+        `<b>Munition:</b> Bogen und Armbrust 28 Schuss, Büchsen, Kanonen und Plänkler 20, Geschütze 18 je Schlacht (Salven zählen als ein Schuss). Danach kämpfen Schützen im Nahkampf; reine Fernkämpfer ziehen sich zum Lager zurück. Wer nur im Anmarsch feuert, hat ${APF.am} Schuss.`,
+        `<b>Rollen:</b> Jede Einheit hat eine feste Rolle (steht oben auf der Einheitenkarte) – nach ihrem Namen, nicht nach den Einheiten, aus denen sie entstanden ist. ${Object.values(RL).map(r => `<i>${r.n}</i> ${r.d}`).join('; ')}. <b>Feuer im Anmarsch:</b> Reiterei, Linie, Horden und Flieger mit Fernwaffe schießen, ohne anzuhalten, und kämpfen dann im Nahkampf; ein Karree schießt aus der Stellung und weicht nicht. <b>Heilung nebenbei:</b> Kämpfer mit Heilung heilen alle ${HEALSIDE.t} s einen Verbündeten, ohne einen Schlag auszulassen.`,
         `<b>Befehle:</b> Sobald neue Feinde sichtbar werden, verteilt der General Aufgaben nach Rolle: Linie bindet die feindliche Linie, Speere stellen sich der Reiterei, Reiterei jagt Schützen und Gerät oder greift in die Flanke (nie frontal in Speere), Schützen halten Feuerstellung, Gerät bleibt zurück, Plänkler gehen auf feindliche Schützen. Höchstens zwei Regimenter auf dasselbe Ziel. Befehle erreichen nur Regimenter im Befehlsradius: General 30, Held 20, Unteroffizier 15 Schritt (+5 je Stufe); ein Regiment mit eigenem Charakter ist immer in Befehlsweite. Ein General ohne Regiment führt vom Lager aus.`,
         `<b>Bewegliche Truppen</b> (Reiterei, Tiere, Flieger) formieren in einem Viertel der Zeit um und haben +2 Standhaftigkeit.`,
         `<b>Reiterei und Jäger</b> lauern am Flügel, bis ein Gegner gebunden, angeschlagen oder allein ist – aber nicht endlos: Nach 8 s greifen sie Schützen und Geschütze an, nach 25 s auch frische Blöcke, unter Beschuss sofort.`,

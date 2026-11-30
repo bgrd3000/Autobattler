@@ -38,7 +38,7 @@ const RARE = {
   },
   eNM: {
     k: 'fa',
-    n: 'Nachtmyrmidonen',
+    n: 'Nachtklingen',
     base: 'eMY',
     src: ['eMY', 'eSK', 'eHO', 'eAG'],
     x: { echo: 0.3 },
@@ -48,7 +48,7 @@ const RARE = {
   },
   eHR: {
     k: 'fa',
-    n: 'Hekates Reiterinnen',
+    n: 'Hexenreiterinnen',
     base: 'eHI',
     src: ['eHI', 'eHT', 'eSW'],
     x: { blink: 1 },
@@ -58,17 +58,17 @@ const RARE = {
   },
   zKH: {
     k: 'fa',
-    n: 'Kranichhellebarden',
+    n: 'Runenhellebarden',
     base: 'zHB',
     src: ['zHB', 'zDA', 'zGD', 'zTK'],
     x: { root: 1 },
     ab: ['Haken', 'Treffer fesseln das Ziel 2 s an den Boden'],
     ic: 't:pole',
-    dx: 'Hakenhellebarden der Kranichschule, reißen Reiter aus dem Sattel'
+    dx: 'Hakenhellebarden mit Runen, reißen Reiter aus dem Sattel'
   },
   zPW: {
     k: 'fa',
-    n: 'Feuerpfeilwagen',
+    n: 'Salvenkarren',
     base: 'zRW',
     src: ['zRW', 'zRA', 'zFL', 'zKA'],
     x: { burn: 1 },
@@ -94,7 +94,7 @@ const RARE = {
     x: { jump: 1 },
     ab: ['Weiter Hieb', 'Treffer springen zu 50 % auf einen weiteren Gegner über'],
     ic: 't:sword',
-    dx: 'fahrende Ritter zu Fuß mit Zweihandschwert, auf der Suche nach dem Gral'
+    dx: 'fahrende Ritter auf Streitkeilern mit Zweihandschwert, auf der Suche nach dem Gral'
   },
   hDS: {
     k: 'fa',
@@ -129,7 +129,7 @@ const RARE = {
   },
   eAT: {
     k: 'we',
-    n: 'Jägerinnen der Artemis',
+    n: 'Mondjägerinnen',
     base: 'eTO',
     src: ['eTO', 'ePE', 'eSF'],
     st: { atk: 2 },
@@ -139,13 +139,13 @@ const RARE = {
   },
   zTA: {
     k: 'we',
-    n: 'Kaiserliche Tonarmee',
+    n: 'Ewige Wacht',
     base: 'zTK',
     src: ['zTK', 'zDA', 'zHB'],
     hpF: 1.6,
-    ab: ['Gebrannter Ton', '+60 % LP'],
+    ab: ['Gemeißelter Stein', '+60 % LP'],
     ic: 'k:shield',
-    dx: 'Tonkrieger aus dem Grab des ersten Kaisers'
+    dx: 'Steinwächter aus der Gruft des ersten Bergkönigs'
   },
   oSK: {
     k: 'we',
@@ -180,7 +180,7 @@ const RARE = {
   },
   eSA: {
     k: 'sl',
-    n: 'Spartiaten',
+    n: 'Schwarze Garde',
     base: 'eHO',
     src: ['eHO', 'eAG', 'eMY'],
     xs: ['a'],
@@ -257,12 +257,12 @@ const RARE = {
   },
   zKC: {
     k: 'ne',
-    n: 'Kranichreiter',
+    n: 'Greifenreiter',
     base: 'ePG',
     src: ['zLR', 'zPR', 'zTI'],
     ab: ['Neu im Heer', 'Flieger – sonst hat kein Zwergenheer welche'],
     ic: 'm:pegasus|spear',
-    dx: 'Reiter auf Riesenkranichen aus den Wolkenbergen'
+    dx: 'Reiter auf Greifen aus den Wolkenbergen'
   },
   zBK: {
     k: 'ne',

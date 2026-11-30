@@ -4,6 +4,9 @@ const CHANGES = [
   {
     v: '0.18.0',
     t: [
+      'Seltene Einheit gebaut? Jetzt gratuliert ein eigenes Fenster: großes Bild, Name, Rolle, Werte und die besondere Fähigkeit – nicht mehr nur eine Zeile Text',
+      'Beim Bauen sieht man sofort, was man bekommt: Jede Bau- und Kombi-Option zeigt die Rolle der Einheit als Marke (Schützen, Speere, Schwere Reiterei …) und ihre Werte als Kästchen – Mann, LP, Angriff, Rüstung, Tempo und Reichweite. Im Einheitenbaum steht die Rolle ohne das Wort „Rolle“',
+      'Oberfläche durchgesehen: Schrift passt jetzt in alle Knöpfe – Schritte und Reiter zeigen ihre Wörter ganz, lange Namen brechen um statt abgeschnitten zu werden (Draft-Karten, „Jetzt möglich“, Reserve-Marken, Einheitenbaum, Schlachtliste), Ergebnis-Tabelle und Menü-Knöpfe am Handy entzerrt',
       'Seltene Einheiten: Baust du eine Einheit aus Steinen höherer Güte, entsteht mit 5 % je Gütepunkt (höchstens 30 %) statt ihrer eine seltene Einheit deines Volkes – 30 neue, sechs je Volk, in vier Arten: eigene Fähigkeit (z. B. Blutschwur-Berserker, Gralsritter), ein besserer Wert (Eichenschildwall, Kaiserliche Tonarmee), ein zusätzlicher Artefakt-Platz (Totemträger, Spartiaten) oder eine ganz neue Truppengattung für das Volk (Adlerreiter, Wyvernritter, Feuerkatapult). Jede höchstens einmal je Heer, violetter Rahmen mit Funkelstern',
       'Veredeln neu (Reiter „Alchemie“): Drei gleiche Steine – gleiche Sorte, gleiche Güte – werden zu einem Stein eine Güte besser. Alle Rohstoffe bis Güte 6, Element-Steine bis Güte 3 mit eigenen Namen (Feuer → Glutstein → Flammenherz); veredelte Element-Steine machen Alchemie-Ergebnisse stärker. Ersetzt das frühere Veredeln im Bauen-Reiter',
       'Alle Rohstoffe haben Namen bis Güte 6: Erz (Damaszener, Meteoreisen, Götterstahl), Holz (Eisenholz, Mondholz, Weltenesche), Leder, Pferde, Faser, Pulver und Knochen',

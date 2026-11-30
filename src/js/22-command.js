@@ -29,7 +29,8 @@ const CMDR = { 3: 30, 2: 20, 1: 15 },
   };
 /* Jäger: schnelle Regimenter mit Hetzjagd (Bonus gegen Verwundete). Sie rennen nicht in frische Blöcke,
    sondern suchen Fliehende, Verwundete, Vereinzelte und Schützen – und lauern sonst am Flügel. */
-const isHunter = u => !!U[u.t].hunt && ['beast', 'cav', 'fly'].includes(U[u.t].cls),
+const isHunter = u =>
+    !!U[u.t].hunt && ROLE[u.t] !== 'flieger' && (['beast', 'cav', 'fly'].includes(U[u.t].cls) || ROLE[u.t] === 'leicht'),
   alone = (o, us) =>
     !us.some(
       a => a !== o && a.side === o.side && a.hp > 0 && !U[a.t].king && dist(a, o) <= 20
@@ -178,12 +179,30 @@ function planPreview(st, units) {
 /* Platzhalter-Ziel „stehen bleiben“ */
 const STAY = { stay: 1 };
 
-/* Rolle eines Regiments aus seinen Eigenschaften */
+/* Grobe Rolle im Kampf (Zielwahl, Pläne, Symbol) aus der festen Rolle der Einheit (18-roles.js) */
+const ROLEC = {
+  linie: 'line',
+  schwer: 'line',
+  horde: 'line',
+  speere: 'pike',
+  karree: 'pike',
+  schuetzen: 'shoot',
+  plaenkler: 'skir',
+  reiter: 'cav',
+  flieger: 'cav',
+  artillerie: 'siege',
+  monster: 'mon'
+};
+/* Rolle eines Regiments: aus der festen Rolle, sonst aus seinen Eigenschaften */
 function roleOf(o) {
   const B = U[o.t],
-    c = B.cls;
+    c = B.cls,
+    R = ROLE[o.t];
   /* Munition verschossen: Schützen werden zur Linie, reine Fernkämpfer bleiben zurück */
-  if (o.am0 && o.am <= 0) return B.nomelee ? 'siege' : 'line';
+  if (o.am0 && o.am <= 0 && isRanged(o.t)) return B.nomelee ? 'siege' : 'line';
+  if (R === 'leicht') return isRanged(o.t) ? 'skir' : 'cav';
+  if (R === 'magier') return isRanged(o.t) ? 'shoot' : 'line';
+  if (R) return ROLEC[R];
   if (B.skir) return 'skir';
   if (c === 'siege') return 'siege';
   if (isRanged(o.t) && !B.king) return 'shoot';
@@ -372,9 +391,22 @@ function plan(us, s, ev) {
 /* ── Verhalten nach Einheitentyp ──────────────────────────────────────────────────────────────
    Die Strategie des Generals sagt, WAS ein Regiment tun soll; der Typ bestimmt, WIE es das tut –
    und was es ohne Befehl tut. */
+/* Verhalten aus der festen Rolle (18-roles.js): Unterstützer ohne Fernwaffe (Banner) bleiben wie Heiler
+   hinter der Front; Karree bewacht die Schützen wie ein Schildwall */
+const KINDR = { speere: 'pike', karree: 'wall', schuetzen: 'shoot', plaenkler: 'skir', reiter: 'cav', flieger: 'flieger', artillerie: 'siege', monster: 'mon' };
 function kindOf(u) {
   const B = U[u.t],
-    r = roleOf(u);
+    R = ROLE[u.t];
+  if (R) {
+    if (isHunter(u)) return 'jaeger';
+    if (R === 'magier') return B.heal || !isRanged(u.t) ? 'heil' : 'shoot';
+    if (R === 'leicht') return isRanged(u.t) ? 'skir' : 'cav';
+    if (KINDR[R]) return KINDR[R];
+    if (B.br) return 'stoss';
+    if (R === 'schwer' && B.ward) return 'wall';
+    return 'line';
+  }
+  const r = roleOf(u);
   if (isHunter(u)) return 'jaeger';
   if (B.heal && !B.king) return 'heil';
   if (B.cls === 'fly' && r !== 'shoot' && r !== 'skir') return 'flieger';

@@ -18,16 +18,28 @@ function abilH(T, u) {
 const abT = () => `<span class="abt" data-a="abt" role="button">${ABS ? 'Detail ▸' : 'Kurz ▾'}</span>`;
 /* Fähigkeiten als Liste [Name, Erklärung]; die Beschreibung (B.d) steht getrennt davor */
 function abilList(B) {
-  const r = [];
+  const r = [],
+    t = Object.keys(U).find(k => U[k] === B),
+    fm = t ? fireMode(t) : '';
+  /* Rolle zuerst (18-roles.js): sagt, was das Regiment in der Schlacht tut */
+  if (t && ROLE[t]) r.push(`Rolle ${RL[ROLE[t]].n}: ${RL[ROLE[t]].d}`);
   /* seltene Einheit: eigene Fähigkeit zuerst (Name und Text aus 18-rare.js) */
   if (B.rare && B.ab) r.push(B.ab[0] + ': ' + B.ab[1]);
   if (B.par && !B.cre) r.push(`Kombi-Bonus: +${CMBB[B.tier] * 100} % LP, +1 Angriff`);
-  if (B.rng) r.push(`Fernkampf: schießt bis ${B.rng * 10} weit, ${ammoB(B)} Schuss je Schlacht`);
+  if (B.rng && fm === 'approach')
+    r.push(`Feuer im Anmarsch: schießt bis ${B.rng * 10} weit, ohne anzuhalten, ${ammoOf(t)} Schuss je Schlacht – dann Nahkampf`);
+  else if (B.rng && fm === 'stand') r.push(`Fernkampf: schießt aus der Stellung bis ${B.rng * 10} weit, ${ammoB(B)} Schuss je Schlacht`);
+  else if (B.rng) r.push(`Fernkampf: schießt bis ${B.rng * 10} weit, ${ammoB(B)} Schuss je Schlacht`);
   if (B.line)
     r.push(`Schuss: Kugel bis ${B.line * 10} weit, ignoriert Rüstung, ${ammoB(B)} Schuss je Schlacht`);
   if (B.pierce) r.push('Panzerbrechend: ignoriert Rüstung');
   if (B.crit) r.push(`Kritischer Treffer: ${Math.round(B.crit * 100)} % Chance auf ${CRIT.x}-fachen Schaden (Nah- und Fernkampf)`);
-  if (B.heal) r.push(`Heiler: heilt Verbündete um ${B.heal} LP je Stern, Reichweite ${(B.hr || 2) * 10}`);
+  if (B.heal)
+    r.push(
+      t && !isRanged(t)
+        ? `Heiler: heilt im Kampf nebenbei alle ${HEALSIDE.t} s einen Verbündeten um ${B.heal} LP je Stern, Reichweite ${(B.hr || 2) * 10}`
+        : `Heiler: heilt Verbündete um ${B.heal} LP je Stern, Reichweite ${(B.hr || 2) * 10}`
+    );
   if (B.splash) r.push('Flächenschaden: halber Schaden an Gegnern dicht beim Ziel');
   if (B.aura) r.push(`Kampfaura: +${B.aura} Angriff für Verbündete im Umkreis von 12`);
   if (B.ward) r.push(`Schutzaura: +${B.ward} Rüstung für Verbündete im Umkreis von 12`);
@@ -150,6 +162,14 @@ function stratModal() {
       return `<button class="scard${S.form === k ? ' on' : ''}${top >= 0 ? ' top' : ''}" data-a="form" data-v="${k}"${ok ? '' : ' disabled'}><span class="sh">${ico(f.ic)}<b>${f.n}</b>${top >= 0 ? '<small class="rec">empfohlen</small>' : ''}${S.form === k ? '<small class="cur">gewählt</small>' : ''}</span><span class="sw${fit.ok ? '' : ' no'}">${fit.ok ? '✓' : '✗'} ${fit.why}</span><span class="sd">${f.d}</span><span class="sv">Vorbild: ${f.hist}</span></button>`;
     }).join('');
   return `<div class="smin"><div class="reph"><h2>Strategie des Generals</h2><button class="btn sm" data-a="stratM">✕</button></div><p class="note">${gl ? `${genName(S.fac)} (Stufe ${gl}) befiehlt das ganze Heer – je höher die Stufe, desto schneller greifen seine Befehle. Empfohlen ist, was zu deinen aufgestellten Regimentern passt. Die Wahl stellt sie passend auf und zeigt den Plan auf der Karte.` : genRes() ? genResTxt() : `Ohne ${genName(S.fac)} keine Strategie – ihn gibt es im Reiter „Charaktere“ beim Bauen.`}</p><div class="scards">${cards}</div></div>`;
+}
+/* Glückwunsch: Aus dem Bau ist eine seltene Einheit geworden (S.rareNew setzt buildFromStash in 31-actions.js) */
+function rareModal() {
+  const u = gu(S.rareNew.uid),
+    T = u && U[u.t];
+  if (!T) return '';
+  const ab = T.ab ? `<p class="rab"><b>${T.ab[0]}</b> – ${T.ab[1]}</p>` : '';
+  return `<div class="smin rarem"><div class="rsp" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i></div><p class="rkick">✦ Glückwunsch ✦</p><h2>Seltene Einheit!</h2><div class="rtok"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span></div><h3>${T.n}</h3><p class="note">statt ${U[S.rareNew.base] ? U[S.rareNew.base].n : 'der gewöhnlichen Einheit'}${typeof roleTag === 'function' && roleTag(u.t) ? ' · ' + roleTag(u.t) : ''}</p>${typeof sv === 'function' ? `<p>${sv(u, isSingle(u.t) ? 0 : troopsOf(u))}</p>` : ''}${ab}${T.d ? `<p class="note">${T.d}</p>` : ''}<button class="btn pri rok" data-a="rareOk">Ins Heer!</button></div>`;
 }
 function fieldBar() {
   const res = bench(),
@@ -613,6 +633,9 @@ function renderStatus() {
   if (bwrap) bwrap.classList.toggle('half', mapHalf());
   $('stratM').innerHTML = S.stratM && S.phase === 'build' && S.step === 'deploy' ? stratModal() : '';
   $('stratM').classList.toggle('on', !!(S.stratM && S.phase === 'build' && S.step === 'deploy'));
+  const rn = !!(S.rareNew && S.phase === 'build' && gu(S.rareNew.uid));
+  $('rareM').innerHTML = rn ? rareModal() : '';
+  $('rareM').classList.toggle('on', rn);
   const rm = S.phase === 'route' && !S.routeHide && !!(S.ropts && S.ropts.length);
   $('routeM').innerHTML = rm ? routeModal() : '';
   $('routeM').classList.toggle('on', rm);

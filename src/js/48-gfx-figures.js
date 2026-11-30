@@ -524,7 +524,7 @@ const GF_RIDE = { m: 0.96, r: 0.53, dy: 0.42 };
 const GF_PEG = { m: 0.55, r: 0.3, wg: 3.1, col: '#ece8f2' };
 /* Maßstab im Bild je Körper: Streitwagen (Gespann ch, Pferde chh), Kentaur, Flieger (Leib fly, Spannweite flw), Tiere je Art.
    Menschen auf Wagen, Kentaur und Flieger sind so groß wie Reiter (GF_RIDE.r). */
-const GF_BIG = { ch: 0.86, chh: 0.9, cen: 0.86, fly: 0.9, flw: 0.75, beast: { bear: 1, tiger: 1, hound: 0.86, wolf: 0.9 } };
+const GF_BIG = { ch: 0.86, chh: 0.9, cen: 0.86, fly: 0.9, flw: 0.75, beast: { bear: 1, tiger: 1, hound: 0.86, wolf: 0.9, boar: 1 } };
 /* Ein Bild malen (ohne Schatten, der kommt in gfShade dazu); fr 6 = gefallen (liegend, dunkler) */
 function gfPaint(g, s, fr) {
   const S = GF_PX / GF_SPAN,
@@ -559,7 +559,8 @@ function gfPaint(g, s, fr) {
       }
       break;
     case 'beast': {
-      const k = /bear/.test(s.sym) ? (s.u === 'zTI' ? 'tiger' : 'bear') : 'hound',
+      /* Tierfigur: fest im Profil (bk, z. B. Kriegslöwen, Kriegskeiler) oder aus dem Symbol */
+      const k = (U[s.u] && U[s.u].bk) || (/bear/.test(s.sym) ? (s.u === 'zTI' ? 'tiger' : 'bear') : 'hound'),
         m = GF_BIG.beast[k];
       g.scale(m, m);
       gfQuad(g, r, s, f, k);

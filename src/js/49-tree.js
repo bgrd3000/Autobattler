@@ -60,10 +60,12 @@ function treeStones(t) {
 }
 /* Eigene Fähigkeiten einer Einheit (ohne Grundarten wie Fernkampf, Reiterei, Disziplin, Volksstein, Kombi-Bonus) */
 const TRSKIP = /^(Volksstein|Kombi-Bonus|Fernkampf|Schuss|Disziplin|Plänkler|Reiterei)/;
+/* Im Knoten ist wenig Platz: von „Rolle Schützen“ bleibt nur „Schützen“ (das Wort „Rolle“ steht in der Einheitenkarte) */
 const treeAb = t =>
   abilList(U[t])
     .map(([n]) => n)
-    .filter(n => !TRSKIP.test(n));
+    .filter(n => !TRSKIP.test(n))
+    .map(n => n.replace(/^Rolle /, '').replace('Magier/Unterstützer', 'Magier'));
 /* Lesezeichen des eigenen Volkes → Bauplan je Lesezeichen und Status je Einheitentyp im Baum */
 function treeMarks(f) {
   const { A, L, mine } = treeStock(f);
