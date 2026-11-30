@@ -6,6 +6,9 @@
    Aufruf:
      node tools/duel.js roles                 Rollen-Zuordnung als Tabelle (mit Zweifelsfällen)
      node tools/duel.js run [N] [stufe]       Matrix: N Duelle je Rollenpaar und Aufstellung (Standard 400, Stufe 1)
+                                              SETUPS=f,a,s: frontal, Flanke, Schirm (Rolle hinter gleicher Linie)
+   Anderer Spielstand: RD=<Ordner mit order.json und js/> (z. B. ein aus dem Test-Build geladener Stand).
+   Rollen: aus ROLE (18-roles.js), wenn der Stand sie hat; sonst abgeleitet (roleGuess).
      node tools/duel.js pair <t1> <t2> [N]    Einheit gegen Einheit (frontal und beide Flanken)
    Umgebung: SEED (Startwert), JOBS (Teilaufträge „k/n“ für parallele Läufe), OUT (JSON-Datei für Rohdaten),
    RARE=1 / CRE=1 (seltene Einheiten / Wesen mitnehmen), ONLY=fli,mon (nur Paare mit diesen Rollen),
@@ -61,6 +64,7 @@ const FL = { on: 0, s: 0, gap: 20, dir: 1, hold: 20 };
 }
 globalThis.G = {
   FL,
+  ROLE: typeof ROLE !== 'undefined' ? ROLE : null,
   U, fmOf, zero, isSingle,
   seed: v => { __s = v >>> 0; },
   sim: (a, b) => simulate(a, b, true, {}, {}, { w: 'klar' }),
@@ -105,7 +109,17 @@ const ROLEX = {
   bHG: ['shw', 'Häuptlingsgarde: Schildwall (ward, keine Piken)']
 };
 const MAGIC = u => (u.rng >= 3 && (u.splash || u.stun || u.pierce) && u.cls === 'foot') || u.heal || u.banner;
+/* Rollen aus dem Spiel (18-roles.js, ab Test-Build 1796070211-662f) → Kürzel dieses Skripts */
+const ROLEMAP = {
+  linie: 'lin', schwer: 'shw', speere: 'spe', karree: 'kar', schuetzen: 'sch', plaenkler: 'plk',
+  leicht: 'lrt', reiter: 'srt', flieger: 'fli', artillerie: 'art', monster: 'mon', horde: 'hor', magier: 'mag'
+};
 function roleOf(t) {
+  if (G.ROLE && G.ROLE[t]) return { r: ROLEMAP[G.ROLE[t]], why: 'Rolle im Spiel (18-roles.js)' };
+  return roleGuess(t);
+}
+/* Ableitung für Stände ohne feste Rolle (bis 0.18.0) */
+function roleGuess(t) {
   const u = U[t],
     fm = G.fmOf(t);
   if (ROLEX[t]) return { r: ROLEX[t][0], why: ROLEX[t][1], doubt: 1 };
@@ -154,7 +168,7 @@ let uid = 1;
 const SAMEVAL = process.env.SAMEVAL === '1';
 const LAST = { tb: 0, dur: 0 };
 const reg = (t, x, y) => ({ uid: uid++, t, s: 1, b: G.zero(), f: 0, pos: { x, y }, el: '', q: 0 });
-function duel(ta, tb, setup, seed, dir) {
+function duel(ta, tb, setup, seed, dir, scr) {
   G.seed(seed);
   const { GW, GH, ZY } = G.dims(),
     yA = ZY + 6,
@@ -165,6 +179,16 @@ function duel(ta, tb, setup, seed, dir) {
   if (setup === 'f') {
     A = reg(ta, GW / 2, yA);
     B = reg(tb, GW / 2, yB);
+  } else if (setup === 's') {
+    /* Schirm: vor jeder Rolle steht dasselbe Linien-Regiment (scr), die Rolle 12 Schritt dahinter */
+    const sa = reg(scr, GW / 2, yA),
+      sb = reg(scr, GW / 2, yB);
+    A = reg(ta, GW / 2, yA + 12);
+    B = reg(tb, GW / 2, yB - 12);
+    const r = G.sim([sa, A], [sb, B]);
+    LAST.tb = r.tb ? 1 : 0;
+    LAST.dur = r.dur;
+    return r.out === 'win' ? 1 : 0;
   } else {
     /* a: A (Seite 0) fällt B in die Flanke; b: B (Seite 1) fällt A in die Flanke. Ziel steht vor der Mitte. */
     G.FL.s = setup === 'a' ? 0 : 1;
@@ -180,7 +204,8 @@ function duel(ta, tb, setup, seed, dir) {
 
 /* ── Auswertung ────────────────────────────────────────────────────────────────────────────── */
 /* Rollenpaar: Einheiten je Duell zufällig aus beiden Rollen (gleich verteilt), Seiten wechseln sich ab */
-function rolePair(RA, RB, n, setup, seed0) {
+const SYM = s => s === 'f' || s === 's'; /* symmetrische Aufstellungen: Seiten tauschen, Paar nur einmal messen */
+function rolePair(RA, RB, n, setup, seed0, SCR) {
   let w = 0,
     tbs = 0;
   const per = {};
@@ -197,8 +222,9 @@ function rolePair(RA, RB, n, setup, seed0) {
     const swap = i % 2 === 1,
       dir = i % 4 < 2 ? 1 : -1;
     let v;
-    if (!swap) v = duel(ta, tb, setup, seed0 + i * 7919, dir);
-    else v = 1 - duel(tb, ta, setup === 'f' ? 'f' : setup === 'a' ? 'b' : 'a', seed0 + i * 7919, dir);
+    const scr = SCR ? SCR[rnd(SCR.length)] : null;
+    if (!swap) v = duel(ta, tb, setup, seed0 + i * 7919, dir, scr);
+    else v = 1 - duel(tb, ta, SYM(setup) ? setup : setup === 'a' ? 'b' : 'a', seed0 + i * 7919, dir, scr);
     w += v;
     tbs += LAST.tb;
     const k = ta + '>' + tb;
@@ -243,17 +269,18 @@ if (cmd === 'roles') {
     keys = Object.keys(ROLES).filter(k => R[k]);
   const [jk, jn] = (process.env.JOBS || '0/1').split('/').map(Number);
   const seed = +(process.env.SEED || 20261130),
-    ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
+    ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null,
+    SETUPS = (process.env.SETUPS || 'f,a').split(',');
   const out = { tier, n, roles: R, res: {} };
   let idx = 0;
   const t0 = Date.now();
   for (const a of keys)
     for (const b of keys) {
-      for (const s of ['f', 'a']) {
-        if (s === 'f' && keys.indexOf(b) < keys.indexOf(a)) continue; /* frontal ist symmetrisch */
+      for (const s of SETUPS) {
+        if (SYM(s) && keys.indexOf(b) < keys.indexOf(a)) continue; /* frontal und Schirm sind symmetrisch */
         if (ONLY && !ONLY.includes(a) && !ONLY.includes(b)) continue;
         if (idx++ % jn !== jk) continue;
-        out.res[`${a}|${b}|${s}`] = rolePair(R[a], R[b], n, s, seed + idx * 104729);
+        out.res[`${a}|${b}|${s}`] = rolePair(R[a], R[b], n, s, seed + idx * 104729, s === 's' ? R.lin : null);
       }
     }
   out.ms = Date.now() - t0;
@@ -280,6 +307,7 @@ const EXP = [
 ];
 /* erwartete Lage für Zeile a gegen Spalte b in Aufstellung s ('f' frontal, 'x' a in der Flanke von b) */
 function expOf(a, b, s) {
+  if (s === 's') s = 'f';
   const hit = (w, l) => EXP.filter(e => e[0] === w && e[1] === l && (!e[2] || e[2] === s));
   const fav = hit(a, b).length,
     ang = hit(b, a).length;
@@ -305,11 +333,11 @@ function load(files) {
 }
 /* Gewinnquote Zeile a gegen Spalte b: frontal (symmetrisch gespeichert) oder a fällt b in die Flanke */
 function pct(D, a, b, s) {
-  if (s === 'f') {
-    const r = D.res[`${a}|${b}|f`];
+  if (SYM(s)) {
+    const r = D.res[`${a}|${b}|${s}`];
     if (r && !r.n) return null;
     if (r) return [(100 * r.w) / r.n, (100 * r.tb) / r.n];
-    const q = D.res[`${b}|${a}|f`];
+    const q = D.res[`${b}|${a}|${s}`];
     return q && q.n ? [100 - (100 * q.w) / q.n, (100 * q.tb) / q.n] : null;
   }
   const r = D.res[`${a}|${b}|a`];
@@ -319,7 +347,8 @@ function report(D, keys, title, onlyRows) {
   const L = [],
     ab = k => ROLES[k].split(/[ /]/)[0].slice(0, 6);
   L.push(`### ${title}`);
-  for (const [s, name] of [['f', 'frontal'], ['x', 'Zeile fällt der Spalte in die Flanke']]) {
+  const have = s => Object.keys(D.res).some(k => k.endsWith('|' + (s === 'x' ? 'a' : s)));
+  for (const [s, name] of [['f', 'frontal'], ['x', 'Zeile fällt der Spalte in die Flanke'], ['s', 'hinter gleicher Linie (Schirm)']].filter(([s]) => have(s))) {
     L.push('', `**${name}** – Siegquote der Zeile in %, Zeichen gegen den Zielwert (✓ im Band, ~ bis 10 daneben, ✗ weiter daneben, ‼ über 80/unter 20, ? Vorgabe widersprüchlich)`, '');
     L.push('| | ' + keys.map(ab).join(' | ') + ' |');
     L.push('|---|' + keys.map(() => '---').join('|') + '|');
@@ -341,12 +370,12 @@ function misses(D, keys) {
   for (const a of keys)
     for (const b of keys) {
       if (a === b) continue;
-      for (const s of ['f', 'x']) {
+      for (const s of ['f', 'x', 's']) {
         const v = pct(D, a, b, s);
         if (!v) continue;
         const e = expOf(a, b, s),
           m = mark(v[0], e);
-        if (s === 'f' && keys.indexOf(b) < keys.indexOf(a) && e === 'neu' && m !== '‼') continue;
+        if (SYM(s) && keys.indexOf(b) < keys.indexOf(a) && e === 'neu' && m !== '‼') continue;
         if (m === '✗' || m === '‼') out.push({ a, b, s, p: Math.round(v[0]), e, m, tb: Math.round(v[1]) });
       }
     }
@@ -376,7 +405,7 @@ if (cmd === 'report') {
   console.log(report(D, keys, 'Matrix'));
   console.log('\nAbweichungen:');
   misses(D, keys).forEach(x =>
-    console.log(`${x.m} ${ROLES[x.a]} ${x.s === 'x' ? 'in die Flanke von' : 'gegen'} ${ROLES[x.b]}: ${x.p} % (Ziel ${x.e}, Los-Entscheid ${x.tb} %)`)
+    console.log(`${x.m} ${ROLES[x.a]} ${x.s === 'x' ? 'in die Flanke von' : x.s === 's' ? 'mit Schirm gegen' : 'gegen'} ${ROLES[x.b]}: ${x.p} % (Ziel ${x.e}, Los-Entscheid ${x.tb} %)`)
   );
   console.log('\nEinheiten (frontal, alle Rollen):');
   const st = unitStats(D);
