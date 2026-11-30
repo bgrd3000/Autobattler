@@ -66,7 +66,8 @@ function laneGoal(u, goal, foes, foesA) {
    (bis LINEX.cone zur Frontrichtung), schwenkt es nicht auf das Ziel, sondern rückt geradeaus vor und zieht dabei
    seitwärts nach (seitlich nur LINEX.side so schnell). Liegt das Ziel weiter seitlich (Flanke, hinten), dreht es wie
    bisher. Wirkt in moveU (21-combat.js) über lineFace. */
-const LINEX = { on: 1, cone: 1.0, side: 0.5 };
+/* wrap: Umfassung (outflank, 22-command.js) erst, wenn der äußere Gegner im Nahkampf gebunden ist */
+const LINEX = { on: 1, cone: 1.0, side: 0.5, wrap: 1 };
 /* Frontrichtung einer Seite: Seite 0 steht unten und blickt nach oben */
 const frontA = s => (s ? Math.PI / 2 : -Math.PI / 2);
 /* null = normal schwenken; sonst Blickrichtung fa, Laufrichtung (mx, my) und Tempoanteil k */
