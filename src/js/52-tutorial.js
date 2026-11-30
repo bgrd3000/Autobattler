@@ -16,10 +16,10 @@ const TUTC = [
           `Du führst ein Heer durch einen Feldzug aus <b>${NB()} Schlachten</b> gegen KI-Heere. Die Schlachten laufen von selbst – deine Arbeit ist die Vorbereitung: Rohstoffe draften, Einheiten bauen, das Heer aufstellen. Wer am Ende Platz 1 der Rangliste hält, gewinnt (Sieg = 3 Punkte).`
       },
       {
-        h: 'Feldzug einrichten',
+        h: 'Spieloptionen',
         el: '#facP .cfg',
         t: () =>
-          'Hier legst du Heere, Schlachten und Völker fest. Für den Anfang reichen <b>2 Heere</b> und <b>4 Schlachten</b> – so lernst du alles in kurzer Zeit.'
+          'Deine Spieloptionen: Name deines Heeres, Heere, Schlachten und die Völker der Gegner. <b>⚙ Spieloptionen</b> ändert sie. Für den Anfang reichen <b>2 Heere</b> und <b>4 Schlachten</b> – so lernst du alles in kurzer Zeit.'
       },
       {
         h: 'Volk wählen',
@@ -91,7 +91,7 @@ const TUTC = [
         h: 'Bauen',
         el: '#opts',
         t: () =>
-          'Unter <b>„Jetzt möglich“</b> stehen alle Einheiten, die du aus deinen Steinen bauen kannst. Antippen baut sofort.'
+          'Unter <b>„Jetzt möglich“</b> stehen alle Einheiten, die du aus deinen Steinen bauen kannst. Antippen baut sofort. Bessere Steine machen bessere Einheiten – und mit Glück entsteht eine <b>seltene Einheit</b> mit eigener Fähigkeit (violetter Rahmen, ✦).'
       },
       {
         h: 'Verschmelzen und Kombinieren',
@@ -121,7 +121,7 @@ const TUTC = [
         h: 'Charaktere',
         el: '#offP',
         t: () =>
-          'Charaktere wirbst du aus 2–4 Rohstoffen an (keine Element-Steine). Ein Charakter schließt sich einem Regiment an, stärkt es und führt Regimenter in seiner Nähe. Nur mit einem <b>General</b> kannst du deinem Heer eine Strategie geben. Einen einfachen hast du schon: Der kostenlose <b>Feldhauptmann</b> führt dein Heer, bis du einen echten General anwirbst – der bringt dazu Werte, Stufen und Ausrüstungsplätze.'
+          'Charaktere wirbst du aus 2–4 Rohstoffen an (keine Element-Steine). Ein Charakter schließt sich einem Regiment an, stärkt es und führt Regimenter in seiner Nähe. Nur mit einem <b>General</b> kannst du deinem Heer eine Strategie geben. Einen einfachen hast du schon: Der kostenlose <b>Feldhauptmann</b> führt dein Heer, bis du einen echten General anwirbst – der bringt dazu Werte, Stufen und Ausrüstungsplätze. Stell Regimenter mit <b>Unteroffizier</b> dicht nebeneinander, dann reicht die Aura des Generals über die ganze Linie.'
       },
       {
         h: 'Der Held kämpft mit',
@@ -145,7 +145,7 @@ const TUTC = [
         h: 'Je seltener, desto besser',
         el: '#offP',
         t: () =>
-          'Aus einfachen Steinen entsteht nur Einfaches. Starke Ergebnisse brauchen einen <b>seltenen Element-Stein</b> oder einen <b>edlen Rohstoff</b> (Güte 4–6). Und: Drei Steine geben eine höhere <b>Güte</b> als einer – die Güte macht das Ergebnis stärker.'
+          `Aus einfachen Steinen entsteht nur Einfaches. Starke Ergebnisse brauchen einen <b>seltenen Element-Stein</b> oder einen <b>edlen Rohstoff</b> (Güte 4–6). Und: Drei Steine geben eine höhere <b>Güte</b> als einer – die Güte macht das Ergebnis stärker und bestimmt seine <b>Seltenheit</b> (${RAR.map(R => `<em class="rar" style="--rc:${R.c}">${R.n}</em>`).join(' → ')}). <b>Drei gleiche Steine</b> werden immer <b>veredelt</b>: ein Stein, eine Güte besser.`
       }
     ]
   },
@@ -368,7 +368,7 @@ function tutRender() {
 }
 const TUTA = {
   tutGo: () => {
-    STARTA.stSP();
+    STARTA.stRun();
     tutStart();
   },
   tutOn: () => {

@@ -71,7 +71,7 @@ function entry(b) {
     name,
     fac: b.fac,
     nb,
-    n: [2, 3, 4, 5].includes(b.n) ? b.n : 5,
+    n: Number.isInteger(b.n) && b.n >= 2 && b.n <= 8 ? b.n : 5 /* Heere im Feldzug (Spieloptionen: 2–8) */,
     sc: b.sc,
     w: b.w,
     d: b.d,

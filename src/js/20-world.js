@@ -1912,7 +1912,11 @@ function steer(u, tx, ty) {
   u.wp = { x: px, y: py, j: pick, g };
   return [px - u.x, py - u.y];
 }
+/* Tempo-Faktor aus Gelände und Wasser; nach einem Durchbruch (BRK in 21-combat) BRK.spd schneller */
 function spF(u) {
+  return spFT(u) * (CTX && u.brkT > CTX.t ? 1 + BRK.spd : 1);
+}
+function spFT(u) {
   if (u.cls === 'fly') return 1;
   const c = CL[u.cls];
   let f = inForest(u) ? c.fo : inSwamp(u) ? c.sw : 1;

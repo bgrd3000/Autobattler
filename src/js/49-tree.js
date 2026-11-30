@@ -125,7 +125,7 @@ function treeStoneTxt(t) {
 }
 /* Reihenfolge je Spalte so wählen, dass sich wenige Linien kreuzen: von Stufe 3 rückwärts */
 function treeCols(f) {
-  const own = n => Object.keys(U).filter(t => U[t].fac === f && U[t].tier === n && !U[t].cre && !U[t].king);
+  const own = n => Object.keys(U).filter(t => U[t].fac === f && U[t].tier === n && !U[t].cre && !U[t].king && !U[t].rare);
   const t3 = own(3),
     t2 = [],
     t1 = [];

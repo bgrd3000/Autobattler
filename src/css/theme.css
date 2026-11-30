@@ -658,3 +658,27 @@ body.startOn .startP,
   }
 }
 
+
+/* Draft-Karten: große Rohstoff-Symbole und einheitliche Kartengröße. Jede Zeile ist mindestens so hoch wie die
+   vollste Karte (Symbol, bis zu vier Zeilen Einheiten, Güte, „mehr“); nur eine aufgeklappte Karte wird höher. */
+#booster.pack {
+  grid-auto-rows: minmax(164px, auto);
+}
+#booster .pki .pic {
+  margin-right: 7px;
+}
+#booster .pki .pic svg {
+  width: 46px;
+  height: 46px;
+}
+#booster .pki strong {
+  min-height: 46px;
+  font-size: 14px;
+}
+#booster .pku {
+  clear: left;
+}
+#booster .pun em {
+  font-style: normal;
+  color: var(--br);
+}

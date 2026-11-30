@@ -1,5 +1,5 @@
 /* Autobattler · Startbildschirm: Titel mit Hauptmenü (Fortsetzen / Einzelspiel / Tutorial / Mehrspieler / Bestenliste); Änderungsliste; Feldzug beenden */
-const START = { v: 'title' }; /* title | mode | log | lb | quit | '' (im Spiel) */
+const START = { v: 'title' }; /* title | mode | setup (47-setup.js) | log | lb | quit | '' (im Spiel) */
 /* Startbildschirm: Titel und Hauptmenü auf einer Seite über dem gezeichneten Heerlager (47-start-bg.js) */
 const startHome = () => `<div class="sth">
     <header class="sth-title"><span class="sth-orn"></span><h1>Die Kampagne</h1><p>Fünf Völker · ein Feldzug</p><span class="sth-orn"></span></header>
@@ -25,7 +25,7 @@ function startCont() {
     t = (o.tab && o.tab['']) || { w: 0, l: 0 },
     nb = (o.cfg && o.cfg.nb) || 8,
     when = new Date(d.at).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
-  return `<button class="btn main stbig" data-a="stCont">▶ Feldzug fortsetzen<small>${FAC[o.fac] ? FAC[o.fac].n : ''} · Schlacht ${o.round}/${nb} · ${t.w} ${t.w === 1 ? 'Sieg' : 'Siege'}, ${t.l} ${t.l === 1 ? 'Niederlage' : 'Niederlagen'} · ${when}</small></button>`;
+  return `<button class="btn main stbig" data-a="stCont">▶ Feldzug fortsetzen<small>${o.army ? esc(o.army) + ' · ' : ''}${FAC[o.fac] ? FAC[o.fac].n : ''} · Schlacht ${o.round}/${nb} · ${t.w} ${t.w === 1 ? 'Sieg' : 'Siege'}, ${t.l} ${t.l === 1 ? 'Niederlage' : 'Niederlagen'} · ${when}</small></button>`;
 }
 const startLog = () =>
   `<div class="stbox"><div class="menuh"><b>Was ist neu?</b><button class="btn" data-a="stBack">Zurück</button></div>${changeList().map(
@@ -51,7 +51,7 @@ function startRender() {
   const el = $('startP');
   if (!el || !document.body) return;
   document.body.classList.toggle('startOn', !!START.v);
-  const f = { title: startTitle, mode: startMode, log: startLog, lb: startLB, quit: startQuit }[START.v];
+  const f = { title: startTitle, mode: startMode, setup: setupPage, log: startLog, lb: startLB, quit: startQuit }[START.v];
   /* Inhalt in eigener Ebene, damit der Hintergrund beim Neuzeichnen weiterläuft */
   let c = el.querySelector(':scope > .stc');
   if (!c) {
@@ -82,7 +82,10 @@ const STARTA = {
       startRender();
     } else startShow('mode');
   },
-  stSP: () => {
+  /* Einzelspiel: erst die Spieloptionen (47-setup.js), dann die Volkswahl */
+  stSP: () => setupOpen(),
+  /* sofort mit den gemerkten Optionen beginnen (Tutorial) */
+  stRun: () => {
     newRun();
     START.v = '';
     startRender();

@@ -86,7 +86,8 @@ function gfxModels(o, deg, ms, seen) {
     cls = U[o.t].cls,
     big = bigCls(cls),
     sx = (GFX.app.screen.width || 1) / GW,
-    sz = Math.max(1.6 / sx, (Math.min(cw, chh) / skSp(o.t, o.fm)) * (big ? 0.8 : 0.74)),
+    /* im Keil stehen Reiter versetzt dicht hintereinander: Größe nach der Breite, damit sie nicht schrumpfen */
+    sz = Math.max(1.6 / sx, ((o.fm === 'wedge' ? cw : Math.min(cw, chh)) / skSp(o.t, o.fm)) * (big ? 0.8 : 0.74)),
     w = wpnOf(o.t),
     side = o.side === 1 ? 1 : 0,
     loose = o.fm === 'skirm' || o.fm === 'horde',

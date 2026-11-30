@@ -171,3 +171,45 @@ body.startOn .startP {
     font-size: 10px;
   }
 }
+
+/* Spieloptionen (47-setup.js) */
+.setup .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.setup .suname {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.setup .suname input {
+  font: inherit;
+  font-size: 16px; /* kein Hineinzoomen auf dem iPhone */
+  padding: 8px 10px;
+}
+.suseats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+.sus {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+.sus select {
+  font: inherit;
+  padding: 5px 6px;
+}
+.setup .stbig {
+  width: 100%;
+  margin-top: 10px;
+}
+.setup .cfgr .lbl {
+  width: 100%;
+  min-width: 0;
+}

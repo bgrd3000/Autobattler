@@ -43,17 +43,41 @@ const aiPick = (ai, pk) => {
    Draft zu fünft: jedes Volk sitzt am Tisch (Platz 0 = du, 1–4 = die KI-Heere). Jeder öffnet nacheinander
    DRP Packs mit DRS Steinen, nimmt einen und gibt das Pack weiter – Pack 1 nach links, Pack 2 nach rechts –,
    bis alle leer sind. So bekommt jeder DRP × DRS Steine pro Draft. */
-/* Feldzug einstellbar: Zahl der Heere (2–5), beteiligte Völker, Zahl der Schlachten */
-const CFG0 = { n: 5, facs: ['ba', 'de', 'he', 'or', 'zw'], nb: 8 },
+/* Feldzug einstellbar (Spieloptionen, 47-setup.js): Zahl der Heere (2–NMAX), Völker im Spiel, Zahl der Schlachten,
+   Volk je KI-Platz (seat[i]: Kürzel oder '' = Zufall; ein Volk darf mehrfach antreten) und der Name deines Heeres */
+const NMAX = 8,
+  ARMYMAX = 20,
+  CFG0 = { n: 5, facs: ['ba', 'de', 'he', 'or', 'zw'], nb: 8, seat: [], army: '' },
+  cfgFix = c => ({
+    ...CFG0,
+    ...c,
+    facs: c.facs.filter(f => FAC[f]),
+    seat: Array.isArray(c.seat) ? c.seat.map(f => (FAC[f] ? f : '')) : [],
+    army: armyName(c.army)
+  }),
   cfgLoad = () => {
     try {
       const c = JSON.parse(localStorage.getItem('kampagne.cfg'));
-      if (c && c.n >= 2 && c.n <= 5 && Array.isArray(c.facs) && c.facs.length && c.nb >= 2) return c;
+      if (c && c.n >= 2 && c.n <= NMAX && Array.isArray(c.facs) && c.facs.some(f => FAC[f]) && c.nb >= 2) return cfgFix(c);
     } catch (e) {
       /* kein Speicher */
     }
-    return { ...CFG0, facs: CFG0.facs.slice() };
+    return cfgFix({ ...CFG0, facs: CFG0.facs.slice(), army: lbName() });
   },
+  cfgStore = c => {
+    try {
+      localStorage.setItem('kampagne.cfg', JSON.stringify(c));
+      if (c.army) localStorage.setItem('kampagne.name', c.army);
+    } catch (e) {
+      /* privater Modus */
+    }
+  },
+  /* Heeresname: ohne Steuerzeichen und spitze Klammern, wie ihn auch die Bestenliste annimmt */
+  armyName = v =>
+    String(v || '')
+      .replace(/[\u0000-\u001f\u007f<>]/g, '')
+      .trim()
+      .slice(0, ARMYMAX),
   NB = () => (S && S.cfg && S.cfg.nb) || 8;
 const isDraftR = r => r % 2 === 1,
   /* Fortschritt auf der alten 16-Runden-Skala (Steingüte, Feldgröße, KI-Ausbau) */
@@ -145,6 +169,7 @@ function keepCh(a, b, pool) {
 }
 function merge(a, b, pool) {
   keepCh(a, b, pool);
+  a.t = mergeT(a, b); /* seltene Einheit + Grundeinheit: die seltene bleibt */
   a.q = Math.max(a.q || 0, b.q || 0);
   a.s++;
   for (const p in b.b) a.b[p] = (a.b[p] || 0) + b.b[p];
@@ -219,7 +244,8 @@ function newRun() {
   S.map = mkMap(rnd(MAPS.length));
   S.units.push({ uid: S.uid++, t: 'KNG', s: 1, b: zero(), f: 0, pos: null, el: '', kr: 1, ins: [] });
   place([S.units[0]], 0, S.map);
-  S.cfg = typeof SERVER === 'undefined' ? cfgLoad() : { ...CFG0 };
+  S.cfg = typeof SERVER === 'undefined' ? cfgLoad() : cfgFix({ ...CFG0 });
+  S.army = S.cfg.army || 'Dein Heer';
   S.ai = AIN.slice()
     .sort(() => Math.random() - 0.5)
     .slice(0, S.cfg.n - 1)
@@ -241,26 +267,26 @@ function newRun() {
   S.msg =
     'Wähle dein Volk. Alle draften dieselben Rohstoffe, aber jedes Volk baut daraus eigene Einheiten und nutzt Element-Steine anders.';
 }
-/* Einstellung ändern: merken und den Feldzug neu aufsetzen (nur vor der Volkswahl) */
-function cfgSet(o) {
-  if (S.step !== 'fac' || S.fac || S.mp) return;
-  const c = { ...S.cfg, ...o };
-  try {
-    localStorage.setItem('kampagne.cfg', JSON.stringify(c));
-  } catch (e) {
-    /* privater Modus */
-  }
-  newRun();
+/* Völker der KI-Plätze: fest gewählte bleiben (auch dein eigenes Volk darf mehrfach antreten); „Zufall“ nimmt aus den
+   Völkern im Spiel das bisher seltenste – erst alle verschiedenen, dann kommt eines doppelt vor */
+function seatFacs(mine) {
+  const pool = (S.cfg && S.cfg.facs.length ? S.cfg.facs : FK).filter(k => FAC[k]),
+    seat = (S.cfg && S.cfg.seat) || [],
+    out = S.ai.map((_, i) => (pool.includes(seat[i]) ? seat[i] : '')),
+    cnt = k => [mine, ...out].filter(x => x === k).length;
+  out.forEach((k, i) => {
+    if (k) return;
+    const c = pool.slice().sort(() => Math.random() - 0.5);
+    out[i] = c.reduce((b, x) => (cnt(x) < cnt(b) ? x : b), c[0]);
+  });
+  return out;
 }
-/* Volkswahl: Die vier KI-Heere sind die anderen vier Völker, du kämpfst reihum gegen jedes */
+/* Volkswahl: Die KI-Heere bekommen ihr Volk nach den Spieloptionen, du kämpfst reihum gegen jedes */
 function setFac(f) {
   if (!FAC[f] || S.step !== 'fac') return;
   if (S.cfg && !S.cfg.facs.includes(f)) return;
   S.fac = f;
-  /* Gegner aus den gewählten Völkern; reichen sie nicht, kommt ein Volk mehrfach vor */
-  let o = (S.cfg ? S.cfg.facs : FK).filter(k => k !== f).sort(() => Math.random() - 0.5);
-  if (!o.length) o = [f];
-  S.ai.forEach((a, i) => (a.fac = o[i % o.length]));
+  seatFacs(f).forEach((k, i) => (S.ai[i].fac = k));
   /* Startheer: je eine Grundeinheit aus Eisen + Leder und Holz + Hanf */
   const start = k => RECF[k].el && [RECF[k].el, RECF[k].hn];
   start(f).forEach(t => S.units.push(mk(t, '')));

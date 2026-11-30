@@ -1,5 +1,5 @@
 /* Autobattler · Bestenliste: Score je Schlacht und Feldzug, eine Liste je Feldzuglänge, gespeichert auf dem Server (/api/scores) */
-const NAMEMAX = 20;
+const NAMEMAX = 20; /* wie ARMYMAX (30-state.js) */
 /* Ergebnis eines Feldzugs für die Bestenliste */
 const runRes = () => {
   const t = (S && S.tab && S.tab['']) || { w: 0, l: 0 };
@@ -119,7 +119,7 @@ const lbRule = () =>
 /* am Ende des Feldzugs: Ergebnis, Eintragen, Liste */
 function lbOver() {
   const r = runRes();
-  return `<h3 class="sbh">Bestenliste</h3><p>Dein Score: <b>${r.sc}</b> (${r.w} Siege, ${r.l} Niederlagen in ${NB()} Schlachten${r.won ? ', Feldzug gewonnen' : ''}).</p>`;
+  return `<h3 class="sbh">Bestenliste</h3><p>${esc(S.army || 'Dein Heer')} – Score: <b>${r.sc}</b> (${r.w} Siege, ${r.l} Niederlagen in ${NB()} Schlachten${r.won ? ', Feldzug gewonnen' : ''}).</p>`;
 }
 /* Eingabefeld und Liste stehen außerhalb des neu gezeichneten Bereichs: Das Feld wird nie ersetzt,
    so bleibt die Handy-Tastatur offen, egal was gerade neu gezeichnet wird. */
@@ -131,7 +131,7 @@ function lbSync() {
   if (!box || !list || !inp) return;
   const on = S.phase === 'over';
   box.hidden = !on || LB.sent;
-  if (on && !LB.sent && document.activeElement !== inp && !inp.value) inp.value = LB.draft ?? lbName();
+  if (on && !LB.sent && document.activeElement !== inp && !inp.value) inp.value = LB.draft ?? ((S && S.army) || lbName());
   inp.maxLength = NAMEMAX;
   const html = on
     ? `${LB.sent ? '<p class="note">Eingetragen.</p>' : ''}${lbTable()}<p class="note">${lbRule()}</p>`

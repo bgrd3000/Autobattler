@@ -10,13 +10,35 @@
       href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Pixelify+Sans:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
+    <!-- Kein Flackern beim Laden: Solange <body class="boot"> gilt, bleibt die Seite dunkel und leer. Die Klasse fällt,
+         sobald Oberfläche, Startbildschirm und Schrift bereit sind (bootDone in 50-main.js). Scheitert das Skript,
+         zeigt sich die Seite nach 4 s von selbst. Steht hier im Kopf, damit es vor den Stylesheets wirkt. -->
+    <style>
+      html {
+        background: #0d1022;
+      }
+      /* dieselbe Farbe wie der Startbildschirm – auch wenn die Oberfläche inzwischen ihre eigene gesetzt hat */
+      html:has(> body.boot),
+      body.boot {
+        background: #0d1022 !important;
+      }
+      body.boot > * {
+        visibility: hidden;
+        animation: bootFail 0s 4s forwards;
+      }
+      @keyframes bootFail {
+        to {
+          visibility: visible;
+        }
+      }
+    </style>
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/theme.css" />
     <link rel="stylesheet" href="css/skin-cc.css" />
     <link rel="stylesheet" href="css/skin-mix.css" />
     <link rel="stylesheet" href="css/start.css" />
   </head>
-  <body>
+  <body class="boot">
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
       <defs>
         <radialGradient id="gP" cx="40%" cy="32%" r="75%">
@@ -1123,7 +1145,7 @@
         <div id="mpB"></div>
         <div id="status" class="status" aria-live="polite"></div>
         <div id="lbBox" class="lbf" hidden>
-          <input id="lbn" placeholder="Dein Name" autocomplete="nickname" enterkeyhint="send" /><button
+          <input id="lbn" placeholder="Name deines Heeres" autocomplete="off" enterkeyhint="send" /><button
             class="btn pri"
             data-a="lbSend"
           >
@@ -1226,12 +1248,16 @@
     <script src="js/12-items.js"></script>
     <script src="js/13-tactics.js"></script>
     <script src="js/14-chars.js"></script>
+    <script src="js/14-names.js"></script>
     <script src="js/15-alchemy.js"></script>
     <script src="js/16-magic.js"></script>
     <script src="js/17-gear.js"></script>
+    <script src="js/18-rare.js"></script>
+    <script src="js/19-refine.js"></script>
     <script src="js/20-world.js"></script>
     <script src="js/21-combat.js"></script>
     <script src="js/22-command.js"></script>
+    <script src="js/23-lines.js"></script>
     <script src="js/30-state.js"></script>
     <script src="js/31-actions.js"></script>
     <script src="js/32-ai.js"></script>
@@ -1260,6 +1286,7 @@
     <script src="js/46-mp.js"></script>
     <script src="js/47-start-bg.js"></script>
     <script src="js/47-start.js"></script>
+    <script src="js/47-setup.js"></script>
     <script src="js/48-gfx-figures.js"></script>
     <script src="js/48-gfx-units.js"></script>
     <script src="js/48-gfx-mon-art.js"></script>

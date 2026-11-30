@@ -1,7 +1,7 @@
 /* Autobattler · Alchemie: Element-Steine kombinieren – für alle Völker gleich
    1–3 Element-Steine werden im Lager zusammengeführt. Heraus kommt
    · nach einem Rezept (ALC) ein Gegenstand mit genau einer Fähigkeit, ein Elementarwesen oder ein Charakter,
-   · sonst ein Talisman: die kleinen Boni der Steine addiert (Feuer +1 Angriff, Wasser +6 LP …).
+   · sonst ein Talisman mit eigenem Namen (TALN in 14-names.js): die kleinen Boni der Steine addiert (Feuer +1 Angriff, Wasser +6 LP …).
    Im Spiel steht nirgends, was ein Rezept ergibt – Spieler sollen es ausprobieren.
    Gegenstände sind Einträge in RELI/RS (12-items.js) und werden wie andere Gegenstände angelegt;
    ihre Fähigkeit (tr) liest der Kampf über UB(o) wie eine angeborene. */
@@ -29,6 +29,7 @@ const TRC = {
   shade: () => 'Tarnung: erst auf 15 Schritt zu sehen',
   berserk: () => 'Raserei: stärker, je verwundeter, flieht nie',
   hunt: v => `Hetzjagd: +${v} Schaden gegen Verwundete`,
+  crit: v => `Krit: ${Math.round(v * 100)} % Chance auf doppelten Schaden`,
   shield: () => 'Schildwehr: der erste Treffer verpufft',
   rhalf: () => 'Halber Fernkampfschaden',
   mist: () => 'Nebelleib: Fernkampf geht hindurch',
@@ -111,7 +112,7 @@ const ALCR = [
   { th: 'ir', it: { n: 'Wellenbrecher', ic: 'SI', tr: { shield: 1 } } },
   { th: 'rd', pw: 2, it: { n: 'Grabstein', ic: 'r', tr: { rebirth: 1 } } },
   { th: 'fd', pw: 2, it: { n: 'Schreckensmaske', ic: 'd', tr: { fear: 1 } } },
-  { th: 'l', it: { n: 'Sonnenschwert', ic: 'LI', st: { atk: 3 } } },
+  { th: 'l', it: { n: 'Sonnenschwert', ic: 'LI', st: { atk: 1 }, tr: { crit: 0.2 } } },
   { th: 'l', it: { n: 'Heiliger Kelch', ic: 'KL', tr: { mend: 2 } } },
   { th: 'l', it: { n: 'Lichtschild', ic: 'SI', tr: { glare: 1 } } },
   { th: 'l', it: { n: 'Zwielichtmantel', ic: 'cwisp', tr: { dodge: 0.25 } } },
@@ -169,7 +170,8 @@ Object.assign(CHR, {
   aBF: { fac: '*', n: 'Blutgräfin', rk: 2, need: [], ic: 'ic-HE', fx: { spell: 'blood' } }
 });
 /* Gegenstände der Rezepte und alle Talismane als RELI/RS-Einträge anlegen */
-const talName = k => 'Talisman: ' + [...k].map(e => EL[e].n).join(' · ');
+/* jede Mischung hat einen eigenen Namen (14-names.js); der Sammelname bleibt nur als Notnagel */
+const talName = k => TALN[k] || 'Talisman: ' + [...k].map(e => EL[e].n).join(' · ');
 const sumStones = k => {
   const st = {};
   for (const e of k) for (const s in STONE[e]) st[s] = +((st[s] || 0) + STONE[e][s]).toFixed(1);
@@ -244,7 +246,8 @@ const RARESL = {
   r: ['glare', 'dodge', 'rg', 'mist', 'imm', 'gravity', 'deathB', 'mend'],
   b: ['sap', 'dread', 'pull', 'dispel']
 };
-const RARENM = { w: 'waffen', r: 'harnische', b: 'standarte', a: 'reliquie' };
+const RARENM = { w: 'waffen', r: 'harnische', b: 'standarte', a: 'reliquie' },
+  RAREG = { w: 'pl', r: 'pl', b: 'f', a: 'f' };
 /* fester Wert je Schlüssel (für die Wahl der Kraft) */
 const keyHash = k => [...k].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
 function rareRelic(k) {
@@ -254,7 +257,7 @@ function rareRelic(k) {
     tr = F.tr[keyHash(k) % F.tr.length],
     t = Object.keys(tr)[0],
     sl = Object.keys(RARESL).find(s => RARESL[s].includes(t)) || 'a';
-  return { e, tr, sl, n: F.p + RARENM[sl] };
+  return { e, tr, sl, n: F.p + RARENM[sl], g: RAREG[sl] };
 }
 (function () {
   for (const k of alcAll()) {
@@ -263,9 +266,12 @@ function rareRelic(k) {
     if (RR) {
       const id = 'ar' + k,
         st = sumStones(k),
-        rest = [...k].filter(x => x !== RR.e);
+        /* übrige Steine: alle außer einem Stein des Reliquien-Elements (ein zweiter gleicher zählt mit) */
+        rest = [...k];
+      rest.splice(rest.indexOf(RR.e), 1);
       RELI[id] = {
-        n: RR.n + (rest.length ? ' (' + rest.map(x => EL[x].n).join(', ') + ')' : ''),
+        /* die übrigen Steine geben Beiwort und Beinamen: „Glühende Donnerwaffen der Gezeiten“ */
+        n: nameMod(RR.n, RR.g, rest),
         ic: RR.e,
         c: EL[RR.e].c,
         d: itemTxt(st, RR.tr),

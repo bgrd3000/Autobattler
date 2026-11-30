@@ -7,6 +7,8 @@ function abilH(T, u) {
   if (u) eqList(u).forEach(([sl, r, q]) => L.push([SLI[sl] + ' ' + RELI[r].n, relDescQ(r, q)]));
   if ((T.meta || []).includes('recon') && !T.king)
     L.push(['Aufklärer', `darf beim Aufstellen ${SCOUT_Y} Schritt vor dem Streifen stehen (Vorfeld)`]);
+  if (KETTE.on && hasNCO(Object.keys(U).find(k => U[k] === T)))
+    L.push(['Unteroffizier', `gibt die Aura des Generals weiter, wenn es höchstens ${KETTE.r} Schritt neben dem General oder einem anderen Regiment mit Unteroffizier steht`]);
   if (TROSS.on) (T.meta || []).forEach(k => L.push(['Tross · ' + META[k].n, trossTxt(k)]));
   const desc = [T.dx, T.d].filter(Boolean).join(' ');
   if (ABS) return `<div class="abl kurz">${L.map(([n]) => `<b>${n}</b>`).join('') || '<span>—</span>'}</div>`;
@@ -17,16 +19,22 @@ const abT = () => `<span class="abt" data-a="abt" role="button">${ABS ? 'Detail 
 /* Fähigkeiten als Liste [Name, Erklärung]; die Beschreibung (B.d) steht getrennt davor */
 function abilList(B) {
   const r = [];
+  /* seltene Einheit: eigene Fähigkeit zuerst (Name und Text aus 18-rare.js) */
+  if (B.rare && B.ab) r.push(B.ab[0] + ': ' + B.ab[1]);
   if (B.par && !B.cre) r.push(`Kombi-Bonus: +${CMBB[B.tier] * 100} % LP, +1 Angriff`);
   if (B.rng) r.push(`Fernkampf: schießt bis ${B.rng * 10} weit, ${ammoB(B)} Schuss je Schlacht`);
   if (B.line)
     r.push(`Schuss: Kugel bis ${B.line * 10} weit, ignoriert Rüstung, ${ammoB(B)} Schuss je Schlacht`);
   if (B.pierce) r.push('Panzerbrechend: ignoriert Rüstung');
+  if (B.crit) r.push(`Kritischer Treffer: ${Math.round(B.crit * 100)} % Chance auf ${CRIT.x}-fachen Schaden (Nah- und Fernkampf)`);
   if (B.heal) r.push(`Heiler: heilt Verbündete um ${B.heal} LP je Stern, Reichweite ${(B.hr || 2) * 10}`);
   if (B.splash) r.push('Flächenschaden: halber Schaden an Gegnern dicht beim Ziel');
   if (B.aura) r.push(`Kampfaura: +${B.aura} Angriff für Verbündete im Umkreis von 12`);
   if (B.ward) r.push(`Schutzaura: +${B.ward} Rüstung für Verbündete im Umkreis von 12`);
-  if (B.br) r.push('Durchbruch: nach einem Sieg sofort der nächste Schlag');
+  if (B.br)
+    r.push(
+      `Durchbruch: vernichtet es im Nahkampf ein Regiment, ist es ${BRK.t} s lang ${BRK.spd * 100} % schneller und seine nächsten ${BRK.n} Nahkampfangriffe treffen ×${String(BRK.atk).replace('.', ',')}`
+    );
   if (B.th) r.push(`Dornen: wer es im Nahkampf trifft, erleidet ${B.th} Schaden`);
   if (B.rg) r.push(`Regeneration: heilt sich um ${B.rg} LP je Stern`);
   if (B.ls) r.push('Lebensraub: heilt sich um ⅓ des verursachten Schadens');
@@ -73,28 +81,10 @@ const abil = B =>
   [B.dx, B.d, ...abilList(B).map(([n, t]) => (t ? n + ': ' + t : n))].filter(Boolean).join(' · ') || '—';
 /* Pool unter dem Feld (Aufstellen): Reserve, Regimenter auf dem Feld, Charaktere, Gegenstände.
    Antippen und dann das Feld antippen – oder ziehen (am Handy kurz halten). Vom Feld zurück in den Pool ziehen = Reserve. */
-/* Feldzug einrichten (Einzelspiel): Heere, Völker, Schlachten */
+/* Spieloptionen in der Volkswahl (Einzelspiel): kurze Übersicht, ändern über ⚙ (47-setup.js) */
 function cfgHTML() {
-  const c = S.cfg || CFG0,
-    row = (lbl, a, vals, cur, f) =>
-      `<div class="cfgr"><span class="lbl">${lbl}</span>${vals
-        .map(
-          v =>
-            `<button class="fch${cur(v) ? ' on' : ''}" data-a="${a}" data-v="${v}">${f ? f(v) : v}</button>`
-        )
-        .join('')}</div>`;
-  return `<details class="cfg" open><summary>Feldzug einrichten <span>${c.n} Heere · ${c.nb} Schlachten · ${c.facs.length} Völker</span></summary>${row(
-    'Heere',
-    'cfgn',
-    [2, 3, 4, 5],
-    v => v === c.n
-  )}${row('Schlachten', 'cfgb', [4, 6, 8, 10, 12], v => v === c.nb)}${row(
-    'Völker',
-    'cfgf',
-    FK,
-    v => c.facs.includes(v),
-    v => FAC[v].n
-  )}<p class="hint2 one">Die KI-Heere kommen aus den gewählten Völkern; sind es weniger Völker als Heere, kommt ein Volk mehrfach vor.</p></details>`;
+  const c = S.cfg || CFG0;
+  return `<div class="cfg cfgs"><span><b>${esc(S.army)}</b> <span class="note">${c.n} Heere · ${c.nb} Schlachten · Gegner: ${seatSum(c)}</span></span><button class="btn sm" data-a="suOpen">⚙ Spieloptionen</button></div>`;
 }
 /* Befehlsleiste über der Karte beim Aufstellen: alles, was vor dem Kampf noch zu tun ist, ohne Scrollen.
    Knöpfe mit Klasse „todo“ leuchten, solange dort etwas offen ist. */
@@ -330,7 +320,7 @@ function chPanel() {
 }
 const urow = (u, click) => {
   const T = U[u.t];
-  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag">Stufe ${T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n} ${u.ch.lv}</span>` : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${click && S.fac === 'ba' ? `<p class="hint2">gefüttert ${u.f}/${3 * u.s}</p>` : ''}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${insTxt(u)}</span></${click ? 'button' : 'div'}>`;
+  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n} ${u.ch.lv}</span>` : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${click && S.fac === 'ba' ? `<p class="hint2">gefüttert ${u.f}/${3 * u.s}</p>` : ''}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${insTxt(u)}</span></${click ? 'button' : 'div'}>`;
 };
 function propBox(t, u, rest) {
   const P = U[t],
@@ -349,7 +339,8 @@ function evTxt(e) {
     tag =
       (e.flank ? ' · Flanke' : e.rear ? ' · Rücken' : '') +
       (e.amb ? ' · Hinterhalt' : '') +
-      (e.charge ? ' · Ansturm' : '');
+      (e.charge ? ' · Ansturm' : '') +
+      (e.crit ? ' · kritisch' : '');
   if (e.k === 'plan')
     return e.w === 'gen'
       ? `${who}: Der General ist gefallen – die letzten Befehle gelten weiter.`
@@ -357,6 +348,7 @@ function evTxt(e) {
   if (e.k === 'cmd') return `${who}: Der General gibt ${e.n} ${e.n === 1 ? 'Regiment' : 'Regimentern'} neue Befehle.`;
   if (e.k === 'flee') return `${who}: ${n} verliert den Mut und flieht!`;
   if (e.k === 'rally') return `${who}: ${n} sammelt sich wieder.`;
+  if (e.k === 'brk') return `${who}: ${n} bricht durch – schneller und mit Wucht für die nächsten Schläge.`;
   if (e.k === 'rewind') return `${who}: ${n} dreht die Zeit zurück.`;
   if (e.k === 'use') return `${who}: ${n} setzt ${e.nm || 'einen Trank'} ein.`;
   if (e.k === 'chfall') return `${who}: ${CHR[e.c] ? CHR[e.c].n : 'Held'} in ${n} ist gefallen.`;
@@ -387,6 +379,8 @@ function cmbHint(u) {
         )
           .map(e => `<span class="ci">+ ${EL[e].n}-Wesen → <b>${U[CREC[mix(u.el, e)]].n}</b></span>`)
           .join('')}</div>`;
+  if (isRareU(u.t))
+    return `<p class="cmb">Seltene Einheit: keine Kombination. Mehr Sterne durch Verschmelzen mit ${U[u.t].src.map(t => U[t].n).join(', ')} (gleiche Sterne).</p>`;
   const b0 = u.t,
     own = new Set(S.units.filter(o => o !== u).map(o => o.t)),
     l = Object.entries(COMBO)
@@ -406,7 +400,7 @@ function selCard(u, side) {
       !side && !isK(u) && S.phase === 'build'
         ? `<div class="uos">${ordUI(u).h}<small>${ordUI(u).d}</small></div>`
         : '';
-  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag">Stufe ${T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${statBlock(u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}, Stufe ${u.ch.lv}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}${insTxt(u)}
+  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${statBlock(u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}, Stufe ${u.ch.lv}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}${insTxt(u)}
 </div><div class="full">${ob}${side ? '' : cmbHint(u)}${ABS ? '' : `<p>${isK(u) ? 'Steht still.' : 'Bewegt sich frei mit seinem Tempo, sucht Furten, wenn das Wasser zu tief ist, und greift an, was in Reichweite kommt.'}${T.rng ? ' Weicht Nahkämpfern aus, solange er nachlädt.' : ''}${T.heal ? ` Heilt Verbündete im Umkreis von ${(T.hr || 2) * 10}.` : ''}</p>`}</div></div>`;
 }
 /* Pick-Erklärung: alle Einheiten, Wesen, Charaktere und Gegenstände, die dieser Stein ermöglicht – ✓ = Partner liegt schon im Lager */
@@ -428,7 +422,10 @@ function pkShort(it) {
       t = m[2] ? `<i>${m[3]}</i>` : `${ut ? rtypSVG(roleOf({ t: ut })) : ''}${m[3]}`;
     return m[1] ? `<b>${t} ✓</b>` : t;
   });
-  return `<span class="pks">${un.length ? `<span class="pku">${un.map(x => `<span class="pun">${x}</span>`).join('')}</span>` : ''}${[
+  /* höchstens PKMAX Namen, der Rest als „+n weitere“ – so bleiben alle Karten gleich hoch (alles unter „ⓘ mehr“) */
+  const PKMAX = 3,
+    cut = un.length > PKMAX + 1 ? un.slice(0, PKMAX).concat(`<em>+${un.length - PKMAX} weitere</em>`) : un;
+  return `<span class="pks">${un.length ? `<span class="pku">${cut.map(x => `<span class="pun">${x}</span>`).join('')}</span>` : ''}${[
     n ? '' : 'keine Einheit',
     sb,
     stQ(it) > 1 ? `Güte ${stQ(it)}` : ''
@@ -660,15 +657,10 @@ function actButtons(B, su) {
           `<p class="prev">→ ${prevBuild(r0.t, qOf(s0, s1))}</p>`
         );
       }
-      if (!r0.t && !canRefine(s0, s1)) b.push(btn('x', 'Kein Rezept für diese beiden', true));
-      if (canRefine(s0, s1))
-        b.push(
-          btn(
-            'refine',
-            `Veredeln → ${stName({ k: s0.k, q: Math.min(9, stQ(s0) + stQ(s1)) })} (Güte ${Math.min(9, stQ(s0) + stQ(s1))})`
-          ),
-          `<p class="prev">${stName(s0)} (${stQ(s0)}) + ${stName(s1)} (${stQ(s1)}) → ein Stein Güte ${Math.min(9, stQ(s0) + stQ(s1))}. In einer Einheit zählt jede Güte über 1 als Gütepunkt (+8 % LP je Punkt, je 2 Punkte +1 Angriff, ab 4 +1 Rüstung).</p>`
-        );
+      if (!r0.t) b.push(btn('x', 'Kein Rezept für diese beiden', true));
+      /* Veredeln geht seit 0.18 in der Alchemie: drei gleiche Steine → einer eine Güte besser (19-refine.js) */
+      if (s0.k === s1.k && stQ(s0) === stQ(s1) && refinable(s0))
+        b.push(`<p class="prev">Drei gleiche ${stName(s0)} lassen sich im Reiter „Alchemie“ zu ${alcNm(refineOut(s0))} veredeln.</p>`);
     }
     if (S.selS.length === 1 && S.selU.length === 1) {
       const u = gu(S.selU[0]);
@@ -687,10 +679,10 @@ function actButtons(B, su) {
     }
     if (S.selU.length === 2 && !S.selS.length) {
       const [a, c] = S.selU.map(gu);
-      if (a.t === c.t && !isK(a) && a.s === c.s && a.s < 3)
+      if (canMerge(a, c))
         b.push(
-          btn('mergeA', `Verschmelzen → ${'★'.repeat(a.s + 1)}`),
-          `<p class="prev">→ ${prevMerge(a)}</p>`
+          btn('mergeA', `Verschmelzen → ${a.t !== c.t ? U[mergeT(a, c)].n + ' ' : ''}${'★'.repeat(a.s + 1)}`),
+          `<p class="prev">→ ${prevMerge(isRareU(c.t) ? c : a)}</p>`
         );
       const k = comboOf(a, c);
       if (k) {
@@ -698,7 +690,7 @@ function actButtons(B, su) {
           btn('combineA', `Kombinieren → ${U[k].n} ${'★'.repeat(Math.min(a.s, c.s))}`),
           `<p class="prev">→ ${prevComb(a, c, k)}. Eigene Fähigkeit: ${ownAb(k)}</p>`
         );
-      } else if (a.t !== c.t) b.push(btn('x', 'Keine Kombination', true));
+      } else if (a.t !== c.t && !canMerge(a, c)) b.push(btn('x', 'Keine Kombination', true));
     }
     if (S.selU.length === 1 && !S.selS.length && S.step !== 'deploy') {
       const u = gu(S.selU[0]);
@@ -766,7 +758,7 @@ function renderActs(b, su) {
     ot = b
       .filter(x => !nv.includes(x))
       .map(x =>
-        /data-a="(build|enchA|equipA|feedA|mergeA|combineA|refine|recruit|promote|equipC)"/.test(x)
+        /data-a="(build|enchA|equipA|feedA|mergeA|combineA|recruit|promote|equipC)"/.test(x)
           ? x.replace('class="btn ', 'class="btn pri ')
           : x
       );
@@ -866,7 +858,7 @@ function armyPairs() {
       const a = us[i],
         c = us[j];
       if (isK(a) || isK(c)) continue;
-      if (a.t === c.t && a.s === c.s && a.s < 3) prs.push({ k: 'm', a, c, res: a.t, s: a.s + 1 });
+      if (canMerge(a, c)) prs.push({ k: 'm', a, c, res: mergeT(a, c), s: a.s + 1 });
       const r = comboOf(a, c);
       if (r) prs.push({ k: 'c', a, c, res: r, s: Math.min(a.s, c.s) });
     }
@@ -920,7 +912,7 @@ function buildOpts(B, prs) {
       if (seen.has(key)) return;
       seen.add(key);
       op.push(
-        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}">${oiT(p.res)}<span>${p.k === 'c' && MP.has(p.res) ? '🔖 ' : ''}${p.k === 'm' ? 'Verschmelzen' : 'Kombinieren'}: ${U[p.res].n} ${'★'.repeat(p.s)}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n} + ${U[p.c.t].n}</em>` : ''}<em class="pv">→ ${p.k === 'm' ? prevMerge(p.a) : prevComb(p.a, p.c, p.res)}</em></span></button>`
+        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}">${oiT(p.res)}<span>${p.k === 'c' && MP.has(p.res) ? '🔖 ' : ''}${p.k === 'm' ? 'Verschmelzen' : 'Kombinieren'}: ${U[p.res].n} ${'★'.repeat(p.s)}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n} + ${U[p.c.t].n}</em>` : ''}<em class="pv">→ ${p.k === 'm' ? prevMerge(isRareU(p.c.t) ? p.c : p.a) : prevComb(p.a, p.c, p.res)}</em></span></button>`
       );
     });
   }
@@ -1065,7 +1057,7 @@ function rankHTML() {
         .join('') + (S.duelRest ? `<p class="note">${S.duelRest} hat ausgesetzt.</p>` : '');
   return `<h3 class="sbh">Rangliste</h3><table class="rept rank"><tr><th>#</th><th>Heer</th><th>S</th><th>N</th><th>Pkt</th></tr>${L.map(
     (x, i) =>
-      `<tr${x.n ? '' : ' class="me"'}><td>${i + 1}</td><td>${x.n || '<b>Du</b>'} <small>${x.f ? FAC[x.f].n : ''}</small></td><td>${x.t.w}</td><td>${x.t.l}</td><td><b>${rankPts(x.t)}</b></td></tr>`
+      `<tr${x.n ? '' : ' class="me"'}><td>${i + 1}</td><td>${x.n || `<b>${esc(S.army || 'Du')}</b>`} <small>${x.f ? FAC[x.f].n : ''}</small></td><td>${x.t.w}</td><td>${x.t.l}</td><td><b>${rankPts(x.t)}</b></td></tr>`
   ).join(
     ''
   )}</table>${du}<p class="note">Sieg 3 Punkte. Wer nach ${NB()} Schlachten vorn liegt, gewinnt den Feldzug.</p>`;
@@ -1134,8 +1126,9 @@ const tagsHTML = tags => tags.map(x => `<span class="mtag" style="--eb:${elBg(x.
 /* Reiter „Alchemie“ (für alle Völker gleich): 1–3 Element-Steine wählen und kombinieren.
    Was entsteht – Wesen, Charakter oder Gegenstand –, zeigt sich erst danach. */
 function enchPanel() {
-  /* Element-Steine und (seit 0.15) Kristall, Arkan, Kräuter, Silber, Stein */
-  const okA = st => st && st.type === 'st' && (RES[st.k].el || isGearRes(st)),
+  /* Element-Steine und (seit 0.15) Kristall, Arkan, Kräuter, Silber, Stein; andere Rohstoffe nur, wenn drei gleiche
+     zum Veredeln da sind (0.18, 19-refine.js) */
+  const okA = st => alcOk(st) || refinable(st),
     el = S.stash.map((s, i) => ({ s, i })).filter(x => okA(x.s));
   S.alc = (S.alc || []).filter(i => okA(S.stash[i]));
   const n = S.alc.length,
@@ -1146,7 +1139,7 @@ function enchPanel() {
         const i = S.alc[j],
           st = i != null && S.stash[i];
         return st
-          ? `<button class="eslot on" data-a="alcPick" data-v="${i}" title="herausnehmen"><span class="esock">${stone(st)}</span><small>${RES[st.k].el ? RES[st.k].n : stNameQ(st)}</small></button>`
+          ? `<button class="eslot on" data-a="alcPick" data-v="${i}" title="herausnehmen"><span class="esock">${stone(st)}</span><small>${alcNm(st)}</small></button>`
           : `<span class="eslot"><span class="esock"></span><small>leer</small></span>`;
       })
       .join(''),
@@ -1154,9 +1147,13 @@ function enchPanel() {
       .filter(x => !S.alc.includes(x.i))
       .map(
         x =>
-          `<button class="echip${isRare(x.s) ? ' rare' : ''}" data-a="alcPick" data-v="${x.i}"${n >= ALCMAX ? ' disabled' : ''}>${stone(x.s)}${RES[x.s.k].el ? RES[x.s.k].n : stNameQ(x.s)}</button>`
+          `<button class="echip${isRare(x.s) || (RES[x.s.k].el && stQ(x.s) > 1) ? ' rare' : ''}" data-a="alcPick" data-v="${x.i}"${n >= ALCMAX ? ' disabled' : ''}>${stone(x.s)}${alcNm(x.s)}</button>`
       )
       .join('');
+  /* Kombinieren nur mit Element-Steinen/Ausrüstungs-Rohstoffen; Veredeln bei drei gleichen Steinen */
+  const sel = S.alc.map(i => S.stash[i]),
+    refOk = canRefine3(sel),
+    cmbOk = n > 0 && sel.every(alcOk) && !refOk; /* drei gleiche werden immer veredelt */
   const its = S.units
     .filter(u => eqList(u).length)
     .map(
@@ -1167,7 +1164,7 @@ function enchPanel() {
   return (
     `<h3>Alchemie</h3><p class="note">Setze ein bis drei Steine in die Fassungen und kombiniere sie: Element-Steine, aber auch Kristall, Arkan, Kräuter, Silber und Stein – die ergeben Ausrüstung. Was entsteht, zeigt erst der Versuch; das Rezeptbuch merkt es sich.</p><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
     (el.length || S.alcOut
-      ? `<div class="eslots">${slots}</div><div class="cbt"><button class="btn pri" data-a="alcCombine"${n ? '' : ' disabled'}>Kombinieren</button></div>${alcOutHTML()}${chips ? `<div class="echips">${chips}</div>` : ''}`
+      ? `<div class="eslots">${slots}</div><div class="cbt">${refOk ? `<button class="btn pri" data-a="alcRefine">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="alcCombine"${cmbOk ? '' : ' disabled'}>Kombinieren</button>`}</div>${alcOutHTML()}${chips ? `<div class="echips">${chips}</div>` : ''}`
       : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (✦, goldener Ring) etwa einmal je vier bis fünf Drafts.</p>') +
     `<h3>Ausgerüstet</h3>` +
     (its || '<p class="note">Noch kein Regiment trägt einen Gegenstand aus der Alchemie.</p>')
@@ -1187,21 +1184,27 @@ function alcOutHTML() {
     if (!u) return '';
     ic = tokSVG(u.t, 0, u.s, u.ench || u.el);
     nm = U[u.t].n;
-    kd = 'Elementarwesen · steht jetzt in deinem Heer';
+    kd = rarTag(O.q) + ' Elementarwesen · steht jetzt in deinem Heer';
     body = statBlock(u, true) + abilH(U[u.t], u);
   } else if (O.type === 'ch') {
     const ch = allCh().find(x => x.id === O.cid);
     if (!ch) return '';
     ic = chSVG(ch.c);
     nm = CHR[ch.c].n;
-    kd = 'Charakter · im Reiter „Charaktere“ einem Regiment zuweisen';
+    kd = rarTag(O.q) + ' Charakter · im Reiter „Charaktere“ einem Regiment zuweisen';
     body = `<p>${chTxt(ch)}</p>`;
+  } else if (O.type === 'st') {
+    const st = { type: 'st', k: O.k, q: O.q };
+    ic = gemSVG(st);
+    nm = alcNm(st);
+    kd = `veredelt · Güte ${O.q} · liegt im Lager`;
+    body = `<p>${refineTxt(st)}</p>`;
   } else {
     const R = RELI[O.r];
     if (!R) return '';
-    ic = relSVG(R.ic, R.c, O.r);
+    ic = relSVG(R.ic, R.c, O.r, O.q);
     nm = R.n;
-    kd = `${SLI[slotOf(O.r)]} ${SLN[slotOf(O.r)]}${O.q > 2 ? ' · Güte ' + O.q : ''} · im Reiter „Ausrüsten“ anlegen`;
+    kd = `${rarTag(O.q)} ${SLI[slotOf(O.r)]} ${SLN[slotOf(O.r)]} · im Reiter „Ausrüsten“ anlegen`;
     body = `<p>${relDescQ(O.r, O.q)}</p>`;
   }
   return `<div class="eout">${O.isNew ? '<span class="enew">Neu im Rezeptbuch</span>' : ''}<div class="eosrc">${src}<i>→</i></div><div class="eoh"><span class="ti">${ic}</span><div><strong>${nm}</strong><small>${kd}</small></div></div>${body}</div>`;
@@ -1221,14 +1224,14 @@ function gearPanel() {
         k = key(o) + ':' + sl,
         tg = selSl === sl ? ' tgt' : '';
       return e && RELI[e.r]
-        ? `<div class="gslot on${tg}" data-a="gOn" data-v="${k}" data-gt="${k}" data-dragr="${k}" style="--eb:${RELI[e.r].c}"><i>${SLI[sl]}</i><span><b>${RELI[e.r].n}</b><small>${relDescQ(e.r, e.q)}</small></span><button class="gx" data-a="gOff" data-v="${k}" aria-label="ablegen">✕</button></div>`
+        ? `<div class="gslot on${tg}" data-a="gOn" data-v="${k}" data-gt="${k}" data-dragr="${k}" style="--eb:${RELI[e.r].c}"><i>${SLI[sl]}</i><span><b>${RELI[e.r].n} ${rarTag(e.q)}</b><small>${relDescQ(e.r, e.q)}</small></span><button class="gx" data-a="gOff" data-v="${k}" aria-label="ablegen">✕</button></div>`
         : `<div class="gslot${tg}" data-a="gOn" data-v="${k}" data-gt="${k}"><i>${SLI[sl]}</i><span class="gsn">${SLN[sl]}</span></div>`;
     },
     us = S.units
       .filter(u => !isK(u))
       .map(
         u =>
-          `<div class="grow2"><div class="grh"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><strong>${uname(u.t, u.el)}${u.s > 1 ? ' ' + '★'.repeat(u.s) : ''}</strong>${u.ch ? `<small class="gch">mit ${CHR[u.ch.c].n}</small>` : ''}</div><div class="gslots">${SLU.map(sl => slot(u, sl)).join('')}</div></div>`
+          `<div class="grow2"><div class="grh"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><strong>${uname(u.t, u.el)}${u.s > 1 ? ' ' + '★'.repeat(u.s) : ''}</strong>${u.ch ? `<small class="gch">mit ${CHR[u.ch.c].n}</small>` : ''}</div><div class="gslots">${slotsOf(u).map(sl => slot(u, sl)).join('')}</div></div>`
       )
       .join(''),
     chs = allCh()
@@ -1246,7 +1249,7 @@ function gearPanel() {
           ? `<h5>${SLI[sl]} ${SLN[sl]}</h5>` +
               L.map(
                 ([st, i]) =>
-                  `<button class="gitem${selIt && S.selS[0] === i ? ' sel' : ''}" data-a="fitem" data-v="${i}" data-dragi="${i}"><span class="ti">${itemSVG(st)}</span><span class="gm"><strong>${RELI[st.r].n}${(st.q || 2) > 3 ? ' <em class="gq">Güte ' + st.q + '</em>' : ''}</strong><small>${relDescQ(st.r, st.q)}</small></span></button>`
+                  `<button class="gitem${selIt && S.selS[0] === i ? ' sel' : ''}" data-a="fitem" data-v="${i}" data-dragi="${i}"><span class="ti">${itemSVG(st)}</span><span class="gm"><strong>${RELI[st.r].n} ${rarTag(st.q)}</strong><small>${relDescQ(st.r, st.q)}</small></span></button>`
               ).join('')
           : '';
       })

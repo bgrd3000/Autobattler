@@ -82,7 +82,7 @@ click('restart');click('fac','zw');click('autoD');
 // Ohne Rezept bleibt es schlicht: kein Aufsummieren gleicher Rohstoffe, eine Güte niedriger
 {const S3=k=>({type:'st',k,q:1}),mkG=ks=>{const st=[];const r=gearMake(ks.map(S3),st);return {r,id:st[0].r,q:st[0].q}};
  const a=mkG(['a','a','a']),b=mkG(['A','a','u']);
- chk(RELI[a.id].n==='Arkanamulett'&&RS[a.id].atk===1&&a.q===3,'Arkan ×3: Arkanamulett +1 Angriff, Güte 3 (nicht +3, nicht Güte 4)');
+ chk(RELI[a.id].n==='Arkanauge'&&RS[a.id].atk===1&&a.q===3,'Arkan ×3: Arkanauge +1 Angriff, Güte 3 (nicht +3, nicht Güte 4)');
  chk(RELI[b.id].n==='Blutstein'&&b.q===5&&RS[b.id].atk*rqF(b.q)>RS[a.id].atk*rqF(a.q),'Blutstein (Rezept mit seltenem Stein) ist stärker als das Arkanamulett');
  const t=mkG(['t','t','t']),kr=mkG(['u','u','u']);
  chk(RS[t.id].arm===2&&RELI[kr.id].use.v===20,'Stein ×3: +2 Rüstung; Kraut ×3: Trank heilt 20 %');
@@ -101,5 +101,5 @@ click('restart');click('fac','zw');click('autoD');
  chk(alcbKey([S3('F'),S3('F'),S3('B')])==='effb'&&alcbKey([S3('a'),S3('F'),S3('k')])==='g'+gearKey('f21'),'Rezeptbuch: Schlüssel für Element- und Ausrüstungs-Mischung');
  const e1=alcbEntry('effb'),e2=alcbEntry('g222'),e3=alcbEntry('efff'),T=alcbTotals();
  chk(e1.n==='Flammenpeitschen'&&e1.rec&&e1.sec==='Waffe'&&alcbIng('effb')==='Feuer + Feuer + Luft','Rezeptbuch: Eintrag mit Zutaten');
- chk(e2.n==='Arkanamulett'&&!e2.rec&&e2.sec==='Ohne Rezept'&&e3.sec==='Wesen','Rezeptbuch: ohne Rezept und Wesen eingeordnet');
+ chk(e2.n==='Arkanauge'&&!e2.rec&&e2.sec==='Ohne Rezept'&&e3.sec==='Wesen','Rezeptbuch: ohne Rezept und Wesen eingeordnet');
  chk(Object.values(T).reduce((a,b)=>a+b,0)===Object.keys(ALC).length+Object.keys(GALC).length,'Rezeptbuch: Zähler = alle Rezepte ('+Object.keys(ALC).length+' + '+Object.keys(GALC).length+')');}

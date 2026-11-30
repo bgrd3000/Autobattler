@@ -3,7 +3,7 @@
    mit GF_N Bildern gemalt (Canvas 2D) und als Textur mit Einzelbildern geteilt:
      0 Stehen · 1/2 Gehen (Schritt links/rechts) · 3 Ausholen · 4 Zuschlagen/Stoßen · 5 Schießen · 6 Gefallen
    Seite = Farbe der Kleidung (Spieler dunkelrot, Gegner hell), Volk = Haut, Kopf, Rüstung, Schild, Reittier.
-   Schatten ist eingemalt (rund, dreht ohne Fehler mit). Dünne schwarze Kontur.
+   Schatten folgt dem Umriss der Figur (weich, ohne Kontur, liegt unter ihr). Dünne schwarze Kontur.
    Genutzt von 48-gfx-units (gfFrames). Ohne DOM-Zugriff beim Laden. */
 const GF_PX = 128, /* Kantenlänge eines Bildes; der Körper (Durchmesser) nimmt 1/2.4 davon ein */
   GF_SPAN = 2.4,
@@ -17,7 +17,7 @@ const GF_SIDE = [
 ];
 const GF_FAC = {
   ba: { sk: '#c99470', hr: '#5e3418', mt: '#6f6a64', fur: '#7a5634', wood: '#7b5530', horse: '#6b4428' },
-  de: { sk: '#cfc6dc', hr: '#ece8f2', mt: '#b8903f', fur: '#2c2034', wood: '#3a2c2a', horse: '#1d1a20', crest: '#3a1840' },
+  de: { sk: '#cfc6dc', hr: '#ece8f2', mt: '#b8903f', fur: '#2c2034', wood: '#3a2c2a', horse: '#5a3424', crest: '#3a1840' },
   zw: { sk: '#d6a272', hr: '#7a4a24', mt: '#9aa1a8', fur: '#8a6a3a', wood: '#8a5a2a', horse: '#b08a52', hat: '#cfae62' },
   or: { sk: '#6f8f3c', hr: '#2e2a22', mt: '#7f868e', fur: '#4e3e2a', wood: '#5a4028', horse: '#4a3a2e' },
   he: { sk: '#f0d4b4', hr: '#e6cc84', mt: '#c9ced6', fur: '#efe6d2', wood: '#6a4a2c', horse: '#e4e0d8', plume: '#f2c64c' },
@@ -80,22 +80,6 @@ function gfLight(g, r) {
   g.fillRect(-GF_PX, -GF_PX, GF_PX * 2, GF_PX * 2);
   g.restore();
 }
-function gfShadow(g, rx, ry, dy = 0) {
-  const sg = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-  sg.addColorStop(0, 'rgba(0,0,0,.42)');
-  sg.addColorStop(0.65, 'rgba(0,0,0,.2)');
-  sg.addColorStop(1, 'rgba(0,0,0,0)');
-  g.save();
-  g.translate(0, dy);
-  g.scale(rx, ry);
-  g.fillStyle = sg;
-  g.beginPath();
-  g.arc(0, 0, 1, 0, Math.PI * 2);
-  g.fill();
-  g.restore();
-}
-
-/* ---------- Waffen (in der Hand, Spitze nach vorn/oben) ---------- */
 const GF_THRUST = { spear: 1, sspear: 1, pike: 1, lance: 1 },
   GF_SWING = { sword: 1, shield: 1, axe: 1, hammer: 1, '': 1, torch: 1, banner: 0 };
 /* Haltung je Bild: [Drehung um die Hand, Versatz nach vorn] */
@@ -362,18 +346,18 @@ function gfQuad(g, r, s, fr, kind) {
     S = GF_SIDE[s.side],
     walk = fr === 1 ? 1 : fr === 2 ? -1 : 0,
     T = {
-      horse: { col: P.horse, bw: 0.52, bl: 1.15, nk: 0.5, hd: 0.26 },
+      horse: { col: s.hc || P.horse, bw: 0.6, bl: 1.4, nk: 0.6, hd: 0.3 },
       hound: { col: s.fc === 'or' ? '#5a3a2a' : '#7a6a58', bw: 0.42, bl: 0.95, nk: 0.32, hd: 0.26 },
       bear: { col: s.fc === 'zw' ? '#d88a30' : '#4e3626', bw: 0.72, bl: 1.05, nk: 0.15, hd: 0.36 },
       tiger: { col: '#d88a30', bw: 0.56, bl: 1.15, nk: 0.2, hd: 0.3 },
-      boar: { col: '#5a4434', bw: 0.74, bl: 1.05, nk: 0.08, hd: 0.42 },
+      boar: { col: '#5a4434', bw: 0.84, bl: 1.05, nk: 0.08, hd: 0.42 },
       wolf: { col: '#6e6a66', bw: 0.46, bl: 1.05, nk: 0.28, hd: 0.28 }
     }[kind],
     c = T.col;
   for (const [x, y, k] of [[-1, -0.62, 1], [1, -0.62, -1], [-1, 0.6, -1], [1, 0.6, 1]])
     gfEll(g, x * T.bw * 0.78 * r, (y * T.bl + k * walk * 0.22) * r, 0.14 * r, 0.24 * r, gfMix(c, 0.6), 0, 1.2);
   /* Schweif */
-  gfStick(g, 0, T.bl * 0.9 * r, walk * 0.12 * r, (T.bl + 0.45) * r, r * (kind === 'horse' ? 0.2 : 0.1), gfMix(c, 0.7));
+  gfStick(g, 0, T.bl * 0.9 * r, walk * 0.12 * r, (T.bl + (kind === 'horse' ? 0.35 : 0.45)) * r, r * (kind === 'horse' ? 0.2 : 0.1), gfMix(c, 0.7));
   gfEll(g, 0, 0, T.bw * r, T.bl * r, c);
   /* Schabracke bei Rittern */
   if (s.ride) {
@@ -407,12 +391,13 @@ function gfQuad(g, r, s, fr, kind) {
 function gfChariot(g, r, s, fr) {
   const P = GF_FAC[s.fc] || GF_FAC[''],
     S = GF_SIDE[s.side];
+  g.translate(0, 0.25 * r);
   g.save();
   g.translate(0, -0.55 * r);
   for (const k of [-1, 1]) {
     g.save();
-    g.translate(k * 0.42 * r, 0);
-    g.scale(0.62, 0.62);
+    g.translate(k * 0.62 * r, 0);
+    g.scale(GF_BIG.chh, GF_BIG.chh);
     gfQuad(g, r, { ...s, ride: false }, fr, 'horse');
     g.restore();
   }
@@ -423,7 +408,7 @@ function gfChariot(g, r, s, fr) {
   gfStick(g, -0.5 * r, 0.6 * r, 0.5 * r, 0.6 * r, r * 0.08, S.tr);
   g.save();
   g.translate(0, 0.95 * r);
-  g.scale(0.62, 0.62);
+  g.scale(GF_RIDE.r / GF_BIG.ch, GF_RIDE.r / GF_BIG.ch);
   gfMan(g, r, { ...s, heavy: false }, fr === 1 || fr === 2 ? 0 : fr);
   g.restore();
 }
@@ -432,20 +417,20 @@ function gfCentaur(g, r, s, fr) {
   const c = '#7a5a3e',
     walk = fr === 1 ? 1 : fr === 2 ? -1 : 0;
   for (const [x, y, k] of [[-1, -0.55, 1], [1, -0.55, -1], [-1, 0.6, -1], [1, 0.6, 1]])
-    gfEll(g, x * 0.4 * r, (y * 1.05 + k * walk * 0.22) * r, 0.14 * r, 0.24 * r, gfMix(c, 0.6), 0, 1.2);
-  gfStick(g, 0, 0.95 * r, walk * 0.12 * r, 1.5 * r, r * 0.2, gfMix(c, 0.45));
-  gfEll(g, 0, 0.1 * r, 0.5 * r, 1.05 * r, c);
-  gfEll(g, 0, 0.25 * r, 0.42 * r, 0.45 * r, GF_SIDE[s.side].cl);
+    gfEll(g, x * 0.5 * r, (y * 1.3 + 0.1 + k * walk * 0.22) * r, 0.14 * r, 0.24 * r, gfMix(c, 0.6), 0, 1.2);
+  gfStick(g, 0, 1.25 * r, walk * 0.12 * r, 1.8 * r, r * 0.2, gfMix(c, 0.45));
+  gfEll(g, 0, 0.2 * r, 0.6 * r, 1.35 * r, c);
+  gfEll(g, 0, 0.25 * r, 0.54 * r, 0.45 * r, GF_SIDE[s.side].cl);
   g.save();
   g.translate(0, -0.75 * r);
-  g.scale(0.8, 0.8);
+  g.scale(GF_RIDE.r / GF_BIG.cen, GF_RIDE.r / GF_BIG.cen);
   gfMan(g, r, { ...s, heavy: false }, fr === 1 || fr === 2 ? 0 : fr);
   g.restore();
 }
 /* Flieger: Schwingen im Schlag (Bild 1/2), Leib, Reiter wenn bewaffnet */
 function gfFly(g, r, s, fr) {
   const c = s.fc === 'de' ? '#e6e2ee' : '#8a6a4a',
-    up = fr === 1 ? 0.75 : fr === 2 ? 1.12 : 1;
+    up = (fr === 1 ? 0.75 : fr === 2 ? 1.12 : 1) * GF_BIG.flw;
   for (const k of [-1, 1])
     gfPoly(
       g,
@@ -460,10 +445,29 @@ function gfFly(g, r, s, fr) {
   gfStick(g, -0.4 * r, 0.05 * r, 0.4 * r, 0.05 * r, r * 0.07, GF_SIDE[s.side].tr);
   if (s.w) {
     g.save();
-    g.scale(0.72, 0.72);
+    g.scale(GF_RIDE.r / GF_BIG.fly, GF_RIDE.r / GF_BIG.fly);
     gfMan(g, r, { ...s, heavy: false }, fr === 1 || fr === 2 ? 0 : fr);
     g.restore();
   }
+}
+/* Pegasus: Reitpferd mit Schwingen an den Schultern (Bild 1/2 Flügelschlag), Reiter wie bei der Reiterei */
+function gfPegasus(g, r, s, fr) {
+  const up = fr === 1 ? 0.78 : fr === 2 ? 1.1 : 1,
+    W = GF_PEG.wg * up,
+    c = gfMix(GF_PEG.col, 0.95),
+    y0 = -0.75 * r;
+  g.save();
+  g.scale(GF_PEG.m, GF_PEG.m);
+  g.translate(0, GF_RIDE.dy * r);
+  for (const k of [-1, 1]) {
+    gfPoly(g, [[k * 0.3 * r, y0 - 0.25 * r], [k * W * 0.55 * r, y0 - 0.55 * r], [k * W * r, y0 - 0.35 * r], [k * W * 0.92 * r, y0 + 0.15 * r], [k * W * 0.6 * r, y0 + 0.55 * r], [k * 0.3 * r, y0 + 0.5 * r]], c);
+    for (const q of [0.45, 0.7]) gfStick(g, k * W * q * r, y0 - 0.3 * r, k * W * (q + 0.08) * r, y0 + 0.35 * r, r * 0.04, gfMix(c, 0.8));
+  }
+  gfQuad(g, r, { ...s, ride: true, hc: GF_PEG.col }, fr === 1 || fr === 2 ? 0 : fr, 'horse');
+  g.translate(0, 0.28 * r);
+  g.scale(GF_PEG.r / GF_PEG.m, GF_PEG.r / GF_PEG.m);
+  gfMan(g, r, { ...s, heavy: false }, fr === 1 || fr === 2 ? 0 : fr);
+  g.restore();
 }
 /* Geschütze: Kanone, Schleuder/Raketen (Rahmen mit Wurfarm), Skorpion (Bogen) */
 function gfEngine(g, r, s, fr) {
@@ -513,7 +517,15 @@ function gfGiant(g, r, s, fr) {
   gfMan(g, r, { ...s, w: s.w || 'hammer', heavy: false }, fr);
 }
 
-/* Ein Bild malen; fr 6 = gefallen (liegend, dunkler, ohne Schatten) */
+/* Reiterei: Maßstab des Reittiers und des Reiters im Bild */
+const GF_RIDE = { m: 0.96, r: 0.53, dy: 0.42 };
+/* Pegasus: Feldgröße folgt seinem weiteren Abstand (SPU in 11-units), darum kleinere Maßstäbe im Bild – auf dem Feld so groß
+   wie ein Reitpferd (GF_RIDE), dazu Schwingen; wg = halbe Spannweite im Maßstab des Pferdes */
+const GF_PEG = { m: 0.55, r: 0.3, wg: 3.1, col: '#ece8f2' };
+/* Maßstab im Bild je Körper: Streitwagen (Gespann ch, Pferde chh), Kentaur, Flieger (Leib fly, Spannweite flw), Tiere je Art.
+   Menschen auf Wagen, Kentaur und Flieger sind so groß wie Reiter (GF_RIDE.r). */
+const GF_BIG = { ch: 0.86, chh: 0.9, cen: 0.86, fly: 0.9, flw: 0.75, beast: { bear: 1, tiger: 1, hound: 0.86, wolf: 0.9 } };
+/* Ein Bild malen (ohne Schatten, der kommt in gfShade dazu); fr 6 = gefallen (liegend, dunkler) */
 function gfPaint(g, s, fr) {
   const S = GF_PX / GF_SPAN,
     r = S / 2;
@@ -524,30 +536,41 @@ function gfPaint(g, s, fr) {
   if (dead) {
     g.rotate(1.35);
     g.scale(1, 0.8);
-  } else {
-    const big = s.b === 'cav' || s.b === 'beast' || s.b === 'fly' || s.b === 'cata' || s.b === 'cannon' || s.b === 'balli';
-    gfShadow(g, r * (big ? 1.25 : 1.05), r * (big ? 1.5 : 0.95), big ? 0.15 * r : 0.1 * r);
   }
   g.save();
   switch (s.b) {
     case 'cav':
-      g.scale(0.66, 0.66);
-      if (s.mount === 'chariot') gfChariot(g, r, s, f);
-      else if (s.mount === 'centaur') gfCentaur(g, r, s, f);
-      else {
+      if (s.mount === 'chariot') {
+        g.scale(GF_BIG.ch, GF_BIG.ch);
+        gfChariot(g, r, s, f);
+      } else if (s.mount === 'centaur') {
+        g.scale(GF_BIG.cen, GF_BIG.cen);
+        gfCentaur(g, r, s, f);
+      } else {
+        /* Reittier deutlich größer als ein Mann (GF_RIDE.m), der Reiter bleibt etwa so groß wie Fußvolk (GF_RIDE.r) */
+        g.scale(GF_RIDE.m, GF_RIDE.m);
+        /* langes Pferd: etwas nach hinten, damit Kopf und Schweif ins Bild passen */
+        if (s.mount === 'horse') g.translate(0, GF_RIDE.dy * r);
         gfQuad(g, r, { ...s, ride: true }, f, s.mount);
-        /* Reiter etwas kleiner und weiter hinten, damit Kopf und Hals des Reittiers sichtbar bleiben */
+        /* Reiter etwas weiter hinten, damit Kopf und Hals des Reittiers sichtbar bleiben */
         g.translate(0, 0.28 * r);
-        g.scale(0.8, 0.8);
+        g.scale(GF_RIDE.r / GF_RIDE.m, GF_RIDE.r / GF_RIDE.m);
         gfMan(g, r, { ...s, heavy: s.heavy || s.fc === 'or' }, f === 1 || f === 2 ? 0 : f);
       }
       break;
-    case 'beast':
-      g.scale(0.72, 0.72);
-      gfQuad(g, r, s, f, /bear/.test(s.sym) ? (s.u === 'zTI' ? 'tiger' : 'bear') : 'hound');
+    case 'beast': {
+      const k = /bear/.test(s.sym) ? (s.u === 'zTI' ? 'tiger' : 'bear') : 'hound',
+        m = GF_BIG.beast[k];
+      g.scale(m, m);
+      gfQuad(g, r, s, f, k);
       break;
+    }
     case 'fly':
-      g.scale(0.62, 0.62);
+      if (s.mount === 'pegasus') {
+        gfPegasus(g, r, s, f);
+        break;
+      }
+      g.scale(GF_BIG.fly, GF_BIG.fly);
       gfFly(g, r, s, f);
       break;
     case 'cannon':
@@ -588,7 +611,7 @@ function gfFrames(t, side) {
     w = b === 'cannon' || b === 'cata' || b === 'balli' ? '' : wpnOf(t),
     fc = u.cre ? '' : u.fac || '',
     sym = String(u.sym || u.icon || ''),
-    mount = b === 'cav' ? gfMount(t, u, fc, sym) : '',
+    mount = b === 'cav' ? gfMount(t, u, fc, sym) : b === 'fly' && /pegasus/i.test(u.n || '') ? 'pegasus' : '',
     key = [b, w, fc, side, b === 'beast' || b === 'cata' ? t : '', mount].join('|');
   let F = GF.tex.get(key);
   if (F) return F;
@@ -606,7 +629,10 @@ function gfFrames(t, side) {
     gfPaint(g, s, i);
     g.restore();
   }
-  const oc = gfOutline(c, GF_PX, GF_N),
+  /* Geschütze werden auf dem Feld viel größer gezogen: dünnere Kontur und knapperer Schatten im Bild, damit sie nicht klobig wirken */
+  const eng = b === 'cannon' || b === 'cata' || b === 'balli',
+    ol = eng ? GF_OL_SIEGE : mount === 'pegasus' ? GF_OL_PEG : b === 'cav' ? GF_OL_RIDE : GF_OL,
+    oc = gfShade(c, gfOutline(c, GF_PX, GF_N, ol), GF_PX, GF_N, [6], eng ? 0.4 : 1),
     src = PIXI.Texture.from(oc).source;
   F = [];
   for (let i = 0; i < GF_N; i++) F.push(new PIXI.Texture({ source: src, frame: new PIXI.Rectangle(i * GF_PX, 0, GF_PX, GF_PX) }));
@@ -617,7 +643,10 @@ function gfFrames(t, side) {
 }
 /* Deutliche dunkle Außenlinie um jede Figur (auch die Gefallenen): Umriss in 12 Richtungen versetzt, eingefärbt,
    die Figur darüber. Je Bild mit Ausschnitt, damit nichts ins Nachbarbild blutet. Stärke GF_OL in Bildpunkten der Textur. */
-const GF_OL = 5;
+const GF_OL = 5,
+  GF_OL_SIEGE = 1 /* Geschütze */,
+  GF_OL_RIDE = 3 /* Reiterei: großes Bild, sonst wirkt die Kontur dick */,
+  GF_OL_PEG = 2 /* Pegasus: noch größer gezogen */;
 function gfOutline(c, px, n, ol = GF_OL, col = 'rgba(16,10,6,.92)') {
   const o = document.createElement('canvas');
   o.width = c.width;
@@ -639,6 +668,42 @@ function gfOutline(c, px, n, ol = GF_OL, col = 'rgba(16,10,6,.92)') {
   g.fillRect(0, 0, o.width, o.height);
   g.globalCompositeOperation = 'source-over';
   g.drawImage(c, 0, 0);
+  return o;
+}
+/* Bodenschatten aus dem Umriss der Figur: Silhouette dunkel, weich gestreut (Stempel im Kreis), leicht nach hinten
+   versetzt, unter die umrandete Figur gelegt. So hat ein Reiter einen länglichen Schatten statt eines runden Flecks,
+   und die Kontur umläuft nur die Figur. skip = Bilder ohne Schatten (Gefallene), k = Streuung (Geschütze knapper). */
+const GF_SH = { a: 0.07, rad: [3, 6, 9], dy: 3 };
+function gfShade(c, oc, px, n, skip = [], k = 1) {
+  const sil = document.createElement('canvas');
+  sil.width = c.width;
+  sil.height = c.height;
+  const sg = sil.getContext('2d');
+  sg.drawImage(c, 0, 0);
+  sg.globalCompositeOperation = 'source-in';
+  sg.fillStyle = '#000';
+  sg.fillRect(0, 0, sil.width, sil.height);
+  const o = document.createElement('canvas');
+  o.width = c.width;
+  o.height = c.height;
+  const g = o.getContext('2d');
+  for (let i = 0; i < n; i++) {
+    if (skip.includes(i)) continue;
+    g.save();
+    g.beginPath();
+    g.rect(i * px, 0, px, c.height);
+    g.clip();
+    g.globalAlpha = GF_SH.a;
+    g.drawImage(sil, i * px, 0, px, c.height, i * px, GF_SH.dy * k, px, c.height);
+    for (const rd of GF_SH.rad)
+      for (let j = 0; j < 8; j++) {
+        const a = (j / 8) * Math.PI * 2 + rd;
+        g.drawImage(sil, i * px, 0, px, c.height, i * px + Math.cos(a) * rd * k, (GF_SH.dy + Math.sin(a) * rd) * k, px, c.height);
+      }
+    g.restore();
+  }
+  g.globalAlpha = 1;
+  g.drawImage(oc, 0, 0);
   return o;
 }
 /* Für Tests und Vorschau (Konsole, Bildbögen): alle Bilder einer Einheit als Canvas */

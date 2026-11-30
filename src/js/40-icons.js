@@ -58,18 +58,20 @@ const facEmblem = f =>
 /* Volk einer Plakette: Einheiten tragen es selbst, das Lager gehört der jeweiligen Seite */
 const tokFac = (T, side) =>
   T.king ? (typeof S !== 'undefined' && S ? (side ? S.opp && S.opp.fac : S.fac) : '') : T.fac;
+/* Ausschnitte aus Sammelbildern sind innere <svg>: Größe zusätzlich als style, sonst greifen Regeln wie „.gem svg { width: 40px }“
+   auch auf den Ausschnitt und zeigen die Nachbarbilder mit. */
 /* Bild eines Elementarwesens oder Charakters aus css/ui/cre.png (40-crespr.js), nur in Menüs; sonst '' */
 const crePic = (k, x, y, w) => {
   if (typeof CSPR === 'undefined' || CSPR.m[k] == null) return '';
   const i = CSPR.m[k],
     p = CSPR.px;
-  return `<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="${(i % CSPR.cols) * p} ${((i / CSPR.cols) | 0) * p} ${p} ${p}"><image href="css/ui/cre.png" width="${CSPR.cols * p}" height="${CSPR.rows * p}" style="image-rendering:pixelated"/></svg>`;
+  return `<svg x="${x}" y="${y}" width="${w}" height="${w}" style="width:${w}px;height:${w}px;overflow:hidden;filter:none" viewBox="${(i % CSPR.cols) * p} ${((i / CSPR.cols) | 0) * p} ${p} ${p}"><image href="css/ui/cre.png" width="${CSPR.cols * p}" height="${CSPR.rows * p}" style="image-rendering:pixelated"/></svg>`;
 };
 /* noPic: auf dem Schlachtfeld (41-board.js) bleibt das gezeichnete Zeichen statt des Bildes */
 function tokSVG(t, side, st, el0, noPic) {
   const T = U[t],
     el = T.el || '',
-    rim = T.king ? '#f2c64c' : RIM[T.tier],
+    rim = T.king ? '#f2c64c' : T.rare ? RIMR : RIM[T.tier],
     ic = el ? EIC[el] : side ? '#f8ecd8' : '#3a1b20',
     bd = badgeOf(t);
   const fac = tokFac(T, side),
@@ -87,6 +89,9 @@ function tokSVG(t, side, st, el0, noPic) {
   h += shp ? `<path d="${shp}" ${fill}/>` : `<circle cx="24" cy="24" r="19.6" ${fill}/>`;
   if (T.tier === 3) h += inner(0.83, 'stroke-width=".9" stroke-dasharray="1.6 1.8"');
   if (T.tier === 2) h += inner(0.85, 'stroke-width=".7" opacity=".7"');
+  /* seltene Einheit: Funkelstern oben rechts */
+  if (T.rare)
+    h += `<path d="M39 3.4l1.5 4.1 4.1 1.5-4.1 1.5-1.5 4.1-1.5-4.1-4.1-1.5 4.1-1.5z" fill="${RIMR}" stroke="#2a1216" stroke-width=".9" stroke-linejoin="round"/>`;
   const mi = T.icon ? 'u-' + T.icon : baseOf(t);
   /* Kombi-Wappen: schräg geteilt (Schrägbalken in Stufenfarbe), oben links die erste, unten rechts die zweite Herkunft;
      Stufe 3 trägt zusätzlich eine Krone */
@@ -535,6 +540,8 @@ const UICO = {
   BSH: 'ghost+wave',
   GRU: 'golem+skull'
 };
+/* seltene Einheiten (18-rare.js) bringen ihr Icon selbst mit */
+Object.keys(RARE).forEach(t => U[t] && (UICO[t] = RARE[t].ic));
 /* Zeichnen: Motiv je Volk auflösen, Bildsprache aus UICO in Gruppen mit Transform übersetzen */
 const uPrim = (n, f) => {
   const p = UP[n];
@@ -608,7 +615,7 @@ const FLAG = {
 function bannerSVG(t, side, st, el0) {
   const T = U[t],
     fac = tokFac(T, side),
-    rim = T.king ? '#f2c64c' : RIM[T.tier] || '#b07a3a',
+    rim = T.king ? '#f2c64c' : T.rare ? RIMR : RIM[T.tier] || '#b07a3a',
     ic = side ? '#f8ecd8' : '#3a1b20',
     fl = side ? '#8a2530' : '#efe2c6',
     bd = badgeOf(t),
@@ -629,16 +636,19 @@ function bannerSVG(t, side, st, el0) {
     });
   return h + '</g></svg>';
 }
-/* Gegenstand: Bild aus dem Sammelbild (40-itemspr.js), auf dunklem Grund mit Rand in der Gegenstandsfarbe; sonst gezeichnetes Symbol */
-const relSVG = (ic, c, id) => {
+/* Symbol im Sprite: Gegenstands-Symbole heißen ic-…, Einheiten-Symbole (u-axe, u-star …) behalten ihren Namen */
+const icRef = ic => (ic.startsWith('u-') ? ic : 'ic-' + ic);
+/* Gegenstand: Bild aus dem Sammelbild (40-itemspr.js) auf dunklem Grund, sonst gezeichnetes Symbol (Raute in seiner Farbe).
+   id = Kennung für das Bild; mit Güte q zusätzlich ein Rand bzw. Ring in der Farbe seiner Seltenheit (14-names.js) */
+const relSVG = (ic, c, id, q) => {
   const k = id != null && typeof ISPR !== 'undefined' ? ISPR.m[id] : null;
-  if (k == null) return relSym(ic, c);
+  if (k == null) return relSym(ic, c, q);
   const sx = (k % ISPR.cols) * 32,
     sy = ((k / ISPR.cols) | 0) * 32;
-  return `<svg viewBox="0 0 40 40" class="isp"><rect x="2" y="2" width="36" height="36" rx="6" fill="#1e1a18" stroke="${c}" stroke-width="1.6" stroke-opacity=".8"/><svg x="4" y="4" width="32" height="32" viewBox="${sx} ${sy} 32 32"><image href="css/ui/items.png" width="${ISPR.cols * 32}" height="${ISPR.rows * 32}" style="image-rendering:pixelated"/></svg></svg>`;
+  return `<svg viewBox="0 0 40 40" class="isp"><rect x="2" y="2" width="36" height="36" rx="6" fill="#1e1a18" stroke="${q ? rarOf(q).c : c}" stroke-width="${q ? 2.2 : 1.6}" stroke-opacity="${q ? 1 : 0.8}"/><svg x="4" y="4" width="32" height="32" style="width:32px;height:32px;overflow:hidden;filter:none" viewBox="${sx} ${sy} 32 32"><image href="css/ui/items.png" width="${ISPR.cols * 32}" height="${ISPR.rows * 32}" style="image-rendering:pixelated"/></svg></svg>`;
 };
-const relSym = (ic, c) =>
-    `<svg viewBox="0 0 40 40"><rect x="5" y="5" width="30" height="30" rx="7" transform="rotate(45 20 20)" fill="#2a1216" stroke="${c}" stroke-width="2.2"/><use href="#ic-${ic}" x="10" y="10" width="20" height="20" style="color:${c}"/></svg>`,
+const relSym = (ic, c, q) =>
+    `<svg viewBox="0 0 40 40">${q ? `<circle cx="20" cy="20" r="18.6" fill="none" stroke="${rarOf(q).c}" stroke-width="2.6"/>` : ''}<rect x="5" y="5" width="30" height="30" rx="7" transform="rotate(45 20 20)" fill="#2a1216" stroke="${c}" stroke-width="2.2"/><use href="#${icRef(ic)}" x="10" y="10" width="20" height="20" style="color:${c}"/></svg>`,
   insSVG = ic =>
     `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#4a1d5e" stroke="#f2c64c" stroke-width="2.4"/><use href="#ic-${ic}" x="10" y="10" width="20" height="20" style="color:#f2c64c"/></svg>`;
 const itemSVG = it =>
@@ -647,7 +657,7 @@ const itemSVG = it =>
       : it.type === 'gold'
         ? coinSVG(it.v)
         : it.type === 'rel'
-          ? relSVG(RELI[it.r].ic, RELI[it.r].c, it.r)
+          ? relSVG(RELI[it.r].ic, RELI[it.r].c, it.r, it.q || 2)
           : insSVG(INSI[it.i].ic),
   coinSVG = v =>
     `<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="14" fill="#a8741c"/><circle cx="20" cy="19" r="14" fill="#f0c04a" stroke="#a8741c" stroke-width="1.5"/><circle cx="20" cy="19" r="9.5" fill="none" stroke="#c8952e" stroke-width="1.2"/><text x="20" y="24" text-anchor="middle" font-size="14" font-weight="800" font-family="sans-serif" fill="#6a4510">${v}</text></svg>`;
@@ -670,30 +680,37 @@ const stoneBody = (q, c) => {
 const resImg = (k, x, y, w) => {
   const i = RSPR.m[k];
   const p = RSPR.px || 16;
-  return `<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="${(i % RSPR.cols) * p} ${((i / RSPR.cols) | 0) * p} ${p} ${p}"><image href="css/ui/res.png" width="${RSPR.cols * p}" height="${RSPR.rows * p}" style="image-rendering:pixelated"/></svg>`;
+  return `<svg x="${x}" y="${y}" width="${w}" height="${w}" style="width:${w}px;height:${w}px;overflow:hidden;filter:none" viewBox="${(i % RSPR.cols) * p} ${((i / RSPR.cols) | 0) * p} ${p} ${p}"><image href="css/ui/res.png" width="${RSPR.cols * p}" height="${RSPR.rows * p}" style="image-rendering:pixelated"/></svg>`;
 };
-/* Bild-Schlüssel eines Rohstoffs: eigene Bilder bis Güte 5, darüber das Bild der 5; fehlt eins, das nächst niedrigere */
+/* Bild-Schlüssel: Rohstoffe je Güte bis 6 (k1 … k6), veredelte Element-Steine Güte 2–3 (F2, F3), sonst der Grundstein (F);
+   fehlt ein Bild, gilt das der nächst niedrigeren Güte */
 const resKey = st => {
-  for (let q = Math.min(5, stQ(st)); q >= 1; q--) if (RSPR.m[st.k + q] != null) return st.k + q;
-  return null;
+  const el = RES[st.k] && RES[st.k].el;
+  for (let q = Math.min(6, stQ(st)); q >= (el ? 2 : 1); q--) if (RSPR.m[st.k + q] != null) return st.k + q;
+  return el && RSPR.m[st.k] != null ? st.k : null;
 };
-/* Randfarbe je Güte (wie Seltenheitsstufen): 1 grau · 2 grün · 3 blau · 4 lila · 5 orange · 6+ gold (7–9 mit Schein) */
-const GQC = ['#8a8580', '#8a8580', '#4cbf5a', '#3d8bff', '#b05cff', '#ff9a1f', '#f2c64c'];
+/* Randfarbe je Güte (wie Seltenheitsstufen): 1 grau · 2 grün · 3 blau · 4 lila · 5 orange · 6+ rot (7–9 mit Schein) */
+const GQC = ['#8a8580', '#8a8580', '#4cbf5a', '#3d8bff', '#b05cff', '#ff9a1f', '#e8403a'];
 /* Rohstein mit Bild: Fassung nach Güte (1 schlicht · 2 Bronze · 3 Silber · 4–6 Gold · 7–9 Gold mit Schein), Güte-Punkte bzw. Zahl unten */
 const gemPix = (st, k) => {
   const q = stQ(st),
     ring = GQC[Math.min(q, GQC.length - 1)];
   return `<svg viewBox="0 0 40 40">${st.el ? `<circle cx="20" cy="19" r="19.5" fill="${EL[st.el].c}" opacity=".45"/>` : ''}${q > 3 ? `<rect x="1.5" y=".5" width="37" height="37" rx="7" fill="${ring}" opacity="${q > 6 ? 0.45 : 0.28}"/>` : ''}<rect x="4" y="3" width="32" height="32" rx="${q > 3 ? 4 : 7}" fill="#1e1a18" stroke="${ring}" stroke-width="${q > 3 ? 3 : 2.4}"/>${resImg(k, 6, 4, 28)}${q > 3 ? RARESTAR : ''}${q > 6 ? RARESTAR2 : ''}${q > 3 ? `<text x="20" y="38.5" text-anchor="middle" font-size="9" font-weight="800" font-family="sans-serif" fill="#ffe9a8" stroke="#2a1216" stroke-width="2.2" paint-order="stroke">${q}</text>` : [...Array(q)].map((_, i) => `<circle cx="${20 + (i - (q - 1) / 2) * 6}" cy="36" r="2.2" fill="#ffe9a8" stroke="#2a1216" stroke-width=".8"/>`).join('')}</svg>`;
 };
+/* veredelte Element-Steine (19-refine.js): ein Punkt je Güte unter dem Stein */
+const elPips = st =>
+  stQ(st) > 1
+    ? [...Array(stQ(st))].map((_, i) => `<circle cx="${20 + (i - (stQ(st) - 1) / 2) * 6}" cy="35" r="2.2" fill="#ffe9a8" stroke="#2a1216" stroke-width=".8"/>`).join('')
+    : '';
 const gemSVG = st => {
   const c = RES[st.k].c,
     E = RES[st.k].el,
-    pk = typeof RSPR === 'undefined' ? null : E ? (RSPR.m[st.k] != null ? st.k : null) : resKey(st);
+    pk = typeof RSPR === 'undefined' ? null : resKey(st);
   if (pk && E)
-    return `<svg viewBox="0 0 40 40">${ESR.includes(st.k) ? '<circle cx="20" cy="20" r="18.4" fill="none" stroke="#f2c64c" stroke-width="2.6"/><circle cx="20" cy="20" r="18.4" fill="none" stroke="#fff3c4" stroke-width=".8" stroke-dasharray="2 3"/>' : ''}<circle cx="20" cy="20" r="15.5" fill="${c}" opacity=".35"/><circle cx="20" cy="20" r="15.5" fill="none" stroke="${c}" stroke-width="1.6"/>${resImg(pk, 7, 7, 26)}${ESR.includes(st.k) ? RARESTAR : ''}</svg>`;
+    return `<svg viewBox="0 0 40 40">${ESR.includes(st.k) ? '<circle cx="20" cy="20" r="18.4" fill="none" stroke="#f2c64c" stroke-width="2.6"/><circle cx="20" cy="20" r="18.4" fill="none" stroke="#fff3c4" stroke-width=".8" stroke-dasharray="2 3"/>' : ''}<circle cx="20" cy="20" r="15.5" fill="${c}" opacity=".35"/><circle cx="20" cy="20" r="15.5" fill="none" stroke="${c}" stroke-width="1.6"/>${resImg(pk, 7, 7, 26)}${elPips(st)}${ESR.includes(st.k) ? RARESTAR : ''}</svg>`;
   if (pk) return gemPix(st, pk);
   if (E)
-    return `<svg viewBox="0 0 40 40">${ESR.includes(st.k) ? '<circle cx="20" cy="20" r="18.4" fill="none" stroke="#f2c64c" stroke-width="2.6"/><circle cx="20" cy="20" r="18.4" fill="none" stroke="#fff3c4" stroke-width=".8" stroke-dasharray="2 3"/>' : ''}<circle cx="20" cy="20" r="15" fill="${c}"/><circle cx="15" cy="14" r="5" fill="#fff" opacity=".35"/><use href="#ic-${E}" x="11" y="11" width="18" height="18" style="color:${['t', 'v', 'a'].includes(E) ? '#f4ead2' : '#2a1216'}"/>${ESR.includes(st.k) ? RARESTAR : ''}</svg>`;
+    return `<svg viewBox="0 0 40 40">${ESR.includes(st.k) ? '<circle cx="20" cy="20" r="18.4" fill="none" stroke="#f2c64c" stroke-width="2.6"/><circle cx="20" cy="20" r="18.4" fill="none" stroke="#fff3c4" stroke-width=".8" stroke-dasharray="2 3"/>' : ''}<circle cx="20" cy="20" r="15" fill="${c}"/><circle cx="15" cy="14" r="5" fill="#fff" opacity=".35"/><use href="#ic-${E}" x="11" y="11" width="18" height="18" style="color:${['t', 'v', 'a'].includes(E) ? '#f4ead2' : '#2a1216'}"/>${elPips(st)}${ESR.includes(st.k) ? RARESTAR : ''}</svg>`;
   return `<svg viewBox="0 0 40 40">${st.el ? `<polygon points="20,1 37,11 37,29 20,39 3,29 3,11" fill="${EL[st.el].c}" opacity=".55"/>` : ''}${stoneBody(stQ(st), c)}<text x="20" y="25" text-anchor="middle" font-size="11" font-weight="800" font-family="sans-serif" fill="#1a0a0dcc">${stName(st).slice(0, 2)}</text>${RES[st.k].el ? '' : stQ(st) > 3 ? `<text x="20" y="36.5" text-anchor="middle" font-size="9" font-weight="800" font-family="sans-serif" fill="#ffe9a8" stroke="#2a1216" stroke-width="2.2" paint-order="stroke">${stQ(st)}</text>` : [...Array(stQ(st))].map((_, i) => `<circle cx="${20 + (i - (stQ(st) - 1) / 2) * 6}" cy="33" r="2.2" fill="#ffe9a8" stroke="#2a1216" stroke-width=".8"/>`).join('')}${(st.n || 1) > 1 ? `<text x="35" y="12" text-anchor="end" font-size="10" font-weight="800" font-family="sans-serif" fill="#fff" stroke="#2a1216" stroke-width="2.5" paint-order="stroke">×${st.n}</text>` : ''}${st.el ? `<circle cx="30" cy="30" r="8" fill="#2a1216" stroke="${EL[st.el].c}" stroke-width="1.5"/><use href="#ic-${st.el}" x="25" y="25" width="10" height="10" style="color:${EL[st.el].c}"/>` : ''}${stQ(st) > 3 ? RARESTAR : ''}${stQ(st) > 6 ? RARESTAR2 : ''}</svg>`;
 };
 const gem = (st, a, i, sel, off, n, ns) =>
@@ -727,7 +744,7 @@ const ico = id => `<svg class="bico" aria-hidden="true"><use href="#${id}"/></sv
     equipA: 'b-shield',
     mergeA: 'b-star',
     combineA: 'b-link',
-    refine: 'b-gem',
+    alcRefine: 'b-gem',
     reserve: 'b-down',
     allRes: 'b-down',
     dismiss: 'b-x',

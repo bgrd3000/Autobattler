@@ -1783,12 +1783,16 @@ const TR = {
   SPC = {
     foot: [1.4, 1.2],
     heavy: [1.45, 1.3],
-    cav: [1.9, 2.6],
+    cav: [1.9, 3.4] /* tief genug für Pferde in echter Länge */,
     siege: [3.6, 3.6],
     beast: [1.6, 1.5],
     giant: [3, 3],
     fly: [1.9, 1.9],
     camp: [1, 1]
+  },
+  /* Abstand je Einheit, wo die Klasse nicht passt: Pegasi sind so groß wie Pferde und haben dazu Schwingen */
+  SPU = {
+    ePG: [3.6, 3.6]
   };
 (function () {
   for (const t in TR) {
@@ -2119,7 +2123,7 @@ function formOf(t, n, fmax) {
     const r = CL[T.cls].r;
     return { w: 2 * r, d: 2 * r, f: 1, rk: 1, fm: '' };
   }
-  const [sx, sy] = SPC[T.cls],
+  const [sx, sy] = SPU[t] || SPC[T.cls],
     col = fmax && fmax < 16,
     fm = col ? 'line' : fmOf(t);
   if (fm === 'wedge') {
@@ -2302,3 +2306,19 @@ for (const t in BALFIX)
     Object.assign(U[t], BALFIX[t]);
     if (U[t].lpm && BALFIX[t].hp) U[t].lpm = Math.round((U[t].hp / U[t].tr) * 100) / 100;
   }
+/* Kritische Treffer (0.18): diese Einheiten tauschen ihre Fähigkeit (im Volk doppelt vorhanden) gegen „Krit“ –
+   Chance auf doppelten Schaden (CRITM in 21-combat.js). Die Formation bleibt (FMX steht schon fest). */
+const CRITU = {
+  bHZ: { crit: 0.2, drop: 'br' } /* Hetzreiter */,
+  eKT: { crit: 0.2, drop: 'br' } /* Klingentänzer */,
+  zPS: { crit: 0.2, drop: 'pike' } /* Pavesenschützen */,
+  oHA: { crit: 0.2, drop: 'br' } /* Hauer */,
+  hSI: { crit: 0.2, drop: 'hunt' } /* Silberklingen */
+};
+for (const t in CRITU)
+  if (U[t]) {
+    delete U[t][CRITU[t].drop];
+    U[t].crit = CRITU[t].crit;
+  }
+/* Namen der Krit-Einheiten für die Regeln */
+const CRITL = () => Object.keys(CRITU).filter(t => U[t]).map(t => U[t].n).join(', ');

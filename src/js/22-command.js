@@ -356,6 +356,7 @@ function plan(us, s, ev) {
     if (!tg) continue;
     /* Befehle brauchen Zeit: je weiter vom Befehlshaber, desto später */
     u.task = { k, tid: tg.id, at: CTX.t + 0.3 + dist(cmd, u) / (60 * (cmd.lv || 1)), t0: u.task && u.task.k === k ? u.task.t0 : CTX.t };
+    u.ledF = 1; /* für planReport: bekam in dieser Schlacht einen Befehl (task selbst fällt weg, wenn das Ziel vernichtet ist) */
     n++;
   }
   if (n) {
@@ -570,6 +571,8 @@ function cohesion(u, foesA) {
   const prog = o => (u.side ? o.y : -o.y),
     ahead = prog(u) - nb.reduce((a, o) => a + prog(o), 0) / nb.length;
   const slow = Math.min(...nb.map(o => (o.spd || 1) * spF(o))) / Math.max(0.1, (u.spd || 1) * spF(u));
+  /* Nachzügler holen auf (23-lines) */
+  if (ahead < -4) return laneCatch(ahead);
   /* Kampflinie halten: wer vorn liegt, wartet; die Linie rückt im Tempo des Langsamsten vor */
   if (!MVX.coh) return Math.max(0.25, Math.min(1, slow, ahead > 4 ? 0.4 : 1));
   return Math.max(0.2, Math.min(1, slow, ahead > 4 ? 0.25 : ahead > 1.5 ? 0.6 : 1));
@@ -674,7 +677,7 @@ function planReport(us, s) {
   const C = CTX.cmd && CTX.cmd[s];
   if (!C || !C.had) return null;
   const own = us.filter(o => o.side === s && !U[o.t].king && !o.sg),
-    led = own.filter(o => o.task);
+    led = own.filter(o => o.task || o.ledF);
   return {
     form: (CTX.form && CTX.form[s]) || 'linie',
     n: own.length,

@@ -437,6 +437,9 @@ function bu(u, side, bn) {
     ord: 'auto' /* auto | halt | guard – Befehle gibt nur der General (Strategie) */,
     ch: u.ch ? u.ch.c : '',
     chl: u.ch ? u.ch.lv || 1 : 0,
+    /* Befehlskette (23-lines): fest eingebauter Unteroffizier, Aura des Generals zum Weitergeben */
+    nco: hasNCO(u.t),
+    gAura: u.ch && CHR[u.ch.c].gen ? C.aura || 0 : 0,
     /* Munition: Schüsse bzw. Salven je Schlacht; danach kämpft das Regiment im Nahkampf oder zieht sich zurück */
     am: ammoOf(u.t),
     am0: ammoOf(u.t),
@@ -554,7 +557,8 @@ function morTest(o, us, why) {
   m += us.filter(a => a.hp > 0 && a.side === o.side && a.ald && (a === o || gapAB(a, o) <= 12)).reduce((s, a) => s + a.ald, 0);
   /* Heiliger Schein: Verbündete im Umkreis von 15 bestehen jede Mutprobe */
   if (us.some(a => a.hp > 0 && a.side === o.side && UB(a).holy && (a === o || gapAB(a, o) <= 15))) m += 20;
-  if (us.some(a => a.hp > 0 && a.side === o.side && a.ch && CHR[a.ch].gen && gapAB(a, o) <= 15)) m += 1;
+  /* General in der Nähe – oder ein Glied seiner Befehlskette (23-lines) */
+  if (us.some(a => a.hp > 0 && a.side === o.side && a.ch && CHR[a.ch].gen && gapAB(a, o) <= 15) || chainMor(o, us)) m += 1;
   let ok = d6() + d6() <= o.ld + m;
   /* Mutelixier: die erste verpatzte Mutprobe gilt als bestanden */
   if (!ok && o.use && !o.useU && o.use.use === 'rally' && o.chHP > 0) {
@@ -579,6 +583,7 @@ function morTest(o, us, why) {
 /* Der Held fällt: seine Boni für das Regiment gehen verloren */
 function champFall(t, src) {
   t.chHP = 0;
+  t.gAura = 0;
   const b = t.chBuf || {};
   t.atk = Math.max(1, t.atk - (b.atk || 0));
   t.arm = Math.max(0, t.arm - (b.arm || 0));
@@ -738,10 +743,34 @@ function useIt(o, fn) {
 }
 /* Angriffswert eines Treffers: Grundangriff mit Aura, Rückenwind, Schwarm, Moral, Hügel, Wetter, Gesundheit,
    dazu Raserei, Hetzjagd, Speere gegen Reiterei, der Held im Regiment und der Wuttrank */
+/* Durchbruch: Vernichtet ein Regiment mit Durchbruch im Nahkampf ein feindliches Regiment, ist es BRK.t Sekunden
+   lang schneller (BRK.spd, siehe spF) und seine nächsten BRK.n Nahkampfangriffe treffen ×BRK.atk.
+   Jede weitere Vernichtung frischt beides auf. */
+const BRK = { t: 6, spd: 0.3, n: 3, atk: 1.5 };
+function breakThrough(u, ev) {
+  u.brkT = CTX.t + BRK.t;
+  u.brkN = BRK.n;
+  ev.push({ k: 'brk', a: [u.x, u.y], b: [u.x, u.y], id: u.id, tid: u.id, side: u.side, n: u.t });
+}
+/* Zuschlag eines Nahkampfangriffs nach einem Durchbruch; verbraucht einen der BRK.n Angriffe */
+function brkMult(u, ranged) {
+  if (ranged || !(u.brkN > 0)) return 1;
+  u.brkN--;
+  return BRK.atk;
+}
+/* Kritischer Treffer (Fähigkeit crit = Chance 0…1, Nah- und Fernkampf): der Schaden zählt ×CRIT.x.
+   Vergeben über crit: 0.2 in den Fähigkeiten (CRITU in 11-units.js), einem Gegenstand oder einer Essenz. */
+const CRIT = { x: 2 },
+  CRITM = CRIT.x; /* alter Name (Tests, Texte) */
+function critMult(B, ev) {
+  if (!(B.crit > 0) || Math.random() >= B.crit) return 1;
+  if (ev) ev.crit = 1;
+  return CRIT.x;
+}
 function hitAttack(u, t, us, B, T, ranged, mult) {
   const aura = us
       .filter(o => o.hp > 0 && o.side === u.side && o !== u && (UB(o).aura || o.raura) && gapAB(o, u) <= 12)
-      .reduce((s, o) => s + (UB(o).aura || 0) + (o.raura || 0), 0),
+      .reduce((s, o) => s + (UB(o).aura || 0) + (o.raura || 0), 0) + chainAura(u, us),
     sw = B.swarm
       ? Math.min(2, us.filter(o => o.hp > 0 && o.side === u.side && o !== u && gapAB(o, u) <= 3).length) *
         B.swarm
@@ -988,7 +1017,7 @@ function hit(u, t, us, pierce, ev, ranged, mult) {
     crush = us
       .filter(o => o.hp > 0 && o.side !== t.side && UB(o).crush && gapAB(o, t) <= 12)
       .reduce((s, o) => Math.max(s, UB(o).crush), 0);
-  let a = hitAttack(u, t, us, B, T, ranged, mult);
+  let a = hitAttack(u, t, us, B, T, ranged, (mult || 1) * brkMult(u, ranged));
   /* Tränke beim ersten Nahkampf: Wut (Angreifer), Steinhaut (Ziel) */
   if (!ranged && CTX) {
     if (u.use && !u.useU && u.use.use === 'rage') useIt(u, () => ((u.rageT = CTX.t + 8), (u.rageV = u.use.v)));
@@ -997,7 +1026,7 @@ function hit(u, t, us, pierce, ev, ranged, mult) {
   const m = hitMods(u, t, us, B, T, ranged, ev, a);
   a = m.a;
   if (B.pierceM && !ranged) pierce = 1;
-  const v = hitDamage(u, t, us, T, pierce, ranged, ev, a, ward, crush);
+  const v = hitDamage(u, t, us, T, pierce, ranged, ev, a, ward, crush) * critMult(B, ev);
   /* Schlachtbericht (≈): Waffe = ihr Anteil am Angriff; Rüstung = Schaden, der ohne sie durchgekommen wäre */
   if (v > 0 && u.giA) u.gxW = (u.gxW || 0) + v * Math.min(1, u.giA / Math.max(1, a));
   if (v > 0 && !pierce && t.giR) {
@@ -1321,8 +1350,11 @@ function actCtx(u, us, ev, B, t) {
         x || {}
       );
     },
+    /* Pause bis zum nächsten Schlag/Schuss. Der Takt (DT) rundet auf volle 0,5 s auf; den Rest des
+       laufenden Takts trägt cd in die nächste Pause hinüber, damit im Schnitt jede Initiative-Stufe zählt.
+       Wer länger als einen Takt bereit stand (Marsch, kein Ziel), fängt ohne Übertrag neu an. */
     fire = () => {
-      u.cd = intv;
+      u.cd = (u.cd > -DT ? u.cd : 0) + intv;
       if (u.scd) u.scd--;
       if (u.fcd) u.fcd--;
     },
@@ -1591,10 +1623,8 @@ function actMelee(A) {
         if (th) hurt(u, th, us, tg);
         if (th && tg.giTh) tg.gxT = (tg.gxT || 0) + Math.min(th, tg.giTh);
         e.kill = tg.hp <= 0;
-        if (e.kill && B.br && !u.brU) {
-          u.brU = 1;
-          u.cd = 0;
-        } else fire();
+        fire();
+        if (e.kill && B.br) breakThrough(u, ev);
         ev.push(e);
       }
       return still(), true;
@@ -1633,8 +1663,9 @@ function actGoal(A) {
           b = { x: m.x, y: m.y };
         }
       }
-      if (b && bd > 9) return b;
+      if (b && bd > 9) return { ...b, adv: 1 };
       return {
+        adv: 1,
         x: u.x * 0.85 + (GW / 2) * 0.15,
         y: u.side ? Math.min(GH - 6, u.y + 30) : Math.max(6, u.y - 30)
       };
@@ -1754,6 +1785,8 @@ function actGoal(A) {
       goal = flankGoal(u, goal, al) || goal;
     }
   }
+  /* Schlachtlinie (23-lines): Fußvolk marschiert in seiner Spur und greift das Gegenüber an */
+  if (goal && goal !== shooter && u.ord !== 'guard' && !campFoe) goal = laneGoal(u, goal, foes, foesA);
   if (!goal || (u.bkT > t && isRanged(u.t))) return still(), null;
   return goal;
 }
@@ -1900,7 +1933,7 @@ function actMove(A, goal) {
     }
   } else still();
 }
-/* Ein Zug eines Regiments (alle 0,1 s) */
+/* Ein Zug eines Regiments (alle DT = 0,5 s) */
 function act(u, us, ev) {
   const B = UB(u),
     t = CTX.t;
@@ -1956,6 +1989,7 @@ function simSetup(us, opt) {
   us.forEach(o => fixPos(o, us));
   separate(us);
   separate(us);
+  laneInit(us);
   [0, 1].forEach(s => {
     if ((opt.know || [])[s])
       us.filter(o => o.side !== s).forEach(o =>
@@ -2013,7 +2047,8 @@ function simSnap(us, ev) {
         tac: o.chHP > 0 ? o.tac || '' : '',
         chp: o.chMax ? Math.round((100 * Math.max(0, o.chHP)) / o.chMax) : -1,
         bn: o.ban || '',
-        au: UB(o).aura || o.raura || o.ban ? 1 : 0,
+        au: UB(o).aura || o.raura || o.ban || (inChain(o, us) && chainOf(us, o.side).aura) ? 1 : 0,
+        kt: inChain(o, us) ? 1 : 0,
         vr: UB(o).king ? visR(o) : visC(o),
         n0: o.sg ? 0 : o.n0,
         ld: o.ld,
@@ -2133,7 +2168,7 @@ function simResult(us, frames, o) {
     };
   return res;
 }
-/* Eine Schlacht ausrechnen (Takt 0,1 s); frames = Bilder für die Wiedergabe */
+/* Eine Schlacht ausrechnen (Takt DT = 0,5 s); frames = Bilder für die Wiedergabe */
 function simulate(pl, en, noFrames, b0, b1, opt) {
   /* seitliche Aufstellung: im gedrehten Rahmen rechnen (Positionen kommen schon im Rahmen), Ergebnis zurückdrehen */
   if (opt && isLat(opt.map) && !LATF.on) return latRun(opt.map, () => simulate(pl, en, noFrames, b0, b1, opt));

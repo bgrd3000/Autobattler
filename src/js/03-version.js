@@ -1,6 +1,31 @@
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.17.0';
+const VERSION = '0.18.0';
 const CHANGES = [
+  {
+    v: '0.18.0',
+    t: [
+      'Seltene Einheiten: Baust du eine Einheit aus Steinen höherer Güte, entsteht mit 5 % je Gütepunkt (höchstens 30 %) statt ihrer eine seltene Einheit deines Volkes – 30 neue, sechs je Volk, in vier Arten: eigene Fähigkeit (z. B. Blutschwur-Berserker, Gralsritter), ein besserer Wert (Eichenschildwall, Kaiserliche Tonarmee), ein zusätzlicher Artefakt-Platz (Totemträger, Spartiaten) oder eine ganz neue Truppengattung für das Volk (Adlerreiter, Wyvernritter, Feuerkatapult). Jede höchstens einmal je Heer, violetter Rahmen mit Funkelstern',
+      'Veredeln neu (Reiter „Alchemie“): Drei gleiche Steine – gleiche Sorte, gleiche Güte – werden zu einem Stein eine Güte besser. Alle Rohstoffe bis Güte 6, Element-Steine bis Güte 3 mit eigenen Namen (Feuer → Glutstein → Flammenherz); veredelte Element-Steine machen Alchemie-Ergebnisse stärker. Ersetzt das frühere Veredeln im Bauen-Reiter',
+      'Alle Rohstoffe haben Namen bis Güte 6: Erz (Damaszener, Meteoreisen, Götterstahl), Holz (Eisenholz, Mondholz, Weltenesche), Leder, Pferde, Faser, Pulver und Knochen',
+      'Neue Fähigkeit „Kritischer Treffer“ (Nah- und Fernkampf): Chance auf doppelten Schaden, große gelbe Schadenszahl mit „!“ und „kritisch“ im Kampflog. Krit 20 % statt ihrer bisherigen Fähigkeit haben Hetzreiter, Klingentänzer, Pavesenschützen, Hauer und Silberklingen; Sonnenschwert (+1 Angriff, Krit 20 %), Diamantklingen (+2, Krit 20 %) und die Mithril-/Adamant-/Orichalkumklingen (+3 Angriff, +2 Initiative, Krit 15 %) tauschen Angriff gegen Krit',
+      'Alchemie: Jedes Ergebnis hat einen eigenen Namen – Ausrüstung ohne Rezept heißt nach Rohstoff und Menge (Kristallklingen, Kristallschwerter, Kristallsensen), die Element-Steine geben Beiwort und Beinamen („Glühende Kristallklingen der Gezeiten“). Dazu eine Seltenheit nach Güte – Gewöhnlich, Ungewöhnlich, Selten, Episch, Legendär – als farbiger Rand und Schild neben dem Namen; sie zeigt nur die Stärke an',
+      'Höchste Seltenheit ist jetzt rot statt gelb – bei Rohstoffen (Güte 6) und Gegenständen (Legendär)',
+      'Spieloptionen vor dem Einzelspiel: Name deines Heeres (steht in der Rangliste und am Ende in der Bestenliste), 2–8 Heere, 4–12 Schlachten, Völker im Spiel und für jedes KI-Heer ein festes Volk oder Zufall – ein Volk darf mehrfach antreten, auch dein eigenes; später änderbar über ⚙ in der Volkswahl',
+      '18 neue Namen für KI-Heere (jetzt 25), z. B. Eiserne Wacht, Rabenschar, Bund von Hallstein, Sturmfalken, Söhne des Winters',
+      'Startseite flackert nicht mehr: Die Seite zeigt sich erst, wenn Oberfläche, Startbildschirm und Titelschrift fertig geladen sind',
+      'Draft: Rohstoff-Symbole deutlich größer, alle Karten gleich groß – mehr als vier Einheiten stehen als „+n weitere“ unter „ⓘ mehr“',
+      'Schlachtlinien: Fußvolk marschiert geradeaus in seiner Spur und schwenkt erst kurz vor dem Feind ein, dann Block auf Block gegen den Gegner auf seiner Höhe; Nachzügler holen auf',
+      'Befehlskette: Regimenter mit Unteroffizier (jeder Charakter, fest eingebaut bei schwerem Fußvolk und der Fahnenkompanie) geben die Aura des Generals an ihre Nachbarn weiter, wenn sie dicht beim General oder einem anderen Glied stehen',
+      'Jeder Gegenstand hat jetzt ein eigenes Bild: Waffen, Rüstungen, Banner, Talismane, Artefakte, Tränke und Rollen. Neue Bilder auch für alle Rohstoffe (je Güte 1–6) und Element-Steine (auch veredelt). Bildnachweis in den Regeln unter „Bilder und Dank“',
+      'Alle 25 Elementarwesen auf dem Schlachtfeld neu und feiner gezeichnet (Schuppen, Krallen, Federn, Hautflügel, Glutrisse), jedes mit zwei Bewegungsbildern',
+      'Reiterei in echten Größen: größere Pferde, Keiler und Gespanne, tiefere Reihen; Pegasi pferdegroß mit langen Schwingen; Schatten folgen dem Umriss statt runder Flecken; dünnere Konturen bei Reiterei und Geschützen',
+      'Durchbruch neu: Vernichtet ein Regiment mit Durchbruch im Nahkampf ein feindliches Regiment, ist es 6 Sekunden lang 30 % schneller und seine nächsten drei Nahkampfangriffe treffen ×1,5 – bei jeder Vernichtung, nicht mehr nur einmal je Schlacht (vorher: einmal ein sofortiger Zusatzschlag)',
+      'Behoben: Die Plan-Auswertung im Ergebnis zählt jetzt jedes Regiment, das einen Befehl bekam – vorher fielen die heraus, deren Ziel schon vernichtet war',
+      'Behoben: Initiative wirkt jetzt in jeder Stufe – vorher rundete die Schlacht die Pause zwischen zwei Schlägen auf halbe Sekunden auf, sodass Initiative 6, 7 und 8 gleich schnell waren (ebenso 3–5 und 1–2)',
+      'Behoben: In Steinsymbolen waren Teile der Nachbarbilder zu sehen',
+      'Behoben: Gegenstände mit Symbolen aus dem Einheiten-Satz (Axt, Stern, Lanze) zeigten kein Symbol'
+    ]
+  },
   {
     v: '0.17.0',
     t: [
@@ -230,9 +255,7 @@ const CHANGES = [
 /* Zeilen für Module, die das Release noch zurückhält (build.json, "hold"): Sie erscheinen in der neuesten Version,
    sobald das Modul geladen ist – im Test-Build also sofort, im Release erst nach dem Einbau.
    Beim Einbau: Zeile in den Block der Version verschieben, in der das Modul freigegeben wird. */
-const CHANGES_HELD = [
-  { on: () => typeof ISPR !== 'undefined', t: 'Jeder Gegenstand hat jetzt ein eigenes Bild (2.512 verschiedene): Waffen, Rüstungen, Banner, Talismane, Artefakte, Tränke und Rollen aus drei Pixel-Paketen, passend zu Platz und Farbe; klare, große Bilder zuerst, wo der Vorrat nicht reicht eine umgefärbte Fassung; elementare Waffen, Rüstungen, Ringe und Amulette in Feuer-, Eis-, Natur-, Arkan- und Blut-Ausführung, Feuer- und Eisrollen als eigene Rollen' }
-];
+const CHANGES_HELD = [];
 /* Änderungsliste, wie sie angezeigt wird: CHANGES plus die Zeilen geladener, noch zurückgehaltener Module */
 const changeList = () => {
   const held = CHANGES_HELD.filter(h => h.on()).map(h => h.t);

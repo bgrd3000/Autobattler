@@ -60,13 +60,31 @@ const GRN = {
     c: 'Knochen',
     s: 'Silber'
   },
-  QMAX = 9;
+  /* veredelte Element-Steine (19-refine.js): Namen für Güte 2 und 3 */
+  ELQN = {
+    F: ['Glutstein', 'Flammenherz'],
+    I: ['Perlstein', 'Meeresherz'],
+    B: ['Windstein', 'Sturmherz'],
+    R: ['Felsstein', 'Bergherz'],
+    D: ['Schattenstein', 'Nachtherz'],
+    L: ['Strahlstein', 'Sonnenherz'],
+    Z: ['Donnerstein', 'Gewitterherz'],
+    Y: ['Keimstein', 'Lebensherz'],
+    X: ['Gebeinstein', 'Todesherz'],
+    G: ['Spukstein', 'Seelenherz'],
+    T: ['Schlundstein', 'Tiefenherz'],
+    V: ['Nichtstein', 'Leerenherz'],
+    C: ['Stundenstein', 'Äonenherz'],
+    A: ['Blutjuwel', 'Blutherz']
+  };
 const stQ = st => st.q || 1,
   /* selten = seltener Element-Stein oder edler Rohstoff (Güte 4+) – einheitlich markiert (Draft, Lager, Alchemie) */
   isRare = st => !!(st && RES[st.k] && (ESR.includes(st.k) || (!RES[st.k].el && stQ(st) > 3))),
   stName = st =>
     RES[st.k].el
-      ? RES[st.k].n + '-Stein'
+      ? stQ(st) > 1 && ELQN[st.k]
+        ? ELQN[st.k][Math.min(stQ(st), 3) - 2]
+        : RES[st.k].n + '-Stein'
       : stQ(st) <= GRN[st.k].length
         ? GRN[st.k][stQ(st) - 1]
         : FAMN[st.k] + ' ' + stQ(st);

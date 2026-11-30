@@ -741,6 +741,11 @@ h1 {
 .num.f {
   color: #ffb070;
 }
+/* kritischer Treffer: größer, gelb */
+.num.crit {
+  color: #ffe14a;
+  font-size: 22px;
+}
 @keyframes up {
   from {
     transform: translateY(10px);
@@ -5153,4 +5158,31 @@ body.typing .navb, body.typing #acts {
   .rept .bar {
     min-width: 0;
   }
+/* seltene Einheiten (18-rare.js): Marke auf der Karte, Meldung beim Bauen */
+.tag.rtag {
+  color: #c9a0ff;
+  border-color: #c9a0ff;
+}
+.rmsg {
+  color: #e2c9ff;
+}
+.rmsg b {
+  color: #c9a0ff;
+}
+/* Seltenheit der Alchemie-Ergebnisse (14-names.js): Schild in der Farbe der Stufe */
+em.rar {
+  font-style: normal;
+  font-size: 0.78em;
+  font-weight: 700;
+  color: var(--rc);
+  white-space: nowrap;
+}
+
+/* Spieloptionen in der Volkswahl: kurze Übersicht mit ⚙ (42-panels.js cfgHTML) */
+.cfg.cfgs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
 }

@@ -125,23 +125,16 @@ function build() {
   }
   const q = qOf(S.stash[i], S.stash[j]);
   S.stash = S.stash.filter((_, k) => k !== i && k !== j && k !== ex);
-  S.units.push(mk(r0.t, r0.el, q));
+  /* Steine hoher Güte: Chance auf eine seltene Einheit (18-rare.js) */
+  const rt = rareOf(r0.t, q, S.units),
+    nu = mk(rt || r0.t, r0.el, q);
+  S.units.push(nu);
   S.selS = [];
-  S.msg = `${U[r0.t].n} ${U[r0.t].cre ? 'beschworen' : 'gebaut'}.`;
+  if (rt) {
+    S.selU = [nu.uid];
+    S.msg = `<span class="rmsg">✦ <b>Seltene Einheit!</b> Statt ${U[r0.t].n}: <b>${U[rt].n}</b></span>`;
+  } else S.msg = `${U[r0.t].n} ${U[r0.t].cre ? 'beschworen' : 'gebaut'}.`;
 }
-function refine() {
-  const [i, j] = S.selS,
-    a = S.stash[i],
-    b = S.stash[j];
-  if (!canRefine(a, b)) return;
-  const q = Math.min(QMAX, stQ(a) + stQ(b));
-  S.stash = S.stash.filter((_, k) => k !== i && k !== j);
-  S.stash.push({ type: 'st', k: a.k, q });
-  S.selS = [];
-  S.msg = `Veredelt: ${stName({ k: a.k, q })} (Güte ${q}).`;
-}
-const canRefine = (a, b) =>
-  a && b && a.type === 'st' && b.type === 'st' && a.k === b.k && !RES[a.k].el && stQ(a) + stQ(b) <= QMAX;
 function goStep(st) {
   if (S.phase !== 'build') return;
   if (st === 'draft') {
@@ -547,7 +540,7 @@ function prev() {
 function alcPick(v) {
   const i = +v,
     st = S.stash[i];
-  if (!st || st.type !== 'st' || !(RES[st.k].el || isGearRes(st))) return;
+  if (!alcOk(st) && !refinable(st)) return;
   S.alc = (S.alc || []).filter(x => S.stash[x]);
   if (S.alc.includes(i)) S.alc = S.alc.filter(x => x !== i);
   else if (S.alc.length < ALCMAX) S.alc.push(i);
@@ -564,12 +557,12 @@ function alcMake(key, units, chr, stash, q) {
   if (R.type === 'u') {
     const u = mk(R.t, U[R.t].el || '', lv);
     units.push(u);
-    return { R, n: U[R.t].n, d: 'Elementarwesen – steht jetzt in deinem Heer.', u };
+    return { R, n: U[R.t].n, d: 'Elementarwesen – steht jetzt in deinem Heer.', u, q: Q };
   }
   if (R.type === 'ch') {
     const ch = { id: S.uid++, c: R.c, lv: 1, q: lv };
     chr.push(ch);
-    return { R, n: CHR[R.c].n, d: 'Charakter – schließt sich einem Regiment an (Fenster „Charaktere“).', ch };
+    return { R, n: CHR[R.c].n, d: 'Charakter – schließt sich einem Regiment an (Fenster „Charaktere“).', ch, q: Q };
   }
   /* schlichter Talisman ohne Rezept: eine Güte niedriger */
   const QR = RELI[R.r].tal ? plainQ(Q) : Q;
@@ -577,8 +570,9 @@ function alcMake(key, units, chr, stash, q) {
   return { R, n: RELI[R.r].n, d: relDescQ(R.r, QR), q: QR };
 }
 function alcCombine() {
-  const idx = (S.alc || []).filter(i => S.stash[i] && (RES[S.stash[i].k].el || isGearRes(S.stash[i])));
-  if (!idx.length || S.phase !== 'build') return;
+  const idx = (S.alc || []).filter(i => alcOk(S.stash[i]));
+  if (!idx.length || idx.length !== S.alc.length || S.phase !== 'build') return;
+  if (canRefine3(idx.map(i => S.stash[i]))) return alcRefine(); /* drei gleiche: immer veredeln */
   const stones = idx.map(i => S.stash[i]),
     gear = stones.some(isGearRes),
     key = stones.map(st => RES[st.k].el || '').join(''),

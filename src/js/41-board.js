@@ -594,7 +594,7 @@ function fx(f) {
     if (ev.k === 'shot') {
       volley(ev, f, ev.side ? '#ffd2c4' : '#fff3c4');
       setTimeout(() => pulse(tEl, 'hurt'), 260);
-      num(tx, ty, '−' + ev.v);
+      num(tx, ty, '−' + ev.v + (ev.crit ? '!' : ''), ev.crit ? 'crit' : '');
     }
     if (ev.k === 'rewind' || ev.k === 'revive' || ev.k === 'soul') {
       fxRing(tx, ty, 10, ev.k === 'soul' ? '#b8a8ff' : ev.k === 'revive' ? '#8fe08a' : '#a8e0ff');
@@ -613,6 +613,7 @@ function fx(f) {
       fxRing(ev.a[0], ev.a[1], 10, ev.side ? '#ff9a8a' : '#f2c64c');
       num(ev.a[0], ev.a[1] - 3, `Befehle an ${ev.n}`, 'cmd');
     }
+    if (ev.crit) fxRing(tx, ty, 6, '#ffd84a'); /* die Zahl selbst ist schon groß und gelb */
     if (ev.k === 'hit' && ev.charge) {
       fxRing(tx, ty, 8, '#fff0b0');
       num(tx, ty - 4, 'Sturmangriff!', 'cg');
@@ -628,7 +629,7 @@ function fx(f) {
         pulse(aEl, 'lunge');
       }
       pulse(tEl, 'hurt');
-      num(tx, ty, '−' + ev.v);
+      num(tx, ty, '−' + ev.v + (ev.crit ? '!' : ''), ev.crit ? 'crit' : '');
     }
     if (ev.k === 'heal') {
       pulse(tEl, 'healed');
@@ -659,6 +660,7 @@ function fx(f) {
     if (ev.k === 'terra') fxRing(tx, ty, 4, '#9be38f');
     if (ev.k === 'flee') fxRing(ev.a[0], ev.a[1], 6, '#e0505a');
     if (ev.k === 'rally') fxRing(ev.a[0], ev.a[1], 6, '#f2c64c');
+    if (ev.k === 'brk') fxRing(ev.a[0], ev.a[1], 5, '#ff9a3c');
     if (ev.chain)
       ev.chain.forEach(([a, b, c, d], k) => setTimeout(() => shot([a, b], [c, d], EL.b.c), 120 * k));
     if (ev.extra)

@@ -11,7 +11,8 @@ const SLU = ['b', 'r', 'w'],
   SLI = { b: '⚑', r: '⛨', w: '⚔', t: '✧', a: '✦', c: '⚗' };
 const isChr = o => !!(o && o.c && CHR[o.c] && o.uid == null);
 /* der Feldhauptmann (CHR.free) hat keine Plätze */
-const slotsOf = o => (isChr(o) ? (CHR[o.c].free ? [] : SLC) : SLU);
+/* seltene Einheiten (18-rare.js) können einen Platz mehr haben (U[t].xs, z. B. ✦ Artefakt) */
+const slotsOf = o => (isChr(o) ? (CHR[o.c].free ? [] : SLC) : U[o.t] && U[o.t].xs ? [...SLU, ...U[o.t].xs] : SLU);
 /* fehlende Merkmal-Texte (Fähigkeiten, die es bisher nur angeboren gab) */
 Object.assign(TRC, {
   aura: v => `Kriegsbanner: +${v} Angriff für Verbündete im Umkreis von 12`,
@@ -21,7 +22,7 @@ Object.assign(TRC, {
 
 /* Platz eines Gegenstands aus seinen Fähigkeiten und Werten (alte Gegenstände haben keinen festen Platz) */
 const TRSL = {
-  w: ['burn', 'freeze', 'jump', 'chain', 'stun', 'splash', 'pierceM', 'hunt', 'ls', 'berserk', 'echo', 'haste', 'root'],
+  w: ['burn', 'freeze', 'jump', 'chain', 'stun', 'splash', 'pierceM', 'hunt', 'ls', 'berserk', 'echo', 'haste', 'root', 'crit'],
   r: ['rhalf', 'shield', 'rg', 'dodge', 'imm', 'rebirth', 'mist', 'shade', 'steady', 'glare', 'gravity', 'deathB', 'mend'],
   b: ['fear', 'dread', 'sap', 'pull', 'dispel', 'blink', 'aura', 'ward', 'banner'],
   a: ['holy', 'storm', 'revive', 'plague', 'soul', 'crush', 'drain', 'rewind', 'bloodP']
@@ -169,6 +170,16 @@ Object.assign(GRN, {
   s: [...GRN.s, 'Mithril', 'Adamant', 'Orichalkum'],
   t: [...GRN.t, 'Obsidian', 'Runenstein', 'Weltenstein']
 });
+/* Namen für Güte 4–6 der übrigen Rohstoffe (nur Namen: sie kommen nicht edel im Draft und zählen nicht als edle Zutat) */
+Object.assign(GRN, {
+  e: [...GRN.e, 'Damaszener', 'Meteoreisen', 'Götterstahl'],
+  h: [...GRN.h, 'Eisenholz', 'Mondholz', 'Weltenesche'],
+  l: [...GRN.l, 'Basiliskenhaut', 'Behemothhaut', 'Urwyrmhaut'],
+  o: [...GRN.o, 'Elfenrösser', 'Sturmrösser', 'Himmelsrösser'],
+  n: [...GRN.n, 'Spinnenseide', 'Mondseide', 'Sternengarn'],
+  p: [...GRN.p, 'Höllenpulver', 'Sternenpulver', 'Weltenfeuer'],
+  c: [...GRN.c, 'Titanenknochen', 'Wyrmgebein', 'Urgebein']
+});
 /* Name je Güte (stName in 10-resources kennt nur 1–3) */
 const stNameQ = st => (!RES[st.k].el && GRN[st.k] && GRN[st.k][stQ(st) - 1]) || stName(st);
 /* im Draft: Kristall, Arkan, Kräuter, Silber und Stein kommen manchmal edel (Güte 4–6), mit den Runden etwas häufiger.
@@ -195,10 +206,12 @@ const grRes = d => Object.keys(GRK).find(r => GRK[r] === d || GRKH[r] === d);
 /* ── Seltenheit der Zutaten → Güte des Ergebnisses (für alle Alchemie) ──────────────────────────────
    je Stein: einfacher Element-Stein 1, seltener 2; Rohstoff Güte 1–3: 1, Güte 4–5: 2, Güte 6: 3.
    Güte = 1 + Summe, zwischen 2 und 6: ein Stein 2, zwei 3, drei 4, mit seltenen Zutaten bis 6. */
-const alcVal = st => (RES[st.k].el ? (ESR.includes(st.k) ? 2 : 1) : stQ(st) >= 6 ? 3 : stQ(st) >= 4 ? 2 : 1);
+/* veredelte Element-Steine (19-refine.js) zählen je Güte über 1 einen Punkt mehr */
+const alcVal = st =>
+  RES[st.k].el ? (ESR.includes(st.k) ? 2 : 1) + stQ(st) - 1 : stQ(st) >= 6 ? 3 : stQ(st) >= 4 ? 2 : 1;
 const alcQ = stones => Math.max(2, Math.min(6, 1 + stones.reduce((a, st) => a + alcVal(st), 0)));
 /* Fähigkeiten, deren Zahl mit der Güte wächst (der Rest sind Schalter) */
-const TRQ = { rg: 1, hunt: 1, haste: 1, echo: 1, mend: 1, deathB: 1, storm: 1, plague: 1, crush: 1, dodge: 1, aura: 1, ward: 1 };
+const TRQ = { rg: 1, hunt: 1, haste: 1, echo: 1, crit: 1, mend: 1, deathB: 1, storm: 1, plague: 1, crush: 1, dodge: 1, aura: 1, ward: 1 };
 function trQ(tr, q) {
   const f = rqF(q),
     o = {};
@@ -239,7 +252,7 @@ const GEARR = [
   { th: '4l', n: 'Goldschuppenpanzer', pw: 2, mat: 'gold', ic: 'SI', sl: 'r', st: { arm: 2, ld: 2 } },
   { th: '5y', n: 'Lebensborke', pw: 2, mat: 'rinde', ic: 'ctree', sl: 'r', st: { arm: 1, hp: 6 }, tr: { rg: 2 } },
   /* Waffen */
-  { th: '11', n: 'Diamantklinge', pw: 2, ic: 'LI', sl: 'w', st: { atk: 4 } },
+  { th: '11', n: 'Diamantklinge', pw: 2, ic: 'LI', sl: 'w', st: { atk: 2 }, tr: { crit: 0.2 } },
   { th: '1b', n: 'Kristalllanze', pw: 2, ic: 'u-lance', sl: 'w', st: { atk: 1 }, tr: { pierceM: 1 } },
   { th: '1f', n: 'Glutkristall', ic: 'f', sl: 'w', st: { atk: 1 }, tr: { burn: 1 } },
   { th: '1i', n: 'Frostklinge', ic: 'i', sl: 'w', tr: { freeze: 1 } },
@@ -275,7 +288,7 @@ const GEARR = [
   { th: '6', pw: 3, n: 'Sternenstahlplatte', mat: 'kristall', ic: 'SI', sl: 'r', st: { arm: 4 }, tr: { glare: 1 } },
   { th: '7', pw: 3, n: 'Runenrüstung der Ahnen', mat: 'runen', ic: 'MA', sl: 'r', st: { arm: 3 }, tr: { rhalf: 1, imm: 1 } },
   { th: '8', pw: 3, n: 'Lebende Rinde', mat: 'rinde', ic: 'ctree', sl: 'r', st: { arm: 2, hp: 12 }, tr: { rg: 3 } },
-  { th: '9', pw: 3, n: '%klingen', ic: 'LI', sl: 'w', st: { atk: 4, ini: 2 } },
+  { th: '9', pw: 3, n: '%klingen', ic: 'LI', sl: 'w', st: { atk: 3, ini: 2 }, tr: { crit: 0.15 } },
   { th: '6', pw: 3, n: 'Sternenstahlklinge', ic: 'LI', sl: 'w', st: { atk: 5 }, tr: { pierceM: 1 } },
   { th: '7', pw: 3, n: 'Runenklinge der Ahnen', ic: 'MA', sl: 'w', st: { atk: 3 }, tr: { echo: 0.3, dispel: 1 } },
   { th: '8', pw: 3, n: 'Giftdornklinge', ic: 'cserpent', sl: 'w', st: { atk: 2 }, tr: { plague: 2 } },
@@ -341,19 +354,43 @@ const GALC = {};
     GALC[k] = R;
   }
 })();
-/* Ohne Rezept: der häufigste Rohstoff bestimmt Platz und Grundwert (nicht aufsummiert), Elemente geben ihre kleinen Boni dazu */
+/* Ohne Rezept: der häufigste Rohstoff bestimmt Platz und Grundwert (nicht aufsummiert), Elemente geben ihre kleinen Boni dazu; Namen aus GNM */
 const GDOM = {
-  1: { n: 'Kristallklinge', sl: 'w', st: { atk: 2 }, ic: 'LI' },
-  2: { n: 'Arkanamulett', sl: 't', st: { atk: 1 }, ic: 'u-star' },
-  3: { n: 'Kräutertrank', sl: 'c', use: { k: 'heal', v: 20 }, ic: 'KL' },
-  4: { n: 'Silberwimpel', sl: 'b', st: { ld: 2 }, ic: 'GE' },
-  5: { n: 'Steinpanzer', mat: 'stein', sl: 'r', st: { arm: 2 }, ic: 'SI' },
-  6: { n: 'Sternkristallklinge', sl: 'w', st: { atk: 3 }, ic: 'LI' },
-  7: { n: 'Ätheramulett', sl: 't', st: { atk: 1, ini: 1 }, ic: 'u-star' },
-  8: { n: 'Mondblumentrank', sl: 'c', use: { k: 'heal', v: 30 }, ic: 'KL' },
-  9: { n: 'Mithrilwimpel', sl: 'b', st: { ld: 3 }, ic: 'GE' },
-  0: { n: 'Runensteinpanzer', mat: 'runen', sl: 'r', st: { arm: 3 }, ic: 'SI' }
+  1: { sl: 'w', st: { atk: 2 }, ic: 'LI' },
+  2: { sl: 't', st: { atk: 1 }, ic: 'u-star' },
+  3: { sl: 'c', use: { k: 'heal', v: 20 }, ic: 'KL' },
+  4: { sl: 'b', st: { ld: 2 }, ic: 'GE' },
+  5: { mat: 'stein', sl: 'r', st: { arm: 2 }, ic: 'SI' },
+  6: { sl: 'w', st: { atk: 3 }, ic: 'LI' },
+  7: { sl: 't', st: { atk: 1, ini: 1 }, ic: 'u-star' },
+  8: { sl: 'c', use: { k: 'heal', v: 30 }, ic: 'KL' },
+  9: { sl: 'b', st: { ld: 3 }, ic: 'GE' },
+  0: { mat: 'runen', sl: 'r', st: { arm: 3 }, ic: 'SI' }
 };
+/* Grundnamen ohne Rezept: je Rohstoff (Ziffer der Güte 1–3) nach Zahl gewöhnlicher und edler Stücke dieses Rohstoffs
+   ('nE': n gewöhnliche, E edle) – so heißen nur gleich starke Gegenstände gleich. [Name, Geschlecht für nameMod] */
+const GNM = {
+  1: { 10: 'Kristallklingen', 20: 'Kristallschwerter', 30: 'Kristallsensen', '01': 'Sternkristallklingen', '02': 'Sternkristallschwerter',
+    '03': 'Sternkristallsensen', 11: 'Splitterklingen', 21: 'Splitterschwerter', 12: 'Sternsplitterschwerter', g: 'pl' },
+  2: { 10: ['Arkanamulett', 'n'], 20: ['Arkanreif', 'm'], 30: ['Arkanauge', 'n'], '01': ['Ätheramulett', 'n'], '02': ['Ätherreif', 'm'],
+    '03': ['Ätherauge', 'n'], 11: ['Zauberknoten', 'm'], 21: ['Zauberspiegel', 'm'], 12: ['Ätherspiegel', 'm'] },
+  3: { 10: ['Kräutertrank', 'm'], 20: ['Kräutersud', 'm'], 30: ['Kräuterelixier', 'n'], '01': ['Mondblumentrank', 'm'], '02': ['Mondblumensud', 'm'],
+    '03': ['Mondblumenelixier', 'n'], 11: ['Mondtautrank', 'm'], 21: ['Mondtausud', 'm'], 12: ['Mondtauelixier', 'n'] },
+  4: { 10: ['Silberwimpel', 'm'], 20: ['Silberfahne', 'f'], 30: ['Silberstandarte', 'f'], '01': ['Mithrilwimpel', 'm'], '02': ['Mithrilfahne', 'f'],
+    '03': ['Mithrilstandarte', 'f'], 11: ['Glanzwimpel', 'm'], 21: ['Glanzfahne', 'f'], 12: ['Glanzstandarte', 'f'] },
+  5: { 10: 'Steinpanzer', 20: 'Steinschuppen', 30: 'Felsplatten', '01': 'Runensteinpanzer', '02': 'Runensteinschuppen',
+    '03': 'Runenfelsplatten', 11: 'Kieselpanzer', 21: 'Kieselschuppen', 12: 'Runenkieselplatten', g: 'pl' }
+};
+/* Name einer Mischung ohne Rezept: Rohstoff dom, Ziffern ds, Element-Steine els */
+function gearFbName(dom, ds, els) {
+  const r = grRes(dom),
+    T = GNM[GRK[r]],
+    n = ds.filter(d => d === GRK[r]).length,
+    e = ds.filter(d => d === GRKH[r]).length,
+    v = T['' + n + e],
+    [nm, g] = Array.isArray(v) ? v : [v, T.g];
+  return nameMod(nm, g, els);
+}
 /* Waffen und Rüstungen tragen ganze Regimenter: Namen in der Mehrzahl (Grundname ohne Element-Zusatz in Klammern) */
 const PLUR = {
   Aschensense: 'Aschensensen', Berserkerhalsband: 'Berserkerhalsbänder', Blutdorn: 'Blutdornen', Blutklinge: 'Blutklingen',
@@ -399,7 +436,8 @@ function gearDef(key) {
       RR = !G.use && rareRelic(els.join(''));
     if (!G.use) for (const e of plainStones(els)) for (const s in STONE[e]) st[s] = +((st[s] || 0) + STONE[e][s]).toFixed(1);
     R = {
-      n: G.n + (els.length ? ' (' + els.map(e => EL[e].n).join(', ') + ')' : ''),
+      /* eigener Name: Grundname nach Zahl des Rohstoffs, Beiwort und Beiname aus den Element-Steinen */
+      n: gearFbName(dom, ds, els),
       sl: G.sl,
       st,
       tr: RR ? RR.tr : undefined,

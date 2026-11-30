@@ -170,18 +170,11 @@ document.addEventListener('click', e => {
       S.selU = [];
     },
     fac: () => (S.mp ? mpFac(v) : setFac(v)),
-    cfgn: () => cfgSet({ n: +v }),
-    cfgb: () => cfgSet({ nb: +v }),
-    cfgf: () => {
-      const f = S.cfg.facs.includes(v) ? S.cfg.facs.filter(x => x !== v) : [...S.cfg.facs, v];
-      if (f.length) cfgSet({ facs: f });
-    },
     recruit: () => recruit(v),
     promote: () => promote(+v),
     chsel: () => chSel(+v),
     detach: () => detach(+v),
     equipC: () => equipC(+v),
-    refine,
     form: () => {
       setForm(v);
       if (S.form === v) S.stratM = false;
@@ -374,3 +367,13 @@ render();
 START.v = typeof location !== 'undefined' && /[?&]g=/.test(location.search) ? '' : 'title';
 startRender();
 mpBoot();
+/* Erst jetzt zeigen (siehe <style> im Kopf von index.html): alles ist gezeichnet. Auf die Titelschrift warten wir
+   höchstens 0,8 s, damit die Überschrift nicht sichtbar die Schrift wechselt. */
+function bootDone() {
+  if (typeof document === 'undefined' || !document.body || !document.body.classList) return;
+  const show = () => requestAnimationFrame(() => document.body.classList.remove('boot'));
+  if (typeof requestAnimationFrame !== 'function') return document.body.classList.remove('boot');
+  const fonts = document.fonts && document.fonts.load ? document.fonts.load("600 48px 'Grenze Gotisch'").catch(() => 0) : Promise.resolve();
+  Promise.race([fonts, new Promise(r => setTimeout(r, 800))]).then(show, show);
+}
+bootDone();

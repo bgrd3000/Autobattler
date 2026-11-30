@@ -1,4 +1,4 @@
-/* Autobattler · KI-Gegner */
+/* Autobattler · KI-Gegner (AIN: Namen der KI-Heere, zufällig gezogen, nie doppelt in einem Feldzug) */
 const AIN = [
   'Aschenbanner',
   'Graue Legion',
@@ -6,7 +6,25 @@ const AIN = [
   'Kupferhorde',
   'Die Ungekrönten',
   'Schwarzer Pass',
-  'Orden der Glut'
+  'Orden der Glut',
+  'Eiserne Wacht',
+  'Rabenschar',
+  'Bund von Hallstein',
+  'Sturmfalken',
+  'Haus Dornegg',
+  'Die Verschworenen',
+  'Söhne des Winters',
+  'Brennende Klinge',
+  'Grenzwacht von Morn',
+  'Silberne Kohorte',
+  'Die Letzten von Askar',
+  'Blutmondbanner',
+  'Haus Ravensted',
+  'Wolfsrudel vom Kar',
+  'Kompanie vom Krähenfels',
+  'Söldner von Tarvenn',
+  'Hüter des Passes',
+  'Ascheklingen'
 ];
 /* ── Heeresplanung nach Rollen ──────────────────────────────────────────────────────────────
    Wie eine echte Armee: eine Linie als Kern, Schützen dahinter, Reiterei für die Flanken,
@@ -172,7 +190,7 @@ function aiBuild(ai, r) {
       const { i, j, r0, ex } = best;
       const q = qOf(ai.stash[i], ai.stash[j]);
       ai.stash = ai.stash.filter((_, k) => k !== i && k !== j && k !== ex);
-      us.push(mk(r0.t, r0.el, q));
+      us.push(mk(rareOf(r0.t, q, us) || r0.t, r0.el, q));
       go = true;
     }
   }
@@ -184,6 +202,11 @@ function aiBuild(ai, r) {
     ai.chr = ai.chr || [];
     while (el.length) {
       const g = el.splice(0, el.length >= 3 && el.length !== 4 ? 3 : Math.min(2, el.length));
+      /* drei gleiche Steine werden immer veredelt (19-refine.js); der bessere Stein kommt zurück in den Vorrat */
+      if (canRefine3(g)) {
+        el.push(refineOut(g[0]));
+        continue;
+      }
       const loot = [],
         o = alcMake(g.map(st => RES[st.k].el).join(''), us, ai.chr, loot, Math.min(6, alcQ(g) + (r >> 3)));
       loot.forEach(it => aiEquip(us, ai.chr, it));
@@ -214,7 +237,7 @@ function aiBuild(ai, r) {
           }
     }
   };
-  pass((a, b) => a.t === b.t && a.s === b.s && a.s < 3, merge);
+  pass(canMerge, merge);
   if (r >= 3)
     pass(
       (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 1 && Math.random() < Math.min(0.7, 0.12 * r),
@@ -312,6 +335,12 @@ function aiBuild(ai, r) {
 function aiEquip(us, chr, it) {
   if (!it || !RELI[it.r]) return false;
   const sl = slotOf(it.r);
+  /* seltene Regimenter mit Zusatzplatz (z. B. ✦ Artefakt) zuerst */
+  const xu = us.find(x => !isK(x) && !SLU.includes(sl) && slotsOf(x).includes(sl) && !eqOf(x)[sl]);
+  if (xu) {
+    eqOf(xu)[sl] = { r: it.r, q: it.q || 2 };
+    return true;
+  }
   if (SLC.includes(sl)) {
     const cs = [...(chr || []), ...us.filter(u => u.ch).map(u => u.ch)].filter(c => !CHR[c.c].free && !eqOf(c)[sl]);
     if (!cs.length) return false;
