@@ -389,7 +389,7 @@ const MSFX = {
       gxSparks(x, y, 8, c);
     }
   },
-  /* Sirenen: Wassertropfen im hohen Bogen, Spritzer beim Einschlag */
+  /* Wassertropfen im hohen Bogen, Spritzer beim Einschlag (früher Sirenen, derzeit ungenutzt) */
   wave: {
     tex: 'shard', r: 1.8, asp: 0.45, arc: 0.3, spd: [480, 2.4], orient: 1, tint: 0x6ac0ff,
     trail: (p, x, y, z) => Math.random() < 0.5 && mx({ x, y, z, vz: -1, g: 10, life: 0.35, s0: 0.5, s1: 0.3, a0: 0.8, tint: 0xbfe6ff }),
@@ -401,7 +401,7 @@ const MSFX = {
       mxRing(x, y, 1, 5, 0.45, 0xbfe6ff, { add: true });
     }
   },
-  /* Sternfeuer: Sternschnuppe fällt vom Himmel */
+  /* Sternschnuppe fällt vom Himmel (früher Sternfeuer, derzeit ungenutzt) */
   star: {
     tex: 'star', r: 2.4, arc: 0, z0: 18, spd: [520, 1.2], spin: 6,
     trail: (p, x, y, z) => mx({ x: x + gxR(-0.3, 0.3), y, z, life: 0.45, s0: 1.2, s1: 0.2, a0: 1, tint: Math.random() < 0.3 ? 0xffffff : p.col }),
@@ -438,7 +438,7 @@ const MSFX = {
       gxFlash(b[0], b[1], 3, c);
     }
   },
-  /* Titanenrufer: schwerer Felsbrocken im hohen Bogen */
+  /* Schattenrufer: schwerer Felsbrocken im hohen Bogen */
   boulder: {
     tex: 'ball', r: 2.2, arc: 0.35, spd: [700, 3], add: false, tint: 0x8a6a48, spin: 4,
     trail: (p, x, y) => Math.random() < 0.3 && gxDust(x, y, 1, 1, 0xa08868, 0.25),
@@ -514,7 +514,7 @@ const MSFX = {
 /* Einheit → Geschoss-Stil */
 const MSTYU = {
   bGR: 'ghost', bAR: 'ancestor', bAG: 'spirit',
-  eAK: 'arcane', eSI: 'wave', eSF: 'star', eHK: 'moon', eSV: 'shadow', eGG: 'gaze', eTR: 'boulder',
+  eAK: 'arcane', eHK: 'moon', eSV: 'shadow', eGG: 'gaze', eTR: 'boulder',
   zGB: 'rune', oTB: 'necro', hMA: 'starbolt', hHM: 'prism',
   SGE: 'lightning', BSH: 'wail'
 };

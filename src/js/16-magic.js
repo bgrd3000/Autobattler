@@ -204,8 +204,6 @@ const MAGU = {
   bAR: '#a6f0ef',
   bAG: '#cdfaf8',
   eAK: '#c08aff',
-  eSI: '#5ab4ff',
-  eSF: '#ffe27a',
   eHK: '#dfe8ff',
   eSV: '#8a6bb8',
   eGG: '#6fdc7a',

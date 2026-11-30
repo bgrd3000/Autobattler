@@ -132,6 +132,8 @@ function build() {
   S.selS = [];
   if (rt) {
     S.selU = [nu.uid];
+    /* Glückwunsch-Fenster (rareModal in 42-panels.js) */
+    S.rareNew = { uid: nu.uid, base: r0.t };
     S.msg = `<span class="rmsg">✦ <b>Seltene Einheit!</b> Statt ${U[r0.t].n}: <b>${U[rt].n}</b></span>`;
   } else S.msg = `${U[r0.t].n} ${U[r0.t].cre ? 'beschworen' : 'gebaut'}.`;
 }

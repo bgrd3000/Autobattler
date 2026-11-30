@@ -6,7 +6,7 @@
 const SAVE_K = 'kampagne.save',
   SAVE = { last: 0, timer: 0, fought: false };
 /* nicht gespeichert: Kampfbilder und Kampf-Rohdaten (groß, nach der Schlacht nicht mehr nötig) */
-const SAVE_SKIP = ['frames', 'res', 'bmods', 'bmap', 'showRep', 'stratM', 'routeHide', 'mapFull', 'selS', 'selU', 'selC', 'selB', 'selE'];
+const SAVE_SKIP = ['frames', 'res', 'bmods', 'bmap', 'showRep', 'rareNew', 'stratM', 'routeHide', 'mapFull', 'selS', 'selU', 'selC', 'selB', 'selE'];
 const saveOk = () => saveHere() && S && !S.mp && S.fac && S.phase !== 'over';
 function saveRun() {
   clearTimeout(SAVE.timer);

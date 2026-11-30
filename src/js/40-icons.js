@@ -391,7 +391,7 @@ const UICO = {
   eSI: 'harp',
   eFS: 'gun',
   eON: 'engine',
-  eSF: 'star',
+  eSF: 'r:axe',
   eTW: 'helm',
   eKN: 'skull',
   eSN: 'moon',
@@ -504,12 +504,12 @@ const UICO = {
   hFR: 't:gun',
   hHM: 'k:staff',
   hKA: 'x:pole,gun',
-  hKH: 'x:pole,sword',
+  hKH: 'gun+gear',
   hKU: 'k:horse',
   hLF: 'x:sword',
   hSF: 'm:horse|falcon',
   hGK: 'r:pole',
-  hKD: 'k:cannon',
+  hKD: 'gun+crown',
   hKR: 'k:x:pole',
   hSS: 'k:m:horse|gun',
   hSW: 'k:sun',
@@ -542,6 +542,8 @@ const UICO = {
 };
 /* seltene Einheiten (18-rare.js) bringen ihr Icon selbst mit */
 Object.keys(RARE).forEach(t => U[t] && (UICO[t] = RARE[t].ic));
+/* neue Einheiten aus den Rollen (18-roles.js) ebenso */
+Object.keys(NEWU).forEach(t => U[t] && NEWU[t].ic && (UICO[t] = NEWU[t].ic));
 /* Zeichnen: Motiv je Volk auflösen, Bildsprache aus UICO in Gruppen mit Transform übersetzen */
 const uPrim = (n, f) => {
   const p = UP[n];
