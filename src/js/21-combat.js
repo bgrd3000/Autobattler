@@ -1788,12 +1788,15 @@ function actGoal(A) {
        zwei Takte lang gilt (sonst einen Takt weiter zum alten Ziel); ein stehendes läuft erst los,
        wenn das Ziel zwei Takte lang ruft. So verschwinden kurze Stopps und Anfahrer. */
     goal = resolute(u, goal);
+    /* gemeinsamer Vormarsch (23-lines.js): marschiert die Linie, geht das Regiment mit */
+    if (goal.stay) goal = lineGo(u, foes) || goal;
     u.holdT = goal.stay ? t + 0.6 : 0;
     if (goal.stay) return still(), null;
   } else if (u.ord === 'auto' && !cmdOK(u)) {
     /* ohne Befehl: eigenständig, nur für sich */
     goal = selfGoal(u, foes, foesA) || known();
     if (goal) goal = resolute(u, goal);
+    if (goal && goal.stay) goal = lineGo(u, foes) || goal;
     if (goal && goal.stay) return still(), null;
   } else {
     let pool = foes;

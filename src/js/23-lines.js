@@ -5,6 +5,7 @@
       oder an einem anderen Glied der Kette stehen. Unteroffizier = angeschlossener Charakter oder fest eingebaut (hasNCO).
    3. Front halten (LINEX): Fußvolk der Linie schwenkt nicht auf schräge Ziele, sondern bleibt ausgerichtet und zieht
       seitwärts nach (lineFace, aus moveU); stehend richtet es sich wieder zur Front oder zum nahen Feind aus (lineRest).
+   4. Gemeinsamer Vormarsch (lineGo, aus actGoal): marschiert die Linie, geht auch das Regiment mit Haltebefehl mit.
    Aufgerufen aus 21-combat.js (actGoal, simSetup, hitAttack, morTest, moveU) und 22-command.js (cohesion). */
 
 const LANE = {
@@ -100,6 +101,34 @@ function lineRest(u, foes) {
     if (Math.abs(Math.atan2(Math.sin(an - F), Math.cos(an - F))) <= Math.PI / 2) a = an;
   }
   turnTo(u, a, true);
+}
+
+/* ---------- Gemeinsamer Vormarsch (Dez 2026, claude/schlachtlinie.md Punkt 3) ----------
+   Rückt die Linie einer Seite vor (mindestens LINEX.goShare des Linien-Fußvolks marschiert), bleibt kein Regiment
+   der Linie stehen, nur weil sein Befehl „halten“ sagt: es geht geradeaus in seiner Spur mit (das Tempo der Linie
+   regelt cohesion in 22-command.js). Ausgenommen: Feste Stellung und Schiefe Schlachtordnung (dort steht ein Teil
+   absichtlich), Leibwachen, Haltebefehl, Regimenter mit Feind in der Nähe (LANE.near). */
+LINEX.go = 1;
+LINEX.goShare = 0.5;
+LINEX.goKeep = ['stellung', 'schief'];
+/* Anteil des marschierenden Linien-Fußvolks einer Seite (einmal je Takt) */
+function lineMoving(us, s) {
+  const K = (CTX.lineMv = CTX.lineMv || {});
+  if (K.t !== CTX.t) {
+    K.t = CTX.t;
+    K[0] = K[1] = null;
+  }
+  if (K[s] != null) return K[s];
+  const L = us.filter(o => o.side === s && o.hp > 0 && !o.flee && laneUnit(o));
+  return (K[s] = L.length ? L.filter(o => o.stl === 0).length / L.length : 0);
+}
+/* Ziel „mitgehen“ statt stehen bleiben, sonst null */
+function lineGo(u, foes) {
+  if (!LINEX.on || !LINEX.go || u.ord !== 'auto' || u.pin || u.flee || !laneUnit(u)) return null;
+  if (CTX.form && LINEX.goKeep.includes(CTX.form[u.side])) return null;
+  if (foes.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= LANE.near)) return null;
+  if (lineMoving(CTX.us || [], u.side) < LINEX.goShare) return null;
+  return { x: u.lx != null ? u.lx : u.x, y: u.side ? GH - 6 : 6, adv: 1 };
 }
 
 /* Nachzügler: liegt ein Regiment hinter seinen Nachbarn, holt es etwas auf (sonst wartet nur, wer vorn ist) */
