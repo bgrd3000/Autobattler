@@ -181,7 +181,7 @@ const TUTC = [
         h: 'Rollen',
         el: '#fbar',
         t: () =>
-          'Jede Einheit hat eine <b>Rolle</b> – sie steht oben auf ihrer Einheitenkarte und sagt, was das Regiment in der Schlacht tut. Linie und schweres Fußvolk in die Mitte, Speere dorthin, wo feindliche Reiterei kommt, Reiterei an die Flügel, Schützen und Artillerie nach hinten.'
+          'Jede Einheit hat eine <b>Rolle</b> – sie steht oben auf ihrer Einheitenkarte und sagt, was das Regiment in der Schlacht tut. Linie und schweres Fußvolk in die Mitte, Speere dorthin, wo feindliche Reiterei kommt, Reiterei an die Flügel, Schützen und Artillerie nach hinten. Dein Fußvolk hält dann die <b>Front</b>: Es rückt als Linie gemeinsam vor und dreht sich zum Gegner, statt einzeln loszulaufen.'
       },
       {
         h: 'Das Gelände',
