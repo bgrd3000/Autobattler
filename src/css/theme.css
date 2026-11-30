@@ -682,3 +682,144 @@ body.startOn .startP,
   font-style: normal;
   color: var(--br);
 }
+
+/* ── UI-Check (tools: audit.py): Schrift passt in jeden Knopf, auf allen Oberflächen und ab 360 px Breite ──
+   Grundsatz: nichts wird mit „…“ gekürzt, was man zum Spielen lesen muss – lieber umbrechen (mit Silbentrennung)
+   oder am schmalen Schirm die Schrift einen Schritt kleiner. */
+/* Schritte (Kaufen · Bauen · Aufstellen · Schlacht): Wort ganz zeigen. Der Selektor ist absichtlich stärker als
+   „body.skin-x .steps button“, weil die Oberflächen dort den Rahmen samt Breite neu setzen. */
+@media (max-width: 480px) {
+  :root body .steps:not(#x) {
+    gap: 3px !important;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  :root body .steps:not(#x) button {
+    border-width: 10px 7px 12px !important;
+    border-image-width: 10px 7px 12px !important;
+    padding: 0;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+  }
+  .steps button span {
+    overflow: visible;
+    text-overflow: clip;
+  }
+  /* Reiter beim Bauen: schmalerer Rahmen und Abstand, damit „Charaktere“ und „Ausrüsten“ hineinpassen */
+  :root body .btabs:not(#x) {
+    gap: 5px !important;
+  }
+  :root body .btabs:not(#x) button {
+    border-width: 8px 5px 10px !important;
+    border-image-width: 8px 5px 10px !important;
+    padding: 0 1px;
+    font-size: 12.5px;
+    min-width: 0;
+  }
+}
+/* Draft-Karten: lange Namen brechen um statt über den Rand zu laufen */
+#booster .pki strong,
+#booster .pun {
+  white-space: normal;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#booster .pki.open,
+#booster .pki.open * {
+  overflow-wrap: anywhere;
+}
+#booster .pki.open .rc,
+#booster .pki.open .rc * {
+  white-space: normal;
+}
+/* „Jetzt möglich“: die Wirkung (zweite Zeile) ganz zeigen */
+.opt em.pv {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+/* Einheitenbaum: Fähigkeiten in bis zu zwei Zeilen */
+.tnode .tab {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+/* Reserve-Marken über der Karte: Name in zwei Zeilen mit Silbentrennung */
+.rsvc small {
+  white-space: normal;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.1;
+}
+.rsvl {
+  align-items: stretch;
+}
+/* Schlacht: Name des Regiments in der Seitenliste umbrechen */
+.bsn {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+/* Ergebnis-Fenster: „Weiter“ bleibt einzeilig, der Nachbar darf umbrechen; Tabellenkopf mit Luft */
+.rfoot .btn {
+  min-width: 0;
+}
+.rfoot .btn.main {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.rept th {
+  font-size: 11.5px;
+  padding-right: 6px;
+}
+#booster .pki.open .sbl {
+  white-space: normal;
+}
+/* Einheitenbaum: Knoten wächst mit, wenn Name und Fähigkeiten je zwei Zeilen brauchen */
+.tnode {
+  height: auto;
+  min-height: 72px;
+}
+@media (max-width: 380px) {
+  :root body .btabs:not(#x) button {
+    font-size: 11.5px;
+    letter-spacing: -0.02em;
+    border-width: 8px 4px 10px !important;
+    border-image-width: 8px 4px 10px !important;
+  }
+  :root body .btabs:not(#x) {
+    gap: 3px !important;
+  }
+}
+@media (max-width: 480px) {
+  /* Ergebnis-Tabelle: Spaltenköpfe laufen nicht ineinander */
+  .rept th {
+    font-size: 10.5px;
+    overflow: hidden;
+    text-overflow: clip;
+  }
+  .rept th:first-child {
+    width: 41%;
+  }
+  .rept th:nth-child(4) {
+    width: 11%;
+  }
+  .rept .rn {
+    hyphens: auto;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+  /* Menü-Kopf: zweizeilige Knöpfe wachsen in der Höhe, statt Symbol und Text übereinander zu schieben */
+  #menuP .menuh .btn {
+    height: auto;
+    min-height: 0;
+    padding-top: 3px;
+    padding-bottom: 3px;
+    line-height: 1.15;
+  }
+}
