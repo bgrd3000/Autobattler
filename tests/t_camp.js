@@ -41,7 +41,7 @@ click('recruit',cc+'|2');chk(S.chr.some(ch=>ch.c===cc&&ch.lv===2)&&S.stash.lengt
 {
   const n0 = CHANGES[0].t.length, on = CHANGES_HELD.filter(h => h.on()).length;
   chk(changeList()[0].t.length === n0 + on && changeList().length === CHANGES.length && CHANGES[0].t.length === n0, 'Änderungsliste: ' + on + ' Zeile(n) zurückgehaltener Module sichtbar, CHANGES selbst bleibt unverändert');
-  chk(CHANGES_HELD.every(h => !CHANGES[0].t.includes(h.t)) && typeof ISPR !== 'undefined' && CHANGES[0].t.some(t => /Jeder Gegenstand hat jetzt ein eigenes Bild/.test(t)), 'Änderungsliste: Gegenstands-Bilder sind seit 0.18 freigegeben und stehen fest in der Liste');
+  chk(CHANGES_HELD.every(h => !CHANGES[0].t.includes(h.t)) && typeof ISPR !== 'undefined' && CHANGES.find(c => c.v === '0.18.0').t.some(t => /Jeder Gegenstand hat jetzt ein eigenes Bild/.test(t)), 'Änderungsliste: Gegenstands-Bilder sind seit 0.18 freigegeben und stehen fest in der Liste');
 }
 
 // 0.17 Leistungswächter: flüssig bleibt Stufe 0, drei Sekunden zu langsam senkt um genau eine Stufe
