@@ -163,7 +163,6 @@ document.addEventListener('click', e => {
       equipSlot(o, S.selS[0]);
     },
     gOff: () => unequip(gearOwner(v), String(v).split(':')[1]),
-    feedApply: () => feedApply(v),
     btab: () => {
       S.btab = v;
       S.selS = [];
@@ -227,7 +226,6 @@ document.addEventListener('click', e => {
       tapBoard(x, y);
     },
     build,
-    feedA,
     mergeA,
     combineA,
     reserve,

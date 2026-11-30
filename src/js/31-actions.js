@@ -181,22 +181,6 @@ function allRes() {
   S.selU = [];
   S.msg = 'Alle Einheiten in der Reserve.';
 }
-function feedA() {
-  const u = gu(S.selU[0]),
-    st = S.stash[S.selS[0]];
-  if (!canFeed(u) || st.type !== 'st' || !canEat(st)) return;
-  const a = stats(u),
-    d0 = u.b.dark || 0;
-  feed(u, st);
-  const b = stats(u),
-    ch = ['hp', 'atk', 'arm', 'ini'].filter(p => a[p] !== b[p]).map(p => `${FN[p]} ${a[p]} → <b>${b[p]}</b>`);
-  if ((u.b.dark || 0) > d0) ch.push('<b>Furcht und Tarnung</b>');
-  S.stash.splice(S.selS[0], 1);
-  S.selS = [];
-  S.msg = `${uname(u.t, u.el)} ${RES[st.k].el ? 'hat gegessen' : 'wurde gefüttert'} (${RES[st.k].n}): ${
-    ch.join(' · ') || 'keine Wertänderung'
-  } · Fütterlimit ${u.f}/${3 * u.s}`;
-}
 function mergeA() {
   const [a, b] = S.selU.map(gu);
   merge(a, b, S.chr);
@@ -603,11 +587,4 @@ function alcCombine() {
   if (o) hookEmit('alc', bk);
   S.alcOut = o ? { st: used, type: o.R.type, uid: o.u && o.u.uid, cid: o.ch && o.ch.id, r: o.R.r, q: o.q || 3, isNew: bk.isNew } : null;
   if (o) S.msg = `Alchemie: <b>${o.n}</b> – ${o.d}`;
-}
-/* Barbaren: Element-Stein direkt an ein Regiment verfüttern */
-function feedApply(v) {
-  const [i, uid] = String(v).split('|').map(Number);
-  S.selS = [i];
-  S.selU = [uid];
-  feedA();
 }

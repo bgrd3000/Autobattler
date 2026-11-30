@@ -741,7 +741,6 @@ const ico = id => `<svg class="bico" aria-hidden="true"><use href="#${id}"/></sv
   oiT = t => `<span class="oi">${tokSVG(t, 0, 1, '')}</span>`,
   BI = {
     build: 'b-hammer',
-    feedA: 'b-meat',
     enchA: 'b-spark',
     equipA: 'b-shield',
     mergeA: 'b-star',

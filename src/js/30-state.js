@@ -150,16 +150,7 @@ function stats(u) {
     heal: B.heal ? Math.round(B.heal * u.s) : 0
   };
 }
-function feed(u, st) {
-  for (const p in FEED[st.k]) u.b[p] = (u.b[p] || 0) + FEED[st.k][p];
-  u.f++;
-}
-const canFeed = u => u.f < 3 * u.s,
-  canEat = st => !RES[st.k].el,
-  fdesc = st =>
-    Object.entries(FEED[st.k])
-      .map(([p, v]) => (p === 'dark' ? FN[p] : `+${v} ${FN[p]}`))
-      .join(', ');
+/* Füttern gibt es seit 0.19 nicht mehr. u.b (Dauerboni) und u.f (Zähler) bleiben am Regiment, damit alte Spielstände ihre Boni behalten. */
 /* Beim Verschmelzen/Kombinieren bleibt ein Charakter, ein zweiter kehrt in den Stab zurück */
 function keepCh(a, b, pool) {
   if (!b.ch) return;

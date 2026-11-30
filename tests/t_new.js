@@ -3,9 +3,9 @@ const chk=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.l
 // Elemente
 chk(RES.I.n==='Wasser'&&RES.B.n==='Luft'&&RES.D.n==='Dunkelheit','Elemente umbenannt/neu');
 chk(['d1','d2','d3','fd','id','bd','rd'].every(k=>CREC[k]),'Dunkel-Wesen vorhanden');
-// Alchemie für alle gleich: Element-Steine bauen keine Einheiten und werden nicht gegessen
+// Alchemie für alle gleich: Element-Steine bauen keine Einheiten (Füttern gibt es seit 0.19 nicht mehr)
 for (const F of ['or','he','ba','de']){click('restart');click('fac',F);click('autoD');
- chk(!fromStones({type:'st',k:'F'},{type:'st',k:'t'},F).t&&!canEat({type:'st',k:'F'}),F+': Element-Steine nur über die Alchemie');}
+ chk(!fromStones({type:'st',k:'F'},{type:'st',k:'t'},F).t&&typeof feedA==='undefined'&&typeof FEED==='undefined',F+': Element-Steine nur über die Alchemie');}
 // Volksstein
 chk(Object.values(U).every(T=>!T.fs)&&U.oKR.atkB===1&&!U.oHA.atkB,'Volksstein fest in den Einheiten (kein Steinbonus mehr)');
 const a1=mk('oKR'),a2=mk('eHI');chk(stats(a1).atk>stats(a2).atk,'Keilerreiter stärker als Schattenreiter');

@@ -340,7 +340,7 @@ function chPanel() {
 }
 const urow = (u, click) => {
   const T = U[u.t];
-  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n} ${u.ch.lv}</span>` : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${click && S.fac === 'ba' ? `<p class="hint2">gefüttert ${u.f}/${3 * u.s}</p>` : ''}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${insTxt(u)}</span></${click ? 'button' : 'div'}>`;
+  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n} ${u.ch.lv}</span>` : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${insTxt(u)}</span></${click ? 'button' : 'div'}>`;
 };
 function propBox(t, u, rest) {
   const P = U[t],
@@ -694,15 +694,7 @@ function actButtons(B, su) {
       const st0 = S.stash[S.selS[0]];
       if (st0.type === 'rel') {
         if (!isK(u)) b.push(btn('equipA', `${eqOf(u)[slotOf(st0.r)] ? 'Ersetzen' : 'Ausrüsten'}: ${RELI[st0.r].n}`));
-      } else if (!isK(u) && canEat(st0))
-        b.push(
-          btn(
-            'feedA',
-            !canFeed(u) ? 'Fütterlimit erreicht' : `${RES[st0.k].el ? 'Essen' : 'Füttern'}: ${fdesc(st0)}`,
-            !canFeed(u)
-          )
-        );
-      else if (!isK(u)) b.push(btn('x', `${FAC[S.fac].n} nutzen Element-Steine anders`, true));
+      } else if (!isK(u)) b.push(btn('x', 'Steine wirken beim Bauen, in der Alchemie und beim Veredeln', true));
     }
     if (S.selU.length === 2 && !S.selS.length) {
       const [a, c] = S.selU.map(gu);
@@ -785,14 +777,14 @@ function renderActs(b, su) {
     ot = b
       .filter(x => !nv.includes(x))
       .map(x =>
-        /data-a="(build|enchA|equipA|feedA|mergeA|combineA|recruit|promote|equipC)"/.test(x)
+        /data-a="(build|enchA|equipA|mergeA|combineA|recruit|promote|equipC)"/.test(x)
           ? x.replace('class="btn ', 'class="btn pri ')
           : x
       );
   /* nur neu schreiben, wenn sich etwas ändert: in der Schlacht läuft render() bis zu 11-mal je Sekunde –
      ein ersetzter Knopf zwischen Drücken und Loslassen schluckt sonst den Klick („Schneller“) */
   setHTML($('acts'), ot.join(''));
-  /* Ist eine Einheit gewählt (ausrüsten, füttern, kombinieren), stehen die Knöpfe unten bei der Armee */
+  /* Ist eine Einheit gewählt (ausrüsten, kombinieren), stehen die Knöpfe unten bei der Armee */
   if (document.body) document.body.classList.toggle('actsU', S.step === 'build' && S.selU.length > 0);
   $('selinfo').classList.toggle('dep', S.step === 'deploy' && !!su);
   setHTML($('navb'), nv.join(''));
@@ -1285,7 +1277,7 @@ function gearPanel() {
 }
 
 /* Werteblock einer Einheit (wie ein Profil im Tabletop): verbesserte Werte grün, gesunkene rot.
-   Vergleich mit derselben Einheit frisch gebaut (1 Stern, Güte 0, ohne Füttern, Charakter, Gegenstände). */
+   Vergleich mit derselben Einheit frisch gebaut (1 Stern, Güte 0, ohne Charakter und Gegenstände). */
 function statBlock(u, compact) {
   const T = U[u.t],
     s = stats(u),
