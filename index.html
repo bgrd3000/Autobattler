@@ -11423,12 +11423,30 @@ const alcVal = st =>
 const alcQ = stones => Math.max(2, Math.min(6, 1 + stones.reduce((a, st) => a + alcVal(st), 0)));
 /* Fähigkeiten, deren Zahl mit der Güte wächst (der Rest sind Schalter) */
 const TRQ = { rg: 1, hunt: 1, haste: 1, echo: 1, crit: 1, mend: 1, deathB: 1, storm: 1, plague: 1, crush: 1, dodge: 1, aura: 1, ward: 1 };
+/* Fähigkeiten von Gegenständen sind stärker als angeborene (0.19): Zahlen ×ITB, Anteile ×ITBP, je mit Obergrenze TRCAP */
+const ITB = 2,
+  ITBP = 1.6,
+  TRCAP = { dodge: 0.45, echo: 0.5, crit: 0.5, haste: 0.6 };
 function trQ(tr, q) {
   const f = rqF(q),
     o = {};
   for (const t in tr || {}) {
     const v = tr[t];
-    o[t] = !TRQ[t] ? v : v < 1 ? Math.min(0.6, Math.round(v * f * 20) / 20) : Math.max(1, Math.round(v * f));
+    o[t] = !TRQ[t]
+      ? v
+      : v < 1
+        ? Math.min(TRCAP[t] || 0.6, Math.round(v * ITBP * f * 20) / 20)
+        : Math.max(1, Math.round(v * ITB * f));
+  }
+  return o;
+}
+/* Fähigkeit vom Gegenstand zur angeborenen: Zahlen addieren sich (mit Obergrenze), Schalter bleiben */
+function trAdd(B0, tr) {
+  const o = {};
+  for (const t in tr) {
+    const a = B0[t],
+      v = tr[t];
+    o[t] = TRQ[t] && typeof a === 'number' && a > 0 ? (v < 1 ? Math.min(TRCAP[t] || 0.6, +(a + v).toFixed(2)) : a + v) : v;
   }
   return o;
 }
@@ -11578,6 +11596,16 @@ const GDOM = {
   9: { sl: 'b', st: { ld: 3 }, ic: 'GE' },
   0: { mat: 'runen', sl: 'r', st: { arm: 3 }, ic: 'SI' }
 };
+/* Arkan verzaubert: ein einzelnes Arkan (bzw. edles Arkan) mit Element-Steinen ergibt Regiments-Ausrüstung statt Talisman.
+   Der erste Element-Stein bestimmt den Platz; Werte = kleiner Grundwert + Boni der Steine. n = [Arkan, edles Arkan] */
+const isArk = d => (d === '2' || d === '7' ? 1 : 0),
+  ARKSL = { f: 'w', x: 'w', a: 'w', z: 'w', i: 'r', r: 'r', t: 'r', y: 'r', v: 'r', b: 'b', d: 'b', l: 'b', g: 'b', c: 'b' },
+  arkSlot = els => ARKSL[els[0]],
+  GARK = {
+    w: { sl: 'w', st: { atk: 1 }, ic: 'MA', n: ['Zauberklingen', 'Ätherklingen'], g: 'pl' },
+    r: { sl: 'r', st: { arm: 1 }, ic: 'SI', mat: 'runen', n: ['Zauberharnische', 'Ätherharnische'], g: 'pl' },
+    b: { sl: 'b', st: { ld: 1 }, ic: 'GE', n: ['Zauberbanner', 'Ätherbanner'], g: 'n' }
+  };
 /* Grundnamen ohne Rezept: je Rohstoff (Ziffer der Güte 1–3) nach Zahl gewöhnlicher und edler Stücke dieses Rohstoffs
    ('nE': n gewöhnliche, E edle) – so heißen nur gleich starke Gegenstände gleich. [Name, Geschlecht für nameMod] */
 const GNM = {
@@ -11636,19 +11664,22 @@ function gearDef(key) {
   if (!R) {
     const ds = [...k].filter(e => GRD.includes(e)),
       cnt = d => ds.filter(x => x === d).length,
-      dom = [...GRD].sort((a, b) => cnt(b) - cnt(a) || GRD.indexOf(a) - GRD.indexOf(b))[0],
-      G = GDOM[dom],
+      /* bei Gleichstand verliert Arkan: Talismane sollen selten sein */
+      dom = [...GRD].sort((a, b) => cnt(b) - cnt(a) || isArk(a) - isArk(b) || GRD.indexOf(a) - GRD.indexOf(b))[0],
+      els = [...k].filter(e => ELS.includes(e)),
+      /* ein einzelnes Arkan mit Element-Steinen verzaubert statt einen Talisman zu geben (GARK) */
+      ark = isArk(dom) && cnt(dom) === 1 && els.length ? arkSlot(els) : '',
+      G = ark ? GARK[ark] : GDOM[dom],
       st = {};
     /* nur der Grundwert des häufigsten Rohstoffs, einmal: mehr Rohstoffe heben die Güte (alcQ), nicht den Grundwert –
        sonst schlügen drei gewöhnliche Rohstoffe jedes Rezept */
     Object.assign(st, G.st || {});
-    const els = [...k].filter(e => ELS.includes(e)),
-      /* ein seltener Stein gibt auch ohne Rezept seine Kraft dazu (RAREF in 15-alchemy.js) */
-      RR = !G.use && rareRelic(els.join(''));
+    /* ein seltener Stein gibt auch ohne Rezept seine Kraft dazu (RAREF in 15-alchemy.js) */
+    const RR = !G.use && rareRelic(els.join(''));
     if (!G.use) for (const e of plainStones(els)) for (const s in STONE[e]) st[s] = +((st[s] || 0) + STONE[e][s]).toFixed(1);
     R = {
       /* eigener Name: Grundname nach Zahl des Rohstoffs, Beiwort und Beiname aus den Element-Steinen */
-      n: gearFbName(dom, ds, els),
+      n: ark ? nameMod(GARK[ark].n[dom === '7' ? 1 : 0], GARK[ark].g, els) : gearFbName(dom, ds, els),
       sl: G.sl,
       st,
       tr: RR ? RR.tr : undefined,
@@ -14565,7 +14596,8 @@ function bu(u, side, bn) {
     en = enchOf(u) || C.ench || '';
   /* Fähigkeiten aus Gegenstand (Alchemie), Charakter und Einzelstein-Verzauberung wirken im Kampf wie angeborene (o.B) */
   const RR = eqStats(u),
-    tr = Object.assign({}, en && ESS1[en[0]], eqTr(u), C.tr || {}),
+    /* Gegenstands-Fähigkeiten verstärken angeborene gleicher Art, statt sie zu ersetzen (trAdd) */
+    tr = Object.assign({}, en && ESS1[en[0]], trAdd(B0, eqTr(u)), C.tr || {}),
     B = Object.keys(tr).length ? Object.assign({}, B0, tr) : B0,
     fs = { ld: (RR.ld || 0) + (C.ld || 0), vis: (RR.vis || 0) * 10 };
   if (sp) sp += RR.spd || 0;
@@ -26776,6 +26808,7 @@ function rulesHTML() {
       ul([
         `<b>Plätze:</b> Ein Regiment trägt ${SLU.map(s => SLI[s] + ' ' + SLN[s]).join(', ')}; ein Charakter ${SLC.map(s => SLI[s] + ' ' + SLN[s]).join(', ')}. Manche seltenen Regimenter haben zusätzlich einen ✦ Artefakt-Platz. Jeder Gegenstand passt auf genau einen Platz. Anlegen im Reiter „Ausrüsten“ (ziehen oder antippen), ✕ legt zurück ins Lager.`,
         `<b>Güte</b> eines Gegenstands (2–6) verstärkt seine Werte: Güte 3 = volle Werte, je Stufe +25 % (Güte 2: −25 %). Auch wachsende Fähigkeiten (Eile, Echo, Krit, Regeneration, Heilung, Gewitter …) und Tränke werden stärker.`,
+        `<b>Fähigkeiten von Gegenständen</b> sind doppelt so stark wie angeborene (Anteile wie Ausweichen, Echo, Krit, Eile ×1,6, mit Obergrenze). Hat das Regiment dieselbe Fähigkeit schon, addieren sich die Werte, statt sich zu ersetzen.`,
         `<b>Banner, Rüstung, Waffe</b> wirken auf ihr Regiment. Man sieht sie in der Schlacht: Bannertuch am Feldzeichen, Schein der Waffe an der Front, Rüstungen färben die Figuren in ihrem Werkstoff (Metall und Kristall blitzen).`,
         `<b>Leuchtrahmen</b> um ein Regiment bedeutet: verzaubert. Farbe und Bewegung zeigen das Element – Feuer flackert, Wasser wogt langsam, Luft weht seitlich, Erde steht still und schwer, Dunkelheit glimmt nach innen, seltene Elemente pulsieren mit hellem Kern. <b>Banner und Ausrüstung</b> leuchten selbst: das Bannertuch unter dem Feldzeichen und kleine Zeichen links daneben (Gegenstand, Schwerter = Waffen, Schild = Rüstungen), jeweils in der Farbe des Stücks.`,
         `<b>Kritische Treffer:</b> Einheiten und Waffen mit „Krit“ richten mit der angegebenen Chance doppelten Schaden an (nach Abzug der Rüstung). Auf dem Feld steht dann „Kritisch!“, im Kampflog „kritisch“. Krit haben z. B. ${CRITL()}, dazu Waffen wie das Sonnenschwert und die Diamantklingen.`,
@@ -26796,7 +26829,7 @@ function rulesHTML() {
         `<b>Güte des Ergebnisses:</b> 1 + Summe der Zutaten (einfacher Stein 1, seltener Stein 2, veredelter Element-Stein +1 je Güte über 1, Rohstoff Güte 1–3: 1, Güte 4–5: 2, Güte 6: 3), zwischen 2 und 6. Ein Stein → 2, zwei → 3, drei → 4, mit seltenen bis 6. Wesen und Charaktere werden ab Güte 5 stärker.`,
         `<b>Veredeln:</b> Drei gleiche Steine (gleiche Sorte, gleiche Güte) in den Fassungen werden immer veredelt, nie kombiniert – heraus kommt ein Stein eine Güte besser. Erst auf der höchsten Güte lassen sie sich wieder kombinieren. Element-Steine bis Güte 3 mit eigenen Namen (${ESK.map(k => `${RES[k].n} → ${ELQN[k].join(' → ')}`).join(' · ')}); auch seltene. Ein veredelter Element-Stein zählt je Güte über 1 einen Punkt mehr für die Güte des Ergebnisses – gleiche Rezepte, stärkeres Ergebnis. Rohstoffe: siehe Rohstoffe und Güte.`,
         `<b>Seltene Steine</b> ergeben immer etwas Besonderes: Ohne eigenes Rezept wird eine Mischung mit einem seltenen Element-Stein zur Reliquie seines Elements – Waffen, Harnische oder Standarten mit einer Kraft des Elements (z. B. Blitz: Blitzkette, Betäuben oder Eile; Tod: Seelenraub, Letzter Atem oder Hetzjagd). Auch Ausrüstung aus Rohstoffen bekommt mit einem seltenen Stein dessen Kraft dazu.`,
-        `Ohne Rezept (das gibt es nur noch bei Mischungen mit Rohstoffen) bleibt es schlicht: ein einfacher Gegenstand mit dem Grundwert des häufigsten Rohstoffs, dazu ein kleiner Bonus je Sorte Element-Stein. Solche Ergebnisse sind eine Güte niedriger als ein Rezept aus denselben Zutaten – ein Rezept ist immer die bessere Wahl.`,
+        `Ohne Rezept (das gibt es nur noch bei Mischungen mit Rohstoffen) bleibt es schlicht: ein einfacher Gegenstand mit dem Grundwert des häufigsten Rohstoffs, dazu ein kleiner Bonus je Sorte Element-Stein. Ein einzelnes Arkan <b>verzaubert</b> dabei: mit Element-Steinen ergibt es Waffen, Rüstungen oder Banner (der erste Stein bestimmt den Platz) statt eines Talismans; bei Gleichstand der Rohstoffe verliert Arkan. Talismane sind dadurch selten. Solche Ergebnisse sind eine Güte niedriger als ein Rezept aus denselben Zutaten – ein Rezept ist immer die bessere Wahl.`,
         `<b>Eigene Namen:</b> Auch Ausrüstung ohne Rezept hat einen eigenen Namen nach dem häufigsten Rohstoff; die Element-Steine der Mischung geben Beiwort und Beinamen: ${nameMod('Kristallklingen', 'pl', ['f', 'i'])}.`,
         `<b>Seltenheit</b> eines Ergebnisses folgt seiner Güte: ${RAR.map(R => `<em class="rar" style="--rc:${R.c}">${R.n}</em> (${R.q})`).join(', ')}. Sie zeigt nur an, wie stark es ist – ein farbiger Ring um den Gegenstand und ein Schild neben dem Namen.`,
         `Waffen und Rüstungen der Regimenter heißen in der Mehrzahl (ein ganzes Regiment trägt sie): Diamantklingen, Mithril-Kettenhemden …`

@@ -212,12 +212,30 @@ const alcVal = st =>
 const alcQ = stones => Math.max(2, Math.min(6, 1 + stones.reduce((a, st) => a + alcVal(st), 0)));
 /* Fähigkeiten, deren Zahl mit der Güte wächst (der Rest sind Schalter) */
 const TRQ = { rg: 1, hunt: 1, haste: 1, echo: 1, crit: 1, mend: 1, deathB: 1, storm: 1, plague: 1, crush: 1, dodge: 1, aura: 1, ward: 1 };
+/* Fähigkeiten von Gegenständen sind stärker als angeborene (0.19): Zahlen ×ITB, Anteile ×ITBP, je mit Obergrenze TRCAP */
+const ITB = 2,
+  ITBP = 1.6,
+  TRCAP = { dodge: 0.45, echo: 0.5, crit: 0.5, haste: 0.6 };
 function trQ(tr, q) {
   const f = rqF(q),
     o = {};
   for (const t in tr || {}) {
     const v = tr[t];
-    o[t] = !TRQ[t] ? v : v < 1 ? Math.min(0.6, Math.round(v * f * 20) / 20) : Math.max(1, Math.round(v * f));
+    o[t] = !TRQ[t]
+      ? v
+      : v < 1
+        ? Math.min(TRCAP[t] || 0.6, Math.round(v * ITBP * f * 20) / 20)
+        : Math.max(1, Math.round(v * ITB * f));
+  }
+  return o;
+}
+/* Fähigkeit vom Gegenstand zur angeborenen: Zahlen addieren sich (mit Obergrenze), Schalter bleiben */
+function trAdd(B0, tr) {
+  const o = {};
+  for (const t in tr) {
+    const a = B0[t],
+      v = tr[t];
+    o[t] = TRQ[t] && typeof a === 'number' && a > 0 ? (v < 1 ? Math.min(TRCAP[t] || 0.6, +(a + v).toFixed(2)) : a + v) : v;
   }
   return o;
 }
@@ -367,6 +385,16 @@ const GDOM = {
   9: { sl: 'b', st: { ld: 3 }, ic: 'GE' },
   0: { mat: 'runen', sl: 'r', st: { arm: 3 }, ic: 'SI' }
 };
+/* Arkan verzaubert: ein einzelnes Arkan (bzw. edles Arkan) mit Element-Steinen ergibt Regiments-Ausrüstung statt Talisman.
+   Der erste Element-Stein bestimmt den Platz; Werte = kleiner Grundwert + Boni der Steine. n = [Arkan, edles Arkan] */
+const isArk = d => (d === '2' || d === '7' ? 1 : 0),
+  ARKSL = { f: 'w', x: 'w', a: 'w', z: 'w', i: 'r', r: 'r', t: 'r', y: 'r', v: 'r', b: 'b', d: 'b', l: 'b', g: 'b', c: 'b' },
+  arkSlot = els => ARKSL[els[0]],
+  GARK = {
+    w: { sl: 'w', st: { atk: 1 }, ic: 'MA', n: ['Zauberklingen', 'Ätherklingen'], g: 'pl' },
+    r: { sl: 'r', st: { arm: 1 }, ic: 'SI', mat: 'runen', n: ['Zauberharnische', 'Ätherharnische'], g: 'pl' },
+    b: { sl: 'b', st: { ld: 1 }, ic: 'GE', n: ['Zauberbanner', 'Ätherbanner'], g: 'n' }
+  };
 /* Grundnamen ohne Rezept: je Rohstoff (Ziffer der Güte 1–3) nach Zahl gewöhnlicher und edler Stücke dieses Rohstoffs
    ('nE': n gewöhnliche, E edle) – so heißen nur gleich starke Gegenstände gleich. [Name, Geschlecht für nameMod] */
 const GNM = {
@@ -425,19 +453,22 @@ function gearDef(key) {
   if (!R) {
     const ds = [...k].filter(e => GRD.includes(e)),
       cnt = d => ds.filter(x => x === d).length,
-      dom = [...GRD].sort((a, b) => cnt(b) - cnt(a) || GRD.indexOf(a) - GRD.indexOf(b))[0],
-      G = GDOM[dom],
+      /* bei Gleichstand verliert Arkan: Talismane sollen selten sein */
+      dom = [...GRD].sort((a, b) => cnt(b) - cnt(a) || isArk(a) - isArk(b) || GRD.indexOf(a) - GRD.indexOf(b))[0],
+      els = [...k].filter(e => ELS.includes(e)),
+      /* ein einzelnes Arkan mit Element-Steinen verzaubert statt einen Talisman zu geben (GARK) */
+      ark = isArk(dom) && cnt(dom) === 1 && els.length ? arkSlot(els) : '',
+      G = ark ? GARK[ark] : GDOM[dom],
       st = {};
     /* nur der Grundwert des häufigsten Rohstoffs, einmal: mehr Rohstoffe heben die Güte (alcQ), nicht den Grundwert –
        sonst schlügen drei gewöhnliche Rohstoffe jedes Rezept */
     Object.assign(st, G.st || {});
-    const els = [...k].filter(e => ELS.includes(e)),
-      /* ein seltener Stein gibt auch ohne Rezept seine Kraft dazu (RAREF in 15-alchemy.js) */
-      RR = !G.use && rareRelic(els.join(''));
+    /* ein seltener Stein gibt auch ohne Rezept seine Kraft dazu (RAREF in 15-alchemy.js) */
+    const RR = !G.use && rareRelic(els.join(''));
     if (!G.use) for (const e of plainStones(els)) for (const s in STONE[e]) st[s] = +((st[s] || 0) + STONE[e][s]).toFixed(1);
     R = {
       /* eigener Name: Grundname nach Zahl des Rohstoffs, Beiwort und Beiname aus den Element-Steinen */
-      n: gearFbName(dom, ds, els),
+      n: ark ? nameMod(GARK[ark].n[dom === '7' ? 1 : 0], GARK[ark].g, els) : gearFbName(dom, ds, els),
       sl: G.sl,
       st,
       tr: RR ? RR.tr : undefined,

@@ -81,3 +81,14 @@ chk(/rar/.test(rarTag(4)) && rarTag(4).includes('Selten'), 'Seltenheits-Schild')
 }
 /* Symbole aus dem Einheiten-Sprite (u-…) werden nicht als ic-… gesucht */
 chk(relSVG('u-axe', '#fff').includes('href="#u-axe"') && relSVG('f', '#fff').includes('href="#ic-f"'), 'Gegenstands-Symbole u-… zeigen auf das richtige Sprite');
+/* 0.19: Talismane selten – ein einzelnes Arkan mit Element-Steinen verzaubert Regiments-Ausrüstung */
+{
+  const A = Object.keys(RELI).filter(i => RELI[i].alc && !/^tl/.test(i)),
+    t = A.filter(i => slotOf(i) === 't').length;
+  chk(t / A.length < 0.05, 'Talismane unter 5 % aller Mischungen (' + t + ' von ' + A.length + ')');
+  chk(slotOf(gearDef('2f')) === 'w' && slotOf(gearDef('2i')) === 'r' && slotOf(gearDef('2b')) === 'b', 'Arkan + Feuer/Wasser/Luft → Waffe/Rüstung/Banner');
+  chk(slotOf(gearDef('22f')) === 't', 'zwei Arkan bleiben ein Talisman');
+}
+/* 0.19: Fähigkeiten von Gegenständen stärker, addieren sich zu angeborenen */
+chk(trQ({ hunt: 3 }, 3).hunt === 6 && trQ({ dodge: 0.25 }, 6).dodge === 0.45, 'Gegenstands-Fähigkeiten ×2 bzw. ×1,6 mit Obergrenze');
+chk(trAdd({ hunt: 4 }, { hunt: 6 }).hunt === 10 && trAdd({}, { burn: 1 }).burn === 1 && trAdd({ crit: 0.4 }, { crit: 0.3 }).crit === 0.5, 'Fähigkeiten addieren sich zu angeborenen');

@@ -420,7 +420,8 @@ function bu(u, side, bn) {
     en = enchOf(u) || C.ench || '';
   /* Fähigkeiten aus Gegenstand (Alchemie), Charakter und Einzelstein-Verzauberung wirken im Kampf wie angeborene (o.B) */
   const RR = eqStats(u),
-    tr = Object.assign({}, en && ESS1[en[0]], eqTr(u), C.tr || {}),
+    /* Gegenstands-Fähigkeiten verstärken angeborene gleicher Art, statt sie zu ersetzen (trAdd) */
+    tr = Object.assign({}, en && ESS1[en[0]], trAdd(B0, eqTr(u)), C.tr || {}),
     B = Object.keys(tr).length ? Object.assign({}, B0, tr) : B0,
     fs = { ld: (RR.ld || 0) + (C.ld || 0), vis: (RR.vis || 0) * 10 };
   if (sp) sp += RR.spd || 0;
