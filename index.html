@@ -11572,12 +11572,50 @@ const eqList = o =>
     .filter(([, e]) => e && RELI[e.r])
     .map(([sl, e]) => [sl, e.r, e.q || 2]);
 const eqHas = (o, id) => eqList(o).some(([, r]) => r === id);
-/* Werte aller Gegenstände (ohne Talisman-Aura und Verbrauchsgüter) */
+/* Gegenstandswerte in Prozent (0.19): Angriff und LP von Waffe, Rüstung und Banner zählen als Anteil der Werte des
+   Regiments, damit ein Gegenstand bei großen und verschmolzenen Regimentern nicht verpufft. Je Punkt des
+   Gegenstands GEARP.atk bzw. GEARP.hp (Anteil), mal Güte (gearQ: Güte 3 = 1, je Stufe ±GEARP.q). Der Kampf
+   rechnet mit dem genauen Angriff (stats().atkF), die Karte zeigt ihn gerundet. Rüstung bleibt in Punkten (gearArm, im Kampf
+   ebenfalls genau: stats().armF), Initiative, Standhaftigkeit und Tempo ebenso.
+   Eingestellt mit tools/gear-tune.js (Ziel und Messung: claude/gegenstaende-wirkung.md). */
+const GEARP = { atk: 0.07, hp: 0.012, q: 0.33, arm: 0.6, aq: 0.25 },
+  GEARPK = ['atk', 'hp'],
+  gearQ = q => Math.max(0.4, 1 + GEARP.q * ((q || 2) - 3)),
+  /* Rüstungspunkte der Regiments-Ausrüstung: Grundfaktor GEARP.arm, je Gütestufe ±GEARP.aq (genauer Wert) */
+  gearArm = (v, q) => v * GEARP.arm * Math.max(0.4, 1 + GEARP.aq * ((q || 2) - 3)),
+  gearPctOn = sl => sl === 'w' || sl === 'r' || sl === 'b';
+/* Anteile eines Gegenstands: { atk, hp } als Bruchteil der Regimentswerte */
+function gearPct(r, q) {
+  const st = RS[r] || {},
+    f = gearQ(q);
+  return { atk: (st.atk || 0) * GEARP.atk * f, hp: (st.hp || 0) * GEARP.hp * f };
+}
+/* Summe der Anteile aller Gegenstände eines Regiments */
+function eqPct(o) {
+  const p = { atk: 0, hp: 0 };
+  for (const [sl, r, q] of eqList(o)) {
+    if (!gearPctOn(sl)) continue;
+    const g = gearPct(r, q);
+    p.atk += g.atk;
+    p.hp += g.hp;
+  }
+  return p;
+}
+/* Feste Werte aller Gegenstände (ohne Talisman-Aura und Verbrauchsgüter); Angriff und LP von Regiments-Ausrüstung
+   stehen in eqPct */
 function eqStats(o) {
   const st = {};
   for (const [sl, r, q] of eqList(o)) {
     if (sl === 'c' || sl === 't') continue;
-    for (const k in RS[r] || {}) st[k] = (st[k] || 0) + Math.round(RS[r][k] * rqF(q));
+    for (const k in RS[r] || {}) {
+      if (gearPctOn(sl) && GEARPK.includes(k)) continue;
+      st[k] = (st[k] || 0) + (k === 'arm' && gearPctOn(sl) ? gearArm(RS[r][k], q) : Math.round(RS[r][k] * rqF(q)));
+    }
+  }
+  /* Rüstung: genauer Wert für den Kampf (armF), gerundet für die Karte */
+  if (st.arm) {
+    st.armF = st.arm;
+    st.arm = Math.round(st.arm);
   }
   return st;
 }
@@ -11647,9 +11685,13 @@ function relDescQ(r, q) {
     return USEN[R.use.k](R.use.k === 'heal' ? Math.min(90, v) : R.use.k === 'haste' ? Math.min(150, v) : v);
   }
   const f = rqF(q),
-    st = {};
-  for (const k in RS[r] || {}) st[k] = Math.round(RS[r][k] * f);
-  const s = [stTxt(st), ...Object.entries(trQ(R.tr, q)).map(([t, v]) => (TRC[t] ? TRC[t](v) : ''))].filter(Boolean).join(' · ');
+    st = {},
+    pc = gearPctOn(slotOf(r)),
+    P = pc ? gearPct(r, q) : null;
+  for (const k in RS[r] || {}) if (!(pc && GEARPK.includes(k))) st[k] = pc && k === 'arm' ? Math.round(gearArm(RS[r][k], q) * 10) / 10 : Math.round(RS[r][k] * f);
+  const pt = v => `${v < 0 ? '−' : '+'}${Math.abs(Math.round(v * 100))} %`,
+    ps = pc ? [P.atk ? `${pt(P.atk)} Angriff` : '', P.hp ? `${pt(P.hp)} LP` : ''].filter(Boolean).join(', ') : '';
+  const s = [ps, stTxt(st), ...Object.entries(trQ(R.tr, q)).map(([t, v]) => (TRC[t] ? TRC[t](v) : ''))].filter(Boolean).join(' · ');
   if (slotOf(r) === 't') return 'Aura im Umkreis von 12: ' + s;
   /* Rüstung: wie das Regiment auf der Karte aussieht */
   const M = R.mat && MAT[R.mat];
@@ -15286,8 +15328,8 @@ function bu(u, side, bn) {
     y: u.pos.y,
     hp: st.hp,
     max: st.hp,
-    atk: st.atk,
-    arm: st.arm,
+    atk: st.atkF || st.atk /* genauer Wert mit Ausrüstung (stats) */,
+    arm: st.armF != null ? st.armF : st.arm,
     ini: st.ini,
     heal: Math.max(st.heal || 0, C.heal || 0),
     spd: sp ? sp * (FMSPD[fmOf(u.t)] || 1) : sp,
@@ -18210,24 +18252,21 @@ function stats(u) {
     };
   }
   const lvF = u.lv ? 1 + 0.3 * (u.lv - 1) : 1,
-    R = eqStats(u);
+    R = eqStats(u),
+    P = eqPct(u); /* Angriff und LP der Ausrüstung als Anteil der eigenen Werte (17-gear.js) */
   const q = u.q || 0,
     C = u.ch ? chFx(u.ch) : {},
     xF = extraF(B);
+  const hp0 = Math.round(B.hp * m * (1 + 0.08 * q) * lvF * (1 + (C.hpP || 0) / 100) * xF.hp) + u.b.hp,
+    atk0 = Math.max(1, Math.round(B.atk * m)) + Math.floor(q / 2) + (u.lv ? u.lv - 1 : 0) + u.b.atk + xF.atk,
+    /* Angriff mit Ausrüstung: genauer Wert (atkF) für den Kampf – der Schaden wird dort ohnehin erst am Ende gerundet,
+       so wirken auch +10 % auf Angriff 5; die Karte zeigt den gerundeten Wert */
+    atkF = Math.max(1, atk0 * (1 + P.atk) + (R.atk || 0) + (C.atk || 0));
   return {
-    hp:
-      Math.round(B.hp * m * (1 + 0.08 * q) * lvF * (1 + (C.hpP || 0) / 100) * xF.hp) +
-      u.b.hp +
-      (R.hp || 0) +
-      (C.hpF || 0),
-    atk:
-      Math.max(1, Math.round(B.atk * m)) +
-      Math.floor(q / 2) +
-      (u.lv ? u.lv - 1 : 0) +
-      u.b.atk +
-      xF.atk +
-      (R.atk || 0) +
-      (C.atk || 0),
+    hp: Math.max(1, hp0 + Math.round(hp0 * P.hp)) + (R.hp || 0) + (C.hpF || 0),
+    atk: Math.round(atkF),
+    atkF,
+    armF: B.arm + u.b.arm + (R.armF || 0) + (q >= 4 ? 1 : 0) + (C.arm || 0),
     arm: B.arm + u.b.arm + (R.arm || 0) + (q >= 4 ? 1 : 0) + (C.arm || 0),
     ini: B.ini + u.b.ini + (R.ini || 0) + (C.ini || 0),
     heal: B.heal ? Math.round(B.heal * u.s) : 0
@@ -29026,7 +29065,7 @@ function bsRow(o, sel, byId) {
     const it = o.rl && RELI[o.rl],
       ch = o.ch && CHR[o.ch],
       fm = FM[fmOf(o.t)];
-    h += `<div class="bsd"><span>Angr. <b>${o.atk}</b></span><span>Rüst. <b>${o.arm}</b></span><span>LP <b>${Math.ceil(o.hp)}/${o.max}</b></span><span title="Standhaftigkeit: Mutprobe mit 2W6, gelingt bis zu diesem Wert">Standh. <b>${o.ld ? o.ld : '∞'}</b></span>${o.am >= 0 ? `<span>Munition <b>${o.am}/${o.am0}</b></span>` : ''}<span>Ausgeteilt <b>${o.dd || 0}</b></span><span>Erlitten <b>${o.dt || 0}</b></span><span>Vernichtet <b>${o.kl || 0}</b></span>${fm ? `<span>Formation <b>${fm.n}</b></span>` : ''}${it ? `<span class="w">✦ <b>${it.n}</b>: ${it.d}</span>` : ''}${ch ? `<span class="w">Charakter <b>${ch.n}</b></span>` : ''}${o.en || o.bn ? `<span class="w">${elTxtB(o)}</span>` : ''}${abilList(P).length ? `<span class="w">Fähigkeit: ${abilList(P).map(([n]) => n).join(', ')}</span>` : ''}</div>`;
+    h += `<div class="bsd"><span>Angr. <b>${Math.round(o.atk)}</b></span><span>Rüst. <b>${Math.round(o.arm)}</b></span><span>LP <b>${Math.ceil(o.hp)}/${o.max}</b></span><span title="Standhaftigkeit: Mutprobe mit 2W6, gelingt bis zu diesem Wert">Standh. <b>${o.ld ? o.ld : '∞'}</b></span>${o.am >= 0 ? `<span>Munition <b>${o.am}/${o.am0}</b></span>` : ''}<span>Ausgeteilt <b>${o.dd || 0}</b></span><span>Erlitten <b>${o.dt || 0}</b></span><span>Vernichtet <b>${o.kl || 0}</b></span>${fm ? `<span>Formation <b>${fm.n}</b></span>` : ''}${it ? `<span class="w">✦ <b>${it.n}</b>: ${it.d}</span>` : ''}${ch ? `<span class="w">Charakter <b>${ch.n}</b></span>` : ''}${o.en || o.bn ? `<span class="w">${elTxtB(o)}</span>` : ''}${abilList(P).length ? `<span class="w">Fähigkeit: ${abilList(P).map(([n]) => n).join(', ')}</span>` : ''}</div>`;
   }
   return h;
 }

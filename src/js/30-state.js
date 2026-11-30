@@ -127,24 +127,21 @@ function stats(u) {
     };
   }
   const lvF = u.lv ? 1 + 0.3 * (u.lv - 1) : 1,
-    R = eqStats(u);
+    R = eqStats(u),
+    P = eqPct(u); /* Angriff und LP der Ausrüstung als Anteil der eigenen Werte (17-gear.js) */
   const q = u.q || 0,
     C = u.ch ? chFx(u.ch) : {},
     xF = extraF(B);
+  const hp0 = Math.round(B.hp * m * (1 + 0.08 * q) * lvF * (1 + (C.hpP || 0) / 100) * xF.hp) + u.b.hp,
+    atk0 = Math.max(1, Math.round(B.atk * m)) + Math.floor(q / 2) + (u.lv ? u.lv - 1 : 0) + u.b.atk + xF.atk,
+    /* Angriff mit Ausrüstung: genauer Wert (atkF) für den Kampf – der Schaden wird dort ohnehin erst am Ende gerundet,
+       so wirken auch +10 % auf Angriff 5; die Karte zeigt den gerundeten Wert */
+    atkF = Math.max(1, atk0 * (1 + P.atk) + (R.atk || 0) + (C.atk || 0));
   return {
-    hp:
-      Math.round(B.hp * m * (1 + 0.08 * q) * lvF * (1 + (C.hpP || 0) / 100) * xF.hp) +
-      u.b.hp +
-      (R.hp || 0) +
-      (C.hpF || 0),
-    atk:
-      Math.max(1, Math.round(B.atk * m)) +
-      Math.floor(q / 2) +
-      (u.lv ? u.lv - 1 : 0) +
-      u.b.atk +
-      xF.atk +
-      (R.atk || 0) +
-      (C.atk || 0),
+    hp: Math.max(1, hp0 + Math.round(hp0 * P.hp)) + (R.hp || 0) + (C.hpF || 0),
+    atk: Math.round(atkF),
+    atkF,
+    armF: B.arm + u.b.arm + (R.armF || 0) + (q >= 4 ? 1 : 0) + (C.arm || 0),
     arm: B.arm + u.b.arm + (R.arm || 0) + (q >= 4 ? 1 : 0) + (C.arm || 0),
     ini: B.ini + u.b.ini + (R.ini || 0) + (C.ini || 0),
     heal: B.heal ? Math.round(B.heal * u.s) : 0
