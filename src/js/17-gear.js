@@ -10,7 +10,8 @@ const SLU = ['b', 'r', 'w'],
   SLN = { b: 'Banner', r: 'Rüstung', w: 'Waffe', t: 'Talisman', a: 'Artefakt', c: 'Trank/Zauber' },
   SLI = { b: '⚑', r: '⛨', w: '⚔', t: '✧', a: '✦', c: '⚗' };
 const isChr = o => !!(o && o.c && CHR[o.c] && o.uid == null);
-const slotsOf = o => (isChr(o) ? SLC : SLU);
+/* der Feldhauptmann (CHR.free) hat keine Plätze */
+const slotsOf = o => (isChr(o) ? (CHR[o.c].free ? [] : SLC) : SLU);
 /* fehlende Merkmal-Texte (Fähigkeiten, die es bisher nur angeboren gab) */
 Object.assign(TRC, {
   aura: v => `Kriegsbanner: +${v} Angriff für Verbündete im Umkreis von 12`,
@@ -340,7 +341,7 @@ const GALC = {};
     GALC[k] = R;
   }
 })();
-/* Ohne Rezept: der häufigste Rohstoff bestimmt den Platz, Elemente geben ihre kleinen Boni dazu */
+/* Ohne Rezept: der häufigste Rohstoff bestimmt Platz und Grundwert (nicht aufsummiert), Elemente geben ihre kleinen Boni dazu */
 const GDOM = {
   1: { n: 'Kristallklinge', sl: 'w', st: { atk: 2 }, ic: 'LI' },
   2: { n: 'Arkanamulett', sl: 't', st: { atk: 1 }, ic: 'u-star' },
@@ -390,11 +391,13 @@ function gearDef(key) {
       dom = [...GRD].sort((a, b) => cnt(b) - cnt(a) || GRD.indexOf(a) - GRD.indexOf(b))[0],
       G = GDOM[dom],
       st = {};
-    for (const d of ds) for (const s in GDOM[d].st || {}) if (GDOM[d].sl === G.sl) st[s] = (st[s] || 0) + GDOM[d].st[s];
+    /* nur der Grundwert des häufigsten Rohstoffs, einmal: mehr Rohstoffe heben die Güte (alcQ), nicht den Grundwert –
+       sonst schlügen drei gewöhnliche Rohstoffe jedes Rezept */
+    Object.assign(st, G.st || {});
     const els = [...k].filter(e => ELS.includes(e)),
       /* ein seltener Stein gibt auch ohne Rezept seine Kraft dazu (RAREF in 15-alchemy.js) */
       RR = !G.use && rareRelic(els.join(''));
-    if (!G.use) for (const e of els) for (const s in STONE[e]) st[s] = +((st[s] || 0) + STONE[e][s]).toFixed(1);
+    if (!G.use) for (const e of plainStones(els)) for (const s in STONE[e]) st[s] = +((st[s] || 0) + STONE[e][s]).toFixed(1);
     R = {
       n: G.n + (els.length ? ' (' + els.map(e => EL[e].n).join(', ') + ')' : ''),
       sl: G.sl,
@@ -402,7 +405,7 @@ function gearDef(key) {
       tr: RR ? RR.tr : undefined,
       ic: G.ic,
       mat: G.mat,
-      use: G.use ? { k: G.use.k, v: G.use.v * cnt(dom) } : undefined
+      use: G.use ? { k: G.use.k, v: G.use.v } : undefined
     };
   }
   const e0 = [...k].find(e => ELS.includes(e)),
@@ -440,11 +443,71 @@ function gearMetal(id, g) {
 }
 for (const k in GALC) if (GALC[k].n.includes('%')) [5, 6].forEach(g => gearMetal('gq' + k, g));
 /* übrige Gegenstände (Element-Alchemie, alte Werkstätten) für Regimenter in die Mehrzahl */
+/* ── Einfache Rezepte für jede Mischung aus gewöhnlichen Element-Steinen (0.17) ──────────────────────
+   Die verteilten Rezepte (ALCR in 15-alchemy.js) lassen 44 einfache Mischungen frei; hier bekommt jede ein
+   eigenes, schlichtes Ergebnis mit festem Schlüssel – so verschiebt sich kein bestehendes Rezept.
+   Schlüssel in Steinfolge f, i, b, r, d. sl = Platz, st = Werte, tr = Fähigkeit, use = Trank/Zauber. */
+const ALCS = {
+  f: { n: 'Glutsaft', ic: 'f', sl: 'c', use: { k: 'rage', v: 2 } },
+  i: { n: 'Quellwasser', ic: 'i', sl: 'c', use: { k: 'heal', v: 20 } },
+  b: { n: 'Windhauch', ic: 'b', sl: 'c', use: { k: 'haste', v: 30 } },
+  r: { n: 'Lehmsalbe', ic: 'r', sl: 'c', use: { k: 'ward', v: 2 } },
+  d: { n: 'Schattentrunk', ic: 'd', sl: 'c', use: { k: 'rally', v: 1 } },
+  ff: { n: 'Brandpfeile', ic: 'f', sl: 'w', tr: { burn: 1 } },
+  fi: { n: 'Dampfschleier', ic: 'cwisp', sl: 'r', tr: { dodge: 0.1 } },
+  fd: { n: 'Aschemäntel', ic: 'd', sl: 'r', st: { arm: 1, ld: 1 } },
+  ii: { n: 'Eisklingen', ic: 'i', sl: 'w', tr: { freeze: 1 } },
+  id: { n: 'Moorstiefel', ic: 'cgolem', sl: 'r', st: { hp: 6 }, tr: { steady: 1 } },
+  bb: { n: 'Windbanner', ic: 'b', sl: 'b', st: { ini: 2 } },
+  br: { n: 'Sandklingen', ic: 'LI', sl: 'w', st: { atk: 1, ini: 1 } },
+  bd: { n: 'Flüsterbanner', ic: 'd', sl: 'b', st: { ld: 2 } },
+  rr: { n: 'Felsschilde', ic: 'SI', sl: 'r', st: { arm: 2 } },
+  rd: { n: 'Totenwache', ic: 'r', sl: 'b', st: { ld: 1, arm: 1 } },
+  dd: { n: 'Nachtmäntel', ic: 'ccloud', sl: 'r', tr: { shade: 1 } },
+  ffb: { n: 'Flammenpeitschen', ic: 'f', sl: 'w', st: { atk: 2 } },
+  ffr: { n: 'Schmiedehämmer', ic: 'cgolem', sl: 'w', st: { atk: 1, arm: 1 } },
+  ffd: { n: 'Rußklingen', ic: 'LI', sl: 'w', st: { atk: 1 }, tr: { hunt: 2 } },
+  fib: { n: 'Dampfhörner', ic: 'b', sl: 'b', st: { ini: 1, ld: 1 } },
+  fir: { n: 'Quellamulett', ic: 'KL', sl: 't', st: { hp: 8 } },
+  fid: { n: 'Ascheurne', ic: 'd', sl: 'a', st: { atk: 1, ld: 1 } },
+  fbb: { n: 'Funkenflug', ic: 'cwing', sl: 'c', use: { k: 'haste', v: 40 } },
+  fbd: { n: 'Glutflasche', ic: 'f', sl: 'c', use: { k: 'fire', v: 6 } },
+  frr: { n: 'Glutpanzer', ic: 'SI', sl: 'r', st: { arm: 2, hp: 4 } },
+  frd: { n: 'Schlackeschilde', ic: 'SI', sl: 'r', st: { arm: 1, ld: 2 } },
+  fdd: { n: 'Dämmerklingen', ic: 'LI', sl: 'w', st: { atk: 1, ini: 1 } },
+  iii: { n: 'Gletscherharnische', ic: 'i', sl: 'r', st: { arm: 1, hp: 10 } },
+  iib: { n: 'Gischtumhänge', ic: 'ccloud', sl: 'r', tr: { dodge: 0.1 }, st: { hp: 4 } },
+  iir: { n: 'Lehmharnische', ic: 'cgolem', sl: 'r', st: { arm: 1, hp: 8 } },
+  iid: { n: 'Brackwasser-Phiole', ic: 'MA', sl: 'c', use: { k: 'frost', v: 4 } },
+  ibb: { n: 'Nebelbanner', ic: 'ccloud', sl: 'b', st: { ini: 2, ld: 1 } },
+  ibr: { n: 'Regenbogenamulett', ic: 'KL', sl: 't', st: { atk: 1, hp: 6 } },
+  ibd: { n: 'Sturmlaterne', ic: 'b', sl: 'a', st: { ini: 2 } },
+  ird: { n: 'Sumpfwurzelpanzer', ic: 'ctree', sl: 'r', tr: { rg: 1 } },
+  idd: { n: 'Tiefseeperle', ic: 'i', sl: 't', st: { ld: 1, hp: 6 } },
+  bbb: { n: 'Federstiefel', ic: 'cwing', sl: 'r', st: { ini: 2, spd: 0.5 } },
+  bbr: { n: 'Sandsturm-Standarte', ic: 'b', sl: 'b', st: { ini: 1, arm: 1 } },
+  brr: { n: 'Geröllschleudern', ic: 'r', sl: 'w', st: { atk: 2, ini: -1 } },
+  brd: { n: 'Wirbelklingen', ic: 'LI', sl: 'w', tr: { haste: 0.1 } },
+  bdd: { n: 'Nachtwinddolche', ic: 'LI', sl: 'w', st: { atk: 1, ini: 2 } },
+  rrr: { n: 'Felsenpanzer', ic: 'SI', sl: 'r', st: { arm: 3, ini: -1 } },
+  rdd: { n: 'Grabwächter-Amulett', ic: 'KL', sl: 't', st: { arm: 1, ld: 1 } },
+  ddd: { n: 'Schattenstandarte', ic: 'd', sl: 'b', st: { ld: 3 } }
+};
+for (const k in ALCS) {
+  if (ALC[k]) continue;
+  const it = ALCS[k],
+    id = 'al' + k;
+  ALC[k] = { it };
+  RELI[id] = { n: it.n, ic: it.ic, c: EL[k[0]].c, sl: it.sl, tr: it.tr || {}, use: it.use, alc: 1, d: it.use ? USEN[it.use.k](it.use.v) : itemTxt(it.st, it.tr) };
+  RS[id] = { ...(it.st || {}) };
+}
 for (const id in RELI) if (!RELI[id].gear) RELI[id].n = plN(RELI[id].n, slotOf(id));
 /* Ergebnis einer Mischung mit Rohstoffen: Rezept nach Zutaten (edle Rohstoffe zählen eigens), Güte nach Seltenheit */
 function gearMake(stones, stash) {
   const key = stones.map(st => (RES[st.k].el ? RES[st.k].el : grSym(st))).join(''),
-    q = alcQ(stones),
+    /* ohne Rezept und nur aus gewöhnlichen Zutaten (kein seltener Stein, kein edler Rohstoff): eine Güte niedriger */
+    plain = !GALC[gearKey(key)] && !stones.some(st => alcVal(st) > 1),
+    q = plain ? plainQ(alcQ(stones)) : alcQ(stones),
     sg = Math.max(0, ...stones.filter(st => st.k === 's').map(stQ)),
     id = gearMetal(gearDef(key), sg);
   stash.push({ type: 'rel', r: id, q });
@@ -457,7 +520,7 @@ const isGearRes = st => !!(st && st.type === 'st' && GRK[st.k]);
 function champOf(ch) {
   if (!ch || !CHR[ch.c]) return null;
   const C = CHR[ch.c],
-    rk = C.rk || 1,
+    rk = chRk(ch.c) || 1,
     lv = ch.lv || 1,
     A = eqOf(ch).a,
     ast = A && RS[A.r] ? RS[A.r] : {},

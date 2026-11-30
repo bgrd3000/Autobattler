@@ -1,5 +1,5 @@
 /* Autobattler · Webserver für Railway, ohne Abhängigkeiten
-   - liefert das Spiel aus (Ordner public/ oder, im Ein-Datei-Paket, nur index.html)
+   - liefert das Spiel aus (Ordner public/ oder, im Ein-Datei-Paket, index.html und die Bilder aus src/css/)
    - /health für Railways Startprüfung
    - /api/mp/…: Mehrspieler (mp.js)
    - /api/scores: Bestenliste (GET lesen, POST eintragen), gespeichert als JSON-Datei in DATA_DIR */
@@ -13,6 +13,7 @@ const PORT = process.env.PORT || 3000;
 const PUB = path.join(__dirname, 'public');
 const FLAT = !fs.existsSync(PUB); /* Ein-Datei-Paket: index.html liegt neben server.js */
 const ROOT = FLAT ? __dirname : PUB;
+const ASSET = /^\/css\/ui(-[a-z]+)?\/[a-z0-9-]+\.png$/; /* z. B. /css/ui/items.png (Gegenstands-Bilder) */
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -140,12 +141,15 @@ function file(req, res, p) {
     return res.end();
   }
   if (p.endsWith('/')) p += 'index.html';
-  if (FLAT && p !== '/index.html') {
+  /* Ein-Datei-Paket: außer index.html gibt es nur die Bilder, die Module zur Laufzeit laden (ASSET) – aus src/css/ */
+  const asset = FLAT && ASSET.exec(p);
+  if (FLAT && p !== '/index.html' && !asset) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     return res.end('Nicht gefunden');
   }
-  const f = path.normalize(path.join(ROOT, p));
-  if (!f.startsWith(ROOT + path.sep)) {
+  const base = asset ? path.join(__dirname, 'src') : ROOT;
+  const f = path.normalize(path.join(base, p));
+  if (!f.startsWith(base + path.sep)) {
     res.writeHead(403);
     return res.end();
   }

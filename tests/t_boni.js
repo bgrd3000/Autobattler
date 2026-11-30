@@ -74,7 +74,7 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
  chk(!/Beschwören:/.test($('opts').innerHTML),'Wesen nicht im Reiter Truppen');
  S.btab='ench';render();chk(/alcPick/.test($('offP').innerHTML)&&/class="tbn"/.test($('btabs').innerHTML),'Element-Steine im Reiter Alchemie, Zähler sichtbar');}
 // Routenwahl untereinander mit Geländeangabe
-{click('restart');click('fac','zw');click('autoD');click('go','deploy');click('autoP');click('council');click('fight');S.phase='route';S.ropts=[0,6,7];render();chk(($('navb').innerHTML.match(/class="rsub"/g)||[]).length===3,'Routenknöpfe mit Geländeangabe');S.phase='build';}
+{click('restart');click('fac','zw');click('autoD');click('go','deploy');click('autoP');click('council');click('fight');S.phase='route';S.ropts=[0,6,7];render();chk((routeModal().match(/class="sv"/g)||[]).length===3,'Kartenwahl-Fenster: drei Schlachtfelder mit Geländeangabe');S.phase='build';}
 // Schützen als Lagerwache rücken bis in Schussweite vor
 {let ok=0;for(let rep=0;rep<5;rep++){newRun();setFac('zw');S.map=mkMap(2);const me=['zHB','zHB'].filter(t=>U[t]).map(t=>mk(t,''));const K=S.units.find(isK);me.forEach(u=>u.ord='halt');place([K,...me],0,S.map);
  const c=mk('hFA',''),g=mk(Object.keys(U).find(t=>U[t].fac==='he'&&U[t].tier===1&&!isRanged(t)&&!U[t].cre&&!U[t].king),'');c.ord='guard';g.ord='auto';const EK=S.ai[0].king;place([EK,c,g],1,S.map);
@@ -103,7 +103,7 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
 // Strategie des Generals statt Einzelbefehlen
 {click('restart');click('fac','zw');click('autoD');const gen=Object.keys(CHR).find(c=>CHR[c].fac==='zw'&&CHR[c].gen);S.chr.push({id:S.uid++,c:gen,lv:3,q:1});
  for(let i=0;i<4;i++)S.units.push(mk(['zHB','zRA','zDA','zKA'][i],''));S.round=8;click('go','deploy');
- let ok=0;for(const k of Object.keys(STRAT)){click('form',k);if(S.form===k)ok++;}chk(ok===Object.keys(STRAT).length,'alle Strategien wählbar ('+ok+')');
+ let ok=0,fit=0;for(const k of Object.keys(STRAT)){const f=stratFit(k,onboard()).ok;fit+=f;click('form',k);if((S.form===k)===f)ok++;}chk(ok===Object.keys(STRAT).length&&fit>=1,'Strategien: genau die passenden sind wählbar ('+fit+' passen)');
  chk(!/data-a="uo"/.test($('acts').innerHTML+$('selinfo').innerHTML),'keine Einzelbefehle mehr');
  click('form','stellung');click('autoP');click('form','stellung');click('council');click('fight');
  const tk=new Set(S.frames.flatMap(F=>F.us.filter(o=>o.side===0).map(o=>o.tk)));chk(tk.has('Hält Stellung')||tk.has('Feuerstellung'),'Feste Stellung: Regimenter halten ('+[...tk].join(',')+')');}
@@ -120,13 +120,12 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
 
 // Alchemie: Rezepte, Talismane, Charaktere, Kampf
 {const all=alcAll(),rec=Object.keys(ALC);
- chk(rec.length>=40&&rec.length<=90&&rec.every(k=>essKey(k)===k),'Rezepte: '+rec.length);
+ chk(rec.length>=100&&rec.length<=130&&rec.every(k=>essKey(k)===k),'Rezepte: '+rec.length);
  chk(all.every(k=>{const R=alcResult(k);return R&&(R.type==='u'?U[R.t]:R.type==='ch'?CHR[R.c]:RELI[R.r]&&RS[R.r])}),'jede Mischung hat ein Ergebnis ('+all.length+')');
  chk(rec.filter(k=>ALC[k].it).every(k=>Object.keys(ALC[k].it.tr||{}).length<=1),'Gegenstände: höchstens eine Fähigkeit');
  {const k=Object.keys(ALC).find(k=>k.length===2&&k[0]!==k[1]);chk(JSON.stringify(alcResult(k[1]+k[0]))===JSON.stringify(alcResult(k)),'Reihenfolge egal');}
  chk(Object.keys(ALC).every(k=>[...k].filter(e=>!'fibrd'.includes(e)).length<=1),'höchstens ein seltener Stein je Rezept');
  chk(!['ff','ii','bb','rr','dd'].every(k=>ALC[k]&&ALC[k].u)&&!['ll','zz','yy'].every(k=>ALC[k]&&ALC[k].ch),'kein Muster (gleiche Steine ≠ immer Wesen)');
- {const k=alcAll().find(k=>k.length===3&&!ALC[k]),e=sumStones(k);chk(JSON.stringify(RS['tl'+k])===JSON.stringify(e)&&Object.keys(e).length>0,'Talisman addiert die Stein-Boni '+k+' '+JSON.stringify(e));}
  {const kc=Object.keys(ALC).find(k=>ALC[k].ch);click('restart');click('fac','ba');click('autoD');const c0=S.chr.length;S.stash=[...kc].map(e=>({type:'st',k:e.toUpperCase(),q:1}));S.alc=[];S.stash.forEach((_,i)=>click('alcPick',''+i));click('alcCombine');
  chk(S.chr.length===c0+1&&S.chr[S.chr.length-1].c===ALC[kc].ch,kc+' = Charakter '+S.msg);}
  const a1=mk('zHB','');a1.rel='al'+Object.keys(ALC).find(k=>ALC[k].it&&ALC[k].it.tr&&ALC[k].it.tr.chain);a1.relq=3;a1.pos={x:50,y:120};const o=bu(a1,0,null);chk(o.B&&o.B.chain&&!U.zHB.chain,'Gegenstand gibt Fähigkeit nur dem Regiment');

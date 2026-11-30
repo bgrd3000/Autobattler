@@ -78,62 +78,88 @@ const trossN = (M, k) => (TROSS.on && M && Array.isArray(M[k]) ? M[k].length : 0
    Die Strategie bestimmt, welche Aufgaben der General im Kampf verteilt (22-command.js). */
 const STRAT = {
   linie: {
+    fit: () => ({ ok: true, sc: 1, why: 'passt zu jedem Heer' }),
     place: 'linie',
-    lv: 1,
     ic: 'b-lines',
     n: 'Schlachtreihe',
     hist: 'Grundform von der Phalanx bis zur Lineartaktik',
     d: 'Linie gegen Linie: Fußvolk bindet die feindliche Front, Reiterei jagt Schützen oder greift in die Flanke, Schützen halten Feuerstellung. +10 Moral.'
   },
   sturm: {
+    fit: R => ({ ok: R.melee * 2 >= R.n, sc: 2 + R.melee / R.n + (R.rng ? 0 : 1), why: R.melee * 2 >= R.n ? `${R.melee} von ${R.n} Regimentern sind Nahkämpfer` : 'braucht überwiegend Nahkämpfer' }),
     place: 'keil',
-    lv: 1,
     ic: 'b-wedge',
     n: 'Ansturm',
     hist: 'Highland Charge, Killiecrankie 1689',
     d: 'Alles stürmt sofort auf den nächsten Feind, ohne Rücksicht auf die Ordnung. +1 Angriff in den ersten 20 s.'
   },
   stellung: {
+    fit: R => ({ ok: R.rng >= 2, sc: 1.5 + R.rng, why: R.rng >= 2 ? `${R.rng} Regimenter schießen – lass den Feind kommen` : 'braucht 2 Schützen- oder Geschützregimenter' }),
     place: 'igel',
-    lv: 1,
     ic: 'b-spikes',
     n: 'Feste Stellung',
     hist: 'Crécy 1346, Azincourt 1415',
     d: 'Alle halten ihre Stellung und lassen den Feind kommen. Schützen schießen, Nahkämpfer greifen nur an, wer bis auf 18 Schritt heranrückt. Die Regimenter brechen nicht aus, um Schützen zu jagen – Beschuss im Stillstand kostet deshalb Moral. Gegenmittel: Zermürben.'
   },
   amboss: {
+    fit: R => ({ ok: R.cav >= 1 && R.foot >= 2, sc: 2 + R.cav + R.foot / 2, why: R.cav >= 1 && R.foot >= 2 ? `${R.foot} Regimenter Fußvolk halten, ${R.cav} ${R.cav > 1 ? 'Reiterregimenter schlagen' : 'Reiterregiment schlägt'} zu` : 'braucht 1 Reiterregiment und 2 Regimenter Fußvolk' }),
     place: 'hammer',
-    lv: 2,
     ic: 'b-pincer',
     n: 'Hammer und Amboss',
     hist: 'Alexander bei Gaugamela 331 v. Chr.',
     d: 'Das Fußvolk hält die Mitte (Amboss), die Reiterei schlägt in Flanke und Rücken (Hammer). Flankenangriffe ×1,75.'
   },
   schief: {
+    fit: R => ({ ok: R.melee >= 3, sc: 1.5 + R.melee / 2, why: R.melee >= 3 ? `${R.melee} Nahkämpfer: genug für einen starken Flügel` : 'braucht 3 Nahkampfregimenter' }),
     place: 'linie',
-    lv: 2,
     ic: 'b-wedge',
     n: 'Schiefe Schlachtordnung',
     hist: 'Epaminondas bei Leuktra 371 v. Chr., Friedrich II. bei Leuthen 1757',
     d: 'Der stärkere Flügel greift zuerst an, der schwächere folgt gestaffelt und langsam nach.'
   },
   umfassung: {
+    fit: R => ({ ok: R.cav >= 2, sc: 1 + 1.5 * R.cav, why: R.cav >= 2 ? `${R.cav} Reiterregimenter für beide Flügel` : 'braucht 2 Reiterregimenter' }),
     place: 'linie',
-    lv: 3,
     ic: 'b-pincer',
     n: 'Doppelte Umfassung',
     hist: 'Hannibal bei Cannae 216 v. Chr.',
     d: 'Die Mitte rückt langsam vor und bindet, die Flügel ziehen außen herum und fassen den Gegner von beiden Seiten.'
   },
   zermuerben: {
+    fit: R => ({ ok: R.rng >= 2 && R.melee >= 1, sc: 1 + R.rng + (R.melee ? 0.5 : 0), why: R.rng >= 2 && R.melee >= 1 ? `${R.rng} Regimenter schießen den Feind mürbe` : 'braucht 2 Schützenregimenter und 1 Nahkämpfer' }),
     place: 'linie',
-    lv: 3,
     ic: 'b-target',
     n: 'Zermürben',
     hist: 'Mongolen bei Liegnitz 1241, Parther bei Carrhae 53 v. Chr.',
     d: 'Schützen halten Abstand und weichen vor Nahkämpfern zurück, Reiterei jagt Schützen. Das Fußvolk wartet, bis der Gegner unter 75 % Stärke ist, dann greift es an.'
   }
 };
+/* Passt die Strategie zum Heer? R = Zahl der Regimenter je Rolle (stratRoles); fit liefert { ok, sc, why }:
+   ok = wählbar, sc = wie gut sie passt (für die Empfehlung), why = Begründung bzw. was fehlt.
+   Die Stufe des Generals schaltet nichts frei – sie macht ihn schneller (Befehle, Nachsteuern; 22-command.js). */
+function stratRoles(units) {
+  const R = { n: 0, melee: 0, foot: 0, cav: 0, rng: 0 };
+  for (const u of units) {
+    if (U[u.t].king) continue;
+    const r = roleOf(u);
+    R.n++;
+    if (r === 'cav') R.cav++;
+    if (r === 'shoot' || r === 'siege' || r === 'skir') R.rng++;
+    else R.melee++;
+    if (r === 'line' || r === 'pike' || r === 'mon') R.foot++;
+  }
+  return R;
+}
+const stratFit = (k, units) => (units.filter(u => !U[u.t].king).length ? STRAT[k].fit(stratRoles(units)) : { ok: k === 'linie', sc: 0, why: 'stell zuerst Regimenter auf' }),
+  /* die bis zu drei am besten passenden Strategien */
+  stratBest = units =>
+    Object.keys(STRAT)
+      .map(k => [k, stratFit(k, units)])
+      .filter(x => x[1].ok)
+      .sort((a, b) => b[1].sc - a[1].sc)
+      .slice(0, 3)
+      .map(x => x[0]);
+
 /* Boni geben nur Regimenter, die auf dem Feld stehen (Reserve zählt nicht) – wie bei den KI-Heeren */
 const fieldMeta = () => actMeta(S.units.filter(u => u.pos)),
   /* Stufe des Generals auf dem Feld (oder im Stab ohne Regiment); 0 = keiner da */
@@ -145,7 +171,7 @@ const fieldMeta = () => actMeta(S.units.filter(u => u.pos)),
   /* General vorhanden, aber sein Regiment steht in der Reserve */
   genRes = () => !genOnField() && genLv(S.units, S.chr || []) > 0,
   genResTxt = () =>
-    `Dein ${genName(S.fac)} steht mit seinem Regiment in der Reserve – stell es auf, sonst gilt er als abwesend.`,
+    `Dein ${(u => (u ? CHR[u.ch.c].n : genName(S.fac)))(S.units.find(u => u.ch && CHR[u.ch.c].gen))} steht mit seinem Regiment in der Reserve – stell es auf, sonst gilt er als abwesend.`,
   /* Aufklärung vor der Schlacht (Tross): Stufe I zeigt die vorderste Linie, ab II das ganze Heer,
      III gibt dem eigenen Heer zusätzlich die gegnerischen Stellungen von Beginn an (know) */
   reconLv = () => trossLv(fieldMeta(), 'recon'),

@@ -278,4 +278,4 @@ hookOn('gfxReady', () => {
   if (gfxUnitsOn()) render();
 });
 /* neues Gelände (neue Schlacht): Gefallene weg */
-hookOn('paint', () => guClearDead());
+hookOn('paint', (cv, R, part) => part || guClearDead());

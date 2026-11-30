@@ -91,6 +91,7 @@ function gxDraw(p) {
   sp.x = p.x;
   sp.y = p.y - p.z;
   sp.width = sp.height = p.s0 + (p.s1 - p.s0) * k;
+  if (p.asp) sp.height = sp.width * p.asp; /* länglich (Striche, Splitter) */
   sp.alpha = p.a0 + (p.a1 - p.a0) * k;
 }
 /* Bodenmarke eines Gefallenen: bleibt die Schlacht über liegen und verblasst langsam */
@@ -151,23 +152,27 @@ function gfxRing(x, y, r, col) {
 }
 
 /* ---------- Geschosse ---------- */
-/* Flug: Boden linear von a nach b, Höhe als Bogen 4h·t(1−t); Schatten am Boden. Bei Ankunft Einschlag je Art. */
-function gxShot(a, b, kind, col, delay) {
+/* Flug: Boden linear von a nach b, Höhe als Bogen 4h·t(1−t); Schatten am Boden. Bei Ankunft Einschlag je Art.
+   ms: Stil eines magischen Geschosses (MSFX in 41-gfx-magic.js) – eigenes Aussehen, Bahn, Spur und Einschlag */
+function gxShot(a, b, kind, col, delay, ms) {
   gxTextures();
+  const M = kind === 'magic' && ms && typeof MSFX !== 'undefined' ? MSFX[ms] : null;
+  if (M) mxTex();
+  if (M && M.beam) return void setTimeout(() => gfxFxOn() && M.beam(a, b, col), delay * 1000);
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
-    glow = kind === 'bullet' || kind === 'bolt' || kind === 'magic',
-    arc = { arrow: 0.22, rock: 0.35, bullet: 0.015, ball: 0.05, bolt: 0, magic: 0.12 }[kind],
-    dur = ({ arrow: 380, rock: 620, bullet: 140, ball: 260, bolt: 180, magic: 420 }[kind] + L * (kind === 'bullet' || kind === 'bolt' ? 1 : kind === 'magic' ? 2 : 3)) / 1000,
-    tex = kind === 'arrow' ? 'arrow' : glow ? 'spark' : 'ball',
-    p = gxSpawn({ tex, x: a[0], y: a[1], life: dur + delay + 0.05, s0: 1, a0: 0, a1: 0, rot: 0, add: glow });
+    glow = M ? M.add !== false : kind === 'bullet' || kind === 'bolt' || kind === 'magic',
+    arc = M && M.arc != null ? M.arc : { arrow: 0.22, rock: 0.35, bullet: 0.015, ball: 0.05, bolt: 0, magic: 0.12 }[kind],
+    dur = (M && M.spd ? M.spd[0] + L * M.spd[1] : { arrow: 380, rock: 620, bullet: 140, ball: 260, bolt: 180, magic: 420 }[kind] + L * (kind === 'bullet' || kind === 'bolt' ? 1 : kind === 'magic' ? 2 : 3)) / 1000,
+    tex = M && M.tex ? M.tex : kind === 'arrow' ? 'arrow' : glow ? 'spark' : 'ball',
+    p = gxSpawn({ tex, x: a[0], y: a[1], life: dur + delay + 0.05, s0: 1, a0: 0, a1: 0, rot: 1e-6, add: glow });
   if (!p) return;
   const sh = new PIXI.Sprite(GX.tex.shadow);
   sh.anchor.set(0.5);
   sh.alpha = 0;
   GFX.L.fx.addChildAt(sh, 0);
-  Object.assign(p, { kind, a, b, h: L * arc, dur, delay, sh, proj: 1, col: col != null ? col : 0xffffff });
+  Object.assign(p, { kind, a, b, h: L * arc, dur, delay, sh, proj: 1, col: col != null ? col : 0xffffff, M });
   if (kind === 'arrow') p.sp.tint = p.col;
-  if (kind === 'bolt' || kind === 'magic') p.sp.tint = p.col;
+  if (kind === 'bolt' || kind === 'magic') p.sp.tint = M && M.tint != null ? M.tint : p.col;
 }
 function gxProj(p) {
   const t = Math.max(0, Math.min(1, (p.t - p.delay) / p.dur)),
@@ -176,9 +181,12 @@ function gxProj(p) {
     sp.alpha = 0;
     return;
   }
-  const x = p.a[0] + (p.b[0] - p.a[0]) * t,
-    y = p.a[1] + (p.b[1] - p.a[1]) * t,
-    z = 4 * p.h * t * (1 - t),
+  const M = p.M,
+    wob = M && M.wob ? Math.sin(t * Math.PI * 3) * M.wob : 0,
+    nl = wob ? Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]) || 1 : 1,
+    x = p.a[0] + (p.b[0] - p.a[0]) * t - (wob * (p.b[1] - p.a[1])) / nl,
+    y = p.a[1] + (p.b[1] - p.a[1]) * t + (wob * (p.b[0] - p.a[0])) / nl,
+    z = 4 * p.h * t * (1 - t) + (M && M.z0 ? M.z0 * (1 - t) : 0),
     k = 1 + z / 25;
   sp.x = x;
   sp.y = y - z;
@@ -195,6 +203,16 @@ function gxProj(p) {
     p.sh.width = 2.2;
     p.sh.height = 0.5;
     p.sh.rotation = Math.atan2(p.b[1] - p.a[1], p.b[0] - p.a[0]);
+  } else if (M) {
+    /* magisches Geschoss mit Stil: Größe, Ausrichtung oder Drehung, eigene Spur */
+    const r = M.r || 2;
+    sp.width = r * k;
+    sp.height = r * k * (M.asp || 1);
+    if (M.orient) sp.rotation = Math.atan2(p.b[1] - p.a[1] - 4 * p.h * (1 - 2 * t) + (M.z0 || 0), p.b[0] - p.a[0]);
+    else if (M.spin) sp.rotation = p.t * M.spin;
+    if (M.trail && t < 1) M.trail(p, x, y, z, t);
+    p.sh.width = r * 0.9;
+    p.sh.height = r * 0.45;
   } else {
     const r = { rock: 1.7, ball: 1, bullet: 0.9, bolt: 1.4, magic: 1.9 + 0.3 * Math.sin(p.t * 40) }[p.kind];
     /* magische Geschosse ziehen eine leuchtende Spur */
@@ -206,7 +224,8 @@ function gxProj(p) {
   }
   if (t >= 1 && !p.hit) {
     p.hit = 1;
-    gxImpact(p.kind, p.b[0], p.b[1], p.col);
+    if (M && M.hit) M.hit(p.b[0], p.b[1], p.col);
+    else gxImpact(p.kind, p.b[0], p.b[1], p.col);
   }
 }
 function gxImpact(kind, x, y, col) {
@@ -234,7 +253,7 @@ function gfxVolley(ev, fr, col) {
   for (let i = 0; i < cnt; i++) {
     const a = pt(src, ev.a),
       d = Math.random() * (kind === 'bullet' ? 0.06 : 0.16);
-    gxShot(a, pt(dst, ev.b), kind, c, d);
+    gxShot(a, pt(dst, ev.b), kind, c, d, kind === 'magic' && typeof magSty !== 'undefined' ? magSty(ev.n) : '');
     /* Mündungsfeuer und Pulverdampf bei Musketen und Kanonen */
     if (kind === 'bullet' || kind === 'ball') {
       gxFlash(a[0], a[1], kind === 'ball' ? 4 : 2);
@@ -322,4 +341,4 @@ hookOn('gfxReady', () => {
   GFX.app.ticker.add(gxTick);
 });
 /* neue Schlacht oder neues Feld: Bodenmarken weg */
-hookOn('paint', () => gxClearMarks());
+hookOn('paint', (cv, R, part) => part || gxClearMarks());

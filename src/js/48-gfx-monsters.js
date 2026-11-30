@@ -2,7 +2,9 @@
    Statt der runden Marke zeichnet die Bühne ein Wesen nach seiner Gestalt (U[t].ic: beast, golem, tree, wing,
    serpent, orb, wisp, cloud) in der Farbe seines Elements – mit Schatten, Atmen, Flügelschlag, Leuchten.
    Die DOM-Marke bleibt als kleines Abzeichen (Seite, Lebensbalken, Antippen); nur die Scheibe wird ausgeblendet.
-   Angebunden aus drawLayer() (41-board.js): gmonModel(o, el, ms, seen) je Wesen, gmonSweep(seen) danach. */
+   Angebunden aus drawLayer() (41-board.js): gmonModel(o, el, ms, seen) je Wesen, gmonSweep(seen) danach.
+   Die 25 Beschwörungen haben eigene Gestalten mit Bewegungsbildern, Hauch und Teilchen (48-gfx-mon-art.js);
+   GM_ART bleibt Ersatz für Wesen ohne eigene Gestalt. */
 const GM = { M: new Map(), tex: new Map() };
 const GM_PX = 256;
 const gmonOn = () => typeof GFX !== 'undefined' && GFX.ok && GFX.useUnits !== false && !GFX.monFail;
@@ -398,6 +400,73 @@ function gmCanvas(arch, col) {
   /* gleiche dunkle Außenlinie wie bei den Figuren (Geister und Kerne zarter) */
   return gfOutline(c, GM_PX, 1, arch === 'wisp' || arch === 'orb' ? 4 : 7, arch === 'wisp' || arch === 'orb' ? 'rgba(16,10,6,.45)' : 'rgba(16,10,6,.92)');
 }
+/* Eigene Gestalt eines Wesens (48-gfx-mon-art.js): Bild je Bewegungsbild f, mit Außenlinie */
+const gmHas = t => typeof GMD !== 'undefined' && !!GMD[t];
+function gmCols(o) {
+  const el = (U[o.t] && U[o.t].el) || o.el || 'r';
+  return [...el].map(k => (EL[k] && EL[k].c) || '#9a8a7a');
+}
+function gmTexC(t, cols, f) {
+  const k = 'c' + t + f + cols.join('');
+  if (!GM.tex.has(k)) {
+    const c = document.createElement('canvas'),
+      D = GMD[t],
+      soft = D.mo === 'float';
+    c.width = c.height = GM_PX;
+    GMA[D.art](c.getContext('2d'), cols, f);
+    GM.tex.set(k, PIXI.Texture.from(gfOutline(c, GM_PX, 1, soft ? 4 : 6, soft ? 'rgba(16,10,6,.45)' : 'rgba(16,10,6,.9)')));
+  }
+  return GM.tex.get(k);
+}
+function gmAuraTex(au) {
+  const k = 'au' + au;
+  if (!GM.tex.has(k)) {
+    const c = document.createElement('canvas');
+    c.width = c.height = GM_PX;
+    GMAU[au].draw(c.getContext('2d'));
+    GM.tex.set(k, PIXI.Texture.from(c));
+  }
+  return GM.tex.get(k);
+}
+/* Teilchen eines Wesens: entstehen um die Mitte, wandern nach Art (GMP) und verblassen */
+function gmPart(m, now, dt) {
+  const D = GMD[m.t];
+  if (!GFX.calm && !m.gone)
+    for (const [kind, rate] of D.pt) {
+      const P = GMP[kind],
+        moving = m.mv > 0;
+      /* Staub nur beim Gehen, sonst wenig */
+      const r = rate * (kind === 'dust' ? (moving ? 1.6 : 0.15) : 1);
+      m.acc[kind] = (m.acc[kind] || 0) + (r * dt) / 1000;
+      while (m.acc[kind] >= 1 && m.P.length < 16) {
+        m.acc[kind] -= 1;
+        const a = Math.random() * Math.PI * 2,
+          sp = new PIXI.Sprite(GM.dot);
+        sp.anchor.set(0.5);
+        sp.tint = P.col;
+        sp.blendMode = P.add ? 'add' : 'normal';
+        GFX.L.units.addChild(sp);
+        m.P.push({ sp, P, a, d: P.ring * m.sz, t0: now, ox: m.x, oy: m.y - m.lift });
+      }
+      if (m.acc[kind] > 1) m.acc[kind] = 1;
+    }
+  for (let i = m.P.length - 1; i >= 0; i--) {
+    const q = m.P[i],
+      P = q.P,
+      t = (now - q.t0) / P.life;
+    if (t >= 1) {
+      q.sp.destroy();
+      m.P.splice(i, 1);
+      continue;
+    }
+    const a = q.a + (P.spin || 0) * t,
+      d = q.d + P.v * m.sz * t;
+    q.sp.x = q.ox + Math.cos(a) * d;
+    q.sp.y = q.oy + Math.sin(a) * d - P.up * m.sz * t;
+    q.sp.width = q.sp.height = Math.max(0.05, m.sz * P.sz * (1 + P.grow * t));
+    q.sp.alpha = (1 - t) * (t < 0.15 ? t / 0.15 : 1) * (P.add ? 0.9 : 0.6) * m.al;
+  }
+}
 function gmTex(arch, col) {
   const k = arch + col;
   if (!GM.tex.has(k)) GM.tex.set(k, PIXI.Texture.from(gmCanvas(arch, col)));
@@ -407,8 +476,9 @@ function gmTex(arch, col) {
 /* ---------- Bühne ---------- */
 function gmNew(k, o) {
   const L = GFX.L.units,
-    arch = gmArch(o.t),
-    m = { k, arch, fresh: true, ph: Math.random() * 6, t0: 0, du: 1 };
+    own = gmHas(o.t),
+    arch = own ? 'c' : gmArch(o.t),
+    m = { k, t: o.t, own, arch, fresh: true, ph: Math.random() * 6, t0: 0, du: 1, P: [], acc: {}, mv: 0, f: 0, al: 1, lift: 0 };
   /* Grundring in Seitenfarbe, Schatten, Leuchten (für Geister und Kerne), Figur */
   m.base = new PIXI.Graphics();
   m.sh = new PIXI.Sprite(GM.shadow);
@@ -416,9 +486,16 @@ function gmNew(k, o) {
   m.glow = new PIXI.Sprite(GM.glow);
   m.glow.anchor.set(0.5);
   m.glow.blendMode = 'add';
-  m.sp = new PIXI.Sprite(gmTex(arch, gmColor(o)));
+  m.sp = new PIXI.Sprite(own ? gmTexC(o.t, gmCols(o), 0) : gmTex(arch, gmColor(o)));
   m.sp.anchor.set(0.5);
-  L.addChild(m.base, m.sh, m.glow, m.sp);
+  if (own) {
+    const A = GMAU[GMD[o.t].au];
+    m.au = new PIXI.Sprite(gmAuraTex(GMD[o.t].au));
+    m.au.anchor.set(0.5);
+    m.au.blendMode = A.blend;
+    m.mo = GMD[o.t].mo;
+  }
+  L.addChild(m.base, m.sh, ...(m.au ? [m.au] : []), m.glow, m.sp);
   GM.M.set(k, m);
   return m;
 }
@@ -438,6 +515,7 @@ function gmonModel(o, el, ms, seen) {
     if (!GM.shadow) {
       GM.shadow = gfxBlob(64, [[0, 'rgba(0,0,0,.55)'], [0.6, 'rgba(0,0,0,.3)'], [1, 'rgba(0,0,0,0)']]);
       GM.glow = gfxBlob(64, [[0, 'rgba(255,255,255,.8)'], [0.4, 'rgba(255,255,255,.3)'], [1, 'rgba(255,255,255,0)']]);
+      GM.dot = gfxBlob(32, [[0, 'rgba(255,255,255,1)'], [0.45, 'rgba(255,255,255,.75)'], [1, 'rgba(255,255,255,0)']]);
     }
     const k = 'm' + o.k;
     let m = GM.M.get(k);
@@ -446,13 +524,14 @@ function gmonModel(o, el, ms, seen) {
     const col = gmColor(o);
     if (m.col !== col) {
       m.col = col;
-      m.sp.texture = gmTex(m.arch, col);
+      if (m.own) m.cols = gmCols(o);
+      else m.sp.texture = gmTex(m.arch, col);
       m.glow.tint = parseInt(col.slice(1, 7), 16);
     }
     /* Monster dürfen größer wirken als ihre Marke: Riesen und Flieger am meisten */
     m.sz = o.r * ({ giant: 5.2, fly: 5, beast: 4.6 }[U[o.t].cls] || 4.2);
     m.side = o.side === 1 ? 1 : 0;
-    m.fly = U[o.t].cls === 'fly';
+    m.fly = m.own ? m.mo === 'fly' || (m.mo === 'float' && !!U[o.t].fly) : U[o.t].cls === 'fly';
     m.flee = !!o.fl;
     m.ghost = !!o.ghost;
     m.gone = 0;
@@ -489,18 +568,39 @@ function gmTick() {
     m.r = m.fr + (m.tr - m.fr) * p;
     const step = Math.hypot(m.x - ox, m.y - oy);
     if (!calm) m.ph += 0.05 + step * 1.2;
+    m.mv = step > 0.002 ? now : m.mv && now - m.mv < 200 ? m.mv : 0;
     const breathe = calm ? 0 : Math.sin(m.ph),
       lift = m.fly ? m.sz * (0.18 + 0.04 * breathe) : 0,
       sc = m.sz / GM_PX,
       sp = m.sp,
-      upright = m.arch === 'orb' || m.arch === 'cloud' || m.arch === 'wisp';
+      upright = m.own ? m.mo === 'float' : m.arch === 'orb' || m.arch === 'cloud' || m.arch === 'wisp';
+    m.lift = lift;
     m.base.x = m.x;
     m.base.y = m.y;
     sp.x = m.x;
     sp.y = m.y - lift;
     sp.rotation = upright ? (calm ? 0 : Math.sin(m.ph * 0.4) * 0.15) : m.r + Math.PI / 2;
-    /* Flügelschlag, Atmen, Schlängeln */
-    if (m.arch === 'wing') sp.scale.set(sc * (0.84 + 0.16 * Math.abs(Math.sin(m.ph * 1.6))), sc);
+    /* Eigene Gestalten: Bewegungsbild wechseln (Beine beim Gehen, Flügel immer, Schweben langsam) */
+    if (m.own) {
+      const per = m.mo === 'walk' ? (m.mv ? 170 : 0) : m.mo === 'fly' ? 230 : m.mo === 'slither' ? (m.mv ? 260 : 700) : 520,
+        f = calm || !per ? 0 : Math.floor((now + m.ph * 100) / per) % 2;
+      if (f !== m.f || !m.texOk || m.colsT !== m.cols) {
+        m.f = f;
+        m.texOk = true;
+        m.colsT = m.cols;
+        sp.texture = gmTexC(m.t, m.cols || gmCols({ t: m.t }), f);
+      }
+      const bob = m.mo === 'walk' && m.mv ? Math.abs(Math.sin(now / 85)) * 0.03 : 0;
+      sp.scale.set(sc * (1 + breathe * 0.03 + bob), sc * (1 + breathe * 0.03 + bob));
+      if (m.mo === 'float' && !calm) sp.rotation = Math.sin(m.ph * 0.4) * 0.12 + (m.t === 'KUG' || m.t === 'MGO' ? now / 300 : 0);
+      if (m.au) {
+        const A = GMAU[GMD[m.t].au];
+        m.au.x = m.x;
+        m.au.y = m.y - lift * 0.4;
+        m.au.width = m.au.height = m.sz * (1.25 + 0.06 * breathe);
+        m.au.rotation = calm ? 0 : now / (GMD[m.t].au === 'x' ? 260 : 1600);
+      }
+    } else if (m.arch === 'wing') sp.scale.set(sc * (0.84 + 0.16 * Math.abs(Math.sin(m.ph * 1.6))), sc);
     else if (m.arch === 'serpent') {
       sp.scale.set(sc);
       sp.skew.x = calm ? 0 : Math.sin(m.ph * 1.3) * 0.12;
@@ -509,7 +609,7 @@ function gmTick() {
     m.sh.y = m.y + m.sz * 0.12 + lift * 0.9;
     m.sh.width = m.sz * (m.fly ? 0.7 : 0.95);
     m.sh.height = m.sz * (m.fly ? 0.5 : 0.75);
-    const glowy = upright || m.arch === 'golem';
+    const glowy = m.own ? m.mo === 'float' || GMD[m.t].au === 'f' : upright || m.arch === 'golem';
     m.glow.visible = glowy;
     if (glowy) {
       m.glow.x = sp.x;
@@ -521,10 +621,17 @@ function gmTick() {
     if (m.gone) {
       al *= Math.max(0, 1 - (now - m.gone) / 350);
       if (al <= 0) {
-        [m.base, m.sh, m.glow, m.sp].forEach(s => s.destroy());
+        [m.base, m.sh, m.glow, m.sp, m.au].forEach(s => s && s.destroy());
+        m.P.forEach(q => q.sp.destroy());
         GM.M.delete(k);
         continue;
       }
+    }
+    m.al = al;
+    if (m.own) {
+      if (m.au) m.au.alpha = al * GMAU[GMD[m.t].au].a * (0.8 + 0.2 * breathe);
+      gmPart(m, now, Math.min(100, now - (m.lt || now)));
+      m.lt = now;
     }
     sp.alpha = al * (m.arch === 'wisp' ? 0.85 : 1);
     m.sh.alpha = al * 0.8;
@@ -536,7 +643,10 @@ function gmTick() {
   }
 }
 function gmonClear() {
-  for (const m of GM.M.values()) [m.base, m.sh, m.glow, m.sp].forEach(s => s.destroy());
+  for (const m of GM.M.values()) {
+    [m.base, m.sh, m.glow, m.sp, m.au].forEach(s => s && s.destroy());
+    (m.P || []).forEach(q => q.sp.destroy());
+  }
   GM.M.clear();
 }
 hookOn('gfxReady', () =>

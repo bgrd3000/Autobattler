@@ -175,6 +175,13 @@ const sumStones = k => {
   for (const e of k) for (const s in STONE[e]) st[s] = +((st[s] || 0) + STONE[e][s]).toFixed(1);
   return st;
 };
+/* Ohne Rezept bleibt es schlicht: jeder gewöhnliche Element-Stein zählt je Sorte nur einmal (seltene voll),
+   und das Ergebnis ist eine Güte niedriger (plainQ) – so schlägt keine Zufallsmischung ein Rezept */
+const plainStones = els => {
+    const k = [...els];
+    return k.filter((e, i) => ESR.includes(e.toUpperCase()) || k.indexOf(e) === i);
+  },
+  plainQ = q => Math.max(2, (q || 3) - 1);
 const stTxt = st =>
   Object.entries(st || {})
     .filter(([, v]) => v)
@@ -276,7 +283,7 @@ function rareRelic(k) {
       RS[id] = { ...(R.it.st || {}) };
     } else if (!R) {
       const id = 'tl' + k,
-        st = sumStones(k);
+        st = sumStones(plainStones(k));
       RELI[id] = { n: talName(k), ic: k[0], c: EL[k[0]].c, d: stTxt(st), tr: {}, alc: 1, tal: 1 };
       RS[id] = st;
     }

@@ -187,6 +187,8 @@ document.addEventListener('click', e => {
       if (S.form === v) S.stratM = false;
     },
     stratM: () => (S.stratM = !S.stratM),
+    rmap: () => (S.routeHide = !S.routeHide),
+    mapFull: () => (S.mapFull = !S.mapFull),
     /* General steht in der Reserve: sein Regiment auswählen, dann auf den Streifen tippen */
     genUp: () => {
       const u = bench().find(x => x.ch && CHR[x.ch.c] && CHR[x.ch.c].gen);

@@ -1,6 +1,43 @@
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.16.0';
+const VERSION = '0.17.0';
 const CHANGES = [
+  {
+    v: '0.17.0',
+    t: [
+      'Neuer Startbildschirm: Titel und Hauptmenü auf einer Seite über einem gezeichneten Heerlager in der Abenddämmerung – Burg, Lagerfeuer, Nebel, aufsteigende Funken und die wehenden Banner der fünf Völker; Fortsetzen, Einzelspiel, Tutorial, Mehrspieler und Bestenliste direkt erreichbar. Behoben: Der Tutorial-Knopf fehlte auf dem Startbildschirm',
+      'Beschwörungen neu gestaltet: Jedes der 25 Elementarwesen ist auf dem Feld eine eigene Figur von oben (Salamander mit Flammenkamm, Phönix mit Feuerschweif, Seeschlange in Windungen, Waldhüter als Baumkrone, Lavagolem mit glühenden Adern, Schattendrache mit Fledermausflügeln …) mit Bewegung (Beine, Flügelschlag, Wabern, Drehen), einem Hauch seines Elements und Teilchen – Funken, Tropfen, Windschlieren, Blitze, Staub, Blätter, Rauch und Nebel',
+      'Charaktere tragen Namen ihres Volkes: Barbaren (Sippenführer, Geisterschamane, Blutrecke, Bestienmeister, Kriegshäuptling), Dunkelelfen (Schattenwächterin, Hexenzauberin, Klingenschwester, Blutseherin, Schattenfürstin), Zwerge (Schildwart, Donnermeister, Maschinenmeister, Eisenbrecher, Thain), Ork-Ritter (Eisenvogt, Bannerork, Keilermeister, Schwarzritter, Hauerfürst) und Hochelfen (Pikenmeisterin, Sonnenbüchsner, Klingentänzerin, Lichtmagierin, Hochprinz)',
+      'Elementarwesen haben in den Menüs (Alchemie, Rezeptbaum, Listen, Infokästen) ein eigenes Bild auf neutralem Grund; auf dem Schlachtfeld bleiben die gezeichneten Figuren',
+      'Feldhauptmann: Jedes Heer hat von Anfang an einen kostenlosen, einfachen General (Bandenführer, Strategin, Kommandant, Hauerhauptmann, Hauptmann) – er führt und erlaubt Strategien, gibt aber keine Werte, hat keine Ausrüstungsplätze und wird nicht befördert. Ein angeworbener General löst ihn ab. Die KI-Heere führen genauso, statt erst ab der dritten Schlacht einen geschenkten General zu bekommen',
+      'Magie auf einen Blick: Der Leuchtrahmen steht nur noch für Verzauberungen (Farbe und Bewegung = Element: Feuer flackert, Wasser wogt, Luft weht, Erde steht, Dunkelheit glimmt nach innen). Banner zeigen sich als leuchtendes Bannertuch, Ausrüstung als leuchtende Zeichen am Feldzeichen (Gegenstand, Waffen, Rüstungen)',
+      'Aufstellen ohne Scrollen: Die Reserve steht als Reihe kleiner Marken direkt über der Karte – antippen oder ziehen; die ausführlichen Karten bleiben darunter',
+      'Behoben: Ein Regiment der letzten Schlacht konnte als leuchtender Rahmen auf dem Feld stehen bleiben',
+      'Test-Build: zwei weitere Oberflächen zum Vergleich, umschaltbar auf dem Startbildschirm – „Schiefer & Gold“ (dunkler Schiefer, Gold für Hauptaktionen und Seltenes, Rot für den Kampf) und „Blaustein“; Grafiken von Canvas Coven (CC BY 4.0). Das Release bleibt vorerst bei der bisherigen',
+      'Lager gehören zur Landschaft: fester Platz je Karte und Seite (hinten, auf offenem Boden, gern an Wald, Dorf oder Hügel angelehnt) – nicht mehr versetzbar; ins Gelände gemalt mit zertrampeltem Boden, Wegen zum Schlachtfeld und zum Tross, Pfahlzaun, Feuerstelle, Holzstapel, Fässern, Kisten und Heu',
+      'Schlachtbericht mit Gegenständen: wer trug was und was hat es gebracht – Tränke und Rollen gemessen (wann eingesetzt, LP geheilt, Schaden), Waffe (Zusatzschaden), Rüstung (abgewehrter Schaden), Lebensraub und Dornen geschätzt (≈)',
+      'Neue Spieloberfläche im Pixel-Stil: Tafeln aus dunklem Stein mit ausgefranstem Rand, Fenster mit grüner Titelleiste (rot bei Niederlage) und Schließen-Kästchen, Knöpfe in Grün (weiter), Rot (Kampf) und Stein, Steine in eingelassenen Feldern; Grafiken aus „Free Basic Pixel Art UI for RPG“ von craftpix.net',
+      'Jeder Magier greift anders an: Geisterrufer schicken schlingernde Geisterschwaden, Ahnenrufer Ahnenschädel, Arkanisten umkreiste Zauberkugeln, Sirenen Wassertropfen, Sternfeuer Sternschnuppen vom Himmel, Mondpriesterinnen Mondsicheln, der Schattenkonvent Schattenkugeln mit Rauch, Gorgonen einen versteinernden Blick, Titanenrufer Felsbrocken, Geisterbeschwörer kreisende Runen, Totenbeschwörer grüne Grabflammen, Sternmagier Sternbolzen, Hochmagier Lichtstrahlen, Sturmgeister Blitze und Klagegeister Schallwellen – jeweils mit eigenem Einschlag',
+      'Schlachtplan neu: Das Strategie-Fenster empfiehlt bis zu drei Pläne, die zu deinem aufgestellten Heer passen, und sagt warum; unpassende sind ausgegraut mit dem, was fehlt. Die Stufe des Generals schaltet nichts mehr frei, sie macht ihn schneller',
+      'Der Plan ist sichtbar: beim Aufstellen Pfeile und Aufgaben auf der Karte, in der Schlacht ein Aufgabenzeichen an jedem Feldzeichen und Meldungen im Kampflog, danach im Ergebnis-Fenster, wie viele Regimenter ihren Befehl ausgeführt haben',
+      'Schlachten laufen deutlich flüssiger: Ändert sich mitten im Kampf das Gelände (Krater, Eis, Erdwall, Brand), wird nur noch der betroffene Ausschnitt der Karte neu gemalt statt der ganzen – das hielt das Spiel auf dem Handy jedes Mal fast eine Sekunde an. Je Schlachtschritt wird nur noch das Feld erneuert statt der ganzen Seite, Feldzeichen gleiten ohne Neuvermessen der Seite, und die Umgebungs-Animation belastet die Grafikkarte nur noch halb so oft',
+      'Leistungswächter: Stockt die Schlacht auf deinem Gerät länger als drei Sekunden, nimmt das Spiel selbst Last heraus – erst Spuren, die Hälfte der Funken und eine ruhigere Umgebungs-Animation, dann die doppelte Auflösung',
+      'Reiterei, Tiere und Flieger wenden viermal so schnell und sind standhafter (+2): Sie standen doppelt so lange wie Fußvolk beim Umformieren still und flohen mehr als doppelt so oft – oft, bevor sie einmal zugeschlagen hatten',
+      'Reiterei und Jäger lauern nicht mehr endlos: Nach 8 Sekunden gehen sie auf Schützen und Geschütze los, nach 25 Sekunden auch auf frische Blöcke – und sofort, wenn sie beim Warten beschossen werden',
+      'Rohstoffe und Element-Steine als Pixelbilder (Erz, Barren, Holz, Leder, Kristall, Pulver, Kräuter, Knochen …), je Güte ein eigenes Bild in doppelter Auflösung, auch Pferde haben jetzt eins; Rand nach Güte wie Seltenheitsstufen: 1 grau, 2 grün, 3 blau, 4 lila, 5 orange, ab 6 gold (ab 4 mit Schein)',
+      'Falkner der Hochelfen halten mehr aus und schlagen härter zu (28 statt 16 LP, Angriff 5), Raketenwerfer der Zwerge treffen härter (Angriff 3)',
+      'Orks gestärkt (Messung über 100 Feldzüge: 45 % Siege): Bluthunde, Geißler, Keilerreiter und Spießbauern halten mehr aus, Bluthunde, Geißler, Ordensritter, Keilerreiter, Spießbauern und Hauer schlagen härter zu',
+      'Kein Sieg mehr durch bloßes Abwarten: Fällt 22 Sekunden lang kein Schlag, suchen beide Heere den Feind – vorher konnten lauernde Reiter oder wartende Flügel eine Schlacht ohne Kampf auslaufen lassen',
+      'Strategien repariert: Der General führt das ganze Heer (nicht nur, wer nah bei ihm steht), nach seinem Fall gelten die letzten Befehle weiter, und haltende Regimenter greifen ein, wenn der Nachbar kämpft oder der Feind nicht kommt – niemand steht mehr die ganze Schlacht untätig',
+      'Zauber der Elementar-Charaktere sind weithin sichtbar: jeder hat ein eigenes Bild – Lichtsäule, Blitze vom Himmel, Ranken, Risse im Boden, Geisterschwarm, Sog, Zeitringe, Blutregen –, dazu ein Strahl vom Zaubernden und eine leuchtende Wirkfläche',
+      'Jede Mischung aus einfachen Element-Steinen ergibt jetzt etwas Eigenes: 44 neue Rezepte (Waffen, Rüstungen, Banner, Talismane, Artefakte, Tränke) – auch ein einzelner Stein wird zu einem kleinen Trank. Bestehende Rezepte bleiben, wo sie sind',
+      'Rezeptbuch der Alchemie: merkt sich auf deinem Gerät jede hergestellte Mischung mit Zutaten und Wirkung, Unentdecktes als Zähler – Knopf im Alchemie-Reiter und im Menü ☰',
+      'Mischungen ohne Rezept waren zu stark (drei Arkan ergaben ein Amulett mit +4 Angriff, drei Stein +8 Rüstung). Jetzt zählt der Grundwert des häufigsten Rohstoffs nur einmal, und das Ergebnis ist eine Güte niedriger – Rezepte sind immer besser',
+      'Edle Rohstoffe (Güte 4+) sind wie seltene Element-Steine überall als „✦ selten“ markiert, mit Funkelstern und ab Güte 7 mit Lichtschein',
+      'Kartenwahl als Fenster in der Mitte: Nach dem Schlachtbericht erscheinen die nächsten Schlachtfelder als Karten mit Beschreibung und Gelände, die Rangliste klappt darunter auf',
+      'Spielstand im Einzelspiel: Der Feldzug speichert sich laufend im Browser und lässt sich auf dem Startbildschirm mit „Feldzug fortsetzen“ weiterspielen – auch nachdem der Browser geschlossen wurde. Wer mitten in der Schlacht schließt, macht danach weiter; das Ergebnis steht fest',
+      'Server räumt täglich auf: Mehrspieler-Partien ohne Zug seit 45 Tagen verfallen, allein gestartete (nur KI-Gegner) schon nach 14 Tagen'
+    ]
+  },
   {
     v: '0.16.0',
     t: [
@@ -189,3 +226,15 @@ const CHANGES = [
     ]
   }
 ];
+
+/* Zeilen für Module, die das Release noch zurückhält (build.json, "hold"): Sie erscheinen in der neuesten Version,
+   sobald das Modul geladen ist – im Test-Build also sofort, im Release erst nach dem Einbau.
+   Beim Einbau: Zeile in den Block der Version verschieben, in der das Modul freigegeben wird. */
+const CHANGES_HELD = [
+  { on: () => typeof ISPR !== 'undefined', t: 'Jeder Gegenstand hat jetzt ein eigenes Bild (2.512 verschiedene): Waffen, Rüstungen, Banner, Talismane, Artefakte, Tränke und Rollen aus drei Pixel-Paketen, passend zu Platz und Farbe; klare, große Bilder zuerst, wo der Vorrat nicht reicht eine umgefärbte Fassung; elementare Waffen, Rüstungen, Ringe und Amulette in Feuer-, Eis-, Natur-, Arkan- und Blut-Ausführung, Feuer- und Eisrollen als eigene Rollen' }
+];
+/* Änderungsliste, wie sie angezeigt wird: CHANGES plus die Zeilen geladener, noch zurückgehaltener Module */
+const changeList = () => {
+  const held = CHANGES_HELD.filter(h => h.on()).map(h => h.t);
+  return held.length ? [{ ...CHANGES[0], t: [...held, ...CHANGES[0].t] }, ...CHANGES.slice(1)] : CHANGES;
+};

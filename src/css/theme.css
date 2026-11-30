@@ -1,0 +1,660 @@
+/* Autobattler · Spieloberfläche im Pixel-Stil, dunkler Stein – liegt über style.css
+   Grafiken: „Free Basic Pixel Art UI for RPG“ von craftpix.net (freie Lizenz, Einsatz im Spiel erlaubt), zugeschnitten
+   und umgefärbt nach css/ui/ (Skript tools/uikit/cut.py). Als 9-Slice-Rahmen gestreckt, 1 Grafikpixel = 3 CSS-Pixel:
+     ui/s-panel.png     dunkle Steintafel mit ausgefranstem Rand · Tafeln, Fenster, Startseite
+     ui/s-card.png      glatter Steinrahmen (s-card-gold: Gold)  · Draft-Karten, Volkskarten, innere Kästen; Gold = selten
+     ui/band.png        grüne Kopfleiste (band-r: rot)           · Titel der Fenster
+     ui/btn-g|r(-h).png Knöpfe grün (weiter), rot (Kampf)        · ui/s-btn(-h).png: Stein für alle übrigen; -h = Maus darüber
+     ui/close.png       Schließen-Kästchen
+   style.css ist für dunklen Grund gebaut – die Farben dort passen ohne Anpassung. */
+
+:root {
+  --pix: 'Pixelify Sans', 'Barlow Semi Condensed', sans-serif; /* nur große Überschriften – klein schwer lesbar */
+  --pink: #ece3d2;
+  --pmut: #b4aa98;
+  --pln: #6a655e;
+  --rubric: #e8c46a;
+  --bg: #1c1b1a;
+  --pn: #34322f;
+  --ln: #5a5650;
+  --ink: #ece3d2;
+  --mut: #b4aa98;
+  --br: #e8c46a;
+  --grain: url(ui/grain.png);
+}
+html {
+  background: #1c1b1a;
+}
+body {
+  background:
+    radial-gradient(ellipse at 50% 0, #4a464266, transparent 60%),
+    var(--grain),
+    linear-gradient(90deg, #1b1a19, #26241f 30%, #1f1e1c 55%, #272522 80%, #1a1918);
+  background-size: auto, 512px 256px, auto;
+}
+
+/* ── Grundbausteine ───────────────────────────────────────────── */
+.panel,
+.startP .stbox,
+.stt .stmid,
+.tutp {
+  border: 18px solid transparent !important;
+  border-image: url(ui/s-panel.png) 6 fill / 18px round !important;
+  image-rendering: pixelated;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  box-shadow: 0 6px 12px #0007;
+}
+.panel {
+  padding: 6px 8px 8px;
+  margin-bottom: 14px;
+}
+.panel .panel,
+.mapt,
+.scard,
+.rc,
+.stbox .panel {
+  border: 8px solid transparent !important;
+  border-image: url(ui/s-card.png) 4 fill / 8px stretch !important;
+  image-rendering: pixelated;
+  background: none;
+  box-shadow: none;
+  filter: none;
+}
+.pki,
+.facc,
+.opt {
+  border: 8px solid transparent !important;
+  border-image: url(ui/s-card.png) 4 fill / 8px stretch !important;
+  image-rendering: pixelated;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--pink);
+}
+.pki.sel,
+.facc.sel,
+.opt.sel {
+  box-shadow: 0 0 0 3px #57c78a, 0 0 14px #57c78a88;
+}
+.pki.dim {
+  opacity: 0.75;
+  filter: grayscale(0.5);
+}
+/* Pergament-Bereiche: dunkle Schrift */
+.panel,
+.repin,
+.smin,
+.startP .stbox,
+.stt .stmid,
+.tutp,
+.scard {
+  --ink: var(--pink);
+  --mut: var(--pmut);
+  --ln: var(--pln);
+  --br: #e8c46a;
+  --pn: #3a3734;
+  color: var(--pink);
+}
+
+/* Hintergründe aus style.css nicht durch freie Eckpixel scheinen lassen */
+.panel, .repin, .smin, .stbox, .stmid, .tutp, .pki, .facc, .opt, .btn, .gem, .reph, .steps button, .mapt, .scard, .rc, #menuP {
+  background-clip: padding-box !important;
+}
+
+/* Knöpfe */
+.btn {
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-width: 12px 12px 15px !important;
+  border-image: url(ui/s-btn.png) 4 4 5 fill / 12px 12px 15px stretch !important;
+  image-rendering: pixelated;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #efe6d4;
+  padding: 1px 6px;
+  font-weight: 700;
+  image-rendering: pixelated;
+}
+.btn small {
+  font-family: 'Barlow Semi Condensed', sans-serif;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.btn.sm {
+  border-width: 8px 8px 10px !important;
+  border-image-width: 8px 8px 10px !important;
+  padding: 0 4px;
+}
+.btn:not(:disabled):hover {
+  border-image-source: url(ui/s-btn-h.png) !important;
+}
+.btn.main:not(:disabled):hover,
+.btn.pri:not(:disabled):hover,
+.btn.on:not(:disabled):hover {
+  border-image-source: url(ui/btn-g-h.png) !important;
+}
+.btn[data-a='fight']:not(:disabled):hover,
+.btn[data-a='skip']:not(:disabled):hover {
+  border-image-source: url(ui/btn-r-h.png) !important;
+}
+.steps button:not(:disabled):not(.on):not(.done):hover {
+  border-image-source: url(ui/s-btn-h.png) !important;
+}
+.btn:not(:disabled):active {
+  transform: translateY(2px);
+}
+.btn.on {
+  border-image-source: url(ui/btn-g.png) !important;
+  color: #f4ffe8;
+  text-shadow: 0 2px 0 #173a1f;
+}
+.btn.main,
+.btn.pri {
+  border-image-source: url(ui/btn-g.png) !important;
+  color: #f4ffe8;
+  text-shadow: 0 2px 0 #173a1f;
+  background: none;
+  box-shadow: none;
+}
+.btn[data-a='fight'],
+.btn[data-a='skip'] {
+  border-image-source: url(ui/btn-r.png) !important;
+  color: #fff0e0;
+  text-shadow: 0 2px 0 #3e0d0a;
+}
+.btn:disabled,
+.btn.pri:disabled {
+  border-image-source: url(ui/s-btn.png) !important;
+  color: #8a8478;
+  text-shadow: none;
+  filter: grayscale(0.6);
+  opacity: 0.7;
+}
+
+/* Überschriften */
+.panel h2,
+.repin h2,
+.smin h2,
+.stbox h2 {
+  font-family: var(--pix);
+  font-weight: 700;
+  font-size: 21px;
+  color: var(--rubric);
+  background: none;
+  padding-bottom: 2px;
+  border-bottom: 2px dashed #6a655e99;
+}
+.panel h2 span {
+  font-family: 'Barlow Semi Condensed', sans-serif;
+  color: var(--pmut);
+}
+.panel h3,
+.repin h3 {
+  font-family: 'Barlow Semi Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: #e0c890;
+}
+summary {
+  font-family: 'Barlow Semi Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--rubric);
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::before {
+  content: '▸';
+  display: inline-block;
+  margin-right: 8px;
+  color: #2b6e37;
+  transition: transform 0.15s ease;
+}
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+.facc strong {
+  font-family: var(--pix);
+  font-weight: 700;
+  font-size: 24px;
+  color: #efe6d4;
+}
+
+/* Fenster: grünes Titelband mit Schließknopf */
+.repin,
+.smin {
+  border: 18px solid transparent !important;
+  border-image: url(ui/s-panel.png) 6 fill / 18px round !important;
+  image-rendering: pixelated;
+}
+/* Titelband: grüne Leiste oben im Fenster, bleibt beim Scrollen stehen (rot bei Niederlage) */
+.reph {
+  position: sticky;
+  top: -6px;
+  z-index: 3;
+  margin: -6px -6px 12px;
+  min-height: 36px;
+  padding: 0 4px 0 6px;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-width: 9px 9px 12px !important;
+  border-image: url(ui/band.png) 3 3 4 fill / 9px 9px 12px stretch !important;
+  image-rendering: pixelated;
+  background: none;
+  display: flex;
+  align-items: center;
+}
+.repin.loss .reph {
+  border-image-source: url(ui/band-r.png) !important;
+}
+.reph h2,
+.repin .reph h2,
+.smin .reph h2 {
+  color: #f4ffe8;
+  text-shadow: 0 2px 0 #173a1f;
+  border: 0 !important;
+  padding: 0;
+  flex: 1;
+  font-size: 22px;
+}
+.repin.loss .reph h2 {
+  color: #fff0e0;
+  text-shadow: 0 2px 0 #3e0d0a;
+}
+.reph .btn.sm {
+  border: 0 !important;
+  border-image: none !important;
+  width: 30px;
+  height: 27px;
+  min-width: 0;
+  padding: 0;
+  background: url(ui/close.png) center / 27px 27px no-repeat !important;
+  image-rendering: pixelated;
+  color: transparent;
+  text-shadow: none;
+  font-size: 0;
+}
+.rep.on {
+  background: #0a0503b0;
+}
+
+/* Eingelassene Felder: Steine und Gegenstände */
+.gem {
+  border: 3px solid #0e0d0c !important;
+  border-image: none !important;
+  background: #262422 !important;
+  border-radius: 0;
+  box-shadow: inset 3px 3px 0 #121110, inset -3px -3px 0 #4a4642;
+  color: #efe6d4;
+}
+.gem small {
+  color: #d8cfbf;
+}
+.gem.sel {
+  border-color: #2b6e4a !important;
+  box-shadow: inset 3px 3px 0 #121110, inset -3px -3px 0 #4a4642, 0 0 0 3px #5fc48a;
+}
+
+/* Kopfzeile und Arbeitsschritte: Holzleisten */
+.top {
+  border-bottom: 3px solid #2b170a;
+  box-shadow: 0 3px 0 #5a5650, 0 8px 14px #0008;
+  background:
+    var(--grain),
+    linear-gradient(#3a3734, #262422);
+  background-size: 512px 256px, auto;
+}
+h1,
+.top h1 {
+  font-family: var(--pix);
+  font-weight: 700;
+  color: #f3d27a;
+  text-shadow: 0 2px 0 #2b170a, 0 0 1px #2b170a;
+}
+.stats b {
+  color: #f6e4b4;
+}
+.steps {
+  backdrop-filter: none !important;
+  gap: 6px !important;
+  background:
+    var(--grain),
+    linear-gradient(#2a2826, #1e1d1b) !important;
+  background-size: 512px 256px, auto !important;
+  box-shadow: 0 6px 12px #0008;
+}
+.steps button {
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-width: 12px 12px 15px !important;
+  border-image: url(ui/s-btn.png) 4 4 5 fill / 12px 12px 15px stretch !important;
+  image-rendering: pixelated;
+  background: none;
+  border-radius: 0;
+  clip-path: none;
+  color: #f3dfae;
+  font-weight: 700;
+  padding: 0 4px;
+  text-shadow: 0 2px 0 #2b170a;
+}
+.steps button.done {
+  border-image-source: url(ui/s-btn.png) !important;
+  color: #efe6d4;
+  text-shadow: none;
+}
+.steps button.on {
+  border-image-source: url(ui/btn-g.png) !important;
+  color: #f4ffe8;
+  text-shadow: 0 2px 0 #173a1f;
+}
+.steps button:disabled {
+  opacity: 0.5;
+}
+
+/* Menü als Buch: Lederdeckel bleibt, Kapitel als Tafeln */
+.menu#menuP {
+  background:
+    radial-gradient(ellipse at 50% 30%, #3e3b37, #1f1e1c 70%);
+  border: 3px solid #2b170a !important;
+  box-shadow: inset 0 0 0 3px #5a5650;
+}
+#menuP .menuh,
+#menuP .menuh b {
+  font-family: var(--pix);
+  color: #f3d27a;
+}
+
+/* Startbildschirm */
+body.startOn .startP,
+.startP {
+  background:
+    radial-gradient(ellipse at 50% 40%, #3e3a3588, transparent 65%),
+    var(--grain),
+    linear-gradient(90deg, #191817, #252320 40%, #1e1d1b 70%, #151413);
+  background-size: auto, 512px 256px, auto;
+}
+.stt .stmid {
+  flex: 0 0 auto;
+  margin: auto;
+  width: min(760px, calc(100% - 48px));
+  padding: 18px 26px;
+}
+.stt .stmid h1,
+.startP .stbox > h1 {
+  color: #efe6d4;
+  text-shadow: 0 2px 0 #000;
+  font-size: clamp(34px, 6vw, 64px);
+}
+.stt .stmid .sttap,
+.stt .stmid p,
+.stfac small {
+  color: var(--pmut);
+}
+.startP .stbox {
+  min-height: 0;
+  margin: 6vh auto;
+  padding: 14px 12px 12px;
+}
+.startP .stbig {
+  min-height: 64px;
+}
+.stbox .menuh b {
+  font-family: var(--pix);
+  font-size: 24px;
+  color: #efe6d4;
+}
+.stbox .ver {
+  color: var(--pmut);
+}
+
+/* Eingabefelder */
+.panel input,
+.panel select,
+.repin input {
+  background: #24221f;
+  color: var(--pink);
+  border: 2px solid #6a655e !important;
+  border-radius: 0;
+}
+.panel a,
+.repin a {
+  color: #e8b060;
+}
+.mapt-h b {
+  font-weight: 700;
+  font-size: 1.2em;
+  color: #efe6d4;
+}
+.navb {
+  background: linear-gradient(transparent, #111010cc 40%);
+}
+/* Knöpfe tragen immer Pergament-Schrift (auch auf Holz), grüne/rote immer helle */
+.btn,
+.btabs button,
+.fch {
+  --ink: var(--pink);
+  --mut: var(--pmut);
+  --br: #e8b060;
+}
+.btn.on,
+.btn.main,
+.btn.pri,
+.btabs button.on,
+.fch.on,
+.steps button.on {
+  color: #f4ffe8 !important;
+  text-shadow: 0 2px 0 #173a1f;
+  --mut: #d8f2cc;
+  --br: #fff2b0;
+}
+.btn[data-a='fight'],
+.btn[data-a='skip'] {
+  color: #fff0e0 !important;
+  --mut: #ffd8cc;
+}
+.btn:disabled {
+  color: #8a8478 !important;
+}
+.btn.cmd.off {
+  opacity: 0.8;
+}
+.btn.cmd.todo {
+  border-image-source: url(ui/btn-g.png) !important;
+  color: #f4ffe8 !important;
+  text-shadow: 0 2px 0 #173a1f;
+  --mut: #fff2b0;
+}
+/* Reiter (Truppen, Charaktere …) und Filter-/Auswahlknöpfe im selben Stil */
+.btabs button,
+.fch {
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-width: 8px 8px 10px !important;
+  border-image: url(ui/s-btn.png) 4 4 5 fill / 8px 8px 10px stretch !important;
+  image-rendering: pixelated;
+  border-radius: 0;
+  background: none !important;
+  background-clip: padding-box !important;
+  color: #efe6d4;
+  font: 700 13px 'Barlow Semi Condensed', sans-serif;
+  padding: 0 6px;
+}
+.btabs button.on,
+.fch.on {
+  border-image-source: url(ui/btn-g.png) !important;
+}
+.btabs button:not(.on):hover,
+.fch:not(.on):hover {
+  border-image-source: url(ui/s-btn-h.png) !important;
+}
+.btabs button.on:hover,
+.fch.on:hover {
+  border-image-source: url(ui/btn-g-h.png) !important;
+}
+/* erledigte Schritte bleiben lesbar */
+.steps button.done:disabled {
+  opacity: 0.85;
+}
+
+#menuP .menuh .btn {
+  white-space: normal;
+  line-height: 1.1;
+}
+/* Zähler an den Reitern sitzt auf der Rahmenecke, nicht über dem Text */
+.btabs button {
+  position: relative;
+  overflow: visible;
+}
+.btabs {
+  overflow: visible !important;
+  padding-top: 6px;
+  gap: 10px !important;
+}
+.btabs .tbn {
+  text-shadow: none;
+  color: #2b170a !important;
+  top: -14px !important;
+  right: -14px !important;
+  z-index: 2;
+}
+/* ── Draft: dunkle Auswahlfläche, kompakte Karten, Gold für seltene Steine, großes Merkzeichen ── */
+#booster.pack {
+  background: #141312;
+  box-shadow: inset 0 3px 8px #000c, inset 0 0 0 3px #0b0a0a;
+  padding: 10px;
+  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important; /* ein Pack in zwei Reihen */
+}
+#booster .pki {
+  border-width: 6px !important;
+  border-image-width: 6px !important;
+  padding: 2px 3px;
+  gap: 4px;
+  grid-template-columns: 30px minmax(0, 1fr);
+}
+/* Symbol links neben dem Namen, Einheitenliste darunter über die volle Kartenbreite */
+#booster .pki {
+  display: block;
+}
+#booster .pki .pic {
+  float: left;
+  margin: 0 5px 0 0;
+}
+#booster .pki .pic svg {
+  width: 26px;
+  height: 26px;
+}
+#booster .pki strong {
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+  line-height: 1.1;
+}
+#booster .pki strong {
+  font-size: 13px;
+}
+/* Einheiten fließend nebeneinander statt eine pro Zeile – Karten bleiben niedrig */
+#booster .pku {
+  flex-flow: row wrap;
+  gap: 0 8px;
+  font-size: 11.5px;
+}
+#booster .pun {
+  hyphens: manual;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+#booster .pun .rty {
+  flex-basis: 13px;
+  width: 13px;
+  height: 13px;
+}
+#booster .pks,
+#booster .pinf {
+  font-size: 11px;
+  line-height: 1.25;
+}
+.pki.rare,
+.gem.rare,
+.echip.rare {
+  animation: none;
+}
+.pki.rare {
+  border-image-source: url(ui/s-card-gold.png) !important;
+  box-shadow: 0 0 12px #f2c64c99;
+  padding-bottom: 22px;
+}
+.gem.rare {
+  border-color: #f2c64c !important;
+  box-shadow: inset 3px 3px 0 #121110, inset -3px -3px 0 #4a4642, 0 0 0 2px #7a5a10, 0 0 10px #f2c64caa;
+}
+.echip.rare {
+  border: 2px solid #f2c64c;
+  box-shadow: 0 0 8px #f2c64c99;
+}
+.rarem {
+  background: #f2c64c;
+  color: #2a1e04;
+  bottom: 2px;
+  right: 4px;
+  font-size: 10.5px;
+  padding: 0 6px;
+}
+.pki.want {
+  box-shadow: 0 0 0 2px #e8c46a, 0 0 10px #e8c46a88;
+}
+.pki .wantm {
+  font-size: 24px;
+  top: -12px;
+  left: -9px;
+  z-index: 2;
+  filter: drop-shadow(0 2px 2px #000);
+}
+
+/* Schmale Bildschirme: dünnere Rahmen, damit Text Platz hat */
+@media (max-width: 600px) {
+  #booster.pack {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    padding: 6px;
+    gap: 6px;
+  }
+  .btabs button {
+    font-size: 12px;
+    padding: 0 1px;
+    border-width: 8px 5px 10px !important;
+    border-image-width: 8px 5px 10px !important;
+    min-width: 0;
+  }
+  .panel,
+  .startP .stbox,
+  .stt .stmid,
+  .tutp,
+  .repin,
+  .smin {
+    border-width: 12px !important;
+    border-image-width: 12px !important;
+  }
+  .pki,
+  .facc,
+  .opt,
+  .panel .panel,
+  .mapt,
+  .scard,
+  .rc,
+  .stbox .panel {
+    border-width: 4px !important;
+    border-image-width: 4px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  summary::before {
+    transition: none;
+  }
+}
+

@@ -72,6 +72,7 @@ function rulesHTML() {
         `Jede Schlacht findet auf einem anderen Gelände statt: Nach jeder Schlacht wählst du aus zwei Schlachtfeldern das nächste. Veränderungen am Gelände (Brand, Schanzen, Wald, Lava) gelten nur für diese eine Schlacht.`,
         `Die KI-Heere kommen aus den beim Einrichten gewählten Völkern (Standard: 4 Heere, alle anderen Völker). Du kämpfst reihum gegen jedes. Die übrigen KI-Heere schlagen paarweise eigene Schlachten; bei ungerader Zahl setzt eines aus. Ergebnisse zählen für die Rangliste.`,
         `Zwischen den Schlachten zeigt die Rangliste alle Heere: Sieg 3 Punkte, Niederlage 0.`,
+        `<b>Spielstand:</b> Das Einzelspiel speichert sich laufend im Browser – „Feldzug fortsetzen“ auf dem Startbildschirm. Je Gerät gibt es einen Feldzug. Wer während einer Schlacht schließt, macht nach der Schlacht weiter; das Ergebnis steht fest. Mehrspieler-Partien liegen auf dem Server und verfallen nach 45 Tagen ohne Zug, allein gestartete (nur du gegen KI) nach 14 Tagen.`,
         `Wetter: ${Object.values(WX)
           .map(w => `${w.n} (${w.d})`)
           .join(', ')}.`,
@@ -128,6 +129,7 @@ function rulesHTML() {
         `<b>Plätze:</b> Ein Regiment trägt ${SLU.map(s => SLI[s] + ' ' + SLN[s]).join(', ')}; ein Charakter ${SLC.map(s => SLI[s] + ' ' + SLN[s]).join(', ')}. Jeder Gegenstand passt auf genau einen Platz. Anlegen im Reiter „Ausrüsten“ (ziehen oder antippen), ✕ legt zurück ins Lager.`,
         `<b>Güte</b> eines Gegenstands (2–6) verstärkt seine Werte: Güte 3 = volle Werte, je Stufe +25 % (Güte 2: −25 %). Auch wachsende Fähigkeiten (Eile, Echo, Regeneration, Heilung, Gewitter …) und Tränke werden stärker.`,
         `<b>Banner, Rüstung, Waffe</b> wirken auf ihr Regiment. Man sieht sie in der Schlacht: Bannertuch am Feldzeichen, Schein der Waffe an der Front, Rüstungen färben die Figuren in ihrem Werkstoff (Metall und Kristall blitzen).`,
+        `<b>Leuchtrahmen</b> um ein Regiment bedeutet: verzaubert. Farbe und Bewegung zeigen das Element – Feuer flackert, Wasser wogt langsam, Luft weht seitlich, Erde steht still und schwer, Dunkelheit glimmt nach innen, seltene Elemente pulsieren mit hellem Kern. <b>Banner und Ausrüstung</b> leuchten selbst: das Bannertuch unter dem Feldzeichen und kleine Zeichen links daneben (Gegenstand, Schwerter = Waffen, Schild = Rüstungen), jeweils in der Farbe des Stücks.`,
         `<b>Talisman:</b> wirkt als Aura auf alle eigenen Regimenter im Umkreis von 12 (Angriff, Rüstung, Standhaftigkeit, Initiative; LP werden zu Heilung je Zug). Ring in der Farbe des Talismans.`,
         `<b>Artefakt:</b> Werte gehen an den Charakter selbst (Held), Fähigkeiten an sein Regiment.`,
         `<b>Trank oder Zauber:</b> wirkt einmal je Schlacht – Heiltrank unter 40 % LP, Wut- und Steinhauttrank im ersten Nahkampf bzw. beim ersten Treffer, Eiltrank zu Beginn, Mutelixier bei der ersten verpatzten Mutprobe, Feuer- und Frostrolle auf den ersten Gegner in 30 Schritt. Der Kampflog meldet den Einsatz.`
@@ -137,12 +139,14 @@ function rulesHTML() {
       'alchemie',
       'Alchemie',
       ul([
-        `In die drei Fassungen kommen 1–3 Steine: Element-Steine und die Rohstoffe Kristall, Arkan, Kräuter, Silber und Stein. Nur Element-Steine ergeben Elementarwesen, Gegenstände oder Elementar-Charaktere; mit einem Rohstoff entsteht Ausrüstung. Was eine Mischung ergibt, steht nirgends – die Reihenfolge ist egal.`,
+        `In die drei Fassungen kommen 1–3 Steine: Element-Steine und die Rohstoffe Kristall, Arkan, Kräuter, Silber und Stein. Nur Element-Steine ergeben Elementarwesen, Gegenstände oder Elementar-Charaktere; mit einem Rohstoff entsteht Ausrüstung. Was eine Mischung ergibt, zeigt erst der Versuch – die Reihenfolge ist egal.`,
+        `Das <b>Rezeptbuch</b> (Knopf im Alchemie-Reiter oder im Menü ☰) merkt sich auf deinem Gerät jede Mischung, die du hergestellt hast, mit Zutaten und Wirkung. Unentdecktes zeigt es nur als Zähler.`,
+        `<b>Jede Mischung aus einfachen Element-Steinen ergibt etwas Eigenes</b> – 55 Mischungen aus ein bis drei Steinen: Wesen, Waffen, Rüstungen, Banner, Talismane, Artefakte, Tränke. Ein einzelner Stein ergibt einen kleinen Trank.`,
         `<b>Seltenheit:</b> Aus einfachen Element-Steinen (${ESK.map(k => RES[k].n).join(', ')}) und Rohstoffen der Güte 1–3 entstehen nur einfache Dinge. Starke Gegenstände, große Wesen und Charaktere brauchen einen seltenen Element-Stein oder einen <b>edlen Rohstoff</b> (Güte 4–6).`,
         `<b>Edle Rohstoffe</b> zählen als eigene Zutat mit eigenen Rezepten: ${GQ6.map(k => `${RES[k].n}: ${GRN[k].slice(3, 6).join(', ')}`).join(' · ')}. Edelmetall-Ausrüstung heißt nach dem besten Silber der Mischung (Mithril, Adamant, Orichalkum).`,
         `<b>Güte des Ergebnisses:</b> 1 + Summe der Zutaten (einfacher Stein 1, seltener Stein 2, Rohstoff Güte 1–3: 1, Güte 4–5: 2, Güte 6: 3), zwischen 2 und 6. Ein Stein → 2, zwei → 3, drei → 4, mit seltenen bis 6. Wesen und Charaktere werden ab Güte 5 stärker.`,
         `<b>Seltene Steine</b> ergeben immer etwas Besonderes: Ohne eigenes Rezept wird eine Mischung mit einem seltenen Element-Stein zur Reliquie seines Elements – Waffen, Harnische oder Standarten mit einer Kraft des Elements (z. B. Blitz: Blitzkette, Betäuben oder Eile; Tod: Seelenraub, Letzter Atem oder Hetzjagd). Auch Ausrüstung aus Rohstoffen bekommt mit einem seltenen Stein dessen Kraft dazu.`,
-        `Ohne Rezept und ohne seltenen Stein: Element-Steine allein ergeben einen einfachen Talisman (Summe der Stein-Boni), mit Rohstoff einen einfachen Gegenstand nach dem häufigsten Rohstoff.`,
+        `Ohne Rezept (das gibt es nur noch bei Mischungen mit Rohstoffen) bleibt es schlicht: ein einfacher Gegenstand mit dem Grundwert des häufigsten Rohstoffs, dazu ein kleiner Bonus je Sorte Element-Stein. Solche Ergebnisse sind eine Güte niedriger als ein Rezept aus denselben Zutaten – ein Rezept ist immer die bessere Wahl.`,
         `Waffen und Rüstungen der Regimenter heißen in der Mehrzahl (ein ganzes Regiment trägt sie): Diamantklingen, Mithril-Kettenhemden …`
       ])
     ) +
@@ -161,6 +165,7 @@ function rulesHTML() {
       ul([
         `Angeworben im Fenster „Charaktere“ aus 2–4 Rohstoffen (Pflicht-Rohstoffe plus beliebige, keine Elementsteine). Stufe = Rohstoffe − 1. Ein weiterer Rohstoff befördert.`,
         `Ein Charakter schließt sich einem Regiment an: Er gibt Werte und eine Fähigkeit, +Rang auf Disziplin und Standhaftigkeit und führt Regimenter in seinem Befehlsradius. Der General bestimmt die Strategie des Heeres.`,
+        `<b>Feldhauptmann:</b> Jedes Heer hat von Anfang an einen kostenlosen, einfachen General (${FK.map(f => CHR[freeGenOf(f)].n + ' der ' + FAC[f].n).join(', ')}). Er führt wie ein General (Befehlsradius ${CMDR[3]}, Strategien), im Stab vom Lager aus oder in einem Regiment, gibt aber keine Werte, nur +1 auf Disziplin und Standhaftigkeit, hat keine Ausrüstungsplätze und wird nicht befördert. Als Held kämpft er wie ein Rang-1-Charakter. Wer einen General anwirbt, löst ihn ab; auch die KI-Heere führen so, bis sie einen General haben.`,
         `<b>Held im Regiment:</b> Der Charakter kämpft vorn mit – eigene LP (8 + 8 × Rang × Stufe) und Angriff (1 + Rang × Stufe), dazu die Werte seines Artefakts. Er fängt ein Viertel des Schadens seines Regiments ab. Fällt er, entfallen seine Boni (Kampflog: „Held gefallen“). In der Seitenleiste: ♛, auf dem Feld: goldener Ring.`,
         `<b>Elementar-Charaktere</b> gibt es nur über die Alchemie. Sie gleichen keinem anderen Charakter: Jeder wirkt aus seinem Regiment heraus einen starken Schlachtfeldzauber (Abklingzeit 8–15 s, Stärke × Stufe).`,
         `Magische Regimenter (Zauberer, Beschwörer, Priesterinnen und alle Elementarwesen) verschießen leuchtende Zaubergeschosse in der Farbe ihrer Magie.`
@@ -171,7 +176,7 @@ function rulesHTML() {
             FAC[f].n,
             ...[1, 2, 3].map(r =>
               Object.values(CHR)
-                .filter(C => C.fac === f && C.rk === r)
+                .filter(C => C.fac === f && C.rk === r && !C.free)
                 .map(
                   C => `${C.n} (${chTxt({ c: Object.keys(CHR).find(k => CHR[k] === C), lv: 1 })} je Stufe)`
                 )
@@ -187,10 +192,13 @@ function rulesHTML() {
         `Aufstellen im hellen Streifen vor deinem Lager: Regiment antippen und Stelle antippen oder hinziehen. Charaktere und Gegenstände unter der Karte auf ein Regiment ziehen (ein Gegenstand kommt auf seinen Platz).`,
         `<b>Aufklärer</b> (steht auf der Einheitenkarte – vor allem leichte Reiterei) dürfen ${SCOUT_Y} Schritt weiter vorn stehen, im Vorfeld bis zur gepunkteten Linie „Aufklärer“. So besetzen sie früh einen Hügel, Wald oder eine Furt.`,
         `<b>Formationen</b> stehen fest im Profil jeder Einheit: ${Object.keys(FM).map(k => `<b>${FM[k].n}</b> – ${FM[k].d}`).join(' ')}`,
-        `<b>Strategie des Generals</b> (statt Befehlen an einzelne Regimenter; der General braucht die angegebene Stufe): ${Object.values(
+        `<b>Schlachtplan:</b> Steht dein General auf dem Feld, wählst du eine Strategie. Das Fenster <b>empfiehlt</b> bis zu drei, die zu deinen aufgestellten Regimentern passen, und sagt warum; unpassende sind ausgegraut mit dem, was fehlt. Die Karte zeigt den Plan: Pfeil = Angriff, Bogen = Flanke, Balken = halten, kurzer Pfeil = langsam nach, gestrichelt = schießen – dazu die Aufgabe unter jedem Regiment.`,
+        `<b>Woran du den Plan in der Schlacht erkennst:</b> Jedes Regiment trägt das Zeichen seiner Aufgabe am Feldzeichen (⚔ Linie, » Durchbruch, ↷ Flanke, ■ hält, … wartet ab, ◎ schießt, › rückt langsam nach, ? ohne Befehl). Die Seitenleiste nennt die Aufgabe, das Kampflog meldet neue Befehle und „die Flanke steht“. Nach der Schlacht steht im Ergebnis, wie viele Regimenter ihren Befehl ausgeführt haben.`,
+        `<b>Der General führt das ganze Heer</b>, egal wie weit ein Regiment entfernt steht. Seine Stufe schaltet keine Strategien frei, sie macht ihn schneller: Befehle kommen rascher an, und er steuert alle 6,5 / 5 / 3,5 Sekunden nach. Fällt der General, gelten die letzten Befehle weiter. <b>Halten heißt nicht zusehen:</b> Wer hält oder abwartet, greift ein, sobald ein Nachbar im Nahkampf steht oder der Feind ${HOLD_T} Sekunden lang nicht gekommen ist.`,
+        `<b>Die Strategien</b> (statt Befehlen an einzelne Regimenter): ${Object.values(
           STRAT
         )
-          .map(f => `<b>${f.n}</b> (Stufe ${f.lv}, Vorbild: ${f.hist}) – ${f.d}`)
+          .map(f => `<b>${f.n}</b> (Vorbild: ${f.hist}) – ${f.d} <i>Voraussetzung: ${f.fit({ n: 0, melee: 0, foot: 0, cav: 0, rng: 0 }).ok ? 'keine' : f.fit({ n: 0, melee: 0, foot: 0, cav: 0, rng: 0 }).why}.</i>`)
           .join(' ')}`
       ])
     ) +
@@ -219,6 +227,9 @@ function rulesHTML() {
         `<b>Sicht:</b> ein Kegel nach vorn (90°) mit der Sichtweite des Regiments, dazu 8 Schritt rundum; das Lager sieht rundum. Wald verbirgt (Schattenläufer bis auf 3 Schritt), Dunkelheit verbirgt bis auf 15 Schritt, Hügel verdecken, was dahinter liegt, und erhöhen die eigene Sicht.`,
         `<b>Munition:</b> Bogen und Armbrust 28 Schuss, Büchsen, Kanonen und Plänkler 20, Geschütze 18 je Schlacht (Salven zählen als ein Schuss). Danach kämpfen Schützen im Nahkampf; reine Fernkämpfer ziehen sich zum Lager zurück.`,
         `<b>Befehle:</b> Sobald neue Feinde sichtbar werden, verteilt der General Aufgaben nach Rolle: Linie bindet die feindliche Linie, Speere stellen sich der Reiterei, Reiterei jagt Schützen und Gerät oder greift in die Flanke (nie frontal in Speere), Schützen halten Feuerstellung, Gerät bleibt zurück, Plänkler gehen auf feindliche Schützen. Höchstens zwei Regimenter auf dasselbe Ziel. Befehle erreichen nur Regimenter im Befehlsradius: General 30, Held 20, Unteroffizier 15 Schritt (+5 je Stufe); ein Regiment mit eigenem Charakter ist immer in Befehlsweite. Ein General ohne Regiment führt vom Lager aus.`,
+        `<b>Bewegliche Truppen</b> (Reiterei, Tiere, Flieger) formieren in einem Viertel der Zeit um und haben +2 Standhaftigkeit.`,
+        `<b>Reiterei und Jäger</b> lauern am Flügel, bis ein Gegner gebunden, angeschlagen oder allein ist – aber nicht endlos: Nach 8 s greifen sie Schützen und Geschütze an, nach 25 s auch frische Blöcke, unter Beschuss sofort.`,
+        `<b>Kein Sieg durch Abwarten:</b> Fällt 22 s lang nirgends ein Schlag – weil Reiterei lauert, Flügel warten oder beide Heere ihre Stellung halten –, rücken alle Regimenter außer den Leibwachen auf den Feind vor.`,
         `<b>Ohne Befehl</b> (kein General oder außer Reichweite) handelt ein Regiment selbst: Es wählt nur alle 2,5 s ein Ziel, meist den nächsten sichtbaren Feind, und marschiert 12 % langsamer. Wie der General die Aufgaben verteilt, bestimmt seine Strategie.`,
         `<b>Eigenständige Taktik:</b> Regimenter warten nicht im Beschuss. Wer von Schützen getroffen wird und keinen Nahkämpfer vor sich hat, stürmt auf die Schützen los – auch Leibwachen und Hügelhalter (nur „Halten“ bleibt stehen). Ist der Gegner im Fernkampf deutlich stärker (×1,3), geben die Leibwachen das Lager frei und die Nahkämpfer suchen gezielt die Schützen.`,
         `<b>Fernkampf:</b> Schützen brauchen eine eigene Sichtlinie (Hügel dazwischen blockieren, außer der Schütze steht oben). Wurfgeschütze schießen im Bogen. Ziele im Wald nehmen halben Schaden. Fernkampf trifft schwächer als Nahkampf (×0,8) und verliert ab halber Reichweite weiter an Wucht – an der Reichweitengrenze bleibt noch 40 % davon.`,

@@ -1,0 +1,173 @@
+/* Startbildschirm (47-start.js, 47-start-bg.js): gezeichnetes Heerlager als Hintergrund, Titel, Hauptmenü, Völker.
+   Nach den Oberflächen geladen; Knöpfe behalten .btn, damit jede Oberfläche sie wie gewohnt zeichnet. */
+body.startOn .startP {
+  background: #0d1022;
+}
+.startP .stbg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+.startP .stc {
+  position: relative;
+  z-index: 1;
+  min-height: 100%;
+}
+/* Unterseiten (Was ist neu, Bestenliste, Beenden) auf dunkler Tafel über dem Bild */
+.startP .stc > .stbox {
+  background: rgba(14, 11, 12, 0.82);
+  border-radius: 10px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  margin: 4vh auto;
+  max-width: 640px;
+  min-height: 0;
+}
+
+.sth {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 3vh, 28px);
+  padding: 4vh 16px 0;
+  box-sizing: border-box;
+}
+.sth-title {
+  text-align: center;
+  animation: sthIn 0.9s ease-out both;
+}
+.startP .sth-title h1 {
+  font-family: 'Grenze Gotisch', 'Pixelify Sans', Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(48px, 11vw, 112px) !important;
+  line-height: 1;
+  margin: 0 !important;
+  letter-spacing: 0.02em;
+  background: linear-gradient(180deg, #fff2c8 0%, #f2c64c 45%, #a86a1e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none !important;
+  filter: drop-shadow(0 3px 0 #2a1408) drop-shadow(0 0 18px rgba(255, 170, 60, 0.35));
+}
+.sth-title p {
+  margin: 6px 0 0;
+  color: #e8d8b8;
+  font-size: clamp(13px, 2.2vw, 17px);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 2px #000;
+}
+.sth-orn {
+  display: block;
+  width: min(420px, 70vw);
+  height: 12px;
+  margin: 8px auto;
+  background:
+    radial-gradient(circle, #f2c64c 0 3px, transparent 4px) center / 12px 12px no-repeat,
+    linear-gradient(90deg, transparent, #c8963a 30%, #f2c64c 50%, #c8963a 70%, transparent) center / 100% 2px no-repeat;
+}
+
+.sth-menu {
+  width: min(440px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(12, 9, 10, 0.62);
+  box-shadow:
+    0 0 0 1px rgba(242, 198, 76, 0.25),
+    0 12px 40px rgba(0, 0, 0, 0.55);
+  animation: sthIn 0.9s 0.15s ease-out both;
+}
+.sth-menu .stbig {
+  width: 100%;
+  margin: 0 !important;
+  min-height: 58px;
+}
+.sth-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.sth-row .stbig {
+  font-size: 16px;
+}
+
+.sth-facs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(8px, 2.5vw, 22px);
+  animation: sthIn 0.9s 0.3s ease-out both;
+}
+.sth-facs span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 64px;
+}
+.sth-facs .emb {
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+  transition: transform 0.2s;
+}
+.sth-facs span:hover .emb {
+  transform: translateY(-3px) scale(1.08);
+}
+.sth-facs small {
+  color: #e8d8b8;
+  font-size: 11px;
+  text-shadow: 0 1px 2px #000;
+}
+.sth .stfoot {
+  margin-top: auto;
+}
+.sth .stfoot .ver,
+.sth .stfoot .credit {
+  color: #cbbfa8;
+  text-shadow: 0 1px 2px #000;
+}
+
+@keyframes sthIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sth-title,
+  .sth-menu,
+  .sth-facs {
+    animation: none;
+  }
+}
+@media (max-width: 520px) {
+  .sth {
+    padding-top: 3vh;
+  }
+  .sth-row {
+    grid-template-columns: 1fr;
+  }
+  .sth-menu .stbig {
+    min-height: 52px;
+  }
+  .sth-facs {
+    gap: 4px;
+  }
+  .sth-facs span {
+    width: 60px;
+  }
+  .sth-facs small {
+    font-size: 10px;
+  }
+}

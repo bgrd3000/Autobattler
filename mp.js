@@ -14,10 +14,13 @@ const crypto = require('crypto');
 const N = 5; /* höchstens so viele Plätze je Spiel */
 const nOf = G => G.n || N,
   nbOf = G => G.nb || X.MPX.NBAT;
-const KEEP_DAYS = 45;
+/* Aufräumen: Partien ohne Zug verfallen nach KEEP_DAYS, allein gespielte (ein Mensch gegen KI) nach SOLO_DAYS.
+   Geprüft beim Start und danach einmal täglich. */
+const KEEP_DAYS = 45,
+  SOLO_DAYS = 14;
 
 /* ---------- Engine laden ---------- */
-const STUB = `const mkEl=()=>({addEventListener(){},getBoundingClientRect(){return{left:0,top:0,width:80,height:100}},innerHTML:'',textContent:'',value:'',hidden:false,style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},appendChild(){},append(){},remove(){},setAttribute(){},querySelector(){return mkEl()},querySelectorAll(){return[]},animate(){},offsetWidth:0});
+const STUB = `const mkEl=()=>({get parentElement(){return mkEl()},addEventListener(){},getBoundingClientRect(){return{left:0,top:0,width:80,height:100}},innerHTML:'',textContent:'',value:'',hidden:false,style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},appendChild(){},append(){},remove(){},setAttribute(){},querySelector(){return mkEl()},querySelectorAll(){return[]},animate(){},offsetWidth:0});
 const els={};globalThis.document={getElementById:id=>els[id]||(els[id]=mkEl()),createElement:mkEl,createElementNS:mkEl,addEventListener(){},body:mkEl()};
 globalThis.setInterval=()=>0;globalThis.clearInterval=()=>0;globalThis.setTimeout=()=>0;globalThis.SERVER=1;`;
 function engineSource(dir) {
@@ -78,17 +81,32 @@ function getX(G, s, k) {
     return null;
   }
 }
+/* allein gespielt: Partie läuft (keine offene Einladung) und nur ein Mensch sitzt noch am Tisch */
+const solo = G => G.status !== 'lobby' && G.seats.filter(x => x.k === 'h').length <= 1;
+/* Partie samt Schlachtergebnissen und Spielständen löschen */
+function dropG(G) {
+  games.delete(G.id);
+  for (const g of fs.readdirSync(DIR)) if (g === G.id + '.json' || g.startsWith(G.id + '-')) fs.unlinkSync(path.join(DIR, g));
+}
+function prune(now = Date.now()) {
+  let n = 0;
+  for (const G of [...games.values()])
+    if (now - (G.upd || G.created || 0) > (solo(G) ? SOLO_DAYS : KEEP_DAYS) * 864e5) {
+      try {
+        dropG(G);
+        n++;
+      } catch (e) {
+        console.error('Aufräumen fehlgeschlagen:', G.id, e.message);
+      }
+    }
+  return n;
+}
 function loadAll() {
   fs.mkdirSync(DIR, { recursive: true });
-  const old = Date.now() - KEEP_DAYS * 864e5;
   for (const f of fs.readdirSync(DIR)) {
     if (!/^[a-z0-9]+\.json$/.test(f)) continue;
     try {
       const G = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
-      if (G.upd < old) {
-        for (const g of fs.readdirSync(DIR)) if (g.startsWith(G.id)) fs.unlinkSync(path.join(DIR, g));
-        continue;
-      }
       games.set(G.id, G);
     } catch (e) {
       console.error('Spiel nicht lesbar:', f, e.message);
@@ -641,10 +659,12 @@ function init(dir, dataDir) {
   DIR = path.join(dataDir, 'mp');
   loadEngine(dir);
   loadAll();
+  prune();
+  setInterval(prune, 864e5).unref();
   return games.size;
 }
 module.exports = {
   init,
   handle,
-  _t: { games, create, join, start, setFac, pick, ready, route, view, leave, X: () => X }
+  _t: { games, prune, solo, create, join, start, setFac, pick, ready, route, view, leave, X: () => X }
 };

@@ -1,0 +1,6 @@
+{
+  "_": "Bau-Einstellungen für das Ein-Datei-Paket (tools/build.py). hold = Module, die im Release noch fehlen sollen; ihr Code prüft selbst, ob sie geladen sind. Zum Einbauen den Eintrag aus hold streichen – die Bilder dazu (src/css/ui/*.png) liefert server.js bereits aus. Stand 0.17.0: Rohstoff- und Wesen-Bilder (von Florens zugeordnet) sind drin, die Gegenstands-Bilder (automatisch zugeordnet) noch nicht.",
+  "hold": [
+    "40-itemspr.js"
+  ]
+}

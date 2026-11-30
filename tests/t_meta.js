@@ -21,7 +21,9 @@
   ok(!fieldMeta().morale, 'Zuversicht aus der Reserve zählt nicht');
   u.pos = { x: GW / 2, y: GH - 30 };
   ok(!!fieldMeta().morale, 'Zuversicht auf dem Feld zählt');
-  const g = Object.keys(CHR).find(c => CHR[c].gen && CHR[c].fac === 'zw');
+  /* angeworbener General löst den Feldhauptmann im Stab ab (wie recruit) */
+  const g = Object.keys(CHR).find(c => realGen(c) && CHR[c].fac === 'zw');
+  S.chr = (S.chr || []).filter(ch => !CHR[ch.c].gen);
   const v = mk(S.units.find(x => !isK(x) && x !== u).t, '');
   v.ch = { id: 999, c: g, lv: 2, q: 0 };
   S.units.push(v);

@@ -58,6 +58,12 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
     return d > Math.PI ? 2 * Math.PI - d : d;
   },
   low = a => a.sort((p, q) => p.hp - q.hp)[0];
+/* Bewegliche Truppen (Reiterei, Tiere, Flieger): rf = Faktor auf die Zeit zum Umformieren (Kehrtwende im Stand),
+   ld = Zuschlag auf die Standhaftigkeit. 1 / 0 = wie alle anderen.
+   Messung Nov 2026 (je 1000 gleiche Schlachten): Reiterei formierte 13 % ihrer Zeit um (Fußvolk 6 %) und floh in 17 %
+   der Einsätze (Fußvolk 7 %). Mit 0,25 / +2: Flucht 6 %, Regimenter ohne jeden Schaden 17 → 12 % (Jäger 29 → 20 %). */
+const MOBX = { rf: 0.25, ld: 2 };
+const isMobile = u => u.cls === 'cav' || u.cls === 'beast' || u.cls === 'fly';
 function turnTo(u, a, noWheel) {
   if (u.sg) {
     setFa(u, a);
@@ -77,7 +83,7 @@ function turnTo(u, a, noWheel) {
   /* Disziplin (1–10) bestimmt, wie schnell ein Block schwenkt und umformt; Drehen auf der Stelle ist besonders schwer */
   const ds = u.dis || 5;
   if (Math.abs(d) > 2 && t - (u.lastRf ?? -9) > 3 + (10 - ds) * 0.6) {
-    u.rfT = t + 1 + (10 - ds) * 0.5 + u.w * 0.05;
+    u.rfT = t + (1 + (10 - ds) * 0.5 + u.w * 0.05) * (isMobile(u) ? MOBX.rf : 1);
     u.rfA = a;
     u.lastRf = t;
     return 0;
@@ -435,15 +441,16 @@ function bu(u, side, bn) {
     am: ammoOf(u.t),
     am0: ammoOf(u.t),
     fm: fmOf(u.t),
-    dis: Math.min(10, (B.dis || 5) + (u.ch ? CHR[u.ch.c].rk : 0)),
+    dis: Math.min(10, (B.dis || 5) + (u.ch ? chRk(u.ch.c) : 0)),
     den: (B.den || 2) + (fmOf(u.t) === 'tight' ? 1 : fmOf(u.t) === 'skirm' ? -2 : 0),
     ld:
       B.cre || B.king || B.unbr || B.berserk
         ? 0
         : 8 +
           (B.tier || 1) +
-          (u.ch ? CHR[u.ch.c].rk : 0) +
+          (u.ch ? chRk(u.ch.c) : 0) +
           (u.s > 1 ? 1 : 0) +
+          (isMobile(B) ? MOBX.ld : 0) +
           (fmOf(u.t) === 'horde' ? 1 : 0) +
           (fs.ld || 0),
     rward: C.rward || 0,
@@ -466,6 +473,11 @@ function bu(u, side, bn) {
     ald: C.ald || 0,
     use: u.ch ? eqUse(u.ch) : null,
     rls: eqHas(u, 'va') || !!C.ls,
+    /* Schlachtbericht (Gegenstände): Zuschläge aus Waffe/Rüstung, Lebensraub und Dornen aus Gegenständen */
+    giA: RR.atk || 0,
+    giR: RR.arm || 0,
+    giLs: eqHas(u, 'va') ? 1 : 0,
+    giTh: eqHas(u, 'th') ? 2 : 0,
     rth: (eqHas(u, 'th') ? 2 : 0) + 3 * ic('lg') + (C.th || 0) + 0,
     raura: (eqHas(u, 'ba') ? 1 : 0) + ic('ze') + (C.aura || 0),
     tw: ic('tw') > 0,
@@ -477,7 +489,7 @@ function bu(u, side, bn) {
           chMax: H.hp,
           chAtk: H.atk,
           chArm: H.arm,
-          chBuf: { atk: C.atk || 0, arm: C.arm || 0, raura: C.aura || 0, rward: C.rward || 0, ld: CHR[u.ch.c].rk, ald: C.ald || 0, heal: C.heal || 0 }
+          chBuf: { atk: C.atk || 0, arm: C.arm || 0, raura: C.aura || 0, rward: C.rward || 0, ld: chRk(u.ch.c), ald: C.ald || 0, heal: C.heal || 0 }
         }))(champOf(u.ch))
       : {}),
     x: u.pos.x,
@@ -717,7 +729,11 @@ const RBASE = 0.8,
 /* Verbrauchsgut einmal einsetzen und melden */
 function useIt(o, fn) {
   o.useU = 1;
+  const h0 = o.hp,
+    d0 = o.dmgD || 0;
   fn();
+  /* Schlachtbericht: wann eingesetzt, wie viel geheilt bzw. Schaden angerichtet */
+  o.gu = { n: o.use.n, k: o.use.use, v: o.use.v, t: CTX ? Math.round(CTX.t) : 0, hp: Math.max(0, Math.round(o.hp - h0)), d: Math.round((o.dmgD || 0) - d0) };
   if (CTX && CTX.ev) CTX.ev.push({ k: 'use', a: [o.x, o.y], b: [o.x, o.y], id: o.id, tid: o.id, side: o.side, n: o.t, nm: o.use.n, u: o.use.use });
 }
 /* Angriffswert eines Treffers: Grundangriff mit Aura, Rückenwind, Schwarm, Moral, Hügel, Wetter, Gesundheit,
@@ -859,7 +875,11 @@ function hitDamage(u, t, us, T, pierce, ranged, ev, a, ward, crush) {
 function hitEffects(u, t, us, B, T, ranged, ev, v, chg) {
   const foe = o => o.hp > 0 && o.side !== u.side;
   if (B.melt && t.hp > 0) t.arm = Math.max(0, t.arm - 1);
-  if (B.ls || u.rls) u.hp = Math.min(u.max, u.hp + Math.ceil(v / 3));
+  if (B.ls || u.rls) {
+    const h0 = u.hp;
+    u.hp = Math.min(u.max, u.hp + Math.ceil(v / 3));
+    if (u.giLs && !B.ls) u.gxL = (u.gxL || 0) + (u.hp - h0);
+  }
   const imm = !!T.imm,
     now = CTX ? CTX.t : 0;
   /* Leerenschlund: stiehlt dem Ziel Angriff (höchstens 3 je Ziel) */
@@ -978,6 +998,12 @@ function hit(u, t, us, pierce, ev, ranged, mult) {
   a = m.a;
   if (B.pierceM && !ranged) pierce = 1;
   const v = hitDamage(u, t, us, T, pierce, ranged, ev, a, ward, crush);
+  /* Schlachtbericht (≈): Waffe = ihr Anteil am Angriff; Rüstung = Schaden, der ohne sie durchgekommen wäre */
+  if (v > 0 && u.giA) u.gxW = (u.gxW || 0) + v * Math.min(1, u.giA / Math.max(1, a));
+  if (v > 0 && !pierce && t.giR) {
+    const h = Math.ceil(a / 2);
+    t.gxR = (t.gxR || 0) + Math.max(h, a - Math.max(0, t.arm - t.giR - crush) - ward) - Math.max(h, a - Math.max(0, t.arm - crush) - ward);
+  }
   hurt(t, v, us, u);
   if (t.mtq) {
     const w = t.mtq;
@@ -1199,7 +1225,8 @@ function flankGoal(u, g, al) {
   return u.flk.go ? g : c;
 }
 /* hat das Regiment gerade Befehlsverbindung (General auf seiner Seite und im Befehlsradius)? */
-const cmdOK = u => !!(CTX.cmd && CTX.cmd[u.side].gen && u.inCmd);
+/* Befehle gelten, solange ein General führt – und nach seinem Fall weiter (had) */
+const cmdOK = u => !!(CTX.cmd && (CTX.cmd[u.side].gen || CTX.cmd[u.side].had) && u.inCmd);
 /* Feind am eigenen Lager: Regimenter in der Nähe (oder weiter weg, wenn das Lager schon Schaden nimmt) kehren um */
 function campThreat(u, myC, foes, nearS) {
   const thr = foes.filter(o => !UB(o).king && dist(o, myC) <= 34 + myC.r),
@@ -1551,7 +1578,7 @@ function actMelee(A) {
         front = u.sg ? reach : reach.filter(fr);
       if (!front.length) {
         const n0 = reach.slice().sort((p, q) => gap(p) - gap(q))[0];
-        u.rfT = CTX.t + 1.5 + (10 - (u.dis || 5)) * 0.4;
+        u.rfT = CTX.t + (1.5 + (10 - (u.dis || 5)) * 0.4) * (isMobile(u) ? MOBX.rf : 1);
         u.rfA = Math.atan2(n0.y - u.y, n0.x - u.x);
         return still(), true;
       }
@@ -1562,6 +1589,7 @@ function actMelee(A) {
         e.v = hit(u, tg, us, 0, e, 0);
         const th = (UB(tg).th || 0) + (tg.rth || 0);
         if (th) hurt(u, th, us, tg);
+        if (th && tg.giTh) tg.gxT = (tg.gxT || 0) + Math.min(th, tg.giTh);
         e.kill = tg.hp <= 0;
         if (e.kill && B.br && !u.brU) {
           u.brU = 1;
@@ -1575,6 +1603,7 @@ function actMelee(A) {
   return false;
 }
 
+const STALL_T = 22;
 /* Wohin? Ziel nach Lage, Befehl und Rolle (auch Sprung). null = bleibt stehen oder Zug vorbei */
 function actGoal(A) {
   const { u, us, ev, B, t, foesA, foes, al, ready, gap, E, fire, still } = A;
@@ -1658,8 +1687,15 @@ function actGoal(A) {
   const ag = CTX.ag[u.side];
   /* Feste Stellung: diszipliniert – die Regimenter brechen nicht aus, um Schützen zu jagen (dafür kostet Beschuss Moral) */
   const dug = CTX.form && CTX.form[u.side] === 'stellung' && cmdOK(u);
+  /* Stillstand: fällt STALL_T Sekunden lang nirgends ein Schlag (lauernde Reiterei, wartende Flügel, zwei Heere in
+     fester Stellung), suchen alle außer den Leibwachen den Feind – keine Schlacht endet kampflos durch Abwarten */
+  const stall = t > STALL_T && t - (CTX.lastD || 0) > STALL_T && u.ord !== 'guard';
   if (shooter && !meleeNear && !dug) goal = shooter;
-  else if (
+  else if (stall) {
+    const p = foes.filter(o => !UB(o).king);
+    u.lurk = false;
+    goal = p.length ? nearS(p) : foes.length ? nearS(foes) : known();
+  } else if (
     u.ord === 'guard' &&
     !ag &&
     myC &&
@@ -1710,7 +1746,7 @@ function actGoal(A) {
         nR = near(rf);
       if (dist(u, nR) <= dist(u, nA) * 1.6 + 6) pool = rf;
     }
-    if (!pool.length && u.ord === 'auto' && (roleOf(u) === 'cav' || isHunter(u))) {
+    if (LURK.wing && !pool.length && u.ord === 'auto' && (roleOf(u) === 'cav' || isHunter(u))) {
       goal = resolute(u, wingPt(u) || known());
       if (goal.stay) return still(), null;
     } else {
@@ -1985,6 +2021,8 @@ function simSnap(us, ev) {
         arm: o.arm,
         ac: actOf(o),
         tk: UB(o).king ? '' : taskName(o),
+        /* Aufgabe als Kürzel fürs Zeichen am Feldzeichen ('' = keine, 'self' = ohne Befehl) */
+        tkk: UB(o).king ? '' : o.task && CTX.t >= o.task.at ? o.task.k : CTX.cmd && CTX.cmd[o.side].had && !o.inCmd ? 'self' : '',
         am: o.am0 ? o.am : -1,
         am0: o.am0,
         cg: o.cgT > CTX.t ? 1 : 0,
@@ -2076,6 +2114,10 @@ function simResult(us, frames, o) {
           dt: Math.round(o.dmgT || 0),
           kl: o.kl || 0,
           fl: o.flc || 0,
+          /* Gegenstände: Ausrüstung des Regiments und seines Charakters, dazu gemessene/geschätzte Wirkung */
+          gi: eqList(o.src || {}).map(([sl, r, q]) => [sl, r, q]),
+          cgi: o.src && o.src.ch ? eqList(o.src.ch).map(([sl, r, q]) => [sl, r, q]) : [],
+          gx: { w: Math.round(o.gxW || 0), r: Math.round(o.gxR || 0), l: Math.round(o.gxL || 0), th: Math.round(o.gxT || 0), u: o.gu || null },
           n0: o.n1 || o.n || 0,
           n: o.hp > 0 ? Math.ceil(o.hp / (o.hpp || 1)) : 0,
           sg: !!o.sg,
@@ -2085,7 +2127,9 @@ function simResult(us, frames, o) {
       mor: CTX.mor.slice(),
       mods: all.filter(o => o.k !== 'I'),
       all,
-      dur: CTX.t
+      dur: CTX.t,
+      /* Auswertung der Schlachtpläne beider Seiten (22-command.js) */
+      plan: [planReport(us, 0), planReport(us, 1)]
     };
   return res;
 }
@@ -2124,7 +2168,8 @@ function simulate(pl, en, noFrames, b0, b1, opt) {
     if (us.reduce((s, o) => s + Math.max(0, o.hp), 0) < hp0) lastD = CTX.t;
     CTX.lastD = lastD;
     if (frames) frames.push(simSnap(us, ev));
-    if (CTX.t > 60 && CTX.t - lastD > 25) break;
+    /* Abbruch erst deutlich nach dem Stillstands-Vorstoß (STALL_T), sonst käme er nie an */
+    if (CTX.t > 60 && CTX.t - lastD > STALL_T + 30) break;
   }
   const res = simResult(us, frames, simOutcome(us));
   CTX = null;
@@ -2132,6 +2177,61 @@ function simulate(pl, en, noFrames, b0, b1, opt) {
 }
 function rectHit(a, b, g) {
   return Math.abs(a.x - b.x) < (a.w + b.w) / 2 + g && Math.abs(a.y - b.y) < (a.d + b.d) / 2 + g;
+}
+/* Lager: fester Platz je Karte und Seite (nicht versetzbar) – hinten im Lagerstreifen auf offenem, trockenem Boden,
+   möglichst mittig und gern an Wald, Dorf, Ruinen oder einen Hügel angelehnt. Ohne Zufall: Spieler, KI, Mehrspieler und
+   das Geländebild (41-camp.js) finden denselben Ort. Koordinaten im aktuellen Rahmen (wie place). */
+function campSpot(m, side) {
+  if (isLat(m) && !LATF.on) return withFrame(m, () => campSpot(m, side));
+  const R = m ? baked(m) : null,
+    F = uForm({ t: 'KNG', s: 1 }),
+    k = side + (LATF.on ? 'L' : '') + (m ? (m.v || 0) + (m.flip ? 'r' : '') + (m.mods || []).length : '');
+  if (m && m._cs && m._cs[k]) return m._cs[k];
+  const Y = y => (side ? GH - y : y),
+    y0 = ZC + F.d / 2 + 0.3,
+    y1 = GH - 0.8 - F.d / 2,
+    yc = (y0 + y1) / 2,
+    T = (x, y) => (R ? R.ter[ci(x, y)] : 0),
+    D = (x, y) => (R ? dR(R, x, y) : 0);
+  /* frei: Grundfläche samt Rand von 2 Schritt trocken und ohne Geländestück */
+  const free = (x, y) => {
+    for (let yy = y - F.d / 2 - 2; yy <= y + F.d / 2 + 2; yy += 1)
+      for (let xx = x - F.w / 2 - 2; xx <= x + F.w / 2 + 2; xx += 1) {
+        const t = T(xx, Y(yy));
+        if (D(xx, Y(yy)) > 0.05 || (t && t !== TC.field)) return false;
+      }
+    return spotRect(R, 'camp', x, Y(y), F.w, F.d);
+  };
+  /* angelehnt: Wald, Dorf, Ruinen, Hecken oder Anhöhe im Ring 3–9 Schritt um die Grundfläche */
+  const lean = (x, y) => {
+    let n = 0;
+    for (let a = 0; a < 16; a++)
+      for (const r of [3, 6, 9]) {
+        const xx = x + Math.cos((a / 16) * 6.283) * (F.w / 2 + r),
+          yy = y + Math.sin((a / 16) * 6.283) * (F.d / 2 + r),
+          t = T(xx, Y(yy));
+        if (t === TC.forest || t === TC.village || t === TC.ruins || t === TC.hedge || (R && R.hgt[ci(xx, Y(yy))] > 0.3)) n++;
+      }
+    return n;
+  };
+  let best = null;
+  for (let y = y0; y <= y1; y += 1)
+    for (let x = F.w / 2 + 2; x <= GW - F.w / 2 - 2; x += 1) {
+      if (!free(x, y)) continue;
+      const sc = Math.abs(x - GW / 2) * 0.6 + Math.abs(y - yc) * 0.4 - Math.min(10, lean(x, y)) * 1.2;
+      if (!best || sc < best.sc) best = { x, y, sc };
+    }
+  /* nichts ganz frei: erster begehbarer Platz von der Mitte aus */
+  if (!best)
+    for (let r = 0; r < GW / 2 && !best; r += 1)
+      for (const x of [GW / 2 - r, GW / 2 + r])
+        for (let y = y0; y <= y1 && !best; y += 1) if (spotRect(R, 'camp', x, Y(y), F.w, F.d)) best = { x, y };
+  const p = best ? { x: +best.x.toFixed(1), y: +Y(best.y).toFixed(1) } : { x: GW / 2, y: Y(yc) };
+  if (m) {
+    if (!m._cs) Object.defineProperty(m, '_cs', { value: {}, writable: true, configurable: true, enumerable: false });
+    m._cs[k] = p;
+  }
+  return p;
 }
 function place(us, side, m) {
   if (isLat(m) && !LATF.on) return withFrame(m, () => place(us, side, m));
@@ -2154,7 +2254,7 @@ function place(us, side, m) {
           : isRanged(u.t)
             ? [Math.max(y0, ZY + 16), y1]
             : [y0, Math.min(y1, Math.max(y0, ZY + 22))];
-      let pos = null;
+      let pos = P.king ? campSpot(m, side) : null;
       const ok = (x, y) =>
         x >= F.w / 2 &&
         x <= GW - F.w / 2 &&

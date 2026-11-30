@@ -2283,3 +2283,22 @@ const UCUT = ["bHR", "bMW", "bFW", "bST", "bKX", "bAP", "eFS", "eON", "eTW", "eK
       delete U[t].fs;
     }
 })();
+/* Feinabstimmung nach Messung (Nov 2026, KI gegen KI über 100 Feldzüge: Orks 45 %, gepaarter Vergleich +5 Punkte).
+   Steht ganz am Ende, damit die Werte so gelten, wie sie gemessen wurden (nach Mannstärke und Volksstein-Zuschlag);
+   LP je Mann wird mitgezogen. Betrifft nur die genannten Einheiten, nicht ihre Kombinationen. */
+const BALFIX = {
+  oBH: { hp: 32, atk: 6 } /* Bluthunde: meistgebaute Ork-Einheit, halb so viel Schaden je Wert wie üblich */,
+  oGE: { hp: 32, atk: 5, arm: 1 } /* Geißler: fielen, bevor sie zuschlugen */,
+  oOR: { atk: 7 } /* Ordensritter */,
+  oKR: { hp: 26, atk: 6 } /* Keilerreiter */,
+  oSB: { hp: 36, atk: 3 } /* Spießbauern */,
+  oHA: { atk: 5 } /* Hauer: Kern der Ork-Linie, schwächer als die Linien der anderen Völker */,
+  /* Jäger und Geschütze (gepaarte Messung, je 1000 Schlachten): Schaden je Wert vorher → nachher */
+  hJA: { hp: 28, atk: 5 } /* Falkner: 16 LP bei Wert 3, ein Drittel blieb ohne jeden Schaden; 6,7 → 9,9 */,
+  zRW: { atk: 3 } /* Raketenwerfer: rund 2 Schaden je Schuss, die guten Geschütze 3–4; 12,2 → 15,0 */
+};
+for (const t in BALFIX)
+  if (U[t]) {
+    Object.assign(U[t], BALFIX[t]);
+    if (U[t].lpm && BALFIX[t].hp) U[t].lpm = Math.round((U[t].hp / U[t].tr) * 100) / 100;
+  }

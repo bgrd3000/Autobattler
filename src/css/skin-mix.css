@@ -1,0 +1,196 @@
+/* Autobattler · Oberfläche „Schiefer & Gold“ – Alternative zu theme.css, aktiv mit <body class="skin-mix">.
+   ERZEUGT von tools/uikit-cc/mkskin.py aus theme.css (+ extra-mix.css) – nicht von Hand ändern, sondern neu erzeugen.
+   Grafiken: „Blue Stone UI“ und „Stone UI“ von Canvas Coven (canvas-coven.itch.io), Lizenz CC BY 4.0;
+   zugeschnitten und umgefärbt von tools/uikit-cc/cut_mix.py → css/ui-mix/. */
+body.skin-mix .panel,
+body.skin-mix .startP .stbox,
+body.skin-mix .stt .stmid,
+body.skin-mix .tutp {
+  border-image: url(ui-mix/s-panel.png) 6 fill / 18px round !important;
+}
+body.skin-mix .panel .panel,
+body.skin-mix .mapt,
+body.skin-mix .scard,
+body.skin-mix .rc,
+body.skin-mix .stbox .panel {
+  border-image: url(ui-mix/s-card.png) 4 fill / 8px stretch !important;
+}
+body.skin-mix .pki,
+body.skin-mix .facc,
+body.skin-mix .opt {
+  border-image: url(ui-mix/s-card.png) 4 fill / 8px stretch !important;
+}
+body.skin-mix .btn {
+  border-image: url(ui-mix/s-btn.png) 3 4 5 fill / 9px 12px 15px stretch !important;
+}
+body.skin-mix .btn:not(:disabled):hover {
+  border-image-source: url(ui-mix/s-btn-h.png) !important;
+}
+body.skin-mix .btn.main:not(:disabled):hover,
+body.skin-mix .btn.pri:not(:disabled):hover,
+body.skin-mix .btn.on:not(:disabled):hover {
+  border-image-source: url(ui-mix/btn-g-h.png) !important;
+}
+body.skin-mix .btn[data-a='fight']:not(:disabled):hover,
+body.skin-mix .btn[data-a='skip']:not(:disabled):hover {
+  border-image-source: url(ui-mix/btn-r-h.png) !important;
+}
+body.skin-mix .steps button:not(:disabled):not(.on):not(.done):hover {
+  border-image-source: url(ui-mix/s-btn-h.png) !important;
+}
+body.skin-mix .btn.on {
+  border-image-source: url(ui-mix/btn-g.png) !important;
+}
+body.skin-mix .btn.main,
+body.skin-mix .btn.pri {
+  border-image-source: url(ui-mix/btn-g.png) !important;
+}
+body.skin-mix .btn[data-a='fight'],
+body.skin-mix .btn[data-a='skip'] {
+  border-image-source: url(ui-mix/btn-r.png) !important;
+}
+body.skin-mix .btn:disabled,
+body.skin-mix .btn.pri:disabled {
+  border-image-source: url(ui-mix/s-btn.png) !important;
+}
+body.skin-mix .repin,
+body.skin-mix .smin {
+  border-image: url(ui-mix/s-panel.png) 6 fill / 18px round !important;
+}
+body.skin-mix .reph {
+  border-image: url(ui-mix/band.png) 3 4 5 fill / 9px 12px 15px stretch !important;
+}
+body.skin-mix .repin.loss .reph {
+  border-image-source: url(ui-mix/band-r.png) !important;
+}
+body.skin-mix .steps button {
+  border-image: url(ui-mix/s-btn.png) 3 4 5 fill / 9px 12px 15px stretch !important;
+}
+body.skin-mix .steps button.done {
+  border-image-source: url(ui-mix/s-btn.png) !important;
+}
+body.skin-mix .steps button.on {
+  border-image-source: url(ui-mix/btn-g.png) !important;
+}
+body.skin-mix .btn.cmd.todo {
+  border-image-source: url(ui-mix/btn-g.png) !important;
+}
+body.skin-mix .btabs button,
+body.skin-mix .fch {
+  border-image: url(ui-mix/s-btn.png) 3 4 5 fill / 6px 8px 10px stretch !important;
+}
+body.skin-mix .btabs button.on,
+body.skin-mix .fch.on {
+  border-image-source: url(ui-mix/btn-g.png) !important;
+}
+body.skin-mix .btabs button:not(.on):hover,
+body.skin-mix .fch:not(.on):hover {
+  border-image-source: url(ui-mix/s-btn-h.png) !important;
+}
+body.skin-mix .btabs button.on:hover,
+body.skin-mix .fch.on:hover {
+  border-image-source: url(ui-mix/btn-g-h.png) !important;
+}
+body.skin-mix .pki.rare {
+  border-image-source: url(ui-mix/s-card-gold.png) !important;
+}
+
+/* ── von Hand (extra-mix.css): Farben und Sonderfälle für „Schiefer & Gold“ ───────────────────────
+   Eine Palette für alles: dunkler Schiefer als Grund, Gold für das, was zählt (Hauptaktion, Titel, Seltenes),
+   Rot nur für den Kampf. Schrift bleibt Pergament – höchster Kontrast auf Schiefer. */
+body.skin-mix {
+  --bg: #0d1317;
+  --pn: #1a262c;
+  --ln: #40595c;
+  --pln: #40595c;
+  --mut: #a8b3ad;
+  --pmut: #a8b3ad;
+  --br: #f0c75e;
+  --rubric: #f0c75e;
+  background:
+    radial-gradient(ellipse at 50% 0, #3b565a55, transparent 60%),
+    var(--grain),
+    linear-gradient(90deg, #0d1317, #141d22 30%, #10181c 55%, #151f24 80%, #0c1216);
+  background-size: auto, 512px 256px, auto;
+}
+html:has(body.skin-mix) {
+  background: #0d1317;
+}
+body.skin-mix .top {
+  border-bottom-color: #070b0e;
+  box-shadow: 0 3px 0 #40595c, 0 8px 14px #0008;
+  background:
+    var(--grain),
+    linear-gradient(#22323a, #131c21);
+  background-size: 512px 256px, auto;
+}
+body.skin-mix .steps {
+  background:
+    var(--grain),
+    linear-gradient(#18242a, #10181c) !important;
+  background-size: 512px 256px, auto !important;
+}
+body.skin-mix .menu#menuP {
+  background: radial-gradient(ellipse at 50% 30%, #24353c, #0f171b 70%);
+  border-color: #070b0e !important;
+  box-shadow: inset 0 0 0 3px #40595c;
+}
+body.skin-mix.startOn .startP,
+body.skin-mix .startP {
+  background:
+    radial-gradient(ellipse at 50% 40%, #3b565a66, transparent 65%),
+    var(--grain),
+    linear-gradient(90deg, #0b1014, #141d22 40%, #10181c 70%, #0a0f12);
+  background-size: auto, 512px 256px, auto;
+}
+body.skin-mix .navb {
+  background: linear-gradient(transparent, #0a0f12d9 40%);
+}
+body.skin-mix .gem {
+  background: #141d22 !important;
+}
+body.skin-mix .panel input,
+body.skin-mix .panel select,
+body.skin-mix .repin input {
+  background: #10181c;
+}
+body.skin-mix #booster.pack {
+  background: #0a0f12;
+}
+/* Gold-Knöpfe und Bronze-Band: helle Schrift mit dunkelbraunem Schatten (statt Grün) */
+body.skin-mix .btn.on,
+body.skin-mix .btn.main,
+body.skin-mix .btn.pri,
+body.skin-mix .reph h2,
+body.skin-mix .repin .reph h2,
+body.skin-mix .smin .reph h2 {
+  color: #fff6dc;
+  text-shadow: 0 2px 0 #3d2706;
+}
+body.skin-mix .btn.main small,
+body.skin-mix .btn.pri small {
+  color: #fff6dccc;
+}
+body.skin-mix .repin.loss .reph h2,
+body.skin-mix .btn[data-a='fight'],
+body.skin-mix .btn[data-a='skip'] {
+  color: #fff0e0;
+  text-shadow: 0 2px 0 #3e0d0a;
+}
+body.skin-mix .btn:disabled,
+body.skin-mix .btn.pri:disabled {
+  color: #8f9a96;
+  text-shadow: none;
+}
+/* Schließen: Stein-Knopf mit rotem X aus Blue Stone */
+body.skin-mix .reph .btn.sm {
+  background: url(ui-mix/close.png) center / 32px 32px no-repeat !important;
+  width: 32px;
+  height: 32px;
+}
+/* gewählte Karte: Goldschein statt Grün */
+body.skin-mix .pki.sel,
+body.skin-mix .facc.sel,
+body.skin-mix .opt.sel {
+  box-shadow: 0 0 0 3px #f0c75e, 0 0 14px #f0c75e88;
+}

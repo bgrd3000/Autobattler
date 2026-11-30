@@ -535,17 +535,17 @@ if (typeof lifeSetup === 'function' && typeof lifeFrame === 'function') {
     }
   };
   lifeFrame = function (dt, still) {
-    frame0(dt, still);
-    if (still || !LFX.st) return;
+    /* erst alles zeichnen, dann einmal hochladen (vorher gingen beide Leinwände je Bild zweimal an die Grafikkarte) */
+    LIFE.hold = true;
     try {
-      lfxFrame(dt);
-      if (LIFE.tLo) {
-        LIFE.tLo.source.update();
-        LIFE.tHi.source.update();
-      }
+      frame0(dt, still);
+      if (!still && LFX.st) lfxFrame(dt);
     } catch (e) {
       LFX.st = null;
       console.warn('Umgebungs-Animationen aus', e);
+    } finally {
+      LIFE.hold = false;
+      lifeFlush();
     }
   };
 }

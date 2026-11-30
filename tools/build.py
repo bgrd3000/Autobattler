@@ -1,26 +1,54 @@
 """Baut aus den Modulen in src/ das Ein-Datei-Paket index.html (das liefert der Server aus).
-Aufruf im Repo-Ordner: python3 tools/build.py"""
-import json, os, re
+Aufruf im Repo-Ordner: python3 tools/build.py
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, 'src')
-order = json.load(open(os.path.join(SRC, 'order.json')))
-h = open(os.path.join(SRC, 'index.html')).read()
-css = open(os.path.join(SRC, 'css', 'style.css')).read()
-h = re.sub(r'<link[^>]*href="css/style.css"[^>]*>', lambda m: '<style>\n' + css + '\n</style>', h, count=1)
-tags = re.findall(r'<script src="js/([^"]+)"></script>', h)
-assert tags == order, 'Skript-Tags in src/index.html und src/order.json passen nicht zusammen'
-js = '\n'.join(open(os.path.join(SRC, 'js', f)).read().replace('</script', '<\\/script') for f in order)
-first = [True]
+Was ins Paket kommt:
+  - css/style.css, css/theme.css und jedes weitere Stilblatt aus index.html eingebettet; die Bilder des Themas (css/ui/*.png) als data-URI
+  - alle Module aus src/order.json in Ladereihenfolge – außer denen in src/build.json unter "hold"
+  - die Wahl-Oberflächen (css/skin-*.css) nicht: sie gibt es nur im Test-Build (js/04-skin.js)
+Bilder, die Module zur Laufzeit laden (css/ui/items.png …), liefert server.js aus src/css/ aus."""
+import base64, json, os, re
 
 
-def sub(m):
-    if first[0]:
-        first[0] = False
-        return '\n    <script>\n' + js + '\n    </script>'
-    return ''
+def flat(SRC):
+    """index.html des Ein-Datei-Pakets als Text; SRC = Ordner mit index.html, order.json, css/, js/"""
+    rd = lambda *p: open(os.path.join(SRC, *p), encoding='utf-8').read()
+    order = json.loads(rd('order.json'))
+    cfg = json.loads(rd('build.json')) if os.path.exists(os.path.join(SRC, 'build.json')) else {}
+    hold = cfg.get('hold', [])
+    assert all(f in order for f in hold), 'build.json: hold nennt ein Modul, das nicht in order.json steht'
+    h = rd('index.html')
+    tags = re.findall(r'<script src="js/([^"]+)"></script>', h)
+    assert tags == order, 'Skript-Tags in src/index.html und src/order.json passen nicht zusammen'
+    h, n = re.subn(r'<link[^>]*href="css/style.css"[^>]*>', lambda m: '<style>\n' + rd('css', 'style.css') + '\n</style>', h, count=1)
+    assert n == 1, 'style.css nicht eingebunden'
+    if os.path.exists(os.path.join(SRC, 'css', 'theme.css')):
+        uri = lambda m: 'url(data:image/png;base64,' + base64.b64encode(open(os.path.join(SRC, 'css', m.group(2)), 'rb').read()).decode() + ')'
+        th = re.sub(r'url\((["\']?)(ui/[^)"\']+\.png)\1\)', uri, rd('css', 'theme.css'))
+        assert not re.search(r'url\(["\']?ui/', th), 'theme.css: Bild nicht eingebettet'
+        h, n = re.subn(r'<link[^>]*href="css/theme.css"[^>]*>', lambda m: '<style>\n' + th + '\n</style>', h, count=1)
+        assert n == 1, 'theme.css nicht eingebunden'
+    h = re.sub(r'\s*<link[^>]*href="css/skin-[^"]+"[^>]*>', '', h)
+    # weitere Stilblätter (z. B. css/start.css) einbetten; Bilder darin gibt es keine
+    def emb(m):
+        css = rd(*m.group(1).split('/'))
+        assert 'url(' not in css.replace('url(data:', ''), m.group(1) + ': verweist auf eine Datei, die das Paket nicht enthält'
+        return '<style>\n' + css + '\n</style>'
+    h = re.sub(r'<link[^>]*href="(css/[^"]+\.css)"[^>]*>', emb, h)
+    assert 'href="css/' not in h, 'index.html verweist noch auf eine CSS-Datei, die das Paket nicht enthält'
+    js = '\n'.join(rd('js', f).replace('</script', '<\\/script') for f in order if f not in hold)
+    first = [True]
+
+    def sub(m):
+        if first[0]:
+            first[0] = False
+            return '\n    <script>\n' + js + '\n    </script>'
+        return ''
+
+    return re.sub(r'\s*<script src="js/[^"]+"></script>', sub, h)
 
 
-h = re.sub(r'\s*<script src="js/[^"]+"></script>', sub, h)
-open(os.path.join(ROOT, 'index.html'), 'w').write(h)
-print('index.html gebaut:', len(h), 'Zeichen')
+if __name__ == '__main__':
+    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    h = flat(os.path.join(ROOT, 'src'))
+    open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(h)
+    print('index.html gebaut:', len(h), 'Zeichen')

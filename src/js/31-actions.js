@@ -42,7 +42,9 @@ function equipSlot(o, i) {
     who = isChr(o) ? CHR[o.c].n : U[o.t].n;
   if (!slotsOf(o).includes(sl)) {
     S.msg = isChr(o)
-      ? `${SLN[sl]} tragen nur Regimenter – Charaktere tragen Talisman, Artefakt und Trank/Zauber.`
+      ? CHR[o.c].free
+        ? `${who} trägt keine Ausrüstung – erst ein angeworbener General hat Plätze.`
+        : `${SLN[sl]} tragen nur Regimenter – Charaktere tragen Talisman, Artefakt und Trank/Zauber.`
       : `${SLN[sl]} tragen nur Charaktere – Regimenter tragen Banner, Rüstung und Waffe.`;
     return false;
   }
@@ -290,7 +292,9 @@ function recruit(v) {
       const h = chHost(old);
       if (h) h.ch = null;
       S.chr = S.chr.filter(x => x !== old);
-      rep = ` Der bisherige ${CHR[old.c].n} (Stufe ${old.lv}) tritt ab.`;
+      rep = CHR[old.c].free
+        ? ` Der ${CHR[old.c].n} tritt ab.`
+        : ` Der bisherige ${CHR[old.c].n} (Stufe ${old.lv}) tritt ab.`;
     }
   }
   const ch = { id: S.uid++, c, lv: k.lv, q: k.q };
@@ -307,6 +311,7 @@ function promoPick() {
   return free.sort((a, b) => cnt[S.stash[b].k] - cnt[S.stash[a].k] || stQ(S.stash[a]) - stQ(S.stash[b]))[0];
 }
 function promote(id) {
+  if (gch(id) && CHR[gch(id).c].free) return;
   /* ein Tipp genügt: ohne Auswahl wird der passende Stein selbst gewählt */
   if (S.selS.length !== 1) {
     const p = promoPick();
@@ -318,7 +323,7 @@ function promote(id) {
   }
   const ch = gch(id),
     st = S.stash[S.selS[0]];
-  if (!ch || S.selS.length !== 1 || !st || st.type !== 'st' || RES[st.k].el || ch.lv >= 3) return;
+  if (!ch || CHR[ch.c].free || S.selS.length !== 1 || !st || st.type !== 'st' || RES[st.k].el || ch.lv >= 3) return;
   ch.lv++;
   ch.q = Math.min(10, ch.q + stQ(st) - 1);
   S.stash.splice(S.selS[0], 1);
@@ -514,8 +519,9 @@ function setForm(k) {
     S.msg = `Strategien brauchen einen ${genName(S.fac)} (Fenster „Charaktere“ beim Bauen).`;
     return;
   }
-  if (STRAT[k].lv > gl) {
-    S.msg = `${STRAT[k].n} braucht einen ${genName(S.fac)} der Stufe ${STRAT[k].lv}.`;
+  const fit = stratFit(k, all);
+  if (!fit.ok) {
+    S.msg = `${STRAT[k].n} passt nicht zu deinem Heer: ${fit.why}.`;
     return;
   }
   all.forEach(u => (u.pos = u.pos || { x: 0, y: 0 }));
@@ -565,8 +571,10 @@ function alcMake(key, units, chr, stash, q) {
     chr.push(ch);
     return { R, n: CHR[R.c].n, d: 'Charakter – schließt sich einem Regiment an (Fenster „Charaktere“).', ch };
   }
-  stash.push({ type: 'rel', r: R.r, q: Q });
-  return { R, n: RELI[R.r].n, d: relDescQ(R.r, Q), q: Q };
+  /* schlichter Talisman ohne Rezept: eine Güte niedriger */
+  const QR = RELI[R.r].tal ? plainQ(Q) : Q;
+  stash.push({ type: 'rel', r: R.r, q: QR });
+  return { R, n: RELI[R.r].n, d: relDescQ(R.r, QR), q: QR };
 }
 function alcCombine() {
   const idx = (S.alc || []).filter(i => S.stash[i] && (RES[S.stash[i].k].el || isGearRes(S.stash[i])));
@@ -581,7 +589,10 @@ function alcCombine() {
   /* mit Rohstoff: Ausrüstung (17-gear.js), sonst die Element-Alchemie */
   const o = gear ? gearMake(stones, S.stash) : alcMake(key, S.units, S.chr, S.stash, alcQ(stones));
   /* Ergebnis im Alchemie-Reiter zeigen (enchPanel): verwendete Steine → was entstanden ist */
-  S.alcOut = o ? { st: used, type: o.R.type, uid: o.u && o.u.uid, cid: o.ch && o.ch.id, r: o.R.r, q: o.q || 3 } : null;
+  /* Rezeptbuch (49-alcbook.js) merkt sich die Mischung und meldet, ob sie neu ist */
+  const bk = { stones, o, isNew: false };
+  if (o) hookEmit('alc', bk);
+  S.alcOut = o ? { st: used, type: o.R.type, uid: o.u && o.u.uid, cid: o.ch && o.ch.id, r: o.R.r, q: o.q || 3, isNew: bk.isNew } : null;
   if (o) S.msg = `Alchemie: <b>${o.n}</b> – ${o.d}`;
 }
 /* Barbaren: Element-Stein direkt an ein Regiment verfüttern */

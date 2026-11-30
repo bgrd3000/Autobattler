@@ -5,7 +5,8 @@
    Keine Spuren: Flieger, Geister, Armeelager, Windhose, tiefes Wasser, Lava, Dörfer und Ruinen. Feuerwesen hinterlassen Brandspuren;
    bei Regen und im Sumpf sind Spuren dunkler, bei Frost heller (Raureif).
    Neue Spurart: Bild in trkTex ergänzen, Schrittmaß in TRK_STEP, Zuordnung in trkKind. */
-const TRK = { L: null, tex: null, P: [], i: 0, max: 3000, life: 18, per: 7 };
+/* off: vom Leistungswächter (39-gfx-perf.js) abgeschaltet */
+const TRK = { L: null, tex: null, P: [], i: 0, max: 3000, life: 18, per: 7, off: false };
 /* Schrittlänge, Abdruckgröße (beides × Modellgröße), seitlicher Versatz, Abdrucke je Schritt (Hufe: Paar) */
 const TRK_STEP = {
   foot: { d: 0.85, s: 0.51, o: 0.13 },
@@ -130,7 +131,7 @@ function trkStamp(tex, x, y, rot, w, h, gr) {
 
 /* Je Bild aus guTick: Weg des Modells sammeln, nach jeder Schrittlänge Abdruck(e) setzen */
 function gfxTrack(m, dx, dy, step) {
-  if (!m.tk || !gfxFxOn() || typeof S === 'undefined' || S.phase !== 'battle' || !GFX.L.decals) return;
+  if (!m.tk || TRK.off || !gfxFxOn() || typeof S === 'undefined' || S.phase !== 'battle' || !GFX.L.decals) return;
   m.tq = (m.tq || 0) + step;
   const kind = m.tk === 'chariot' ? 'hoof' : m.tk,
     K = TRK_STEP[kind];
@@ -176,4 +177,4 @@ function trkClear() {
 
 hookOn('gfxReady', () => GFX.app.ticker.add(trkTick));
 /* neue Schlacht oder neues Feld: Spuren weg */
-hookOn('paint', () => trkClear());
+hookOn('paint', (cv, R, part) => part || trkClear());

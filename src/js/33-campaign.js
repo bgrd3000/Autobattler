@@ -135,7 +135,8 @@ function flipRes(r) {
     mods: r.mods.map(fm),
     all: r.all.map(fm),
     casU: r.casU.map(([s, id, d]) => [1 - s, id, d]),
-    bf: two(r.bf)
+    bf: two(r.bf),
+    plan: r.plan ? two(r.plan) : null
   };
 }
 /* Ergebnis aus eigener Sicht übernehmen: Gelände, Bilder der Schlacht, Score (Regimenter sind danach wieder voll) */
@@ -198,12 +199,15 @@ function fight() {
 function play() {
   clearInterval(timer);
   timer = setInterval(() => {
-    if (S.fi < S.frames.length - 1) S.fi++;
-    else {
-      clearInterval(timer);
-      S.phase = 'result';
-      S.showRep = true; /* Ergebnis-Fenster öffnet sich von selbst */
+    if (S.fi < S.frames.length - 1) {
+      S.fi++;
+      /* laufende Schlacht: nur Feld, Seitenlisten und Statuszeile neu (renderTick) – der volle Aufbau der Seite
+         je Schritt hielt auf dem Handy die Bewegung an */
+      return renderTick();
     }
+    clearInterval(timer);
+    S.phase = 'result';
+    S.showRep = true; /* Ergebnis-Fenster öffnet sich von selbst */
     render();
   }, S.spd);
 }
@@ -219,6 +223,7 @@ function speed() {
 }
 function next() {
   S.showRep = false;
+  S.routeHide = false; /* danach öffnet sich die Kartenwahl als Fenster */
   const o = S.res.out;
   if (o === 'win') {
     const M = fieldMeta(),

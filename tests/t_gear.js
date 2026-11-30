@@ -54,7 +54,7 @@ click('restart');click('fac','zw');click('autoD');
 {const top=k=>[...k].some(e=>GHI.includes(e)||(ELS.includes(e)&&!'fibrd'.includes(e)));
  const g=Object.entries(GALC),a=Object.entries(ALC);
  chk(g.length===GEARR.length,'alle Ausrüstungs-Rezepte erreichbar ('+g.length+'/'+GEARR.length+')');
- chk(a.length===ALCR.length,'alle Element-Rezepte erreichbar ('+a.length+'/'+ALCR.length+')');
+ chk(a.length===ALCR.length+Object.keys(ALCS).length,'alle Element-Rezepte erreichbar ('+a.length+'/'+(ALCR.length+Object.keys(ALCS).length)+')');
  chk(g.every(([k,R])=>(R.pw||1)===1?!top(k):top(k)),'Ausrüstung: einfache Rezepte nur aus einfachen Zutaten, starke nur mit seltenen/edlen');
  chk(g.filter(([,R])=>R.pw===3).every(([k])=>[...k].some(e=>GHI.includes(e))),'edle Rezepte nur mit Rohstoff der Güte 4–6');
  const ALCi=ALCR.map(R=>[Object.keys(ALC).find(k=>ALC[k].u===R.u&&ALC[k].ch===R.ch&&ALC[k].it===R.it),R]);
@@ -79,3 +79,27 @@ click('restart');click('fac','zw');click('autoD');
  chk(RELI[gearAll().map(gearDef).find(id=>RELI[id].n==='Diamantklinge')]===undefined&&gearAll().map(gearDef).some(id=>RELI[id].n==='Diamantklingen'),'Waffen in der Mehrzahl');
  chk(Object.keys(RELI).filter(i=>['w','r'].includes(slotOf(i))).every(i=>!/^(Kettenhemd|Diamantklinge|Magmahammer|Dampfhelm|Steinhautharnisch)( |$)/.test(RELI[i].n)),'keine Einzahl-Namen bei Waffen/Rüstungen');
  let n=0;for(let i=0;i<4000;i++){const it=rollQ6({type:'st',k:'s',q:1+(i%3)},4);if(it.q>=4)n++;}chk(n>250&&n<700,'edle Rohstoffe aus jeder Grundgüte ('+n+'/4000)');}
+// Ohne Rezept bleibt es schlicht: kein Aufsummieren gleicher Rohstoffe, eine Güte niedriger
+{const S3=k=>({type:'st',k,q:1}),mkG=ks=>{const st=[];const r=gearMake(ks.map(S3),st);return {r,id:st[0].r,q:st[0].q}};
+ const a=mkG(['a','a','a']),b=mkG(['A','a','u']);
+ chk(RELI[a.id].n==='Arkanamulett'&&RS[a.id].atk===1&&a.q===3,'Arkan ×3: Arkanamulett +1 Angriff, Güte 3 (nicht +3, nicht Güte 4)');
+ chk(RELI[b.id].n==='Blutstein'&&b.q===5&&RS[b.id].atk*rqF(b.q)>RS[a.id].atk*rqF(a.q),'Blutstein (Rezept mit seltenem Stein) ist stärker als das Arkanamulett');
+ const t=mkG(['t','t','t']),kr=mkG(['u','u','u']);
+ chk(RS[t.id].arm===2&&RELI[kr.id].use.v===20,'Stein ×3: +2 Rüstung; Kraut ×3: Trank heilt 20 %');
+ chk(JSON.stringify(sumStones(plainStones('iii')))===JSON.stringify(STONE.i)&&plainStones('iil').length===2&&plainQ(4)===3&&plainQ(2)===2,'ohne Rezept: gleiche einfache Steine zählen einmal, eine Güte niedriger');
+ const rr=[];alcMake('fbr',[],[],rr,4);chk(rr[0].q===4,'Rezept behält seine Güte');}
+// 0.17: jede einfache Mischung hat ein eigenes Ergebnis; bestehende Rezepte unverändert; Rezeptbuch
+{const simple=alcAll().filter(k=>[...k].every(e=>'fibrd'.includes(e)));
+ chk(simple.length===55&&simple.every(k=>ALC[k]),'alle 55 einfachen Mischungen haben ein Ergebnis');
+ chk(ALC.fff.u&&ALC.ffi.it.n==='Wellenbrecher'&&ALC.fb.it.n==='Sandschleier'&&ALC.bbd.it.n==='Moorlaterne'&&ALC.irr.u,'bestehende einfache Rezepte unverändert');
+ const nm={};for(const id in RELI)if(/^(al|gq)/.test(id))nm[RELI[id].n]=(nm[RELI[id].n]||0)+1;
+ chk(Object.keys(ALCS).every(k=>nm[RELI['al'+k].n]===1),'neue Rezepte: keine doppelten Namen');
+ const sl=new Set(Object.keys(ALCS).map(k=>slotOf('al'+k)));chk(['w','r','b','t','a','c'].every(s=>sl.has(s)),'neue Rezepte in allen sechs Plätzen');
+ chk(Object.keys(ALCS).every(k=>!/undefined|NaN/.test(relDescQ('al'+k,3))&&relDescQ('al'+k,3).length>3),'neue Rezepte: Wirkungstexte vollständig');
+ const st=[];alcMake('f',[],[],st,2);chk(RELI[st[0].r].use&&slotOf(st[0].r)==='c','ein einzelner Feuer-Stein ergibt einen Trank');
+ const S3=k=>({type:'st',k,q:1});
+ chk(alcbKey([S3('F'),S3('F'),S3('B')])==='effb'&&alcbKey([S3('a'),S3('F'),S3('k')])==='g'+gearKey('f21'),'Rezeptbuch: Schlüssel für Element- und Ausrüstungs-Mischung');
+ const e1=alcbEntry('effb'),e2=alcbEntry('g222'),e3=alcbEntry('efff'),T=alcbTotals();
+ chk(e1.n==='Flammenpeitschen'&&e1.rec&&e1.sec==='Waffe'&&alcbIng('effb')==='Feuer + Feuer + Luft','Rezeptbuch: Eintrag mit Zutaten');
+ chk(e2.n==='Arkanamulett'&&!e2.rec&&e2.sec==='Ohne Rezept'&&e3.sec==='Wesen','Rezeptbuch: ohne Rezept und Wesen eingeordnet');
+ chk(Object.values(T).reduce((a,b)=>a+b,0)===Object.keys(ALC).length+Object.keys(GALC).length,'Rezeptbuch: Zähler = alle Rezepte ('+Object.keys(ALC).length+' + '+Object.keys(GALC).length+')');}

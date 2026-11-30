@@ -121,7 +121,7 @@ const TUTC = [
         h: 'Charaktere',
         el: '#offP',
         t: () =>
-          'Charaktere wirbst du aus 2–4 Rohstoffen an (keine Element-Steine). Ein Charakter schließt sich einem Regiment an, stärkt es und führt Regimenter in seiner Nähe. Nur mit einem <b>General</b> kannst du deinem Heer eine Strategie geben.'
+          'Charaktere wirbst du aus 2–4 Rohstoffen an (keine Element-Steine). Ein Charakter schließt sich einem Regiment an, stärkt es und führt Regimenter in seiner Nähe. Nur mit einem <b>General</b> kannst du deinem Heer eine Strategie geben. Einen einfachen hast du schon: Der kostenlose <b>Feldhauptmann</b> führt dein Heer, bis du einen echten General anwirbst – der bringt dazu Werte, Stufen und Ausrüstungsplätze.'
       },
       {
         h: 'Der Held kämpft mit',
@@ -139,7 +139,7 @@ const TUTC = [
         h: 'Alchemie',
         el: '#offP',
         t: () =>
-          'Lege 1–3 Steine in die Fassungen und kombiniere sie. <b>Element-Steine</b> allein ergeben Elementarwesen, Gegenstände oder Elementar-Charaktere; mit <b>Kristall, Arkan, Kräutern, Silber oder Stein</b> entsteht Ausrüstung. Was herauskommt, zeigt sich erst nach dem Versuch.'
+          'Lege 1–3 Steine in die Fassungen und kombiniere sie. <b>Element-Steine</b> allein ergeben Elementarwesen, Gegenstände oder Elementar-Charaktere; mit <b>Kristall, Arkan, Kräutern, Silber oder Stein</b> entsteht Ausrüstung. Was herauskommt, zeigt sich erst nach dem Versuch – das <b>Rezeptbuch</b> merkt es sich für dich.'
       },
       {
         h: 'Je seltener, desto besser',
@@ -187,7 +187,7 @@ const TUTC = [
         h: 'Strategie',
         el: '#cmdb',
         t: () =>
-          'Die Leiste über der Karte zeigt, was vor dem Kampf noch offen ist – leuchtende Knöpfe brauchen dich. Steht ein General auf dem Feld, wählst du dort die <b>Strategie</b> deines Heeres; ohne ihn handelt jedes Regiment für sich.'
+          'Die Leiste über der Karte zeigt, was vor dem Kampf noch offen ist – leuchtende Knöpfe brauchen dich. Darunter liegt deine <b>Reserve</b> als kleine Marken: antippen, dann in den hellen Streifen tippen. Steht ein General auf dem Feld, wählst du dort die <b>Strategie</b> deines Heeres – empfohlen werden die, die zu deiner Truppe passen. Pfeile auf der Karte zeigen sofort, was jedes Regiment vorhat; im Kampf trägt es dasselbe Zeichen am Feldzeichen. Ohne General handelt jedes Regiment für sich.'
       },
       ...(TROSS.on
         ? [
@@ -248,27 +248,30 @@ const TUTC = [
     p: [
       {
         h: 'Rangliste und nächstes Schlachtfeld',
-        el: '#navb',
+        el: '#routeM .smin',
         t: () =>
-          'Die Rangliste zeigt alle Heere – die KI-Heere kämpfen auch untereinander. Wähle unten, wo die nächste Schlacht stattfindet.'
+          'Wähle, wo die nächste Schlacht stattfindet – jedes Gelände begünstigt andere Truppen. Darunter klappt die <b>Rangliste</b> auf: Die KI-Heere kämpfen auch untereinander.'
       }
     ]
   }
 ];
-const tutLoad = () => {
+/* Als Funktions-Deklarationen (nicht const): Der Startbildschirm ruft tutStartBtn schon beim Laden von 50-main auf.
+   Im Ein-Datei-Paket und auf dem Server ist tutStartBtn dann bereits bekannt, eine const hier aber noch nicht – das
+   Spiel bräche beim Start ab. */
+function tutLoad() {
   try {
     return JSON.parse(localStorage.getItem('kampagne.tut')) || {};
   } catch (e) {
     return {};
   }
-};
-const tutSave = o => {
+}
+function tutSave(o) {
   try {
     localStorage.setItem('kampagne.tut', JSON.stringify(o));
   } catch (e) {
     /* privater Modus */
   }
-};
+}
 /* Startbildschirm: Knopf für das Tutorial (hervorgehoben, solange es noch nie beendet wurde) */
 function tutStartBtn() {
   return `<button class="btn stbig${tutLoad().done ? '' : ' tutnew'}" data-a="tutGo">📖 Tutorial<small>${tutLoad().done ? 'Ein Feldzug mit Erklärungen' : 'Neu hier? Ein Feldzug mit Erklärungen'}</small></button>`;

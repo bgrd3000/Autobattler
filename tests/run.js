@@ -8,9 +8,12 @@ const vm = require('vm');
 const SRC = path.join(__dirname, '..', 'src');
 const JS = fs.existsSync(SRC) ? path.join(SRC, 'js') : path.join(__dirname, '..', 'public', 'js');
 const order = JSON.parse(fs.readFileSync(fs.existsSync(SRC) ? path.join(SRC, 'order.json') : path.join(JS, 'order.json'), 'utf8'));
-const game = order.map(f => fs.readFileSync(path.join(JS, f), 'utf8')).join('\n');
+/* Module, die das Release noch zurückhält (src/build.json, "hold"), fehlen auch im Test – geprüft wird, was ausgeliefert wird */
+const BJ = path.join(SRC, 'build.json');
+const hold = fs.existsSync(BJ) ? JSON.parse(fs.readFileSync(BJ, 'utf8')).hold || [] : [];
+const game = order.filter(f => !hold.includes(f)).map(f => fs.readFileSync(path.join(JS, f), 'utf8')).join('\n');
 
-const stub = `const mkEl=()=>({addEventListener(){},getBoundingClientRect(){return{left:0,top:0,width:80,height:100}},innerHTML:'',textContent:'',hidden:false,style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},appendChild(){},append(){},remove(){},setAttribute(){},querySelector(){return mkEl()},querySelectorAll(){return[]},animate(){},offsetWidth:0});
+const stub = `const mkEl=()=>({get parentElement(){return mkEl()},addEventListener(){},getBoundingClientRect(){return{left:0,top:0,width:80,height:100}},innerHTML:'',textContent:'',hidden:false,style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},appendChild(){},append(){},remove(){},setAttribute(){},querySelector(){return mkEl()},querySelectorAll(){return[]},animate(){},offsetWidth:0});
 const els={};var CLICK;globalThis.document={currentScript:{src:'test'},getElementById:id=>els[id]||(els[id]=mkEl()),createElement:mkEl,createElementNS:mkEl,addEventListener:(t,f)=>{if(t==='click')CLICK=f}};
 globalThis.setInterval=()=>0;globalThis.clearInterval=()=>0;globalThis.setTimeout=()=>0;`;
 

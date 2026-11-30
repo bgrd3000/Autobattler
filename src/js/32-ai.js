@@ -43,6 +43,13 @@ function roleNeed(fac, us, c) {
   for (const g in mix) need[g] = mix[g] - (have[g] || 0) / n;
   return need;
 }
+/* Rohstoffe, die der KI noch für ihren General fehlen (nur für die zahlende KI von Belang) */
+const aiGenMiss = ai => {
+  const gc = Object.keys(CHR).find(c => CHR[c].fac === ai.fac && realGen(c));
+  return !gc || (ai.chr || []).some(ch => realGen(ch.c)) || ai.units.some(u => u.ch && realGen(u.ch.c))
+    ? []
+    : CHR[gc].need.filter(k => !ai.stash.some(st => st.k === k));
+};
 const aiScore = (ai, it) => {
   const need = cap() - (ai.units.length + ai.stash.length / 2) > 0;
   /* Draft nach Rollen: Steine, die eine fehlende Rolle möglich machen, sind mehr wert */
@@ -58,6 +65,7 @@ const aiScore = (ai, it) => {
     itemVal(it, ai.col, ai.stash, ai.fac) +
     rb +
     (it.type === 'st' && ai.plan === it.k ? 1 : 0) +
+    (AIPAY.on && it.type === 'st' && aiGenMiss(ai).includes(it.k) ? 3 : 0) +
     (need ? (it.type === 'st' ? 1.5 : -1) : 0) +
     Math.random() * 1.2
   );
@@ -73,11 +81,80 @@ function aiTake(ai, it) {
   if (it.type === 'rel') ai.rels.push(it.r);
   else ai.king.ins = (ai.king.ins || []).concat(it.i);
 }
+/* Schalter (Versuch, aus): Die KI bezahlt Charaktere wie der Spieler mit Rohstoffen (Anwerben: die geforderten zwei,
+   jede Stufe einer mehr) statt sie nach Runde geschenkt zu bekommen. Der Zeitplan (ab wann, welche Stufe) bleibt. */
+const AIPAY = { on: false };
+/* Rohstoffe aus dem Lager der KI nehmen: need = geforderte Sorten, extra = beliebige weitere (billigste zuerst).
+   Liefert die Güte-Punkte der Steine oder -1, wenn es nicht reicht (dann bleibt das Lager unberührt). */
+function aiPay(ai, need, extra) {
+  const free = i => ai.stash[i].type === 'st' && !RES[ai.stash[i].k].el,
+    idx = [];
+  for (const k of need) {
+    const i = ai.stash.findIndex((st, i) => free(i) && st.k === k && !idx.includes(i));
+    if (i < 0) return -1;
+    idx.push(i);
+  }
+  const rest = ai.stash
+    .map((st, i) => i)
+    .filter(i => free(i) && !idx.includes(i))
+    .sort((a, b) => RES[ai.stash[a].k].v - RES[ai.stash[b].k].v);
+  if (rest.length < extra) return -1;
+  idx.push(...rest.slice(0, extra));
+  const q = idx.reduce((a, i) => a + stQ(ai.stash[i]) - 1, 0);
+  ai.stash = ai.stash.filter((_, i) => !idx.includes(i));
+  return q;
+}
+/* Charaktere der KI: General ab Runde 3, dazu je 3 Runden ein weiterer; Stufen steigen mit der Runde */
+function aiChars(ai, r) {
+  const us = ai.units,
+    pay = AIPAY.on;
+  ai.chr = ai.chr || [];
+  us.forEach(u => {
+    if (u.ch) ai.chr.push(u.ch);
+    u.ch = null;
+  });
+  const want = r >= 11 ? 3 : r >= 6 ? 2 : r >= 3 ? 1 : 0,
+    mine = Object.keys(CHR).filter(c => CHR[c].fac === ai.fac),
+    gc = mine.find(c => realGen(c)),
+    oth = mine.filter(c => !CHR[c].gen);
+  /* Stufe anheben: geschenkt sofort, bezahlt je Stufe ein Rohstoff, solange welche da sind */
+  const raise = (ch, to) => {
+    while (ch.lv < to) {
+      if (pay) {
+        const q = aiPay(ai, [], 1);
+        if (q < 0) break;
+        ch.q = Math.min(10, ch.q + q);
+      }
+      ch.lv++;
+    }
+  };
+  let g = ai.chr.find(ch => realGen(ch.c));
+  if (want && !g) {
+    const q = pay ? aiPay(ai, CHR[gc].need, 0) : Math.min(6, r >> 1);
+    if (q >= 0) ai.chr.push((g = { id: S.uid++, c: gc, lv: pay ? 1 : want, q }));
+  }
+  if (g) raise(g, want);
+  /* Feldhauptmann: bis ein General angeworben ist, führt er kostenlos (wie beim Spieler) */
+  if (g) ai.chr = ai.chr.filter(ch => !CHR[ch.c].free);
+  else ensureGen(ai.chr, [], ai.fac, () => S.uid++);
+  for (let n = 0; n < 4 && ai.chr.filter(ch => !CHR[ch.c].gen).length < Math.floor(r / 3); n++) {
+    const c = pay ? oth.find(c => ai.chr.every(ch => ch.c !== c) && CHR[c].need.every(k => ai.stash.some(st => st.k === k))) : oth[rnd(oth.length)];
+    if (!c) break;
+    const q = pay ? aiPay(ai, CHR[c].need, 0) : 0;
+    if (q < 0) break;
+    ai.chr.push({ id: S.uid++, c, lv: 1, q });
+  }
+  ai.chr.forEach(ch => {
+    if (!CHR[ch.c].gen) raise(ch, Math.min(3, Math.max(ch.lv, 1 + Math.floor(r / 6))));
+  });
+}
 function aiBuild(ai, r) {
   const c = cap(),
     us = ai.units,
     sv0 = st => RES[st.k].v + (RES[st.k].el ? 1.5 : 0);
   ai.stash.sort((a, b) => sv0(a) - sv0(b));
+  /* bezahlt die KI ihre Charaktere, kommen sie vor den Einheiten dran – sonst sind die Rohstoffe schon verbaut */
+  if (AIPAY.on) aiChars(ai, r);
   for (let go = true; go && us.length < c + 3; ) {
     go = false;
     let best = null;
@@ -99,26 +176,7 @@ function aiBuild(ai, r) {
       go = true;
     }
   }
-  /* Charaktere: General ab Runde 3, dazu je 3 Runden ein weiterer; Stufen steigen mit der Runde */
-  ai.chr = ai.chr || [];
-  us.forEach(u => {
-    if (u.ch) ai.chr.push(u.ch);
-    u.ch = null;
-  });
-  {
-    const want = r >= 11 ? 3 : r >= 6 ? 2 : r >= 3 ? 1 : 0,
-      mine = Object.keys(CHR).filter(c => CHR[c].fac === ai.fac),
-      gc = mine.find(c => CHR[c].gen),
-      oth = mine.filter(c => !CHR[c].gen);
-    let g = ai.chr.find(ch => CHR[ch.c].gen);
-    if (want && !g) ai.chr.push((g = { id: S.uid++, c: gc, lv: want, q: Math.min(6, r >> 1) }));
-    if (g) g.lv = Math.max(g.lv, want);
-    while (ai.chr.filter(ch => !CHR[ch.c].gen).length < Math.floor(r / 3))
-      ai.chr.push({ id: S.uid++, c: oth[rnd(oth.length)], lv: 1, q: 0 });
-    ai.chr.forEach(ch => {
-      if (!CHR[ch.c].gen) ch.lv = Math.min(3, Math.max(ch.lv, 1 + Math.floor(r / 6)));
-    });
-  }
+  if (!AIPAY.on) aiChars(ai, r);
   /* Alchemie: Element-Steine in Dreier- (sonst Zweier-)Gruppen kombinieren; Gegenstände bekommt die stärkste Einheit ohne */
   {
     const el = ai.stash.filter(st => RES[st.k].el);
@@ -239,8 +297,9 @@ function aiBuild(ai, r) {
   ai.form = '';
   const lv = genLv(ai.army, ai.chr || []);
   if (lv) {
-    const ks = Object.keys(STRAT).filter(k => STRAT[k].lv <= lv);
-    ai.form = ks[rnd(ks.length)];
+    /* eine der Strategien, die am besten zum Heer passen */
+    const ks = stratBest(ai.army.filter(u => !isK(u)));
+    ai.form = ks[rnd(ks.length)] || 'linie';
     ai.army.forEach(u => {
       if (!isK(u)) u.pos = u.pos || { x: 0, y: 0 };
     });
@@ -254,7 +313,7 @@ function aiEquip(us, chr, it) {
   if (!it || !RELI[it.r]) return false;
   const sl = slotOf(it.r);
   if (SLC.includes(sl)) {
-    const cs = [...(chr || []), ...us.filter(u => u.ch).map(u => u.ch)].filter(c => !eqOf(c)[sl]);
+    const cs = [...(chr || []), ...us.filter(u => u.ch).map(u => u.ch)].filter(c => !CHR[c.c].free && !eqOf(c)[sl]);
     if (!cs.length) return false;
     eqOf(cs[0])[sl] = { r: it.r, q: it.q || 2 };
     return true;

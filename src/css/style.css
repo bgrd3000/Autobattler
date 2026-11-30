@@ -2092,23 +2092,110 @@ div.urow {
 }
 /* Aufstellbares: Wachtürme und Arkane Augen */
 
-/* Magie sichtbar: Schein in Elementfarbe,Aura-Ringe,Marken in der Armeeliste */
-.tk.mag .bk, .tk.mag:not(.blk) .tin {
-  box-shadow:
-  0 0 0 1.5px var(--ec),
-  0 0 10px 4px var(--ec2);
+/* Leuchtrahmen: nur für Verzauberungen (data-me aus drawLayer, Farben --ec/--ec2). Das Element bestimmt Farbe
+   und Bewegung: Feuer flackert · Wasser wogt langsam · Luft weht seitlich · Erde steht still und schwer ·
+   Dunkelheit glimmt nach innen · seltene Elemente pulsieren mit hellem Kern.
+   Banner und Ausrüstung haben keinen Rahmen – sie leuchten selbst (.ebf, .eqi weiter unten). */
+.tk.mag .bk,
+.tk.mag:not(.blk) .tin {
+  outline: 2px solid var(--ec);
+  outline-offset: 0;
+  box-shadow: 0 0 10px 4px var(--ec2);
   animation: magp 1.6s ease-in-out infinite alternate;
 }
 @keyframes magp {
   from {
-    box-shadow:
-      0 0 0 1.5px var(--ec),
-      0 0 6px 2px var(--ec2);
+    box-shadow: 0 0 6px 2px var(--ec2);
   }
   to {
-    box-shadow:
-      0 0 0 2px var(--ec),
-      0 0 14px 6px var(--ec2);
+    box-shadow: 0 0 14px 6px var(--ec2);
+  }
+}
+/* Feuer: unruhiges Flackern */
+.tk.mag[data-me='f'] .bk,
+.tk.mag[data-me='f']:not(.blk) .tin {
+  animation: magF 0.9s steps(1, end) infinite;
+}
+@keyframes magF {
+  0% {
+    box-shadow: 0 -2px 8px 3px var(--ec2), 0 0 3px 1px #ffd27a;
+  }
+  22% {
+    box-shadow: 0 -4px 16px 7px var(--ec2), 0 0 5px 2px #ffd27a;
+  }
+  41% {
+    box-shadow: 0 -1px 6px 2px var(--ec2), 0 0 2px 1px #ffd27a;
+  }
+  63% {
+    box-shadow: 0 -5px 13px 5px var(--ec2), 0 0 4px 2px #ffd27a;
+  }
+  82% {
+    box-shadow: 0 -2px 10px 4px var(--ec2), 0 0 3px 1px #ffd27a;
+  }
+}
+/* Wasser: langsames, weites Wogen */
+.tk.mag[data-me='i'] .bk,
+.tk.mag[data-me='i']:not(.blk) .tin {
+  animation: magI 3.2s ease-in-out infinite alternate;
+}
+@keyframes magI {
+  from {
+    box-shadow: 0 0 4px 1px var(--ec2), 0 0 0 0 var(--ec2);
+  }
+  to {
+    box-shadow: 0 0 10px 3px var(--ec2), 0 0 22px 10px color-mix(in srgb, var(--ec2) 45%, transparent);
+  }
+}
+/* Luft: der Schein weht seitlich hin und her */
+.tk.mag[data-me='b'] .bk,
+.tk.mag[data-me='b']:not(.blk) .tin {
+  animation: magB 2.2s ease-in-out infinite alternate;
+}
+@keyframes magB {
+  from {
+    box-shadow: -8px 0 10px 1px color-mix(in srgb, var(--ec2) 70%, transparent);
+  }
+  to {
+    box-shadow: 8px 0 10px 1px color-mix(in srgb, var(--ec2) 70%, transparent);
+  }
+}
+/* Erde: schwerer, ruhiger Rahmen – keine Bewegung */
+.tk.mag[data-me='r'] .bk,
+.tk.mag[data-me='r']:not(.blk) .tin {
+  animation: none;
+  outline-width: 3px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--ec2) 45%, transparent), 0 3px 6px 3px #0008;
+}
+/* Dunkelheit: glimmt nach innen, dunkler Hof außen */
+.tk.mag[data-me='d'] .bk,
+.tk.mag[data-me='d']:not(.blk) .tin {
+  animation: magD 2.4s ease-in-out infinite alternate;
+}
+@keyframes magD {
+  from {
+    box-shadow: inset 0 0 4px 1px var(--ec2), 0 0 8px 4px #000a;
+  }
+  to {
+    box-shadow: inset 0 0 12px 5px var(--ec2), 0 0 14px 7px #000c;
+  }
+}
+/* seltene Elemente: heller Kern im Puls */
+.tk.mag[data-me='x'] .bk,
+.tk.mag[data-me='x']:not(.blk) .tin {
+  animation: magX 1.4s ease-in-out infinite alternate;
+}
+@keyframes magX {
+  from {
+    box-shadow: 0 0 5px 1px var(--ec2), 0 0 2px 1px #fff8;
+  }
+  to {
+    box-shadow: 0 0 14px 6px var(--ec2), 0 0 5px 2px #fffc;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tk.mag .bk,
+  .tk.mag:not(.blk) .tin {
+    animation: none !important;
   }
 }
 .tk .alcb {
@@ -4154,7 +4241,7 @@ body.typing .navb, body.typing #acts {
 .eslot.on small {
   color: var(--ink);
 }
-/* seltene Element-Steine: überall goldener Rahmen mit Schein; im Draft zusätzlich ein Schild „✦ selten“ */
+/* seltene Element-Steine und edle Rohstoffe (Güte 4+): überall goldener Rahmen mit Schein; im Draft zusätzlich ein Schild „✦ selten“ */
 .echip.rare,
 .gem.rare,
 .pki.rare {
@@ -4352,7 +4439,7 @@ body.typing .navb, body.typing #acts {
 }
 /* Schlachtfeldzauber: Name groß und leuchtend über dem Ziel */
 .num.spl {
-  font-size: 15px;
+  font-size: 19px;
   font-weight: 800;
   color: #fff6d0;
   text-shadow:
@@ -4503,10 +4590,55 @@ body.typing .navb, body.typing #acts {
   top: 70%;
   width: 46%;
   height: 34%;
+  pointer-events: none;
+  /* der Umriss des Tuchs leuchtet in seiner Farbe (Schatten außen um die geschnittene Form) */
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 3px var(--ebc));
+  animation: eqGlow 1.8s ease-in-out infinite alternate;
+}
+.tin .ebf::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: var(--ebc);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
   box-shadow: inset 0 0 0 1px #0006;
+}
+/* Ausrüstungs-Zeichen links am Feldzeichen: Symbol in der Farbe des Stücks, Umriss leuchtet */
+.tin .eqi {
+  position: absolute;
+  right: 100%;
+  top: -2px;
+  margin-right: -3px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
   pointer-events: none;
+}
+.tin .eqi[hidden] {
+  display: none;
+}
+.tin .eqi svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+  color: var(--qc);
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(0 0 3px var(--qc));
+  animation: eqGlow 1.8s ease-in-out infinite alternate;
+}
+@keyframes eqGlow {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 1;
+    filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(0 0 6px var(--qc, var(--ebc)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tin .ebf,
+  .tin .eqi svg {
+    animation: none;
+  }
 }
 .tin .ebf[hidden] {
   display: none;
@@ -4635,7 +4767,7 @@ body.typing .navb, body.typing #acts {
   position: fixed;
   right: 16px;
   bottom: 84px;
-  z-index: 45;
+  z-index: 55; /* über den Fenstern (Strategie, Kartenwahl) */
   width: min(380px, calc(100vw - 32px));
   padding: 12px 14px 10px;
   background: var(--pn);
@@ -4765,4 +4897,260 @@ body.typing .navb, body.typing #acts {
 }
 .trs.l2 b, .trs.l3 b {
   color: var(--br);
+}
+
+/* Rezeptbuch der Alchemie */
+.alcb .abs {
+  margin: 10px 0 0;
+}
+.alcb h4 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--br);
+}
+.alcb h4 small {
+  color: var(--mut);
+  font-weight: 400;
+}
+.abr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2px 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--ln, #5a2a30);
+  font-size: 13px;
+}
+.abr small {
+  grid-column: 1 / -1;
+  color: var(--mut);
+}
+.abr span {
+  text-align: right;
+}
+.enew {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1a0a0d;
+  background: var(--br);
+  border-radius: 999px;
+  padding: 2px 9px;
+  margin-bottom: 6px;
+}
+
+/* Schlachtplan: Vorschau beim Aufstellen, Aufgabenzeichen am Feldzeichen, Empfehlung im Strategie-Fenster */
+.plan .pla {
+  fill: none;
+  stroke: #f2c64c;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+.plan .pla.dot {
+  stroke-dasharray: 1.6 1.6;
+}
+.plan .pla.bar {
+  stroke-width: 1.6;
+}
+.plan .plh {
+  fill: #f2c64c;
+}
+.plan .plt {
+  font-size: 2.7px;
+  font-weight: 700;
+  fill: #ffe9a8;
+  paint-order: stroke;
+  stroke: #1a0a0d;
+  stroke-width: 0.7px;
+}
+.btk {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  min-width: 13px;
+  height: 13px;
+  line-height: 13px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #1a0a0d;
+  background: #f2c64c;
+  border-radius: 7px;
+}
+.btk:empty {
+  display: none;
+}
+.btk.self {
+  background: #8d8078;
+}
+.scard .sw {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: color-mix(in srgb, #35b04a 62%, var(--ink)); /* mischt sich zur Schriftfarbe des Themas: hell auf dunklen, dunkel auf hellen Karten */
+}
+.scard .sw.no {
+  color: color-mix(in srgb, #d8452f 62%, var(--ink));
+}
+.scard .sh small.rec {
+  background: #2f7d4f;
+  color: #fff !important; /* das Pixel-Thema färbt small sonst gedämpft */
+  font-size: 12px;
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-weight: 700;
+}
+.rplan {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+/* Namensnennung der Oberflächen-Grafik auf dem Startbildschirm */
+.stfoot .credit {
+  color: var(--mut);
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Reserve-Marken über der Karte (rsvStrip): aufstellen ohne Scrollen */
+.rsv {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.rsvh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+.rsvh b.todo {
+  color: #f2c64c;
+}
+.rsvh small {
+  color: var(--mut);
+  font-size: 11px;
+}
+.rsvl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+  gap: 4px;
+}
+.rsvc {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 3px 2px 2px;
+  border: 1px solid var(--ln);
+  border-radius: 8px;
+  background: #00000033;
+  color: inherit;
+  font: inherit;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.rsvc.sel {
+  border-color: var(--br);
+  background: #d2a24f33;
+  box-shadow: 0 0 0 1px var(--br);
+}
+.rsvc .ti svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+.rsvc small {
+  max-width: 100%;
+  font-size: 10px;
+  line-height: 1.15;
+  color: var(--mut);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rsvc.sel small {
+  color: var(--ink);
+}
+
+/* Aufstellen am Handy: nur die eigene Kartenhälfte (bwrap.half, gesetzt in render). Der obere Teil wird
+   abgeschnitten (clip-path nimmt ihm auch die Tipps) und die Karte um dasselbe Stück hochgezogen;
+   Höhe der Karte = (Breite − 20px Rahmen) · 150/120 + 20px. */
+.btn.cmd.mapb {
+  display: none;
+}
+@media (max-width: 600px) {
+  .btn.cmd.mapb {
+    display: inline-flex;
+  }
+  .bwrap.half {
+    --cut: 0.37;
+    clip-path: inset(calc(var(--cut) * 100%) 0 0 0 round 8px);
+    margin-top: calc(var(--cut) * -1 * ((100% - 20px) * 1.25 + 20px) + 4px);
+    box-shadow: none;
+  }
+}
+@media (max-width: 600px) {
+  /* Befehlsknöpfe teilen sich eine Zeile */
+  .cmdb > .btn.cmd {
+    flex: 1 1 130px;
+    min-width: 0;
+  }
+  .cmdb > .btn.cmd span {
+    min-width: 0;
+  }
+}
+
+/* Test-Build: Messzeile des Leistungswächters (39-gfx-perf.js) */
+#perfN {
+  position: absolute;
+  left: 4px;
+  bottom: 3px;
+  z-index: 6;
+  font-size: 10px;
+  line-height: 1;
+  color: #fff;
+  opacity: 0.75;
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
+  pointer-events: none;
+}
+
+/* Schlachtbericht auf schmalen Schirmen: die Heerestabelle passt in das Fenster, statt rechts hinauszulaufen */
+@media (max-width: 480px) {
+  .rept {
+    font-size: 11.5px;
+    table-layout: fixed;
+  }
+  .rept th,
+  .rept td {
+    padding: 4px 2px;
+  }
+  .rept td {
+    overflow-wrap: anywhere;
+  }
+  .rept th {
+    white-space: nowrap;
+  }
+  .rept th:nth-child(2),
+  .rept td:nth-child(2) {
+    padding-right: 8px;
+  }
+  .rept th:first-child {
+    width: 43%;
+  }
+  .rept th:nth-child(4) {
+    width: 10%;
+  }
+  .rept .ti svg {
+    width: 24px;
+    height: 24px;
+  }
+  .rept .bar {
+    min-width: 0;
+  }
 }

@@ -4,7 +4,10 @@
    GFX.L.ground bzw. GFX.L.sky eingehängt (folgen der Kamera), sonst als Leinwände im Spielfeld (#board / über #layer).
    Gerechnet wird in Spielschritten (LIFE.PX Bildpunkte je Schritt). Bei „Bewegung reduzieren“ ein ruhiges Standbild.
    Angebunden über das Ereignis 'paint' (neue Karte); läuft mit ca. 30 Bildern je Sekunde. */
-const LIFE = { R: null, PX: 4, lo: null, hi: null, mask: null, tmp: null, sLo: null, sHi: null, tLo: null, tHi: null, t: 0, last: 0, run: false, st: null };
+/* LIFE.fps: Bilder je Sekunde der Umgebungs-Animation – in der Schlacht weniger (jedes Bild lädt zwei Leinwände
+   auf die Grafikkarte; die Figuren selbst laufen davon unabhängig mit voller Bildrate). Der Leistungswächter
+   (39-gfx-perf) senkt LIFE.fps.battle weiter. */
+const LIFE = { fps: { idle: 30, battle: 20 }, hold: false, R: null, PX: 4, lo: null, hi: null, mask: null, tmp: null, sLo: null, sHi: null, tLo: null, tHi: null, t: 0, last: 0, run: false, st: null };
 
 /* Farben und Art der Aura je Wahrzeichen */
 const AURA = {
@@ -201,8 +204,10 @@ function lifeAttach() {
 function lifeLoop(ts) {
   requestAnimationFrame(lifeLoop);
   if (!LIFE.st || document.hidden) return;
-  const dt = (ts - LIFE.last) / 1000;
-  if (dt < 1 / 32) return;
+  const dt = (ts - LIFE.last) / 1000,
+    fps = typeof S !== 'undefined' && S && S.phase === 'battle' ? LIFE.fps.battle : LIFE.fps.idle;
+  /* kleine Toleranz, damit ein Bildschirm mit 60 Hz nicht jedes dritte statt jedes zweite Bild trifft */
+  if (dt < 1 / fps - 0.004) return;
   LIFE.last = ts;
   if (lifeCalm()) return;
   lifeAttach();
@@ -237,10 +242,13 @@ function lifeFrame(dt, still) {
   lifeClouds(lo, hi, st, dt, wind);
   if (wx === 'klar' && R.bio !== 'asche') lifeRays(hi, st, t);
   lifePrecip(hi, st, R, wx, dt, wind);
-  if (LIFE.tLo) {
-    LIFE.tLo.source.update();
-    LIFE.tHi.source.update();
-  }
+  if (!LIFE.hold) lifeFlush();
+}
+/* beide Leinwände einmal je Bild an die Grafik-Engine übergeben (39-gfx-life-fx zeichnet vorher noch dazu) */
+function lifeFlush() {
+  if (!LIFE.tLo) return;
+  LIFE.tLo.source.update();
+  LIFE.tHi.source.update();
 }
 
 /* Wogende Wiesen und Felder: Windböen laufen als helle Wellen über das Gras (Bild 1 Punkt je Schritt, maskiert),

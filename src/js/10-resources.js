@@ -62,6 +62,8 @@ const GRN = {
   },
   QMAX = 9;
 const stQ = st => st.q || 1,
+  /* selten = seltener Element-Stein oder edler Rohstoff (Güte 4+) – einheitlich markiert (Draft, Lager, Alchemie) */
+  isRare = st => !!(st && RES[st.k] && (ESR.includes(st.k) || (!RES[st.k].el && stQ(st) > 3))),
   stName = st =>
     RES[st.k].el
       ? RES[st.k].n + '-Stein'

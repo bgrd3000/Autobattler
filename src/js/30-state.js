@@ -264,6 +264,8 @@ function setFac(f) {
   /* Startheer: je eine Grundeinheit aus Eisen + Leder und Holz + Hanf */
   const start = k => RECF[k].el && [RECF[k].el, RECF[k].hn];
   start(f).forEach(t => S.units.push(mk(t, '')));
+  /* jedes Heer beginnt mit dem kostenlosen Feldhauptmann */
+  ensureGen(S.chr, S.units, f, () => S.uid++);
   S.ai.forEach(a => start(a.fac).forEach(t => a.units.push(mk(t, ''))));
   S.ai.forEach(a => {
     a.stash = [];
@@ -296,6 +298,8 @@ function startRound() {
   S.units.forEach(u => {
     if (isK(u)) u.kr = S.round;
   });
+  /* Feldhauptmann nachrüsten (alte Spielstände, Mehrspieler) */
+  if (S.fac) ensureGen(S.chr, S.units, S.fac, () => S.uid++);
   S.opp = S.mp ? S.mpFoe || S.ai[0] : S.ai[(S.round - 1) % S.ai.length];
   S.ai.forEach(a => (a.rp = []));
   openPacks();

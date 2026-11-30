@@ -1,0 +1,96 @@
+/* Autobattler · Oberfläche „Stein (Canvas Coven)“ – Alternative zu theme.css, aktiv mit <body class="skin-cc">.
+   ERZEUGT von tools/uikit-cc/mkskin.py aus theme.css (+ extra-cc.css) – nicht von Hand ändern, sondern neu erzeugen.
+   Grafiken: „Blue Stone UI“ und „Stone UI“ von Canvas Coven (canvas-coven.itch.io), Lizenz CC BY 4.0;
+   zugeschnitten und umgefärbt von tools/uikit-cc/cut_cc.py → css/ui-cc/. */
+body.skin-cc .panel,
+body.skin-cc .startP .stbox,
+body.skin-cc .stt .stmid,
+body.skin-cc .tutp {
+  border-image: url(ui-cc/s-panel.png) 6 fill / 18px round !important;
+}
+body.skin-cc .panel .panel,
+body.skin-cc .mapt,
+body.skin-cc .scard,
+body.skin-cc .rc,
+body.skin-cc .stbox .panel {
+  border-image: url(ui-cc/s-card.png) 4 fill / 8px stretch !important;
+}
+body.skin-cc .pki,
+body.skin-cc .facc,
+body.skin-cc .opt {
+  border-image: url(ui-cc/s-card.png) 4 fill / 8px stretch !important;
+}
+body.skin-cc .btn {
+  border-image: url(ui-cc/s-btn.png) 3 4 5 fill / 9px 12px 15px stretch !important;
+}
+body.skin-cc .btn:not(:disabled):hover {
+  border-image-source: url(ui-cc/s-btn-h.png) !important;
+}
+body.skin-cc .btn.main:not(:disabled):hover,
+body.skin-cc .btn.pri:not(:disabled):hover,
+body.skin-cc .btn.on:not(:disabled):hover {
+  border-image-source: url(ui-cc/btn-g-h.png) !important;
+}
+body.skin-cc .btn[data-a='fight']:not(:disabled):hover,
+body.skin-cc .btn[data-a='skip']:not(:disabled):hover {
+  border-image-source: url(ui-cc/btn-r-h.png) !important;
+}
+body.skin-cc .steps button:not(:disabled):not(.on):not(.done):hover {
+  border-image-source: url(ui-cc/s-btn-h.png) !important;
+}
+body.skin-cc .btn.on {
+  border-image-source: url(ui-cc/btn-g.png) !important;
+}
+body.skin-cc .btn.main,
+body.skin-cc .btn.pri {
+  border-image-source: url(ui-cc/btn-g.png) !important;
+}
+body.skin-cc .btn[data-a='fight'],
+body.skin-cc .btn[data-a='skip'] {
+  border-image-source: url(ui-cc/btn-r.png) !important;
+}
+body.skin-cc .btn:disabled,
+body.skin-cc .btn.pri:disabled {
+  border-image-source: url(ui-cc/s-btn.png) !important;
+}
+body.skin-cc .repin,
+body.skin-cc .smin {
+  border-image: url(ui-cc/s-panel.png) 6 fill / 18px round !important;
+}
+body.skin-cc .reph {
+  border-image: url(ui-cc/band.png) 3 4 5 fill / 9px 12px 15px stretch !important;
+}
+body.skin-cc .repin.loss .reph {
+  border-image-source: url(ui-cc/band-r.png) !important;
+}
+body.skin-cc .steps button {
+  border-image: url(ui-cc/s-btn.png) 3 4 5 fill / 9px 12px 15px stretch !important;
+}
+body.skin-cc .steps button.done {
+  border-image-source: url(ui-cc/s-btn.png) !important;
+}
+body.skin-cc .steps button.on {
+  border-image-source: url(ui-cc/btn-g.png) !important;
+}
+body.skin-cc .btn.cmd.todo {
+  border-image-source: url(ui-cc/btn-g.png) !important;
+}
+body.skin-cc .btabs button,
+body.skin-cc .fch {
+  border-image: url(ui-cc/s-btn.png) 3 4 5 fill / 6px 8px 10px stretch !important;
+}
+body.skin-cc .btabs button.on,
+body.skin-cc .fch.on {
+  border-image-source: url(ui-cc/btn-g.png) !important;
+}
+body.skin-cc .btabs button:not(.on):hover,
+body.skin-cc .fch:not(.on):hover {
+  border-image-source: url(ui-cc/s-btn-h.png) !important;
+}
+body.skin-cc .btabs button.on:hover,
+body.skin-cc .fch.on:hover {
+  border-image-source: url(ui-cc/btn-g-h.png) !important;
+}
+body.skin-cc .pki.rare {
+  border-image-source: url(ui-cc/s-card-gold.png) !important;
+}

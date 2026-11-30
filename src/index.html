@@ -7,10 +7,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Barlow+Semi+Condensed:wght@400;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Pixelify+Sans:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/skin-cc.css" />
+    <link rel="stylesheet" href="css/skin-mix.css" />
+    <link rel="stylesheet" href="css/start.css" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -1193,6 +1197,10 @@
           <summary>Einheitenbaum</summary>
           <div id="tree"></div>
         </details>
+        <details class="panel" id="alcbD">
+          <summary>Rezeptbuch der Alchemie</summary>
+          <div id="alcb" class="alcb"></div>
+        </details>
         <details class="panel" id="lbD">
           <summary>Bestenliste</summary>
           <div id="lb"></div>
@@ -1205,12 +1213,14 @@
     </main>
     <div id="rep" class="rep" role="dialog" aria-label="Schlachtergebnis"></div>
     <div id="stratM" class="rep strm" role="dialog" aria-label="Strategie des Generals"></div>
+    <div id="routeM" class="rep" role="dialog" aria-label="Nächstes Schlachtfeld"></div>
     <div id="startP" class="startP"></div>
     <script defer src="https://cdn.jsdelivr.net/npm/pixi.js@8.20.1/dist/pixi.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/pixi.js@8.20.1/dist/packages/unsafe-eval.min.js"></script>
     <script src="js/01-util.js"></script>
     <script src="js/02-tune.js"></script>
     <script src="js/03-version.js"></script>
+    <script src="js/04-skin.js"></script>
     <script src="js/10-resources.js"></script>
     <script src="js/11-units.js"></script>
     <script src="js/12-items.js"></script>
@@ -1227,6 +1237,7 @@
     <script src="js/32-ai.js"></script>
     <script src="js/33-campaign.js"></script>
     <script src="js/35-mpcore.js"></script>
+    <script src="js/36-save.js"></script>
     <script src="js/37-gfx-cam.js"></script>
     <script src="js/38-gfx-fx.js"></script>
     <script src="js/38-gfx-tracks.js"></script>
@@ -1234,20 +1245,28 @@
     <script src="js/39-gfx-wx.js"></script>
     <script src="js/39-gfx-life.js"></script>
     <script src="js/39-gfx-life-fx.js"></script>
+    <script src="js/39-gfx-perf.js"></script>
+    <script src="js/40-itemspr.js"></script>
+    <script src="js/40-resspr.js"></script>
+    <script src="js/40-crespr.js"></script>
     <script src="js/40-icons.js"></script>
     <script src="js/41-board.js"></script>
+    <script src="js/41-camp.js"></script>
     <script src="js/41-gfx-magic.js"></script>
     <script src="js/42-panels.js"></script>
     <script src="js/43-rules.js"></script>
     <script src="js/44-scores.js"></script>
     <script src="js/45-bside.js"></script>
     <script src="js/46-mp.js"></script>
+    <script src="js/47-start-bg.js"></script>
     <script src="js/47-start.js"></script>
     <script src="js/48-gfx-figures.js"></script>
     <script src="js/48-gfx-units.js"></script>
+    <script src="js/48-gfx-mon-art.js"></script>
     <script src="js/48-gfx-monsters.js"></script>
     <script src="js/48-gfx-gear.js"></script>
     <script src="js/49-tree.js"></script>
+    <script src="js/49-alcbook.js"></script>
     <script src="js/50-main.js"></script>
     <script src="js/52-tutorial.js"></script>
   </body>

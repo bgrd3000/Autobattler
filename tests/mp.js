@@ -120,6 +120,29 @@ for (const C of CASES) {
   T.leave(G, 0);
   chk(G.status === 'over' && T.view(G, 0).ended, 'Gastgeber beendet für alle');
 }
+{
+  /* Aufräumen: allein gespielte Partien nach 14 Tagen, andere (und offene Einladungen) nach 45 Tagen */
+  const day = 864e5,
+    mk = (nh, startIt) => {
+      const G = T.create('Alt', 'P0', nh);
+      if (startIt) T.start(G);
+      return G;
+    },
+    soloG = mk(1, true),
+    duo = mk(2, false),
+    duoRun = mk(2, false);
+  T.join(duoRun, 'P1');
+  const files = id => fs.readdirSync(path.join(data, 'mp')).filter(f => f.startsWith(id)).length;
+  chk(T.solo(soloG) && !T.solo(duo) && !T.solo(duoRun), 'Aufräumen: allein / Einladung / zu zweit erkannt');
+  const now = Date.now();
+  [soloG, duo, duoRun].forEach(G => (G.upd = now - 20 * day));
+  T.prune(now);
+  chk(!T.games.has(soloG.id) && files(soloG.id) === 0, 'Aufräumen: allein gespielte Partie nach 20 Tagen samt Dateien gelöscht');
+  chk(T.games.has(duo.id) && T.games.has(duoRun.id), 'Aufräumen: Partien zu zweit und Einladungen bleiben nach 20 Tagen');
+  [duo, duoRun].forEach(G => (G.upd = now - 46 * day));
+  T.prune(now);
+  chk(!T.games.has(duo.id) && !T.games.has(duoRun.id), 'Aufräumen: nach 46 Tagen verfällt jede Partie');
+}
 fs.rmSync(data, { recursive: true, force: true });
 console.log(`mp.js: ${ok} ok, ${fail} Fehler`);
 process.exit(fail ? 1 : 0);

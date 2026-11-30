@@ -86,7 +86,7 @@ function swarmSweep(seen) {
       setTimeout(() => {
         if (el.classList.contains('gone')) {
           el.remove();
-          MD.delete(k);
+          if (MD.get(k) === el) MD.delete(k); /* nicht den Nachfolger abmelden (siehe TK) */
         }
       }, 320);
     }
@@ -214,7 +214,12 @@ function drawLayer(list) {
     ms = S.phase === 'battle' ? S.spd : 180,
     tr = `left ${ms}ms linear,top ${ms}ms linear,width ${ms}ms linear,height ${ms}ms linear,transform ${ms}ms linear,opacity .3s`,
     /* Regimenter: Größe springt beim Umformen, die Einzelmodelle werden neu aufgestellt – nichts wird gestaucht */
-    trB = `left ${ms}ms linear,top ${ms}ms linear,transform ${ms}ms linear,opacity .3s`;
+    trB = `left ${ms}ms linear,top ${ms}ms linear,transform ${ms}ms linear,opacity .3s`,
+    /* Schlacht (Schlüssel „b…“): Der Ort steckt in transform (Bildpunkte) statt in left/top – so schiebt der Browser
+       die Feldzeichen selbst weiter, ohne in jedem Bild die Seite neu zu vermessen. Maße einmal je Schritt lesen. */
+    trM = `transform ${ms}ms linear,opacity .3s`,
+    lw = layer.clientWidth || 0,
+    lh = layer.clientHeight || 0;
   for (const o of list) {
     seen.add(o.k);
     let el = TK.get(o.k);
@@ -232,11 +237,11 @@ function drawLayer(list) {
       el._mk = null;
       el.className = 'tk' + (blk ? ' blk' : '');
       const tok =
-        tokSVG(o.t, o.side, o.st, o.el) +
+        tokSVG(o.t, o.side, o.st, o.el, 1) +
         (o.ob ? `<span class="ob">${o.ob}</span>` : '') +
-        (o.ch && CHR[o.ch] ? `<span class="chb">${chSVG(o.ch)}</span>` : '');
+        (o.ch && CHR[o.ch] ? `<span class="chb">${chSVG(o.ch, 1)}</span>` : '');
       el.innerHTML = blk
-        ? `<div class="bk"></div><div class="bi"><div class="tin">${bannerSVG(o.t, o.side, o.st, o.el)}${o.ob ? `<span class="ob">${o.ob}</span>` : ''}${o.ch && CHR[o.ch] ? `<span class="chb">${chSVG(o.ch)}</span>` : ''}${o.rl ? `<span class="alcb" style="--ec:${RELI[o.rl].c}" title="${RELI[o.rl].n}">✦</span>` : ''}</div><span class="tc"></span><span class="bhp"><span></span></span><span class="bsx"></span></div>`
+        ? `<div class="bk"></div><div class="bi"><div class="tin">${bannerSVG(o.t, o.side, o.st, o.el)}${o.ob ? `<span class="ob">${o.ob}</span>` : ''}${o.ch && CHR[o.ch] ? `<span class="chb">${chSVG(o.ch, 1)}</span>` : ''}</div><span class="tc"></span><span class="bhp"><span></span></span><span class="bsx"></span><span class="btk"></span></div>`
         : U[o.t].king
           ? `<div class="tin campt">${campObjSVG(tokFac(U[o.t], o.side), o.side)}${o.hpb ? '<span class="hp"><span></span></span>' : ''}</div>`
           : `<div class="tin">${tok}${o.hpb ? '<span class="hp"><span></span></span>' : ''}</div>`;
@@ -246,21 +251,24 @@ function drawLayer(list) {
     el.classList.toggle('ghost', !!o.ghost);
     el.classList.toggle('chg', !!o.cg);
     el.classList.toggle('flee', !!o.fl);
-    /* Verzauberung oder Banner: farbiger Schein in den Elementfarben */
-    /* Gegenstand aus der Alchemie oder Elementverzauberung: deutlicher, pulsierender Schein + Stern am Feldzeichen */
-    const mg = o.en || o.bn || (o.rl ? ((!RELI[o.rl] || !RELI[o.rl].gear) && EL[o.rl.slice(2, 3)] ? o.rl.slice(2, 3) : '*') : '');
+    /* Leuchtrahmen nur für Verzauberungen (Element = Farbe und Bewegung, style.css). Banner und Ausrüstung
+       zeigen sich selbst: leuchtendes Bannertuch und Ausrüstungs-Zeichen am Feldzeichen (geDeco). */
+    const mg = o.en || '';
     el.classList.toggle('mag', !!mg);
+    const me = !mg ? '' : EK.includes(mg[0]) ? mg[0] : 'x';
+    if (el.dataset.me !== me) el.dataset.me = me;
     if (mg) {
-      /* '*' = Ausrüstung aus Rohstoffen ohne Element: Farbe des Gegenstands */
-      const c0 = EL[mg[0]] ? EL[mg[0]].c : RELI[o.rl].c,
-        c1 = EL[mg[mg.length - 1]] ? EL[mg[mg.length - 1]].c : c0;
+      const c0 = EL[mg[0]].c,
+        c1 = EL[mg[mg.length - 1]].c;
       el.style.setProperty('--ec', c0);
       el.style.setProperty('--ec2', c1);
     }
     el.classList.remove('gone');
-    el.style.transition = blk ? trB : tr;
-    el.style.left = (o.x * 100) / GW + '%';
-    el.style.top = (o.y * 100) / GH + '%';
+    const mv = lw > 0 && o.k[0] === 'b',
+      at = mv ? `translate(${((o.x / GW) * lw).toFixed(1)}px,${((o.y / GH) * lh).toFixed(1)}px) translate(-50%,-50%)` : '';
+    el.style.transition = mv ? trM : blk ? trB : tr;
+    el.style.left = mv ? '0' : (o.x * 100) / GW + '%';
+    el.style.top = mv ? '0' : (o.y * 100) / GH + '%';
     if (blk) {
       let deg = ((o.fa ?? (o.side ? Math.PI / 2 : -Math.PI / 2)) * 180) / Math.PI + 90;
       if (el._rot != null) {
@@ -271,7 +279,7 @@ function drawLayer(list) {
       el._rot = deg;
       el.style.width = (o.w / GW) * 100 + '%';
       el.style.height = (o.d / GH) * 100 + '%';
-      el.style.transform = `translate(-50%,-50%) rotate(${deg}deg)`;
+      el.style.transform = `${at || 'translate(-50%,-50%)'} rotate(${deg}deg)`;
       if (SWARM) swarmModels(o, deg, blk ? (S.phase === 'battle' ? S.spd : 180) : 180, mseen);
       const bk = el.querySelector('.bk'),
         mk = [o.n, o.f, o.rk, o.w, o.d, o.fm].join('|');
@@ -284,25 +292,36 @@ function drawLayer(list) {
       /* Feldzeichen bleibt aufrecht; der Fahnenstock steht in der Mitte des Regiments */
       /* --camk (37-gfx-cam): beim Zoomen bleibt das Feldzeichen bildschirmgroß */
       bi.style.transform = `translate(-50%,-50%) rotate(${-deg}deg) scale(var(--camk,1)) translate(30%,-34%)`;
-      el.querySelector('.tc').textContent = o.n || '';
+      const tc = el.querySelector('.tc'),
+        tn = '' + (o.n || '');
+      if (tc.textContent !== tn) tc.textContent = tn;
       /* Lebensbalken und Zustände direkt am Feldzeichen (nur in der Schlacht) */
       const hb = el.querySelector('.bhp'),
         hs = el.querySelector('.bhp span'),
-        sx = el.querySelector('.bsx');
+        sx = el.querySelector('.bsx'),
+        tkE = el.querySelector('.btk');
+      /* Aufgabe aus dem Schlachtplan als Zeichen am Feldzeichen; „?“ = ohne Befehl */
+      if (tkE) {
+        const g = o.tkk && TASKG[o.tkk] ? TASKG[o.tkk][0] : '';
+        if (tkE.textContent !== g) tkE.textContent = g;
+        tkE.classList.toggle('self', o.tkk === 'self');
+      }
       if (hb) hb.hidden = !o.hpb;
       if (o.hpb && hs) {
         const p = Math.max(0, Math.min(1, o.hp / o.max));
         hs.style.width = p * 100 + '%';
         hs.style.background = p < 0.3 ? '#e0505a' : p < 0.6 ? '#e0b13a' : '#6fcf6a';
       }
-      if (sx) sx.textContent =
-        (o.fl ? '⚑' : '') + [...(o.sx || '')].map(k => TSX[k] || '').join('') + (o.mt < 0 ? '!' : '');
+      if (sx) {
+        const st = (o.fl ? '⚑' : '') + [...(o.sx || '')].map(k => TSX[k] || '').join('') + (o.mt < 0 ? '!' : '');
+        if (sx.textContent !== st) sx.textContent = st;
+      }
       /* Ausrüstung sichtbar (48-gfx-gear): Banner am Feldzeichen, Held vorn, Waffenschein, Talisman-Aura */
       geDeco(o, el, deg, S.phase === 'battle' ? S.spd : 180, mseen);
     } else {
       el.style.width = ((o.r * (U[o.t].king ? 2.3 : 3.4)) / GW) * 100 + '%';
       el.style.height = '';
-      el.style.transform = '';
+      el.style.transform = at;
       /* Einzelmodelle: gemaltes Wesen auf der Grafik-Bühne (48-gfx-monsters); die Marke wird zum Abzeichen */
       const gm = gmonModel(o, null, ms, gseen);
       el.classList.toggle('gmon', !!gm);
@@ -319,10 +338,15 @@ function drawLayer(list) {
       setTimeout(() => {
         if (el.classList.contains('gone')) {
           el.remove();
-          TK.delete(k);
+          /* Nur das eigene Element abmelden: Taucht ein Regiment kurz nach dem Verschwinden wieder auf, gibt es
+             unter demselben Schlüssel schon ein neues – das würde sonst verwaist auf dem Feld stehen bleiben. */
+          if (TK.get(k) === el) TK.delete(k);
         }
       }, 320);
     }
+  /* Sicherheitsnetz: Feldzeichen ohne Eintrag in TK (verwaist) sofort entfernen */
+  const live = new Set(TK.values());
+  for (const el of layer.querySelectorAll(':scope > .tk')) if (!live.has(el)) el.remove();
 }
 /* Einzelmodelle eines Regiments: o.f Mann breit, o.rk Glieder tief, vorn ist oben.
    Das letzte Glied ist nur teilweise besetzt und mittig ausgerichtet. Reiter und Gerät haben eigene Formen. */
@@ -351,8 +375,33 @@ function modelsSVG(o) {
   }
   return `<svg viewBox="0 0 ${o.w} ${o.d}" preserveAspectRatio="none">${m.join('')}</svg>`;
 }
+/* kurzes Aufblitzen (Treffer, Heilung, Brand). Läuft als eigene Animation – ohne die Seite mitten im Bild neu
+   vermessen zu lassen (das frühere Aus-/Einschalten der Klasse erzwang je Treffer ein Layout). */
+const PULSE = {
+  lunge: (dx, dy) => [[{ offset: 0.5, transform: `translate(${dx || 0}, ${dy || 0}) scale(1.08)` }], 320, 'ease'],
+  hurt: () => [
+    [
+      { offset: 0.25, transform: 'translateX(-8%)', filter: 'drop-shadow(0 0 8px #ff3b2f)' },
+      { offset: 0.75, transform: 'translateX(8%)' }
+    ],
+    320,
+    'ease'
+  ],
+  healed: () => [[{ offset: 0.5, filter: 'drop-shadow(0 0 10px #8dff8a)' }], 500, 'ease'],
+  burn: () => [[{ offset: 0.5, filter: 'drop-shadow(0 0 10px #ff7a2f)' }], 500, 'ease']
+};
+const pulseCalm = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 function pulse(el, c) {
   if (!el) return;
+  const t = el.querySelector && el.querySelector('.tin');
+  if (t && t.animate && PULSE[c]) {
+    if (pulseCalm()) return;
+    const [kf, ms, ease] = PULSE[c](el.style.getPropertyValue('--dx'), el.style.getPropertyValue('--dy'));
+    if (t._pa) t._pa.cancel();
+    t._pa = t.animate(kf, { duration: ms, easing: ease });
+    return;
+  }
+  /* ohne Web-Animationen: wie früher über die Klasse (style.css) */
   el.classList.remove(c);
   void el.offsetWidth;
   el.classList.add(c);
@@ -556,6 +605,10 @@ function fx(f) {
       num(tx, ty - 4, ev.nm || 'Trank', 'cg');
     }
     if (ev.k === 'chfall') num(tx, ty - 4, 'Held gefallen', 'cg');
+    if (ev.k === 'plan' && ev.w === 'flank' && ev.a) {
+      fxRing(ev.a[0], ev.a[1], 9, ev.side ? '#ff9a8a' : '#f2c64c');
+      num(ev.a[0], ev.a[1] - 3, 'Flanke steht!', 'cmd');
+    }
     if (ev.k === 'cmd') {
       fxRing(ev.a[0], ev.a[1], 10, ev.side ? '#ff9a8a' : '#f2c64c');
       num(ev.a[0], ev.a[1] - 3, `Befehle an ${ev.n}`, 'cmd');
@@ -632,6 +685,46 @@ const BIO = {
   asche: { g: [[84, 80, 74], [104, 98, 90]], h: [124, 114, 102], f: [[50, 46, 40], [66, 60, 52]], tr: ['rgba(10,8,6,.5)', ['rgba(58,52,44,.95)', 'rgba(72,64,52,.95)'], 'rgba(140,120,100,.35)'], tu: ['rgba(60,56,50,.5)', 'rgba(120,110,96,.4)'], fl: ['#e86a2a'], w: [[92, 112, 120], [28, 38, 48]] },
   heide: { g: [[108, 108, 80], [128, 122, 92]], h: [148, 138, 104], f: [[38, 58, 42], [56, 74, 54]], tr: ['rgba(14,26,16,.55)', ['rgba(54,84,58,.95)', 'rgba(64,92,62,.95)'], 'rgba(120,150,100,.45)'], tu: ['rgba(132,78,128,.6)', 'rgba(96,110,70,.5)'], fl: ['#b070c0', '#d090d8'], w: [[98, 124, 124], [30, 52, 64]] }
 };
+/* Teil-Neuzeichnen (PAINT): Ändert sich mitten in der Schlacht ein Stück Gelände (Krater, Eis, Brand, Erdwall), wird nur
+   der betroffene Ausschnitt neu gerechnet statt der ganzen Karte – das volle Bild kostet auf dem Handy fast eine
+   Sekunde und ließ die Schlacht jedes Mal stocken. PAINT.pad = Rand in Schritten um die geänderten Felder (Bäume,
+   Schatten, weiche Übergänge); über PAINT.max Flächenanteil lohnt es nicht, dann wird ganz gemalt. */
+const PAINT = { pad: 5, max: 0.6, bk: '', im: null, old: null, box: null, F: ['ter', 'dep', 'hgt', 'ice'] };
+/* geänderte Felder zwischen altem und neuem Gelände: Rechteck [x0, y0, x1, y1] in Schritten, [] = nichts, null = alles */
+function paintDirty(R) {
+  const O = PAINT.old;
+  if (!O || !PAINT.im) return null;
+  let x0 = GW,
+    y0 = GH,
+    x1 = -1,
+    y1 = -1;
+  for (const k of PAINT.F) {
+    const A = O[k],
+      B = R[k];
+    if (!A || !B || A.length !== B.length || A.length !== GW * GH) return null;
+    for (let i = 0; i < A.length; i++)
+      if (A[i] !== B[i]) {
+        const x = i % GW,
+          y = (i / GW) | 0;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+  }
+  if (x1 < 0) return [];
+  const P = PAINT.pad;
+  x0 = Math.max(0, x0 - P);
+  y0 = Math.max(0, y0 - P);
+  x1 = Math.min(GW, x1 + 1 + P);
+  y1 = Math.min(GH, y1 + 1 + P);
+  return (x1 - x0) * (y1 - y0) > GW * GH * PAINT.max ? null : [x0, y0, x1, y1];
+}
+/* beim Teil-Neuzeichnen: liegt der Rasterpunkt weit außerhalb des Ausschnitts? (spart das Zeichnen ins Leere) */
+const paintOut = (x, y) => {
+  const b = PAINT.box;
+  return !!b && (x < b[0] - 4 || x > b[2] + 4 || y < b[1] - 4 || y > b[3] + 4);
+};
 function paint(R, key) {
   const cv = $('terr');
   if (!cv || !cv.getContext || paintKey === key) return;
@@ -640,11 +733,20 @@ function paint(R, key) {
   const PX = 4,
     w = Math.round(GW * PX),
     h = Math.round(GH * PX);
-  cv.width = w;
-  cv.height = h;
+  /* dieselbe Schlacht, nur das Gelände hat sich geändert → Ausschnitt */
+  const bk = key[0] === 'b' ? key.split('|')[0] + '|' + GW : '',
+    part = bk && bk === PAINT.bk && cv.width === w && cv.height === h ? paintDirty(R) : null;
+  PAINT.bk = bk;
+  PAINT.old = bk ? Object.fromEntries(PAINT.F.map(k => [k, R[k].slice()])) : null;
+  if (part && !part.length) return;
+  const [X0, Y0, X1, Y1] = part ? part.map(v => v * PX) : [0, 0, w, h];
+  if (!part) {
+    cv.width = w;
+    cv.height = h;
+  }
   const BI = BIO[R.bio] || BIO.gras,
     g = cv.getContext('2d'),
-    im = g.createImageData(w, h),
+    im = part ? PAINT.im : g.createImageData(w, h),
     D = im.data,
     smp = (A, x, y) => {
       x = Math.max(0, Math.min(GW - 1.001, x - 0.5));
@@ -665,8 +767,8 @@ function paint(R, key) {
     for (let j = 0; j < GW * GH; j++) A[j] = R.ter[j] === k && R.dep[j] < 0.15 ? 1 : 0;
     return A;
   });
-  for (let py = 0; py < h; py++)
-    for (let px = 0; px < w; px++) {
+  for (let py = Y0; py < Y1; py++)
+    for (let px = X0; px < X1; px++) {
       const x = (px + 0.5) / PX,
         y = (py + 0.5) / PX,
         n = fbm(x * 0.5, y * 0.5),
@@ -719,7 +821,17 @@ function paint(R, key) {
       D[o + 2] = Math.min(255, c[2] * s);
       D[o + 3] = 255;
     }
-  g.putImageData(im, 0, 0);
+  PAINT.im = bk ? im : null;
+  PAINT.box = part;
+  /* Ausschnitt: nur dort die Bildpunkte ersetzen und Bewuchs, Bäume, Lager, Wahrzeichen beschnitten neu zeichnen
+     (alles hängt nur vom Ort ab, deshalb passt der Rand nahtlos) */
+  if (part) {
+    g.putImageData(im, 0, 0, X0, Y0, X1 - X0, Y1 - Y0);
+    g.save();
+    g.beginPath();
+    g.rect(X0, Y0, X1 - X0, Y1 - Y0);
+    g.clip();
+  } else g.putImageData(im, 0, 0);
   paintDeco(g, R, PX);
   paintDetail(g, R, PX);
   for (let y = 1; y < GH; y += 2.2)
@@ -728,6 +840,7 @@ function paint(R, key) {
         jy = y + (hsh((y * 5) | 0, (x * 3) | 0) - 0.5) * 1.6,
         i = ci(jx, jy);
       if (R.ter[i] !== 1 || R.dep[i] > 0.15) continue;
+      if (part && (jx < part[0] - 3 || jx > part[2] + 3 || jy < part[1] - 3 || jy > part[3] + 3)) continue;
       const r = (1 + hsh((jx * 9) | 0, (jy * 9) | 0) * 0.7) * PX;
       g.fillStyle = BI.tr[0];
       g.beginPath();
@@ -742,8 +855,13 @@ function paint(R, key) {
       g.arc(jx * PX - r * 0.3, jy * PX - r * 0.3, r * 0.35, 0, 7);
       g.fill();
     }
+  /* Lagerplätze beider Seiten als Teil der Landschaft (41-camp.js) */
+  if (typeof paintCamps === 'function') paintCamps(g, R, PX);
   paintMarks(g, R, PX);
-  hookEmit('paint', cv, R);
+  if (part) g.restore();
+  PAINT.box = null;
+  /* drittes Argument: nur ein Ausschnitt wurde neu gemalt (Spuren, Gefallene, Brandflecken bleiben liegen) */
+  hookEmit('paint', cv, R, !!part);
 }
 /* Wahrzeichen zeichnen (Draufsicht, Licht von oben links, Schatten nach unten rechts) */
 function paintMarks(g, R, PX) {
@@ -1204,6 +1322,7 @@ function paintDetail(g, R, PX) {
   g.lineCap = 'round';
   for (let y = 0.4; y < GH; y += 0.8)
     for (let x = 0.4; x < GW; x += 0.8) {
+      if (paintOut(x, y)) continue;
       const jx = x + (J(x, y) - 0.5) * 0.7,
         jy = y + (J(y + 3, x) - 0.5) * 0.7,
         r = J(x + 11, y + 7),
@@ -1302,12 +1421,14 @@ function paintDetail(g, R, PX) {
   /* Ackerfurchen: dunkle Linien längs der Streifen */
   for (let y = 0.25; y < GH; y += 0.5)
     for (let x = 0.25; x < GW; x += 0.5) {
+      if (paintOut(x, y)) continue;
       if (T(x, y) !== TC.field) continue;
       if (Math.abs(Math.sin(x * 2.1 + y * 0.5)) < 0.12) dot(x, y, 0.14, 'rgba(110,84,30,.55)');
     }
   /* Dorf: Dachfirst und Schornstein auf den Häusern (gleiche Lagen wie in paintDeco) */
   for (let y = 1.6; y < GH; y += 4)
     for (let x = 1.6; x < GW; x += 4) {
+      if (paintOut(x, y)) continue;
       const Jd = (a, b) => hsh((a * 7) | 0, (b * 13) | 0),
         jx = x + (Jd(x, y) - 0.5) * 1.4,
         jy = y + (Jd(y, x) - 0.5) * 1.4;
@@ -1525,6 +1646,7 @@ function paintDeco(g, R, PX) {
     J = (a, b) => hsh((a * 7) | 0, (b * 13) | 0);
   for (let y = 0.8; y < GH; y += 1.5)
     for (let x = 0.8; x < GW; x += 1.5) {
+      if (paintOut(x, y)) continue;
       const jx = x + (J(x, y) - 0.5) * 1.2,
         jy = y + (J(y, x) - 0.5) * 1.2;
       if (T(jx, jy) !== TC.rubble || J(x + 3, y) < 0.35) continue;
@@ -1540,6 +1662,7 @@ function paintDeco(g, R, PX) {
     }
   for (let y = 1.5; y < GH; y += 3.4)
     for (let x = 1.5; x < GW; x += 3.4) {
+      if (paintOut(x, y)) continue;
       if (T(x, y) !== TC.ruins || J(x, y) < 0.3) continue;
       const L = (1.6 + J(y, x) * 2.4) * PX,
         th = 0.7 * PX,
@@ -1629,6 +1752,7 @@ function paintDeco(g, R, PX) {
   townMarket(g, town, PX);
   for (let y = 0.5; y < GH; y += 1.1)
     for (let x = 0.5; x < GW; x += 1.1) {
+      if (paintOut(x, y)) continue;
       if (T(x, y) !== TC.hedge) continue;
       const r = (0.55 + J(x, y) * 0.25) * PX;
       g.fillStyle = 'rgba(16,34,14,.5)';
@@ -1663,6 +1787,10 @@ const hitU = (u, x, y) => {
 function placeAt(u, x, y) {
   if (latBuild()) return withFrame(S.map, () => placeAt(u, x, y));
   if (!u) return;
+  if (isK(u)) {
+    S.msg = 'Das Lager steht fest – es gehört zur Landschaft.';
+    return;
+  }
   const P = U[u.t],
     F = uForm(u);
   x = Math.max(F.w / 2, Math.min(GW - F.w / 2, x));
@@ -1689,6 +1817,38 @@ function placeAt(u, x, y) {
 }
 const prevFoes = () =>
   S.prev && S.enemy && hasRecon() ? S.enemy.filter(u => fullView() || u.pos.y >= 27) : [];
+/* Plan-Vorschau beim Aufstellen: je Regiment ein Pfeil (Angriff, Bogen = Flanke, Balken = halten, kurz = langsam nach,
+   gestrichelt = schießen) und das Zeichen seiner Aufgabe. Koordinaten im Aufstellungsrahmen. */
+function planSVG() {
+  if (S.step !== 'deploy' || !STRAT[S.form] || !genOnField()) return '';
+  const P = planPreview(S.form, fielded());
+  if (!P.length) return '';
+  const cx = P.reduce((a, p) => a + p.u.pos.x, 0) / P.length,
+    /* seitliche Karte: der Rahmen ist gedreht – Schrift zurückdrehen, damit sie lesbar bleibt */
+    lat = isLat(S.map);
+  return (
+    '<g class="plan">' +
+    /* Beschriftung abwechselnd in zwei Zeilen, damit sich benachbarte Regimenter nicht überschreiben */
+    P.sort((a, b) => a.u.pos.x - b.u.pos.x).map(({ u, k }, i) => {
+      const F = uForm(u),
+        x = u.pos.x,
+        y = u.pos.y - F.d / 2 - 1.2,
+        [g, a] = TASKG[k] || ['', ''],
+        dir = x < cx ? -1 : 1,
+        head = (hx, hy) => `<path d="M${hx - 1.6} ${hy + 2.2}L${hx} ${hy}L${hx + 1.6} ${hy + 2.2}" class="pla"/>`;
+      let d = '';
+      if (a === 'a') d = `<path d="M${x} ${y}V${y - 15}" class="pla"/>${head(x, y - 15)}`;
+      else if (a === 's') d = `<path d="M${x} ${y}V${y - 7}" class="pla"/>${head(x, y - 7)}`;
+      else if (a === 'r') d = `<path d="M${x} ${y}V${y - 20}" class="pla dot"/>${head(x, y - 20)}`;
+      else if (a === 'f') d = `<path d="M${x} ${y}q${dir * 13} ${-7} ${dir * 9} ${-22}" class="pla"/><circle cx="${x + dir * 9}" cy="${y - 22}" r="1.3" class="plh"/>`;
+      else if (a === 'h') d = `<path d="M${x - F.w / 2} ${y - 1}H${x + F.w / 2}" class="pla bar"/>`;
+      /* seitlich endet die Schrift vor dem Regiment, sonst überdeckt sie dessen Stärkezahl */
+      const ty = u.pos.y + F.d / 2 + (lat ? 3.2 : 4.2 + (i % 2) * 3.4);
+      return `${d}<text x="${x}" y="${ty}" class="plt" text-anchor="${lat ? 'end' : 'middle'}"${lat ? ` transform="rotate(-90 ${x} ${ty})"` : ''}>${g} ${TASKN[k] || ''}</text>`;
+    }).join('') +
+    '</g>'
+  );
+}
 function tapBoard(x, y) {
   if (latBuild()) return withFrame(S.map, () => tapBoard(x, y));
   if (S.phase !== 'build') return;
@@ -1763,7 +1923,8 @@ const inRect = (el, e) => {
       if (inBattle()) return;
       if (S.phase !== 'build') return;
       const [x, y] = wposB(e),
-        u = fielded().find(o => hitU(o, x, y));
+        /* das Lager lässt sich antippen, aber nicht ziehen */
+        u = fielded().find(o => !isK(o) && hitU(o, x, y));
       drag = { x, y, u, mv: false };
       if (u && bd.setPointerCapture) bd.setPointerCapture(e.pointerId);
     });
@@ -1804,6 +1965,12 @@ const inRect = (el, e) => {
     });
   }
 }
+/* Ändert das Spielfeld seine Größe (Drehen des Geräts, Fenster, Karte groß/klein), stehen die in Bildpunkten gesetzten
+   Feldzeichen der Schlacht falsch – dann neu setzen. */
+if (typeof ResizeObserver !== 'undefined' && layer && layer.nodeType === 1)
+  new ResizeObserver(() => {
+    if (typeof S !== 'undefined' && S && (S.phase === 'battle' || S.phase === 'result') && S.frames && S.frames[S.fi]) boardRender(false);
+  }).observe(layer);
 function boardRender(B) {
   if (LATF.on) return withDisp(() => boardRender(B));
   const fr = !B && S.frames ? S.frames[S.fi] : null,
@@ -1822,7 +1989,7 @@ function boardRender(B) {
     let ob = '',
       L = [];
     const mkB = () => {
-    ob += `<rect x="0" y="${ZY}" width="${GW}" height="${GH - ZY}" class="zn"/><line x1="0" y1="${ZY}" x2="${GW}" y2="${ZY}" class="znl"/><line x1="0" y1="${ZC}" x2="${GW}" y2="${ZC}" class="znc"/><text x="${GW - 1.5}" y="${ZY + 3.6}" class="znt" text-anchor="end">Aufstellung</text><text x="${GW - 1.5}" y="${ZC + 3.6}" class="znt" text-anchor="end">Lager</text><line x1="0" y1="${ZY - SCOUT_Y}" x2="${GW}" y2="${ZY - SCOUT_Y}" class="znc"/><text x="${GW - 1.5}" y="${ZY - SCOUT_Y + 3.6}" class="znt" text-anchor="end">Aufklärer</text><line x1="0" y1="${GH - ZY}" x2="${GW}" y2="${GH - ZY}" class="znl e"/>`;
+    ob += `<rect x="0" y="${ZY}" width="${GW}" height="${GH - ZY}" class="zn"/><line x1="0" y1="${ZY}" x2="${GW}" y2="${ZY}" class="znl"/><line x1="0" y1="${ZC}" x2="${GW}" y2="${ZC}" class="znc"/><text x="${GW - 1.5}" y="${ZY + 3.6}" class="znt" text-anchor="end">Aufstellung</text><text x="${GW - 1.5}" y="${ZC + 3.6}" class="znt" text-anchor="end">Lager</text><line x1="0" y1="${ZY - SCOUT_Y}" x2="${GW}" y2="${ZY - SCOUT_Y}" class="znc"/><text x="${GW - 1.5}" y="${ZY - SCOUT_Y + 3.6}" class="znt" text-anchor="end">Aufklärer</text>${planSVG()}<line x1="0" y1="${GH - ZY}" x2="${GW}" y2="${GH - ZY}" class="znl e"/>`;
     if (!fullView())
       ob += `<rect x="0" y="0" width="${GW}" height="${hasRecon() && S.prev ? 27 : GH / 2}" class="fogb"/>`;
     const sel = su && su.pos ? su : se;
@@ -1926,6 +2093,7 @@ function boardRender(B) {
         hp: u.hp,
         max: u.max,
         hpb: 1,
+        tkk: u.side === 0 ? u.tkk : '',
         w: u.sg ? 0 : u.w,
         d: u.d,
         fa: u.fa,

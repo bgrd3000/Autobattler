@@ -49,6 +49,22 @@ const bestPrey = (u, foes, us) => foes.slice().sort((a, b) => preyScore(u, a, us
 /* lohnt sich die Beute sofort, oder lieber am Flügel warten? */
 const ripe = (f, us) =>
   !!f && (f.flee || f.pin || f.hp / f.max < 0.6 || isRanged(f.t) || alone(f, us) || CTX.t > 75);
+/* Geduld beim Lauern (Sekunden seit dem ersten Lauern): danach greift Reiterei erst Schützen und Geschütze an (soft),
+   später auch frische Blöcke (hard). Unter Beschuss ist die Geduld sofort vorbei – wer steht, wird nur abgeschossen. */
+/* wing: ohne Feindsicht hält Reiterei ihren Flügel auf Höhe der Front (wingPt); false = sie sucht den Feind wie alle anderen */
+const LURK = { soft: 8, hard: 25, shot: true, wing: true };
+/* Lauern oder zuschlagen? Liefert das Ziel für den Angriff oder null (= weiter lauern). p = bisheriges Ziel */
+function lurkStrike(u, p, foes) {
+  if (u.lk0 == null) u.lk0 = CTX.t;
+  const waited = CTX.t - u.lk0,
+    shot = LURK.shot && CTX.t - (u.rhT ?? -99) < 3;
+  if (!shot && waited <= LURK.soft) return null;
+  const soft = foes
+    .filter(f => f.hp > 0 && !U[f.t].king && isRanged(f.t))
+    .sort((a, b) => dist(u, a) - dist(u, b))[0];
+  if (soft) return soft;
+  return shot || waited > LURK.hard ? p || foes.filter(f => f.hp > 0 && !U[f.t].king).sort((a, b) => dist(u, a) - dist(u, b))[0] || null : null;
+}
 /* Lauerstellung: seitlich hinter der eigenen Front, außer Reichweite des Ziels */
 function lurkPt(u, g) {
   /* einmal gewählt, bleibt der Lauerplatz 5 s stehen – sonst pendelt die Reiterei mit jeder Bewegung des Ziels */
@@ -98,6 +114,67 @@ function cavThreat(u, foesA) {
   }
   return n;
 }
+/* Zeichen je Aufgabe (am Feldzeichen, in der Vorschau) und Art des Pfeils in der Plan-Vorschau:
+   a = Angriff geradeaus, f = Flanke (Bogen außen herum), h = halten (Querbalken), s = langsam nach, r = schießen */
+const TASKG = {
+  line: ['⚔', 'a'],
+  pike: ['⚔', 'a'],
+  brk: ['»', 'a'],
+  prey: ['»', 'a'],
+  deep: ['»', 'f'],
+  hunt: ['↷', 'f'],
+  flank: ['↷', 'f'],
+  wing: ['↷', 'f'],
+  hold: ['■', 'h'],
+  guard: ['■', 'h'],
+  wait: ['…', 'h'],
+  back: ['■', 'h'],
+  heal: ['✚', 'h'],
+  fire: ['◎', 'r'],
+  kite: ['◎', 'r'],
+  screen: ['∴', 'a'],
+  slow: ['›', 's'],
+  self: ['?', '']
+};
+/* Welche Aufgabe die Strategie einem Regiment gibt – Vorschau vor der Schlacht. Spiegelt die Verteilung in plan()
+   (dort hängt sie zusätzlich von den gesichteten Feinden ab; hier gilt: der Feind hat Linie, Reiter und Schützen).
+   wing = 'L' | 'C' | 'R', strong = stärkerer Flügel, ownRng = eigenes Heer hat Schützen. Test: t_camp „Plan-Vorschau“. */
+function planKind(st, u, wing, strong, ownRng) {
+  const r = roleOf(u),
+    melee = r === 'line' || r === 'pike' || r === 'mon',
+    kd = kindOf(u);
+  if (st === 'sturm') return r === 'cav' ? 'brk' : 'line';
+  if (st === 'stellung' && r !== 'siege') return r === 'shoot' ? 'fire' : 'hold';
+  if (isHunter(u)) return 'prey';
+  if (st === 'amboss' && melee) return 'hold';
+  if (st === 'amboss' && r === 'cav') return 'flank';
+  if (st === 'schief' && wing !== strong && wing !== 'C' && r !== 'shoot' && r !== 'siege') return 'slow';
+  if (st === 'umfassung' && melee && wing === 'C') return 'slow';
+  if (st === 'umfassung' && (melee || r === 'cav')) return 'flank';
+  if (st === 'zermuerben' && r === 'shoot') return 'kite';
+  if (st === 'zermuerben' && melee) return 'wait';
+  if (kd === 'heil') return 'heal';
+  if (kd === 'flieger') return 'deep';
+  if (kd === 'stoss') return 'brk';
+  if (kd === 'wall' && ownRng) return 'guard';
+  if (r === 'pike') return 'pike';
+  if (r === 'line') return 'line';
+  if (r === 'cav') return 'hunt';
+  if (r === 'mon') return 'brk';
+  if (r === 'skir') return 'screen';
+  return r === 'siege' ? 'back' : 'fire';
+}
+/* Vorschau für ein aufgestelltes Heer: [{ u, k, wing }] */
+function planPreview(st, units) {
+  const own = units.filter(u => u.pos && !U[u.t].king);
+  if (!own.length || !STRAT[st]) return [];
+  const cx = own.reduce((a, u) => a + u.pos.x, 0) / own.length,
+    wg = u => (u.pos.x < cx - 8 ? 'L' : u.pos.x > cx + 8 ? 'R' : 'C'),
+    pw = w => own.filter(u => wg(u) === w).reduce((a, u) => a + U[u.t].hp * (U[u.t].atk + 0.5 * (U[u.t].arm || 0)), 0),
+    strong = pw('L') >= pw('R') ? 'L' : 'R',
+    rng = own.some(u => isRanged(u.t) && roleOf(u) !== 'siege');
+  return own.map(u => ({ u, wing: wg(u), k: planKind(st, u, wg(u), strong, rng) }));
+}
 /* Platzhalter-Ziel „stehen bleiben“ */
 const STAY = { stay: 1 };
 
@@ -123,12 +200,12 @@ function commanders(us, s) {
     if (o.hp <= 0 || o.side !== s) continue;
     if (o.ch && CHR[o.ch]) {
       const C = CHR[o.ch];
-      L.push({ x: o.x, y: o.y, id: o.id, gen: !!C.gen, r: (CMDR[C.rk] || 15) + 5 * ((o.chl || 1) - 1) });
+      L.push({ x: o.x, y: o.y, id: o.id, gen: !!C.gen, lv: o.chl || 1, r: (CMDR[C.rk] || 15) + 5 * ((o.chl || 1) - 1) });
     }
   }
   const fg = (CTX.genFree || [0, 0])[s],
     camp = us.find(o => o.side === s && U[o.t].king && o.hp > 0);
-  if (fg && camp) L.push({ x: camp.x, y: camp.y, id: camp.id, gen: true, r: CMDR[3] + 5 * (fg - 1) });
+  if (fg && camp) L.push({ x: camp.x, y: camp.y, id: camp.id, gen: true, lv: fg, r: CMDR[3] + 5 * (fg - 1) });
   return L;
 }
 const hasGeneral = (us, s) => commanders(us, s).some(c => c.gen);
@@ -140,13 +217,18 @@ function cmdInit(us) {
       cx = own.reduce((a, o) => a + o.x, 0) / (own.length || 1);
     own.forEach(o => (o.wing = o.x < cx - 8 ? 'L' : o.x > cx + 8 ? 'R' : 'C'));
     const cms = commanders(us, s);
-    own.forEach(o => (o.inCmd = cms.some(c => c.id === o.id || dist(c, o) <= c.r)));
+    const g0 = cms.find(c => c.gen);
+    own.forEach(o => (o.inCmd = !!g0 || cms.some(c => c.id === o.id || dist(c, o) <= c.r)));
     const pw = w => own.filter(o => o.wing === w).reduce((a, o) => a + powerOf(o), 0);
     return {
       seen: new Set(),
       due: -1,
       next: 0,
       gen: hasGeneral(us, s),
+      /* had: es gab je einen Plan – fällt der General, gelten die letzten Befehle weiter; lv = Stufe des Generals */
+      had: false,
+      lv: 1,
+      log: { t0: null, flank: null, genT: null },
       strong: pw('L') >= pw('R') ? 'L' : 'R',
       str0: own.reduce((a, o) => a + o.hp, 0) || 1
     };
@@ -162,7 +244,17 @@ function commandTick(us, ev) {
   if (!CTX.cmd) cmdInit(us);
   for (const s of [0, 1]) {
     const C = CTX.cmd[s];
-    C.gen = hasGeneral(us, s);
+    const was = C.gen,
+      gen = commanders(us, s).find(c => c.gen);
+    C.gen = !!gen;
+    if (gen) C.lv = gen.lv || 1;
+    /* General gefallen: keine neuen Befehle mehr, die letzten gelten weiter */
+    if (was && !C.gen && C.had && C.log.genT == null) {
+      C.log.genT = CTX.t;
+      const cp = us.find(o => o.side === s && U[o.t].king) || { x: 0, y: 0 };
+      if (ev) ev.push({ k: 'plan', side: s, w: 'gen', a: [cp.x, cp.y], b: [cp.x, cp.y] });
+    }
+    planWatch(us, s, ev);
     let fresh = 0;
     for (const id of CTX.V[s])
       if (!C.seen.has(id)) {
@@ -173,7 +265,8 @@ function commandTick(us, ev) {
     if (fresh && C.due < 0) C.due = CTX.t + 0.5;
     if ((C.due >= 0 && CTX.t >= C.due) || (C.next && CTX.t >= C.next)) {
       C.due = -1;
-      C.next = CTX.t + 6;
+      /* ein besserer General steuert schneller nach: alle 6,5 / 5 / 3,5 s */
+      C.next = CTX.t + Math.max(3, 8 - 1.5 * C.lv);
       plan(us, s, ev);
     }
   }
@@ -204,7 +297,8 @@ function plan(us, s, ev) {
   const st = (CTX.form && CTX.form[s]) || 'linie',
     near1 = u => foes.slice().sort((a, b) => dist(u, a) - dist(u, b))[0];
   for (const u of own) {
-    const cmd = cms.find(c => c.id === u.id || dist(c, u) <= c.r);
+    /* der General führt das ganze Heer; ohne ihn nur, wer nah bei einem Befehlshaber steht */
+    const cmd = cms.find(c => c.gen) || cms.find(c => c.id === u.id || dist(c, u) <= c.r);
     u.inCmd = !!cmd;
     if (!cmd || u.ord !== 'auto') continue;
     const r = roleOf(u),
@@ -261,8 +355,12 @@ function plan(us, s, ev) {
     else [k, tg] = ['fire', pick(u, [...eCav, ...eLine])];
     if (!tg) continue;
     /* Befehle brauchen Zeit: je weiter vom Befehlshaber, desto später */
-    u.task = { k, tid: tg.id, at: CTX.t + 0.3 + dist(cmd, u) / 60 };
+    u.task = { k, tid: tg.id, at: CTX.t + 0.3 + dist(cmd, u) / (60 * (cmd.lv || 1)), t0: u.task && u.task.k === k ? u.task.t0 : CTX.t };
     n++;
+  }
+  if (n) {
+    CTX.cmd[s].had = true;
+    if (CTX.cmd[s].log.t0 == null) CTX.cmd[s].log.t0 = CTX.t;
   }
   if (n && ev) {
     const g = cms.find(c => c.gen) || cms[0];
@@ -505,6 +603,8 @@ function taskGoal(u, foesA) {
       th = cavThreat(u, foesA);
     if (th) return th;
     if (ripe(p, CTX.us || [])) return p;
+    const hit = lurkStrike(u, p, vis);
+    if (hit) return hit;
     u.lurk = true;
     return lurkPt(u, p);
   }
@@ -513,13 +613,15 @@ function taskGoal(u, foesA) {
     const th = cavThreat(u, foesA);
     if (th) return th;
     if (!g.pin && !ripe(g, CTX.us || []) && dist(u, g) > 18) {
+      const hit = lurkStrike(u, g, foesA.filter(o => CTX.V[u.side].has(o.id)));
+      if (hit) return hit;
       u.lurk = true;
       return lurkPt(u, g);
     }
   }
-  if (T.k === 'hold') return close.length ? close[0] : eng || STAY;
+  if (T.k === 'hold') return close.length ? close[0] : eng || holdFree(u, T, g) || STAY;
   if (T.k === 'wait')
-    return close.length ? close[0] : eng || (strengthOf(CTX.us || [], 1 - u.side) < 0.75 ? g : STAY);
+    return close.length ? close[0] : eng || (strengthOf(CTX.us || [], 1 - u.side) < 0.75 ? g : holdFree(u, T, g) || STAY);
   if (T.k === 'kite') {
     /* Abstand halten: vor Nahkämpfern zum eigenen Lager zurückweichen */
     const m = foesA.find(o => !isRanged(o.t) && !U[o.t].king && dist(u, o) <= 22);
@@ -544,6 +646,45 @@ function taskGoal(u, foesA) {
   return kindGoal(u, g, foesA);
 }
 
+/* Halten heißt nicht zusehen: Wer hält oder abwartet, greift ein, sobald ein Nachbar im Nahkampf steht
+   (Ziel: dessen Gegner) oder der Feind HOLD_T Sekunden lang nicht gekommen ist (Ziel: das befohlene). */
+const HOLD_T = 18,
+  HOLD_R = 26;
+function holdFree(u, T, g) {
+  const us = CTX.us || [],
+    ally = us.find(o => o.side === u.side && o.id !== u.id && o.hp > 0 && !U[o.t].king && o.pin && dist(u, o) <= HOLD_R);
+  if (ally) {
+    const foe = us.filter(o => o.side !== u.side && o.hp > 0 && !U[o.t].king && CTX.V[u.side].has(o.id)).sort((a, b) => dist(ally, a) - dist(ally, b))[0];
+    if (foe) return foe;
+  }
+  return CTX.t - (T.t0 == null ? T.at : T.t0) > HOLD_T ? g : null;
+}
+/* Wendepunkte des Plans fürs Kampflog und die Auswertung: erster Flankenangriff, der steht */
+function planWatch(us, s, ev) {
+  const C = CTX.cmd[s];
+  if (!C.had || C.log.flank != null) return;
+  const f = us.find(o => o.side === s && o.hp > 0 && o.task && (o.task.k === 'flank' || o.task.k === 'wing' || o.task.k === 'hunt') && o.pin);
+  if (!f) return;
+  C.log.flank = CTX.t;
+  if (ev) ev.push({ k: 'plan', side: s, w: 'flank', a: [f.x, f.y], b: [f.x, f.y] });
+}
+/* Auswertung des Plans einer Seite (für das Ergebnis-Fenster): wie viele Regimenter einen Befehl bekamen,
+   wie viele davon gekämpft haben (Schaden ausgeteilt), wann die Flanke stand, ob der General fiel */
+function planReport(us, s) {
+  const C = CTX.cmd && CTX.cmd[s];
+  if (!C || !C.had) return null;
+  const own = us.filter(o => o.side === s && !U[o.t].king && !o.sg),
+    led = own.filter(o => o.task);
+  return {
+    form: (CTX.form && CTX.form[s]) || 'linie',
+    n: own.length,
+    led: led.length,
+    done: led.filter(o => (o.dmgD || 0) > 0).length,
+    flank: C.log.flank == null ? null : +(C.log.flank - (C.log.t0 || 0)).toFixed(0),
+    gen: C.log.genT == null ? null : +C.log.genT.toFixed(0)
+  };
+}
+
 /* Vor dem ersten Befehl: was die Strategie bis zur Feindsichtung vorsieht (null = vorrücken) */
 function preGoal(u) {
   if (!CTX.cmd || !CTX.cmd[u.side].gen) return null;
@@ -565,7 +706,7 @@ function selfGoal(u, foes, foesA) {
   u.lurk = false;
   /* auch ohne Befehl nach Art kämpfen: Jäger hetzen Beute, Reiterei lauert auf gebundene Gegner */
   const r = roleOf(u);
-  if (!foes.length && (isHunter(u) || r === 'cav')) return wingPt(u);
+  if (LURK.wing && !foes.length && (isHunter(u) || r === 'cav')) return wingPt(u);
   if (foes.length && (isHunter(u) || r === 'cav')) {
     const th = cavThreat(u, foesA);
     if (th) {
@@ -578,6 +719,11 @@ function selfGoal(u, foes, foesA) {
     if (p && ripe(p, CTX.us || [])) {
       u.aG = p.id;
       return p;
+    }
+    const hit = lurkStrike(u, p, foes);
+    if (hit) {
+      u.aG = hit.id;
+      return hit;
     }
     u.aT = CTX.t + 1;
     u.aG = null;

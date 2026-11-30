@@ -1,0 +1,106 @@
+/* Autobattler · Spielstand des Einzelspiels: liegt im Browser (localStorage), nicht auf dem Server.
+   Gespeichert wird nach jeder Aktion (höchstens alle 2 s) und beim Verlassen der Seite; ein Gerät hat genau
+   einen laufenden Feldzug. Schlachten werden nie mittendrin gespeichert: Sobald gekämpft wurde, merkt sich der
+   Spielstand nur noch das Ergebnis – wer während der Schlacht schließt, landet beim nächsten Mal danach
+   (kein erneutes Auswürfeln). Mehrspieler-Partien speichert der Server, sie bleiben hier außen vor. */
+const SAVE_K = 'kampagne.save',
+  SAVE = { last: 0, timer: 0, fought: false };
+/* nicht gespeichert: Kampfbilder und Kampf-Rohdaten (groß, nach der Schlacht nicht mehr nötig) */
+const SAVE_SKIP = ['frames', 'res', 'bmods', 'bmap', 'showRep', 'stratM', 'routeHide', 'mapFull', 'selS', 'selU', 'selC', 'selB', 'selE'];
+const saveOk = () => saveHere() && S && !S.mp && S.fac && S.phase !== 'over';
+function saveRun() {
+  clearTimeout(SAVE.timer);
+  SAVE.last = Date.now();
+  if (!saveOk()) return;
+  const o = {};
+  for (const k in S) if (!SAVE_SKIP.includes(k)) o[k] = S[k];
+  /* gemeinsame Verweise als Nummern: S.opp ist eines der KI-Heere, S.enemy dessen Armee */
+  o.opp = S.ai.indexOf(S.opp);
+  o.enemy = !!S.enemy;
+  /* nach dem Kampf: nur der Ausgang, beim Laden geht es direkt mit „Weiter“ weiter */
+  if (SAVE.fought || S.phase === 'battle' || S.phase === 'result') {
+    o.phase = 'result';
+    o.res = S.res ? { out: S.res.out } : null;
+  }
+  try {
+    localStorage.setItem(SAVE_K, JSON.stringify({ v: VERSION, at: Date.now(), S: o }));
+  } catch (e) {
+    /* privater Modus oder Speicher voll: Spiel läuft weiter, nur ohne Spielstand */
+  }
+}
+/* höchstens alle 2 s schreiben; spätere Änderungen holt ein Nachzügler-Aufruf nach */
+function saveSoon() {
+  if (!saveOk()) return;
+  const wait = 2000 - (Date.now() - SAVE.last);
+  if (wait <= 0) return saveRun();
+  clearTimeout(SAVE.timer);
+  SAVE.timer = setTimeout(saveRun, wait);
+}
+function saveInfo() {
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_K));
+    return d && d.S && d.S.fac ? d : null;
+  } catch (e) {
+    return null;
+  }
+}
+function dropSave() {
+  clearTimeout(SAVE.timer);
+  SAVE.fought = false;
+  try {
+    localStorage.removeItem(SAVE_K);
+  } catch (e) {
+    /* nichts zu löschen */
+  }
+}
+/* Spielstand laden; false, wenn keiner da ist oder er nicht mehr passt (dann wird er verworfen) */
+function loadRun() {
+  const d = saveInfo();
+  if (!d) return false;
+  const keep = S;
+  try {
+    const o = d.S;
+    S = o;
+    S.opp = S.ai[o.opp] || S.ai[(S.round - 1) % S.ai.length];
+    S.enemy = o.enemy && S.opp.army ? S.opp.army : null;
+    S.selS = [];
+    S.selU = [];
+    S.selC = null;
+    S.showRep = false;
+    S.frames = [];
+    SAVE.fought = false;
+    if (S.phase === 'result') {
+      /* die Schlacht ist geschlagen: Belohnungen verteilen, weiter zur Kartenwahl (wie „Weiter“) */
+      S.res = S.res || { out: 'loss' };
+      next();
+    }
+    $('rules').innerHTML = rulesHTML();
+    render();
+    return true;
+  } catch (e) {
+    console.error('Spielstand nicht ladbar:', e);
+    S = keep;
+    dropSave();
+    return false;
+  }
+}
+/* nur im Browser: Tests und Server haben weder localStorage noch Zeitgeber */
+const saveHere = () => typeof SERVER === 'undefined' && typeof localStorage !== 'undefined' && typeof setTimeout !== 'undefined';
+hookOn('render', () => {
+  if (!saveHere()) return;
+  if (S && (S.phase === 'route' || S.phase === 'over')) SAVE.fought = false;
+  if (S && S.phase === 'over') dropSave();
+  else saveSoon();
+});
+/* Kampf gerechnet: sofort sichern (nach dem Ende von fight(), dann steht die Phase auf „battle“) */
+hookOn('battle', () => {
+  if (!saveHere() || S.mp) return;
+  SAVE.fought = true;
+  setTimeout(saveRun, 0);
+});
+/* nur im Browser – nicht in der Mehrspieler-Engine auf dem Server (SERVER) */
+if (typeof SERVER === 'undefined' && typeof window !== 'undefined' && typeof document !== 'undefined') {
+  /* Handy: Tab wechselt in den Hintergrund oder wird geschlossen – jetzt sichern */
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && saveRun());
+  window.addEventListener('pagehide', saveRun);
+}

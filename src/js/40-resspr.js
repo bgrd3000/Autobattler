@@ -1,0 +1,4 @@
+/* Autobattler · Bilder der Rohstoffe (je Güte 1 · 2 · 3+) und Element-Steine: Feld im Sammelbild css/ui/res.png
+   (32 × 32, 16 Spalten). Zugeordnet im Zuordner „Bilder zuordnen“, eingebaut mit tools/uikit/apply.py;
+   Rohstoffe ohne Eintrag behalten das gezeichnete Sechseck. */
+const RSPR = { cols: 16, rows: 4, px: 32, m: {"e1": 0, "e2": 1, "e3": 2, "h1": 3, "h2": 4, "h3": 5, "l1": 6, "l2": 7, "l3": 8, "n1": 9, "n2": 10, "n3": 11, "t1": 12, "t2": 13, "t3": 14, "p1": 15, "p2": 16, "p3": 17, "k1": 18, "k2": 19, "k3": 20, "a1": 21, "a2": 22, "a3": 23, "u1": 24, "u2": 25, "u3": 26, "c1": 27, "c2": 28, "c3": 29, "s1": 30, "s2": 31, "s3": 32, "F": 33, "I": 34, "B": 35, "R": 36, "D": 37, "L": 38, "Z": 39, "Y": 40, "X": 41, "G": 42, "T": 43, "V": 44, "C": 45, "A": 46, "o1": 47, "o2": 48, "o3": 49} };

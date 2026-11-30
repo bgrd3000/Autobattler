@@ -11,15 +11,38 @@ function geDeco(o, el, deg, ms, seen) {
   /* Bannertuch in der Farbe des Banners unter der Regimentsfahne */
   const tin = el && el.querySelector('.tin');
   if (tin) {
+    /* Banner aus der Ausrüstung (ebc) oder Element-Banner (bn): das Tuch selbst leuchtet in seiner Farbe */
+    const bc = o.ebc || (o.bn && EL[o.bn[0]] ? EL[o.bn[0]].c : '');
     let f = tin.querySelector('.ebf');
-    if (o.ebc && !f) {
+    if (bc && !f) {
       f = document.createElement('span');
       f.className = 'ebf';
       tin.appendChild(f);
     }
     if (f) {
-      f.hidden = !o.ebc;
-      if (o.ebc) f.style.setProperty('--ebc', o.ebc);
+      f.hidden = !bc;
+      if (bc) f.style.setProperty('--ebc', bc);
+    }
+    /* Ausrüstung als kleine Zeichen links am Feldzeichen, Umriss leuchtet in der Farbe des Stücks:
+       Gegenstand (eigenes Symbol), Waffe (Schwerter), Rüstung (Schild, Farbe des Werkstoffs) */
+    const mt = o.erm && MAT[o.erm],
+      R = o.rl && RELI[o.rl],
+      E = [
+        R ? ['ic-' + R.ic, R.c, R.n] : 0,
+        o.ewc ? ['b-swords', o.ewc, 'Waffen'] : 0,
+        mt ? ['b-shield', mt.g || '#' + mt.t.toString(16).padStart(6, '0'), 'Rüstungen: ' + mt.n] : 0
+      ].filter(Boolean),
+      sig = E.map(x => x[0] + x[1]).join('|');
+    let q = tin.querySelector('.eqi');
+    if (E.length && !q) {
+      q = document.createElement('span');
+      q.className = 'eqi';
+      tin.appendChild(q);
+    }
+    if (q && q.dataset.sig !== sig) {
+      q.dataset.sig = sig;
+      q.hidden = !E.length;
+      q.innerHTML = E.map(([id, c, n]) => `<svg style="--qc:${c}" aria-label="${n}"><use href="#${id}"/></svg>`).join('');
     }
   }
   if (typeof GFX === 'undefined' || !GFX.ok || GFX.gearFail || !GFX.L || !GFX.L.units) return;
