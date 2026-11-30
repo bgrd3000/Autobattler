@@ -49,7 +49,7 @@ globalThis.A = {
   dims: () => ({ GW, GH }),
   isRanged, isK: u => !!U[u.t].king,
   /* Schalter des Spiels, die der Test ab- oder umstellen kann (OFF=LINEX,…) */
-  cfg: () => ({ LINEX: typeof LINEX !== 'undefined' ? LINEX : null, LANE: typeof LANE !== 'undefined' ? LANE : null }),
+  cfg: () => ({ LINEX: typeof LINEX !== 'undefined' ? LINEX : null, LANE: typeof LANE !== 'undefined' ? LANE : null, FOGLIFT: typeof FOGLIFT !== 'undefined' ? FOGLIFT : null }),
   /* KI gegen KI wie eine echte Schlacht: beide Heere mit Strategie und Aufstellung aus aiBuild, A nach unten gedreht */
   lat: () => isLat(S.map),
   aiVsAi: (i, j) => {
