@@ -34,6 +34,7 @@ function aiSide(ai) {
 }
 /* Rechnet die Schlacht A (unten) gegen B (oben) auf Karte m. Verändert m.mods (Belagerung, Brand, Hain). */
 function battle(A, B, m, wx) {
+  if (!LATF.on) mapDims(m);
   /* seitliche Aufstellung: alles im gedrehten Rahmen (siehe withFrame in 20-world.js) */
   if (isLat(m) && !LATF.on) return latRun(m, () => battle(A, B, m, wx));
   const fl = B.abs ? p => p : flipP,
@@ -252,7 +253,8 @@ function next() {
   } else {
     /* nach jeder Schlacht: neues Gelände wählen, nächster Gegner ist das nächste Volk */
     S.phase = 'route';
-    S.ropts = MAPS.map((_, i) => i)
+    /* Auswahl passend zur nächsten Schlacht: im letzten Drittel des Feldzugs große Felder */
+    S.ropts = mapPool(S.round + 1, NB())
       .filter(i => i !== S.map.i)
       .sort(() => Math.random() - 0.5)
       .slice(0, 3);

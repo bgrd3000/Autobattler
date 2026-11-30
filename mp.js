@@ -133,7 +133,11 @@ const humans = G => G.seats.map((x, i) => i).filter(i => isH(G, i));
 const seatOf = (G, t) => G.seats.findIndex(x => x.k === 'h' && x.t === t);
 const pairOf = (G, s) => (G.pairs || []).find(p => p.a === s || p.b === s);
 const opp = (p, s) => (p.a === s ? p.b : p.a);
-const flipMod = o => ({ ...o, x: +(X.GW - o.x).toFixed(1), y: +(X.GH - o.y).toFixed(1) });
+/* Geländeänderung auf die Gegenseite spiegeln – in den Maßen der Karte mi (große Karten sind größer) */
+const flipMod = mi => o => {
+  const [w, h] = X.MPX.dims(mi);
+  return { ...o, x: +(w - o.x).toFixed(1), y: +(h - o.y).toFixed(1) };
+};
 function rec(G, s, out) {
   const t = (G.tab[s] = G.tab[s] || { w: 0, d: 0, l: 0 });
   if (out === 'win') t.w++;
@@ -300,9 +304,10 @@ function newRound(G) {
   G.nextPl = null;
   G.rest = pl.rest;
   if (pl.rest >= 0) G.rests[pl.rest] = (G.rests[pl.rest] || 0) + 1;
-  const maps = X.MPX.maps();
+  const maps = X.MPX.maps(),
+    pool = X.MPX.mapPool(G.round, nbOf(G));
   G.pairs = pl.pairs.map(p => {
-    const mi = G.next[pkey(p)] != null ? G.next[pkey(p)] : Math.floor(Math.random() * maps.length);
+    const mi = G.next[pkey(p)] != null ? G.next[pkey(p)] : pool[Math.floor(Math.random() * pool.length)];
     const k = p.a < p.b ? p.a + '-' + p.b : p.b + '-' + p.a;
     G.met[k] = (G.met[k] || 0) + 1;
     if (isH(G, p.a) && isH(G, p.b)) G.homes[p.a] = (G.homes[p.a] || 0) + 1;
@@ -426,7 +431,7 @@ function fightIfReady(G, p, s) {
   } else if (G.sub[o]) {
     const A = G.sub[p.a],
       B = G.sub[p.b],
-      m = { i: p.map.i, n: p.map.n, mods: [...A.mods, ...B.mods.map(flipMod)] };
+      m = { i: p.map.i, n: p.map.n, mods: [...A.mods, ...B.mods.map(flipMod(p.map.i))] };
     const [ra, rb] = E(G, m, M => {
       const [x, y] = M.pvp(A.side, B.side, m, p.wx);
       return [plain(M.slim(x)), plain(M.slim(y))];
@@ -462,11 +467,12 @@ function roundEnd(G) {
   /* nächste Paarungen schon jetzt: wer Heim ist (oder gegen eine KI spielt), wählt das nächste Schlachtfeld */
   G.nextPl = pairings(G);
   G.phase = 'route';
-  const n = X.MPX.maps().length;
+  /* Auswahl passend zur nächsten Schlacht: im letzten Drittel des Feldzugs große Felder */
+  const pool = X.MPX.mapPool(G.round + 1, nbOf(G));
   G.nextPl.pairs.forEach(p => {
     if (!isH(G, p.a)) return;
     const last = (G.pairs.find(q => q.a === p.a || q.b === p.a) || {}).map;
-    G.routeOpts[p.a] = shuffle([...Array(n).keys()].filter(i => !last || i !== last.i)).slice(0, 3);
+    G.routeOpts[p.a] = shuffle(pool.filter(i => !last || i !== last.i)).slice(0, 3);
   });
   if (!Object.keys(G.routeOpts).length) newRound(G);
 }
@@ -530,7 +536,7 @@ function view(G, s) {
       foe: o,
       home,
       ai: !isH(G, o),
-      map: home ? p.map : { ...p.map, flip: 1, mods: p.map.mods.map(flipMod) },
+      map: home ? p.map : { ...p.map, flip: 1, mods: p.map.mods.map(flipMod(p.map.i)) },
       wx: p.wx,
       done: p.done,
       foeReady: !!G.sub[o] || !isH(G, o)

@@ -70,5 +70,8 @@ const MPX = {
   isDraftR,
   names: () => AIN.slice(),
   facs: () => FK.slice(),
-  maps: () => MAPS.map(m => m.n)
+  maps: () => MAPS.map(m => m.n),
+  /* Karten für Schlacht r von nb (große Felder im letzten Drittel) und Maße einer Karte */
+  mapPool: (r, nb) => mapPool(r, nb),
+  dims: i => mapWH(!!(MAPS[i] && MAPS[i].big))
 };

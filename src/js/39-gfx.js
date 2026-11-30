@@ -204,7 +204,7 @@ function gfxInit() {
       /* finds: kleine Fundstücke im Gelände (41-terrain-finds) */
       ['ground', 'finds', 'units', 'sky', 'fx'].forEach(k => GFX.world.addChild((GFX.L[k] = new PIXI.Container())));
       GFX.L.clouds = GFX.L.sky.addChild(new PIXI.Container());
-      GFX.hud.addChild(gfxLight());
+      GFX.hud.addChild((GFX.light = gfxLight()));
       GFX.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       app.ticker.add(gfxTick);
       /* Das Spielfeld ändert seine Größe auch ohne Fenster-Resize (Phasenwechsel, Seitenleisten) */
@@ -244,6 +244,12 @@ function gfxTerrain(cv, R, part) {
   s.height = GH;
   L.addChild(s);
   if (old) old.destroy(true);
+  /* andere Kartengröße (große Karten): Licht und Rand passend neu */
+  if (GFX.light && GFX.lightW !== GW) {
+    GFX.light.destroy(true);
+    GFX.hud.addChild((GFX.light = gfxLight()));
+  }
+  GFX.lightW = GW;
   /* nur ein Ausschnitt neu gemalt (Krater, Brand mitten in der Schlacht): Wolken und Fundstücke bleiben, wie sie sind */
   if (!part) {
     gfxSky(R);

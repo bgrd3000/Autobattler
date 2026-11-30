@@ -59,6 +59,13 @@ function lifeHouses(R) {
 function lifeSetup(R) {
   LIFE.R = R;
   LIFE.mdat = null;
+  /* andere Kartengröße (große Karten): Leinwände und Sprites neu anlegen */
+  if (LIFE.lo && LIFE.mask.width !== GW) {
+    ['lo', 'hi'].forEach(k => LIFE[k].remove && LIFE[k].remove());
+    ['sLo', 'sHi'].forEach(k => LIFE[k] && !LIFE[k].destroyed && LIFE[k].destroy());
+    ['tLo', 'tHi'].forEach(k => LIFE[k] && LIFE[k].destroy(true));
+    LIFE.lo = LIFE.sLo = LIFE.sHi = LIFE.tLo = LIFE.tHi = LIFE.mimg = null;
+  }
   if (!LIFE.lo) {
     LIFE.lo = lifeCanvas('lifeLo');
     LIFE.hi = lifeCanvas('lifeHi');
