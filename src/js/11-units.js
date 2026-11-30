@@ -26,10 +26,6 @@ const FAC = {
     el: 'Element-Steine werden in der Alchemie kombiniert – bei allen Völkern gleich. Heraus kommen Elementarwesen, Charaktere oder Gegenstände; was genau, zeigt erst der Versuch.'
   }
 };
-/* Volksstein (bis 0.12): Einheiten aus diesem Rohstoff bekamen einen Zuschlag. Seit 0.13 steckt er fest in ihren Werten
-   (siehe Ende der Datei); der Rohstoff selbst gibt keinen Bonus mehr. FST bleibt nur für die KI-Vorlieben im Draft. */
-const FST = { ba: 'c', de: 'a', zw: 'e', or: 'o', he: 'p' },
-  FSTB = { hp: 0.1, atk: 1 };
 const FK = Object.keys(FAC);
 const U = {};
 /* Grundeinheiten: [Volk, Kürzel, Name, Rezept, LP, Angriff, Rüstung, Initiative, Wert, Tempo, Klasse, Truppen, Glieder, Symbol, Tross-Vorteil, Fähigkeiten] */
@@ -1041,7 +1037,6 @@ for (const [f, c, n, r, hp, atk, arm, ini, val, spd, cls, tr, rk, sym, meta, x] 
     ...x
   };
   if (r) RECF[f][rkey(r[0], r[1])] = c;
-  U[c].fs = !!r && r.includes(FST[f]);
   if (/^ic-(LK|HU|GE|HE)$/.test(sym) || (x.rng && !x.splash)) U[c].vis = /LK/.test(sym) ? 4 : 3;
 }
 U.bGR.vis = U.eAK.vis = U.zRW.vis = U.zTB.vis = 3;
@@ -1138,8 +1133,7 @@ function derive(list, tier) {
         atk: Math.max(A.atk, B.atk) + 1,
         arm: Math.max(A.arm, B.arm),
         ini: Math.max(A.ini, B.ini),
-        val: A.val + B.val,
-        fs: !!(A.fs || B.fs)
+        val: A.val + B.val
       };
     u.meta = [...new Set([...(A.meta || []), ...(B.meta || [])])];
     for (const k of ['vis', 'rng', 'line', 'thru', 'heal', 'hr', 'fly', 'pike'])
@@ -1167,7 +1161,7 @@ const tune = () => {
     PHX: { atk: 8 },
     bSH: { arm: (U.bSH ? U.bSH.arm : 0) + 1 } /* Schildträger: Schilde schützen */,
     /* Stärken der Völker: Barbaren = Wucht und Bestien */
-    bBA: { atk: 6 } /* Höhlenbären */,
+    bBA: { atk: 7 } /* Höhlenbären */,
     bAX: { atk: 7 } /* Axtkrieger (Formationen 0.11: Barbaren fielen auf 47 %) */,
     /* Messung Nov 2026 (420 Feldzüge je Volk): Barbaren 45 %, Dunkelelfen 48 %, Hochelfen 54 % */
     bHR: { atk: 7 } /* Häuptlingsreiter: meistgenutzte Barbaren-Reiterei, richtete wenig an */,
@@ -1175,7 +1169,7 @@ const tune = () => {
     bMW: { arm: 4 } /* Menhirwächter: Halter, der zu schnell fiel */,
     eMY: { atk: 5 } /* Klingenschar: meistgenutzte Dunkelelfen-Einheit, schwacher Schaden */,
     eTW: { atk: 3 } /* Tempelwächter: Halter mit kaum Schaden */,
-    hFA: { atk: 2 } /* Falkonett: Artillerie, die kaum Schaden nimmt und viel anrichtet */
+    hFA: { atk: 3 } /* Falkonett: Artillerie, die kaum Schaden nimmt und viel anrichtet */
   };
   for (const k in ADJ) if (U[k]) Object.assign(U[k], ADJ[k]);
   for (const k in HLT) if (U[k]) U[k].heal = HLT[k];
@@ -2281,27 +2275,15 @@ const UCUT = ["bHR", "bMW", "bFW", "bST", "bKX", "bAP", "eFS", "eON", "eTW", "eK
     delete U[t];
     delete FMX[t];
   }
-  /* früheren Volksstein-Zuschlag fest einbauen (+10 % LP, +1 Angriff) – erst hier, damit Kombinationen ihn wie bisher einmal bekommen */
-  for (const t in U)
-    if (U[t].fs) {
-      if (U[t].lpm) {
-        /* LP = Mann × LP je Mann bleibt erhalten */
-        U[t].lpm = U[t].lpm * (1 + FSTB.hp);
-        U[t].hp = Math.max(1, Math.round(U[t].tr * U[t].lpm));
-      } else U[t].hp = U[t].hp * (1 + FSTB.hp);
-      /* fester Angriffszuschlag, wächst nicht mit den Sternen (wie bisher) */
-      U[t].atkB = FSTB.atk;
-      delete U[t].fs;
-    }
 })();
 /* Feinabstimmung nach Messung (Nov 2026, KI gegen KI über 100 Feldzüge: Orks 45 %, gepaarter Vergleich +5 Punkte).
-   Steht ganz am Ende, damit die Werte so gelten, wie sie gemessen wurden (nach Mannstärke und Volksstein-Zuschlag);
+   Steht ganz am Ende, damit die Werte so gelten, wie sie gemessen wurden (nach Mannstärke);
    LP je Mann wird mitgezogen. Betrifft nur die genannten Einheiten, nicht ihre Kombinationen. */
 const BALFIX = {
   oBH: { hp: 32, atk: 6 } /* Bluthunde: meistgebaute Ork-Einheit, halb so viel Schaden je Wert wie üblich */,
   oGE: { hp: 32, atk: 5, arm: 1 } /* Geißler: fielen, bevor sie zuschlugen */,
-  oOR: { atk: 7 } /* Ordensritter */,
-  oKR: { hp: 26, atk: 6 } /* Keilerreiter */,
+  oOR: { atk: 8 } /* Ordensritter */,
+  oKR: { hp: 26, atk: 7 } /* Keilerreiter */,
   oSB: { hp: 36, atk: 3 } /* Spießbauern */,
   oHA: { atk: 5 } /* Hauer: Kern der Ork-Linie, schwächer als die Linien der anderen Völker */,
   /* Jäger und Geschütze (gepaarte Messung, je 1000 Schlachten): Schaden je Wert vorher → nachher */

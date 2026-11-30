@@ -58,8 +58,8 @@ function treeStones(t) {
         : treeNeed(x).map(k => ({ k, s: mine && L[k] > 0 && L[k]-- ? 'have' : mine ? 'miss' : '' }));
   return walk(t);
 }
-/* Eigene Fähigkeiten einer Einheit (ohne Grundarten wie Fernkampf, Reiterei, Disziplin, Volksstein, Kombi-Bonus) */
-const TRSKIP = /^(Volksstein|Kombi-Bonus|Fernkampf|Schuss|Disziplin|Plänkler|Reiterei)/;
+/* Eigene Fähigkeiten einer Einheit (ohne Grundarten wie Fernkampf, Reiterei, Disziplin, Kombi-Bonus) */
+const TRSKIP = /^(Kombi-Bonus|Fernkampf|Schuss|Disziplin|Plänkler|Reiterei)/;
 /* Im Knoten ist wenig Platz: von „Rolle Schützen“ bleibt nur „Schützen“ (das Wort „Rolle“ steht in der Einheitenkarte) */
 const treeAb = t =>
   abilList(U[t])

@@ -6,8 +6,9 @@ chk(['d1','d2','d3','fd','id','bd','rd'].every(k=>CREC[k]),'Dunkel-Wesen vorhand
 // Alchemie für alle gleich: Element-Steine bauen keine Einheiten (Füttern gibt es seit 0.19 nicht mehr)
 for (const F of ['or','he','ba','de']){click('restart');click('fac',F);click('autoD');
  chk(!fromStones({type:'st',k:'F'},{type:'st',k:'t'},F).t&&typeof feedA==='undefined'&&typeof FEED==='undefined',F+': Element-Steine nur über die Alchemie');}
-// Volksstein
-chk(Object.values(U).every(T=>!T.fs)&&U.oKR.atkB===1&&!U.oHA.atkB,'Volksstein fest in den Einheiten (kein Steinbonus mehr)');
+// Werte stehen fest in den Einheiten (kein Volksstein-Zuschlag mehr, 0.19)
+chk(typeof FST==='undefined'&&Object.values(U).every(T=>!('fs' in T)&&!('atkB' in T))&&U.oKR.atk===7&&U.bHU.hp===30&&U.bHU.atk===6,'Werte stehen fest in den Einheiten (kein Volksstein-Zuschlag): Keilerreiter Ang '+U.oKR.atk+', Kriegshunde LP '+U.bHU.hp+' Ang '+U.bHU.atk);
+chk(U.eAT.n==='Rabenschützinnen'&&!Object.values(U).some(T=>/Mondjäger/.test(T.n)),'Mondjägerinnen heißen Rabenschützinnen');
 const a1=mk('oKR'),a2=mk('eHI');chk(stats(a1).atk>stats(a2).atk,'Keilerreiter stärker als Schattenreiter');
 // Kombi-Bonus
 const c=mk('bWU');chk(Math.abs(stats(c).hp-Math.round(U.bWU.hp*(1+CMBB[U.bWU.tier])))<=1,'Kombi-Zuschlag LP '+stats(c).hp);
