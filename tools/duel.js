@@ -174,7 +174,7 @@ function duel(ta, tb, setup, seed, dir, scr) {
     yA = ZY + 6,
     yB = GH - yA;
   let A, B;
-  G.FL.on = setup === 'f' ? 0 : 1;
+  G.FL.on = setup === 'a' || setup === 'b' ? 1 : 0; /* nur der Flankenaufbau verschiebt Regimenter */
   G.FL.dir = dir || 1;
   if (setup === 'f') {
     A = reg(ta, GW / 2, yA);
