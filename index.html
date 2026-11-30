@@ -12736,8 +12736,10 @@ function frameDims(on) {
   LATF.on = on;
   GW = on ? GHD : GWD;
   GH = on ? GWD : GHD;
-  ZY = (GH * 102) / GHD;
-  ZC = (GH * 129) / GHD;
+  /* Aufstellung und Lager als Anteil der Feldhöhe (Grundmaß 150 Schritt: Zone ab 102, Lager ab 129).
+     Nicht durch GHD teilen – auf großen Karten (GHD 212) stünde die Zone sonst bei 102, also in der Feldmitte. */
+  ZY = (GH * 102) / 150;
+  ZC = (GH * 129) / 150;
   NX = Math.round(GW / NC);
   NY = Math.round(GH / NC);
 }
