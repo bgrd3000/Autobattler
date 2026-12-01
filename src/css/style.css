@@ -5536,3 +5536,33 @@ em.rar {
   border-color: #ffd34a;
   box-shadow: 0 0 0 1px #ffd34a66, 0 0 14px #ffc23a66;
 }
+/* Ereignisse zwischen den Schlachten (33-events.js) */
+.evw .evt {
+  margin: 6px 0 10px;
+  line-height: 1.4;
+}
+.evw .evos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.evw .evo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  white-space: normal;
+  gap: 2px;
+}
+.evw .evo small {
+  font-size: 12px;
+  line-height: 1.3;
+  opacity: 0.9;
+}
+.evw .evo[disabled] {
+  opacity: 0.45;
+}
+.tag.evtag {
+  border-color: #c8a24a;
+  color: #ffe9a8;
+}

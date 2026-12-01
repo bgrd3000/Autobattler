@@ -209,6 +209,7 @@ function rulesHTML() {
         )
     ) +
     (typeof heroRules === 'function' ? sec('helden', 'Helden und besondere Schlachtfelder', heroRules(ul)) : '') +
+    (typeof evRules === 'function' ? sec('ereignisse', 'Ereignisse zwischen den Schlachten', evRules(ul)) : '') +
     sec(
       'befehle',
       'Aufstellen und Strategie',

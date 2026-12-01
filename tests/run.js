@@ -21,9 +21,10 @@ const files = process.argv.slice(2).length
   ? process.argv.slice(2)
   : fs.readdirSync(__dirname).filter(f => /^t_.*\.js$/.test(f)).map(f => path.join(__dirname, f));
 
-/* Benannte Helden (33-heroes) kommen zufällig ins Pack, nach Siegen und auf besonderen Feldern; damit die übrigen Tests
+/* Ereignisse (33-events) sind ebenso aus; t_events.js stellt sie mit EVQ0 wieder her.
+   Benannte Helden (33-heroes) kommen zufällig ins Pack, nach Siegen und auf besonderen Feldern; damit die übrigen Tests
    (z. B. „14 Steine bekommen“) nicht zufällig scheitern, sind diese Funde im Testlauf aus. t_heroes.js stellt sie wieder her. */
-const HOFF = "const HEROQ0 = typeof HEROQ !== 'undefined' ? { ...HEROQ } : {}; if (typeof HEROQ !== 'undefined') Object.assign(HEROQ, { pack: 0, rec: 0, win: 0, spec: 0 });";
+const HOFF = "const HEROQ0 = typeof HEROQ !== 'undefined' ? { ...HEROQ } : {}; if (typeof HEROQ !== 'undefined') Object.assign(HEROQ, { pack: 0, rec: 0, win: 0, spec: 0 }); const EVQ0 = typeof EVQ !== 'undefined' ? { ...EVQ } : {}; if (typeof EVQ !== 'undefined') EVQ.p = 0;";
 let fail = 0;
 for (const f of files) {
   const test = fs.readFileSync(f, 'utf8');
