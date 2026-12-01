@@ -163,12 +163,15 @@ function moodCanvases(s, W, H, P) {
 
 /* ---------- mit Grafik-Engine ---------- */
 const SMOOD = { site: null, dk: null, lt: null, L: null, t: 0, tick: false };
+/* Abräumen darf nie abbrechen: ein Fehler hier riss früher das ganze Neuzeichnen mit (Kartenwahl hing, Stimmung
+   und Schwert blieben in der Folgeschlacht liegen). Schon zerstörte Bilder (destroyed) nicht noch einmal zerstören. */
 function siteGfxClear() {
   for (const k of ['site', 'dk', 'lt'])
     if (SMOOD[k]) {
-      if (SMOOD[k].parent) SMOOD[k].parent.removeChild(SMOOD[k]);
-      SMOOD[k].destroy({ texture: true, textureSource: true });
+      const sp = SMOOD[k];
       SMOOD[k] = null;
+      if (sp.parent) sp.parent.removeChild(sp);
+      if (!sp.destroyed) sp.destroy({ texture: true, textureSource: true });
     }
   if (GFX.L.clouds) GFX.L.clouds.visible = true;
 }
@@ -223,6 +226,8 @@ function siteGfx() {
 if (typeof gfxFinds === 'function') {
   const gfxFinds0 = gfxFinds;
   gfxFinds = R => {
+    /* den Ort zuerst selbst abräumen – gfxFinds0 leert die Ebene und hätte sein Bild sonst schon zerstört */
+    if (gfxFindsOn()) siteGfxClear();
     gfxFinds0(R);
     if (gfxFindsOn()) siteGfx();
   };
