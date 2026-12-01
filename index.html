@@ -5571,6 +5571,21 @@ em.rar {
   border-color: #ffd34a;
   box-shadow: 0 0 0 1px #ffd34a66, 0 0 14px #ffc23a66;
 }
+/* Verzauberung mit Einzelmodellen auf der Grafik-Engine: der Schein geht von den Figuren aus (48-gfx-glow.js),
+   der Block selbst leuchtet nicht mehr. Ohne Einzelmodelle bleibt der Rahmen (.tk.mag oben). */
+#board.gu-on .tk.mag.blk .bk {
+  outline: none;
+  box-shadow: none;
+  animation: none;
+/* Kartenwahl: gewählte Karte sofort markieren, die anderen abblenden, bis die neue Runde steht (50-main.js) */
+.scard.pick {
+  outline: 3px solid var(--br);
+  outline-offset: 2px;
+}
+.scard.off {
+  opacity: 0.45;
+  pointer-events: none;
+}
 
 </style>
     <style>
@@ -7935,6 +7950,10 @@ const CHANGES = [
       'Stehende Regimenter wenden sich wieder dem Feind zu, statt nach einem Rückmarsch mit dem Rücken zu ihm zu stehen',
       'Bestenliste größer und übersichtlicher: die besten Drei mit Rahmen in Gold, Silber und Bronze; dazu Statistik mit Ø Score, Siegquote, bester Schlacht und einem Vergleich der Völker',
       'Startbildschirm: ruhiger, schlichter Hintergrund – Abendhimmel mit Bergen statt des bewegten Heerlagers',
+      'Alle Charaktere haben eigene Pixel-Bilder. Die fünf besonderen Schlachtfelder haben eigene Karten mit eigener Stimmung',
+      'Verzauberte Regimenter leuchten: Der Schein geht von den einzelnen Figuren aus',
+      'Schneller zum Aufstellen: Der Wechsel zwischen den Reitern malt das Gelände nicht mehr jedes Mal neu. Bei der Kartenwahl ist die gewählte Karte sofort markiert',
+      'Regimenter drehen sich am Ufer nicht mehr in den Fluss',
       'Figuren nach Völkern: Zwerge klein und breit mit mächtigen Bärten, Orks groß mit Topfhelm und Wappenrock, Dunkelelfen schlank mit Kapuze, Dornen-Schultern und gebogenen Klingen, Hochelfen mit Federhut und Degen, Barbaren mit Fellumhang, Zöpfen und Hörnerhelm',
       'Eigene Figuren für Minotauren, Kriegslöwen und gepanzerte Kriegskeiler; Hellebardiere tragen Hellebarden, Axtwerfer Wurfäxte; Greifenreiter reiten echte Greife, so groß wie Pegasi',
       'Große Karten: Im letzten Drittel des Feldzugs wird auf doppelter Fläche gekämpft, mit sechs eigenen Karten – auch im Mehrspieler',
@@ -13290,10 +13309,11 @@ function mapDims(m) {
   frameDims(LATF.on);
 }
 /* Große Karten in späten Schlachten: das letzte Drittel des Feldzugs (Schlacht r von nb) wird auf großen Feldern
-   geschlagen, alle anderen auf normalen. mapPool liefert die Kartennummern, die für Schlacht r infrage kommen. */
+   geschlagen, alle anderen auf normalen. mapPool liefert die Kartennummern, die für Schlacht r infrage kommen
+   (ohne die besonderen Schlachtfelder, MAPS[i].site – die setzt nur 33-heroes in die Auswahl). */
 const lateBattle = (r, nb) => r > nb - Math.ceil(nb / 3),
   mapPool = (r, nb) =>
-    MAPS.map((_, i) => i).filter(i => !!MAPS[i].big === lateBattle(r, nb));
+    MAPS.map((_, i) => i).filter(i => !MAPS[i].site && !!MAPS[i].big === lateBattle(r, nb));
 /* ── Seitliche Aufstellung (0.14) ────────────────────────────────────────────────────────────────
    Das Gelände bleibt, wie es ist; nur die Aufstellungszonen liegen links (eigene) und rechts (Gegner).
    Kampf, Befehle und Aufstellen rechnen dafür in einem um 90° gedrehten Rahmen („Rahmen“: eigene Seite unten,
@@ -14837,8 +14857,56 @@ const MAPS = [
     hills: mir([30, 30, 5, 1, 2.8, 20], [62, 46, 4, 1, 2, -40], [50, 22, 9, 0.2, 2.2, 0]),
     ruins: mir([24, 52, 3]),
     rubble: mir([56, 34, 3])
+  },
+  /* Paket 10 (0.19): die fünf besonderen Schlachtfelder (site = Art in HSITE, 33-heroes). Sie kommen nie in die normale
+     Auswahl (mapPool), nur wenn ein Feld der Kartenwahl besonders ist. Der Ort liegt in der Mitte; Licht und Stimmung
+     malt 41-site-mood. Jede gibt es zusätzlich als große Karte (unten angehängt) für das letzte Drittel des Feldzugs. */
+  {
+    n: 'Hain des Schwertes',
+    site: 'sword',
+    bio: 'herbst',
+    d: 'Ein uralter Wald, so dicht, dass kaum Licht den Boden erreicht. Nur ein einzelner Strahl fällt auf die Lichtung – dort steckt ein Schwert im Stein.',
+    forest: mir([2, 30, 10, 2.6, 90], [16, 10, 8, 2, 20], [60, 14, 8, 2, -10], [24, 32, 4.2, 1.4, 30], [56, 36, 3.6], [8, 58, 5], [36, 30, 3], [74, 30, 4, 1.6, 0])
+  },
+  {
+    n: 'Wachtturm im Abendrot',
+    site: 'hero',
+    d: 'Ein Hügel mit dem Lagerfeuer eines einsamen Kriegers, im roten Licht der sinkenden Sonne. Wer den Hügel nimmt, gewinnt einen Gefährten.',
+    hills: [[40, 50, 8, 0.9, 1.5, 0], ...mir([14, 30, 6, 0.2, 2, 20])],
+    ruins: mir([30, 44, 2.2]),
+    forest: mir([4, 26, 5, 1.8, 80], [70, 40, 3]),
+    marks: mirM(['turm', 18, 56, 4])
+  },
+  {
+    n: 'Gruftfeld',
+    site: 'crown',
+    bio: 'heide',
+    d: 'Ein vergessener Friedhof der Gruftkönige. Kalter Nebel liegt zwischen den Grabsteinen, in der Mitte steht die offene Gruft.',
+    marks: [['friedhof', 40, 50, 8, 0], ...mirM(['obelisk', 26, 34, 3], ['friedhof', 14, 28, 5, 90])],
+    swamp: mir([12, 62, 3], [64, 30, 2.4]),
+    forest: mir([2, 40, 5, 2, 90])
+  },
+  {
+    n: 'Hügelgrab der Ahnen',
+    site: 'horn',
+    bio: 'heide',
+    d: 'Ein flacher Grabhügel in der Heide, umringt von alten Steinkreisen. In der Dämmerung glüht das Horn der Ahnen auf seiner Kuppe.',
+    hills: [[40, 50, 6, 0.6, 1.2, 0], ...mir([62, 28, 6, 0.2, 2, 30])],
+    marks: mirM(['steinkreis', 16, 32, 5]),
+    forest: mir([70, 52, 3.4], [6, 70, 4, 1.6, 60])
+  },
+  {
+    n: 'Sternenkrater',
+    site: 'stones',
+    bio: 'asche',
+    d: 'Nachts schlug hier ein Stern ein. Der Krater glüht noch, ringsum liegen Trümmer und funkelnde Splitter – seltene Steine für den Sieger.',
+    rubble: mir([31, 46, 2.2], [36, 40, 2], [45, 40, 2], [50, 46, 2.2], [24, 30, 3]),
+    marks: mirM(['kristall', 18, 44, 4]),
+    hills: mir([58, 24, 7, 0.2, 2, 0])
   }
 ];
+/* jede besondere Karte zusätzlich als große Karte (gleiches Raster, weiter gespreizt) */
+MAPS.filter(M => M.site && !M.big).forEach(M => MAPS.push({ ...JSON.parse(JSON.stringify(M)), big: 1 }));
 /* Kurzbeschreibung je Karte – erscheint als Vorschau vor dem Draft */
 const MAPD = {
   'Furt am Weißen Fluss': 'Ein breiter Fluss teilt das Feld, nur zwei Furten führen hinüber. Wer sie zuerst besetzt, bestimmt, wo gekämpft wird.',
@@ -15423,6 +15491,49 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
    der Einsätze (Fußvolk 7 %). Mit 0,25 / +2: Flucht 6 %, Regimenter ohne jeden Schaden 17 → 12 % (Jäger 29 → 20 %). */
 const MOBX = { rf: 0.25, ld: 2 };
 const isMobile = u => u.cls === 'cav' || u.cls === 'beast' || u.cls === 'fly';
+/* Drehen am Wasser (Dez 2026): Schwenken und Drehen prüften nur den Mittelpunkt – ein breiter Block drehte seine
+   Ecken in den Fluss und blieb danach halb im Wasser stehen. Jetzt zählt der Umriss (6 Punkte wie spotRect):
+   wird er nasser als vorher, rückt der Block bis zur halben Tiefe/Breite vom Wasser weg; geht das nicht, unterbleibt
+   die Drehung. Wer schon in einer Furt steht, darf weiter drehen, solange es nicht schlechter wird. */
+const SHORE = { on: true }; /* Schalter für Messungen (aus = Verhalten bis 0.19) */
+const WETPTS = [[1, 1], [1, -1], [-1, 1], [-1, -1], [0, 1], [0, -1]];
+function wetPts(u, x, y) {
+  if (u.sg || u.cls === 'fly' || u.cls === 'camp' || !CTX || !CTX.R) return [];
+  const wd = CL[u.cls] ? CL[u.cls].wd : 0.8,
+    out = [];
+  for (const [a, b] of WETPTS) {
+    const px = x + u.ca * a * u.d * 0.42 - u.sa * b * u.w * 0.42,
+      py = y + u.sa * a * u.d * 0.42 + u.ca * b * u.w * 0.42;
+    if (px < 0 || py < 0 || px > GW || py > GH) continue;
+    if (dR(CTX.R, px, py) > wd) out.push([px, py]);
+  }
+  return out;
+}
+/* nach einer Drehung aufrufen (fa ist schon neu): true = Lage in Ordnung (evtl. verschoben), false = zurücknehmen */
+function shoreOk(u, n0, ov0) {
+  if (!SHORE.on) return true;
+  const W = wetPts(u, u.x, u.y);
+  if (W.length <= n0) return true;
+  let vx = 0,
+    vy = 0;
+  for (const [px, py] of W) {
+    vx += u.x - px;
+    vy += u.y - py;
+  }
+  const L = Math.hypot(vx, vy) || 1,
+    ox = u.x,
+    oy = u.y,
+    far = Math.max(u.w, u.d) / 2;
+  for (const k of [0.25, 0.5, 0.75, 1]) {
+    const x = ox + (vx / L) * far * k,
+      y = oy + (vy / L) * far * k;
+    if (x <= u.r || x >= GW - u.r || y <= u.r || y >= GH - u.r) continue;
+    if (wetPts(u, x, y).length <= n0 && tryPos(u, x, y, ov0)) return true;
+  }
+  u.x = ox;
+  u.y = oy;
+  return false;
+}
 function turnTo(u, a, noWheel) {
   if (u.sg) {
     setFa(u, a);
@@ -15431,8 +15542,15 @@ function turnTo(u, a, noWheel) {
   const t = CTX ? CTX.t : 0;
   if (u.rfT) {
     if (t < u.rfT) return 0;
-    setFa(u, u.rfA);
+    const n0 = wetPts(u, u.x, u.y).length,
+      fa0 = u.fa,
+      ov0 = friendOv(u);
     u.rfT = 0;
+    setFa(u, u.rfA);
+    if (!shoreOk(u, n0, ov0)) {
+      setFa(u, fa0);
+      return 0;
+    }
     return 1;
   }
   let d = a - u.fa;
@@ -15449,7 +15567,8 @@ function turnTo(u, a, noWheel) {
   }
   const ox0 = u.x,
     oy0 = u.y,
-    ovT = friendOv(u);
+    ovT = friendOv(u),
+    wet0 = wetPts(u, u.x, u.y).length;
   const sp = Math.max(0.5, u.spd * spF(u)) * DT,
     mx =
       Math.min(
@@ -15486,6 +15605,13 @@ function turnTo(u, a, noWheel) {
         setFa(u, fa0);
         return 0;
       }
+    }
+    /* nicht in den Fluss drehen (siehe shoreOk) */
+    if (!shoreOk(u, wet0, ov0)) {
+      u.x = ox0;
+      u.y = oy0;
+      setFa(u, fa0);
+      return 0;
     }
   }
   return Math.max(0, 1 - (Math.abs(dd) * u.w) / sp) * Math.max(0.3, Math.cos(d - dd));
@@ -19342,8 +19468,8 @@ function goStep(st) {
   S.selU = [];
   S.selS = [];
   S.selE = null;
-  /* Gelände beim Wechsel neu zeichnen – manche Browser verwerfen ein verdecktes Canvas */
-  paintKey = '';
+  /* Gelände beim Wechsel wiederherstellen – manche Browser verwerfen ein verdecktes Canvas (aus der Kopie, ohne Neumalen) */
+  paintSoft();
   S.msg =
     st === 'deploy'
       ? 'Tippe eine Einheit in der Leiste, dann eine Stelle im hellen Streifen – oder ziehe sie hinein.'
@@ -20639,7 +20765,14 @@ function heroSpecKinds() {
     }
     if (S.mp || S.phase !== 'route' || !S.ropts || !S.ropts.length || Math.random() >= HEROQ.spec) return;
     const K = heroSpecKinds();
-    if (K.length) S.rspec = { i: S.ropts[rnd(S.ropts.length)], k: K[rnd(K.length)] };
+    if (!K.length) return;
+    /* eines der Felder wird durch die eigene Karte des Ortes ersetzt (gleiche Größe wie das ersetzte) */
+    const j = rnd(S.ropts.length),
+      k = K[rnd(K.length)],
+      big = !!MAPS[S.ropts[j]].big,
+      si = MAPS.findIndex(M => M.site === k && !!M.big === big);
+    if (si >= 0 && (!S.map || si !== S.map.i) && !S.ropts.includes(si)) S.ropts[j] = si;
+    S.rspec = { i: S.ropts[j], k };
   };
 }
 /* Schild in der Kartenwahl (routeModal) */
@@ -20647,8 +20780,13 @@ const heroRouteTag = i =>
   S.rspec && S.rspec.i === i && HSITE[S.rspec.k]
     ? `<span class="hspec">✦ Besonderes Schlachtfeld: <b>${HSITE[S.rspec.k].n}</b> – ${HSITE[S.rspec.k].w}</span>`
     : '';
-/* neue Runde auf dem besonderen Feld: Ort in die Mitte des Feldes legen (begehbar, zwischen den Heeren) */
+/* neue Runde auf dem besonderen Feld: Ort in die Mitte des Feldes legen (begehbar, zwischen den Heeren).
+   Auf der eigenen Karte des Ortes (MAPS[i].site) genau in die Mitte, mit Stimmung (mood, gemalt in 41-site-mood). */
 function heroSitePlace(k) {
+  if (S.map && MAPS[S.map.i] && MAPS[S.map.i].site === k) {
+    mapDims(S.map);
+    return { k, x: GWD / 2, y: GHD / 2, mood: k };
+  }
   const R = baked(S.map);
   for (let n = 0; n < 300; n++) {
     const x = GW * (0.3 + Math.random() * 0.4),
@@ -20735,7 +20873,12 @@ function heroSiteDraw(g, s, P) {
     Y = s.y * P,
     u = P; /* 1 Schritt */
   g.save();
-  /* Lichtkreis und gestrichelter Goldring */
+  /* Lichtkreis und gestrichelter Goldring – nicht auf der eigenen Karte des Ortes, dort führt das Licht der Stimmung hin */
+  if (!s.mood) heroSiteRing(g, X, Y, u);
+  heroSiteThing(g, s, X, Y, u);
+  g.restore();
+}
+function heroSiteRing(g, X, Y, u) {
   const gr = g.createRadialGradient(X, Y, 0, X, Y, 9 * u);
   gr.addColorStop(0, 'rgba(255,232,140,0.75)');
   gr.addColorStop(0.45, 'rgba(255,214,90,0.35)');
@@ -20761,6 +20904,9 @@ function heroSiteDraw(g, s, P) {
     g.lineTo(X + Math.cos(a) * 8.8 * u, Y + Math.sin(a) * 8.8 * u);
     g.stroke();
   }
+}
+/* das Ding selbst: Schwert im Stein, Gruft mit Krone, Hügelgrab mit Horn, Krater, Lager des Helden */
+function heroSiteThing(g, s, X, Y, u) {
   const sh = (x, y, rx, ry) => {
     g.fillStyle = 'rgba(0,0,0,0.35)';
     g.beginPath();
@@ -20912,37 +21058,8 @@ function heroSiteDraw(g, s, P) {
     g.lineWidth = 0.3 * u;
     g.stroke();
   }
-  g.restore();
 }
-/* in die Karte: ohne Grafik-Engine ins Kartenbild, mit Engine als eigenes Bild in der Fundstück-Ebene */
-const HSPR = { s: null, B: 10 };
-hookOn('paint', (cv, R) => {
-  const s = S && S.map && S.map.hsite;
-  if (HSPR.s) {
-    if (HSPR.s.parent) HSPR.s.parent.removeChild(HSPR.s);
-    HSPR.s.destroy({ texture: true, textureSource: true });
-    HSPR.s = null;
-  }
-  if (!s || s.done) return;
-  if (typeof gfxFindsOn === 'function' && gfxFindsOn()) {
-    const B = HSPR.B,
-      P = FIND_PX,
-      c = document.createElement('canvas');
-    c.width = c.height = Math.round(2 * B * P);
-    const g = c.getContext('2d');
-    g.translate((B - s.x) * P, (B - s.y) * P);
-    heroSiteDraw(g, s, P);
-    const sp = new PIXI.Sprite(PIXI.Texture.from(c));
-    sp.x = s.x - B;
-    sp.y = s.y - B;
-    sp.width = sp.height = 2 * B;
-    GFX.L.finds.addChild(sp);
-    HSPR.s = sp;
-  } else if (cv && cv.getContext) {
-    const g = cv.getContext('2d');
-    if (g) heroSiteDraw(g, s, cv.width / GW);
-  }
-});
+/* in die Karte gemalt wird der Ort samt Stimmung in 41-site-mood (nach der Grafik-Engine, damit er dort bleibt) */
 
 /* ── Glückwunsch-Fenster (eigener Behälter #heroM, über allen anderen Fenstern) ── */
 const HSRC = {
@@ -21000,7 +21117,7 @@ const heroRules = ul =>
   ul([
     `<b>Benannte Helden:</b> ${Object.keys(HERO).length} Helden mit Namen – je Volk drei (Unteroffizier, Held, General) und ${Object.keys(HERO).filter(c => HERO[c].hf === '*').length} <b>Wanderer</b>, die jedem Volk dienen. Jeder kommt höchstens einmal je Feldzug vor, voll ausgebildet, mit eigener Fähigkeit und eigenem Artefakt (schon angelegt). Ein Held-General löst deinen bisherigen General ab.`,
     `<b>So findest du sie:</b> selten als Wanderer im Draft-Pack (✦ Held); beim Anwerben – je Gütepunkt der Steine ${Math.round(HEROQ.rec * 100)} % (höchstens ${Math.round(HEROQ.recMax * 100)} %), dass sich statt des Charakters der Held meldet, der aus ihm hervorgeht; nach einem Sieg (${Math.round(HEROQ.win * 100)} %); oder auf einem besonderen Schlachtfeld.`,
-    `<b>Besondere Schlachtfelder:</b> In der Kartenwahl ist manchmal ein Feld markiert (✦). Dort leuchtet in der Mitte ein Ort: ${Object.values(HSITE).map(s => `<b>${s.n}</b> (${s.w})`).join(', ')}. Wer die Schlacht gewinnt, bekommt ihn – verlierst du, nimmt ihn das gegnerische Heer.`,
+    `<b>Besondere Schlachtfelder:</b> In der Kartenwahl ist manchmal ein Feld markiert (✦) – jeder Ort hat sein eigenes Schlachtfeld mit eigener Stimmung (Hain im Schatten, Abendrot, Nebel, Dämmerung, Nacht). Der Ort liegt in der Mitte: ${Object.values(HSITE).map(s => `<b>${s.n}</b> (${s.w})`).join(', ')}. Wer die Schlacht gewinnt, bekommt ihn – verlierst du, nimmt ihn das gegnerische Heer.`,
     `Auch die KI-Heere finden Helden (im Draft und auf besonderen Schlachtfeldern). Im Mehrspieler gibt es Helden nur beim Anwerben.`,
     `<b>Die Helden:</b> ${FK.concat('*').map(f => `${f === '*' ? 'Wanderer' : FAC[f].n}: ${Object.keys(HERO).filter(c => HERO[c].hf === f).map(c => HERO[c].n).join(', ')}`).join(' · ')}.`
   ]);
@@ -23749,6 +23866,769 @@ const RSPR = { cols: 16, rows: 8, px: 32, m: {"e1": 0, "e2": 1, "e3": 2, "h1": 3
    Feld im Sammelbild css/ui/cre.png (32 × 32, 16 Spalten). Zugeordnet im Zuordner, eingebaut mit tools/uikit/apply.py. */
 const CSPR = { cols: 16, rows: 2, px: 32, m: {"SAL": 0, "FEL": 1, "PHX": 2, "KOB": 3, "EGO": 4, "WYR": 5, "IRL": 6, "SGE": 7, "DVO": 8, "FLS": 9, "WHU": 10, "BGI": 11, "NGE": 12, "KUG": 13, "LGO": 14, "HWO": 15, "MAM": 16, "MGO": 17, "SCH": 18, "NMA": 19, "SDR": 20, "HHU": 21, "MGE": 22, "BSH": 23, "GRU": 24} };
 
+/* Autobattler · Von Hand gepixelte Bausteine der Charakterbilder (32 × 32). Gebraucht von 40-chrpix.js.
+   Buchstaben stehen für Farbrollen (Farbe kommt je Volk und Charakter aus CPX_FAC/CPX_OWN):
+     o Umriss · S s z Haut (hell, mittel, Schatten) · H h j Haar · M m n Metall · C c d Stoff · A a Zier
+     L l k Fell/Leder · Y y Gold · W Holz · B b Knochen · w Weiß · e Auge · r Mund · G g Leuchten · X Juwel
+   Zwei Arten:
+     sym – nur die linke Hälfte (16 Zeichen je Zeile); die rechte wird gespiegelt und eine Stufe dunkler
+           (Licht von links), so bleibt jedes Gesicht gleichmäßig beleuchtet
+     raw – frei gesetzt ab Spalte x (für Waffen und Geräte rechts oder links im Bild)
+   y = erste Zeile. '.' bleibt leer. */
+const CPX_ART = {
+  /* ── Köpfe ── */
+  headMan: { sym: 1, y: 5, L: [
+    '...........ooooo',
+    '.........ooSSSSS',
+    '........oSSSSSSS',
+    '........oSSSSSSS',
+    '........oSSSSSSS',
+    '........oSSSSSSS',
+    '........oSjjSSSS',
+    '.......ooSSzjjSS',
+    '.......osSzweSSS',
+    '.......osSSzzSSs',
+    '........oSSSSSzS',
+    '........ozSSSSzz',
+    '.........oSSSzrr',
+    '.........ozSSSSS',
+    '..........ozSSSS',
+    '...........oozzz',
+    '............ozzz'
+  ] },
+  headOrc: { sym: 1, y: 5, L: [
+    '...........ooooo',
+    '.........ooSSSSS',
+    '........oSSSSSSS',
+    '.......oSSSSSSSS',
+    '.......oSSSSSSSS',
+    '.......oSSSSSSSS',
+    '.......ozzzSSSSS',
+    '.....oooSzzzzzSS',
+    '.....osoSSoeSSSS',
+    '......oSSSSzzSss',
+    '......oSSSSSSzss',
+    '......oSSSSSSzzz',
+    '......oSSwSSSSSS',
+    '......oSowrrrrrr',
+    '......ozSSSSSSSS',
+    '.......ozSSSSSSS',
+    '........oozzzzzz'
+  ] },
+  headDwarf: { sym: 1, y: 5, L: [
+    '...........ooooo',
+    '.........ooSSSSS',
+    '........oSSSSSSS',
+    '.......oSSSSSSSS',
+    '.......oSSSSSSSS',
+    '.......oSSSSSSSS',
+    '.......oSHHHSSSS',
+    '......ooSSHhhhSS',
+    '......osSzweSSSS',
+    '......osSSzzSSSs',
+    '.......oSSSSSSsS',
+    '.......oSSSSSsSS',
+    '.......ozSSSSszz',
+    '........ozSSSSSS',
+    '.........ozSSSSS',
+    '..........oozzzz'
+  ] },
+  /* Elf: schmal, hohe Wangen, spitzes Kinn, lange Ohren schräg nach oben */
+  headElf: { sym: 1, y: 5, L: [
+    '...........ooooo',
+    '..........oSSSSS',
+    '.........oSSSSSS',
+    '.........oSSSSSS',
+    '.........oSSSSSS',
+    '.o.......oSSSSSS',
+    '.oSoo....oSjjSSS',
+    '..oSSoo..oSSSjjS',
+    '...oSSSooSSzweSS',
+    '....oosSSSSSzzSs',
+    '.......ooSSSSSzS',
+    '.........ozSSSzz',
+    '.........ozSSSrr',
+    '..........ozSSSS',
+    '...........ozSSS',
+    '............oozz',
+    '............ozzz'
+  ] },
+  headSkull: { sym: 1, y: 5, L: [
+    '...........ooooo',
+    '.........ooBBBBB',
+    '........oBBBBBBB',
+    '........oBBBBBBB',
+    '........oBBBBBBB',
+    '........oBBBBBBB',
+    '........obBBBBBB',
+    '........obooooBB',
+    '........oboGooBB',
+    '........obooobBB',
+    '.........obBBBoo',
+    '.........obbBBbo',
+    '..........owowow',
+    '..........obwbwb',
+    '...........obbbb',
+    '............oooo'
+  ] },
+  /* ── Haar und Bart ── */
+  hairLong: { sym: 1, y: 5, L: [
+    '..........oooooo',
+    '........ooHHHHHH',
+    '.......oHHHHHHHH',
+    '......oHHHhHHHHH',
+    '......oHHhHHhhHh',
+    '......oHHho.....',
+    '.....oHHho......',
+    '.....oHHh.......',
+    '.....oHhh.......',
+    '.....oHHh.......',
+    '.....oHhh.......',
+    '.....oHHh.......',
+    '.....oHhho......',
+    '.....oHHhho.....',
+    '.....oHhHho.....',
+    '.....oHHhHo.....',
+    '......oHhho.....',
+    '......oHHo......',
+    '.......oo.......'
+  ] },
+  /* Elfenhaar: glatt, Scheitel in der Mitte, fällt hinter den Ohren auf die Schultern */
+  hairElf: { sym: 1, y: 5, L: [
+    '..........oooooo',
+    '........ooHHHHHH',
+    '.......oHHHHHHHH',
+    '......oHHHHHHHHh',
+    '......oHHhHHHHo.',
+    '......oHHhHHo...',
+    '......oHHho.....',
+    '......oHHh......',
+    '......oHhh......',
+    '......oHHh......',
+    '......oHhh......',
+    '......oHHh......',
+    '......oHhh......',
+    '......oHHh......',
+    '......oHhho.....',
+    '......oHHhho....',
+    '......oHhHho....',
+    '.......oHhho....',
+    '........ooo.....'
+  ] },
+  hairShort: { sym: 1, y: 5, L: [
+    '..........oooooo',
+    '........ooHHHHHH',
+    '.......oHHHHHHHH',
+    '.......oHHhHHHHH',
+    '.......oHhHHhHHh',
+    '........oh......',
+    '........oh......'
+  ] },
+  beardDwarf: { sym: 1, y: 15, L: [
+    '.......o.....oHH',
+    '......oHo...oHHH',
+    '......oHHo.oHHhH',
+    '......oHHHHHHhHH',
+    '......oHhHHHHHHh',
+    '.....oHHHhHHHhHH',
+    '.....oHHHHHHhHHH',
+    '.....oHhHHHhHHHH',
+    '......oHHHhHHHhH',
+    '......oHHHHHHHHh',
+    '.......oHhHHHhAA',
+    '........oHHHHHAa',
+    '.........ooHHHHh',
+    '...........ooHHH',
+    '.............ooo'
+  ] },
+  beardBarb: { sym: 1, y: 15, L: [
+    '..............oH',
+    '.........o...oHH',
+    '.........oHooHHH',
+    '.........oHHHHHH',
+    '.........oHHhHHH',
+    '..........oHHHhH',
+    '..........oHhHHH',
+    '...........oHHHh',
+    '............oohH',
+    '..............oo'
+  ] },
+  /* ── Kopfbedeckungen ── */
+  /* Offene Kapuze: liegt um den Kopf, Gesicht und Haar frei, fällt seitlich auf die Schultern */
+  hood: { sym: 1, y: 3, L: [
+    '...........ooooo',
+    '.........ooCCCCC',
+    '........oCCCCCCC',
+    '.......oCCCCCCCc',
+    '.......oCCCcdddd',
+    '......oCCcdo....',
+    '......oCCcd.....',
+    '.....oCCCcd.....',
+    '.....oCCcd......',
+    '.....oCCcd......',
+    '.....oCCcd......',
+    '.....oCCcd......',
+    '.....oCCcd......',
+    '.....oCCCcd.....',
+    '.....oCCCcd.....',
+    '....oCCCCcd.....',
+    '...oCCCCcdo.....',
+    '..oCCCCCcdo.....'
+  ] },
+  crown: { sym: 1, y: 4, L: [
+    '.........o..o..o',
+    '........oYooYooY',
+    '........oYYYYYYY',
+    '........oYyXyYyY',
+    '........oyyyyyyy',
+    '........oooooooo'
+  ] },
+  circlet: { sym: 1, y: 9, L: ['........oYYYYYYX'] },
+  helmZw: { sym: 1, y: 3, L: [
+    '...........ooooo',
+    '.........ooMMMMM',
+    '........oMMMMMMM',
+    '.......oMMMMMMMM',
+    '.......oMMMMMMMM',
+    '......oMMMMMMMMM',
+    '......oAAAAAAAAA',
+    '......onnnnnnnoM',
+    '......oMMo....oM',
+    '......oMMo....oM',
+    '......oMMo....oM',
+    '......oMno....oM',
+    '.......ono.....o',
+    '........o.......'
+  ] },
+  helmBa: { sym: 1, y: 0, L: [
+    '.....o..........',
+    '....oBo.........',
+    '....obBo........',
+    '.....obBo..ooooo',
+    '......obBooMMMMM',
+    '.......obMMMMMMM',
+    '........oMMMMMMM',
+    '.......oMMMMMMMM',
+    '......oMMMMMMMMM',
+    '......onnnnnnnnn',
+    '..............oM',
+    '..............oM',
+    '..............oM',
+    '...............o'
+  ] },
+  /* Dunkelelfen: zackiger Helm – Klingenkamm, Dornen an den Seiten, gezackte Wangenplatten */
+  helmDe: { sym: 1, y: 0, L: [
+    '..............oM',
+    '.............oMM',
+    '......o......oMM',
+    '......oMo...ooMM',
+    '.......oMooMMMMM',
+    '........oMMMMMMM',
+    '.......oMMMMMMMM',
+    '......oMMMnMMMMM',
+    '......oMMMMnnnnn',
+    '.....oMMnno.....',
+    '.....oMMo.......',
+    '....oMMMo.......',
+    '....oMMo........',
+    '.....oMMo.......',
+    '......oMo.......',
+    '.......o........'
+  ] },
+  helmOr: { sym: 1, y: 0, L: [
+    '.............ooo',
+    '............oCCC',
+    '...........oCCcc',
+    '........ooooocdd',
+    '.......oMMMMMMMM',
+    '......oMMMMMMMMM',
+    '......oMMMMMMMMM',
+    '......oMMMMMMMMM',
+    '......oMMMMMMMMM',
+    '......oMMMMMMMMM',
+    '......oMMMMMMMMn',
+    '......oMMooooooo',
+    '......oMMooooeoo',
+    '......oMMMMMMMno',
+    '......oMMMMMMMno',
+    '......oMMMMoMMno',
+    '......oMMMoMMMno',
+    '......oMMMMMMMno',
+    '......onMMMMMMno',
+    '.......onnnnnnno',
+    '........oooooooo'
+  ] },
+  helmHe: { sym: 1, y: 1, L: [
+    '..............ow',
+    '..............ow',
+    '............ooow',
+    '..........ooMMMA',
+    '.........oMMMMMM',
+    '........oMMMMMMM',
+    '.......oMMMMMMMM',
+    '.......oMMAAAAAA',
+    '.......oMMo.....',
+    '.......oMMo.....',
+    '.......oMMo.....',
+    '........oMo.....',
+    '.........o......'
+  ] },
+  /* Hochelfen: Landsknecht – geschlitztes, gepufftes Wams (Stoff mit hellem Futter), Brustharnisch, Schärpe */
+  bodyLands: { sym: 1, y: 19, L: [
+    '............ozzz',
+    '..........oooMMM',
+    '....oooooooMMMMM',
+    '..ooCwCCwCCoMMMm',
+    '.owCCwCCwCCoMMMm',
+    '.odddddddddoMMMm',
+    'oCwCCwCCwCCoMMMm',
+    'oCwCCwCCwCCoMMMm',
+    'oddddddddoAoMMmm',
+    'oCwoooooooAonMmm',
+    'oCwCCwCCwCAonMmm',
+    'oCwCCwCCwCAoCnnn',
+    'odddddddddAoCcnn'
+  ] },
+  /* Hochelfen: Landsknecht-Barett, schräg, mit Federn */
+  beret: { x: 5, y: 0, L: [
+    '..............oo..oo..',
+    '.............owwooAAo.',
+    '.............owwwoAAo.',
+    '......oooooooowwwAAo..',
+    '....ooCCCCCCCCowwAo...',
+    '...oCCCCCCcCCCCowo....',
+    '..oCCcCCCCCCCcCCoCCo..',
+    '.oCCCCCCcCCCCCCCCCCCo.',
+    '.oCCCcCCCCCCcCCCCCcdo.',
+    '..odddddddddddddddddo.',
+    '...ooooooooooooooooo..'
+  ] },
+  hat: { sym: 1, y: 3, L: [
+    '..........oooooo',
+    '.........olLLLLL',
+    '........olLLLLLL',
+    '........olLLLLLL',
+    '........olLLLLLL',
+    '....ooooaAAAAAAA',
+    '..ooLLLLLLLLLLLL',
+    '..okkkkkkkkkkkkk',
+    '...ooooooooooooo'
+  ] },
+  furHood: { sym: 1, y: 1, L: [
+    '.......o........',
+    '......oLo.......',
+    '......oLLo..oooo',
+    '.....oLlLLooLLLL',
+    '.....olLLLLLLLLL',
+    '....olLLLLLLLLLL',
+    '....olLLlLLLLLLL',
+    '....olLLLLkkkkkk',
+    '...olLLLLko.....',
+    '...olLLLLko.....',
+    '...olLLLko......',
+    '...olLLLko......',
+    '...olLLLko......',
+    '...olLLLko......',
+    '...olLLLko......',
+    '...olLLLLko.....',
+    '..olLLLLLko.....',
+    '..olLLLLLLko....'
+  ] },
+  antler: { sym: 1, y: 0, L: [
+    '....o..o........',
+    '....oloolo......',
+    '.....olloo......',
+    '......oll.......',
+    '.......oll......'
+  ] },
+  /* ── Masken ── */
+  beak: { sym: 1, y: 10, L: [
+    '..........oBBBBB',
+    '.........oBBBBBB',
+    '.........oBooBBB',
+    '.........oBoGBBB',
+    '..........oBBBBB',
+    '...........obBBB',
+    '............obBB',
+    '.............obB',
+    '..............ob',
+    '...............o'
+  ] },
+  veil: { sym: 1, y: 10, L: [
+    '........oddddddd',
+    '........oddddddd',
+    '........odddGddd',
+    '........oddddddd',
+    '........oddddddd',
+    '.........odddddd',
+    '.........odddddd',
+    '..........oddddd',
+    '...........odddd',
+    '............oddd'
+  ] },
+  /* ── Rumpf ── */
+  bodyArmor: { sym: 1, y: 19, L: [
+    '............ozzz',
+    '............ozzz',
+    '....ooooo..oMMMM',
+    '..ooMMMMMooMmmmm',
+    '.oMMMMMMMMonmMMM',
+    '.oMMMMMMMmmonMMM',
+    'oMMMMMmmmnnnoMMM',
+    'oMmmmmnnnnnaoMMm',
+    'onnnnnnnaaaoCMMm',
+    'oooooooooCCCcMMm',
+    'oCCCCCCCCCCcMMmm',
+    'oCCCCCCCCCccMmmm',
+    'oCCCCCCCCcccMmmn'
+  ] },
+  bodyRobe: { sym: 1, y: 19, L: [
+    '............ozzz',
+    '............ozzz',
+    '..........oCCCcd',
+    '........ooCCCCcd',
+    '......ooCCCCCCdA',
+    '....ooCCCCCCCCdA',
+    '...oCCCCCcCCCCdA',
+    '..oCCCCCCcCCCCdA',
+    '.oCCCcCCCcCCCCdA',
+    '.oCCCcCCCcCCCCdA',
+    'oCCCCcCCCcCCCCdA',
+    'oCCCCcCCCcCCCCdA',
+    'oCCCCcCCCcCCCCdA'
+  ] },
+  bodyFur: { sym: 1, y: 19, L: [
+    '............ozzz',
+    '............ozzz',
+    '......ooooooozzz',
+    '...ooLlLlLLlLozz',
+    '.ooLlLLlLLlLlLoC',
+    'oLLlLLLlLLlLLLoC',
+    'oLlLLlLLlLLlLkoC',
+    'olLLlLLlLLlLkkoC',
+    'oLlLLlLlLLlkkoCC',
+    'olLlLLlLlkkkoCCC',
+    'oLLlLlLkkkooaaaa',
+    'olLlLLkkkoCCCCCC',
+    'oLlLLkkkoCCCCCCC'
+  ] },
+  /* Dunkelelfen: Dornen auf den Schulterstücken */
+  spikes: { sym: 1, y: 17, L: [
+    '..o....o........',
+    '.oMo..oMo.......',
+    '.oMMooMMo..o....',
+    '.oMMMMMMooMo....',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    'oMnMnMnMn.......',
+    'n.n.n.n.n.......'
+  ] },
+  /* ── Waffen und Geräte (frei gesetzt) ── */
+  staff: { x: 23, y: 2, L: ['..ooo.', '.oGGGo', '.oGgGo', '.oGGGo', '..ooo.', ...Array(25).fill('..oWo.')] },
+  sword: { x: 23, y: 5, L: ['..oo..', ...Array(16).fill('.oMmo.'), 'oYYyyo', '.okko.', '.okko.', '.okko.', '.oYyo.', '..oo..'] },
+  axe: { x: 23, y: 5, L: ['..ooooo', '.oWMMMM', '.oWMMMM', '.oWMMmm', '.oWMmmn', '.oWMmno', '.oWmno.', '.oWoo..', ...Array(19).fill('.oWo...')] },
+  spear: { x: 24, y: 2, L: ['..o..', '.oMo.', '.oMo.', 'oMMmo', '.oMo.', '.oko.', ...Array(24).fill('.oWo.')] },
+  shield: { x: 0, y: 19, L: [
+    '..oooooo..',
+    '.oCCCCCCo.',
+    'oCCCCCCCCo',
+    'oCCCAACCCo',
+    'oCCAYYACCo',
+    'oCCAYYACco',
+    'oCCCAACcco',
+    'oCCCCCccco',
+    'oCCCCcccdo',
+    '.oCccccddo',
+    '.occcdddo.',
+    '..ocdddo..',
+    '...oooo...'
+  ] },
+  banner: { x: 23, y: 3, L: ['.oYo..', '.oWoooo', '.oWCCCC', '.oWCCCC', '.oWAAAA', '.oWCCCC', '.oWCCCc', '.oWCCcc', '.oWCcco', '.oWcco.', '.oWoo..', ...Array(18).fill('.oWo...')] },
+  gun: { x: 24, y: 4, L: ['.oo.', ...Array(16).fill('onMo'), 'oWWo', ...Array(9).fill('oWWo'), '.oo.'] },
+  hammer: { x: 22, y: 5, L: ['oooooo.', 'oMMMmo.', 'oMMmmo.', 'oooWoo.', '..oWo..', ...Array(22).fill('..oWo..')] },
+  feather: { x: 21, y: 0, L: ['....oo', '...oAo', '..oAo.', '.oAo..', 'oAo...'] },
+  /* Helden: Juwel auf der Brust */
+  gem: { x: 14, y: 24, L: ['.YY.', 'YXXY', 'YXXY', '.YY.'] }
+};
+/* Spiegeln: rechte Hälfte eine Stufe dunkler */
+const CPX_DARK = { S: 's', s: 'z', H: 'h', h: 'j', M: 'm', m: 'n', C: 'c', c: 'd', A: 'a', L: 'l', l: 'k', Y: 'y', B: 'b', G: 'g' };
+
+/* Autobattler · Pixelbilder der Charaktere (32 × 32, Brustbild von vorn) für Menüs und Leisten.
+   Jedes Bild wird beim ersten Gebrauch aus von Hand gepixelten Bausteinen (40-chrpix-art.js) zusammengesetzt – Volk (Haut, Haar, Helmform, Farben), Aufgabe
+   (General, Magier, Heiler, Kämpfer, Verteidiger, Bannerträger, Schütze, Tiermeister, Tüftler, Späher) und Rang –
+   und als Bild zwischengespeichert. Neue Charaktere bekommen damit automatisch ein passendes Bild; eigene Züge
+   über CPX_OWN (z. B. Helden). Ohne DOM (Tests, Server) bleibt das alte Symbol.
+   Genutzt von chSVG (40-icons). */
+const CPX = { n: 32, cache: new Map() };
+/* Grundton: düster wie ein Warhammer-Bild – Farben entsättigt (sat) und abgedunkelt, Licht hart von oben links,
+   Schatten kühl nach unten rechts (fall, cool) */
+const CPX_TONE = { sat: 0.58, lum: 0.8, fall: 0.55, cool: [0.92, 0.95, 1.08] };
+
+/* Farben je Volk: sk Haut, hr Haar, mt Metall, cl Stoff, ac Zier, ey Augen */
+const CPX_FAC = {
+  ba: { sk: '#d9a67a', hr: '#6b3a1c', mt: '#8a8680', cl: '#8c2f2a', fur: '#7a5634', ac: '#e8dcc0', ey: '#2a4a6a' },
+  de: { sk: '#c8c4d8', hr: '#1c1824', mt: '#7c7a8c', cl: '#4a1a40', fur: '#2c2034', ac: '#a8243c', ey: '#ff2a3a' },
+  zw: { sk: '#e6b48c', hr: '#8e4420', mt: '#a4abb2', cl: '#3c5a8a', fur: '#8a6a3a', ac: '#d9b04a', ey: '#2a3a5a' },
+  or: { sk: '#7a9a44', hr: '#2e2a22', mt: '#8a9098', cl: '#6c2230', fur: '#4e3e2a', ac: '#f0e8d0', ey: '#d0a020' },
+  he: { sk: '#ecd2b4', hr: '#f4e2a0', mt: '#e4e8ee', cl: '#2c5aa8', fur: '#efe6d2', ac: '#f2c64c', ey: '#3a9ad8' },
+  '*': { sk: '#d8b090', hr: '#5a4a3a', mt: '#9aa0a8', cl: '#4a4a52', fur: '#5a4a3a', ac: '#c9a24a', ey: '#3a3a3a' }
+};
+/* eigene Züge einzelner Charaktere: sex 'w' (Frau), hr Haarfarbe, cl Stoff, mask, beard, hood … */
+const CPX_OWN = {
+  wKA: { hr: '#8a8a8a', cl: '#5a5f66', beard: 'stubble' },
+  wMI: { sex: 'w', hr: '#c84a2a', cl: '#2a6a8a' },
+  wAN: { mask: 'beak', cl: '#2a2a2a' },
+  wNA: { sex: 'w', mask: 'veil', cl: '#3a2a4a' },
+  hBA2: { sex: 'w', hr: '#d8d0c0' },
+  hDE1: { sex: 'w' },
+  hDE2: { sex: 'w', hr: '#cfe8ff', cl: '#2a4a7a' },
+  hDE3: { sex: 'w', hr: '#e0d8f0', cl: '#6a1020' },
+  hHE1: { sex: 'w' },
+  hHE2: { sex: 'w', hr: '#fff2b0' },
+  hZW2: { hr: '#e07a2a' },
+  hZW3: { hr: '#d8d8d8' },
+  hOR2: { cl: '#1a1a1e' },
+  hHE3: { hr: '#f4f4f0', cl: '#e8ecf4' },
+  /* Elementar-Charaktere (Alchemie): eigene Farbe je Zauber */
+  aLB: { cl: '#e0a020', orb: '#fff0a0', hr: '#f2d060' },
+  aSR: { sex: 'w', cl: '#3a4a8a', orb: '#a0e0ff', hr: '#c8d0e0' },
+  aDR: { sex: 'w', cl: '#3a6a2a', orb: '#9ae07a', hr: '#6a4a2a', antler: 1 },
+  aTB: { cl: '#3a3428', orb: '#c8ffb0', sk: '#e8e0c8', skull: 1 },
+  aGS: { cl: '#5a7a8a', orb: '#c0f0ff', sk: '#c8e0e8', hr: '#e8f4f8' },
+  aTW: { cl: '#5a3a24', orb: '#ff8a3a', hr: '#2a2420' },
+  aLW: { cl: '#1a1420', orb: '#b070ff', sk: '#9a90a8', mask: 'veil' },
+  aCH: { cl: '#6a5a8a', orb: '#ffe8a0', hr: '#e0e0e0', beard: 'long' },
+  aBF: { sex: 'w', cl: '#5a0a18', orb: '#ff3040', sk: '#ece4ec', hr: '#1a1014' }
+};
+/* Frau am Namen erkennen (Endungen der deutschen Berufsbezeichnungen), sonst Mann */
+const cpxSex = (c, C) => (CPX_OWN[c] && CPX_OWN[c].sex) || (/(in|schwester|hexe|herrin|zauberin)$/i.test(C.n.split(' ').pop()) ? 'w' : 'm');
+/* Aufgabe aus Symbol und Wirkung */
+function cpxRole(C) {
+  const ic = C.ic || '',
+    fx = C.fx || {};
+  if (C.free) return 'captain';
+  if (fx.spell) return C.ic === 'ic-KL' ? 'priest' : 'mage';
+  if (C.gen || ic === 'ic-GE') return 'general';
+  if (fx.heal || ic === 'ic-KL') return 'priest';
+  if (fx.bolt || ic === 'ic-MA' || /star|world/.test(ic)) return 'mage';
+  if (/banner/.test(ic)) return 'banner';
+  if (/cannon|gun/.test(ic)) return 'gunner';
+  if (/wolf|boar|bear/.test(ic) || /meister$/i.test(C.n) && /Bestien|Keiler/.test(C.n)) return 'beast';
+  if (/gear/.test(ic)) return 'tinker';
+  if (/shoe|hood/.test(ic)) return 'scout';
+  if (ic === 'ic-SI' || /lance/.test(ic) || fx.arm) return 'guard';
+  return 'warrior';
+}
+
+/* Farbe entsättigen und abdunkeln, Schatten kühl */
+const cpxTone = h => {
+  const n = parseInt(h.slice(1, 7), 16),
+    c = [(n >> 16) & 255, (n >> 8) & 255, n & 255],
+    l = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2],
+    T = CPX_TONE,
+    k = l < 90 ? T.cool : [1, 1, 1];
+  return '#' + c.map((v, i) => Math.max(0, Math.min(255, Math.round((l + (v - l) * T.sat) * T.lum * k[i]))).toString(16).padStart(2, '0')).join('');
+};
+const cpxHex = (h, f) => {
+  const n = parseInt(h.slice(1, 7), 16),
+    c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(f >= 1 ? v + (255 - v) * (f - 1) : v * f))));
+  return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+};
+
+
+/* ---------- Bausteine setzen (Bilder in 40-chrpix-art.js) ---------- */
+/* Farbe einer Farbrolle; K = Farben des Charakters */
+function cpxCol(ch, K) {
+  const x = cpxHex;
+  switch (ch) {
+    case 'o': return '#120c0c';
+    case 'S': return K.sk;
+    case 's': return x(K.sk, 0.8);
+    case 'z': return x(K.sk, 0.62);
+    case 'H': return x(K.hr, 1.12);
+    case 'h': return x(K.hr, 0.85);
+    case 'j': return x(K.hr, 0.6);
+    case 'M': return x(K.mt, 1.15);
+    case 'm': return x(K.mt, 0.85);
+    case 'n': return x(K.mt, 0.6);
+    case 'C': return x(K.cl, 1.12);
+    case 'c': return x(K.cl, 0.85);
+    case 'd': return x(K.cl, 0.6);
+    case 'A': return K.ac;
+    case 'a': return x(K.ac, 0.7);
+    case 'L': return x(K.fur, 1.15);
+    case 'l': return x(K.fur, 0.9);
+    case 'k': return x(K.fur, 0.6);
+    case 'Y': return '#e8c050';
+    case 'y': return '#a07a28';
+    case 'W': return '#6a4a2c';
+    case 'B': return '#e0d4b8';
+    case 'b': return '#9a8c70';
+    case 'w': return '#e8e0d0';
+    case 'e': return K.ey;
+    case 'r': return K.lip;
+    case 'G': return K.orb;
+    case 'g': return x(K.orb, 0.75);
+    case 'X': return K.gem;
+  }
+  return null;
+}
+/* Baustein k ins Raster a setzen; f(ch, x, y) darf ein Zeichen ändern (z. B. Schatten unter dem Helm) */
+function cpxPut(a, k, K, f) {
+  const A = CPX_ART[k],
+    N = CPX.n;
+  if (!A) return;
+  const set = (x, y, ch) => {
+    if (ch === '.' || x < 0 || y < 0 || x >= N || y >= N) return;
+    if (f) ch = f(ch, x, y);
+    const c = cpxCol(ch, K);
+    if (c) a[y * N + x] = c;
+  };
+  A.L.forEach((row, j) => {
+    const y = A.y + j;
+    for (let i = 0; i < row.length; i++) {
+      if (A.sym) {
+        set(i, y, row[i]);
+        set(N - 1 - i, y, CPX_DARK[row[i]] || row[i]);
+      } else set(A.x + i, y, row[i]);
+    }
+  });
+}
+/* Was ein Charakter trägt: Rumpf, Kopf, Haar, Bart, Kopfbedeckung, Gerät */
+function cpxParts(fc, role, sex, own) {
+  const robe = role === 'mage' || role === 'priest' || role === 'scout',
+    p = {};
+  p.body = robe ? 'bodyRobe' : fc === 'ba' || role === 'beast' ? 'bodyFur' : fc === 'he' ? 'bodyLands' : 'bodyArmor';
+  p.head = own.skull ? 'headSkull' : fc === 'or' ? 'headOrc' : fc === 'zw' ? 'headDwarf' : fc === 'he' || fc === 'de' ? 'headElf' : 'headMan';
+  const elf = fc === 'he' || fc === 'de',
+    longHair = sex === 'w' || fc === 'ba';
+  p.hair = own.skull || fc === 'or' ? null : elf ? 'hairElf' : longHair ? 'hairLong' : fc === 'zw' ? null : 'hairShort';
+  p.beard = sex === 'm' && !own.skull && (own.beard === 'long' || fc === 'zw' ? 'beardDwarf' : fc === 'ba' ? 'beardBarb' : null);
+  const helm = { ba: 'helmBa', de: 'helmDe', zw: 'helmZw', or: 'helmOr', he: 'helmHe' }[fc] || 'helmZw';
+  p.hat = robe ? (role === 'mage' && fc === 'he' ? 'circlet' : 'hood')
+    : fc === 'he' ? 'beret'
+    : role === 'general' ? (fc === 'or' ? 'helmOr' : 'crown')
+    : role === 'captain' ? (fc === 'or' ? 'helmOr' : null)
+    : role === 'gunner' || role === 'tinker' ? 'hat'
+    : role === 'beast' ? 'furHood'
+    : helm;
+  p.top = role === 'general' && fc === 'or' ? 'crown' : own.antler ? 'antler' : role === 'gunner' && fc !== 'he' ? 'feather' : null;
+  p.shade = ['helmZw', 'helmBa', 'helmDe', 'helmHe', 'furHood', 'hat'].includes(p.hat);
+  p.gear =
+    role === 'mage' || role === 'priest' ? 'staff'
+    : role === 'banner' ? 'banner'
+    : role === 'gunner' ? 'gun'
+    : role === 'tinker' ? 'hammer'
+    : role === 'guard' ? 'spear'
+    : (fc === 'ba' || fc === 'zw' || role === 'beast') && role !== 'general' ? 'axe'
+    : 'sword';
+  p.shield = role === 'guard';
+  /* Dunkelelfen: Dornen auf der Rüstung */
+  p.spikes = fc === 'de' && p.body === 'bodyArmor';
+  return p;
+}
+
+/* ---------- Bild eines Charakters ---------- */
+function cpxPaint(c) {
+  const C = CHR[c];
+  if (!C) return null;
+  const fc = C.hf || C.fac || '*',
+    P = CPX_FAC[fc] || CPX_FAC['*'],
+    own = { ...(CPX_OWN[c] || {}) },
+    /* Helden: Rolle wie ihre Vorlage, Umhangfarbe aus ihrem Artefakt, Zier in Gold */
+    H = typeof HERO !== 'undefined' && HERO[c],
+    B = H && H.base ? CHR[H.base] : C,
+    role = cpxRole({ ...B, n: B.n, gen: C.gen || B.gen, free: C.free }),
+    sex = cpxSex(c, C),
+    art = H && H.art && H.art[5];
+  const K = {
+    sk: own.sk || P.sk,
+    hr: own.hr || P.hr,
+    mt: P.mt,
+    cl: own.cl || (art ? cpxHex(art, 0.7) : P.cl),
+    ac: H ? '#e8c050' : P.ac,
+    fur: P.fur,
+    ey: P.ey,
+    lip: sex === 'w' ? '#7a2830' : '#4a1818',
+    orb: own.orb || { de: '#c080ff', he: '#fff0a0', ba: '#e0d4b8', or: '#e0d4b8' }[fc] || '#8fe0ff',
+    gem: art || '#c03040'
+  };
+  const p = cpxParts(fc, role, sex, own),
+    a = new Array(CPX.n * CPX.n).fill(null),
+    put = (k, f) => k && cpxPut(a, k, K, f);
+  /* Augen unter Helm und Kapuze im Schatten – nur das Auge selbst bleibt hell */
+  const dim = { S: 's', s: 'z', H: 'h', h: 'j', w: 'z' },
+    shade = p.shade && !own.mask ? (ch, x, y) => (y >= 9 && y <= 14 && dim[ch]) || ch : null;
+  if (p.shield) put('shield');
+  put(p.body);
+  if (p.head === 'headElf') put(p.hair, shade);
+  /* unter der Kapuze bleiben auch Elfenohren verborgen */
+  put(p.head, p.hat === 'hood' ? (ch, x, y) => (x < 6 || x > 25 ? '.' : shade ? shade(ch, x, y) : ch) : shade);
+  if (p.head !== 'headElf') put(p.hair, shade);
+  else if (p.hair && p.hat !== 'hood') put(p.hair, (ch, x, y) => (y <= 10 ? ch : '.'));
+  if (p.spikes) put('spikes');
+  put(p.beard);
+  if (own.mask) put(own.mask);
+  put(p.hat);
+  put(p.top);
+  put(p.gear);
+  if (H) put('gem');
+  return cpxFinish(a);
+}
+/* Ton, Lichtabfall und Umriss nach außen */
+function cpxFinish(a0) {
+  const N = CPX.n,
+    a = a0.map(c => c && cpxTone(c)),
+    T = CPX_TONE,
+    out = a.slice(),
+    at = (x, y) => (x < 0 || y < 0 || x >= N || y >= N ? null : a[y * N + x]);
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const c = at(x, y);
+      if (c) out[y * N + x] = cpxHex(c, Math.min(1, 1 + T.fall * (0.35 - (x + y * 1.3) / (2.3 * N))));
+      else if (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1)) out[y * N + x] = '#120c0c';
+    }
+  return out;
+}
+/* Bild als Daten-URL (zwischengespeichert); null ohne DOM */
+function cpxURL(c) {
+  if (CPX.cache.has(c)) return CPX.cache.get(c);
+  if (typeof document === 'undefined' || !document.createElement) return null;
+  const N = CPX.n,
+    cv = document.createElement('canvas');
+  if (!cv || !cv.getContext) return null;
+  const px = cpxPaint(c);
+  if (!px) return null;
+  cv.width = cv.height = N;
+  const g = cv.getContext && cv.getContext('2d');
+  if (!g || !cv.toDataURL) return null;
+  /* dunkler Grund, schwaches Licht von oben links */
+  const bg = g.createRadialGradient(N * 0.3, N * 0.25, 1, N * 0.5, N * 0.5, N * 0.75);
+  bg.addColorStop(0, '#3a3034');
+  bg.addColorStop(1, '#0c0a0c');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, N, N);
+  px.forEach((col, i) => {
+    if (!col) return;
+    g.fillStyle = col;
+    g.fillRect(i % N, (i / N) | 0, 1, 1);
+  });
+  const u = cv.toDataURL('image/png');
+  CPX.cache.set(c, u);
+  return u;
+}
+/* Bild als SVG-Teil für chSVG (x, y, Breite in viewBox-Einheiten) */
+const chPix = (c, x, y, w) => {
+  const u = cpxURL(c);
+  return u
+    ? `<clipPath id="cpxc"><circle cx="20" cy="20" r="15.6"/></clipPath><image href="${u}" x="${x}" y="${y}" width="${w}" height="${w}" clip-path="url(#cpxc)" style="image-rendering:pixelated"/>`
+    : '';
+};
+
 /* Autobattler · Grafiken: Plaketten, Steine, Symbole */
 const RIM = ['', '#b07a3a', '#d3d9e1', '#f2c64c'];
 const EIC = { f: '#4a1205', i: '#0c2a52', b: '#1d3340', r: '#2a1a0c', d: '#e6d8ff' };
@@ -24474,7 +25354,7 @@ const gem = (st, a, i, sel, off, n, ns) =>
   `<button class="gem${sel ? ' sel' : ''}${off ? ' off' : ''}${isRare(st) ? ' rare' : ''}" data-a="${a}" data-v="${i}" aria-label="${itName(st)}">${itemSVG(st)}${n > 1 || ns > 1 ? `<b class="gct">${ns ? ns + '/' : '×'}${n}</b>` : ''}<small>${st.type === 'rel' ? RELI[st.r].n : stName(st)}</small></button>`;
 /* Charakter-Plakette: Rang-Farbe am Rand */
 const chSVG = (c, noPic) =>
-  `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#2a1216" stroke="${['', '#b07a3a', '#d3d9e1', '#f2c64c'][CHR[c].rk]}" stroke-width="3"/>${(!noPic && crePic(c, 6, 6, 28)) || `<use href="#${CHR[c].ic}" x="9" y="9" width="22" height="22" style="color:#f3e6cf"/>`}</svg>`;
+  `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#2a1216" stroke="${['', '#b07a3a', '#d3d9e1', '#f2c64c'][CHR[c].rk]}" stroke-width="3"/>${(!noPic && (crePic(c, 6, 6, 28) || chPix(c, 4, 4, 32))) || `<use href="#${CHR[c].ic}" x="9" y="9" width="22" height="22" style="color:#f3e6cf"/>`}</svg>`;
 /* Knopf-Symbole: Aktion → Symbol im Sprite (index.html) */
 
 /* Einheitentyp = Rolle im Kampf (roleOf): kleines Symbol */
@@ -25348,9 +26228,38 @@ const paintOut = (x, y) => {
   const b = PAINT.box;
   return !!b && (x < b[0] - 4 || x > b[2] + 4 || y < b[1] - 4 || y > b[3] + 4);
 };
+/* Gleiche Karte, nur neue Ansicht (Reiterwechsel, Größenänderung, auf dem Handy auch das Ein- und Ausblenden der
+   Adressleiste): nicht neu malen, sondern das fertige Bild aus der Kopie zurücklegen. Früher hieß das jedes Mal volles
+   Neumalen samt Neuaufbau der lebendigen Karte und Textur-Upload (gedrosselt rund 1 s, Tipps gingen verloren). */
+function paintSoft() {
+  paintKey = paintKey && paintKey[0] === 'm' ? '~' + paintKey : '';
+}
+function paintRestore(cv, key) {
+  const C = PAINT.copy;
+  if (!C || C.k !== key || C.width !== cv.width || C.height !== cv.height) return false;
+  const g = cv.getContext('2d');
+  g.clearRect(0, 0, cv.width, cv.height);
+  g.drawImage(C, 0, 0);
+  return true;
+}
+function paintKeep(cv, key) {
+  try {
+    const C = (PAINT.copy = PAINT.copy || document.createElement('canvas'));
+    C.width = cv.width;
+    C.height = cv.height;
+    C.getContext('2d').drawImage(cv, 0, 0);
+    C.k = key;
+  } catch (e) {
+    PAINT.copy = null;
+  }
+}
 function paint(R, key) {
   const cv = $('terr');
   if (!cv || !cv.getContext || paintKey === key) return;
+  if (paintKey === '~' + key && paintRestore(cv, key)) {
+    paintKey = key;
+    return;
+  }
   paintKey = key;
   /* 4 Bildpunkte je Schritt: genug Auflösung für Grasbüschel, Schilf und Furchen */
   const PX = 4,
@@ -25471,6 +26380,8 @@ function paint(R, key) {
   paintMarks(g, R, PX);
   if (part) g.restore();
   PAINT.box = null;
+  /* Kopie für paintSoft (nur Aufbau-Ansichten; in der Schlacht ändert sich das Gelände laufend) */
+  if (key[0] === 'm' && !part) paintKeep(cv, key);
   /* drittes Argument: nur ein Ausschnitt wurde neu gemalt (Spuren, Gefallene, Brandflecken bleiben liegen) */
   hookEmit('paint', cv, R, !!part);
 }
@@ -27824,6 +28735,266 @@ function gfxFinds(R) {
     L.addChild(s);
   }
 }
+
+/* Autobattler · Besondere Schlachtfelder: Ort und Stimmung ins Bild bringen.
+   Der Ort (S.map.hsite, 33-heroes) kommt als eigenes Bild in die Fundstück-Ebene. Liegt er auf seiner eigenen Karte
+   (hsite.mood), legt sich zusätzlich eine Stimmung über das ganze Feld – über Truppen und Wolken, unter den Zaubern:
+   eine dunkle Schicht (normal gemischt) und eine Lichtschicht (addiert), die sanft pulsiert.
+   Ohne Grafik-Engine wird beides grob ins Kartenbild gemalt.
+   Neue Stimmung: Eintrag in MOOD mit dk (Dunkel malen) und lt (Licht malen); beide bekommen (g, W, H, X, Y, u). */
+
+/* Hilfen: weicher Lichtfleck, Verlauf über das Feld */
+const moodGlow = (g, x, y, r, col, a) => {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(${col},${a})`);
+  gr.addColorStop(0.5, `rgba(${col},${a * 0.4})`);
+  gr.addColorStop(1, `rgba(${col},0)`);
+  g.fillStyle = gr;
+  g.fillRect(x - r, y - r, 2 * r, 2 * r);
+};
+/* Dunkel mit weichem Loch um den Ort (r0 innen frei, r1 voll dunkel) */
+const moodDark = (g, W, H, X, Y, r0, r1, col, a) => {
+  g.fillStyle = `rgba(${col},${a})`;
+  g.fillRect(0, 0, W, H);
+  g.save();
+  g.globalCompositeOperation = 'destination-out';
+  const gr = g.createRadialGradient(X, Y, r0, X, Y, r1);
+  gr.addColorStop(0, 'rgba(0,0,0,0.85)');
+  gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr;
+  g.fillRect(X - r1, Y - r1, 2 * r1, 2 * r1);
+  g.restore();
+};
+/* feste Zufallsfolge, damit Nebel und Funken bei jedem Neumalen gleich liegen */
+const moodRnd = seed => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+const MOOD = {
+  /* Hain des Schwertes: tiefer Schatten, ein einziger Lichtstrahl von oben links auf das Schwert */
+  sword: {
+    dk: (g, W, H, X, Y, u) => moodDark(g, W, H, X, Y, 2 * u, 7 * u, '6,12,10', 0.66),
+    lt: (g, W, H, X, Y, u) => {
+      /* Strahl: schmal am Schwert, breiter zur Lichtquelle außerhalb des Feldes */
+      const sx = X - 0.62 * H,
+        sy = Y - 0.78 * H,
+        a = Math.atan2(Y - sy, X - sx) + Math.PI / 2,
+        c = Math.cos(a),
+        s = Math.sin(a),
+        w0 = 1.6 * u,
+        w1 = 9 * u;
+      const gr = g.createLinearGradient(sx, sy, X, Y);
+      gr.addColorStop(0, 'rgba(255,240,190,0)');
+      gr.addColorStop(0.55, 'rgba(255,236,180,0.16)');
+      gr.addColorStop(1, 'rgba(255,240,200,0.42)');
+      g.fillStyle = gr;
+      g.beginPath();
+      g.moveTo(sx - c * w1, sy - s * w1);
+      g.lineTo(sx + c * w1, sy + s * w1);
+      g.lineTo(X + c * w0, Y + s * w0);
+      g.lineTo(X - c * w0, Y - s * w0);
+      g.closePath();
+      g.fill();
+      /* Lichtfleck am Boden und Staub im Strahl */
+      moodGlow(g, X, Y, 5 * u, '255,236,170', 0.42);
+      const r = moodRnd(7);
+      for (let i = 0; i < 40; i++) {
+        const t = 0.35 + r() * 0.65,
+          o = (r() - 0.5) * 2 * (w1 + (w0 - w1) * t),
+          x = sx + (X - sx) * t + c * o,
+          y = sy + (Y - sy) * t + s * o;
+        g.fillStyle = `rgba(255,246,210,${0.25 + r() * 0.5})`;
+        g.fillRect(x, y, 0.22 * u, 0.22 * u);
+      }
+    }
+  },
+  /* Wachtturm im Abendrot: warmes Licht von links oben, Schatten nach rechts unten, Feuerschein am Lager */
+  hero: {
+    dk: (g, W, H) => {
+      const gr = g.createLinearGradient(0, 0, W, H);
+      gr.addColorStop(0, 'rgba(80,20,30,0.2)');
+      gr.addColorStop(0.5, 'rgba(70,20,44,0.42)');
+      gr.addColorStop(1, 'rgba(26,10,40,0.66)');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, W, H);
+    },
+    lt: (g, W, H, X, Y, u) => {
+      const gr = g.createLinearGradient(0, 0, W * 0.8, H * 0.8);
+      gr.addColorStop(0, 'rgba(255,96,40,0.26)');
+      gr.addColorStop(0.6, 'rgba(255,80,40,0.08)');
+      gr.addColorStop(1, 'rgba(255,110,50,0)');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, W, H);
+      moodGlow(g, X + 1.8 * u, Y + 1.2 * u, 7 * u, '255,150,60', 0.6);
+    }
+  },
+  /* Gruftfeld: kaltes Blau, Bodennebel, fahles Leuchten aus der Gruft */
+  crown: {
+    dk: (g, W, H, X, Y, u) => {
+      moodDark(g, W, H, X, Y, 1 * u, 6 * u, '14,24,52', 0.48);
+      const r = moodRnd(11);
+      for (let i = 0; i < 26; i++) {
+        const x = r() * W,
+          y = r() * H,
+          rr = (5 + r() * 9) * u;
+        const gr = g.createRadialGradient(x, y, 0, x, y, rr);
+        gr.addColorStop(0, 'rgba(200,214,232,0.2)');
+        gr.addColorStop(1, 'rgba(200,214,232,0)');
+        g.fillStyle = gr;
+        g.save();
+        g.translate(x, y);
+        g.scale(1.8, 1);
+        g.translate(-x, -y);
+        g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr);
+        g.restore();
+      }
+    },
+    lt: (g, W, H, X, Y, u) => {
+      moodGlow(g, X, Y, 6 * u, '150,255,190', 0.4);
+      moodGlow(g, X, Y - 0.6 * u, 2.5 * u, '255,224,120', 0.5);
+    }
+  },
+  /* Hügelgrab: Dämmerung (violett zum Rand, Bernstein am Horizont), das Horn glüht auf der Kuppe */
+  horn: {
+    dk: (g, W, H, X, Y, u) => moodDark(g, W, H, X, Y, 3 * u, 0.55 * H, '40,24,64', 0.42),
+    lt: (g, W, H, X, Y, u) => {
+      const gr = g.createLinearGradient(0, 0, 0, H * 0.45);
+      gr.addColorStop(0, 'rgba(255,170,80,0.26)');
+      gr.addColorStop(1, 'rgba(255,170,80,0)');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, W, H);
+      moodGlow(g, X + 2 * u, Y - 1 * u, 3.5 * u, '255,206,110', 0.32);
+    }
+  },
+  /* Sternenkrater: Nacht, der Krater glüht, Splitter funkeln über das Feld */
+  stones: {
+    dk: (g, W, H, X, Y, u) => moodDark(g, W, H, X, Y, 3 * u, 12 * u, '6,10,34', 0.62),
+    lt: (g, W, H, X, Y, u) => {
+      moodGlow(g, X, Y, 9 * u, '150,140,255', 0.45);
+      moodGlow(g, X, Y, 4 * u, '200,240,255', 0.6);
+      const r = moodRnd(23),
+        C = ['200,160,255', '130,210,255', '255,224,120', '255,140,160'];
+      for (let i = 0; i < 70; i++) {
+        const a = r() * 7,
+          d = (4 + r() * r() * 40) * u,
+          x = X + Math.cos(a) * d * 0.9,
+          y = Y + Math.sin(a) * d * 1.1;
+        moodGlow(g, x, y, (0.5 + r() * 0.9) * u, C[i % 4], 0.7);
+      }
+    }
+  }
+};
+const MOODQ = { PX: 4, pulse: 0.18, speed: 1.1 };
+
+/* Stimmung in zwei Zeichenflächen malen (dunkel, hell); Maße in Schritten der Bildschirm-Karte */
+function moodCanvases(s, W, H, P) {
+  const M = MOOD[s.mood];
+  if (!M) return null;
+  const mk = fn => {
+    const c = document.createElement('canvas');
+    c.width = Math.round(W * P);
+    c.height = Math.round(H * P);
+    const g = c.getContext && c.getContext('2d');
+    if (g && fn) fn(g, c.width, c.height, s.x * P, s.y * P, P);
+    return c;
+  };
+  return [mk(M.dk), mk(M.lt)];
+}
+
+/* ---------- mit Grafik-Engine ---------- */
+const SMOOD = { site: null, dk: null, lt: null, L: null, t: 0, tick: false };
+function siteGfxClear() {
+  for (const k of ['site', 'dk', 'lt'])
+    if (SMOOD[k]) {
+      if (SMOOD[k].parent) SMOOD[k].parent.removeChild(SMOOD[k]);
+      SMOOD[k].destroy({ texture: true, textureSource: true });
+      SMOOD[k] = null;
+    }
+  if (GFX.L.clouds) GFX.L.clouds.visible = true;
+}
+function siteGfx() {
+  siteGfxClear();
+  const s = typeof S !== 'undefined' && S && S.map && S.map.hsite;
+  if (!s) return;
+  /* der Ort selbst (verschwindet, sobald er gewonnen ist) */
+  if (!s.done) {
+    const B = 10,
+      P = FIND_PX,
+      c = document.createElement('canvas');
+    c.width = c.height = Math.round(2 * B * P);
+    const g = c.getContext('2d');
+    g.translate((B - s.x) * P, (B - s.y) * P);
+    heroSiteDraw(g, s, P);
+    const sp = new PIXI.Sprite(PIXI.Texture.from(c));
+    sp.x = s.x - B;
+    sp.y = s.y - B;
+    sp.width = sp.height = 2 * B;
+    GFX.L.finds.addChild(sp);
+    SMOOD.site = sp;
+  }
+  /* Stimmung der eigenen Karte – bleibt auch nach dem Sieg, sie gehört zum Ort */
+  const cs = s.mood && moodCanvases(s, GWD, GHD, MOODQ.PX);
+  if (!cs) return;
+  if (!SMOOD.L) {
+    SMOOD.L = new PIXI.Container();
+    GFX.world.addChildAt(SMOOD.L, GFX.world.getChildIndex(GFX.L.fx));
+  }
+  cs.forEach((c, i) => {
+    const sp = new PIXI.Sprite(PIXI.Texture.from(c));
+    sp.width = GWD;
+    sp.height = GHD;
+    if (i) sp.blendMode = 'add';
+    SMOOD.L.addChild(sp);
+    SMOOD[i ? 'lt' : 'dk'] = sp;
+  });
+  /* Wolken passen nicht unter Blätterdach, Nacht und Nebel */
+  if (GFX.L.clouds) GFX.L.clouds.visible = false;
+  if (!SMOOD.tick && GFX.app) {
+    SMOOD.tick = true;
+    GFX.app.ticker.add(t => {
+      if (!SMOOD.lt || GFX.calm) return;
+      SMOOD.t += (t.deltaMS || 16) / 1000;
+      SMOOD.lt.alpha = 1 - MOODQ.pulse * (0.5 + 0.5 * Math.sin(SMOOD.t * MOODQ.speed));
+    });
+  }
+}
+/* gfxTerrain malt nach dem Gelände die Fundstücke neu (und leert dabei deren Ebene) – danach den Ort dazulegen.
+   So kommt er auch dann ins Bild, wenn die Engine erst nach dem ersten Malen fertig wird. */
+if (typeof gfxFinds === 'function') {
+  const gfxFinds0 = gfxFinds;
+  gfxFinds = R => {
+    gfxFinds0(R);
+    if (gfxFindsOn()) siteGfx();
+  };
+}
+
+/* ---------- ohne Grafik-Engine: ins Kartenbild ---------- */
+hookOn('paint', (cv, R, part) => {
+  const s = typeof S !== 'undefined' && S && S.map && S.map.hsite;
+  if (!s || part || !cv || !cv.getContext) return;
+  /* mit Engine (auch wenn sie noch lädt) übernimmt siteGfx */
+  if (typeof GFX !== 'undefined' && (GFX.ok || (GFX.wait && !GFX.dead))) return;
+  const g = cv.getContext('2d'),
+    P = cv.width / GWD;
+  if (!g) return;
+  const cs = s.mood && moodCanvases(s, GWD, GHD, P);
+  if (cs) g.drawImage(cs[0], 0, 0);
+  if (!s.done) heroSiteDraw(g, s, P);
+  if (cs) {
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    g.drawImage(cs[1], 0, 0);
+    g.restore();
+  }
+});
+/* Engine ging nicht an: beim nächsten Malen ins Kartenbild */
+if (typeof GFX !== 'undefined' && typeof gfxInit === 'function')
+  hookOn('paint', () => {
+    if (GFX.wait && !GFX.ok && !GFX.deadSet) {
+      GFX.deadSet = true;
+      GFX.wait.then(ok => {
+        if (!ok) GFX.dead = true;
+      });
+    }
+  });
 
 /* Autobattler · Lager im Gelände
    Das Lager steht auf einem festen Platz je Karte und Seite (campSpot, 21-combat.js) und wird hier ins Geländebild
@@ -32632,6 +33803,12 @@ function gfxModels(o, deg, ms, seen) {
     m.ac = o.ac || 'h';
     m.cg = !!o.cg;
     m.fl = !!o.fl;
+    /* Verzauberung: Schein je Figur (48-gfx-glow); Art und Farbe wie beim früheren Rahmen am Block */
+    m.mg = o.en || '';
+    if (m.mg) {
+      m.me = EK.includes(m.mg[0]) ? m.mg[0] : 'x';
+      m.gc = geHex(EL[m.mg[m.mg.length - 1]].c);
+    }
     /* Rüstung färbt die Figuren (17-gear.js MAT) */
     m.tn = o.erm && MAT[o.erm] ? MAT[o.erm].t : 0xffffff;
     /* vorne steht, wer im ersten oder zweiten Glied ist; lockere Ordnungen kämpfen alle */
@@ -32789,6 +33966,173 @@ hookOn('gfxReady', () => {
 });
 /* neues Gelände (neue Schlacht): Gefallene weg */
 hookOn('paint', (cv, R, part) => part || guClearDead());
+
+/* Autobattler · Schein verzauberter Regimenter, je Einzelmodell (Florens, 1.12.: „der Glow soll von den einzelnen
+   Modellen ausgehen"). Statt des leuchtenden Rahmens um den Block (style.css .tk.mag) trägt jede Figur einen
+   weichen Lichthof in der Farbe ihrer Verzauberung. Das Element bestimmt die Bewegung wie beim alten Rahmen:
+   Der Schein folgt dem Umriss der Figur (weicher heller Saum aus ihrer eigenen Silhouette, gleiches Bild wie die
+   Figur – holt sie aus, holt der Schein mit aus).
+   Feuer flackert je Figur · Wasser wogt als Welle durch das Regiment · Luft weht seitlich · Erde steht still und
+   schwer · Dunkelheit legt einen dunklen Hof · seltene Elemente pulsieren hell.
+   Daten setzt gfxModels (48-gfx-units): m.mg (Verzauberung), m.me (Art), m.gc (Farbe). Ohne Einzelmodelle
+   (DOM-Modelle, Grafik aus) bleibt der Rahmen am Block. Einstellungen in GLW_K. */
+const GLW = { M: new Map(), L: null, on: false, F: new Map() };
+/* je Art: a Grund-Deckkraft, s Größe (× Figur), add additiv mischen, v Stärke der Bewegung */
+const GLW_K = {
+  f: { a: 0.85, s: 1.08, add: 1, v: 0.45 },
+  i: { a: 0.75, s: 1.1, add: 1, v: 0.4 },
+  b: { a: 0.7, s: 1.06, add: 1, v: 0.3 },
+  r: { a: 0.7, s: 1.12, add: 1, v: 0 },
+  d: { a: 0.8, s: 1.12, add: 0, v: 0.25 },
+  x: { a: 0.9, s: 1.08, add: 1, v: 0.5 }
+};
+/* Saum: Silhouette in Ringen versetzt (Halbmesser in Bildpunkten der Textur, Deckkraft je Kopie) */
+const GLW_RING = [[3, 0.16], [6, 0.11], [10, 0.07], [15, 0.045]];
+
+/* Schein-Bilder zu einem Figurenstreifen (48-gfx-figures gfFrames: F.canvas): weiße, weiche Silhouette je Bild */
+function glwFrames(F) {
+  let G = GLW.F.get(F.key);
+  if (G) return G;
+  const src = F.canvas,
+    P = GF_PX,
+    n = F.length,
+    sil = document.createElement('canvas'),
+    out = document.createElement('canvas');
+  sil.width = out.width = src.width;
+  sil.height = out.height = src.height;
+  const s = sil.getContext('2d'),
+    g = out.getContext('2d');
+  s.drawImage(src, 0, 0);
+  s.globalCompositeOperation = 'source-in';
+  s.fillStyle = '#fff';
+  s.fillRect(0, 0, sil.width, sil.height);
+  for (let i = 0; i < n; i++) {
+    g.save();
+    g.beginPath();
+    g.rect(i * P, 0, P, P);
+    g.clip();
+    for (const [rd, al] of GLW_RING) {
+      g.globalAlpha = al;
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * Math.PI * 2;
+        g.drawImage(sil, i * P, 0, P, P, i * P + Math.cos(a) * rd, Math.sin(a) * rd, P, P);
+      }
+    }
+    g.restore();
+  }
+  const so = PIXI.Texture.from(out).source;
+  G = [];
+  for (let i = 0; i < n; i++) G.push(new PIXI.Texture({ source: so, frame: new PIXI.Rectangle(i * P, 0, P, P) }));
+  GLW.F.set(F.key, G);
+  return G;
+}
+/* Ebene direkt unter den Figuren */
+function glwLayer() {
+  if (GLW.L && !GLW.L.destroyed) return GLW.L;
+  guLayers();
+  const U0 = GFX.L.units;
+  GLW.L = U0.addChildAt(new PIXI.Container(), U0.getChildIndex(GFX.L.models));
+  return GLW.L;
+}
+function glwClear() {
+  for (const s of GLW.M.values()) s.destroy();
+  GLW.M.clear();
+}
+/* Rahmen am Block aus, sobald die Figuren selbst leuchten */
+function glwBoard(on) {
+  if (GLW.on === on || typeof document === 'undefined') return;
+  GLW.on = on;
+  const b = document.getElementById('board');
+  if (b) b.classList.toggle('gu-on', on);
+}
+function glwTick() {
+  const on = gfxUnitsOn();
+  glwBoard(on);
+  if (!on) {
+    if (GLW.M.size) glwClear();
+    return;
+  }
+  const t = performance.now() / 1000,
+    calm = GFX.calm,
+    n = (GLW.n = (GLW.n || 0) + 1);
+  for (const [k, m] of GU.M) {
+    let s = GLW.M.get(k);
+    if (!m.mg || !m.sp || m.sp.destroyed) {
+      if (s) {
+        s.destroy();
+        GLW.M.delete(k);
+      }
+      continue;
+    }
+    const K = GLW_K[m.me] || GLW_K.x;
+    if (s) s.n = n;
+    if (!m.F || !m.F.canvas) continue;
+    if (!s) {
+      s = new PIXI.Sprite(PIXI.Texture.EMPTY);
+      s.anchor.set(0.5);
+      s.ph = Math.random() * 6.3;
+      glwLayer().addChild(s);
+      GLW.M.set(k, s);
+      s.n = n;
+    }
+    if (s.me !== m.me) {
+      s.me = m.me;
+      s.blendMode = K.add ? 'add' : 'normal';
+    }
+    s.tint = m.me === 'd' ? 0x1a0e24 : m.gc;
+    /* gleiches Bild wie die Figur */
+    const G = glwFrames(m.F),
+      fi = m.fi >= 0 ? m.fi : 0;
+    if (s.G !== G || s.fi !== fi) {
+      s.G = G;
+      s.fi = fi;
+      s.texture = G[fi];
+    }
+    /* Bewegung je Element */
+    let f = 1,
+      ox = 0;
+    if (!calm && K.v)
+      switch (m.me) {
+        case 'f':
+          f = 1 - K.v * (0.5 + 0.5 * Math.sin(t * 11 + s.ph) * Math.sin(t * 7.3 + s.ph * 2));
+          break;
+        case 'i':
+          f = 1 - K.v * (0.5 + 0.5 * Math.sin(t * 2 - (m.x + m.y) * 0.35));
+          break;
+        case 'b':
+          ox = Math.sin(t * 2.8 + s.ph * 0.3) * m.sz * 0.35;
+          f = 1 - K.v * 0.5;
+          break;
+        default:
+          f = 1 - K.v * (0.5 + 0.5 * Math.sin(t * 4.4 + s.ph * 0.2));
+      }
+    s.x = m.sp.x + Math.cos(m.r) * ox;
+    s.y = m.sp.y + Math.sin(m.r) * ox;
+    s.rotation = m.sp.rotation;
+    s.scale.set(m.sp.scale.x * K.s);
+    s.alpha = K.a * f * m.sp.alpha;
+  }
+  /* Schein von Modellen, die es nicht mehr gibt */
+  for (const [k, s] of GLW.M)
+    if (s.n !== n) {
+      s.destroy();
+      GLW.M.delete(k);
+    }
+}
+hookOn('gfxReady', () =>
+  GFX.app.ticker.add(() => {
+    if (GLW.fail) return;
+    try {
+      glwTick();
+    } catch (e) {
+      /* Schein ist Zierde: bei Fehler aus, der Rahmen am Block kommt zurück */
+      GLW.fail = true;
+      glwClear();
+      glwBoard(false);
+      console.warn('Modell-Schein aus', e);
+    }
+  })
+);
 
 /* Autobattler · Gestalten der Beschwörungen (Draufsicht, Blick nach oben = −y, Mitte 128|128, Bild 256 px).
    Jedes der 25 Elementarwesen hat eine eigene Zeichnung mit zwei Bewegungsbildern (f = 0 | 1: Beine, Flügel,
@@ -36412,6 +37756,8 @@ const gearOwner = k => {
     dd = null;
   });
 }
+/* Kartenwahl läuft (zwischen Tipp und neuer Runde) */
+let routeBusy = false;
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]');
   if (!el) return;
@@ -36584,8 +37930,19 @@ document.addEventListener('click', e => {
     }
   };
   if (a.startsWith('route')) {
-    route(+a.slice(5));
-    render();
+    /* nur einmal wählen; auf dem Handy dauert das Malen der neuen Karte – erst die Wahl sichtbar machen, dann rechnen */
+    if (S.phase !== 'route' || routeBusy) return;
+    const go = () => {
+      routeBusy = false;
+      if (S.phase !== 'route') return;
+      route(+a.slice(5));
+      render();
+    };
+    if (!e.isTrusted || typeof requestAnimationFrame !== 'function') return go();
+    routeBusy = true;
+    el.classList.add('pick');
+    document.querySelectorAll('[data-a^=route]').forEach(b => b !== el && b.classList.add('off'));
+    requestAnimationFrame(() => setTimeout(go, 0));
     return;
   }
   if (F[a]) {
@@ -36611,12 +37968,14 @@ $('lbD').addEventListener('toggle', () => {
 /* zurück in den Tab oder Drehen des Handys: Gelände sicherheitshalber neu zeichnen */
 /* Öffnet die Handy-Tastatur, meldet der Browser ein „resize“ – dann nicht neu zeichnen, sonst schließt sie sich wieder */
 let repaintLater = false;
-const repaint = () => {
+const repaint = full => {
   if (typing()) {
     repaintLater = true;
     return;
   }
-  paintKey = '';
+  /* Größenänderung: Bild aus der Kopie zurücklegen; zurück in den Tab: voll neu malen (WebGL kann verloren sein) */
+  if (full === true) paintKey = '';
+  else paintSoft();
   render();
 };
 document.addEventListener('focusin', () => {
@@ -36631,7 +37990,7 @@ document.addEventListener('focusout', () => {
   repaintLater = false;
   setTimeout(repaint, 50);
 });
-document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && repaint());
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && repaint(true));
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', repaint);
 newRun();
 $('rleg').innerHTML = Object.keys(RTYP)
