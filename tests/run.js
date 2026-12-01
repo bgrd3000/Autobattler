@@ -21,13 +21,16 @@ const files = process.argv.slice(2).length
   ? process.argv.slice(2)
   : fs.readdirSync(__dirname).filter(f => /^t_.*\.js$/.test(f)).map(f => path.join(__dirname, f));
 
+/* Benannte Helden (33-heroes) kommen zufällig ins Pack, nach Siegen und auf besonderen Feldern; damit die übrigen Tests
+   (z. B. „14 Steine bekommen“) nicht zufällig scheitern, sind diese Funde im Testlauf aus. t_heroes.js stellt sie wieder her. */
+const HOFF = "const HEROQ0 = typeof HEROQ !== 'undefined' ? { ...HEROQ } : {}; if (typeof HEROQ !== 'undefined') Object.assign(HEROQ, { pack: 0, rec: 0, win: 0, spec: 0 });";
 let fail = 0;
 for (const f of files) {
   const test = fs.readFileSync(f, 'utf8');
   const out = [];
   const ctx = vm.createContext({ console: { log: (...a) => out.push(a.join(' ')) }, process: { exitCode: 0, env: process.env }, URL });
   try {
-    vm.runInContext(`${stub}\n{\n${game}\n${test}\n}`, ctx, { filename: path.basename(f) });
+    vm.runInContext(`${stub}\n{\n${game}\n${HOFF}\n${test}\n}`, ctx, { filename: path.basename(f) });
   } catch (e) {
     out.push('FAIL Absturz: ' + e.message + ' @' + String(e.stack).split('\n').slice(1, 9).join(' | '));
   }

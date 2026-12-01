@@ -201,6 +201,7 @@ function rulesHTML() {
           ])
         )
     ) +
+    (typeof heroRules === 'function' ? sec('helden', 'Helden und besondere Schlachtfelder', heroRules(ul)) : '') +
     sec(
       'befehle',
       'Aufstellen und Strategie',
