@@ -300,9 +300,7 @@ document.addEventListener('click', e => {
         S.msg =
           S.stash[i].type === 'rel'
             ? 'Tippe die Einheit, die es tragen soll.'
-            : S.fac === 'ba'
-              ? 'Tippe die Einheit, die den Stein essen soll.'
-              : 'Tippe die Einheit, die verzaubert werden soll.';
+            : 'Tippe die Einheit, die verzaubert werden soll.';
       } else if (v[0] === 'f') {
         S.selS = [i];
         S.selU = [j];

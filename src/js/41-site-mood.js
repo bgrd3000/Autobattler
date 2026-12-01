@@ -166,8 +166,12 @@ const SMOOD = { site: null, dk: null, lt: null, L: null, t: 0, tick: false };
 function siteGfxClear() {
   for (const k of ['site', 'dk', 'lt'])
     if (SMOOD[k]) {
-      if (SMOOD[k].parent) SMOOD[k].parent.removeChild(SMOOD[k]);
-      SMOOD[k].destroy({ texture: true, textureSource: true });
+      /* gfxFinds leert vorher die Fundstück-Ebene und zerstört dabei auch das Bild des Ortes – nicht doppelt zerstören
+         (PixiJS wirft dann einen Fehler, und die Schlacht auf dem besonderen Feld blieb beim zweiten Malen stehen) */
+      if (!SMOOD[k].destroyed) {
+        if (SMOOD[k].parent) SMOOD[k].parent.removeChild(SMOOD[k]);
+        SMOOD[k].destroy({ texture: true, textureSource: true });
+      }
       SMOOD[k] = null;
     }
   if (GFX.L.clouds) GFX.L.clouds.visible = true;

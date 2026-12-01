@@ -761,16 +761,23 @@ function paint(R, key) {
     paintKey = key;
     return;
   }
+  const key0 = paintKey;
   paintKey = key;
   /* 4 Bildpunkte je Schritt: genug Auflösung für Grasbüschel, Schilf und Furchen */
   const PX = 4,
     w = Math.round(GW * PX),
     h = Math.round(GH * PX);
   /* dieselbe Schlacht, nur das Gelände hat sich geändert → Ausschnitt */
-  const bk = key[0] === 'b' ? key.split('|')[0] + '|' + GW : '',
-    part = bk && bk === PAINT.bk && cv.width === w && cv.height === h ? paintDirty(R) : null;
+  const bk = key[0] === 'b' ? key.split('|')[0] + '|' + GW : '';
+  /* Schlachtbeginn auf der Karte, die vom Aufstellen her schon fertig gemalt dasteht: das Bild weiterverwenden.
+     paintDirty vergleicht das Gelände Feld für Feld – nur wenn es gleich ist (oder sich ein kleiner Ausschnitt
+     unterscheidet), entfällt das volle Neumalen, das auf dem Handy rund eine halbe Sekunde kostet. */
+  if (bk && bk !== PAINT.bk && key0 && key0[0] === 'm' && PAINT.mk === key0 && PAINT.bio === R.bio && cv.width === w && cv.height === h && PAINT.im && PAINT.old) PAINT.bk = bk;
+  const part = bk && bk === PAINT.bk && cv.width === w && cv.height === h ? paintDirty(R) : null;
   PAINT.bk = bk;
-  PAINT.old = bk ? Object.fromEntries(PAINT.F.map(k => [k, R[k].slice()])) : null;
+  PAINT.old = Object.fromEntries(PAINT.F.map(k => [k, R[k].slice()]));
+  PAINT.bio = R.bio;
+  PAINT.mk = key[0] === 'm' ? key : '';
   if (part && !part.length) return;
   const [X0, Y0, X1, Y1] = part ? part.map(v => v * PX) : [0, 0, w, h];
   if (!part) {
@@ -858,7 +865,7 @@ function paint(R, key) {
       D[o + 2] = Math.min(255, c[2] * s);
       D[o + 3] = 255;
     }
-  PAINT.im = bk ? im : null;
+  PAINT.im = im;
   PAINT.box = part;
   /* Ausschnitt: nur dort die Bildpunkte ersetzen und Bewuchs, Bäume, Lager, Wahrzeichen beschnitten neu zeichnen
      (alles hängt nur vom Ort ab, deshalb passt der Rand nahtlos) */

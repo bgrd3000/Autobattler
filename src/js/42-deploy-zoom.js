@@ -50,8 +50,15 @@ function dzReset() {
 /* bei jedem Neuzeichnen (aus dpBar, 42-deploy.js): außerhalb des Aufstellens zurück auf die ganze Karte */
 function dzSync() {
   if (!DZ.bw) return;
-  if (!dzOn() && DZ.s !== 1) dzReset();
-  else dzApply();
+  if (!dzOn()) {
+    /* außerhalb des Aufstellens nur einmal zurücksetzen: dzApply misst den Rahmen (der Browser muss dafür das Layout
+       neu rechnen), und dpBar läuft in der Schlacht bei jedem Schritt – das kostete dort fast die Hälfte des Schritts */
+    if (DZ.idle) return;
+    DZ.idle = true;
+    return dzReset();
+  }
+  DZ.idle = false;
+  dzApply();
 }
 /* liegt unter dem Punkt eine eigene Einheit? (dann zieht der Finger die Einheit, nicht die Karte) */
 function dzOnUnit(e) {

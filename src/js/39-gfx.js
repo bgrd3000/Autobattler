@@ -194,6 +194,9 @@ function gfxInit() {
         autoDensity: true,
         resolution: Math.min(2, devicePixelRatio || 1),
         resizeTo: bd,
+        /* das Feld ist beim Anlegen meist noch verborgen: klein anfangen statt mit 800 × 600 (gfxFit stellt die Größe ein) */
+        width: 16,
+        height: 16,
         preference: 'webgl'
       });
       app.canvas.id = 'gfx';
@@ -211,6 +214,7 @@ function gfxInit() {
       if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => app.resize()).observe(bd);
       GFX.app = app;
       GFX.ok = true;
+      gfxFit();
       gfxNote('Grafik: PixiJS ' + PIXI.VERSION + ' · ' + (app.renderer.name || 'WebGL'));
       hookEmit('gfxReady');
     } catch (e) {
@@ -259,6 +263,20 @@ function gfxTerrain(cv, R, part) {
 }
 
 hookOn('paint', gfxTerrain);
+/* Zeichenfläche an das Spielfeld anpassen, sobald es sichtbar ist. Die Bühne entsteht, während das Feld noch verborgen
+   ist (Größe 0), und behält dann die Vorgabe von PixiJS (800 × 600, bei doppelter Auflösung 1600 × 1200). Der
+   ResizeObserver meldet das sichtbare Feld teils erst Sekunden später – so lange wurde mit mehr als dreimal so vielen
+   Bildpunkten gezeichnet, und das Umstellen mitten in der ersten Schlacht ließ sie stocken. Aufruf nach jedem vollen
+   Neuzeichnen der Seite (render0); stimmt die Größe schon, kostet das nichts. */
+function gfxFit() {
+  const a = GFX.ok && GFX.app,
+    bd = $('board');
+  if (!a || !bd) return;
+  const w = bd.clientWidth,
+    h = bd.clientHeight,
+    r = a.renderer;
+  if (w > 0 && h > 0 && (Math.abs(r.width - w) > 1 || Math.abs(r.height - h) > 1)) a.resize();
+}
 /* Weiche Bewegung eines Bühnen-Objekts: Start = aktuelle Lage, Ziel = (x, y) mit Drehung a auf dem kürzesten Weg.
    Beim ersten Mal (m.fresh) steht es sofort am Ziel – dann true. Takt (t0, du) setzt der Aufrufer. */
 function gfxGlide(m, x, y, a) {

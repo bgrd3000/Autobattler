@@ -411,6 +411,7 @@ function draftDone() {
   S.step = 'build';
   if (!S.mp) S.ai.forEach(ai => aiBuild(ai, rEq(S.round)));
   S.enemy = S.opp.army;
+  if (typeof aiDuelSoon === 'function') aiDuelSoon();
   S.booster = [];
   S.msg =
     S.mp && !S.enemy

@@ -1003,6 +1003,7 @@ function render0() {
   const su = B && S.selU.length === 1 && !S.selS.length ? gu(S.selU[0]) : null,
     se = B && S.selE && S.prev && S.enemy ? S.enemy.find(u => u.uid === S.selE) : null;
   boardRender(B || S.phase === 'wait');
+  if (typeof gfxFit === 'function') gfxFit();
   bsPanels();
   renderStatus();
   renderActs(actButtons(B, su), su);
