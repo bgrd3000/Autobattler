@@ -210,29 +210,28 @@ function dismiss() {
   S.selU = [];
   S.msg = `${U[u.t].n} entlassen.`;
 }
-/* Charaktere: anwerben (2–4 Rohstoffe), befördern, anschließen, lösen, ausrüsten */
+/* Charaktere: anwerben (genau die zwei Rohstoffe des Rezepts), anschließen, lösen, ausrüsten.
+   Stufen und Befördern entfallen (1.12.): jeder kommt mit Stufe CHLV; die Güte der Steine stärkt ihn (chQF). */
 function chCheck(c, idx) {
   const C = CHR[c],
     st = idx.map(i => S.stash[i]);
-  if (!C || st.length < 2 || st.length > 4 || st.some(s => !s || s.type !== 'st' || RES[s.k].el)) return null;
+  if (!C || st.length !== C.need.length || st.some(s => !s || s.type !== 'st' || RES[s.k].el)) return null;
   const ks = st.map(s => s.k);
   for (const n of C.need) {
     const j = ks.indexOf(n);
     if (j < 0) return null;
     ks.splice(j, 1);
   }
-  const lv = st.length - 1;
   return {
-    lv,
+    lv: CHLV,
     q: Math.min(10, st.reduce((a, s) => a + stQ(s), 0) - st.length)
   };
 }
 const allCh = () => [...S.chr, ...S.units.filter(u => u.ch).map(u => u.ch)],
   chHost = ch => S.units.find(u => u.ch === ch),
   gch = id => allCh().find(ch => ch.id === id);
-/* Steine für einen Charakter automatisch wählen: die geforderten Rohstoffe in bester Güte, für höhere Stufen
-   zusätzlich die häufigsten übrigen Rohstoffe in einfachster Güte. Ergebnis: Lager-Indizes oder null. */
-function chAuto(c, lv) {
+/* Steine für einen Charakter automatisch wählen: die geforderten Rohstoffe in bester Güte. Ergebnis: Lager-Indizes oder null. */
+function chAuto(c) {
   const C = CHR[c],
     free = S.stash.map((s, i) => i).filter(i => S.stash[i].type === 'st' && !RES[S.stash[i].k].el),
     pick = [];
@@ -243,21 +242,13 @@ function chAuto(c, lv) {
     if (j == null) return null;
     pick.push(j);
   }
-  const cnt = {};
-  free.forEach(i => (cnt[S.stash[i].k] = (cnt[S.stash[i].k] || 0) + 1));
-  const rest = free
-    .filter(i => !pick.includes(i))
-    .sort((a, b) => cnt[S.stash[b].k] - cnt[S.stash[a].k] || stQ(S.stash[a]) - stQ(S.stash[b]));
-  while (pick.length < lv + 1) {
-    if (!rest.length) return null;
-    pick.push(rest.shift());
-  }
   return pick;
 }
+/* v = Kürzel (Steine selbst wählen) oder „Kürzel|auto“ (die besten passenden Steine) */
 function recruit(v) {
-  const [c, lvS] = String(v).split('|');
-  if (lvS) {
-    const p = chAuto(c, +lvS);
+  const [c, auto] = String(v).split('|');
+  if (auto) {
+    const p = chAuto(c);
     if (!p) return;
     S.selS = p;
   }
@@ -273,41 +264,14 @@ function recruit(v) {
       S.chr = S.chr.filter(x => x !== old);
       rep = CHR[old.c].free
         ? ` Der ${CHR[old.c].n} tritt ab.`
-        : ` Der bisherige ${CHR[old.c].n} (Stufe ${old.lv}) tritt ab.`;
+        : ` Der bisherige ${CHR[old.c].n} tritt ab.`;
     }
   }
   const ch = { id: S.uid++, c, lv: k.lv, q: k.q };
   S.chr.push(ch);
   S.stash = S.stash.filter((_, i) => !S.selS.includes(i));
   S.selS = [];
-  S.msg = `${C.n} (Stufe ${k.lv}) angeworben.${rep} Zuweisen beim Aufstellen: Charakter antippen, dann ein Regiment auf dem Feld.`;
-}
-/* Stein für eine Beförderung: der häufigste freie Rohstoff, davon der schlechteste */
-function promoPick() {
-  const free = S.stash.map((s, i) => i).filter(i => S.stash[i].type === 'st' && !RES[S.stash[i].k].el),
-    cnt = {};
-  free.forEach(i => (cnt[S.stash[i].k] = (cnt[S.stash[i].k] || 0) + 1));
-  return free.sort((a, b) => cnt[S.stash[b].k] - cnt[S.stash[a].k] || stQ(S.stash[a]) - stQ(S.stash[b]))[0];
-}
-function promote(id) {
-  if (gch(id) && CHR[gch(id).c].free) return;
-  /* ein Tipp genügt: ohne Auswahl wird der passende Stein selbst gewählt */
-  if (S.selS.length !== 1) {
-    const p = promoPick();
-    if (p == null) {
-      S.msg = 'Zum Befördern fehlt ein freier Rohstoff.';
-      return;
-    }
-    S.selS = [p];
-  }
-  const ch = gch(id),
-    st = S.stash[S.selS[0]];
-  if (!ch || CHR[ch.c].free || S.selS.length !== 1 || !st || st.type !== 'st' || RES[st.k].el || ch.lv >= 3) return;
-  ch.lv++;
-  ch.q = Math.min(10, ch.q + stQ(st) - 1);
-  S.stash.splice(S.selS[0], 1);
-  S.selS = [];
-  S.msg = `${CHR[ch.c].n} befördert: Stufe ${ch.lv}.`;
+  S.msg = `${C.n} angeworben${k.q ? ` (Güte ${k.q})` : ''}.${rep} Zuweisen beim Aufstellen: Charakter antippen, dann ein Regiment auf dem Feld.`;
 }
 function chSel(id) {
   if (S.selS.length === 1 && S.stash[S.selS[0]] && S.stash[S.selS[0]].type === 'rel') return equipC(id);
@@ -559,7 +523,7 @@ function alcMake(key, units, chr, stash, q) {
     return { R, n: U[R.t].n, d: 'Elementarwesen – steht jetzt in deinem Heer.', u, q: Q };
   }
   if (R.type === 'ch') {
-    const ch = { id: S.uid++, c: R.c, lv: 1, q: lv };
+    const ch = { id: S.uid++, c: R.c, lv: CHLV, q: lv };
     chr.push(ch);
     return { R, n: CHR[R.c].n, d: 'Charakter – schließt sich einem Regiment an (Fenster „Charaktere“).', ch, q: Q };
   }

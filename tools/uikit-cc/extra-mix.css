@@ -1,0 +1,188 @@
+
+/* ── von Hand (extra-mix.css): Farben und Sonderfälle für „Schiefer & Gold“ ───────────────────────
+   Eine Palette für alles: dunkler Schiefer als Grund, Gold für das, was zählt (Hauptaktion, Titel, Seltenes),
+   Rot nur für den Kampf. Schrift bleibt Pergament – höchster Kontrast auf Schiefer. */
+body.skin-mix {
+  --bg: #0d1317;
+  --pn: #1a262c;
+  --ln: #40595c;
+  --pln: #40595c;
+  --mut: #a8b3ad;
+  --pmut: #a8b3ad;
+  --br: #f0c75e;
+  --rubric: #f0c75e;
+  background:
+    radial-gradient(ellipse at 50% 0, #3b565a55, transparent 60%),
+    var(--grain),
+    linear-gradient(90deg, #0d1317, #141d22 30%, #10181c 55%, #151f24 80%, #0c1216);
+  background-size: auto, 512px 256px, auto;
+}
+html:has(body.skin-mix) {
+  background: #0d1317;
+}
+body.skin-mix .top {
+  border-bottom-color: #070b0e;
+  box-shadow: 0 3px 0 #40595c, 0 8px 14px #0008;
+  background:
+    var(--grain),
+    linear-gradient(#22323a, #131c21);
+  background-size: 512px 256px, auto;
+}
+body.skin-mix .steps {
+  background:
+    var(--grain),
+    linear-gradient(#18242a, #10181c) !important;
+  background-size: 512px 256px, auto !important;
+}
+body.skin-mix .menu#menuP {
+  background: radial-gradient(ellipse at 50% 30%, #24353c, #0f171b 70%);
+  border-color: #070b0e !important;
+  box-shadow: inset 0 0 0 3px #40595c;
+}
+body.skin-mix.startOn .startP,
+body.skin-mix .startP {
+  background:
+    radial-gradient(ellipse at 50% 40%, #3b565a66, transparent 65%),
+    var(--grain),
+    linear-gradient(90deg, #0b1014, #141d22 40%, #10181c 70%, #0a0f12);
+  background-size: auto, 512px 256px, auto;
+}
+body.skin-mix .navb {
+  background: linear-gradient(transparent, #0a0f12d9 40%);
+}
+body.skin-mix .gem {
+  background: #141d22 !important;
+}
+body.skin-mix .panel input,
+body.skin-mix .panel select,
+body.skin-mix .repin input {
+  background: #10181c;
+}
+body.skin-mix #booster.pack {
+  background: #0a0f12;
+}
+/* Gold-Knöpfe und Bronze-Band: helle Schrift mit dunkelbraunem Schatten (statt Grün) */
+body.skin-mix .btn.on,
+body.skin-mix .btn.main,
+body.skin-mix .btn.pri,
+body.skin-mix .reph h2,
+body.skin-mix .repin .reph h2,
+body.skin-mix .smin .reph h2 {
+  color: #fff6dc;
+  text-shadow: 0 2px 0 #3d2706;
+}
+body.skin-mix .btn.main small,
+body.skin-mix .btn.pri small {
+  color: #fff6dccc;
+}
+body.skin-mix .repin.loss .reph h2,
+body.skin-mix .btn[data-a='fight'],
+body.skin-mix .btn[data-a='skip'] {
+  color: #fff0e0;
+  text-shadow: 0 2px 0 #3e0d0a;
+}
+body.skin-mix .btn:disabled,
+body.skin-mix .btn.pri:disabled {
+  color: #8f9a96;
+  text-shadow: none;
+}
+/* Schließen: Stein-Knopf mit rotem X aus Blue Stone */
+body.skin-mix .reph .btn.sm {
+  background: url(ui-mix/close.png) center / 32px 32px no-repeat !important;
+  width: 32px;
+  height: 32px;
+}
+/* gewählte Karte: Goldschein statt Grün */
+body.skin-mix .pki.sel,
+body.skin-mix .facc.sel,
+body.skin-mix .opt.sel {
+  box-shadow: 0 0 0 3px #f0c75e, 0 0 14px #f0c75e88;
+}
+
+/* Schrift-Check (Florens, 1.12.): Schrift je Knopf-Art so groß, wie der längste Text mit Rand noch passt.
+   Gemessen bei 360 und 390 px mit tools/ui-fit.py; nur für „Schiefer & Gold“. Feste Knopfgrößen bleiben. */
+:root body.skin-mix .navb > .btn.ib,
+:root body.skin-mix .acts > .btn {
+  font-size: 16px;
+}
+:root body.skin-mix .navb.stack > .btn.ib.main {
+  font-size: 21px;
+}
+:root body.skin-mix .btn.treebtn {
+  font-size: 19px;
+}
+:root body.skin-mix .chip small,
+:root body.skin-mix .chip .cb {
+  font-size: 13px;
+}
+:root body.skin-mix .chip .fd {
+  font-size: 11px;
+}
+:root body.skin-mix .echip,
+:root body.skin-mix .fch.more {
+  font-size: 15px;
+}
+:root body.skin-mix .cbt > .btn {
+  font-size: 13.5px;
+}
+:root body.skin-mix .btn.stbig {
+  font-size: 19px;
+}
+:root body.skin-mix .btn.stbig small {
+  font-size: 13.5px;
+}
+:root body.skin-mix .stbox select {
+  font-size: 15px;
+}
+:root body.skin-mix .sus {
+  font-size: 14px;
+}
+:root body.skin-mix .opt > span {
+  font-size: 14px;
+}
+:root body.skin-mix .opt > span > em:not(.pv) {
+  font-size: 12px;
+}
+:root body.skin-mix .fchip small {
+  font-size: 13px;
+}
+:root body.skin-mix .fchip small em {
+  font-size: 12px;
+}
+:root body.skin-mix .btn.cmd span small {
+  font-size: 12.5px;
+}
+:root body.skin-mix .scard .sv {
+  font-size: 12px;
+}
+:root body.skin-mix .facc p {
+  font-size: 14px;
+}
+:root body.skin-mix .facc .pinf,
+:root body.skin-mix .pki .pinf {
+  font-size: 12.5px;
+}
+:root body.skin-mix .bside .bss,
+:root body.skin-mix .bside .bsx,
+:root body.skin-mix .bside .bsh small {
+  font-size: 12px;
+}
+/* Rangliste: die Spalte „Heer“ bekommt die Breite, Platz und Zahlen bleiben schmal (vorher brachen Heernamen in 3–4 Zeilen) */
+:root body .rept.rank th:first-child,
+:root body .rept.rank td:first-child {
+  width: 26px;
+}
+:root body .rept.rank th:nth-child(2),
+:root body .rept.rank td:nth-child(2) {
+  width: auto;
+  font-size: 13.5px;
+}
+:root body .rept.rank th:nth-child(n + 3),
+:root body .rept.rank td:nth-child(n + 3) {
+  width: 34px;
+  text-align: center;
+}
+:root body .rept.rank small {
+  font-size: 11.5px;
+  display: block;
+}

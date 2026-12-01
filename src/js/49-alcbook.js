@@ -38,7 +38,7 @@ function alcbEntry(id) {
   if (R.type === 'ch') {
     const C = CHR[R.c],
       sp = C.fx && C.fx.spell && SPL[C.fx.spell];
-    return { id, n: C.n, sec: 'Charakter', d: sp ? `Zauber ${sp.n}: ${typeof sp.d === 'function' ? sp.d(1) : sp.d}` : '', rec: true };
+    return { id, n: C.n, sec: 'Charakter', d: sp ? `Zauber ${sp.n}: ${typeof sp.d === 'function' ? sp.d(CHLV) : sp.d}` : '', rec: true };
   }
   const rec = !!(ALC[k] && ALC[k].it);
   return { id, n: RELI[R.r].n, sec: rec ? SLN[slotOf(R.r)] : 'Ohne Rezept', d: relDescQ(R.r, 3), rec };

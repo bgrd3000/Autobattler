@@ -3,12 +3,26 @@ let S, timer;
 /* seltene Steine: RAREP je Spieler und Draft erzeugt; weil Packs weitergereicht werden, sieht jeder Spieler
    etwa das Doppelte – bei 0,1 rund einen seltenen Stein je vier bis fünf Drafts (0.16: vorher 0,75, war zu häufig) */
 const RAREP = 0.1;
-/* Ein Stein für ein Pack: alle Rohstoffe gleich häufig; Element-Steine ab der ersten Runde, dort seltener */
+/* Gewicht der Rohstoffe im Draft nach ihrem Bedarf in den Rezepten (Florens, 1.12.): Eisen, Holz und Leder stecken in
+   den meisten Rezepten, Stein, Kräuter, Arkan und Kristall in wenigen. Anteil = Gewicht / Summe (≈ 11 / 9 / 5,5 %). */
+const RKW = { e: 10, h: 10, l: 10, o: 8, c: 8, p: 8, n: 8, s: 8, t: 5, u: 5, a: 5, k: 5 };
+const rollRK = () => {
+  let y = Math.random() * RK.reduce((s, k) => s + RKW[k], 0);
+  for (const k of RK) if ((y -= RKW[k]) < 0) return k;
+  return RK[0];
+};
+/* Güte eines Element-Steins im Draft: meist 1, mit den Runden öfter 2 oder 3 (Name aus ELQN, stärkere Alchemie) */
+const rollElQ = (k, r) => {
+  const y = Math.random(),
+    b = Math.min(0.08, r * 0.01);
+  return { type: 'st', k, q: y < 0.04 + b / 2 ? 3 : y < 0.2 + b ? 2 : 1 };
+};
+/* Ein Stein für ein Pack: Rohstoffe gewichtet (RKW); Element-Steine ab der ersten Runde, dort seltener */
 function roll(r) {
   /* seltene Steine: RAREP je Spieler und Draft (ein Draft = DRP Packs × DRS Steine je Spieler) */
-  if (Math.random() < RAREP / (DRP * DRS)) return { type: 'st', k: ESR[rnd(ESR.length)] };
-  if (Math.random() < (r >= 2 ? 0.15 : 0.06)) return { type: 'st', k: ESK[rnd(ESK.length)] };
-  const k = RK[rnd(RK.length)];
+  if (Math.random() < RAREP / (DRP * DRS)) return rollElQ(ESR[rnd(ESR.length)], r);
+  if (Math.random() < (r >= 2 ? 0.15 : 0.06)) return rollElQ(ESK[rnd(ESK.length)], r);
+  const k = rollRK();
   const y = Math.random(),
     p3 = 0.12 + Math.min(0.12, r * 0.01),
     q = y < p3 ? 3 : y < p3 + 0.38 ? 2 : 1,

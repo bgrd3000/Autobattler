@@ -105,7 +105,8 @@ function rulesHTML() {
       'guete',
       'Rohstoffe und Güte',
       ul([
-        `Jeder Rohstoff hat Güteklassen 1–9. Die ersten sechs haben Namen (z. B. Bronze – Eisen – Stahl – Damaszener – Meteoreisen – Götterstahl), ab 7 heißt er z. B. „Erz 7“. Kristall, Arkan, Kräuter, Silber und Stein kommen im Draft manchmal schon in Güte 4–6 (etwa jeder zehnte; im Schnitt sieht man einen je Draft) und haben dort eigene Namen (z. B. Silber: Mithril, Adamant, Orichalkum).`,
+        `Jeder Rohstoff hat Güteklassen 1–9. Die ersten sechs haben Namen (z. B. Bronze – Eisen – Stahl – Damaszener – Meteoreisen – Götterstahl), ab 7 heißt er z. B. „Erz 7“. Jeder Rohstoff kommt im Draft manchmal schon in Güte 4–6 (etwa jeder zehnte) und hat dort eigene Namen (z. B. Silber: Mithril, Adamant, Orichalkum). Element-Steine kommen manchmal veredelt (Güte 2–3), mit den Runden öfter.`,
+        `<b>Wie oft welcher Rohstoff kommt:</b> nach Bedarf in den Rezepten – ${['e', 'h', 'l'].map(k => RES[k].n).join(', ')} am häufigsten, ${['t', 'u', 'a', 'k'].map(k => RES[k].n).join(', ')} am seltensten (je etwa halb so oft).`,
         `<b>Was bessere Steine bewirken:</b> Eine gebaute Einheit bekommt die Güte <b>Stein A + Stein B − 2</b> (höchstens 10). Jeder Gütepunkt: +8 % LP; je 2 Punkte +1 Angriff; ab 4 Punkten +1 Rüstung.`,
         `<b>Seltene Einheiten:</b> Baust du eine Einheit mit Güte, besteht je Gütepunkt eine Chance von ${Math.round(RAREQ * 100)} % (höchstens ${Math.round(RAREMAX * 100)} %), dass statt ihrer eine <b>seltene Einheit</b> ihres Volkes entsteht – Güte 2 + 2 gibt also ${Math.round(rareP(2) * 100)} %, Güte 3 + 3 ${Math.round(rareP(4) * 100)} %. Jedes Volk hat ${Object.keys(RARE).filter(t => U[t] && U[t].fac === 'ba').length} seltene Einheiten, jede kann nur aus bestimmten Grundeinheiten hervorgehen und steht höchstens einmal im Heer; kommen mehrere in Frage, entscheidet der Zufall. Gelingt es, meldet ein Glückwunsch-Fenster die neue Einheit mit Werten und Fähigkeit. Es gibt vier Arten: mit <b>eigener Fähigkeit</b> (dazu +${Math.round((RUF.hp - 1) * 100)} % LP, +${RUF.atk} Angriff), mit einem <b>besseren Wert</b> (z. B. Rüstung, Angriff, LP, Tempo), mit einem <b>zusätzlichen Ausrüstungsplatz</b> (✦ Artefakt, sonst nur für Charaktere) und <b>ganz neue Einheiten</b>, die das Volk sonst nicht hat (z. B. Flieger). Man erkennt sie am violetten Rahmen mit Funkelstern. Was aus welcher Einheit werden kann, zeigt erst das Glück.`,
         `Charaktere aus besseren Steinen bekommen Güte.`,
@@ -178,12 +179,13 @@ function rulesHTML() {
       'chars',
       'Charaktere',
       ul([
-        `Angeworben im Fenster „Charaktere“ aus 2–4 Rohstoffen (Pflicht-Rohstoffe plus beliebige, keine Elementsteine). Stufe = Rohstoffe − 1. Ein weiterer Rohstoff befördert.`,
+        `Angeworben im Fenster „Charaktere“ aus genau zwei Rohstoffen (dem Rezept, keine Elementsteine) – mindestens einer davon ist ein seltenerer: ${['t', 'u', 'a', 'k', 's'].map(k => RES[k].n).join(', ')}. Jeder Charakter kommt gleich voll ausgebildet (Werte der früheren Stufe ${CHLV}); Stufen und Befördern gibt es nicht mehr.`,
+        `<b>Güte:</b> Summe der Güten beider Steine − 2 (0–10). Jeder Gütepunkt stärkt die Wirkung auf das Regiment um ${Math.round(CHQ.p * 100)} %. Die KI-Heere bekommen ihre Charaktere mit einer Güte, die mit der Runde steigt.`,
         `Ein Charakter schließt sich einem Regiment an: Er gibt Werte und eine Fähigkeit, +Rang auf Disziplin und Standhaftigkeit und führt Regimenter in seinem Befehlsradius. Der General bestimmt die Strategie des Heeres.`,
         `<b>Befehlskette:</b> Die Aura des Generals (+Angriff im Umkreis von 12, +1 auf Mutproben im Umkreis von 15) reicht weiter über Regimenter mit <b>Unteroffizier</b>: Jedes solche Regiment, das höchstens ${KETTE.r} Schritt neben dem General oder einem anderen Glied der Kette steht, gibt sie an seine Nachbarn weiter. Einen Unteroffizier hat jedes Regiment mit Charakter; fest eingebaut haben ihn schweres Fußvolk und die Fahnenkompanie (Einheitenkarte: „Unteroffizier“). Glieder der Kette zeigen den Aura-Ring.`,
         `<b>Feldhauptmann:</b> Jedes Heer hat von Anfang an einen kostenlosen, einfachen General (${FK.map(f => CHR[freeGenOf(f)].n + ' der ' + FAC[f].n).join(', ')}). Er führt wie ein General (Befehlsradius ${CMDR[3]}, Strategien), im Stab vom Lager aus oder in einem Regiment, gibt aber keine Werte, nur +1 auf Disziplin und Standhaftigkeit, hat keine Ausrüstungsplätze und wird nicht befördert. Als Held kämpft er wie ein Rang-1-Charakter. Wer einen General anwirbt, löst ihn ab; auch die KI-Heere führen so, bis sie einen General haben.`,
-        `<b>Held im Regiment:</b> Der Charakter kämpft vorn mit – eigene LP (8 + 8 × Rang × Stufe) und Angriff (1 + Rang × Stufe), dazu die Werte seines Artefakts. Er fängt ein Viertel des Schadens seines Regiments ab. Fällt er, entfallen seine Boni (Kampflog: „Held gefallen“). In der Seitenleiste: ♛, auf dem Feld: goldener Ring.`,
-        `<b>Elementar-Charaktere</b> gibt es nur über die Alchemie. Sie gleichen keinem anderen Charakter: Jeder wirkt aus seinem Regiment heraus einen starken Schlachtfeldzauber (Abklingzeit 8–15 s, Stärke × Stufe).`,
+        `<b>Held im Regiment:</b> Der Charakter kämpft vorn mit – eigene LP (8 + 8 × Rang × ${CHLV}) und Angriff (1 + Rang × ${CHLV}), dazu die Werte seines Artefakts. Er fängt ein Viertel des Schadens seines Regiments ab. Fällt er, entfallen seine Boni (Kampflog: „Held gefallen“). In der Seitenleiste: ♛, auf dem Feld: goldener Ring.`,
+        `<b>Elementar-Charaktere</b> gibt es nur über die Alchemie. Sie gleichen keinem anderen Charakter: Jeder wirkt aus seinem Regiment heraus einen starken Schlachtfeldzauber (Abklingzeit 8–15 s, Stärke × ${CHLV}).`,
         `Magische Regimenter (Zauberer, Beschwörer, Priesterinnen und alle Elementarwesen) verschießen leuchtende Zaubergeschosse in der Farbe ihrer Magie.`
       ]) +
         tbl(
@@ -194,7 +196,7 @@ function rulesHTML() {
               Object.values(CHR)
                 .filter(C => C.fac === f && C.rk === r && !C.free)
                 .map(
-                  C => `${C.n} (${chTxt({ c: Object.keys(CHR).find(k => CHR[k] === C), lv: 1 })} je Stufe)`
+                  C => `${C.n} (${C.need.map(k => RES[k].n).join(' + ')}: ${chTxt({ c: Object.keys(CHR).find(k => CHR[k] === C), q: 0 })})`
                 )
                 .join('<br>')
             )

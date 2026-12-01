@@ -439,7 +439,7 @@ function bu(u, side, bn) {
     st: u.s,
     ord: 'auto' /* auto | halt | guard – Befehle gibt nur der General (Strategie) */,
     ch: u.ch ? u.ch.c : '',
-    chl: u.ch ? u.ch.lv || 1 : 0,
+    chl: u.ch ? chLv(u.ch) : 0,
     /* Befehlskette (23-lines): fest eingebauter Unteroffizier, Aura des Generals zum Weitergeben */
     nco: hasNCO(u.t),
     gAura: u.ch && CHR[u.ch.c].gen ? C.aura || 0 : 0,

@@ -8253,7 +8253,7 @@ const UBASE = [
     'ba',
     'bGR',
     'Geisterrufer',
-    'ac',
+    'ak' /* Arkan + Kristall (1.12.; vorher Arkan + Knochen): jedes Volk nutzt Kristall */,
     18,
     1,
     0,
@@ -8328,7 +8328,7 @@ const UBASE = [
     'ba',
     'bST',
     'Sturmrufer',
-    'ak',
+    '' /* gestrichen (UCUT); Arkan + Kristall baut jetzt der Geisterrufer */,
     24,
     1,
     0,
@@ -8724,7 +8724,7 @@ const UBASE = [
     'zw',
     'zGB',
     'Geisterbeschwörer',
-    'ac',
+    'ak' /* Arkan + Kristall (1.12.; vorher Arkan + Knochen): jedes Volk nutzt Kristall */,
     24,
     2,
     0,
@@ -8933,7 +8933,7 @@ UBASE.push(
     'or',
     'oTB',
     'Totenbeschwörer',
-    'ac',
+    'ak' /* Arkan + Kristall (1.12.; vorher Arkan + Knochen): jedes Volk nutzt Kristall */,
     22,
     2,
     0,
@@ -10759,32 +10759,34 @@ const fieldMeta = () => actMeta(S.units.filter(u => u.pos)),
   fullView = () => reconLv() >= 2;
 
 /* Autobattler · Charaktere: Unteroffiziere, Helden, Magier und Generäle schließen sich Regimentern an */
-/* Namen je Volk eigen (Barbaren, Dunkelelfen, Zwerge, Ork-Ritter, Hochelfen). rk = Rang: 1 Unteroffizier, 2 Held/Spezialist, 3 General. fx gilt je Stufe (Zahlen × Stufe). */
+/* Namen je Volk eigen (Barbaren, Dunkelelfen, Zwerge, Ork-Ritter, Hochelfen). rk = Rang: 1 Unteroffizier, 2 Held/Spezialist, 3 General.
+   need = Rezept: zwei Rohstoffe, mindestens einer der selteneren (Stein, Kräuter, Arkan, Kristall, Silber) – 1.12.
+   fx = Wirkung je Stufe; Charaktere kommen gleich mit Stufe CHLV (3), die Güte der Steine stärkt sie (chQF). */
 const CHR = {
-  bRF: { fac: 'ba', n: 'Sippenführer', rk: 1, need: ['e', 'l'], ic: 'u-axe', fx: { atk: 1 } },
+  bRF: { fac: 'ba', n: 'Sippenführer', rk: 1, need: ['l', 't'], ic: 'u-axe', fx: { atk: 1 } },
   bSA: { fac: 'ba', n: 'Geisterschamane', rk: 2, need: ['u', 'c'], ic: 'ic-KL', fx: { heal: 2 } },
-  bRK: { fac: 'ba', n: 'Blutrecke', rk: 2, need: ['e', 'c'], ic: 'ic-HE', fx: { atk: 2, hpP: 10, ls: true } },
+  bRK: { fac: 'ba', n: 'Blutrecke', rk: 2, need: ['c', 'a'], ic: 'ic-HE', fx: { atk: 2, hpP: 10, ls: true } },
   bTM: {
     fac: 'ba',
     n: 'Bestienmeister',
     rk: 2,
-    need: ['l', 'o'],
+    need: ['o', 'u'],
     ic: 'u-wolf',
     fx: { atk: 1, ini: 1, spd: 0.5 }
   },
-  bHT: { fac: 'ba', n: 'Kriegshäuptling', rk: 3, gen: 1, need: ['s', 'e'], ic: 'ic-GE', fx: { aura: 1 } },
+  bHT: { fac: 'ba', n: 'Kriegshäuptling', rk: 3, gen: 1, need: ['s', 'k'], ic: 'ic-GE', fx: { aura: 1 } },
 
-  eLO: { fac: 'de', n: 'Schattenwächterin', rk: 1, need: ['e', 'h'], ic: 'ic-SI', fx: { arm: 1 } },
+  eLO: { fac: 'de', n: 'Schattenwächterin', rk: 1, need: ['h', 't'], ic: 'ic-SI', fx: { arm: 1 } },
   eZA: { fac: 'de', n: 'Hexenzauberin', rk: 2, need: ['a', 'k'], ic: 'ic-MA', fx: { bolt: 2 } },
-  eHR: { fac: 'de', n: 'Klingenschwester', rk: 2, need: ['e', 'l'], ic: 'ic-HE', fx: { atk: 2, hpP: 10 } },
+  eHR: { fac: 'de', n: 'Klingenschwester', rk: 2, need: ['l', 's'], ic: 'ic-HE', fx: { atk: 2, hpP: 10 } },
   eSE: { fac: 'de', n: 'Blutseherin', rk: 2, need: ['s', 'u'], ic: 'u-star', fx: { rward: 1, vis: 1 } },
-  eST: { fac: 'de', n: 'Schattenfürstin', rk: 3, gen: 1, need: ['s', 'e'], ic: 'ic-GE', fx: { aura: 1 } },
+  eST: { fac: 'de', n: 'Schattenfürstin', rk: 3, gen: 1, need: ['s', 'a'], ic: 'ic-GE', fx: { aura: 1 } },
 
-  zZF: { fac: 'zw', n: 'Schildwart', rk: 1, need: ['e', 'h'], ic: 'u-lance', fx: { arm: 1 } },
-  zPM: { fac: 'zw', n: 'Donnermeister', rk: 2, need: ['p', 'n'], ic: 'u-cannon', fx: { atk: 1, ench: 'f' } },
-  zIN: { fac: 'zw', n: 'Maschinenmeister', rk: 2, need: ['t', 'e'], ic: 'u-gear', fx: { rward: 1, th: 1 } },
-  zKP: { fac: 'zw', n: 'Eisenbrecher', rk: 2, need: ['e', 'l'], ic: 'ic-HE', fx: { atk: 2, hpP: 10 } },
-  zFH: { fac: 'zw', n: 'Thain', rk: 3, gen: 1, need: ['s', 'e'], ic: 'ic-GE', fx: { aura: 1 } },
+  zZF: { fac: 'zw', n: 'Schildwart', rk: 1, need: ['t', 'h'], ic: 'u-lance', fx: { arm: 1 } },
+  zPM: { fac: 'zw', n: 'Donnermeister', rk: 2, need: ['p', 'k'], ic: 'u-cannon', fx: { atk: 1, ench: 'f' } },
+  zIN: { fac: 'zw', n: 'Maschinenmeister', rk: 2, need: ['t', 'p'], ic: 'u-gear', fx: { rward: 1, th: 1 } },
+  zKP: { fac: 'zw', n: 'Eisenbrecher', rk: 2, need: ['e', 't'], ic: 'ic-HE', fx: { atk: 2, hpP: 10 } },
+  zFH: { fac: 'zw', n: 'Thain', rk: 3, gen: 1, need: ['s', 't'], ic: 'ic-GE', fx: { aura: 1 } },
 
   oKA: { fac: 'or', n: 'Eisenvogt', rk: 1, need: ['e', 't'], ic: 'ic-SI', fx: { arm: 1 } },
   oBT: { fac: 'or', n: 'Bannerork', rk: 2, need: ['n', 's'], ic: 'u-banner2', fx: { rward: 1, hpP: 5 } },
@@ -10792,18 +10794,18 @@ const CHR = {
     fac: 'or',
     n: 'Keilermeister',
     rk: 2,
-    need: ['o', 'e'],
+    need: ['o', 'u'],
     ic: 'u-shoe',
     fx: { atk: 1, ini: 1, spd: 0.5 }
   },
-  oCH: { fac: 'or', n: 'Schwarzritter', rk: 2, need: ['e', 'c'], ic: 'ic-HE', fx: { atk: 2, hpP: 10 } },
-  oBF: { fac: 'or', n: 'Hauerfürst', rk: 3, gen: 1, need: ['s', 'e'], ic: 'ic-GE', fx: { aura: 1 } },
+  oCH: { fac: 'or', n: 'Schwarzritter', rk: 2, need: ['c', 'k'], ic: 'ic-HE', fx: { atk: 2, hpP: 10 } },
+  oBF: { fac: 'or', n: 'Hauerfürst', rk: 3, gen: 1, need: ['s', 'o'], ic: 'ic-GE', fx: { aura: 1 } },
 
-  hRM: { fac: 'he', n: 'Pikenmeisterin', rk: 1, need: ['e', 'h'], ic: 'u-lance', fx: { arm: 1 } },
-  hBM: { fac: 'he', n: 'Sonnenbüchsner', rk: 2, need: ['p', 'h'], ic: 'u-cannon', fx: { atk: 1, vis: 1 } },
-  hFC: { fac: 'he', n: 'Klingentänzerin', rk: 2, need: ['e', 's'], ic: 'u-hood', fx: { atk: 2, ini: 2 } },
+  hRM: { fac: 'he', n: 'Pikenmeisterin', rk: 1, need: ['h', 's'], ic: 'u-lance', fx: { arm: 1 } },
+  hBM: { fac: 'he', n: 'Sonnenbüchsner', rk: 2, need: ['p', 'k'], ic: 'u-cannon', fx: { atk: 1, vis: 1 } },
+  hFC: { fac: 'he', n: 'Klingentänzerin', rk: 2, need: ['l', 's'], ic: 'u-hood', fx: { atk: 2, ini: 2 } },
   hLM: { fac: 'he', n: 'Lichtmagierin', rk: 2, need: ['a', 'k'], ic: 'ic-MA', fx: { bolt: 2 } },
-  hMS: { fac: 'he', n: 'Hochprinz', rk: 3, gen: 1, need: ['s', 'e'], ic: 'ic-GE', fx: { aura: 1 } }
+  hMS: { fac: 'he', n: 'Hochprinz', rk: 3, gen: 1, need: ['s', 'k'], ic: 'ic-GE', fx: { aura: 1 } }
 };
 /* Feldhauptmann je Volk (seit 0.17): kostenloser, einfacher General. Jedes Heer hat ihn, solange es keinen gebauten
    General führt. Führt wie ein General (Befehlsradius 30, Strategien), aber ohne Wirkung auf sein Regiment, ohne
@@ -10822,10 +10824,17 @@ const chRk = c => (CHR[c].free ? 1 : CHR[c].rk),
   freeGenOf = f => Object.keys(CHR).find(c => CHR[c].fac === f && CHR[c].free);
 /* Jedes Heer hat einen General: fehlt einer (im Stab oder bei einem Regiment), kommt der Feldhauptmann in den Stab.
    chr = Stab, units = Regimenter, uid() liefert eine neue Kennung. */
+/* Stufen und Befördern entfallen (Florens, 1.12.): jeder angeworbene oder erschaffene Charakter hat die Werte der
+   Stufe CHLV. Ältere Spielstände mit niedrigerer Stufe zählen ebenso (chLv). Der Feldhauptmann bleibt einfach (1). */
+const CHLV = 3,
+  chLv = ch => (CHR[ch.c] && CHR[ch.c].free ? 1 : CHLV),
+  /* Güte des Charakters = Summe der Güten seiner Steine − 2 (0–10); je Punkt +CHQ.p der Wirkung */
+  CHQ = { p: 0.1 },
+  chQF = ch => 1 + CHQ.p * Math.min(10, Math.max(0, ch.q || 0));
 function ensureGen(chr, units, f, uid) {
   const c = freeGenOf(f);
   if (!c || chr.some(ch => CHR[ch.c].gen) || units.some(u => u.ch && CHR[u.ch.c].gen)) return;
-  chr.push({ id: uid(), c, lv: 1, q: 0 });
+  chr.push({ id: uid(), c, lv: chLv({ c }), q: 0 });
 }
 const RKN = ['', 'Unteroffizier', 'Held', 'General'],
   FXN = {
@@ -10849,7 +10858,10 @@ const RKN = ['', 'Unteroffizier', 'Held', 'General'],
 function chFx(ch) {
   const C = CHR[ch.c],
     F = {};
-  for (const k in C.fx) F[k] = typeof C.fx[k] === 'number' ? C.fx[k] * ch.lv : C.fx[k];
+  /* Zahlen × Stufe × Güte; Tempo auf Zehntel, sonst ganze Zahlen */
+  const m = chLv(ch) * chQF(ch);
+  for (const k in C.fx)
+    F[k] = typeof C.fx[k] === 'number' ? (k === 'spd' ? Math.round(C.fx[k] * m * 10) / 10 : Math.round(C.fx[k] * m)) : C.fx[k];
   /* Artefakt: Fähigkeiten für das Regiment (Werte gehen in den Helden selbst, champOf) */
   {
     const A = eqOf(ch).a;
@@ -10886,26 +10898,24 @@ const chTxt = ch =>
       0,
       ...[...us.filter(u => u.ch).map(u => u.ch), ...(free || [])]
         .filter(ch => CHR[ch.c].gen)
-        .map(ch => ch.lv)
+        .map(chLv)
     ),
   /* Stufe des besten Generals ohne Regiment (führt in der Schlacht vom Lager aus) */
-  freeGen = L => Math.max(0, ...(L || []).filter(ch => CHR[ch.c].gen).map(ch => ch.lv)),
+  freeGen = L => Math.max(0, ...(L || []).filter(ch => CHR[ch.c].gen).map(chLv)),
   canLead = u => u && !U[u.t].king && !U[u.t].cre;
 
-/* Klartext: was ein Charakter je Stufe bewirkt und was er freischaltet */
-function chExplain(c, lvNow) {
+/* Klartext: was ein Charakter bewirkt (q = Güte; ohne Angabe Güte 0) und was er freischaltet */
+function chExplain(c, q) {
   const C = CHR[c],
-    lv = [1, 2, 3]
-      .map(l => `<span class="${l === lvNow ? 'on' : ''}"><b>Stufe ${l}</b> ${chTxt({ c, lv: l })}</span>`)
-      .join(''),
-    rad = (CMDR[C.rk] || 15) + 5 * ((lvNow || 1) - 1);
+    lv = `<span class="on">${chTxt({ c, q: q || 0 })}${q ? ` <small>(Güte ${q}: +${Math.round(CHQ.p * q * 100)} %)</small>` : ''}</span>`,
+    rad = (CMDR[C.rk] || 15) + 5 * (chLv({ c }) - 1);
   if (C.free)
     return `<div class="chx"><p><b>Kostenlos:</b> Jedes Heer hat ihn, solange kein General angeworben ist. Wirkt nicht auf sein Regiment, hat keine Ausrüstungsplätze und wird nicht befördert.</p><p><b>Befehlsradius:</b> ${rad} Schritt – führt nach dem Plan des Generals, im Stab vom Lager aus. Disziplin +1.</p></div>`;
-  return `<div class="chx"><p><b>Wirkt auf sein Regiment:</b></p><div class="chlv">${lv}</div><p><b>Befehlsradius:</b> ${rad} Schritt (+5 je Stufe) – ohne General führt er die Regimenter darin selbst. Disziplin +${C.rk}.</p>${
+  return `<div class="chx"><p><b>Wirkt auf sein Regiment:</b></p><div class="chlv">${lv}</div><p><b>Güte:</b> bessere Steine beim Anwerben stärken die Wirkung um ${Math.round(CHQ.p * 100)} % je Gütepunkt (Güte = Summe der Steine − 2).</p><p><b>Befehlsradius:</b> ${rad} Schritt – ohne General führt er die Regimenter darin selbst. Disziplin +${C.rk}.</p>${
     C.gen
       ? `<p><b>Als General:</b> führt das ganze Heer nach einer Strategie (${Object.values(STRAT)
           .map(f => f.n)
-          .join(', ')}) – welche passt, hängt von den aufgestellten Regimentern ab. Jede Stufe macht ihn schneller: Befehle kommen rascher an, er steuert öfter nach. Nur einer im Heer.</p>`
+          .join(', ')}) – welche passt, hängt von den aufgestellten Regimentern ab. Befehle kommen rasch an, er steuert oft nach. Nur einer im Heer.</p>`
       : ''
   }</div>`;
 }
@@ -11472,7 +11482,7 @@ function castSpell(u, us, ev, foesA, foes, al) {
   });
 }
 /* Zauber im Charakter-Text */
-FXN.spell = k => (SPL[k] ? `Zauber ${SPL[k].n}: ${SPL[k].d(1)} (Werte × Stufe)` : '');
+FXN.spell = k => (SPL[k] ? `Zauber ${SPL[k].n}: ${SPL[k].d(CHLV)}` : '');
 
 /* ── Magische Geschosse ─────────────────────────────────────────────────────────────────────── */
 const MAGU = {
@@ -11706,7 +11716,8 @@ Object.assign(GRN, {
   s: [...GRN.s, 'Mithril', 'Adamant', 'Orichalkum'],
   t: [...GRN.t, 'Obsidian', 'Runenstein', 'Weltenstein']
 });
-/* Namen für Güte 4–6 der übrigen Rohstoffe (nur Namen: sie kommen nicht edel im Draft und zählen nicht als edle Zutat) */
+/* Namen für Güte 4–6 der übrigen Rohstoffe (kommen seit 1.12. auch edel im Draft; als edle Zutat der Ausrüstungs-Alchemie
+   zählen weiter nur die Steine aus GQ6) */
 Object.assign(GRN, {
   e: [...GRN.e, 'Damaszener', 'Meteoreisen', 'Götterstahl'],
   h: [...GRN.h, 'Eisenholz', 'Mondholz', 'Weltenesche'],
@@ -11718,10 +11729,10 @@ Object.assign(GRN, {
 });
 /* Name je Güte (stName in 10-resources kennt nur 1–3) */
 const stNameQ = st => (!RES[st.k].el && GRN[st.k] && GRN[st.k][stQ(st) - 1]) || stName(st);
-/* im Draft: Kristall, Arkan, Kräuter, Silber und Stein kommen manchmal edel (Güte 4–6), mit den Runden etwas häufiger.
-   Etwa jeder zehnte dieser Steine ist edel – im Schnitt sieht man ungefähr einen je Draft (0.16; vorher fast nie) */
+/* im Draft: jeder Rohstoff kommt manchmal edel (Güte 4–6), mit den Runden etwas häufiger (Florens, 1.12.: alle Steine;
+   vorher nur Kristall, Arkan, Kräuter, Silber und Stein). Etwa jeder zehnte Stein ist edel. */
 function rollQ6(it, r) {
-  if (!it || !GQ6.includes(it.k)) return it;
+  if (!it || !RES[it.k] || RES[it.k].el) return it;
   const y = Math.random(),
     b = Math.min(0.04, r * 0.004);
   if (y < 0.006 + b / 4) it.q = 6;
@@ -12125,7 +12136,7 @@ function champOf(ch) {
   if (!ch || !CHR[ch.c]) return null;
   const C = CHR[ch.c],
     rk = chRk(ch.c) || 1,
-    lv = ch.lv || 1,
+    lv = chLv(ch),
     A = eqOf(ch).a,
     ast = A && RS[A.r] ? RS[A.r] : {},
     f = A ? rqF(A.q) : 0;
@@ -15254,7 +15265,7 @@ function bu(u, side, bn) {
     st: u.s,
     ord: 'auto' /* auto | halt | guard – Befehle gibt nur der General (Strategie) */,
     ch: u.ch ? u.ch.c : '',
-    chl: u.ch ? u.ch.lv || 1 : 0,
+    chl: u.ch ? chLv(u.ch) : 0,
     /* Befehlskette (23-lines): fest eingebauter Unteroffizier, Aura des Generals zum Weitergeben */
     nco: hasNCO(u.t),
     gAura: u.ch && CHR[u.ch.c].gen ? C.aura || 0 : 0,
@@ -18154,12 +18165,26 @@ let S, timer;
 /* seltene Steine: RAREP je Spieler und Draft erzeugt; weil Packs weitergereicht werden, sieht jeder Spieler
    etwa das Doppelte – bei 0,1 rund einen seltenen Stein je vier bis fünf Drafts (0.16: vorher 0,75, war zu häufig) */
 const RAREP = 0.1;
-/* Ein Stein für ein Pack: alle Rohstoffe gleich häufig; Element-Steine ab der ersten Runde, dort seltener */
+/* Gewicht der Rohstoffe im Draft nach ihrem Bedarf in den Rezepten (Florens, 1.12.): Eisen, Holz und Leder stecken in
+   den meisten Rezepten, Stein, Kräuter, Arkan und Kristall in wenigen. Anteil = Gewicht / Summe (≈ 11 / 9 / 5,5 %). */
+const RKW = { e: 10, h: 10, l: 10, o: 8, c: 8, p: 8, n: 8, s: 8, t: 5, u: 5, a: 5, k: 5 };
+const rollRK = () => {
+  let y = Math.random() * RK.reduce((s, k) => s + RKW[k], 0);
+  for (const k of RK) if ((y -= RKW[k]) < 0) return k;
+  return RK[0];
+};
+/* Güte eines Element-Steins im Draft: meist 1, mit den Runden öfter 2 oder 3 (Name aus ELQN, stärkere Alchemie) */
+const rollElQ = (k, r) => {
+  const y = Math.random(),
+    b = Math.min(0.08, r * 0.01);
+  return { type: 'st', k, q: y < 0.04 + b / 2 ? 3 : y < 0.2 + b ? 2 : 1 };
+};
+/* Ein Stein für ein Pack: Rohstoffe gewichtet (RKW); Element-Steine ab der ersten Runde, dort seltener */
 function roll(r) {
   /* seltene Steine: RAREP je Spieler und Draft (ein Draft = DRP Packs × DRS Steine je Spieler) */
-  if (Math.random() < RAREP / (DRP * DRS)) return { type: 'st', k: ESR[rnd(ESR.length)] };
-  if (Math.random() < (r >= 2 ? 0.15 : 0.06)) return { type: 'st', k: ESK[rnd(ESK.length)] };
-  const k = RK[rnd(RK.length)];
+  if (Math.random() < RAREP / (DRP * DRS)) return rollElQ(ESR[rnd(ESR.length)], r);
+  if (Math.random() < (r >= 2 ? 0.15 : 0.06)) return rollElQ(ESK[rnd(ESK.length)], r);
+  const k = rollRK();
   const y = Math.random(),
     p3 = 0.12 + Math.min(0.12, r * 0.01),
     q = y < p3 ? 3 : y < p3 + 0.38 ? 2 : 1,
@@ -18793,29 +18818,28 @@ function dismiss() {
   S.selU = [];
   S.msg = `${U[u.t].n} entlassen.`;
 }
-/* Charaktere: anwerben (2–4 Rohstoffe), befördern, anschließen, lösen, ausrüsten */
+/* Charaktere: anwerben (genau die zwei Rohstoffe des Rezepts), anschließen, lösen, ausrüsten.
+   Stufen und Befördern entfallen (1.12.): jeder kommt mit Stufe CHLV; die Güte der Steine stärkt ihn (chQF). */
 function chCheck(c, idx) {
   const C = CHR[c],
     st = idx.map(i => S.stash[i]);
-  if (!C || st.length < 2 || st.length > 4 || st.some(s => !s || s.type !== 'st' || RES[s.k].el)) return null;
+  if (!C || st.length !== C.need.length || st.some(s => !s || s.type !== 'st' || RES[s.k].el)) return null;
   const ks = st.map(s => s.k);
   for (const n of C.need) {
     const j = ks.indexOf(n);
     if (j < 0) return null;
     ks.splice(j, 1);
   }
-  const lv = st.length - 1;
   return {
-    lv,
+    lv: CHLV,
     q: Math.min(10, st.reduce((a, s) => a + stQ(s), 0) - st.length)
   };
 }
 const allCh = () => [...S.chr, ...S.units.filter(u => u.ch).map(u => u.ch)],
   chHost = ch => S.units.find(u => u.ch === ch),
   gch = id => allCh().find(ch => ch.id === id);
-/* Steine für einen Charakter automatisch wählen: die geforderten Rohstoffe in bester Güte, für höhere Stufen
-   zusätzlich die häufigsten übrigen Rohstoffe in einfachster Güte. Ergebnis: Lager-Indizes oder null. */
-function chAuto(c, lv) {
+/* Steine für einen Charakter automatisch wählen: die geforderten Rohstoffe in bester Güte. Ergebnis: Lager-Indizes oder null. */
+function chAuto(c) {
   const C = CHR[c],
     free = S.stash.map((s, i) => i).filter(i => S.stash[i].type === 'st' && !RES[S.stash[i].k].el),
     pick = [];
@@ -18826,21 +18850,13 @@ function chAuto(c, lv) {
     if (j == null) return null;
     pick.push(j);
   }
-  const cnt = {};
-  free.forEach(i => (cnt[S.stash[i].k] = (cnt[S.stash[i].k] || 0) + 1));
-  const rest = free
-    .filter(i => !pick.includes(i))
-    .sort((a, b) => cnt[S.stash[b].k] - cnt[S.stash[a].k] || stQ(S.stash[a]) - stQ(S.stash[b]));
-  while (pick.length < lv + 1) {
-    if (!rest.length) return null;
-    pick.push(rest.shift());
-  }
   return pick;
 }
+/* v = Kürzel (Steine selbst wählen) oder „Kürzel|auto“ (die besten passenden Steine) */
 function recruit(v) {
-  const [c, lvS] = String(v).split('|');
-  if (lvS) {
-    const p = chAuto(c, +lvS);
+  const [c, auto] = String(v).split('|');
+  if (auto) {
+    const p = chAuto(c);
     if (!p) return;
     S.selS = p;
   }
@@ -18856,41 +18872,14 @@ function recruit(v) {
       S.chr = S.chr.filter(x => x !== old);
       rep = CHR[old.c].free
         ? ` Der ${CHR[old.c].n} tritt ab.`
-        : ` Der bisherige ${CHR[old.c].n} (Stufe ${old.lv}) tritt ab.`;
+        : ` Der bisherige ${CHR[old.c].n} tritt ab.`;
     }
   }
   const ch = { id: S.uid++, c, lv: k.lv, q: k.q };
   S.chr.push(ch);
   S.stash = S.stash.filter((_, i) => !S.selS.includes(i));
   S.selS = [];
-  S.msg = `${C.n} (Stufe ${k.lv}) angeworben.${rep} Zuweisen beim Aufstellen: Charakter antippen, dann ein Regiment auf dem Feld.`;
-}
-/* Stein für eine Beförderung: der häufigste freie Rohstoff, davon der schlechteste */
-function promoPick() {
-  const free = S.stash.map((s, i) => i).filter(i => S.stash[i].type === 'st' && !RES[S.stash[i].k].el),
-    cnt = {};
-  free.forEach(i => (cnt[S.stash[i].k] = (cnt[S.stash[i].k] || 0) + 1));
-  return free.sort((a, b) => cnt[S.stash[b].k] - cnt[S.stash[a].k] || stQ(S.stash[a]) - stQ(S.stash[b]))[0];
-}
-function promote(id) {
-  if (gch(id) && CHR[gch(id).c].free) return;
-  /* ein Tipp genügt: ohne Auswahl wird der passende Stein selbst gewählt */
-  if (S.selS.length !== 1) {
-    const p = promoPick();
-    if (p == null) {
-      S.msg = 'Zum Befördern fehlt ein freier Rohstoff.';
-      return;
-    }
-    S.selS = [p];
-  }
-  const ch = gch(id),
-    st = S.stash[S.selS[0]];
-  if (!ch || CHR[ch.c].free || S.selS.length !== 1 || !st || st.type !== 'st' || RES[st.k].el || ch.lv >= 3) return;
-  ch.lv++;
-  ch.q = Math.min(10, ch.q + stQ(st) - 1);
-  S.stash.splice(S.selS[0], 1);
-  S.selS = [];
-  S.msg = `${CHR[ch.c].n} befördert: Stufe ${ch.lv}.`;
+  S.msg = `${C.n} angeworben${k.q ? ` (Güte ${k.q})` : ''}.${rep} Zuweisen beim Aufstellen: Charakter antippen, dann ein Regiment auf dem Feld.`;
 }
 function chSel(id) {
   if (S.selS.length === 1 && S.stash[S.selS[0]] && S.stash[S.selS[0]].type === 'rel') return equipC(id);
@@ -19142,7 +19131,7 @@ function alcMake(key, units, chr, stash, q) {
     return { R, n: U[R.t].n, d: 'Elementarwesen – steht jetzt in deinem Heer.', u, q: Q };
   }
   if (R.type === 'ch') {
-    const ch = { id: S.uid++, c: R.c, lv: 1, q: lv };
+    const ch = { id: S.uid++, c: R.c, lv: CHLV, q: lv };
     chr.push(ch);
     return { R, n: CHR[R.c].n, d: 'Charakter – schließt sich einem Regiment an (Fenster „Charaktere“).', ch, q: Q };
   }
@@ -19242,8 +19231,14 @@ const aiGenMiss = ai => {
     ? []
     : CHR[gc].need.filter(k => !ai.stash.some(st => st.k === k));
 };
+/* Wie viele Rezepte eines Volkes einen Rohstoff brauchen (Draft der KI: wenig gebrauchte Steine nur mit Partner) */
+const recUse = (f, k) => Object.entries(RECF[facOf(f)] || {}).filter(([r, t]) => U[t] && r.includes(k)).length;
 const aiScore = (ai, it) => {
   const need = cap() - (ai.units.length + ai.stash.length / 2) > 0;
+  /* Rohstoff ohne Partner im Lager: nach seinem Bedarf in den Rezepten des Volkes werten (3 Rezepte = neutral) */
+  let use = 0;
+  if (it.type === 'st' && !RES[it.k].el && !ai.stash.some(o => o.type === 'st' && fromStones(it, o, ai.fac).t))
+    use = Math.max(-1.5, Math.min(1, (recUse(ai.fac, it.k) - 3) * 0.4));
   /* Draft nach Rollen: Steine, die eine fehlende Rolle möglich machen, sind mehr wert */
   let rb = 0;
   if (it.type === 'st') {
@@ -19259,7 +19254,8 @@ const aiScore = (ai, it) => {
     (it.type === 'st' && ai.plan === it.k ? 1 : 0) +
     (AIPAY.on && it.type === 'st' && aiGenMiss(ai).includes(it.k) ? 3 : 0) +
     (need ? (it.type === 'st' ? 1.5 : -1) : 0) +
-    Math.random() * 1.2
+    use +
+    Math.random() * 0.6
   );
 };
 function aiTake(ai, it) {
@@ -19296,7 +19292,8 @@ function aiPay(ai, need, extra) {
   ai.stash = ai.stash.filter((_, i) => !idx.includes(i));
   return q;
 }
-/* Charaktere der KI: General ab Runde 3, dazu je 3 Runden ein weiterer; Stufen steigen mit der Runde */
+/* Charaktere der KI: General ab Runde 3, dazu je 3 Runden ein weiterer; alle mit Stufe CHLV (keine Stufen mehr),
+   geschenkt mit einer Güte, die mit der Runde steigt (wie gute Steine beim Spieler) */
 function aiChars(ai, r) {
   const us = ai.units,
     pay = AIPAY.on;
@@ -19305,40 +19302,26 @@ function aiChars(ai, r) {
     if (u.ch) ai.chr.push(u.ch);
     u.ch = null;
   });
-  const want = r >= 11 ? 3 : r >= 6 ? 2 : r >= 3 ? 1 : 0,
+  const want = r >= 3 ? 1 : 0,
+    gq = Math.min(6, r >> 1),
     mine = Object.keys(CHR).filter(c => CHR[c].fac === ai.fac),
     gc = mine.find(c => realGen(c)),
     oth = mine.filter(c => !CHR[c].gen);
-  /* Stufe anheben: geschenkt sofort, bezahlt je Stufe ein Rohstoff, solange welche da sind */
-  const raise = (ch, to) => {
-    while (ch.lv < to) {
-      if (pay) {
-        const q = aiPay(ai, [], 1);
-        if (q < 0) break;
-        ch.q = Math.min(10, ch.q + q);
-      }
-      ch.lv++;
-    }
-  };
   let g = ai.chr.find(ch => realGen(ch.c));
   if (want && !g) {
-    const q = pay ? aiPay(ai, CHR[gc].need, 0) : Math.min(6, r >> 1);
-    if (q >= 0) ai.chr.push((g = { id: S.uid++, c: gc, lv: pay ? 1 : want, q }));
+    const q = pay ? aiPay(ai, CHR[gc].need, 0) : gq;
+    if (q >= 0) ai.chr.push((g = { id: S.uid++, c: gc, lv: CHLV, q }));
   }
-  if (g) raise(g, want);
   /* Feldhauptmann: bis ein General angeworben ist, führt er kostenlos (wie beim Spieler) */
   if (g) ai.chr = ai.chr.filter(ch => !CHR[ch.c].free);
   else ensureGen(ai.chr, [], ai.fac, () => S.uid++);
   for (let n = 0; n < 4 && ai.chr.filter(ch => !CHR[ch.c].gen).length < Math.floor(r / 3); n++) {
     const c = pay ? oth.find(c => ai.chr.every(ch => ch.c !== c) && CHR[c].need.every(k => ai.stash.some(st => st.k === k))) : oth[rnd(oth.length)];
     if (!c) break;
-    const q = pay ? aiPay(ai, CHR[c].need, 0) : 0;
+    const q = pay ? aiPay(ai, CHR[c].need, 0) : gq;
     if (q < 0) break;
-    ai.chr.push({ id: S.uid++, c, lv: 1, q });
+    ai.chr.push({ id: S.uid++, c, lv: CHLV, q });
   }
-  ai.chr.forEach(ch => {
-    if (!CHR[ch.c].gen) raise(ch, Math.min(3, Math.max(ch.lv, 1 + Math.floor(r / 6))));
-  });
 }
 function aiBuild(ai, r) {
   const c = cap(),
@@ -27491,7 +27474,7 @@ function fieldBar() {
       `<button class="fchip${f ? ' onf' : ''}${S.selU.includes(u.uid) ? ' sel' : ''}" data-a="unit" data-v="${u.uid}" data-drag="${u.uid}"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><small>${uname(u.t, u.el)}${u.s > 1 ? ' ' + '★'.repeat(u.s) : ''}<em>${isSingle(u.t) ? 'Einzelkämpfer' : curTroops(u) + ' Mann'}${u.ch ? ' · ' + CHR[u.ch.c].n : ''}</em></small></button>`,
     cx = ch => {
       const h = chHost(ch);
-      return `<button class="fchip ch${S.selC === ch.id ? ' sel' : ''}" data-a="chsel" data-v="${ch.id}" data-dragc="${ch.id}"><span class="ti">${chSVG(ch.c)}</span><small>${CHR[ch.c].n} ${ch.lv}<em>${h ? U[h.t].n : 'frei'}${eqList(ch).length ? ' · ' + eqList(ch).map(([sl]) => SLI[sl]).join('') : ''}</em></small></button>`;
+      return `<button class="fchip ch${S.selC === ch.id ? ' sel' : ''}" data-a="chsel" data-v="${ch.id}" data-dragc="${ch.id}"><span class="ti">${chSVG(ch.c)}</span><small>${CHR[ch.c].n}<em>${h ? U[h.t].n : 'frei'}${eqList(ch).length ? ' · ' + eqList(ch).map(([sl]) => SLI[sl]).join('') : ''}</em></small></button>`;
     },
     ix = ([st, i]) =>
       `<button class="fchip it${S.selS.length === 1 && S.selS[0] === i ? ' sel' : ''}" data-a="fitem" data-v="${i}" data-dragi="${i}"><span class="ti">${itemSVG(st)}</span><small>${RELI[st.r].n}</small></button>`,
@@ -27616,7 +27599,7 @@ function ordUI(u) {
     F = FM[k];
   const h = F ? `<span class="olab">Formation:</span><span class="ofm">${F.ic ? ico(F.ic) : ''}${F.n}</span>` : '';
   const lead = u.ch
-    ? `Geführt von ${CHR[u.ch.c].n} (${RKN[CHR[u.ch.c].rk]}, Stufe ${u.ch.lv}) – immer in Befehlsweite.`
+    ? `Geführt von ${CHR[u.ch.c].n} (${RKN[CHR[u.ch.c].rk]}) – immer in Befehlsweite.`
     : 'Folgt dem Plan des Generals, wenn es in Befehlsweite steht – sonst handelt es selbst.';
   return { h, d: `${F && k !== 'line' ? F.n + ': ' + F.d + ' ' : ''}${lead}` };
 }
@@ -27629,19 +27612,7 @@ function chPanel() {
   const card = ch => {
     const C = CHR[ch.c],
       h = chHost(ch);
-    return `<div class="offu${S.selC === ch.id ? ' on' : ''}"><span class="ti">${chSVG(ch.c)}</span><div><strong>${C.n}</strong> <span class="tag">${C.free ? 'General · kostenlos' : `${RKN[C.rk]} · Stufe ${ch.lv}`}</span><details class="chd"><summary>Wirkung & Befehlsradius</summary>${chExplain(ch.c, ch.lv)}</details>${eqList(ch).length ? `<p>Trägt ${eqList(ch).map(([sl, r]) => SLI[sl] + ' ' + RELI[r].n).join(', ')}.</p>` : ''}<p class="hint2">Kämpft im Regiment mit: ${champOf(ch).hp} LP, Angriff ${champOf(ch).atk}.</p><p class="hint2">${h ? `Führt: <b>${U[h.t].n}</b>` : 'Im Stab – beim Aufstellen einem Regiment zuweisen'}</p><div class="cbt">${
-      ch.lv < 3 && !C.free
-        ? (() => {
-            const pi = stOne ? sel[0] : promoPick(),
-              pk = pi != null ? S.stash[pi] : null;
-            return btn(
-              'promote',
-              `Befördern → Stufe ${ch.lv + 1}${pk ? ` · zahlt 1 ${FAMN[pk.k]}` : ' · kein freier Rohstoff'}`,
-              !pk
-            ).replace('data-a="promote"', `data-a="promote" data-v="${ch.id}"`);
-          })()
-        : ''
-    }${relOne && !C.free ? btn('equipC', `Tragen: ${RELI[one.r].n}`).replace('data-a="equipC"', `data-a="equipC" data-v="${ch.id}"`) : ''}</div></div></div>`;
+    return `<div class="offu${S.selC === ch.id ? ' on' : ''}"><span class="ti">${chSVG(ch.c)}</span><div><strong>${C.n}</strong> <span class="tag">${C.free ? 'General · kostenlos' : `${RKN[C.rk]}${ch.q ? ` · Güte ${ch.q}` : ''}`}</span><details class="chd"><summary>Wirkung & Befehlsradius</summary>${chExplain(ch.c, ch.q)}</details>${eqList(ch).length ? `<p>Trägt ${eqList(ch).map(([sl, r]) => SLI[sl] + ' ' + RELI[r].n).join(', ')}.</p>` : ''}<p class="hint2">Kämpft im Regiment mit: ${champOf(ch).hp} LP, Angriff ${champOf(ch).atk}.</p><p class="hint2">${h ? `Führt: <b>${U[h.t].n}</b>` : 'Im Stab – beim Aufstellen einem Regiment zuweisen'}</p><div class="cbt">${relOne && !C.free ? btn('equipC', `Tragen: ${RELI[one.r].n}`).replace('data-a="equipC"', `data-a="equipC" data-v="${ch.id}"`) : ''}</div></div></div>`;
   };
   return (
     `<h2>Charaktere</h2><p class="hint2 one">Schließen sich einem Regiment an (Werte, Fähigkeit, Befehlsradius). Ein Tipp wirbt an oder befördert; jede höhere Stufe kostet einen Rohstoff mehr und vergrößert den Befehlsradius.</p>` +
@@ -27651,7 +27622,7 @@ function chPanel() {
 }
 const urow = (u, click) => {
   const T = U[u.t];
-  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n} ${u.ch.lv}</span>` : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${insTxt(u)}</span></${click ? 'button' : 'div'}>`;
+  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n}</span>` : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${insTxt(u)}</span></${click ? 'button' : 'div'}>`;
 };
 function propBox(t, u, rest) {
   const P = U[t],
@@ -27731,7 +27702,7 @@ function selCard(u, side) {
       !side && !isK(u) && S.phase === 'build'
         ? `<div class="uos">${ordUI(u).h}<small>${ordUI(u).d}</small></div>`
         : '';
-  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${statBlock(u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}, Stufe ${u.ch.lv}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}${insTxt(u)}
+  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${statBlock(u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}${insTxt(u)}
 </div><div class="full">${ob}${side ? '' : cmbHint(u)}${ABS ? '' : `<p>${isK(u) ? 'Steht still.' : 'Bewegt sich frei mit seinem Tempo, sucht Furten, wenn das Wasser zu tief ist, und greift an, was in Reichweite kommt.'}${T.rng ? ' Weicht Nahkämpfern aus, solange er nachlädt.' : ''}${T.heal ? ` Heilt Verbündete im Umkreis von ${(T.hr || 2) * 10}.` : ''}</p>`}</div></div>`;
 }
 /* Pick-Erklärung: alle Einheiten, Wesen, Charaktere und Gegenstände, die dieser Stein ermöglicht – ✓ = Partner liegt schon im Lager */
@@ -28088,7 +28059,7 @@ function renderActs(b, su) {
     ot = b
       .filter(x => !nv.includes(x))
       .map(x =>
-        /data-a="(build|enchA|equipA|mergeA|combineA|recruit|promote|equipC)"/.test(x)
+        /data-a="(build|enchA|equipA|mergeA|combineA|recruit|equipC)"/.test(x)
           ? x.replace('class="btn ', 'class="btn pri ')
           : x
       );
@@ -28394,13 +28365,14 @@ function rankHTML() {
 }
 
 /* Anwerben: oben, was mit deinen Rohstoffen jetzt geht; darunter, was noch fehlt.
-   Ein Tipp auf „Stufe n“ wählt die passenden Steine selbst. */
+   Ein Tipp auf „Anwerben“ wählt die passenden Steine (beste Güte) selbst. */
 function chRecruitList(sel) {
   const has = k => S.stash.filter(s => s.type === 'st' && s.k === k).length,
     L = Object.entries(CHR)
       .filter(([, C]) => C.fac === S.fac && !C.free)
       .map(([c, C]) => {
-        const can = [1, 2, 3].filter(lv => chAuto(c, lv)),
+        const auto = chAuto(c),
+          can = auto ? [1] : [],
           need = C.need.reduce((m, k) => ((m[k] = (m[k] || 0) + 1), m), {}),
           chips = Object.entries(need)
             .map(([k, n]) => {
@@ -28409,24 +28381,17 @@ function chRecruitList(sel) {
             })
             .join(''),
           k = chCheck(c, sel),
-          btns = can.length
-            ? can
-                .map(lv =>
-                  btn(
-                    'recruit',
-                    `Stufe ${lv} anwerben<small>zahlt ${chAuto(c, lv)
-                      .map(i => FAMN[S.stash[i].k])
-                      .join(
-                        ' + '
-                      )} · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (lv - 1)}${C.gen ? ` · Strategien bis Stufe ${lv}` : ''}</small>`,
-                    false,
-                    lv === 1 ? 'pri' : ''
-                  ).replace('data-a="recruit"', `data-a="recruit" data-v="${c}|${lv}"`)
-                )
-                .join('')
+          aq = auto ? auto.reduce((a, i) => a + stQ(S.stash[i]), 0) - auto.length : 0,
+          btns = auto
+            ? btn(
+                'recruit',
+                `Anwerben<small>zahlt ${auto.map(i => stName(S.stash[i])).join(' + ')}${aq ? ` · Güte ${aq}` : ''} · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (CHLV - 1)}</small>`,
+                false,
+                'pri'
+              ).replace('data-a="recruit"', `data-a="recruit" data-v="${c}|auto"`)
             : '',
           manual = k
-            ? btn('recruit', `Mit deiner Auswahl: Stufe ${k.lv}`).replace(
+            ? btn('recruit', `Mit deiner Auswahl${k.q ? ` (Güte ${k.q})` : ''}`).replace(
                 'data-a="recruit"',
                 `data-a="recruit" data-v="${c}"`
               )
@@ -28569,7 +28534,7 @@ function gearPanel() {
       .map(ch => {
         const h = chHost(ch),
           H = champOf(ch);
-        return `<div class="grow2 ch"><div class="grh"><span class="ti">${chSVG(ch.c)}</span><strong>${CHR[ch.c].n} ${ch.lv}</strong><small class="gch">${h ? 'kämpft in ' + U[h.t].n : 'im Stab'} · ${H.hp} LP, Angriff ${H.atk}</small></div><div class="gslots">${SLC.map(sl => slot(ch, sl)).join('')}</div></div>`;
+        return `<div class="grow2 ch"><div class="grh"><span class="ti">${chSVG(ch.c)}</span><strong>${CHR[ch.c].n}</strong><small class="gch">${h ? 'kämpft in ' + U[h.t].n : 'im Stab'} · ${H.hp} LP, Angriff ${H.atk}</small></div><div class="gslots">${SLC.map(sl => slot(ch, sl)).join('')}</div></div>`;
       })
       .join(''),
     grp = [...SLU, ...SLC]
@@ -28729,7 +28694,8 @@ function rulesHTML() {
       'guete',
       'Rohstoffe und Güte',
       ul([
-        `Jeder Rohstoff hat Güteklassen 1–9. Die ersten sechs haben Namen (z. B. Bronze – Eisen – Stahl – Damaszener – Meteoreisen – Götterstahl), ab 7 heißt er z. B. „Erz 7“. Kristall, Arkan, Kräuter, Silber und Stein kommen im Draft manchmal schon in Güte 4–6 (etwa jeder zehnte; im Schnitt sieht man einen je Draft) und haben dort eigene Namen (z. B. Silber: Mithril, Adamant, Orichalkum).`,
+        `Jeder Rohstoff hat Güteklassen 1–9. Die ersten sechs haben Namen (z. B. Bronze – Eisen – Stahl – Damaszener – Meteoreisen – Götterstahl), ab 7 heißt er z. B. „Erz 7“. Jeder Rohstoff kommt im Draft manchmal schon in Güte 4–6 (etwa jeder zehnte) und hat dort eigene Namen (z. B. Silber: Mithril, Adamant, Orichalkum). Element-Steine kommen manchmal veredelt (Güte 2–3), mit den Runden öfter.`,
+        `<b>Wie oft welcher Rohstoff kommt:</b> nach Bedarf in den Rezepten – ${['e', 'h', 'l'].map(k => RES[k].n).join(', ')} am häufigsten, ${['t', 'u', 'a', 'k'].map(k => RES[k].n).join(', ')} am seltensten (je etwa halb so oft).`,
         `<b>Was bessere Steine bewirken:</b> Eine gebaute Einheit bekommt die Güte <b>Stein A + Stein B − 2</b> (höchstens 10). Jeder Gütepunkt: +8 % LP; je 2 Punkte +1 Angriff; ab 4 Punkten +1 Rüstung.`,
         `<b>Seltene Einheiten:</b> Baust du eine Einheit mit Güte, besteht je Gütepunkt eine Chance von ${Math.round(RAREQ * 100)} % (höchstens ${Math.round(RAREMAX * 100)} %), dass statt ihrer eine <b>seltene Einheit</b> ihres Volkes entsteht – Güte 2 + 2 gibt also ${Math.round(rareP(2) * 100)} %, Güte 3 + 3 ${Math.round(rareP(4) * 100)} %. Jedes Volk hat ${Object.keys(RARE).filter(t => U[t] && U[t].fac === 'ba').length} seltene Einheiten, jede kann nur aus bestimmten Grundeinheiten hervorgehen und steht höchstens einmal im Heer; kommen mehrere in Frage, entscheidet der Zufall. Gelingt es, meldet ein Glückwunsch-Fenster die neue Einheit mit Werten und Fähigkeit. Es gibt vier Arten: mit <b>eigener Fähigkeit</b> (dazu +${Math.round((RUF.hp - 1) * 100)} % LP, +${RUF.atk} Angriff), mit einem <b>besseren Wert</b> (z. B. Rüstung, Angriff, LP, Tempo), mit einem <b>zusätzlichen Ausrüstungsplatz</b> (✦ Artefakt, sonst nur für Charaktere) und <b>ganz neue Einheiten</b>, die das Volk sonst nicht hat (z. B. Flieger). Man erkennt sie am violetten Rahmen mit Funkelstern. Was aus welcher Einheit werden kann, zeigt erst das Glück.`,
         `Charaktere aus besseren Steinen bekommen Güte.`,
@@ -28802,12 +28768,13 @@ function rulesHTML() {
       'chars',
       'Charaktere',
       ul([
-        `Angeworben im Fenster „Charaktere“ aus 2–4 Rohstoffen (Pflicht-Rohstoffe plus beliebige, keine Elementsteine). Stufe = Rohstoffe − 1. Ein weiterer Rohstoff befördert.`,
+        `Angeworben im Fenster „Charaktere“ aus genau zwei Rohstoffen (dem Rezept, keine Elementsteine) – mindestens einer davon ist ein seltenerer: ${['t', 'u', 'a', 'k', 's'].map(k => RES[k].n).join(', ')}. Jeder Charakter kommt gleich voll ausgebildet (Werte der früheren Stufe ${CHLV}); Stufen und Befördern gibt es nicht mehr.`,
+        `<b>Güte:</b> Summe der Güten beider Steine − 2 (0–10). Jeder Gütepunkt stärkt die Wirkung auf das Regiment um ${Math.round(CHQ.p * 100)} %. Die KI-Heere bekommen ihre Charaktere mit einer Güte, die mit der Runde steigt.`,
         `Ein Charakter schließt sich einem Regiment an: Er gibt Werte und eine Fähigkeit, +Rang auf Disziplin und Standhaftigkeit und führt Regimenter in seinem Befehlsradius. Der General bestimmt die Strategie des Heeres.`,
         `<b>Befehlskette:</b> Die Aura des Generals (+Angriff im Umkreis von 12, +1 auf Mutproben im Umkreis von 15) reicht weiter über Regimenter mit <b>Unteroffizier</b>: Jedes solche Regiment, das höchstens ${KETTE.r} Schritt neben dem General oder einem anderen Glied der Kette steht, gibt sie an seine Nachbarn weiter. Einen Unteroffizier hat jedes Regiment mit Charakter; fest eingebaut haben ihn schweres Fußvolk und die Fahnenkompanie (Einheitenkarte: „Unteroffizier“). Glieder der Kette zeigen den Aura-Ring.`,
         `<b>Feldhauptmann:</b> Jedes Heer hat von Anfang an einen kostenlosen, einfachen General (${FK.map(f => CHR[freeGenOf(f)].n + ' der ' + FAC[f].n).join(', ')}). Er führt wie ein General (Befehlsradius ${CMDR[3]}, Strategien), im Stab vom Lager aus oder in einem Regiment, gibt aber keine Werte, nur +1 auf Disziplin und Standhaftigkeit, hat keine Ausrüstungsplätze und wird nicht befördert. Als Held kämpft er wie ein Rang-1-Charakter. Wer einen General anwirbt, löst ihn ab; auch die KI-Heere führen so, bis sie einen General haben.`,
-        `<b>Held im Regiment:</b> Der Charakter kämpft vorn mit – eigene LP (8 + 8 × Rang × Stufe) und Angriff (1 + Rang × Stufe), dazu die Werte seines Artefakts. Er fängt ein Viertel des Schadens seines Regiments ab. Fällt er, entfallen seine Boni (Kampflog: „Held gefallen“). In der Seitenleiste: ♛, auf dem Feld: goldener Ring.`,
-        `<b>Elementar-Charaktere</b> gibt es nur über die Alchemie. Sie gleichen keinem anderen Charakter: Jeder wirkt aus seinem Regiment heraus einen starken Schlachtfeldzauber (Abklingzeit 8–15 s, Stärke × Stufe).`,
+        `<b>Held im Regiment:</b> Der Charakter kämpft vorn mit – eigene LP (8 + 8 × Rang × ${CHLV}) und Angriff (1 + Rang × ${CHLV}), dazu die Werte seines Artefakts. Er fängt ein Viertel des Schadens seines Regiments ab. Fällt er, entfallen seine Boni (Kampflog: „Held gefallen“). In der Seitenleiste: ♛, auf dem Feld: goldener Ring.`,
+        `<b>Elementar-Charaktere</b> gibt es nur über die Alchemie. Sie gleichen keinem anderen Charakter: Jeder wirkt aus seinem Regiment heraus einen starken Schlachtfeldzauber (Abklingzeit 8–15 s, Stärke × ${CHLV}).`,
         `Magische Regimenter (Zauberer, Beschwörer, Priesterinnen und alle Elementarwesen) verschießen leuchtende Zaubergeschosse in der Farbe ihrer Magie.`
       ]) +
         tbl(
@@ -28818,7 +28785,7 @@ function rulesHTML() {
               Object.values(CHR)
                 .filter(C => C.fac === f && C.rk === r && !C.free)
                 .map(
-                  C => `${C.n} (${chTxt({ c: Object.keys(CHR).find(k => CHR[k] === C), lv: 1 })} je Stufe)`
+                  C => `${C.n} (${C.need.map(k => RES[k].n).join(' + ')}: ${chTxt({ c: Object.keys(CHR).find(k => CHR[k] === C), q: 0 })})`
                 )
                 .join('<br>')
             )
@@ -29896,300 +29863,87 @@ function mpBoot() {
   }
 }
 
-/* Autobattler · Hintergrund des Startbildschirms: Heerlager in der Abenddämmerung, selbst gezeichnet (keine Bilddateien).
-   Schichten: Himmel mit Sternen und Mond, drei Bergketten, Burg mit Lichtern, Ebene mit Lagerfeuern, Nebel,
-   fünf Volksbanner im Vordergrund (wehen), aufsteigende Funken. Bewegt sich nur, solange der Startbildschirm offen ist;
-   bei „Bewegung reduzieren“ steht das Bild still. Die Maus/Neigung verschiebt die Schichten leicht (Tiefe). */
-const SBG = { cv: null, raf: 0, t0: 0, mx: 0, my: 0, E: [], stars: null };
-/* Bannerfarben je Volk (Grund, Saum) */
-const SBG_FLAG = { ba: ['#7a2a1e', '#d8a050'], de: ['#3a2350', '#b89ae0'], zw: ['#24425e', '#e0c070'], or: ['#2f4a24', '#c8b070'], he: ['#e8e2d0', '#4a6ab0'] };
-const sbgCalm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Autobattler · Hintergrund des Startbildschirms: bewusst schlicht (Florens, 1.12.) – ruhiger Abendhimmel,
+   ein paar Sterne, zwei Bergketten als Schattenriss. Selbst gezeichnet (keine Bilddateien), steht still:
+   keine Animation, keine Banner, Burg, Feuer oder Funken. Gezeichnet wird einmal und bei geänderter Fenstergröße. */
+const SBG = { cv: null, on: false };
 function sbgRnd(seed) {
   let s = seed;
   return () => ((s = (s * 16807) % 2147483647) / 2147483647);
 }
-/* Bergkette als Linie aus Zufallszacken (fest je Saat) */
-function sbgRidge(W, H, base, amp, seed, step) {
-  const R = sbgRnd(seed),
-    P = [];
+/* Bergkette als gefüllte Zackenlinie (fest je Saat) */
+function sbgRidge(g, W, H, base, amp, seed, step, fill) {
+  const R = sbgRnd(seed);
   let y = base;
+  g.fillStyle = fill;
+  g.beginPath();
+  g.moveTo(-40, H);
   for (let x = -40; x <= W + 40; x += step) {
     y += (R() - 0.5) * amp;
     y = Math.max(base - amp * 1.6, Math.min(base + amp * 0.6, y));
-    P.push([x, y]);
+    g.lineTo(x, y);
   }
-  return P;
-}
-function sbgFill(g, P, H, fill) {
-  g.fillStyle = fill;
-  g.beginPath();
-  g.moveTo(P[0][0], H);
-  P.forEach(([x, y]) => g.lineTo(x, y));
-  g.lineTo(P[P.length - 1][0], H);
+  g.lineTo(W + 40, H);
   g.closePath();
   g.fill();
 }
-function sbgDraw(now) {
+function sbgDraw() {
   const cv = SBG.cv;
   if (!cv || !cv.isConnected) return sbgStop();
   const dpr = Math.min(2, window.devicePixelRatio || 1),
     W = cv.clientWidth,
     H = cv.clientHeight;
   if (!W || !H) return;
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
-    cv.width = Math.round(W * dpr);
-    cv.height = Math.round(H * dpr);
-    SBG.stars = null;
-  }
-  const g = cv.getContext('2d'),
-    t = (now - SBG.t0) / 1000,
-    px = SBG.mx,
-    py = SBG.my,
-    hz = H * 0.62; /* Horizont der Ebene */
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+  const g = cv.getContext('2d');
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  /* Himmel */
-  let gr = g.createLinearGradient(0, 0, 0, hz);
-  gr.addColorStop(0, '#0d1022');
-  gr.addColorStop(0.55, '#2a1e3a');
-  gr.addColorStop(0.85, '#7a3a2a');
-  gr.addColorStop(1, '#c8642e');
+  /* Himmel: von Nachtblau oben zu einem schmalen warmen Streifen am Horizont */
+  let gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, '#0e1220');
+  gr.addColorStop(0.5, '#1c1f33');
+  gr.addColorStop(0.7, '#3a2a36');
+  gr.addColorStop(0.8, '#6e4030');
   g.fillStyle = gr;
   g.fillRect(0, 0, W, H);
-  /* Sterne (funkeln leicht) */
-  if (!SBG.stars) {
-    const R = sbgRnd(7);
-    SBG.stars = Array.from({ length: Math.round((W * H) / 5000) }, () => [R() * W, R() * hz * 0.7, R() * 1.3 + 0.3, R() * 6]);
-  }
-  for (const [x, y, r, ph] of SBG.stars) {
-    g.globalAlpha = 0.35 + 0.35 * Math.sin(t * 1.3 + ph) * (y < hz * 0.5 ? 1 : 0.4);
-    g.fillStyle = '#fff6e0';
-    g.fillRect(x - px * 4, y - py * 3, r, r);
+  /* wenige ruhige Sterne im oberen Teil */
+  const R = sbgRnd(7);
+  for (let i = 0, n = Math.round((W * H) / 9000); i < n; i++) {
+    g.globalAlpha = 0.25 + R() * 0.45;
+    g.fillStyle = '#e8e2d0';
+    g.fillRect(R() * W, R() * H * 0.55, 1.5, 1.5);
   }
   g.globalAlpha = 1;
-  /* Mond */
-  const mx = W * (W < 700 ? 0.86 : 0.88) - px * 6,
-    my = H * (W < 700 ? 0.3 : 0.12) - py * 4;
-  gr = g.createRadialGradient(mx, my, 0, mx, my, 120);
-  gr.addColorStop(0, 'rgba(255,236,200,.35)');
-  gr.addColorStop(1, 'rgba(255,236,200,0)');
-  g.fillStyle = gr;
-  g.fillRect(mx - 120, my - 120, 240, 240);
-  g.fillStyle = '#f4e6c8';
-  g.beginPath();
-  g.arc(mx, my, 26, 0, 7);
-  g.fill();
-  g.fillStyle = 'rgba(200,180,150,.35)';
-  for (const [dx, dy, r] of [[-8, -6, 6], [9, 5, 4], [-2, 10, 3]]) {
-    g.beginPath();
-    g.arc(mx + dx, my + dy, r, 0, 7);
-    g.fill();
-  }
-  /* Berge: drei Ketten, je näher desto dunkler und beweglicher */
-  const ridges = [
-    [hz - H * 0.16, 26, 11, 34, '#3a2a40', 8],
-    [hz - H * 0.08, 30, 23, 46, '#2a1e2c', 14],
-    [hz - H * 0.01, 22, 37, 60, '#1c1418', 22]
-  ];
-  for (const [b, a, s, st, col, k] of ridges) {
-    g.save();
-    g.translate(-px * k, -py * k * 0.5);
-    sbgFill(g, sbgRidge(W, H, b, a, s, st), H, col);
-    g.restore();
-  }
-  /* Burg auf dem Hügel links, Fenster flackern */
-  g.save();
-  g.translate(W * 0.2 - px * 18, hz - H * 0.03 - py * 9);
-  g.fillStyle = '#120d10';
-  g.beginPath();
-  g.moveTo(-90, 40);
-  g.quadraticCurveTo(0, -30, 90, 40);
-  g.fill();
-  for (const [x, w, h] of [[-46, 22, 70], [-20, 40, 50], [22, 18, 86], [44, 26, 58]]) {
-    g.fillRect(x, -h + 10, w, h);
-    for (let i = 0; i < w; i += 8) g.fillRect(x + i, -h + 4, 5, 7);
-  }
-  g.beginPath();
-  g.moveTo(22, -76);
-  g.lineTo(31, -100);
-  g.lineTo(40, -76);
-  g.fill();
-  for (const [x, y, ph] of [[-38, -40, 0], [-6, -22, 2], [28, -58, 4], [52, -30, 1], [-30, -20, 3]]) {
-    g.fillStyle = `rgba(255,${180 + 40 * Math.sin(t * 3 + ph)},90,${0.75 + 0.25 * Math.sin(t * 5 + ph)})`;
-    g.fillRect(x, y, 4, 6);
-  }
-  g.restore();
-  /* Ebene */
-  gr = g.createLinearGradient(0, hz, 0, H);
-  gr.addColorStop(0, '#2a1c16');
-  gr.addColorStop(1, '#0e0a09');
-  g.fillStyle = gr;
-  g.fillRect(0, hz, W, H - hz);
-  /* Lagerfeuer und Zelte über die Ebene */
-  const R = sbgRnd(31);
-  for (let i = 0; i < 16; i++) {
-    const d = R(),
-      x = R() * W - px * (10 + d * 30),
-      y = hz + 8 + d * d * (H - hz) * 0.55 - py * (4 + d * 10),
-      s = 0.5 + d * 1.6,
-      fl = 0.75 + 0.25 * Math.sin(t * (6 + R() * 4) + i);
-    gr = g.createRadialGradient(x, y, 0, x, y, 30 * s);
-    gr.addColorStop(0, `rgba(255,170,70,${0.45 * fl})`);
-    gr.addColorStop(1, 'rgba(255,120,40,0)');
-    g.fillStyle = gr;
-    g.fillRect(x - 30 * s, y - 30 * s, 60 * s, 60 * s);
-    g.fillStyle = '#0c0807';
-    g.beginPath();
-    g.moveTo(x + 10 * s, y + 2 * s);
-    g.lineTo(x + 18 * s, y - 10 * s);
-    g.lineTo(x + 26 * s, y + 2 * s);
-    g.fill();
-    g.fillStyle = `rgba(255,${200 + 40 * fl},120,.95)`;
-    g.beginPath();
-    g.ellipse(x, y, 2 * s, 3.2 * s * fl, 0, 0, 7);
-    g.fill();
-  }
-  /* Nebelbänke ziehen langsam */
-  for (let k = 0; k < 3; k++) {
-    const y = hz + 10 + k * 26,
-      off = ((t * (6 + k * 4)) % (W + 400)) - 200;
-    gr = g.createLinearGradient(0, y - 30, 0, y + 30);
-    gr.addColorStop(0, 'rgba(120,100,120,0)');
-    gr.addColorStop(0.5, `rgba(120,100,120,${0.12 - k * 0.03})`);
-    gr.addColorStop(1, 'rgba(120,100,120,0)');
-    g.fillStyle = gr;
-    for (let x = -400; x < W + 400; x += 400) g.fillRect(x + off, y - 30, 300, 60);
-  }
-  /* Volksbanner im Vordergrund: Stange und wehendes Tuch mit Wappenzeichen */
-  const fk = typeof FK !== 'undefined' ? FK : Object.keys(SBG_FLAG),
-    n = fk.length;
-  fk.forEach((f, i) => {
-    const [c1, c2] = SBG_FLAG[f] || ['#555', '#ccc'],
-      x = W * (0.12 + (0.76 * i) / (n - 1)) - px * 40,
-      base = H + 10 - py * 16,
-      top = base - H * (0.34 + (i % 2) * 0.05),
-      fw = Math.min(90, W * 0.08),
-      fh = fw * 1.5;
-    g.strokeStyle = '#1a120c';
-    g.lineWidth = 5;
-    g.beginPath();
-    g.moveTo(x, base);
-    g.lineTo(x, top - 10);
-    g.stroke();
-    g.fillStyle = '#c8a050';
-    g.beginPath();
-    g.arc(x, top - 12, 4.5, 0, 7);
-    g.fill();
-    /* Tuch: in Streifen, jeder mit eigener Welle */
-    const N = 14;
-    for (let s = 0; s < N; s++) {
-      const u0 = s / N,
-        u1 = (s + 1) / N,
-        w0 = Math.sin(t * 2.2 + u0 * 5 + i) * 6 * u0,
-        w1 = Math.sin(t * 2.2 + u1 * 5 + i) * 6 * u1,
-        sh = 0.75 + 0.25 * Math.cos(t * 2.2 + u0 * 5 + i);
-      g.fillStyle = c1;
-      g.globalAlpha = 1;
-      g.beginPath();
-      g.moveTo(x + u0 * fw, top + w0);
-      g.lineTo(x + u1 * fw + 0.6, top + w1);
-      g.lineTo(x + u1 * fw + 0.6, top + w1 + fh * (1 - 0.18 * u1));
-      g.lineTo(x + u0 * fw, top + w0 + fh * (1 - 0.18 * u0));
-      g.closePath();
-      g.fill();
-      g.fillStyle = `rgba(0,0,0,${(1 - sh) * 0.7})`;
-      g.fill();
-    }
-    /* Saum und Zeichen */
-    const wm = Math.sin(t * 2.2 + 2.5 + i) * 3;
-    g.strokeStyle = c2;
-    g.lineWidth = 2;
-    g.strokeRect(x + 3, top + 3 + wm * 0.5, fw - 6, fh * 0.86 - 6);
-    g.fillStyle = c2;
-    g.globalAlpha = 0.9;
-    g.beginPath();
-    const cx = x + fw / 2,
-      cy = top + fh * 0.42 + wm;
-    if (f === 'he') {
-      g.ellipse(cx, cy, fw * 0.16, fw * 0.22, 0, 0, 7);
-    } else if (f === 'de') {
-      g.moveTo(cx, cy - fw * 0.22);
-      g.lineTo(cx + fw * 0.18, cy);
-      g.lineTo(cx, cy + fw * 0.22);
-      g.lineTo(cx - fw * 0.18, cy);
-    } else if (f === 'zw') {
-      g.rect(cx - fw * 0.16, cy - fw * 0.06, fw * 0.32, fw * 0.12);
-      g.rect(cx - fw * 0.05, cy - fw * 0.2, fw * 0.1, fw * 0.4);
-    } else if (f === 'or') {
-      g.moveTo(cx - fw * 0.18, cy - fw * 0.2);
-      g.lineTo(cx + fw * 0.18, cy - fw * 0.2);
-      g.lineTo(cx + fw * 0.14, cy + fw * 0.06);
-      g.lineTo(cx, cy + fw * 0.22);
-      g.lineTo(cx - fw * 0.14, cy + fw * 0.06);
-    } else {
-      for (let k = 0; k < 3; k++) {
-        g.moveTo(cx - fw * 0.18 + k * fw * 0.12, cy + fw * 0.2);
-        g.lineTo(cx - fw * 0.12 + k * fw * 0.12, cy - fw * 0.2);
-        g.lineTo(cx - fw * 0.06 + k * fw * 0.12, cy + fw * 0.2);
-      }
-    }
-    g.closePath();
-    g.fill();
-    g.globalAlpha = 1;
-  });
-  /* Funken steigen von unten auf */
-  if (SBG.E.length < 60 && Math.random() < 0.5) SBG.E.push({ x: Math.random() * W, y: H + 5, v: 20 + Math.random() * 40, s: Math.random() * 2 + 1, ph: Math.random() * 6, t: t });
-  for (let i = SBG.E.length - 1; i >= 0; i--) {
-    const e = SBG.E[i],
-      a = t - e.t,
-      y = e.y - a * e.v,
-      x = e.x + Math.sin(a * 1.5 + e.ph) * 14;
-    if (y < H * 0.3) {
-      SBG.E.splice(i, 1);
-      continue;
-    }
-    g.fillStyle = `rgba(255,${150 + 60 * Math.sin(a * 6 + e.ph)},60,${Math.min(1, (y - H * 0.3) / (H * 0.4))})`;
-    g.fillRect(x, y, e.s, e.s);
-  }
+  /* zwei Bergketten, die vordere geht in den dunklen Boden über */
+  sbgRidge(g, W, H, H * 0.74, H * 0.05, 11, 46, '#231d2c');
+  sbgRidge(g, W, H, H * 0.84, H * 0.035, 23, 34, '#14121a');
   /* Rand abdunkeln, damit Titel und Menü lesbar bleiben */
   gr = g.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.2, W / 2, H * 0.5, Math.max(W, H) * 0.75);
   gr.addColorStop(0, 'rgba(0,0,0,0)');
-  gr.addColorStop(1, 'rgba(0,0,0,.6)');
+  gr.addColorStop(1, 'rgba(0,0,0,.55)');
   g.fillStyle = gr;
   g.fillRect(0, 0, W, H);
 }
-function sbgLoop(now) {
-  sbgDraw(now);
-  if (SBG.cv && !sbgCalm()) SBG.raf = requestAnimationFrame(sbgLoop);
-}
 /* in den Startbildschirm einhängen (nach jedem Neuzeichnen von #startP aufgerufen) */
 function sbgStart(host) {
-  /* Server und Tests laden die Module ohne Browser (Attrappe statt DOM, kein performance/requestAnimationFrame) */
-  if (!host || typeof document === 'undefined' || typeof performance === 'undefined' || typeof requestAnimationFrame !== 'function') return;
+  /* Server und Tests laden die Module ohne Browser (Attrappe statt DOM) */
+  if (!host || typeof document === 'undefined' || typeof host.querySelector !== 'function') return;
   let cv = host.querySelector('canvas.stbg');
   if (!cv) {
     cv = document.createElement('canvas');
     cv.className = 'stbg';
     host.prepend(cv);
   }
-  if (SBG.cv === cv && SBG.raf) return;
+  if (SBG.cv === cv) return;
   SBG.cv = cv;
-  if (!SBG.t0) SBG.t0 = performance.now();
-  cancelAnimationFrame(SBG.raf);
-  SBG.raf = requestAnimationFrame(sbgLoop);
-  if (!SBG.mv) {
-    SBG.mv = true;
-    addEventListener('pointermove', e => {
-      SBG.mx = (e.clientX / innerWidth - 0.5) * 0.6;
-      SBG.my = (e.clientY / innerHeight - 0.5) * 0.6;
-    });
-    addEventListener('resize', () => SBG.cv && sbgDraw(performance.now()));
+  sbgDraw();
+  if (!SBG.on && typeof addEventListener === 'function') {
+    SBG.on = true;
+    addEventListener('resize', () => SBG.cv && sbgDraw());
   }
 }
 function sbgStop() {
-  cancelAnimationFrame(SBG.raf);
-  SBG.raf = 0;
   SBG.cv = null;
-  SBG.E = [];
 }
 
 /* Autobattler · Startbildschirm: Titel mit Hauptmenü (Fortsetzen / Einzelspiel / Tutorial / Mehrspieler / Bestenliste); Änderungsliste; Feldzug beenden */
@@ -35137,7 +34891,7 @@ function alcbEntry(id) {
   if (R.type === 'ch') {
     const C = CHR[R.c],
       sp = C.fx && C.fx.spell && SPL[C.fx.spell];
-    return { id, n: C.n, sec: 'Charakter', d: sp ? `Zauber ${sp.n}: ${typeof sp.d === 'function' ? sp.d(1) : sp.d}` : '', rec: true };
+    return { id, n: C.n, sec: 'Charakter', d: sp ? `Zauber ${sp.n}: ${typeof sp.d === 'function' ? sp.d(CHLV) : sp.d}` : '', rec: true };
   }
   const rec = !!(ALC[k] && ALC[k].it);
   return { id, n: RELI[R.r].n, sec: rec ? SLN[slotOf(R.r)] : 'Ohne Rezept', d: relDescQ(R.r, 3), rec };
@@ -35363,7 +35117,6 @@ document.addEventListener('click', e => {
     },
     fac: () => (S.mp ? mpFac(v) : setFac(v)),
     recruit: () => recruit(v),
-    promote: () => promote(+v),
     chsel: () => chSel(+v),
     detach: () => detach(+v),
     equipC: () => equipC(+v),
@@ -35621,7 +35374,7 @@ const TUTC = [
         h: 'Seltene Steine',
         el: '#booster',
         t: () =>
-          'Manchmal liegen <b>edle Rohstoffe</b> im Pack – Kristall, Arkan, Kräuter, Silber oder Stein der Güte 4–6, etwa Mithril –, sehr selten ein <b>seltener Element-Stein</b> (Licht, Blitz, Leben …). Greif zu: Nur mit ihnen entstehen in der Alchemie starke Dinge.'
+          'Manchmal liegen <b>edle Rohstoffe</b> im Pack – Steine der Güte 4–6, etwa Mithril oder Damaszener –, sehr selten ein <b>seltener Element-Stein</b> (Licht, Blitz, Leben …). Greif zu: Nur mit ihnen entstehen in der Alchemie starke Dinge.'
       },
       {
         h: 'Einheitenbaum',
@@ -35693,7 +35446,7 @@ const TUTC = [
         h: 'Charaktere',
         el: '#offP',
         t: () =>
-          'Charaktere wirbst du aus 2–4 Rohstoffen an (keine Element-Steine). Ein Charakter schließt sich einem Regiment an, stärkt es und führt Regimenter in seiner Nähe. Nur mit einem <b>General</b> kannst du deinem Heer eine Strategie geben. Einen einfachen hast du schon: Der kostenlose <b>Feldhauptmann</b> führt dein Heer, bis du einen echten General anwirbst – der bringt dazu Werte, Stufen und Ausrüstungsplätze. Stell Regimenter mit <b>Unteroffizier</b> dicht nebeneinander, dann reicht die Aura des Generals über die ganze Linie.'
+          'Charaktere wirbst du aus genau zwei Rohstoffen an – einer davon ist ein seltenerer wie Stein, Kräuter, Arkan, Kristall oder Silber. Sie kommen gleich voll ausgebildet; bessere Steine machen sie stärker. Ein Charakter schließt sich einem Regiment an, stärkt es und führt Regimenter in seiner Nähe. Nur mit einem <b>General</b> kannst du deinem Heer eine Strategie geben. Einen einfachen hast du schon: Der kostenlose <b>Feldhauptmann</b> führt dein Heer, bis du einen echten General anwirbst – der bringt dazu Werte, Stufen und Ausrüstungsplätze. Stell Regimenter mit <b>Unteroffizier</b> dicht nebeneinander, dann reicht die Aura des Generals über die ganze Linie.'
       },
       {
         h: 'Der Held kämpft mit',

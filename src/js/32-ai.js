@@ -68,8 +68,14 @@ const aiGenMiss = ai => {
     ? []
     : CHR[gc].need.filter(k => !ai.stash.some(st => st.k === k));
 };
+/* Wie viele Rezepte eines Volkes einen Rohstoff brauchen (Draft der KI: wenig gebrauchte Steine nur mit Partner) */
+const recUse = (f, k) => Object.entries(RECF[facOf(f)] || {}).filter(([r, t]) => U[t] && r.includes(k)).length;
 const aiScore = (ai, it) => {
   const need = cap() - (ai.units.length + ai.stash.length / 2) > 0;
+  /* Rohstoff ohne Partner im Lager: nach seinem Bedarf in den Rezepten des Volkes werten (3 Rezepte = neutral) */
+  let use = 0;
+  if (it.type === 'st' && !RES[it.k].el && !ai.stash.some(o => o.type === 'st' && fromStones(it, o, ai.fac).t))
+    use = Math.max(-1.5, Math.min(1, (recUse(ai.fac, it.k) - 3) * 0.4));
   /* Draft nach Rollen: Steine, die eine fehlende Rolle möglich machen, sind mehr wert */
   let rb = 0;
   if (it.type === 'st') {
@@ -85,7 +91,8 @@ const aiScore = (ai, it) => {
     (it.type === 'st' && ai.plan === it.k ? 1 : 0) +
     (AIPAY.on && it.type === 'st' && aiGenMiss(ai).includes(it.k) ? 3 : 0) +
     (need ? (it.type === 'st' ? 1.5 : -1) : 0) +
-    Math.random() * 1.2
+    use +
+    Math.random() * 0.6
   );
 };
 function aiTake(ai, it) {
@@ -122,7 +129,8 @@ function aiPay(ai, need, extra) {
   ai.stash = ai.stash.filter((_, i) => !idx.includes(i));
   return q;
 }
-/* Charaktere der KI: General ab Runde 3, dazu je 3 Runden ein weiterer; Stufen steigen mit der Runde */
+/* Charaktere der KI: General ab Runde 3, dazu je 3 Runden ein weiterer; alle mit Stufe CHLV (keine Stufen mehr),
+   geschenkt mit einer Güte, die mit der Runde steigt (wie gute Steine beim Spieler) */
 function aiChars(ai, r) {
   const us = ai.units,
     pay = AIPAY.on;
@@ -131,40 +139,26 @@ function aiChars(ai, r) {
     if (u.ch) ai.chr.push(u.ch);
     u.ch = null;
   });
-  const want = r >= 11 ? 3 : r >= 6 ? 2 : r >= 3 ? 1 : 0,
+  const want = r >= 3 ? 1 : 0,
+    gq = Math.min(6, r >> 1),
     mine = Object.keys(CHR).filter(c => CHR[c].fac === ai.fac),
     gc = mine.find(c => realGen(c)),
     oth = mine.filter(c => !CHR[c].gen);
-  /* Stufe anheben: geschenkt sofort, bezahlt je Stufe ein Rohstoff, solange welche da sind */
-  const raise = (ch, to) => {
-    while (ch.lv < to) {
-      if (pay) {
-        const q = aiPay(ai, [], 1);
-        if (q < 0) break;
-        ch.q = Math.min(10, ch.q + q);
-      }
-      ch.lv++;
-    }
-  };
   let g = ai.chr.find(ch => realGen(ch.c));
   if (want && !g) {
-    const q = pay ? aiPay(ai, CHR[gc].need, 0) : Math.min(6, r >> 1);
-    if (q >= 0) ai.chr.push((g = { id: S.uid++, c: gc, lv: pay ? 1 : want, q }));
+    const q = pay ? aiPay(ai, CHR[gc].need, 0) : gq;
+    if (q >= 0) ai.chr.push((g = { id: S.uid++, c: gc, lv: CHLV, q }));
   }
-  if (g) raise(g, want);
   /* Feldhauptmann: bis ein General angeworben ist, führt er kostenlos (wie beim Spieler) */
   if (g) ai.chr = ai.chr.filter(ch => !CHR[ch.c].free);
   else ensureGen(ai.chr, [], ai.fac, () => S.uid++);
   for (let n = 0; n < 4 && ai.chr.filter(ch => !CHR[ch.c].gen).length < Math.floor(r / 3); n++) {
     const c = pay ? oth.find(c => ai.chr.every(ch => ch.c !== c) && CHR[c].need.every(k => ai.stash.some(st => st.k === k))) : oth[rnd(oth.length)];
     if (!c) break;
-    const q = pay ? aiPay(ai, CHR[c].need, 0) : 0;
+    const q = pay ? aiPay(ai, CHR[c].need, 0) : gq;
     if (q < 0) break;
-    ai.chr.push({ id: S.uid++, c, lv: 1, q });
+    ai.chr.push({ id: S.uid++, c, lv: CHLV, q });
   }
-  ai.chr.forEach(ch => {
-    if (!CHR[ch.c].gen) raise(ch, Math.min(3, Math.max(ch.lv, 1 + Math.floor(r / 6))));
-  });
 }
 function aiBuild(ai, r) {
   const c = cap(),

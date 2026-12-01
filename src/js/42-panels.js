@@ -180,7 +180,7 @@ function fieldBar() {
       `<button class="fchip${f ? ' onf' : ''}${S.selU.includes(u.uid) ? ' sel' : ''}" data-a="unit" data-v="${u.uid}" data-drag="${u.uid}"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><small>${uname(u.t, u.el)}${u.s > 1 ? ' ' + '★'.repeat(u.s) : ''}<em>${isSingle(u.t) ? 'Einzelkämpfer' : curTroops(u) + ' Mann'}${u.ch ? ' · ' + CHR[u.ch.c].n : ''}</em></small></button>`,
     cx = ch => {
       const h = chHost(ch);
-      return `<button class="fchip ch${S.selC === ch.id ? ' sel' : ''}" data-a="chsel" data-v="${ch.id}" data-dragc="${ch.id}"><span class="ti">${chSVG(ch.c)}</span><small>${CHR[ch.c].n} ${ch.lv}<em>${h ? U[h.t].n : 'frei'}${eqList(ch).length ? ' · ' + eqList(ch).map(([sl]) => SLI[sl]).join('') : ''}</em></small></button>`;
+      return `<button class="fchip ch${S.selC === ch.id ? ' sel' : ''}" data-a="chsel" data-v="${ch.id}" data-dragc="${ch.id}"><span class="ti">${chSVG(ch.c)}</span><small>${CHR[ch.c].n}<em>${h ? U[h.t].n : 'frei'}${eqList(ch).length ? ' · ' + eqList(ch).map(([sl]) => SLI[sl]).join('') : ''}</em></small></button>`;
     },
     ix = ([st, i]) =>
       `<button class="fchip it${S.selS.length === 1 && S.selS[0] === i ? ' sel' : ''}" data-a="fitem" data-v="${i}" data-dragi="${i}"><span class="ti">${itemSVG(st)}</span><small>${RELI[st.r].n}</small></button>`,
@@ -305,7 +305,7 @@ function ordUI(u) {
     F = FM[k];
   const h = F ? `<span class="olab">Formation:</span><span class="ofm">${F.ic ? ico(F.ic) : ''}${F.n}</span>` : '';
   const lead = u.ch
-    ? `Geführt von ${CHR[u.ch.c].n} (${RKN[CHR[u.ch.c].rk]}, Stufe ${u.ch.lv}) – immer in Befehlsweite.`
+    ? `Geführt von ${CHR[u.ch.c].n} (${RKN[CHR[u.ch.c].rk]}) – immer in Befehlsweite.`
     : 'Folgt dem Plan des Generals, wenn es in Befehlsweite steht – sonst handelt es selbst.';
   return { h, d: `${F && k !== 'line' ? F.n + ': ' + F.d + ' ' : ''}${lead}` };
 }
@@ -318,19 +318,7 @@ function chPanel() {
   const card = ch => {
     const C = CHR[ch.c],
       h = chHost(ch);
-    return `<div class="offu${S.selC === ch.id ? ' on' : ''}"><span class="ti">${chSVG(ch.c)}</span><div><strong>${C.n}</strong> <span class="tag">${C.free ? 'General · kostenlos' : `${RKN[C.rk]} · Stufe ${ch.lv}`}</span><details class="chd"><summary>Wirkung & Befehlsradius</summary>${chExplain(ch.c, ch.lv)}</details>${eqList(ch).length ? `<p>Trägt ${eqList(ch).map(([sl, r]) => SLI[sl] + ' ' + RELI[r].n).join(', ')}.</p>` : ''}<p class="hint2">Kämpft im Regiment mit: ${champOf(ch).hp} LP, Angriff ${champOf(ch).atk}.</p><p class="hint2">${h ? `Führt: <b>${U[h.t].n}</b>` : 'Im Stab – beim Aufstellen einem Regiment zuweisen'}</p><div class="cbt">${
-      ch.lv < 3 && !C.free
-        ? (() => {
-            const pi = stOne ? sel[0] : promoPick(),
-              pk = pi != null ? S.stash[pi] : null;
-            return btn(
-              'promote',
-              `Befördern → Stufe ${ch.lv + 1}${pk ? ` · zahlt 1 ${FAMN[pk.k]}` : ' · kein freier Rohstoff'}`,
-              !pk
-            ).replace('data-a="promote"', `data-a="promote" data-v="${ch.id}"`);
-          })()
-        : ''
-    }${relOne && !C.free ? btn('equipC', `Tragen: ${RELI[one.r].n}`).replace('data-a="equipC"', `data-a="equipC" data-v="${ch.id}"`) : ''}</div></div></div>`;
+    return `<div class="offu${S.selC === ch.id ? ' on' : ''}"><span class="ti">${chSVG(ch.c)}</span><div><strong>${C.n}</strong> <span class="tag">${C.free ? 'General · kostenlos' : `${RKN[C.rk]}${ch.q ? ` · Güte ${ch.q}` : ''}`}</span><details class="chd"><summary>Wirkung & Befehlsradius</summary>${chExplain(ch.c, ch.q)}</details>${eqList(ch).length ? `<p>Trägt ${eqList(ch).map(([sl, r]) => SLI[sl] + ' ' + RELI[r].n).join(', ')}.</p>` : ''}<p class="hint2">Kämpft im Regiment mit: ${champOf(ch).hp} LP, Angriff ${champOf(ch).atk}.</p><p class="hint2">${h ? `Führt: <b>${U[h.t].n}</b>` : 'Im Stab – beim Aufstellen einem Regiment zuweisen'}</p><div class="cbt">${relOne && !C.free ? btn('equipC', `Tragen: ${RELI[one.r].n}`).replace('data-a="equipC"', `data-a="equipC" data-v="${ch.id}"`) : ''}</div></div></div>`;
   };
   return (
     `<h2>Charaktere</h2><p class="hint2 one">Schließen sich einem Regiment an (Werte, Fähigkeit, Befehlsradius). Ein Tipp wirbt an oder befördert; jede höhere Stufe kostet einen Rohstoff mehr und vergrößert den Befehlsradius.</p>` +
@@ -340,7 +328,7 @@ function chPanel() {
 }
 const urow = (u, click) => {
   const T = U[u.t];
-  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n} ${u.ch.lv}</span>` : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${insTxt(u)}</span></${click ? 'button' : 'div'}>`;
+  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n}</span>` : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${insTxt(u)}</span></${click ? 'button' : 'div'}>`;
 };
 function propBox(t, u, rest) {
   const P = U[t],
@@ -420,7 +408,7 @@ function selCard(u, side) {
       !side && !isK(u) && S.phase === 'build'
         ? `<div class="uos">${ordUI(u).h}<small>${ordUI(u).d}</small></div>`
         : '';
-  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${statBlock(u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}, Stufe ${u.ch.lv}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}${insTxt(u)}
+  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${statBlock(u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}${insTxt(u)}
 </div><div class="full">${ob}${side ? '' : cmbHint(u)}${ABS ? '' : `<p>${isK(u) ? 'Steht still.' : 'Bewegt sich frei mit seinem Tempo, sucht Furten, wenn das Wasser zu tief ist, und greift an, was in Reichweite kommt.'}${T.rng ? ' Weicht Nahkämpfern aus, solange er nachlädt.' : ''}${T.heal ? ` Heilt Verbündete im Umkreis von ${(T.hr || 2) * 10}.` : ''}</p>`}</div></div>`;
 }
 /* Pick-Erklärung: alle Einheiten, Wesen, Charaktere und Gegenstände, die dieser Stein ermöglicht – ✓ = Partner liegt schon im Lager */
@@ -777,7 +765,7 @@ function renderActs(b, su) {
     ot = b
       .filter(x => !nv.includes(x))
       .map(x =>
-        /data-a="(build|enchA|equipA|mergeA|combineA|recruit|promote|equipC)"/.test(x)
+        /data-a="(build|enchA|equipA|mergeA|combineA|recruit|equipC)"/.test(x)
           ? x.replace('class="btn ', 'class="btn pri ')
           : x
       );
@@ -1083,13 +1071,14 @@ function rankHTML() {
 }
 
 /* Anwerben: oben, was mit deinen Rohstoffen jetzt geht; darunter, was noch fehlt.
-   Ein Tipp auf „Stufe n“ wählt die passenden Steine selbst. */
+   Ein Tipp auf „Anwerben“ wählt die passenden Steine (beste Güte) selbst. */
 function chRecruitList(sel) {
   const has = k => S.stash.filter(s => s.type === 'st' && s.k === k).length,
     L = Object.entries(CHR)
       .filter(([, C]) => C.fac === S.fac && !C.free)
       .map(([c, C]) => {
-        const can = [1, 2, 3].filter(lv => chAuto(c, lv)),
+        const auto = chAuto(c),
+          can = auto ? [1] : [],
           need = C.need.reduce((m, k) => ((m[k] = (m[k] || 0) + 1), m), {}),
           chips = Object.entries(need)
             .map(([k, n]) => {
@@ -1098,24 +1087,17 @@ function chRecruitList(sel) {
             })
             .join(''),
           k = chCheck(c, sel),
-          btns = can.length
-            ? can
-                .map(lv =>
-                  btn(
-                    'recruit',
-                    `Stufe ${lv} anwerben<small>zahlt ${chAuto(c, lv)
-                      .map(i => FAMN[S.stash[i].k])
-                      .join(
-                        ' + '
-                      )} · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (lv - 1)}${C.gen ? ` · Strategien bis Stufe ${lv}` : ''}</small>`,
-                    false,
-                    lv === 1 ? 'pri' : ''
-                  ).replace('data-a="recruit"', `data-a="recruit" data-v="${c}|${lv}"`)
-                )
-                .join('')
+          aq = auto ? auto.reduce((a, i) => a + stQ(S.stash[i]), 0) - auto.length : 0,
+          btns = auto
+            ? btn(
+                'recruit',
+                `Anwerben<small>zahlt ${auto.map(i => stName(S.stash[i])).join(' + ')}${aq ? ` · Güte ${aq}` : ''} · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (CHLV - 1)}</small>`,
+                false,
+                'pri'
+              ).replace('data-a="recruit"', `data-a="recruit" data-v="${c}|auto"`)
             : '',
           manual = k
-            ? btn('recruit', `Mit deiner Auswahl: Stufe ${k.lv}`).replace(
+            ? btn('recruit', `Mit deiner Auswahl${k.q ? ` (Güte ${k.q})` : ''}`).replace(
                 'data-a="recruit"',
                 `data-a="recruit" data-v="${c}"`
               )
@@ -1258,7 +1240,7 @@ function gearPanel() {
       .map(ch => {
         const h = chHost(ch),
           H = champOf(ch);
-        return `<div class="grow2 ch"><div class="grh"><span class="ti">${chSVG(ch.c)}</span><strong>${CHR[ch.c].n} ${ch.lv}</strong><small class="gch">${h ? 'kämpft in ' + U[h.t].n : 'im Stab'} · ${H.hp} LP, Angriff ${H.atk}</small></div><div class="gslots">${SLC.map(sl => slot(ch, sl)).join('')}</div></div>`;
+        return `<div class="grow2 ch"><div class="grh"><span class="ti">${chSVG(ch.c)}</span><strong>${CHR[ch.c].n}</strong><small class="gch">${h ? 'kämpft in ' + U[h.t].n : 'im Stab'} · ${H.hp} LP, Angriff ${H.atk}</small></div><div class="gslots">${SLC.map(sl => slot(ch, sl)).join('')}</div></div>`;
       })
       .join(''),
     grp = [...SLU, ...SLC]

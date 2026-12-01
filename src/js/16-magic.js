@@ -196,7 +196,7 @@ function castSpell(u, us, ev, foesA, foes, al) {
   });
 }
 /* Zauber im Charakter-Text */
-FXN.spell = k => (SPL[k] ? `Zauber ${SPL[k].n}: ${SPL[k].d(1)} (Werte × Stufe)` : '');
+FXN.spell = k => (SPL[k] ? `Zauber ${SPL[k].n}: ${SPL[k].d(CHLV)}` : '');
 
 /* ── Magische Geschosse ─────────────────────────────────────────────────────────────────────── */
 const MAGU = {

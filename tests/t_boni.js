@@ -67,7 +67,7 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
 {click('restart');click('fac','zw');click('autoD');
  const tx=()=>['stats','offP','opts','resP'].map(i=>$(i).innerHTML||'').join(' ');render();
  chk(!/\d+ Gold|Rekruten|Kriegsrat/.test(tx()),'keine Gold-, Rekruten- oder Kriegsratanzeige');
- const gen=Object.keys(CHR).find(c=>CHR[c].fac==='zw'&&CHR[c].gen);S.stash.push({type:'st',k:'s',q:1},{type:'st',k:'e',q:1});recruit(gen+'|1');
+ const gen=Object.keys(CHR).find(c=>CHR[c].fac==='zw'&&CHR[c].gen);S.stash.push(...CHR[gen].need.map(k=>({type:'st',k,q:1})));recruit(gen+'|auto');
  chk(allCh().some(ch=>ch.c===gen),'General nur aus Rohstoffen angeworben');}
 // Dunkelelfen: Beschwörungen nur im eigenen Reiter; Reiter-Zähler
 {click('restart');click('fac','de');click('autoD');const ek=Object.keys(RES).find(k=>RES[k].el);S.stash.push({type:'st',k:ek,q:1},{type:'st',k:ek,q:1},{type:'st',k:ek,q:1},{type:'st',k:'t',q:1},{type:'st',k:'t',q:1});S.step='build';S.btab='units';render();

@@ -170,7 +170,6 @@ document.addEventListener('click', e => {
     },
     fac: () => (S.mp ? mpFac(v) : setFac(v)),
     recruit: () => recruit(v),
-    promote: () => promote(+v),
     chsel: () => chSel(+v),
     detach: () => detach(+v),
     equipC: () => equipC(+v),

@@ -34,8 +34,8 @@ console.log(JSON.stringify(S.tab));
 // Charaktere: automatisch gewählte Steine
 click('restart');click('fac','zw');click('autoD');
 const cc=Object.keys(CHR).find(c=>CHR[c].fac==='zw');S.stash=CHR[cc].need.map(k=>({type:'st',k,q:2})).concat([{type:'st',k:'h',q:1}]);
-chk(chAuto(cc,1)&&chAuto(cc,2)&&!chAuto(cc,3),'Stufe 1 und 2 möglich, 3 nicht');
-click('recruit',cc+'|2');chk(S.chr.some(ch=>ch.c===cc&&ch.lv===2)&&S.stash.length===0,'Anwerben per Tipp: Stufe 2, Steine verbraucht');
+chk(chAuto(cc)&&chAuto(cc).length===2,'Anwerben wählt genau die zwei Rezept-Steine');
+click('recruit',cc+'|auto');chk(S.chr.some(ch=>ch.c===cc&&chLv(ch)===CHLV&&ch.q===2)&&S.stash.length===1,'Anwerben per Tipp: volle Stufe, Güte 2 aus zwei Steinen der Güte 2, nur die Rezept-Steine verbraucht');
 
 // Zurückgehaltene Module (build.json): ihre Zeilen stehen nur in der Änderungsliste, wenn das Modul geladen ist
 {

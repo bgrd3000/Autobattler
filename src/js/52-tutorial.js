@@ -49,7 +49,7 @@ const TUTC = [
         h: 'Seltene Steine',
         el: '#booster',
         t: () =>
-          'Manchmal liegen <b>edle Rohstoffe</b> im Pack – Kristall, Arkan, Kräuter, Silber oder Stein der Güte 4–6, etwa Mithril –, sehr selten ein <b>seltener Element-Stein</b> (Licht, Blitz, Leben …). Greif zu: Nur mit ihnen entstehen in der Alchemie starke Dinge.'
+          'Manchmal liegen <b>edle Rohstoffe</b> im Pack – Steine der Güte 4–6, etwa Mithril oder Damaszener –, sehr selten ein <b>seltener Element-Stein</b> (Licht, Blitz, Leben …). Greif zu: Nur mit ihnen entstehen in der Alchemie starke Dinge.'
       },
       {
         h: 'Einheitenbaum',
@@ -121,7 +121,7 @@ const TUTC = [
         h: 'Charaktere',
         el: '#offP',
         t: () =>
-          'Charaktere wirbst du aus 2–4 Rohstoffen an (keine Element-Steine). Ein Charakter schließt sich einem Regiment an, stärkt es und führt Regimenter in seiner Nähe. Nur mit einem <b>General</b> kannst du deinem Heer eine Strategie geben. Einen einfachen hast du schon: Der kostenlose <b>Feldhauptmann</b> führt dein Heer, bis du einen echten General anwirbst – der bringt dazu Werte, Stufen und Ausrüstungsplätze. Stell Regimenter mit <b>Unteroffizier</b> dicht nebeneinander, dann reicht die Aura des Generals über die ganze Linie.'
+          'Charaktere wirbst du aus genau zwei Rohstoffen an – einer davon ist ein seltenerer wie Stein, Kräuter, Arkan, Kristall oder Silber. Sie kommen gleich voll ausgebildet; bessere Steine machen sie stärker. Ein Charakter schließt sich einem Regiment an, stärkt es und führt Regimenter in seiner Nähe. Nur mit einem <b>General</b> kannst du deinem Heer eine Strategie geben. Einen einfachen hast du schon: Der kostenlose <b>Feldhauptmann</b> führt dein Heer, bis du einen echten General anwirbst – der bringt dazu Werte, Stufen und Ausrüstungsplätze. Stell Regimenter mit <b>Unteroffizier</b> dicht nebeneinander, dann reicht die Aura des Generals über die ganze Linie.'
       },
       {
         h: 'Der Held kämpft mit',

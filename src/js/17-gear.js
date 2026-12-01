@@ -212,7 +212,8 @@ Object.assign(GRN, {
   s: [...GRN.s, 'Mithril', 'Adamant', 'Orichalkum'],
   t: [...GRN.t, 'Obsidian', 'Runenstein', 'Weltenstein']
 });
-/* Namen für Güte 4–6 der übrigen Rohstoffe (nur Namen: sie kommen nicht edel im Draft und zählen nicht als edle Zutat) */
+/* Namen für Güte 4–6 der übrigen Rohstoffe (kommen seit 1.12. auch edel im Draft; als edle Zutat der Ausrüstungs-Alchemie
+   zählen weiter nur die Steine aus GQ6) */
 Object.assign(GRN, {
   e: [...GRN.e, 'Damaszener', 'Meteoreisen', 'Götterstahl'],
   h: [...GRN.h, 'Eisenholz', 'Mondholz', 'Weltenesche'],
@@ -224,10 +225,10 @@ Object.assign(GRN, {
 });
 /* Name je Güte (stName in 10-resources kennt nur 1–3) */
 const stNameQ = st => (!RES[st.k].el && GRN[st.k] && GRN[st.k][stQ(st) - 1]) || stName(st);
-/* im Draft: Kristall, Arkan, Kräuter, Silber und Stein kommen manchmal edel (Güte 4–6), mit den Runden etwas häufiger.
-   Etwa jeder zehnte dieser Steine ist edel – im Schnitt sieht man ungefähr einen je Draft (0.16; vorher fast nie) */
+/* im Draft: jeder Rohstoff kommt manchmal edel (Güte 4–6), mit den Runden etwas häufiger (Florens, 1.12.: alle Steine;
+   vorher nur Kristall, Arkan, Kräuter, Silber und Stein). Etwa jeder zehnte Stein ist edel. */
 function rollQ6(it, r) {
-  if (!it || !GQ6.includes(it.k)) return it;
+  if (!it || !RES[it.k] || RES[it.k].el) return it;
   const y = Math.random(),
     b = Math.min(0.04, r * 0.004);
   if (y < 0.006 + b / 4) it.q = 6;
@@ -631,7 +632,7 @@ function champOf(ch) {
   if (!ch || !CHR[ch.c]) return null;
   const C = CHR[ch.c],
     rk = chRk(ch.c) || 1,
-    lv = ch.lv || 1,
+    lv = chLv(ch),
     A = eqOf(ch).a,
     ast = A && RS[A.r] ? RS[A.r] : {},
     f = A ? rqF(A.q) : 0;

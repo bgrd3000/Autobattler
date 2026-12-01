@@ -29,7 +29,7 @@
   S.units.push(v);
   ok(genOnField() === 0 && genRes(), 'General in der Reserve zählt nicht');
   v.pos = { x: GW / 2 - 10, y: GH - 30 };
-  ok(genOnField() === 2 && !genRes(), 'General auf dem Feld zählt mit Stufe 2');
+  ok(genOnField() === CHLV && !genRes(), 'General auf dem Feld zählt mit voller Stufe');
   const fp = Object.keys(U).find(k => (U[k].meta || []).includes('fort1') && U[k].fac === 'zw');
   if (fp) {
     const w = mk(fp, '');
