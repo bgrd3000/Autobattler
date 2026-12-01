@@ -66,12 +66,50 @@ const eqList = o =>
     .filter(([, e]) => e && RELI[e.r])
     .map(([sl, e]) => [sl, e.r, e.q || 2]);
 const eqHas = (o, id) => eqList(o).some(([, r]) => r === id);
-/* Werte aller Gegenstände (ohne Talisman-Aura und Verbrauchsgüter) */
+/* Gegenstandswerte in Prozent (0.19): Angriff und LP von Waffe, Rüstung und Banner zählen als Anteil der Werte des
+   Regiments, damit ein Gegenstand bei großen und verschmolzenen Regimentern nicht verpufft. Je Punkt des
+   Gegenstands GEARP.atk bzw. GEARP.hp (Anteil), mal Güte (gearQ: Güte 3 = 1, je Stufe ±GEARP.q). Der Kampf
+   rechnet mit dem genauen Angriff (stats().atkF), die Karte zeigt ihn gerundet. Rüstung bleibt in Punkten (gearArm, im Kampf
+   ebenfalls genau: stats().armF), Initiative, Standhaftigkeit und Tempo ebenso.
+   tn, tp, tq: Stärke der Fähigkeiten (trQ). Eingestellt mit tools/gear-tune.js (Ziel und Messung: claude/gegenstaende-wirkung.md). */
+const GEARP = { atk: 0.07, hp: 0.012, q: 0.33, arm: 0.6, aq: 0.25, tn: 2, tp: 1.6, tq: 0.25 },
+  GEARPK = ['atk', 'hp'],
+  gearQ = q => Math.max(0.4, 1 + GEARP.q * ((q || 2) - 3)),
+  /* Rüstungspunkte der Regiments-Ausrüstung: Grundfaktor GEARP.arm, je Gütestufe ±GEARP.aq (genauer Wert) */
+  gearArm = (v, q) => v * GEARP.arm * Math.max(0.4, 1 + GEARP.aq * ((q || 2) - 3)),
+  gearPctOn = sl => sl === 'w' || sl === 'r' || sl === 'b';
+/* Anteile eines Gegenstands: { atk, hp } als Bruchteil der Regimentswerte */
+function gearPct(r, q) {
+  const st = RS[r] || {},
+    f = gearQ(q);
+  return { atk: (st.atk || 0) * GEARP.atk * f, hp: (st.hp || 0) * GEARP.hp * f };
+}
+/* Summe der Anteile aller Gegenstände eines Regiments */
+function eqPct(o) {
+  const p = { atk: 0, hp: 0 };
+  for (const [sl, r, q] of eqList(o)) {
+    if (!gearPctOn(sl)) continue;
+    const g = gearPct(r, q);
+    p.atk += g.atk;
+    p.hp += g.hp;
+  }
+  return p;
+}
+/* Feste Werte aller Gegenstände (ohne Talisman-Aura und Verbrauchsgüter); Angriff und LP von Regiments-Ausrüstung
+   stehen in eqPct */
 function eqStats(o) {
   const st = {};
   for (const [sl, r, q] of eqList(o)) {
     if (sl === 'c' || sl === 't') continue;
-    for (const k in RS[r] || {}) st[k] = (st[k] || 0) + Math.round(RS[r][k] * rqF(q));
+    for (const k in RS[r] || {}) {
+      if (gearPctOn(sl) && GEARPK.includes(k)) continue;
+      st[k] = (st[k] || 0) + (k === 'arm' && gearPctOn(sl) ? gearArm(RS[r][k], q) : Math.round(RS[r][k] * rqF(q)));
+    }
+  }
+  /* Rüstung: genauer Wert für den Kampf (armF), gerundet für die Karte */
+  if (st.arm) {
+    st.armF = st.arm;
+    st.arm = Math.round(st.arm);
   }
   return st;
 }
@@ -141,9 +179,13 @@ function relDescQ(r, q) {
     return USEN[R.use.k](R.use.k === 'heal' ? Math.min(90, v) : R.use.k === 'haste' ? Math.min(150, v) : v);
   }
   const f = rqF(q),
-    st = {};
-  for (const k in RS[r] || {}) st[k] = Math.round(RS[r][k] * f);
-  const s = [stTxt(st), ...Object.entries(trQ(R.tr, q)).map(([t, v]) => (TRC[t] ? TRC[t](v) : ''))].filter(Boolean).join(' · ');
+    st = {},
+    pc = gearPctOn(slotOf(r)),
+    P = pc ? gearPct(r, q) : null;
+  for (const k in RS[r] || {}) if (!(pc && GEARPK.includes(k))) st[k] = pc && k === 'arm' ? Math.round(gearArm(RS[r][k], q) * 10) / 10 : Math.round(RS[r][k] * f);
+  const pt = v => `${v < 0 ? '−' : '+'}${Math.abs(Math.round(v * 100))} %`,
+    ps = pc ? [P.atk ? `${pt(P.atk)} Angriff` : '', P.hp ? `${pt(P.hp)} LP` : ''].filter(Boolean).join(', ') : '';
+  const s = [ps, stTxt(st), ...Object.entries(trQ(R.tr, q)).map(([t, v]) => (TRC[t] ? TRC[t](v) : ''))].filter(Boolean).join(' · ');
   if (slotOf(r) === 't') return 'Aura im Umkreis von 12: ' + s;
   /* Rüstung: wie das Regiment auf der Karte aussieht */
   const M = R.mat && MAT[R.mat];
@@ -212,20 +254,19 @@ const alcVal = st =>
 const alcQ = stones => Math.max(2, Math.min(6, 1 + stones.reduce((a, st) => a + alcVal(st), 0)));
 /* Fähigkeiten, deren Zahl mit der Güte wächst (der Rest sind Schalter) */
 const TRQ = { rg: 1, hunt: 1, haste: 1, echo: 1, crit: 1, mend: 1, deathB: 1, storm: 1, plague: 1, crush: 1, dodge: 1, aura: 1, ward: 1 };
-/* Fähigkeiten von Gegenständen sind stärker als angeborene (0.19): Zahlen ×ITB, Anteile ×ITBP, je mit Obergrenze TRCAP */
-const ITB = 2,
-  ITBP = 1.6,
-  TRCAP = { dodge: 0.45, echo: 0.5, crit: 0.5, haste: 0.6 };
+/* Fähigkeiten von Gegenständen sind stärker als angeborene (0.19): Zahlen ×GEARP.tn, Anteile ×GEARP.tp, je Gütestufe
+   ±GEARP.tq (Güte 3 = 1), je mit Obergrenze TRCAP */
+const TRCAP = { dodge: 0.45, echo: 0.5, crit: 0.5, haste: 0.6 };
 function trQ(tr, q) {
-  const f = rqF(q),
+  const f = Math.min(2.5, Math.max(0.4, 1 + GEARP.tq * ((q || 2) - 3))),
     o = {};
   for (const t in tr || {}) {
     const v = tr[t];
     o[t] = !TRQ[t]
       ? v
       : v < 1
-        ? Math.min(TRCAP[t] || 0.6, Math.round(v * ITBP * f * 20) / 20)
-        : Math.max(1, Math.round(v * ITB * f));
+        ? Math.min(TRCAP[t] || 0.6, Math.round(v * GEARP.tp * f * 20) / 20)
+        : Math.max(1, Math.round(v * GEARP.tn * f));
   }
   return o;
 }

@@ -13,6 +13,7 @@ const CHANGES = [
       'Fußvolk hält die Front: Linie, schweres Fußvolk, Speere und Horden schwenken nicht mehr einzeln auf schräge Ziele, sondern rücken ausgerichtet vor und ziehen seitwärts nach. Stehende Regimenter richten sich wieder zum Feind aus',
       'Die KI stellt immer als Schlachtreihe auf: Fußvolk vorn, Reiterei an den Flügeln, Schützen dahinter. Ihre Strategie zeigt sich im Vorgehen',
       'Die Schlachtreihe beim Aufstellen stellt Reiterei an die Flügel statt zwischen das Fußvolk; überstehende Flügel umfassen erst, wenn der Gegner gebunden ist',
+      'Gegenstände wachsen mit dem Regiment: Angriff und LP von Waffe, Rüstung und Banner zählen jetzt in Prozent statt als feste Punkte – sie verpuffen bei großen und verschmolzenen Regimentern nicht mehr. Die Güte zählt stärker; volle gewöhnliche Ausrüstung ist etwa +40 % LP wert, legendäre etwa einen Stern',
       'Füttern entfällt: Rohstoffe werden nur noch zum Bauen, Veredeln und für Ausrüstung gebraucht. Einheiten aus laufenden Feldzügen behalten ihre gefütterten Boni',
       'Figuren nach Völkern: Zwerge klein und breit mit mächtigen Bärten, Orks groß mit Topfhelm und Wappenrock, Dunkelelfen schlank mit Kapuze, Dornen-Schultern und gebogenen Klingen, Hochelfen mit Federhut und Degen, Barbaren mit Fellumhang, Zöpfen und Hörnerhelm',
       'Eigene Figuren für Minotauren, Kriegslöwen und gepanzerte Kriegskeiler; Hellebardiere tragen Hellebarden, Axtwerfer Wurfäxte; Greifenreiter reiten echte Greife, so groß wie Pegasi',
