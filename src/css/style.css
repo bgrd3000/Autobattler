@@ -6128,3 +6128,10 @@ body[data-bt='units'] #opts .opt {
   overflow-wrap: anywhere;
   line-height: 1.1;
 }
+
+/* Messzeile im Test-Build: mit den Abschnitten (Schritt, Umgebung, Bühne) umbrechen statt aus dem Feld zu laufen */
+#perfN {
+  right: 4px;
+  line-height: 1.2;
+  white-space: normal;
+}

@@ -802,11 +802,9 @@ function paint(R, key) {
     mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t],
     /* Bildhöhe der Hügel: echte Höhe mit Ausbuchtungen und Graten, damit sie nicht als Kreise erscheinen */
     hv = (X, Y, h0) => h0 + (fbm(X * 0.55 + 5, Y * 0.55 + 2) - 0.5) * 0.14 * Math.min(1, h0 * 2.2);
-  const TI = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => {
-    const A = new Float32Array(GW * GH);
-    for (let j = 0; j < GW * GH; j++) A[j] = R.ter[j] === k && R.dep[j] < 0.15 ? 1 : 0;
-    return A;
-  });
+  /* Geländeart je Feld (1–9), 0 = Ebene oder unter Wasser */
+  const TK = new Uint8Array(GW * GH);
+  for (let j = 0; j < GW * GH; j++) TK[j] = R.ter[j] >= 1 && R.ter[j] <= 9 && R.dep[j] < 0.15 ? R.ter[j] : 0;
   for (let py = Y0; py < Y1; py++)
     for (let px = X0; px < X1; px++) {
       const x = (px + 0.5) / PX,
@@ -821,11 +819,33 @@ function paint(R, key) {
         sl = smp(R.hgt, x - 1.2, y - 1.2) - smp(R.hgt, x + 1.2, y + 1.2) + (hh > 0.25 ? (hv(x - 1, y - 1, smp(R.hgt, x - 1, y - 1)) - hv(x + 1, y + 1, smp(R.hgt, x + 1, y + 1))) * 0.35 * Math.min(1, (hh - 0.25) * 4) : 0);
       let t = 0,
         tw = 0.5;
-      for (let k = 1; k < 10; k++) {
-        const v = smp(TI[k], jx, jy);
-        if (v > tw) {
-          tw = v;
-          t = k;
+      /* Geländeart: die Art, deren Anteil an den vier umliegenden Feldern über der Hälfte liegt. Früher wurden dafür
+         neun Masken einzeln abgetastet; gerechnet wird dasselbe, nur für die höchstens vier Arten, die dort vorkommen. */
+      {
+        const sx = Math.max(0, Math.min(GW - 1.001, jx - 0.5)),
+          sy = Math.max(0, Math.min(GH - 1.001, jy - 0.5)),
+          xi = Math.floor(sx),
+          yi = Math.floor(sy),
+          fx = sx - xi,
+          fy = sy - yi,
+          i0 = yi * GW + xi,
+          j0 = Math.min(GW * GH - 1, i0 + GW),
+          ka = TK[i0],
+          kb = TK[i0 + 1],
+          kc = TK[j0],
+          kd = TK[j0 + 1];
+        if (ka | kb | kc | kd) {
+          const tryK = k => {
+            const v = ((ka === k ? 1 : 0) * (1 - fx) + (kb === k ? 1 : 0) * fx) * (1 - fy) + ((kc === k ? 1 : 0) * (1 - fx) + (kd === k ? 1 : 0) * fx) * fy;
+            if (v > tw || (v === tw && t && k < t)) {
+              tw = v;
+              t = k;
+            }
+          };
+          if (ka) tryK(ka);
+          if (kb && kb !== ka) tryK(kb);
+          if (kc && kc !== ka && kc !== kb) tryK(kc);
+          if (kd && kd !== ka && kd !== kb && kd !== kc) tryK(kd);
         }
       }
       let c = mixc(BI.g[0], BI.g[1], n);
@@ -1329,15 +1349,32 @@ function paintDetail(g, R, PX) {
       const h0 = (A[k] * (1 - fx) + A[k + 1] * fx) * (1 - fy) + (A[k + GW] * (1 - fx) + A[k + GW + 1] * fx) * fy;
       return h0 + (fbm(x * 0.55 + 5, y * 0.55 + 2) - 0.5) * 0.14 * Math.min(1, h0 * 2.2);
     },
+    /* die acht Richtungen von near(), einmal ausgerechnet */
+    NEAR8 = [0, 1, 2, 3, 4, 5, 6, 7].map(k => [Math.cos((k * Math.PI) / 4) * 2.6, Math.sin((k * Math.PI) / 4) * 2.6]),
+    /* H(x, y) > 0.45, aber ohne das Rauschen zu rechnen, wo es nichts entscheidet: Es verschiebt die Höhe um höchstens
+       ±0,07 – nur im schmalen Band um die Schwelle wird wirklich gerechnet (gleiches Ergebnis, viel weniger Arbeit) */
+    Hgt = (x, y) => {
+      const x1 = Math.max(0, Math.min(GW - 1.001, x - 0.5)),
+        y1 = Math.max(0, Math.min(GH - 1.001, y - 0.5)),
+        xi = x1 | 0,
+        yi = y1 | 0,
+        fx = x1 - xi,
+        fy = y1 - yi,
+        k = yi * GW + xi,
+        A = R.hgt,
+        h0 = (A[k] * (1 - fx) + A[k + 1] * fx) * (1 - fy) + (A[k + GW] * (1 - fx) + A[k + GW + 1] * fx) * fy;
+      if (h0 < 0.379) return false;
+      if (h0 > 0.521) return true;
+      return H(x, y) > 0.45;
+    },
     /* liegt ein Geländestück (Wald, Wasser, Hügel, Hecke, Dorf …) in der Nähe? */
     near = (x, y) => {
       for (let k = 0; k < 8; k++) {
-        const a = (k * Math.PI) / 4,
-          px = x + Math.cos(a) * 2.6,
-          py = y + Math.sin(a) * 2.6;
+        const px = x + NEAR8[k][0],
+          py = y + NEAR8[k][1];
         if (px < 0 || py < 0 || px >= GW || py >= GH) continue;
         const q = ci(px, py);
-        if (R.ter[q] !== TC.plain || R.dep[q] > 0.1 || H(px, py) > 0.45) return true;
+        if (R.ter[q] !== TC.plain || R.dep[q] > 0.1 || Hgt(px, py)) return true;
       }
       return false;
     },

@@ -59,6 +59,47 @@ function perfShow() {
     PERF.el.id = 'perfN';
     bd.appendChild(PERF.el);
   }
-  PERF.el.textContent = `${PERF.ema.toFixed(0)} ms · max ${PERF.worst.toFixed(0)} · Stufe ${PERF.lv}`;
+  PERF.el.textContent = `${PERF.ema.toFixed(0)} ms · max ${PERF.worst.toFixed(0)} · Stufe ${PERF.lv}` + perfSecTxt();
 }
 hookOn('gfxReady', () => GFX.app.ticker.add(perfTick));
+
+/* Test-Build: Wohin geht die Zeit auf diesem Gerät? Drei Abschnitte werden mit der Uhr gemessen und in der kleinen
+   Zeile am Spielfeld gezeigt (Mittel/längster Lauf in ms, dahinter Läufe je Sekunde):
+     Schritt  – ein Schritt der Schlacht (renderTick: Feld, Seitenlisten, Statuszeile)
+     Umgebung – ein Bild der lebendigen Karte samt Übergabe der beiden Leinwände an die Grafikkarte
+     Bühne    – ein Bild der Grafik-Engine (Aufbereiten und Absenden; die Arbeit der Grafikkarte selbst steckt nicht drin)
+   Bleibt die Summe weit unter der Bildzeit, wartet das Gerät auf die Grafikkarte. Neuer Abschnitt: perfWrap(). */
+const PSEC = {};
+function perfWrap(name, f) {
+  const P = (PSEC[name] = { sum: 0, n: 0, max: 0, t0: 0 });
+  return function (...a) {
+    const t = performance.now();
+    try {
+      return f.apply(this, a);
+    } finally {
+      const d = performance.now() - t;
+      if (typeof S !== 'undefined' && S && S.phase === 'battle') {
+        if (!P.n) P.t0 = t;
+        P.sum += d;
+        P.n++;
+        if (d > P.max) P.max = d;
+      }
+    }
+  };
+}
+function perfSecTxt() {
+  const now = performance.now(),
+    L = Object.entries(PSEC)
+      .filter(([, P]) => P.n)
+      .map(([k, P]) => `${k} ${(P.sum / P.n).toFixed(1)}/${P.max.toFixed(0)} ×${(P.n / Math.max(0.5, (now - P.t0) / 1000)).toFixed(0)}`);
+  return L.length ? ' · ' + L.join(' · ') : '';
+}
+if (TESTB)
+  hookOn('gfxReady', () => {
+    if (typeof renderTick === 'function') renderTick = perfWrap('Schritt', renderTick);
+    if (typeof lifeFrame === 'function') lifeFrame = perfWrap('Umgebung', lifeFrame);
+    const r = GFX.app.renderer;
+    r.render = perfWrap('Bühne', r.render);
+    /* je Schlacht neu zählen */
+    hookOn('battle', () => Object.values(PSEC).forEach(P => Object.assign(P, { sum: 0, n: 0, max: 0 })));
+  });
