@@ -7695,8 +7695,9 @@ const setHTML = (el, h) => {
   }
 };
 
-/* Autobattler · Kampfwerte (automatisch erzeugt von apply.py / fix.py – nicht von Hand ändern) */
-/*TUNE*/const HPT={"bPL":37,"bAX":34,"bSH":49,"bSW":14,"bRE":19,"bHU":27,"bBA":36,"bSC":18,"bSS":18,"bFT":21,"bGR":24,"bHG":31,"bRB":21,"bHR":29,"bMW":43,"bPB":30,"bFW":17,"bST":43,"bKX":19,"bAP":26,"ePE":14,"eMY":24,"eHO":38,"eSK":23,"eTO":10,"eHI":19,"eHT":33,"eSW":36,"eOR":17,"eAK":54,"eSP":18,"eSI":15,"eFS":14,"eON":10,"eSF":23,"eTW":40,"eKN":16,"eSN":27,"eGM":13,"eAG":32,"zDA":29,"zHB":39,"zRA":12,"zFL":17,"zRW":17,"zKA":8,"zTB":13,"zPR":32,"zLR":22,"zMO":22,"zTK":38,"zGD":32,"zGM":41,"zJS":12,"zKB":9,"zAL":21,"zGB":18,"zTI":30,"zSN":28,"zKR":12,"bWU":50,"bSM":53,"bPH":40,"bHZ":48,"bBE":40,"bFR":20,"bAR":60,"bKH":49,"ePH":41,"eSC":49,"eKS":10,"eKT":35,"ePG":30,"eHK":59,"eSS":61,"eAR":53,"zPS":32,"zDW":6,"zFB":11,"zDR":24,"zTM":45,"zES":58,"zER":36,"zDG":50,"bGH":62,"bBK":78,"bAG":57,"bBS":35,"bKW":88,"eUP":46,"eGG":45,"eTR":87,"eSV":39,"eSG":35,"eHA":46,"zJG":84,"zHD":42,"zKK":33,"zWF":90,"zSR":42,"SAL":17,"FEL":26,"PHX":27,"KOB":18,"EGO":33,"WYR":35,"IRL":12,"SGE":9,"DVO":29,"FLS":18,"WHU":26,"BGI":44,"NGE":13,"KUG":15,"LGO":27,"HWO":33,"MAM":29,"MGO":46,"oPA":59,"oHH":41,"oEW":67,"hKA":47,"hKU":45,"oRO":98,"oHB":95,"hGK":65},ATT={"bPL":2,"bAX":5,"bSH":2,"bSW":2,"bRE":5,"bHU":5,"bBA":5,"bSC":1,"bSS":2,"bFT":3,"bGR":1,"bHG":5,"bRB":2,"bHR":5,"bMW":2,"bPB":6,"bFW":3,"bST":1,"bKX":1,"bAP":2,"ePE":1,"eMY":4,"eHO":2,"eSK":6,"eTO":1,"eHI":5,"eHT":7,"eSW":5,"eOR":1,"eAK":1,"eSP":2,"eSI":1,"eFS":4,"eON":3,"eSF":2,"eTW":2,"eKN":1,"eSN":5,"eGM":2,"eAG":5,"zDA":4,"zHB":4,"zRA":1,"zFL":5,"zRW":2,"zKA":3,"zTB":2,"zPR":7,"zLR":5,"zMO":2,"zTK":2,"zGD":5,"zGM":1,"zJS":2,"zKB":3,"zAL":1,"zGB":2,"zTI":5,"zSN":2,"zKR":2,"bWU":5,"bSM":6,"bPH":4,"bHZ":7,"bBE":7,"bFR":4,"bAR":2,"bKH":6,"ePH":5,"eSC":8,"eKS":4,"eKT":7,"ePG":2,"eHK":2,"eSS":2,"eAR":8,"zPS":3,"zDW":3,"zFB":5,"zDR":6,"zTM":5,"zES":4,"zER":8,"zDG":6,"bGH":6,"bBK":9,"bAG":10,"bBS":9,"bKW":11,"eUP":8,"eGG":8,"eTR":7,"eSV":5,"eSG":7,"eHA":3,"zJG":11,"zHD":7,"zKK":5,"zWF":5,"zSR":8,"SAL":4,"FEL":5,"PHX":7,"KOB":4,"EGO":4,"WYR":8,"IRL":4,"SGE":1,"DVO":7,"FLS":3,"WHU":4,"BGI":7,"NGE":4,"KUG":15,"LGO":5,"HWO":1,"MAM":6,"MGO":4,"oPA":8,"oHH":4,"oEW":7,"hKA":5,"hKU":9,"oRO":10,"oHB":7,"hGK":7},HLT={"bSC":5,"bKX":4,"bAP":4,"eOR":4,"eSN":2,"zMO":3,"zAL":4,"zSN":3,"bAR":6,"eHK":5,"zTM":3,"bAG":3,"eGG":3,"eTR":5,"eSV":3,"zWF":3},EFT={},MULT=[0,1,1.748,2.795];/*END*/
+/* Autobattler · Kampfwerte je Einheit: HPT (LP vor der Mannstärke-Rechnung), ATT (Angriff), HLT (Heilung), MULT (Sterne) – von Hand gepflegt.
+   Der frühere Volksstein-Zuschlag (+10 % LP, +1 Angriff) ist seit 0.19 hier eingerechnet. */
+/*TUNE*/const HPT={"bPL":37,"bAX":34,"bSH":49,"bSW":14,"bRE":19,"bHU":30,"bBA":39,"bSC":20,"bSS":18,"bFT":21,"bGR":26,"bHG":31,"bRB":21,"bHR":29,"bMW":43,"bPB":30,"bFW":17,"bST":43,"bKX":19,"bAP":26,"ePE":14,"eMY":24,"eHO":38,"eSK":23,"eTO":10,"eHI":19,"eHT":33,"eSW":36,"eOR":17,"eAK":59,"eSP":18,"eSI":15,"eFS":14,"eON":10,"eSF":23,"eTW":40,"eKN":16,"eSN":27,"eGM":13,"eAG":32,"zDA":32,"zHB":43,"zRA":12,"zFL":17,"zRW":17,"zKA":9,"zTB":13,"zPR":35,"zLR":22,"zMO":22,"zTK":38,"zGD":35,"zGM":41,"zJS":12,"zKB":9,"zAL":21,"zGB":18,"zTI":30,"zSN":28,"zKR":12,"bWU":50,"bSM":53,"bPH":40,"bHZ":53,"bBE":44,"bFR":20,"bAR":66,"bKH":49,"ePH":41,"eSC":49,"eKS":10,"eKT":35,"ePG":33,"eHK":65,"eSS":67,"eAR":53,"zPS":35,"zDW":7,"zFB":12,"zDR":24,"zTM":50,"zES":64,"zER":40,"zDG":55,"bGH":62,"bBK":85,"bAG":63,"bBS":38,"bKW":88,"eUP":46,"eGG":50,"eTR":96,"eSV":43,"eSG":35,"eHA":51,"zJG":92,"zHD":46,"zKK":36,"zWF":99,"zSR":47,"SAL":17,"FEL":26,"PHX":27,"KOB":18,"EGO":33,"WYR":35,"IRL":12,"SGE":9,"DVO":29,"FLS":18,"WHU":26,"BGI":44,"NGE":13,"KUG":15,"LGO":27,"HWO":33,"MAM":29,"MGO":46,"oPA":65,"oHH":41,"oEW":67,"hKA":52,"hKU":50,"oRO":108,"oHB":95,"hGK":72,"oHR":37,"oOR":35,"oKN":22,"hAK":15,"hMU":15,"hPR":22,"hFA":9,"hGR":18,"oLS":55,"oHJ":47,"hFR":28,"hFB":25,"oGS":99,"hSS":74,"hKD":47,"hKR":98},ATT={"bPL":2,"bAX":5,"bSH":2,"bSW":2,"bRE":5,"bHU":6,"bBA":5,"bSC":2,"bSS":2,"bFT":3,"bGR":2,"bHG":5,"bRB":2,"bHR":5,"bMW":2,"bPB":6,"bFW":3,"bST":1,"bKX":1,"bAP":2,"ePE":1,"eMY":4,"eHO":2,"eSK":6,"eTO":1,"eHI":5,"eHT":7,"eSW":5,"eOR":1,"eAK":2,"eSP":2,"eSI":1,"eFS":4,"eON":3,"eSF":2,"eTW":2,"eKN":1,"eSN":5,"eGM":2,"eAG":5,"zDA":5,"zHB":5,"zRA":1,"zFL":5,"zRW":2,"zKA":4,"zTB":2,"zPR":8,"zLR":5,"zMO":2,"zTK":2,"zGD":6,"zGM":1,"zJS":2,"zKB":3,"zAL":1,"zGB":2,"zTI":5,"zSN":2,"zKR":2,"bWU":5,"bSM":6,"bPH":4,"bHZ":8,"bBE":8,"bFR":4,"bAR":3,"bKH":6,"ePH":5,"eSC":8,"eKS":4,"eKT":7,"ePG":3,"eHK":3,"eSS":3,"eAR":8,"zPS":4,"zDW":4,"zFB":6,"zDR":6,"zTM":6,"zES":5,"zER":9,"zDG":7,"bGH":6,"bBK":10,"bAG":11,"bBS":10,"bKW":11,"eUP":8,"eGG":9,"eTR":8,"eSV":6,"eSG":7,"eHA":4,"zJG":12,"zHD":8,"zKK":6,"zWF":6,"zSR":9,"SAL":4,"FEL":5,"PHX":7,"KOB":4,"EGO":4,"WYR":8,"IRL":4,"SGE":1,"DVO":7,"FLS":3,"WHU":4,"BGI":7,"NGE":4,"KUG":15,"LGO":5,"HWO":1,"MAM":6,"MGO":4,"oPA":9,"oHH":4,"oEW":7,"hKA":6,"hKU":10,"oRO":11,"oHB":7,"hGK":8,"oHR":7,"oKN":3,"hAK":4,"hMU":5,"hPR":4,"hGR":4,"oLS":8,"oHJ":7,"hFR":6,"hFB":5,"oGS":10,"hSS":11,"hKD":7,"hKR":9},HLT={"bSC":5,"bKX":4,"bAP":4,"eOR":4,"eSN":2,"zMO":3,"zAL":4,"zSN":3,"bAR":6,"eHK":5,"zTM":3,"bAG":3,"eGG":3,"eTR":5,"eSV":3,"zWF":3},EFT={},MULT=[0,1,1.748,2.795];/*END*/
 
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
 const VERSION = '0.19.0';
@@ -7715,6 +7716,10 @@ const CHANGES = [
       'Die Schlachtreihe beim Aufstellen stellt Reiterei an die Flügel statt zwischen das Fußvolk; überstehende Flügel umfassen erst, wenn der Gegner gebunden ist',
       'Gegenstände wachsen mit dem Regiment: Angriff und LP von Waffe, Rüstung und Banner zählen jetzt in Prozent statt als feste Punkte – sie verpuffen bei großen und verschmolzenen Regimentern nicht mehr. Die Güte zählt stärker; volle gewöhnliche Ausrüstung ist etwa +40 % LP wert, legendäre etwa einen Stern',
       'Füttern entfällt: Rohstoffe werden nur noch zum Bauen, Veredeln und für Ausrüstung gebraucht. Einheiten aus laufenden Feldzügen behalten ihre gefütterten Boni',
+      'Die Linie rückt gemeinsam vor: Marschiert die Linie, gehen auch Regimenter mit Haltebefehl mit (außer bei Fester Stellung und Schiefer Schlachtordnung)',
+      'Fußvolk der Linie bildet keine Marschkolonne mehr, nur weil ein Nachbar im Weg steht; in der Schlachtreihe stehen die Blöcke mit etwas mehr Abstand',
+      'Volksstein-Rest entfernt: Die Werte stehen fest in den Einheiten. Der frühere +1 Angriff wächst jetzt mit den Sternen. Mondjägerinnen heißen jetzt Rabenschützinnen',
+      'Über 40 neue Bilder für Gegenstände (Waffen, Artefakte, Tränke und Schriftrollen)',
       'Figuren nach Völkern: Zwerge klein und breit mit mächtigen Bärten, Orks groß mit Topfhelm und Wappenrock, Dunkelelfen schlank mit Kapuze, Dornen-Schultern und gebogenen Klingen, Hochelfen mit Federhut und Degen, Barbaren mit Fellumhang, Zöpfen und Hörnerhelm',
       'Eigene Figuren für Minotauren, Kriegslöwen und gepanzerte Kriegskeiler; Hellebardiere tragen Hellebarden, Axtwerfer Wurfäxte; Greifenreiter reiten echte Greife, so groß wie Pegasi',
       'Große Karten: Im letzten Drittel des Feldzugs wird auf doppelter Fläche gekämpft, mit sechs eigenen Karten – auch im Mehrspieler',
@@ -8179,10 +8184,6 @@ const FAC = {
     el: 'Element-Steine werden in der Alchemie kombiniert – bei allen Völkern gleich. Heraus kommen Elementarwesen, Charaktere oder Gegenstände; was genau, zeigt erst der Versuch.'
   }
 };
-/* Volksstein (bis 0.12): Einheiten aus diesem Rohstoff bekamen einen Zuschlag. Seit 0.13 steckt er fest in ihren Werten
-   (siehe Ende der Datei); der Rohstoff selbst gibt keinen Bonus mehr. FST bleibt nur für die KI-Vorlieben im Draft. */
-const FST = { ba: 'c', de: 'a', zw: 'e', or: 'o', he: 'p' },
-  FSTB = { hp: 0.1, atk: 1 };
 const FK = Object.keys(FAC);
 const U = {};
 /* Grundeinheiten: [Volk, Kürzel, Name, Rezept, LP, Angriff, Rüstung, Initiative, Wert, Tempo, Klasse, Truppen, Glieder, Symbol, Tross-Vorteil, Fähigkeiten] */
@@ -9194,7 +9195,6 @@ for (const [f, c, n, r, hp, atk, arm, ini, val, spd, cls, tr, rk, sym, meta, x] 
     ...x
   };
   if (r) RECF[f][rkey(r[0], r[1])] = c;
-  U[c].fs = !!r && r.includes(FST[f]);
   if (/^ic-(LK|HU|GE|HE)$/.test(sym) || (x.rng && !x.splash)) U[c].vis = /LK/.test(sym) ? 4 : 3;
 }
 U.bGR.vis = U.eAK.vis = U.zRW.vis = U.zTB.vis = 3;
@@ -9291,8 +9291,7 @@ function derive(list, tier) {
         atk: Math.max(A.atk, B.atk) + 1,
         arm: Math.max(A.arm, B.arm),
         ini: Math.max(A.ini, B.ini),
-        val: A.val + B.val,
-        fs: !!(A.fs || B.fs)
+        val: A.val + B.val
       };
     u.meta = [...new Set([...(A.meta || []), ...(B.meta || [])])];
     for (const k of ['vis', 'rng', 'line', 'thru', 'heal', 'hr', 'fly', 'pike'])
@@ -9320,7 +9319,7 @@ const tune = () => {
     PHX: { atk: 8 },
     bSH: { arm: (U.bSH ? U.bSH.arm : 0) + 1 } /* Schildträger: Schilde schützen */,
     /* Stärken der Völker: Barbaren = Wucht und Bestien */
-    bBA: { atk: 6 } /* Höhlenbären */,
+    bBA: { atk: 7 } /* Höhlenbären */,
     bAX: { atk: 7 } /* Axtkrieger (Formationen 0.11: Barbaren fielen auf 47 %) */,
     /* Messung Nov 2026 (420 Feldzüge je Volk): Barbaren 45 %, Dunkelelfen 48 %, Hochelfen 54 % */
     bHR: { atk: 7 } /* Häuptlingsreiter: meistgenutzte Barbaren-Reiterei, richtete wenig an */,
@@ -9328,7 +9327,7 @@ const tune = () => {
     bMW: { arm: 4 } /* Menhirwächter: Halter, der zu schnell fiel */,
     eMY: { atk: 5 } /* Klingenschar: meistgenutzte Dunkelelfen-Einheit, schwacher Schaden */,
     eTW: { atk: 3 } /* Tempelwächter: Halter mit kaum Schaden */,
-    hFA: { atk: 2 } /* Falkonett: Artillerie, die kaum Schaden nimmt und viel anrichtet */
+    hFA: { atk: 3 } /* Falkonett: Artillerie, die kaum Schaden nimmt und viel anrichtet */
   };
   for (const k in ADJ) if (U[k]) Object.assign(U[k], ADJ[k]);
   for (const k in HLT) if (U[k]) U[k].heal = HLT[k];
@@ -10434,27 +10433,15 @@ const UCUT = ["bHR", "bMW", "bFW", "bST", "bKX", "bAP", "eFS", "eON", "eTW", "eK
     delete U[t];
     delete FMX[t];
   }
-  /* früheren Volksstein-Zuschlag fest einbauen (+10 % LP, +1 Angriff) – erst hier, damit Kombinationen ihn wie bisher einmal bekommen */
-  for (const t in U)
-    if (U[t].fs) {
-      if (U[t].lpm) {
-        /* LP = Mann × LP je Mann bleibt erhalten */
-        U[t].lpm = U[t].lpm * (1 + FSTB.hp);
-        U[t].hp = Math.max(1, Math.round(U[t].tr * U[t].lpm));
-      } else U[t].hp = U[t].hp * (1 + FSTB.hp);
-      /* fester Angriffszuschlag, wächst nicht mit den Sternen (wie bisher) */
-      U[t].atkB = FSTB.atk;
-      delete U[t].fs;
-    }
 })();
 /* Feinabstimmung nach Messung (Nov 2026, KI gegen KI über 100 Feldzüge: Orks 45 %, gepaarter Vergleich +5 Punkte).
-   Steht ganz am Ende, damit die Werte so gelten, wie sie gemessen wurden (nach Mannstärke und Volksstein-Zuschlag);
+   Steht ganz am Ende, damit die Werte so gelten, wie sie gemessen wurden (nach Mannstärke);
    LP je Mann wird mitgezogen. Betrifft nur die genannten Einheiten, nicht ihre Kombinationen. */
 const BALFIX = {
   oBH: { hp: 32, atk: 6 } /* Bluthunde: meistgebaute Ork-Einheit, halb so viel Schaden je Wert wie üblich */,
   oGE: { hp: 32, atk: 5, arm: 1 } /* Geißler: fielen, bevor sie zuschlugen */,
-  oOR: { atk: 7 } /* Ordensritter */,
-  oKR: { hp: 26, atk: 6 } /* Keilerreiter */,
+  oOR: { atk: 8 } /* Ordensritter */,
+  oKR: { hp: 26, atk: 7 } /* Keilerreiter */,
   oSB: { hp: 36, atk: 3 } /* Spießbauern */,
   oHA: { atk: 5 } /* Hauer: Kern der Ork-Linie, schwächer als die Linien der anderen Völker */,
   /* Jäger und Geschütze (gepaarte Messung, je 1000 Schlachten): Schaden je Wert vorher → nachher */
@@ -12280,7 +12267,7 @@ const RARE = {
   },
   eAT: {
     k: 'we',
-    n: 'Mondjägerinnen',
+    n: 'Rabenschützinnen',
     base: 'eTO',
     src: ['eTO', 'ePE', 'eSF'],
     st: { atk: 2 },
@@ -16616,12 +16603,15 @@ function actGoal(A) {
        zwei Takte lang gilt (sonst einen Takt weiter zum alten Ziel); ein stehendes läuft erst los,
        wenn das Ziel zwei Takte lang ruft. So verschwinden kurze Stopps und Anfahrer. */
     goal = resolute(u, goal);
+    /* gemeinsamer Vormarsch (23-lines.js): marschiert die Linie, geht das Regiment mit */
+    if (goal.stay) goal = lineGo(u, foes) || goal;
     u.holdT = goal.stay ? t + 0.6 : 0;
     if (goal.stay) return still(), null;
   } else if (u.ord === 'auto' && !cmdOK(u)) {
     /* ohne Befehl: eigenständig, nur für sich */
     goal = selfGoal(u, foes, foesA) || known();
     if (goal) goal = resolute(u, goal);
+    if (goal && goal.stay) goal = lineGo(u, foes) || goal;
     if (goal && goal.stay) return still(), null;
   } else {
     let pool = foes;
@@ -16747,7 +16737,7 @@ function actColumn(A, goal, dx, dy) {
             (!clearLine(u.cls, u.x, u.y, goal.x, goal.y) && nearWater(u, 16, CL[u.cls].wd * 0.8)))) ||
         /* blockiert (Freund, Turm, Engstelle): schmal werden und vorbeifließen – auch nahe am Feind,
            solange kein Feind direkt dran ist */
-        ((u.blkT || 0) > CTX.t && !u.pin && !foesA.some(o => gapAB(u, o) <= 8));
+        ((u.blkT || 0) > CTX.t && !u.pin && !foesA.some(o => gapAB(u, o) <= 8) && !lineKeep(u));
     u.cw = want ? Math.max(0, u.cw || 0) + DT : Math.min(0, u.cw || 0) - DT;
     let col = !!u.col;
     if (!col && u.cw >= 0.5 + (10 - (u.dis || 5)) * 0.15) col = true;
@@ -17961,6 +17951,7 @@ const taskName = o =>
       oder an einem anderen Glied der Kette stehen. Unteroffizier = angeschlossener Charakter oder fest eingebaut (hasNCO).
    3. Front halten (LINEX): Fußvolk der Linie schwenkt nicht auf schräge Ziele, sondern bleibt ausgerichtet und zieht
       seitwärts nach (lineFace, aus moveU); stehend richtet es sich wieder zur Front oder zum nahen Feind aus (lineRest).
+   4. Gemeinsamer Vormarsch (lineGo, aus actGoal): marschiert die Linie, geht auch das Regiment mit Haltebefehl mit.
    Aufgerufen aus 21-combat.js (actGoal, simSetup, hitAttack, morTest, moveU) und 22-command.js (cohesion). */
 
 const LANE = {
@@ -18057,6 +18048,39 @@ function lineRest(u, foes) {
   }
   turnTo(u, a, true);
 }
+
+/* ---------- Gemeinsamer Vormarsch (Dez 2026, claude/schlachtlinie.md Punkt 3) ----------
+   Rückt die Linie einer Seite vor (mindestens LINEX.goShare des Linien-Fußvolks marschiert), bleibt kein Regiment
+   der Linie stehen, nur weil sein Befehl „halten“ sagt: es geht geradeaus in seiner Spur mit (das Tempo der Linie
+   regelt cohesion in 22-command.js). Ausgenommen: Feste Stellung und Schiefe Schlachtordnung (dort steht ein Teil
+   absichtlich), Leibwachen, Haltebefehl, Regimenter mit Feind in der Nähe (LANE.near). */
+LINEX.go = 1;
+LINEX.goShare = 0.5;
+LINEX.goKeep = ['stellung', 'schief'];
+/* Anteil des marschierenden Linien-Fußvolks einer Seite (einmal je Takt) */
+function lineMoving(us, s) {
+  const K = (CTX.lineMv = CTX.lineMv || {});
+  if (K.t !== CTX.t) {
+    K.t = CTX.t;
+    K[0] = K[1] = null;
+  }
+  if (K[s] != null) return K[s];
+  const L = us.filter(o => o.side === s && o.hp > 0 && !o.flee && laneUnit(o));
+  return (K[s] = L.length ? L.filter(o => o.stl === 0).length / L.length : 0);
+}
+/* Ziel „mitgehen“ statt stehen bleiben, sonst null */
+function lineGo(u, foes) {
+  if (!LINEX.on || !LINEX.go || u.ord !== 'auto' || u.pin || u.flee || !laneUnit(u)) return null;
+  if (CTX.form && LINEX.goKeep.includes(CTX.form[u.side])) return null;
+  if (foes.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= LANE.near)) return null;
+  if (lineMoving(CTX.us || [], u.side) < LINEX.goShare) return null;
+  return { x: u.lx != null ? u.lx : u.x, y: u.side ? GH - 6 : 6, adv: 1 };
+}
+
+/* Linien-Fußvolk bildet keine Marschkolonne, nur weil ein Nachbar im Weg steht (actColumn, 21-combat.js) – es wartet
+   oder zieht seitwärts; Kolonnen bleiben für Wasser, Engstellen und Hindernisse */
+const lineKeep = u => LINEX.on && LINEX.keep && laneUnit(u);
+LINEX.keep = 1;
 
 /* Nachzügler: liegt ein Regiment hinter seinen Nachbarn, holt es etwas auf (sonst wartet nur, wer vorn ist) */
 const laneCatch = ahead => (LANE.on && ahead < -4 ? LANE.catchUp : 1);
@@ -18228,15 +18252,14 @@ function mk(t, el, q) {
 const qOf = (a, b) =>
     U[fromStones(a, b).t] && U[fromStones(a, b).t].cre ? 0 : Math.min(10, Math.max(0, stQ(a) + stQ(b) - 2)),
   qStr = u => (u && u.q ? ' ' + '◆'.repeat(u.q) : '');
-/* Zuschläge: Kombinationen sollen spürbar mehr sein als ihre zwei Eltern (Ziel: ~70 % Siege gegen beide zusammen)
-   (der frühere Volksstein-Zuschlag steckt seit 0.13 fest in den Einheitenwerten) */
+/* Zuschläge: Kombinationen sollen spürbar mehr sein als ihre zwei Eltern (Ziel: ~70 % Siege gegen beide zusammen) */
 const CMBB = [0, 0, 0.2, 0.4], /* LP je Stufe (0.13: von 0.4/0.6 – Stufe 2 schlug zwei Stufe-1-Regimenter zu 60–65 %) */
   CMBA = [0, 0, 1, 2]; /* Angriff je Stufe */
 function extraF(B) {
   const c = B.par && !B.cre ? 1 : 0;
   return {
     hp: 1 + (c ? CMBB[B.tier] : 0),
-    atk: (c ? CMBA[B.tier] : 0) + (B.atkB || 0)
+    atk: c ? CMBA[B.tier] : 0
   };
 }
 function stats(u) {
@@ -18949,7 +18972,7 @@ function formPos(us, side, m, k) {
        Treffen hinter der ersten Reihe. */
     const midOut = L => L.sort((a, b) => val(b) - val(a)).reduce((r, u, i) => (i % 2 ? r.push(u) : r.unshift(u), r), []),
       wingW = cav.reduce((a, u) => a + F(u).w + 2, 0),
-      y = rows(midOut(inf), y0, GW / 2, Math.max(GW * 0.5, GW - 6 - wingW), 1.5);
+      y = rows(midOut(inf), y0, GW / 2, Math.max(GW * 0.5, GW - 6 - wingW), 3);
     /* Ränder der ersten Reihe: dort schließen die Flügel an */
     const yMin = Math.min(...inf.map(u => out.get(u).y)),
       first = inf.filter(u => Math.abs(out.get(u).y - yMin) < 0.01),
@@ -28840,7 +28863,7 @@ function rulesHTML() {
       ul([
         `<b>Ablauf:</b> Echtzeit, höchstens 300 s (oder bis 25 s lang niemand mehr Schaden nimmt). Die Schlacht endet, wenn ein Lager fällt, eine Armee gebrochen oder vernichtet ist; sonst entscheidet die verbliebene Kampfkraft. Unentschieden gibt es nicht: Bei Gleichstand zählt der angerichtete Schaden, dann die Moral. Ohne eigene Einheiten ergibt sich das Lager.`,
         `<b>Bewegung:</b> Regimenter laufen auf den nächsten Feind zu, den ihre Seite sieht; das feindliche Lager kennen sie erst, wenn jemand es gesehen hat (sonst rücken sie vor). Zu tiefes Wasser umgehen sie über Furten; im Wasser und auf Umwegen ziehen sie sich zur Marschkolonne zusammen.`,
-        `<b>Schlachtlinie:</b> Fußvolk der Linie (auch Schildwall und Speere) marschiert geradeaus in seiner Spur aus der Aufstellung und schwenkt erst ${LANE.near} Schritt vor dem Feind auf sein Ziel ein. Dann greift es den Gegner auf seiner Höhe an – Block auf Block. Wer vorn liegt, wartet; wer zurückliegt, holt auf. Umfassung und Flankenbefehle gehen vor.`,
+        `<b>Schlachtlinie:</b> Fußvolk der Linie (auch Schildwall und Speere) marschiert geradeaus in seiner Spur aus der Aufstellung und schwenkt erst ${LANE.near} Schritt vor dem Feind auf sein Ziel ein. Dann greift es den Gegner auf seiner Höhe an – Block auf Block. Wer vorn liegt, wartet; wer zurückliegt, holt auf. Flankenbefehle gehen vor. <b>Front halten:</b> Liegt das Ziel schräg vorn, schwenkt der Block nicht, sondern rückt ausgerichtet vor und zieht seitwärts nach; steht er, richtet er sich wieder zum Feind aus. Ragt ein Regiment über den Flügel des Gegners hinaus, umfasst es erst, wenn der äußere Gegner im Nahkampf gebunden ist. <b>Gemeinsamer Vormarsch:</b> Marschiert die Hälfte der Linie, gehen auch Regimenter mit Haltebefehl mit (nicht bei Fester Stellung und Schiefer Schlachtordnung). Die KI stellt immer als Schlachtreihe auf: Fußvolk vorn, Reiterei an den Flügeln, Schützen dahinter.`,
         `<b>Disziplin</b> (1–10) bestimmt, wie schnell ein Regiment schwenkt und umformt. Große Wendungen erzwingen ein Umformen (bis 5 s), Drehen auf der Stelle ist besonders langsam.`,
         `<b>Sicht:</b> ein Kegel nach vorn (90°) mit der Sichtweite des Regiments, dazu 8 Schritt rundum; das Lager sieht rundum. Wald verbirgt (Schattenläufer bis auf 3 Schritt), Dunkelheit verbirgt bis auf 15 Schritt, Hügel verdecken, was dahinter liegt, und erhöhen die eigene Sicht.`,
         `<b>Munition:</b> Bogen und Armbrust 28 Schuss, Büchsen, Kanonen und Plänkler 20, Geschütze 18 je Schlacht (Salven zählen als ein Schuss). Danach kämpfen Schützen im Nahkampf; reine Fernkämpfer ziehen sich zum Lager zurück. Wer nur im Anmarsch feuert, hat ${APF.am} Schuss.`,
@@ -34798,8 +34821,8 @@ function treeStones(t) {
         : treeNeed(x).map(k => ({ k, s: mine && L[k] > 0 && L[k]-- ? 'have' : mine ? 'miss' : '' }));
   return walk(t);
 }
-/* Eigene Fähigkeiten einer Einheit (ohne Grundarten wie Fernkampf, Reiterei, Disziplin, Volksstein, Kombi-Bonus) */
-const TRSKIP = /^(Volksstein|Kombi-Bonus|Fernkampf|Schuss|Disziplin|Plänkler|Reiterei)/;
+/* Eigene Fähigkeiten einer Einheit (ohne Grundarten wie Fernkampf, Reiterei, Disziplin, Kombi-Bonus) */
+const TRSKIP = /^(Kombi-Bonus|Fernkampf|Schuss|Disziplin|Plänkler|Reiterei)/;
 /* Im Knoten ist wenig Platz: von „Rolle Schützen“ bleibt nur „Schützen“ (das Wort „Rolle“ steht in der Einheitenkarte) */
 const treeAb = t =>
   abilList(U[t])
@@ -35730,7 +35753,7 @@ const TUTC = [
         h: 'Rollen',
         el: '#fbar',
         t: () =>
-          'Jede Einheit hat eine <b>Rolle</b> – sie steht oben auf ihrer Einheitenkarte und sagt, was das Regiment in der Schlacht tut. Linie und schweres Fußvolk in die Mitte, Speere dorthin, wo feindliche Reiterei kommt, Reiterei an die Flügel, Schützen und Artillerie nach hinten.'
+          'Jede Einheit hat eine <b>Rolle</b> – sie steht oben auf ihrer Einheitenkarte und sagt, was das Regiment in der Schlacht tut. Linie und schweres Fußvolk in die Mitte, Speere dorthin, wo feindliche Reiterei kommt, Reiterei an die Flügel, Schützen und Artillerie nach hinten. Dein Fußvolk hält dann die <b>Front</b>: Es rückt als Linie gemeinsam vor und dreht sich zum Gegner, statt einzeln loszulaufen.'
       },
       {
         h: 'Das Gelände',
