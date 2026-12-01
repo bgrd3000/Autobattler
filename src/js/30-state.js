@@ -39,6 +39,8 @@ function mkPack(sz) {
     fam.add(it.k);
     P.push(it);
   }
+  /* benannte Helden (33-heroes): selten liegt ein Wanderer im Pack */
+  if (typeof heroPack === 'function') heroPack(P);
   return P;
 }
 const aiPick = (ai, pk) => {
@@ -366,6 +368,7 @@ function itemVal(it, col, stash, f) {
     return v;
   }
   if (it.type === 'rel') return 2.6;
+  if (it.type === 'hero') return 6;
   return 2.2;
 }
 const itName = it =>
@@ -373,7 +376,9 @@ const itName = it =>
     ? ((it.n || 1) > 1 ? it.n + '× ' : '') + stName(it)
     : it.type === 'rel'
       ? RELI[it.r].n
-      : INSI[it.i].n;
+      : it.type === 'hero'
+        ? HERO[it.h].n
+        : INSI[it.i].n;
 /* nach deinem Pick nehmen die KI-Heere aus ihren Packs, dann wandern alle Packs einen Platz weiter */
 function advance() {
   S.picks--;

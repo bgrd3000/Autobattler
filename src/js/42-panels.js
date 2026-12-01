@@ -419,6 +419,7 @@ const insTxt = u => {
 };
 /* Kurzfassung eines Draft-Steins: wie viele Rezepte, wie viele davon schon möglich */
 function pkShort(it) {
+  if (it.type === 'hero') return heroShort(it);
   if (it.type !== 'st' || !S.fac) return '';
   const h = hint(it),
     n = (h.match(/<span class="rc/g) || []).length,
@@ -517,7 +518,7 @@ function routeModal() {
     cards = (S.ropts || [])
       .map(
         i =>
-          `<button class="scard" data-a="route${i}"><span class="sh">${ico('b-map')}<b>${MAPS[i].n}</b></span><span class="sd">${MAPS[i].d || ''}</span><span class="sv">${mapSum(MAPS[i])}</span></button>`
+          `<button class="scard" data-a="route${i}"><span class="sh">${ico('b-map')}<b>${MAPS[i].n}</b></span><span class="sd">${MAPS[i].d || ''}</span><span class="sv">${mapSum(MAPS[i])}</span>${typeof heroRouteTag === 'function' ? heroRouteTag(i) : ''}</button>`
       )
       .join('');
   return `<div class="smin"><div class="reph"><h2>Nächstes Schlachtfeld</h2><button class="btn sm" data-a="rmap" title="Fenster schließen">✕</button></div><p class="note">${S.msg || ''}</p><div class="scards">${cards}</div><details class="rfoe"><summary>Rangliste – du bist auf Platz ${me}</summary>${rankHTML()}</details></div>`;

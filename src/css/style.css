@@ -5483,3 +5483,56 @@ em.rar {
 .lbv td:first-child {
   text-align: left;
 }
+/* Benannte Helden und besondere Schlachtfelder (33-heroes.js): Glückwunsch in Gold, Schild in der Kartenwahl, Pack */
+#heroM {
+  z-index: 60;
+}
+.smin.rwin.hwin {
+  border-color: #ffd34a;
+  box-shadow: 0 0 0 2px #ffd34a55, 0 0 34px #ffc23aaa, 0 14px 40px #000c;
+}
+.hwin h2 {
+  color: #ffe9a8;
+  text-shadow: 0 0 12px #ffb02e;
+}
+.hwin .rtok {
+  gap: 8px;
+}
+.hwin .rtok svg {
+  width: 64px;
+  height: 64px;
+  filter: drop-shadow(0 0 10px #ffd34a) drop-shadow(0 0 22px #ffb02e88);
+  animation: rarePulse 1.8s ease-in-out infinite;
+}
+.hwin .rab {
+  color: #fff0c4;
+  text-align: left;
+}
+.hwin .rab b {
+  color: #ffd34a;
+}
+.hwin .hlore {
+  font-style: italic;
+  color: var(--mu, #c9bca4);
+}
+.hspec {
+  display: block;
+  margin-top: 4px;
+  padding: 3px 6px;
+  border: 1px solid #ffd34a;
+  border-radius: 6px;
+  background: #ffd34a1f;
+  color: #ffe9a8;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.hpk {
+  display: block;
+  color: #ffe9a8;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.pki:has(.hpk) {
+  border-color: #ffd34a;
+  box-shadow: 0 0 0 1px #ffd34a66, 0 0 14px #ffc23a66;
+}

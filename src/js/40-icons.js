@@ -658,7 +658,9 @@ const itemSVG = it =>
       ? gemSVG(it)
       : it.type === 'gold'
         ? coinSVG(it.v)
-        : it.type === 'rel'
+        : it.type === 'hero'
+          ? heroSVG(it.h)
+          : it.type === 'rel'
           ? relSVG(RELI[it.r].ic, RELI[it.r].c, it.r, it.q || 2)
           : insSVG(INSI[it.i].ic),
   coinSVG = v =>
