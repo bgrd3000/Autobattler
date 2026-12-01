@@ -103,6 +103,23 @@ function lineRest(u, foes) {
   turnTo(u, a, true);
 }
 
+/* Stehende Regimenter richten sich wieder aus (Dez 2026): Wer auf seinen Platz zurückmarschiert ist, stand bisher mit dem
+   Rücken zum Feind weiter – Sichtkegel und Flanke zeigten nach hinten. Linien-Fußvolk wie lineRest; alle anderen nach
+   LINEX.rest s Stillstand zum nächsten sichtbaren Feind in LINEX.look (in jeder Richtung), sonst geradeaus zur Front.
+   Nicht im Nahkampf, auf der Flucht oder direkt nach einem Schuss (dann zielt das Regiment). Aus still() in 21-combat.js. */
+LINEX.rest = 1;
+LINEX.look = 40;
+function restFace(u, foes) {
+  if (!LINEX.on || u.sg || u.flee || u.pin || UB(u).king) return;
+  if (CTX && u.shT != null && CTX.t - u.shT < 1) return;
+  if (laneUnit(u)) return lineRest(u, foes);
+  if ((u.stl || 0) < LINEX.rest) return;
+  const near = foes
+    .filter(o => o.hp > 0 && !UB(o).king && !o.flee && gapAB(u, o) <= LINEX.look)
+    .sort((p, q) => gapAB(u, p) - gapAB(u, q))[0];
+  turnTo(u, near ? Math.atan2(near.y - u.y, near.x - u.x) : frontA(u.side), true);
+}
+
 /* ---------- Gemeinsamer Vormarsch (Dez 2026, claude/schlachtlinie.md Punkt 3) ----------
    Rückt die Linie einer Seite vor (mindestens LINEX.goShare des Linien-Fußvolks marschiert), bleibt kein Regiment
    der Linie stehen, nur weil sein Befehl „halten“ sagt: es geht geradeaus in seiner Spur mit (das Tempo der Linie
