@@ -346,6 +346,8 @@ function itemVal(it, col, stash, f) {
       if (o.type !== 'st') continue;
       const r = fromStones(it, o, f);
       if (r.t) v = Math.max(v, R.v + 1.5 + U[r.t].val * 0.5);
+      /* Schmiede (17-forge.js): Element-Stein und Werkstoff sind Partner – so viel wert wie ein Einheiten-Stein mit Partner */
+      if ((R.el && isForm(o)) || (isForm(it) && isElSt(o))) v = Math.max(v, R.v + 2.5);
     }
     return v;
   }

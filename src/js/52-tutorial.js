@@ -139,7 +139,7 @@ const TUTC = [
         h: 'Alchemie',
         el: '#offP',
         t: () =>
-          'Lege 1–3 Steine in die Fassungen und kombiniere sie. <b>Element-Steine</b> allein ergeben Elementarwesen, Gegenstände oder Elementar-Charaktere; mit <b>Kristall, Arkan, Kräutern, Silber oder Stein</b> entsteht Ausrüstung. Was herauskommt, zeigt sich erst nach dem Versuch – das <b>Rezeptbuch</b> merkt es sich für dich.'
+          'Zum <b>Schmieden</b> legst du einen Werkstoff und Element-Steine in die Fassungen: <b>Kristall</b> wird eine Waffe, <b>Stein</b> eine Rüstung, <b>Silber</b> ein Banner, <b>Arkan</b> ein Talisman, <b>Kräuter</b> ein Trank. Die Güte des Werkstoffs öffnet die Plätze (bis 5). Feuer, Wasser, Erde, Luft und Dunkelheit geben Werte, seltene Steine Fähigkeiten – je besser die Steine, desto stärker. Element-Steine allein ergeben Wesen und Charaktere nach Rezept; das <b>Rezeptbuch</b> merkt sich alles.'
       },
       {
         h: 'Je seltener, desto besser',

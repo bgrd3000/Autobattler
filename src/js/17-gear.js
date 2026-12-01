@@ -80,6 +80,8 @@ const GEARP = { atk: 0.07, hp: 0.012, q: 0.33, arm: 0.6, aq: 0.25, tn: 2, tp: 1.
   gearPctOn = sl => sl === 'w' || sl === 'r' || sl === 'b';
 /* Anteile eines Gegenstands: { atk, hp } als Bruchteil der Regimentswerte */
 function gearPct(r, q) {
+  /* geschmiedet (17-forge.js): exakte Anteile ohne Gütefaktor */
+  if (RELI[r] && RELI[r].fx) return { atk: RELI[r].fx.atkP || 0, hp: RELI[r].fx.hpP || 0 };
   const st = RS[r] || {},
     f = gearQ(q);
   return { atk: (st.atk || 0) * GEARP.atk * f, hp: (st.hp || 0) * GEARP.hp * f };
@@ -101,6 +103,11 @@ function eqStats(o) {
   const st = {};
   for (const [sl, r, q] of eqList(o)) {
     if (sl === 'c' || sl === 't') continue;
+    /* geschmiedet: Rüstung, Initiative, Standhaftigkeit exakt (17-forge.js) */
+    if (RELI[r].fx) {
+      for (const k of ['arm', 'ini', 'ld']) if (RELI[r].fx[k]) st[k] = (st[k] || 0) + (k === 'arm' ? RELI[r].fx[k] : Math.round(RELI[r].fx[k]));
+      continue;
+    }
     for (const k in RS[r] || {}) {
       if (gearPctOn(sl) && GEARPK.includes(k)) continue;
       st[k] = (st[k] || 0) + (k === 'arm' && gearPctOn(sl) ? gearArm(RS[r][k], q) : Math.round(RS[r][k] * rqF(q)));
@@ -116,13 +123,18 @@ function eqStats(o) {
 /* Fähigkeiten aller Gegenstände (Talisman und Verbrauchsgut ausgenommen) */
 function eqTr(o) {
   const tr = {};
-  for (const [sl, r, q] of eqList(o)) if (sl !== 'c' && sl !== 't') Object.assign(tr, trQ(RELI[r].tr, q));
+  for (const [sl, r, q] of eqList(o)) if (sl !== 'c' && sl !== 't') Object.assign(tr, RELI[r].fx ? RELI[r].tr : trQ(RELI[r].tr, q));
   return tr;
 }
 /* Talisman als Aura: Angriff, Rüstung, Standhaftigkeit, Heilung (aus LP) */
 function eqAura(o) {
   const e = eqOf(o).t;
   if (!e || !RELI[e.r]) return null;
+  /* geschmiedeter Talisman: Aura exakt */
+  if (RELI[e.r].fx && RELI[e.r].fx.aura) {
+    const A = RELI[e.r].fx.aura;
+    return { atk: Math.round(A.atk), arm: Math.round(A.arm), ld: Math.round(A.ld), heal: Math.round(A.heal), ini: Math.round(A.ini), c: RELI[e.r].c };
+  }
   const st = RS[e.r] || {},
     f = rqF(e.q);
   return {
@@ -139,6 +151,7 @@ function eqUse(o) {
   const e = eqOf(o).c;
   if (!e || !RELI[e.r] || !RELI[e.r].use) return null;
   const U0 = RELI[e.r].use;
+  if (RELI[e.r].fx) return { use: U0.k, v: U0.v, n: RELI[e.r].n };
   const v = Math.round(U0.v * rqF(e.q));
   return { use: U0.k, v: U0.k === 'heal' ? Math.min(90, v) : U0.k === 'haste' ? Math.min(150, v) : v, n: RELI[e.r].n };
 }
@@ -174,6 +187,7 @@ const eqMat = o => {
 function relDescQ(r, q) {
   const R = RELI[r];
   if (!R) return '';
+  if (R.fx) return forgeDesc(r);
   if (R.use) {
     const v = Math.round(R.use.v * rqF(q));
     return USEN[R.use.k](R.use.k === 'heal' ? Math.min(90, v) : R.use.k === 'haste' ? Math.min(150, v) : v);

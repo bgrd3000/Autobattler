@@ -1153,7 +1153,8 @@ function enchPanel() {
   const n = S.alc.length,
     stone = st => `<span class="estone">${gemSVG(typeof st === 'string' ? { k: st } : st)}</span>`,
     /* drei runde Fassungen in der Form der Element-Steine – was herauskommt, verrät das Spiel nicht */
-    slots = [0, 1, 2]
+    cap = alcCap(S.alc.map(i => S.stash[i])),
+    slots = [...Array(cap).keys()]
       .map(j => {
         const i = S.alc[j],
           st = i != null && S.stash[i];
@@ -1166,13 +1167,14 @@ function enchPanel() {
       .filter(x => !S.alc.includes(x.i))
       .map(
         x =>
-          `<button class="echip${isRare(x.s) || (RES[x.s.k].el && stQ(x.s) > 1) ? ' rare' : ''}" data-a="alcPick" data-v="${x.i}"${n >= ALCMAX ? ' disabled' : ''}>${stone(x.s)}${alcNm(x.s)}</button>`
+          `<button class="echip${isRare(x.s) || (RES[x.s.k].el && stQ(x.s) > 1) ? ' rare' : ''}" data-a="alcPick" data-v="${x.i}"${n >= cap && !(isForm(x.s) && !S.alc.some(i => isForm(S.stash[i]))) ? ' disabled' : ''}>${stone(x.s)}${alcNm(x.s)}</button>`
       )
       .join('');
   /* Kombinieren nur mit Element-Steinen/Ausrüstungs-Rohstoffen; Veredeln bei drei gleichen Steinen */
   const sel = S.alc.map(i => S.stash[i]),
     refOk = canRefine3(sel),
-    cmbOk = n > 0 && sel.every(alcOk) && !refOk; /* drei gleiche werden immer veredelt */
+    fw = sel.some(isForm) && sel.some(isElSt) /* Werkstoff mit Element-Steinen: Schmiede */,
+    cmbOk = n > 0 && sel.every(alcOk) && !refOk && (!fw || forgeOk(sel)); /* drei gleiche werden immer veredelt */
   const its = S.units
     .filter(u => eqList(u).length)
     .map(
@@ -1181,9 +1183,9 @@ function enchPanel() {
     )
     .join('');
   return (
-    `<h3>Alchemie</h3><p class="note">Setze ein bis drei Steine in die Fassungen und kombiniere sie: Element-Steine, aber auch Kristall, Arkan, Kräuter, Silber und Stein – die ergeben Ausrüstung. Was entsteht, zeigt erst der Versuch; das Rezeptbuch merkt es sich.</p><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
+    `<h3>Alchemie</h3><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Nur Element-Steine ergeben Wesen, Charaktere und Gegenstände nach Rezept.</p><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
     (el.length || S.alcOut
-      ? `<div class="eslots">${slots}</div><div class="cbt">${refOk ? `<button class="btn pri" data-a="alcRefine">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="alcCombine"${cmbOk ? '' : ' disabled'}>Kombinieren</button>`}</div>${alcOutHTML()}${chips ? `<div class="echips">${chips}</div>` : ''}`
+      ? `<div class="eslots">${slots}</div><div class="cbt">${refOk ? `<button class="btn pri" data-a="alcRefine">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="alcCombine"${cmbOk ? '' : ' disabled'}>${fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>${forgeHint(sel)}${alcOutHTML()}${chips ? `<div class="echips">${chips}</div>` : ''}`
       : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (✦, goldener Ring) etwa einmal je vier bis fünf Drafts.</p>') +
     `<h3>Ausgerüstet</h3>` +
     (its || '<p class="note">Noch kein Regiment trägt einen Gegenstand aus der Alchemie.</p>')

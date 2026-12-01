@@ -542,7 +542,7 @@ function alcPick(v) {
   if (!alcOk(st) && !refinable(st)) return;
   S.alc = (S.alc || []).filter(x => S.stash[x]);
   if (S.alc.includes(i)) S.alc = S.alc.filter(x => x !== i);
-  else if (S.alc.length < ALCMAX) S.alc.push(i);
+  else if (S.alc.length < alcCap([...S.alc.map(j => S.stash[j]), S.stash[i]])) S.alc.push(i);
   S.alcOut = null; /* neues Rezept beginnt: altes Ergebnis ausblenden */
   S.msg = '';
 }
@@ -580,7 +580,12 @@ function alcCombine() {
   S.alc = [];
   S.selS = [];
   /* mit Rohstoff: Ausrüstung (17-gear.js), sonst die Element-Alchemie */
-  const o = gear ? gearMake(stones, S.stash) : alcMake(key, S.units, S.chr, S.stash, alcQ(stones));
+  /* Werkstoff + Element-Steine: Schmiede (17-forge.js); sonst mit Rohstoff Ausrüstung, sonst Element-Alchemie */
+  const o = forgeOk(stones)
+    ? forgeMake(stones, S.stash)
+    : gear
+      ? gearMake(stones, S.stash)
+      : alcMake(key, S.units, S.chr, S.stash, alcQ(stones));
   /* Ergebnis im Alchemie-Reiter zeigen (enchPanel): verwendete Steine → was entstanden ist */
   /* Rezeptbuch (49-alcbook.js) merkt sich die Mischung und meldet, ob sie neu ist */
   const bk = { stones, o, isNew: false };
