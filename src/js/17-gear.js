@@ -71,8 +71,8 @@ const eqHas = (o, id) => eqList(o).some(([, r]) => r === id);
    Gegenstands GEARP.atk bzw. GEARP.hp (Anteil), mal Güte (gearQ: Güte 3 = 1, je Stufe ±GEARP.q). Der Kampf
    rechnet mit dem genauen Angriff (stats().atkF), die Karte zeigt ihn gerundet. Rüstung bleibt in Punkten (gearArm, im Kampf
    ebenfalls genau: stats().armF), Initiative, Standhaftigkeit und Tempo ebenso.
-   Eingestellt mit tools/gear-tune.js (Ziel und Messung: claude/gegenstaende-wirkung.md). */
-const GEARP = { atk: 0.07, hp: 0.012, q: 0.33, arm: 0.6, aq: 0.25 },
+   tn, tp, tq: Stärke der Fähigkeiten (trQ). Eingestellt mit tools/gear-tune.js (Ziel und Messung: claude/gegenstaende-wirkung.md). */
+const GEARP = { atk: 0.07, hp: 0.012, q: 0.33, arm: 0.6, aq: 0.25, tn: 2, tp: 1.6, tq: 0.25 },
   GEARPK = ['atk', 'hp'],
   gearQ = q => Math.max(0.4, 1 + GEARP.q * ((q || 2) - 3)),
   /* Rüstungspunkte der Regiments-Ausrüstung: Grundfaktor GEARP.arm, je Gütestufe ±GEARP.aq (genauer Wert) */
@@ -254,20 +254,19 @@ const alcVal = st =>
 const alcQ = stones => Math.max(2, Math.min(6, 1 + stones.reduce((a, st) => a + alcVal(st), 0)));
 /* Fähigkeiten, deren Zahl mit der Güte wächst (der Rest sind Schalter) */
 const TRQ = { rg: 1, hunt: 1, haste: 1, echo: 1, crit: 1, mend: 1, deathB: 1, storm: 1, plague: 1, crush: 1, dodge: 1, aura: 1, ward: 1 };
-/* Fähigkeiten von Gegenständen sind stärker als angeborene (0.19): Zahlen ×ITB, Anteile ×ITBP, je mit Obergrenze TRCAP */
-const ITB = 2,
-  ITBP = 1.6,
-  TRCAP = { dodge: 0.45, echo: 0.5, crit: 0.5, haste: 0.6 };
+/* Fähigkeiten von Gegenständen sind stärker als angeborene (0.19): Zahlen ×GEARP.tn, Anteile ×GEARP.tp, je Gütestufe
+   ±GEARP.tq (Güte 3 = 1), je mit Obergrenze TRCAP */
+const TRCAP = { dodge: 0.45, echo: 0.5, crit: 0.5, haste: 0.6 };
 function trQ(tr, q) {
-  const f = rqF(q),
+  const f = Math.min(2.5, Math.max(0.4, 1 + GEARP.tq * ((q || 2) - 3))),
     o = {};
   for (const t in tr || {}) {
     const v = tr[t];
     o[t] = !TRQ[t]
       ? v
       : v < 1
-        ? Math.min(TRCAP[t] || 0.6, Math.round(v * ITBP * f * 20) / 20)
-        : Math.max(1, Math.round(v * ITB * f));
+        ? Math.min(TRCAP[t] || 0.6, Math.round(v * GEARP.tp * f * 20) / 20)
+        : Math.max(1, Math.round(v * GEARP.tn * f));
   }
   return o;
 }
