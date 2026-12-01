@@ -227,7 +227,7 @@ function cpxHat(G, P, fc, role, R, own) {
     G.set(20, 7, '#7fd0ff');
   };
   if (role === 'mage' || role === 'priest' || role === 'scout') {
-    /* Kapuze bzw. Spitzhut */
+    /* Kapuze bzw. Stirnreif */
     const c = own.cl || P.cl;
     /* keine Spitzhüte: Hochelfen-Magier mit Stirnreif, alle anderen mit runder, tiefer Kapuze */
     if (role === 'mage' && fc === 'he') {
