@@ -3,7 +3,7 @@ const NAMEMAX = 20; /* wie ARMYMAX (30-state.js) */
 /* Ergebnis eines Feldzugs für die Bestenliste */
 const runRes = () => {
   const t = (S && S.tab && S.tab['']) || { w: 0, l: 0 };
-  return { w: t.w, d: 0, l: t.l, won: !!S.won, sc: runScore(), n: (S.cfg && S.cfg.n) || 5 };
+  return { w: t.w, d: 0, l: t.l, won: !!S.won, sc: runScore(), n: (S.cfg && S.cfg.n) || 5, bs: bestBattle() };
 };
 /* Score einer Schlacht: Sieg, wie deutlich (Verluste, Schadenstausch), wie entschieden (Lager gefallen, Armee gebrochen,
    knapp), wie schnell, und gegen welche Übermacht. Absichtlich nicht ganz durchschaubar, aber nachvollziehbar gerechnet. */
@@ -37,7 +37,14 @@ const runScore = () => {
     n = (S.cfg && S.cfg.n) || 5;
   return Math.round(b * (S.won ? 1.15 : 1) * (SCN[n] || 1));
 };
-const LB = { list: null, err: '', sent: false, busy: false, mine: null, nb: 0 };
+/* beste einzelne Schlacht des Feldzugs (für die Statistik der Bestenliste) */
+const bestBattle = () => Math.max(0, ...Object.values((S && S.scB) || {}));
+const LB = { list: null, stats: null, err: '', sent: false, busy: false, mine: null, nb: 0 };
+/* Antwort des Servers: { list, stats } – ältere Server liefern nur die Liste */
+const lbTake = j => {
+  LB.list = Array.isArray(j) ? j : j.list || [];
+  LB.stats = Array.isArray(j) ? null : j.stats || null;
+};
 const LBNB = [4, 6, 8, 10, 12],
   lbNb = () => LB.nb || (S ? NB() : 8);
 const lbName = () => {
@@ -49,9 +56,9 @@ const lbName = () => {
 };
 async function lbLoad() {
   try {
-    const r = await fetch('api/scores?nb=' + lbNb());
+    const r = await fetch('api/scores?stats=1&nb=' + lbNb());
     if (!r.ok) throw new Error(r.status);
-    LB.list = await r.json();
+    lbTake(await r.json());
     LB.err = '';
   } catch (e) {
     LB.err = 'Die Bestenliste gibt es nur in der Online-Version.';
@@ -83,7 +90,7 @@ async function lbSend() {
       return render();
     }
     const j = await r.json();
-    LB.list = j.list;
+    lbTake(j);
     LB.mine = j.id;
     LB.nb = j.nb || NB();
     LB.sent = true;
@@ -102,17 +109,53 @@ const lbTabs = () =>
   ).join('')}</div>`;
 function lbTable() {
   if (LB.err) return `<p class="note">${LB.err}</p>`;
-  return lbTabs() + lbRows();
+  return lbTabs() + lbStats() + lbRows();
 }
+/* Datum eines Eintrags kurz (Tag.Monat.) */
+const lbDate = t => {
+  const d = new Date(t || 0);
+  return t ? `${d.getDate()}.${d.getMonth() + 1}.` : '';
+};
+/* Liste: Platz, Name mit Volk und Kennzahlen, Score; die besten Drei mit Rahmen (Gold, Silber, Bronze) */
 function lbRows() {
   if (!LB.list) return '<p class="note">Lädt …</p>';
   if (!LB.list.length) return '<p class="note">Noch keine Einträge – sei der Erste.</p>';
-  return `<table class="rept rank"><tr><th>#</th><th>Name</th><th>S</th><th>N</th><th>Score</th></tr>${LB.list
-    .map(
-      (x, i) =>
-        `<tr${x.id === LB.mine ? ' class="me"' : ''}><td>${i + 1}</td><td>${esc(x.name)} <small>${FAC[x.fac] ? FAC[x.fac].n : ''}${x.won ? ' · Feldzug gewonnen' : ''}</small></td><td>${x.w}</td><td>${x.l}</td><td><b>${x.sc ?? x.pts}</b></td></tr>`
-    )
-    .join('')}</table>`;
+  const nb = lbNb();
+  return `<ol class="lbl">${LB.list
+    .map((x, i) => {
+      const sc = x.sc ?? x.pts,
+        info = [
+          FAC[x.fac] ? FAC[x.fac].n : '',
+          `${x.n || 5} Heere`,
+          x.won ? '<b>Feldzug gewonnen</b>' : '',
+          lbDate(x.t)
+        ].filter(Boolean),
+        kz = [
+          `${x.w}–${x.l}`,
+          `Ø ${Math.round(sc / (x.nb || nb))} je Schlacht`,
+          Number.isInteger(x.bs) && x.bs > 0 ? `beste ${x.bs}` : ''
+        ].filter(Boolean);
+      return `<li class="lbr${i < 3 ? ' top' + (i + 1) : ''}${x.id === LB.mine ? ' me' : ''}"><span class="lbp">${i + 1}</span><span class="lbn"><b>${esc(x.name)}</b><small>${info.join(' · ')}</small><small>${kz.join(' · ')}</small></span><span class="lbs">${sc}</span></li>`;
+    })
+    .join('')}</ol>`;
+}
+/* Statistik über alle gespeicherten Feldzüge dieser Länge (vom Server gerechnet) */
+function lbStats() {
+  const s = LB.stats;
+  if (!s || !s.n) return '';
+  const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0),
+    tile = (v, t) => `<div class="lbk"><b>${v}</b><small>${t}</small></div>`,
+    fr = FK.filter(f => s.fac[f] && s.fac[f].n).sort((a, b) => s.fac[b].avg - s.fac[a].avg);
+  return `<div class="lbst">${tile(s.n, 'Feldzüge')}${tile(s.avg, 'Ø Score')}${tile(pct(s.won, s.n) + ' %', 'gewonnen')}${tile(pct(s.w, s.w + s.l) + ' %', 'Schlachten gewonnen')}${s.bs ? tile(s.bs, 'beste Schlacht') : ''}</div>${
+    fr.length
+      ? `<table class="lbv"><tr><th>Volk</th><th>Feldzüge</th><th>Ø Score</th><th>Bester</th><th>gewonnen</th></tr>${fr
+          .map(f => {
+            const v = s.fac[f];
+            return `<tr><td>${FAC[f].n}</td><td>${v.n}</td><td>${v.avg}</td><td>${v.best}</td><td>${pct(v.won, v.n)} %</td></tr>`;
+          })
+          .join('')}</table>`
+      : ''
+  }`;
 }
 const lbRule = () =>
   'Der Score wertet jede Schlacht: den Sieg, wie deutlich und wie schnell er errungen wurde, das Kräfteverhältnis – und am Ende den Feldzug. Genauer verraten die Chronisten es nicht. Jede Feldzuglänge hat eine eigene Liste.';

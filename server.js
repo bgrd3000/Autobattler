@@ -53,6 +53,29 @@ const ranked = nb =>
     .sort((a, b) => scOf(b) - scOf(a) || b.w - a.w || a.t - b.t)
     .slice(0, SHOW)
     .map(({ ip, ...x }) => ({ ...x, sc: scOf(x) }));
+/* Statistik einer Feldzuglänge aus allen gespeicherten Einträgen (nicht nur den gezeigten): gesamt und je Volk */
+function stats(nb) {
+  const L = scores.filter(x => nbOf(x) === nb),
+    avg = a => (a.length ? Math.round(a.reduce((s, x) => s + scOf(x), 0) / a.length) : 0),
+    sum = (a, f) => a.reduce((s, x) => s + f(x), 0),
+    best = a => a.reduce((m, x) => Math.max(m, scOf(x)), 0),
+    bs = a => a.reduce((m, x) => Math.max(m, Number.isInteger(x.bs) ? x.bs : 0), 0);
+  return {
+    n: L.length,
+    avg: avg(L),
+    best: best(L),
+    bs: bs(L),
+    won: L.filter(x => x.won).length,
+    w: sum(L, x => x.w || 0),
+    l: sum(L, x => x.l || 0),
+    fac: Object.fromEntries(
+      FACS.map(f => {
+        const F = L.filter(x => x.fac === f);
+        return [f, { n: F.length, avg: avg(F), best: best(F), won: F.filter(x => x.won).length }];
+      })
+    )
+  };
+}
 /* Eingaben prüfen, Punkte selbst berechnen */
 function entry(b) {
   const nb = NBS.includes(b.nb) ? b.nb : 8,
@@ -72,6 +95,7 @@ function entry(b) {
     fac: b.fac,
     nb,
     n: Number.isInteger(b.n) && b.n >= 2 && b.n <= 8 ? b.n : 5 /* Heere im Feldzug (Spieloptionen: 2–8) */,
+    bs: Number.isInteger(b.bs) && b.bs >= 0 && b.bs <= SCMAX ? b.bs : undefined /* beste Schlacht */,
     sc: b.sc,
     w: b.w,
     d: b.d,
@@ -99,9 +123,11 @@ function json(res, code, data) {
   res.end(JSON.stringify(data));
 }
 function api(req, res) {
-  const q = +new URL(req.url, 'http://x').searchParams.get('nb'),
+  const sp = new URL(req.url, 'http://x').searchParams,
+    q = +sp.get('nb'),
     nb = NBS.includes(q) ? q : 8;
-  if (req.method === 'GET') return json(res, 200, ranked(nb));
+  /* ?stats=1: Liste und Statistik; ohne: nur die Liste (wie bisher) */
+  if (req.method === 'GET') return json(res, 200, sp.get('stats') ? { list: ranked(nb), stats: stats(nb) } : ranked(nb));
   if (req.method !== 'POST') return json(res, 405, { error: 'Methode nicht erlaubt' });
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '')
     .split(',')[0]
@@ -130,7 +156,7 @@ function api(req, res) {
     } catch (err) {
       console.error('Speichern fehlgeschlagen:', err.message);
     }
-    json(res, 200, { id: e.id, list: ranked(e.nb) });
+    json(res, 200, { id: e.id, list: ranked(e.nb), stats: stats(e.nb) });
   });
 }
 
