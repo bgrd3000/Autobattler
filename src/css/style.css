@@ -5542,4 +5542,12 @@ em.rar {
   outline: none;
   box-shadow: none;
   animation: none;
+/* Kartenwahl: gewählte Karte sofort markieren, die anderen abblenden, bis die neue Runde steht (50-main.js) */
+.scard.pick {
+  outline: 3px solid var(--br);
+  outline-offset: 2px;
+}
+.scard.off {
+  opacity: 0.45;
+  pointer-events: none;
 }

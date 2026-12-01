@@ -154,8 +154,8 @@ function goStep(st) {
   S.selU = [];
   S.selS = [];
   S.selE = null;
-  /* Gelände beim Wechsel neu zeichnen – manche Browser verwerfen ein verdecktes Canvas */
-  paintKey = '';
+  /* Gelände beim Wechsel wiederherstellen – manche Browser verwerfen ein verdecktes Canvas (aus der Kopie, ohne Neumalen) */
+  paintSoft();
   S.msg =
     st === 'deploy'
       ? 'Tippe eine Einheit in der Leiste, dann eine Stelle im hellen Streifen – oder ziehe sie hinein.'

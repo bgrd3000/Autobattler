@@ -135,6 +135,8 @@ const gearOwner = k => {
     dd = null;
   });
 }
+/* Kartenwahl läuft (zwischen Tipp und neuer Runde) */
+let routeBusy = false;
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]');
   if (!el) return;
@@ -307,8 +309,19 @@ document.addEventListener('click', e => {
     }
   };
   if (a.startsWith('route')) {
-    route(+a.slice(5));
-    render();
+    /* nur einmal wählen; auf dem Handy dauert das Malen der neuen Karte – erst die Wahl sichtbar machen, dann rechnen */
+    if (S.phase !== 'route' || routeBusy) return;
+    const go = () => {
+      routeBusy = false;
+      if (S.phase !== 'route') return;
+      route(+a.slice(5));
+      render();
+    };
+    if (!e.isTrusted || typeof requestAnimationFrame !== 'function') return go();
+    routeBusy = true;
+    el.classList.add('pick');
+    document.querySelectorAll('[data-a^=route]').forEach(b => b !== el && b.classList.add('off'));
+    requestAnimationFrame(() => setTimeout(go, 0));
     return;
   }
   if (F[a]) {
@@ -334,12 +347,14 @@ $('lbD').addEventListener('toggle', () => {
 /* zurück in den Tab oder Drehen des Handys: Gelände sicherheitshalber neu zeichnen */
 /* Öffnet die Handy-Tastatur, meldet der Browser ein „resize“ – dann nicht neu zeichnen, sonst schließt sie sich wieder */
 let repaintLater = false;
-const repaint = () => {
+const repaint = full => {
   if (typing()) {
     repaintLater = true;
     return;
   }
-  paintKey = '';
+  /* Größenänderung: Bild aus der Kopie zurücklegen; zurück in den Tab: voll neu malen (WebGL kann verloren sein) */
+  if (full === true) paintKey = '';
+  else paintSoft();
   render();
 };
 document.addEventListener('focusin', () => {
@@ -354,7 +369,7 @@ document.addEventListener('focusout', () => {
   repaintLater = false;
   setTimeout(repaint, 50);
 });
-document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && repaint());
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && repaint(true));
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', repaint);
 newRun();
 $('rleg').innerHTML = Object.keys(RTYP)
