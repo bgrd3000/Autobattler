@@ -177,7 +177,14 @@ function heroSpecKinds() {
     }
     if (S.mp || S.phase !== 'route' || !S.ropts || !S.ropts.length || Math.random() >= HEROQ.spec) return;
     const K = heroSpecKinds();
-    if (K.length) S.rspec = { i: S.ropts[rnd(S.ropts.length)], k: K[rnd(K.length)] };
+    if (!K.length) return;
+    /* eines der Felder wird durch die eigene Karte des Ortes ersetzt (gleiche Größe wie das ersetzte) */
+    const j = rnd(S.ropts.length),
+      k = K[rnd(K.length)],
+      big = !!MAPS[S.ropts[j]].big,
+      si = MAPS.findIndex(M => M.site === k && !!M.big === big);
+    if (si >= 0 && (!S.map || si !== S.map.i) && !S.ropts.includes(si)) S.ropts[j] = si;
+    S.rspec = { i: S.ropts[j], k };
   };
 }
 /* Schild in der Kartenwahl (routeModal) */
@@ -185,8 +192,13 @@ const heroRouteTag = i =>
   S.rspec && S.rspec.i === i && HSITE[S.rspec.k]
     ? `<span class="hspec">✦ Besonderes Schlachtfeld: <b>${HSITE[S.rspec.k].n}</b> – ${HSITE[S.rspec.k].w}</span>`
     : '';
-/* neue Runde auf dem besonderen Feld: Ort in die Mitte des Feldes legen (begehbar, zwischen den Heeren) */
+/* neue Runde auf dem besonderen Feld: Ort in die Mitte des Feldes legen (begehbar, zwischen den Heeren).
+   Auf der eigenen Karte des Ortes (MAPS[i].site) genau in die Mitte, mit Stimmung (mood, gemalt in 41-site-mood). */
 function heroSitePlace(k) {
+  if (S.map && MAPS[S.map.i] && MAPS[S.map.i].site === k) {
+    mapDims(S.map);
+    return { k, x: GWD / 2, y: GHD / 2, mood: k };
+  }
   const R = baked(S.map);
   for (let n = 0; n < 300; n++) {
     const x = GW * (0.3 + Math.random() * 0.4),
@@ -273,7 +285,12 @@ function heroSiteDraw(g, s, P) {
     Y = s.y * P,
     u = P; /* 1 Schritt */
   g.save();
-  /* Lichtkreis und gestrichelter Goldring */
+  /* Lichtkreis und gestrichelter Goldring – nicht auf der eigenen Karte des Ortes, dort führt das Licht der Stimmung hin */
+  if (!s.mood) heroSiteRing(g, X, Y, u);
+  heroSiteThing(g, s, X, Y, u);
+  g.restore();
+}
+function heroSiteRing(g, X, Y, u) {
   const gr = g.createRadialGradient(X, Y, 0, X, Y, 9 * u);
   gr.addColorStop(0, 'rgba(255,232,140,0.75)');
   gr.addColorStop(0.45, 'rgba(255,214,90,0.35)');
@@ -299,6 +316,9 @@ function heroSiteDraw(g, s, P) {
     g.lineTo(X + Math.cos(a) * 8.8 * u, Y + Math.sin(a) * 8.8 * u);
     g.stroke();
   }
+}
+/* das Ding selbst: Schwert im Stein, Gruft mit Krone, Hügelgrab mit Horn, Krater, Lager des Helden */
+function heroSiteThing(g, s, X, Y, u) {
   const sh = (x, y, rx, ry) => {
     g.fillStyle = 'rgba(0,0,0,0.35)';
     g.beginPath();
@@ -450,37 +470,8 @@ function heroSiteDraw(g, s, P) {
     g.lineWidth = 0.3 * u;
     g.stroke();
   }
-  g.restore();
 }
-/* in die Karte: ohne Grafik-Engine ins Kartenbild, mit Engine als eigenes Bild in der Fundstück-Ebene */
-const HSPR = { s: null, B: 10 };
-hookOn('paint', (cv, R) => {
-  const s = S && S.map && S.map.hsite;
-  if (HSPR.s) {
-    if (HSPR.s.parent) HSPR.s.parent.removeChild(HSPR.s);
-    HSPR.s.destroy({ texture: true, textureSource: true });
-    HSPR.s = null;
-  }
-  if (!s || s.done) return;
-  if (typeof gfxFindsOn === 'function' && gfxFindsOn()) {
-    const B = HSPR.B,
-      P = FIND_PX,
-      c = document.createElement('canvas');
-    c.width = c.height = Math.round(2 * B * P);
-    const g = c.getContext('2d');
-    g.translate((B - s.x) * P, (B - s.y) * P);
-    heroSiteDraw(g, s, P);
-    const sp = new PIXI.Sprite(PIXI.Texture.from(c));
-    sp.x = s.x - B;
-    sp.y = s.y - B;
-    sp.width = sp.height = 2 * B;
-    GFX.L.finds.addChild(sp);
-    HSPR.s = sp;
-  } else if (cv && cv.getContext) {
-    const g = cv.getContext('2d');
-    if (g) heroSiteDraw(g, s, cv.width / GW);
-  }
-});
+/* in die Karte gemalt wird der Ort samt Stimmung in 41-site-mood (nach der Grafik-Engine, damit er dort bleibt) */
 
 /* ── Glückwunsch-Fenster (eigener Behälter #heroM, über allen anderen Fenstern) ── */
 const HSRC = {
@@ -538,7 +529,7 @@ const heroRules = ul =>
   ul([
     `<b>Benannte Helden:</b> ${Object.keys(HERO).length} Helden mit Namen – je Volk drei (Unteroffizier, Held, General) und ${Object.keys(HERO).filter(c => HERO[c].hf === '*').length} <b>Wanderer</b>, die jedem Volk dienen. Jeder kommt höchstens einmal je Feldzug vor, voll ausgebildet, mit eigener Fähigkeit und eigenem Artefakt (schon angelegt). Ein Held-General löst deinen bisherigen General ab.`,
     `<b>So findest du sie:</b> selten als Wanderer im Draft-Pack (✦ Held); beim Anwerben – je Gütepunkt der Steine ${Math.round(HEROQ.rec * 100)} % (höchstens ${Math.round(HEROQ.recMax * 100)} %), dass sich statt des Charakters der Held meldet, der aus ihm hervorgeht; nach einem Sieg (${Math.round(HEROQ.win * 100)} %); oder auf einem besonderen Schlachtfeld.`,
-    `<b>Besondere Schlachtfelder:</b> In der Kartenwahl ist manchmal ein Feld markiert (✦). Dort leuchtet in der Mitte ein Ort: ${Object.values(HSITE).map(s => `<b>${s.n}</b> (${s.w})`).join(', ')}. Wer die Schlacht gewinnt, bekommt ihn – verlierst du, nimmt ihn das gegnerische Heer.`,
+    `<b>Besondere Schlachtfelder:</b> In der Kartenwahl ist manchmal ein Feld markiert (✦) – jeder Ort hat sein eigenes Schlachtfeld mit eigener Stimmung (Hain im Schatten, Abendrot, Nebel, Dämmerung, Nacht). Der Ort liegt in der Mitte: ${Object.values(HSITE).map(s => `<b>${s.n}</b> (${s.w})`).join(', ')}. Wer die Schlacht gewinnt, bekommt ihn – verlierst du, nimmt ihn das gegnerische Heer.`,
     `Auch die KI-Heere finden Helden (im Draft und auf besonderen Schlachtfeldern). Im Mehrspieler gibt es Helden nur beim Anwerben.`,
     `<b>Die Helden:</b> ${FK.concat('*').map(f => `${f === '*' ? 'Wanderer' : FAC[f].n}: ${Object.keys(HERO).filter(c => HERO[c].hf === f).map(c => HERO[c].n).join(', ')}`).join(' · ')}.`
   ]);
