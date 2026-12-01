@@ -129,7 +129,7 @@ const RARE = {
   },
   eAT: {
     k: 'we',
-    n: 'Mondjägerinnen',
+    n: 'Rabenschützinnen',
     base: 'eTO',
     src: ['eTO', 'ePE', 'eSF'],
     st: { atk: 2 },

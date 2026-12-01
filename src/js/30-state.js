@@ -101,15 +101,14 @@ function mk(t, el, q) {
 const qOf = (a, b) =>
     U[fromStones(a, b).t] && U[fromStones(a, b).t].cre ? 0 : Math.min(10, Math.max(0, stQ(a) + stQ(b) - 2)),
   qStr = u => (u && u.q ? ' ' + '◆'.repeat(u.q) : '');
-/* Zuschläge: Kombinationen sollen spürbar mehr sein als ihre zwei Eltern (Ziel: ~70 % Siege gegen beide zusammen)
-   (der frühere Volksstein-Zuschlag steckt seit 0.13 fest in den Einheitenwerten) */
+/* Zuschläge: Kombinationen sollen spürbar mehr sein als ihre zwei Eltern (Ziel: ~70 % Siege gegen beide zusammen) */
 const CMBB = [0, 0, 0.2, 0.4], /* LP je Stufe (0.13: von 0.4/0.6 – Stufe 2 schlug zwei Stufe-1-Regimenter zu 60–65 %) */
   CMBA = [0, 0, 1, 2]; /* Angriff je Stufe */
 function extraF(B) {
   const c = B.par && !B.cre ? 1 : 0;
   return {
     hp: 1 + (c ? CMBB[B.tier] : 0),
-    atk: (c ? CMBA[B.tier] : 0) + (B.atkB || 0)
+    atk: c ? CMBA[B.tier] : 0
   };
 }
 function stats(u) {
