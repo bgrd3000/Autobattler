@@ -890,6 +890,8 @@ function hitDamage(u, t, us, T, pierce, ranged, ev, a, ward, crush) {
     if (ev) ev.block = 1;
   }
   if (t.flee) v *= 2;
+  /* Lichtschild (Schmiede, Licht): weniger Schaden durch jeden Treffer */
+  if (T.guard && v > 0) v = Math.max(1, Math.round(v * (1 - T.guard)));
   /* Wesenlos (Essenz): Nahkampftreffer gehen ins Leere */
   if (!ranged && T.dodge && v > 0 && Math.random() < T.dodge) {
     v = 0;
@@ -909,13 +911,13 @@ function hitEffects(u, t, us, B, T, ranged, ev, v, chg) {
   if (B.melt && t.hp > 0) t.arm = Math.max(0, t.arm - 1);
   if (B.ls || u.rls) {
     const h0 = u.hp;
-    u.hp = Math.min(u.max, u.hp + Math.ceil(v / 3));
+    u.hp = Math.min(u.max, u.hp + Math.ceil(v * (B.lsF || 1 / 3))); /* lsF: Anteil aus der Schmiede */
     if (u.giLs && !B.ls) u.gxL = (u.gxL || 0) + (u.hp - h0);
   }
   const imm = !!T.imm,
     now = CTX ? CTX.t : 0;
   /* Leerenschlund: stiehlt dem Ziel Angriff (höchstens 3 je Ziel) */
-  if (B.drain && t.hp > 0 && !imm && (t.drN || 0) < 3 && t.atk > 1) {
+  if (B.drain && t.hp > 0 && !imm && (t.drN || 0) < (B.drN || 3) && t.atk > 1) {
     t.atk--;
     t.drN = (t.drN || 0) + 1;
     u.atk++;
@@ -974,7 +976,7 @@ function hitEffects(u, t, us, B, T, ranged, ev, v, chg) {
         .filter(o => foe(o) && !hl.includes(o) && dist(o, last) <= 15)
         .sort((p, q) => p.hp - q.hp)[0];
       if (!o) break;
-      hurt(o, Math.max(1, Math.ceil(v * 0.6)), us, u);
+      hurt(o, Math.max(1, Math.ceil(v * (B.chF || 0.6))), us, u); /* chF: Anteil aus der Schmiede */
       hl.push(o);
       ch.push([last.x, last.y, o.x, o.y]);
       last = o;
@@ -983,7 +985,7 @@ function hitEffects(u, t, us, B, T, ranged, ev, v, chg) {
   }
   /* Essenz-Merkmale beim Treffer */
   if (B.dread && t.hp > 0 && !imm && !T.king && now >= (t.dkT || 0)) {
-    t.dkT = now + 3;
+    t.dkT = now + (B.dcd || 3); /* dcd: Abklingzeit aus der Schmiede */
     morTest(t, us, 'fear');
   }
   if (B.drain && t.hp > 0 && !T.king && now >= (t.drT || 0)) {

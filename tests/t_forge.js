@@ -1,0 +1,104 @@
+/* Schmiede (17-forge.js): Werkstoff + Element-Steine, Werte je Basis, Fähigkeiten nach Stufe, Güte 6, Artefakte, KI */
+{
+  const chk = (c, m) => {
+    if (!c) process.exitCode = 1;
+    console.log((c ? 'ok ' : 'FAIL ') + m);
+  };
+  const click = (a, v) => CLICK({ target: { closest: () => ({ dataset: { a, v } }) } });
+  const st = (k, q) => ({ type: 'st', k, q: q || 1 });
+  const near = (a, b) => Math.abs(a - b) < 1e-6;
+  click('restart');
+  click('fac', 'zw');
+
+  /* Auswahl */
+  chk(forgeOk([st('k', 1), st('F')]) && !forgeOk([st('k', 1), st('F'), st('I')]), 'Kristall Güte 1: genau ein Platz');
+  chk(forgeOk([st('k', 3), st('F'), st('I'), st('L')]) && !forgeOk([st('k', 3), st('F'), st('I'), st('L'), st('R')]), 'Güte 3: drei Plätze');
+  chk(forgeSlots(st('s', 6)) === 5 && !forgeOk([st('k', 2), st('t', 2), st('F')]) && !forgeOk([st('k', 2)]), 'höchstens 5 Plätze, ein Werkstoff, mindestens ein Element-Stein');
+  chk(alcCap([st('k', 4)]) === 5 && alcCap([st('F')]) === ALCMAX, 'Fassungen: Werkstoff + Plätze, sonst wie bisher');
+
+  /* Werte: 1 Basis Feuer = +22 % Angriff; Werkstoff 1 Basis auf den Hauptwert; Aufschlag 1 + G/50 */
+  const L = [];
+  let o = forgeMake([st('k', 1), st('F', 1)], L);
+  const R = RELI[o.R.r];
+  chk(R && R.sl === 'w' && near(R.fx.atkP, 0.44 * 1.02), 'Waffe aus Quarz + Feuer: +45 % Angriff (' + Math.round(R.fx.atkP * 100) + ')');
+  o = forgeMake([st('t', 2), st('I', 3), st('R', 1)], L);
+  const R2 = RELI[o.R.r];
+  chk(near(R2.fx.hpP, (0.32 * 2 + 0.32) * 1.08) && near(R2.fx.arm, 2 * 1.08), 'Rüstung: Wasser Güte 3 = 2 Basis, Erde 1 Basis, Werkstoff LP');
+  chk(o.q === 2 && rarOf(fgRarQ(12)).n === 'Selten' && rarOf(fgRarQ(20)).n === 'Legendär', 'Seltenheit nach Gesamtgüte');
+
+  /* Fähigkeiten: Stufe = Güte des seltenen Steins, gleiche addieren sich bis 5 */
+  o = forgeMake([st('k', 2), st('Y', 3), st('F', 1)], L);
+  chk(RELI[o.R.r].tr.rg === 4, 'Leben Güte 3: Regeneration 4');
+  o = forgeMake([st('k', 2), st('Y', 2), st('Y', 2)], L);
+  chk(RELI[o.R.r].tr.rg === 5 && fgG([['y', 2], ['y', 2]]) === 8, 'zwei Leben Güte 2: Stufe 4 (Regeneration 5); seltene zählen doppelt zur Güte');
+  o = forgeMake([st('k', 1), st('A', 3)], L);
+  chk(RELI[o.R.r].tr.ls && RELI[o.R.r].tr.lsF === 0.5 && /50 % des Schadens/.test(relDescQ(o.R.r, 3)), 'Blut Güte 3: Lebensraub 50 %, im Text');
+  chk(RELI[forgeMake([st('k', 1), st('L', 3)], L).R.r].tr.guard === 0.25, 'Licht: Lichtschild');
+
+  /* Güte 6: Sonderfähigkeit, zählt aber nur 5 */
+  o = forgeMake([st('k', 1), st('F', 6)], L);
+  chk(RELI[o.R.r].tr.burn === 1 && fgG([['f', 6]]) === 5, 'Feuer Güte 6: Brand, zählt 5');
+  o = forgeMake([st('k', 6), st('F', 1)], L);
+  chk(RELI[o.R.r].tr.crit === 0.2, 'Kristall Güte 6: Krit');
+
+  /* Formen */
+  o = forgeMake([st('u', 2), st('I', 2), st('I', 1)], L);
+  chk(RELI[o.R.r].use && RELI[o.R.r].use.k === 'heal' && RELI[o.R.r].use.v > 0, 'Kräuter + Wasser: Heiltrank');
+  o = forgeMake([st('a', 1), st('F', 1)], L);
+  chk(slotOf(o.R.r) === 't' && /Aura/.test(relDescQ(o.R.r, 3)), 'Arkan: Talisman mit Aura');
+  o = forgeMake([st('s', 1), st('D', 2)], L);
+  chk(slotOf(o.R.r) === 'b' && RELI[o.R.r].fx.ld > 2, 'Silber: Banner mit Standhaftigkeit');
+
+  /* Namen */
+  chk(/^Glühende Quarzklingen/.test(RELI[forgeMake([st('k', 1), st('F', 1)], L).R.r].n), 'Name: Beiwort + Werkstoff + Form');
+
+  /* Kennungen entstehen bei Bedarf (Spielstand, Mehrspieler) */
+  chk('fxk2_F3Z2' in RELI && RELI.fxk2_F3Z2 && RELI.fxk2_F3Z2.sl === 'w' && RS.fxk2_F3Z2, 'fx-Kennung wird beim Zugriff angelegt');
+  chk(RELI.fxq1_F1 === undefined && !('fxk1_F1I1' in RELI) && typeof RELI.hasOwnProperty === 'function', 'ungültige Kennungen bleiben leer');
+
+  /* Wirkung im Regiment: Anteile exakt, ohne Gütefaktor */
+  const u = S.units.find(x => !isK(x));
+  if (u) {
+    u.eq = { w: { r: 'fxk1_F1', q: 2 } };
+    chk(near(eqPct(u).atk, RELI.fxk1_F1.fx.atkP), 'Waffe wirkt mit genauem Anteil');
+    u.eq = { r: { r: 'fxt1_R1', q: 2 } };
+    chk(Math.abs(eqStats(u).armF - RELI.fxt1_R1.fx.arm) < 1e-9, 'Rüstung: genaue Rüstungspunkte');
+    u.eq = { w: { r: 'fxk1_A3', q: 2 } };
+    chk(eqTr(u).lsF === 0.5, 'Fähigkeit ohne Gütefaktor');
+    delete u.eq;
+  }
+
+  /* Artefakt: ab Güte 8 mit Zufall */
+  {
+    const r0 = Math.random;
+    Math.random = () => 0;
+    o = forgeMake([st('k', 4), st('F', 2), st('F', 2), st('I', 2), st('R', 2)], L);
+    Math.random = r0;
+    chk(o.art && FORGE.artN.includes(RELI[o.R.r].n) && RELI[o.R.r].fx.art, 'Artefakt bei Güte 8 und Glück: eigener Name');
+    Math.random = () => 0.99;
+    o = forgeMake([st('k', 4), st('F', 2), st('F', 2), st('I', 2), st('R', 2)], L);
+    Math.random = r0;
+    chk(!o.art, 'ohne Glück kein Artefakt');
+  }
+
+  /* Oberfläche: Schmieden-Knopf und Hinweis */
+  S.stash = [st('k', 2), st('F', 1), st('I', 1)];
+  S.alc = [0, 1];
+  S.step = 'build';
+  const h = enchPanel();
+  chk(/Schmieden/.test(h) && /2 Plätze/.test(h), 'Alchemie zeigt Schmieden und Plätze');
+  S.phase = 'build';
+  click('alcCombine');
+  chk(S.stash.some(x => x.type === 'rel' && /^fx/.test(x.r)) && S.alcOut && S.alcOut.r.startsWith('fx'), 'Schmieden über die Alchemie');
+
+  /* KI: schmiedet für freie Plätze und legt an */
+  {
+    const us = [{ uid: 1, t: Object.keys(U).find(t => U[t].fac === 'zw' && U[t].tier === 1), s: 1, b: {}, f: 0 }];
+    const ai = { fac: 'zw', stash: [st('k', 2), st('F', 2), st('I', 1), st('t', 1), st('R', 1)], chr: [] };
+    aiForge(ai, us);
+    chk(us[0].eq && us[0].eq.w && /^fx/.test(us[0].eq.w.r) && us[0].eq.r && /^fx/.test(us[0].eq.r.r), 'KI schmiedet Waffe und Rüstung');
+  }
+
+  /* Draft-Wert: Element-Stein mit Werkstoff im Lager so viel wert wie ein Einheiten-Stein mit Partner */
+  chk(itemVal(st('F'), {}, [st('k', 1)], 'zw') >= 4.5 && itemVal(st('L'), {}, [st('k', 1)], 'zw') > itemVal(st('F'), {}, [st('k', 1)], 'zw'), 'KI: Element-Stein mit Werkstoff ≥ 4,5, seltener mehr');
+}

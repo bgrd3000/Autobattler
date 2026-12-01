@@ -1,0 +1,272 @@
+/* Autobattler · Schmiede: Alchemie mit Werkstoff und bis zu 5 Plätzen (Florens, 1.12.; Doc claude/alchemie-5-plaetze.md)
+   · Ein Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter) bestimmt die Form; seine Güte = Zahl der offenen Plätze (1–5).
+   · Grundsteine (Feuer, Wasser, Erde, Luft, Dunkelheit) geben Werte, seltene Steine (Licht … Blut) Fähigkeiten.
+   · Wert je Stein: Güte 1 = 1 Basis, jede Stufe darüber +0,5 (höchstens Güte 5). Gesamtgüte G = Summe der Steine
+     (je höchstens 5, seltene doppelt), Aufschlag × (1 + G/50). Der Werkstoff gibt 1 Basis auf den Hauptwert seiner Form.
+   · Güte 6: zusätzliche Sonderfähigkeit des Steins bzw. der Form (zählt nicht weiter zur Güte).
+   · Artefakte: ab G 8 mit (G − 7) % Chance; Name und ×1,3 auf alle Werte, manche nur mit bestimmtem seltenem Stein ab Güte 4.
+   Gegenstände heißen fx…; ihre Einträge in RELI/RS entstehen bei Bedarf (forgeDef) und tragen exakte Werte (R.fx),
+   die 17-gear.js ohne Gütefaktor übernimmt. Kennung: fx<Werkstoff><Güte>_<Stein><Güte>…[!<Artefakt>] */
+
+const FORGE = {
+  /* Werkstoff → Form: Platz, Wort im Namen, Geschlecht (nameMod), Hauptwert, Güte-6-Fähigkeit der Form */
+  form: {
+    k: { sl: 'w', n: 'klingen', g: 'pl', main: 'atk', ic: 'LI', g6: { crit: 0.2 } },
+    t: { sl: 'r', n: 'harnische', g: 'pl', main: 'hp', ic: 'SI', g6: { rhalf: 1 } },
+    s: { sl: 'b', n: 'banner', g: 'n', main: 'ld', ic: 'GE', g6: { banner: 1, aura: 1 } },
+    a: { sl: 't', n: 'amulett', g: 'n', main: 'atk', ic: 'u-star', g6: {} },
+    u: { sl: 'c', n: 'trank', g: 'm', main: 'heal', ic: 'KL', g6: {} }
+  },
+  /* Grundsteine: Wert je Basis (atk/hp in Anteilen des Regiments, sonst Punkte) und Güte-6-Fähigkeit */
+  base: {
+    f: { v: { atk: 0.22 }, g6: { burn: 1 } },
+    i: { v: { hp: 0.32 }, g6: { shield: 1 } },
+    r: { v: { arm: 2 }, g6: { steady: 1 } },
+    b: { v: { ini: 1.5 }, g6: { shade: 1 } },
+    d: { v: { ld: 2 }, g6: { fear: 1 } }
+  },
+  /* Seltene Steine: Fähigkeit je Stufe 1–5 (Güte des Steins, gleiche addieren sich bis 5) und Güte-6-Sonderfähigkeit.
+     Stufe 3 ≈ zwei Picks (Messung 1.12., Lauf 4: Leben und Tod im Ziel, die übrigen danach gestärkt bzw. ersetzt) */
+  rare: {
+    l: { lv: n => ({ guard: [0.12, 0.18, 0.25, 0.3, 0.35][n - 1] }), g6: { holy: 1 } },
+    z: { lv: n => ({ chain: 1, chF: [0.4, 0.6, 0.8, 1, 1.2][n - 1] }), g6: { storm: 5 } },
+    y: { lv: n => ({ rg: [2, 3, 4, 5, 6][n - 1] }), g6: { rebirth: 1 } },
+    x: { lv: n => ({ hunt: [3, 4, 6, 7, 9][n - 1] }), g6: { plague: 2 } },
+    g: { lv: n => ({ dread: 1, dcd: [4, 3, 2, 1.5, 1][n - 1] }), g6: { soul: 1 } },
+    t: { lv: n => ({ crush: [1, 2, 2, 3, 4][n - 1] }), g6: { pull: 1 } },
+    v: { lv: n => ({ drain: 1, drN: [1, 2, 3, 4, 5][n - 1] }), g6: { dispel: 1 } },
+    c: { lv: n => ({ echo: [0.15, 0.22, 0.3, 0.36, 0.42][n - 1], haste: [0.05, 0.1, 0.15, 0.2, 0.25][n - 1] }), g6: { rewind: 6 } },
+    a: { lv: n => ({ ls: 1, lsF: [0.25, 0.35, 0.5, 0.6, 0.7][n - 1] }), g6: { berserk: 1 } }
+  },
+  /* Trank: Art nach dem stärksten Grundstein; v je Basis und Obergrenze */
+  potion: {
+    i: { k: 'heal', v: 12, max: 90 },
+    b: { k: 'haste', v: 20, max: 150 },
+    f: { k: 'rage', v: 2, max: 20 },
+    r: { k: 'ward', v: 1.5, max: 15 },
+    d: { k: 'fire', v: 6, max: 60 }
+  },
+  /* Talisman (Aura im Umkreis von 12): Punkte je Basis */
+  aura: { atk: 1, hp: 1, arm: 1, ini: 1, ld: 1 },
+  slots: 5,
+  qmax: 5,
+  step: 0.5,
+  gdiv: 50,
+  /* Artefakte */
+  art: { g0: 8, p: 0.01, f: 1.3 },
+  artN: ['Drachenzahn', 'Sternenfall', 'Morgenrot', 'Eisenwille', 'Nachtschwur', 'Ahnenruf', 'Königsstolz', 'Schicksalsband'],
+  artR: {
+    l: 'Sonnenkrone',
+    z: 'Donnerkeil der Alten',
+    y: 'Weltenbaumherz',
+    x: 'Sense des Fährmanns',
+    g: 'Geisterlaterne',
+    t: 'Abgrundanker',
+    v: 'Leerenauge',
+    c: 'Stundenglas der Ewigkeit',
+    a: 'Blutschwur'
+  }
+};
+/* Wert einer Basis je Größe (für den Werkstoff, Talisman-Aura und Trank) */
+const FGU = { atk: 0.22, hp: 0.32, arm: 2, ini: 1.5, ld: 2, heal: 1 };
+const FORMK = Object.keys(FORGE.form),
+  isRareEl = e => !!FORGE.rare[e],
+  /* Basis eines Steins nach seiner Güte, Gesamtgüte, Aufschlag */
+  fgB = q => 1 + FORGE.step * (Math.min(FORGE.qmax, q) - 1),
+  fgG = els => els.reduce((s, [e, q]) => s + Math.min(FORGE.qmax, isRareEl(e) ? 2 * q : q), 0),
+  fgM = G => 1 + G / FORGE.gdiv,
+  /* Seltenheit (Anzeige, rarOf) nach Gesamtgüte: 1–5 Gewöhnlich … 20–25 Legendär */
+  fgRarQ = G => (G >= 20 ? 6 : G >= 15 ? 5 : G >= 10 ? 4 : G >= 6 ? 3 : 2);
+
+/* Kennung lesen: fxk3_F2I1Z3!2 → { w: 'k', wq: 3, els: [['f',2],['i',1],['z',3]], art: 2 } */
+function fgParse(id) {
+  const m = /^fx([a-z])(\d)_((?:[A-Z]\d)+)(?:!(\d+))?$/.exec(id);
+  if (!m || !FORGE.form[m[1]]) return null;
+  const els = (m[3].match(/[A-Z]\d/g) || []).map(s => [RES[s[0]] && RES[s[0]].el, +s[1]]);
+  if (els.some(([e]) => !e) || els.length > Math.min(FORGE.slots, +m[2])) return null;
+  return { w: m[1], wq: +m[2], els, art: m[4] != null ? +m[4] : -1 };
+}
+/* Kennung bauen: Werkstoff + Element-Steine (sortiert), optional Artefakt */
+function fgKey(w, wq, stones, art) {
+  const s = stones
+    .map(st => st.k + Math.min(6, stQ(st)))
+    .sort()
+    .join('');
+  return `fx${w}${Math.min(9, wq)}_${s}${art != null && art >= 0 ? '!' + art : ''}`;
+}
+
+/* Werte, Fähigkeiten, Name eines geschmiedeten Gegenstands */
+function fgCalc(P) {
+  const F = FORGE.form[P.w],
+    G = fgG(P.els),
+    M = fgM(G) * (P.art >= 0 ? FORGE.art.f : 1),
+    B = {}; /* Basis je Grundstein */
+  for (const [e, q] of P.els) if (FORGE.base[e]) B[e] = (B[e] || 0) + fgB(q);
+  /* Werte je Basis; der Werkstoff gibt 1 Basis auf den Hauptwert seiner Form (FGU = Wert einer Basis) */
+  const val = { atk: 0, hp: 0, arm: 0, ini: 0, ld: 0, heal: 0 };
+  for (const e in B) for (const k in FORGE.base[e].v) val[k] += FORGE.base[e].v[k] * B[e];
+  val[F.main] += FGU[F.main];
+  for (const k in val) val[k] *= M;
+  const basis = (Object.values(B).reduce((a, b) => a + b, 0) + 1) * M;
+  /* Fähigkeiten: seltene Steine nach Stufe, Güte 6 dazu die Sonderfähigkeit */
+  const tr = {},
+    lv = {};
+  for (const [e, q] of P.els) if (isRareEl(e)) lv[e] = Math.min(FORGE.qmax, (lv[e] || 0) + Math.min(FORGE.qmax, q));
+  /* Artefakt: jede Fähigkeit eine Stufe höher (höchstens 5) */
+  for (const e in lv) Object.assign(tr, FORGE.rare[e].lv(Math.min(FORGE.qmax, lv[e] + (P.art >= 0 ? 1 : 0))));
+  for (const [e, q] of P.els) if (q >= 6) Object.assign(tr, (FORGE.rare[e] || FORGE.base[e]).g6);
+  if (P.wq >= 6) Object.assign(tr, F.g6);
+  /* Name: Werkstoff (Güte-Name) + Form, Beiwort und Beiname aus den zwei stärksten Steinen; Artefakte eigener Name */
+  const top = [...P.els]
+      .sort((a, b) => b[1] - a[1] || isRareEl(b[0]) - isRareEl(a[0]))
+      .map(([e]) => e)
+      .filter((e, i, A) => A.indexOf(e) === i)
+      .slice(0, 2),
+    mat = (GRN[P.w] && GRN[P.w][Math.min(6, P.wq) - 1]) || RES[P.w].n,
+    base = mat + F.n,
+    n = P.art >= 0 ? fgArtName(P) : nameMod(base, F.g, top);
+  return { F, G, val, tr, n, top, basis };
+}
+/* Artefakt-Name: mit seltenem Stein ab Güte 4 sein eigenes, sonst einer der allgemeinen (Index art) */
+function fgArtName(P) {
+  const r = P.els.find(([e, q]) => isRareEl(e) && q >= 4);
+  return r && P.art === 99 ? FORGE.artR[r[0]] : FORGE.artN[P.art % FORGE.artN.length];
+}
+/* Eintrag in RELI/RS anlegen (einmal je Kennung) */
+function forgeDef(id) {
+  if (Object.prototype.hasOwnProperty.call(RELI, id)) return id;
+  const P = fgParse(id);
+  if (!P) return null;
+  const C = fgCalc(P),
+    F = C.F,
+    v = C.val,
+    dom = C.top.find(e => FORGE.base[e]) || C.top[0],
+    R = {
+      n: C.n,
+      sl: F.sl,
+      ic: F.ic,
+      c: (EL[dom] && EL[dom].c) || '#c9b27a',
+      tr: F.sl === 'c' ? {} : C.tr,
+      alc: 1,
+      fx: { G: C.G, atkP: v.atk, hpP: v.hp, arm: v.arm, ini: v.ini, ld: v.ld, art: P.art >= 0 }
+    };
+  /* Talisman: Aura in Punkten (je Basis FORGE.aura) */
+  if (F.sl === 't')
+    R.fx.aura = {
+      atk: (v.atk / FGU.atk) * FORGE.aura.atk,
+      arm: (v.arm / FGU.arm) * FORGE.aura.arm,
+      ld: (v.ld / FGU.ld) * FORGE.aura.ld,
+      ini: (v.ini / FGU.ini) * FORGE.aura.ini,
+      heal: (v.hp / FGU.hp) * FORGE.aura.hp
+    };
+  /* Trank: Art nach dem stärksten Grundstein, Stärke nach der Basis aller Steine */
+  if (F.sl === 'c') {
+    const Pt = FORGE.potion[C.top.find(e => FORGE.potion[e]) || 'i'];
+    R.use = { k: Pt.k, v: Math.min(Pt.max, Math.round(Pt.v * C.basis)) };
+  }
+  RELI[id] = R;
+  RS[id] = {};
+  return id;
+}
+/* Kennungen fx… entstehen beim ersten Zugriff (gespeicherte Spielstände, Mehrspieler, Kampf) */
+{
+  const lazy = (obj, mk) =>
+    Object.setPrototypeOf(
+      obj,
+      new Proxy(
+        {},
+        {
+          /* andere Schlüssel wie bei einem gewöhnlichen Objekt (hasOwnProperty, toString …) */
+          get: (t, k) => (typeof k === 'string' && k.startsWith('fx') ? (forgeDef(k) ? mk(k) : undefined) : Reflect.get(Object.prototype, k)),
+          has: (t, k) => (typeof k === 'string' && k.startsWith('fx') ? !!forgeDef(k) : k in Object.prototype)
+        }
+      )
+    );
+  lazy(RELI, k => RELI[k]);
+  lazy(RS, k => RS[k]);
+}
+
+/* ── Schmieden ────────────────────────────────────────────────────────────────────────────────────── */
+const isForm = st => !!(st && st.type === 'st' && FORGE.form[st.k]);
+const isElSt = st => !!(st && st.type === 'st' && RES[st.k] && RES[st.k].el);
+/* passt die Auswahl? genau ein Werkstoff und 1 bis (Güte des Werkstoffs) Element-Steine */
+function forgeOk(stones) {
+  const w = stones.filter(isForm),
+    e = stones.filter(isElSt);
+  return w.length === 1 && e.length >= 1 && e.length + w.length === stones.length && e.length <= forgeSlots(w[0]);
+}
+const forgeSlots = w => Math.min(FORGE.slots, Math.max(1, stQ(w)));
+/* Artefakt würfeln: Index oder −1 */
+function forgeArt(G, els) {
+  if (G < FORGE.art.g0 || Math.random() >= (G - FORGE.art.g0 + 1) * FORGE.art.p) return -1;
+  const r = els.some(([e, q]) => isRareEl(e) && q >= 4);
+  return r && Math.random() < 0.5 ? 99 : Math.floor(Math.random() * FORGE.artN.length);
+}
+function forgeMake(stones, stash) {
+  const w = stones.find(isForm),
+    es = stones.filter(isElSt),
+    els = es.map(st => [RES[st.k].el, Math.min(6, stQ(st))]),
+    G = fgG(els),
+    art = forgeArt(G, els),
+    id = forgeDef(fgKey(w.k, stQ(w), es, art)),
+    q = fgRarQ(G) + (art >= 0 ? 1 : 0);
+  stash.push({ type: 'rel', r: id, q: Math.min(6, q) });
+  return {
+    R: { type: 'rel', r: id },
+    n: RELI[id].n,
+    d: `${art >= 0 ? '✦ Artefakt · ' : ''}${SLN[slotOf(id)]} · Güte ${G} · ${relDescQ(id, q)}`,
+    q: Math.min(6, q),
+    art: art >= 0
+  };
+}
+/* Beschreibung mit exakten Werten (relDescQ ruft dies für fx-Gegenstände) */
+function forgeDesc(id) {
+  const R = RELI[id],
+    X = R.fx,
+    pt = v => `+${Math.round(v * 100)} %`,
+    num = v => `+${Math.round(v * 10) / 10}`;
+  if (R.use) return USEN[R.use.k](R.use.v);
+  const s = [];
+  if (R.sl === 't') {
+    const A = X.aura;
+    for (const [k, n] of [['atk', 'Angriff'], ['arm', 'Rüstung'], ['ld', 'Standhaftigkeit'], ['ini', 'Initiative'], ['heal', 'Heilung je Zug']])
+      if (Math.round(A[k])) s.push(`${num(Math.round(A[k]))} ${n}`);
+    return 'Aura im Umkreis von 12: ' + s.join(', ');
+  }
+  if (X.atkP) s.push(`${pt(X.atkP)} Angriff`);
+  if (X.hpP) s.push(`${pt(X.hpP)} LP`);
+  if (X.arm) s.push(`${num(X.arm)} Rüstung`);
+  if (X.ini) s.push(`${num(X.ini)} Initiative`);
+  if (X.ld) s.push(`${num(X.ld)} Standhaftigkeit`);
+  const T = R.tr || {};
+  for (const [t, v] of Object.entries(T)) if (!FGP.includes(t)) s.push(FGTX[t] ? FGTX[t](v, T) : TRC[t] ? TRC[t](v) : '');
+  return s.filter(Boolean).join(' · ');
+}
+/* Zusatzwerte einzelner Fähigkeiten (nur Schmiede) und ihre Texte */
+const FGP = ['chF', 'dcd', 'drN', 'lsF'],
+  FGTX = {
+    chain: (v, T) => `Blitzkette: Treffer springen auf zwei weitere Gegner (${Math.round((T.chF || 0.6) * 100)} % Schaden)`,
+    dread: (v, T) => `Grauen: Getroffene müssen eine Mutprobe bestehen (höchstens alle ${T.dcd || 3} s)`,
+    drain: (v, T) => `Leerenschlund: jeder Treffer stiehlt dem Ziel 1 Angriff (höchstens ${T.drN || 3} je Ziel)`,
+    ls: (v, T) => `Lebensraub: heilt sich um ${Math.round((T.lsF || 1 / 3) * 100)} % des Schadens`
+  };
+TRC.guard = v => `Lichtschild: ${Math.round(v * 100)} % weniger Schaden`;
+
+/* Zahl der Fassungen in der Alchemie: mit Werkstoff 1 + seine Plätze, sonst ALCMAX (15-alchemy.js) */
+function alcCap(sel) {
+  const w = (sel || []).find(isForm);
+  return w ? 1 + forgeSlots(w) : ALCMAX;
+}
+/* Hinweis unter den Fassungen, solange ein Werkstoff gewählt ist */
+function forgeHint(sel) {
+  const w = sel.find(isForm);
+  if (!w) return '';
+  const F = FORGE.form[w.k],
+    n = sel.filter(isElSt).length,
+    k = forgeSlots(w),
+    ok = forgeOk(sel),
+    G = fgG(sel.filter(isElSt).map(st => [RES[st.k].el, stQ(st)]));
+  return `<p class="note">${stName(w)}: ${SLN[F.sl]}, ${k} ${k === 1 ? 'Platz' : 'Plätze'} für Element-Steine (${n}/${k})${n ? ` · Güte ${G} (${rarOf(fgRarQ(G)).n})` : ''}${
+    ok ? '' : sel.some(st => !isForm(st) && !isElSt(st)) || sel.filter(isForm).length > 1 ? ' · nur ein Werkstoff und Element-Steine' : n ? '' : ' · setze Element-Steine dazu'
+  }</p>`;
+}

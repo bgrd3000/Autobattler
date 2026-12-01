@@ -189,6 +189,8 @@ function aiBuild(ai, r) {
     }
   }
   if (!AIPAY.on) aiChars(ai, r);
+  /* Schmiede zuerst: Werkstoff + Element-Steine für freie Plätze der stärksten Regimenter (17-forge.js) */
+  aiForge(ai, us);
   /* Alchemie: Element-Steine in Dreier- (sonst Zweier-)Gruppen kombinieren; Gegenstände bekommt die stärkste Einheit ohne */
   {
     const el = ai.stash.filter(st => RES[st.k].el);
@@ -341,4 +343,33 @@ function aiEquip(us, chr, it) {
   if (!u) return false;
   eqOf(u)[sl] = { r: it.r, q: it.q || 2 };
   return true;
+}
+
+/* KI schmiedet: für jeden freien Platz (Waffe, Rüstung, Banner) der stärksten Regimenter den besten Werkstoff dieser Form
+   mit den besten Element-Steinen (höchste Güte zuerst, bis zur Zahl der Plätze); was entsteht, legt sie gleich an */
+function aiForge(ai, us) {
+  const ord = us.filter(u => !isK(u)).sort((a, b) => U[b.t].val * b.s - U[a.t].val * a.s);
+  for (let guard = 0; guard < 12; guard++) {
+    const el = ai.stash.filter(isElSt).sort((a, b) => stQ(b) - stQ(a));
+    if (!el.length) return;
+    /* Form mit freiem Platz beim stärksten Regiment, für die ein Werkstoff da ist */
+    let pick = null;
+    for (const u of ord) {
+      for (const sl of SLU) {
+        if (eqOf(u)[sl]) continue;
+        const w = ai.stash.filter(st => isForm(st) && FORGE.form[st.k].sl === sl).sort((a, b) => stQ(b) - stQ(a))[0];
+        if (w) {
+          pick = w;
+          break;
+        }
+      }
+      if (pick) break;
+    }
+    if (!pick) return;
+    const use = [pick, ...el.slice(0, forgeSlots(pick))];
+    ai.stash = ai.stash.filter(st => !use.includes(st));
+    const loot = [];
+    forgeMake(use, loot);
+    loot.forEach(it => aiEquip(us, ai.chr, it));
+  }
 }
