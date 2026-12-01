@@ -126,4 +126,18 @@
     chk(o2 && !o2.art && o2.R.type === 'rel', 'ohne Glück: Gegenstand');
     chk(forgeBeing([st('F', 1)], { k: 'k' }) === null, 'ein Stein allein: kein Wesen');
   }
+
+  /* KI 1.12.: Talisman an den Charakter, früh warten bis alle Plätze voll, Werkstoff Güte 4+ nicht in alte Ausrüstung */
+  {
+    const t1 = Object.keys(U).find(t => U[t].fac === 'zw' && U[t].tier === 1), gc = Object.keys(CHR).find(c => !CHR[c].free);
+    const us = [{ uid: 1, t: t1, s: 1, b: {}, f: 0 }], ch = { id: 9, c: gc, lv: CHLV, q: 2 };
+    const ai = { fac: 'zw', stash: [st('a', 2), st('F', 1), st('I', 1)], chr: [ch] };
+    aiForge(ai, us, 6);
+    chk(ch.eq && ch.eq.t && /^fxa/.test(ch.eq.t.r), 'KI schmiedet Talisman für den Charakter');
+    const ai2 = { fac: 'zw', stash: [st('k', 3), st('F', 1)], chr: [] }, us2 = [{ uid: 2, t: t1, s: 1, b: {}, f: 0 }];
+    aiForge(ai2, us2, 1);
+    chk(!eqOf(us2[0]).w && ai2.stash.length === 2, 'KI wartet früh mit 1 Stein für 3 Plätze');
+    aiForge(ai2, us2, 6);
+    chk(eqOf(us2[0]).w && /^fxk/.test(eqOf(us2[0]).w.r), 'ab Runde ' + AIFG.wait + ' schmiedet sie trotzdem');
+  }
 }

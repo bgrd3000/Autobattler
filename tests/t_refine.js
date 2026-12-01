@@ -92,10 +92,14 @@ pick([['F', 3], ['F', 3], ['F', 3]]);
 chk(!/data-a="alcRefine"/.test(enchPanel()) && /data-a="alcCombine" disabled/.test(enchPanel()), 'höchste Güte: kein Veredeln, ohne Werkstoff kein Kombinieren');
 {
   const ai = S.ai[0];
-  ai.stash = [st('B', 1), st('B', 1), st('B', 1)];
+  ai.stash = [st('B', 1), st('B', 1), st('B', 1), st('F', 1), st('I', 1), st('R', 1)];
   const n0 = ai.units.length + (ai.chr || []).length;
   aiBuild(ai, 2);
-  chk(ai.stash.filter(s => RES[s.k].el).length === 1 && ai.stash.find(s => RES[s.k].el).q === 2, 'KI veredelt drei gleiche und hebt den besseren Stein für die Schmiede auf');
+  chk(ai.stash.some(s => s.k === 'B' && s.q === 2) && !ai.stash.some(s => s.k === 'B' && s.q === 1), 'KI veredelt drei gleiche, wenn mehr als 5 Element-Steine da sind, und hebt den Stein für die Schmiede auf');
+  const ai2 = S.ai[0];
+  ai2.stash = [st('B', 1), st('B', 1), st('B', 1)];
+  aiBuild(ai2, 2);
+  chk(ai2.stash.filter(s => s.k === 'B' && s.q === 1).length === 3, 'mit wenigen Steinen veredelt die KI nicht (Veredeln kostet Gesamtgüte)');
 }
 {
   const names = new Set([...Object.values(RELI).map(r => r.n), ...Object.values(U).map(u => u.n), ...Object.values(CHR).map(c => c.n), ...Object.values(GRN).flat(), ...Object.values(RES).map(r => r.n), ...GEARR.map(r => r.n || '')]);
