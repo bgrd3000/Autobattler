@@ -5374,6 +5374,150 @@ em.rar {
     animation: none;
   }
 }
+/* Bestenliste (44-scores.js): eigene Liste statt Berichtstabelle – größere Schrift, Rahmen um die besten Drei */
+.lbl {
+  list-style: none;
+  margin: 6px 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 16px;
+}
+.lbr {
+  display: grid;
+  grid-template-columns: 2.1em 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid #ffffff1a;
+  border-radius: 8px;
+  background: #00000024;
+}
+.lbp {
+  width: 1.9em;
+  height: 1.9em;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+  color: var(--mut);
+  border: 1px solid #ffffff2a;
+}
+.lbn {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.lbn b {
+  font-size: 17px;
+}
+.lbn small {
+  font-size: 13px;
+  color: var(--mut);
+}
+.lbn small b {
+  font-size: 13px;
+  color: inherit;
+}
+.lbs {
+  font-size: 21px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.lbr.top1,
+.lbr.top2,
+.lbr.top3 {
+  border-width: 2px;
+  padding: 10px 12px;
+}
+.lbr.top1 {
+  border-color: #f2c64c;
+  background: #f2c64c1c;
+  box-shadow: 0 0 10px #f2c64c40;
+}
+.lbr.top2 {
+  border-color: #cdd5e0;
+  background: #cdd5e014;
+}
+.lbr.top3 {
+  border-color: #c98a4a;
+  background: #c98a4a17;
+}
+.lbr.top1 .lbp {
+  background: #f2c64c;
+  border-color: #f2c64c;
+  color: #2a1a08;
+}
+.lbr.top2 .lbp {
+  background: #cdd5e0;
+  border-color: #cdd5e0;
+  color: #1e2430;
+}
+.lbr.top3 .lbp {
+  background: #c98a4a;
+  border-color: #c98a4a;
+  color: #24140a;
+}
+.lbr.top1 .lbs {
+  font-size: 24px;
+  color: #f2c64c;
+}
+.lbr.me {
+  outline: 2px dashed var(--br, #e6b04a);
+  outline-offset: 2px;
+}
+/* Statistik über der Liste */
+.lbst {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 6px;
+  margin: 6px 0 8px;
+}
+.lbk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 4px;
+  border-radius: 8px;
+  background: #00000024;
+  border: 1px solid #ffffff14;
+  text-align: center;
+}
+.lbk b {
+  font-size: 19px;
+}
+.lbk small {
+  font-size: 12px;
+  color: var(--mut);
+  line-height: 1.2;
+}
+.lbv {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.lbv th {
+  text-align: right;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mut);
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--ln);
+}
+.lbv td {
+  text-align: right;
+  padding: 4px;
+  border-bottom: 1px solid #ffffff10;
+  font-variant-numeric: tabular-nums;
+}
+.lbv th:first-child,
+.lbv td:first-child {
+  text-align: left;
+}
 /* Benannte Helden und besondere Schlachtfelder (33-heroes.js): Glückwunsch in Gold, Schild in der Kartenwahl, Pack */
 #heroM {
   z-index: 60;
@@ -7774,6 +7918,17 @@ const CHANGES = [
       'Fußvolk der Linie bildet keine Marschkolonne mehr, nur weil ein Nachbar im Weg steht; in der Schlachtreihe stehen die Blöcke mit etwas mehr Abstand',
       'Volksstein-Rest entfernt: Die Werte stehen fest in den Einheiten. Der frühere +1 Angriff wächst jetzt mit den Sternen. Mondjägerinnen heißen jetzt Rabenschützinnen',
       'Über 40 neue Bilder für Gegenstände (Waffen, Artefakte, Tränke und Schriftrollen)',
+      'Benannte Helden: 19 Helden (drei je Volk und vier Wanderer) mit eigener Fähigkeit und Artefakt, jeder höchstens einmal je Feldzug – zu finden im Draft, beim Anwerben und nach einem Sieg',
+      'Besondere Schlachtfelder in der Kartenwahl: Wartender Held, Schwert im Stein, Krone in der Gruft, Horn im Hügelgrab, Sternenkrater – der Ort leuchtet in der Feldmitte, der Sieger bekommt ihn',
+      'Neue Schmiede in der Alchemie: ein Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter) bestimmt, ob Waffe, Rüstung, Banner, Talisman oder Trank entsteht, und seine Güte, wie viele Element-Steine hineinpassen (bis 5)',
+      'Feuer, Wasser, Erde, Luft und Dunkelheit geben Werte, seltene Steine Fähigkeiten in fünf Stufen; Güte 6 bringt eine Sonderfähigkeit. Ein Element-Stein ist jetzt so viel wert wie ein Stein für Einheiten. Ab Gesamtgüte 8 kann ein benanntes Artefakt entstehen',
+      'Neue Fähigkeiten: Lichtschild (Licht), Tiefendruck (Tiefe), Leerenschlund (Leere); Blitzkette, Grauen, Echo und Lebensraub stärker. Die KI-Heere schmieden selbst',
+      'Rohstoffe kommen im Draft nach Bedarf: Eisen, Holz und Leder häufiger, Stein, Kräuter, Arkan und Kristall seltener. Jeder Rohstoff kann edel (Güte 4–6) kommen, Element-Steine auch veredelt (Güte 2–3)',
+      'Jedes Volk kann jeden Rohstoff verbauen: Geisterrufer, Geisterbeschwörer und Totenbeschwörer entstehen jetzt aus Arkan + Kristall. Die KI-Heere wählen im Draft gezielter',
+      'Charaktere kommen voll ausgebildet (Werte der früheren Stufe 3); Stufen und Befördern entfallen. Jedes Rezept hat zwei Steine, einer davon ein seltenerer; die Güte der Steine stärkt den Charakter um 10 % je Punkt',
+      'Stehende Regimenter wenden sich wieder dem Feind zu, statt nach einem Rückmarsch mit dem Rücken zu ihm zu stehen',
+      'Bestenliste größer und übersichtlicher: die besten Drei mit Rahmen in Gold, Silber und Bronze; dazu Statistik mit Ø Score, Siegquote, bester Schlacht und einem Vergleich der Völker',
+      'Startbildschirm: ruhiger, schlichter Hintergrund – Abendhimmel mit Bergen statt des bewegten Heerlagers',
       'Figuren nach Völkern: Zwerge klein und breit mit mächtigen Bärten, Orks groß mit Topfhelm und Wappenrock, Dunkelelfen schlank mit Kapuze, Dornen-Schultern und gebogenen Klingen, Hochelfen mit Federhut und Degen, Barbaren mit Fellumhang, Zöpfen und Hörnerhelm',
       'Eigene Figuren für Minotauren, Kriegslöwen und gepanzerte Kriegskeiler; Hellebardiere tragen Hellebarden, Axtwerfer Wurfäxte; Greifenreiter reiten echte Greife, so groß wie Pegasi',
       'Große Karten: Im letzten Drittel des Feldzugs wird auf doppelter Fläche gekämpft, mit sechs eigenen Karten – auch im Mehrspieler',
@@ -16571,6 +16726,7 @@ function actCtx(u, us, ev, B, t) {
     },
     still = () => {
       u.stl += DT;
+      restFace(u, foes); /* stehend wieder zum Feind bzw. zur Front ausrichten (23-lines.js) */
       /* Schwung geht beim Anhalten nicht ganz verloren: kurzes Stocken, kein Anfahren aus dem Stand */
       u.acc = u.stl > 1.5 ? 0 : (u.acc || 0) * 0.5;
       if (u.stl > 3) u.run = 0;
@@ -17130,10 +17286,7 @@ function actMove(A, goal) {
         ev.push(E('blaze', u, { v: 1 + u.st, area: hl.map(o => [o.x, o.y, 1 + u.st]) }));
       }
     }
-  } else {
-    lineRest(u, foes);
-    still();
-  }
+  } else still();
 }
 /* Ein Zug eines Regiments (alle DT = 0,5 s) */
 function act(u, us, ev) {
@@ -18401,6 +18554,23 @@ function lineRest(u, foes) {
     if (Math.abs(Math.atan2(Math.sin(an - F), Math.cos(an - F))) <= Math.PI / 2) a = an;
   }
   turnTo(u, a, true);
+}
+
+/* Stehende Regimenter richten sich wieder aus (Dez 2026): Wer auf seinen Platz zurückmarschiert ist, stand bisher mit dem
+   Rücken zum Feind weiter – Sichtkegel und Flanke zeigten nach hinten. Linien-Fußvolk wie lineRest; alle anderen nach
+   LINEX.rest s Stillstand zum nächsten sichtbaren Feind in LINEX.look (in jeder Richtung), sonst geradeaus zur Front.
+   Nicht im Nahkampf, auf der Flucht oder direkt nach einem Schuss (dann zielt das Regiment). Aus still() in 21-combat.js. */
+LINEX.rest = 1;
+LINEX.look = 40;
+function restFace(u, foes) {
+  if (!LINEX.on || u.sg || u.flee || u.pin || UB(u).king) return;
+  if (CTX && u.shT != null && CTX.t - u.shT < 1) return;
+  if (laneUnit(u)) return lineRest(u, foes);
+  if ((u.stl || 0) < LINEX.rest) return;
+  const near = foes
+    .filter(o => o.hp > 0 && !UB(o).king && !o.flee && gapAB(u, o) <= LINEX.look)
+    .sort((p, q) => gapAB(u, p) - gapAB(u, q))[0];
+  turnTo(u, near ? Math.atan2(near.y - u.y, near.x - u.x) : frontA(u.side), true);
 }
 
 /* ---------- Gemeinsamer Vormarsch (Dez 2026, claude/schlachtlinie.md Punkt 3) ----------
@@ -29817,7 +29987,7 @@ const NAMEMAX = 20; /* wie ARMYMAX (30-state.js) */
 /* Ergebnis eines Feldzugs für die Bestenliste */
 const runRes = () => {
   const t = (S && S.tab && S.tab['']) || { w: 0, l: 0 };
-  return { w: t.w, d: 0, l: t.l, won: !!S.won, sc: runScore(), n: (S.cfg && S.cfg.n) || 5 };
+  return { w: t.w, d: 0, l: t.l, won: !!S.won, sc: runScore(), n: (S.cfg && S.cfg.n) || 5, bs: bestBattle() };
 };
 /* Score einer Schlacht: Sieg, wie deutlich (Verluste, Schadenstausch), wie entschieden (Lager gefallen, Armee gebrochen,
    knapp), wie schnell, und gegen welche Übermacht. Absichtlich nicht ganz durchschaubar, aber nachvollziehbar gerechnet. */
@@ -29851,7 +30021,14 @@ const runScore = () => {
     n = (S.cfg && S.cfg.n) || 5;
   return Math.round(b * (S.won ? 1.15 : 1) * (SCN[n] || 1));
 };
-const LB = { list: null, err: '', sent: false, busy: false, mine: null, nb: 0 };
+/* beste einzelne Schlacht des Feldzugs (für die Statistik der Bestenliste) */
+const bestBattle = () => Math.max(0, ...Object.values((S && S.scB) || {}));
+const LB = { list: null, stats: null, err: '', sent: false, busy: false, mine: null, nb: 0 };
+/* Antwort des Servers: { list, stats } – ältere Server liefern nur die Liste */
+const lbTake = j => {
+  LB.list = Array.isArray(j) ? j : j.list || [];
+  LB.stats = Array.isArray(j) ? null : j.stats || null;
+};
 const LBNB = [4, 6, 8, 10, 12],
   lbNb = () => LB.nb || (S ? NB() : 8);
 const lbName = () => {
@@ -29863,9 +30040,9 @@ const lbName = () => {
 };
 async function lbLoad() {
   try {
-    const r = await fetch('api/scores?nb=' + lbNb());
+    const r = await fetch('api/scores?stats=1&nb=' + lbNb());
     if (!r.ok) throw new Error(r.status);
-    LB.list = await r.json();
+    lbTake(await r.json());
     LB.err = '';
   } catch (e) {
     LB.err = 'Die Bestenliste gibt es nur in der Online-Version.';
@@ -29897,7 +30074,7 @@ async function lbSend() {
       return render();
     }
     const j = await r.json();
-    LB.list = j.list;
+    lbTake(j);
     LB.mine = j.id;
     LB.nb = j.nb || NB();
     LB.sent = true;
@@ -29916,17 +30093,53 @@ const lbTabs = () =>
   ).join('')}</div>`;
 function lbTable() {
   if (LB.err) return `<p class="note">${LB.err}</p>`;
-  return lbTabs() + lbRows();
+  return lbTabs() + lbStats() + lbRows();
 }
+/* Datum eines Eintrags kurz (Tag.Monat.) */
+const lbDate = t => {
+  const d = new Date(t || 0);
+  return t ? `${d.getDate()}.${d.getMonth() + 1}.` : '';
+};
+/* Liste: Platz, Name mit Volk und Kennzahlen, Score; die besten Drei mit Rahmen (Gold, Silber, Bronze) */
 function lbRows() {
   if (!LB.list) return '<p class="note">Lädt …</p>';
   if (!LB.list.length) return '<p class="note">Noch keine Einträge – sei der Erste.</p>';
-  return `<table class="rept rank"><tr><th>#</th><th>Name</th><th>S</th><th>N</th><th>Score</th></tr>${LB.list
-    .map(
-      (x, i) =>
-        `<tr${x.id === LB.mine ? ' class="me"' : ''}><td>${i + 1}</td><td>${esc(x.name)} <small>${FAC[x.fac] ? FAC[x.fac].n : ''}${x.won ? ' · Feldzug gewonnen' : ''}</small></td><td>${x.w}</td><td>${x.l}</td><td><b>${x.sc ?? x.pts}</b></td></tr>`
-    )
-    .join('')}</table>`;
+  const nb = lbNb();
+  return `<ol class="lbl">${LB.list
+    .map((x, i) => {
+      const sc = x.sc ?? x.pts,
+        info = [
+          FAC[x.fac] ? FAC[x.fac].n : '',
+          `${x.n || 5} Heere`,
+          x.won ? '<b>Feldzug gewonnen</b>' : '',
+          lbDate(x.t)
+        ].filter(Boolean),
+        kz = [
+          `${x.w}–${x.l}`,
+          `Ø ${Math.round(sc / (x.nb || nb))} je Schlacht`,
+          Number.isInteger(x.bs) && x.bs > 0 ? `beste ${x.bs}` : ''
+        ].filter(Boolean);
+      return `<li class="lbr${i < 3 ? ' top' + (i + 1) : ''}${x.id === LB.mine ? ' me' : ''}"><span class="lbp">${i + 1}</span><span class="lbn"><b>${esc(x.name)}</b><small>${info.join(' · ')}</small><small>${kz.join(' · ')}</small></span><span class="lbs">${sc}</span></li>`;
+    })
+    .join('')}</ol>`;
+}
+/* Statistik über alle gespeicherten Feldzüge dieser Länge (vom Server gerechnet) */
+function lbStats() {
+  const s = LB.stats;
+  if (!s || !s.n) return '';
+  const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0),
+    tile = (v, t) => `<div class="lbk"><b>${v}</b><small>${t}</small></div>`,
+    fr = FK.filter(f => s.fac[f] && s.fac[f].n).sort((a, b) => s.fac[b].avg - s.fac[a].avg);
+  return `<div class="lbst">${tile(s.n, 'Feldzüge')}${tile(s.avg, 'Ø Score')}${tile(pct(s.won, s.n) + ' %', 'gewonnen')}${tile(pct(s.w, s.w + s.l) + ' %', 'Schlachten gewonnen')}${s.bs ? tile(s.bs, 'beste Schlacht') : ''}</div>${
+    fr.length
+      ? `<table class="lbv"><tr><th>Volk</th><th>Feldzüge</th><th>Ø Score</th><th>Bester</th><th>gewonnen</th></tr>${fr
+          .map(f => {
+            const v = s.fac[f];
+            return `<tr><td>${FAC[f].n}</td><td>${v.n}</td><td>${v.avg}</td><td>${v.best}</td><td>${pct(v.won, v.n)} %</td></tr>`;
+          })
+          .join('')}</table>`
+      : ''
+  }`;
 }
 const lbRule = () =>
   'Der Score wertet jede Schlacht: den Sieg, wie deutlich und wie schnell er errungen wurde, das Kräfteverhältnis – und am Ende den Feldzug. Genauer verraten die Chronisten es nicht. Jede Feldzuglänge hat eine eigene Liste.';
