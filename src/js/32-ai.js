@@ -192,21 +192,19 @@ function aiBuild(ai, r) {
   /* Schmiede zuerst: Werkstoff + Element-Steine für freie Plätze der stärksten Regimenter (17-forge.js) */
   aiForge(ai, us);
   /* Alchemie: Element-Steine in Dreier- (sonst Zweier-)Gruppen kombinieren; Gegenstände bekommt die stärkste Einheit ohne */
-  {
-    const el = ai.stash.filter(st => RES[st.k].el);
-    ai.stash = ai.stash.filter(st => !RES[st.k].el);
-    ai.chr = ai.chr || [];
-    while (el.length) {
-      const g = el.splice(0, el.length >= 3 && el.length !== 4 ? 3 : Math.min(2, el.length));
-      /* drei gleiche Steine werden immer veredelt (19-refine.js); der bessere Stein kommt zurück in den Vorrat */
-      if (canRefine3(g)) {
-        el.push(refineOut(g[0]));
-        continue;
+  /* Element-Steine: nur noch veredeln (drei gleiche); sonst bleiben sie für die Schmiede im Lager (Florens, 1.12.:
+     Wesen und Charaktere entstehen nur noch als Artefakt der Schmiede) */
+  for (let again = true; again; ) {
+    again = false;
+    const el = ai.stash.filter(isElSt);
+    for (const st of el) {
+      const g = el.filter(o => o.k === st.k && stQ(o) === stQ(st)).slice(0, 3);
+      if (g.length === 3 && canRefine3(g)) {
+        ai.stash = ai.stash.filter(o => !g.includes(o));
+        ai.stash.push(refineOut(g[0]));
+        again = true;
+        break;
       }
-      const loot = [],
-        o = alcMake(g.map(st => RES[st.k].el).join(''), us, ai.chr, loot, Math.min(6, alcQ(g) + (r >> 3)));
-      loot.forEach(it => aiEquip(us, ai.chr, it));
-      if (!o) break;
     }
   }
   /* Ausrüstungs-Alchemie (0.15): seltene Rohstoffe der Güte 4–6 paarweise zu Ausrüstung */

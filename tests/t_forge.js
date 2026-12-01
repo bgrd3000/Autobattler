@@ -101,4 +101,29 @@
 
   /* Draft-Wert: Element-Stein mit Werkstoff im Lager so viel wert wie ein Einheiten-Stein mit Partner */
   chk(itemVal(st('F'), {}, [st('k', 1)], 'zw') >= 4.5 && itemVal(st('L'), {}, [st('k', 1)], 'zw') > itemVal(st('F'), {}, [st('k', 1)], 'zw'), 'KI: Element-Stein mit Werkstoff ≥ 4,5, seltener mehr');
+
+  /* 1.12.: Luft gibt Tempo, Werkstoff Güte 6 bei Arkan und Kräuter verdoppelt */
+  {
+    const a = RELI[forgeDef(fgKey('k', 1, [st('B', 1)], -1))];
+    chk(a.fx.spdP > 0.19 && a.fx.spdP < 0.25, 'Luft: +20 % Tempo je Basis (' + a.fx.spdP + ')');
+    const t5 = RELI[forgeDef(fgKey('a', 5, [st('F', 2)], -1))].fx.aura, t6 = RELI[forgeDef(fgKey('a', 6, [st('F', 2)], -1))].fx.aura;
+    const k = Object.keys(t6)[0];
+    chk(k && t6[k] > t5[k] * 1.9, 'Arkan Güte 6: Aura doppelt (' + t5[k] + ' → ' + t6[k] + ')');
+    const p5 = RELI[forgeDef(fgKey('u', 5, [st('I', 2)], -1))].use, p6 = RELI[forgeDef(fgKey('u', 6, [st('I', 2)], -1))].use;
+    chk(p6.v >= p5.v * 2 - 1, 'Kräuter Güte 6: Trank doppelt (' + p5.v + ' → ' + p6.v + ')');
+  }
+  /* Wesen nur als Artefakt: Glück 0 → Wesen, Glück 1 → Gegenstand */
+  {
+    const kU = Object.keys(ALC).find(k => ALC[k].u && k.length === 2);
+    const mk = () => [st('s', 5), ...[...kU].map(e => st(e.toUpperCase(), 5)), st('F', 5)];
+    const r0 = Math.random;
+    Math.random = () => 0;
+    const us = [], o = forgeMake(mk(), [], us, []);
+    Math.random = () => 0.999;
+    const o2 = forgeMake(mk(), [], [], []);
+    Math.random = r0;
+    chk(o && o.art && us.length === 1 && us[0].t === CREC[ALC[kU].u], 'Artefakt wird zum Wesen (' + (o && o.n) + ')');
+    chk(o2 && !o2.art && o2.R.type === 'rel', 'ohne Glück: Gegenstand');
+    chk(forgeBeing([st('F', 1)], { k: 'k' }) === null, 'ein Stein allein: kein Wesen');
+  }
 }

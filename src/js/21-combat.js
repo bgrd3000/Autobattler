@@ -427,6 +427,7 @@ function bu(u, side, bn) {
     B = Object.keys(tr).length ? Object.assign({}, B0, tr) : B0,
     fs = { ld: (RR.ld || 0) + (C.ld || 0), vis: (RR.vis || 0) * 10 };
   if (sp) sp += RR.spd || 0;
+  if (sp && RR.spdP) sp *= 1 + RR.spdP; /* Tempo in Anteilen (Schmiede, Luft) */
   const amR = 0,
     dk = !!(u.b && u.b.dark);
   if (sp) sp += C.spd || 0;

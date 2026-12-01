@@ -8,15 +8,17 @@ S.col={s:9,t:9,a:9,e:9,k:9};click('go','deploy');click('autoP');
  chk(!S.units.some(u=>u.pos&&(U[u.t].meta||[]).includes('recon'))?!hasRecon():true,'viele Steine einer Sorte geben keine Aufklärung mehr');}
 click('fight');chk(S.res&&S.res.out,'Schlacht endet: '+S.res.out);
 chk(!/Sammelbon|Silberschatz|Wachturm|Elementarbund/.test($('rules').innerHTML),'Regeln ohne Sammelboni');
-// Alchemie: gleiches Rezept für alle Völker, Ergebnis Wesen/Charakter/Gegenstand/Talisman
-{const kU=Object.keys(ALC).find(k=>ALC[k].u),kI=Object.keys(ALC).find(k=>ALC[k].it&&k.length===3),stOf=k=>[...k].map(e=>({type:'st',k:e.toUpperCase(),q:1}));
+// Alchemie: Element-Steine allein ergeben nichts mehr (Schmiede, 1.12.); Wesen nur als Artefakt der Schmiede, für alle Völker gleich
+{const kU=Object.keys(ALC).find(k=>ALC[k].u&&k.length>=2),stOf=(k,q)=>[...k].map(e=>({type:'st',k:e.toUpperCase(),q:q||1}));
 for (const F of ['zw','he','or','ba','de']) {
   click('restart');click('fac',F);click('autoD');
   const n0=S.units.length;S.stash=stOf(kU);S.alc=[];S.stash.forEach((_,i)=>click('alcPick',''+i));click('alcCombine');
-  chk(S.units.length===n0+1&&S.units[S.units.length-1].t===CREC[ALC[kU].u]&&!S.stash.some(st=>RES[st.k].el),F+': '+kU+' = '+U[CREC[ALC[kU].u]].n);
-  S.stash=stOf(kI);S.alc=[];S.stash.forEach((_,i)=>click('alcPick',''+i));click('alcCombine');
-  const it=S.stash.find(st=>st.type==='rel');chk(it&&it.r==='al'+kI,F+': '+kI+' = '+(it&&RELI[it.r].n));
-  const u=S.units.find(x=>!isK(x));S.selS=[S.stash.indexOf(it)];S.selU=[u.uid];click('equipA');const sl0=slotOf('al'+kI);chk(SLU.includes(sl0)?eqOf(u)[sl0]&&eqOf(u)[sl0].r==='al'+kI:!eqOf(u)[sl0],'Gegenstand angelegt bzw. abgelehnt ('+sl0+')');
+  chk(S.units.length===n0&&S.stash.length===kU.length&&/Werkstoff/.test(S.msg),F+': Element-Steine allein ergeben nichts');
+  const r0=Math.random;Math.random=()=>0;S.stash=[{type:'st',k:'t',q:5},...stOf(kU,5)];S.alc=[];S.stash.forEach((_,i)=>click('alcPick',''+i));click('alcCombine');Math.random=r0;
+  chk(S.units.length===n0+1&&S.units[S.units.length-1].t===CREC[ALC[kU].u],F+': Wesen als Artefakt der Schmiede ('+kU+')');
+  S.stash=[{type:'st',k:'k',q:2},{type:'st',k:'F',q:1},{type:'st',k:'I',q:1}];S.alc=[];S.stash.forEach((_,i)=>click('alcPick',''+i));click('alcCombine');
+  const it=S.stash.find(st=>st.type==='rel');chk(it&&/^fx/.test(it.r),F+': geschmiedet '+(it&&RELI[it.r].n));
+  const u=S.units.find(x=>!isK(x));S.selS=[S.stash.indexOf(it)];S.selU=[u.uid];click('equipA');chk(eqOf(u).w&&eqOf(u).w.r===it.r,'Waffe angelegt');
   S.btab='ench';render();chk(!/undefined|NaN/.test($('offP').innerHTML),F+': Reiter Alchemie ohne Fehler');
   click('go','deploy');click('autoP');click('fight');chk(S.res&&S.res.out,F+': Schlacht mit Alchemie läuft');
 }}
@@ -126,8 +128,8 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
  {const k=Object.keys(ALC).find(k=>k.length===2&&k[0]!==k[1]);chk(JSON.stringify(alcResult(k[1]+k[0]))===JSON.stringify(alcResult(k)),'Reihenfolge egal');}
  chk(Object.keys(ALC).every(k=>[...k].filter(e=>!'fibrd'.includes(e)).length<=1),'höchstens ein seltener Stein je Rezept');
  chk(!['ff','ii','bb','rr','dd'].every(k=>ALC[k]&&ALC[k].u)&&!['ll','zz','yy'].every(k=>ALC[k]&&ALC[k].ch),'kein Muster (gleiche Steine ≠ immer Wesen)');
- {const kc=Object.keys(ALC).find(k=>ALC[k].ch);click('restart');click('fac','ba');click('autoD');const c0=S.chr.length;S.stash=[...kc].map(e=>({type:'st',k:e.toUpperCase(),q:1}));S.alc=[];S.stash.forEach((_,i)=>click('alcPick',''+i));click('alcCombine');
- chk(S.chr.length===c0+1&&S.chr[S.chr.length-1].c===ALC[kc].ch,kc+' = Charakter '+S.msg);}
+ {const kc=Object.keys(ALC).find(k=>ALC[k].ch&&k.length>=2);click('restart');click('fac','ba');click('autoD');const c0=S.chr.length;const r0=Math.random;Math.random=()=>0;S.stash=[{type:'st',k:'a',q:5},...[...kc].map(e=>({type:'st',k:e.toUpperCase(),q:5}))];S.alc=[];S.stash.forEach((_,i)=>click('alcPick',''+i));click('alcCombine');Math.random=r0;
+ chk(S.chr.length===c0+1&&S.chr[S.chr.length-1].c===ALC[kc].ch,kc+' = Charakter als Artefakt der Schmiede (Arkan) '+S.msg);}
  const a1=mk('zHB','');a1.rel='al'+Object.keys(ALC).find(k=>ALC[k].it&&ALC[k].it.tr&&ALC[k].it.tr.chain);a1.relq=3;a1.pos={x:50,y:120};const o=bu(a1,0,null);chk(o.B&&o.B.chain&&!U.zHB.chain,'Gegenstand gibt Fähigkeit nur dem Regiment');
  let ok=0,err='';for(let r=0;r<10;r++){try{const its=Object.keys(RELI).filter(k=>RELI[k].alc);const A=['zHB','hAK','oHA','bAX','eMY'].map((t,i)=>{const x=mk(t,'');x.rel=its[(r*37+i*91)%its.length];x.relq=3;x.pos={x:20+i*20,y:120};return x}),Bv=['zHB','hAK','oHA','bAX','eMY'].map((t,i)=>{const x=mk(t,'');x.rel=its[(r*53+i*17)%its.length];x.relq=3;x.pos={x:20+i*20,y:120};return x});const z=simulate(A,Bv,true,null,null,{map:mkMap(r%3),w:'klar'});if(z&&z.out)ok++}catch(e){err=e.message}}
  chk(ok===10,'Schlachten mit Alchemie-Gegenständen laufen ('+ok+'/10) '+err);

@@ -14,15 +14,16 @@ const FORGE = {
     k: { sl: 'w', n: 'klingen', g: 'pl', main: 'atk', ic: 'LI', g6: { crit: 0.2 } },
     t: { sl: 'r', n: 'harnische', g: 'pl', main: 'hp', ic: 'SI', g6: { rhalf: 1 } },
     s: { sl: 'b', n: 'banner', g: 'n', main: 'ld', ic: 'GE', g6: { banner: 1, aura: 1 } },
-    a: { sl: 't', n: 'amulett', g: 'n', main: 'atk', ic: 'u-star', g6: {} },
-    u: { sl: 'c', n: 'trank', g: 'm', main: 'heal', ic: 'KL', g6: {} }
+    /* Arkan Güte 6: Aura doppelt so stark; Kräuter Güte 6: Trank doppelt so stark (Florens, 1.12.) – in forgeDef */
+    a: { sl: 't', n: 'amulett', g: 'n', main: 'atk', ic: 'u-star', g6: {}, x2: 'aura' },
+    u: { sl: 'c', n: 'trank', g: 'm', main: 'heal', ic: 'KL', g6: {}, x2: 'use' }
   },
   /* Grundsteine: Wert je Basis (atk/hp in Anteilen des Regiments, sonst Punkte) und Güte-6-Fähigkeit */
   base: {
     f: { v: { atk: 0.22 }, g6: { burn: 1 } },
     i: { v: { hp: 0.32 }, g6: { shield: 1 } },
     r: { v: { arm: 2 }, g6: { steady: 1 } },
-    b: { v: { ini: 1.5 }, g6: { shade: 1 } },
+    b: { v: { ini: 1.5, spd: 0.2 }, g6: { shade: 1 } } /* Luft: Initiative und +20 % Tempo je Basis (Florens, 1.12.) */,
     d: { v: { ld: 2 }, g6: { fear: 1 } }
   },
   /* Seltene Steine: Fähigkeit je Stufe 1–5 (Güte des Steins, gleiche addieren sich bis 5) und Güte-6-Sonderfähigkeit.
@@ -53,7 +54,7 @@ const FORGE = {
   step: 0.5,
   gdiv: 50,
   /* Artefakte */
-  art: { g0: 8, p: 0.01, f: 1.3 },
+  art: { g0: 8, p: 0.01, f: 1.3, being: 0.5 },
   artN: ['Drachenzahn', 'Sternenfall', 'Morgenrot', 'Eisenwille', 'Nachtschwur', 'Ahnenruf', 'Königsstolz', 'Schicksalsband'],
   artR: {
     l: 'Sonnenkrone',
@@ -103,7 +104,7 @@ function fgCalc(P) {
     B = {}; /* Basis je Grundstein */
   for (const [e, q] of P.els) if (FORGE.base[e]) B[e] = (B[e] || 0) + fgB(q);
   /* Werte je Basis; der Werkstoff gibt 1 Basis auf den Hauptwert seiner Form (FGU = Wert einer Basis) */
-  const val = { atk: 0, hp: 0, arm: 0, ini: 0, ld: 0, heal: 0 };
+  const val = { atk: 0, hp: 0, arm: 0, ini: 0, ld: 0, heal: 0, spd: 0 };
   for (const e in B) for (const k in FORGE.base[e].v) val[k] += FORGE.base[e].v[k] * B[e];
   val[F.main] += FGU[F.main];
   for (const k in val) val[k] *= M;
@@ -148,7 +149,7 @@ function forgeDef(id) {
       c: (EL[dom] && EL[dom].c) || '#c9b27a',
       tr: F.sl === 'c' ? {} : C.tr,
       alc: 1,
-      fx: { G: C.G, atkP: v.atk, hpP: v.hp, arm: v.arm, ini: v.ini, ld: v.ld, art: P.art >= 0 }
+      fx: { G: C.G, atkP: v.atk, hpP: v.hp, arm: v.arm, ini: v.ini, ld: v.ld, spdP: v.spd, art: P.art >= 0 }
     };
   /* Talisman: Aura in Punkten (je Basis FORGE.aura) */
   if (F.sl === 't')
@@ -159,10 +160,12 @@ function forgeDef(id) {
       ini: (v.ini / FGU.ini) * FORGE.aura.ini,
       heal: (v.hp / FGU.hp) * FORGE.aura.hp
     };
+  if (F.sl === 't' && P.wq >= 6) for (const k in R.fx.aura) R.fx.aura[k] *= 2;
   /* Trank: Art nach dem stärksten Grundstein, Stärke nach der Basis aller Steine */
   if (F.sl === 'c') {
     const Pt = FORGE.potion[C.top.find(e => FORGE.potion[e]) || 'i'];
-    R.use = { k: Pt.k, v: Math.min(Pt.max, Math.round(Pt.v * C.basis)) };
+    const x = P.wq >= 6 ? 2 : 1;
+    R.use = { k: Pt.k, v: Math.min(Pt.max * x, Math.round(Pt.v * C.basis * x)) };
   }
   RELI[id] = R;
   RS[id] = {};
@@ -202,13 +205,38 @@ function forgeArt(G, els) {
   const r = els.some(([e, q]) => isRareEl(e) && q >= 4);
   return r && Math.random() < 0.5 ? 99 : Math.floor(Math.random() * FORGE.artN.length);
 }
-function forgeMake(stones, stash) {
+/* Wesen und Charaktere gibt es nur noch als Artefakt der Schmiede (Florens, 1.12.): passt eine Auswahl von 2–3 der
+   Element-Steine zu einem alten Wesen- oder Charakter-Rezept (ALC), wird das Artefakt zur Hälfte dieses Wesen bzw.
+   dieser Charakter (Arkan bevorzugt Charaktere, sonst Wesen) */
+function forgeBeing(es, w) {
+  const L = es.map(st => RES[st.k].el),
+    keys = new Set();
+  for (let a = 0; a < L.length; a++)
+    for (let b = a + 1; b < L.length; b++) {
+      keys.add(essKey(L[a] + L[b]));
+      for (let c = b + 1; c < L.length; c++) keys.add(essKey(L[a] + L[b] + L[c]));
+    }
+  const hit = [...keys].map(k => [k, alcResult(k)]).filter(([, R]) => R && (R.type === 'u' || R.type === 'ch'));
+  if (!hit.length) return null;
+  const want = w.k === 'a' ? 'ch' : 'u';
+  hit.sort((x, y) => (y[1].type === want) - (x[1].type === want) || y[0].length - x[0].length);
+  return hit[0][0];
+}
+function forgeMake(stones, stash, units, chr) {
   const w = stones.find(isForm),
     es = stones.filter(isElSt),
     els = es.map(st => [RES[st.k].el, Math.min(6, stQ(st))]),
     G = fgG(els),
-    art = forgeArt(G, els),
-    id = forgeDef(fgKey(w.k, stQ(w), es, art)),
+    art = forgeArt(G, els);
+  /* Artefakt als Wesen oder Charakter */
+  if (art >= 0 && units && chr) {
+    const k = forgeBeing(es, w);
+    if (k && Math.random() < FORGE.art.being) {
+      const o = alcMake(k, units, chr, stash, Math.min(6, fgRarQ(G) + 1));
+      if (o) return Object.assign(o, { art: true, d: '✦ Artefakt · ' + o.d });
+    }
+  }
+  const id = forgeDef(fgKey(w.k, stQ(w), es, art)),
     q = fgRarQ(G) + (art >= 0 ? 1 : 0);
   stash.push({ type: 'rel', r: id, q: Math.min(6, q) });
   return {
@@ -238,6 +266,7 @@ function forgeDesc(id) {
   if (X.arm) s.push(`${num(X.arm)} Rüstung`);
   if (X.ini) s.push(`${num(X.ini)} Initiative`);
   if (X.ld) s.push(`${num(X.ld)} Standhaftigkeit`);
+  if (X.spdP) s.push(`${pt(X.spdP)} Tempo`);
   const T = R.tr || {};
   for (const [t, v] of Object.entries(T)) if (!FGP.includes(t)) s.push(FGTX[t] ? FGTX[t](v, T) : TRC[t] ? TRC[t](v) : '');
   return s.filter(Boolean).join(' · ');
