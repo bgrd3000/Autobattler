@@ -1402,6 +1402,7 @@ function actCtx(u, us, ev, B, t) {
     },
     still = () => {
       u.stl += DT;
+      restFace(u, foes); /* stehend wieder zum Feind bzw. zur Front ausrichten (23-lines.js) */
       /* Schwung geht beim Anhalten nicht ganz verloren: kurzes Stocken, kein Anfahren aus dem Stand */
       u.acc = u.stl > 1.5 ? 0 : (u.acc || 0) * 0.5;
       if (u.stl > 3) u.run = 0;
@@ -1961,10 +1962,7 @@ function actMove(A, goal) {
         ev.push(E('blaze', u, { v: 1 + u.st, area: hl.map(o => [o.x, o.y, 1 + u.st]) }));
       }
     }
-  } else {
-    lineRest(u, foes);
-    still();
-  }
+  } else still();
 }
 /* Ein Zug eines Regiments (alle DT = 0,5 s) */
 function act(u, us, ev) {
