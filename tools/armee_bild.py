@@ -12,7 +12,7 @@ FN = {"ba": "Barbaren", "de": "Dunkelelfen", "he": "Hochelfen", "or": "Orks", "z
 for si, shot in enumerate(shots):
     snaps = [(k, v["frames"]) for k, v in shot["modes"].items()]
     TIMES = [3, 12, 22, 35, 55]
-    fig, axs = plt.subplots(len(snaps), len(TIMES), figsize=(3.0 * len(TIMES), 3.9 * len(snaps)))
+    fig, axs = plt.subplots(len(snaps), len(TIMES), figsize=(3.0 * len(TIMES), 3.9 * len(snaps)), squeeze=False)
     for r, (mode, frames) in enumerate(snaps):
         for c, t in enumerate(TIMES):
             ax = axs[r][c]

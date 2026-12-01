@@ -49,9 +49,10 @@ globalThis.A = {
   dims: () => ({ GW, GH }),
   isRanged, isK: u => !!U[u.t].king,
   /* Schalter des Spiels, die der Test ab- oder umstellen kann (OFF=LINEX,…) */
-  cfg: () => ({ LINEX: typeof LINEX !== 'undefined' ? LINEX : null, LANE: typeof LANE !== 'undefined' ? LANE : null }),
+  cfg: () => ({ LINEX: typeof LINEX !== 'undefined' ? LINEX : null, LANE: typeof LANE !== 'undefined' ? LANE : null, FOGLIFT: typeof FOGLIFT !== 'undefined' ? FOGLIFT : null }),
   /* KI gegen KI wie eine echte Schlacht: beide Heere mit Strategie und Aufstellung aus aiBuild, A nach unten gedreht */
   lat: () => isLat(S.map),
+  big: () => (typeof mapBig === 'function' && mapBig(S.map) ? 1 : 0),
   aiVsAi: (i, j) => {
     const a = S.ai[i], b = S.ai[j];
     if (!a.army || !b.army) return null;
@@ -66,6 +67,12 @@ const A = ctx.A,
   U = A.U;
 /* OFF=LINEX,LANE: diese Schalter im Spiel ausschalten (Vergleich vorher/nachher im selben Stand) */
 for (const k of (process.env.OFF || '').split(',').filter(Boolean)) if (A.cfg()[k]) A.cfg()[k].on = 0;
+/* SET=LINEX.go=0,…: einzelne Werte eines Schalters setzen */
+for (const kv of (process.env.SET || '').split(',').filter(Boolean)) {
+  const [path, v] = kv.split('='),
+    [k, f] = path.split('.');
+  if (A.cfg()[k]) A.cfg()[k][f] = +v;
+}
 
 /* ── Kennzahlen einer Schlacht (aus den Kampfbildern) ─────────────────────────────────────────── */
 const MOUNT = t => ['cav', 'fly', 'beast'].includes(U[t].cls);
@@ -222,7 +229,7 @@ for (const mode of MODES) {
           const res = A.aiVsAi(i, j);
           if (!res || !res.frames) continue;
           const m = metrics(res);
-          if (m) L.push({ fac: S.ai[i].fac + '-' + S.ai[j].fac, round: S.round, lat: A.lat() ? 1 : 0, ...m });
+          if (m) L.push({ fac: S.ai[i].fac + '-' + S.ai[j].fac, round: S.round, lat: A.lat() ? 1 : 0, big: A.big(), ...m });
           if (process.env.SNAP && r === 0 && F === 'he' && b === 5 && i === 0)
             (snap = snap || {})[mode] = res.frames
               .filter((_, k) => k % 5 === 0)

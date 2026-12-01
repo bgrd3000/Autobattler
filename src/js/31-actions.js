@@ -389,7 +389,7 @@ function formPos(us, side, m, k) {
        Treffen hinter der ersten Reihe. */
     const midOut = L => L.sort((a, b) => val(b) - val(a)).reduce((r, u, i) => (i % 2 ? r.push(u) : r.unshift(u), r), []),
       wingW = cav.reduce((a, u) => a + F(u).w + 2, 0),
-      y = rows(midOut(inf), y0, GW / 2, Math.max(GW * 0.5, GW - 6 - wingW), 1.5);
+      y = rows(midOut(inf), y0, GW / 2, Math.max(GW * 0.5, GW - 6 - wingW), 3);
     /* Ränder der ersten Reihe: dort schließen die Flügel an */
     const yMin = Math.min(...inf.map(u => out.get(u).y)),
       first = inf.filter(u => Math.abs(out.get(u).y - yMin) < 0.01),
