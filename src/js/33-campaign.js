@@ -238,7 +238,13 @@ function next() {
     for (let n = trossLv(M, 'hunt'); n > 0; n--) add('l');
   }
   if (S.mp) return mpNext();
-  if (S.round >= NB()) {
+  if (endless() && livesLeft() <= 0) {
+    /* Endlosmodus: mit der letzten Niederlage endet der Feldzug; gewertet wird der Score */
+    const t = S.tab[''] || { w: 0 };
+    S.phase = 'over';
+    S.won = false;
+    S.msg = `<b>Feldzug beendet.</b> ${LIVES} Niederlagen – dein Heer hielt ${S.round} Schlachten durch und gewann ${t.w}.`;
+  } else if (!endless() && S.round >= NB()) {
     /* nach der letzten Schlacht entscheidet die Rangliste: Platz 1 gewinnt den Feldzug */
     S.phase = 'over';
     S.won = rankOrder()[0].n === '';
@@ -254,7 +260,7 @@ function next() {
     /* nach jeder Schlacht: neues Gelände wählen, nächster Gegner ist das nächste Volk */
     S.phase = 'route';
     /* Auswahl passend zur nächsten Schlacht: im letzten Drittel des Feldzugs große Felder */
-    S.ropts = mapPool(S.round + 1, NB())
+    S.ropts = mapPool(S.round + 1, mapNb())
       .filter(i => i !== S.map.i)
       .sort(() => Math.random() - 0.5)
       .slice(0, 3);
