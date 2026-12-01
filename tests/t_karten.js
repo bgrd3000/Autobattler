@@ -22,3 +22,30 @@ for(const [i,v] of [[small,0],[small,4],[big,0],[big,4]]){
     chk(Math.min(...ys)>=z-0.5,nm+': Strategie '+k+' in der eigenen Zone (y ab '+Math.min(...ys).toFixed(0)+', Zone ab '+z.toFixed(0)+')');
   }
 }
+// Drehen am Wasser: ein breiter Block am Ufer dreht sich nicht mit den Ecken in den Fluss (21-combat.js, shoreOk)
+{
+  const wetMap = MAPS.findIndex((M, i) => { const R = baked(mkMap(i)); return R.dep.filter(d => d > 1.2).length > 40; });
+  const m = mkMap(wetMap); mapDims(m); const R = baked(m);
+  /* trockene Stelle, deren Nachbar 5 Schritt weiter rechts tiefes Wasser ist */
+  let spot = null;
+  const dry = (x, y) => dR(R, x, y) < 0.1;
+  for (let y = 15; y < GH - 15 && !spot; y += 1) for (let x = 15; x < GW - 15 && !spot; x += 1)
+    for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]])
+      if (!spot && dry(x, y) && dR(R, x + 6 * ex, y + 6 * ey) > 1.2 && dry(x - 9 * ex, y - 9 * ey) && dry(x + 3 * ey, y + 3 * ex) && dry(x - 3 * ey, y - 3 * ex))
+        spot = { x, y, a: Math.atan2(ey, ex) };
+  chk(!!spot, 'Ufer gefunden auf ' + m.n);
+  const wetN = u => [[1, 1], [1, -1], [-1, 1], [-1, -1], [0, 1], [0, -1]].filter(([a, b]) => dR(R, u.x + u.ca * a * u.d * 0.42 - u.sa * b * u.w * 0.42, u.y + u.sa * a * u.d * 0.42 + u.ca * b * u.w * 0.42) > CL.foot.wd).length;
+  if (spot) {
+    for (const nw of [true, false]) {
+      CTX = { R, t: 10, us: [] };
+      const u = { id: 1, side: 0, hp: 50, x: spot.x, y: spot.y, w: 16, d: 4, r: 8, cls: 'foot', spd: 4, dis: 6, t: 'bAX' };
+      setFa(u, spot.a + Math.PI); /* Rücken zum Wasser, Breite längs des Ufers … */
+      CTX.us.push(u);
+      const n0 = wetN(u);
+      for (let k = 0; k < 60; k++) { CTX.t += DT; turnTo(u, spot.a + Math.PI / 2, nw); } /* … und soll sich längs des Ufers drehen: ein Flügel zeigt dann zum Wasser */
+      const n1 = wetN(u);
+      chk(n1 <= n0 && canStand('foot', u.x, u.y), (nw ? 'auf der Stelle' : 'schwenkend') + ': Umriss nicht nasser (' + n0 + ' → ' + n1 + ' Punkte im Wasser), Blick ' + Math.round(u.fa * 57.3) + '°');
+    }
+    CTX = null;
+  }
+}
