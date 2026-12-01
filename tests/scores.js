@@ -1,0 +1,66 @@
+/* Bestenliste-Server (server.js, /api/scores): Eintragen, Liste, Statistik je Feldzuglänge */
+const { spawn } = require('child_process'),
+  fs = require('fs'),
+  os = require('os'),
+  path = require('path'),
+  http = require('http');
+let ok = 0,
+  bad = 0;
+const chk = (c, m) => (c ? ok++ : (bad++, console.log('FAIL', m)));
+const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'lb-')),
+  PORT = 18000 + Math.floor(Math.random() * 2000);
+const req = (method, p, body, ip) =>
+  new Promise((res, rej) => {
+    const r = http.request(
+      { host: '127.0.0.1', port: PORT, path: p, method, headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': ip || '1.1.1.1' } },
+      s => {
+        let d = '';
+        s.on('data', c => (d += c));
+        s.on('end', () => res({ code: s.statusCode, j: d ? JSON.parse(d) : null }));
+      }
+    );
+    r.on('error', rej);
+    if (body) r.write(JSON.stringify(body));
+    r.end();
+  });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const srv = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DATA_DIR: DIR }, stdio: 'ignore' });
+  try {
+    for (let i = 0; i < 40; i++) {
+      try {
+        await req('GET', '/api/scores?nb=4');
+        break;
+      } catch (e) {
+        await wait(100);
+      }
+    }
+    const E = [
+      { name: 'Alpha', fac: 'zw', nb: 4, w: 4, d: 0, l: 0, won: true, sc: 900, n: 5, bs: 260 },
+      { name: 'Beta', fac: 'zw', nb: 4, w: 2, d: 0, l: 2, won: false, sc: 500, n: 3, bs: 200 },
+      { name: 'Gamma', fac: 'or', nb: 4, w: 3, d: 0, l: 1, won: true, sc: 700, n: 5 },
+      { name: 'Delta', fac: 'he', nb: 6, w: 6, d: 0, l: 0, won: true, sc: 1500, n: 5, bs: 300 }
+    ];
+    for (let i = 0; i < E.length; i++) {
+      const r = await req('POST', '/api/scores', E[i], '10.0.0.' + i);
+      chk(r.code === 200 && r.j.list && r.j.stats, 'Eintragen liefert Liste und Statistik (' + E[i].name + ')');
+    }
+    const old = await req('GET', '/api/scores?nb=4');
+    chk(Array.isArray(old.j) && old.j.length === 3, 'ohne ?stats bleibt die Antwort eine Liste (alte Spielstände)');
+    const r = await req('GET', '/api/scores?nb=4&stats=1'),
+      s = r.j.stats;
+    chk(r.j.list.map(x => x.name).join() === 'Alpha,Gamma,Beta', 'Reihenfolge nach Score');
+    chk(s.n === 3 && s.avg === 700 && s.best === 900 && s.won === 2 && s.w === 9 && s.l === 3, 'Gesamtstatistik nur dieser Länge');
+    chk(s.bs === 260, 'beste Schlacht');
+    chk(s.fac.zw.n === 2 && s.fac.zw.avg === 700 && s.fac.zw.best === 900 && s.fac.zw.won === 1 && s.fac.ba.n === 0, 'Statistik je Volk');
+    chk(r.j.list[0].bs === 260 && r.j.list[1].bs === undefined, 'beste Schlacht im Eintrag, fehlt bei alten Einträgen');
+    const bad1 = await req('POST', '/api/scores', { ...E[0], name: 'X', bs: 99999 }, '10.0.1.1');
+    chk(bad1.code === 200 && bad1.j.list.find(x => x.name === 'X').bs === undefined, 'unplausible beste Schlacht wird verworfen');
+  } catch (e) {
+    chk(false, e.message);
+  }
+  srv.kill();
+  fs.rmSync(DIR, { recursive: true, force: true });
+  console.log(`scores.js: ${ok} ok, ${bad} Fehler`);
+  process.exitCode = bad ? 1 : 0;
+})();
