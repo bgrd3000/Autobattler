@@ -65,23 +65,24 @@ const CPX_ART = {
     '.........ozSSSSS',
     '..........oozzzz'
   ] },
+  /* Elf: schmal, hohe Wangen, spitzes Kinn, lange Ohren schräg nach oben */
   headElf: { sym: 1, y: 5, L: [
     '...........ooooo',
     '..........oSSSSS',
     '.........oSSSSSS',
     '.........oSSSSSS',
     '.........oSSSSSS',
-    '.........oSSSSSS',
-    '...oo....oSjjSSS',
-    '...oSo..ooSSzjjS',
-    '....oSooSSzweSSS',
-    '.....oSSoSSzzSSs',
-    '......ooSSSSSSzS',
+    '.o.......oSSSSSS',
+    '.oSoo....oSjjSSS',
+    '..oSSoo..oSSSjjS',
+    '...oSSSooSSzweSS',
+    '....oosSSSSSzzSs',
+    '.......ooSSSSSzS',
     '.........ozSSSzz',
-    '.........oSSSSrr',
+    '.........ozSSSrr',
     '..........ozSSSS',
-    '..........ozSSSS',
-    '...........oozzz',
+    '...........ozSSS',
+    '............oozz',
     '............ozzz'
   ] },
   headSkull: { sym: 1, y: 5, L: [
@@ -123,6 +124,28 @@ const CPX_ART = {
     '......oHhho.....',
     '......oHHo......',
     '.......oo.......'
+  ] },
+  /* Elfenhaar: glatt, Scheitel in der Mitte, fällt hinter den Ohren auf die Schultern */
+  hairElf: { sym: 1, y: 5, L: [
+    '..........oooooo',
+    '........ooHHHHHH',
+    '.......oHHHHHHHH',
+    '......oHHHHHHHHh',
+    '......oHHhHHHHo.',
+    '......oHHhHHo...',
+    '......oHHho.....',
+    '......oHHh......',
+    '......oHhh......',
+    '......oHHh......',
+    '......oHhh......',
+    '......oHHh......',
+    '......oHhh......',
+    '......oHHh......',
+    '......oHhho.....',
+    '......oHHhho....',
+    '......oHhHho....',
+    '.......oHhho....',
+    '........ooo.....'
   ] },
   hairShort: { sym: 1, y: 5, L: [
     '..........oooooo',
@@ -267,12 +290,12 @@ const CPX_ART = {
     '........oooooooo'
   ] },
   helmHe: { sym: 1, y: 1, L: [
-    '...ow...........',
-    '...oww.....ooooo',
-    '....oww..ooMMMMM',
-    '....owwwoMMMMMMM',
-    '.....owwoMMMMMMM',
-    '......ooMMMMMMMM',
+    '..............ow',
+    '..............ow',
+    '............ooow',
+    '..........ooMMMA',
+    '.........oMMMMMM',
+    '........oMMMMMMM',
     '.......oMMMMMMMM',
     '.......oMMAAAAAA',
     '.......oMMo.....',
@@ -389,6 +412,14 @@ const CPX_ART = {
     'oLLlLlLkkkooaaaa',
     'olLlLLkkkoCCCCCC',
     'oLlLLkkkoCCCCCCC'
+  ] },
+  /* Dunkelelfen: Dornen auf den Schulterstücken */
+  spikes: { sym: 1, y: 17, L: [
+    '..o.............',
+    '.oMo............',
+    '.oMo..o.........',
+    'oMMo.oMo........',
+    'oMMooMMo........'
   ] },
   /* ── Waffen und Geräte (frei gesetzt) ── */
   staff: { x: 23, y: 2, L: ['..ooo.', '.oGGGo', '.oGgGo', '.oGGGo', '..ooo.', ...Array(25).fill('..oWo.')] },

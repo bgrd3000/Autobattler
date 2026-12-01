@@ -12,10 +12,10 @@ const CPX_TONE = { sat: 0.58, lum: 0.8, fall: 0.55, cool: [0.92, 0.95, 1.08] };
 /* Farben je Volk: sk Haut, hr Haar, mt Metall, cl Stoff, ac Zier, ey Augen */
 const CPX_FAC = {
   ba: { sk: '#d9a67a', hr: '#6b3a1c', mt: '#8a8680', cl: '#8c2f2a', fur: '#7a5634', ac: '#e8dcc0', ey: '#2a4a6a' },
-  de: { sk: '#c4bcd4', hr: '#f0ecf6', mt: '#b8903f', cl: '#4a1f48', fur: '#2c2034', ac: '#b04ac0', ey: '#c02040' },
+  de: { sk: '#c8c4d8', hr: '#1c1824', mt: '#5a5868', cl: '#4a1a40', fur: '#2c2034', ac: '#a8243c', ey: '#ff2a3a' },
   zw: { sk: '#e6b48c', hr: '#8e4420', mt: '#a4abb2', cl: '#3c5a8a', fur: '#8a6a3a', ac: '#d9b04a', ey: '#2a3a5a' },
   or: { sk: '#7a9a44', hr: '#2e2a22', mt: '#8a9098', cl: '#6c2230', fur: '#4e3e2a', ac: '#f0e8d0', ey: '#d0a020' },
-  he: { sk: '#e4c8aa', hr: '#f0d27a', mt: '#d6dbe2', cl: '#2f5fa8', fur: '#efe6d2', ac: '#f2c64c', ey: '#2a6a9a' },
+  he: { sk: '#ecd2b4', hr: '#f4e2a0', mt: '#e4e8ee', cl: '#2c5aa8', fur: '#efe6d2', ac: '#f2c64c', ey: '#3a9ad8' },
   '*': { sk: '#d8b090', hr: '#5a4a3a', mt: '#9aa0a8', cl: '#4a4a52', fur: '#5a4a3a', ac: '#c9a24a', ey: '#3a3a3a' }
 };
 /* eigene Züge einzelner Charaktere: sex 'w' (Frau), hr Haarfarbe, cl Stoff, mask, beard, hood … */
@@ -145,8 +145,9 @@ function cpxParts(fc, role, sex, own) {
     p = {};
   p.body = robe ? 'bodyRobe' : fc === 'ba' || role === 'beast' ? 'bodyFur' : 'bodyArmor';
   p.head = own.skull ? 'headSkull' : fc === 'or' ? 'headOrc' : fc === 'zw' ? 'headDwarf' : fc === 'he' || fc === 'de' ? 'headElf' : 'headMan';
-  const longHair = sex === 'w' || fc === 'he' || fc === 'de' || fc === 'ba';
-  p.hair = own.skull || fc === 'or' ? null : longHair ? 'hairLong' : fc === 'zw' ? null : 'hairShort';
+  const elf = fc === 'he' || fc === 'de',
+    longHair = sex === 'w' || fc === 'ba';
+  p.hair = own.skull || fc === 'or' ? null : elf ? 'hairElf' : longHair ? 'hairLong' : fc === 'zw' ? null : 'hairShort';
   p.beard = sex === 'm' && !own.skull && (own.beard === 'long' || fc === 'zw' ? 'beardDwarf' : fc === 'ba' ? 'beardBarb' : null);
   const helm = { ba: 'helmBa', de: 'helmDe', zw: 'helmZw', or: 'helmOr', he: 'helmHe' }[fc] || 'helmZw';
   p.hat = robe ? (role === 'mage' && fc === 'he' ? 'circlet' : 'hood')
@@ -166,6 +167,8 @@ function cpxParts(fc, role, sex, own) {
     : (fc === 'ba' || fc === 'zw' || role === 'beast') && role !== 'general' ? 'axe'
     : 'sword';
   p.shield = role === 'guard';
+  /* Dunkelelfen: Dornen auf der Rüstung */
+  p.spikes = fc === 'de' && p.body === 'bodyArmor';
   return p;
 }
 
@@ -205,10 +208,13 @@ function cpxPaint(c) {
   if (p.head === 'headElf') put(p.hair, shade);
   put(p.head, shade);
   if (p.head !== 'headElf') put(p.hair, shade);
-  else if (p.hair) put(p.hair, (ch, x, y) => (y <= 9 ? ch : '.'));
+  else if (p.hair) put(p.hair, (ch, x, y) => (y <= 10 ? ch : '.'));
+  if (p.spikes) put('spikes');
   put(p.beard);
   if (own.mask) put(own.mask);
   put(p.hat);
+  /* Elfenohren ragen aus der Kapuze */
+  if (p.head === 'headElf' && p.hat === 'hood') put(p.head, (ch, x, y) => (y >= 10 && y <= 14 && (x <= 7 || x >= 24) ? ch : '.'));
   put(p.top);
   put(p.gear);
   if (H) put('gem');
