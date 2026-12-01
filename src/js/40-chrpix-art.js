@@ -186,31 +186,26 @@ const CPX_ART = {
     '..............oo'
   ] },
   /* ── Kopfbedeckungen ── */
-  /* Kutte: runde Kapuze, ovale Öffnung mit Schatten, fällt weich auf die Schultern */
-  hood: { sym: 1, y: 2, L: [
+  /* Offene Kapuze: liegt um den Kopf, Gesicht und Haar frei, fällt seitlich auf die Schultern */
+  hood: { sym: 1, y: 3, L: [
     '...........ooooo',
     '.........ooCCCCC',
     '........oCCCCCCC',
-    '.......oCCCCCCCC',
-    '......oCCCCCCCCC',
-    '......oCCCCCCcdd',
-    '.....oCCCCCcdddd',
-    '.....oCCCCcddddd',
-    '.....oCCCCcdd...',
-    '....oCCCCCcd....',
-    '....oCCCCCd.....',
-    '....oCCCCCd.....',
-    '....oCCCCCd.....',
-    '....oCCCCCcd....',
-    '....oCCCCCcd....',
-    '...oCCCCCCcdd...',
-    '...oCCCCCCCcdd..',
-    '..oCCCCCCCCCcddd',
-    '..oCCCCCCCCCCcdd',
-    '.oCCCCCCCCCCCCcd',
-    '.oCCCCCCCCCCCCCc',
-    'oCCCCCCCCCCCCCCC',
-    'oCCCCCCCCCCCCCCC'
+    '.......oCCCCCCCc',
+    '.......oCCCcdddd',
+    '......oCCcdo....',
+    '......oCCcd.....',
+    '.....oCCCcd.....',
+    '.....oCCcd......',
+    '.....oCCcd......',
+    '.....oCCcd......',
+    '.....oCCcd......',
+    '.....oCCcd......',
+    '.....oCCCcd.....',
+    '.....oCCCcd.....',
+    '....oCCCCcd.....',
+    '...oCCCCcdo.....',
+    '..oCCCCCcdo.....'
   ] },
   crown: { sym: 1, y: 4, L: [
     '.........o..o..o',

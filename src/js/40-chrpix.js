@@ -158,7 +158,7 @@ function cpxParts(fc, role, sex, own) {
     : role === 'beast' ? 'furHood'
     : helm;
   p.top = role === 'general' && fc === 'or' ? 'crown' : own.antler ? 'antler' : role === 'gunner' && fc !== 'he' ? 'feather' : null;
-  p.shade = ['hood', 'helmZw', 'helmBa', 'helmDe', 'helmHe', 'furHood', 'hat'].includes(p.hat);
+  p.shade = ['helmZw', 'helmBa', 'helmDe', 'helmHe', 'furHood', 'hat'].includes(p.hat);
   p.gear =
     role === 'mage' || role === 'priest' ? 'staff'
     : role === 'banner' ? 'banner'
@@ -210,7 +210,7 @@ function cpxPaint(c) {
   /* unter der Kapuze bleiben auch Elfenohren verborgen */
   put(p.head, p.hat === 'hood' ? (ch, x, y) => (x < 6 || x > 25 ? '.' : shade ? shade(ch, x, y) : ch) : shade);
   if (p.head !== 'headElf') put(p.hair, shade);
-  else if (p.hair) put(p.hair, (ch, x, y) => (y <= 10 ? ch : '.'));
+  else if (p.hair && p.hat !== 'hood') put(p.hair, (ch, x, y) => (y <= 10 ? ch : '.'));
   if (p.spikes) put('spikes');
   put(p.beard);
   if (own.mask) put(own.mask);
