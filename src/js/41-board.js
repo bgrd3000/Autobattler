@@ -729,9 +729,38 @@ const paintOut = (x, y) => {
   const b = PAINT.box;
   return !!b && (x < b[0] - 4 || x > b[2] + 4 || y < b[1] - 4 || y > b[3] + 4);
 };
+/* Gleiche Karte, nur neue Ansicht (Reiterwechsel, Größenänderung, auf dem Handy auch das Ein- und Ausblenden der
+   Adressleiste): nicht neu malen, sondern das fertige Bild aus der Kopie zurücklegen. Früher hieß das jedes Mal volles
+   Neumalen samt Neuaufbau der lebendigen Karte und Textur-Upload (gedrosselt rund 1 s, Tipps gingen verloren). */
+function paintSoft() {
+  paintKey = paintKey && paintKey[0] === 'm' ? '~' + paintKey : '';
+}
+function paintRestore(cv, key) {
+  const C = PAINT.copy;
+  if (!C || C.k !== key || C.width !== cv.width || C.height !== cv.height) return false;
+  const g = cv.getContext('2d');
+  g.clearRect(0, 0, cv.width, cv.height);
+  g.drawImage(C, 0, 0);
+  return true;
+}
+function paintKeep(cv, key) {
+  try {
+    const C = (PAINT.copy = PAINT.copy || document.createElement('canvas'));
+    C.width = cv.width;
+    C.height = cv.height;
+    C.getContext('2d').drawImage(cv, 0, 0);
+    C.k = key;
+  } catch (e) {
+    PAINT.copy = null;
+  }
+}
 function paint(R, key) {
   const cv = $('terr');
   if (!cv || !cv.getContext || paintKey === key) return;
+  if (paintKey === '~' + key && paintRestore(cv, key)) {
+    paintKey = key;
+    return;
+  }
   paintKey = key;
   /* 4 Bildpunkte je Schritt: genug Auflösung für Grasbüschel, Schilf und Furchen */
   const PX = 4,
@@ -852,6 +881,8 @@ function paint(R, key) {
   paintMarks(g, R, PX);
   if (part) g.restore();
   PAINT.box = null;
+  /* Kopie für paintSoft (nur Aufbau-Ansichten; in der Schlacht ändert sich das Gelände laufend) */
+  if (key[0] === 'm' && !part) paintKeep(cv, key);
   /* drittes Argument: nur ein Ausschnitt wurde neu gemalt (Spuren, Gefallene, Brandflecken bleiben liegen) */
   hookEmit('paint', cv, R, !!part);
 }
