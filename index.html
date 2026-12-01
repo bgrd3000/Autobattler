@@ -7923,6 +7923,11 @@ const CHANGES = [
       'Neue Schmiede in der Alchemie: ein Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter) bestimmt, ob Waffe, Rüstung, Banner, Talisman oder Trank entsteht, und seine Güte, wie viele Element-Steine hineinpassen (bis 5)',
       'Feuer, Wasser, Erde, Luft und Dunkelheit geben Werte, seltene Steine Fähigkeiten in fünf Stufen; Güte 6 bringt eine Sonderfähigkeit. Ein Element-Stein ist jetzt so viel wert wie ein Stein für Einheiten. Ab Gesamtgüte 8 kann ein benanntes Artefakt entstehen',
       'Neue Fähigkeiten: Lichtschild (Licht), Tiefendruck (Tiefe), Leerenschlund (Leere); Blitzkette, Grauen, Echo und Lebensraub stärker. Die KI-Heere schmieden selbst',
+      'Element-Steine allein ergeben nichts mehr – nur mit Werkstoff in der Schmiede. Elementarwesen und Elementar-Charaktere entstehen nur noch als Artefakt der Schmiede (zur Hälfte, wenn zwei oder drei Steine zu ihrem Rezept passen). Luft gibt zusätzlich +20 % Tempo, Arkan auf Güte 6 doppelte Aura, Kräuter auf Güte 6 einen doppelt starken Trank',
+      'Die KI-Heere schmieden größer: Werkstoffe bleiben für die Schmiede, sie wartet früh, bis alle Plätze gefüllt werden können, veredelt nur bei Überschuss und schmiedet Talismane und Tränke für ihre Charaktere',
+      'Geschmiedete Gegenstände stärker (Messung gegen Sterne): Feuer +35 % Angriff, Erde +2,6 Rüstung, Luft +1,7 Initiative und +24 % Tempo, Dunkelheit +4 Standhaftigkeit und +10 % Angriff je Stein; Lichtschild, Blitzkette, Hetzjagd, Grauen, Tiefendruck, Leerenschlund, Echo und Lebensraub auf allen Stufen stärker',
+      'Geschmiedete Gegenstände haben eigene Bilder: nach Form, stärkstem Stein und Güte des Werkstoffs (210 Pixelbilder), die Steine als kleine Edelsteine darunter, Schein ab Gesamtgüte 15 und Funkelstern bei Artefakten',
+      'Grauen schwächt jetzt auch: Getroffene machen 4 s lang 12–28 % weniger Schaden. Tiefendruck verursacht Druckschaden bei Gegnern im Umkreis. Dunkelheit gibt Standhaftigkeit, Angriff und LP',
       'Rohstoffe kommen im Draft nach Bedarf: Eisen, Holz und Leder häufiger, Stein, Kräuter, Arkan und Kristall seltener. Jeder Rohstoff kann edel (Güte 4–6) kommen, Element-Steine auch veredelt (Güte 2–3)',
       'Jedes Volk kann jeden Rohstoff verbauen: Geisterrufer, Geisterbeschwörer und Totenbeschwörer entstehen jetzt aus Arkan + Kristall. Die KI-Heere wählen im Draft gezielter',
       'Charaktere kommen voll ausgebildet (Werte der früheren Stufe 3); Stufen und Befördern entfallen. Jedes Rezept hat zwei Steine, einer davon ein seltenerer; die Güte der Steine stärkt den Charakter um 10 % je Punkt',
@@ -11819,6 +11824,7 @@ function eqStats(o) {
     /* geschmiedet: Rüstung, Initiative, Standhaftigkeit exakt (17-forge.js) */
     if (RELI[r].fx) {
       for (const k of ['arm', 'ini', 'ld']) if (RELI[r].fx[k]) st[k] = (st[k] || 0) + (k === 'arm' ? RELI[r].fx[k] : Math.round(RELI[r].fx[k]));
+      if (RELI[r].fx.spdP) st.spdP = (st.spdP || 0) + RELI[r].fx.spdP;
       continue;
     }
     for (const k in RS[r] || {}) {
@@ -12386,29 +12392,30 @@ const FORGE = {
     k: { sl: 'w', n: 'klingen', g: 'pl', main: 'atk', ic: 'LI', g6: { crit: 0.2 } },
     t: { sl: 'r', n: 'harnische', g: 'pl', main: 'hp', ic: 'SI', g6: { rhalf: 1 } },
     s: { sl: 'b', n: 'banner', g: 'n', main: 'ld', ic: 'GE', g6: { banner: 1, aura: 1 } },
-    a: { sl: 't', n: 'amulett', g: 'n', main: 'atk', ic: 'u-star', g6: {} },
-    u: { sl: 'c', n: 'trank', g: 'm', main: 'heal', ic: 'KL', g6: {} }
+    /* Arkan Güte 6: Aura doppelt so stark; Kräuter Güte 6: Trank doppelt so stark (Florens, 1.12.) – in forgeDef */
+    a: { sl: 't', n: 'amulett', g: 'n', main: 'atk', ic: 'u-star', g6: {}, x2: 'aura' },
+    u: { sl: 'c', n: 'trank', g: 'm', main: 'heal', ic: 'KL', g6: {}, x2: 'use' }
   },
   /* Grundsteine: Wert je Basis (atk/hp in Anteilen des Regiments, sonst Punkte) und Güte-6-Fähigkeit */
   base: {
-    f: { v: { atk: 0.22 }, g6: { burn: 1 } },
+    f: { v: { atk: 0.35 }, g6: { burn: 1 } },
     i: { v: { hp: 0.32 }, g6: { shield: 1 } },
-    r: { v: { arm: 2 }, g6: { steady: 1 } },
-    b: { v: { ini: 1.5 }, g6: { shade: 1 } },
-    d: { v: { ld: 2 }, g6: { fear: 1 } }
+    r: { v: { arm: 2.6 }, g6: { steady: 1 } },
+    b: { v: { ini: 1.7, spd: 0.24 }, g6: { shade: 1 } } /* Luft: Initiative und Tempo je Basis (Florens, 1.12.: +20 %; nach Messung Lauf 7 angehoben) */,
+    d: { v: { ld: 4, atk: 0.15, hp: 0.12 }, g6: { fear: 1 } }
   },
   /* Seltene Steine: Fähigkeit je Stufe 1–5 (Güte des Steins, gleiche addieren sich bis 5) und Güte-6-Sonderfähigkeit.
      Stufe 3 ≈ zwei Picks (Messung 1.12., Lauf 4: Leben und Tod im Ziel, die übrigen danach gestärkt bzw. ersetzt) */
   rare: {
-    l: { lv: n => ({ guard: [0.12, 0.18, 0.25, 0.3, 0.35][n - 1] }), g6: { holy: 1 } },
-    z: { lv: n => ({ chain: 1, chF: [0.4, 0.6, 0.8, 1, 1.2][n - 1] }), g6: { storm: 5 } },
+    l: { lv: n => ({ guard: [0.18, 0.26, 0.33, 0.38, 0.42][n - 1] }), g6: { holy: 1 } },
+    z: { lv: n => ({ chain: 1, chF: [0.7, 0.9, 1.1, 1.3, 1.5][n - 1] }), g6: { storm: 5 } },
     y: { lv: n => ({ rg: [2, 3, 4, 5, 6][n - 1] }), g6: { rebirth: 1 } },
-    x: { lv: n => ({ hunt: [3, 4, 6, 7, 9][n - 1] }), g6: { plague: 2 } },
-    g: { lv: n => ({ dread: 1, dcd: [4, 3, 2, 1.5, 1][n - 1] }), g6: { soul: 1 } },
-    t: { lv: n => ({ crush: [1, 2, 2, 3, 4][n - 1] }), g6: { pull: 1 } },
-    v: { lv: n => ({ drain: 1, drN: [1, 2, 3, 4, 5][n - 1] }), g6: { dispel: 1 } },
-    c: { lv: n => ({ echo: [0.15, 0.22, 0.3, 0.36, 0.42][n - 1], haste: [0.05, 0.1, 0.15, 0.2, 0.25][n - 1] }), g6: { rewind: 6 } },
-    a: { lv: n => ({ ls: 1, lsF: [0.25, 0.35, 0.5, 0.6, 0.7][n - 1] }), g6: { berserk: 1 } }
+    x: { lv: n => ({ hunt: [4, 5, 7, 8, 10][n - 1] }), g6: { plague: 2 } },
+    g: { lv: n => ({ dread: 1, dcd: [2, 1.6, 1.2, 0.9, 0.7][n - 1], dM: [1, 1, 2, 2, 3][n - 1], dP: [0.12, 0.16, 0.2, 0.24, 0.28][n - 1] }), g6: { soul: 1 } },
+    t: { lv: n => ({ crush: [4, 5, 6, 7, 8][n - 1], crD: [1, 1, 2, 2, 3][n - 1] }), g6: { pull: 1 } },
+    v: { lv: n => ({ drain: 1, drN: [2, 3, 4, 5, 6][n - 1] }), g6: { dispel: 1 } },
+    c: { lv: n => ({ echo: [0.22, 0.3, 0.38, 0.44, 0.5][n - 1], haste: [0.08, 0.13, 0.18, 0.23, 0.28][n - 1] }), g6: { rewind: 6 } },
+    a: { lv: n => ({ ls: 1, lsF: [0.35, 0.45, 0.6, 0.7, 0.8][n - 1] }), g6: { berserk: 1 } }
   },
   /* Trank: Art nach dem stärksten Grundstein; v je Basis und Obergrenze */
   potion: {
@@ -12425,7 +12432,7 @@ const FORGE = {
   step: 0.5,
   gdiv: 50,
   /* Artefakte */
-  art: { g0: 8, p: 0.01, f: 1.3 },
+  art: { g0: 8, p: 0.01, f: 1.3, being: 0.5 },
   artN: ['Drachenzahn', 'Sternenfall', 'Morgenrot', 'Eisenwille', 'Nachtschwur', 'Ahnenruf', 'Königsstolz', 'Schicksalsband'],
   artR: {
     l: 'Sonnenkrone',
@@ -12440,7 +12447,7 @@ const FORGE = {
   }
 };
 /* Wert einer Basis je Größe (für den Werkstoff, Talisman-Aura und Trank) */
-const FGU = { atk: 0.22, hp: 0.32, arm: 2, ini: 1.5, ld: 2, heal: 1 };
+const FGU = { atk: 0.35, hp: 0.32, arm: 2.6, ini: 1.7, ld: 4, heal: 1 };
 const FORMK = Object.keys(FORGE.form),
   isRareEl = e => !!FORGE.rare[e],
   /* Basis eines Steins nach seiner Güte, Gesamtgüte, Aufschlag */
@@ -12475,7 +12482,7 @@ function fgCalc(P) {
     B = {}; /* Basis je Grundstein */
   for (const [e, q] of P.els) if (FORGE.base[e]) B[e] = (B[e] || 0) + fgB(q);
   /* Werte je Basis; der Werkstoff gibt 1 Basis auf den Hauptwert seiner Form (FGU = Wert einer Basis) */
-  const val = { atk: 0, hp: 0, arm: 0, ini: 0, ld: 0, heal: 0 };
+  const val = { atk: 0, hp: 0, arm: 0, ini: 0, ld: 0, heal: 0, spd: 0 };
   for (const e in B) for (const k in FORGE.base[e].v) val[k] += FORGE.base[e].v[k] * B[e];
   val[F.main] += FGU[F.main];
   for (const k in val) val[k] *= M;
@@ -12520,7 +12527,7 @@ function forgeDef(id) {
       c: (EL[dom] && EL[dom].c) || '#c9b27a',
       tr: F.sl === 'c' ? {} : C.tr,
       alc: 1,
-      fx: { G: C.G, atkP: v.atk, hpP: v.hp, arm: v.arm, ini: v.ini, ld: v.ld, art: P.art >= 0 }
+      fx: { G: C.G, atkP: v.atk, hpP: v.hp, arm: v.arm, ini: v.ini, ld: v.ld, spdP: v.spd, art: P.art >= 0, top: C.top } /* top: stärkste Steine, fürs Bild (40-forgeicons.js) */
     };
   /* Talisman: Aura in Punkten (je Basis FORGE.aura) */
   if (F.sl === 't')
@@ -12531,10 +12538,12 @@ function forgeDef(id) {
       ini: (v.ini / FGU.ini) * FORGE.aura.ini,
       heal: (v.hp / FGU.hp) * FORGE.aura.hp
     };
+  if (F.sl === 't' && P.wq >= 6) for (const k in R.fx.aura) R.fx.aura[k] *= 2;
   /* Trank: Art nach dem stärksten Grundstein, Stärke nach der Basis aller Steine */
   if (F.sl === 'c') {
     const Pt = FORGE.potion[C.top.find(e => FORGE.potion[e]) || 'i'];
-    R.use = { k: Pt.k, v: Math.min(Pt.max, Math.round(Pt.v * C.basis)) };
+    const x = P.wq >= 6 ? 2 : 1;
+    R.use = { k: Pt.k, v: Math.min(Pt.max * x, Math.round(Pt.v * C.basis * x)) };
   }
   RELI[id] = R;
   RS[id] = {};
@@ -12574,13 +12583,38 @@ function forgeArt(G, els) {
   const r = els.some(([e, q]) => isRareEl(e) && q >= 4);
   return r && Math.random() < 0.5 ? 99 : Math.floor(Math.random() * FORGE.artN.length);
 }
-function forgeMake(stones, stash) {
+/* Wesen und Charaktere gibt es nur noch als Artefakt der Schmiede (Florens, 1.12.): passt eine Auswahl von 2–3 der
+   Element-Steine zu einem alten Wesen- oder Charakter-Rezept (ALC), wird das Artefakt zur Hälfte dieses Wesen bzw.
+   dieser Charakter (Arkan bevorzugt Charaktere, sonst Wesen) */
+function forgeBeing(es, w) {
+  const L = es.map(st => RES[st.k].el),
+    keys = new Set();
+  for (let a = 0; a < L.length; a++)
+    for (let b = a + 1; b < L.length; b++) {
+      keys.add(essKey(L[a] + L[b]));
+      for (let c = b + 1; c < L.length; c++) keys.add(essKey(L[a] + L[b] + L[c]));
+    }
+  const hit = [...keys].map(k => [k, alcResult(k)]).filter(([, R]) => R && (R.type === 'u' || R.type === 'ch'));
+  if (!hit.length) return null;
+  const want = w.k === 'a' ? 'ch' : 'u';
+  hit.sort((x, y) => (y[1].type === want) - (x[1].type === want) || y[0].length - x[0].length);
+  return hit[0][0];
+}
+function forgeMake(stones, stash, units, chr) {
   const w = stones.find(isForm),
     es = stones.filter(isElSt),
     els = es.map(st => [RES[st.k].el, Math.min(6, stQ(st))]),
     G = fgG(els),
-    art = forgeArt(G, els),
-    id = forgeDef(fgKey(w.k, stQ(w), es, art)),
+    art = forgeArt(G, els);
+  /* Artefakt als Wesen oder Charakter */
+  if (art >= 0 && units && chr) {
+    const k = forgeBeing(es, w);
+    if (k && Math.random() < FORGE.art.being) {
+      const o = alcMake(k, units, chr, stash, Math.min(6, fgRarQ(G) + 1));
+      if (o) return Object.assign(o, { art: true, d: '✦ Artefakt · ' + o.d });
+    }
+  }
+  const id = forgeDef(fgKey(w.k, stQ(w), es, art)),
     q = fgRarQ(G) + (art >= 0 ? 1 : 0);
   stash.push({ type: 'rel', r: id, q: Math.min(6, q) });
   return {
@@ -12610,16 +12644,18 @@ function forgeDesc(id) {
   if (X.arm) s.push(`${num(X.arm)} Rüstung`);
   if (X.ini) s.push(`${num(X.ini)} Initiative`);
   if (X.ld) s.push(`${num(X.ld)} Standhaftigkeit`);
+  if (X.spdP) s.push(`${pt(X.spdP)} Tempo`);
   const T = R.tr || {};
   for (const [t, v] of Object.entries(T)) if (!FGP.includes(t)) s.push(FGTX[t] ? FGTX[t](v, T) : TRC[t] ? TRC[t](v) : '');
   return s.filter(Boolean).join(' · ');
 }
 /* Zusatzwerte einzelner Fähigkeiten (nur Schmiede) und ihre Texte */
-const FGP = ['chF', 'dcd', 'drN', 'lsF'],
+const FGP = ['chF', 'crD', 'dcd', 'dM', 'dP', 'drN', 'lsF'],
   FGTX = {
     chain: (v, T) => `Blitzkette: Treffer springen auf zwei weitere Gegner (${Math.round((T.chF || 0.6) * 100)} % Schaden)`,
-    dread: (v, T) => `Grauen: Getroffene müssen eine Mutprobe bestehen (höchstens alle ${T.dcd || 3} s)`,
+    dread: (v, T) => `Grauen: Getroffene müssen eine Mutprobe bestehen${T.dM ? `, um ${T.dM} erschwert` : ''}${T.dP ? `; Getroffene machen 4 s lang ${Math.round(T.dP * 100)} % weniger Schaden` : ''} (höchstens alle ${String(T.dcd || 3).replace('.', ',')} s)`,
     drain: (v, T) => `Leerenschlund: jeder Treffer stiehlt dem Ziel 1 Angriff (höchstens ${T.drN || 3} je Ziel)`,
+    crush: (v, T) => `Tiefendruck: Gegner im Umkreis verlieren ${v} Rüstung${T.crD ? ` und nehmen jeden Zug ${T.crD} Schaden` : ''}`,
     ls: (v, T) => `Lebensraub: heilt sich um ${Math.round((T.lsF || 1 / 3) * 100)} % des Schadens`
   };
 TRC.guard = v => `Lichtschild: ${Math.round(v * 100)} % weniger Schaden`;
@@ -15749,6 +15785,7 @@ function bu(u, side, bn) {
     B = Object.keys(tr).length ? Object.assign({}, B0, tr) : B0,
     fs = { ld: (RR.ld || 0) + (C.ld || 0), vis: (RR.vis || 0) * 10 };
   if (sp) sp += RR.spd || 0;
+  if (sp && RR.spdP) sp *= 1 + RR.spdP; /* Tempo in Anteilen (Schmiede, Luft) */
   const amR = 0,
     dk = !!(u.b && u.b.dark);
   if (sp) sp += C.spd || 0;
@@ -15865,7 +15902,7 @@ const isLone = (o, us) =>
   !us.some(a => a !== o && a.side === o.side && a.hp > 0 && !UB(a).king && !a.flee && gapAB(a, o) <= 25);
 /* Moral: Würfeltest 2W6 gegen Standhaftigkeit (ld), stark vom Kampfgeschehen verändert */
 const d6 = () => 1 + rnd(6);
-function morTest(o, us, why) {
+function morTest(o, us, why, xm) {
   if (!CTX || o.flee || !o.ld || o.hp <= 0) return;
   const M = CTX.mor[o.side];
   let m = 0;
@@ -15874,6 +15911,7 @@ function morTest(o, us, why) {
   if (why === 'rear') m -= 2;
   else if (why === 'flank' || why === 'fear' || why === 'charge') m -= 1;
   if (isLone(o, us)) m -= 1;
+  if (xm) m -= xm; /* Zusatz-Malus, z. B. Grauen aus der Schmiede (dM) */
   if (us.some(a => a.hp > 0 && a.side === o.side && a !== o && UB(a).banner && gapAB(a, o) <= 15)) m += 1;
   if (M < 50) m -= 1;
   if (M < 25) m -= 2;
@@ -16308,7 +16346,12 @@ function hitEffects(u, t, us, B, T, ranged, ev, v, chg) {
   /* Essenz-Merkmale beim Treffer */
   if (B.dread && t.hp > 0 && !imm && !T.king && now >= (t.dkT || 0)) {
     t.dkT = now + (B.dcd || 3); /* dcd: Abklingzeit aus der Schmiede */
-    morTest(t, us, 'fear');
+    morTest(t, us, 'fear', B.dM || 0);
+  }
+  /* Furcht: Getroffene machen 4 s lang weniger Schaden (dP aus der Schmiede, jeder Treffer frischt auf) */
+  if (B.dP && t.hp > 0 && !imm && !T.king) {
+    t.feV = Math.max(t.feT > now ? t.feV || 0 : 0, B.dP);
+    t.feT = now + 4;
   }
   if (B.drain && t.hp > 0 && !T.king && now >= (t.drT || 0)) {
     t.drT = now + 3;
@@ -16353,7 +16396,8 @@ function hit(u, t, us, pierce, ev, ranged, mult) {
   const m = hitMods(u, t, us, B, T, ranged, ev, a);
   a = m.a;
   if (B.pierceM && !ranged) pierce = 1;
-  const v = hitDamage(u, t, us, T, pierce, ranged, ev, a, ward, crush) * critMult(B, ev);
+  /* Furcht (Grauen aus der Schmiede): wer verängstigt ist, trifft schwächer */
+  const v = hitDamage(u, t, us, T, pierce, ranged, ev, a, ward, crush) * critMult(B, ev) * (CTX && u.feT > CTX.t ? 1 - u.feV : 1);
   /* Schlachtbericht (≈): Waffe = ihr Anteil am Angriff; Rüstung = Schaden, der ohne sie durchgekommen wäre */
   if (v > 0 && u.giA) u.gxW = (u.gxW || 0) + v * Math.min(1, u.giA / Math.max(1, a));
   if (v > 0 && !pierce && t.giR) {
@@ -16425,6 +16469,11 @@ function turnFx(u, us, ev) {
     if (u.hp <= 0) return;
   }
   if (B.rg && u.hp < u.max) u.hp = Math.min(u.max, u.hp + B.rg * u.st);
+  /* Tiefendruck (Schmiede): Gegner im Umkreis von 12 nehmen jeden Zug Druckschaden (crD) */
+  if (B.crD)
+    us.forEach(o => {
+      if (o.hp > 0 && o.side !== u.side && !UB(o).king && gapAB(o, u) <= 12) hurt(o, B.crD, us, u);
+    });
   /* Lebensquell (Essenz): jeden 2. Zug Verbündete im Umkreis von 12 heilen */
   if (B.mend && (u.mdN = (u.mdN || 0) + 1) % 2 === 0)
     us.forEach(o => {
@@ -19665,19 +19714,18 @@ function alcCombine() {
   if (!idx.length || idx.length !== S.alc.length || S.phase !== 'build') return;
   if (canRefine3(idx.map(i => S.stash[i]))) return alcRefine(); /* drei gleiche: immer veredeln */
   const stones = idx.map(i => S.stash[i]),
-    gear = stones.some(isGearRes),
-    key = stones.map(st => RES[st.k].el || '').join(''),
-    used = stones.map(st => ({ k: st.k, q: st.q }));
+    gear = stones.some(isGearRes);
+  /* Element-Steine allein ergeben nichts mehr – sie brauchen einen Werkstoff (Schmiede, 17-forge.js) */
+  if (!gear) {
+    S.msg = 'Element-Steine brauchen einen Werkstoff: Kristall, Stein, Silber, Arkan oder Kräuter.';
+    return;
+  }
+  const used = stones.map(st => ({ k: st.k, q: st.q }));
   idx.sort((a, b) => b - a).forEach(i => S.stash.splice(i, 1));
   S.alc = [];
   S.selS = [];
-  /* mit Rohstoff: Ausrüstung (17-gear.js), sonst die Element-Alchemie */
-  /* Werkstoff + Element-Steine: Schmiede (17-forge.js); sonst mit Rohstoff Ausrüstung, sonst Element-Alchemie */
-  const o = forgeOk(stones)
-    ? forgeMake(stones, S.stash)
-    : gear
-      ? gearMake(stones, S.stash)
-      : alcMake(key, S.units, S.chr, S.stash, alcQ(stones));
+  /* Werkstoff + Element-Steine: Schmiede (17-forge.js), sonst Rohstoffe: einfache Ausrüstung (17-gear.js) */
+  const o = forgeOk(stones) ? forgeMake(stones, S.stash, S.units, S.chr) : gearMake(stones, S.stash);
   /* Ergebnis im Alchemie-Reiter zeigen (enchPanel): verwendete Steine → was entstanden ist */
   /* Rezeptbuch (49-alcbook.js) merkt sich die Mischung und meldet, ob sie neu ist */
   const bk = { stones, o, isNew: false };
@@ -19878,28 +19926,28 @@ function aiBuild(ai, r) {
   }
   if (!AIPAY.on) aiChars(ai, r);
   /* Schmiede zuerst: Werkstoff + Element-Steine für freie Plätze der stärksten Regimenter (17-forge.js) */
-  aiForge(ai, us);
+  aiForge(ai, us, r);
   /* Alchemie: Element-Steine in Dreier- (sonst Zweier-)Gruppen kombinieren; Gegenstände bekommt die stärkste Einheit ohne */
-  {
-    const el = ai.stash.filter(st => RES[st.k].el);
-    ai.stash = ai.stash.filter(st => !RES[st.k].el);
-    ai.chr = ai.chr || [];
-    while (el.length) {
-      const g = el.splice(0, el.length >= 3 && el.length !== 4 ? 3 : Math.min(2, el.length));
-      /* drei gleiche Steine werden immer veredelt (19-refine.js); der bessere Stein kommt zurück in den Vorrat */
-      if (canRefine3(g)) {
-        el.push(refineOut(g[0]));
-        continue;
+  /* Element-Steine: nur noch veredeln (drei gleiche); sonst bleiben sie für die Schmiede im Lager (Florens, 1.12.:
+     Wesen und Charaktere entstehen nur noch als Artefakt der Schmiede) */
+  for (let again = true; again; ) {
+    again = false;
+    const el = ai.stash.filter(isElSt);
+    /* Veredeln kostet Gesamtgüte (drei Güte 1 = 3, ein Güte 2 = 2) – nur, wenn mehr Steine da sind als eine Schmiede fasst */
+    if (el.length <= FORGE.slots) break;
+    for (const st of el) {
+      const g = el.filter(o => o.k === st.k && stQ(o) === stQ(st)).slice(0, 3);
+      if (g.length === 3 && canRefine3(g)) {
+        ai.stash = ai.stash.filter(o => !g.includes(o));
+        ai.stash.push(refineOut(g[0]));
+        again = true;
+        break;
       }
-      const loot = [],
-        o = alcMake(g.map(st => RES[st.k].el).join(''), us, ai.chr, loot, Math.min(6, alcQ(g) + (r >> 3)));
-      loot.forEach(it => aiEquip(us, ai.chr, it));
-      if (!o) break;
     }
   }
   /* Ausrüstungs-Alchemie (0.15): seltene Rohstoffe der Güte 4–6 paarweise zu Ausrüstung */
   {
-    const gr = ai.stash.filter(st => isGearRes(st) && stQ(st) > 3);
+    const gr = ai.stash.filter(st => isGearRes(st) && !isForm(st) && stQ(st) > 3); /* Werkstoffe bleiben für die Schmiede */
     ai.stash = ai.stash.filter(st => !gr.includes(st));
     while (gr.length >= 2) {
       const loot = [];
@@ -20033,32 +20081,49 @@ function aiEquip(us, chr, it) {
   return true;
 }
 
-/* KI schmiedet: für jeden freien Platz (Waffe, Rüstung, Banner) der stärksten Regimenter den besten Werkstoff dieser Form
-   mit den besten Element-Steinen (höchste Güte zuerst, bis zur Zahl der Plätze); was entsteht, legt sie gleich an */
-function aiForge(ai, us) {
-  const ord = us.filter(u => !isK(u)).sort((a, b) => U[b.t].val * b.s - U[a.t].val * a.s);
+/* KI schmiedet (17-forge.js): Werkstoff mit den meisten Plätzen zuerst, dazu die besten Element-Steine (seltene zuerst,
+   dann nach Güte). Ziel: freier Platz beim stärksten Regiment (Waffe, Rüstung, Banner) bzw. bei einem Charakter (Talisman,
+   Trank); sonst ersetzt sie einen deutlich schwächeren geschmiedeten Gegenstand. Vor Runde AIFG.wait wartet sie, bis
+   genug Steine für alle Plätze da sind – so entstehen weniger, aber größere Gegenstände. */
+const AIFG = { wait: 5, up: 2 };
+function aiForge(ai, us, r) {
+  const regs = us.filter(u => !isK(u)).sort((a, b) => U[b.t].val * b.s - U[a.t].val * a.s),
+    chs = [...(ai.chr || []), ...us.filter(u => u.ch).map(u => u.ch)].filter(c => !CHR[c.c].free),
+    gOf = e => (e && RELI[e.r] && RELI[e.r].fx ? RELI[e.r].fx.G : 0),
+    stV = st => Math.min(5, stQ(st)) * (RES[st.k].el && !ESK.includes(st.k) ? 2 : 1);
   for (let guard = 0; guard < 12; guard++) {
-    const el = ai.stash.filter(isElSt).sort((a, b) => stQ(b) - stQ(a));
+    const el = ai.stash.filter(isElSt).sort((a, b) => stV(b) - stV(a));
     if (!el.length) return;
-    /* Form mit freiem Platz beim stärksten Regiment, für die ein Werkstoff da ist */
+    const ws = ai.stash.filter(isForm).sort((a, b) => forgeSlots(b) - forgeSlots(a) || stQ(b) - stQ(a));
     let pick = null;
-    for (const u of ord) {
-      for (const sl of SLU) {
-        if (eqOf(u)[sl]) continue;
-        const w = ai.stash.filter(st => isForm(st) && FORGE.form[st.k].sl === sl).sort((a, b) => stQ(b) - stQ(a))[0];
-        if (w) {
-          pick = w;
-          break;
-        }
+    for (const w of ws) {
+      const sl = FORGE.form[w.k].sl,
+        hold = SLU.includes(sl) ? regs : chs;
+      const free = hold.find(x => !eqOf(x)[sl]);
+      const n = Math.min(el.length, forgeSlots(w)),
+        G = el.slice(0, n).reduce((a, st) => a + stV(st), 0);
+      /* früh: warten, bis alle Plätze gefüllt werden können */
+      if (r !== undefined && r < AIFG.wait && n < forgeSlots(w)) continue;
+      if (free) {
+        pick = { w, n, x: free, sl };
+        break;
       }
-      if (pick) break;
+      const weak = hold.filter(x => eqOf(x)[sl] && gOf(eqOf(x)[sl]) && G >= gOf(eqOf(x)[sl]) + AIFG.up).sort((a, b) => gOf(eqOf(a)[sl]) - gOf(eqOf(b)[sl]))[0];
+      if (weak) {
+        pick = { w, n, x: weak, sl };
+        break;
+      }
     }
     if (!pick) return;
-    const use = [pick, ...el.slice(0, forgeSlots(pick))];
+    const use = [pick.w, ...el.slice(0, pick.n)];
     ai.stash = ai.stash.filter(st => !use.includes(st));
     const loot = [];
-    forgeMake(use, loot);
-    loot.forEach(it => aiEquip(us, ai.chr, it));
+    forgeMake(use, loot, us, ai.chr);
+    for (const it of loot) {
+      if (it.type !== 'rel') continue;
+      if (slotOf(it.r) === pick.sl) eqOf(pick.x)[pick.sl] = { r: it.r, q: it.q || 2 };
+      else aiEquip(us, ai.chr, it);
+    }
   }
 }
 
@@ -24312,6 +24377,8 @@ const icRef = ic => (ic.startsWith('u-') ? ic : 'ic-' + ic);
 /* Gegenstand: Bild aus dem Sammelbild (40-itemspr.js) auf dunklem Grund, sonst gezeichnetes Symbol (Raute in seiner Farbe).
    id = Kennung für das Bild; mit Güte q zusätzlich ein Rand bzw. Ring in der Farbe seiner Seltenheit (14-names.js) */
 const relSVG = (ic, c, id, q) => {
+  /* geschmiedete Gegenstände: Bild aus Form und Steinen (40-forgeicons.js) */
+  if (typeof id === 'string' && id.startsWith('fx') && typeof forgeSVG === 'function') return forgeSVG(id, q);
   const k = id != null && typeof ISPR !== 'undefined' ? ISPR.m[id] : null;
   if (k == null) return relSym(ic, c, q);
   const sx = (k % ISPR.cols) * 32,
@@ -24444,6 +24511,94 @@ const btn = (a, t, dis, c) => {
   const i = btnIco(a, t);
   return `<button class="btn${i ? ' ib' : ''} ${c || ''}" data-a="${a}"${dis ? ' disabled' : ''}>${i ? ico(i) : ''}${t}</button>`;
 };
+
+/* Autobattler · Bilder für geschmiedete Gegenstände: Form → stärkster Stein → [einfach, besser, prächtig] = Feld in css/ui/forge.png
+   (32 × 32, 16 Spalten). Aus Florens' Fundus (Bilder-Zuordner) nach Farbe des Steins gewählt, nur 32x32-Pixelbilder.
+   Erzeugt mit tools/uikit/forge_icons.py – nicht von Hand ändern. Quellen: Craftpix, Fantasy RPG, Idylwild's Arsenal, Medieval Flags, MedievalMore Waffen, Mega, Scrython Factions, jfranci, ponkpixels Anvil */
+const FGSPR = {"cols":16,"rows":14,"m":{"k":{"f":[0,1,2],"a":[3,4,5],"t":[6,7,8],"i":[9,10,11],"r":[12,13,14],"l":[15,16,17],"y":[18,19,20],"c":[21,22,23],"d":[24,25,26],"z":[27,28,29],"v":[30,31,32],"g":[33,34,35],"b":[36,37,38],"x":[39,40,41]},"t":{"f":[42,43,44],"a":[45,46,47],"t":[48,49,50],"i":[51,52,53],"r":[54,55,56],"l":[57,58,59],"y":[60,61,62],"c":[63,64,65],"d":[66,67,68],"z":[69,70,71],"v":[72,73,74],"g":[75,76,77],"b":[78,79,80],"x":[81,82,83]},"s":{"f":[84,85,86],"a":[87,88,89],"t":[90,91,92],"i":[93,94,95],"r":[96,97,98],"l":[99,100,101],"y":[102,103,104],"c":[105,106,107],"d":[108,109,110],"z":[111,112,113],"v":[114,115,116],"g":[117,118,119],"b":[120,121,122],"x":[123,124,125]},"a":{"f":[126,127,128],"a":[129,130,131],"t":[132,133,134],"i":[135,136,137],"r":[138,139,140],"l":[141,142,143],"y":[144,145,146],"c":[147,148,149],"d":[150,151,152],"z":[153,154,155],"v":[156,157,158],"g":[159,160,161],"b":[162,163,164],"x":[165,166,167]},"u":{"f":[168,169,170],"a":[171,172,173],"t":[174,175,176],"i":[177,178,179],"r":[180,181,182],"l":[183,184,185],"y":[186,187,188],"c":[189,190,191],"d":[192,193,194],"z":[195,196,197],"v":[198,199,200],"g":[201,202,203],"b":[204,205,206],"x":[207,208,209]}}};
+
+/* Autobattler · Dynamische Bilder für geschmiedete Gegenstände (Schmiede, 17-forge.js)
+   Das Bild setzt sich aus der Kennung zusammen, nichts muss von Hand zugeordnet werden:
+   1. Grundbild nach Form, stärkstem Stein und Güte des Werkstoffs (1–2 einfach, 3–4 besser, 5–6 prächtig) aus
+      css/ui/forge.png (40-forgespr.js, Florens' Fundus, nach Farbe des Steins gewählt). Fehlt es, Ersatz aus
+      css/ui/items.png (FGIC, Trank nach Art FGIP, Banner getönt).
+   2. Steine als kleine Pixel-Edelsteine am unteren Rand (seltene mit Goldfassung), je Stein einer.
+   3. Schein in der Farbe des stärksten Steins ab Gesamtgüte FGFX.glow, Funkelstern bei Artefakten.
+   4. Rand in der Farbe der Seltenheit (wie alle Gegenstände).
+   Neue Formen oder Steine: nur die Tabellen ergänzen. Fehlt ein Eintrag, gilt FGIC[form]._ (Grundbild der Form). */
+const FGIC = {
+  /* Waffe (Kristall) */
+  k: { _: 37, f: 80, i: 135, r: 116, b: 61, d: 87, l: 78, z: 92, y: 114, x: 72, g: 117, t: 183, v: 100, c: 188, a: 172 },
+  /* Rüstung (Stein) */
+  t: { _: 104, f: 136, i: 134, r: 159, b: 69, d: 90, l: 137, z: 65, y: 122, x: 151, g: 185, t: 168, v: 98, c: 115, a: 169 },
+  /* Banner (Silber): ein Grundbild, getönt */
+  s: { _: 71 },
+  /* Talisman (Arkan) */
+  a: { _: 10, f: 176, i: 141, r: 108, b: 7, d: 47, l: 120, z: 60, y: 41, x: 77, g: 126, t: 57, v: 30, c: 74, a: 139 },
+  /* Trank (Kräuter): nach Art, siehe FGIP */
+  u: { _: 0 }
+};
+/* Trank nach Art (FORGE.potion), Kräuter auf Güte 6: großer Trank */
+const FGIP = { heal: 150, haste: 54, rage: 128, ward: 121, fire: 27, big: 153 };
+const FGFX = { glow: 15, tint: { s: 1 } };
+
+/* Ausschnitt aus dem Sammelbild an Stelle (x, y), Breite w */
+function fgSprite(k, x, y, w, filt) {
+  const sx = (k % ISPR.cols) * 32,
+    sy = ((k / ISPR.cols) | 0) * 32;
+  return `<svg x="${x}" y="${y}" width="${w}" height="${w}" style="width:${w}px;height:${w}px;overflow:hidden" viewBox="${sx} ${sy} 32 32"><image href="css/ui/items.png" width="${ISPR.cols * 32}" height="${ISPR.rows * 32}" style="image-rendering:pixelated"${filt ? ` filter="url(#${filt})"` : ''}/></svg>`;
+}
+/* Tönung: Helligkeit des Bildes behalten, Farbe des Steins darüberlegen (gleiche Farbe → gleiche Kennung) */
+function fgTint(c) {
+  const id = 'fgt' + c.replace('#', '');
+  return {
+    id,
+    def: `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feFlood flood-color="${c}"/><feBlend in2="SourceGraphic" mode="multiply" result="m"/><feComposite in="m" in2="SourceAlpha" operator="in"/></filter>`
+  };
+}
+/* Pixel-Edelsteine am unteren Rand: 4 × 4, seltene mit Goldfassung */
+function fgPips(els) {
+  const n = els.length,
+    x0 = 20 - (n * 6 - 2) / 2;
+  return els
+    .map(([e, q], i) => {
+      const x = x0 + i * 6,
+        rare = isRareEl(e),
+        c = (EL[e] && EL[e].c) || '#ccc';
+      return `<rect x="${x - 0.8}" y="31.2" width="5.6" height="5.6" fill="${rare ? '#f2c64c' : '#1e1a18'}"/><rect x="${x}" y="32" width="4" height="4" fill="${c}"/>${q >= 6 ? `<rect x="${x}" y="32" width="1.4" height="1.4" fill="#fff"/>` : ''}`;
+    })
+    .join('');
+}
+/* Grundbild der Form: stärkster Stein bzw. Trankart */
+function fgBase(P, R) {
+  const T = FGIC[P.w] || {};
+  if (P.w === 'u') return P.wq >= 6 ? FGIP.big : FGIP[R.use && R.use.k] != null ? FGIP[R.use.k] : T._;
+  const dom = R.fx.top && R.fx.top[0];
+  return T[dom] != null ? T[dom] : T._;
+}
+/* Bild aus dem Fundus-Sammelbild (40-forgespr.js): [Feld, Spalten] oder null */
+function fgFund(P, R) {
+  const L = typeof FGSPR !== 'undefined' && FGSPR.m[P.w] && FGSPR.m[P.w][R.fx.top && R.fx.top[0]];
+  return L && L.length ? L[Math.min(L.length - 1, Math.floor((Math.min(6, P.wq) - 1) / 2))] : null;
+}
+function fgFundImg(k, x, y, w) {
+  const sx = (k % FGSPR.cols) * 32,
+    sy = ((k / FGSPR.cols) | 0) * 32;
+  return `<svg x="${x}" y="${y}" width="${w}" height="${w}" style="width:${w}px;height:${w}px;overflow:hidden" viewBox="${sx} ${sy} 32 32"><image href="css/ui/forge.png" width="${FGSPR.cols * 32}" height="${FGSPR.rows * 32}" style="image-rendering:pixelated"/></svg>`;
+}
+/* Bild eines geschmiedeten Gegenstands; q = Güte für den Seltenheitsrand */
+function forgeSVG(id, q) {
+  const R = RELI[id],
+    P = R && fgParse(id);
+  if (!P || typeof ISPR === 'undefined') return relSym(R ? R.ic : 'LI', R ? R.c : '#ccc', q);
+  const c = R.c || '#ccc',
+    fk = fgFund(P, R),
+    tint = fk == null && FGFX.tint[P.w] ? fgTint(c) : null,
+    glow = R.fx.G >= FGFX.glow || R.fx.art;
+  return `<svg viewBox="0 0 40 40" class="isp fgi">${tint ? `<defs>${tint.def}</defs>` : ''}<rect x="2" y="2" width="36" height="36" rx="6" fill="#1e1a18" stroke="${q ? rarOf(q).c : c}" stroke-width="${q ? 2.2 : 1.6}"/>${
+    glow ? `<circle cx="20" cy="18" r="13" fill="${c}" opacity=".28"/>` : ''
+  }${fk != null ? fgFundImg(fk, 5, 2, 30) : fgSprite(fgBase(P, R), 5, 2, 30, tint && tint.id)}${fgPips(P.els)}${R.fx.art ? '<g transform="translate(-1 1)">' + RARESTAR + '</g>' : ''}</svg>`;
+}
 
 /* Autobattler · Spielfeld: Gelände malen, Plaketten bewegen, Effekte, Aufstellen per Antippen/Ziehen */
 const layer = $('layer'),
@@ -29554,7 +29709,8 @@ function enchPanel() {
   const sel = S.alc.map(i => S.stash[i]),
     refOk = canRefine3(sel),
     fw = sel.some(isForm) && sel.some(isElSt) /* Werkstoff mit Element-Steinen: Schmiede */,
-    cmbOk = n > 0 && sel.every(alcOk) && !refOk && (!fw || forgeOk(sel)); /* drei gleiche werden immer veredelt */
+    elOnly = n > 0 && sel.every(isElSt) /* Element-Steine allein: nur veredeln, sonst Werkstoff nötig */,
+    cmbOk = n > 0 && sel.every(alcOk) && !refOk && !elOnly && (!fw || forgeOk(sel)); /* drei gleiche werden immer veredelt */
   const its = S.units
     .filter(u => eqList(u).length)
     .map(
@@ -29563,9 +29719,9 @@ function enchPanel() {
     )
     .join('');
   return (
-    `<h3>Alchemie</h3><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Nur Element-Steine ergeben Wesen, Charaktere und Gegenstände nach Rezept.</p><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
+    `<h3>Alchemie</h3><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen oder ein Elementar-Charakter.</p><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
     (el.length || S.alcOut
-      ? `<div class="eslots">${slots}</div><div class="cbt">${refOk ? `<button class="btn pri" data-a="alcRefine">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="alcCombine"${cmbOk ? '' : ' disabled'}>${fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>${forgeHint(sel)}${alcOutHTML()}${chips ? `<div class="echips">${chips}</div>` : ''}`
+      ? `<div class="eslots">${slots}</div><div class="cbt">${refOk ? `<button class="btn pri" data-a="alcRefine">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="alcCombine"${cmbOk ? '' : ' disabled'}>${fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}${chips ? `<div class="echips">${chips}</div>` : ''}`
       : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (✦, goldener Ring) etwa einmal je vier bis fünf Drafts.</p>') +
     `<h3>Ausgerüstet</h3>` +
     (its || '<p class="note">Noch kein Regiment trägt einen Gegenstand aus der Alchemie.</p>')
@@ -29848,21 +30004,17 @@ function rulesHTML() {
       'Alchemie',
       ul([
         `<b>Schmieden:</b> ein Werkstoff und Element-Steine. Der Werkstoff bestimmt die Form – ${FORMK.map(k => `${RES[k].n} → ${SLN[FORGE.form[k].sl]}`).join(', ')} – und seine Güte, wie viele Element-Steine hineinpassen (Güte 1 = ein Platz … höchstens ${FORGE.slots}).`,
-        `<b>Grundsteine geben Werte</b>, je Stein der Güte 1: ${RES.F.n} +${Math.round(FORGE.base.f.v.atk * 100)} % Angriff, ${RES.I.n} +${Math.round(FORGE.base.i.v.hp * 100)} % LP, ${RES.R.n} +${FORGE.base.r.v.arm} Rüstung, ${RES.B.n} +${FORGE.base.b.v.ini} Initiative, ${RES.D.n} +${FORGE.base.d.v.ld} Standhaftigkeit. Jede Gütestufe darüber +${Math.round(FORGE.step * 100)} % davon (bis Güte ${FORGE.qmax}). Der Werkstoff selbst zählt wie ein Stein auf den Hauptwert seiner Form (Waffe Angriff, Rüstung LP, Banner Standhaftigkeit).`,
+        `<b>Grundsteine geben Werte</b>, je Stein der Güte 1: ${RES.F.n} +${Math.round(FORGE.base.f.v.atk * 100)} % Angriff, ${RES.I.n} +${Math.round(FORGE.base.i.v.hp * 100)} % LP, ${RES.R.n} +${String(FORGE.base.r.v.arm).replace('.', ',')} Rüstung, ${RES.B.n} +${String(FORGE.base.b.v.ini).replace('.', ',')} Initiative und +${Math.round(FORGE.base.b.v.spd * 100)} % Tempo, ${RES.D.n} +${FORGE.base.d.v.ld} Standhaftigkeit und +${Math.round(FORGE.base.d.v.atk * 100)} % Angriff. Jede Gütestufe darüber +${Math.round(FORGE.step * 100)} % davon (bis Güte ${FORGE.qmax}). Der Werkstoff selbst zählt wie ein Stein auf den Hauptwert seiner Form (Waffe Angriff, Rüstung LP, Banner Standhaftigkeit).`,
         `<b>Seltene Steine geben Fähigkeiten</b>, stärker mit ihrer Güte (gleiche zählen zusammen, höchstens Stufe 5): Licht Lichtschild, Blitz Blitzkette, Leben Regeneration, Tod Hetzjagd, Geist Grauen, Tiefe Tiefendruck, Leere Leerenschlund, Zeit Echo und Eile, Blut Lebensraub.`,
         `<b>Gesamtgüte</b> = Summe der Element-Steine (je höchstens 5, seltene doppelt), 1–25; je höher, desto größer der Aufschlag auf alle Werte (bis +${Math.round((25 / FORGE.gdiv) * 100)} %) und desto seltener das Ergebnis (bis 5 Gewöhnlich, 6–9 Ungewöhnlich, 10–14 Selten, 15–19 Episch, ab 20 Legendär). <b>Güte 6</b> eines Steins oder Werkstoffs gibt zusätzlich eine Sonderfähigkeit (z. B. Feuer: Brand, Kristall: Krit), zählt aber nur 5.`,
-        `<b>Artefakte:</b> Ab Gesamtgüte ${FORGE.art.g0} entsteht mit etwas Glück (Güte − ${FORGE.art.g0 - 1} %) ein benanntes Artefakt: alle Werte ×${String(FORGE.art.f).replace('.', ',')}, Fähigkeiten eine Stufe höher. Manche gibt es nur mit einem seltenen Stein ab Güte 4.`,
-        `Ohne Werkstoff kommen in die drei Fassungen 1–3 Steine: Element-Steine allein ergeben Elementarwesen, Gegenstände oder Elementar-Charaktere nach Rezept; nur Rohstoffe ergeben einfache Ausrüstung. Was eine Mischung ergibt, zeigt erst der Versuch – die Reihenfolge ist egal.`,
+        `<b>Artefakte:</b> Ab Gesamtgüte ${FORGE.art.g0} entsteht mit etwas Glück (Güte − ${FORGE.art.g0 - 1} %) ein benanntes Artefakt: alle Werte ×${String(FORGE.art.f).replace('.', ',')}, Fähigkeiten eine Stufe höher. Manche gibt es nur mit einem seltenen Stein ab Güte 4. <b>Elementarwesen und Elementar-Charaktere</b> entstehen nur noch so: Passen zwei oder drei der Element-Steine zu ihrem Rezept, wird das Artefakt zur Hälfte zu diesem Wesen bzw. Charakter (mit Arkan bevorzugt Charaktere). Werkstoff auf Güte 6: Kristall Krit, Stein halber Fernkampfschaden, Silber Standarte, Arkan doppelte Aura, Kräuter doppelt starker Trank.`,
+        `<b>Element-Steine allein</b> ergeben nichts mehr – sie brauchen einen Werkstoff. Drei gleiche lassen sich weiter veredeln. Zwei oder drei Werkstoffe ohne Element-Stein ergeben einfache Ausrüstung nach Rezept. Was entsteht, zeigt erst der Versuch – die Reihenfolge ist egal.`,
         `Das <b>Rezeptbuch</b> (Knopf im Alchemie-Reiter oder im Menü ☰) merkt sich auf deinem Gerät jede Mischung, die du hergestellt hast, mit Zutaten und Wirkung. Unentdecktes zeigt es nur als Zähler.`,
-        `<b>Jede Mischung aus einfachen Element-Steinen ergibt etwas Eigenes</b> – 55 Mischungen aus ein bis drei Steinen: Wesen, Waffen, Rüstungen, Banner, Talismane, Artefakte, Tränke. Ein einzelner Stein ergibt einen kleinen Trank.`,
-        `<b>Einfach und stark:</b> Aus einfachen Element-Steinen (${ESK.map(k => RES[k].n).join(', ')}) und Rohstoffen der Güte 1–3 entstehen nur einfache Dinge. Starke Gegenstände, große Wesen und Charaktere brauchen einen seltenen Element-Stein oder einen <b>edlen Rohstoff</b> (Güte 4–6).`,
         `<b>Edle Rohstoffe</b> zählen als eigene Zutat mit eigenen Rezepten: ${GQ6.map(k => `${RES[k].n}: ${GRN[k].slice(3, 6).join(', ')}`).join(' · ')}. Edelmetall-Ausrüstung heißt nach dem besten Silber der Mischung (Mithril, Adamant, Orichalkum).`,
-        `<b>Güte des Ergebnisses:</b> 1 + Summe der Zutaten (einfacher Stein 1, seltener Stein 2, veredelter Element-Stein +1 je Güte über 1, Rohstoff Güte 1–3: 1, Güte 4–5: 2, Güte 6: 3), zwischen 2 und 6. Ein Stein → 2, zwei → 3, drei → 4, mit seltenen bis 6. Wesen und Charaktere werden ab Güte 5 stärker.`,
         `<b>Veredeln:</b> Drei gleiche Steine (gleiche Sorte, gleiche Güte) in den Fassungen werden immer veredelt, nie kombiniert – heraus kommt ein Stein eine Güte besser. Erst auf der höchsten Güte lassen sie sich wieder kombinieren. Element-Steine bis Güte 3 mit eigenen Namen (${ESK.map(k => `${RES[k].n} → ${ELQN[k].join(' → ')}`).join(' · ')}); auch seltene. Ein veredelter Element-Stein zählt je Güte über 1 einen Punkt mehr für die Güte des Ergebnisses – gleiche Rezepte, stärkeres Ergebnis. Rohstoffe: siehe Rohstoffe und Güte.`,
-        `<b>Seltene Steine</b> ergeben immer etwas Besonderes: Ohne eigenes Rezept wird eine Mischung mit einem seltenen Element-Stein zur Reliquie seines Elements – Waffen, Harnische oder Standarten mit einer Kraft des Elements (z. B. Blitz: Blitzkette, Betäuben oder Eile; Tod: Seelenraub, Letzter Atem oder Hetzjagd). Auch Ausrüstung aus Rohstoffen bekommt mit einem seltenen Stein dessen Kraft dazu.`,
         `Ohne Rezept (das gibt es nur noch bei Mischungen mit Rohstoffen) bleibt es schlicht: ein einfacher Gegenstand mit dem Grundwert des häufigsten Rohstoffs, dazu ein kleiner Bonus je Sorte Element-Stein. Ein einzelnes Arkan <b>verzaubert</b> dabei: mit Element-Steinen ergibt es Waffen, Rüstungen oder Banner (der erste Stein bestimmt den Platz) statt eines Talismans; bei Gleichstand der Rohstoffe verliert Arkan. Talismane sind dadurch selten. Solche Ergebnisse sind eine Güte niedriger als ein Rezept aus denselben Zutaten – ein Rezept ist immer die bessere Wahl.`,
         `<b>Eigene Namen:</b> Auch Ausrüstung ohne Rezept hat einen eigenen Namen nach dem häufigsten Rohstoff; die Element-Steine der Mischung geben Beiwort und Beinamen: ${nameMod('Kristallklingen', 'pl', ['f', 'i'])}.`,
-        `<b>Seltenheit</b> eines Ergebnisses folgt seiner Güte: ${RAR.map(R => `<em class="rar" style="--rc:${R.c}">${R.n}</em> (${R.q})`).join(', ')}. Sie zeigt nur an, wie stark es ist – ein farbiger Ring um den Gegenstand und ein Schild neben dem Namen.`,
+        `<b>Seltenheit</b> eines geschmiedeten Gegenstands folgt seiner Gesamtgüte (bis 5 ${RAR[0].n}, 6–9 ${RAR[1].n}, 10–14 ${RAR[2].n}, 15–19 ${RAR[3].n}, ab 20 ${RAR[4].n}; Artefakte eine Stufe höher). Sie zeigt nur an, wie stark er ist – ein farbiger Ring um den Gegenstand und ein Schild neben dem Namen.`,
         `Waffen und Rüstungen der Regimenter heißen in der Mehrzahl (ein ganzes Regiment trägt sie): Diamantklingen, Mithril-Kettenhemden …`
       ])
     ) +
@@ -29885,7 +30037,7 @@ function rulesHTML() {
         `<b>Befehlskette:</b> Die Aura des Generals (+Angriff im Umkreis von 12, +1 auf Mutproben im Umkreis von 15) reicht weiter über Regimenter mit <b>Unteroffizier</b>: Jedes solche Regiment, das höchstens ${KETTE.r} Schritt neben dem General oder einem anderen Glied der Kette steht, gibt sie an seine Nachbarn weiter. Einen Unteroffizier hat jedes Regiment mit Charakter; fest eingebaut haben ihn schweres Fußvolk und die Fahnenkompanie (Einheitenkarte: „Unteroffizier“). Glieder der Kette zeigen den Aura-Ring.`,
         `<b>Feldhauptmann:</b> Jedes Heer hat von Anfang an einen kostenlosen, einfachen General (${FK.map(f => CHR[freeGenOf(f)].n + ' der ' + FAC[f].n).join(', ')}). Er führt wie ein General (Befehlsradius ${CMDR[3]}, Strategien), im Stab vom Lager aus oder in einem Regiment, gibt aber keine Werte, nur +1 auf Disziplin und Standhaftigkeit, hat keine Ausrüstungsplätze und wird nicht befördert. Als Held kämpft er wie ein Rang-1-Charakter. Wer einen General anwirbt, löst ihn ab; auch die KI-Heere führen so, bis sie einen General haben.`,
         `<b>Held im Regiment:</b> Der Charakter kämpft vorn mit – eigene LP (8 + 8 × Rang × ${CHLV}) und Angriff (1 + Rang × ${CHLV}), dazu die Werte seines Artefakts. Er fängt ein Viertel des Schadens seines Regiments ab. Fällt er, entfallen seine Boni (Kampflog: „Held gefallen“). In der Seitenleiste: ♛, auf dem Feld: goldener Ring.`,
-        `<b>Elementar-Charaktere</b> gibt es nur über die Alchemie. Sie gleichen keinem anderen Charakter: Jeder wirkt aus seinem Regiment heraus einen starken Schlachtfeldzauber (Abklingzeit 8–15 s, Stärke × ${CHLV}).`,
+        `<b>Elementar-Charaktere</b> gibt es nur als Artefakt der Schmiede. Sie gleichen keinem anderen Charakter: Jeder wirkt aus seinem Regiment heraus einen starken Schlachtfeldzauber (Abklingzeit 8–15 s, Stärke × ${CHLV}).`,
         `Magische Regimenter (Zauberer, Beschwörer, Priesterinnen und alle Elementarwesen) verschießen leuchtende Zaubergeschosse in der Farbe ihrer Magie.`
       ]) +
         tbl(
@@ -36010,7 +36162,7 @@ if (typeof document !== 'undefined' && typeof SERVER === 'undefined') {
    Das Buch füllt sich mit jedem Versuch: alcCombine meldet das Ergebnis über den Hook 'alc', gemerkt wird je Gerät
    (localStorage, Schlüssel ALCB_K) nur der Schlüssel der Mischung. Gezeigt wird Entdecktes mit Zutaten und Wirkung,
    Unentdecktes nur als Zähler je Abschnitt. Mischungen ohne Rezept stehen unter „Ohne Rezept“.
-   Schlüssel: 'e' + Element-Mischung (ALC) oder 'g' + Ausrüstungs-Mischung mit Rohstoffen (GALC). */
+   Schlüssel: 'e' + Rezept eines Wesens/Charakters (ALC, seit 1.12. nur als Artefakt der Schmiede) oder 'g' + Ausrüstungs-Mischung mit Rohstoffen (GALC). */
 const ALCB_K = 'kampagne.alcbook';
 const alcbGet = () => ls.get(ALCB_K, []);
 function alcbAdd(id) {
@@ -36055,7 +36207,7 @@ function alcbEntry(id) {
 function alcbTotals() {
   const T = {};
   const add = s => (T[s] = (T[s] || 0) + 1);
-  for (const k in ALC) add(ALC[k].u ? 'Wesen' : ALC[k].ch ? 'Charakter' : SLN[slotOf('al' + k)]);
+  for (const k in ALC) if (ALC[k].u || ALC[k].ch) add(ALC[k].u ? 'Wesen' : 'Charakter'); /* Gegenstände nur noch aus der Schmiede */
   for (const k in GALC) add(SLN[slotOf(gearDef(k))]);
   return T;
 }
@@ -36085,7 +36237,10 @@ function alcbRender() {
 if (typeof document !== 'undefined' && typeof SERVER === 'undefined') {
   /* jede Kombination landet im Buch; neu Entdecktes wird im Ergebnis vermerkt */
   hookOn('alc', o => {
-    const id = alcbKey(o.stones);
+    /* Schmiede (17-forge.js): nur Wesen und Charaktere als Artefakt kommen ins Buch, unter ihrem Rezept */
+    const R = o.o && o.o.R,
+      fk = R && forgeOk(o.stones) && Object.keys(ALC).find(k => (R.type === 'u' && ALC[k].u && CREC[ALC[k].u] === R.t) || (R.type === 'ch' && ALC[k].ch === R.c)),
+      id = forgeOk(o.stones) ? (fk ? 'e' + fk : null) : alcbKey(o.stones);
     o.isNew = alcbAdd(id);
   });
   $('alcbD').addEventListener('toggle', alcbRender);
@@ -36529,7 +36684,7 @@ const TUTC = [
         h: 'Seltene Steine',
         el: '#booster',
         t: () =>
-          'Manchmal liegen <b>edle Rohstoffe</b> im Pack – Steine der Güte 4–6, etwa Mithril oder Damaszener –, sehr selten ein <b>seltener Element-Stein</b> (Licht, Blitz, Leben …). Greif zu: Nur mit ihnen entstehen in der Alchemie starke Dinge.'
+          'Manchmal liegen <b>edle Rohstoffe</b> im Pack – Steine der Güte 4–6 –, sehr selten ein <b>seltener Element-Stein</b> (Licht, Blitz, Leben …). Greif zu: Ein guter Werkstoff öffnet in der Schmiede mehr Plätze, seltene Steine geben Fähigkeiten.'
       },
       {
         h: 'Einheitenbaum',
@@ -36619,13 +36774,13 @@ const TUTC = [
         h: 'Alchemie',
         el: '#offP',
         t: () =>
-          'Zum <b>Schmieden</b> legst du einen Werkstoff und Element-Steine in die Fassungen: <b>Kristall</b> wird eine Waffe, <b>Stein</b> eine Rüstung, <b>Silber</b> ein Banner, <b>Arkan</b> ein Talisman, <b>Kräuter</b> ein Trank. Die Güte des Werkstoffs öffnet die Plätze (bis 5). Feuer, Wasser, Erde, Luft und Dunkelheit geben Werte, seltene Steine Fähigkeiten – je besser die Steine, desto stärker. Element-Steine allein ergeben Wesen und Charaktere nach Rezept; das <b>Rezeptbuch</b> merkt sich alles.'
+          'Zum <b>Schmieden</b> legst du einen Werkstoff und Element-Steine in die Fassungen: <b>Kristall</b> wird eine Waffe, <b>Stein</b> eine Rüstung, <b>Silber</b> ein Banner, <b>Arkan</b> ein Talisman, <b>Kräuter</b> ein Trank. Die Güte des Werkstoffs öffnet die Plätze (bis 5). Feuer, Wasser, Erde, Luft und Dunkelheit geben Werte, seltene Steine Fähigkeiten – je besser die Steine, desto stärker. Element-Steine allein ergeben nichts – Wesen und Charaktere entstehen nur als seltenes <b>Artefakt</b> der Schmiede; das <b>Rezeptbuch</b> merkt sich alles.'
       },
       {
         h: 'Je seltener, desto besser',
         el: '#offP',
         t: () =>
-          `Aus einfachen Steinen entsteht nur Einfaches. Starke Ergebnisse brauchen einen <b>seltenen Element-Stein</b> oder einen <b>edlen Rohstoff</b> (Güte 4–6). Und: Drei Steine geben eine höhere <b>Güte</b> als einer – die Güte macht das Ergebnis stärker und bestimmt seine <b>Seltenheit</b> (${RAR.map(R => `<em class="rar" style="--rc:${R.c}">${R.n}</em>`).join(' → ')}). <b>Drei gleiche Steine</b> werden immer <b>veredelt</b>: ein Stein, eine Güte besser.`
+          `Je mehr und je bessere Steine, desto höher die <b>Gesamtgüte</b> – seltene Steine zählen doppelt. Sie macht den Gegenstand stärker, bestimmt seine <b>Seltenheit</b> (${RAR.map(R => `<em class="rar" style="--rc:${R.c}">${R.n}</em>`).join(' → ')}) und ab Güte 8 die Chance auf ein <b>Artefakt</b>. Ein Werkstoff auf Güte 6 gibt eine Zusatzfähigkeit. <b>Drei gleiche Steine</b> werden immer <b>veredelt</b>: ein Stein, eine Güte besser.`
       }
     ]
   },

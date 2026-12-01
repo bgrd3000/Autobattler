@@ -2,7 +2,7 @@
    Das Buch füllt sich mit jedem Versuch: alcCombine meldet das Ergebnis über den Hook 'alc', gemerkt wird je Gerät
    (localStorage, Schlüssel ALCB_K) nur der Schlüssel der Mischung. Gezeigt wird Entdecktes mit Zutaten und Wirkung,
    Unentdecktes nur als Zähler je Abschnitt. Mischungen ohne Rezept stehen unter „Ohne Rezept“.
-   Schlüssel: 'e' + Element-Mischung (ALC) oder 'g' + Ausrüstungs-Mischung mit Rohstoffen (GALC). */
+   Schlüssel: 'e' + Rezept eines Wesens/Charakters (ALC, seit 1.12. nur als Artefakt der Schmiede) oder 'g' + Ausrüstungs-Mischung mit Rohstoffen (GALC). */
 const ALCB_K = 'kampagne.alcbook';
 const alcbGet = () => ls.get(ALCB_K, []);
 function alcbAdd(id) {
@@ -47,7 +47,7 @@ function alcbEntry(id) {
 function alcbTotals() {
   const T = {};
   const add = s => (T[s] = (T[s] || 0) + 1);
-  for (const k in ALC) add(ALC[k].u ? 'Wesen' : ALC[k].ch ? 'Charakter' : SLN[slotOf('al' + k)]);
+  for (const k in ALC) if (ALC[k].u || ALC[k].ch) add(ALC[k].u ? 'Wesen' : 'Charakter'); /* Gegenstände nur noch aus der Schmiede */
   for (const k in GALC) add(SLN[slotOf(gearDef(k))]);
   return T;
 }
@@ -77,7 +77,10 @@ function alcbRender() {
 if (typeof document !== 'undefined' && typeof SERVER === 'undefined') {
   /* jede Kombination landet im Buch; neu Entdecktes wird im Ergebnis vermerkt */
   hookOn('alc', o => {
-    const id = alcbKey(o.stones);
+    /* Schmiede (17-forge.js): nur Wesen und Charaktere als Artefakt kommen ins Buch, unter ihrem Rezept */
+    const R = o.o && o.o.R,
+      fk = R && forgeOk(o.stones) && Object.keys(ALC).find(k => (R.type === 'u' && ALC[k].u && CREC[ALC[k].u] === R.t) || (R.type === 'ch' && ALC[k].ch === R.c)),
+      id = forgeOk(o.stones) ? (fk ? 'e' + fk : null) : alcbKey(o.stones);
     o.isNew = alcbAdd(id);
   });
   $('alcbD').addEventListener('toggle', alcbRender);
