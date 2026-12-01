@@ -311,16 +311,16 @@ const TABSC = {
       if (gl < 0.25) bpx(g, ax + Math.round((gl / 0.25) * 4), gy - 12 + Math.round((gl / 0.25) * 6), 1, 2, '#ffffff');
       /* Schilde an der Wand */
       [
-        ['#9c2f2c', 0.24],
-        ['#2a3f7d', 0.36],
+        ['#9c2f2c', 0.2],
+        ['#2a3f7d', 0.44],
         ['#35603a', 0.62],
         ['#6a5a2a', 0.74]
       ].forEach(([c, fx]) => {
         const x = Math.round(W * fx);
-        bpx(g, x - 2, 5, 5, 6, c);
-        bpx(g, x - 1, 11, 3, 1, c);
-        bpx(g, x, 12, 1, 1, c);
-        bpx(g, x, 7, 1, 2, '#d9a441');
+        bpx(g, x - 2, 1, 5, 6, c);
+        bpx(g, x - 1, 7, 3, 1, c);
+        bpx(g, x, 8, 1, 1, c);
+        bpx(g, x, 3, 1, 2, '#d9a441');
       });
       /* Speerständer */
       const sx = Math.round(W * 0.84);

@@ -5193,6 +5193,7 @@ body.typing .navb, body.typing #acts {
   .rept .bar {
     min-width: 0;
   }
+}
 /* seltene Einheiten (18-rare.js): Marke auf der Karte, Meldung beim Bauen */
 .tag.rtag {
   color: #c9a0ff;
@@ -5577,6 +5578,7 @@ em.rar {
   outline: none;
   box-shadow: none;
   animation: none;
+}
 /* Kartenwahl: gewählte Karte sofort markieren, die anderen abblenden, bis die neue Runde steht (50-main.js) */
 .scard.pick {
   outline: 3px solid var(--br);
@@ -5585,6 +5587,7 @@ em.rar {
 .scard.off {
   opacity: 0.45;
   pointer-events: none;
+}
 
 /* Aufstellen mit Überblick (42-deploy.js): Heerliste unter der Karte, Auswahlzeile, Zoom-Knöpfe (42-deploy-zoom.js) */
 [data-st='deploy'] #status {
@@ -5921,7 +5924,7 @@ em.rar {
   display: none;
   flex: none;
   width: 100%;
-  height: 54px;
+  height: 42px;
   border-radius: 6px;
   box-shadow: 0 0 0 1px #000a, 0 0 0 2px #ffffff14;
   image-rendering: pixelated;
@@ -6039,6 +6042,126 @@ body[data-bt='units'] #opts .opt {
   body[data-bt='off'] .offc.ready {
     animation: none;
   }
+}
+
+/* Fassung der Schmiede (42-forge-ui.js): der erste Stein bestimmt die Plätze */
+.fmount {
+  margin: 8px 0;
+  padding: 0 8px 8px;
+  border-radius: 10px;
+  border: 2px solid #8a6a2e;
+  background:
+    radial-gradient(ellipse at 50% 125%, #ff9a3c55, #e8742c1c 45%, #0000 70%),
+    repeating-linear-gradient(90deg, #1b1716 0 22px, #201b19 22px 24px),
+    #171413;
+  box-shadow: inset 0 0 18px #000c, 0 0 0 1px #000a;
+}
+/* Überschrift sitzt als Schild auf dem oberen Rand der Fassung */
+.fmh {
+  width: fit-content;
+  max-width: 100%;
+  margin: -1px auto 6px;
+  padding: 2px 10px 3px;
+  border-radius: 0 0 8px 8px;
+  background: #8a6a2e;
+  color: #fff3d6;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+.fmount.element {
+  border-color: #6f8fb0;
+}
+.fmount.element .fmh {
+  background: #46627f;
+}
+.fmount.roh {
+  border-color: #7d7a85;
+}
+.fmount.roh .fmh {
+  background: #56535e;
+}
+.fmount.leer {
+  border-style: dashed;
+}
+.fmr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.fms {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 4px 3px;
+  border-radius: 10px;
+  border: 2px solid #5d5754;
+  background: #0000004d;
+}
+/* Steg zwischen Werkstoff und seinen Plätzen */
+.fmbar {
+  flex: none;
+  width: 12px;
+  height: 4px;
+  margin: 0 -6px 16px;
+  background: #8a6a2e;
+  border-radius: 2px;
+}
+.fmount .eslot {
+  flex: none;
+}
+.fmount .eslot .esock {
+  border: 3px solid #4d4a4f;
+  background: radial-gradient(circle at 50% 60%, #2a1208, #0d0a09 70%);
+  box-shadow: inset 0 2px 6px #000, 0 1px 0 #6b676c;
+}
+.fmount .eslot.on .esock {
+  border-color: #c9772e;
+  background: radial-gradient(circle at 50% 60%, #ffb34733, #3a1408 70%);
+  box-shadow: inset 0 0 10px #ff9a3c88, 0 0 12px #ff9a3c77;
+}
+.fmount .eslot.main .esock {
+  width: 62px;
+  height: 62px;
+  border-radius: 12px; /* das Werkstück: eckig, die Element-Plätze rund */
+}
+.fmount .eslot.sub .esock {
+  width: 36px;
+  height: 36px;
+}
+.fmount .eslot.sub .esock .estone {
+  width: 28px;
+  height: 28px;
+}
+.fmount .eslot.sub small {
+  font-size: 10px;
+  max-width: 48px;
+}
+.fmount .eslot:not(.on) .esock {
+  border-style: dashed;
+}
+.fmn {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--mut);
+}
+.fmount .eslot.sub {
+  width: 40px;
+  padding: 0;
+  gap: 2px;
+}
+.fms {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 3px;
+}
+.fmount .eslot.sub small {
+  overflow-wrap: anywhere;
+  line-height: 1.1;
 }
 
 </style>
@@ -6943,16 +7066,6 @@ body.startOn .startP {
   text-transform: uppercase;
   text-shadow: 0 1px 2px #000;
 }
-.sth-orn {
-  display: block;
-  width: min(420px, 70vw);
-  height: 12px;
-  margin: 8px auto;
-  background:
-    radial-gradient(circle, #f2c64c 0 3px, transparent 4px) center / 12px 12px no-repeat,
-    linear-gradient(90deg, transparent, #c8963a 30%, #f2c64c 50%, #c8963a 70%, transparent) center / 100% 2px no-repeat;
-}
-
 .sth-menu {
   width: min(440px, 100%);
   display: flex;
@@ -7086,6 +7199,63 @@ body.startOn #burgBg {
 :root body.burg .menu#menuP,
 :root body.burg #lobbyP {
   background: rgba(8, 10, 14, 0.22) !important;
+}
+
+/* Startbildschirm aufgeräumt (Florens, 1.12.): schmales Menü, kleine einzeilige Knöpfe, Fuß in einer Zeile.
+   Die Unterzeilen der Knöpfe entfallen – nur „Feldzug fortsetzen“ zeigt weiter, welcher Feldzug gemeint ist. */
+:root body .sth-menu {
+  width: min(304px, 100%);
+  gap: 6px;
+  padding: 8px;
+  background: rgba(12, 9, 10, 0.5);
+}
+:root body .sth-menu .stbig {
+  min-height: 0;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  font-size: 16px;
+}
+:root body .sth-menu .stbig small {
+  display: none;
+}
+:root body .sth-menu .stbig[data-a='stCont'] small {
+  display: block;
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root body .sth-row {
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+:root body .sth-row .stbig {
+  font-size: 13px;
+  padding-left: 0;
+  padding-right: 0;
+  white-space: nowrap;
+}
+.sth .stfoot.in {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 10px;
+}
+.sth .stfoot.in .btn.sm {
+  min-height: 0;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  font-size: 11.5px;
+}
+.sth .stfoot.in .ver {
+  font-size: 11.5px;
+  opacity: 0.75;
+}
+.sth .stfoot.in .credit {
+  flex-basis: 100%;
+  font-size: 10px;
+  opacity: 0.6;
 }
 
 </style>
@@ -8407,11 +8577,16 @@ const CHANGES = [
       'Die Menüs leben: Auf dem Startbildschirm steht eine Burg in der Dämmerung – Banner weht, Fackeln flackern, Raben ziehen vorbei, eine Wache geht die Mauer ab, ein Reiter kommt zum Tor. Die Übersicht liegt in einem Burgsaal mit Wandfackeln; auf den Fenstern brennen Kerzen, und manchmal landet ein Rabe',
       'Jeder Reiter des Bauens hat seinen Ort: Musterplatz, Halle, Schmiede, Rüstkammer – als kleines lebendiges Bild unter den Reitern. In der Schmiede liegen die Fassungen auf einem Glutbett und glühen, wenn Steine darin liegen',
       'Ein besonderes Schlachtfeld ist golden umrahmt – in der Kartenwahl, auf der Karten-Tafel und am Spielfeld',
-      'Aufstellen überarbeitet: Überblick über das Heer und Vergrößern des Feldes',
+      'Aufstellen mit Überblick: Unter der Karte steht die Heerliste mit allen Regimentern nach Rolle. Antippen, auf die Karte tippen – die Einheit rückt an die nächste passende Stelle, das nächste Regiment ist gleich gewählt. Aufeinander gezogen tauschen zwei die Plätze; ist das Feld voll, wechselt die Reserve ein',
+      'Zoomen beim Aufstellen: zwei Finger, Mausrad oder die Knöpfe + − ⟲ in der Karte',
       'Alle Charaktere haben eigene Pixel-Bilder. Die fünf besonderen Schlachtfelder haben eigene Karten mit eigener Stimmung',
       'Verzauberte Regimenter leuchten: Der Schein geht von den einzelnen Figuren aus',
       'Schneller zum Aufstellen: Der Wechsel zwischen den Reitern malt das Gelände nicht mehr jedes Mal neu. Bei der Kartenwahl ist die gewählte Karte sofort markiert',
       'Regimenter drehen sich am Ufer nicht mehr in den Fluss',
+      'Schmiede: Der erste Stein bestimmt die Fassung. Ein Werkstoff sitzt groß darin und öffnet sichtbar so viele Plätze für Element-Steine, wie seine Güte hergibt; liegt zuerst ein Element-Stein darin, passen nur noch Element-Steine',
+      'Nach einem besonderen Schlachtfeld hängt die Kartenwahl nicht mehr, und dessen Stimmung bleibt nicht in der nächsten Schlacht liegen. Die Moral wird als ganze Zahl angezeigt',
+      'Schneller: Die Schlacht beginnt nach dem Tipp auf „Schlacht“ deutlich früher (das Kartenbild wird weiterverwendet, die Schlachten der anderen Heere werden vorab gerechnet), und der einzelne Schritt in der Schlacht kostet weniger',
+      'Behoben: In der Seitenleiste der Schlacht stand bei geschmiedeten Gegenständen „undefined“ statt der Wirkung',
       'Figuren nach Völkern: Zwerge klein und breit mit mächtigen Bärten, Orks groß mit Topfhelm und Wappenrock, Dunkelelfen schlank mit Kapuze, Dornen-Schultern und gebogenen Klingen, Hochelfen mit Federhut und Degen, Barbaren mit Fellumhang, Zöpfen und Hörnerhelm',
       'Eigene Figuren für Minotauren, Kriegslöwen und gepanzerte Kriegskeiler; Hellebardiere tragen Hellebarden, Axtwerfer Wurfäxte; Greifenreiter reiten echte Greife, so groß wie Pegasi',
       'Große Karten: Im letzten Drittel des Feldzugs wird auf doppelter Fläche gekämpft, mit sechs eigenen Karten – auch im Mehrspieler',
@@ -19720,6 +19895,7 @@ function draftDone() {
   S.step = 'build';
   if (!S.mp) S.ai.forEach(ai => aiBuild(ai, rEq(S.round)));
   S.enemy = S.opp.army;
+  if (typeof aiDuelSoon === 'function') aiDuelSoon();
   S.booster = [];
   S.msg =
     S.mp && !S.enemy
@@ -20278,7 +20454,9 @@ function alcPick(v) {
   if (!alcOk(st) && !refinable(st)) return;
   S.alc = (S.alc || []).filter(x => S.stash[x]);
   if (S.alc.includes(i)) S.alc = S.alc.filter(x => x !== i);
-  else if (S.alc.length < alcCap([...S.alc.map(j => S.stash[j]), S.stash[i]])) S.alc.push(i);
+  /* Fassung der Schmiede (42-forge-ui.js): der erste Stein bestimmt, was noch hineinpasst */
+  else if (typeof alcAllow === 'function' ? alcAllow(S.alc.map(j => S.stash[j]), st) : S.alc.length < alcCap([...S.alc.map(j => S.stash[j]), S.stash[i]]))
+    S.alc.push(i);
   S.alcOut = null; /* neues Rezept beginnt: altes Ergebnis ausblenden */
   S.msg = '';
 }
@@ -21005,28 +21183,61 @@ const rankOrder = () =>
   [{ n: '', f: S.fac }, ...S.ai.map(a => ({ n: a.n, f: a.fac }))]
     .map(x => ({ ...x, t: S.tab[x.n] || { w: 0, d: 0, l: 0 } }))
     .sort((a, b) => rankPts(b.t) - rankPts(a.t) || b.t.w - a.t.w);
-/* Die beiden KI-Heere, die nicht gegen dich kämpfen, schlagen eine eigene Schlacht; eines setzt aus */
-/* die übrigen KI-Heere kämpfen paarweise; bei ungerader Zahl setzt eines aus (reihum) */
-function aiDuel() {
+/* Die übrigen KI-Heere kämpfen paarweise; bei ungerader Zahl setzt eines aus (reihum).
+   Diese Schlachten hängen nicht von der eigenen Aufstellung ab. Früher wurden sie beim Tipp auf „Schlacht“ gerechnet und
+   machten dort rund zwei Drittel der Wartezeit aus. Jetzt rechnet sie der Browser vorab in einer ruhigen Minute nach
+   dem Draft (aiDuelSoon); beim Start der Schlacht wird nur noch das Ergebnis eingetragen. Passt der Vorrat nicht mehr
+   (anderes Wetter, andere Karte, geladener Spielstand, kein Leerlauf gewesen), wird wie früher sofort gerechnet. */
+const DUELQ = { key: '', S: null, pr: null, i: 0, out: [], rest: '', h: 0 };
+const duelKey = () =>
+  [S.round, S.map.i, S.map.v || 0, S.map.flip || 0, S.wx, S.opp ? S.opp.n : '', S.ai.map(a => (a.army || []).length).join('.')].join('|');
+function duelPairs() {
   const oth = S.ai.filter(a => a !== S.opp && a.army && a.army.length),
-    rest = oth.length % 2 ? oth[(S.round - 1) % oth.length] : null,
-    pr = oth.filter(a => a !== rest);
-  S.duel = null;
-  S.duels = [];
-  const cp = (a, side) => {
-    const L = a.army.map(u => ({ ...u, pos: null, lost: 0 }));
+    rest = oth.length % 2 ? oth[(S.round - 1) % oth.length] : null;
+  return { pr: oth.filter(a => a !== rest), rest: rest ? rest.n : '' };
+}
+function duelOne(a, b) {
+  const cp = (x, side) => {
+    const L = x.army.map(u => ({ ...u, pos: null, lost: 0 }));
     place(L, side, S.map);
     return L;
   };
-  for (let i = 0; i + 1 < pr.length; i += 2) {
-    const a = pr[i],
-      b = pr[i + 1],
-      z = simulate(cp(a, 0), cp(b, 1), true, null, null, { map: S.map, w: S.wx });
+  return { a: a.n, b: b.n, out: simulate(cp(a, 0), cp(b, 1), true, null, null, { map: S.map, w: S.wx }).out };
+}
+/* nach dem Draft: je Leerlauf-Moment ein Duell vorausrechnen */
+function aiDuelSoon() {
+  if (S.mp || typeof setTimeout !== 'function') return;
+  const idle = f => (typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 700));
+  const key = duelKey(),
+    P = duelPairs();
+  Object.assign(DUELQ, { key, S, pr: P.pr, rest: P.rest, i: 0, out: [], h: (DUELQ.h || 0) + 1 });
+  const h = DUELQ.h,
+    step = () => {
+      /* inzwischen überholt (neue Runde, Neustart, Schlacht läuft schon)? */
+      if (DUELQ.h !== h || !S || DUELQ.S !== S || S.mp || S.phase !== 'build' || duelKey() !== key || DUELQ.i + 1 >= DUELQ.pr.length) return;
+      DUELQ.out.push(duelOne(DUELQ.pr[DUELQ.i], DUELQ.pr[DUELQ.i + 1]));
+      DUELQ.i += 2;
+      if (DUELQ.i + 1 < DUELQ.pr.length) idle(step);
+    };
+  if (P.pr.length > 1) idle(step);
+}
+function aiDuel() {
+  const P = duelPairs(),
+    pre = DUELQ.S === S && DUELQ.key === duelKey() ? DUELQ.out : [];
+  DUELQ.h = (DUELQ.h || 0) + 1; /* laufendes Vorausrechnen anhalten */
+  DUELQ.key = '';
+  DUELQ.S = null;
+  S.duel = null;
+  S.duels = [];
+  for (let i = 0; i + 1 < P.pr.length; i += 2) {
+    const a = P.pr[i],
+      b = P.pr[i + 1],
+      z = pre.find(d => d.a === a.n && d.b === b.n) || duelOne(a, b);
     rec(a.n, z.out);
     rec(b.n, inv(z.out));
     S.duels.push({ a: a.n, b: b.n, out: z.out });
   }
-  S.duelRest = rest ? rest.n : '';
+  S.duelRest = P.rest;
 }
 function route(i) {
   if (S.mp) return mpRoute(i);
@@ -22660,6 +22871,9 @@ function gfxInit() {
         autoDensity: true,
         resolution: Math.min(2, devicePixelRatio || 1),
         resizeTo: bd,
+        /* das Feld ist beim Anlegen meist noch verborgen: klein anfangen statt mit 800 × 600 (gfxFit stellt die Größe ein) */
+        width: 16,
+        height: 16,
         preference: 'webgl'
       });
       app.canvas.id = 'gfx';
@@ -22677,6 +22891,7 @@ function gfxInit() {
       if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => app.resize()).observe(bd);
       GFX.app = app;
       GFX.ok = true;
+      gfxFit();
       gfxNote('Grafik: PixiJS ' + PIXI.VERSION + ' · ' + (app.renderer.name || 'WebGL'));
       hookEmit('gfxReady');
     } catch (e) {
@@ -22725,6 +22940,20 @@ function gfxTerrain(cv, R, part) {
 }
 
 hookOn('paint', gfxTerrain);
+/* Zeichenfläche an das Spielfeld anpassen, sobald es sichtbar ist. Die Bühne entsteht, während das Feld noch verborgen
+   ist (Größe 0), und behält dann die Vorgabe von PixiJS (800 × 600, bei doppelter Auflösung 1600 × 1200). Der
+   ResizeObserver meldet das sichtbare Feld teils erst Sekunden später – so lange wurde mit mehr als dreimal so vielen
+   Bildpunkten gezeichnet, und das Umstellen mitten in der ersten Schlacht ließ sie stocken. Aufruf nach jedem vollen
+   Neuzeichnen der Seite (render0); stimmt die Größe schon, kostet das nichts. */
+function gfxFit() {
+  const a = GFX.ok && GFX.app,
+    bd = $('board');
+  if (!a || !bd) return;
+  const w = bd.clientWidth,
+    h = bd.clientHeight,
+    r = a.renderer;
+  if (w > 0 && h > 0 && (Math.abs(r.width - w) > 1 || Math.abs(r.height - h) > 1)) a.resize();
+}
 /* Weiche Bewegung eines Bühnen-Objekts: Start = aktuelle Lage, Ziel = (x, y) mit Drehung a auf dem kürzesten Weg.
    Beim ersten Mal (m.fresh) steht es sofort am Ziel – dann true. Takt (t0, du) setzt der Aufrufer. */
 function gfxGlide(m, x, y, a) {
@@ -26718,16 +26947,23 @@ function paint(R, key) {
     paintKey = key;
     return;
   }
+  const key0 = paintKey;
   paintKey = key;
   /* 4 Bildpunkte je Schritt: genug Auflösung für Grasbüschel, Schilf und Furchen */
   const PX = 4,
     w = Math.round(GW * PX),
     h = Math.round(GH * PX);
   /* dieselbe Schlacht, nur das Gelände hat sich geändert → Ausschnitt */
-  const bk = key[0] === 'b' ? key.split('|')[0] + '|' + GW : '',
-    part = bk && bk === PAINT.bk && cv.width === w && cv.height === h ? paintDirty(R) : null;
+  const bk = key[0] === 'b' ? key.split('|')[0] + '|' + GW : '';
+  /* Schlachtbeginn auf der Karte, die vom Aufstellen her schon fertig gemalt dasteht: das Bild weiterverwenden.
+     paintDirty vergleicht das Gelände Feld für Feld – nur wenn es gleich ist (oder sich ein kleiner Ausschnitt
+     unterscheidet), entfällt das volle Neumalen, das auf dem Handy rund eine halbe Sekunde kostet. */
+  if (bk && bk !== PAINT.bk && key0 && key0[0] === 'm' && PAINT.mk === key0 && PAINT.bio === R.bio && cv.width === w && cv.height === h && PAINT.im && PAINT.old) PAINT.bk = bk;
+  const part = bk && bk === PAINT.bk && cv.width === w && cv.height === h ? paintDirty(R) : null;
   PAINT.bk = bk;
-  PAINT.old = bk ? Object.fromEntries(PAINT.F.map(k => [k, R[k].slice()])) : null;
+  PAINT.old = Object.fromEntries(PAINT.F.map(k => [k, R[k].slice()]));
+  PAINT.bio = R.bio;
+  PAINT.mk = key[0] === 'm' ? key : '';
   if (part && !part.length) return;
   const [X0, Y0, X1, Y1] = part ? part.map(v => v * PX) : [0, 0, w, h];
   if (!part) {
@@ -26815,7 +27051,7 @@ function paint(R, key) {
       D[o + 2] = Math.min(255, c[2] * s);
       D[o + 3] = 255;
     }
-  PAINT.im = bk ? im : null;
+  PAINT.im = im;
   PAINT.box = part;
   /* Ausschnitt: nur dort die Bildpunkte ersetzen und Bewuchs, Bäume, Lager, Wahrzeichen beschnitten neu zeichnen
      (alles hängt nur vom Ort ab, deshalb passt der Rand nahtlos) */
@@ -29367,12 +29603,15 @@ function moodCanvases(s, W, H, P) {
 
 /* ---------- mit Grafik-Engine ---------- */
 const SMOOD = { site: null, dk: null, lt: null, L: null, t: 0, tick: false };
+/* Abräumen darf nie abbrechen: ein Fehler hier riss früher das ganze Neuzeichnen mit (Kartenwahl hing, Stimmung
+   und Schwert blieben in der Folgeschlacht liegen). Schon zerstörte Bilder (destroyed) nicht noch einmal zerstören. */
 function siteGfxClear() {
   for (const k of ['site', 'dk', 'lt'])
     if (SMOOD[k]) {
-      if (SMOOD[k].parent) SMOOD[k].parent.removeChild(SMOOD[k]);
-      SMOOD[k].destroy({ texture: true, textureSource: true });
+      const sp = SMOOD[k];
       SMOOD[k] = null;
+      if (sp.parent) sp.parent.removeChild(sp);
+      if (!sp.destroyed) sp.destroy({ texture: true, textureSource: true });
     }
   if (GFX.L.clouds) GFX.L.clouds.visible = true;
 }
@@ -29427,6 +29666,8 @@ function siteGfx() {
 if (typeof gfxFinds === 'function') {
   const gfxFinds0 = gfxFinds;
   gfxFinds = R => {
+    /* den Ort zuerst selbst abräumen – gfxFinds0 leert die Ebene und hätte sein Bild sonst schon zerstört */
+    if (gfxFindsOn()) siteGfxClear();
     gfxFinds0(R);
     if (gfxFindsOn()) siteGfx();
   };
@@ -30812,7 +31053,7 @@ function renderStats() {
 function renderStatus() {
   let st = S.msg || '';
   if (S.phase === 'battle' || S.phase === 'result') {
-    const fm = S.frames[S.fi].mor,
+    const fm = S.frames[S.fi].mor.map(Math.round),
       mb = (v, c) =>
         `<span class="mbar"><span style="width:${Math.min(100, v / 1.25)}%;background:${c}"></span></span>`;
     st = `<div class="mor"><span>Moral du <b>${fm[0]}</b>${mb(fm[0], fm[0] < 25 ? '#e0505a' : fm[0] < 50 ? '#e0b13a' : '#6fcf6a')}</span><span>${S.ename} <b>${fm[1]}</b>${mb(fm[1], fm[1] < 25 ? '#e0505a' : fm[1] < 50 ? '#e0b13a' : '#6fcf6a')}</span></div>`;
@@ -31209,6 +31450,7 @@ function render0() {
   const su = B && S.selU.length === 1 && !S.selS.length ? gu(S.selU[0]) : null,
     se = B && S.selE && S.prev && S.enemy ? S.enemy.find(u => u.uid === S.selE) : null;
   boardRender(B || S.phase === 'wait');
+  if (typeof gfxFit === 'function') gfxFit();
   bsPanels();
   renderStatus();
   renderActs(actButtons(B, su), su);
@@ -31369,7 +31611,7 @@ function enchPanel() {
       .filter(x => !S.alc.includes(x.i))
       .map(
         x =>
-          `<button class="echip${isRare(x.s) || (RES[x.s.k].el && stQ(x.s) > 1) ? ' rare' : ''}" data-a="alcPick" data-v="${x.i}"${n >= cap && !(isForm(x.s) && !S.alc.some(i => isForm(S.stash[i]))) ? ' disabled' : ''}>${stone(x.s)}${alcNm(x.s)}</button>`
+          `<button class="echip${isRare(x.s) || (RES[x.s.k].el && stQ(x.s) > 1) ? ' rare' : ''}" data-a="alcPick" data-v="${x.i}"${(typeof alcAllow === 'function' ? !alcAllow(S.alc.map(i => S.stash[i]), x.s) : n >= cap && !(isForm(x.s) && !S.alc.some(i => isForm(S.stash[i])))) ? ' disabled' : ''}>${stone(x.s)}${alcNm(x.s)}</button>`
       )
       .join('');
   /* Kombinieren nur mit Element-Steinen/Ausrüstungs-Rohstoffen; Veredeln bei drei gleichen Steinen */
@@ -31388,7 +31630,7 @@ function enchPanel() {
   return (
     `<h3>Schmiede und Alchemie</h3><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen oder ein Elementar-Charakter.</p><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
     (el.length || S.alcOut
-      ? `<div class="eslots">${slots}</div><div class="cbt">${refOk ? `<button class="btn pri" data-a="alcRefine">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="alcCombine"${cmbOk ? '' : ' disabled'}>${fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}${chips ? `<div class="echips">${chips}</div>` : ''}`
+      ? `${typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`}<div class="cbt">${refOk ? `<button class="btn pri" data-a="alcRefine">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="alcCombine"${cmbOk ? '' : ' disabled'}>${fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}${chips ? `<div class="echips">${chips}</div>` : ''}`
       : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (✦, goldener Ring) etwa einmal je vier bis fünf Drafts.</p>') +
     `<h3>Ausgerüstet</h3>` +
     (its || '<p class="note">Noch kein Regiment trägt einen Gegenstand aus der Alchemie.</p>')
@@ -31514,6 +31756,70 @@ function statBlock(u, compact) {
       dis && !compact ? cell('Diszipl.', dis, T.dis) : ''
     ];
   return `<div class="sblk${compact ? ' c' : ''}">${rows.join('')}</div>`;
+}
+
+/* Autobattler · Fassung der Schmiede (Florens, 1.12.): Der ERSTE Stein bestimmt, was entsteht – und die Fassung zeigt es.
+     leer        → eine einzelne Fassung wartet auf den ersten Stein
+     Werkstoff   → Schmieden: Der Werkstoff sitzt groß in der Fassung und schaltet so viele kleine Plätze für
+                   Element-Steine frei, wie seine Güte hergibt (forgeSlots, 17-forge.js). Mehr gehen nicht hinein.
+                   Statt Element-Steinen dürfen auch weitere Werkstoffe dazu (einfache Ausrüstung nach Rezept,
+                   zusammen höchstens ALCMAX) – dann aber keine Element-Steine mehr.
+     Element     → Über der Fassung steht, dass nur weitere Element-Steine hineinpassen (bis ALCMAX). Nach den
+                   Regeln ergeben Element-Steine allein nichts außer Veredeln (drei gleiche) – das steht dabei.
+     Rohstoff    → Veredeln: nur dieselben Steine noch einmal (REFN gleiche).
+   Drei gleiche Steine werden wie bisher veredelt – auch drei gleiche Werkstoffe oder Element-Steine.
+   alcMode / alcAllow sind die Regel (auch von alcPick in 31-actions.js benutzt), forgeMountHTML zeichnet die Fassung
+   (aus enchPanel in 42-panels.js). Fehlt dieses Modul, gilt dort das alte Verhalten (einfache Reihe von Fassungen). */
+const alcMode = sel => (!sel.length ? 'leer' : isForm(sel[0]) ? 'schmiede' : isElSt(sel[0]) ? 'element' : 'roh');
+/* alle bisher gleich (Weg zum Veredeln)? */
+const alcSame = sel => sel.length > 0 && sel.every(s => sameSt(s, sel[0]));
+/* darf der Stein st zu den schon eingesetzten (sel, Reihenfolge wie eingesetzt) dazu? */
+function alcAllow(sel, st) {
+  if (!alcOk(st) && !refinable(st)) return false;
+  const m = alcMode(sel),
+    f = sel[0],
+    /* dritter gleicher Stein zum Veredeln */
+    more = alcSame(sel) && sameSt(st, f) && refinable(f) && sel.length < REFN;
+  if (m === 'leer') return true;
+  if (m === 'schmiede') {
+    const rest = sel.slice(1);
+    if (more) return true;
+    /* Element-Steine, solange nur Element-Steine dabei sind und die Fassung Plätze hat */
+    if (isElSt(st)) return rest.every(isElSt) && rest.length < forgeSlots(f);
+    /* weitere Werkstoffe (einfache Ausrüstung nach Rezept), solange kein Element-Stein dabei ist */
+    return isGearRes(st) && !rest.some(isElSt) && sel.length < ALCMAX;
+  }
+  if (m === 'element') return isElSt(st) && sel.length < ALCMAX;
+  return more;
+}
+/* eine Fassung: gefüllt = Knopf zum Herausnehmen (v = Platz im Lager), leer = Platzhalter */
+function fmSock(st, v, cls, empty) {
+  const stone = s => `<span class="estone">${gemSVG(s)}</span>`;
+  return st
+    ? `<button class="eslot on ${cls}" data-a="alcPick" data-v="${v}" title="herausnehmen"><span class="esock">${stone(st)}</span><small>${alcNm(st)}</small></button>`
+    : `<span class="eslot ${cls}"><span class="esock"></span><small>${empty}</small></span>`;
+}
+/* die Fassung mit Überschrift je nach erstem Stein; idx = S.alc (Plätze im Lager), sel = die Steine dazu */
+function forgeMountHTML(idx, sel) {
+  const m = alcMode(sel),
+    n = sel.length,
+    rest = (k, cls, txt) => [...Array(Math.max(0, k)).keys()].map(() => fmSock(null, 0, cls, txt)).join('');
+  if (m === 'leer')
+    return `<div class="fmount leer"><div class="fmh">Setze den ersten Stein ein</div><div class="fmr">${fmSock(null, 0, 'main', 'erster Stein')}</div><p class="fmn"><b>Werkstoff</b> (Kristall, Stein, Silber, Arkan, Kräuter): schmieden – seine Güte öffnet Plätze für Element-Steine. <b>Drei gleiche Steine</b>: veredeln.</p></div>`;
+  /* zwei oder drei gleiche Steine: Veredeln – drei Plätze, nur derselbe Stein passt */
+  if (n > 1 && alcSame(sel) && refinable(sel[0]) || m === 'roh')
+    return `<div class="fmount roh"><div class="fmh">Veredeln · nur ${alcNm(sel[0])} passt noch (${n}/${REFN})</div><div class="fmr">${sel.map((st, j) => fmSock(st, idx[j], 'sub', '')).join('')}${rest(REFN - n, 'sub', 'gleicher')}</div></div>`;
+  /* Werkstoff mit weiteren Werkstoffen (kein Element-Stein): einfache Ausrüstung nach Rezept */
+  if (m === 'schmiede' && n > 1 && !sel.slice(1).some(isElSt))
+    return `<div class="fmount roh"><div class="fmh">⚒ Einfache Ausrüstung · nur Werkstoffe passen noch (${n}/${ALCMAX})</div><div class="fmr">${sel.map((st, j) => fmSock(st, idx[j], 'sub', '')).join('')}${rest(ALCMAX - n, 'sub', 'Werkstoff')}</div></div>`;
+  if (m === 'schmiede') {
+    const w = sel[0],
+      k = forgeSlots(w),
+      F = FORGE.form[w.k],
+      el = sel.slice(1);
+    return `<div class="fmount schmiede"><div class="fmh">⚒ ${SLN[F.sl]} · Fassung für ${k} ${k === 1 ? 'Element-Stein' : 'Element-Steine'} (${el.length}/${k})</div><div class="fmr">${fmSock(w, idx[0], 'main', '')}<i class="fmbar" aria-hidden="true"></i><div class="fms">${el.map((st, j) => fmSock(st, idx[j + 1], 'sub', '')).join('')}${rest(k - el.length, 'sub', 'Element')}</div></div></div>`;
+  }
+  return `<div class="fmount element"><div class="fmh">Nur Element-Steine passen noch (${n}/${ALCMAX})</div><div class="fmr">${sel.map((st, j) => fmSock(st, idx[j], 'sub', '')).join('')}${rest(ALCMAX - n, 'sub', 'Element')}</div><p class="fmn">Zum Schmieden nimm den Stein heraus und setze zuerst einen <b>Werkstoff</b> ein.</p></div>`;
 }
 
 /* Autobattler · Aufstellen mit Überblick (Florens, 1.12.): „Heerliste + Karte“.
@@ -31827,8 +32133,15 @@ function dzReset() {
 /* bei jedem Neuzeichnen (aus dpBar, 42-deploy.js): außerhalb des Aufstellens zurück auf die ganze Karte */
 function dzSync() {
   if (!DZ.bw) return;
-  if (!dzOn() && DZ.s !== 1) dzReset();
-  else dzApply();
+  if (!dzOn()) {
+    /* außerhalb des Aufstellens nur einmal zurücksetzen: dzApply misst den Rahmen (der Browser muss dafür das Layout
+       neu rechnen), und dpBar läuft in der Schlacht bei jedem Schritt – das kostete dort fast die Hälfte des Schritts */
+    if (DZ.idle) return;
+    DZ.idle = true;
+    return dzReset();
+  }
+  DZ.idle = false;
+  dzApply();
 }
 /* liegt unter dem Punkt eine eigene Einheit? (dann zieht der Finger die Einheit, nicht die Karte) */
 function dzOnUnit(e) {
@@ -32114,6 +32427,7 @@ function rulesHTML() {
         `<b>Seltene Steine geben Fähigkeiten</b>, stärker mit ihrer Güte (gleiche zählen zusammen, höchstens Stufe 5): Licht Lichtschild, Blitz Blitzkette, Leben Regeneration, Tod Hetzjagd, Geist Grauen, Tiefe Tiefendruck, Leere Leerenschlund, Zeit Echo und Eile, Blut Lebensraub.`,
         `<b>Gesamtgüte</b> = Summe der Element-Steine (je höchstens 5, seltene doppelt), 1–25; je höher, desto größer der Aufschlag auf alle Werte (bis +${Math.round((25 / FORGE.gdiv) * 100)} %) und desto seltener das Ergebnis (bis 5 Gewöhnlich, 6–9 Ungewöhnlich, 10–14 Selten, 15–19 Episch, ab 20 Legendär). <b>Güte 6</b> eines Steins oder Werkstoffs gibt zusätzlich eine Sonderfähigkeit (z. B. Feuer: Brand, Kristall: Krit), zählt aber nur 5.`,
         `<b>Artefakte:</b> Ab Gesamtgüte ${FORGE.art.g0} entsteht mit etwas Glück (Güte − ${FORGE.art.g0 - 1} %) ein benanntes Artefakt: alle Werte ×${String(FORGE.art.f).replace('.', ',')}, Fähigkeiten eine Stufe höher. Manche gibt es nur mit einem seltenen Stein ab Güte 4. <b>Elementarwesen und Elementar-Charaktere</b> entstehen nur noch so: Passen zwei oder drei der Element-Steine zu ihrem Rezept, wird das Artefakt zur Hälfte zu diesem Wesen bzw. Charakter (mit Arkan bevorzugt Charaktere). Werkstoff auf Güte 6: Kristall Krit, Stein halber Fernkampfschaden, Silber Standarte, Arkan doppelte Aura, Kräuter doppelt starker Trank.`,
+        `<b>Der erste Stein bestimmt die Fassung:</b> Ein Werkstoff sitzt groß darin und öffnet so viele Plätze für Element-Steine, wie seine Güte hergibt – mehr passen nicht hinein. Liegt zuerst ein Element-Stein darin, passen nur noch Element-Steine (zum Veredeln); zum Schmieden erst den Werkstoff einsetzen.`,
         `<b>Element-Steine allein</b> ergeben nichts mehr – sie brauchen einen Werkstoff. Drei gleiche lassen sich weiter veredeln. Zwei oder drei Werkstoffe ohne Element-Stein ergeben einfache Ausrüstung nach Rezept. Was entsteht, zeigt erst der Versuch – die Reihenfolge ist egal.`,
         `Das <b>Rezeptbuch</b> (Knopf im Alchemie-Reiter oder im Menü ☰) merkt sich auf deinem Gerät jede Mischung, die du hergestellt hast, mit Zutaten und Wirkung. Unentdecktes zeigt es nur als Zähler.`,
         `<b>Edle Rohstoffe</b> zählen als eigene Zutat mit eigenen Rezepten: ${GQ6.map(k => `${RES[k].n}: ${GRN[k].slice(3, 6).join(', ')}`).join(' · ')}. Edelmetall-Ausrüstung heißt nach dem besten Silber der Mischung (Mithril, Adamant, Orichalkum).`,
@@ -32472,7 +32786,7 @@ function bsRow(o, sel, byId) {
     const it = o.rl && RELI[o.rl],
       ch = o.ch && CHR[o.ch],
       fm = FM[fmOf(o.t)];
-    h += `<div class="bsd"><span>Angr. <b>${Math.round(o.atk)}</b></span><span>Rüst. <b>${Math.round(o.arm)}</b></span><span>LP <b>${Math.ceil(o.hp)}/${o.max}</b></span><span title="Standhaftigkeit: Mutprobe mit 2W6, gelingt bis zu diesem Wert">Standh. <b>${o.ld ? o.ld : '∞'}</b></span>${o.am >= 0 ? `<span>Munition <b>${o.am}/${o.am0}</b></span>` : ''}<span>Ausgeteilt <b>${o.dd || 0}</b></span><span>Erlitten <b>${o.dt || 0}</b></span><span>Vernichtet <b>${o.kl || 0}</b></span>${fm ? `<span>Formation <b>${fm.n}</b></span>` : ''}${it ? `<span class="w">✦ <b>${it.n}</b>: ${it.d}</span>` : ''}${ch ? `<span class="w">Charakter <b>${ch.n}</b></span>` : ''}${o.en || o.bn ? `<span class="w">${elTxtB(o)}</span>` : ''}${abilList(P).length ? `<span class="w">Fähigkeit: ${abilList(P).map(([n]) => n).join(', ')}</span>` : ''}</div>`;
+    h += `<div class="bsd"><span>Angr. <b>${Math.round(o.atk)}</b></span><span>Rüst. <b>${Math.round(o.arm)}</b></span><span>LP <b>${Math.ceil(o.hp)}/${o.max}</b></span><span title="Standhaftigkeit: Mutprobe mit 2W6, gelingt bis zu diesem Wert">Standh. <b>${o.ld ? o.ld : '∞'}</b></span>${o.am >= 0 ? `<span>Munition <b>${o.am}/${o.am0}</b></span>` : ''}<span>Ausgeteilt <b>${o.dd || 0}</b></span><span>Erlitten <b>${o.dt || 0}</b></span><span>Vernichtet <b>${o.kl || 0}</b></span>${fm ? `<span>Formation <b>${fm.n}</b></span>` : ''}${it ? `<span class="w">✦ <b>${it.n}</b>: ${relDescQ(o.rl, 3) || it.d || ''}</span>` : ''}${ch ? `<span class="w">Charakter <b>${ch.n}</b></span>` : ''}${o.en || o.bn ? `<span class="w">${elTxtB(o)}</span>` : ''}${abilList(P).length ? `<span class="w">Fähigkeit: ${abilList(P).map(([n]) => n).join(', ')}</span>` : ''}</div>`;
   }
   return h;
 }
@@ -32508,7 +32822,7 @@ function bsHead(s, fr, f0, name) {
     st0 = f0.us.filter(o => o.side === s),
     hp = cur.reduce((a, o) => a + o.hp, 0),
     hp0 = st0.reduce((a, o) => a + o.max, 0) || 1,
-    m = fr.mor[s],
+    m = Math.round(fr.mor[s]),
     fl = cur.filter(o => o.fl).length,
     k = cur.find(o => U[o.t].king),
     k0 = st0.find(o => U[o.t].king);
@@ -33763,8 +34077,9 @@ function sbgDraw(g, W, H, t) {
   }
   g.globalAlpha = 1;
   /* Mond */
-  const mx = Math.round(W * 0.9),
-    my = Math.round(H * 0.035) + 3;
+  /* Mond rechts über der Burg – oben stünde er hinter dem Titel */
+  const mx = Math.round(W * 0.86),
+    my = Math.round(H * 0.6);
   bglow(g, mx, my, 16, 0.18);
   [3, 5, 7, 7, 7, 5, 3].forEach((w, r) => bpx(g, mx - (w - 1) / 2, my - 3 + r, w, 1, '#e9e4cf'));
   bpx(g, mx - 1, my - 1, 2, 1, '#cfc9b2');
@@ -34183,16 +34498,16 @@ const TABSC = {
       if (gl < 0.25) bpx(g, ax + Math.round((gl / 0.25) * 4), gy - 12 + Math.round((gl / 0.25) * 6), 1, 2, '#ffffff');
       /* Schilde an der Wand */
       [
-        ['#9c2f2c', 0.24],
-        ['#2a3f7d', 0.36],
+        ['#9c2f2c', 0.2],
+        ['#2a3f7d', 0.44],
         ['#35603a', 0.62],
         ['#6a5a2a', 0.74]
       ].forEach(([c, fx]) => {
         const x = Math.round(W * fx);
-        bpx(g, x - 2, 5, 5, 6, c);
-        bpx(g, x - 1, 11, 3, 1, c);
-        bpx(g, x, 12, 1, 1, c);
-        bpx(g, x, 7, 1, 2, '#d9a441');
+        bpx(g, x - 2, 1, 5, 6, c);
+        bpx(g, x - 1, 7, 3, 1, c);
+        bpx(g, x, 8, 1, 1, c);
+        bpx(g, x, 3, 1, 2, '#d9a441');
       });
       /* Speerständer */
       const sx = Math.round(W * 0.84);
@@ -34283,14 +34598,14 @@ function tabScene() {
 const START = { v: 'title' }; /* title | mode | setup (47-setup.js) | log | lb | quit | '' (im Spiel) */
 /* Startbildschirm: Titel und Hauptmenü auf einer Seite über dem gezeichneten Heerlager (47-start-bg.js) */
 const startHome = () => `<div class="sth">
-    <header class="sth-title"><span class="sth-orn"></span><h1>Die Kampagne</h1><p>Fünf Völker · ein Feldzug</p><span class="sth-orn"></span></header>
+    <header class="sth-title"><h1>Die Kampagne</h1><p>Fünf Völker · ein Feldzug</p></header>
     <nav class="sth-menu">
       ${startCont()}
       <button class="btn ${saveInfo() ? '' : 'main '}stbig" data-a="stSP">⚔ ${saveInfo() ? 'Neuer Feldzug' : 'Einzelspiel'}<small>${saveInfo() ? 'Ersetzt den gespeicherten, sobald du ein Volk wählst' : 'Gegen KI-Heere, Feldzug selbst einrichten'}</small></button>
       ${typeof tutStartBtn === 'function' ? tutStartBtn() : ''}
       <div class="sth-row">
-        <button class="btn stbig" data-a="stMP">👥 Mehrspieler<small>Jeder spielt, wann er Zeit hat</small></button>
-        <button class="btn stbig" data-a="stLB">🏆 Bestenliste<small>Die besten Feldzüge</small></button>
+        <button class="btn stbig" data-a="stMP">Mehrspieler<small>Jeder spielt, wann er Zeit hat</small></button>
+        <button class="btn stbig" data-a="stLB">Bestenliste<small>Die besten Feldzüge</small></button>
       </div>
     </nav>
     <div class="stfoot in"><button class="btn sm" data-a="stLog">Was ist neu?</button><span class="ver">Version ${VERSION}</span>${skinFoot()}</div>
@@ -39755,9 +40070,7 @@ document.addEventListener('click', e => {
         S.msg =
           S.stash[i].type === 'rel'
             ? 'Tippe die Einheit, die es tragen soll.'
-            : S.fac === 'ba'
-              ? 'Tippe die Einheit, die den Stein essen soll.'
-              : 'Tippe die Einheit, die verzaubert werden soll.';
+            : 'Tippe die Einheit, die verzaubert werden soll.';
       } else if (v[0] === 'f') {
         S.selS = [i];
         S.selU = [j];
@@ -39779,8 +40092,12 @@ document.addEventListener('click', e => {
     const go = () => {
       routeBusy = false;
       if (S.phase !== 'route') return;
-      route(+a.slice(5));
-      render();
+      /* auch wenn beim Wechsel etwas wirft: neu zeichnen, sonst bleibt die Kartenwahl gesperrt stehen */
+      try {
+        route(+a.slice(5));
+      } finally {
+        render();
+      }
     };
     if (!e.isTrusted || typeof requestAnimationFrame !== 'function') return go();
     routeBusy = true;

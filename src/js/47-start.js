@@ -2,14 +2,14 @@
 const START = { v: 'title' }; /* title | mode | setup (47-setup.js) | log | lb | quit | '' (im Spiel) */
 /* Startbildschirm: Titel und Hauptmenü auf einer Seite über dem gezeichneten Heerlager (47-start-bg.js) */
 const startHome = () => `<div class="sth">
-    <header class="sth-title"><span class="sth-orn"></span><h1>Die Kampagne</h1><p>Fünf Völker · ein Feldzug</p><span class="sth-orn"></span></header>
+    <header class="sth-title"><h1>Die Kampagne</h1><p>Fünf Völker · ein Feldzug</p></header>
     <nav class="sth-menu">
       ${startCont()}
       <button class="btn ${saveInfo() ? '' : 'main '}stbig" data-a="stSP">⚔ ${saveInfo() ? 'Neuer Feldzug' : 'Einzelspiel'}<small>${saveInfo() ? 'Ersetzt den gespeicherten, sobald du ein Volk wählst' : 'Gegen KI-Heere, Feldzug selbst einrichten'}</small></button>
       ${typeof tutStartBtn === 'function' ? tutStartBtn() : ''}
       <div class="sth-row">
-        <button class="btn stbig" data-a="stMP">👥 Mehrspieler<small>Jeder spielt, wann er Zeit hat</small></button>
-        <button class="btn stbig" data-a="stLB">🏆 Bestenliste<small>Die besten Feldzüge</small></button>
+        <button class="btn stbig" data-a="stMP">Mehrspieler<small>Jeder spielt, wann er Zeit hat</small></button>
+        <button class="btn stbig" data-a="stLB">Bestenliste<small>Die besten Feldzüge</small></button>
       </div>
     </nav>
     <div class="stfoot in"><button class="btn sm" data-a="stLog">Was ist neu?</button><span class="ver">Version ${VERSION}</span>${skinFoot()}</div>

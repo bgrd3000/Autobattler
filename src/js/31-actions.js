@@ -506,7 +506,9 @@ function alcPick(v) {
   if (!alcOk(st) && !refinable(st)) return;
   S.alc = (S.alc || []).filter(x => S.stash[x]);
   if (S.alc.includes(i)) S.alc = S.alc.filter(x => x !== i);
-  else if (S.alc.length < alcCap([...S.alc.map(j => S.stash[j]), S.stash[i]])) S.alc.push(i);
+  /* Fassung der Schmiede (42-forge-ui.js): der erste Stein bestimmt, was noch hineinpasst */
+  else if (typeof alcAllow === 'function' ? alcAllow(S.alc.map(j => S.stash[j]), st) : S.alc.length < alcCap([...S.alc.map(j => S.stash[j]), S.stash[i]]))
+    S.alc.push(i);
   S.alcOut = null; /* neues Rezept beginnt: altes Ergebnis ausblenden */
   S.msg = '';
 }

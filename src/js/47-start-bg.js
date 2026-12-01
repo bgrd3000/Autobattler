@@ -118,8 +118,9 @@ function sbgDraw(g, W, H, t) {
   }
   g.globalAlpha = 1;
   /* Mond */
-  const mx = Math.round(W * 0.9),
-    my = Math.round(H * 0.035) + 3;
+  /* Mond rechts über der Burg – oben stünde er hinter dem Titel */
+  const mx = Math.round(W * 0.86),
+    my = Math.round(H * 0.6);
   bglow(g, mx, my, 16, 0.18);
   [3, 5, 7, 7, 7, 5, 3].forEach((w, r) => bpx(g, mx - (w - 1) / 2, my - 3 + r, w, 1, '#e9e4cf'));
   bpx(g, mx - 1, my - 1, 2, 1, '#cfc9b2');
