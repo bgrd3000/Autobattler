@@ -64,6 +64,49 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
    der Einsätze (Fußvolk 7 %). Mit 0,25 / +2: Flucht 6 %, Regimenter ohne jeden Schaden 17 → 12 % (Jäger 29 → 20 %). */
 const MOBX = { rf: 0.25, ld: 2 };
 const isMobile = u => u.cls === 'cav' || u.cls === 'beast' || u.cls === 'fly';
+/* Drehen am Wasser (Dez 2026): Schwenken und Drehen prüften nur den Mittelpunkt – ein breiter Block drehte seine
+   Ecken in den Fluss und blieb danach halb im Wasser stehen. Jetzt zählt der Umriss (6 Punkte wie spotRect):
+   wird er nasser als vorher, rückt der Block bis zur halben Tiefe/Breite vom Wasser weg; geht das nicht, unterbleibt
+   die Drehung. Wer schon in einer Furt steht, darf weiter drehen, solange es nicht schlechter wird. */
+const SHORE = { on: true }; /* Schalter für Messungen (aus = Verhalten bis 0.19) */
+const WETPTS = [[1, 1], [1, -1], [-1, 1], [-1, -1], [0, 1], [0, -1]];
+function wetPts(u, x, y) {
+  if (u.sg || u.cls === 'fly' || u.cls === 'camp' || !CTX || !CTX.R) return [];
+  const wd = CL[u.cls] ? CL[u.cls].wd : 0.8,
+    out = [];
+  for (const [a, b] of WETPTS) {
+    const px = x + u.ca * a * u.d * 0.42 - u.sa * b * u.w * 0.42,
+      py = y + u.sa * a * u.d * 0.42 + u.ca * b * u.w * 0.42;
+    if (px < 0 || py < 0 || px > GW || py > GH) continue;
+    if (dR(CTX.R, px, py) > wd) out.push([px, py]);
+  }
+  return out;
+}
+/* nach einer Drehung aufrufen (fa ist schon neu): true = Lage in Ordnung (evtl. verschoben), false = zurücknehmen */
+function shoreOk(u, n0, ov0) {
+  if (!SHORE.on) return true;
+  const W = wetPts(u, u.x, u.y);
+  if (W.length <= n0) return true;
+  let vx = 0,
+    vy = 0;
+  for (const [px, py] of W) {
+    vx += u.x - px;
+    vy += u.y - py;
+  }
+  const L = Math.hypot(vx, vy) || 1,
+    ox = u.x,
+    oy = u.y,
+    far = Math.max(u.w, u.d) / 2;
+  for (const k of [0.25, 0.5, 0.75, 1]) {
+    const x = ox + (vx / L) * far * k,
+      y = oy + (vy / L) * far * k;
+    if (x <= u.r || x >= GW - u.r || y <= u.r || y >= GH - u.r) continue;
+    if (wetPts(u, x, y).length <= n0 && tryPos(u, x, y, ov0)) return true;
+  }
+  u.x = ox;
+  u.y = oy;
+  return false;
+}
 function turnTo(u, a, noWheel) {
   if (u.sg) {
     setFa(u, a);
@@ -72,8 +115,15 @@ function turnTo(u, a, noWheel) {
   const t = CTX ? CTX.t : 0;
   if (u.rfT) {
     if (t < u.rfT) return 0;
-    setFa(u, u.rfA);
+    const n0 = wetPts(u, u.x, u.y).length,
+      fa0 = u.fa,
+      ov0 = friendOv(u);
     u.rfT = 0;
+    setFa(u, u.rfA);
+    if (!shoreOk(u, n0, ov0)) {
+      setFa(u, fa0);
+      return 0;
+    }
     return 1;
   }
   let d = a - u.fa;
@@ -90,7 +140,8 @@ function turnTo(u, a, noWheel) {
   }
   const ox0 = u.x,
     oy0 = u.y,
-    ovT = friendOv(u);
+    ovT = friendOv(u),
+    wet0 = wetPts(u, u.x, u.y).length;
   const sp = Math.max(0.5, u.spd * spF(u)) * DT,
     mx =
       Math.min(
@@ -127,6 +178,13 @@ function turnTo(u, a, noWheel) {
         setFa(u, fa0);
         return 0;
       }
+    }
+    /* nicht in den Fluss drehen (siehe shoreOk) */
+    if (!shoreOk(u, wet0, ov0)) {
+      u.x = ox0;
+      u.y = oy0;
+      setFa(u, fa0);
+      return 0;
     }
   }
   return Math.max(0, 1 - (Math.abs(dd) * u.w) / sp) * Math.max(0.3, Math.cos(d - dd));
