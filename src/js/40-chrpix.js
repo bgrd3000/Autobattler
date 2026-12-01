@@ -12,7 +12,7 @@ const CPX_TONE = { sat: 0.58, lum: 0.8, fall: 0.55, cool: [0.92, 0.95, 1.08] };
 /* Farben je Volk: sk Haut, hr Haar, mt Metall, cl Stoff, ac Zier, ey Augen */
 const CPX_FAC = {
   ba: { sk: '#d9a67a', hr: '#6b3a1c', mt: '#8a8680', cl: '#8c2f2a', fur: '#7a5634', ac: '#e8dcc0', ey: '#2a4a6a' },
-  de: { sk: '#c8c4d8', hr: '#1c1824', mt: '#5a5868', cl: '#4a1a40', fur: '#2c2034', ac: '#a8243c', ey: '#ff2a3a' },
+  de: { sk: '#c8c4d8', hr: '#1c1824', mt: '#7c7a8c', cl: '#4a1a40', fur: '#2c2034', ac: '#a8243c', ey: '#ff2a3a' },
   zw: { sk: '#e6b48c', hr: '#8e4420', mt: '#a4abb2', cl: '#3c5a8a', fur: '#8a6a3a', ac: '#d9b04a', ey: '#2a3a5a' },
   or: { sk: '#7a9a44', hr: '#2e2a22', mt: '#8a9098', cl: '#6c2230', fur: '#4e3e2a', ac: '#f0e8d0', ey: '#d0a020' },
   he: { sk: '#ecd2b4', hr: '#f4e2a0', mt: '#e4e8ee', cl: '#2c5aa8', fur: '#efe6d2', ac: '#f2c64c', ey: '#3a9ad8' },
@@ -143,7 +143,7 @@ function cpxPut(a, k, K, f) {
 function cpxParts(fc, role, sex, own) {
   const robe = role === 'mage' || role === 'priest' || role === 'scout',
     p = {};
-  p.body = robe ? 'bodyRobe' : fc === 'ba' || role === 'beast' ? 'bodyFur' : 'bodyArmor';
+  p.body = robe ? 'bodyRobe' : fc === 'ba' || role === 'beast' ? 'bodyFur' : fc === 'he' ? 'bodyLands' : 'bodyArmor';
   p.head = own.skull ? 'headSkull' : fc === 'or' ? 'headOrc' : fc === 'zw' ? 'headDwarf' : fc === 'he' || fc === 'de' ? 'headElf' : 'headMan';
   const elf = fc === 'he' || fc === 'de',
     longHair = sex === 'w' || fc === 'ba';
@@ -151,12 +151,13 @@ function cpxParts(fc, role, sex, own) {
   p.beard = sex === 'm' && !own.skull && (own.beard === 'long' || fc === 'zw' ? 'beardDwarf' : fc === 'ba' ? 'beardBarb' : null);
   const helm = { ba: 'helmBa', de: 'helmDe', zw: 'helmZw', or: 'helmOr', he: 'helmHe' }[fc] || 'helmZw';
   p.hat = robe ? (role === 'mage' && fc === 'he' ? 'circlet' : 'hood')
+    : fc === 'he' ? 'beret'
     : role === 'general' ? (fc === 'or' ? 'helmOr' : 'crown')
     : role === 'captain' ? (fc === 'or' ? 'helmOr' : null)
     : role === 'gunner' || role === 'tinker' ? 'hat'
     : role === 'beast' ? 'furHood'
     : helm;
-  p.top = role === 'general' && fc === 'or' ? 'crown' : own.antler ? 'antler' : role === 'gunner' ? 'feather' : null;
+  p.top = role === 'general' && fc === 'or' ? 'crown' : own.antler ? 'antler' : role === 'gunner' && fc !== 'he' ? 'feather' : null;
   p.shade = ['hood', 'helmZw', 'helmBa', 'helmDe', 'helmHe', 'furHood', 'hat'].includes(p.hat);
   p.gear =
     role === 'mage' || role === 'priest' ? 'staff'

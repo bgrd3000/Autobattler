@@ -248,23 +248,24 @@ const CPX_ART = {
     '..............oM',
     '...............o'
   ] },
+  /* Dunkelelfen: zackiger Helm – Klingenkamm, Dornen an den Seiten, gezackte Wangenplatten */
   helmDe: { sym: 1, y: 0, L: [
-    '...............o',
-    '..............oA',
-    '..............oA',
-    '...........ooooA',
-    '.........ooMMMoA',
-    '........oMMMMMoA',
-    '.......oMMMMMMMA',
+    '..............oM',
+    '.............oMM',
+    '......o......oMM',
+    '......oMo...ooMM',
+    '.......oMooMMMMM',
+    '........oMMMMMMM',
     '.......oMMMMMMMM',
-    '......oMMMMMMMMM',
-    '......oMnnnnnnnn',
-    '......oMMo......',
-    '......oMMo......',
-    '.....oMMMo......',
+    '......oMMMnMMMMM',
+    '......oMMMMnnnnn',
+    '.....oMMnno.....',
     '.....oMMo.......',
+    '....oMMMo.......',
+    '....oMMo........',
     '.....oMMo.......',
-    '......oo........'
+    '......oMo.......',
+    '.......o........'
   ] },
   helmOr: { sym: 1, y: 0, L: [
     '.............ooo',
@@ -303,6 +304,36 @@ const CPX_ART = {
     '.......oMMo.....',
     '........oMo.....',
     '.........o......'
+  ] },
+  /* Hochelfen: Landsknecht – geschlitztes, gepufftes Wams (Stoff mit hellem Futter), Brustharnisch, Schärpe */
+  bodyLands: { sym: 1, y: 19, L: [
+    '............ozzz',
+    '..........oooMMM',
+    '....oooooooMMMMM',
+    '..ooCwCCwCCoMMMm',
+    '.owCCwCCwCCoMMMm',
+    '.odddddddddoMMMm',
+    'oCwCCwCCwCCoMMMm',
+    'oCwCCwCCwCCoMMMm',
+    'oddddddddoAoMMmm',
+    'oCwoooooooAonMmm',
+    'oCwCCwCCwCAonMmm',
+    'oCwCCwCCwCAoCnnn',
+    'odddddddddAoCcnn'
+  ] },
+  /* Hochelfen: Landsknecht-Barett, schräg, mit Federn */
+  beret: { x: 5, y: 0, L: [
+    '..............oo..oo..',
+    '.............owwooAAo.',
+    '.............owwwoAAo.',
+    '......oooooooowwwAAo..',
+    '....ooCCCCCCCCowwAo...',
+    '...oCCCCCCcCCCCowo....',
+    '..oCCcCCCCCCCcCCoCCo..',
+    '.oCCCCCCcCCCCCCCCCCCo.',
+    '.oCCCcCCCCCCcCCCCCcdo.',
+    '..odddddddddddddddddo.',
+    '...ooooooooooooooooo..'
   ] },
   hat: { sym: 1, y: 3, L: [
     '..........oooooo',
@@ -415,11 +446,18 @@ const CPX_ART = {
   ] },
   /* Dunkelelfen: Dornen auf den Schulterstücken */
   spikes: { sym: 1, y: 17, L: [
-    '..o.............',
-    '.oMo............',
-    '.oMo..o.........',
-    'oMMo.oMo........',
-    'oMMooMMo........'
+    '..o....o........',
+    '.oMo..oMo.......',
+    '.oMMooMMo..o....',
+    '.oMMMMMMooMo....',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    'oMnMnMnMn.......',
+    'n.n.n.n.n.......'
   ] },
   /* ── Waffen und Geräte (frei gesetzt) ── */
   staff: { x: 23, y: 2, L: ['..ooo.', '.oGGGo', '.oGgGo', '.oGGGo', '..ooo.', ...Array(25).fill('..oWo.')] },
