@@ -24,7 +24,7 @@ const FORGE = {
     i: { v: { hp: 0.32 }, g6: { shield: 1 } },
     r: { v: { arm: 2.6 }, g6: { steady: 1 } },
     b: { v: { ini: 1.7, spd: 0.24 }, g6: { shade: 1 } } /* Luft: Initiative und Tempo je Basis (Florens, 1.12.: +20 %; nach Messung Lauf 7 angehoben) */,
-    d: { v: { ld: 4, atk: 0.1 }, g6: { fear: 1 } }
+    d: { v: { ld: 4, atk: 0.15, hp: 0.12 }, g6: { fear: 1 } }
   },
   /* Seltene Steine: Fähigkeit je Stufe 1–5 (Güte des Steins, gleiche addieren sich bis 5) und Güte-6-Sonderfähigkeit.
      Stufe 3 ≈ zwei Picks (Messung 1.12., Lauf 4: Leben und Tod im Ziel, die übrigen danach gestärkt bzw. ersetzt) */
@@ -33,8 +33,8 @@ const FORGE = {
     z: { lv: n => ({ chain: 1, chF: [0.7, 0.9, 1.1, 1.3, 1.5][n - 1] }), g6: { storm: 5 } },
     y: { lv: n => ({ rg: [2, 3, 4, 5, 6][n - 1] }), g6: { rebirth: 1 } },
     x: { lv: n => ({ hunt: [4, 5, 7, 8, 10][n - 1] }), g6: { plague: 2 } },
-    g: { lv: n => ({ dread: 1, dcd: [2, 1.6, 1.2, 0.9, 0.7][n - 1] }), g6: { soul: 1 } },
-    t: { lv: n => ({ crush: [3, 4, 5, 6, 7][n - 1] }), g6: { pull: 1 } },
+    g: { lv: n => ({ dread: 1, dcd: [2, 1.6, 1.2, 0.9, 0.7][n - 1], dM: [1, 1, 2, 2, 3][n - 1], dP: [0.12, 0.16, 0.2, 0.24, 0.28][n - 1] }), g6: { soul: 1 } },
+    t: { lv: n => ({ crush: [4, 5, 6, 7, 8][n - 1], crD: [1, 1, 2, 2, 3][n - 1] }), g6: { pull: 1 } },
     v: { lv: n => ({ drain: 1, drN: [2, 3, 4, 5, 6][n - 1] }), g6: { dispel: 1 } },
     c: { lv: n => ({ echo: [0.22, 0.3, 0.38, 0.44, 0.5][n - 1], haste: [0.08, 0.13, 0.18, 0.23, 0.28][n - 1] }), g6: { rewind: 6 } },
     a: { lv: n => ({ ls: 1, lsF: [0.35, 0.45, 0.6, 0.7, 0.8][n - 1] }), g6: { berserk: 1 } }
@@ -149,7 +149,7 @@ function forgeDef(id) {
       c: (EL[dom] && EL[dom].c) || '#c9b27a',
       tr: F.sl === 'c' ? {} : C.tr,
       alc: 1,
-      fx: { G: C.G, atkP: v.atk, hpP: v.hp, arm: v.arm, ini: v.ini, ld: v.ld, spdP: v.spd, art: P.art >= 0 }
+      fx: { G: C.G, atkP: v.atk, hpP: v.hp, arm: v.arm, ini: v.ini, ld: v.ld, spdP: v.spd, art: P.art >= 0, top: C.top } /* top: stärkste Steine, fürs Bild (40-forgeicons.js) */
     };
   /* Talisman: Aura in Punkten (je Basis FORGE.aura) */
   if (F.sl === 't')
@@ -272,11 +272,12 @@ function forgeDesc(id) {
   return s.filter(Boolean).join(' · ');
 }
 /* Zusatzwerte einzelner Fähigkeiten (nur Schmiede) und ihre Texte */
-const FGP = ['chF', 'dcd', 'drN', 'lsF'],
+const FGP = ['chF', 'crD', 'dcd', 'dM', 'dP', 'drN', 'lsF'],
   FGTX = {
     chain: (v, T) => `Blitzkette: Treffer springen auf zwei weitere Gegner (${Math.round((T.chF || 0.6) * 100)} % Schaden)`,
-    dread: (v, T) => `Grauen: Getroffene müssen eine Mutprobe bestehen (höchstens alle ${String(T.dcd || 3).replace('.', ',')} s)`,
+    dread: (v, T) => `Grauen: Getroffene müssen eine Mutprobe bestehen${T.dM ? `, um ${T.dM} erschwert` : ''}${T.dP ? `; Getroffene machen 4 s lang ${Math.round(T.dP * 100)} % weniger Schaden` : ''} (höchstens alle ${String(T.dcd || 3).replace('.', ',')} s)`,
     drain: (v, T) => `Leerenschlund: jeder Treffer stiehlt dem Ziel 1 Angriff (höchstens ${T.drN || 3} je Ziel)`,
+    crush: (v, T) => `Tiefendruck: Gegner im Umkreis verlieren ${v} Rüstung${T.crD ? ` und nehmen jeden Zug ${T.crD} Schaden` : ''}`,
     ls: (v, T) => `Lebensraub: heilt sich um ${Math.round((T.lsF || 1 / 3) * 100)} % des Schadens`
   };
 TRC.guard = v => `Lichtschild: ${Math.round(v * 100)} % weniger Schaden`;

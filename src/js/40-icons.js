@@ -643,6 +643,8 @@ const icRef = ic => (ic.startsWith('u-') ? ic : 'ic-' + ic);
 /* Gegenstand: Bild aus dem Sammelbild (40-itemspr.js) auf dunklem Grund, sonst gezeichnetes Symbol (Raute in seiner Farbe).
    id = Kennung für das Bild; mit Güte q zusätzlich ein Rand bzw. Ring in der Farbe seiner Seltenheit (14-names.js) */
 const relSVG = (ic, c, id, q) => {
+  /* geschmiedete Gegenstände: Bild aus Form und Steinen (40-forgeicons.js) */
+  if (typeof id === 'string' && id.startsWith('fx') && typeof forgeSVG === 'function') return forgeSVG(id, q);
   const k = id != null && typeof ISPR !== 'undefined' ? ISPR.m[id] : null;
   if (k == null) return relSym(ic, c, q);
   const sx = (k % ISPR.cols) * 32,

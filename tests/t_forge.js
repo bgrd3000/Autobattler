@@ -140,4 +140,12 @@
     aiForge(ai2, us2, 6);
     chk(eqOf(us2[0]).w && /^fxk/.test(eqOf(us2[0]).w.r), 'ab Runde ' + AIFG.wait + ' schmiedet sie trotzdem');
   }
+
+  /* Bilder geschmiedeter Gegenstände (40-forgeicons.js): Fundus-Bild nach Form, stärkstem Stein und Werkstoff-Güte, Steine als Edelsteine */
+  {
+    const a = forgeDef('fxk2_F1I1'), b = forgeDef('fxk6_F1I1'), h = itemSVG({ type: 'rel', r: a, q: 2 });
+    chk(/forge\.png/.test(h) && (h.match(/<rect x="[\d.]+" y="32"/g) || []).length === 2, 'Bild: Fundus-Bild und zwei Stein-Edelsteine');
+    chk(fgFund(fgParse(a), RELI[a]) !== fgFund(fgParse(b), RELI[b]), 'Werkstoff Güte 6 hat ein prächtigeres Bild als Güte 2');
+    chk(['k', 't', 's', 'a', 'u'].every(w => Object.keys(EL).filter(e => e.length === 1).every(e => FGSPR.m[w][e] && FGSPR.m[w][e].length === 3)), 'jede Form hat für jeden Stein drei Bilder');
+  }
 }

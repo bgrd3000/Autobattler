@@ -7926,6 +7926,8 @@ const CHANGES = [
       'Element-Steine allein ergeben nichts mehr – nur mit Werkstoff in der Schmiede. Elementarwesen und Elementar-Charaktere entstehen nur noch als Artefakt der Schmiede (zur Hälfte, wenn zwei oder drei Steine zu ihrem Rezept passen). Luft gibt zusätzlich +20 % Tempo, Arkan auf Güte 6 doppelte Aura, Kräuter auf Güte 6 einen doppelt starken Trank',
       'Die KI-Heere schmieden größer: Werkstoffe bleiben für die Schmiede, sie wartet früh, bis alle Plätze gefüllt werden können, veredelt nur bei Überschuss und schmiedet Talismane und Tränke für ihre Charaktere',
       'Geschmiedete Gegenstände stärker (Messung gegen Sterne): Feuer +35 % Angriff, Erde +2,6 Rüstung, Luft +1,7 Initiative und +24 % Tempo, Dunkelheit +4 Standhaftigkeit und +10 % Angriff je Stein; Lichtschild, Blitzkette, Hetzjagd, Grauen, Tiefendruck, Leerenschlund, Echo und Lebensraub auf allen Stufen stärker',
+      'Geschmiedete Gegenstände haben eigene Bilder: nach Form, stärkstem Stein und Güte des Werkstoffs (210 Pixelbilder), die Steine als kleine Edelsteine darunter, Schein ab Gesamtgüte 15 und Funkelstern bei Artefakten',
+      'Grauen schwächt jetzt auch: Getroffene machen 4 s lang 12–28 % weniger Schaden. Tiefendruck verursacht Druckschaden bei Gegnern im Umkreis. Dunkelheit gibt Standhaftigkeit, Angriff und LP',
       'Rohstoffe kommen im Draft nach Bedarf: Eisen, Holz und Leder häufiger, Stein, Kräuter, Arkan und Kristall seltener. Jeder Rohstoff kann edel (Güte 4–6) kommen, Element-Steine auch veredelt (Güte 2–3)',
       'Jedes Volk kann jeden Rohstoff verbauen: Geisterrufer, Geisterbeschwörer und Totenbeschwörer entstehen jetzt aus Arkan + Kristall. Die KI-Heere wählen im Draft gezielter',
       'Charaktere kommen voll ausgebildet (Werte der früheren Stufe 3); Stufen und Befördern entfallen. Jedes Rezept hat zwei Steine, einer davon ein seltenerer; die Güte der Steine stärkt den Charakter um 10 % je Punkt',
@@ -12400,7 +12402,7 @@ const FORGE = {
     i: { v: { hp: 0.32 }, g6: { shield: 1 } },
     r: { v: { arm: 2.6 }, g6: { steady: 1 } },
     b: { v: { ini: 1.7, spd: 0.24 }, g6: { shade: 1 } } /* Luft: Initiative und Tempo je Basis (Florens, 1.12.: +20 %; nach Messung Lauf 7 angehoben) */,
-    d: { v: { ld: 4, atk: 0.1 }, g6: { fear: 1 } }
+    d: { v: { ld: 4, atk: 0.15, hp: 0.12 }, g6: { fear: 1 } }
   },
   /* Seltene Steine: Fähigkeit je Stufe 1–5 (Güte des Steins, gleiche addieren sich bis 5) und Güte-6-Sonderfähigkeit.
      Stufe 3 ≈ zwei Picks (Messung 1.12., Lauf 4: Leben und Tod im Ziel, die übrigen danach gestärkt bzw. ersetzt) */
@@ -12409,8 +12411,8 @@ const FORGE = {
     z: { lv: n => ({ chain: 1, chF: [0.7, 0.9, 1.1, 1.3, 1.5][n - 1] }), g6: { storm: 5 } },
     y: { lv: n => ({ rg: [2, 3, 4, 5, 6][n - 1] }), g6: { rebirth: 1 } },
     x: { lv: n => ({ hunt: [4, 5, 7, 8, 10][n - 1] }), g6: { plague: 2 } },
-    g: { lv: n => ({ dread: 1, dcd: [2, 1.6, 1.2, 0.9, 0.7][n - 1] }), g6: { soul: 1 } },
-    t: { lv: n => ({ crush: [3, 4, 5, 6, 7][n - 1] }), g6: { pull: 1 } },
+    g: { lv: n => ({ dread: 1, dcd: [2, 1.6, 1.2, 0.9, 0.7][n - 1], dM: [1, 1, 2, 2, 3][n - 1], dP: [0.12, 0.16, 0.2, 0.24, 0.28][n - 1] }), g6: { soul: 1 } },
+    t: { lv: n => ({ crush: [4, 5, 6, 7, 8][n - 1], crD: [1, 1, 2, 2, 3][n - 1] }), g6: { pull: 1 } },
     v: { lv: n => ({ drain: 1, drN: [2, 3, 4, 5, 6][n - 1] }), g6: { dispel: 1 } },
     c: { lv: n => ({ echo: [0.22, 0.3, 0.38, 0.44, 0.5][n - 1], haste: [0.08, 0.13, 0.18, 0.23, 0.28][n - 1] }), g6: { rewind: 6 } },
     a: { lv: n => ({ ls: 1, lsF: [0.35, 0.45, 0.6, 0.7, 0.8][n - 1] }), g6: { berserk: 1 } }
@@ -12525,7 +12527,7 @@ function forgeDef(id) {
       c: (EL[dom] && EL[dom].c) || '#c9b27a',
       tr: F.sl === 'c' ? {} : C.tr,
       alc: 1,
-      fx: { G: C.G, atkP: v.atk, hpP: v.hp, arm: v.arm, ini: v.ini, ld: v.ld, spdP: v.spd, art: P.art >= 0 }
+      fx: { G: C.G, atkP: v.atk, hpP: v.hp, arm: v.arm, ini: v.ini, ld: v.ld, spdP: v.spd, art: P.art >= 0, top: C.top } /* top: stärkste Steine, fürs Bild (40-forgeicons.js) */
     };
   /* Talisman: Aura in Punkten (je Basis FORGE.aura) */
   if (F.sl === 't')
@@ -12648,11 +12650,12 @@ function forgeDesc(id) {
   return s.filter(Boolean).join(' · ');
 }
 /* Zusatzwerte einzelner Fähigkeiten (nur Schmiede) und ihre Texte */
-const FGP = ['chF', 'dcd', 'drN', 'lsF'],
+const FGP = ['chF', 'crD', 'dcd', 'dM', 'dP', 'drN', 'lsF'],
   FGTX = {
     chain: (v, T) => `Blitzkette: Treffer springen auf zwei weitere Gegner (${Math.round((T.chF || 0.6) * 100)} % Schaden)`,
-    dread: (v, T) => `Grauen: Getroffene müssen eine Mutprobe bestehen (höchstens alle ${String(T.dcd || 3).replace('.', ',')} s)`,
+    dread: (v, T) => `Grauen: Getroffene müssen eine Mutprobe bestehen${T.dM ? `, um ${T.dM} erschwert` : ''}${T.dP ? `; Getroffene machen 4 s lang ${Math.round(T.dP * 100)} % weniger Schaden` : ''} (höchstens alle ${String(T.dcd || 3).replace('.', ',')} s)`,
     drain: (v, T) => `Leerenschlund: jeder Treffer stiehlt dem Ziel 1 Angriff (höchstens ${T.drN || 3} je Ziel)`,
+    crush: (v, T) => `Tiefendruck: Gegner im Umkreis verlieren ${v} Rüstung${T.crD ? ` und nehmen jeden Zug ${T.crD} Schaden` : ''}`,
     ls: (v, T) => `Lebensraub: heilt sich um ${Math.round((T.lsF || 1 / 3) * 100)} % des Schadens`
   };
 TRC.guard = v => `Lichtschild: ${Math.round(v * 100)} % weniger Schaden`;
@@ -15899,7 +15902,7 @@ const isLone = (o, us) =>
   !us.some(a => a !== o && a.side === o.side && a.hp > 0 && !UB(a).king && !a.flee && gapAB(a, o) <= 25);
 /* Moral: Würfeltest 2W6 gegen Standhaftigkeit (ld), stark vom Kampfgeschehen verändert */
 const d6 = () => 1 + rnd(6);
-function morTest(o, us, why) {
+function morTest(o, us, why, xm) {
   if (!CTX || o.flee || !o.ld || o.hp <= 0) return;
   const M = CTX.mor[o.side];
   let m = 0;
@@ -15908,6 +15911,7 @@ function morTest(o, us, why) {
   if (why === 'rear') m -= 2;
   else if (why === 'flank' || why === 'fear' || why === 'charge') m -= 1;
   if (isLone(o, us)) m -= 1;
+  if (xm) m -= xm; /* Zusatz-Malus, z. B. Grauen aus der Schmiede (dM) */
   if (us.some(a => a.hp > 0 && a.side === o.side && a !== o && UB(a).banner && gapAB(a, o) <= 15)) m += 1;
   if (M < 50) m -= 1;
   if (M < 25) m -= 2;
@@ -16342,7 +16346,12 @@ function hitEffects(u, t, us, B, T, ranged, ev, v, chg) {
   /* Essenz-Merkmale beim Treffer */
   if (B.dread && t.hp > 0 && !imm && !T.king && now >= (t.dkT || 0)) {
     t.dkT = now + (B.dcd || 3); /* dcd: Abklingzeit aus der Schmiede */
-    morTest(t, us, 'fear');
+    morTest(t, us, 'fear', B.dM || 0);
+  }
+  /* Furcht: Getroffene machen 4 s lang weniger Schaden (dP aus der Schmiede, jeder Treffer frischt auf) */
+  if (B.dP && t.hp > 0 && !imm && !T.king) {
+    t.feV = Math.max(t.feT > now ? t.feV || 0 : 0, B.dP);
+    t.feT = now + 4;
   }
   if (B.drain && t.hp > 0 && !T.king && now >= (t.drT || 0)) {
     t.drT = now + 3;
@@ -16387,7 +16396,8 @@ function hit(u, t, us, pierce, ev, ranged, mult) {
   const m = hitMods(u, t, us, B, T, ranged, ev, a);
   a = m.a;
   if (B.pierceM && !ranged) pierce = 1;
-  const v = hitDamage(u, t, us, T, pierce, ranged, ev, a, ward, crush) * critMult(B, ev);
+  /* Furcht (Grauen aus der Schmiede): wer verängstigt ist, trifft schwächer */
+  const v = hitDamage(u, t, us, T, pierce, ranged, ev, a, ward, crush) * critMult(B, ev) * (CTX && u.feT > CTX.t ? 1 - u.feV : 1);
   /* Schlachtbericht (≈): Waffe = ihr Anteil am Angriff; Rüstung = Schaden, der ohne sie durchgekommen wäre */
   if (v > 0 && u.giA) u.gxW = (u.gxW || 0) + v * Math.min(1, u.giA / Math.max(1, a));
   if (v > 0 && !pierce && t.giR) {
@@ -16459,6 +16469,11 @@ function turnFx(u, us, ev) {
     if (u.hp <= 0) return;
   }
   if (B.rg && u.hp < u.max) u.hp = Math.min(u.max, u.hp + B.rg * u.st);
+  /* Tiefendruck (Schmiede): Gegner im Umkreis von 12 nehmen jeden Zug Druckschaden (crD) */
+  if (B.crD)
+    us.forEach(o => {
+      if (o.hp > 0 && o.side !== u.side && !UB(o).king && gapAB(o, u) <= 12) hurt(o, B.crD, us, u);
+    });
   /* Lebensquell (Essenz): jeden 2. Zug Verbündete im Umkreis von 12 heilen */
   if (B.mend && (u.mdN = (u.mdN || 0) + 1) % 2 === 0)
     us.forEach(o => {
@@ -24362,6 +24377,8 @@ const icRef = ic => (ic.startsWith('u-') ? ic : 'ic-' + ic);
 /* Gegenstand: Bild aus dem Sammelbild (40-itemspr.js) auf dunklem Grund, sonst gezeichnetes Symbol (Raute in seiner Farbe).
    id = Kennung für das Bild; mit Güte q zusätzlich ein Rand bzw. Ring in der Farbe seiner Seltenheit (14-names.js) */
 const relSVG = (ic, c, id, q) => {
+  /* geschmiedete Gegenstände: Bild aus Form und Steinen (40-forgeicons.js) */
+  if (typeof id === 'string' && id.startsWith('fx') && typeof forgeSVG === 'function') return forgeSVG(id, q);
   const k = id != null && typeof ISPR !== 'undefined' ? ISPR.m[id] : null;
   if (k == null) return relSym(ic, c, q);
   const sx = (k % ISPR.cols) * 32,
@@ -24494,6 +24511,94 @@ const btn = (a, t, dis, c) => {
   const i = btnIco(a, t);
   return `<button class="btn${i ? ' ib' : ''} ${c || ''}" data-a="${a}"${dis ? ' disabled' : ''}>${i ? ico(i) : ''}${t}</button>`;
 };
+
+/* Autobattler · Bilder für geschmiedete Gegenstände: Form → stärkster Stein → [einfach, besser, prächtig] = Feld in css/ui/forge.png
+   (32 × 32, 16 Spalten). Aus Florens' Fundus (Bilder-Zuordner) nach Farbe des Steins gewählt, nur 32x32-Pixelbilder.
+   Erzeugt mit tools/uikit/forge_icons.py – nicht von Hand ändern. Quellen: Craftpix, Fantasy RPG, Idylwild's Arsenal, Medieval Flags, MedievalMore Waffen, Mega, Scrython Factions, jfranci, ponkpixels Anvil */
+const FGSPR = {"cols":16,"rows":14,"m":{"k":{"f":[0,1,2],"a":[3,4,5],"t":[6,7,8],"i":[9,10,11],"r":[12,13,14],"l":[15,16,17],"y":[18,19,20],"c":[21,22,23],"d":[24,25,26],"z":[27,28,29],"v":[30,31,32],"g":[33,34,35],"b":[36,37,38],"x":[39,40,41]},"t":{"f":[42,43,44],"a":[45,46,47],"t":[48,49,50],"i":[51,52,53],"r":[54,55,56],"l":[57,58,59],"y":[60,61,62],"c":[63,64,65],"d":[66,67,68],"z":[69,70,71],"v":[72,73,74],"g":[75,76,77],"b":[78,79,80],"x":[81,82,83]},"s":{"f":[84,85,86],"a":[87,88,89],"t":[90,91,92],"i":[93,94,95],"r":[96,97,98],"l":[99,100,101],"y":[102,103,104],"c":[105,106,107],"d":[108,109,110],"z":[111,112,113],"v":[114,115,116],"g":[117,118,119],"b":[120,121,122],"x":[123,124,125]},"a":{"f":[126,127,128],"a":[129,130,131],"t":[132,133,134],"i":[135,136,137],"r":[138,139,140],"l":[141,142,143],"y":[144,145,146],"c":[147,148,149],"d":[150,151,152],"z":[153,154,155],"v":[156,157,158],"g":[159,160,161],"b":[162,163,164],"x":[165,166,167]},"u":{"f":[168,169,170],"a":[171,172,173],"t":[174,175,176],"i":[177,178,179],"r":[180,181,182],"l":[183,184,185],"y":[186,187,188],"c":[189,190,191],"d":[192,193,194],"z":[195,196,197],"v":[198,199,200],"g":[201,202,203],"b":[204,205,206],"x":[207,208,209]}}};
+
+/* Autobattler · Dynamische Bilder für geschmiedete Gegenstände (Schmiede, 17-forge.js)
+   Das Bild setzt sich aus der Kennung zusammen, nichts muss von Hand zugeordnet werden:
+   1. Grundbild nach Form, stärkstem Stein und Güte des Werkstoffs (1–2 einfach, 3–4 besser, 5–6 prächtig) aus
+      css/ui/forge.png (40-forgespr.js, Florens' Fundus, nach Farbe des Steins gewählt). Fehlt es, Ersatz aus
+      css/ui/items.png (FGIC, Trank nach Art FGIP, Banner getönt).
+   2. Steine als kleine Pixel-Edelsteine am unteren Rand (seltene mit Goldfassung), je Stein einer.
+   3. Schein in der Farbe des stärksten Steins ab Gesamtgüte FGFX.glow, Funkelstern bei Artefakten.
+   4. Rand in der Farbe der Seltenheit (wie alle Gegenstände).
+   Neue Formen oder Steine: nur die Tabellen ergänzen. Fehlt ein Eintrag, gilt FGIC[form]._ (Grundbild der Form). */
+const FGIC = {
+  /* Waffe (Kristall) */
+  k: { _: 37, f: 80, i: 135, r: 116, b: 61, d: 87, l: 78, z: 92, y: 114, x: 72, g: 117, t: 183, v: 100, c: 188, a: 172 },
+  /* Rüstung (Stein) */
+  t: { _: 104, f: 136, i: 134, r: 159, b: 69, d: 90, l: 137, z: 65, y: 122, x: 151, g: 185, t: 168, v: 98, c: 115, a: 169 },
+  /* Banner (Silber): ein Grundbild, getönt */
+  s: { _: 71 },
+  /* Talisman (Arkan) */
+  a: { _: 10, f: 176, i: 141, r: 108, b: 7, d: 47, l: 120, z: 60, y: 41, x: 77, g: 126, t: 57, v: 30, c: 74, a: 139 },
+  /* Trank (Kräuter): nach Art, siehe FGIP */
+  u: { _: 0 }
+};
+/* Trank nach Art (FORGE.potion), Kräuter auf Güte 6: großer Trank */
+const FGIP = { heal: 150, haste: 54, rage: 128, ward: 121, fire: 27, big: 153 };
+const FGFX = { glow: 15, tint: { s: 1 } };
+
+/* Ausschnitt aus dem Sammelbild an Stelle (x, y), Breite w */
+function fgSprite(k, x, y, w, filt) {
+  const sx = (k % ISPR.cols) * 32,
+    sy = ((k / ISPR.cols) | 0) * 32;
+  return `<svg x="${x}" y="${y}" width="${w}" height="${w}" style="width:${w}px;height:${w}px;overflow:hidden" viewBox="${sx} ${sy} 32 32"><image href="css/ui/items.png" width="${ISPR.cols * 32}" height="${ISPR.rows * 32}" style="image-rendering:pixelated"${filt ? ` filter="url(#${filt})"` : ''}/></svg>`;
+}
+/* Tönung: Helligkeit des Bildes behalten, Farbe des Steins darüberlegen (gleiche Farbe → gleiche Kennung) */
+function fgTint(c) {
+  const id = 'fgt' + c.replace('#', '');
+  return {
+    id,
+    def: `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feFlood flood-color="${c}"/><feBlend in2="SourceGraphic" mode="multiply" result="m"/><feComposite in="m" in2="SourceAlpha" operator="in"/></filter>`
+  };
+}
+/* Pixel-Edelsteine am unteren Rand: 4 × 4, seltene mit Goldfassung */
+function fgPips(els) {
+  const n = els.length,
+    x0 = 20 - (n * 6 - 2) / 2;
+  return els
+    .map(([e, q], i) => {
+      const x = x0 + i * 6,
+        rare = isRareEl(e),
+        c = (EL[e] && EL[e].c) || '#ccc';
+      return `<rect x="${x - 0.8}" y="31.2" width="5.6" height="5.6" fill="${rare ? '#f2c64c' : '#1e1a18'}"/><rect x="${x}" y="32" width="4" height="4" fill="${c}"/>${q >= 6 ? `<rect x="${x}" y="32" width="1.4" height="1.4" fill="#fff"/>` : ''}`;
+    })
+    .join('');
+}
+/* Grundbild der Form: stärkster Stein bzw. Trankart */
+function fgBase(P, R) {
+  const T = FGIC[P.w] || {};
+  if (P.w === 'u') return P.wq >= 6 ? FGIP.big : FGIP[R.use && R.use.k] != null ? FGIP[R.use.k] : T._;
+  const dom = R.fx.top && R.fx.top[0];
+  return T[dom] != null ? T[dom] : T._;
+}
+/* Bild aus dem Fundus-Sammelbild (40-forgespr.js): [Feld, Spalten] oder null */
+function fgFund(P, R) {
+  const L = typeof FGSPR !== 'undefined' && FGSPR.m[P.w] && FGSPR.m[P.w][R.fx.top && R.fx.top[0]];
+  return L && L.length ? L[Math.min(L.length - 1, Math.floor((Math.min(6, P.wq) - 1) / 2))] : null;
+}
+function fgFundImg(k, x, y, w) {
+  const sx = (k % FGSPR.cols) * 32,
+    sy = ((k / FGSPR.cols) | 0) * 32;
+  return `<svg x="${x}" y="${y}" width="${w}" height="${w}" style="width:${w}px;height:${w}px;overflow:hidden" viewBox="${sx} ${sy} 32 32"><image href="css/ui/forge.png" width="${FGSPR.cols * 32}" height="${FGSPR.rows * 32}" style="image-rendering:pixelated"/></svg>`;
+}
+/* Bild eines geschmiedeten Gegenstands; q = Güte für den Seltenheitsrand */
+function forgeSVG(id, q) {
+  const R = RELI[id],
+    P = R && fgParse(id);
+  if (!P || typeof ISPR === 'undefined') return relSym(R ? R.ic : 'LI', R ? R.c : '#ccc', q);
+  const c = R.c || '#ccc',
+    fk = fgFund(P, R),
+    tint = fk == null && FGFX.tint[P.w] ? fgTint(c) : null,
+    glow = R.fx.G >= FGFX.glow || R.fx.art;
+  return `<svg viewBox="0 0 40 40" class="isp fgi">${tint ? `<defs>${tint.def}</defs>` : ''}<rect x="2" y="2" width="36" height="36" rx="6" fill="#1e1a18" stroke="${q ? rarOf(q).c : c}" stroke-width="${q ? 2.2 : 1.6}"/>${
+    glow ? `<circle cx="20" cy="18" r="13" fill="${c}" opacity=".28"/>` : ''
+  }${fk != null ? fgFundImg(fk, 5, 2, 30) : fgSprite(fgBase(P, R), 5, 2, 30, tint && tint.id)}${fgPips(P.els)}${R.fx.art ? '<g transform="translate(-1 1)">' + RARESTAR + '</g>' : ''}</svg>`;
+}
 
 /* Autobattler · Spielfeld: Gelände malen, Plaketten bewegen, Effekte, Aufstellen per Antippen/Ziehen */
 const layer = $('layer'),
