@@ -20,10 +20,10 @@
   const L = [];
   let o = forgeMake([st('k', 1), st('F', 1)], L);
   const R = RELI[o.R.r];
-  chk(R && R.sl === 'w' && near(R.fx.atkP, 0.44 * 1.02), 'Waffe aus Quarz + Feuer: +45 % Angriff (' + Math.round(R.fx.atkP * 100) + ')');
+  chk(R && R.sl === 'w' && near(R.fx.atkP, (FORGE.base.f.v.atk + FGU.atk) * 1.02), 'Waffe aus Quarz + Feuer: Feuer + Werkstoff je 1 Basis (' + Math.round(R.fx.atkP * 100) + ')');
   o = forgeMake([st('t', 2), st('I', 3), st('R', 1)], L);
   const R2 = RELI[o.R.r];
-  chk(near(R2.fx.hpP, (0.32 * 2 + 0.32) * 1.08) && near(R2.fx.arm, 2 * 1.08), 'Rüstung: Wasser Güte 3 = 2 Basis, Erde 1 Basis, Werkstoff LP');
+  chk(near(R2.fx.hpP, (0.32 * 2 + 0.32) * 1.08) && near(R2.fx.arm, FORGE.base.r.v.arm * 1.08), 'Rüstung: Wasser Güte 3 = 2 Basis, Erde 1 Basis, Werkstoff LP');
   chk(o.q === 2 && rarOf(fgRarQ(12)).n === 'Selten' && rarOf(fgRarQ(20)).n === 'Legendär', 'Seltenheit nach Gesamtgüte');
 
   /* Fähigkeiten: Stufe = Güte des seltenen Steins, gleiche addieren sich bis 5 */
@@ -32,8 +32,8 @@
   o = forgeMake([st('k', 2), st('Y', 2), st('Y', 2)], L);
   chk(RELI[o.R.r].tr.rg === 5 && fgG([['y', 2], ['y', 2]]) === 8, 'zwei Leben Güte 2: Stufe 4 (Regeneration 5); seltene zählen doppelt zur Güte');
   o = forgeMake([st('k', 1), st('A', 3)], L);
-  chk(RELI[o.R.r].tr.ls && RELI[o.R.r].tr.lsF === 0.5 && /50 % des Schadens/.test(relDescQ(o.R.r, 3)), 'Blut Güte 3: Lebensraub 50 %, im Text');
-  chk(RELI[forgeMake([st('k', 1), st('L', 3)], L).R.r].tr.guard === 0.25, 'Licht: Lichtschild');
+  chk(RELI[o.R.r].tr.ls && RELI[o.R.r].tr.lsF === FORGE.rare.a.lv(3).lsF && new RegExp(Math.round(FORGE.rare.a.lv(3).lsF * 100) + ' % des Schadens').test(relDescQ(o.R.r, 3)), 'Blut Güte 3: Lebensraub nach Stufe 3, im Text');
+  chk(RELI[forgeMake([st('k', 1), st('L', 3)], L).R.r].tr.guard === FORGE.rare.l.lv(3).guard, 'Licht: Lichtschild');
 
   /* Güte 6: Sonderfähigkeit, zählt aber nur 5 */
   o = forgeMake([st('k', 1), st('F', 6)], L);
@@ -64,7 +64,7 @@
     u.eq = { r: { r: 'fxt1_R1', q: 2 } };
     chk(Math.abs(eqStats(u).armF - RELI.fxt1_R1.fx.arm) < 1e-9, 'Rüstung: genaue Rüstungspunkte');
     u.eq = { w: { r: 'fxk1_A3', q: 2 } };
-    chk(eqTr(u).lsF === 0.5, 'Fähigkeit ohne Gütefaktor');
+    chk(eqTr(u).lsF === FORGE.rare.a.lv(3).lsF, 'Fähigkeit ohne Gütefaktor');
     delete u.eq;
   }
 

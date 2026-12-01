@@ -20,24 +20,24 @@ const FORGE = {
   },
   /* Grundsteine: Wert je Basis (atk/hp in Anteilen des Regiments, sonst Punkte) und Güte-6-Fähigkeit */
   base: {
-    f: { v: { atk: 0.22 }, g6: { burn: 1 } },
+    f: { v: { atk: 0.35 }, g6: { burn: 1 } },
     i: { v: { hp: 0.32 }, g6: { shield: 1 } },
-    r: { v: { arm: 2 }, g6: { steady: 1 } },
-    b: { v: { ini: 1.5, spd: 0.2 }, g6: { shade: 1 } } /* Luft: Initiative und +20 % Tempo je Basis (Florens, 1.12.) */,
-    d: { v: { ld: 2 }, g6: { fear: 1 } }
+    r: { v: { arm: 2.6 }, g6: { steady: 1 } },
+    b: { v: { ini: 1.7, spd: 0.24 }, g6: { shade: 1 } } /* Luft: Initiative und Tempo je Basis (Florens, 1.12.: +20 %; nach Messung Lauf 7 angehoben) */,
+    d: { v: { ld: 4, atk: 0.1 }, g6: { fear: 1 } }
   },
   /* Seltene Steine: Fähigkeit je Stufe 1–5 (Güte des Steins, gleiche addieren sich bis 5) und Güte-6-Sonderfähigkeit.
      Stufe 3 ≈ zwei Picks (Messung 1.12., Lauf 4: Leben und Tod im Ziel, die übrigen danach gestärkt bzw. ersetzt) */
   rare: {
-    l: { lv: n => ({ guard: [0.12, 0.18, 0.25, 0.3, 0.35][n - 1] }), g6: { holy: 1 } },
-    z: { lv: n => ({ chain: 1, chF: [0.4, 0.6, 0.8, 1, 1.2][n - 1] }), g6: { storm: 5 } },
+    l: { lv: n => ({ guard: [0.18, 0.26, 0.33, 0.38, 0.42][n - 1] }), g6: { holy: 1 } },
+    z: { lv: n => ({ chain: 1, chF: [0.7, 0.9, 1.1, 1.3, 1.5][n - 1] }), g6: { storm: 5 } },
     y: { lv: n => ({ rg: [2, 3, 4, 5, 6][n - 1] }), g6: { rebirth: 1 } },
-    x: { lv: n => ({ hunt: [3, 4, 6, 7, 9][n - 1] }), g6: { plague: 2 } },
-    g: { lv: n => ({ dread: 1, dcd: [4, 3, 2, 1.5, 1][n - 1] }), g6: { soul: 1 } },
-    t: { lv: n => ({ crush: [1, 2, 2, 3, 4][n - 1] }), g6: { pull: 1 } },
-    v: { lv: n => ({ drain: 1, drN: [1, 2, 3, 4, 5][n - 1] }), g6: { dispel: 1 } },
-    c: { lv: n => ({ echo: [0.15, 0.22, 0.3, 0.36, 0.42][n - 1], haste: [0.05, 0.1, 0.15, 0.2, 0.25][n - 1] }), g6: { rewind: 6 } },
-    a: { lv: n => ({ ls: 1, lsF: [0.25, 0.35, 0.5, 0.6, 0.7][n - 1] }), g6: { berserk: 1 } }
+    x: { lv: n => ({ hunt: [4, 5, 7, 8, 10][n - 1] }), g6: { plague: 2 } },
+    g: { lv: n => ({ dread: 1, dcd: [2, 1.6, 1.2, 0.9, 0.7][n - 1] }), g6: { soul: 1 } },
+    t: { lv: n => ({ crush: [3, 4, 5, 6, 7][n - 1] }), g6: { pull: 1 } },
+    v: { lv: n => ({ drain: 1, drN: [2, 3, 4, 5, 6][n - 1] }), g6: { dispel: 1 } },
+    c: { lv: n => ({ echo: [0.22, 0.3, 0.38, 0.44, 0.5][n - 1], haste: [0.08, 0.13, 0.18, 0.23, 0.28][n - 1] }), g6: { rewind: 6 } },
+    a: { lv: n => ({ ls: 1, lsF: [0.35, 0.45, 0.6, 0.7, 0.8][n - 1] }), g6: { berserk: 1 } }
   },
   /* Trank: Art nach dem stärksten Grundstein; v je Basis und Obergrenze */
   potion: {
@@ -69,7 +69,7 @@ const FORGE = {
   }
 };
 /* Wert einer Basis je Größe (für den Werkstoff, Talisman-Aura und Trank) */
-const FGU = { atk: 0.22, hp: 0.32, arm: 2, ini: 1.5, ld: 2, heal: 1 };
+const FGU = { atk: 0.35, hp: 0.32, arm: 2.6, ini: 1.7, ld: 4, heal: 1 };
 const FORMK = Object.keys(FORGE.form),
   isRareEl = e => !!FORGE.rare[e],
   /* Basis eines Steins nach seiner Güte, Gesamtgüte, Aufschlag */
@@ -275,7 +275,7 @@ function forgeDesc(id) {
 const FGP = ['chF', 'dcd', 'drN', 'lsF'],
   FGTX = {
     chain: (v, T) => `Blitzkette: Treffer springen auf zwei weitere Gegner (${Math.round((T.chF || 0.6) * 100)} % Schaden)`,
-    dread: (v, T) => `Grauen: Getroffene müssen eine Mutprobe bestehen (höchstens alle ${T.dcd || 3} s)`,
+    dread: (v, T) => `Grauen: Getroffene müssen eine Mutprobe bestehen (höchstens alle ${String(T.dcd || 3).replace('.', ',')} s)`,
     drain: (v, T) => `Leerenschlund: jeder Treffer stiehlt dem Ziel 1 Angriff (höchstens ${T.drN || 3} je Ziel)`,
     ls: (v, T) => `Lebensraub: heilt sich um ${Math.round((T.lsF || 1 / 3) * 100)} % des Schadens`
   };
