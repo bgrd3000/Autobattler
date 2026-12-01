@@ -1866,6 +1866,8 @@ function tapBoard(x, y) {
   if (S.phase !== 'build') return;
   const o = fielded().find(u => hitU(u, x, y));
   if (o) {
+    /* Aufstellen mit Überblick (42-deploy.js): Feld voll + Reserve-Einheit gewählt = austauschen */
+    if (S.step === 'deploy' && typeof dpUnitTap === 'function' && dpUnitTap(o)) return;
     tapUnit(o.uid);
     return;
   }
@@ -1877,6 +1879,8 @@ function tapBoard(x, y) {
     S.msg = '';
     return;
   }
+  /* Aufstellen mit Überblick (42-deploy.js): Tipp rastet an der nächsten passenden Stelle ein, statt abzuweisen */
+  if (S.step === 'deploy' && typeof dpGround === 'function') return dpGround(x, y);
   /* Aufklärer dürfen ins Vorfeld (bis zur gepunkteten Linie), alle anderen nur in den Streifen */
   const one = S.selU.length === 1 && !S.selS.length ? gu(S.selU[0]) : null;
   if (y < (one ? zoneY(one.t) : ZY)) {
@@ -1902,15 +1906,18 @@ const inRect = (el, e) => {
 {
   const bd = $('board');
   let drag = null;
-  const wpos = e => {
+  /* up = Bildpunkte, um die der Punkt über dem Finger liegt (gezogene Einheit bleibt sichtbar, siehe LIFT) */
+  const wpos = (e, up) => {
     const b = bd.getBoundingClientRect(),
       px = ((e.clientX - b.left) / b.width) * GW,
-      py = ((e.clientY - b.top) / b.height) * GH;
+      py = ((e.clientY - (up || 0) - b.top) / b.height) * GH;
     /* mit Kamera (37-gfx-cam): Bildschirmpunkt in Spielkoordinaten umrechnen */
     return camOn() ? camWorld(px, py) : [px, py];
   };
   /* Aufbauphase bei seitlicher Aufstellung: Punkt im gedrehten Rahmen (wie die Positionen) */
-  const wposB = e => latIn(...wpos(e));
+  const wposB = (e, up) => latIn(...wpos(e, up));
+  /* beim Ziehen mit dem Finger schwebt die Einheit ein Stück über der Fingerkuppe, sonst verdeckt der Finger die Stelle */
+  const LIFT = e => (e.pointerType === 'touch' ? 38 : 0);
   /* Antippen in der Schlacht: nächstes sichtbares Regiment auswählen (Details in der Seitenleiste).
      Erst beim Loslassen, damit Verschieben der Kamera nichts auswählt. */
   const battleTap = e => {
@@ -1942,9 +1949,10 @@ const inRect = (el, e) => {
     });
     bd.addEventListener('pointermove', e => {
       if (!drag || !drag.u) return;
-      const [x, y] = wposB(e);
+      let [x, y] = wposB(e);
       if (!drag.mv && Math.hypot(x - drag.x, y - drag.y) < 1.5) return;
       drag.mv = true;
+      [x, y] = wposB(e, LIFT(e));
       const el = TK.get('p' + drag.u.uid);
       if (el) {
         el.style.transition = 'none';
@@ -1958,7 +1966,7 @@ const inRect = (el, e) => {
       if (!drag) return;
       const d = drag;
       drag = null;
-      const [x, y] = wposB(e);
+      const [x, y] = wposB(e, d.u && d.mv ? LIFT(e) : 0);
       if (d.u && d.mv && !isK(d.u) && inRect($('fbar'), e)) {
         /* vom Feld zurück in den Pool ziehen */
         d.u.pos = null;
@@ -1967,7 +1975,7 @@ const inRect = (el, e) => {
       } else if (d.u && d.mv) {
         S.selE = null;
         S.selS = [];
-        placeAt(d.u, x, y);
+        (S.step === 'deploy' && typeof dpDrop === 'function' ? dpDrop : placeAt)(d.u, x, y);
       } else tapBoard(x, y);
       render();
     });

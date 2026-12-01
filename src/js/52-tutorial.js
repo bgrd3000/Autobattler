@@ -175,7 +175,7 @@ const TUTC = [
         h: 'Aufstellen',
         el: '#fbar',
         t: () =>
-          `In dieser Schlacht dürfen <b>${cap()} Regimenter</b> aufs Feld, in jeder weiteren eines mehr (höchstens 10). Tippe ein Regiment in der Leiste an und dann eine Stelle im hellen Streifen – oder zieh es hinein. <b>Aufklärer</b> dürfen ein Stück weiter vor, bis zur gepunkteten Linie.`
+          `In dieser Schlacht dürfen <b>${cap()} Regimenter</b> aufs Feld, in jeder weiteren eines mehr (höchstens 10). Unter der Karte steht deine <b>Heerliste</b>: Tippe ein Regiment an und dann auf die Karte – es rückt an die nächste passende Stelle im hellen Streifen, und das nächste Regiment ist gleich gewählt. Du kannst es auch hineinziehen. <b>Aufklärer</b> dürfen ein Stück weiter vor, bis zur gepunkteten Linie.`
       },
       {
         h: 'Rollen',
@@ -193,7 +193,7 @@ const TUTC = [
         h: 'Strategie',
         el: '#cmdb',
         t: () =>
-          'Die Leiste über der Karte zeigt, was vor dem Kampf noch offen ist – leuchtende Knöpfe brauchen dich. Darunter liegt deine <b>Reserve</b> als kleine Marken: antippen, dann in den hellen Streifen tippen. Steht ein General auf dem Feld, wählst du dort die <b>Strategie</b> deines Heeres – empfohlen werden die, die zu deiner Truppe passen. Pfeile auf der Karte zeigen sofort, was jedes Regiment vorhat; im Kampf trägt es dasselbe Zeichen am Feldzeichen. Ohne General handelt jedes Regiment für sich.'
+          'Die Leiste über der Karte zeigt, was vor dem Kampf noch offen ist – leuchtende Knöpfe brauchen dich. Unter der Karte zeigt die <b>Heerliste</b> alle Regimenter nach Rolle, mit Haken für die aufgestellten. Zum Umstellen ein Regiment antippen und die neue Stelle tippen; aufeinander gezogen tauschen zwei die Plätze. Mit zwei Fingern oder den Knöpfen + − zoomst du in die Karte. Steht ein General auf dem Feld, wählst du dort die <b>Strategie</b> deines Heeres – empfohlen werden die, die zu deiner Truppe passen. Pfeile auf der Karte zeigen sofort, was jedes Regiment vorhat; im Kampf trägt es dasselbe Zeichen am Feldzeichen. Ohne General handelt jedes Regiment für sich.'
       },
       ...(TROSS.on
         ? [

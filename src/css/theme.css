@@ -823,3 +823,9 @@ body.startOn .startP,
     line-height: 1.15;
   }
 }
+
+/* Volkswahl: Ab 390 px stehen die Völker zweispaltig (Karte innen rund 126 px). „Dunkelelfen“ lief mit 24 px über
+   den Kartenrand; 20 px ist die größte Größe, bei der der längste Name mit Rand passt – für alle Völker gleich. */
+:root body .facc strong {
+  font-size: 20px;
+}

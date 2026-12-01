@@ -5550,4 +5550,458 @@ em.rar {
 .scard.off {
   opacity: 0.45;
   pointer-events: none;
+
+/* Aufstellen mit Überblick (42-deploy.js): Heerliste unter der Karte, Auswahlzeile, Zoom-Knöpfe (42-deploy-zoom.js) */
+[data-st='deploy'] #status {
+  display: none; /* Meldungen stehen in der Kopfzeile der Heerliste (.dpm), direkt unter der Karte */
+}
+.dp {
+  width: 100%;
+  margin-top: 6px;
+}
+.dphd {
+  min-height: 52px; /* immer zwei Zeilen hoch: die Liste darunter springt beim Auswählen nicht */
+  margin-bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+.dp1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.dpm.msg {
+  color: var(--ink);
+}
+.dpn {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.dpn.todo {
+  color: #f2c64c;
+}
+.dpm {
+  flex: 1;
+  min-width: 0;
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  line-height: 1.25;
+  color: var(--mut);
+}
+.dphd .dpm {
+  margin: 0;
+}
+.dphd.sel > .dpm {
+  flex: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dphd .dpb .btn {
+  min-height: 0;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.dps {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  line-height: 1.2;
+}
+.dps b {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dps .rolt {
+  margin: 0;
+  flex: none;
+}
+.dpb {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.dpl {
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  align-content: start;
+  overflow-y: auto;
+  padding: 2px;
+  overscroll-behavior: contain;
+}
+.dpc {
+  position: relative;
+  min-height: 50px;
+  padding-top: 2px;
+}
+.dpc .ti svg {
+  width: 25px;
+  height: 25px;
+}
+/* steht auf dem Feld: goldener Rand und Haken; Reserve bleibt neutral */
+.dpc.on {
+  border-color: #d2a24f;
+  background: #d2a24f1f;
+}
+.dpc.sel {
+  box-shadow: 0 0 0 2px #f0c75e, 0 0 10px #f0c75e88;
+}
+.dpc small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-align: center;
+}
+.dpc .dpr,
+.dpc .dpk,
+.dpc .dph {
+  position: absolute;
+  font-style: normal;
+  line-height: 1;
+}
+.dpc .dpr {
+  left: 2px;
+  top: 2px;
+  width: 12px;
+  height: 12px;
+  color: var(--mut);
+}
+.dpc .dpr svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.dpc .dpk {
+  right: 3px;
+  top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #8fd18a;
+}
+.dpc .dph {
+  right: 3px;
+  top: 16px;
+  font-size: 10px;
+  color: #f2c64c;
+}
+/* gewählte Einheit auf der Karte deutlich: pulsierender Ring ums Feldzeichen */
+[data-st='deploy'] .tk.sel .tin {
+  animation: dpSel 1.1s ease-in-out infinite;
+}
+@keyframes dpSel {
+  50% {
+    filter: drop-shadow(0 0 5px #f0c75e) drop-shadow(0 0 2px #fff);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-st='deploy'] .tk.sel .tin {
+    animation: none;
+  }
+}
+/* Zoomen beim Aufstellen: Spielfeld, Feldzeichen und Effekte gemeinsam vergrößern und verschieben */
+.bwrap.dz {
+  overflow: hidden;
+}
+.bwrap.dz > #board,
+.bwrap.dz > #layer,
+.bwrap.dz > #fx {
+  transform: translate(var(--dzx, 0), var(--dzy, 0)) scale(var(--dzs, 1));
+  transform-origin: 0 0;
+}
+.dzui {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dzui[hidden] {
+  display: none;
+}
+.dzui button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #f2c64c88;
+  border-radius: 7px;
+  background: #1a2228e0;
+  color: #f3e6cf;
+  font: 700 18px/1 sans-serif;
+  cursor: pointer;
+}
+.dzui button:disabled {
+  opacity: 0.35;
+}
+@media (max-width: 600px) {
+  /* Befehlsknöpfe flacher, damit Karte und Heerliste zusammen auf den Schirm passen */
+  [data-st='deploy'] .cmdb > .btn.cmd {
+    min-height: 0;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+}
+.dzui button[hidden] {
+  display: none;
+}
+.dzui button[data-dz='map'] {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font: 700 9px/1 sans-serif;
+}
+.dzui button[data-dz='map'] svg {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 600px) {
+  /* Kopf beim Aufstellen knapper: der Spieltitel weicht, Stand und Menü bleiben */
+  [data-st='deploy'] .top h1 {
+    display: none;
+  }
+  [data-st='deploy'] .cmdb > .btn.cmd {
+    padding: 2px 8px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 600px) {
+  /* Aufstellen: alles oberhalb der Karte so flach wie möglich */
+  [data-st='deploy'] .top .stats {
+    padding-right: 46px; /* Platz für den Menüknopf, wenn der Titel fehlt */
+  }
+  [data-st='deploy'] .wrap {
+    padding-top: 4px;
+  }
+  [data-st='deploy'] .flow {
+    gap: 5px;
+  }
+  [data-st='deploy'] .cmdb {
+    margin: 0;
+  }
+  :root body[data-st='deploy'] .cmdb > .btn.cmd {
+    min-height: 0;
+    padding: 0 6px;
+  }
+  [data-st='deploy'] .dp {
+    margin-top: 0;
+  }
+  .dphd:not(.sel) .dpm {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 12px;
+  }
+  /* Zoom-Knöpfe als Reihe am oberen Rand des sichtbaren Ausschnitts: dort wird nicht aufgestellt */
+  .dzui {
+    flex-direction: row;
+    top: 5px;
+    bottom: auto;
+    right: 5px;
+  }
+  .bwrap.half .dzui {
+    top: calc(var(--cut) * 100% + 5px);
+  }
+  .dzui button {
+    width: 32px;
+    height: 32px;
+    background: #1a2228c4;
+  }
+}
+@media (max-width: 600px) {
+  /* seitliche Karten brauchen das ganze Feld: so weit verkleinern, dass darunter die Heerliste sichtbar bleibt
+     (genauer hinsehen: zoomen). 400 px = Kopf, Schritte, Befehle, Listenkopf, eine Listenreihe, Fußleiste. */
+  [data-st='deploy'] .bwrap:not(.half) {
+    max-width: max(230px, calc((100dvh - 400px) * 0.8 + 10px));
+  }
+}
+@media (max-width: 600px) {
+  /* Befehlsknöpfe zweizeilig halten (Oberzeile + ein Wortlaut ohne Umbruch), Schritt-Leiste ohne Symbole */
+  :root body[data-st='deploy'] .cmdb > .btn.cmd span {
+    font-size: 12px;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :root body[data-st='deploy'] .cmdb > .btn.cmd span small {
+    font-size: 11px;
+  }
+  :root body[data-st='deploy'] .steps:not(#x) button svg {
+    display: none;
+  }
+  :root body[data-st='deploy'] .steps:not(#x) button {
+    min-height: 0;
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+}
+@media (max-width: 600px) {
+  [data-st='deploy'] #mpB:empty {
+    display: none;
+  }
+  [data-st='deploy'] #fbar {
+    margin-top: 2px;
+  }
+}
+
+/* Besonderes Schlachtfeld: golden umrahmt – in der Kartenwahl, auf der Karten-Tafel im Draft und am Spielfeld */
+:root body .scard.spec,
+.mapt.spec {
+  /* Umriss statt Rand: die Oberflächen zeichnen den Rand als Bild und würden eine Randfarbe überdecken */
+  outline: 2px solid #ffd34a;
+  outline-offset: 1px;
+  box-shadow: 0 0 14px #ffd34a88, inset 0 0 18px #ffd34a1c;
+  animation: specGlow 2.4s ease-in-out infinite;
+}
+.mapt.spec .hspec {
+  margin: 0 0 6px;
+}
+.bwrap.spec {
+  box-shadow: 0 0 0 2px #ffd34a, 0 0 16px #ffd34a99, 0 14px 34px #000a;
+}
+@keyframes specGlow {
+  50% {
+    box-shadow: 0 0 22px #ffd34acc, inset 0 0 18px #ffd34a2e;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root body .scard.spec,
+  .mapt.spec {
+    animation: none;
+  }
+}
+
+/* Werkstätten der Burg (42-tabscene.js): Bildstreifen unter den Reitern des Bauens */
+.tabsc {
+  display: none;
+  flex: none;
+  width: 100%;
+  height: 54px;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px #000a, 0 0 0 2px #ffffff14;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+body[data-bt='units'] .tabsc,
+body[data-bt='off'] .tabsc,
+body[data-bt='ench'] .tabsc,
+body[data-bt='gear'] .tabsc {
+  display: block;
+}
+
+/* Farben und Schmuck der Tafeln je Reiter (body[data-bt] setzt 42-tabscene.js) */
+/* ── Schmiede und Alchemie: Eisen, Ruß und Glut ── */
+body[data-bt='ench'] #offP {
+  box-shadow: inset 0 -70px 90px -60px #e8742c40;
+}
+body[data-bt='ench'] #offP h3 {
+  color: #ffb96a;
+  text-shadow: 0 0 8px #e8742c88;
+}
+/* die Fassungen liegen auf dem Glutbett der Esse */
+body[data-bt='ench'] .eslots {
+  position: relative;
+  padding: 12px 8px 10px;
+  border-radius: 8px;
+  border: 2px solid #3d3836;
+  border-top-color: #5d5754;
+  background:
+    radial-gradient(ellipse at 50% 120%, #ff9a3c66, #e8742c22 45%, #0000 70%),
+    repeating-linear-gradient(90deg, #1b1716 0 22px, #201b19 22px 24px),
+    #171413;
+  box-shadow: inset 0 0 18px #000c, 0 2px 0 #0008;
+  animation: forgeGlow 2.4s ease-in-out infinite;
+}
+body[data-bt='ench'] .eslot .esock {
+  border: 3px solid #4d4a4f;
+  border-style: solid;
+  background: radial-gradient(circle at 50% 60%, #2a1208, #0d0a09 70%);
+  box-shadow: inset 0 2px 6px #000, 0 1px 0 #6b676c;
+}
+/* gefüllte Fassung glüht */
+body[data-bt='ench'] .eslot.on .esock {
+  border-color: #c9772e;
+  background: radial-gradient(circle at 50% 60%, #ffb34733, #3a1408 70%);
+  box-shadow: inset 0 0 10px #ff9a3c88, 0 0 12px #ff9a3c77;
+  animation: forgeHot 1.6s ease-in-out infinite;
+}
+body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
+  box-shadow: 0 0 12px #ff9a3c88;
+}
+body[data-bt='ench'] #offP .cbt .btn.pri::before {
+  content: '⚒ ';
+}
+@keyframes forgeGlow {
+  50% {
+    box-shadow: inset 0 0 18px #000c, inset 0 -14px 24px -10px #ff9a3c55, 0 2px 0 #0008;
+  }
+}
+@keyframes forgeHot {
+  50% {
+    box-shadow: inset 0 0 14px #ffc46aaa, 0 0 18px #ff9a3caa;
+  }
+}
+/* ── Halle (Charaktere): warmes Kerzenlicht, Tafeln wie Urkunden ── */
+body[data-bt='off'] #offP {
+  box-shadow: inset 0 60px 80px -60px #ffb34726;
+}
+body[data-bt='off'] #offP h3 {
+  color: #f0d9a0;
+  border-bottom: 1px solid #b08a4a66;
+  padding-bottom: 2px;
+}
+body[data-bt='off'] .offc {
+  border-color: #b08a4a88;
+  background: linear-gradient(#2a221888, #1c181288);
+}
+body[data-bt='off'] .offc.ready {
+  box-shadow: 0 0 0 1px #d9a44166, 0 0 12px #ffb34733;
+  animation: hallCandle 3.2s ease-in-out infinite;
+}
+@keyframes hallCandle {
+  40% {
+    box-shadow: 0 0 0 1px #d9a44188, 0 0 18px #ffb34755;
+  }
+  70% {
+    box-shadow: 0 0 0 1px #d9a44155, 0 0 9px #ffb34722;
+  }
+}
+/* ── Rüstkammer (Ausrüsten): Bohlenwand, Haken aus Stahl ── */
+body[data-bt='gear'] #offP {
+  box-shadow: inset 0 0 0 999px #2a1f1733;
+}
+body[data-bt='gear'] .grow2 {
+  border-color: #6b5433;
+  background:
+    radial-gradient(circle at 6px 6px, #a9aeb9 0 1.5px, #0000 2px),
+    radial-gradient(circle at calc(100% - 6px) 6px, #a9aeb9 0 1.5px, #0000 2px),
+    repeating-linear-gradient(90deg, #2a1f17 0 18px, #241a13 18px 19px);
+}
+body[data-bt='gear'] .gslot {
+  border-color: #8f949e88;
+}
+body[data-bt='gear'] .gslot.on {
+  border-color: #c9ccd6;
+  box-shadow: inset 0 0 8px #c9ccd633;
+}
+/* ── Musterplatz (Truppen): Bau-Optionen mit Feldfarbe an der Kante ── */
+body[data-bt='units'] #opts .opt {
+  box-shadow: inset 3px 0 0 #5c7a3a;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-bt='ench'] .eslots,
+  body[data-bt='ench'] .eslot.on .esock,
+  body[data-bt='off'] .offc.ready {
+    animation: none;
+  }
 }

@@ -5585,6 +5585,460 @@ em.rar {
 .scard.off {
   opacity: 0.45;
   pointer-events: none;
+
+/* Aufstellen mit Überblick (42-deploy.js): Heerliste unter der Karte, Auswahlzeile, Zoom-Knöpfe (42-deploy-zoom.js) */
+[data-st='deploy'] #status {
+  display: none; /* Meldungen stehen in der Kopfzeile der Heerliste (.dpm), direkt unter der Karte */
+}
+.dp {
+  width: 100%;
+  margin-top: 6px;
+}
+.dphd {
+  min-height: 52px; /* immer zwei Zeilen hoch: die Liste darunter springt beim Auswählen nicht */
+  margin-bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+.dp1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.dpm.msg {
+  color: var(--ink);
+}
+.dpn {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.dpn.todo {
+  color: #f2c64c;
+}
+.dpm {
+  flex: 1;
+  min-width: 0;
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  line-height: 1.25;
+  color: var(--mut);
+}
+.dphd .dpm {
+  margin: 0;
+}
+.dphd.sel > .dpm {
+  flex: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dphd .dpb .btn {
+  min-height: 0;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.dps {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  line-height: 1.2;
+}
+.dps b {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dps .rolt {
+  margin: 0;
+  flex: none;
+}
+.dpb {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.dpl {
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  align-content: start;
+  overflow-y: auto;
+  padding: 2px;
+  overscroll-behavior: contain;
+}
+.dpc {
+  position: relative;
+  min-height: 50px;
+  padding-top: 2px;
+}
+.dpc .ti svg {
+  width: 25px;
+  height: 25px;
+}
+/* steht auf dem Feld: goldener Rand und Haken; Reserve bleibt neutral */
+.dpc.on {
+  border-color: #d2a24f;
+  background: #d2a24f1f;
+}
+.dpc.sel {
+  box-shadow: 0 0 0 2px #f0c75e, 0 0 10px #f0c75e88;
+}
+.dpc small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-align: center;
+}
+.dpc .dpr,
+.dpc .dpk,
+.dpc .dph {
+  position: absolute;
+  font-style: normal;
+  line-height: 1;
+}
+.dpc .dpr {
+  left: 2px;
+  top: 2px;
+  width: 12px;
+  height: 12px;
+  color: var(--mut);
+}
+.dpc .dpr svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.dpc .dpk {
+  right: 3px;
+  top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #8fd18a;
+}
+.dpc .dph {
+  right: 3px;
+  top: 16px;
+  font-size: 10px;
+  color: #f2c64c;
+}
+/* gewählte Einheit auf der Karte deutlich: pulsierender Ring ums Feldzeichen */
+[data-st='deploy'] .tk.sel .tin {
+  animation: dpSel 1.1s ease-in-out infinite;
+}
+@keyframes dpSel {
+  50% {
+    filter: drop-shadow(0 0 5px #f0c75e) drop-shadow(0 0 2px #fff);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-st='deploy'] .tk.sel .tin {
+    animation: none;
+  }
+}
+/* Zoomen beim Aufstellen: Spielfeld, Feldzeichen und Effekte gemeinsam vergrößern und verschieben */
+.bwrap.dz {
+  overflow: hidden;
+}
+.bwrap.dz > #board,
+.bwrap.dz > #layer,
+.bwrap.dz > #fx {
+  transform: translate(var(--dzx, 0), var(--dzy, 0)) scale(var(--dzs, 1));
+  transform-origin: 0 0;
+}
+.dzui {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dzui[hidden] {
+  display: none;
+}
+.dzui button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #f2c64c88;
+  border-radius: 7px;
+  background: #1a2228e0;
+  color: #f3e6cf;
+  font: 700 18px/1 sans-serif;
+  cursor: pointer;
+}
+.dzui button:disabled {
+  opacity: 0.35;
+}
+@media (max-width: 600px) {
+  /* Befehlsknöpfe flacher, damit Karte und Heerliste zusammen auf den Schirm passen */
+  [data-st='deploy'] .cmdb > .btn.cmd {
+    min-height: 0;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+}
+.dzui button[hidden] {
+  display: none;
+}
+.dzui button[data-dz='map'] {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font: 700 9px/1 sans-serif;
+}
+.dzui button[data-dz='map'] svg {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 600px) {
+  /* Kopf beim Aufstellen knapper: der Spieltitel weicht, Stand und Menü bleiben */
+  [data-st='deploy'] .top h1 {
+    display: none;
+  }
+  [data-st='deploy'] .cmdb > .btn.cmd {
+    padding: 2px 8px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 600px) {
+  /* Aufstellen: alles oberhalb der Karte so flach wie möglich */
+  [data-st='deploy'] .top .stats {
+    padding-right: 46px; /* Platz für den Menüknopf, wenn der Titel fehlt */
+  }
+  [data-st='deploy'] .wrap {
+    padding-top: 4px;
+  }
+  [data-st='deploy'] .flow {
+    gap: 5px;
+  }
+  [data-st='deploy'] .cmdb {
+    margin: 0;
+  }
+  :root body[data-st='deploy'] .cmdb > .btn.cmd {
+    min-height: 0;
+    padding: 0 6px;
+  }
+  [data-st='deploy'] .dp {
+    margin-top: 0;
+  }
+  .dphd:not(.sel) .dpm {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 12px;
+  }
+  /* Zoom-Knöpfe als Reihe am oberen Rand des sichtbaren Ausschnitts: dort wird nicht aufgestellt */
+  .dzui {
+    flex-direction: row;
+    top: 5px;
+    bottom: auto;
+    right: 5px;
+  }
+  .bwrap.half .dzui {
+    top: calc(var(--cut) * 100% + 5px);
+  }
+  .dzui button {
+    width: 32px;
+    height: 32px;
+    background: #1a2228c4;
+  }
+}
+@media (max-width: 600px) {
+  /* seitliche Karten brauchen das ganze Feld: so weit verkleinern, dass darunter die Heerliste sichtbar bleibt
+     (genauer hinsehen: zoomen). 400 px = Kopf, Schritte, Befehle, Listenkopf, eine Listenreihe, Fußleiste. */
+  [data-st='deploy'] .bwrap:not(.half) {
+    max-width: max(230px, calc((100dvh - 400px) * 0.8 + 10px));
+  }
+}
+@media (max-width: 600px) {
+  /* Befehlsknöpfe zweizeilig halten (Oberzeile + ein Wortlaut ohne Umbruch), Schritt-Leiste ohne Symbole */
+  :root body[data-st='deploy'] .cmdb > .btn.cmd span {
+    font-size: 12px;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :root body[data-st='deploy'] .cmdb > .btn.cmd span small {
+    font-size: 11px;
+  }
+  :root body[data-st='deploy'] .steps:not(#x) button svg {
+    display: none;
+  }
+  :root body[data-st='deploy'] .steps:not(#x) button {
+    min-height: 0;
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+}
+@media (max-width: 600px) {
+  [data-st='deploy'] #mpB:empty {
+    display: none;
+  }
+  [data-st='deploy'] #fbar {
+    margin-top: 2px;
+  }
+}
+
+/* Besonderes Schlachtfeld: golden umrahmt – in der Kartenwahl, auf der Karten-Tafel im Draft und am Spielfeld */
+:root body .scard.spec,
+.mapt.spec {
+  /* Umriss statt Rand: die Oberflächen zeichnen den Rand als Bild und würden eine Randfarbe überdecken */
+  outline: 2px solid #ffd34a;
+  outline-offset: 1px;
+  box-shadow: 0 0 14px #ffd34a88, inset 0 0 18px #ffd34a1c;
+  animation: specGlow 2.4s ease-in-out infinite;
+}
+.mapt.spec .hspec {
+  margin: 0 0 6px;
+}
+.bwrap.spec {
+  box-shadow: 0 0 0 2px #ffd34a, 0 0 16px #ffd34a99, 0 14px 34px #000a;
+}
+@keyframes specGlow {
+  50% {
+    box-shadow: 0 0 22px #ffd34acc, inset 0 0 18px #ffd34a2e;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root body .scard.spec,
+  .mapt.spec {
+    animation: none;
+  }
+}
+
+/* Werkstätten der Burg (42-tabscene.js): Bildstreifen unter den Reitern des Bauens */
+.tabsc {
+  display: none;
+  flex: none;
+  width: 100%;
+  height: 54px;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px #000a, 0 0 0 2px #ffffff14;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+body[data-bt='units'] .tabsc,
+body[data-bt='off'] .tabsc,
+body[data-bt='ench'] .tabsc,
+body[data-bt='gear'] .tabsc {
+  display: block;
+}
+
+/* Farben und Schmuck der Tafeln je Reiter (body[data-bt] setzt 42-tabscene.js) */
+/* ── Schmiede und Alchemie: Eisen, Ruß und Glut ── */
+body[data-bt='ench'] #offP {
+  box-shadow: inset 0 -70px 90px -60px #e8742c40;
+}
+body[data-bt='ench'] #offP h3 {
+  color: #ffb96a;
+  text-shadow: 0 0 8px #e8742c88;
+}
+/* die Fassungen liegen auf dem Glutbett der Esse */
+body[data-bt='ench'] .eslots {
+  position: relative;
+  padding: 12px 8px 10px;
+  border-radius: 8px;
+  border: 2px solid #3d3836;
+  border-top-color: #5d5754;
+  background:
+    radial-gradient(ellipse at 50% 120%, #ff9a3c66, #e8742c22 45%, #0000 70%),
+    repeating-linear-gradient(90deg, #1b1716 0 22px, #201b19 22px 24px),
+    #171413;
+  box-shadow: inset 0 0 18px #000c, 0 2px 0 #0008;
+  animation: forgeGlow 2.4s ease-in-out infinite;
+}
+body[data-bt='ench'] .eslot .esock {
+  border: 3px solid #4d4a4f;
+  border-style: solid;
+  background: radial-gradient(circle at 50% 60%, #2a1208, #0d0a09 70%);
+  box-shadow: inset 0 2px 6px #000, 0 1px 0 #6b676c;
+}
+/* gefüllte Fassung glüht */
+body[data-bt='ench'] .eslot.on .esock {
+  border-color: #c9772e;
+  background: radial-gradient(circle at 50% 60%, #ffb34733, #3a1408 70%);
+  box-shadow: inset 0 0 10px #ff9a3c88, 0 0 12px #ff9a3c77;
+  animation: forgeHot 1.6s ease-in-out infinite;
+}
+body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
+  box-shadow: 0 0 12px #ff9a3c88;
+}
+body[data-bt='ench'] #offP .cbt .btn.pri::before {
+  content: '⚒ ';
+}
+@keyframes forgeGlow {
+  50% {
+    box-shadow: inset 0 0 18px #000c, inset 0 -14px 24px -10px #ff9a3c55, 0 2px 0 #0008;
+  }
+}
+@keyframes forgeHot {
+  50% {
+    box-shadow: inset 0 0 14px #ffc46aaa, 0 0 18px #ff9a3caa;
+  }
+}
+/* ── Halle (Charaktere): warmes Kerzenlicht, Tafeln wie Urkunden ── */
+body[data-bt='off'] #offP {
+  box-shadow: inset 0 60px 80px -60px #ffb34726;
+}
+body[data-bt='off'] #offP h3 {
+  color: #f0d9a0;
+  border-bottom: 1px solid #b08a4a66;
+  padding-bottom: 2px;
+}
+body[data-bt='off'] .offc {
+  border-color: #b08a4a88;
+  background: linear-gradient(#2a221888, #1c181288);
+}
+body[data-bt='off'] .offc.ready {
+  box-shadow: 0 0 0 1px #d9a44166, 0 0 12px #ffb34733;
+  animation: hallCandle 3.2s ease-in-out infinite;
+}
+@keyframes hallCandle {
+  40% {
+    box-shadow: 0 0 0 1px #d9a44188, 0 0 18px #ffb34755;
+  }
+  70% {
+    box-shadow: 0 0 0 1px #d9a44155, 0 0 9px #ffb34722;
+  }
+}
+/* ── Rüstkammer (Ausrüsten): Bohlenwand, Haken aus Stahl ── */
+body[data-bt='gear'] #offP {
+  box-shadow: inset 0 0 0 999px #2a1f1733;
+}
+body[data-bt='gear'] .grow2 {
+  border-color: #6b5433;
+  background:
+    radial-gradient(circle at 6px 6px, #a9aeb9 0 1.5px, #0000 2px),
+    radial-gradient(circle at calc(100% - 6px) 6px, #a9aeb9 0 1.5px, #0000 2px),
+    repeating-linear-gradient(90deg, #2a1f17 0 18px, #241a13 18px 19px);
+}
+body[data-bt='gear'] .gslot {
+  border-color: #8f949e88;
+}
+body[data-bt='gear'] .gslot.on {
+  border-color: #c9ccd6;
+  box-shadow: inset 0 0 8px #c9ccd633;
+}
+/* ── Musterplatz (Truppen): Bau-Optionen mit Feldfarbe an der Kante ── */
+body[data-bt='units'] #opts .opt {
+  box-shadow: inset 3px 0 0 #5c7a3a;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-bt='ench'] .eslots,
+  body[data-bt='ench'] .eslot.on .esock,
+  body[data-bt='off'] .offc.ready {
+    animation: none;
+  }
 }
 
 </style>
@@ -6415,9 +6869,15 @@ body.startOn .startP,
   }
 }
 
+/* Volkswahl: Ab 390 px stehen die Völker zweispaltig (Karte innen rund 126 px). „Dunkelelfen“ lief mit 24 px über
+   den Kartenrand; 20 px ist die größte Größe, bei der der längste Name mit Rand passt – für alle Völker gleich. */
+:root body .facc strong {
+  font-size: 20px;
+}
+
 </style>
     <style>
-/* Startbildschirm (47-start.js, 47-start-bg.js): gezeichnetes Heerlager als Hintergrund, Titel, Hauptmenü, Völker.
+/* Startbildschirm (47-start.js, 47-start-bg.js): gezeichnete Burg als Hintergrund, Titel, Hauptmenü, Völker.
    Nach den Oberflächen geladen; Knöpfe behalten .btn, damit jede Oberfläche sie wie gewohnt zeichnet. */
 body.startOn .startP {
   background: #0d1022;
@@ -6520,34 +6980,6 @@ body.startOn .startP {
   font-size: 16px;
 }
 
-.sth-facs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: clamp(8px, 2.5vw, 22px);
-  animation: sthIn 0.9s 0.3s ease-out both;
-}
-.sth-facs span {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  width: 64px;
-}
-.sth-facs .emb {
-  width: 40px;
-  height: 40px;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
-  transition: transform 0.2s;
-}
-.sth-facs span:hover .emb {
-  transform: translateY(-3px) scale(1.08);
-}
-.sth-facs small {
-  color: #e8d8b8;
-  font-size: 11px;
-  text-shadow: 0 1px 2px #000;
-}
 .sth .stfoot {
   margin-top: auto;
 }
@@ -6565,8 +6997,7 @@ body.startOn .startP {
 }
 @media (prefers-reduced-motion: reduce) {
   .sth-title,
-  .sth-menu,
-  .sth-facs {
+  .sth-menu {
     animation: none;
   }
 }
@@ -6579,15 +7010,6 @@ body.startOn .startP {
   }
   .sth-menu .stbig {
     min-height: 52px;
-  }
-  .sth-facs {
-    gap: 4px;
-  }
-  .sth-facs span {
-    width: 60px;
-  }
-  .sth-facs small {
-    font-size: 10px;
   }
 }
 
@@ -6631,6 +7053,39 @@ body.startOn .startP {
 .setup .cfgr .lbl {
   width: 100%;
   min-width: 0;
+}
+
+/* Burgleben in den Menüs (47-burg.js, 47-start-bg.js): kleine Leinwände, grob gepixelt vergrößert.
+   #burgBg = Burgsaal hinter Übersicht und Lobby, #burgFx = Feuerschalen und Besuch auf offenen Fenstern. */
+.startP .stbg,
+.burgcv {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.burgcv {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+body.menuOn #burgBg,
+body.lobbyOn #burgBg {
+  display: block;
+  z-index: 59; /* knapp unter Übersicht (60) und Lobby (61) */
+}
+body.startOn #burgBg {
+  display: none;
+}
+#burgFx.on {
+  display: block;
+  z-index: 62; /* über den Fenstern, fängt keine Tipps ab */
+}
+/* Übersicht und Lobby lassen den Saal durchscheinen (nur wenn 47-burg.js läuft: body.burg) */
+:root body.burg .menu#menuP,
+:root body.burg #lobbyP {
+  background: rgba(8, 10, 14, 0.22) !important;
 }
 
 </style>
@@ -7949,7 +8404,10 @@ const CHANGES = [
       'Charaktere kommen voll ausgebildet (Werte der früheren Stufe 3); Stufen und Befördern entfallen. Jedes Rezept hat zwei Steine, einer davon ein seltenerer; die Güte der Steine stärkt den Charakter um 10 % je Punkt',
       'Stehende Regimenter wenden sich wieder dem Feind zu, statt nach einem Rückmarsch mit dem Rücken zu ihm zu stehen',
       'Bestenliste größer und übersichtlicher: die besten Drei mit Rahmen in Gold, Silber und Bronze; dazu Statistik mit Ø Score, Siegquote, bester Schlacht und einem Vergleich der Völker',
-      'Startbildschirm: ruhiger, schlichter Hintergrund – Abendhimmel mit Bergen statt des bewegten Heerlagers',
+      'Die Menüs leben: Auf dem Startbildschirm steht eine Burg in der Dämmerung – Banner weht, Fackeln flackern, Raben ziehen vorbei, eine Wache geht die Mauer ab, ein Reiter kommt zum Tor. Die Übersicht liegt in einem Burgsaal mit Wandfackeln; auf den Fenstern brennen Kerzen, und manchmal landet ein Rabe',
+      'Jeder Reiter des Bauens hat seinen Ort: Musterplatz, Halle, Schmiede, Rüstkammer – als kleines lebendiges Bild unter den Reitern. In der Schmiede liegen die Fassungen auf einem Glutbett und glühen, wenn Steine darin liegen',
+      'Ein besonderes Schlachtfeld ist golden umrahmt – in der Kartenwahl, auf der Karten-Tafel und am Spielfeld',
+      'Aufstellen überarbeitet: Überblick über das Heer und Vergrößern des Feldes',
       'Alle Charaktere haben eigene Pixel-Bilder. Die fünf besonderen Schlachtfelder haben eigene Karten mit eigener Stimmung',
       'Verzauberte Regimenter leuchten: Der Schein geht von den einzelnen Figuren aus',
       'Schneller zum Aufstellen: Der Wechsel zwischen den Reitern malt das Gelände nicht mehr jedes Mal neu. Bei der Kartenwahl ist die gewählte Karte sofort markiert',
@@ -19472,7 +19930,7 @@ function goStep(st) {
   paintSoft();
   S.msg =
     st === 'deploy'
-      ? 'Tippe eine Einheit in der Leiste, dann eine Stelle im hellen Streifen – oder ziehe sie hinein.'
+      ? 'Wähle unten eine Einheit, dann tippe auf die Karte – oder ziehe sie hinein.'
       : '';
 }
 const leadRank = u => (u.ch ? (CHR[u.ch.c].gen ? 2 : 1) : 0);
@@ -27365,6 +27823,8 @@ function tapBoard(x, y) {
   if (S.phase !== 'build') return;
   const o = fielded().find(u => hitU(u, x, y));
   if (o) {
+    /* Aufstellen mit Überblick (42-deploy.js): Feld voll + Reserve-Einheit gewählt = austauschen */
+    if (S.step === 'deploy' && typeof dpUnitTap === 'function' && dpUnitTap(o)) return;
     tapUnit(o.uid);
     return;
   }
@@ -27376,6 +27836,8 @@ function tapBoard(x, y) {
     S.msg = '';
     return;
   }
+  /* Aufstellen mit Überblick (42-deploy.js): Tipp rastet an der nächsten passenden Stelle ein, statt abzuweisen */
+  if (S.step === 'deploy' && typeof dpGround === 'function') return dpGround(x, y);
   /* Aufklärer dürfen ins Vorfeld (bis zur gepunkteten Linie), alle anderen nur in den Streifen */
   const one = S.selU.length === 1 && !S.selS.length ? gu(S.selU[0]) : null;
   if (y < (one ? zoneY(one.t) : ZY)) {
@@ -27401,15 +27863,18 @@ const inRect = (el, e) => {
 {
   const bd = $('board');
   let drag = null;
-  const wpos = e => {
+  /* up = Bildpunkte, um die der Punkt über dem Finger liegt (gezogene Einheit bleibt sichtbar, siehe LIFT) */
+  const wpos = (e, up) => {
     const b = bd.getBoundingClientRect(),
       px = ((e.clientX - b.left) / b.width) * GW,
-      py = ((e.clientY - b.top) / b.height) * GH;
+      py = ((e.clientY - (up || 0) - b.top) / b.height) * GH;
     /* mit Kamera (37-gfx-cam): Bildschirmpunkt in Spielkoordinaten umrechnen */
     return camOn() ? camWorld(px, py) : [px, py];
   };
   /* Aufbauphase bei seitlicher Aufstellung: Punkt im gedrehten Rahmen (wie die Positionen) */
-  const wposB = e => latIn(...wpos(e));
+  const wposB = (e, up) => latIn(...wpos(e, up));
+  /* beim Ziehen mit dem Finger schwebt die Einheit ein Stück über der Fingerkuppe, sonst verdeckt der Finger die Stelle */
+  const LIFT = e => (e.pointerType === 'touch' ? 38 : 0);
   /* Antippen in der Schlacht: nächstes sichtbares Regiment auswählen (Details in der Seitenleiste).
      Erst beim Loslassen, damit Verschieben der Kamera nichts auswählt. */
   const battleTap = e => {
@@ -27441,9 +27906,10 @@ const inRect = (el, e) => {
     });
     bd.addEventListener('pointermove', e => {
       if (!drag || !drag.u) return;
-      const [x, y] = wposB(e);
+      let [x, y] = wposB(e);
       if (!drag.mv && Math.hypot(x - drag.x, y - drag.y) < 1.5) return;
       drag.mv = true;
+      [x, y] = wposB(e, LIFT(e));
       const el = TK.get('p' + drag.u.uid);
       if (el) {
         el.style.transition = 'none';
@@ -27457,7 +27923,7 @@ const inRect = (el, e) => {
       if (!drag) return;
       const d = drag;
       drag = null;
-      const [x, y] = wposB(e);
+      const [x, y] = wposB(e, d.u && d.mv ? LIFT(e) : 0);
       if (d.u && d.mv && !isK(d.u) && inRect($('fbar'), e)) {
         /* vom Feld zurück in den Pool ziehen */
         d.u.pos = null;
@@ -27466,7 +27932,7 @@ const inRect = (el, e) => {
       } else if (d.u && d.mv) {
         S.selE = null;
         S.selS = [];
-        placeAt(d.u, x, y);
+        (S.step === 'deploy' && typeof dpDrop === 'function' ? dpDrop : placeAt)(d.u, x, y);
       } else tapBoard(x, y);
       render();
     });
@@ -29865,11 +30331,13 @@ function cmdBar() {
       `<button class="btn cmd todo" data-a="chsel" data-v="${free[0].id}">${chSVG(free[0].c)}<span><small>Charaktere</small>${free.length} ohne Regiment</span></button>`
     );
   /* schmaler Schirm: Karte zeigt beim Aufstellen nur die eigene Hälfte (mapHalf) – hier umschalten */
-  if (mapHalfOk())
+  /* mit 42-deploy-zoom.js sitzt dieser Umschalter als Knopf in der Karte (bei + − ⟲) */
+  if (mapHalfOk() && typeof dzBind !== 'function')
     b.push(
       `<button class="btn cmd mapb" data-a="mapFull">${ico('b-map')}<span><small>Karte</small>${S.mapFull ? 'nur meine Hälfte' : 'ganz zeigen'}</span></button>`
     );
-  return b.join('') + rsvStrip(res, room);
+  /* mit 42-deploy.js steht die ganze Heerliste unter der Karte – der Reserve-Streifen hier entfällt */
+  return b.join('') + (typeof dpBar === 'function' ? '' : rsvStrip(res, room));
 }
 /* Beim Aufstellen genügt die eigene Hälfte – außer die Karte stellt seitlich auf oder der Gegner wird gezeigt */
 const mapHalfOk = () => S.phase === 'build' && S.step === 'deploy' && !isLat(S.map) && !S.prev,
@@ -29911,7 +30379,8 @@ function rareModal() {
   const ab = T.ab ? `<p class="rab"><b>${T.ab[0]}</b> – ${T.ab[1]}</p>` : '';
   return `<div class="smin rwin"><div class="rsp" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i></div><p class="rkick">✦ Glückwunsch ✦</p><h2>Seltene Einheit!</h2><div class="rtok"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span></div><h3>${T.n}</h3><p class="note">statt ${U[S.rareNew.base] ? U[S.rareNew.base].n : 'der gewöhnlichen Einheit'}${typeof roleTag === 'function' && roleTag(u.t) ? ' · ' + roleTag(u.t) : ''}</p>${typeof sv === 'function' ? `<p>${sv(u, isSingle(u.t) ? 0 : troopsOf(u))}</p>` : ''}${ab}${T.d ? `<p class="note">${T.d}</p>` : ''}<button class="btn pri rok" data-a="rareOk">Ins Heer!</button></div>`;
 }
-function fieldBar() {
+/* noUnits: nur Charaktere und Gegenstände (die Regimenter zeigt dann die Heerliste, 42-deploy.js) */
+function fieldBar(noUnits) {
   const res = bench(),
     on = onboard(),
     chs = allCh(),
@@ -29926,15 +30395,18 @@ function fieldBar() {
       `<button class="fchip it${S.selS.length === 1 && S.selS[0] === i ? ' sel' : ''}" data-a="fitem" data-v="${i}" data-dragi="${i}"><span class="ti">${itemSVG(st)}</span><small>${RELI[st.r].n}</small></button>`,
     sec = (h, body) => `<div class="fsec"><h4>${h}</h4><div class="fl">${body}</div></div>`,
     full = on.length >= cap();
+  const units = noUnits
+    ? ''
+    : sec(
+        `Reserve <span>${res.length}</span>${full ? ' <span class="full">Feld voll</span>' : ''}`,
+        res.length ? res.map(u => ux(u)).join('') : '<span class="none">alle aufgestellt</span>'
+      ) +
+      sec(
+        `Auf dem Feld <span>${on.length}/${cap()}</span>`,
+        on.length ? on.map(u => ux(u, 1)).join('') : '<span class="none">–</span>'
+      );
   return (
-    sec(
-      `Reserve <span>${res.length}</span>${full ? ' <span class="full">Feld voll</span>' : ''}`,
-      res.length ? res.map(u => ux(u)).join('') : '<span class="none">alle aufgestellt</span>'
-    ) +
-    sec(
-      `Auf dem Feld <span>${on.length}/${cap()}</span>`,
-      on.length ? on.map(u => ux(u, 1)).join('') : '<span class="none">–</span>'
-    ) +
+    units +
     sec(
       `Charaktere <span>${chs.length}</span>${chs.some(ch => !chHost(ch)) ? ` <span class="full">${chs.filter(ch => !chHost(ch)).length} ohne Regiment</span>` : ''}`,
       chs.length ? chs.map(cx).join('') : '<span class="none">–</span>'
@@ -30258,7 +30730,8 @@ function routeModal() {
     cards = (S.ropts || [])
       .map(
         i =>
-          `<button class="scard" data-a="route${i}"><span class="sh">${ico('b-map')}<b>${MAPS[i].n}</b></span><span class="sd">${MAPS[i].d || ''}</span><span class="sv">${mapSum(MAPS[i])}</span>${typeof heroRouteTag === 'function' ? heroRouteTag(i) : ''}</button>`
+          /* besonderes Schlachtfeld (33-heroes.js): Karte golden umrahmt */
+          `<button class="scard${S.rspec && S.rspec.i === i ? ' spec' : ''}" data-a="route${i}"><span class="sh">${ico('b-map')}<b>${MAPS[i].n}</b></span><span class="sd">${MAPS[i].d || ''}</span><span class="sv">${mapSum(MAPS[i])}</span>${typeof heroRouteTag === 'function' ? heroRouteTag(i) : ''}</button>`
       )
       .join('');
   return `<div class="smin"><div class="reph"><h2>Nächstes Schlachtfeld</h2><button class="btn sm" data-a="rmap" title="Fenster schließen">✕</button></div><p class="note">${S.msg || ''}</p><div class="scards">${cards}</div><details class="rfoe"><summary>Rangliste – du bist auf Platz ${me}</summary>${rankHTML()}</details></div>`;
@@ -30359,11 +30832,12 @@ function renderStatus() {
   if ($('lbD') && $('lbD').open) $('lb').innerHTML = lbSide();
   $('status').innerHTML = st;
   $('mpB').innerHTML = mpBar();
-  $('fbar').innerHTML = S.phase === 'build' && S.step === 'deploy' ? fieldBar() : '';
+  $('fbar').innerHTML = typeof dpBar === 'function' ? dpBar() : S.phase === 'build' && S.step === 'deploy' ? fieldBar() : '';
   $('cmdb').innerHTML = S.phase === 'build' && S.step === 'deploy' ? cmdBar() : '';
   /* der Server rechnet mit einer Attrappe ohne Elternknoten (mp.js) – dort nichts umschalten */
   const bwrap = $('board').parentElement;
   if (bwrap) bwrap.classList.toggle('half', mapHalf());
+  if (bwrap) bwrap.classList.toggle('spec', !!(S.map && S.map.hsite && S.phase === 'build'));
   $('stratM').innerHTML = S.stratM && S.phase === 'build' && S.step === 'deploy' ? stratModal() : '';
   $('stratM').classList.toggle('on', !!(S.stratM && S.phase === 'build' && S.step === 'deploy'));
   const rn = !!(S.rareNew && S.phase === 'build' && gu(S.rareNew.uid));
@@ -30562,8 +31036,11 @@ function renderDraft(B) {
   if (mt) {
     const M = S.map && MAPS[S.map.i];
     mt.hidden = !M || !B || !(S.picks > 0);
+    /* steht ein besonderes Schlachtfeld an (Ort auf der Karte, 33-heroes.js), ist die Tafel golden umrahmt */
+    const hs = S.map && S.map.hsite && typeof HSITE !== 'undefined' ? HSITE[S.map.hsite.k] : null;
+    mt.classList.toggle('spec', !!hs);
     if (M)
-      mt.innerHTML = `<div class="mapt-h"><b>${esc(M.n)}</b><span>${BION[M.bio || 'gras']}${M.asym ? ' · ungleiche Seiten' : ''}${isLat(S.map) ? ' · Aufstellung seitlich' : ''} · ${WX[S.wx] ? WX[S.wx].n : ''}</span></div><p>${esc(M.d || '')}</p>`;
+      mt.innerHTML = `${hs ? `<span class="hspec">✦ Besonderes Schlachtfeld: <b>${hs.n}</b> – ${hs.w}</span>` : ''}<div class="mapt-h"><b>${esc(M.n)}</b><span>${BION[M.bio || 'gras']}${M.asym ? ' · ungleiche Seiten' : ''}${isLat(S.map) ? ' · Aufstellung seitlich' : ''} · ${WX[S.wx] ? WX[S.wx].n : ''}</span></div><p>${esc(M.d || '')}</p>`;
   }
   /* Lesezeichen aus dem Einheitenbaum: was fehlt noch? Passende Steine im Pack werden markiert */
   const want = new Set(markNeeds().flatMap(x => Object.keys(x.miss)));
@@ -30694,6 +31171,8 @@ function renderTabs(B, op) {
       : B && S.step === 'build' && S.btab === 'ench'
         ? enH
         : grH;
+  /* Bildstreifen und Farben des Reiters (42-tabscene.js) */
+  if (typeof tabScene === 'function') tabScene();
   if ((S.btab === 'off' || S.btab === 'ench' || S.btab === 'gear') && S.step === 'build') op = [];
   /* Filter über der Liste: Bauen / Verschmelzen / Kombinieren – kurze Liste statt langer Seite */
   const OK = { b: /<span>(Bauen|Beschwören)/, v: /<span>Verschmelzen/, k: /<span>Kombinieren/ },
@@ -30907,7 +31386,7 @@ function enchPanel() {
     )
     .join('');
   return (
-    `<h3>Alchemie</h3><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen oder ein Elementar-Charakter.</p><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
+    `<h3>Schmiede und Alchemie</h3><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen oder ein Elementar-Charakter.</p><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
     (el.length || S.alcOut
       ? `<div class="eslots">${slots}</div><div class="cbt">${refOk ? `<button class="btn pri" data-a="alcRefine">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="alcCombine"${cmbOk ? '' : ' disabled'}>${fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}${chips ? `<div class="echips">${chips}</div>` : ''}`
       : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (✦, goldener Ring) etwa einmal je vier bis fünf Drafts.</p>') +
@@ -31037,6 +31516,443 @@ function statBlock(u, compact) {
   return `<div class="sblk${compact ? ' c' : ''}">${rows.join('')}</div>`;
 }
 
+/* Autobattler · Aufstellen mit Überblick (Florens, 1.12.): „Heerliste + Karte“.
+   Vorher: Reserve über der Karte, ausführliche Listen darunter, Tipps an unpassende Stellen wurden abgewiesen –
+   viel Scrollen, viel Probieren. Jetzt:
+     · Die Heerliste direkt unter der Karte zeigt ALLE Regimenter in fester Reihenfolge (nach Rolle), mit Rolle und
+       „steht“. Ihre Höhe füllt genau den Rest des Bildschirms (dpFit) – Karte und Liste ohne Seiten-Scrollen.
+     · Einrasten: Ein Tipp auf die Karte stellt die gewählte Einheit an die NÄCHSTE passende Stelle (dpSnap), statt
+       „passt nicht“ zu melden. Danach ist gleich das nächste Regiment der Reserve gewählt: tipp, tipp, tipp.
+     · Umstellen: stehende Einheit wählen (Karte oder Liste) und neue Stelle tippen. Auf eine andere Einheit ziehen
+       tauscht die Plätze. Ist das Feld voll: Reserve-Einheit wählen, stehende antippen – sie wechseln.
+     · Auswahlzeile: Name, Rolle, Werte der gewählten Einheit und „↩ Reserve“ – ohne nach unten zu scrollen.
+   Zoomen auf der Karte: 42-deploy-zoom.js.
+   Eingehängt in: tapBoard und Zieh-Ende (41-board.js), Ablegen aus der Liste und Aktionen (50-main.js),
+   Zeichnen von #fbar und cmdBar (42-panels.js). Alle Aufrufe dort fragen mit typeof – fehlt dieses Modul, gilt das
+   alte Verhalten. Koordinaten wie überall beim Aufstellen im (bei seitlichen Karten gedrehten) Rahmen. */
+const DP = { fitT: 0 };
+const dpOn = () => S.phase === 'build' && S.step === 'deploy';
+/* feste Reihenfolge der Heerliste: nach Rolle, darin nach Name – eine Einheit steht immer an derselben Stelle */
+const DP_ROLES = ['line', 'pike', 'cav', 'mon', 'skir', 'shoot', 'siege'];
+function dpOrder() {
+  const k = u => {
+    const i = DP_ROLES.indexOf(roleOf(u));
+    return i < 0 ? 99 : i;
+  };
+  return S.units.filter(u => !isK(u)).sort((a, b) => k(a) - k(b) || U[a.t].n.localeCompare(U[b.t].n) || a.uid - b.uid);
+}
+const dpOne = () => (S.selU.length === 1 && !S.selS.length && !S.selC ? gu(S.selU[0]) : null);
+const dpFull = () => onboard().length >= cap();
+
+/* ---------- Passen und Einrasten (im Rahmen aufrufen) ---------- */
+/* dieselben Bedingungen wie placeAt (41-board.js); skip = Einheiten, die beim Abstand nicht zählen (Tausch) */
+function dpFits(u, x, y, skip) {
+  const P = U[u.t],
+    F = uForm(u);
+  if (x < F.w / 2 || x > GW - F.w / 2) return false;
+  if (y < zoneY(u.t) + F.d / 2 || y > GH - 0.3 - F.d / 2) return false;
+  if (!spotRect(baked(S.map), P.cls, x, y, F.w, F.d)) return false;
+  return !fielded().some(
+    o =>
+      o !== u &&
+      !(skip && skip.includes(o)) &&
+      rectHit({ x, y, w: F.w, d: F.d }, { x: o.pos.x, y: o.pos.y, ...uForm(o) }, 0.2)
+  );
+}
+/* nächste passende Stelle zu (x, y): erst in den eigenen Streifen holen, dann in Ringen nach außen suchen */
+function dpSnap(u, x, y, skip) {
+  const F = uForm(u),
+    cl = (px, py) => [
+      Math.max(F.w / 2, Math.min(GW - F.w / 2, px)),
+      Math.max(zoneY(u.t) + F.d / 2, Math.min(GH - 0.3 - F.d / 2, py))
+    ];
+  [x, y] = cl(x, y);
+  if (dpFits(u, x, y, skip)) return [x, y];
+  for (let r = 1; r <= 36; r++) {
+    const n = Math.max(8, Math.round(r * 3));
+    for (let i = 0; i < n; i++) {
+      /* Start schräg nach hinten: lieber hinter die Wunschstelle als davor */
+      const a = (i / n) * Math.PI * 2 + Math.PI / 2,
+        [px, py] = cl(x + Math.cos(a) * r, y + Math.sin(a) * r);
+      if (dpFits(u, px, py, skip)) return [px, py];
+    }
+  }
+  return null;
+}
+const dpSet = (u, p) => (u.pos = { x: +p[0].toFixed(1), y: +p[1].toFixed(1) });
+
+/* ---------- Aufstellen, Umstellen, Tauschen (im Rahmen aufrufen) ---------- */
+function dpPut(u, x, y) {
+  if (isK(u)) {
+    S.msg = 'Das Lager steht fest – es gehört zur Landschaft.';
+    return false;
+  }
+  const was = !!u.pos;
+  if (!was && dpFull()) {
+    S.msg = `Feld voll (${cap()}/${cap()}) – tippe eine stehende Einheit an, um sie auszutauschen.`;
+    return false;
+  }
+  const p = dpSnap(u, x, y);
+  if (!p) {
+    S.msg = `Für ${U[u.t].n} ist im Streifen kein Platz mehr frei.`;
+    return false;
+  }
+  dpSet(u, p);
+  S.msg = '';
+  S.selU = [];
+  if (!was) {
+    /* gleich das nächste Regiment der Reserve wählen, solange Plätze frei sind */
+    const nx = dpFull() ? null : dpOrder().find(o => !o.pos);
+    if (nx) {
+      S.selU = [nx.uid];
+      S.msg = `Weiter mit ${uname(nx.t, nx.el)} – tippe auf die Karte.`;
+    }
+  }
+  return true;
+}
+/* a (Reserve) übernimmt den Platz von b (steht); b geht in die Reserve */
+function dpSwapIn(a, b) {
+  const old = b.pos;
+  b.pos = null;
+  const p = dpSnap(a, old.x, old.y);
+  if (!p) {
+    b.pos = old;
+    S.msg = `${U[a.t].n} passt dort nicht hin.`;
+    return;
+  }
+  dpSet(a, p);
+  S.selU = [];
+  S.msg = `${U[a.t].n} steht, ${U[b.t].n} ist zurück in der Reserve.`;
+}
+/* zwei stehende Einheiten tauschen die Plätze (jede rastet beim Platz der anderen ein) */
+function dpSwap(a, b) {
+  const pa = a.pos,
+    pb = b.pos,
+    na = dpSnap(a, pb.x, pb.y, [b]);
+  if (na) {
+    dpSet(a, na);
+    const nb = dpSnap(b, pa.x, pa.y);
+    if (nb) {
+      dpSet(b, nb);
+      S.selU = [];
+      S.msg = `${U[a.t].n} und ${U[b.t].n} haben die Plätze getauscht.`;
+      return;
+    }
+  }
+  a.pos = pa;
+  b.pos = pb;
+  S.msg = 'Tausch passt nicht – die beiden brauchen zu verschieden viel Platz.';
+}
+
+/* ---------- Einstiege aus 41-board.js und 50-main.js ---------- */
+/* Tipp auf freien Boden (tapBoard, schon im Rahmen) */
+function dpGround(x, y) {
+  const u = dpOne();
+  if (!u) {
+    S.msg = S.selC
+      ? 'Tippe das Regiment an, dem sich der Charakter anschließen soll.'
+      : bench().length && !dpFull()
+        ? 'Wähle unten eine Einheit – dann tippe auf die Karte.'
+        : 'Wähle zuerst eine Einheit (auf der Karte oder unten in der Liste).';
+    return;
+  }
+  dpPut(u, x, y);
+}
+/* Tipp auf eine stehende Einheit (tapBoard): true = hier erledigt, sonst übernimmt tapUnit wie bisher */
+function dpUnitTap(o) {
+  const a = dpOne();
+  if (a && a !== o && !a.pos && !isK(o) && dpFull()) {
+    dpSwapIn(a, o);
+    return true;
+  }
+  return false;
+}
+/* Ende eines Ziehens auf der Karte (vom Feld oder aus der Liste); Koordinaten wie bei placeAt */
+function dpDrop(u, x, y) {
+  if (latBuild()) return withFrame(S.map, () => dpDrop(u, x, y));
+  if (!u) return;
+  const o = fielded().find(v => v !== u && !isK(v) && hitU(v, x, y));
+  if (o && u.pos) return dpSwap(u, o);
+  if (o && dpFull()) return dpSwapIn(u, o);
+  dpPut(u, x, y);
+  /* gezogen heißt: der Spieler führt selbst – keine automatische Weiterwahl */
+  if (u.pos) S.selU = [];
+}
+/* Aktionen der Heerliste (unten bei ACT angemeldet, siehe 50-main.js) */
+const DPA = {
+  /* Marke in der Heerliste angetippt */
+  dpu: v => {
+    const u = gu(+v);
+    if (!u) return;
+    /* Feld voll und eine Reserve-Einheit gewählt: die angetippte stehende Einheit wird ausgetauscht */
+    if (u.pos && (latBuild() ? withFrame(S.map, () => dpUnitTap(u)) : dpUnitTap(u))) return;
+    tapUnit(+v);
+    /* die Kopfzeile zeigt jetzt die Werte der Einheit; eine Meldung nur, wenn es etwas zu wissen gibt */
+    S.msg =
+      S.selU.length === 1 && S.selU[0] === u.uid && !S.selC && !u.pos && dpFull()
+        ? 'Feld voll – tippe eine stehende Einheit an, um sie auszutauschen.'
+        : S.selC || S.selS.length
+          ? S.msg
+          : '';
+  },
+  /* gewählte Einheit zurück in die Reserve */
+  dpBack: () => {
+    const u = dpOne();
+    if (!u || !u.pos || isK(u)) return;
+    u.pos = null;
+    S.selU = [];
+    S.msg = `${U[u.t].n} zurück in die Reserve.`;
+  },
+  dpNone: () => {
+    S.selU = [];
+    S.msg = '';
+  }
+};
+
+/* ---------- Heerliste (#fbar) ---------- */
+function dpChipHTML(u) {
+  return `<button class="rsvc dpc${u.pos ? ' on' : ''}${S.selU.includes(u.uid) ? ' sel' : ''}" data-a="dpu" data-v="${u.uid}" data-drag="${u.uid}" title="${uname(u.t, u.el)} · ${RL[ROLE[u.t]] ? RL[ROLE[u.t]].n : ''}"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><i class="dpr">${rtypSVG(roleOf(u))}</i>${u.pos ? '<i class="dpk">✓</i>' : ''}${u.ch ? '<i class="dph" title="mit Charakter">♛</i>' : ''}<small>${uname(u.t, u.el)}</small></button>`;
+}
+/* Kopf der Heerliste, immer zwei Zeilen hoch (sonst springt die Liste beim Auswählen):
+   ohne Auswahl Feldbelegung und Hinweis; mit Auswahl Name, Rolle, Knöpfe und darunter Werte bzw. Meldung */
+function dpHead() {
+  const on = onboard().length,
+    u = dpOne(),
+    cnt = `<b class="dpn${on < cap() && bench().length ? ' todo' : ''}">Feld ${on}/${cap()}</b>`;
+  if (u && !isK(u)) {
+    const s = stats(u),
+      T = U[u.t],
+      rng = T.rng || T.line,
+      vals = [
+        isSingle(u.t) ? '' : `${troopsOf(u)} Mann`,
+        `LP ${s.hp}`,
+        `Angr. ${s.atk}`,
+        `Rüst. ${s.arm}`,
+        T.spd ? `Tempo ${String(T.spd).replace('.', ',')}` : '',
+        rng ? `Reichw. ${rng * 10}` : ''
+      ]
+        .filter(Boolean)
+        .join(' · ');
+    return `<div class="dphd sel"><div class="dp1">${cnt}<span class="dps"><b>${uname(u.t, u.el)}${u.s > 1 ? ' ' + '★'.repeat(u.s) : ''}</b>${typeof roleTag === 'function' ? roleTag(u.t) : ''}</span><span class="dpb">${u.pos ? '<button class="btn sm" data-a="dpBack">↩ Reserve</button>' : ''}<button class="btn sm" data-a="dpNone" aria-label="Auswahl aufheben">✕</button></span></div><p class="dpm${S.msg ? ' msg' : ''}">${S.msg || vals}</p></div>`;
+  }
+  const hint =
+    S.msg ||
+    (bench().length && on < cap()
+      ? 'Einheit wählen, dann auf die Karte tippen – sie rückt an die nächste passende Stelle.'
+      : 'Einheit antippen und neue Stelle tippen. Aufeinander ziehen tauscht die Plätze.');
+  return `<div class="dphd"><div class="dp1">${cnt}<p class="dpm${S.msg ? ' msg' : ''}">${hint}</p></div></div>`;
+}
+/* Inhalt von #fbar: beim Aufstellen Heerliste, darunter Charaktere und Gegenstände wie bisher (fieldBar ohne Einheiten) */
+function dpBar() {
+  if (typeof dzSync === 'function') dzSync();
+  if (!dpOn()) return '';
+  const L = dpOrder();
+  if (typeof requestAnimationFrame === 'function' && typeof cancelAnimationFrame === 'function') {
+    cancelAnimationFrame(DP.fitT);
+    DP.fitT = requestAnimationFrame(dpFit);
+  }
+  return `<div class="dp">${dpHead()}<div class="rsvl dpl" id="dpl">${L.length ? L.map(dpChipHTML).join('') : '<span class="none">Noch keine Einheiten – erst im Schritt „Bauen“ welche bauen.</span>'}</div></div>${fieldBar(true)}`;
+}
+/* Höhe der Heerliste: genau der Rest des Bildschirms über der Fußleiste – Karte und Liste passen auf einen Blick.
+   Nur auf schmalen Schirmen und nur, wenn die Seite nicht verschoben ist (sonst springt die Liste beim Scrollen). */
+function dpFit() {
+  const el = typeof document !== 'undefined' && document.getElementById && document.getElementById('dpl');
+  if (!el || !el.getBoundingClientRect) return;
+  const nb = document.getElementById('navb'),
+    nav = nb && nb.offsetHeight ? nb.offsetHeight : 0,
+    top = el.getBoundingClientRect().top + (window.scrollY || 0),
+    room = window.innerHeight - top - nav - 2;
+  if (window.innerWidth > 600) {
+    el.style.maxHeight = '';
+    return;
+  }
+  /* nur ganze Reihen zeigen (mindestens eine): eine halb abgeschnittene Reihe sieht nach Fehler aus */
+  const c = el.firstElementChild,
+    row = c && c.offsetHeight ? c.offsetHeight + 4 : 60,
+    n = Math.max(1, Math.floor((room + 2) / row));
+  el.style.maxHeight = n * row + 2 + 'px';
+}
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => dpOn() && dpFit());
+if (typeof regAct === 'function') regAct(DPA);
+
+/* Autobattler · Zoomen beim Aufstellen (Florens, 1.12.).
+   Die Schlacht-Kamera (37-gfx-cam.js) braucht die Grafik-Engine und laufende Kampfbilder; beim Aufstellen ist die
+   Karte ein Standbild. Darum hier der einfache Weg: Spielfeld, Feldzeichen und Effekte (#board, #layer, #fx) werden
+   gemeinsam per CSS vergrößert und verschoben. Alle Tipp- und Zieh-Rechnungen messen das Spielfeld am Bildschirm
+   (getBoundingClientRect) und stimmen deshalb ohne Änderung weiter.
+   Bedienung: zwei Finger oder Mausrad zoomen (1× bis 3×) um die Stelle unter den Fingern; gezoomt verschiebt ein
+   Finger auf freiem Boden die Karte (auf einer Einheit zieht er wie immer die Einheit); Knöpfe + − ⟲ in der Karte.
+   Die Zuhörer sitzen in der Fangphase am Rahmen (.bwrap), also vor denen des Spielfelds (41-board.js): Zoomen und
+   Verschieben verschlucken ihre Ereignisse, damit dabei nichts aufgestellt wird. */
+const DZ = { s: 1, x: 0, y: 0, max: 3, P: new Map(), pinch: null, pan: null, ate: false, ui: null, bw: null };
+const dzOn = () => typeof S !== 'undefined' && S && S.phase === 'build' && S.step === 'deploy';
+/* Zustand in die Grenzen bringen und anwenden; die Karte füllt den Rahmen immer ganz */
+function dzApply() {
+  const bw = DZ.bw;
+  if (!bw) return;
+  const W = bw.clientWidth,
+    H = bw.clientHeight;
+  DZ.s = Math.max(1, Math.min(DZ.max, DZ.s));
+  DZ.x = Math.min(0, Math.max(W - W * DZ.s, DZ.x));
+  DZ.y = Math.min(0, Math.max(H - H * DZ.s, DZ.y));
+  const z = DZ.s > 1.001 && dzOn();
+  bw.classList.toggle('dz', z);
+  bw.style.setProperty('--dzs', z ? DZ.s.toFixed(4) : '1');
+  bw.style.setProperty('--dzx', (z ? DZ.x : 0).toFixed(1) + 'px');
+  bw.style.setProperty('--dzy', (z ? DZ.y : 0).toFixed(1) + 'px');
+  if (DZ.ui) {
+    DZ.ui.hidden = !dzOn();
+    DZ.ui.querySelector('[data-dz="out"]').disabled = DZ.ui.querySelector('[data-dz="reset"]').disabled = !z;
+    DZ.ui.querySelector('[data-dz="in"]').disabled = DZ.s >= DZ.max - 0.001;
+    const mb = DZ.ui.querySelector('[data-dz="map"]'),
+      half = typeof mapHalfOk === 'function' && mapHalfOk();
+    mb.hidden = !half;
+    if (half) mb.innerHTML = `${ico('b-map')}<small>${S.mapFull ? '½' : 'ganz'}</small>`;
+  }
+}
+/* um den Faktor f zoomen; (px, py) = fester Punkt in Bildpunkten des Rahmens */
+function dzZoomAt(f, px, py) {
+  const s0 = DZ.s,
+    s1 = Math.max(1, Math.min(DZ.max, s0 * f));
+  DZ.x = px - ((px - DZ.x) / s0) * s1;
+  DZ.y = py - ((py - DZ.y) / s0) * s1;
+  DZ.s = s1;
+  dzApply();
+}
+function dzReset() {
+  DZ.s = 1;
+  DZ.x = DZ.y = 0;
+  dzApply();
+}
+/* bei jedem Neuzeichnen (aus dpBar, 42-deploy.js): außerhalb des Aufstellens zurück auf die ganze Karte */
+function dzSync() {
+  if (!DZ.bw) return;
+  if (!dzOn() && DZ.s !== 1) dzReset();
+  else dzApply();
+}
+/* liegt unter dem Punkt eine eigene Einheit? (dann zieht der Finger die Einheit, nicht die Karte) */
+function dzOnUnit(e) {
+  const bd = document.getElementById('board'),
+    b = bd.getBoundingClientRect(),
+    [x, y] = latIn(((e.clientX - b.left) / b.width) * GWD, ((e.clientY - b.top) / b.height) * GHD);
+  return fielded().some(o => !isK(o) && hitU(o, x, y));
+}
+function dzBind() {
+  const bd = document.getElementById('board'),
+    bw = bd && bd.parentElement;
+  if (!bw || !bw.addEventListener || DZ.bw) return;
+  DZ.bw = bw;
+  const ui = document.createElement('div');
+  ui.className = 'dzui';
+  ui.hidden = true;
+  ui.innerHTML =
+    '<button type="button" data-dz="in" aria-label="Hineinzoomen">+</button><button type="button" data-dz="out" aria-label="Herauszoomen">−</button><button type="button" data-dz="reset" aria-label="Zoom zurücksetzen">⟲</button><button type="button" data-dz="map" aria-label="Ganze Karte oder nur die eigene Hälfte zeigen"></button>';
+  bw.appendChild(ui);
+  DZ.ui = ui;
+  const mid = () => [bw.clientWidth / 2, bw.clientHeight * (bw.classList.contains('half') ? 0.7 : 0.5)],
+    loc = e => {
+      const r = bw.getBoundingClientRect();
+      return [e.clientX - r.left - bw.clientLeft, e.clientY - r.top - bw.clientTop];
+    },
+    eat = e => {
+      e.stopPropagation();
+      if (e.cancelable) e.preventDefault();
+    };
+  /* Knöpfe: eigene Zuhörer, damit ein Tipp darauf nie als Tipp auf die Karte zählt */
+  ['pointerdown', 'pointerup', 'click'].forEach(ev =>
+    ui.addEventListener(ev, e => {
+      e.stopPropagation();
+      if (ev !== 'click') return;
+      const bt = e.target.closest && e.target.closest('[data-dz]'),
+        k = bt && bt.dataset.dz;
+      if (k === 'in') dzZoomAt(1.5, ...mid());
+      if (k === 'out') dzZoomAt(1 / 1.5, ...mid());
+      if (k === 'reset') dzReset();
+      if (k === 'map') {
+        /* schmaler Schirm: nur die eigene Hälfte oder die ganze Karte (mapHalf in 42-panels.js) */
+        S.mapFull = !S.mapFull;
+        dzReset();
+        render();
+      }
+    })
+  );
+  bw.addEventListener(
+    'wheel',
+    e => {
+      if (!dzOn()) return;
+      e.preventDefault();
+      dzZoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, ...loc(e));
+    },
+    { passive: false }
+  );
+  bw.addEventListener(
+    'pointerdown',
+    e => {
+      if (!dzOn() || ui.contains(e.target)) return;
+      DZ.P.set(e.pointerId, loc(e));
+      if (DZ.P.size === 2) {
+        /* zweiter Finger: ab jetzt wird gezoomt – ein begonnenes Ziehen der Einheit ist damit abgebrochen */
+        const [a, b] = [...DZ.P.values()];
+        DZ.pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, s: DZ.s };
+        DZ.pan = null;
+        DZ.ate = true;
+        eat(e);
+      } else if (DZ.P.size === 1) {
+        DZ.ate = false;
+        DZ.pan = DZ.s > 1.001 && !dzOnUnit(e) ? { p: loc(e), x: DZ.x, y: DZ.y, mv: false } : null;
+      }
+    },
+    true
+  );
+  bw.addEventListener(
+    'pointermove',
+    e => {
+      if (!DZ.P.has(e.pointerId)) return;
+      DZ.P.set(e.pointerId, loc(e));
+      if (DZ.pinch && DZ.P.size >= 2) {
+        const [a, b] = [...DZ.P.values()],
+          d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+        dzZoomAt((DZ.pinch.s * (d / DZ.pinch.d)) / DZ.s, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+        eat(e);
+      } else if (DZ.pan) {
+        const p = loc(e);
+        if (!DZ.pan.mv && Math.hypot(p[0] - DZ.pan.p[0], p[1] - DZ.pan.p[1]) < 7) return;
+        DZ.pan.mv = DZ.ate = true;
+        DZ.x = DZ.pan.x + p[0] - DZ.pan.p[0];
+        DZ.y = DZ.pan.y + p[1] - DZ.pan.p[1];
+        dzApply();
+        eat(e);
+      } else if (DZ.ate) eat(e);
+    },
+    true
+  );
+  const up = e => {
+    if (!DZ.P.has(e.pointerId)) return;
+    DZ.P.delete(e.pointerId);
+    if (DZ.P.size < 2) DZ.pinch = null;
+    if (!DZ.P.size) DZ.pan = null;
+    if (DZ.ate) {
+      /* gezoomt oder verschoben: das Loslassen ist kein Tipp. Ein angefangenes Ziehen einer Einheit neu zeichnen. */
+      eat(e);
+      if (!DZ.P.size && typeof render === 'function') render();
+    }
+  };
+  bw.addEventListener('pointerup', up, true);
+  bw.addEventListener('pointercancel', up, true);
+  dzApply();
+}
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  const go = () => {
+    try {
+      dzBind();
+    } catch (e) {
+      /* ohne Zoom weiter (Test-Attrappe) */
+    }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
+  else go();
+}
+
 /* Autobattler · Regeln: alle Regeln an einer Stelle, aus den Spieldaten erzeugt (bleiben so automatisch aktuell) */
 /* Güte eines Steins (1–9) → was sie in einer gebauten Einheit bewirkt. Einheiten-Güte = Güte A + Güte B − 2. */
 const qFx = q =>
@@ -31102,7 +32018,7 @@ function rulesHTML() {
         `<b>Einheitenbaum</b> (Knopf im Draft und beim Bauen, sonst im Menü): Zwei verschiedene Einheiten einer Stufe ergeben eine der nächsten Stufe. Eine Einheit antippen hebt ihre Linie hervor und zeigt Werte, Herkunft und was daraus wird. Unter jeder Einheit stehen die nötigen Steine: gefüllt = im Lager, hohl = fehlt, umrandet = steckt schon in einem Regiment.`,
         `<b>Lesezeichen:</b> Mit 🔖 merkst du dir eine Einheit. Im Draft und beim Bauen steht dann, was noch fehlt und was als Nächstes zu bauen ist; passende Steine im Pack und passende Bau-Optionen sind markiert. Im Baum: gestrichelt = zu bauen, gold = jetzt baubar, grün = im Heer. Steht die Einheit schon im Heer, gilt das Lesezeichen einem weiteren Regiment.`,
         `<b>Bauen:</b> Eine Option unter „Jetzt möglich“ antippen baut sofort. In der Armee zwei Einheiten antippen: verschmelzen (gleiche) oder kombinieren (verschiedene). Gegenstände kommen im Reiter „Ausrüsten“ auf den passenden Platz (ziehen oder erst Gegenstand, dann Platz antippen).`,
-        `<b>Aufstellen:</b> Regiment antippen, dann eine Stelle im hellen Aufstellungsstreifen antippen – oder hineinziehen (am Handy kurz halten). Vom Feld zurück in die Reserve ziehen holt es vom Feld. ▌ = steht auf dem Feld.`,
+        `<b>Aufstellen:</b> Unter der Karte steht die Heerliste mit allen Regimentern (nach Rolle geordnet, ✓ = steht auf dem Feld). Regiment antippen, dann auf die Karte tippen: Es rückt an die nächste passende Stelle im hellen Aufstellungsstreifen, und das nächste Regiment der Reserve ist gleich gewählt. Ziehen geht auch (am Handy in der Liste kurz halten). Umstellen: Regiment antippen und neue Stelle tippen; zwei aufeinander gezogen tauschen die Plätze. Ist das Feld voll, wechselt ein gewähltes Reserve-Regiment mit dem angetippten auf dem Feld. „↩ Reserve“ holt das gewählte Regiment vom Feld. Zoomen: zwei Finger, Mausrad oder die Knöpfe + − ⟲ in der Karte; gezoomt verschiebt ein Finger auf freiem Boden den Ausschnitt.`,
         `<b>Seitliche Aufstellung:</b> Bei etwa jeder dritten Schlacht liegt dein Streifen links und der des Gegners rechts. Das Gelände bleibt gleich, deine Regimenter rücken dann nach rechts vor. Die Kartenzeile zeigt „Aufstellung seitlich“.`,
         `<b>Strategie:</b> Nur mit General (Charaktere beim Bauen anwerben). Ohne ihn handelt jedes Regiment selbst, später und nur für sich; ohne gewählte Strategie kämpft der General in Schlachtreihe.`
       ])
@@ -31250,7 +32166,7 @@ function rulesHTML() {
       'befehle',
       'Aufstellen und Strategie',
       ul([
-        `Aufstellen im hellen Streifen vor deinem Lager: Regiment antippen und Stelle antippen oder hinziehen. Charaktere und Gegenstände unter der Karte auf ein Regiment ziehen (ein Gegenstand kommt auf seinen Platz).`,
+        `Aufstellen im hellen Streifen vor deinem Lager: Regiment in der Heerliste antippen und auf die Karte tippen (es rastet an der nächsten passenden Stelle ein) oder hinziehen. Charaktere und Gegenstände unter der Karte auf ein Regiment ziehen (ein Gegenstand kommt auf seinen Platz).`,
         `<b>Aufklärer</b> (steht auf der Einheitenkarte – vor allem leichte Reiterei) dürfen ${SCOUT_Y} Schritt weiter vorn stehen, im Vorfeld bis zur gepunkteten Linie „Aufklärer“. So besetzen sie früh einen Hügel, Wald oder eine Furt.`,
         `<b>Formationen</b> stehen fest im Profil jeder Einheit: ${Object.keys(FM).map(k => `<b>${FM[k].n}</b> – ${FM[k].d}`).join(' ')}`,
         `<b>Schlachtplan:</b> Steht dein General auf dem Feld, wählst du eine Strategie. Das Fenster <b>empfiehlt</b> bis zu drei, die zu deinen aufgestellten Regimentern passen, und sagt warum; unpassende sind ausgegraut mit dem, was fehlt. Die Karte zeigt den Plan: Pfeil = Angriff, Bogen = Flanke, Balken = halten, kurzer Pfeil = langsam nach, gestrichelt = schießen – dazu die Aufgabe unter jedem Regiment.`,
@@ -32361,67 +33277,582 @@ function mpBoot() {
   }
 }
 
-/* Autobattler · Hintergrund des Startbildschirms: bewusst schlicht (Florens, 1.12.) – ruhiger Abendhimmel,
-   ein paar Sterne, zwei Bergketten als Schattenriss. Selbst gezeichnet (keine Bilddateien), steht still:
-   keine Animation, keine Banner, Burg, Feuer oder Funken. Gezeichnet wird einmal und bei geänderter Fenstergröße. */
-const SBG = { cv: null, on: false };
-function sbgRnd(seed) {
-  let s = seed;
-  return () => ((s = (s * 16807) % 2147483647) / 2147483647);
-}
-/* Bergkette als gefüllte Zackenlinie (fest je Saat) */
-function sbgRidge(g, W, H, base, amp, seed, step, fill) {
-  const R = sbgRnd(seed);
-  let y = base;
-  g.fillStyle = fill;
-  g.beginPath();
-  g.moveTo(-40, H);
-  for (let x = -40; x <= W + 40; x += step) {
-    y += (R() - 0.5) * amp;
-    y = Math.max(base - amp * 1.6, Math.min(base + amp * 0.6, y));
-    g.lineTo(x, y);
+/* Autobattler · Burgleben in den Menüs (Florens, 1.12.): die Menüs sollen wie die Schlachtkarten leben – dezent.
+   Ein Zeichen-Takt für drei Ebenen, alle grob gepixelt (kleine Leinwand, per CSS vergrößert) wie die Oberfläche:
+     1. Startbildschirme   – Burg in der Dämmerung (gezeichnet in 47-start-bg.js, hier nur angemeldet)
+     2. Übersicht / Lobby   – Burgsaal: Mauerwerk, zwei Wandfackeln, ab und zu Fledermaus, Spinne, Maus (#burgBg)
+     3. Fenster             – Feuerschalen auf dem Fensterrahmen, ab und zu ein Rabe oder eine Maus (#burgFx)
+   Erweitern: neue Ebene mit burgLayer({...}) anmelden; neue Kleinigkeit = ein Eintrag in der Liste `ev` der Ebene
+   ({ dur: Sekunden, draw(g, W, H, p, s) } – p läuft von 0 bis 1, s ist ein freier Merker je Auftritt).
+   Dezent heißt: Fackeln und Banner laufen ständig, alle 10–20 Sekunden passiert eine Kleinigkeit.
+   Wer im System „Bewegung reduzieren“ eingestellt hat, bekommt ein Standbild. */
+const BURG = { layers: [], run: false, last: 0, t: 0, calm: false, seed: 1 };
+const BURG_FPS = 14,
+  BURG_GAP = [10, 20]; /* Sekunden zwischen zwei Kleinigkeiten */
+
+/* ---------- Werkzeug: Pixel, Sprites, Zufall ---------- */
+const bpx = (g, x, y, w, h, c) => {
+  g.fillStyle = c;
+  g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+};
+/* Sprite aus Textzeilen; pal ordnet Zeichen Farben zu, '.' bleibt leer; flip spiegelt waagerecht */
+function bspr(g, rows, x, y, pal, flip) {
+  x = Math.round(x);
+  y = Math.round(y);
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r];
+    for (let c = 0; c < row.length; c++) {
+      const col = pal[row[c]];
+      if (!col) continue;
+      g.fillStyle = col;
+      g.fillRect(x + (flip ? row.length - 1 - c : c), y + r, 1, 1);
+    }
   }
-  g.lineTo(W + 40, H);
-  g.closePath();
-  g.fill();
 }
-function sbgDraw() {
-  const cv = SBG.cv;
-  if (!cv || !cv.isConnected) return sbgStop();
-  const dpr = Math.min(2, window.devicePixelRatio || 1),
-    W = cv.clientWidth,
-    H = cv.clientHeight;
-  if (!W || !H) return;
-  cv.width = Math.round(W * dpr);
-  cv.height = Math.round(H * dpr);
-  const g = cv.getContext('2d');
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  /* Himmel: von Nachtblau oben zu einem schmalen warmen Streifen am Horizont */
-  let gr = g.createLinearGradient(0, 0, 0, H);
-  gr.addColorStop(0, '#0e1220');
-  gr.addColorStop(0.5, '#1c1f33');
-  gr.addColorStop(0.7, '#3a2a36');
-  gr.addColorStop(0.8, '#6e4030');
+/* fester Zufall je Stelle (Mauersteine, Sterne): gleiche Eingabe, gleiche Zahl 0..1 */
+const bhash = (a, b) => {
+  let h = (a * 374761393 + b * 668265263) ^ 0x5bd1e995;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+};
+const brand = () => ((BURG.seed = (BURG.seed * 16807) % 2147483647) / 2147483647);
+/* warmer Lichtschein (Fackel); a = Stärke 0..1 */
+function bglow(g, x, y, r, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(255,170,70,${0.55 * a})`);
+  gr.addColorStop(0.4, `rgba(230,110,40,${0.22 * a})`);
+  gr.addColorStop(1, 'rgba(200,80,30,0)');
   g.fillStyle = gr;
-  g.fillRect(0, 0, W, H);
-  /* wenige ruhige Sterne im oberen Teil */
-  const R = sbgRnd(7);
-  for (let i = 0, n = Math.round((W * H) / 9000); i < n; i++) {
-    g.globalAlpha = 0.25 + R() * 0.45;
-    g.fillStyle = '#e8e2d0';
-    g.fillRect(R() * W, R() * H * 0.55, 1.5, 1.5);
+  g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+/* Flamme, 3 Pixel breit, flackert mit der Zeit; (x, y) = Fuß der Flamme */
+function bflame(g, x, y, t, k) {
+  const f = Math.floor(t * 9 + k * 3) % 4,
+    h = [4, 5, 3, 5][f],
+    lean = [0, 1, 0, -1][f];
+  bpx(g, x - 1, y - 2, 3, 2, '#f08a2c');
+  bpx(g, x - 1 + (lean > 0 ? 1 : 0), y - h + 1, 2, h - 2, '#f08a2c');
+  bpx(g, x + lean, y - h, 1, 2, '#b8431c');
+  bpx(g, x, y - 2, 1, 2, '#ffe08a');
+}
+const BSPR = {
+  /* Rabe im Flug, zwei Flügelschläge */
+  rav: [
+    ['x.....x', '.x...x.', '..xxx..', '...x...'],
+    ['.......', '..xxx..', '.xxxxx.', 'x..x..x']
+  ],
+  /* Rabe sitzt (Blick nach rechts), zweites Bild: Kopf gedreht */
+  sit: [
+    ['..xx..', '..xxo.', '.xxx..', 'xxxx..', '.xxx..', '..l.l.'],
+    ['..xx..', '.oxx..', '.xxx..', 'xxxx..', '.xxx..', '..l.l.']
+  ],
+  bat: [
+    ['x...x', 'xxxxx', '.x.x.'],
+    ['.....', '.xxx.', 'x.x.x']
+  ],
+  mouse: [
+    ['..xx.', 'xxxxo', 't.l.l'],
+    ['..xx.', 'xxxxo', 't..l.']
+  ],
+  spider: ['x.x', 'xxx', 'x.x']
+};
+const BPAL = { x: '#0b0a10', o: '#d9a441', l: '#3a3340', t: '#55495a' };
+
+/* ---------- Ebenen und Takt ---------- */
+/* L: { cv(): Leinwand oder null (null = gerade nicht sichtbar), px: Pixelgröße oder Funktion(cssBreite),
+        draw(g, W, H, t), ev: [Kleinigkeiten], clear: true = vor jedem Bild leeren } */
+function burgLayer(L) {
+  L.cur = null;
+  L.next = 0;
+  BURG.layers.push(L);
+  return L;
+}
+function burgSize(L, cv) {
+  const cw = cv.clientWidth,
+    ch = cv.clientHeight;
+  if (!cw || !ch) return false;
+  const px = typeof L.px === 'function' ? L.px(cw) : L.px || 3,
+    W = Math.max(40, Math.round(cw / px)),
+    H = Math.max(12, Math.round(ch / px)); /* auch schmale Bildstreifen (42-tabscene.js) */
+  if (cv.width !== W || cv.height !== H) {
+    cv.width = W;
+    cv.height = H;
   }
-  g.globalAlpha = 1;
-  /* zwei Bergketten, die vordere geht in den dunklen Boden über */
-  sbgRidge(g, W, H, H * 0.74, H * 0.05, 11, 46, '#231d2c');
-  sbgRidge(g, W, H, H * 0.84, H * 0.035, 23, 34, '#14121a');
-  /* Rand abdunkeln, damit Titel und Menü lesbar bleiben */
-  gr = g.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.2, W / 2, H * 0.5, Math.max(W, H) * 0.75);
+  L.pxNow = cw / W;
+  return true;
+}
+/* Kleinigkeiten einer Ebene: höchstens eine zugleich, dazwischen 10–20 s Ruhe */
+function burgEvents(L, g, W, H, t) {
+  if (!L.ev || !L.ev.length || BURG.calm) return;
+  if (!L.next) L.next = t + 3 + brand() * 5;
+  if (!L.cur && t >= L.next) {
+    const pool = L.ev.filter(e => !e.ok || e.ok(W, H, L));
+    if (pool.length) L.cur = { e: pool[Math.floor(brand() * pool.length)], t0: t, s: {} };
+    else L.next = t + 4;
+  }
+  if (L.cur) {
+    const p = (t - L.cur.t0) / L.cur.e.dur;
+    if (p >= 1) {
+      L.cur = null;
+      L.next = t + BURG_GAP[0] + brand() * (BURG_GAP[1] - BURG_GAP[0]);
+    } else L.cur.e.draw(g, W, H, p, L.cur.s, L);
+  }
+}
+function burgFrame(now) {
+  if (!BURG.run) return;
+  let any = false;
+  const due = now - BURG.last >= 1000 / BURG_FPS;
+  for (const L of BURG.layers) {
+    const cv = L.cv();
+    if (!cv) {
+      L.cur = null;
+      continue;
+    }
+    any = true;
+    if (!due || !burgSize(L, cv)) continue;
+    const g = cv.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    if (L.clear) g.clearRect(0, 0, cv.width, cv.height);
+    L.draw(g, cv.width, cv.height, BURG.t, L);
+    burgEvents(L, g, cv.width, cv.height, BURG.t);
+    if (L.after) L.after(g, cv.width, cv.height, BURG.t, L);
+  }
+  if (due) {
+    if (!BURG.calm) BURG.t += Math.min(0.25, (now - BURG.last) / 1000);
+    BURG.last = now;
+  }
+  /* Standbild bei „Bewegung reduzieren“; sonst weiter, solange eine Ebene zu sehen ist */
+  if (any && !BURG.calm) requestAnimationFrame(burgFrame);
+  else BURG.run = false;
+}
+/* anstoßen, sobald eine Ebene sichtbar geworden sein könnte (Start, Menü auf, Fenster auf) */
+function burgKick() {
+  if (BURG.run || typeof requestAnimationFrame !== 'function') return;
+  if (!BURG.layers.some(L => L.cv())) return;
+  BURG.run = true;
+  BURG.last = 0;
+  requestAnimationFrame(burgFrame);
+}
+
+/* ---------- Ebene 2: Burgsaal hinter Übersicht und Lobby ---------- */
+/* erste freie Mauerzeile unter den Menüpunkten (Leinwand-Pixel); die Übersicht scrollt, darum je Bild neu */
+function hallFree(H, L) {
+  const m = document.querySelector('body.lobbyOn #lobbyP, body.menuOn #menuP'),
+    last = m && m.lastElementChild;
+  if (!last) return Math.round(H * 0.6);
+  let b = 0;
+  for (const c of m.children) {
+    const r = c.getBoundingClientRect();
+    if (r.height) b = Math.max(b, r.bottom);
+  }
+  return Math.round(b / (L.pxNow || 3)) + 6;
+}
+function hallDraw(g, W, H, t, L) {
+  /* Mauerwerk: versetzte Quader, jeder mit fester leichter Tönung */
+  bpx(g, 0, 0, W, H, '#191b23');
+  const bw = 14,
+    bh = 7;
+  for (let r = 0; r * bh < H; r++) {
+    const off = r % 2 ? bw / 2 : 0;
+    for (let c = -1; c * bw < W; c++) {
+      const v = bhash(r, c),
+        x = c * bw + off,
+        y = r * bh;
+      bpx(g, x + 1, y + 1, bw - 1, bh - 1, v < 0.33 ? '#22252f' : v < 0.66 ? '#272a35' : '#2c303c');
+      if (v > 0.9) bpx(g, x + 3 + v * 4, y + 3, 2, 1, '#1c1e27'); /* Kerbe */
+    }
+  }
+  /* Wandbanner in der Mitte, schwingt ganz leicht */
+  const free = hallFree(H, L),
+    room = H - free >= 44 /* Platz für Banner und Fackeln unter den Menüpunkten? */,
+    by = room ? free + 4 : Math.round(H * 0.56),
+    bx = Math.round(W / 2) + Math.round(Math.sin(t * 0.9) * 0.6);
+  bpx(g, W / 2 - 9, by - 2, 18, 1, '#4a3b28');
+  bpx(g, bx - 7, by - 1, 14, 22, '#7d2a2a');
+  bpx(g, bx - 7, by - 1, 1, 22, '#5e1f20');
+  bpx(g, bx - 5, by + 1, 10, 1, '#d9a441');
+  for (let i = 0; i < 4; i++) bpx(g, bx - 7 + i, by + 21 + i, 14 - i * 2, 1, '#7d2a2a'); /* Spitze */
+  [1, 3, 5, 3, 1].forEach((w, r) => bpx(g, bx - (w - 1) / 2, by + 7 + r, w, 1, '#d9a441')); /* Raute */
+  /* zwei Wandfackeln unterhalb der Menüpunkte; ihr Schein flackert leicht versetzt */
+  const ty = room ? free + 12 : Math.round(H * 0.6);
+  [Math.round(W * 0.1), Math.round(W * 0.9)].forEach((x, i) => {
+    const fl = 0.8 + 0.2 * Math.sin(t * 7 + i * 2.1) * Math.sin(t * 3.3 + i);
+    bglow(g, x, ty - 3, Math.round(W * 0.42), fl);
+    bpx(g, x - 1, ty, 3, 1, '#6b5a3a');
+    bpx(g, x, ty + 1, 1, 6, '#4a3b28');
+    bpx(g, x - 2, ty + 3, 5, 1, '#33302e'); /* Halter */
+    bflame(g, x, ty, t, i);
+  });
+  /* dunkler Boden-Rand */
+  const gr = g.createLinearGradient(0, H * 0.7, 0, H);
   gr.addColorStop(0, 'rgba(0,0,0,0)');
   gr.addColorStop(1, 'rgba(0,0,0,.55)');
   g.fillStyle = gr;
+  g.fillRect(0, Math.round(H * 0.7), W, H);
+}
+const HALL_EV = [
+  {
+    /* Fledermaus flattert quer durch den Saal */
+    dur: 5,
+    draw(g, W, H, p, s) {
+      if (s.y == null) (s.y = H * (0.15 + brand() * 0.35)), (s.d = brand() < 0.5 ? 1 : -1);
+      const x = s.d > 0 ? -6 + p * (W + 12) : W + 6 - p * (W + 12);
+      bspr(g, BSPR.bat[Math.floor(p * 40) % 2], x, s.y + Math.sin(p * 18) * 4, BPAL);
+    }
+  },
+  {
+    /* Spinne lässt sich am Faden herab und klettert zurück */
+    dur: 9,
+    draw(g, W, H, p, s) {
+      if (s.x == null) s.x = Math.round(W * (brand() < 0.5 ? 0.04 : 0.96));
+      const len = Math.sin(Math.min(1, p) * Math.PI) * H * 0.22;
+      bpx(g, s.x, 0, 1, len, '#3b3d48');
+      bspr(g, BSPR.spider, s.x - 1, len, BPAL);
+    }
+  },
+  {
+    /* Maus huscht am Boden entlang */
+    dur: 6,
+    draw(g, W, H, p, s) {
+      if (s.d == null) s.d = brand() < 0.5 ? 1 : -1;
+      /* läuft, hält kurz inne, läuft weiter */
+      const q = p < 0.45 ? p : p < 0.6 ? 0.45 : p - 0.15,
+        x = s.d > 0 ? -6 + (q / 0.85) * (W + 12) : W + 6 - (q / 0.85) * (W + 12);
+      bspr(g, BSPR.mouse[p > 0.45 && p < 0.6 ? 0 : Math.floor(p * 50) % 2], x, H - 4, BPAL, s.d < 0);
+    }
+  }
+];
+
+/* ---------- Ebene 3: Feuerschalen und Besuch auf dem Rahmen offener Fenster ---------- */
+/* das gerade offene Fenster (Strategie, Ergebnis, Kartenwahl, Glückwunsch …) als Rechteck in Leinwand-Pixeln */
+function fxBox(L) {
+  const el = document.querySelector('.rep.on > *');
+  if (!el) return null;
+  const r = el.getBoundingClientRect(),
+    k = L.pxNow || 3;
+  return { l: r.left / k, r: r.right / k, t: r.top / k, b: r.bottom / k };
+}
+/* Standlinie für Feuer und Besuch: auf dem Rahmen, wenn darüber Platz ist; sonst (Fenster füllt den Bildschirm,
+   auf dem Handy der Normalfall) auf der Oberkante der Titelleiste innerhalb des Rahmens */
+const fxBase = b => (b.t >= 9 ? { y: b.t, out: true } : { y: b.t + 8, out: false });
+function fxDraw(g, W, H, t, L) {
+  const b = (L.box = fxBox(L));
+  if (!b) return;
+  const B = fxBase(b);
+  [b.l + (B.out ? 7 : 5), b.r - (B.out ? 8 : 6)].forEach((x, i) => {
+    x = Math.round(x);
+    const y = Math.round(B.y);
+    bglow(g, x, y - 4, B.out ? 16 : 10, 0.75 + 0.25 * Math.sin(t * 8 + i * 1.7));
+    if (B.out) {
+      bpx(g, x - 2, y - 2, 5, 2, '#3b3f4a'); /* Feuerschale */
+      bpx(g, x - 1, y, 3, 1, '#2a2d36');
+      bflame(g, x, y - 2, t, i);
+    } else {
+      bpx(g, x, y - 3, 1, 3, '#d8cfb8'); /* Kerze */
+      bflame(g, x, y - 3, t, i);
+    }
+  });
+}
+const FX_EV = [
+  {
+    /* Rabe landet oben am Fenster, sieht sich um, fliegt weiter */
+    dur: 9,
+    ok: (W, H, L) => L.box && L.box.r - L.box.l > 60,
+    draw(g, W, H, p, s, L) {
+      const b = L.box;
+      if (!b) return;
+      if (s.x == null) (s.x = b.l + 20 + brand() * (b.r - b.l - 46)), (s.d = brand() < 0.5 ? 1 : -1);
+      const y = fxBase(b).y - 6;
+      if (p < 0.15) {
+        const q = p / 0.15; /* Anflug von oben außen */
+        bspr(g, BSPR.rav[Math.floor(p * 90) % 2], s.x - s.d * (1 - q) * 40, y - (1 - q) * (1 - q) * 26, BPAL);
+      } else if (p < 0.82) bspr(g, BSPR.sit[Math.floor(p * 9) % 3 === 1 ? 1 : 0], s.x, y, BPAL, s.d < 0);
+      else {
+        const q = (p - 0.82) / 0.18;
+        bspr(g, BSPR.rav[Math.floor(p * 90) % 2], s.x + s.d * q * 50, y - q * 30, BPAL);
+      }
+    }
+  },
+  {
+    /* Maus läuft oben am Fenster entlang */
+    dur: 5,
+    ok: (W, H, L) => !!L.box,
+    draw(g, W, H, p, s, L) {
+      const b = L.box;
+      if (!b) return;
+      if (s.d == null) s.d = brand() < 0.5 ? 1 : -1;
+      const a = b.l + 12,
+        e = b.r - 18,
+        x = s.d > 0 ? a + p * (e - a) : e - p * (e - a);
+      bspr(g, BSPR.mouse[Math.floor(p * 40) % 2], x, fxBase(b).y - 3, BPAL, s.d < 0);
+    }
+  }
+];
+
+/* ---------- Einrichten: zwei feste Leinwände anlegen, Ebenen anmelden, Wächter ---------- */
+function burgInit() {
+  if (typeof document === 'undefined' || !document.body || typeof document.createElement !== 'function') return;
+  if (typeof document.getElementById !== 'function' || document.getElementById('burgBg')) return;
+  if (typeof requestAnimationFrame !== 'function') return;
+  BURG.calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  BURG.seed = (Date.now() % 2147483646) + 1;
+  const mk = id => {
+    const c = document.createElement('canvas');
+    c.id = id;
+    c.className = 'burgcv';
+    c.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(c);
+    return c;
+  };
+  const bg = mk('burgBg'),
+    fx = mk('burgFx');
+  if (!bg.getContext) return; /* Attrappe ohne Zeichenfläche (Tests) */
+  document.body.classList.add('burg');
+  const cls = n => document.body.classList.contains(n);
+  burgLayer({
+    cv: () => ((cls('menuOn') || cls('lobbyOn')) && !cls('startOn') ? bg : null),
+    px: w => Math.max(3, Math.min(5, Math.round(w / 130))),
+    draw: hallDraw,
+    ev: HALL_EV
+  });
+  burgLayer({
+    cv: () => {
+      const on = !cls('startOn') && !cls('menuOn') && !!document.querySelector('.rep.on');
+      fx.classList.toggle('on', on);
+      return on ? fx : null;
+    },
+    px: 3,
+    clear: true,
+    draw: fxDraw,
+    ev: FX_EV
+  });
+  /* Menüs und Fenster öffnen sich an vielen Stellen im Code – statt überall einen Aufruf einzubauen, schaut ein
+     sparsamer Wächter zweimal je Sekunde nach, ob etwas zu sehen ist. Der Zeichen-Takt selbst läuft nur dann. */
+  setInterval(burgKick, 500);
+}
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  /* Schmuck darf das Spiel nie aufhalten: scheitert das Einrichten (Test-Attrappe, alter Browser), bleibt es eben still */
+  const go = () => {
+    try {
+      burgInit();
+    } catch (e) {
+      /* ohne Burgleben weiter */
+    }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
+  else go();
+}
+
+/* Autobattler · Hintergrund der Startbildschirme: Burg auf dem Hügel in der Dämmerung, grob gepixelt.
+   Ständig: Sterne funkeln, Wolken ziehen, Banner weht, Torfackeln flackern, Rauch steigt, Fenster gehen an und aus.
+   Ab und zu (alle 10–20 s, Takt und Regeln in 47-burg.js): Raben ziehen vorbei, eine Wache geht die Mauer ab,
+   ein Reiter mit Fackel kommt zum Tor, eine Sternschnuppe fällt.
+   Selbst gezeichnet, keine Bilddateien. Die Burg steht tief im Bild, damit Titel und Menü frei bleiben. */
+const SBG = { cv: null };
+/* Maße der Szene für die aktuelle Leinwand: Horizont, Hügelkuppe, Burgmitte */
+const sbgGeo = (W, H) => {
+  /* hochkant steht die Burg mittig unter dem Menü, quer rückt sie nach rechts neben das Menü */
+  const y0 = Math.round(H * 0.9),
+    cx = Math.round(W * (W > H * 1.1 ? 0.82 : 0.5));
+  return { y0, cx, yb: y0 - 14 };
+};
+const SBG_SKY = [
+  [0, [12, 14, 28]],
+  [0.45, [26, 28, 52]],
+  [0.68, [52, 38, 62]],
+  [0.82, [112, 62, 52]],
+  [0.9, [168, 98, 58]]
+];
+function sbgSky(g, W, H) {
+  /* Farbverlauf in Stufen (Pixel-Look): je 3 Zeilen eine Farbe */
+  for (let y = 0; y < H; y += 3) {
+    const f = y / H;
+    let i = 0;
+    while (i < SBG_SKY.length - 2 && f > SBG_SKY[i + 1][0]) i++;
+    const a = SBG_SKY[i],
+      b = SBG_SKY[i + 1],
+      k = Math.max(0, Math.min(1, (f - a[0]) / (b[0] - a[0])));
+    bpx(g, 0, y, W, 3, `rgb(${a[1].map((v, j) => Math.round(v + (b[1][j] - v) * k)).join(',')})`);
+  }
+}
+/* Bergkette: Höhe je Spalte aus festem Zufall, zwischen Stützpunkten geradlinig */
+function sbgRidge(g, W, H, base, amp, seed, step, col) {
+  g.fillStyle = col;
+  for (let x = 0; x < W; x++) {
+    const i = Math.floor(x / step),
+      k = (x % step) / step,
+      h = bhash(i, seed) * (1 - k) + bhash(i + 1, seed) * k;
+    g.fillRect(x, Math.round(base - h * amp), 1, H);
+  }
+}
+/* Mauerstück mit Zinnen; (x, y) oben links, Zinnen ragen 2 Pixel darüber hinaus */
+function sbgWall(g, x, y, w, h, col) {
+  bpx(g, x, y, w, h, col);
+  for (let i = 0; i < w; i += 3) bpx(g, x + i, y - 2, 2, 2, col);
+  bpx(g, x, y, 1, h, '#2a2636'); /* helle Kante links: Restlicht vom Horizont */
+}
+/* Fenster der Burg: [dx zur Burgmitte, dy über der Burgsohle] */
+const SBG_WIN = [
+  [-30, 14],
+  [-30, 8],
+  [-4, 24],
+  [1, 18],
+  [-4, 12],
+  [1, 30],
+  [29, 11],
+  [-18, 5],
+  [22, 5]
+];
+function sbgCastle(g, W, H, t, G) {
+  const { cx, yb } = G,
+    ST = '#17141f';
+  /* Hügel mit flacher Kuppe */
+  g.fillStyle = '#0f0d15';
+  for (let x = 0; x < W; x++) {
+    const d = Math.abs(x - cx),
+      y = d < 40 ? yb : yb + Math.min(H, Math.pow((d - 40) / 9, 1.6));
+    g.fillRect(x, Math.round(y), 1, H);
+  }
+  sbgWall(g, cx - 30, yb - 10, 60, 10, ST); /* Ringmauer */
+  sbgWall(g, cx - 34, yb - 20, 8, 20, ST); /* linker Turm */
+  sbgWall(g, cx + 26, yb - 17, 8, 17, ST); /* rechter Turm */
+  sbgWall(g, cx - 8, yb - 30, 14, 30, ST); /* Bergfried */
+  bpx(g, cx - 4, yb - 38, 6, 8, ST); /* Türmchen */
+  for (let i = 0; i < 4; i++) bpx(g, cx - 5 + i, yb - 39 - i, 8 - i * 2, 1, '#241a26'); /* Dach */
+  sbgWall(g, cx + 10, yb - 14, 11, 14, ST); /* Torhaus */
+  bpx(g, cx + 13, yb - 6, 5, 6, '#060509'); /* Tor */
+  bpx(g, cx + 14, yb - 7, 3, 1, '#060509');
+  for (let i = 0; i < 3; i++) bpx(g, cx + 13 + i * 2, yb - 6, 1, 6, '#1d1a24'); /* Fallgitter */
+  /* Fenster: jedes entscheidet alle paar Sekunden neu, ob Licht brennt (fester Zufall, kein Flimmern) */
+  SBG_WIN.forEach(([dx, dy], i) => {
+    const lit = bhash(i, Math.floor((t + i * 3.7) / 9)) > 0.42;
+    bpx(g, cx + dx, yb - dy, 1, 2, lit ? '#ffcf70' : '#08070c');
+  });
+  /* Rauch aus dem Bergfried */
+  for (let k = 0; k < 5; k++) {
+    const a = (t * 0.22 + k / 5) % 1;
+    g.globalAlpha = 0.3 * (1 - a);
+    bpx(g, cx + 4 + Math.sin(a * 5 + k) * 2 + a * 5, yb - 33 - a * 18, 2, 2, '#8a8494');
+  }
+  g.globalAlpha = 1;
+  /* Banner am Türmchen: Stange, Tuch weht in einer Welle */
+  bpx(g, cx - 1, yb - 49, 1, 7, '#3b3340');
+  for (let j = 0; j < 7; j++) {
+    const o = Math.round(Math.sin(t * 5 - j * 0.9) * (j / 4));
+    bpx(g, cx + j, yb - 49 + o, 1, 3, j % 3 === 1 ? '#d9a441' : '#b23a34');
+  }
+  /* Torfackeln */
+  [cx + 11, cx + 19].forEach((x, i) => {
+    bglow(g, x, yb - 9, 12, 0.7 + 0.3 * Math.sin(t * 8 + i * 2));
+    bflame(g, x, yb - 7, t, i);
+  });
+  /* Weg vom Tor nach vorn */
+  g.fillStyle = '#1c1820';
+  for (let y = yb; y < H; y++) g.fillRect(Math.round(sbgPathX(G, (y - yb) / Math.max(1, H - yb))), y, 2, 1);
+}
+/* Weg: x-Stelle für p = 0 (Tor) bis 1 (unterer Bildrand) */
+const sbgPathX = (G, p) => G.cx + 15 + Math.sin(p * 3) * 6 + p * 14;
+function sbgDraw(g, W, H, t) {
+  const G = sbgGeo(W, H);
+  sbgSky(g, W, H);
+  /* Sterne: funkeln langsam, jeder in seinem Takt */
+  for (let i = 0, n = Math.round((W * H) / 420); i < n; i++) {
+    const a = 0.35 + 0.35 * Math.sin(t * (0.6 + bhash(i, 3) * 1.4) + i);
+    g.globalAlpha = Math.max(0.1, a);
+    bpx(g, bhash(i, 1) * W, bhash(i, 2) * H * 0.62, 1, 1, '#e8e2d0');
+  }
+  g.globalAlpha = 1;
+  /* Mond */
+  const mx = Math.round(W * 0.9),
+    my = Math.round(H * 0.035) + 3;
+  bglow(g, mx, my, 16, 0.18);
+  [3, 5, 7, 7, 7, 5, 3].forEach((w, r) => bpx(g, mx - (w - 1) / 2, my - 3 + r, w, 1, '#e9e4cf'));
+  bpx(g, mx - 1, my - 1, 2, 1, '#cfc9b2');
+  bpx(g, mx + 1, my + 1, 1, 1, '#cfc9b2');
+  /* drei Wolkenbänke ziehen langsam */
+  for (let i = 0; i < 3; i++) {
+    const w = 22 + i * 8,
+      x = ((t * (0.7 + i * 0.3) + bhash(i, 9) * (W + 60)) % (W + 60)) - 40,
+      y = Math.round(H * (0.2 + i * 0.13));
+    g.globalAlpha = 0.5;
+    bpx(g, x + 4, y, w - 10, 1, '#2c2c4a');
+    bpx(g, x, y + 1, w, 2, '#2c2c4a');
+    bpx(g, x + 6, y + 3, w - 14, 1, '#2c2c4a');
+    g.globalAlpha = 1;
+  }
+  sbgRidge(g, W, H, G.y0 - 6, H * 0.07, 11, 9, '#2a2236');
+  sbgRidge(g, W, H, G.y0 + 1, H * 0.04, 23, 6, '#1b1724');
+  sbgCastle(g, W, H, t, G);
+}
+/* dunkler Rand über allem (nach den Kleinigkeiten), damit Titel und Menü lesbar bleiben */
+function sbgVignette(g, W, H) {
+  const gr = g.createRadialGradient(W / 2, H * 0.5, Math.min(W, H) * 0.25, W / 2, H * 0.5, Math.max(W, H) * 0.8);
+  gr.addColorStop(0, 'rgba(0,0,0,0)');
+  gr.addColorStop(1, 'rgba(0,0,0,.5)');
+  g.fillStyle = gr;
   g.fillRect(0, 0, W, H);
 }
+const SBG_EV = [
+  {
+    /* ein paar Raben ziehen über den Himmel */
+    dur: 11,
+    draw(g, W, H, p, s) {
+      if (!s.n) (s.n = 2 + Math.floor(brand() * 3)), (s.y = H * (0.12 + brand() * 0.3)), (s.d = brand() < 0.5 ? 1 : -1);
+      for (let i = 0; i < s.n; i++) {
+        const x = s.d > 0 ? -10 + p * (W + 40) - i * 9 : W + 10 - p * (W + 40) + i * 9,
+          y = s.y + Math.sin(p * 9 + i) * 3 + (i % 2) * 5;
+        bspr(g, BSPR.rav[Math.floor(p * 60 + i) % 2], x, y, BPAL);
+      }
+    }
+  },
+  {
+    /* Sternschnuppe */
+    dur: 1.3,
+    draw(g, W, H, p, s) {
+      if (s.x == null) (s.x = W * (0.15 + brand() * 0.5)), (s.y = H * (0.05 + brand() * 0.2));
+      for (let i = 0; i < 6; i++) {
+        g.globalAlpha = (1 - p) * (1 - i / 6);
+        bpx(g, s.x + p * 34 - i * 2, s.y + p * 16 - i, 1, 1, '#fff6d8');
+      }
+      g.globalAlpha = 1;
+    }
+  },
+  {
+    /* Wache mit Laterne geht die Mauer ab und wieder zurück */
+    dur: 18,
+    draw(g, W, H, p) {
+      const G = sbgGeo(W, H),
+        q = p < 0.5 ? p * 2 : 2 - p * 2,
+        x = Math.round(G.cx - 25 + q * 14),
+        y = G.yb - 15;
+      bpx(g, x, y, 2, 3, '#07060a'); /* Kopf und Leib ragen über die Zinnen */
+      bpx(g, x + (p < 0.5 ? 2 : -1), y - 2, 1, 5, '#07060a'); /* Speer */
+      bpx(g, x + (p < 0.5 ? -1 : 2), y + 1, 1, 1, '#ffcf70'); /* Laterne */
+    }
+  },
+  {
+    /* Reiter mit Fackel kommt den Weg herauf und verschwindet im Tor */
+    dur: 13,
+    draw(g, W, H, p) {
+      const G = sbgGeo(W, H),
+        q = 1 - p,
+        x = Math.round(sbgPathX(G, q)),
+        y = Math.round(G.yb + q * (H - G.yb)) - 4;
+      if (p > 0.97) return;
+      bglow(g, x + 2, y - 2, 7, 0.6);
+      bspr(g, ['..x.f', '.xxx.', 'xxxx.', Math.floor(p * 40) % 2 ? 'x..x.' : '.xx..'], x - 2, y, { x: '#07060a', f: '#ffb347' });
+    }
+  }
+];
+if (typeof burgLayer === 'function')
+  burgLayer({
+    cv: () =>
+      SBG.cv && SBG.cv.isConnected && document.body.classList.contains('startOn') ? SBG.cv : null,
+    px: w => Math.max(3, Math.min(5, Math.round(w / 125))),
+    draw: sbgDraw,
+    ev: SBG_EV,
+    after: sbgVignette
+  });
 /* in den Startbildschirm einhängen (nach jedem Neuzeichnen von #startP aufgerufen) */
 function sbgStart(host) {
   /* Server und Tests laden die Module ohne Browser (Attrappe statt DOM) */
@@ -32432,16 +33863,420 @@ function sbgStart(host) {
     cv.className = 'stbg';
     host.prepend(cv);
   }
-  if (SBG.cv === cv) return;
   SBG.cv = cv;
-  sbgDraw();
-  if (!SBG.on && typeof addEventListener === 'function') {
-    SBG.on = true;
-    addEventListener('resize', () => SBG.cv && sbgDraw());
-  }
+  if (typeof burgKick === 'function') burgKick();
 }
 function sbgStop() {
   SBG.cv = null;
+}
+
+/* Autobattler · Werkstätten der Burg: jeder Reiter des Bauens hat seinen Ort (Florens, 1.12.).
+   Unter den Reitern liegt ein schmaler, grob gepixelter Bildstreifen (#tabScene), der zum Reiter passt und lebt:
+     Truppen    – Musterplatz: zwei Soldaten üben den Schwertkampf, ein Schütze schießt auf die Scheibe, die Fahne weht
+     Charaktere – Halle: Kaminfeuer, Kartentisch mit Kerze, jemand geht auf und ab, Banner an der Wand
+     Alchemie   – Schmiede und Labor: Esse glüht, der Schmied schlägt Funken, in den Kolben steigen Blasen
+     Ausrüsten  – Rüstkammer: Schilde, Rüstung mit wanderndem Glanz, ein Knappe poliert, die Katze schläft
+   Ab und zu eine Kleinigkeit je Ort (Takt, Regeln und Zeichen-Werkzeug aus 47-burg.js: bpx, bspr, bflame, bglow).
+   Neuer Reiter oder neue Kleinigkeit: Eintrag in TABSC ergänzen ({ n: Name, draw(g, W, H, t), ev: [...] }).
+   Die Farben der Tafeln je Reiter stehen in style.css (body[data-bt]). Aufruf: tabScene() aus renderTabs. */
+const TSC = { cv: null, key: '' };
+const TS_SKIN = '#d9a67a',
+  TS_DARK = '#1a1614';
+/* kleine Figur, 3 breit und 10 hoch; (x, y) = Fußpunkt links, c = Kleidung, f = Schritt 0/1, hat = Helm/Kapuze */
+function tsMan(g, x, y, c, f, hat) {
+  bpx(g, x, y - 9, 3, 3, TS_SKIN);
+  if (hat) bpx(g, x, y - 10, 3, 2, hat);
+  bpx(g, x, y - 6, 3, 4, c);
+  bpx(g, x, y - 2, 1, f ? 1 : 2, TS_DARK);
+  bpx(g, x + 2, y - 2, 1, f ? 2 : 1, TS_DARK);
+}
+/* Mauer aus Quadern (innen) bzw. Bohlenwand; fester Zufall je Stein */
+function tsWall(g, W, H, a, b, c, bw, bh) {
+  bpx(g, 0, 0, W, H, a);
+  for (let r = 0; r * bh < H; r++)
+    for (let k = -1; k * bw < W; k++)
+      bpx(g, k * bw + (r % 2 ? bw / 2 : 0) + 1, r * bh + 1, bw - 1, bh - 1, bhash(r, k + 40) < 0.5 ? b : c);
+}
+const tsFloor = (g, W, H, c, d) => {
+  bpx(g, 0, H - 4, W, 4, c);
+  bpx(g, 0, H - 4, W, 1, d);
+};
+
+const TABSC = {
+  /* ── Truppen: Musterplatz vor der Palisade ── */
+  units: {
+    n: 'Musterplatz',
+    draw(g, W, H, t) {
+      const gy = H - 4;
+      for (let y = 0; y < gy; y += 3) bpx(g, 0, y, W, 3, ['#1c2038', '#252845', '#33304f', '#4a3a52', '#6b4a4c', '#8a5a44'][Math.min(5, Math.floor(y / 4))]);
+      /* Palisade: spitze Pfähle */
+      for (let x = 0; x < W; x += 4) {
+        bpx(g, x, gy - 11, 3, 11, bhash(x, 5) < 0.5 ? '#3a2a1c' : '#44311f');
+        bpx(g, x + 1, gy - 12, 1, 1, '#44311f');
+      }
+      tsFloor(g, W, H, '#4a3b28', '#5c4a30');
+      /* Fahne links, weht */
+      bpx(g, 6, gy - 20, 1, 20, '#2a2018');
+      for (let j = 0; j < 8; j++) bpx(g, 7 + j, gy - 20 + Math.round(Math.sin(t * 5 - j * 0.8) * (j / 5)), 1, 4, j % 4 === 1 ? '#d9a441' : '#9c2f2c');
+      /* Waffenständer: Querbalken mit Speeren */
+      const rx = 20;
+      bpx(g, rx, gy - 6, 12, 1, '#2a2018');
+      bpx(g, rx, gy - 6, 1, 6, '#2a2018');
+      bpx(g, rx + 11, gy - 6, 1, 6, '#2a2018');
+      for (let i = 0; i < 4; i++) {
+        bpx(g, rx + 2 + i * 3, gy - 13, 1, 13, '#6b5433');
+        bpx(g, rx + 2 + i * 3, gy - 15, 1, 2, '#c9ccd6');
+      }
+      /* zwei Soldaten üben: Schwerter kreuzen sich im Takt, beim Treffen ein Funke */
+      const cx = Math.round(W * 0.46),
+        f = Math.floor(t * 2.6) % 2;
+      tsMan(g, cx - 6, gy, '#7a2e2c', f, '#8f949e');
+      tsMan(g, cx + 4, gy, '#2e4a7a', 1 - f, '#8f949e');
+      if (f) {
+        bpx(g, cx - 3, gy - 8, 3, 1, '#d8dbe4');
+        bpx(g, cx + 1, gy - 8, 3, 1, '#d8dbe4');
+        bpx(g, cx, gy - 9, 1, 1, '#ffe08a');
+      } else {
+        bpx(g, cx - 3, gy - 11, 1, 4, '#d8dbe4');
+        bpx(g, cx + 3, gy - 11, 1, 4, '#d8dbe4');
+      }
+      /* Schütze und Scheibe rechts: alle vier Sekunden fliegt ein Pfeil */
+      const ax = Math.round(W * 0.68),
+        tx = W - 9,
+        p = (t % 4) / 4;
+      tsMan(g, ax, gy, '#35603a', 0, '#4a3520');
+      bpx(g, ax + 4, gy - 9, 1, 6, '#6b5433'); /* Bogen */
+      bpx(g, tx, gy - 10, 1, 10, '#2a2018');
+      bpx(g, tx - 2, gy - 12, 5, 5, '#e8e2d0');
+      bpx(g, tx - 1, gy - 11, 3, 3, '#9c2f2c');
+      bpx(g, tx, gy - 10, 1, 1, '#e8e2d0');
+      if (p < 0.12) bpx(g, ax + 5 + (p / 0.12) * (tx - ax - 8), gy - 8 - Math.sin((p / 0.12) * Math.PI) * 2, 3, 1, '#e8e2d0');
+      else bpx(g, tx - 4, gy - 10, 3, 1, '#c9b28a'); /* steckt */
+    },
+    ev: [
+      {
+        /* ein Huhn pickt sich über den Platz */
+        dur: 9,
+        draw(g, W, H, p, s) {
+          if (s.d == null) s.d = brand() < 0.5 ? 1 : -1;
+          const x = s.d > 0 ? -4 + p * (W + 8) : W + 4 - p * (W + 8),
+            peck = Math.floor(p * 30) % 5 === 0;
+          bspr(g, peck ? ['....', 'www.', 'wwwr', '.o..'] : ['..wr', 'www.', 'www.', '.o..'], x, H - 8, { w: '#e8e2d0', r: '#c0392b', o: '#d9a441' }, s.d < 0);
+        }
+      },
+      {
+        /* der Feldwebel geht mit der Fackel die Reihe ab */
+        dur: 10,
+        draw(g, W, H, p) {
+          const x = Math.round(-4 + p * (W + 8));
+          bglow(g, x + 4, H - 14, 9, 0.6);
+          tsMan(g, x, H - 4, '#5a4a2a', Math.floor(p * 40) % 2, '#b9a25a');
+          bpx(g, x + 4, H - 12, 1, 5, '#4a3520');
+          bflame(g, x + 4, H - 12, p * 10, 0);
+        }
+      }
+    ]
+  },
+  /* ── Charaktere: Halle mit Kamin und Kartentisch ── */
+  off: {
+    n: 'Halle',
+    draw(g, W, H, t) {
+      const gy = H - 4;
+      tsWall(g, W, H, '#1f1917', '#2a2220', '#2f2623', 10, 5);
+      tsFloor(g, W, H, '#3a2a1c', '#4a3624');
+      /* Kamin links */
+      bglow(g, 12, gy - 4, 22, 0.7 + 0.3 * Math.sin(t * 7) * Math.sin(t * 2.3));
+      bpx(g, 4, gy - 13, 17, 13, '#3d3836');
+      bpx(g, 3, gy - 14, 19, 2, '#4a4441');
+      bpx(g, 7, gy - 9, 11, 9, '#0d0a09');
+      bpx(g, 8, gy - 1, 9, 1, '#4a2a16'); /* Scheite */
+      bflame(g, 10, gy - 1, t, 0);
+      bflame(g, 14, gy - 1, t, 1);
+      /* zwei Wandbanner, schwingen leicht */
+      [
+        [Math.round(W * 0.34), '#7d2a2a'],
+        [Math.round(W * 0.8), '#2a3f7d']
+      ].forEach(([x, c], i) => {
+        const o = Math.round(Math.sin(t * 0.9 + i) * 0.6);
+        bpx(g, x - 4, 2, 9, 1, '#4a3b28');
+        bpx(g, x - 3 + o, 3, 7, 9, c);
+        bpx(g, x - 2 + o, 12, 5, 1, c);
+        bpx(g, x - 1 + o, 13, 3, 1, c);
+        bpx(g, x - 1 + o, 6, 3, 3, '#d9a441');
+      });
+      /* Kartentisch mit Kerze und Karte */
+      const tx = Math.round(W * 0.48);
+      bpx(g, tx - 12, gy - 6, 26, 2, '#5a3d22');
+      bpx(g, tx - 10, gy - 4, 2, 4, '#3d2a18');
+      bpx(g, tx + 10, gy - 4, 2, 4, '#3d2a18');
+      bpx(g, tx - 6, gy - 7, 9, 1, '#e3d3a8'); /* Karte */
+      bpx(g, tx + 7, gy - 9, 1, 3, '#e8e2d0'); /* Kerze */
+      bglow(g, tx + 7, gy - 11, 7, 0.5 + 0.2 * Math.sin(t * 9));
+      bflame(g, tx + 7, gy - 9, t, 2);
+      /* eine sitzt und liest, einer geht auf und ab */
+      tsMan(g, tx - 16, gy, '#4a2f5a', 0, '#2a1a36');
+      const pace = (Math.sin(t * 0.45) + 1) / 2,
+        px2 = Math.round(tx + 18 + pace * (W - tx - 30));
+      tsMan(g, px2, gy, '#6a5a2a', Math.floor(t * 3) % 2, null);
+      /* Thron ganz rechts */
+      bpx(g, W - 9, gy - 13, 6, 13, '#4a2a16');
+      bpx(g, W - 10, gy - 5, 8, 2, '#7d2a2a');
+      bpx(g, W - 7, gy - 15, 2, 2, '#d9a441');
+    },
+    ev: [
+      {
+        /* ein Hund trottet durch die Halle */
+        dur: 8,
+        draw(g, W, H, p, s) {
+          if (s.d == null) s.d = brand() < 0.5 ? 1 : -1;
+          const x = s.d > 0 ? -7 + p * (W + 14) : W + 7 - p * (W + 14);
+          bspr(g, ['t....hh', '.bbbbbh', '.bbbbb.', Math.floor(p * 36) % 2 ? '.l...l.' : '..l.l..'], x, H - 8, { b: '#6b4a2a', h: '#7a5632', t: '#6b4a2a', l: '#3d2a18' }, s.d < 0);
+        }
+      },
+      {
+        /* ein Rabe landet auf der Thronlehne und fliegt wieder */
+        dur: 9,
+        draw(g, W, H, p) {
+          const x = W - 9,
+            y = H - 4 - 21;
+          if (p < 0.15) bspr(g, BSPR.rav[Math.floor(p * 90) % 2], x - (1 - p / 0.15) * 30, y - (1 - p / 0.15) * 8, BPAL);
+          else if (p < 0.85) bspr(g, BSPR.sit[Math.floor(p * 9) % 3 === 1 ? 1 : 0], x, y, BPAL, true);
+          else bspr(g, BSPR.rav[Math.floor(p * 90) % 2], x - ((p - 0.85) / 0.15) * 34, y - ((p - 0.85) / 0.15) * 10, BPAL);
+        }
+      }
+    ]
+  },
+  /* ── Alchemie: Schmiede (links) und Labor (rechts) ── */
+  ench: {
+    n: 'Schmiede',
+    draw(g, W, H, t) {
+      const gy = H - 4;
+      tsWall(g, W, H, '#141211', '#1d1a19', '#211d1b', 9, 5);
+      tsFloor(g, W, H, '#2a2421', '#3a322d');
+      /* Esse: gemauerter Ofen, die Öffnung glüht im Takt des Blasebalgs */
+      const pulse = 0.65 + 0.35 * Math.sin(t * 2.6);
+      bglow(g, 14, gy - 6, 26, pulse);
+      bpx(g, 4, gy - 15, 20, 15, '#3d3836');
+      bpx(g, 9, gy - 26, 9, 12, '#35302e'); /* Kamin */
+      bpx(g, 3, gy - 16, 22, 2, '#4a4441');
+      bpx(g, 8, gy - 10, 12, 8, '#3a1408');
+      bpx(g, 9, gy - 8, 10, 6, pulse > 0.8 ? '#ffb347' : '#e8742c');
+      bpx(g, 11, gy - 6, 6, 3, pulse > 0.8 ? '#ffe08a' : '#ffb347');
+      /* Blasebalg */
+      bpx(g, 26, gy - 5 - Math.round(pulse * 2), 7, 3 + Math.round(pulse * 2), '#5a3d22');
+      bpx(g, 25, gy - 2, 3, 1, '#2a2018');
+      /* Amboss auf dem Stamm, Schmied mit Hammer: hebt, schlägt – beim Schlag stieben Funken */
+      const ax = Math.round(W * 0.36),
+        cyc = (t * 1.25) % 1,
+        hit = cyc < 0.18;
+      bpx(g, ax, gy - 4, 6, 4, '#4a3520');
+      bpx(g, ax - 2, gy - 7, 10, 2, '#5d626e');
+      bpx(g, ax, gy - 5, 6, 1, '#474b55');
+      bpx(g, ax + 2, gy - 8, 4, 1, hit ? '#ffe08a' : '#e8742c'); /* Werkstück */
+      tsMan(g, ax - 7, gy, '#4a3a2a', 0, null);
+      bpx(g, ax - 7, gy - 5, 3, 3, '#6b4a2a'); /* Schürze */
+      if (hit) {
+        bpx(g, ax - 4, gy - 8, 4, 1, '#6b5433');
+        bpx(g, ax, gy - 10, 3, 2, '#8f949e');
+        for (let i = 0; i < 5; i++) {
+          const a = cyc / 0.18,
+            vx = (bhash(i, Math.floor(t * 1.25)) - 0.4) * 12,
+            vy = 3 + bhash(i + 9, Math.floor(t * 1.25)) * 6;
+          bpx(g, ax + 3 + vx * a, gy - 8 - vy * a + a * a * 6, 1, 1, i % 2 ? '#ffe08a' : '#ff9a3c');
+        }
+      } else {
+        bpx(g, ax - 5, gy - 13, 1, 5, '#6b5433');
+        bpx(g, ax - 6, gy - 15, 3, 2, '#8f949e');
+      }
+      /* Löschtrog */
+      bpx(g, ax + 13, gy - 4, 8, 4, '#3d2a18');
+      bpx(g, ax + 14, gy - 4, 6, 1, '#3f6a8a');
+      /* Labor: Tisch mit drei Kolben, in denen Blasen steigen; Regal mit Gläsern; Kräuterbund */
+      const lx = Math.round(W * 0.72);
+      bpx(g, lx - 6, gy - 6, W - lx + 2, 2, '#5a3d22');
+      bpx(g, lx - 4, gy - 4, 2, 4, '#3d2a18');
+      bpx(g, W - 8, gy - 4, 2, 4, '#3d2a18');
+      [
+        ['#6bd66b', 0],
+        ['#b07cff', 9],
+        ['#5fb8ff', 18]
+      ].forEach(([c, dx], i) => {
+        const x = lx + dx;
+        if (x > W - 8) return;
+        bpx(g, x + 1, gy - 11, 1, 2, '#c8d4d8'); /* Hals */
+        bpx(g, x, gy - 9, 3, 3, c);
+        bpx(g, x - 1, gy - 8, 5, 2, c);
+        const b = (t * 0.9 + i * 0.37) % 1;
+        g.globalAlpha = 1 - b;
+        bpx(g, x + 1 + Math.round(Math.sin(b * 6 + i)), gy - 12 - b * 7, 1, 1, c);
+        g.globalAlpha = 1;
+      });
+      bpx(g, lx - 2, 5, W - lx - 2, 1, '#4a3520'); /* Regal */
+      for (let i = 0; lx + i * 5 < W - 6; i++) bpx(g, lx + i * 5, 2, 3, 3, ['#8a5a44', '#4a7a5a', '#7a6a2a', '#5a4a7a'][i % 4]);
+      for (let i = 0; i < 3; i++) bpx(g, Math.round(W * 0.6) + i * 2, 1, 1, 4 + (i % 2), '#4f7a3a'); /* Kräuter */
+    },
+    ev: [
+      {
+        /* das Werkstück zischt im Löschtrog: Dampf steigt auf */
+        dur: 4,
+        draw(g, W, H, p) {
+          const x = Math.round(W * 0.36) + 16;
+          for (let i = 0; i < 6; i++) {
+            const a = (p * 1.6 + i / 6) % 1;
+            g.globalAlpha = 0.5 * (1 - a) * (1 - p);
+            bpx(g, x + Math.sin(a * 5 + i) * 3, H - 9 - a * 16, 2, 2, '#c8d4d8');
+          }
+          g.globalAlpha = 1;
+        }
+      },
+      {
+        /* ein Kolben verpufft in bunter Wolke */
+        dur: 3,
+        draw(g, W, H, p, s) {
+          if (s.i == null) s.i = Math.floor(brand() * 2);
+          const x = Math.round(W * 0.72) + s.i * 9 + 1,
+            c = ['#6bd66b', '#b07cff'][s.i],
+            r = 2 + p * 7;
+          g.globalAlpha = 0.7 * (1 - p);
+          for (let i = 0; i < 8; i++) bpx(g, x + Math.cos(i * 0.8) * r, H - 15 - p * 6 + Math.sin(i * 0.8) * r * 0.6, 2, 2, c);
+          g.globalAlpha = 1;
+        }
+      },
+      {
+        /* die Esse spuckt einen Funkenregen */
+        dur: 2.5,
+        draw(g, W, H, p) {
+          for (let i = 0; i < 12; i++) {
+            const vx = (bhash(i, 77) - 0.3) * 30,
+              vy = 8 + bhash(i, 78) * 12;
+            g.globalAlpha = 1 - p;
+            bpx(g, 14 + vx * p, H - 12 - vy * p + p * p * 22, 1, 1, i % 3 ? '#ff9a3c' : '#ffe08a');
+          }
+          g.globalAlpha = 1;
+        }
+      }
+    ]
+  },
+  /* ── Ausrüsten: Rüstkammer ── */
+  gear: {
+    n: 'Rüstkammer',
+    draw(g, W, H, t) {
+      const gy = H - 4;
+      /* Bohlenwand */
+      bpx(g, 0, 0, W, H, '#2a1f17');
+      for (let x = 0; x < W; x += 6) bpx(g, x, 0, 1, H, '#211810');
+      tsFloor(g, W, H, '#3a2a1c', '#4a3624');
+      /* Laterne, pendelt ganz leicht */
+      const lx = Math.round(W * 0.5) + Math.round(Math.sin(t * 1.1) * 1);
+      bglow(g, lx, 6, 18, 0.55 + 0.1 * Math.sin(t * 8));
+      bpx(g, Math.round(W * 0.5), 0, 1, 3, '#3b3f4a');
+      bpx(g, lx - 1, 3, 3, 4, '#3b3f4a');
+      bpx(g, lx, 4, 1, 2, '#ffe08a');
+      /* Rüstungsständer links: Helm und Harnisch, ein Glanzlicht wandert darüber */
+      const ax = 8;
+      bpx(g, ax + 2, gy - 4, 1, 4, '#3d2a18');
+      bpx(g, ax, gy - 12, 5, 8, '#8f949e');
+      bpx(g, ax - 1, gy - 11, 7, 2, '#a9aeb9');
+      bpx(g, ax + 1, gy - 16, 3, 3, '#8f949e');
+      bpx(g, ax + 1, gy - 15, 3, 1, '#2a2d36');
+      const gl = (t % 5) / 5;
+      if (gl < 0.25) bpx(g, ax + Math.round((gl / 0.25) * 4), gy - 12 + Math.round((gl / 0.25) * 6), 1, 2, '#ffffff');
+      /* Schilde an der Wand */
+      [
+        ['#9c2f2c', 0.24],
+        ['#2a3f7d', 0.36],
+        ['#35603a', 0.62],
+        ['#6a5a2a', 0.74]
+      ].forEach(([c, fx]) => {
+        const x = Math.round(W * fx);
+        bpx(g, x - 2, 5, 5, 6, c);
+        bpx(g, x - 1, 11, 3, 1, c);
+        bpx(g, x, 12, 1, 1, c);
+        bpx(g, x, 7, 1, 2, '#d9a441');
+      });
+      /* Speerständer */
+      const sx = Math.round(W * 0.84);
+      bpx(g, sx - 1, gy - 5, 11, 1, '#2a2018');
+      for (let i = 0; i < 4; i++) {
+        bpx(g, sx + i * 3, gy - 15, 1, 15, '#6b5433');
+        bpx(g, sx + i * 3, gy - 17, 1, 2, '#c9ccd6');
+      }
+      /* Werkbank: der Knappe poliert einen Helm, der Arm geht hin und her */
+      const bx = Math.round(W * 0.3);
+      bpx(g, bx, gy - 6, 16, 2, '#5a3d22');
+      bpx(g, bx + 1, gy - 4, 2, 4, '#3d2a18');
+      bpx(g, bx + 13, gy - 4, 2, 4, '#3d2a18');
+      bpx(g, bx + 8, gy - 9, 4, 3, '#a9aeb9');
+      tsMan(g, bx + 3, gy, '#4a5a6a', 0, null);
+      bpx(g, bx + 6 + (Math.floor(t * 3) % 2), gy - 8, 2, 1, '#e8e2d0'); /* Tuch */
+      /* Truhe, darauf schläft die Katze: der Schwanz zuckt ab und zu */
+      const cx = Math.round(W * 0.6);
+      bpx(g, cx, gy - 5, 12, 5, '#5a3d22');
+      bpx(g, cx, gy - 5, 12, 1, '#7a5632');
+      bpx(g, cx + 5, gy - 3, 2, 2, '#d9a441');
+      bpx(g, cx + 2, gy - 7, 6, 2, '#3a3a3e');
+      bpx(g, cx + 1, gy - 8, 2, 2, '#3a3a3e');
+      bpx(g, cx + 8, gy - (Math.floor(t * 0.7) % 4 === 0 ? 8 : 7), 2, 1, '#3a3a3e');
+    },
+    ev: [
+      {
+        /* eine Maus huscht vorbei – die Katze schläft weiter */
+        dur: 5,
+        draw(g, W, H, p, s) {
+          if (s.d == null) s.d = brand() < 0.5 ? 1 : -1;
+          const x = s.d > 0 ? -6 + p * (W + 12) : W + 6 - p * (W + 12);
+          bspr(g, BSPR.mouse[Math.floor(p * 40) % 2], x, H - 4, BPAL, s.d < 0);
+        }
+      },
+      {
+        /* die Katze träumt: ein „z“ steigt auf */
+        dur: 5,
+        draw(g, W, H, p) {
+          const x = Math.round(W * 0.6) + 1 + p * 4,
+            y = H - 15 - p * 9;
+          g.globalAlpha = Math.sin(p * Math.PI);
+          bspr(g, ['zzz', '.z.', 'zzz'], x, y, { z: '#e8e2d0' });
+          g.globalAlpha = 1;
+        }
+      }
+    ]
+  }
+};
+
+/* nach jedem Zeichnen der Reiter (renderTabs): Reiter am body vermerken (Farben in style.css), Bild anstoßen */
+function tabScene() {
+  if (typeof document === 'undefined' || !document.body || !document.body.dataset) return;
+  const on = S.phase === 'build' && S.step === 'build' && TABSC[S.btab];
+  document.body.dataset.bt = on ? S.btab : '';
+  if (typeof burgLayer !== 'function' || typeof document.createElement !== 'function') return;
+  if (!TSC.cv) {
+    const tabs = document.getElementById('btabs');
+    if (!tabs || !tabs.after) return;
+    const c = document.createElement('canvas');
+    if (!c.getContext) return;
+    c.id = 'tabScene';
+    c.className = 'tabsc';
+    c.setAttribute('aria-hidden', 'true');
+    tabs.after(c);
+    TSC.cv = c;
+    burgLayer({
+      cv: () => (TSC.cv && TSC.cv.offsetParent && TABSC[S.btab] ? TSC.cv : null),
+      px: 2,
+      draw(g, W, H, t, L) {
+        /* Reiter gewechselt: andere Kleinigkeiten, laufende bricht ab */
+        if (TSC.key !== S.btab) {
+          TSC.key = S.btab;
+          L.ev = TABSC[S.btab].ev;
+          L.cur = null;
+          L.next = 0;
+        }
+        TABSC[S.btab].draw(g, W, H, t);
+      },
+      ev: []
+    });
+  }
+  TSC.cv.title = on ? TABSC[S.btab].n : '';
+  if (on && typeof burgKick === 'function') burgKick();
 }
 
 /* Autobattler · Startbildschirm: Titel mit Hauptmenü (Fortsetzen / Einzelspiel / Tutorial / Mehrspieler / Bestenliste); Änderungsliste; Feldzug beenden */
@@ -32458,7 +34293,6 @@ const startHome = () => `<div class="sth">
         <button class="btn stbig" data-a="stLB">🏆 Bestenliste<small>Die besten Feldzüge</small></button>
       </div>
     </nav>
-    <div class="sth-facs">${FK.map(f => `<span title="${FAC[f].d}">${facEmblem(f)}<small>${FAC[f].n}</small></span>`).join('')}</div>
     <div class="stfoot in"><button class="btn sm" data-a="stLog">Was ist neu?</button><span class="ver">Version ${VERSION}</span>${skinFoot()}</div>
   </div>`;
 const startTitle = startHome,
@@ -37681,8 +39515,10 @@ const gearOwner = k => {
       dd.g.innerHTML = u ? tokSVG(u.t, 0, u.s, u.ench || u.el) : ch ? chSVG(ch.c) : itemSVG(it);
       document.body.appendChild(dd.g);
     }
+    /* mit dem Finger gezogen schwebt die Marke über der Fingerkuppe (wie auf der Karte, 41-board.js) */
+    dd.up = e.pointerType === 'touch' && dd.uid != null ? 38 : 0;
     dd.g.style.left = e.clientX + 'px';
-    dd.g.style.top = e.clientY + 'px';
+    dd.g.style.top = e.clientY - dd.up + 'px';
   });
   document.addEventListener(
     'touchmove',
@@ -37726,14 +39562,22 @@ const gearOwner = k => {
       render();
       return;
     }
-    const b = bd.getBoundingClientRect();
-    if (e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom) {
+    const b = bd.getBoundingClientRect(),
+      /* sichtbarer Kartenausschnitt: gezoomt (42-deploy-zoom.js) ragt das Feld über seinen Rahmen hinaus */
+      vw = bd.parentElement ? bd.parentElement.getBoundingClientRect() : b,
+      cy = e.clientY - (d.up || 0);
+    if (
+      e.clientX >= Math.max(b.left, vw.left) &&
+      e.clientX <= Math.min(b.right, vw.right) &&
+      cy >= Math.max(b.top, vw.top) &&
+      cy <= Math.min(b.bottom, vw.bottom)
+    ) {
       S.selE = null;
       /* seitliche Aufstellung: Bildschirmpunkt in den gedrehten Rahmen (placeAt rechnet dort) */
-      const [x, y] = latIn(((e.clientX - b.left) / b.width) * GWD, ((e.clientY - b.top) / b.height) * GHD);
+      const [x, y] = latIn(((e.clientX - b.left) / b.width) * GWD, ((cy - b.top) / b.height) * GHD);
       if (d.uid != null) {
         S.selS = [];
-        placeAt(gu(d.uid), x, y);
+        (S.step === 'deploy' && typeof dpDrop === 'function' ? dpDrop : placeAt)(gu(d.uid), x, y);
       } else {
         const tg = fielded().find(u => hitU(u, x, y));
         if (!tg) S.msg = 'Auf ein eigenes Regiment auf dem Feld ziehen.';
@@ -38189,7 +40033,7 @@ const TUTC = [
         h: 'Aufstellen',
         el: '#fbar',
         t: () =>
-          `In dieser Schlacht dürfen <b>${cap()} Regimenter</b> aufs Feld, in jeder weiteren eines mehr (höchstens 10). Tippe ein Regiment in der Leiste an und dann eine Stelle im hellen Streifen – oder zieh es hinein. <b>Aufklärer</b> dürfen ein Stück weiter vor, bis zur gepunkteten Linie.`
+          `In dieser Schlacht dürfen <b>${cap()} Regimenter</b> aufs Feld, in jeder weiteren eines mehr (höchstens 10). Unter der Karte steht deine <b>Heerliste</b>: Tippe ein Regiment an und dann auf die Karte – es rückt an die nächste passende Stelle im hellen Streifen, und das nächste Regiment ist gleich gewählt. Du kannst es auch hineinziehen. <b>Aufklärer</b> dürfen ein Stück weiter vor, bis zur gepunkteten Linie.`
       },
       {
         h: 'Rollen',
@@ -38207,7 +40051,7 @@ const TUTC = [
         h: 'Strategie',
         el: '#cmdb',
         t: () =>
-          'Die Leiste über der Karte zeigt, was vor dem Kampf noch offen ist – leuchtende Knöpfe brauchen dich. Darunter liegt deine <b>Reserve</b> als kleine Marken: antippen, dann in den hellen Streifen tippen. Steht ein General auf dem Feld, wählst du dort die <b>Strategie</b> deines Heeres – empfohlen werden die, die zu deiner Truppe passen. Pfeile auf der Karte zeigen sofort, was jedes Regiment vorhat; im Kampf trägt es dasselbe Zeichen am Feldzeichen. Ohne General handelt jedes Regiment für sich.'
+          'Die Leiste über der Karte zeigt, was vor dem Kampf noch offen ist – leuchtende Knöpfe brauchen dich. Unter der Karte zeigt die <b>Heerliste</b> alle Regimenter nach Rolle, mit Haken für die aufgestellten. Zum Umstellen ein Regiment antippen und die neue Stelle tippen; aufeinander gezogen tauschen zwei die Plätze. Mit zwei Fingern oder den Knöpfen + − zoomst du in die Karte. Steht ein General auf dem Feld, wählst du dort die <b>Strategie</b> deines Heeres – empfohlen werden die, die zu deiner Truppe passen. Pfeile auf der Karte zeigen sofort, was jedes Regiment vorhat; im Kampf trägt es dasselbe Zeichen am Feldzeichen. Ohne General handelt jedes Regiment für sich.'
       },
       ...(TROSS.on
         ? [

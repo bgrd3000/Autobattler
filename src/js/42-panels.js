@@ -125,11 +125,13 @@ function cmdBar() {
       `<button class="btn cmd todo" data-a="chsel" data-v="${free[0].id}">${chSVG(free[0].c)}<span><small>Charaktere</small>${free.length} ohne Regiment</span></button>`
     );
   /* schmaler Schirm: Karte zeigt beim Aufstellen nur die eigene Hälfte (mapHalf) – hier umschalten */
-  if (mapHalfOk())
+  /* mit 42-deploy-zoom.js sitzt dieser Umschalter als Knopf in der Karte (bei + − ⟲) */
+  if (mapHalfOk() && typeof dzBind !== 'function')
     b.push(
       `<button class="btn cmd mapb" data-a="mapFull">${ico('b-map')}<span><small>Karte</small>${S.mapFull ? 'nur meine Hälfte' : 'ganz zeigen'}</span></button>`
     );
-  return b.join('') + rsvStrip(res, room);
+  /* mit 42-deploy.js steht die ganze Heerliste unter der Karte – der Reserve-Streifen hier entfällt */
+  return b.join('') + (typeof dpBar === 'function' ? '' : rsvStrip(res, room));
 }
 /* Beim Aufstellen genügt die eigene Hälfte – außer die Karte stellt seitlich auf oder der Gegner wird gezeigt */
 const mapHalfOk = () => S.phase === 'build' && S.step === 'deploy' && !isLat(S.map) && !S.prev,
@@ -171,7 +173,8 @@ function rareModal() {
   const ab = T.ab ? `<p class="rab"><b>${T.ab[0]}</b> – ${T.ab[1]}</p>` : '';
   return `<div class="smin rwin"><div class="rsp" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i></div><p class="rkick">✦ Glückwunsch ✦</p><h2>Seltene Einheit!</h2><div class="rtok"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span></div><h3>${T.n}</h3><p class="note">statt ${U[S.rareNew.base] ? U[S.rareNew.base].n : 'der gewöhnlichen Einheit'}${typeof roleTag === 'function' && roleTag(u.t) ? ' · ' + roleTag(u.t) : ''}</p>${typeof sv === 'function' ? `<p>${sv(u, isSingle(u.t) ? 0 : troopsOf(u))}</p>` : ''}${ab}${T.d ? `<p class="note">${T.d}</p>` : ''}<button class="btn pri rok" data-a="rareOk">Ins Heer!</button></div>`;
 }
-function fieldBar() {
+/* noUnits: nur Charaktere und Gegenstände (die Regimenter zeigt dann die Heerliste, 42-deploy.js) */
+function fieldBar(noUnits) {
   const res = bench(),
     on = onboard(),
     chs = allCh(),
@@ -186,15 +189,18 @@ function fieldBar() {
       `<button class="fchip it${S.selS.length === 1 && S.selS[0] === i ? ' sel' : ''}" data-a="fitem" data-v="${i}" data-dragi="${i}"><span class="ti">${itemSVG(st)}</span><small>${RELI[st.r].n}</small></button>`,
     sec = (h, body) => `<div class="fsec"><h4>${h}</h4><div class="fl">${body}</div></div>`,
     full = on.length >= cap();
+  const units = noUnits
+    ? ''
+    : sec(
+        `Reserve <span>${res.length}</span>${full ? ' <span class="full">Feld voll</span>' : ''}`,
+        res.length ? res.map(u => ux(u)).join('') : '<span class="none">alle aufgestellt</span>'
+      ) +
+      sec(
+        `Auf dem Feld <span>${on.length}/${cap()}</span>`,
+        on.length ? on.map(u => ux(u, 1)).join('') : '<span class="none">–</span>'
+      );
   return (
-    sec(
-      `Reserve <span>${res.length}</span>${full ? ' <span class="full">Feld voll</span>' : ''}`,
-      res.length ? res.map(u => ux(u)).join('') : '<span class="none">alle aufgestellt</span>'
-    ) +
-    sec(
-      `Auf dem Feld <span>${on.length}/${cap()}</span>`,
-      on.length ? on.map(u => ux(u, 1)).join('') : '<span class="none">–</span>'
-    ) +
+    units +
     sec(
       `Charaktere <span>${chs.length}</span>${chs.some(ch => !chHost(ch)) ? ` <span class="full">${chs.filter(ch => !chHost(ch)).length} ohne Regiment</span>` : ''}`,
       chs.length ? chs.map(cx).join('') : '<span class="none">–</span>'
@@ -518,7 +524,8 @@ function routeModal() {
     cards = (S.ropts || [])
       .map(
         i =>
-          `<button class="scard" data-a="route${i}"><span class="sh">${ico('b-map')}<b>${MAPS[i].n}</b></span><span class="sd">${MAPS[i].d || ''}</span><span class="sv">${mapSum(MAPS[i])}</span>${typeof heroRouteTag === 'function' ? heroRouteTag(i) : ''}</button>`
+          /* besonderes Schlachtfeld (33-heroes.js): Karte golden umrahmt */
+          `<button class="scard${S.rspec && S.rspec.i === i ? ' spec' : ''}" data-a="route${i}"><span class="sh">${ico('b-map')}<b>${MAPS[i].n}</b></span><span class="sd">${MAPS[i].d || ''}</span><span class="sv">${mapSum(MAPS[i])}</span>${typeof heroRouteTag === 'function' ? heroRouteTag(i) : ''}</button>`
       )
       .join('');
   return `<div class="smin"><div class="reph"><h2>Nächstes Schlachtfeld</h2><button class="btn sm" data-a="rmap" title="Fenster schließen">✕</button></div><p class="note">${S.msg || ''}</p><div class="scards">${cards}</div><details class="rfoe"><summary>Rangliste – du bist auf Platz ${me}</summary>${rankHTML()}</details></div>`;
@@ -619,11 +626,12 @@ function renderStatus() {
   if ($('lbD') && $('lbD').open) $('lb').innerHTML = lbSide();
   $('status').innerHTML = st;
   $('mpB').innerHTML = mpBar();
-  $('fbar').innerHTML = S.phase === 'build' && S.step === 'deploy' ? fieldBar() : '';
+  $('fbar').innerHTML = typeof dpBar === 'function' ? dpBar() : S.phase === 'build' && S.step === 'deploy' ? fieldBar() : '';
   $('cmdb').innerHTML = S.phase === 'build' && S.step === 'deploy' ? cmdBar() : '';
   /* der Server rechnet mit einer Attrappe ohne Elternknoten (mp.js) – dort nichts umschalten */
   const bwrap = $('board').parentElement;
   if (bwrap) bwrap.classList.toggle('half', mapHalf());
+  if (bwrap) bwrap.classList.toggle('spec', !!(S.map && S.map.hsite && S.phase === 'build'));
   $('stratM').innerHTML = S.stratM && S.phase === 'build' && S.step === 'deploy' ? stratModal() : '';
   $('stratM').classList.toggle('on', !!(S.stratM && S.phase === 'build' && S.step === 'deploy'));
   const rn = !!(S.rareNew && S.phase === 'build' && gu(S.rareNew.uid));
@@ -822,8 +830,11 @@ function renderDraft(B) {
   if (mt) {
     const M = S.map && MAPS[S.map.i];
     mt.hidden = !M || !B || !(S.picks > 0);
+    /* steht ein besonderes Schlachtfeld an (Ort auf der Karte, 33-heroes.js), ist die Tafel golden umrahmt */
+    const hs = S.map && S.map.hsite && typeof HSITE !== 'undefined' ? HSITE[S.map.hsite.k] : null;
+    mt.classList.toggle('spec', !!hs);
     if (M)
-      mt.innerHTML = `<div class="mapt-h"><b>${esc(M.n)}</b><span>${BION[M.bio || 'gras']}${M.asym ? ' · ungleiche Seiten' : ''}${isLat(S.map) ? ' · Aufstellung seitlich' : ''} · ${WX[S.wx] ? WX[S.wx].n : ''}</span></div><p>${esc(M.d || '')}</p>`;
+      mt.innerHTML = `${hs ? `<span class="hspec">✦ Besonderes Schlachtfeld: <b>${hs.n}</b> – ${hs.w}</span>` : ''}<div class="mapt-h"><b>${esc(M.n)}</b><span>${BION[M.bio || 'gras']}${M.asym ? ' · ungleiche Seiten' : ''}${isLat(S.map) ? ' · Aufstellung seitlich' : ''} · ${WX[S.wx] ? WX[S.wx].n : ''}</span></div><p>${esc(M.d || '')}</p>`;
   }
   /* Lesezeichen aus dem Einheitenbaum: was fehlt noch? Passende Steine im Pack werden markiert */
   const want = new Set(markNeeds().flatMap(x => Object.keys(x.miss)));
@@ -954,6 +965,8 @@ function renderTabs(B, op) {
       : B && S.step === 'build' && S.btab === 'ench'
         ? enH
         : grH;
+  /* Bildstreifen und Farben des Reiters (42-tabscene.js) */
+  if (typeof tabScene === 'function') tabScene();
   if ((S.btab === 'off' || S.btab === 'ench' || S.btab === 'gear') && S.step === 'build') op = [];
   /* Filter über der Liste: Bauen / Verschmelzen / Kombinieren – kurze Liste statt langer Seite */
   const OK = { b: /<span>(Bauen|Beschwören)/, v: /<span>Verschmelzen/, k: /<span>Kombinieren/ },
@@ -1167,7 +1180,7 @@ function enchPanel() {
     )
     .join('');
   return (
-    `<h3>Alchemie</h3><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen oder ein Elementar-Charakter.</p><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
+    `<h3>Schmiede und Alchemie</h3><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen oder ein Elementar-Charakter.</p><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
     (el.length || S.alcOut
       ? `<div class="eslots">${slots}</div><div class="cbt">${refOk ? `<button class="btn pri" data-a="alcRefine">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="alcCombine"${cmbOk ? '' : ' disabled'}>${fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}${chips ? `<div class="echips">${chips}</div>` : ''}`
       : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (✦, goldener Ring) etwa einmal je vier bis fünf Drafts.</p>') +

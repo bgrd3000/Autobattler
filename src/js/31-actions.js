@@ -158,7 +158,7 @@ function goStep(st) {
   paintSoft();
   S.msg =
     st === 'deploy'
-      ? 'Tippe eine Einheit in der Leiste, dann eine Stelle im hellen Streifen – oder ziehe sie hinein.'
+      ? 'Wähle unten eine Einheit, dann tippe auf die Karte – oder ziehe sie hinein.'
       : '';
 }
 const leadRank = u => (u.ch ? (CHR[u.ch.c].gen ? 2 : 1) : 0);

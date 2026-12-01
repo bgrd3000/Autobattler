@@ -1,4 +1,4 @@
-/* Startbildschirm (47-start.js, 47-start-bg.js): gezeichnetes Heerlager als Hintergrund, Titel, Hauptmenü, Völker.
+/* Startbildschirm (47-start.js, 47-start-bg.js): gezeichnete Burg als Hintergrund, Titel, Hauptmenü, Völker.
    Nach den Oberflächen geladen; Knöpfe behalten .btn, damit jede Oberfläche sie wie gewohnt zeichnet. */
 body.startOn .startP {
   background: #0d1022;
@@ -101,34 +101,6 @@ body.startOn .startP {
   font-size: 16px;
 }
 
-.sth-facs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: clamp(8px, 2.5vw, 22px);
-  animation: sthIn 0.9s 0.3s ease-out both;
-}
-.sth-facs span {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  width: 64px;
-}
-.sth-facs .emb {
-  width: 40px;
-  height: 40px;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
-  transition: transform 0.2s;
-}
-.sth-facs span:hover .emb {
-  transform: translateY(-3px) scale(1.08);
-}
-.sth-facs small {
-  color: #e8d8b8;
-  font-size: 11px;
-  text-shadow: 0 1px 2px #000;
-}
 .sth .stfoot {
   margin-top: auto;
 }
@@ -146,8 +118,7 @@ body.startOn .startP {
 }
 @media (prefers-reduced-motion: reduce) {
   .sth-title,
-  .sth-menu,
-  .sth-facs {
+  .sth-menu {
     animation: none;
   }
 }
@@ -160,15 +131,6 @@ body.startOn .startP {
   }
   .sth-menu .stbig {
     min-height: 52px;
-  }
-  .sth-facs {
-    gap: 4px;
-  }
-  .sth-facs span {
-    width: 60px;
-  }
-  .sth-facs small {
-    font-size: 10px;
   }
 }
 
@@ -212,4 +174,37 @@ body.startOn .startP {
 .setup .cfgr .lbl {
   width: 100%;
   min-width: 0;
+}
+
+/* Burgleben in den Menüs (47-burg.js, 47-start-bg.js): kleine Leinwände, grob gepixelt vergrößert.
+   #burgBg = Burgsaal hinter Übersicht und Lobby, #burgFx = Feuerschalen und Besuch auf offenen Fenstern. */
+.startP .stbg,
+.burgcv {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.burgcv {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+body.menuOn #burgBg,
+body.lobbyOn #burgBg {
+  display: block;
+  z-index: 59; /* knapp unter Übersicht (60) und Lobby (61) */
+}
+body.startOn #burgBg {
+  display: none;
+}
+#burgFx.on {
+  display: block;
+  z-index: 62; /* über den Fenstern, fängt keine Tipps ab */
+}
+/* Übersicht und Lobby lassen den Saal durchscheinen (nur wenn 47-burg.js läuft: body.burg) */
+:root body.burg .menu#menuP,
+:root body.burg #lobbyP {
+  background: rgba(8, 10, 14, 0.22) !important;
 }

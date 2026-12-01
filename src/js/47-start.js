@@ -12,7 +12,6 @@ const startHome = () => `<div class="sth">
         <button class="btn stbig" data-a="stLB">🏆 Bestenliste<small>Die besten Feldzüge</small></button>
       </div>
     </nav>
-    <div class="sth-facs">${FK.map(f => `<span title="${FAC[f].d}">${facEmblem(f)}<small>${FAC[f].n}</small></span>`).join('')}</div>
     <div class="stfoot in"><button class="btn sm" data-a="stLog">Was ist neu?</button><span class="ver">Version ${VERSION}</span>${skinFoot()}</div>
   </div>`;
 const startTitle = startHome,

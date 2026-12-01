@@ -60,8 +60,10 @@ const gearOwner = k => {
       dd.g.innerHTML = u ? tokSVG(u.t, 0, u.s, u.ench || u.el) : ch ? chSVG(ch.c) : itemSVG(it);
       document.body.appendChild(dd.g);
     }
+    /* mit dem Finger gezogen schwebt die Marke über der Fingerkuppe (wie auf der Karte, 41-board.js) */
+    dd.up = e.pointerType === 'touch' && dd.uid != null ? 38 : 0;
     dd.g.style.left = e.clientX + 'px';
-    dd.g.style.top = e.clientY + 'px';
+    dd.g.style.top = e.clientY - dd.up + 'px';
   });
   document.addEventListener(
     'touchmove',
@@ -105,14 +107,22 @@ const gearOwner = k => {
       render();
       return;
     }
-    const b = bd.getBoundingClientRect();
-    if (e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom) {
+    const b = bd.getBoundingClientRect(),
+      /* sichtbarer Kartenausschnitt: gezoomt (42-deploy-zoom.js) ragt das Feld über seinen Rahmen hinaus */
+      vw = bd.parentElement ? bd.parentElement.getBoundingClientRect() : b,
+      cy = e.clientY - (d.up || 0);
+    if (
+      e.clientX >= Math.max(b.left, vw.left) &&
+      e.clientX <= Math.min(b.right, vw.right) &&
+      cy >= Math.max(b.top, vw.top) &&
+      cy <= Math.min(b.bottom, vw.bottom)
+    ) {
       S.selE = null;
       /* seitliche Aufstellung: Bildschirmpunkt in den gedrehten Rahmen (placeAt rechnet dort) */
-      const [x, y] = latIn(((e.clientX - b.left) / b.width) * GWD, ((e.clientY - b.top) / b.height) * GHD);
+      const [x, y] = latIn(((e.clientX - b.left) / b.width) * GWD, ((cy - b.top) / b.height) * GHD);
       if (d.uid != null) {
         S.selS = [];
-        placeAt(gu(d.uid), x, y);
+        (S.step === 'deploy' && typeof dpDrop === 'function' ? dpDrop : placeAt)(gu(d.uid), x, y);
       } else {
         const tg = fielded().find(u => hitU(u, x, y));
         if (!tg) S.msg = 'Auf ein eigenes Regiment auf dem Feld ziehen.';
