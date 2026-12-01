@@ -4,6 +4,7 @@ const CHANGES = [
   {
     v: '0.19.0',
     t: [
+      'Endlosmodus: In den Spieloptionen gibt es bei den Schlachten jetzt „∞ Endlos“ – keine feste Länge, der Feldzug endet mit deiner dritten Niederlage (Leben stehen in der Kopfzeile); ab Schlacht 9 große Felder; eigene Bestenliste „∞“',
       'Jede Einheit hat eine feste Rolle – nach ihrem Namen, nicht nach den Einheiten, aus denen sie entstanden ist. Die Rolle steht oben auf der Einheitenkarte, in den Regeln gibt es den Abschnitt „Rollen“ mit allen 13 Aufträgen',
       'Reiterei, Linie, Horden und Flieger mit Fernwaffe feuern im Anmarsch und gehen dann in den Nahkampf, statt hinten zu stehen (z. B. Kürassiere, Sturmschwadron, Donnerreiter). Ein Karree schießt aus der Stellung und weicht nicht',
       'Kämpfer mit Heilung (Hammermönche, Pilgerzug, Glaubenssturm, Gorgonengarde, Wandelnde Festung, Silberwacht) kämpfen in der Front und heilen nebenbei',

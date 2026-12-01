@@ -7903,6 +7903,7 @@ const CHANGES = [
   {
     v: '0.19.0',
     t: [
+      'Endlosmodus: In den Spieloptionen gibt es bei den Schlachten jetzt „∞ Endlos“ – keine feste Länge, der Feldzug endet mit deiner dritten Niederlage (Leben stehen in der Kopfzeile); ab Schlacht 9 große Felder; eigene Bestenliste „∞“',
       'Jede Einheit hat eine feste Rolle – nach ihrem Namen, nicht nach den Einheiten, aus denen sie entstanden ist. Die Rolle steht oben auf der Einheitenkarte, in den Regeln gibt es den Abschnitt „Rollen“ mit allen 13 Aufträgen',
       'Reiterei, Linie, Horden und Flieger mit Fernwaffe feuern im Anmarsch und gehen dann in den Nahkampf, statt hinten zu stehen (z. B. Kürassiere, Sturmschwadron, Donnerreiter). Ein Karree schießt aus der Stellung und weicht nicht',
       'Kämpfer mit Heilung (Hammermönche, Pilgerzug, Glaubenssturm, Gorgonengarde, Wandelnde Festung, Silberwacht) kämpfen in der Front und heilen nebenbei',
@@ -18798,7 +18799,7 @@ const NMAX = 8,
   cfgLoad = () => {
     try {
       const c = JSON.parse(localStorage.getItem('kampagne.cfg'));
-      if (c && c.n >= 2 && c.n <= NMAX && Array.isArray(c.facs) && c.facs.some(f => FAC[f]) && c.nb >= 2) return cfgFix(c);
+      if (c && c.n >= 2 && c.n <= NMAX && Array.isArray(c.facs) && c.facs.some(f => FAC[f]) && (c.nb >= 2 || c.nb === 0)) return cfgFix(c);
     } catch (e) {
       /* kein Speicher */
     }
@@ -18818,7 +18819,17 @@ const NMAX = 8,
       .replace(/[\u0000-\u001f\u007f<>]/g, '')
       .trim()
       .slice(0, ARMYMAX),
-  NB = () => (S && S.cfg && S.cfg.nb) || 8;
+  /* Endlosmodus (nb = 0): keine feste Zahl Schlachten, der Feldzug endet mit der LIVES-ten eigenen Niederlage */
+  LIVES = 3,
+  endless = () => !!(S && S.cfg && S.cfg.nb === 0),
+  NB = () => (endless() ? 0 : (S && S.cfg && S.cfg.nb) || 8),
+  livesLeft = () => LIVES - ((S && S.tab && S.tab[''] && S.tab[''].l) || 0),
+  /* Länge, nach der sich Kartenwahl und Spätphase richten: im Endlosmodus wie ein Feldzug über 12 Schlachten,
+     danach bleibt es bei den großen Feldern */
+  mapNb = () => (endless() ? 12 : NB()),
+  /* „Schlacht 3/8“ bzw. im Endlosmodus „Schlacht 3 · Leben 2/3“ */
+  roundTxt = () => (endless() ? `${S.round} · Leben ${livesLeft()}/${LIVES}` : `${S.round}/${NB()}`),
+  nbTxt = nb => (nb === 0 ? 'Endlos' : `${nb} Schlachten`);
 const isDraftR = r => r % 2 === 1,
   /* Fortschritt auf der alten 16-Runden-Skala (Steingüte, Feldgröße, KI-Ausbau) */
   rEq = r => 2 * r - 1,
@@ -18969,7 +18980,7 @@ function newRun() {
     tab: {}
   };
   /* erste Schlacht: immer ein normales Feld (große Felder erst im letzten Drittel, siehe mapPool) */
-  const P0 = mapPool(1, NB());
+  const P0 = mapPool(1, mapNb());
   S.map = mkMap(P0[rnd(P0.length)]);
   S.units.push({ uid: S.uid++, t: 'KNG', s: 1, b: zero(), f: 0, pos: null, el: '', kr: 1, ins: [] });
   place([S.units[0]], 0, S.map);
@@ -19063,7 +19074,7 @@ function startRound() {
   S.prev = false;
   S.selE = null;
   S.msg0 =
-    `Schlacht ${S.round}/${NB()} auf ${S.map.n} gegen ${S.ename}. Wetter: ${WX[S.wx].n} (${WX[S.wx].d}). ` +
+    `Schlacht ${roundTxt()} auf ${S.map.n} gegen ${S.ename}. Wetter: ${WX[S.wx].n} (${WX[S.wx].d}). ` +
     (dr
       ? `Erst Draft mit allen Heeren (${DRP} Packs zu je ${DRS} Steinen), dann bauen und aufstellen.`
       : `Diesmal kein Draft (nur vor jeder zweiten Schlacht) – direkt bauen und aufstellen.`);
@@ -20367,7 +20378,13 @@ function next() {
     for (let n = trossLv(M, 'hunt'); n > 0; n--) add('l');
   }
   if (S.mp) return mpNext();
-  if (S.round >= NB()) {
+  if (endless() && livesLeft() <= 0) {
+    /* Endlosmodus: mit der letzten Niederlage endet der Feldzug; gewertet wird der Score */
+    const t = S.tab[''] || { w: 0 };
+    S.phase = 'over';
+    S.won = false;
+    S.msg = `<b>Feldzug beendet.</b> ${LIVES} Niederlagen – dein Heer hielt ${S.round} Schlachten durch und gewann ${t.w}.`;
+  } else if (!endless() && S.round >= NB()) {
     /* nach der letzten Schlacht entscheidet die Rangliste: Platz 1 gewinnt den Feldzug */
     S.phase = 'over';
     S.won = rankOrder()[0].n === '';
@@ -20383,7 +20400,7 @@ function next() {
     /* nach jeder Schlacht: neues Gelände wählen, nächster Gegner ist das nächste Volk */
     S.phase = 'route';
     /* Auswahl passend zur nächsten Schlacht: im letzten Drittel des Feldzugs große Felder */
-    S.ropts = mapPool(S.round + 1, NB())
+    S.ropts = mapPool(S.round + 1, mapNb())
       .filter(i => i !== S.map.i)
       .sort(() => Math.random() - 0.5)
       .slice(0, 3);
@@ -28648,7 +28665,7 @@ const abil = B =>
 /* Spieloptionen in der Volkswahl (Einzelspiel): kurze Übersicht, ändern über ⚙ (47-setup.js) */
 function cfgHTML() {
   const c = S.cfg || CFG0;
-  return `<div class="cfg cfgs"><span><b>${esc(S.army)}</b> <span class="note">${c.n} Heere · ${c.nb} Schlachten · Gegner: ${seatSum(c)}</span></span><button class="btn sm" data-a="suOpen">⚙ Spieloptionen</button></div>`;
+  return `<div class="cfg cfgs"><span><b>${esc(S.army)}</b> <span class="note">${c.n} Heere · ${nbTxt(c.nb)} · Gegner: ${seatSum(c)}</span></span><button class="btn sm" data-a="suOpen">⚙ Spieloptionen</button></div>`;
 }
 /* Befehlsleiste über der Karte beim Aufstellen: alles, was vor dem Kampf noch zu tun ist, ohne Scrollen.
    Knöpfe mit Klasse „todo“ leuchten, solange dort etwas offen ist. */
@@ -29145,7 +29162,7 @@ function renderSteps(B, ST) {
 /* Zeile mit Karte, Schlacht, Gegner, Wetter, Siegen */
 function renderStats() {
   $('stats').innerHTML =
-    `<span><b>${S.map.n}</b> · Schlacht ${S.round}/${NB()}</span><span>Gegner <b>${S.opp && S.opp.fac ? FAC[S.opp.fac].n : '–'}</b></span><span>Wetter <b>${WX[S.wx].n}</b></span><span>Siege <b>${(S.tab[""] || { w: 0 }).w}</b></span><span>Aktuell aufgestellt <b>${onboard().length}</b>/${cap()}</span>`;
+    `<span><b>${S.map.n}</b> · Schlacht ${roundTxt()}</span><span>Gegner <b>${S.opp && S.opp.fac ? FAC[S.opp.fac].n : '–'}</b></span><span>Wetter <b>${WX[S.wx].n}</b></span><span>Siege <b>${(S.tab[""] || { w: 0 }).w}</b></span><span>Aktuell aufgestellt <b>${onboard().length}</b>/${cap()}</span>`;
 }
 /* Statuszeile (Moral, Kampflog, Ergebnis, Rangliste), Mehrspieler-Leiste, Feldleiste, Bericht, Volkswahl */
 function renderStatus() {
@@ -29620,7 +29637,7 @@ function rankHTML() {
       `<tr${x.n ? '' : ' class="me"'}><td>${i + 1}</td><td>${x.n || `<b>${esc(S.army || 'Du')}</b>`} <small>${x.f ? FAC[x.f].n : ''}</small></td><td>${x.t.w}</td><td>${x.t.l}</td><td><b>${rankPts(x.t)}</b></td></tr>`
   ).join(
     ''
-  )}</table>${du}<p class="note">Sieg 3 Punkte. Wer nach ${NB()} Schlachten vorn liegt, gewinnt den Feldzug.</p>`;
+  )}</table>${du}<p class="note">Sieg 3 Punkte. ${endless() ? `Endlos: Der Feldzug endet mit deiner ${LIVES}. Niederlage (noch ${livesLeft()} Leben).` : `Wer nach ${NB()} Schlachten vorn liegt, gewinnt den Feldzug.`}</p>`;
 }
 
 /* Anwerben: oben, was mit deinen Rohstoffen jetzt geht; darunter, was noch fehlt.
@@ -29923,12 +29940,14 @@ function rulesHTML() {
       'ziel',
       'Ziel und Ablauf',
       ul([
-        `Ein Feldzug hat ${NB()} Schlachten. Wer danach Platz 1 der Rangliste hält, gewinnt den Feldzug.`,
+        endless()
+          ? `Endlosmodus: Es gibt keine feste Zahl Schlachten. Der Feldzug endet mit deiner ${LIVES}. Niederlage (Leben ${livesLeft()}/${LIVES}); gewertet wird der Score aller Schlachten in einer eigenen Bestenliste (∞). Die Spätphase mit großen Feldern beginnt mit Schlacht 9.`
+          : `Ein Feldzug hat ${NB()} Schlachten. Wer danach Platz 1 der Rangliste hält, gewinnt den Feldzug.`,
         `<b>Plaketten:</b> Die Form zeigt das Volk – Barbaren gezackt, Dunkelelfen Raute, Zwerge Achteck, Orks Wappenschild, Hochelfen Tropfen; Wesen sind rund. Hell = deine, rot = gegnerische Einheiten. Der Rand zeigt die Stufe (Bronze, Silber, Gold), kleine Zeichen unten rechts die zweite Einheit einer Kombination. Jedes Volk hat sein eigenes Lager.`,
         `<b>Heer und Feld:</b> Deine Armee ist unbegrenzt. Aufs Feld dürfen in Schlacht 1 drei Regimenter, danach je Schlacht eines mehr (höchstens 10). Der Rest wartet in der Reserve.`,
         `Jede Runde hat drei Schritte: <b>Kaufen</b> (Draft, vor jeder zweiten Schlacht, beginnend mit der ersten), <b>Bauen</b>, <b>Aufstellen</b> (mit der Strategie des Generals) – dann folgt die Schlacht.`,
         `Jede Schlacht findet auf einem anderen Gelände statt: Nach jeder Schlacht wählst du aus zwei Schlachtfeldern das nächste. Veränderungen am Gelände (Brand, Schanzen, Wald, Lava) gelten nur für diese eine Schlacht.`,
-        `<b>Spieloptionen</b> (vor dem Einzelspiel, später über ⚙ in der Volkswahl): der Name deines Heeres – er steht in der Rangliste und am Ende in der Bestenliste –, 2–${NMAX} Heere, 4–12 Schlachten, die Völker im Spiel und für jedes KI-Heer ein festes Volk oder Zufall. Ein Volk darf mehrfach antreten, auch dein eigenes. Zufall nimmt aus den Völkern im Spiel zuerst verschiedene, erst danach doppelte. Jedes KI-Heer trägt einen eigenen Namen. Du kämpfst reihum gegen jedes KI-Heer. Die übrigen KI-Heere schlagen paarweise eigene Schlachten; bei ungerader Zahl setzt eines aus. Ergebnisse zählen für die Rangliste.`,
+        `<b>Spieloptionen</b> (vor dem Einzelspiel, später über ⚙ in der Volkswahl): der Name deines Heeres – er steht in der Rangliste und am Ende in der Bestenliste –, 2–${NMAX} Heere, 4–12 Schlachten oder Endlos (bis zur ${LIVES}. Niederlage), die Völker im Spiel und für jedes KI-Heer ein festes Volk oder Zufall. Ein Volk darf mehrfach antreten, auch dein eigenes. Zufall nimmt aus den Völkern im Spiel zuerst verschiedene, erst danach doppelte. Jedes KI-Heer trägt einen eigenen Namen. Du kämpfst reihum gegen jedes KI-Heer. Die übrigen KI-Heere schlagen paarweise eigene Schlachten; bei ungerader Zahl setzt eines aus. Ergebnisse zählen für die Rangliste.`,
         `Zwischen den Schlachten zeigt die Rangliste alle Heere: Sieg 3 Punkte, Niederlage 0.`,
         `<b>Spielstand:</b> Das Einzelspiel speichert sich laufend im Browser – „Feldzug fortsetzen“ auf dem Startbildschirm. Je Gerät gibt es einen Feldzug. Wer während einer Schlacht schließt, macht nach der Schlacht weiter; das Ergebnis steht fest. Mehrspieler-Partien liegen auf dem Server und verfallen nach 45 Tagen ohne Zug, allein gestartete (nur du gegen KI) nach 14 Tagen.`,
         `Wetter: ${Object.values(WX)
@@ -30175,14 +30194,15 @@ const runScore = () => {
 };
 /* beste einzelne Schlacht des Feldzugs (für die Statistik der Bestenliste) */
 const bestBattle = () => Math.max(0, ...Object.values((S && S.scB) || {}));
-const LB = { list: null, stats: null, err: '', sent: false, busy: false, mine: null, nb: 0 };
+const LB = { list: null, stats: null, err: '', sent: false, busy: false, mine: null, nb: null };
 /* Antwort des Servers: { list, stats } – ältere Server liefern nur die Liste */
 const lbTake = j => {
   LB.list = Array.isArray(j) ? j : j.list || [];
   LB.stats = Array.isArray(j) ? null : j.stats || null;
 };
-const LBNB = [4, 6, 8, 10, 12],
-  lbNb = () => LB.nb || (S ? NB() : 8);
+/* eine Liste je Feldzuglänge; 0 = Endlosmodus */
+const LBNB = [4, 6, 8, 10, 12, 0],
+  lbNb = () => LB.nb ?? (S ? NB() : 8);
 const lbName = () => {
   try {
     return localStorage.getItem('kampagne.name') || '';
@@ -30228,7 +30248,7 @@ async function lbSend() {
     const j = await r.json();
     lbTake(j);
     LB.mine = j.id;
-    LB.nb = j.nb || NB();
+    LB.nb = j.nb ?? NB();
     LB.sent = true;
     LB.err = '';
   } catch (e) {
@@ -30241,7 +30261,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 /* Auswahl der Feldzuglänge über der Liste */
 const lbTabs = () =>
   `<div class="lbtabs"><span class="note">Schlachten:</span>${LBNB.map(
-    n => `<button class="fch${n === lbNb() ? ' on' : ''}" data-a="lbNb" data-v="${n}">${n}</button>`
+    n => `<button class="fch${n === lbNb() ? ' on' : ''}" data-a="lbNb" data-v="${n}">${n || '∞'}</button>`
   ).join('')}</div>`;
 function lbTable() {
   if (LB.err) return `<p class="note">${LB.err}</p>`;
@@ -30268,7 +30288,7 @@ function lbRows() {
         ].filter(Boolean),
         kz = [
           `${x.w}–${x.l}`,
-          `Ø ${Math.round(sc / (x.nb || nb))} je Schlacht`,
+          `Ø ${Math.round(sc / (x.nb || nb || x.w + x.l || 1))} je Schlacht`,
           Number.isInteger(x.bs) && x.bs > 0 ? `beste ${x.bs}` : ''
         ].filter(Boolean);
       return `<li class="lbr${i < 3 ? ' top' + (i + 1) : ''}${x.id === LB.mine ? ' me' : ''}"><span class="lbp">${i + 1}</span><span class="lbn"><b>${esc(x.name)}</b><small>${info.join(' · ')}</small><small>${kz.join(' · ')}</small></span><span class="lbs">${sc}</span></li>`;
@@ -30294,11 +30314,11 @@ function lbStats() {
   }`;
 }
 const lbRule = () =>
-  'Der Score wertet jede Schlacht: den Sieg, wie deutlich und wie schnell er errungen wurde, das Kräfteverhältnis – und am Ende den Feldzug. Genauer verraten die Chronisten es nicht. Jede Feldzuglänge hat eine eigene Liste.';
+  'Der Score wertet jede Schlacht: den Sieg, wie deutlich und wie schnell er errungen wurde, das Kräfteverhältnis – und am Ende den Feldzug. Genauer verraten die Chronisten es nicht. Jede Feldzuglänge hat eine eigene Liste, der Endlosmodus auch (∞).';
 /* am Ende des Feldzugs: Ergebnis, Eintragen, Liste */
 function lbOver() {
   const r = runRes();
-  return `<h3 class="sbh">Bestenliste</h3><p>${esc(S.army || 'Dein Heer')} – Score: <b>${r.sc}</b> (${r.w} Siege, ${r.l} Niederlagen in ${NB()} Schlachten${r.won ? ', Feldzug gewonnen' : ''}).</p>`;
+  return `<h3 class="sbh">Bestenliste</h3><p>${esc(S.army || 'Dein Heer')} – Score: <b>${r.sc}</b> (${r.w} Siege, ${r.l} Niederlagen in ${endless() ? `${r.w + r.l} Schlachten, endlos` : `${NB()} Schlachten`}${r.won ? ', Feldzug gewonnen' : ''}).</p>`;
 }
 /* Eingabefeld und Liste stehen außerhalb des neu gezeichneten Bereichs: Das Feld wird nie ersetzt,
    so bleibt die Handy-Tastatur offen, egal was gerade neu gezeichnet wird. */
@@ -31278,9 +31298,9 @@ function startCont() {
   if (!d) return '';
   const o = d.S,
     t = (o.tab && o.tab['']) || { w: 0, l: 0 },
-    nb = (o.cfg && o.cfg.nb) || 8,
+    nb = o.cfg && o.cfg.nb === 0 ? 0 : (o.cfg && o.cfg.nb) || 8,
     when = new Date(d.at).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
-  return `<button class="btn main stbig" data-a="stCont">▶ Feldzug fortsetzen<small>${o.army ? esc(o.army) + ' · ' : ''}${FAC[o.fac] ? FAC[o.fac].n : ''} · Schlacht ${o.round}/${nb} · ${t.w} ${t.w === 1 ? 'Sieg' : 'Siege'}, ${t.l} ${t.l === 1 ? 'Niederlage' : 'Niederlagen'} · ${when}</small></button>`;
+  return `<button class="btn main stbig" data-a="stCont">▶ Feldzug fortsetzen<small>${o.army ? esc(o.army) + ' · ' : ''}${FAC[o.fac] ? FAC[o.fac].n : ''} · Schlacht ${nb ? `${o.round}/${nb}` : `${o.round} · Endlos`} · ${t.w} ${t.w === 1 ? 'Sieg' : 'Siege'}, ${t.l} ${t.l === 1 ? 'Niederlage' : 'Niederlagen'} · ${when}</small></button>`;
 }
 const startLog = () =>
   `<div class="stbox"><div class="menuh"><b>Was ist neu?</b><button class="btn" data-a="stBack">Zurück</button></div>${changeList().map(
@@ -31390,7 +31410,7 @@ if (typeof addEventListener === 'function') addEventListener('load', () => (STAR
 /* Autobattler · Spieloptionen vor dem Einzelspiel: Name deines Heeres, Zahl der Heere und Schlachten, Völker im Spiel
    und das Volk jedes KI-Heeres (oder Zufall; ein Volk darf mehrfach antreten). Gespeichert in localStorage (cfgStore). */
 const SETUP = { c: null, from: '' },
-  SETNB = [4, 6, 8, 10, 12],
+  SETNB = [4, 6, 8, 10, 12, 0] /* 0 = Endlos */,
   SETN = Array.from({ length: NMAX - 1 }, (_, i) => i + 2);
 /* öffnen: vom Startbildschirm (from '') oder aus der Volkswahl im laufenden Spiel (from 'game') */
 function setupOpen(from) {
@@ -31426,11 +31446,11 @@ function setupPage() {
     <div class="panel">
       <label class="suname"><span class="lbl">Name deines Heeres</span><input id="armyN" maxlength="${ARMYMAX}" value="${esc(c.army)}" placeholder="z. B. Die Eisernen Wölfe" autocomplete="off" enterkeyhint="done" /></label>
       ${row('Heere', chips('suN', SETN, v => v === c.n))}
-      ${row('Schlachten', chips('suB', SETNB, v => v === c.nb))}
+      ${row('Schlachten', chips('suB', SETNB, v => v === c.nb, v => (v ? v : '∞ Endlos')))}
       ${row('Völker', chips('suF', FK, v => c.facs.includes(v), v => FAC[v].n))}
       <div class="suseats">${seats}</div>
     </div>
-    <button class="btn main stbig" data-a="suGo">Weiter: Volk wählen<small>${c.n} Heere · ${c.nb} Schlachten · Gegner: ${seatSum(c)}</small></button></div>`;
+    <button class="btn main stbig" data-a="suGo">Weiter: Volk wählen<small>${c.n} Heere · ${nbTxt(c.nb)}${c.nb ? '' : ` (${LIVES} Leben)`} · Gegner: ${seatSum(c)}</small></button></div>`;
 }
 /* Eingaben ohne Neuzeichnen übernehmen: so bleibt die Handy-Tastatur offen */
 if (typeof document !== 'undefined') {
@@ -36648,13 +36668,13 @@ const TUTC = [
       {
         h: 'Willkommen bei „Die Kampagne“',
         t: () =>
-          `Du führst ein Heer durch einen Feldzug aus <b>${NB()} Schlachten</b> gegen KI-Heere. Die Schlachten laufen von selbst – deine Arbeit ist die Vorbereitung: Rohstoffe draften, Einheiten bauen, das Heer aufstellen. Wer am Ende Platz 1 der Rangliste hält, gewinnt (Sieg = 3 Punkte).`
+          `Du führst ein Heer durch einen Feldzug ${endless() ? `ohne feste Länge (<b>Endlos</b>: Schluss nach deiner ${LIVES}. Niederlage)` : `aus <b>${NB()} Schlachten</b>`} gegen KI-Heere. Die Schlachten laufen von selbst – deine Arbeit ist die Vorbereitung: Rohstoffe draften, Einheiten bauen, das Heer aufstellen. Wer am Ende Platz 1 der Rangliste hält, gewinnt (Sieg = 3 Punkte).`
       },
       {
         h: 'Spieloptionen',
         el: '#facP .cfg',
         t: () =>
-          'Deine Spieloptionen: Name deines Heeres, Heere, Schlachten und die Völker der Gegner. <b>⚙ Spieloptionen</b> ändert sie. Für den Anfang reichen <b>2 Heere</b> und <b>4 Schlachten</b> – so lernst du alles in kurzer Zeit.'
+          'Deine Spieloptionen: Name deines Heeres, Heere, Schlachten (oder Endlos) und die Völker der Gegner. <b>⚙ Spieloptionen</b> ändert sie. Für den Anfang reichen <b>2 Heere</b> und <b>4 Schlachten</b> – so lernst du alles in kurzer Zeit.'
       },
       {
         h: 'Volk wählen',
