@@ -721,7 +721,7 @@ const gem = (st, a, i, sel, off, n, ns) =>
   `<button class="gem${sel ? ' sel' : ''}${off ? ' off' : ''}${isRare(st) ? ' rare' : ''}" data-a="${a}" data-v="${i}" aria-label="${itName(st)}">${itemSVG(st)}${n > 1 || ns > 1 ? `<b class="gct">${ns ? ns + '/' : '×'}${n}</b>` : ''}<small>${st.type === 'rel' ? RELI[st.r].n : stName(st)}</small></button>`;
 /* Charakter-Plakette: Rang-Farbe am Rand */
 const chSVG = (c, noPic) =>
-  `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#2a1216" stroke="${['', '#b07a3a', '#d3d9e1', '#f2c64c'][CHR[c].rk]}" stroke-width="3"/>${(!noPic && crePic(c, 6, 6, 28)) || `<use href="#${CHR[c].ic}" x="9" y="9" width="22" height="22" style="color:#f3e6cf"/>`}</svg>`;
+  `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#2a1216" stroke="${['', '#b07a3a', '#d3d9e1', '#f2c64c'][CHR[c].rk]}" stroke-width="3"/>${(!noPic && (crePic(c, 6, 6, 28) || chPix(c, 4, 4, 32))) || `<use href="#${CHR[c].ic}" x="9" y="9" width="22" height="22" style="color:#f3e6cf"/>`}</svg>`;
 /* Knopf-Symbole: Aktion → Symbol im Sprite (index.html) */
 
 /* Einheitentyp = Rolle im Kampf (roleOf): kleines Symbol */

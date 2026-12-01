@@ -44,10 +44,11 @@ function mapDims(m) {
   frameDims(LATF.on);
 }
 /* Große Karten in späten Schlachten: das letzte Drittel des Feldzugs (Schlacht r von nb) wird auf großen Feldern
-   geschlagen, alle anderen auf normalen. mapPool liefert die Kartennummern, die für Schlacht r infrage kommen. */
+   geschlagen, alle anderen auf normalen. mapPool liefert die Kartennummern, die für Schlacht r infrage kommen
+   (ohne die besonderen Schlachtfelder, MAPS[i].site – die setzt nur 33-heroes in die Auswahl). */
 const lateBattle = (r, nb) => r > nb - Math.ceil(nb / 3),
   mapPool = (r, nb) =>
-    MAPS.map((_, i) => i).filter(i => !!MAPS[i].big === lateBattle(r, nb));
+    MAPS.map((_, i) => i).filter(i => !MAPS[i].site && !!MAPS[i].big === lateBattle(r, nb));
 /* ── Seitliche Aufstellung (0.14) ────────────────────────────────────────────────────────────────
    Das Gelände bleibt, wie es ist; nur die Aufstellungszonen liegen links (eigene) und rechts (Gegner).
    Kampf, Befehle und Aufstellen rechnen dafür in einem um 90° gedrehten Rahmen („Rahmen“: eigene Seite unten,
@@ -1591,8 +1592,56 @@ const MAPS = [
     hills: mir([30, 30, 5, 1, 2.8, 20], [62, 46, 4, 1, 2, -40], [50, 22, 9, 0.2, 2.2, 0]),
     ruins: mir([24, 52, 3]),
     rubble: mir([56, 34, 3])
+  },
+  /* Paket 10 (0.19): die fünf besonderen Schlachtfelder (site = Art in HSITE, 33-heroes). Sie kommen nie in die normale
+     Auswahl (mapPool), nur wenn ein Feld der Kartenwahl besonders ist. Der Ort liegt in der Mitte; Licht und Stimmung
+     malt 41-site-mood. Jede gibt es zusätzlich als große Karte (unten angehängt) für das letzte Drittel des Feldzugs. */
+  {
+    n: 'Hain des Schwertes',
+    site: 'sword',
+    bio: 'herbst',
+    d: 'Ein uralter Wald, so dicht, dass kaum Licht den Boden erreicht. Nur ein einzelner Strahl fällt auf die Lichtung – dort steckt ein Schwert im Stein.',
+    forest: mir([2, 30, 10, 2.6, 90], [16, 10, 8, 2, 20], [60, 14, 8, 2, -10], [24, 32, 4.2, 1.4, 30], [56, 36, 3.6], [8, 58, 5], [36, 30, 3], [74, 30, 4, 1.6, 0])
+  },
+  {
+    n: 'Wachtturm im Abendrot',
+    site: 'hero',
+    d: 'Ein Hügel mit dem Lagerfeuer eines einsamen Kriegers, im roten Licht der sinkenden Sonne. Wer den Hügel nimmt, gewinnt einen Gefährten.',
+    hills: [[40, 50, 8, 0.9, 1.5, 0], ...mir([14, 30, 6, 0.2, 2, 20])],
+    ruins: mir([30, 44, 2.2]),
+    forest: mir([4, 26, 5, 1.8, 80], [70, 40, 3]),
+    marks: mirM(['turm', 18, 56, 4])
+  },
+  {
+    n: 'Gruftfeld',
+    site: 'crown',
+    bio: 'heide',
+    d: 'Ein vergessener Friedhof der Gruftkönige. Kalter Nebel liegt zwischen den Grabsteinen, in der Mitte steht die offene Gruft.',
+    marks: [['friedhof', 40, 50, 8, 0], ...mirM(['obelisk', 26, 34, 3], ['friedhof', 14, 28, 5, 90])],
+    swamp: mir([12, 62, 3], [64, 30, 2.4]),
+    forest: mir([2, 40, 5, 2, 90])
+  },
+  {
+    n: 'Hügelgrab der Ahnen',
+    site: 'horn',
+    bio: 'heide',
+    d: 'Ein flacher Grabhügel in der Heide, umringt von alten Steinkreisen. In der Dämmerung glüht das Horn der Ahnen auf seiner Kuppe.',
+    hills: [[40, 50, 6, 0.6, 1.2, 0], ...mir([62, 28, 6, 0.2, 2, 30])],
+    marks: mirM(['steinkreis', 16, 32, 5]),
+    forest: mir([70, 52, 3.4], [6, 70, 4, 1.6, 60])
+  },
+  {
+    n: 'Sternenkrater',
+    site: 'stones',
+    bio: 'asche',
+    d: 'Nachts schlug hier ein Stern ein. Der Krater glüht noch, ringsum liegen Trümmer und funkelnde Splitter – seltene Steine für den Sieger.',
+    rubble: mir([31, 46, 2.2], [36, 40, 2], [45, 40, 2], [50, 46, 2.2], [24, 30, 3]),
+    marks: mirM(['kristall', 18, 44, 4]),
+    hills: mir([58, 24, 7, 0.2, 2, 0])
   }
 ];
+/* jede besondere Karte zusätzlich als große Karte (gleiches Raster, weiter gespreizt) */
+MAPS.filter(M => M.site && !M.big).forEach(M => MAPS.push({ ...JSON.parse(JSON.stringify(M)), big: 1 }));
 /* Kurzbeschreibung je Karte – erscheint als Vorschau vor dem Draft */
 const MAPD = {
   'Furt am Weißen Fluss': 'Ein breiter Fluss teilt das Feld, nur zwei Furten führen hinüber. Wer sie zuerst besetzt, bestimmt, wo gekämpft wird.',

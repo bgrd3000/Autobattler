@@ -79,6 +79,31 @@ click('fac', 'zw');
   HEROQ.spec = s0;
   chk(S.phase === 'route' && S.rspec && S.ropts.includes(S.rspec.i), 'Kartenwahl: ein Feld ist besonders');
   chk(/Besonderes Schlachtfeld/.test(routeModal()), 'Schild in der Kartenwahl');
+  /* eigene Karten der Orte: je Art eine normale und eine große, nie in der normalen Auswahl */
+  {
+    const SM = MAPS.filter(M => M.site);
+    chk(Object.keys(HSITE).every(k => SM.filter(M => M.site === k).length === 2 && SM.some(M => M.site === k && M.big)), 'je Ort eine eigene Karte (normal und groß)');
+    chk([1, 5, 9, 12].every(r => mapPool(r, 12).every(i => !MAPS[i].site)), 'besondere Karten nicht im normalen Kartenpool');
+    const M = MAPS[S.rspec.i];
+    chk(M.site === S.rspec.k, 'das besondere Feld ist die Karte seines Ortes: ' + M.n);
+    const cx = { createRadialGradient: () => ({ addColorStop() {} }), createLinearGradient: () => ({ addColorStop() {} }) },
+      ctx = new Proxy(cx, { get: (o, k) => o[k] || (() => {}), set: () => true });
+    let ok = true;
+    try {
+      Object.keys(MOOD).forEach(k => ['dk', 'lt'].forEach(f => MOOD[k][f](ctx, 480, 600, 240, 300, 4)));
+    } catch (e) {
+      ok = false;
+    }
+    chk(ok && Object.keys(HSITE).every(k => MOOD[k]), 'Stimmung für jeden Ort malt ohne Fehler');
+  }
+  {
+    const m0 = S.map;
+    S.map = mkMap(S.rspec.i);
+    const h = heroSitePlace(S.rspec.k);
+    chk(h.mood === S.rspec.k && Math.abs(h.x - GWD / 2) < 0.01 && Math.abs(h.y - GHD / 2) < 0.01, 'auf der eigenen Karte: Ort genau in der Mitte, mit Stimmung');
+    S.map = m0;
+    mapDims(m0);
+  }
   S.rspec.k = 'sword';
   route(S.rspec.i);
   const s = S.map.hsite;
