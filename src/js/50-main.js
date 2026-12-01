@@ -322,8 +322,12 @@ document.addEventListener('click', e => {
     const go = () => {
       routeBusy = false;
       if (S.phase !== 'route') return;
-      route(+a.slice(5));
-      render();
+      /* auch wenn beim Wechsel etwas wirft: neu zeichnen, sonst bleibt die Kartenwahl gesperrt stehen */
+      try {
+        route(+a.slice(5));
+      } finally {
+        render();
+      }
     };
     if (!e.isTrusted || typeof requestAnimationFrame !== 'function') return go();
     routeBusy = true;

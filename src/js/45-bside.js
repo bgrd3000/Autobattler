@@ -78,7 +78,7 @@ function bsHead(s, fr, f0, name) {
     st0 = f0.us.filter(o => o.side === s),
     hp = cur.reduce((a, o) => a + o.hp, 0),
     hp0 = st0.reduce((a, o) => a + o.max, 0) || 1,
-    m = fr.mor[s],
+    m = Math.round(fr.mor[s]),
     fl = cur.filter(o => o.fl).length,
     k = cur.find(o => U[o.t].king),
     k0 = st0.find(o => U[o.t].king);

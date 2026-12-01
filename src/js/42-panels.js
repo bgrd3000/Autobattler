@@ -606,7 +606,7 @@ function renderStats() {
 function renderStatus() {
   let st = S.msg || '';
   if (S.phase === 'battle' || S.phase === 'result') {
-    const fm = S.frames[S.fi].mor,
+    const fm = S.frames[S.fi].mor.map(Math.round),
       mb = (v, c) =>
         `<span class="mbar"><span style="width:${Math.min(100, v / 1.25)}%;background:${c}"></span></span>`;
     st = `<div class="mor"><span>Moral du <b>${fm[0]}</b>${mb(fm[0], fm[0] < 25 ? '#e0505a' : fm[0] < 50 ? '#e0b13a' : '#6fcf6a')}</span><span>${S.ename} <b>${fm[1]}</b>${mb(fm[1], fm[1] < 25 ? '#e0505a' : fm[1] < 50 ? '#e0b13a' : '#6fcf6a')}</span></div>`;
