@@ -229,11 +229,15 @@ function cpxHat(G, P, fc, role, R, own) {
   if (role === 'mage' || role === 'priest' || role === 'scout') {
     /* Kapuze bzw. Spitzhut */
     const c = own.cl || P.cl;
-    if (role === 'mage' && (fc === 'he' || fc === '*'))
-      G.poly([[7, 9], [25, 9], [19, 7], [17, 0], [14, 1], [13, 7]], c);
-    else {
-      G.poly([[9, 7], [16, 2], [23, 7], [24, 18], [22, 22], [22, 12], [10, 12], [10, 22], [8, 18]], c);
-      G.rect(10, 6, 12, 3, c);
+    /* keine Spitzhüte: Hochelfen-Magier mit Stirnreif, alle anderen mit runder, tiefer Kapuze */
+    if (role === 'mage' && fc === 'he') {
+      G.ell(16, 8, 6, 3, own.hr || P.hr);
+      G.rect(10, 8, 12, 1, '#c9a24a');
+      G.set(15, 8, own.orb || '#7fd0ff');
+      G.set(16, 8, own.orb || '#7fd0ff');
+    } else {
+      G.poly([[8, 11], [9, 6], [12, 3], [20, 3], [23, 6], [24, 11], [24, 18], [22, 22], [22, 12], [10, 12], [10, 22], [8, 18]], c);
+      G.rect(10, 11, 12, 1, cpxHex(c, 0.6));
     }
     if (own.antler) for (const s of [-1, 1]) {
       G.line(16 + s * 5, 4, 16 + s * 10, 0, '#8a6a4a', 1);
@@ -434,7 +438,7 @@ function cpxPaint(c) {
   cpxHat(G, P, fc, role, C.rk || 1, own);
   cpxMask(G, own);
   /* unter Helm und Kapuze liegen die Augen im Schatten – nur die Augen selbst leuchten hervor */
-  if (!own.mask && !own.skull && role !== 'general' && role !== 'captain')
+  if (!own.mask && !own.skull && role !== 'general' && role !== 'captain' && !(role === 'mage' && fc === 'he'))
     for (let y = 10; y <= 14; y++)
       for (let x = 10; x <= 21; x++) {
         const i = y * CPX.n + x,
