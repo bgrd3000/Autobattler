@@ -186,26 +186,31 @@ const CPX_ART = {
     '..............oo'
   ] },
   /* ── Kopfbedeckungen ── */
-  hood: { sym: 1, y: 3, L: [
+  /* Kutte: runde Kapuze, ovale Öffnung mit Schatten, fällt weich auf die Schultern */
+  hood: { sym: 1, y: 2, L: [
     '...........ooooo',
     '.........ooCCCCC',
     '........oCCCCCCC',
     '.......oCCCCCCCC',
     '......oCCCCCCCCC',
-    '......oCCCCCcccc',
+    '......oCCCCCCcdd',
+    '.....oCCCCCcdddd',
     '.....oCCCCcddddd',
-    '.....oCCCcdo....',
-    '.....oCCCcd.....',
-    '....oCCCCcd.....',
-    '....oCCCCcd.....',
-    '....oCCCCcd.....',
-    '....oCCCCcd.....',
-    '....oCCCCcdo....',
+    '.....oCCCCcdd...',
     '....oCCCCCcd....',
-    '...oCCCCCCcdo...',
-    '...oCCCCCCCcdo..',
-    '..oCCCCCCCCCcdoo',
-    '..oCCCCCCCCCCcdd'
+    '....oCCCCCd.....',
+    '....oCCCCCd.....',
+    '....oCCCCCd.....',
+    '....oCCCCCcd....',
+    '....oCCCCCcd....',
+    '...oCCCCCCcdd...',
+    '...oCCCCCCCcdd..',
+    '..oCCCCCCCCCcddd',
+    '..oCCCCCCCCCCcdd',
+    '.oCCCCCCCCCCCCcd',
+    '.oCCCCCCCCCCCCCc',
+    'oCCCCCCCCCCCCCCC',
+    'oCCCCCCCCCCCCCCC'
   ] },
   crown: { sym: 1, y: 4, L: [
     '.........o..o..o',
@@ -417,17 +422,17 @@ const CPX_ART = {
   bodyRobe: { sym: 1, y: 19, L: [
     '............ozzz',
     '............ozzz',
-    '........oooooCcd',
-    '......ooCCCCCCcd',
+    '..........oCCCcd',
+    '........ooCCCCcd',
+    '......ooCCCCCCdA',
     '....ooCCCCCCCCdA',
-    '...oCCCCCCCCCCdA',
-    '..oCCCCCCCCCcCdA',
-    '.oCCCCCCCCCcCCdA',
-    '.oCCCCCCCCcCCCdA',
-    'oCCCCCCCCcCCCCdA',
-    'oCCCCCCCcCCCCCdA',
-    'oCCCCCCCcCCCCCdA',
-    'oCCCCCCcCCCCCCdA'
+    '...oCCCCCcCCCCdA',
+    '..oCCCCCCcCCCCdA',
+    '.oCCCcCCCcCCCCdA',
+    '.oCCCcCCCcCCCCdA',
+    'oCCCCcCCCcCCCCdA',
+    'oCCCCcCCCcCCCCdA',
+    'oCCCCcCCCcCCCCdA'
   ] },
   bodyFur: { sym: 1, y: 19, L: [
     '............ozzz',

@@ -207,15 +207,14 @@ function cpxPaint(c) {
   if (p.shield) put('shield');
   put(p.body);
   if (p.head === 'headElf') put(p.hair, shade);
-  put(p.head, shade);
+  /* unter der Kapuze bleiben auch Elfenohren verborgen */
+  put(p.head, p.hat === 'hood' ? (ch, x, y) => (x < 6 || x > 25 ? '.' : shade ? shade(ch, x, y) : ch) : shade);
   if (p.head !== 'headElf') put(p.hair, shade);
   else if (p.hair) put(p.hair, (ch, x, y) => (y <= 10 ? ch : '.'));
   if (p.spikes) put('spikes');
   put(p.beard);
   if (own.mask) put(own.mask);
   put(p.hat);
-  /* Elfenohren ragen aus der Kapuze */
-  if (p.head === 'headElf' && p.hat === 'hood') put(p.head, (ch, x, y) => (y >= 10 && y <= 14 && (x <= 7 || x >= 24) ? ch : '.'));
   put(p.top);
   put(p.gear);
   if (H) put('gem');
