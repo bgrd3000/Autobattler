@@ -18,9 +18,26 @@ const roleTag = t => (ROLE[t] ? `<i class="rolt" title="${RL[ROLE[t]].d}">${RL[R
       rng = T.rng || T.line;
     return `<span class="svs">${men ? svc('Mann', men, big) : ''}${svc('LP', s.hp, big)}${svc('Angr.', s.atk, big)}${svc('Rüst.', s.arm, big)}${T.spd ? svc('Tempo', String(T.spd).replace('.', ','), big) : ''}${rng ? svc('Reichw.', rng * 10, big) : ''}</span>`;
   },
+  /* Güte einer Einheit (0–10) als Marke: Zahl, Leiste mit zehn Feldern, darunter die Wirkung.
+     Stufen: 1–3 schlicht, 4–6 Silber, 7–9 Gold mit Schein, 10 (Höchstwert) Gold mit Glanz. */
+  qTier = q => (q >= 10 ? 4 : q >= 7 ? 3 : q >= 4 ? 2 : 1),
+  qBadge = q =>
+    q > 0
+      ? `<span class="gqm t${qTier(q)}"><b>Güte ${q}${q >= 10 ? ' · Höchstwert' : ''}</b><i class="gqb">${[...Array(10)].map((_, i) => `<u${i < q ? ' class="on"' : ''}></u>`).join('')}</i><em>${qFx(q)}</em></span>`
+      : '',
   prevBuild = (t, q) => {
     const u = mk(t, U[t].el || '', q);
-    return `${roleTag(t)}${sv(u, isSingle(t) ? 0 : troopsOf(u))}${q ? ` Güte ${q} (${qFx(q)})` : ''}`;
+    return `${roleTag(t)}${sv(u, isSingle(t) ? 0 : troopsOf(u))}${qBadge(q)}`;
+  },
+  /* Verschmelzen: was hineingeht. Bei zwei gleichen genügt „2× Name“; verschmilzt ein seltenes Regiment mit einer
+     seiner Grundeinheiten, stehen beide da – die Grundeinheit geht im seltenen Regiment auf (mergeT, 18-rare.js). */
+  mergeOne = u => `${U[u.t].n} ${'★'.repeat(u.s)}${u.q ? ` · Güte ${u.q}` : ''}`,
+  mergeIn = (a, c) => {
+    if (a.t === c.t)
+      return ` <em>aus 2× ${U[a.t].n} ${'★'.repeat(a.s)}${a.q !== c.q ? ` (Güte ${a.q || 0} und ${c.q || 0})` : ''}</em>`;
+    const r = isRareU(a.t) ? a : c,
+      b = r === a ? c : a;
+    return ` <em class="min"><i class="minr">✦ ${mergeOne(r)} <u>selten, bleibt</u></i><i>+ ${mergeOne(b)} <u>geht darin auf</u></i></em>`;
   },
   prevMerge = a => {
     const b = { ...a, b: { ...a.b }, s: a.s + 1 },

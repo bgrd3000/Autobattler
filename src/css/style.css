@@ -6734,3 +6734,129 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   content: '×';
   opacity: 0.7;
 }
+
+/* Güte beim Bauen hervorgehoben (43-rules.js: qBadge): Zahl, Leiste mit zehn Feldern, Wirkung.
+   Je höher die Stufe, desto auffälliger – 1–3 schlicht, 4–6 Silber, 7–9 Gold mit Schein, 10 Gold mit Glanz.
+   Die ganze Karte des Eintrags bekommt ab Stufe 2 einen farbigen Rand. */
+.gqm {
+  --gc: #b08a5a;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2px 7px;
+  margin-top: 4px;
+  padding: 3px 7px 4px;
+  border: 1px solid var(--gc);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--gc) 14%, #0000);
+  font-style: normal;
+}
+.gqm b {
+  font-size: 13.5px;
+  color: var(--gc);
+  white-space: nowrap;
+}
+.gqm em {
+  grid-column: 1 / -1;
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.gqb {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+.gqb u {
+  flex: 1 1 0;
+  max-width: 14px;
+  height: 7px;
+  border-radius: 2px;
+  background: #ffffff1c;
+  text-decoration: none;
+}
+.gqb u.on {
+  background: var(--gc);
+}
+.gqm.t2 {
+  --gc: #cfd6de;
+}
+.gqm.t2 b {
+  font-size: 14.5px;
+}
+.gqm.t3,
+.gqm.t4 {
+  --gc: #f2c64c;
+  border-width: 2px;
+  box-shadow: 0 0 10px #f2c64c66;
+}
+.gqm.t3 b,
+.gqm.t4 b {
+  font-size: 16px;
+  text-shadow: 0 0 8px #f2c64c88;
+}
+.gqm.t3 .gqb u.on,
+.gqm.t4 .gqb u.on {
+  box-shadow: 0 0 5px #f2c64c;
+}
+.gqm.t4 {
+  background: linear-gradient(110deg, #f2c64c22 30%, #fff3c455 50%, #f2c64c22 70%) 0 0 / 250% 100%, #f2c64c1c;
+  animation: gqglanz 2.6s linear infinite;
+}
+@keyframes gqglanz {
+  from {
+    background-position: 120% 0, 0 0;
+  }
+  to {
+    background-position: -120% 0, 0 0;
+  }
+}
+.opt:has(.gqm.t2) {
+  outline: 1px solid #cfd6de88;
+  outline-offset: -2px;
+}
+.opt:has(.gqm.t3),
+.opt:has(.gqm.t4) {
+  outline: 2px solid #f2c64c;
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gqm.t4 {
+    animation: none;
+  }
+}
+.invg {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.invg:not(:first-child) {
+  margin-left: 3px;
+}
+.invg .invq {
+  margin-left: 0;
+}
+
+/* Verschmelzen mit einem seltenen Regiment: beide Zutaten untereinander, die seltene golden */
+.opt em.min {
+  display: block;
+  font-style: normal;
+}
+.opt em.min i {
+  display: block;
+  font-style: normal;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.opt em.min i.minr {
+  color: #f2c64c;
+}
+.opt em.min u {
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--mut);
+  white-space: nowrap;
+}

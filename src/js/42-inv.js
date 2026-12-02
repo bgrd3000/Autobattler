@@ -7,6 +7,14 @@
 const INV_TABS = ['units', 'off'];
 /* Kürzel: die ersten drei Buchstaben des Rohstoff-Namens (Eis, Hol, Kri, Krä, Feu …) */
 const invAb = st => RES[st.k].n.slice(0, 3);
+/* Farbe der Güte-Marke: dieselbe wie der Rand der Steine (GQC, 40-icons.js: 1 grau, 2 grün, 3 blau, 4 violett, 5 orange, ab 6 rot);
+   die Zahl darauf dunkel oder hell, je nachdem, was besser lesbar ist */
+const invQC = q => (typeof GQC === 'undefined' ? '#c9973a' : GQC[Math.min(q, GQC.length - 1)]),
+  invInk = c => {
+    const n = parseInt(c.slice(1), 16),
+      l = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+    return l > 140 ? '#14181c' : '#fff';
+  };
 /* Stapel nach Güte: [{q, list: [{st, n}]}], beste Güte zuerst, darin in Lager-Reihenfolge */
 function invGroups() {
   const by = new Map();
@@ -22,16 +30,16 @@ function invGroups() {
 function invHTML() {
   const G = invGroups();
   if (!G.length) return '<span class="invq leer">Lager leer</span>';
-  return G.map(
-    g =>
-      `<span class="invq" title="Güte ${g.q}">${g.q}</span>` +
-      g.list
-        .map(
-          x =>
-            `<span class="invc" title="${esc(stNameQ(x.st))}${x.n > 1 ? ' ×' + x.n : ''}">${gemSVG(x.st)}<b>${invAb(x.st)}</b>${x.n > 1 ? `<i>${x.n}</i>` : ''}</span>`
-        )
-        .join('')
-  ).join('');
+  /* Marke und erster Stapel bleiben zusammen, damit keine Marke allein am Zeilenende steht */
+  return G.map(g => {
+    const c = invQC(g.q),
+      chip = x =>
+        `<span class="invc" title="${esc(stNameQ(x.st))}${x.n > 1 ? ' ×' + x.n : ''}">${gemSVG(x.st)}<b>${invAb(x.st)}</b>${x.n > 1 ? `<i>${x.n}</i>` : ''}</span>`;
+    return (
+      `<span class="invg"><span class="invq" style="background:${c};color:${invInk(c)}" title="Güte ${g.q}">${g.q}</span>${chip(g.list[0])}</span>` +
+      g.list.slice(1).map(chip).join('')
+    );
+  }).join('');
 }
 function invRender() {
   const el = $('invbar');
