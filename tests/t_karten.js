@@ -46,6 +46,37 @@ for(const [i,v] of [[small,0],[small,4],[big,0],[big,4]]){
       const n1 = wetN(u);
       chk(n1 <= n0 && canStand('foot', u.x, u.y), (nw ? 'auf der Stelle' : 'schwenkend') + ': Umriss nicht nasser (' + n0 + ' → ' + n1 + ' Punkte im Wasser), Blick ' + Math.round(u.fa * 57.3) + '°');
     }
+    /* Marschieren am Ufer (moveU, shoreStep): auf das Wasser zu bleibt der Umriss trocken; längs des Ufers kommt der Block voran */
+    for (const [nm, ang, far] of [['schräg zum Ufer', spot.a + Math.PI / 2 - 0.35, 1], ['schräg zum Ufer, andere Seite', spot.a - Math.PI / 2 + 0.35, 1]]) {
+      CTX = { R, t: 10, us: [], ev: [] };
+      const u = { id: 2, side: 0, hp: 50, max: 50, x: spot.x, y: spot.y, w: 16, d: 4, r: 8, cls: 'foot', spd: 4, dis: 6, t: 'bAX', stl: 0 };
+      setFa(u, ang);
+      /* Start trocken: notfalls ein paar Schritt vom Ufer zurück */
+      for (let b = 0; b < 12 && wetN(u) > 0; b++) { u.x -= Math.cos(spot.a); u.y -= Math.sin(spot.a); }
+      CTX.us.push(u);
+      let wmax = wetN(u);
+      const x0 = u.x, y0 = u.y;
+      for (let k = 0; k < 30; k++) { CTX.t += DT; moveU(u, Math.cos(ang) * 30, Math.sin(ang) * 30); wmax = Math.max(wmax, wetN(u)); }
+      const gone = Math.hypot(u.x - x0, u.y - y0);
+      chk(wmax === 0 && (!far || gone > 8), nm + ': Umriss bleibt trocken (höchstens ' + wmax + ' Punkte im Wasser), Weg ' + gone.toFixed(1));
+    }
+    /* Furten bleiben passierbar: breite Blöcke jeder Klasse kommen über die „Furt am Weißen Fluss“ */
+    {
+      const mi = MAPS.findIndex(M => M.n === 'Furt am Weißen Fluss'), mf = mkMap(mi);
+      mf.v = 0; mapDims(mf);
+      const RF = baked(mf), bad = [];
+      for (const [cls, w] of [['foot', 16], ['heavy', 14], ['cav', 12], ['siege', 8]]) for (const sx of [0.3, 0.7]) {
+        CTX = { R: RF, t: 10, us: [], ev: [], ff: new Map() };
+        const u = { id: 3, side: 0, hp: 50, max: 50, x: GW * sx, y: GH * 0.2, w, d: 4, r: w / 2, cls, spd: 4, dis: 6, t: 'bAX', stl: 0 };
+        setFa(u, Math.PI / 2); CTX.us.push(u);
+        const tx = GW * (1 - sx), ty = GH * 0.8;
+        let k = 0;
+        for (; k < 300 && Math.hypot(u.x - tx, u.y - ty) > 3; k++) { CTX.t += DT; const v = steer(u, tx, ty); moveU(u, v[0], v[1]); }
+        if (k >= 300) bad.push(cls + ' ' + sx);
+      }
+      chk(mi >= 0 && !bad.length, 'Furt: alle Klassen kommen hinüber' + (bad.length ? ' – hängen: ' + bad.join(', ') : ''));
+      mapDims(m);
+    }
     CTX = null;
   }
 }
