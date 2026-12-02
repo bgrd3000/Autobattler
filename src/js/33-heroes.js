@@ -176,13 +176,15 @@ function heroSpecKinds() {
       S.heroLost = null;
     }
     if (S.mp || S.phase !== 'route' || !S.ropts || !S.ropts.length || Math.random() >= HEROQ.spec) return;
-    const K = heroSpecKinds();
-    if (!K.length) return;
-    /* eines der Felder wird durch die eigene Karte des Ortes ersetzt (gleiche Größe wie das ersetzte) */
+    /* eines der Felder wird durch die eigene Karte des Ortes ersetzt (gleiche Größe wie das ersetzte); nur Orte, deren
+       Landschaft zur jetzigen passt (20-biome.js) */
     const j = rnd(S.ropts.length),
-      k = K[rnd(K.length)],
       big = !!MAPS[S.ropts[j]].big,
-      si = MAPS.findIndex(M => M.site === k && !!M.big === big);
+      siteOf = k => MAPS.findIndex(M => M.site === k && !!M.big === big),
+      K = heroSpecKinds().filter(k => siteOf(k) >= 0 && (!S.map || bioOk(S.map.i, siteOf(k))));
+    if (!K.length) return;
+    const k = K[rnd(K.length)],
+      si = siteOf(k);
     if (si >= 0 && (!S.map || si !== S.map.i) && !S.ropts.includes(si)) S.ropts[j] = si;
     S.rspec = { i: S.ropts[j], k };
   };
@@ -192,6 +194,7 @@ const heroRouteTag = i =>
   S.rspec && S.rspec.i === i && HSITE[S.rspec.k]
     ? `<span class="hspec">✦ Besonderes Schlachtfeld: <b>${HSITE[S.rspec.k].n}</b> – ${HSITE[S.rspec.k].w}</span>`
     : '';
+ROUTETAGS.push(heroRouteTag);
 /* neue Runde auf dem besonderen Feld: Ort in die Mitte des Feldes legen (begehbar, zwischen den Heeren).
    Auf der eigenen Karte des Ortes (MAPS[i].site) genau in die Mitte, mit Stimmung (mood, gemalt in 41-site-mood). */
 function heroSitePlace(k) {
@@ -497,7 +500,12 @@ function heroModal() {
     body =
       head('Glückwunsch', HSITE[N.site].n) +
       `<div class="rtok">${itemSVG({ type: 'rel', r: N.art, q: HEROQ.aq })}</div><h3>${RELI[N.art].n}</h3><p class="note">${slotOf(N.art) === 'a' ? 'Artefakt für einen Charakter (✦)' : (typeof SLN !== 'undefined' && SLN[slotOf(N.art)]) || 'Gegenstand'} – liegt im Lager, anlegen im Reiter „Ausrüsten“.</p><p class="rab">${relDescQ(N.art, HEROQ.aq)}</p>`;
-  } else if (N.st) {
+  } else if (N.hort) {
+    /* Drachenhort (33-treasure.js) */
+    body =
+      head('Der Drachenhort', 'Der Hort gehört euch') +
+      `<div class="rtok">${N.rel.map(r => itemSVG({ type: 'rel', r, q: 5 })).join('')}${itemSVG({ type: 'st', k: N.st, q: 2 })}</div><h3>${N.rel.map(r => RELI[r].n).join(', ')}</h3><p class="note">Gegenstände der Güte 5, dazu ${stName({ type: 'st', k: N.st, q: 2 })} und ${N.raw}. Alles liegt im Lager.</p>`;
+  } else if (Array.isArray(N.st)) {
     body =
       head('Glückwunsch', HSITE.stones.n) +
       `<div class="rtok">${N.st.map(k => itemSVG({ type: 'st', k, q: 2 })).join('')}</div><h3>${N.st.map(k => stName({ type: 'st', k, q: 2 })).join(' und ')}</h3><p class="note">Zwei seltene Element-Steine liegen im Lager.</p>`;
