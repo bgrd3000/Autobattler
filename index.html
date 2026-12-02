@@ -14548,8 +14548,8 @@ Object.assign(GRN, {
 });
 /* Name je Güte (stName in 10-resources kennt nur 1–3) */
 const stNameQ = st => (!RES[st.k].el && GRN[st.k] && GRN[st.k][stQ(st) - 1]) || stName(st);
-/* im Draft: jeder Rohstoff kommt manchmal edel (Güte 4–6), mit den Runden etwas häufiger (Florens, 1.12.: alle Steine;
-   vorher nur Kristall, Arkan, Kräuter, Silber und Stein). Etwa jeder zehnte Stein ist edel. */
+/* früher die Güte 4–6 im Draft; seit 2.12. würfelt 30-state.js (rollRawQ, QHI) alle Güten zusammen.
+   Bleibt für ältere Aufrufer: jeder Rohstoff kommt manchmal edel (Güte 4–6). */
 function rollQ6(it, r) {
   if (!it || !RES[it.k] || RES[it.k].el) return it;
   const y = Math.random(),
@@ -23346,23 +23346,38 @@ const rollRK = () => {
   for (const k of RK) if ((y -= RKW[k]) < 0) return k;
   return RK[0];
 };
-/* Güte eines Element-Steins im Draft: meist 1, mit den Runden öfter 2 oder 3 (Name aus ELQN, stärkere Alchemie) */
+/* Güte 3 und besser ist zu Beginn wirklich selten (Florens, 2.12., 23:02 – Multiple Choice: „≈ 1 %“, „bis Draft 10,
+   Deckel niedriger“, „alle Steine“): Anteil je Stein im 1. Draft QHI.p0, steigt gleichmäßig bis Draft QHI.d auf QHI.p1
+   und bleibt dort. Gilt für Rohstoffe (Güte 3–6) und Element-Steine (Güte 3). Vorher schon im 1. Draft ≈ 20 % bzw. 5 %.
+   Innerhalb von „Güte 3+“ verteilen sich Rohstoffe wie bisher: QHI.mix = Anteile von Güte 3 / 4 / 5 / 6. */
+const QHI = { p0: 0.01, p1: 0.12, d: 10, mix: [0.65, 0.25, 0.07, 0.03] };
+/* Draft-Nummer aus der Rundenskala r (rEq: Draft vor Schlacht 1, 3, 5 … → r = 1, 5, 9 …) */
+const drN = r => Math.max(1, (r + 3) / 4),
+  qHiP = r => QHI.p0 + (QHI.p1 - QHI.p0) * Math.min(1, (drN(r) - 1) / (QHI.d - 1));
+/* Güte eines Element-Steins im Draft: Güte 3 nach qHiP, sonst meist 1, mit den Runden öfter 2 */
 const rollElQ = (k, r) => {
   const y = Math.random(),
+    h = qHiP(r),
     b = Math.min(0.08, r * 0.01);
-  return { type: 'st', k, q: y < 0.04 + b / 2 ? 3 : y < 0.2 + b ? 2 : 1 };
+  return { type: 'st', k, q: y < h ? 3 : y < h + 0.16 + b ? 2 : 1 };
 };
+/* Güte eines Rohstoffs im Draft: Güte 3–6 zusammen nach qHiP (Verteilung QHI.mix), sonst 2 (38 %) oder 1 */
+function rollRawQ(r) {
+  let y = Math.random();
+  const h = qHiP(r);
+  if (y < h) {
+    y = Math.random();
+    for (let i = 0; i < QHI.mix.length; i++) if ((y -= QHI.mix[i]) < 0) return 3 + i;
+    return 3;
+  }
+  return y < h + 0.38 ? 2 : 1;
+}
 /* Ein Stein für ein Pack: Rohstoffe gewichtet (RKW); Element-Steine ab der ersten Runde, dort seltener */
 function roll(r) {
   /* seltene Steine: RAREP je Spieler und Draft (ein Draft = DRP Packs × DRS Steine je Spieler) */
   if (Math.random() < RAREP / (DRP * DRS)) return rollElQ(ESR[rnd(ESR.length)], r);
   if (Math.random() < (r >= 2 ? 0.15 : 0.06)) return rollElQ(ESK[rnd(ESK.length)], r);
-  const k = rollRK();
-  const y = Math.random(),
-    p3 = 0.12 + Math.min(0.12, r * 0.01),
-    q = y < p3 ? 3 : y < p3 + 0.38 ? 2 : 1,
-    n = 1;
-  return rollQ6({ type: 'st', k, q, n }, r);
+  return { type: 'st', k: rollRK(), q: rollRawQ(r), n: 1 };
 }
 const rollItem = r => roll(r);
 function mkPack(sz) {
@@ -39177,7 +39192,7 @@ function rulesHTML() {
       'guete',
       'Rohstoffe und Güte',
       ul([
-        `Jeder Rohstoff hat sechs Güteklassen mit eigenen Namen (z. B. Bronze – Eisen – Stahl – Damaszener – Meteoreisen – Götterstahl); Element-Steine haben drei. Die Güte einer Einheit ergibt sich aus ihren Steinen und reicht bis 10. Jeder Rohstoff kommt im Draft manchmal schon in Güte 4–6 (etwa jeder zehnte) und hat dort eigene Namen (z. B. Silber: Mithril, Adamant, Orichalkum). Element-Steine kommen manchmal veredelt (Güte 2–3), mit den Runden öfter.`,
+        `Jeder Rohstoff hat sechs Güteklassen mit eigenen Namen (z. B. Bronze – Eisen – Stahl – Damaszener – Meteoreisen – Götterstahl); Element-Steine haben drei. Die Güte einer Einheit ergibt sich aus ihren Steinen und reicht bis 10. Güte 4–6 hat eigene Namen (z. B. Silber: Mithril, Adamant, Orichalkum). <b>Steine ab Güte 3 sind zu Beginn sehr selten:</b> im ersten Draft etwa ${Math.round(QHI.p0 * 100)} von 100, bis zum ${QHI.d}. Draft steigt es gleichmäßig auf etwa ${Math.round(QHI.p1 * 100)} von 100 – für Rohstoffe (Güte 3–6) und Element-Steine (Güte 3) gleich. Güte 2 kommt öfter.`,
         `<b>Wie oft welcher Rohstoff kommt:</b> nach Bedarf in den Rezepten – ${['e', 'h', 'l'].map(k => RES[k].n).join(', ')} am häufigsten, ${['t', 'u', 'a', 'k'].map(k => RES[k].n).join(', ')} am seltensten (je etwa halb so oft).`,
         `<b>Was bessere Steine bewirken:</b> Eine gebaute Einheit bekommt die Güte <b>Stein A + Stein B − 2</b> (höchstens 10). Jeder Gütepunkt: +8 % LP; je 2 Punkte +1 Angriff; ab 4 Punkten +1 Rüstung.`,
         `<b>Seltene Einheiten:</b> Baust du eine Einheit mit Güte, besteht je Gütepunkt eine Chance von ${Math.round(RAREQ * 100)} % (höchstens ${Math.round(RAREMAX * 100)} %), dass statt ihrer eine <b>seltene Einheit</b> ihres Volkes entsteht – Güte 2 + 2 gibt also ${Math.round(rareP(2) * 100)} %, Güte 3 + 3 ${Math.round(rareP(4) * 100)} %. Jedes Volk hat ${Object.keys(RARE).filter(t => U[t] && U[t].fac === 'ba').length} seltene Einheiten, jede kann nur aus bestimmten Grundeinheiten hervorgehen und steht höchstens einmal im Heer; kommen mehrere in Frage, entscheidet der Zufall. Gelingt es, meldet ein Glückwunsch-Fenster die neue Einheit mit Werten und Fähigkeit. Es gibt vier Arten: mit <b>eigener Fähigkeit</b> (dazu +${Math.round((RUF.hp - 1) * 100)} % LP, +${RUF.atk} Angriff), mit einem <b>besseren Wert</b> (z. B. Rüstung, Angriff, LP, Tempo), mit einem <b>zusätzlichen Ausrüstungsplatz</b> (✦ Artefakt, sonst nur für Charaktere) und <b>ganz neue Einheiten</b>, die das Volk sonst nicht hat (z. B. Flieger). Man erkennt sie am violetten Rahmen mit Funkelstern. Was aus welcher Einheit werden kann, zeigt erst das Glück.`,
@@ -47551,7 +47566,7 @@ const TUTC = [
         h: 'Seltene Steine',
         el: '#booster',
         t: () =>
-          'Manchmal liegen <b>edle Rohstoffe</b> im Pack – Steine der Güte 4–6 –, sehr selten ein <b>seltener Element-Stein</b> (Licht, Blitz, Leben …). Greif zu: Ein guter Werkstoff öffnet in der Schmiede mehr Plätze, seltene Steine geben Fähigkeiten.'
+          'Steine ab <b>Güte 3</b> sind am Anfang sehr selten und werden erst mit den Drafts häufiger, <b>edle Rohstoffe</b> (Güte 4–6) noch seltener; sehr selten ein <b>seltener Element-Stein</b> (Licht, Blitz, Leben …). Greif zu: Ein guter Werkstoff öffnet in der Schmiede mehr Plätze, seltene Steine geben Fähigkeiten.'
       },
       {
         h: 'Einheitenbaum',

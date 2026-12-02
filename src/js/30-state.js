@@ -11,23 +11,38 @@ const rollRK = () => {
   for (const k of RK) if ((y -= RKW[k]) < 0) return k;
   return RK[0];
 };
-/* Güte eines Element-Steins im Draft: meist 1, mit den Runden öfter 2 oder 3 (Name aus ELQN, stärkere Alchemie) */
+/* Güte 3 und besser ist zu Beginn wirklich selten (Florens, 2.12., 23:02 – Multiple Choice: „≈ 1 %“, „bis Draft 10,
+   Deckel niedriger“, „alle Steine“): Anteil je Stein im 1. Draft QHI.p0, steigt gleichmäßig bis Draft QHI.d auf QHI.p1
+   und bleibt dort. Gilt für Rohstoffe (Güte 3–6) und Element-Steine (Güte 3). Vorher schon im 1. Draft ≈ 20 % bzw. 5 %.
+   Innerhalb von „Güte 3+“ verteilen sich Rohstoffe wie bisher: QHI.mix = Anteile von Güte 3 / 4 / 5 / 6. */
+const QHI = { p0: 0.01, p1: 0.12, d: 10, mix: [0.65, 0.25, 0.07, 0.03] };
+/* Draft-Nummer aus der Rundenskala r (rEq: Draft vor Schlacht 1, 3, 5 … → r = 1, 5, 9 …) */
+const drN = r => Math.max(1, (r + 3) / 4),
+  qHiP = r => QHI.p0 + (QHI.p1 - QHI.p0) * Math.min(1, (drN(r) - 1) / (QHI.d - 1));
+/* Güte eines Element-Steins im Draft: Güte 3 nach qHiP, sonst meist 1, mit den Runden öfter 2 */
 const rollElQ = (k, r) => {
   const y = Math.random(),
+    h = qHiP(r),
     b = Math.min(0.08, r * 0.01);
-  return { type: 'st', k, q: y < 0.04 + b / 2 ? 3 : y < 0.2 + b ? 2 : 1 };
+  return { type: 'st', k, q: y < h ? 3 : y < h + 0.16 + b ? 2 : 1 };
 };
+/* Güte eines Rohstoffs im Draft: Güte 3–6 zusammen nach qHiP (Verteilung QHI.mix), sonst 2 (38 %) oder 1 */
+function rollRawQ(r) {
+  let y = Math.random();
+  const h = qHiP(r);
+  if (y < h) {
+    y = Math.random();
+    for (let i = 0; i < QHI.mix.length; i++) if ((y -= QHI.mix[i]) < 0) return 3 + i;
+    return 3;
+  }
+  return y < h + 0.38 ? 2 : 1;
+}
 /* Ein Stein für ein Pack: Rohstoffe gewichtet (RKW); Element-Steine ab der ersten Runde, dort seltener */
 function roll(r) {
   /* seltene Steine: RAREP je Spieler und Draft (ein Draft = DRP Packs × DRS Steine je Spieler) */
   if (Math.random() < RAREP / (DRP * DRS)) return rollElQ(ESR[rnd(ESR.length)], r);
   if (Math.random() < (r >= 2 ? 0.15 : 0.06)) return rollElQ(ESK[rnd(ESK.length)], r);
-  const k = rollRK();
-  const y = Math.random(),
-    p3 = 0.12 + Math.min(0.12, r * 0.01),
-    q = y < p3 ? 3 : y < p3 + 0.38 ? 2 : 1,
-    n = 1;
-  return rollQ6({ type: 'st', k, q, n }, r);
+  return { type: 'st', k: rollRK(), q: rollRawQ(r), n: 1 };
 }
 const rollItem = r => roll(r);
 function mkPack(sz) {
