@@ -52,6 +52,8 @@ const FSH = {
   or: 'M24 2.6L42.4 6.8V22C42.4 33.4 34 41.2 24 45.6 14 41.2 5.6 33.4 5.6 22V6.8Z',
   ba: jagP()
 };
+/* Plakettenform der neuen Völker (19-volk-*.js) */
+for (const f in VOLK) if (VOLK[f].fsh) FSH[f] = VOLK[f].fsh;
 /* Wappen eines Volkes: Plakettenform des Volkes mit seinem Lager-Zeichen (Startbildschirm u. a.) */
 const facEmblem = f =>
   `<svg class="emb" viewBox="0 0 48 48" aria-hidden="true"><path d="${FSH[f]}" fill="#3a1b20" stroke="#f2c64c" stroke-width="2"/><use href="#camp-${f}" x="12" y="11" width="24" height="24" style="color:#f2c64c;--kb:#eadcc3"/></svg>`;
@@ -544,6 +546,11 @@ const UICO = {
 Object.keys(RARE).forEach(t => U[t] && (UICO[t] = RARE[t].ic));
 /* neue Einheiten aus den Rollen (18-roles.js) ebenso */
 Object.keys(NEWU).forEach(t => U[t] && NEWU[t].ic && (UICO[t] = NEWU[t].ic));
+/* neue Völker (19-volk-*.js): Icons ihrer Einheiten und neue Motive der Bildsprache */
+for (const f in VOLK) {
+  Object.assign(UICO, VOLK[f].uico || {});
+  for (const k in VOLK[f].icons || {}) UP[k] = VOLK[f].icons[k](UF, UK, US, UKS);
+}
 /* Zeichnen: Motiv je Volk auflösen, Bildsprache aus UICO in Gruppen mit Transform übersetzen */
 const uPrim = (n, f) => {
   const p = UP[n];
@@ -603,7 +610,12 @@ function uIconsInit() {
     Object.keys(UICO)
       .filter(t => U[t])
       .map(uIconSym)
-      .join('')
+      .join('') +
+      /* Lager-Zeichen der neuen Völker (die alten stehen in index.html) */
+      Object.keys(VOLK)
+        .filter(f => VOLK[f].campSym && !document.getElementById('camp-' + f))
+        .map(f => `<symbol id="camp-${f}" viewBox="0 0 24 24">${VOLK[f].campSym}</symbol>`)
+        .join('')
   );
 }
 /* Feldzeichen über einem Regiment: Fahne in Volksform, Symbol (bei Kombis das Wappen), Sterne */
@@ -614,6 +626,7 @@ const FLAG = {
   or: 'M7 7H37V39L22 29.5 7 39Z',
   he: 'M7 7H37V26C37 34.5 30.5 40 22 40 13.5 40 7 34.5 7 26Z'
 };
+for (const f in VOLK) if (VOLK[f].flag) FLAG[f] = VOLK[f].flag;
 function bannerSVG(t, side, st, el0) {
   const T = U[t],
     fac = tokFac(T, side),

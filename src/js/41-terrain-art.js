@@ -59,6 +59,8 @@ function taPick(L, r) {
 
 /* Wälder: Unterholz und Totholz am Boden, Büsche am Waldrand, dann Bäume von oben nach unten (Kronen überdecken
    sich richtig). Am Rand kleinere Bäume, innen große. */
+/* Totholz (Welkender Hain): kahle, graue Bäume statt der Bäume des Bioms */
+const TA_DEAD = { k: 'tot', w: 1, c: ['#5a5148', '#4a433c', '#6a6054'] };
 function paintTrees(g, R, PX) {
   const J = (a, b, s = 0) => hsh(((a + s * 13.7) * 9) | 0, ((b - s * 7.3) * 11) | 0),
     isF = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH && R.ter[ci(x, y)] === TC.forest && R.dep[ci(x, y)] <= 0.15,
@@ -137,7 +139,7 @@ function paintTrees(g, R, PX) {
       if (paintOut(jx, jy)) continue;
       if (isF(jx, jy)) {
         const dp = depth(jx, jy),
-          sp = taPick(L, J(x, y, 5)),
+          sp = R.dead && R.dead[ci(jx, jy)] ? TA_DEAD : taPick(L, J(x, y, 5)),
           s = (1.3 + dp * 0.8 + J(y, x, 6) * 0.7) * (sp.k === 'birke' ? 0.7 : 1);
         T.push({ x: jx, y: jy, s, sp, c: sp.c[(J(x, y, 7) * sp.c.length) | 0], r: J(x, y, 8) });
       } else if (

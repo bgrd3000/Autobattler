@@ -137,6 +137,13 @@ const TASKG = {
   slow: ['›', 's'],
   self: ['?', '']
 };
+/* Verhalten der neuen Völker (19-volk-*.js, Feld tasks: Zeichen, Art, Text) */
+for (const f in VOLK)
+  for (const k in VOLK[f].tasks || {}) {
+    const [g, a, n] = VOLK[f].tasks[k];
+    TASKG['v' + k] = [g, a];
+    TASKN['v' + k] = n;
+  }
 /* Welche Aufgabe die Strategie einem Regiment gibt – Vorschau vor der Schlacht. Spiegelt die Verteilung in plan()
    (dort hängt sie zusätzlich von den gesichteten Feinden ab; hier gilt: der Feind hat Linie, Reiter und Schützen).
    wing = 'L' | 'C' | 'R', strong = stärkerer Flügel, ownRng = eigenes Heer hat Schützen. Test: t_camp „Plan-Vorschau“. */

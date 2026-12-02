@@ -37,7 +37,7 @@ for (const C of CASES) {
   if (NH === 1) T.start(G);
   const H = G.seats.map((s, i) => i).filter(i => G.seats[i].k === 'h');
   chk(G.seats.length === n && G.status === 'run', `${NH} Menschen: ${n} Plätze, Spiel läuft`);
-  const facs = C.facs || ['zw', 'or', 'ba', 'de', 'he'];
+  const facs = C.facs || X.MPX.facs(); /* alle Völker, auch die neuen (19-volk-*.js) */
   H.forEach((s, i) => T.setFac(G, s, facs[i]));
   let dup = false;
   try {

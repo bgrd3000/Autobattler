@@ -1,5 +1,5 @@
 /* Autobattler · Benannte Helden und besondere Schlachtfelder (Florens, 1.12.)
-   19 Helden mit Namen: 3 je Volk + 4 Wanderer, die jedem Volk dienen. Jeder einmal je Feldzug, mit eigener Fähigkeit
+   Helden mit Namen: 3 je Volk (auch die neuen Völker, 19-volk-*.js) + 4 Wanderer, die jedem Volk dienen. Jeder einmal je Feldzug, mit eigener Fähigkeit
    und eigenem Artefakt. Entdeckt werden sie
    1. im Draft-Pack (nur Wanderer, weil Packs durch alle Heere wandern),
    2. beim Anwerben: Statt des angeworbenen Charakters meldet sich mit etwas Glück der Held, der aus ihm hervorgeht
@@ -42,6 +42,8 @@ const HERO = {
   hHE2: { hf: 'he', base: 'hLM', rk: 2, n: 'Ithriel Sonnenweber', ti: 'Erzmagierin des Lichts', fx: { bolt: 3, tr: { holy: 1 } }, art: ['xHE2', 'Sonnenwebstab', { hp: 6, ini: 2 }, null, 'MA', '#ffe07a'], lore: 'Sie webt Mittag in die Nacht.' },
   hHE3: { hf: 'he', base: 'hMS', rk: 3, gen: 1, n: 'Caelan Weißflamme', ti: 'Prinz von Lothaern', fx: { aura: 2, ini: 2, tr: { rebirth: 1 } }, art: ['xHE3', 'Weißflammenklinge', { atk: 3, ini: 2 }, null, 'LI', '#f3f7ff'], lore: 'Zweimal totgesagt, zweimal zurückgekehrt.' }
 };
+/* Helden der neuen Völker (19-volk-*.js) */
+for (const f in VOLK) Object.assign(HERO, VOLK[f].heroes || {});
 /* Besondere Orte auf einem Schlachtfeld: k = Art, ar = Artefakt (oder Held/Steine) */
 const HSITE = {
   hero: { n: 'Wartender Held', w: 'ein Held schließt sich dem Sieger an' },

@@ -17,6 +17,9 @@ const GF_FOLK = {
   he: { sc: 0.98, sw: 0.84, sd: 0.46 },
   '': { sc: 1, sw: 0.88, sd: 0.5 }
 };
+/* neue Völker (19-volk-*.js): Gestalt; Rücken, Schultern und Kopf zeichnen sie selbst (gfx.back/shoulders/head) */
+for (const f in VOLK) if (VOLK[f].gfx && VOLK[f].gfx.folk) GF_FOLK[f] = VOLK[f].gfx.folk;
+const gfVX = fc => typeof VOLK !== 'undefined' && VOLK[fc] && VOLK[fc].gfx;
 /* Waffe je Einheit, wo die Rolle eine eigene Form verlangt (Hellebarden, Wurfäxte) */
 const GF_UW = { hHW: 'halb', hHG: 'halb', zSW: 'halb', oBU: 'halb', zHB: 'halb', zKH: 'halb', zAW: 'taxe' };
 const gfWpn = t => GF_UW[t] || wpnOf(t);
@@ -24,6 +27,7 @@ const gfWpn = t => GF_UW[t] || wpnOf(t);
 /* Rücken: Umhang, Fell, Mantel – hinter dem Rumpf */
 function gfFolkBack(g, r, s, P, S) {
   const { fc, heavy } = s;
+  if (gfVX(fc) && gfVX(fc).back && gfVX(fc).back(g, r, s, P, S)) return;
   if (fc === 'ba') {
     /* zottiges Fell mit Fransen */
     gfEll(g, 0, 0.38 * r, 0.84 * r, 0.44 * r, P.fur);
@@ -52,6 +56,7 @@ function gfFolkBack(g, r, s, P, S) {
 }
 /* Schultern: Schulterplatten, Dornen, Puffärmel – über dem Rumpf */
 function gfFolkShoulders(g, r, s, P, S, F) {
+  if (gfVX(s.fc) && gfVX(s.fc).shoulders && gfVX(s.fc).shoulders(g, r, s, P, S, F)) return;
   const { fc, heavy } = s,
     x = (F.sw - 0.12) * r;
   if (fc === 'de') {
@@ -82,6 +87,7 @@ function gfFolkShoulders(g, r, s, P, S, F) {
 }
 /* Kopf von oben je Volk (ersetzt den alten Einheitskopf) */
 function gfFolkHead(g, r, fc, side, P, heavy) {
+  if (gfVX(fc) && gfVX(fc).head && gfVX(fc).head(g, r, fc, side, P, heavy)) return;
   const S = GF_SIDE[side],
     y = -0.02 * r,
     h = 0.4 * r;

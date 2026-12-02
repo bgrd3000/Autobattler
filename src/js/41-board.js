@@ -197,11 +197,13 @@ const CAMPO = (() => {
 })();
 function campObjSVG(fac, side) {
   const f = CAMPO[fac] ? fac : 'ba',
-    fl = side ? '#8a2530' : '#efe2c6';
+    fl = side ? '#8a2530' : '#efe2c6',
+    /* Lager der neuen Völker (19-volk-*.js) */
+    body = !CAMPO[fac] && VOLK[fac] && VOLK[fac].camp ? VOLK[fac].camp : CAMPO[f];
   return (
     `<svg viewBox="0 0 40 40" class="campo"${side ? ' style="transform:rotate(180deg)"' : ''}>` +
     `<circle cx="20" cy="20" r="19.4" fill="#5c4326" opacity=".3"/>` +
-    CAMPO[f]() +
+    body() +
     `<path d="M20 4.2V15" stroke="#3b2a18" stroke-width=".9"/><path d="M20 4.6H26.6L25 7 26.6 9.4H20Z" fill="${fl}" ${'stroke="#000" stroke-width=".45"'}/><circle cx="20" cy="4.2" r=".8" fill="#d9a63c" stroke="#000" stroke-width=".3"/>` +
     `</svg>`
   );
@@ -693,7 +695,7 @@ const BIO = {
    der betroffene Ausschnitt neu gerechnet statt der ganzen Karte – das volle Bild kostet auf dem Handy fast eine
    Sekunde und ließ die Schlacht jedes Mal stocken. PAINT.pad = Rand in Schritten um die geänderten Felder (Bäume,
    Schatten, weiche Übergänge); über PAINT.max Flächenanteil lohnt es nicht, dann wird ganz gemalt. */
-const PAINT = { pad: 5, max: 0.6, bk: '', im: null, old: null, box: null, F: ['ter', 'dep', 'hgt', 'ice'] };
+const PAINT = { pad: 5, max: 0.6, bk: '', im: null, old: null, box: null, F: ['ter', 'dep', 'hgt', 'ice', 'dead'] /* dead: Totholz, 19-volk-gr.js */ };
 /* geänderte Felder zwischen altem und neuem Gelände: Rechteck [x0, y0, x1, y1] in Schritten, [] = nichts, null = alles */
 function paintDirty(R) {
   const O = PAINT.old;
@@ -705,6 +707,7 @@ function paintDirty(R) {
   for (const k of PAINT.F) {
     const A = O[k],
       B = R[k];
+    if (!A && !B) continue;
     if (!A || !B || A.length !== B.length || A.length !== GW * GH) return null;
     for (let i = 0; i < A.length; i++)
       if (A[i] !== B[i]) {
@@ -775,7 +778,7 @@ function paint(R, key) {
   if (bk && bk !== PAINT.bk && key0 && key0[0] === 'm' && PAINT.mk === key0 && PAINT.bio === R.bio && cv.width === w && cv.height === h && PAINT.im && PAINT.old) PAINT.bk = bk;
   const part = bk && bk === PAINT.bk && cv.width === w && cv.height === h ? paintDirty(R) : null;
   PAINT.bk = bk;
-  PAINT.old = Object.fromEntries(PAINT.F.map(k => [k, R[k].slice()]));
+  PAINT.old = Object.fromEntries(PAINT.F.filter(k => R[k]).map(k => [k, R[k].slice()]));
   PAINT.bio = R.bio;
   PAINT.mk = key[0] === 'm' ? key : '';
   if (part && !part.length) return;

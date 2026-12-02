@@ -319,12 +319,12 @@ function rareHp(u, f) {
     u.hp = Math.max(1, Math.round(u.tr * u.lpm));
   } else u.hp = Math.round(u.hp * f);
 }
-(function () {
-  for (const c in RARE) {
-    const R = RARE[c],
-      B = U[R.base],
+/* Baut eine seltene Einheit c aus ihrer Zeile R (auch für später angemeldete Völker, 19-volk.js) */
+function rareMake(c, R) {
+  {
+    const B = U[R.base],
       src = R.src.filter(t => U[t]);
-    if (!B || U[c] || !src.length) continue;
+    if (!B || U[c] || !src.length) return;
     const u = {
       ...B,
       meta: [...(B.meta || [])],
@@ -355,7 +355,8 @@ function rareHp(u, f) {
     if (FMX[R.base]) FMX[c] = FMX[R.base];
     src.forEach(t => (RSRC[t] = [...(RSRC[t] || []), c]));
   }
-})();
+}
+for (const c in RARE) rareMake(c, RARE[c]);
 const isRareU = t => !!(U[t] && U[t].rare);
 /* Chance auf eine seltene Einheit bei Güte q (◆) */
 const rareP = q => Math.min(RAREMAX, RAREQ * Math.max(0, q || 0));

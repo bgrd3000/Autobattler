@@ -80,6 +80,9 @@ function abilList(B) {
   if (B.snipe) r.push('Scharfschützen: zielen zuerst auf Charaktere und Einzelkämpfer');
   if (B.cls === 'cav')
     r.push('Reiterei: Sturmangriff nach 16 Schritt Anlauf (×1,5), im Wald −30 % Angriff und kein Sturmangriff');
+  /* Fähigkeiten der neuen Völker (19-volk-*.js) */
+  if (typeof VABIL !== 'undefined') for (const k in VABIL) if (B[k]) r.push(VABIL[k][0] + ': ' + VABIL[k][1]);
+  if (B.needEl && RES[B.needEl]) r.push(`Seltener Stein: braucht beim Kombinieren einen ${RES[B.needEl].n}-Stein aus dem Lager`);
   if (B.pike)
     r.push(
       `Lanzenwall: +${B.pike} Schaden gegen Reiterei; von vorn kein Sturmangriff gegen sie, anstürmende Reiterei erleidet ${B.pike * 3} Schaden`
@@ -355,6 +358,8 @@ function evTxt(e) {
       (e.amb ? ' · Hinterhalt' : '') +
       (e.charge ? ' · Ansturm' : '') +
       (e.crit ? ' · kritisch' : '');
+  /* Ereignisse der neuen Völker (19-volk-*.js) */
+  if (typeof VTXT !== 'undefined' && VTXT[e.k]) return VTXT[e.k](e, who, n, tn);
   if (e.k === 'plan')
     return e.w === 'gen'
       ? `${who}: Der General ist gefallen – die letzten Befehle gelten weiter.`
@@ -703,7 +708,7 @@ function actButtons(B, su) {
       const k = comboOf(a, c);
       if (k) {
         b.push(
-          btn('combineA', `Kombinieren → ${U[k].n} ${'★'.repeat(Math.min(a.s, c.s))}`),
+          btn('combineA', `Kombinieren → ${U[k].n} ${'★'.repeat(Math.min(a.s, c.s))}${U[k].needEl ? ` + ${RES[U[k].needEl].n}-Stein` : ''}`, U[k].needEl && !volkNeedOk(k, S.stash)),
           `<p class="prev">→ ${prevComb(a, c, k)} Eigene Fähigkeit: ${ownAb(k)}</p>`
         );
       } else if (a.t !== c.t && !canMerge(a, c)) b.push(btn('x', 'Keine Kombination', true));

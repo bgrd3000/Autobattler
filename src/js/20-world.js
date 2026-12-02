@@ -115,6 +115,7 @@ function rotR(Rd) {
     hgt: tr(Rd.hgt),
     ter: tr(Rd.ter),
     ice: tr(Rd.ice),
+    dead: Rd.dead ? tr(Rd.dead) : new Uint8Array(N),
     forts: (Rd.forts || []).map(P),
     marks: (Rd.marks || []).map(([k, x, y, ...r]) => [k, ...toFrame(x, y), ...r]),
     riv: (Rd.riv || []).map(F => ({ ...F, p: F.p.map(P) }))
@@ -1821,6 +1822,8 @@ const BASE = {},
     hgt: R.hgt.slice(),
     ter: R.ter.slice(),
     ice: R.ice.slice(),
+    /* Totholz (Volk Welkender Hain): Waldzellen, die zum toten Wald gehören */
+    dead: R.dead ? R.dead.slice() : new Uint8Array(R.ter.length),
     forts: R.forts.map(f => f.slice())
   });
 function modR(R, o) {
@@ -1845,6 +1848,16 @@ function modR(R, o) {
         if (R.dep[i] < 0.15 && [0, 4, TC.field].includes(R.ter[i])) R.ter[i] = 1;
       } else if (o.k === 'A') {
         if (R.ter[i] === 1 || R.ter[i] === TC.field) R.ter[i] = 4;
+        if (R.dead) R.dead[i] = 0;
+      } else if (o.k === 'T') {
+        /* Totholz: toter Wald wächst, wo ein Regiment fiel (Welkender Hain, 19-volk-gr.js) */
+        if (R.dep[i] < 0.15 && [0, 1, 4, TC.field].includes(R.ter[i])) {
+          R.ter[i] = 1;
+          if (R.dead) R.dead[i] = 1;
+        }
+      } else if (o.k === 'M') {
+        /* Morast: Sumpfstreifen vor dem Heer der Moorbrut (19-volk-mb.js) */
+        if (R.dep[i] < 0.15 && [0, 4, TC.field].includes(R.ter[i])) R.ter[i] = TC.swamp;
       } else if (o.k === 'L') {
         if (R.dep[i] < 0.15) R.ter[i] = 3;
       } else if (o.k === 'H') {
@@ -1912,6 +1925,7 @@ function bake(m, frost, extra) {
       hgt: B.hgt.slice(),
       ter: B.ter.slice(),
       ice: new Uint8Array(GW * GH),
+      dead: new Uint8Array(GW * GH),
       forts: [],
       bio: M.bio || 'gras',
       /* Wahrzeichen [Art, x, y, Größe, Drehung, gespiegelt] */

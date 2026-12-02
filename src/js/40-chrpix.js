@@ -18,6 +18,8 @@ const CPX_FAC = {
   he: { sk: '#ecd2b4', hr: '#f4e2a0', mt: '#e4e8ee', cl: '#2c5aa8', fur: '#efe6d2', ac: '#f2c64c', ey: '#3a9ad8' },
   '*': { sk: '#d8b090', hr: '#5a4a3a', mt: '#9aa0a8', cl: '#4a4a52', fur: '#5a4a3a', ac: '#c9a24a', ey: '#3a3a3a' }
 };
+/* neue Völker (19-volk-*.js): Farben, eigene Züge der Helden */
+for (const f in VOLK) if (VOLK[f].cpx) CPX_FAC[f] = VOLK[f].cpx;
 /* eigene Züge einzelner Charaktere: sex 'w' (Frau), hr Haarfarbe, cl Stoff, mask, beard, hood … */
 const CPX_OWN = {
   wKA: { hr: '#8a8a8a', cl: '#5a5f66', beard: 'stubble' },
@@ -45,6 +47,7 @@ const CPX_OWN = {
   aCH: { cl: '#6a5a8a', orb: '#ffe8a0', hr: '#e0e0e0', beard: 'long' },
   aBF: { sex: 'w', cl: '#5a0a18', orb: '#ff3040', sk: '#ece4ec', hr: '#1a1014' }
 };
+for (const f in VOLK) Object.assign(CPX_OWN, VOLK[f].cpxOwn || {});
 /* Frau am Namen erkennen (Endungen der deutschen Berufsbezeichnungen), sonst Mann */
 const cpxSex = (c, C) => (CPX_OWN[c] && CPX_OWN[c].sex) || (/(in|schwester|hexe|herrin|zauberin)$/i.test(C.n.split(' ').pop()) ? 'w' : 'm');
 /* Aufgabe aus Symbol und Wirkung */
@@ -170,6 +173,8 @@ function cpxParts(fc, role, sex, own) {
   p.shield = role === 'guard';
   /* Dunkelelfen: Dornen auf der Rüstung */
   p.spikes = fc === 'de' && p.body === 'bodyArmor';
+  /* neue Völker: eigener Kopf, eigene Kleidung (19-volk-*.js) */
+  if (typeof VOLK !== 'undefined' && VOLK[fc] && VOLK[fc].cpxParts) VOLK[fc].cpxParts(p, role, sex, own);
   return p;
 }
 

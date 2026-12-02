@@ -16,7 +16,7 @@ for (const f of FK) {
   const r = Object.keys(HERO)
     .filter(c => HERO[c].hf === f)
     .map(c => HERO[c].art[0]);
-  if (r.length) ASETS['v' + f] = { n: `Schätze der ${FAC[f].n}`, r, fx: { hpP: 10 }, d: 'alle Regimenter +10 % LP' };
+  if (r.length) ASETS['v' + f] = { n: `Schätze ${FAC[f].gn || 'der ' + FAC[f].n}`, r, fx: { hpP: 10 }, d: 'alle Regimenter +10 % LP' };
 }
 const hortIdx = () => MAPS.findIndex(M => M.n === 'Drachenhort' && !M.big && !M.site),
   /* angelegte Gegenstände des Heeres (Regimenter und Charaktere) */

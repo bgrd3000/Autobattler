@@ -192,6 +192,12 @@ function combineA() {
   const [a, b] = S.selU.map(gu),
     k = comboOf(a, b);
   if (!k) return;
+  /* neue Völker: Stufe 3 braucht einen seltenen Element-Stein (19-volk.js) */
+  if (!volkNeedPay(k, S.stash)) {
+    S.msg = `${U[k].n} braucht einen ${RES[U[k].needEl].n}-Stein im Lager.`;
+    return;
+  }
+  S.selS = [];
   combine(a, b, S.chr);
   S.units = S.units.filter(u => u !== b);
   S.selU = [a.uid];
