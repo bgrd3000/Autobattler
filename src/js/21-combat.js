@@ -84,7 +84,7 @@ function wetPts(u, x, y) {
 }
 /* nach einer Drehung aufrufen (fa ist schon neu): true = Lage in Ordnung (evtl. verschoben), false = zurücknehmen */
 function shoreOk(u, n0, ov0) {
-  if (!SHORE.on) return true;
+  if (!SHORE.on || bewLoose(u)) return true;
   const W = wetPts(u, u.x, u.y);
   if (W.length <= n0) return true;
   let vx = 0,
@@ -138,6 +138,8 @@ function quarterOK(u) {
 /* Lohnt eine Wende? Liefert { a, q } (Zielblick, q = 90°-Wende) oder null */
 function drillPick(u, d, mx, still) {
   const k = Math.round(Math.abs(d) / (Math.PI / 2));
+  /* ruhiges Drehen (21-bewegung.js): Wende erst, wenn der Wunsch anhält; 90° im Marsch nur bei weitem Ziel */
+  if (k >= 1 && !bewDrillOK(u, k, Math.sign(d), still)) return null;
   if (k < 1 || (CTX.t - (u.lastRf ?? -9) <= TURN.cd + (10 - (u.dis || 5)) * TURN.cdD)) return null;
   if (k === 1 && (!TURN.q || !still || !quarterOK(u))) return null;
   const rem = Math.abs(Math.abs(d) - k * (Math.PI / 2)),
@@ -277,7 +279,7 @@ function friendOv(u) {
    bleibt frei – breite Regimenter waten am Furtrand, so ist die Furt gedacht. wet0 = nasse Punkte vor dem Schritt. */
 const SHOREMV = { on: true, wetC: 0.05 }; /* on: false = Verhalten bis 0.19 (für Messungen) */
 function shoreStep(u, x, y, wet0) {
-  if (!SHOREMV.on || wet0 == null || !CTX || !CTX.R) return true;
+  if (!SHOREMV.on || wet0 == null || !CTX || !CTX.R || bewLoose(u)) return true;
   if (dR(CTX.R, x, y) > SHOREMV.wetC) return true;
   return wetPts(u, x, y).length <= wet0;
 }
@@ -322,9 +324,10 @@ function moveU(u, dx, dy, mult, back) {
     u.hdT = CTX.t;
   }
   /* Front halten (23-lines.js): Fußvolk der Linie bleibt zum Feind ausgerichtet und zieht seitwärts nach */
+  u.gL = L; /* Abstand zum Ziel – für die Wende im Marsch (21-bewegung.js) */
   const lh = back || u.sg ? null : lineFace(u, want);
   const hd = back || u.sg ? want : lh ? lh.fa : u.hd;
-  const al = back ? 0.6 : turnTo(u, hd);
+  const al = back ? 0.6 : turnTo(u, bewSteady(u, hd));
   u.acc = Math.min(1, (u.acc || 0) + DT / (ACCT[u.cls] || 1));
   /* vorwärts: Anteil der Zielrichtung, der in Blickrichtung liegt; Einzelkämpfer drehen sofort */
   const fwd = back || u.sg ? 1 : lh ? lh.k : Math.max(0, Math.cos(hd - u.fa)),
@@ -1435,6 +1438,7 @@ function actStatus(u, us, B, t) {
   if (u.rfT) {
     if (t < u.rfT) {
       u.stl += DT;
+      bewTween(u, t);
       return true;
     }
     rfDone(u);
@@ -2094,7 +2098,9 @@ function actColumn(A, goal, dx, dy) {
             (!clearLine(u.cls, u.x, u.y, goal.x, goal.y) && nearWater(u, 16, CL[u.cls].wd * 0.8)))) ||
         /* blockiert (Freund, Turm, Engstelle): schmal werden und vorbeifließen – auch nahe am Feind,
            solange kein Feind direkt dran ist */
-        ((u.blkT || 0) > CTX.t && !u.pin && !foesA.some(o => gapAB(u, o) <= 8) && !lineKeep(u));
+        ((u.blkT || 0) > CTX.t && !u.pin && !foesA.some(o => gapAB(u, o) <= 8) && !lineKeep(u)) ||
+        /* festgefahren am Hindernis (21-bewegung.js) */
+        (bewColHold(u) && !foesA.some(o => gapAB(u, o) <= 8));
     u.cw = want ? Math.max(0, u.cw || 0) + DT : Math.min(0, u.cw || 0) - DT;
     let col = !!u.col;
     if (!col && u.cw >= 0.5 + (10 - (u.dis || 5)) * 0.15) col = true;
@@ -2102,7 +2108,7 @@ function actColumn(A, goal, dx, dy) {
     if (u.qcol) {
       /* Wende-Kolonne: wird keine Kolonne mehr gebraucht, zurück in die Linie (Umformen im Stand);
          wird eine gebraucht (Wasser, Engstelle), bleibt sie und gilt als Marschkolonne */
-      if (!col) qcolBack(u);
+      if (!col && bewQcolFree(u, foesA)) qcolBack(u);
       else if (u.cw > 0) u.qcol = false;
     } else if (!!u.col !== col) {
       u.col = col;
@@ -2119,14 +2125,18 @@ function actMove(A, goal) {
   let [dx, dy] = steer(u, goal.x, goal.y);
   [dx, dy] = actAvoid(A, dx, dy);
   actColumn(A, goal, dx, dy);
-  if (
+  const ox = u.x,
+    oy = u.y;
+  const mvd =
     moveU(
       u,
       dx,
       dy,
       (u.ord === 'auto' && !cmdOK(u) ? 0.88 : u.task && u.task.k === 'slow' ? 0.6 : 1) * cohesion(u, foesA)
-    )
-  ) {
+    );
+  /* festgefahren am Wasser oder Hindernis? (21-bewegung.js) */
+  bewHang(A, goal, ox, oy);
+  if (mvd) {
     u.stl = 0;
     /* Sturmangriff sichtbar machen: genug Anlauf und ein Feind kurz voraus */
     if ((B.charge || B.cls === 'cav') && chgK(u, B) >= CHGRUN.show && foes.some(o => gap(o) <= 14))

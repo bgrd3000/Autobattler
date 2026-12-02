@@ -1,0 +1,221 @@
+/* Autobattler · Bewegung: ruhiges Drehen, Wasser und andere Hindernisse (Florens, 2.12.2026, claude/bewegung-reiter-wasser.md)
+   Wird aus 21-combat.js (turnTo/drillPick, actStatus, actColumn, actMove, shoreStep, shoreOk) und 20-world.js (flow,
+   steer) aufgerufen. Schalter BEWX.on = 0 → Verhalten bis 0.19.1 (für Messungen mit tools/bewegung.js).
+
+   Drehen – „Flickern, plötzliches mehrfaches Umformen“:
+     • Eine Wende (90°/180° als Drill) im Marsch erst, wenn der Wunsch dazu drehHalt Sekunden anhält – kurze
+       Zielwechsel lösen keine Wende mehr aus.
+     • Die 90°-Wende im Marsch (Block wird Kolonne) nur bei weitem Ziel (qZiel Schritt); bei nahem Ziel wird geschwenkt.
+     • Eine Wende-Kolonne bleibt mindestens qHalt Sekunden stehen, bevor sie zurück in die Linie formt
+       (vorher: Wende → sofort zurück → wieder Wende).
+     • Wende und Umformen im Stand laufen sichtbar ab: der Block dreht sich über die ganze Dauer statt am Ende
+       mit einem Ruck (nicht bei der 90°-Wende zur Kolonne: dort bleibt die Fläche, die Männer drehen sich).
+   Wasser und Hindernisse – „bleiben hängen, Umweg zu spät, Stau an der Furt, Formation zerfällt“:
+     • Wegfindung hält Abstand vom Ufer und anderen unpassierbaren Stellen (Zusatzkosten nahe am Rand), und der
+       angepeilte Wegpunkt muss für die Breite des Blocks frei sein, nicht nur für seine Mitte – Ecken werden nicht
+       mehr abgeschnitten, der Umweg beginnt früher.
+     • Festgefahren (will marschieren, kommt nicht vom Fleck): nach colT s schmal werden (Kolonne), nach looseT s darf
+       der Rand kurz nass werden (Drehen und Gehen am Ufer), nach backT s ein paar Schritte vom Hindernis weg und
+       den Weg neu suchen. */
+const BEWX = {
+  on: 1,
+  drehHalt: 1,
+  qZiel: 30,
+  qHalt: 6,
+  tween: 1,
+  steadyA: 0.35,
+  steadyT: 1.2,
+  /* Abstand vom Rand in der Wegfindung: Zusatzkosten je Zelle (2,5 Schritt) mit 1, 2, 3 Zellen Abstand */
+  clr: [12, 6, 2],
+  colT: 1,
+  colH: 6,
+  looseT: 2,
+  looseD: 1.5,
+  backT: 3.5,
+  backD: 7
+};
+
+/* ── Drehen ───────────────────────────────────────────────────────────────────────────────────── */
+/* Wende im Marsch erlaubt? k = Vierteldrehungen, sg = Richtung. Merkt sich, seit wann der Wunsch besteht. */
+function bewDrillOK(u, k, sg) {
+  if (!BEWX.on) return true;
+  const t = CTX.t,
+    key = k * sg;
+  if (u.dwK !== key || t - (u.dwL ?? -9) > DT * 1.5) u.dwS = t;
+  u.dwK = key;
+  u.dwL = t;
+  if (t - u.dwS < BEWX.drehHalt) return false;
+  /* 90°-Wende zur Kolonne nur bei weitem Ziel (gL: Abstand zum Ziel aus moveU) */
+  if (k === 1 && (u.gL ?? 99) < BEWX.qZiel) return false;
+  return true;
+}
+/* Wende-Kolonne zurück in die Linie erst nach qHalt Sekunden (außer der Feind ist nah) */
+function bewQcolFree(u, foesA) {
+  if (!BEWX.on || !u.qcol) return true;
+  if (CTX.t - (u.lastRf ?? -99) >= BEWX.qHalt + drillT(u)) return true;
+  return foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= 18);
+}
+/* Kein Pendeln im Marsch: dreht das Regiment gerade in die eine Richtung, wird eine kleine Gegendrehung
+   (unter steadyA) innerhalb von steadyT Sekunden ausgesetzt – erst wenn sie anhält oder größer ist, dreht es zurück */
+function bewSteady(u, hd) {
+  if (!BEWX.on || u.sg) return hd;
+  const t = CTX.t,
+    e = Math.atan2(Math.sin(hd - u.fa), Math.cos(hd - u.fa)),
+    sg = Math.abs(e) < 0.02 ? 0 : Math.sign(e);
+  if (sg && u.stS && sg !== u.stS && Math.abs(e) < BEWX.steadyA && t - u.stT < BEWX.steadyT) return u.fa;
+  if (sg) {
+    if (sg !== u.stS) u.stS = sg;
+    u.stT = t;
+  }
+  return hd;
+}
+/* sichtbares Drehen während einer Wende/eines Umformens im Stand (aus actStatus, solange t < rfT) */
+function bewTween(u, t) {
+  if (!BEWX.on || !BEWX.tween || u.rfQ || u.rfL || u.sg || u.rfA == null) return;
+  if (u.twA !== u.rfT) {
+    u.twA = u.rfT;
+    u.twF = u.fa;
+    u.twS = t - DT;
+  }
+  let d = u.rfA - u.twF;
+  d = Math.atan2(Math.sin(d), Math.cos(d));
+  const p = Math.min(1, (t - u.twS) / Math.max(DT, u.rfT - u.twS)),
+    fa0 = u.fa,
+    n0 = wetPts(u, u.x, u.y).length;
+  setFa(u, u.twF + d * p);
+  /* nicht in den Fluss drehen: dann diesen Takt nicht weiter */
+  if (wetPts(u, u.x, u.y).length > n0) setFa(u, fa0);
+}
+
+/* ── Wasser und Hindernisse ───────────────────────────────────────────────────────────────────── */
+/* festgefahren schmal geworden: Kolonne eine Weile halten (aus actColumn) */
+const bewColHold = u => BEWX.on && (u.colH || 0) > CTX.t;
+/* Rand kurz nass erlaubt (festgefahren am Ufer) */
+const bewLoose = u => BEWX.on && CTX && (u.looseT || 0) > CTX.t;
+/* Nach jedem Marschzug (aus actMove): festgefahren? ox/oy = Lage vor dem Zug */
+function bewHang(A, goal, ox, oy) {
+  const { u, foesA } = A;
+  if (!BEWX.on || u.sg || u.cls === 'fly' || UB(u).king) return;
+  const moved = Math.hypot(u.x - ox, u.y - oy),
+    far = Math.hypot(goal.x - u.x, goal.y - u.y) > 3,
+    foeNear = foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= 10);
+  if (!far || foeNear || u.pin || u.rfT || moved >= Math.max(0.15, u.spd * DT * 0.12)) {
+    u.hgT = Math.max(0, (u.hgT || 0) - DT * 2);
+    return;
+  }
+  /* nur Hindernisse aus Gelände (Wasser, Felsen, Mauern) – Stau unter Freunden regelt actMove (u.byp) */
+  const fx = u.x + u.ca * (u.d / 2 + 3),
+    fy = u.y + u.sa * (u.d / 2 + 3);
+  if (!(u.edgeB || nearWater(u, u.r + 3, 0.3) || !canStand(u.cls, fx, fy))) {
+    u.hgT = Math.max(0, (u.hgT || 0) - DT);
+    return;
+  }
+  u.hgT = (u.hgT || 0) + DT;
+  /* 1) schmal werden */
+  if (u.hgT >= BEWX.colT && !u.col && !u.qcol && u.w > 6) {
+    u.col = true;
+    u.colW = 0;
+    u.cw = 2;
+    u.colH = CTX.t + BEWX.colH;
+    updForm(u);
+  }
+  /* 2) Rand darf kurz nass werden */
+  if (u.hgT >= BEWX.looseT && !bewLoose(u)) u.looseT = CTX.t + BEWX.looseD;
+  /* 3) zurück vom Hindernis, Weg neu suchen */
+  if (u.hgT >= BEWX.backT) {
+    u.hgT = 0;
+    u.wp = null;
+    const p = bewBackPt(u, goal);
+    if (p) u.byp = { x: p.x, y: p.y, t: CTX.t + 2 };
+  }
+}
+/* Ausweichpunkt: in der Richtung, in der im Umkreis backD am meisten freier Boden ist (bevorzugt weg vom Hindernis
+   voraus, nicht zurück zum Start) */
+function bewBackPt(u, goal) {
+  const D = BEWX.backD,
+    ga = Math.atan2(goal.y - u.y, goal.x - u.x);
+  let best = null,
+    bs = -1e9;
+  for (let k = 0; k < 16; k++) {
+    const a = (k / 16) * 2 * Math.PI,
+      x = u.x + Math.cos(a) * D,
+      y = u.y + Math.sin(a) * D;
+    if (x <= u.r || x >= GW - u.r || y <= u.r || y >= GH - u.r) continue;
+    if (!clearLine(u.cls, u.x, u.y, x, y)) continue;
+    /* freier Boden um den Punkt (8 Richtungen, halbe Breite) */
+    let fr = 0;
+    for (let q = 0; q < 8; q++) {
+      const b = (q / 8) * 2 * Math.PI,
+        r = Math.max(3, u.w / 2);
+      if (canStand(u.cls, x + Math.cos(b) * r, y + Math.sin(b) * r) && (!RX() || dR(CTX.R, x + Math.cos(b) * r, y + Math.sin(b) * r) <= 0.05)) fr++;
+    }
+    /* nicht in Freunde laufen */
+    const blk = (CTX.us || []).some(o => o !== u && o.side === u.side && o.hp > 0 && Math.hypot(o.x - x, o.y - y) < o.r + 1);
+    const s = fr * 2 + Math.cos(a - ga) * 1.5 - (blk ? 10 : 0) + Math.random() * 0.5;
+    if (s > bs) {
+      bs = s;
+      best = { x, y };
+    }
+  }
+  return best;
+}
+/* Abstand jeder Navigationszelle zum nächsten unpassierbaren Feld (in Zellen, höchstens 4) – für die Wegfindung */
+function bewClr(cls) {
+  const k = 'c' + cls;
+  if (CTX.ff.has(k)) return CTX.ff.get(k);
+  const P = passArr(cls),
+    N = NX * NY,
+    C = new Uint8Array(N).fill(4);
+  let fr = [];
+  for (let i = 0; i < N; i++)
+    if (!P[i]) {
+      C[i] = 0;
+      fr.push(i);
+    }
+  for (let d = 1; d < 4 && fr.length; d++) {
+    const nx = [];
+    for (const i of fr) {
+      const x = i % NX,
+        y = (i - x) / NX;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const c = x + dx,
+            r = y + dy;
+          if (c < 0 || r < 0 || c >= NX || r >= NY) continue;
+          const j = r * NX + c;
+          if (C[j] > d) {
+            C[j] = d;
+            nx.push(j);
+          }
+        }
+    }
+    fr = nx;
+  }
+  CTX.ff.set(k, C);
+  return C;
+}
+/* Zusatzkosten einer Zelle in flow() (20-world.js): nahe am Rand teurer */
+function bewEdgeCost(cls) {
+  if (!BEWX.on || cls === 'fly') return null;
+  const C = bewClr(cls),
+    out = new Uint8Array(C.length);
+  for (let i = 0; i < C.length; i++) out[i] = C[i] >= 1 && C[i] <= 3 ? BEWX.clr[C[i] - 1] : 0;
+  return out;
+}
+/* Gerade Linie für die ganze Breite des Blocks frei? (für steer: Wegpunkt nicht über eine Ecke anpeilen).
+   Seitenlinien im Abstand der halben Breite (höchstens 4 Schritt), nur wenn der Block selbst dort steht. */
+function bewWideLine(u, px, py) {
+  if (!clearLine(u.cls, u.x, u.y, px, py)) return false;
+  if (!BEWX.on || u.sg || u.cls === 'fly') return true;
+  const L = Math.hypot(px - u.x, py - u.y) || 1,
+    h = Math.min(4, (u.col ? Math.min(u.w, u.d) : u.w) / 2),
+    nx = (-(py - u.y) / L) * h,
+    ny = ((px - u.x) / L) * h;
+  for (const s of [1, -1]) {
+    const ax = u.x + nx * s,
+      ay = u.y + ny * s;
+    if (!canStand(u.cls, ax, ay)) continue;
+    if (!clearLine(u.cls, ax, ay, px + nx * s, py + ny * s)) return false;
+  }
+  return true;
+}

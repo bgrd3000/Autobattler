@@ -38,7 +38,8 @@ const chk=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.l
   for (const nw of [true, false]) {
     const u = reg(T), w0 = u.w, dt = drillT(u);
     const s = turn(u, Math.PI / 2, nw);
-    chk(s <= dt + DT * 2 + 1e-9 && u.w === w0 && !u.col, (nw ? 'auf der Stelle' : 'schwenkend') + ' 180°: Kehrt in ' + s.toFixed(1) + ' s (Wende ' + dt.toFixed(1) + ' s), Breite bleibt ' + w0.toFixed(1));
+    /* seit 21-bewegung.js: Wende erst, wenn sie BEWX.drehHalt s lang gefragt ist (in der Zeit schwenkt der Block schon an) */
+    chk(s <= dt + BEWX.drehHalt + DT * 4 + 1e-9 && u.w === w0 && !u.col, (nw ? 'auf der Stelle' : 'schwenkend') + ' 180°: Kehrt in ' + s.toFixed(1) + ' s (Wende ' + dt.toFixed(1) + ' s), Breite bleibt ' + w0.toFixed(1));
   }
   /* 90° auf der Stelle: Flanke wird Front (Wende-Kolonne, schmal und tief) */
   {
