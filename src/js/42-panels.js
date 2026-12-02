@@ -63,7 +63,7 @@ function abilList(B) {
   if (B.shield) r.push('Schildwehr: erster Treffer verpufft');
   if (B.dis && !B.king && !B.cre)
     r.push(
-      `Disziplin ${B.dis}: ${B.dis >= 7 ? 'schwenkt und formt schnell um' : B.dis <= 3 ? 'schwerfällig, Umformen dauert lange' : 'durchschnittlich beweglich'}`
+      `Disziplin ${B.dis}: ${B.dis >= 7 ? 'wendet und formt schnell um' : B.dis <= 3 ? 'schwerfällig, Wenden und Umformen dauern lange' : 'durchschnittlich beweglich'}`
     );
   if (B.skir)
     r.push('Plänkler: schießt und weicht Nahkämpfern schon auf 14 Schritt aus; allein kein Mutmalus');
