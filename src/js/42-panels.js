@@ -96,7 +96,7 @@ const abil = B =>
 /* Spieloptionen in der Volkswahl (Einzelspiel): kurze Übersicht, ändern über ⚙ (47-setup.js) */
 function cfgHTML() {
   const c = S.cfg || CFG0;
-  return `<div class="cfg cfgs"><span><b>${esc(S.army)}</b> <span class="note">${c.n} Heere · ${nbTxt(c.nb)} · Gegner: ${seatSum(c)}</span></span><button class="btn sm" data-a="suOpen">⚙ Spieloptionen</button></div>`;
+  return `<div class="cfg cfgs"><span><b>${esc(S.army)}</b> <span class="note">${c.n} Heere · ${c.lives || 3} Leben · Gegner: ${seatSum(c)}</span></span><button class="btn sm" data-a="suOpen">⚙ Spieloptionen</button></div>`;
 }
 /* Befehlsleiste über der Karte beim Aufstellen: alles, was vor dem Kampf noch zu tun ist, ohne Scrollen.
    Knöpfe mit Klasse „todo“ leuchten, solange dort etwas offen ist. */
@@ -1082,7 +1082,7 @@ function rankHTML() {
       `<tr${x.n ? '' : ' class="me"'}><td>${i + 1}</td><td>${x.n || `<b>${esc(S.army || 'Du')}</b>`} <small>${x.f ? FAC[x.f].n : ''}</small></td><td>${x.t.w}</td><td>${x.t.l}</td><td><b>${rankPts(x.t)}</b></td></tr>`
   ).join(
     ''
-  )}</table>${du}<p class="note">Sieg 3 Punkte. ${endless() ? `Endlos: Der Feldzug endet mit deiner ${LIVES}. Niederlage (noch ${livesLeft()} Leben).` : `Wer nach ${NB()} Schlachten vorn liegt, gewinnt den Feldzug.`}</p>`;
+  )}</table>${du}<p class="note">Sieg 3 Punkte. ${endless() ? `Der Feldzug endet mit deiner ${lives()}. Niederlage (noch ${livesLeft()} Leben).` : `Wer nach ${NB()} Schlachten vorn liegt, gewinnt den Feldzug.`}</p>`;
 }
 
 /* Anwerben: oben, was mit deinen Rohstoffen jetzt geht; darunter, was noch fehlt.

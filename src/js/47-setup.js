@@ -1,7 +1,6 @@
-/* Autobattler · Spieloptionen vor dem Einzelspiel: Name deines Heeres, Zahl der Heere und Schlachten, Völker im Spiel
+/* Autobattler · Spieloptionen vor dem Einzelspiel: Name deines Heeres, Zahl der Heere, Leben, Völker im Spiel
    und das Volk jedes KI-Heeres (oder Zufall; ein Volk darf mehrfach antreten). Gespeichert in localStorage (cfgStore). */
 const SETUP = { c: null, from: '' },
-  SETNB = [4, 6, 8, 10, 12, 0] /* 0 = Endlos */,
   SETN = Array.from({ length: NMAX - 1 }, (_, i) => i + 2);
 /* öffnen: vom Startbildschirm (from '') oder aus der Volkswahl im laufenden Spiel (from 'game') */
 function setupOpen(from) {
@@ -37,11 +36,11 @@ function setupPage() {
     <div class="panel">
       <label class="suname"><span class="lbl">Name deines Heeres</span><input id="armyN" maxlength="${ARMYMAX}" value="${esc(c.army)}" placeholder="z. B. Die Eisernen Wölfe" autocomplete="off" enterkeyhint="done" /></label>
       ${row('Heere', chips('suN', SETN, v => v === c.n))}
-      ${row('Schlachten', chips('suB', SETNB, v => v === c.nb, v => (v ? v : '∞ Endlos')))}
+      ${row('Leben', chips('suL', LIVESOPT, v => v === c.lives))}
       ${row('Völker', chips('suF', FK, v => c.facs.includes(v), v => FAC[v].n))}
       <div class="suseats">${seats}</div>
     </div>
-    <button class="btn main stbig" data-a="suGo">Weiter: Volk wählen<small>${c.n} Heere · ${nbTxt(c.nb)}${c.nb ? '' : ` (${LIVES} Leben)`} · Gegner: ${seatSum(c)}</small></button></div>`;
+    <button class="btn main stbig" data-a="suGo">Weiter: Volk wählen<small>${c.n} Heere · ${c.lives} Leben · Gegner: ${seatSum(c)}</small></button></div>`;
 }
 /* Eingaben ohne Neuzeichnen übernehmen: so bleibt die Handy-Tastatur offen */
 if (typeof document !== 'undefined') {
@@ -71,8 +70,9 @@ const SETUPA = {
     SETUP.c.n = +v;
     startRender();
   },
-  suB: v => {
-    SETUP.c.nb = +v;
+  /* Leben: der Feldzug endet mit der so-vielten Niederlage */
+  suL: v => {
+    SETUP.c.lives = +v;
     startRender();
   },
   /* Volk an- oder abwählen; mindestens eines bleibt. Abgewählte Völker verschwinden auch von den Gegnerplätzen */

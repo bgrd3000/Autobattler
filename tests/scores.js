@@ -25,6 +25,8 @@ const req = (method, p, body, ip) =>
   });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
+  /* ein Endlos-Eintrag aus 0.19 (ohne Leben, Gesamt-Score) liegt schon im Speicher */
+  fs.writeFileSync(path.join(DIR, 'scores.json'), JSON.stringify([{ id: 'alt', name: 'Alt', fac: 'zw', nb: 0, sc: 900, w: 8, d: 0, l: 3, won: false, n: 5, t: 1 }]));
   const srv = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DATA_DIR: DIR }, stdio: 'ignore' });
   try {
     for (let i = 0; i < 40; i++) {
@@ -58,12 +60,21 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     chk(bad1.code === 200 && bad1.j.list.find(x => x.name === 'X').bs === undefined, 'unplausible beste Schlacht wird verworfen');
     /* Endlosmodus: eigene Liste nb = 0, mehr Schlachten als 12, höchstens 3 Niederlagen, nie „gewonnen“ */
     const en = await req('POST', '/api/scores', { name: 'Ewig', fac: 'or', nb: 0, w: 20, d: 0, l: 3, won: true, sc: 3000, n: 4 }, '10.0.2.1');
-    chk(en.code === 200 && en.j.nb === 0 && en.j.list.length === 1 && en.j.list[0].name === 'Ewig' && !en.j.list[0].won, 'Endlos: eigene Liste, nicht gewonnen');
+    chk(en.code === 200 && en.j.nb === 0 && en.j.list.length === 2 && en.j.list[0].name === 'Ewig' && !en.j.list[0].won, 'Endlos: eigene Liste, nicht gewonnen');
     const en2 = await req('POST', '/api/scores', { name: 'Zuviel', fac: 'or', nb: 0, w: 5, d: 0, l: 4, won: false, sc: 300, n: 4 }, '10.0.2.2');
     chk(en2.code === 400 || (en2.j && en2.j.error), 'Endlos: vier Niederlagen abgelehnt');
     const l8 = await req('GET', '/api/scores?nb=8&stats=1'),
       l0 = await req('GET', '/api/scores?nb=0&stats=1');
-    chk(!l8.j.list.some(x => x.name === 'Ewig') && l0.j.list.length === 1 && l0.j.stats.n === 1, 'Endlos getrennt von 8 Schlachten');
+    chk(!l8.j.list.some(x => x.name === 'Ewig') && l0.j.list.length === 2 && l0.j.stats.n === 2, 'Endlos getrennt von 8 Schlachten');
+    /* 0.20: Leben 1/3/5, Score je Leben, ohne ?nb die Endlos-Liste */
+    const e1 = await req('POST', '/api/scores', { name: 'Einmal', fac: 'he', nb: 0, lv: 1, w: 6, d: 0, l: 1, won: false, sc: 800, n: 5 }, '10.0.3.1');
+    chk(e1.code === 200 && e1.j.list.find(x => x.name === 'Einmal').lv === 1, 'Endlos mit 1 Leben');
+    const e2 = await req('POST', '/api/scores', { name: 'Zweimal', fac: 'he', nb: 0, lv: 1, w: 6, d: 0, l: 2, won: false, sc: 800, n: 5 }, '10.0.3.2');
+    chk(e2.code === 400, '1 Leben: zweite Niederlage abgelehnt');
+    const e5 = await req('POST', '/api/scores', { name: 'Fünfmal', fac: 'he', nb: 0, lv: 5, w: 9, d: 0, l: 5, won: false, sc: 400, n: 5 }, '10.0.3.3');
+    chk(e5.code === 200, '5 Leben: fünf Niederlagen erlaubt');
+    const d0 = await req('GET', '/api/scores?stats=1');
+    chk(d0.j.list.some(x => x.name === 'Einmal') && d0.j.list.find(x => x.name === 'Alt').sc === 300, 'ohne ?nb Endlos-Liste; alter Eintrag aus 0.19 zählt je Leben (900 ÷ 3)');
   } catch (e) {
     chk(false, e.message);
   }

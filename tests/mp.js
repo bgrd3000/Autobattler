@@ -11,24 +11,28 @@ const chk = (c, m) => (c ? ok++ : (fail++, console.log('  FAIL ' + m)));
 const data = fs.mkdtempSync(path.join(os.tmpdir(), 'mp-'));
 MP.init(path.join(__dirname, '..'), data);
 const X = T.X();
+/* seit 0.20 endlos: Ende, wenn kein Mensch mehr übrig ist; old = ältere Partie mit fester Zahl Schlachten */
 const CASES = [
   { NH: 1 },
-  { NH: 2 },
+  { NH: 2, lives: 1 },
   { NH: 3 },
-  { NH: 5 },
-  { NH: 1, n: 3, nb: 4, facs: ['zw', 'or'] },
-  { NH: 2, n: 2, nb: 6 },
-  { NH: 2, n: 4, nb: 4, facs: ['zw', 'or', 'ba'] },
+  { NH: 5, lives: 1 },
+  { NH: 1, n: 3, facs: ['zw', 'or'], lives: 5 },
+  { NH: 2, n: 2 },
+  { NH: 2, n: 4, facs: ['zw', 'or', 'ba'], lives: 1 },
   { NH: 3, leave: 'draft' },
   { NH: 3, leave: 'build' },
-  { NH: 2, n: 2, nb: 4, leave: 'route' }
+  { NH: 2, n: 2, leave: 'route' },
+  { NH: 2, n: 4, old: 4 }
 ];
 for (const C of CASES) {
   const NH = C.NH,
     LV = C.leave,
     n = C.n || 5,
-    nb = C.nb || 8;
+    lv = C.lives || 3;
   const G = T.create('Test', 'P0', NH, C);
+  if (C.old) G.nb = C.old; /* ältere Partie mit fester Länge */
+  chk(C.old || (G.nb === 0 && G.lives === lv), `${NH}/${n}: endlos mit ${lv} Leben`);
   for (let i = 1; i < NH; i++) T.join(G, 'P' + i);
   if (NH === 1) T.start(G);
   const H = G.seats.map((s, i) => i).filter(i => G.seats[i].k === 'h');
@@ -52,8 +56,17 @@ for (const C of CASES) {
   H.forEach(s => (sh[s] = E(M => M.ai('bot' + s, G.seats[s].fac))));
   let guard = 0,
     flipOk = true,
-    pvp = 0;
+    pvp = 0,
+    outOk = true,
+    lastR = 0;
   while (G.status !== 'over' && guard++ < 5000) {
+    /* Ausgeschiedene: keine Paarung, kein Pack */
+    if (G.round !== lastR) {
+      lastR = G.round;
+      const outS = G.seats.map((x, i) => i).filter(i => G.seats[i].out);
+      if (G.pairs.some(p => outS.includes(p.a) || outS.includes(p.b))) outOk = false;
+      if (G.phase === 'draft' && outS.some(s => G.dr.q[s].length)) outOk = false;
+    }
     if (LV && G.round === (LV === 'draft' ? 3 : 2) && G.phase === LV && H.length === NH) {
       const who = H[H.length - 1];
       T.leave(G, who);
@@ -64,6 +77,7 @@ for (const C of CASES) {
     if (G.phase === 'draft') {
       let did = false;
       for (const s of H) {
+        if (!G.dr) break; /* Draft eben fertig geworden */
         const q = G.dr.q[s];
         if (!q.length) continue;
         const it = T.pick(G, s, q[0].id, 0);
@@ -75,7 +89,7 @@ for (const C of CASES) {
     } else if (G.phase === 'build') {
       for (const s of H) {
         const p = G.pairs.find(q => q.a === s || q.b === s);
-        if (G.sub[s] || !p) continue;
+        if (G.sub[s] || !p || G.seats[s].out) continue;
         const v = T.view(G, s);
         X.setS({ round: G.round, uid: G.uid, map: v.pair.map, units: [] });
         const a = JSON.parse(JSON.stringify(sh[s])),
@@ -98,16 +112,20 @@ for (const C of CASES) {
       for (const s of H) if (G.routeOpts[s]) T.route(G, s, G.routeOpts[s][0]);
     } else break;
   }
-  chk(
-    G.status === 'over' && G.round === nb,
-    `${NH}/${n}: Feldzug bis Schlacht ${nb} (${G.status} ${G.round})`
-  );
+  const Hs = G.seats.map((x, i) => i).filter(i => G.seats[i].k === 'h');
+  if (C.old) chk(G.status === 'over' && G.round === C.old, `${NH}/${n}: alte Partie endet nach ${C.old} Schlachten (${G.round})`);
+  else {
+    const alive = G.seats.filter(x => !x.out).length;
+    chk(G.status === 'over' && (Hs.every(s => G.seats[s].out) || alive === 1), `${NH}/${n}: endet, wenn kein Mensch (oder nur ein Heer) übrig ist (Runde ${G.round})`);
+    chk(Hs.filter(s => G.seats[s].out).every(s => G.tab[s].l === lv) && Hs.filter(s => !G.seats[s].out).every(s => G.tab[s].l < lv), `${NH}/${n}: Ausgeschiedene haben genau ${lv} Niederlagen, Übrige weniger`);
+    chk(outOk, `${NH}/${n}: Ausgeschiedene ohne Paarung und Pack`);
+  }
   chk(
     G.seats.every(x => (C.facs || facs).includes(x.fac)),
     `${NH}/${n}: nur gewählte Völker`
   );
   const games = Object.values(G.tab).reduce((t, x) => t + x.w + x.d + x.l, 0);
-  chk(games === nb * 2 * Math.floor(n / 2), `${NH}/${n}: Schlachten je Runde in der Rangliste (${games})`);
+  if (C.old) chk(games === C.old * 2 * Math.floor(n / 2), `${NH}/${n}: Schlachten je Runde in der Rangliste (${games})`);
   chk(flipOk, `${NH} Menschen: Gast sieht sein Heer unten (${pvp} Menschenduelle)`);
 }
 {

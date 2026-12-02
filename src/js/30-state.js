@@ -59,22 +59,27 @@ const aiPick = (ai, pk) => {
    Draft zu fünft: jedes Volk sitzt am Tisch (Platz 0 = du, 1–4 = die KI-Heere). Jeder öffnet nacheinander
    DRP Packs mit DRS Steinen, nimmt einen und gibt das Pack weiter – Pack 1 nach links, Pack 2 nach rechts –,
    bis alle leer sind. So bekommt jeder DRP × DRS Steine pro Draft. */
-/* Feldzug einstellbar (Spieloptionen, 47-setup.js): Zahl der Heere (2–NMAX), Völker im Spiel, Zahl der Schlachten,
-   Volk je KI-Platz (seat[i]: Kürzel oder '' = Zufall; ein Volk darf mehrfach antreten) und der Name deines Heeres */
+/* Feldzug einstellbar (Spieloptionen, 47-setup.js): Zahl der Heere (2–NMAX), Völker im Spiel, Leben (LIVESOPT),
+   Volk je KI-Platz (seat[i]: Kürzel oder '' = Zufall; ein Volk darf mehrfach antreten) und der Name deines Heeres.
+   Seit 0.20 gibt es nur noch den Endlosmodus (nb = 0); eine feste Zahl Schlachten (nb > 0) kennen nur noch
+   ältere Spielstände und ältere Mehrspieler-Partien. */
 const NMAX = 8,
   ARMYMAX = 20,
-  CFG0 = { n: 5, facs: ['ba', 'de', 'he', 'or', 'zw'], nb: 8, seat: [], army: '' },
+  LIVESOPT = [1, 3, 5],
+  CFG0 = { n: 5, facs: ['ba', 'de', 'he', 'or', 'zw'], nb: 0, lives: 3, seat: [], army: '' },
   cfgFix = c => ({
     ...CFG0,
     ...c,
     facs: c.facs.filter(f => FAC[f]),
     seat: Array.isArray(c.seat) ? c.seat.map(f => (FAC[f] ? f : '')) : [],
-    army: armyName(c.army)
+    army: armyName(c.army),
+    nb: 0,
+    lives: LIVESOPT.includes(c.lives) ? c.lives : 3
   }),
   cfgLoad = () => {
     try {
       const c = JSON.parse(localStorage.getItem('kampagne.cfg'));
-      if (c && c.n >= 2 && c.n <= NMAX && Array.isArray(c.facs) && c.facs.some(f => FAC[f]) && (c.nb >= 2 || c.nb === 0)) return cfgFix(c);
+      if (c && c.n >= 2 && c.n <= NMAX && Array.isArray(c.facs) && c.facs.some(f => FAC[f])) return cfgFix(c);
     } catch (e) {
       /* kein Speicher */
     }
@@ -94,16 +99,16 @@ const NMAX = 8,
       .replace(/[\u0000-\u001f\u007f<>]/g, '')
       .trim()
       .slice(0, ARMYMAX),
-  /* Endlosmodus (nb = 0): keine feste Zahl Schlachten, der Feldzug endet mit der LIVES-ten eigenen Niederlage */
-  LIVES = 3,
+  /* Endlosmodus (nb = 0): keine feste Zahl Schlachten, der Feldzug endet mit der lives()-ten eigenen Niederlage */
   endless = () => !!(S && S.cfg && S.cfg.nb === 0),
+  lives = () => (S && S.cfg && LIVESOPT.includes(S.cfg.lives) ? S.cfg.lives : 3),
   NB = () => (endless() ? 0 : (S && S.cfg && S.cfg.nb) || 8),
-  livesLeft = () => LIVES - ((S && S.tab && S.tab[''] && S.tab[''].l) || 0),
+  livesLeft = () => lives() - ((S && S.tab && S.tab[''] && S.tab[''].l) || 0),
   /* Länge, nach der sich Kartenwahl und Spätphase richten: im Endlosmodus wie ein Feldzug über 12 Schlachten,
      danach bleibt es bei den großen Feldern */
   mapNb = () => (endless() ? 12 : NB()),
   /* „Schlacht 3/8“ bzw. im Endlosmodus „Schlacht 3 · Leben 2/3“ */
-  roundTxt = () => (endless() ? `${S.round} · Leben ${livesLeft()}/${LIVES}` : `${S.round}/${NB()}`),
+  roundTxt = () => (endless() ? `${S.round} · Leben ${livesLeft()}/${lives()}` : `${S.round}/${NB()}`),
   nbTxt = nb => (nb === 0 ? 'Endlos' : `${nb} Schlachten`);
 const isDraftR = r => r % 2 === 1,
   /* Fortschritt auf der alten 16-Runden-Skala (Steingüte, Feldgröße, KI-Ausbau) */

@@ -161,11 +161,6 @@ document.addEventListener('click', e => {
   }
   const F = {
     lbSend: () => lbSend(),
-    lbNb: () => {
-      LB.nb = +v;
-      LB.list = null;
-      lbLoad().then(() => START.v === 'lb' && startRender());
-    },
     selB: () => (S.selB = S.selB === +v ? null : +v),
     alcPick: () => alcPick(v),
     alcCombine,

@@ -3781,13 +3781,6 @@ body.startOn {
 body.typing .navb, body.typing #acts {
   position: static;
 }
-.lbtabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-items: center;
-  margin: 4px 0 6px;
-}
 /* Einheitenbaum */
 .ttabs {
   display: flex;
@@ -20348,22 +20341,27 @@ const aiPick = (ai, pk) => {
    Draft zu fünft: jedes Volk sitzt am Tisch (Platz 0 = du, 1–4 = die KI-Heere). Jeder öffnet nacheinander
    DRP Packs mit DRS Steinen, nimmt einen und gibt das Pack weiter – Pack 1 nach links, Pack 2 nach rechts –,
    bis alle leer sind. So bekommt jeder DRP × DRS Steine pro Draft. */
-/* Feldzug einstellbar (Spieloptionen, 47-setup.js): Zahl der Heere (2–NMAX), Völker im Spiel, Zahl der Schlachten,
-   Volk je KI-Platz (seat[i]: Kürzel oder '' = Zufall; ein Volk darf mehrfach antreten) und der Name deines Heeres */
+/* Feldzug einstellbar (Spieloptionen, 47-setup.js): Zahl der Heere (2–NMAX), Völker im Spiel, Leben (LIVESOPT),
+   Volk je KI-Platz (seat[i]: Kürzel oder '' = Zufall; ein Volk darf mehrfach antreten) und der Name deines Heeres.
+   Seit 0.20 gibt es nur noch den Endlosmodus (nb = 0); eine feste Zahl Schlachten (nb > 0) kennen nur noch
+   ältere Spielstände und ältere Mehrspieler-Partien. */
 const NMAX = 8,
   ARMYMAX = 20,
-  CFG0 = { n: 5, facs: ['ba', 'de', 'he', 'or', 'zw'], nb: 8, seat: [], army: '' },
+  LIVESOPT = [1, 3, 5],
+  CFG0 = { n: 5, facs: ['ba', 'de', 'he', 'or', 'zw'], nb: 0, lives: 3, seat: [], army: '' },
   cfgFix = c => ({
     ...CFG0,
     ...c,
     facs: c.facs.filter(f => FAC[f]),
     seat: Array.isArray(c.seat) ? c.seat.map(f => (FAC[f] ? f : '')) : [],
-    army: armyName(c.army)
+    army: armyName(c.army),
+    nb: 0,
+    lives: LIVESOPT.includes(c.lives) ? c.lives : 3
   }),
   cfgLoad = () => {
     try {
       const c = JSON.parse(localStorage.getItem('kampagne.cfg'));
-      if (c && c.n >= 2 && c.n <= NMAX && Array.isArray(c.facs) && c.facs.some(f => FAC[f]) && (c.nb >= 2 || c.nb === 0)) return cfgFix(c);
+      if (c && c.n >= 2 && c.n <= NMAX && Array.isArray(c.facs) && c.facs.some(f => FAC[f])) return cfgFix(c);
     } catch (e) {
       /* kein Speicher */
     }
@@ -20383,16 +20381,16 @@ const NMAX = 8,
       .replace(/[\u0000-\u001f\u007f<>]/g, '')
       .trim()
       .slice(0, ARMYMAX),
-  /* Endlosmodus (nb = 0): keine feste Zahl Schlachten, der Feldzug endet mit der LIVES-ten eigenen Niederlage */
-  LIVES = 3,
+  /* Endlosmodus (nb = 0): keine feste Zahl Schlachten, der Feldzug endet mit der lives()-ten eigenen Niederlage */
   endless = () => !!(S && S.cfg && S.cfg.nb === 0),
+  lives = () => (S && S.cfg && LIVESOPT.includes(S.cfg.lives) ? S.cfg.lives : 3),
   NB = () => (endless() ? 0 : (S && S.cfg && S.cfg.nb) || 8),
-  livesLeft = () => LIVES - ((S && S.tab && S.tab[''] && S.tab[''].l) || 0),
+  livesLeft = () => lives() - ((S && S.tab && S.tab[''] && S.tab[''].l) || 0),
   /* Länge, nach der sich Kartenwahl und Spätphase richten: im Endlosmodus wie ein Feldzug über 12 Schlachten,
      danach bleibt es bei den großen Feldern */
   mapNb = () => (endless() ? 12 : NB()),
   /* „Schlacht 3/8“ bzw. im Endlosmodus „Schlacht 3 · Leben 2/3“ */
-  roundTxt = () => (endless() ? `${S.round} · Leben ${livesLeft()}/${LIVES}` : `${S.round}/${NB()}`),
+  roundTxt = () => (endless() ? `${S.round} · Leben ${livesLeft()}/${lives()}` : `${S.round}/${NB()}`),
   nbTxt = nb => (nb === 0 ? 'Endlos' : `${nb} Schlachten`);
 const isDraftR = r => r % 2 === 1,
   /* Fortschritt auf der alten 16-Runden-Skala (Steingüte, Feldgröße, KI-Ausbau) */
@@ -21950,7 +21948,7 @@ function next() {
     const t = S.tab[''] || { w: 0 };
     S.phase = 'over';
     S.won = false;
-    S.msg = `<b>Feldzug beendet.</b> ${LIVES} Niederlagen – dein Heer hielt ${S.round} Schlachten durch und gewann ${t.w}.`;
+    S.msg = `<b>Feldzug beendet.</b> ${lives() === 1 ? 'Die erste Niederlage' : `${lives()} Niederlagen`} – dein Heer hielt ${S.round} Schlachten durch und gewann ${t.w}.`;
   } else if (!endless() && S.round >= NB()) {
     /* nach der letzten Schlacht entscheidet die Rangliste: Platz 1 gewinnt den Feldzug */
     S.phase = 'over';
@@ -23991,8 +23989,8 @@ const MPX = {
   names: () => AIN.slice(),
   facs: () => FK.slice(),
   maps: () => MAPS.map(m => m.n),
-  /* Karten für Schlacht r von nb (große Felder im letzten Drittel) und Maße einer Karte */
-  mapPool: (r, nb) => mapPool(r, nb),
+  /* Karten für Schlacht r von nb (große Felder im letzten Drittel; endlos, nb = 0: wie 12 Schlachten) und Maße einer Karte */
+  mapPool: (r, nb) => mapPool(r, nb || 12),
   dims: i => mapWH(!!(MAPS[i] && MAPS[i].big))
 };
 
@@ -32879,7 +32877,7 @@ const abil = B =>
 /* Spieloptionen in der Volkswahl (Einzelspiel): kurze Übersicht, ändern über ⚙ (47-setup.js) */
 function cfgHTML() {
   const c = S.cfg || CFG0;
-  return `<div class="cfg cfgs"><span><b>${esc(S.army)}</b> <span class="note">${c.n} Heere · ${nbTxt(c.nb)} · Gegner: ${seatSum(c)}</span></span><button class="btn sm" data-a="suOpen">⚙ Spieloptionen</button></div>`;
+  return `<div class="cfg cfgs"><span><b>${esc(S.army)}</b> <span class="note">${c.n} Heere · ${c.lives || 3} Leben · Gegner: ${seatSum(c)}</span></span><button class="btn sm" data-a="suOpen">⚙ Spieloptionen</button></div>`;
 }
 /* Befehlsleiste über der Karte beim Aufstellen: alles, was vor dem Kampf noch zu tun ist, ohne Scrollen.
    Knöpfe mit Klasse „todo“ leuchten, solange dort etwas offen ist. */
@@ -33865,7 +33863,7 @@ function rankHTML() {
       `<tr${x.n ? '' : ' class="me"'}><td>${i + 1}</td><td>${x.n || `<b>${esc(S.army || 'Du')}</b>`} <small>${x.f ? FAC[x.f].n : ''}</small></td><td>${x.t.w}</td><td>${x.t.l}</td><td><b>${rankPts(x.t)}</b></td></tr>`
   ).join(
     ''
-  )}</table>${du}<p class="note">Sieg 3 Punkte. ${endless() ? `Endlos: Der Feldzug endet mit deiner ${LIVES}. Niederlage (noch ${livesLeft()} Leben).` : `Wer nach ${NB()} Schlachten vorn liegt, gewinnt den Feldzug.`}</p>`;
+  )}</table>${du}<p class="note">Sieg 3 Punkte. ${endless() ? `Der Feldzug endet mit deiner ${lives()}. Niederlage (noch ${livesLeft()} Leben).` : `Wer nach ${NB()} Schlachten vorn liegt, gewinnt den Feldzug.`}</p>`;
 }
 
 /* Anwerben: oben, was mit deinen Rohstoffen jetzt geht; darunter, was noch fehlt.
@@ -34804,14 +34802,15 @@ function rulesHTML() {
       'Ziel und Ablauf',
       ul([
         endless()
-          ? `Endlosmodus: Es gibt keine feste Zahl Schlachten. Der Feldzug endet mit deiner ${LIVES}. Niederlage (Leben ${livesLeft()}/${LIVES}); gewertet wird der Score aller Schlachten in einer eigenen Bestenliste (∞). Die Spätphase mit großen Feldern beginnt mit Schlacht 9.`
+          ? `Ein Feldzug hat keine feste Zahl Schlachten. Er endet mit deiner ${lives()}. Niederlage (Leben ${livesLeft()}/${lives()}; 1, 3 oder 5 Leben stellst du in den Spieloptionen ein). Gewertet wird der Score aller Schlachten, geteilt durch die Zahl der Leben. Ab Schlacht 9 kommen große Felder.`
           : `Ein Feldzug hat ${NB()} Schlachten. Wer danach Platz 1 der Rangliste hält, gewinnt den Feldzug.`,
         `<b>Plaketten:</b> Die Form zeigt das Volk – Barbaren gezackt, Dunkelelfen Raute, Zwerge Achteck, Orks Wappenschild, Hochelfen Tropfen; Wesen sind rund. Hell = deine, rot = gegnerische Einheiten. Der Rand zeigt die Stufe (Bronze, Silber, Gold), kleine Zeichen unten rechts die zweite Einheit einer Kombination. Jedes Volk hat sein eigenes Lager.`,
         `<b>Heer und Feld:</b> Deine Armee ist unbegrenzt. Aufs Feld dürfen in Schlacht 1 drei Regimenter, danach je Schlacht eines mehr (höchstens 10). Der Rest wartet in der Reserve.`,
         `Jede Runde hat drei Schritte: <b>Kaufen</b> (Draft, vor jeder zweiten Schlacht, beginnend mit der ersten), <b>Bauen</b>, <b>Aufstellen</b> (mit der Strategie des Generals) – dann folgt die Schlacht.`,
         `Jede Schlacht findet auf einem anderen Gelände statt: Nach jeder Schlacht wählst du aus zwei Schlachtfeldern das nächste. Veränderungen am Gelände (Brand, Schanzen, Wald, Lava) gelten nur für diese eine Schlacht.`,
-        `<b>Spieloptionen</b> (vor dem Einzelspiel, später über ⚙ in der Volkswahl): der Name deines Heeres – er steht in der Rangliste und am Ende in der Bestenliste –, 2–${NMAX} Heere, 4–12 Schlachten oder Endlos (bis zur ${LIVES}. Niederlage), die Völker im Spiel und für jedes KI-Heer ein festes Volk oder Zufall. Ein Volk darf mehrfach antreten, auch dein eigenes. Zufall nimmt aus den Völkern im Spiel zuerst verschiedene, erst danach doppelte. Jedes KI-Heer trägt einen eigenen Namen. Du kämpfst reihum gegen jedes KI-Heer. Die übrigen KI-Heere schlagen paarweise eigene Schlachten; bei ungerader Zahl setzt eines aus. Ergebnisse zählen für die Rangliste.`,
+        `<b>Spieloptionen</b> (vor dem Einzelspiel, später über ⚙ in der Volkswahl): der Name deines Heeres – er steht in der Rangliste und am Ende in der Bestenliste –, 2–${NMAX} Heere, 1, 3 oder 5 Leben, die Völker im Spiel und für jedes KI-Heer ein festes Volk oder Zufall. Ein Volk darf mehrfach antreten, auch dein eigenes. Zufall nimmt aus den Völkern im Spiel zuerst verschiedene, erst danach doppelte. Jedes KI-Heer trägt einen eigenen Namen. Du kämpfst reihum gegen jedes KI-Heer. Die übrigen KI-Heere schlagen paarweise eigene Schlachten; bei ungerader Zahl setzt eines aus. Ergebnisse zählen für die Rangliste.`,
         `Zwischen den Schlachten zeigt die Rangliste alle Heere: Sieg 3 Punkte, Niederlage 0.`,
+        `<b>Mehrspieler:</b> Auch hier gibt es keine feste Zahl Schlachten. Wer ein Spiel anlegt, wählt 1, 3 oder 5 Leben für alle Menschen. Wer sie verloren hat, verlässt mit seinem Heer den Feldzug; die anderen spielen weiter, bis kein Mensch mehr übrig ist.`,
         `<b>Spielstand:</b> Das Einzelspiel speichert sich laufend im Browser – „Feldzug fortsetzen“ auf dem Startbildschirm. Je Gerät gibt es einen Feldzug. Wer während einer Schlacht schließt, macht nach der Schlacht weiter; das Ergebnis steht fest. Mehrspieler-Partien liegen auf dem Server und verfallen nach 45 Tagen ohne Zug, allein gestartete (nur du gegen KI) nach 14 Tagen.`,
         `Wetter: ${Object.values(WX)
           .map(w => `${w.n} (${w.d})`)
@@ -35018,12 +35017,14 @@ function rulesHTML() {
 
 $('rules').innerHTML = rulesHTML();
 
-/* Autobattler · Bestenliste: Score je Schlacht und Feldzug, eine Liste je Feldzuglänge, gespeichert auf dem Server (/api/scores) */
+/* Autobattler · Bestenliste: Score je Schlacht und Feldzug, gespeichert auf dem Server (/api/scores).
+   Seit 0.20 nur noch eine Liste (Endlos, nb = 0); gewertet wird der Score geteilt durch die Zahl der Leben. */
 const NAMEMAX = 20; /* wie ARMYMAX (30-state.js) */
 /* Ergebnis eines Feldzugs für die Bestenliste */
 const runRes = () => {
-  const t = (S && S.tab && S.tab['']) || { w: 0, l: 0 };
-  return { w: t.w, d: 0, l: t.l, won: !!S.won, sc: runScore(), n: (S.cfg && S.cfg.n) || 5, bs: bestBattle() };
+  const t = (S && S.tab && S.tab['']) || { w: 0, l: 0 },
+    lv = endless() ? lives() : 1;
+  return { w: t.w, d: 0, l: t.l, won: !!S.won, sc: Math.round(runScore() / lv), tot: runScore(), lv, n: (S.cfg && S.cfg.n) || 5, bs: bestBattle() };
 };
 /* Score einer Schlacht: Sieg, wie deutlich (Verluste, Schadenstausch), wie entschieden (Lager gefallen, Armee gebrochen,
    knapp), wie schnell, und gegen welche Übermacht. Absichtlich nicht ganz durchschaubar, aber nachvollziehbar gerechnet. */
@@ -35051,7 +35052,7 @@ function battleScore(r) {
   return Math.max(0, Math.round(v * odds));
 }
 /* Feldzug: Summe der Schlachten, Bonus für den Gesamtsieg, weniger Gegner zählen weniger */
-const SCN = [0, 0, 0.8, 0.88, 0.94, 1];
+const SCN = [0, 0, 0.8, 0.88, 0.94, 1]; /* mehr als 5 Heere: ×1 */
 const runScore = () => {
   const b = Object.values((S && S.scB) || {}).reduce((a, v) => a + v, 0),
     n = (S.cfg && S.cfg.n) || 5;
@@ -35059,15 +35060,14 @@ const runScore = () => {
 };
 /* beste einzelne Schlacht des Feldzugs (für die Statistik der Bestenliste) */
 const bestBattle = () => Math.max(0, ...Object.values((S && S.scB) || {}));
-const LB = { list: null, stats: null, err: '', sent: false, busy: false, mine: null, nb: null };
+const LB = { list: null, stats: null, err: '', sent: false, busy: false, mine: null };
 /* Antwort des Servers: { list, stats } – ältere Server liefern nur die Liste */
 const lbTake = j => {
   LB.list = Array.isArray(j) ? j : j.list || [];
   LB.stats = Array.isArray(j) ? null : j.stats || null;
 };
-/* eine Liste je Feldzuglänge; 0 = Endlosmodus */
-const LBNB = [4, 6, 8, 10, 12, 0],
-  lbNb = () => LB.nb ?? (S ? NB() : 8);
+/* die eine Liste: Endlos (nb = 0); die alten Listen für 4–12 Schlachten bleiben auf dem Server, werden aber nicht gezeigt */
+const lbNb = () => 0;
 const lbName = () => {
   try {
     return localStorage.getItem('kampagne.name') || '';
@@ -35100,7 +35100,7 @@ async function lbSend() {
     const r = await fetch('api/scores', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, fac: S.fac, nb: NB(), ...runRes() })
+      body: JSON.stringify({ name, fac: S.fac, nb: 0, ...runRes() })
     });
     if (!r.ok) {
       LB.err =
@@ -35113,7 +35113,6 @@ async function lbSend() {
     const j = await r.json();
     lbTake(j);
     LB.mine = j.id;
-    LB.nb = j.nb ?? NB();
     LB.sent = true;
     LB.err = '';
   } catch (e) {
@@ -35123,14 +35122,9 @@ async function lbSend() {
   render();
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-/* Auswahl der Feldzuglänge über der Liste */
-const lbTabs = () =>
-  `<div class="lbtabs"><span class="note">Schlachten:</span>${LBNB.map(
-    n => `<button class="fch${n === lbNb() ? ' on' : ''}" data-a="lbNb" data-v="${n}">${n || '∞'}</button>`
-  ).join('')}</div>`;
 function lbTable() {
   if (LB.err) return `<p class="note">${LB.err}</p>`;
-  return lbTabs() + lbStats() + lbRows();
+  return lbStats() + lbRows();
 }
 /* Datum eines Eintrags kurz (Tag.Monat.) */
 const lbDate = t => {
@@ -35141,49 +35135,48 @@ const lbDate = t => {
 function lbRows() {
   if (!LB.list) return '<p class="note">Lädt …</p>';
   if (!LB.list.length) return '<p class="note">Noch keine Einträge – sei der Erste.</p>';
-  const nb = lbNb();
   return `<ol class="lbl">${LB.list
     .map((x, i) => {
       const sc = x.sc ?? x.pts,
         info = [
           FAC[x.fac] ? FAC[x.fac].n : '',
           `${x.n || 5} Heere`,
-          x.won ? '<b>Feldzug gewonnen</b>' : '',
+          `${x.lv || 3} Leben`,
           lbDate(x.t)
         ].filter(Boolean),
         kz = [
-          `${x.w}–${x.l}`,
-          `Ø ${Math.round(sc / (x.nb || nb || x.w + x.l || 1))} je Schlacht`,
+          `${x.w + x.l} Schlachten, ${x.w}–${x.l}`,
+          `Ø ${Math.round((sc * (x.lv || 3)) / (x.w + x.l || 1))} je Schlacht`,
           Number.isInteger(x.bs) && x.bs > 0 ? `beste ${x.bs}` : ''
         ].filter(Boolean);
       return `<li class="lbr${i < 3 ? ' top' + (i + 1) : ''}${x.id === LB.mine ? ' me' : ''}"><span class="lbp">${i + 1}</span><span class="lbn"><b>${esc(x.name)}</b><small>${info.join(' · ')}</small><small>${kz.join(' · ')}</small></span><span class="lbs">${sc}</span></li>`;
     })
     .join('')}</ol>`;
 }
-/* Statistik über alle gespeicherten Feldzüge dieser Länge (vom Server gerechnet) */
+/* Statistik über alle gespeicherten Feldzüge (vom Server gerechnet) */
 function lbStats() {
   const s = LB.stats;
   if (!s || !s.n) return '';
   const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0),
     tile = (v, t) => `<div class="lbk"><b>${v}</b><small>${t}</small></div>`,
     fr = FK.filter(f => s.fac[f] && s.fac[f].n).sort((a, b) => s.fac[b].avg - s.fac[a].avg);
-  return `<div class="lbst">${tile(s.n, 'Feldzüge')}${tile(s.avg, 'Ø Score')}${tile(pct(s.won, s.n) + ' %', 'gewonnen')}${tile(pct(s.w, s.w + s.l) + ' %', 'Schlachten gewonnen')}${s.bs ? tile(s.bs, 'beste Schlacht') : ''}</div>${
+  return `<div class="lbst">${tile(s.n, 'Feldzüge')}${tile(s.avg, 'Ø Score')}${tile(Math.round((s.w + s.l) / s.n), 'Ø Schlachten')}${tile(pct(s.w, s.w + s.l) + ' %', 'Schlachten gewonnen')}${s.bs ? tile(s.bs, 'beste Schlacht') : ''}</div>${
     fr.length
-      ? `<table class="lbv"><tr><th>Volk</th><th>Feldzüge</th><th>Ø Score</th><th>Bester</th><th>gewonnen</th></tr>${fr
+      ? `<table class="lbv"><tr><th>Volk</th><th>Feldzüge</th><th>Ø Score</th><th>Bester</th></tr>${fr
           .map(f => {
             const v = s.fac[f];
-            return `<tr><td>${FAC[f].n}</td><td>${v.n}</td><td>${v.avg}</td><td>${v.best}</td><td>${pct(v.won, v.n)} %</td></tr>`;
+            return `<tr><td>${FAC[f].n}</td><td>${v.n}</td><td>${v.avg}</td><td>${v.best}</td></tr>`;
           })
           .join('')}</table>`
       : ''
   }`;
 }
 const lbRule = () =>
-  'Der Score wertet jede Schlacht: den Sieg, wie deutlich und wie schnell er errungen wurde, das Kräfteverhältnis – und am Ende den Feldzug. Genauer verraten die Chronisten es nicht. Jede Feldzuglänge hat eine eigene Liste, der Endlosmodus auch (∞).';
+  'Der Score wertet jede Schlacht: den Sieg, wie deutlich und wie schnell er errungen wurde, das Kräfteverhältnis. Genauer verraten die Chronisten es nicht. In die Liste geht der Score des ganzen Feldzugs geteilt durch die Zahl der Leben – wer mit einem Leben spielt, wagt mehr.';
 /* am Ende des Feldzugs: Ergebnis, Eintragen, Liste */
 function lbOver() {
   const r = runRes();
-  return `<h3 class="sbh">Bestenliste</h3><p>${esc(S.army || 'Dein Heer')} – Score: <b>${r.sc}</b> (${r.w} Siege, ${r.l} Niederlagen in ${endless() ? `${r.w + r.l} Schlachten, endlos` : `${NB()} Schlachten`}${r.won ? ', Feldzug gewonnen' : ''}).</p>`;
+  return `<h3 class="sbh">Bestenliste</h3><p>${esc(S.army || 'Dein Heer')} – Score: <b>${r.sc}</b> (${r.tot} in ${r.w + r.l} Schlachten${r.lv > 1 ? ` ÷ ${r.lv} Leben` : ', ein Leben'}; ${r.w} Siege, ${r.l} Niederlagen${r.won ? ', Feldzug gewonnen' : ''}).</p>`;
 }
 /* Eingabefeld und Liste stehen außerhalb des neu gezeichneten Bereichs: Das Feld wird nie ersetzt,
    so bleibt die Handy-Tastatur offen, egal was gerade neu gezeichnet wird. */
@@ -35441,7 +35434,7 @@ function mpSync(v) {
   MP.view = v;
   MP.v = v.v;
   if (!S.mp) return;
-  S.cfg = { n: v.n || 5, nb: v.nbat || 8, facs: v.facs || FK };
+  S.cfg = { n: v.n || 5, nb: v.nbat ?? 8, lives: v.lives || 3, facs: v.facs || FK };
   mpTab(v);
   if (v.phase === 'fac') {
     S.step = 'fac';
@@ -35467,7 +35460,7 @@ function mpSync(v) {
     return;
   }
   const atEnd = S.phase === 'wait' || S.phase === 'route' || (S.mp.r || 0) === 0;
-  if (v.status === 'over' && atEnd) return mpOver(v);
+  if ((v.status === 'over' || mpOut(v)) && atEnd) return mpOver(v);
   if (v.round > (S.mp.r || 0) && atEnd && v.phase !== 'route') return mpRound(v);
   if (v.round !== S.round) {
     /* du schaust noch die letzte Schlacht: Routenwahl wartet */
@@ -35497,8 +35490,10 @@ function mpSync(v) {
   }
   if (S.phase === 'wait' || S.phase === 'route') mpRouteView(v);
 }
+/* endlos: dein Heer hat alle Leben verloren und den Feldzug verlassen (Runde des Ausscheidens) */
+const mpOut = v => (v.seats[v.me] && v.seats[v.me].out) || 0;
 function mpRouteView(v) {
-  if (v.status === 'over') {
+  if (v.status === 'over' || mpOut(v)) {
     if (S.phase === 'wait') mpOver(v);
     return;
   }
@@ -35556,8 +35551,8 @@ function mpRound(v) {
   startRound();
   S.msg =
     (p
-      ? `Schlacht ${S.round}/${NB()} auf ${S.map.n} gegen ${S.ename}${foe && foe.human ? ' (Mensch)' : ''}. Wetter: ${WX[S.wx].n}.`
-      : `Schlacht ${S.round}/${NB()}: Du setzt diese Runde aus – du draftest und baust trotzdem.`) +
+      ? `Schlacht ${roundTxt()} auf ${S.map.n} gegen ${S.ename}${foe && foe.human ? ' (Mensch)' : ''}. Wetter: ${WX[S.wx].n}.`
+      : `Schlacht ${roundTxt()}: Du setzt diese Runde aus – du draftest und baust trotzdem.`) +
     (p && p.home === false
       ? ' Du spielst auswärts: dein Lager ist unten, die Karte ist für dich gedreht.'
       : '');
@@ -35572,8 +35567,10 @@ function mpDraftView(v) {
   S.booster = d.pack ? d.pack.it : [];
   S.picks = DRP * DRS - (v.seats[v.me].picks || 0);
   if (!d.pack) {
-    const nn = v.seats.length,
-      from = (v.me - d.dir + nn) % nn;
+    /* Packs kommen vom vorigen Platz, der noch im Feldzug ist */
+    const A = v.seats.map((x, i) => i).filter(i => !v.seats[i].out),
+      k = A.indexOf(v.me),
+      from = A[(k - d.dir + A.length) % A.length];
     S.mp.from = mpSeatN(from) + (mpHuman(from) ? '' : ' (KI)');
     S.msg = `Warte auf das nächste Pack von ${mpSeatN(from)}${mpHuman(from) ? '' : ' (KI)'}.`;
   } else if (S.mp.auto) setTimeout(mpAuto, 30);
@@ -35695,12 +35692,18 @@ function mpOver(v) {
   S.phase = 'over';
   const L = rankOrder(),
     pl = L.findIndex(x => x.n === '') + 1;
-  S.won = pl === 1;
-  S.msg = v.ended
-    ? `<b>Feldzug beendet.</b> Der Gastgeber hat das Spiel nach Schlacht ${v.round} beendet. Dein Platz: ${pl} von ${L.length}.`
-    : S.won
-      ? `<b>Sieg!</b> Platz 1 nach ${NB()} Schlachten – dein Heer hat den Feldzug „${v.name}“ gewonnen.`
-      : `<b>Feldzug beendet.</b> Platz ${pl} von ${L.length}. Sieger: ${L[0].n || 'du'}.`;
+  S.won = !endless() && pl === 1;
+  S.msg = mpOut(v)
+    ? `<b>Ausgeschieden.</b> ${lives() === 1 ? 'Die erste Niederlage' : `${lives()} Niederlagen`} – dein Heer verlässt den Feldzug „${esc(v.name)}“ nach ${mpOut(v)} Schlachten. Platz ${pl} von ${L.length}.`
+    : v.ended
+      ? `<b>Feldzug beendet.</b> Der Gastgeber hat das Spiel nach Schlacht ${v.round} beendet. Dein Platz: ${pl} von ${L.length}.`
+      : endless()
+        ? v.seats.filter(x => !x.out).length === 1
+          ? `<b>Sieg!</b> Dein Heer ist als letztes übrig – nach ${v.round} Schlachten. Dein Platz: ${pl} von ${L.length}.`
+          : `<b>Feldzug beendet.</b> Kein Mensch ist mehr übrig – nach ${v.round} Schlachten. Dein Platz: ${pl} von ${L.length}.`
+        : S.won
+          ? `<b>Sieg!</b> Platz 1 nach ${NB()} Schlachten – dein Heer hat den Feldzug „${v.name}“ gewonnen.`
+          : `<b>Feldzug beendet.</b> Platz ${pl} von ${L.length}. Sieger: ${L[0].n || 'du'}.`;
   mpPoll(false);
   mpSave(1);
 }
@@ -35824,7 +35827,7 @@ function lobbyHTML() {
       me = v.me,
       host = me === 0;
     return `${head}${err}<div class="panel lob"><h2>${esc(v.name)} <span>Warteraum</span></h2>
-      <p class="note">${v.seats.length}/${v.nh} Menschen. ${(v.n || 5) - v.nh > 0 ? `Die übrigen ${(v.n || 5) - v.nh} Heere übernimmt die KI.` : ''} ${v.n || 5} Heere · ${v.nbat || 8} Schlachten. Das Spiel startet, sobald alle Plätze besetzt sind${host ? ' – oder wenn du es startest' : ''}.</p>
+      <p class="note">${v.seats.length}/${v.nh} Menschen. ${(v.n || 5) - v.nh > 0 ? `Die übrigen ${(v.n || 5) - v.nh} Heere übernimmt die KI.` : ''} ${v.n || 5} Heere · ${(v.nbat ?? 8) ? `${v.nbat ?? 8} Schlachten` : `endlos, ${v.lives || 3} Leben`}. Das Spiel startet, sobald alle Plätze besetzt sind${host ? ' – oder wenn du es startest' : ''}.</p>
       <ul class="lseats">${v.seats.map((x, i) => `<li>${i === me ? '<b>' + esc(x.name) + ' (du)</b>' : esc(x.name)}</li>`).join('')}${Array.from({ length: v.nh - v.seats.length }, () => '<li class="free">frei</li>').join('')}</ul>
       <label class="lk">Einladung für die anderen<span><input readonly value="${esc(mpLink(v.id))}"><button class="btn" data-a="mpCopy" data-v="inv">Kopieren</button></span></label>
       <label class="lk">Dein persönlicher Link – damit spielst du auf jedem Gerät weiter<span><input readonly value="${esc(mpLink(v.id, MP.t))}"><button class="btn" data-a="mpCopy" data-v="me">Kopieren</button></span></label>
@@ -35844,7 +35847,7 @@ function lobbyHTML() {
           ? `wartet auf Spieler (${g.seats.length}/${g.nh})`
           : g.status === 'over'
             ? 'beendet'
-            : `Schlacht ${g.round}/${g.nb || 8}`,
+            : `Schlacht ${g.nb ?? 8 ? `${g.round}/${g.nb ?? 8}` : g.round}`,
     who = g =>
       g
         ? g.seats
@@ -35863,10 +35866,10 @@ function lobbyHTML() {
     <div class="lform"><input id="mpGn" maxlength="40" placeholder="Name des Feldzugs"><input id="mpPn" maxlength="20" placeholder="Dein Name" value="${esc(ls.get(MPN, ''))}">
     <label>Menschen <select id="mpNh">${[1, 2, 3, 4, 5].map(n => `<option value="${n}"${n === 2 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     <label>Heere gesamt <select id="mpN">${[2, 3, 4, 5].map(n => `<option value="${n}"${n === 5 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
-    <label>Schlachten <select id="mpNb">${[4, 6, 8, 10, 12].map(n => `<option value="${n}"${n === 8 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label>Leben <select id="mpLv">${LIVESOPT.map(n => `<option value="${n}"${n === 3 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     <div class="lfac">${FK.map(f => `<label class="fchk"><input type="checkbox" class="mpF" value="${f}" checked>${FAC[f].n}</label>`).join('')}</div>
     <button class="btn main" data-a="mpCreate">Spiel anlegen</button></div>
-    <p class="note">Jeder spielt, wann er Zeit hat: Draft, Bauen und Aufstellen; die Schlacht startet, sobald beide Gegner bereit sind.</p></div>
+    <p class="note">Jeder spielt, wann er Zeit hat: Draft, Bauen und Aufstellen; die Schlacht startet, sobald beide Gegner bereit sind. Wer alle Leben verloren hat, scheidet aus; das Spiel endet, wenn kein Mensch mehr übrig ist.</p></div>
   ${
     mine.length
       ? `<div class="panel lob"><h2>Meine Spiele</h2><ul class="lgl">${mine
@@ -35882,7 +35885,7 @@ function lobbyHTML() {
       ? `<ul class="lgl">${open
           .map(
             g =>
-              `<li><span><b>${esc(g.name)}</b><small>${who(g)} · ${g.seats.length}/${g.nh} Menschen · ${g.n || 5} Heere · ${g.nb || 8} Schlachten</small></span><button class="btn" data-a="mpInv" data-v="${g.id}">Beitreten</button></li>`
+              `<li><span><b>${esc(g.name)}</b><small>${who(g)} · ${g.seats.length}/${g.nh} Menschen · ${g.n || 5} Heere · ${(g.nb ?? 8) ? `${g.nb ?? 8} Schlachten` : `${g.lives || 3} Leben`}</small></span><button class="btn" data-a="mpInv" data-v="${g.id}">Beitreten</button></li>`
           )
           .join('')}</ul>`
       : `<p class="note">${LOB.list ? 'Gerade wartet kein Spiel auf Mitspieler.' : 'Lade …'}</p>`
@@ -35910,7 +35913,9 @@ function mpBar() {
   if (!S.mp || !v) return '';
   const ph = v.phase,
     stt = (x, i) =>
-      x.k === 'ai'
+      x.out
+        ? 'ausgeschieden'
+        : x.k === 'ai'
         ? 'KI'
         : ph === 'fac'
           ? x.fac
@@ -35977,7 +35982,7 @@ const MPA = {
         n = +val('mpN') || 5,
         facs = [...document.querySelectorAll('.mpF')].filter(c => c.checked).map(c => c.value);
       if (nh > n) throw new Error('Mehr Menschen als Heere – erhöhe „Heere gesamt“.');
-      const r = await mpApi('games', { name: val('mpGn'), player: name, nh, n, nb: +val('mpNb') || 8, facs });
+      const r = await mpApi('games', { name: val('mpGn'), player: name, nh, n, lives: +val('mpLv') || 3, facs });
       LOB.err = '';
       await mpEnter(r.id, r.t);
     } catch (e) {
@@ -37084,7 +37089,7 @@ function startCont() {
     t = (o.tab && o.tab['']) || { w: 0, l: 0 },
     nb = o.cfg && o.cfg.nb === 0 ? 0 : (o.cfg && o.cfg.nb) || 8,
     when = new Date(d.at).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
-  return `<button class="btn main stbig" data-a="stCont">▶ Feldzug fortsetzen<small><i>${o.army ? esc(o.army) + ' · ' : ''}${FAC[o.fac] ? FAC[o.fac].n : ''}</i><i>Schlacht ${nb ? `${o.round}/${nb}` : `${o.round} · Endlos`} · ${t.w} S · ${t.l} N · ${when}</i></small></button>`;
+  return `<button class="btn main stbig" data-a="stCont">▶ Feldzug fortsetzen<small><i>${o.army ? esc(o.army) + ' · ' : ''}${FAC[o.fac] ? FAC[o.fac].n : ''}</i><i>Schlacht ${nb ? `${o.round}/${nb}` : `${o.round} · Leben ${((o.cfg && o.cfg.lives) || 3) - t.l}/${(o.cfg && o.cfg.lives) || 3}`} · ${t.w} S · ${t.l} N · ${when}</i></small></button>`;
 }
 const startLog = () =>
   `<div class="stbox"><div class="menuh"><b>Was ist neu?</b><button class="btn" data-a="stBack">Zurück</button></div>${changeList().map(
@@ -37187,10 +37192,9 @@ regAct(STARTA);
 /* Später geladene Teile (Tutorial-Knopf) erscheinen erst nach dem Laden: dann das Menü einmal neu zeichnen */
 if (typeof addEventListener === 'function') addEventListener('load', () => (START.v === 'title' || START.v === 'mode') && startRender());
 
-/* Autobattler · Spieloptionen vor dem Einzelspiel: Name deines Heeres, Zahl der Heere und Schlachten, Völker im Spiel
+/* Autobattler · Spieloptionen vor dem Einzelspiel: Name deines Heeres, Zahl der Heere, Leben, Völker im Spiel
    und das Volk jedes KI-Heeres (oder Zufall; ein Volk darf mehrfach antreten). Gespeichert in localStorage (cfgStore). */
 const SETUP = { c: null, from: '' },
-  SETNB = [4, 6, 8, 10, 12, 0] /* 0 = Endlos */,
   SETN = Array.from({ length: NMAX - 1 }, (_, i) => i + 2);
 /* öffnen: vom Startbildschirm (from '') oder aus der Volkswahl im laufenden Spiel (from 'game') */
 function setupOpen(from) {
@@ -37226,11 +37230,11 @@ function setupPage() {
     <div class="panel">
       <label class="suname"><span class="lbl">Name deines Heeres</span><input id="armyN" maxlength="${ARMYMAX}" value="${esc(c.army)}" placeholder="z. B. Die Eisernen Wölfe" autocomplete="off" enterkeyhint="done" /></label>
       ${row('Heere', chips('suN', SETN, v => v === c.n))}
-      ${row('Schlachten', chips('suB', SETNB, v => v === c.nb, v => (v ? v : '∞ Endlos')))}
+      ${row('Leben', chips('suL', LIVESOPT, v => v === c.lives))}
       ${row('Völker', chips('suF', FK, v => c.facs.includes(v), v => FAC[v].n))}
       <div class="suseats">${seats}</div>
     </div>
-    <button class="btn main stbig" data-a="suGo">Weiter: Volk wählen<small>${c.n} Heere · ${nbTxt(c.nb)}${c.nb ? '' : ` (${LIVES} Leben)`} · Gegner: ${seatSum(c)}</small></button></div>`;
+    <button class="btn main stbig" data-a="suGo">Weiter: Volk wählen<small>${c.n} Heere · ${c.lives} Leben · Gegner: ${seatSum(c)}</small></button></div>`;
 }
 /* Eingaben ohne Neuzeichnen übernehmen: so bleibt die Handy-Tastatur offen */
 if (typeof document !== 'undefined') {
@@ -37260,8 +37264,9 @@ const SETUPA = {
     SETUP.c.n = +v;
     startRender();
   },
-  suB: v => {
-    SETUP.c.nb = +v;
+  /* Leben: der Feldzug endet mit der so-vielten Niederlage */
+  suL: v => {
+    SETUP.c.lives = +v;
     startRender();
   },
   /* Volk an- oder abwählen; mindestens eines bleibt. Abgewählte Völker verschwinden auch von den Gegnerplätzen */
@@ -42536,11 +42541,6 @@ document.addEventListener('click', e => {
   }
   const F = {
     lbSend: () => lbSend(),
-    lbNb: () => {
-      LB.nb = +v;
-      LB.list = null;
-      lbLoad().then(() => START.v === 'lb' && startRender());
-    },
     selB: () => (S.selB = S.selB === +v ? null : +v),
     alcPick: () => alcPick(v),
     alcCombine,
@@ -42793,13 +42793,13 @@ const TUTC = [
       {
         h: 'Willkommen bei „Die Kampagne“',
         t: () =>
-          `Du führst ein Heer durch einen Feldzug ${endless() ? `ohne feste Länge (<b>Endlos</b>: Schluss nach deiner ${LIVES}. Niederlage)` : `aus <b>${NB()} Schlachten</b>`} gegen KI-Heere. Die Schlachten laufen von selbst – deine Arbeit ist die Vorbereitung: Rohstoffe draften, Einheiten bauen, das Heer aufstellen. Wer am Ende Platz 1 der Rangliste hält, gewinnt (Sieg = 3 Punkte).`
+          `Du führst ein Heer durch einen Feldzug ${endless() ? `ohne feste Länge – er endet mit deiner <b>${lives()}. Niederlage</b>` : `aus <b>${NB()} Schlachten</b>`} gegen KI-Heere. Die Schlachten laufen von selbst – deine Arbeit ist die Vorbereitung: Rohstoffe draften, Einheiten bauen, das Heer aufstellen. ${endless() ? 'Je länger dein Heer durchhält, desto höher dein Score.' : 'Wer am Ende Platz 1 der Rangliste hält, gewinnt (Sieg = 3 Punkte).'}`
       },
       {
         h: 'Spieloptionen',
         el: '#facP .cfg',
         t: () =>
-          'Deine Spieloptionen: Name deines Heeres, Heere, Schlachten (oder Endlos) und die Völker der Gegner. <b>⚙ Spieloptionen</b> ändert sie. Für den Anfang reichen <b>2 Heere</b> und <b>4 Schlachten</b> – so lernst du alles in kurzer Zeit.'
+          'Deine Spieloptionen: Name deines Heeres, Heere, Leben und die Völker der Gegner. <b>⚙ Spieloptionen</b> ändert sie. Für den Anfang reichen <b>2 Heere</b> und <b>3 Leben</b>.'
       },
       {
         h: 'Volk wählen',

@@ -71,7 +71,7 @@ const MPX = {
   names: () => AIN.slice(),
   facs: () => FK.slice(),
   maps: () => MAPS.map(m => m.n),
-  /* Karten für Schlacht r von nb (große Felder im letzten Drittel) und Maße einer Karte */
-  mapPool: (r, nb) => mapPool(r, nb),
+  /* Karten für Schlacht r von nb (große Felder im letzten Drittel; endlos, nb = 0: wie 12 Schlachten) und Maße einer Karte */
+  mapPool: (r, nb) => mapPool(r, nb || 12),
   dims: i => mapWH(!!(MAPS[i] && MAPS[i].big))
 };
