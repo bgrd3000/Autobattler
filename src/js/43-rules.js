@@ -210,6 +210,10 @@ function rulesHTML() {
     ) +
     (typeof heroRules === 'function' ? sec('helden', 'Helden und besondere Schlachtfelder', heroRules(ul)) : '') +
     (typeof evRules === 'function' ? sec('ereignisse', 'Ereignisse zwischen den Schlachten', evRules(ul)) : '') +
+    (typeof bioRules === 'function' ? sec('landschaft', 'Landschaften auf dem Feldzug', bioRules(ul)) : '') +
+    (typeof glRules === 'function' ? sec('ruhm', 'Ruhm, Narben und Erzfeind', glRules(ul)) : '') +
+    (typeof trRules === 'function' ? sec('schatz', 'Schatzkarte und Artefakt-Sätze', trRules(ul)) : '') +
+    (typeof qRules === 'function' ? sec('auftraege', 'Heldenaufträge', qRules(ul)) : '') +
     sec(
       'befehle',
       'Aufstellen und Strategie',

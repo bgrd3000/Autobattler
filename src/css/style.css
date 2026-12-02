@@ -6639,3 +6639,17 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   padding: 20px 5px 5px;
   gap: 20px 4px;
 }
+/* Landschaft in der Kartenwahl (20-biome.js), Ruhm am Regiment (33-glory.js) */
+.scard .sbio {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 6px;
+  border: 1px solid #8a7a5a;
+  border-radius: 9px;
+  font-size: 11px;
+  color: #e8dcc0;
+}
+.tag.gltag {
+  border-color: #b48cff;
+  color: #e6d6ff;
+}

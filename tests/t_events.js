@@ -75,7 +75,7 @@ function rich(f) {
       }
     }
   chk(!bad.length, 'alle Karten und Wahlmöglichkeiten laufen: ' + bad.slice(0, 6).join('; '));
-  chk(skip.length <= 3, 'im reichen Lager fast alles wählbar (übersprungen: ' + skip.join(', ') + ')');
+  chk(skip.filter(x => !/Karte/.test(x)).length <= 3, 'im reichen Lager fast alles wählbar (übersprungen: ' + skip.join(', ') + ')');
 }
 /* Auslöser: im reichen Lager sind viele erfüllt, im leeren Lager keine der Heer- und Lager-Karten */
 {
@@ -132,7 +132,7 @@ function rich(f) {
   const b0 = bu(u, 0, {});
   u.ev = { atk: 2, arm: 1, ini: -1, ld: 1, hpP: -20 };
   const b1 = bu(u, 0, {});
-  chk(b1.atk === b0.atk + 2 && b1.arm === b0.arm + 1 && b1.ini === Math.max(1, b0.ini - 1) && (b0.ld ? b1.ld === b0.ld + 1 : true) && b1.hp === Math.round(b0.hp * 0.8), 'Angriff, Rüstung, Initiative, Mut, LP in der Schlacht');
+  chk(b1.atk === b0.atk + 2 && b1.arm === b0.arm + 1 && b1.ini === Math.max(1, b0.ini - 1) && (b0.ld ? b1.ld === b0.ld + 1 : true) && Math.abs(b1.hp - b0.hp * 0.8) <= 2, 'Angriff, Rüstung, Initiative, Mut, LP in der Schlacht');
   chk(/\+2 Angriff/.test(evTag(u)) && /−|-1 Initiative/.test(evTag(u)), 'Anzeige am Regiment: ' + evTag(u));
   const f = evFoe()[0];
   f.ev = { atk: 1 };

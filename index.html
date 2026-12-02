@@ -6674,6 +6674,20 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   padding: 20px 5px 5px;
   gap: 20px 4px;
 }
+/* Landschaft in der Kartenwahl (20-biome.js), Ruhm am Regiment (33-glory.js) */
+.scard .sbio {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 6px;
+  border: 1px solid #8a7a5a;
+  border-radius: 9px;
+  font-size: 11px;
+  color: #e8dcc0;
+}
+.tag.gltag {
+  border-color: #b48cff;
+  color: #e6d6ff;
+}
 
 </style>
     <style>
@@ -16848,6 +16862,80 @@ function addMod(o) {
   return true;
 }
 
+/* Autobattler · Landschaften auf dem Feldzug (Florens, 2.12.): Die Kartenwahl folgt den Landschaften (MAPS[i].bio).
+   Das Heer zieht von einer Landschaft in dieselbe oder eine benachbarte – nie von Eis direkt in die Wüste.
+   BIOM: Name und Nachbarn je Landschaft ('' = gemäßigtes Land, Karten ohne bio). Die Nachbarschaft ist beidseitig.
+   mapRoute(cur, r, nb) liefert die drei Felder der Kartenwahl: möglichst eines in derselben Landschaft, die übrigen
+   in Nachbarlandschaften; reicht das nicht (z. B. wenige große Felder im letzten Drittel), zuerst passende Felder der
+   anderen Größe, dann zwei Schritte weit, erst danach beliebig. routeTag(i) sammelt die Schilder der Kartenwahl (ROUTETAGS, z. B. Helden, Schatzkarte). */
+const BIOM = {
+  '': { n: 'Grünland', nb: ['herbst', 'heide', 'steppe', 'bluete'] },
+  bluete: { n: 'Blütenland', nb: ['', 'steppe'] },
+  herbst: { n: 'Herbstland', nb: ['', 'heide', 'winter'] },
+  heide: { n: 'Heide und Moor', nb: ['', 'herbst', 'winter'] },
+  winter: { n: 'Winterland', nb: ['herbst', 'heide'] },
+  steppe: { n: 'Steppe', nb: ['', 'bluete', 'wueste'] },
+  wueste: { n: 'Wüste', nb: ['steppe', 'asche'] },
+  asche: { n: 'Aschenland', nb: ['wueste'] }
+};
+const bioOf = i => (MAPS[i] && MAPS[i].bio) || '',
+  bioName = b => (BIOM[b] ? BIOM[b].n : BIOM[''].n),
+  /* Abstand zweier Landschaften in Schritten (0 = gleich, 1 = Nachbar, …) */
+  bioDist = (a, b) => {
+    a = BIOM[a] ? a : '';
+    b = BIOM[b] ? b : '';
+    if (a === b) return 0;
+    let seen = new Set([a]),
+      ring = [a];
+    for (let d = 1; d < 8; d++) {
+      const nx = [];
+      for (const x of ring)
+        for (const y of BIOM[x].nb)
+          if (!seen.has(y)) {
+            if (y === b) return d;
+            seen.add(y);
+            nx.push(y);
+          }
+      ring = nx;
+    }
+    return 9;
+  },
+  /* darf das Heer von Karte a direkt auf Karte b ziehen? */
+  bioOk = (a, b) => bioDist(bioOf(a), bioOf(b)) <= 1;
+function mapRoute(cur, r, nb) {
+  const pool = mapPool(r, nb).filter(i => i !== cur),
+    shuf = L => L.sort(() => Math.random() - 0.5),
+    by = d => shuf(pool.filter(i => bioDist(bioOf(cur), bioOf(i)) === d)),
+    same = by(0),
+    near = by(1),
+    out = [];
+  /* möglichst ein Feld in derselben Landschaft, dann Nachbarn; Landschaften nicht doppelt, solange es geht */
+  if (same.length) out.push(same.shift());
+  const seenB = new Set(out.map(bioOf));
+  for (const i of near) if (out.length < 3 && !seenB.has(bioOf(i))) out.push(i), seenB.add(bioOf(i));
+  for (const i of [...near, ...same]) if (out.length < 3 && !out.includes(i)) out.push(i);
+  /* zu wenige passende Felder in der richtigen Größe (große Felder gibt es nicht in jeder Landschaft): lieber ein
+     passendes Feld der anderen Größe als ein Sprung über mehrere Landschaften */
+  const other = shuf(MAPS.map((_, i) => i).filter(i => !MAPS[i].site && i !== cur && !pool.includes(i) && bioDist(bioOf(cur), bioOf(i)) <= 1));
+  for (const i of other) if (out.length < 3 && !out.includes(i)) out.push(i);
+  for (const d of [2, 3, 4, 9]) for (const i of by(d)) if (out.length < 3 && !out.includes(i)) out.push(i);
+  return out;
+}
+const ROUTETAGS = [],
+  routeTag = i => ROUTETAGS.map(f => f(i) || '').join('');
+/* Landschaft in jeder Karte der Kartenwahl */
+ROUTETAGS.push(i => `<span class="sbio">${bioName(bioOf(i))}</span>`);
+/* Regeltext (43-rules) */
+const bioRules = ul =>
+  ul([
+    `<b>Der Weg des Feldzugs:</b> Jedes Schlachtfeld liegt in einer Landschaft (${Object.values(BIOM)
+      .map(b => b.n)
+      .join(', ')}). Nach jeder Schlacht zieht das Heer in dieselbe oder eine benachbarte Landschaft weiter – nie vom Eis direkt in die Wüste. Die Kartenwahl zeigt bei jedem Feld die Landschaft.`,
+    `Nachbarn: ${Object.entries(BIOM)
+      .map(([k, b]) => `${b.n} – ${b.nb.map(bioName).join(', ')}`)
+      .join('; ')}.`
+  ]);
+
 /* Autobattler · Kampfsimulation */
 let CTX = null;
 const MVX = {
@@ -21966,11 +22054,9 @@ function next() {
   } else {
     /* nach jeder Schlacht: neues Gelände wählen, nächster Gegner ist das nächste Volk */
     S.phase = 'route';
-    /* Auswahl passend zur nächsten Schlacht: im letzten Drittel des Feldzugs große Felder */
-    S.ropts = mapPool(S.round + 1, mapNb())
-      .filter(i => i !== S.map.i)
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 3);
+    /* Auswahl passend zur nächsten Schlacht: im letzten Drittel des Feldzugs große Felder; die Landschaft wechselt
+       nur zu Nachbarn (20-biome.js) */
+    S.ropts = mapRoute(S.map.i, S.round + 1, mapNb());
     const nx = S.ai[S.round % S.ai.length];
     S.msg = `Schlacht ${S.round} geschlagen. Nächster Gegner: ${nx.n} · ${FAC[nx.fac].n}. Wähle das nächste Schlachtfeld.`;
   }
@@ -22238,13 +22324,15 @@ function heroSpecKinds() {
       S.heroLost = null;
     }
     if (S.mp || S.phase !== 'route' || !S.ropts || !S.ropts.length || Math.random() >= HEROQ.spec) return;
-    const K = heroSpecKinds();
-    if (!K.length) return;
-    /* eines der Felder wird durch die eigene Karte des Ortes ersetzt (gleiche Größe wie das ersetzte) */
+    /* eines der Felder wird durch die eigene Karte des Ortes ersetzt (gleiche Größe wie das ersetzte); nur Orte, deren
+       Landschaft zur jetzigen passt (20-biome.js) */
     const j = rnd(S.ropts.length),
-      k = K[rnd(K.length)],
       big = !!MAPS[S.ropts[j]].big,
-      si = MAPS.findIndex(M => M.site === k && !!M.big === big);
+      siteOf = k => MAPS.findIndex(M => M.site === k && !!M.big === big),
+      K = heroSpecKinds().filter(k => siteOf(k) >= 0 && (!S.map || bioOk(S.map.i, siteOf(k))));
+    if (!K.length) return;
+    const k = K[rnd(K.length)],
+      si = siteOf(k);
     if (si >= 0 && (!S.map || si !== S.map.i) && !S.ropts.includes(si)) S.ropts[j] = si;
     S.rspec = { i: S.ropts[j], k };
   };
@@ -22254,6 +22342,7 @@ const heroRouteTag = i =>
   S.rspec && S.rspec.i === i && HSITE[S.rspec.k]
     ? `<span class="hspec">✦ Besonderes Schlachtfeld: <b>${HSITE[S.rspec.k].n}</b> – ${HSITE[S.rspec.k].w}</span>`
     : '';
+ROUTETAGS.push(heroRouteTag);
 /* neue Runde auf dem besonderen Feld: Ort in die Mitte des Feldes legen (begehbar, zwischen den Heeren).
    Auf der eigenen Karte des Ortes (MAPS[i].site) genau in die Mitte, mit Stimmung (mood, gemalt in 41-site-mood). */
 function heroSitePlace(k) {
@@ -22559,7 +22648,12 @@ function heroModal() {
     body =
       head('Glückwunsch', HSITE[N.site].n) +
       `<div class="rtok">${itemSVG({ type: 'rel', r: N.art, q: HEROQ.aq })}</div><h3>${RELI[N.art].n}</h3><p class="note">${slotOf(N.art) === 'a' ? 'Artefakt für einen Charakter (✦)' : (typeof SLN !== 'undefined' && SLN[slotOf(N.art)]) || 'Gegenstand'} – liegt im Lager, anlegen im Reiter „Ausrüsten“.</p><p class="rab">${relDescQ(N.art, HEROQ.aq)}</p>`;
-  } else if (N.st) {
+  } else if (N.hort) {
+    /* Drachenhort (33-treasure.js) */
+    body =
+      head('Der Drachenhort', 'Der Hort gehört euch') +
+      `<div class="rtok">${N.rel.map(r => itemSVG({ type: 'rel', r, q: 5 })).join('')}${itemSVG({ type: 'st', k: N.st, q: 2 })}</div><h3>${N.rel.map(r => RELI[r].n).join(', ')}</h3><p class="note">Gegenstände der Güte 5, dazu ${stName({ type: 'st', k: N.st, q: 2 })} und ${N.raw}. Alles liegt im Lager.</p>`;
+  } else if (Array.isArray(N.st)) {
     body =
       head('Glückwunsch', HSITE.stones.n) +
       `<div class="rtok">${N.st.map(k => itemSVG({ type: 'st', k, q: 2 })).join('')}</div><h3>${N.st.map(k => stName({ type: 'st', k, q: 2 })).join(' und ')}</h3><p class="note">Zwei seltene Element-Steine liegen im Lager.</p>`;
@@ -22845,6 +22939,28 @@ regAct({
     return b;
   };
 }
+/* Weitere Wirkungen in der Schlacht (Ruhm, Narben, Erzfeind, Artefakt-Sätze …): je Modul eine Funktion (u, b) in EVB.
+   Sie ändert das Kampfbild b des Regiments u; evBuf hilft mit denselben Werten wie u.ev. */
+const EVB = [],
+  evBuf = (b, e) => {
+    if (e.atk) b.atk = Math.max(1, b.atk + e.atk);
+    if (e.arm) b.arm = Math.max(0, b.arm + e.arm);
+    if (e.ini && b.ini) b.ini = Math.max(1, b.ini + e.ini);
+    if (e.ld && b.ld) b.ld = Math.max(1, b.ld + e.ld);
+    if (e.hpP) b.hp = b.max = Math.max(1, Math.round(b.hp * (1 + e.hpP / 100)));
+    return b;
+  };
+{
+  const bu1 = bu;
+  bu = function (u, side, bn) {
+    const b = bu1(u, side, bn);
+    if (u) for (const f of EVB) f(u, b, side);
+    return b;
+  };
+}
+/* Schilder am Regiment in der Heeresliste (42-panels urow): je Modul eine Funktion u → HTML in UNITTAGS */
+const UNITTAGS = [u => (evTag(u) ? ` <span class="tag evtag">nächste Schlacht: ${evTag(u)}</span>` : '')],
+  unitTags = u => UNITTAGS.map(f => f(u) || '').join('');
 /* Text für Listen: was ein Regiment in die nächste Schlacht mitnimmt */
 const EVTN = { atk: ' Angriff', arm: ' Rüstung', ini: ' Initiative', ld: ' Mut', hpP: ' % LP' };
 const evTag = u =>
@@ -23917,6 +24033,545 @@ Object.assign(EVT, {
     ]
   }
 });
+
+/* Autobattler · Ruhm und Erzfeind (Florens, 2.12.)
+   RUHMREICHE REGIMENTER: Jedes Regiment, das in einer gewonnenen Schlacht auf dem Feld stand und nicht vernichtet
+   wurde, zählt einen Sieg (u.vw). Ab GLQ.vet Siegen sind es Veteranen (+1 Mut), ab GLQ.fame bekommen sie einen Namen
+   („Die Eisernen von <Schlachtfeld>“, u.gn) und +1 Angriff dazu. NARBEN: Verliert ein Regiment in einer verlorenen
+   Schlacht mindestens die Hälfte seiner Männer, trägt es mit GLQ.scar eine Narbe davon (u.sc): je Narbe −5 % LP,
+   ab zwei Narben aber +1 Mut (gezeichnet, aber zäh).
+   ERZFEIND: Schlägt dich ein KI-Heer, wird sein Anführer dein Erzfeind (S.nem) – mit Namen und Beinamen. Jeder weitere
+   Sieg über dich macht ihn stärker (Stufe 1–5: +10 % LP je Stufe, +1 Angriff je zwei Stufen, +1 Mut ab Stufe 2 für sein
+   ganzes Heer). Besiegst du ihn, fällt er; seine Waffe ist deine Trophäe, und der nächste, der dich schlägt, wird
+   der neue Erzfeind. Nur Einzelspiel. */
+const GLQ = { vet: 3, fame: 5, scar: 0.35, nemMax: 5 };
+const GLADJ = ['Eisernen', 'Unbeugsamen', 'Roten', 'Grauen', 'Schwarzen', 'Letzten', 'Treuen', 'Wilden', 'Stillen', 'Verschworenen'];
+/* Namen der Erzfeinde je Volk, dazu Beinamen */
+const NEMN = {
+  ba: ['Ulfgar', 'Hrothi', 'Skarde', 'Brannoc'],
+  de: ['Vaelith', 'Morriss', 'Sythra', 'Kaelruh'],
+  zw: ['Bralgrim', 'Hurdok', 'Kazrik', 'Ogrum'],
+  or: ['Grubnak', 'Skagg', 'Ruzgob', 'Moglug'],
+  he: ['Ilsarion', 'Faelar', 'Ceredwen', 'Lothrin']
+};
+const NEMB = ['Bluthand', 'Schädelspalter', 'Knochenbrecher', 'Eisenherz', 'Aschenfaust', 'Nachtklinge', 'Witwenmacher', 'der Unbezwungene'];
+
+/* ── Ruhm und Narben ── */
+const glTroops = u => (typeof curTroops === 'function' ? curTroops(u) : 0) || (U[u.t] && U[u.t].n) || 1,
+  glLv = u => ((u.vw || 0) >= GLQ.fame ? 2 : (u.vw || 0) >= GLQ.vet ? 1 : 0);
+function glAfter(r) {
+  const win = r.out === 'win',
+    dead = {};
+  (r.casU || []).forEach(([s, id, d]) => s === 0 && (dead[id] = d));
+  const news = [];
+  S.units.forEach(u => {
+    if (U[u.t].king || !(u.uid in dead)) return;
+    const lost = dead[u.uid] / Math.max(1, glTroops(u));
+    if (win && lost < 1) {
+      const lv0 = glLv(u);
+      u.vw = (u.vw || 0) + 1;
+      if (glLv(u) > lv0) {
+        if (glLv(u) === 2) u.gn = `Die ${GLADJ[rnd(GLADJ.length)]} von ${S.map.n}`;
+        news.push(glLv(u) === 2 ? `${U[u.t].n} heißen jetzt „${u.gn}“` : `${U[u.t].n} sind Veteranen`);
+      }
+    }
+    if (!win && lost >= 0.5 && Math.random() < GLQ.scar) {
+      u.sc = (u.sc || 0) + 1;
+      news.push(`${U[u.t].n} tragen eine Narbe davon`);
+    }
+  });
+  if (news.length) S.glNews = news.join('; ') + '.';
+}
+EVB.push((u, b) => {
+  if (!S || !S.units || !S.units.includes(u)) return;
+  const lv = glLv(u),
+    sc = u.sc || 0;
+  evBuf(b, { ld: (lv >= 1 ? 1 : 0) + (sc >= 2 ? 1 : 0), atk: lv >= 2 ? 1 : 0, hpP: -5 * sc });
+});
+UNITTAGS.push(u => {
+  const t = [];
+  if (glLv(u) === 2) t.push(`★ „${u.gn}“ (${u.vw} Siege)`);
+  else if (glLv(u) === 1) t.push(`Veteranen (${u.vw} Siege)`);
+  if (u.sc) t.push(`${u.sc} ${u.sc > 1 ? 'Narben' : 'Narbe'}`);
+  return t.length ? ` <span class="tag gltag">${t.join(' · ')}</span>` : '';
+});
+
+/* ── Erzfeind ── */
+const nemAI = () => (S.nem && S.ai ? S.ai.find(a => a.n === S.nem.ai) : null),
+  nemIsOpp = () => !!(S.nem && S.opp && S.opp.n === S.nem.ai),
+  nemName = () => (S.nem ? `${S.nem.n}` : '');
+function nemAfter(r) {
+  const win = r.out === 'win';
+  if (!S.opp) return;
+  if (nemIsOpp() && win) {
+    const w = evRel('w'),
+      q = Math.min(6, 2 + S.nem.lv);
+    if (w) S.stash.push({ type: 'rel', r: w, q });
+    S.nemDone = [...(S.nemDone || []), S.nem.n];
+    S.glNemMsg = `Dein Erzfeind ${S.nem.n} ist gefallen!${w ? ` Seine Waffe ist deine Trophäe: ${RELI[w].n} (Güte ${q}).` : ''}`;
+    S.nem = null;
+    return;
+  }
+  if (win) return;
+  if (nemIsOpp()) {
+    S.nem.lv = Math.min(GLQ.nemMax, S.nem.lv + 1);
+    S.glNemMsg = `${S.nem.n} hat dich erneut geschlagen – dein Erzfeind wird stärker (Stufe ${S.nem.lv}).`;
+  } else if (!S.nem) {
+    const L = NEMN[S.opp.fac] || NEMN.or,
+      n = `${L[rnd(L.length)]} ${NEMB[rnd(NEMB.length)]}`;
+    S.nem = { ai: S.opp.n, fac: S.opp.fac, n, lv: 1 };
+    S.glNemMsg = `${n}, Anführer von ${S.opp.n}, hat dich geschlagen. Er ist jetzt dein Erzfeind.`;
+  }
+}
+/* Stärke des Erzfeinds: an allen Regimentern seines Heeres (auch in Schlachten gegen andere KI-Heere) */
+EVB.push((u, b) => {
+  const A = nemAI();
+  if (!A || !S.nem) return;
+  if (!(A.units || []).includes(u) && !(A.army || []).includes(u) && !(u.nemOf === S.nem.ai)) return;
+  const lv = S.nem.lv;
+  evBuf(b, { hpP: 10 * lv, atk: lv >> 1, ld: lv >= 2 ? 1 : 0 });
+});
+/* nach jeder Schlacht: Ruhm, Narben, Erzfeind */
+hookOn('battle', r => {
+  if (!S || S.mp || !S.fac || !r || S.glR === S.round) return;
+  S.glR = S.round;
+  glAfter(r);
+  nemAfter(r);
+});
+/* neue Runde: Meldungen und Hinweis, wenn der Erzfeind der nächste Gegner ist */
+hookOn('round', () => {
+  if (!S || S.mp || !S.fac) return;
+  const A = nemAI();
+  if (A) (A.units || []).forEach(u => (u.nemOf = S.nem.ai));
+  const t = [S.glNews, S.glNemMsg, nemIsOpp() ? `<b>⚔ Erzfeind:</b> ${S.nem.n} führt das nächste Heer (Stufe ${S.nem.lv}: +${10 * S.nem.lv} % LP${S.nem.lv >> 1 ? `, +${S.nem.lv >> 1} Angriff` : ''}${S.nem.lv >= 2 ? ', +1 Mut' : ''}).` : '']
+    .filter(Boolean)
+    .join(' ');
+  S.glNews = S.glNemMsg = '';
+  if (t) {
+    S.msg0 = (S.msg0 || '') + ' ' + t;
+    S.msg = (S.msg || '') + ' ' + t;
+  }
+});
+hookOn('newRun', () => {
+  S.nem = null;
+  S.nemDone = [];
+  S.glNews = S.glNemMsg = '';
+});
+/* Ereignis-Karte, wenn der Erzfeind der nächste Gegner ist */
+Object.assign(EVT, {
+  erzfeind: {
+    n: 'Der Erzfeind naht',
+    when: 'any',
+    w: 8,
+    need: () => nemIsOpp(),
+    ok: () => !!S.nem,
+    why: () => `Erzfeind ${nemName()}`,
+    t: () => `Späher melden: ${S.nem.n} führt das Heer, das euch erwartet. Er hat geschworen, euch diesmal ganz zu vernichten.`,
+    o: [
+      { n: 'Den Schwur erwidern', d: () => 'Alle Regimenter +1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 1), 'Ihr schwört zurück: +1 Mut.') },
+      { n: 'Kopfgeld aussetzen', d: () => '2 Silber: das Heer des Erzfeinds −1 Mut (Verräter in seinen Reihen).', ok: () => evStone('s').length >= 2, go: () => (evPay('s', 2), evAll(evFoe(), 'ld', -1), 'Das Gold wirkt: sein Heer −1 Mut.') },
+      { n: 'Seine Schwäche suchen', d: () => 'Alle Regimenter +1 Initiative.', go: () => (evAll(evRegs(), 'ini', 1), 'Ihr kennt seine Gewohnheiten: +1 Initiative.') }
+    ]
+  }
+});
+const glRules = ul =>
+  ul([
+    `<b>Ruhmreiche Regimenter:</b> Jedes Regiment, das einen Sieg auf dem Feld übersteht, zählt ihn. Ab ${GLQ.vet} Siegen sind es <b>Veteranen</b> (+1 Mut), ab ${GLQ.fame} bekommen sie einen <b>Namen</b> („Die Eisernen von …“) und dazu +1 Angriff.`,
+    `<b>Narben:</b> Verliert ein Regiment in einer verlorenen Schlacht die Hälfte seiner Männer, trägt es manchmal eine Narbe davon: je Narbe −5 % LP, ab zwei Narben aber +1 Mut.`,
+    `<b>Erzfeind:</b> Wer dich schlägt, wird dein Erzfeind – mit Namen. Jeder weitere Sieg über dich macht ihn stärker (bis Stufe ${GLQ.nemMax}: +10 % LP je Stufe, +1 Angriff je zwei Stufen, +1 Mut ab Stufe 2). Besiegst du ihn, ist seine Waffe deine Trophäe; der Nächste, der dich schlägt, wird der neue Erzfeind.`
+  ]);
+
+/* Autobattler · Schatzkarte und Artefakt-Sätze (Florens, 2.12.)
+   SCHATZKARTE: drei Teile (S.tmap). Teile gibt es nach Siegen (TMQ.win) und aus Ereignissen (Ketten in 33-ev-ketten.js).
+   Sind alle drei beisammen, ersetzt in der nächsten Kartenwahl der Drachenhort eines der Felder (Schild „Schatzkarte“).
+   Gewinnst du dort, gehört dir der Hort: zwei Gegenstände der Güte 5, ein seltener Stein (Güte 2) und zwei Rohstoffe
+   der Güte 4; die Karte ist verbraucht. Verlierst du, bleibt die Karte – der Hort taucht wieder auf.
+   ARTEFAKT-SÄTZE (ASETS): Trägt das Heer alle Stücke eines Satzes (angelegt, an Regimentern oder Charakteren), wirkt der
+   Satz-Bonus auf alle eigenen Regimenter. Sätze: das Erbe der Gruftkönige (die drei Fundstücke der besonderen
+   Schlachtfelder), je Volk die drei Artefakte seiner Helden, die Artefakte der vier Wanderer. Nur Einzelspiel. */
+const TMQ = { win: 0.2, need: 3 };
+const ASETS = {
+  gruft: { n: 'Erbe der Gruftkönige', r: ['xSW', 'xCR', 'xHO'], fx: { atk: 1, ld: 1 }, d: 'alle Regimenter +1 Angriff, +1 Mut' },
+  wand: { n: 'Gefährten der Straße', r: ['xKA', 'xMI', 'xAN', 'xNA'], fx: { ini: 1, hpP: 5 }, d: 'alle Regimenter +1 Initiative, +5 % LP' }
+};
+/* je Volk ein Satz aus den Artefakten seiner drei Helden */
+for (const f of FK) {
+  const r = Object.keys(HERO)
+    .filter(c => HERO[c].hf === f)
+    .map(c => HERO[c].art[0]);
+  if (r.length) ASETS['v' + f] = { n: `Schätze der ${FAC[f].n}`, r, fx: { hpP: 10 }, d: 'alle Regimenter +10 % LP' };
+}
+const hortIdx = () => MAPS.findIndex(M => M.n === 'Drachenhort' && !M.big && !M.site),
+  /* angelegte Gegenstände des Heeres (Regimenter und Charaktere) */
+  setGear = () => {
+    const L = [];
+    const add = o => Object.values(o.eq || {}).forEach(e => e && e.r && L.push(e.r));
+    S.units.forEach(add);
+    (typeof allCh === 'function' ? allCh() : S.chr).forEach(add);
+    return L;
+  },
+  setsOn = () => {
+    const G = new Set(setGear());
+    return Object.keys(ASETS).filter(k => ASETS[k].r.every(r => G.has(r)));
+  };
+
+/* ── Schatzkarte ── */
+function tmapGain(n = 1) {
+  S.tmap = Math.min(TMQ.need, (S.tmap || 0) + n);
+  return S.tmap >= TMQ.need
+    ? 'Die Schatzkarte ist vollständig – sie führt zum Drachenhort.'
+    : `Ein Teil der Schatzkarte (${S.tmap} von ${TMQ.need}).`;
+}
+{
+  const next0 = next;
+  next = function () {
+    next0();
+    S.hort = null;
+    if (S.mp || S.phase !== 'route' || !S.ropts || !S.ropts.length || (S.tmap || 0) < TMQ.need) return;
+    const h = hortIdx();
+    if (h < 0 || (S.map && S.map.i === h)) return;
+    if (!S.ropts.includes(h)) {
+      const free = S.ropts.map((_, j) => j).filter(j => !(S.rspec && S.rspec.i === S.ropts[j]));
+      if (!free.length) return;
+      S.ropts[free[free.length - 1]] = h;
+    }
+    S.hort = h;
+  };
+}
+ROUTETAGS.push(i => (S.hort === i ? `<span class="hspec">🗺 <b>Schatzkarte:</b> Hier liegt der Drachenhort – gewinne die Schlacht und er gehört dir</span>` : ''));
+hookOn('round', () => {
+  if (!S || S.mp || !S.fac) return;
+  S.hortOn = !!(S.map && S.map.i === hortIdx() && (S.tmap || 0) >= TMQ.need);
+  if (S.hortOn) {
+    const t = ' <b>🗺 Drachenhort:</b> Gewinne diese Schlacht, und der Hort gehört dir.';
+    S.msg0 = (S.msg0 || '') + t;
+    S.msg = (S.msg || '') + t;
+  }
+  /* Sätze: neu vollständige melden */
+  const on = setsOn(),
+    neu = on.filter(k => !(S.setSeen || []).includes(k));
+  if (neu.length) {
+    S.setSeen = [...(S.setSeen || []), ...neu];
+    const t = ' ' + neu.map(k => `<b>Satz vollständig: ${ASETS[k].n}</b> (${ASETS[k].d}).`).join(' ');
+    S.msg0 = (S.msg0 || '') + t;
+    S.msg = (S.msg || '') + t;
+  }
+});
+hookOn('battle', r => {
+  if (!S || S.mp || !S.fac || !r || S.trR === S.round) return;
+  S.trR = S.round;
+  if (S.hortOn && r.out === 'win') {
+    const L = [evRel(), evRel()].filter(Boolean);
+    L.forEach(x => S.stash.push({ type: 'rel', r: x, q: 5 }));
+    const k = ESR[rnd(ESR.length)];
+    S.stash.push({ type: 'st', k, q: 2 });
+    const raw = evGain(2, null, 4);
+    S.tmap = 0;
+    S.hortOn = false;
+    S.heroNew = S.heroNew || { hort: 1, rel: L, st: k, raw };
+    return;
+  }
+  if (r.out === 'win' && (S.tmap || 0) < TMQ.need && Math.random() < TMQ.win) S.trMsg = tmapGain(1);
+});
+hookOn('round', () => {
+  if (S && S.trMsg) {
+    S.msg0 = (S.msg0 || '') + ' 🗺 ' + S.trMsg;
+    S.msg = (S.msg || '') + ' 🗺 ' + S.trMsg;
+    S.trMsg = '';
+  }
+});
+hookOn('newRun', () => {
+  S.tmap = 0;
+  S.hort = null;
+  S.hortOn = false;
+  S.setSeen = [];
+  S.trMsg = '';
+});
+
+/* ── Artefakt-Sätze in der Schlacht (nur eigene Regimenter) ── */
+EVB.push((u, b) => {
+  if (!S || !S.units || !S.units.includes(u)) return;
+  for (const k of setsOn()) evBuf(b, ASETS[k].fx);
+});
+
+const trRules = ul =>
+  ul([
+    `<b>Schatzkarte:</b> Nach einem Sieg findet ihr manchmal ein Teil (${Math.round(TMQ.win * 100)} %), dazu kommen Teile aus Ereignissen. Sind ${TMQ.need} Teile beisammen, liegt in der nächsten Kartenwahl der <b>Drachenhort</b>. Gewinnt ihr dort, gehört euch der Hort: zwei Gegenstände der Güte 5, ein seltener Stein und zwei edle Rohstoffe.`,
+    `<b>Artefakt-Sätze:</b> Trägt das Heer alle Stücke eines Satzes, wirkt ein Bonus auf alle eigenen Regimenter – ${Object.values(ASETS)
+      .map(s => `<b>${s.n}</b> (${s.r.map(r => (RELI[r] ? RELI[r].n : r)).join(', ')}: ${s.d})`)
+      .join('; ')}.`
+  ]);
+
+/* Autobattler · Ereignis-Ketten (Florens, 2.12.): Eine Wahl setzt einen Merker (S.evF), eine spätere Karte greift ihn
+   auf. Folgekarten kommen frühestens eine Runde später (evAfter) und werden stark bevorzugt (w), damit die Geschichte
+   weitergeht. Ketten: Der verwundete Bote, Die Karte im Stiefel (Teile der Schatzkarte, 33-treasure.js), Die fremde
+   Krankheit, Der Wanderprediger, Die Hexe im Wald. Aufbau einer Karte: siehe 33-events.js. */
+const evF = k => (S.evF || {})[k],
+  evSetF = (k, v) => ((S.evF = S.evF || {})[k] = { v, r: S.round }),
+  evDelF = k => S.evF && delete S.evF[k],
+  /* Merker k mit Wert v gesetzt und seitdem mindestens n Runden vergangen */
+  evAfter = (k, v, n = 1) => !!evF(k) && (v == null || evF(k).v === v) && S.round - evF(k).r >= n;
+hookOn('newRun', () => (S.evF = {}));
+
+Object.assign(EVT, {
+  /* ── Der verwundete Bote ── */
+  bote1: {
+    n: 'Der verwundete Bote',
+    when: 'any',
+    ok: () => !evF('bote'),
+    t: () => 'Am Wegrand liegt ein Bote in fremden Farben, einen Pfeil in der Schulter. Er umklammert eine versiegelte Tasche.',
+    o: [
+      { n: 'Pflegen', d: () => 'Gib 1 Kräuter ab. Wer weiß, wem er dient …', ok: () => evStone('u').length > 0, go: () => (evPay('u'), evSetF('bote', 'hilf'), 'Der Bote kommt durch und reitet davon. Er hat sich eure Farben gemerkt.') },
+      { n: 'Ausrauben', d: () => '2 Rohstoffe aus seiner Tasche.', go: () => (evSetF('bote', 'raub'), `In der Tasche: ${evGain(2)}.`) },
+      { n: 'Liegen lassen', d: () => 'Nichts geschieht.', go: () => (evSetF('bote', 'weg'), 'Ihr zieht weiter.') }
+    ]
+  },
+  bote2: {
+    n: 'Der Dank des Fürsten',
+    when: 'any',
+    w: 20,
+    need: () => evAfter('bote', 'hilf'),
+    why: () => 'Der verwundete Bote',
+    t: () => 'Ein Reiter bringt Grüße: Der Bote, den ihr gerettet habt, diente einem Fürsten. Der zeigt sich dankbar.',
+    o: [
+      { n: 'Ein Geschenk', d: () => 'Ein Gegenstand der Güte 3.', go: () => (evSetF('bote', 'fertig'), `Geschenkt: ${evGiveRel(evRel(), 3)}.`) },
+      { n: 'Truppen', d: () => `Ein Regiment ${evTN(evBasic(S.fac))} in die Reserve.`, ok: () => !!evBasic(S.fac), go: () => (evSetF('bote', 'fertig'), `${evNewU(evBasic(S.fac))} stoßen zu euch.`) }
+    ]
+  },
+  bote3: {
+    n: 'Die Rache des Fürsten',
+    when: 'any',
+    w: 20,
+    need: () => evAfter('bote', 'raub'),
+    why: () => 'Der verwundete Bote',
+    t: () => 'Der Fürst hat erfahren, wer seinen Boten ausgeraubt hat. Er schickt Söldner hinter euch her.',
+    o: [
+      { n: 'Wiedergutmachung', d: () => 'Gib 3 Rohstoffe ab.', ok: () => evRawN() >= 3, go: () => (evPayAny(3), evSetF('bote', 'fertig'), 'Der Fürst nimmt das Geld und lässt euch ziehen.') },
+      { n: 'Stellen', d: () => 'Alle Regimenter −10 % LP in der nächsten Schlacht (Scharmützel in der Nacht).', go: () => (evAll(evRegs(), 'hpP', -10), evSetF('bote', 'fertig'), 'Die Söldner sind vertrieben – nicht ohne Wunden: −10 % LP.') }
+    ]
+  },
+  /* ── Die Karte im Stiefel (Schatzkarte) ── */
+  karte1: {
+    n: 'Die Karte im Stiefel',
+    when: 'win',
+    ok: () => !evF('karte') && (S.tmap || 0) < TMQ.need,
+    t: () => 'Im Stiefel eines gefallenen Feindes steckt ein Stück Pergament: eine halbe Karte mit einem Drachen am Rand.',
+    o: [
+      { n: 'Behalten', d: () => 'Ein Teil der Schatzkarte.', go: () => (evSetF('karte', 'ja'), tmapGain(1)) },
+      { n: 'Verbrennen', d: () => 'Alle +1 Mut – die Truppe glaubt nicht an Drachen.', go: () => (evAll(evRegs(), 'ld', 1), 'Das Pergament brennt. +1 Mut.') }
+    ]
+  },
+  karte2: {
+    n: 'Der Kartograf',
+    when: 'any',
+    w: 20,
+    need: () => evAfter('karte', 'ja') && (S.tmap || 0) < TMQ.need,
+    why: () => 'Die Karte im Stiefel',
+    t: () => 'Ein alter Kartograf erkennt das Pergament. Er weiß, wo das nächste Stück liegt – gegen Bezahlung.',
+    o: [
+      { n: 'Bezahlen', d: () => '3 Rohstoffe: ein Teil der Schatzkarte.', ok: () => evRawN() >= 3, go: () => (evPayAny(3), evSetF('karte', 'fertig'), tmapGain(1)) },
+      { n: 'Selbst entschlüsseln', d: () => 'Ein Teil der Schatzkarte, aber alle −1 Initiative (die Nacht über gerätselt).', go: () => (evAll(evRegs(), 'ini', -1), evSetF('karte', 'fertig'), tmapGain(1)) }
+    ]
+  },
+  /* ── Die fremde Krankheit ── */
+  krank1: {
+    n: 'Die fremde Krankheit',
+    when: 'any',
+    ok: X => !evF('krank') && X.regs.length > 1,
+    prep: E => (E.u = evPickU(evRegs()).uid),
+    t: E => `Die ${evUN(E.u)} haben Flecken auf der Haut. Niemand kennt diese Krankheit.`,
+    o: [
+      { n: 'Absondern', d: E => `${evUN(E.u)} −20 % LP in der nächsten Schlacht – aber die Krankheit bleibt bei ihnen.`, go: E => (evAdd(evU(E.u), 'hpP', -20), evSetF('krank', 'fertig'), 'Das Regiment lagert abseits. Die Flecken verblassen.') },
+      { n: 'Nichts tun', d: () => 'Vielleicht geht es von allein vorbei …', go: () => (evSetF('krank', 'offen'), 'Ihr hofft das Beste.') }
+    ]
+  },
+  krank2: {
+    n: 'Die Seuche breitet sich aus',
+    when: 'any',
+    w: 20,
+    need: () => evAfter('krank', 'offen'),
+    why: () => 'Die fremde Krankheit',
+    t: () => 'Die Flecken sind überall. Das ganze Lager hustet.',
+    o: [
+      { n: 'Heilkräuter verteilen', d: () => 'Gib 2 Kräuter ab.', ok: () => evStone('u').length >= 2, go: () => (evPay('u', 2), evSetF('krank', 'fertig'), 'Die Seuche ist gebrochen.') },
+      { n: 'Durchstehen', d: () => 'Alle Regimenter −15 % LP in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'hpP', -15), evSetF('krank', 'fertig'), 'Geschwächt, aber am Leben: −15 % LP.') }
+    ]
+  },
+  /* ── Der Wanderprediger ── */
+  pred1: {
+    n: 'Der Wanderprediger',
+    when: 'any',
+    ok: () => !evF('pred'),
+    t: () => 'Ein Prediger in Lumpen spricht am Feuer von einem heiligen Krieg. Die Männer hören gebannt zu.',
+    o: [
+      { n: 'Zuhören lassen', d: () => 'Alle +1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 1), evSetF('pred', 'ja'), 'Seine Worte entflammen die Herzen: +1 Mut.') },
+      { n: 'Fortjagen', d: () => 'Nichts geschieht.', go: () => (evSetF('pred', 'nein'), 'Der Prediger zieht fluchend weiter.') }
+    ]
+  },
+  pred2: {
+    n: 'Ein Kreuzzug',
+    when: 'any',
+    w: 20,
+    need: () => evAfter('pred', 'ja'),
+    why: () => 'Der Wanderprediger',
+    t: () => 'Der Prediger ist zurück – mit hundert Pilgern. Sie wollen mit euch in die Schlacht ziehen.',
+    o: [
+      { n: 'Mitnehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac))} in die Reserve, alle +1 Angriff, aber −10 % LP (Eiferer).`, ok: () => !!evBasic(S.fac), go: () => (evNewU(evBasic(S.fac)), evAll(evRegs(), 'atk', 1), evAll(evRegs(), 'hpP', -10), evSetF('pred', 'kreuz'), 'Die Pilger ziehen mit. +1 Angriff, −10 % LP.') },
+      { n: 'Ablehnen', d: () => 'Nichts geschieht.', go: () => (evSetF('pred', 'fertig'), 'Die Pilger ziehen allein weiter.') }
+    ]
+  },
+  pred3: {
+    n: 'Der Märtyrer',
+    when: 'any',
+    w: 20,
+    need: () => evAfter('pred', 'kreuz'),
+    why: () => 'Der Wanderprediger',
+    t: () => 'Der Prediger ist in der Schlacht gefallen. Wo er lag, wächst ein leuchtender Stein aus der Erde.',
+    o: [
+      { n: 'Den Stein nehmen', d: () => 'Ein Licht-Stein der Güte 2.', go: () => (evSetF('pred', 'fertig'), `Geborgen: ${evGain(1, 'L', 2)}.`) },
+      { n: 'Ein Grabmal errichten', d: () => 'Alle +2 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 2), evSetF('pred', 'fertig'), 'Sein Grab ist ein Ort des Mutes: +2 Mut.') }
+    ]
+  },
+  /* ── Die Hexe im Wald ── */
+  hexe1: {
+    n: 'Die Hexe im Wald',
+    when: 'any',
+    need: X => X.has('forest'),
+    why: () => 'Wald',
+    ok: () => !evF('hexe'),
+    t: () => 'In einer Hütte aus Wurzeln wohnt eine alte Frau. Sie bietet einen Handel an: „Was du willst, jetzt. Bezahlen später.“',
+    o: [
+      { n: 'Handeln', d: () => 'Ein Element-Stein der Güte 3 – jetzt.', go: () => (evSetF('hexe', 'schuld'), `Sie gibt euch ${evGain(1, evElK(), 3)}. „Ich komme wieder.“`) },
+      { n: 'Ablehnen', d: () => 'Nichts geschieht.', go: () => (evSetF('hexe', 'fertig'), 'Die Hütte ist am Morgen verschwunden.') }
+    ]
+  },
+  hexe2: {
+    n: 'Der Preis der Hexe',
+    when: 'any',
+    w: 20,
+    need: () => evAfter('hexe', 'schuld', 2),
+    why: () => 'Die Hexe im Wald',
+    t: () => 'Die Hexe steht im Lager. „Zeit zu bezahlen.“',
+    o: [
+      { n: 'Bezahlen', d: () => 'Der edelste Rohstoff im Lager.', ok: () => evRawN() > 0, go: () => { const st = S.stash.filter(s => s.type === 'st' && !RES[s.k].el).sort((a, b) => stQ(b) - stQ(a))[0]; S.stash.splice(S.stash.indexOf(st), 1); evSetF('hexe', 'fertig'); return `Sie nimmt ${stName(st)} und verschwindet.`; } },
+      { n: 'Verweigern', d: () => 'Alle −1 Mut und −1 Initiative in der nächsten Schlacht (ein Fluch).', go: () => (evAll(evRegs(), 'ld', -1), evAll(evRegs(), 'ini', -1), evSetF('hexe', 'fertig'), 'Ihr Fluch liegt auf dem Heer: −1 Mut, −1 Initiative.') }
+    ]
+  }
+});
+
+/* Autobattler · Heldenaufträge (Florens, 2.12.): Ein benannter Held oder der General im Heer stellt manchmal eine
+   Aufgabe (Ereignis-Karte „Ein Auftrag“). Angenommen, läuft sie QQ.len Schlachten (S.quests). Erfüllt: Belohnung
+   (das Artefakt des Helden wird um eine Güte besser, sonst ein Gegenstand; dazu ein seltener Stein). Verfehlt: alle −1
+   Mut in der nächsten Schlacht. Arten (QT): Siege in Folge, Sieg mit kleinem Heer, Sieg gegen ein bestimmtes Volk, Sieg
+   in einer bestimmten Landschaft, Sieg mit dem Regiment des Helden auf dem Feld. Nur Einzelspiel. */
+const QQ = { len: 4, max: 2 };
+const QT = {
+  streak: { d: () => 'Gewinnt zwei Schlachten in Folge.', ok: (Q, r) => r.out === 'win' && (S.evStreak || 0) >= 2 },
+  small: { d: () => 'Gewinnt eine Schlacht mit höchstens vier Regimentern auf dem Feld.', ok: (Q, r) => r.out === 'win' && S.units.filter(u => !U[u.t].king && u.pos).length <= 4 },
+  fac: { d: Q => `Besiegt ein Heer der ${FAC[Q.f] ? FAC[Q.f].n : '?'}.`, ok: (Q, r) => r.out === 'win' && S.opp && S.opp.fac === Q.f },
+  bio: { d: Q => `Gewinnt eine Schlacht im ${bioName(Q.b)}.`, ok: (Q, r) => r.out === 'win' && bioOf(S.map.i) === Q.b },
+  own: { d: Q => `Gewinnt eine Schlacht, in der ${CHR[Q.c] ? CHR[Q.c].n : 'der Held'} mit seinem Regiment auf dem Feld steht.`, ok: (Q, r) => r.out === 'win' && S.units.some(u => u.pos && u.ch && u.ch.c === Q.c) }
+};
+/* Wer stellt Aufträge: benannte Helden, sonst der General */
+const qGivers = () => (typeof allCh === 'function' ? allCh() : []).filter(ch => CHR[ch.c] && (CHR[ch.c].hero || (CHR[ch.c].gen && !CHR[ch.c].free))),
+  qActive = () => (S.quests || []).filter(Q => !Q.done),
+  qMake = c => {
+    const ks = Object.keys(QT),
+      k = ks[rnd(ks.length)],
+      Q = { k, c, until: S.round + QQ.len };
+    if (k === 'fac') {
+      const F = [...new Set((S.ai || []).map(a => a.fac))];
+      Q.f = F[rnd(F.length)];
+    }
+    if (k === 'bio') {
+      const here = bioOf(S.map.i),
+        L = [here, ...BIOM[here || ''].nb];
+      Q.b = L[rnd(L.length)];
+    }
+    return Q;
+  },
+  qText = Q => QT[Q.k].d(Q),
+  qLeft = Q => Math.max(0, Q.until - S.round);
+/* Belohnung: Artefakt des Gebers +1 Güte (sonst ein Gegenstand Güte 4), dazu ein seltener Stein */
+function qReward(Q) {
+  const ch = (typeof allCh === 'function' ? allCh() : []).find(x => x.c === Q.c),
+    e = ch && ch.eq && ch.eq.a;
+  let t;
+  if (e && e.r && (e.q || 2) < 6) {
+    e.q = (e.q || 2) + 1;
+    t = `${RELI[e.r].n} ist jetzt Güte ${e.q}`;
+  } else {
+    const r = evRel();
+    t = r ? `${evGiveRel(r, 4)} (Güte 4)` : '';
+  }
+  const k = ESR[rnd(ESR.length)];
+  S.stash.push({ type: 'st', k, q: 2 });
+  return `${t ? t + ', ' : ''}${stName({ type: 'st', k, q: 2 })}`;
+}
+hookOn('battle', r => {
+  if (!S || S.mp || !S.fac || !r || S.qR === S.round) return;
+  S.qR = S.round;
+  const msg = [];
+  for (const Q of qActive()) {
+    const giver = CHR[Q.c] ? CHR[Q.c].n : 'Auftrag';
+    if (QT[Q.k].ok(Q, r)) {
+      Q.done = 'ok';
+      msg.push(`<b>Auftrag erfüllt (${giver}):</b> ${qReward(Q)}.`);
+    } else if (S.round >= Q.until) {
+      Q.done = 'fail';
+      S.qFail = (S.qFail || 0) + 1;
+      msg.push(`<b>Auftrag verfehlt (${giver}).</b> Die Enttäuschung drückt auf die Stimmung: alle −1 Mut in der nächsten Schlacht.`);
+    }
+  }
+  S.qMsg = msg.join(' ');
+});
+/* Malus nach verfehltem Auftrag: erst in der neuen Runde anheften (die Wirkungen der letzten Schlacht sind dann gelöscht) */
+hookOn('round', () => {
+  if (!S || S.mp || !S.fac) return;
+  if (S.qFail) {
+    evAll(evRegs(), 'ld', -S.qFail);
+    S.qFail = 0;
+  }
+  const t = [S.qMsg, ...qActive().map(Q => `Auftrag von ${CHR[Q.c] ? CHR[Q.c].n : '?'}: ${qText(Q)} (noch ${qLeft(Q)} ${qLeft(Q) === 1 ? 'Schlacht' : 'Schlachten'}).`)]
+    .filter(Boolean)
+    .join(' ');
+  S.qMsg = '';
+  if (t) {
+    S.msg0 = (S.msg0 || '') + ' ' + t;
+    S.msg = (S.msg || '') + ' ' + t;
+  }
+});
+hookOn('newRun', () => {
+  S.quests = [];
+  S.qMsg = '';
+  S.qFail = 0;
+});
+/* die Ereignis-Karte, mit der ein Auftrag kommt */
+Object.assign(EVT, {
+  auftrag: {
+    n: 'Ein Auftrag',
+    when: 'any',
+    w: 6,
+    need: () => qGivers().some(ch => !(S.quests || []).some(Q => Q.c === ch.c && !Q.done)) && qActive().length < QQ.max,
+    ok: () => qGivers().length > 0,
+    why: () => 'Held im Heer',
+    prep: E => {
+      const L = qGivers().filter(ch => !(S.quests || []).some(Q => Q.c === ch.c && !Q.done)),
+        ch = L[rnd(L.length)];
+      E.q = qMake(ch.c);
+      E.why = CHR[ch.c].n;
+    },
+    t: E => `${CHR[E.q.c].n} tritt vor: „${qText(E.q)}“ Zeit: ${QQ.len} Schlachten. Als Lohn winken ein Stück Ruhm für sein Artefakt und ein seltener Stein.`,
+    o: [
+      { n: 'Annehmen', d: () => 'Gelingt es: Belohnung. Verfehlt: alle −1 Mut in einer Schlacht.', go: E => ((S.quests = S.quests || []).push(E.q), `Der Auftrag gilt: ${qText(E.q)}`) },
+      { n: 'Ablehnen', d: () => 'Nichts geschieht.', go: () => 'Ein andermal.' }
+    ]
+  }
+});
+const qRules = ul =>
+  ul([
+    `<b>Heldenaufträge:</b> Ein benannter Held oder der General stellt manchmal eine Aufgabe – zwei Siege in Folge, ein Sieg mit kleinem Heer, gegen ein bestimmtes Volk, in einer bestimmten Landschaft oder mit seinem Regiment auf dem Feld. Ihr habt ${QQ.len} Schlachten Zeit (höchstens ${QQ.max} Aufträge zugleich). Gelingt es, wird sein Artefakt um eine Güte besser und ihr bekommt einen seltenen Stein; sonst sinkt die Stimmung (−1 Mut in einer Schlacht).`
+  ]);
 
 /* Autobattler · Mehrspieler-Kern: Spiellogik, die der Server mit derselben Engine ausführt.
    Alles hier braucht kein DOM. Der Server setzt vor jedem Aufruf S auf einen kleinen Zustand
@@ -33117,7 +33772,7 @@ function chPanel() {
 }
 const urow = (u, click) => {
   const T = U[u.t];
-  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n}</span>` : ''}${typeof evTag === 'function' && evTag(u) ? ` <span class="tag evtag">nächste Schlacht: ${evTag(u)}</span>` : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${insTxt(u)}</span></${click ? 'button' : 'div'}>`;
+  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n}</span>` : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${insTxt(u)}</span></${click ? 'button' : 'div'}>`;
 };
 function propBox(t, u, rest) {
   const P = U[t],
@@ -33197,7 +33852,7 @@ function selCard(u, side) {
       !side && !isK(u) && S.phase === 'build'
         ? `<div class="uos">${ordUI(u).h}<small>${ordUI(u).d}</small></div>`
         : '';
-  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${statBlock(u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}${insTxt(u)}
+  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${statBlock(u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}${insTxt(u)}
 </div><div class="full">${ob}${side ? '' : cmbHint(u)}${ABS ? '' : `<p>${isK(u) ? 'Steht still.' : 'Bewegt sich frei mit seinem Tempo, sucht Furten, wenn das Wasser zu tief ist, und greift an, was in Reichweite kommt.'}${T.rng ? ' Weicht Nahkämpfern aus, solange er nachlädt.' : ''}${T.heal ? ` Heilt Verbündete im Umkreis von ${(T.hr || 2) * 10}.` : ''}</p>`}</div></div>`;
 }
 /* Pick-Erklärung: alle Einheiten, Wesen, Charaktere und Gegenstände, die dieser Stein ermöglicht – ✓ = Partner liegt schon im Lager */
@@ -33308,7 +33963,7 @@ function routeModal() {
       .map(
         i =>
           /* besonderes Schlachtfeld (33-heroes.js): Karte golden umrahmt */
-          `<button class="scard${S.rspec && S.rspec.i === i ? ' spec' : ''}" data-a="route${i}"><span class="sh">${ico('b-map')}<b>${MAPS[i].n}</b></span><span class="sd">${MAPS[i].d || ''}</span><span class="sv">${mapSum(MAPS[i])}</span>${typeof heroRouteTag === 'function' ? heroRouteTag(i) : ''}</button>`
+          `<button class="scard${S.rspec && S.rspec.i === i ? ' spec' : ''}" data-a="route${i}"><span class="sh">${ico('b-map')}<b>${MAPS[i].n}</b></span><span class="sd">${MAPS[i].d || ''}</span><span class="sv">${mapSum(MAPS[i])}</span>${typeof routeTag === 'function' ? routeTag(i) : ''}</button>`
       )
       .join('');
   return `<div class="smin"><div class="reph"><h2>Nächstes Schlachtfeld</h2><button class="btn sm" data-a="rmap" title="Fenster schließen">✕</button></div><p class="note">${S.msg || ''}</p><div class="scards">${cards}</div><details class="rfoe"><summary>Rangliste – du bist auf Platz ${me}</summary>${rankHTML()}</details></div>`;
@@ -34940,6 +35595,10 @@ function rulesHTML() {
     ) +
     (typeof heroRules === 'function' ? sec('helden', 'Helden und besondere Schlachtfelder', heroRules(ul)) : '') +
     (typeof evRules === 'function' ? sec('ereignisse', 'Ereignisse zwischen den Schlachten', evRules(ul)) : '') +
+    (typeof bioRules === 'function' ? sec('landschaft', 'Landschaften auf dem Feldzug', bioRules(ul)) : '') +
+    (typeof glRules === 'function' ? sec('ruhm', 'Ruhm, Narben und Erzfeind', glRules(ul)) : '') +
+    (typeof trRules === 'function' ? sec('schatz', 'Schatzkarte und Artefakt-Sätze', trRules(ul)) : '') +
+    (typeof qRules === 'function' ? sec('auftraege', 'Heldenaufträge', qRules(ul)) : '') +
     sec(
       'befehle',
       'Aufstellen und Strategie',

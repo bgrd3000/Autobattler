@@ -259,11 +259,9 @@ function next() {
   } else {
     /* nach jeder Schlacht: neues Gelände wählen, nächster Gegner ist das nächste Volk */
     S.phase = 'route';
-    /* Auswahl passend zur nächsten Schlacht: im letzten Drittel des Feldzugs große Felder */
-    S.ropts = mapPool(S.round + 1, mapNb())
-      .filter(i => i !== S.map.i)
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 3);
+    /* Auswahl passend zur nächsten Schlacht: im letzten Drittel des Feldzugs große Felder; die Landschaft wechselt
+       nur zu Nachbarn (20-biome.js) */
+    S.ropts = mapRoute(S.map.i, S.round + 1, mapNb());
     const nx = S.ai[S.round % S.ai.length];
     S.msg = `Schlacht ${S.round} geschlagen. Nächster Gegner: ${nx.n} · ${FAC[nx.fac].n}. Wähle das nächste Schlachtfeld.`;
   }
