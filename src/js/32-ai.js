@@ -169,7 +169,7 @@ function aiBuild(ai, r) {
   ai.stash.sort((a, b) => sv0(a) - sv0(b));
   /* bezahlt die KI ihre Charaktere, kommen sie vor den Einheiten dran – sonst sind die Rohstoffe schon verbaut */
   if (AIPAY.on) aiChars(ai, r);
-  for (let go = true; go && us.length < c + 3; ) {
+  for (let go = true; go && us.length < aiKeep(ai, c); ) {
     go = false;
     let best = null;
     /* nach Rollen bauen: Wert der Einheit, deutlich höher, wenn ihre Rolle im Heer noch fehlt */
@@ -238,12 +238,12 @@ function aiBuild(ai, r) {
   pass(canMerge, merge);
   if (r >= 3)
     pass(
-      (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 1 && Math.random() < Math.min(0.7, 0.12 * r),
+      (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 1 && Math.random() < aiComboP(ai, Math.min(0.7, 0.12 * r)),
       combine
     );
   if (r >= 5)
     pass(
-      (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 2 && volkNeedOk(comboOf(a, b), ai.stash) && Math.random() < Math.min(0.6, 0.07 * r),
+      (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 2 && volkNeedOk(comboOf(a, b), ai.stash) && Math.random() < aiComboP(ai, Math.min(0.6, 0.07 * r)),
       (a, b) => (volkNeedPay(comboOf(a, b), ai.stash), combine(a, b))
     );
   const sv = u => {
@@ -288,7 +288,7 @@ function aiBuild(ai, r) {
       }
     }
   }
-  ai.units = us.slice(0, c + 3);
+  ai.units = us.slice(0, aiKeep(ai, c)); /* 33-ai-endlos.js */
   ai.king.kr = r;
   ai.army = [...ai.units.slice(0, c), ai.king];
   {
@@ -323,6 +323,7 @@ function aiBuild(ai, r) {
   });
   formPos(ai.army, 1, S.map, 'linie');
   ai.army.forEach(u => (u.ord = 'auto'));
+  aiPressMark(ai); /* Druck im Endlos-Feldzug (33-ai-endlos.js) */
 }
 
 /* KI legt einen Gegenstand auf den passenden Platz: Regiment (stärkstes ohne diesen Platz) oder Charakter */

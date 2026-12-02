@@ -91,7 +91,7 @@ function rulesHTML() {
       'Ziel und Ablauf',
       ul([
         endless()
-          ? `Ein Feldzug hat keine feste Zahl Schlachten. Er endet mit deiner ${lives()}. Niederlage (Leben ${livesLeft()}/${lives()}; 1, 3 oder 5 Leben stellst du in den Spieloptionen ein). Gewertet wird der Score aller Schlachten, geteilt durch die Zahl der Leben. Ab Schlacht 9 kommen große Felder.`
+          ? `Ein Feldzug hat keine feste Zahl Schlachten. Er endet mit deiner ${lives()}. Niederlage (Leben ${livesLeft()}/${lives()}; 1, 3 oder 5 Leben stellst du in den Spieloptionen ein). Gewertet wird der Score aller Schlachten, geteilt durch die Zahl der Leben. Ab Schlacht 9 kommen große Felder. <b>Die Feinde werden stärker:</b> ab Schlacht ${AIX.from} bekommen alle KI-Heere je Schlacht mehr LP, später auch Angriff und Mut – die Kopfzeile zeigt den Stand („Feinde +n %“). Die KI verschmilzt und kombiniert ihre Regimenter planvoll und hält eine Reserve.`
           : `Ein Feldzug hat ${NB()} Schlachten. Wer danach Platz 1 der Rangliste hält, gewinnt den Feldzug.`,
         `<b>Plaketten:</b> Die Form zeigt das Volk – Barbaren gezackt, Dunkelelfen Raute, Zwerge Achteck, Orks Wappenschild, Hochelfen Tropfen; Wesen sind rund. Hell = deine, rot = gegnerische Einheiten. Der Rand zeigt die Stufe (Bronze, Silber, Gold), kleine Zeichen unten rechts die zweite Einheit einer Kombination. Jedes Volk hat sein eigenes Lager.`,
         `<b>Heer und Feld:</b> Deine Armee ist unbegrenzt. Aufs Feld dürfen in Schlacht 1 drei Regimenter, danach je Schlacht eines mehr (höchstens 10). Der Rest wartet in der Reserve.`,
