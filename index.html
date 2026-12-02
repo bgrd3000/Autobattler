@@ -7510,6 +7510,293 @@ body.startOn .startP,
 
 </style>
     <style>
+/* Autobattler · Oberfläche „Schiefer & Gold“ – Alternative zu theme.css, aktiv mit <body class="skin-mix">.
+   ERZEUGT von tools/uikit-cc/mkskin.py aus theme.css (+ extra-mix.css) – nicht von Hand ändern, sondern neu erzeugen.
+   Grafiken: „Blue Stone UI“ und „Stone UI“ von Canvas Coven (canvas-coven.itch.io), Lizenz CC BY 4.0;
+   zugeschnitten und umgefärbt von tools/uikit-cc/cut_mix.py → css/ui-mix/. */
+body.skin-mix .panel,
+body.skin-mix .startP .stbox,
+body.skin-mix .stt .stmid,
+body.skin-mix .tutp {
+  border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADHUlEQVR4Xt2aUWsTQRSFN+3SkBTtQ+qTrQ8tGhC0FsS30t9e9AdIK4IVBG19snmIYkJKSuVMepa7d+/sbNJ0M+sHZbs7s7PnztyZuTOTViJ4dXR8K+9j5ez9SYvaUv4D8XsHhwXNW73tZDi4Mm1BGnjIdE/ZtzTCGUDxfwYD0wDrOaABD5lulX1X0c6Itf2DQ1fzVsZHvV7OIN7jqtOAL13m970n35VY+aEVmqHdtYAU//f3MLm6vKjF/b9//lT6HZ2+vbObbD7ecu9Qc9YHCMTfTKdJu9utbMRkNDLzogyk6bL4zErzgbzQtvlyZkChE0v4YQuZRmE+oUCKp2D5noaVoTXgfnp9XcifawHpb2WifIaFqNKqMo+lARqlyzsDdl70c9+WLmE1cxUhy4A6eF1PUzfycfRDH3EGYKyFVTSkLoEhtA660OX5l8xb1lCIbxyPmdwopF0odqjXudBkPHJNAtBBcJ9ubERpA7TR3QHunQuRJriS1pgzoIk03oC03elmQxKaB/cx4uajO22ccHFfiIVWzUKhBDuGDCV0gDZvaLEoSwklgCW47hl64VAiFAvVRZVQorCgYe3HTjCUkJ0pBqAH0Sj4r0KJ3DAqp+m6O6yFtVQ1Qwlr5R8DqET+aajZXA/oUSgGtEcUdiX0epis2pX0YEKdNMAM5izfi5V0Mh6bK7JYhlHtAVzQ43r24WTWAtxA5cqMk1ks7iOhRmrOdeLYRiOrAgt9oN3pOAPlNvaqaz4EtUJ781dkvk4cK5U7caw0qhNbmBMZw1M2T8xQIzW7aJSbpZyerfVwiLomPq01G4V0KF12CHEfYOg8oUoopF7aMKrD3ioiq+QJkS1o5MlHWTitdytkXraa3k3QWyVWpCvPzTTaUKk1M4Au9PR5P/n5dbZbbTEdzs6peJVYz3x5y8r2AW2gcMSEo1UeX/bfvsv+16Dny4Bv3nRwnzLku9AMXB/4dvrRPSgL5kKBXihdEsob0gGt0Azcjyae7D5zP/LYe/3G1T6t05SlgVB6lTxVvk/xvy5+tLJffdCIpgDxmQsBPmgCUus/s9QdtsBGQF0AAAAASUVORK5CYII=) 6 fill / 18px round !important;
+}
+body.skin-mix .panel .panel,
+body.skin-mix .mapt,
+body.skin-mix .scard,
+body.skin-mix .rc,
+body.skin-mix .stbox .panel {
+  border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC8AAAAuCAYAAAC4e0AJAAAA40lEQVR4Xu3aOwrCQBSF4YnYCBoZDLERfJSClYULsBFXZOcC3I9YaGMnYiVY+gAbgxB0A8pNyIBlEHK4cL4mXTjztzNepRp8jFJl2T1bzE0Uv1UdIbR+On53OJrRcJB8NZCtp+s9HZ8dYL/eathuag2b7Cxla7u9torhIqj7v+M1cuU14ngUlkdheRSWR2F5FJZHYXkUlkdheRSWR2F5FJZHYXkUlkdheRSWR2F5FJZHceUv5xtqQ27PV3pb7y6R5VY5fkTGNsPcPyuSbOx3WskNuCcPJ+TtwWq5KXLD3ybTsfkCFRUojRXcJNIAAAAASUVORK5CYII=) 4 fill / 8px stretch !important;
+}
+body.skin-mix .pki,
+body.skin-mix .facc,
+body.skin-mix .opt {
+  border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC8AAAAuCAYAAAC4e0AJAAAA40lEQVR4Xu3aOwrCQBSF4YnYCBoZDLERfJSClYULsBFXZOcC3I9YaGMnYiVY+gAbgxB0A8pNyIBlEHK4cL4mXTjztzNepRp8jFJl2T1bzE0Uv1UdIbR+On53OJrRcJB8NZCtp+s9HZ8dYL/eathuag2b7Cxla7u9torhIqj7v+M1cuU14ngUlkdheRSWR2F5FJZHYXkUlkdheRSWR2F5FJZHYXkUlkdheRSWR2F5FJZHceUv5xtqQ27PV3pb7y6R5VY5fkTGNsPcPyuSbOx3WskNuCcPJ+TtwWq5KXLD3ybTsfkCFRUojRXcJNIAAAAASUVORK5CYII=) 4 fill / 8px stretch !important;
+}
+body.skin-mix .btn {
+  border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAAxklEQVR4XmNkQAJqJmb/kfmDFdw6c4oR5jY4A+R4/6w8BglFJbLd/eL+PZz6QXLYAKn2gczZOG0S3BNgD8AcD5IYCgAU0DBPMCI7no2Dg4FXUAiMByP4/P4dGP/68QPuCSaQQ2HROJgdDwLI7oO5GewBGBisIY/PjSgeGIpg1AMDDYZHDOCqZAYzgLl5eMTAUAYoMQCq5QY7QHcjhgcGsydgTQlkAG4LgQRgDaShAJDdCvcAzBNDASC3muHN6aHgcHQA6tgAAC3vVsvSYCLLAAAAAElFTkSuQmCC) 3 4 5 fill / 9px 12px 15px stretch !important;
+}
+body.skin-mix .btn:not(:disabled):hover {
+  border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAA0ElEQVR4XmNkQAK6dg7/kfmDFVw+dIAR5jY4A+T4+PoWBlkNTbLd/fjGdZz6QXLYAKn2gcxZ2FgD9wTYAzDHgySGAgAFNMwTjMiOZ+fiYhAQEWMQEBEdlP748OY1w4c3rxh+fvsG9wQTyKWwaBzMjgcBUMCC3IjsZrAHYGCwhjw+N6J4YCiCUQ8MNBgeMYCrkhnMAObm4REDQxmgxACophvsAN2NaB54Nag9AWtKIANwWwgkAGsgDQWA7Fa4B2CeGAoAudUMb04PBYejA1DHBgCySFccKO7KggAAAABJRU5ErkJggg==) !important;
+}
+body.skin-mix .btn.main:not(:disabled):hover,
+body.skin-mix .btn.pri:not(:disabled):hover,
+body.skin-mix .btn.on:not(:disabled):hover {
+  border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAA0klEQVR4XmNkQAI+lqL/kfmDFWw5/poR5jY4A+T4+WV6DCKqfGS7+83tTzj1g+SwAVLtA5mT2HUJ7gmwB2COB0kMBQAKaJgnGJEdz8PFwiAtxM4gKcIxKP3x/M0PhqfvfjJ8+fYH7gkmkEth0TiYHQ8CoIAFuRHZzWAPwMBgDXl8bkTxwFAEox4YaDA8YgBXJTOYAczNwyMGhjJAiQFQTTfYAbobUTwAqqYHsydgTQlkAG4LgQRgDaShAJDdCvcAzBNDASC3muHN6aHgcHQA6tgAABVrVulKQoA8AAAAAElFTkSuQmCC) !important;
+}
+body.skin-mix .btn[data-a='fight']:not(:disabled):hover,
+body.skin-mix .btn[data-a='skip']:not(:disabled):hover {
+  border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAA0klEQVR4XmNkQAJB0mL/kfmDFax7+ooR5jY4A+T41eYGDExC/GS7+9+7jzj1g+SwAVLtA5kTevIC3BNgD8AcD5IYCgAU0DBPMCI7no+FhUGak4NBlpNjUPrj8fcfDE+//2D49OcP3BMsIJfConEwOx4EYAH76fMXuJuZkIN6sIY8PjeieGAoglEPDDQYHjGAq5IZzADm5uERA0MZoMQAqKYb7ADdjSgeAFXTg9kTsKYEMgC3hUACsAbSUADIboV7AOaJoQCQW83w5vRQcDg6AHVsAAhNWVMneDwHAAAAAElFTkSuQmCC) !important;
+}
+body.skin-mix .steps button:not(:disabled):not(.on):not(.done):hover {
+  border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAA0ElEQVR4XmNkQAK6dg7/kfmDFVw+dIAR5jY4A+T4+PoWBlkNTbLd/fjGdZz6QXLYAKn2gcxZ2FgD9wTYAzDHgySGAgAFNMwTjMiOZ+fiYhAQEWMQEBEdlP748OY1w4c3rxh+fvsG9wQTyKWwaBzMjgcBUMCC3IjsZrAHYGCwhjw+N6J4YCiCUQ8MNBgeMYCrkhnMAObm4REDQxmgxACophvsAN2NaB54Nag9AWtKIANwWwgkAGsgDQWA7Fa4B2CeGAoAudUMb04PBYejA1DHBgCySFccKO7KggAAAABJRU5ErkJggg==) !important;
+}
+body.skin-mix .btn.on {
+  border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAA0klEQVR4XmNkQAIOBkL/kfmDFRy48I4R5jY4A+T4liQ1Bg15HrLdfePhF5z6QXLYAKn2gcypmXcL7gmwB2COB0kMBQAKaJgnGJEdz8XBzCDGz8YgKsg+KP3x+v1PhlcffzF8+/EX7gkmkEth0TiYHQ8CoIAFuRHZzWAPwMBgDXl8bkTxwFAEox4YaDA8YgBXJTOYAczNwyMGhjJAiQFQTTfYAbobUTwAqqYHsydgTQlkAG4LgQRgDaShAJDdCvcAzBNDASC3muHN6aHgcHQA6tgAAB//VqGvPiuPAAAAAElFTkSuQmCC) !important;
+}
+body.skin-mix .btn.main,
+body.skin-mix .btn.pri {
+  border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAA0klEQVR4XmNkQAIOBkL/kfmDFRy48I4R5jY4A+T4liQ1Bg15HrLdfePhF5z6QXLYAKn2gcypmXcL7gmwB2COB0kMBQAKaJgnGJEdz8XBzCDGz8YgKsg+KP3x+v1PhlcffzF8+/EX7gkmkEth0TiYHQ8CoIAFuRHZzWAPwMBgDXl8bkTxwFAEox4YaDA8YgBXJTOYAczNwyMGhjJAiQFQTTfYAbobUTwAqqYHsydgTQlkAG4LgQRgDaShAJDdCvcAzBNDASC3muHN6aHgcHQA6tgAAB//VqGvPiuPAAAAAElFTkSuQmCC) !important;
+}
+body.skin-mix .btn[data-a='fight'],
+body.skin-mix .btn[data-a='skip'] {
+  border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAA0klEQVR4XmNkQAKu4sL/kfmDFex++ZYR5jY4A+T4Pj0NBh1+HrLdfeXjF5z6QXLYAKn2gcwpunQD7gmwB2COB0kMBQAKaJgnGJEdz83MzCDOwc4gwc42KP3x4ucvhpc/fjJ8/fsX7gkmkEth0TiYHQ8CoIAFuRHZzWAPwMBgDXl8bkTxwFAEox4YaDA8YgBXJTOYAczNwyMGhjJAiQFQTTfYAbobUTwAqqYHsydgTQlkAG4LgQRgDaShAJDdCvcAzBNDASC3muHN6aHgcHQA6tgAAPLpVmjHSA8EAAAAAElFTkSuQmCC) !important;
+}
+body.skin-mix .btn:disabled,
+body.skin-mix .btn.pri:disabled {
+  border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAAxklEQVR4XmNkQAJqJmb/kfmDFdw6c4oR5jY4A+R4/6w8BglFJbLd/eL+PZz6QXLYAKn2gczZOG0S3BNgD8AcD5IYCgAU0DBPMCI7no2Dg4FXUAiMByP4/P4dGP/68QPuCSaQQ2HROJgdDwLI7oO5GewBGBisIY/PjSgeGIpg1AMDDYZHDOCqZAYzgLl5eMTAUAYoMQCq5QY7QHcjhgcGsydgTQlkAG4LgQRgDaShAJDdCvcAzBNDASC3muHN6aHgcHQA6tgAAC3vVsvSYCLLAAAAAElFTkSuQmCC) !important;
+}
+body.skin-mix .repin,
+body.skin-mix .smin {
+  border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADHUlEQVR4Xt2aUWsTQRSFN+3SkBTtQ+qTrQ8tGhC0FsS30t9e9AdIK4IVBG19snmIYkJKSuVMepa7d+/sbNJ0M+sHZbs7s7PnztyZuTOTViJ4dXR8K+9j5ez9SYvaUv4D8XsHhwXNW73tZDi4Mm1BGnjIdE/ZtzTCGUDxfwYD0wDrOaABD5lulX1X0c6Itf2DQ1fzVsZHvV7OIN7jqtOAL13m970n35VY+aEVmqHdtYAU//f3MLm6vKjF/b9//lT6HZ2+vbObbD7ecu9Qc9YHCMTfTKdJu9utbMRkNDLzogyk6bL4zErzgbzQtvlyZkChE0v4YQuZRmE+oUCKp2D5noaVoTXgfnp9XcifawHpb2WifIaFqNKqMo+lARqlyzsDdl70c9+WLmE1cxUhy4A6eF1PUzfycfRDH3EGYKyFVTSkLoEhtA660OX5l8xb1lCIbxyPmdwopF0odqjXudBkPHJNAtBBcJ9ubERpA7TR3QHunQuRJriS1pgzoIk03oC03elmQxKaB/cx4uajO22ccHFfiIVWzUKhBDuGDCV0gDZvaLEoSwklgCW47hl64VAiFAvVRZVQorCgYe3HTjCUkJ0pBqAH0Sj4r0KJ3DAqp+m6O6yFtVQ1Qwlr5R8DqET+aajZXA/oUSgGtEcUdiX0epis2pX0YEKdNMAM5izfi5V0Mh6bK7JYhlHtAVzQ43r24WTWAtxA5cqMk1ks7iOhRmrOdeLYRiOrAgt9oN3pOAPlNvaqaz4EtUJ781dkvk4cK5U7caw0qhNbmBMZw1M2T8xQIzW7aJSbpZyerfVwiLomPq01G4V0KF12CHEfYOg8oUoopF7aMKrD3ioiq+QJkS1o5MlHWTitdytkXraa3k3QWyVWpCvPzTTaUKk1M4Au9PR5P/n5dbZbbTEdzs6peJVYz3x5y8r2AW2gcMSEo1UeX/bfvsv+16Dny4Bv3nRwnzLku9AMXB/4dvrRPSgL5kKBXihdEsob0gGt0Azcjyae7D5zP/LYe/3G1T6t05SlgVB6lTxVvk/xvy5+tLJffdCIpgDxmQsBPmgCUus/s9QdtsBGQF0AAAAASUVORK5CYII=) 6 fill / 18px round !important;
+}
+body.skin-mix .reph {
+  border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAA0UlEQVR4XmNkQAL6yrz/kfmDFVy8+5kR5jY4A+T4BA8ZBjkxTrLd/ejVd5z6QXLYAKn2gcxZsOMJ3BNgD8AcD5IYCgAU0DBPMCI7np2NiUGAm5VBgId1UPrjw5ffDB++/mb4+esf3BNMIJfConEwOx4EQAELciOym8EegIHBGvL43IjigaEIRj0w0GB4xACuSmYwA5ibh0cMDGWAEgOgmm6wA3Q3onrg6+9B7QlYUwIZgNtCIAFYA2koAGS3wj0A88RQAMitZnhzeig4HB2AOjYAeiNWOCO2Dn8AAAAASUVORK5CYII=) 3 4 5 fill / 9px 12px 15px stretch !important;
+}
+body.skin-mix .repin.loss .reph {
+  border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAA0klEQVR4XmNkQAKWQgL/kfmDFRx/94ER5jY4A+T4EnUFBhUeLrLdfefLN5z6QXLYAKn2gczpufkA7gmwB2COB0kMBQAKaJgnGJEdz8nMxCDExsogzM42KP3x9ucvhne/fjN8//sP7gkmkEth0TiYHQ8CoIAFuRHZzWAPwMBgDXl8bkTxwFAEox4YaDA8YgBXJTOYAczNwyMGhjJAiQFQTTfYAbobUTwAqqYHsydgTQlkAG4LgQRgDaShAJDdCvcAzBNDASC3muHN6aHgcHQA6tgAAL35Viz6ysPTAAAAAElFTkSuQmCC) !important;
+}
+body.skin-mix .steps button {
+  border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAAxklEQVR4XmNkQAJqJmb/kfmDFdw6c4oR5jY4A+R4/6w8BglFJbLd/eL+PZz6QXLYAKn2gczZOG0S3BNgD8AcD5IYCgAU0DBPMCI7no2Dg4FXUAiMByP4/P4dGP/68QPuCSaQQ2HROJgdDwLI7oO5GewBGBisIY/PjSgeGIpg1AMDDYZHDOCqZAYzgLl5eMTAUAYoMQCq5QY7QHcjhgcGsydgTQlkAG4LgQRgDaShAJDdCvcAzBNDASC3muHN6aHgcHQA6tgAAC3vVsvSYCLLAAAAAElFTkSuQmCC) 3 4 5 fill / 9px 12px 15px stretch !important;
+}
+body.skin-mix .steps button.done {
+  border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAAxklEQVR4XmNkQAJqJmb/kfmDFdw6c4oR5jY4A+R4/6w8BglFJbLd/eL+PZz6QXLYAKn2gczZOG0S3BNgD8AcD5IYCgAU0DBPMCI7no2Dg4FXUAiMByP4/P4dGP/68QPuCSaQQ2HROJgdDwLI7oO5GewBGBisIY/PjSgeGIpg1AMDDYZHDOCqZAYzgLl5eMTAUAYoMQCq5QY7QHcjhgcGsydgTQlkAG4LgQRgDaShAJDdCvcAzBNDASC3muHN6aHgcHQA6tgAAC3vVsvSYCLLAAAAAElFTkSuQmCC) !important;
+}
+body.skin-mix .steps button.on {
+  border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAA0klEQVR4XmNkQAIOBkL/kfmDFRy48I4R5jY4A+T4liQ1Bg15HrLdfePhF5z6QXLYAKn2gcypmXcL7gmwB2COB0kMBQAKaJgnGJEdz8XBzCDGz8YgKsg+KP3x+v1PhlcffzF8+/EX7gkmkEth0TiYHQ8CoIAFuRHZzWAPwMBgDXl8bkTxwFAEox4YaDA8YgBXJTOYAczNwyMGhjJAiQFQTTfYAbobUTwAqqYHsydgTQlkAG4LgQRgDaShAJDdCvcAzBNDASC3muHN6aHgcHQA6tgAAB//VqGvPiuPAAAAAElFTkSuQmCC) !important;
+}
+body.skin-mix .btn.cmd.todo {
+  border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAA0klEQVR4XmNkQAIOBkL/kfmDFRy48I4R5jY4A+T4liQ1Bg15HrLdfePhF5z6QXLYAKn2gcypmXcL7gmwB2COB0kMBQAKaJgnGJEdz8XBzCDGz8YgKsg+KP3x+v1PhlcffzF8+/EX7gkmkEth0TiYHQ8CoIAFuRHZzWAPwMBgDXl8bkTxwFAEox4YaDA8YgBXJTOYAczNwyMGhjJAiQFQTTfYAbobUTwAqqYHsydgTQlkAG4LgQRgDaShAJDdCvcAzBNDASC3muHN6aHgcHQA6tgAAB//VqGvPiuPAAAAAElFTkSuQmCC) !important;
+}
+body.skin-mix .btabs button,
+body.skin-mix .fch {
+  border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAAxklEQVR4XmNkQAJqJmb/kfmDFdw6c4oR5jY4A+R4/6w8BglFJbLd/eL+PZz6QXLYAKn2gczZOG0S3BNgD8AcD5IYCgAU0DBPMCI7no2Dg4FXUAiMByP4/P4dGP/68QPuCSaQQ2HROJgdDwLI7oO5GewBGBisIY/PjSgeGIpg1AMDDYZHDOCqZAYzgLl5eMTAUAYoMQCq5QY7QHcjhgcGsydgTQlkAG4LgQRgDaShAJDdCvcAzBNDASC3muHN6aHgcHQA6tgAAC3vVsvSYCLLAAAAAElFTkSuQmCC) 3 4 5 fill / 6px 8px 10px stretch !important;
+}
+body.skin-mix .btabs button.on,
+body.skin-mix .fch.on {
+  border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAA0klEQVR4XmNkQAIOBkL/kfmDFRy48I4R5jY4A+T4liQ1Bg15HrLdfePhF5z6QXLYAKn2gcypmXcL7gmwB2COB0kMBQAKaJgnGJEdz8XBzCDGz8YgKsg+KP3x+v1PhlcffzF8+/EX7gkmkEth0TiYHQ8CoIAFuRHZzWAPwMBgDXl8bkTxwFAEox4YaDA8YgBXJTOYAczNwyMGhjJAiQFQTTfYAbobUTwAqqYHsydgTQlkAG4LgQRgDaShAJDdCvcAzBNDASC3muHN6aHgcHQA6tgAAB//VqGvPiuPAAAAAElFTkSuQmCC) !important;
+}
+body.skin-mix .btabs button:not(.on):hover,
+body.skin-mix .fch:not(.on):hover {
+  border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAA0ElEQVR4XmNkQAK6dg7/kfmDFVw+dIAR5jY4A+T4+PoWBlkNTbLd/fjGdZz6QXLYAKn2gcxZ2FgD9wTYAzDHgySGAgAFNMwTjMiOZ+fiYhAQEWMQEBEdlP748OY1w4c3rxh+fvsG9wQTyKWwaBzMjgcBUMCC3IjsZrAHYGCwhjw+N6J4YCiCUQ8MNBgeMYCrkhnMAObm4REDQxmgxACophvsAN2NaB54Nag9AWtKIANwWwgkAGsgDQWA7Fa4B2CeGAoAudUMb04PBYejA1DHBgCySFccKO7KggAAAABJRU5ErkJggg==) !important;
+}
+body.skin-mix .btabs button.on:hover,
+body.skin-mix .fch.on:hover {
+  border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAASCAYAAAAdZl26AAAA0klEQVR4XmNkQAI+lqL/kfmDFWw5/poR5jY4A+T4+WV6DCKqfGS7+83tTzj1g+SwAVLtA5mT2HUJ7gmwB2COB0kMBQAKaJgnGJEdz8PFwiAtxM4gKcIxKP3x/M0PhqfvfjJ8+fYH7gkmkEth0TiYHQ8CoIAFuRHZzWAPwMBgDXl8bkTxwFAEox4YaDA8YgBXJTOYAczNwyMGhjJAiQFQTTfYAbobUTwAqqYHsydgTQlkAG4LgQRgDaShAJDdCvcAzBNDASC3muHN6aHgcHQA6tgAABVrVulKQoA8AAAAAElFTkSuQmCC) !important;
+}
+body.skin-mix .pki.rare {
+  border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC8AAAAuCAYAAAC4e0AJAAAA5ElEQVR4Xu3aoQrCUBjF8W9iEcS0PIYsmBZ8hOEzmAxiNGsTg/gMiybT4rLsCcRgWpAhy1rMgnLv2MC2dvzg/MrS4Nx/vdfp9d2PKNU1u5/nlTzKq6ojuF5YjU8OR5kuZvargdl6ydJqfH2AdfLWsF0CP7U7O/XaaBKqGG54gf87XqOmvEYcj8LyKCyPwvIoLI/C8igsj8LyKCyPwvIoLI/C8igsj8LyKCyPwvIoLI/C8ihN+eyk5wa8vN1tr+YS2dwq50Uso+EAFbKVvHjJOJrbG3DHPJwwbw92m7jVz/9iu1/KFxctKboEeZnMAAAAAElFTkSuQmCC) !important;
+}
+
+/* ── von Hand (extra-mix.css): Farben und Sonderfälle für „Schiefer & Gold“ ───────────────────────
+   Eine Palette für alles: dunkler Schiefer als Grund, Gold für das, was zählt (Hauptaktion, Titel, Seltenes),
+   Rot nur für den Kampf. Schrift bleibt Pergament – höchster Kontrast auf Schiefer. */
+body.skin-mix {
+  --bg: #0d1317;
+  --pn: #1a262c;
+  --ln: #40595c;
+  --pln: #40595c;
+  --mut: #a8b3ad;
+  --pmut: #a8b3ad;
+  --br: #f0c75e;
+  --rubric: #f0c75e;
+  background:
+    radial-gradient(ellipse at 50% 0, #3b565a55, transparent 60%),
+    var(--grain),
+    linear-gradient(90deg, #0d1317, #141d22 30%, #10181c 55%, #151f24 80%, #0c1216);
+  background-size: auto, 512px 256px, auto;
+}
+html:has(body.skin-mix) {
+  background: #0d1317;
+}
+body.skin-mix .top {
+  border-bottom-color: #070b0e;
+  box-shadow: 0 3px 0 #40595c, 0 8px 14px #0008;
+  background:
+    var(--grain),
+    linear-gradient(#22323a, #131c21);
+  background-size: 512px 256px, auto;
+}
+body.skin-mix .steps {
+  background:
+    var(--grain),
+    linear-gradient(#18242a, #10181c) !important;
+  background-size: 512px 256px, auto !important;
+}
+body.skin-mix .menu#menuP {
+  background: radial-gradient(ellipse at 50% 30%, #24353c, #0f171b 70%);
+  border-color: #070b0e !important;
+  box-shadow: inset 0 0 0 3px #40595c;
+}
+body.skin-mix.startOn .startP,
+body.skin-mix .startP {
+  background:
+    radial-gradient(ellipse at 50% 40%, #3b565a66, transparent 65%),
+    var(--grain),
+    linear-gradient(90deg, #0b1014, #141d22 40%, #10181c 70%, #0a0f12);
+  background-size: auto, 512px 256px, auto;
+}
+body.skin-mix .navb {
+  background: linear-gradient(transparent, #0a0f12d9 40%);
+}
+body.skin-mix .gem {
+  background: #141d22 !important;
+}
+body.skin-mix .panel input,
+body.skin-mix .panel select,
+body.skin-mix .repin input {
+  background: #10181c;
+}
+body.skin-mix #booster.pack {
+  background: #0a0f12;
+}
+/* Gold-Knöpfe und Bronze-Band: helle Schrift mit dunkelbraunem Schatten (statt Grün) */
+body.skin-mix .btn.on,
+body.skin-mix .btn.main,
+body.skin-mix .btn.pri,
+body.skin-mix .reph h2,
+body.skin-mix .repin .reph h2,
+body.skin-mix .smin .reph h2 {
+  color: #fff6dc;
+  text-shadow: 0 2px 0 #3d2706;
+}
+body.skin-mix .btn.main small,
+body.skin-mix .btn.pri small {
+  color: #fff6dccc;
+}
+body.skin-mix .repin.loss .reph h2,
+body.skin-mix .btn[data-a='fight'],
+body.skin-mix .btn[data-a='skip'] {
+  color: #fff0e0;
+  text-shadow: 0 2px 0 #3e0d0a;
+}
+body.skin-mix .btn:disabled,
+body.skin-mix .btn.pri:disabled {
+  color: #8f9a96;
+  text-shadow: none;
+}
+/* Schließen: Stein-Knopf mit rotem X aus Blue Stone */
+body.skin-mix .reph .btn.sm {
+  background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABeklEQVR4XmNkQAJOkbH/kfm4wL7lixlhciwwBkizsas7MfpB4D/MELABMM2vnzxhuHzkIAO/sAhWgz6+fcOga2PPALUIbAiLsZsn2GaY5j+/fjL8+PoFqwEgOZAFMEM+vn3znwmkElnzAvFfDFM5X2MYABIDycEMAekBAbABMMDNx8+Q/V0UzG389hQuDmOD5EBqkAE8EJFBwks2hrIPXxgaRSCGvHrzi6HkDw8DNx+mz1BcgOySLgEhsEYQBrHRbYYBpm+fPoLZMBoGeli+MLz8zQzGIDYyQNaD1QXZj+4zXH7+l2GhKD8Yg9ggMWwAxYCvnz6CFYJsXaMsB3Y2CIPYIDGQHEgNMmDUtLD6r2FmwcAvIsZwctsmBjYODpz+BWn+9eMHg7mXH8PHN68Ybpw6wcCooK0DTv+Gzm5gQw6sXILVqTAQWlzBcOfCOYbze3eBhcCZAt0QkOnYAMgCkBxM84OrVxjhuQpmCLEApBmkFh6IMAFiALJaALiuvsDt7xwRAAAAAElFTkSuQmCC) center / 32px 32px no-repeat !important;
+  width: 32px;
+  height: 32px;
+}
+/* gewählte Karte: Goldschein statt Grün */
+body.skin-mix .pki.sel,
+body.skin-mix .facc.sel,
+body.skin-mix .opt.sel {
+  box-shadow: 0 0 0 3px #f0c75e, 0 0 14px #f0c75e88;
+}
+
+/* Schrift-Check (Florens, 1.12.): Schrift je Knopf-Art so groß, wie der längste Text mit Rand noch passt.
+   Gemessen bei 360 und 390 px mit tools/ui-fit.py; nur für „Schiefer & Gold“. Feste Knopfgrößen bleiben. */
+:root body.skin-mix .navb > .btn.ib,
+:root body.skin-mix .acts > .btn {
+  font-size: 16px;
+}
+:root body.skin-mix .navb.stack > .btn.ib.main {
+  font-size: 21px;
+}
+:root body.skin-mix .btn.treebtn {
+  font-size: 19px;
+}
+:root body.skin-mix .chip small,
+:root body.skin-mix .chip .cb {
+  font-size: 13px;
+}
+:root body.skin-mix .chip .fd {
+  font-size: 11px;
+}
+:root body.skin-mix .echip,
+:root body.skin-mix .fch.more {
+  font-size: 15px;
+}
+:root body.skin-mix .cbt > .btn {
+  font-size: 13.5px;
+}
+:root body.skin-mix .btn.stbig {
+  font-size: 19px;
+}
+:root body.skin-mix .btn.stbig small {
+  font-size: 13.5px;
+}
+:root body.skin-mix .stbox select {
+  font-size: 15px;
+}
+:root body.skin-mix .sus {
+  font-size: 14px;
+}
+:root body.skin-mix .opt > span {
+  font-size: 14px;
+}
+:root body.skin-mix .opt > span > em:not(.pv) {
+  font-size: 12px;
+}
+:root body.skin-mix .fchip small {
+  font-size: 13px;
+}
+:root body.skin-mix .fchip small em {
+  font-size: 12px;
+}
+:root body.skin-mix .btn.cmd span small {
+  font-size: 12.5px;
+}
+:root body.skin-mix .scard .sv {
+  font-size: 12px;
+}
+:root body.skin-mix .facc p {
+  font-size: 14px;
+}
+:root body.skin-mix .facc .pinf,
+:root body.skin-mix .pki .pinf {
+  font-size: 12.5px;
+}
+:root body.skin-mix .bside .bss,
+:root body.skin-mix .bside .bsx,
+:root body.skin-mix .bside .bsh small {
+  font-size: 12px;
+}
+/* Rangliste: die Spalte „Heer“ bekommt die Breite, Platz und Zahlen bleiben schmal (vorher brachen Heernamen in 3–4 Zeilen) */
+:root body .rept.rank th:first-child,
+:root body .rept.rank td:first-child {
+  width: 26px;
+}
+:root body .rept.rank th:nth-child(2),
+:root body .rept.rank td:nth-child(2) {
+  width: auto;
+  font-size: 13.5px;
+}
+:root body .rept.rank th:nth-child(n + 3),
+:root body .rept.rank td:nth-child(n + 3) {
+  width: 34px;
+  text-align: center;
+}
+:root body .rept.rank small {
+  font-size: 11.5px;
+  display: block;
+}
+
+</style>
+    <style>
 /* Startbildschirm (47-start.js, 47-start-bg.js): gezeichnete Burg als Hintergrund, Titel, Hauptmenü, Völker.
    Nach den Oberflächen geladen; Knöpfe behalten .btn, damit jede Oberfläche sie wie gewohnt zeichnet. */
 body.startOn .startP {

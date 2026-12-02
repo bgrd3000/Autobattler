@@ -27,7 +27,10 @@ chk(typeof refine === 'undefined' && typeof QMAX === 'undefined', 'alte 2er-Vere
 pick([['e', 2], ['e', 2], ['e', 2], ['h', 1]]);
 chk(refinable(S.stash[0]) && !refinable(S.stash[3]), 'nur Rohstoffe mit drei gleichen dürfen in die Fassungen');
 [0, 1, 2].forEach(i => click('alcPick', i));
-chk(S.alc.length === 3 && /data-a="alcRefine"/.test(enchPanel()) && !/data-a="alcCombine"/.test(enchPanel()), "Veredeln statt Kombinieren");
+/* Knöpfe des Alchemie-Reiters: seit dem Werkstatt-Bild (42-forge-fx.js) heißt die Aktion alcGo; Veredeln trägt data-wk="schleif" */
+const isRefBtn = h => /data-a="alcRefine"/.test(h) || /data-a="alcGo" data-wk="schleif"/.test(h),
+  isCmbBtn = h => /data-a="alcCombine"/.test(h) || /data-a="alcGo"(?! data-wk="schleif")/.test(h);
+chk(S.alc.length === 3 && isRefBtn(enchPanel()) && !isCmbBtn(enchPanel()), "Veredeln statt Kombinieren");
 click('alcRefine');
 chk(S.stash.length === 2 && S.stash.some(s => s.k === 'e' && s.q === 3) && S.alcOut && S.alcOut.type === 'st', '3× Eisen → Stahl');
 chk(/Stahl/.test(enchPanel()) && !/undefined|NaN/.test(enchPanel()), 'Ergebniskarte zeigt den neuen Stein');
@@ -47,7 +50,7 @@ pick([['F', 1], ['F', 1], ['F', 1]]);
 [0, 1, 2].forEach(i => click('alcPick', i));
 {
   const h = enchPanel();
-  chk(/data-a="alcRefine"/.test(h) && !/data-a="alcCombine"/.test(h) && /Glutstein/.test(h), '3× Feuer: nur Veredeln, kein Kombinieren');
+  chk(isRefBtn(h) && !isCmbBtn(h) && /Glutstein/.test(h), '3× Feuer: nur Veredeln, kein Kombinieren');
 }
 click('alcRefine');
 chk(S.stash.length === 1 && S.stash[0].k === 'F' && S.stash[0].q === 2, '3× Feuer → Glutstein (Güte 2)');
@@ -89,7 +92,7 @@ click('alcCombine');
 chk(S.stash.length === 1 && S.stash[0].k === 'I' && S.stash[0].q === 2, 'Kombinieren mit drei gleichen veredelt trotzdem');
 pick([['F', 3], ['F', 3], ['F', 3]]);
 [0, 1, 2].forEach(i => click('alcPick', i));
-chk(!/data-a="alcRefine"/.test(enchPanel()) && /data-a="alcCombine" disabled/.test(enchPanel()), 'höchste Güte: kein Veredeln, ohne Werkstoff kein Kombinieren');
+chk(!isRefBtn(enchPanel()) && /data-a="alc(Combine|Go)"[^>]* disabled/.test(enchPanel()), 'höchste Güte: kein Veredeln, ohne Werkstoff kein Kombinieren');
 {
   const ai = S.ai[0];
   ai.stash = [st('B', 1), st('B', 1), st('B', 1), st('F', 1), st('I', 1), st('R', 1)];

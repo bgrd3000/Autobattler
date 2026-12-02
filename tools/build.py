@@ -4,7 +4,7 @@ Aufruf im Repo-Ordner: python3 tools/build.py
 Was ins Paket kommt:
   - css/style.css, css/theme.css und jedes weitere Stilblatt aus index.html eingebettet; die Bilder des Themas (css/ui/*.png) als data-URI
   - alle Module aus src/order.json in Ladereihenfolge – außer denen in src/build.json unter "hold"
-  - die Wahl-Oberflächen (css/skin-*.css) nicht: sie gibt es nur im Test-Build (js/04-skin.js)
+  - die Oberfläche „Schiefer & Gold“ (css/skin-mix.css) samt ihren Bildern (seit 0.19 das einzige Schema)
 Bilder, die Module zur Laufzeit laden (css/ui/items.png …), liefert server.js aus src/css/ aus."""
 import base64, json, os, re
 
@@ -27,7 +27,13 @@ def flat(SRC):
         assert not re.search(r'url\(["\']?ui/', th), 'theme.css: Bild nicht eingebettet'
         h, n = re.subn(r'<link[^>]*href="css/theme.css"[^>]*>', lambda m: '<style>\n' + th + '\n</style>', h, count=1)
         assert n == 1, 'theme.css nicht eingebunden'
-    h = re.sub(r'\s*<link[^>]*href="css/skin-[^"]+"[^>]*>', '', h)
+    # Oberfläche „Schiefer & Gold“ (css/skin-mix.css, seit 0.19 das einzige Schema): mit ihren Bildern einbetten
+    def skin(m):
+        uri2 = lambda k: 'url(data:image/png;base64,' + base64.b64encode(open(os.path.join(SRC, 'css', k.group(2)), 'rb').read()).decode() + ')'
+        css = re.sub(r'url\((["\']?)(ui[-a-z]*/[^)"\']+\.png)\1\)', uri2, rd('css', m.group(1)))
+        assert 'url(' not in css.replace('url(data:', ''), m.group(1) + ': Bild nicht eingebettet'
+        return '<style>\n' + css + '\n</style>'
+    h = re.sub(r'<link[^>]*href="css/(skin-[^"]+\.css)"[^>]*>', skin, h)
     # weitere Stilblätter (z. B. css/start.css) einbetten; Bilder darin gibt es keine
     def emb(m):
         css = rd(*m.group(1).split('/'))
