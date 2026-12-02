@@ -60,7 +60,19 @@ function taPick(L, r) {
 /* Wälder: Unterholz und Totholz am Boden, Büsche am Waldrand, dann Bäume von oben nach unten (Kronen überdecken
    sich richtig). Am Rand kleinere Bäume, innen große. */
 /* Totholz (Welkender Hain): kahle, graue Bäume statt der Bäume des Bioms */
-const TA_DEAD = { k: 'tot', w: 1, c: ['#5a5148', '#4a433c', '#6a6054'] };
+const TA_DEAD = { k: 'tot', w: 1, c: ['#8c8270', '#7a7162', '#a09482'] };
+/* Boden unter Totholz: aschgrauer Schleier, damit der Fleck auch zwischen Regimentern auffällt */
+function paintDeadGround(g, R, PX) {
+  if (!R.dead) return;
+  g.fillStyle = R.bio === 'winter' ? 'rgba(70,66,60,.16)' : 'rgba(96,88,76,.34)';
+  for (let y = 0; y < GH; y++)
+    for (let x = 0; x < GW; x++) {
+      if (!R.dead[ci(x, y)] || R.ter[ci(x, y)] !== TC.forest || paintOut(x + 0.5, y + 0.5)) continue;
+      g.beginPath();
+      g.arc((x + 0.5) * PX, (y + 0.5) * PX, 0.85 * PX, 0, 7);
+      g.fill();
+    }
+}
 function paintTrees(g, R, PX) {
   const J = (a, b, s = 0) => hsh(((a + s * 13.7) * 9) | 0, ((b - s * 7.3) * 11) | 0),
     isF = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH && R.ter[ci(x, y)] === TC.forest && R.dep[ci(x, y)] <= 0.15,
@@ -76,6 +88,7 @@ function paintTrees(g, R, PX) {
     }
     return n / 8;
   };
+  paintDeadGround(g, R, PX);
   /* Boden: Farnwedel, Totholz, bemooste Steine */
   for (let y = 0.6; y < GH; y += 1.3)
     for (let x = 0.6; x < GW; x += 1.3) {

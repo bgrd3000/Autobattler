@@ -221,7 +221,8 @@
       },
       death(t, us) {
         if (UB(t).king || !grows() || UB(t).cre) return;
-        if (plant(t.x, t.y, Math.min(5, 2.6 + (t.r || 2) * 0.35))) CTX.ev.push(vbEv('welk', t));
+        /* Fleck etwas größer als das Regiment (Radius 5–5,3), sonst verschwindet er unter den Gefallenen */
+        if (plant(t.x, t.y, 4.4 + ((CL[U[t.t].cls] || {}).r || 3) * 0.25)) CTX.ev.push(vbEv('welk', t));
       },
       /* Feinde im Totholz: −1 bei Mutproben */
       mor(o) {
