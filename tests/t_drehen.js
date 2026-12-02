@@ -57,6 +57,12 @@ const chk=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.l
     while (u.rfT && CTX.t - t0 < 30) { CTX.t += DT; actStatus(u, CTX.us, UB(u), CTX.t); }
     chk(!u.col && Math.abs(u.w - w0) < 0.01 && Math.abs(CTX.t - t0 - rt) < DT * 2, 'Umformen zurück in die Linie in ' + (CTX.t - t0).toFixed(1) + ' s (Soll ' + rt.toFixed(1) + ' s)');
   }
+  /* im Marsch (Schwenken) keine 90°-Wende: keine Kolonne */
+  {
+    const u = reg(T);
+    turn(u, 0, false);
+    chk(!u.col && !u.qcol, '90° im Marsch: geschwenkt, keine Wende-Kolonne');
+  }
   /* kleiner Winkel: Schwenken, äußere Ecke höchstens mit Höchsttempo; auf der Stelle langsamer */
   {
     const u = reg(T), sp = u.spd * spF(u);
@@ -86,6 +92,20 @@ const chk=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.l
     const u = reg(T, true);
     turn(u, 0, true);
     chk(!u.col, 'Feind 14 Schritt entfernt: keine Wende-Kolonne');
+  }
+  /* Nahkampf: Gegner seitlich – das Regiment wendet sich ihm zu, die Flanke wird zur Front */
+  {
+    const u = reg(T);
+    const f = bu(Object.assign(mk('oBW'), { pos: { x: P.x, y: P.y } }), 1, {});
+    f.x = u.x + u.w / 2 + f.d / 2 + 0.3; f.y = u.y; setFa(f, Math.PI); CTX.us.push(f);
+    const us = CTX.us;
+    CTX = Object.assign(simCtx(m, 'klar', {}), { t: 10, us });
+    for (let k = 0; k < 12 && !u.qcol; k++) {
+      CTX.t += DT; computeV(us); CTX.ev = [];
+      if (u.rfT && CTX.t >= u.rfT) actStatus(u, us, UB(u), CTX.t); /* nur das Ende der Wende, nicht den Rest des Zugs */
+      else act(u, us, CTX.ev);
+    }
+    chk(u.qcol && angD(u.fa, 0) < 0.3, 'Nahkampf, Gegner seitlich: Wende zur Flanke, Kolonne ' + u.w.toFixed(1) + '×' + u.d.toFixed(1) + ', Blick ' + Math.round(u.fa * 57.3) + '°');
   }
   /* Schalter aus: Verhalten bis 0.19 (keine Kolonne) */
   {

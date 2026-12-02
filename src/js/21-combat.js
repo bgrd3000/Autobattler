@@ -113,7 +113,8 @@ function shoreOk(u, n0, ov0) {
      (Anteil spot + spotD × Disziplin der Schwenkgeschwindigkeit).
    Wende: 90° (Flanke wird Front – der Block wird zur Kolonne, so breit, wie er vorher tief war) oder 180° (Kehrt).
      Feste Zeit drill + drillD × (10 − Disziplin); gewählt, wenn sie samt Restdrehung schneller ist als Schwenken
-     bzw. Drehen. Eine 90°-Wende nur außerhalb des Nahkampfs und weiter als near Schritt vom Feind.
+     bzw. Drehen. Eine 90°-Wende nur im Stand (im Marsch wird geschwenkt, Florens 2.12.) und weiter als near Schritt
+     vom Feind. Im Nahkampf (Gegner seitlich) wird ebenfalls die Flanke zur Front, siehe actMelee.
    Zurück aus der Wende-Kolonne in die Linie: Umformen im Stand, ref + refD × (10 − Disziplin) + Breite × refW Sekunden
      (bei Feind in der Nähe oder wenn keine Kolonne mehr gebraucht wird). Eine weitere 90°-Wende macht wieder eine Linie.
    Bewegliche Truppen (Reiterei, Tiere, Flieger) wenden und formen um MOBX.rf so schnell. on: 0 = Verhalten bis 0.19 */
@@ -132,10 +133,10 @@ function quarterOK(u) {
   return !(CTX.us || []).some(o => o.side !== u.side && o.hp > 0 && !UB(o).king && gapAB(u, o) <= TURN.near);
 }
 /* Lohnt eine Wende? Liefert { a, q } (Zielblick, q = 90°-Wende) oder null */
-function drillPick(u, d, mx) {
+function drillPick(u, d, mx, still) {
   const k = Math.round(Math.abs(d) / (Math.PI / 2));
   if (k < 1 || (CTX.t - (u.lastRf ?? -9) <= TURN.cd + (10 - (u.dis || 5)) * TURN.cdD)) return null;
-  if (k === 1 && (!TURN.q || !quarterOK(u))) return null;
+  if (k === 1 && (!TURN.q || !still || !quarterOK(u))) return null;
   const rem = Math.abs(Math.abs(d) - k * (Math.PI / 2)),
     rate = mx / DT,
     /* eine 90°-Wende aus der Linie kostet später das Zurückformen */
@@ -189,7 +190,7 @@ function turnTo(u, a, noWheel) {
       : wheelStep(u) * (noWheel ? 0.25 + 0.05 * ds : 0.5 + 0.06 * ds);
   if (TURN.on) {
     /* Wende um 90° oder 180°, wenn sie schneller ist */
-    const dr = CTX && drillPick(u, d, mx);
+    const dr = CTX && drillPick(u, d, mx, noWheel);
     if (dr) {
       u.rfT = t + drillT(u);
       u.rfA = dr.a;
@@ -1791,13 +1792,12 @@ function actMelee(A) {
         const n0 = reach.slice().sort((p, q) => gap(p) - gap(q))[0];
         const na = Math.atan2(n0.y - u.y, n0.x - u.x),
           dq = angD(na, u.fa) / (Math.PI / 2);
-        /* im Nahkampf: Wende (Gegner etwa seitlich oder hinten) geht schneller; die Frontbreite bleibt */
-        u.rfT =
-          CTX.t +
-          (TURN.on && Math.round(dq) >= 1 && Math.abs(dq - Math.round(dq)) < 0.3
-            ? drillT(u)
-            : (1.5 + (10 - (u.dis || 5)) * 0.4) * mobF(u));
+        /* im Nahkampf: Wende (Gegner etwa seitlich oder hinten) geht schneller; steht er seitlich, wird die Flanke
+           zur Front (Wende-Kolonne, Florens 2.12.), sonst bleibt die Frontbreite */
+        const drill = TURN.on && Math.round(dq) >= 1 && Math.abs(dq - Math.round(dq)) < 0.3;
+        u.rfT = CTX.t + (drill ? drillT(u) : (1.5 + (10 - (u.dis || 5)) * 0.4) * mobF(u));
         u.rfA = na;
+        u.rfQ = drill && TURN.q && Math.round(dq) === 1 && u.fm !== 'square' && !(u.col && !u.qcol) ? 1 : 0;
         return still(), true;
       }
       if (ready) {
