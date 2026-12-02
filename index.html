@@ -21784,7 +21784,7 @@ const NMAX = 8,
      danach bleibt es bei den großen Feldern */
   mapNb = () => (endless() ? 12 : NB()),
   /* „Schlacht 3/8“ bzw. im Endlosmodus „Schlacht 3 · Leben 2/3“ */
-  roundTxt = () => (endless() ? `${S.round} · Leben ${livesLeft()}/${lives()}` : `${S.round}/${NB()}`),
+  roundTxt = () => (endless() ? `${S.round} · Leben ${livesLeft()}/${lives()}${pressTag()}` : `${S.round}/${NB()}`),
   nbTxt = nb => (nb === 0 ? 'Endlos' : `${nb} Schlachten`);
 const isDraftR = r => r % 2 === 1,
   /* Fortschritt auf der alten 16-Runden-Skala (Steingüte, Feldgröße, KI-Ausbau) */
@@ -22881,7 +22881,7 @@ function aiBuild(ai, r) {
   ai.stash.sort((a, b) => sv0(a) - sv0(b));
   /* bezahlt die KI ihre Charaktere, kommen sie vor den Einheiten dran – sonst sind die Rohstoffe schon verbaut */
   if (AIPAY.on) aiChars(ai, r);
-  for (let go = true; go && us.length < c + 3; ) {
+  for (let go = true; go && us.length < aiKeep(ai, c); ) {
     go = false;
     let best = null;
     /* nach Rollen bauen: Wert der Einheit, deutlich höher, wenn ihre Rolle im Heer noch fehlt */
@@ -22950,12 +22950,12 @@ function aiBuild(ai, r) {
   pass(canMerge, merge);
   if (r >= 3)
     pass(
-      (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 1 && Math.random() < Math.min(0.7, 0.12 * r),
+      (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 1 && Math.random() < aiComboP(ai, Math.min(0.7, 0.12 * r)),
       combine
     );
   if (r >= 5)
     pass(
-      (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 2 && volkNeedOk(comboOf(a, b), ai.stash) && Math.random() < Math.min(0.6, 0.07 * r),
+      (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 2 && volkNeedOk(comboOf(a, b), ai.stash) && Math.random() < aiComboP(ai, Math.min(0.6, 0.07 * r)),
       (a, b) => (volkNeedPay(comboOf(a, b), ai.stash), combine(a, b))
     );
   const sv = u => {
@@ -23000,7 +23000,7 @@ function aiBuild(ai, r) {
       }
     }
   }
-  ai.units = us.slice(0, c + 3);
+  ai.units = us.slice(0, aiKeep(ai, c)); /* 33-ai-endlos.js */
   ai.king.kr = r;
   ai.army = [...ai.units.slice(0, c), ai.king];
   {
@@ -23035,6 +23035,7 @@ function aiBuild(ai, r) {
   });
   formPos(ai.army, 1, S.map, 'linie');
   ai.army.forEach(u => (u.ord = 'auto'));
+  aiPressMark(ai); /* Druck im Endlos-Feldzug (33-ai-endlos.js) */
 }
 
 /* KI legt einen Gegenstand auf den passenden Platz: Regiment (stärkstes ohne diesen Platz) oder Charakter */
@@ -25891,6 +25892,57 @@ const qRules = ul =>
   ul([
     `<b>Heldenaufträge:</b> Ein benannter Held oder der General stellt manchmal eine Aufgabe – zwei Siege in Folge, ein Sieg mit kleinem Heer, gegen ein bestimmtes Volk, in einer bestimmten Landschaft oder mit seinem Regiment auf dem Feld. Ihr habt ${QQ.len} Schlachten Zeit (höchstens ${QQ.max} Aufträge zugleich). Gelingt es, wird sein Artefakt um eine Güte besser und ihr bekommt einen seltenen Stein; sonst sinkt die Stimmung (−1 Mut in einer Schlacht).`
   ]);
+
+/* Autobattler · KI im Endlos-Feldzug (Florens, 2.12.: „Das Spiel wird irgendwann gegen die KI zu einfach“).
+   Zwei Hebel, beide hier gebündelt; 32-ai.js ruft sie nur auf:
+   1. Klüger bauen (aiSmart): Die KI verschmilzt und kombiniert planvoll statt per Zufallschance und
+      wirft keine Regimenter mehr weg, die über Feld + 3 hinausgehen (sie bleiben in der Reserve).
+   2. Druck (aiPress): Ab Schlacht AIX.from wächst ein sichtbarer Bonus auf LP, Angriff und Mut aller KI-Heere.
+   Lädt nach 33-events.js (EVB). Messung und Abstimmung: tools/endlos.js, Doc claude/ki-endlos.md. */
+const AIX = {
+  smart: 1 /* 0 = altes Verhalten (für die Messung) */,
+  keep: 6 /* klüger: Reserve bis Feld + keep */,
+  from: 8 /* Druck ab dieser Schlacht */,
+  hp: 4 /* % LP je Schlacht ab „from“ */,
+  atk: 1 /* so viel Angriff mehr … */,
+  atkEvery: 4 /* … alle so viele Schlachten ab „from“ (0 = aus) */,
+  cap: 400 /* höchstens so viel % LP */
+};
+/* baut diese KI klüger? (ai.smart überschreibt die Vorgabe, z. B. in der Messung) */
+const aiSmart = ai => (ai && ai.smart !== undefined ? !!ai.smart : !!AIX.smart);
+/* Chance, ein passendes Paar zu kombinieren: klug immer, sonst wie bisher nach Runde */
+const aiComboP = (ai, base) => (aiSmart(ai) ? 1 : base);
+/* wie viele Regimenter die KI behält (Feld c plus Reserve) */
+const aiKeep = (ai, c) => c + (aiSmart(ai) ? AIX.keep : 3);
+/* Druck in Schlacht r: { hpP, atk, ld } – 0 vor Schlacht AIX.from */
+function aiPress(r) {
+  const k = Math.max(0, (r | 0) - AIX.from + 1);
+  if (!k) return null;
+  return {
+    k,
+    hpP: Math.min(AIX.cap, AIX.hp * k),
+    atk: AIX.atkEvery ? Math.floor(k / AIX.atkEvery) * AIX.atk : 0,
+    ld: k >= 5 ? 1 : 0
+  };
+}
+/* Stufe des Drucks für die Anzeige (z. B. „Die Feinde werden stärker: +24 % LP“) */
+/* kurz für die Kopfzeile: „ · Feinde +24 %“ */
+const pressTag = () => {
+  const P = aiPressNow();
+  return P && P.hpP ? ` · Feinde +${P.hpP} %` : '';
+};
+const pressTxt = P => (P ? `+${P.hpP} % LP${P.atk ? `, +${P.atk} Angriff` : ''}${P.ld ? ', +1 Mut' : ''}` : '');
+/* aiBuild markiert das aufgestellte Heer (aiBuild läuft nur nach einem Draft, bekommt r = rEq(Runde));
+   der Bonus richtet sich in der Schlacht nach der aktuellen Schlacht S.round und wirkt über EVB (33-events.js) */
+function aiPressMark(ai) {
+  for (const u of ai.army || []) if (!isK(u)) u.kip = 1;
+}
+const aiPressNow = () => (endless() ? aiPress(S.round) : null);
+EVB.push((u, b) => {
+  if (!u.kip) return;
+  const P = aiPressNow();
+  if (P && (P.hpP || P.atk || P.ld)) evBuf(b, { hpP: P.hpP, atk: P.atk, ld: P.ld });
+});
 
 /* Autobattler · Mehrspieler-Kern: Spiellogik, die der Server mit derselben Engine ausführt.
    Alles hier braucht kein DOM. Der Server setzt vor jedem Aufruf S auf einen kleinen Zustand
@@ -35894,7 +35946,7 @@ function rankHTML() {
       `<tr${x.n ? '' : ' class="me"'}><td>${i + 1}</td><td>${x.n || `<b>${esc(S.army || 'Du')}</b>`} <small>${x.f ? FAC[x.f].n : ''}</small></td><td>${x.t.w}</td><td>${x.t.l}</td><td><b>${rankPts(x.t)}</b></td></tr>`
   ).join(
     ''
-  )}</table>${du}<p class="note">Sieg 3 Punkte. ${endless() ? `Der Feldzug endet mit deiner ${lives()}. Niederlage (noch ${livesLeft()} Leben).` : `Wer nach ${NB()} Schlachten vorn liegt, gewinnt den Feldzug.`}</p>`;
+  )}</table>${du}<p class="note">Sieg 3 Punkte. ${endless() ? `Der Feldzug endet mit deiner ${lives()}. Niederlage (noch ${livesLeft()} Leben).${aiPressNow() ? ` Die Feinde werden stärker: ${pressTxt(aiPressNow())}.` : ''}` : `Wer nach ${NB()} Schlachten vorn liegt, gewinnt den Feldzug.`}</p>`;
 }
 
 /* Anwerben: oben, was mit deinen Rohstoffen jetzt geht; darunter, was noch fehlt.
@@ -36884,7 +36936,7 @@ function rulesHTML() {
       'Ziel und Ablauf',
       ul([
         endless()
-          ? `Ein Feldzug hat keine feste Zahl Schlachten. Er endet mit deiner ${lives()}. Niederlage (Leben ${livesLeft()}/${lives()}; 1, 3 oder 5 Leben stellst du in den Spieloptionen ein). Gewertet wird der Score aller Schlachten, geteilt durch die Zahl der Leben. Ab Schlacht 9 kommen große Felder.`
+          ? `Ein Feldzug hat keine feste Zahl Schlachten. Er endet mit deiner ${lives()}. Niederlage (Leben ${livesLeft()}/${lives()}; 1, 3 oder 5 Leben stellst du in den Spieloptionen ein). Gewertet wird der Score aller Schlachten, geteilt durch die Zahl der Leben. Ab Schlacht 9 kommen große Felder. <b>Die Feinde werden stärker:</b> ab Schlacht ${AIX.from} bekommen alle KI-Heere je Schlacht mehr LP, später auch Angriff und Mut – die Kopfzeile zeigt den Stand („Feinde +n %“). Die KI verschmilzt und kombiniert ihre Regimenter planvoll und hält eine Reserve.`
           : `Ein Feldzug hat ${NB()} Schlachten. Wer danach Platz 1 der Rangliste hält, gewinnt den Feldzug.`,
         `<b>Plaketten:</b> Die Form zeigt das Volk – Barbaren gezackt, Dunkelelfen Raute, Zwerge Achteck, Orks Wappenschild, Hochelfen Tropfen; Wesen sind rund. Hell = deine, rot = gegnerische Einheiten. Der Rand zeigt die Stufe (Bronze, Silber, Gold), kleine Zeichen unten rechts die zweite Einheit einer Kombination. Jedes Volk hat sein eigenes Lager.`,
         `<b>Heer und Feld:</b> Deine Armee ist unbegrenzt. Aufs Feld dürfen in Schlacht 1 drei Regimenter, danach je Schlacht eines mehr (höchstens 10). Der Rest wartet in der Reserve.`,
