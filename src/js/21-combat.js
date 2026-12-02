@@ -1803,9 +1803,11 @@ function actMelee(A) {
     const reach = foes.filter(o => gap(o) <= 1.2 && flyEngage(u, o));
     if (reach.length) {
       /* Regimenter kämpfen nur nach vorn; steht kein Feind mehr vorn, schwenken sie in 3 s um (wehrlos) */
-      const fr = o => angD(Math.atan2(o.y - u.y, o.x - u.x), u.fa) <= 1.1,
+      const fr = o => angD(Math.atan2(o.y - u.y, o.x - u.x), u.fa) <= bewNahKegel(u),
         front = u.sg ? reach : reach.filter(fr);
       if (!front.length) {
+        /* kein Flackern (21-bewegung.js): erst umschwenken, wenn vorn eine Weile niemand steht, nicht gleich wieder */
+        if (!bewNahWende(u)) return still(), true;
         const n0 = reach.slice().sort((p, q) => gap(p) - gap(q))[0];
         const na = Math.atan2(n0.y - u.y, n0.x - u.x),
           dq = angD(na, u.fa) / (Math.PI / 2);
