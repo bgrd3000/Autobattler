@@ -588,6 +588,9 @@ function outflank(u, foesA) {
 }
 function cohesion(u, foesA) {
   const k = kindOf(u);
+  /* Reiterei (22-reiter.js): Tempo der Front beim Vorrücken, voll beim Ansturm */
+  const rv = rtTempo(u);
+  if (rv != null) return rv;
   /* Reiterei am Flügel ohne Feindsicht: im Schritt der Front, etwas voraus */
   if (u.wingT > CTX.t) {
     const f = frontY(u.side, CTX.us || []);
@@ -652,6 +655,12 @@ function taskGoal(u, foesA) {
     if (hit) return hit;
     u.lurk = true;
     return lurkPt(u, p);
+  }
+  /* Reiterei (22-reiter.js): im Schritt der Front vorrücken, dann Ansturm – Keil frontal, leichte über den Flügel */
+  if ((T.k === 'hunt' || T.k === 'flank' || T.k === 'brk' || T.k === 'wing') && rtStyle(u)) {
+    const rg = rtGoal(u, foesA);
+    if (rg) return rg;
+    return wingPt(u) || g;
   }
   if (T.k === 'flank' && roleOf(u) === 'cav') {
     /* Reiterei wartet, bis das Ziel im Nahkampf gebunden ist – dann in Flanke oder Rücken */
@@ -752,6 +761,14 @@ function selfGoal(u, foes, foesA) {
   /* auch ohne Befehl nach Art kämpfen: Jäger hetzen Beute, Reiterei lauert auf gebundene Gegner */
   const r = roleOf(u);
   if (LURK.wing && !foes.length && (isHunter(u) || r === 'cav')) return wingPt(u);
+  if (foes.length && rtStyle(u)) {
+    const rg = rtGoal(u, foesA);
+    if (rg) {
+      u.aT = CTX.t + 0.5;
+      u.aG = null;
+      return rg;
+    }
+  }
   if (foes.length && (isHunter(u) || r === 'cav')) {
     const th = cavThreat(u, foesA);
     if (th) {
@@ -780,10 +797,11 @@ function selfGoal(u, foes, foesA) {
   return kindGoal(u, g, foesA);
 }
 const taskName = o =>
-  o.lurk
+  rtName(o) ||
+  (o.lurk
     ? TASKN.lurk
     : o.task && CTX.t >= o.task.at
       ? TASKN[o.task.k]
       : CTX.cmd && !o.inCmd
         ? TASKN.self
-        : '';
+        : '');

@@ -98,7 +98,7 @@ function bewHang(A, goal, ox, oy) {
   if (!BEWX.on || u.sg || u.cls === 'fly' || UB(u).king) return;
   const moved = Math.hypot(u.x - ox, u.y - oy),
     far = Math.hypot(goal.x - u.x, goal.y - u.y) > 3,
-    foeNear = foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= 4);
+    foeNear = foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= 10);
   if (!far || foeNear || u.pin || u.rfT || moved >= Math.max(0.15, u.spd * DT * 0.12)) {
     u.hgT = Math.max(0, (u.hgT || 0) - DT * 2);
     return;
@@ -147,7 +147,7 @@ function bewBackPt(u, goal) {
     for (let q = 0; q < 8; q++) {
       const b = (q / 8) * 2 * Math.PI,
         r = Math.max(3, u.w / 2);
-      if (canStand(u.cls, x + Math.cos(b) * r, y + Math.sin(b) * r) && dR(CTX.R, x + Math.cos(b) * r, y + Math.sin(b) * r) <= 0.05) fr++;
+      if (canStand(u.cls, x + Math.cos(b) * r, y + Math.sin(b) * r) && (!RX() || dR(CTX.R, x + Math.cos(b) * r, y + Math.sin(b) * r) <= 0.05)) fr++;
     }
     /* nicht in Freunde laufen */
     const blk = (CTX.us || []).some(o => o !== u && o.side === u.side && o.hp > 0 && Math.hypot(o.x - x, o.y - y) < o.r + 1);

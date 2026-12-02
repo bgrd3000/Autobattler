@@ -23,7 +23,7 @@ const mkEl=()=>({get parentElement(){return mkEl()},addEventListener(){},getBoun
 const els={};var CLICK;globalThis.document={currentScript:{src:'test'},getElementById:id=>els[id]||(els[id]=mkEl()),createElement:mkEl,createElementNS:mkEl,addEventListener:(t,f)=>{if(t==='click')CLICK=f}};
 globalThis.setInterval=()=>0;globalThis.clearInterval=()=>0;globalThis.setTimeout=()=>0;globalThis.performance={now:()=>0};`;
 const bridge = `
-const MV = { on: false, b: null, dbg: [] };
+const MV = { on: false, b: null, dbg: [], dbgC: '', tr: '', trN: 0, trace: [], bat: 0 };
 const mvNew = () => ({ ticks: 0, wantW: 0, festW: 0, festO: 0, rev: 0, jump: 0, jumpRf: 0, hangT: 0, rf: 0, rfFast: 0, want: 0, hangW: 0, hangO: 0, blk: 0,
   cav: {}, cavT0: [], wet: 0, why: {}, whyF: {}, revW: {} });
 {
@@ -63,20 +63,25 @@ const mvNew = () => ({ ticks: 0, wantW: 0, festW: 0, festO: 0, rev: 0, jump: 0, 
           d0 = Math.hypot(g.x - g.ux, g.y - g.uy),
           d1 = Math.hypot(g.x - u.x, g.y - u.y),
           need = Math.min(d0, Math.max(0.3, u.spd * DT * 0.15));
-        if (CTX._hw == null) { let w = 0; for (let i = 0; i < CTX.R.dep.length; i += 7) if (CTX.R.dep[i] > 0.6) { w = 1; break; } CTX._hw = w; }
+        if (CTX._hw == null) { let w = 0; if (CTX.R) for (let i = 0; i < CTX.R.dep.length; i += 7) if (CTX.R.dep[i] > 0.6) { w = 1; break; } CTX._hw = w; }
         if (CTX._hw) M.wantW++;
         const hang = d0 > 3 && Math.hypot(u.x - g.ux, u.y - g.uy) < Math.max(0.15, u.spd * DT * 0.12) && !u.pin;
         m.hs = hang && !u.rfT ? (m.hs || 0) + 1 : 0;
         if (m.hs === 6) { const nw = nearWater(u, Math.max(6, u.r + 3), 0.3); if (nw) M.festW++; else M.festO++;
-          if (MV.dbg.length < 40) MV.dbg.push({ w: nw, t: CTX.t, u: u.t, cls: u.cls, x: +u.x.toFixed(1), y: +u.y.toFixed(1), fa: +u.fa.toFixed(2), w_: +u.w.toFixed(1), col: !!u.col, q: !!u.qcol, g: [+g.x.toFixed(1), +g.y.toFixed(1)], gd: +d0.toFixed(1), wet: wetPts(u, u.x, u.y).length, dep: +dR(CTX.R, u.x, u.y).toFixed(2), blk: (u.blkT || 0) > CTX.t, clr: clearLine(u.cls, u.x, u.y, g.x, g.y), wp: u.wp ? [+u.wp.x.toFixed(1), +u.wp.y.toFixed(1)] : null, foe: Math.min(99, ...CTX.us.filter(o => o.side !== u.side && o.hp > 0).map(o => +gapAB(u, o).toFixed(1))), lurk: !!u.lurk, task: u.task && u.task.k, fl: (() => { const f = flow(u.cls, nI(g.x, g.y)), c = nI(u.x, u.y); return [passArr(u.cls)[c], +f[c].toFixed(1), +f[nI(g.x,g.y)].toFixed(1)]; })(), sh: [u.hgT, u.looseT > CTX.t, !!u.byp], stl: u.stl, acc: +(u.acc||0).toFixed(2) }); }
+          if (MV.dbg.length < 40 && (!MV.dbgC || u.cls === MV.dbgC)) MV.dbg.push({ w: nw, t: CTX.t, u: u.t, cls: u.cls, x: +u.x.toFixed(1), y: +u.y.toFixed(1), fa: +u.fa.toFixed(2), w_: +u.w.toFixed(1), col: !!u.col, q: !!u.qcol, g: [+g.x.toFixed(1), +g.y.toFixed(1)], gd: +d0.toFixed(1), wet: wetPts(u, u.x, u.y).length, dep: CTX.R ? +dR(CTX.R, u.x, u.y).toFixed(2) : 0, blk: (u.blkT || 0) > CTX.t, clr: clearLine(u.cls, u.x, u.y, g.x, g.y), wp: u.wp ? [+u.wp.x.toFixed(1), +u.wp.y.toFixed(1)] : null, foe: Math.min(99, ...CTX.us.filter(o => o.side !== u.side && o.hp > 0).map(o => +gapAB(u, o).toFixed(1))), lurk: !!u.lurk, task: u.task && u.task.k, fl: (() => { const f = flow(u.cls, nI(g.x, g.y)), c = nI(u.x, u.y); return [passArr(u.cls)[c], +f[c].toFixed(1), +f[nI(g.x,g.y)].toFixed(1)]; })(), sh: [u.hgT, u.looseT > CTX.t, !!u.byp], stl: u.stl, acc: +(u.acc||0).toFixed(2) }); }
         if (hang) {
           if (u.rfT || Math.abs(d) > 0.05) M.hangT++;
           else if (nearWater(u, Math.max(6, u.r + 3), 0.3)) M.hangW++;
           else M.hangO++;
         }
         if ((u.blkT || 0) > CTX.t) M.blk++;
-        if (wetPts(u, u.x, u.y).length && dR(CTX.R, u.x, u.y) <= 0.05) M.wet++;
+        if (CTX.R && wetPts(u, u.x, u.y).length && dR(CTX.R, u.x, u.y) <= 0.05) M.wet++;
         u._mvG = null;
+      }
+      if (MV.tr && MV.trN < 4000 && typeof rtStyle === 'function' && rtStyle(u) === MV.tr) {
+        MV.trN++;
+        const g = CTX.us.find(o => o.id === u.rtG);
+        MV.trace.push([MV.bat, u.id, CTX.t, u.rtP || '-', u.rtFl ? 'F' : '', +u.x.toFixed(0), +u.y.toFixed(0), g ? +gapAB(u, g).toFixed(0) : -1, g ? (g.pin ? 'P' : '') + roleOf(g) : '', u.pin ? 'PIN' : '', u.task ? u.task.k : '', (u._trG || '-') + (u.byp ? 'BYP' : ''), +(frontY(u.side, CTX.us) || 0).toFixed(0), u.side].join(' '));
       }
       if (u.cls === 'cav' && !u.pin && M.cavT0[u.id] == null && (u.dmgD || 0) > 0) M.cavT0[u.id] = CTX.t;
     }
@@ -99,6 +104,7 @@ const mvNew = () => ({ ticks: 0, wantW: 0, festW: 0, festO: 0, rev: 0, jump: 0, 
   const am0 = actMove;
   actMove = function (A, goal) {
     if (MV.on && goal && !goal.stay) A.u._mvG = { x: goal.x, y: goal.y, ux: A.u.x, uy: A.u.y };
+    if (MV.on) A.u._trG = goal && !goal.stay ? 'G' + Math.round(goal.x) + ',' + Math.round(goal.y) + (goal.id != null ? '#' + goal.id : '') : 'stay';
     return am0(A, goal);
   };
   const hm0 = hitMods;
@@ -112,6 +118,8 @@ const mvNew = () => ({ ticks: 0, wantW: 0, festW: 0, festO: 0, rev: 0, jump: 0, 
       if (r.chg) {
         C.chg++;
         C[an > 2.4 ? 'rear' : an > 1.4 ? 'flank' : 'front']++;
+        const z = 'z_' + roleOf(t) + (an > 1.4 ? '_seite' : '_vorn');
+        C[z] = (C[z] || 0) + 1;
       } else if (T.pike) C.pike++;
       else C.blocked++;
     }
@@ -120,6 +128,28 @@ const mvNew = () => ({ ticks: 0, wantW: 0, festW: 0, festO: 0, rev: 0, jump: 0, 
 }
 globalThis.A = {
   MV, mvNew, U,
+  /* Szene: gleiche Heere auf beiden Seiten – Linie aus 4 Blöcken, dahinter Schützen, Keil in der Mitte hinten,
+     leichte Reiterei am rechten Flügel. Ohne Karte (freies Feld). */
+  szene: (seed, narrow) => {
+    __s = seed >>> 0;
+    const pick = (r, f) => Object.keys(U).find(t => ROLE[t] === r && f(U[t], t));
+    const T = {
+      lin: pick('linie', B => B.cls === 'foot' && !B.rng && !B.line),
+      sch: pick('schuetzen', B => B.cls === 'foot'),
+      keil: pick('reiter', (B, t) => FMX[t] === 'wedge' && !B.hunt),
+      lei: pick('leicht', (B, t) => B.cls === 'cav' && !isRanged(t) && !B.hunt)
+    };
+    let uid = 1;
+    const reg = (t, x, y) => ({ uid: uid++, t, s: 1, b: zero(), f: 0, pos: { x, y }, el: '', q: 0 });
+    const army = (y0, k) => [
+      ...(narrow ? [-18, 0, 18] : [-27, -9, 9, 27]).map(dx => reg(T.lin, GW / 2 + dx, y0)),
+      reg(T.sch, GW / 2 - 12, y0 + 12 * k), reg(T.sch, GW / 2 + 12, y0 + 12 * k),
+      reg(T.keil, GW / 2, y0 + 24 * k), reg(T.lei, GW / 2 + 46 * k, y0 + 6 * k)
+    ];
+    const yA = ZY + 6;
+    const r = simulate(army(yA, 1), army(GH - yA, -1), false, {}, {}, { w: 'klar' });
+    return { T, r };
+  },
   seed: v => { __s = v >>> 0; },
   click: (a, v) => CLICK({ target: { closest: () => ({ dataset: { a, v } }) } }),
   S: () => S,
@@ -146,6 +176,25 @@ for (const kv of (process.env.SET || '').split(',').filter(Boolean)) {
     console.error('SET unbekannt: ' + p);
   }
 }
+if (process.env.SZENE) {
+  const T = A.mvNew();
+  A.MV.tr = process.env.TR || '';
+  let info;
+  for (let k = 0; k < +process.env.SZENE; k++) {
+    A.MV.b = A.mvNew();
+    A.MV.bat = k;
+    A.MV.on = true;
+    info = A.szene(1000 + k, !!process.env.SZB);
+    A.MV.on = false;
+    for (const q in A.MV.b.cav) {
+      const C = T.cav[q] || (T.cav[q] = { chg: 0, front: 0, flank: 0, rear: 0, pike: 0, blocked: 0 });
+      for (const z in A.MV.b.cav[q]) C[z] = (C[z] || 0) + A.MV.b.cav[q][z];
+    }
+  }
+  console.log(JSON.stringify({ typen: info.T, reiterei: T.cav }, null, 1));
+  if (process.env.TR) fs.writeFileSync('/tmp/trace.txt', A.MV.trace.join('\n'));
+  process.exit(0);
+}
 const FK = (process.env.FAC || 'ba,de,he,or,zw').split(',');
 const runs = +(process.argv[2] || 2),
   nb = +(process.argv[3] || 6);
@@ -169,6 +218,9 @@ for (let r = 0; r < runs; r++)
       for (const [i, j] of [[0, 1], [2, 3]]) {
         if (!S.ai[j] || !S.ai[i].army || !S.ai[j].army) continue;
         A.MV.b = A.mvNew();
+        A.MV.bat = nBat;
+        A.MV.tr = process.env.TR || '';
+        A.MV.dbgC = process.env.DBGC || '';
         A.MV.on = true;
         const res = A.aiVsAi(i, j);
         A.MV.on = false;
@@ -215,5 +267,6 @@ const out = {
   sek: Math.round((Date.now() - t0) / 1000)
 };
 console.log(JSON.stringify(out, null, 1));
+if (process.env.TR) fs.writeFileSync('/tmp/trace.txt', A.MV.trace.join('\n'));
 if (process.env.DBG) fs.writeFileSync(process.env.DBG, JSON.stringify(A.MV.dbg, null, 0).replace(/},{/g, '},\n{'));
 if (process.env.OUT) fs.writeFileSync(process.env.OUT, JSON.stringify(out));
