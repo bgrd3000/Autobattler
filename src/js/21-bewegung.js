@@ -10,6 +10,8 @@
        (vorher: Wende → sofort zurück → wieder Wende).
      • Linien-Fußvolk, das zurück in die Reihe soll, wartet, bis die Linie herankommt (bewWarten).
      • Kurze Wege nach hinten (bis rueckMax Schritt, kein Feind als Ziel) geht ein Regiment rückwärts, statt Kehrt zu machen.
+     • Im Nahkampf erst umschwenken, wenn vorn eine Weile niemand steht, nicht gleich wieder (bewNahWende, bewNahKegel);
+       sichtbares Drehen höchstens drehMax rad/s.
      • Wende und Umformen im Stand laufen sichtbar ab: der Block dreht sich über die ganze Dauer statt am Ende
        mit einem Ruck (nicht bei der 90°-Wende zur Kolonne: dort bleibt die Fläche, die Männer drehen sich).
    Wasser und Hindernisse – „bleiben hängen, Umweg zu spät, Stau an der Furt, Formation zerfällt“:
@@ -28,6 +30,10 @@ const BEWX = {
   steadyA: 0.35,
   steadyT: 1.2,
   rueckMax: 14,
+  nahHalt: 0.8,
+  nahCd: 3,
+  nahKegel: 1.5,
+  drehMax: 1,
   warten: 1,
   warteW: 2.1,
   warteFeind: 12,
@@ -76,6 +82,22 @@ function bewSteady(u, hd) {
   }
   return hd;
 }
+/* Nahkampf ohne Flackern (Florens, 2.12., 23:34: „Einige Einheiten flackern noch, weil sie sehr schnell die Richtung
+   wechseln. Vor allem im Nahkampf“): Ein Regiment im Nahkampf schwenkt erst zum Gegner an Flanke oder Rücken um,
+   wenn vorn nahHalt Sekunden lang niemand mehr steht, und frühestens nahCd Sekunden nach dem letzten Umschwenken.
+   Nach einem Umschwenken zählt eine Weile ein breiterer Kegel als „vorn“ (nahKegel) – sonst schwenkt es wieder,
+   sobald der Gegner ein Stück zur Seite rückt. */
+function bewNahWende(u) {
+  if (!BEWX.on || u.sg) return true;
+  const t = CTX.t;
+  if (t - (u.nwL ?? -9) > DT * 1.5) u.nwS = t;
+  u.nwL = t;
+  if (t - u.nwS < BEWX.nahHalt) return false;
+  if (t - (u.nwE ?? -99) < BEWX.nahCd) return false;
+  u.nwE = t;
+  return true;
+}
+const bewNahKegel = u => (BEWX.on && !u.sg && CTX.t - (u.nwE ?? -99) < BEWX.nahCd + 3 ? BEWX.nahKegel : 1.1);
 /* Warten statt zurück in die Reihe (Florens, 2.12., 23:14: „Ein Regiment, was wieder in die Reihe soll, kann auch
    warten“): Linien-Fußvolk, dessen Punkt-Ziel (kein Feind) hinter ihm liegt (> warteW), bleibt stehen und wartet,
    bis die Linie herankommt – kein Kehrt, kein Rückwärtsgehen. Nicht bei Feind in der Nähe, nicht auf der Flucht. */
@@ -105,9 +127,12 @@ function bewRueck(u, goal, dx, dy) {
 function bewTween(u, t) {
   if (!BEWX.on || !BEWX.tween || u.rfQ || u.rfL || u.sg || u.rfA == null) return;
   if (u.twA !== u.rfT) {
-    u.twA = u.rfT;
     u.twF = u.fa;
     u.twS = t - DT;
+    /* höchstens drehMax rad/s: eine große Drehung dauert entsprechend länger */
+    const d0 = Math.abs(Math.atan2(Math.sin(u.rfA - u.fa), Math.cos(u.rfA - u.fa)));
+    if (BEWX.drehMax) u.rfT = Math.max(u.rfT, u.twS + d0 / BEWX.drehMax);
+    u.twA = u.rfT;
   }
   let d = u.rfA - u.twF;
   d = Math.atan2(Math.sin(d), Math.cos(d));
