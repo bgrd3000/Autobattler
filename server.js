@@ -31,12 +31,18 @@ const SCORE = { win: 3, draw: 1, loss: 0, camp: 10 }; /* gleich wie im Spiel (js
 const FACS = ['ba', 'de', 'zw', 'or', 'he'];
 const KEEP = 200,
   SHOW = 20,
-  NBS = [4, 6, 8, 10, 12, 0] /* mögliche Feldzuglängen (Schlachten) – je Länge eine eigene Liste; 0 = Endlosmodus */,
-  LIVES = 3 /* Endlosmodus: der Feldzug endet mit der dritten Niederlage (js/30-state.js) */,
+  NBS = [4, 6, 8, 10, 12, 0] /* Feldzuglängen: seit 0.20 nur noch 0 = Endlos; 4–12 sind alte Listen (werden nicht mehr gezeigt) */,
+  LIVESOPT = [1, 3, 5] /* Endlos: Leben = Niederlagen bis zum Ende (js/30-state.js) */,
+  lvOf = e => (LIVESOPT.includes(e.lv) ? e.lv : 3) /* Einträge aus 0.19 ohne lv: 3 Leben */,
   ENDMAX = 500 /* Endlosmodus: Obergrenze der Schlachten zur Plausibilität */,
   nbOf = e => (Number.isInteger(e.nb) ? e.nb : 8) /* alte Einträge ohne nb stammen aus Feldzügen mit 8 Schlachten */,
   /* Score: rechnet das Spiel je Schlacht (js/44-scores.js); alte Einträge ohne Score bekommen eine Schätzung aus Siegen */
-  scOf = e => (Number.isInteger(e.sc) ? e.sc : Math.round((e.w * 150 + e.l * 12) * (e.won ? 1.15 : 1))),
+  scOf = e =>
+    !Number.isInteger(e.sc)
+      ? Math.round((e.w * 150 + e.l * 12) * (e.won ? 1.15 : 1))
+      : e.nb === 0 && !e.lv
+        ? Math.round(e.sc / 3) /* Endlos aus 0.19: Gesamt-Score, seit 0.20 zählt der Score je Leben */
+        : e.sc,
   SCMAX = 460; /* höchster denkbarer Score je Schlacht samt Feldzugbonus */
 let scores = [];
 try {
@@ -88,7 +94,8 @@ function entry(b) {
     .slice(0, 20);
   if (!name || !FACS.includes(b.fac) || ![b.w, b.d, b.l].every(int)) return null;
   const played = b.w + b.d + b.l;
-  if (nb ? played > nb : played > ENDMAX || b.l > LIVES) return null;
+  const lv = LIVESOPT.includes(b.lv) ? b.lv : 3;
+  if (nb ? played > nb : played > ENDMAX || b.l > lv) return null;
   if (!Number.isInteger(b.sc) || b.sc < 0 || b.sc > SCMAX * (nb || Math.max(1, played))) return null;
   const won =
     nb !== 0 && b.won === true && b.w >= 2; /* Plausibilität: Platz 1 ganz ohne Siege ist praktisch ausgeschlossen */
@@ -97,6 +104,7 @@ function entry(b) {
     name,
     fac: b.fac,
     nb,
+    lv: nb === 0 ? lv : undefined /* Leben (Endlos); sc ist dann der Score je Leben */,
     n: Number.isInteger(b.n) && b.n >= 2 && b.n <= 8 ? b.n : 5 /* Heere im Feldzug (Spieloptionen: 2–8) */,
     bs: Number.isInteger(b.bs) && b.bs >= 0 && b.bs <= SCMAX ? b.bs : undefined /* beste Schlacht */,
     sc: b.sc,
@@ -127,8 +135,8 @@ function json(res, code, data) {
 }
 function api(req, res) {
   const sp = new URL(req.url, 'http://x').searchParams,
-    q = sp.has('nb') ? +sp.get('nb') : 8,
-    nb = NBS.includes(q) ? q : 8;
+    q = sp.has('nb') ? +sp.get('nb') : 0,
+    nb = NBS.includes(q) ? q : 0;
   /* ?stats=1: Liste und Statistik; ohne: nur die Liste (wie bisher) */
   if (req.method === 'GET') return json(res, 200, sp.get('stats') ? { list: ranked(nb), stats: stats(nb) } : ranked(nb));
   if (req.method !== 'POST') return json(res, 405, { error: 'Methode nicht erlaubt' });

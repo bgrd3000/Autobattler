@@ -243,7 +243,7 @@ function next() {
     const t = S.tab[''] || { w: 0 };
     S.phase = 'over';
     S.won = false;
-    S.msg = `<b>Feldzug beendet.</b> ${LIVES} Niederlagen – dein Heer hielt ${S.round} Schlachten durch und gewann ${t.w}.`;
+    S.msg = `<b>Feldzug beendet.</b> ${lives() === 1 ? 'Die erste Niederlage' : `${lives()} Niederlagen`} – dein Heer hielt ${S.round} Schlachten durch und gewann ${t.w}.`;
   } else if (!endless() && S.round >= NB()) {
     /* nach der letzten Schlacht entscheidet die Rangliste: Platz 1 gewinnt den Feldzug */
     S.phase = 'over';

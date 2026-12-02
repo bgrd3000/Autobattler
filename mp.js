@@ -4,6 +4,9 @@
    - Die Spiellogik läuft mit derselben Engine wie im Browser: sie wird aus index.html bzw. public/js geladen.
    - Draft: echte Packweitergabe über Warteschlangen je Platz; KI-Plätze nehmen sofort.
    - Schlachten rechnet der Server: Mensch gegen KI sofort nach „Bereit“, Mensch gegen Mensch, wenn beide bereit sind.
+   - Seit 0.20 endlos (nb = 0): Jeder Mensch hat G.lives Leben (1/3/5). Wer sie verloren hat, verlässt mit seinem Heer
+     den Feldzug (Platz bleibt mit x.out = Runde stehen, nimmt aber an Draft und Paarungen nicht mehr teil).
+     Das Spiel endet, wenn kein Mensch mehr übrig ist. Ältere Partien mit fester Zahl Schlachten laufen wie bisher.
    Speicher: DATA_DIR/mp/<id>.json (Spiel), <id>-<seat>.res.json (letzte Schlacht), <id>-<seat>.sav.json (Spielstand). */
 const fs = require('fs');
 const path = require('path');
@@ -13,7 +16,9 @@ const crypto = require('crypto');
 
 const N = 5; /* höchstens so viele Plätze je Spiel */
 const nOf = G => G.n || N,
-  nbOf = G => G.nb || X.MPX.NBAT;
+  nbOf = G => (Number.isInteger(G.nb) ? G.nb : X.MPX.NBAT) /* 0 = endlos; alte Partien ohne nb: NBAT */,
+  LIVESOPT = [1, 3, 5],
+  livesOf = G => (LIVESOPT.includes(G.lives) ? G.lives : 3);
 /* Aufräumen: Partien ohne Zug verfallen nach KEEP_DAYS, allein gespielte (ein Mensch gegen KI) nach SOLO_DAYS.
    Geprüft beim Start und danach einmal täglich. */
 const KEEP_DAYS = 45,
@@ -130,6 +135,8 @@ const clean = (s, n) =>
     .slice(0, n);
 const isH = (G, s) => G.seats[s] && G.seats[s].k === 'h';
 const humans = G => G.seats.map((x, i) => i).filter(i => isH(G, i));
+/* Plätze, die noch im Feldzug sind (ausgeschiedene Heere haben x.out) */
+const alive = G => G.seats.map((x, i) => i).filter(i => !G.seats[i].out);
 const seatOf = (G, t) => G.seats.findIndex(x => x.k === 'h' && x.t === t);
 const pairOf = (G, s) => (G.pairs || []).find(p => p.a === s || p.b === s);
 const opp = (p, s) => (p.a === s ? p.b : p.a);
@@ -148,7 +155,8 @@ const inv = o => (o === 'win' ? 'loss' : 'win');
 /* ---------- Lobby ---------- */
 function create(name, player, nh, o = {}) {
   const n = Math.max(2, Math.min(N, o.n | 0 || N)),
-    nb = [4, 6, 8, 10, 12].includes(o.nb | 0) ? o.nb | 0 : X.MPX.NBAT,
+    nb = 0 /* seit 0.20 nur noch endlos */,
+    lives = LIVESOPT.includes(o.lives | 0) ? o.lives | 0 : 3,
     all = X.MPX.facs(),
     facs = Array.isArray(o.facs) ? all.filter(f => o.facs.includes(f)) : all.slice();
   nh = Math.max(1, Math.min(n, nh | 0 || 2));
@@ -157,6 +165,7 @@ function create(name, player, nh, o = {}) {
   const G = {
     n,
     nb,
+    lives,
     facs,
     id: rid(5),
     name: clean(name, 40) || 'Feldzug',
@@ -238,6 +247,13 @@ function leave(G, s) {
     return;
   }
   const x = G.seats[s];
+  if (x.out) {
+    /* schon ausgeschieden: nur den Link verfallen lassen, kein KI-Heer */
+    x.k = 'ai';
+    x.t = rid(12);
+    x.left = true;
+    return;
+  }
   x.k = 'ai';
   x.t = rid(12); /* alter Link verfällt */
   x.ready = false;
@@ -277,7 +293,7 @@ function matchings(l) {
   return out;
 }
 function pairings(G) {
-  const all = G.seats.map((x, i) => i),
+  const all = alive(G),
     ais = all.filter(i => !isH(G, i)),
     pool = ais.length ? ais : all,
     r = all.length % 2 ? shuffle(pool.slice()).sort((a, b) => (G.rests[a] || 0) - (G.rests[b] || 0))[0] : -1,
@@ -334,15 +350,23 @@ function newRound(G) {
   } else draftDone(G);
 }
 const dirOf = G => (G.dr.p % 2 ? -1 : 1);
+/* Packs nur für Plätze, die noch im Feldzug sind; weitergereicht wird an den nächsten solchen Platz */
 function openPacks(G) {
-  const P = E(G, null, M => plain(M.packs(nOf(G))));
-  G.dr.q = P.map(pk => [pk]);
+  const A = alive(G),
+    P = E(G, null, M => plain(M.packs(A.length)));
+  G.dr.q = G.seats.map(() => []);
+  A.forEach((s, k) => G.dr.q[s].push(P[k]));
   aiLoop(G);
 }
+const nextSeat = (G, s) => {
+  const A = alive(G),
+    k = A.indexOf(s);
+  return A[(k + dirOf(G) + A.length) % A.length];
+};
 function pass(G, s) {
   const q = G.dr.q,
     pk = q[s].shift();
-  if (pk.it.length) q[(s + dirOf(G) + nOf(G)) % nOf(G)].push(pk);
+  if (pk.it.length) q[nextSeat(G, s)].push(pk);
 }
 /* KI-Plätze nehmen, solange sie ein Pack vor sich haben; danach ggf. nächstes Pack oder Ende */
 function aiLoop(G) {
@@ -386,7 +410,7 @@ function draftDone(G) {
   G.phase = 'build';
   G.dr = null;
   G.seats.forEach((x, s) => {
-    if (isH(G, s)) return;
+    if (isH(G, s) || x.out) return;
     const p = pairOf(G, s),
       map = p ? p.map : { i: 0, n: '', mods: [] };
     E(G, map, M => {
@@ -459,7 +483,18 @@ function roundEnd(G) {
     rec(G, p.b, inv(out));
     G.log.push({ a: p.a, b: p.b, out });
   }
-  if (G.round >= nbOf(G)) {
+  if (nbOf(G) === 0) {
+    /* endlos: wer alle Leben verloren hat, verlässt den Feldzug; ohne Menschen (oder Gegner) ist Schluss */
+    humans(G).forEach(s => {
+      const x = G.seats[s];
+      if (!x.out && ((G.tab[s] || {}).l || 0) >= livesOf(G)) x.out = G.round;
+    });
+    if (!humans(G).some(s => !G.seats[s].out) || alive(G).length < 2) {
+      G.phase = 'over';
+      G.status = 'over';
+      return;
+    }
+  } else if (G.round >= nbOf(G)) {
     G.phase = 'over';
     G.status = 'over';
     return;
@@ -495,11 +530,12 @@ function pub(G) {
     nh: G.nh,
     n: nOf(G),
     nb: nbOf(G),
+    lives: livesOf(G),
     round: G.round,
     phase: G.phase || '',
     created: G.created,
     upd: G.upd,
-    seats: G.seats.map(x => ({ name: x.name, k: x.k, fac: x.fac }))
+    seats: G.seats.map(x => ({ name: x.name, k: x.k, fac: x.fac, out: x.out || 0 }))
   };
 }
 function view(G, s) {
@@ -515,6 +551,7 @@ function view(G, s) {
       name: x.name,
       k: x.k,
       fac: x.fac,
+      out: x.out || 0,
       ready: !!x.ready,
       picks: x.picks || 0,
       route: G.phase === 'route' ? !G.routeOpts[i] : true
@@ -610,7 +647,7 @@ async function handle(req, res, url) {
         return send(req, res, 200, L);
       }
       const b = await body(req, 4000);
-      const G = create(b.name, b.player, b.nh, { n: b.n, nb: b.nb, facs: b.facs });
+      const G = create(b.name, b.player, b.nh, { n: b.n, lives: b.lives, facs: b.facs });
       if (G.nh <= 1) start(G);
       saveG(G);
       return send(req, res, 200, { id: G.id, t: G.seats[0].t, seat: 0 });

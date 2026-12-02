@@ -112,7 +112,7 @@ function mpSync(v) {
   MP.view = v;
   MP.v = v.v;
   if (!S.mp) return;
-  S.cfg = { n: v.n || 5, nb: v.nbat || 8, facs: v.facs || FK };
+  S.cfg = { n: v.n || 5, nb: v.nbat ?? 8, lives: v.lives || 3, facs: v.facs || FK };
   mpTab(v);
   if (v.phase === 'fac') {
     S.step = 'fac';
@@ -138,7 +138,7 @@ function mpSync(v) {
     return;
   }
   const atEnd = S.phase === 'wait' || S.phase === 'route' || (S.mp.r || 0) === 0;
-  if (v.status === 'over' && atEnd) return mpOver(v);
+  if ((v.status === 'over' || mpOut(v)) && atEnd) return mpOver(v);
   if (v.round > (S.mp.r || 0) && atEnd && v.phase !== 'route') return mpRound(v);
   if (v.round !== S.round) {
     /* du schaust noch die letzte Schlacht: Routenwahl wartet */
@@ -168,8 +168,10 @@ function mpSync(v) {
   }
   if (S.phase === 'wait' || S.phase === 'route') mpRouteView(v);
 }
+/* endlos: dein Heer hat alle Leben verloren und den Feldzug verlassen (Runde des Ausscheidens) */
+const mpOut = v => (v.seats[v.me] && v.seats[v.me].out) || 0;
 function mpRouteView(v) {
-  if (v.status === 'over') {
+  if (v.status === 'over' || mpOut(v)) {
     if (S.phase === 'wait') mpOver(v);
     return;
   }
@@ -227,8 +229,8 @@ function mpRound(v) {
   startRound();
   S.msg =
     (p
-      ? `Schlacht ${S.round}/${NB()} auf ${S.map.n} gegen ${S.ename}${foe && foe.human ? ' (Mensch)' : ''}. Wetter: ${WX[S.wx].n}.`
-      : `Schlacht ${S.round}/${NB()}: Du setzt diese Runde aus – du draftest und baust trotzdem.`) +
+      ? `Schlacht ${roundTxt()} auf ${S.map.n} gegen ${S.ename}${foe && foe.human ? ' (Mensch)' : ''}. Wetter: ${WX[S.wx].n}.`
+      : `Schlacht ${roundTxt()}: Du setzt diese Runde aus – du draftest und baust trotzdem.`) +
     (p && p.home === false
       ? ' Du spielst auswärts: dein Lager ist unten, die Karte ist für dich gedreht.'
       : '');
@@ -243,8 +245,10 @@ function mpDraftView(v) {
   S.booster = d.pack ? d.pack.it : [];
   S.picks = DRP * DRS - (v.seats[v.me].picks || 0);
   if (!d.pack) {
-    const nn = v.seats.length,
-      from = (v.me - d.dir + nn) % nn;
+    /* Packs kommen vom vorigen Platz, der noch im Feldzug ist */
+    const A = v.seats.map((x, i) => i).filter(i => !v.seats[i].out),
+      k = A.indexOf(v.me),
+      from = A[(k - d.dir + A.length) % A.length];
     S.mp.from = mpSeatN(from) + (mpHuman(from) ? '' : ' (KI)');
     S.msg = `Warte auf das nächste Pack von ${mpSeatN(from)}${mpHuman(from) ? '' : ' (KI)'}.`;
   } else if (S.mp.auto) setTimeout(mpAuto, 30);
@@ -366,12 +370,18 @@ function mpOver(v) {
   S.phase = 'over';
   const L = rankOrder(),
     pl = L.findIndex(x => x.n === '') + 1;
-  S.won = pl === 1;
-  S.msg = v.ended
-    ? `<b>Feldzug beendet.</b> Der Gastgeber hat das Spiel nach Schlacht ${v.round} beendet. Dein Platz: ${pl} von ${L.length}.`
-    : S.won
-      ? `<b>Sieg!</b> Platz 1 nach ${NB()} Schlachten – dein Heer hat den Feldzug „${v.name}“ gewonnen.`
-      : `<b>Feldzug beendet.</b> Platz ${pl} von ${L.length}. Sieger: ${L[0].n || 'du'}.`;
+  S.won = !endless() && pl === 1;
+  S.msg = mpOut(v)
+    ? `<b>Ausgeschieden.</b> ${lives() === 1 ? 'Die erste Niederlage' : `${lives()} Niederlagen`} – dein Heer verlässt den Feldzug „${esc(v.name)}“ nach ${mpOut(v)} Schlachten. Platz ${pl} von ${L.length}.`
+    : v.ended
+      ? `<b>Feldzug beendet.</b> Der Gastgeber hat das Spiel nach Schlacht ${v.round} beendet. Dein Platz: ${pl} von ${L.length}.`
+      : endless()
+        ? v.seats.filter(x => !x.out).length === 1
+          ? `<b>Sieg!</b> Dein Heer ist als letztes übrig – nach ${v.round} Schlachten. Dein Platz: ${pl} von ${L.length}.`
+          : `<b>Feldzug beendet.</b> Kein Mensch ist mehr übrig – nach ${v.round} Schlachten. Dein Platz: ${pl} von ${L.length}.`
+        : S.won
+          ? `<b>Sieg!</b> Platz 1 nach ${NB()} Schlachten – dein Heer hat den Feldzug „${v.name}“ gewonnen.`
+          : `<b>Feldzug beendet.</b> Platz ${pl} von ${L.length}. Sieger: ${L[0].n || 'du'}.`;
   mpPoll(false);
   mpSave(1);
 }
@@ -495,7 +505,7 @@ function lobbyHTML() {
       me = v.me,
       host = me === 0;
     return `${head}${err}<div class="panel lob"><h2>${esc(v.name)} <span>Warteraum</span></h2>
-      <p class="note">${v.seats.length}/${v.nh} Menschen. ${(v.n || 5) - v.nh > 0 ? `Die übrigen ${(v.n || 5) - v.nh} Heere übernimmt die KI.` : ''} ${v.n || 5} Heere · ${v.nbat || 8} Schlachten. Das Spiel startet, sobald alle Plätze besetzt sind${host ? ' – oder wenn du es startest' : ''}.</p>
+      <p class="note">${v.seats.length}/${v.nh} Menschen. ${(v.n || 5) - v.nh > 0 ? `Die übrigen ${(v.n || 5) - v.nh} Heere übernimmt die KI.` : ''} ${v.n || 5} Heere · ${(v.nbat ?? 8) ? `${v.nbat ?? 8} Schlachten` : `endlos, ${v.lives || 3} Leben`}. Das Spiel startet, sobald alle Plätze besetzt sind${host ? ' – oder wenn du es startest' : ''}.</p>
       <ul class="lseats">${v.seats.map((x, i) => `<li>${i === me ? '<b>' + esc(x.name) + ' (du)</b>' : esc(x.name)}</li>`).join('')}${Array.from({ length: v.nh - v.seats.length }, () => '<li class="free">frei</li>').join('')}</ul>
       <label class="lk">Einladung für die anderen<span><input readonly value="${esc(mpLink(v.id))}"><button class="btn" data-a="mpCopy" data-v="inv">Kopieren</button></span></label>
       <label class="lk">Dein persönlicher Link – damit spielst du auf jedem Gerät weiter<span><input readonly value="${esc(mpLink(v.id, MP.t))}"><button class="btn" data-a="mpCopy" data-v="me">Kopieren</button></span></label>
@@ -515,7 +525,7 @@ function lobbyHTML() {
           ? `wartet auf Spieler (${g.seats.length}/${g.nh})`
           : g.status === 'over'
             ? 'beendet'
-            : `Schlacht ${g.round}/${g.nb || 8}`,
+            : `Schlacht ${g.nb ?? 8 ? `${g.round}/${g.nb ?? 8}` : g.round}`,
     who = g =>
       g
         ? g.seats
@@ -534,10 +544,10 @@ function lobbyHTML() {
     <div class="lform"><input id="mpGn" maxlength="40" placeholder="Name des Feldzugs"><input id="mpPn" maxlength="20" placeholder="Dein Name" value="${esc(ls.get(MPN, ''))}">
     <label>Menschen <select id="mpNh">${[1, 2, 3, 4, 5].map(n => `<option value="${n}"${n === 2 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     <label>Heere gesamt <select id="mpN">${[2, 3, 4, 5].map(n => `<option value="${n}"${n === 5 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
-    <label>Schlachten <select id="mpNb">${[4, 6, 8, 10, 12].map(n => `<option value="${n}"${n === 8 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label>Leben <select id="mpLv">${LIVESOPT.map(n => `<option value="${n}"${n === 3 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     <div class="lfac">${FK.map(f => `<label class="fchk"><input type="checkbox" class="mpF" value="${f}" checked>${FAC[f].n}</label>`).join('')}</div>
     <button class="btn main" data-a="mpCreate">Spiel anlegen</button></div>
-    <p class="note">Jeder spielt, wann er Zeit hat: Draft, Bauen und Aufstellen; die Schlacht startet, sobald beide Gegner bereit sind.</p></div>
+    <p class="note">Jeder spielt, wann er Zeit hat: Draft, Bauen und Aufstellen; die Schlacht startet, sobald beide Gegner bereit sind. Wer alle Leben verloren hat, scheidet aus; das Spiel endet, wenn kein Mensch mehr übrig ist.</p></div>
   ${
     mine.length
       ? `<div class="panel lob"><h2>Meine Spiele</h2><ul class="lgl">${mine
@@ -553,7 +563,7 @@ function lobbyHTML() {
       ? `<ul class="lgl">${open
           .map(
             g =>
-              `<li><span><b>${esc(g.name)}</b><small>${who(g)} · ${g.seats.length}/${g.nh} Menschen · ${g.n || 5} Heere · ${g.nb || 8} Schlachten</small></span><button class="btn" data-a="mpInv" data-v="${g.id}">Beitreten</button></li>`
+              `<li><span><b>${esc(g.name)}</b><small>${who(g)} · ${g.seats.length}/${g.nh} Menschen · ${g.n || 5} Heere · ${(g.nb ?? 8) ? `${g.nb ?? 8} Schlachten` : `${g.lives || 3} Leben`}</small></span><button class="btn" data-a="mpInv" data-v="${g.id}">Beitreten</button></li>`
           )
           .join('')}</ul>`
       : `<p class="note">${LOB.list ? 'Gerade wartet kein Spiel auf Mitspieler.' : 'Lade …'}</p>`
@@ -581,7 +591,9 @@ function mpBar() {
   if (!S.mp || !v) return '';
   const ph = v.phase,
     stt = (x, i) =>
-      x.k === 'ai'
+      x.out
+        ? 'ausgeschieden'
+        : x.k === 'ai'
         ? 'KI'
         : ph === 'fac'
           ? x.fac
@@ -648,7 +660,7 @@ const MPA = {
         n = +val('mpN') || 5,
         facs = [...document.querySelectorAll('.mpF')].filter(c => c.checked).map(c => c.value);
       if (nh > n) throw new Error('Mehr Menschen als Heere – erhöhe „Heere gesamt“.');
-      const r = await mpApi('games', { name: val('mpGn'), player: name, nh, n, nb: +val('mpNb') || 8, facs });
+      const r = await mpApi('games', { name: val('mpGn'), player: name, nh, n, lives: +val('mpLv') || 3, facs });
       LOB.err = '';
       await mpEnter(r.id, r.t);
     } catch (e) {

@@ -3746,13 +3746,6 @@ body.startOn {
 body.typing .navb, body.typing #acts {
   position: static;
 }
-.lbtabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-items: center;
-  margin: 4px 0 6px;
-}
 /* Einheitenbaum */
 .ttabs {
   display: flex;

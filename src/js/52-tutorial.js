@@ -13,13 +13,13 @@ const TUTC = [
       {
         h: 'Willkommen bei „Die Kampagne“',
         t: () =>
-          `Du führst ein Heer durch einen Feldzug ${endless() ? `ohne feste Länge (<b>Endlos</b>: Schluss nach deiner ${LIVES}. Niederlage)` : `aus <b>${NB()} Schlachten</b>`} gegen KI-Heere. Die Schlachten laufen von selbst – deine Arbeit ist die Vorbereitung: Rohstoffe draften, Einheiten bauen, das Heer aufstellen. Wer am Ende Platz 1 der Rangliste hält, gewinnt (Sieg = 3 Punkte).`
+          `Du führst ein Heer durch einen Feldzug ${endless() ? `ohne feste Länge – er endet mit deiner <b>${lives()}. Niederlage</b>` : `aus <b>${NB()} Schlachten</b>`} gegen KI-Heere. Die Schlachten laufen von selbst – deine Arbeit ist die Vorbereitung: Rohstoffe draften, Einheiten bauen, das Heer aufstellen. ${endless() ? 'Je länger dein Heer durchhält, desto höher dein Score.' : 'Wer am Ende Platz 1 der Rangliste hält, gewinnt (Sieg = 3 Punkte).'}`
       },
       {
         h: 'Spieloptionen',
         el: '#facP .cfg',
         t: () =>
-          'Deine Spieloptionen: Name deines Heeres, Heere, Schlachten (oder Endlos) und die Völker der Gegner. <b>⚙ Spieloptionen</b> ändert sie. Für den Anfang reichen <b>2 Heere</b> und <b>4 Schlachten</b> – so lernst du alles in kurzer Zeit.'
+          'Deine Spieloptionen: Name deines Heeres, Heere, Leben und die Völker der Gegner. <b>⚙ Spieloptionen</b> ändert sie. Für den Anfang reichen <b>2 Heere</b> und <b>3 Leben</b>.'
       },
       {
         h: 'Volk wählen',
