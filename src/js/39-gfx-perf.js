@@ -36,6 +36,7 @@ function perfTick() {
   const now = performance.now(),
     d = now - PERF.last;
   PERF.last = now;
+  if (TESTB && typeof perfLogFrame === 'function') perfLogFrame(d);
   /* nur die laufende Schlacht zählt; Lücken (Tab im Hintergrund, Schlachtberechnung) nicht */
   if (typeof S === 'undefined' || S.phase !== 'battle' || d <= 0 || d > 400) return void (PERF.slow = 0);
   PERF.ema += (d - PERF.ema) * 0.08;
@@ -70,14 +71,17 @@ hookOn('gfxReady', () => GFX.app.ticker.add(perfTick));
      Bühne    – ein Bild der Grafik-Engine (Aufbereiten und Absenden; die Arbeit der Grafikkarte selbst steckt nicht drin)
    Bleibt die Summe weit unter der Bildzeit, wartet das Gerät auf die Grafikkarte. Neuer Abschnitt: perfWrap(). */
 const PSEC = {};
-function perfWrap(name, f) {
-  const P = (PSEC[name] = { sum: 0, n: 0, max: 0, t0: 0 });
+function perfWrap(name, f, sub) {
+  /* fr/fn: Zeit und Läufe seit dem letzten Bild (für das Haker-Protokoll); sub: Teil eines anderen Abschnitts, nicht in der Zeile */
+  const P = (PSEC[name] = { sum: 0, n: 0, max: 0, t0: 0, fr: 0, fn: 0, sub: !!sub });
   return function (...a) {
     const t = performance.now();
     try {
       return f.apply(this, a);
     } finally {
       const d = performance.now() - t;
+      P.fr += d;
+      P.fn++;
       if (typeof S !== 'undefined' && S && S.phase === 'battle') {
         if (!P.n) P.t0 = t;
         P.sum += d;
@@ -90,9 +94,9 @@ function perfWrap(name, f) {
 function perfSecTxt() {
   const now = performance.now(),
     L = Object.entries(PSEC)
-      .filter(([, P]) => P.n)
+      .filter(([, P]) => P.n && !P.sub)
       .map(([k, P]) => `${k} ${(P.sum / P.n).toFixed(1)}/${P.max.toFixed(0)} ×${(P.n / Math.max(0.5, (now - P.t0) / 1000)).toFixed(0)}`);
-  return L.length ? ' · ' + L.join(' · ') : '';
+  return (L.length ? ' · ' + L.join(' · ') : '') + (typeof perfLogTxt === 'function' ? perfLogTxt() : '');
 }
 if (TESTB)
   hookOn('gfxReady', () => {

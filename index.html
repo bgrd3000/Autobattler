@@ -6169,6 +6169,65 @@ body[data-bt='units'] #opts .opt {
   right: 4px;
   line-height: 1.2;
   white-space: normal;
+  pointer-events: auto;
+  cursor: pointer;
+}
+/* Haker-Protokoll im Test-Build (Tipp auf die Messzeile) */
+#perfChip {
+  position: fixed;
+  left: 3px;
+  top: 2px;
+  z-index: 9998;
+  padding: 2px 6px;
+  font-size: 10px;
+  line-height: 1.2;
+  color: #fff;
+  background: rgba(20, 24, 30, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  cursor: pointer;
+}
+#perfLog {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  top: 8px;
+  bottom: 8px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(12, 14, 18, 0.96);
+  border: 1px solid #6b7480;
+  border-radius: 8px;
+}
+#perfLog textarea {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
+  font: 11px/1.35 ui-monospace, Menlo, Consolas, monospace;
+  color: #e8e8e8;
+  background: #0b0d10;
+  border: 1px solid #3a4048;
+  border-radius: 4px;
+  padding: 6px;
+  white-space: pre;
+  overflow: auto;
+}
+#perfLog > div {
+  display: flex;
+  gap: 8px;
+}
+#perfLog button {
+  flex: 1;
+  min-height: 40px;
+  font-size: 14px;
+  color: #fff;
+  background: #2f3945;
+  border: 1px solid #6b7480;
+  border-radius: 6px;
 }
 
 </style>
@@ -24519,6 +24578,7 @@ function perfTick() {
   const now = performance.now(),
     d = now - PERF.last;
   PERF.last = now;
+  if (TESTB && typeof perfLogFrame === 'function') perfLogFrame(d);
   /* nur die laufende Schlacht zählt; Lücken (Tab im Hintergrund, Schlachtberechnung) nicht */
   if (typeof S === 'undefined' || S.phase !== 'battle' || d <= 0 || d > 400) return void (PERF.slow = 0);
   PERF.ema += (d - PERF.ema) * 0.08;
@@ -24553,14 +24613,17 @@ hookOn('gfxReady', () => GFX.app.ticker.add(perfTick));
      Bühne    – ein Bild der Grafik-Engine (Aufbereiten und Absenden; die Arbeit der Grafikkarte selbst steckt nicht drin)
    Bleibt die Summe weit unter der Bildzeit, wartet das Gerät auf die Grafikkarte. Neuer Abschnitt: perfWrap(). */
 const PSEC = {};
-function perfWrap(name, f) {
-  const P = (PSEC[name] = { sum: 0, n: 0, max: 0, t0: 0 });
+function perfWrap(name, f, sub) {
+  /* fr/fn: Zeit und Läufe seit dem letzten Bild (für das Haker-Protokoll); sub: Teil eines anderen Abschnitts, nicht in der Zeile */
+  const P = (PSEC[name] = { sum: 0, n: 0, max: 0, t0: 0, fr: 0, fn: 0, sub: !!sub });
   return function (...a) {
     const t = performance.now();
     try {
       return f.apply(this, a);
     } finally {
       const d = performance.now() - t;
+      P.fr += d;
+      P.fn++;
       if (typeof S !== 'undefined' && S && S.phase === 'battle') {
         if (!P.n) P.t0 = t;
         P.sum += d;
@@ -24573,9 +24636,9 @@ function perfWrap(name, f) {
 function perfSecTxt() {
   const now = performance.now(),
     L = Object.entries(PSEC)
-      .filter(([, P]) => P.n)
+      .filter(([, P]) => P.n && !P.sub)
       .map(([k, P]) => `${k} ${(P.sum / P.n).toFixed(1)}/${P.max.toFixed(0)} ×${(P.n / Math.max(0.5, (now - P.t0) / 1000)).toFixed(0)}`);
-  return L.length ? ' · ' + L.join(' · ') : '';
+  return (L.length ? ' · ' + L.join(' · ') : '') + (typeof perfLogTxt === 'function' ? perfLogTxt() : '');
 }
 if (TESTB)
   hookOn('gfxReady', () => {
@@ -24585,6 +24648,124 @@ if (TESTB)
     r.render = perfWrap('Bühne', r.render);
     /* je Schlacht neu zählen */
     hookOn('battle', () => Object.values(PSEC).forEach(P => Object.assign(P, { sum: 0, n: 0, max: 0 })));
+  });
+
+/* Test-Build: Haker-Protokoll. Jedes Bild der Schlacht, das länger als PLOG.min dauert, wird festgehalten – mit Zeitpunkt,
+   Schlacht-Schritt und der Zeit, die die gemessenen Abschnitte (perfWrap in 39-gfx-perf.js) seit dem vorigen Bild
+   gebraucht haben. Ein Tipp auf die Messzeile am Spielfeld oder auf die Marke oben links öffnet die Liste zum Kopieren.
+   Erklären die Abschnitte nur einen kleinen Teil der Bildzeit, lag der Haker außerhalb des Skripts
+   (Grafikkarte, Browser, Speicher aufräumen). */
+const PLOG = { min: 80, max: 120, list: [], t0: 0, el: null, chip: null };
+function perfLogFrame(d) {
+  const reset = () => Object.values(PSEC).forEach(P => ((P.fr = 0), (P.fn = 0)));
+  if (typeof S === 'undefined' || !S || S.phase !== 'battle' || document.hidden || d > 8000) return reset();
+  if (d >= PLOG.min && PLOG.list.length < PLOG.max) {
+    const secs = Object.entries(PSEC)
+        .filter(([, P]) => P.fr >= 1)
+        .map(([k, P]) => [k, Math.round(P.fr), P.fn]),
+      known = secs.filter(([k]) => !PSEC[k].sub).reduce((a, x) => a + x[1], 0);
+    PLOG.list.push({
+      r: S.round,
+      map: S.map ? S.map.n : '',
+      t: PLOG.t0 ? (performance.now() - PLOG.t0) / 1000 : 0,
+      fi: S.fi || 0,
+      nf: S.frames ? S.frames.length : 0,
+      d: Math.round(d),
+      secs,
+      rest: Math.max(0, Math.round(d - known)),
+      reg: S.frames && S.frames[S.fi] ? S.frames[S.fi].us.length : 0,
+      spd: S.spd
+    });
+    perfLogChip();
+  }
+  reset();
+}
+/* kleine Marke oben links: bleibt auch erreichbar, wenn das Schlachtergebnis das Feld verdeckt oder gebaut wird */
+function perfLogChip() {
+  if (!document.body) return;
+  if (!PLOG.chip) {
+    PLOG.chip = document.createElement('div');
+    PLOG.chip.id = 'perfChip';
+    PLOG.chip.addEventListener('click', e => {
+      e.stopPropagation();
+      perfLogOpen();
+    });
+    document.body.appendChild(PLOG.chip);
+  }
+  PLOG.chip.textContent = PLOG.list.length ? `Haker ${PLOG.list.length}` : 'Protokoll';
+}
+/* Anhang der Messzeile */
+function perfLogTxt() {
+  return PLOG.list.length ? ` · Haker ${PLOG.list.length} (tippen)` : ' · (tippen: Protokoll)';
+}
+function perfLogText() {
+  const r = typeof GFX !== 'undefined' && GFX.app ? GFX.app.renderer : null,
+    head = [
+      `Die Kampagne ${typeof VERSION !== 'undefined' ? VERSION : ''} – Haker-Protokoll (Bilder ab ${PLOG.min} ms)`,
+      `Gerät: ${navigator.userAgent}`,
+      `Fenster ${innerWidth}×${innerHeight}, Bildpunkte ×${devicePixelRatio}, Bühne ${r ? Math.round(r.width) + '×' + Math.round(r.height) + ' ×' + r.resolution : '–'}, Stufe ${PERF.lv}`,
+      `Mittel ${PERF.ema.toFixed(0)} ms · ` +
+        Object.entries(PSEC)
+          .filter(([, P]) => P.n)
+          .map(([k, P]) => `${k} ${(P.sum / P.n).toFixed(1)}/${P.max.toFixed(0)}`)
+          .join(' · '),
+      ''
+    ],
+    rows = PLOG.list.map(
+      h =>
+        `R${h.r} ${h.map} · ${h.t.toFixed(1)} s · Schritt ${h.fi}/${h.nf} · ${h.d} ms · ` +
+        (h.secs.length ? h.secs.map(([k, ms, n]) => `${k} ${ms}${n > 1 ? '×' + n : ''}`).join(', ') : 'nichts gemessen') +
+        ` · außerhalb ${h.rest} · ${h.reg} Regimenter`
+    );
+  return head.concat(rows.length ? rows : ['Kein Bild über ' + PLOG.min + ' ms.']).join('\n');
+}
+function perfLogOpen() {
+  if (PLOG.el) return perfLogClose();
+  const el = (PLOG.el = document.createElement('div'));
+  el.id = 'perfLog';
+  el.innerHTML = `<textarea readonly></textarea><div><button type="button" data-k="copy">Kopieren</button><button type="button" data-k="clear">Leeren</button><button type="button" data-k="close">Schließen</button></div>`;
+  const ta = el.querySelector('textarea');
+  ta.value = perfLogText();
+  el.addEventListener('click', e => {
+    e.stopPropagation();
+    const k = e.target && e.target.dataset ? e.target.dataset.k : '';
+    if (k === 'close') perfLogClose();
+    else if (k === 'clear') {
+      PLOG.list.length = 0;
+      ta.value = perfLogText();
+      perfLogChip();
+    } else if (k === 'copy') {
+      ta.select();
+      const done = () => (e.target.textContent = 'Kopiert');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, () => document.execCommand && document.execCommand('copy') && done());
+      else if (document.execCommand && document.execCommand('copy')) done();
+    }
+  });
+  document.body.appendChild(el);
+}
+function perfLogClose() {
+  if (PLOG.el) PLOG.el.remove();
+  PLOG.el = null;
+}
+if (TESTB)
+  hookOn('gfxReady', () => {
+    /* Teil-Abschnitte: stecken im „Schritt“ bzw. im Neuzeichnen und erklären dessen Spitzen */
+    if (typeof gfFrames === 'function') gfFrames = perfWrap('Figurenbilder', gfFrames, true);
+    if (typeof bsPanels === 'function') bsPanels = perfWrap('Seitenlisten', bsPanels, true);
+    if (typeof paint === 'function') paint = perfWrap('Gelände malen', paint, true);
+    hookOn('battle', () => (PLOG.t0 = performance.now()));
+    perfLogChip();
+    /* Tipp auf die Messzeile (sie entsteht erst beim ersten Anzeigen) */
+    document.addEventListener(
+      'click',
+      e => {
+        if (e.target && e.target.id === 'perfN') {
+          e.stopPropagation();
+          perfLogOpen();
+        }
+      },
+      true
+    );
   });
 
 /* Autobattler · Bilder der Gegenstände: Kennung → Feld im Sammelbild css/ui/items.png (32 × 32, 64 Spalten).

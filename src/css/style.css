@@ -6134,4 +6134,63 @@ body[data-bt='units'] #opts .opt {
   right: 4px;
   line-height: 1.2;
   white-space: normal;
+  pointer-events: auto;
+  cursor: pointer;
+}
+/* Haker-Protokoll im Test-Build (Tipp auf die Messzeile) */
+#perfChip {
+  position: fixed;
+  left: 3px;
+  top: 2px;
+  z-index: 9998;
+  padding: 2px 6px;
+  font-size: 10px;
+  line-height: 1.2;
+  color: #fff;
+  background: rgba(20, 24, 30, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  cursor: pointer;
+}
+#perfLog {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  top: 8px;
+  bottom: 8px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(12, 14, 18, 0.96);
+  border: 1px solid #6b7480;
+  border-radius: 8px;
+}
+#perfLog textarea {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
+  font: 11px/1.35 ui-monospace, Menlo, Consolas, monospace;
+  color: #e8e8e8;
+  background: #0b0d10;
+  border: 1px solid #3a4048;
+  border-radius: 4px;
+  padding: 6px;
+  white-space: pre;
+  overflow: auto;
+}
+#perfLog > div {
+  display: flex;
+  gap: 8px;
+}
+#perfLog button {
+  flex: 1;
+  min-height: 40px;
+  font-size: 14px;
+  color: #fff;
+  background: #2f3945;
+  border: 1px solid #6b7480;
+  border-radius: 6px;
 }

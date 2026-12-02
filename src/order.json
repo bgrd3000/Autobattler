@@ -35,6 +35,7 @@
  "39-gfx-life.js",
  "39-gfx-life-fx.js",
  "39-gfx-perf.js",
+ "39-gfx-perflog.js",
  "40-itemspr.js",
  "40-resspr.js",
  "40-crespr.js",
