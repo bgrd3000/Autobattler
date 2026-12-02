@@ -2122,7 +2122,9 @@ function actMove(A, goal) {
       u,
       dx,
       dy,
-      (u.ord === 'auto' && !cmdOK(u) ? 0.88 : u.task && u.task.k === 'slow' ? 0.6 : 1) * cohesion(u, foesA)
+      (u.ord === 'auto' && !cmdOK(u) ? 0.88 : u.task && u.task.k === 'slow' ? 0.6 : 1) * cohesion(u, foesA),
+      /* kurzer Weg nach hinten: rückwärts gehen statt Kehrt (21-bewegung.js) */
+      bewRueck(u, goal, dx, dy)
     );
   /* festgefahren am Wasser oder Hindernis? (21-bewegung.js) */
   bewHang(A, goal, ox, oy);

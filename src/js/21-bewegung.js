@@ -8,6 +8,7 @@
      • Die 90°-Wende im Marsch (Block wird Kolonne) nur bei weitem Ziel (qZiel Schritt); bei nahem Ziel wird geschwenkt.
      • Eine Wende-Kolonne bleibt mindestens qHalt Sekunden stehen, bevor sie zurück in die Linie formt
        (vorher: Wende → sofort zurück → wieder Wende).
+     • Kurze Wege nach hinten (bis rueckMax Schritt, kein Feind als Ziel) geht ein Regiment rückwärts, statt Kehrt zu machen.
      • Wende und Umformen im Stand laufen sichtbar ab: der Block dreht sich über die ganze Dauer statt am Ende
        mit einem Ruck (nicht bei der 90°-Wende zur Kolonne: dort bleibt die Fläche, die Männer drehen sich).
    Wasser und Hindernisse – „bleiben hängen, Umweg zu spät, Stau an der Furt, Formation zerfällt“:
@@ -25,6 +26,8 @@ const BEWX = {
   tween: 1,
   steadyA: 0.35,
   steadyT: 1.2,
+  rueckMax: 14,
+  rueckW: 2.1,
   /* Abstand vom Rand in der Wegfindung: Zusatzkosten je Zelle (2,5 Schritt) mit 1, 2, 3 Zellen Abstand */
   clr: [12, 6, 2],
   colT: 1,
@@ -68,6 +71,17 @@ function bewSteady(u, hd) {
     u.stT = t;
   }
   return hd;
+}
+/* Rückwärts statt Kehrt: liegt ein Punkt-Ziel (kein Feind) schräg hinter dem Regiment und höchstens rueckMax Schritt
+   entfernt, geht es mit Blick nach vorn rückwärts (langsamer) – vorher: Kehrt, ein paar Schritte, wieder Kehrt
+   (vor allem Geschütze, die sich hinter die Linie zurückziehen, und Blöcke, die in ihre Linie zurückrücken) */
+function bewRueck(u, goal, dx, dy) {
+  if (!BEWX.on || u.sg || u.flee || u.cls === 'fly' || u.rfT) return 0;
+  if (goal.id != null && goal.side !== u.side && goal.hp != null) return 0;
+  const L = Math.hypot(goal.x - u.x, goal.y - u.y);
+  if (L > BEWX.rueckMax || Math.hypot(dx, dy) < 0.05) return 0;
+  const e = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - u.fa), Math.cos(Math.atan2(dy, dx) - u.fa)));
+  return e > BEWX.rueckW ? 1 : 0;
 }
 /* sichtbares Drehen während einer Wende/eines Umformens im Stand (aus actStatus, solange t < rfT) */
 function bewTween(u, t) {
