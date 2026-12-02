@@ -6863,3 +6863,63 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   color: var(--mut);
   white-space: nowrap;
 }
+
+/* Aufstellen: Sterne und Güte in der Heerliste und im Kopf gut sichtbar (42-deploy.js: dpRank, dpQ) */
+.dpc .dpq {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 1px;
+  font-style: normal;
+  line-height: 1;
+}
+.dpc .dpq {
+  gap: 2px;
+  max-width: 100%;
+}
+.dpc .dpq .dpg {
+  min-width: 17px;
+  padding: 1px 3px;
+  text-align: center;
+}
+.dpc .dpq b {
+  font-size: 12.5px;
+  letter-spacing: -2px;
+  padding-right: 2px;
+  color: #f2c64c;
+  text-shadow: 0 1px 0 #000;
+}
+.dpg {
+  --gc: #c79a62;
+  flex: none;
+  padding: 1px 4px;
+  border: 1px solid var(--gc);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--gc) 22%, #0b0e11);
+  color: var(--gc);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.dpg.t2 {
+  --gc: #d5dce4;
+}
+.dpg.t3,
+.dpg.t4 {
+  --gc: #f2c64c;
+  background: #f2c64c;
+  color: #1a1408;
+}
+.dpg.t4 {
+  box-shadow: 0 0 7px #f2c64c;
+}
+.dps .dpst {
+  color: #f2c64c;
+  letter-spacing: -1px;
+}
+.dps .dpg {
+  font-size: 12.5px;
+}
