@@ -43,3 +43,11 @@
     chk(melee > shot && shot > 0, `Kürassiere: Nahkampf vor Feuer (${melee} Hiebe, ${shot} Schüsse)`);
   }
 }
+
+/* Artillerie-Sicht (Florens, 2.12.): Belagerungsgerät sieht mindestens so weit, wie es schießt */
+{
+  const chk = (c, m) => console.log((c ? 'ok ' : 'FAIL ') + m);
+  const art = Object.keys(ROLE).filter(t => ROLE[t] === 'artillerie' && U[t]),
+    bad = art.filter(t => (U[t].vis || 0) < Math.max(SIEGEVIS.min, Math.ceil(U[t].rng || U[t].line || 0)));
+  chk(art.length >= 10 && !bad.length, `Artillerie sieht so weit, wie sie schießt (${art.length} Einheiten${bad.length ? ', zu kurz: ' + bad.join(',') : ''})`);
+}

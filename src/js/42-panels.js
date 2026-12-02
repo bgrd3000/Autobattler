@@ -327,7 +327,7 @@ function chPanel() {
     return `<div class="offu${S.selC === ch.id ? ' on' : ''}"><span class="ti">${chSVG(ch.c)}</span><div><strong>${C.n}</strong> <span class="tag">${C.free ? 'General · kostenlos' : `${RKN[C.rk]}${ch.q ? ` · Güte ${ch.q}` : ''}`}</span><details class="chd"><summary>Wirkung & Befehlsradius</summary>${chExplain(ch.c, ch.q)}</details>${eqList(ch).length ? `<p>Trägt ${eqList(ch).map(([sl, r]) => SLI[sl] + ' ' + RELI[r].n).join(', ')}.</p>` : ''}<p class="hint2">Kämpft im Regiment mit: ${champOf(ch).hp} LP, Angriff ${champOf(ch).atk}.</p><p class="hint2">${h ? `Führt: <b>${U[h.t].n}</b>` : 'Im Stab – beim Aufstellen einem Regiment zuweisen'}</p><div class="cbt">${relOne && !C.free ? btn('equipC', `Tragen: ${RELI[one.r].n}`).replace('data-a="equipC"', `data-a="equipC" data-v="${ch.id}"`) : ''}</div></div></div>`;
   };
   return (
-    `<h2>Charaktere</h2><p class="hint2 one">Schließen sich einem Regiment an (Werte, Fähigkeit, Befehlsradius). Ein Tipp wirbt an oder befördert; jede höhere Stufe kostet einen Rohstoff mehr und vergrößert den Befehlsradius.</p>` +
+    `<h2>Charaktere</h2><p class="hint2 one">Schließen sich einem Regiment an (Werte, Fähigkeit, Befehlsradius). Ein Tipp wirbt an; edlere Steine im Rezept machen den Charakter stärker.</p>` +
     (mine.length ? `<h3>Dein Stab</h3>${mine.map(card).join('')}` : '') +
     chRecruitList(sel)
   );

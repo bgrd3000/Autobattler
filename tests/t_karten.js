@@ -56,7 +56,7 @@ for(const [i,v] of [[small,0],[small,4],[big,0],[big,4]]){
       CTX.us.push(u);
       let wmax = wetN(u);
       const x0 = u.x, y0 = u.y;
-      for (let k = 0; k < 30; k++) { CTX.t += DT; moveU(u, Math.cos(ang) * 30, Math.sin(ang) * 30); wmax = Math.max(wmax, wetN(u)); }
+      for (let k = 0; k < 30; k++) { CTX.t += DT; moveU(u, Math.cos(ang) * 30, Math.sin(ang) * 30); if (dR(R, u.x, u.y) <= SHOREMV.wetC) wmax = Math.max(wmax, wetN(u)); /* in der Furt (Mitte im Wasser) darf der Umriss nass sein – je nach Kartenvariante führt der Weg hinein */ }
       const gone = Math.hypot(u.x - x0, u.y - y0);
       chk(wmax === 0 && (!far || gone > 8), nm + ': Umriss bleibt trocken (höchstens ' + wmax + ' Punkte im Wasser), Weg ' + gone.toFixed(1));
     }

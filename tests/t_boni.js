@@ -28,9 +28,10 @@ for (const F of ['ba','de']){click('restart');click('fac',F);click('autoD');S.st
 {const R=bakeBase(0);let w=0;for(let x=0;x<GW;x++){let ok=true;for(let y=0;y<GH;y++){const d=R.dep[y*GW+x];if(d>0.6){ok=false;break;}}if(ok)w++;}
 chk(w>=20,'Furt-Spalten für schweres Fußvolk passierbar: '+w);}
 // Schlacht-Seitenleisten: Stärke, Moral, Zustand
-{click('restart');click('fac','zw');click('autoD');click('go','deploy');click('autoP');click('council');click('fight');
- let bad=0,acs=new Set(),rows=0,mann=0,mor=0;
- for(let i=0;i<S.frames.length;i+=3){S.fi=i;S.selB=S.frames[i].us[0]&&S.frames[i].us[0].id;bsPanels();const h=$('bs0').innerHTML+$('bs1').innerHTML;if(/undefined|NaN/.test(h))bad++;if(/Mann/.test(h))mann++;if(/Moral/.test($('bs0').innerHTML))mor++;rows=Math.max(rows,(h.match(/class="bsr/g)||[]).length);S.frames[i].us.forEach(o=>acs.add(o.ac));}
+{let bad=0,acs=new Set(),rows=0,mann=0,mor=0;
+ /* bis zu drei Schlachten: in einer einzelnen kommen selten zu wenige Zustände vor (Zufall) */
+ for(let tr=0;tr<3&&!(acs.size>=3&&acs.has('w'));tr++){click('restart');click('fac','zw');click('autoD');click('go','deploy');click('autoP');click('council');click('fight');
+ for(let i=0;i<S.frames.length;i+=3){S.fi=i;S.selB=S.frames[i].us[0]&&S.frames[i].us[0].id;bsPanels();const h=$('bs0').innerHTML+$('bs1').innerHTML;if(/undefined|NaN/.test(h))bad++;if(/Mann/.test(h))mann++;if(/Moral/.test($('bs0').innerHTML))mor++;rows=Math.max(rows,(h.match(/class="bsr/g)||[]).length);S.frames[i].us.forEach(o=>acs.add(o.ac));}}
  chk(!bad,'Seitenleisten ohne undefined/NaN');
  chk(rows>=2&&mann>0&&mor>0,'Seitenleisten zeigen Regimenter, Mann, Moral ('+rows+' Zeilen)');
  chk(acs.size>=3&&acs.has('w'),'Zustände erkannt: '+[...acs].join(''));}

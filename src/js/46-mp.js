@@ -284,6 +284,9 @@ function mpAuto() {
   mpPick(bi);
 }
 async function mpFight() {
+  /* doppelter Tipp auf „Schlacht“ oder Aufruf im Wartezustand: nichts tun – sonst antwortet der Server, wenn die
+     Schlacht inzwischen gerechnet ist, mit einem Fehler, und der Spieler fiel aus dem Wartezustand (blieb hängen) */
+  if (MP.busy || S.phase === 'wait') return;
   if (S.mp.rest) {
     S.phase = 'wait';
     S.mp.wait = 'route';
@@ -304,6 +307,8 @@ async function mpFight() {
   } catch (e) {
     MP.busy = false;
     if (/schon bereit/.test(e.message)) S.msg = 'Bereit gemeldet – warte auf den Gegner.';
+    /* die Schlacht ist auf dem Server schon gerechnet: im Wartezustand bleiben, der nächste Abgleich lädt das Ergebnis */
+    else if (/keine Schlacht vorzubereiten/.test(e.message)) S.msg = 'Die Schlacht ist schon geschlagen – das Ergebnis wird geladen …';
     else {
       S.phase = 'build';
       S.mp.wait = '';

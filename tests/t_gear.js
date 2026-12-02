@@ -4,7 +4,9 @@ click('restart');click('fac','zw');click('autoD');
 // Güte 4–6
 {let n=0,hi=0;for(let i=0;i<4000;i++){const it=rollQ6({type:'st',k:'s',q:3},10);if(it.q>3)n++;if(it.q===6)hi++;}
  chk(n>100&&n<800,'Güte 4–6 selten ('+n+'/4000)');chk(hi>0,'Güte 6 kommt vor ('+hi+')');
- chk(rollQ6({type:'st',k:'e',q:3},10).q===3,'Eisen bleibt bei Güte 1–3');
+ /* seit 1.12. kommt jeder Rohstoff manchmal edel – nur Element-Steine bleiben unberührt (der alte Test „Eisen bleibt bei 1–3“ schlug darum etwa jedes achte Mal fehl) */
+ {let e6=0,el=0;for(let i=0;i<4000;i++){if(rollQ6({type:'st',k:'e',q:3},10).q>3)e6++;if(rollQ6({type:'st',k:'F',q:3},10).q!==3)el++;}
+ chk(e6>100&&e6<800,'auch Eisen kommt manchmal edel ('+e6+'/4000)');chk(el===0,'Element-Steine bleiben bei ihrer Güte');}
  chk(stNameQ({type:'st',k:'s',q:6}).length>0&&stName({type:'st',k:'s',q:5,n:1}).length>0,'Namen für Güte 5/6');}
 // Rezepte
 {chk(gearAll().length>=50,'Ausrüstungs-Rezepte: '+gearAll().length);
