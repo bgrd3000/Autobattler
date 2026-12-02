@@ -6959,6 +6959,12 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   font-size: 12.5px;
 }
 
+/* Paar-Liste: Kombination, für die ein Element-Stein fehlt (19-volk.js, needEl) */
+.opt:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 </style>
     <style>
 /* Autobattler · Spieloberfläche im Pixel-Stil, dunkler Stein – liegt über style.css
@@ -15182,11 +15188,12 @@ const volkOfU = o => {
       gSN: { n: 'Sporennebel', par: ['gSS', 'gPH'], role: 'artillerie', plague: 2, cls: 'siege', tr: 4, sym: 'u-sling', icon: 'cauldron', ic: 'engine+leaf', dx: 'Schleudern mit Kesseln voller Sporen, die ganze Regimenter krank machen' },
       gDH: { n: 'Dornhatz', par: ['gGH', 'gDB'], role: 'leicht', hunt: 2, mnt: 'stag', wp: 'bow', icon: 'bolts', ic: 'm:stag|bow', dx: 'Dornbogner auf Geisterhirschen, die Fliehende jagen' },
       gWF: { n: 'Wurzelflut', par: ['gWL', 'gGD'], role: 'horde', swarm: 1, horde: 100, rng: 0, wp: '', icon: 'world', ic: 'x:root,ghost', dx: 'Wurzelleichen und Geister, eine Welle aus Erde und Moder' },
-      /* Stufe 3: brauchen beim Kombinieren einen Tod- oder Leben-Stein (needEl, 19-volk.js) */
-      gHH: { n: 'Der Gehängte Hain', par: ['gGB', 'gWG'], role: 'monster', needEl: 'X', fear: 1, rg: 3, tr: 6, bd: 'giant', wp: '', icon: 'skull', ic: 'k:tree', dx: 'Ein wandelnder Wald aus Galgen. Was er fängt, hängt er auf' },
-      gWK: { n: 'Die Wiederkehr', par: ['gMH', 'gFJ'], role: 'reiter', needEl: 'Y', revive: 1, mnt: 'stag', wp: 'staff', icon: 'moon', ic: 'k:stag', dx: 'Reiter, in deren Nähe die Gefallenen wieder aufstehen' },
-      gFF: { n: 'Fäulnisflut', par: ['gWF', 'gSN'], role: 'horde', needEl: 'X', plague: 2, horde: 110, cls: 'foot', rng: 0, wp: '', icon: 'cauldron', ic: 'k:mushroom', dx: 'Eine Flut aus Leichen und Sporen. Wo sie geht, verfault das Gras' },
-      gEJ: { n: 'Die Ewige Jagd', par: ['gDH', 'gKW'], role: 'flieger', needEl: 'Y', hunt: 3, wp: '', icon: 'eye', ic: 'k:crow', dx: 'Krähen und Geisterhirsche über dem Feld – keiner entkommt' }
+      /* Stufe 3: brauchen beim Kombinieren einen Dunkelheit- oder Wasser-Stein (needEl, 19-volk.js). Grundsteine statt
+         Tod/Leben (Florens, 2.12., 19:30/20:20): die seltenen Steine kamen nur etwa einmal in 40 Drafts */
+      gHH: { n: 'Der Gehängte Hain', par: ['gGB', 'gWG'], role: 'monster', needEl: 'D', fear: 1, rg: 3, tr: 6, bd: 'giant', wp: '', icon: 'skull', ic: 'k:tree', dx: 'Ein wandelnder Wald aus Galgen. Was er fängt, hängt er auf' },
+      gWK: { n: 'Die Wiederkehr', par: ['gMH', 'gFJ'], role: 'reiter', needEl: 'I', revive: 1, mnt: 'stag', wp: 'staff', icon: 'moon', ic: 'k:stag', dx: 'Reiter, in deren Nähe die Gefallenen wieder aufstehen' },
+      gFF: { n: 'Fäulnisflut', par: ['gWF', 'gSN'], role: 'horde', needEl: 'D', plague: 2, horde: 110, cls: 'foot', rng: 0, wp: '', icon: 'cauldron', ic: 'k:mushroom', dx: 'Eine Flut aus Leichen und Sporen. Wo sie geht, verfault das Gras' },
+      gEJ: { n: 'Die Ewige Jagd', par: ['gDH', 'gKW'], role: 'flieger', needEl: 'I', hunt: 3, wp: '', icon: 'eye', ic: 'k:crow', dx: 'Krähen und Geisterhirsche über dem Feld – keiner entkommt' }
     },
     crit: { gMK: { crit: 0.2, drop: 'br' } },
     rare: {
@@ -15331,7 +15338,8 @@ const volkOfU = o => {
       },
       death(t, us) {
         if (UB(t).king || !grows() || UB(t).cre) return;
-        if (plant(t.x, t.y, Math.min(5, 2.6 + (t.r || 2) * 0.35))) CTX.ev.push(vbEv('welk', t));
+        /* Fleck etwas größer als das Regiment (Radius 5–5,3), sonst verschwindet er unter den Gefallenen */
+        if (plant(t.x, t.y, 4.4 + ((CL[U[t.t].cls] || {}).r || 3) * 0.25)) CTX.ev.push(vbEv('welk', t));
       },
       /* Feinde im Totholz: −1 bei Mutproben */
       mor(o) {
@@ -15463,7 +15471,7 @@ const volkOfU = o => {
       }
     },
     rules:
-      '<b>Welkender Hain:</b> Unter dem Heer wächst zu Beginn Totholz, dazu vor beiden Flügeln. Jedes Regiment, das fällt (eigenes oder feindliches), lässt Totholz zurück; Sporenschleudern säen es, wo sie einschlagen; der Grabgärtner pflanzt es, wo er steht. Totholz ist Wald (Deckung, Sicht 8), Feuer brennt es nieder, im Blütenland wächst nichts nach. Im Totholz heilen die Regimenter des Hains 1,5 % LP alle 2 s und gehen ungebremst; Feinde darin legen Mutproben mit −1 ab. Alle Regimenter des Hains fliehen nie – aber wer länger als 20 s weiter als 20 Schritt vom Totholz entfernt steht, welkt (−4 % LP alle 2 s). <b>Stufe 3</b> braucht beim Kombinieren einen seltenen Stein: Der Gehängte Hain und die Fäulnisflut einen Tod-Stein, Die Wiederkehr und Die Ewige Jagd einen Leben-Stein. <i>In der Schlacht:</i> das Fußvolk rückt Feld für Feld vor, Dryaden lauern im Totholz, Verwundete ziehen sich zum Nachwachsen zurück.'
+      '<b>Welkender Hain:</b> Unter dem Heer wächst zu Beginn Totholz, dazu vor beiden Flügeln. Jedes Regiment, das fällt (eigenes oder feindliches), lässt Totholz zurück; Sporenschleudern säen es, wo sie einschlagen; der Grabgärtner pflanzt es, wo er steht. Totholz ist Wald (Deckung, Sicht 8), Feuer brennt es nieder, im Blütenland wächst nichts nach. Im Totholz heilen die Regimenter des Hains 1,5 % LP alle 2 s und gehen ungebremst; Feinde darin legen Mutproben mit −1 ab. Alle Regimenter des Hains fliehen nie – aber wer länger als 20 s weiter als 20 Schritt vom Totholz entfernt steht, welkt (−4 % LP alle 2 s). <b>Stufe 3</b> braucht beim Kombinieren einen Element-Stein: Der Gehängte Hain und die Fäulnisflut einen Dunkelheit-Stein, Die Wiederkehr und Die Ewige Jagd einen Wasser-Stein. <i>In der Schlacht:</i> das Fußvolk rückt Feld für Feld vor, Dryaden lauern im Totholz, Verwundete ziehen sich zum Nachwachsen zurück.'
   });
 
   /* ── Zeichnungen ── */
@@ -15591,9 +15599,9 @@ const volkOfU = o => {
       rSR: { n: 'Schlammreiter', par: ['rMO', 'rSB'], role: 'reiter', shield: 1, mnt: 'newt', wp: 'hammer', icon: 'wall', ic: 'm:newt|shield', dx: 'Molchreiter in Schlammpanzern' },
       rFG: { n: 'Faulglaswerfer', par: ['rFM', 'rSE'], role: 'artillerie', plague: 2, cls: 'siege', tr: 4, sym: 'u-sling', icon: 'vial', ic: 'engine+vial', dx: 'Schleudern mit Glaskugeln voller Moorfieber' },
       rMN: { n: 'Moorwächter', par: ['rSM', 'rSS'], role: 'linie', warcry: 1, wp: 'spear', icon: 'shspear', ic: 'x:spear,reed', dx: 'Mönche mit Schilfspeeren, die das Moor bewachen' },
-      /* Stufe 3: die beiden Bestien brauchen beim Kombinieren einen Tiefe-Stein (needEl, 19-volk.js) */
-      rKT: { n: 'Der Krötenthron', par: ['rKK', 'rSR'], role: 'monster', needEl: 'T', fear: 1, aura: 1, cls: 'beast', tr: 4, bk: 'toad', big: 1.35, wp: '', icon: 'xcrown', ic: 'k:toad', dx: 'Eine uralte Kröte mit dem Thron des Rattenkönigs auf dem Rücken' },
-      rMH: { n: 'Die Moorhydra', par: ['rGT', 'rBP'], role: 'monster', needEl: 'T', rg: 4, cls: 'beast', tr: 3, bk: 'hydra', big: 1.3, wp: '', icon: 'dragon', ic: 't:newt', dx: 'Ein Molch mit drei Köpfen. Für jeden abgeschlagenen wachsen Egel nach' },
+      /* Stufe 3: die beiden Bestien brauchen beim Kombinieren einen Erde-Stein (needEl, 19-volk.js; Erde statt Tiefe, Florens 2.12.) */
+      rKT: { n: 'Der Krötenthron', par: ['rKK', 'rSR'], role: 'monster', needEl: 'R', fear: 1, aura: 1, cls: 'beast', tr: 4, bk: 'toad', big: 1.35, wp: '', icon: 'xcrown', ic: 'k:toad', dx: 'Eine uralte Kröte mit dem Thron des Rattenkönigs auf dem Rücken' },
+      rMH: { n: 'Die Moorhydra', par: ['rGT', 'rBP'], role: 'monster', needEl: 'R', rg: 4, cls: 'beast', tr: 3, bk: 'hydra', big: 1.3, wp: '', icon: 'dragon', ic: 't:newt', dx: 'Ein Molch mit drei Köpfen. Für jeden abgeschlagenen wachsen Egel nach' },
       rGA: { n: 'Der Große Ausbruch', par: ['rSF', 'rGS'], role: 'horde', plague: 3, horde: 120, cls: 'foot', rng: 0, wp: 'hammer', icon: 'cauldron', ic: 'k:rat', dx: 'Wenn die Brut ausbricht, wird das ganze Land krank' },
       rFW: { n: 'Die Faulwolke', par: ['rFG', 'rMN'], role: 'artillerie', splash: 1, plague: 2, cls: 'siege', tr: 4, sym: 'u-sling', icon: 'cauldron', ic: 'cloud+skull', dx: 'Eine Batterie, die eine grüne Wolke über das Feld legt' }
     },
@@ -15895,7 +15903,7 @@ const volkOfU = o => {
       }
     },
     rules:
-      '<b>Moorbrut:</b> Vor der Schlacht wird ein Streifen vor dem eigenen Heer zu Morast (Sumpf). Sumpf und Wasser bremsen die Moorbrut nicht; darin sind ihre Regimenter getarnt (erst auf 15 Schritt zu sehen) und erholen sich (2 % LP alle 2 s). <b>Moorfieber:</b> Nahkampftreffer der Moorbrut machen krank – Angriff −1, bis −2; alle 8 s springt das Fieber auf ein Nachbarregiment derselben Seite über (bis 8 Schritt). Der Seuchenpriester steckt doppelt an. <b>Masse:</b> +1 bei Mutproben je eigenem Regiment im Umkreis von 15 (höchstens +3), dafür Standhaftigkeit −2. In Wüste und Aschenland trocknet die Brut aus (−10 % LP zu Beginn). Der Krötenthron und die Moorhydra (Stufe 3) brauchen beim Kombinieren einen Tiefe-Stein. <i>In der Schlacht:</i> die Linie wartet hinter dem Morast, bis der Feind hineinwatet, Horden umfassen gebundene Feinde, verwundete Ratten erholen sich im Moor und kommen zurück.'
+      '<b>Moorbrut:</b> Vor der Schlacht wird ein Streifen vor dem eigenen Heer zu Morast (Sumpf). Sumpf und Wasser bremsen die Moorbrut nicht; darin sind ihre Regimenter getarnt (erst auf 15 Schritt zu sehen) und erholen sich (2 % LP alle 2 s). <b>Moorfieber:</b> Nahkampftreffer der Moorbrut machen krank – Angriff −1, bis −2; alle 8 s springt das Fieber auf ein Nachbarregiment derselben Seite über (bis 8 Schritt). Der Seuchenpriester steckt doppelt an. <b>Masse:</b> +1 bei Mutproben je eigenem Regiment im Umkreis von 15 (höchstens +3), dafür Standhaftigkeit −2. In Wüste und Aschenland trocknet die Brut aus (−10 % LP zu Beginn). Der Krötenthron und die Moorhydra (Stufe 3) brauchen beim Kombinieren einen Erde-Stein. <i>In der Schlacht:</i> die Linie wartet hinter dem Morast, bis der Feind hineinwatet, Horden umfassen gebundene Feinde, verwundete Ratten erholen sich im Moor und kommen zurück.'
   });
 
   /* ── Zeichnungen ── */
@@ -17992,6 +18000,8 @@ function flow(cls, g) {
     f = new Float32Array(N).fill(1e9),
     P = passArr(cls),
     W = wetArr(),
+    /* Abstand vom Rand: nahe an Ufer und Hindernis teurer (21-bewegung.js) */
+    EC = bewEdgeCost(cls),
     B = [];
   f[g] = 0;
   B[0] = [g];
@@ -18011,7 +18021,7 @@ function flow(cls, g) {
           const j = r * NX + c;
           if (!P[j]) continue;
           if (dx && dy && (!P[y * NX + c] || !P[r * NX + x])) continue;
-          const nd = d + Math.round((10 + W[j]) * (dx && dy ? 1.4 : 1));
+          const nd = d + Math.round((10 + W[j] + (EC ? EC[j] : 0)) * (dx && dy ? 1.4 : 1));
           if (nd >= f[j]) continue;
           f[j] = nd;
           (B[nd] || (B[nd] = [])).push(j);
@@ -18103,7 +18113,7 @@ function steer(u, tx, ty) {
   };
   for (let k = path.length - 1; k >= 0; k--) {
     const [px, py] = ctr(path[k]);
-    if (clearLine(u.cls, u.x, u.y, px, py) && dryLine(px, py, wmax[k])) {
+    if (bewWideLine(u, px, py) && dryLine(px, py, wmax[k])) {
       pick = path[k];
       break;
     }
@@ -18301,7 +18311,7 @@ function wetPts(u, x, y) {
 }
 /* nach einer Drehung aufrufen (fa ist schon neu): true = Lage in Ordnung (evtl. verschoben), false = zurücknehmen */
 function shoreOk(u, n0, ov0) {
-  if (!SHORE.on) return true;
+  if (!SHORE.on || bewLoose(u)) return true;
   const W = wetPts(u, u.x, u.y);
   if (W.length <= n0) return true;
   let vx = 0,
@@ -18355,6 +18365,8 @@ function quarterOK(u) {
 /* Lohnt eine Wende? Liefert { a, q } (Zielblick, q = 90°-Wende) oder null */
 function drillPick(u, d, mx, still) {
   const k = Math.round(Math.abs(d) / (Math.PI / 2));
+  /* ruhiges Drehen (21-bewegung.js): Wende erst, wenn der Wunsch anhält; 90° im Marsch nur bei weitem Ziel */
+  if (k >= 1 && !bewDrillOK(u, k, Math.sign(d), still)) return null;
   if (k < 1 || (CTX.t - (u.lastRf ?? -9) <= TURN.cd + (10 - (u.dis || 5)) * TURN.cdD)) return null;
   if (k === 1 && (!TURN.q || !still || !quarterOK(u))) return null;
   const rem = Math.abs(Math.abs(d) - k * (Math.PI / 2)),
@@ -18482,7 +18494,7 @@ function friendOv(u) {
   if (!CTX || !CTX.us || UB(u).king) return 0;
   let s = 0;
   for (const o of CTX.us) {
-    if (o === u || o.side !== u.side || o.hp <= 0 || UB(o).king) continue;
+    if (o === u || o.side !== u.side || o.hp <= 0 || UB(o).king || flyPast(u, o)) continue;
     if (Math.abs(o.x - u.x) > o.r + u.r || Math.abs(o.y - u.y) > o.r + u.r) continue;
     const g = sat(u, o).gap;
     if (g < -0.05) s += -g;
@@ -18494,7 +18506,7 @@ function friendOv(u) {
    bleibt frei – breite Regimenter waten am Furtrand, so ist die Furt gedacht. wet0 = nasse Punkte vor dem Schritt. */
 const SHOREMV = { on: true, wetC: 0.05 }; /* on: false = Verhalten bis 0.19 (für Messungen) */
 function shoreStep(u, x, y, wet0) {
-  if (!SHOREMV.on || wet0 == null || !CTX || !CTX.R) return true;
+  if (!SHOREMV.on || wet0 == null || !CTX || !CTX.R || bewLoose(u)) return true;
   if (dR(CTX.R, x, y) > SHOREMV.wetC) return true;
   return wetPts(u, x, y).length <= wet0;
 }
@@ -18539,9 +18551,10 @@ function moveU(u, dx, dy, mult, back) {
     u.hdT = CTX.t;
   }
   /* Front halten (23-lines.js): Fußvolk der Linie bleibt zum Feind ausgerichtet und zieht seitwärts nach */
+  u.gL = L; /* Abstand zum Ziel – für die Wende im Marsch (21-bewegung.js) */
   const lh = back || u.sg ? null : lineFace(u, want);
   const hd = back || u.sg ? want : lh ? lh.fa : u.hd;
-  const al = back ? 0.6 : turnTo(u, hd);
+  const al = back ? 0.6 : turnTo(u, bewSteady(u, hd));
   u.acc = Math.min(1, (u.acc || 0) + DT / (ACCT[u.cls] || 1));
   /* vorwärts: Anteil der Zielrichtung, der in Blickrichtung liegt; Einzelkämpfer drehen sofort */
   const fwd = back || u.sg ? 1 : lh ? lh.k : Math.max(0, Math.cos(hd - u.fa)),
@@ -18610,7 +18623,7 @@ function separate(us) {
       for (let j = i + 1; j < a.length; j++) {
         const p = a[i],
           q = a[j];
-        if (dist(p, q) > p.r + q.r) continue;
+        if (dist(p, q) > p.r + q.r || flyPast(p, q)) continue;
         const S2 = sat(p, q);
         if (S2.gap >= (p.side === q.side ? -0.05 : -0.15)) continue;
         /* eigene Regimenter überlappen nicht: wer marschiert, weicht dem Stehenden aus (sanft, damit niemand festklemmt) */
@@ -19160,25 +19173,34 @@ function hitAttack(u, t, us, B, T, ranged, mult) {
     (CTX && u.rageT > CTX.t ? u.rageV : 0)
   );
 }
-/* Anlauf für einen Sturmangriff in Schritt: Reiterei braucht mehr Weg als Fußvolk mit Ansturm (Florens, 2.12.) */
-const CHGRUN = { cav: 16, other: 8 };
+/* Anlauf für einen Sturmangriff in Schritt: Reiterei braucht mehr Weg als Fußvolk mit Ansturm (Florens, 2.12.).
+   Die Wucht wächst mit dem Anlauf (Florens, 2.12., 20:55): ab chgRun steigend, voll beim full-fachen Weg
+   (Reiterei 16 → 32 Schritt). chgK = 0 … 1 = Anteil des vollen Sturmangriffs; die Staubwolke erst ab show. */
+const CHGRUN = { cav: 16, other: 8, full: 2, show: 0.5 };
 const chgRun = B => (B.cls === 'cav' ? CHGRUN.cav : CHGRUN.other);
+function chgK(u, B) {
+  const r0 = chgRun(B),
+    run = u.run || 0;
+  return run <= r0 ? 0 : Math.min(1, (run - r0) / (r0 * (CHGRUN.full - 1)));
+}
 /* Zuschläge auf den Angriff: Sturmangriff (mit Speeren von vorn), Schlachtruf, Sturm-Strategie, Flanke und Rücken,
    Hinterhalt. Gibt { a, chg } zurück (chg = es war ein Sturmangriff) */
 function hitMods(u, t, us, B, T, ranged, ev, a) {
-  /* Sturmangriff nach Anlauf (chgRun: Reiterei 16, sonst 8 Schritt). Reiterei immer (×1,5, mit Ansturm ×2), sonst nur mit Ansturm.
-     Wucht (Dichte des Angreifers) gegen Dichte des Ziels; im Wald kein Sturmangriff, Lanzenwall hebt ihn auf. */
+  /* Sturmangriff nach Anlauf: ab chgRun (Reiterei 16, sonst 8 Schritt) steigend, voll beim doppelten Weg. Reiterei immer
+     (voll ×1,5, mit Ansturm ×2), sonst nur mit Ansturm. Wucht (Dichte des Angreifers) gegen Dichte des Ziels, Mutprobe
+     erst ab halbem Anlauf-Bonus; im Wald kein Sturmangriff, Lanzenwall hebt ihn auf (Schaden am Angreifer nach Wucht). */
   let chg = 0;
   /* Gelände gegen Sturmangriff: Wald, Geröll (Reiterei), Dorf (gegen Reiterei), Hecke vor dem Ziel */
   const noChg = inForest(u) || (B.cls === 'cav' && (inRubble(u) || inVillage(t))) || nearHedge(t),
     tDen = (t.den || 2) - (inRuin(t) ? 1 : 0);
-  if (!ranged && (u.run || 0) >= chgRun(B) && (B.charge || B.cls === 'cav') && noChg) u.run = 0;
-  if (!ranged && (u.run || 0) >= chgRun(B) && (B.charge || B.cls === 'cav') && !noChg) {
+  const ck = !ranged && (B.charge || B.cls === 'cav') ? chgK(u, B) : 0;
+  if (ck > 0 && noChg) u.run = 0;
+  if (ck > 0 && !noChg) {
     u.run = 0;
     /* Speere wirken nur von vorn: dort heben sie den Sturmangriff auf und treffen die anstürmende Reiterei */
     const pikeFront = T.pike && !t.flee && angD(Math.atan2(u.y - t.y, u.x - t.x), t.fa) <= 1.0;
     if (pikeFront && B.cls === 'cav') {
-      hurt(u, T.pike * 3 * (t.st || 1), us, t);
+      hurt(u, Math.max(1, Math.round(T.pike * 3 * (t.st || 1) * ck)), us, t);
       if (ev) ev.pikes = 1;
     }
     if (!pikeFront) {
@@ -19186,10 +19208,11 @@ function hitMods(u, t, us, B, T, ranged, ev, a) {
       /* ins Karree verpufft der Sturmangriff zur Hälfte */
       if (t.fm === 'square') base = 1 + (base - 1) / 2;
       const f = Math.max(0.5, Math.min(1.6, 1 + 0.15 * ((u.den || 2) - tDen)));
-      a = Math.round(a * base * f);
+      /* Wucht nach Anlauf: kurzer Anlauf wenig, ab dem doppelten Weg voll */
+      a = Math.round(a * (1 + (base - 1) * ck) * (1 + (f - 1) * ck));
       chg = 1;
       if (ev) ev.charge = 1;
-      if ((u.den || 2) > tDen && !t.flee) t.mtq = t.mtq || 'charge';
+      if ((u.den || 2) > tDen && !t.flee && ck >= CHGRUN.show) t.mtq = t.mtq || 'charge';
     }
   }
   if (B.warcry && !ranged && !u.wcU) {
@@ -19642,6 +19665,7 @@ function actStatus(u, us, B, t) {
   if (u.rfT) {
     if (t < u.rfT) {
       u.stl += DT;
+      bewTween(u, t);
       return true;
     }
     rfDone(u);
@@ -19774,7 +19798,7 @@ function actCtx(u, us, ev, B, t) {
       u.acc = u.stl > 1.5 ? 0 : (u.acc || 0) * 0.5;
       if (u.stl > 3) u.run = 0;
     };
-  const inC = B.nomelee || B.king ? [] : foesA.filter(o => gap(o) <= 1.2);
+  const inC = B.nomelee || B.king ? [] : foesA.filter(o => gap(o) <= 1.2 && flyEngage(u, o));
   return { u, us, ev, B, t, foesA, foes, al, intv, ready, rb, gap, E, fire, pickT, pickS, aim, shoot, still, inC };
 }
 
@@ -20003,7 +20027,7 @@ function actRanged(A) {
 function actMelee(A) {
   const { u, us, ev, B, foes, ready, gap, E, fire, pickT, still } = A;
   if (!B.nomelee) {
-    const reach = foes.filter(o => gap(o) <= 1.2);
+    const reach = foes.filter(o => gap(o) <= 1.2 && flyEngage(u, o));
     if (reach.length) {
       /* Regimenter kämpfen nur nach vorn; steht kein Feind mehr vorn, schwenken sie in 3 s um (wehrlos) */
       const fr = o => angD(Math.atan2(o.y - u.y, o.x - u.x), u.fa) <= 1.1,
@@ -20301,7 +20325,9 @@ function actColumn(A, goal, dx, dy) {
             (!clearLine(u.cls, u.x, u.y, goal.x, goal.y) && nearWater(u, 16, CL[u.cls].wd * 0.8)))) ||
         /* blockiert (Freund, Turm, Engstelle): schmal werden und vorbeifließen – auch nahe am Feind,
            solange kein Feind direkt dran ist */
-        ((u.blkT || 0) > CTX.t && !u.pin && !foesA.some(o => gapAB(u, o) <= 8) && !lineKeep(u));
+        ((u.blkT || 0) > CTX.t && !u.pin && !foesA.some(o => gapAB(u, o) <= 8) && !lineKeep(u)) ||
+        /* festgefahren am Hindernis (21-bewegung.js) */
+        (bewColHold(u) && !foesA.some(o => gapAB(u, o) <= 8));
     u.cw = want ? Math.max(0, u.cw || 0) + DT : Math.min(0, u.cw || 0) - DT;
     let col = !!u.col;
     if (!col && u.cw >= 0.5 + (10 - (u.dis || 5)) * 0.15) col = true;
@@ -20309,7 +20335,7 @@ function actColumn(A, goal, dx, dy) {
     if (u.qcol) {
       /* Wende-Kolonne: wird keine Kolonne mehr gebraucht, zurück in die Linie (Umformen im Stand);
          wird eine gebraucht (Wasser, Engstelle), bleibt sie und gilt als Marschkolonne */
-      if (!col) qcolBack(u);
+      if (!col && bewQcolFree(u, foesA)) qcolBack(u);
       else if (u.cw > 0) u.qcol = false;
     } else if (!!u.col !== col) {
       u.col = col;
@@ -20326,17 +20352,21 @@ function actMove(A, goal) {
   let [dx, dy] = steer(u, goal.x, goal.y);
   [dx, dy] = actAvoid(A, dx, dy);
   actColumn(A, goal, dx, dy);
-  if (
+  const ox = u.x,
+    oy = u.y;
+  const mvd =
     moveU(
       u,
       dx,
       dy,
       (u.ord === 'auto' && !cmdOK(u) ? 0.88 : u.task && u.task.k === 'slow' ? 0.6 : 1) * cohesion(u, foesA)
-    )
-  ) {
+    );
+  /* festgefahren am Wasser oder Hindernis? (21-bewegung.js) */
+  bewHang(A, goal, ox, oy);
+  if (mvd) {
     u.stl = 0;
     /* Sturmangriff sichtbar machen: genug Anlauf und ein Feind kurz voraus */
-    if ((B.charge || B.cls === 'cav') && (u.run || 0) >= chgRun(B) && foes.some(o => gap(o) <= 14))
+    if ((B.charge || B.cls === 'cav') && chgK(u, B) >= CHGRUN.show && foes.some(o => gap(o) <= 14))
       u.cgT = t + 0.8;
     if (B.thunder && t >= (u.thc || 0)) {
       const hl = foesA.filter(o => gapAB(o, u) <= 3);
@@ -20727,6 +20757,259 @@ function place(us, side, m) {
       u.pos = { x: +pos.x.toFixed(1), y: +pos.y.toFixed(1) };
       used.push({ x: pos.x, y: pos.y, w: F.w, d: F.d });
     });
+}
+
+/* ── Überflug (Florens, 2.12.2026: „Flieger werden von anderen Einheiten blockiert") ─────────────
+   Ein Flieger in der Luft (nicht im Nahkampf gebunden) zieht über Regimenter am Boden hinweg:
+   - eigene Bodentruppen blockieren ihn nicht und werden nicht von ihm weggeschoben (friendOv, separate),
+   - feindliche Bodentruppen binden ihn nicht, außer es ist seine Beute: Schützen, Geschütze, sein Befehlsziel –
+     oder es gibt keine solchen Feinde mehr, dann greift er an, worauf er trifft (inC, Nahkampf in actMelee),
+   - ein Regiment am Boden wird von einem Flieger, der nur darüber hinwegzieht, nicht gebunden.
+   Gelandet (gebunden) ist ein Flieger ein ganz normales Regiment. Flieger untereinander stoßen weiter zusammen.
+   FLUG.on = false: Verhalten bis 0.19 (für Messungen). */
+const FLUG = { on: true };
+const isFlier = o => o.cls === 'fly';
+/* in der Luft: Flieger, nicht gebunden */
+const inAir = o => FLUG.on && isFlier(o) && !o.pin && o.hp > 0;
+/* Beute eines Fliegers: Schützen, Geschütze, sein Befehlsziel; ohne solche Feinde jeder */
+function flyPrey(u, o) {
+  if (u.task && u.task.tid === o.id) return true;
+  if (isRanged(o.t) || roleOf(o) === 'siege') return true;
+  return !(CTX.us || []).some(e => e.hp > 0 && e.side !== u.side && !isFlier(e) && !UB(e).king && (isRanged(e.t) || roleOf(e) === 'siege'));
+}
+/* zwei Regimenter berühren sich nicht, weil eines darüber hinwegfliegt */
+function flyPast(a, b) {
+  if (!FLUG.on || isFlier(a) === isFlier(b)) return false;
+  return inAir(a) || inAir(b);
+}
+/* Kann u den Feind o im Nahkampf stellen bzw. von ihm gestellt werden? */
+function flyEngage(u, o) {
+  if (!FLUG.on || isFlier(u) === isFlier(o)) return true;
+  if (inAir(u)) return flyPrey(u, o); /* der Flieger stürzt sich nur auf seine Beute */
+  if (inAir(o)) return false; /* über mich hinweg: kein Kampf, bis er landet */
+  return true;
+}
+
+/* Autobattler · Bewegung: ruhiges Drehen, Wasser und andere Hindernisse (Florens, 2.12.2026, claude/bewegung-reiter-wasser.md)
+   Wird aus 21-combat.js (turnTo/drillPick, actStatus, actColumn, actMove, shoreStep, shoreOk) und 20-world.js (flow,
+   steer) aufgerufen. Schalter BEWX.on = 0 → Verhalten bis 0.19.1 (für Messungen mit tools/bewegung.js).
+
+   Drehen – „Flickern, plötzliches mehrfaches Umformen“:
+     • Eine Wende (90°/180° als Drill) im Marsch erst, wenn der Wunsch dazu drehHalt Sekunden anhält – kurze
+       Zielwechsel lösen keine Wende mehr aus.
+     • Die 90°-Wende im Marsch (Block wird Kolonne) nur bei weitem Ziel (qZiel Schritt); bei nahem Ziel wird geschwenkt.
+     • Eine Wende-Kolonne bleibt mindestens qHalt Sekunden stehen, bevor sie zurück in die Linie formt
+       (vorher: Wende → sofort zurück → wieder Wende).
+     • Wende und Umformen im Stand laufen sichtbar ab: der Block dreht sich über die ganze Dauer statt am Ende
+       mit einem Ruck (nicht bei der 90°-Wende zur Kolonne: dort bleibt die Fläche, die Männer drehen sich).
+   Wasser und Hindernisse – „bleiben hängen, Umweg zu spät, Stau an der Furt, Formation zerfällt“:
+     • Wegfindung hält Abstand vom Ufer und anderen unpassierbaren Stellen (Zusatzkosten nahe am Rand), und der
+       angepeilte Wegpunkt muss für die Breite des Blocks frei sein, nicht nur für seine Mitte – Ecken werden nicht
+       mehr abgeschnitten, der Umweg beginnt früher.
+     • Festgefahren (will marschieren, kommt nicht vom Fleck): nach colT s schmal werden (Kolonne), nach looseT s darf
+       der Rand kurz nass werden (Drehen und Gehen am Ufer), nach backT s ein paar Schritte vom Hindernis weg und
+       den Weg neu suchen. */
+const BEWX = {
+  on: 1,
+  drehHalt: 1,
+  qZiel: 30,
+  qHalt: 6,
+  tween: 1,
+  steadyA: 0.35,
+  steadyT: 1.2,
+  /* Abstand vom Rand in der Wegfindung: Zusatzkosten je Zelle (2,5 Schritt) mit 1, 2, 3 Zellen Abstand */
+  clr: [12, 6, 2],
+  colT: 1,
+  colH: 6,
+  looseT: 2,
+  looseD: 1.5,
+  backT: 3.5,
+  backD: 7
+};
+
+/* ── Drehen ───────────────────────────────────────────────────────────────────────────────────── */
+/* Wende im Marsch erlaubt? k = Vierteldrehungen, sg = Richtung. Merkt sich, seit wann der Wunsch besteht. */
+function bewDrillOK(u, k, sg) {
+  if (!BEWX.on) return true;
+  const t = CTX.t,
+    key = k * sg;
+  if (u.dwK !== key || t - (u.dwL ?? -9) > DT * 1.5) u.dwS = t;
+  u.dwK = key;
+  u.dwL = t;
+  if (t - u.dwS < BEWX.drehHalt) return false;
+  /* 90°-Wende zur Kolonne nur bei weitem Ziel (gL: Abstand zum Ziel aus moveU) */
+  if (k === 1 && (u.gL ?? 99) < BEWX.qZiel) return false;
+  return true;
+}
+/* Wende-Kolonne zurück in die Linie erst nach qHalt Sekunden (außer der Feind ist nah) */
+function bewQcolFree(u, foesA) {
+  if (!BEWX.on || !u.qcol) return true;
+  if (CTX.t - (u.lastRf ?? -99) >= BEWX.qHalt + drillT(u)) return true;
+  return foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= 18);
+}
+/* Kein Pendeln im Marsch: dreht das Regiment gerade in die eine Richtung, wird eine kleine Gegendrehung
+   (unter steadyA) innerhalb von steadyT Sekunden ausgesetzt – erst wenn sie anhält oder größer ist, dreht es zurück */
+function bewSteady(u, hd) {
+  if (!BEWX.on || u.sg) return hd;
+  const t = CTX.t,
+    e = Math.atan2(Math.sin(hd - u.fa), Math.cos(hd - u.fa)),
+    sg = Math.abs(e) < 0.02 ? 0 : Math.sign(e);
+  if (sg && u.stS && sg !== u.stS && Math.abs(e) < BEWX.steadyA && t - u.stT < BEWX.steadyT) return u.fa;
+  if (sg) {
+    if (sg !== u.stS) u.stS = sg;
+    u.stT = t;
+  }
+  return hd;
+}
+/* sichtbares Drehen während einer Wende/eines Umformens im Stand (aus actStatus, solange t < rfT) */
+function bewTween(u, t) {
+  if (!BEWX.on || !BEWX.tween || u.rfQ || u.rfL || u.sg || u.rfA == null) return;
+  if (u.twA !== u.rfT) {
+    u.twA = u.rfT;
+    u.twF = u.fa;
+    u.twS = t - DT;
+  }
+  let d = u.rfA - u.twF;
+  d = Math.atan2(Math.sin(d), Math.cos(d));
+  const p = Math.min(1, (t - u.twS) / Math.max(DT, u.rfT - u.twS)),
+    fa0 = u.fa,
+    n0 = wetPts(u, u.x, u.y).length;
+  setFa(u, u.twF + d * p);
+  /* nicht in den Fluss drehen: dann diesen Takt nicht weiter */
+  if (wetPts(u, u.x, u.y).length > n0) setFa(u, fa0);
+}
+
+/* ── Wasser und Hindernisse ───────────────────────────────────────────────────────────────────── */
+/* festgefahren schmal geworden: Kolonne eine Weile halten (aus actColumn) */
+const bewColHold = u => BEWX.on && (u.colH || 0) > CTX.t;
+/* Rand kurz nass erlaubt (festgefahren am Ufer) */
+const bewLoose = u => BEWX.on && CTX && (u.looseT || 0) > CTX.t;
+/* Nach jedem Marschzug (aus actMove): festgefahren? ox/oy = Lage vor dem Zug */
+function bewHang(A, goal, ox, oy) {
+  const { u, foesA } = A;
+  if (!BEWX.on || u.sg || u.cls === 'fly' || UB(u).king) return;
+  const moved = Math.hypot(u.x - ox, u.y - oy),
+    far = Math.hypot(goal.x - u.x, goal.y - u.y) > 3,
+    foeNear = foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= 10);
+  if (!far || foeNear || u.pin || u.rfT || moved >= Math.max(0.15, u.spd * DT * 0.12)) {
+    u.hgT = Math.max(0, (u.hgT || 0) - DT * 2);
+    return;
+  }
+  /* nur Hindernisse aus Gelände (Wasser, Felsen, Mauern) – Stau unter Freunden regelt actMove (u.byp) */
+  const fx = u.x + u.ca * (u.d / 2 + 3),
+    fy = u.y + u.sa * (u.d / 2 + 3);
+  if (!(u.edgeB || nearWater(u, u.r + 3, 0.3) || !canStand(u.cls, fx, fy))) {
+    u.hgT = Math.max(0, (u.hgT || 0) - DT);
+    return;
+  }
+  u.hgT = (u.hgT || 0) + DT;
+  /* 1) schmal werden */
+  if (u.hgT >= BEWX.colT && !u.col && !u.qcol && u.w > 6) {
+    u.col = true;
+    u.colW = 0;
+    u.cw = 2;
+    u.colH = CTX.t + BEWX.colH;
+    updForm(u);
+  }
+  /* 2) Rand darf kurz nass werden */
+  if (u.hgT >= BEWX.looseT && !bewLoose(u)) u.looseT = CTX.t + BEWX.looseD;
+  /* 3) zurück vom Hindernis, Weg neu suchen */
+  if (u.hgT >= BEWX.backT) {
+    u.hgT = 0;
+    u.wp = null;
+    const p = bewBackPt(u, goal);
+    if (p) u.byp = { x: p.x, y: p.y, t: CTX.t + 2 };
+  }
+}
+/* Ausweichpunkt: in der Richtung, in der im Umkreis backD am meisten freier Boden ist (bevorzugt weg vom Hindernis
+   voraus, nicht zurück zum Start) */
+function bewBackPt(u, goal) {
+  const D = BEWX.backD,
+    ga = Math.atan2(goal.y - u.y, goal.x - u.x);
+  let best = null,
+    bs = -1e9;
+  for (let k = 0; k < 16; k++) {
+    const a = (k / 16) * 2 * Math.PI,
+      x = u.x + Math.cos(a) * D,
+      y = u.y + Math.sin(a) * D;
+    if (x <= u.r || x >= GW - u.r || y <= u.r || y >= GH - u.r) continue;
+    if (!clearLine(u.cls, u.x, u.y, x, y)) continue;
+    /* freier Boden um den Punkt (8 Richtungen, halbe Breite) */
+    let fr = 0;
+    for (let q = 0; q < 8; q++) {
+      const b = (q / 8) * 2 * Math.PI,
+        r = Math.max(3, u.w / 2);
+      if (canStand(u.cls, x + Math.cos(b) * r, y + Math.sin(b) * r) && (!RX() || dR(CTX.R, x + Math.cos(b) * r, y + Math.sin(b) * r) <= 0.05)) fr++;
+    }
+    /* nicht in Freunde laufen */
+    const blk = (CTX.us || []).some(o => o !== u && o.side === u.side && o.hp > 0 && Math.hypot(o.x - x, o.y - y) < o.r + 1);
+    const s = fr * 2 + Math.cos(a - ga) * 1.5 - (blk ? 10 : 0) + Math.random() * 0.5;
+    if (s > bs) {
+      bs = s;
+      best = { x, y };
+    }
+  }
+  return best;
+}
+/* Abstand jeder Navigationszelle zum nächsten unpassierbaren Feld (in Zellen, höchstens 4) – für die Wegfindung */
+function bewClr(cls) {
+  const k = 'c' + cls;
+  if (CTX.ff.has(k)) return CTX.ff.get(k);
+  const P = passArr(cls),
+    N = NX * NY,
+    C = new Uint8Array(N).fill(4);
+  let fr = [];
+  for (let i = 0; i < N; i++)
+    if (!P[i]) {
+      C[i] = 0;
+      fr.push(i);
+    }
+  for (let d = 1; d < 4 && fr.length; d++) {
+    const nx = [];
+    for (const i of fr) {
+      const x = i % NX,
+        y = (i - x) / NX;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const c = x + dx,
+            r = y + dy;
+          if (c < 0 || r < 0 || c >= NX || r >= NY) continue;
+          const j = r * NX + c;
+          if (C[j] > d) {
+            C[j] = d;
+            nx.push(j);
+          }
+        }
+    }
+    fr = nx;
+  }
+  CTX.ff.set(k, C);
+  return C;
+}
+/* Zusatzkosten einer Zelle in flow() (20-world.js): nahe am Rand teurer */
+function bewEdgeCost(cls) {
+  if (!BEWX.on || cls === 'fly') return null;
+  const C = bewClr(cls),
+    out = new Uint8Array(C.length);
+  for (let i = 0; i < C.length; i++) out[i] = C[i] >= 1 && C[i] <= 3 ? BEWX.clr[C[i] - 1] : 0;
+  return out;
+}
+/* Gerade Linie für die ganze Breite des Blocks frei? (für steer: Wegpunkt nicht über eine Ecke anpeilen).
+   Seitenlinien im Abstand der halben Breite (höchstens 4 Schritt), nur wenn der Block selbst dort steht. */
+function bewWideLine(u, px, py) {
+  if (!clearLine(u.cls, u.x, u.y, px, py)) return false;
+  if (!BEWX.on || u.sg || u.cls === 'fly') return true;
+  const L = Math.hypot(px - u.x, py - u.y) || 1,
+    h = Math.min(4, (u.col ? Math.min(u.w, u.d) : u.w) / 2),
+    nx = (-(py - u.y) / L) * h,
+    ny = ((px - u.x) / L) * h;
+  for (const s of [1, -1]) {
+    const ax = u.x + nx * s,
+      ay = u.y + ny * s;
+    if (!canStand(u.cls, ax, ay)) continue;
+    if (!clearLine(u.cls, ax, ay, px + nx * s, py + ny * s)) return false;
+  }
+  return true;
 }
 
 /* Autobattler · Befehlsführung: General und Offiziere geben Befehle, sobald neue Feinde sichtbar werden.
@@ -21319,6 +21602,9 @@ function outflank(u, foesA) {
 }
 function cohesion(u, foesA) {
   const k = kindOf(u);
+  /* Reiterei (22-reiter.js): Tempo der Front beim Vorrücken, voll beim Ansturm */
+  const rv = rtTempo(u);
+  if (rv != null) return rv;
   /* Reiterei am Flügel ohne Feindsicht: im Schritt der Front, etwas voraus */
   if (u.wingT > CTX.t) {
     const f = frontY(u.side, CTX.us || []);
@@ -21383,6 +21669,12 @@ function taskGoal(u, foesA) {
     if (hit) return hit;
     u.lurk = true;
     return lurkPt(u, p);
+  }
+  /* Reiterei (22-reiter.js): im Schritt der Front vorrücken, dann Ansturm – Keil frontal, leichte über den Flügel */
+  if ((T.k === 'hunt' || T.k === 'flank' || T.k === 'brk' || T.k === 'wing') && rtStyle(u)) {
+    const rg = rtGoal(u, foesA);
+    if (rg) return rg;
+    return wingPt(u) || g;
   }
   if (T.k === 'flank' && roleOf(u) === 'cav') {
     /* Reiterei wartet, bis das Ziel im Nahkampf gebunden ist – dann in Flanke oder Rücken */
@@ -21483,6 +21775,14 @@ function selfGoal(u, foes, foesA) {
   /* auch ohne Befehl nach Art kämpfen: Jäger hetzen Beute, Reiterei lauert auf gebundene Gegner */
   const r = roleOf(u);
   if (LURK.wing && !foes.length && (isHunter(u) || r === 'cav')) return wingPt(u);
+  if (foes.length && rtStyle(u)) {
+    const rg = rtGoal(u, foesA);
+    if (rg) {
+      u.aT = CTX.t + 0.5;
+      u.aG = null;
+      return rg;
+    }
+  }
   if (foes.length && (isHunter(u) || r === 'cav')) {
     const th = cavThreat(u, foesA);
     if (th) {
@@ -21511,13 +21811,204 @@ function selfGoal(u, foes, foesA) {
   return kindGoal(u, g, foesA);
 }
 const taskName = o =>
-  o.lurk
+  rtName(o) ||
+  (o.lurk
     ? TASKN.lurk
     : o.task && CTX.t >= o.task.at
       ? TASKN[o.task.k]
       : CTX.cmd && !o.inCmd
         ? TASKN.self
-        : '';
+        : '');
+
+/* Autobattler · Reiterei: langsam vorrücken, im richtigen Moment der Ansturm (Florens, 2.12.2026, claude/bewegung-reiter-wasser.md)
+   Gilt für Reiterei im Nahkampf (Rolle Schwere/Leichte Reiterei, Klasse cav), nicht für Jäger mit Hetzjagd und nicht für
+   berittene Schützen (die plänkeln). Aufgerufen aus 22-command.js (taskGoal, selfGoal, cohesion).
+   Drei Arten:
+     Keil   – schwere Reiterei in Keil-Formation: reitet im Schritt der eigenen Front (etwas dahinter) auf den Block
+              gegenüber zu und reitet kurz vor dem Linienkontakt (Abstand keilGo) frontal hinein. Speere und Karree werden
+              als Ziel gemieden, solange es einen anderen Block gibt.
+     Schwer – übrige schwere Reiterei: im Schritt der Front, Ansturm auf die schwächste Stelle, sobald dort gekämpft wird
+              (Ziel gebunden, angeschlagen, Schützen) oder der Abstand klein ist.
+     Leicht – leichte Reiterei: zieht im Schritt der Front hinaus an den Flügel, über das Ende der feindlichen Linie hinaus,
+              und fällt dem Gegner in Flanke oder Rücken, sobald er gebunden ist – oder Schützen und Geschütze dahinter.
+   Phasen: 'vor' (Tempo der Front, rtTempo) → 'sturm' (volles Tempo, bleibt bis zum Kontakt oder sturmT Sekunden).
+   RTX.on = 0 → Verhalten bis 0.19.1 (Lauern) für Messungen. */
+const RTX = {
+  on: 1,
+  keilGo: 24,
+  schwerGo: 22,
+  sturmT: 8,
+  behind: 3,
+  flankOut: 10,
+  flankIn: 16,
+  softR: 55
+};
+const RTN = { vor: 'Rückt mit der Front vor', sturm: 'Ansturm!', fl: 'Sucht eine Gasse', flL: 'Zieht an den Flügel' };
+/* Art der Reiterei; '' = nicht von diesem Modul geführt */
+function rtStyle(u) {
+  if (!RTX.on || u.cls !== 'cav' || isHunter(u) || roleOf(u) !== 'cav') return '';
+  const R = ROLE[u.t];
+  if (R === 'leicht') return 'leicht';
+  return u.fm === 'wedge' ? 'keil' : 'schwer';
+}
+const rtVis = (u, foesA) => foesA.filter(o => o.hp > 0 && !UB(o).king && CTX.V[u.side].has(o.id));
+const rtPikeFront = (o, u) => (UB(o).pike || o.fm === 'square') && !o.flee && angD(Math.atan2(u.y - o.y, u.x - o.x), o.fa) <= 1.1;
+/* Ziel einer Reiter-Art aus den sichtbaren Feinden */
+function rtTarget(u, st, vis) {
+  const melee = vis.filter(o => !o.flee && !isRanged(o.t)),
+    soft = vis.filter(o => isRanged(o.t) || roleOf(o) === 'siege'),
+    noPike = melee.filter(o => !UB(o).pike && o.fm !== 'square'),
+    lat = o => Math.abs(o.x - u.x);
+  if (st === 'keil') {
+    /* der Block gegenüber: seitlicher Versatz zählt doppelt */
+    const L = noPike.length ? noPike : melee.length ? melee : vis;
+    return L.slice().sort((a, b) => lat(a) * 2 + dist(u, a) * 0.5 - (lat(b) * 2 + dist(u, b) * 0.5))[0] || null;
+  }
+  if (st === 'schwer') {
+    const sc = o => dist(u, o) - (o.pin ? 25 : 0) - (1 - o.hp / o.max) * 30 - (isRanged(o.t) ? 20 : 0) + (UB(o).pike ? 60 : 0);
+    return vis.filter(o => !o.flee).sort((a, b) => sc(a) - sc(b))[0] || vis[0] || null;
+  }
+  /* leicht: Schützen und Geschütze in Reichweite zuerst, sonst das Ende der feindlichen Linie auf der eigenen Seite */
+  const s = soft.filter(o => dist(u, o) <= RTX.softR).sort((a, b) => dist(u, a) - dist(u, b))[0];
+  if (s) return s;
+  if (!melee.length) return vis[0] || null;
+  const sd = rtSide(u, melee);
+  return melee.reduce((a, o) => (sd < 0 ? (o.x - o.r < a.x - a.r ? o : a) : o.x + o.r > a.x + a.r ? o : a));
+}
+/* Flügel der leichten Reiterei: einmal gewählt (die Seite, auf der sie steht), bleibt er */
+function rtSide(u, melee) {
+  if (u.rtSd) return u.rtSd;
+  const cx = melee.length ? melee.reduce((a, o) => a + o.x, 0) / melee.length : GW / 2;
+  return (u.rtSd = u.x < cx ? -1 : 1);
+}
+/* Eigene Blöcke zwischen Regiment (Spalte x) und Ziel g? */
+function rtBlocked(u, x, g) {
+  const lo = Math.min(u.y, g.y),
+    hi = Math.max(u.y, g.y);
+  return (CTX.us || []).some(
+    o =>
+      o !== u && o.side === u.side && o.hp > 0 && o.cls !== 'fly' &&
+      o.y > lo + 1 && o.y < hi - 1 && Math.abs(o.x - x) < (o.w + u.w) / 2 + 1.5 && gapAB(o, g) > 0.5
+  );
+}
+/* Freie Gasse: die nächste Spalte (seitlich), in der kein eigener Block zwischen Regiment und Ziel steht */
+function rtLane(u, g) {
+  const x0 = u.x + Math.max(-6, Math.min(6, g.x - u.x));
+  if (!rtBlocked(u, x0, g)) return x0;
+  for (let d = 3; d <= 45; d += 3)
+    for (const s of [Math.sign(g.x - u.x) || 1, -(Math.sign(g.x - u.x) || 1)]) {
+      const x = u.x + s * d;
+      if (x < u.w / 2 + 2 || x > GW - u.w / 2 - 2) continue;
+      if (!rtBlocked(u, x, g)) return x;
+    }
+  return x0;
+}
+/* Ist jetzt der Moment für den Ansturm? */
+function rtGoNow(u, st, g) {
+  const gp = gapAB(u, g);
+  /* nie durch die eigene Linie anreiten */
+  if (st !== 'leicht' && rtBlocked(u, u.x, g)) return false;
+  if (g.flee || g.pin) return true;
+  if (st === 'keil') {
+    if (rtPikeFront(g, u) && !g.pin) return false;
+    return gp <= RTX.keilGo;
+  }
+  if (st === 'schwer') {
+    if (rtPikeFront(g, u)) return false;
+    return gp <= RTX.schwerGo || ripe(g, CTX.us || []);
+  }
+  /* leicht: Schützen/Geschütze sofort; Blöcke erst, wenn die Reiterei seitlich steht und das Ziel gebunden ist
+     (siehe oben: pin) oder es schon wankt */
+  return isRanged(g.t) || roleOf(g) === 'siege' || g.hp / g.max < 0.6;
+}
+/* Ziel (Punkt oder Einheit) für ein Reiter-Regiment; null = nicht von diesem Modul geführt */
+function rtGoal(u, foesA) {
+  const st = rtStyle(u);
+  if (!st) return null;
+  u.lurk = false;
+  const vis = rtVis(u, foesA);
+  if (!vis.length) {
+    u.rtP = null;
+    return null; /* ohne Feindsicht: am Flügel mit der Front (wingPt) */
+  }
+  /* nahe Bedrohung: Speere meiden, alles andere angreifen */
+  const th = cavThreat(u, foesA);
+  if (th) {
+    u.rtP = 'sturm';
+    return th;
+  }
+  /* laufender Ansturm: dabei bleiben */
+  if (u.rtP === 'sturm' && CTX.t < (u.rtT || 0)) {
+    const g = foesA.find(o => o.id === u.rtG && o.hp > 0);
+    if (g && !(rtPikeFront(g, u) && !g.pin && st !== 'keil')) return rtApproach(u, st, g);
+  }
+  let g = foesA.find(o => o.id === u.rtG && o.hp > 0 && CTX.V[u.side].has(o.id));
+  if (!g || CTX.t >= (u.rtW || 0)) {
+    g = rtTarget(u, st, vis);
+    u.rtW = CTX.t + 2;
+  }
+  if (!g) return null;
+  u.rtG = g.id;
+  if (rtGoNow(u, st, g)) {
+    u.rtP = 'sturm';
+    u.rtT = CTX.t + RTX.sturmT;
+    return rtApproach(u, st, g);
+  }
+  u.rtP = 'vor';
+  return rtAdvance(u, st, g, vis);
+}
+/* Ansturm: Keil und schwere Reiterei geradewegs hinein; leichte Reiterei über einen Punkt seitlich des Ziels */
+function rtApproach(u, st, g) {
+  if (st !== 'leicht' || g.fa == null || roleOf(g) === 'siege') return g;
+  const an = angD(Math.atan2(u.y - g.y, u.x - g.x), g.fa);
+  if (an > 1.4 || gapAB(u, g) <= 4) return g;
+  const nx = -Math.sin(g.fa),
+    ny = Math.cos(g.fa),
+    sd = Math.sign((u.x - g.x) * nx + (u.y - g.y) * ny) || u.rtSd || 1,
+    bx = -Math.cos(g.fa),
+    by = -Math.sin(g.fa),
+    k = RTX.flankIn;
+  return {
+    x: Math.max(4, Math.min(GW - 4, g.x + nx * sd * k + bx * 4)),
+    y: Math.max(4, Math.min(GH - 4, g.y + ny * sd * k + by * 4))
+  };
+}
+/* Vorrücken: im Schritt der Front (Tempo regelt rtTempo); Keil/schwer auf das Ziel ausgerichtet, leicht hinaus an den Flügel */
+function rtAdvance(u, st, g, vis) {
+  const us = CTX.us || [],
+    f = frontY(u.side, us),
+    fwd = u.side ? 1 : -1,
+    /* Ziel-Höhe: mit der Front, höchstens bis kurz vor den Gegner */
+    yF = f == null ? g.y - fwd * (RTX.keilGo - 2) : f + fwd * 14,
+    yC = u.side ? Math.min(yF, g.y - (RTX.keilGo - 4)) : Math.max(yF, g.y + (RTX.keilGo - 4));
+  if (st !== 'leicht') {
+    /* auf das Ziel einschwenken, durch eine freie Gasse zwischen den eigenen Blöcken (nicht hinter ihnen her) */
+    const x = rtLane(u, g);
+    u.rtFl = Math.abs(x - u.x) > 6;
+    return { x: Math.max(4, Math.min(GW - 4, x)), y: Math.max(4, Math.min(GH - 4, u.rtFl ? u.y + (yC - u.y) * 0.3 : yC)) };
+  }
+  const melee = vis.filter(o => !o.flee && !isRanged(o.t)),
+    sd = rtSide(u, melee),
+    end = melee.length ? melee.reduce((a, o) => (sd < 0 ? (o.x - o.r < a.x - a.r ? o : a) : o.x + o.r > a.x + a.r ? o : a)) : g,
+    fx = Math.max(u.r + 1, Math.min(GW - u.r - 1, end.x + sd * (end.r + u.r + RTX.flankOut))),
+    /* außen herum: erst seitlich hinaus über das Ende der feindlichen Linie, dann bis auf ihre Höhe */
+    beyond = sd < 0 ? u.x <= Math.min(fx + 4, end.x - end.w * 0.5) : u.x >= Math.max(fx - 4, end.x + end.w * 0.5),
+    y = beyond ? end.y + fwd * 2 : yC;
+  u.rtFl = !beyond;
+  return arrive(u, { x: fx, y: Math.max(4, Math.min(GH - 4, y)) }, 3);
+}
+/* Tempo-Faktor (aus cohesion): beim Vorrücken im Schritt der Front, beim Ansturm voll; null = cohesion entscheidet */
+function rtTempo(u) {
+  if (!rtStyle(u) || !u.rtP) return null;
+  if (u.rtP === 'sturm') return 1;
+  if (u.rtFl) return 1; /* auf dem Weg an den Flügel: zügig */
+  const f = frontY(u.side, CTX.us || []);
+  if (f == null) return 0.7;
+  /* Abstand zur Front: hinter ihr (behind) bleiben, sonst bremsen; zu weit zurück: aufholen */
+  const ahead = (u.side ? u.y - f : f - u.y) + RTX.behind;
+  return ahead > 3 ? 0.25 : ahead > 0 ? 0.5 : ahead > -8 ? 0.75 : 1;
+}
+const rtName = u => (rtStyle(u) && u.rtP ? (u.rtP === 'vor' && u.rtFl ? RTN[rtStyle(u) === 'leicht' ? 'flL' : 'fl'] : RTN[u.rtP]) : '');
 
 /* Autobattler · Schlachtlinien und Befehlskette (0.17)
    1. Bahnen halten (LANE): Fußvolk der Linie marschiert geradeaus in seiner Spur aus der Aufstellung und schwenkt
@@ -31023,10 +31514,10 @@ function drawLayer(list) {
         bk.innerHTML = modelsSVG(o);
       }
       const bi = el.querySelector('.bi');
-      bi.style.width = Math.min(300, (7 / o.w) * 100) + '%';
-      /* Feldzeichen bleibt aufrecht; der Fahnenstock steht in der Mitte des Regiments */
-      /* --camk (37-gfx-cam): beim Zoomen bleibt das Feldzeichen bildschirmgroß */
-      bi.style.transform = `translate(-50%,-50%) rotate(${-deg}deg) scale(var(--camk,1)) translate(30%,-34%)`;
+      bi.style.width = (FZ.w(o) / o.w) * 100 + '%';
+      /* Feldzeichen bleibt aufrecht und steht über dem Regiment (Florens, 2.12.: die Figuren sollen frei bleiben);
+         --camk (37-gfx-cam): beim Zoomen bleibt das Feldzeichen bildschirmgroß */
+      bi.style.transform = FZ.tf(o, deg);
       const tc = el.querySelector('.tc'),
         tn = '' + (o.n || '');
       if (tc.textContent !== tn) tc.textContent = tn;
@@ -31142,10 +31633,13 @@ function pulse(el, c) {
   el.classList.add(c);
   setTimeout(() => el.classList.remove(c), 520);
 }
+/* Zahlen im Kampftext ganz anzeigen: Schaden und Heilung sind teils Bruchzahlen (Prozent-Heilung, Volksregeln) –
+   gerundet wird nur die Anzeige, die Rechnung der Schlacht bleibt gleich. Kleine Werte zeigen mindestens 1. */
+const numTxt = txt => String(txt).replace(/\d+\.\d+/g, m => String(Math.max(1, Math.round(+m))));
 function num(x, y, txt, c) {
   const n = document.createElement('div');
   n.className = 'num ' + (c || '');
-  n.textContent = txt;
+  n.textContent = numTxt(txt);
   n.style.left = (x * 100) / GW + '%';
   n.style.top = (y * 100) / GH - 4 + '%';
   layer.appendChild(n);
@@ -32571,6 +33065,26 @@ function frameR(fr) {
   if (batR.k !== k) batR = { k, R: bake(S.bmap, S.wx === 'frost', S.bmods.slice(0, fr.mi)) };
   return batR.R;
 }
+/* Feldzeichen über dem Regiment: Breite in Schritt; Abstand = halbe Höhe des gedrehten Regiments auf dem Bildschirm.
+   Fahnenstock über der Mitte (x 30 %), Fuß samt Zahl und Lebensbalken (gap px) über der Oberkante.
+   Oben am Rand des Feldes kein Platz: dann unter das Regiment. */
+const FZ = {
+  bw: 5.5,
+  gap: 20,
+  w: o => Math.min(3 * o.w, FZ.bw),
+  half: (o, deg) => {
+    const a = (deg * Math.PI) / 180;
+    return Math.abs((o.w / 2) * Math.sin(a)) + Math.abs((o.d / 2) * Math.cos(a));
+  },
+  tf(o, deg) {
+    const w = FZ.w(o),
+      h = w * 1.4,
+      hy = FZ.half(o, deg) + 0.4,
+      up = o.y - hy - h - 2 > 0,
+      dy = ((up ? -hy : hy) / h) * 100;
+    return `translate(-50%,-50%) rotate(${-deg}deg) translate(0,${dy.toFixed(1)}%) scale(var(--camk,1)) translate(30%,${up ? `calc(-50% - ${FZ.gap}px)` : '50%'})`;
+  }
+};
 const hitU = (u, x, y) => {
   const F = uForm(u),
     pad = isSingle(u.t) ? 0.6 : 0.3;
@@ -33019,7 +33533,30 @@ function taPick(L, r) {
 /* Wälder: Unterholz und Totholz am Boden, Büsche am Waldrand, dann Bäume von oben nach unten (Kronen überdecken
    sich richtig). Am Rand kleinere Bäume, innen große. */
 /* Totholz (Welkender Hain): kahle, graue Bäume statt der Bäume des Bioms */
-const TA_DEAD = { k: 'tot', w: 1, c: ['#5a5148', '#4a433c', '#6a6054'] };
+const TA_DEAD = { k: 'tot', w: 1, c: ['#8c8270', '#7a7162', '#a09482'] };
+/* Boden unter Totholz: dunkler Grund mit fahlgrünem Leuchten (Florens, 2.12.: „der Fleck sollte grün leuchten") */
+const TA_GLOW = { base: 'rgba(40,46,34,.30)', glow: 'rgba(90,255,70,.03)', r: 2.2 };
+function paintDeadGround(g, R, PX, glow) {
+  if (!R.dead) return;
+  const C = [];
+  for (let y = 0; y < GH; y++)
+    for (let x = 0; x < GW; x++)
+      if (R.dead[ci(x, y)] && R.ter[ci(x, y)] === TC.forest && !paintOut(x + 0.5, y + 0.5)) C.push([x + 0.5, y + 0.5]);
+  if (!C.length) return;
+  const dot = (r, fs) => {
+    g.fillStyle = fs;
+    for (const [x, y] of C) {
+      g.beginPath();
+      g.arc(x * PX, y * PX, r * PX, 0, 7);
+      g.fill();
+    }
+  };
+  if (!glow) return dot(0.85, TA_GLOW.base);
+  const op = g.globalCompositeOperation;
+  g.globalCompositeOperation = 'lighter';
+  dot(TA_GLOW.r, TA_GLOW.glow);
+  g.globalCompositeOperation = op;
+}
 function paintTrees(g, R, PX) {
   const J = (a, b, s = 0) => hsh(((a + s * 13.7) * 9) | 0, ((b - s * 7.3) * 11) | 0),
     isF = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH && R.ter[ci(x, y)] === TC.forest && R.dep[ci(x, y)] <= 0.15,
@@ -33035,6 +33572,7 @@ function paintTrees(g, R, PX) {
     }
     return n / 8;
   };
+  paintDeadGround(g, R, PX);
   /* Boden: Farnwedel, Totholz, bemooste Steine */
   for (let y = 0.6; y < GH; y += 1.3)
     for (let x = 0.6; x < GW; x += 1.3) {
@@ -33118,6 +33656,8 @@ function paintTrees(g, R, PX) {
     g.fill();
   }
   for (const t of T) taTree(g, t, PX, snowy);
+  /* grünes Leuchten über dem Totholz, nach den Kronen */
+  paintDeadGround(g, R, PX, true);
 }
 
 function taTree(g, t, PX, snowy) {
@@ -35126,7 +35666,7 @@ function abilList(B) {
   if (B.shade && !B.cre) r.push('Schattenleib: Gegner sehen es erst auf 15 Schritt');
   if (B.snipe) r.push('Scharfschützen: zielen zuerst auf Charaktere und Einzelkämpfer');
   if (B.cls === 'cav')
-    r.push('Reiterei: Sturmangriff nach 16 Schritt Anlauf (×1,5), im Wald −30 % Angriff und kein Sturmangriff');
+    r.push('Reiterei: Sturmangriff ab 16 Schritt Anlauf, voll ab 32 (×1,5), im Wald −30 % Angriff und kein Sturmangriff');
   /* Fähigkeiten der neuen Völker (19-volk-*.js) */
   if (typeof VABIL !== 'undefined') for (const k in VABIL) if (B[k]) r.push(VABIL[k][0] + ': ' + VABIL[k][1]);
   if (B.needEl && RES[B.needEl]) r.push(`Seltener Stein: braucht beim Kombinieren einen ${RES[B.needEl].n}-Stein aus dem Lager`);
@@ -35979,12 +36519,14 @@ function buildOpts(B, prs) {
       ...op
     ];
     /* Gegenstände anlegen: nur im Reiter „Ausrüsten“ (gearPanel) */
+    /* Stufe 3 der neuen Völker braucht einen Element-Stein (19-volk.js): nennen, ohne ihn gesperrt */
+    const pkNeed = p => p.k === 'c' && U[p.res].needEl && RES[U[p.res].needEl];
     prs.forEach(p => {
       const key = p.k + p.res + p.s + p.a.t + p.c.t;
       if (seen.has(key)) return;
       seen.add(key);
       op.push(
-        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}">${oiT(p.res)}<span>${p.k === 'c' && MP.has(p.res) ? '🔖 ' : ''}${p.k === 'm' ? 'Verschmelzen' : 'Kombinieren'}: ${U[p.res].n} ${'★'.repeat(p.s)}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n} + ${U[p.c.t].n}</em>` : typeof mergeIn === 'function' ? mergeIn(p.a, p.c) : ''}<em class="pv">→ ${p.k === 'm' ? prevMerge(isRareU(p.c.t) ? p.c : p.a) : prevComb(p.a, p.c, p.res)}</em></span></button>`
+        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>${p.k === 'c' && MP.has(p.res) ? '🔖 ' : ''}${p.k === 'm' ? 'Verschmelzen' : 'Kombinieren'}: ${U[p.res].n} ${'★'.repeat(p.s)}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n} + ${U[p.c.t].n}${pkNeed(p) ? ` + ${RES[U[p.res].needEl].n}-Stein${volkNeedOk(p.res, S.stash) ? '' : ' (fehlt im Lager)'}` : ''}</em>` : typeof mergeIn === 'function' ? mergeIn(p.a, p.c) : ''}<em class="pv">→ ${p.k === 'm' ? prevMerge(isRareU(p.c.t) ? p.c : p.a) : prevComb(p.a, p.c, p.res)}</em></span></button>`
       );
     });
   }
@@ -37335,21 +37877,23 @@ function rulesHTML() {
       'Schlacht',
       ul([
         `<b>Ablauf:</b> Echtzeit, höchstens 300 s (oder bis 25 s lang niemand mehr Schaden nimmt). Die Schlacht endet, wenn ein Lager fällt, eine Armee gebrochen oder vernichtet ist; sonst entscheidet die verbliebene Kampfkraft. Unentschieden gibt es nicht: Bei Gleichstand zählt der angerichtete Schaden, dann die Moral. Ohne eigene Einheiten ergibt sich das Lager.`,
-        `<b>Bewegung:</b> Regimenter laufen auf den nächsten Feind zu, den ihre Seite sieht; das feindliche Lager kennen sie erst, wenn jemand es gesehen hat (sonst rücken sie vor). Zu tiefes Wasser umgehen sie über Furten; im Wasser und auf Umwegen ziehen sie sich zur Marschkolonne zusammen.`,
+        `<b>Bewegung:</b> Regimenter laufen auf den nächsten Feind zu, den ihre Seite sieht; das feindliche Lager kennen sie erst, wenn jemand es gesehen hat (sonst rücken sie vor). Zu tiefes Wasser umgehen sie über Furten; im Wasser und auf Umwegen ziehen sie sich zur Marschkolonne zusammen. Auf dem Weg halten sie Abstand vom Ufer und von Hindernissen und planen den Umweg für die ganze Breite des Blocks. Kommt ein Regiment am Wasser oder an einem Hindernis nicht weiter, wird es schmal (Kolonne), nach 2 s darf sein Rand kurz nass werden, nach ${BEWX.backT} s weicht es ein paar Schritte zurück und sucht einen neuen Weg.`,
         `<b>Schlachtlinie:</b> Fußvolk der Linie (auch Schildwall und Speere) marschiert geradeaus in seiner Spur aus der Aufstellung und schwenkt erst ${LANE.near} Schritt vor dem Feind auf sein Ziel ein. Dann greift es den Gegner auf seiner Höhe an – Block auf Block. Wer vorn liegt, wartet; wer zurückliegt, holt auf. Flankenbefehle gehen vor. <b>Front halten:</b> Liegt das Ziel schräg vorn, schwenkt der Block nicht, sondern rückt ausgerichtet vor und zieht seitwärts nach; steht er, richtet er sich wieder zum Feind aus. Ragt ein Regiment über den Flügel des Gegners hinaus, umfasst es erst, wenn der äußere Gegner im Nahkampf gebunden ist. <b>Gemeinsamer Vormarsch:</b> Marschiert die Hälfte der Linie, gehen auch Regimenter mit Haltebefehl mit (nicht bei Fester Stellung und Schiefer Schlachtordnung). Die KI stellt immer als Schlachtreihe auf: Fußvolk vorn, Reiterei an den Flügeln, Schützen dahinter.`,
-        `<b>Drehen:</b> Ein Regiment schwenkt um seine vordere Ecke; die äußere Ecke läuft dabei je nach <b>Disziplin</b> (1–10) mit 22 bis 80 % des Höchsttempos – undisziplinierte Blöcke schwenken sehr träge. Auf der Stelle dreht es noch langsamer. Eine Wende um 90° oder 180° geht schneller (1–2,5 s, je nach Disziplin): Bei 180° bleibt die Front, bei 90° wird die Flanke zur Front und das Regiment steht als schmale, tiefe Kolonne. Zurück in die Linie formt es im Stand um (etwa 2–6 s), sobald ein Feind näher als ${TURN.near} Schritt ist oder keine Kolonne mehr gebraucht wird. Eine 90°-Wende macht nur ein stehendes Regiment, im Marsch schwenkt es; nahe am Feind gibt es sie nur im Nahkampf. Reiterei, Tiere und Flieger wenden und formen viermal so schnell um.`,
+        `<b>Drehen:</b> Ein Regiment schwenkt um seine vordere Ecke; die äußere Ecke läuft dabei je nach <b>Disziplin</b> (1–10) mit 22 bis 80 % des Höchsttempos – undisziplinierte Blöcke schwenken sehr träge. Auf der Stelle dreht es noch langsamer. Eine Wende um 90° oder 180° geht schneller (1–2,5 s, je nach Disziplin): Bei 180° bleibt die Front, bei 90° wird die Flanke zur Front und das Regiment steht als schmale, tiefe Kolonne. Zurück in die Linie formt es im Stand um (etwa 2–6 s), sobald ein Feind näher als ${TURN.near} Schritt ist oder keine Kolonne mehr gebraucht wird. Eine 90°-Wende macht nur ein stehendes Regiment, im Marsch schwenkt es; nahe am Feind gibt es sie nur im Nahkampf. Gewendet wird erst, wenn die neue Richtung ${BEWX.drehHalt} s lang gefragt ist, und eine 90°-Wende nur bei einem Ziel weiter als ${BEWX.qZiel} Schritt; eine Kolonne aus einer Wende bleibt mindestens ${BEWX.qHalt} s stehen, bevor sie zurück in die Linie formt. Beim Wenden um 180° dreht sich der Block sichtbar über die ganze Zeit. Reiterei, Tiere und Flieger wenden und formen viermal so schnell um.`,
         `<b>Sicht:</b> ein Kegel nach vorn (90°) mit der Sichtweite des Regiments, dazu 8 Schritt rundum; das Lager sieht rundum. Artillerie sieht mindestens so weit, wie sie schießt. Wald verbirgt (Schattenläufer bis auf 3 Schritt), Dunkelheit verbirgt bis auf 15 Schritt, Hügel verdecken, was dahinter liegt, und erhöhen die eigene Sicht.`,
         `<b>Munition:</b> Bogen und Armbrust 28 Schuss, Büchsen, Kanonen und Plänkler 20, Geschütze 18 je Schlacht (Salven zählen als ein Schuss). Danach kämpfen Schützen im Nahkampf; reine Fernkämpfer ziehen sich zum Lager zurück. Wer nur im Anmarsch feuert, hat ${APF.am} Schuss.`,
         `<b>Rollen:</b> Jede Einheit hat eine feste Rolle (steht oben auf der Einheitenkarte) – nach ihrem Namen, nicht nach den Einheiten, aus denen sie entstanden ist. ${Object.values(RL).map(r => `<i>${r.n}</i> ${r.d}`).join('; ')}. <b>Feuer im Anmarsch:</b> Reiterei, Linie, Horden und Flieger mit Fernwaffe schießen, ohne anzuhalten, und kämpfen dann im Nahkampf; ein Karree schießt aus der Stellung und weicht nicht. <b>Heilung nebenbei:</b> Kämpfer mit Heilung heilen alle ${HEALSIDE.t} s einen Verbündeten, ohne einen Schlag auszulassen.`,
         `<b>Befehle:</b> Sobald neue Feinde sichtbar werden, verteilt der General Aufgaben nach Rolle: Linie bindet die feindliche Linie, Speere stellen sich der Reiterei, Reiterei jagt Schützen und Gerät oder greift in die Flanke (nie frontal in Speere), Schützen halten Feuerstellung, Gerät bleibt zurück, Plänkler gehen auf feindliche Schützen. Höchstens zwei Regimenter auf dasselbe Ziel. Befehle erreichen nur Regimenter im Befehlsradius: General 30, Held 20, Unteroffizier 15 Schritt (+5 je Stufe); ein Regiment mit eigenem Charakter ist immer in Befehlsweite. Ein General ohne Regiment führt vom Lager aus.`,
         `<b>Bewegliche Truppen</b> (Reiterei, Tiere, Flieger) formieren in einem Viertel der Zeit um und haben +2 Standhaftigkeit.`,
-        `<b>Reiterei und Jäger</b> lauern am Flügel, bis ein Gegner gebunden, angeschlagen oder allein ist – aber nicht endlos: Nach 8 s greifen sie Schützen und Geschütze an, nach 25 s auch frische Blöcke, unter Beschuss sofort.`,
+        `<b>Überflug:</b> Flieger ziehen über Regimenter am Boden hinweg – eigene und feindliche halten sie nicht auf. Sie stürzen sich auf Schützen, Geschütze und ihr Befehlsziel; gibt es davon keine mehr, greifen sie an, worauf sie treffen. Ein Regiment, über das ein Flieger nur hinwegzieht, wird nicht gebunden. Gelandet (im Nahkampf) ist ein Flieger ein Regiment wie jedes andere; Flieger untereinander weichen sich aus.`,
+        `<b>Reiterei</b> rückt im Schritt der eigenen Front vor (knapp dahinter) und reitet erst im richtigen Moment los: <i>Keile</i> (schwere Reiterei in Keil-Formation) suchen eine freie Gasse zwischen den eigenen Blöcken und reiten kurz vor dem Zusammenstoß der Linien (${RTX.keilGo} Schritt) frontal in den Block gegenüber – Speere und Karree meiden sie, solange es ein anderes Ziel gibt. Übrige <i>schwere Reiterei</i> stürmt die schwächste Stelle, sobald dort gekämpft wird oder sie nah genug ist. <i>Leichte Reiterei</i> zieht an den Flügel, über das Ende der feindlichen Linie hinaus, und fällt Schützen und Geschützen oder dem gebundenen Flügelmann in Flanke und Rücken. Ein Ansturm wird ${RTX.sturmT} s lang durchgezogen.`,
+        `<b>Jäger</b> (Hetzjagd) lauern am Flügel, bis ein Gegner gebunden, angeschlagen oder allein ist – aber nicht endlos: Nach 8 s greifen sie Schützen und Geschütze an, nach 25 s auch frische Blöcke, unter Beschuss sofort.`,
         `<b>Kein Sieg durch Abwarten:</b> Fällt 22 s lang nirgends ein Schlag – weil Reiterei lauert, Flügel warten oder beide Heere ihre Stellung halten –, rücken alle Regimenter außer den Leibwachen auf den Feind vor.`,
         `<b>Ohne Befehl</b> (kein General oder außer Reichweite) handelt ein Regiment selbst: Es wählt nur alle 2,5 s ein Ziel, meist den nächsten sichtbaren Feind, und marschiert 12 % langsamer. Wie der General die Aufgaben verteilt, bestimmt seine Strategie.`,
         `<b>Eigenständige Taktik:</b> Regimenter warten nicht im Beschuss. Wer von Schützen getroffen wird und keinen Nahkämpfer vor sich hat, stürmt auf die Schützen los – auch Leibwachen und Hügelhalter (nur „Halten“ bleibt stehen). Ist der Gegner im Fernkampf deutlich stärker (×1,3), geben die Leibwachen das Lager frei und die Nahkämpfer suchen gezielt die Schützen.`,
         `<b>Fernkampf:</b> Schützen brauchen eine eigene Sichtlinie (Hügel dazwischen blockieren, außer der Schütze steht oben). Wurfgeschütze schießen im Bogen. Ziele im Wald nehmen halben Schaden. Fernkampf trifft schwächer als Nahkampf (×0,8) und verliert ab halber Reichweite weiter an Wucht – an der Reichweitengrenze bleibt noch 40 % davon.`,
         `<b>Nahkampf bindet:</b> Wer Feindkontakt hat, sitzt fest und kämpft nur nach vorn; Schützen schießen dann nicht mehr. Flanke ×1,5, Rücken ×2. Steht vorn kein Feind mehr, schwenkt das Regiment um und wehrt sich währenddessen nicht; steht der Gegner seitlich oder hinten, geht das als Wende schneller; steht er seitlich, wird dabei die Flanke zur Front.`,
-        `<b>Sturmangriff:</b> Reiterei braucht mindestens 16 Schritt Anlauf, Fußvolk mit Ansturm 8 Schritt. Reiterei schlägt dann mit ×1,5 zu, mit Ansturm ×2. Je Punkt Dichte-Unterschied (Angreifer gegen Ziel) ±15 %. Ein dichterer Angreifer zwingt das Ziel zur Mutprobe. Im Wald kein Sturmangriff, Reiterei dort −30 % Angriff. Speere (Lanzenwall) heben den Sturmangriff nur von vorn auf; anstürmende Reiterei erleidet dabei Schaden (3 × Lanzenwall × Sterne). Von der Seite oder hinten wirken Speere nicht. Anstürmende Regimenter sind auf dem Feld an Staubwolke und Leuchten zu erkennen.`,
+        `<b>Sturmangriff:</b> Reiterei braucht mehr als 16 Schritt Anlauf, Fußvolk mit Ansturm mehr als 8 Schritt. Die Wucht wächst mit dem Anlauf und ist beim doppelten Weg voll (Reiterei ab 32 Schritt): dann ×1,5, mit Ansturm ×2 – nach 24 Schritt also erst die Hälfte des Zuschlags. Je Punkt Dichte-Unterschied (Angreifer gegen Ziel) bis ±15 %. Ein dichterer Angreifer zwingt das Ziel ab halber Wucht zur Mutprobe. Im Wald kein Sturmangriff, Reiterei dort −30 % Angriff. Speere (Lanzenwall) heben den Sturmangriff nur von vorn auf; anstürmende Reiterei erleidet dabei Schaden (3 × Lanzenwall × Sterne). Von der Seite oder hinten wirken Speere nicht. Anstürmende Regimenter sind auf dem Feld an Staubwolke und Leuchten zu erkennen.`,
         `<b>Ausgedünnte Regimenter</b> schlagen schwächer zu (bis 40 %). Initiative bestimmt, wie schnell ein Regiment nachschlägt: bei Initiative 8 alle 1,2 s, je Punkt weniger 0,15 s länger (Initiative 1: 2,25 s), im Sumpf zählt sie 2 weniger.`
       ])
     ) +
