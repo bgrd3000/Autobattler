@@ -31,8 +31,13 @@
     for (const m of deadMods()) d = Math.min(d, Math.max(0, Math.hypot(m.x - o.x, m.y - o.y) - m.r * 0.75));
     return d;
   };
-  const GRQ = { heal: 0.015, away: 20, rad: 20, wither: 0.04, push: 10, hold: 40, lurk: 18, low: 0.35, ret: 12 };
-  const plant = (x, y, r) => addMod({ k: 'T', x, y, r });
+  const GRQ = { cap: 28, heal: 0.015, away: 20, rad: 20, wither: 0.04, push: 10, hold: 40, lurk: 18, low: 0.35, ret: 12 };
+  /* pflanzen – nicht, wo schon Totholz steht, und höchstens GRQ.cap Flecken je Schlacht (jeder Fleck zeichnet das Gelände neu) */
+  const plant = (x, y, r) =>
+    !!RX() &&
+    !(CTX.R.dead && CTX.R.dead[ci(x, y)] && CTX.R.ter[ci(x, y)] === 1) &&
+    CTX.mods.filter(m => m.k === 'T').length < GRQ.cap &&
+    addMod({ k: 'T', x, y, r });
   const grows = () => !!RX() && CTX.R.bio !== 'bluete';
   const gardener = o => o.ch && (o.ch === 'gGG' || (typeof HERO !== 'undefined' && HERO[o.ch] && HERO[o.ch].base === 'gGG'));
 

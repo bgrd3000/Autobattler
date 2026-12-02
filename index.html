@@ -14952,8 +14952,13 @@ const volkOfU = o => {
     for (const m of deadMods()) d = Math.min(d, Math.max(0, Math.hypot(m.x - o.x, m.y - o.y) - m.r * 0.75));
     return d;
   };
-  const GRQ = { heal: 0.015, away: 20, rad: 20, wither: 0.04, push: 10, hold: 40, lurk: 18, low: 0.35, ret: 12 };
-  const plant = (x, y, r) => addMod({ k: 'T', x, y, r });
+  const GRQ = { cap: 28, heal: 0.015, away: 20, rad: 20, wither: 0.04, push: 10, hold: 40, lurk: 18, low: 0.35, ret: 12 };
+  /* pflanzen – nicht, wo schon Totholz steht, und höchstens GRQ.cap Flecken je Schlacht (jeder Fleck zeichnet das Gelände neu) */
+  const plant = (x, y, r) =>
+    !!RX() &&
+    !(CTX.R.dead && CTX.R.dead[ci(x, y)] && CTX.R.ter[ci(x, y)] === 1) &&
+    CTX.mods.filter(m => m.k === 'T').length < GRQ.cap &&
+    addMod({ k: 'T', x, y, r });
   const grows = () => !!RX() && CTX.R.bio !== 'bluete';
   const gardener = o => o.ch && (o.ch === 'gGG' || (typeof HERO !== 'undefined' && HERO[o.ch] && HERO[o.ch].base === 'gGG'));
 
@@ -21740,7 +21745,8 @@ const NMAX = 8,
   cfgFix = c => ({
     ...CFG0,
     ...c,
-    facs: c.facs.filter(f => FAC[f]),
+    /* gespeichert „alle fünf alten Völker“ heißt jetzt: alle Völker, auch die neuen (19-volk-*.js) */
+    facs: (c.facs.length === 5 && ['ba', 'de', 'he', 'or', 'zw'].every(f => c.facs.includes(f)) ? FK.slice() : c.facs).filter(f => FAC[f]),
     seat: Array.isArray(c.seat) ? c.seat.map(f => (FAC[f] ? f : '')) : [],
     army: armyName(c.army),
     nb: 0,
@@ -31181,7 +31187,7 @@ const BIO = {
    der betroffene Ausschnitt neu gerechnet statt der ganzen Karte – das volle Bild kostet auf dem Handy fast eine
    Sekunde und ließ die Schlacht jedes Mal stocken. PAINT.pad = Rand in Schritten um die geänderten Felder (Bäume,
    Schatten, weiche Übergänge); über PAINT.max Flächenanteil lohnt es nicht, dann wird ganz gemalt. */
-const PAINT = { pad: 5, max: 0.6, bk: '', im: null, old: null, box: null, F: ['ter', 'dep', 'hgt', 'ice'] };
+const PAINT = { pad: 5, max: 0.6, bk: '', im: null, old: null, box: null, F: ['ter', 'dep', 'hgt', 'ice', 'dead'] /* dead: Totholz, 19-volk-gr.js */ };
 /* geänderte Felder zwischen altem und neuem Gelände: Rechteck [x0, y0, x1, y1] in Schritten, [] = nichts, null = alles */
 function paintDirty(R) {
   const O = PAINT.old;
@@ -31263,7 +31269,7 @@ function paint(R, key) {
   if (bk && bk !== PAINT.bk && key0 && key0[0] === 'm' && PAINT.mk === key0 && PAINT.bio === R.bio && cv.width === w && cv.height === h && PAINT.im && PAINT.old) PAINT.bk = bk;
   const part = bk && bk === PAINT.bk && cv.width === w && cv.height === h ? paintDirty(R) : null;
   PAINT.bk = bk;
-  PAINT.old = Object.fromEntries(PAINT.F.map(k => [k, R[k].slice()]));
+  PAINT.old = Object.fromEntries(PAINT.F.filter(k => R[k]).map(k => [k, R[k].slice()]));
   PAINT.bio = R.bio;
   PAINT.mk = key[0] === 'm' ? key : '';
   if (part && !part.length) return;

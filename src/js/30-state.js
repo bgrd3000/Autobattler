@@ -70,7 +70,8 @@ const NMAX = 8,
   cfgFix = c => ({
     ...CFG0,
     ...c,
-    facs: c.facs.filter(f => FAC[f]),
+    /* gespeichert „alle fünf alten Völker“ heißt jetzt: alle Völker, auch die neuen (19-volk-*.js) */
+    facs: (c.facs.length === 5 && ['ba', 'de', 'he', 'or', 'zw'].every(f => c.facs.includes(f)) ? FK.slice() : c.facs).filter(f => FAC[f]),
     seat: Array.isArray(c.seat) ? c.seat.map(f => (FAC[f] ? f : '')) : [],
     army: armyName(c.army),
     nb: 0,
