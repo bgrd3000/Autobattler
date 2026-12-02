@@ -51,6 +51,8 @@ const AIMIX = {
   or: { linie: 0.4, fern: 0.2, reiter: 0.3, spezial: 0.1 },
   zw: { linie: 0.4, fern: 0.35, reiter: 0.15, spezial: 0.1 }
 };
+/* neue Völker bringen ihre Mischung selbst mit (19-volk-*.js) */
+for (const f in VOLK) if (VOLK[f].ai) AIMIX[f] = VOLK[f].ai;
 /* wie dringend fehlt eine Rolle? (>0: fehlt, <0: zu viel) – gemessen am geplanten Feldheer */
 function roleNeed(fac, us, c) {
   const mix = AIMIX[facOf(fac)] || AIMIX.ba,
@@ -241,8 +243,8 @@ function aiBuild(ai, r) {
     );
   if (r >= 5)
     pass(
-      (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 2 && Math.random() < Math.min(0.6, 0.07 * r),
-      combine
+      (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 2 && volkNeedOk(comboOf(a, b), ai.stash) && Math.random() < Math.min(0.6, 0.07 * r),
+      (a, b) => (volkNeedPay(comboOf(a, b), ai.stash), combine(a, b))
     );
   const sv = u => {
     const q = stats(u);

@@ -18,6 +18,7 @@ const NEMN = {
   or: ['Grubnak', 'Skagg', 'Ruzgob', 'Moglug'],
   he: ['Ilsarion', 'Faelar', 'Ceredwen', 'Lothrin']
 };
+for (const f in VOLK) if (VOLK[f].nem) NEMN[f] = VOLK[f].nem;
 const NEMB = ['Bluthand', 'Schädelspalter', 'Knochenbrecher', 'Eisenherz', 'Aschenfaust', 'Nachtklinge', 'Witwenmacher', 'der Unbezwungene'];
 
 /* ── Ruhm und Narben ── */

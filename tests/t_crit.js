@@ -6,7 +6,7 @@ const chk = (c, m) => {
   } else console.log('ok', m);
 };
 const CU = Object.keys(CRITU);
-chk(CU.length === 5 && FK.every(f => CU.some(t => U[t].fac === f)), 'je Volk eine Krit-Einheit');
+chk(CU.length === FK.length && FK.every(f => CU.some(t => U[t].fac === f)), 'je Volk eine Krit-Einheit');
 chk(CU.every(t => U[t].crit > 0 && !U[t][CRITU[t].drop]), 'Fähigkeit getauscht: Krit statt der alten');
 chk(U.hDU && U.hDU.crit === U.hSI.crit, 'seltene Duellanten erben Krit von den Silberklingen');
 chk(abilList(U.hSI).some(x => /Krit/.test(x[0]) && /20 %/.test(x[1])), 'Einheitenkarte zeigt Krit');

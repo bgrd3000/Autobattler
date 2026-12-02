@@ -103,6 +103,26 @@ const CPX_ART = {
     '...........obbbb',
     '............oooo'
   ] },
+  /* Ratte (Moorbrut, 19-volk-mb.js): runde Ohren, lange Schnauze, Schnurrhaare */
+  headRat: { sym: 1, y: 3, L: [
+    '.....ooo........',
+    '....oLLLo.......',
+    '...oLzzzLo......',
+    '...oLzzzLo.ooooo',
+    '....oLzLLooSSSSS',
+    '.....oooSSSSSSSS',
+    '......oSSSSSSSSS',
+    '......oSSSSSSSSS',
+    '......oSSoeSSSSS',
+    '......osSSSSSSSS',
+    '.......osSSSSSSS',
+    '........osSSSSSS',
+    '.........osSSSSS',
+    '......www.osSSSS',
+    '...........ozSzr',
+    '............ozwo',
+    '.............ooo'
+  ] },
   /* ── Haar und Bart ── */
   hairLong: { sym: 1, y: 5, L: [
     '..........oooooo',

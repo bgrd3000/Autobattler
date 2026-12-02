@@ -44,7 +44,7 @@ chk(BMAX===Infinity,'Armee unbegrenzt');
 chk(rFall(5,30)>rFall(29,30)&&Math.abs(rFall(30,30)-RBASE*RFMIN)<1e-9,'Fernkampf-Abfall mit Entfernung');
 // Paket 2: Plaketten je Volk, eigenes Lager
 {const hs=Object.keys(FAC).map(f=>tokSVG(Object.keys(U).find(t=>U[t].fac===f&&!U[t].cre&&!U[t].king),0,1,''));
- chk(new Set(hs.map(h=>(h.match(/<path d="([^"]{0,40})/)||[])[1])).size===5,'5 verschiedene Plaketten-Formen');
+ chk(new Set(hs.map(h=>(h.match(/<path d="([^"]{0,40})/)||[])[1])).size===FK.length,FK.length+' verschiedene Plaketten-Formen');
  S.fac='zw';S.opp={fac:'he',col:{}};chk(tokSVG('KNG',0,1,'').includes('camp-zw')&&tokSVG('KNG',1,1,'').includes('camp-he'),'Lager je Volk (eigenes und gegnerisches)');
  chk(Object.keys(U).every(t=>!!baseOf(t)),'jede Einheit hat ein Symbol');
 }

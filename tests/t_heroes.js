@@ -8,7 +8,7 @@ const chk = (c, m) => {
   } else console.log('ok', m);
 };
 const HK = Object.keys(HERO);
-chk(HK.length === 19 && FK.every(f => HK.filter(c => HERO[c].hf === f).length === 3) && HK.filter(c => HERO[c].hf === '*').length === 4, '19 Helden: 3 je Volk + 4 Wanderer');
+chk(HK.length === 3 * FK.length + 4 && FK.every(f => HK.filter(c => HERO[c].hf === f).length === 3) && HK.filter(c => HERO[c].hf === '*').length === 4, HK.length + ' Helden: 3 je Volk + 4 Wanderer');
 chk(FK.every(f => [1, 2, 3].every(r => HK.some(c => HERO[c].hf === f && HERO[c].rk === r))), 'je Volk ein Held je Rang');
 chk(HK.filter(c => HERO[c].base).every(c => CHR[HERO[c].base] && CHR[HERO[c].base].fac === HERO[c].hf && !!CHR[HERO[c].base].gen === !!HERO[c].gen), 'Vorlage gehört zum Volk, General nur aus General');
 chk(HK.every(c => CHR[c] && CHR[c].fac === '*' && CHR[c].hero && RELI[HERO[c].art[0]] && slotOf(HERO[c].art[0]) === 'a' && slotOf('xSW') === 'w'), 'als Charakter und Artefakt angemeldet');

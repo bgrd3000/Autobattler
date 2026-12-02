@@ -2255,7 +2255,8 @@ function simSnap(us, ev) {
         ac: actOf(o),
         tk: UB(o).king ? '' : taskName(o),
         /* Aufgabe als Kürzel fürs Zeichen am Feldzeichen ('' = keine, 'self' = ohne Befehl) */
-        tkk: UB(o).king ? '' : o.task && CTX.t >= o.task.at ? o.task.k : CTX.cmd && CTX.cmd[o.side].had && !o.inCmd ? 'self' : '',
+        /* Volks-KI (24-volk-kampf.js): eigenes Verhalten der neuen Völker als Zeichen am Feldzeichen */
+        tkk: UB(o).king ? '' : o.vk && TASKG['v' + o.vk] ? 'v' + o.vk : o.task && CTX.t >= o.task.at ? o.task.k : CTX.cmd && CTX.cmd[o.side].had && !o.inCmd ? 'self' : '',
         am: o.am0 ? o.am : -1,
         am0: o.am0,
         cg: o.cgT > CTX.t ? 1 : 0,

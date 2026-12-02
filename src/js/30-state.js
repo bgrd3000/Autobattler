@@ -66,7 +66,7 @@ const aiPick = (ai, pk) => {
 const NMAX = 8,
   ARMYMAX = 20,
   LIVESOPT = [1, 3, 5],
-  CFG0 = { n: 5, facs: ['ba', 'de', 'he', 'or', 'zw'], nb: 0, lives: 3, seat: [], army: '' },
+  CFG0 = { n: 5, facs: FK.slice() /* alle Völker, auch die neuen (19-volk-*.js) */, nb: 0, lives: 3, seat: [], army: '' },
   cfgFix = c => ({
     ...CFG0,
     ...c,

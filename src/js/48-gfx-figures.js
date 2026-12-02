@@ -24,6 +24,8 @@ const GF_FAC = {
   he: { sk: '#f0d4b4', hr: '#e6cc84', mt: '#c9ced6', fur: '#efe6d2', wood: '#6a4a2c', horse: '#e4e0d8', plume: '#f2c64c' },
   '': { sk: '#b89a80', hr: '#4a3a2a', mt: '#8a8a8a', fur: '#6a5a44', wood: '#6a4a2c', horse: '#6a5040' }
 };
+/* neue Völker (19-volk-*.js): Farben der Figuren */
+for (const f in VOLK) if (VOLK[f].gfx && VOLK[f].gfx.pal) GF_FAC[f] = VOLK[f].gfx.pal;
 const gfMix = (h, f) => {
   const n = parseInt(h.slice(1, 7), 16),
     c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => Math.round(f <= 1 ? v * f : v + (255 - v) * (f - 1)));
@@ -509,7 +511,10 @@ function gfPaint(g, s, fr) {
     g.scale(1, 0.8);
   }
   g.save();
-  switch (s.b) {
+  /* neue Völker zeichnen eigene Gestalten (Hirsche, Kröten, Krähen, Baumriesen …) selbst (19-volk-*.js) */
+  const VX = typeof VOLK !== 'undefined' && VOLK[s.fc] && VOLK[s.fc].gfx;
+  if (VX && VX.paint && VX.paint(g, r, s, f)) s = { ...s, done: 1 };
+  if (!s.done) switch (s.b) {
     case 'cav':
       if (s.mount === 'chariot') {
         g.scale(GF_BIG.ch, GF_BIG.ch);
@@ -592,7 +597,7 @@ function gfFrames(t, side) {
     fc = u.cre ? '' : u.fac || '',
     sym = String(u.sym || u.icon || ''),
     mount = b === 'cav' ? gfMount(t, u, fc, sym) : b === 'fly' && /pegasus/i.test(u.n || '') ? 'pegasus' : b === 'fly' && /greif|kranich/i.test(u.n || '') ? 'griffin' : '',
-    key = [b, w, fc, side, b === 'beast' || b === 'cata' || b === 'giant' ? t : '', mount].join('|');
+    key = [b, w, fc, side, b === 'beast' || b === 'cata' || b === 'giant' || (typeof VOLK !== 'undefined' && VOLK[fc]) ? t : '', mount].join('|');
   let F = GF.tex.get(key);
   if (F) return F;
   const s = { b, w, fc, side, sym, u: t, mount, heavy: b === 'hvy' || (b === 'cav' && (u.arm || 0) >= 2) },

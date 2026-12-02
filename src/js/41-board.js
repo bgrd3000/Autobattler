@@ -197,11 +197,13 @@ const CAMPO = (() => {
 })();
 function campObjSVG(fac, side) {
   const f = CAMPO[fac] ? fac : 'ba',
-    fl = side ? '#8a2530' : '#efe2c6';
+    fl = side ? '#8a2530' : '#efe2c6',
+    /* Lager der neuen Völker (19-volk-*.js) */
+    body = !CAMPO[fac] && VOLK[fac] && VOLK[fac].camp ? VOLK[fac].camp : CAMPO[f];
   return (
     `<svg viewBox="0 0 40 40" class="campo"${side ? ' style="transform:rotate(180deg)"' : ''}>` +
     `<circle cx="20" cy="20" r="19.4" fill="#5c4326" opacity=".3"/>` +
-    CAMPO[f]() +
+    body() +
     `<path d="M20 4.2V15" stroke="#3b2a18" stroke-width=".9"/><path d="M20 4.6H26.6L25 7 26.6 9.4H20Z" fill="${fl}" ${'stroke="#000" stroke-width=".45"'}/><circle cx="20" cy="4.2" r=".8" fill="#d9a63c" stroke="#000" stroke-width=".3"/>` +
     `</svg>`
   );

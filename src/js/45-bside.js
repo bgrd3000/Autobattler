@@ -52,7 +52,7 @@ const elTxtB = o =>
     .filter(Boolean)
     .join(' · ');
 /* Kampflog: wichtige Ereignisse bis zum aktuellen Bild, neueste zuerst */
-const LOGK = e => e.kill || e.charge || ['flee', 'rally', 'brk', 'mor', 'terra', 'blink', 'boom', 'rewind', 'revive', 'soul', 'use', 'chfall', 'plan'].includes(e.k);
+const LOGK = e => e.kill || e.charge || ['flee', 'rally', 'brk', 'mor', 'terra', 'blink', 'boom', 'rewind', 'revive', 'soul', 'use', 'chfall', 'plan'].includes(e.k) || !!(typeof VTXT !== 'undefined' && VTXT[e.k]);
 function bsLog(fi) {
   const L = [];
   for (let i = fi; i >= 0 && L.length < 14; i--) {

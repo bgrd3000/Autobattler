@@ -178,7 +178,9 @@ function rulesHTML() {
       ul([
         `Element-Steine (${ESK.map(k => RES[k].n).join(', ')} und selten weitere) werden in der Alchemie kombiniert – bei allen Völkern gleich (siehe Alchemie).`,
         `<b>Kombinationen</b> sind mehr als ihre Eltern: Stufe 2 bekommt +${CMBB[2] * 100} % LP und +${CMBA[2]} Angriff, Stufe 3 +${CMBB[3] * 100} % LP und +${CMBA[3]} Angriff. Eine Kombination ist etwa so stark wie ihre beiden Eltern zusammen, braucht aber nur einen Platz auf dem Feld.`,
-        ...FK.map(f => `<b>${FAC[f].n}</b>: ${FAC[f].d}`)
+        ...FK.map(f => `<b>${FAC[f].n}</b>: ${FAC[f].d}`),
+        /* Volksregeln der neuen Völker (19-volk-*.js) */
+        ...Object.values(VOLK).map(V => V.rules).filter(Boolean)
       ])
     ) +
     sec(
@@ -189,7 +191,7 @@ function rulesHTML() {
         `<b>Güte:</b> Summe der Güten beider Steine − 2 (0–10). Jeder Gütepunkt stärkt die Wirkung auf das Regiment um ${Math.round(CHQ.p * 100)} %. Die KI-Heere bekommen ihre Charaktere mit einer Güte, die mit der Runde steigt.`,
         `Ein Charakter schließt sich einem Regiment an: Er gibt Werte und eine Fähigkeit, +Rang auf Disziplin und Standhaftigkeit und führt Regimenter in seinem Befehlsradius. Der General bestimmt die Strategie des Heeres.`,
         `<b>Befehlskette:</b> Die Aura des Generals (+Angriff im Umkreis von 12, +1 auf Mutproben im Umkreis von 15) reicht weiter über Regimenter mit <b>Unteroffizier</b>: Jedes solche Regiment, das höchstens ${KETTE.r} Schritt neben dem General oder einem anderen Glied der Kette steht, gibt sie an seine Nachbarn weiter. Einen Unteroffizier hat jedes Regiment mit Charakter; fest eingebaut haben ihn schweres Fußvolk und die Fahnenkompanie (Einheitenkarte: „Unteroffizier“). Glieder der Kette zeigen den Aura-Ring.`,
-        `<b>Feldhauptmann:</b> Jedes Heer hat von Anfang an einen kostenlosen, einfachen General (${FK.map(f => CHR[freeGenOf(f)].n + ' der ' + FAC[f].n).join(', ')}). Er führt wie ein General (Befehlsradius ${CMDR[3]}, Strategien), im Stab vom Lager aus oder in einem Regiment, gibt aber keine Werte, nur +1 auf Disziplin und Standhaftigkeit, hat keine Ausrüstungsplätze und wird nicht befördert. Als Held kämpft er wie ein Rang-1-Charakter. Wer einen General anwirbt, löst ihn ab; auch die KI-Heere führen so, bis sie einen General haben.`,
+        `<b>Feldhauptmann:</b> Jedes Heer hat von Anfang an einen kostenlosen, einfachen General (${FK.map(f => CHR[freeGenOf(f)].n + ' ' + (FAC[f].gn || 'der ' + FAC[f].n)).join(', ')}). Er führt wie ein General (Befehlsradius ${CMDR[3]}, Strategien), im Stab vom Lager aus oder in einem Regiment, gibt aber keine Werte, nur +1 auf Disziplin und Standhaftigkeit, hat keine Ausrüstungsplätze und wird nicht befördert. Als Held kämpft er wie ein Rang-1-Charakter. Wer einen General anwirbt, löst ihn ab; auch die KI-Heere führen so, bis sie einen General haben.`,
         `<b>Held im Regiment:</b> Der Charakter kämpft vorn mit – eigene LP (8 + 8 × Rang × ${CHLV}) und Angriff (1 + Rang × ${CHLV}), dazu die Werte seines Artefakts. Er fängt ein Viertel des Schadens seines Regiments ab. Fällt er, entfallen seine Boni (Kampflog: „Held gefallen“). In der Seitenleiste: ♛, auf dem Feld: goldener Ring.`,
         `<b>Elementar-Charaktere</b> gibt es nur als Artefakt der Schmiede. Sie gleichen keinem anderen Charakter: Jeder wirkt aus seinem Regiment heraus einen starken Schlachtfeldzauber (Abklingzeit 8–15 s, Stärke × ${CHLV}).`,
         `Magische Regimenter (Zauberer, Beschwörer, Priesterinnen und alle Elementarwesen) verschießen leuchtende Zaubergeschosse in der Farbe ihrer Magie.`

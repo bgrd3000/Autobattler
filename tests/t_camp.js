@@ -83,7 +83,8 @@ for (const mi of [1, 2, 5, 7]) for (const sa of STS) for (const sb of ['', 'stel
     r = simulate(A, B, false, null, null, { map: m, w: 'klar', form: [sa, sb], genFree: [0, 0] });
   } catch (e) { bad++; by.err = e.message; continue; }
   tot++; const F = r.frames, L = F[F.length - 1];
-  const dmg = L.us.reduce((a, o) => a + (o.dd || 0), 0);
+  /* Schaden aller Regimenter, auch der später gefallenen (die letzte Aufnahme kennt nur die Überlebenden) */
+  const dmg = F.reduce((m, f) => Math.max(m, f.us.reduce((a, o) => a + (o.dd || 0), 0)), 0);
   if (dmg === 0) { bad++; const k = (sa || '-') + ' vs ' + (sb || '-'); by[k] = (by[k] || 0) + 1; }
 }
 Math.random = R1;
