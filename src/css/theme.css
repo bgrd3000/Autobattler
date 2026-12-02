@@ -587,7 +587,6 @@ body.startOn .startP,
 .pki.rare {
   border-image-source: url(ui/s-card-gold.png) !important;
   box-shadow: 0 0 12px #f2c64c99;
-  padding-bottom: 22px;
 }
 .gem.rare {
   border-color: #f2c64c !important;

@@ -40,12 +40,12 @@ function fmSock(st, v, cls, empty) {
     : `<span class="eslot ${cls}"><span class="esock"></span><small>${empty}</small></span>`;
 }
 /* die Fassung mit Überschrift je nach erstem Stein; idx = S.alc (Plätze im Lager), sel = die Steine dazu */
-function forgeMountHTML(idx, sel) {
+function forgeMountCore(idx, sel) {
   const m = alcMode(sel),
     n = sel.length,
     rest = (k, cls, txt) => [...Array(Math.max(0, k)).keys()].map(() => fmSock(null, 0, cls, txt)).join('');
   if (m === 'leer')
-    return `<div class="fmount leer"><div class="fmh">Setze den ersten Stein ein</div><div class="fmr">${fmSock(null, 0, 'main', 'erster Stein')}</div><p class="fmn"><b>Werkstoff</b> (Kristall, Stein, Silber, Arkan, Kräuter): schmieden – seine Güte öffnet Plätze für Element-Steine. <b>Drei gleiche Steine</b>: veredeln.</p></div>`;
+    return `<div class="fmount leer"><div class="fmh">Setze den ersten Stein ein</div><div class="fmr">${fmSock(null, 0, 'main', 'erster Stein')}</div><p class="fmn"><b>Werkstoff</b> (Kristall, Stein, Silber, Arkan): schmieden – <b>Kräuter</b>: brauen. Die Güte öffnet Plätze für Element-Steine. <b>Drei gleiche Steine</b>: veredeln.</p></div>`;
   /* zwei oder drei gleiche Steine: Veredeln – drei Plätze, nur derselbe Stein passt */
   if (n > 1 && alcSame(sel) && refinable(sel[0]) || m === 'roh')
     return `<div class="fmount roh"><div class="fmh">Veredeln · nur ${alcNm(sel[0])} passt noch (${n}/${REFN})</div><div class="fmr">${sel.map((st, j) => fmSock(st, idx[j], 'sub', '')).join('')}${rest(REFN - n, 'sub', 'gleicher')}</div></div>`;
@@ -57,7 +57,15 @@ function forgeMountHTML(idx, sel) {
       k = forgeSlots(w),
       F = FORGE.form[w.k],
       el = sel.slice(1);
-    return `<div class="fmount schmiede"><div class="fmh">⚒ ${SLN[F.sl]} · Fassung für ${k} ${k === 1 ? 'Element-Stein' : 'Element-Steine'} (${el.length}/${k})</div><div class="fmr">${fmSock(w, idx[0], 'main', '')}<i class="fmbar" aria-hidden="true"></i><div class="fms">${el.map((st, j) => fmSock(st, idx[j + 1], 'sub', '')).join('')}${rest(k - el.length, 'sub', 'Element')}</div></div></div>`;
+    return `<div class="fmount schmiede"><div class="fmh">${F.sl === 'c' ? '⚗' : '⚒'} ${SLN[F.sl]} · ${F.sl === 'c' ? 'Kessel' : 'Fassung'} für ${k} ${k === 1 ? 'Element-Stein' : 'Element-Steine'} (${el.length}/${k})</div><div class="fmr">${fmSock(w, idx[0], 'main', '')}<i class="fmbar" aria-hidden="true"></i><div class="fms">${el.map((st, j) => fmSock(st, idx[j + 1], 'sub', '')).join('')}${rest(k - el.length, 'sub', 'Element')}</div></div></div>`;
   }
   return `<div class="fmount element"><div class="fmh">Nur Element-Steine passen noch (${n}/${ALCMAX})</div><div class="fmr">${sel.map((st, j) => fmSock(st, idx[j], 'sub', '')).join('')}${rest(ALCMAX - n, 'sub', 'Element')}</div><p class="fmn">Zum Schmieden nimm den Stein heraus und setze zuerst einen <b>Werkstoff</b> ein.</p></div>`;
+}
+/* Fassung samt Werkstatt-Bild (42-forge-fx.js): Klasse wk-… färbt sie (Schmiede warm, Braustube grün, Schleifbank kühl) */
+function forgeMountHTML(idx, sel) {
+  const h = forgeMountCore(idx, sel);
+  if (typeof forgeDeco !== 'function') return h;
+  return h
+    .replace('class="fmount ', `class="fmount wk-${alcKind(sel) || 'kalt'}${FFX.on ? ' busy' : ''} `)
+    .replace(/<\/div>$/, forgeDeco(sel) + forgeFxHTML() + '</div>');
 }

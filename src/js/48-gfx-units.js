@@ -125,6 +125,7 @@ function gfxModels(o, deg, ms, seen) {
     m.fl = !!o.fl;
     /* Verzauberung: Schein je Figur (48-gfx-glow); Art und Farbe wie beim früheren Rahmen am Block */
     m.mg = o.en || '';
+    m.ewc = o.ewc ? geHex(o.ewc) : 0; /* verzauberte Waffen: Schein an der Waffe jeder Figur */
     if (m.mg) {
       m.me = EK.includes(m.mg[0]) ? m.mg[0] : 'x';
       m.gc = geHex(EL[m.mg[m.mg.length - 1]].c);

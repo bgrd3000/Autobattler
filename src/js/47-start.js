@@ -24,7 +24,7 @@ function startCont() {
     t = (o.tab && o.tab['']) || { w: 0, l: 0 },
     nb = o.cfg && o.cfg.nb === 0 ? 0 : (o.cfg && o.cfg.nb) || 8,
     when = new Date(d.at).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
-  return `<button class="btn main stbig" data-a="stCont">▶ Feldzug fortsetzen<small>${o.army ? esc(o.army) + ' · ' : ''}${FAC[o.fac] ? FAC[o.fac].n : ''} · Schlacht ${nb ? `${o.round}/${nb}` : `${o.round} · Endlos`} · ${t.w} ${t.w === 1 ? 'Sieg' : 'Siege'}, ${t.l} ${t.l === 1 ? 'Niederlage' : 'Niederlagen'} · ${when}</small></button>`;
+  return `<button class="btn main stbig" data-a="stCont">▶ Feldzug fortsetzen<small><i>${o.army ? esc(o.army) + ' · ' : ''}${FAC[o.fac] ? FAC[o.fac].n : ''}</i><i>Schlacht ${nb ? `${o.round}/${nb}` : `${o.round} · Endlos`} · ${t.w} S · ${t.l} N · ${when}</i></small></button>`;
 }
 const startLog = () =>
   `<div class="stbox"><div class="menuh"><b>Was ist neu?</b><button class="btn" data-a="stBack">Zurück</button></div>${changeList().map(
@@ -66,10 +66,6 @@ const startShow = v => {
 };
 const STARTA = {
   stGo: () => startShow('mode'),
-  stSkin: () => {
-    skinNext();
-    startRender();
-  },
   stLog: () => {
     START.from = START.v;
     startShow('log');

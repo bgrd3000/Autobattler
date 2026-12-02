@@ -193,14 +193,16 @@ function geTick() {
     m.aura.x = m.x;
     m.aura.y = m.y;
     m.aura.alpha = al * (0.55 + 0.35 * pulse);
-    m.aura.visible = !!m.tac;
+    /* liegt der Schein auf den Figuren (48-gfx-glow), entfallen Ring und Balken */
+    const fig = typeof glwOn === 'function' && glwOn();
+    m.aura.visible = !!m.tac && !fig;
     /* Waffenschein an der Front */
     const [gx, gy] = at(0, -m.d / 2);
     m.glow.x = gx;
     m.glow.y = gy;
     m.glow.rotation = m.r;
     m.glow.alpha = al * (0.18 + 0.22 * pulse);
-    m.glow.visible = !!m.ewc;
+    m.glow.visible = !!m.ewc && !fig;
     /* Held vor der Mitte der ersten Reihe */
     if (m.F) {
       const [hx, hy] = at(0, -m.d / 2 + m.csz * 0.25),

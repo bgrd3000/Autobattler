@@ -618,6 +618,7 @@ function gfFrames(t, side) {
   for (let i = 0; i < GF_N; i++) F.push(new PIXI.Texture({ source: src, frame: new PIXI.Rectangle(i * GF_PX, 0, GF_PX, GF_PX) }));
   F.key = key;
   F.canvas = oc;
+  F.spec = s; /* für den Waffenschein (48-gfx-glow: Bild mit und ohne Waffe) */
   GF.tex.set(key, F);
   return F;
 }

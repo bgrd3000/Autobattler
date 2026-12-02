@@ -79,7 +79,7 @@ function abilList(B) {
   if (B.shade && !B.cre) r.push('Schattenleib: Gegner sehen es erst auf 15 Schritt');
   if (B.snipe) r.push('Scharfschützen: zielen zuerst auf Charaktere und Einzelkämpfer');
   if (B.cls === 'cav')
-    r.push('Reiterei: Sturmangriff nach Anlauf (×1,5), im Wald −30 % Angriff und kein Sturmangriff');
+    r.push('Reiterei: Sturmangriff nach 16 Schritt Anlauf (×1,5), im Wald −30 % Angriff und kein Sturmangriff');
   if (B.pike)
     r.push(
       `Lanzenwall: +${B.pike} Schaden gegen Reiterei; von vorn kein Sturmangriff gegen sie, anstürmende Reiterei erleidet ${B.pike * 3} Schaden`
@@ -704,7 +704,7 @@ function actButtons(B, su) {
       if (k) {
         b.push(
           btn('combineA', `Kombinieren → ${U[k].n} ${'★'.repeat(Math.min(a.s, c.s))}`),
-          `<p class="prev">→ ${prevComb(a, c, k)}. Eigene Fähigkeit: ${ownAb(k)}</p>`
+          `<p class="prev">→ ${prevComb(a, c, k)} Eigene Fähigkeit: ${ownAb(k)}</p>`
         );
       } else if (a.t !== c.t && !canMerge(a, c)) b.push(btn('x', 'Keine Kombination', true));
     }
@@ -845,7 +845,7 @@ function renderDraft(B) {
       ? S.booster
           .map(
             (it, i) =>
-              `<button class="pki${S.pend === i ? ' sel' : ''}${S.dinf === i ? ' open' : ''}${!B || !canTake(it) ? ' dim' : ''}${it.type === 'st' && want.has(it.k) ? ' want' : ''}${it.type === 'st' && isRare(it) ? ' rare' : ''}" data-a="boost" data-v="${i}">${it.type === 'st' && isRare(it) ? '<span class="rarem">✦ selten</span>' : ''}${it.type === 'st' && want.has(it.k) ? '<span class="wantm" title="fehlt einer gemerkten Einheit">🔖</span>' : ''}<span class="pic">${itemSVG(it)}</span><span><strong>${itName(it)}</strong>${pkShort(it)}<span class="pinf" data-a="dinf" data-v="${i}">${S.dinf === i ? '× weniger' : 'ⓘ mehr'}</span>${S.dinf === i ? hint(it) : ''}</span></button>`
+              `<button class="pki${S.pend === i ? ' sel' : ''}${S.dinf === i ? ' open' : ''}${!B || !canTake(it) ? ' dim' : ''}${it.type === 'st' && want.has(it.k) ? ' want' : ''}${it.type === 'st' && isRare(it) ? ' rare' : ''}" data-a="boost" data-v="${i}">${it.type === 'st' && want.has(it.k) ? '<span class="wantm" title="fehlt einer gemerkten Einheit">🔖</span>' : ''}<span class="pic">${itemSVG(it)}</span><span><strong>${itName(it)}</strong>${pkShort(it)}<span class="pinf" data-a="dinf" data-v="${i}">${S.dinf === i ? '× weniger' : 'ⓘ mehr'}</span>${S.dinf === i ? hint(it) : ''}</span></button>`
           )
           .join('')
       : S.mp && S.picks > 0
@@ -1164,7 +1164,7 @@ function enchPanel() {
       .filter(x => !S.alc.includes(x.i))
       .map(
         x =>
-          `<button class="echip${isRare(x.s) || (RES[x.s.k].el && stQ(x.s) > 1) ? ' rare' : ''}" data-a="alcPick" data-v="${x.i}"${(typeof alcAllow === 'function' ? !alcAllow(S.alc.map(i => S.stash[i]), x.s) : n >= cap && !(isForm(x.s) && !S.alc.some(i => isForm(S.stash[i])))) ? ' disabled' : ''}>${stone(x.s)}${alcNm(x.s)}</button>`
+          `<button class="echip" data-a="alcPick" data-v="${x.i}"${(typeof alcAllow === 'function' ? !alcAllow(S.alc.map(i => S.stash[i]), x.s) : n >= cap && !(isForm(x.s) && !S.alc.some(i => isForm(S.stash[i])))) ? ' disabled' : ''}>${stone(x.s)}${alcNm(x.s)}</button>`
       )
       .join('');
   /* Kombinieren nur mit Element-Steinen/Ausrüstungs-Rohstoffen; Veredeln bei drei gleichen Steinen */
@@ -1183,8 +1183,8 @@ function enchPanel() {
   return (
     `<h3>Schmiede und Alchemie</h3><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen oder ein Elementar-Charakter.</p><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
     (el.length || S.alcOut
-      ? `${typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`}<div class="cbt">${refOk ? `<button class="btn pri" data-a="alcRefine">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="alcCombine"${cmbOk ? '' : ' disabled'}>${fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}${chips ? `<div class="echips">${chips}</div>` : ''}`
-      : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (✦, goldener Ring) etwa einmal je vier bis fünf Drafts.</p>') +
+      ? `${typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`}<div class="cbt">${refOk ? `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcRefine'}" data-wk="schleif">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcCombine'}"${typeof alcKind === 'function' ? ` data-wk="${alcKind(sel)}"` : ''}${cmbOk ? '' : ' disabled'}>${typeof alcVerb === 'function' ? alcVerb(sel) : fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}${chips ? `<div class="echips">${chips}</div>` : ''}`
+      : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (goldener Rand beim Kauf) etwa einmal je vier bis fünf Drafts.</p>') +
     `<h3>Ausgerüstet</h3>` +
     (its || '<p class="note">Noch kein Regiment trägt einen Gegenstand aus der Alchemie.</p>')
   );

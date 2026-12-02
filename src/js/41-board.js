@@ -2035,8 +2035,19 @@ if (typeof ResizeObserver !== 'undefined' && layer && layer.nodeType === 1)
   new ResizeObserver(() => {
     if (typeof S !== 'undefined' && S && (S.phase === 'battle' || S.phase === 'result') && S.frames && S.frames[S.fi]) boardRender(false);
   }).observe(layer);
+/* SVG-Ebenen über dem Feld (Nebel, Sichtkegel, Zonen, Planpfeile in #ovl; Geschosse und Ringe in #fx) rechnen in
+   Feldkoordinaten. index.html setzt sie auf 120 × 150 – auf großen Karten (170 × 212) lag dadurch alles gestaucht und
+   verschoben. Hier an die Kartengröße anpassen (nur bei Änderung). */
+function ovlDims() {
+  const vb = `0 0 ${GWD} ${GHD}`;
+  for (const id of ['ovl', 'fx']) {
+    const e = $(id);
+    if (e && e.getAttribute && e.getAttribute('viewBox') !== vb) e.setAttribute('viewBox', vb);
+  }
+}
 function boardRender(B) {
   if (LATF.on) return withDisp(() => boardRender(B));
+  ovlDims();
   const fr = !B && S.frames ? S.frames[S.fi] : null,
     R = fr ? frameR(fr) : baked(S.map, S.wx === 'frost');
   paint(

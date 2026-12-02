@@ -208,9 +208,19 @@ function friendOv(u) {
   }
   return s;
 }
+/* Marschieren am Ufer (Dez 2026): steht die Mitte an Land, darf der Umriss beim Gehen nicht nasser werden
+   (sonst schob sich ein breiter Block mit einem Flügel in den Fluss). Wer durch eine Furt geht (Mitte im Wasser),
+   bleibt frei – breite Regimenter waten am Furtrand, so ist die Furt gedacht. wet0 = nasse Punkte vor dem Schritt. */
+const SHOREMV = { on: true, wetC: 0.05 }; /* on: false = Verhalten bis 0.19 (für Messungen) */
+function shoreStep(u, x, y, wet0) {
+  if (!SHOREMV.on || wet0 == null || !CTX || !CTX.R) return true;
+  if (dR(CTX.R, x, y) > SHOREMV.wetC) return true;
+  return wetPts(u, x, y).length <= wet0;
+}
 /* Platz probieren: nur annehmen, wenn er stehbar ist und die Überlappung mit Freunden nicht wächst */
-function tryPos(u, x, y, ov0) {
+function tryPos(u, x, y, ov0, wet0) {
   if (!canStand(u.cls, x, y)) return false;
+  if (!shoreStep(u, x, y, wet0)) return false;
   const ox = u.x,
     oy = u.y;
   u.x = x;
@@ -264,8 +274,9 @@ function moveU(u, dx, dy, mult, back) {
     ox = u.x,
     oy = u.y;
   if (s <= 0) return true;
-  const ov0 = friendOv(u);
-  if (tryPos(u, nx, ny, ov0)) {
+  const ov0 = friendOv(u),
+    wet0 = SHOREMV.on ? wetPts(u, u.x, u.y).length : null;
+  if (tryPos(u, nx, ny, ov0, wet0)) {
     /* frei */
   } else {
     /* Hindernis (Ufer, Furtrand): seitlich versetzt weiterlaufen statt hängenzubleiben */
@@ -275,7 +286,7 @@ function moveU(u, dx, dy, mult, back) {
     for (const da of [0.45, -0.45, 0.9, -0.9, 1.35, -1.35]) {
       const x2 = cx(u.x + Math.cos(a0 + da) * s * 0.7),
         y2 = cy(u.y + Math.sin(a0 + da) * s * 0.7);
-      if (tryPos(u, x2, y2, ov0)) {
+      if (tryPos(u, x2, y2, ov0, wet0)) {
         ok = true;
         break;
       }
@@ -868,17 +879,20 @@ function hitAttack(u, t, us, B, T, ranged, mult) {
     (CTX && u.rageT > CTX.t ? u.rageV : 0)
   );
 }
+/* Anlauf für einen Sturmangriff in Schritt: Reiterei braucht mehr Weg als Fußvolk mit Ansturm (Florens, 2.12.) */
+const CHGRUN = { cav: 16, other: 8 };
+const chgRun = B => (B.cls === 'cav' ? CHGRUN.cav : CHGRUN.other);
 /* Zuschläge auf den Angriff: Sturmangriff (mit Speeren von vorn), Schlachtruf, Sturm-Strategie, Flanke und Rücken,
    Hinterhalt. Gibt { a, chg } zurück (chg = es war ein Sturmangriff) */
 function hitMods(u, t, us, B, T, ranged, ev, a) {
-  /* Sturmangriff: nach mindestens 8 Schritt Anlauf. Reiterei immer (×1,5, mit Ansturm ×2), sonst nur mit Ansturm.
+  /* Sturmangriff nach Anlauf (chgRun: Reiterei 16, sonst 8 Schritt). Reiterei immer (×1,5, mit Ansturm ×2), sonst nur mit Ansturm.
      Wucht (Dichte des Angreifers) gegen Dichte des Ziels; im Wald kein Sturmangriff, Lanzenwall hebt ihn auf. */
   let chg = 0;
   /* Gelände gegen Sturmangriff: Wald, Geröll (Reiterei), Dorf (gegen Reiterei), Hecke vor dem Ziel */
   const noChg = inForest(u) || (B.cls === 'cav' && (inRubble(u) || inVillage(t))) || nearHedge(t),
     tDen = (t.den || 2) - (inRuin(t) ? 1 : 0);
-  if (!ranged && (u.run || 0) >= 8 && (B.charge || B.cls === 'cav') && noChg) u.run = 0;
-  if (!ranged && (u.run || 0) >= 8 && (B.charge || B.cls === 'cav') && !noChg) {
+  if (!ranged && (u.run || 0) >= chgRun(B) && (B.charge || B.cls === 'cav') && noChg) u.run = 0;
+  if (!ranged && (u.run || 0) >= chgRun(B) && (B.charge || B.cls === 'cav') && !noChg) {
     u.run = 0;
     /* Speere wirken nur von vorn: dort heben sie den Sturmangriff auf und treffen die anstürmende Reiterei */
     const pikeFront = T.pike && !t.flee && angD(Math.atan2(u.y - t.y, u.x - t.x), t.fa) <= 1.0;
@@ -1511,9 +1525,10 @@ function actPin(A) {
         py = f.ca,
         sd = (u.x - f.x) * px + (u.y - f.y) * py >= 0 ? 1 : -1,
         st = Math.max(0.3, (u.spd || 3) * spF(u) * DT * 0.35),
-        ov = friendOv(u);
-      if (!tryPos(u, u.x + px * sd * st, u.y + py * sd * st, ov))
-        tryPos(u, u.x - px * sd * st, u.y - py * sd * st, ov);
+        ov = friendOv(u),
+        wt = SHOREMV.on ? wetPts(u, u.x, u.y).length : null;
+      if (!tryPos(u, u.x + px * sd * st, u.y + py * sd * st, ov, wt))
+        tryPos(u, u.x - px * sd * st, u.y - py * sd * st, ov, wt);
     }
   }
   /* Angriffszyklen der Reiterei: nach dem Einschlag nicht festbeißen – lösen, Abstand gewinnen, neu anreiten */
@@ -2025,7 +2040,7 @@ function actMove(A, goal) {
   ) {
     u.stl = 0;
     /* Sturmangriff sichtbar machen: genug Anlauf und ein Feind kurz voraus */
-    if ((B.charge || B.cls === 'cav') && (u.run || 0) >= 8 && foes.some(o => gap(o) <= 14))
+    if ((B.charge || B.cls === 'cav') && (u.run || 0) >= chgRun(B) && foes.some(o => gap(o) <= 14))
       u.cgT = t + 0.8;
     if (B.thunder && t >= (u.thc || 0)) {
       const hl = foesA.filter(o => gapAB(o, u) <= 3);

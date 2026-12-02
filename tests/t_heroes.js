@@ -125,13 +125,17 @@ click('fac', 'zw');
   chk(s.done && S.stash.filter(x => x.type === 'rel').length === n0 + 1 && S.heroNew && S.heroNew.art === 'xSW', 'Sieg: Schwert gewonnen');
   chk(/Klinge der Wahl/.test(heroModal()) && !/undefined|NaN/.test(heroModal()), 'Fenster für den Fund');
   S.heroNew = null;
-  /* verloren: der Gegner bekommt den Fund */
+  /* verloren: der Gegner bekommt den Fund – auch ohne Charakter (dann liegt er in seinem Lager, Florens 2.12.) */
   S.map.hsite = { k: 'crown', x: s.x, y: s.y };
   S.hwinR = 0;
   const foe = S.opp,
-    r0 = foe.rels.length;
+    chr0 = foe.chr;
+  foe.chr = [];
+  const r0 = foe.rels.length;
   hookEmit('battle', { out: 'loss' });
-  chk(foe.rels.length === r0 + 1 && S.heroLost && !S.heroNew, 'Niederlage: der Gegner nimmt die Krone');
+  chk(foe.rels.length === r0 + 1 && foe.rels.includes('xCR') && S.heroLost && !S.heroNew, 'Niederlage: der Gegner nimmt die Krone, auch ohne Charakter');
+  chk(!heroSpecKinds().includes('crown'), 'die Krone wird danach nicht mehr angeboten');
+  foe.chr = chr0;
   S.map.hsite = { k: 'stones', x: s.x, y: s.y };
   S.hwinR = 0;
   const st0 = S.stash.length;
