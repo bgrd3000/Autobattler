@@ -127,7 +127,7 @@ Math.random = R1;
 
 /* 0.17 – flüssige Schlacht: Teil-Neuzeichnen der Karte und schlanker Schlachtschritt */
 {
-  const N = GW * GH, mkR = () => ({ ter: new Uint8Array(N), dep: new Float32Array(N), hgt: new Float32Array(N), ice: new Uint8Array(N) });
+  const N = GW * GH, mkR = () => ({ ter: new Uint8Array(N), dep: new Float32Array(N), hgt: new Float32Array(N), ice: new Uint8Array(N), dead: new Uint8Array(N) });
   const A = mkR(), B = mkR();
   PAINT.im = {}; PAINT.old = Object.fromEntries(PAINT.F.map(k => [k, A[k].slice()]));
   chk(Array.isArray(paintDirty(B)) && paintDirty(B).length === 0, 'Karte: ohne Geländeänderung wird nichts neu gemalt');

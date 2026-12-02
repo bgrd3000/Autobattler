@@ -31199,6 +31199,7 @@ function paintDirty(R) {
   for (const k of PAINT.F) {
     const A = O[k],
       B = R[k];
+    if (!A && !B) continue;
     if (!A || !B || A.length !== B.length || A.length !== GW * GH) return null;
     for (let i = 0; i < A.length; i++)
       if (A[i] !== B[i]) {
