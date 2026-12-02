@@ -10,7 +10,9 @@
    - Vor der Schlacht: ein Satz Spott als Sprechblase über dem Feld (verblasst nach einigen Sekunden).
    Stimme je Volk in FOEV (neues Volk: Eintrag dazu, sonst spricht es mit der allgemeinen Stimme '_'). */
 
-const FOEQ = { core: 3 };
+/* gef: Anteil der KI-Heere, die einer der acht Gefährten führt */
+/* join: Chance, dass ein besiegter Gefährte sich dir anschließt */
+const FOEQ = { core: 3, gef: 0.4, join: 0.35 };
 /* Stimmen: Anrede (hi), Prahlen mit Truppen (unit: n = Namen, v = was sie tun), mit Gegenständen (it), Rückblick nach
    seinem Sieg (won) und deinem (lost), Spott vor der Schlacht (taunt) */
 const FOEV = {
@@ -102,8 +104,15 @@ const foePick = L => L[rnd(L.length)],
     if (!ai) return '';
     if (S.nem && S.nem.ai === ai.n) ai.gn = S.nem.n;
     if (!ai.gn) {
-      const L = NEMN[ai.fac] || NEMN.or;
-      ai.gn = `${foePick(L)} ${foePick(NEMB)}`;
+      /* einer der acht Gefährten (33-gefaehrten.js) – je Feldzug höchstens einmal, nie, wenn er bei dir dient */
+      const used = (S.foeGef = S.foeGef || []),
+        G = typeof GEFN === 'undefined' ? [] : Object.keys(GEFN).filter(n => !used.includes(n) && !heroFound().includes(GEFN[n]));
+      if (G.length && Math.random() < FOEQ.gef) {
+        const n = foePick(G);
+        used.push(n);
+        ai.gn = `${n} ${foePick(NEMB)}`;
+        ai.gef = n;
+      } else ai.gn = `${foePick(NEMN[ai.fac] || NEMN.or)} ${foePick(NEMB)}`;
     }
     return ai.gn;
   },
@@ -130,6 +139,8 @@ function foeSpeech(ai) {
     H = (S.foeH || {})[ai.n],
     P = [foePick(V.hi)];
   if (S.nem && S.nem.ai === ai.n) P[0] = `Wir kennen uns. ${P[0]}`;
+  /* ein Gefährte stellt sich mit Namen vor */
+  if (ai.gef) P[0] = `Ich bin ${foeGen(ai)}. ${P[0]}`;
   if (H && H.last) P.push(H.last === 'win' ? V.won : V.lost);
   /* Prahlen: zwei Gruppen nach Rolle */
   const byR = {};
@@ -158,12 +169,23 @@ hookOn('battle', r => {
   H.last = r.out === 'win' ? 'loss' : 'win';
   H[H.last === 'win' ? 'w' : 'l']++;
   S.foeTalk = null;
+  /* besiegter Gefährte: schließt sich manchmal dir an; sein Heer bekommt einen neuen General */
+  const ai = S.opp,
+    c = ai.gef && typeof GEFN !== 'undefined' ? GEFN[ai.gef] : '';
+  if (r.out === 'win' && c && HERO[c] && !heroFound().includes(c) && !S.heroNew && !(S.nem && S.nem.ai === ai.n) && Math.random() < FOEQ.join) {
+    const g = heroGrant(c, 'me');
+    S.heroNew = { c, src: 'foe', rep: g ? g.rep : '' };
+    ai.gn = null;
+    ai.gef = null;
+  }
 });
 hookOn('newRun', () => {
   S.foeTalk = null;
+  S.foeGef = [];
   S.foeH = {};
   S.foeTaunt = null;
 });
+HSRC.foe = 'ergibt sich nach eurem Sieg und schließt sich dir an';
 regAct({
   foeOk: () => {
     S.foeTalk = null;
@@ -242,5 +264,5 @@ hookOn('render', () => {
 /* Regeltext (43-rules) */
 const foeRules = ul =>
   ul([
-    `<b>Der feindliche General:</b> Jedes KI-Heer wird von einem General mit Namen geführt. Zu Beginn jeder Runde hält dein nächster Gegner eine Rede – und verrät dabei, auf welche Regimenter er baut (die drei wertvollsten, mit Rolle), welche Gegenstände und Helden er hat und wie eure letzte Begegnung ausging. Vor der Schlacht ruft er dir noch etwas zu. Wird er dein Erzfeind, behält er seinen Namen.`
+    `<b>Der feindliche General:</b> Jedes KI-Heer wird von einem General mit Namen geführt. Zu Beginn jeder Runde hält dein nächster Gegner eine Rede – und verrät dabei, auf welche Regimenter er baut (die drei wertvollsten, mit Rolle), welche Gegenstände und Helden er hat und wie eure letzte Begegnung ausging. Vor der Schlacht ruft er dir noch etwas zu. Wird er dein Erzfeind, behält er seinen Namen. Manche Heere führen Malte, René, Mathis, Philipp, Kevin, Silvia, Marcus oder Frederick – besiegst du sie, schließen sie sich dir manchmal als Helden an.`
   ]);

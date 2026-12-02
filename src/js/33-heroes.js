@@ -1,5 +1,5 @@
 /* Autobattler · Benannte Helden und besondere Schlachtfelder (Florens, 1.12.)
-   Helden mit Namen: 3 je Volk (auch die neuen Völker, 19-volk-*.js) + 4 Wanderer, die jedem Volk dienen. Jeder einmal je Feldzug, mit eigener Fähigkeit
+   Helden mit Namen: 3 je Volk (auch die neuen Völker, 19-volk-*.js) + 12 Wanderer (4 hier, 8 Gefährten aus 33-gefaehrten.js), die jedem Volk dienen. Jeder einmal je Feldzug, mit eigener Fähigkeit
    und eigenem Artefakt. Entdeckt werden sie
    1. im Draft-Pack (nur Wanderer, weil Packs durch alle Heere wandern),
    2. beim Anwerben: Statt des angeworbenen Charakters meldet sich mit etwas Glück der Held, der aus ihm hervorgeht
@@ -44,6 +44,8 @@ const HERO = {
 };
 /* Helden der neuen Völker (19-volk-*.js) */
 for (const f in VOLK) Object.assign(HERO, VOLK[f].heroes || {});
+/* die acht Gefährten (33-gefaehrten.js): Wanderer */
+if (typeof GEFH !== 'undefined') Object.assign(HERO, GEFH);
 /* Besondere Orte auf einem Schlachtfeld: k = Art, ar = Artefakt (oder Held/Steine) */
 const HSITE = {
   hero: { n: 'Wartender Held', w: 'ein Held schließt sich dem Sieger an' },
@@ -74,7 +76,9 @@ const HEROQ = { pack: 0.03, rec: 0.04, recMax: 0.25, win: 0.15, spec: 0.35, q: 3
 const isHero = c => !!(CHR[c] && CHR[c].hero),
   heroFound = () => (S.hfound = S.hfound || []),
   /* noch nicht entdeckte Helden, die Volk f nutzen kann (Wanderer immer); wa = nur Wanderer */
-  heroFree = (f, wa) => Object.keys(HERO).filter(c => !heroFound().includes(c) && (HERO[c].hf === '*' || (!wa && HERO[c].hf === f))),
+  /* ein Gefährte, der gerade ein feindliches Heer führt (33-foe-rede.js), ist nicht frei */
+  heroLeads = c => !!(S.ai || []).some(a => a.gef && typeof GEFN !== 'undefined' && GEFN[a.gef] === c),
+  heroFree = (f, wa) => Object.keys(HERO).filter(c => !heroFound().includes(c) && !heroLeads(c) && (HERO[c].hf === '*' || (!wa && HERO[c].hf === f))),
   heroPick = (f, wa) => {
     const L = heroFree(f, wa);
     return L.length ? L[rnd(L.length)] : '';
