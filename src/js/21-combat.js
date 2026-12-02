@@ -107,6 +107,70 @@ function shoreOk(u, n0, ov0) {
   u.y = oy;
   return false;
 }
+/* Drehen (Florens, 2.12.2026) – drei Arten:
+   Schwenken: Drehung um die vordere Ecke; die äußere Ecke läuft auf dem Kreisbogen mit wh + whD × Disziplin des
+     Höchsttempos – träge, stark abhängig von der Disziplin (Florens 2.12.: 22 % bei Disziplin 1 bis 80 % bei 10).
+   Auf der Stelle drehen: die Figuren drehen sich, der Block richtet sich stufenlos neu aus – langsamer als Schwenken
+     (Anteil spot der Schwenkgeschwindigkeit).
+   Wende: 90° (Flanke wird Front – der Block wird zur Kolonne, so breit, wie er vorher tief war) oder 180° (Kehrt).
+     Feste Zeit drill + drillD × (10 − Disziplin); gewählt, wenn sie samt Restdrehung schneller ist als Schwenken
+     bzw. Drehen. Eine 90°-Wende nur im Stand (im Marsch wird geschwenkt, Florens 2.12.) und weiter als near Schritt
+     vom Feind. Im Nahkampf (Gegner seitlich) wird ebenfalls die Flanke zur Front, siehe actMelee.
+   Zurück aus der Wende-Kolonne in die Linie: Umformen im Stand, ref + refD × (10 − Disziplin) + Breite × refW Sekunden
+     (bei Feind in der Nähe oder wenn keine Kolonne mehr gebraucht wird). Eine weitere 90°-Wende macht wieder eine Linie.
+   Bewegliche Truppen (Reiterei, Tiere, Flieger) wenden und formen um MOBX.rf so schnell. on: 0 = Verhalten bis 0.19 */
+const TURN = { on: 1, q: 1, wh: 0.155, whD: 0.0645, spot: 0.6, drill: 1, drillD: 1.5 / 9, cd: 3, cdD: 0.6, near: 18, ref: 1, refD: 0.5, refW: 0.05 };
+const mobF = u => (isMobile(u) ? MOBX.rf : 1),
+  drillT = u => (TURN.drill + TURN.drillD * (10 - (u.dis || 5))) * mobF(u),
+  refT = u => (TURN.ref + TURN.refD * (10 - (u.dis || 5)) + u.w * TURN.refW) * mobF(u);
+/* größte Drehung je Takt beim Schwenken: die äußere Ecke (Abstand Breite) läuft mit dem Höchsttempo (full)
+   bzw. mit dem Anteil nach Disziplin */
+function wheelStep(u, full) {
+  const sp = Math.max(0.5, u.spd * spF(u)) * DT,
+    k = full ? 1 : Math.min(1, TURN.wh + TURN.whD * (u.dis || 5));
+  return Math.min((u.cls === 'cav' || u.cls === 'fly' ? 2.6 : u.cls === 'siege' ? 1 : 1.7) * DT, Math.max(0.12, sp / Math.max(1, u.w))) * k;
+}
+/* 90°-Wende erlaubt? Nicht im Nahkampf, nicht nahe am Feind, nicht aus einer Marschkolonne */
+function quarterOK(u) {
+  if (u.pin || u.flee || (u.col && !u.qcol)) return false;
+  return !(CTX.us || []).some(o => o.side !== u.side && o.hp > 0 && !UB(o).king && gapAB(u, o) <= TURN.near);
+}
+/* Lohnt eine Wende? Liefert { a, q } (Zielblick, q = 90°-Wende) oder null */
+function drillPick(u, d, mx, still) {
+  const k = Math.round(Math.abs(d) / (Math.PI / 2));
+  if (k < 1 || (CTX.t - (u.lastRf ?? -9) <= TURN.cd + (10 - (u.dis || 5)) * TURN.cdD)) return null;
+  if (k === 1 && (!TURN.q || !still || !quarterOK(u))) return null;
+  const rem = Math.abs(Math.abs(d) - k * (Math.PI / 2)),
+    rate = mx / DT,
+    /* eine 90°-Wende aus der Linie kostet später das Zurückformen */
+    back = k === 1 && !u.qcol && u.fm !== 'square' ? refT(u) : 0;
+  if (drillT(u) + back + rem / rate >= Math.abs(d) / rate) return null;
+  return { a: u.fa + Math.sign(d) * k * (Math.PI / 2), q: k === 1 && u.fm !== 'square' };
+}
+/* Ende einer Wende bzw. eines Umformens (aus actStatus): neuer Blick, bei 90° Kolonne ↔ Linie */
+function rfDone(u) {
+  const n0 = wetPts(u, u.x, u.y).length,
+    fa0 = u.fa,
+    ov0 = friendOv(u);
+  u.rfT = 0;
+  setFa(u, u.rfA);
+  if (u.rfQ || u.rfL) {
+    const rk = u.rk;
+    u.qcol = u.rfL ? false : !u.qcol;
+    u.col = u.qcol;
+    u.colW = u.qcol ? Math.max(2, rk) : 0;
+    updForm(u);
+  }
+  u.rfQ = u.rfL = 0;
+  if (!shoreOk(u, n0, ov0)) setFa(u, fa0);
+}
+/* Wende-Kolonne zurück in die Linie: Umformen im Stand */
+function qcolBack(u) {
+  if (!u.qcol || u.rfT || u.pin) return;
+  u.rfT = CTX.t + refT(u);
+  u.rfA = u.fa;
+  u.rfL = 1;
+}
 function turnTo(u, a, noWheel) {
   if (u.sg) {
     setFa(u, a);
@@ -115,25 +179,31 @@ function turnTo(u, a, noWheel) {
   const t = CTX ? CTX.t : 0;
   if (u.rfT) {
     if (t < u.rfT) return 0;
-    const n0 = wetPts(u, u.x, u.y).length,
-      fa0 = u.fa,
-      ov0 = friendOv(u);
-    u.rfT = 0;
-    setFa(u, u.rfA);
-    if (!shoreOk(u, n0, ov0)) {
-      setFa(u, fa0);
-      return 0;
-    }
+    rfDone(u);
     return 1;
   }
   let d = a - u.fa;
   while (d > Math.PI) d -= 2 * Math.PI;
   while (d < -Math.PI) d += 2 * Math.PI;
   if (Math.abs(d) < 0.02) return 1;
-  /* Disziplin (1–10) bestimmt, wie schnell ein Block schwenkt und umformt; Drehen auf der Stelle ist besonders schwer */
   const ds = u.dis || 5;
-  if (Math.abs(d) > 2 && t - (u.lastRf ?? -9) > 3 + (10 - ds) * 0.6) {
-    u.rfT = t + (1 + (10 - ds) * 0.5 + u.w * 0.05) * (isMobile(u) ? MOBX.rf : 1);
+  const sp = Math.max(0.5, u.spd * spF(u)) * DT,
+    mx = TURN.on
+      ? wheelStep(u) * (noWheel ? TURN.spot : 1)
+      : wheelStep(u, 1) * (noWheel ? 0.25 + 0.05 * ds : 0.5 + 0.06 * ds);
+  if (TURN.on) {
+    /* Wende um 90° oder 180°, wenn sie schneller ist */
+    const dr = CTX && drillPick(u, d, mx, noWheel);
+    if (dr) {
+      u.rfT = t + drillT(u);
+      u.rfA = dr.a;
+      u.rfQ = dr.q ? 1 : 0;
+      u.lastRf = t;
+      return 0;
+    }
+  } else if (Math.abs(d) > 2 && t - (u.lastRf ?? -9) > 3 + (10 - ds) * 0.6) {
+    /* bis 0.19: große Wendungen erzwingen ein Umformen */
+    u.rfT = t + (1 + (10 - ds) * 0.5 + u.w * 0.05) * mobF(u);
     u.rfA = a;
     u.lastRf = t;
     return 0;
@@ -142,13 +212,7 @@ function turnTo(u, a, noWheel) {
     oy0 = u.y,
     ovT = friendOv(u),
     wet0 = wetPts(u, u.x, u.y).length;
-  const sp = Math.max(0.5, u.spd * spF(u)) * DT,
-    mx =
-      Math.min(
-        (u.cls === 'cav' || u.cls === 'fly' ? 2.6 : u.cls === 'siege' ? 1 : 1.7) * DT,
-        Math.max(0.12, sp / Math.max(1, u.w))
-      ) * (noWheel ? 0.25 + 0.05 * ds : 0.5 + 0.06 * ds),
-    dd = Math.max(-mx, Math.min(mx, d));
+  const dd = Math.max(-mx, Math.min(mx, d));
   if (!noWheel) {
     const sg = dd > 0 ? 1 : -1,
       fx = u.x + (u.ca * u.d) / 2,
@@ -378,7 +442,7 @@ function updForm(o) {
   if (n !== o.n || c !== (o.colF || 0)) {
     o.n = n;
     o.colF = c;
-    const F = formOf(o.t, n, o.col ? 4 : 16);
+    const F = formOf(o.t, n, o.col ? o.colW || 4 : 16);
     o.w = F.w;
     o.d = F.d;
     o.f = F.f;
@@ -1363,8 +1427,7 @@ function actStatus(u, us, B, t) {
       u.stl += DT;
       return true;
     }
-    setFa(u, u.rfA);
-    u.rfT = 0;
+    rfDone(u);
   }
   /* Moral: alle 2 s Test, wenn das Regiment mehr als ein Fünftel seiner LP verloren hat; Flucht und Sammeln */
   if (u.fear && t >= (u.fearT || 0)) {
@@ -1502,8 +1565,12 @@ function actCtx(u, us, ev, B, t) {
 function actPin(A) {
   const { u, us, B, t, foesA, gap, inC } = A;
   if (u.col && foesA.some(o => gapAB(u, o) <= ((u.blkT || 0) > CTX.t ? 8 : 18))) {
-    u.col = false;
-    updForm(u);
+    /* Wende-Kolonne formt im Stand zurück, Marschkolonne sofort */
+    if (u.qcol) qcolBack(u);
+    else {
+      u.col = false;
+      updForm(u);
+    }
   }
   /* Nahkampf bindet: wer Feindkontakt hat, sitzt fest (kein Ausweichen, kein Schießen, kein Rückzug) */
   u.pin = inC.length > 0;
@@ -1726,8 +1793,14 @@ function actMelee(A) {
         front = u.sg ? reach : reach.filter(fr);
       if (!front.length) {
         const n0 = reach.slice().sort((p, q) => gap(p) - gap(q))[0];
-        u.rfT = CTX.t + (1.5 + (10 - (u.dis || 5)) * 0.4) * (isMobile(u) ? MOBX.rf : 1);
-        u.rfA = Math.atan2(n0.y - u.y, n0.x - u.x);
+        const na = Math.atan2(n0.y - u.y, n0.x - u.x),
+          dq = angD(na, u.fa) / (Math.PI / 2);
+        /* im Nahkampf: Wende (Gegner etwa seitlich oder hinten) geht schneller; steht er seitlich, wird die Flanke
+           zur Front (Wende-Kolonne, Florens 2.12.), sonst bleibt die Frontbreite */
+        const drill = TURN.on && Math.round(dq) >= 1 && Math.abs(dq - Math.round(dq)) < 0.3;
+        u.rfT = CTX.t + (drill ? drillT(u) : (1.5 + (10 - (u.dis || 5)) * 0.4) * mobF(u));
+        u.rfA = na;
+        u.rfQ = drill && TURN.q && Math.round(dq) === 1 && u.fm !== 'square' && !(u.col && !u.qcol) ? 1 : 0;
         return still(), true;
       }
       if (ready) {
@@ -2016,8 +2089,14 @@ function actColumn(A, goal, dx, dy) {
     let col = !!u.col;
     if (!col && u.cw >= 0.5 + (10 - (u.dis || 5)) * 0.15) col = true;
     else if (col && u.cw <= -(2 + (10 - (u.dis || 5)) * 0.3) && !wet) col = false;
-    if (!!u.col !== col) {
+    if (u.qcol) {
+      /* Wende-Kolonne: wird keine Kolonne mehr gebraucht, zurück in die Linie (Umformen im Stand);
+         wird eine gebraucht (Wasser, Engstelle), bleibt sie und gilt als Marschkolonne */
+      if (!col) qcolBack(u);
+      else if (u.cw > 0) u.qcol = false;
+    } else if (!!u.col !== col) {
       u.col = col;
+      u.colW = 0;
       updForm(u);
     }
   }
