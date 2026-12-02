@@ -2025,6 +2025,8 @@ function flow(cls, g) {
     f = new Float32Array(N).fill(1e9),
     P = passArr(cls),
     W = wetArr(),
+    /* Abstand vom Rand: nahe an Ufer und Hindernis teurer (21-bewegung.js) */
+    EC = bewEdgeCost(cls),
     B = [];
   f[g] = 0;
   B[0] = [g];
@@ -2044,7 +2046,7 @@ function flow(cls, g) {
           const j = r * NX + c;
           if (!P[j]) continue;
           if (dx && dy && (!P[y * NX + c] || !P[r * NX + x])) continue;
-          const nd = d + Math.round((10 + W[j]) * (dx && dy ? 1.4 : 1));
+          const nd = d + Math.round((10 + W[j] + (EC ? EC[j] : 0)) * (dx && dy ? 1.4 : 1));
           if (nd >= f[j]) continue;
           f[j] = nd;
           (B[nd] || (B[nd] = [])).push(j);
@@ -2136,7 +2138,7 @@ function steer(u, tx, ty) {
   };
   for (let k = path.length - 1; k >= 0; k--) {
     const [px, py] = ctr(path[k]);
-    if (clearLine(u.cls, u.x, u.y, px, py) && dryLine(px, py, wmax[k])) {
+    if (bewWideLine(u, px, py) && dryLine(px, py, wmax[k])) {
       pick = path[k];
       break;
     }

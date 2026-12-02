@@ -22,6 +22,7 @@
  "20-world.js",
  "20-biome.js",
  "21-combat.js",
+ "21-bewegung.js",
  "22-command.js",
  "23-lines.js",
  "24-volk-kampf.js",
