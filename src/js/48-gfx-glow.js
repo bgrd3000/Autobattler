@@ -22,7 +22,8 @@ const GLW_K = {
   x: { a: 0.9, s: 1.08, add: 1, v: 0.5 }
 };
 /* Waffe: Deckkraft vorn/hinten, Puls, Saum (Halbmesser 0 = die Waffe selbst) */
-const GLW_W = { front: 1, back: 0.55, pulse: 0.3, ring: [[0, 0.9], [2, 0.3], [4, 0.16], [7, 0.08]] };
+/* stärker als zuerst: bei normaler Feldgröße war der Schein kaum zu sehen (Hauptthread, 2.12.) */
+const GLW_W = { front: 1, back: 0.7, pulse: 0.25, ring: [[0, 1], [3, 0.42], [6, 0.24], [10, 0.13], [15, 0.07]] };
 /* Talisman: Deckkraft, Größe des Lichtflecks (× Figur), Puls */
 const GLW_T = { a: 0.42, s: 1.5, pulse: 0.25 };
 /* Saum der Verzauberung: Silhouette in Ringen versetzt (Halbmesser in Bildpunkten der Textur, Deckkraft je Kopie) */
