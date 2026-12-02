@@ -265,7 +265,7 @@ function friendOv(u) {
   if (!CTX || !CTX.us || UB(u).king) return 0;
   let s = 0;
   for (const o of CTX.us) {
-    if (o === u || o.side !== u.side || o.hp <= 0 || UB(o).king) continue;
+    if (o === u || o.side !== u.side || o.hp <= 0 || UB(o).king || flyPast(u, o)) continue;
     if (Math.abs(o.x - u.x) > o.r + u.r || Math.abs(o.y - u.y) > o.r + u.r) continue;
     const g = sat(u, o).gap;
     if (g < -0.05) s += -g;
@@ -393,7 +393,7 @@ function separate(us) {
       for (let j = i + 1; j < a.length; j++) {
         const p = a[i],
           q = a[j];
-        if (dist(p, q) > p.r + q.r) continue;
+        if (dist(p, q) > p.r + q.r || flyPast(p, q)) continue;
         const S2 = sat(p, q);
         if (S2.gap >= (p.side === q.side ? -0.05 : -0.15)) continue;
         /* eigene Regimenter überlappen nicht: wer marschiert, weicht dem Stehenden aus (sanft, damit niemand festklemmt) */
@@ -1557,7 +1557,7 @@ function actCtx(u, us, ev, B, t) {
       u.acc = u.stl > 1.5 ? 0 : (u.acc || 0) * 0.5;
       if (u.stl > 3) u.run = 0;
     };
-  const inC = B.nomelee || B.king ? [] : foesA.filter(o => gap(o) <= 1.2);
+  const inC = B.nomelee || B.king ? [] : foesA.filter(o => gap(o) <= 1.2 && flyEngage(u, o));
   return { u, us, ev, B, t, foesA, foes, al, intv, ready, rb, gap, E, fire, pickT, pickS, aim, shoot, still, inC };
 }
 
@@ -1786,7 +1786,7 @@ function actRanged(A) {
 function actMelee(A) {
   const { u, us, ev, B, foes, ready, gap, E, fire, pickT, still } = A;
   if (!B.nomelee) {
-    const reach = foes.filter(o => gap(o) <= 1.2);
+    const reach = foes.filter(o => gap(o) <= 1.2 && flyEngage(u, o));
     if (reach.length) {
       /* Regimenter kämpfen nur nach vorn; steht kein Feind mehr vorn, schwenken sie in 3 s um (wehrlos) */
       const fr = o => angD(Math.atan2(o.y - u.y, o.x - u.x), u.fa) <= 1.1,
