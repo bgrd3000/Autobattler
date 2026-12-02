@@ -6923,3 +6923,842 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
 .dps .dpg {
   font-size: 12.5px;
 }
+
+/* Bauen: Zutaten als Symbole, Güte wählbar (42-build-pick.js) */
+.opt.bopt {
+  cursor: pointer;
+}
+.opt .bps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 3px 0 2px;
+  font-style: normal;
+}
+.bpp {
+  font-style: normal;
+  color: var(--mut);
+}
+.bpb {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 28px;
+  padding: 1px 6px 1px 2px;
+  border: 1px solid #ffffff2a;
+  border-radius: 8px;
+  background: #00000040;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.1;
+}
+.bpb svg,
+.bpb img,
+.bpb .gpx {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+.bpb b {
+  font-weight: 600;
+}
+.bpb u {
+  min-width: 17px;
+  padding: 1px 3px;
+  border-radius: 8px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+}
+/* mehrere Güten vorhanden: als Knopf erkennbar */
+button.bpb.multi {
+  border-color: #f2c64c;
+  background: #f2c64c1f;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button.bpb.multi i {
+  font-style: normal;
+  font-weight: 700;
+  color: #f2c64c;
+}
+.opt.bchr .oi svg,
+.opt.bchr .oi img {
+  border-radius: 50%;
+}
+
+/* Armeelager (42-armeelager.js): das ganze Heer in einer Spalte, je Regiment eine Karte */
+.alsum {
+  margin: 2px 0 6px;
+  font-size: 13.5px;
+  color: var(--mut);
+}
+.alsum b {
+  color: var(--ink);
+}
+.alsum .alw,
+.alhint {
+  color: #f2c64c;
+}
+.alhint {
+  margin: 0 0 6px;
+  padding: 5px 8px;
+  border: 1px solid #f2c64c88;
+  border-radius: 8px;
+  background: #f2c64c14;
+  font-size: 13.5px;
+}
+.al {
+  display: grid;
+  gap: 10px;
+}
+.alsec > h4 {
+  margin: 0 0 5px;
+  font-size: 14px;
+}
+.alsec > h4 small {
+  font-weight: 400;
+  color: var(--mut);
+}
+.alr {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 7px;
+  padding: 7px;
+  border: 1px solid var(--line, #6b4a3a);
+  border-radius: 9px;
+  background: #ffffff08;
+}
+.alr.onf {
+  border-color: #6fae6a99;
+}
+.alr.als.sel {
+  border-color: #f2c64c;
+  box-shadow: 0 0 0 1px #f2c64c;
+}
+.alh {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.alh .ti svg {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+.aln {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  justify-items: start;
+  gap: 1px;
+}
+.aln strong {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.aln .dpq {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-style: normal;
+}
+.aln .dpq b {
+  font-size: 14px;
+  letter-spacing: -1px;
+  color: #f2c64c;
+}
+.alf {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #6fae6a33;
+  color: #a6e6a0;
+  font-size: 12px;
+}
+.alr .svs {
+  margin: 0;
+}
+/* Charakter am Regiment bzw. im Stab */
+.alch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 6px;
+  border: 1px solid #c9973a88;
+  border-radius: 8px;
+  background: #c9973a14;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+.alch .ti svg,
+.alch .ti img {
+  width: 30px;
+  height: 30px;
+  display: block;
+  border-radius: 50%;
+}
+.alcn {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.alcn small {
+  color: var(--mut);
+  font-size: 12px;
+}
+button.alch {
+  cursor: pointer;
+}
+.alch.add {
+  justify-content: center;
+  border-style: dashed;
+  background: none;
+  color: var(--mut);
+  font-size: 13.5px;
+}
+.alch.add.ctgt {
+  border-style: solid;
+  border-color: #f2c64c;
+  background: #f2c64c22;
+  color: var(--ink);
+  animation: alpulse 1.2s ease-in-out infinite;
+}
+@keyframes alpulse {
+  50% {
+    box-shadow: 0 0 10px #f2c64c;
+  }
+}
+.alplus {
+  font-size: 17px;
+  font-weight: 700;
+  color: #f2c64c;
+}
+.alpk {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid #f2c64c;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: #f2c64c;
+}
+.alr.sel .alpk {
+  background: #f2c64c;
+  color: #1a1408;
+}
+.alch .gx {
+  position: static;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+  line-height: 30px;
+  cursor: pointer;
+}
+.alcs {
+  margin-left: 14px;
+}
+.alrec > summary {
+  cursor: pointer;
+  padding: 6px 2px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.al .gstash h5 {
+  margin: 6px 0 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .alch.add.ctgt {
+    animation: none;
+  }
+}
+.bpw {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Armeelager: leere Plätze nebeneinander, belegte über die ganze Breite */
+.al .gslots {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.al .gslot.on {
+  grid-column: 1 / -1;
+}
+.al .gslot:not(.on) {
+  min-width: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+  justify-content: center;
+}
+.al .gslot:not(.on) .gsn {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+}
+.alcs {
+  margin-left: 0;
+}
+body[data-bt='gear'] #resP .treeb,
+body[data-bt='gear'] #resP [data-a='tree'] {
+  display: none;
+}
+
+/* Alchemie: Steine in Gruppen und Stapeln, „Jetzt möglich“ (42-alc-list.js) */
+.echg h5 {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mut);
+  text-transform: none;
+}
+.echg .echips {
+  margin: 4px 0 2px;
+}
+.echip .ecn {
+  margin-left: 1px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: #f2c64c;
+  color: #1a1408;
+  font-size: 12px;
+  font-weight: 700;
+}
+.alcp {
+  margin: 12px 0 4px;
+  display: grid;
+  gap: 5px;
+}
+.alcp h4 {
+  margin: 0;
+  font-size: 14px;
+}
+.alcp h4 small {
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #f2c64c;
+  color: #1a1408;
+  font-weight: 700;
+}
+.alcpo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--line, #6b4a3a);
+  border-radius: 9px;
+  background: #00000033;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.alcpo.v {
+  border-color: #8fd8ff88;
+}
+.alcpo.f {
+  border-color: #c9973a;
+}
+.alcpo.unk strong {
+  color: var(--mut);
+}
+.alcps {
+  flex: none;
+  display: flex;
+}
+.alcps .estone {
+  margin-right: -6px;
+}
+.alcps .estone svg,
+.alcps .estone img,
+.alcps .estone .gpx {
+  width: 26px;
+  height: 26px;
+  display: block;
+}
+.alcps .estone:last-child {
+  margin-right: 0;
+}
+.alcpt {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.alcpt strong {
+  font-size: 14px;
+}
+.alcpt small {
+  font-size: 12.5px;
+  color: var(--mut);
+}
+
+/* Aufstellen bei seitlichen Schlachten: Feld um 90° gedreht zeigen (42-deploy-rot.js) – eigene Zone breit unten.
+   Der Rahmen wird quer (150 : 120), Feld, Marken und Effekte drehen sich gemeinsam; Zoom und Verschieben
+   (42-deploy-zoom.js) wirken danach in Bildschirmrichtung. */
+.bwrap.latr {
+  --latr: 90deg;
+  overflow: hidden;
+}
+.bwrap.latr::before {
+  content: '';
+  display: block;
+  padding-top: 80%;
+}
+.bwrap.latr > #board,
+.bwrap.latr > #layer,
+.bwrap.latr > #fx {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 80%;
+  height: 125%;
+  transform-origin: 0 0;
+  transform: rotate(-90deg) translateX(-100%);
+}
+.bwrap.latr.dz > #board,
+.bwrap.latr.dz > #layer,
+.bwrap.latr.dz > #fx {
+  transform: translate(var(--dzx, 0), var(--dzy, 0)) scale(var(--dzs, 1)) rotate(-90deg) translateX(-100%);
+}
+/* Einzelmarken (Lager, Wesen, Türme) bleiben aufrecht; Feldzeichen der Regimenter über --latr */
+.bwrap.latr .tk:not(.blk) > .tin {
+  rotate: 90deg;
+}
+@media (max-width: 600px) {
+  /* gedreht ist das Feld flach genug: volle Breite statt der Verkleinerung für seitliche Karten */
+  [data-st='deploy'] .bwrap.latr:not(.half) {
+    max-width: 560px;
+  }
+}
+
+/* Bauen: das Feld „Armee“ unter den Reitern entfällt (Florens, 2.12.) – das Heer steht im Reiter Armeelager.
+   Beim Aufstellen bleibt die Heerliste. */
+[data-st='build'] #armyP {
+  display: none;
+}
+/* Seltener Element-Stein einer Kombination: deutlich im Eintrag (42-build-pick.js bpNeed) */
+.bpn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 4px 0 2px;
+  padding: 2px 8px 2px 3px;
+  border: 1.5px solid #9fd88a;
+  border-radius: 9px;
+  background: #9fd88a1c;
+  color: var(--ink);
+  font-style: normal;
+  font-size: 13.5px;
+  line-height: 1.15;
+  opacity: 1;
+}
+.bpn svg,
+.bpn img,
+.bpn .gpx {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.bpn b {
+  font-weight: 700;
+}
+.bpn u {
+  text-decoration: none;
+  font-weight: 700;
+  color: #9fd88a;
+  white-space: nowrap;
+}
+.bpn.miss {
+  border-color: #ff8a7a;
+  background: #ff8a7a22;
+}
+.bpn.miss u {
+  color: #ff8a7a;
+}
+.opt.nostone > .oi,
+.opt.nostone em.pv {
+  opacity: 0.5;
+}
+/* Einheitenbaum: Marke am Kästchen, wenn die Einheit einen Element-Stein braucht */
+.tnode .tel {
+  position: absolute;
+  left: -7px;
+  top: -9px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid #f2c64c;
+  background: var(--pn);
+  display: grid;
+  place-items: center;
+}
+.tnode .tel svg,
+.tnode .tel img,
+.tnode .tel .gpx {
+  width: 16px;
+  height: 16px;
+}
+
+/* Armeelager: Vorschau, was ein gewählter Charakter oder Gegenstand am Regiment ändert (alPrev) */
+.alpv {
+  display: grid;
+  gap: 3px;
+  padding: 5px 7px;
+  border: 1.5px solid #f2c64c;
+  border-radius: 8px;
+  background: #f2c64c1a;
+}
+.alpvh {
+  font-size: 13.5px;
+  color: #f2c64c;
+}
+.alpv .svs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.alpv small,
+.alpv0,
+.alfx {
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--mut);
+}
+.alfx {
+  display: block;
+  margin-top: -2px;
+  padding: 0 4px;
+}
+.svc.dn {
+  font-size: 13.5px;
+  padding: 1px 6px;
+  border-color: #ff8a7a;
+  background: #ff8a7a22;
+  color: var(--ink);
+}
+.svc.dn b {
+  font-size: 16px;
+  color: #ff9d8f;
+}
+.svc.dn s {
+  font-size: 11.5px;
+  color: var(--mut);
+  text-decoration: none;
+}
+.bpn b {
+  line-height: 1.1;
+}
+.bpn > :first-child {
+  align-self: center;
+}
+/* Erklärung der neuen Völker (19-volk-hilfe.js): Volkswahl, Regeln, Menü „Dein Volk“, Fenster */
+.vhelp {
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.vhelp .vkern {
+  margin: 4px 0 6px;
+  font-weight: 700;
+}
+.vhelp h4 {
+  margin: 8px 0 2px;
+  font-size: 13px;
+  color: var(--br);
+}
+.vhelp ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.vhelp li {
+  margin: 1px 0;
+}
+.vhelp .vzei {
+  list-style: none;
+  padding-left: 2px;
+}
+.vhelp .vzei b {
+  display: inline-block;
+  width: 1.4em;
+  text-align: center;
+  color: var(--br);
+}
+.facc .vhelp {
+  margin-top: 6px;
+  font-weight: 400;
+}
+.vhbtn {
+  margin-left: 6px;
+  border-color: var(--br);
+}
+.vhelpM {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: #000a;
+}
+.vhelpM.on {
+  display: flex;
+}
+.vhelpM .vhbox {
+  width: min(560px, 100%);
+  max-height: 88vh;
+  overflow: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--br);
+  border-radius: 12px;
+  background: var(--pn, #1d1a16);
+  color: var(--ink, #eee);
+}
+.vhelpM .vhhd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  color: var(--br);
+}
+
+/* Armeelager, kompaktes Roster (42-armeelager.js, Florens 2.12.): kleine Karte je Regiment, Werte als Kästchen,
+   Charakter und Ausrüstung als Symbole, „mehr“ klappt auf */
+.al .alr {
+  gap: 4px;
+  margin-bottom: 5px;
+  padding: 6px;
+}
+.al .alh {
+  gap: 6px;
+}
+.al .alh .ti svg {
+  width: 30px;
+  height: 30px;
+}
+.al .aln {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px 6px;
+}
+.almore {
+  flex: none;
+  min-height: 30px;
+  padding: 2px 8px;
+  border: 1px solid #ffffff33;
+  border-radius: 8px;
+  background: #00000040;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.almore.on {
+  border-color: #f2c64c;
+  color: #f2c64c;
+}
+.alv {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+.alvc {
+  display: grid;
+  justify-items: center;
+  padding: 1px 0 2px;
+  border: 1px solid var(--ln);
+  border-radius: 6px;
+  background: #0000003a;
+  min-width: 0;
+}
+.alvc small {
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: var(--mut);
+  white-space: nowrap;
+}
+.alvc b {
+  font-size: 16px;
+  line-height: 1.15;
+  color: var(--br);
+}
+.alvc.up {
+  border-color: #6fae6a;
+  background: #6fae6a22;
+}
+.alvc.up b {
+  color: #a6e6a0;
+}
+.alvc.dn {
+  border-color: #ff8a7a;
+}
+.alvc.dn b {
+  color: #ff9d8f;
+}
+.almr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.alms {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 2px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed #ffffff3a;
+  border-radius: 8px;
+  background: #00000030;
+  color: var(--mut);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.alms i {
+  font-style: normal;
+  font-size: 15px;
+  opacity: 0.75;
+}
+.alms svg,
+.alms img {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+.alms.on {
+  border: 1.5px solid var(--eb, #c9973a);
+  background: #00000055;
+}
+.alms.tgt {
+  border: 2px solid #f2c64c;
+  background: #f2c64c26;
+  color: #f2c64c;
+}
+.almc {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  height: 34px;
+  padding: 2px 8px 2px 3px;
+  border: 1px solid #c9973a88;
+  border-radius: 17px;
+  background: #c9973a14;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.almc .ti svg,
+.almc .ti img {
+  width: 26px;
+  height: 26px;
+  display: block;
+  border-radius: 50%;
+}
+.almc b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.almc.add {
+  padding-left: 8px;
+  border-style: dashed;
+  background: none;
+  color: var(--mut);
+}
+.almc.add.ctgt {
+  border-style: solid;
+  border-color: #f2c64c;
+  background: #f2c64c22;
+  color: var(--ink);
+  font-weight: 600;
+}
+.alsep {
+  flex: none;
+  width: 1px;
+  height: 22px;
+  margin: 0 2px;
+  background: #ffffff2a;
+}
+.alx {
+  display: grid;
+  gap: 5px;
+  padding-top: 4px;
+  border-top: 1px solid #ffffff1c;
+}
+.alru {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.alru p {
+  margin: 0 0 3px;
+}
+.alru p.xr b {
+  color: #f2c64c;
+}
+/* Gegenstände im Lager: nur Bild, Name, Seltenheit – zwei nebeneinander */
+.alits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.al .gitem.alit {
+  align-items: center;
+  margin: 0;
+  padding: 4px 5px;
+  min-width: 0;
+}
+.al .gitem.alit .gm {
+  gap: 0;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.al .gitem.alit .gm strong {
+  overflow-wrap: anywhere;
+}
+.almc:not(.add) {
+  padding: 2px;
+  flex: none;
+}
+.almc:not(.add) b {
+  padding-right: 6px;
+}
+.almr {
+  flex-wrap: nowrap;
+}
+.almr .alms {
+  flex: 0 1 34px;
+  min-width: 26px;
+}
+/* Stab: Karten etwas enger */
+.al .alr.als .alch {
+  min-height: 36px;
+  padding: 3px 6px;
+}
+.al .alr.als .chd > summary {
+  padding: 1px 2px;
+  font-size: 13px;
+}

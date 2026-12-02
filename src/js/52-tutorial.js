@@ -103,31 +103,13 @@ const TUTC = [
         h: 'Weitere Reiter',
         el: '#btabs',
         t: () =>
-          '<b>Charaktere</b>, <b>Alchemie</b> und <b>Ausrüsten</b>. Eine gelbe Zahl am Reiter zeigt, wie viel dort gerade möglich ist.'
+          '<b>Alchemie</b> (schmieden, brauen, veredeln) und <b>Armeelager</b> (Heer ansehen, Charaktere zuweisen, ausrüsten). Eine gelbe Zahl am Reiter zeigt, wie viel dort gerade möglich ist. Charaktere wirbst du hier bei den Truppen an, sobald die Steine da sind.'
       },
       {
         h: 'Deine Armee',
         el: '#navb',
         t: () =>
           'Dein ganzes Heer siehst du gleich beim Aufstellen in der <b>Heerliste</b> – und jederzeit im Menü <b>☰</b>. Das <b>Armeelager</b> gehört immer dazu: Fällt es in der Schlacht, ist sie verloren. Wenn du fertig bist: <b>„Weiter: Aufstellen“</b>.'
-      }
-    ]
-  },
-  {
-    k: 'off',
-    when: () => TUTB() && S.step === 'build' && S.btab === 'off',
-    p: [
-      {
-        h: 'Charaktere',
-        el: '#offP',
-        t: () =>
-          'Charaktere wirbst du aus genau zwei Rohstoffen an – einer davon ist ein seltenerer wie Stein, Kräuter, Arkan, Kristall oder Silber. Sie kommen gleich voll ausgebildet; bessere Steine machen sie stärker. Ein Charakter schließt sich einem Regiment an, stärkt es und führt Regimenter in seiner Nähe. Nur mit einem <b>General</b> kannst du deinem Heer eine Strategie geben. Einen einfachen hast du schon: Der kostenlose <b>Feldhauptmann</b> führt dein Heer, bis du einen echten General anwirbst – der bringt dazu Werte, Stufen und Ausrüstungsplätze. Stell Regimenter mit <b>Unteroffizier</b> dicht nebeneinander, dann reicht die Aura des Generals über die ganze Linie.'
-      },
-      {
-        h: 'Der Held kämpft mit',
-        el: '#offP',
-        t: () =>
-          'Im Regiment steht der Charakter als eigene Figur vorn – mit eigenen LP und eigenem Angriff, und er fängt ein Viertel des Schadens ab. <b>Fällt er, sind seine Boni weg.</b> Stell ihn also nicht ins gefährlichste Regiment, wenn du auf seinen Bonus angewiesen bist.'
       }
     ]
   },
@@ -153,6 +135,24 @@ const TUTC = [
     k: 'gear',
     when: () => TUTB() && S.step === 'build' && S.btab === 'gear',
     p: [
+      {
+        h: 'Armeelager',
+        el: '#offP',
+        t: () =>
+          'Hier siehst du dein ganzes Heer: jedes Regiment mit Sternen, Güte und Werten. Im Armeelager weist du <b>Charaktere</b> zu (im Stab antippen, dann beim Regiment „Charakter zuweisen“) und legst <b>Ausrüstung</b> an.'
+      },
+      {
+        h: 'Charaktere',
+        el: '#offP',
+        t: () =>
+          'Charaktere wirbst du im Reiter <b>Truppen</b> unter „Jetzt möglich“ an – aus genau zwei Rohstoffen – einer davon ist ein seltenerer wie Stein, Kräuter, Arkan, Kristall oder Silber. Sie kommen gleich voll ausgebildet; bessere Steine machen sie stärker. Ein Charakter schließt sich einem Regiment an, stärkt es und führt Regimenter in seiner Nähe. Nur mit einem <b>General</b> kannst du deinem Heer eine Strategie geben. Einen einfachen hast du schon: Der kostenlose <b>Feldhauptmann</b> führt dein Heer, bis du einen echten General anwirbst – der bringt dazu Werte, Stufen und Ausrüstungsplätze. Stell Regimenter mit <b>Unteroffizier</b> dicht nebeneinander, dann reicht die Aura des Generals über die ganze Linie.'
+      },
+      {
+        h: 'Der Held kämpft mit',
+        el: '#offP',
+        t: () =>
+          'Im Regiment steht der Charakter als eigene Figur vorn – mit eigenen LP und eigenem Angriff, und er fängt ein Viertel des Schadens ab. <b>Fällt er, sind seine Boni weg.</b> Stell ihn also nicht ins gefährlichste Regiment, wenn du auf seinen Bonus angewiesen bist.'
+      },
       {
         h: 'Ausrüsten',
         el: '#offP',

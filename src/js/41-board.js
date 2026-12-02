@@ -293,7 +293,8 @@ function drawLayer(list) {
       bi.style.width = Math.min(300, (7 / o.w) * 100) + '%';
       /* Feldzeichen bleibt aufrecht; der Fahnenstock steht in der Mitte des Regiments */
       /* --camk (37-gfx-cam): beim Zoomen bleibt das Feldzeichen bildschirmgroß */
-      bi.style.transform = `translate(-50%,-50%) rotate(${-deg}deg) scale(var(--camk,1)) translate(30%,-34%)`;
+      /* --latr: gedrehte Aufstell-Ansicht seitlicher Karten (42-deploy-rot.js, style.css) */
+      bi.style.transform = `translate(-50%,-50%) rotate(calc(${-deg}deg + var(--latr, 0deg))) scale(var(--camk,1)) translate(30%,-34%)`;
       const tc = el.querySelector('.tc'),
         tn = '' + (o.n || '');
       if (tc.textContent !== tn) tc.textContent = tn;
@@ -1955,9 +1956,11 @@ const inRect = (el, e) => {
   let drag = null;
   /* up = Bildpunkte, um die der Punkt über dem Finger liegt (gezogene Einheit bleibt sichtbar, siehe LIFT) */
   const wpos = (e, up) => {
+    /* bdFrac (42-deploy-rot.js): beim Aufstellen seitlicher Karten ist die Anzeige gedreht */
     const b = bd.getBoundingClientRect(),
-      px = ((e.clientX - b.left) / b.width) * GW,
-      py = ((e.clientY - (up || 0) - b.top) / b.height) * GH;
+      [fu, fv] = bdFrac(b, e.clientX, e.clientY - (up || 0)),
+      px = fu * GW,
+      py = fv * GH;
     /* mit Kamera (37-gfx-cam): Bildschirmpunkt in Spielkoordinaten umrechnen */
     return camOn() ? camWorld(px, py) : [px, py];
   };

@@ -64,7 +64,8 @@ function dzSync() {
 function dzOnUnit(e) {
   const bd = document.getElementById('board'),
     b = bd.getBoundingClientRect(),
-    [x, y] = latIn(((e.clientX - b.left) / b.width) * GWD, ((e.clientY - b.top) / b.height) * GHD);
+    [fu, fv] = bdFrac(b, e.clientX, e.clientY),
+    [x, y] = latIn(fu * GWD, fv * GHD);
   return fielded().some(o => !isK(o) && hitU(o, x, y));
 }
 function dzBind() {

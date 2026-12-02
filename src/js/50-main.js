@@ -119,7 +119,8 @@ const gearOwner = k => {
     ) {
       S.selE = null;
       /* seitliche Aufstellung: Bildschirmpunkt in den gedrehten Rahmen (placeAt rechnet dort) */
-      const [x, y] = latIn(((e.clientX - b.left) / b.width) * GWD, ((cy - b.top) / b.height) * GHD);
+      const [fu, fv] = bdFrac(b, e.clientX, cy),
+        [x, y] = latIn(fu * GWD, fv * GHD);
       if (d.uid != null) {
         S.selS = [];
         (S.step === 'deploy' && typeof dpDrop === 'function' ? dpDrop : placeAt)(gu(d.uid), x, y);

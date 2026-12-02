@@ -80,7 +80,7 @@ function rulesHTML() {
         `<b>Draft:</b> Einen Stein antippen = nehmen. ⓘ zeigt, was daraus wird; ✓ = der Partner liegt schon in deinem Lager.`,
         `<b>Einheitenbaum</b> (Knopf im Draft und beim Bauen, sonst im Menü): Zwei verschiedene Einheiten einer Stufe ergeben eine der nächsten Stufe. Eine Einheit antippen hebt ihre Linie hervor und zeigt Werte, Herkunft und was daraus wird. Unter jeder Einheit stehen die nötigen Steine: gefüllt = im Lager, hohl = fehlt, umrandet = steckt schon in einem Regiment.`,
         `<b>Lesezeichen:</b> Mit 🔖 merkst du dir eine Einheit. Im Draft und beim Bauen steht dann, was noch fehlt und was als Nächstes zu bauen ist; passende Steine im Pack und passende Bau-Optionen sind markiert. Im Baum: gestrichelt = zu bauen, gold = jetzt baubar, grün = im Heer. Steht die Einheit schon im Heer, gilt das Lesezeichen einem weiteren Regiment.`,
-        `<b>Bauen:</b> Eine Option unter „Jetzt möglich“ antippen baut sofort. In der Armee zwei Einheiten antippen: verschmelzen (gleiche) oder kombinieren (verschiedene). Gegenstände kommen im Reiter „Ausrüsten“ auf den passenden Platz (ziehen oder erst Gegenstand, dann Platz antippen).`,
+        `<b>Bauen:</b> Eine Option unter „Jetzt möglich“ antippen baut sofort. In der Armee zwei Einheiten antippen: verschmelzen (gleiche) oder kombinieren (verschiedene). Gegenstände kommen im Reiter „Armeelager“ auf den passenden Platz (ziehen oder erst Gegenstand, dann Platz antippen).`,
         `<b>Aufstellen:</b> Unter der Karte steht die Heerliste mit allen Regimentern (nach Rolle geordnet, ✓ = steht auf dem Feld). Regiment antippen, dann auf die Karte tippen: Es rückt an die nächste passende Stelle im hellen Aufstellungsstreifen, und das nächste Regiment der Reserve ist gleich gewählt. Ziehen geht auch (am Handy in der Liste kurz halten). Umstellen: Regiment antippen und neue Stelle tippen; zwei aufeinander gezogen tauschen die Plätze. Ist das Feld voll, wechselt ein gewähltes Reserve-Regiment mit dem angetippten auf dem Feld. „↩ Reserve“ holt das gewählte Regiment vom Feld. Zoomen: zwei Finger, Mausrad oder die Knöpfe + − ⟲ in der Karte; gezoomt verschiebt ein Finger auf freiem Boden den Ausschnitt.`,
         `<b>Seitliche Aufstellung:</b> Bei etwa jeder dritten Schlacht liegt dein Streifen links und der des Gegners rechts. Das Gelände bleibt gleich, deine Regimenter rücken dann nach rechts vor. Die Kartenzeile zeigt „Aufstellung seitlich“.`,
         `<b>Strategie:</b> Nur mit General (Charaktere beim Bauen anwerben). Ohne ihn handelt jedes Regiment selbst, später und nur für sich; ohne gewählte Strategie kämpft der General in Schlachtreihe.`
@@ -157,7 +157,7 @@ function rulesHTML() {
       'ausruestung',
       'Ausrüstung',
       ul([
-        `<b>Plätze:</b> Ein Regiment trägt ${SLU.map(s => SLI[s] + ' ' + SLN[s]).join(', ')}; ein Charakter ${SLC.map(s => SLI[s] + ' ' + SLN[s]).join(', ')}. Manche seltenen Regimenter haben zusätzlich einen ✦ Artefakt-Platz. Jeder Gegenstand passt auf genau einen Platz. Anlegen im Reiter „Ausrüsten“ (ziehen oder antippen), ✕ legt zurück ins Lager.`,
+        `<b>Plätze:</b> Ein Regiment trägt ${SLU.map(s => SLI[s] + ' ' + SLN[s]).join(', ')}; ein Charakter ${SLC.map(s => SLI[s] + ' ' + SLN[s]).join(', ')}. Manche seltenen Regimenter haben zusätzlich einen ✦ Artefakt-Platz. Jeder Gegenstand passt auf genau einen Platz. Anlegen im Reiter „Armeelager“ (ziehen oder antippen), ✕ legt zurück ins Lager.`,
         `<b>Werte in Prozent:</b> Angriff und LP von Waffe, Rüstung und Banner zählen als Anteil des Regiments – eine Waffe mit +${Math.round(GEARP.atk * 200)} % Angriff ist bei einem großen, verschmolzenen Regiment genauso viel wert wie bei einem kleinen. Rüstung, Initiative und Standhaftigkeit bleiben feste Punkte. Der Kampf rechnet mit den genauen Werten; die Karte zeigt sie gerundet. Volle Ausrüstung (Waffe, Rüstung, Banner) gewöhnlicher Güte macht ein Regiment etwa so stark wie +40 % LP, edle und legendäre etwa so stark wie ein Stern mehr.`,
         `<b>Güte</b> eines Gegenstands (2–6) verstärkt seine Werte: Güte 3 = volle Werte; Angriff und LP je Stufe ±${Math.round(GEARP.q * 100)} %, Rüstung ±${Math.round(GEARP.aq * 100)} %, alles andere ±25 %. Auch wachsende Fähigkeiten (Eile, Echo, Krit, Regeneration, Heilung, Gewitter …) und Tränke werden stärker.`,
         `<b>Fähigkeiten von Gegenständen</b> sind doppelt so stark wie angeborene (Anteile wie Ausweichen, Echo, Krit, Eile ×1,6, mit Obergrenze). Hat das Regiment dieselbe Fähigkeit schon, addieren sich die Werte, statt sich zu ersetzen.`,
@@ -196,8 +196,8 @@ function rulesHTML() {
         `Element-Steine (${ESK.map(k => RES[k].n).join(', ')} und selten weitere) werden in der Alchemie kombiniert – bei allen Völkern gleich (siehe Alchemie).`,
         `<b>Kombinationen</b> sind mehr als ihre Eltern: Stufe 2 bekommt +${CMBB[2] * 100} % LP und +${CMBA[2]} Angriff, Stufe 3 +${CMBB[3] * 100} % LP und +${CMBA[3]} Angriff. Eine Kombination ist etwa so stark wie ihre beiden Eltern zusammen, braucht aber nur einen Platz auf dem Feld.`,
         ...FK.map(f => `<b>${FAC[f].n}</b>: ${FAC[f].d}`),
-        /* Volksregeln der neuen Völker (19-volk-*.js) */
-        ...Object.values(VOLK).map(V => V.rules).filter(Boolean)
+        /* Volksregeln der neuen Völker: gegliederte Erklärung (19-volk-hilfe.js), sonst der Regeltext des Volkes */
+        ...Object.keys(VOLK).map(f => (VHELP[f] ? `<b>${FAC[f].n}</b>${volkHelpHTML(f)}` : VOLK[f].rules)).filter(Boolean)
       ])
     ) +
     sec(

@@ -169,7 +169,7 @@ const treeNode = (t, x, y, w, on, st, inl) => {
   const mk = marks().includes(t),
     ab = treeAb(t),
     cls = `tnode${inl ? ' inl' : ''}${TREE.sel === t ? ' sel' : on && !on.has(t) ? ' dim' : ''}${mk ? ' mk' : ''}${st[t] ? ' s-' + st[t] : ''}`;
-  return `<button class="${cls}" data-tu="${t}"${inl ? '' : ` style="left:${x}px;top:${y}px;width:${w}px"`}><span class="ti">${tokSVG(t, 0, 1, '')}</span><span class="tt"><span class="tn">${mk ? '🔖 ' : ''}${U[t].n}</span>${ab.length ? `<span class="tab">${ab.join(' · ')}</span>` : ''}${treeDots(t)}</span>${TRBADGE[st[t]] ? `<span class="tbg">${TRBADGE[st[t]]}</span>` : ''}</button>`;
+  return `<button class="${cls}" data-tu="${t}"${inl ? '' : ` style="left:${x}px;top:${y}px;width:${w}px"`}><span class="ti">${tokSVG(t, 0, 1, '')}</span><span class="tt"><span class="tn">${mk ? '🔖 ' : ''}${U[t].n}</span>${ab.length ? `<span class="tab">${ab.join(' · ')}</span>` : ''}${treeDots(t)}</span>${TRBADGE[st[t]] ? `<span class="tbg">${TRBADGE[st[t]]}</span>` : ''}${U[t].needEl && RES[U[t].needEl] ? `<span class="tel" title="braucht einen ${RES[U[t].needEl].n}-Stein">${gemSVG({ type: 'st', k: U[t].needEl, q: 1 })}</span>` : ''}</button>`;
 };
 function treeMain(f, W) {
   const { cols, used, y } = treeLayout(f),
@@ -250,7 +250,7 @@ function treeInfo(f) {
     : '';
   const mk = marks().includes(t),
     lv = TREE.lv;
-  return `<div class="tinf"><div class="tinh"><span class="ti">${tokSVG(t, 0, 1, '')}</span><div><strong>${T.n}</strong> <span class="tag">Stufe ${T.tier}</span><p>${from}${to}</p><p>${treeStoneTxt(t)}</p></div><button class="btn bmbtn${mk ? ' on' : ''}" data-tb="${t}">${mk ? '🔖 Gemerkt ✓' : S && S.fac === f && armyCount(t) ? '🔖 Noch eins merken' : '🔖 Merken'}</button></div><div class="tlv"><button class="btn sm${lv === 1 ? ' on' : ''}" data-tl="1">Kurz</button><button class="btn sm${lv === 2 ? ' on' : ''}" data-tl="2">Ausführlich</button><button class="btn sm${lv === 0 ? ' on' : ''}" data-tl="0">Zu</button></div>${lv ? treeStats(t, lv) : ''}</div>`;
+  return `<div class="tinf"><div class="tinh"><span class="ti">${tokSVG(t, 0, 1, '')}</span><div><strong>${T.n}</strong> <span class="tag">Stufe ${T.tier}</span><p>${from}${to}</p><p>${treeStoneTxt(t)}</p>${typeof bpNeed === 'function' && S && S.fac === f ? bpNeed(t) : T.needEl && RES[T.needEl] ? `<em class="bpn">braucht ${RES[T.needEl].n}-Stein</em>` : ''}</div><button class="btn bmbtn${mk ? ' on' : ''}" data-tb="${t}">${mk ? '🔖 Gemerkt ✓' : S && S.fac === f && armyCount(t) ? '🔖 Noch eins merken' : '🔖 Merken'}</button></div><div class="tlv"><button class="btn sm${lv === 1 ? ' on' : ''}" data-tl="1">Kurz</button><button class="btn sm${lv === 2 ? ' on' : ''}" data-tl="2">Ausführlich</button><button class="btn sm${lv === 0 ? ' on' : ''}" data-tl="0">Zu</button></div>${lv ? treeStats(t, lv) : ''}</div>`;
 }
 /* Einheitentypen, die auf dem Weg zu einem Lesezeichen noch gebaut werden müssen (für die Bau-Optionen) */
 const markPath = () =>
