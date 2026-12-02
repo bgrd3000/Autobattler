@@ -525,8 +525,9 @@ function gfPaint(g, s, fr) {
   }
   g.save();
   /* neue Völker zeichnen eigene Gestalten (Hirsche, Kröten, Krähen, Baumriesen …) selbst (19-volk-*.js) */
-  /* seltene Einheiten haben eigene Figuren (48-gfx-rare) */
-  if (RFIG[s.u] && RFIG[s.u](g, r, s, f)) s = { ...s, done: 1 };
+  /* seltene Einheiten haben eigene Figuren (48-gfx-rare); geheime Abarten (19-rare-combo, Feld gift) die ihrer seltenen Einheit */
+  const RF0 = RFIG[s.u] || RFIG[(U[s.u] || {}).gift];
+  if (RF0 && RF0(g, r, s, f)) s = { ...s, done: 1 };
   const VX = typeof VOLK !== 'undefined' && VOLK[s.fc] && VOLK[s.fc].gfx;
   if (!s.done && VX && VX.paint && VX.paint(g, r, s, f)) s = { ...s, done: 1 };
   if (!s.done) switch (s.b) {
