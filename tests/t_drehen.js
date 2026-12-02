@@ -85,7 +85,8 @@ const chk=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.l
   {
     const a = reg(T), b = reg(T);
     a.dis = 2; b.dis = 9;
-    chk(drillT(a) > drillT(b) && wheelStep(a) === wheelStep(b), 'Disziplin 2/9: Wende ' + drillT(a).toFixed(1) + '/' + drillT(b).toFixed(1) + ' s, Schwenken gleich');
+    const ka = wheelStep(a) / wheelStep(a, 1), kb = wheelStep(b) / wheelStep(b, 1);
+    chk(drillT(a) > drillT(b) && ka < kb && kb <= 1, 'Disziplin 2/9: Wende ' + drillT(a).toFixed(1) + '/' + drillT(b).toFixed(1) + ' s, Schwenken mit ' + Math.round(ka * 100) + '/' + Math.round(kb * 100) + ' % des Höchsttempos');
   }
   /* nahe am Feind keine 90°-Wende (keine Kolonne), Kehrt bleibt erlaubt */
   {

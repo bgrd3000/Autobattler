@@ -108,9 +108,10 @@ function shoreOk(u, n0, ov0) {
   return false;
 }
 /* Drehen (Florens, 2.12.2026) – drei Arten:
-   Schwenken: Drehung um die vordere Ecke; die äußere Ecke läuft höchstens mit dem Höchsttempo (Disziplin wirkt nicht).
+   Schwenken: Drehung um die vordere Ecke; die äußere Ecke läuft auf dem Kreisbogen mit wh + whD × Disziplin des
+     Höchsttempos – träge, stark abhängig von der Disziplin (Florens 2.12.: 22 % bei Disziplin 1 bis 80 % bei 10).
    Auf der Stelle drehen: die Figuren drehen sich, der Block richtet sich stufenlos neu aus – langsamer als Schwenken
-     (Anteil spot + spotD × Disziplin der Schwenkgeschwindigkeit).
+     (Anteil spot der Schwenkgeschwindigkeit).
    Wende: 90° (Flanke wird Front – der Block wird zur Kolonne, so breit, wie er vorher tief war) oder 180° (Kehrt).
      Feste Zeit drill + drillD × (10 − Disziplin); gewählt, wenn sie samt Restdrehung schneller ist als Schwenken
      bzw. Drehen. Eine 90°-Wende nur im Stand (im Marsch wird geschwenkt, Florens 2.12.) und weiter als near Schritt
@@ -118,14 +119,16 @@ function shoreOk(u, n0, ov0) {
    Zurück aus der Wende-Kolonne in die Linie: Umformen im Stand, ref + refD × (10 − Disziplin) + Breite × refW Sekunden
      (bei Feind in der Nähe oder wenn keine Kolonne mehr gebraucht wird). Eine weitere 90°-Wende macht wieder eine Linie.
    Bewegliche Truppen (Reiterei, Tiere, Flieger) wenden und formen um MOBX.rf so schnell. on: 0 = Verhalten bis 0.19 */
-const TURN = { on: 1, q: 1, spot: 0.25, spotD: 0.05, drill: 1, drillD: 1.5 / 9, cd: 3, cdD: 0.6, near: 18, ref: 1, refD: 0.5, refW: 0.05 };
+const TURN = { on: 1, q: 1, wh: 0.155, whD: 0.0645, spot: 0.6, drill: 1, drillD: 1.5 / 9, cd: 3, cdD: 0.6, near: 18, ref: 1, refD: 0.5, refW: 0.05 };
 const mobF = u => (isMobile(u) ? MOBX.rf : 1),
   drillT = u => (TURN.drill + TURN.drillD * (10 - (u.dis || 5))) * mobF(u),
   refT = u => (TURN.ref + TURN.refD * (10 - (u.dis || 5)) + u.w * TURN.refW) * mobF(u);
-/* größte Drehung je Takt beim Schwenken: die äußere Ecke (Abstand Breite) läuft mit dem Höchsttempo */
-function wheelStep(u) {
-  const sp = Math.max(0.5, u.spd * spF(u)) * DT;
-  return Math.min((u.cls === 'cav' || u.cls === 'fly' ? 2.6 : u.cls === 'siege' ? 1 : 1.7) * DT, Math.max(0.12, sp / Math.max(1, u.w)));
+/* größte Drehung je Takt beim Schwenken: die äußere Ecke (Abstand Breite) läuft mit dem Höchsttempo (full)
+   bzw. mit dem Anteil nach Disziplin */
+function wheelStep(u, full) {
+  const sp = Math.max(0.5, u.spd * spF(u)) * DT,
+    k = full ? 1 : Math.min(1, TURN.wh + TURN.whD * (u.dis || 5));
+  return Math.min((u.cls === 'cav' || u.cls === 'fly' ? 2.6 : u.cls === 'siege' ? 1 : 1.7) * DT, Math.max(0.12, sp / Math.max(1, u.w))) * k;
 }
 /* 90°-Wende erlaubt? Nicht im Nahkampf, nicht nahe am Feind, nicht aus einer Marschkolonne */
 function quarterOK(u) {
@@ -186,8 +189,8 @@ function turnTo(u, a, noWheel) {
   const ds = u.dis || 5;
   const sp = Math.max(0.5, u.spd * spF(u)) * DT,
     mx = TURN.on
-      ? wheelStep(u) * (noWheel ? TURN.spot + TURN.spotD * ds : 1)
-      : wheelStep(u) * (noWheel ? 0.25 + 0.05 * ds : 0.5 + 0.06 * ds);
+      ? wheelStep(u) * (noWheel ? TURN.spot : 1)
+      : wheelStep(u, 1) * (noWheel ? 0.25 + 0.05 * ds : 0.5 + 0.06 * ds);
   if (TURN.on) {
     /* Wende um 90° oder 180°, wenn sie schneller ist */
     const dr = CTX && drillPick(u, d, mx, noWheel);
