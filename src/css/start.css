@@ -1,4 +1,4 @@
-/* Startbildschirm (47-start.js, 47-start-bg.js): gezeichnetes Heerlager als Hintergrund, Titel, Hauptmenü, Völker.
+/* Startbildschirm (47-start.js, 47-start-bg.js): gezeichnete Burg als Hintergrund, Titel, Hauptmenü, Völker.
    Nach den Oberflächen geladen; Knöpfe behalten .btn, damit jede Oberfläche sie wie gewohnt zeichnet. */
 body.startOn .startP {
   background: #0d1022;
@@ -64,16 +64,6 @@ body.startOn .startP {
   text-transform: uppercase;
   text-shadow: 0 1px 2px #000;
 }
-.sth-orn {
-  display: block;
-  width: min(420px, 70vw);
-  height: 12px;
-  margin: 8px auto;
-  background:
-    radial-gradient(circle, #f2c64c 0 3px, transparent 4px) center / 12px 12px no-repeat,
-    linear-gradient(90deg, transparent, #c8963a 30%, #f2c64c 50%, #c8963a 70%, transparent) center / 100% 2px no-repeat;
-}
-
 .sth-menu {
   width: min(440px, 100%);
   display: flex;
@@ -101,34 +91,6 @@ body.startOn .startP {
   font-size: 16px;
 }
 
-.sth-facs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: clamp(8px, 2.5vw, 22px);
-  animation: sthIn 0.9s 0.3s ease-out both;
-}
-.sth-facs span {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  width: 64px;
-}
-.sth-facs .emb {
-  width: 40px;
-  height: 40px;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
-  transition: transform 0.2s;
-}
-.sth-facs span:hover .emb {
-  transform: translateY(-3px) scale(1.08);
-}
-.sth-facs small {
-  color: #e8d8b8;
-  font-size: 11px;
-  text-shadow: 0 1px 2px #000;
-}
 .sth .stfoot {
   margin-top: auto;
 }
@@ -146,8 +108,7 @@ body.startOn .startP {
 }
 @media (prefers-reduced-motion: reduce) {
   .sth-title,
-  .sth-menu,
-  .sth-facs {
+  .sth-menu {
     animation: none;
   }
 }
@@ -160,15 +121,6 @@ body.startOn .startP {
   }
   .sth-menu .stbig {
     min-height: 52px;
-  }
-  .sth-facs {
-    gap: 4px;
-  }
-  .sth-facs span {
-    width: 60px;
-  }
-  .sth-facs small {
-    font-size: 10px;
   }
 }
 
@@ -212,4 +164,94 @@ body.startOn .startP {
 .setup .cfgr .lbl {
   width: 100%;
   min-width: 0;
+}
+
+/* Burgleben in den Menüs (47-burg.js, 47-start-bg.js): kleine Leinwände, grob gepixelt vergrößert.
+   #burgBg = Burgsaal hinter Übersicht und Lobby, #burgFx = Feuerschalen und Besuch auf offenen Fenstern. */
+.startP .stbg,
+.burgcv {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.burgcv {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+body.menuOn #burgBg,
+body.lobbyOn #burgBg {
+  display: block;
+  z-index: 59; /* knapp unter Übersicht (60) und Lobby (61) */
+}
+body.startOn #burgBg {
+  display: none;
+}
+#burgFx.on {
+  display: block;
+  z-index: 62; /* über den Fenstern, fängt keine Tipps ab */
+}
+/* Übersicht und Lobby lassen den Saal durchscheinen (nur wenn 47-burg.js läuft: body.burg) */
+:root body.burg .menu#menuP,
+:root body.burg #lobbyP {
+  background: rgba(8, 10, 14, 0.22) !important;
+}
+
+/* Startbildschirm aufgeräumt (Florens, 1.12.): schmales Menü, kleine einzeilige Knöpfe, Fuß in einer Zeile.
+   Die Unterzeilen der Knöpfe entfallen – nur „Feldzug fortsetzen“ zeigt weiter, welcher Feldzug gemeint ist. */
+:root body .sth-menu {
+  width: min(304px, 100%);
+  gap: 6px;
+  padding: 8px;
+  background: rgba(12, 9, 10, 0.5);
+}
+:root body .sth-menu .stbig {
+  min-height: 0;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  font-size: 16px;
+}
+:root body .sth-menu .stbig small {
+  display: none;
+}
+:root body .sth-menu .stbig[data-a='stCont'] small {
+  display: block;
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root body .sth-row {
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+:root body .sth-row .stbig {
+  font-size: 13px;
+  padding-left: 0;
+  padding-right: 0;
+  white-space: nowrap;
+}
+.sth .stfoot.in {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 10px;
+}
+.sth .stfoot.in .btn.sm {
+  min-height: 0;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  font-size: 11.5px;
+}
+.sth .stfoot.in .ver {
+  font-size: 11.5px;
+  opacity: 0.75;
+}
+.sth .stfoot.in .credit {
+  flex-basis: 100%;
+  font-size: 10px;
+  opacity: 0.6;
 }

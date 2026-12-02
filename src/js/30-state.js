@@ -74,7 +74,7 @@ const NMAX = 8,
   cfgLoad = () => {
     try {
       const c = JSON.parse(localStorage.getItem('kampagne.cfg'));
-      if (c && c.n >= 2 && c.n <= NMAX && Array.isArray(c.facs) && c.facs.some(f => FAC[f]) && c.nb >= 2) return cfgFix(c);
+      if (c && c.n >= 2 && c.n <= NMAX && Array.isArray(c.facs) && c.facs.some(f => FAC[f]) && (c.nb >= 2 || c.nb === 0)) return cfgFix(c);
     } catch (e) {
       /* kein Speicher */
     }
@@ -94,7 +94,17 @@ const NMAX = 8,
       .replace(/[\u0000-\u001f\u007f<>]/g, '')
       .trim()
       .slice(0, ARMYMAX),
-  NB = () => (S && S.cfg && S.cfg.nb) || 8;
+  /* Endlosmodus (nb = 0): keine feste Zahl Schlachten, der Feldzug endet mit der LIVES-ten eigenen Niederlage */
+  LIVES = 3,
+  endless = () => !!(S && S.cfg && S.cfg.nb === 0),
+  NB = () => (endless() ? 0 : (S && S.cfg && S.cfg.nb) || 8),
+  livesLeft = () => LIVES - ((S && S.tab && S.tab[''] && S.tab[''].l) || 0),
+  /* Länge, nach der sich Kartenwahl und Spätphase richten: im Endlosmodus wie ein Feldzug über 12 Schlachten,
+     danach bleibt es bei den großen Feldern */
+  mapNb = () => (endless() ? 12 : NB()),
+  /* „Schlacht 3/8“ bzw. im Endlosmodus „Schlacht 3 · Leben 2/3“ */
+  roundTxt = () => (endless() ? `${S.round} · Leben ${livesLeft()}/${LIVES}` : `${S.round}/${NB()}`),
+  nbTxt = nb => (nb === 0 ? 'Endlos' : `${nb} Schlachten`);
 const isDraftR = r => r % 2 === 1,
   /* Fortschritt auf der alten 16-Runden-Skala (Steingüte, Feldgröße, KI-Ausbau) */
   rEq = r => 2 * r - 1,
@@ -245,7 +255,7 @@ function newRun() {
     tab: {}
   };
   /* erste Schlacht: immer ein normales Feld (große Felder erst im letzten Drittel, siehe mapPool) */
-  const P0 = mapPool(1, NB());
+  const P0 = mapPool(1, mapNb());
   S.map = mkMap(P0[rnd(P0.length)]);
   S.units.push({ uid: S.uid++, t: 'KNG', s: 1, b: zero(), f: 0, pos: null, el: '', kr: 1, ins: [] });
   place([S.units[0]], 0, S.map);
@@ -339,7 +349,7 @@ function startRound() {
   S.prev = false;
   S.selE = null;
   S.msg0 =
-    `Schlacht ${S.round}/${NB()} auf ${S.map.n} gegen ${S.ename}. Wetter: ${WX[S.wx].n} (${WX[S.wx].d}). ` +
+    `Schlacht ${roundTxt()} auf ${S.map.n} gegen ${S.ename}. Wetter: ${WX[S.wx].n} (${WX[S.wx].d}). ` +
     (dr
       ? `Erst Draft mit allen Heeren (${DRP} Packs zu je ${DRS} Steinen), dann bauen und aufstellen.`
       : `Diesmal kein Draft (nur vor jeder zweiten Schlacht) – direkt bauen und aufstellen.`);
@@ -401,6 +411,7 @@ function draftDone() {
   S.step = 'build';
   if (!S.mp) S.ai.forEach(ai => aiBuild(ai, rEq(S.round)));
   S.enemy = S.opp.army;
+  if (typeof aiDuelSoon === 'function') aiDuelSoon();
   S.booster = [];
   S.msg =
     S.mp && !S.enemy

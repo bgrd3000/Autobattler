@@ -190,28 +190,28 @@ function aiBuild(ai, r) {
   }
   if (!AIPAY.on) aiChars(ai, r);
   /* Schmiede zuerst: Werkstoff + Element-Steine für freie Plätze der stärksten Regimenter (17-forge.js) */
-  aiForge(ai, us);
+  aiForge(ai, us, r);
   /* Alchemie: Element-Steine in Dreier- (sonst Zweier-)Gruppen kombinieren; Gegenstände bekommt die stärkste Einheit ohne */
-  {
-    const el = ai.stash.filter(st => RES[st.k].el);
-    ai.stash = ai.stash.filter(st => !RES[st.k].el);
-    ai.chr = ai.chr || [];
-    while (el.length) {
-      const g = el.splice(0, el.length >= 3 && el.length !== 4 ? 3 : Math.min(2, el.length));
-      /* drei gleiche Steine werden immer veredelt (19-refine.js); der bessere Stein kommt zurück in den Vorrat */
-      if (canRefine3(g)) {
-        el.push(refineOut(g[0]));
-        continue;
+  /* Element-Steine: nur noch veredeln (drei gleiche); sonst bleiben sie für die Schmiede im Lager (Florens, 1.12.:
+     Wesen und Charaktere entstehen nur noch als Artefakt der Schmiede) */
+  for (let again = true; again; ) {
+    again = false;
+    const el = ai.stash.filter(isElSt);
+    /* Veredeln kostet Gesamtgüte (drei Güte 1 = 3, ein Güte 2 = 2) – nur, wenn mehr Steine da sind als eine Schmiede fasst */
+    if (el.length <= FORGE.slots) break;
+    for (const st of el) {
+      const g = el.filter(o => o.k === st.k && stQ(o) === stQ(st)).slice(0, 3);
+      if (g.length === 3 && canRefine3(g)) {
+        ai.stash = ai.stash.filter(o => !g.includes(o));
+        ai.stash.push(refineOut(g[0]));
+        again = true;
+        break;
       }
-      const loot = [],
-        o = alcMake(g.map(st => RES[st.k].el).join(''), us, ai.chr, loot, Math.min(6, alcQ(g) + (r >> 3)));
-      loot.forEach(it => aiEquip(us, ai.chr, it));
-      if (!o) break;
     }
   }
   /* Ausrüstungs-Alchemie (0.15): seltene Rohstoffe der Güte 4–6 paarweise zu Ausrüstung */
   {
-    const gr = ai.stash.filter(st => isGearRes(st) && stQ(st) > 3);
+    const gr = ai.stash.filter(st => isGearRes(st) && !isForm(st) && stQ(st) > 3); /* Werkstoffe bleiben für die Schmiede */
     ai.stash = ai.stash.filter(st => !gr.includes(st));
     while (gr.length >= 2) {
       const loot = [];
@@ -345,31 +345,48 @@ function aiEquip(us, chr, it) {
   return true;
 }
 
-/* KI schmiedet: für jeden freien Platz (Waffe, Rüstung, Banner) der stärksten Regimenter den besten Werkstoff dieser Form
-   mit den besten Element-Steinen (höchste Güte zuerst, bis zur Zahl der Plätze); was entsteht, legt sie gleich an */
-function aiForge(ai, us) {
-  const ord = us.filter(u => !isK(u)).sort((a, b) => U[b.t].val * b.s - U[a.t].val * a.s);
+/* KI schmiedet (17-forge.js): Werkstoff mit den meisten Plätzen zuerst, dazu die besten Element-Steine (seltene zuerst,
+   dann nach Güte). Ziel: freier Platz beim stärksten Regiment (Waffe, Rüstung, Banner) bzw. bei einem Charakter (Talisman,
+   Trank); sonst ersetzt sie einen deutlich schwächeren geschmiedeten Gegenstand. Vor Runde AIFG.wait wartet sie, bis
+   genug Steine für alle Plätze da sind – so entstehen weniger, aber größere Gegenstände. */
+const AIFG = { wait: 5, up: 2 };
+function aiForge(ai, us, r) {
+  const regs = us.filter(u => !isK(u)).sort((a, b) => U[b.t].val * b.s - U[a.t].val * a.s),
+    chs = [...(ai.chr || []), ...us.filter(u => u.ch).map(u => u.ch)].filter(c => !CHR[c.c].free),
+    gOf = e => (e && RELI[e.r] && RELI[e.r].fx ? RELI[e.r].fx.G : 0),
+    stV = st => Math.min(5, stQ(st)) * (RES[st.k].el && !ESK.includes(st.k) ? 2 : 1);
   for (let guard = 0; guard < 12; guard++) {
-    const el = ai.stash.filter(isElSt).sort((a, b) => stQ(b) - stQ(a));
+    const el = ai.stash.filter(isElSt).sort((a, b) => stV(b) - stV(a));
     if (!el.length) return;
-    /* Form mit freiem Platz beim stärksten Regiment, für die ein Werkstoff da ist */
+    const ws = ai.stash.filter(isForm).sort((a, b) => forgeSlots(b) - forgeSlots(a) || stQ(b) - stQ(a));
     let pick = null;
-    for (const u of ord) {
-      for (const sl of SLU) {
-        if (eqOf(u)[sl]) continue;
-        const w = ai.stash.filter(st => isForm(st) && FORGE.form[st.k].sl === sl).sort((a, b) => stQ(b) - stQ(a))[0];
-        if (w) {
-          pick = w;
-          break;
-        }
+    for (const w of ws) {
+      const sl = FORGE.form[w.k].sl,
+        hold = SLU.includes(sl) ? regs : chs;
+      const free = hold.find(x => !eqOf(x)[sl]);
+      const n = Math.min(el.length, forgeSlots(w)),
+        G = el.slice(0, n).reduce((a, st) => a + stV(st), 0);
+      /* früh: warten, bis alle Plätze gefüllt werden können */
+      if (r !== undefined && r < AIFG.wait && n < forgeSlots(w)) continue;
+      if (free) {
+        pick = { w, n, x: free, sl };
+        break;
       }
-      if (pick) break;
+      const weak = hold.filter(x => eqOf(x)[sl] && gOf(eqOf(x)[sl]) && G >= gOf(eqOf(x)[sl]) + AIFG.up).sort((a, b) => gOf(eqOf(a)[sl]) - gOf(eqOf(b)[sl]))[0];
+      if (weak) {
+        pick = { w, n, x: weak, sl };
+        break;
+      }
     }
     if (!pick) return;
-    const use = [pick, ...el.slice(0, forgeSlots(pick))];
+    const use = [pick.w, ...el.slice(0, pick.n)];
     ai.stash = ai.stash.filter(st => !use.includes(st));
     const loot = [];
-    forgeMake(use, loot);
-    loot.forEach(it => aiEquip(us, ai.chr, it));
+    forgeMake(use, loot, us, ai.chr);
+    for (const it of loot) {
+      if (it.type !== 'rel') continue;
+      if (slotOf(it.r) === pick.sl) eqOf(pick.x)[pick.sl] = { r: it.r, q: it.q || 2 };
+      else aiEquip(us, ai.chr, it);
+    }
   }
 }

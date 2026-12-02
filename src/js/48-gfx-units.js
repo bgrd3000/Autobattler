@@ -123,6 +123,12 @@ function gfxModels(o, deg, ms, seen) {
     m.ac = o.ac || 'h';
     m.cg = !!o.cg;
     m.fl = !!o.fl;
+    /* Verzauberung: Schein je Figur (48-gfx-glow); Art und Farbe wie beim früheren Rahmen am Block */
+    m.mg = o.en || '';
+    if (m.mg) {
+      m.me = EK.includes(m.mg[0]) ? m.mg[0] : 'x';
+      m.gc = geHex(EL[m.mg[m.mg.length - 1]].c);
+    }
     /* Rüstung färbt die Figuren (17-gear.js MAT) */
     m.tn = o.erm && MAT[o.erm] ? MAT[o.erm].t : 0xffffff;
     /* vorne steht, wer im ersten oder zweiten Glied ist; lockere Ordnungen kämpfen alle */

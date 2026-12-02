@@ -13,13 +13,13 @@ const TUTC = [
       {
         h: 'Willkommen bei „Die Kampagne“',
         t: () =>
-          `Du führst ein Heer durch einen Feldzug aus <b>${NB()} Schlachten</b> gegen KI-Heere. Die Schlachten laufen von selbst – deine Arbeit ist die Vorbereitung: Rohstoffe draften, Einheiten bauen, das Heer aufstellen. Wer am Ende Platz 1 der Rangliste hält, gewinnt (Sieg = 3 Punkte).`
+          `Du führst ein Heer durch einen Feldzug ${endless() ? `ohne feste Länge (<b>Endlos</b>: Schluss nach deiner ${LIVES}. Niederlage)` : `aus <b>${NB()} Schlachten</b>`} gegen KI-Heere. Die Schlachten laufen von selbst – deine Arbeit ist die Vorbereitung: Rohstoffe draften, Einheiten bauen, das Heer aufstellen. Wer am Ende Platz 1 der Rangliste hält, gewinnt (Sieg = 3 Punkte).`
       },
       {
         h: 'Spieloptionen',
         el: '#facP .cfg',
         t: () =>
-          'Deine Spieloptionen: Name deines Heeres, Heere, Schlachten und die Völker der Gegner. <b>⚙ Spieloptionen</b> ändert sie. Für den Anfang reichen <b>2 Heere</b> und <b>4 Schlachten</b> – so lernst du alles in kurzer Zeit.'
+          'Deine Spieloptionen: Name deines Heeres, Heere, Schlachten (oder Endlos) und die Völker der Gegner. <b>⚙ Spieloptionen</b> ändert sie. Für den Anfang reichen <b>2 Heere</b> und <b>4 Schlachten</b> – so lernst du alles in kurzer Zeit.'
       },
       {
         h: 'Volk wählen',
@@ -49,7 +49,7 @@ const TUTC = [
         h: 'Seltene Steine',
         el: '#booster',
         t: () =>
-          'Manchmal liegen <b>edle Rohstoffe</b> im Pack – Steine der Güte 4–6, etwa Mithril oder Damaszener –, sehr selten ein <b>seltener Element-Stein</b> (Licht, Blitz, Leben …). Greif zu: Nur mit ihnen entstehen in der Alchemie starke Dinge.'
+          'Manchmal liegen <b>edle Rohstoffe</b> im Pack – Steine der Güte 4–6 –, sehr selten ein <b>seltener Element-Stein</b> (Licht, Blitz, Leben …). Greif zu: Ein guter Werkstoff öffnet in der Schmiede mehr Plätze, seltene Steine geben Fähigkeiten.'
       },
       {
         h: 'Einheitenbaum',
@@ -139,13 +139,13 @@ const TUTC = [
         h: 'Alchemie',
         el: '#offP',
         t: () =>
-          'Zum <b>Schmieden</b> legst du einen Werkstoff und Element-Steine in die Fassungen: <b>Kristall</b> wird eine Waffe, <b>Stein</b> eine Rüstung, <b>Silber</b> ein Banner, <b>Arkan</b> ein Talisman, <b>Kräuter</b> ein Trank. Die Güte des Werkstoffs öffnet die Plätze (bis 5). Feuer, Wasser, Erde, Luft und Dunkelheit geben Werte, seltene Steine Fähigkeiten – je besser die Steine, desto stärker. Element-Steine allein ergeben Wesen und Charaktere nach Rezept; das <b>Rezeptbuch</b> merkt sich alles.'
+          'Zum <b>Schmieden</b> legst du einen Werkstoff und Element-Steine in die Fassungen: <b>Kristall</b> wird eine Waffe, <b>Stein</b> eine Rüstung, <b>Silber</b> ein Banner, <b>Arkan</b> ein Talisman, <b>Kräuter</b> ein Trank. Die Güte des Werkstoffs öffnet die Plätze (bis 5). Feuer, Wasser, Erde, Luft und Dunkelheit geben Werte, seltene Steine Fähigkeiten – je besser die Steine, desto stärker. Element-Steine allein ergeben nichts – Wesen und Charaktere entstehen nur als seltenes <b>Artefakt</b> der Schmiede; das <b>Rezeptbuch</b> merkt sich alles.'
       },
       {
         h: 'Je seltener, desto besser',
         el: '#offP',
         t: () =>
-          `Aus einfachen Steinen entsteht nur Einfaches. Starke Ergebnisse brauchen einen <b>seltenen Element-Stein</b> oder einen <b>edlen Rohstoff</b> (Güte 4–6). Und: Drei Steine geben eine höhere <b>Güte</b> als einer – die Güte macht das Ergebnis stärker und bestimmt seine <b>Seltenheit</b> (${RAR.map(R => `<em class="rar" style="--rc:${R.c}">${R.n}</em>`).join(' → ')}). <b>Drei gleiche Steine</b> werden immer <b>veredelt</b>: ein Stein, eine Güte besser.`
+          `Je mehr und je bessere Steine, desto höher die <b>Gesamtgüte</b> – seltene Steine zählen doppelt. Sie macht den Gegenstand stärker, bestimmt seine <b>Seltenheit</b> (${RAR.map(R => `<em class="rar" style="--rc:${R.c}">${R.n}</em>`).join(' → ')}) und ab Güte 8 die Chance auf ein <b>Artefakt</b>. Ein Werkstoff auf Güte 6 gibt eine Zusatzfähigkeit. <b>Drei gleiche Steine</b> werden immer <b>veredelt</b>: ein Stein, eine Güte besser.`
       }
     ]
   },
@@ -175,7 +175,7 @@ const TUTC = [
         h: 'Aufstellen',
         el: '#fbar',
         t: () =>
-          `In dieser Schlacht dürfen <b>${cap()} Regimenter</b> aufs Feld, in jeder weiteren eines mehr (höchstens 10). Tippe ein Regiment in der Leiste an und dann eine Stelle im hellen Streifen – oder zieh es hinein. <b>Aufklärer</b> dürfen ein Stück weiter vor, bis zur gepunkteten Linie.`
+          `In dieser Schlacht dürfen <b>${cap()} Regimenter</b> aufs Feld, in jeder weiteren eines mehr (höchstens 10). Unter der Karte steht deine <b>Heerliste</b>: Tippe ein Regiment an und dann auf die Karte – es rückt an die nächste passende Stelle im hellen Streifen, und das nächste Regiment ist gleich gewählt. Du kannst es auch hineinziehen. <b>Aufklärer</b> dürfen ein Stück weiter vor, bis zur gepunkteten Linie.`
       },
       {
         h: 'Rollen',
@@ -193,7 +193,7 @@ const TUTC = [
         h: 'Strategie',
         el: '#cmdb',
         t: () =>
-          'Die Leiste über der Karte zeigt, was vor dem Kampf noch offen ist – leuchtende Knöpfe brauchen dich. Darunter liegt deine <b>Reserve</b> als kleine Marken: antippen, dann in den hellen Streifen tippen. Steht ein General auf dem Feld, wählst du dort die <b>Strategie</b> deines Heeres – empfohlen werden die, die zu deiner Truppe passen. Pfeile auf der Karte zeigen sofort, was jedes Regiment vorhat; im Kampf trägt es dasselbe Zeichen am Feldzeichen. Ohne General handelt jedes Regiment für sich.'
+          'Die Leiste über der Karte zeigt, was vor dem Kampf noch offen ist – leuchtende Knöpfe brauchen dich. Unter der Karte zeigt die <b>Heerliste</b> alle Regimenter nach Rolle, mit Haken für die aufgestellten. Zum Umstellen ein Regiment antippen und die neue Stelle tippen; aufeinander gezogen tauschen zwei die Plätze. Mit zwei Fingern oder den Knöpfen + − zoomst du in die Karte. Steht ein General auf dem Feld, wählst du dort die <b>Strategie</b> deines Heeres – empfohlen werden die, die zu deiner Truppe passen. Pfeile auf der Karte zeigen sofort, was jedes Regiment vorhat; im Kampf trägt es dasselbe Zeichen am Feldzeichen. Ohne General handelt jedes Regiment für sich.'
       },
       ...(TROSS.on
         ? [

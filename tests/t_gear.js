@@ -102,4 +102,4 @@ click('restart');click('fac','zw');click('autoD');
  const e1=alcbEntry('effb'),e2=alcbEntry('g222'),e3=alcbEntry('efff'),T=alcbTotals();
  chk(e1.n==='Flammenpeitschen'&&e1.rec&&e1.sec==='Waffe'&&alcbIng('effb')==='Feuer + Feuer + Luft','Rezeptbuch: Eintrag mit Zutaten');
  chk(e2.n==='Arkanauge'&&!e2.rec&&e2.sec==='Ohne Rezept'&&e3.sec==='Wesen','Rezeptbuch: ohne Rezept und Wesen eingeordnet');
- chk(Object.values(T).reduce((a,b)=>a+b,0)===Object.keys(ALC).length+Object.keys(GALC).length,'Rezeptbuch: Zähler = alle Rezepte ('+Object.keys(ALC).length+' + '+Object.keys(GALC).length+')');}
+ chk(Object.values(T).reduce((a,b)=>a+b,0)===Object.keys(ALC).filter(k=>ALC[k].u||ALC[k].ch).length+Object.keys(GALC).length,'Rezeptbuch: Zähler = Wesen, Charaktere und Ausrüstungs-Rezepte');}

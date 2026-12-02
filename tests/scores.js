@@ -56,6 +56,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     chk(r.j.list[0].bs === 260 && r.j.list[1].bs === undefined, 'beste Schlacht im Eintrag, fehlt bei alten Einträgen');
     const bad1 = await req('POST', '/api/scores', { ...E[0], name: 'X', bs: 99999 }, '10.0.1.1');
     chk(bad1.code === 200 && bad1.j.list.find(x => x.name === 'X').bs === undefined, 'unplausible beste Schlacht wird verworfen');
+    /* Endlosmodus: eigene Liste nb = 0, mehr Schlachten als 12, höchstens 3 Niederlagen, nie „gewonnen“ */
+    const en = await req('POST', '/api/scores', { name: 'Ewig', fac: 'or', nb: 0, w: 20, d: 0, l: 3, won: true, sc: 3000, n: 4 }, '10.0.2.1');
+    chk(en.code === 200 && en.j.nb === 0 && en.j.list.length === 1 && en.j.list[0].name === 'Ewig' && !en.j.list[0].won, 'Endlos: eigene Liste, nicht gewonnen');
+    const en2 = await req('POST', '/api/scores', { name: 'Zuviel', fac: 'or', nb: 0, w: 5, d: 0, l: 4, won: false, sc: 300, n: 4 }, '10.0.2.2');
+    chk(en2.code === 400 || (en2.j && en2.j.error), 'Endlos: vier Niederlagen abgelehnt');
+    const l8 = await req('GET', '/api/scores?nb=8&stats=1'),
+      l0 = await req('GET', '/api/scores?nb=0&stats=1');
+    chk(!l8.j.list.some(x => x.name === 'Ewig') && l0.j.list.length === 1 && l0.j.stats.n === 1, 'Endlos getrennt von 8 Schlachten');
   } catch (e) {
     chk(false, e.message);
   }

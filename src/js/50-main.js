@@ -60,8 +60,10 @@ const gearOwner = k => {
       dd.g.innerHTML = u ? tokSVG(u.t, 0, u.s, u.ench || u.el) : ch ? chSVG(ch.c) : itemSVG(it);
       document.body.appendChild(dd.g);
     }
+    /* mit dem Finger gezogen schwebt die Marke über der Fingerkuppe (wie auf der Karte, 41-board.js) */
+    dd.up = e.pointerType === 'touch' && dd.uid != null ? 38 : 0;
     dd.g.style.left = e.clientX + 'px';
-    dd.g.style.top = e.clientY + 'px';
+    dd.g.style.top = e.clientY - dd.up + 'px';
   });
   document.addEventListener(
     'touchmove',
@@ -105,14 +107,22 @@ const gearOwner = k => {
       render();
       return;
     }
-    const b = bd.getBoundingClientRect();
-    if (e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom) {
+    const b = bd.getBoundingClientRect(),
+      /* sichtbarer Kartenausschnitt: gezoomt (42-deploy-zoom.js) ragt das Feld über seinen Rahmen hinaus */
+      vw = bd.parentElement ? bd.parentElement.getBoundingClientRect() : b,
+      cy = e.clientY - (d.up || 0);
+    if (
+      e.clientX >= Math.max(b.left, vw.left) &&
+      e.clientX <= Math.min(b.right, vw.right) &&
+      cy >= Math.max(b.top, vw.top) &&
+      cy <= Math.min(b.bottom, vw.bottom)
+    ) {
       S.selE = null;
       /* seitliche Aufstellung: Bildschirmpunkt in den gedrehten Rahmen (placeAt rechnet dort) */
-      const [x, y] = latIn(((e.clientX - b.left) / b.width) * GWD, ((e.clientY - b.top) / b.height) * GHD);
+      const [x, y] = latIn(((e.clientX - b.left) / b.width) * GWD, ((cy - b.top) / b.height) * GHD);
       if (d.uid != null) {
         S.selS = [];
-        placeAt(gu(d.uid), x, y);
+        (S.step === 'deploy' && typeof dpDrop === 'function' ? dpDrop : placeAt)(gu(d.uid), x, y);
       } else {
         const tg = fielded().find(u => hitU(u, x, y));
         if (!tg) S.msg = 'Auf ein eigenes Regiment auf dem Feld ziehen.';
@@ -135,6 +145,8 @@ const gearOwner = k => {
     dd = null;
   });
 }
+/* Kartenwahl läuft (zwischen Tipp und neuer Runde) */
+let routeBusy = false;
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]');
   if (!el) return;
@@ -288,9 +300,7 @@ document.addEventListener('click', e => {
         S.msg =
           S.stash[i].type === 'rel'
             ? 'Tippe die Einheit, die es tragen soll.'
-            : S.fac === 'ba'
-              ? 'Tippe die Einheit, die den Stein essen soll.'
-              : 'Tippe die Einheit, die verzaubert werden soll.';
+            : 'Tippe die Einheit, die verzaubert werden soll.';
       } else if (v[0] === 'f') {
         S.selS = [i];
         S.selU = [j];
@@ -307,8 +317,23 @@ document.addEventListener('click', e => {
     }
   };
   if (a.startsWith('route')) {
-    route(+a.slice(5));
-    render();
+    /* nur einmal wählen; auf dem Handy dauert das Malen der neuen Karte – erst die Wahl sichtbar machen, dann rechnen */
+    if (S.phase !== 'route' || routeBusy) return;
+    const go = () => {
+      routeBusy = false;
+      if (S.phase !== 'route') return;
+      /* auch wenn beim Wechsel etwas wirft: neu zeichnen, sonst bleibt die Kartenwahl gesperrt stehen */
+      try {
+        route(+a.slice(5));
+      } finally {
+        render();
+      }
+    };
+    if (!e.isTrusted || typeof requestAnimationFrame !== 'function') return go();
+    routeBusy = true;
+    el.classList.add('pick');
+    document.querySelectorAll('[data-a^=route]').forEach(b => b !== el && b.classList.add('off'));
+    requestAnimationFrame(() => setTimeout(go, 0));
     return;
   }
   if (F[a]) {
@@ -334,12 +359,14 @@ $('lbD').addEventListener('toggle', () => {
 /* zurück in den Tab oder Drehen des Handys: Gelände sicherheitshalber neu zeichnen */
 /* Öffnet die Handy-Tastatur, meldet der Browser ein „resize“ – dann nicht neu zeichnen, sonst schließt sie sich wieder */
 let repaintLater = false;
-const repaint = () => {
+const repaint = full => {
   if (typing()) {
     repaintLater = true;
     return;
   }
-  paintKey = '';
+  /* Größenänderung: Bild aus der Kopie zurücklegen; zurück in den Tab: voll neu malen (WebGL kann verloren sein) */
+  if (full === true) paintKey = '';
+  else paintSoft();
   render();
 };
 document.addEventListener('focusin', () => {
@@ -354,7 +381,7 @@ document.addEventListener('focusout', () => {
   repaintLater = false;
   setTimeout(repaint, 50);
 });
-document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && repaint());
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && repaint(true));
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', repaint);
 newRun();
 $('rleg').innerHTML = Object.keys(RTYP)

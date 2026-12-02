@@ -64,6 +64,49 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
    der Einsätze (Fußvolk 7 %). Mit 0,25 / +2: Flucht 6 %, Regimenter ohne jeden Schaden 17 → 12 % (Jäger 29 → 20 %). */
 const MOBX = { rf: 0.25, ld: 2 };
 const isMobile = u => u.cls === 'cav' || u.cls === 'beast' || u.cls === 'fly';
+/* Drehen am Wasser (Dez 2026): Schwenken und Drehen prüften nur den Mittelpunkt – ein breiter Block drehte seine
+   Ecken in den Fluss und blieb danach halb im Wasser stehen. Jetzt zählt der Umriss (6 Punkte wie spotRect):
+   wird er nasser als vorher, rückt der Block bis zur halben Tiefe/Breite vom Wasser weg; geht das nicht, unterbleibt
+   die Drehung. Wer schon in einer Furt steht, darf weiter drehen, solange es nicht schlechter wird. */
+const SHORE = { on: true }; /* Schalter für Messungen (aus = Verhalten bis 0.19) */
+const WETPTS = [[1, 1], [1, -1], [-1, 1], [-1, -1], [0, 1], [0, -1]];
+function wetPts(u, x, y) {
+  if (u.sg || u.cls === 'fly' || u.cls === 'camp' || !CTX || !CTX.R) return [];
+  const wd = CL[u.cls] ? CL[u.cls].wd : 0.8,
+    out = [];
+  for (const [a, b] of WETPTS) {
+    const px = x + u.ca * a * u.d * 0.42 - u.sa * b * u.w * 0.42,
+      py = y + u.sa * a * u.d * 0.42 + u.ca * b * u.w * 0.42;
+    if (px < 0 || py < 0 || px > GW || py > GH) continue;
+    if (dR(CTX.R, px, py) > wd) out.push([px, py]);
+  }
+  return out;
+}
+/* nach einer Drehung aufrufen (fa ist schon neu): true = Lage in Ordnung (evtl. verschoben), false = zurücknehmen */
+function shoreOk(u, n0, ov0) {
+  if (!SHORE.on) return true;
+  const W = wetPts(u, u.x, u.y);
+  if (W.length <= n0) return true;
+  let vx = 0,
+    vy = 0;
+  for (const [px, py] of W) {
+    vx += u.x - px;
+    vy += u.y - py;
+  }
+  const L = Math.hypot(vx, vy) || 1,
+    ox = u.x,
+    oy = u.y,
+    far = Math.max(u.w, u.d) / 2;
+  for (const k of [0.25, 0.5, 0.75, 1]) {
+    const x = ox + (vx / L) * far * k,
+      y = oy + (vy / L) * far * k;
+    if (x <= u.r || x >= GW - u.r || y <= u.r || y >= GH - u.r) continue;
+    if (wetPts(u, x, y).length <= n0 && tryPos(u, x, y, ov0)) return true;
+  }
+  u.x = ox;
+  u.y = oy;
+  return false;
+}
 function turnTo(u, a, noWheel) {
   if (u.sg) {
     setFa(u, a);
@@ -72,8 +115,15 @@ function turnTo(u, a, noWheel) {
   const t = CTX ? CTX.t : 0;
   if (u.rfT) {
     if (t < u.rfT) return 0;
-    setFa(u, u.rfA);
+    const n0 = wetPts(u, u.x, u.y).length,
+      fa0 = u.fa,
+      ov0 = friendOv(u);
     u.rfT = 0;
+    setFa(u, u.rfA);
+    if (!shoreOk(u, n0, ov0)) {
+      setFa(u, fa0);
+      return 0;
+    }
     return 1;
   }
   let d = a - u.fa;
@@ -90,7 +140,8 @@ function turnTo(u, a, noWheel) {
   }
   const ox0 = u.x,
     oy0 = u.y,
-    ovT = friendOv(u);
+    ovT = friendOv(u),
+    wet0 = wetPts(u, u.x, u.y).length;
   const sp = Math.max(0.5, u.spd * spF(u)) * DT,
     mx =
       Math.min(
@@ -127,6 +178,13 @@ function turnTo(u, a, noWheel) {
         setFa(u, fa0);
         return 0;
       }
+    }
+    /* nicht in den Fluss drehen (siehe shoreOk) */
+    if (!shoreOk(u, wet0, ov0)) {
+      u.x = ox0;
+      u.y = oy0;
+      setFa(u, fa0);
+      return 0;
     }
   }
   return Math.max(0, 1 - (Math.abs(dd) * u.w) / sp) * Math.max(0.3, Math.cos(d - dd));
@@ -427,6 +485,7 @@ function bu(u, side, bn) {
     B = Object.keys(tr).length ? Object.assign({}, B0, tr) : B0,
     fs = { ld: (RR.ld || 0) + (C.ld || 0), vis: (RR.vis || 0) * 10 };
   if (sp) sp += RR.spd || 0;
+  if (sp && RR.spdP) sp *= 1 + RR.spdP; /* Tempo in Anteilen (Schmiede, Luft) */
   const amR = 0,
     dk = !!(u.b && u.b.dark);
   if (sp) sp += C.spd || 0;
@@ -543,7 +602,7 @@ const isLone = (o, us) =>
   !us.some(a => a !== o && a.side === o.side && a.hp > 0 && !UB(a).king && !a.flee && gapAB(a, o) <= 25);
 /* Moral: Würfeltest 2W6 gegen Standhaftigkeit (ld), stark vom Kampfgeschehen verändert */
 const d6 = () => 1 + rnd(6);
-function morTest(o, us, why) {
+function morTest(o, us, why, xm) {
   if (!CTX || o.flee || !o.ld || o.hp <= 0) return;
   const M = CTX.mor[o.side];
   let m = 0;
@@ -552,6 +611,7 @@ function morTest(o, us, why) {
   if (why === 'rear') m -= 2;
   else if (why === 'flank' || why === 'fear' || why === 'charge') m -= 1;
   if (isLone(o, us)) m -= 1;
+  if (xm) m -= xm; /* Zusatz-Malus, z. B. Grauen aus der Schmiede (dM) */
   if (us.some(a => a.hp > 0 && a.side === o.side && a !== o && UB(a).banner && gapAB(a, o) <= 15)) m += 1;
   if (M < 50) m -= 1;
   if (M < 25) m -= 2;
@@ -986,7 +1046,12 @@ function hitEffects(u, t, us, B, T, ranged, ev, v, chg) {
   /* Essenz-Merkmale beim Treffer */
   if (B.dread && t.hp > 0 && !imm && !T.king && now >= (t.dkT || 0)) {
     t.dkT = now + (B.dcd || 3); /* dcd: Abklingzeit aus der Schmiede */
-    morTest(t, us, 'fear');
+    morTest(t, us, 'fear', B.dM || 0);
+  }
+  /* Furcht: Getroffene machen 4 s lang weniger Schaden (dP aus der Schmiede, jeder Treffer frischt auf) */
+  if (B.dP && t.hp > 0 && !imm && !T.king) {
+    t.feV = Math.max(t.feT > now ? t.feV || 0 : 0, B.dP);
+    t.feT = now + 4;
   }
   if (B.drain && t.hp > 0 && !T.king && now >= (t.drT || 0)) {
     t.drT = now + 3;
@@ -1031,7 +1096,8 @@ function hit(u, t, us, pierce, ev, ranged, mult) {
   const m = hitMods(u, t, us, B, T, ranged, ev, a);
   a = m.a;
   if (B.pierceM && !ranged) pierce = 1;
-  const v = hitDamage(u, t, us, T, pierce, ranged, ev, a, ward, crush) * critMult(B, ev);
+  /* Furcht (Grauen aus der Schmiede): wer verängstigt ist, trifft schwächer */
+  const v = hitDamage(u, t, us, T, pierce, ranged, ev, a, ward, crush) * critMult(B, ev) * (CTX && u.feT > CTX.t ? 1 - u.feV : 1);
   /* Schlachtbericht (≈): Waffe = ihr Anteil am Angriff; Rüstung = Schaden, der ohne sie durchgekommen wäre */
   if (v > 0 && u.giA) u.gxW = (u.gxW || 0) + v * Math.min(1, u.giA / Math.max(1, a));
   if (v > 0 && !pierce && t.giR) {
@@ -1103,6 +1169,11 @@ function turnFx(u, us, ev) {
     if (u.hp <= 0) return;
   }
   if (B.rg && u.hp < u.max) u.hp = Math.min(u.max, u.hp + B.rg * u.st);
+  /* Tiefendruck (Schmiede): Gegner im Umkreis von 12 nehmen jeden Zug Druckschaden (crD) */
+  if (B.crD)
+    us.forEach(o => {
+      if (o.hp > 0 && o.side !== u.side && !UB(o).king && gapAB(o, u) <= 12) hurt(o, B.crD, us, u);
+    });
   /* Lebensquell (Essenz): jeden 2. Zug Verbündete im Umkreis von 12 heilen */
   if (B.mend && (u.mdN = (u.mdN || 0) + 1) % 2 === 0)
     us.forEach(o => {

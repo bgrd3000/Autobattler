@@ -238,7 +238,13 @@ function next() {
     for (let n = trossLv(M, 'hunt'); n > 0; n--) add('l');
   }
   if (S.mp) return mpNext();
-  if (S.round >= NB()) {
+  if (endless() && livesLeft() <= 0) {
+    /* Endlosmodus: mit der letzten Niederlage endet der Feldzug; gewertet wird der Score */
+    const t = S.tab[''] || { w: 0 };
+    S.phase = 'over';
+    S.won = false;
+    S.msg = `<b>Feldzug beendet.</b> ${LIVES} Niederlagen – dein Heer hielt ${S.round} Schlachten durch und gewann ${t.w}.`;
+  } else if (!endless() && S.round >= NB()) {
     /* nach der letzten Schlacht entscheidet die Rangliste: Platz 1 gewinnt den Feldzug */
     S.phase = 'over';
     S.won = rankOrder()[0].n === '';
@@ -254,7 +260,7 @@ function next() {
     /* nach jeder Schlacht: neues Gelände wählen, nächster Gegner ist das nächste Volk */
     S.phase = 'route';
     /* Auswahl passend zur nächsten Schlacht: im letzten Drittel des Feldzugs große Felder */
-    S.ropts = mapPool(S.round + 1, NB())
+    S.ropts = mapPool(S.round + 1, mapNb())
       .filter(i => i !== S.map.i)
       .sort(() => Math.random() - 0.5)
       .slice(0, 3);
@@ -275,28 +281,61 @@ const rankOrder = () =>
   [{ n: '', f: S.fac }, ...S.ai.map(a => ({ n: a.n, f: a.fac }))]
     .map(x => ({ ...x, t: S.tab[x.n] || { w: 0, d: 0, l: 0 } }))
     .sort((a, b) => rankPts(b.t) - rankPts(a.t) || b.t.w - a.t.w);
-/* Die beiden KI-Heere, die nicht gegen dich kämpfen, schlagen eine eigene Schlacht; eines setzt aus */
-/* die übrigen KI-Heere kämpfen paarweise; bei ungerader Zahl setzt eines aus (reihum) */
-function aiDuel() {
+/* Die übrigen KI-Heere kämpfen paarweise; bei ungerader Zahl setzt eines aus (reihum).
+   Diese Schlachten hängen nicht von der eigenen Aufstellung ab. Früher wurden sie beim Tipp auf „Schlacht“ gerechnet und
+   machten dort rund zwei Drittel der Wartezeit aus. Jetzt rechnet sie der Browser vorab in einer ruhigen Minute nach
+   dem Draft (aiDuelSoon); beim Start der Schlacht wird nur noch das Ergebnis eingetragen. Passt der Vorrat nicht mehr
+   (anderes Wetter, andere Karte, geladener Spielstand, kein Leerlauf gewesen), wird wie früher sofort gerechnet. */
+const DUELQ = { key: '', S: null, pr: null, i: 0, out: [], rest: '', h: 0 };
+const duelKey = () =>
+  [S.round, S.map.i, S.map.v || 0, S.map.flip || 0, S.wx, S.opp ? S.opp.n : '', S.ai.map(a => (a.army || []).length).join('.')].join('|');
+function duelPairs() {
   const oth = S.ai.filter(a => a !== S.opp && a.army && a.army.length),
-    rest = oth.length % 2 ? oth[(S.round - 1) % oth.length] : null,
-    pr = oth.filter(a => a !== rest);
-  S.duel = null;
-  S.duels = [];
-  const cp = (a, side) => {
-    const L = a.army.map(u => ({ ...u, pos: null, lost: 0 }));
+    rest = oth.length % 2 ? oth[(S.round - 1) % oth.length] : null;
+  return { pr: oth.filter(a => a !== rest), rest: rest ? rest.n : '' };
+}
+function duelOne(a, b) {
+  const cp = (x, side) => {
+    const L = x.army.map(u => ({ ...u, pos: null, lost: 0 }));
     place(L, side, S.map);
     return L;
   };
-  for (let i = 0; i + 1 < pr.length; i += 2) {
-    const a = pr[i],
-      b = pr[i + 1],
-      z = simulate(cp(a, 0), cp(b, 1), true, null, null, { map: S.map, w: S.wx });
+  return { a: a.n, b: b.n, out: simulate(cp(a, 0), cp(b, 1), true, null, null, { map: S.map, w: S.wx }).out };
+}
+/* nach dem Draft: je Leerlauf-Moment ein Duell vorausrechnen */
+function aiDuelSoon() {
+  if (S.mp || typeof setTimeout !== 'function') return;
+  const idle = f => (typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 700));
+  const key = duelKey(),
+    P = duelPairs();
+  Object.assign(DUELQ, { key, S, pr: P.pr, rest: P.rest, i: 0, out: [], h: (DUELQ.h || 0) + 1 });
+  const h = DUELQ.h,
+    step = () => {
+      /* inzwischen überholt (neue Runde, Neustart, Schlacht läuft schon)? */
+      if (DUELQ.h !== h || !S || DUELQ.S !== S || S.mp || S.phase !== 'build' || duelKey() !== key || DUELQ.i + 1 >= DUELQ.pr.length) return;
+      DUELQ.out.push(duelOne(DUELQ.pr[DUELQ.i], DUELQ.pr[DUELQ.i + 1]));
+      DUELQ.i += 2;
+      if (DUELQ.i + 1 < DUELQ.pr.length) idle(step);
+    };
+  if (P.pr.length > 1) idle(step);
+}
+function aiDuel() {
+  const P = duelPairs(),
+    pre = DUELQ.S === S && DUELQ.key === duelKey() ? DUELQ.out : [];
+  DUELQ.h = (DUELQ.h || 0) + 1; /* laufendes Vorausrechnen anhalten */
+  DUELQ.key = '';
+  DUELQ.S = null;
+  S.duel = null;
+  S.duels = [];
+  for (let i = 0; i + 1 < P.pr.length; i += 2) {
+    const a = P.pr[i],
+      b = P.pr[i + 1],
+      z = pre.find(d => d.a === a.n && d.b === b.n) || duelOne(a, b);
     rec(a.n, z.out);
     rec(b.n, inv(z.out));
     S.duels.push({ a: a.n, b: b.n, out: z.out });
   }
-  S.duelRest = rest ? rest.n : '';
+  S.duelRest = P.rest;
 }
 function route(i) {
   if (S.mp) return mpRoute(i);

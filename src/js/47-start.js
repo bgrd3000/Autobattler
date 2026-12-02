@@ -2,17 +2,16 @@
 const START = { v: 'title' }; /* title | mode | setup (47-setup.js) | log | lb | quit | '' (im Spiel) */
 /* Startbildschirm: Titel und Hauptmenü auf einer Seite über dem gezeichneten Heerlager (47-start-bg.js) */
 const startHome = () => `<div class="sth">
-    <header class="sth-title"><span class="sth-orn"></span><h1>Die Kampagne</h1><p>Fünf Völker · ein Feldzug</p><span class="sth-orn"></span></header>
+    <header class="sth-title"><h1>Die Kampagne</h1><p>Fünf Völker · ein Feldzug</p></header>
     <nav class="sth-menu">
       ${startCont()}
       <button class="btn ${saveInfo() ? '' : 'main '}stbig" data-a="stSP">⚔ ${saveInfo() ? 'Neuer Feldzug' : 'Einzelspiel'}<small>${saveInfo() ? 'Ersetzt den gespeicherten, sobald du ein Volk wählst' : 'Gegen KI-Heere, Feldzug selbst einrichten'}</small></button>
       ${typeof tutStartBtn === 'function' ? tutStartBtn() : ''}
       <div class="sth-row">
-        <button class="btn stbig" data-a="stMP">👥 Mehrspieler<small>Jeder spielt, wann er Zeit hat</small></button>
-        <button class="btn stbig" data-a="stLB">🏆 Bestenliste<small>Die besten Feldzüge</small></button>
+        <button class="btn stbig" data-a="stMP">Mehrspieler<small>Jeder spielt, wann er Zeit hat</small></button>
+        <button class="btn stbig" data-a="stLB">Bestenliste<small>Die besten Feldzüge</small></button>
       </div>
     </nav>
-    <div class="sth-facs">${FK.map(f => `<span title="${FAC[f].d}">${facEmblem(f)}<small>${FAC[f].n}</small></span>`).join('')}</div>
     <div class="stfoot in"><button class="btn sm" data-a="stLog">Was ist neu?</button><span class="ver">Version ${VERSION}</span>${skinFoot()}</div>
   </div>`;
 const startTitle = startHome,
@@ -23,9 +22,9 @@ function startCont() {
   if (!d) return '';
   const o = d.S,
     t = (o.tab && o.tab['']) || { w: 0, l: 0 },
-    nb = (o.cfg && o.cfg.nb) || 8,
+    nb = o.cfg && o.cfg.nb === 0 ? 0 : (o.cfg && o.cfg.nb) || 8,
     when = new Date(d.at).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
-  return `<button class="btn main stbig" data-a="stCont">▶ Feldzug fortsetzen<small>${o.army ? esc(o.army) + ' · ' : ''}${FAC[o.fac] ? FAC[o.fac].n : ''} · Schlacht ${o.round}/${nb} · ${t.w} ${t.w === 1 ? 'Sieg' : 'Siege'}, ${t.l} ${t.l === 1 ? 'Niederlage' : 'Niederlagen'} · ${when}</small></button>`;
+  return `<button class="btn main stbig" data-a="stCont">▶ Feldzug fortsetzen<small>${o.army ? esc(o.army) + ' · ' : ''}${FAC[o.fac] ? FAC[o.fac].n : ''} · Schlacht ${nb ? `${o.round}/${nb}` : `${o.round} · Endlos`} · ${t.w} ${t.w === 1 ? 'Sieg' : 'Siege'}, ${t.l} ${t.l === 1 ? 'Niederlage' : 'Niederlagen'} · ${when}</small></button>`;
 }
 const startLog = () =>
   `<div class="stbox"><div class="menuh"><b>Was ist neu?</b><button class="btn" data-a="stBack">Zurück</button></div>${changeList().map(

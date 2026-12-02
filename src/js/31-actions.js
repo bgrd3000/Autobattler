@@ -154,11 +154,11 @@ function goStep(st) {
   S.selU = [];
   S.selS = [];
   S.selE = null;
-  /* Gelände beim Wechsel neu zeichnen – manche Browser verwerfen ein verdecktes Canvas */
-  paintKey = '';
+  /* Gelände beim Wechsel wiederherstellen – manche Browser verwerfen ein verdecktes Canvas (aus der Kopie, ohne Neumalen) */
+  paintSoft();
   S.msg =
     st === 'deploy'
-      ? 'Tippe eine Einheit in der Leiste, dann eine Stelle im hellen Streifen – oder ziehe sie hinein.'
+      ? 'Wähle unten eine Einheit, dann tippe auf die Karte – oder ziehe sie hinein.'
       : '';
 }
 const leadRank = u => (u.ch ? (CHR[u.ch.c].gen ? 2 : 1) : 0);
@@ -506,7 +506,9 @@ function alcPick(v) {
   if (!alcOk(st) && !refinable(st)) return;
   S.alc = (S.alc || []).filter(x => S.stash[x]);
   if (S.alc.includes(i)) S.alc = S.alc.filter(x => x !== i);
-  else if (S.alc.length < alcCap([...S.alc.map(j => S.stash[j]), S.stash[i]])) S.alc.push(i);
+  /* Fassung der Schmiede (42-forge-ui.js): der erste Stein bestimmt, was noch hineinpasst */
+  else if (typeof alcAllow === 'function' ? alcAllow(S.alc.map(j => S.stash[j]), st) : S.alc.length < alcCap([...S.alc.map(j => S.stash[j]), S.stash[i]]))
+    S.alc.push(i);
   S.alcOut = null; /* neues Rezept beginnt: altes Ergebnis ausblenden */
   S.msg = '';
 }
@@ -537,19 +539,18 @@ function alcCombine() {
   if (!idx.length || idx.length !== S.alc.length || S.phase !== 'build') return;
   if (canRefine3(idx.map(i => S.stash[i]))) return alcRefine(); /* drei gleiche: immer veredeln */
   const stones = idx.map(i => S.stash[i]),
-    gear = stones.some(isGearRes),
-    key = stones.map(st => RES[st.k].el || '').join(''),
-    used = stones.map(st => ({ k: st.k, q: st.q }));
+    gear = stones.some(isGearRes);
+  /* Element-Steine allein ergeben nichts mehr – sie brauchen einen Werkstoff (Schmiede, 17-forge.js) */
+  if (!gear) {
+    S.msg = 'Element-Steine brauchen einen Werkstoff: Kristall, Stein, Silber, Arkan oder Kräuter.';
+    return;
+  }
+  const used = stones.map(st => ({ k: st.k, q: st.q }));
   idx.sort((a, b) => b - a).forEach(i => S.stash.splice(i, 1));
   S.alc = [];
   S.selS = [];
-  /* mit Rohstoff: Ausrüstung (17-gear.js), sonst die Element-Alchemie */
-  /* Werkstoff + Element-Steine: Schmiede (17-forge.js); sonst mit Rohstoff Ausrüstung, sonst Element-Alchemie */
-  const o = forgeOk(stones)
-    ? forgeMake(stones, S.stash)
-    : gear
-      ? gearMake(stones, S.stash)
-      : alcMake(key, S.units, S.chr, S.stash, alcQ(stones));
+  /* Werkstoff + Element-Steine: Schmiede (17-forge.js), sonst Rohstoffe: einfache Ausrüstung (17-gear.js) */
+  const o = forgeOk(stones) ? forgeMake(stones, S.stash, S.units, S.chr) : gearMake(stones, S.stash);
   /* Ergebnis im Alchemie-Reiter zeigen (enchPanel): verwendete Steine → was entstanden ist */
   /* Rezeptbuch (49-alcbook.js) merkt sich die Mischung und meldet, ob sie neu ist */
   const bk = { stones, o, isNew: false };

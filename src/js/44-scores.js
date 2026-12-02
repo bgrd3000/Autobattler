@@ -39,14 +39,15 @@ const runScore = () => {
 };
 /* beste einzelne Schlacht des Feldzugs (für die Statistik der Bestenliste) */
 const bestBattle = () => Math.max(0, ...Object.values((S && S.scB) || {}));
-const LB = { list: null, stats: null, err: '', sent: false, busy: false, mine: null, nb: 0 };
+const LB = { list: null, stats: null, err: '', sent: false, busy: false, mine: null, nb: null };
 /* Antwort des Servers: { list, stats } – ältere Server liefern nur die Liste */
 const lbTake = j => {
   LB.list = Array.isArray(j) ? j : j.list || [];
   LB.stats = Array.isArray(j) ? null : j.stats || null;
 };
-const LBNB = [4, 6, 8, 10, 12],
-  lbNb = () => LB.nb || (S ? NB() : 8);
+/* eine Liste je Feldzuglänge; 0 = Endlosmodus */
+const LBNB = [4, 6, 8, 10, 12, 0],
+  lbNb = () => LB.nb ?? (S ? NB() : 8);
 const lbName = () => {
   try {
     return localStorage.getItem('kampagne.name') || '';
@@ -92,7 +93,7 @@ async function lbSend() {
     const j = await r.json();
     lbTake(j);
     LB.mine = j.id;
-    LB.nb = j.nb || NB();
+    LB.nb = j.nb ?? NB();
     LB.sent = true;
     LB.err = '';
   } catch (e) {
@@ -105,7 +106,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 /* Auswahl der Feldzuglänge über der Liste */
 const lbTabs = () =>
   `<div class="lbtabs"><span class="note">Schlachten:</span>${LBNB.map(
-    n => `<button class="fch${n === lbNb() ? ' on' : ''}" data-a="lbNb" data-v="${n}">${n}</button>`
+    n => `<button class="fch${n === lbNb() ? ' on' : ''}" data-a="lbNb" data-v="${n}">${n || '∞'}</button>`
   ).join('')}</div>`;
 function lbTable() {
   if (LB.err) return `<p class="note">${LB.err}</p>`;
@@ -132,7 +133,7 @@ function lbRows() {
         ].filter(Boolean),
         kz = [
           `${x.w}–${x.l}`,
-          `Ø ${Math.round(sc / (x.nb || nb))} je Schlacht`,
+          `Ø ${Math.round(sc / (x.nb || nb || x.w + x.l || 1))} je Schlacht`,
           Number.isInteger(x.bs) && x.bs > 0 ? `beste ${x.bs}` : ''
         ].filter(Boolean);
       return `<li class="lbr${i < 3 ? ' top' + (i + 1) : ''}${x.id === LB.mine ? ' me' : ''}"><span class="lbp">${i + 1}</span><span class="lbn"><b>${esc(x.name)}</b><small>${info.join(' · ')}</small><small>${kz.join(' · ')}</small></span><span class="lbs">${sc}</span></li>`;
@@ -158,11 +159,11 @@ function lbStats() {
   }`;
 }
 const lbRule = () =>
-  'Der Score wertet jede Schlacht: den Sieg, wie deutlich und wie schnell er errungen wurde, das Kräfteverhältnis – und am Ende den Feldzug. Genauer verraten die Chronisten es nicht. Jede Feldzuglänge hat eine eigene Liste.';
+  'Der Score wertet jede Schlacht: den Sieg, wie deutlich und wie schnell er errungen wurde, das Kräfteverhältnis – und am Ende den Feldzug. Genauer verraten die Chronisten es nicht. Jede Feldzuglänge hat eine eigene Liste, der Endlosmodus auch (∞).';
 /* am Ende des Feldzugs: Ergebnis, Eintragen, Liste */
 function lbOver() {
   const r = runRes();
-  return `<h3 class="sbh">Bestenliste</h3><p>${esc(S.army || 'Dein Heer')} – Score: <b>${r.sc}</b> (${r.w} Siege, ${r.l} Niederlagen in ${NB()} Schlachten${r.won ? ', Feldzug gewonnen' : ''}).</p>`;
+  return `<h3 class="sbh">Bestenliste</h3><p>${esc(S.army || 'Dein Heer')} – Score: <b>${r.sc}</b> (${r.w} Siege, ${r.l} Niederlagen in ${endless() ? `${r.w + r.l} Schlachten, endlos` : `${NB()} Schlachten`}${r.won ? ', Feldzug gewonnen' : ''}).</p>`;
 }
 /* Eingabefeld und Liste stehen außerhalb des neu gezeichneten Bereichs: Das Feld wird nie ersetzt,
    so bleibt die Handy-Tastatur offen, egal was gerade neu gezeichnet wird. */

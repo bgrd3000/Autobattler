@@ -60,7 +60,8 @@ click('alcPick', 0);
 click('alcPick', 1);
 const k0 = alcResult('fi');
 click('alcCombine');
-chk(S.alcOut && (S.alcOut.r ? S.alcOut.r === k0.r : true) && (S.alcOut.q || 3) >= 4, 'Kombinieren mit Glutstein: gleiches Rezept, höhere Güte');
+void k0;
+chk(!S.alcOut && S.stash.length === 2, 'Element-Steine allein ergeben nichts mehr (Schmiede braucht Werkstoff)');
 /* Glutstein → Flammenherz, dann Schluss */
 pick([['F', 2], ['F', 2], ['F', 2]]);
 [0, 1, 2].forEach(i => click('alcPick', i));
@@ -81,22 +82,24 @@ chk(ALC.fff && ALC.fff.u && ALC.iii && ALC.rrr, 'Rezepte auf drei gleichen Eleme
 pick([['F', 1], ['F', 1], ['F', 2]]);
 [0, 1, 2].forEach(i => click('alcPick', i));
 click('alcCombine');
-chk(S.alcOut && S.alcOut.type !== 'st' && !S.stash.length, 'Feuer + Feuer + Glutstein: gemischte Güte wird kombiniert (Rezept „fff“ erreichbar)');
+chk(!S.alcOut && S.stash.length === 3, 'Feuer + Feuer + Glutstein: gemischte Güte, kein Veredeln und ohne Werkstoff nichts');
 pick([['I', 1], ['I', 1], ['I', 1]]);
 [0, 1, 2].forEach(i => click('alcPick', i));
 click('alcCombine');
 chk(S.stash.length === 1 && S.stash[0].k === 'I' && S.stash[0].q === 2, 'Kombinieren mit drei gleichen veredelt trotzdem');
 pick([['F', 3], ['F', 3], ['F', 3]]);
 [0, 1, 2].forEach(i => click('alcPick', i));
-chk(/data-a="alcCombine">/.test(enchPanel()), 'auf höchster Güte wieder kombinierbar');
-click('alcCombine');
-chk(S.stash.every(s => s.type !== 'st') && S.alcOut && S.alcOut.type !== 'st', '3× Flammenherz wird kombiniert');
+chk(!/data-a="alcRefine"/.test(enchPanel()) && /data-a="alcCombine" disabled/.test(enchPanel()), 'höchste Güte: kein Veredeln, ohne Werkstoff kein Kombinieren');
 {
   const ai = S.ai[0];
-  ai.stash = [st('B', 1), st('B', 1), st('B', 1)];
+  ai.stash = [st('B', 1), st('B', 1), st('B', 1), st('F', 1), st('I', 1), st('R', 1)];
   const n0 = ai.units.length + (ai.chr || []).length;
   aiBuild(ai, 2);
-  chk(!ai.stash.some(s => RES[s.k].el), 'KI veredelt drei gleiche und verbraucht den Stein');
+  chk(ai.stash.some(s => s.k === 'B' && s.q === 2) && !ai.stash.some(s => s.k === 'B' && s.q === 1), 'KI veredelt drei gleiche, wenn mehr als 5 Element-Steine da sind, und hebt den Stein für die Schmiede auf');
+  const ai2 = S.ai[0];
+  ai2.stash = [st('B', 1), st('B', 1), st('B', 1)];
+  aiBuild(ai2, 2);
+  chk(ai2.stash.filter(s => s.k === 'B' && s.q === 1).length === 3, 'mit wenigen Steinen veredelt die KI nicht (Veredeln kostet Gesamtgüte)');
 }
 {
   const names = new Set([...Object.values(RELI).map(r => r.n), ...Object.values(U).map(u => u.n), ...Object.values(CHR).map(c => c.n), ...Object.values(GRN).flat(), ...Object.values(RES).map(r => r.n), ...GEARR.map(r => r.n || '')]);

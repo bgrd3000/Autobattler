@@ -31,8 +31,10 @@ const SCORE = { win: 3, draw: 1, loss: 0, camp: 10 }; /* gleich wie im Spiel (js
 const FACS = ['ba', 'de', 'zw', 'or', 'he'];
 const KEEP = 200,
   SHOW = 20,
-  NBS = [4, 6, 8, 10, 12] /* mögliche Feldzuglängen (Schlachten) – je Länge eine eigene Liste */,
-  nbOf = e => e.nb || 8 /* alte Einträge stammen aus Feldzügen mit 8 Schlachten */,
+  NBS = [4, 6, 8, 10, 12, 0] /* mögliche Feldzuglängen (Schlachten) – je Länge eine eigene Liste; 0 = Endlosmodus */,
+  LIVES = 3 /* Endlosmodus: der Feldzug endet mit der dritten Niederlage (js/30-state.js) */,
+  ENDMAX = 500 /* Endlosmodus: Obergrenze der Schlachten zur Plausibilität */,
+  nbOf = e => (Number.isInteger(e.nb) ? e.nb : 8) /* alte Einträge ohne nb stammen aus Feldzügen mit 8 Schlachten */,
   /* Score: rechnet das Spiel je Schlacht (js/44-scores.js); alte Einträge ohne Score bekommen eine Schätzung aus Siegen */
   scOf = e => (Number.isInteger(e.sc) ? e.sc : Math.round((e.w * 150 + e.l * 12) * (e.won ? 1.15 : 1))),
   SCMAX = 460; /* höchster denkbarer Score je Schlacht samt Feldzugbonus */
@@ -79,16 +81,17 @@ function stats(nb) {
 /* Eingaben prüfen, Punkte selbst berechnen */
 function entry(b) {
   const nb = NBS.includes(b.nb) ? b.nb : 8,
-    int = v => Number.isInteger(v) && v >= 0 && v <= nb;
+    int = v => Number.isInteger(v) && v >= 0 && v <= (nb || ENDMAX);
   const name = String(b.name || '')
     .replace(/[\u0000-\u001f\u007f<>]/g, '')
     .trim()
     .slice(0, 20);
   if (!name || !FACS.includes(b.fac) || ![b.w, b.d, b.l].every(int)) return null;
-  if (b.w + b.d + b.l > nb) return null;
-  if (!Number.isInteger(b.sc) || b.sc < 0 || b.sc > SCMAX * nb) return null;
+  const played = b.w + b.d + b.l;
+  if (nb ? played > nb : played > ENDMAX || b.l > LIVES) return null;
+  if (!Number.isInteger(b.sc) || b.sc < 0 || b.sc > SCMAX * (nb || Math.max(1, played))) return null;
   const won =
-    b.won === true && b.w >= 2; /* Plausibilität: Platz 1 ganz ohne Siege ist praktisch ausgeschlossen */
+    nb !== 0 && b.won === true && b.w >= 2; /* Plausibilität: Platz 1 ganz ohne Siege ist praktisch ausgeschlossen */
   return {
     id: crypto.randomUUID(),
     name,
@@ -124,7 +127,7 @@ function json(res, code, data) {
 }
 function api(req, res) {
   const sp = new URL(req.url, 'http://x').searchParams,
-    q = +sp.get('nb'),
+    q = sp.has('nb') ? +sp.get('nb') : 8,
     nb = NBS.includes(q) ? q : 8;
   /* ?stats=1: Liste und Statistik; ohne: nur die Liste (wie bisher) */
   if (req.method === 'GET') return json(res, 200, sp.get('stats') ? { list: ranked(nb), stats: stats(nb) } : ranked(nb));
@@ -156,7 +159,7 @@ function api(req, res) {
     } catch (err) {
       console.error('Speichern fehlgeschlagen:', err.message);
     }
-    json(res, 200, { id: e.id, list: ranked(e.nb), stats: stats(e.nb) });
+    json(res, 200, { id: e.id, nb: e.nb, list: ranked(e.nb), stats: stats(e.nb) });
   });
 }
 

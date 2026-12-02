@@ -1,0 +1,271 @@
+/* Autobattler · Pixelbilder der Charaktere (32 × 32, Brustbild von vorn) für Menüs und Leisten.
+   Jedes Bild wird beim ersten Gebrauch aus von Hand gepixelten Bausteinen (40-chrpix-art.js) zusammengesetzt – Volk (Haut, Haar, Helmform, Farben), Aufgabe
+   (General, Magier, Heiler, Kämpfer, Verteidiger, Bannerträger, Schütze, Tiermeister, Tüftler, Späher) und Rang –
+   und als Bild zwischengespeichert. Neue Charaktere bekommen damit automatisch ein passendes Bild; eigene Züge
+   über CPX_OWN (z. B. Helden). Ohne DOM (Tests, Server) bleibt das alte Symbol.
+   Genutzt von chSVG (40-icons). */
+const CPX = { n: 32, cache: new Map() };
+/* Grundton: düster wie ein Warhammer-Bild – Farben entsättigt (sat) und abgedunkelt, Licht hart von oben links,
+   Schatten kühl nach unten rechts (fall, cool) */
+const CPX_TONE = { sat: 0.58, lum: 0.8, fall: 0.55, cool: [0.92, 0.95, 1.08] };
+
+/* Farben je Volk: sk Haut, hr Haar, mt Metall, cl Stoff, ac Zier, ey Augen */
+const CPX_FAC = {
+  ba: { sk: '#d9a67a', hr: '#6b3a1c', mt: '#8a8680', cl: '#8c2f2a', fur: '#7a5634', ac: '#e8dcc0', ey: '#2a4a6a' },
+  de: { sk: '#c8c4d8', hr: '#1c1824', mt: '#7c7a8c', cl: '#4a1a40', fur: '#2c2034', ac: '#a8243c', ey: '#ff2a3a' },
+  zw: { sk: '#e6b48c', hr: '#8e4420', mt: '#a4abb2', cl: '#3c5a8a', fur: '#8a6a3a', ac: '#d9b04a', ey: '#2a3a5a' },
+  or: { sk: '#7a9a44', hr: '#2e2a22', mt: '#8a9098', cl: '#6c2230', fur: '#4e3e2a', ac: '#f0e8d0', ey: '#d0a020' },
+  he: { sk: '#ecd2b4', hr: '#f4e2a0', mt: '#e4e8ee', cl: '#2c5aa8', fur: '#efe6d2', ac: '#f2c64c', ey: '#3a9ad8' },
+  '*': { sk: '#d8b090', hr: '#5a4a3a', mt: '#9aa0a8', cl: '#4a4a52', fur: '#5a4a3a', ac: '#c9a24a', ey: '#3a3a3a' }
+};
+/* eigene Züge einzelner Charaktere: sex 'w' (Frau), hr Haarfarbe, cl Stoff, mask, beard, hood … */
+const CPX_OWN = {
+  wKA: { hr: '#8a8a8a', cl: '#5a5f66', beard: 'stubble' },
+  wMI: { sex: 'w', hr: '#c84a2a', cl: '#2a6a8a' },
+  wAN: { mask: 'beak', cl: '#2a2a2a' },
+  wNA: { sex: 'w', mask: 'veil', cl: '#3a2a4a' },
+  hBA2: { sex: 'w', hr: '#d8d0c0' },
+  hDE1: { sex: 'w' },
+  hDE2: { sex: 'w', hr: '#cfe8ff', cl: '#2a4a7a' },
+  hDE3: { sex: 'w', hr: '#e0d8f0', cl: '#6a1020' },
+  hHE1: { sex: 'w' },
+  hHE2: { sex: 'w', hr: '#fff2b0' },
+  hZW2: { hr: '#e07a2a' },
+  hZW3: { hr: '#d8d8d8' },
+  hOR2: { cl: '#1a1a1e' },
+  hHE3: { hr: '#f4f4f0', cl: '#e8ecf4' },
+  /* Elementar-Charaktere (Alchemie): eigene Farbe je Zauber */
+  aLB: { cl: '#e0a020', orb: '#fff0a0', hr: '#f2d060' },
+  aSR: { sex: 'w', cl: '#3a4a8a', orb: '#a0e0ff', hr: '#c8d0e0' },
+  aDR: { sex: 'w', cl: '#3a6a2a', orb: '#9ae07a', hr: '#6a4a2a', antler: 1 },
+  aTB: { cl: '#3a3428', orb: '#c8ffb0', sk: '#e8e0c8', skull: 1 },
+  aGS: { cl: '#5a7a8a', orb: '#c0f0ff', sk: '#c8e0e8', hr: '#e8f4f8' },
+  aTW: { cl: '#5a3a24', orb: '#ff8a3a', hr: '#2a2420' },
+  aLW: { cl: '#1a1420', orb: '#b070ff', sk: '#9a90a8', mask: 'veil' },
+  aCH: { cl: '#6a5a8a', orb: '#ffe8a0', hr: '#e0e0e0', beard: 'long' },
+  aBF: { sex: 'w', cl: '#5a0a18', orb: '#ff3040', sk: '#ece4ec', hr: '#1a1014' }
+};
+/* Frau am Namen erkennen (Endungen der deutschen Berufsbezeichnungen), sonst Mann */
+const cpxSex = (c, C) => (CPX_OWN[c] && CPX_OWN[c].sex) || (/(in|schwester|hexe|herrin|zauberin)$/i.test(C.n.split(' ').pop()) ? 'w' : 'm');
+/* Aufgabe aus Symbol und Wirkung */
+function cpxRole(C) {
+  const ic = C.ic || '',
+    fx = C.fx || {};
+  if (C.free) return 'captain';
+  if (fx.spell) return C.ic === 'ic-KL' ? 'priest' : 'mage';
+  if (C.gen || ic === 'ic-GE') return 'general';
+  if (fx.heal || ic === 'ic-KL') return 'priest';
+  if (fx.bolt || ic === 'ic-MA' || /star|world/.test(ic)) return 'mage';
+  if (/banner/.test(ic)) return 'banner';
+  if (/cannon|gun/.test(ic)) return 'gunner';
+  if (/wolf|boar|bear/.test(ic) || /meister$/i.test(C.n) && /Bestien|Keiler/.test(C.n)) return 'beast';
+  if (/gear/.test(ic)) return 'tinker';
+  if (/shoe|hood/.test(ic)) return 'scout';
+  if (ic === 'ic-SI' || /lance/.test(ic) || fx.arm) return 'guard';
+  return 'warrior';
+}
+
+/* Farbe entsättigen und abdunkeln, Schatten kühl */
+const cpxTone = h => {
+  const n = parseInt(h.slice(1, 7), 16),
+    c = [(n >> 16) & 255, (n >> 8) & 255, n & 255],
+    l = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2],
+    T = CPX_TONE,
+    k = l < 90 ? T.cool : [1, 1, 1];
+  return '#' + c.map((v, i) => Math.max(0, Math.min(255, Math.round((l + (v - l) * T.sat) * T.lum * k[i]))).toString(16).padStart(2, '0')).join('');
+};
+const cpxHex = (h, f) => {
+  const n = parseInt(h.slice(1, 7), 16),
+    c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(f >= 1 ? v + (255 - v) * (f - 1) : v * f))));
+  return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+};
+
+
+/* ---------- Bausteine setzen (Bilder in 40-chrpix-art.js) ---------- */
+/* Farbe einer Farbrolle; K = Farben des Charakters */
+function cpxCol(ch, K) {
+  const x = cpxHex;
+  switch (ch) {
+    case 'o': return '#120c0c';
+    case 'S': return K.sk;
+    case 's': return x(K.sk, 0.8);
+    case 'z': return x(K.sk, 0.62);
+    case 'H': return x(K.hr, 1.12);
+    case 'h': return x(K.hr, 0.85);
+    case 'j': return x(K.hr, 0.6);
+    case 'M': return x(K.mt, 1.15);
+    case 'm': return x(K.mt, 0.85);
+    case 'n': return x(K.mt, 0.6);
+    case 'C': return x(K.cl, 1.12);
+    case 'c': return x(K.cl, 0.85);
+    case 'd': return x(K.cl, 0.6);
+    case 'A': return K.ac;
+    case 'a': return x(K.ac, 0.7);
+    case 'L': return x(K.fur, 1.15);
+    case 'l': return x(K.fur, 0.9);
+    case 'k': return x(K.fur, 0.6);
+    case 'Y': return '#e8c050';
+    case 'y': return '#a07a28';
+    case 'W': return '#6a4a2c';
+    case 'B': return '#e0d4b8';
+    case 'b': return '#9a8c70';
+    case 'w': return '#e8e0d0';
+    case 'e': return K.ey;
+    case 'r': return K.lip;
+    case 'G': return K.orb;
+    case 'g': return x(K.orb, 0.75);
+    case 'X': return K.gem;
+  }
+  return null;
+}
+/* Baustein k ins Raster a setzen; f(ch, x, y) darf ein Zeichen ändern (z. B. Schatten unter dem Helm) */
+function cpxPut(a, k, K, f) {
+  const A = CPX_ART[k],
+    N = CPX.n;
+  if (!A) return;
+  const set = (x, y, ch) => {
+    if (ch === '.' || x < 0 || y < 0 || x >= N || y >= N) return;
+    if (f) ch = f(ch, x, y);
+    const c = cpxCol(ch, K);
+    if (c) a[y * N + x] = c;
+  };
+  A.L.forEach((row, j) => {
+    const y = A.y + j;
+    for (let i = 0; i < row.length; i++) {
+      if (A.sym) {
+        set(i, y, row[i]);
+        set(N - 1 - i, y, CPX_DARK[row[i]] || row[i]);
+      } else set(A.x + i, y, row[i]);
+    }
+  });
+}
+/* Was ein Charakter trägt: Rumpf, Kopf, Haar, Bart, Kopfbedeckung, Gerät */
+function cpxParts(fc, role, sex, own) {
+  const robe = role === 'mage' || role === 'priest' || role === 'scout',
+    p = {};
+  p.body = robe ? 'bodyRobe' : fc === 'ba' || role === 'beast' ? 'bodyFur' : fc === 'he' ? 'bodyLands' : 'bodyArmor';
+  p.head = own.skull ? 'headSkull' : fc === 'or' ? 'headOrc' : fc === 'zw' ? 'headDwarf' : fc === 'he' || fc === 'de' ? 'headElf' : 'headMan';
+  const elf = fc === 'he' || fc === 'de',
+    longHair = sex === 'w' || fc === 'ba';
+  p.hair = own.skull || fc === 'or' ? null : elf ? 'hairElf' : longHair ? 'hairLong' : fc === 'zw' ? null : 'hairShort';
+  p.beard = sex === 'm' && !own.skull && (own.beard === 'long' || fc === 'zw' ? 'beardDwarf' : fc === 'ba' ? 'beardBarb' : null);
+  const helm = { ba: 'helmBa', de: 'helmDe', zw: 'helmZw', or: 'helmOr', he: 'helmHe' }[fc] || 'helmZw';
+  p.hat = robe ? (role === 'mage' && fc === 'he' ? 'circlet' : 'hood')
+    : fc === 'he' ? 'beret'
+    : role === 'general' ? (fc === 'or' ? 'helmOr' : 'crown')
+    : role === 'captain' ? (fc === 'or' ? 'helmOr' : null)
+    : role === 'gunner' || role === 'tinker' ? 'hat'
+    : role === 'beast' ? 'furHood'
+    : helm;
+  p.top = role === 'general' && fc === 'or' ? 'crown' : own.antler ? 'antler' : role === 'gunner' && fc !== 'he' ? 'feather' : null;
+  p.shade = ['helmZw', 'helmBa', 'helmDe', 'helmHe', 'furHood', 'hat'].includes(p.hat);
+  p.gear =
+    role === 'mage' || role === 'priest' ? 'staff'
+    : role === 'banner' ? 'banner'
+    : role === 'gunner' ? 'gun'
+    : role === 'tinker' ? 'hammer'
+    : role === 'guard' ? 'spear'
+    : (fc === 'ba' || fc === 'zw' || role === 'beast') && role !== 'general' ? 'axe'
+    : 'sword';
+  p.shield = role === 'guard';
+  /* Dunkelelfen: Dornen auf der Rüstung */
+  p.spikes = fc === 'de' && p.body === 'bodyArmor';
+  return p;
+}
+
+/* ---------- Bild eines Charakters ---------- */
+function cpxPaint(c) {
+  const C = CHR[c];
+  if (!C) return null;
+  const fc = C.hf || C.fac || '*',
+    P = CPX_FAC[fc] || CPX_FAC['*'],
+    own = { ...(CPX_OWN[c] || {}) },
+    /* Helden: Rolle wie ihre Vorlage, Umhangfarbe aus ihrem Artefakt, Zier in Gold */
+    H = typeof HERO !== 'undefined' && HERO[c],
+    B = H && H.base ? CHR[H.base] : C,
+    role = cpxRole({ ...B, n: B.n, gen: C.gen || B.gen, free: C.free }),
+    sex = cpxSex(c, C),
+    art = H && H.art && H.art[5];
+  const K = {
+    sk: own.sk || P.sk,
+    hr: own.hr || P.hr,
+    mt: P.mt,
+    cl: own.cl || (art ? cpxHex(art, 0.7) : P.cl),
+    ac: H ? '#e8c050' : P.ac,
+    fur: P.fur,
+    ey: P.ey,
+    lip: sex === 'w' ? '#7a2830' : '#4a1818',
+    orb: own.orb || { de: '#c080ff', he: '#fff0a0', ba: '#e0d4b8', or: '#e0d4b8' }[fc] || '#8fe0ff',
+    gem: art || '#c03040'
+  };
+  const p = cpxParts(fc, role, sex, own),
+    a = new Array(CPX.n * CPX.n).fill(null),
+    put = (k, f) => k && cpxPut(a, k, K, f);
+  /* Augen unter Helm und Kapuze im Schatten – nur das Auge selbst bleibt hell */
+  const dim = { S: 's', s: 'z', H: 'h', h: 'j', w: 'z' },
+    shade = p.shade && !own.mask ? (ch, x, y) => (y >= 9 && y <= 14 && dim[ch]) || ch : null;
+  if (p.shield) put('shield');
+  put(p.body);
+  if (p.head === 'headElf') put(p.hair, shade);
+  /* unter der Kapuze bleiben auch Elfenohren verborgen */
+  put(p.head, p.hat === 'hood' ? (ch, x, y) => (x < 6 || x > 25 ? '.' : shade ? shade(ch, x, y) : ch) : shade);
+  if (p.head !== 'headElf') put(p.hair, shade);
+  else if (p.hair && p.hat !== 'hood') put(p.hair, (ch, x, y) => (y <= 10 ? ch : '.'));
+  if (p.spikes) put('spikes');
+  put(p.beard);
+  if (own.mask) put(own.mask);
+  put(p.hat);
+  put(p.top);
+  put(p.gear);
+  if (H) put('gem');
+  return cpxFinish(a);
+}
+/* Ton, Lichtabfall und Umriss nach außen */
+function cpxFinish(a0) {
+  const N = CPX.n,
+    a = a0.map(c => c && cpxTone(c)),
+    T = CPX_TONE,
+    out = a.slice(),
+    at = (x, y) => (x < 0 || y < 0 || x >= N || y >= N ? null : a[y * N + x]);
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const c = at(x, y);
+      if (c) out[y * N + x] = cpxHex(c, Math.min(1, 1 + T.fall * (0.35 - (x + y * 1.3) / (2.3 * N))));
+      else if (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1)) out[y * N + x] = '#120c0c';
+    }
+  return out;
+}
+/* Bild als Daten-URL (zwischengespeichert); null ohne DOM */
+function cpxURL(c) {
+  if (CPX.cache.has(c)) return CPX.cache.get(c);
+  if (typeof document === 'undefined' || !document.createElement) return null;
+  const N = CPX.n,
+    cv = document.createElement('canvas');
+  if (!cv || !cv.getContext) return null;
+  const px = cpxPaint(c);
+  if (!px) return null;
+  cv.width = cv.height = N;
+  const g = cv.getContext && cv.getContext('2d');
+  if (!g || !cv.toDataURL) return null;
+  /* dunkler Grund, schwaches Licht von oben links */
+  const bg = g.createRadialGradient(N * 0.3, N * 0.25, 1, N * 0.5, N * 0.5, N * 0.75);
+  bg.addColorStop(0, '#3a3034');
+  bg.addColorStop(1, '#0c0a0c');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, N, N);
+  px.forEach((col, i) => {
+    if (!col) return;
+    g.fillStyle = col;
+    g.fillRect(i % N, (i / N) | 0, 1, 1);
+  });
+  const u = cv.toDataURL('image/png');
+  CPX.cache.set(c, u);
+  return u;
+}
+/* Bild als SVG-Teil für chSVG (x, y, Breite in viewBox-Einheiten) */
+const chPix = (c, x, y, w) => {
+  const u = cpxURL(c);
+  return u
+    ? `<clipPath id="cpxc"><circle cx="20" cy="20" r="15.6"/></clipPath><image href="${u}" x="${x}" y="${y}" width="${w}" height="${w}" clip-path="url(#cpxc)" style="image-rendering:pixelated"/>`
+    : '';
+};

@@ -20,10 +20,10 @@
   const L = [];
   let o = forgeMake([st('k', 1), st('F', 1)], L);
   const R = RELI[o.R.r];
-  chk(R && R.sl === 'w' && near(R.fx.atkP, 0.44 * 1.02), 'Waffe aus Quarz + Feuer: +45 % Angriff (' + Math.round(R.fx.atkP * 100) + ')');
+  chk(R && R.sl === 'w' && near(R.fx.atkP, (FORGE.base.f.v.atk + FGU.atk) * 1.02), 'Waffe aus Quarz + Feuer: Feuer + Werkstoff je 1 Basis (' + Math.round(R.fx.atkP * 100) + ')');
   o = forgeMake([st('t', 2), st('I', 3), st('R', 1)], L);
   const R2 = RELI[o.R.r];
-  chk(near(R2.fx.hpP, (0.32 * 2 + 0.32) * 1.08) && near(R2.fx.arm, 2 * 1.08), 'Rüstung: Wasser Güte 3 = 2 Basis, Erde 1 Basis, Werkstoff LP');
+  chk(near(R2.fx.hpP, (0.32 * 2 + 0.32) * 1.08) && near(R2.fx.arm, FORGE.base.r.v.arm * 1.08), 'Rüstung: Wasser Güte 3 = 2 Basis, Erde 1 Basis, Werkstoff LP');
   chk(o.q === 2 && rarOf(fgRarQ(12)).n === 'Selten' && rarOf(fgRarQ(20)).n === 'Legendär', 'Seltenheit nach Gesamtgüte');
 
   /* Fähigkeiten: Stufe = Güte des seltenen Steins, gleiche addieren sich bis 5 */
@@ -32,8 +32,8 @@
   o = forgeMake([st('k', 2), st('Y', 2), st('Y', 2)], L);
   chk(RELI[o.R.r].tr.rg === 5 && fgG([['y', 2], ['y', 2]]) === 8, 'zwei Leben Güte 2: Stufe 4 (Regeneration 5); seltene zählen doppelt zur Güte');
   o = forgeMake([st('k', 1), st('A', 3)], L);
-  chk(RELI[o.R.r].tr.ls && RELI[o.R.r].tr.lsF === 0.5 && /50 % des Schadens/.test(relDescQ(o.R.r, 3)), 'Blut Güte 3: Lebensraub 50 %, im Text');
-  chk(RELI[forgeMake([st('k', 1), st('L', 3)], L).R.r].tr.guard === 0.25, 'Licht: Lichtschild');
+  chk(RELI[o.R.r].tr.ls && RELI[o.R.r].tr.lsF === FORGE.rare.a.lv(3).lsF && new RegExp(Math.round(FORGE.rare.a.lv(3).lsF * 100) + ' % des Schadens').test(relDescQ(o.R.r, 3)), 'Blut Güte 3: Lebensraub nach Stufe 3, im Text');
+  chk(RELI[forgeMake([st('k', 1), st('L', 3)], L).R.r].tr.guard === FORGE.rare.l.lv(3).guard, 'Licht: Lichtschild');
 
   /* Güte 6: Sonderfähigkeit, zählt aber nur 5 */
   o = forgeMake([st('k', 1), st('F', 6)], L);
@@ -64,7 +64,7 @@
     u.eq = { r: { r: 'fxt1_R1', q: 2 } };
     chk(Math.abs(eqStats(u).armF - RELI.fxt1_R1.fx.arm) < 1e-9, 'Rüstung: genaue Rüstungspunkte');
     u.eq = { w: { r: 'fxk1_A3', q: 2 } };
-    chk(eqTr(u).lsF === 0.5, 'Fähigkeit ohne Gütefaktor');
+    chk(eqTr(u).lsF === FORGE.rare.a.lv(3).lsF, 'Fähigkeit ohne Gütefaktor');
     delete u.eq;
   }
 
@@ -101,4 +101,51 @@
 
   /* Draft-Wert: Element-Stein mit Werkstoff im Lager so viel wert wie ein Einheiten-Stein mit Partner */
   chk(itemVal(st('F'), {}, [st('k', 1)], 'zw') >= 4.5 && itemVal(st('L'), {}, [st('k', 1)], 'zw') > itemVal(st('F'), {}, [st('k', 1)], 'zw'), 'KI: Element-Stein mit Werkstoff ≥ 4,5, seltener mehr');
+
+  /* 1.12.: Luft gibt Tempo, Werkstoff Güte 6 bei Arkan und Kräuter verdoppelt */
+  {
+    const a = RELI[forgeDef(fgKey('k', 1, [st('B', 1)], -1))];
+    chk(a.fx.spdP > 0.19 && a.fx.spdP < 0.25, 'Luft: +20 % Tempo je Basis (' + a.fx.spdP + ')');
+    const t5 = RELI[forgeDef(fgKey('a', 5, [st('F', 2)], -1))].fx.aura, t6 = RELI[forgeDef(fgKey('a', 6, [st('F', 2)], -1))].fx.aura;
+    const k = Object.keys(t6)[0];
+    chk(k && t6[k] > t5[k] * 1.9, 'Arkan Güte 6: Aura doppelt (' + t5[k] + ' → ' + t6[k] + ')');
+    const p5 = RELI[forgeDef(fgKey('u', 5, [st('I', 2)], -1))].use, p6 = RELI[forgeDef(fgKey('u', 6, [st('I', 2)], -1))].use;
+    chk(p6.v >= p5.v * 2 - 1, 'Kräuter Güte 6: Trank doppelt (' + p5.v + ' → ' + p6.v + ')');
+  }
+  /* Wesen nur als Artefakt: Glück 0 → Wesen, Glück 1 → Gegenstand */
+  {
+    const kU = Object.keys(ALC).find(k => ALC[k].u && k.length === 2);
+    const mk = () => [st('s', 5), ...[...kU].map(e => st(e.toUpperCase(), 5)), st('F', 5)];
+    const r0 = Math.random;
+    Math.random = () => 0;
+    const us = [], o = forgeMake(mk(), [], us, []);
+    Math.random = () => 0.999;
+    const o2 = forgeMake(mk(), [], [], []);
+    Math.random = r0;
+    chk(o && o.art && us.length === 1 && us[0].t === CREC[ALC[kU].u], 'Artefakt wird zum Wesen (' + (o && o.n) + ')');
+    chk(o2 && !o2.art && o2.R.type === 'rel', 'ohne Glück: Gegenstand');
+    chk(forgeBeing([st('F', 1)], { k: 'k' }) === null, 'ein Stein allein: kein Wesen');
+  }
+
+  /* KI 1.12.: Talisman an den Charakter, früh warten bis alle Plätze voll, Werkstoff Güte 4+ nicht in alte Ausrüstung */
+  {
+    const t1 = Object.keys(U).find(t => U[t].fac === 'zw' && U[t].tier === 1), gc = Object.keys(CHR).find(c => !CHR[c].free);
+    const us = [{ uid: 1, t: t1, s: 1, b: {}, f: 0 }], ch = { id: 9, c: gc, lv: CHLV, q: 2 };
+    const ai = { fac: 'zw', stash: [st('a', 2), st('F', 1), st('I', 1)], chr: [ch] };
+    aiForge(ai, us, 6);
+    chk(ch.eq && ch.eq.t && /^fxa/.test(ch.eq.t.r), 'KI schmiedet Talisman für den Charakter');
+    const ai2 = { fac: 'zw', stash: [st('k', 3), st('F', 1)], chr: [] }, us2 = [{ uid: 2, t: t1, s: 1, b: {}, f: 0 }];
+    aiForge(ai2, us2, 1);
+    chk(!eqOf(us2[0]).w && ai2.stash.length === 2, 'KI wartet früh mit 1 Stein für 3 Plätze');
+    aiForge(ai2, us2, 6);
+    chk(eqOf(us2[0]).w && /^fxk/.test(eqOf(us2[0]).w.r), 'ab Runde ' + AIFG.wait + ' schmiedet sie trotzdem');
+  }
+
+  /* Bilder geschmiedeter Gegenstände (40-forgeicons.js): Fundus-Bild nach Form, stärkstem Stein und Werkstoff-Güte, Steine als Edelsteine */
+  {
+    const a = forgeDef('fxk2_F1I1'), b = forgeDef('fxk6_F1I1'), h = itemSVG({ type: 'rel', r: a, q: 2 });
+    chk(/forge\.png/.test(h) && (h.match(/<rect x="[\d.]+" y="32"/g) || []).length === 2, 'Bild: Fundus-Bild und zwei Stein-Edelsteine');
+    chk(fgFund(fgParse(a), RELI[a]) !== fgFund(fgParse(b), RELI[b]), 'Werkstoff Güte 6 hat ein prächtigeres Bild als Güte 2');
+    chk(['k', 't', 's', 'a', 'u'].every(w => Object.keys(EL).filter(e => e.length === 1).every(e => FGSPR.m[w][e] && FGSPR.m[w][e].length === 3)), 'jede Form hat für jeden Stein drei Bilder');
+  }
 }

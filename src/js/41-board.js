@@ -729,19 +729,55 @@ const paintOut = (x, y) => {
   const b = PAINT.box;
   return !!b && (x < b[0] - 4 || x > b[2] + 4 || y < b[1] - 4 || y > b[3] + 4);
 };
+/* Gleiche Karte, nur neue Ansicht (Reiterwechsel, Größenänderung, auf dem Handy auch das Ein- und Ausblenden der
+   Adressleiste): nicht neu malen, sondern das fertige Bild aus der Kopie zurücklegen. Früher hieß das jedes Mal volles
+   Neumalen samt Neuaufbau der lebendigen Karte und Textur-Upload (gedrosselt rund 1 s, Tipps gingen verloren). */
+function paintSoft() {
+  paintKey = paintKey && paintKey[0] === 'm' ? '~' + paintKey : '';
+}
+function paintRestore(cv, key) {
+  const C = PAINT.copy;
+  if (!C || C.k !== key || C.width !== cv.width || C.height !== cv.height) return false;
+  const g = cv.getContext('2d');
+  g.clearRect(0, 0, cv.width, cv.height);
+  g.drawImage(C, 0, 0);
+  return true;
+}
+function paintKeep(cv, key) {
+  try {
+    const C = (PAINT.copy = PAINT.copy || document.createElement('canvas'));
+    C.width = cv.width;
+    C.height = cv.height;
+    C.getContext('2d').drawImage(cv, 0, 0);
+    C.k = key;
+  } catch (e) {
+    PAINT.copy = null;
+  }
+}
 function paint(R, key) {
   const cv = $('terr');
   if (!cv || !cv.getContext || paintKey === key) return;
+  if (paintKey === '~' + key && paintRestore(cv, key)) {
+    paintKey = key;
+    return;
+  }
+  const key0 = paintKey;
   paintKey = key;
   /* 4 Bildpunkte je Schritt: genug Auflösung für Grasbüschel, Schilf und Furchen */
   const PX = 4,
     w = Math.round(GW * PX),
     h = Math.round(GH * PX);
   /* dieselbe Schlacht, nur das Gelände hat sich geändert → Ausschnitt */
-  const bk = key[0] === 'b' ? key.split('|')[0] + '|' + GW : '',
-    part = bk && bk === PAINT.bk && cv.width === w && cv.height === h ? paintDirty(R) : null;
+  const bk = key[0] === 'b' ? key.split('|')[0] + '|' + GW : '';
+  /* Schlachtbeginn auf der Karte, die vom Aufstellen her schon fertig gemalt dasteht: das Bild weiterverwenden.
+     paintDirty vergleicht das Gelände Feld für Feld – nur wenn es gleich ist (oder sich ein kleiner Ausschnitt
+     unterscheidet), entfällt das volle Neumalen, das auf dem Handy rund eine halbe Sekunde kostet. */
+  if (bk && bk !== PAINT.bk && key0 && key0[0] === 'm' && PAINT.mk === key0 && PAINT.bio === R.bio && cv.width === w && cv.height === h && PAINT.im && PAINT.old) PAINT.bk = bk;
+  const part = bk && bk === PAINT.bk && cv.width === w && cv.height === h ? paintDirty(R) : null;
   PAINT.bk = bk;
-  PAINT.old = bk ? Object.fromEntries(PAINT.F.map(k => [k, R[k].slice()])) : null;
+  PAINT.old = Object.fromEntries(PAINT.F.map(k => [k, R[k].slice()]));
+  PAINT.bio = R.bio;
+  PAINT.mk = key[0] === 'm' ? key : '';
   if (part && !part.length) return;
   const [X0, Y0, X1, Y1] = part ? part.map(v => v * PX) : [0, 0, w, h];
   if (!part) {
@@ -766,11 +802,9 @@ function paint(R, key) {
     mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t],
     /* Bildhöhe der Hügel: echte Höhe mit Ausbuchtungen und Graten, damit sie nicht als Kreise erscheinen */
     hv = (X, Y, h0) => h0 + (fbm(X * 0.55 + 5, Y * 0.55 + 2) - 0.5) * 0.14 * Math.min(1, h0 * 2.2);
-  const TI = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => {
-    const A = new Float32Array(GW * GH);
-    for (let j = 0; j < GW * GH; j++) A[j] = R.ter[j] === k && R.dep[j] < 0.15 ? 1 : 0;
-    return A;
-  });
+  /* Geländeart je Feld (1–9), 0 = Ebene oder unter Wasser */
+  const TK = new Uint8Array(GW * GH);
+  for (let j = 0; j < GW * GH; j++) TK[j] = R.ter[j] >= 1 && R.ter[j] <= 9 && R.dep[j] < 0.15 ? R.ter[j] : 0;
   for (let py = Y0; py < Y1; py++)
     for (let px = X0; px < X1; px++) {
       const x = (px + 0.5) / PX,
@@ -785,11 +819,33 @@ function paint(R, key) {
         sl = smp(R.hgt, x - 1.2, y - 1.2) - smp(R.hgt, x + 1.2, y + 1.2) + (hh > 0.25 ? (hv(x - 1, y - 1, smp(R.hgt, x - 1, y - 1)) - hv(x + 1, y + 1, smp(R.hgt, x + 1, y + 1))) * 0.35 * Math.min(1, (hh - 0.25) * 4) : 0);
       let t = 0,
         tw = 0.5;
-      for (let k = 1; k < 10; k++) {
-        const v = smp(TI[k], jx, jy);
-        if (v > tw) {
-          tw = v;
-          t = k;
+      /* Geländeart: die Art, deren Anteil an den vier umliegenden Feldern über der Hälfte liegt. Früher wurden dafür
+         neun Masken einzeln abgetastet; gerechnet wird dasselbe, nur für die höchstens vier Arten, die dort vorkommen. */
+      {
+        const sx = Math.max(0, Math.min(GW - 1.001, jx - 0.5)),
+          sy = Math.max(0, Math.min(GH - 1.001, jy - 0.5)),
+          xi = Math.floor(sx),
+          yi = Math.floor(sy),
+          fx = sx - xi,
+          fy = sy - yi,
+          i0 = yi * GW + xi,
+          j0 = Math.min(GW * GH - 1, i0 + GW),
+          ka = TK[i0],
+          kb = TK[i0 + 1],
+          kc = TK[j0],
+          kd = TK[j0 + 1];
+        if (ka | kb | kc | kd) {
+          const tryK = k => {
+            const v = ((ka === k ? 1 : 0) * (1 - fx) + (kb === k ? 1 : 0) * fx) * (1 - fy) + ((kc === k ? 1 : 0) * (1 - fx) + (kd === k ? 1 : 0) * fx) * fy;
+            if (v > tw || (v === tw && t && k < t)) {
+              tw = v;
+              t = k;
+            }
+          };
+          if (ka) tryK(ka);
+          if (kb && kb !== ka) tryK(kb);
+          if (kc && kc !== ka && kc !== kb) tryK(kc);
+          if (kd && kd !== ka && kd !== kb && kd !== kc) tryK(kd);
         }
       }
       let c = mixc(BI.g[0], BI.g[1], n);
@@ -829,7 +885,7 @@ function paint(R, key) {
       D[o + 2] = Math.min(255, c[2] * s);
       D[o + 3] = 255;
     }
-  PAINT.im = bk ? im : null;
+  PAINT.im = im;
   PAINT.box = part;
   /* Ausschnitt: nur dort die Bildpunkte ersetzen und Bewuchs, Bäume, Lager, Wahrzeichen beschnitten neu zeichnen
      (alles hängt nur vom Ort ab, deshalb passt der Rand nahtlos) */
@@ -852,6 +908,8 @@ function paint(R, key) {
   paintMarks(g, R, PX);
   if (part) g.restore();
   PAINT.box = null;
+  /* Kopie für paintSoft (nur Aufbau-Ansichten; in der Schlacht ändert sich das Gelände laufend) */
+  if (key[0] === 'm' && !part) paintKeep(cv, key);
   /* drittes Argument: nur ein Ausschnitt wurde neu gemalt (Spuren, Gefallene, Brandflecken bleiben liegen) */
   hookEmit('paint', cv, R, !!part);
 }
@@ -1291,15 +1349,32 @@ function paintDetail(g, R, PX) {
       const h0 = (A[k] * (1 - fx) + A[k + 1] * fx) * (1 - fy) + (A[k + GW] * (1 - fx) + A[k + GW + 1] * fx) * fy;
       return h0 + (fbm(x * 0.55 + 5, y * 0.55 + 2) - 0.5) * 0.14 * Math.min(1, h0 * 2.2);
     },
+    /* die acht Richtungen von near(), einmal ausgerechnet */
+    NEAR8 = [0, 1, 2, 3, 4, 5, 6, 7].map(k => [Math.cos((k * Math.PI) / 4) * 2.6, Math.sin((k * Math.PI) / 4) * 2.6]),
+    /* H(x, y) > 0.45, aber ohne das Rauschen zu rechnen, wo es nichts entscheidet: Es verschiebt die Höhe um höchstens
+       ±0,07 – nur im schmalen Band um die Schwelle wird wirklich gerechnet (gleiches Ergebnis, viel weniger Arbeit) */
+    Hgt = (x, y) => {
+      const x1 = Math.max(0, Math.min(GW - 1.001, x - 0.5)),
+        y1 = Math.max(0, Math.min(GH - 1.001, y - 0.5)),
+        xi = x1 | 0,
+        yi = y1 | 0,
+        fx = x1 - xi,
+        fy = y1 - yi,
+        k = yi * GW + xi,
+        A = R.hgt,
+        h0 = (A[k] * (1 - fx) + A[k + 1] * fx) * (1 - fy) + (A[k + GW] * (1 - fx) + A[k + GW + 1] * fx) * fy;
+      if (h0 < 0.379) return false;
+      if (h0 > 0.521) return true;
+      return H(x, y) > 0.45;
+    },
     /* liegt ein Geländestück (Wald, Wasser, Hügel, Hecke, Dorf …) in der Nähe? */
     near = (x, y) => {
       for (let k = 0; k < 8; k++) {
-        const a = (k * Math.PI) / 4,
-          px = x + Math.cos(a) * 2.6,
-          py = y + Math.sin(a) * 2.6;
+        const px = x + NEAR8[k][0],
+          py = y + NEAR8[k][1];
         if (px < 0 || py < 0 || px >= GW || py >= GH) continue;
         const q = ci(px, py);
-        if (R.ter[q] !== TC.plain || R.dep[q] > 0.1 || H(px, py) > 0.45) return true;
+        if (R.ter[q] !== TC.plain || R.dep[q] > 0.1 || Hgt(px, py)) return true;
       }
       return false;
     },
@@ -1835,6 +1910,8 @@ function tapBoard(x, y) {
   if (S.phase !== 'build') return;
   const o = fielded().find(u => hitU(u, x, y));
   if (o) {
+    /* Aufstellen mit Überblick (42-deploy.js): Feld voll + Reserve-Einheit gewählt = austauschen */
+    if (S.step === 'deploy' && typeof dpUnitTap === 'function' && dpUnitTap(o)) return;
     tapUnit(o.uid);
     return;
   }
@@ -1846,6 +1923,8 @@ function tapBoard(x, y) {
     S.msg = '';
     return;
   }
+  /* Aufstellen mit Überblick (42-deploy.js): Tipp rastet an der nächsten passenden Stelle ein, statt abzuweisen */
+  if (S.step === 'deploy' && typeof dpGround === 'function') return dpGround(x, y);
   /* Aufklärer dürfen ins Vorfeld (bis zur gepunkteten Linie), alle anderen nur in den Streifen */
   const one = S.selU.length === 1 && !S.selS.length ? gu(S.selU[0]) : null;
   if (y < (one ? zoneY(one.t) : ZY)) {
@@ -1871,15 +1950,18 @@ const inRect = (el, e) => {
 {
   const bd = $('board');
   let drag = null;
-  const wpos = e => {
+  /* up = Bildpunkte, um die der Punkt über dem Finger liegt (gezogene Einheit bleibt sichtbar, siehe LIFT) */
+  const wpos = (e, up) => {
     const b = bd.getBoundingClientRect(),
       px = ((e.clientX - b.left) / b.width) * GW,
-      py = ((e.clientY - b.top) / b.height) * GH;
+      py = ((e.clientY - (up || 0) - b.top) / b.height) * GH;
     /* mit Kamera (37-gfx-cam): Bildschirmpunkt in Spielkoordinaten umrechnen */
     return camOn() ? camWorld(px, py) : [px, py];
   };
   /* Aufbauphase bei seitlicher Aufstellung: Punkt im gedrehten Rahmen (wie die Positionen) */
-  const wposB = e => latIn(...wpos(e));
+  const wposB = (e, up) => latIn(...wpos(e, up));
+  /* beim Ziehen mit dem Finger schwebt die Einheit ein Stück über der Fingerkuppe, sonst verdeckt der Finger die Stelle */
+  const LIFT = e => (e.pointerType === 'touch' ? 38 : 0);
   /* Antippen in der Schlacht: nächstes sichtbares Regiment auswählen (Details in der Seitenleiste).
      Erst beim Loslassen, damit Verschieben der Kamera nichts auswählt. */
   const battleTap = e => {
@@ -1911,9 +1993,10 @@ const inRect = (el, e) => {
     });
     bd.addEventListener('pointermove', e => {
       if (!drag || !drag.u) return;
-      const [x, y] = wposB(e);
+      let [x, y] = wposB(e);
       if (!drag.mv && Math.hypot(x - drag.x, y - drag.y) < 1.5) return;
       drag.mv = true;
+      [x, y] = wposB(e, LIFT(e));
       const el = TK.get('p' + drag.u.uid);
       if (el) {
         el.style.transition = 'none';
@@ -1927,7 +2010,7 @@ const inRect = (el, e) => {
       if (!drag) return;
       const d = drag;
       drag = null;
-      const [x, y] = wposB(e);
+      const [x, y] = wposB(e, d.u && d.mv ? LIFT(e) : 0);
       if (d.u && d.mv && !isK(d.u) && inRect($('fbar'), e)) {
         /* vom Feld zurück in den Pool ziehen */
         d.u.pos = null;
@@ -1936,7 +2019,7 @@ const inRect = (el, e) => {
       } else if (d.u && d.mv) {
         S.selE = null;
         S.selS = [];
-        placeAt(d.u, x, y);
+        (S.step === 'deploy' && typeof dpDrop === 'function' ? dpDrop : placeAt)(d.u, x, y);
       } else tapBoard(x, y);
       render();
     });

@@ -106,6 +106,7 @@ function eqStats(o) {
     /* geschmiedet: Rüstung, Initiative, Standhaftigkeit exakt (17-forge.js) */
     if (RELI[r].fx) {
       for (const k of ['arm', 'ini', 'ld']) if (RELI[r].fx[k]) st[k] = (st[k] || 0) + (k === 'arm' ? RELI[r].fx[k] : Math.round(RELI[r].fx[k]));
+      if (RELI[r].fx.spdP) st.spdP = (st.spdP || 0) + RELI[r].fx.spdP;
       continue;
     }
     for (const k in RS[r] || {}) {
