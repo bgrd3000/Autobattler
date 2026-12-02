@@ -943,25 +943,34 @@ function hitAttack(u, t, us, B, T, ranged, mult) {
     (CTX && u.rageT > CTX.t ? u.rageV : 0)
   );
 }
-/* Anlauf für einen Sturmangriff in Schritt: Reiterei braucht mehr Weg als Fußvolk mit Ansturm (Florens, 2.12.) */
-const CHGRUN = { cav: 16, other: 8 };
+/* Anlauf für einen Sturmangriff in Schritt: Reiterei braucht mehr Weg als Fußvolk mit Ansturm (Florens, 2.12.).
+   Die Wucht wächst mit dem Anlauf (Florens, 2.12., 20:55): ab chgRun steigend, voll beim full-fachen Weg
+   (Reiterei 16 → 32 Schritt). chgK = 0 … 1 = Anteil des vollen Sturmangriffs; die Staubwolke erst ab show. */
+const CHGRUN = { cav: 16, other: 8, full: 2, show: 0.5 };
 const chgRun = B => (B.cls === 'cav' ? CHGRUN.cav : CHGRUN.other);
+function chgK(u, B) {
+  const r0 = chgRun(B),
+    run = u.run || 0;
+  return run <= r0 ? 0 : Math.min(1, (run - r0) / (r0 * (CHGRUN.full - 1)));
+}
 /* Zuschläge auf den Angriff: Sturmangriff (mit Speeren von vorn), Schlachtruf, Sturm-Strategie, Flanke und Rücken,
    Hinterhalt. Gibt { a, chg } zurück (chg = es war ein Sturmangriff) */
 function hitMods(u, t, us, B, T, ranged, ev, a) {
-  /* Sturmangriff nach Anlauf (chgRun: Reiterei 16, sonst 8 Schritt). Reiterei immer (×1,5, mit Ansturm ×2), sonst nur mit Ansturm.
-     Wucht (Dichte des Angreifers) gegen Dichte des Ziels; im Wald kein Sturmangriff, Lanzenwall hebt ihn auf. */
+  /* Sturmangriff nach Anlauf: ab chgRun (Reiterei 16, sonst 8 Schritt) steigend, voll beim doppelten Weg. Reiterei immer
+     (voll ×1,5, mit Ansturm ×2), sonst nur mit Ansturm. Wucht (Dichte des Angreifers) gegen Dichte des Ziels, Mutprobe
+     erst ab halbem Anlauf-Bonus; im Wald kein Sturmangriff, Lanzenwall hebt ihn auf (Schaden am Angreifer nach Wucht). */
   let chg = 0;
   /* Gelände gegen Sturmangriff: Wald, Geröll (Reiterei), Dorf (gegen Reiterei), Hecke vor dem Ziel */
   const noChg = inForest(u) || (B.cls === 'cav' && (inRubble(u) || inVillage(t))) || nearHedge(t),
     tDen = (t.den || 2) - (inRuin(t) ? 1 : 0);
-  if (!ranged && (u.run || 0) >= chgRun(B) && (B.charge || B.cls === 'cav') && noChg) u.run = 0;
-  if (!ranged && (u.run || 0) >= chgRun(B) && (B.charge || B.cls === 'cav') && !noChg) {
+  const ck = !ranged && (B.charge || B.cls === 'cav') ? chgK(u, B) : 0;
+  if (ck > 0 && noChg) u.run = 0;
+  if (ck > 0 && !noChg) {
     u.run = 0;
     /* Speere wirken nur von vorn: dort heben sie den Sturmangriff auf und treffen die anstürmende Reiterei */
     const pikeFront = T.pike && !t.flee && angD(Math.atan2(u.y - t.y, u.x - t.x), t.fa) <= 1.0;
     if (pikeFront && B.cls === 'cav') {
-      hurt(u, T.pike * 3 * (t.st || 1), us, t);
+      hurt(u, Math.max(1, Math.round(T.pike * 3 * (t.st || 1) * ck)), us, t);
       if (ev) ev.pikes = 1;
     }
     if (!pikeFront) {
@@ -969,10 +978,11 @@ function hitMods(u, t, us, B, T, ranged, ev, a) {
       /* ins Karree verpufft der Sturmangriff zur Hälfte */
       if (t.fm === 'square') base = 1 + (base - 1) / 2;
       const f = Math.max(0.5, Math.min(1.6, 1 + 0.15 * ((u.den || 2) - tDen)));
-      a = Math.round(a * base * f);
+      /* Wucht nach Anlauf: kurzer Anlauf wenig, ab dem doppelten Weg voll */
+      a = Math.round(a * (1 + (base - 1) * ck) * (1 + (f - 1) * ck));
       chg = 1;
       if (ev) ev.charge = 1;
-      if ((u.den || 2) > tDen && !t.flee) t.mtq = t.mtq || 'charge';
+      if ((u.den || 2) > tDen && !t.flee && ck >= CHGRUN.show) t.mtq = t.mtq || 'charge';
     }
   }
   if (B.warcry && !ranged && !u.wcU) {
@@ -2119,7 +2129,7 @@ function actMove(A, goal) {
   ) {
     u.stl = 0;
     /* Sturmangriff sichtbar machen: genug Anlauf und ein Feind kurz voraus */
-    if ((B.charge || B.cls === 'cav') && (u.run || 0) >= chgRun(B) && foes.some(o => gap(o) <= 14))
+    if ((B.charge || B.cls === 'cav') && chgK(u, B) >= CHGRUN.show && foes.some(o => gap(o) <= 14))
       u.cgT = t + 0.8;
     if (B.thunder && t >= (u.thc || 0)) {
       const hl = foesA.filter(o => gapAB(o, u) <= 3);
