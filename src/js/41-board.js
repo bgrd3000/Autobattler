@@ -290,10 +290,10 @@ function drawLayer(list) {
         bk.innerHTML = modelsSVG(o);
       }
       const bi = el.querySelector('.bi');
-      bi.style.width = Math.min(300, (7 / o.w) * 100) + '%';
-      /* Feldzeichen bleibt aufrecht; der Fahnenstock steht in der Mitte des Regiments */
-      /* --camk (37-gfx-cam): beim Zoomen bleibt das Feldzeichen bildschirmgroß */
-      bi.style.transform = `translate(-50%,-50%) rotate(${-deg}deg) scale(var(--camk,1)) translate(30%,-34%)`;
+      bi.style.width = (FZ.w(o) / o.w) * 100 + '%';
+      /* Feldzeichen bleibt aufrecht und steht über dem Regiment (Florens, 2.12.: die Figuren sollen frei bleiben);
+         --camk (37-gfx-cam): beim Zoomen bleibt das Feldzeichen bildschirmgroß */
+      bi.style.transform = FZ.tf(o, deg);
       const tc = el.querySelector('.tc'),
         tn = '' + (o.n || '');
       if (tc.textContent !== tn) tc.textContent = tn;
@@ -1841,6 +1841,26 @@ function frameR(fr) {
   if (batR.k !== k) batR = { k, R: bake(S.bmap, S.wx === 'frost', S.bmods.slice(0, fr.mi)) };
   return batR.R;
 }
+/* Feldzeichen über dem Regiment: Breite in Schritt; Abstand = halbe Höhe des gedrehten Regiments auf dem Bildschirm.
+   Fahnenstock über der Mitte (x 30 %), Fuß samt Zahl und Lebensbalken (gap px) über der Oberkante.
+   Oben am Rand des Feldes kein Platz: dann unter das Regiment. */
+const FZ = {
+  bw: 5.5,
+  gap: 20,
+  w: o => Math.min(3 * o.w, FZ.bw),
+  half: (o, deg) => {
+    const a = (deg * Math.PI) / 180;
+    return Math.abs((o.w / 2) * Math.sin(a)) + Math.abs((o.d / 2) * Math.cos(a));
+  },
+  tf(o, deg) {
+    const w = FZ.w(o),
+      h = w * 1.4,
+      hy = FZ.half(o, deg) + 0.4,
+      up = o.y - hy - h - 2 > 0,
+      dy = ((up ? -hy : hy) / h) * 100;
+    return `translate(-50%,-50%) rotate(${-deg}deg) translate(0,${dy.toFixed(1)}%) scale(var(--camk,1)) translate(30%,${up ? `calc(-50% - ${FZ.gap}px)` : '50%'})`;
+  }
+};
 const hitU = (u, x, y) => {
   const F = uForm(u),
     pad = isSingle(u.t) ? 0.6 : 0.3;
