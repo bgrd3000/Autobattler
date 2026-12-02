@@ -8,6 +8,7 @@
      • Die 90°-Wende im Marsch (Block wird Kolonne) nur bei weitem Ziel (qZiel Schritt); bei nahem Ziel wird geschwenkt.
      • Eine Wende-Kolonne bleibt mindestens qHalt Sekunden stehen, bevor sie zurück in die Linie formt
        (vorher: Wende → sofort zurück → wieder Wende).
+     • Linien-Fußvolk, das zurück in die Reihe soll, wartet, bis die Linie herankommt (bewWarten).
      • Kurze Wege nach hinten (bis rueckMax Schritt, kein Feind als Ziel) geht ein Regiment rückwärts, statt Kehrt zu machen.
      • Wende und Umformen im Stand laufen sichtbar ab: der Block dreht sich über die ganze Dauer statt am Ende
        mit einem Ruck (nicht bei der 90°-Wende zur Kolonne: dort bleibt die Fläche, die Männer drehen sich).
@@ -27,6 +28,9 @@ const BEWX = {
   steadyA: 0.35,
   steadyT: 1.2,
   rueckMax: 14,
+  warten: 1,
+  warteW: 2.1,
+  warteFeind: 12,
   rueckW: 2.1,
   /* Abstand vom Rand in der Wegfindung: Zusatzkosten je Zelle (2,5 Schritt) mit 1, 2, 3 Zellen Abstand */
   clr: [12, 6, 2],
@@ -71,6 +75,20 @@ function bewSteady(u, hd) {
     u.stT = t;
   }
   return hd;
+}
+/* Warten statt zurück in die Reihe (Florens, 2.12., 23:14: „Ein Regiment, was wieder in die Reihe soll, kann auch
+   warten“): Linien-Fußvolk, dessen Punkt-Ziel (kein Feind) hinter ihm liegt (> warteW), bleibt stehen und wartet,
+   bis die Linie herankommt – kein Kehrt, kein Rückwärtsgehen. Nicht bei Feind in der Nähe, nicht auf der Flucht. */
+function bewWarten(A, goal) {
+  const { u, foesA } = A;
+  if (!BEWX.on || !BEWX.warten || !goal || goal.stay || u.flee || u.pin || u.sg || !laneUnit(u)) return false;
+  if (goal.id != null && goal.hp != null) return false;
+  if (u.task && u.task.k === 'back') return false;
+  if (Math.hypot(goal.x - u.x, goal.y - u.y) < 2) return false;
+  const a = Math.atan2(goal.y - u.y, goal.x - u.x),
+    e = Math.abs(Math.atan2(Math.sin(a - u.fa), Math.cos(a - u.fa)));
+  if (e <= BEWX.warteW) return false;
+  return !foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= BEWX.warteFeind);
 }
 /* Rückwärts statt Kehrt: liegt ein Punkt-Ziel (kein Feind) schräg hinter dem Regiment und höchstens rueckMax Schritt
    entfernt, geht es mit Blick nach vorn rückwärts (langsamer) – vorher: Kehrt, ein paar Schritte, wieder Kehrt
