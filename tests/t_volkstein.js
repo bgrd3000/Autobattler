@@ -7,6 +7,8 @@
   const LS = {};
   globalThis.localStorage = { getItem: k => (k in LS ? LS[k] : null), setItem: (k, v) => { LS[k] = String(v); }, removeItem: k => delete LS[k] };
   chk(U.gFF.needEl === 'D' && U.gHH.needEl === 'D', 'Fäulnisflut und Gehängter Hain brauchen einen Dunkelheit-Stein');
+  chk(U.gWK.needEl === 'I' && U.gEJ.needEl === 'I' && U.rKT.needEl === 'R' && U.rMH.needEl === 'R', 'Wiederkehr und Ewige Jagd: Wasser; Krötenthron und Moorhydra: Erde');
+  chk(Object.keys(U).every(k => !U[k].needEl || ESK.includes(U[k].needEl)), 'nur Grundsteine verlangt (kommen im Draft häufig)');
   chk(Object.keys(U).every(k => !U[k].needEl || RES[U[k].needEl]), 'jeder verlangte Stein existiert');
   cfgStore({ n: 2, nb: 4, facs: FK.slice(), seat: [], army: 'T' });
   newRun();
@@ -26,5 +28,5 @@
   chk(!/ disabled/.test(line()) && !/fehlt/.test(line()), 'Paar-Liste mit Stein: frei');
   click('pku', 'c' + a.uid + ',' + b.uid);
   chk(S.units.some(u => u.t === 'gFF') && !S.stash.some(s => s.type === 'st' && s.k === 'D'), 'mit Stein: Fäulnisflut, Stein verbraucht');
-  chk(/Dunkelheit-Stein/.test(rulesHTML()), 'Regeltext nennt den Dunkelheit-Stein');
+  { const h = rulesHTML(); chk(/Dunkelheit-Stein/.test(h) && /Wasser-Stein/.test(h) && /Erde-Stein/.test(h) && !/Tiefe-Stein|Leben-Stein\. <i>/.test(h), 'Regeltext nennt Dunkelheit, Wasser, Erde'); }
 }

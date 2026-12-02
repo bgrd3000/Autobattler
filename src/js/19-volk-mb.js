@@ -57,9 +57,9 @@
       rSR: { n: 'Schlammreiter', par: ['rMO', 'rSB'], role: 'reiter', shield: 1, mnt: 'newt', wp: 'hammer', icon: 'wall', ic: 'm:newt|shield', dx: 'Molchreiter in Schlammpanzern' },
       rFG: { n: 'Faulglaswerfer', par: ['rFM', 'rSE'], role: 'artillerie', plague: 2, cls: 'siege', tr: 4, sym: 'u-sling', icon: 'vial', ic: 'engine+vial', dx: 'Schleudern mit Glaskugeln voller Moorfieber' },
       rMN: { n: 'Moorwächter', par: ['rSM', 'rSS'], role: 'linie', warcry: 1, wp: 'spear', icon: 'shspear', ic: 'x:spear,reed', dx: 'Mönche mit Schilfspeeren, die das Moor bewachen' },
-      /* Stufe 3: die beiden Bestien brauchen beim Kombinieren einen Tiefe-Stein (needEl, 19-volk.js) */
-      rKT: { n: 'Der Krötenthron', par: ['rKK', 'rSR'], role: 'monster', needEl: 'T', fear: 1, aura: 1, cls: 'beast', tr: 4, bk: 'toad', big: 1.35, wp: '', icon: 'xcrown', ic: 'k:toad', dx: 'Eine uralte Kröte mit dem Thron des Rattenkönigs auf dem Rücken' },
-      rMH: { n: 'Die Moorhydra', par: ['rGT', 'rBP'], role: 'monster', needEl: 'T', rg: 4, cls: 'beast', tr: 3, bk: 'hydra', big: 1.3, wp: '', icon: 'dragon', ic: 't:newt', dx: 'Ein Molch mit drei Köpfen. Für jeden abgeschlagenen wachsen Egel nach' },
+      /* Stufe 3: die beiden Bestien brauchen beim Kombinieren einen Erde-Stein (needEl, 19-volk.js; Erde statt Tiefe, Florens 2.12.) */
+      rKT: { n: 'Der Krötenthron', par: ['rKK', 'rSR'], role: 'monster', needEl: 'R', fear: 1, aura: 1, cls: 'beast', tr: 4, bk: 'toad', big: 1.35, wp: '', icon: 'xcrown', ic: 'k:toad', dx: 'Eine uralte Kröte mit dem Thron des Rattenkönigs auf dem Rücken' },
+      rMH: { n: 'Die Moorhydra', par: ['rGT', 'rBP'], role: 'monster', needEl: 'R', rg: 4, cls: 'beast', tr: 3, bk: 'hydra', big: 1.3, wp: '', icon: 'dragon', ic: 't:newt', dx: 'Ein Molch mit drei Köpfen. Für jeden abgeschlagenen wachsen Egel nach' },
       rGA: { n: 'Der Große Ausbruch', par: ['rSF', 'rGS'], role: 'horde', plague: 3, horde: 120, cls: 'foot', rng: 0, wp: 'hammer', icon: 'cauldron', ic: 'k:rat', dx: 'Wenn die Brut ausbricht, wird das ganze Land krank' },
       rFW: { n: 'Die Faulwolke', par: ['rFG', 'rMN'], role: 'artillerie', splash: 1, plague: 2, cls: 'siege', tr: 4, sym: 'u-sling', icon: 'cauldron', ic: 'cloud+skull', dx: 'Eine Batterie, die eine grüne Wolke über das Feld legt' }
     },
@@ -361,7 +361,7 @@
       }
     },
     rules:
-      '<b>Moorbrut:</b> Vor der Schlacht wird ein Streifen vor dem eigenen Heer zu Morast (Sumpf). Sumpf und Wasser bremsen die Moorbrut nicht; darin sind ihre Regimenter getarnt (erst auf 15 Schritt zu sehen) und erholen sich (2 % LP alle 2 s). <b>Moorfieber:</b> Nahkampftreffer der Moorbrut machen krank – Angriff −1, bis −2; alle 8 s springt das Fieber auf ein Nachbarregiment derselben Seite über (bis 8 Schritt). Der Seuchenpriester steckt doppelt an. <b>Masse:</b> +1 bei Mutproben je eigenem Regiment im Umkreis von 15 (höchstens +3), dafür Standhaftigkeit −2. In Wüste und Aschenland trocknet die Brut aus (−10 % LP zu Beginn). Der Krötenthron und die Moorhydra (Stufe 3) brauchen beim Kombinieren einen Tiefe-Stein. <i>In der Schlacht:</i> die Linie wartet hinter dem Morast, bis der Feind hineinwatet, Horden umfassen gebundene Feinde, verwundete Ratten erholen sich im Moor und kommen zurück.'
+      '<b>Moorbrut:</b> Vor der Schlacht wird ein Streifen vor dem eigenen Heer zu Morast (Sumpf). Sumpf und Wasser bremsen die Moorbrut nicht; darin sind ihre Regimenter getarnt (erst auf 15 Schritt zu sehen) und erholen sich (2 % LP alle 2 s). <b>Moorfieber:</b> Nahkampftreffer der Moorbrut machen krank – Angriff −1, bis −2; alle 8 s springt das Fieber auf ein Nachbarregiment derselben Seite über (bis 8 Schritt). Der Seuchenpriester steckt doppelt an. <b>Masse:</b> +1 bei Mutproben je eigenem Regiment im Umkreis von 15 (höchstens +3), dafür Standhaftigkeit −2. In Wüste und Aschenland trocknet die Brut aus (−10 % LP zu Beginn). Der Krötenthron und die Moorhydra (Stufe 3) brauchen beim Kombinieren einen Erde-Stein. <i>In der Schlacht:</i> die Linie wartet hinter dem Morast, bis der Feind hineinwatet, Horden umfassen gebundene Feinde, verwundete Ratten erholen sich im Moor und kommen zurück.'
   });
 
   /* ── Zeichnungen ── */
