@@ -7767,4 +7767,159 @@ body[data-bt='gear'] #resP [data-a='tree'] {
 .al .alr.als .chd > summary {
   padding: 1px 2px;
   font-size: 13px;
+/* Metagame (claude/metagame.md): Rückmeldung nach einem Ereignis (33-events.js) */
+.evres .evpick {
+  margin: 4px 0 2px;
+  color: #ffe9a8;
+}
+.evres .evfx {
+  text-align: left;
+  margin: 6px 0;
+  padding: 6px 8px;
+  border: 1px solid #c8a24a66;
+  border-radius: 6px;
+  background: #00000033;
+}
+.evres .evfx > b {
+  display: block;
+  color: #ffd34a;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.evres .evfx ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  line-height: 1.35;
+}
+.evres .evos {
+  margin-top: 10px;
+}
+/* Rede des feindlichen Generals (33-foe-rede.js) */
+.smin.rwin.foew {
+  border-color: #b8323a;
+  box-shadow: 0 0 0 2px #b8323a55, 0 0 26px #8a1a2299, 0 14px 40px #000c;
+}
+.foew h2 {
+  margin: 4px 0 0;
+  color: #ffd0c0;
+}
+.foew .foepic svg {
+  width: 72px;
+  height: 72px;
+  filter: drop-shadow(0 0 10px #b8323a);
+}
+.foew .foesp {
+  margin: 8px 0;
+  text-align: left;
+  font-style: italic;
+  line-height: 1.4;
+}
+.foew .foesp p {
+  margin: 0 0 6px;
+}
+.foew .foeinfo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 6px 0 10px;
+  text-align: left;
+}
+.foew .foeinfo > div > b {
+  display: block;
+  color: #ffd34a;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.foew .foeinfo ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.foew .foeinfo li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 6px;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.foew .foeinfo li .ti {
+  grid-row: span 2;
+  width: 30px;
+  height: 30px;
+}
+.foew .foeinfo li .ti svg {
+  width: 30px;
+  height: 30px;
+}
+.foew .foeinfo li small {
+  grid-column: 2;
+  opacity: 0.85;
+  font-size: 11px;
+}
+.foew .foeinfo li:not(:has(.ti)) small {
+  grid-column: 1 / -1;
+}
+#foeQ {
+  position: fixed;
+  left: 50%;
+  top: 72px;
+  z-index: 60;
+  max-width: min(92vw, 420px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#foeQ.on {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid #b8323a;
+  border-radius: 10px;
+  background: #1a0c0ee6;
+  color: #ffe0d6;
+  font-size: 14px;
+  line-height: 1.3;
+  box-shadow: 0 6px 18px #000a;
+  animation: foeQ 6s ease-out forwards;
+}
+#foeQ .foeqp {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+#foeQ .foeqp svg,
+#foeQ .foeqp img {
+  display: block;
+  width: 38px;
+  height: 38px;
+}
+#foeQ .foeqt {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+@keyframes foeQ {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  8%,
+  75% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -4px);
+  }
+}
+/* Glückwunsch der neuen besonderen Orte (33-sites2.js) */
+.hwin .s2ic {
+  font-size: 44px;
+  line-height: 1;
 }

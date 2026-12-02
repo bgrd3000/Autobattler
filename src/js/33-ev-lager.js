@@ -9,7 +9,7 @@ Object.assign(EVT, {
     t: () => 'Die Wagen ächzen. Die Ochsen bleiben stehen.',
     o: [
       { n: 'Ballast abwerfen', d: () => '3 Rohstoffe (die häufigsten) gegen einen Element-Stein.', go: () => (evPayAny(3), `Erleichtert – und ein Händler gibt dafür ${evGain(1, evElK())}.`) },
-      { n: 'Weiterschleppen', d: () => 'Alle Regimenter −1 Initiative in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ini', -1), 'Langsam und schwer: −1 Initiative.') }
+      { n: 'Weiterschleppen', d: () => ewD.big(evRegs(), 'ini', -3, 'Alle Regimenter'), go: () => (ew.big(evRegs(), 'ini', -3), 'Langsam und schwer.') }
     ]
   },
   leer: {
@@ -19,8 +19,8 @@ Object.assign(EVT, {
     why: () => 'Tross fast leer',
     t: () => 'Die Wagen sind leer. Der Quartiermeister sieht dich vorwurfsvoll an.',
     o: [
-      { n: 'Fouragieren', d: () => '2 Rohstoffe, alle −1 Initiative (der Umweg kostet Zeit).', go: () => (evAll(evRegs(), 'ini', -1), `Zusammengesucht: ${evGain(2)}. −1 Initiative.`) },
-      { n: 'Gürtel enger schnallen', d: () => 'Alle −5 % LP in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'hpP', -5), 'Hungrig in die Schlacht: −5 % LP.') }
+      { n: 'Fouragieren', d: () => `2 Rohstoffe; der Umweg führt durch die Nachbarschaft. ${ewD.route('four')}.`, go: () => (ew.route('four'), `Zusammengesucht: ${evGain(2)}.`) },
+      { n: 'Gürtel enger schnallen', d: () => ewD.wnd(evRegs(), 15, 'Alle Regimenter'), go: () => (ew.wnd(evRegs(), 15), 'Hungrig in die Schlacht.') }
     ]
   },
   funke: {
@@ -32,7 +32,7 @@ Object.assign(EVT, {
     prep: E => (E.u = evRegs().sort((a, b) => evVal(b) - evVal(a))[0].uid),
     t: () => 'Der Feuer-Stein glüht in der Nacht auf. Funken springen auf die Zeltplanen.',
     o: [
-      { n: 'Klingen härten', d: E => `Der Stein vergeht: ${evUN(E.u)} +1 Angriff in der nächsten Schlacht.`, go: E => (evPay('F'), evAdd(evU(E.u), 'atk', 1), 'Glühend gehärtet: +1 Angriff.') },
+      { n: 'Klingen härten', d: E => `Der Stein vergeht: ${evUN(E.u)} +4 Angriff in der nächsten Schlacht.`, go: E => (evPay('F'), ew.big([evU(E.u)], 'atk', 4), 'Glühend gehärtet.') },
       { n: 'In Wasser legen', d: () => 'Nichts geschieht.', go: () => 'Zischend erlischt das Glühen.' }
     ]
   },
@@ -43,7 +43,7 @@ Object.assign(EVT, {
     why: () => 'Wasser-Stein im Lager',
     t: () => 'Wo der Wasser-Stein liegt, sprudelt am Morgen eine klare Quelle.',
     o: [
-      { n: 'Trinken', d: () => 'Alle Regimenter +10 % LP in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'hpP', 10), 'Klares Wasser: +10 % LP.') },
+      { n: 'Trinken', d: () => ewD.big(evRegs(), 'hpP', 20, 'Alle Regimenter'), go: () => (ew.big(evRegs(), 'hpP', 20), 'Klares Wasser.') },
       { n: 'Den Stein nähren', d: () => 'Der Wasser-Stein wird um eine Güte besser.', go: () => `Gestärkt: ${evRaise('I')}.` }
     ]
   },
@@ -54,8 +54,8 @@ Object.assign(EVT, {
     why: () => 'Luft-Stein im Lager',
     t: () => 'Der Luft-Stein zieht den Wind an. Er bläst jetzt in Richtung Feind.',
     o: [
-      { n: 'Nutzen', d: () => 'Schützen und Geschütze +1 Angriff in der nächsten Schlacht.', go: () => (evAll([...evRole('schuetzen'), ...evRole('artillerie')], 'atk', 1), 'Rückenwind für die Pfeile: +1 Angriff.') },
-      { n: 'Segel setzen', d: () => 'Alle +1 Initiative.', go: () => (evAll(evRegs(), 'ini', 1), 'Mit dem Wind im Rücken: +1 Initiative.') }
+      { n: 'Nutzen', d: () => `Rückenwind: ${ewD.big([...evRole('schuetzen'), ...evRole('artillerie')], 'atk', 3, 'Schützen und Geschütze')}.`, go: () => (ew.big([...evRole('schuetzen'), ...evRole('artillerie')], 'atk', 3), 'Rückenwind für die Pfeile.') },
+      { n: 'Segel setzen', d: () => `Der Wind trägt euch weiter: ${ewD.route('four')}; und er bläst dem Feind ins Gesicht: ${ewD.wx('sturm')}.`, go: () => (ew.route('four'), ew.wx('sturm'), 'Mit dem Wind im Rücken.') }
     ]
   },
   erdbeben: {
@@ -66,7 +66,7 @@ Object.assign(EVT, {
     t: () => 'In der Nacht bebt die Erde unter dem Erd-Stein. Ein Spalt öffnet sich.',
     o: [
       { n: 'Hinabsteigen', d: () => '2 Stein und 1 Kristall.', go: () => `Aus der Tiefe: ${evGain(2, 't')} und ${evGain(1, 'k')}.` },
-      { n: 'Schanzen graben', d: () => 'Alle +1 Rüstung in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'arm', 1), 'Hinter Erdwällen: +1 Rüstung.') }
+      { n: 'Schanzen graben', d: () => `${ewD.terr('fort', 'me')} und ${ewD.terr('hill', 'me')}.`, go: () => (ew.terr('fort', 'me'), ew.terr('hill', 'me'), 'Hinter Erdwällen.') }
     ]
   },
   schatten: {
@@ -77,7 +77,7 @@ Object.assign(EVT, {
     ok: () => evFoe().length > 0,
     t: () => 'Um den dunklen Stein wird es nie ganz hell. Die Wachen sehen Gestalten.',
     o: [
-      { n: 'Schatten aussenden', d: () => 'Gegner −1 Mut in der nächsten Schlacht.', go: () => (evAll(evFoe(), 'ld', -1), 'Albträume im Feindlager: −1 Mut.') },
+      { n: 'Schatten aussenden', d: () => `Albträume im Feindlager: ${ewD.out(1)}.`, go: () => (ew.out(1), 'Im Feindlager wacht einer nicht mehr auf.') },
       { n: 'Fackeln entzünden', d: () => 'Gib 1 Holz ab: nichts geschieht.', ok: () => evStone('h').length > 0, go: () => (evPay('h'), 'Die Schatten weichen.') }
     ]
   },
@@ -89,7 +89,7 @@ Object.assign(EVT, {
     prep: (E, X) => (E.k = X.rareSt[0]),
     t: E => `Der ${RES[E.k].n}-Stein flüstert in einer Sprache, die niemand kennt. Wer ihn trägt, träumt schlecht.`,
     o: [
-      { n: 'Zuhören', d: E => `Der ${RES[E.k].n}-Stein wird um eine Güte besser; alle −1 Mut in der nächsten Schlacht.`, go: E => (evAll(evRegs(), 'ld', -1), `Der Stein erwacht: ${evRaise(E.k)}. −1 Mut.`) },
+      { n: 'Zuhören', d: E => `Der ${RES[E.k].n}-Stein wird um eine Güte besser; er flüstert auch dem Feind: ${ewD.wx('nebel')}.`, go: E => (ew.wx('nebel'), `Der Stein erwacht: ${evRaise(E.k)}.`) },
       { n: 'In Blei schlagen', d: () => 'Nichts geschieht.', go: () => 'Der Stein schweigt.' }
     ]
   },
@@ -100,7 +100,7 @@ Object.assign(EVT, {
     why: () => 'Kräuter im Lager',
     t: () => 'Der Feldscher könnte aus den Kräutern Tränke brauen.',
     o: [
-      { n: 'Brauen', d: () => '2 Kräuter: alle Regimenter +15 % LP in der nächsten Schlacht.', go: () => (evPay('u', 2), evAll(evRegs(), 'hpP', 15), 'Bitter, aber wirksam: +15 % LP.') },
+      { n: 'Brauen', d: () => `2 Kräuter: ${ewD.big(evRegs(), 'hpP', 30, 'alle Regimenter')}.`, go: () => (evPay('u', 2), ew.big(evRegs(), 'hpP', 30), 'Bitter, aber wirksam.') },
       { n: 'Aufheben', d: () => 'Nichts geschieht.', go: () => 'Die Kräuter bleiben im Beutel.' }
     ]
   },
@@ -126,7 +126,7 @@ Object.assign(EVT, {
     why: () => 'Arkan im Lager, Magier im Heer',
     t: () => 'Die Arkan-Steine summen im Takt der Zaubersprüche.',
     o: [
-      { n: 'Bündeln', d: () => '1 Arkan: Magier +1 Angriff und +10 % LP in der nächsten Schlacht.', go: () => (evPay('a'), evAll(evRole('magier'), 'atk', 1), evAll(evRole('magier'), 'hpP', 10), 'Gebündelte Kraft: +1 Angriff, +10 % LP.') },
+      { n: 'Bündeln', d: () => '1 Arkan: Magier +4 Angriff und +25 % LP in der nächsten Schlacht.', go: () => (evPay('a'), ew.big(evRole('magier'), 'atk', 4), ew.big(evRole('magier'), 'hpP', 25), 'Gebündelte Kraft.') },
       { n: 'Dämpfen', d: () => 'Nichts geschieht.', go: () => 'Das Summen verstummt.' }
     ]
   },
@@ -148,7 +148,7 @@ Object.assign(EVT, {
     why: () => 'Holz im Lager',
     t: () => 'Genug Holz für einen Wall aus angespitzten Pfählen.',
     o: [
-      { n: 'Bauen', d: () => '2 Holz: alle Regimenter +1 Rüstung in der nächsten Schlacht.', go: () => (evPay('h', 2), evAll(evRegs(), 'arm', 1), 'Hinter Pfählen: +1 Rüstung.') },
+      { n: 'Bauen', d: () => `2 Holz: ${ewD.terr('fort', 'me')}.`, go: () => (evPay('h', 2), ew.terr('fort', 'me'), 'Hinter Pfählen.') },
       { n: 'Lassen', d: () => 'Nichts geschieht.', go: () => 'Das Holz bleibt liegen.' }
     ]
   },
@@ -172,7 +172,7 @@ Object.assign(EVT, {
     ok: () => evFoe().length > 0,
     t: () => 'Ein Sappeur schlägt vor, mit dem Pulver eine Mine unter dem Feindlager zu legen.',
     o: [
-      { n: 'Mine legen', d: () => '2 Pulver: halb und halb Gegner −15 % LP – oder sie geht zu früh hoch (deine Regimenter −5 % LP).', go: () => (evPay('p', 2), pct(0.5) ? (evAll(evFoe(), 'hpP', -15), 'Ein Donnerschlag im Feindlager: −15 % LP.') : (evAll(evRegs(), 'hpP', -5), 'Zu früh gezündet: −5 % LP.')) },
+      { n: 'Mine legen', d: () => `2 Pulver: halb und halb beginnen alle Regimenter des Gegners angeschlagen (−30 % LP) – oder sie geht zu früh hoch (deine zwei schwächsten, −${EWQ.wnd} % LP).`, go: () => (evPay('p', 2), pct(0.5) ? (ew.wnd(evFoe(), 30), 'Ein Donnerschlag im Feindlager!') : (ew.wnd(ewLow(evRegs(), 2)), 'Zu früh gezündet!')) },
       { n: 'Sicher lagern', d: () => 'Nichts geschieht.', go: () => 'Das Pulver bleibt trocken.' }
     ]
   },

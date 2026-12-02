@@ -9,7 +9,7 @@ Object.assign(EVT, {
     t: E => `Fieber geht um. Die ${evUN(E.u)} liegen krank in den Zelten.`,
     o: [
       { n: 'Heilen', d: () => 'Gib 1 Kräuter ab.', ok: () => evStone('u').length > 0, go: () => (evPay('u'), 'Die Kräuter wirken, alle sind wieder auf den Beinen.') },
-      { n: 'Abwarten', d: () => 'Das Regiment kämpft in der nächsten Schlacht mit 20 % weniger LP.', go: E => (evAdd(evU(E.u), 'hpP', -20), `${evUN(E.u)}: −20 % LP in der nächsten Schlacht.`) }
+      { n: 'Abwarten', d: E => ewD.wnd([evU(E.u)], 40), go: E => (ew.wnd([evU(E.u)], 40), 'Das Fieber klingt ab, aber sie sind geschwächt.') }
     ]
   },
   deserteure: {
@@ -39,7 +39,7 @@ Object.assign(EVT, {
     when: 'win',
     t: () => 'Das Heer feiert den Sieg. Die Fässer sind fast leer.',
     o: [
-      { n: 'Weiterfeiern', d: () => 'Alle Regimenter +1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 1), 'Mit hoch erhobenen Köpfen ziehen sie weiter: +1 Mut.') },
+      { n: 'Weiterfeiern', d: () => ewD.calm(evRegs(), 'Alle Regimenter'), go: () => (ew.calm(evRegs()), 'Mit hoch erhobenen Köpfen ziehen sie weiter.') },
       { n: 'Beute verteilen', d: () => 'Zwei zufällige Rohstoffe.', go: () => `Aus der Beute: ${evGain(2)}.` }
     ]
   },
@@ -50,7 +50,7 @@ Object.assign(EVT, {
     prep: E => (E.u = evRegs().sort((a, b) => evVal(b) - evVal(a))[0].uid),
     t: () => 'Ein Komet steht über dem Lager. Die Seherin deutet ihn.',
     o: [
-      { n: 'Segen erbitten', d: E => `${evUN(E.u)}: +1 Angriff in der nächsten Schlacht.`, go: E => (evAdd(evU(E.u), 'atk', 1), 'Der Segen liegt auf ihnen: +1 Angriff.') },
+      { n: 'Segen erbitten', d: E => ewD.big([evU(E.u)], 'atk', 3), go: E => (ew.big([evU(E.u)], 'atk', 3), 'Der Segen liegt auf ihnen.') },
       { n: 'Den Splitter suchen', d: () => 'Ein Element-Stein (Güte 2).', go: () => `Im Krater liegt ${evGain(1, evElK(), 2)}.` }
     ]
   },
@@ -69,8 +69,8 @@ Object.assign(EVT, {
     when: 'loss',
     t: () => 'Die Gefallenen liegen noch auf dem Feld.',
     o: [
-      { n: 'Bestatten', d: () => 'Alle Regimenter +1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 1), 'Die Toten sind geehrt: +1 Mut.') },
-      { n: 'Plündern', d: () => 'Ein Gegenstand, aber alle Regimenter −1 Mut in der nächsten Schlacht.', ok: () => !!evRel(), go: () => (evAll(evRegs(), 'ld', -1), `Gefunden: ${evGiveRel(evRel())}. Die Truppe murrt: −1 Mut.`) }
+      { n: 'Bestatten', d: () => `Ein alter Totengräber kennt die Gegend. ${ewD.route('site')}.`, go: () => (ew.route('site'), 'Die Toten sind geehrt. Der Totengräber zeigt euch einen vergessenen Ort.') },
+      { n: 'Plündern', d: () => `Ein Gegenstand. Doch die Toten ruhen nicht: ${ewD.wx('nebel')}.`, ok: () => !!evRel(), go: () => (ew.wx('nebel'), `Gefunden: ${evGiveRel(evRel())}. Über dem Feld steigt kalter Nebel auf.`) }
     ]
   },
   bote: {
@@ -79,8 +79,8 @@ Object.assign(EVT, {
     ok: () => evFoe().length > 0,
     t: () => `Ein Bote des nächsten Gegners (${S.opp ? S.opp.n : 'Feind'}) fordert Tribut.`,
     o: [
-      { n: 'Zahlen', d: () => 'Gib 2 Rohstoffe ab. Der Gegner wird nachlässig: −1 Mut für alle seine Regimenter.', ok: () => evRawN() >= 2, go: () => (evPayAny(2), evAll(evFoe(), 'ld', -1), 'Der Tribut ist gezahlt. Der Gegner wird nachlässig: −1 Mut.') },
-      { n: 'Ablehnen', d: () => 'Der Gegner kommt mit Wut: +1 Angriff für alle seine Regimenter.', go: () => (evAll(evFoe(), 'atk', 1), 'Der Bote reitet zornig davon. Der Gegner kommt mit Wut: +1 Angriff.') }
+      { n: 'Zahlen', d: () => `Gib 2 Rohstoffe ab. Der Gegner wird nachlässig: ${ewD.out(1)}.`, ok: () => evRawN() >= 2, go: () => (evPayAny(2), ew.out(1), 'Der Tribut ist gezahlt. Der Gegner schickt einen Teil seines Heeres nach Hause.') },
+      { n: 'Ablehnen', d: () => `Der Gegner kommt mit Wut – ${ewD.big(evFoe(), 'atk', 2, 'alle seine Regimenter')}.`, go: () => (ew.big(evFoe(), 'atk', 2), 'Der Bote reitet zornig davon.') }
     ]
   },
   duell: {
@@ -92,13 +92,13 @@ Object.assign(EVT, {
     o: [
       {
         n: 'Antreten',
-        d: () => 'Sieg (je nach Stärke deines Helden): Gegner −1 Mut. Niederlage: sein Regiment −15 % LP.',
+        d: () => `Sieg (je nach Stärke deines Helden): ${ewD.out(1)}. Niederlage: sein Regiment beginnt angeschlagen (−${EWQ.wnd} % LP).`,
         go: E => {
           const u = evU(E.u);
           if (!u || !u.ch) return '';
-          if (pct(Math.max(0.25, Math.min(0.8, 0.35 + champOf(u.ch).atk * 0.03)))) return (evAll(evFoe(), 'ld', -1), `${CHR[u.ch.c].n} siegt! Der Gegner verliert den Mut: −1 Mut.`);
-          evAdd(u, 'hpP', -15);
-          return `${CHR[u.ch.c].n} unterliegt. Die ${U[u.t].n} kämpfen mit −15 % LP.`;
+          if (pct(Math.max(0.25, Math.min(0.8, 0.35 + champOf(u.ch).atk * 0.03)))) return (ew.out(1), `${CHR[u.ch.c].n} siegt! Das Regiment des feindlichen Champions zieht beschämt ab.`);
+          ew.wnd([u]);
+          return `${CHR[u.ch.c].n} unterliegt.`;
         }
       },
       { n: 'Ablehnen', d: () => 'Nichts geschieht.', go: () => 'Ihr lasst den Herold stehen.' }
@@ -147,7 +147,7 @@ Object.assign(EVT, {
     prep: E => (E.f = S.evLast.fac),
     t: E => `Nach dem Sieg sitzen Gefangene aus dem Heer der ${FAC[E.f] ? FAC[E.f].n : 'Feinde'} im Lager.`,
     o: [
-      { n: 'Freilassen', d: () => 'Großmut stärkt die eigenen Reihen: alle +1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 1), 'Die Gefangenen ziehen ab. Deine Truppe ist stolz: +1 Mut.') },
+      { n: 'Freilassen', d: () => `Zum Dank zeigen sie euch Wege. ${ewD.route('four')}.`, go: () => (ew.route('four'), 'Die Gefangenen ziehen ab und verraten euch die Pfade des Landes.') },
       { n: 'Lösegeld', d: () => 'Zwei Rohstoffe.', go: () => `Lösegeld: ${evGain(2)}.` },
       { n: 'Anwerben', d: E => (evBasic(E.f) ? `Ein Regiment ${U[evBasic(E.f)].n} (fremdes Volk) läuft zu dir über.` : ''), ok: E => !!evBasic(E.f), go: E => `${evNewU(evBasic(E.f))} kämpfen jetzt für dich (Reserve).` }
     ]
@@ -161,7 +161,7 @@ Object.assign(EVT, {
     ok: () => evFoe().length > 0,
     t: () => 'In den Dörfern spricht man nur noch von eurem Heer. Auch der Feind hat es gehört.',
     o: [
-      { n: 'Herold vorausschicken', d: () => 'Gegner −1 Mut in der nächsten Schlacht.', go: () => (evAll(evFoe(), 'ld', -1), 'Der Feind zittert: −1 Mut.') },
+      { n: 'Herold vorausschicken', d: () => `Der Feind zittert: ${ewD.out(1)}.`, go: () => (ew.out(1), 'Im feindlichen Lager laufen Männer davon.') },
       { n: 'Tribut fordern', d: () => '2 Rohstoffe der Güte 2.', go: () => `Die Dörfer zahlen: ${evGain(2, null, 2)}.` }
     ]
   },
@@ -172,9 +172,9 @@ Object.assign(EVT, {
     why: X => `${-X.streak} Niederlagen in Folge`,
     t: () => 'Die Männer sitzen schweigend am Feuer. Manche packen heimlich ihre Sachen.',
     o: [
-      { n: 'Eine Rede halten', d: () => 'Nur mit General: alle +2 Mut in der nächsten Schlacht.', ok: () => !!evCtx().gen, go: () => (evAll(evRegs(), 'ld', 2), 'Die Rede trifft ins Herz: +2 Mut.') },
-      { n: 'Doppelte Ration', d: () => '2 Rohstoffe: alle +1 Mut.', ok: () => evRawN() >= 2, go: () => (evPayAny(2), evAll(evRegs(), 'ld', 1), 'Ein voller Bauch tröstet: +1 Mut.') },
-      { n: 'Schweigen', d: () => 'Alle −1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', -1), 'Die Stille bleibt: −1 Mut.') }
+      { n: 'Eine Rede halten', d: () => `Nur mit General: ${ewD.calm(evRegs(), 'alle Regimenter')}.`, ok: () => !!evCtx().gen, go: () => (ew.calm(evRegs()), 'Die Rede trifft ins Herz.') },
+      { n: 'Doppelte Ration', d: () => `2 Rohstoffe: ${ewD.calm(ewTop(evRegs(), 3))}.`, ok: () => evRawN() >= 2, go: () => (evPayAny(2), ew.calm(ewTop(evRegs(), 3)), 'Ein voller Bauch tröstet.') },
+      { n: 'Schweigen', d: () => `Manche schleichen davon: ${ewD.wnd(ewLow(evRegs(), 2))}.`, go: () => (ew.wnd(ewLow(evRegs(), 2)), 'Die Stille bleibt. Am Morgen fehlen Männer.') }
     ]
   },
   rache: {
@@ -185,7 +185,7 @@ Object.assign(EVT, {
     why: X => `Niederlage gegen ${FAC[X.last.fac] ? FAC[X.last.fac].n : 'den Feind'}`,
     t: () => 'Die Gefallenen rufen nach Rache. Die Truppe schwört, beim nächsten Mal keinen Schritt zu weichen.',
     o: [
-      { n: 'Schwur annehmen', d: () => 'Alle Regimenter +1 Angriff, −1 Rüstung in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'atk', 1), evAll(evRegs(), 'arm', -1), 'Blind vor Wut: +1 Angriff, −1 Rüstung.') },
+      { n: 'Schwur annehmen', d: () => 'Alle Regimenter +3 Angriff, aber −2 Rüstung in der nächsten Schlacht.', go: () => (ew.big(evRegs(), 'atk', 3), ew.big(evRegs(), 'arm', -2), 'Blind vor Wut stürmen sie los.') },
       { n: 'Besonnen bleiben', d: () => 'Nichts geschieht.', go: () => 'Kalter Kopf, warmes Herz.' }
     ]
   },
@@ -196,7 +196,7 @@ Object.assign(EVT, {
     why: () => 'kleines Heer',
     t: () => 'Gewonnen – aber die Reihen sind dünn. Ein Veteran meldet sich bei dir.',
     o: [
-      { n: 'Zum Ausbilder machen', d: () => 'Alle Regimenter +1 Initiative in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ini', 1), 'Er schleift die Neuen: +1 Initiative.') },
+      { n: 'Zum Ausbilder machen', d: () => ewD.big(evRegs(), 'ini', 3, 'Alle Regimenter'), go: () => (ew.big(evRegs(), 'ini', 3), 'Er schleift die Neuen.') },
       { n: 'In den Stand heben', d: () => 'Ein Rohstoff der Güte 3 als Dank für seine Treue.', go: () => `Er bringt aus seinem Dorf ${evGain(1, null, 3)}.` }
     ]
   }

@@ -295,7 +295,7 @@
         why: () => 'Moor am Schlachtfeld',
         t: () => 'Es hat drei Tage geregnet. Das Moor steigt, und die Ratten tanzen.',
         o: [
-          { n: 'Baden', d: () => 'Alle +10 % LP in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'hpP', 10), 'Frisches Moorwasser: +10 % LP.') },
+          { n: 'Baden', d: () => `Das Wasser steigt mit euch: ${ewD.terr('swamp', 'me')} – euer Moor.`, go: () => (ew.terr('swamp', 'me'), 'Frisches Moorwasser.') },
           { n: 'Tauchen', d: () => 'Ein Tiefe-Stein liegt am Grund.', go: () => `Aus dem Schlamm: ${evGain(1, 'T')}.` }
         ]
       },
@@ -307,8 +307,8 @@
         why: () => 'Moorbrut',
         t: () => 'Das Fieber geht im eigenen Lager um. Die Starken überleben, die Schwachen … werden mehr.',
         o: [
-          { n: 'Ausbrennen', d: () => 'Alle −5 % LP, dafür ein Regiment Moorratten aus den Genesenen.', go: () => (evAll(evRegs(), 'hpP', -5), `${evNewU('rMR')} stoßen dazu.`) },
-          { n: 'Die Priester rufen', d: () => '1 Kräuter: nichts passiert, alle +1 Mut.', ok: () => evStone('u').length > 0, go: () => (evPay('u'), evAll(evRegs(), 'ld', 1), 'Gebete und Kräuter: +1 Mut.') }
+          { n: 'Ausbrennen', d: () => 'Alle Regimenter beginnen angeschlagen (−15 % LP), dafür ein Regiment Moorratten aus den Genesenen.', go: () => (ew.wnd(evRegs(), 15), `${evNewU('rMR')} stoßen dazu.`) },
+          { n: 'Die Priester rufen', d: () => `1 Kräuter: ${ewD.calm(evRegs(), 'alle Regimenter')}.`, ok: () => evStone('u').length > 0, go: () => (evPay('u'), ew.calm(evRegs()), 'Gebete und Kräuter.') }
         ]
       },
       mb_moorleiche: {
@@ -320,7 +320,7 @@
         t: () => 'Im Torf liegt ein Krieger aus alter Zeit, das Gesicht noch erhalten.',
         o: [
           { n: 'Ausgraben', d: () => '2 Knochen (Güte 2).', go: () => `Was übrig ist: ${evGain(2, 'c', 2)}.` },
-          { n: 'Liegen lassen', d: () => 'Alle +1 Mut – der Tote ist ein gutes Zeichen.', go: () => (evAll(evRegs(), 'ld', 1), 'Er hat das Moor bewacht. Jetzt tut ihr es: +1 Mut.') }
+          { n: 'Liegen lassen', d: () => `Der Tote ist ein gutes Zeichen – er kannte verborgene Orte. ${ewD.route('site')}.`, go: () => (ew.route('site'), 'Er hat das Moor bewacht. Jetzt tut ihr es.') }
         ]
       },
       mb_kroete1: {
@@ -356,7 +356,7 @@
         t: () => 'Kein Tümpel weit und breit. Den Ratten springt die Haut.',
         o: [
           { n: 'Wasser kaufen', d: () => '1 Hanf und 1 Leder: nichts passiert.', ok: () => evStone('n').length > 0 && evStone('l').length > 0, go: () => (evPay('n'), evPay('l'), 'Schläuche voller Wasser. Es reicht.') },
-          { n: 'Durchhalten', d: () => 'Alle −10 % LP in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'hpP', -10), 'Trockene Kehlen: −10 % LP.') }
+          { n: 'Durchhalten', d: () => ewD.wnd(evRegs(), 20, 'Alle Regimenter'), go: () => (ew.wnd(evRegs(), 20), 'Trockene Kehlen.') }
         ]
       }
     },

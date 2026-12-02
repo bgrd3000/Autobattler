@@ -46,16 +46,36 @@ function tmapGain(n = 1) {
     S.hort = null;
     if (S.mp || S.phase !== 'route' || !S.ropts || !S.ropts.length || (S.tmap || 0) < TMQ.need) return;
     const h = hortIdx();
+    S.hortWay = null;
     if (h < 0 || (S.map && S.map.i === h)) return;
+    const free = S.ropts.map((_, j) => j).filter(j => !(S.rspec && S.rspec.i === S.ropts[j]));
+    /* Der Hort liegt im Aschenland. Ist er nicht in Reichweite (Landschaft kein Nachbar), weist die Karte den Weg:
+       ein Feld, das der Asche näher ist (Florens, 2.12.: keine Sprünge zwischen Landschaften) */
+    if (S.map && !bioOk(S.map.i, h)) {
+      const d0 = bioDist(bioOf(S.map.i), bioOf(h)),
+        closer = i => bioDist(bioOf(i), bioOf(h)) < d0 && bioOk(S.map.i, i);
+      let w = S.ropts.find(closer);
+      if (w == null && free.length) {
+        const L = MAPS.map((_, i) => i).filter(i => !MAPS[i].site && !!MAPS[i].big === !!MAPS[S.ropts[free[0]]].big && closer(i));
+        if (L.length) S.ropts[free[free.length - 1]] = w = L[rnd(L.length)];
+      }
+      if (w != null) S.hortWay = w;
+      return;
+    }
     if (!S.ropts.includes(h)) {
-      const free = S.ropts.map((_, j) => j).filter(j => !(S.rspec && S.rspec.i === S.ropts[j]));
       if (!free.length) return;
       S.ropts[free[free.length - 1]] = h;
     }
     S.hort = h;
   };
 }
-ROUTETAGS.push(i => (S.hort === i ? `<span class="hspec">🗺 <b>Schatzkarte:</b> Hier liegt der Drachenhort – gewinne die Schlacht und er gehört dir</span>` : ''));
+ROUTETAGS.push(i =>
+  S.hort === i
+    ? `<span class="hspec">🗺 <b>Schatzkarte:</b> Hier liegt der Drachenhort – gewinne die Schlacht und er gehört dir</span>`
+    : S.hortWay === i
+      ? `<span class="hspec">🗺 <b>Schatzkarte:</b> Der Weg zum Drachenhort führt hier entlang (${bioName(bioOf(i))})</span>`
+      : ''
+);
 hookOn('round', () => {
   if (!S || S.mp || !S.fac) return;
   S.hortOn = !!(S.map && S.map.i === hortIdx() && (S.tmap || 0) >= TMQ.need);
@@ -113,7 +133,7 @@ EVB.push((u, b) => {
 
 const trRules = ul =>
   ul([
-    `<b>Schatzkarte:</b> Nach einem Sieg findet ihr manchmal ein Teil (${Math.round(TMQ.win * 100)} %), dazu kommen Teile aus Ereignissen. Sind ${TMQ.need} Teile beisammen, liegt in der nächsten Kartenwahl der <b>Drachenhort</b>. Gewinnt ihr dort, gehört euch der Hort: zwei Gegenstände der Güte 5, ein seltener Stein und zwei edle Rohstoffe.`,
+    `<b>Schatzkarte:</b> Nach einem Sieg findet ihr manchmal ein Teil (${Math.round(TMQ.win * 100)} %), dazu kommen Teile aus Ereignissen. Sind ${TMQ.need} Teile beisammen, führt sie zum <b>Drachenhort</b> im Aschenland: Steht das Heer in der Wüste oder im Aschenland, liegt er in der nächsten Kartenwahl; sonst zeigt die Karte Feld für Feld den Weg dorthin. Gewinnt ihr dort, gehört euch der Hort: zwei Gegenstände der Güte 5, ein seltener Stein und zwei edle Rohstoffe.`,
     `<b>Artefakt-Sätze:</b> Trägt das Heer alle Stücke eines Satzes, wirkt ein Bonus auf alle eigenen Regimenter – ${Object.values(ASETS)
       .map(s => `<b>${s.n}</b> (${s.r.map(r => (RELI[r] ? RELI[r].n : r)).join(', ')}: ${s.d})`)
       .join('; ')}.`

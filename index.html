@@ -6958,6 +6958,162 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
 .dps .dpg {
   font-size: 12.5px;
 }
+/* Metagame (claude/metagame.md): Rückmeldung nach einem Ereignis (33-events.js) */
+.evres .evpick {
+  margin: 4px 0 2px;
+  color: #ffe9a8;
+}
+.evres .evfx {
+  text-align: left;
+  margin: 6px 0;
+  padding: 6px 8px;
+  border: 1px solid #c8a24a66;
+  border-radius: 6px;
+  background: #00000033;
+}
+.evres .evfx > b {
+  display: block;
+  color: #ffd34a;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.evres .evfx ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  line-height: 1.35;
+}
+.evres .evos {
+  margin-top: 10px;
+}
+/* Rede des feindlichen Generals (33-foe-rede.js) */
+.smin.rwin.foew {
+  border-color: #b8323a;
+  box-shadow: 0 0 0 2px #b8323a55, 0 0 26px #8a1a2299, 0 14px 40px #000c;
+}
+.foew h2 {
+  margin: 4px 0 0;
+  color: #ffd0c0;
+}
+.foew .foepic svg {
+  width: 72px;
+  height: 72px;
+  filter: drop-shadow(0 0 10px #b8323a);
+}
+.foew .foesp {
+  margin: 8px 0;
+  text-align: left;
+  font-style: italic;
+  line-height: 1.4;
+}
+.foew .foesp p {
+  margin: 0 0 6px;
+}
+.foew .foeinfo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 6px 0 10px;
+  text-align: left;
+}
+.foew .foeinfo > div > b {
+  display: block;
+  color: #ffd34a;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.foew .foeinfo ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.foew .foeinfo li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 6px;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.foew .foeinfo li .ti {
+  grid-row: span 2;
+  width: 30px;
+  height: 30px;
+}
+.foew .foeinfo li .ti svg {
+  width: 30px;
+  height: 30px;
+}
+.foew .foeinfo li small {
+  grid-column: 2;
+  opacity: 0.85;
+  font-size: 11px;
+}
+.foew .foeinfo li:not(:has(.ti)) small {
+  grid-column: 1 / -1;
+}
+#foeQ {
+  position: fixed;
+  left: 50%;
+  top: 72px;
+  z-index: 60;
+  max-width: min(92vw, 420px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#foeQ.on {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid #b8323a;
+  border-radius: 10px;
+  background: #1a0c0ee6;
+  color: #ffe0d6;
+  font-size: 14px;
+  line-height: 1.3;
+  box-shadow: 0 6px 18px #000a;
+  animation: foeQ 6s ease-out forwards;
+}
+#foeQ .foeqp {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+#foeQ .foeqp svg,
+#foeQ .foeqp img {
+  display: block;
+  width: 38px;
+  height: 38px;
+}
+#foeQ .foeqt {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+@keyframes foeQ {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  8%,
+  75% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -4px);
+  }
+}
+/* Glückwunsch der neuen besonderen Orte (33-sites2.js) */
+.hwin .s2ic {
+  font-size: 44px;
+  line-height: 1;
+}
 
 /* Paar-Liste: Kombination, für die ein Element-Stein fehlt (19-volk.js, needEl) */
 .opt:disabled {
@@ -16260,8 +16416,8 @@ const volkOfU = o => {
         why: () => 'Ylra im Heer',
         t: () => 'Ylra die Verwelkte träumt vom lebenden Wald. Im Traum blühen die Bäume, und sie weint.',
         o: [
-          { n: 'Sie erlösen', d: () => 'Ylra geht ins Licht. Dafür: ein Leben-Stein und alle Regimenter +10 % LP in der nächsten Schlacht.', go: () => { const u = S.units.find(x => x.ch && x.ch.c === 'hGR2'); if (u) u.ch = null; evAll(evRegs(), 'hpP', 10); return `Ylra lächelt ein letztes Mal. ${evGain(1, 'Y')}.`; } },
-          { n: 'Sie binden', d: () => 'Ylra bleibt und wird mächtiger (ihr Regiment +2 Angriff), aber alle −1 Mut.', go: () => (evAdd(S.units.find(x => x.ch && x.ch.c === 'hGR2'), 'atk', 2), evAll(evRegs(), 'ld', -1), 'Die Wurzeln halten sie fest. +2 Angriff, −1 Mut.') }
+          { n: 'Sie erlösen', d: () => `Ylra geht ins Licht. Dafür: ein Leben-Stein und ${ewD.big(evRegs(), 'hpP', 25, 'alle Regimenter')}.`, go: () => { const u = S.units.find(x => x.ch && x.ch.c === 'hGR2'); if (u) u.ch = null; ew.big(evRegs(), 'hpP', 25); return `Ylra lächelt ein letztes Mal. ${evGain(1, 'Y')}.`; } },
+          { n: 'Sie binden', d: () => 'Ylra bleibt und wird mächtiger: ihr Regiment +4 Angriff und verbreitet Furcht. Doch der Hain trauert – alle anderen −2 Initiative.', go: () => { const u = S.units.find(x => x.ch && x.ch.c === 'hGR2'); ew.big([u], 'atk', 4); ew.fear([u]); ew.big(evRegs().filter(x => x !== u), 'ini', -2); return 'Die Wurzeln halten sie fest.'; } }
         ]
       },
       gr_frost: {
@@ -16272,8 +16428,8 @@ const volkOfU = o => {
         why: () => 'Winterland',
         t: () => 'Raureif legt sich auf das Totholz. Das tote Holz wird hart wie Eisen.',
         o: [
-          { n: 'Rinde härten', d: () => 'Alle +1 Rüstung in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'arm', 1), 'Gefrorene Borke: +1 Rüstung.') },
-          { n: 'Ruhen lassen', d: () => 'Alle +5 % LP.', go: () => (evAll(evRegs(), 'hpP', 5), 'Der Hain schläft und heilt: +5 % LP.') }
+          { n: 'Rinde härten', d: () => `${ewD.big(evRegs(), 'arm', 2, 'Alle Regimenter')}, und der Frost bleibt: ${ewD.wx('frost')}.`, go: () => (ew.big(evRegs(), 'arm', 2), ew.wx('frost'), 'Gefrorene Borke.') },
+          { n: 'Ruhen lassen', d: () => `Der Hain schläft und wächst: ${ewD.terr('wood', 'me')}.`, go: () => (ew.terr('wood', 'me'), 'Der Hain schläft und wächst.') }
         ]
       },
       gr_hexenring: {
@@ -16285,7 +16441,7 @@ const volkOfU = o => {
         t: () => 'Über Nacht ist ein Ring aus grauen Pilzen um das Lager gewachsen.',
         o: [
           { n: 'Ernten', d: () => '2 Kräuter (Güte 2).', go: () => `Bittere Pilze: ${evGain(2, 'u', 2)}.` },
-          { n: 'Wachsen lassen', d: () => 'Ein Regiment Pilzhexer schließt sich an – oder ein Fluch (ein Regiment −10 % LP).', go: () => (pct(0.6) ? (evNewU('gPH'), 'Aus dem Ring treten Pilzhexer.') : (evAdd(evPickU(evRegs()), 'hpP', -10), 'Der Ring frisst an einem Regiment: −10 % LP.')) }
+          { n: 'Wachsen lassen', d: () => `Ein Regiment Pilzhexer schließt sich an – oder ein Fluch (ein Regiment beginnt angeschlagen, −${EWQ.wnd} % LP).`, go: () => (pct(0.6) ? (evNewU('gPH'), 'Aus dem Ring treten Pilzhexer.') : (ew.wnd([evPickU(evRegs())]), 'Der Ring frisst an einem Regiment.')) }
         ]
       },
       gr_brand: {
@@ -16296,8 +16452,8 @@ const volkOfU = o => {
         why: () => 'Feuer im feindlichen Heer',
         t: () => 'Späher melden: Der nächste Gegner führt Feuer mit sich. Die Krähen sind unruhig.',
         o: [
-          { n: 'Rache schwören', d: () => 'Alle +1 Angriff in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'atk', 1), 'Für jeden verbrannten Ast: +1 Angriff.') },
-          { n: 'Feuchte Rinde', d: () => '2 Hanf abgeben: alle +1 Rüstung.', ok: () => evStone('n').length > 1, go: () => (evPay('n'), evPay('n'), evAll(evRegs(), 'arm', 1), 'Nasses Moos auf der Borke: +1 Rüstung.') }
+          { n: 'Rache schwören', d: () => `${ewD.big(evRegs(), 'atk', 3, 'Alle Regimenter')}; die Asche fliegt mit euch: ${ewD.wx('nebel')}.`, go: () => (ew.big(evRegs(), 'atk', 3), ew.wx('nebel'), 'Für jeden verbrannten Ast.') },
+          { n: 'Feuchte Rinde', d: () => `2 Hanf abgeben: ${ewD.big(evRegs(), 'arm', 2, 'alle Regimenter')}; ${ewD.wx('regen')} – nichts brennt.`, ok: () => evStone('n').length > 1, go: () => (evPay('n'), evPay('n'), ew.big(evRegs(), 'arm', 2), ew.wx('regen'), 'Nasses Moos auf der Borke.') }
         ]
       },
       gr_kraehen: {
@@ -16309,7 +16465,7 @@ const volkOfU = o => {
         t: () => 'Die Krähen haben auf dem Schlachtfeld gefressen. Eine bringt etwas Glänzendes.',
         o: [
           { n: 'Annehmen', d: () => 'Ein zufälliger Stein (Güte 2).', go: () => `Im Schnabel: ${evGain(1, null, 2)}.` },
-          { n: 'Die Krähen füttern', d: () => 'Krähenschwärme +2 Angriff in der nächsten Schlacht.', go: () => (evAll(evRegs().filter(u => ['gKS', 'gKW', 'gEJ', 'gKF'].includes(u.t)), 'atk', 2), 'Satte Krähen hacken härter: +2 Angriff.') }
+          { n: 'Die Krähen füttern', d: () => 'Krähenschwärme +4 Angriff und verbreiten Furcht in der nächsten Schlacht.', go: () => { const L = evRegs().filter(u => ['gKS', 'gKW', 'gEJ', 'gKF'].includes(u.t)); ew.big(L, 'atk', 4); ew.fear(L); return 'Satte Krähen hacken härter.'; } }
         ]
       }
     },
@@ -16680,7 +16836,7 @@ const volkOfU = o => {
         why: () => 'Moor am Schlachtfeld',
         t: () => 'Es hat drei Tage geregnet. Das Moor steigt, und die Ratten tanzen.',
         o: [
-          { n: 'Baden', d: () => 'Alle +10 % LP in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'hpP', 10), 'Frisches Moorwasser: +10 % LP.') },
+          { n: 'Baden', d: () => `Das Wasser steigt mit euch: ${ewD.terr('swamp', 'me')} – euer Moor.`, go: () => (ew.terr('swamp', 'me'), 'Frisches Moorwasser.') },
           { n: 'Tauchen', d: () => 'Ein Tiefe-Stein liegt am Grund.', go: () => `Aus dem Schlamm: ${evGain(1, 'T')}.` }
         ]
       },
@@ -16692,8 +16848,8 @@ const volkOfU = o => {
         why: () => 'Moorbrut',
         t: () => 'Das Fieber geht im eigenen Lager um. Die Starken überleben, die Schwachen … werden mehr.',
         o: [
-          { n: 'Ausbrennen', d: () => 'Alle −5 % LP, dafür ein Regiment Moorratten aus den Genesenen.', go: () => (evAll(evRegs(), 'hpP', -5), `${evNewU('rMR')} stoßen dazu.`) },
-          { n: 'Die Priester rufen', d: () => '1 Kräuter: nichts passiert, alle +1 Mut.', ok: () => evStone('u').length > 0, go: () => (evPay('u'), evAll(evRegs(), 'ld', 1), 'Gebete und Kräuter: +1 Mut.') }
+          { n: 'Ausbrennen', d: () => 'Alle Regimenter beginnen angeschlagen (−15 % LP), dafür ein Regiment Moorratten aus den Genesenen.', go: () => (ew.wnd(evRegs(), 15), `${evNewU('rMR')} stoßen dazu.`) },
+          { n: 'Die Priester rufen', d: () => `1 Kräuter: ${ewD.calm(evRegs(), 'alle Regimenter')}.`, ok: () => evStone('u').length > 0, go: () => (evPay('u'), ew.calm(evRegs()), 'Gebete und Kräuter.') }
         ]
       },
       mb_moorleiche: {
@@ -16705,7 +16861,7 @@ const volkOfU = o => {
         t: () => 'Im Torf liegt ein Krieger aus alter Zeit, das Gesicht noch erhalten.',
         o: [
           { n: 'Ausgraben', d: () => '2 Knochen (Güte 2).', go: () => `Was übrig ist: ${evGain(2, 'c', 2)}.` },
-          { n: 'Liegen lassen', d: () => 'Alle +1 Mut – der Tote ist ein gutes Zeichen.', go: () => (evAll(evRegs(), 'ld', 1), 'Er hat das Moor bewacht. Jetzt tut ihr es: +1 Mut.') }
+          { n: 'Liegen lassen', d: () => `Der Tote ist ein gutes Zeichen – er kannte verborgene Orte. ${ewD.route('site')}.`, go: () => (ew.route('site'), 'Er hat das Moor bewacht. Jetzt tut ihr es.') }
         ]
       },
       mb_kroete1: {
@@ -16741,7 +16897,7 @@ const volkOfU = o => {
         t: () => 'Kein Tümpel weit und breit. Den Ratten springt die Haut.',
         o: [
           { n: 'Wasser kaufen', d: () => '1 Hanf und 1 Leder: nichts passiert.', ok: () => evStone('n').length > 0 && evStone('l').length > 0, go: () => (evPay('n'), evPay('l'), 'Schläuche voller Wasser. Es reicht.') },
-          { n: 'Durchhalten', d: () => 'Alle −10 % LP in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'hpP', -10), 'Trockene Kehlen: −10 % LP.') }
+          { n: 'Durchhalten', d: () => ewD.wnd(evRegs(), 20, 'Alle Regimenter'), go: () => (ew.wnd(evRegs(), 20), 'Trockene Kehlen.') }
         ]
       }
     },
@@ -18621,8 +18777,11 @@ const MAPD = {
 MAPS.forEach(M => {
   if (!M.d) M.d = MAPD[M.n] || '';
 });
-MAPS.forEach(M => {
-  /* Raster 80 × 100 → Schritte; große Karten im selben Raster, nur weiter gespreizt */
+MAPS.forEach(M => mapScale(M));
+/* Raster 80 × 100 → Schritte; große Karten im selben Raster, nur weiter gespreizt (auch für Karten aus späteren Modulen,
+   z. B. 20-sites2.js) */
+function mapScale(M) {
+  if (!M.d) M.d = (typeof MAPD !== 'undefined' && MAPD[M.n]) || '';
   const s = WS * (M.big ? MAPK : 1),
     p = a => a.map(v => [v[0] * s, v[1] * s, ...v.slice(2)]);
   ['forest', 'swamp', 'rubble', 'ruins', 'village', 'lava', 'ash'].forEach(k => {
@@ -18635,7 +18794,7 @@ MAPS.forEach(M => {
   if (M.marks) M.marks = M.marks.map(([k, x, y, z, r = 0]) => [k, x * s, y * s, z * s, r]);
   if (M.lakes) M.lakes = M.lakes.map(([x, y, rx, ry, d]) => [x * s, y * s, rx * s, ry * s, d]);
   if (M.rivers) M.rivers = M.rivers.map(R => ({ w: R.w * s, p: p(R.p) }));
-});
+}
 /* Rauschen fürs Gelände je Kartengröße (einmal berechnet) */
 const NZC = {};
 function nzFor(w, h) {
@@ -19171,6 +19330,14 @@ const bioOf = i => (MAPS[i] && MAPS[i].bio) || '',
   },
   /* darf das Heer von Karte a direkt auf Karte b ziehen? */
   bioOk = (a, b) => bioDist(bioOf(a), bioOf(b)) <= 1;
+/* Verweilen (Florens, 2.12., 19:50: „Wetter + länger bleiben“): Das Heer zieht erst nach zwei, drei Schlachten in eine
+   andere Landschaft. BIOSTAY[n] = Zahl der Felder derselben Landschaft in der Kartenwahl, wenn das Heer schon n Schlachten
+   in ihr geschlagen hat (S.bioStay, gezählt in der Runde). Danach eins – die übrigen sind Nachbarn. */
+const BIOSTAY = [3, 3, 2, 1];
+const bioStayN = () => {
+  const n = (typeof S !== 'undefined' && S && S.bioStay) || 0;
+  return BIOSTAY[Math.min(n, BIOSTAY.length - 1)];
+};
 function mapRoute(cur, r, nb) {
   const pool = mapPool(r, nb).filter(i => i !== cur),
     shuf = L => L.sort(() => Math.random() - 0.5),
@@ -19178,8 +19345,9 @@ function mapRoute(cur, r, nb) {
     same = by(0),
     near = by(1),
     out = [];
-  /* möglichst ein Feld in derselben Landschaft, dann Nachbarn; Landschaften nicht doppelt, solange es geht */
-  if (same.length) out.push(same.shift());
+  /* erst Felder derselben Landschaft (so viele, wie das Verweilen will), dann Nachbarn; Landschaften nicht doppelt,
+     solange es geht */
+  for (let k = bioStayN(); k > 0 && same.length; k--) out.push(same.shift());
   const seenB = new Set(out.map(bioOf));
   for (const i of near) if (out.length < 3 && !seenB.has(bioOf(i))) out.push(i), seenB.add(bioOf(i));
   for (const i of [...near, ...same]) if (out.length < 3 && !out.includes(i)) out.push(i);
@@ -19190,6 +19358,42 @@ function mapRoute(cur, r, nb) {
   for (const d of [2, 3, 4, 9]) for (const i of by(d)) if (out.length < 3 && !out.includes(i)) out.push(i);
   return out;
 }
+/* Wetter nach Landschaft: Gewichte je Wetter (WX in 20-world). Kein Frost in Wüste und Aschenland, kein Regen in der
+   Wüste; im Winter oft Frost, im Moor oft Nebel, in Steppe und Wüste oft Sturm. */
+const BIOWX = {
+  '': { klar: 40, regen: 20, nebel: 15, sturm: 15, frost: 5 },
+  bluete: { klar: 55, regen: 20, nebel: 10, sturm: 10, frost: 0 },
+  herbst: { klar: 30, regen: 25, nebel: 25, sturm: 15, frost: 8 },
+  heide: { klar: 25, regen: 20, nebel: 35, sturm: 15, frost: 8 },
+  winter: { klar: 30, regen: 0, nebel: 20, sturm: 20, frost: 45 },
+  steppe: { klar: 50, regen: 10, nebel: 5, sturm: 30, frost: 3 },
+  wueste: { klar: 60, regen: 0, nebel: 0, sturm: 40, frost: 0 },
+  asche: { klar: 40, regen: 0, nebel: 30, sturm: 30, frost: 0 }
+};
+{
+  const rw0 = rollWx;
+  rollWx = function () {
+    const m = typeof S !== 'undefined' && S && S.map,
+      W = m && MAPS[m.i] ? BIOWX[bioOf(m.i)] || BIOWX[''] : null;
+    if (!W) return rw0();
+    const k = Object.keys(W).filter(x => WX[x] && W[x] > 0),
+      t = k.reduce((a, x) => a + W[x], 0);
+    let r = Math.random() * t;
+    for (const x of k) if ((r -= W[x]) < 0) return x;
+    return 'klar';
+  };
+}
+/* Schlachten in derselben Landschaft zählen (für das Verweilen) */
+hookOn('round', () => {
+  if (!S || !S.map || !MAPS[S.map.i]) return;
+  const b = bioOf(S.map.i);
+  S.bioStay = S.bioCur === b ? (S.bioStay || 0) + 1 : 1;
+  S.bioCur = b;
+});
+hookOn('newRun', () => {
+  S.bioStay = 0;
+  S.bioCur = null;
+});
 const ROUTETAGS = [],
   routeTag = i => ROUTETAGS.map(f => f(i) || '').join('');
 /* Landschaft in jeder Karte der Kartenwahl */
@@ -19199,11 +19403,208 @@ const bioRules = ul =>
   ul([
     `<b>Der Weg des Feldzugs:</b> Jedes Schlachtfeld liegt in einer Landschaft (${Object.values(BIOM)
       .map(b => b.n)
-      .join(', ')}). Nach jeder Schlacht zieht das Heer in dieselbe oder eine benachbarte Landschaft weiter – nie vom Eis direkt in die Wüste. Die Kartenwahl zeigt bei jedem Feld die Landschaft.`,
+      .join(', ')}). Nach jeder Schlacht zieht das Heer in dieselbe oder eine benachbarte Landschaft weiter – nie vom Eis direkt in die Wüste. In einer neuen Landschaft bleibt es meist zwei, drei Schlachten: Erst bietet die Kartenwahl nur Felder derselben Landschaft, dann auch Nachbarn. Die Kartenwahl zeigt bei jedem Feld die Landschaft.`,
+    `<b>Wetter nach Landschaft:</b> Im Winter friert es oft, im Moor und im Herbst liegt oft Nebel, in Steppe und Wüste weht oft Sturm. In Wüste und Aschenland gibt es keinen Frost, in der Wüste keinen Regen.`,
     `Nachbarn: ${Object.entries(BIOM)
       .map(([k, b]) => `${b.n} – ${b.nb.map(bioName).join(', ')}`)
       .join('; ')}.`
   ]);
+
+/* Autobattler · Karten der 20 neuen besonderen Orte (Florens, 2.12., 19:50: „Die besonderen Karten kommen zu oft, dafür
+   könnte es dann noch mehr geben. Es sollen wirklich Entdeckungen sein.“ Entschieden: 8 %, 20 neue Orte).
+   Jeder Ort hat ein eigenes Schlachtfeld in seiner Landschaft; der Ort selbst liegt genau in der Mitte (40|50) und wird
+   von 33-sites2.js gemalt, die Stimmung von 41-site-mood2.js. Die Karten sind punktsymmetrisch (fair, mir/mirM aus
+   20-world.js) und kommen nie in die normale Kartenwahl (Feld site). Wie bei den ersten fünf Orten gibt es jede Karte
+   auch als große Fassung (big: 1) für das letzte Drittel des Feldzugs.
+   Neuer Ort: Karte hier (site = Schlüssel in HSITE), Ort in SITE2 (33-sites2.js), Stimmung in MOOD2 (41-site-mood2.js). */
+const MAPS2 = [
+  /* ── Blütenland ── */
+  {
+    n: 'Quelle der Jugend',
+    site: 'quelle',
+    bio: 'bluete',
+    d: 'Blühende Wiesen um eine klare Quelle, gefasst in alten Marmor. Wer aus ihr trinkt, heißt es, altert nie.',
+    lakes: mir([16, 40, 4, 3, 1.4]),
+    forest: mir([4, 30, 5, 1.6, 60], [60, 22, 4]),
+    hills: mir([66, 40, 6, 0.3, 1.6, 20])
+  },
+  {
+    n: 'Der Feenring',
+    site: 'feen',
+    bio: 'bluete',
+    d: 'Ein Kreis aus Pilzen und Glockenblumen auf einer Lichtung. Nachts tanzen hier Lichter – und manchmal bleibt etwas zurück.',
+    forest: mir([10, 44, 7, 1.4, 80], [56, 24, 5], [30, 30, 3]),
+    hills: mir([70, 60, 6, 0.3, 1.4, 0])
+  },
+  /* ── Grünland ── */
+  {
+    n: 'Der Königsstein',
+    site: 'koenig',
+    d: 'Auf diesem Hügel wurden die alten Könige gekrönt. Der Stein trägt noch den Abdruck ihrer Füße – und ihren Mantel.',
+    hills: [[40, 50, 7, 0.7, 1.3, 0], ...mir([14, 34, 6, 0.3, 1.6, 40])],
+    marks: mirM(['statue', 26, 40, 3]),
+    hedges: [[8, 40, 26, 40], [72, 60, 54, 60]],
+    fields: mir([62, 30, 12, 7])
+  },
+  {
+    n: 'Die verlassene Kaserne',
+    site: 'kaserne',
+    d: 'Ein Grenzfort, dessen Besatzung nie abgezogen wurde. Im Keller wartet ein ganzes Regiment – vergessen, aber nicht vergangen.',
+    ruins: [[40, 50, 7], ...mir([20, 36, 4])],
+    rubble: mir([30, 44, 2.4], [54, 40, 2]),
+    forest: mir([4, 60, 6, 1.6, 90], [70, 20, 5]),
+    marks: mirM(['turm', 22, 50, 3])
+  },
+  {
+    n: 'Feld der tausend Klingen',
+    site: 'klingen',
+    d: 'Hier fielen zwei Heere an einem Tag. Ihre Waffen stecken noch im Boden, und die besten davon sind kaum verrostet.',
+    rubble: mir([28, 46, 2.2], [52, 44, 2.2], [34, 36, 1.8], [20, 52, 2]),
+    hills: mir([10, 30, 8, 0.4, 1.8, 30]),
+    marks: mirM(['friedhof', 64, 40, 4, 90])
+  },
+  /* ── Herbstland ── */
+  {
+    n: 'Die Hütte der Kräuterhexe',
+    site: 'hexe',
+    bio: 'herbst',
+    d: 'Mitten im Herbstwald steht eine schiefe Hütte, aus deren Kessel es seit hundert Jahren dampft. Die Hexe ist fort. Ihre Vorräte nicht.',
+    forest: mir([6, 40, 9, 2, 80], [26, 30, 5], [58, 16, 7, 1.6, 10], [70, 46, 4]),
+    swamp: mir([28, 44, 2.6])
+  },
+  {
+    n: 'Halle der Wilden Jagd',
+    site: 'jagd',
+    bio: 'herbst',
+    d: 'Ein Jagdhaus aus schwarzen Stämmen, an den Wänden Geweihe von Tieren, die es nicht mehr gibt. Auf dem Ehrenplatz liegt das Horn der Jagd.',
+    forest: mir([2, 34, 8, 2.4, 90], [62, 26, 6], [20, 22, 5], [34, 40, 3]),
+    hills: mir([68, 50, 6, 0.4, 1.4, 0])
+  },
+  {
+    n: 'Das Kloster der Schreiber',
+    site: 'kloster',
+    bio: 'herbst',
+    d: 'Die Mönche sind geflohen, die Bibliothek ist geblieben. In einem Pult liegt eine Karte, die zu einem Drachenhort führt.',
+    hills: [[40, 50, 6, 0.5, 1.4, 0], ...mir([64, 30, 6, 0.3, 1.8, -20])],
+    fields: mir([16, 34, 12, 8]),
+    marks: mirM(['schrein', 22, 54, 3]),
+    forest: mir([70, 14, 5])
+  },
+  /* ── Heide und Moor ── */
+  {
+    n: 'Die Moorlaterne',
+    site: 'laterne',
+    bio: 'heide',
+    d: 'Mitten im Moor brennt eine Laterne, die niemand angezündet hat. Wer sie trägt, findet jeden Weg – und wird nicht gesehen.',
+    swamp: mir([20, 44, 5], [58, 40, 4], [10, 62, 4], [34, 32, 3]),
+    forest: mir([70, 22, 4, 1.4, 30])
+  },
+  {
+    n: 'Der Galgenhügel',
+    site: 'galgen',
+    bio: 'heide',
+    d: 'Auf dem kahlen Hügel steht der alte Galgen. Das Beil des Henkers lehnt daran – niemand wagt, es zu berühren.',
+    hills: [[40, 50, 8, 0.8, 1.2, 0]],
+    marks: mirM(['obelisk', 20, 36, 2.5]),
+    swamp: mir([66, 34, 4]),
+    forest: mir([4, 46, 5, 1.6, 70])
+  },
+  /* ── Winterland ── */
+  {
+    n: 'Der Eisthron',
+    site: 'eisthron',
+    bio: 'winter',
+    d: 'Auf einem gefrorenen See steht ein Thron aus blauem Eis. Die Krone darauf ist kalt genug, um Stahl zu sprengen.',
+    lakes: mir([18, 38, 6, 4, 1.6], [60, 30, 4, 3, 1.4]),
+    hills: mir([6, 60, 8, 0.6, 1.4, 0]),
+    forest: mir([70, 50, 4])
+  },
+  {
+    n: 'Der Mammutfriedhof',
+    site: 'mammut',
+    bio: 'winter',
+    d: 'Hier sind die letzten Mammuts gestorben. Ihre Stoßzähne ragen aus dem Schnee wie Rippen eines Riesen.',
+    hills: mir([20, 40, 7, 0.4, 1.6, 30], [64, 44, 6, 0.3, 1.4, 0]),
+    rubble: mir([32, 40, 2], [48, 38, 1.8]),
+    forest: mir([4, 26, 6, 1.4, 80])
+  },
+  {
+    n: 'Die gefrorene Armee',
+    site: 'eisheer',
+    bio: 'winter',
+    d: 'Ein ganzes Regiment, erstarrt im Eis mitten im Angriff. Man sagt, wer die Schlacht hier gewinnt, taut es auf – und es folgt ihm.',
+    lakes: [[40, 50, 9, 5, 2], ...mir([12, 36, 4, 3, 1.4])],
+    forest: mir([62, 20, 6, 1.6, 0], [74, 44, 4])
+  },
+  /* ── Steppe ── */
+  {
+    n: 'Der Kurgan des Khans',
+    site: 'kurgan',
+    bio: 'steppe',
+    d: 'Ein Grabhügel in der weiten Steppe, umringt von Pferdeschädeln auf Pfählen. Im Hügel liegt der Khan – und sein Bogen.',
+    hills: [[40, 50, 7, 0.9, 1.1, 0], ...mir([12, 28, 6, 0.3, 2, 40])],
+    marks: mirM(['steinkreis', 62, 36, 3])
+  },
+  {
+    n: 'Die Tränke der Wildpferde',
+    site: 'pferde',
+    bio: 'steppe',
+    d: 'An einem Wasserloch in der Steppe sammelt sich jeden Abend eine Herde wilder Pferde. Wer hier siegt, kann sie zähmen.',
+    lakes: mir([28, 42, 3, 2.4, 1.2]),
+    hills: mir([66, 28, 7, 0.3, 2, 20], [8, 60, 6, 0.3, 1.6, 0])
+  },
+  /* ── Wüste ── */
+  {
+    n: 'Der versunkene Tempel',
+    site: 'tempel',
+    bio: 'wueste',
+    d: 'Nur das Dach ragt noch aus dem Sand. Darunter schläft ein goldener Skarabäus, der Tote zurückruft.',
+    marks: [['pyramide', 40, 50, 6, 0], ...mirM(['obelisk', 24, 38, 2.5])],
+    rubble: mir([58, 34, 2.4], [12, 46, 2]),
+    hills: mir([68, 54, 8, 0.4, 1.8, 0])
+  },
+  {
+    n: 'Das Grab der Sandkönigin',
+    site: 'koenigin',
+    bio: 'wueste',
+    d: 'In einer Oase liegt das Grab einer Königin, die die Zeit anhalten konnte. Ihr Stundenglas rinnt noch immer.',
+    lakes: mir([22, 36, 3.6, 2.6, 1.4]),
+    forest: mir([28, 30, 2.6], [16, 42, 2.4]),
+    hills: mir([66, 50, 7, 0.4, 1.8, 10])
+  },
+  {
+    n: 'Das Glasmeer',
+    site: 'glas',
+    bio: 'wueste',
+    d: 'Ein Blitzschlag schmolz hier die Dünen zu Glas. In den Splittern stecken Steine, die man sonst nirgends findet.',
+    rubble: mir([26, 42, 2.6], [54, 44, 2.2], [40, 34, 2]),
+    hills: mir([10, 30, 8, 0.5, 2, 20], [70, 56, 6, 0.4, 1.4, 0])
+  },
+  /* ── Aschenland ── */
+  {
+    n: 'Die Schmiede des Feuerriesen',
+    site: 'schmiede',
+    bio: 'asche',
+    d: 'Ein Amboss so groß wie ein Haus, daneben eine Esse, die nie erkaltet. Wer hier siegt, darf seine Waffen in ihr härten.',
+    lava: mir([24, 40, 2.4], [56, 36, 2]),
+    ash: mir([14, 54, 6], [60, 26, 5]),
+    rubble: mir([32, 34, 2])
+  },
+  {
+    n: 'Der Obsidianaltar',
+    site: 'obsidian',
+    bio: 'asche',
+    d: 'Ein Altar aus schwarzem Glas auf erkalteter Lava. Darauf liegt eine Klinge, die jede Rüstung durchschneidet.',
+    ash: [[40, 50, 12], ...mir([16, 30, 6])],
+    lava: mir([28, 36, 1.8], [64, 56, 2.2]),
+    hills: mir([8, 60, 6, 0.5, 1.4, 0])
+  }
+];
+/* normale Fassung und große Fassung (gleiches Raster, weiter gespreizt – wie bei den ersten fünf Orten); beide wie alle
+   Karten auf Schritte umrechnen (mapScale, 20-world.js) */
+MAPS2.map(M => [M, { ...JSON.parse(JSON.stringify(M)), big: 1 }])
+  .flat()
+  .forEach(M => MAPS.push(mapScale(M) || M));
 
 /* Autobattler · Kampfsimulation */
 let CTX = null;
@@ -25660,7 +26061,7 @@ const heroRules = ul =>
   ul([
     `<b>Benannte Helden:</b> ${Object.keys(HERO).length} Helden mit Namen – je Volk drei (Unteroffizier, Held, General) und ${Object.keys(HERO).filter(c => HERO[c].hf === '*').length} <b>Wanderer</b>, die jedem Volk dienen. Jeder kommt höchstens einmal je Feldzug vor, voll ausgebildet, mit eigener Fähigkeit und eigenem Artefakt (schon angelegt). Ein Held-General löst deinen bisherigen General ab.`,
     `<b>So findest du sie:</b> selten als Wanderer im Draft-Pack (✦ Held); beim Anwerben – je Gütepunkt der Steine ${Math.round(HEROQ.rec * 100)} % (höchstens ${Math.round(HEROQ.recMax * 100)} %), dass sich statt des Charakters der Held meldet, der aus ihm hervorgeht; nach einem Sieg (${Math.round(HEROQ.win * 100)} %); oder auf einem besonderen Schlachtfeld.`,
-    `<b>Besondere Schlachtfelder:</b> In der Kartenwahl ist manchmal ein Feld markiert (✦) – jeder Ort hat sein eigenes Schlachtfeld mit eigener Stimmung (Hain im Schatten, Abendrot, Nebel, Dämmerung, Nacht). Der Ort liegt in der Mitte: ${Object.values(HSITE).map(s => `<b>${s.n}</b> (${s.w})`).join(', ')}. Wer die Schlacht gewinnt, bekommt ihn – verlierst du, nimmt ihn das gegnerische Heer.`,
+    `<b>Besondere Schlachtfelder:</b> Selten (${Math.round(HEROQ.spec * 100)} % je Kartenwahl) ist ein Feld markiert (✦) – eine Entdeckung. Es gibt ${Object.keys(HSITE).length} solcher Orte in allen Landschaften; jeder hat sein eigenes Schlachtfeld mit eigener Stimmung, der Ort liegt in der Mitte und leuchtet. Manche Ereignisse führen euch zu einem Ort. Wer die Schlacht gewinnt, bekommt ihn – verlierst du, nimmt ihn das gegnerische Heer. Die meisten Orte gibt es nur einmal je Feldzug. Bekannt sind: ${['hero', 'sword', 'crown', 'horn', 'stones'].map(k => `<b>${HSITE[k].n}</b> (${HSITE[k].w})`).join(', ')} – die übrigen müsst ihr selbst finden.`,
     `Auch die KI-Heere finden Helden (im Draft und auf besonderen Schlachtfeldern). Im Mehrspieler gibt es Helden nur beim Anwerben.`,
     `<b>Die Helden:</b> ${FK.concat('*').map(f => `${f === '*' ? 'Wanderer' : FAC[f].n}: ${Object.keys(HERO).filter(c => HERO[c].hf === f).map(c => HERO[c].n).join(', ')}`).join(' · ')}.`
   ]);
@@ -25687,6 +26088,15 @@ const heroRules = ul =>
 
 const EVQ = { p: 0.6, ai: 0.5, wt: 4, keep: 8 };
 const EVT = {};
+/* Protokoll der gewählten Möglichkeit (Florens, 2.12.: „Feedback über die Auswirkungen – ein zweites Dialogfeld mit
+   meiner Entscheidung“). Während go() läuft, schreibt jede Wirkung eine Zeile hinein: { k: Bereich, t: Text }.
+   Bereiche: feld (Schlachtfeld), feind (Gegner), heer (dein Heer), karte (Kartenwahl), lager (Steine, Gegenstände). */
+let EWLOG = null;
+const EWK = { feld: 'Schlachtfeld', feind: 'Gegner', heer: 'Dein Heer', karte: 'Kartenwahl', lager: 'Lager' },
+  ewLog = (k, t) => {
+    if (EWLOG && t) EWLOG.push({ k, t });
+    return t;
+  };
 
 /* ── Lage des Heeres ── */
 function evCtx() {
@@ -25699,7 +26109,8 @@ function evCtx() {
     gear = [];
   regs.forEach(u => {
     const T = U[u.t];
-    role[T.role] = (role[T.role] || 0) + 1;
+    /* Rolle steht in ROLE (18-roles.js), nicht an der Einheit */
+    role[roleKey(u.t)] = (role[roleKey(u.t)] || 0) + 1;
     cls[T.cls] = (cls[T.cls] || 0) + 1;
   });
   S.stash.forEach(s => {
@@ -25745,6 +26156,7 @@ const evStone = k => S.stash.map((s, i) => [s, i]).filter(([s]) => s.type === 's
       if (!L.length) return false;
       S.stash.splice(L[0][1], 1);
     }
+    ewLog('lager', `− ${n} ${RES[k] ? RES[k].n : k}`);
     return true;
   },
   /* n Rohstoffe abgeben: die häufigste Sorte zuerst, jeweils der schlechteste */
@@ -25757,6 +26169,7 @@ const evStone = k => S.stash.map((s, i) => [s, i]).filter(([s]) => s.type === 's
       raw.sort((a, b) => cnt[b[0].k] - cnt[a[0].k] || stQ(a[0]) - stQ(b[0]));
       S.stash.splice(raw[0][1], 1);
     }
+    ewLog('lager', `− ${n} Rohstoff${n > 1 ? 'e' : ''}`);
     return true;
   },
   evRawN = () => S.stash.filter(s => s.type === 'st' && RES[s.k] && !RES[s.k].el).length,
@@ -25768,35 +26181,45 @@ const evStone = k => S.stash.map((s, i) => [s, i]).filter(([s]) => s.type === 's
       S.stash.push(st);
       L.push(stName(st));
     }
+    ewLog('lager', `+ ${L.join(', ')}`);
     return L.join(' und ');
   },
   evRegs = () => S.units.filter(u => !U[u.t].king),
   evVal = u => (U[u.t].val || 1) * (u.s || 1),
-  evRole = r => evRegs().filter(u => U[u.t].role === r),
+  evRole = r => evRegs().filter(u => roleKey(u.t) === r),
   evCls = c => evRegs().filter(u => U[u.t].cls === c),
   evPickU = L => (L.length ? L[rnd(L.length)] : null),
   evU = id => S.units.find(u => u.uid === id),
   evUN = id => (evU(id) ? U[evU(id).t].n : 'Das Regiment'),
   /* Wirkung für die nächste Schlacht an ein Regiment heften */
-  evAdd = (u, k, v) => {
+  evAdd0 = (u, k, v) => {
     if (!u) return;
     u.ev = u.ev || {};
     u.ev[k] = (u.ev[k] || 0) + v;
   },
-  evAll = (L, k, v) => [...new Set(L)].forEach(u => evAdd(u, k, v)),
+  evAdd = (u, k, v) => {
+    if (!u) return;
+    evAdd0(u, k, v);
+    if (EVTN[k]) ewLog(evFoe().includes(u) ? 'feind' : 'heer', `${U[u.t].n}: ${v > 0 ? '+' : ''}${v}${EVTN[k]} in der nächsten Schlacht`);
+  },
+  evAll = (L, k, v) => {
+    const M = [...new Set(L)].filter(Boolean);
+    M.forEach(u => evAdd0(u, k, v));
+    if (M.length) ewLog(evFoe().includes(M[0]) ? 'feind' : 'heer', `${M.length > 2 ? `${M.length} Regimenter` : M.map(u => U[u.t].n).join(' und ')}: ${v > 0 ? '+' : ''}${v}${EVTN[k]} in der nächsten Schlacht`);
+  },
   evFoe = () => (S.opp && S.opp.units ? S.opp.units.filter(u => U[u.t] && !U[u.t].king) : []),
   /* einfachstes Regiment eines Volks (Stufe 1, kein Sonderfall); mit Rolle r: das einfachste dieser Rolle */
   evBasic = (f, r) =>
     Object.keys(U)
-      .filter(t => U[t].fac === f && (r ? U[t].role === r : (U[t].tier || 1) === 1) && !U[t].rare && !U[t].king && !U[t].cre && !U[t].free && U[t].hp)
+      .filter(t => U[t].fac === f && (r ? roleKey(t) === r : (U[t].tier || 1) === 1) && !U[t].rare && !U[t].king && !U[t].cre && !U[t].free && U[t].hp)
       .sort((a, b) => (U[a].val || 0) - (U[b].val || 0))[0] || '',
   /* ein gewöhnlicher Gegenstand für ein Regiment (Waffe, Rüstung, Banner) */
   evRel = sl => {
     const L = Object.keys(RELI).filter(r => (sl ? [sl] : ['w', 'r', 'b']).includes(slotOf(r)) && !RELI[r].leg && !RELI[r].alc && RS[r]);
     return L.length ? L[rnd(L.length)] : '';
   },
-  evGiveRel = (r, q = 2) => (S.stash.push({ type: 'rel', r, q }), RELI[r].n),
-  evNewU = t => (S.units.push(mk(t)), U[t].n),
+  evGiveRel = (r, q = 2) => (S.stash.push({ type: 'rel', r, q }), ewLog('lager', `+ ${RELI[r].n} (Güte ${q})`), RELI[r].n),
+  evNewU = t => (S.units.push(mk(t)), ewLog('heer', `Neu in der Reserve: ${U[t].n}`), U[t].n),
   evTN = t => (U[t] ? U[t].n : 'Regiment'),
   /* Güte des besten Steins einer Sorte im Lager heben */
   evRaise = k => {
@@ -25804,6 +26227,7 @@ const evStone = k => S.stash.map((s, i) => [s, i]).filter(([s]) => s.type === 's
     if (!L.length) return '';
     const st = L[0][0];
     st.q = Math.min(RES[k].el ? (typeof ELQMAX !== 'undefined' ? ELQMAX : 3) : 6, stQ(st) + 1);
+    ewLog('lager', `Veredelt: ${stName(st)}`);
     return stName(st);
   },
   /* Gegenstand mit Kürzel r im Heer (angelegt) oder im Lager; Güte heben */
@@ -25814,6 +26238,7 @@ const evStone = k => S.stash.map((s, i) => [s, i]).filter(([s]) => s.type === 's
     if (!g) return;
     if (g.o) g.o.eq[g.sl].q = Math.min(6, (g.o.eq[g.sl].q || 2) + 1);
     else g.q = Math.min(6, (g.q || 2) + 1);
+    ewLog('lager', `${RELI[r] ? RELI[r].n : 'Gegenstand'}: Güte +1`);
   },
   evMapHas = (X, ...ks) => ks.some(k => X.has(k)),
   evName = (X, re) => re.test(X.n),
@@ -25882,6 +26307,7 @@ hookOn('round', () => {
 });
 hookOn('newRun', () => {
   S.evt = null;
+  S.evRes = null;
   S.evLast = null;
   S.evSeen = [];
   S.evStreak = 0;
@@ -25892,10 +26318,21 @@ regAct({
     if (!E || !EVT[E.id]) return;
     const o = EVT[E.id].o[+v];
     if (!o || (o.ok && !o.ok(E))) return;
-    const m = o.go(E);
+    EWLOG = [];
+    let m = '';
+    try {
+      m = o.go(E);
+    } finally {
+      /* Rückmeldung: zweites Fenster mit der Wahl und allem, was sie bewirkt (evtOk schließt es) */
+      S.evRes = { id: E.id, o: +v, why: E.why || '', m: m || '', fx: EWLOG };
+      EWLOG = null;
+    }
     S.evSeen = [...(S.evSeen || []), E.id].slice(-2 * EVQ.keep);
     S.evt = null;
     S.msg = `<b>${EVT[E.id].n}:</b> ${m}`;
+  },
+  evtOk: () => {
+    S.evRes = null;
   }
 });
 
@@ -25959,7 +26396,21 @@ function evtModal() {
     .join('');
   return `<div class="smin rwin evw"><p class="rkick">Ereignis${E.why ? ` · ${E.why}` : ''}</p><h2>${T.n}</h2><p class="evt">${T.t(E)}</p><div class="evos">${opts}</div></div>`;
 }
-const evtShow = () => !!(S && S.evt && S.phase === 'build' && !(typeof heroShow === 'function' && heroShow()));
+/* zweites Fenster: deine Entscheidung und ihre Folgen, nach Bereich geordnet */
+function evtResModal() {
+  const R = S.evRes,
+    T = R && EVT[R.id];
+  if (!T) return '';
+  const o = T.o[R.o] || { n: '' },
+    by = {};
+  (R.fx || []).forEach(f => (by[f.k] = by[f.k] || []).push(f.t));
+  const fx = Object.keys(EWK)
+    .filter(k => by[k])
+    .map(k => `<div class="evfx"><b>${EWK[k]}</b><ul>${by[k].map(t => `<li>${t}</li>`).join('')}</ul></div>`)
+    .join('');
+  return `<div class="smin rwin evw evres"><p class="rkick">Ereignis · deine Entscheidung</p><h2>${T.n}</h2><p class="evpick">Du hast gewählt: <b>${o.n}</b></p>${R.m ? `<p class="evt">${R.m}</p>` : ''}${fx || '<p class="note">Keine weiteren Folgen.</p>'}<div class="evos"><button class="btn pri" data-a="evtOk">Weiter</button></div></div>`;
+}
+const evtShow = () => !!(S && (S.evt || S.evRes) && S.phase === 'build' && !(typeof heroShow === 'function' && heroShow()));
 hookOn('render', () => {
   if (typeof document === 'undefined' || !document.body || !document.getElementById) return;
   let M = document.getElementById('evtM');
@@ -25974,7 +26425,7 @@ hookOn('render', () => {
     ref.parentNode.insertBefore(M, ref);
   }
   const on = evtShow();
-  M.innerHTML = on ? evtModal() : '';
+  M.innerHTML = on ? (S.evt ? evtModal() : evtResModal()) : '';
   M.classList.toggle('on', on);
 });
 
@@ -25982,8 +26433,249 @@ hookOn('render', () => {
 const evRules = ul =>
   ul([
     `<b>Ereignisse:</b> Zu Beginn einer Runde (ab der zweiten) kommt mit ${Math.round(EVQ.p * 100)} % ein Ereignis – eine Karte mit zwei oder drei Wahlmöglichkeiten. Es gibt ${Object.keys(EVT).length} Karten. Die meisten haben einen <b>Auslöser</b>: das Schlachtfeld, auf dem ihr lagert (Sumpf, Ruinen, Dorf, Friedhof, Wüste, Frost …), Regimenter im Heer (Ungeheuer, Magier, Reiterei, Schützen, fremde oder seltene Einheiten, Helden), angelegte Gegenstände, Steine im Lager oder eure letzten Schlachten. Passt ein Auslöser, kommt die Karte ${EVQ.wt}-mal so oft. Oben im Fenster steht, was sie ausgelöst hat.`,
-    `Wirkungen „in der nächsten Schlacht“ (Angriff, Rüstung, Initiative, Mut, LP) gelten nur für diese eine Schlacht – auch, wenn sie den Gegner treffen; in der Heeresliste stehen sie am Regiment. Dieselbe Karte kommt erst nach ${EVQ.keep} anderen wieder. Zum Ausgleich bekommen die KI-Heere ab und zu einen Rohstoff. Im Mehrspieler gibt es keine Ereignisse.`
+    `<b>Was eine Wahl bewirkt</b>, ist in der nächsten Schlacht oder der nächsten Kartenwahl zu sehen: das <b>Wetter</b>, <b>Gelände</b> (Palisaden, Wald, ein Hügel, Sumpf vor einer Front), Regimenter des Gegners, die <b>fehlen</b> oder <b>angeschlagen</b> beginnen, eigene Regimenter, die <b>nicht fliehen</b> oder <b>Furcht verbreiten</b>, große Zuschläge (±3 Angriff, ±2 Rüstung, ±3 Initiative, +20 % LP), <b>Söldner</b> für eine Schlacht, und in der Kartenwahl ein <b>besonderer Ort</b>, <b>vier Felder</b> statt drei oder ein Weg in eine bestimmte Landschaft. Nach der Wahl zeigt ein zweites Fenster deine Entscheidung und alle Folgen.`,
+    `Wirkungen „in der nächsten Schlacht“ gelten nur für diese eine Schlacht – auch, wenn sie den Gegner treffen; in der Heeresliste stehen sie am Regiment. Dieselbe Karte kommt erst nach ${EVQ.keep} anderen wieder. Zum Ausgleich bekommen die KI-Heere ab und zu einen Rohstoff. Im Mehrspieler gibt es keine Ereignisse.`
   ]);
+
+/* Autobattler · Klare Wirkungen der Ereignisse (Florens, 2.12., 19:45: „Es gibt zu viele Events mit −1 Mut etc. Die
+   Auswirkungen lassen sich kaum spüren. Die Events müssen klare Auswirkungen auf dem Schlachtfeld haben, oder für die
+   Auswahl der nächsten Schlachtfelder.“ Entschieden: neue Wirkungsarten, ±1-Werte fallen weg).
+
+   Jede Wirkung gilt für die NÄCHSTE Schlacht (oder die nächste Kartenwahl) und ist dort zu sehen:
+     wx      Wetter festlegen                                   (Wetteranzeige, Regen, Nebel, Sturm, Frost)
+     terr    Gelände: Palisaden, Wald, Hügel, Sumpf vor einer Front (auf der Karte)
+     out     Regimenter des Gegners fehlen                      (Gegnerliste, Feld)
+     wnd     Regimenter beginnen angeschlagen (−x % LP)          (weniger Figuren, LP-Balken)
+     calm    eigene Regimenter fliehen nicht                     (Schild am Regiment)
+     fear    eigene Regimenter verbreiten Furcht
+     big     große Werte für eine Gruppe (±3 Angriff, ±2 Rüstung, ±3 Initiative)
+     merc    Söldner kämpfen eine Schlacht mit (Reserve, Schild „nur nächste Schlacht“)
+     route   Kartenwahl: ein besonderer Ort, vier Felder, Weg in eine bestimmte Landschaft, in der Landschaft bleiben
+   Für Karten: ewD.x(…) beschreibt (Text für d), ew.x(…) wirkt und gibt den Text der Wirkung zurück (für go); jede
+   Wirkung schreibt sich ins Protokoll der Wahl (ewLog in 33-events) – das zweite Fenster zeigt sie.
+   Neue Wirkung = ein Eintrag in EW: { k: Bereich, t: (…) → Text, go: (…) → Wirkung (gibt optional eigenen Text) }. */
+
+const EWQ = { wnd: 35, big: 3 };
+/* Gelände an einer Front: Lage im Rahmen (eigene Seite unten) als Anteile [x, Abstand vor der Front, Radius] */
+const EWT = {
+  fort: { n: 'Palisaden', k: 'X', at: [[0.3, 4, 4.5], [0.5, 4, 4.5], [0.7, 4, 4.5]] },
+  wood: { n: 'Wald an den Flanken', k: 'W', at: [[0.12, 10, 9], [0.88, 10, 9]] },
+  hill: { n: 'ein Hügel', k: 'H', at: [[0.5, 9, 10], [0.5, 9, 7]] },
+  swamp: { n: 'Sumpf', k: 'M', at: [[0.32, 8, 7], [0.68, 8, 7]] },
+  clear: { n: 'gerodeter Wald', k: 'C', at: [[0.25, 14, 16], [0.75, 14, 16], [0.5, 22, 16]] }
+};
+const ewSide = s => (s === 'foe' ? 'vor der feindlichen Front' : 'vor deiner Front');
+const ewNames = L => {
+  const N = [...new Set(L.filter(Boolean).map(u => U[u.t].n))];
+  return N.length > 3 ? `${L.length} Regimenter` : N.join(', ') || 'niemand';
+};
+/* die stärksten Regimenter des Gegners – bevorzugt die, die zuletzt auf dem Feld standen */
+function ewFoeTop(n) {
+  const L = evFoe(),
+    on = new Set(((S.opp && S.opp.army) || []).map(u => u.uid));
+  return L.filter(u => !(u.ev && u.ev.out))
+    .sort((a, b) => (on.has(b.uid) ? 1 : 0) - (on.has(a.uid) ? 1 : 0) || evVal(b) - evVal(a))
+    .slice(0, n);
+}
+const EW = {
+  wx: {
+    k: 'feld',
+    t: k => `Wetter in der nächsten Schlacht: <b>${WX[k].n}</b> (${WX[k].d})`,
+    go: k => {
+      if (!WX[k]) return;
+      const old = S.wx;
+      S.wx = k;
+      /* Rundenmeldung nachziehen */
+      const r = (t = '') => t.replace(`Wetter: ${WX[old].n} (${WX[old].d})`, `Wetter: ${WX[k].n} (${WX[k].d})`);
+      S.msg0 = r(S.msg0);
+    }
+  },
+  terr: {
+    k: 'feld',
+    t: (kind, side) => `<b>${EWT[kind].n}</b> ${ewSide(side)}`,
+    go: (kind, side) => {
+      const T = EWT[kind];
+      if (!T || !S.map) return;
+      S.map.mods = S.map.mods || [];
+      withFrame(S.map, () => {
+        /* Rahmen: eigene Front bei ZY, feindliche bei GH − ZY */
+        for (const [fx, d, r] of T.at) {
+          let x = GW * fx,
+            y = side === 'foe' ? GH - ZY + d : ZY - d;
+          if (LATF.on) [x, y] = toDisp(x, y);
+          S.map.mods.push({ k: T.k, x: +x.toFixed(1), y: +y.toFixed(1), r });
+        }
+      });
+    }
+  },
+  out: {
+    k: 'feind',
+    t: n => `${n > 1 ? `Die ${n} stärksten Regimenter` : 'Das stärkste Regiment'} des Gegners <b>fehlt in der Schlacht</b>`,
+    go: n => {
+      const L = ewFoeTop(n);
+      /* mindestens ein Regiment bleibt ihm */
+      if (evFoe().length - L.length < 1) L.pop();
+      L.forEach(u => evAdd0(u, 'out', 1));
+      return L.length ? `${ewNames(L)} des Gegners <b>fehlen in der Schlacht</b>` : 'Der Gegner hat niemanden, den er entbehren könnte.';
+    }
+  },
+  wnd: {
+    k: 'feind',
+    t: (L, p = EWQ.wnd, who) => `${who || ewNames(L)}: <b>beginnen angeschlagen</b> (−${p} % LP)`,
+    go: (L, p = EWQ.wnd) => {
+      [...new Set(L)].filter(Boolean).forEach(u => evAdd0(u, 'wnd', p));
+      return `${ewNames(L)}: <b>beginnen angeschlagen</b> (−${p} % LP)`;
+    }
+  },
+  calm: {
+    k: 'heer',
+    t: (L, who) => `${who || ewNames(L)}: <b>fliehen nicht</b> in der nächsten Schlacht`,
+    go: L => (L.forEach(u => evAdd0(u, 'calm', 1)), `${ewNames(L)}: <b>fliehen nicht</b> in der nächsten Schlacht`)
+  },
+  fear: {
+    k: 'heer',
+    t: (L, who) => `${who || ewNames(L)}: <b>verbreiten Furcht</b> in der nächsten Schlacht`,
+    go: L => (L.forEach(u => evAdd0(u, 'fear', 1)), `${ewNames(L)}: <b>verbreiten Furcht</b> in der nächsten Schlacht`)
+  },
+  big: {
+    k: 'heer',
+    t: (L, st, v, who) => `${who || ewNames(L)}: <b>${v > 0 ? '+' : ''}${v}${EVTN[st]}</b> in der nächsten Schlacht`,
+    go: (L, st, v) => {
+      L = [...new Set(L)].filter(Boolean);
+      L.forEach(u => evAdd0(u, st, v));
+      return `${ewNames(L)}: <b>${v > 0 ? '+' : ''}${v}${EVTN[st]}</b> in der nächsten Schlacht`;
+    }
+  },
+  merc: {
+    k: 'heer',
+    t: t => `<b>${evTN(t)}</b> kämpfen eine Schlacht für dich (Reserve – aufstellen!)`,
+    go: t => {
+      if (!U[t]) return;
+      const u = mk(t);
+      u.tmp = S.round;
+      S.units.push(u);
+    }
+  },
+  route: {
+    k: 'karte',
+    t: (kind, b) =>
+      kind === 'site'
+        ? 'Nächste Kartenwahl: <b>ein besonderer Ort</b> ist dabei'
+        : kind === 'four'
+          ? 'Nächste Kartenwahl: <b>vier Felder</b> statt drei'
+          : kind === 'stay'
+            ? `Nächste Kartenwahl: alle Felder in <b>${bioName(bioOf(S.map ? S.map.i : 0))}</b>`
+            : `Nächste Kartenwahl: ein Weg nach <b>${bioName(b)}</b>`,
+    go: (kind, b) => {
+      S.evRoute = S.evRoute || {};
+      S.evRoute[kind] = kind === 'bio' ? b : 1;
+    }
+  }
+};
+/* ew.x(…): wirken; ewD.x(…): nur beschreiben */
+const ew = {},
+  ewD = {};
+for (const id in EW) {
+  ewD[id] = (...a) => EW[id].t(...a);
+  ew[id] = (...a) => {
+    const t = EW[id].go(...a);
+    /* „Gegner“ oder „Heer“: wnd/big wirken auf beide Seiten – der Bereich folgt der Liste */
+    let k = EW[id].k;
+    if ((id === 'wnd' || id === 'big') && Array.isArray(a[0]) && a[0].length && !evFoe().includes(a[0][0])) k = 'heer';
+    if (id === 'big' && Array.isArray(a[0]) && a[0].length && evFoe().includes(a[0][0])) k = 'feind';
+    return ewLog(k, typeof t === 'string' ? t : EW[id].t(...a));
+  };
+}
+/* Landschaft, die vom jetzigen Feld aus erreichbar ist (für „Weg nach …“) */
+const ewNb = () => {
+  const b = bioOf(S.map ? S.map.i : 0);
+  return (BIOM[b] || BIOM['']).nb;
+};
+/* gute Söldner: einfache Einheit eines fremden Volks mit Rolle r (sonst irgendeine) */
+const ewMercT = r => {
+  const F = FK.filter(f => f !== S.fac);
+  for (let i = 0; i < 6; i++) {
+    const f = F[rnd(F.length)],
+      t = evBasic(f, r) || evBasic(f);
+    if (t) return t;
+  }
+  return evBasic(S.fac);
+};
+
+/* ── im Kampf: Wirkungen am Regiment (u.ev) ── */
+EVB.push((u, b) => {
+  const e = u.ev;
+  if (!e) return;
+  if (e.wnd) b.hp = Math.max(1, Math.round(b.max * (1 - Math.min(80, e.wnd) / 100)));
+  if (e.calm) b.ld = 0;
+  if (e.fear) b.fear = true;
+});
+/* fehlende Regimenter des Gegners: nicht auf dem Feld (eins bleibt immer) */
+{
+  const ai0 = aiSide;
+  aiSide = function (ai) {
+    const B = ai0(ai);
+    if (ai === S.opp && !S.mp) {
+      const k = B.us.filter(u => !(u.ev && u.ev.out));
+      if (k.length) B.us = k;
+    }
+    return B;
+  };
+}
+/* Söldner gehen nach ihrer Schlacht (zu Beginn der nächsten Runde) */
+hookOn('round', () => {
+  if (!S || !S.units) return;
+  const gone = S.units.filter(u => u.tmp && u.tmp < S.round);
+  if (!gone.length) return;
+  gone.forEach(u => {
+    if (u.ch) S.chr.push(u.ch);
+    Object.values(u.eq || {}).forEach(e => e && e.r && S.stash.push({ type: 'rel', r: e.r, q: e.q || 2 }));
+  });
+  S.units = S.units.filter(u => !gone.includes(u));
+  S.msg = (S.msg || '') + ` Die Söldner (${ewNames(gone)}) ziehen weiter.`;
+});
+hookOn('newRun', () => {
+  S.evRoute = null;
+});
+/* Schilder am Regiment */
+UNITTAGS.push(u => {
+  const e = u && u.ev,
+    L = [];
+  if (u && u.tmp) L.push('Söldner, nur nächste Schlacht');
+  if (e && e.out) L.push('fehlt in der nächsten Schlacht');
+  if (e && e.wnd) L.push(`beginnt angeschlagen (−${e.wnd} % LP)`);
+  if (e && e.calm) L.push('flieht nicht');
+  if (e && e.fear) L.push('verbreitet Furcht');
+  return L.length ? ` <span class="tag evtag">${L.join(' · ')}</span>` : '';
+});
+/* Kartenwahl: Wünsche aus den Ereignissen (S.evRoute) – vier Felder, Landschaft, bleiben. Den besonderen Ort setzt
+   33-sites2 (dort liegt die Quote). */
+{
+  const mr0 = mapRoute;
+  mapRoute = function (cur, r, nb) {
+    let out = mr0(cur, r, nb);
+    const W = S && S.evRoute;
+    if (!W) return out;
+    const pool = mapPool(r, nb).filter(i => i !== cur && !out.includes(i)),
+      b0 = bioOf(cur);
+    if (W.stay) {
+      const same = pool.filter(i => bioOf(i) === b0);
+      out = out.map(i => (bioOf(i) === b0 || !same.length ? i : same.shift()));
+    }
+    if (W.bio && !out.some(i => bioOf(i) === W.bio)) {
+      const L = pool.filter(i => bioOf(i) === W.bio);
+      if (L.length) out[out.length - 1] = L[rnd(L.length)];
+    }
+    if (W.four) {
+      const L = pool.filter(i => !out.includes(i) && bioDist(b0, bioOf(i)) <= 1);
+      if (L.length) out.push(L[rnd(L.length)]);
+    }
+    return out;
+  };
+}
+/* Auswahl für Karten: stärkste / schwächste n Regimenter einer Liste */
+const ewTop = (L, n) => L.slice().sort((a, b) => evVal(b) - evVal(a)).slice(0, n),
+  ewLow = (L, n) => L.slice().sort((a, b) => evVal(a) - evVal(b)).slice(0, n);
 
 /* Autobattler · Ereignis-Karten: allgemein (ohne Auslöser) und Verlauf des Feldzugs (Siege, Niederlagen, Serien).
    Aufbau einer Karte: siehe 33-events.js. */
@@ -25996,7 +26688,7 @@ Object.assign(EVT, {
     t: E => `Fieber geht um. Die ${evUN(E.u)} liegen krank in den Zelten.`,
     o: [
       { n: 'Heilen', d: () => 'Gib 1 Kräuter ab.', ok: () => evStone('u').length > 0, go: () => (evPay('u'), 'Die Kräuter wirken, alle sind wieder auf den Beinen.') },
-      { n: 'Abwarten', d: () => 'Das Regiment kämpft in der nächsten Schlacht mit 20 % weniger LP.', go: E => (evAdd(evU(E.u), 'hpP', -20), `${evUN(E.u)}: −20 % LP in der nächsten Schlacht.`) }
+      { n: 'Abwarten', d: E => ewD.wnd([evU(E.u)], 40), go: E => (ew.wnd([evU(E.u)], 40), 'Das Fieber klingt ab, aber sie sind geschwächt.') }
     ]
   },
   deserteure: {
@@ -26026,7 +26718,7 @@ Object.assign(EVT, {
     when: 'win',
     t: () => 'Das Heer feiert den Sieg. Die Fässer sind fast leer.',
     o: [
-      { n: 'Weiterfeiern', d: () => 'Alle Regimenter +1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 1), 'Mit hoch erhobenen Köpfen ziehen sie weiter: +1 Mut.') },
+      { n: 'Weiterfeiern', d: () => ewD.calm(evRegs(), 'Alle Regimenter'), go: () => (ew.calm(evRegs()), 'Mit hoch erhobenen Köpfen ziehen sie weiter.') },
       { n: 'Beute verteilen', d: () => 'Zwei zufällige Rohstoffe.', go: () => `Aus der Beute: ${evGain(2)}.` }
     ]
   },
@@ -26037,7 +26729,7 @@ Object.assign(EVT, {
     prep: E => (E.u = evRegs().sort((a, b) => evVal(b) - evVal(a))[0].uid),
     t: () => 'Ein Komet steht über dem Lager. Die Seherin deutet ihn.',
     o: [
-      { n: 'Segen erbitten', d: E => `${evUN(E.u)}: +1 Angriff in der nächsten Schlacht.`, go: E => (evAdd(evU(E.u), 'atk', 1), 'Der Segen liegt auf ihnen: +1 Angriff.') },
+      { n: 'Segen erbitten', d: E => ewD.big([evU(E.u)], 'atk', 3), go: E => (ew.big([evU(E.u)], 'atk', 3), 'Der Segen liegt auf ihnen.') },
       { n: 'Den Splitter suchen', d: () => 'Ein Element-Stein (Güte 2).', go: () => `Im Krater liegt ${evGain(1, evElK(), 2)}.` }
     ]
   },
@@ -26056,8 +26748,8 @@ Object.assign(EVT, {
     when: 'loss',
     t: () => 'Die Gefallenen liegen noch auf dem Feld.',
     o: [
-      { n: 'Bestatten', d: () => 'Alle Regimenter +1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 1), 'Die Toten sind geehrt: +1 Mut.') },
-      { n: 'Plündern', d: () => 'Ein Gegenstand, aber alle Regimenter −1 Mut in der nächsten Schlacht.', ok: () => !!evRel(), go: () => (evAll(evRegs(), 'ld', -1), `Gefunden: ${evGiveRel(evRel())}. Die Truppe murrt: −1 Mut.`) }
+      { n: 'Bestatten', d: () => `Ein alter Totengräber kennt die Gegend. ${ewD.route('site')}.`, go: () => (ew.route('site'), 'Die Toten sind geehrt. Der Totengräber zeigt euch einen vergessenen Ort.') },
+      { n: 'Plündern', d: () => `Ein Gegenstand. Doch die Toten ruhen nicht: ${ewD.wx('nebel')}.`, ok: () => !!evRel(), go: () => (ew.wx('nebel'), `Gefunden: ${evGiveRel(evRel())}. Über dem Feld steigt kalter Nebel auf.`) }
     ]
   },
   bote: {
@@ -26066,8 +26758,8 @@ Object.assign(EVT, {
     ok: () => evFoe().length > 0,
     t: () => `Ein Bote des nächsten Gegners (${S.opp ? S.opp.n : 'Feind'}) fordert Tribut.`,
     o: [
-      { n: 'Zahlen', d: () => 'Gib 2 Rohstoffe ab. Der Gegner wird nachlässig: −1 Mut für alle seine Regimenter.', ok: () => evRawN() >= 2, go: () => (evPayAny(2), evAll(evFoe(), 'ld', -1), 'Der Tribut ist gezahlt. Der Gegner wird nachlässig: −1 Mut.') },
-      { n: 'Ablehnen', d: () => 'Der Gegner kommt mit Wut: +1 Angriff für alle seine Regimenter.', go: () => (evAll(evFoe(), 'atk', 1), 'Der Bote reitet zornig davon. Der Gegner kommt mit Wut: +1 Angriff.') }
+      { n: 'Zahlen', d: () => `Gib 2 Rohstoffe ab. Der Gegner wird nachlässig: ${ewD.out(1)}.`, ok: () => evRawN() >= 2, go: () => (evPayAny(2), ew.out(1), 'Der Tribut ist gezahlt. Der Gegner schickt einen Teil seines Heeres nach Hause.') },
+      { n: 'Ablehnen', d: () => `Der Gegner kommt mit Wut – ${ewD.big(evFoe(), 'atk', 2, 'alle seine Regimenter')}.`, go: () => (ew.big(evFoe(), 'atk', 2), 'Der Bote reitet zornig davon.') }
     ]
   },
   duell: {
@@ -26079,13 +26771,13 @@ Object.assign(EVT, {
     o: [
       {
         n: 'Antreten',
-        d: () => 'Sieg (je nach Stärke deines Helden): Gegner −1 Mut. Niederlage: sein Regiment −15 % LP.',
+        d: () => `Sieg (je nach Stärke deines Helden): ${ewD.out(1)}. Niederlage: sein Regiment beginnt angeschlagen (−${EWQ.wnd} % LP).`,
         go: E => {
           const u = evU(E.u);
           if (!u || !u.ch) return '';
-          if (pct(Math.max(0.25, Math.min(0.8, 0.35 + champOf(u.ch).atk * 0.03)))) return (evAll(evFoe(), 'ld', -1), `${CHR[u.ch.c].n} siegt! Der Gegner verliert den Mut: −1 Mut.`);
-          evAdd(u, 'hpP', -15);
-          return `${CHR[u.ch.c].n} unterliegt. Die ${U[u.t].n} kämpfen mit −15 % LP.`;
+          if (pct(Math.max(0.25, Math.min(0.8, 0.35 + champOf(u.ch).atk * 0.03)))) return (ew.out(1), `${CHR[u.ch.c].n} siegt! Das Regiment des feindlichen Champions zieht beschämt ab.`);
+          ew.wnd([u]);
+          return `${CHR[u.ch.c].n} unterliegt.`;
         }
       },
       { n: 'Ablehnen', d: () => 'Nichts geschieht.', go: () => 'Ihr lasst den Herold stehen.' }
@@ -26134,7 +26826,7 @@ Object.assign(EVT, {
     prep: E => (E.f = S.evLast.fac),
     t: E => `Nach dem Sieg sitzen Gefangene aus dem Heer der ${FAC[E.f] ? FAC[E.f].n : 'Feinde'} im Lager.`,
     o: [
-      { n: 'Freilassen', d: () => 'Großmut stärkt die eigenen Reihen: alle +1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 1), 'Die Gefangenen ziehen ab. Deine Truppe ist stolz: +1 Mut.') },
+      { n: 'Freilassen', d: () => `Zum Dank zeigen sie euch Wege. ${ewD.route('four')}.`, go: () => (ew.route('four'), 'Die Gefangenen ziehen ab und verraten euch die Pfade des Landes.') },
       { n: 'Lösegeld', d: () => 'Zwei Rohstoffe.', go: () => `Lösegeld: ${evGain(2)}.` },
       { n: 'Anwerben', d: E => (evBasic(E.f) ? `Ein Regiment ${U[evBasic(E.f)].n} (fremdes Volk) läuft zu dir über.` : ''), ok: E => !!evBasic(E.f), go: E => `${evNewU(evBasic(E.f))} kämpfen jetzt für dich (Reserve).` }
     ]
@@ -26148,7 +26840,7 @@ Object.assign(EVT, {
     ok: () => evFoe().length > 0,
     t: () => 'In den Dörfern spricht man nur noch von eurem Heer. Auch der Feind hat es gehört.',
     o: [
-      { n: 'Herold vorausschicken', d: () => 'Gegner −1 Mut in der nächsten Schlacht.', go: () => (evAll(evFoe(), 'ld', -1), 'Der Feind zittert: −1 Mut.') },
+      { n: 'Herold vorausschicken', d: () => `Der Feind zittert: ${ewD.out(1)}.`, go: () => (ew.out(1), 'Im feindlichen Lager laufen Männer davon.') },
       { n: 'Tribut fordern', d: () => '2 Rohstoffe der Güte 2.', go: () => `Die Dörfer zahlen: ${evGain(2, null, 2)}.` }
     ]
   },
@@ -26159,9 +26851,9 @@ Object.assign(EVT, {
     why: X => `${-X.streak} Niederlagen in Folge`,
     t: () => 'Die Männer sitzen schweigend am Feuer. Manche packen heimlich ihre Sachen.',
     o: [
-      { n: 'Eine Rede halten', d: () => 'Nur mit General: alle +2 Mut in der nächsten Schlacht.', ok: () => !!evCtx().gen, go: () => (evAll(evRegs(), 'ld', 2), 'Die Rede trifft ins Herz: +2 Mut.') },
-      { n: 'Doppelte Ration', d: () => '2 Rohstoffe: alle +1 Mut.', ok: () => evRawN() >= 2, go: () => (evPayAny(2), evAll(evRegs(), 'ld', 1), 'Ein voller Bauch tröstet: +1 Mut.') },
-      { n: 'Schweigen', d: () => 'Alle −1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', -1), 'Die Stille bleibt: −1 Mut.') }
+      { n: 'Eine Rede halten', d: () => `Nur mit General: ${ewD.calm(evRegs(), 'alle Regimenter')}.`, ok: () => !!evCtx().gen, go: () => (ew.calm(evRegs()), 'Die Rede trifft ins Herz.') },
+      { n: 'Doppelte Ration', d: () => `2 Rohstoffe: ${ewD.calm(ewTop(evRegs(), 3))}.`, ok: () => evRawN() >= 2, go: () => (evPayAny(2), ew.calm(ewTop(evRegs(), 3)), 'Ein voller Bauch tröstet.') },
+      { n: 'Schweigen', d: () => `Manche schleichen davon: ${ewD.wnd(ewLow(evRegs(), 2))}.`, go: () => (ew.wnd(ewLow(evRegs(), 2)), 'Die Stille bleibt. Am Morgen fehlen Männer.') }
     ]
   },
   rache: {
@@ -26172,7 +26864,7 @@ Object.assign(EVT, {
     why: X => `Niederlage gegen ${FAC[X.last.fac] ? FAC[X.last.fac].n : 'den Feind'}`,
     t: () => 'Die Gefallenen rufen nach Rache. Die Truppe schwört, beim nächsten Mal keinen Schritt zu weichen.',
     o: [
-      { n: 'Schwur annehmen', d: () => 'Alle Regimenter +1 Angriff, −1 Rüstung in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'atk', 1), evAll(evRegs(), 'arm', -1), 'Blind vor Wut: +1 Angriff, −1 Rüstung.') },
+      { n: 'Schwur annehmen', d: () => 'Alle Regimenter +3 Angriff, aber −2 Rüstung in der nächsten Schlacht.', go: () => (ew.big(evRegs(), 'atk', 3), ew.big(evRegs(), 'arm', -2), 'Blind vor Wut stürmen sie los.') },
       { n: 'Besonnen bleiben', d: () => 'Nichts geschieht.', go: () => 'Kalter Kopf, warmes Herz.' }
     ]
   },
@@ -26183,7 +26875,7 @@ Object.assign(EVT, {
     why: () => 'kleines Heer',
     t: () => 'Gewonnen – aber die Reihen sind dünn. Ein Veteran meldet sich bei dir.',
     o: [
-      { n: 'Zum Ausbilder machen', d: () => 'Alle Regimenter +1 Initiative in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ini', 1), 'Er schleift die Neuen: +1 Initiative.') },
+      { n: 'Zum Ausbilder machen', d: () => ewD.big(evRegs(), 'ini', 3, 'Alle Regimenter'), go: () => (ew.big(evRegs(), 'ini', 3), 'Er schleift die Neuen.') },
       { n: 'In den Stand heben', d: () => 'Ein Rohstoff der Güte 3 als Dank für seine Treue.', go: () => `Er bringt aus seinem Dorf ${evGain(1, null, 3)}.` }
     ]
   }
@@ -26200,8 +26892,8 @@ Object.assign(EVT, {
     why: X => X.n,
     t: () => 'In der Nacht scharrt es unter den Grabsteinen. Die Wachen weigern sich, allein zu gehen.',
     o: [
-      { n: 'Gräber weihen', d: () => '1 Silber: alle Regimenter +1 Mut in der nächsten Schlacht.', ok: () => evStone('s').length > 0, go: () => (evPay('s'), evAll(evRegs(), 'ld', 1), 'Die Gräber sind still: +1 Mut.') },
-      { n: 'Die Toten befragen', d: () => 'Nur mit Magier: 2 Knochen (Güte 2), aber alle −1 Mut.', ok: () => evRole('magier').length > 0, go: () => (evAll(evRegs(), 'ld', -1), `Aus den Gräbern: ${evGain(2, 'c', 2)}. Die Truppe ist verstört: −1 Mut.`) },
+      { n: 'Gräber weihen', d: () => `1 Silber: ${ewD.calm(evRegs(), 'alle Regimenter')}.`, ok: () => evStone('s').length > 0, go: () => (evPay('s'), ew.calm(evRegs()), 'Die Gräber sind still.') },
+      { n: 'Die Toten befragen', d: () => `Nur mit Magier: 2 Knochen (Güte 2). Die Toten folgen euch: ${ewD.wx('nebel')}.`, ok: () => evRole('magier').length > 0, go: () => (ew.wx('nebel'), `Aus den Gräbern: ${evGain(2, 'c', 2)}. Ein Leichentuch aus Nebel zieht mit dem Heer.`) },
       { n: 'Abseits lagern', d: () => 'Nichts geschieht.', go: () => 'Ihr lagert weit weg von den Steinen.' }
     ]
   },
@@ -26214,7 +26906,7 @@ Object.assign(EVT, {
     prep: E => (E.u = evPickU(evRegs()).uid),
     t: E => `Bläuliche Lichter tanzen über dem Sumpf. Die ${evUN(E.u)} wollen ihnen folgen.`,
     o: [
-      { n: 'Folgen lassen', d: () => 'Halb und halb: ein Geist-Stein – oder das Regiment versinkt halb im Moor (−20 % LP).', go: E => (pct(0.5) ? `Am Ende der Lichter liegt ${evGain(1, 'G')}.` : (evAdd(evU(E.u), 'hpP', -20), `${evUN(E.u)} kommen schlammverschmiert zurück: −20 % LP.`)) },
+      { n: 'Folgen lassen', d: () => `Halb und halb: ein Geist-Stein – oder das Regiment versinkt halb im Moor (beginnt angeschlagen, −${EWQ.wnd} % LP).`, go: E => (pct(0.5) ? `Am Ende der Lichter liegt ${evGain(1, 'G')}.` : (ew.wnd([evU(E.u)]), `${evUN(E.u)} kommen schlammverschmiert zurück.`)) },
       { n: 'Zurückhalten', d: () => 'Nichts geschieht.', go: () => 'Die Lichter verlöschen im Nebel.' }
     ]
   },
@@ -26225,9 +26917,9 @@ Object.assign(EVT, {
     why: () => 'Dorf am Schlachtfeld',
     t: () => 'Die Dorfleute beäugen das Heer misstrauisch. Der Schulze bittet um ein Wort.',
     o: [
-      { n: 'Vorräte kaufen', d: () => '1 Silber: alle Regimenter +10 % LP in der nächsten Schlacht.', ok: () => evStone('s').length > 0, go: () => (evPay('s'), evAll(evRegs(), 'hpP', 10), 'Frisches Brot und Bier: +10 % LP.') },
-      { n: 'Rekruten ausheben', d: () => `Ein Regiment ${evBasic(S.fac) ? evTN(evBasic(S.fac)) : ''}, aber alle −1 Mut (das Dorf murrt).`, ok: () => !!evBasic(S.fac), go: () => (evAll(evRegs(), 'ld', -1), `${evNewU(evBasic(S.fac))} in der Reserve. −1 Mut.`) },
-      { n: 'Requirieren', d: () => '2 Rohstoffe, aber alle −1 Mut.', go: () => (evAll(evRegs(), 'ld', -1), `Beschlagnahmt: ${evGain(2)}. −1 Mut.`) }
+      { n: 'Palisaden kaufen', d: () => `1 Silber: die Dorfzimmerer bauen mit – ${ewD.terr('fort', 'me')}.`, ok: () => evStone('s').length > 0, go: () => (evPay('s'), ew.terr('fort', 'me'), 'Die Zimmerleute schlagen Pfähle vor eure Linie.') },
+      { n: 'Rekruten ausheben', d: () => `Ein Regiment ${evBasic(S.fac) ? evTN(evBasic(S.fac)) : ''}. Das Dorf verrät euch an den Feind: ${ewD.terr('fort', 'foe')}.`, ok: () => !!evBasic(S.fac), go: () => (ew.terr('fort', 'foe'), `${evNewU(evBasic(S.fac))} in der Reserve. Ein Bote des Dorfs reitet zum Feind.`) },
+      { n: 'Requirieren', d: () => `2 Rohstoffe. Die Bauern warnen den Feind: ${ewD.big(evFoe(), 'ini', 3, 'seine Regimenter')}.`, go: () => (ew.big(evFoe(), 'ini', 3), `Beschlagnahmt: ${evGain(2)}. Der Feind ist gewarnt.`) }
     ]
   },
   glut: {
@@ -26258,7 +26950,7 @@ Object.assign(EVT, {
     t: () => 'Der Atem gefriert in den Bärten. Ohne Feuer wird die Nacht lang.',
     o: [
       { n: 'Feuer machen', d: () => 'Gib 2 Holz ab.', ok: () => evStone('h').length >= 2, go: () => (evPay('h', 2), 'Die Feuer brennen die ganze Nacht.') },
-      { n: 'Zusammenrücken', d: () => 'Alle Regimenter −1 Initiative in der nächsten Schlacht (steife Glieder).', go: () => (evAll(evRegs(), 'ini', -1), 'Steif vor Kälte: −1 Initiative.') }
+      { n: 'Zusammenrücken', d: () => `Der Frost bleibt: ${ewD.wx('frost')}; alle Regimenter −2 Initiative (steife Glieder).`, go: () => (ew.wx('frost'), ew.big(evRegs(), 'ini', -2), 'Steif vor Kälte ziehen sie weiter.') }
     ]
   },
   durst: {
@@ -26269,7 +26961,7 @@ Object.assign(EVT, {
     t: () => 'Die Brunnen sind versandet. Die Schläuche hängen schlaff.',
     o: [
       { n: 'Schläuche nähen', d: () => 'Gib 1 Leder ab – Wasser für alle.', ok: () => evStone('l').length > 0, go: () => (evPay('l'), 'Genug Wasser bis zur Schlacht.') },
-      { n: 'Durchhalten', d: () => 'Alle Regimenter −10 % LP in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'hpP', -10), 'Ausgedörrt: −10 % LP.') }
+      { n: 'Durchhalten', d: () => ewD.wnd(evRegs(), 20, 'Alle Regimenter'), go: () => (ew.wnd(evRegs(), 20), 'Ausgedörrt schleppen sie sich weiter.') }
     ]
   },
   ernte: {
@@ -26280,7 +26972,7 @@ Object.assign(EVT, {
     t: () => 'Die Felder stehen reif. Zwischen den Ähren wachsen Heilkräuter.',
     o: [
       { n: 'Kräuter sammeln', d: () => '2 Kräuter.', go: () => `Gesammelt: ${evGain(2, 'u')}.` },
-      { n: 'Ernte einbringen', d: () => 'Alle Regimenter +10 % LP in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'hpP', 10), 'Satt und kräftig: +10 % LP.') }
+      { n: 'Ernte einbringen', d: () => ewD.big(evRegs(), 'hpP', 25, 'Alle Regimenter'), go: () => (ew.big(evRegs(), 'hpP', 25), 'Satt und kräftig.') }
     ]
   },
   ruinen: {
@@ -26292,7 +26984,7 @@ Object.assign(EVT, {
     prep: E => (E.u = evPickU(evRegs()).uid),
     t: E => `Die ${evUN(E.u)} wollen die eingestürzten Gewölbe durchsuchen.`,
     o: [
-      { n: 'Durchsuchen', d: () => 'Halb und halb: ein Gegenstand (Güte 3) – oder ein Hinterhalt (das Regiment −20 % LP).', go: E => (pct(0.5) ? `Unter dem Schutt: ${evGiveRel(evRel(), 3)}.` : (evAdd(evU(E.u), 'hpP', -20), `Hinterhalt im Gewölbe! ${evUN(E.u)}: −20 % LP.`)) },
+      { n: 'Durchsuchen', d: () => `Halb und halb: ein Gegenstand (Güte 3) – oder ein Hinterhalt (das Regiment beginnt angeschlagen, −${EWQ.wnd} % LP).`, go: E => (pct(0.5) ? `Unter dem Schutt: ${evGiveRel(evRel(), 3)}.` : (ew.wnd([evU(E.u)]), 'Hinterhalt im Gewölbe!')) },
       { n: 'Steine brechen', d: () => '2 Stein.', go: () => `Gebrochen: ${evGain(2, 't')}.` }
     ]
   },
@@ -26304,7 +26996,7 @@ Object.assign(EVT, {
     t: () => 'Spuren von Hirsch und Keiler führen in den Wald.',
     o: [
       { n: 'Jagen', d: () => '2 Leder.', go: () => `Erlegt: ${evGain(2, 'l')}.` },
-      { n: 'Braten', d: () => 'Alle Regimenter +10 % LP in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'hpP', 10), 'Wildbret für alle: +10 % LP.') }
+      { n: 'Braten', d: () => ewD.big(evRegs(), 'hpP', 20, 'Alle Regimenter'), go: () => (ew.big(evRegs(), 'hpP', 20), 'Wildbret für alle.') }
     ]
   },
   fluss: {
@@ -26335,7 +27027,7 @@ Object.assign(EVT, {
           return st ? `Der Schrein glüht: ${evRaise(st.k)}.` : `Auf dem Altar liegt ${evGain(1, evElK(), 2)}.`;
         }
       },
-      { n: 'Beten', d: () => 'Alle Regimenter +1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 1), 'Gestärkt im Glauben: +1 Mut.') }
+      { n: 'Beten', d: () => `Der Schrein weist den Weg. ${ewD.route('site')}.`, go: () => (ew.route('site'), 'Im Traum sieht der Priester einen heiligen Ort.') }
     ]
   },
   drache: {
@@ -26345,7 +27037,7 @@ Object.assign(EVT, {
     why: X => X.n,
     t: () => 'Gewaltige Klauenspuren im verbrannten Fels. Eine Schuppe so groß wie ein Schild.',
     o: [
-      { n: 'Schuppe mitnehmen', d: () => 'Ein Feuer-Stein der Güte 3 – aber alle −1 Mut (das Tier ist nah).', go: () => (evAll(evRegs(), 'ld', -1), `Die Schuppe: ${evGain(1, 'F', 3)}. −1 Mut.`) },
+      { n: 'Schuppe mitnehmen', d: () => `Ein Feuer-Stein der Güte 3 – doch das Tier holt sich Wachen: ${ewD.wnd(ewLow(evRegs(), 2), 50)}.`, go: () => (ew.wnd(ewLow(evRegs(), 2), 50), `Die Schuppe: ${evGain(1, 'F', 3)}. In der Nacht brüllt etwas über dem Lager.`) },
       { n: 'Leise weiterziehen', d: () => 'Nichts geschieht.', go: () => 'Ihr zieht in weitem Bogen vorbei.' }
     ]
   },
@@ -26367,8 +27059,8 @@ Object.assign(EVT, {
     why: () => 'Nebel',
     t: () => 'Der Nebel ist so dicht, dass man die eigenen Wachen nicht sieht.',
     o: [
-      { n: 'Späher aussenden', d: () => 'Alle Regimenter +1 Initiative in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ini', 1), 'Die Späher kennen jeden Pfad: +1 Initiative.') },
-      { n: 'Überfall wagen', d: () => 'Halb und halb: Gegner −10 % LP – oder deine Leute verirren sich (alle −1 Mut).', ok: () => evFoe().length > 0, go: () => (pct(0.5) ? (evAll(evFoe(), 'hpP', -10), 'Der Überfall gelingt: Gegner −10 % LP.') : (evAll(evRegs(), 'ld', -1), 'Verirrt im Nebel: −1 Mut.')) }
+      { n: 'Späher aussenden', d: () => `Die Späher führen euch auf die Anhöhe: ${ewD.terr('hill', 'me')}.`, go: () => (ew.terr('hill', 'me'), 'Die Späher kennen jeden Pfad.') },
+      { n: 'Überfall wagen', d: () => `Halb und halb: alle Regimenter des Gegners beginnen angeschlagen (−20 % LP) – oder deine zwei schwächsten verirren sich (−${EWQ.wnd} % LP).`, ok: () => evFoe().length > 0, go: () => (pct(0.5) ? (ew.wnd(evFoe(), 20), 'Der Überfall gelingt!') : (ew.wnd(ewLow(evRegs(), 2)), 'Verirrt im Nebel.')) }
     ]
   },
   sturm: {
@@ -26379,7 +27071,7 @@ Object.assign(EVT, {
     t: () => 'Regen peitscht durch die Zelte. Rüstungen rosten, Sehnen werden schlaff.',
     o: [
       { n: 'Ölen', d: () => 'Gib 1 Leder ab.', ok: () => evStone('l').length > 0, go: () => (evPay('l'), 'Alles geölt und trocken.') },
-      { n: 'Hoffen', d: () => 'Schwere Truppen −1 Rüstung in der nächsten Schlacht.', go: () => (evAll(evCls('heavy'), 'arm', -1), 'Rost in den Gelenken: −1 Rüstung.') }
+      { n: 'Hoffen', d: () => ewD.big(evCls('heavy'), 'arm', -2, 'Schwere Truppen'), go: () => (ew.big(evCls('heavy'), 'arm', -2), 'Rost in den Gelenken.') }
     ]
   },
   aussicht: {
@@ -26389,8 +27081,8 @@ Object.assign(EVT, {
     why: X => X.n,
     t: () => 'Vom Grat aus sieht man das Lager des Gegners wie auf einer Karte.',
     o: [
-      { n: 'Aufstellung zeichnen', d: () => 'Alle Regimenter +1 Initiative in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ini', 1), 'Jeder kennt seinen Weg: +1 Initiative.') },
-      { n: 'Signalfeuer', d: () => 'Gegner −1 Mut (er fühlt sich beobachtet).', ok: () => evFoe().length > 0, go: () => (evAll(evFoe(), 'ld', -1), 'Die Feuer brennen die ganze Nacht: Gegner −1 Mut.') }
+      { n: 'Ins Land blicken', d: () => `${ewD.route('four')}.`, go: () => (ew.route('four'), 'Von hier oben seht ihr weit ins Land.') },
+      { n: 'Signalfeuer', d: () => `Der Gegner fühlt sich beobachtet: ${ewD.big(evFoe(), 'ini', -3, 'seine Regimenter')}.`, ok: () => evFoe().length > 0, go: () => (ew.big(evFoe(), 'ini', -3), 'Die Feuer brennen die ganze Nacht.') }
     ]
   },
   markt: {
@@ -26415,7 +27107,7 @@ Object.assign(EVT, {
     t: () => 'Im alten Turm hängt noch das Waffenlager der früheren Besatzung.',
     o: [
       { n: 'Plündern', d: () => 'Eine Waffe (Güte 2).', ok: () => !!evRel('w'), go: () => `Gefunden: ${evGiveRel(evRel('w'))}.` },
-      { n: 'Besetzen', d: () => 'Alle Schützen +1 Angriff in der nächsten Schlacht (sie üben von oben).', go: () => (evAll(evRole('schuetzen'), 'atk', 1), 'Von oben trifft es sich besser: Schützen +1 Angriff.') }
+      { n: 'Besetzen', d: () => ewD.big(evRole('schuetzen'), 'atk', 3, 'Alle Schützen'), go: () => (ew.big(evRole('schuetzen'), 'atk', 3), 'Von oben trifft es sich besser.') }
     ]
   },
   gletscher: {
@@ -26425,7 +27117,7 @@ Object.assign(EVT, {
     why: X => X.n,
     t: () => 'Im Eis eingeschlossen: ein Krieger aus alter Zeit, noch in voller Rüstung.',
     o: [
-      { n: 'Freihacken', d: () => 'Eine Rüstung (Güte 3), aber alle −1 Initiative (lange Arbeit in der Kälte).', ok: () => !!evRel('r'), go: () => (evAll(evRegs(), 'ini', -1), `Aus dem Eis: ${evGiveRel(evRel('r'), 3)}. −1 Initiative.`) },
+      { n: 'Freihacken', d: () => `Eine Rüstung (Güte 3), aber lange Arbeit in der Kälte: ${ewD.big(evRegs(), 'ini', -3, 'alle Regimenter')}.`, ok: () => !!evRel('r'), go: () => (ew.big(evRegs(), 'ini', -3), `Aus dem Eis: ${evGiveRel(evRel('r'), 3)}.`) },
       { n: 'Ruhen lassen', d: () => 'Ein Wasser-Stein (Güte 2) aus dem Schmelzwasser.', go: () => `Im Schmelzwasser: ${evGain(1, 'I', 2)}.` }
     ]
   },
@@ -26437,7 +27129,7 @@ Object.assign(EVT, {
     t: () => 'Die Holzfäller bieten euch an, was sie geschlagen haben – gegen Schutz vor Wölfen.',
     o: [
       { n: 'Schutz geben', d: () => '3 Holz.', go: () => `Gestapelt: ${evGain(3, 'h')}.` },
-      { n: 'Wölfe jagen', d: () => '2 Leder, ein zufälliges Regiment −10 % LP.', ok: () => evRegs().length > 0, go: () => (evAdd(evPickU(evRegs()), 'hpP', -10), `Felle: ${evGain(2, 'l')}. Bisswunden: −10 % LP.`) }
+      { n: 'Wölfe jagen', d: () => `2 Leder; ein zufälliges Regiment beginnt angeschlagen (−${EWQ.wnd} % LP).`, ok: () => evRegs().length > 0, go: () => (ew.wnd([evPickU(evRegs())]), `Felle: ${evGain(2, 'l')}. Bisswunden.`) }
     ]
   },
   fischer: {
@@ -26448,7 +27140,7 @@ Object.assign(EVT, {
     t: () => 'Die Fischer erzählen von einer Insel, auf der nachts Lichter brennen.',
     o: [
       { n: 'Übersetzen', d: () => 'Halb und halb: ein Element-Stein der Güte 2 – oder eine Strömung kostet 1 Rohstoff.', go: () => (pct(0.5) ? `Auf der Insel: ${evGain(1, evElK(), 2)}.` : (evPayAny(1), 'Das Boot kentert, ein Sack geht unter.')) },
-      { n: 'Fisch kaufen', d: () => 'Alle Regimenter +5 % LP in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'hpP', 5), 'Gebratener Fisch für alle: +5 % LP.') }
+      { n: 'Boote mieten', d: () => `Die Fischer kennen die Wasserwege. ${ewD.route('four')}.`, go: () => (ew.route('four'), 'Die Fischer setzen euch über.') }
     ]
   },
   muehle: {
@@ -26458,8 +27150,8 @@ Object.assign(EVT, {
     why: X => X.n,
     t: () => 'Der Müller klagt: Ein Mahlstein ist gesprungen, das Dorf hungert.',
     o: [
-      { n: 'Helfen', d: () => 'Gib 2 Stein ab: alle Regimenter +1 Mut (das Dorf jubelt euch zu).', ok: () => evStone('t').length >= 2, go: () => (evPay('t', 2), evAll(evRegs(), 'ld', 1), 'Die Mühle dreht sich wieder: +1 Mut.') },
-      { n: 'Mehl requirieren', d: () => 'Alle +10 % LP, aber das Dorf verflucht euch (alle −1 Mut).', go: () => (evAll(evRegs(), 'hpP', 10), evAll(evRegs(), 'ld', -1), 'Volle Bäuche, schlechtes Gewissen: +10 % LP, −1 Mut.') }
+      { n: 'Helfen', d: () => `Gib 2 Stein ab. Das Dorf hilft zurück: ${ewD.terr('fort', 'me')}.`, ok: () => evStone('t').length >= 2, go: () => (evPay('t', 2), ew.terr('fort', 'me'), 'Die Mühle dreht sich wieder. Die Müller schlagen Pfähle für euch.') },
+      { n: 'Mehl requirieren', d: () => `Alle Regimenter +20 % LP, aber das Dorf verflucht euch: ${ewD.wx('regen')}.`, go: () => (ew.big(evRegs(), 'hpP', 20), ew.wx('regen'), 'Volle Bäuche, schlechtes Gewissen.') }
     ]
   },
   koloss: {
@@ -26469,8 +27161,8 @@ Object.assign(EVT, {
     why: X => X.n,
     t: () => 'Zu Füßen des steinernen Riesen liegen Opfergaben – manche frisch.',
     o: [
-      { n: 'Gaben nehmen', d: () => '2 Rohstoffe der Güte 2, aber alle −1 Mut (das bringt Unglück).', go: () => (evAll(evRegs(), 'ld', -1), `Genommen: ${evGain(2, null, 2)}. −1 Mut.`) },
-      { n: 'Gaben bringen', d: () => 'Gib 1 Rohstoff ab: alle +1 Rüstung in der nächsten Schlacht (der Riese wacht).', ok: () => evRawN() > 0, go: () => (evPayAny(1), evAll(evRegs(), 'arm', 1), 'Der Riese wacht über euch: +1 Rüstung.') }
+      { n: 'Gaben nehmen', d: () => `2 Rohstoffe der Güte 2, aber das bringt Unglück: ${ewD.wx('sturm')}.`, go: () => (ew.wx('sturm'), `Genommen: ${evGain(2, null, 2)}. Der Himmel verfinstert sich.`) },
+      { n: 'Gaben bringen', d: () => `Gib 1 Rohstoff ab. Der Riese wacht: ${ewD.big(evRegs(), 'arm', 2, 'alle Regimenter')}.`, ok: () => evRawN() > 0, go: () => (evPayAny(1), ew.big(evRegs(), 'arm', 2), 'Der Riese wacht über euch.') }
     ]
   }
 });
@@ -26487,8 +27179,8 @@ Object.assign(EVT, {
     why: () => 'Ungeheuer im Heer',
     t: () => 'Die Bestien zerren an den Ketten. Sie wollen Fleisch.',
     o: [
-      { n: 'Füttern', d: () => 'Gib 1 Knochen oder 1 Pferde ab: Ungeheuer +1 Angriff in der nächsten Schlacht.', ok: () => evStone('c').length + evStone('o').length > 0, go: () => (evPay(evStone('c').length ? 'c' : 'o'), evAll([...evRole('monster'), ...evCls('beast')], 'atk', 1), 'Satt und wild: +1 Angriff.') },
-      { n: 'Hungern lassen', d: () => 'Ungeheuer −10 % LP in der nächsten Schlacht.', go: () => (evAll([...evRole('monster'), ...evCls('beast')], 'hpP', -10), 'Gereizt und matt: −10 % LP.') }
+      { n: 'Füttern', d: () => `Gib 1 Knochen oder 1 Pferde ab: ${ewD.fear([...evRole('monster'), ...evCls('beast')], 'die Ungeheuer')}, dazu +3 Angriff.`, ok: () => evStone('c').length + evStone('o').length > 0, go: () => (evPay(evStone('c').length ? 'c' : 'o'), ew.fear([...evRole('monster'), ...evCls('beast')]), ew.big([...evRole('monster'), ...evCls('beast')], 'atk', 3), 'Blutig und satt brüllen sie.') },
+      { n: 'Hungern lassen', d: () => ewD.wnd([...evRole('monster'), ...evCls('beast')], 30, 'Die Ungeheuer'), go: () => (ew.wnd([...evRole('monster'), ...evCls('beast')], 30), 'Gereizt und matt.') }
     ]
   },
   pferde: {
@@ -26499,7 +27191,7 @@ Object.assign(EVT, {
     t: () => 'Nach dem langen Ritt lahmen mehrere Pferde.',
     o: [
       { n: 'Ersatzpferde', d: () => 'Gib 1 Pferde ab.', ok: () => evStone('o').length > 0, go: () => (evPay('o'), 'Frische Pferde gesattelt.') },
-      { n: 'Schonen', d: () => 'Reiterei −1 Initiative in der nächsten Schlacht.', go: () => (evAll(evRole('reiter'), 'ini', -1), 'Die Reiterei schont die Tiere: −1 Initiative.') }
+      { n: 'Schonen', d: () => ewD.big(evRole('reiter'), 'ini', -3, 'Die Reiterei'), go: () => (ew.big(evRole('reiter'), 'ini', -3), 'Die Reiterei schont die Tiere.') }
     ]
   },
   zauberstreit: {
@@ -26509,8 +27201,8 @@ Object.assign(EVT, {
     why: () => 'Mehrere Magier im Heer',
     t: () => 'Die Magier streiten über die Sterne. Funken fliegen, ein Zelt brennt.',
     o: [
-      { n: 'Schlichten', d: () => 'Gib 1 Arkan ab: Magier +1 Angriff in der nächsten Schlacht (sie wetteifern).', ok: () => evStone('a').length > 0, go: () => (evPay('a'), evAll(evRole('magier'), 'atk', 1), 'Gemeinsam stärker: +1 Angriff.') },
-      { n: 'Ausfechten lassen', d: () => 'Ein Magier-Regiment −20 % LP.', go: () => (evAdd(evPickU(evRole('magier')), 'hpP', -20), 'Einer verliert das Duell: −20 % LP.') }
+      { n: 'Schlichten', d: () => `Gib 1 Arkan ab: ${ewD.big(evRole('magier'), 'atk', 3, 'die Magier')} (sie wetteifern).`, ok: () => evStone('a').length > 0, go: () => (evPay('a'), ew.big(evRole('magier'), 'atk', 3), 'Gemeinsam stärker.') },
+      { n: 'Ausfechten lassen', d: () => `Ein Magier-Regiment beginnt angeschlagen (−${EWQ.wnd} % LP).`, go: () => (ew.wnd([evPickU(evRole('magier'))]), 'Einer verliert das Duell.') }
     ]
   },
   schuetzenfest: {
@@ -26520,7 +27212,7 @@ Object.assign(EVT, {
     why: () => 'Schützen im Heer',
     t: () => 'Die Schützen wetten, wer den Apfel vom Pfahl schießt.',
     o: [
-      { n: 'Preis stiften', d: () => 'Gib 1 Silber ab: Schützen +1 Angriff in der nächsten Schlacht.', ok: () => evStone('s').length > 0, go: () => (evPay('s'), evAll(evRole('schuetzen'), 'atk', 1), 'Geschärfte Augen: +1 Angriff.') },
+      { n: 'Preis stiften', d: () => `Gib 1 Silber ab: ${ewD.big(evRole('schuetzen'), 'atk', 3, 'alle Schützen')}.`, ok: () => evStone('s').length > 0, go: () => (evPay('s'), ew.big(evRole('schuetzen'), 'atk', 3), 'Geschärfte Augen.') },
       { n: 'Sehnen tauschen', d: () => '1 Hanf.', go: () => `Gewonnene Sehnen: ${evGain(1, 'n')}.` }
     ]
   },
@@ -26531,8 +27223,8 @@ Object.assign(EVT, {
     why: () => 'Geschütze im Heer',
     t: () => 'Die Kanoniere fluchen: Das Pulver ist klumpig geworden.',
     o: [
-      { n: 'Neues Pulver', d: () => 'Gib 1 Pulver ab: Geschütze +1 Angriff in der nächsten Schlacht.', ok: () => evStone('p').length > 0, go: () => (evPay('p'), evAll(evRole('artillerie'), 'atk', 1), 'Trocken und scharf: +1 Angriff.') },
-      { n: 'Trocknen', d: () => 'Geschütze −1 Initiative in der nächsten Schlacht.', go: () => (evAll(evRole('artillerie'), 'ini', -1), 'Langsam nachgeladen: −1 Initiative.') }
+      { n: 'Neues Pulver', d: () => `Gib 1 Pulver ab: ${ewD.big(evRole('artillerie'), 'atk', 3, 'die Geschütze')}.`, ok: () => evStone('p').length > 0, go: () => (evPay('p'), ew.big(evRole('artillerie'), 'atk', 3), 'Trocken und scharf.') },
+      { n: 'Trocknen', d: () => `Das Pulver bleibt klamm – und es regnet weiter: ${ewD.wx('regen')}.`, go: () => (ew.wx('regen'), 'Langsam nachgeladen, nasse Lunten.') }
     ]
   },
   drill: {
@@ -26542,8 +27234,8 @@ Object.assign(EVT, {
     why: () => 'Linientruppen im Heer',
     t: () => 'Der Feldwebel will die Reihen schließen lassen, bis es sitzt.',
     o: [
-      { n: 'Drillen', d: () => 'Linie, Speere und Karree +1 Rüstung, aber −1 Initiative in der nächsten Schlacht.', go: () => (['linie', 'speere', 'karree'].forEach(r => (evAll(evRole(r), 'arm', 1), evAll(evRole(r), 'ini', -1))), 'Schild an Schild: +1 Rüstung, −1 Initiative.') },
-      { n: 'Ruhen', d: () => 'Alle +5 % LP.', go: () => (evAll(evRegs(), 'hpP', 5), 'Ausgeruht: +5 % LP.') }
+      { n: 'Drillen', d: () => 'Linie, Speere und Karree <b>fliehen nicht</b> und haben <b>+2 Rüstung</b> in der nächsten Schlacht.', go: () => { const L = ['linie', 'speere', 'karree'].flatMap(r => evRole(r)); ew.calm(L); ew.big(L, 'arm', 2); return 'Schild an Schild.'; } },
+      { n: 'Ruhen', d: () => ewD.big(evRegs(), 'hpP', 20, 'Alle Regimenter'), go: () => (ew.big(evRegs(), 'hpP', 20), 'Ausgeruht.') }
     ]
   },
   horde: {
@@ -26553,8 +27245,8 @@ Object.assign(EVT, {
     why: () => 'Horden im Heer',
     t: () => 'Die Horden wollen ausschwärmen und die Gegend leerräumen.',
     o: [
-      { n: 'Lass sie', d: () => '3 Rohstoffe, aber alle −1 Mut (Unordnung).', go: () => (evAll(evRegs(), 'ld', -1), `Beute: ${evGain(3)}. −1 Mut.`) },
-      { n: 'Zügeln', d: () => 'Horden −1 Angriff in der nächsten Schlacht (sie sind beleidigt).', go: () => (evAll([...evRole('horde'), ...evRole('plaenkler')], 'atk', -1), 'Beleidigt: −1 Angriff.') }
+      { n: 'Lass sie', d: () => `3 Rohstoffe, aber Unordnung: ${ewD.wnd(ewLow(evRegs(), 2))}.`, go: () => (ew.wnd(ewLow(evRegs(), 2)), `Beute: ${evGain(3)}. Manche kommen erst spät zurück.`) },
+      { n: 'Zügeln', d: () => ewD.big([...evRole('horde'), ...evRole('plaenkler')], 'atk', -3, 'Horden und Plänkler') + ' (sie sind beleidigt).', go: () => (ew.big([...evRole('horde'), ...evRole('plaenkler')], 'atk', -3), 'Beleidigt.') }
     ]
   },
   flieger: {
@@ -26564,8 +27256,8 @@ Object.assign(EVT, {
     why: () => 'Flieger im Heer',
     t: () => 'Die Flieger kreisen über dem Lager des Gegners.',
     o: [
-      { n: 'Auskundschaften', d: () => 'Alle Regimenter +1 Initiative in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ini', 1), 'Ihr kennt seine Aufstellung: +1 Initiative.') },
-      { n: 'Störangriff', d: () => 'Gegner −1 Mut, deine Flieger −10 % LP.', ok: () => evFoe().length > 0, go: () => (evAll(evFoe(), 'ld', -1), evAll([...evRole('flieger'), ...evCls('fly')], 'hpP', -10), 'Unruhe im Feindlager: −1 Mut. Flieger −10 % LP.') }
+      { n: 'Auskundschaften', d: () => `Die Flieger sehen sein Heer: ${ewD.out(1)} – ihr fangt seine Vorhut ab.`, ok: () => evFoe().length > 1, go: () => (ew.out(1), 'Ihr kennt seine Wege und fangt die Vorhut ab.') },
+      { n: 'Störangriff', d: () => `Alle Regimenter des Gegners beginnen angeschlagen (−20 % LP), deine Flieger auch (−${EWQ.wnd} % LP).`, ok: () => evFoe().length > 0, go: () => (ew.wnd(evFoe(), 20), ew.wnd([...evRole('flieger'), ...evCls('fly')]), 'Unruhe im Feindlager.') }
     ]
   },
   leichte: {
@@ -26575,7 +27267,7 @@ Object.assign(EVT, {
     why: () => 'Leichte Reiter im Heer',
     t: () => 'Die leichten Reiter wollen dem Feind die Vorräte abschneiden.',
     o: [
-      { n: 'Losschicken', d: () => 'Gegner −10 % LP, deine leichten Reiter −1 Initiative (müde).', ok: () => evFoe().length > 0, go: () => (evAll(evFoe(), 'hpP', -10), evAll(evRole('leicht'), 'ini', -1), 'Der Feind hungert: −10 % LP. Müde Reiter: −1 Initiative.') },
+      { n: 'Losschicken', d: () => `Sie verbrennen seine Vorräte: alle Regimenter des Gegners beginnen angeschlagen (−20 % LP); ${ewD.big(evRole('leicht'), 'ini', -2, 'deine leichten Reiter')} (müde).`, ok: () => evFoe().length > 0, go: () => (ew.wnd(evFoe(), 20), ew.big(evRole('leicht'), 'ini', -2), 'Der Feind hungert.') },
       { n: 'Beute holen', d: () => '2 Rohstoffe.', go: () => `Zurück mit: ${evGain(2)}.` }
     ]
   },
@@ -26588,7 +27280,7 @@ Object.assign(EVT, {
     t: E => `Die eigenen Leute trauen den ${evUN(E.u)} nicht über den Weg. Es gibt Streit am Feuer.`,
     o: [
       { n: 'Gemeinsames Mahl', d: () => 'Gib 1 Rohstoff ab.', ok: () => evRawN() > 0, go: () => (evPayAny(1), 'Brot und Salz verbinden.') },
-      { n: 'Getrennt lagern', d: E => `${evUN(E.u)} −1 Mut in der nächsten Schlacht.`, go: E => (evAdd(evU(E.u), 'ld', -1), `${evUN(E.u)} fühlen sich ausgestoßen: −1 Mut.`) }
+      { n: 'Getrennt lagern', d: E => `${evUN(E.u)} fühlen sich ausgestoßen und kämpfen nur halbherzig: −3 Angriff in der nächsten Schlacht.`, go: E => (ew.big([evU(E.u)], 'atk', -3), 'Sie bleiben unter sich.') }
     ]
   },
   selten: {
@@ -26600,7 +27292,7 @@ Object.assign(EVT, {
     t: E => `Von den ${evUN(E.u)} erzählt man sich im ganzen Land. Leute kommen, um sie zu sehen.`,
     o: [
       { n: 'Gaben annehmen', d: () => '1 Rohstoff der Güte 3.', go: () => `Geschenkt: ${evGain(1, null, 3)}.` },
-      { n: 'Vorführen', d: E => `${evUN(E.u)} +1 Mut in der nächsten Schlacht.`, go: E => (evAdd(evU(E.u), 'ld', 1), 'Stolz geschwellt: +1 Mut.') }
+      { n: 'Vorführen', d: E => ewD.fear([evU(E.u)]), go: E => (ew.fear([evU(E.u)]), 'Die Kunde von ihnen eilt dem Heer voraus.') }
     ]
   },
   /* Charaktere und Helden */
@@ -26612,7 +27304,7 @@ Object.assign(EVT, {
     prep: (E, X) => (E.c = X.heroes[0].c),
     t: E => `Ein Barde hat ein Lied über ${CHR[E.c].n} gedichtet und singt es jeden Abend.`,
     o: [
-      { n: 'Zuhören', d: () => 'Alle Regimenter +1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 1), 'Das Lied geht durch die Reihen: +1 Mut.') },
+      { n: 'Zuhören', d: () => ewD.calm(evRegs(), 'Alle Regimenter'), go: () => (ew.calm(evRegs()), 'Das Lied geht durch die Reihen.') },
       { n: 'Fortschicken', d: () => 'Er lässt einen Hanf für Saiten da.', go: () => `Zurückgelassen: ${evGain(1, 'n')}.` }
     ]
   },
@@ -26623,8 +27315,8 @@ Object.assign(EVT, {
     why: X => CHR[X.gen.c].n,
     t: () => 'Der General ruft die Hauptleute ans Kartenfeuer.',
     o: [
-      { n: 'Schneller Schlag', d: () => 'Alle Regimenter +1 Initiative in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ini', 1), 'Der Plan steht: +1 Initiative.') },
-      { n: 'Feste Verteidigung', d: () => 'Alle Regimenter +1 Rüstung in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'arm', 1), 'Gräben und Pfähle: +1 Rüstung.') }
+      { n: 'Schneller Schlag', d: () => `${ewD.big(evRegs(), 'ini', 3, 'Alle Regimenter')}; ihr schlagt zu, bevor er bereit ist: ${ewD.out(1)}.`, go: () => (ew.big(evRegs(), 'ini', 3), ew.out(1), 'Der Plan steht.') },
+      { n: 'Feste Verteidigung', d: () => `${ewD.terr('fort', 'me')} und ${ewD.terr('hill', 'me')}.`, go: () => (ew.terr('fort', 'me'), ew.terr('hill', 'me'), 'Gräben, Wall und Pfähle.') }
     ]
   },
   anselm: {
@@ -26634,7 +27326,7 @@ Object.assign(EVT, {
     why: () => 'Bruder Anselm',
     t: () => 'Bruder Anselm geht mit seiner Schnabelmaske durch die Zelte.',
     o: [
-      { n: 'Verbände anlegen', d: () => 'Alle Regimenter +10 % LP in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'hpP', 10), 'Geflickt und gesalbt: +10 % LP.') },
+      { n: 'Verbände anlegen', d: () => ewD.big(evRegs(), 'hpP', 25, 'Alle Regimenter'), go: () => (ew.big(evRegs(), 'hpP', 25), 'Geflickt und gesalbt.') },
       { n: 'Tränke brauen', d: () => '2 Kräuter der Güte 2.', go: () => `Gebraut aus Lagerresten: ${evGain(2, 'u', 2)}.` }
     ]
   },
@@ -26647,7 +27339,7 @@ Object.assign(EVT, {
     t: () => 'Drei Überlebende aus Mira Sturmfeders alter Kompanie finden das Lager. Sie wollen wieder unter ihrem Banner kämpfen.',
     o: [
       { n: 'Aufnehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac, 'speere') || evBasic(S.fac))} kommt in die Reserve.`, go: () => `${evNewU(evBasic(S.fac, 'speere') || evBasic(S.fac))} marschieren unter Miras Banner.` },
-      { n: 'Ein Trinkspruch', d: () => 'Alle +1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 1), 'Auf die Gefallenen: +1 Mut.') }
+      { n: 'Ein Trinkspruch', d: () => `Miras Leute kämpfen einmal mit: ${ewD.merc(evBasic(S.fac, 'linie') || evBasic(S.fac))}.`, ok: () => !!evBasic(S.fac), go: () => (ew.merc(evBasic(S.fac, 'linie') || evBasic(S.fac)), 'Auf die Gefallenen! Ein paar alte Kameraden bleiben.') }
     ]
   },
   namenlose: {
@@ -26658,8 +27350,8 @@ Object.assign(EVT, {
     ok: () => evFoe().length > 0,
     t: () => 'Die Namenlose hält dir ihren Spiegel hin. Darin: die Schlacht von morgen.',
     o: [
-      { n: 'Hineinsehen', d: () => 'Alle Regimenter +1 Initiative, aber −1 Mut (nicht alles gefällt dir).', go: () => (evAll(evRegs(), 'ini', 1), evAll(evRegs(), 'ld', -1), 'Du weißt, was kommt: +1 Initiative, −1 Mut.') },
-      { n: 'Dem Feind zeigen', d: () => 'Gegner −1 Mut.', go: () => (evAll(evFoe(), 'ld', -1), 'Ein Bote trägt den Spiegel ins Feindlager: −1 Mut.') }
+      { n: 'Hineinsehen', d: () => `Du siehst das nächste Feld: ${ewD.route('four')}; und den Feind: ${ewD.out(1)}.`, go: () => (ew.route('four'), ew.out(1), 'Du weißt, was kommt – und wo er schwach ist.') },
+      { n: 'Dem Feind zeigen', d: () => `Der Spiegel zeigt ihm sein Ende: ${ewD.big(evFoe(), 'atk', -3, 'seine Regimenter')}.`, go: () => (ew.big(evFoe(), 'atk', -3), 'Ein Bote trägt den Spiegel ins Feindlager.') }
     ]
   },
   kaelen: {
@@ -26670,7 +27362,7 @@ Object.assign(EVT, {
     t: () => 'Ein Fremder erkennt Kaelen und nennt ihn bei einem Namen, den niemand kennt. Kaelen greift zum Schwert.',
     o: [
       { n: 'Dazwischengehen', d: () => 'Der Fremde zahlt Schweigegeld: 2 Silber.', go: () => `Er lässt ${evGain(2, 's')} da und verschwindet.` },
-      { n: 'Kaelen lassen', d: () => 'Kaelens Regiment +2 Angriff in der nächsten Schlacht (er ist in Wut).', go: () => (evAdd(S.units.find(u => u.ch && u.ch.c === 'wKA'), 'atk', 2), 'Kaelen schweigt – und schärft die Klinge: +2 Angriff.') }
+      { n: 'Kaelen lassen', d: () => 'Kaelens Regiment +4 Angriff und flieht nicht (er ist in Wut).', go: () => { const u = S.units.find(u => u.ch && u.ch.c === 'wKA'); ew.big([u], 'atk', 4); ew.calm([u]); return 'Kaelen schweigt – und schärft die Klinge.'; } }
     ]
   },
   /* das eigene Volk */
@@ -26682,7 +27374,7 @@ Object.assign(EVT, {
     why: () => 'Barbaren',
     t: () => 'Die Schamanen entzünden das Ahnenfeuer. Wer hindurchspringt, ist den Göttern geweiht.',
     o: [
-      { n: 'Springen', d: () => 'Alle +1 Angriff, aber −5 % LP (Brandwunden).', go: () => (evAll(evRegs(), 'atk', 1), evAll(evRegs(), 'hpP', -5), 'Durch die Flammen: +1 Angriff, −5 % LP.') },
+      { n: 'Springen', d: () => 'Alle Regimenter +3 Angriff und fliehen nicht, beginnen aber angeschlagen (−15 % LP, Brandwunden).', go: () => (ew.big(evRegs(), 'atk', 3), ew.calm(evRegs()), ew.wnd(evRegs(), 15), 'Durch die Flammen!') },
       { n: 'Opfern', d: () => 'Gib 1 Knochen ab: ein Feuer-Stein.', ok: () => evStone('c').length > 0, go: () => (evPay('c'), `Aus der Asche: ${evGain(1, 'F')}.`) }
     ]
   },
@@ -26696,8 +27388,8 @@ Object.assign(EVT, {
     prep: E => (E.u = evRegs().sort((a, b) => evVal(b) - evVal(a))[0].uid),
     t: E => `Ein Hauptmann der ${evUN(E.u)} schmiedet Ränke gegen dich. Du hast Beweise.`,
     o: [
-      { n: 'Exempel statuieren', d: () => 'Alle +1 Mut (Furcht ist auch Disziplin), das Regiment −10 % LP.', go: E => (evAll(evRegs(), 'ld', 1), evAdd(evU(E.u), 'hpP', -10), 'Die Botschaft ist angekommen: +1 Mut.') },
-      { n: 'Ihn benutzen', d: () => 'Er spioniert beim Feind: Gegner −1 Initiative.', ok: () => evFoe().length > 0, go: () => (evAll(evFoe(), 'ini', -1), 'Falsche Befehle im Feindlager: −1 Initiative.') }
+      { n: 'Exempel statuieren', d: E => `Furcht ist auch Disziplin: ${ewD.calm(evRegs(), 'alle Regimenter')}; ${evUN(E.u)} beginnen angeschlagen (−${EWQ.wnd} % LP).`, go: E => (ew.calm(evRegs()), ew.wnd([evU(E.u)]), 'Die Botschaft ist angekommen.') },
+      { n: 'Ihn benutzen', d: () => `Er spioniert beim Feind und lenkt ihn ins Moor: ${ewD.terr('swamp', 'foe')}.`, ok: () => evFoe().length > 0, go: () => (ew.terr('swamp', 'foe'), 'Falsche Befehle im Feindlager.') }
     ]
   },
   volk_zw: {
@@ -26708,7 +27400,7 @@ Object.assign(EVT, {
     why: () => 'Zwerge',
     t: () => `Der Schreiber trägt die letzte Schlacht in das Buch des Grolls ein. Ein Groll will getilgt werden.`,
     o: [
-      { n: 'Groll eintragen', d: () => 'Alle +1 Angriff in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'atk', 1), 'Mit Tinte und Blut: +1 Angriff.') },
+      { n: 'Groll eintragen', d: () => `Gegen das Volk des nächsten Gegners: ${ewD.big(evRegs(), 'atk', 3, 'alle Regimenter')}.`, go: () => (ew.big(evRegs(), 'atk', 3), 'Mit Tinte und Blut.') },
       { n: 'Wiedergutmachung fordern', d: () => '1 Silber und 1 Eisen.', go: () => `Der Groll ist bezahlt: ${evGain(1, 's')} und ${evGain(1, 'e')}.` }
     ]
   },
@@ -26720,8 +27412,8 @@ Object.assign(EVT, {
     why: () => 'Orks',
     t: () => 'Die Orks werden unruhig. Einer schreit, alle schreien. Es wird laut.',
     o: [
-      { n: 'Anheizen', d: () => 'Alle +1 Angriff, −1 Rüstung in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'atk', 1), evAll(evRegs(), 'arm', -1), 'WAAAGH! +1 Angriff, −1 Rüstung.') },
-      { n: 'Prügelei', d: () => 'Das stärkste Regiment +1 Mut (es hat gewonnen), ein anderes −10 % LP.', ok: X => evRegs().length > 1, go: () => { const L = evRegs().sort((a, b) => evVal(b) - evVal(a)); evAdd(L[0], 'ld', 1); evAdd(L[L.length - 1], 'hpP', -10); return `${U[L[0].t].n} haben die Prügelei gewonnen.`; } }
+      { n: 'Anheizen', d: () => 'Alle Regimenter +3 Angriff und fliehen nicht, aber −2 Rüstung.', go: () => (ew.big(evRegs(), 'atk', 3), ew.calm(evRegs()), ew.big(evRegs(), 'arm', -2), 'WAAAGH!') },
+      { n: 'Prügelei', d: () => 'Das stärkste Regiment hat gewonnen: es verbreitet Furcht. Das schwächste beginnt angeschlagen.', ok: X => evRegs().length > 1, go: () => { const L = evRegs().sort((a, b) => evVal(b) - evVal(a)); ew.fear([L[0]]); ew.wnd([L[L.length - 1]]); return `${U[L[0].t].n} haben die Prügelei gewonnen.`; } }
     ]
   },
   volk_he: {
@@ -26732,7 +27424,7 @@ Object.assign(EVT, {
     why: () => 'Hochelfen',
     t: () => 'Die Sterndeuter lesen in der klaren Nacht die Zeichen.',
     o: [
-      { n: 'Den Zeichen folgen', d: () => 'Alle +1 Initiative in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ini', 1), 'Die Sterne stehen günstig: +1 Initiative.') },
+      { n: 'Den Zeichen folgen', d: () => `Die Sterne zeigen einen verborgenen Ort. ${ewD.route('site')}.`, go: () => (ew.route('site'), 'Die Sterne stehen günstig.') },
       { n: 'Sternensplitter', d: () => 'Ein Licht-Stein.', go: () => `Vom Himmel gefallen: ${evGain(1, 'L')}.` }
     ]
   },
@@ -26744,7 +27436,7 @@ Object.assign(EVT, {
     why: () => 'Klinge der Wahl',
     t: () => 'Ein fremder Ritter steht am Lagertor. Er will die Klinge der Wahl – im ehrlichen Zweikampf.',
     o: [
-      { n: 'Annehmen', d: () => 'Halb und halb: alle +1 Mut – oder alle −1 Mut.', go: () => (pct(0.5) ? (evAll(evRegs(), 'ld', 1), 'Der Ritter kniet nieder: +1 Mut.') : (evAll(evRegs(), 'ld', -1), 'Der Ritter entkommt verwundet, die Klinge bleibt – aber die Truppe zweifelt: −1 Mut.')) },
+      { n: 'Annehmen', d: () => 'Halb und halb: der Ritter kniet nieder und kämpft einmal mit dir – oder er entkommt, und die Truppe zweifelt (deine zwei schwächsten Regimenter beginnen angeschlagen).', go: () => (pct(0.5) ? (ew.merc(evBasic(S.fac, 'reiter') || ewMercT('reiter')), 'Der Ritter kniet nieder.') : (ew.wnd(ewLow(evRegs(), 2)), 'Der Ritter entkommt verwundet, die Klinge bleibt – aber die Truppe zweifelt.')) },
       { n: 'Fortjagen', d: () => 'Nichts geschieht.', go: () => 'Der Ritter reitet fluchend davon.' }
     ]
   },
@@ -26756,7 +27448,7 @@ Object.assign(EVT, {
     t: () => 'Nachts stehen bleiche Gestalten um das Zelt, in dem die Krone liegt.',
     o: [
       { n: 'Tribut zollen', d: () => 'Gib 2 Knochen ab: die Krone wird um eine Güte besser.', ok: () => evStone('c').length >= 2, go: () => (evPay('c', 2), evGearUp('xCR'), 'Die Geister verneigen sich. Die Krone glimmt heller.') },
-      { n: 'Ignorieren', d: () => 'Alle Regimenter −1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', -1), 'Niemand schläft: −1 Mut.') }
+      { n: 'Ignorieren', d: () => `Niemand schläft: ${ewD.big(evRegs(), 'ini', -3, 'alle Regimenter')}.`, go: () => (ew.big(evRegs(), 'ini', -3), 'Niemand schläft.') }
     ]
   },
   horn: {
@@ -26766,7 +27458,7 @@ Object.assign(EVT, {
     why: () => 'Horn der Ahnen',
     t: () => 'Um Mitternacht tönt das Horn der Ahnen von selbst. Ferne Stimmen antworten.',
     o: [
-      { n: 'Lauschen', d: () => 'Alle Regimenter +1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 1), 'Die Ahnen ziehen mit: +1 Mut.') },
+      { n: 'Lauschen', d: () => ewD.calm(evRegs(), 'Alle Regimenter'), go: () => (ew.calm(evRegs()), 'Die Ahnen ziehen mit.') },
       { n: 'Antworten', d: () => 'Ein Geist-Stein.', go: () => `Am Morgen liegt im Gras: ${evGain(1, 'G')}.` }
     ]
   },
@@ -26778,7 +27470,7 @@ Object.assign(EVT, {
     prep: E => (E.u = (S.units.find(u => u.eq && u.eq.b && u.eq.b.r) || {}).uid),
     t: E => `Ein Priester will das Banner der ${evUN(E.u)} weihen.`,
     o: [
-      { n: 'Weihen lassen', d: () => 'Gib 1 Silber ab: das Regiment +2 Mut in der nächsten Schlacht.', ok: () => evStone('s').length > 0, go: E => (evPay('s'), evAdd(evU(E.u), 'ld', 2), 'Das Banner leuchtet: +2 Mut.') },
+      { n: 'Weihen lassen', d: E => `Gib 1 Silber ab: ${ewD.fear([evU(E.u)])}, und es flieht nicht.`, ok: () => evStone('s').length > 0, go: E => (evPay('s'), ew.fear([evU(E.u)]), ew.calm([evU(E.u)]), 'Das Banner leuchtet.') },
       { n: 'Danken', d: () => 'Nichts geschieht.', go: () => 'Der Priester segnet trotzdem.' }
     ]
   },
@@ -26791,7 +27483,7 @@ Object.assign(EVT, {
     t: E => `${RELI[E.r].n} summt in der Nacht. Es scheint mehr zu wollen.`,
     o: [
       { n: 'Nähren', d: () => 'Gib einen Element-Stein ab: das Artefakt wird um eine Güte besser.', ok: () => S.stash.some(s => s.type === 'st' && RES[s.k].el), go: E => { const i = S.stash.findIndex(s => s.type === 'st' && RES[s.k].el); S.stash.splice(i, 1); evGearUp(E.r); return `${RELI[E.r].n} ist gesättigt und stärker.`; } },
-      { n: 'Bannen', d: () => 'Alle +1 Mut (die Unruhe legt sich).', go: () => (evAll(evRegs(), 'ld', 1), 'Das Summen verstummt: +1 Mut.') }
+      { n: 'Bannen', d: () => `Die Unruhe legt sich. ${ewD.calm(ewTop(evRegs(), 3))}.`, go: () => (ew.calm(ewTop(evRegs(), 3)), 'Das Summen verstummt.') }
     ]
   },
   diebe: {
@@ -26801,7 +27493,7 @@ Object.assign(EVT, {
     why: () => 'Kostbarkeiten im Tross',
     t: () => 'Schatten huschen zwischen den Wagen. Jemand hat es auf eure Schätze abgesehen.',
     o: [
-      { n: 'Wachen verdoppeln', d: () => 'Alle Regimenter −1 Initiative in der nächsten Schlacht (übermüdet).', go: () => (evAll(evRegs(), 'ini', -1), 'Niemand kommt durch, aber alle sind müde: −1 Initiative.') },
+      { n: 'Wachen verdoppeln', d: () => `${ewD.big(evRegs(), 'ini', -2, 'Alle Regimenter')} (übermüdet).`, go: () => (ew.big(evRegs(), 'ini', -2), 'Niemand kommt durch, aber alle sind müde.') },
       {
         n: 'Falle stellen',
         d: () => 'Halb und halb: die Diebe lassen 2 Rohstoffe zurück – oder sie nehmen einen Gegenstand aus dem Lager mit.',
@@ -26829,7 +27521,7 @@ Object.assign(EVT, {
     t: () => 'Die Wagen ächzen. Die Ochsen bleiben stehen.',
     o: [
       { n: 'Ballast abwerfen', d: () => '3 Rohstoffe (die häufigsten) gegen einen Element-Stein.', go: () => (evPayAny(3), `Erleichtert – und ein Händler gibt dafür ${evGain(1, evElK())}.`) },
-      { n: 'Weiterschleppen', d: () => 'Alle Regimenter −1 Initiative in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ini', -1), 'Langsam und schwer: −1 Initiative.') }
+      { n: 'Weiterschleppen', d: () => ewD.big(evRegs(), 'ini', -3, 'Alle Regimenter'), go: () => (ew.big(evRegs(), 'ini', -3), 'Langsam und schwer.') }
     ]
   },
   leer: {
@@ -26839,8 +27531,8 @@ Object.assign(EVT, {
     why: () => 'Tross fast leer',
     t: () => 'Die Wagen sind leer. Der Quartiermeister sieht dich vorwurfsvoll an.',
     o: [
-      { n: 'Fouragieren', d: () => '2 Rohstoffe, alle −1 Initiative (der Umweg kostet Zeit).', go: () => (evAll(evRegs(), 'ini', -1), `Zusammengesucht: ${evGain(2)}. −1 Initiative.`) },
-      { n: 'Gürtel enger schnallen', d: () => 'Alle −5 % LP in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'hpP', -5), 'Hungrig in die Schlacht: −5 % LP.') }
+      { n: 'Fouragieren', d: () => `2 Rohstoffe; der Umweg führt durch die Nachbarschaft. ${ewD.route('four')}.`, go: () => (ew.route('four'), `Zusammengesucht: ${evGain(2)}.`) },
+      { n: 'Gürtel enger schnallen', d: () => ewD.wnd(evRegs(), 15, 'Alle Regimenter'), go: () => (ew.wnd(evRegs(), 15), 'Hungrig in die Schlacht.') }
     ]
   },
   funke: {
@@ -26852,7 +27544,7 @@ Object.assign(EVT, {
     prep: E => (E.u = evRegs().sort((a, b) => evVal(b) - evVal(a))[0].uid),
     t: () => 'Der Feuer-Stein glüht in der Nacht auf. Funken springen auf die Zeltplanen.',
     o: [
-      { n: 'Klingen härten', d: E => `Der Stein vergeht: ${evUN(E.u)} +1 Angriff in der nächsten Schlacht.`, go: E => (evPay('F'), evAdd(evU(E.u), 'atk', 1), 'Glühend gehärtet: +1 Angriff.') },
+      { n: 'Klingen härten', d: E => `Der Stein vergeht: ${evUN(E.u)} +4 Angriff in der nächsten Schlacht.`, go: E => (evPay('F'), ew.big([evU(E.u)], 'atk', 4), 'Glühend gehärtet.') },
       { n: 'In Wasser legen', d: () => 'Nichts geschieht.', go: () => 'Zischend erlischt das Glühen.' }
     ]
   },
@@ -26863,7 +27555,7 @@ Object.assign(EVT, {
     why: () => 'Wasser-Stein im Lager',
     t: () => 'Wo der Wasser-Stein liegt, sprudelt am Morgen eine klare Quelle.',
     o: [
-      { n: 'Trinken', d: () => 'Alle Regimenter +10 % LP in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'hpP', 10), 'Klares Wasser: +10 % LP.') },
+      { n: 'Trinken', d: () => ewD.big(evRegs(), 'hpP', 20, 'Alle Regimenter'), go: () => (ew.big(evRegs(), 'hpP', 20), 'Klares Wasser.') },
       { n: 'Den Stein nähren', d: () => 'Der Wasser-Stein wird um eine Güte besser.', go: () => `Gestärkt: ${evRaise('I')}.` }
     ]
   },
@@ -26874,8 +27566,8 @@ Object.assign(EVT, {
     why: () => 'Luft-Stein im Lager',
     t: () => 'Der Luft-Stein zieht den Wind an. Er bläst jetzt in Richtung Feind.',
     o: [
-      { n: 'Nutzen', d: () => 'Schützen und Geschütze +1 Angriff in der nächsten Schlacht.', go: () => (evAll([...evRole('schuetzen'), ...evRole('artillerie')], 'atk', 1), 'Rückenwind für die Pfeile: +1 Angriff.') },
-      { n: 'Segel setzen', d: () => 'Alle +1 Initiative.', go: () => (evAll(evRegs(), 'ini', 1), 'Mit dem Wind im Rücken: +1 Initiative.') }
+      { n: 'Nutzen', d: () => `Rückenwind: ${ewD.big([...evRole('schuetzen'), ...evRole('artillerie')], 'atk', 3, 'Schützen und Geschütze')}.`, go: () => (ew.big([...evRole('schuetzen'), ...evRole('artillerie')], 'atk', 3), 'Rückenwind für die Pfeile.') },
+      { n: 'Segel setzen', d: () => `Der Wind trägt euch weiter: ${ewD.route('four')}; und er bläst dem Feind ins Gesicht: ${ewD.wx('sturm')}.`, go: () => (ew.route('four'), ew.wx('sturm'), 'Mit dem Wind im Rücken.') }
     ]
   },
   erdbeben: {
@@ -26886,7 +27578,7 @@ Object.assign(EVT, {
     t: () => 'In der Nacht bebt die Erde unter dem Erd-Stein. Ein Spalt öffnet sich.',
     o: [
       { n: 'Hinabsteigen', d: () => '2 Stein und 1 Kristall.', go: () => `Aus der Tiefe: ${evGain(2, 't')} und ${evGain(1, 'k')}.` },
-      { n: 'Schanzen graben', d: () => 'Alle +1 Rüstung in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'arm', 1), 'Hinter Erdwällen: +1 Rüstung.') }
+      { n: 'Schanzen graben', d: () => `${ewD.terr('fort', 'me')} und ${ewD.terr('hill', 'me')}.`, go: () => (ew.terr('fort', 'me'), ew.terr('hill', 'me'), 'Hinter Erdwällen.') }
     ]
   },
   schatten: {
@@ -26897,7 +27589,7 @@ Object.assign(EVT, {
     ok: () => evFoe().length > 0,
     t: () => 'Um den dunklen Stein wird es nie ganz hell. Die Wachen sehen Gestalten.',
     o: [
-      { n: 'Schatten aussenden', d: () => 'Gegner −1 Mut in der nächsten Schlacht.', go: () => (evAll(evFoe(), 'ld', -1), 'Albträume im Feindlager: −1 Mut.') },
+      { n: 'Schatten aussenden', d: () => `Albträume im Feindlager: ${ewD.out(1)}.`, go: () => (ew.out(1), 'Im Feindlager wacht einer nicht mehr auf.') },
       { n: 'Fackeln entzünden', d: () => 'Gib 1 Holz ab: nichts geschieht.', ok: () => evStone('h').length > 0, go: () => (evPay('h'), 'Die Schatten weichen.') }
     ]
   },
@@ -26909,7 +27601,7 @@ Object.assign(EVT, {
     prep: (E, X) => (E.k = X.rareSt[0]),
     t: E => `Der ${RES[E.k].n}-Stein flüstert in einer Sprache, die niemand kennt. Wer ihn trägt, träumt schlecht.`,
     o: [
-      { n: 'Zuhören', d: E => `Der ${RES[E.k].n}-Stein wird um eine Güte besser; alle −1 Mut in der nächsten Schlacht.`, go: E => (evAll(evRegs(), 'ld', -1), `Der Stein erwacht: ${evRaise(E.k)}. −1 Mut.`) },
+      { n: 'Zuhören', d: E => `Der ${RES[E.k].n}-Stein wird um eine Güte besser; er flüstert auch dem Feind: ${ewD.wx('nebel')}.`, go: E => (ew.wx('nebel'), `Der Stein erwacht: ${evRaise(E.k)}.`) },
       { n: 'In Blei schlagen', d: () => 'Nichts geschieht.', go: () => 'Der Stein schweigt.' }
     ]
   },
@@ -26920,7 +27612,7 @@ Object.assign(EVT, {
     why: () => 'Kräuter im Lager',
     t: () => 'Der Feldscher könnte aus den Kräutern Tränke brauen.',
     o: [
-      { n: 'Brauen', d: () => '2 Kräuter: alle Regimenter +15 % LP in der nächsten Schlacht.', go: () => (evPay('u', 2), evAll(evRegs(), 'hpP', 15), 'Bitter, aber wirksam: +15 % LP.') },
+      { n: 'Brauen', d: () => `2 Kräuter: ${ewD.big(evRegs(), 'hpP', 30, 'alle Regimenter')}.`, go: () => (evPay('u', 2), ew.big(evRegs(), 'hpP', 30), 'Bitter, aber wirksam.') },
       { n: 'Aufheben', d: () => 'Nichts geschieht.', go: () => 'Die Kräuter bleiben im Beutel.' }
     ]
   },
@@ -26946,7 +27638,7 @@ Object.assign(EVT, {
     why: () => 'Arkan im Lager, Magier im Heer',
     t: () => 'Die Arkan-Steine summen im Takt der Zaubersprüche.',
     o: [
-      { n: 'Bündeln', d: () => '1 Arkan: Magier +1 Angriff und +10 % LP in der nächsten Schlacht.', go: () => (evPay('a'), evAll(evRole('magier'), 'atk', 1), evAll(evRole('magier'), 'hpP', 10), 'Gebündelte Kraft: +1 Angriff, +10 % LP.') },
+      { n: 'Bündeln', d: () => '1 Arkan: Magier +4 Angriff und +25 % LP in der nächsten Schlacht.', go: () => (evPay('a'), ew.big(evRole('magier'), 'atk', 4), ew.big(evRole('magier'), 'hpP', 25), 'Gebündelte Kraft.') },
       { n: 'Dämpfen', d: () => 'Nichts geschieht.', go: () => 'Das Summen verstummt.' }
     ]
   },
@@ -26968,7 +27660,7 @@ Object.assign(EVT, {
     why: () => 'Holz im Lager',
     t: () => 'Genug Holz für einen Wall aus angespitzten Pfählen.',
     o: [
-      { n: 'Bauen', d: () => '2 Holz: alle Regimenter +1 Rüstung in der nächsten Schlacht.', go: () => (evPay('h', 2), evAll(evRegs(), 'arm', 1), 'Hinter Pfählen: +1 Rüstung.') },
+      { n: 'Bauen', d: () => `2 Holz: ${ewD.terr('fort', 'me')}.`, go: () => (evPay('h', 2), ew.terr('fort', 'me'), 'Hinter Pfählen.') },
       { n: 'Lassen', d: () => 'Nichts geschieht.', go: () => 'Das Holz bleibt liegen.' }
     ]
   },
@@ -26992,7 +27684,7 @@ Object.assign(EVT, {
     ok: () => evFoe().length > 0,
     t: () => 'Ein Sappeur schlägt vor, mit dem Pulver eine Mine unter dem Feindlager zu legen.',
     o: [
-      { n: 'Mine legen', d: () => '2 Pulver: halb und halb Gegner −15 % LP – oder sie geht zu früh hoch (deine Regimenter −5 % LP).', go: () => (evPay('p', 2), pct(0.5) ? (evAll(evFoe(), 'hpP', -15), 'Ein Donnerschlag im Feindlager: −15 % LP.') : (evAll(evRegs(), 'hpP', -5), 'Zu früh gezündet: −5 % LP.')) },
+      { n: 'Mine legen', d: () => `2 Pulver: halb und halb beginnen alle Regimenter des Gegners angeschlagen (−30 % LP) – oder sie geht zu früh hoch (deine zwei schwächsten, −${EWQ.wnd} % LP).`, go: () => (evPay('p', 2), pct(0.5) ? (ew.wnd(evFoe(), 30), 'Ein Donnerschlag im Feindlager!') : (ew.wnd(ewLow(evRegs(), 2)), 'Zu früh gezündet!')) },
       { n: 'Sicher lagern', d: () => 'Nichts geschieht.', go: () => 'Das Pulver bleibt trocken.' }
     ]
   },
@@ -27098,7 +27790,8 @@ function nemAfter(r) {
     S.glNemMsg = `${S.nem.n} hat dich erneut geschlagen – dein Erzfeind wird stärker (Stufe ${S.nem.lv}).`;
   } else if (!S.nem) {
     const L = NEMN[S.opp.fac] || NEMN.or,
-      n = `${L[rnd(L.length)]} ${NEMB[rnd(NEMB.length)]}`;
+      /* der General des Heeres behält seinen Namen (33-foe-rede.js) */
+      n = S.opp.gn || `${L[rnd(L.length)]} ${NEMB[rnd(NEMB.length)]}`;
     S.nem = { ai: S.opp.n, fac: S.opp.fac, n, lv: 1 };
     S.glNemMsg = `${n}, Anführer von ${S.opp.n}, hat dich geschlagen. Er ist jetzt dein Erzfeind.`;
   }
@@ -27148,9 +27841,9 @@ Object.assign(EVT, {
     why: () => `Erzfeind ${nemName()}`,
     t: () => `Späher melden: ${S.nem.n} führt das Heer, das euch erwartet. Er hat geschworen, euch diesmal ganz zu vernichten.`,
     o: [
-      { n: 'Den Schwur erwidern', d: () => 'Alle Regimenter +1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 1), 'Ihr schwört zurück: +1 Mut.') },
-      { n: 'Kopfgeld aussetzen', d: () => '2 Silber: das Heer des Erzfeinds −1 Mut (Verräter in seinen Reihen).', ok: () => evStone('s').length >= 2, go: () => (evPay('s', 2), evAll(evFoe(), 'ld', -1), 'Das Gold wirkt: sein Heer −1 Mut.') },
-      { n: 'Seine Schwäche suchen', d: () => 'Alle Regimenter +1 Initiative.', go: () => (evAll(evRegs(), 'ini', 1), 'Ihr kennt seine Gewohnheiten: +1 Initiative.') }
+      { n: 'Den Schwur erwidern', d: () => ewD.calm(evRegs(), 'Alle Regimenter') + ', dazu +2 Angriff.', go: () => (ew.calm(evRegs()), ew.big(evRegs(), 'atk', 2), 'Ihr schwört zurück.') },
+      { n: 'Kopfgeld aussetzen', d: () => `2 Silber: Verräter in seinen Reihen – ${ewD.out(2)}.`, ok: () => evStone('s').length >= 2, go: () => (evPay('s', 2), ew.out(2), 'Das Gold wirkt.') },
+      { n: 'Seine Schwäche suchen', d: () => `Ihr kennt seine Gewohnheiten und wählt das Feld: ${ewD.terr('swamp', 'foe')}; ${ewD.terr('hill', 'me')}.`, go: () => (ew.terr('swamp', 'foe'), ew.terr('hill', 'me'), 'Ihr lockt ihn auf euer Gelände.') }
     ]
   }
 });
@@ -27209,16 +27902,36 @@ function tmapGain(n = 1) {
     S.hort = null;
     if (S.mp || S.phase !== 'route' || !S.ropts || !S.ropts.length || (S.tmap || 0) < TMQ.need) return;
     const h = hortIdx();
+    S.hortWay = null;
     if (h < 0 || (S.map && S.map.i === h)) return;
+    const free = S.ropts.map((_, j) => j).filter(j => !(S.rspec && S.rspec.i === S.ropts[j]));
+    /* Der Hort liegt im Aschenland. Ist er nicht in Reichweite (Landschaft kein Nachbar), weist die Karte den Weg:
+       ein Feld, das der Asche näher ist (Florens, 2.12.: keine Sprünge zwischen Landschaften) */
+    if (S.map && !bioOk(S.map.i, h)) {
+      const d0 = bioDist(bioOf(S.map.i), bioOf(h)),
+        closer = i => bioDist(bioOf(i), bioOf(h)) < d0 && bioOk(S.map.i, i);
+      let w = S.ropts.find(closer);
+      if (w == null && free.length) {
+        const L = MAPS.map((_, i) => i).filter(i => !MAPS[i].site && !!MAPS[i].big === !!MAPS[S.ropts[free[0]]].big && closer(i));
+        if (L.length) S.ropts[free[free.length - 1]] = w = L[rnd(L.length)];
+      }
+      if (w != null) S.hortWay = w;
+      return;
+    }
     if (!S.ropts.includes(h)) {
-      const free = S.ropts.map((_, j) => j).filter(j => !(S.rspec && S.rspec.i === S.ropts[j]));
       if (!free.length) return;
       S.ropts[free[free.length - 1]] = h;
     }
     S.hort = h;
   };
 }
-ROUTETAGS.push(i => (S.hort === i ? `<span class="hspec">🗺 <b>Schatzkarte:</b> Hier liegt der Drachenhort – gewinne die Schlacht und er gehört dir</span>` : ''));
+ROUTETAGS.push(i =>
+  S.hort === i
+    ? `<span class="hspec">🗺 <b>Schatzkarte:</b> Hier liegt der Drachenhort – gewinne die Schlacht und er gehört dir</span>`
+    : S.hortWay === i
+      ? `<span class="hspec">🗺 <b>Schatzkarte:</b> Der Weg zum Drachenhort führt hier entlang (${bioName(bioOf(i))})</span>`
+      : ''
+);
 hookOn('round', () => {
   if (!S || S.mp || !S.fac) return;
   S.hortOn = !!(S.map && S.map.i === hortIdx() && (S.tmap || 0) >= TMQ.need);
@@ -27276,7 +27989,7 @@ EVB.push((u, b) => {
 
 const trRules = ul =>
   ul([
-    `<b>Schatzkarte:</b> Nach einem Sieg findet ihr manchmal ein Teil (${Math.round(TMQ.win * 100)} %), dazu kommen Teile aus Ereignissen. Sind ${TMQ.need} Teile beisammen, liegt in der nächsten Kartenwahl der <b>Drachenhort</b>. Gewinnt ihr dort, gehört euch der Hort: zwei Gegenstände der Güte 5, ein seltener Stein und zwei edle Rohstoffe.`,
+    `<b>Schatzkarte:</b> Nach einem Sieg findet ihr manchmal ein Teil (${Math.round(TMQ.win * 100)} %), dazu kommen Teile aus Ereignissen. Sind ${TMQ.need} Teile beisammen, führt sie zum <b>Drachenhort</b> im Aschenland: Steht das Heer in der Wüste oder im Aschenland, liegt er in der nächsten Kartenwahl; sonst zeigt die Karte Feld für Feld den Weg dorthin. Gewinnt ihr dort, gehört euch der Hort: zwei Gegenstände der Güte 5, ein seltener Stein und zwei edle Rohstoffe.`,
     `<b>Artefakt-Sätze:</b> Trägt das Heer alle Stücke eines Satzes, wirkt ein Bonus auf alle eigenen Regimenter – ${Object.values(ASETS)
       .map(s => `<b>${s.n}</b> (${s.r.map(r => (RELI[r] ? RELI[r].n : r)).join(', ')}: ${s.d})`)
       .join('; ')}.`
@@ -27327,7 +28040,7 @@ Object.assign(EVT, {
     t: () => 'Der Fürst hat erfahren, wer seinen Boten ausgeraubt hat. Er schickt Söldner hinter euch her.',
     o: [
       { n: 'Wiedergutmachung', d: () => 'Gib 3 Rohstoffe ab.', ok: () => evRawN() >= 3, go: () => (evPayAny(3), evSetF('bote', 'fertig'), 'Der Fürst nimmt das Geld und lässt euch ziehen.') },
-      { n: 'Stellen', d: () => 'Alle Regimenter −10 % LP in der nächsten Schlacht (Scharmützel in der Nacht).', go: () => (evAll(evRegs(), 'hpP', -10), evSetF('bote', 'fertig'), 'Die Söldner sind vertrieben – nicht ohne Wunden: −10 % LP.') }
+      { n: 'Stellen', d: () => ewD.wnd(evRegs(), 20, 'Alle Regimenter') + ' (Scharmützel in der Nacht).', go: () => (ew.wnd(evRegs(), 20), evSetF('bote', 'fertig'), 'Die Söldner sind vertrieben – nicht ohne Wunden.') }
     ]
   },
   /* ── Die Karte im Stiefel (Schatzkarte) ── */
@@ -27338,7 +28051,7 @@ Object.assign(EVT, {
     t: () => 'Im Stiefel eines gefallenen Feindes steckt ein Stück Pergament: eine halbe Karte mit einem Drachen am Rand.',
     o: [
       { n: 'Behalten', d: () => 'Ein Teil der Schatzkarte.', go: () => (evSetF('karte', 'ja'), tmapGain(1)) },
-      { n: 'Verbrennen', d: () => 'Alle +1 Mut – die Truppe glaubt nicht an Drachen.', go: () => (evAll(evRegs(), 'ld', 1), 'Das Pergament brennt. +1 Mut.') }
+      { n: 'Verbrennen', d: () => `Die Truppe glaubt nicht an Drachen – ihr bleibt auf festem Grund: ${ewD.route('stay')}.`, go: () => (ew.route('stay'), 'Das Pergament brennt.') }
     ]
   },
   karte2: {
@@ -27350,7 +28063,7 @@ Object.assign(EVT, {
     t: () => 'Ein alter Kartograf erkennt das Pergament. Er weiß, wo das nächste Stück liegt – gegen Bezahlung.',
     o: [
       { n: 'Bezahlen', d: () => '3 Rohstoffe: ein Teil der Schatzkarte.', ok: () => evRawN() >= 3, go: () => (evPayAny(3), evSetF('karte', 'fertig'), tmapGain(1)) },
-      { n: 'Selbst entschlüsseln', d: () => 'Ein Teil der Schatzkarte, aber alle −1 Initiative (die Nacht über gerätselt).', go: () => (evAll(evRegs(), 'ini', -1), evSetF('karte', 'fertig'), tmapGain(1)) }
+      { n: 'Selbst entschlüsseln', d: () => `Ein Teil der Schatzkarte, aber die Nacht über gerätselt: ${ewD.big(evRegs(), 'ini', -3, 'alle Regimenter')}.`, go: () => (ew.big(evRegs(), 'ini', -3), evSetF('karte', 'fertig'), tmapGain(1)) }
     ]
   },
   /* ── Die fremde Krankheit ── */
@@ -27361,7 +28074,7 @@ Object.assign(EVT, {
     prep: E => (E.u = evPickU(evRegs()).uid),
     t: E => `Die ${evUN(E.u)} haben Flecken auf der Haut. Niemand kennt diese Krankheit.`,
     o: [
-      { n: 'Absondern', d: E => `${evUN(E.u)} −20 % LP in der nächsten Schlacht – aber die Krankheit bleibt bei ihnen.`, go: E => (evAdd(evU(E.u), 'hpP', -20), evSetF('krank', 'fertig'), 'Das Regiment lagert abseits. Die Flecken verblassen.') },
+      { n: 'Absondern', d: E => `${evUN(E.u)} beginnen angeschlagen (−40 % LP) – aber die Krankheit bleibt bei ihnen.`, go: E => (ew.wnd([evU(E.u)], 40), evSetF('krank', 'fertig'), 'Das Regiment lagert abseits. Die Flecken verblassen.') },
       { n: 'Nichts tun', d: () => 'Vielleicht geht es von allein vorbei …', go: () => (evSetF('krank', 'offen'), 'Ihr hofft das Beste.') }
     ]
   },
@@ -27374,7 +28087,7 @@ Object.assign(EVT, {
     t: () => 'Die Flecken sind überall. Das ganze Lager hustet.',
     o: [
       { n: 'Heilkräuter verteilen', d: () => 'Gib 2 Kräuter ab.', ok: () => evStone('u').length >= 2, go: () => (evPay('u', 2), evSetF('krank', 'fertig'), 'Die Seuche ist gebrochen.') },
-      { n: 'Durchstehen', d: () => 'Alle Regimenter −15 % LP in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'hpP', -15), evSetF('krank', 'fertig'), 'Geschwächt, aber am Leben: −15 % LP.') }
+      { n: 'Durchstehen', d: () => ewD.wnd(evRegs(), 25, 'Alle Regimenter'), go: () => (ew.wnd(evRegs(), 25), evSetF('krank', 'fertig'), 'Geschwächt, aber am Leben.') }
     ]
   },
   /* ── Der Wanderprediger ── */
@@ -27384,7 +28097,7 @@ Object.assign(EVT, {
     ok: () => !evF('pred'),
     t: () => 'Ein Prediger in Lumpen spricht am Feuer von einem heiligen Krieg. Die Männer hören gebannt zu.',
     o: [
-      { n: 'Zuhören lassen', d: () => 'Alle +1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 1), evSetF('pred', 'ja'), 'Seine Worte entflammen die Herzen: +1 Mut.') },
+      { n: 'Zuhören lassen', d: () => ewD.calm(evRegs(), 'Alle Regimenter'), go: () => (ew.calm(evRegs()), evSetF('pred', 'ja'), 'Seine Worte entflammen die Herzen.') },
       { n: 'Fortjagen', d: () => 'Nichts geschieht.', go: () => (evSetF('pred', 'nein'), 'Der Prediger zieht fluchend weiter.') }
     ]
   },
@@ -27396,7 +28109,7 @@ Object.assign(EVT, {
     why: () => 'Der Wanderprediger',
     t: () => 'Der Prediger ist zurück – mit hundert Pilgern. Sie wollen mit euch in die Schlacht ziehen.',
     o: [
-      { n: 'Mitnehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac))} in die Reserve, alle +1 Angriff, aber −10 % LP (Eiferer).`, ok: () => !!evBasic(S.fac), go: () => (evNewU(evBasic(S.fac)), evAll(evRegs(), 'atk', 1), evAll(evRegs(), 'hpP', -10), evSetF('pred', 'kreuz'), 'Die Pilger ziehen mit. +1 Angriff, −10 % LP.') },
+      { n: 'Mitnehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac))} in die Reserve; alle Regimenter +3 Angriff, beginnen aber angeschlagen (−15 % LP, Eiferer).`, ok: () => !!evBasic(S.fac), go: () => (evNewU(evBasic(S.fac)), ew.big(evRegs(), 'atk', 3), ew.wnd(evRegs(), 15), evSetF('pred', 'kreuz'), 'Die Eiferer schließen sich an.') },
       { n: 'Ablehnen', d: () => 'Nichts geschieht.', go: () => (evSetF('pred', 'fertig'), 'Die Pilger ziehen allein weiter.') }
     ]
   },
@@ -27409,7 +28122,7 @@ Object.assign(EVT, {
     t: () => 'Der Prediger ist in der Schlacht gefallen. Wo er lag, wächst ein leuchtender Stein aus der Erde.',
     o: [
       { n: 'Den Stein nehmen', d: () => 'Ein Licht-Stein der Güte 2.', go: () => (evSetF('pred', 'fertig'), `Geborgen: ${evGain(1, 'L', 2)}.`) },
-      { n: 'Ein Grabmal errichten', d: () => 'Alle +2 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 2), evSetF('pred', 'fertig'), 'Sein Grab ist ein Ort des Mutes: +2 Mut.') }
+      { n: 'Ein Grabmal errichten', d: () => `Sein Grab ist ein Ort des Mutes: ${ewD.calm(evRegs(), 'alle Regimenter')}; ${ewD.fear(ewTop(evRegs(), 1))}.`, go: () => (ew.calm(evRegs()), ew.fear(ewTop(evRegs(), 1)), evSetF('pred', 'fertig'), 'Am Grab schwören sie, nicht zu weichen.') }
     ]
   },
   /* ── Die Hexe im Wald ── */
@@ -27434,7 +28147,7 @@ Object.assign(EVT, {
     t: () => 'Die Hexe steht im Lager. „Zeit zu bezahlen.“',
     o: [
       { n: 'Bezahlen', d: () => 'Der edelste Rohstoff im Lager.', ok: () => evRawN() > 0, go: () => { const st = S.stash.filter(s => s.type === 'st' && !RES[s.k].el).sort((a, b) => stQ(b) - stQ(a))[0]; S.stash.splice(S.stash.indexOf(st), 1); evSetF('hexe', 'fertig'); return `Sie nimmt ${stName(st)} und verschwindet.`; } },
-      { n: 'Verweigern', d: () => 'Alle −1 Mut und −1 Initiative in der nächsten Schlacht (ein Fluch).', go: () => (evAll(evRegs(), 'ld', -1), evAll(evRegs(), 'ini', -1), evSetF('hexe', 'fertig'), 'Ihr Fluch liegt auf dem Heer: −1 Mut, −1 Initiative.') }
+      { n: 'Verweigern', d: () => `Ein Fluch: ${ewD.wx('nebel')}; alle Regimenter −3 Initiative.`, go: () => (ew.wx('nebel'), ew.big(evRegs(), 'ini', -3), evSetF('hexe', 'fertig'), 'Ihr Fluch liegt auf dem Heer.') }
     ]
   }
 });
@@ -27500,7 +28213,7 @@ hookOn('battle', r => {
     } else if (S.round >= Q.until) {
       Q.done = 'fail';
       S.qFail = (S.qFail || 0) + 1;
-      msg.push(`<b>Auftrag verfehlt (${giver}).</b> Die Enttäuschung drückt auf die Stimmung: alle −1 Mut in der nächsten Schlacht.`);
+      msg.push(`<b>Auftrag verfehlt (${giver}).</b> Die Enttäuschung lähmt das Heer: alle Regimenter −2 Angriff in der nächsten Schlacht.`);
     }
   }
   S.qMsg = msg.join(' ');
@@ -27509,7 +28222,7 @@ hookOn('battle', r => {
 hookOn('round', () => {
   if (!S || S.mp || !S.fac) return;
   if (S.qFail) {
-    evAll(evRegs(), 'ld', -S.qFail);
+    evAll(evRegs(), 'atk', -2 * S.qFail);
     S.qFail = 0;
   }
   const t = [S.qMsg, ...qActive().map(Q => `Auftrag von ${CHR[Q.c] ? CHR[Q.c].n : '?'}: ${qText(Q)} (noch ${qLeft(Q)} ${qLeft(Q) === 1 ? 'Schlacht' : 'Schlachten'}).`)]
@@ -27543,14 +28256,760 @@ Object.assign(EVT, {
     },
     t: E => `${CHR[E.q.c].n} tritt vor: „${qText(E.q)}“ Zeit: ${QQ.len} Schlachten. Als Lohn winken ein Stück Ruhm für sein Artefakt und ein seltener Stein.`,
     o: [
-      { n: 'Annehmen', d: () => 'Gelingt es: Belohnung. Verfehlt: alle −1 Mut in einer Schlacht.', go: E => ((S.quests = S.quests || []).push(E.q), `Der Auftrag gilt: ${qText(E.q)}`) },
+      { n: 'Annehmen', d: () => 'Gelingt es: Belohnung. Verfehlt: alle −2 Angriff in einer Schlacht.', go: E => ((S.quests = S.quests || []).push(E.q), `Der Auftrag gilt: ${qText(E.q)}`) },
       { n: 'Ablehnen', d: () => 'Nichts geschieht.', go: () => 'Ein andermal.' }
     ]
   }
 });
 const qRules = ul =>
   ul([
-    `<b>Heldenaufträge:</b> Ein benannter Held oder der General stellt manchmal eine Aufgabe – zwei Siege in Folge, ein Sieg mit kleinem Heer, gegen ein bestimmtes Volk, in einer bestimmten Landschaft oder mit seinem Regiment auf dem Feld. Ihr habt ${QQ.len} Schlachten Zeit (höchstens ${QQ.max} Aufträge zugleich). Gelingt es, wird sein Artefakt um eine Güte besser und ihr bekommt einen seltenen Stein; sonst sinkt die Stimmung (−1 Mut in einer Schlacht).`
+    `<b>Heldenaufträge:</b> Ein benannter Held oder der General stellt manchmal eine Aufgabe – zwei Siege in Folge, ein Sieg mit kleinem Heer, gegen ein bestimmtes Volk, in einer bestimmten Landschaft oder mit seinem Regiment auf dem Feld. Ihr habt ${QQ.len} Schlachten Zeit (höchstens ${QQ.max} Aufträge zugleich). Gelingt es, wird sein Artefakt um eine Güte besser und ihr bekommt einen seltenen Stein; sonst lähmt die Enttäuschung das Heer (−2 Angriff in einer Schlacht).`
+  ]);
+
+/* Autobattler · 20 neue besondere Orte – echte Entdeckungen (Florens, 2.12., 19:45–19:50: „Metagame: die besonderen
+   Karten kommen zu oft, dafür könnte es dann noch mehr geben. Es sollen wirklich Entdeckungen sein.“ Entschieden: 8 %,
+   20 neue Orte).
+   - Ein Feld der Kartenwahl ist nur noch zu HEROQ.spec = 8 % besonders (vorher 35 %). Ereignisse können einen Ort in die
+     nächste Kartenwahl holen (S.evRoute.site, 33-ev-wirkung.js).
+   - 25 Orte in allen Landschaften. Jeder neue Ort ist einmalig je Feldzug: Wer ihn gewinnt (du oder ein KI-Heer), hat
+     ihn – er taucht nicht wieder auf. Jeder hat eine eigene Karte (20-sites2.js), Stimmung (41-site-mood2.js), ein
+     eigenes Bild in der Mitte und eine eigene Belohnung: ein Artefakt mit Fähigkeit, ein vergessenes Regiment, edle
+     Steine, Teile der Schatzkarte oder gehärtete Ausrüstung.
+   - Neuer Ort: Eintrag in SITE2 (n Name, w was der Sieger bekommt, ar Artefakt ODER win(who) eigene Belohnung,
+     draw(g, X, Y, u, D) Bild in der Mitte), Karte in 20-sites2.js, Stimmung in 41-site-mood2.js. */
+
+HEROQ.spec = 0.08;
+const SITE2 = {
+  quelle: {
+    n: 'Quelle der Jugend',
+    w: 'der Kelch der Quelle für den Sieger',
+    ar: ['xQU', 'Kelch der Quelle', { hp: 12, arm: 1 }, { mend: 3 }, 'KL', '#9fe8d0', 'a'],
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 4 * u, 3 * u);
+      D.ell(X, Y, 4 * u, 3 * u), D.fill('#d8d4cc', '#7a766e', 0.3);
+      D.ell(X, Y, 3 * u, 2.2 * u), D.fill('#4fb0c8', '#2a6a7a', 0.2);
+      D.ell(X - 0.8 * u, Y - 0.6 * u, 1.2 * u, 0.6 * u), D.fill('rgba(255,255,255,0.35)');
+      D.circ(X, Y - 0.3 * u, 0.7 * u), D.fill('#f2c64c', '#7a5a14', 0.15);
+    }
+  },
+  feen: {
+    n: 'Der Feenring',
+    w: 'das Banner des Feenvolks für den Sieger',
+    ar: ['xFE', 'Banner des Feenvolks', { ini: 2, hp: 6 }, { dodge: 0.2 }, 'GE', '#d9a8ff', 'b'],
+    draw: (g, X, Y, u, D) => {
+      for (let i = 0; i < 11; i++) {
+        const a = (i / 11) * Math.PI * 2,
+          x = X + Math.cos(a) * 3.6 * u,
+          y = Y + Math.sin(a) * 2.8 * u;
+        D.ell(x + 0.3 * u, y + 0.3 * u, 0.7 * u, 0.5 * u), D.fill('rgba(0,0,0,0.3)');
+        D.circ(x, y, 0.65 * u), D.fill(i % 3 ? '#e8e0f0' : '#c0504a', '#5a4a5a', 0.12);
+        D.circ(x - 0.2 * u, y - 0.2 * u, 0.15 * u), D.fill('#ffffff');
+      }
+      D.circ(X, Y, 0.9 * u), D.fill('#e8c8ff', '#7a5a9a', 0.12);
+    }
+  },
+  koenig: {
+    n: 'Der Königsstein',
+    w: 'der Mantel der alten Könige für den Sieger',
+    ar: ['xKO', 'Mantel der alten Könige', { arm: 2, hp: 10 }, { holy: 1 }, 'GE', '#f2c64c', 'a'],
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3.4 * u, 2.4 * u);
+      D.rect(X - 3 * u, Y - 2 * u, 6 * u, 4 * u), D.fill('#9a958a', '#4e4a43', 0.3);
+      D.rect(X - 2.2 * u, Y - 1.3 * u, 4.4 * u, 2.6 * u), D.fill('#b5b0a4');
+      D.ell(X - 0.8 * u, Y, 0.6 * u, 1 * u), D.fill('#7a766e');
+      D.ell(X + 0.8 * u, Y, 0.6 * u, 1 * u), D.fill('#7a766e');
+      D.poly([[X - 1.4, Y - 2.6], [X - 1.4, Y - 3.8], [X - 0.7, Y - 3.2], [X, Y - 4.2], [X + 0.7, Y - 3.2], [X + 1.4, Y - 3.8], [X + 1.4, Y - 2.6]], u, X, Y), D.fill('#f2c64c', '#7a5a14', 0.15);
+    }
+  },
+  kaserne: {
+    n: 'Die verlassene Kaserne',
+    w: 'ein vergessenes Regiment schließt sich dem Sieger an',
+    win: who => {
+      const f = who === 'me' ? S.fac : who.fac,
+        R = Object.keys(U).filter(t => U[t].fac === f && U[t].rare && U[t].hp && !U[t].king),
+        t = R.length ? R[rnd(R.length)] : site2Best(f);
+      if (!t) return null;
+      if (who === 'me') S.units.push(mk(t));
+      else who.units.push(mk(t, ''));
+      return { gen: 1, kick: 'Eine Entdeckung', h: SITE2.kaserne.n, ic: unitIcon(t), t3: U[t].n, note: `${U[t].rare ? 'Seltene Einheit – ' : ''}${roleName(t)}. Steht in deiner Reserve.` };
+    },
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 4 * u, 3 * u);
+      D.rect(X - 3.6 * u, Y - 2.4 * u, 7.2 * u, 4.8 * u), D.fill('#6a645a', '#3a362f', 0.35);
+      D.rect(X - 2.8 * u, Y - 1.6 * u, 5.6 * u, 3.2 * u), D.fill('#3a3631');
+      D.rect(X - 0.6 * u, Y - 0.6 * u, 1.2 * u, 1.2 * u), D.fill('#1a1816');
+      D.rect(X + 2.4 * u, Y - 5 * u, 0.3 * u, 4 * u), D.fill('#5a3a1e');
+      D.poly([[X + 2.7, Y - 4.9], [X + 4.6, Y - 4.4], [X + 2.7, Y - 3.7]], u, X, Y), D.fill('#7a2a2a', '#3a1010', 0.12);
+    }
+  },
+  klingen: {
+    n: 'Feld der tausend Klingen',
+    w: 'zwei Waffen der Güte 5 für den Sieger',
+    win: who => {
+      const L = [evRel('w'), evRel('w')].filter(Boolean);
+      if (!L.length) return null;
+      if (who === 'me') L.forEach(r => S.stash.push({ type: 'rel', r, q: 5 }));
+      else who.stash.push({ type: 'st', k: RK[rnd(RK.length)], q: 4 });
+      return { gen: 1, kick: 'Glückwunsch', h: SITE2.klingen.n, items: L.map(r => ({ type: 'rel', r, q: 5 })), t3: L.map(r => RELI[r].n).join(', '), note: 'Waffen der Güte 5 – liegen im Lager, anlegen im Reiter „Ausrüsten“.' };
+    },
+    draw: (g, X, Y, u, D) => {
+      for (let i = 0; i < 9; i++) {
+        const a = -0.8 + (i / 8) * 1.6,
+          x = X + (i - 4) * 0.8 * u,
+          y = Y + ((i * 7) % 3) * 0.6 * u;
+        g.save();
+        g.translate(x, y);
+        g.rotate(a * 0.4);
+        D.rect(-0.18 * u, -3 * u, 0.36 * u, 3 * u), D.fill('#c8ced6', '#4e5660', 0.1);
+        D.rect(-0.8 * u, -0.4 * u, 1.6 * u, 0.35 * u), D.fill('#8a6a3a');
+        g.restore();
+      }
+    }
+  },
+  hexe: {
+    n: 'Die Hütte der Kräuterhexe',
+    w: 'drei edle Rohstoffe (Güte 5) und ein seltener Stein für den Sieger',
+    win: who => {
+      const L = [0, 1, 2].map(() => ({ type: 'st', k: ['u', 'a', 'k'][rnd(3)], q: 5 })),
+        r = { type: 'st', k: ESR[rnd(ESR.length)], q: 2 };
+      (who === 'me' ? S.stash : who.stash).push(...L, r);
+      return { gen: 1, kick: 'Glückwunsch', h: SITE2.hexe.n, items: [...L, r], t3: [...L, r].map(stName).join(', '), note: 'Alles liegt im Lager.' };
+    },
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3 * u, 2.4 * u);
+      D.circ(X, Y, 2.4 * u), D.fill('#2a2622', '#111', 0.3);
+      D.circ(X, Y, 1.8 * u), D.fill('#5ab04a');
+      D.circ(X - 0.5 * u, Y - 0.4 * u, 0.4 * u), D.fill('#a8f08a');
+      D.circ(X + 0.6 * u, Y + 0.3 * u, 0.3 * u), D.fill('#a8f08a');
+      [[-2.6, 1.6], [2.6, 1.6], [0, -2.6]].forEach(([dx, dy]) => (D.circ(X + dx * u, Y + dy * u, 0.5 * u), D.fill('#ff8a2f')));
+    }
+  },
+  jagd: {
+    n: 'Halle der Wilden Jagd',
+    w: 'das Horn der Wilden Jagd für den Sieger',
+    ar: ['xJA', 'Horn der Wilden Jagd', { ini: 2, atk: 2 }, { hunt: 3 }, 'GE', '#c48a52', 'b'],
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3.6 * u, 2.4 * u);
+      D.rect(X - 3.4 * u, Y - 2 * u, 6.8 * u, 4 * u), D.fill('#3a2a1e', '#1a120a', 0.3);
+      for (let i = -1; i <= 1; i += 2) {
+        g.strokeStyle = '#e8dcc0';
+        g.lineWidth = 0.3 * u;
+        g.beginPath();
+        g.moveTo(X, Y - 0.6 * u);
+        g.quadraticCurveTo(X + i * 2.6 * u, Y - 1.2 * u, X + i * 3 * u, Y - 3.6 * u);
+        g.moveTo(X + i * 1.6 * u, Y - 1 * u);
+        g.lineTo(X + i * 2 * u, Y - 2.6 * u);
+        g.stroke();
+      }
+      D.circ(X, Y - 0.4 * u, 0.8 * u), D.fill('#c48a52', '#5a3a1e', 0.15);
+    }
+  },
+  kloster: {
+    n: 'Das Kloster der Schreiber',
+    w: 'zwei Teile der Schatzkarte für den Sieger',
+    win: who => {
+      if (who !== 'me') {
+        who.stash.push({ type: 'st', k: 'a', q: 4 });
+        return {};
+      }
+      const t = tmapGain(2);
+      return { gen: 1, kick: 'Glückwunsch', h: SITE2.kloster.n, ic: '🗺', t3: 'Zwei Teile der Schatzkarte', note: t };
+    },
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3 * u, 2.4 * u);
+      D.rect(X - 2.4 * u, Y - 1.6 * u, 4.8 * u, 3.2 * u), D.fill('#6b4a2a', '#3a220f', 0.25);
+      D.rect(X - 2 * u, Y - 1.3 * u, 1.9 * u, 2.6 * u), D.fill('#efe4c4', '#8a7a5a', 0.1);
+      D.rect(X + 0.1 * u, Y - 1.3 * u, 1.9 * u, 2.6 * u), D.fill('#efe4c4', '#8a7a5a', 0.1);
+      g.strokeStyle = '#7a2a2a';
+      g.lineWidth = 0.12 * u;
+      g.beginPath();
+      g.moveTo(X + 0.4 * u, Y - 0.8 * u);
+      g.lineTo(X + 1.2 * u, Y);
+      g.lineTo(X + 0.6 * u, Y + 0.8 * u);
+      g.stroke();
+      D.circ(X + 1.2 * u, Y, 0.2 * u), D.fill('#c8323a');
+    }
+  },
+  laterne: {
+    n: 'Die Moorlaterne',
+    w: 'die Moorlaterne für den Sieger',
+    ar: ['xLA', 'Moorlaterne', { hp: 6, ini: 1 }, { shade: 1 }, 'MA', '#b8f080', 'a'],
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 1.6 * u, 1.2 * u);
+      D.rect(X - 0.15 * u, Y - 4 * u, 0.3 * u, 4.2 * u), D.fill('#3a2a1e');
+      D.rect(X - 0.9 * u, Y - 3.8 * u, 1.8 * u, 0.25 * u), D.fill('#3a2a1e');
+      D.circ(X + 0.8 * u, Y - 2.8 * u, 0.8 * u), D.fill('#d8ff9a', '#4a6a2a', 0.15);
+      D.circ(X + 0.8 * u, Y - 2.8 * u, 0.35 * u), D.fill('#ffffff');
+    }
+  },
+  galgen: {
+    n: 'Der Galgenhügel',
+    w: 'das Henkersbeil für den Sieger',
+    ar: ['xGA', 'Henkersbeil', { atk: 4 }, { dread: 1 }, 'LI', '#8a8f98', 'w'],
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3 * u, 1.6 * u);
+      D.rect(X - 2.6 * u, Y - 0.2 * u, 0.5 * u, 1.4 * u), D.fill('#3a2a1e');
+      D.rect(X - 2.6 * u, Y - 5 * u, 0.5 * u, 5 * u), D.fill('#4a3424', '#1a120a', 0.12);
+      D.rect(X - 2.6 * u, Y - 5 * u, 4.4 * u, 0.5 * u), D.fill('#4a3424', '#1a120a', 0.12);
+      g.strokeStyle = '#a89a70';
+      g.lineWidth = 0.15 * u;
+      g.beginPath();
+      g.moveTo(X + 1.4 * u, Y - 4.5 * u);
+      g.lineTo(X + 1.4 * u, Y - 2.6 * u);
+      g.arc(X + 1.4 * u, Y - 2.1 * u, 0.5 * u, -Math.PI / 2, Math.PI * 1.5);
+      g.stroke();
+      D.poly([[X + 0.2, Y + 0.6], [X + 1.6, Y - 0.6], [X + 2.2, Y + 0.4], [X + 1.2, Y + 1.2]], u, X, Y), D.fill('#c8ced6', '#4e5660', 0.12);
+    }
+  },
+  eisthron: {
+    n: 'Der Eisthron',
+    w: 'die Eiskrone für den Sieger',
+    ar: ['xEI', 'Eiskrone', { arm: 3, hp: 8 }, { freeze: 1 }, 'GE', '#9fd8ff', 'a'],
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3 * u, 2.4 * u);
+      D.poly([[X - 2.6, Y + 1.8], [X - 2.6, Y - 1.4], [X - 1.6, Y - 3.6], [X - 0.6, Y - 1.8], [X, Y - 4.4], [X + 0.6, Y - 1.8], [X + 1.6, Y - 3.6], [X + 2.6, Y - 1.4], [X + 2.6, Y + 1.8]], u, X, Y), D.fill('#bfe6ff', '#4a7a9a', 0.2);
+      D.rect(X - 1.6 * u, Y - 0.6 * u, 3.2 * u, 2 * u), D.fill('#8ac8f0');
+      D.poly([[X - 0.9, Y - 0.2], [X - 0.9, Y - 1.1], [X - 0.45, Y - 0.6], [X, Y - 1.3], [X + 0.45, Y - 0.6], [X + 0.9, Y - 1.1], [X + 0.9, Y - 0.2]], u, X, Y), D.fill('#e8f6ff', '#4a7a9a', 0.1);
+    }
+  },
+  mammut: {
+    n: 'Der Mammutfriedhof',
+    w: 'die Stoßzahn-Standarte für den Sieger',
+    ar: ['xMA', 'Stoßzahn-Standarte', { hp: 10, arm: 1 }, { steady: 1, fear: 1 }, 'GE', '#efe4c4', 'b'],
+    draw: (g, X, Y, u, D) => {
+      D.ell(X, Y + 0.4 * u, 3 * u, 1.6 * u), D.fill('#c8c2b8', '#7a746a', 0.2);
+      g.strokeStyle = '#f2ead8';
+      g.lineWidth = 0.6 * u;
+      g.lineCap = 'round';
+      for (const i of [-1, 1]) {
+        g.beginPath();
+        g.moveTo(X + i * 1.2 * u, Y);
+        g.quadraticCurveTo(X + i * 4 * u, Y - 0.6 * u, X + i * 2.6 * u, Y - 4 * u);
+        g.stroke();
+      }
+      g.lineCap = 'butt';
+    }
+  },
+  eisheer: {
+    n: 'Die gefrorene Armee',
+    w: 'ein erfahrenes Regiment taut auf und folgt dem Sieger',
+    win: who => {
+      const f = who === 'me' ? S.fac : who.fac,
+        t = site2Best(f);
+      if (!t) return null;
+      const x = who === 'me' ? mk(t) : mk(t, '');
+      if (x.s != null) x.s = Math.max(x.s || 1, 2);
+      (who === 'me' ? S.units : who.units).push(x);
+      return { gen: 1, kick: 'Eine Entdeckung', h: SITE2.eisheer.n, ic: unitIcon(t), t3: `${U[t].n} ★★`, note: `${roleName(t)}, zwei Sterne. Steht in deiner Reserve.` };
+    },
+    draw: (g, X, Y, u, D) => {
+      D.ell(X, Y, 4 * u, 2.6 * u), D.fill('rgba(190,230,255,0.85)', '#6a9ab8', 0.25);
+      for (let i = 0; i < 12; i++) {
+        const x = X + ((i % 4) - 1.5) * 1.5 * u,
+          y = Y + (Math.floor(i / 4) - 1) * 1.2 * u;
+        D.circ(x, y, 0.45 * u), D.fill('#5a6a7a', '#2a3a4a', 0.1);
+        D.rect(x - 0.08 * u, y - 1.4 * u, 0.16 * u, 1.3 * u), D.fill('#8a9aa8');
+      }
+      D.ell(X - 1.6 * u, Y - 1 * u, 1.6 * u, 0.6 * u), D.fill('rgba(255,255,255,0.35)');
+    }
+  },
+  kurgan: {
+    n: 'Der Kurgan des Khans',
+    w: 'der Bogen des Khans für den Sieger',
+    ar: ['xKU', 'Bogen des Khans', { atk: 3, ini: 2 }, { haste: 0.25 }, 'LI', '#d8a060', 'w'],
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 4 * u, 3 * u);
+      D.ell(X, Y, 3.8 * u, 2.9 * u), D.fill('#8a9a5a', '#4a5a2a', 0.25);
+      D.ell(X - 1 * u, Y - 0.8 * u, 2 * u, 1.2 * u), D.fill('rgba(255,255,220,0.18)');
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + 0.3,
+          x = X + Math.cos(a) * 4.6 * u,
+          y = Y + Math.sin(a) * 3.6 * u;
+        D.rect(x - 0.1 * u, y - 1.6 * u, 0.2 * u, 1.6 * u), D.fill('#5a3a1e');
+        D.ell(x, y - 1.8 * u, 0.4 * u, 0.6 * u), D.fill('#efe4c4', '#6b5a32', 0.08);
+      }
+    }
+  },
+  pferde: {
+    n: 'Die Tränke der Wildpferde',
+    w: 'Reiterei und zwei Pferde für den Sieger',
+    win: who => {
+      const f = who === 'me' ? S.fac : who.fac,
+        t = evBasic(f, 'reiter') || evBasic(f, 'leicht');
+      const P = [0, 1].map(() => ({ type: 'st', k: 'o', q: 3 }));
+      (who === 'me' ? S.stash : who.stash).push(...P);
+      if (t) (who === 'me' ? S.units : who.units).push(who === 'me' ? mk(t) : mk(t, ''));
+      return { gen: 1, kick: 'Glückwunsch', h: SITE2.pferde.n, ic: t ? unitIcon(t) : '', items: P, t3: `${t ? U[t].n + ' und ' : ''}2 Pferde (Güte 3)`, note: 'Die Reiter stehen in deiner Reserve, die Pferde im Lager.' };
+    },
+    draw: (g, X, Y, u, D) => {
+      D.ell(X, Y, 3 * u, 2 * u), D.fill('#4a90b0', '#2a5a70', 0.2);
+      [[-3.2, -1.6, 0.4], [3, -1.2, -0.3], [-2.6, 2.2, -0.2], [2.8, 2, 0.5]].forEach(([dx, dy, r]) => {
+        g.save();
+        g.translate(X + dx * u, Y + dy * u);
+        g.rotate(r);
+        D.ell(0, 0, 1.2 * u, 0.5 * u), D.fill('#7a5232', '#3a220f', 0.1);
+        D.ell(1.2 * u, -0.2 * u, 0.5 * u, 0.3 * u), D.fill('#7a5232');
+        g.restore();
+      });
+    }
+  },
+  tempel: {
+    n: 'Der versunkene Tempel',
+    w: 'der goldene Skarabäus für den Sieger',
+    ar: ['xTE', 'Goldener Skarabäus', { hp: 8, ini: 1 }, { rebirth: 1 }, 'MA', '#ffd75a', 'a'],
+    draw: (g, X, Y, u, D) => {
+      D.ell(X, Y, 1.6 * u, 2 * u), D.fill('#e0b040', '#7a5a14', 0.2);
+      D.ell(X, Y - 2.2 * u, 0.8 * u, 0.6 * u), D.fill('#c89a30', '#7a5a14', 0.15);
+      g.strokeStyle = '#7a5a14';
+      g.lineWidth = 0.12 * u;
+      g.beginPath();
+      g.moveTo(X, Y - 2 * u);
+      g.lineTo(X, Y + 2 * u);
+      g.stroke();
+      [-1, 1].forEach(i => (D.ell(X + i * 2 * u, Y - 0.6 * u, 1.2 * u, 0.4 * u), D.fill('rgba(255,230,140,0.6)')));
+    }
+  },
+  koenigin: {
+    n: 'Das Grab der Sandkönigin',
+    w: 'das Stundenglas der Sandkönigin für den Sieger',
+    ar: ['xSQ', 'Stundenglas der Sandkönigin', { ini: 3, hp: 6 }, { rewind: 3 }, 'MA', '#f0d090', 'a'],
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3 * u, 2.2 * u);
+      D.rect(X - 2.6 * u, Y - 1.8 * u, 5.2 * u, 3.6 * u), D.fill('#c8a870', '#6a5230', 0.3);
+      D.rect(X - 0.8 * u, Y - 1.4 * u, 1.6 * u, 0.3 * u), D.fill('#7a5a14');
+      D.rect(X - 0.8 * u, Y + 1.1 * u, 1.6 * u, 0.3 * u), D.fill('#7a5a14');
+      D.poly([[X - 0.6, Y - 1.1], [X + 0.6, Y - 1.1], [X, Y], [X + 0.6, Y + 1.1], [X - 0.6, Y + 1.1], [X, Y]], u, X, Y), D.fill('rgba(220,240,255,0.8)', '#6a8aa0', 0.08);
+      D.poly([[X - 0.35, Y + 1.05], [X + 0.35, Y + 1.05], [X, Y + 0.5]], u, X, Y), D.fill('#f0d090');
+    }
+  },
+  glas: {
+    n: 'Das Glasmeer',
+    w: 'zwei seltene Steine (Güte 3) und edler Kristall für den Sieger',
+    win: who => {
+      const L = [0, 1].map(() => ({ type: 'st', k: ESR[rnd(ESR.length)], q: 3 })),
+        k = { type: 'st', k: 'k', q: 6 };
+      (who === 'me' ? S.stash : who.stash).push(...L, k);
+      if (who === 'me') L.forEach(s => (S.col[s.k] = (S.col[s.k] || 0) + 1));
+      return { gen: 1, kick: 'Glückwunsch', h: SITE2.glas.n, items: [...L, k], t3: [...L, k].map(stName).join(', '), note: 'Alles liegt im Lager.' };
+    },
+    draw: (g, X, Y, u, D) => {
+      [[-1.6, -0.8, '#a8e0ff'], [1.2, -1.4, '#d0f0ff'], [0.4, 1, '#88c8f0'], [-1, 1.6, '#c0e8ff'], [2, 0.8, '#e0f8ff']].forEach(([dx, dy, c]) => {
+        D.poly([[X + dx * u, Y + (dy - 1.4) * u], [X + (dx + 0.9) * u, Y + dy * u], [X + dx * u, Y + (dy + 0.8) * u], [X + (dx - 0.9) * u, Y + dy * u]], 1, 0, 0);
+        D.fill(c, '#ffffff', 0.1);
+      });
+    }
+  },
+  schmiede: {
+    n: 'Die Schmiede des Feuerriesen',
+    w: 'alle angelegten Waffen und Rüstungen des Siegers werden um eine Güte besser',
+    win: who => {
+      if (who !== 'me') {
+        who.stash.push({ type: 'st', k: 'e', q: 5 });
+        return {};
+      }
+      let n = 0;
+      S.units.forEach(x =>
+        Object.entries(x.eq || {}).forEach(([sl, e]) => {
+          if (e && e.r && ['w', 'r'].includes(sl) && (e.q || 2) < 6) (e.q = (e.q || 2) + 1), n++;
+        })
+      );
+      let extra = '';
+      if (!n) {
+        const r = evRel('w');
+        if (r) S.stash.push({ type: 'rel', r, q: 4 }), (extra = `Ohne angelegte Waffen schmiedet der Riese dir eine: ${RELI[r].n} (Güte 4).`);
+      }
+      return { gen: 1, kick: 'Glückwunsch', h: SITE2.schmiede.n, ic: '⚒', t3: n ? `${n} Waffen und Rüstungen gehärtet` : 'Eine neue Klinge', note: n ? 'Jede angelegte Waffe und Rüstung ist eine Güte besser (höchstens 6).' : extra };
+    },
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3.6 * u, 2.4 * u);
+      D.poly([[X - 3, Y - 1], [X + 3, Y - 1], [X + 2, Y + 0.4], [X + 1, Y + 0.4], [X + 1.4, Y + 1.8], [X - 1.4, Y + 1.8], [X - 1, Y + 0.4], [X - 2, Y + 0.4]], u, X, Y), D.fill('#3a3a40', '#121216', 0.25);
+      D.rect(X - 2.4 * u, Y - 1.4 * u, 4.8 * u, 0.5 * u), D.fill('#5a5a62');
+      D.circ(X + 3.4 * u, Y + 1.6 * u, 1.2 * u), D.fill('#ff6a1a');
+      D.circ(X + 3.4 * u, Y + 1.6 * u, 0.6 * u), D.fill('#ffe07a');
+    }
+  },
+  obsidian: {
+    n: 'Der Obsidianaltar',
+    w: 'die Obsidianklinge für den Sieger',
+    ar: ['xOB', 'Obsidianklinge', { atk: 5 }, { pierceM: 1 }, 'LI', '#3a3040', 'w'],
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3.4 * u, 2.4 * u);
+      D.rect(X - 3 * u, Y - 2 * u, 6 * u, 4 * u), D.fill('#1a1620', '#000', 0.3);
+      D.rect(X - 2.6 * u, Y - 1.6 * u, 2 * u, 1.2 * u), D.fill('rgba(160,120,220,0.25)');
+      g.save();
+      g.translate(X, Y);
+      g.rotate(0.5);
+      D.poly([[-0.3, 1.6], [0, -2.6], [0.3, 1.6]], u, 0, 0), D.fill('#2a2030', '#b48cff', 0.12);
+      D.rect(-1 * u, 1.4 * u, 2 * u, 0.4 * u), D.fill('#8a6ab8');
+      g.restore();
+    }
+  }
+};
+/* einfachste starke Einheit eines Volks: die wertvollste gewöhnliche (nicht selten, kein General) */
+const site2Best = f =>
+  Object.keys(U)
+    .filter(t => U[t].fac === f && U[t].hp && !U[t].rare && !U[t].king && !U[t].cre && !U[t].free)
+    .sort((a, b) => (U[b].val || 0) - (U[a].val || 0))[0] || '',
+  unitIcon = t => (typeof tokSVG === 'function' ? `<span class="ti">${tokSVG(t, 0, 1)}</span>` : ''),
+  roleName = t => (RL[roleKey(t)] ? RL[roleKey(t)].n : 'Regiment');
+
+/* anmelden: Orte in HSITE (dort liest 33-heroes Name und Teaser), Artefakte wie die der ersten Orte */
+for (const k in SITE2) {
+  const T = SITE2[k];
+  HSITE[k] = { n: T.n, w: T.w, ar: T.ar, s2: 1 };
+  if (T.ar) {
+    const [id, n, st, tr, ic, c, sl] = T.ar;
+    RELI[id] = { n, ic, c, sl: sl || 'a', leg: 1, tr: tr || {}, d: '' };
+    RS[id] = st;
+  }
+}
+/* einmalig je Feldzug: gewonnene Orte (auch von KI-Heeren) kommen nicht wieder; die Artefakt-Orte prüft 33-heroes
+   schon selbst (heroFound) */
+{
+  const sk0 = heroSpecKinds;
+  heroSpecKinds = function () {
+    return sk0().filter(k => !(SITE2[k] && SITE2[k].win && heroFound().includes('site:' + k)));
+  };
+}
+/* Belohnung: eigene (win) oder wie gehabt (Artefakt) */
+{
+  const sw0 = heroSiteWin;
+  heroSiteWin = function (k, who) {
+    const T = SITE2[k];
+    if (!T || !T.win) return sw0(k, who);
+    if (!heroFound().includes('site:' + k)) heroFound().push('site:' + k);
+    const r = T.win(who);
+    if (r && r.gen) return Object.assign(r, { src: 'site', site: k });
+    /* KI-Heer gewonnen: nur die Meldung „hat den Fund gewonnen“; leer (nichts mehr zu holen): kurzes Fenster */
+    return who === 'me' ? { gen: 1, src: 'site', site: k, kick: 'Ein leerer Ort', h: T.n, t3: 'Jemand war schneller.', note: 'Hier ist nichts mehr zu holen.' } : { src: 'site', site: k };
+  };
+}
+/* Glückwunsch-Fenster für die eigenen Belohnungen */
+{
+  const hm0 = heroModal;
+  heroModal = function () {
+    const N = S.heroNew;
+    if (!N || !N.gen) return hm0();
+    const it = (N.items || []).map(x => itemSVG(x)).join(''),
+      ic = N.ic && N.ic.length < 3 ? `<span class="s2ic">${N.ic}</span>` : N.ic || '';
+    return `<div class="smin rwin hwin"><div class="rsp" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i></div><p class="rkick">✦ ${N.kick} ✦</p><h2>${N.h}</h2><div class="rtok">${ic}${it}</div><h3>${N.t3}</h3><p class="note">${N.note}</p><button class="btn pri rok" data-a="heroOk">Ins Lager!</button></div>`;
+  };
+}
+/* Bild in der Mitte des Feldes */
+const site2D = (g, u) => {
+  const D = {
+    sh: (x, y, rx, ry) => {
+      g.fillStyle = 'rgba(0,0,0,0.35)';
+      g.beginPath();
+      g.ellipse(x + 0.6 * u, y + 0.7 * u, rx, ry, 0, 0, 7);
+      g.fill();
+    },
+    ell: (x, y, rx, ry, r = 0) => (g.beginPath(), g.ellipse(x, y, rx, ry, r, 0, 7)),
+    circ: (x, y, r) => (g.beginPath(), g.arc(x, y, r, 0, 7)),
+    rect: (x, y, w, h) => (g.beginPath(), g.rect(x, y, w, h)),
+    /* Punkte in Schritten relativ: [x, y] mit x, y als (X + dx) – P = Bildpunkte je Schritt */
+    poly: (pts, P, X, Y) => {
+      g.beginPath();
+      pts.forEach(([x, y], i) => {
+        const px = X + (x - X) * P,
+          py = Y + (y - Y) * P;
+        i ? g.lineTo(px, py) : g.moveTo(px, py);
+      });
+      g.closePath();
+    },
+    fill: (c, st, w) => {
+      g.fillStyle = c;
+      g.fill();
+      if (st) {
+        g.strokeStyle = st;
+        g.lineWidth = (w || 0.3) * u;
+        g.stroke();
+      }
+    }
+  };
+  return D;
+};
+{
+  const th0 = heroSiteThing;
+  heroSiteThing = function (g, s, X, Y, u) {
+    const T = SITE2[s.k];
+    if (!T) return th0(g, s, X, Y, u);
+    g.save();
+    try {
+      T.draw(g, X, Y, u, site2D(g, u));
+    } finally {
+      g.restore();
+    }
+  };
+}
+/* Kartenwahl: Ereignis „ein besonderer Ort ist dabei“ (S.evRoute.site) erzwingt einen Ort; danach sind die Wünsche
+   der Ereignisse für die Kartenwahl verbraucht */
+{
+  const nx0 = next;
+  next = function () {
+    const W = S && S.evRoute,
+      q = HEROQ.spec;
+    if (W && W.site) HEROQ.spec = 1;
+    try {
+      nx0();
+    } finally {
+      HEROQ.spec = q;
+    }
+    if (S && S.phase === 'route') S.evRoute = null;
+  };
+}
+/* Orte auf gefrorenen Seen: dort ist immer Frost (die Mitte ist Eis und begehbar) */
+const SITE2FROST = ['eisheer', 'eisthron'];
+hookOn('round', () => {
+  if (!S || S.mp || !S.map || !MAPS[S.map.i]) return;
+  if (SITE2FROST.includes(MAPS[S.map.i].site) && S.wx !== 'frost') EW.wx.go('frost');
+});
+
+/* Autobattler · Der feindliche General spricht (Florens, 2.12., 19:45: „Die Armeen meiner Gegner sind bis jetzt
+   gesichtslos. Ich hätte gerne, dass sie mehr eine Rolle spielen. Vielleicht provoziert der feindliche General mich mit
+   einer Rede über seine Armee, wo er preisgibt, auf welche Einheiten er baut, oder welche Gegenstände er hat.“
+   Entschieden: Rede vor dem Bauen, dazu ein kurzer Spott vor der Schlacht).
+   - Jedes KI-Heer hat einen General mit Namen (ai.gn, je Volk aus NEMN/NEMB in 33-glory.js; wird er dein Erzfeind,
+     behält er diesen Namen) und Bild (sein General-Charakter).
+   - Zu Beginn jeder Runde (Einzelspiel) hält der nächste Gegner eine Rede – nach Ereignis und Rückmeldung. Er verrät
+     seine Kerneinheiten (die drei wertvollsten Regimenter, mit Rolle), seine Gegenstände und Helden und erinnert an
+     eure letzten Begegnungen. Das Fenster zeigt die Kerneinheiten und Gegenstände zusätzlich als Liste.
+   - Vor der Schlacht: ein Satz Spott als Sprechblase über dem Feld (verblasst nach einigen Sekunden).
+   Stimme je Volk in FOEV (neues Volk: Eintrag dazu, sonst spricht es mit der allgemeinen Stimme '_'). */
+
+const FOEQ = { core: 3 };
+/* Stimmen: Anrede (hi), Prahlen mit Truppen (unit: n = Namen, v = was sie tun), mit Gegenständen (it), Rückblick nach
+   seinem Sieg (won) und deinem (lost), Spott vor der Schlacht (taunt) */
+const FOEV = {
+  _: {
+    hi: ['Ihr seid also das Heer, von dem man spricht. Ich bin nicht beeindruckt.', 'Kehrt um, solange ihr noch Beine habt.'],
+    unit: (n, v) => `Meine ${n} ${v}.`,
+    it: n => `Und seht her: ${n}. Damit beende ich euren Feldzug.`,
+    won: 'Ich habe euch schon einmal geschlagen. Ich tue es wieder.',
+    lost: 'Letztes Mal hattet ihr Glück. Das ist vorbei.',
+    taunt: ['Lauft, solange ihr könnt!', 'Heute endet euer Feldzug.', 'Ich sehe nur Futter für die Krähen.']
+  },
+  ba: {
+    hi: ['Hört ihr die Hörner? Das ist euer Totenlied, Flachländer.', 'Die Ahnen haben mir eure Schädel versprochen.', 'Ich habe Bären mit bloßen Händen erwürgt. Ihr seid kleiner.'],
+    unit: (n, v) => `Meine ${n} ${v} – und sie lachen dabei.`,
+    it: n => `Seht ihr ${n}? Ich habe es einem König abgenommen. Seinen Kopf auch.`,
+    won: 'Eure Gefallenen schmücken schon meine Zeltstangen. Es ist Platz für mehr.',
+    lost: 'Ihr habt mich einmal geschlagen. Die Ahnen haben es mir nicht verziehen. Ihr werdet büßen.',
+    taunt: ['Blut für die Ahnen!', 'Zerschmettert sie!', 'Kein Schritt zurück!']
+  },
+  de: {
+    hi: ['Wie rührend. Ihr glaubt, ihr hättet eine Wahl.', 'Ich habe Klügere als euch in Ketten gelegt.', 'Eure Angst schmeckt süß. Ich koste sie schon von hier.'],
+    unit: (n, v) => `Meine ${n} ${v}. Langsam. Mit Genuss.`,
+    it: n => `Ihr bewundert ${n}? Bald liegt es an eurer Kehle.`,
+    won: 'Erinnert ihr euch an eure letzte Niederlage? Ich schon. Gern.',
+    lost: 'Euer letzter Sieg war ein Versehen. Ich habe den Schuldigen schon gehäutet.',
+    taunt: ['Keine Gnade.', 'Fangt mir ein paar lebend.', 'Wie zerbrechlich sie aussehen.']
+  },
+  zw: {
+    hi: ['Euer Name steht im Buch des Grolls. Heute wird er durchgestrichen.', 'Bart und Ahnen! Ihr seid kleiner, als ich dachte – und das will was heißen.', 'Ich habe Berge versetzt. Euch versetze ich in die Erde.'],
+    unit: (n, v) => `Meine ${n} ${v}. Wie seit tausend Jahren.`,
+    it: n => `Seht euch ${n} an. Zwergenarbeit. Hält länger als euer Heer.`,
+    won: 'Ich habe euch schon einmal Manieren beigebracht. Ihr wart schlechte Schüler.',
+    lost: 'Ihr habt mich einmal geschlagen. Das steht jetzt im Buch. Mit eurem Namen.',
+    taunt: ['Haltet die Linie!', 'Für die Ahnen und das Gold!', 'Kein Zwerg weicht!']
+  },
+  or: {
+    hi: ['WAAAGH! Ihr seid klein und weich. Gut so.', 'Ich hab gehört, ihr seid stark. Ich hab gelacht.', 'Mein Keiler hat Hunger. Ihr seht lecker aus.'],
+    unit: (n, v) => `Meine ${n} ${v}. Und dann noch mal.`,
+    it: n => `Guck mal: ${n}. Hab ich von 'nem Toten. Bald hab ich noch mehr von Toten.`,
+    won: 'Ich hab euch schon mal verhauen. War lustig. Machen wir noch mal.',
+    lost: 'Ihr habt mich mal gehauen. Seitdem hab ich nur an euch gedacht. Und an Rache.',
+    taunt: ['WAAAGH!', 'Drauf und drüber!', 'Wer zuletzt stirbt, hat gewonnen!']
+  },
+  he: {
+    hi: ['Wir standen schon hier, als eure Ahnen noch in Höhlen hausten.', 'Ihr kämpft mit Wut. Wir kämpfen mit Jahrhunderten.', 'Legt die Waffen nieder. Es wäre die erste weise Tat eures Volkes.'],
+    unit: (n, v) => `Meine ${n} ${v} – in vollkommener Ordnung.`,
+    it: n => `Ihr erkennt ${n} nicht? Natürlich nicht. Es ist älter als eure Sprache.`,
+    won: 'Wir haben uns schon einmal gemessen. Das Ergebnis war vorhersehbar.',
+    lost: 'Euer letzter Sieg war ein Fehler im Lauf der Sterne. Wir berichtigen ihn heute.',
+    taunt: ['Für Ehre und Licht!', 'In Ordnung vorrücken.', 'Keine Gnade für die Unbelehrbaren.']
+  },
+  gr: {
+    hi: ['Der Wald erinnert sich an jede Axt. Auch an eure.', 'Wir sind älter als eure Städte. Wir werden auch eure Gräber überwachsen.', 'Hört ihr das Knarren? Das ist der Hain, der aufwacht.'],
+    unit: (n, v) => `Meine ${n} ${v}, und wo sie gehen, wächst Totholz.`,
+    it: n => `${n} wuchs an der Wurzel eines Weltenbaums. Es wird euch begraben.`,
+    won: 'Eure Toten nähren schon unsere Wurzeln. Es sind noch nicht genug.',
+    lost: 'Ihr habt einen Ast gebrochen. Der Baum vergisst das nicht.',
+    taunt: ['Der Hain erwacht.', 'Wurzel und Dorn!', 'Kein Halm bleibt stehen.']
+  },
+  mb: {
+    hi: ['Viele sind wir, viele, viele. Ihr seid wenige. Wenige!', 'Das Moor hat Hunger, ja. Wir bringen ihm Futter.', 'Riecht ihr das? Das ist die Seuche. Sie mag euch.'],
+    unit: (n, v) => `Unsere ${n} ${v}, ja, ja – und sie sind viele.`,
+    it: n => `Glänzt schön, ${n}, nicht wahr? Gestohlen. Wie bald eure Vorräte.`,
+    won: 'Schon einmal gefressen, ja! Hat geschmeckt!',
+    lost: 'Ihr habt uns getreten. Wir merken uns das. Wir merken uns alles.',
+    taunt: ['Fressen! Fressen!', 'Ins Moor mit ihnen!', 'Viele! Viele!']
+  }
+};
+/* was eine Rolle in der Schlacht tut (für das Prahlen) */
+const FOERV = {
+  linie: 'halten jede Linie',
+  schwer: 'brechen jede Front',
+  speere: 'spießen eure Reiter auf',
+  karree: 'stehen wie Mauern',
+  schuetzen: 'verdunkeln den Himmel',
+  plaenkler: 'umschwirren euch wie Wespen',
+  leicht: 'fallen euch in den Rücken',
+  reiter: 'reiten euch nieder',
+  flieger: 'kommen von oben über euch',
+  artillerie: 'zerschmettern eure Reihen, bevor ihr uns erreicht',
+  monster: 'fressen eure Helden',
+  horde: 'überrennen euch',
+  magier: 'brennen euch mit Zauberei nieder'
+};
+const foePick = L => L[rnd(L.length)],
+  foeVoice = f => FOEV[f] || FOEV._,
+  /* Name des Generals eines KI-Heeres (einmal gewürfelt; der Erzfeind behält ihn) */
+  foeGen = ai => {
+    if (!ai) return '';
+    if (S.nem && S.nem.ai === ai.n) ai.gn = S.nem.n;
+    if (!ai.gn) {
+      const L = NEMN[ai.fac] || NEMN.or;
+      ai.gn = `${foePick(L)} ${foePick(NEMB)}`;
+    }
+    return ai.gn;
+  },
+  /* sein General-Charakter (für das Bild): frei oder in einem Regiment */
+  foeGenCh = ai => (ai.chr || []).find(ch => CHR[ch.c] && CHR[ch.c].gen) || (ai.units || []).map(u => u.ch).find(ch => ch && CHR[ch.c] && CHR[ch.c].gen) || null,
+  /* Regimenter, auf die er baut: aufgestellt, sonst alle */
+  foeRegs = ai => ((ai.army && ai.army.length ? ai.army : ai.units) || []).filter(u => U[u.t] && !U[u.t].king),
+  foeCore = ai => foeRegs(ai).slice().sort((a, b) => evVal(b) - evVal(a)).slice(0, FOEQ.core),
+  /* Gegenstände: angelegt an Regimentern und Charakteren, dazu Artefakte im Gepäck */
+  foeGear = ai => {
+    const L = [];
+    (ai.units || []).forEach(u => eqList(u).forEach(([sl, r, q]) => L.push({ r, q, on: U[u.t].n })));
+    (ai.chr || []).forEach(ch => eqList(ch).forEach(([sl, r, q]) => L.push({ r, q, on: CHR[ch.c].n })));
+    (ai.rels || []).forEach(r => RELI[r] && L.push({ r, q: 4, on: '' }));
+    return L.sort((a, b) => (RELI[b.r].leg ? 1 : 0) - (RELI[a.r].leg ? 1 : 0) || (b.q || 2) - (a.q || 2));
+  },
+  foeHeroes = ai => [...(ai.chr || []), ...(ai.units || []).map(u => u.ch).filter(Boolean)].filter(ch => CHR[ch.c] && CHR[ch.c].hero);
+/* die Rede: Absätze und die Liste der Kerneinheiten und Gegenstände */
+function foeSpeech(ai) {
+  const V = foeVoice(ai.fac),
+    core = foeCore(ai),
+    gear = foeGear(ai),
+    her = foeHeroes(ai),
+    H = (S.foeH || {})[ai.n],
+    P = [foePick(V.hi)];
+  if (S.nem && S.nem.ai === ai.n) P[0] = `Wir kennen uns. ${P[0]}`;
+  if (H && H.last) P.push(H.last === 'win' ? V.won : V.lost);
+  /* Prahlen: zwei Gruppen nach Rolle */
+  const byR = {};
+  core.forEach(u => (byR[roleKey(u.t)] = byR[roleKey(u.t)] || []).push(U[u.t].n));
+  Object.entries(byR)
+    .slice(0, 2)
+    .forEach(([r, N]) => P.push(V.unit(`<b>${[...new Set(N)].join(' und ')}</b>`, FOERV[r] || 'kämpfen bis zum Letzten')));
+  if (her.length) P.push(`<b>${CHR[her[0].c].n}</b> reitet an meiner Seite.`);
+  if (gear.length) P.push(V.it(`<b>${RELI[gear[0].r].n}</b>`));
+  const n = foeRegs(ai).length;
+  P.push(`${n} ${n === 1 ? 'Regiment wartet' : 'Regimenter warten'} auf euch.`);
+  return { ai: ai.n, gn: foeGen(ai), fac: ai.fac, P, core: core.map(u => ({ t: u.t, s: u.s || 1, eq: eqList(u).map(([, r]) => r) })), gear: gear.slice(0, 4), her: her.map(ch => ch.c), c: (foeGenCh(ai) || {}).c || '' };
+}
+
+/* Rede zu Beginn der Runde (nach Ereignis und Rückmeldung) */
+hookOn('round', () => {
+  if (!S || S.mp || !S.fac || !S.opp || !S.opp.fac) return;
+  foeGen(S.opp);
+  S.foeTalk = foeSpeech(S.opp);
+});
+/* Begegnungen merken (für den Rückblick) */
+hookOn('battle', r => {
+  if (!S || S.mp || !S.fac || !S.opp || !r) return;
+  const H = ((S.foeH = S.foeH || {})[S.opp.n] = S.foeH[S.opp.n] || { w: 0, l: 0 });
+  /* aus Sicht des Gegners: last = 'win', wenn er gewonnen hat */
+  H.last = r.out === 'win' ? 'loss' : 'win';
+  H[H.last === 'win' ? 'w' : 'l']++;
+  S.foeTalk = null;
+});
+hookOn('newRun', () => {
+  S.foeTalk = null;
+  S.foeH = {};
+  S.foeTaunt = null;
+});
+regAct({
+  foeOk: () => {
+    S.foeTalk = null;
+  }
+});
+/* Spott vor der Schlacht: Sprechblase über dem Feld */
+{
+  const fight0 = fight;
+  fight = function () {
+    const ph = S.phase;
+    fight0();
+    if (!S.mp && ph !== 'battle' && S.phase === 'battle' && S.opp && S.opp.fac) {
+      const V = foeVoice(S.opp.fac);
+      S.foeTaunt = { gn: foeGen(S.opp), t: foePick(V.taunt), c: (foeGenCh(S.opp) || {}).c || '', id: (S.foeTaunt ? S.foeTaunt.id : 0) + 1 };
+    }
+  };
+}
+
+/* ── Fenster ── */
+function foeModal() {
+  const T = S.foeTalk;
+  if (!T) return '';
+  const pic = T.c && CHR[T.c] ? `<div class="rtok foepic">${chSVG(T.c)}</div>` : '',
+    core = T.core
+      .map(x => `<li><span class="ti">${tokSVG(x.t, 1, x.s)}</span><b>${U[x.t].n}</b>${x.s > 1 ? ' ' + '★'.repeat(x.s) : ''}<small>${RL[roleKey(x.t)] ? RL[roleKey(x.t)].n : ''}${x.eq.length ? ' · ' + x.eq.map(r => RELI[r].n).join(', ') : ''}</small></li>`)
+      .join(''),
+    gear = T.gear.map(g => `<li><b>${RELI[g.r].n}</b><small>${g.on ? g.on : 'im Gepäck'}</small></li>`).join(''),
+    her = T.her.map(c => `<li><b>${CHR[c].n}</b><small>Held</small></li>`).join('');
+  return `<div class="smin rwin foew"><p class="rkick">Der nächste Gegner · ${FAC[T.fac] ? FAC[T.fac].n : ''}</p>${pic}<h2>${T.gn}</h2><p class="note">Heerführer von ${T.ai}</p><div class="foesp">${T.P.map(p => `<p>${p}</p>`).join('')}</div><div class="foeinfo"><div><b>Er baut auf</b><ul>${core}</ul></div>${gear || her ? `<div><b>Er trägt</b><ul>${her}${gear}</ul></div>` : ''}</div><button class="btn pri rok" data-a="foeOk">Das werden wir sehen!</button></div>`;
+}
+const foeShow = () =>
+  !!(S && S.foeTalk && S.phase === 'build' && !(typeof heroShow === 'function' && heroShow()) && !(typeof evtShow === 'function' && evtShow()));
+hookOn('render', () => {
+  if (typeof document === 'undefined' || !document.body || !document.getElementById) return;
+  let M = document.getElementById('foeM');
+  if (!M) {
+    const ref = document.getElementById('evtM') || document.getElementById('heroM');
+    if (!ref || !ref.parentNode || !document.createElement) return;
+    M = document.createElement('div');
+    M.id = 'foeM';
+    M.className = 'rep';
+    M.setAttribute('role', 'dialog');
+    M.setAttribute('aria-label', 'Rede des feindlichen Generals');
+    ref.parentNode.insertBefore(M, ref);
+  }
+  const on = foeShow();
+  M.innerHTML = on ? foeModal() : '';
+  M.classList.toggle('on', on);
+  /* Sprechblase in der Schlacht: einmal je Schlacht, verblasst von selbst (CSS) */
+  let Q = document.getElementById('foeQ');
+  const T = S && S.foeTaunt,
+    show = !!(T && S.phase === 'battle');
+  if (!Q && show) {
+    const host = document.getElementById('board');
+    if (!host || !host.parentNode) return;
+    Q = document.createElement('div');
+    Q.id = 'foeQ';
+    host.parentNode.insertBefore(Q, host);
+  }
+  if (!Q) return;
+  if (!show) {
+    Q.innerHTML = '';
+    Q.className = '';
+    Q.dataset.id = '';
+    return;
+  }
+  if (Q.dataset.id === String(T.id)) return;
+  Q.dataset.id = String(T.id);
+  Q.className = 'on';
+  /* über dem oberen Rand des Feldes */
+  const B = document.getElementById('board'),
+    r = B && B.getBoundingClientRect ? B.getBoundingClientRect() : null;
+  if (r && r.height) Q.style.top = `${Math.max(8, Math.round(r.top + 10))}px`;
+  Q.innerHTML = `${T.c && CHR[T.c] ? `<span class="foeqp">${chSVG(T.c)}</span>` : ''}<span class="foeqt"><b>${T.gn}:</b> „${T.t}“</span>`;
+});
+/* Regeltext (43-rules) */
+const foeRules = ul =>
+  ul([
+    `<b>Der feindliche General:</b> Jedes KI-Heer wird von einem General mit Namen geführt. Zu Beginn jeder Runde hält dein nächster Gegner eine Rede – und verrät dabei, auf welche Regimenter er baut (die drei wertvollsten, mit Rolle), welche Gegenstände und Helden er hat und wie eure letzte Begegnung ausging. Vor der Schlacht ruft er dir noch etwas zu. Wird er dein Erzfeind, behält er seinen Namen.`
   ]);
 
 /* Autobattler · KI im Endlos-Feldzug (Florens, 2.12.: „Das Spiel wird irgendwann gegen die KI zu einfach“).
@@ -35828,6 +37287,112 @@ if (typeof GFX !== 'undefined' && typeof gfxInit === 'function')
     }
   });
 
+/* Autobattler · Stimmungen der 20 neuen besonderen Orte (33-sites2.js). Gleicher Aufbau wie MOOD in 41-site-mood.js:
+   eine dunkle Schicht (Abdunkeln mit freiem Hof um den Ort) und eine Lichtschicht (Leuchten am Ort, dazu Teilchen).
+   Je Ort nur Zahlen: d = [Farbe, Stärke, Hof innen, Hof außen (Schritte; 0 = Anteil der Feldhöhe 0,55)],
+   l = [[Farbe, Stärke, Radius], …] Leuchten am Ort, p = Teilchen [Art, Farbe(n), Zahl] (Art: spark, fog, snow, ember,
+   dust, mote), sky = Licht vom Horizont [Farbe, Stärke] (oben, wie die Dämmerung am Hügelgrab). */
+const MOOD2 = {
+  quelle: { d: ['20,40,30', 0.22, 4, 0], l: [['180,255,230', 0.42, 6], ['255,240,190', 0.4, 2.5]], p: ['mote', ['220,255,240', '255,240,200'], 40] },
+  feen: { d: ['30,16,50', 0.5, 3, 14], l: [['220,170,255', 0.45, 6]], p: ['spark', ['230,190,255', '190,230,255', '255,220,250'], 80] },
+  koenig: { d: ['40,30,10', 0.3, 4, 0], l: [['255,224,140', 0.45, 6]], sky: ['255,210,120', 0.22] },
+  kaserne: { d: ['20,22,28', 0.5, 3, 12], l: [['255,170,90', 0.32, 4]], p: ['dust', ['200,190,170'], 30] },
+  klingen: { d: ['50,24,20', 0.4, 4, 0], l: [['230,236,246', 0.35, 5]], sky: ['255,120,80', 0.24] },
+  hexe: { d: ['14,26,12', 0.6, 2.5, 9], l: [['140,255,110', 0.5, 4]], p: ['fog', ['180,230,170'], 20] },
+  jagd: { d: ['24,14,8', 0.55, 3, 10], l: [['255,180,100', 0.4, 4]], p: ['ember', ['255,170,80'], 24] },
+  kloster: { d: ['30,24,14', 0.35, 4, 0], l: [['255,230,170', 0.4, 4]], sky: ['255,200,140', 0.2], p: ['dust', ['255,240,200'], 30] },
+  laterne: { d: ['10,22,14', 0.62, 2, 8], l: [['200,255,140', 0.55, 4], ['255,255,220', 0.5, 1.2]], p: ['fog', ['190,220,190'], 26] },
+  galgen: { d: ['18,16,26', 0.55, 3, 0], l: [['200,210,230', 0.25, 5]], sky: ['170,60,70', 0.26], p: ['fog', ['190,190,210'], 16] },
+  eisthron: { d: ['14,30,56', 0.45, 3, 12], l: [['180,230,255', 0.5, 6]], p: ['snow', ['240,250,255'], 90] },
+  mammut: { d: ['20,30,44', 0.38, 4, 0], l: [['230,240,255', 0.3, 5]], p: ['snow', ['240,250,255'], 70] },
+  eisheer: { d: ['12,24,48', 0.52, 3, 14], l: [['150,210,255', 0.5, 8]], p: ['snow', ['230,245,255'], 60] },
+  kurgan: { d: ['40,30,18', 0.3, 4, 0], l: [['255,220,150', 0.3, 5]], sky: ['255,160,80', 0.28] },
+  pferde: { d: ['30,24,14', 0.22, 5, 0], l: [['150,220,255', 0.35, 4]], sky: ['255,190,110', 0.24], p: ['dust', ['230,210,170'], 40] },
+  tempel: { d: ['30,20,6', 0.4, 3, 12], l: [['255,220,110', 0.55, 6]], p: ['dust', ['255,230,170'], 50] },
+  koenigin: { d: ['26,18,30', 0.45, 3, 0], l: [['255,230,160', 0.45, 5]], sky: ['120,90,200', 0.22], p: ['dust', ['240,220,170'], 40] },
+  glas: { d: ['10,16,30', 0.5, 4, 16], l: [['190,235,255', 0.5, 8]], p: ['spark', ['200,240,255', '255,255,255', '160,210,255'], 90] },
+  schmiede: { d: ['26,8,4', 0.55, 3, 12], l: [['255,120,40', 0.55, 6], ['255,220,120', 0.5, 2.4]], p: ['ember', ['255,140,50', '255,200,90'], 60] },
+  obsidian: { d: ['10,4,16', 0.62, 2.5, 10], l: [['180,120,255', 0.45, 5]], p: ['ember', ['200,140,255'], 30] }
+};
+const mood2Parts = {
+  /* funkelnde Punkte, über das Feld verstreut (dichter am Ort) */
+  spark: (g, W, H, X, Y, u, C, n, r) => {
+    for (let i = 0; i < n; i++) {
+      const a = r() * 7,
+        d = (3 + r() * r() * 40) * u;
+      moodGlow(g, X + Math.cos(a) * d, Y + Math.sin(a) * d * 1.1, (0.4 + r() * 0.8) * u, C[i % C.length], 0.7);
+    }
+  },
+  /* schwebende Lichtpunkte, gleichmäßig */
+  mote: (g, W, H, X, Y, u, C, n, r) => {
+    for (let i = 0; i < n; i++) moodGlow(g, r() * W, r() * H, (0.4 + r() * 0.6) * u, C[i % C.length], 0.45);
+  },
+  /* Schnee: kleine helle Flocken */
+  snow: (g, W, H, X, Y, u, C, n, r) => {
+    for (let i = 0; i < n; i++) {
+      g.fillStyle = `rgba(${C[0]},${0.35 + r() * 0.4})`;
+      const s = (0.15 + r() * 0.2) * u;
+      g.fillRect(r() * W, r() * H, s, s);
+    }
+  },
+  /* Glut: Funken, die vom Ort aufsteigen */
+  ember: (g, W, H, X, Y, u, C, n, r) => {
+    for (let i = 0; i < n; i++) {
+      const x = X + (r() - 0.5) * 14 * u,
+        y = Y - r() * 16 * u;
+      moodGlow(g, x, y, (0.3 + r() * 0.5) * u, C[i % C.length], 0.75);
+    }
+  },
+  /* Staub im Licht */
+  dust: (g, W, H, X, Y, u, C, n, r) => {
+    for (let i = 0; i < n; i++) {
+      g.fillStyle = `rgba(${C[0]},${0.2 + r() * 0.4})`;
+      const s = 0.2 * u;
+      g.fillRect(X + (r() - 0.5) * 20 * u, Y + (r() - 0.5) * 16 * u, s, s);
+    }
+  },
+  /* Nebelbänke (dunkle Schicht) */
+  fog: (g, W, H, X, Y, u, C, n, r) => {
+    for (let i = 0; i < n; i++) {
+      const x = r() * W,
+        y = r() * H,
+        rr = (5 + r() * 9) * u,
+        gr = g.createRadialGradient(x, y, 0, x, y, rr);
+      gr.addColorStop(0, `rgba(${C[0]},0.18)`);
+      gr.addColorStop(1, `rgba(${C[0]},0)`);
+      g.fillStyle = gr;
+      g.save();
+      g.translate(x, y);
+      g.scale(1.8, 1);
+      g.translate(-x, -y);
+      g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr);
+      g.restore();
+    }
+  }
+};
+for (const k in MOOD2) {
+  const M = MOOD2[k],
+    seed = [...k].reduce((a, c) => a + c.charCodeAt(0), 7);
+  MOOD[k] = {
+    dk: (g, W, H, X, Y, u) => {
+      const [c, a, r0, r1] = M.d;
+      moodDark(g, W, H, X, Y, r0 * u, r1 ? r1 * u : 0.55 * H, c, a);
+      if (M.p && M.p[0] === 'fog') mood2Parts.fog(g, W, H, X, Y, u, M.p[1], M.p[2], moodRnd(seed));
+    },
+    lt: (g, W, H, X, Y, u) => {
+      if (M.sky) {
+        const gr = g.createLinearGradient(0, 0, 0, H * 0.45);
+        gr.addColorStop(0, `rgba(${M.sky[0]},${M.sky[1]})`);
+        gr.addColorStop(1, `rgba(${M.sky[0]},0)`);
+        g.fillStyle = gr;
+        g.fillRect(0, 0, W, H);
+      }
+      M.l.forEach(([c, a, r]) => moodGlow(g, X, Y, r * u, c, a));
+      if (M.p && M.p[0] !== 'fog') mood2Parts[M.p[0]](g, W, H, X, Y, u, M.p[1], M.p[2], moodRnd(seed));
+    }
+  };
+}
+
 /* Autobattler · Lager im Gelände
    Das Lager steht auf einem festen Platz je Karte und Seite (campSpot, 21-combat.js) und wird hier ins Geländebild
    gemalt, damit es zur Landschaft gehört: zertrampelter Boden, ein Weg zum Schlachtfeld und einer nach hinten zum Tross,
@@ -39281,6 +40846,7 @@ function rulesHTML() {
     ) +
     (typeof heroRules === 'function' ? sec('helden', 'Helden und besondere Schlachtfelder', heroRules(ul)) : '') +
     (typeof evRules === 'function' ? sec('ereignisse', 'Ereignisse zwischen den Schlachten', evRules(ul)) : '') +
+    (typeof foeRules === 'function' ? sec('general', 'Der feindliche General', foeRules(ul)) : '') +
     (typeof bioRules === 'function' ? sec('landschaft', 'Landschaften auf dem Feldzug', bioRules(ul)) : '') +
     (typeof glRules === 'function' ? sec('ruhm', 'Ruhm, Narben und Erzfeind', glRules(ul)) : '') +
     (typeof trRules === 'function' ? sec('schatz', 'Schatzkarte und Artefakt-Sätze', trRules(ul)) : '') +

@@ -38,6 +38,14 @@ const bioOf = i => (MAPS[i] && MAPS[i].bio) || '',
   },
   /* darf das Heer von Karte a direkt auf Karte b ziehen? */
   bioOk = (a, b) => bioDist(bioOf(a), bioOf(b)) <= 1;
+/* Verweilen (Florens, 2.12., 19:50: „Wetter + länger bleiben“): Das Heer zieht erst nach zwei, drei Schlachten in eine
+   andere Landschaft. BIOSTAY[n] = Zahl der Felder derselben Landschaft in der Kartenwahl, wenn das Heer schon n Schlachten
+   in ihr geschlagen hat (S.bioStay, gezählt in der Runde). Danach eins – die übrigen sind Nachbarn. */
+const BIOSTAY = [3, 3, 2, 1];
+const bioStayN = () => {
+  const n = (typeof S !== 'undefined' && S && S.bioStay) || 0;
+  return BIOSTAY[Math.min(n, BIOSTAY.length - 1)];
+};
 function mapRoute(cur, r, nb) {
   const pool = mapPool(r, nb).filter(i => i !== cur),
     shuf = L => L.sort(() => Math.random() - 0.5),
@@ -45,8 +53,9 @@ function mapRoute(cur, r, nb) {
     same = by(0),
     near = by(1),
     out = [];
-  /* möglichst ein Feld in derselben Landschaft, dann Nachbarn; Landschaften nicht doppelt, solange es geht */
-  if (same.length) out.push(same.shift());
+  /* erst Felder derselben Landschaft (so viele, wie das Verweilen will), dann Nachbarn; Landschaften nicht doppelt,
+     solange es geht */
+  for (let k = bioStayN(); k > 0 && same.length; k--) out.push(same.shift());
   const seenB = new Set(out.map(bioOf));
   for (const i of near) if (out.length < 3 && !seenB.has(bioOf(i))) out.push(i), seenB.add(bioOf(i));
   for (const i of [...near, ...same]) if (out.length < 3 && !out.includes(i)) out.push(i);
@@ -57,6 +66,42 @@ function mapRoute(cur, r, nb) {
   for (const d of [2, 3, 4, 9]) for (const i of by(d)) if (out.length < 3 && !out.includes(i)) out.push(i);
   return out;
 }
+/* Wetter nach Landschaft: Gewichte je Wetter (WX in 20-world). Kein Frost in Wüste und Aschenland, kein Regen in der
+   Wüste; im Winter oft Frost, im Moor oft Nebel, in Steppe und Wüste oft Sturm. */
+const BIOWX = {
+  '': { klar: 40, regen: 20, nebel: 15, sturm: 15, frost: 5 },
+  bluete: { klar: 55, regen: 20, nebel: 10, sturm: 10, frost: 0 },
+  herbst: { klar: 30, regen: 25, nebel: 25, sturm: 15, frost: 8 },
+  heide: { klar: 25, regen: 20, nebel: 35, sturm: 15, frost: 8 },
+  winter: { klar: 30, regen: 0, nebel: 20, sturm: 20, frost: 45 },
+  steppe: { klar: 50, regen: 10, nebel: 5, sturm: 30, frost: 3 },
+  wueste: { klar: 60, regen: 0, nebel: 0, sturm: 40, frost: 0 },
+  asche: { klar: 40, regen: 0, nebel: 30, sturm: 30, frost: 0 }
+};
+{
+  const rw0 = rollWx;
+  rollWx = function () {
+    const m = typeof S !== 'undefined' && S && S.map,
+      W = m && MAPS[m.i] ? BIOWX[bioOf(m.i)] || BIOWX[''] : null;
+    if (!W) return rw0();
+    const k = Object.keys(W).filter(x => WX[x] && W[x] > 0),
+      t = k.reduce((a, x) => a + W[x], 0);
+    let r = Math.random() * t;
+    for (const x of k) if ((r -= W[x]) < 0) return x;
+    return 'klar';
+  };
+}
+/* Schlachten in derselben Landschaft zählen (für das Verweilen) */
+hookOn('round', () => {
+  if (!S || !S.map || !MAPS[S.map.i]) return;
+  const b = bioOf(S.map.i);
+  S.bioStay = S.bioCur === b ? (S.bioStay || 0) + 1 : 1;
+  S.bioCur = b;
+});
+hookOn('newRun', () => {
+  S.bioStay = 0;
+  S.bioCur = null;
+});
 const ROUTETAGS = [],
   routeTag = i => ROUTETAGS.map(f => f(i) || '').join('');
 /* Landschaft in jeder Karte der Kartenwahl */
@@ -66,7 +111,8 @@ const bioRules = ul =>
   ul([
     `<b>Der Weg des Feldzugs:</b> Jedes Schlachtfeld liegt in einer Landschaft (${Object.values(BIOM)
       .map(b => b.n)
-      .join(', ')}). Nach jeder Schlacht zieht das Heer in dieselbe oder eine benachbarte Landschaft weiter – nie vom Eis direkt in die Wüste. Die Kartenwahl zeigt bei jedem Feld die Landschaft.`,
+      .join(', ')}). Nach jeder Schlacht zieht das Heer in dieselbe oder eine benachbarte Landschaft weiter – nie vom Eis direkt in die Wüste. In einer neuen Landschaft bleibt es meist zwei, drei Schlachten: Erst bietet die Kartenwahl nur Felder derselben Landschaft, dann auch Nachbarn. Die Kartenwahl zeigt bei jedem Feld die Landschaft.`,
+    `<b>Wetter nach Landschaft:</b> Im Winter friert es oft, im Moor und im Herbst liegt oft Nebel, in Steppe und Wüste weht oft Sturm. In Wüste und Aschenland gibt es keinen Frost, in der Wüste keinen Regen.`,
     `Nachbarn: ${Object.entries(BIOM)
       .map(([k, b]) => `${b.n} – ${b.nb.map(bioName).join(', ')}`)
       .join('; ')}.`
