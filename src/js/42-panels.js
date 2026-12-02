@@ -4,7 +4,9 @@ let ABS = false;
 const BION = { gras: 'Grasland', winter: 'Winter', wueste: 'Wüste', herbst: 'Herbst', heide: 'Heide', asche: 'Aschland', steppe: 'Steppe', bluete: 'Blütenwiese' };
 function abilH(T, u) {
   const L = abilList(T);
-  if (u) eqList(u).forEach(([sl, r, q]) => L.push([SLI[sl] + ' ' + RELI[r].n, relDescQ(r, q)]));
+  /* Gegenstände ändern die Werte direkt und haben keinen eigenen Regeltext; nur Auren und Fähigkeiten werden
+     den Regeln der Einheit angefügt (gearRules, 42-unit-rules.js) */
+  if (u) (typeof gearRules === 'function' ? gearRules(u) : eqList(u).map(([sl, r, q]) => [SLI[sl] + ' ' + RELI[r].n, relDescQ(r, q)])).forEach(x => L.push(x));
   if ((T.meta || []).includes('recon') && !T.king)
     L.push(['Aufklärer', `darf beim Aufstellen ${SCOUT_Y} Schritt vor dem Streifen stehen (Vorfeld)`]);
   if (KETTE.on && hasNCO(Object.keys(U).find(k => U[k] === T)))
@@ -166,7 +168,7 @@ function stratModal() {
       const ok = gl && fit.ok;
       return `<button class="scard${S.form === k ? ' on' : ''}${top >= 0 ? ' top' : ''}" data-a="form" data-v="${k}"${ok ? '' : ' disabled'}><span class="sh">${ico(f.ic)}<b>${f.n}</b>${top >= 0 ? '<small class="rec">empfohlen</small>' : ''}${S.form === k ? '<small class="cur">gewählt</small>' : ''}</span><span class="sw${fit.ok ? '' : ' no'}">${fit.ok ? '✓' : '✗'} ${fit.why}</span><span class="sd">${f.d}</span><span class="sv">Vorbild: ${f.hist}</span></button>`;
     }).join('');
-  return `<div class="smin"><div class="reph"><h2>Strategie des Generals</h2><button class="btn sm" data-a="stratM">✕</button></div><p class="note">${gl ? `${genName(S.fac)} (Stufe ${gl}) befiehlt das ganze Heer – je höher die Stufe, desto schneller greifen seine Befehle. Empfohlen ist, was zu deinen aufgestellten Regimentern passt. Die Wahl stellt sie passend auf und zeigt den Plan auf der Karte.` : genRes() ? genResTxt() : `Ohne ${genName(S.fac)} keine Strategie – ihn gibt es im Reiter „Charaktere“ beim Bauen.`}</p><div class="scards">${cards}</div></div>`;
+  return `<div class="smin"><div class="reph"><h2>Strategie des Generals</h2><button class="btn sm" data-a="stratM">✕</button></div><p class="note">${gl ? `${genName(S.fac)} (Stufe ${gl}) befiehlt das ganze Heer – je höher die Stufe, desto schneller greifen seine Befehle. Empfohlen ist, was zu deinen aufgestellten Regimentern passt. Die Wahl stellt sie passend auf und zeigt den Plan auf der Karte.` : genRes() ? genResTxt() : `Ohne ${genName(S.fac)} keine Strategie – anwerben beim Rüsten im Reiter „Truppen“.`}</p><div class="scards">${cards}</div></div>`;
 }
 /* Glückwunsch: Aus dem Bau ist eine seltene Einheit geworden (S.rareNew setzt buildFromStash in 31-actions.js) */
 function rareModal() {
@@ -317,23 +319,6 @@ function ordUI(u) {
     ? `Geführt von ${CHR[u.ch.c].n} (${RKN[CHR[u.ch.c].rk]}) – immer in Befehlsweite.`
     : 'Folgt dem Plan des Generals, wenn es in Befehlsweite steht – sonst handelt es selbst.';
   return { h, d: `${F && k !== 'line' ? F.n + ': ' + F.d + ' ' : ''}${lead}` };
-}
-function chPanel() {
-  const sel = S.selS,
-    one = sel.length === 1 && S.stash[sel[0]],
-    stOne = one && one.type === 'st' && !RES[one.k].el,
-    relOne = one && one.type === 'rel',
-    mine = allCh();
-  const card = ch => {
-    const C = CHR[ch.c],
-      h = chHost(ch);
-    return `<div class="offu${S.selC === ch.id ? ' on' : ''}"><span class="ti">${chSVG(ch.c)}</span><div><strong>${C.n}</strong> <span class="tag">${C.free ? 'General · kostenlos' : `${RKN[C.rk]}${ch.q ? ` · Güte ${ch.q}` : ''}`}</span><details class="chd"><summary>Wirkung & Befehlsradius</summary>${chExplain(ch.c, ch.q)}</details>${eqList(ch).length ? `<p>Trägt ${eqList(ch).map(([sl, r]) => SLI[sl] + ' ' + RELI[r].n).join(', ')}.</p>` : ''}<p class="hint2">Kämpft im Regiment mit: ${champOf(ch).hp} LP, Angriff ${champOf(ch).atk}.</p><p class="hint2">${h ? `Führt: <b>${U[h.t].n}</b>` : 'Im Stab – beim Aufstellen einem Regiment zuweisen'}</p><div class="cbt">${relOne && !C.free ? btn('equipC', `Tragen: ${RELI[one.r].n}`).replace('data-a="equipC"', `data-a="equipC" data-v="${ch.id}"`) : ''}</div></div></div>`;
-  };
-  return (
-    `<h2>Charaktere</h2><p class="hint2 one">Schließen sich einem Regiment an (Werte, Fähigkeit, Befehlsradius). Ein Tipp wirbt an; edlere Steine im Rezept machen den Charakter stärker.</p>` +
-    (mine.length ? `<h3>Dein Stab</h3>${mine.map(card).join('')}` : '') +
-    chRecruitList(sel)
-  );
 }
 const urow = (u, click) => {
   const T = U[u.t];
@@ -584,7 +569,7 @@ function renderTick() {
 function renderSteps(B, ST) {
   const L = [
       ['draft', 'Kaufen'],
-      ['build', 'Bauen'],
+      ['build', 'Rüsten'],
       ['deploy', 'Aufstellen'],
       ['battle', 'Schlacht']
     ],
@@ -636,6 +621,8 @@ function renderStatus() {
   /* der Server rechnet mit einer Attrappe ohne Elternknoten (mp.js) – dort nichts umschalten */
   const bwrap = $('board').parentElement;
   if (bwrap) bwrap.classList.toggle('half', mapHalf());
+  /* seitliche Karten: beim Aufstellen gedreht zeigen (42-deploy-rot.js) */
+  if (bwrap) bwrap.classList.toggle('latr', typeof dpRot === 'function' && dpRot());
   if (bwrap) bwrap.classList.toggle('spec', !!(S.map && S.map.hsite && S.phase === 'build'));
   $('stratM').innerHTML = S.stratM && S.phase === 'build' && S.step === 'deploy' ? stratModal() : '';
   $('stratM').classList.toggle('on', !!(S.stratM && S.phase === 'build' && S.step === 'deploy'));
@@ -654,11 +641,12 @@ function renderStatus() {
             `<button class="facc${S.finf === f ? ' open' : ''}${mpTaken(f) || (!S.mp && S.cfg && !S.cfg.facs.includes(f)) ? ' dim' : ''}${S.fac === f ? ' sel' : ''}" data-a="fac" data-v="${f}"${mpTaken(f) || (S.mp && S.fac) || (!S.mp && S.cfg && !S.cfg.facs.includes(f)) ? ' disabled' : ''}><strong>${FAC[f].n}${mpTaken(f) ? ` <small>· ${esc(mpTaken(f))}</small>` : ''}</strong><p>${FAC[f].d}</p><span class="pinf" data-a="finf" data-v="${f}">${S.finf === f ? '× weniger' : 'ⓘ Einheiten & Besonderheiten'}</span>${
               S.finf !== f
                 ? ''
-                : `<small><b>Element-Steine:</b> ${FAC[f].el}</small><small><b>Einheiten:</b> ${UBASE.filter(
-                    r => r[0] === f && r[3] && U[r[1]]
-                  )
-                    .map(r => r[2])
-                    .join(', ')}</small>`
+                : `<small><b>Element-Steine:</b> ${FAC[f].el}</small><small><b>Einheiten:</b> ${
+                    UBASE.filter(r => r[0] === f && r[3] && U[r[1]])
+                      .map(r => r[2])
+                      .join(', ') /* neue Völker stehen nicht in UBASE: ihre Grundeinheiten aus den Rezepten */ ||
+                    [...new Set(Object.values(RECF[f] || {}))].map(c => U[c].n).join(', ')
+                  }</small>${typeof volkHelpHTML === 'function' ? volkHelpHTML(f, 1) : ''}`
             }</button>`
         ).join('')}</div>`
       : '';
@@ -751,7 +739,7 @@ function actButtons(B, su) {
       const wxN = S.mp ? 0 : trossLv(fieldMeta(), 'weather') - (S.wxUsed || 0);
       if (wxN > 0) b.push(btn('wx', `Wetterkunde: neues Wetter (jetzt ${WX[S.wx].n}${wxN > 1 ? `, noch ${wxN}-mal` : ''})`));
       b.push(
-        btn('go', 'Zurück: Bauen').replace('data-a="go"', 'data-a="go" data-v="build"'),
+        btn('go', 'Zurück: Rüsten').replace('data-a="go"', 'data-a="go" data-v="build"'),
         btn('fight', 'Kampf starten', false, 'main')
       );
     }
@@ -860,7 +848,7 @@ function renderDraft(B) {
 }
 /* Lager: Rohstoffe und Steine (ohne Gegenstände) */
 function renderStash(B) {
-  /* Gegenstände (auch Talismane) stehen nur im Reiter „Ausrüsten“, nicht bei den Rohstoffen */
+  /* Gegenstände (auch Talismane) stehen nur im Reiter „Armeelager“, nicht bei den Rohstoffen */
   const raw = stGroups().filter(g => S.stash[g[0]].type !== 'rel');
   $('stc').textContent = raw.reduce((n, g) => n + g.length, 0);
   $('stash').innerHTML = raw.length
@@ -927,11 +915,15 @@ function buildOpts(B, prs) {
     op = [
       ...[...bq].map(
         ([t, [q, i, j, ex]]) =>
-          `<button class="opt${MP.has(t) ? ' bm' : ''}" data-a="pkb" data-v="${i},${j}">${oiT(t)}<span>${MP.has(t) ? '🔖 ' : ''}${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} <em>${sn(S.stash[i])} + ${sn(S.stash[j])}${ex >= 0 ? ' + ' + sn(S.stash[ex]) : ''}</em><em class="pv">→ ${prevBuild(t, q)}</em></span></button>`
+          typeof bpEntry === 'function'
+            ? bpEntry(t, i, j, MP.has(t)) /* Rohstoff-Symbole und Güte-Wahl (42-build-pick.js) */
+            : `<button class="opt${MP.has(t) ? ' bm' : ''}" data-a="pkb" data-v="${i},${j}">${oiT(t)}<span>${MP.has(t) ? '🔖 ' : ''}${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} <em>${sn(S.stash[i])} + ${sn(S.stash[j])}${ex >= 0 ? ' + ' + sn(S.stash[ex]) : ''}</em><em class="pv">→ ${prevBuild(t, q)}</em></span></button>`
       ),
+      /* Charaktere werden wie Einheiten angeworben (Florens, 2.12.) */
+      ...(typeof bpChars === 'function' ? bpChars() : []),
       ...op
     ];
-    /* Gegenstände anlegen: nur im Reiter „Ausrüsten“ (gearPanel) */
+    /* Gegenstände anlegen und Charaktere zuweisen: im Reiter „Armeelager“ (42-armeelager.js) */
     /* Stufe 3 der neuen Völker braucht einen Element-Stein (19-volk.js): nennen, ohne ihn gesperrt */
     const pkNeed = p => p.k === 'c' && U[p.res].needEl && RES[U[p.res].needEl];
     prs.forEach(p => {
@@ -939,27 +931,33 @@ function buildOpts(B, prs) {
       if (seen.has(key)) return;
       seen.add(key);
       op.push(
-        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>${p.k === 'c' && MP.has(p.res) ? '🔖 ' : ''}${p.k === 'm' ? 'Verschmelzen' : 'Kombinieren'}: ${U[p.res].n} ${'★'.repeat(p.s)}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n} + ${U[p.c.t].n}${pkNeed(p) ? ` + ${RES[U[p.res].needEl].n}-Stein${volkNeedOk(p.res, S.stash) ? '' : ' (fehlt im Lager)'}` : ''}</em>` : typeof mergeIn === 'function' ? mergeIn(p.a, p.c) : ''}<em class="pv">→ ${p.k === 'm' ? prevMerge(isRareU(p.c.t) ? p.c : p.a) : prevComb(p.a, p.c, p.res)}</em></span></button>`
+        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>${p.k === 'c' && MP.has(p.res) ? '🔖 ' : ''}${p.k === 'm' ? 'Verschmelzen' : 'Kombinieren'}: ${U[p.res].n} ${'★'.repeat(p.s)}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n} + ${U[p.c.t].n}</em>${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : typeof mergeIn === 'function' ? mergeIn(p.a, p.c) : ''}<em class="pv">→ ${p.k === 'm' ? prevMerge(isRareU(p.c.t) ? p.c : p.a) : prevComb(p.a, p.c, p.res)}</em></span></button>`
       );
     });
   }
   return op;
 }
-/* Reiter des Bauens (Truppen, Charaktere, Alchemie, Ausrüsten) und die Liste „Jetzt möglich“ mit Filter */
+/* Reiter des Bauens (Truppen, Alchemie, Armeelager) und die Liste „Jetzt möglich“ mit Filter.
+   Charaktere werden seit 2.12. im Reiter Truppen angeworben; der Reiter „Armeelager“ heißt Armeelager und zeigt das
+   ganze Heer (Schlüssel bleibt 'gear'). Ein alter Stand mit btab 'off' landet bei den Truppen. */
 function renderTabs(B, op) {
   /* Reiter mit gelber Zahl: wie viele Möglichkeiten es dort gerade gibt */
-  const chH = B && S.step === 'build' ? chPanel() : '',
-    enH = B && S.step === 'build' ? enchPanel() : '',
+  if (S.btab === 'off') S.btab = 'units';
+  const enH = B && S.step === 'build' ? enchPanel() : '',
     nReady = h => (h.match(/class="offc ready/g) || []).length,
-    grH = B && S.step === 'build' && S.btab === 'gear' ? gearPanel() : '',
-    TN = { units: op.length, off: nReady(chH), ench: nReady(enH), gear: S.stash.filter(x => x.type === 'rel').length };
+    grH = B && S.step === 'build' && S.btab === 'gear' ? (typeof campPanel === 'function' ? campPanel() : '') : '',
+    /* gelbe Zahl am Armeelager: Gegenstände im Lager und Charaktere ohne Regiment */
+    TN = {
+      units: op.length,
+      ench: nReady(enH),
+      gear: S.stash.filter(x => x.type === 'rel').length + allCh().filter(ch => !CHR[ch.c].free && !chHost(ch)).length
+    };
   $('btabs').innerHTML =
     S.step === 'build'
       ? [
           ['units', 'Truppen'],
-          ['off', 'Charaktere'],
           ['ench', 'Alchemie'],
-          ['gear', 'Ausrüsten']
+          ['gear', 'Armeelager']
         ]
           .map(
             ([k, n]) =>
@@ -967,17 +965,12 @@ function renderTabs(B, op) {
           )
           .join('')
       : '';
-  $('offP').innerHTML =
-    B && S.step === 'build' && S.btab === 'off'
-      ? chH
-      : B && S.step === 'build' && S.btab === 'ench'
-        ? enH
-        : grH;
+  $('offP').innerHTML = B && S.step === 'build' && S.btab === 'ench' ? enH : grH;
   /* Bildstreifen und Farben des Reiters (42-tabscene.js) */
   if (typeof tabScene === 'function') tabScene();
-  if ((S.btab === 'off' || S.btab === 'ench' || S.btab === 'gear') && S.step === 'build') op = [];
+  if ((S.btab === 'ench' || S.btab === 'gear') && S.step === 'build') op = [];
   /* Filter über der Liste: Bauen / Verschmelzen / Kombinieren – kurze Liste statt langer Seite */
-  const OK = { b: /<span>(Bauen|Beschwören)/, v: /<span>Verschmelzen/, k: /<span>Kombinieren/ },
+  const OK = { b: /<span>(Bauen|Beschwören|Anwerben)/, v: /<span>Verschmelzen/, k: /<span>Kombinieren/ },
     ocnt = k => op.filter(x => OK[k].test(x)).length,
     of = OK[S.ofl] && ocnt(S.ofl) ? S.ofl : 'all',
     shown = of === 'all' ? op : op.filter(x => OK[of].test(x));
@@ -1191,7 +1184,7 @@ function enchPanel() {
   return (
     `<h3>Schmiede und Alchemie</h3><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen oder ein Elementar-Charakter.</p><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
     (el.length || S.alcOut
-      ? `${typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`}<div class="cbt">${refOk ? `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcRefine'}" data-wk="schleif">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcCombine'}"${typeof alcKind === 'function' ? ` data-wk="${alcKind(sel)}"` : ''}${cmbOk ? '' : ' disabled'}>${typeof alcVerb === 'function' ? alcVerb(sel) : fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}${chips ? `<div class="echips">${chips}</div>` : ''}`
+      ? `${typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`}<div class="cbt">${refOk ? `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcRefine'}" data-wk="schleif">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcCombine'}"${typeof alcKind === 'function' ? ` data-wk="${alcKind(sel)}"` : ''}${cmbOk ? '' : ' disabled'}>${typeof alcVerb === 'function' ? alcVerb(sel) : fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}${chips ? `${typeof alcChipsHTML === 'function' ? alcChipsHTML(el, sel) : `<div class="echips">${chips}</div>`}${typeof alcPossibleHTML === 'function' ? alcPossibleHTML() : ''}` : ''}`
       : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (goldener Rand beim Kauf) etwa einmal je vier bis fünf Drafts.</p>') +
     `<h3>Ausgerüstet</h3>` +
     (its || '<p class="note">Noch kein Regiment trägt einen Gegenstand aus der Alchemie.</p>')
@@ -1218,7 +1211,7 @@ function alcOutHTML() {
     if (!ch) return '';
     ic = chSVG(ch.c);
     nm = CHR[ch.c].n;
-    kd = rarTag(O.q) + ' Charakter · im Reiter „Charaktere“ einem Regiment zuweisen';
+    kd = rarTag(O.q) + ' Charakter · im Reiter „Armeelager“ einem Regiment zuweisen';
     body = `<p>${chTxt(ch)}</p>`;
   } else if (O.type === 'st') {
     const st = { type: 'st', k: O.k, q: O.q };
@@ -1231,7 +1224,7 @@ function alcOutHTML() {
     if (!R) return '';
     ic = relSVG(R.ic, R.c, O.r, O.q);
     nm = R.n;
-    kd = `${rarTag(O.q)} ${SLI[slotOf(O.r)]} ${SLN[slotOf(O.r)]} · im Reiter „Ausrüsten“ anlegen`;
+    kd = `${rarTag(O.q)} ${SLI[slotOf(O.r)]} ${SLN[slotOf(O.r)]} · im Reiter „Armeelager“ anlegen`;
     body = `<p>${relDescQ(O.r, O.q)}</p>`;
   }
   return `<div class="eout">${O.isNew ? '<span class="enew">Neu im Rezeptbuch</span>' : ''}<div class="eosrc">${src}<i>→</i></div><div class="eoh"><span class="ti">${ic}</span><div><strong>${nm}</strong><small>${kd}</small></div></div>${body}</div>`;
@@ -1240,49 +1233,6 @@ function alcOutHTML() {
 /* Werte eines Gegenstands bei seiner Güte (wie stats() sie rechnet) */
 /* Ausrüsten: links die Träger (Regimenter, Charaktere), rechts die Gegenstände im Lager.
    Ziehen und ablegen – oder Gegenstand antippen, dann den Träger. */
-function gearPanel() {
-  const its = S.stash.map((st, i) => [st, i]).filter(([st]) => st.type === 'rel' && RELI[st.r]),
-    selIt = S.selS.length === 1 && S.stash[S.selS[0]] && S.stash[S.selS[0]].type === 'rel' ? S.stash[S.selS[0]] : null,
-    selSl = selIt ? slotOf(selIt.r) : '',
-    key = o => (isChr(o) ? 'c' + o.id : 'u' + o.uid),
-    /* ein Platz: belegt (ziehbar, ✕) oder leer (Ziel) */
-    slot = (o, sl) => {
-      const e = eqOf(o)[sl],
-        k = key(o) + ':' + sl,
-        tg = selSl === sl ? ' tgt' : '';
-      return e && RELI[e.r]
-        ? `<div class="gslot on${tg}" data-a="gOn" data-v="${k}" data-gt="${k}" data-dragr="${k}" style="--eb:${RELI[e.r].c}"><i>${SLI[sl]}</i><span><b>${RELI[e.r].n} ${rarTag(e.q)}</b><small>${relDescQ(e.r, e.q)}</small></span><button class="gx" data-a="gOff" data-v="${k}" aria-label="ablegen">✕</button></div>`
-        : `<div class="gslot${tg}" data-a="gOn" data-v="${k}" data-gt="${k}"><i>${SLI[sl]}</i><span class="gsn">${SLN[sl]}</span></div>`;
-    },
-    us = S.units
-      .filter(u => !isK(u))
-      .map(
-        u =>
-          `<div class="grow2"><div class="grh"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><strong>${uname(u.t, u.el)}${u.s > 1 ? ' ' + '★'.repeat(u.s) : ''}</strong>${u.ch ? `<small class="gch">mit ${CHR[u.ch.c].n}</small>` : ''}</div><div class="gslots">${slotsOf(u).map(sl => slot(u, sl)).join('')}</div></div>`
-      )
-      .join(''),
-    chs = allCh()
-      .filter(ch => !CHR[ch.c].free)
-      .map(ch => {
-        const h = chHost(ch),
-          H = champOf(ch);
-        return `<div class="grow2 ch"><div class="grh"><span class="ti">${chSVG(ch.c)}</span><strong>${CHR[ch.c].n}</strong><small class="gch">${h ? 'kämpft in ' + U[h.t].n : 'im Stab'} · ${H.hp} LP, Angriff ${H.atk}</small></div><div class="gslots">${SLC.map(sl => slot(ch, sl)).join('')}</div></div>`;
-      })
-      .join(''),
-    grp = [...SLU, ...SLC]
-      .map(sl => {
-        const L = its.filter(([st]) => slotOf(st.r) === sl);
-        return L.length
-          ? `<h5>${SLI[sl]} ${SLN[sl]}</h5>` +
-              L.map(
-                ([st, i]) =>
-                  `<button class="gitem${selIt && S.selS[0] === i ? ' sel' : ''}" data-a="fitem" data-v="${i}" data-dragi="${i}"><span class="ti">${itemSVG(st)}</span><span class="gm"><strong>${RELI[st.r].n} ${rarTag(st.q)}</strong><small>${relDescQ(st.r, st.q)}</small></span></button>`
-              ).join('')
-          : '';
-      })
-      .join('');
-  return `<h3>Ausrüsten</h3><div class="gear"><div class="gcol"><h4>Regimenter</h4>${us || '<p class="note">Noch keine Regimenter.</p>'}${chs ? `<h4>Charaktere</h4>${chs}` : ''}</div><div class="gcol gstash" data-gt="stash"><h4>Lager</h4>${grp || '<p class="note">Keine Gegenstände im Lager.</p>'}</div></div>`;
-}
 
 /* Werteblock einer Einheit (wie ein Profil im Tabletop): verbesserte Werte grün, gesunkene rot.
    Vergleich mit derselben Einheit frisch gebaut (1 Stern, Güte 0, ohne Charakter und Gegenstände). */

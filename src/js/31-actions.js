@@ -277,7 +277,7 @@ function recruit(v) {
   S.chr.push(ch);
   S.stash = S.stash.filter((_, i) => !S.selS.includes(i));
   S.selS = [];
-  S.msg = `${C.n} angeworben${k.q ? ` (Güte ${k.q})` : ''}.${rep} Zuweisen beim Aufstellen: Charakter antippen, dann ein Regiment auf dem Feld.`;
+  S.msg = `${C.n} angeworben${k.q ? ` (Güte ${k.q})` : ''}.${rep} Zuweisen im Reiter Armeelager – oder beim Aufstellen: Charakter antippen, dann ein Regiment.`;
 }
 function chSel(id) {
   if (S.selS.length === 1 && S.stash[S.selS[0]] && S.stash[S.selS[0]].type === 'rel') return equipC(id);

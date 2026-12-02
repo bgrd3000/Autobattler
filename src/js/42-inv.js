@@ -2,9 +2,9 @@
    In den Reitern „Truppen“ und „Charaktere“ schwebt über der unteren Knopfleiste eine schmale Leiste mit allem, was im
    Lager liegt – zusammengefasst: je Stapel nur Bild, Kürzel (drei Buchstaben) und Anzahl, geordnet nach Güte (beste
    zuerst, die Güte steht als kleine Marke vor ihrer Gruppe). Sie scrollt mit; höchstens zwei Zeilen, mehr durch Wischen.
-   Nur Anzeige – ausgewählt wird weiter über „Jetzt möglich“. Gegenstände stehen im Reiter „Ausrüsten“, nicht hier.
+   Nur Anzeige – ausgewählt wird weiter über „Jetzt möglich“. Gegenstände stehen im Reiter „Armeelager“, nicht hier.
    Aufruf: invRender() am Ende von renderStash (42-panels.js); Platz: <div id="invbar"> vor #navb (index.html). */
-const INV_TABS = ['units', 'off'];
+const INV_TABS = ['units']; /* der Reiter „Charaktere“ ist entfallen (2.12.) */
 /* Kürzel: die ersten drei Buchstaben des Rohstoff-Namens (Eis, Hol, Kri, Krä, Feu …) */
 const invAb = st => RES[st.k].n.slice(0, 3);
 /* Farbe der Güte-Marke: dieselbe wie der Rand der Steine (GQC, 40-icons.js: 1 grau, 2 grün, 3 blau, 4 violett, 5 orange, ab 6 rot);

@@ -116,7 +116,7 @@ Object.assign(EVT, {
     t: () => 'Ein Händler mit schwer beladenem Maultier kreuzt euren Weg.',
     o: [
       { n: 'Tauschen', d: E => `2 Rohstoffe (die häufigsten) gegen 1 ${RES[E.k].n} der Güte 2.`, ok: () => evRawN() >= 2, go: E => (evPayAny(2), `Getauscht: ${evGain(1, E.k, 2)}.`) },
-      { n: 'Kaufen', d: E => (E.r ? `${RELI[E.r].n} für 3 Rohstoffe.` : 'Nichts mehr da.'), ok: E => !!E.r && evRawN() >= 3, go: E => (evPayAny(3), `Gekauft: ${evGiveRel(E.r)}. Anlegen im Reiter „Ausrüsten“.`) },
+      { n: 'Kaufen', d: E => (E.r ? `${RELI[E.r].n} für 3 Rohstoffe.` : 'Nichts mehr da.'), ok: E => !!E.r && evRawN() >= 3, go: E => (evPayAny(3), `Gekauft: ${evGiveRel(E.r)}. Anlegen im Reiter „Armeelager“.`) },
       { n: 'Weiterziehen', d: () => 'Nichts geschieht.', go: () => 'Der Händler zieht weiter.' }
     ]
   },

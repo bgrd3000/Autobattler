@@ -3,31 +3,37 @@
      Truppen    – Musterplatz: zwei Soldaten üben den Schwertkampf, ein Schütze schießt auf die Scheibe, die Fahne weht
      Charaktere – Halle: Kaminfeuer, Kartentisch mit Kerze, jemand geht auf und ab, Banner an der Wand
      Alchemie   – Schmiede und Labor: Esse glüht, der Schmied schlägt Funken, in den Kolben steigen Blasen
-     Ausrüsten  – Rüstkammer: Schilde, Rüstung mit wanderndem Glanz, ein Knappe poliert, die Katze schläft
+     Armeelager – Heerlager bei Nacht (42-tabscene-volk.js ersetzt die alte Rüstkammer; dort auch Figuren und Farben je Volk)
    Ab und zu eine Kleinigkeit je Ort (Takt, Regeln und Zeichen-Werkzeug aus 47-burg.js: bpx, bspr, bflame, bglow).
    Neuer Reiter oder neue Kleinigkeit: Eintrag in TABSC ergänzen ({ n: Name, draw(g, W, H, t), ev: [...] }).
    Die Farben der Tafeln je Reiter stehen in style.css (body[data-bt]). Aufruf: tabScene() aus renderTabs. */
 const TSC = { cv: null, key: '' };
+/* Pixel in den Farben des gespielten Volkes: die Farbtafel (tsMap, 42-tabscene-volk.js) tauscht Banner, Kleidung,
+   Helme, Holz und Himmel; ohne das Modul oder ohne Volk bleibt die Grundfarbe */
+const tpx = (g, x, y, w, h, c) =>
+  bpx(g, x, y, w, h, (typeof tsMap === 'function' && typeof S !== 'undefined' && S && S.fac && tsMap(S.fac)[c]) || c);
 const TS_SKIN = '#d9a67a',
   TS_DARK = '#1a1614';
 /* kleine Figur, 3 breit und 10 hoch; (x, y) = Fußpunkt links, c = Kleidung, f = Schritt 0/1, hat = Helm/Kapuze */
 function tsMan(g, x, y, c, f, hat) {
-  bpx(g, x, y - 9, 3, 3, TS_SKIN);
-  if (hat) bpx(g, x, y - 10, 3, 2, hat);
-  bpx(g, x, y - 6, 3, 4, c);
-  bpx(g, x, y - 2, 1, f ? 1 : 2, TS_DARK);
-  bpx(g, x + 2, y - 2, 1, f ? 2 : 1, TS_DARK);
+  /* Gestalt und Hautfarbe des gespielten Volkes (42-tabscene-volk.js) */
+  if (typeof tsManFolk === 'function') return tsManFolk(g, tpx, tsFolk(), x, y, c, f, hat);
+  tpx(g, x, y - 9, 3, 3, TS_SKIN);
+  if (hat) tpx(g, x, y - 10, 3, 2, hat);
+  tpx(g, x, y - 6, 3, 4, c);
+  tpx(g, x, y - 2, 1, f ? 1 : 2, TS_DARK);
+  tpx(g, x + 2, y - 2, 1, f ? 2 : 1, TS_DARK);
 }
 /* Mauer aus Quadern (innen) bzw. Bohlenwand; fester Zufall je Stein */
 function tsWall(g, W, H, a, b, c, bw, bh) {
-  bpx(g, 0, 0, W, H, a);
+  tpx(g, 0, 0, W, H, a);
   for (let r = 0; r * bh < H; r++)
     for (let k = -1; k * bw < W; k++)
-      bpx(g, k * bw + (r % 2 ? bw / 2 : 0) + 1, r * bh + 1, bw - 1, bh - 1, bhash(r, k + 40) < 0.5 ? b : c);
+      tpx(g, k * bw + (r % 2 ? bw / 2 : 0) + 1, r * bh + 1, bw - 1, bh - 1, bhash(r, k + 40) < 0.5 ? b : c);
 }
 const tsFloor = (g, W, H, c, d) => {
-  bpx(g, 0, H - 4, W, 4, c);
-  bpx(g, 0, H - 4, W, 1, d);
+  tpx(g, 0, H - 4, W, 4, c);
+  tpx(g, 0, H - 4, W, 1, d);
 };
 
 const TABSC = {
@@ -36,24 +42,24 @@ const TABSC = {
     n: 'Musterplatz',
     draw(g, W, H, t) {
       const gy = H - 4;
-      for (let y = 0; y < gy; y += 3) bpx(g, 0, y, W, 3, ['#1c2038', '#252845', '#33304f', '#4a3a52', '#6b4a4c', '#8a5a44'][Math.min(5, Math.floor(y / 4))]);
+      for (let y = 0; y < gy; y += 3) tpx(g, 0, y, W, 3, ['#1c2038', '#252845', '#33304f', '#4a3a52', '#6b4a4c', '#8a5a44'][Math.min(5, Math.floor(y / 4))]);
       /* Palisade: spitze Pfähle */
       for (let x = 0; x < W; x += 4) {
-        bpx(g, x, gy - 11, 3, 11, bhash(x, 5) < 0.5 ? '#3a2a1c' : '#44311f');
-        bpx(g, x + 1, gy - 12, 1, 1, '#44311f');
+        tpx(g, x, gy - 11, 3, 11, bhash(x, 5) < 0.5 ? '#3a2a1c' : '#44311f');
+        tpx(g, x + 1, gy - 12, 1, 1, '#44311f');
       }
       tsFloor(g, W, H, '#4a3b28', '#5c4a30');
       /* Fahne links, weht */
-      bpx(g, 6, gy - 20, 1, 20, '#2a2018');
-      for (let j = 0; j < 8; j++) bpx(g, 7 + j, gy - 20 + Math.round(Math.sin(t * 5 - j * 0.8) * (j / 5)), 1, 4, j % 4 === 1 ? '#d9a441' : '#9c2f2c');
+      tpx(g, 6, gy - 20, 1, 20, '#2a2018');
+      for (let j = 0; j < 8; j++) tpx(g, 7 + j, gy - 20 + Math.round(Math.sin(t * 5 - j * 0.8) * (j / 5)), 1, 4, j % 4 === 1 ? '#d9a441' : '#9c2f2c');
       /* Waffenständer: Querbalken mit Speeren */
       const rx = 20;
-      bpx(g, rx, gy - 6, 12, 1, '#2a2018');
-      bpx(g, rx, gy - 6, 1, 6, '#2a2018');
-      bpx(g, rx + 11, gy - 6, 1, 6, '#2a2018');
+      tpx(g, rx, gy - 6, 12, 1, '#2a2018');
+      tpx(g, rx, gy - 6, 1, 6, '#2a2018');
+      tpx(g, rx + 11, gy - 6, 1, 6, '#2a2018');
       for (let i = 0; i < 4; i++) {
-        bpx(g, rx + 2 + i * 3, gy - 13, 1, 13, '#6b5433');
-        bpx(g, rx + 2 + i * 3, gy - 15, 1, 2, '#c9ccd6');
+        tpx(g, rx + 2 + i * 3, gy - 13, 1, 13, '#6b5433');
+        tpx(g, rx + 2 + i * 3, gy - 15, 1, 2, '#c9ccd6');
       }
       /* zwei Soldaten üben: Schwerter kreuzen sich im Takt, beim Treffen ein Funke */
       const cx = Math.round(W * 0.46),
@@ -61,25 +67,25 @@ const TABSC = {
       tsMan(g, cx - 6, gy, '#7a2e2c', f, '#8f949e');
       tsMan(g, cx + 4, gy, '#2e4a7a', 1 - f, '#8f949e');
       if (f) {
-        bpx(g, cx - 3, gy - 8, 3, 1, '#d8dbe4');
-        bpx(g, cx + 1, gy - 8, 3, 1, '#d8dbe4');
-        bpx(g, cx, gy - 9, 1, 1, '#ffe08a');
+        tpx(g, cx - 3, gy - 8, 3, 1, '#d8dbe4');
+        tpx(g, cx + 1, gy - 8, 3, 1, '#d8dbe4');
+        tpx(g, cx, gy - 9, 1, 1, '#ffe08a');
       } else {
-        bpx(g, cx - 3, gy - 11, 1, 4, '#d8dbe4');
-        bpx(g, cx + 3, gy - 11, 1, 4, '#d8dbe4');
+        tpx(g, cx - 3, gy - 11, 1, 4, '#d8dbe4');
+        tpx(g, cx + 3, gy - 11, 1, 4, '#d8dbe4');
       }
       /* Schütze und Scheibe rechts: alle vier Sekunden fliegt ein Pfeil */
       const ax = Math.round(W * 0.68),
         tx = W - 9,
         p = (t % 4) / 4;
       tsMan(g, ax, gy, '#35603a', 0, '#4a3520');
-      bpx(g, ax + 4, gy - 9, 1, 6, '#6b5433'); /* Bogen */
-      bpx(g, tx, gy - 10, 1, 10, '#2a2018');
-      bpx(g, tx - 2, gy - 12, 5, 5, '#e8e2d0');
-      bpx(g, tx - 1, gy - 11, 3, 3, '#9c2f2c');
-      bpx(g, tx, gy - 10, 1, 1, '#e8e2d0');
-      if (p < 0.12) bpx(g, ax + 5 + (p / 0.12) * (tx - ax - 8), gy - 8 - Math.sin((p / 0.12) * Math.PI) * 2, 3, 1, '#e8e2d0');
-      else bpx(g, tx - 4, gy - 10, 3, 1, '#c9b28a'); /* steckt */
+      tpx(g, ax + 4, gy - 9, 1, 6, '#6b5433'); /* Bogen */
+      tpx(g, tx, gy - 10, 1, 10, '#2a2018');
+      tpx(g, tx - 2, gy - 12, 5, 5, '#e8e2d0');
+      tpx(g, tx - 1, gy - 11, 3, 3, '#9c2f2c');
+      tpx(g, tx, gy - 10, 1, 1, '#e8e2d0');
+      if (p < 0.12) tpx(g, ax + 5 + (p / 0.12) * (tx - ax - 8), gy - 8 - Math.sin((p / 0.12) * Math.PI) * 2, 3, 1, '#e8e2d0');
+      else tpx(g, tx - 4, gy - 10, 3, 1, '#c9b28a'); /* steckt */
     },
     ev: [
       {
@@ -99,7 +105,7 @@ const TABSC = {
           const x = Math.round(-4 + p * (W + 8));
           bglow(g, x + 4, H - 14, 9, 0.6);
           tsMan(g, x, H - 4, '#5a4a2a', Math.floor(p * 40) % 2, '#b9a25a');
-          bpx(g, x + 4, H - 12, 1, 5, '#4a3520');
+          tpx(g, x + 4, H - 12, 1, 5, '#4a3520');
           bflame(g, x + 4, H - 12, p * 10, 0);
         }
       }
@@ -114,10 +120,10 @@ const TABSC = {
       tsFloor(g, W, H, '#3a2a1c', '#4a3624');
       /* Kamin links */
       bglow(g, 12, gy - 4, 22, 0.7 + 0.3 * Math.sin(t * 7) * Math.sin(t * 2.3));
-      bpx(g, 4, gy - 13, 17, 13, '#3d3836');
-      bpx(g, 3, gy - 14, 19, 2, '#4a4441');
-      bpx(g, 7, gy - 9, 11, 9, '#0d0a09');
-      bpx(g, 8, gy - 1, 9, 1, '#4a2a16'); /* Scheite */
+      tpx(g, 4, gy - 13, 17, 13, '#3d3836');
+      tpx(g, 3, gy - 14, 19, 2, '#4a4441');
+      tpx(g, 7, gy - 9, 11, 9, '#0d0a09');
+      tpx(g, 8, gy - 1, 9, 1, '#4a2a16'); /* Scheite */
       bflame(g, 10, gy - 1, t, 0);
       bflame(g, 14, gy - 1, t, 1);
       /* zwei Wandbanner, schwingen leicht */
@@ -126,19 +132,19 @@ const TABSC = {
         [Math.round(W * 0.8), '#2a3f7d']
       ].forEach(([x, c], i) => {
         const o = Math.round(Math.sin(t * 0.9 + i) * 0.6);
-        bpx(g, x - 4, 2, 9, 1, '#4a3b28');
-        bpx(g, x - 3 + o, 3, 7, 9, c);
-        bpx(g, x - 2 + o, 12, 5, 1, c);
-        bpx(g, x - 1 + o, 13, 3, 1, c);
-        bpx(g, x - 1 + o, 6, 3, 3, '#d9a441');
+        tpx(g, x - 4, 2, 9, 1, '#4a3b28');
+        tpx(g, x - 3 + o, 3, 7, 9, c);
+        tpx(g, x - 2 + o, 12, 5, 1, c);
+        tpx(g, x - 1 + o, 13, 3, 1, c);
+        tpx(g, x - 1 + o, 6, 3, 3, '#d9a441');
       });
       /* Kartentisch mit Kerze und Karte */
       const tx = Math.round(W * 0.48);
-      bpx(g, tx - 12, gy - 6, 26, 2, '#5a3d22');
-      bpx(g, tx - 10, gy - 4, 2, 4, '#3d2a18');
-      bpx(g, tx + 10, gy - 4, 2, 4, '#3d2a18');
-      bpx(g, tx - 6, gy - 7, 9, 1, '#e3d3a8'); /* Karte */
-      bpx(g, tx + 7, gy - 9, 1, 3, '#e8e2d0'); /* Kerze */
+      tpx(g, tx - 12, gy - 6, 26, 2, '#5a3d22');
+      tpx(g, tx - 10, gy - 4, 2, 4, '#3d2a18');
+      tpx(g, tx + 10, gy - 4, 2, 4, '#3d2a18');
+      tpx(g, tx - 6, gy - 7, 9, 1, '#e3d3a8'); /* Karte */
+      tpx(g, tx + 7, gy - 9, 1, 3, '#e8e2d0'); /* Kerze */
       bglow(g, tx + 7, gy - 11, 7, 0.5 + 0.2 * Math.sin(t * 9));
       bflame(g, tx + 7, gy - 9, t, 2);
       /* eine sitzt und liest, einer geht auf und ab */
@@ -147,9 +153,9 @@ const TABSC = {
         px2 = Math.round(tx + 18 + pace * (W - tx - 30));
       tsMan(g, px2, gy, '#6a5a2a', Math.floor(t * 3) % 2, null);
       /* Thron ganz rechts */
-      bpx(g, W - 9, gy - 13, 6, 13, '#4a2a16');
-      bpx(g, W - 10, gy - 5, 8, 2, '#7d2a2a');
-      bpx(g, W - 7, gy - 15, 2, 2, '#d9a441');
+      tpx(g, W - 9, gy - 13, 6, 13, '#4a2a16');
+      tpx(g, W - 10, gy - 5, 8, 2, '#7d2a2a');
+      tpx(g, W - 7, gy - 15, 2, 2, '#d9a441');
     },
     ev: [
       {
@@ -184,46 +190,46 @@ const TABSC = {
       /* Esse: gemauerter Ofen, die Öffnung glüht im Takt des Blasebalgs */
       const pulse = 0.65 + 0.35 * Math.sin(t * 2.6);
       bglow(g, 14, gy - 6, 26, pulse);
-      bpx(g, 4, gy - 15, 20, 15, '#3d3836');
-      bpx(g, 9, gy - 26, 9, 12, '#35302e'); /* Kamin */
-      bpx(g, 3, gy - 16, 22, 2, '#4a4441');
-      bpx(g, 8, gy - 10, 12, 8, '#3a1408');
-      bpx(g, 9, gy - 8, 10, 6, pulse > 0.8 ? '#ffb347' : '#e8742c');
-      bpx(g, 11, gy - 6, 6, 3, pulse > 0.8 ? '#ffe08a' : '#ffb347');
+      tpx(g, 4, gy - 15, 20, 15, '#3d3836');
+      tpx(g, 9, gy - 26, 9, 12, '#35302e'); /* Kamin */
+      tpx(g, 3, gy - 16, 22, 2, '#4a4441');
+      tpx(g, 8, gy - 10, 12, 8, '#3a1408');
+      tpx(g, 9, gy - 8, 10, 6, pulse > 0.8 ? '#ffb347' : '#e8742c');
+      tpx(g, 11, gy - 6, 6, 3, pulse > 0.8 ? '#ffe08a' : '#ffb347');
       /* Blasebalg */
-      bpx(g, 26, gy - 5 - Math.round(pulse * 2), 7, 3 + Math.round(pulse * 2), '#5a3d22');
-      bpx(g, 25, gy - 2, 3, 1, '#2a2018');
+      tpx(g, 26, gy - 5 - Math.round(pulse * 2), 7, 3 + Math.round(pulse * 2), '#5a3d22');
+      tpx(g, 25, gy - 2, 3, 1, '#2a2018');
       /* Amboss auf dem Stamm, Schmied mit Hammer: hebt, schlägt – beim Schlag stieben Funken */
       const ax = Math.round(W * 0.36),
         cyc = (t * 1.25) % 1,
         hit = cyc < 0.18;
-      bpx(g, ax, gy - 4, 6, 4, '#4a3520');
-      bpx(g, ax - 2, gy - 7, 10, 2, '#5d626e');
-      bpx(g, ax, gy - 5, 6, 1, '#474b55');
-      bpx(g, ax + 2, gy - 8, 4, 1, hit ? '#ffe08a' : '#e8742c'); /* Werkstück */
+      tpx(g, ax, gy - 4, 6, 4, '#4a3520');
+      tpx(g, ax - 2, gy - 7, 10, 2, '#5d626e');
+      tpx(g, ax, gy - 5, 6, 1, '#474b55');
+      tpx(g, ax + 2, gy - 8, 4, 1, hit ? '#ffe08a' : '#e8742c'); /* Werkstück */
       tsMan(g, ax - 7, gy, '#4a3a2a', 0, null);
-      bpx(g, ax - 7, gy - 5, 3, 3, '#6b4a2a'); /* Schürze */
+      tpx(g, ax - 7, gy - 5, 3, 3, '#6b4a2a'); /* Schürze */
       if (hit) {
-        bpx(g, ax - 4, gy - 8, 4, 1, '#6b5433');
-        bpx(g, ax, gy - 10, 3, 2, '#8f949e');
+        tpx(g, ax - 4, gy - 8, 4, 1, '#6b5433');
+        tpx(g, ax, gy - 10, 3, 2, '#8f949e');
         for (let i = 0; i < 5; i++) {
           const a = cyc / 0.18,
             vx = (bhash(i, Math.floor(t * 1.25)) - 0.4) * 12,
             vy = 3 + bhash(i + 9, Math.floor(t * 1.25)) * 6;
-          bpx(g, ax + 3 + vx * a, gy - 8 - vy * a + a * a * 6, 1, 1, i % 2 ? '#ffe08a' : '#ff9a3c');
+          tpx(g, ax + 3 + vx * a, gy - 8 - vy * a + a * a * 6, 1, 1, i % 2 ? '#ffe08a' : '#ff9a3c');
         }
       } else {
-        bpx(g, ax - 5, gy - 13, 1, 5, '#6b5433');
-        bpx(g, ax - 6, gy - 15, 3, 2, '#8f949e');
+        tpx(g, ax - 5, gy - 13, 1, 5, '#6b5433');
+        tpx(g, ax - 6, gy - 15, 3, 2, '#8f949e');
       }
       /* Löschtrog */
-      bpx(g, ax + 13, gy - 4, 8, 4, '#3d2a18');
-      bpx(g, ax + 14, gy - 4, 6, 1, '#3f6a8a');
+      tpx(g, ax + 13, gy - 4, 8, 4, '#3d2a18');
+      tpx(g, ax + 14, gy - 4, 6, 1, '#3f6a8a');
       /* Labor: Tisch mit drei Kolben, in denen Blasen steigen; Regal mit Gläsern; Kräuterbund */
       const lx = Math.round(W * 0.72);
-      bpx(g, lx - 6, gy - 6, W - lx + 2, 2, '#5a3d22');
-      bpx(g, lx - 4, gy - 4, 2, 4, '#3d2a18');
-      bpx(g, W - 8, gy - 4, 2, 4, '#3d2a18');
+      tpx(g, lx - 6, gy - 6, W - lx + 2, 2, '#5a3d22');
+      tpx(g, lx - 4, gy - 4, 2, 4, '#3d2a18');
+      tpx(g, W - 8, gy - 4, 2, 4, '#3d2a18');
       [
         ['#6bd66b', 0],
         ['#b07cff', 9],
@@ -231,17 +237,17 @@ const TABSC = {
       ].forEach(([c, dx], i) => {
         const x = lx + dx;
         if (x > W - 8) return;
-        bpx(g, x + 1, gy - 11, 1, 2, '#c8d4d8'); /* Hals */
-        bpx(g, x, gy - 9, 3, 3, c);
-        bpx(g, x - 1, gy - 8, 5, 2, c);
+        tpx(g, x + 1, gy - 11, 1, 2, '#c8d4d8'); /* Hals */
+        tpx(g, x, gy - 9, 3, 3, c);
+        tpx(g, x - 1, gy - 8, 5, 2, c);
         const b = (t * 0.9 + i * 0.37) % 1;
         g.globalAlpha = 1 - b;
-        bpx(g, x + 1 + Math.round(Math.sin(b * 6 + i)), gy - 12 - b * 7, 1, 1, c);
+        tpx(g, x + 1 + Math.round(Math.sin(b * 6 + i)), gy - 12 - b * 7, 1, 1, c);
         g.globalAlpha = 1;
       });
-      bpx(g, lx - 2, 5, W - lx - 2, 1, '#4a3520'); /* Regal */
-      for (let i = 0; lx + i * 5 < W - 6; i++) bpx(g, lx + i * 5, 2, 3, 3, ['#8a5a44', '#4a7a5a', '#7a6a2a', '#5a4a7a'][i % 4]);
-      for (let i = 0; i < 3; i++) bpx(g, Math.round(W * 0.6) + i * 2, 1, 1, 4 + (i % 2), '#4f7a3a'); /* Kräuter */
+      tpx(g, lx - 2, 5, W - lx - 2, 1, '#4a3520'); /* Regal */
+      for (let i = 0; lx + i * 5 < W - 6; i++) tpx(g, lx + i * 5, 2, 3, 3, ['#8a5a44', '#4a7a5a', '#7a6a2a', '#5a4a7a'][i % 4]);
+      for (let i = 0; i < 3; i++) tpx(g, Math.round(W * 0.6) + i * 2, 1, 1, 4 + (i % 2), '#4f7a3a'); /* Kräuter */
     },
     ev: [
       {
@@ -252,7 +258,7 @@ const TABSC = {
           for (let i = 0; i < 6; i++) {
             const a = (p * 1.6 + i / 6) % 1;
             g.globalAlpha = 0.5 * (1 - a) * (1 - p);
-            bpx(g, x + Math.sin(a * 5 + i) * 3, H - 9 - a * 16, 2, 2, '#c8d4d8');
+            tpx(g, x + Math.sin(a * 5 + i) * 3, H - 9 - a * 16, 2, 2, '#c8d4d8');
           }
           g.globalAlpha = 1;
         }
@@ -266,7 +272,7 @@ const TABSC = {
             c = ['#6bd66b', '#b07cff'][s.i],
             r = 2 + p * 7;
           g.globalAlpha = 0.7 * (1 - p);
-          for (let i = 0; i < 8; i++) bpx(g, x + Math.cos(i * 0.8) * r, H - 15 - p * 6 + Math.sin(i * 0.8) * r * 0.6, 2, 2, c);
+          for (let i = 0; i < 8; i++) tpx(g, x + Math.cos(i * 0.8) * r, H - 15 - p * 6 + Math.sin(i * 0.8) * r * 0.6, 2, 2, c);
           g.globalAlpha = 1;
         }
       },
@@ -278,7 +284,7 @@ const TABSC = {
             const vx = (bhash(i, 77) - 0.3) * 30,
               vy = 8 + bhash(i, 78) * 12;
             g.globalAlpha = 1 - p;
-            bpx(g, 14 + vx * p, H - 12 - vy * p + p * p * 22, 1, 1, i % 3 ? '#ff9a3c' : '#ffe08a');
+            tpx(g, 14 + vx * p, H - 12 - vy * p + p * p * 22, 1, 1, i % 3 ? '#ff9a3c' : '#ffe08a');
           }
           g.globalAlpha = 1;
         }
@@ -291,24 +297,24 @@ const TABSC = {
     draw(g, W, H, t) {
       const gy = H - 4;
       /* Bohlenwand */
-      bpx(g, 0, 0, W, H, '#2a1f17');
-      for (let x = 0; x < W; x += 6) bpx(g, x, 0, 1, H, '#211810');
+      tpx(g, 0, 0, W, H, '#2a1f17');
+      for (let x = 0; x < W; x += 6) tpx(g, x, 0, 1, H, '#211810');
       tsFloor(g, W, H, '#3a2a1c', '#4a3624');
       /* Laterne, pendelt ganz leicht */
       const lx = Math.round(W * 0.5) + Math.round(Math.sin(t * 1.1) * 1);
       bglow(g, lx, 6, 18, 0.55 + 0.1 * Math.sin(t * 8));
-      bpx(g, Math.round(W * 0.5), 0, 1, 3, '#3b3f4a');
-      bpx(g, lx - 1, 3, 3, 4, '#3b3f4a');
-      bpx(g, lx, 4, 1, 2, '#ffe08a');
+      tpx(g, Math.round(W * 0.5), 0, 1, 3, '#3b3f4a');
+      tpx(g, lx - 1, 3, 3, 4, '#3b3f4a');
+      tpx(g, lx, 4, 1, 2, '#ffe08a');
       /* Rüstungsständer links: Helm und Harnisch, ein Glanzlicht wandert darüber */
       const ax = 8;
-      bpx(g, ax + 2, gy - 4, 1, 4, '#3d2a18');
-      bpx(g, ax, gy - 12, 5, 8, '#8f949e');
-      bpx(g, ax - 1, gy - 11, 7, 2, '#a9aeb9');
-      bpx(g, ax + 1, gy - 16, 3, 3, '#8f949e');
-      bpx(g, ax + 1, gy - 15, 3, 1, '#2a2d36');
+      tpx(g, ax + 2, gy - 4, 1, 4, '#3d2a18');
+      tpx(g, ax, gy - 12, 5, 8, '#8f949e');
+      tpx(g, ax - 1, gy - 11, 7, 2, '#a9aeb9');
+      tpx(g, ax + 1, gy - 16, 3, 3, '#8f949e');
+      tpx(g, ax + 1, gy - 15, 3, 1, '#2a2d36');
       const gl = (t % 5) / 5;
-      if (gl < 0.25) bpx(g, ax + Math.round((gl / 0.25) * 4), gy - 12 + Math.round((gl / 0.25) * 6), 1, 2, '#ffffff');
+      if (gl < 0.25) tpx(g, ax + Math.round((gl / 0.25) * 4), gy - 12 + Math.round((gl / 0.25) * 6), 1, 2, '#ffffff');
       /* Schilde an der Wand */
       [
         ['#9c2f2c', 0.2],
@@ -317,34 +323,34 @@ const TABSC = {
         ['#6a5a2a', 0.74]
       ].forEach(([c, fx]) => {
         const x = Math.round(W * fx);
-        bpx(g, x - 2, 1, 5, 6, c);
-        bpx(g, x - 1, 7, 3, 1, c);
-        bpx(g, x, 8, 1, 1, c);
-        bpx(g, x, 3, 1, 2, '#d9a441');
+        tpx(g, x - 2, 1, 5, 6, c);
+        tpx(g, x - 1, 7, 3, 1, c);
+        tpx(g, x, 8, 1, 1, c);
+        tpx(g, x, 3, 1, 2, '#d9a441');
       });
       /* Speerständer */
       const sx = Math.round(W * 0.84);
-      bpx(g, sx - 1, gy - 5, 11, 1, '#2a2018');
+      tpx(g, sx - 1, gy - 5, 11, 1, '#2a2018');
       for (let i = 0; i < 4; i++) {
-        bpx(g, sx + i * 3, gy - 15, 1, 15, '#6b5433');
-        bpx(g, sx + i * 3, gy - 17, 1, 2, '#c9ccd6');
+        tpx(g, sx + i * 3, gy - 15, 1, 15, '#6b5433');
+        tpx(g, sx + i * 3, gy - 17, 1, 2, '#c9ccd6');
       }
       /* Werkbank: der Knappe poliert einen Helm, der Arm geht hin und her */
       const bx = Math.round(W * 0.3);
-      bpx(g, bx, gy - 6, 16, 2, '#5a3d22');
-      bpx(g, bx + 1, gy - 4, 2, 4, '#3d2a18');
-      bpx(g, bx + 13, gy - 4, 2, 4, '#3d2a18');
-      bpx(g, bx + 8, gy - 9, 4, 3, '#a9aeb9');
+      tpx(g, bx, gy - 6, 16, 2, '#5a3d22');
+      tpx(g, bx + 1, gy - 4, 2, 4, '#3d2a18');
+      tpx(g, bx + 13, gy - 4, 2, 4, '#3d2a18');
+      tpx(g, bx + 8, gy - 9, 4, 3, '#a9aeb9');
       tsMan(g, bx + 3, gy, '#4a5a6a', 0, null);
-      bpx(g, bx + 6 + (Math.floor(t * 3) % 2), gy - 8, 2, 1, '#e8e2d0'); /* Tuch */
+      tpx(g, bx + 6 + (Math.floor(t * 3) % 2), gy - 8, 2, 1, '#e8e2d0'); /* Tuch */
       /* Truhe, darauf schläft die Katze: der Schwanz zuckt ab und zu */
       const cx = Math.round(W * 0.6);
-      bpx(g, cx, gy - 5, 12, 5, '#5a3d22');
-      bpx(g, cx, gy - 5, 12, 1, '#7a5632');
-      bpx(g, cx + 5, gy - 3, 2, 2, '#d9a441');
-      bpx(g, cx + 2, gy - 7, 6, 2, '#3a3a3e');
-      bpx(g, cx + 1, gy - 8, 2, 2, '#3a3a3e');
-      bpx(g, cx + 8, gy - (Math.floor(t * 0.7) % 4 === 0 ? 8 : 7), 2, 1, '#3a3a3e');
+      tpx(g, cx, gy - 5, 12, 5, '#5a3d22');
+      tpx(g, cx, gy - 5, 12, 1, '#7a5632');
+      tpx(g, cx + 5, gy - 3, 2, 2, '#d9a441');
+      tpx(g, cx + 2, gy - 7, 6, 2, '#3a3a3e');
+      tpx(g, cx + 1, gy - 8, 2, 2, '#3a3a3e');
+      tpx(g, cx + 8, gy - (Math.floor(t * 0.7) % 4 === 0 ? 8 : 7), 2, 1, '#3a3a3e');
     },
     ev: [
       {

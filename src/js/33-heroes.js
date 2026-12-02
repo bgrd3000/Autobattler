@@ -501,7 +501,7 @@ function heroModal() {
   } else if (N.art) {
     body =
       head('Glückwunsch', HSITE[N.site].n) +
-      `<div class="rtok">${itemSVG({ type: 'rel', r: N.art, q: HEROQ.aq })}</div><h3>${RELI[N.art].n}</h3><p class="note">${slotOf(N.art) === 'a' ? 'Artefakt für einen Charakter (✦)' : (typeof SLN !== 'undefined' && SLN[slotOf(N.art)]) || 'Gegenstand'} – liegt im Lager, anlegen im Reiter „Ausrüsten“.</p><p class="rab">${relDescQ(N.art, HEROQ.aq)}</p>`;
+      `<div class="rtok">${itemSVG({ type: 'rel', r: N.art, q: HEROQ.aq })}</div><h3>${RELI[N.art].n}</h3><p class="note">${slotOf(N.art) === 'a' ? 'Artefakt für einen Charakter (✦)' : (typeof SLN !== 'undefined' && SLN[slotOf(N.art)]) || 'Gegenstand'} – liegt im Lager, anlegen im Reiter „Armeelager“.</p><p class="rab">${relDescQ(N.art, HEROQ.aq)}</p>`;
   } else if (N.hort) {
     /* Drachenhort (33-treasure.js) */
     body =
