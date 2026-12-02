@@ -7767,6 +7767,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
 .al .alr.als .chd > summary {
   padding: 1px 2px;
   font-size: 13px;
+}
 /* Metagame (claude/metagame.md): Rückmeldung nach einem Ereignis (33-events.js) */
 .evres .evpick {
   margin: 4px 0 2px;
