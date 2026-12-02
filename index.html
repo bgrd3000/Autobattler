@@ -36663,9 +36663,10 @@ function mpAuto() {
   mpPick(bi);
 }
 async function mpFight() {
-  /* doppelter Tipp auf „Schlacht“ oder Aufruf im Wartezustand: nichts tun – sonst antwortet der Server, wenn die
-     Schlacht inzwischen gerechnet ist, mit einem Fehler, und der Spieler fiel aus dem Wartezustand (blieb hängen) */
-  if (MP.busy || S.phase === 'wait') return;
+  /* nur aus der Bau-/Aufstellphase: ein doppelter Tipp auf „Schlacht“ oder ein Aufruf während Warten, Schlacht oder
+     Ergebnis tut nichts – sonst antwortet der Server, wenn die Schlacht schon gerechnet ist, mit einem Fehler, und der
+     Spieler fiel aus dem Ablauf (blieb hängen) */
+  if (MP.busy || S.phase !== 'build') return;
   if (S.mp.rest) {
     S.phase = 'wait';
     S.mp.wait = 'route';
