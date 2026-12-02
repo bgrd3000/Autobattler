@@ -131,7 +131,7 @@ chk(/Seltene Einheiten/.test(rulesHTML()) && !/undefined|NaN/.test(rulesHTML()),
   chk(!equipSlot(v, S.stash.length - 1), 'normale Regimenter haben keinen Artefakt-Platz');
   chk(eqTr(u) && Object.keys(eqTr(u)).length > 0, 'Artefakt wirkt im Kampf (Fähigkeiten über eqTr)');
   S.btab = 'gear';
-  chk((gearPanel().match(/data-gt="u\d+:a"/g) || []).length >= 1 && !/undefined|NaN/.test(gearPanel()), 'Ausrüsten-Reiter zeigt den Zusatzplatz');
+  chk((campPanel().match(/data-gt="u\d+:a"/g) || []).length >= 1 && !/undefined|NaN/.test(campPanel()), 'Armeelager zeigt den Zusatzplatz');
   const us = [mk('oKP', ''), mk('oRT', '')];
   chk(aiEquip(us, [], { r: a, q: 2 }) && eqOf(us[1]).a, 'KI legt Artefakte auf den Zusatzplatz');
   chk(w && aiEquip(us, [], { r: w, q: 2 }), 'KI legt weiter Waffen an');

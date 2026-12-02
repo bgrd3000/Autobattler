@@ -12,10 +12,11 @@ for(const F of FK){
  // levy + upgrade
 
  // officers
- click('btab','off');const gc=Object.keys(CHR).find(c=>CHR[c].fac===F&&CHR[c].gen);S.stash=[...CHR[gc].need.map(k=>({type:'st',k,q:1})),{type:'st',k:'e',q:1}];click('stash','0');click('stash','1');click('stash','2');chk(S.selS.length===3,'Inventar: 3 Steine gewählt (Stapel) '+S.selS);
+ /* der Reiter „Charaktere“ ist seit 2.12. entfallen (Anwerben in der Bau-Liste); die Auswahl dreier Steine wird hier direkt gesetzt */
+ const gc=Object.keys(CHR).find(c=>CHR[c].fac===F&&CHR[c].gen);S.stash=[...CHR[gc].need.map(k=>({type:'st',k,q:1})),{type:'st',k:'e',q:1}];S.selS=[0,1,2];
  click('recruit',gc);chk(!S.chr.some(c=>c.c===gc),'mit drei Steinen kein Anwerben (Rezept = genau zwei)');S.selS=[0,1];click('recruit',gc);const g=S.chr.find(c=>c.c===gc);chk(g&&chLv(g)===CHLV,'General angeworben '+CHR[gc].n+' mit voller Stufe');chk(genLv(S.units,S.chr)===CHLV,'Generalsstufe '+genLv(S.units,S.chr));
  click('chsel',''+g.id);click('unit',''+u0.uid);chk(u0.ch===g&&!S.chr.length,'angeschlossen: '+S.msg);chk(stats(u0).atk>=0,'stats ok');
- chk(/Dein Stab/.test($('offP').innerHTML)&&!/undefined|NaN/.test($('offP').innerHTML),'Charakter-Fenster');
+ {const bt=S.btab;S.step='build';S.btab='gear';render();chk(/Armeelager/.test($('offP').innerHTML)&&$('offP').innerHTML.includes(CHR[gc].n)&&!/undefined|NaN/.test($('offP').innerHTML),'Armeelager zeigt den Charakter am Regiment');S.btab=bt;render();}
  const oc=Object.keys(CHR).find(c=>CHR[c].fac===F&&CHR[c].rk===1);S.stash=CHR[oc].need.map(k=>({type:'st',k,q:1}));S.selS=[0,1];click('recruit',oc);const o1=S.chr.find(c=>c.c===oc);const v2=S.units.find(u=>u!==u0&&canLead(u));click('chsel',''+o1.id);click('unit',''+v2.uid);chk(v2.ch===o1,'Unteroffizier an '+U[v2.t].n);click('btab','units');
  // combo
  const [a,b,c]=HYB.find(h=>U[h[0]].fac===F);const x=mk(a,'',0),y=mk(b,'',0);S.units.push(x,y);S.selU=[x.uid,y.uid];click('combineA');chk(x.t===c,'Kombi '+U[c].n);

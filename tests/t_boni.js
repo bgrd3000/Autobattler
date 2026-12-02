@@ -148,7 +148,8 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
  render();chk(/zHB|Hellebard/.test($('marks').innerHTML)||$('marks').innerHTML.length>0,'Lesezeichen im Draft angezeigt');}
 // Reiter Ausrüsten: antippen anlegen, ablegen
 {click('restart');click('fac','he');click('autoD');S.step='build';S.btab='gear';const r=Object.keys(RELI).find(k=>RELI[k].alc&&k.startsWith('al')&&SLU.includes(slotOf(k)));S.stash.push({type:'rel',r,q:2});render();
- chk(/Ausrüsten/.test($('offP').innerHTML)&&/data-gt="stash"/.test($('offP').innerHTML),'Ausrüsten-Reiter zeigt Träger und Lager');
+ /* seit 2.12. heißt der Reiter „Armeelager“ (42-armeelager.js) und zeigt das ganze Heer */
+ chk(/Armeelager/.test($('offP').innerHTML)&&/data-gt="u\d+:/.test($('offP').innerHTML)&&!/undefined|NaN/.test($('offP').innerHTML),'Armeelager zeigt die Regimenter mit ihren Plätzen');
  const u=S.units.find(u=>!isK(u)),i=S.stash.length-1;click('fitem',''+i);click('gOn','u'+u.uid+':'+slotOf(r));chk(eqOf(u)[slotOf(r)]&&eqOf(u)[slotOf(r)].r===r&&!S.stash.some(s=>s.type==='rel'&&s.r===r),'Gegenstand angelegt');
  click('gOff','u'+u.uid+':'+slotOf(r));chk(!eqOf(u)[slotOf(r)]&&S.stash.some(s=>s.type==='rel'&&s.r===r),'Gegenstand abgelegt');}
 // Seitliche Aufstellung: gleiches Gelände, Zonen links/rechts

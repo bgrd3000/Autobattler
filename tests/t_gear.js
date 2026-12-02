@@ -18,7 +18,7 @@ click('restart');click('fac','zw');click('autoD');
  S.phase='build';S.stash=[{type:'st',k:'u',q:5},{type:'st',k:'a',q:4}];S.alc=[];click('alcPick','0');click('alcPick','1');
  chk(S.alc.length===2,'Kräuter/Arkan lassen sich einsetzen');click('alcCombine');
  chk(S.alcOut&&S.alcOut.type==='rel'&&S.stash.some(x=>x.type==='rel'&&RELI[x.r].gear),'Kombinieren mit Rohstoff ergibt Ausrüstung');
- chk(alcOutHTML().includes('Ausrüsten'),'Ergebnis-Anzeige für Ausrüstung');}
+ chk(/Ausrüsten|Armeelager/.test(alcOutHTML()),'Ergebnis-Anzeige für Ausrüstung');}
 // Plätze
 {const byS=s=>gearAll().map(gearDef).find(id=>slotOf(id)===s);
  const u=S.units.find(x=>!isK(x)&&!U[x.t].cre)||S.units.find(x=>!isK(x));

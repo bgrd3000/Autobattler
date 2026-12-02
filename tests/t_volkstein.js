@@ -21,7 +21,7 @@
     b = mk('gSN', '');
   S.units.push(a, b);
   const line = () => buildOpts({}, armyPairs()).find(x => /Fäulnisflut/.test(x)) || '';
-  chk(/ disabled/.test(line()) && /Dunkelheit-Stein \(fehlt im Lager\)/.test(line()), 'Paar-Liste ohne Stein: gesperrt, nennt den Stein');
+  chk(/ disabled/.test(line()) && /Dunkelheit-Stein/.test(line()) && /fehlt/.test(line()), 'Paar-Liste ohne Stein: gesperrt, nennt den Stein');
   click('pku', 'c' + a.uid + ',' + b.uid);
   chk(S.units.some(u => u.t === 'gWF'), 'ohne Stein wird nicht kombiniert');
   take({ type: 'st', k: 'D', q: 1 });
