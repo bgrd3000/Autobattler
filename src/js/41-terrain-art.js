@@ -60,7 +60,30 @@ function taPick(L, r) {
 /* Wälder: Unterholz und Totholz am Boden, Büsche am Waldrand, dann Bäume von oben nach unten (Kronen überdecken
    sich richtig). Am Rand kleinere Bäume, innen große. */
 /* Totholz (Welkender Hain): kahle, graue Bäume statt der Bäume des Bioms */
-const TA_DEAD = { k: 'tot', w: 1, c: ['#5a5148', '#4a433c', '#6a6054'] };
+const TA_DEAD = { k: 'tot', w: 1, c: ['#8c8270', '#7a7162', '#a09482'] };
+/* Boden unter Totholz: dunkler Grund mit fahlgrünem Leuchten (Florens, 2.12.: „der Fleck sollte grün leuchten") */
+const TA_GLOW = { base: 'rgba(40,46,34,.30)', glow: 'rgba(90,255,70,.03)', r: 2.2 };
+function paintDeadGround(g, R, PX, glow) {
+  if (!R.dead) return;
+  const C = [];
+  for (let y = 0; y < GH; y++)
+    for (let x = 0; x < GW; x++)
+      if (R.dead[ci(x, y)] && R.ter[ci(x, y)] === TC.forest && !paintOut(x + 0.5, y + 0.5)) C.push([x + 0.5, y + 0.5]);
+  if (!C.length) return;
+  const dot = (r, fs) => {
+    g.fillStyle = fs;
+    for (const [x, y] of C) {
+      g.beginPath();
+      g.arc(x * PX, y * PX, r * PX, 0, 7);
+      g.fill();
+    }
+  };
+  if (!glow) return dot(0.85, TA_GLOW.base);
+  const op = g.globalCompositeOperation;
+  g.globalCompositeOperation = 'lighter';
+  dot(TA_GLOW.r, TA_GLOW.glow);
+  g.globalCompositeOperation = op;
+}
 function paintTrees(g, R, PX) {
   const J = (a, b, s = 0) => hsh(((a + s * 13.7) * 9) | 0, ((b - s * 7.3) * 11) | 0),
     isF = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH && R.ter[ci(x, y)] === TC.forest && R.dep[ci(x, y)] <= 0.15,
@@ -76,6 +99,7 @@ function paintTrees(g, R, PX) {
     }
     return n / 8;
   };
+  paintDeadGround(g, R, PX);
   /* Boden: Farnwedel, Totholz, bemooste Steine */
   for (let y = 0.6; y < GH; y += 1.3)
     for (let x = 0.6; x < GW; x += 1.3) {
@@ -159,6 +183,8 @@ function paintTrees(g, R, PX) {
     g.fill();
   }
   for (const t of T) taTree(g, t, PX, snowy);
+  /* grünes Leuchten über dem Totholz, nach den Kronen */
+  paintDeadGround(g, R, PX, true);
 }
 
 function taTree(g, t, PX, snowy) {
