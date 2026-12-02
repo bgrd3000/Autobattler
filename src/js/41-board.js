@@ -409,10 +409,13 @@ function pulse(el, c) {
   el.classList.add(c);
   setTimeout(() => el.classList.remove(c), 520);
 }
+/* Zahlen im Kampftext ganz anzeigen: Schaden und Heilung sind teils Bruchzahlen (Prozent-Heilung, Volksregeln) –
+   gerundet wird nur die Anzeige, die Rechnung der Schlacht bleibt gleich. Kleine Werte zeigen mindestens 1. */
+const numTxt = txt => String(txt).replace(/\d+\.\d+/g, m => String(Math.max(1, Math.round(+m))));
 function num(x, y, txt, c) {
   const n = document.createElement('div');
   n.className = 'num ' + (c || '');
-  n.textContent = txt;
+  n.textContent = numTxt(txt);
   n.style.left = (x * 100) / GW + '%';
   n.style.top = (y * 100) / GH - 4 + '%';
   layer.appendChild(n);

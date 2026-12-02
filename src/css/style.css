@@ -6923,3 +6923,9 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
 .dps .dpg {
   font-size: 12.5px;
 }
+
+/* Paar-Liste: Kombination, für die ein Element-Stein fehlt (19-volk.js, needEl) */
+.opt:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

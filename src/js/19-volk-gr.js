@@ -72,11 +72,12 @@
       gSN: { n: 'Sporennebel', par: ['gSS', 'gPH'], role: 'artillerie', plague: 2, cls: 'siege', tr: 4, sym: 'u-sling', icon: 'cauldron', ic: 'engine+leaf', dx: 'Schleudern mit Kesseln voller Sporen, die ganze Regimenter krank machen' },
       gDH: { n: 'Dornhatz', par: ['gGH', 'gDB'], role: 'leicht', hunt: 2, mnt: 'stag', wp: 'bow', icon: 'bolts', ic: 'm:stag|bow', dx: 'Dornbogner auf Geisterhirschen, die Fliehende jagen' },
       gWF: { n: 'Wurzelflut', par: ['gWL', 'gGD'], role: 'horde', swarm: 1, horde: 100, rng: 0, wp: '', icon: 'world', ic: 'x:root,ghost', dx: 'Wurzelleichen und Geister, eine Welle aus Erde und Moder' },
-      /* Stufe 3: brauchen beim Kombinieren einen Tod- oder Leben-Stein (needEl, 19-volk.js) */
-      gHH: { n: 'Der Gehängte Hain', par: ['gGB', 'gWG'], role: 'monster', needEl: 'X', fear: 1, rg: 3, tr: 6, bd: 'giant', wp: '', icon: 'skull', ic: 'k:tree', dx: 'Ein wandelnder Wald aus Galgen. Was er fängt, hängt er auf' },
-      gWK: { n: 'Die Wiederkehr', par: ['gMH', 'gFJ'], role: 'reiter', needEl: 'Y', revive: 1, mnt: 'stag', wp: 'staff', icon: 'moon', ic: 'k:stag', dx: 'Reiter, in deren Nähe die Gefallenen wieder aufstehen' },
-      gFF: { n: 'Fäulnisflut', par: ['gWF', 'gSN'], role: 'horde', needEl: 'X', plague: 2, horde: 110, cls: 'foot', rng: 0, wp: '', icon: 'cauldron', ic: 'k:mushroom', dx: 'Eine Flut aus Leichen und Sporen. Wo sie geht, verfault das Gras' },
-      gEJ: { n: 'Die Ewige Jagd', par: ['gDH', 'gKW'], role: 'flieger', needEl: 'Y', hunt: 3, wp: '', icon: 'eye', ic: 'k:crow', dx: 'Krähen und Geisterhirsche über dem Feld – keiner entkommt' }
+      /* Stufe 3: brauchen beim Kombinieren einen Dunkelheit- oder Wasser-Stein (needEl, 19-volk.js). Grundsteine statt
+         Tod/Leben (Florens, 2.12., 19:30/20:20): die seltenen Steine kamen nur etwa einmal in 40 Drafts */
+      gHH: { n: 'Der Gehängte Hain', par: ['gGB', 'gWG'], role: 'monster', needEl: 'D', fear: 1, rg: 3, tr: 6, bd: 'giant', wp: '', icon: 'skull', ic: 'k:tree', dx: 'Ein wandelnder Wald aus Galgen. Was er fängt, hängt er auf' },
+      gWK: { n: 'Die Wiederkehr', par: ['gMH', 'gFJ'], role: 'reiter', needEl: 'I', revive: 1, mnt: 'stag', wp: 'staff', icon: 'moon', ic: 'k:stag', dx: 'Reiter, in deren Nähe die Gefallenen wieder aufstehen' },
+      gFF: { n: 'Fäulnisflut', par: ['gWF', 'gSN'], role: 'horde', needEl: 'D', plague: 2, horde: 110, cls: 'foot', rng: 0, wp: '', icon: 'cauldron', ic: 'k:mushroom', dx: 'Eine Flut aus Leichen und Sporen. Wo sie geht, verfault das Gras' },
+      gEJ: { n: 'Die Ewige Jagd', par: ['gDH', 'gKW'], role: 'flieger', needEl: 'I', hunt: 3, wp: '', icon: 'eye', ic: 'k:crow', dx: 'Krähen und Geisterhirsche über dem Feld – keiner entkommt' }
     },
     crit: { gMK: { crit: 0.2, drop: 'br' } },
     rare: {
@@ -353,7 +354,7 @@
       }
     },
     rules:
-      '<b>Welkender Hain:</b> Unter dem Heer wächst zu Beginn Totholz, dazu vor beiden Flügeln. Jedes Regiment, das fällt (eigenes oder feindliches), lässt Totholz zurück; Sporenschleudern säen es, wo sie einschlagen; der Grabgärtner pflanzt es, wo er steht. Totholz ist Wald (Deckung, Sicht 8), Feuer brennt es nieder, im Blütenland wächst nichts nach. Im Totholz heilen die Regimenter des Hains 1,5 % LP alle 2 s und gehen ungebremst; Feinde darin legen Mutproben mit −1 ab. Alle Regimenter des Hains fliehen nie – aber wer länger als 20 s weiter als 20 Schritt vom Totholz entfernt steht, welkt (−4 % LP alle 2 s). <b>Stufe 3</b> braucht beim Kombinieren einen seltenen Stein: Der Gehängte Hain und die Fäulnisflut einen Tod-Stein, Die Wiederkehr und Die Ewige Jagd einen Leben-Stein. <i>In der Schlacht:</i> das Fußvolk rückt Feld für Feld vor, Dryaden lauern im Totholz, Verwundete ziehen sich zum Nachwachsen zurück.'
+      '<b>Welkender Hain:</b> Unter dem Heer wächst zu Beginn Totholz, dazu vor beiden Flügeln. Jedes Regiment, das fällt (eigenes oder feindliches), lässt Totholz zurück; Sporenschleudern säen es, wo sie einschlagen; der Grabgärtner pflanzt es, wo er steht. Totholz ist Wald (Deckung, Sicht 8), Feuer brennt es nieder, im Blütenland wächst nichts nach. Im Totholz heilen die Regimenter des Hains 1,5 % LP alle 2 s und gehen ungebremst; Feinde darin legen Mutproben mit −1 ab. Alle Regimenter des Hains fliehen nie – aber wer länger als 20 s weiter als 20 Schritt vom Totholz entfernt steht, welkt (−4 % LP alle 2 s). <b>Stufe 3</b> braucht beim Kombinieren einen Element-Stein: Der Gehängte Hain und die Fäulnisflut einen Dunkelheit-Stein, Die Wiederkehr und Die Ewige Jagd einen Wasser-Stein. <i>In der Schlacht:</i> das Fußvolk rückt Feld für Feld vor, Dryaden lauern im Totholz, Verwundete ziehen sich zum Nachwachsen zurück.'
   });
 
   /* ── Zeichnungen ── */
