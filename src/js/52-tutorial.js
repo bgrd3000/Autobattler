@@ -121,7 +121,7 @@ const TUTC = [
         h: 'Alchemie',
         el: '#offP',
         t: () =>
-          'Zum <b>Schmieden</b> legst du einen Werkstoff und Element-Steine in die Fassungen: <b>Kristall</b> wird eine Waffe, <b>Stein</b> eine Rüstung, <b>Silber</b> ein Banner, <b>Arkan</b> ein Talisman, <b>Kräuter</b> ein Trank. Die Güte des Werkstoffs öffnet die Plätze (bis 5). Feuer, Wasser, Erde, Luft und Dunkelheit geben Werte, seltene Steine Fähigkeiten – je besser die Steine, desto stärker. Element-Steine allein ergeben nichts – Wesen und Charaktere entstehen nur als seltenes <b>Artefakt</b> der Schmiede; das <b>Rezeptbuch</b> merkt sich alles.'
+          'Zum <b>Schmieden</b> legst du einen Werkstoff und Element-Steine in die Fassungen: <b>Kristall</b> wird eine Waffe, <b>Stein</b> eine Rüstung, <b>Silber</b> ein Banner, <b>Arkan</b> ein Talisman, <b>Kräuter</b> ein Trank. Die Güte des Werkstoffs öffnet die Plätze (bis 5). Feuer, Wasser, Erde, Luft und Dunkelheit geben Werte, seltene Steine Fähigkeiten – je besser die Steine, desto stärker. Element-Steine allein ergeben nichts – Wesen und Charaktere entstehen nur als seltenes <b>Artefakt</b> der Schmiede; das <b>Rezeptbuch</b> merkt sich alles. Manche ganz bestimmten Mischungen sind <b>Geheimrezepte</b> – mit Glück entsteht ein einmaliges Artefakt.'
       },
       {
         h: 'Je seltener, desto besser',

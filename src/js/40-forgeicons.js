@@ -21,6 +21,8 @@ const FGIC = {
 };
 /* Trank nach Art (FORGE.potion), Kräuter auf Güte 6: großer Trank */
 const FGIP = { heal: 150, haste: 54, rage: 128, ward: 121, fire: 27, big: 153 };
+/* Funkelstern der Artefakte (eigene Kopie: RARESTAR aus 40-icons.js gibt es seit dem 6. Zusammenführen nicht mehr) */
+const FGSTAR = '<path d="M33 0.6l1.7 4.3 4.3 1.7-4.3 1.7L33 12.6l-1.7-4.3-4.3-1.7 4.3-1.7z" fill="#ffe28a" stroke="#7a5a10" stroke-width=".7"/>';
 const FGFX = { glow: 15, tint: { s: 1 } };
 
 /* Ausschnitt aus dem Sammelbild an Stelle (x, y), Breite w */
@@ -78,5 +80,5 @@ function forgeSVG(id, q) {
     glow = R.fx.G >= FGFX.glow || R.fx.art;
   return `<svg viewBox="0 0 40 40" class="isp fgi">${tint ? `<defs>${tint.def}</defs>` : ''}<rect x="2" y="2" width="36" height="36" rx="6" fill="#1e1a18" stroke="${q ? rarOf(q).c : c}" stroke-width="${q ? 2.2 : 1.6}"/>${
     glow ? `<circle cx="20" cy="18" r="13" fill="${c}" opacity=".28"/>` : ''
-  }${fk != null ? fgFundImg(fk, 5, 2, 30) : fgSprite(fgBase(P, R), 5, 2, 30, tint && tint.id)}${fgPips(P.els)}${R.fx.art ? '<g transform="translate(-1 1)">' + RARESTAR + '</g>' : ''}</svg>`;
+  }${fk != null ? fgFundImg(fk, 5, 2, 30) : fgSprite(fgBase(P, R), 5, 2, 30, tint && tint.id)}${fgPips(P.els)}${R.fx.art ? '<g transform="translate(-1 1)">' + FGSTAR + '</g>' : ''}</svg>`;
 }

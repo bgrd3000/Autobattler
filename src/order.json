@@ -13,6 +13,7 @@
  "16-magic.js",
  "17-gear.js",
  "17-forge.js",
+ "17-secret.js",
  "18-rare.js",
  "18-roles.js",
  "19-refine.js",
@@ -39,6 +40,7 @@
  "33-ev-feld.js",
  "33-ev-heer.js",
  "33-ev-lager.js",
+ "33-ev-geheim.js",
  "33-ev-voelker.js",
  "33-glory.js",
  "33-treasure.js",
@@ -100,6 +102,7 @@
  "48-gfx-gear.js",
  "49-tree.js",
  "49-alcbook.js",
+ "49-secret-book.js",
  "50-main.js",
  "52-tutorial.js"
 ]
