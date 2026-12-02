@@ -7,14 +7,16 @@
    Neue Spurart: Bild in trkTex ergänzen, Schrittmaß in TRK_STEP, Zuordnung in trkKind. */
 /* off: vom Leistungswächter (39-gfx-perf.js) abgeschaltet */
 const TRK = { L: null, tex: null, P: [], i: 0, max: 3000, life: 18, per: 7, off: false };
-/* Schrittlänge, Abdruckgröße (beides × Modellgröße), seitlicher Versatz, Abdrucke je Schritt (Hufe: Paar) */
+/* Schrittlänge, Abdruckgröße (beides × Modellgröße), seitlicher Versatz, Abdrucke je Schritt (Hufe: Paar),
+   a = Deckkraft-Faktor (Räder: Abdrucke liegen Stoß an Stoß statt übereinander, und blasser – Florens, 2.12.:
+   „Die Belagerungswaffen lassen zu viel Spuren") */
 const TRK_STEP = {
   foot: { d: 0.85, s: 0.51, o: 0.13 },
   boot: { d: 0.85, s: 0.57, o: 0.14 },
   hoof: { d: 0.75, s: 0.36, o: 0.13, n: 2 },
   paw: { d: 0.7, s: 0.45, o: 0.12, n: 2 },
   giant: { d: 0.6, s: 0.66, o: 0.17 },
-  wheel: { d: 0.45, s: 1.35, o: 0 },
+  wheel: { d: 1.2, s: 1.2, o: 0, a: 0.5 },
   snake: { d: 0.45, s: 1.05, o: 0 }
 };
 /* Sonderfälle nach Einheit: null = keine Spur */
@@ -72,8 +74,8 @@ function trkTex() {
   });
   T.wheel = gxCanvas(32, 16, g => {
     g.fillStyle = '#fff';
-    g.fillRect(2, 0, 5, 16);
-    g.fillRect(25, 0, 5, 16);
+    g.fillRect(3, 0, 3, 16);
+    g.fillRect(26, 0, 3, 16);
   });
   T.snake = gxCanvas(32, 32, g => {
     g.strokeStyle = '#fff';
@@ -139,6 +141,7 @@ function gfxTrack(m, dx, dy, step) {
   m.tq = 0;
   const gr = trkGround(m.x, m.y, m.tf);
   if (!gr) return;
+  if (K.a) gr.a *= K.a;
   const T = trkTex(),
     rot = Math.atan2(dy, dx) + Math.PI / 2,
     nx = -dy / step,
@@ -157,7 +160,10 @@ function gfxTrack(m, dx, dy, step) {
     put(kind, K.o * s * m.ts, 0);
     put(kind, -K.o * s * m.ts, -K.s * s * 0.9);
   } else put(kind, K.o * s * m.ts, 0);
-  if (m.tk === 'chariot') put('wheel', 0, -s * 0.5);
+  if (m.tk === 'chariot') {
+    gr.a *= TRK_STEP.wheel.a;
+    put('wheel', 0, -s * 0.5);
+  }
 }
 
 /* Verblassen: im letzten Drittel der Lebenszeit auf null */
