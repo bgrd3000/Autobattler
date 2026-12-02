@@ -2112,6 +2112,8 @@ function actMove(A, goal) {
   /* Umgehung eines blockierenden Freundes hat kurz Vorrang */
   if (u.byp && (CTX.t > u.byp.t || Math.hypot(u.byp.x - u.x, u.byp.y - u.y) < 2)) u.byp = null;
   if (u.byp && !foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= 3)) goal = u.byp;
+  /* soll zurück in die Reihe: lieber warten, bis die Linie herankommt (21-bewegung.js) */
+  if (goal !== u.byp && bewWarten(A, goal)) return A.still();
   let [dx, dy] = steer(u, goal.x, goal.y);
   [dx, dy] = actAvoid(A, dx, dy);
   actColumn(A, goal, dx, dy);
