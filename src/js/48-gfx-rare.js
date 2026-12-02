@@ -875,3 +875,94 @@ function rkCrane(g, r, s, fr) {
   return true;
 }
 RF('rKN', rkCrane);
+
+/* ---------- Geheime Abarten (19-rare-combo.js, Florens, 2.12., 23:47: „Auch die neuen seltenen Einheiten berücksichtigen“) ----------
+   Abart mit Fähigkeit, Wert oder Zusatzplatz ('fa'/'we'/'sl'): Figur der gewöhnlichen Kombination (Stufen-Schmuck inklusive)
+   und auf dem Rücken das Zeichen ihrer seltenen Einheit – violetter Rand wie beim Rahmen seltener Einheiten.
+   Abart einer neuen Truppengattung ('ne'): behält den Körper, also die Figur der seltenen Einheit (gfPaint über gift),
+   ebenfalls mit Zeichen (beim Reiter auf dem Rücken, sonst in der Mitte).
+   RMARK: seltene Einheit → [Farbe, Zeichen]. Neue seltene Einheit: eine Zeile ergänzen, sonst ein Stern. */
+const RMARK = {
+  bBZ: ['#c02020', 'skull'], bKC: ['#ece4cc', 'horn'], bES: ['#4a9a3a', 'leaf'], bTT: ['#e0a040', 'totem'], bAD: ['#f4f0e6', 'wing'], bJR: ['#f0ece0', 'wing'],
+  eNM: ['#cfd8ff', 'moon'], eHR: ['#e03080', 'flame'], eAT: ['#8a80a0', 'feather'], eSA: ['#a040c0', 'shield'], eKE: ['#f07a20', 'flame'], eBS: ['#d08a3a', 'horn'],
+  zKH: ['#6ad0ff', 'rune'], zPW: ['#f07a20', 'flame'], zTA: ['#b0b4ba', 'anvil'], zAG: ['#e8c04a', 'crown'], zKC: ['#e0b030', 'wing'], zBK: ['#e8c04a', 'gear'],
+  oGR: ['#ffd040', 'sun'], oQR: ['#6ab04a', 'sword'], oSK: ['#ece4cc', 'horn'], oRT: ['#7ad0ff', 'gem'], oWR: ['#6a9a4a', 'wing'], oSS: ['#c04020', 'sword'],
+  hDS: ['#e0e4ea', 'sword'], hKX: ['#e8c04a', 'crown'], hDU: ['#f4f0e6', 'star'], hKO: ['#e8c04a', 'banner'], hPX: ['#ff8a20', 'flame'], hBO: ['#e8c04a', 'gear'],
+  gPK: ['#d04030', 'shroom'], gKF: ['#e8c04a', 'feather'], gWH: ['#e8f4ff', 'star'], gMR: ['#7ae04a', 'skull'], gES: ['#e0c060', 'sickle'], gDK: ['#6a9a3a', 'leaf'],
+  rSL: ['#a8b860', 'reed'], rAR: ['#6ab0a0', 'wave'], rMS: ['#c8b040', 'snake'], rSG: ['#c8b040', 'bell'], rSH: ['#c8f060', 'gem'], rKN: ['#f2f2ee', 'wing']
+};
+const RMK = { hit: 0, rim: '#c9a0ff', y: 0.62, R: 0.34 };
+/* Zeichen in einem Kreis vom Radius R um (0, 0) */
+function rkGlyph(g, R, col, k) {
+  const L = (pts, w = 0.22) => {
+      g.strokeStyle = col;
+      g.lineWidth = R * w;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      pts.forEach(([x, y], i) => (i ? g.lineTo(x * R, y * R) : g.moveTo(x * R, y * R)));
+      g.stroke();
+    },
+    D = (x, y, rx, ry = rx, c = col) => gfEll(g, x * R, y * R, rx * R, ry * R, c, 0, 0),
+    P = pts => gfPoly(g, pts.map(([x, y]) => [x * R, y * R]), col, 0);
+  switch (k) {
+    case 'skull': D(0, -0.12, 0.5, 0.45); P([[-0.3, 0.15], [0.3, 0.15], [0.22, 0.5], [-0.22, 0.5]]); D(-0.2, -0.1, 0.13, 0.13, '#111'); D(0.2, -0.1, 0.13, 0.13, '#111'); break;
+    case 'horn': L([[-0.5, 0.4], [-0.1, 0.2], [0.3, -0.15], [0.45, -0.55]], 0.3); break;
+    case 'leaf': P([[0, -0.65], [0.45, -0.1], [0.2, 0.45], [0, 0.6], [-0.2, 0.45], [-0.45, -0.1]]); L([[0, -0.4], [0, 0.6]], 0.1); break;
+    case 'totem': for (const y of [-0.45, 0, 0.45]) D(0, y, 0.3, 0.2); break;
+    case 'wing': P([[-0.6, 0.3], [-0.2, -0.5], [0.6, -0.6], [0.3, -0.1], [0.5, 0.1], [0.1, 0.25]]); break;
+    case 'moon': D(0, 0, 0.55); D(0.22, -0.12, 0.45, 0.45, '#1a1420'); break;
+    case 'flame': P([[0, -0.65], [0.4, 0], [0.3, 0.45], [0, 0.6], [-0.3, 0.45], [-0.4, 0]]); D(0, 0.2, 0.18, 0.25, '#ffe080'); break;
+    case 'feather': P([[0.4, -0.6], [0.15, 0.2], [-0.35, 0.6], [-0.1, 0.05]]); L([[0.4, -0.6], [-0.4, 0.62]], 0.08); break;
+    case 'shield': P([[-0.45, -0.5], [0.45, -0.5], [0.4, 0.1], [0, 0.6], [-0.4, 0.1]]); break;
+    case 'rune': L([[-0.2, -0.55], [-0.2, 0.55]]); L([[-0.2, -0.3], [0.3, -0.55]]); L([[-0.2, 0.05], [0.3, -0.2]]); break;
+    case 'anvil': P([[-0.6, -0.3], [0.55, -0.3], [0.3, 0], [0.2, 0.15], [0.35, 0.45], [-0.35, 0.45], [-0.2, 0.15], [-0.25, 0], [-0.6, -0.15]]); break;
+    case 'crown': P([[-0.55, 0.35], [-0.55, -0.35], [-0.27, 0], [0, -0.5], [0.27, 0], [0.55, -0.35], [0.55, 0.35]]); break;
+    case 'sun':
+      D(0, 0, 0.3);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        L([[Math.cos(a) * 0.42, Math.sin(a) * 0.42], [Math.cos(a) * 0.65, Math.sin(a) * 0.65]], 0.14);
+      }
+      break;
+    case 'sword': L([[0, -0.65], [0, 0.45]], 0.2); L([[-0.35, 0.25], [0.35, 0.25]], 0.18); L([[0, 0.45], [0, 0.65]], 0.25); break;
+    case 'gem': P([[0, -0.6], [0.45, -0.1], [0, 0.6], [-0.45, -0.1]]); D(-0.1, -0.15, 0.1, 0.1, '#fff'); break;
+    case 'star': P([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? 0.27 : 0.65; return [Math.cos(a) * q, Math.sin(a) * q]; })); break;
+    case 'banner': L([[-0.35, -0.6], [-0.35, 0.6]], 0.14); P([[-0.3, -0.55], [0.5, -0.55], [0.35, -0.25], [0.5, 0.05], [-0.3, 0.05]]); break;
+    case 'gear': D(0, 0, 0.42); for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; D(Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0.14); } D(0, 0, 0.16, 0.16, '#1a1420'); break;
+    case 'shroom': P([[-0.6, 0], [-0.4, -0.45], [0, -0.6], [0.4, -0.45], [0.6, 0]]); L([[0, 0], [0, 0.55]], 0.3); D(-0.2, -0.25, 0.08, 0.08, '#f4ead4'); D(0.2, -0.3, 0.08, 0.08, '#f4ead4'); break;
+    case 'sickle':
+      g.strokeStyle = col;
+      g.lineWidth = R * 0.18;
+      g.beginPath();
+      g.arc(0.05 * R, -0.05 * R, 0.45 * R, Math.PI * 1.0, Math.PI * 1.9);
+      g.stroke();
+      L([[-0.4, 0], [-0.25, 0.55]], 0.16);
+      break;
+    case 'reed': for (const x of [-0.3, 0, 0.3]) L([[x, 0.6], [x * 1.3, -0.4]], 0.12); D(0, -0.45, 0.1, 0.22); break;
+    case 'wave': L([[-0.6, 0.1], [-0.3, -0.2], [0, 0.1], [0.3, -0.2], [0.6, 0.1]], 0.2); L([[-0.6, 0.45], [-0.3, 0.15], [0, 0.45], [0.3, 0.15], [0.6, 0.45]], 0.14); break;
+    case 'snake': L([[-0.4, 0.55], [0.3, 0.3], [-0.3, -0.05], [0.3, -0.35], [0, -0.55]], 0.22); break;
+    case 'bell': P([[-0.15, -0.5], [0.15, -0.5], [0.45, 0.35], [-0.45, 0.35]]); D(0, 0.45, 0.12); break;
+    default: rkGlyph(g, R, col, 'star');
+  }
+}
+/* Abzeichen der Gabe; in gfMan auf dem Rücken (y > 0), bei Wesen und Geschützen in der Mitte (rkMarkLate) */
+function rkMark(g, r, s, y = RMK.y, sc = 1) {
+  const [col, k] = RMARK[s.mark] || ['#f4f0e6', 'star'],
+    R = RMK.R * r * sc;
+  RMK.hit = 1;
+  g.save();
+  g.translate(0, y * r);
+  gfEll(g, 0, 0, R * 1.18, R * 1.18, RMK.rim, 0, 1.6);
+  gfEll(g, 0, 0, R, R, '#1a1420', 0, 0);
+  rkGlyph(g, R * 0.85, col, k);
+  g.restore();
+}
+/* geheime Abart: als ihre gewöhnliche Kombination malen, mit Zeichen (gfPaint) */
+const rkSecret = s => {
+  const V = U[s.u] || {},
+    R = V.rsec && RARE[V.gift];
+  if (!R) return s;
+  /* neue Truppengattung: Körper der seltenen Einheit (RFIG über gift), Zeichen trotzdem, damit man die Abart erkennt */
+  return R.k !== 'ne' && V.src && U[V.src[0]] ? { ...s, u: V.src[0], mark: V.gift } : { ...s, mark: V.gift };
+};

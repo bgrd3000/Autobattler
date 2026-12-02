@@ -300,6 +300,8 @@ function gfMan(g, r, s, fr) {
   gfFolkHead(g, r, fc, side, P, heavy);
   /* Helmbusch der Stufe 2 und 3 (48-gfx-look) */
   gfLookHead(g, r, s, P, S);
+  /* Zeichen der Gabe bei geheimen Abarten (48-gfx-rare) */
+  if (s.mark) rkMark(g, r, s);
   g.restore();
 }
 /* Vierbeiner von oben (Pferd, Hund, Bär, Tiger): Körper, Hals/Kopf vorn, Schweif hinten, Beine im Schritt */
@@ -525,7 +527,11 @@ function gfPaint(g, s, fr) {
   }
   g.save();
   /* neue Völker zeichnen eigene Gestalten (Hirsche, Kröten, Krähen, Baumriesen …) selbst (19-volk-*.js) */
-  /* seltene Einheiten haben eigene Figuren (48-gfx-rare); geheime Abarten (19-rare-combo, Feld gift) die ihrer seltenen Einheit */
+  /* seltene Einheiten haben eigene Figuren (48-gfx-rare). Geheime Abarten (19-rare-combo, Feld gift): mit Fähigkeit,
+     Wert oder Zusatzplatz als gewöhnliche Kombination mit Zeichen der Gabe (rkSecret), als neue Truppengattung mit der
+     Figur ihrer seltenen Einheit */
+  s = rkSecret(s);
+  RMK.hit = 0;
   const RF0 = RFIG[s.u] || RFIG[(U[s.u] || {}).gift];
   if (RF0 && RF0(g, r, s, f)) s = { ...s, done: 1 };
   const VX = typeof VOLK !== 'undefined' && VOLK[s.fc] && VOLK[s.fc].gfx;
@@ -586,6 +592,8 @@ function gfPaint(g, s, fr) {
     default:
       gfMan(g, r, s, f);
   }
+  /* Zeichen der Gabe, wenn keine Mannsfigur es schon auf den Rücken gemalt hat (Wesen, Geschütze) */
+  if (s.mark && !RMK.hit) rkMark(g, r, s, 0.2, 1.3);
   g.restore();
   gfLight(g, r);
   if (dead) {
