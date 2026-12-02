@@ -79,7 +79,7 @@ function abilList(B) {
   if (B.shade && !B.cre) r.push('Schattenleib: Gegner sehen es erst auf 15 Schritt');
   if (B.snipe) r.push('Scharfschützen: zielen zuerst auf Charaktere und Einzelkämpfer');
   if (B.cls === 'cav')
-    r.push('Reiterei: Sturmangriff nach 16 Schritt Anlauf (×1,5), im Wald −30 % Angriff und kein Sturmangriff');
+    r.push('Reiterei: Sturmangriff ab 16 Schritt Anlauf, voll ab 32 (×1,5), im Wald −30 % Angriff und kein Sturmangriff');
   /* Fähigkeiten der neuen Völker (19-volk-*.js) */
   if (typeof VABIL !== 'undefined') for (const k in VABIL) if (B[k]) r.push(VABIL[k][0] + ': ' + VABIL[k][1]);
   if (B.needEl && RES[B.needEl]) r.push(`Seltener Stein: braucht beim Kombinieren einen ${RES[B.needEl].n}-Stein aus dem Lager`);
