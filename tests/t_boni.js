@@ -79,11 +79,12 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
 // Routenwahl untereinander mit Geländeangabe
 {click('restart');click('fac','zw');click('autoD');click('go','deploy');click('autoP');click('council');click('fight');S.phase='route';S.ropts=[0,6,7];render();chk((routeModal().match(/class="sv"/g)||[]).length===3,'Kartenwahl-Fenster: drei Schlachtfelder mit Geländeangabe');S.phase='build';}
 // Schützen als Lagerwache rücken bis in Schussweite vor
-{let ok=0;for(let rep=0;rep<5;rep++){newRun();setFac('zw');S.map=mkMap(2);const me=['zHB','zHB'].filter(t=>U[t]).map(t=>mk(t,''));const K=S.units.find(isK);me.forEach(u=>u.ord='halt');place([K,...me],0,S.map);
+/* gemessen rund 9 von 10 (52–55 von 60, vor und nach den neuen Völkern); 4 von 5 schlug darum gelegentlich fehl */
+{let ok=0;for(let rep=0;rep<20;rep++){newRun();setFac('zw');S.map=mkMap(2);const me=['zHB','zHB'].filter(t=>U[t]).map(t=>mk(t,''));const K=S.units.find(isK);me.forEach(u=>u.ord='halt');place([K,...me],0,S.map);
  const c=mk('hFA',''),g=mk(Object.keys(U).find(t=>U[t].fac==='he'&&U[t].tier===1&&!isRanged(t)&&!U[t].cre&&!U[t].king),'');c.ord='guard';g.ord='auto';const EK=S.ai[0].king;place([EK,c,g],1,S.map);
  const r=simulate([K,...me],[EK,c,g],false,null,null,{map:S.map,w:'klar'});const tr=r.frames.map(F=>F.us.find(o=>o.side===1&&o.t==='hFA')).filter(Boolean);
  if(tr.length&&Math.hypot(tr[tr.length-1].x-tr[0].x,tr[tr.length-1].y-tr[0].y)>5)ok++;}
- chk(ok>=4,'Geschütz als Lagerwache rückt vor ('+ok+'/5)');}
+ chk(ok>=14,'Geschütz als Lagerwache rückt vor ('+ok+'/20)');}
 // LP hängen an der Mannzahl
 {const L=Object.keys(U).filter(t=>U[t].lpm);chk(L.length>100&&L.every(t=>U[t].hp===Math.max(1,Math.round(U[t].tr*U[t].lpm))),'LP = Mann × LP je Mann ('+L.length+' Einheiten)');
  chk(Object.keys(TRX).every(t=>U[t].tr===(HORDE[t]||TRX[t])),'gestärkte Kombis haben mehr Mann');
