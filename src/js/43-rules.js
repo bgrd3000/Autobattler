@@ -10,13 +10,13 @@ const starFx = s =>
 /* Vorschauen für Entscheidungen: was genau herauskommt.
    Beim Bauen muss man Rolle und Werte auf einen Blick sehen: Rolle als Marke, Werte als kleine Kästchen. */
 const roleTag = t => (ROLE[t] ? `<i class="rolt" title="${RL[ROLE[t]].d}">${RL[ROLE[t]].n}</i>` : ''),
-  svc = (k, v) => `<span class="svc">${k} <b>${v}</b></span>`,
-  /* Werte eines Regiments als Kästchen; men = Mannzahl davor (0 = Einzelwesen) */
-  sv = (u, men) => {
+  svc = (k, v, big) => `<span class="svc${big ? ' big' : ''}">${k} <b>${v}</b></span>`,
+  /* Werte eines Regiments als Kästchen; men = Mannzahl davor (0 = Einzelwesen); big = groß (Ergebnis einer Kombination) */
+  sv = (u, men, big) => {
     const s = stats(u),
       T = U[u.t],
       rng = T.rng || T.line;
-    return `<span class="svs">${men ? svc('Mann', men) : ''}${svc('LP', s.hp)}${svc('Angr.', s.atk)}${svc('Rüst.', s.arm)}${T.spd ? svc('Tempo', String(T.spd).replace('.', ',')) : ''}${rng ? svc('Reichw.', rng * 10) : ''}</span>`;
+    return `<span class="svs">${men ? svc('Mann', men, big) : ''}${svc('LP', s.hp, big)}${svc('Angr.', s.atk, big)}${svc('Rüst.', s.arm, big)}${T.spd ? svc('Tempo', String(T.spd).replace('.', ','), big) : ''}${rng ? svc('Reichw.', rng * 10, big) : ''}</span>`;
   },
   prevBuild = (t, q) => {
     const u = mk(t, U[t].el || '', q);
@@ -26,7 +26,8 @@ const roleTag = t => (ROLE[t] ? `<i class="rolt" title="${RL[ROLE[t]].d}">${RL[R
     const b = { ...a, b: { ...a.b }, s: a.s + 1 },
       s0 = stats(a),
       s1 = stats(b),
-      ch = (k, x, y) => svc(k, `${x} → ${y}`);
+      /* verbesserter Wert groß und grün, der alte klein davor */
+      ch = (k, x, y) => (x === y ? svc(k, y) : `<span class="svc up">${k} <s>${x}</s> → <b>${y}</b></span>`);
     return `<span class="svs">${isSingle(a.t) ? '' : ch('Mann', troopsOf(a), troopsOf(b))}${ch('LP', s0.hp, s1.hp)}${ch('Angr.', s0.atk, s1.atk)}${svc('Rüst.', s1.arm)}</span>`;
   },
   prevComb = (a, c, k) => {
@@ -38,7 +39,7 @@ const roleTag = t => (ROLE[t] ? `<i class="rolt" title="${RL[ROLE[t]].d}">${RL[R
       q: Math.max(a.q || 0, c.q || 0),
       ch: a.ch || c.ch
     };
-    return `${roleTag(k)}${sv(n, isSingle(k) ? 0 : troopsOf(n))} (vorher ${stats(a).hp} + ${stats(c).hp} LP in zwei Regimentern)`;
+    return `${roleTag(k)}${sv(n, isSingle(k) ? 0 : troopsOf(n), true)} <span class="svo">vorher ${stats(a).hp} + ${stats(c).hp} LP in zwei Regimentern</span>`;
   };
 const ownAb = k => {
   const h = [...HYB, ...HYB3].find(x => x[2] === k),
@@ -279,7 +280,7 @@ function rulesHTML() {
       'Bilder und Dank',
       ul([
         `Gegenstands-Bilder: unter anderem „RPG Icons“ (Anvil) von <b>ponkpixels</b>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> – Flügelstiefel, Heilige Kelche, Lebensquellen, Plattenpanzer aus Mithril, Adamant und Orichalkum, Moorstiefel, Runenrüstungen der Ahnen, Runensteinpanzer, Regenbogenamulett; für das Spiel verkleinert und zu einem Sammelbild gefügt.`,
-        `Oberfläche: „Free Basic Pixel Art UI for RPG“ von craftpix.net. Weitere Bilder für Rohstoffe, Wesen und Gegenstände stammen aus gekauften und frei nutzbaren Pixel-Paketen.`
+        `Oberfläche „Schiefer & Gold“: „Stone UI“ und „Blue Stone UI“ von <b>Canvas Coven</b>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; einzelne Teile aus „Free Basic Pixel Art UI for RPG“ von craftpix.net. Weitere Bilder für Rohstoffe, Wesen und Gegenstände stammen aus gekauften und frei nutzbaren Pixel-Paketen.`
       ])
     )
   );

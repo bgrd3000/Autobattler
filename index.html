@@ -4290,7 +4290,6 @@ body.typing .navb, body.typing #acts {
 }
 .pki.rare {
   position: relative;
-  padding-bottom: 30px;
   background: linear-gradient(135deg, #f2c64c22, transparent 60%);
   animation: rareglow 2.4s ease-in-out infinite;
 }
@@ -6260,6 +6259,422 @@ body[data-bt='units'] #opts .opt {
   border-radius: 6px;
 }
 
+/* Bauen aufgeräumt (Florens, 2.12.): kein Rohstoff-Raster mehr oben (gebaut wird über „Jetzt möglich“, geschmiedet
+   über die Fassung), im Reiter Truppen keine Armee-Marken mehr unten (Verschmelzen und Kombinieren stehen in
+   „Jetzt möglich“). Seltene Steine: nur noch der goldene Rand beim Kauf. */
+[data-st='build'] #resP > h2,
+[data-st='build'] #stash {
+  display: none;
+}
+body[data-bt='units'] #armyP {
+  display: none;
+}
+/* Verschmelzen und Kombinieren: die neuen Werte groß */
+.svc.big,
+.svc.up {
+  font-size: 13.5px;
+  padding: 1px 6px;
+  border-color: #6fae6a;
+  background: #6fae6a22;
+  color: var(--ink);
+}
+.svc.big b,
+.svc.up b {
+  font-size: 16px;
+  color: #a6e6a0;
+}
+.svc.up s {
+  font-size: 11.5px;
+  color: var(--mut);
+  text-decoration: none;
+}
+.svo {
+  display: block;
+  font-size: 11.5px;
+  color: var(--mut);
+}
+
+/* Werkstatt um die Fassung und Bild beim Herstellen (42-forge-fx.js) */
+.fmount {
+  position: relative;
+  overflow: hidden;
+}
+.ffp {
+  display: block;
+  image-rendering: pixelated;
+}
+/* hängende Stücke in den oberen Ecken */
+.fmtop {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+}
+.fmtop.l {
+  left: 8px;
+}
+.fmtop.r {
+  right: 8px;
+}
+.fmtop .ffp {
+  width: auto;
+  height: 22px;
+}
+/* Werkbank unten: links und rechts ein Stück, dazwischen der Boden */
+.fmbank {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin: 6px -8px -8px;
+  padding: 0 12px;
+  height: 42px;
+  border-bottom: 5px solid #3a2a1a;
+  background: linear-gradient(#0000, #0006);
+  pointer-events: none;
+}
+.fmbank > span {
+  display: flex;
+  align-items: flex-end;
+}
+.fmbank .ffp {
+  width: auto;
+  height: 36px;
+}
+.ffp.kalt {
+  filter: grayscale(0.9) brightness(0.6);
+}
+.ffp.kalt .fl,
+.ffp.kalt .bu {
+  display: none;
+}
+/* Amboss mit Hammer darüber */
+.fmanv {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+}
+.fmanv .ffp-hammer {
+  position: absolute;
+  left: 46%;
+  bottom: 62%;
+  height: 26px;
+  transform-origin: 55% 100%;
+  transform: rotate(38deg);
+}
+/* Flammen, Blasen, Funkeln: zwei Bilder im Wechsel */
+.ffp .fl.a,
+.ffp .bu.a {
+  animation: ffblink 0.5s steps(1) infinite;
+}
+.ffp .fl.b,
+.ffp .bu.b {
+  animation: ffblink 0.5s steps(1) infinite reverse;
+}
+.ffp .bu.c {
+  animation: ffblink 0.8s steps(1) infinite;
+}
+@keyframes ffblink {
+  50% {
+    opacity: 0;
+  }
+}
+/* Farbe der Fassung je Werkstatt */
+.fmount.wk-brau {
+  border-color: #4f8a5a;
+  background:
+    radial-gradient(ellipse at 22% 120%, #6fd08a44, #0000 60%),
+    repeating-linear-gradient(90deg, #16191a 0 22px, #1a1e1f 22px 24px),
+    #131615;
+}
+.fmount.wk-brau .fmh {
+  background: #3f7f4b;
+}
+.fmount.wk-brau .fmbar {
+  background: #4f8a5a;
+}
+.fmount.wk-brau .eslot.on .esock {
+  border-color: #6fd08a;
+  background: radial-gradient(circle at 50% 60%, #6fd08a33, #0d1f12 70%);
+  box-shadow: inset 0 0 10px #6fd08a77, 0 0 12px #6fd08a66;
+}
+.fmount.wk-brau .eslot.sub .esock {
+  border-radius: 40% 40% 50% 50%; /* Fläschchen statt Fassung */
+}
+/* Herstellen: großes Bild über der Fassung */
+.fmfx {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #0d0a09e6;
+  animation: fmfxin 0.15s ease-out;
+}
+.fmfx b {
+  font-size: 14px;
+  color: #ffe2b0;
+}
+.fmfx.brau b {
+  color: #c9f5d2;
+}
+.fmfxp {
+  position: relative;
+}
+.fmfxp .ffp {
+  width: auto;
+  height: 78px;
+}
+.fmfxp .fmanv .ffp-hammer {
+  height: 54px;
+  animation: ffhit 0.3s ease-in infinite;
+}
+.fmfx.schleif .ffp-stein {
+  animation: ffshake 0.12s steps(2) infinite;
+}
+.fmfx.brau .ffp-kessel {
+  animation: ffshake 0.25s steps(2) infinite;
+}
+@keyframes fmfxin {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ffhit {
+  0% {
+    transform: rotate(70deg);
+  }
+  55%, 70% {
+    transform: rotate(4deg);
+  }
+  100% {
+    transform: rotate(70deg);
+  }
+}
+@keyframes ffshake {
+  50% {
+    transform: translate(1px, -1px);
+  }
+}
+/* Funken beim Schlag */
+.spk {
+  position: absolute;
+  left: 40%;
+  top: 20%;
+  width: 4px;
+  height: 4px;
+  background: #ffd27a;
+  opacity: 0;
+  animation: ffspk 0.3s linear infinite;
+}
+.spk.s1 { --dx: -26px; --dy: -22px; }
+.spk.s2 { --dx: 24px; --dy: -26px; background: #ff8a2c; }
+.spk.s3 { --dx: -14px; --dy: -34px; background: #fff3c4; }
+.spk.s4 { --dx: 34px; --dy: -12px; }
+@keyframes ffspk {
+  0%, 55% {
+    opacity: 0;
+    transform: none;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+/* Dampf über dem Kessel */
+.stm {
+  position: absolute;
+  top: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c9f5d2;
+  opacity: 0;
+  animation: ffstm 0.9s ease-out infinite;
+}
+.stm.s1 { left: 30%; }
+.stm.s2 { left: 50%; animation-delay: 0.3s; }
+.stm.s3 { left: 66%; animation-delay: 0.6s; }
+@keyframes ffstm {
+  0% {
+    opacity: 0.8;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-30px) scale(1.8);
+  }
+}
+/* solange hergestellt wird, ist der Reiter gesperrt; danach leuchtet das Ergebnis kurz auf */
+body.ffx #offP {
+  pointer-events: none;
+}
+body.ffx-neu .eout {
+  animation: ffneu 0.6s ease-out;
+}
+@keyframes ffneu {
+  0% {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 2px #ffd27a, 0 0 26px #ffb347;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ffp .fl, .ffp .bu, .fmfx, .fmfx *, body.ffx-neu .eout {
+    animation: none !important;
+  }
+}
+/* Schild der Fassung lässt die Ecken für die hängenden Stücke frei; Zeichen am Knopf je Werkstatt */
+.fmount > .fmh {
+  max-width: calc(100% - 52px);
+}
+body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='brau']::before {
+  content: '⚗ ';
+}
+body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
+  content: '◆ ';
+}
+
+/* Verzierung an den Plätzen selbst (Florens, 2.12.): jede Fassung trägt einen Zierring mit vier Nieten und vier Krappen,
+   die den Stein halten; das Werkstück sitzt in einem Rahmen mit Eckbeschlägen. In der Braustube werden die Plätze zu
+   Fläschchen mit Hals und Korken. Farbe über --fz (Schmiede Gold, Braustube Grün, Schleifbank Silber). */
+.fmount {
+  --fz: #c9973a;
+  --fzd: #6b4d1a;
+}
+.fmount.wk-brau {
+  --fz: #6fd08a;
+  --fzd: #2f5f3a;
+}
+.fmount.wk-schleif,
+.fmount.wk-kalt {
+  --fz: #9aa0a8;
+  --fzd: #4d5158;
+}
+.fmount .eslot .esock {
+  position: relative;
+}
+.fmount .eslot .esock::before,
+.fmount .eslot .esock::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  border-radius: inherit;
+}
+/* Zierring: feine Linie außen, darauf vier Nieten (oben, rechts, unten, links) */
+.fmount .eslot.sub .esock::before {
+  inset: -7px;
+  border: 1px solid var(--fzd);
+  background:
+    radial-gradient(circle, var(--fz) 0 2px, #0000 2.6px) 50% 0 / 6px 6px no-repeat,
+    radial-gradient(circle, var(--fz) 0 2px, #0000 2.6px) 50% 100% / 6px 6px no-repeat,
+    radial-gradient(circle, var(--fz) 0 2px, #0000 2.6px) 0 50% / 6px 6px no-repeat,
+    radial-gradient(circle, var(--fz) 0 2px, #0000 2.6px) 100% 50% / 6px 6px no-repeat;
+  margin: -1px;
+}
+/* Krappen: vier kleine Zacken in den Diagonalen, die über den Rand zum Stein greifen */
+.fmount .eslot.sub .esock::after {
+  inset: -3px;
+  background:
+    linear-gradient(135deg, var(--fz) 0 5px, #0000 5.5px) 3px 3px / 8px 8px no-repeat,
+    linear-gradient(225deg, var(--fz) 0 5px, #0000 5.5px) calc(100% - 3px) 3px / 8px 8px no-repeat,
+    linear-gradient(45deg, var(--fz) 0 5px, #0000 5.5px) 3px calc(100% - 3px) / 8px 8px no-repeat,
+    linear-gradient(315deg, var(--fz) 0 5px, #0000 5.5px) calc(100% - 3px) calc(100% - 3px) / 8px 8px no-repeat;
+  border-radius: 0;
+}
+.fmount .eslot.sub:not(.on) .esock::before,
+.fmount .eslot.sub:not(.on) .esock::after {
+  opacity: 0.45;
+}
+/* Werkstück: Rahmen mit Eckbeschlägen und einer Raute in der Mitte jeder Seite */
+.fmount .eslot.main .esock::before {
+  inset: -8px;
+  border-radius: 14px;
+  background:
+    linear-gradient(var(--fz), var(--fz)) 0 0 / 14px 3px no-repeat,
+    linear-gradient(var(--fz), var(--fz)) 0 0 / 3px 14px no-repeat,
+    linear-gradient(var(--fz), var(--fz)) 100% 0 / 14px 3px no-repeat,
+    linear-gradient(var(--fz), var(--fz)) 100% 0 / 3px 14px no-repeat,
+    linear-gradient(var(--fz), var(--fz)) 0 100% / 14px 3px no-repeat,
+    linear-gradient(var(--fz), var(--fz)) 0 100% / 3px 14px no-repeat,
+    linear-gradient(var(--fz), var(--fz)) 100% 100% / 14px 3px no-repeat,
+    linear-gradient(var(--fz), var(--fz)) 100% 100% / 3px 14px no-repeat;
+  border-radius: 3px;
+}
+.fmount .eslot.main .esock::after {
+  inset: -9px;
+  border-radius: 0;
+  background:
+    conic-gradient(from 315deg at 50% 0, var(--fz) 90deg, #0000 0) 50% 0 / 10px 5px no-repeat,
+    conic-gradient(from 135deg at 50% 100%, var(--fz) 90deg, #0000 0) 50% 100% / 10px 5px no-repeat,
+    conic-gradient(from 225deg at 0 50%, var(--fz) 90deg, #0000 0) 0 50% / 5px 10px no-repeat,
+    conic-gradient(from 45deg at 100% 50%, var(--fz) 90deg, #0000 0) 100% 50% / 5px 10px no-repeat;
+}
+.fmount .eslot.main {
+  padding: 8px 5px 0;
+}
+.fmount.wk-brau .fmr {
+  gap: 2px;
+}
+.fmount .eslot.main:not(.on) .esock::before,
+.fmount .eslot.main:not(.on) .esock::after {
+  opacity: 0.5;
+}
+/* Platz für die Zierringe; der Rahmen um die Element-Plätze bekommt Nieten in den Ecken */
+.fmount .fms,
+.fmount.roh .fmr,
+.fmount.element .fmr {
+  gap: 12px 11px;
+}
+.fmount .fms {
+  padding: 12px 10px 5px;
+  border-color: var(--fzd);
+  background:
+    radial-gradient(circle, var(--fz) 0 2px, #0000 2.6px) 3px 3px / 6px 6px no-repeat,
+    radial-gradient(circle, var(--fz) 0 2px, #0000 2.6px) calc(100% - 3px) 3px / 6px 6px no-repeat,
+    radial-gradient(circle, var(--fz) 0 2px, #0000 2.6px) 3px calc(100% - 3px) / 6px 6px no-repeat,
+    radial-gradient(circle, var(--fz) 0 2px, #0000 2.6px) calc(100% - 3px) calc(100% - 3px) / 6px 6px no-repeat,
+    #0000004d;
+}
+.fmount.roh .fmr,
+.fmount.element .fmr {
+  padding-top: 8px;
+}
+.fmount .eslot.sub small {
+  margin-top: 5px;
+}
+/* Braustube: Fläschchen – Hals mit Wulst oben, darauf ein Korken; keine Krappen */
+.fmount.wk-brau .eslot.sub .esock::before {
+  inset: auto;
+  left: 50%;
+  top: -11px;
+  width: 14px;
+  height: 9px;
+  margin: 0 0 0 -7px;
+  border: 2px solid var(--fz);
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+  background: #0d1f12;
+}
+.fmount.wk-brau .eslot.sub .esock::after {
+  inset: auto;
+  left: 50%;
+  top: -16px;
+  width: 10px;
+  height: 6px;
+  margin-left: -5px;
+  border-radius: 2px 2px 0 0;
+  background: #a9773f;
+  box-shadow: inset 0 2px 0 #d2a36a;
+}
+.fmount.wk-brau .fms {
+  padding: 20px 5px 5px;
+  gap: 20px 4px;
+}
+
 </style>
     <style>
 /* Autobattler · Spieloberfläche im Pixel-Stil, dunkler Stein – liegt über style.css
@@ -6851,7 +7266,6 @@ body.startOn .startP,
 .pki.rare {
   border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAAuElEQVR4XmNkYGBgcNPj+A+iaQV2XfrByAiyZFGPHdgOcQ0rqtr18sYxsHlxJYcYmECME0dugAVgEtQAMLNgZrOgG1pZNosa9jAUJOmgmINi0YR5V8CSRx7KUGSZjfwTsFnIloGDDhlQagkuh2JYRCswahHZYDToyAajQUc2GA06ssEICDpQpUUpwGYGvIYF1e2gGhFUM1LDMpBZsPYCCKBU5TDLqAGQLcGwCATQFVALMIIMokcDEgAblTxFK1RMcQAAAABJRU5ErkJggg==) !important;
   box-shadow: 0 0 12px #f2c64c99;
-  padding-bottom: 22px;
 }
 .gem.rare {
   border-color: #f2c64c !important;
@@ -7314,9 +7728,22 @@ body.startOn #burgBg {
 :root body .sth-menu .stbig small {
   display: none;
 }
+/* zwei Zeilen (Heer · Volk / Schlacht · Bilanz · Zeit), jede bleibt im Knopf: zu Langes wird mit … gekürzt */
+:root body .sth-menu .stbig[data-a='stCont'] {
+  min-width: 0;
+  overflow: hidden;
+}
 :root body .sth-menu .stbig[data-a='stCont'] small {
   display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   font-size: 11.5px;
+  line-height: 1.25;
+}
+:root body .sth-menu .stbig[data-a='stCont'] small i {
+  display: block;
+  font-style: normal;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -8683,6 +9110,14 @@ const CHANGES = [
       'Nach einem besonderen Schlachtfeld hängt die Kartenwahl nicht mehr, und dessen Stimmung bleibt nicht in der nächsten Schlacht liegen. Die Moral wird als ganze Zahl angezeigt',
       'Schneller: Die Schlacht beginnt nach dem Tipp auf „Schlacht“ deutlich früher (das Kartenbild wird weiterverwendet, die Schlachten der anderen Heere werden vorab gerechnet), und der einzelne Schritt in der Schlacht kostet weniger',
       'Behoben: In der Seitenleiste der Schlacht stand bei geschmiedeten Gegenständen „undefined“ statt der Wirkung',
+      'Neu: Ereignisse zwischen den Schlachten – 82 Karten mit einer Wahl, viele ausgelöst durch Schlachtfeld, Heer, angelegte Gegenstände oder Steine im Lager. Die Wirkung gilt für die nächste Schlacht',
+      'Reiterei braucht jetzt 16 Schritt Anlauf für einen Sturmangriff (vorher 8); Fußvolk mit Ansturm weiter 8',
+      'Regimenter marschieren nicht mehr mit dem Rand ins Wasser; Furten bleiben frei',
+      'Auf großen Schlachtfeldern sitzen Sichtkegel, Nebel, Aufstellzonen und Planpfeile wieder an den richtigen Stellen',
+      'Verzauberte Waffen leuchten an jeder einzelnen Figur, und im Umkreis eines Talismans stehen die Figuren auf einem Lichtfleck',
+      'Bauen aufgeräumt: seltene Steine nur noch mit goldenem Rand beim Kauf, kein Rohstoff-Raster mehr, im Reiter Truppen keine Armee-Leiste; beim Verschmelzen und Kombinieren stehen die neuen Werte groß da',
+      'Alchemie-Reiter mit Werkstatt-Bild: Schmiede, Braustube oder Schleifbank um die Fassung; Tränke werden gebraut',
+      '„Schiefer & Gold“ ist jetzt die einzige Oberfläche; der Umschalter auf dem Startbildschirm entfällt',
       'Figuren nach Völkern: Zwerge klein und breit mit mächtigen Bärten, Orks groß mit Topfhelm und Wappenrock, Dunkelelfen schlank mit Kapuze, Dornen-Schultern und gebogenen Klingen, Hochelfen mit Federhut und Degen, Barbaren mit Fellumhang, Zöpfen und Hörnerhelm',
       'Eigene Figuren für Minotauren, Kriegslöwen und gepanzerte Kriegskeiler; Hellebardiere tragen Hellebarden, Axtwerfer Wurfäxte; Greifenreiter reiten echte Greife, so groß wie Pegasi',
       'Große Karten: Im letzten Drittel des Feldzugs wird auf doppelter Fläche gekämpft, mit sechs eigenen Karten – auch im Mehrspieler',
@@ -8955,46 +9390,18 @@ const changeList = () => {
   return held.length ? [{ ...CHANGES[0], t: [...held, ...CHANGES[0].t] }, ...CHANGES.slice(1)] : CHANGES;
 };
 
-/* Autobattler · Oberfläche wählen. Jede Oberfläche ist eine CSS-Datei über theme.css, aktiv per body-Klasse skin-<k>:
-     craft = theme.css allein (craftpix) · cc = skin-cc.css (Canvas Coven, Blau) · mix = skin-mix.css (Schiefer & Gold)
-   cc und mix nutzen Grafiken von Canvas Coven (CC BY 4.0) – Namensnennung auf dem Startbildschirm.
-   Umschalten gibt es nur im Test-Build (dort ist „mix“ voreingestellt); das Release bleibt bei craftpix, bis entschieden ist.
-   Neue Oberfläche: Eintrag in SKINS, css/skin-<k>.css (tools/uikit-cc/mkskin.py) und <link> in index.html. */
-const SKINS = {
-    craft: { n: 'Stein · craftpix' },
-    cc: { n: 'Blaustein · Canvas Coven', credit: 1 },
-    mix: { n: 'Schiefer & Gold', credit: 1 }
-  },
-  SKIN_K = 'kampagne.skin';
-const skinGet = () => {
-  try {
-    const v = localStorage.getItem(SKIN_K);
-    if (TESTB && SKINS[v]) return v;
-  } catch (e) {
-    /* kein Speicher: Voreinstellung */
-  }
-  return TESTB ? 'mix' : 'craft';
-};
-function skinApply(v = skinGet()) {
+/* Autobattler · Oberfläche. Seit 2.12. (Florens) gibt es nur noch EIN Schema: „Schiefer & Gold“ –
+   css/skin-mix.css über theme.css, aktiv per body-Klasse skin-mix (Test-Build und Release gleich).
+   Die früheren Schemata „Stein · craftpix“ (theme.css allein) und „Blaustein“ (skin-cc.css) samt Umschalter sind entfallen;
+   eine alte Auswahl im Browser-Speicher (kampagne.skin) wird nicht mehr gelesen.
+   Die Grafiken stammen von Canvas Coven (CC BY 4.0) – Namensnennung auf dem Startbildschirm und in den Regeln. */
+const SKIN = 'mix';
+function skinApply() {
   if (typeof document === 'undefined' || !document.body || !document.body.classList) return;
-  for (const k in SKINS) document.body.classList.toggle('skin-' + k, k === v);
+  document.body.classList.add('skin-' + SKIN);
 }
-function skinNext() {
-  const K = Object.keys(SKINS),
-    v = K[(K.indexOf(skinGet()) + 1) % K.length];
-  try {
-    localStorage.setItem(SKIN_K, v);
-  } catch (e) {
-    /* nur für diese Sitzung */
-  }
-  skinApply(v);
-}
-/* Startbildschirm: Umschalter (Test-Build) und Namensnennung, solange Canvas-Coven-Grafik zu sehen ist */
-const skinFoot = () =>
-  (TESTB ? `<button class="btn sm" data-a="stSkin">Oberfläche: ${SKINS[skinGet()].n}</button>` : '') +
-  (SKINS[skinGet()].credit
-    ? '<small class="credit">Oberfläche: „Blue Stone UI“ und „Stone UI“ von Canvas Coven, CC BY 4.0</small>'
-    : '');
+/* Startbildschirm: Namensnennung */
+const skinFoot = () => '<small class="credit">Oberfläche: „Blue Stone UI“ und „Stone UI“ von Canvas Coven, CC BY 4.0</small>';
 skinApply();
 
 /* Autobattler · Rohstoffe, Güteklassen, Elemente */
@@ -16364,9 +16771,19 @@ function friendOv(u) {
   }
   return s;
 }
+/* Marschieren am Ufer (Dez 2026): steht die Mitte an Land, darf der Umriss beim Gehen nicht nasser werden
+   (sonst schob sich ein breiter Block mit einem Flügel in den Fluss). Wer durch eine Furt geht (Mitte im Wasser),
+   bleibt frei – breite Regimenter waten am Furtrand, so ist die Furt gedacht. wet0 = nasse Punkte vor dem Schritt. */
+const SHOREMV = { on: true, wetC: 0.05 }; /* on: false = Verhalten bis 0.19 (für Messungen) */
+function shoreStep(u, x, y, wet0) {
+  if (!SHOREMV.on || wet0 == null || !CTX || !CTX.R) return true;
+  if (dR(CTX.R, x, y) > SHOREMV.wetC) return true;
+  return wetPts(u, x, y).length <= wet0;
+}
 /* Platz probieren: nur annehmen, wenn er stehbar ist und die Überlappung mit Freunden nicht wächst */
-function tryPos(u, x, y, ov0) {
+function tryPos(u, x, y, ov0, wet0) {
   if (!canStand(u.cls, x, y)) return false;
+  if (!shoreStep(u, x, y, wet0)) return false;
   const ox = u.x,
     oy = u.y;
   u.x = x;
@@ -16420,8 +16837,9 @@ function moveU(u, dx, dy, mult, back) {
     ox = u.x,
     oy = u.y;
   if (s <= 0) return true;
-  const ov0 = friendOv(u);
-  if (tryPos(u, nx, ny, ov0)) {
+  const ov0 = friendOv(u),
+    wet0 = SHOREMV.on ? wetPts(u, u.x, u.y).length : null;
+  if (tryPos(u, nx, ny, ov0, wet0)) {
     /* frei */
   } else {
     /* Hindernis (Ufer, Furtrand): seitlich versetzt weiterlaufen statt hängenzubleiben */
@@ -16431,7 +16849,7 @@ function moveU(u, dx, dy, mult, back) {
     for (const da of [0.45, -0.45, 0.9, -0.9, 1.35, -1.35]) {
       const x2 = cx(u.x + Math.cos(a0 + da) * s * 0.7),
         y2 = cy(u.y + Math.sin(a0 + da) * s * 0.7);
-      if (tryPos(u, x2, y2, ov0)) {
+      if (tryPos(u, x2, y2, ov0, wet0)) {
         ok = true;
         break;
       }
@@ -17024,17 +17442,20 @@ function hitAttack(u, t, us, B, T, ranged, mult) {
     (CTX && u.rageT > CTX.t ? u.rageV : 0)
   );
 }
+/* Anlauf für einen Sturmangriff in Schritt: Reiterei braucht mehr Weg als Fußvolk mit Ansturm (Florens, 2.12.) */
+const CHGRUN = { cav: 16, other: 8 };
+const chgRun = B => (B.cls === 'cav' ? CHGRUN.cav : CHGRUN.other);
 /* Zuschläge auf den Angriff: Sturmangriff (mit Speeren von vorn), Schlachtruf, Sturm-Strategie, Flanke und Rücken,
    Hinterhalt. Gibt { a, chg } zurück (chg = es war ein Sturmangriff) */
 function hitMods(u, t, us, B, T, ranged, ev, a) {
-  /* Sturmangriff: nach mindestens 8 Schritt Anlauf. Reiterei immer (×1,5, mit Ansturm ×2), sonst nur mit Ansturm.
+  /* Sturmangriff nach Anlauf (chgRun: Reiterei 16, sonst 8 Schritt). Reiterei immer (×1,5, mit Ansturm ×2), sonst nur mit Ansturm.
      Wucht (Dichte des Angreifers) gegen Dichte des Ziels; im Wald kein Sturmangriff, Lanzenwall hebt ihn auf. */
   let chg = 0;
   /* Gelände gegen Sturmangriff: Wald, Geröll (Reiterei), Dorf (gegen Reiterei), Hecke vor dem Ziel */
   const noChg = inForest(u) || (B.cls === 'cav' && (inRubble(u) || inVillage(t))) || nearHedge(t),
     tDen = (t.den || 2) - (inRuin(t) ? 1 : 0);
-  if (!ranged && (u.run || 0) >= 8 && (B.charge || B.cls === 'cav') && noChg) u.run = 0;
-  if (!ranged && (u.run || 0) >= 8 && (B.charge || B.cls === 'cav') && !noChg) {
+  if (!ranged && (u.run || 0) >= chgRun(B) && (B.charge || B.cls === 'cav') && noChg) u.run = 0;
+  if (!ranged && (u.run || 0) >= chgRun(B) && (B.charge || B.cls === 'cav') && !noChg) {
     u.run = 0;
     /* Speere wirken nur von vorn: dort heben sie den Sturmangriff auf und treffen die anstürmende Reiterei */
     const pikeFront = T.pike && !t.flee && angD(Math.atan2(u.y - t.y, u.x - t.x), t.fa) <= 1.0;
@@ -17667,9 +18088,10 @@ function actPin(A) {
         py = f.ca,
         sd = (u.x - f.x) * px + (u.y - f.y) * py >= 0 ? 1 : -1,
         st = Math.max(0.3, (u.spd || 3) * spF(u) * DT * 0.35),
-        ov = friendOv(u);
-      if (!tryPos(u, u.x + px * sd * st, u.y + py * sd * st, ov))
-        tryPos(u, u.x - px * sd * st, u.y - py * sd * st, ov);
+        ov = friendOv(u),
+        wt = SHOREMV.on ? wetPts(u, u.x, u.y).length : null;
+      if (!tryPos(u, u.x + px * sd * st, u.y + py * sd * st, ov, wt))
+        tryPos(u, u.x - px * sd * st, u.y - py * sd * st, ov, wt);
     }
   }
   /* Angriffszyklen der Reiterei: nach dem Einschlag nicht festbeißen – lösen, Abstand gewinnen, neu anreiten */
@@ -18181,7 +18603,7 @@ function actMove(A, goal) {
   ) {
     u.stl = 0;
     /* Sturmangriff sichtbar machen: genug Anlauf und ein Feind kurz voraus */
-    if ((B.charge || B.cls === 'cav') && (u.run || 0) >= 8 && foes.some(o => gap(o) <= 14))
+    if ((B.charge || B.cls === 'cav') && (u.run || 0) >= chgRun(B) && foes.some(o => gap(o) <= 14))
       u.cgT = t + 0.8;
     if (B.thunder && t >= (u.thc || 0)) {
       const hl = foesA.filter(o => gapAB(o, u) <= 3);
@@ -27566,10 +27988,8 @@ const itemSVG = it =>
           : insSVG(INSI[it.i].ic),
   coinSVG = v =>
     `<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="14" fill="#a8741c"/><circle cx="20" cy="19" r="14" fill="#f0c04a" stroke="#a8741c" stroke-width="1.5"/><circle cx="20" cy="19" r="9.5" fill="none" stroke="#c8952e" stroke-width="1.2"/><text x="20" y="24" text-anchor="middle" font-size="14" font-weight="800" font-family="sans-serif" fill="#6a4510">${v}</text></svg>`;
-/* seltene Element-Steine: goldener Ring und Funkelstern – überall gleich erkennbar */
-const RARESTAR = '<path d="M33 0.6l1.7 4.3 4.3 1.7-4.3 1.7L33 12.6l-1.7-4.3-4.3-1.7 4.3-1.7z" fill="#ffe28a" stroke="#7a5a10" stroke-width=".7"/>';
+/* Seltene Steine tragen im Bild kein eigenes Zeichen mehr (Florens, 2.12.): Der goldene Rand der Karte beim Kauf genügt. */
 /* Rohstein nach Güte: 1 roh und matt · 2 behauen · 3 geschliffen mit Facetten · 4–6 Edelschliff mit Goldfassung · 7–9 zusätzlich Lichtschein */
-const RARESTAR2 = '<path d="M7 28.5l1.2 3 3 1.2-3 1.2L7 37l-1.2-3.1-3-1.2 3-1.2z" fill="#fff3c4" stroke="#7a5a10" stroke-width=".6"/>';
 const stoneBody = (q, c) => {
   if (q <= 1)
     return `<polygon points="19,5 29,7 35,16 33,28 23,35 11,33 5,23 8,11" fill="${c}"/><polygon points="19,5 29,7 35,16 33,28 23,35 11,33 5,23 8,11" fill="#000" opacity=".22"/><polygon points="19,5 29,7 24,14 12,13 8,11" fill="#fff" opacity=".14"/><path d="M13 9l4 6-2 4M28 25l-4 3" fill="none" stroke="#0006" stroke-width="1"/>`;
@@ -27600,7 +28020,7 @@ const GQC = ['#8a8580', '#8a8580', '#4cbf5a', '#3d8bff', '#b05cff', '#ff9a1f', '
 const gemPix = (st, k) => {
   const q = stQ(st),
     ring = GQC[Math.min(q, GQC.length - 1)];
-  return `<svg viewBox="0 0 40 40">${st.el ? `<circle cx="20" cy="19" r="19.5" fill="${EL[st.el].c}" opacity=".45"/>` : ''}${q > 3 ? `<rect x="1.5" y=".5" width="37" height="37" rx="7" fill="${ring}" opacity="${q > 6 ? 0.45 : 0.28}"/>` : ''}<rect x="4" y="3" width="32" height="32" rx="${q > 3 ? 4 : 7}" fill="#1e1a18" stroke="${ring}" stroke-width="${q > 3 ? 3 : 2.4}"/>${resImg(k, 6, 4, 28)}${q > 3 ? RARESTAR : ''}${q > 6 ? RARESTAR2 : ''}${q > 3 ? `<text x="20" y="38.5" text-anchor="middle" font-size="9" font-weight="800" font-family="sans-serif" fill="#ffe9a8" stroke="#2a1216" stroke-width="2.2" paint-order="stroke">${q}</text>` : [...Array(q)].map((_, i) => `<circle cx="${20 + (i - (q - 1) / 2) * 6}" cy="36" r="2.2" fill="#ffe9a8" stroke="#2a1216" stroke-width=".8"/>`).join('')}</svg>`;
+  return `<svg viewBox="0 0 40 40">${st.el ? `<circle cx="20" cy="19" r="19.5" fill="${EL[st.el].c}" opacity=".45"/>` : ''}${q > 3 ? `<rect x="1.5" y=".5" width="37" height="37" rx="7" fill="${ring}" opacity="${q > 6 ? 0.45 : 0.28}"/>` : ''}<rect x="4" y="3" width="32" height="32" rx="${q > 3 ? 4 : 7}" fill="#1e1a18" stroke="${ring}" stroke-width="${q > 3 ? 3 : 2.4}"/>${resImg(k, 6, 4, 28)}${q > 3 ? `<text x="20" y="38.5" text-anchor="middle" font-size="9" font-weight="800" font-family="sans-serif" fill="#ffe9a8" stroke="#2a1216" stroke-width="2.2" paint-order="stroke">${q}</text>` : [...Array(q)].map((_, i) => `<circle cx="${20 + (i - (q - 1) / 2) * 6}" cy="36" r="2.2" fill="#ffe9a8" stroke="#2a1216" stroke-width=".8"/>`).join('')}</svg>`;
 };
 /* veredelte Element-Steine (19-refine.js): ein Punkt je Güte unter dem Stein */
 const elPips = st =>
@@ -27612,11 +28032,11 @@ const gemSVG = st => {
     E = RES[st.k].el,
     pk = typeof RSPR === 'undefined' ? null : resKey(st);
   if (pk && E)
-    return `<svg viewBox="0 0 40 40">${ESR.includes(st.k) ? '<circle cx="20" cy="20" r="18.4" fill="none" stroke="#f2c64c" stroke-width="2.6"/><circle cx="20" cy="20" r="18.4" fill="none" stroke="#fff3c4" stroke-width=".8" stroke-dasharray="2 3"/>' : ''}<circle cx="20" cy="20" r="15.5" fill="${c}" opacity=".35"/><circle cx="20" cy="20" r="15.5" fill="none" stroke="${c}" stroke-width="1.6"/>${resImg(pk, 7, 7, 26)}${elPips(st)}${ESR.includes(st.k) ? RARESTAR : ''}</svg>`;
+    return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15.5" fill="${c}" opacity=".35"/><circle cx="20" cy="20" r="15.5" fill="none" stroke="${c}" stroke-width="1.6"/>${resImg(pk, 7, 7, 26)}${elPips(st)}</svg>`;
   if (pk) return gemPix(st, pk);
   if (E)
-    return `<svg viewBox="0 0 40 40">${ESR.includes(st.k) ? '<circle cx="20" cy="20" r="18.4" fill="none" stroke="#f2c64c" stroke-width="2.6"/><circle cx="20" cy="20" r="18.4" fill="none" stroke="#fff3c4" stroke-width=".8" stroke-dasharray="2 3"/>' : ''}<circle cx="20" cy="20" r="15" fill="${c}"/><circle cx="15" cy="14" r="5" fill="#fff" opacity=".35"/><use href="#ic-${E}" x="11" y="11" width="18" height="18" style="color:${['t', 'v', 'a'].includes(E) ? '#f4ead2' : '#2a1216'}"/>${elPips(st)}${ESR.includes(st.k) ? RARESTAR : ''}</svg>`;
-  return `<svg viewBox="0 0 40 40">${st.el ? `<polygon points="20,1 37,11 37,29 20,39 3,29 3,11" fill="${EL[st.el].c}" opacity=".55"/>` : ''}${stoneBody(stQ(st), c)}<text x="20" y="25" text-anchor="middle" font-size="11" font-weight="800" font-family="sans-serif" fill="#1a0a0dcc">${stName(st).slice(0, 2)}</text>${RES[st.k].el ? '' : stQ(st) > 3 ? `<text x="20" y="36.5" text-anchor="middle" font-size="9" font-weight="800" font-family="sans-serif" fill="#ffe9a8" stroke="#2a1216" stroke-width="2.2" paint-order="stroke">${stQ(st)}</text>` : [...Array(stQ(st))].map((_, i) => `<circle cx="${20 + (i - (stQ(st) - 1) / 2) * 6}" cy="33" r="2.2" fill="#ffe9a8" stroke="#2a1216" stroke-width=".8"/>`).join('')}${(st.n || 1) > 1 ? `<text x="35" y="12" text-anchor="end" font-size="10" font-weight="800" font-family="sans-serif" fill="#fff" stroke="#2a1216" stroke-width="2.5" paint-order="stroke">×${st.n}</text>` : ''}${st.el ? `<circle cx="30" cy="30" r="8" fill="#2a1216" stroke="${EL[st.el].c}" stroke-width="1.5"/><use href="#ic-${st.el}" x="25" y="25" width="10" height="10" style="color:${EL[st.el].c}"/>` : ''}${stQ(st) > 3 ? RARESTAR : ''}${stQ(st) > 6 ? RARESTAR2 : ''}</svg>`;
+    return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="${c}"/><circle cx="15" cy="14" r="5" fill="#fff" opacity=".35"/><use href="#ic-${E}" x="11" y="11" width="18" height="18" style="color:${['t', 'v', 'a'].includes(E) ? '#f4ead2' : '#2a1216'}"/>${elPips(st)}</svg>`;
+  return `<svg viewBox="0 0 40 40">${st.el ? `<polygon points="20,1 37,11 37,29 20,39 3,29 3,11" fill="${EL[st.el].c}" opacity=".55"/>` : ''}${stoneBody(stQ(st), c)}<text x="20" y="25" text-anchor="middle" font-size="11" font-weight="800" font-family="sans-serif" fill="#1a0a0dcc">${stName(st).slice(0, 2)}</text>${RES[st.k].el ? '' : stQ(st) > 3 ? `<text x="20" y="36.5" text-anchor="middle" font-size="9" font-weight="800" font-family="sans-serif" fill="#ffe9a8" stroke="#2a1216" stroke-width="2.2" paint-order="stroke">${stQ(st)}</text>` : [...Array(stQ(st))].map((_, i) => `<circle cx="${20 + (i - (stQ(st) - 1) / 2) * 6}" cy="33" r="2.2" fill="#ffe9a8" stroke="#2a1216" stroke-width=".8"/>`).join('')}${(st.n || 1) > 1 ? `<text x="35" y="12" text-anchor="end" font-size="10" font-weight="800" font-family="sans-serif" fill="#fff" stroke="#2a1216" stroke-width="2.5" paint-order="stroke">×${st.n}</text>` : ''}${st.el ? `<circle cx="30" cy="30" r="8" fill="#2a1216" stroke="${EL[st.el].c}" stroke-width="1.5"/><use href="#ic-${st.el}" x="25" y="25" width="10" height="10" style="color:${EL[st.el].c}"/>` : ''}</svg>`;
 };
 const gem = (st, a, i, sel, off, n, ns) =>
   `<button class="gem${sel ? ' sel' : ''}${off ? ' off' : ''}${isRare(st) ? ' rare' : ''}" data-a="${a}" data-v="${i}" aria-label="${itName(st)}">${itemSVG(st)}${n > 1 || ns > 1 ? `<b class="gct">${ns ? ns + '/' : '×'}${n}</b>` : ''}<small>${st.type === 'rel' ? RELI[st.r].n : stName(st)}</small></button>`;
@@ -29802,8 +30222,19 @@ if (typeof ResizeObserver !== 'undefined' && layer && layer.nodeType === 1)
   new ResizeObserver(() => {
     if (typeof S !== 'undefined' && S && (S.phase === 'battle' || S.phase === 'result') && S.frames && S.frames[S.fi]) boardRender(false);
   }).observe(layer);
+/* SVG-Ebenen über dem Feld (Nebel, Sichtkegel, Zonen, Planpfeile in #ovl; Geschosse und Ringe in #fx) rechnen in
+   Feldkoordinaten. index.html setzt sie auf 120 × 150 – auf großen Karten (170 × 212) lag dadurch alles gestaucht und
+   verschoben. Hier an die Kartengröße anpassen (nur bei Änderung). */
+function ovlDims() {
+  const vb = `0 0 ${GWD} ${GHD}`;
+  for (const id of ['ovl', 'fx']) {
+    const e = $(id);
+    if (e && e.getAttribute && e.getAttribute('viewBox') !== vb) e.setAttribute('viewBox', vb);
+  }
+}
 function boardRender(B) {
   if (LATF.on) return withDisp(() => boardRender(B));
+  ovlDims();
   const fr = !B && S.frames ? S.frames[S.fi] : null,
     R = fr ? frameR(fr) : baked(S.map, S.wx === 'frost');
   paint(
@@ -32144,7 +32575,7 @@ function abilList(B) {
   if (B.shade && !B.cre) r.push('Schattenleib: Gegner sehen es erst auf 15 Schritt');
   if (B.snipe) r.push('Scharfschützen: zielen zuerst auf Charaktere und Einzelkämpfer');
   if (B.cls === 'cav')
-    r.push('Reiterei: Sturmangriff nach Anlauf (×1,5), im Wald −30 % Angriff und kein Sturmangriff');
+    r.push('Reiterei: Sturmangriff nach 16 Schritt Anlauf (×1,5), im Wald −30 % Angriff und kein Sturmangriff');
   if (B.pike)
     r.push(
       `Lanzenwall: +${B.pike} Schaden gegen Reiterei; von vorn kein Sturmangriff gegen sie, anstürmende Reiterei erleidet ${B.pike * 3} Schaden`
@@ -32769,7 +33200,7 @@ function actButtons(B, su) {
       if (k) {
         b.push(
           btn('combineA', `Kombinieren → ${U[k].n} ${'★'.repeat(Math.min(a.s, c.s))}`),
-          `<p class="prev">→ ${prevComb(a, c, k)}. Eigene Fähigkeit: ${ownAb(k)}</p>`
+          `<p class="prev">→ ${prevComb(a, c, k)} Eigene Fähigkeit: ${ownAb(k)}</p>`
         );
       } else if (a.t !== c.t && !canMerge(a, c)) b.push(btn('x', 'Keine Kombination', true));
     }
@@ -32910,7 +33341,7 @@ function renderDraft(B) {
       ? S.booster
           .map(
             (it, i) =>
-              `<button class="pki${S.pend === i ? ' sel' : ''}${S.dinf === i ? ' open' : ''}${!B || !canTake(it) ? ' dim' : ''}${it.type === 'st' && want.has(it.k) ? ' want' : ''}${it.type === 'st' && isRare(it) ? ' rare' : ''}" data-a="boost" data-v="${i}">${it.type === 'st' && isRare(it) ? '<span class="rarem">✦ selten</span>' : ''}${it.type === 'st' && want.has(it.k) ? '<span class="wantm" title="fehlt einer gemerkten Einheit">🔖</span>' : ''}<span class="pic">${itemSVG(it)}</span><span><strong>${itName(it)}</strong>${pkShort(it)}<span class="pinf" data-a="dinf" data-v="${i}">${S.dinf === i ? '× weniger' : 'ⓘ mehr'}</span>${S.dinf === i ? hint(it) : ''}</span></button>`
+              `<button class="pki${S.pend === i ? ' sel' : ''}${S.dinf === i ? ' open' : ''}${!B || !canTake(it) ? ' dim' : ''}${it.type === 'st' && want.has(it.k) ? ' want' : ''}${it.type === 'st' && isRare(it) ? ' rare' : ''}" data-a="boost" data-v="${i}">${it.type === 'st' && want.has(it.k) ? '<span class="wantm" title="fehlt einer gemerkten Einheit">🔖</span>' : ''}<span class="pic">${itemSVG(it)}</span><span><strong>${itName(it)}</strong>${pkShort(it)}<span class="pinf" data-a="dinf" data-v="${i}">${S.dinf === i ? '× weniger' : 'ⓘ mehr'}</span>${S.dinf === i ? hint(it) : ''}</span></button>`
           )
           .join('')
       : S.mp && S.picks > 0
@@ -33229,7 +33660,7 @@ function enchPanel() {
       .filter(x => !S.alc.includes(x.i))
       .map(
         x =>
-          `<button class="echip${isRare(x.s) || (RES[x.s.k].el && stQ(x.s) > 1) ? ' rare' : ''}" data-a="alcPick" data-v="${x.i}"${(typeof alcAllow === 'function' ? !alcAllow(S.alc.map(i => S.stash[i]), x.s) : n >= cap && !(isForm(x.s) && !S.alc.some(i => isForm(S.stash[i])))) ? ' disabled' : ''}>${stone(x.s)}${alcNm(x.s)}</button>`
+          `<button class="echip" data-a="alcPick" data-v="${x.i}"${(typeof alcAllow === 'function' ? !alcAllow(S.alc.map(i => S.stash[i]), x.s) : n >= cap && !(isForm(x.s) && !S.alc.some(i => isForm(S.stash[i])))) ? ' disabled' : ''}>${stone(x.s)}${alcNm(x.s)}</button>`
       )
       .join('');
   /* Kombinieren nur mit Element-Steinen/Ausrüstungs-Rohstoffen; Veredeln bei drei gleichen Steinen */
@@ -33248,8 +33679,8 @@ function enchPanel() {
   return (
     `<h3>Schmiede und Alchemie</h3><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen oder ein Elementar-Charakter.</p><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
     (el.length || S.alcOut
-      ? `${typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`}<div class="cbt">${refOk ? `<button class="btn pri" data-a="alcRefine">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="alcCombine"${cmbOk ? '' : ' disabled'}>${fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}${chips ? `<div class="echips">${chips}</div>` : ''}`
-      : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (✦, goldener Ring) etwa einmal je vier bis fünf Drafts.</p>') +
+      ? `${typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`}<div class="cbt">${refOk ? `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcRefine'}" data-wk="schleif">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcCombine'}"${typeof alcKind === 'function' ? ` data-wk="${alcKind(sel)}"` : ''}${cmbOk ? '' : ' disabled'}>${typeof alcVerb === 'function' ? alcVerb(sel) : fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}${chips ? `<div class="echips">${chips}</div>` : ''}`
+      : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (goldener Rand beim Kauf) etwa einmal je vier bis fünf Drafts.</p>') +
     `<h3>Ausgerüstet</h3>` +
     (its || '<p class="note">Noch kein Regiment trägt einen Gegenstand aus der Alchemie.</p>')
   );
@@ -33418,12 +33849,12 @@ function fmSock(st, v, cls, empty) {
     : `<span class="eslot ${cls}"><span class="esock"></span><small>${empty}</small></span>`;
 }
 /* die Fassung mit Überschrift je nach erstem Stein; idx = S.alc (Plätze im Lager), sel = die Steine dazu */
-function forgeMountHTML(idx, sel) {
+function forgeMountCore(idx, sel) {
   const m = alcMode(sel),
     n = sel.length,
     rest = (k, cls, txt) => [...Array(Math.max(0, k)).keys()].map(() => fmSock(null, 0, cls, txt)).join('');
   if (m === 'leer')
-    return `<div class="fmount leer"><div class="fmh">Setze den ersten Stein ein</div><div class="fmr">${fmSock(null, 0, 'main', 'erster Stein')}</div><p class="fmn"><b>Werkstoff</b> (Kristall, Stein, Silber, Arkan, Kräuter): schmieden – seine Güte öffnet Plätze für Element-Steine. <b>Drei gleiche Steine</b>: veredeln.</p></div>`;
+    return `<div class="fmount leer"><div class="fmh">Setze den ersten Stein ein</div><div class="fmr">${fmSock(null, 0, 'main', 'erster Stein')}</div><p class="fmn"><b>Werkstoff</b> (Kristall, Stein, Silber, Arkan): schmieden – <b>Kräuter</b>: brauen. Die Güte öffnet Plätze für Element-Steine. <b>Drei gleiche Steine</b>: veredeln.</p></div>`;
   /* zwei oder drei gleiche Steine: Veredeln – drei Plätze, nur derselbe Stein passt */
   if (n > 1 && alcSame(sel) && refinable(sel[0]) || m === 'roh')
     return `<div class="fmount roh"><div class="fmh">Veredeln · nur ${alcNm(sel[0])} passt noch (${n}/${REFN})</div><div class="fmr">${sel.map((st, j) => fmSock(st, idx[j], 'sub', '')).join('')}${rest(REFN - n, 'sub', 'gleicher')}</div></div>`;
@@ -33435,10 +33866,136 @@ function forgeMountHTML(idx, sel) {
       k = forgeSlots(w),
       F = FORGE.form[w.k],
       el = sel.slice(1);
-    return `<div class="fmount schmiede"><div class="fmh">⚒ ${SLN[F.sl]} · Fassung für ${k} ${k === 1 ? 'Element-Stein' : 'Element-Steine'} (${el.length}/${k})</div><div class="fmr">${fmSock(w, idx[0], 'main', '')}<i class="fmbar" aria-hidden="true"></i><div class="fms">${el.map((st, j) => fmSock(st, idx[j + 1], 'sub', '')).join('')}${rest(k - el.length, 'sub', 'Element')}</div></div></div>`;
+    return `<div class="fmount schmiede"><div class="fmh">${F.sl === 'c' ? '⚗' : '⚒'} ${SLN[F.sl]} · ${F.sl === 'c' ? 'Kessel' : 'Fassung'} für ${k} ${k === 1 ? 'Element-Stein' : 'Element-Steine'} (${el.length}/${k})</div><div class="fmr">${fmSock(w, idx[0], 'main', '')}<i class="fmbar" aria-hidden="true"></i><div class="fms">${el.map((st, j) => fmSock(st, idx[j + 1], 'sub', '')).join('')}${rest(k - el.length, 'sub', 'Element')}</div></div></div>`;
   }
   return `<div class="fmount element"><div class="fmh">Nur Element-Steine passen noch (${n}/${ALCMAX})</div><div class="fmr">${sel.map((st, j) => fmSock(st, idx[j], 'sub', '')).join('')}${rest(ALCMAX - n, 'sub', 'Element')}</div><p class="fmn">Zum Schmieden nimm den Stein heraus und setze zuerst einen <b>Werkstoff</b> ein.</p></div>`;
 }
+/* Fassung samt Werkstatt-Bild (42-forge-fx.js): Klasse wk-… färbt sie (Schmiede warm, Braustube grün, Schleifbank kühl) */
+function forgeMountHTML(idx, sel) {
+  const h = forgeMountCore(idx, sel);
+  if (typeof forgeDeco !== 'function') return h;
+  return h
+    .replace('class="fmount ', `class="fmount wk-${alcKind(sel) || 'kalt'}${FFX.on ? ' busy' : ''} `)
+    .replace(/<\/div>$/, forgeDeco(sel) + forgeFxHTML() + '</div>');
+}
+
+/* Autobattler · Werkstatt-Bild um die Fassung und das Bild beim Herstellen (Florens, 2.12.)
+   Um die Plätze herum steht die Werkstatt, die zum ersten Stein passt:
+     Werkstoff Kräuter  → Braustube: Kessel überm Feuer, Regal mit Flaschen, Kräuterbündel  (Knopf „Brauen“)
+     anderer Werkstoff  → Schmiede: Amboss mit Hammer, Esse, Zange und Hufeisen             (Knopf „Schmieden“)
+     drei gleiche       → Schleifbank: Schleifstein und funkelnder Stein                    (Knopf „Veredeln“)
+     leer / nur Element → Amboss und Kessel, noch kalt
+   Tippt man den Knopf, wird eine knappe Sekunde lang gehämmert, gebraut oder geschliffen – erst dann entsteht das
+   Stück (alcGo → alcCombine/alcRefine). Bei „Bewegung reduzieren“ entfällt das Bild, das Stück entsteht sofort.
+   Alle Bilder sind kleine Pixel-Zeichnungen als SVG (keine Bilddateien), bewegt wird nur mit CSS.
+   Benutzt von forgeMountHTML (42-forge-ui.js) und enchPanel (42-panels.js); fehlt das Modul, bleibt alles wie vorher. */
+const FFX = { on: '', tm: 0, ms: 950 };
+/* Pixel-Zeichnung: Liste aus [x, y, b, h, Farbe, Klasse?] */
+const ffxSvg = (w, h, px, cls) =>
+  `<svg class="ffp ${cls || ''}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" shape-rendering="crispEdges" aria-hidden="true">${px
+    .map(p => `<rect x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" fill="${p[4]}"${p[5] ? ` class="${p[5]}"` : ''}/>`)
+    .join('')}</svg>`;
+const FFP = {
+  amboss: [
+    [0, 3, 2, 1, '#8d9198'], [1, 2, 13, 3, '#8d9198'], [1, 2, 13, 1, '#c9cdd2'], [13, 3, 2, 1, '#6a6e75'],
+    [5, 5, 6, 3, '#6a6e75'], [3, 8, 10, 2, '#55585e'], [3, 8, 10, 1, '#7a7e85'], [2, 10, 12, 2, '#5a3d22'], [2, 10, 12, 1, '#7a5632']
+  ],
+  hammer: [[4, 3, 1, 7, '#8a5a2e'], [1, 0, 7, 3, '#9aa0a8'], [1, 0, 7, 1, '#d6dade'], [1, 2, 7, 1, '#6a6e75']],
+  esse: [
+    [0, 7, 16, 5, '#4b4643'], [0, 7, 16, 1, '#6a6460'], [5, 9, 1, 3, '#33302e'], [11, 8, 1, 2, '#33302e'], [0, 10, 16, 1, '#3a3634'],
+    [2, 6, 12, 1, '#b3401c'], [4, 6, 3, 1, '#ffb347'], [9, 6, 2, 1, '#ffd27a'],
+    [4, 3, 2, 3, '#ff8a2c', 'fl a'], [5, 2, 1, 1, '#ffd27a', 'fl a'], [7, 2, 3, 4, '#ff6a1c', 'fl b'], [8, 1, 1, 2, '#ffd27a', 'fl b'],
+    [10, 4, 2, 2, '#ff8a2c', 'fl a'], [6, 4, 2, 2, '#ffd27a', 'fl b']
+  ],
+  kessel: [
+    [1, 4, 14, 1, '#6b6f77'], [2, 5, 12, 5, '#33363b'], [3, 10, 10, 1, '#33363b'], [2, 5, 1, 4, '#4d5158'], [3, 4, 10, 1, '#6fd08a'],
+    [5, 4, 2, 1, '#b6f2c4'], [3, 11, 1, 2, '#33363b'], [12, 11, 1, 2, '#33363b'],
+    [5, 12, 6, 1, '#b3401c'], [6, 11, 1, 1, '#ff8a2c', 'fl a'], [8, 11, 2, 1, '#ffb347', 'fl b'],
+    [5, 2, 1, 1, '#b6f2c4', 'bu a'], [9, 1, 1, 1, '#b6f2c4', 'bu b'], [7, 2, 1, 1, '#e4ffe9', 'bu c']
+  ],
+  regal: [
+    [0, 9, 16, 1, '#7a5632'], [0, 10, 16, 1, '#5a3d22'], [1, 10, 1, 2, '#5a3d22'], [14, 10, 1, 2, '#5a3d22'],
+    [2, 5, 3, 4, '#c05a5a'], [3, 3, 1, 2, '#d9d2c0'], [2, 5, 1, 3, '#e08a8a'],
+    [7, 6, 3, 3, '#5a8fc0'], [8, 4, 1, 2, '#d9d2c0'], [7, 6, 1, 2, '#8ab6e0'],
+    [12, 4, 2, 5, '#6fd08a'], [12, 2, 2, 2, '#d9d2c0'], [12, 4, 1, 3, '#b6f2c4']
+  ],
+  stein: [
+    [5, 1, 6, 1, '#9a968f'], [4, 2, 8, 1, '#aaa69f'], [3, 3, 10, 5, '#9a968f'], [4, 8, 8, 1, '#8a867f'], [5, 9, 6, 1, '#7a766f'],
+    [4, 3, 2, 2, '#c4c0b9'], [7, 5, 2, 2, '#5a3d22'], [2, 10, 12, 1, '#7a5632'], [3, 11, 1, 2, '#5a3d22'], [12, 11, 1, 2, '#5a3d22'],
+    [12, 4, 1, 1, '#ffd27a', 'fl a'], [13, 3, 1, 1, '#fff3c4', 'fl b'], [13, 6, 1, 1, '#ffb347', 'fl b']
+  ],
+  juwel: [
+    [3, 3, 6, 1, '#8fd8ff'], [2, 4, 8, 2, '#5ab4e8'], [3, 6, 6, 1, '#3d8bc0'], [4, 7, 4, 1, '#2f6c98'], [5, 8, 2, 1, '#24557a'],
+    [3, 4, 2, 1, '#e4f6ff'], [10, 1, 1, 3, '#fff3c4', 'fl a'], [9, 2, 3, 1, '#fff3c4', 'fl a'], [1, 8, 1, 1, '#fff3c4', 'fl b']
+  ],
+  zange: [[2, 0, 1, 6, '#6a6e75'], [4, 0, 1, 6, '#6a6e75'], [3, 5, 1, 2, '#8d9198'], [2, 7, 1, 3, '#8d9198'], [4, 7, 1, 3, '#8d9198'], [3, 0, 1, 1, '#3a3634']],
+  hufeisen: [[1, 1, 5, 1, '#8d9198'], [0, 2, 2, 5, '#8d9198'], [5, 2, 2, 5, '#8d9198'], [0, 2, 1, 4, '#c9cdd2'], [3, 0, 1, 1, '#3a3634']],
+  kraut: [
+    [3, 0, 1, 2, '#7a5632'], [2, 2, 3, 2, '#4f9a5c'], [1, 4, 5, 3, '#3f7f4b'], [2, 7, 3, 2, '#4f9a5c'], [3, 9, 1, 1, '#3f7f4b'],
+    [2, 4, 1, 2, '#8fd89a'], [4, 6, 1, 1, '#c05a8a']
+  ]
+};
+const ffxP = (k, cls) => {
+  const p = FFP[k],
+    w = Math.max(...p.map(r => r[0] + r[2])),
+    h = Math.max(...p.map(r => r[1] + r[3]));
+  return ffxSvg(w, h, p, `ffp-${k} ${cls || ''}`);
+};
+/* Was wird aus den eingesetzten Steinen? '' = nichts Bestimmtes, sonst 'brau' | 'schmiede' | 'schleif' */
+function alcKind(sel) {
+  if (!sel.length) return '';
+  if (canRefine3(sel) || (sel.length > 1 && alcSame(sel) && refinable(sel[0])) || alcMode(sel) === 'roh') return 'schleif';
+  if (alcMode(sel) !== 'schmiede') return '';
+  return sel[0].k === 'u' && !sel.slice(1).some(isGearRes) ? 'brau' : 'schmiede';
+}
+/* Beschriftung des Knopfs */
+const alcVerb = sel => {
+  const k = alcKind(sel);
+  /* mehrere Werkstoffe ohne Element-Stein: einfache Ausrüstung nach Rezept – bleibt „Kombinieren“ */
+  return k === 'brau' ? 'Brauen' : k === 'schmiede' && (sel.length === 1 || sel.some(isElSt)) ? 'Schmieden' : 'Kombinieren';
+};
+/* Werkstatt um die Plätze: zwei hängende Stücke oben in den Ecken, eine Werkbank-Zeile unten */
+function forgeDeco(sel) {
+  const k = alcKind(sel),
+    top = (a, b) => `<i class="fmtop l">${ffxP(a)}</i><i class="fmtop r">${ffxP(b)}</i>`,
+    bank = (a, b) => `<div class="fmbank"><span>${a}</span><span>${b}</span></div>`;
+  if (k === 'brau') return top('kraut', 'kraut') + bank(ffxP('kessel'), ffxP('regal'));
+  if (k === 'schmiede') return top('zange', 'hufeisen') + bank(`<span class="fmanv">${ffxP('amboss')}${ffxP('hammer')}</span>`, ffxP('esse'));
+  if (k === 'schleif') return bank(ffxP('stein'), ffxP('juwel'));
+  return top('zange', 'kraut') + bank(ffxP('amboss', 'kalt'), ffxP('kessel', 'kalt'));
+}
+/* das große Bild, solange hergestellt wird */
+function forgeFxHTML() {
+  const k = FFX.on;
+  if (!k) return '';
+  const pic =
+      k === 'brau'
+        ? ffxP('kessel')
+        : k === 'schleif'
+          ? ffxP('stein')
+          : `<span class="fmanv">${ffxP('amboss')}${ffxP('hammer')}<i class="spk s1"></i><i class="spk s2"></i><i class="spk s3"></i><i class="spk s4"></i></span>`,
+    txt = { brau: 'Der Trank zieht …', schleif: 'Der Stein wird geschliffen …', schmiede: 'Das Eisen singt …' }[k];
+  return `<div class="fmfx ${k}"><div class="fmfxp">${pic}${k === 'brau' ? '<i class="stm s1"></i><i class="stm s2"></i><i class="stm s3"></i>' : ''}</div><b>${txt}</b></div>`;
+}
+/* Knopf: erst das Bild, dann das Stück. Der Auslöser (50-main.js) zeichnet nach dem Aufruf neu – dann steht das Bild da. */
+function alcGo() {
+  if (FFX.on || S.phase !== 'build') return;
+  const sel = (S.alc || []).map(i => S.stash[i]).filter(Boolean),
+    make = () => (canRefine3(sel) ? alcRefine() : alcCombine());
+  if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return make();
+  FFX.on = alcKind(sel) || 'schmiede';
+  document.body.classList.add('ffx');
+  clearTimeout(FFX.tm);
+  FFX.tm = setTimeout(() => {
+    FFX.on = '';
+    document.body.classList.remove('ffx');
+    document.body.classList.add('ffx-neu');
+    setTimeout(() => document.body.classList.remove('ffx-neu'), 700);
+    make();
+    render();
+  }, FFX.ms);
+}
+regAct({ alcGo });
 
 /* Autobattler · Aufstellen mit Überblick (Florens, 1.12.): „Heerliste + Karte“.
    Vorher: Reserve über der Karte, ausführliche Listen darunter, Tipps an unpassende Stellen wurden abgewiesen –
@@ -33896,13 +34453,13 @@ const starFx = s =>
 /* Vorschauen für Entscheidungen: was genau herauskommt.
    Beim Bauen muss man Rolle und Werte auf einen Blick sehen: Rolle als Marke, Werte als kleine Kästchen. */
 const roleTag = t => (ROLE[t] ? `<i class="rolt" title="${RL[ROLE[t]].d}">${RL[ROLE[t]].n}</i>` : ''),
-  svc = (k, v) => `<span class="svc">${k} <b>${v}</b></span>`,
-  /* Werte eines Regiments als Kästchen; men = Mannzahl davor (0 = Einzelwesen) */
-  sv = (u, men) => {
+  svc = (k, v, big) => `<span class="svc${big ? ' big' : ''}">${k} <b>${v}</b></span>`,
+  /* Werte eines Regiments als Kästchen; men = Mannzahl davor (0 = Einzelwesen); big = groß (Ergebnis einer Kombination) */
+  sv = (u, men, big) => {
     const s = stats(u),
       T = U[u.t],
       rng = T.rng || T.line;
-    return `<span class="svs">${men ? svc('Mann', men) : ''}${svc('LP', s.hp)}${svc('Angr.', s.atk)}${svc('Rüst.', s.arm)}${T.spd ? svc('Tempo', String(T.spd).replace('.', ',')) : ''}${rng ? svc('Reichw.', rng * 10) : ''}</span>`;
+    return `<span class="svs">${men ? svc('Mann', men, big) : ''}${svc('LP', s.hp, big)}${svc('Angr.', s.atk, big)}${svc('Rüst.', s.arm, big)}${T.spd ? svc('Tempo', String(T.spd).replace('.', ','), big) : ''}${rng ? svc('Reichw.', rng * 10, big) : ''}</span>`;
   },
   prevBuild = (t, q) => {
     const u = mk(t, U[t].el || '', q);
@@ -33912,7 +34469,8 @@ const roleTag = t => (ROLE[t] ? `<i class="rolt" title="${RL[ROLE[t]].d}">${RL[R
     const b = { ...a, b: { ...a.b }, s: a.s + 1 },
       s0 = stats(a),
       s1 = stats(b),
-      ch = (k, x, y) => svc(k, `${x} → ${y}`);
+      /* verbesserter Wert groß und grün, der alte klein davor */
+      ch = (k, x, y) => (x === y ? svc(k, y) : `<span class="svc up">${k} <s>${x}</s> → <b>${y}</b></span>`);
     return `<span class="svs">${isSingle(a.t) ? '' : ch('Mann', troopsOf(a), troopsOf(b))}${ch('LP', s0.hp, s1.hp)}${ch('Angr.', s0.atk, s1.atk)}${svc('Rüst.', s1.arm)}</span>`;
   },
   prevComb = (a, c, k) => {
@@ -33924,7 +34482,7 @@ const roleTag = t => (ROLE[t] ? `<i class="rolt" title="${RL[ROLE[t]].d}">${RL[R
       q: Math.max(a.q || 0, c.q || 0),
       ch: a.ch || c.ch
     };
-    return `${roleTag(k)}${sv(n, isSingle(k) ? 0 : troopsOf(n))} (vorher ${stats(a).hp} + ${stats(c).hp} LP in zwei Regimentern)`;
+    return `${roleTag(k)}${sv(n, isSingle(k) ? 0 : troopsOf(n), true)} <span class="svo">vorher ${stats(a).hp} + ${stats(c).hp} LP in zwei Regimentern</span>`;
   };
 const ownAb = k => {
   const h = [...HYB, ...HYB3].find(x => x[2] === k),
@@ -34146,7 +34704,7 @@ function rulesHTML() {
         `<b>Eigenständige Taktik:</b> Regimenter warten nicht im Beschuss. Wer von Schützen getroffen wird und keinen Nahkämpfer vor sich hat, stürmt auf die Schützen los – auch Leibwachen und Hügelhalter (nur „Halten“ bleibt stehen). Ist der Gegner im Fernkampf deutlich stärker (×1,3), geben die Leibwachen das Lager frei und die Nahkämpfer suchen gezielt die Schützen.`,
         `<b>Fernkampf:</b> Schützen brauchen eine eigene Sichtlinie (Hügel dazwischen blockieren, außer der Schütze steht oben). Wurfgeschütze schießen im Bogen. Ziele im Wald nehmen halben Schaden. Fernkampf trifft schwächer als Nahkampf (×0,8) und verliert ab halber Reichweite weiter an Wucht – an der Reichweitengrenze bleibt noch 40 % davon.`,
         `<b>Nahkampf bindet:</b> Wer Feindkontakt hat, sitzt fest und kämpft nur nach vorn; Schützen schießen dann nicht mehr. Flanke ×1,5, Rücken ×2. Steht vorn kein Feind mehr, schwenkt das Regiment um und wehrt sich währenddessen nicht.`,
-        `<b>Sturmangriff:</b> Nach mindestens 8 Schritt Anlauf: Reiterei ×1,5, mit Ansturm ×2. Je Punkt Dichte-Unterschied (Angreifer gegen Ziel) ±15 %. Ein dichterer Angreifer zwingt das Ziel zur Mutprobe. Im Wald kein Sturmangriff, Reiterei dort −30 % Angriff. Speere (Lanzenwall) heben den Sturmangriff nur von vorn auf; anstürmende Reiterei erleidet dabei Schaden (3 × Lanzenwall × Sterne). Von der Seite oder hinten wirken Speere nicht. Anstürmende Regimenter sind auf dem Feld an Staubwolke und Leuchten zu erkennen.`,
+        `<b>Sturmangriff:</b> Reiterei braucht mindestens 16 Schritt Anlauf, Fußvolk mit Ansturm 8 Schritt. Reiterei schlägt dann mit ×1,5 zu, mit Ansturm ×2. Je Punkt Dichte-Unterschied (Angreifer gegen Ziel) ±15 %. Ein dichterer Angreifer zwingt das Ziel zur Mutprobe. Im Wald kein Sturmangriff, Reiterei dort −30 % Angriff. Speere (Lanzenwall) heben den Sturmangriff nur von vorn auf; anstürmende Reiterei erleidet dabei Schaden (3 × Lanzenwall × Sterne). Von der Seite oder hinten wirken Speere nicht. Anstürmende Regimenter sind auf dem Feld an Staubwolke und Leuchten zu erkennen.`,
         `<b>Ausgedünnte Regimenter</b> schlagen schwächer zu (bis 40 %). Initiative bestimmt, wie schnell ein Regiment nachschlägt: bei Initiative 8 alle 1,2 s, je Punkt weniger 0,15 s länger (Initiative 1: 2,25 s), im Sumpf zählt sie 2 weniger.`
       ])
     ) +
@@ -34165,7 +34723,7 @@ function rulesHTML() {
       'Bilder und Dank',
       ul([
         `Gegenstands-Bilder: unter anderem „RPG Icons“ (Anvil) von <b>ponkpixels</b>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> – Flügelstiefel, Heilige Kelche, Lebensquellen, Plattenpanzer aus Mithril, Adamant und Orichalkum, Moorstiefel, Runenrüstungen der Ahnen, Runensteinpanzer, Regenbogenamulett; für das Spiel verkleinert und zu einem Sammelbild gefügt.`,
-        `Oberfläche: „Free Basic Pixel Art UI for RPG“ von craftpix.net. Weitere Bilder für Rohstoffe, Wesen und Gegenstände stammen aus gekauften und frei nutzbaren Pixel-Paketen.`
+        `Oberfläche „Schiefer & Gold“: „Stone UI“ und „Blue Stone UI“ von <b>Canvas Coven</b>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; einzelne Teile aus „Free Basic Pixel Art UI for RPG“ von craftpix.net. Weitere Bilder für Rohstoffe, Wesen und Gegenstände stammen aus gekauften und frei nutzbaren Pixel-Paketen.`
       ])
     )
   );
@@ -36239,7 +36797,7 @@ function startCont() {
     t = (o.tab && o.tab['']) || { w: 0, l: 0 },
     nb = o.cfg && o.cfg.nb === 0 ? 0 : (o.cfg && o.cfg.nb) || 8,
     when = new Date(d.at).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
-  return `<button class="btn main stbig" data-a="stCont">▶ Feldzug fortsetzen<small>${o.army ? esc(o.army) + ' · ' : ''}${FAC[o.fac] ? FAC[o.fac].n : ''} · Schlacht ${nb ? `${o.round}/${nb}` : `${o.round} · Endlos`} · ${t.w} ${t.w === 1 ? 'Sieg' : 'Siege'}, ${t.l} ${t.l === 1 ? 'Niederlage' : 'Niederlagen'} · ${when}</small></button>`;
+  return `<button class="btn main stbig" data-a="stCont">▶ Feldzug fortsetzen<small><i>${o.army ? esc(o.army) + ' · ' : ''}${FAC[o.fac] ? FAC[o.fac].n : ''}</i><i>Schlacht ${nb ? `${o.round}/${nb}` : `${o.round} · Endlos`} · ${t.w} S · ${t.l} N · ${when}</i></small></button>`;
 }
 const startLog = () =>
   `<div class="stbox"><div class="menuh"><b>Was ist neu?</b><button class="btn" data-a="stBack">Zurück</button></div>${changeList().map(
@@ -36281,10 +36839,6 @@ const startShow = v => {
 };
 const STARTA = {
   stGo: () => startShow('mode'),
-  stSkin: () => {
-    skinNext();
-    startRender();
-  },
   stLog: () => {
     START.from = START.v;
     startShow('log');
@@ -37065,6 +37619,7 @@ function gfFrames(t, side) {
   for (let i = 0; i < GF_N; i++) F.push(new PIXI.Texture({ source: src, frame: new PIXI.Rectangle(i * GF_PX, 0, GF_PX, GF_PX) }));
   F.key = key;
   F.canvas = oc;
+  F.spec = s; /* für den Waffenschein (48-gfx-glow: Bild mit und ohne Waffe) */
   GF.tex.set(key, F);
   return F;
 }
@@ -37573,6 +38128,7 @@ function gfxModels(o, deg, ms, seen) {
     m.fl = !!o.fl;
     /* Verzauberung: Schein je Figur (48-gfx-glow); Art und Farbe wie beim früheren Rahmen am Block */
     m.mg = o.en || '';
+    m.ewc = o.ewc ? geHex(o.ewc) : 0; /* verzauberte Waffen: Schein an der Waffe jeder Figur */
     if (m.mg) {
       m.me = EK.includes(m.mg[0]) ? m.mg[0] : 'x';
       m.gc = geHex(EL[m.mg[m.mg.length - 1]].c);
@@ -37735,17 +38291,21 @@ hookOn('gfxReady', () => {
 /* neues Gelände (neue Schlacht): Gefallene weg */
 hookOn('paint', (cv, R, part) => part || guClearDead());
 
-/* Autobattler · Schein verzauberter Regimenter, je Einzelmodell (Florens, 1.12.: „der Glow soll von den einzelnen
-   Modellen ausgehen"). Statt des leuchtenden Rahmens um den Block (style.css .tk.mag) trägt jede Figur einen
-   weichen Lichthof in der Farbe ihrer Verzauberung. Das Element bestimmt die Bewegung wie beim alten Rahmen:
-   Der Schein folgt dem Umriss der Figur (weicher heller Saum aus ihrer eigenen Silhouette, gleiches Bild wie die
-   Figur – holt sie aus, holt der Schein mit aus).
-   Feuer flackert je Figur · Wasser wogt als Welle durch das Regiment · Luft weht seitlich · Erde steht still und
-   schwer · Dunkelheit legt einen dunklen Hof · seltene Elemente pulsieren hell.
-   Daten setzt gfxModels (48-gfx-units): m.mg (Verzauberung), m.me (Art), m.gc (Farbe). Ohne Einzelmodelle
-   (DOM-Modelle, Grafik aus) bleibt der Rahmen am Block. Einstellungen in GLW_K. */
-const GLW = { M: new Map(), L: null, on: false, F: new Map() };
-/* je Art: a Grund-Deckkraft, s Größe (× Figur), add additiv mischen, v Stärke der Bewegung */
+/* Autobattler · Schein an den Einzelmodellen (Florens, 1.12.: „der Glow soll von den einzelnen Modellen ausgehen";
+   2.12.: auch Waffenschein und Talisman-Aura). Drei Arten, jede als ein Sprite je Figur:
+   1. Verzauberung (m.mg): weicher Saum aus der Silhouette der Figur, Farbe und Bewegung nach Element –
+      Feuer flackert je Figur · Wasser wogt als Welle durch das Regiment · Luft weht seitlich · Erde steht still ·
+      Dunkelheit legt einen dunklen Hof · seltene Elemente pulsieren hell. Ersetzt den Rahmen am Block (style.css .tk.mag).
+   2. Verzauberte Waffen (m.ewc): nur die Waffe jeder Figur leuchtet (Maske aus dem Figurenbild: einmal mit, einmal
+      ohne Waffe gemalt, der Unterschied ist die Waffe) – holt die Figur aus, leuchtet die Klinge mit. Vordere Glieder
+      heller. Ersetzt den Balken an der Front (48-gfx-gear).
+   3. Talisman-Aura: jede Figur der eigenen Seite im Umkreis der Aura (48-gfx-gear: Mitte, Halbmesser, Farbe) steht
+      auf einem schwachen Lichtfleck – so zeigt sich die Reichweite an den Truppen selbst. Ersetzt den großen Ring.
+   Gleiche Bilder wie die Figur (gleiches Bild, Drehung, Größe). Daten setzt gfxModels (48-gfx-units): m.mg, m.me, m.gc,
+   m.ewc. Ohne Einzelmodelle (DOM-Modelle, Grafik aus) bleiben Rahmen, Balken und Ring. Einstellungen in GLW_K,
+   GLW_W, GLW_T. Fehler schalten nur den Schein ab. */
+const GLW = { M: new Map(), W: new Map(), T: new Map(), F: new Map(), WF: new Map(), L: null, LW: null, LT: null, on: false, n: 0 };
+/* Verzauberung je Art: a Grund-Deckkraft, s Größe (× Figur), add additiv mischen, v Stärke der Bewegung */
 const GLW_K = {
   f: { a: 0.85, s: 1.08, add: 1, v: 0.45 },
   i: { a: 0.75, s: 1.1, add: 1, v: 0.4 },
@@ -37754,138 +38314,275 @@ const GLW_K = {
   d: { a: 0.8, s: 1.12, add: 0, v: 0.25 },
   x: { a: 0.9, s: 1.08, add: 1, v: 0.5 }
 };
-/* Saum: Silhouette in Ringen versetzt (Halbmesser in Bildpunkten der Textur, Deckkraft je Kopie) */
+/* Waffe: Deckkraft vorn/hinten, Puls, Saum (Halbmesser 0 = die Waffe selbst) */
+const GLW_W = { front: 1, back: 0.55, pulse: 0.3, ring: [[0, 0.9], [2, 0.3], [4, 0.16], [7, 0.08]] };
+/* Talisman: Deckkraft, Größe des Lichtflecks (× Figur), Puls */
+const GLW_T = { a: 0.42, s: 1.5, pulse: 0.25 };
+/* Saum der Verzauberung: Silhouette in Ringen versetzt (Halbmesser in Bildpunkten der Textur, Deckkraft je Kopie) */
 const GLW_RING = [[3, 0.16], [6, 0.11], [10, 0.07], [15, 0.045]];
 
-/* Schein-Bilder zu einem Figurenstreifen (48-gfx-figures gfFrames: F.canvas): weiße, weiche Silhouette je Bild */
-function glwFrames(F) {
-  let G = GLW.F.get(F.key);
-  if (G) return G;
-  const src = F.canvas,
-    P = GF_PX,
-    n = F.length,
-    sil = document.createElement('canvas'),
+/* ---------- Bilder ---------- */
+/* weiße Maske → weicher Saum in Ringen, je Bild beschnitten; liefert Texturen je Bild */
+function glwHalo(mask, n, ring) {
+  const P = GF_PX,
     out = document.createElement('canvas');
-  sil.width = out.width = src.width;
-  sil.height = out.height = src.height;
-  const s = sil.getContext('2d'),
-    g = out.getContext('2d');
-  s.drawImage(src, 0, 0);
-  s.globalCompositeOperation = 'source-in';
-  s.fillStyle = '#fff';
-  s.fillRect(0, 0, sil.width, sil.height);
+  out.width = mask.width;
+  out.height = mask.height;
+  const g = out.getContext('2d');
   for (let i = 0; i < n; i++) {
     g.save();
     g.beginPath();
     g.rect(i * P, 0, P, P);
     g.clip();
-    for (const [rd, al] of GLW_RING) {
+    for (const [rd, al] of ring) {
       g.globalAlpha = al;
-      for (let k = 0; k < 12; k++) {
-        const a = (k / 12) * Math.PI * 2;
-        g.drawImage(sil, i * P, 0, P, P, i * P + Math.cos(a) * rd, Math.sin(a) * rd, P, P);
-      }
+      if (!rd) g.drawImage(mask, i * P, 0, P, P, i * P, 0, P, P);
+      else
+        for (let k = 0; k < 12; k++) {
+          const a = (k / 12) * Math.PI * 2;
+          g.drawImage(mask, i * P, 0, P, P, i * P + Math.cos(a) * rd, Math.sin(a) * rd, P, P);
+        }
     }
     g.restore();
   }
-  const so = PIXI.Texture.from(out).source;
-  G = [];
+  const so = PIXI.Texture.from(out).source,
+    G = [];
   for (let i = 0; i < n; i++) G.push(new PIXI.Texture({ source: so, frame: new PIXI.Rectangle(i * P, 0, P, P) }));
-  GLW.F.set(F.key, G);
   return G;
 }
-/* Ebene direkt unter den Figuren */
-function glwLayer() {
-  if (GLW.L && !GLW.L.destroyed) return GLW.L;
+const glwWhite = src => {
+  const c = document.createElement('canvas');
+  c.width = src.width;
+  c.height = src.height;
+  const g = c.getContext('2d');
+  g.drawImage(src, 0, 0);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, c.width, c.height);
+  return c;
+};
+/* Saum der ganzen Figur (Verzauberung) */
+function glwFrames(F) {
+  let G = GLW.F.get(F.key);
+  if (!G) GLW.F.set(F.key, (G = glwHalo(glwWhite(F.canvas), F.length, GLW_RING)));
+  return G;
+}
+/* Nur die Waffe: Figurenstreifen mit und ohne Waffe malen (gfWeapon/gfBow kurz stumm), Unterschied = Waffe.
+   Braucht F.spec (48-gfx-figures gfFrames). null, wenn die Figur keine Waffe hat. */
+function glwWeaponFrames(F) {
+  if (GLW.WF.has(F.key)) return GLW.WF.get(F.key);
+  let G = null;
+  const s = F.spec;
+  if (s && s.w) {
+    const P = GF_PX,
+      n = F.length,
+      strip = () => {
+        const c = document.createElement('canvas');
+        c.width = P * n;
+        c.height = P;
+        const g = c.getContext('2d');
+        for (let i = 0; i < n; i++) {
+          g.save();
+          g.translate(i * P, 0);
+          g.beginPath();
+          g.rect(0, 0, P, P);
+          g.clip();
+          gfPaint(g, s, i);
+          g.restore();
+        }
+        return c;
+      },
+      A = strip(),
+      w0 = gfWeapon,
+      b0 = gfBow;
+    let B;
+    gfWeapon = gfBow = () => {};
+    try {
+      B = strip();
+    } finally {
+      gfWeapon = w0;
+      gfBow = b0;
+    }
+    const ga = A.getContext('2d'),
+      da = ga.getImageData(0, 0, A.width, A.height),
+      db = B.getContext('2d').getImageData(0, 0, B.width, B.height).data,
+      d = da.data;
+    let hit = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const diff = Math.abs(d[i] - db[i]) + Math.abs(d[i + 1] - db[i + 1]) + Math.abs(d[i + 2] - db[i + 2]) + Math.abs(d[i + 3] - db[i + 3]);
+      if (diff > 40 && d[i + 3] > 0) {
+        d[i] = d[i + 1] = d[i + 2] = 255;
+        hit++;
+      } else d[i + 3] = 0;
+    }
+    if (hit) {
+      ga.putImageData(da, 0, 0);
+      G = glwHalo(A, n, GLW_W.ring);
+    }
+  }
+  GLW.WF.set(F.key, G);
+  return G;
+}
+/* weicher runder Lichtfleck (Talisman) */
+function glwDisc() {
+  if (GLW.disc) return GLW.disc;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d'),
+    gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,0.9)');
+  gr.addColorStop(0.5, 'rgba(255,255,255,0.35)');
+  gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 64, 64);
+  return (GLW.disc = PIXI.Texture.from(c));
+}
+
+/* ---------- Ebenen: Lichtfleck und Saum unter den Figuren, Waffenschein darüber ---------- */
+function glwLayers() {
+  if (GLW.L && !GLW.L.destroyed) return;
   guLayers();
   const U0 = GFX.L.units;
+  GLW.LT = U0.addChildAt(new PIXI.Container(), U0.getChildIndex(GFX.L.models));
   GLW.L = U0.addChildAt(new PIXI.Container(), U0.getChildIndex(GFX.L.models));
-  return GLW.L;
+  GLW.LW = U0.addChildAt(new PIXI.Container(), U0.getChildIndex(GFX.L.models) + 1);
 }
 function glwClear() {
-  for (const s of GLW.M.values()) s.destroy();
-  GLW.M.clear();
+  for (const M of [GLW.M, GLW.W, GLW.T]) {
+    for (const s of M.values()) s.destroy();
+    M.clear();
+  }
 }
-/* Rahmen am Block aus, sobald die Figuren selbst leuchten */
+/* Schein liegt auf den Figuren: dann kein Rahmen am Block (Klasse gu-on), kein Balken, kein Ring (48-gfx-gear) */
+const glwOn = () => GLW.on && !GLW.fail;
 function glwBoard(on) {
   if (GLW.on === on || typeof document === 'undefined') return;
   GLW.on = on;
   const b = document.getElementById('board');
   if (b) b.classList.toggle('gu-on', on);
 }
+/* Sprite je Modell holen oder anlegen */
+function glwGet(M, k, L, n, blend) {
+  let s = M.get(k);
+  if (!s) {
+    s = new PIXI.Sprite(PIXI.Texture.EMPTY);
+    s.anchor.set(0.5);
+    s.ph = Math.random() * 6.3;
+    s.blendMode = blend;
+    L.addChild(s);
+    M.set(k, s);
+  }
+  s.n = n;
+  return s;
+}
+/* Bild, Drehung und Größe der Figur übernehmen */
+function glwPose(s, m, G, k) {
+  const fi = m.fi >= 0 ? m.fi : 0;
+  if (s.G !== G || s.fi !== fi) {
+    s.G = G;
+    s.fi = fi;
+    s.texture = G[fi];
+  }
+  s.rotation = m.sp.rotation;
+  s.scale.set(m.sp.scale.x * k);
+}
+/* Talisman-Auren aus 48-gfx-gear: [x, y, r², Farbe, Seite] */
+function glwAuras() {
+  const A = [];
+  if (typeof GE !== 'undefined')
+    for (const g of GE.M.values()) if (g.tac && !g.gone && g.ar) A.push([g.x, g.y, g.ar * g.ar, geHex(g.tac), g.side]);
+  return A;
+}
 function glwTick() {
   const on = gfxUnitsOn();
   glwBoard(on);
   if (!on) {
-    if (GLW.M.size) glwClear();
+    if (GLW.M.size || GLW.W.size || GLW.T.size) glwClear();
     return;
   }
+  glwLayers();
   const t = performance.now() / 1000,
     calm = GFX.calm,
-    n = (GLW.n = (GLW.n || 0) + 1);
+    n = ++GLW.n,
+    AU = glwAuras(),
+    pw = calm ? 1 : 1 - GLW_W.pulse * (0.5 + 0.5 * Math.sin(t * 3.2)),
+    pt = calm ? 1 : 1 - GLW_T.pulse * (0.5 + 0.5 * Math.sin(t * 1.6));
   for (const [k, m] of GU.M) {
-    let s = GLW.M.get(k);
-    if (!m.mg || !m.sp || m.sp.destroyed) {
-      if (s) {
-        s.destroy();
-        GLW.M.delete(k);
+    if (!m.sp || m.sp.destroyed || !m.F || !m.F.canvas) continue;
+    /* 1. Verzauberung */
+    if (m.mg) {
+      const K = GLW_K[m.me] || GLW_K.x,
+        s = glwGet(GLW.M, k, GLW.L, n, K.add ? 'add' : 'normal');
+      if (s.me !== m.me) {
+        s.me = m.me;
+        s.blendMode = K.add ? 'add' : 'normal';
       }
-      continue;
+      s.tint = m.me === 'd' ? 0x1a0e24 : m.gc;
+      glwPose(s, m, glwFrames(m.F), K.s);
+      let f = 1,
+        ox = 0;
+      if (!calm && K.v)
+        switch (m.me) {
+          case 'f':
+            f = 1 - K.v * (0.5 + 0.5 * Math.sin(t * 11 + s.ph) * Math.sin(t * 7.3 + s.ph * 2));
+            break;
+          case 'i':
+            f = 1 - K.v * (0.5 + 0.5 * Math.sin(t * 2 - (m.x + m.y) * 0.35));
+            break;
+          case 'b':
+            ox = Math.sin(t * 2.8 + s.ph * 0.3) * m.sz * 0.35;
+            f = 1 - K.v * 0.5;
+            break;
+          default:
+            f = 1 - K.v * (0.5 + 0.5 * Math.sin(t * 4.4 + s.ph * 0.2));
+        }
+      s.x = m.sp.x + Math.cos(m.r) * ox;
+      s.y = m.sp.y + Math.sin(m.r) * ox;
+      s.alpha = K.a * f * m.sp.alpha;
     }
-    const K = GLW_K[m.me] || GLW_K.x;
-    if (s) s.n = n;
-    if (!m.F || !m.F.canvas) continue;
-    if (!s) {
-      s = new PIXI.Sprite(PIXI.Texture.EMPTY);
-      s.anchor.set(0.5);
-      s.ph = Math.random() * 6.3;
-      glwLayer().addChild(s);
-      GLW.M.set(k, s);
-      s.n = n;
-    }
-    if (s.me !== m.me) {
-      s.me = m.me;
-      s.blendMode = K.add ? 'add' : 'normal';
-    }
-    s.tint = m.me === 'd' ? 0x1a0e24 : m.gc;
-    /* gleiches Bild wie die Figur */
-    const G = glwFrames(m.F),
-      fi = m.fi >= 0 ? m.fi : 0;
-    if (s.G !== G || s.fi !== fi) {
-      s.G = G;
-      s.fi = fi;
-      s.texture = G[fi];
-    }
-    /* Bewegung je Element */
-    let f = 1,
-      ox = 0;
-    if (!calm && K.v)
-      switch (m.me) {
-        case 'f':
-          f = 1 - K.v * (0.5 + 0.5 * Math.sin(t * 11 + s.ph) * Math.sin(t * 7.3 + s.ph * 2));
-          break;
-        case 'i':
-          f = 1 - K.v * (0.5 + 0.5 * Math.sin(t * 2 - (m.x + m.y) * 0.35));
-          break;
-        case 'b':
-          ox = Math.sin(t * 2.8 + s.ph * 0.3) * m.sz * 0.35;
-          f = 1 - K.v * 0.5;
-          break;
-        default:
-          f = 1 - K.v * (0.5 + 0.5 * Math.sin(t * 4.4 + s.ph * 0.2));
+    /* 2. Verzauberte Waffe */
+    if (m.ewc) {
+      const G = glwWeaponFrames(m.F);
+      if (G) {
+        const s = glwGet(GLW.W, k, GLW.LW, n, 'add');
+        s.tint = m.ewc;
+        glwPose(s, m, G, 1);
+        s.x = m.sp.x;
+        s.y = m.sp.y;
+        s.alpha = (m.front ? GLW_W.front : GLW_W.back) * pw * m.sp.alpha;
       }
-    s.x = m.sp.x + Math.cos(m.r) * ox;
-    s.y = m.sp.y + Math.sin(m.r) * ox;
-    s.rotation = m.sp.rotation;
-    s.scale.set(m.sp.scale.x * K.s);
-    s.alpha = K.a * f * m.sp.alpha;
+    }
+    /* 3. Talisman-Aura: erste Aura der eigenen Seite, in deren Umkreis die Figur steht */
+    if (AU.length) {
+      let c = -1;
+      for (const a of AU)
+        if (a[4] === m.side) {
+          const dx = m.sp.x - a[0],
+            dy = m.sp.y - a[1];
+          if (dx * dx + dy * dy <= a[2]) {
+            c = a[3];
+            break;
+          }
+        }
+      if (c >= 0) {
+        const s = glwGet(GLW.T, k, GLW.LT, n, 'add'),
+          D = glwDisc();
+        if (s.texture !== D) s.texture = D;
+        s.tint = c;
+        s.x = m.sp.x;
+        s.y = m.sp.y;
+        s.scale.set((m.sz * GLW_T.s) / 32);
+        s.alpha = GLW_T.a * pt * m.sp.alpha;
+      }
+    }
   }
-  /* Schein von Modellen, die es nicht mehr gibt */
-  for (const [k, s] of GLW.M)
-    if (s.n !== n) {
-      s.destroy();
-      GLW.M.delete(k);
-    }
+  /* Schein von Modellen, die es nicht mehr gibt oder die ihn verloren haben */
+  for (const M of [GLW.M, GLW.W, GLW.T])
+    for (const [k, s] of M)
+      if (s.n !== n) {
+        s.destroy();
+        M.delete(k);
+      }
 }
 hookOn('gfxReady', () =>
   GFX.app.ticker.add(() => {
@@ -37893,7 +38590,7 @@ hookOn('gfxReady', () =>
     try {
       glwTick();
     } catch (e) {
-      /* Schein ist Zierde: bei Fehler aus, der Rahmen am Block kommt zurück */
+      /* Schein ist Zierde: bei Fehler aus, Rahmen, Balken und Ring kommen zurück */
       GLW.fail = true;
       glwClear();
       glwBoard(false);
@@ -40909,14 +41606,16 @@ function geTick() {
     m.aura.x = m.x;
     m.aura.y = m.y;
     m.aura.alpha = al * (0.55 + 0.35 * pulse);
-    m.aura.visible = !!m.tac;
+    /* liegt der Schein auf den Figuren (48-gfx-glow), entfallen Ring und Balken */
+    const fig = typeof glwOn === 'function' && glwOn();
+    m.aura.visible = !!m.tac && !fig;
     /* Waffenschein an der Front */
     const [gx, gy] = at(0, -m.d / 2);
     m.glow.x = gx;
     m.glow.y = gy;
     m.glow.rotation = m.r;
     m.glow.alpha = al * (0.18 + 0.22 * pulse);
-    m.glow.visible = !!m.ewc;
+    m.glow.visible = !!m.ewc && !fig;
     /* Held vor der Mitte der ersten Reihe */
     if (m.F) {
       const [hx, hy] = at(0, -m.d / 2 + m.csz * 0.25),
@@ -41866,7 +42565,7 @@ const TUTC = [
     p: [
       {
         h: 'Runde ohne Draft',
-        el: '#armyP',
+        el: '#opts',
         t: () =>
           `Gedraftet wird nur vor jeder zweiten Schlacht. Deine Regimenter sind wieder voll, und aufs Feld dürfen jetzt <b>${cap()}</b>. Bau weiter, was deine Steine hergeben.`
       },
@@ -41901,9 +42600,9 @@ const TUTC = [
       },
       {
         h: 'Deine Armee',
-        el: '#armyP',
+        el: '#navb',
         t: () =>
-          'Hier steht dein ganzes Heer. Das <b>Armeelager</b> gehört immer dazu: Fällt es in der Schlacht, ist sie verloren. Wenn du fertig bist: <b>„Weiter: Aufstellen“</b>.'
+          'Dein ganzes Heer siehst du gleich beim Aufstellen in der <b>Heerliste</b> – und jederzeit im Menü <b>☰</b>. Das <b>Armeelager</b> gehört immer dazu: Fällt es in der Schlacht, ist sie verloren. Wenn du fertig bist: <b>„Weiter: Aufstellen“</b>.'
       }
     ]
   },

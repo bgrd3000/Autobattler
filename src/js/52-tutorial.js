@@ -72,7 +72,7 @@ const TUTC = [
     p: [
       {
         h: 'Runde ohne Draft',
-        el: '#armyP',
+        el: '#opts',
         t: () =>
           `Gedraftet wird nur vor jeder zweiten Schlacht. Deine Regimenter sind wieder voll, und aufs Feld dürfen jetzt <b>${cap()}</b>. Bau weiter, was deine Steine hergeben.`
       },
@@ -107,9 +107,9 @@ const TUTC = [
       },
       {
         h: 'Deine Armee',
-        el: '#armyP',
+        el: '#navb',
         t: () =>
-          'Hier steht dein ganzes Heer. Das <b>Armeelager</b> gehört immer dazu: Fällt es in der Schlacht, ist sie verloren. Wenn du fertig bist: <b>„Weiter: Aufstellen“</b>.'
+          'Dein ganzes Heer siehst du gleich beim Aufstellen in der <b>Heerliste</b> – und jederzeit im Menü <b>☰</b>. Das <b>Armeelager</b> gehört immer dazu: Fällt es in der Schlacht, ist sie verloren. Wenn du fertig bist: <b>„Weiter: Aufstellen“</b>.'
       }
     ]
   },
