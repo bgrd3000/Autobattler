@@ -49,3 +49,18 @@ for(const [i,v] of [[small,0],[small,4],[big,0],[big,4]]){
     CTX = null;
   }
 }
+// SVG-Ebenen (#ovl Nebel/Kegel/Zonen/Pfeile, #fx Geschosse) folgen der Kartengröße (41-board.js, ovlDims)
+{
+  const vbx = {};
+  const mk = id => ({ getAttribute: () => vbx[id] || '0 0 120 150', setAttribute: (k, v) => (vbx[id] = v) });
+  const els = { ovl: mk('ovl'), fx: mk('fx') };
+  const ge = document.getElementById;
+  document.getElementById = id => els[id] || ge.call(document, id);
+  for (const big of [true, false]) {
+    S.map = mkMap(MAPS.findIndex(M => !!M.big === big && !M.site));
+    mapDims(S.map);
+    ovlDims();
+    chk(vbx.ovl === `0 0 ${GWD} ${GHD}` && vbx.fx === vbx.ovl, (big ? 'große' : 'normale') + ' Karte: Nebel- und Effektebene ' + vbx.ovl);
+  }
+  document.getElementById = ge;
+}
