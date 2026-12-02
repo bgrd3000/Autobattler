@@ -142,3 +142,8 @@ const NEWU = {
   /* Körper und Rollen geändert: Dichte und Disziplin neu */
   for (const t of [...Object.keys(BODYX), ...Object.keys(ROLEFIX)]) if (U[t]) setDens(U[t]);
 })();
+/* Sicht der Artillerie (Florens, 2.12.): Belagerungsgerät sieht mindestens so weit, wie es schießt.
+   vis ist die Grundsicht in 10 Schritt (visR/visC in 21-combat.js; der Kegel nach vorn reicht 1,8-mal so weit). */
+const SIEGEVIS = { min: 4 };
+for (const t in ROLE)
+  if (ROLE[t] === 'artillerie' && U[t]) U[t].vis = Math.max(U[t].vis || 2, SIEGEVIS.min, Math.ceil(U[t].rng || U[t].line || 0));

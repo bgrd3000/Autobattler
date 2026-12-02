@@ -1,0 +1,50 @@
+/* Autobattler · Inventar-Leiste beim Bauen (Florens, 2.12.)
+   In den Reitern „Truppen“ und „Charaktere“ schwebt über der unteren Knopfleiste eine schmale Leiste mit allem, was im
+   Lager liegt – zusammengefasst: je Stapel nur Bild, Kürzel (drei Buchstaben) und Anzahl, geordnet nach Güte (beste
+   zuerst, die Güte steht als kleine Marke vor ihrer Gruppe). Sie scrollt mit; höchstens zwei Zeilen, mehr durch Wischen.
+   Nur Anzeige – ausgewählt wird weiter über „Jetzt möglich“. Gegenstände stehen im Reiter „Ausrüsten“, nicht hier.
+   Aufruf: invRender() am Ende von renderStash (42-panels.js); Platz: <div id="invbar"> vor #navb (index.html). */
+const INV_TABS = ['units', 'off'];
+/* Kürzel: die ersten drei Buchstaben des Rohstoff-Namens (Eis, Hol, Kri, Krä, Feu …) */
+const invAb = st => RES[st.k].n.slice(0, 3);
+/* Stapel nach Güte: [{q, list: [{st, n}]}], beste Güte zuerst, darin in Lager-Reihenfolge */
+function invGroups() {
+  const by = new Map();
+  for (const g of stGroups()) {
+    const st = S.stash[g[0]];
+    if (st.type === 'rel') continue;
+    const q = stQ(st);
+    if (!by.has(q)) by.set(q, []);
+    by.get(q).push({ st, n: g.length });
+  }
+  return [...by.entries()].sort((a, b) => b[0] - a[0]).map(([q, list]) => ({ q, list }));
+}
+function invHTML() {
+  const G = invGroups();
+  if (!G.length) return '<span class="invq leer">Lager leer</span>';
+  return G.map(
+    g =>
+      `<span class="invq" title="Güte ${g.q}">${g.q}</span>` +
+      g.list
+        .map(
+          x =>
+            `<span class="invc" title="${esc(stNameQ(x.st))}${x.n > 1 ? ' ×' + x.n : ''}">${gemSVG(x.st)}<b>${invAb(x.st)}</b>${x.n > 1 ? `<i>${x.n}</i>` : ''}</span>`
+        )
+        .join('')
+  ).join('');
+}
+function invRender() {
+  const el = $('invbar');
+  if (!el) return;
+  const on = S.phase === 'build' && S.step === 'build' && INV_TABS.includes(S.btab || 'units');
+  el.hidden = !on;
+  if (!on) return;
+  el.innerHTML = `<div class="invin">${invHTML()}</div>`;
+  /* genau über der Knopfleiste schweben: deren Höhe als Abstand von unten */
+  const fit = () => {
+    const nb = $('navb');
+    el.style.bottom = (nb && nb.offsetHeight ? nb.offsetHeight : 0) + 'px';
+  };
+  fit();
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fit); /* die Knopfleiste wird nach dem Lager gezeichnet */
+}

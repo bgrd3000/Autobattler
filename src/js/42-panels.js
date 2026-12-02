@@ -867,6 +867,7 @@ function renderStash(B) {
         .join('')
     : '<p class="note" style="grid-column:1/-1;margin:0">Leer</p>';
   $('bc').textContent = `Reserve ${bench().length} · Feld ${onboard().length}/${cap()}`;
+  if (typeof invRender === 'function') invRender(); /* schwebende Inventar-Leiste (42-inv.js) */
 }
 /* Paare in der Armee: Verschmelzen (gleiche) und Kombinieren (Rezept) */
 function armyPairs() {

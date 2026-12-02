@@ -63,6 +63,7 @@
  "42-panels.js",
  "42-forge-ui.js",
  "42-forge-fx.js",
+ "42-inv.js",
  "42-deploy.js",
  "42-deploy-zoom.js",
  "43-rules.js",

@@ -6682,6 +6682,94 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   color: #e6d6ff;
 }
 
+/* Inventar-Leiste beim Bauen (42-inv.js): schwebt über der unteren Knopfleiste, höchstens zwei Zeilen (mehr: darin wischen) */
+.invbar {
+  order: 98;
+  position: sticky;
+  z-index: 29;
+  margin: 0 -2px;
+  pointer-events: none; /* nur die Leiste selbst fängt Berührungen, nicht der Rand daneben */
+}
+.invbar[hidden] {
+  display: none;
+}
+.invin {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px 5px;
+  max-height: 53px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  border: 1px solid #c9973a88;
+  border-radius: 8px;
+  background: #14181cf2;
+  box-shadow: 0 -2px 10px #000a;
+}
+.invin::-webkit-scrollbar {
+  display: none;
+}
+/* Güte-Marke vor jeder Gruppe */
+.invq {
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: #c9973a;
+  color: #1a1408;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.invq:not(:first-child) {
+  margin-left: 3px;
+}
+.invq.leer {
+  background: none;
+  color: var(--mut);
+  font-weight: 400;
+}
+/* Stapel: Bild, Kürzel, Anzahl */
+.invc {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  height: 22px;
+  padding: 0 3px 0 1px;
+  border-radius: 6px;
+  background: #ffffff10;
+  white-space: nowrap;
+}
+.invc svg,
+.invc img,
+.invc .gpx {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.invc b {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.invc i {
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffd27a;
+}
+.invc i::before {
+  content: '×';
+  opacity: 0.7;
+}
+
 </style>
     <style>
 /* Autobattler · Spieloberfläche im Pixel-Stil, dunkler Stein – liegt über style.css
@@ -9233,6 +9321,7 @@ body.startOn #burgBg {
         <div id="selinfo" class="selinfo"></div>
 
         <div id="acts" class="acts"></div>
+        <div id="invbar" class="invbar" hidden></div>
         <div id="navb" class="navb"></div>
       </section>
       <section class="menu lobby" id="lobbyP"></section>
@@ -9355,8 +9444,21 @@ const setHTML = (el, h) => {
 /*TUNE*/const HPT={"bPL":37,"bAX":34,"bSH":49,"bSW":14,"bRE":19,"bHU":30,"bBA":39,"bSC":20,"bSS":18,"bFT":21,"bGR":26,"bHG":31,"bRB":21,"bHR":29,"bMW":43,"bPB":30,"bFW":17,"bST":43,"bKX":19,"bAP":26,"ePE":14,"eMY":24,"eHO":38,"eSK":23,"eTO":10,"eHI":19,"eHT":33,"eSW":36,"eOR":17,"eAK":59,"eSP":18,"eSI":15,"eFS":14,"eON":10,"eSF":23,"eTW":40,"eKN":16,"eSN":27,"eGM":13,"eAG":32,"zDA":32,"zHB":43,"zRA":12,"zFL":17,"zRW":17,"zKA":9,"zTB":13,"zPR":35,"zLR":22,"zMO":22,"zTK":38,"zGD":35,"zGM":41,"zJS":12,"zKB":9,"zAL":21,"zGB":18,"zTI":30,"zSN":28,"zKR":12,"bWU":50,"bSM":53,"bPH":40,"bHZ":53,"bBE":44,"bFR":20,"bAR":66,"bKH":49,"ePH":41,"eSC":49,"eKS":10,"eKT":35,"ePG":33,"eHK":65,"eSS":67,"eAR":53,"zPS":35,"zDW":7,"zFB":12,"zDR":24,"zTM":50,"zES":64,"zER":40,"zDG":55,"bGH":62,"bBK":85,"bAG":63,"bBS":38,"bKW":88,"eUP":46,"eGG":50,"eTR":96,"eSV":43,"eSG":35,"eHA":51,"zJG":92,"zHD":46,"zKK":36,"zWF":99,"zSR":47,"SAL":17,"FEL":26,"PHX":27,"KOB":18,"EGO":33,"WYR":35,"IRL":12,"SGE":9,"DVO":29,"FLS":18,"WHU":26,"BGI":44,"NGE":13,"KUG":15,"LGO":27,"HWO":33,"MAM":29,"MGO":46,"oPA":65,"oHH":41,"oEW":67,"hKA":52,"hKU":50,"oRO":108,"oHB":95,"hGK":72,"oHR":37,"oOR":35,"oKN":22,"hAK":15,"hMU":15,"hPR":22,"hFA":9,"hGR":18,"oLS":55,"oHJ":47,"hFR":28,"hFB":25,"oGS":99,"hSS":74,"hKD":47,"hKR":98},ATT={"bPL":2,"bAX":5,"bSH":2,"bSW":2,"bRE":5,"bHU":6,"bBA":5,"bSC":2,"bSS":2,"bFT":3,"bGR":2,"bHG":5,"bRB":2,"bHR":5,"bMW":2,"bPB":6,"bFW":3,"bST":1,"bKX":1,"bAP":2,"ePE":1,"eMY":4,"eHO":2,"eSK":6,"eTO":1,"eHI":5,"eHT":7,"eSW":5,"eOR":1,"eAK":2,"eSP":2,"eSI":1,"eFS":4,"eON":3,"eSF":2,"eTW":2,"eKN":1,"eSN":5,"eGM":2,"eAG":5,"zDA":5,"zHB":5,"zRA":1,"zFL":5,"zRW":2,"zKA":4,"zTB":2,"zPR":8,"zLR":5,"zMO":2,"zTK":2,"zGD":6,"zGM":1,"zJS":2,"zKB":3,"zAL":1,"zGB":2,"zTI":5,"zSN":2,"zKR":2,"bWU":5,"bSM":6,"bPH":4,"bHZ":8,"bBE":8,"bFR":4,"bAR":3,"bKH":6,"ePH":5,"eSC":8,"eKS":4,"eKT":7,"ePG":3,"eHK":3,"eSS":3,"eAR":8,"zPS":4,"zDW":4,"zFB":6,"zDR":6,"zTM":6,"zES":5,"zER":9,"zDG":7,"bGH":6,"bBK":10,"bAG":11,"bBS":10,"bKW":11,"eUP":8,"eGG":9,"eTR":8,"eSV":6,"eSG":7,"eHA":4,"zJG":12,"zHD":8,"zKK":6,"zWF":6,"zSR":9,"SAL":4,"FEL":5,"PHX":7,"KOB":4,"EGO":4,"WYR":8,"IRL":4,"SGE":1,"DVO":7,"FLS":3,"WHU":4,"BGI":7,"NGE":4,"KUG":15,"LGO":5,"HWO":1,"MAM":6,"MGO":4,"oPA":9,"oHH":4,"oEW":7,"hKA":6,"hKU":10,"oRO":11,"oHB":7,"hGK":8,"oHR":7,"oKN":3,"hAK":4,"hMU":5,"hPR":4,"hGR":4,"oLS":8,"oHJ":7,"hFR":6,"hFB":5,"oGS":10,"hSS":11,"hKD":7,"hKR":9},HLT={"bSC":5,"bKX":4,"bAP":4,"eOR":4,"eSN":2,"zMO":3,"zAL":4,"zSN":3,"bAR":6,"eHK":5,"zTM":3,"bAG":3,"eGG":3,"eTR":5,"eSV":3,"zWF":3},EFT={},MULT=[0,1,1.748,2.795];/*END*/
 
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.19.0';
+const VERSION = '0.19.1';
 const CHANGES = [
+  {
+    v: '0.19.1',
+    t: [
+      'Nur noch Endlos: Die feste Zahl an Schlachten entfällt, auch im Mehrspieler. In den Spieloptionen wählst du 1, 3 oder 5 Leben; der Feldzug endet, wenn sie verbraucht sind. Im Mehrspieler verlässt ein Heer ohne Leben den Feldzug',
+      'Bestenliste: eine einzige Liste – der Score wird durch die Zahl der Leben geteilt, die Lebenszahl steht am Eintrag',
+      'Kartenwahl nach Landschaften: Das nächste Schlachtfeld liegt in derselben oder einer benachbarten Landschaft (kein Sprung von Eis in die Wüste); die Landschaft steht auf jeder Karte der Wahl',
+      'Feldzug mit Gedächtnis: Regimenter sammeln Ruhm (Veteranen bekommen Namen) und tragen Narben davon; ein Erzfeind mit Namen kehrt stärker zurück; drei Teile einer Schatzkarte führen zum Drachenhort; Artefakte bilden Sätze; dazu fünf Ereignis-Ketten und Heldenaufträge',
+      'Drehen: Regimenter schwenken träge – je nach Disziplin –, auf der Stelle noch langsamer. Eine Wende um 90° oder 180° geht schnell; bei 90° wird die Flanke zur Front (Kolonne), das geht nur im Stand oder im Nahkampf gegen einen Gegner an der Seite',
+      'Artillerie sieht mindestens so weit, wie sie schießt',
+      'Belagerungswaffen und Streitwagen hinterlassen dezentere Radspuren; der Schein verzauberter Waffen an den Figuren ist kräftiger',
+      'Bauen: In den Reitern Truppen und Charaktere schwebt über der unteren Knopfleiste eine schmale Leiste mit dem Lager – Bild, Kürzel und Anzahl je Stapel, nach Güte geordnet'
+    ]
+  },
   {
     v: '0.19.0',
     t: [
@@ -14649,6 +14751,11 @@ const NEWU = {
   /* Körper und Rollen geändert: Dichte und Disziplin neu */
   for (const t of [...Object.keys(BODYX), ...Object.keys(ROLEFIX)]) if (U[t]) setDens(U[t]);
 })();
+/* Sicht der Artillerie (Florens, 2.12.): Belagerungsgerät sieht mindestens so weit, wie es schießt.
+   vis ist die Grundsicht in 10 Schritt (visR/visC in 21-combat.js; der Kegel nach vorn reicht 1,8-mal so weit). */
+const SIEGEVIS = { min: 4 };
+for (const t in ROLE)
+  if (ROLE[t] === 'artillerie' && U[t]) U[t].vis = Math.max(U[t].vis || 2, SIEGEVIS.min, Math.ceil(U[t].rng || U[t].line || 0));
 
 /* Autobattler · Veredeln (0.18)
    In der Alchemie werden drei gleiche Steine (gleiche Sorte, gleiche Güte) zu einem Stein, der eine Güte besser ist.
@@ -17038,6 +17145,70 @@ function shoreOk(u, n0, ov0) {
   u.y = oy;
   return false;
 }
+/* Drehen (Florens, 2.12.2026) – drei Arten:
+   Schwenken: Drehung um die vordere Ecke; die äußere Ecke läuft auf dem Kreisbogen mit wh + whD × Disziplin des
+     Höchsttempos – träge, stark abhängig von der Disziplin (Florens 2.12.: 22 % bei Disziplin 1 bis 80 % bei 10).
+   Auf der Stelle drehen: die Figuren drehen sich, der Block richtet sich stufenlos neu aus – langsamer als Schwenken
+     (Anteil spot der Schwenkgeschwindigkeit).
+   Wende: 90° (Flanke wird Front – der Block wird zur Kolonne, so breit, wie er vorher tief war) oder 180° (Kehrt).
+     Feste Zeit drill + drillD × (10 − Disziplin); gewählt, wenn sie samt Restdrehung schneller ist als Schwenken
+     bzw. Drehen. Eine 90°-Wende nur im Stand (im Marsch wird geschwenkt, Florens 2.12.) und weiter als near Schritt
+     vom Feind. Im Nahkampf (Gegner seitlich) wird ebenfalls die Flanke zur Front, siehe actMelee.
+   Zurück aus der Wende-Kolonne in die Linie: Umformen im Stand, ref + refD × (10 − Disziplin) + Breite × refW Sekunden
+     (bei Feind in der Nähe oder wenn keine Kolonne mehr gebraucht wird). Eine weitere 90°-Wende macht wieder eine Linie.
+   Bewegliche Truppen (Reiterei, Tiere, Flieger) wenden und formen um MOBX.rf so schnell. on: 0 = Verhalten bis 0.19 */
+const TURN = { on: 1, q: 1, wh: 0.155, whD: 0.0645, spot: 0.6, drill: 1, drillD: 1.5 / 9, cd: 3, cdD: 0.6, near: 18, ref: 1, refD: 0.5, refW: 0.05 };
+const mobF = u => (isMobile(u) ? MOBX.rf : 1),
+  drillT = u => (TURN.drill + TURN.drillD * (10 - (u.dis || 5))) * mobF(u),
+  refT = u => (TURN.ref + TURN.refD * (10 - (u.dis || 5)) + u.w * TURN.refW) * mobF(u);
+/* größte Drehung je Takt beim Schwenken: die äußere Ecke (Abstand Breite) läuft mit dem Höchsttempo (full)
+   bzw. mit dem Anteil nach Disziplin */
+function wheelStep(u, full) {
+  const sp = Math.max(0.5, u.spd * spF(u)) * DT,
+    k = full ? 1 : Math.min(1, TURN.wh + TURN.whD * (u.dis || 5));
+  return Math.min((u.cls === 'cav' || u.cls === 'fly' ? 2.6 : u.cls === 'siege' ? 1 : 1.7) * DT, Math.max(0.12, sp / Math.max(1, u.w))) * k;
+}
+/* 90°-Wende erlaubt? Nicht im Nahkampf, nicht nahe am Feind, nicht aus einer Marschkolonne */
+function quarterOK(u) {
+  if (u.pin || u.flee || (u.col && !u.qcol)) return false;
+  return !(CTX.us || []).some(o => o.side !== u.side && o.hp > 0 && !UB(o).king && gapAB(u, o) <= TURN.near);
+}
+/* Lohnt eine Wende? Liefert { a, q } (Zielblick, q = 90°-Wende) oder null */
+function drillPick(u, d, mx, still) {
+  const k = Math.round(Math.abs(d) / (Math.PI / 2));
+  if (k < 1 || (CTX.t - (u.lastRf ?? -9) <= TURN.cd + (10 - (u.dis || 5)) * TURN.cdD)) return null;
+  if (k === 1 && (!TURN.q || !still || !quarterOK(u))) return null;
+  const rem = Math.abs(Math.abs(d) - k * (Math.PI / 2)),
+    rate = mx / DT,
+    /* eine 90°-Wende aus der Linie kostet später das Zurückformen */
+    back = k === 1 && !u.qcol && u.fm !== 'square' ? refT(u) : 0;
+  if (drillT(u) + back + rem / rate >= Math.abs(d) / rate) return null;
+  return { a: u.fa + Math.sign(d) * k * (Math.PI / 2), q: k === 1 && u.fm !== 'square' };
+}
+/* Ende einer Wende bzw. eines Umformens (aus actStatus): neuer Blick, bei 90° Kolonne ↔ Linie */
+function rfDone(u) {
+  const n0 = wetPts(u, u.x, u.y).length,
+    fa0 = u.fa,
+    ov0 = friendOv(u);
+  u.rfT = 0;
+  setFa(u, u.rfA);
+  if (u.rfQ || u.rfL) {
+    const rk = u.rk;
+    u.qcol = u.rfL ? false : !u.qcol;
+    u.col = u.qcol;
+    u.colW = u.qcol ? Math.max(2, rk) : 0;
+    updForm(u);
+  }
+  u.rfQ = u.rfL = 0;
+  if (!shoreOk(u, n0, ov0)) setFa(u, fa0);
+}
+/* Wende-Kolonne zurück in die Linie: Umformen im Stand */
+function qcolBack(u) {
+  if (!u.qcol || u.rfT || u.pin) return;
+  u.rfT = CTX.t + refT(u);
+  u.rfA = u.fa;
+  u.rfL = 1;
+}
 function turnTo(u, a, noWheel) {
   if (u.sg) {
     setFa(u, a);
@@ -17046,25 +17217,31 @@ function turnTo(u, a, noWheel) {
   const t = CTX ? CTX.t : 0;
   if (u.rfT) {
     if (t < u.rfT) return 0;
-    const n0 = wetPts(u, u.x, u.y).length,
-      fa0 = u.fa,
-      ov0 = friendOv(u);
-    u.rfT = 0;
-    setFa(u, u.rfA);
-    if (!shoreOk(u, n0, ov0)) {
-      setFa(u, fa0);
-      return 0;
-    }
+    rfDone(u);
     return 1;
   }
   let d = a - u.fa;
   while (d > Math.PI) d -= 2 * Math.PI;
   while (d < -Math.PI) d += 2 * Math.PI;
   if (Math.abs(d) < 0.02) return 1;
-  /* Disziplin (1–10) bestimmt, wie schnell ein Block schwenkt und umformt; Drehen auf der Stelle ist besonders schwer */
   const ds = u.dis || 5;
-  if (Math.abs(d) > 2 && t - (u.lastRf ?? -9) > 3 + (10 - ds) * 0.6) {
-    u.rfT = t + (1 + (10 - ds) * 0.5 + u.w * 0.05) * (isMobile(u) ? MOBX.rf : 1);
+  const sp = Math.max(0.5, u.spd * spF(u)) * DT,
+    mx = TURN.on
+      ? wheelStep(u) * (noWheel ? TURN.spot : 1)
+      : wheelStep(u, 1) * (noWheel ? 0.25 + 0.05 * ds : 0.5 + 0.06 * ds);
+  if (TURN.on) {
+    /* Wende um 90° oder 180°, wenn sie schneller ist */
+    const dr = CTX && drillPick(u, d, mx, noWheel);
+    if (dr) {
+      u.rfT = t + drillT(u);
+      u.rfA = dr.a;
+      u.rfQ = dr.q ? 1 : 0;
+      u.lastRf = t;
+      return 0;
+    }
+  } else if (Math.abs(d) > 2 && t - (u.lastRf ?? -9) > 3 + (10 - ds) * 0.6) {
+    /* bis 0.19: große Wendungen erzwingen ein Umformen */
+    u.rfT = t + (1 + (10 - ds) * 0.5 + u.w * 0.05) * mobF(u);
     u.rfA = a;
     u.lastRf = t;
     return 0;
@@ -17073,13 +17250,7 @@ function turnTo(u, a, noWheel) {
     oy0 = u.y,
     ovT = friendOv(u),
     wet0 = wetPts(u, u.x, u.y).length;
-  const sp = Math.max(0.5, u.spd * spF(u)) * DT,
-    mx =
-      Math.min(
-        (u.cls === 'cav' || u.cls === 'fly' ? 2.6 : u.cls === 'siege' ? 1 : 1.7) * DT,
-        Math.max(0.12, sp / Math.max(1, u.w))
-      ) * (noWheel ? 0.25 + 0.05 * ds : 0.5 + 0.06 * ds),
-    dd = Math.max(-mx, Math.min(mx, d));
+  const dd = Math.max(-mx, Math.min(mx, d));
   if (!noWheel) {
     const sg = dd > 0 ? 1 : -1,
       fx = u.x + (u.ca * u.d) / 2,
@@ -17309,7 +17480,7 @@ function updForm(o) {
   if (n !== o.n || c !== (o.colF || 0)) {
     o.n = n;
     o.colF = c;
-    const F = formOf(o.t, n, o.col ? 4 : 16);
+    const F = formOf(o.t, n, o.col ? o.colW || 4 : 16);
     o.w = F.w;
     o.d = F.d;
     o.f = F.f;
@@ -18294,8 +18465,7 @@ function actStatus(u, us, B, t) {
       u.stl += DT;
       return true;
     }
-    setFa(u, u.rfA);
-    u.rfT = 0;
+    rfDone(u);
   }
   /* Moral: alle 2 s Test, wenn das Regiment mehr als ein Fünftel seiner LP verloren hat; Flucht und Sammeln */
   if (u.fear && t >= (u.fearT || 0)) {
@@ -18433,8 +18603,12 @@ function actCtx(u, us, ev, B, t) {
 function actPin(A) {
   const { u, us, B, t, foesA, gap, inC } = A;
   if (u.col && foesA.some(o => gapAB(u, o) <= ((u.blkT || 0) > CTX.t ? 8 : 18))) {
-    u.col = false;
-    updForm(u);
+    /* Wende-Kolonne formt im Stand zurück, Marschkolonne sofort */
+    if (u.qcol) qcolBack(u);
+    else {
+      u.col = false;
+      updForm(u);
+    }
   }
   /* Nahkampf bindet: wer Feindkontakt hat, sitzt fest (kein Ausweichen, kein Schießen, kein Rückzug) */
   u.pin = inC.length > 0;
@@ -18657,8 +18831,14 @@ function actMelee(A) {
         front = u.sg ? reach : reach.filter(fr);
       if (!front.length) {
         const n0 = reach.slice().sort((p, q) => gap(p) - gap(q))[0];
-        u.rfT = CTX.t + (1.5 + (10 - (u.dis || 5)) * 0.4) * (isMobile(u) ? MOBX.rf : 1);
-        u.rfA = Math.atan2(n0.y - u.y, n0.x - u.x);
+        const na = Math.atan2(n0.y - u.y, n0.x - u.x),
+          dq = angD(na, u.fa) / (Math.PI / 2);
+        /* im Nahkampf: Wende (Gegner etwa seitlich oder hinten) geht schneller; steht er seitlich, wird die Flanke
+           zur Front (Wende-Kolonne, Florens 2.12.), sonst bleibt die Frontbreite */
+        const drill = TURN.on && Math.round(dq) >= 1 && Math.abs(dq - Math.round(dq)) < 0.3;
+        u.rfT = CTX.t + (drill ? drillT(u) : (1.5 + (10 - (u.dis || 5)) * 0.4) * mobF(u));
+        u.rfA = na;
+        u.rfQ = drill && TURN.q && Math.round(dq) === 1 && u.fm !== 'square' && !(u.col && !u.qcol) ? 1 : 0;
         return still(), true;
       }
       if (ready) {
@@ -18947,8 +19127,14 @@ function actColumn(A, goal, dx, dy) {
     let col = !!u.col;
     if (!col && u.cw >= 0.5 + (10 - (u.dis || 5)) * 0.15) col = true;
     else if (col && u.cw <= -(2 + (10 - (u.dis || 5)) * 0.3) && !wet) col = false;
-    if (!!u.col !== col) {
+    if (u.qcol) {
+      /* Wende-Kolonne: wird keine Kolonne mehr gebraucht, zurück in die Linie (Umformen im Stand);
+         wird eine gebraucht (Wasser, Engstelle), bleibt sie und gilt als Marschkolonne */
+      if (!col) qcolBack(u);
+      else if (u.cw > 0) u.qcol = false;
+    } else if (!!u.col !== col) {
       u.col = col;
+      u.colW = 0;
       updForm(u);
     }
   }
@@ -25283,14 +25469,16 @@ hookOn('paint', (cv, R, part) => part || gxClearMarks());
    Neue Spurart: Bild in trkTex ergänzen, Schrittmaß in TRK_STEP, Zuordnung in trkKind. */
 /* off: vom Leistungswächter (39-gfx-perf.js) abgeschaltet */
 const TRK = { L: null, tex: null, P: [], i: 0, max: 3000, life: 18, per: 7, off: false };
-/* Schrittlänge, Abdruckgröße (beides × Modellgröße), seitlicher Versatz, Abdrucke je Schritt (Hufe: Paar) */
+/* Schrittlänge, Abdruckgröße (beides × Modellgröße), seitlicher Versatz, Abdrucke je Schritt (Hufe: Paar),
+   a = Deckkraft-Faktor (Räder: Abdrucke liegen Stoß an Stoß statt übereinander, und blasser – Florens, 2.12.:
+   „Die Belagerungswaffen lassen zu viel Spuren") */
 const TRK_STEP = {
   foot: { d: 0.85, s: 0.51, o: 0.13 },
   boot: { d: 0.85, s: 0.57, o: 0.14 },
   hoof: { d: 0.75, s: 0.36, o: 0.13, n: 2 },
   paw: { d: 0.7, s: 0.45, o: 0.12, n: 2 },
   giant: { d: 0.6, s: 0.66, o: 0.17 },
-  wheel: { d: 0.45, s: 1.35, o: 0 },
+  wheel: { d: 1.2, s: 1.2, o: 0, a: 0.5 },
   snake: { d: 0.45, s: 1.05, o: 0 }
 };
 /* Sonderfälle nach Einheit: null = keine Spur */
@@ -25348,8 +25536,8 @@ function trkTex() {
   });
   T.wheel = gxCanvas(32, 16, g => {
     g.fillStyle = '#fff';
-    g.fillRect(2, 0, 5, 16);
-    g.fillRect(25, 0, 5, 16);
+    g.fillRect(3, 0, 3, 16);
+    g.fillRect(26, 0, 3, 16);
   });
   T.snake = gxCanvas(32, 32, g => {
     g.strokeStyle = '#fff';
@@ -25415,6 +25603,7 @@ function gfxTrack(m, dx, dy, step) {
   m.tq = 0;
   const gr = trkGround(m.x, m.y, m.tf);
   if (!gr) return;
+  if (K.a) gr.a *= K.a;
   const T = trkTex(),
     rot = Math.atan2(dy, dx) + Math.PI / 2,
     nx = -dy / step,
@@ -25433,7 +25622,10 @@ function gfxTrack(m, dx, dy, step) {
     put(kind, K.o * s * m.ts, 0);
     put(kind, -K.o * s * m.ts, -K.s * s * 0.9);
   } else put(kind, K.o * s * m.ts, 0);
-  if (m.tk === 'chariot') put('wheel', 0, -s * 0.5);
+  if (m.tk === 'chariot') {
+    gr.a *= TRK_STEP.wheel.a;
+    put('wheel', 0, -s * 0.5);
+  }
 }
 
 /* Verblassen: im letzten Drittel der Lebenszeit auf null */
@@ -33499,7 +33691,7 @@ function abilList(B) {
   if (B.shield) r.push('Schildwehr: erster Treffer verpufft');
   if (B.dis && !B.king && !B.cre)
     r.push(
-      `Disziplin ${B.dis}: ${B.dis >= 7 ? 'schwenkt und formt schnell um' : B.dis <= 3 ? 'schwerfällig, Umformen dauert lange' : 'durchschnittlich beweglich'}`
+      `Disziplin ${B.dis}: ${B.dis >= 7 ? 'schwenkt, wendet und formt schnell um' : B.dis <= 3 ? 'schwerfällig, Schwenken, Wenden und Umformen dauern lange' : 'durchschnittlich beweglich'}`
     );
   if (B.skir)
     r.push('Plänkler: schießt und weicht Nahkämpfern schon auf 14 Schritt aus; allein kein Mutmalus');
@@ -34303,6 +34495,7 @@ function renderStash(B) {
         .join('')
     : '<p class="note" style="grid-column:1/-1;margin:0">Leer</p>';
   $('bc').textContent = `Reserve ${bench().length} · Feld ${onboard().length}/${cap()}`;
+  if (typeof invRender === 'function') invRender(); /* schwebende Inventar-Leiste (42-inv.js) */
 }
 /* Paare in der Armee: Verschmelzen (gleiche) und Kombinieren (Rezept) */
 function armyPairs() {
@@ -34936,6 +35129,57 @@ function alcGo() {
   }, FFX.ms);
 }
 regAct({ alcGo });
+
+/* Autobattler · Inventar-Leiste beim Bauen (Florens, 2.12.)
+   In den Reitern „Truppen“ und „Charaktere“ schwebt über der unteren Knopfleiste eine schmale Leiste mit allem, was im
+   Lager liegt – zusammengefasst: je Stapel nur Bild, Kürzel (drei Buchstaben) und Anzahl, geordnet nach Güte (beste
+   zuerst, die Güte steht als kleine Marke vor ihrer Gruppe). Sie scrollt mit; höchstens zwei Zeilen, mehr durch Wischen.
+   Nur Anzeige – ausgewählt wird weiter über „Jetzt möglich“. Gegenstände stehen im Reiter „Ausrüsten“, nicht hier.
+   Aufruf: invRender() am Ende von renderStash (42-panels.js); Platz: <div id="invbar"> vor #navb (index.html). */
+const INV_TABS = ['units', 'off'];
+/* Kürzel: die ersten drei Buchstaben des Rohstoff-Namens (Eis, Hol, Kri, Krä, Feu …) */
+const invAb = st => RES[st.k].n.slice(0, 3);
+/* Stapel nach Güte: [{q, list: [{st, n}]}], beste Güte zuerst, darin in Lager-Reihenfolge */
+function invGroups() {
+  const by = new Map();
+  for (const g of stGroups()) {
+    const st = S.stash[g[0]];
+    if (st.type === 'rel') continue;
+    const q = stQ(st);
+    if (!by.has(q)) by.set(q, []);
+    by.get(q).push({ st, n: g.length });
+  }
+  return [...by.entries()].sort((a, b) => b[0] - a[0]).map(([q, list]) => ({ q, list }));
+}
+function invHTML() {
+  const G = invGroups();
+  if (!G.length) return '<span class="invq leer">Lager leer</span>';
+  return G.map(
+    g =>
+      `<span class="invq" title="Güte ${g.q}">${g.q}</span>` +
+      g.list
+        .map(
+          x =>
+            `<span class="invc" title="${esc(stNameQ(x.st))}${x.n > 1 ? ' ×' + x.n : ''}">${gemSVG(x.st)}<b>${invAb(x.st)}</b>${x.n > 1 ? `<i>${x.n}</i>` : ''}</span>`
+        )
+        .join('')
+  ).join('');
+}
+function invRender() {
+  const el = $('invbar');
+  if (!el) return;
+  const on = S.phase === 'build' && S.step === 'build' && INV_TABS.includes(S.btab || 'units');
+  el.hidden = !on;
+  if (!on) return;
+  el.innerHTML = `<div class="invin">${invHTML()}</div>`;
+  /* genau über der Knopfleiste schweben: deren Höhe als Abstand von unten */
+  const fit = () => {
+    const nb = $('navb');
+    el.style.bottom = (nb && nb.offsetHeight ? nb.offsetHeight : 0) + 'px';
+  };
+  fit();
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fit); /* die Knopfleiste wird nach dem Lager gezeichnet */
+}
 
 /* Autobattler · Aufstellen mit Überblick (Florens, 1.12.): „Heerliste + Karte“.
    Vorher: Reserve über der Karte, ausführliche Listen darunter, Tipps an unpassende Stellen wurden abgewiesen –
@@ -35637,8 +35881,8 @@ function rulesHTML() {
         `<b>Ablauf:</b> Echtzeit, höchstens 300 s (oder bis 25 s lang niemand mehr Schaden nimmt). Die Schlacht endet, wenn ein Lager fällt, eine Armee gebrochen oder vernichtet ist; sonst entscheidet die verbliebene Kampfkraft. Unentschieden gibt es nicht: Bei Gleichstand zählt der angerichtete Schaden, dann die Moral. Ohne eigene Einheiten ergibt sich das Lager.`,
         `<b>Bewegung:</b> Regimenter laufen auf den nächsten Feind zu, den ihre Seite sieht; das feindliche Lager kennen sie erst, wenn jemand es gesehen hat (sonst rücken sie vor). Zu tiefes Wasser umgehen sie über Furten; im Wasser und auf Umwegen ziehen sie sich zur Marschkolonne zusammen.`,
         `<b>Schlachtlinie:</b> Fußvolk der Linie (auch Schildwall und Speere) marschiert geradeaus in seiner Spur aus der Aufstellung und schwenkt erst ${LANE.near} Schritt vor dem Feind auf sein Ziel ein. Dann greift es den Gegner auf seiner Höhe an – Block auf Block. Wer vorn liegt, wartet; wer zurückliegt, holt auf. Flankenbefehle gehen vor. <b>Front halten:</b> Liegt das Ziel schräg vorn, schwenkt der Block nicht, sondern rückt ausgerichtet vor und zieht seitwärts nach; steht er, richtet er sich wieder zum Feind aus. Ragt ein Regiment über den Flügel des Gegners hinaus, umfasst es erst, wenn der äußere Gegner im Nahkampf gebunden ist. <b>Gemeinsamer Vormarsch:</b> Marschiert die Hälfte der Linie, gehen auch Regimenter mit Haltebefehl mit (nicht bei Fester Stellung und Schiefer Schlachtordnung). Die KI stellt immer als Schlachtreihe auf: Fußvolk vorn, Reiterei an den Flügeln, Schützen dahinter.`,
-        `<b>Disziplin</b> (1–10) bestimmt, wie schnell ein Regiment schwenkt und umformt. Große Wendungen erzwingen ein Umformen (bis 5 s), Drehen auf der Stelle ist besonders langsam.`,
-        `<b>Sicht:</b> ein Kegel nach vorn (90°) mit der Sichtweite des Regiments, dazu 8 Schritt rundum; das Lager sieht rundum. Wald verbirgt (Schattenläufer bis auf 3 Schritt), Dunkelheit verbirgt bis auf 15 Schritt, Hügel verdecken, was dahinter liegt, und erhöhen die eigene Sicht.`,
+        `<b>Drehen:</b> Ein Regiment schwenkt um seine vordere Ecke; die äußere Ecke läuft dabei je nach <b>Disziplin</b> (1–10) mit 22 bis 80 % des Höchsttempos – undisziplinierte Blöcke schwenken sehr träge. Auf der Stelle dreht es noch langsamer. Eine Wende um 90° oder 180° geht schneller (1–2,5 s, je nach Disziplin): Bei 180° bleibt die Front, bei 90° wird die Flanke zur Front und das Regiment steht als schmale, tiefe Kolonne. Zurück in die Linie formt es im Stand um (etwa 2–6 s), sobald ein Feind näher als ${TURN.near} Schritt ist oder keine Kolonne mehr gebraucht wird. Eine 90°-Wende macht nur ein stehendes Regiment, im Marsch schwenkt es; nahe am Feind gibt es sie nur im Nahkampf. Reiterei, Tiere und Flieger wenden und formen viermal so schnell um.`,
+        `<b>Sicht:</b> ein Kegel nach vorn (90°) mit der Sichtweite des Regiments, dazu 8 Schritt rundum; das Lager sieht rundum. Artillerie sieht mindestens so weit, wie sie schießt. Wald verbirgt (Schattenläufer bis auf 3 Schritt), Dunkelheit verbirgt bis auf 15 Schritt, Hügel verdecken, was dahinter liegt, und erhöhen die eigene Sicht.`,
         `<b>Munition:</b> Bogen und Armbrust 28 Schuss, Büchsen, Kanonen und Plänkler 20, Geschütze 18 je Schlacht (Salven zählen als ein Schuss). Danach kämpfen Schützen im Nahkampf; reine Fernkämpfer ziehen sich zum Lager zurück. Wer nur im Anmarsch feuert, hat ${APF.am} Schuss.`,
         `<b>Rollen:</b> Jede Einheit hat eine feste Rolle (steht oben auf der Einheitenkarte) – nach ihrem Namen, nicht nach den Einheiten, aus denen sie entstanden ist. ${Object.values(RL).map(r => `<i>${r.n}</i> ${r.d}`).join('; ')}. <b>Feuer im Anmarsch:</b> Reiterei, Linie, Horden und Flieger mit Fernwaffe schießen, ohne anzuhalten, und kämpfen dann im Nahkampf; ein Karree schießt aus der Stellung und weicht nicht. <b>Heilung nebenbei:</b> Kämpfer mit Heilung heilen alle ${HEALSIDE.t} s einen Verbündeten, ohne einen Schlag auszulassen.`,
         `<b>Befehle:</b> Sobald neue Feinde sichtbar werden, verteilt der General Aufgaben nach Rolle: Linie bindet die feindliche Linie, Speere stellen sich der Reiterei, Reiterei jagt Schützen und Gerät oder greift in die Flanke (nie frontal in Speere), Schützen halten Feuerstellung, Gerät bleibt zurück, Plänkler gehen auf feindliche Schützen. Höchstens zwei Regimenter auf dasselbe Ziel. Befehle erreichen nur Regimenter im Befehlsradius: General 30, Held 20, Unteroffizier 15 Schritt (+5 je Stufe); ein Regiment mit eigenem Charakter ist immer in Befehlsweite. Ein General ohne Regiment führt vom Lager aus.`,
@@ -35648,7 +35892,7 @@ function rulesHTML() {
         `<b>Ohne Befehl</b> (kein General oder außer Reichweite) handelt ein Regiment selbst: Es wählt nur alle 2,5 s ein Ziel, meist den nächsten sichtbaren Feind, und marschiert 12 % langsamer. Wie der General die Aufgaben verteilt, bestimmt seine Strategie.`,
         `<b>Eigenständige Taktik:</b> Regimenter warten nicht im Beschuss. Wer von Schützen getroffen wird und keinen Nahkämpfer vor sich hat, stürmt auf die Schützen los – auch Leibwachen und Hügelhalter (nur „Halten“ bleibt stehen). Ist der Gegner im Fernkampf deutlich stärker (×1,3), geben die Leibwachen das Lager frei und die Nahkämpfer suchen gezielt die Schützen.`,
         `<b>Fernkampf:</b> Schützen brauchen eine eigene Sichtlinie (Hügel dazwischen blockieren, außer der Schütze steht oben). Wurfgeschütze schießen im Bogen. Ziele im Wald nehmen halben Schaden. Fernkampf trifft schwächer als Nahkampf (×0,8) und verliert ab halber Reichweite weiter an Wucht – an der Reichweitengrenze bleibt noch 40 % davon.`,
-        `<b>Nahkampf bindet:</b> Wer Feindkontakt hat, sitzt fest und kämpft nur nach vorn; Schützen schießen dann nicht mehr. Flanke ×1,5, Rücken ×2. Steht vorn kein Feind mehr, schwenkt das Regiment um und wehrt sich währenddessen nicht.`,
+        `<b>Nahkampf bindet:</b> Wer Feindkontakt hat, sitzt fest und kämpft nur nach vorn; Schützen schießen dann nicht mehr. Flanke ×1,5, Rücken ×2. Steht vorn kein Feind mehr, schwenkt das Regiment um und wehrt sich währenddessen nicht; steht der Gegner seitlich oder hinten, geht das als Wende schneller; steht er seitlich, wird dabei die Flanke zur Front.`,
         `<b>Sturmangriff:</b> Reiterei braucht mindestens 16 Schritt Anlauf, Fußvolk mit Ansturm 8 Schritt. Reiterei schlägt dann mit ×1,5 zu, mit Ansturm ×2. Je Punkt Dichte-Unterschied (Angreifer gegen Ziel) ±15 %. Ein dichterer Angreifer zwingt das Ziel zur Mutprobe. Im Wald kein Sturmangriff, Reiterei dort −30 % Angriff. Speere (Lanzenwall) heben den Sturmangriff nur von vorn auf; anstürmende Reiterei erleidet dabei Schaden (3 × Lanzenwall × Sterne). Von der Seite oder hinten wirken Speere nicht. Anstürmende Regimenter sind auf dem Feld an Staubwolke und Leuchten zu erkennen.`,
         `<b>Ausgedünnte Regimenter</b> schlagen schwächer zu (bis 40 %). Initiative bestimmt, wie schnell ein Regiment nachschlägt: bei Initiative 8 alle 1,2 s, je Punkt weniger 0,15 s länger (Initiative 1: 2,25 s), im Sumpf zählt sie 2 weniger.`
       ])
@@ -39266,7 +39510,8 @@ const GLW_K = {
   x: { a: 0.9, s: 1.08, add: 1, v: 0.5 }
 };
 /* Waffe: Deckkraft vorn/hinten, Puls, Saum (Halbmesser 0 = die Waffe selbst) */
-const GLW_W = { front: 1, back: 0.55, pulse: 0.3, ring: [[0, 0.9], [2, 0.3], [4, 0.16], [7, 0.08]] };
+/* stärker als zuerst: bei normaler Feldgröße war der Schein kaum zu sehen (Hauptthread, 2.12.) */
+const GLW_W = { front: 1, back: 0.7, pulse: 0.25, ring: [[0, 1], [3, 0.42], [6, 0.24], [10, 0.13], [15, 0.07]] };
 /* Talisman: Deckkraft, Größe des Lichtflecks (× Figur), Puls */
 const GLW_T = { a: 0.42, s: 1.5, pulse: 0.25 };
 /* Saum der Verzauberung: Silhouette in Ringen versetzt (Halbmesser in Bildpunkten der Textur, Deckkraft je Kopie) */

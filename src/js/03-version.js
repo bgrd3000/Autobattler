@@ -1,6 +1,19 @@
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.19.0';
+const VERSION = '0.19.1';
 const CHANGES = [
+  {
+    v: '0.19.1',
+    t: [
+      'Nur noch Endlos: Die feste Zahl an Schlachten entfällt, auch im Mehrspieler. In den Spieloptionen wählst du 1, 3 oder 5 Leben; der Feldzug endet, wenn sie verbraucht sind. Im Mehrspieler verlässt ein Heer ohne Leben den Feldzug',
+      'Bestenliste: eine einzige Liste – der Score wird durch die Zahl der Leben geteilt, die Lebenszahl steht am Eintrag',
+      'Kartenwahl nach Landschaften: Das nächste Schlachtfeld liegt in derselben oder einer benachbarten Landschaft (kein Sprung von Eis in die Wüste); die Landschaft steht auf jeder Karte der Wahl',
+      'Feldzug mit Gedächtnis: Regimenter sammeln Ruhm (Veteranen bekommen Namen) und tragen Narben davon; ein Erzfeind mit Namen kehrt stärker zurück; drei Teile einer Schatzkarte führen zum Drachenhort; Artefakte bilden Sätze; dazu fünf Ereignis-Ketten und Heldenaufträge',
+      'Drehen: Regimenter schwenken träge – je nach Disziplin –, auf der Stelle noch langsamer. Eine Wende um 90° oder 180° geht schnell; bei 90° wird die Flanke zur Front (Kolonne), das geht nur im Stand oder im Nahkampf gegen einen Gegner an der Seite',
+      'Artillerie sieht mindestens so weit, wie sie schießt',
+      'Belagerungswaffen und Streitwagen hinterlassen dezentere Radspuren; der Schein verzauberter Waffen an den Figuren ist kräftiger',
+      'Bauen: In den Reitern Truppen und Charaktere schwebt über der unteren Knopfleiste eine schmale Leiste mit dem Lager – Bild, Kürzel und Anzahl je Stapel, nach Güte geordnet'
+    ]
+  },
   {
     v: '0.19.0',
     t: [
