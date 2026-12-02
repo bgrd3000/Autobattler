@@ -142,8 +142,9 @@ const start = f => {
   chk(EVT.bote2.need(evCtx()) && !EVT.bote3.need(evCtx()), 'Folgekarte eine Runde später, passend zur Wahl');
   let hit = 0;
   S.evSeen = [];
-  for (let i = 0; i < 50; i++) if ((evDraw('any') || {}).id === 'bote2') hit++;
-  chk(hit > 15, `Folgekarte wird bevorzugt (${hit}/50)`);
+  /* gemessen 31–41 % bei 22–27 wählbaren Karten (je nach Zufallsstand); 15 von 50 lag zu nah daran und schlug gelegentlich fehl */
+  for (let i = 0; i < 400; i++) if ((evDraw('any') || {}).id === 'bote2') hit++;
+  chk(hit > 80, `Folgekarte wird bevorzugt (${hit}/400)`);
   /* alle Ketten-Karten laufen */
   const bad = [];
   for (const id of ['bote1', 'bote2', 'bote3', 'karte1', 'karte2', 'krank1', 'krank2', 'pred1', 'pred2', 'pred3', 'hexe1', 'hexe2'])
