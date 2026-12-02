@@ -868,17 +868,20 @@ function hitAttack(u, t, us, B, T, ranged, mult) {
     (CTX && u.rageT > CTX.t ? u.rageV : 0)
   );
 }
+/* Anlauf für einen Sturmangriff in Schritt: Reiterei braucht mehr Weg als Fußvolk mit Ansturm (Florens, 2.12.) */
+const CHGRUN = { cav: 16, other: 8 };
+const chgRun = B => (B.cls === 'cav' ? CHGRUN.cav : CHGRUN.other);
 /* Zuschläge auf den Angriff: Sturmangriff (mit Speeren von vorn), Schlachtruf, Sturm-Strategie, Flanke und Rücken,
    Hinterhalt. Gibt { a, chg } zurück (chg = es war ein Sturmangriff) */
 function hitMods(u, t, us, B, T, ranged, ev, a) {
-  /* Sturmangriff: nach mindestens 8 Schritt Anlauf. Reiterei immer (×1,5, mit Ansturm ×2), sonst nur mit Ansturm.
+  /* Sturmangriff nach Anlauf (chgRun: Reiterei 16, sonst 8 Schritt). Reiterei immer (×1,5, mit Ansturm ×2), sonst nur mit Ansturm.
      Wucht (Dichte des Angreifers) gegen Dichte des Ziels; im Wald kein Sturmangriff, Lanzenwall hebt ihn auf. */
   let chg = 0;
   /* Gelände gegen Sturmangriff: Wald, Geröll (Reiterei), Dorf (gegen Reiterei), Hecke vor dem Ziel */
   const noChg = inForest(u) || (B.cls === 'cav' && (inRubble(u) || inVillage(t))) || nearHedge(t),
     tDen = (t.den || 2) - (inRuin(t) ? 1 : 0);
-  if (!ranged && (u.run || 0) >= 8 && (B.charge || B.cls === 'cav') && noChg) u.run = 0;
-  if (!ranged && (u.run || 0) >= 8 && (B.charge || B.cls === 'cav') && !noChg) {
+  if (!ranged && (u.run || 0) >= chgRun(B) && (B.charge || B.cls === 'cav') && noChg) u.run = 0;
+  if (!ranged && (u.run || 0) >= chgRun(B) && (B.charge || B.cls === 'cav') && !noChg) {
     u.run = 0;
     /* Speere wirken nur von vorn: dort heben sie den Sturmangriff auf und treffen die anstürmende Reiterei */
     const pikeFront = T.pike && !t.flee && angD(Math.atan2(u.y - t.y, u.x - t.x), t.fa) <= 1.0;
@@ -2025,7 +2028,7 @@ function actMove(A, goal) {
   ) {
     u.stl = 0;
     /* Sturmangriff sichtbar machen: genug Anlauf und ein Feind kurz voraus */
-    if ((B.charge || B.cls === 'cav') && (u.run || 0) >= 8 && foes.some(o => gap(o) <= 14))
+    if ((B.charge || B.cls === 'cav') && (u.run || 0) >= chgRun(B) && foes.some(o => gap(o) <= 14))
       u.cgT = t + 0.8;
     if (B.thunder && t >= (u.thc || 0)) {
       const hl = foesA.filter(o => gapAB(o, u) <= 3);
