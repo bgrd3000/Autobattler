@@ -97,7 +97,11 @@ if (TESTB)
     if (typeof renderTick === 'function') renderTick = perfWrap('Schritt', renderTick);
     if (typeof lifeFrame === 'function') lifeFrame = perfWrap('Umgebung', lifeFrame);
     const r = GFX.app.renderer;
-    r.render = perfWrap('Bühne', r.render);
+    r.render = perfWrap('Bühne', r.render, true);
+    /* Takt: alles, was je Bild in der Grafik-Engine läuft (Figuren gleiten, Effekte, Spuren, Kamera, Wetter, Schein …
+       und das Zeichnen selbst = Bühne). Vorher stand all das im Protokoll unter „außerhalb“ (Leistung, Runde 2). */
+    const tk = GFX.app.ticker;
+    if (tk && tk.update) tk.update = perfWrap('Takt', tk.update.bind(tk));
     /* je Schlacht neu zählen */
     hookOn('battle', () => Object.values(PSEC).forEach(P => Object.assign(P, { sum: 0, n: 0, max: 0 })));
   });

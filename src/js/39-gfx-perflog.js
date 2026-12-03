@@ -65,19 +65,25 @@ function perfLogText() {
         (h.secs.length ? h.secs.map(([k, ms, n]) => `${k} ${ms}${n > 1 ? '×' + n : ''}`).join(', ') : 'nichts gemessen') +
         ` · außerhalb ${h.rest} · ${h.reg} Regimenter`
     );
-  return head.concat(rows.length ? rows : ['Kein Bild über ' + PLOG.min + ' ms.']).join('\n');
+  const gp = typeof GPROBE !== 'undefined' && GPROBE.text ? [GPROBE.text, ''] : [];
+  return head.concat(gp, rows.length ? rows : ['Kein Bild über ' + PLOG.min + ' ms.']).join('\n');
 }
 function perfLogOpen() {
   if (PLOG.el) return perfLogClose();
   const el = (PLOG.el = document.createElement('div'));
   el.id = 'perfLog';
-  el.innerHTML = `<textarea readonly></textarea><div><button type="button" data-k="copy">Kopieren</button><button type="button" data-k="clear">Leeren</button><button type="button" data-k="close">Schließen</button></div>`;
+  el.innerHTML = `<textarea readonly></textarea><div><button type="button" data-k="copy">Kopieren</button><button type="button" data-k="clear">Leeren</button><button type="button" data-k="probe">Gegenprobe</button><button type="button" data-k="close">Schließen</button></div>`;
   const ta = el.querySelector('textarea');
   ta.value = perfLogText();
   el.addEventListener('click', e => {
     e.stopPropagation();
     const k = e.target && e.target.dataset ? e.target.dataset.k : '';
     if (k === 'close') perfLogClose();
+    else if (k === 'probe') {
+      /* 39-gfx-gegenprobe.js: läuft sofort in der laufenden oder mit der nächsten Schlacht */
+      gpArm();
+      e.target.textContent = GPROBE.on ? 'Gegenprobe läuft …' : 'Gegenprobe mit der nächsten Schlacht';
+    }
     else if (k === 'clear') {
       PLOG.list.length = 0;
       ta.value = perfLogText();
@@ -101,6 +107,12 @@ if (TESTB)
     if (typeof gfFrames === 'function') gfFrames = perfWrap('Figurenbilder', gfFrames, true);
     if (typeof bsPanels === 'function') bsPanels = perfWrap('Seitenlisten', bsPanels, true);
     if (typeof paint === 'function') paint = perfWrap('Gelände malen', paint, true);
+    /* Runde 2: Teile des Schritts – auf Florens' PC kostete der Schritt 67 ms, in der Cloud-Messung 3–5 ms */
+    if (typeof boardRender === 'function') boardRender = perfWrap('Feld', boardRender, true);
+    if (typeof drawLayer === 'function') drawLayer = perfWrap('Feldzeichen', drawLayer, true);
+    if (typeof gfxModels === 'function') gfxModels = perfWrap('Figuren setzen', gfxModels, true);
+    if (typeof fx === 'function') fx = perfWrap('Effekte', fx, true);
+    if (typeof renderStatus === 'function') renderStatus = perfWrap('Statuszeile', renderStatus, true);
     hookOn('battle', () => (PLOG.t0 = performance.now()));
     perfLogChip();
     /* Tipp auf die Messzeile (sie entsteht erst beim ersten Anzeigen) */
