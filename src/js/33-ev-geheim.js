@@ -25,7 +25,8 @@ Object.assign(EVT, {
     t: () => 'Im Gepäck eines gefallenen Feindes liegt ein halb verbranntes Büchlein voller Zeichnungen von Steinen.',
     o: [
       { n: 'Entziffern', d: () => 'Ein Gerücht über ein Geheimrezept.', go: () => evSecTell() },
-      { n: 'Ins Feuer werfen', d: () => 'Alle Regimenter +1 Mut in der nächsten Schlacht – keine fremden Zauber im Lager.', go: () => (evAll(evRegs(), 'ld', 1), 'Die Flammen schlagen grün auf. +1 Mut.') }
+      /* Wirkung aus 33-ev-wirkung.js (Metagame: keine ±1-Wirkungen mehr) */
+      { n: 'Ins Feuer werfen', d: () => `${ewD.calm(evRegs(), 'Alle Regimenter')} – keine fremden Zauber im Lager.`, go: () => (ew.calm(evRegs()), 'Die Flammen schlagen grün auf. Niemand weicht.') }
     ]
   }
 });
