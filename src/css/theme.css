@@ -661,7 +661,12 @@ body.startOn .startP,
 /* Draft-Karten: große Rohstoff-Symbole und einheitliche Kartengröße. Jede Zeile ist mindestens so hoch wie die
    vollste Karte (Symbol, bis zu vier Zeilen Einheiten, Güte, „mehr“); nur eine aufgeklappte Karte wird höher. */
 #booster.pack {
-  grid-auto-rows: minmax(164px, auto);
+  /* --pkh: Höhe der vollsten Kachel, gemessen in pkEven (42-panels.js) – so sind alle Reihen gleich hoch */
+  grid-auto-rows: minmax(var(--pkh, 164px), auto);
+}
+#booster.pack.pkmeas {
+  grid-auto-rows: auto;
+  align-items: start;
 }
 #booster .pki .pic {
   margin-right: 7px;
