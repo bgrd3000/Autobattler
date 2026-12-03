@@ -28193,6 +28193,9 @@ const trRules = ul =>
    auf. Folgekarten kommen frühestens eine Runde später (evAfter) und werden stark bevorzugt (w), damit die Geschichte
    weitergeht. Ketten: Der verwundete Bote, Die Karte im Stiefel (Teile der Schatzkarte, 33-treasure.js), Die fremde
    Krankheit, Der Wanderprediger, Die Hexe im Wald. Aufbau einer Karte: siehe 33-events.js. */
+/* Gewicht der Folgekarten: seit „Das Spiel reagiert“ (Lager spiegelt den Draft, Ruf) haben andere Karten mehr Gewicht,
+   20 reichte nicht mehr für „stark bevorzugt“ (gemessen 17 % statt 31–41 %) */
+const EVKW = 40;
 const evF = k => (S.evF || {})[k],
   evSetF = (k, v) => ((S.evF = S.evF || {})[k] = { v, r: S.round }),
   evDelF = k => S.evF && delete S.evF[k],
@@ -28216,7 +28219,7 @@ Object.assign(EVT, {
   bote2: {
     n: 'Der Dank des Fürsten',
     when: 'any',
-    w: 20,
+    w: EVKW,
     need: () => evAfter('bote', 'hilf'),
     why: () => 'Der verwundete Bote',
     t: () => 'Ein Reiter bringt Grüße: Der Bote, den ihr gerettet habt, diente einem Fürsten. Der zeigt sich dankbar.',
@@ -28228,7 +28231,7 @@ Object.assign(EVT, {
   bote3: {
     n: 'Die Rache des Fürsten',
     when: 'any',
-    w: 20,
+    w: EVKW,
     need: () => evAfter('bote', 'raub'),
     why: () => 'Der verwundete Bote',
     t: () => 'Der Fürst hat erfahren, wer seinen Boten ausgeraubt hat. Er schickt Söldner hinter euch her.',
@@ -28251,7 +28254,7 @@ Object.assign(EVT, {
   karte2: {
     n: 'Der Kartograf',
     when: 'any',
-    w: 20,
+    w: EVKW,
     need: () => evAfter('karte', 'ja') && (S.tmap || 0) < TMQ.need,
     why: () => 'Die Karte im Stiefel',
     t: () => 'Ein alter Kartograf erkennt das Pergament. Er weiß, wo das nächste Stück liegt – gegen Bezahlung.',
@@ -28275,7 +28278,7 @@ Object.assign(EVT, {
   krank2: {
     n: 'Die Seuche breitet sich aus',
     when: 'any',
-    w: 20,
+    w: EVKW,
     need: () => evAfter('krank', 'offen'),
     why: () => 'Die fremde Krankheit',
     t: () => 'Die Flecken sind überall. Das ganze Lager hustet.',
@@ -28298,7 +28301,7 @@ Object.assign(EVT, {
   pred2: {
     n: 'Ein Kreuzzug',
     when: 'any',
-    w: 20,
+    w: EVKW,
     need: () => evAfter('pred', 'ja'),
     why: () => 'Der Wanderprediger',
     t: () => 'Der Prediger ist zurück – mit hundert Pilgern. Sie wollen mit euch in die Schlacht ziehen.',
@@ -28310,7 +28313,7 @@ Object.assign(EVT, {
   pred3: {
     n: 'Der Märtyrer',
     when: 'any',
-    w: 20,
+    w: EVKW,
     need: () => evAfter('pred', 'kreuz'),
     why: () => 'Der Wanderprediger',
     t: () => 'Der Prediger ist in der Schlacht gefallen. Wo er lag, wächst ein leuchtender Stein aus der Erde.',
@@ -28335,7 +28338,7 @@ Object.assign(EVT, {
   hexe2: {
     n: 'Der Preis der Hexe',
     when: 'any',
-    w: 20,
+    w: EVKW,
     need: () => evAfter('hexe', 'schuld', 2),
     why: () => 'Die Hexe im Wald',
     t: () => 'Die Hexe steht im Lager. „Zeit zu bezahlen.“',
