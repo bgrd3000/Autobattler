@@ -220,7 +220,7 @@ const TUTC = [
         h: 'Die Schlacht',
         el: '#status',
         t: () =>
-          'Oben steht die <b>Moral</b> beider Armeen – fällt sie auf 0, bricht die Armee. Gewonnen hat, wer das feindliche Lager nimmt oder die Armee bricht; sonst entscheidet die verbliebene Kampfkraft.'
+          'Oben steht die <b>Moral</b> beider Armeen – fällt sie auf 0, bricht die Armee. Gewonnen hat, wer die feindliche Armee bricht – fällt ihr Lager, verliert sie viel Moral; sonst entscheidet die verbliebene Kampfkraft.'
       },
       {
         h: 'Zusehen',

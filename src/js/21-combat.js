@@ -759,6 +759,8 @@ function hurt(t, v, us, src) {
     CTX.mor[t.side] = Math.max(0, CTX.mor[t.side] - (30 * real) / (t.max || 1));
   updForm(t);
   const T = UB(t);
+  /* Lager gefallen: Moral-Malus, die Schlacht läuft weiter (21-lager.js) */
+  if (t.hp <= 0 && T.king) campFall(t, src);
   /* Zeitschleife: einmal zurück zu den LP von vor einigen Sekunden */
   if (t.hp <= 0 && T.rewind && !t.rwU && t.hH && t.hH.length) {
     t.rwU = 1;
@@ -2232,10 +2234,10 @@ function actOf(o) {
     o._sy = o.y;
     return o.flee ? 'f' : o.pin ? 'm' : CTX.t - (o.shT ?? -9) <= 2.5 ? 's' : mv ? 'w' : 'h';
   }
-/* Lager gefallen? Seite noch kampffähig (Lager steht, Moral > 0, mindestens ein Regiment)? */
+/* Lager gefallen? (nur noch für Bericht und Score – die Schlacht endet dadurch nicht, siehe 21-lager.js)
+   Seite noch kampffähig (Moral > 0, mindestens ein Regiment)? */
 const simKd = (us, s) => us.some(o => o.side === s && UB(o).king && o.hp <= 0),
-  simAlive = (us, s) =>
-    !simKd(us, s) && CTX.mor[s] > 0 && us.some(o => o.side === s && o.hp > 0 && !UB(o).king);
+  simAlive = (us, s) => CTX.mor[s] > 0 && us.some(o => o.side === s && o.hp > 0 && !UB(o).king);
 /* Bild eines Takts für die Wiedergabe und die Seitenleiste */
 function simSnap(us, ev) {
   return {
