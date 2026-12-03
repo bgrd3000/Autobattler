@@ -8,6 +8,7 @@
      • Die 90°-Wende im Marsch (Block wird Kolonne) nur bei weitem Ziel (qZiel Schritt); bei nahem Ziel wird geschwenkt.
      • Eine Wende-Kolonne bleibt mindestens qHalt Sekunden stehen, bevor sie zurück in die Linie formt
        (vorher: Wende → sofort zurück → wieder Wende).
+     • Umformen Linie ↔ Marschkolonne dauert so lange, wie die Männer zu ihren neuen Plätzen laufen (bewUmform).
      • Linien-Fußvolk, das zurück in die Reihe soll, wartet, bis die Linie herankommt (bewWarten).
      • Kurze Wege nach hinten (bis rueckMax Schritt, kein Feind als Ziel) geht ein Regiment rückwärts, statt Kehrt zu machen.
      • Im Nahkampf erst umschwenken, wenn vorn eine Weile niemand steht, nicht gleich wieder (bewNahWende, bewNahKegel);
@@ -30,6 +31,9 @@ const BEWX = {
   steadyA: 0.35,
   steadyT: 1.2,
   rueckMax: 14,
+  umform: 1,
+  umK: 1,
+  umMax: 6,
   nahHalt: 0.8,
   nahCd: 3,
   nahKegel: 1.5,
@@ -112,6 +116,21 @@ function bewWarten(A, goal) {
   if (e <= BEWX.warteW) return false;
   return !foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= BEWX.warteFeind);
 }
+/* Umformen kostet Zeit (Florens, 3.12., 06:54: „Einheiten sollten dadurch länger brauchen, um sich umzuformen“ –
+   dadurch: die Männer laufen in ihrem Tempo an die neue Stelle, 48-gfx-wende.js). Wechselt ein Regiment zwischen
+   Linie und Marschkolonne (actColumn, actPin, bewHang), steht es so lange, wie die äußeren Männer zu ihrem neuen Platz
+   brauchen: halbe Breitenänderung plus Tiefenänderung durch das Tempo, höchstens umMax s. Wie bei einer Wende ist es
+   in der Zeit wehrlos (rfT). w0, d0: Breite und Tiefe vorher. */
+function bewUmform(u, w0, d0) {
+  if (!BEWX.on || !BEWX.umform || u.sg || u.rfT || !CTX) return;
+  const way = Math.abs(u.w - w0) / 2 + Math.abs(u.d - d0),
+    v = Math.max(0.5, u.spd * spF(u)),
+    tt = Math.min(BEWX.umMax, (way / v) * BEWX.umK);
+  if (tt < DT) return;
+  u.rfT = CTX.t + tt;
+  u.rfA = u.fa;
+  u.rfQ = u.rfL = 0;
+}
 /* Rückwärts statt Kehrt: liegt ein Punkt-Ziel (kein Feind) schräg hinter dem Regiment und höchstens rueckMax Schritt
    entfernt, geht es mit Blick nach vorn rückwärts (langsamer) – vorher: Kehrt, ein paar Schritte, wieder Kehrt
    (vor allem Geschütze, die sich hinter die Linie zurückziehen, und Blöcke, die in ihre Linie zurückrücken) */
@@ -170,11 +189,14 @@ function bewHang(A, goal, ox, oy) {
   u.hgT = (u.hgT || 0) + DT;
   /* 1) schmal werden */
   if (u.hgT >= BEWX.colT && !u.col && !u.qcol && u.w > 6) {
+    const w0 = u.w,
+      d0 = u.d;
     u.col = true;
     u.colW = 0;
     u.cw = 2;
     u.colH = CTX.t + BEWX.colH;
     updForm(u);
+    bewUmform(u, w0, d0);
   }
   /* 2) Rand darf kurz nass werden */
   if (u.hgT >= BEWX.looseT && !bewLoose(u)) u.looseT = CTX.t + BEWX.looseD;

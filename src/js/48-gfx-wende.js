@@ -12,7 +12,7 @@
    seine Figuren die nächsten GWX.rfN Bilder höchstens mit dem Marschtempo der Einheit (guWalkDu) – wer weit muss,
    braucht entsprechend länger.
    Aufgerufen aus gfxModels (48-gfx-units.js). GWX.on = 0 → alte Zuordnung und altes Gleiten. */
-const GWX = { on: 1, dA: 0.6, nMax: 160, du: 900, lauf: 1, vF: 1.1, vFrei: 2, rfN: 8 };
+const GWX = { on: 1, dA: 0.6, nMax: 160, du: 900, lauf: 1, vF: 1.1, vFrei: 2, rfN: 13 };
 const GW_ST = new Map();
 /* o: Regiment im Kampfbild, n: Zahl der Figuren, a: Blickwinkel (Bühne), off(j): Lage von Platz j relativ zur
    Blockmitte. Ergebnis: { P: Platz je Figur oder null (= Figur i auf Platz i), turn: frisch gedreht } */

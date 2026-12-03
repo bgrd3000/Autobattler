@@ -1582,8 +1582,11 @@ function actPin(A) {
     /* Wende-Kolonne formt im Stand zurück, Marschkolonne sofort */
     if (u.qcol) qcolBack(u);
     else {
+      const w0 = u.w,
+        d0 = u.d;
       u.col = false;
       updForm(u);
+      bewUmform(u, w0, d0);
     }
   }
   /* Nahkampf bindet: wer Feindkontakt hat, sitzt fest (kein Ausweichen, kein Schießen, kein Rückzug) */
@@ -2113,9 +2116,13 @@ function actColumn(A, goal, dx, dy) {
       if (!col && bewQcolFree(u, foesA)) qcolBack(u);
       else if (u.cw > 0) u.qcol = false;
     } else if (!!u.col !== col) {
+      const w0 = u.w,
+        d0 = u.d;
       u.col = col;
       u.colW = 0;
       updForm(u);
+      /* Umformen kostet Zeit (21-bewegung.js) */
+      bewUmform(u, w0, d0);
     }
   }
 }
