@@ -30,7 +30,7 @@ const neuOn = () => !!S && !S.mp && !!S.fac,
   neuPick = i => wPick(NEUBIO[bioOf(i)] || NEUBIO['']),
   neuVal = L => (L || []).filter(u => !isK(u)).reduce((t, u) => t + (U[u.t].val || 1) * (MULT[u.s] || 1), 0),
   /* das KI-Heer, gegen das diese Runde eigentlich gekämpft würde */
-  neuRef = () => S.ai[(S.round - 1) % S.ai.length];
+  neuRef = () => foeFor(S.map && S.map.i, S.round);
 /* ein neutrales Heer für die laufende Runde aufstellen; ref = Vorbild für Zahl und Wert der Regimenter */
 function neuArmy(f, ref) {
   const R = ((ref && ref.army) || []).filter(u => !isK(u)),
@@ -80,6 +80,19 @@ function neuLoot() {
   if (!b.plus) S.rwdCur = { ...b, plus: bxRoll(S.map.i) };
 }
 
+/* Zufall für ein neutrales Feld in der Kartenwahl (33-welt-wahl.js: statt Zufall die wandernden Heere der Karte) */
+function neuRand() {
+  return Math.random() < NEUQ.p;
+}
+const neuFree = i => !(S.rspec && S.rspec.i === i) && S.hort !== i && !MAPS[i].site;
+/* ein neutrales Heer hält Feld i: Schild und doppelte Beute */
+function neuHold(i, f, x) {
+  S.rneu = { i, f, ...(x || {}) };
+  if (S.rwd && typeof bxRoll === 'function') {
+    const b = S.rwd[i] || bxRoll(i);
+    S.rwd[i] = { ...b, plus: bxRoll(i) };
+  }
+}
 /* ── Anschlüsse ── */
 /* Kartenwahl: manchmal hält ein neutrales Heer eines der Felder (doppelte Beute) */
 {
@@ -87,15 +100,11 @@ function neuLoot() {
   next = function () {
     next0();
     S.rneu = null;
-    if (!neuOn() || S.phase !== 'route' || !S.ropts || S.round + 1 < NEUQ.from || Math.random() >= NEUQ.p) return;
-    const free = S.ropts.filter(i => !(S.rspec && S.rspec.i === i) && S.hort !== i && !MAPS[i].site);
+    if (!neuOn() || S.phase !== 'route' || !S.ropts || S.round + 1 < NEUQ.from || !neuRand()) return;
+    const free = S.ropts.filter(neuFree);
     if (!free.length) return;
     const i = free[rnd(free.length)];
-    S.rneu = { i, f: neuPick(i) };
-    if (S.rwd && typeof bxRoll === 'function') {
-      const b = S.rwd[i] || bxRoll(i);
-      S.rwd[i] = { ...b, plus: bxRoll(i) };
-    }
+    neuHold(i, neuPick(i));
   };
   const route0 = route;
   route = function (i) {
@@ -111,8 +120,8 @@ function neuLoot() {
 }
 ROUTETAGS.push(i => {
   if (!S.rneu || S.rneu.i !== i) return '';
-  const nx = S.ai[S.round % S.ai.length];
-  return `<span class="hspec">⚔ <b>${NEUF[S.rneu.f].n}</b> halten dieses Feld – du kämpfst gegen sie statt gegen ${nx ? nx.n : 'das nächste Heer'}. Doppelte Beute.</span>`;
+  const nx = foeFor(i, S.round + 1);
+  return `<span class="hspec">⚔ <b>${S.rneu.hn ? S.rneu.hn + ' · ' : ''}${NEUF[S.rneu.f].n}</b> halten dieses Feld – du kämpfst gegen sie statt gegen ${nx ? nx.n : 'das nächste Heer'}. Doppelte Beute.</span>`;
 });
 hookOn('round', () => {
   if (!neuOn()) return;
