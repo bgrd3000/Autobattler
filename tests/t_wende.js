@@ -63,3 +63,76 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
   chk(!r3.walk, 'nach rfN Bildern ohne Änderung: wieder normal');
   GW_ST.clear();
 }
+
+/* Verluste (Florens, 3.12., 18:44): es fallen die Figuren aus dem letzten Glied, die übrigen bleiben stehen */
+{
+  GW_ST.clear();
+  GU.M.clear();
+  const o = { k: 'T3', fm: '', x: 50, y: 50, w: 16, d: 6, f: 8, rk: 3 };
+  const pos = (oo, n, a, P) => i => {
+    const g = fmGrid(oo, n),
+      [cx, cy] = guSlot(oo.fm, P ? P[i] : i, n, g.f, g.rk),
+      lx = cx * g.cw - oo.w / 2,
+      ly = cy * g.chh - oo.d / 2;
+    return [oo.x + lx * Math.cos(a) - ly * Math.sin(a), oo.y + lx * Math.sin(a) + ly * Math.cos(a), cy];
+  };
+  const off = (oo, n, a) => j => {
+    const p = pos(oo, n, a, null)(j);
+    return [p[0] - oo.x, p[1] - oo.y];
+  };
+  /* Figuren an die Stelle setzen, die gfxModels ihnen gäbe */
+  const place = (oo, n, a, r) => {
+    for (let i = 0; i < n; i++) {
+      const [x, y] = pos(oo, n, a, r.P)(i);
+      GU.M.set(guKey(oo, r.ids, i), { tx: x, ty: y });
+    }
+  };
+  let r = guPerm(o, 24, 0, off(o, 24, 0));
+  place(o, 24, 0, r);
+  const vor = new Map([...GU.M].map(([k, m]) => [k, { ...m }]));
+  r = guPerm(o, 21, 0, off(o, 21, 0));
+  const keys = Array.from({ length: 21 }, (_, i) => guKey(o, r.ids, i)),
+    weg = [...vor.keys()].filter(k => !keys.includes(k));
+  chk(weg.length === 3 && weg.every(k => vor.get(k).ty === Math.max(...[...vor.values()].map(m => m.ty))), 'drei Verluste: alle aus dem letzten Glied');
+  /* wer bleibt, steht noch da, wo er stand (vorderste Glieder unverändert, Tiefe des Blocks gleich) */
+  let still = 0;
+  keys.forEach((k, i) => {
+    const [x, y] = pos(o, 21, 0, r.P)(i),
+      m = vor.get(k);
+    if (Math.hypot(x - m.tx, y - m.ty) < 0.01) still++;
+  });
+  chk(still === 21, `nach den Verlusten stehen ${still}/21 Figuren auf ihrem alten Platz`);
+  place(o, 21, 0, r);
+  /* ein weiterer fällt: im unvollständigen letzten Glied der äußerste, niemand rückt zur Seite */
+  const vor2 = new Map([...GU.M].map(([k, m]) => [k, { ...m }]));
+  r = guPerm(o, 20, 0, off(o, 20, 0));
+  let still2 = 0;
+  for (let i = 0; i < 20; i++) {
+    const [x, y] = pos(o, 20, 0, r.P)(i),
+      m = vor2.get(guKey(o, r.ids, i));
+    if (m && Math.hypot(x - m.tx, y - m.ty) < 0.01) still2++;
+  }
+  chk(still2 === 20, `letztes Glied lückenhaft: ${still2}/20 bleiben stehen`);
+  /* nach einer Wende fallen die, die jetzt hinten stehen */
+  place(o, 20, 0, r);
+  const a1 = Math.PI,
+    o2 = { ...o };
+  r = guPerm(o2, 20, a1, off(o2, 20, a1));
+  chk(r.turn, 'Kehrt erkannt');
+  place(o2, 20, a1, r);
+  const nachW = new Map([...GU.M].map(([k, m]) => [k, { ...m }]));
+  const rW = r,
+    ki = Array.from({ length: 20 }, (_, i) => guKey(o2, rW.ids, i)),
+    tief = k => pos(o2, 20, a1, rW.P)(ki.indexOf(k))[2];
+  r = guPerm(o2, 16, a1, off(o2, 16, a1));
+  const k16 = Array.from({ length: 16 }, (_, i) => guKey(o2, r.ids, i)),
+    weg2 = ki.filter(k => !k16.includes(k));
+  chk(weg2.length === 4 && weg2.every(k => tief(k) === Math.max(...ki.map(tief))), 'nach der Kehrtwende: Verluste aus dem (neuen) letzten Glied');
+  chk(nachW.size >= 20, 'Figuren gezählt');
+  /* Zugang (Heilung, Verstärkung): neue Figuren mit neuen Schlüsseln, alte behalten ihre */
+  const r5 = guPerm(o2, 18, a1, off(o2, 18, a1)),
+    k18 = Array.from({ length: 18 }, (_, i) => guKey(o2, r5.ids, i));
+  chk(k16.every(k => k18.includes(k)) && new Set(k18).size === 18, 'Zugang: alte Figuren bleiben, zwei neue');
+  GW_ST.clear();
+  GU.M.clear();
+}

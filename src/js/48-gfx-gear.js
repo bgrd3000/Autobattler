@@ -131,7 +131,8 @@ function geClear() {
 function geGlint(m, now) {
   if (GE.gl.length >= GE_GL) return;
   const n = GU.rn.get(m.ok) || 0,
-    f = n && GU.M.get(m.ok + '|' + Math.floor(Math.random() * n));
+    st = GW_ST.get(m.ok),
+    f = n && GU.M.get(guKey({ k: m.ok }, st && st.ids, Math.floor(Math.random() * n)));
   if (!f || f.gone) return;
   const g = new PIXI.Graphics(),
     r = Math.max(0.7, f.sz * 0.85),

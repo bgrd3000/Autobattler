@@ -94,7 +94,7 @@ function gfxModels(o, deg, ms, seen) {
     now = performance.now();
   /* Wende: Figuren drehen auf der Stelle statt durch den Block zu laufen (48-gfx-wende.js) */
   const GP = guPerm(o, n, a, j => {
-    const [cx, cy] = fmSlot(o.fm, j, n, f, rk),
+    const [cx, cy] = guSlot(o.fm, j, n, f, rk),
       lx = cx * cw - o.w / 2,
       ly = cy * chh - o.d / 2;
     return [lx * ca - ly * sa, lx * sa + ly * ca];
@@ -103,7 +103,7 @@ function gfxModels(o, deg, ms, seen) {
   GU.rn.set(o.k, n);
   GU.regs.add(o.k);
   for (let i = 0; i < n; i++) {
-    const key = o.k + '|' + i;
+    const key = guKey(o, GP.ids, i);
     let m = GU.M.get(key);
     if (!m) m = guNew(key);
     seen.add(key);
@@ -111,7 +111,7 @@ function gfxModels(o, deg, ms, seen) {
       m.F = F;
       m.fi = -1;
     }
-    const [cx, cy] = fmSlot(o.fm, GP.P ? GP.P[i] : i, n, f, rk),
+    const [cx, cy] = guSlot(o.fm, GP.P ? GP.P[i] : i, n, f, rk),
       jit = o.fm === 'skirm' ? (big ? 1.2 : 2.2) : o.fm === 'horde' ? 1.4 : 1,
       lx = (cx + m.jx * jit) * cw - o.w / 2,
       ly = (cy + m.jy * jit) * chh - o.d / 2,
@@ -161,7 +161,9 @@ function gfxSweep(seen) {
       m.gone = now;
       const j = k.lastIndexOf('|'),
         rk = k.slice(0, j);
-      if (GU.regs.has(rk) && +k.slice(j + 1) >= GU.rn.get(rk)) {
+      /* gefallen: das Regiment ist in diesem Bild zu sehen, die Figur aber nicht mehr dabei (seit 48-gfx-wende.js fallen
+         die Figuren der hintersten Plätze; ihre Nummern müssen nicht die höchsten sein) */
+      if (GU.regs.has(rk) && (GWX.on || +k.slice(j + 1) >= GU.rn.get(rk))) {
         guCorpse(m);
         m.gone = now - 1e4; /* sofort weg, die Leiche liegt schon */
         gfxFallen(m.x, m.y, m.sz, m.side, true);
