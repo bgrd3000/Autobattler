@@ -240,9 +240,15 @@ function gfxTerrain(cv, R, part) {
   const T = GFX.tex,
     tc = GFX.texCv;
   if (part && T && !T.destroyed && tc && tc.width === cv.width && tc.height === cv.height && T.source && T.source.update) {
-    const g = tc.getContext('2d');
-    g.clearRect(0, 0, tc.width, tc.height);
-    g.drawImage(cv, 0, 0);
+    const g = tc.getContext('2d'),
+      b = typeof PAINT !== 'undefined' && PAINT.done;
+    if (b) {
+      g.clearRect(b[0], b[1], b[2], b[3]);
+      g.drawImage(cv, b[0], b[1], b[2], b[3], b[0], b[1], b[2], b[3]);
+    } else {
+      g.clearRect(0, 0, tc.width, tc.height);
+      g.drawImage(cv, 0, 0);
+    }
     T.source.update();
     return;
   }

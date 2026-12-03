@@ -920,6 +920,8 @@ function paint(R, key) {
   paintMarks(g, R, PX);
   if (part) g.restore();
   PAINT.box = null;
+  /* neu gemalter Ausschnitt in Bildpunkten (x, y, Breite, Höhe) – die Grafik-Engine lädt nur ihn um (39-gfx) */
+  PAINT.done = part ? [X0, Y0, X1 - X0, Y1 - Y0] : null;
   /* Kopie für paintSoft (nur Aufbau-Ansichten; in der Schlacht ändert sich das Gelände laufend) */
   if (key[0] === 'm' && !part) paintKeep(cv, key);
   /* drittes Argument: nur ein Ausschnitt wurde neu gemalt (Spuren, Gefallene, Brandflecken bleiben liegen) */
