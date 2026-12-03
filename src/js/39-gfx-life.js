@@ -264,25 +264,51 @@ function lifeMeadow(g, t, wind) {
   const c = LIFE.tmp,
     q = c.getContext('2d');
   if (!LIFE.mimg) LIFE.mimg = q.createImageData(GW, GH);
-  if (!LIFE.mdat) LIFE.mdat = LIFE.mask.getContext('2d').getImageData(0, 0, GW, GH).data;
+  if (!LIFE.mdat) {
+    LIFE.mdat = LIFE.mask.getContext('2d').getImageData(0, 0, GW, GH).data;
+    /* nur die Felder mit Gras merken; die übrigen bleiben im Bild durchsichtig (Leistung, 3.12.) */
+    const L = [];
+    for (let i = 3; i < LIFE.mdat.length; i += 4) if (LIFE.mdat[i]) L.push(i - 3);
+    LIFE.midx = Int32Array.from(L);
+    LIFE.mimg.data.fill(0); /* Reste einer früheren Karte gleicher Größe */
+  }
   const im = LIFE.mimg.data,
     m = LIFE.mdat,
     sp = 1.5 * wind;
-  for (let y = 0, i = 0; y < GH; y++)
-    for (let x = 0; x < GW; x++, i += 4) {
-      const a = m[i + 3];
-      if (!a) {
-        im[i + 3] = 0;
-        continue;
-      }
-      /* zwei überlagerte Wellen in Windrichtung (von links oben), dazu langsame Böen-Flecken */
-      const w = Math.sin(x * 0.32 + y * 0.12 - t * sp * 2.2) * 0.6 + Math.sin(x * 0.11 - y * 0.07 - t * sp * 0.9) * 0.4,
-        v = w > 0 ? w * w : 0;
-      im[i] = 255;
-      im[i + 1] = 248;
-      im[i + 2] = 190;
-      im[i + 3] = (v * a * 0.55) | 0;
-    }
+  /* die beiden Wellen sin(ax + by − ct) über sin(α + β) = sin α cos β + cos α sin β: je Spalte und Zeile einmal
+     rechnen statt je Feld zweimal (vorher rund 36 000 Sinus je Bild) – das Bild bleibt gleich */
+  const W = LIFE.mw && LIFE.mw.length === 4 * GW + 4 * GH ? LIFE.mw : (LIFE.mw = new Float64Array(4 * GW + 4 * GH)),
+    a1 = t * sp * 2.2,
+    a2 = t * sp * 0.9;
+  for (let x = 0; x < GW; x++) {
+    W[x] = Math.sin(x * 0.32 - a1);
+    W[GW + x] = Math.cos(x * 0.32 - a1);
+    W[2 * GW + x] = Math.sin(x * 0.11 - a2);
+    W[3 * GW + x] = Math.cos(x * 0.11 - a2);
+  }
+  const o = 4 * GW;
+  for (let y = 0; y < GH; y++) {
+    W[o + y] = Math.sin(y * 0.12);
+    W[o + GH + y] = Math.cos(y * 0.12);
+    W[o + 2 * GH + y] = Math.sin(-y * 0.07);
+    W[o + 3 * GH + y] = Math.cos(-y * 0.07);
+  }
+  const I = LIFE.midx;
+  for (let n = 0; n < I.length; n++) {
+    const i = I[n],
+      c = i >> 2,
+      y = (c / GW) | 0,
+      x = c - y * GW,
+      a = m[i + 3];
+    /* zwei überlagerte Wellen in Windrichtung (von links oben), dazu langsame Böen-Flecken */
+    const w =
+        (W[x] * W[o + GH + y] + W[GW + x] * W[o + y]) * 0.6 + (W[2 * GW + x] * W[o + 3 * GH + y] + W[3 * GW + x] * W[o + 2 * GH + y]) * 0.4,
+      v = w > 0 ? w * w : 0;
+    im[i] = 255;
+    im[i + 1] = 248;
+    im[i + 2] = 190;
+    im[i + 3] = (v * a * 0.55) | 0;
+  }
   q.putImageData(LIFE.mimg, 0, 0);
   g.save();
   g.imageSmoothingEnabled = true;
@@ -723,5 +749,21 @@ function lifePrecip(g, st, R, wx, dt, wind) {
   });
 }
 
-hookOn('paint', (cv, R) => lifeSetup(R));
+/* nur ein Ausschnitt neu gemalt (Krater, Eis, Totholz mitten in der Schlacht): nicht alles neu aufbauen – das kostete
+   jedes Mal so viel wie ein ganzes Bild und setzte Mühlen, Tiere und Funkeln zurück (Leistung, 3.12.). Nur die
+   Wiesenmaske und die Halme folgen dem neuen Gelände. */
+function lifePart(R) {
+  LIFE.R = R;
+  const mg = LIFE.mask.getContext('2d'),
+    im = mg.createImageData(GW, GH);
+  for (let i = 0; i < GW * GH; i++) {
+    const d = R.dep[i],
+      t = R.ter[i];
+    im.data[i * 4 + 3] = d < 0.1 && t === TC.field ? 255 : d < 0.1 && t === TC.plain ? 120 : 0;
+  }
+  mg.putImageData(im, 0, 0);
+  LIFE.mdat = null;
+  if (LIFE.st.crop) LIFE.st.crop = LIFE.st.crop.filter(([x, y]) => R.ter[ci(x, y)] === TC.field && R.dep[ci(x, y)] < 0.1);
+}
+hookOn('paint', (cv, R, part) => (part && LIFE.st && LIFE.mask && LIFE.mask.width === GW ? lifePart(R) : lifeSetup(R)));
 hookOn('gfxReady', () => LIFE.st && lifeAttach());
