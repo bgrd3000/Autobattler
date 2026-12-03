@@ -7924,3 +7924,48 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   font-size: 44px;
   line-height: 1;
 }
+/* Das Spiel reagiert auf dich (claude/reaktionen.md): Taten, Chronik am Ende, Titel in der Bestenliste */
+.tag.tattag {
+  border-color: #c8a24a99;
+}
+.chron {
+  margin: 8px 0 10px;
+  padding: 6px 10px;
+  border: 1px solid #c8a24a66;
+  border-radius: 8px;
+  background: #00000033;
+  text-align: left;
+}
+.chron > summary {
+  cursor: pointer;
+  color: #ffe9a8;
+}
+.chron .chrl {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.chron .chrl li {
+  margin: 2px 0;
+}
+.chron .chrl .chr-r {
+  margin-top: 8px;
+  color: #c8a24a;
+  font-weight: 600;
+  font-size: 12px;
+}
+.chron .chri {
+  display: inline-block;
+  width: 1.2em;
+  color: #ffd34a;
+  text-align: center;
+}
+.chron .chr-schlacht {
+  color: #fff4d6;
+}
+.lbn .lbti {
+  font-style: italic;
+  color: #ffe9a8;
+}

@@ -27,6 +27,7 @@ const TYPES = {
 /* ---------- Bestenliste ---------- */
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const FILE = path.join(DATA_DIR, 'scores.json');
+const TIMAX = 60; /* Länge des Chronik-Titels */
 const SCORE = { win: 3, draw: 1, loss: 0, camp: 10 }; /* gleich wie im Spiel (js/44-scores.js) */
 const FACS = ['ba', 'de', 'zw', 'or', 'he'];
 const KEEP = 200,
@@ -107,6 +108,10 @@ function entry(b) {
     lv: nb === 0 ? lv : undefined /* Leben (Endlos); sc ist dann der Score je Leben */,
     n: Number.isInteger(b.n) && b.n >= 2 && b.n <= 8 ? b.n : 5 /* Heere im Feldzug (Spieloptionen: 2–8) */,
     bs: Number.isInteger(b.bs) && b.bs >= 0 && b.bs <= SCMAX ? b.bs : undefined /* beste Schlacht */,
+    ti:
+      typeof b.ti === 'string' && b.ti.trim()
+        ? b.ti.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, TIMAX) || undefined
+        : undefined /* Titel aus der Chronik (js/33-chronik.js) */,
     sc: b.sc,
     w: b.w,
     d: b.d,

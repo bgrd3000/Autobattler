@@ -5,7 +5,7 @@ const NAMEMAX = 20; /* wie ARMYMAX (30-state.js) */
 const runRes = () => {
   const t = (S && S.tab && S.tab['']) || { w: 0, l: 0 },
     lv = endless() ? lives() : 1;
-  return { w: t.w, d: 0, l: t.l, won: !!S.won, sc: Math.round(runScore() / lv), tot: runScore(), lv, n: (S.cfg && S.cfg.n) || 5, bs: bestBattle() };
+  return { w: t.w, d: 0, l: t.l, won: !!S.won, sc: Math.round(runScore() / lv), tot: runScore(), lv, n: (S.cfg && S.cfg.n) || 5, bs: bestBattle(), ...(typeof chronTitle === 'function' && !S.mp ? { ti: chronTitle() } : {}) };
 };
 /* Score einer Schlacht: Sieg, wie deutlich (Verluste, Schadenstausch), wie entschieden (Lager gefallen, Armee gebrochen,
    knapp), wie schnell, und gegen welche Übermacht. Absichtlich nicht ganz durchschaubar, aber nachvollziehbar gerechnet. */
@@ -130,7 +130,7 @@ function lbRows() {
           `Ø ${Math.round((sc * (x.lv || 3)) / (x.w + x.l || 1))} je Schlacht`,
           Number.isInteger(x.bs) && x.bs > 0 ? `beste ${x.bs}` : ''
         ].filter(Boolean);
-      return `<li class="lbr${i < 3 ? ' top' + (i + 1) : ''}${x.id === LB.mine ? ' me' : ''}"><span class="lbp">${i + 1}</span><span class="lbn"><b>${esc(x.name)}</b><small>${info.join(' · ')}</small><small>${kz.join(' · ')}</small></span><span class="lbs">${sc}</span></li>`;
+      return `<li class="lbr${i < 3 ? ' top' + (i + 1) : ''}${x.id === LB.mine ? ' me' : ''}"><span class="lbp">${i + 1}</span><span class="lbn"><b>${esc(x.name)}</b>${x.ti ? `<small class="lbti">„${esc(x.ti)}“</small>` : ''}<small>${info.join(' · ')}</small><small>${kz.join(' · ')}</small></span><span class="lbs">${sc}</span></li>`;
     })
     .join('')}</ol>`;
 }
@@ -157,7 +157,8 @@ const lbRule = () =>
 /* am Ende des Feldzugs: Ergebnis, Eintragen, Liste */
 function lbOver() {
   const r = runRes();
-  return `<h3 class="sbh">Bestenliste</h3><p>${esc(S.army || 'Dein Heer')} – Score: <b>${r.sc}</b> (${r.tot} in ${r.w + r.l} Schlachten${r.lv > 1 ? ` ÷ ${r.lv} Leben` : ', ein Leben'}; ${r.w} Siege, ${r.l} Niederlagen${r.won ? ', Feldzug gewonnen' : ''}).</p>`;
+  /* Chronik des Feldzugs (33-chronik.js) vor der Bestenliste */
+  return `${typeof chronHTML === 'function' ? chronHTML() : ''}<h3 class="sbh">Bestenliste</h3><p>${esc(S.army || 'Dein Heer')} – Score: <b>${r.sc}</b> (${r.tot} in ${r.w + r.l} Schlachten${r.lv > 1 ? ` ÷ ${r.lv} Leben` : ', ein Leben'}; ${r.w} Siege, ${r.l} Niederlagen${r.won ? ', Feldzug gewonnen' : ''}).</p>`;
 }
 /* Eingabefeld und Liste stehen außerhalb des neu gezeichneten Bereichs: Das Feld wird nie ersetzt,
    so bleibt die Handy-Tastatur offen, egal was gerade neu gezeichnet wird. */

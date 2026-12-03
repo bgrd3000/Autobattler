@@ -751,7 +751,11 @@ function hurt(t, v, us, src) {
   const real = Math.max(0, Math.min(v, t.hp));
   t.dmgT = (t.dmgT || 0) + real;
   if (src && src.side !== t.side) src.dmgD = (src.dmgD || 0) + real;
-  if (src && t.hp > 0 && t.hp - v <= 0 && !UB(t).king && src.side !== t.side) src.kl = (src.kl || 0) + 1;
+  if (src && t.hp > 0 && t.hp - v <= 0 && !UB(t).king && src.side !== t.side) {
+    src.kl = (src.kl || 0) + 1;
+    /* Zeitpunkt der ersten Vernichtung (Taten, 33-taten.js) */
+    if (src.klT == null) src.klT = CTX.t;
+  }
   t.hp -= v;
   t.dmgW = (t.dmgW || 0) + v;
   /* Wer in fester Stellung stillhält und beschossen wird, verliert Moral (30 je voller LP-Leiste) */
@@ -2367,6 +2371,9 @@ function simResult(us, frames, o) {
           dd: Math.round(o.dmgD || 0),
           dt: Math.round(o.dmgT || 0),
           kl: o.kl || 0,
+          klT: o.klT == null ? -1 : Math.round(o.klT),
+          /* Regiment im Heer (Taten, Chronik) */
+          id: o.src && o.src.uid != null ? o.src.uid : null,
           fl: o.flc || 0,
           /* Gegenstände: Ausrüstung des Regiments und seines Charakters, dazu gemessene/geschätzte Wirkung */
           gi: eqList(o.src || {}).map(([sl, r, q]) => [sl, r, q]),

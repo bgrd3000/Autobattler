@@ -20,6 +20,8 @@
 
 const EVQ = { p: 0.6, ai: 0.5, wt: 4, keep: 8 };
 const EVT = {};
+/* Gewicht einer Karte anpassen: f(id, T, X, w) → neues Gewicht (oder undefined = unverändert) */
+const EVWF = [];
 /* Protokoll der gewählten Möglichkeit (Florens, 2.12.: „Feedback über die Auswirkungen – ein zweites Dialogfeld mit
    meiner Entscheidung“). Während go() läuft, schreibt jede Wirkung eine Zeile hinein: { k: Bereich, t: Text }.
    Bereiche: feld (Schlachtfeld), feind (Gegner), heer (dein Heer), karte (Kartenwahl), lager (Steine, Gegenstände). */
@@ -201,7 +203,10 @@ function evDraw(out) {
     } catch (e) {
       continue;
     }
-    L.push([id, T.w || (T.need ? EVQ.wt : 1)]);
+    let w = T.w || (T.need ? EVQ.wt : 1);
+    /* Gewicht nach Lage des Heeres (EVWF: Ruf, Draft, Marsch …; 33-ev-spiegel.js u. a.) */
+    for (const f of EVWF) w = f(id, T, X, w) ?? w;
+    if (w > 0) L.push([id, w]);
   }
   if (!L.length) return null;
   let y = Math.random() * L.reduce((a, [, w]) => a + w, 0),
@@ -256,6 +261,8 @@ regAct({
       m = o.go(E);
     } finally {
       /* Rückmeldung: zweites Fenster mit der Wahl und allem, was sie bewirkt (evtOk schließt es) */
+      /* andere Module reagieren auf die Wahl (Ruf, späte Folgen, Chronik); ihre Zeilen landen im selben Protokoll */
+      hookEmit('evtPick', { id: E.id, o: +v, n: o.n, E });
       S.evRes = { id: E.id, o: +v, why: E.why || '', m: m || '', fx: EWLOG };
       EWLOG = null;
     }

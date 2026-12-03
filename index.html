@@ -6958,162 +6958,6 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
 .dps .dpg {
   font-size: 12.5px;
 }
-/* Metagame (claude/metagame.md): Rückmeldung nach einem Ereignis (33-events.js) */
-.evres .evpick {
-  margin: 4px 0 2px;
-  color: #ffe9a8;
-}
-.evres .evfx {
-  text-align: left;
-  margin: 6px 0;
-  padding: 6px 8px;
-  border: 1px solid #c8a24a66;
-  border-radius: 6px;
-  background: #00000033;
-}
-.evres .evfx > b {
-  display: block;
-  color: #ffd34a;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.evres .evfx ul {
-  margin: 4px 0 0;
-  padding-left: 18px;
-  line-height: 1.35;
-}
-.evres .evos {
-  margin-top: 10px;
-}
-/* Rede des feindlichen Generals (33-foe-rede.js) */
-.smin.rwin.foew {
-  border-color: #b8323a;
-  box-shadow: 0 0 0 2px #b8323a55, 0 0 26px #8a1a2299, 0 14px 40px #000c;
-}
-.foew h2 {
-  margin: 4px 0 0;
-  color: #ffd0c0;
-}
-.foew .foepic svg {
-  width: 72px;
-  height: 72px;
-  filter: drop-shadow(0 0 10px #b8323a);
-}
-.foew .foesp {
-  margin: 8px 0;
-  text-align: left;
-  font-style: italic;
-  line-height: 1.4;
-}
-.foew .foesp p {
-  margin: 0 0 6px;
-}
-.foew .foeinfo {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 8px;
-  margin: 6px 0 10px;
-  text-align: left;
-}
-.foew .foeinfo > div > b {
-  display: block;
-  color: #ffd34a;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.foew .foeinfo ul {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-}
-.foew .foeinfo li {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 6px;
-  align-items: center;
-  margin-bottom: 4px;
-  font-size: 13px;
-  line-height: 1.25;
-}
-.foew .foeinfo li .ti {
-  grid-row: span 2;
-  width: 30px;
-  height: 30px;
-}
-.foew .foeinfo li .ti svg {
-  width: 30px;
-  height: 30px;
-}
-.foew .foeinfo li small {
-  grid-column: 2;
-  opacity: 0.85;
-  font-size: 11px;
-}
-.foew .foeinfo li:not(:has(.ti)) small {
-  grid-column: 1 / -1;
-}
-#foeQ {
-  position: fixed;
-  left: 50%;
-  top: 72px;
-  z-index: 60;
-  max-width: min(92vw, 420px);
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-#foeQ.on {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border: 1px solid #b8323a;
-  border-radius: 10px;
-  background: #1a0c0ee6;
-  color: #ffe0d6;
-  font-size: 14px;
-  line-height: 1.3;
-  box-shadow: 0 6px 18px #000a;
-  animation: foeQ 6s ease-out forwards;
-}
-#foeQ .foeqp {
-  flex: 0 0 38px;
-  width: 38px;
-  height: 38px;
-  overflow: hidden;
-  border-radius: 50%;
-}
-#foeQ .foeqp svg,
-#foeQ .foeqp img {
-  display: block;
-  width: 38px;
-  height: 38px;
-}
-#foeQ .foeqt {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-@keyframes foeQ {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -8px);
-  }
-  8%,
-  75% {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -4px);
-  }
-}
-/* Glückwunsch der neuen besonderen Orte (33-sites2.js) */
-.hwin .s2ic {
-  font-size: 44px;
-  line-height: 1;
-}
 
 /* Paar-Liste: Kombination, für die ein Element-Stein fehlt (19-volk.js, needEl) */
 .opt:disabled {
@@ -7958,6 +7802,207 @@ body[data-bt='gear'] #resP [data-a='tree'] {
 .al .alr.als .chd > summary {
   padding: 1px 2px;
   font-size: 13px;
+}
+/* Metagame (claude/metagame.md): Rückmeldung nach einem Ereignis (33-events.js) */
+.evres .evpick {
+  margin: 4px 0 2px;
+  color: #ffe9a8;
+}
+.evres .evfx {
+  text-align: left;
+  margin: 6px 0;
+  padding: 6px 8px;
+  border: 1px solid #c8a24a66;
+  border-radius: 6px;
+  background: #00000033;
+}
+.evres .evfx > b {
+  display: block;
+  color: #ffd34a;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.evres .evfx ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  line-height: 1.35;
+}
+.evres .evos {
+  margin-top: 10px;
+}
+/* Rede des feindlichen Generals (33-foe-rede.js) */
+.smin.rwin.foew {
+  border-color: #b8323a;
+  box-shadow: 0 0 0 2px #b8323a55, 0 0 26px #8a1a2299, 0 14px 40px #000c;
+}
+.foew h2 {
+  margin: 4px 0 0;
+  color: #ffd0c0;
+}
+.foew .foepic svg {
+  width: 72px;
+  height: 72px;
+  filter: drop-shadow(0 0 10px #b8323a);
+}
+.foew .foesp {
+  margin: 8px 0;
+  text-align: left;
+  font-style: italic;
+  line-height: 1.4;
+}
+.foew .foesp p {
+  margin: 0 0 6px;
+}
+.foew .foeinfo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 6px 0 10px;
+  text-align: left;
+}
+.foew .foeinfo > div > b {
+  display: block;
+  color: #ffd34a;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.foew .foeinfo ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.foew .foeinfo li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 6px;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.foew .foeinfo li .ti {
+  grid-row: span 2;
+  width: 30px;
+  height: 30px;
+}
+.foew .foeinfo li .ti svg {
+  width: 30px;
+  height: 30px;
+}
+.foew .foeinfo li small {
+  grid-column: 2;
+  opacity: 0.85;
+  font-size: 11px;
+}
+.foew .foeinfo li:not(:has(.ti)) small {
+  grid-column: 1 / -1;
+}
+#foeQ {
+  position: fixed;
+  left: 50%;
+  top: 72px;
+  z-index: 60;
+  max-width: min(92vw, 420px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#foeQ.on {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid #b8323a;
+  border-radius: 10px;
+  background: #1a0c0ee6;
+  color: #ffe0d6;
+  font-size: 14px;
+  line-height: 1.3;
+  box-shadow: 0 6px 18px #000a;
+  animation: foeQ 6s ease-out forwards;
+}
+#foeQ .foeqp {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+#foeQ .foeqp svg,
+#foeQ .foeqp img {
+  display: block;
+  width: 38px;
+  height: 38px;
+}
+#foeQ .foeqt {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+@keyframes foeQ {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  8%,
+  75% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -4px);
+  }
+}
+/* Glückwunsch der neuen besonderen Orte (33-sites2.js) */
+.hwin .s2ic {
+  font-size: 44px;
+  line-height: 1;
+}
+/* Das Spiel reagiert auf dich (claude/reaktionen.md): Taten, Chronik am Ende, Titel in der Bestenliste */
+.tag.tattag {
+  border-color: #c8a24a99;
+}
+.chron {
+  margin: 8px 0 10px;
+  padding: 6px 10px;
+  border: 1px solid #c8a24a66;
+  border-radius: 8px;
+  background: #00000033;
+  text-align: left;
+}
+.chron > summary {
+  cursor: pointer;
+  color: #ffe9a8;
+}
+.chron .chrl {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.chron .chrl li {
+  margin: 2px 0;
+}
+.chron .chrl .chr-r {
+  margin-top: 8px;
+  color: #c8a24a;
+  font-weight: 600;
+  font-size: 12px;
+}
+.chron .chri {
+  display: inline-block;
+  width: 1.2em;
+  color: #ffd34a;
+  text-align: center;
+}
+.chron .chr-schlacht {
+  color: #fff4d6;
+}
+.lbn .lbti {
+  font-style: italic;
+  color: #ffe9a8;
 }
 
 </style>
@@ -20359,7 +20404,11 @@ function hurt(t, v, us, src) {
   const real = Math.max(0, Math.min(v, t.hp));
   t.dmgT = (t.dmgT || 0) + real;
   if (src && src.side !== t.side) src.dmgD = (src.dmgD || 0) + real;
-  if (src && t.hp > 0 && t.hp - v <= 0 && !UB(t).king && src.side !== t.side) src.kl = (src.kl || 0) + 1;
+  if (src && t.hp > 0 && t.hp - v <= 0 && !UB(t).king && src.side !== t.side) {
+    src.kl = (src.kl || 0) + 1;
+    /* Zeitpunkt der ersten Vernichtung (Taten, 33-taten.js) */
+    if (src.klT == null) src.klT = CTX.t;
+  }
   t.hp -= v;
   t.dmgW = (t.dmgW || 0) + v;
   /* Wer in fester Stellung stillhält und beschossen wird, verliert Moral (30 je voller LP-Leiste) */
@@ -21975,6 +22024,9 @@ function simResult(us, frames, o) {
           dd: Math.round(o.dmgD || 0),
           dt: Math.round(o.dmgT || 0),
           kl: o.kl || 0,
+          klT: o.klT == null ? -1 : Math.round(o.klT),
+          /* Regiment im Heer (Taten, Chronik) */
+          id: o.src && o.src.uid != null ? o.src.uid : null,
           fl: o.flc || 0,
           /* Gegenstände: Ausrüstung des Regiments und seines Charakters, dazu gemessene/geschätzte Wirkung */
           gi: eqList(o.src || {}).map(([sl, r, q]) => [sl, r, q]),
@@ -23845,7 +23897,7 @@ const NMAX = 8,
      danach bleibt es bei den großen Feldern */
   mapNb = () => (endless() ? 12 : NB()),
   /* „Schlacht 3/8“ bzw. im Endlosmodus „Schlacht 3 · Leben 2/3“ */
-  roundTxt = () => (endless() ? `${S.round} · Leben ${livesLeft()}/${lives()}${pressTag()}` : `${S.round}/${NB()}`),
+  roundTxt = () => (endless() ? `${S.round} · Leben ${livesLeft()}/${lives()}${pressTag()}${typeof marTag === 'function' ? marTag() : ''}` : `${S.round}/${NB()}`),
   nbTxt = nb => (nb === 0 ? 'Endlos' : `${nb} Schlachten`);
 const isDraftR = r => r % 2 === 1,
   /* Fortschritt auf der alten 16-Runden-Skala (Steingüte, Feldgröße, KI-Ausbau) */
@@ -26115,6 +26167,8 @@ const heroRules = ul =>
 
 const EVQ = { p: 0.6, ai: 0.5, wt: 4, keep: 8 };
 const EVT = {};
+/* Gewicht einer Karte anpassen: f(id, T, X, w) → neues Gewicht (oder undefined = unverändert) */
+const EVWF = [];
 /* Protokoll der gewählten Möglichkeit (Florens, 2.12.: „Feedback über die Auswirkungen – ein zweites Dialogfeld mit
    meiner Entscheidung“). Während go() läuft, schreibt jede Wirkung eine Zeile hinein: { k: Bereich, t: Text }.
    Bereiche: feld (Schlachtfeld), feind (Gegner), heer (dein Heer), karte (Kartenwahl), lager (Steine, Gegenstände). */
@@ -26296,7 +26350,10 @@ function evDraw(out) {
     } catch (e) {
       continue;
     }
-    L.push([id, T.w || (T.need ? EVQ.wt : 1)]);
+    let w = T.w || (T.need ? EVQ.wt : 1);
+    /* Gewicht nach Lage des Heeres (EVWF: Ruf, Draft, Marsch …; 33-ev-spiegel.js u. a.) */
+    for (const f of EVWF) w = f(id, T, X, w) ?? w;
+    if (w > 0) L.push([id, w]);
   }
   if (!L.length) return null;
   let y = Math.random() * L.reduce((a, [, w]) => a + w, 0),
@@ -26351,6 +26408,8 @@ regAct({
       m = o.go(E);
     } finally {
       /* Rückmeldung: zweites Fenster mit der Wahl und allem, was sie bewirkt (evtOk schließt es) */
+      /* andere Module reagieren auf die Wahl (Ruf, späte Folgen, Chronik); ihre Zeilen landen im selben Protokoll */
+      hookEmit('evtPick', { id: E.id, o: +v, n: o.n, E });
       S.evRes = { id: E.id, o: +v, why: E.why || '', m: m || '', fx: EWLOG };
       EWLOG = null;
     }
@@ -28401,6 +28460,57 @@ const qRules = ul =>
     `<b>Heldenaufträge:</b> Ein benannter Held oder der General stellt manchmal eine Aufgabe – zwei Siege in Folge, ein Sieg mit kleinem Heer, gegen ein bestimmtes Volk, in einer bestimmten Landschaft oder mit seinem Regiment auf dem Feld. Ihr habt ${QQ.len} Schlachten Zeit (höchstens ${QQ.max} Aufträge zugleich). Gelingt es, wird sein Artefakt um eine Güte besser und ihr bekommt einen seltenen Stein; sonst lähmt die Enttäuschung das Heer (−2 Angriff in einer Schlacht).`
   ]);
 
+/* Autobattler · KI im Endlos-Feldzug (Florens, 2.12.: „Das Spiel wird irgendwann gegen die KI zu einfach“).
+   Zwei Hebel, beide hier gebündelt; 32-ai.js ruft sie nur auf:
+   1. Klüger bauen (aiSmart): Die KI verschmilzt und kombiniert planvoll statt per Zufallschance und
+      wirft keine Regimenter mehr weg, die über Feld + 3 hinausgehen (sie bleiben in der Reserve).
+   2. Druck (aiPress): Ab Schlacht AIX.from wächst ein sichtbarer Bonus auf LP, Angriff und Mut aller KI-Heere.
+   Lädt nach 33-events.js (EVB). Messung und Abstimmung: tools/endlos.js, Doc claude/ki-endlos.md. */
+const AIX = {
+  smart: 1 /* 0 = altes Verhalten (für die Messung) */,
+  keep: 6 /* klüger: Reserve bis Feld + keep */,
+  from: 8 /* Druck ab dieser Schlacht */,
+  hp: 4 /* % LP je Schlacht ab „from“ */,
+  atk: 1 /* so viel Angriff mehr … */,
+  atkEvery: 4 /* … alle so viele Schlachten ab „from“ (0 = aus) */,
+  cap: 400 /* höchstens so viel % LP */
+};
+/* baut diese KI klüger? (ai.smart überschreibt die Vorgabe, z. B. in der Messung) */
+const aiSmart = ai => (ai && ai.smart !== undefined ? !!ai.smart : !!AIX.smart);
+/* Chance, ein passendes Paar zu kombinieren: klug immer, sonst wie bisher nach Runde */
+const aiComboP = (ai, base) => (aiSmart(ai) ? 1 : base);
+/* wie viele Regimenter die KI behält (Feld c plus Reserve) */
+const aiKeep = (ai, c) => c + (aiSmart(ai) ? AIX.keep : 3);
+/* Druck in Schlacht r: { hpP, atk, ld } – 0 vor Schlacht AIX.from */
+function aiPress(r) {
+  const k = Math.max(0, (r | 0) - AIX.from + 1);
+  if (!k) return null;
+  return {
+    k,
+    hpP: Math.min(AIX.cap, AIX.hp * k),
+    atk: AIX.atkEvery ? Math.floor(k / AIX.atkEvery) * AIX.atk : 0,
+    ld: k >= 5 ? 1 : 0
+  };
+}
+/* Stufe des Drucks für die Anzeige (z. B. „Die Feinde werden stärker: +24 % LP“) */
+/* kurz für die Kopfzeile: „ · Feinde +24 %“ */
+const pressTag = () => {
+  const P = aiPressNow();
+  return P && P.hpP ? ` · Feinde +${P.hpP} %` : '';
+};
+const pressTxt = P => (P ? `+${P.hpP} % LP${P.atk ? `, +${P.atk} Angriff` : ''}${P.ld ? ', +1 Mut' : ''}` : '');
+/* aiBuild markiert das aufgestellte Heer (aiBuild läuft nur nach einem Draft, bekommt r = rEq(Runde));
+   der Bonus richtet sich in der Schlacht nach der aktuellen Schlacht S.round und wirkt über EVB (33-events.js) */
+function aiPressMark(ai) {
+  for (const u of ai.army || []) if (!isK(u)) u.kip = 1;
+}
+const aiPressNow = () => (endless() ? aiPress(S.round) : null);
+EVB.push((u, b) => {
+  if (!u.kip) return;
+  const P = aiPressNow();
+  if (P && (P.hpP || P.atk || P.ld)) evBuf(b, { hpP: P.hpP, atk: P.atk, ld: P.ld });
+});
+
 /* Autobattler · 20 neue besondere Orte – echte Entdeckungen (Florens, 2.12., 19:45–19:50: „Metagame: die besonderen
    Karten kommen zu oft, dafür könnte es dann noch mehr geben. Es sollen wirklich Entdeckungen sein.“ Entschieden: 8 %,
    20 neue Orte).
@@ -29169,56 +29279,901 @@ const foeRules = ul =>
     `<b>Der feindliche General:</b> Jedes KI-Heer wird von einem General mit Namen geführt. Zu Beginn jeder Runde hält dein nächster Gegner eine Rede – und verrät dabei, auf welche Regimenter er baut (die drei wertvollsten, mit Rolle), welche Gegenstände und Helden er hat und wie eure letzte Begegnung ausging. Vor der Schlacht ruft er dir noch etwas zu. Wird er dein Erzfeind, behält er seinen Namen. Manche Heere führen Malte, René, Mathis, Philipp, Kevin, Silvia, Marcus oder Frederick – besiegst du sie, schließen sie sich dir manchmal als Helden an.`
   ]);
 
-/* Autobattler · KI im Endlos-Feldzug (Florens, 2.12.: „Das Spiel wird irgendwann gegen die KI zu einfach“).
-   Zwei Hebel, beide hier gebündelt; 32-ai.js ruft sie nur auf:
-   1. Klüger bauen (aiSmart): Die KI verschmilzt und kombiniert planvoll statt per Zufallschance und
-      wirft keine Regimenter mehr weg, die über Feld + 3 hinausgehen (sie bleiben in der Reserve).
-   2. Druck (aiPress): Ab Schlacht AIX.from wächst ein sichtbarer Bonus auf LP, Angriff und Mut aller KI-Heere.
-   Lädt nach 33-events.js (EVB). Messung und Abstimmung: tools/endlos.js, Doc claude/ki-endlos.md. */
-const AIX = {
-  smart: 1 /* 0 = altes Verhalten (für die Messung) */,
-  keep: 6 /* klüger: Reserve bis Feld + keep */,
-  from: 8 /* Druck ab dieser Schlacht */,
-  hp: 4 /* % LP je Schlacht ab „from“ */,
-  atk: 1 /* so viel Angriff mehr … */,
-  atkEvery: 4 /* … alle so viele Schlachten ab „from“ (0 = aus) */,
-  cap: 400 /* höchstens so viel % LP */
+/* Autobattler · Ruf des Heeres (Florens, 2.12., 23:02: „Ich hätte gerne, dass das Spiel noch mehr auf Aktionen des
+   Spielers reagiert.“ – Vorschlag 4). Doc: claude/reaktionen.md
+   Deine Entscheidungen verschieben einen Ruf zwischen Gnadenlos (−) und Ehrenhaft (+), RUFQ.min … RUFQ.max:
+   - Ereignis-Wahlen (Tabelle RUFS, Schlüssel 'karte:Wahl'), vernichtende Siege (RUFQ.crush) und späte Folgen.
+   - Ab ±RUFQ.lv1 gilt eine Stufe, ab ±RUFQ.lv2 die starke Stufe (RUFL).
+     Gnadenlos: die Regimenter des Gegners haben −1 Mut (stark −2); Söldner- und Beute-Karten kommen öfter.
+     Ehrenhaft: Dörfer schicken zu Beginn einer Runde manchmal einen Rohstoff (stark: immer), eigene Regimenter
+     stark +1 Mut; die Begegnungen mit Helden und Gefährten kommen öfter.
+   - Der feindliche General spricht dich auf deinen Ruf an (33-foe-echo.js), die Chronik erzählt davon.
+   Neue Ruf-Wahl: Eintrag in RUFS. Andere Module rufen rufAdd(d, Grund). */
+
+const RUFQ = { min: -10, max: 10, lv1: 4, lv2: 8, crush: -1, gift: 0.4 };
+/* Ereignis-Wahl → Ruf (+ ehrenhaft, − gnadenlos) */
+const RUFS = {
+  'fluechtlinge:Aufnehmen': 2,
+  'fluechtlinge:Weiterschicken': -1,
+  'grab:Bestatten': 1,
+  'grab:Plündern': -2,
+  'gefangene:Freilassen': 2,
+  'gefangene:Lösegeld': -1,
+  'ruhm:Herold vorausschicken': 1,
+  'ruhm:Tribut fordern': -2,
+  'bote:Ablehnen': -1,
+  'dorf:Palisaden kaufen': 1,
+  'dorf:Requirieren': -2,
+  'muehle:Helfen': 2,
+  'muehle:Mehl requirieren': -2,
+  'holzfaeller:Schutz geben': 1,
+  'holzfaeller:Wölfe jagen': 1,
+  'horde:Lass sie': -2,
+  'horde:Zügeln': 1,
+  'friedhof:Gräber weihen': 1,
+  'friedhof:Die Toten befragen': -1,
+  'koloss:Gaben bringen': 1,
+  'koloss:Gaben nehmen': -1,
+  'bote1:Pflegen': 2,
+  'bote1:Ausrauben': -3,
+  'bote1:Liegen lassen': -1
 };
-/* baut diese KI klüger? (ai.smart überschreibt die Vorgabe, z. B. in der Messung) */
-const aiSmart = ai => (ai && ai.smart !== undefined ? !!ai.smart : !!AIX.smart);
-/* Chance, ein passendes Paar zu kombinieren: klug immer, sonst wie bisher nach Runde */
-const aiComboP = (ai, base) => (aiSmart(ai) ? 1 : base);
-/* wie viele Regimenter die KI behält (Feld c plus Reserve) */
-const aiKeep = (ai, c) => c + (aiSmart(ai) ? AIX.keep : 3);
-/* Druck in Schlacht r: { hpP, atk, ld } – 0 vor Schlacht AIX.from */
-function aiPress(r) {
-  const k = Math.max(0, (r | 0) - AIX.from + 1);
-  if (!k) return null;
+/* Stufen: Name, Beschreibung der Wirkung */
+const RUFL = {
+  '-2': { n: 'Gefürchtet', d: 'Gegner −2 Mut; Söldner und Beute kommen öfter' },
+  '-1': { n: 'Gnadenlos', d: 'Gegner −1 Mut; Söldner und Beute kommen öfter' },
+  0: { n: 'Unbeschrieben', d: 'noch kein Ruf' },
+  1: { n: 'Ehrenhaft', d: 'Dörfer schicken manchmal einen Rohstoff; Helden kommen öfter' },
+  2: { n: 'Gerühmt', d: 'Dörfer schicken jede Runde einen Rohstoff; eigene Regimenter +1 Mut; Helden kommen öfter' }
+};
+const rufV = () => (S && S.ruf) || 0,
+  rufLv = (v = rufV()) => (v <= -RUFQ.lv2 ? -2 : v <= -RUFQ.lv1 ? -1 : v >= RUFQ.lv2 ? 2 : v >= RUFQ.lv1 ? 1 : 0),
+  rufName = (v = rufV()) => RUFL[rufLv(v)].n,
+  /* Ruf ändern; schreibt ins Protokoll der Ereignis-Wahl (falls offen) und merkt Stufenwechsel */
+  rufAdd = (d, why) => {
+    if (!S || S.mp || !d) return '';
+    const v0 = rufV(),
+      v = Math.max(RUFQ.min, Math.min(RUFQ.max, v0 + d));
+    S.ruf = v;
+    const t = `Ruf ${d > 0 ? '+' : ''}${d}${why ? ` (${why})` : ''} → <b>${rufName(v)}</b> (${v > 0 ? '+' : ''}${v})`;
+    ewLog('ruf', t);
+    if (rufLv(v) !== rufLv(v0)) {
+      const m = `Euer Heer gilt jetzt als <b>${rufName(v)}</b>: ${RUFL[rufLv(v)].d}.`;
+      S.rufMsg = m;
+      if (typeof chronAdd === 'function') chronAdd('ruf', `Das Heer gilt nun als ${rufName(v)}.`);
+    }
+    return t;
+  };
+EWK.ruf = 'Ruf deines Heeres';
+
+/* Ereignis-Wahl → Ruf */
+hookOn('evtPick', P => {
+  const d = RUFS[`${P.id}:${P.n}`];
+  if (d) rufAdd(d, d > 0 ? 'Gnade' : 'Härte');
+});
+/* vernichtender Sieg: kein feindliches Regiment überlebt */
+hookOn('battle', r => {
+  if (!S || S.mp || !S.fac || !r || r.out !== 'win' || S.rufR === S.round) return;
+  S.rufR = S.round;
+  const foe = (r.rep || []).filter(o => o.side === 1 && !o.sg);
+  if (foe.length && foe.every(o => !o.alive)) rufAdd(RUFQ.crush, 'niemand verschont');
+});
+/* Runde: Meldung zum Stufenwechsel, Gaben der Dörfer */
+hookOn('round', () => {
+  if (!S || S.mp || !S.fac) return;
+  const L = rufLv(),
+    T = [];
+  if (S.rufMsg) T.push(S.rufMsg);
+  S.rufMsg = '';
+  if (L >= 1 && S.round > 1 && (L >= 2 || Math.random() < RUFQ.gift)) {
+    const st = { type: 'st', k: typeof rollRK === 'function' ? rollRK() : RK[rnd(RK.length)], q: 1 };
+    S.stash.push(st);
+    T.push(`Ein Dorf schickt euch aus Dankbarkeit ${stName(st)}.`);
+  }
+  if (T.length) S.msg = (S.msg || '') + ' ' + T.join(' ');
+});
+hookOn('newRun', () => {
+  S.ruf = 0;
+  S.rufMsg = '';
+});
+/* in der Schlacht: Gegner zittern vor Gnadenlosen; Gerühmte stehen fester */
+EVB.push((u, b, side) => {
+  if (!S || S.mp || !S.fac) return;
+  const L = rufLv();
+  if (!L) return;
+  if (L < 0 && side === 1 && S.opp && ((S.opp.units || []).includes(u) || (S.opp.army || []).includes(u))) evBuf(b, { ld: L });
+  if (L >= 2 && side === 0 && S.units && S.units.includes(u)) evBuf(b, { ld: 1 });
+});
+/* Karten: Söldner und Beute bei Gnadenlosen, Helden und Gefährten bei Ehrenhaften öfter */
+const RUFW = { foul: ['soeldner', 'horde', 'leichte', 'turm', 'ruinen'], fair: ['gefMT', 'gefRE', 'gefMH', 'gefPH', 'gefKV', 'gefSI', 'gefMC', 'gefFR', 'fluechtlinge', 'holzfaeller', 'muehle'] };
+EVWF.push((id, T, X, w) => {
+  const L = rufLv();
+  if (L < 0 && RUFW.foul.includes(id)) return w * 2;
+  if (L > 0 && RUFW.fair.includes(id)) return w * 2;
+});
+/* zwei Karten, die nur ein Ruf auslöst */
+Object.assign(EVT, {
+  rufBitte: {
+    n: 'Bittsteller am Lagertor',
+    when: 'any',
+    need: () => rufLv() >= 1,
+    why: () => `Ruf: ${rufName()}`,
+    t: () => 'Euer Ruf ist euch vorausgeeilt: Ein Dorfältester bittet um Hilfe gegen Räuber – und bietet an, was das Dorf hat.',
+    o: [
+      { n: 'Helfen', d: () => `${ewD.wnd(ewLow(evRegs(), 1), 20)}; dafür zeigen euch die Dörfler Wege: ${ewD.route('four')}. Ruf +1.`, go: () => (ew.wnd(ewLow(evRegs(), 1), 20), ew.route('four'), rufAdd(1, 'Hilfe'), 'Die Räuber sind vertrieben. Das Dorf feiert euch.') },
+      { n: 'Ihre Söhne nehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac))} kommt in die Reserve. Ruf −1.`, ok: () => !!evBasic(S.fac), go: () => (rufAdd(-1, 'Zwang'), `${evNewU(evBasic(S.fac))} marschieren mit – nicht ganz freiwillig.`) }
+    ]
+  },
+  rufFurcht: {
+    n: 'Weiße Fahnen',
+    when: 'any',
+    need: () => rufLv() <= -1,
+    why: () => `Ruf: ${rufName()}`,
+    t: () => 'Als euer Heer naht, hängen die Bauern weiße Tücher aus den Fenstern. Man hat gehört, was ihr mit Dörfern macht.',
+    o: [
+      { n: 'Alles nehmen', d: () => '3 Rohstoffe. Ruf −1.', go: () => (rufAdd(-1, 'Plünderung'), `Die Wagen sind voll: ${evGain(3)}.`) },
+      { n: 'Angst verbreiten lassen', d: () => `Die Bauern laufen zum Feind und erzählen: ${ewD.big(evFoe(), 'ld', -2, 'alle seine Regimenter')}.`, ok: () => evFoe().length > 0, go: () => (ew.big(evFoe(), 'ld', -2), 'Im feindlichen Lager geht die Furcht um.') },
+      { n: 'Schonen', d: () => 'Nichts nehmen. Ruf +2.', go: () => (rufAdd(2, 'Schonung'), 'Ihr zieht weiter. Hinter euch wird geflüstert.') }
+    ]
+  }
+});
+const rufRules = () =>
+  `<b>Ruf deines Heeres:</b> Deine Entscheidungen verschieben deinen Ruf zwischen <b>Gnadenlos</b> und <b>Ehrenhaft</b> (${RUFQ.min} bis +${RUFQ.max}): Gnade (Gefangene freilassen, Flüchtlinge aufnehmen, Dörfern helfen) zählt nach oben, Härte (requirieren, plündern, Tribut fordern) und Siege ohne Überlebende nach unten. Ab ±${RUFQ.lv1}: <b>Gnadenlos</b> – Gegner −1 Mut, Söldner- und Beute-Karten öfter; <b>Ehrenhaft</b> – Dörfer schicken manchmal einen Rohstoff, Helden-Begegnungen öfter. Ab ±${RUFQ.lv2} wirkt es stärker (Gefürchtet: −2 Mut beim Gegner; Gerühmt: jede Runde ein Rohstoff, eigene Regimenter +1 Mut). Feindliche Generäle sprechen dich darauf an.`;
+
+/* Autobattler · Späte Folgen deiner Entscheidungen (Florens, 2.12., 23:02 – Vorschlag 1). Doc: claude/reaktionen.md
+   Manche Ereignis-Wahlen säen eine Folge (FOLS, Schlüssel 'karte:Wahl'). Nach FOLQ.min … FOLQ.max Runden ist sie
+   fällig: Zu Beginn dieser Runde kommt sicher ein Ereignis – die Folge-Karte (FOLK). Oben im Fenster steht, woher sie
+   kommt („Folge von: Gefangene – Freilassen“).
+   Neue Folge: Eintrag in FOLS (Saat) und eine Karte 'fol_<k>' in EVT mit need: folNeed('<k>'). */
+
+const FOLQ = { min: 2, max: 4 };
+/* Saat: Wahl → Art der Folge */
+const FOLS = {
+  'gefangene:Freilassen': 'frei',
+  'gefangene:Anwerben': 'treue',
+  'fluechtlinge:Aufnehmen': 'dank',
+  'holzfaeller:Schutz geben': 'holz',
+  'bote:Ablehnen': 'bote',
+  'ruhm:Tribut fordern': 'aufstand',
+  'dorf:Requirieren': 'rache',
+  'muehle:Mehl requirieren': 'rache',
+  'grab:Plündern': 'rache',
+  'horde:Lass sie': 'rache'
+};
+/* fällige Folge der Art k (die älteste) */
+const folDue = k => (S.fol || []).find(f => f.k === k && f.at <= S.round),
+  folNeed = k => () => !!folDue(k),
+  folWhy = k => () => {
+    const f = folDue(k);
+    return f ? `Folge von: ${f.src} (Schlacht ${f.r})` : '';
+  },
+  /* Folge verbraucht: aus der Liste nehmen; Daten der Saat für die Karte in E.f */
+  folPrep = k => E => {
+    const f = folDue(k);
+    if (!f) return;
+    E.f = f;
+    S.fol = S.fol.filter(x => x !== f);
+  };
+hookOn('evtPick', P => {
+  if (P.id.startsWith('fol_')) return;
+  const k = FOLS[`${P.id}:${P.n}`];
+  if (!k) return;
+  const at = S.round + FOLQ.min + rnd(FOLQ.max - FOLQ.min + 1),
+    T = EVT[P.id],
+    f = { k, at, r: S.round, src: `${T.n} – ${P.n}`, fac: (P.E && P.E.f) || (S.opp && S.opp.fac) || '', map: (S.map && S.map.n) || '' };
+  /* Anwerben: das übergelaufene Regiment merken */
+  if (k === 'treue') f.uid = (S.units[S.units.length - 1] || {}).uid;
+  (S.fol = S.fol || []).push(f);
+  ewLog('folge', 'Diese Entscheidung wird Folgen haben …');
+});
+EWK.folge = 'Später';
+/* Runde: ist eine Folge fällig und kein Ereignis gezogen, kommt sie sicher */
+hookOn('round', () => {
+  if (!S || S.mp || !S.fac || S.round < 2 || S.evt) return;
+  const f = (S.fol || []).filter(x => x.at <= S.round).sort((a, b) => a.at - b.at)[0];
+  if (!f) return;
+  const id = `fol_${f.k}`,
+    T = EVT[id];
+  if (!T) return void (S.fol = S.fol.filter(x => x !== f));
+  const X = evCtx();
+  try {
+    if (T.ok && !T.ok(X)) return void (f.at = S.round + 1);
+  } catch (e) {
+    return;
+  }
+  const E = { id, why: T.why ? T.why(X) : '' };
+  if (T.prep) T.prep(E, X);
+  S.evt = E;
+  /* der Bote führt jetzt das Heer: Rede neu (33-foe-rede.js lief in dieser Runde schon) */
+  if (f.k === 'bote' && S.foeTalk && S.opp && typeof foeSpeech === 'function') S.foeTalk = foeSpeech(S.opp);
+});
+hookOn('newRun', () => {
+  S.fol = [];
+});
+/* Volk der Saat (Gefangene, Bote) */
+const folFac = E => (E.f && FAC[E.f.fac] ? E.f.fac : S.opp ? S.opp.fac : S.fac);
+/* Folge-Karten: Gewicht 0 bei der normalen Ziehung (sie kommen nur über die Runde oben) */
+const FOLC = {
+  frei: {
+    n: 'Die Freigelassenen',
+    t: E => `Die Gefangenen, die ihr nach eurem Sieg habt ziehen lassen, stehen vor dem Lager – Krieger der ${FAC[folFac(E)].n}. „Wir schulden euch ein Leben“, sagt ihr Anführer.`,
+    o: [
+      { n: 'Für eine Schlacht aufnehmen', d: E => ewD.merc(evBasic(folFac(E)) || ewMercT()), go: E => (ew.merc(evBasic(folFac(E)) || ewMercT()), 'Sie reihen sich ein.') },
+      { n: 'Sie spähen lassen', d: () => `Sie kennen die Lager ihres Volkes: ${ewD.out(1)}.`, ok: () => evFoe().length > 1, go: () => (ew.out(1), 'Sie verschwinden im Dunkeln und kommen mit Nachrichten zurück.') }
+    ]
+  },
+  treue: {
+    n: 'Alte Treue',
+    ok: () => true,
+    t: E => `${evUN(E.f && E.f.uid)} – einst Gefangene, jetzt eure Leute – stehen am Feuer und flüstern. Ihr alter Herr hat Boten geschickt.`,
+    o: [
+      { n: 'Ihnen vertrauen', d: E => `Halb und halb: ${ewD.big([evU(E.f && E.f.uid)].filter(Boolean), 'atk', 3, evUN(E.f && E.f.uid))} und Furcht – oder sie laufen zurück zum Feind.`, ok: E => !!evU(E.f && E.f.uid), go: E => {
+        const u = evU(E.f.uid);
+        if (pct(0.5)) return ew.big([u], 'atk', 3), ew.fear([u]), 'Sie bleiben – und wollen es beweisen.';
+        S.units = S.units.filter(x => x !== u);
+        if (u.ch) S.chr.push(u.ch);
+        ewLog('heer', `${U[u.t].n} sind zum Feind übergelaufen`);
+        if (typeof chronAdd === 'function') chronAdd('folge', `${U[u.t].n} liefen zurück zu ihrem alten Herrn.`);
+        return 'Am Morgen sind ihre Zelte leer.';
+      } },
+      { n: 'Den Boten abfangen', d: () => `Ihr lest die Botschaft: ${ewD.terr('hill', 'me')}; ${ewD.big(evFoe(), 'ini', -3, 'seine Regimenter')}.`, go: () => (ew.terr('hill', 'me'), ew.big(evFoe(), 'ini', -3), 'Der Bote hing am nächsten Baum. Die Botschaft verrät den Plan des Feindes.') }
+    ]
+  },
+  dank: {
+    n: 'Der Dank der Flüchtlinge',
+    t: () => 'Die Flüchtlinge, die ihr aufgenommen habt, haben ihre Verwandten gefunden. Sie kommen mit Geschenken – und mit einem Geheimnis.',
+    o: [
+      { n: 'Den geheimen Pfad nehmen', d: () => `${ewD.route('site')}.`, go: () => (ew.route('site'), 'Ein alter Hirte führt euch.') },
+      { n: 'Ihre Vorräte annehmen', d: () => `${ewD.big(evRegs(), 'hpP', 20, 'Alle Regimenter')}; dazu 1 Rohstoff der Güte 2.`, go: () => (ew.big(evRegs(), 'hpP', 20), `Brot, Bier und ${evGain(1, null, 2)}.`) }
+    ]
+  },
+  holz: {
+    n: 'Die Holzfäller kommen',
+    t: () => 'Die Holzfäller, die ihr beschützt habt, kommen mit Äxten und Sägen. „Wo soll es hin?“',
+    o: [
+      { n: 'Schanzen bauen', d: () => `${ewD.terr('fort', 'me')}; ${ewD.terr('wood', 'me')}.`, go: () => (ew.terr('fort', 'me'), ew.terr('wood', 'me'), 'Bis zum Abend steht die Stellung.') },
+      { n: 'Den Wald vor dem Feind roden', d: () => `${ewD.terr('clear', 'foe')} – seine Deckung ist weg; dazu 2 Holz.`, go: () => (ew.terr('clear', 'foe'), `Kahlschlag. Übrig: ${evGain(2, 'h')}.`) }
+    ]
+  },
+  bote: {
+    n: 'Der abgewiesene Bote',
+    ok: () => !!(S.opp && S.opp.fac) && !(S.nem && S.nem.ai === S.opp.n),
+    prep: E => {
+      const L = NEMN[S.opp.fac] || NEMN.or;
+      E.gn = `${L[rnd(L.length)]} der Abgewiesene`;
+      if (S.opp) {
+        S.opp.gn = E.gn;
+        S.opp.gef = null;
+      }
+    },
+    t: E => `Der Bote, dem ihr den Tribut verweigert habt, ist zurück – an der Spitze von ${S.opp ? S.opp.n : 'einem Heer'}. ${E.gn} hat geschworen, euch für die Schmach zahlen zu lassen.`,
+    o: [
+      { n: 'Ihn verhöhnen', d: () => `Seine Wut macht ihn blind: ${ewD.big(evFoe(), 'atk', 2, 'seine Regimenter')}, aber ${ewD.big(evFoe(), 'arm', -2, 'seine Regimenter')}.`, go: () => (ew.big(evFoe(), 'atk', 2), ew.big(evFoe(), 'arm', -2), 'Er schäumt vor Zorn.') },
+      { n: 'Seine Offiziere bestechen', d: () => `2 Silber: ${ewD.out(2)}.`, ok: () => evStone('s').length >= 2 && evFoe().length > 2, go: () => (evPay('s', 2), ew.out(2), 'Nicht jeder in seinem Heer teilt seinen Groll.') }
+    ]
+  },
+  aufstand: {
+    n: 'Aufstand der Dörfer',
+    t: () => 'Die Dörfer, von denen ihr Tribut gefordert habt, haben sich bewaffnet. Sie blockieren die Straße.',
+    o: [
+      { n: 'Niederschlagen', d: () => `${ewD.wnd(ewLow(evRegs(), 2), 30)}; danach 2 Rohstoffe. Ruf −2.`, go: () => (ew.wnd(ewLow(evRegs(), 2), 30), rufAdd(-2, 'Blutbad'), `Der Aufstand ist vorbei. Beute: ${evGain(2)}.`) },
+      { n: 'Den Tribut zurückgeben', d: () => 'Gib 2 Rohstoffe ab. Ruf +2.', ok: () => evRawN() >= 2, go: () => (evPayAny(2), rufAdd(2, 'Einsicht'), 'Die Bauern senken die Mistgabeln.') }
+    ]
+  },
+  rache: {
+    n: 'Die Rächer',
+    t: E => `Die Leute von ${E.f && E.f.map ? E.f.map : 'dem Ort'}, die ihr beraubt habt, sind dem Feind zugelaufen. Sie kennen euer Lager – und sie wollen Blut.`,
+    o: [
+      { n: 'Wiedergutmachung', d: () => 'Gib 2 Rohstoffe ab. Ruf +1. Die Rächer gehen nach Hause.', ok: () => evRawN() >= 2, go: () => (evPayAny(2), rufAdd(1, 'Wiedergutmachung'), 'Die Rächer nehmen das Gold und gehen.') },
+      { n: 'Sollen sie kommen', d: () => `Sie bauen dem Feind Stellungen: ${ewD.terr('fort', 'foe')}; ${ewD.big(evFoe(), 'atk', 2, 'seine Regimenter')}.`, go: () => (ew.terr('fort', 'foe'), ew.big(evFoe(), 'atk', 2), 'Am Horizont wachsen Palisaden.') }
+    ]
+  }
+};
+for (const k in FOLC) {
+  const C = FOLC[k];
+  EVT[`fol_${k}`] = { when: 'any', w: 0, need: folNeed(k), why: folWhy(k), ...C, prep: E => (folPrep(k)(E), C.prep && C.prep(E)) };
+}
+/* Gewicht 0 heißt: in evDraw nie gezogen (die Runde oben bringt sie) */
+EVWF.push((id, T, X, w) => (id.startsWith('fol_') ? 0 : undefined));
+const folRules = () =>
+  `<b>Späte Folgen:</b> Manche Entscheidungen kommen ${FOLQ.min}–${FOLQ.max} Schlachten später zurück: freigelassene Gefangene stehen als Hilfstruppe vor dem Lager, übergelaufene Regimenter werden von ihrem alten Herrn umworben, beraubte Dörfer laufen zum Feind, der abgewiesene Bote führt ein feindliches Heer, beschützte Holzfäller bauen euch Schanzen. Das Fenster sagt, welche Entscheidung die Folge ausgelöst hat.`;
+
+/* Autobattler · Regimenter bekommen Namen aus ihren Taten (Florens, 2.12., 23:02 – Vorschlag 3). Doc: claude/reaktionen.md
+   Neben dem Ruhm nach Zahl der Siege (33-glory.js) zählt jetzt die einzelne Tat in einer Schlacht (Bericht r.rep, je
+   Regiment: id, kl = vernichtete Regimenter, klT = Zeitpunkt der ersten Vernichtung, fl = Fluchten, alive):
+   - Bluttäufer: Das Regiment vernichtet in einer gewonnenen Schlacht als erstes ein feindliches Regiment → +1 Angriff.
+   - Die Letzten von <Ort>: Es flieht nie und lebt am Ende, obwohl mindestens die Hälfte der anderen eigenen
+     Regimenter geflohen ist → +2 Mut.
+   - Die Schlächter von <Ort>: Es vernichtet in einer Schlacht TATQ.slay feindliche Regimenter → +1 Angriff, verbreitet Furcht.
+   Jedes Regiment trägt höchstens einen Tat-Namen (u.tat = { k, n }); höchstens TATQ.per neue Namen je Schlacht.
+   - Schande: Flieht ein Regiment in einer verlorenen Schlacht, trägt es Schande (u.sham) → −2 Mut. Getilgt, sobald es
+     in einer Schlacht nicht flieht und überlebt oder ein feindliches Regiment vernichtet.
+   Neue Tat: Eintrag in TAT (test(o, ctx) → wahr, wenn verdient). */
+
+const TATQ = { per: 2, slay: 3, shame: -2 };
+const TAT = {
+  /* Reihenfolge = Vorrang */
+  slay: {
+    n: M => `Die Schlächter von ${M}`,
+    d: '+1 Angriff, verbreitet Furcht',
+    fx: { atk: 1 },
+    fear: true,
+    test: o => o.kl >= TATQ.slay
+  },
+  last: {
+    n: M => `Die Letzten von ${M}`,
+    d: '+2 Mut',
+    fx: { ld: 2 },
+    test: (o, c) => o.alive && !o.fl && c.fledShare >= 0.5
+  },
+  blut: {
+    n: () => 'Die Bluttäufer',
+    d: '+1 Angriff',
+    fx: { atk: 1 },
+    test: (o, c) => c.win && o.id === c.first
+  }
+};
+const tatOf = u => (u && u.tat && TAT[u.tat.k] ? TAT[u.tat.k] : null);
+function tatAfter(r) {
+  const win = r.out === 'win',
+    M = (S.map && S.map.n) || 'dem Feld',
+    mine = (r.rep || []).filter(o => o.side === 0 && !o.sg && o.id != null),
+    firstO = mine.filter(o => o.klT >= 0).sort((a, b) => a.klT - b.klT)[0],
+    news = [];
+  let given = 0;
+  mine.forEach(o => {
+    const u = S.units.find(x => x.uid === o.id);
+    if (!u || U[u.t].king || u.tmp) return;
+    const others = mine.filter(x => x !== o),
+      c = { win, first: firstO ? firstO.id : null, fledShare: others.length ? others.filter(x => x.fl > 0).length / others.length : 0 };
+    /* Schande: tragen oder tilgen */
+    if (u.sham && ((o.alive && !o.fl) || o.kl > 0)) {
+      delete u.sham;
+      news.push(`${U[u.t].n} haben ihre Schande getilgt`);
+      if (typeof chronAdd === 'function') chronAdd('tat', `${U[u.t].n} tilgten ihre Schande in ${M}.`);
+    } else if (!win && o.fl > 0 && !u.sham) {
+      u.sham = S.round;
+      news.push(`${U[u.t].n} sind geflohen und tragen Schande (${TATQ.shame} Mut)`);
+      if (typeof chronAdd === 'function') chronAdd('tat', `${U[u.t].n} flohen in ${M} – Schande über sie.`);
+    }
+    if (u.tat || given >= TATQ.per) return;
+    for (const k in TAT) {
+      if (!TAT[k].test(o, c)) continue;
+      u.tat = { k, n: TAT[k].n(M), r: S.round };
+      given++;
+      news.push(`${U[u.t].n} heißen jetzt „${u.tat.n}“ (${TAT[k].d})`);
+      if (typeof chronAdd === 'function') chronAdd('tat', `${U[u.t].n} wurden in ${M} zu „${u.tat.n}“.`);
+      break;
+    }
+  });
+  if (news.length) S.tatNews = news.join('; ') + '.';
+}
+hookOn('battle', r => {
+  if (!S || S.mp || !S.fac || !r || S.tatR === S.round) return;
+  S.tatR = S.round;
+  tatAfter(r);
+});
+hookOn('round', () => {
+  if (!S || S.mp || !S.fac || !S.tatNews) return;
+  S.msg0 = (S.msg0 || '') + ' ' + S.tatNews;
+  S.msg = (S.msg || '') + ' ' + S.tatNews;
+  S.tatNews = '';
+});
+EVB.push((u, b, side) => {
+  if (!S || !S.units || side !== 0 || !S.units.includes(u)) return;
+  const T = tatOf(u);
+  if (T) {
+    evBuf(b, T.fx);
+    if (T.fear) b.fear = true;
+  }
+  if (u.sham) evBuf(b, { ld: TATQ.shame });
+});
+UNITTAGS.push(u => {
+  const T = tatOf(u),
+    L = [];
+  if (T) L.push(`„${u.tat.n}“ (${T.d})`);
+  if (u && u.sham) L.push(`Schande (${TATQ.shame} Mut)`);
+  return L.length ? ` <span class="tag gltag tattag">${L.join(' · ')}</span>` : '';
+});
+const tatRules = () =>
+  `<b>Taten:</b> Regimenter bekommen Namen für das, was sie in einer Schlacht tun: <b>Die Bluttäufer</b> vernichten in einem Sieg als Erste ein feindliches Regiment (+1 Angriff); <b>Die Letzten von …</b> halten stand und überleben, obwohl die Hälfte der anderen flieht (+2 Mut); <b>Die Schlächter von …</b> vernichten ${TATQ.slay} Regimenter in einer Schlacht (+1 Angriff, Furcht). Jedes Regiment trägt höchstens einen solchen Namen. Wer in einer verlorenen Schlacht flieht, trägt <b>Schande</b> (${TATQ.shame} Mut), bis er in einer Schlacht standhält und überlebt oder ein feindliches Regiment vernichtet.`;
+
+/* Autobattler · Übermut und Erschöpfung (Florens, 2.12., 23:02 – Vorschlag 8). Doc: claude/reaktionen.md
+   ÜBERMUT: Ab MARQ.cocky Siegen in Folge (S.evStreak, 33-events.js) wird das Heer übermütig: +1 Angriff, −1 Rüstung
+   (ab MARQ.cocky2 Siegen +2/−2) – es stürmt vor und vernachlässigt die Deckung. Eine Niederlage beendet ihn.
+   ERSCHÖPFUNG: Jede Schlacht ohne Rast zählt (S.mar). Ab MARQ.tired Schlachten: je weitere Schlacht −MARQ.hp % LP
+   (höchstens MARQ.cap), ab MARQ.tired2 dazu −1 Initiative. Rast: die Karte „Rast einlegen“ (kommt bevorzugt, wenn das
+   Heer müde ist), einige ruhige Ereignis-Wahlen (MARR) und eine Niederlage (das Heer sammelt sich, −MARQ.lossRest).
+   Neue ruhige Wahl: Eintrag in MARR ('karte:Wahl' → Schlachten Rast). */
+
+const MARQ = { cocky: 3, cocky2: 5, tired: 4, tired2: 6, hp: 6, cap: 30, lossRest: 2 };
+const MARR = {
+  'drill:Ruhen': 2,
+  'fest:Weiterfeiern': 2,
+  'gletscher:Ruhen lassen': 1,
+  'quelle:Trinken': 1,
+  'anselm:Verbände anlegen': 1,
+  'barde:Zuhören': 1
+};
+const marCocky = () => {
+    const s = (S && S.evStreak) || 0;
+    return s >= MARQ.cocky2 ? 2 : s >= MARQ.cocky ? 1 : 0;
+  },
+  marTired = () => Math.max(0, ((S && S.mar) || 0) - MARQ.tired + 1),
+  /* Wirkung der Erschöpfung: { hpP, ini } */
+  marFx = () => {
+    const k = marTired();
+    return k ? { hpP: -Math.min(MARQ.cap, MARQ.hp * k), ini: (S.mar || 0) >= MARQ.tired2 ? -1 : 0 } : null;
+  },
+  marRest = (n, why) => {
+    const m0 = S.mar || 0;
+    S.mar = Math.max(0, m0 - n);
+    if (S.mar !== m0) ewLog('heer', `Rast${why ? ` (${why})` : ''}: Erschöpfung ${m0} → ${S.mar}`);
+  },
+  /* kurz für Kopfzeile und Liste */
+  marTxt = () => {
+    const c = marCocky(),
+      F = marFx(),
+      L = [];
+    if (c) L.push(`Übermut: +${c} Angriff, −${c} Rüstung`);
+    if (F) L.push(`Erschöpft (${S.mar} Schlachten ohne Rast): ${F.hpP} % LP${F.ini ? ', −1 Initiative' : ''}`);
+    return L.join(' · ');
+  };
+hookOn('battle', r => {
+  if (!S || S.mp || !S.fac || !r || S.marR === S.round) return;
+  S.marR = S.round;
+  const c0 = marCocky();
+  S.mar = (S.mar || 0) + 1;
+  if (r.out !== 'win') {
+    S.mar = Math.max(0, S.mar - MARQ.lossRest);
+    if (S.marC) S.marNews = 'Die Niederlage hat den Übermut gedämpft.';
+  }
+  S.marC = c0;
+});
+hookOn('round', () => {
+  if (!S || S.mp || !S.fac || S.round < 2) return;
+  const c = marCocky(),
+    T = [];
+  if (S.marNews) T.push(S.marNews);
+  S.marNews = '';
+  if (c && c > (S.marC0 || 0)) {
+    T.push(`<b>Übermut:</b> ${S.evStreak} Siege in Folge – das Heer stürmt vor (+${c} Angriff, −${c} Rüstung).`);
+    if (typeof chronAdd === 'function') chronAdd('marsch', `Nach ${S.evStreak} Siegen in Folge packte das Heer der Übermut.`);
+  }
+  S.marC0 = c;
+  if (marTired() && (S.mar || 0) === MARQ.tired) T.push(`<b>Erschöpfung:</b> ${S.mar} Schlachten ohne Rast – das Heer wird müde (${marFx().hpP} % LP). Gönnt ihm eine Rast.`);
+  if (T.length) S.msg = (S.msg || '') + ' ' + T.join(' ');
+});
+hookOn('newRun', () => {
+  S.mar = 0;
+  S.marC = S.marC0 = 0;
+  S.marNews = '';
+});
+hookOn('evtPick', P => {
+  const n = MARR[`${P.id}:${P.n}`];
+  if (n) marRest(n, 'ruhige Tage');
+});
+EVB.push((u, b, side) => {
+  if (!S || S.mp || side !== 0 || !S.units || !S.units.includes(u) || U[u.t].king) return;
+  const c = marCocky(),
+    F = marFx();
+  if (c) evBuf(b, { atk: c, arm: -c });
+  if (F) evBuf(b, F);
+});
+/* müde: die Rast-Karte kommt bevorzugt */
+EVWF.push((id, T, X, w) => (id === 'rast' && marTired() ? w * 3 : undefined));
+Object.assign(EVT, {
+  rast: {
+    n: 'Rast einlegen?',
+    when: 'any',
+    need: () => (S.mar || 0) >= MARQ.tired - 1,
+    why: () => `${S.mar} Schlachten ohne Rast`,
+    t: () => `Seit ${S.mar} Schlachten ist das Heer auf dem Marsch. Die Männer schlafen im Stehen, die Pferde lahmen.`,
+    o: [
+      { n: 'Drei Tage Rast', d: () => `Erschöpfung weg. Der Feind nutzt die Zeit: ${ewD.terr('fort', 'foe')}.`, go: () => (marRest(99, 'drei Tage'), ew.terr('fort', 'foe'), 'Das Heer schläft. Der Feind gräbt sich ein.') },
+      { n: 'Gewaltmarsch', d: () => `Ihr überrascht den Feind: ${ewD.big(evRegs(), 'ini', 3, 'Alle Regimenter')} – aber die Erschöpfung bleibt und wächst.`, go: () => (ew.big(evRegs(), 'ini', 3), 'Weiter, weiter! Der Feind erwartet euch noch nicht.') },
+      { n: 'Eine Nacht Ruhe', d: () => 'Erschöpfung −2.', go: () => (marRest(2, 'eine Nacht'), 'Eine Nacht am Feuer.') }
+    ]
+  }
+});
+/* Kopfzeile: „ · Übermut“ / „ · Erschöpft“ (roundTxt in 30-state.js ruft marTag) */
+function marTag() {
+  return S && !S.mp && S.fac ? (marCocky() ? ' · Übermut' : '') + (marTired() ? ' · Erschöpft' : '') : '';
+}
+const marRules = () =>
+  `<b>Übermut:</b> Ab ${MARQ.cocky} Siegen in Folge stürmt dein Heer übermütig vor: +1 Angriff, −1 Rüstung (ab ${MARQ.cocky2} Siegen +2/−2). Eine Niederlage beendet ihn. <b>Erschöpfung:</b> Jede Schlacht ohne Rast zählt; ab der ${MARQ.tired}. Schlacht verlieren deine Regimenter je weitere Schlacht ${MARQ.hp} % LP (höchstens ${MARQ.cap} %), ab der ${MARQ.tired2}. dazu 1 Initiative. Rast bringen die Karte „Rast einlegen?“, ruhige Ereignis-Wahlen (Ruhen, Feiern, Zuhören …) und Niederlagen (das Heer sammelt sich). In der Kopfzeile steht „Übermut“ oder „Erschöpft“.`;
+
+/* Autobattler · Das Lager spiegelt deinen Draft (Florens, 2.12., 23:02 – Vorschlag 6). Doc: claude/reaktionen.md
+   Wie du draftest und baust, bestimmt, welche Ereignisse kommen:
+   - Profil (spProf): Anteil der Rollengruppen im Heer (Fußvolk, Fernkampf, Reiterei, Besonderes) und die im Draft
+     genommenen Steine (S.col: Elemente, Pulver, Pferde, Arkanes …).
+   - Karten mit einem Bezug (SPAFF) kommen öfter, je stärker das Profil passt (bis SPQ.max-fach).
+   - Vier eigene Karten: das Element, auf das du baust, ein Manöver für Fußvolk-Heere, ein Turnier für Reiter-Heere
+     und ein Händler, der genau das führt, was du sammelst.
+   Neue Karte mit Bezug: Eintrag in SPAFF (Karte → Gruppe, Element oder Rohstoff). */
+
+const SPQ = { max: 3, roleFrom: 0.25, colPer: 3 };
+/* Rolle (18-roles) → Gruppe */
+const SPG = { linie: 'fuss', schwer: 'fuss', speere: 'fuss', karree: 'fuss', horde: 'fuss', schuetzen: 'fern', plaenkler: 'fern', artillerie: 'fern', reiter: 'reiter', leicht: 'reiter', flieger: 'reiter', monster: 'spezial', magier: 'spezial' };
+const SPGN = { fuss: 'Fußvolk', fern: 'Fernkampf', reiter: 'Reiterei', spezial: 'Ungeheuer und Magier' };
+/* „von eurer Reiterei“ (Dativ) und „auf eure Reiterei“ (Akkusativ) – für Rede und Chronik */
+const SPGD = { fuss: 'eurem Fußvolk', fern: 'euren Schützen', reiter: 'eurer Reiterei', spezial: 'euren Ungeheuern und Magiern' },
+  SPGA = { fuss: 'euer Fußvolk', fern: 'eure Schützen', reiter: 'eure Reiterei', spezial: 'eure Ungeheuer und Magier' };
+/* Karte → Bezug: Gruppe (fuss/fern/reiter/spezial), Element-Stein (F, I, B, R, D) oder Rohstoff (p, o, a, k, c …) */
+const SPAFF = {
+  pferde: 'reiter',
+  wildpferde: 'reiter',
+  flieger: 'reiter',
+  leichte: 'reiter',
+  schuetzenfest: 'fern',
+  turm: 'fern',
+  pulver: 'p',
+  pulverfass: 'p',
+  drill: 'fuss',
+  horde: 'fuss',
+  bestien: 'spezial',
+  zauberstreit: 'spezial',
+  resonanz: 'a',
+  kristall: 'k',
+  schnitzer: 'c',
+  funke: 'F',
+  glut: 'F',
+  quelle: 'I',
+  wind: 'B',
+  erdbeben: 'R',
+  schatten: 'D',
+  spElem: 'el',
+  spManoever: 'fuss',
+  spTurnier: 'reiter'
+};
+/* Profil des Heeres: Gruppen-Anteile und Draft-Zählung */
+function spProf() {
+  const regs = evRegs(),
+    g = {};
+  regs.forEach(u => {
+    const k = SPG[roleKey(u.t)];
+    if (k) g[k] = (g[k] || 0) + 1;
+  });
+  const n = Math.max(1, regs.length),
+    col = (S && S.col) || {},
+    el = ESK.map(k => [k, col[k] || 0]).sort((a, b) => b[1] - a[1])[0];
   return {
-    k,
-    hpP: Math.min(AIX.cap, AIX.hp * k),
-    atk: AIX.atkEvery ? Math.floor(k / AIX.atkEvery) * AIX.atk : 0,
-    ld: k >= 5 ? 1 : 0
+    share: k => (g[k] || 0) / n,
+    top: Object.keys(g).sort((a, b) => g[b] - g[a])[0] || '',
+    col: k => col[k] || 0,
+    el: el && el[1] > 0 ? el[0] : '',
+    elN: el ? el[1] : 0,
+    raw: RK.filter(k => col[k]).sort((a, b) => col[b] - col[a])[0] || ''
   };
 }
-/* Stufe des Drucks für die Anzeige (z. B. „Die Feinde werden stärker: +24 % LP“) */
-/* kurz für die Kopfzeile: „ · Feinde +24 %“ */
-const pressTag = () => {
-  const P = aiPressNow();
-  return P && P.hpP ? ` · Feinde +${P.hpP} %` : '';
-};
-const pressTxt = P => (P ? `+${P.hpP} % LP${P.atk ? `, +${P.atk} Angriff` : ''}${P.ld ? ', +1 Mut' : ''}` : '');
-/* aiBuild markiert das aufgestellte Heer (aiBuild läuft nur nach einem Draft, bekommt r = rEq(Runde));
-   der Bonus richtet sich in der Schlacht nach der aktuellen Schlacht S.round und wirkt über EVB (33-events.js) */
-function aiPressMark(ai) {
-  for (const u of ai.army || []) if (!isK(u)) u.kip = 1;
+/* Faktor einer Karte nach Profil */
+function spMul(tag, P = spProf()) {
+  if (!tag) return 1;
+  if (SPGN[tag]) return 1 + Math.min(SPQ.max - 1, Math.max(0, P.share(tag) - SPQ.roleFrom) * 4);
+  const n = tag === 'el' ? P.elN : P.col(tag);
+  return 1 + Math.min(SPQ.max - 1, n / SPQ.colPer);
 }
-const aiPressNow = () => (endless() ? aiPress(S.round) : null);
-EVB.push((u, b) => {
-  if (!u.kip) return;
-  const P = aiPressNow();
-  if (P && (P.hpP || P.atk || P.ld)) evBuf(b, { hpP: P.hpP, atk: P.atk, ld: P.ld });
+EVWF.push((id, T, X, w) => (SPAFF[id] ? w * spMul(SPAFF[id]) : undefined));
+
+/* Element-Karte: Text und Wirkung je Grundstein */
+const SPEL = {
+  F: { n: 'Feuer', t: 'Nachts glühen die Feuer-Steine so hell, dass die Wachen blinzeln. Die Männer sagen, der Boden unter dem Lager sei warm.', fx: { d: () => `${ewD.wnd(evFoe(), 15, 'Alle Regimenter des Gegners')} – Brandpfeile ins feindliche Lager`, go: () => ew.wnd(evFoe(), 15) } },
+  I: { n: 'Wasser', t: 'Wo die Wasser-Steine liegen, sprudeln Quellen aus dem Boden. Die Wolken ziehen tief.', fx: { d: () => ewD.wx('regen'), go: () => ew.wx('regen') } },
+  B: { n: 'Luft', t: 'Um die Luft-Steine pfeift der Wind, Zeltplanen knattern. Der Himmel wird unruhig.', fx: { d: () => ewD.wx('sturm'), go: () => ew.wx('sturm') } },
+  R: { n: 'Erde', t: 'Die Erd-Steine ziehen den Boden an. Über Nacht hebt sich vor dem Lager ein Hügel.', fx: { d: () => ewD.terr('hill', 'me'), go: () => ew.terr('hill', 'me') } },
+  D: { n: 'Dunkelheit', t: 'Die Dunkelheits-Steine schlucken das Licht der Fackeln. Am Morgen will es nicht hell werden.', fx: { d: () => ewD.wx('nebel'), go: () => ew.wx('nebel') } }
+};
+Object.assign(EVT, {
+  spElem: {
+    n: 'Das Element ruft',
+    when: 'any',
+    need: () => spProf().elN >= SPQ.colPer,
+    prep: E => (E.k = spProf().el || ESK[rnd(ESK.length)]),
+    why: () => (spProf().el ? `Im Draft: ${spProf().elN} × ${RES[spProf().el].n}` : ''),
+    t: E => SPEL[E.k].t,
+    o: [
+      { n: 'Die Kraft lenken', d: E => SPEL[E.k].fx.d(), go: E => (SPEL[E.k].fx.go(), `Das ${SPEL[E.k].n} gehorcht.`) },
+      { n: 'Die Steine nähren', d: E => `Dein bester ${RES[E.k].n}-Stein wird um eine Güte besser.`, ok: E => evStone(E.k).length > 0, go: E => `Gestärkt: ${evRaise(E.k)}.` }
+    ]
+  },
+  spManoever: {
+    n: 'Manöver',
+    when: 'any',
+    need: () => spProf().share('fuss') >= 0.5,
+    why: () => `${Math.round(spProf().share('fuss') * 100)} % Fußvolk`,
+    t: () => 'Ein Heer aus Fußvolk lebt von seiner Ordnung. Die Hauptleute wollen üben – aber was?',
+    o: [
+      { n: 'Schildwall', d: () => ewD.big(evRegs().filter(u => SPG[roleKey(u.t)] === 'fuss'), 'arm', 2, 'Alles Fußvolk'), go: () => (ew.big(evRegs().filter(u => SPG[roleKey(u.t)] === 'fuss'), 'arm', 2), 'Schild an Schild.') },
+      { n: 'Schanzen ausheben', d: () => ewD.terr('fort', 'me'), go: () => (ew.terr('fort', 'me'), 'Die Spaten fliegen.') },
+      { n: 'Sturmlauf', d: () => ewD.big(evRegs().filter(u => SPG[roleKey(u.t)] === 'fuss'), 'ini', 3, 'Alles Fußvolk'), go: () => (ew.big(evRegs().filter(u => SPG[roleKey(u.t)] === 'fuss'), 'ini', 3), 'Im Laufschritt!') }
+    ]
+  },
+  spTurnier: {
+    n: 'Das Turnier',
+    when: 'any',
+    need: () => spProf().share('reiter') >= 0.35,
+    why: () => `${Math.round(spProf().share('reiter') * 100)} % Reiterei`,
+    t: () => 'Die Reiter langweilen sich. Sie wollen Lanzen brechen – gegeneinander, wenn es sein muss.',
+    o: [
+      { n: 'Turnier abhalten', d: () => `${ewD.big(evRegs().filter(u => SPG[roleKey(u.t)] === 'reiter'), 'atk', 3, 'Alle Reiter')}; aber ${ewD.wnd(ewLow(evRegs().filter(u => SPG[roleKey(u.t)] === 'reiter'), 1), 25)}.`, go: () => {
+        const R = evRegs().filter(u => SPG[roleKey(u.t)] === 'reiter');
+        ew.big(R, 'atk', 3);
+        ew.wnd(ewLow(R, 1), 25);
+        return 'Splitter fliegen, die Sieger feiern.';
+      } },
+      { n: 'Pferde tauschen', d: () => '2 Pferde der Güte 2.', go: () => `Gute Tiere: ${evGain(2, 'o', 2)}.` }
+    ]
+  },
+  spHaendler: {
+    n: 'Ein Händler, der euch kennt',
+    when: 'any',
+    need: () => !!spProf().raw && spProf().col(spProf().raw) >= 4 && evRawN() >= 2,
+    prep: E => {
+      const P = spProf();
+      E.k = P.raw || RK[rnd(RK.length)];
+      E.e = P.el || ESK[rnd(ESK.length)];
+    },
+    why: () => (spProf().raw ? `Im Draft: viel ${RES[spProf().raw].n}` : ''),
+    t: E => `„Ich habe gehört, ihr sammelt ${RES[E.k].n}“, sagt der Händler und schlägt die Plane zurück. Er hat genau das dabei – und mehr.`,
+    o: [
+      { n: `Kaufen`, d: E => `2 andere Rohstoffe gegen 2 ${RES[E.k].n} der Güte 3.`, ok: E => S.stash.filter(s => s.type === 'st' && RES[s.k] && !RES[s.k].el && s.k !== E.k).length >= 2, go: E => {
+        for (let i = 0; i < 2; i++) {
+          const j = S.stash.findIndex(s => s.type === 'st' && RES[s.k] && !RES[s.k].el && s.k !== E.k);
+          if (j >= 0) S.stash.splice(j, 1);
+        }
+        ewLog('lager', '− 2 Rohstoffe');
+        return `Gekauft: ${evGain(2, E.k, 3)}.`;
+      } },
+      { n: 'Nach Steinen fragen', d: E => `3 Rohstoffe gegen einen ${RES[E.e].n}-Stein.`, ok: () => evRawN() >= 3, go: E => (evPayAny(3), `Unter dem Tresen: ${evGain(1, E.e)}.`) },
+      { n: 'Weiterziehen', d: () => 'Nichts geschieht.', go: () => 'Er zuckt mit den Schultern.' }
+    ]
+  }
 });
+const spRules = () =>
+  `<b>Das Lager spiegelt deinen Draft:</b> Welche Ereignisse kommen, hängt davon ab, wie du draftest und baust. Ein Heer mit viel Reiterei erlebt öfter Pferde-Ereignisse und Turniere, ein Fußvolk-Heer Manöver, wer viele Feuer-Steine nimmt, erlebt das Feuer (bis ${SPQ.max}-mal so oft). Ein Händler bietet genau das an, was du sammelst.`;
+
+/* Autobattler · Die KI kontert deinen Stil (Florens, 2.12., 23:02 – Vorschlag 5). Doc: claude/reaktionen.md
+   Ab Schlacht KONQ.from schauen die KI-Heere auf dein Heer: Ist eine Rollengruppe (33-ev-spiegel.js: Fußvolk,
+   Fernkampf, Reiterei, Besonderes) mindestens KONQ.share deines Heeres, gilt sie als dein Stil (S.kon).
+   1. Bauen: Alle KI-Heere verschieben ihre Mischung (AIMIX in 32-ai.js über roleNeed) zur Antwort (KONM):
+      gegen Reiterei mehr Linie (Speere), gegen Fernkampf mehr Reiterei und Flieger, gegen Fußvolk mehr Fernkampf
+      und Besonderes, gegen Ungeheuer und Magier mehr Fernkampf.
+   2. Schlacht: Der nächste Gegner bereitet sich mit KONQ.p vor (KONP): Palisaden gegen Reiterei, Nebel gegen
+      Schützen, ein Hügel gegen Fußvolk, Sumpf vor deiner Front gegen Ungeheuer. Die Rundenmeldung nennt es.
+   3. Rede: Der General sagt, was er gehört hat (33-foe-echo.js liest S.kon).
+   Abwechslung im eigenen Heer lohnt sich also. Abschalten: KONQ.on = 0 (Messungen). */
+
+const KONQ = { on: 1, from: 4, share: 0.4, shift: 0.15, p: 0.5 };
+/* Antwort der KI auf deinen Stil: Verschiebung der Mischung (Gruppen in 32-ai.js: linie, fern, reiter, spezial) */
+const KONM = {
+  reiter: { linie: 1, fern: 0, reiter: -0.5, spezial: -0.5 },
+  fern: { reiter: 1, linie: -0.5, fern: -0.5, spezial: 0 },
+  fuss: { fern: 0.7, spezial: 0.3, linie: -0.5, reiter: -0.5 },
+  spezial: { fern: 0.7, linie: 0.3, reiter: -0.5, spezial: -0.5 }
+};
+/* Vorbereitung des nächsten Gegners auf dem Feld */
+const KONP = {
+  reiter: { d: 'Palisaden vor seiner Front – gegen deine Reiterei', go: () => EW.terr.go('fort', 'foe') },
+  fern: { d: 'Nebel – gegen deine Schützen', go: () => EW.wx.go('nebel') },
+  fuss: { d: 'ein Hügel vor seiner Front – gegen dein Fußvolk', go: () => EW.terr.go('hill', 'foe') },
+  spezial: { d: 'Sumpf vor deiner Front – gegen deine Ungeheuer', go: () => EW.terr.go('swamp', 'me') }
+};
+/* Stil des Spielers: Gruppe mit dem größten Anteil, wenn ≥ KONQ.share */
+function konStyle() {
+  if (!KONQ.on || !S || S.mp || !S.fac || (S.round || 0) < KONQ.from) return '';
+  const P = spProf(),
+    g = ['reiter', 'fern', 'fuss', 'spezial'].sort((a, b) => P.share(b) - P.share(a))[0];
+  return P.share(g) >= KONQ.share ? g : '';
+}
+/* 1. Bauen: roleNeed umhüllen – fehlt eine Gruppe, die deinen Stil kontert, ist der Bedarf größer */
+{
+  const rn0 = roleNeed;
+  roleNeed = function (fac, us, c) {
+    const need = rn0(fac, us, c),
+      M = S && S.kon && KONM[S.kon];
+    if (M) for (const g in M) if (g in need) need[g] += M[g] * KONQ.shift;
+    return need;
+  };
+}
+/* 2. Runde: Stil bestimmen; der nächste Gegner bereitet sich vor */
+hookOn('round', () => {
+  if (!S || S.mp || !S.fac) return;
+  const k0 = S.kon;
+  S.kon = konStyle();
+  S.konP = '';
+  if (!S.kon || !S.opp || !S.opp.fac || Math.random() >= KONQ.p) return;
+  KONP[S.kon].go();
+  S.konP = KONP[S.kon].d;
+  S.msg = (S.msg || '') + ` <b>Der Feind hat von deinem Heer gehört:</b> ${S.konP}.`;
+  if (S.kon !== k0 && typeof chronAdd === 'function') chronAdd('konter', `Die Feinde stellten sich auf ${SPGA[S.kon]} ein.`);
+});
+hookOn('newRun', () => {
+  S.kon = '';
+  S.konP = '';
+});
+const konRules = () =>
+  `<b>Die Feinde lernen:</b> Ab Schlacht ${KONQ.from} achten die KI-Heere auf dein Heer. Besteht es zu ${Math.round(KONQ.share * 100)} % oder mehr aus einer Gruppe, bauen sie dagegen – gegen Reiterei mehr Speere und Linie, gegen Schützen mehr Reiter und Flieger, gegen Fußvolk mehr Fernkampf und Besonderes, gegen Ungeheuer mehr Schützen. Der nächste Gegner bereitet sich manchmal auch auf dem Feld vor (Palisaden gegen Reiterei, Nebel gegen Schützen, ein Hügel gegen Fußvolk, Sumpf gegen Ungeheuer) – die Rundenmeldung und seine Rede sagen es. Abwechslung im Heer lohnt sich.`;
+
+/* Autobattler · Die Generäle reagieren auf dich (Florens, 2.12., 23:02 – Vorschlag 2). Doc: claude/reaktionen.md
+   Die Rede des feindlichen Generals (33-foe-rede.js) bekommt bis zu ECHQ.max Sätze, die auf dein Spiel antworten
+   (Reihenfolge = Vorrang, ECHO):
+   - konter: er hat sich auf deinen Stil eingestellt (33-ai-konter.js),
+   - last: wie deine letzte Schlacht gegen einen ANDEREN General ausging – vernichtend, gewonnen, verloren,
+   - fell: wie viele Generäle du schon geschlagen hast (mit Namen),
+   - ruf: dein Ruf (33-ruf.js), mood: Übermut oder Erschöpfung (33-marsch.js), tat: Taten und Schande (33-taten.js).
+   Neuer Satz: Eintrag in ECHO (ai → Text oder ''). */
+
+const ECHQ = { max: 2, crush: 0.15, fell: 3 };
+const ECHK = {
+  reiter: 'Meine Speere warten auf eure Pferde.',
+  fern: 'Im Nebel treffen eure Schützen nicht einmal den Himmel.',
+  fuss: 'Von meinem Hügel aus sehe ich jeden eurer Schritte.',
+  spezial: 'Im Sumpf versinken auch Ungeheuer.'
+};
+const echFirst = gn => String(gn || '').split(' ')[0];
+const ECHO = [
+  ai => (S.kon ? `Ich habe von ${SPGD[S.kon]} gehört. ${S.konP ? ECHK[S.kon] : 'Ich habe mich vorbereitet.'}` : ''),
+  ai => {
+    const L = S.echLast;
+    if (!L || L.ai === ai.n || !L.gn) return '';
+    if (L.out === 'win' && L.crush) return `Ihr habt ${L.gn} gebrochen, hört man – keiner seiner Männer kam zurück. Ich bin nicht ${echFirst(L.gn)}.`;
+    if (L.out === 'win') return `${L.gn} war ein Narr, sich von euch schlagen zu lassen. Ich bin keiner.`;
+    return `Man erzählt, ${L.gn} hat euch gejagt wie Hasen. Ich bringe zu Ende, was er begonnen hat.`;
+  },
+  ai => {
+    const F = (S.echFell || []).filter(n => n !== ai.gn);
+    return F.length >= ECHQ.fell ? `${F.length} Generäle habt ihr geschlagen – ${F.slice(-3).join(', ')}${F.length > 3 ? ' und andere' : ''}. Ich werde nicht der nächste sein.` : '';
+  },
+  ai => {
+    const L = typeof rufLv === 'function' ? rufLv() : 0;
+    if (L <= -2) return 'Man nennt euch Schlächter. In meinem Lager zittern die Jungen. Ich zittere nicht.';
+    if (L === -1) return 'Ihr verschont niemanden, sagt man. Gut – dann erwartet auch keine Gnade.';
+    if (L >= 2) return 'Das ganze Land singt von eurer Ehre. Ehre ist ein schönes Grabgeschenk.';
+    if (L === 1) return 'Man sagt, ihr seid ehrenhaft. Ehre ist eine Schwäche.';
+    return '';
+  },
+  ai => {
+    if (typeof marCocky === 'function' && marCocky()) return `${S.evStreak} Siege in Folge? Hochmut kommt vor dem Fall.`;
+    if (typeof marTired === 'function' && marTired()) return 'Eure Männer schlafen im Stehen. Ich sehe es von hier.';
+    return '';
+  },
+  ai => {
+    const sh = S.units.find(u => u.sham),
+      tu = S.units.find(u => u.tat);
+    if (sh) return `Eure ${U[sh.t].n} sind gelaufen, hört man. Sie werden wieder laufen.`;
+    if (tu) return `Und eure „${tu.tat.n}“? Nach heute braucht ihr einen neuen Namen für sie.`;
+    return '';
+  }
+];
+/* Rede umhüllen: Sätze vor der Schlusszeile („n Regimenter warten …“) einfügen */
+{
+  const fs0 = foeSpeech;
+  foeSpeech = function (ai) {
+    const R = fs0(ai);
+    if (!S || S.mp) return R;
+    const add = [];
+    for (const f of ECHO) {
+      if (add.length >= ECHQ.max) break;
+      let t = '';
+      try {
+        t = f(ai) || '';
+      } catch (e) {
+        t = '';
+      }
+      if (t) add.push(t);
+    }
+    if (add.length) R.P.splice(Math.max(1, R.P.length - 1), 0, ...add);
+    return R;
+  };
+}
+/* Runde: General des nächsten Gegners merken (33-foe-rede.js setzt ihn nach der Schlacht manchmal zurück) */
+hookOn('round', () => {
+  if (!S || S.mp || !S.fac || !S.opp || !S.opp.fac) return;
+  S.echCur = { ai: S.opp.n, gn: S.opp.gn || '' };
+  /* Rede neu: Stil, Ruf und Folgen dieser Runde stehen erst jetzt fest (Module laden nach 33-foe-rede.js) */
+  if (S.foeTalk) S.foeTalk = foeSpeech(S.opp);
+});
+/* Schlacht: Ausgang gegen diesen General merken */
+hookOn('battle', r => {
+  if (!S || S.mp || !S.fac || !r || !S.echCur || S.echR === S.round) return;
+  S.echR = S.round;
+  const foe = (r.rep || []).filter(o => o.side === 1 && !o.sg),
+    n0 = foe.reduce((a, o) => a + (o.n0 || 0), 0),
+    n = foe.reduce((a, o) => a + (o.n || 0), 0),
+    crush = r.out === 'win' && n0 > 0 && n / n0 <= ECHQ.crush;
+  S.echLast = { ...S.echCur, out: r.out, crush };
+  if (r.out === 'win' && S.echCur.gn && !(S.echFell || []).includes(S.echCur.gn)) S.echFell = [...(S.echFell || []), S.echCur.gn];
+  if (typeof chronAdd === 'function' && S.echCur.gn)
+    chronAdd('schlacht', r.out === 'win' ? `${crush ? 'Vernichtender Sieg' : 'Sieg'} über ${S.echCur.gn} (${S.echCur.ai}) in ${(S.map && S.map.n) || 'der Schlacht'}.` : `Niederlage gegen ${S.echCur.gn} (${S.echCur.ai}) in ${(S.map && S.map.n) || 'der Schlacht'}.`, { out: r.out, crush });
+});
+hookOn('newRun', () => {
+  S.echLast = null;
+  S.echFell = [];
+  S.echCur = null;
+});
+
+/* Autobattler · Chronik des Feldzugs (Florens, 2.12., 23:02 – Vorschlag 7). Doc: claude/reaktionen.md
+   Das Spiel schreibt mit, was dein Heer erlebt (S.chron = [{ r: Schlacht, k: Art, t: Text, x: Zusatz }]):
+   Schlachten (mit General und Ort, 33-foe-echo.js), Taten und Schande (33-taten.js), Ruhm und Erzfeind (33-glory.js),
+   Helden, die sich anschließen, Ruf (33-ruf.js), späte Folgen (33-folgen.js), Übermut (33-marsch.js), Konter
+   (33-ai-konter.js) und Ereignis-Wahlen, die etwas nach sich ziehen.
+   Am Ende des Feldzugs steht die Chronik als Erzählung unter dem Ergebnis, mit einem Titel für dein Heer
+   („Die Schlächter vom Glasmeer“, chronTitle). Der Titel geht mit in die Bestenliste (Feld ti, server.js).
+   Neue Quelle: chronAdd(Art, Text) aufrufen. */
+
+const CHRQ = { keep: 60, show: 40 };
+/* Art → Zeichen in der Liste */
+const CHRK = { schlacht: '⚔', tat: '★', ruhm: '★', nem: '☠', held: '✦', ruf: '⚖', folge: '↻', marsch: '⚑', konter: '◎', evt: '•', ort: '◆' };
+function chronAdd(k, t, x) {
+  if (!S || S.mp || !S.fac || !t) return;
+  const L = (S.chron = S.chron || []);
+  if (L.length && L[L.length - 1].t === t) return;
+  L.push({ r: S.round || 0, k, t: String(t).replace(/<[^>]+>/g, ''), map: (S.map && S.map.n) || '', ...(x ? { x } : {}) });
+  if (L.length > CHRQ.keep) L.splice(0, L.length - CHRQ.keep);
+}
+/* Ereignis-Wahlen mit Folgen (Ruf, späte Folge, Gefährte) */
+hookOn('evtPick', P => {
+  const key = `${P.id}:${P.n}`,
+    T = EVT[P.id];
+  if (!T) return;
+  if (P.id.startsWith('fol_') || (typeof RUFS !== 'undefined' && RUFS[key]) || (typeof FOLS !== 'undefined' && FOLS[key]) || P.id.startsWith('gef'))
+    chronAdd(P.id.startsWith('fol_') ? 'folge' : 'evt', `${T.n}: ${P.n}.`);
+});
+/* nach der Schlacht: Ruhm, Erzfeind, besonderer Ort (33-glory.js lädt vorher und hat seine Meldungen schon gesetzt) */
+hookOn('battle', r => {
+  if (!S || S.mp || !S.fac || !r || S.chrR === S.round) return;
+  S.chrR = S.round;
+  if (S.glNemMsg) chronAdd('nem', S.glNemMsg);
+  (S.glNews || '')
+    .split('; ')
+    .filter(t => /heißen jetzt/.test(t))
+    .forEach(t => chronAdd('ruhm', t.replace(/\.$/, '') + '.'));
+  if (S.map && S.map.hsite) chronAdd('ort', `Das Heer kämpfte an einem besonderen Ort: ${S.map.n}.`);
+});
+/* Helden, die sich anschließen (Fenster S.heroNew) */
+hookOn('render', () => {
+  if (!S || S.mp || !S.fac || !S.heroNew || !S.heroNew.c) return;
+  const seen = (S.chrHero = S.chrHero || []);
+  if (seen.includes(S.heroNew.c)) return;
+  seen.push(S.heroNew.c);
+  chronAdd('held', `${typeof heroName === 'function' ? heroName(S.heroNew.c) : 'Ein Held'} schloss sich dem Heer an.`);
+});
+hookOn('newRun', () => {
+  S.chron = [];
+  S.chrHero = [];
+});
+
+/* Titel des Heeres: Beiname nach Ruf (sonst nach Stil) + Ort des größten Sieges */
+const CHRN = {
+  ruf: { '-2': 'Die Schlächter', '-1': 'Die Gnadenlosen', 1: 'Die Ehrenhaften', 2: 'Die Gerühmten' },
+  stil: { reiter: 'Die Sturmreiter', fern: 'Die Pfeilregen', fuss: 'Die Eisernen', spezial: 'Die Bestienmeister' }
+};
+function chronTitle() {
+  const L = (S && S.chron) || [],
+    lv = typeof rufLv === 'function' ? rufLv() : 0,
+    P = typeof spProf === 'function' ? spProf() : null,
+    noun = CHRN.ruf[lv] || (P && CHRN.stil[P.top]) || 'Die Wanderer',
+    wins = L.filter(e => e.k === 'schlacht' && e.x && e.x.out === 'win'),
+    sc = e => (S.scB && S.scB[e.r]) || 0,
+    best = wins.sort((a, b) => (b.x.crush ? 1 : 0) - (a.x.crush ? 1 : 0) || sc(b) - sc(a))[0];
+  if (best && best.map) return `${noun} von ${best.map}`;
+  const first = L.find(e => e.map);
+  return first ? `${noun}, gefallen bei ${first.map}` : noun;
+}
+/* Erzählung für das Ende des Feldzugs */
+function chronHTML() {
+  const L = ((S && S.chron) || []).slice(-CHRQ.show);
+  if (!L.length) return '';
+  let r0 = -1;
+  const rows = L.map(e => {
+    const h = e.r !== r0 ? `<li class="chr-r">Schlacht ${e.r}${e.map ? ` · ${e.map}` : ''}</li>` : '';
+    r0 = e.r;
+    return `${h}<li class="chr-${e.k}"><span class="chri">${CHRK[e.k] || '•'}</span> ${e.t}</li>`;
+  }).join('');
+  return `<details class="chron" open><summary>Chronik: <b>${chronTitle()}</b></summary><ol class="chrl">${rows}</ol></details>`;
+}
+const chronRules = () =>
+  `<b>Chronik:</b> Das Spiel schreibt mit, was dein Heer erlebt – Siege und Niederlagen gegen benannte Generäle, Taten und Schande, Helden, Ruf, späte Folgen. Am Ende des Feldzugs steht die Chronik unter dem Ergebnis, mit einem Titel für dein Heer (nach Ruf oder Stil und dem Ort deines größten Sieges). Der Titel steht auch in der Bestenliste.`;
 
 /* Autobattler · Mehrspieler-Kern: Spiellogik, die der Server mit derselben Engine ausführt.
    Alles hier braucht kein DOM. Der Server setzt vor jedem Aufruf S auf einen kleinen Zustand
@@ -41006,6 +41961,10 @@ function rulesHTML() {
     (typeof foeRules === 'function' ? sec('general', 'Der feindliche General', foeRules(ul)) : '') +
     (typeof bioRules === 'function' ? sec('landschaft', 'Landschaften auf dem Feldzug', bioRules(ul)) : '') +
     (typeof glRules === 'function' ? sec('ruhm', 'Ruhm, Narben und Erzfeind', glRules(ul)) : '') +
+    /* Das Spiel reagiert auf dich (claude/reaktionen.md) */
+    (typeof rufRules === 'function'
+      ? sec('reaktion', 'Das Spiel reagiert auf dich', ul([rufRules(), folRules(), tatRules(), konRules(), spRules(), marRules(), chronRules()]))
+      : '') +
     (typeof trRules === 'function' ? sec('schatz', 'Schatzkarte und Artefakt-Sätze', trRules(ul)) : '') +
     (typeof qRules === 'function' ? sec('auftraege', 'Heldenaufträge', qRules(ul)) : '') +
     sec(
@@ -41095,7 +42054,7 @@ const NAMEMAX = 20; /* wie ARMYMAX (30-state.js) */
 const runRes = () => {
   const t = (S && S.tab && S.tab['']) || { w: 0, l: 0 },
     lv = endless() ? lives() : 1;
-  return { w: t.w, d: 0, l: t.l, won: !!S.won, sc: Math.round(runScore() / lv), tot: runScore(), lv, n: (S.cfg && S.cfg.n) || 5, bs: bestBattle() };
+  return { w: t.w, d: 0, l: t.l, won: !!S.won, sc: Math.round(runScore() / lv), tot: runScore(), lv, n: (S.cfg && S.cfg.n) || 5, bs: bestBattle(), ...(typeof chronTitle === 'function' && !S.mp ? { ti: chronTitle() } : {}) };
 };
 /* Score einer Schlacht: Sieg, wie deutlich (Verluste, Schadenstausch), wie entschieden (Lager gefallen, Armee gebrochen,
    knapp), wie schnell, und gegen welche Übermacht. Absichtlich nicht ganz durchschaubar, aber nachvollziehbar gerechnet. */
@@ -41220,7 +42179,7 @@ function lbRows() {
           `Ø ${Math.round((sc * (x.lv || 3)) / (x.w + x.l || 1))} je Schlacht`,
           Number.isInteger(x.bs) && x.bs > 0 ? `beste ${x.bs}` : ''
         ].filter(Boolean);
-      return `<li class="lbr${i < 3 ? ' top' + (i + 1) : ''}${x.id === LB.mine ? ' me' : ''}"><span class="lbp">${i + 1}</span><span class="lbn"><b>${esc(x.name)}</b><small>${info.join(' · ')}</small><small>${kz.join(' · ')}</small></span><span class="lbs">${sc}</span></li>`;
+      return `<li class="lbr${i < 3 ? ' top' + (i + 1) : ''}${x.id === LB.mine ? ' me' : ''}"><span class="lbp">${i + 1}</span><span class="lbn"><b>${esc(x.name)}</b>${x.ti ? `<small class="lbti">„${esc(x.ti)}“</small>` : ''}<small>${info.join(' · ')}</small><small>${kz.join(' · ')}</small></span><span class="lbs">${sc}</span></li>`;
     })
     .join('')}</ol>`;
 }
@@ -41247,7 +42206,8 @@ const lbRule = () =>
 /* am Ende des Feldzugs: Ergebnis, Eintragen, Liste */
 function lbOver() {
   const r = runRes();
-  return `<h3 class="sbh">Bestenliste</h3><p>${esc(S.army || 'Dein Heer')} – Score: <b>${r.sc}</b> (${r.tot} in ${r.w + r.l} Schlachten${r.lv > 1 ? ` ÷ ${r.lv} Leben` : ', ein Leben'}; ${r.w} Siege, ${r.l} Niederlagen${r.won ? ', Feldzug gewonnen' : ''}).</p>`;
+  /* Chronik des Feldzugs (33-chronik.js) vor der Bestenliste */
+  return `${typeof chronHTML === 'function' ? chronHTML() : ''}<h3 class="sbh">Bestenliste</h3><p>${esc(S.army || 'Dein Heer')} – Score: <b>${r.sc}</b> (${r.tot} in ${r.w + r.l} Schlachten${r.lv > 1 ? ` ÷ ${r.lv} Leben` : ', ein Leben'}; ${r.w} Siege, ${r.l} Niederlagen${r.won ? ', Feldzug gewonnen' : ''}).</p>`;
 }
 /* Eingabefeld und Liste stehen außerhalb des neu gezeichneten Bereichs: Das Feld wird nie ersetzt,
    so bleibt die Handy-Tastatur offen, egal was gerade neu gezeichnet wird. */
