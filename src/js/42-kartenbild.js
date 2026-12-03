@@ -14,13 +14,14 @@
    - Das Standbild wird je Ausschnitt einmal gemalt (KB.key) und bei jedem Neuzeichnen des Fensters wiederverwendet.
    Neues Zeichen: Pinsel in KBD, Platz in kbScatter; neue Bewegung: Liste in KB.an, Zeichnen in kbFrame. */
 
-const KBQ = { res: 2 /* Bildpunkte je CSS-Pixel, mindestens (sonst Gerätepixel) */, maxW: 900, rows: 40, fps: 30, step: 0.24 /* Raster der Zeichen */ };
+const KBQ = { res: 2 /* Bildpunkte je CSS-Pixel, mindestens (sonst Gerätepixel) */, maxW: 1500, rows: 40, fps: 30, step: 0.24 /* Raster der Zeichen */ };
 const KB = { key: '', st: null, y: 0, done: false, an: null, raf: 0, last: 0, img: null, imgUrl: '' };
 /* Haken für andere Module (33-welt-*, 42-welt-bild.js): key – Teil des Bild-Schlüssels (ändert er sich, wird neu gemalt);
    tint(T) – Farben je Landschaft eintragen (T[k] = [r,g,b], Schleier und Grenze); ort(o) – Zustand eines Orts
    ({ s: 'pl' geplündert | 'bef' befreit | '', fl: Fahnenfarbe }); stat(L, P) – Zeichen ins Standbild (L-Einträge wie in
    kbScatter, P = Weltpunkt → Bildpunkt); anim(ctx, t) – bewegte Zeichen je Bild */
-const KBH = { key: [], tint: [], ort: [], stat: [], anim: [] };
+const KBH = { key: [], tint: [], ort: [], stat: [], anim: [], fog: [], skip: [] };
+/* fog(F) – verhüllte Landschaften eintragen (F[k] = 1, Nebel); skip(x, y) – Zeichen an diesem Weltpunkt weglassen */
 const kbOrt = o => KBH.ort.reduce((a, f) => a || f(o), null) || { s: '', fl: null };
 const kbOk = () => {
   if (KB.ok != null) return KB.ok;
@@ -406,6 +407,8 @@ function kbBegin(V, cur, W, H) {
   Object.assign(KB, { st, g, V, cur, W, H, u: W / V.w, y: 0, done: false, img: g.createImageData(W, H), an: { glitz: [], smoke: [], mills: [], flags: [], lava: [], boats: [], fire: null } });
   KB.tint = {};
   KBH.tint.forEach(f => f(KB.tint));
+  KB.fog = {};
+  KBH.fog.forEach(f => f(KB.fog));
 }
 /* Boden: KBQ.rows Zeilen (in 2er-Blöcken) je Aufruf */
 function kbGroundStep() {
@@ -429,9 +432,10 @@ function kbGroundStep() {
         const f = (fzHash(px, py) - 0.5) * 10;
         c = c.map(v => v + f);
         /* Reiche: Schleier in der Farbe des Herrn, Grenzlinie zum Nachbarn */
-        const T = KB.tint[B.k];
+        const T = KB.fog[B.k] ? null : KB.tint[B.k];
         if (T) c = c.map((v, j) => v * 0.86 + T[j] * 0.14);
-        if (B.m < 0.13 && B.k2 !== '~' && (T || KB.tint[B.k2])) {
+        if (KB.fog[B.k]) c = c.map((v, j) => v * 0.3 + [196, 200, 206][j] * 0.7);
+        else if (B.m < 0.13 && B.k2 !== '~' && (T || KB.tint[B.k2])) {
           const T2 = T || KB.tint[B.k2];
           c = c.map((v, j) => v * 0.35 + T2[j] * 0.45);
         }
@@ -643,6 +647,7 @@ function kbScatter() {
     const [y, t, ...rest] = it,
       x = rest.pop(),
       [px, py] = kbP(x, y);
+    if (KBH.skip.length && KBH.skip.some(f => f(x, y))) continue;
     if (t === 'burg') {
       const fl = KBD.burg(g, px, py, u);
       KB.an.flags.push([...fl, rest[0] || null]);
@@ -802,12 +807,12 @@ function kbLoop(now) {
     /* bis fertig: grobes Weltbild darunter, darüber die fertigen Zeilen */
     if (!KB.done) {
       if (FZIMG.url && KB.imgUrl !== FZIMG.url && typeof Image !== 'undefined') {
-        KB.img = new Image();
-        KB.img.src = KB.imgUrl = FZIMG.url;
+        KB.wimg = new Image();
+        KB.wimg.src = KB.imgUrl = FZIMG.url;
       }
-      if (KB.img && KB.img.complete) {
+      if (KB.wimg && KB.wimg.complete) {
         const p = WELT.px;
-        ctx.drawImage(KB.img, V.x * p, V.y * p, V.w * p, V.h * p, 0, 0, W, H);
+        ctx.drawImage(KB.wimg, V.x * p, V.y * p, V.w * p, V.h * p, 0, 0, W, H);
       }
       /* fertige Zeilen des Bodens */
       ctx.putImageData(KB.img, 0, 0, 0, 0, W, KB.y);

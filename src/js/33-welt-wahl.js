@@ -15,7 +15,8 @@
     WELTH.wahl.forEach(f => f(W));
     const N = W.news.slice(-WELTQ.news);
     W.news = [];
-    S.msg = `Schlacht ${S.round} geschlagen. Wähle das nächste Schlachtfeld – wer über das Land herrscht, ist dein Gegner.${N.length ? `<span class="wnews">${N.map(t => `<span>${t}</span>`).join('')}</span>` : ''}`;
+    const Fr = (W.front || []).length && typeof frontTxt === 'function' ? `<span class="wfrontz">Fronten: ${W.front.map(frontTxt).join(' · ')}</span>` : '';
+    S.msg = `Schlacht ${S.round} geschlagen. Wähle das nächste Schlachtfeld – wer über das Land herrscht, ist dein Gegner.${typeof gold === 'function' ? ` Gold: <b>${gold()}</b>.` : ''}${N.length || Fr ? `<span class="wnews">${N.map(t => `<span>${t}</span>`).join('')}${Fr}</span>` : ''}`;
   };
   const route0 = route;
   route = function (i) {

@@ -64,7 +64,7 @@ KBH.stat.push(L => {
   if (!W) return;
   for (const h of W.heere) {
     const [x, y] = ortPos(h.ort);
-    if (kbIn(x, y, 2)) L.push([y + 1, 'trupp', h.art, h.st, x + 1.4]);
+    if (kbIn(x, y, 2) && heerSicht(h)) L.push([y + 1, 'trupp', h.art, h.st, x + 1.4]);
   }
 });
 /* Karte: Heere antippbar, Ziel als Strich, bedrohte Dörfer pulsieren */
@@ -77,7 +77,7 @@ FZLAYER.push(({ V, s, f1, tr }) => {
       const [x, y] = ortPos(h.ort),
         z = heerDroht(h),
         zz = h.ziel >= 0 ? ortPos(h.ziel) : null;
-      if (!inV(x, y)) return '';
+      if (!inV(x, y) || !heerSicht(h)) return '';
       const tip = `${heerTxt(h)}${h.ziel >= 0 ? ` – Ziel: ${ortN(h.ziel)}` : ''}`,
         line = zz ? `<line x1="${f1(x + 1.2)}" y1="${f1(y + 0.6)}" x2="${f1(zz[0])}" y2="${f1(zz[1])}" class="wziel" vector-effect="non-scaling-stroke"/>` : '',
         puls = z >= 0 ? `<circle cx="${f1(zz[0])}" cy="${f1(zz[1])}" r="${f1(2.2 * s * 2)}" class="wdroht" vector-effect="non-scaling-stroke"><title>${ortN(z)} ist bedroht</title></circle>` : '';
@@ -92,6 +92,7 @@ FZLAYER.push(({ V, s, f1, tr }) => {
 FZREGSUB.push(k => {
   const W = S.welt,
     A = W && weltHerr(k);
+  if (W && !weltSicht(k)) return 'unerforscht';
   return A ? `${A.n} ${haltTxt(W.reich[k].halt)}` : W && W.reich[k] ? 'frei' : '';
 });
 /* Kreuz eines Feldes, das ein Heer der Karte hält: beim Heer statt am festen Ort des Schlachtfelds */
@@ -109,3 +110,51 @@ FZREGSUB.push(k => {
     return P;
   };
 }
+/* Nebel: verhüllte Reiche (33-welt-nebel.js) – grauer Boden, keine Zeichen, ziehende Schwaden, keine Ortsnamen */
+KBH.key.push(() => (S && S.welt && S.welt.seen ? Object.keys(S.welt.seen).join('') : ''));
+KBH.fog.push(F => {
+  const W = S && S.welt;
+  if (W && W.seen) for (const k of Object.keys(BIOM)) if (!W.seen[k]) F[k] = 1;
+});
+KBH.skip.push((x, y) => Object.keys(KB.fog || {}).length > 0 && !!KB.fog[fzBio(x, y)]);
+FZHIDE.push((x, y) => !!(S && S.welt && S.welt.seen) && nebelAt(x, y));
+/* Schwaden und Fronten: Punkte im Bild einmal je Standbild sammeln, dann bewegt zeichnen */
+KBH.stat.push(() => {
+  if (!KB.an || !KB.V || !KB.u) return;
+  const P = [],
+    F = { schnee: [], asche: [] },
+    W = S && S.welt,
+    fr = (W && W.front) || [];
+  for (let y = KB.V.y; y < KB.V.y + KB.V.h; y += 1.6)
+    for (let x = KB.V.x; x < KB.V.x + KB.V.w; x += 1.6) {
+      const k = fzBio(x, y),
+        p = kbP(x, y);
+      if (KB.fog && KB.fog[k]) P.push(p);
+      else if (fr.some(f => f.k === 'winter' && frontIn(f, k))) F.schnee.push(p);
+      else if (fr.some(f => f.k === 'ausbruch' && frontIn(f, k))) F.asche.push(p);
+    }
+  KB.an.nebel = P;
+  KB.an.front = F;
+});
+KBH.anim.push((ctx, t) => {
+  const u = KB.u,
+    an = KB.an;
+  /* Nebelschwaden */
+  for (let i = 0; i < (an.nebel || []).length; i += 3) {
+    const [x, y] = an.nebel[i],
+      dx = Math.sin(t * 0.15 + i) * u * 0.8;
+    ctx.globalAlpha = 0.18 + 0.08 * Math.sin(t * 0.4 + i * 1.7);
+    kbC(ctx, x + dx, y, u * 1.6, '#e4e8ec');
+  }
+  ctx.globalAlpha = 1;
+  /* Schnee- und Aschefall im Gebiet einer Front */
+  for (const [L, c, v] of [
+    [an.front ? an.front.schnee : [], '#ffffff', 0.5],
+    [an.front ? an.front.asche : [], '#3a3430', 0.3]
+  ])
+    for (let i = 0; i < L.length; i++) {
+      const [x, y] = L[i],
+        f = (t * v + fzHash(i, 3)) % 1;
+      kbR(ctx, x + Math.sin(t + i) * u * 0.3, y - u * 0.8 + f * u * 1.6, Math.max(1, u * 0.06), Math.max(1, u * 0.06), c);
+    }
+});

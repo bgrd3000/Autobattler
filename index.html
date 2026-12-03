@@ -9111,6 +9111,98 @@ body[data-bt='gear'] .tabsc {
 .wheer:hover path {
   filter: brightness(1.3);
 }
+.hwelt.hfreund {
+  border-color: #6fae6a;
+}
+.hwelt.hfeind {
+  border-color: #c8322a;
+  color: #ffc8c0;
+}
+.hwelt.hnebel {
+  border-color: #9aa4ae;
+  color: #c8d0d8;
+  font-style: italic;
+}
+.wfrontz {
+  display: block;
+  margin-top: 3px;
+  color: #ffd98a;
+}
+.wfront {
+  font-family: Georgia, serif;
+  font-weight: 700;
+  fill: #fff4d8;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #1e140a;
+  stroke-width: 0.5px;
+  pointer-events: auto;
+}
+/* Feldzugskarte: zu klein auf dem Handy (Florens, 3.12., 13:03) – schmaler Schirm: Karte über die ganze Breite, Liste
+   darunter (Striche laufen links in Bahnen hoch); Knopf ⤢ zeigt die Karte bildschirmgroß */
+.fzkarte .fzgr {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid #c9a24a;
+  border-radius: 6px;
+  background: #1e1810d9;
+  color: #ffe9a8;
+  font-size: 17px;
+  line-height: 28px;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .fzbox {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .fzright {
+    margin-left: 20px;
+  }
+  .fzunter .fzleg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+  .fzunter .fzleg br {
+    display: none;
+  }
+}
+.fzbox.gross .fzleft {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background: #0a0806f0;
+}
+.fzbox.gross .fzleft {
+  overflow: auto;
+  justify-content: flex-start;
+}
+/* so hoch wie der Schirm: auf dem Handy breiter als der Schirm – seitlich wischen */
+.fzbox.gross .fzkarte {
+  flex: none;
+  width: max(98vw, calc((100vh - 24px) * 0.7));
+  margin: auto;
+}
+.fzbox.gross .fzgr {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+}
+.fzbox.gross .fzunter,
+.fzbox.gross .fzlines {
+  display: none;
+}
 
 </style>
     <style>
@@ -21040,7 +21132,15 @@ hookOn('newRun', () => {
   S.bioCur = null;
 });
 const ROUTETAGS = [],
-  routeTag = i => ROUTETAGS.map(f => f(i) || '').join('');
+  /* ROUTEOVR: (i) → HTML oder null; das erste Ergebnis ersetzt alle Schilder des Felds (z. B. Nebel, 33-welt-nebel.js) */
+  ROUTEOVR = [],
+  routeTag = i => {
+    for (const f of ROUTEOVR) {
+      const h = f(i);
+      if (h != null) return h;
+    }
+    return ROUTETAGS.map(f => f(i) || '').join('');
+  };
 /* Landschaft in jeder Karte der Kartenwahl */
 ROUTETAGS.push(i => `<span class="sbio">${bioName(bioOf(i))}</span>`);
 /* Regeltext (43-rules) */
@@ -33331,9 +33431,11 @@ const WELTQ = {
   halt: 3 /* Halt eines Stammreichs */,
   duelX: 0.25 /* Sieg im KI-Duell bei vollem Halt: so oft greift das Volk ins Nachbarreich */,
   claim: 0.35 /* Volk ohne Reich gewinnt ein Duell: so oft nimmt es ein freies Reich */,
-  news: 4 /* Zeilen Weltgeschehen in der Kartenwahl */
+  news: 5 /* Zeilen Weltgeschehen in der Kartenwahl */
 };
 const WELTH = { init: [], takt: [], wahl: [] };
+/* weitere Angaben in der Kopfzeile (42-panels.js), z. B. Gold */
+const HEADX = [];
 const weltOn = () => !WELTQ.off && typeof S !== 'undefined' && !!S && !S.mp && !!S.fac && !!S.ai && S.ai.length > 0 && S.ai.every(a => a.fac);
 /* Zustand holen (beim ersten Mal anlegen); null ohne Welt */
 function weltGet() {
@@ -33396,7 +33498,7 @@ function ortPluendern(i, wer) {
   const W = S.welt;
   if (!W || i < 0) return;
   W.ort[i] = { s: 'pl', r: S.round };
-  weltNews(`🔥 ${ortN(i)} wurde geplündert – von ${wer}.`);
+  weltNews(`🔥 ${ortN(i)} wurde geplündert (${wer}).`);
 }
 /* befreien; Dank nur beim ersten Mal (auch ein wieder aufgebauter Ort dankt nicht zweimal) */
 function ortBefreien(i, quiet) {
@@ -33414,7 +33516,8 @@ function ortBefreien(i, quiet) {
     S.col[k] = (S.col[k] || 0) + 1;
     got.push(RES[k].n);
   }
-  const t = `🏳 ${o.n} ist befreit und dankt mit ${got.join(' und ')}.`;
+  const g = typeof goldAdd === 'function' ? goldAdd(GOLDQ.dank[o.t] || 0) : 0,
+    t = `🏳 ${o.n} ist befreit und dankt mit ${got.join(' und ')}${g ? ` und ${g} Gold` : ''}.`;
   if (!quiet) weltNews(t);
   return t;
 }
@@ -33550,7 +33653,10 @@ ROUTETAGS.push(i => {
   if (!W || (S.rneu && S.rneu.i === i) || MAPS[i].site) return '';
   const k = bioOf(i),
     A = weltHerr(k);
-  if (A) return `<span class="hwelt" style="--wc:${weltCol(A.n)}">⚑ ${fzReich(k)} – Reich von <b>${A.n}</b> (${FAC[A.fac].n}), Halt ${haltTxt(W.reich[k].halt)}. Dein Gegner.</span>`;
+  if (A) {
+    const nx = foeFor(i, S.round + 1);
+    return `<span class="hwelt" style="--wc:${weltCol(A.n)}">⚑ ${fzReich(k)} – Reich von <b>${A.n}</b> (${FAC[A.fac].n}), Halt ${haltTxt(W.reich[k].halt)}. ${nx === A ? 'Dein Gegner.' : `Sie lassen euch durchziehen – ihr trefft auf ${nx.n}.`}</span>`;
+  }
   const nx = foeFor(i, S.round + 1);
   return `<span class="hwelt">⚑ ${fzReich(k)} – freies Land${nx ? `; ${nx.n} zieht hindurch` : ''}.</span>`;
 });
@@ -33596,8 +33702,9 @@ function heerSchritt(a, z) {
   const zp = ortPos(z);
   return G[a].slice().sort((p, q) => weltDist(ortPos(p), zp) - weltDist(ortPos(q), zp))[0] ?? a;
 }
-/* Ziel: das nächste Dorf, das nicht geplündert ist (Raubritter nehmen auch Burgen) */
+/* Ziel: das nächste Dorf, das nicht geplündert ist (Raubritter nehmen auch Burgen); Höhlen bleiben, wo sie sind */
 function heerZiel(h) {
+  if (h.hoehle) return -1;
   const p = ortPos(h.ort),
     belegt = new Set(S.welt.heere.filter(x => x !== h).map(x => x.ziel));
   let best = -1,
@@ -33629,7 +33736,7 @@ const heerDroht = h => (h.ziel >= 0 && heerSchritt(h.ort, h.ziel) === h.ziel ? h
     (S.welt ? S.welt.heere : [])
       .filter(h => h.art === art && heerReich(h))
       .sort((a, b) => weltDist(weltPos(), ortPos(a.ort)) - weltDist(weltPos(), ortPos(b.ort)))[0] || null,
-  heerTxt = h => `${h.n} (${NEUF[h.art].n}${h.st > 1 ? `, Stufe ${h.st}` : ''})`;
+  heerTxt = h => `${h.n} (${NEUF[h.art].n}${h.hoehle ? ', in ihrer Höhle' : ''}${h.st > 1 ? `, Stufe ${h.st}` : ''})`;
 /* Takt: ziehen, plündern, wachsen, neue Heere */
 WELTH.takt.push(W => {
   if (S.round < WELTQ.from) return;
@@ -33637,6 +33744,7 @@ WELTH.takt.push(W => {
     h.age++;
     if (h.age % WELTQ.grow === 0 && h.st < WELTQ.maxSt) h.st++;
     /* nach dem Plündern lagert das Heer (WELTQ.rast Takte) */
+    if (h.hoehle) continue;
     if (h.rast > 0) {
       h.rast--;
       continue;
@@ -33687,6 +33795,8 @@ WELTH.takt.push(W => {
       if (h) {
         const alt = S.ename;
         A.n = h.n;
+        A.wst = h.st;
+        A.whoehle = !!h.hoehle;
         S.ename = `${h.n} · ${NEUF[f].n}${h.st > 1 ? ` (Stufe ${h.st})` : ''}`;
         S.msg0 = (S.msg0 || '').split(alt).join(S.ename);
         S.msg = (S.msg || '').split(alt).join(S.ename);
@@ -33754,6 +33864,506 @@ EVT.weltHilfe = {
   ]
 };
 
+/* Autobattler · Lebende Welt, Paket C – Gold, Söldner, Bestechung, Höhlen (Doc: claude/lebende-welt.md, Baustein 6;
+   Florens, 3.12., Multiple-Choice: „Neue Währung Gold“).
+   GOLD (S.gold, in der Kopfzeile): jeder Sieg bringt GOLDQ.win + GOLDQ.rnd je Schlacht, ein Heer der Karte GOLDQ.neu je
+   Stufe dazu, eine Höhle GOLDQ.hoehle; befreite Orte danken mit Gold (GOLDQ.dank, 33-welt-orte.js).
+   AUSGABEN:
+   - Markt (Ereignis): in befreiten Orten nahe dem Heer und im Land befreundeter Völker – Rohstoffe kaufen und verkaufen.
+   - Handel mit einem Heer der Karte (Ereignis, nicht bei Monstern): Banditen und Renegaten lassen sich als Söldner
+     anwerben (ein Regiment für GOLDQ.sold.n Schlachten, Güte nach Stufe; das Heer löst sich auf); Banditen und
+     Raubritter lassen sich bestechen und ziehen weit weg.
+   - Wegzoll der Raubritter: auch in Gold.
+   HÖHLEN: ab Schlacht GOLDQ.hFrom liegt manchmal eine Monsterhöhle in der Wildnis (Winter, Heide, Asche, Herbst) – sie zieht
+   nicht, wächst aber; wer sie ausräumt, bekommt GOLDQ.hoehle Gold. */
+const GOLDQ = {
+  win: 12,
+  rnd: 2,
+  neu: 15,
+  hoehle: 60,
+  hFrom: 4,
+  hP: 0.3,
+  dank: { dorf: 10, burg: 25 },
+  kauf: 18,
+  verkauf: 7,
+  sold: { base: 30, st: 12, n: 3 },
+  brib: { base: 20, st: 10 },
+  zoll: 15,
+  markt: 8 /* Weltmaß: so nah muss ein befreiter Ort sein */
+};
+const gold = () => (S && S.gold) || 0,
+  /* Gold geben (oder nehmen); gibt den Betrag zurück */
+  goldAdd = n => {
+    if (!S) return 0;
+    S.gold = Math.max(0, gold() + n);
+    return n;
+  },
+  goldTxt = n => `${n} Gold`;
+HEADX.push(() => (weltGet() ? `<span>Gold <b>${gold()}</b></span>` : ''));
+hookOn('newRun', () => {
+  S.gold = 0;
+});
+hookOn('battle', r => {
+  if (!weltGet() || !r || r.out !== 'win' || !S.opp) return;
+  let g = GOLDQ.win + GOLDQ.rnd * S.round;
+  if (S.opp.neu) g += GOLDQ.neu * (S.opp.wst || 1) + (S.opp.whoehle ? GOLDQ.hoehle : 0);
+  goldAdd(g);
+  weltNews(`💰 Beute: ${goldTxt(g)}${S.opp.whoehle ? ' (der Hort der Höhle)' : ''}.`);
+});
+/* Markt: befreiter Ort in der Nähe oder befreundetes Land */
+const marktOrt = () => {
+  const W = S.welt;
+  if (!W) return null;
+  const P = weltPos(),
+    i = ortNahe(P, (o, j) => W.ort[j] && W.ort[j].s === 'bef' && weltDist(P, [o.x, o.y]) <= GOLDQ.markt);
+  if (i >= 0) return ortN(i);
+  const A = S.map && weltHerr(bioOf(S.map.i));
+  return A && typeof vrLv === 'function' && vrLv(A.fac) >= 1 ? `${fzReich(bioOf(S.map.i))} (Händler von ${A.n})` : null;
+};
+EVT.weltMarkt = {
+  n: 'Markt',
+  when: 'any',
+  w: 6,
+  ok: () => !!weltGet() && !!marktOrt() && (gold() >= GOLDQ.kauf || evRawN() > 0),
+  t: () => `Markttag in ${marktOrt() || 'der Nähe'}. Händler bieten Rohstoffe an und kaufen, was das Heer entbehren kann. Du hast ${goldTxt(gold())}.`,
+  o: [
+    {
+      n: 'Kaufen',
+      d: () => `2 Rohstoffe für ${goldTxt(2 * GOLDQ.kauf)}.`,
+      ok: () => gold() >= 2 * GOLDQ.kauf,
+      go: () => {
+        goldAdd(-2 * GOLDQ.kauf);
+        const got = [];
+        for (let j = 0; j < 2; j++) {
+          const k = RK[rnd(RK.length)];
+          S.stash.push({ type: 'st', k });
+          S.col[k] = (S.col[k] || 0) + 1;
+          got.push(RES[k].n);
+        }
+        return `Gekauft: ${got.join(' und ')}.`;
+      }
+    },
+    {
+      n: 'Verkaufen',
+      d: () => `2 Rohstoffe für ${goldTxt(2 * GOLDQ.verkauf)}.`,
+      ok: () => evRawN() >= 2,
+      go: () => (evPayAny(2), goldAdd(2 * GOLDQ.verkauf), `Verkauft – ${goldTxt(2 * GOLDQ.verkauf)} mehr in der Kasse.`)
+    },
+    { n: 'Weiterziehen', d: () => 'Nichts tun.', go: () => 'Das Heer zieht weiter.' }
+  ]
+};
+/* Handel mit einem Heer der Karte */
+const soldPreis = h => GOLDQ.sold.base + GOLDQ.sold.st * h.st,
+  bribPreis = h => GOLDQ.brib.base + GOLDQ.brib.st * h.st,
+  handelHeer = () => (S.welt ? S.welt.heere.find(h => h.art !== 'nm' && heerReich(h) && (typeof weltSicht !== 'function' || heerSicht(h))) : null) || null;
+function soldWerben(h) {
+  const W = S.welt,
+    t = wPick(NEUF[h.art].w),
+    u = mk(t);
+  u.s = Math.min(3, 1 + Math.floor(h.st / 2));
+  u.tmp = S.round + GOLDQ.sold.n - 1; /* bleibt GOLDQ.sold.n Schlachten (33-ev-wirkung.js entfernt es danach) */
+  u.sold = h.n;
+  S.units.push(u);
+  W.heere = W.heere.filter(x => x !== h);
+  return u;
+}
+function bribAbzug(h) {
+  const P = weltPos();
+  let best = -1,
+    bd = 0;
+  fzOrte().forEach((o, i) => {
+    const d = weltDist(P, [o.x, o.y]);
+    if (o.t === 'dorf' && d > bd && d < 45) (bd = d), (best = i);
+  });
+  h.ziel = best;
+  h.rast = 0;
+  return best;
+}
+EVT.weltHandel = {
+  n: 'Ein Geschäft',
+  when: 'any',
+  w: 5,
+  ok: () => !!weltGet() && !S.neuOpp && S.round >= NEUQ.from && !!handelHeer(),
+  t: () => {
+    const h = handelHeer();
+    return h ? `${heerTxt(h)} lagern bei ${ortN(h.ort)}. Ihr Anführer schickt einen Unterhändler: Für Gold ließe sich reden. Du hast ${goldTxt(gold())}.` : 'Ein Unterhändler kommt ins Lager.';
+  },
+  o: [
+    {
+      n: 'Anwerben',
+      d: () => {
+        const h = handelHeer();
+        return h && h.art !== 'nk' ? `Ein Regiment von ${h.n} kämpft ${GOLDQ.sold.n} Schlachten für dich (Reserve – aufstellen!). Kosten ${goldTxt(soldPreis(h))}. Das Heer löst sich auf.` : 'Raubritter dienen niemandem.';
+      },
+      ok: () => {
+        const h = handelHeer();
+        return !!h && h.art !== 'nk' && gold() >= soldPreis(h);
+      },
+      go: () => {
+        const h = handelHeer();
+        if (!h) return 'Der Unterhändler ist fort.';
+        goldAdd(-soldPreis(h));
+        const u = soldWerben(h);
+        return `${U[u.t].n} (${h.n}) stehen jetzt in deinem Sold – ${GOLDQ.sold.n} Schlachten lang.`;
+      }
+    },
+    {
+      n: 'Bestechen',
+      d: () => {
+        const h = handelHeer();
+        return h && h.art !== 'nr' ? `Für ${goldTxt(bribPreis(h))} ziehen ${h.n} weit fort.` : 'Renegaten lassen sich nicht wegschicken – nur anwerben.';
+      },
+      ok: () => {
+        const h = handelHeer();
+        return !!h && h.art !== 'nr' && gold() >= bribPreis(h);
+      },
+      go: () => {
+        const h = handelHeer();
+        if (!h) return 'Der Unterhändler ist fort.';
+        goldAdd(-bribPreis(h));
+        const z = bribAbzug(h);
+        return `${h.n} nehmen das Gold und ziehen ab${z >= 0 ? ` – Richtung ${ortN(z)}` : ''}.`;
+      }
+    },
+    { n: 'Ablehnen', d: () => 'Kein Geschäft.', go: () => 'Der Unterhändler spuckt aus und reitet davon.' }
+  ]
+};
+/* Wegzoll der Raubritter auch in Gold (im Feindesland doppelt, 33-welt-ruf.js) */
+const zollPreis = () => GOLDQ.zoll * (typeof wRufFeind === 'function' && wRufFeind() ? 2 : 1);
+if (EVT.neuZoll)
+  EVT.neuZoll.o.push({
+    n: 'Gold zahlen',
+    d: () => `Gib ${goldTxt(zollPreis())} ab.`,
+    ok: () => !!weltGet() && gold() >= zollPreis(),
+    go: () => (goldAdd(-zollPreis()), 'Der Zoll ist in Gold gezahlt. Die Ritter lassen euch passieren.')
+  });
+/* Höhlen: manchmal eine in der Wildnis */
+WELTH.takt.push(W => {
+  if (S.round < GOLDQ.hFrom || W.heere.some(h => h.hoehle) || Math.random() >= GOLDQ.hP) return;
+  const P = weltPos(),
+    L = fzOrte()
+      .map((o, i) => i)
+      .filter(i => {
+        const o = fzOrte()[i],
+          d = weltDist(P, [o.x, o.y]);
+        return ['winter', 'heide', 'asche', 'herbst'].includes(o.k) && d > 5 && d < WELTQ.reach && !W.heere.some(h => h.ort === i);
+      });
+  if (!L.length) return;
+  const h = heerNeu('nm', L[rnd(L.length)], true);
+  if (!h) return;
+  h.hoehle = 1;
+  h.st = 2;
+  h.ziel = -1;
+  weltNews(`🕳 Bei ${ortN(h.ort)} haust etwas in einer Höhle: ${h.n}. Ein Hort wartet.`);
+});
+
+/* Autobattler · Lebende Welt, Paket B – Ruf öffnet Länder (Doc: claude/lebende-welt.md, Baustein 4).
+   Der Ruf bei den Völkern (33-voelker-ruf.js, vrLv) gilt jetzt auch für ihre Reiche:
+   - befreundet oder verbündet: ihr Land ist offen – kein Kampf gegen den Herrn, ihr zieht durch und trefft auf ein anderes
+     Heer (foeFor); in ihrem Land gibt es Märkte (33-welt-gold.js).
+   - Blutfeind oder Todfeind: Feindesland – zu Beginn jeder Runde in ihrem Reich ein Hinterhalt (zwei Regimenter mit
+     RUFQ_W.ini Initiative), Wegzoll doppelt. */
+const RUFQ_W = { ini: -2, n: 2 };
+const wRufLv = A => (A && typeof vrLv === 'function' ? vrLv(A.fac) : 0),
+  /* das Reich, in dem das Heer gerade steht, gehört einem Feind */
+  wRufFeind = () => {
+    const A = S && S.welt && S.map ? weltHerr(bioOf(S.map.i)) : null;
+    return !!A && wRufLv(A) < 0;
+  };
+/* befreundetes Land: Durchmarsch statt Kampf gegen den Herrn */
+{
+  const ff1 = foeFor;
+  foeFor = function (i, r) {
+    const A = ff1(i, r),
+      W = i != null && MAPS[i] ? weltGet() : null,
+      H = W ? weltHerr(bioOf(i)) : null;
+    if (!H || A !== H || wRufLv(H) < 1) return A;
+    const L = S.ai.filter(a => a !== H && wRufLv(a) < 1);
+    return L.length ? L[(r - 1) % L.length] : A;
+  };
+}
+/* Feindesland: Hinterhalt zu Beginn der Runde */
+hookOn('round', () => {
+  if (!weltGet() || !wRufFeind() || typeof ew === 'undefined') return;
+  const A = weltHerr(bioOf(S.map.i)),
+    L = evRegs()
+      .slice()
+      .sort(() => Math.random() - 0.5)
+      .slice(0, RUFQ_W.n);
+  if (!L.length) return;
+  const t = ew.big(L, 'ini', RUFQ_W.ini),
+    m = ` <b>☠ Feindesland (${A.n}):</b> Hinterhalt auf dem Marsch – ${t}.`;
+  S.msg0 = (S.msg0 || '') + m;
+  S.msg = (S.msg || '') + m;
+});
+/* Schild in der Kartenwahl */
+ROUTETAGS.push(i => {
+  const W = S.welt;
+  if (!W || (S.rneu && S.rneu.i === i) || MAPS[i].site || (typeof weltSicht === 'function' && !weltSicht(bioOf(i)))) return '';
+  const A = weltHerr(bioOf(i)),
+    lv = wRufLv(A);
+  if (!A || !lv) return '';
+  return lv > 0
+    ? `<span class="hwelt hfreund">🤝 ${FAC[A.fac].n} sind euch ${lv > 1 ? 'verbündet' : 'wohlgesinnt'}: offenes Land, Händler.</span>`
+    : `<span class="hwelt hfeind">☠ Feindesland: Hinterhalt auf dem Marsch, Wegzoll doppelt.</span>`;
+});
+
+/* Autobattler · Lebende Welt, Paket B – Fronten: Weltereignisse über mehrere Schlachten (Doc: claude/lebende-welt.md,
+   Baustein 5). S.welt.front = [{ k, fort (0–100), … }]. Ab Schlacht FRONTQ.from beginnt manchmal eine Front (höchstens
+   FRONTQ.max, ab Schlacht FRONTQ.max2From zwei). Je Takt rückt sie vor (WFRONT[k].step); Siege in ihrem Gebiet drängen
+   sie zurück (FRONTQ.push), bei 0 ist sie abgewehrt (Belohnung FRONTQ.lohn Gold). Bei 100 kommt ihr Wendepunkt.
+   Jede Front: n Name, ico, bio(F) – betroffene Landschaften, ok(W) – kann beginnen, start(F, W), takt(F, W), ende(F, W),
+   wx – Wetter in ihrem Gebiet. Auf der Karte: Name und Fortschritt am Reich, Schnee- oder Aschefall im Bild.
+   Neue Front: Eintrag in WFRONT. */
+const FRONTQ = { from: 4, p: 0.35, max: 1, max2From: 10, push: 30, lohn: 40, wx: 0.7 };
+const frontBio = F => WFRONT[F.k].bio(F),
+  frontIn = (F, k) => frontBio(F).includes(k);
+const WFRONT = {
+  winter: {
+    n: 'Langer Winter',
+    ico: '❄',
+    d: 'Der Frost zieht aus der Frostmark nach Süden.',
+    bio: F => ['winter', ...(F.fort >= 40 ? BIOM.winter.nb : [])],
+    ok: () => true,
+    step: 20,
+    wx: 'frost',
+    ende: (F, W) => {
+      const i = fzOrte().findIndex(o => o.k === 'winter' && o.t === 'burg'),
+        h = heerNeu('nm', i >= 0 ? i : 0, true);
+      if (h) {
+        h.n = 'Die Frostriesen';
+        h.st = WELTQ.maxSt;
+      }
+      return 'Der Winter hat das Land im Griff – Frostriesen steigen aus den Bergen.';
+    }
+  },
+  ausbruch: {
+    n: 'Ausbruch',
+    ico: '🌋',
+    d: 'Ein Vulkan der Brandlande bricht aus; Asche fällt bis in die Wüste.',
+    bio: F => ['asche', ...(F.fort >= 40 ? BIOM.asche.nb : [])],
+    ok: () => true,
+    step: 25,
+    wx: 'sturm',
+    ende: (F, W) => {
+      W.hort = { bio: 'asche', r: S.round };
+      return 'Der Berg hat sich beruhigt. In der erkalteten Lava glänzt Feuerstein – der nächste Sieg in den Brandlanden bringt einen Hort.';
+    }
+  },
+  krieg: {
+    n: 'Völkerkrieg',
+    ico: '⚔',
+    d: 'Zwei Völker ringen um ein Reich.',
+    bio: F => [F.z],
+    /* zwei Herren mit Nachbarreichen */
+    paar: W => {
+      for (const k in W.reich) {
+        const R = W.reich[k];
+        if (!R.herr) continue;
+        for (const z of (BIOM[k] || BIOM['']).nb) if (W.reich[z] && W.reich[z].herr && W.reich[z].herr !== R.herr) return { a: R.herr, b: W.reich[z].herr, z };
+      }
+      return null;
+    },
+    ok: W => !!WFRONT.krieg.paar(W),
+    start: (F, W) => Object.assign(F, WFRONT.krieg.paar(W)),
+    step: 20,
+    takt: (F, W) => {
+      const R = W.reich[F.z];
+      if (!R || R.herr !== F.b) return (F.fort = 100);
+      /* der Angreifer setzt nach; wer dir beisteht, bekommt Hilfe */
+      if (Math.random() < (F.seite === F.b ? 0.35 : 0.6)) R.halt = Math.max(0, R.halt - 1);
+      else if (R.halt < WELTQ.halt) R.halt++;
+      if (R.halt <= 0) F.fort = 100;
+    },
+    ende: (F, W) => {
+      const R = W.reich[F.z];
+      if (R && R.herr === F.b && R.halt <= 0) {
+        W.reich[F.z] = { herr: F.a, halt: 1 };
+        return `${F.a} erobert ${fzReich(F.z)} von ${F.b}.`;
+      }
+      return `${F.b} hält ${fzReich(F.z)} gegen ${F.a}.`;
+    }
+  },
+  bestien: {
+    n: 'Wanderung der Bestien',
+    ico: '🐺',
+    d: 'Rudel und Ungeheuer ziehen aus dem Norden nach Süden.',
+    bio: () => ['winter', 'heide', 'herbst'],
+    ok: () => true,
+    step: 20,
+    start: (F, W) => {
+      const L = fzOrte()
+        .map((o, i) => i)
+        .filter(i => fzOrte()[i].y < 35);
+      for (let j = 0; j < 2 && L.length; j++) {
+        const h = heerNeu('nm', L.splice(rnd(L.length), 1)[0], true);
+        if (h) h.bestie = 1;
+      }
+    },
+    ende: (F, W) => {
+      W.heere.forEach(h => h.bestie && (h.bestie = 0));
+      return 'Die Wanderung ist vorüber; versprengte Rudel bleiben.';
+    }
+  }
+};
+const frontTxt = F => `${WFRONT[F.k].ico} ${WFRONT[F.k].n}${F.k === 'krieg' ? ` (${F.a} gegen ${F.b} um ${fzReich(F.z)})` : ''} ${Math.round(F.fort)} %`;
+function frontStart(W) {
+  const L = Object.keys(WFRONT).filter(k => !W.front.some(F => F.k === k) && !(W.frontAlt || []).slice(-2).includes(k) && WFRONT[k].ok(W));
+  if (!L.length) return null;
+  const k = L[rnd(L.length)],
+    F = { k, fort: 0, r: S.round };
+  if (WFRONT[k].start) WFRONT[k].start(F, W);
+  W.front.push(F);
+  weltNews(`${WFRONT[k].ico} <b>${WFRONT[k].n}:</b> ${WFRONT[k].d}`);
+  return F;
+}
+function frontEnde(W, F, ab) {
+  W.front = W.front.filter(x => x !== F);
+  (W.frontAlt = W.frontAlt || []).push(F.k);
+  if (ab) {
+    goldAdd(FRONTQ.lohn);
+    weltNews(`${WFRONT[F.k].ico} <b>${WFRONT[F.k].n} abgewehrt!</b> Das Land dankt mit ${FRONTQ.lohn} Gold.`);
+  } else weltNews(`${WFRONT[F.k].ico} <b>${WFRONT[F.k].n}:</b> ${WFRONT[F.k].ende(F, W)}`);
+}
+WELTH.init.push(W => {
+  W.front = [];
+});
+WELTH.takt.push(W => {
+  W.front = W.front || [];
+  for (const F of W.front.slice()) {
+    F.fort = Math.min(100, F.fort + WFRONT[F.k].step);
+    if (WFRONT[F.k].takt) WFRONT[F.k].takt(F, W);
+    if (F.fort >= 100) frontEnde(W, F, false);
+  }
+  const max = S.round >= FRONTQ.max2From ? 2 : FRONTQ.max;
+  if (S.round >= FRONTQ.from && W.front.length < max && Math.random() < FRONTQ.p) frontStart(W);
+});
+/* Siege im Gebiet drängen eine Front zurück; ein Hort nach dem Ausbruch */
+hookOn('battle', r => {
+  const W = weltGet();
+  if (!W || !r || r.out !== 'win' || !S.map) return;
+  const k = bioOf(S.map.i);
+  for (const F of (W.front || []).slice()) {
+    const mine = F.k === 'krieg' ? F.seite && S.opp && S.opp.n === (F.seite === F.a ? F.b : F.a) : frontIn(F, k);
+    if (!mine) continue;
+    F.fort -= FRONTQ.push;
+    if (F.fort <= 0) frontEnde(W, F, true);
+    else weltNews(`${WFRONT[F.k].ico} ${WFRONT[F.k].n} zurückgedrängt (${Math.round(F.fort)} %).`);
+  }
+  if (W.hort && W.hort.bio === k) {
+    W.hort = null;
+    const g = goldAdd(GOLDQ.hoehle * 2);
+    weltNews(`🔥 Feuerstein-Hort in den Brandlanden: ${g} Gold.`);
+  }
+});
+/* Wetter im Gebiet einer Front */
+{
+  const rw1 = rollWx;
+  rollWx = function () {
+    const W = typeof S !== 'undefined' && S && S.welt,
+      k = W && S.map ? bioOf(S.map.i) : null,
+      F = W && (W.front || []).find(x => WFRONT[x.k].wx && frontIn(x, k));
+    return F && WX[WFRONT[F.k].wx] && Math.random() < FRONTQ.wx ? WFRONT[F.k].wx : rw1();
+  };
+}
+/* Völkerkrieg: Partei ergreifen */
+const kriegF = () => (S && S.welt && (S.welt.front || []).find(x => x.k === 'krieg' && !x.seite)) || null;
+EVT.weltKriegsrat = {
+  n: 'Krieg der Völker',
+  when: 'any',
+  w: 8,
+  ok: () => {
+    const W = weltGet();
+    return !!W && (W.front || []).some(F => F.k === 'krieg' && !F.seite && weltAi(F.a) && weltAi(F.b));
+  },
+  t: () => {
+    const F = kriegF();
+    return F ? `Gesandte beider Seiten erreichen das Lager: ${F.a} greift ${fzReich(F.z)} an, ${F.b} verteidigt es. Beide wollen dich an ihrer Seite.` : 'Der Krieg zieht vorüber.';
+  },
+  o: ['a', 'b']
+    .map(s => ({
+      n: s === 'a' ? 'Mit dem Angreifer' : 'Mit dem Verteidiger',
+      d: () => {
+        const F = kriegF();
+        if (!F) return '';
+        const o = s === 'a' ? F.b : F.a;
+        if (!weltAi(F[s]) || !weltAi(o)) return '';
+        return `${F[s]}: Ruf bei ${FAC[weltAi(F[s]).fac].n} +2, bei ${FAC[weltAi(o).fac].n} −2. Siege gegen ${o} drängen den Krieg zu euren Gunsten.`;
+      },
+      go: () => {
+        const F = kriegF();
+        if (!F) return 'Der Krieg ist vorbei.';
+        F.seite = F[s];
+        const o = s === 'a' ? F.b : F.a;
+        if (typeof vrAdd === 'function') vrAdd(weltAi(F[s]).fac, 2, 'Bündnis im Krieg'), vrAdd(weltAi(o).fac, -2, 'Bündnis mit dem Feind');
+        return `Du stehst an der Seite von ${F[s]}.`;
+      }
+    }))
+    .concat([{ n: 'Neutral bleiben', d: () => 'Kein Ruf gewonnen, keiner verloren.', go: () => 'Ihr haltet euch heraus.' }])
+};
+
+/* Autobattler · Lebende Welt, Paket D – Nebel und Kundschafter (Doc: claude/lebende-welt.md, Baustein 7; Florens, 3.12.,
+   Multiple-Choice: „Mittel“). S.welt.seen[k] = 1 für jedes aufgedeckte Reich.
+   - Aufgedeckt sind die Reiche, in denen das Heer gekämpft hat, und ihre Nachbarn (Kundschafter im Heer – leichte Reiterei
+     oder Flieger – sehen einen Ring weiter); befreite Orte und Kundschafterberichte (Ereignis) decken weitere auf.
+   - Im Nebel: das Kartenbild verhüllt (ziehender Nebel, keine Orte, keine Heere), Namen der Orte fehlen; ein Schlachtfeld im
+     Nebel zeigt nur seine Landschaft – Gegner und Beute stehen als „?“. Ein Heer im Nebel heißt „unbekanntes Heer“. */
+const NEBELQ = { scout: ['leicht', 'flieger'] };
+const weltSicht = k => {
+    const W = S && S.welt;
+    return !W || !W.seen || !!W.seen[BIOM[k] ? k : ''];
+  },
+  heerSicht = h => weltSicht(fzOrte()[h.ort].k),
+  /* Weltpunkt im Nebel? */
+  nebelAt = (x, y) => !weltSicht(fzBio(x, y));
+function nebelAuf(W) {
+  W.seen = W.seen || {};
+  const hier = [...new Set([...(S.fzk || []).map(w => bioOf(w.i)), S.map ? bioOf(S.map.i) : ''])],
+    kund = S.units.some(u => U[u.t] && NEBELQ.scout.includes(ROLE[u.t])),
+    ring = L => [...new Set(L.flatMap(k => [k, ...(BIOM[k] || BIOM['']).nb]))];
+  let L = ring(hier);
+  if (kund) L = ring(L);
+  for (const i in W.ort) if (W.ort[i].s === 'bef') L.push(fzOrte()[i].k);
+  L.forEach(k => (W.seen[k] = 1));
+}
+WELTH.init.push(W => nebelAuf(W));
+WELTH.takt.push(W => nebelAuf(W));
+/* Kartenwahl: Feld im Nebel – nur die Landschaft */
+ROUTEOVR.push(i => {
+  const W = S && S.welt,
+    hNebel = W && S.rneu && S.rneu.i === i && S.rneu.h && W.heere.some(h => h.id === S.rneu.h && !heerSicht(h));
+  if (!W || MAPS[i].site || (weltSicht(bioOf(i)) && !hNebel)) return null;
+  return `<span class="sbio">${bioName(bioOf(i))}</span><span class="hwelt hnebel">🌫 ${hNebel ? 'Ein unbekanntes Heer hält dieses Feld' : 'Im Nebel'} – Gegner und Beute unbekannt.</span>`;
+});
+/* Kundschafterbericht: ein Reich mehr */
+const nebelZu = () => (S && S.welt && S.welt.seen ? Object.keys(BIOM).filter(k => !S.welt.seen[k]) : []);
+EVT.weltKundschaft = {
+  n: 'Kundschafterbericht',
+  when: 'any',
+  w: 3,
+  ok: () => !!weltGet() && nebelZu().length > 0,
+  t: () => 'Ein Kundschafter kehrt halb erfroren zurück. Er hat weit hinter den Grenzen gelauscht – und will dafür bezahlt werden.',
+  o: [
+    {
+      n: 'Bericht anhören',
+      d: () => `Ein Reich im Nebel wird aufgedeckt (${typeof GOLDQ !== 'undefined' ? '10 Gold' : 'umsonst'}).`,
+      ok: () => typeof gold !== 'function' || gold() >= 10,
+      go: () => {
+        const L = nebelZu();
+        if (!L.length) return 'Er weiß nichts Neues.';
+        const k = L[rnd(L.length)];
+        S.welt.seen[k] = 1;
+        S.welt.v++;
+        if (typeof goldAdd === 'function') goldAdd(-10);
+        const A = weltHerr(k),
+          H = S.welt.heere.filter(h => fzOrte()[h.ort].k === k);
+        return `Er erzählt von ${fzReich(k)}: ${A ? `Dort herrscht ${A.n} (${FAC[A.fac].n}).` : 'Kein Volk herrscht dort.'}${H.length ? ` Unterwegs: ${H.map(heerTxt).join(', ')}.` : ''}`;
+      }
+    },
+    { n: 'Wegschicken', d: () => 'Nichts erfahren.', go: () => 'Der Kundschafter zieht murrend ab.' }
+  ]
+};
+
 /* Autobattler · Lebende Welt – Kartenwahl aus der Welt (Doc: claude/lebende-welt.md, „Kartenwahl neu“).
    Nach jeder Schlacht: Takt der Welt (33-welt.js), dann die Kartenwahl. Die drei Felder kommen wie bisher nach
    Landschaft (mapRoute) – wessen Reich ein Feld ist, bestimmt den Gegner (33-welt-reiche.js). Steht ein wanderndes Heer
@@ -33771,7 +34381,8 @@ EVT.weltHilfe = {
     WELTH.wahl.forEach(f => f(W));
     const N = W.news.slice(-WELTQ.news);
     W.news = [];
-    S.msg = `Schlacht ${S.round} geschlagen. Wähle das nächste Schlachtfeld – wer über das Land herrscht, ist dein Gegner.${N.length ? `<span class="wnews">${N.map(t => `<span>${t}</span>`).join('')}</span>` : ''}`;
+    const Fr = (W.front || []).length && typeof frontTxt === 'function' ? `<span class="wfrontz">Fronten: ${W.front.map(frontTxt).join(' · ')}</span>` : '';
+    S.msg = `Schlacht ${S.round} geschlagen. Wähle das nächste Schlachtfeld – wer über das Land herrscht, ist dein Gegner.${typeof gold === 'function' ? ` Gold: <b>${gold()}</b>.` : ''}${N.length || Fr ? `<span class="wnews">${N.map(t => `<span>${t}</span>`).join('')}${Fr}</span>` : ''}`;
   };
   const route0 = route;
   route = function (i) {
@@ -43701,7 +44312,7 @@ function renderSteps(B, ST) {
 /* Zeile mit Karte, Schlacht, Gegner, Wetter, Siegen */
 function renderStats() {
   $('stats').innerHTML =
-    `<span><b>${S.map.n}</b> · Schlacht ${roundTxt()}</span><span>Gegner <b>${S.opp && S.opp.fac ? FAC[S.opp.fac].n : '–'}</b></span><span>Wetter <b>${WX[S.wx].n}</b></span><span>Siege <b>${(S.tab[""] || { w: 0 }).w}</b></span>${typeof rekHead === 'function' ? rekHead() : ''}<span>Aktuell aufgestellt <b>${onboard().length}</b>/${cap()}</span>`;
+    `<span><b>${S.map.n}</b> · Schlacht ${roundTxt()}</span><span>Gegner <b>${S.opp && S.opp.fac ? FAC[S.opp.fac].n : '–'}</b></span><span>Wetter <b>${WX[S.wx].n}</b></span><span>Siege <b>${(S.tab[""] || { w: 0 }).w}</b></span>${typeof rekHead === 'function' ? rekHead() : ''}${typeof HEADX !== 'undefined' ? HEADX.map(f => f()).join('') : ''}<span>Aktuell aufgestellt <b>${onboard().length}</b>/${cap()}</span>`;
 }
 /* Statuszeile (Moral, Kampflog, Ergebnis, Rangliste), Mehrspieler-Leiste, Feldleiste, Bericht, Volkswahl */
 function renderStatus() {
@@ -45111,7 +45722,9 @@ const f1 = v => v.toFixed(2);
 /* Haken: FZLAYER – weitere SVG-Ebenen über dem Bild (z. B. Heere, 42-welt-bild.js), Aufruf mit { V, s, tr, f1, fs };
    FZREGSUB – zweite Zeile unter dem Namen eines Reichs (Herr, Halt) */
 const FZLAYER = [],
-  FZREGSUB = [];
+  FZREGSUB = [],
+  /* FZHIDE – Ortsnamen an diesem Weltpunkt nicht zeigen (Nebel) */
+  FZHIDE = [];
 const fzReich = k => (WELT.reich && WELT.reich[k]) || bioName(k);
 /* Kreuze, die im gewählten Ausschnitt einander (oder den Standort) berühren würden, sanft auseinanderschieben */
 function fzApart(P, cur, d, V) {
@@ -45159,7 +45772,7 @@ function fzMapSVG(opts, spots) {
     orte = () =>
       url
       ? fzOrte()
-          .filter(o => free(o.x, o.y + fs * 1.5, o.n) && !RB.some(b => Math.abs(b[0] - o.x) < b[2] + lw(o.n) / 2 && o.y + fs * 1.5 - b[1] > -fs * 1.6 && o.y + fs * 1.5 - b[1] < fs * 1.6 + (b[3] || 0)))
+          .filter(o => !FZHIDE.some(f => f(o.x, o.y)) && free(o.x, o.y + fs * 1.5, o.n) && !RB.some(b => Math.abs(b[0] - o.x) < b[2] + lw(o.n) / 2 && o.y + fs * 1.5 - b[1] > -fs * 1.6 && o.y + fs * 1.5 - b[1] < fs * 1.6 + (b[3] || 0)))
           .map(o => `<text x="${f1(o.x)}" y="${f1(o.y + fs * 1.5)}" class="fzort${o.t === 'burg' ? ' b' : ''}" style="font-size:${f1(fs)}px">${o.n}</text>`)
           .join('')
       : '',
@@ -45229,7 +45842,7 @@ routeModal = function () {
       (i, j) =>
         `<button class="scard fzc${S.rspec && S.rspec.i === i ? ' spec' : ''}" data-a="route${i}" data-fz="${j}" title="${MAPS[i].d || ''}"><span class="sh"><span class="fznr">${j + 1}</span><b>${MAPS[i].n}</b></span><span class="sv">${mapSum(MAPS[i])}</span>${typeof routeTag === 'function' ? routeTag(i) : ''}</button>`
     ).join('');
-  return `<div class="smin fzwrap"><div class="reph"><h2>Nächstes Schlachtfeld</h2><button class="btn sm" data-a="rmap" title="Fenster schließen">✕</button></div><p class="note">${S.msg || ''}</p><div class="fzbox"><div class="fzleft">${M.map}<div class="fzunter"><p class="fzleg"><span class="fzk1">⚑</span> dein Heer<br><span class="fzk2">✕</span> zur Wahl<br><span class="fzk3">●</span> Sieg<br><span class="fzk4">●</span> Niederlage</p></div></div><div class="fzright">${cards}</div><svg class="fzlines" aria-hidden="true"></svg></div><details class="rfoe"><summary>Rangliste – du bist auf Platz ${me}</summary>${rankHTML()}</details></div>`;
+  return `<div class="smin fzwrap"><div class="reph"><h2>Nächstes Schlachtfeld</h2><button class="btn sm" data-a="rmap" title="Fenster schließen">✕</button></div><p class="note">${S.msg || ''}</p><div class="fzbox${S.fzGross ? ' gross' : ''}"><div class="fzleft">${M.map.replace('<div class="fzkarte">', `<div class="fzkarte"><button class="fzgr" data-a="fzGross" title="${S.fzGross ? 'Karte verkleinern' : 'Karte groß zeigen'}" aria-label="${S.fzGross ? 'Karte verkleinern' : 'Karte groß zeigen'}">${S.fzGross ? '✕' : '⤢'}</button>`)}<div class="fzunter"><p class="fzleg"><span class="fzk1">⚑</span> dein Heer<br><span class="fzk2">✕</span> zur Wahl<br><span class="fzk3">●</span> Sieg<br><span class="fzk4">●</span> Niederlage</p></div></div><div class="fzright">${cards}</div><svg class="fzlines" aria-hidden="true"></svg></div><details class="rfoe"><summary>Rangliste – du bist auf Platz ${me}</summary>${rankHTML()}</details></div>`;
 };
 /* Striche von den Karten zu den Kreuzen (nach dem Zeichnen, wenn es ein Layout gibt) */
 function fzLines() {
@@ -45243,7 +45856,24 @@ function fzLines() {
     mp = box.querySelector('.fzmap'),
     MR = mp && mp.getBoundingClientRect ? mp.getBoundingClientRect() : null,
     /* senkrechte Bahn in der Lücke zwischen Karte und Liste: die Striche laufen nicht über Legende und Übersicht */
-    gapX = MR ? MR.right - B.left + 5 : 0;
+    gapX = MR ? MR.right - B.left + 5 : 0,
+    /* schmaler Schirm: Karte oben, Liste darunter – die Striche laufen links in einer Bahn neben der Liste hoch */
+    c0 = box.querySelector('.fzc'),
+    stack = !!(MR && c0 && c0.getBoundingClientRect().top >= MR.bottom - 2);
+  if (box.classList && box.classList.contains('gross')) {
+    if (ov) ov.innerHTML = '';
+    /* groß: einmal zum eigenen Heer scrollen */
+    const L = box.querySelector('.fzleft'),
+      h = box.querySelector('.fzhier');
+    if (L && h && h.getBoundingClientRect && !L.dataset.sc) {
+      const r = h.getBoundingClientRect(),
+        q = L.getBoundingClientRect();
+      L.scrollLeft += r.left - q.left - q.width / 2;
+      L.scrollTop += r.top - q.top - q.height / 2;
+      L.dataset.sc = 1;
+    }
+    return;
+  }
   box.querySelectorAll('.fzc').forEach((c, n) => {
     const j = c.dataset.fz,
       x = box.querySelector(`.fzx[data-fz="${j}"] .fzhit`);
@@ -45258,8 +45888,11 @@ function fzLines() {
       ye = MR ? Math.min(MR.bottom - B.top - 6, Math.max(MR.top - B.top + 6, y2)) : y2,
       gx = Math.max(gapX, 0) + n * 4,
       r = Math.min(8, Math.abs(y1 - ye) / 2);
-    const d = !MR
+    const lx = 3 + n * 4 /* Bahn im linken Rand */,
+      d = !MR
       ? `M${x1} ${y1}L${x2} ${y2}`
+      : stack
+      ? `M${x1.toFixed(1)} ${y1.toFixed(1)}H${lx}V${y2.toFixed(1)}H${x2.toFixed(1)}`
       : `M${x1.toFixed(1)} ${y1.toFixed(1)}H${(gx + r).toFixed(1)}Q${gx.toFixed(1)} ${y1.toFixed(1)} ${gx.toFixed(1)} ${(y1 + Math.sign(ye - y1) * r).toFixed(1)}V${(ye - Math.sign(ye - y1) * r).toFixed(1)}Q${gx.toFixed(1)} ${ye.toFixed(1)} ${(gx - r).toFixed(1)} ${ye.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
     P.push(`<path d="${d}" data-fz="${j}"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3"/>`);
   });
@@ -45281,6 +45914,15 @@ if (typeof window !== 'undefined' && window.addEventListener) {
   document.addEventListener('pointerover', e => hl(e, true));
   document.addEventListener('pointerout', e => hl(e, false));
 }
+/* zu kleine Karte (Florens, 3.12., 13:03): Knopf ⤢ zeigt die Karte bildschirmgroß; Kreuze wählen dort wie sonst */
+regAct({
+  fzGross: () => {
+    S.fzGross = !S.fzGross;
+  }
+});
+hookOn('round', () => {
+  if (S) S.fzGross = false;
+});
 
 /* Autobattler · Kartenbild der Feldzugskarte (Florens, 3.12., 09:07: „Da bei der Auswahl nichts anderes rechnet, kann der
    Kartenausschnitt sehr detailreich und animiert sein. Ähnlich viele Details wie die Schlachtfelder, nur in anderem
@@ -45298,13 +45940,14 @@ if (typeof window !== 'undefined' && window.addEventListener) {
    - Das Standbild wird je Ausschnitt einmal gemalt (KB.key) und bei jedem Neuzeichnen des Fensters wiederverwendet.
    Neues Zeichen: Pinsel in KBD, Platz in kbScatter; neue Bewegung: Liste in KB.an, Zeichnen in kbFrame. */
 
-const KBQ = { res: 2 /* Bildpunkte je CSS-Pixel, mindestens (sonst Gerätepixel) */, maxW: 900, rows: 40, fps: 30, step: 0.24 /* Raster der Zeichen */ };
+const KBQ = { res: 2 /* Bildpunkte je CSS-Pixel, mindestens (sonst Gerätepixel) */, maxW: 1500, rows: 40, fps: 30, step: 0.24 /* Raster der Zeichen */ };
 const KB = { key: '', st: null, y: 0, done: false, an: null, raf: 0, last: 0, img: null, imgUrl: '' };
 /* Haken für andere Module (33-welt-*, 42-welt-bild.js): key – Teil des Bild-Schlüssels (ändert er sich, wird neu gemalt);
    tint(T) – Farben je Landschaft eintragen (T[k] = [r,g,b], Schleier und Grenze); ort(o) – Zustand eines Orts
    ({ s: 'pl' geplündert | 'bef' befreit | '', fl: Fahnenfarbe }); stat(L, P) – Zeichen ins Standbild (L-Einträge wie in
    kbScatter, P = Weltpunkt → Bildpunkt); anim(ctx, t) – bewegte Zeichen je Bild */
-const KBH = { key: [], tint: [], ort: [], stat: [], anim: [] };
+const KBH = { key: [], tint: [], ort: [], stat: [], anim: [], fog: [], skip: [] };
+/* fog(F) – verhüllte Landschaften eintragen (F[k] = 1, Nebel); skip(x, y) – Zeichen an diesem Weltpunkt weglassen */
 const kbOrt = o => KBH.ort.reduce((a, f) => a || f(o), null) || { s: '', fl: null };
 const kbOk = () => {
   if (KB.ok != null) return KB.ok;
@@ -45690,6 +46333,8 @@ function kbBegin(V, cur, W, H) {
   Object.assign(KB, { st, g, V, cur, W, H, u: W / V.w, y: 0, done: false, img: g.createImageData(W, H), an: { glitz: [], smoke: [], mills: [], flags: [], lava: [], boats: [], fire: null } });
   KB.tint = {};
   KBH.tint.forEach(f => f(KB.tint));
+  KB.fog = {};
+  KBH.fog.forEach(f => f(KB.fog));
 }
 /* Boden: KBQ.rows Zeilen (in 2er-Blöcken) je Aufruf */
 function kbGroundStep() {
@@ -45713,9 +46358,10 @@ function kbGroundStep() {
         const f = (fzHash(px, py) - 0.5) * 10;
         c = c.map(v => v + f);
         /* Reiche: Schleier in der Farbe des Herrn, Grenzlinie zum Nachbarn */
-        const T = KB.tint[B.k];
+        const T = KB.fog[B.k] ? null : KB.tint[B.k];
         if (T) c = c.map((v, j) => v * 0.86 + T[j] * 0.14);
-        if (B.m < 0.13 && B.k2 !== '~' && (T || KB.tint[B.k2])) {
+        if (KB.fog[B.k]) c = c.map((v, j) => v * 0.3 + [196, 200, 206][j] * 0.7);
+        else if (B.m < 0.13 && B.k2 !== '~' && (T || KB.tint[B.k2])) {
           const T2 = T || KB.tint[B.k2];
           c = c.map((v, j) => v * 0.35 + T2[j] * 0.45);
         }
@@ -45927,6 +46573,7 @@ function kbScatter() {
     const [y, t, ...rest] = it,
       x = rest.pop(),
       [px, py] = kbP(x, y);
+    if (KBH.skip.length && KBH.skip.some(f => f(x, y))) continue;
     if (t === 'burg') {
       const fl = KBD.burg(g, px, py, u);
       KB.an.flags.push([...fl, rest[0] || null]);
@@ -46086,12 +46733,12 @@ function kbLoop(now) {
     /* bis fertig: grobes Weltbild darunter, darüber die fertigen Zeilen */
     if (!KB.done) {
       if (FZIMG.url && KB.imgUrl !== FZIMG.url && typeof Image !== 'undefined') {
-        KB.img = new Image();
-        KB.img.src = KB.imgUrl = FZIMG.url;
+        KB.wimg = new Image();
+        KB.wimg.src = KB.imgUrl = FZIMG.url;
       }
-      if (KB.img && KB.img.complete) {
+      if (KB.wimg && KB.wimg.complete) {
         const p = WELT.px;
-        ctx.drawImage(KB.img, V.x * p, V.y * p, V.w * p, V.h * p, 0, 0, W, H);
+        ctx.drawImage(KB.wimg, V.x * p, V.y * p, V.w * p, V.h * p, 0, 0, W, H);
       }
       /* fertige Zeilen des Bodens */
       ctx.putImageData(KB.img, 0, 0, 0, 0, W, KB.y);
@@ -46180,7 +46827,7 @@ KBH.stat.push(L => {
   if (!W) return;
   for (const h of W.heere) {
     const [x, y] = ortPos(h.ort);
-    if (kbIn(x, y, 2)) L.push([y + 1, 'trupp', h.art, h.st, x + 1.4]);
+    if (kbIn(x, y, 2) && heerSicht(h)) L.push([y + 1, 'trupp', h.art, h.st, x + 1.4]);
   }
 });
 /* Karte: Heere antippbar, Ziel als Strich, bedrohte Dörfer pulsieren */
@@ -46193,7 +46840,7 @@ FZLAYER.push(({ V, s, f1, tr }) => {
       const [x, y] = ortPos(h.ort),
         z = heerDroht(h),
         zz = h.ziel >= 0 ? ortPos(h.ziel) : null;
-      if (!inV(x, y)) return '';
+      if (!inV(x, y) || !heerSicht(h)) return '';
       const tip = `${heerTxt(h)}${h.ziel >= 0 ? ` – Ziel: ${ortN(h.ziel)}` : ''}`,
         line = zz ? `<line x1="${f1(x + 1.2)}" y1="${f1(y + 0.6)}" x2="${f1(zz[0])}" y2="${f1(zz[1])}" class="wziel" vector-effect="non-scaling-stroke"/>` : '',
         puls = z >= 0 ? `<circle cx="${f1(zz[0])}" cy="${f1(zz[1])}" r="${f1(2.2 * s * 2)}" class="wdroht" vector-effect="non-scaling-stroke"><title>${ortN(z)} ist bedroht</title></circle>` : '';
@@ -46208,6 +46855,7 @@ FZLAYER.push(({ V, s, f1, tr }) => {
 FZREGSUB.push(k => {
   const W = S.welt,
     A = W && weltHerr(k);
+  if (W && !weltSicht(k)) return 'unerforscht';
   return A ? `${A.n} ${haltTxt(W.reich[k].halt)}` : W && W.reich[k] ? 'frei' : '';
 });
 /* Kreuz eines Feldes, das ein Heer der Karte hält: beim Heer statt am festen Ort des Schlachtfelds */
@@ -46225,6 +46873,54 @@ FZREGSUB.push(k => {
     return P;
   };
 }
+/* Nebel: verhüllte Reiche (33-welt-nebel.js) – grauer Boden, keine Zeichen, ziehende Schwaden, keine Ortsnamen */
+KBH.key.push(() => (S && S.welt && S.welt.seen ? Object.keys(S.welt.seen).join('') : ''));
+KBH.fog.push(F => {
+  const W = S && S.welt;
+  if (W && W.seen) for (const k of Object.keys(BIOM)) if (!W.seen[k]) F[k] = 1;
+});
+KBH.skip.push((x, y) => Object.keys(KB.fog || {}).length > 0 && !!KB.fog[fzBio(x, y)]);
+FZHIDE.push((x, y) => !!(S && S.welt && S.welt.seen) && nebelAt(x, y));
+/* Schwaden und Fronten: Punkte im Bild einmal je Standbild sammeln, dann bewegt zeichnen */
+KBH.stat.push(() => {
+  if (!KB.an || !KB.V || !KB.u) return;
+  const P = [],
+    F = { schnee: [], asche: [] },
+    W = S && S.welt,
+    fr = (W && W.front) || [];
+  for (let y = KB.V.y; y < KB.V.y + KB.V.h; y += 1.6)
+    for (let x = KB.V.x; x < KB.V.x + KB.V.w; x += 1.6) {
+      const k = fzBio(x, y),
+        p = kbP(x, y);
+      if (KB.fog && KB.fog[k]) P.push(p);
+      else if (fr.some(f => f.k === 'winter' && frontIn(f, k))) F.schnee.push(p);
+      else if (fr.some(f => f.k === 'ausbruch' && frontIn(f, k))) F.asche.push(p);
+    }
+  KB.an.nebel = P;
+  KB.an.front = F;
+});
+KBH.anim.push((ctx, t) => {
+  const u = KB.u,
+    an = KB.an;
+  /* Nebelschwaden */
+  for (let i = 0; i < (an.nebel || []).length; i += 3) {
+    const [x, y] = an.nebel[i],
+      dx = Math.sin(t * 0.15 + i) * u * 0.8;
+    ctx.globalAlpha = 0.18 + 0.08 * Math.sin(t * 0.4 + i * 1.7);
+    kbC(ctx, x + dx, y, u * 1.6, '#e4e8ec');
+  }
+  ctx.globalAlpha = 1;
+  /* Schnee- und Aschefall im Gebiet einer Front */
+  for (const [L, c, v] of [
+    [an.front ? an.front.schnee : [], '#ffffff', 0.5],
+    [an.front ? an.front.asche : [], '#3a3430', 0.3]
+  ])
+    for (let i = 0; i < L.length; i++) {
+      const [x, y] = L[i],
+        f = (t * v + fzHash(i, 3)) % 1;
+      kbR(ctx, x + Math.sin(t + i) * u * 0.3, y - u * 0.8 + f * u * 1.6, Math.max(1, u * 0.06), Math.max(1, u * 0.06), c);
+    }
+});
 
 /* Autobattler · Fassung der Schmiede (Florens, 1.12.): Der ERSTE Stein bestimmt, was entsteht – und die Fassung zeigt es.
      leer        → eine einzelne Fassung wartet auf den ersten Stein

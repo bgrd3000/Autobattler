@@ -103,7 +103,15 @@ hookOn('newRun', () => {
   S.bioCur = null;
 });
 const ROUTETAGS = [],
-  routeTag = i => ROUTETAGS.map(f => f(i) || '').join('');
+  /* ROUTEOVR: (i) → HTML oder null; das erste Ergebnis ersetzt alle Schilder des Felds (z. B. Nebel, 33-welt-nebel.js) */
+  ROUTEOVR = [],
+  routeTag = i => {
+    for (const f of ROUTEOVR) {
+      const h = f(i);
+      if (h != null) return h;
+    }
+    return ROUTETAGS.map(f => f(i) || '').join('');
+  };
 /* Landschaft in jeder Karte der Kartenwahl */
 ROUTETAGS.push(i => `<span class="sbio">${bioName(bioOf(i))}</span>`);
 /* Regeltext (43-rules) */

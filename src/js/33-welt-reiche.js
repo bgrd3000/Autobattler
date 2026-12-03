@@ -116,7 +116,10 @@ ROUTETAGS.push(i => {
   if (!W || (S.rneu && S.rneu.i === i) || MAPS[i].site) return '';
   const k = bioOf(i),
     A = weltHerr(k);
-  if (A) return `<span class="hwelt" style="--wc:${weltCol(A.n)}">⚑ ${fzReich(k)} – Reich von <b>${A.n}</b> (${FAC[A.fac].n}), Halt ${haltTxt(W.reich[k].halt)}. Dein Gegner.</span>`;
+  if (A) {
+    const nx = foeFor(i, S.round + 1);
+    return `<span class="hwelt" style="--wc:${weltCol(A.n)}">⚑ ${fzReich(k)} – Reich von <b>${A.n}</b> (${FAC[A.fac].n}), Halt ${haltTxt(W.reich[k].halt)}. ${nx === A ? 'Dein Gegner.' : `Sie lassen euch durchziehen – ihr trefft auf ${nx.n}.`}</span>`;
+  }
   const nx = foeFor(i, S.round + 1);
   return `<span class="hwelt">⚑ ${fzReich(k)} – freies Land${nx ? `; ${nx.n} zieht hindurch` : ''}.</span>`;
 });

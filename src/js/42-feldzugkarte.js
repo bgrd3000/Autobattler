@@ -140,7 +140,9 @@ const f1 = v => v.toFixed(2);
 /* Haken: FZLAYER – weitere SVG-Ebenen über dem Bild (z. B. Heere, 42-welt-bild.js), Aufruf mit { V, s, tr, f1, fs };
    FZREGSUB – zweite Zeile unter dem Namen eines Reichs (Herr, Halt) */
 const FZLAYER = [],
-  FZREGSUB = [];
+  FZREGSUB = [],
+  /* FZHIDE – Ortsnamen an diesem Weltpunkt nicht zeigen (Nebel) */
+  FZHIDE = [];
 const fzReich = k => (WELT.reich && WELT.reich[k]) || bioName(k);
 /* Kreuze, die im gewählten Ausschnitt einander (oder den Standort) berühren würden, sanft auseinanderschieben */
 function fzApart(P, cur, d, V) {
@@ -188,7 +190,7 @@ function fzMapSVG(opts, spots) {
     orte = () =>
       url
       ? fzOrte()
-          .filter(o => free(o.x, o.y + fs * 1.5, o.n) && !RB.some(b => Math.abs(b[0] - o.x) < b[2] + lw(o.n) / 2 && o.y + fs * 1.5 - b[1] > -fs * 1.6 && o.y + fs * 1.5 - b[1] < fs * 1.6 + (b[3] || 0)))
+          .filter(o => !FZHIDE.some(f => f(o.x, o.y)) && free(o.x, o.y + fs * 1.5, o.n) && !RB.some(b => Math.abs(b[0] - o.x) < b[2] + lw(o.n) / 2 && o.y + fs * 1.5 - b[1] > -fs * 1.6 && o.y + fs * 1.5 - b[1] < fs * 1.6 + (b[3] || 0)))
           .map(o => `<text x="${f1(o.x)}" y="${f1(o.y + fs * 1.5)}" class="fzort${o.t === 'burg' ? ' b' : ''}" style="font-size:${f1(fs)}px">${o.n}</text>`)
           .join('')
       : '',
@@ -258,7 +260,7 @@ routeModal = function () {
       (i, j) =>
         `<button class="scard fzc${S.rspec && S.rspec.i === i ? ' spec' : ''}" data-a="route${i}" data-fz="${j}" title="${MAPS[i].d || ''}"><span class="sh"><span class="fznr">${j + 1}</span><b>${MAPS[i].n}</b></span><span class="sv">${mapSum(MAPS[i])}</span>${typeof routeTag === 'function' ? routeTag(i) : ''}</button>`
     ).join('');
-  return `<div class="smin fzwrap"><div class="reph"><h2>Nächstes Schlachtfeld</h2><button class="btn sm" data-a="rmap" title="Fenster schließen">✕</button></div><p class="note">${S.msg || ''}</p><div class="fzbox"><div class="fzleft">${M.map}<div class="fzunter"><p class="fzleg"><span class="fzk1">⚑</span> dein Heer<br><span class="fzk2">✕</span> zur Wahl<br><span class="fzk3">●</span> Sieg<br><span class="fzk4">●</span> Niederlage</p></div></div><div class="fzright">${cards}</div><svg class="fzlines" aria-hidden="true"></svg></div><details class="rfoe"><summary>Rangliste – du bist auf Platz ${me}</summary>${rankHTML()}</details></div>`;
+  return `<div class="smin fzwrap"><div class="reph"><h2>Nächstes Schlachtfeld</h2><button class="btn sm" data-a="rmap" title="Fenster schließen">✕</button></div><p class="note">${S.msg || ''}</p><div class="fzbox${S.fzGross ? ' gross' : ''}"><div class="fzleft">${M.map.replace('<div class="fzkarte">', `<div class="fzkarte"><button class="fzgr" data-a="fzGross" title="${S.fzGross ? 'Karte verkleinern' : 'Karte groß zeigen'}" aria-label="${S.fzGross ? 'Karte verkleinern' : 'Karte groß zeigen'}">${S.fzGross ? '✕' : '⤢'}</button>`)}<div class="fzunter"><p class="fzleg"><span class="fzk1">⚑</span> dein Heer<br><span class="fzk2">✕</span> zur Wahl<br><span class="fzk3">●</span> Sieg<br><span class="fzk4">●</span> Niederlage</p></div></div><div class="fzright">${cards}</div><svg class="fzlines" aria-hidden="true"></svg></div><details class="rfoe"><summary>Rangliste – du bist auf Platz ${me}</summary>${rankHTML()}</details></div>`;
 };
 /* Striche von den Karten zu den Kreuzen (nach dem Zeichnen, wenn es ein Layout gibt) */
 function fzLines() {
@@ -272,7 +274,24 @@ function fzLines() {
     mp = box.querySelector('.fzmap'),
     MR = mp && mp.getBoundingClientRect ? mp.getBoundingClientRect() : null,
     /* senkrechte Bahn in der Lücke zwischen Karte und Liste: die Striche laufen nicht über Legende und Übersicht */
-    gapX = MR ? MR.right - B.left + 5 : 0;
+    gapX = MR ? MR.right - B.left + 5 : 0,
+    /* schmaler Schirm: Karte oben, Liste darunter – die Striche laufen links in einer Bahn neben der Liste hoch */
+    c0 = box.querySelector('.fzc'),
+    stack = !!(MR && c0 && c0.getBoundingClientRect().top >= MR.bottom - 2);
+  if (box.classList && box.classList.contains('gross')) {
+    if (ov) ov.innerHTML = '';
+    /* groß: einmal zum eigenen Heer scrollen */
+    const L = box.querySelector('.fzleft'),
+      h = box.querySelector('.fzhier');
+    if (L && h && h.getBoundingClientRect && !L.dataset.sc) {
+      const r = h.getBoundingClientRect(),
+        q = L.getBoundingClientRect();
+      L.scrollLeft += r.left - q.left - q.width / 2;
+      L.scrollTop += r.top - q.top - q.height / 2;
+      L.dataset.sc = 1;
+    }
+    return;
+  }
   box.querySelectorAll('.fzc').forEach((c, n) => {
     const j = c.dataset.fz,
       x = box.querySelector(`.fzx[data-fz="${j}"] .fzhit`);
@@ -287,8 +306,11 @@ function fzLines() {
       ye = MR ? Math.min(MR.bottom - B.top - 6, Math.max(MR.top - B.top + 6, y2)) : y2,
       gx = Math.max(gapX, 0) + n * 4,
       r = Math.min(8, Math.abs(y1 - ye) / 2);
-    const d = !MR
+    const lx = 3 + n * 4 /* Bahn im linken Rand */,
+      d = !MR
       ? `M${x1} ${y1}L${x2} ${y2}`
+      : stack
+      ? `M${x1.toFixed(1)} ${y1.toFixed(1)}H${lx}V${y2.toFixed(1)}H${x2.toFixed(1)}`
       : `M${x1.toFixed(1)} ${y1.toFixed(1)}H${(gx + r).toFixed(1)}Q${gx.toFixed(1)} ${y1.toFixed(1)} ${gx.toFixed(1)} ${(y1 + Math.sign(ye - y1) * r).toFixed(1)}V${(ye - Math.sign(ye - y1) * r).toFixed(1)}Q${gx.toFixed(1)} ${ye.toFixed(1)} ${(gx - r).toFixed(1)} ${ye.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
     P.push(`<path d="${d}" data-fz="${j}"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3"/>`);
   });
@@ -310,3 +332,12 @@ if (typeof window !== 'undefined' && window.addEventListener) {
   document.addEventListener('pointerover', e => hl(e, true));
   document.addEventListener('pointerout', e => hl(e, false));
 }
+/* zu kleine Karte (Florens, 3.12., 13:03): Knopf ⤢ zeigt die Karte bildschirmgroß; Kreuze wählen dort wie sonst */
+regAct({
+  fzGross: () => {
+    S.fzGross = !S.fzGross;
+  }
+});
+hookOn('round', () => {
+  if (S) S.fzGross = false;
+});

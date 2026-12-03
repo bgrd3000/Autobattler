@@ -39,8 +39,9 @@ function heerSchritt(a, z) {
   const zp = ortPos(z);
   return G[a].slice().sort((p, q) => weltDist(ortPos(p), zp) - weltDist(ortPos(q), zp))[0] ?? a;
 }
-/* Ziel: das nächste Dorf, das nicht geplündert ist (Raubritter nehmen auch Burgen) */
+/* Ziel: das nächste Dorf, das nicht geplündert ist (Raubritter nehmen auch Burgen); Höhlen bleiben, wo sie sind */
 function heerZiel(h) {
+  if (h.hoehle) return -1;
   const p = ortPos(h.ort),
     belegt = new Set(S.welt.heere.filter(x => x !== h).map(x => x.ziel));
   let best = -1,
@@ -72,7 +73,7 @@ const heerDroht = h => (h.ziel >= 0 && heerSchritt(h.ort, h.ziel) === h.ziel ? h
     (S.welt ? S.welt.heere : [])
       .filter(h => h.art === art && heerReich(h))
       .sort((a, b) => weltDist(weltPos(), ortPos(a.ort)) - weltDist(weltPos(), ortPos(b.ort)))[0] || null,
-  heerTxt = h => `${h.n} (${NEUF[h.art].n}${h.st > 1 ? `, Stufe ${h.st}` : ''})`;
+  heerTxt = h => `${h.n} (${NEUF[h.art].n}${h.hoehle ? ', in ihrer Höhle' : ''}${h.st > 1 ? `, Stufe ${h.st}` : ''})`;
 /* Takt: ziehen, plündern, wachsen, neue Heere */
 WELTH.takt.push(W => {
   if (S.round < WELTQ.from) return;
@@ -80,6 +81,7 @@ WELTH.takt.push(W => {
     h.age++;
     if (h.age % WELTQ.grow === 0 && h.st < WELTQ.maxSt) h.st++;
     /* nach dem Plündern lagert das Heer (WELTQ.rast Takte) */
+    if (h.hoehle) continue;
     if (h.rast > 0) {
       h.rast--;
       continue;
@@ -130,6 +132,8 @@ WELTH.takt.push(W => {
       if (h) {
         const alt = S.ename;
         A.n = h.n;
+        A.wst = h.st;
+        A.whoehle = !!h.hoehle;
         S.ename = `${h.n} · ${NEUF[f].n}${h.st > 1 ? ` (Stufe ${h.st})` : ''}`;
         S.msg0 = (S.msg0 || '').split(alt).join(S.ename);
         S.msg = (S.msg || '').split(alt).join(S.ename);

@@ -20,7 +20,7 @@ function ortPluendern(i, wer) {
   const W = S.welt;
   if (!W || i < 0) return;
   W.ort[i] = { s: 'pl', r: S.round };
-  weltNews(`🔥 ${ortN(i)} wurde geplündert – von ${wer}.`);
+  weltNews(`🔥 ${ortN(i)} wurde geplündert (${wer}).`);
 }
 /* befreien; Dank nur beim ersten Mal (auch ein wieder aufgebauter Ort dankt nicht zweimal) */
 function ortBefreien(i, quiet) {
@@ -38,7 +38,8 @@ function ortBefreien(i, quiet) {
     S.col[k] = (S.col[k] || 0) + 1;
     got.push(RES[k].n);
   }
-  const t = `🏳 ${o.n} ist befreit und dankt mit ${got.join(' und ')}.`;
+  const g = typeof goldAdd === 'function' ? goldAdd(GOLDQ.dank[o.t] || 0) : 0,
+    t = `🏳 ${o.n} ist befreit und dankt mit ${got.join(' und ')}${g ? ` und ${g} Gold` : ''}.`;
   if (!quiet) weltNews(t);
   return t;
 }

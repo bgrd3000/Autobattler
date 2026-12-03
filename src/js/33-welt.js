@@ -24,9 +24,11 @@ const WELTQ = {
   halt: 3 /* Halt eines Stammreichs */,
   duelX: 0.25 /* Sieg im KI-Duell bei vollem Halt: so oft greift das Volk ins Nachbarreich */,
   claim: 0.35 /* Volk ohne Reich gewinnt ein Duell: so oft nimmt es ein freies Reich */,
-  news: 4 /* Zeilen Weltgeschehen in der Kartenwahl */
+  news: 5 /* Zeilen Weltgeschehen in der Kartenwahl */
 };
 const WELTH = { init: [], takt: [], wahl: [] };
+/* weitere Angaben in der Kopfzeile (42-panels.js), z. B. Gold */
+const HEADX = [];
 const weltOn = () => !WELTQ.off && typeof S !== 'undefined' && !!S && !S.mp && !!S.fac && !!S.ai && S.ai.length > 0 && S.ai.every(a => a.fac);
 /* Zustand holen (beim ersten Mal anlegen); null ohne Welt */
 function weltGet() {
