@@ -2148,6 +2148,7 @@ function boardRender(B) {
       L.push({
         k: 'e' + u.uid,
         t: u.t,
+        nld: u.lead ? 1 : 0,
         ch: u.ch ? u.ch.c : '',
         side: 1,
         st: u.s,
@@ -2183,6 +2184,7 @@ function boardRender(B) {
       vis.map(u => ({
         k: 'b' + u.id,
         t: u.t,
+        nld: u.nld || 0,
         ch: u.ch,
         fl: u.fl,
         side: u.side,

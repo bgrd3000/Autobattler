@@ -22,6 +22,8 @@ const gfLookKey = t => 't' + Math.min(3, (U[t] && U[t].tier) || 1);
 const gfLookSc = s => (s.noLook ? 1 : (LOOK.tier[gfTier(s)] || {}).sc || 1);
 /* Umhang der Stufe 3: lang, Seitenfarbe, Goldsaum */
 function gfLookBack(g, r, s, P, S) {
+  /* Anführer neutraler Heere (48-gfx-neutral.js) */
+  if (s.lead) return (NGF.hit = 1), gfLeadBack(g, r, s);
   const T = LOOK.tier[gfTier(s)];
   if (!T || !T.cloak || s.noLook) return;
   gfPoly(g, [[-0.7 * r, 0], [0.7 * r, 0], [0.6 * r, 0.95 * r], [0, 1.12 * r], [-0.6 * r, 0.95 * r]], S.dk);
@@ -35,6 +37,7 @@ function gfLookBack(g, r, s, P, S) {
 }
 /* Helmbusch: von der Stirn nach hinten; Stufe 3 golden mit Stirnreif */
 function gfLookHead(g, r, s, P, S) {
+  if (s.lead) return gfLeadHead(g, r, s);
   const T = LOOK.tier[gfTier(s)];
   if (!T || s.noLook) return;
   const col = T.gold || S.tr,

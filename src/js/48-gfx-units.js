@@ -107,8 +107,10 @@ function gfxModels(o, deg, ms, seen) {
     let m = GU.M.get(key);
     if (!m) m = guNew(key);
     seen.add(key);
-    if (m.F !== F) {
-      m.F = F;
+    /* vorderste Figur des Regiments mit dem Anführer eines neutralen Heeres (42-neutral-bild.js) */
+    const FF = i === 0 && o.nld ? gfFrames(o.t, side, 'L') : F;
+    if (m.F !== FF) {
+      m.F = FF;
       m.fi = -1;
     }
     const [cx, cy] = guSlot(o.fm, GP.P ? GP.P[i] : i, n, f, rk),
