@@ -898,16 +898,21 @@ function useIt(o, fn) {
    dazu Raserei, Hetzjagd, Speere gegen Reiterei, der Held im Regiment und der Wuttrank */
 /* Durchbruch: Vernichtet ein Regiment mit Durchbruch im Nahkampf ein feindliches Regiment, ist es BRK.t Sekunden
    lang schneller (BRK.spd, siehe spF) und seine nächsten BRK.n Nahkampfangriffe treffen ×BRK.atk.
-   Jede weitere Vernichtung frischt beides auf. */
+   Neu ausgelöst wird er erst, wenn der letzte abgelaufen ist – keine Kette mehr (Florens, 3.12., 22:40: „Meine
+   Sturmschwadron reitet regelmäßig 4–5 Einheiten in Sekunden nieder. Durchbruch verändern“). Der Zuschlag wirkt
+   nicht auf einen Sturmangriff (siehe brkMult): Anlauf und Durchbruch stapeln sich nicht. */
 const BRK = { t: 6, spd: 0.3, n: 3, atk: 1.5 };
 function breakThrough(u, ev) {
+  if (u.brkT > CTX.t) return;
   u.brkT = CTX.t + BRK.t;
   u.brkN = BRK.n;
   ev.push({ k: 'brk', a: [u.x, u.y], b: [u.x, u.y], id: u.id, tid: u.id, side: u.side, n: u.t });
 }
-/* Zuschlag eines Nahkampfangriffs nach einem Durchbruch; verbraucht einen der BRK.n Angriffe */
-function brkMult(u, ranged) {
+/* Zuschlag eines Nahkampfangriffs nach einem Durchbruch; verbraucht einen der BRK.n Angriffe.
+   Ein Sturmangriff (Anlauf reicht, B gegeben) bekommt ihn nicht und verbraucht keinen. */
+function brkMult(u, ranged, B) {
   if (ranged || !(u.brkN > 0)) return 1;
+  if (B && (B.charge || B.cls === 'cav') && chgK(u, B) > 0) return 1;
   u.brkN--;
   return BRK.atk;
 }
@@ -962,6 +967,16 @@ function hitAttack(u, t, us, B, T, ranged, mult) {
    Die Wucht wächst mit dem Anlauf (Florens, 2.12., 20:55): ab chgRun steigend, voll beim full-fachen Weg
    (Reiterei 16 → 32 Schritt). chgK = 0 … 1 = Anteil des vollen Sturmangriffs; die Staubwolke erst ab show. */
 const CHGRUN = { cav: 16, other: 8, full: 2, show: 0.5 };
+/* Zuschläge des Sturmangriffs (bei voller Wucht) addieren sich statt sich zu vervielfachen, mit Deckel
+   (Florens, 3.12., 22:40: „die sich addierenden Boni von Keil und Ansturm abschwächen“): Reiterei +50 %,
+   mit Ansturm +100 %, Keil +25 %, Wucht je Punkt Dichte-Unterschied ±10 % (höchstens +40 %), zusammen höchstens +120 %.
+   Vorher ×(1,5 + 0,4 Keil) × bis 1,6 Dichte – schwere Reiterei im Keil ×2,8, mit Ansturm bis ×3,8. */
+const CHGB = { cav: 0.5, charge: 1, wedge: 0.25, den: 0.1, denMin: -0.5, denMax: 0.4, max: 1.2 };
+/* Zuschlag des Sturmangriffs bei voller Wucht (0 … CHGB.max), vor Anlauf und Karree */
+function chgAdd(u, B, tDen) {
+  const d = Math.max(CHGB.denMin, Math.min(CHGB.denMax, CHGB.den * ((u.den || 2) - tDen)));
+  return Math.min(CHGB.max, (B.charge ? CHGB.charge : CHGB.cav) + (u.fm === 'wedge' ? CHGB.wedge : 0) + d);
+}
 const chgRun = B => (B.cls === 'cav' ? CHGRUN.cav : CHGRUN.other);
 function chgK(u, B) {
   const r0 = chgRun(B),
@@ -972,7 +987,7 @@ function chgK(u, B) {
    Hinterhalt. Gibt { a, chg } zurück (chg = es war ein Sturmangriff) */
 function hitMods(u, t, us, B, T, ranged, ev, a) {
   /* Sturmangriff nach Anlauf: ab chgRun (Reiterei 16, sonst 8 Schritt) steigend, voll beim doppelten Weg. Reiterei immer
-     (voll ×1,5, mit Ansturm ×2), sonst nur mit Ansturm. Wucht (Dichte des Angreifers) gegen Dichte des Ziels, Mutprobe
+     (Zuschläge siehe CHGB/chgAdd), sonst nur mit Ansturm. Wucht (Dichte des Angreifers) gegen Dichte des Ziels, Mutprobe
      erst ab halbem Anlauf-Bonus; im Wald kein Sturmangriff, Lanzenwall hebt ihn auf (Schaden am Angreifer nach Wucht). */
   let chg = 0;
   /* Gelände gegen Sturmangriff: Wald, Geröll (Reiterei), Dorf (gegen Reiterei), Hecke vor dem Ziel */
@@ -989,12 +1004,11 @@ function hitMods(u, t, us, B, T, ranged, ev, a) {
       if (ev) ev.pikes = 1;
     }
     if (!pikeFront) {
-      let base = (B.charge ? 2 : 1.5) + (u.fm === 'wedge' ? 0.4 : 0);
+      let add = chgAdd(u, B, tDen);
       /* ins Karree verpufft der Sturmangriff zur Hälfte */
-      if (t.fm === 'square') base = 1 + (base - 1) / 2;
-      const f = Math.max(0.5, Math.min(1.6, 1 + 0.15 * ((u.den || 2) - tDen)));
+      if (t.fm === 'square') add /= 2;
       /* Wucht nach Anlauf: kurzer Anlauf wenig, ab dem doppelten Weg voll */
-      a = Math.round(a * (1 + (base - 1) * ck) * (1 + (f - 1) * ck));
+      a = Math.round(a * (1 + add * ck));
       chg = 1;
       if (ev) ev.charge = 1;
       if ((u.den || 2) > tDen && !t.flee && ck >= CHGRUN.show) t.mtq = t.mtq || 'charge';
@@ -1190,7 +1204,7 @@ function hit(u, t, us, pierce, ev, ranged, mult) {
     crush = us
       .filter(o => o.hp > 0 && o.side !== t.side && UB(o).crush && gapAB(o, t) <= 12)
       .reduce((s, o) => Math.max(s, UB(o).crush), 0);
-  let a = hitAttack(u, t, us, B, T, ranged, (mult || 1) * brkMult(u, ranged));
+  let a = hitAttack(u, t, us, B, T, ranged, (mult || 1) * brkMult(u, ranged, B));
   /* Tränke beim ersten Nahkampf: Wut (Angreifer), Steinhaut (Ziel) */
   if (!ranged && CTX) {
     if (u.use && !u.useU && u.use.use === 'rage') useIt(u, () => ((u.rageT = CTX.t + 8), (u.rageV = u.use.v)));
