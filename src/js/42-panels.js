@@ -103,7 +103,8 @@ function cfgHTML() {
   const c = S.cfg || CFG0;
   return `<div class="cfg cfgs"><span><b>${esc(S.army)}</b> <span class="note">${c.n} Heere · ${c.lives || 3} Leben · Gegner: ${seatSum(c)}</span></span><button class="btn sm" data-a="suOpen">⚙ Spieloptionen</button></div>`;
 }
-/* Befehlsleiste über der Karte beim Aufstellen: alles, was vor dem Kampf noch zu tun ist, ohne Scrollen.
+/* Befehlsleiste beim Aufstellen, unter Karte und Heerliste direkt über den Aktionsknöpfen (Florens, 3.12.: über der
+   Karte soll nichts mehr stehen): Strategie bzw. General aufstellen, Charaktere ohne Regiment.
    Knöpfe mit Klasse „todo“ leuchten, solange dort etwas offen ist. */
 function cmdBar() {
   const gl = genOnField(),
@@ -156,7 +157,8 @@ function rsvStrip(res, room) {
     )
     .join('')}</div></div>`;
 }
-/* Strategie-Fenster: empfohlene Pläne zuerst (mit Begründung aus dem Heer), unpassende ausgegraut mit dem, was fehlt */
+/* Strategie-Fenster: empfohlene Pläne zuerst (mit Begründung aus dem Heer). Steht der General auf dem Feld, ist jede
+   Strategie wählbar; was weniger passt, trägt nur einen Hinweis (Florens, 3.12.) */
 function stratModal() {
   const gl = genOnField(),
     on = onboard(),
@@ -165,8 +167,8 @@ function stratModal() {
       .map(([k, f]) => ({ k, f, fit: stratFit(k, on), top: best.indexOf(k) }))
       .sort((a, b) => (a.top < 0 ? 9 : a.top) - (b.top < 0 ? 9 : b.top) || b.fit.ok - a.fit.ok),
     cards = L.map(({ k, f, fit, top }) => {
-      const ok = gl && fit.ok;
-      return `<button class="scard${S.form === k ? ' on' : ''}${top >= 0 ? ' top' : ''}" data-a="form" data-v="${k}"${ok ? '' : ' disabled'}><span class="sh">${ico(f.ic)}<b>${f.n}</b>${top >= 0 ? '<small class="rec">empfohlen</small>' : ''}${S.form === k ? '<small class="cur">gewählt</small>' : ''}</span><span class="sw${fit.ok ? '' : ' no'}">${fit.ok ? '✓' : '✗'} ${fit.why}</span><span class="sd">${f.d}</span><span class="sv">Vorbild: ${f.hist}</span></button>`;
+      const ok = !!gl;
+      return `<button class="scard${S.form === k ? ' on' : ''}${top >= 0 ? ' top' : ''}" data-a="form" data-v="${k}"${ok ? '' : ' disabled'}><span class="sh">${ico(f.ic)}<b>${f.n}</b>${top >= 0 ? '<small class="rec">empfohlen</small>' : ''}${S.form === k ? '<small class="cur">gewählt</small>' : ''}</span><span class="sw${fit.ok ? '' : ' no'}">${fit.ok ? '✓' : '⚠'} ${fit.why}</span><span class="sd">${f.d}</span><span class="sv">Vorbild: ${f.hist}</span></button>`;
     }).join('');
   return `<div class="smin"><div class="reph"><h2>Strategie des Generals</h2><button class="btn sm" data-a="stratM">✕</button></div><p class="note">${gl ? `${genName(S.fac)} (Stufe ${gl}) befiehlt das ganze Heer – je höher die Stufe, desto schneller greifen seine Befehle. Empfohlen ist, was zu deinen aufgestellten Regimentern passt. Die Wahl stellt sie passend auf und zeigt den Plan auf der Karte.` : genRes() ? genResTxt() : `Ohne ${genName(S.fac)} keine Strategie – anwerben beim Rüsten im Reiter „Truppen“.`}</p><div class="scards">${cards}</div></div>`;
 }
@@ -712,13 +714,13 @@ function actButtons(B, su) {
     }
     if ((S.selS.length || S.selU.length || S.pend >= 0) && S.step !== 'deploy')
       b.push(btn('clear', 'Auswahl aufheben'));
+    /* ohne Aufklärung gibt es nichts zu zeigen – dann steht hier kein Knopf (Florens, 3.12.: „Feind im Nebel“ kann raus) */
     const pv = () =>
+      (!S.enemy || hasRecon()) &&
       b.push(
         !S.enemy
           ? btn('x', S.opp && S.opp.human ? 'Gegner stellt selbst auf' : 'Gegner nach dem Draft', true)
-          : !hasRecon()
-            ? btn('x', TROSS.on ? 'Gegner im Nebel (Aufklärung fehlt)' : 'Gegner im Nebel', true)
-            : btn('prev', S.prev ? 'Gegner verbergen' : 'Gegner zeigen', false, S.prev ? 'on' : '')
+          : btn('prev', S.prev ? 'Gegner verbergen' : 'Gegner zeigen', false, S.prev ? 'on' : '')
       );
     if (S.step === 'draft') {
       if (S.picks > 0 && TESTB) b.push(btn('autoD', 'Rest automatisch wählen · Test', false, 'main'));
@@ -733,7 +735,7 @@ function actButtons(B, su) {
         );
       else {
         b.push(...(TESTB ? [btn('autoP', 'Automatisch aufstellen · Test')] : []), btn('allRes', 'Alle in Reserve'), trossHTML(fieldMeta()));
-        /* Strategie des Generals: Befehlsleiste über der Karte (cmdBar) und Fenster (stratModal) */
+        /* Strategie des Generals: Befehlsleiste unter der Karte (cmdBar) und Fenster (stratModal) */
       }
       pv();
       /* Wetterkunde (Tross): je Stufe einmal je Schlacht neues Wetter – nicht im Mehrspieler, dort legt der Server
@@ -1107,52 +1109,6 @@ function rankHTML() {
   ).join(
     ''
   )}</table>${du}<p class="note">Sieg 3 Punkte. ${endless() ? `Der Feldzug endet mit deiner ${lives()}. Niederlage (noch ${livesLeft()} Leben).${aiPressNow() ? ` Die Feinde werden stärker: ${pressTxt(aiPressNow())}.` : ''}` : `Wer nach ${NB()} Schlachten vorn liegt, gewinnt den Feldzug.`}</p>`;
-}
-
-/* Anwerben: oben, was mit deinen Rohstoffen jetzt geht; darunter, was noch fehlt.
-   Ein Tipp auf „Anwerben“ wählt die passenden Steine (beste Güte) selbst. */
-function chRecruitList(sel) {
-  const has = k => S.stash.filter(s => s.type === 'st' && s.k === k).length,
-    L = Object.entries(CHR)
-      .filter(([, C]) => C.fac === S.fac && !C.free)
-      .map(([c, C]) => {
-        const auto = chAuto(c),
-          can = auto ? [1] : [],
-          need = C.need.reduce((m, k) => ((m[k] = (m[k] || 0) + 1), m), {}),
-          chips = Object.entries(need)
-            .map(([k, n]) => {
-              const ok = has(k) >= n;
-              return `<span class="rc ${ok ? 'ok' : 'no'}">${n > 1 ? n + '× ' : ''}${FAMN[k]} ${ok ? '✓' : '– fehlt'}</span>`;
-            })
-            .join(''),
-          k = chCheck(c, sel),
-          aq = auto ? auto.reduce((a, i) => a + stQ(S.stash[i]), 0) - auto.length : 0,
-          btns = auto
-            ? btn(
-                'recruit',
-                `Anwerben<small>zahlt ${auto.map(i => stName(S.stash[i])).join(' + ')}${aq ? ` · Güte ${aq}` : ''} · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (CHLV - 1)}</small>`,
-                false,
-                'pri'
-              ).replace('data-a="recruit"', `data-a="recruit" data-v="${c}|auto"`)
-            : '',
-          manual = k
-            ? btn('recruit', `Mit deiner Auswahl${k.q ? ` (Güte ${k.q})` : ''}`).replace(
-                'data-a="recruit"',
-                `data-a="recruit" data-v="${c}"`
-              )
-            : '';
-        const html = `<div class="offc${can.length ? ' ready' : ' dim'}"><div class="offh"><span class="ti">${chSVG(c)}</span><div><strong>${C.n}</strong> <span class="tag">${RKN[C.rk]}</span><details class="chd"><summary>Wirkung & Befehlsradius</summary>${chExplain(c, 0)}</details><div class="rcs">${chips}</div></div></div>${btns || manual ? `<div class="cbt">${btns}${manual}</div>` : ''}</div>`;
-        return { html, ok: can.length > 0 };
-      });
-  const ok = L.filter(x => x.ok),
-    no = L.filter(x => !x.ok);
-  return (
-    `<h3>Anwerben – jetzt möglich (${ok.length})</h3>` +
-    (ok.length
-      ? ok.map(x => x.html).join('')
-      : `<p class="note">Mit deinen Rohstoffen geht gerade keiner.</p>`) +
-    (no.length ? `<h3>Noch nicht möglich</h3>` + no.map(x => x.html).join('') : '')
-  );
 }
 
 /* Marken für Magie und Auren: Farbe des Elements (bei Kombinationen beide Farben) */
