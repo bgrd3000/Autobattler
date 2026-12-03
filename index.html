@@ -32901,7 +32901,7 @@ Object.assign(EVT, {
     o: [
       { n: 'Kämpfen', d: () => 'Die Banditen sind dein Gegner in dieser Runde (statt des geplanten Heeres). Sieg: zusätzliche Beute.', go: () => neuFight('nb') },
       { n: 'Wagen opfern', d: () => 'Gib 2 Rohstoffe ab.', ok: () => evRawN() >= 2, go: () => (evPayAny(2), 'Die Banditen ziehen mit ihrer Beute ab.') },
-      { n: 'Fliehen', d: () => 'Alle Regimenter −1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', -1), 'Das Heer entkommt, aber die Männer sind erschüttert: −1 Mut.') }
+      { n: 'Fliehen', d: () => ewD.big(evRegs(), 'ld', -2, 'Alle Regimenter') + '.', go: () => (ew.big(evRegs(), 'ld', -2), 'Das Heer entkommt, aber die Männer sind erschüttert.') }
     ]
   },
   neuZoll: {
@@ -32921,7 +32921,7 @@ Object.assign(EVT, {
     t: () => 'Gerissene Ochsen, Spuren so groß wie Schilde. Etwas jagt das Heer.',
     o: [
       { n: 'Jagen', d: () => 'Die Bestien sind dein Gegner in dieser Runde. Sieg: zusätzliche Beute.', go: () => neuFight('nm') },
-      { n: 'Wachen verdoppeln', d: () => 'Alle Regimenter −1 Initiative in der nächsten Schlacht (müde Wachen).', go: () => (evAll(evRegs(), 'ini', -1), 'Die Nacht bleibt ruhig, aber das Heer ist müde: −1 Initiative.') }
+      { n: 'Wachen verdoppeln', d: () => ewD.big(evRegs(), 'ini', -2, 'Alle Regimenter') + ' (müde Wachen).', go: () => (ew.big(evRegs(), 'ini', -2), 'Die Nacht bleibt ruhig, aber das Heer ist müde.') }
     ]
   },
   neuRenegat: {
