@@ -8728,6 +8728,7 @@ body[data-bt='gear'] .tabsc {
 .alcn .mkln {
   display: block;
   color: #e6d6a8;
+}
 /* Feldzugskarte (42-feldzugkarte.js): Landkarte links, Schlachtfelder rechts, Striche dazwischen */
 .fzbox {
   position: relative;
