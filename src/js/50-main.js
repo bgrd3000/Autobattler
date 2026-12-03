@@ -225,6 +225,11 @@ document.addEventListener('click', e => {
     menu: () => document.body.classList.toggle('menuOn') && hookEmit('menu'),
     ofl: () => ((S.ofl = v), (S.oall = false)),
     oall: () => (S.oall = true),
+    /* Abschnitt einer Rolle in „Jetzt möglich“ auf- oder zuklappen (v = 'rolle:1|0') */
+    ogr: () => {
+      const [k, on] = String(v).split(':');
+      S.ogr = { ...(S.ogr || {}), [k]: on === '1' };
+    },
     finf: () => (S.finf = S.finf === v ? '' : v),
     stash: () => tapStash(+v),
     unit: () => tapUnit(+v),

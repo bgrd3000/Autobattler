@@ -8,7 +8,7 @@
        42-unit-rules.js), darunter Charakter und Plätze in voller Größe mit ✕ zum Ablegen
    Gegenstände haben keinen eigenen Regeltext: sie ändern die Werte direkt; Auren und Fähigkeiten stehen bei den
    Regeln der Einheit. Wer einen Charakter oder Gegenstand wählt, sieht je Regiment die Vorschau (alPrev).
-   Angeworben werden Charaktere im Reiter Truppen (bpChars in 42-build-pick.js); alle Rezepte stehen unten aufklappbar.
+   Angeworben werden Charaktere im Reiter Truppen (bpChars in 42-build-pick.js).
    Der Reiter-Schlüssel bleibt 'gear' (Farben, Zieh-Ziele hängen daran).
    Aufruf: campPanel() aus renderTabs (42-panels.js).
    Aktionen: alSel (Charakter wählen), alCh (zuweisen), alDet (lösen), alMore (aufklappen), alMs (Symbol-Platz), alDis/alDisNo (entlassen, zweistufig). */
@@ -166,9 +166,6 @@ function campPanel() {
     (grp || its.length ? `<div class="alsec gstash" data-gt="stash"><h4>Gegenstände im Lager</h4>${grp}</div>` : '') +
     (stab ? `<div class="alsec"><h4>Stab <small>ohne Regiment</small></h4><div class="altiles">${stab}</div></div>` : '') +
     `<div class="alsec"><h4>Regimenter</h4>${us.length ? `<div class="altiles">${us.map(u => alUnit(u, selSl, S.selC ? gch(S.selC) : null, selIt, free.length)).join('')}</div>` : '<p class="note">Noch keine Regimenter – im Reiter Truppen bauen.</p>'}</div>` +
-    (typeof chRecruitList === 'function'
-      ? `<details class="alrec"><summary>Charaktere: alle Rezepte</summary><p class="hint2 one">Angeworben wird im Reiter Truppen unter „Jetzt möglich“, sobald die Steine da sind.</p>${chRecruitList([])}</details>`
-      : '') +
     `</div>`
   );
 }
