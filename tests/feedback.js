@@ -12,7 +12,9 @@ const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'fb-')),
   FILE = path.join(DIR, 'feedback.jsonl');
 const req = (method, p, body, ip) =>
   new Promise((res, rej) => {
-    const r = http.request({ host: '127.0.0.1', port: PORT, path: p, method, headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': ip || '1.1.1.1' } }, s => {
+    /* agent: false – jede Anfrage auf einer eigenen Verbindung; sonst trifft die Anfrage nach der abgelehnten zu großen
+       (der Server kappt dort die Verbindung) gelegentlich die tote Leitung und der Test schlägt zufällig fehl */
+    const r = http.request({ agent: false, host: '127.0.0.1', port: PORT, path: p, method, headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': ip || '1.1.1.1' } }, s => {
       let d = '';
       s.on('data', c => (d += c));
       s.on('end', () => {
