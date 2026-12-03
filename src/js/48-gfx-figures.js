@@ -246,12 +246,14 @@ function gfMan(g, r, s, fr) {
     two = w === 'pike' || w === 'halb';
   /* Gestalt je Volk (48-gfx-folk): Zwerge klein und breit, Orks groß, Elfen schlank */
   g.save();
-  g.scale(F.sc, F.sc);
+  g.scale(F.sc * gfLookSc(s), F.sc * gfLookSc(s));
   /* Füße */
   gfEll(g, -0.32 * r, 0.12 * r - walk * 0.42 * r, 0.16 * r, 0.24 * r, '#2a221e', 0, 1.2);
   gfEll(g, 0.32 * r, 0.12 * r + walk * 0.42 * r, 0.16 * r, 0.24 * r, '#2a221e', 0, 1.2);
   /* Umhang, Fell, Wappenrock hinten */
   gfFolkBack(g, r, s, P, S);
+  /* Umhang der Stufe 3 (48-gfx-look) */
+  gfLookBack(g, r, s, P, S);
   /* Rumpf (Seitenfarbe) mit Saum, Breite und Tiefe je Volk */
   const bw = (heavy ? F.sw + 0.1 : F.sw) * r,
     bd = (heavy ? F.sd + 0.06 : F.sd) * r;
@@ -268,7 +270,13 @@ function gfMan(g, r, s, fr) {
     arm = (fr === 1 ? -0.1 : fr === 2 ? 0.1 : 0) * r;
   /* linke Hand: Schild, Bogen, Zweithand */
   if (w === 'shield' || w === 'sspear') gfShield(g, r, fc, side, P);
-  else if (w === 'bow') gfBow(g, r, fr === 5, P.wood);
+  else if (w === 'bow') {
+    /* Bogen größer: Schützen an der Silhouette erkennbar (48-gfx-look) */
+    g.save();
+    g.scale(LOOK.wsc.bow, LOOK.wsc.bow);
+    gfBow(g, r, fr === 5, P.wood);
+    g.restore();
+  }
   /* rechte Hand mit Waffe, Haltung je Bild */
   const [rot, fwd] = gfPose(w, fr);
   const hx = ranged || two || w === 'gun' ? 0.32 * r : (F.sw - 0.28) * r,
@@ -276,7 +284,10 @@ function gfMan(g, r, s, fr) {
   if (w && w !== 'bow') {
     g.save();
     g.translate(hx, hy);
-    g.rotate(rot);
+    /* Haltung je Waffenart schräg, damit Klinge, Axt, Büchse und Stange verschieden aussehen (48-gfx-look) */
+    g.rotate(rot + (LOOK.wrot[w] || 0));
+    /* Waffe größer, je Art (48-gfx-look) */
+    g.scale(LOOK.wsc[w] || LOOK.wsc._, LOOK.wsc[w] || LOOK.wsc._);
     gfWeapon(g, w, r, P, fr, fc, side);
     g.restore();
   }
@@ -287,6 +298,10 @@ function gfMan(g, r, s, fr) {
   if (w === 'taxe') for (const k of [-0.35, 0.05]) gfPoly(g, [[k * r, 0.42 * r], [(k + 0.22) * r, 0.36 * r], [(k + 0.24) * r, 0.58 * r], [k * r, 0.56 * r]], gfMix(P.mt, 1.1), 1);
   /* Kopf je Volk (48-gfx-folk) */
   gfFolkHead(g, r, fc, side, P, heavy);
+  /* Helmbusch der Stufe 2 und 3 (48-gfx-look) */
+  gfLookHead(g, r, s, P, S);
+  /* Zeichen der Gabe bei geheimen Abarten (48-gfx-rare) */
+  if (s.mark) rkMark(g, r, s);
   g.restore();
 }
 /* Vierbeiner von oben (Pferd, Hund, Bär, Tiger): Körper, Hals/Kopf vorn, Schweif hinten, Beine im Schritt */
@@ -512,8 +527,15 @@ function gfPaint(g, s, fr) {
   }
   g.save();
   /* neue Völker zeichnen eigene Gestalten (Hirsche, Kröten, Krähen, Baumriesen …) selbst (19-volk-*.js) */
+  /* seltene Einheiten haben eigene Figuren (48-gfx-rare). Geheime Abarten (19-rare-combo, Feld gift): mit Fähigkeit,
+     Wert oder Zusatzplatz als gewöhnliche Kombination mit Zeichen der Gabe (rkSecret), als neue Truppengattung mit der
+     Figur ihrer seltenen Einheit */
+  s = rkSecret(s);
+  RMK.hit = 0;
+  const RF0 = RFIG[s.u] || RFIG[(U[s.u] || {}).gift];
+  if (RF0 && RF0(g, r, s, f)) s = { ...s, done: 1 };
   const VX = typeof VOLK !== 'undefined' && VOLK[s.fc] && VOLK[s.fc].gfx;
-  if (VX && VX.paint && VX.paint(g, r, s, f)) s = { ...s, done: 1 };
+  if (!s.done && VX && VX.paint && VX.paint(g, r, s, f)) s = { ...s, done: 1 };
   if (!s.done) switch (s.b) {
     case 'cav':
       if (s.mount === 'chariot') {
@@ -548,9 +570,9 @@ function gfPaint(g, s, fr) {
         gfPegasus(g, r, s, f);
         break;
       }
-      /* Greifenreiter (48-gfx-folk) */
+      /* Greifenreiter (48-gfx-rare) */
       if (s.mount === 'griffin') {
-        gfGriffin(g, r, s, f);
+        rkGriffin(g, r, s, f);
         break;
       }
       g.scale(GF_BIG.fly, GF_BIG.fly);
@@ -570,6 +592,8 @@ function gfPaint(g, s, fr) {
     default:
       gfMan(g, r, s, f);
   }
+  /* Zeichen der Gabe, wenn keine Mannsfigur es schon auf den Rücken gemalt hat (Wesen, Geschütze) */
+  if (s.mark && !RMK.hit) rkMark(g, r, s, 0.2, 1.3);
   g.restore();
   gfLight(g, r);
   if (dead) {
@@ -596,8 +620,8 @@ function gfFrames(t, side) {
     w = b === 'cannon' || b === 'cata' || b === 'balli' ? '' : gfWpn(t),
     fc = u.cre ? '' : u.fac || '',
     sym = String(u.sym || u.icon || ''),
-    mount = b === 'cav' ? gfMount(t, u, fc, sym) : b === 'fly' && /pegasus/i.test(u.n || '') ? 'pegasus' : b === 'fly' && /greif|kranich/i.test(u.n || '') ? 'griffin' : '',
-    key = [b, w, fc, side, b === 'beast' || b === 'cata' || b === 'giant' || (typeof VOLK !== 'undefined' && VOLK[fc]) ? t : '', mount].join('|');
+    mount = b === 'cav' ? gfMount(t, u, fc, sym) : b === 'fly' && /pegasus/i.test(u.n || '') ? 'pegasus' : b === 'fly' && /greif/i.test(u.n || '') ? 'griffin' : '',
+    key = [b, w, fc, side, b === 'beast' || b === 'cata' || b === 'giant' || u.rare || (typeof VOLK !== 'undefined' && VOLK[fc]) ? t : '', mount, gfLookKey(t)].join('|');
   let F = GF.tex.get(key);
   if (F) return F;
   const s = { b, w, fc, side, sym, u: t, mount, heavy: b === 'hvy' || (b === 'cav' && (u.arm || 0) >= 2) },

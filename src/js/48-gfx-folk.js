@@ -288,28 +288,3 @@ function gfBarding(g, r, s, T, c) {
   gfPoly(g, [[-0.2 * r, hy + 0.12 * r], [0.2 * r, hy + 0.12 * r], [0, hy - 0.42 * r]], gfMix(P.mt, 1.2), 1.2);
 }
 
-/* Greifenreiter (zKC, „Neu im Heer“ der Zwerge): Greif wie ein Pegasus gebaut – Löwenleib, Adlerkopf mit Schnabel,
-   gefiederte Schwingen –, so groß wie ein Reitpferd, Zwerg im Sattel. Maße wie GF_PEG (gleicher Abstand, SPU). */
-function gfGriffin(g, r, s, fr) {
-  const up = fr === 1 ? 0.78 : fr === 2 ? 1.1 : 1,
-    W = GF_PEG.wg * up,
-    fea = '#9a6a38',
-    y0 = -0.75 * r;
-  g.save();
-  g.scale(GF_PEG.m, GF_PEG.m);
-  g.translate(0, GF_RIDE.dy * r);
-  for (const k of [-1, 1]) {
-    gfPoly(g, [[k * 0.3 * r, y0 - 0.25 * r], [k * W * 0.55 * r, y0 - 0.6 * r], [k * W * r, y0 - 0.4 * r], [k * W * 0.9 * r, y0 + 0.2 * r], [k * W * 0.55 * r, y0 + 0.6 * r], [k * 0.3 * r, y0 + 0.5 * r]], fea);
-    /* Schwungfedern: helle Spitzen, dunkle Kiele */
-    for (let q = 0; q < 5; q++) {
-      const f = 0.45 + q * 0.12;
-      gfStick(g, k * W * f * r, y0 - 0.35 * r, k * W * (f + 0.06) * r, y0 + 0.45 * r, r * 0.05, gfMix(fea, 0.7));
-    }
-    gfEll(g, k * W * 0.95 * r, y0 - 0.1 * r, 0.22 * r, 0.3 * r, '#e8dcc0', 0, 1);
-  }
-  gfQuad(g, r, { ...s, ride: true, hc: '#b8925a' }, fr === 1 || fr === 2 ? 0 : fr, 'griffin');
-  g.translate(0, 0.28 * r);
-  g.scale(GF_PEG.r / GF_PEG.m, GF_PEG.r / GF_PEG.m);
-  gfMan(g, r, { ...s, heavy: true }, fr === 1 || fr === 2 ? 0 : fr);
-  g.restore();
-}

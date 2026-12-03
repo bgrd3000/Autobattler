@@ -96,6 +96,8 @@
  "47-setup.js",
  "48-gfx-figures.js",
  "48-gfx-folk.js",
+ "48-gfx-look.js",
+ "48-gfx-rare.js",
  "48-gfx-units.js",
  "48-gfx-wende.js",
  "48-gfx-glow.js",
