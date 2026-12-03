@@ -12452,8 +12452,24 @@ const setHTML = (el, h) => {
 /*TUNE*/const HPT={"bPL":37,"bAX":34,"bSH":49,"bSW":14,"bRE":19,"bHU":30,"bBA":39,"bSC":20,"bSS":18,"bFT":21,"bGR":26,"bHG":31,"bRB":21,"bHR":29,"bMW":43,"bPB":30,"bFW":17,"bST":43,"bKX":19,"bAP":26,"ePE":14,"eMY":24,"eHO":38,"eSK":23,"eTO":10,"eHI":19,"eHT":33,"eSW":36,"eOR":17,"eAK":59,"eSP":18,"eSI":15,"eFS":14,"eON":10,"eSF":23,"eTW":40,"eKN":16,"eSN":27,"eGM":13,"eAG":32,"zDA":32,"zHB":43,"zRA":12,"zFL":17,"zRW":17,"zKA":9,"zTB":13,"zPR":35,"zLR":22,"zMO":22,"zTK":38,"zGD":35,"zGM":41,"zJS":12,"zKB":9,"zAL":21,"zGB":18,"zTI":30,"zSN":28,"zKR":12,"bWU":50,"bSM":53,"bPH":40,"bHZ":53,"bBE":44,"bFR":20,"bAR":66,"bKH":49,"ePH":41,"eSC":49,"eKS":10,"eKT":35,"ePG":33,"eHK":65,"eSS":67,"eAR":53,"zPS":35,"zDW":7,"zFB":12,"zDR":24,"zTM":50,"zES":64,"zER":40,"zDG":55,"bGH":62,"bBK":85,"bAG":63,"bBS":38,"bKW":88,"eUP":46,"eGG":50,"eTR":96,"eSV":43,"eSG":35,"eHA":51,"zJG":92,"zHD":46,"zKK":36,"zWF":99,"zSR":47,"SAL":17,"FEL":26,"PHX":27,"KOB":18,"EGO":33,"WYR":35,"IRL":12,"SGE":9,"DVO":29,"FLS":18,"WHU":26,"BGI":44,"NGE":13,"KUG":15,"LGO":27,"HWO":33,"MAM":29,"MGO":46,"oPA":65,"oHH":41,"oEW":67,"hKA":52,"hKU":50,"oRO":108,"oHB":95,"hGK":72,"oHR":37,"oOR":35,"oKN":22,"hAK":15,"hMU":15,"hPR":22,"hFA":9,"hGR":18,"oLS":55,"oHJ":47,"hFR":28,"hFB":25,"oGS":99,"hSS":74,"hKD":47,"hKR":98},ATT={"bPL":2,"bAX":5,"bSH":2,"bSW":2,"bRE":5,"bHU":6,"bBA":5,"bSC":2,"bSS":2,"bFT":3,"bGR":2,"bHG":5,"bRB":2,"bHR":5,"bMW":2,"bPB":6,"bFW":3,"bST":1,"bKX":1,"bAP":2,"ePE":1,"eMY":4,"eHO":2,"eSK":6,"eTO":1,"eHI":5,"eHT":7,"eSW":5,"eOR":1,"eAK":2,"eSP":2,"eSI":1,"eFS":4,"eON":3,"eSF":2,"eTW":2,"eKN":1,"eSN":5,"eGM":2,"eAG":5,"zDA":5,"zHB":5,"zRA":1,"zFL":5,"zRW":2,"zKA":4,"zTB":2,"zPR":8,"zLR":5,"zMO":2,"zTK":2,"zGD":6,"zGM":1,"zJS":2,"zKB":3,"zAL":1,"zGB":2,"zTI":5,"zSN":2,"zKR":2,"bWU":5,"bSM":6,"bPH":4,"bHZ":8,"bBE":8,"bFR":4,"bAR":3,"bKH":6,"ePH":5,"eSC":8,"eKS":4,"eKT":7,"ePG":3,"eHK":3,"eSS":3,"eAR":8,"zPS":4,"zDW":4,"zFB":6,"zDR":6,"zTM":6,"zES":5,"zER":9,"zDG":7,"bGH":6,"bBK":10,"bAG":11,"bBS":10,"bKW":11,"eUP":8,"eGG":9,"eTR":8,"eSV":6,"eSG":7,"eHA":4,"zJG":12,"zHD":8,"zKK":6,"zWF":6,"zSR":9,"SAL":4,"FEL":5,"PHX":7,"KOB":4,"EGO":4,"WYR":8,"IRL":4,"SGE":1,"DVO":7,"FLS":3,"WHU":4,"BGI":7,"NGE":4,"KUG":15,"LGO":5,"HWO":1,"MAM":6,"MGO":4,"oPA":9,"oHH":4,"oEW":7,"hKA":6,"hKU":10,"oRO":11,"oHB":7,"hGK":8,"oHR":7,"oKN":3,"hAK":4,"hMU":5,"hPR":4,"hGR":4,"oLS":8,"oHJ":7,"hFR":6,"hFB":5,"oGS":10,"hSS":11,"hKD":7,"hKR":9},HLT={"bSC":5,"bKX":4,"bAP":4,"eOR":4,"eSN":2,"zMO":3,"zAL":4,"zSN":3,"bAR":6,"eHK":5,"zTM":3,"bAG":3,"eGG":3,"eTR":5,"eSV":3,"zWF":3},EFT={},MULT=[0,1,1.748,2.795];/*END*/
 
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.19.2';
+const VERSION = '0.20.0';
 const CHANGES = [
+  {
+    v: '0.20.0',
+    t: [
+      'Schlacht flüssiger: Der Nebel wird als Zeichenfläche gemalt statt je Bild neu gerastert, Schritte laufen nicht mehr gebündelt im selben Bild auf, Gelände wird nur noch im Ausschnitt neu gemalt',
+      'Grafik-Schalter „Scharf · Flüssig“ in den Spieloptionen und im Menü: Das Spiel senkt die Auflösung nicht mehr von selbst – du entscheidest',
+      'Feedback-Knopf: Über die Marke ✎ am rechten Rand kannst du jederzeit einen Fehler oder eine Idee schicken; der Stand deines Feldzugs wird mitgeschickt',
+      'Rüsten → Truppen: „Jetzt möglich“ ist nach Rollen gegliedert, je Rolle ein Ausklapp-Abschnitt mit der Zahl der Möglichkeiten. Draft-Kacheln sind gleich groß',
+      'Lesezeichen klarer: Überblick als Karten mit Fortschritt und „als Nächstes“, goldene Bau-Kacheln auf dem Weg, gezeichnetes Band statt Emoji, Zähler für mehrere Einheiten einer Sorte',
+      'Schmiede: Einfache Steine geben weniger, gute und seltene Steine deutlich mehr. Gütebalken zeigt Güte, Seltenheit, was mit deinen Steinen noch geht, und die Artefakt-Chance. Schmiede und Alchemie im Stil deines Volkes',
+      'Stimmen im Lager: Regimenter und Anführer sagen etwas, wenn du sie aufstellst, ausrüstest oder einen Charakter zuweist. Die feindlichen Generäle reden abwechslungsreicher – auch Banditen, Raubritter und Monster melden sich',
+      'Neutrale Heere im Bild: Wappen, Fahnen und Lager; Anführer mit Porträt; Wölfe, Bären, Säbelzahnkatzen, Trolle und Riesen mit eigenen Figuren',
+      'Fällt ein Lager, jagen die Gegner die überlebenden Regimenter, statt ziellos vorzurücken',
+      'Verluste fallen aus dem letzten Glied – die Front bleibt geschlossen',
+      'Behoben: Fähigkeiten seltener Steine in einem geschmiedeten Talisman gingen verloren; Figuren wurden nach einem Ruckeln unscharf; Bau-Kacheln trugen zwei Lesezeichen'
+    ]
+  },
   {
     v: '0.19.2',
     t: [

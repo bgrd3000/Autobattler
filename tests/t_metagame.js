@@ -278,7 +278,12 @@ const clean = h => !/undefined|NaN|\[object/.test(h);
   hookEmit('battle', { out: 'loss', casU: [] });
   chk(S.foeH[S.opp.n].last === 'win', 'Begegnung gemerkt');
   hookEmit('round');
-  chk(S.foeTalk.P.includes(foeVoice(S.opp.fac).won), 'erinnert an seinen Sieg');
+  /* seit den Stimmen (33-foe-stimmen.js) würfelt `won` je Abruf einen von mehreren Sätzen */
+  {
+    const W = new Set();
+    for (let i = 0; i < 200; i++) W.add(foeVoice(S.opp.fac).won);
+    chk(S.foeTalk.P.some(p => W.has(p)), 'erinnert an seinen Sieg');
+  }
   /* Erzfeind behält den Namen */
   chk(S.nem && S.nem.n === S.opp.gn, `Erzfeind heißt wie der General: ${S.nem && S.nem.n}`);
   /* Spott vor der Schlacht */

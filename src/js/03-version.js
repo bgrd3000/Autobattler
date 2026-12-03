@@ -1,6 +1,22 @@
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.19.2';
+const VERSION = '0.20.0';
 const CHANGES = [
+  {
+    v: '0.20.0',
+    t: [
+      'Schlacht flüssiger: Der Nebel wird als Zeichenfläche gemalt statt je Bild neu gerastert, Schritte laufen nicht mehr gebündelt im selben Bild auf, Gelände wird nur noch im Ausschnitt neu gemalt',
+      'Grafik-Schalter „Scharf · Flüssig“ in den Spieloptionen und im Menü: Das Spiel senkt die Auflösung nicht mehr von selbst – du entscheidest',
+      'Feedback-Knopf: Über die Marke ✎ am rechten Rand kannst du jederzeit einen Fehler oder eine Idee schicken; der Stand deines Feldzugs wird mitgeschickt',
+      'Rüsten → Truppen: „Jetzt möglich“ ist nach Rollen gegliedert, je Rolle ein Ausklapp-Abschnitt mit der Zahl der Möglichkeiten. Draft-Kacheln sind gleich groß',
+      'Lesezeichen klarer: Überblick als Karten mit Fortschritt und „als Nächstes“, goldene Bau-Kacheln auf dem Weg, gezeichnetes Band statt Emoji, Zähler für mehrere Einheiten einer Sorte',
+      'Schmiede: Einfache Steine geben weniger, gute und seltene Steine deutlich mehr. Gütebalken zeigt Güte, Seltenheit, was mit deinen Steinen noch geht, und die Artefakt-Chance. Schmiede und Alchemie im Stil deines Volkes',
+      'Stimmen im Lager: Regimenter und Anführer sagen etwas, wenn du sie aufstellst, ausrüstest oder einen Charakter zuweist. Die feindlichen Generäle reden abwechslungsreicher – auch Banditen, Raubritter und Monster melden sich',
+      'Neutrale Heere im Bild: Wappen, Fahnen und Lager; Anführer mit Porträt; Wölfe, Bären, Säbelzahnkatzen, Trolle und Riesen mit eigenen Figuren',
+      'Fällt ein Lager, jagen die Gegner die überlebenden Regimenter, statt ziellos vorzurücken',
+      'Verluste fallen aus dem letzten Glied – die Front bleibt geschlossen',
+      'Behoben: Fähigkeiten seltener Steine in einem geschmiedeten Talisman gingen verloren; Figuren wurden nach einem Ruckeln unscharf; Bau-Kacheln trugen zwei Lesezeichen'
+    ]
+  },
   {
     v: '0.19.2',
     t: [
