@@ -38,15 +38,10 @@ function setupPage() {
       ${row('Heere', chips('suN', SETN, v => v === c.n))}
       ${row('Leben', chips('suL', LIVESOPT, v => v === c.lives))}
       ${typeof REKO !== 'undefined' ? `${row('Rekruten', chips('suR', REKOPT, v => v === (c.rek || 0), v => REKO.lv[v].n))}<p class="note">${REKO.lv[c.rek || 0].d}</p>` : ''}
-      ${
-        typeof WELTQ !== 'undefined'
-          ? `${row('Lebende Welt', chips('suW', [0, 1], v => v === (c.welt || 0), v => (v ? 'An' : 'Aus')))}<p class="note">${c.welt ? 'Neutrale Heere ziehen über die Karte, Völker herrschen über Reiche, Fronten, Gold, Nebel – wer über ein Land herrscht, ist dort dein Gegner.' : 'Die Gegner kommen reihum; die Karte zeigt nur Landschaften, Orte und deinen Weg.'}</p>`
-          : ''
-      }
       ${row('Völker', chips('suF', FK, v => c.facs.includes(v), v => FAC[v].n))}
       <div class="suseats">${seats}</div>
     </div>
-    <button class="btn main stbig" data-a="suGo">Weiter: Volk wählen<small>${c.n} Heere · ${c.lives} Leben${c.rek && typeof REKO !== 'undefined' ? ` · Rekruten: ${REKO.lv[c.rek].n}` : ''}${c.welt ? ' · Lebende Welt' : ''} · Gegner: ${seatSum(c)}</small></button></div>`;
+    <button class="btn main stbig" data-a="suGo">Weiter: Volk wählen<small>${c.n} Heere · ${c.lives} Leben${c.rek && typeof REKO !== 'undefined' ? ` · Rekruten: ${REKO.lv[c.rek].n}` : ''} · Gegner: ${seatSum(c)}</small></button></div>`;
 }
 /* Eingaben ohne Neuzeichnen übernehmen: so bleibt die Handy-Tastatur offen */
 if (typeof document !== 'undefined') {
@@ -84,11 +79,6 @@ const SETUPA = {
   /* Rekruten: aus, großzügig, spürbar (33-rekruten.js) */
   suR: v => {
     SETUP.c.rek = +v;
-    startRender();
-  },
-  /* Lebende Welt an oder aus (33-welt.js) */
-  suW: v => {
-    SETUP.c.welt = +v;
     startRender();
   },
   /* Volk an- oder abwählen; mindestens eines bleibt. Abgewählte Völker verschwinden auch von den Gegnerplätzen */

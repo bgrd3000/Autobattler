@@ -280,7 +280,7 @@ function next() {
     /* Auswahl passend zur nächsten Schlacht: im letzten Drittel des Feldzugs große Felder; die Landschaft wechselt
        nur zu Nachbarn (20-biome.js) */
     S.ropts = mapRoute(S.map.i, S.round + 1, mapNb());
-    const nx = foeFor(null, S.round + 1);
+    const nx = S.ai[S.round % S.ai.length];
     S.msg = `Schlacht ${S.round} geschlagen. Nächster Gegner: ${nx.n} · ${FAC[nx.fac].n}. Wähle das nächste Schlachtfeld.`;
   }
 }

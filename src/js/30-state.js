@@ -81,7 +81,7 @@ const aiPick = (ai, pk) => {
 const NMAX = 8,
   ARMYMAX = 20,
   LIVESOPT = [1, 3, 5],
-  CFG0 = { n: 5, facs: FK.slice() /* alle Völker, auch die neuen (19-volk-*.js) */, nb: 0, lives: 3, rek: 0 /* Rekruten, 33-rekruten.js */, welt: 0 /* Lebende Welt, 33-welt.js – Schalter im Startmenü */, seat: [], army: '' },
+  CFG0 = { n: 5, facs: FK.slice() /* alle Völker, auch die neuen (19-volk-*.js) */, nb: 0, lives: 3, rek: 0 /* Rekruten, 33-rekruten.js */, seat: [], army: '' },
   cfgFix = c => ({
     ...CFG0,
     ...c,
@@ -92,8 +92,7 @@ const NMAX = 8,
     nb: 0,
     lives: LIVESOPT.includes(c.lives) ? c.lives : 3,
     /* nur, wenn das Modul geladen ist (src/build.json hält es derzeit zurück) */
-    rek: typeof REKO !== 'undefined' && [0, 1, 2].includes(c.rek) ? c.rek : 0,
-    welt: typeof WELTQ !== 'undefined' && c.welt ? 1 : 0
+    rek: typeof REKO !== 'undefined' && [0, 1, 2].includes(c.rek) ? c.rek : 0
   }),
   cfgLoad = () => {
     try {
@@ -308,10 +307,6 @@ function newRun() {
 }
 /* Völker der KI-Plätze: fest gewählte bleiben (auch dein eigenes Volk darf mehrfach antreten); „Zufall“ nimmt aus den
    Völkern im Spiel das bisher seltenste – erst alle verschiedenen, dann kommt eines doppelt vor */
-/* Gegner einer Runde r auf Schlachtfeld i: reihum jedes KI-Heer. 33-welt-reiche.js ersetzt das (Gegner nach Reich). */
-function foeFor(i, r) {
-  return S.ai[(r - 1) % S.ai.length];
-}
 function seatFacs(mine) {
   const pool = (S.cfg && S.cfg.facs.length ? S.cfg.facs : FK).filter(k => FAC[k]),
     seat = (S.cfg && S.cfg.seat) || [],
@@ -369,7 +364,7 @@ function startRound() {
   });
   /* Feldhauptmann nachrüsten (alte Spielstände, Mehrspieler) */
   if (S.fac) ensureGen(S.chr, S.units, S.fac, () => S.uid++);
-  S.opp = S.mp ? S.mpFoe || S.ai[0] : foeFor(S.map && S.map.i, S.round);
+  S.opp = S.mp ? S.mpFoe || S.ai[0] : S.ai[(S.round - 1) % S.ai.length];
   S.ai.forEach(a => (a.rp = []));
   openPacks();
   S.ename = S.opp.n + (S.opp.fac ? ' · ' + FAC[S.opp.fac].n : '');
