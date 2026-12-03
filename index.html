@@ -7342,44 +7342,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   color: var(--mut);
 }
 
-/* Aufstellen bei seitlichen Schlachten: Feld um 90° gedreht zeigen (42-deploy-rot.js) – eigene Zone breit unten.
-   Der Rahmen wird quer (150 : 120), Feld, Marken und Effekte drehen sich gemeinsam; Zoom und Verschieben
-   (42-deploy-zoom.js) wirken danach in Bildschirmrichtung. */
-.bwrap.latr {
-  --latr: 90deg;
-  overflow: hidden;
-}
-.bwrap.latr::before {
-  content: '';
-  display: block;
-  padding-top: 80%;
-}
-.bwrap.latr > #board,
-.bwrap.latr > #layer,
-.bwrap.latr > #fx {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: 80%;
-  height: 125%;
-  transform-origin: 0 0;
-  transform: rotate(-90deg) translateX(-100%);
-}
-.bwrap.latr.dz > #board,
-.bwrap.latr.dz > #layer,
-.bwrap.latr.dz > #fx {
-  transform: translate(var(--dzx, 0), var(--dzy, 0)) scale(var(--dzs, 1)) rotate(-90deg) translateX(-100%);
-}
-/* Einzelmarken (Lager, Wesen, Türme) bleiben aufrecht; Feldzeichen der Regimenter über --latr */
-.bwrap.latr .tk:not(.blk) > .tin {
-  rotate: 90deg;
-}
-@media (max-width: 600px) {
-  /* gedreht ist das Feld flach genug: volle Breite statt der Verkleinerung für seitliche Karten */
-  [data-st='deploy'] .bwrap.latr:not(.half) {
-    max-width: 560px;
-  }
-}
-
+/* (Die gedrehte Aufstell-Ansicht seitlicher Karten ist wieder entfernt – Florens, 2.12.: „Die Karte drehen ist nicht gut“) */
 /* Bauen: das Feld „Armee“ unter den Reitern entfällt (Florens, 2.12.) – das Heer steht im Reiter Armeelager.
    Beim Aufstellen bleibt die Heerliste. */
 [data-st='build'] #armyP {
@@ -7802,6 +7765,688 @@ body[data-bt='gear'] #resP [data-a='tree'] {
 .al .alr.als .chd > summary {
   padding: 1px 2px;
   font-size: 13px;
+}
+
+/* Schritt-Leiste (Kaufen · Rüsten · Aufstellen · Schlacht) klebt nicht mehr oben, solange die Karte zu sehen ist
+   (Florens, 2.12.: „verdeckt zum Teil die Karte“): beim Aufstellen, in der Schlacht und danach läuft sie mit dem
+   Kopf aus dem Bild. Beim Kaufen und Rüsten bleibt sie oben stehen. */
+body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac']) .steps {
+  position: static;
+}
+
+/* Aufstellen auf seitlichen Karten: Heerliste als Spalte links neben der Karte (42-deploy.js dpSideFill) */
+.dpside {
+  display: none;
+}
+.bgrid.dps {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  gap: 5px;
+  align-items: start;
+  justify-content: center;
+}
+.bgrid.dps .dpside {
+  display: block;
+  min-width: 0;
+}
+.bgrid.dps .dpside .dpl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.bgrid.dps .bwrap {
+  margin: 0;
+  width: 100%;
+}
+@media (min-width: 601px) {
+  .bgrid.dps {
+    grid-template-columns: 150px minmax(0, 620px);
+  }
+  .bgrid.dps .dpside .dpl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Armeelager: Stab und Regimenter als Kacheln in zwei Spalten (Florens, 2.12.); aufgeklappt über die ganze Breite */
+.altiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 5px;
+  align-items: start;
+}
+.altiles > .alr {
+  margin: 0;
+  min-width: 0;
+  padding: 5px;
+}
+.altiles > .alr.open {
+  grid-column: 1 / -1;
+}
+.altiles .alh {
+  gap: 4px;
+  align-items: flex-start;
+}
+.altiles .alh .ti svg {
+  width: 26px;
+  height: 26px;
+}
+.altiles .aln strong {
+  font-size: 13.5px;
+  line-height: 1.15;
+  hyphens: auto;
+}
+.altiles .aln .dpq b {
+  font-size: 12px;
+}
+.altiles .alr:not(.open) .rolt {
+  display: none;
+}
+.altiles .alf {
+  padding: 0 4px;
+  font-size: 11px;
+}
+/* Werte: zugeklappt vier je Reihe, aufgeklappt eine Reihe */
+.altiles .alr:not(.open) .alv {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+}
+.altiles .alr:not(.open) .alvc small {
+  font-size: 9.5px;
+}
+.altiles .alr:not(.open) .alvc b {
+  font-size: 14px;
+}
+.altiles .almr {
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.altiles .almr .alms {
+  flex: 0 0 29px;
+  width: 29px;
+  height: 29px;
+  min-width: 0;
+  padding: 1px;
+}
+.altiles .almr .alms svg,
+.altiles .almr .alms img {
+  width: 25px;
+  height: 25px;
+}
+.altiles .almc {
+  height: 29px;
+  font-size: 12.5px;
+}
+.altiles .almc .ti svg,
+.altiles .almc .ti img {
+  width: 23px;
+  height: 23px;
+}
+.altiles .alsep {
+  display: none;
+}
+.almore.bar {
+  width: 100%;
+  min-height: 24px;
+  padding: 0 6px;
+  font-size: 12.5px;
+  color: var(--mut);
+}
+.altiles .alpv {
+  padding: 3px 5px;
+}
+.altiles .alpvh {
+  font-size: 12.5px;
+}
+.altiles .alpv .svc.up,
+.altiles .alpv .svc.dn {
+  font-size: 12px;
+  padding: 0 4px;
+}
+.altiles .alpv .svc b {
+  font-size: 14px;
+}
+/* Stab-Kachel: Bild und Name, darunter „wählen“ */
+.altiles .alr.als .alch.pick {
+  flex-wrap: wrap;
+  gap: 3px 5px;
+  padding: 3px 4px;
+}
+.altiles .alr.als .alch .ti svg,
+.altiles .alr.als .alch .ti img {
+  width: 26px;
+  height: 26px;
+}
+.altiles .alr.als .alcn strong {
+  font-size: 13.5px;
+  line-height: 1.15;
+}
+.altiles .alr.als .alcn .tag,
+.altiles .alr.als .alcn small {
+  font-size: 11.5px;
+}
+.altiles .alr.als .alpk {
+  flex: 1 1 100%;
+  text-align: center;
+  padding: 1px 6px;
+}
+.altiles .alr.als .alcn {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.altiles .alr.als .alcn strong {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.altiles .alr.als .alcn .tag {
+  padding: 0 4px;
+  white-space: normal;
+}
+.altiles .alr.als .chd > summary {
+  padding: 0 2px;
+}
+.almc.add .alt {
+  margin-left: 4px;
+}
+/* Kachel: „Charakter zuweisen“ als kleines Feld in der Reihe der Plätze; ist ein Charakter gewählt, breit und golden */
+.altiles .almc.add:not(.ctgt) {
+  flex: 0 0 auto;
+  height: 29px;
+  padding: 0 5px;
+  border-radius: 8px;
+}
+.altiles .almc.add:not(.ctgt) .alt {
+  display: none;
+}
+.altiles .almc.add .alplus {
+  font-size: 13px;
+  letter-spacing: -1px;
+}
+.altiles .almc.add.ctgt {
+  flex: 1 1 100%;
+  justify-content: center;
+}
+.altiles .alr:not(.open) .alvc small {
+  font-size: 9px;
+  letter-spacing: -0.3px;
+}
+.altiles .alr.als .alcn small {
+  display: none;
+}
+.altiles .almr .alms {
+  flex: 0 0 27px;
+  width: 27px;
+  height: 27px;
+}
+.altiles .almr .alms svg,
+.altiles .almr .alms img {
+  width: 23px;
+  height: 23px;
+}
+.altiles .almc.add:not(.ctgt) {
+  flex: 0 0 29px;
+  width: 29px;
+  height: 27px;
+  padding: 0;
+  justify-content: center;
+}
+.altiles .almc.add:not(.ctgt) .alplus {
+  font-size: 11px;
+}
+.altiles .almc:not(.add) {
+  height: 27px;
+}
+
+/* Rüsten, Reiter Truppen: „Jetzt möglich“ als Kacheln in zwei Spalten (Florens, 2.12., „ebenso Rüsten“).
+   Filterzeile und „weitere zeigen“ gehen über die ganze Breite. In der Kachel: Bild und Name oben, Zutaten nur als
+   Symbol mit Güte-Zahl (der Name steht im Tooltip), Werte drei je Reihe, Güte-Marke schmal. */
+body[data-bt='units'] #opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 5px;
+  align-items: start;
+}
+body[data-bt='units'] #opts > .ofl,
+body[data-bt='units'] #opts > .fch.more,
+body[data-bt='units'] #opts > :not(.opt) {
+  grid-column: 1 / -1;
+}
+body[data-bt='units'] #opts .opt {
+  display: block;
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 5px;
+  font-size: 13.5px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+body[data-bt='units'] #opts .opt > .oi {
+  float: left;
+  width: 26px;
+  height: 26px;
+  margin: 0 5px 2px 0;
+}
+body[data-bt='units'] #opts .opt > .oi svg,
+body[data-bt='units'] #opts .opt > .oi img {
+  width: 26px;
+  height: 26px;
+}
+body[data-bt='units'] #opts .opt > span:last-child {
+  display: block;
+}
+body[data-bt='units'] #opts .opt em {
+  display: block;
+  clear: both;
+}
+body[data-bt='units'] #opts .opt .bps {
+  display: flex;
+  gap: 2px;
+  margin: 3px 0 2px;
+}
+body[data-bt='units'] #opts .opt .bpb {
+  min-height: 26px;
+  padding: 1px 3px 1px 1px;
+  gap: 2px;
+}
+body[data-bt='units'] #opts .opt .bpb b {
+  display: none;
+}
+body[data-bt='units'] #opts .opt .bpb svg,
+body[data-bt='units'] #opts .opt .bpb img,
+body[data-bt='units'] #opts .opt .bpb .gpx {
+  width: 22px;
+  height: 22px;
+}
+body[data-bt='units'] #opts .opt .bpw {
+  gap: 2px;
+}
+body[data-bt='units'] #opts .opt .svs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  margin: 2px 0;
+}
+body[data-bt='units'] #opts .opt .svc {
+  padding: 0 2px;
+  font-size: 10.5px;
+  letter-spacing: -0.2px;
+  text-align: center;
+  overflow: hidden;
+}
+body[data-bt='units'] #opts .opt .svc.big,
+body[data-bt='units'] #opts .opt .svc.up {
+  font-size: 10.5px;
+  padding: 0 2px;
+}
+body[data-bt='units'] #opts .opt .svc.big b,
+body[data-bt='units'] #opts .opt .svc.up b {
+  font-size: 13px;
+}
+body[data-bt='units'] #opts .opt .svc.up s {
+  font-size: 9.5px;
+}
+body[data-bt='units'] #opts .opt .svc.up {
+  grid-column: span 3;
+}
+body[data-bt='units'] #opts .opt .gqm {
+  display: block;
+  padding: 2px 4px;
+  margin-top: 2px;
+}
+body[data-bt='units'] #opts .opt .gqm b {
+  font-size: 12.5px;
+}
+body[data-bt='units'] #opts .opt .gqm em {
+  font-size: 10.5px;
+  line-height: 1.2;
+}
+body[data-bt='units'] #opts .opt .bpn {
+  font-size: 11.5px;
+  padding: 1px 4px 1px 2px;
+  gap: 3px;
+  flex-wrap: wrap;
+  width: auto;
+}
+body[data-bt='units'] #opts .opt .bpn svg,
+body[data-bt='units'] #opts .opt .bpn img,
+body[data-bt='units'] #opts .opt .bpn .gpx {
+  width: 20px;
+  height: 20px;
+}
+body[data-bt='units'] #opts .opt .svo {
+  font-size: 10.5px;
+}
+/* Kachel: Zutaten in einer Reihe; Werte als Kästchen (Name klein oben, Zahl darunter), vier je Reihe; Güte nur Zahl und Leiste */
+body[data-bt='units'] #opts .opt .bps {
+  flex-wrap: nowrap;
+}
+body[data-bt='units'] #opts .opt .bpb.multi i {
+  font-size: 11px;
+  margin-left: -1px;
+}
+body[data-bt='units'] #opts .opt .bpp {
+  font-size: 11px;
+}
+body[data-bt='units'] #opts .opt .svs {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+body[data-bt='units'] #opts .opt .svc:not(.up) {
+  display: grid;
+  justify-items: center;
+  padding: 1px 0;
+  font-size: 9px;
+  line-height: 1.15;
+  letter-spacing: -0.3px;
+  overflow: visible;
+  white-space: nowrap;
+}
+body[data-bt='units'] #opts .opt .svc:not(.up) b,
+body[data-bt='units'] #opts .opt .svc.big b {
+  font-size: 13.5px;
+  letter-spacing: 0;
+}
+body[data-bt='units'] #opts .opt .svc.up {
+  grid-column: span 4;
+  text-align: left;
+  padding: 0 4px;
+}
+body[data-bt='units'] #opts .opt .gqm em {
+  display: none;
+}
+body[data-bt='units'] #opts .opt .rolt {
+  font-size: 11px;
+}
+body[data-bt='units'] #opts .opt .svs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+body[data-bt='units'] #opts .opt .svc.up {
+  grid-column: span 3;
+}
+body[data-bt='units'] #opts .opt .bps {
+  flex-wrap: wrap;
+}
+body[data-bt='units'] #opts .opt .bpp {
+  display: none;
+}
+body[data-bt='units'] #opts .opt .bpb {
+  padding: 1px 2px 1px 1px;
+  gap: 1px;
+}
+body[data-bt='units'] #opts .opt .bpb u {
+  min-width: 15px;
+  padding: 1px 2px;
+  font-size: 11px;
+}
+/* der Pfeil „→“ vor der Vorschau entfällt in der Kachel (Textknoten: Schrift 0, die Teile setzen ihre Größe selbst) */
+body[data-bt='units'] #opts .opt em.pv {
+  font-size: 0;
+  line-height: 1.2;
+  margin-top: 1px;
+}
+body[data-bt='units'] #opts .opt em.pv .rolt {
+  display: inline-block;
+  max-width: 100%;
+  font-size: 10.5px;
+  white-space: normal;
+  line-height: 1.15;
+}
+body[data-bt='units'] #opts .opt em.pv .gqm b {
+  font-size: 12.5px;
+}
+body[data-bt='units'] #opts .opt em.pv .svo {
+  font-size: 10.5px;
+}
+body[data-bt='units'] #opts .opt .bpb svg,
+body[data-bt='units'] #opts .opt .bpb img,
+body[data-bt='units'] #opts .opt .bpb .gpx {
+  width: 20px;
+  height: 20px;
+}
+body[data-bt='units'] #opts .opt .bpb.multi i {
+  font-size: 10px;
+  margin-left: 0;
+}
+body[data-bt='units'] #opts .opt .bpb {
+  min-height: 24px;
+}
+
+/* Tempo: Kacheln außerhalb des Bildes werden erst vermessen und gemalt, wenn sie in die Nähe rollen
+   (content-visibility; die gemerkte bzw. geschätzte Höhe hält die Seitenlänge ruhig) */
+body[data-bt='units'] #opts .opt {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 210px;
+}
+.altiles > .alr {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 170px;
+}
+
+/* ── Durchgang 2.12. nachts: Klarheit ──
+   Alchemie und Armeelager: der Knopf „Einheitenbaum“ und die Lesezeichen gehören zu den Truppen – dort schlank,
+   in den anderen Reitern weg. So liegt die Fassung der Schmiede auf dem ersten Bildschirm. */
+body[data-bt='ench'] #resP .dtools,
+body[data-bt='gear'] #resP .dtools {
+  display: none;
+}
+body[data-bt='units'] #resP .treebtn {
+  min-height: 0;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  font-size: 14px;
+}
+/* Erklärung der Schmiede: zugeklappt, ein Tipp zeigt sie */
+.alchelp {
+  margin: 0 0 4px;
+}
+.alchelp > summary {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid #ffffff2e;
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--mut);
+  cursor: pointer;
+  list-style: none;
+}
+.alchelp > summary::-webkit-details-marker {
+  display: none;
+}
+.alchelp > summary::before {
+  content: '? ';
+  font-weight: 700;
+  color: #ffb96a;
+}
+.alchelp[open] > summary {
+  color: var(--ink);
+  border-color: #ffb96a88;
+}
+.alchelp > .note {
+  margin: 5px 0 2px;
+}
+
+/* ── Durchgang 2.12. nachts: Kleinigkeiten, die es schöner machen ── */
+/* Knöpfe geben beim Drücken nach */
+.btn:active:not(:disabled),
+.opt:active,
+.almore:active,
+.alms:active,
+.almc:active,
+.gitem:active,
+.fch:active,
+.btabs button:active,
+.steps button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  filter: brightness(1.12);
+}
+.btn,
+.opt,
+.almore,
+.alms,
+.almc,
+.gitem,
+.fch {
+  transition: transform 0.08s ease-out, filter 0.08s ease-out;
+}
+:focus-visible {
+  outline: 2px solid #f2c64c;
+  outline-offset: 2px;
+}
+
+/* Schmiede: Erklärung und Rezeptbuch in einer Zeile */
+body[data-bt='ench'] #offP > .alchelp:not([open]) {
+  float: left;
+  margin: 3px 8px 0 0;
+}
+body[data-bt='ench'] #offP > .alchelp + .cbt {
+  margin-top: 0;
+}
+body[data-bt='ench'] #offP > .alchelp + .cbt .btn {
+  min-height: 0;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  font-size: 13px;
+}
+body[data-bt='ench'] #offP > .fmount,
+body[data-bt='ench'] #offP > .alchelp[open] + .cbt {
+  clear: both;
+}
+/* Schmiede: eingesetzte Steine atmen in ihrer eigenen Farbe (--sc setzt fmSock, 42-forge-ui.js) */
+.fmount .eslot.on .esock {
+  border-color: color-mix(in srgb, var(--sc, #c9772e) 70%, #c9772e);
+  animation: fmBreath 2.8s ease-in-out infinite;
+}
+.fmount .eslot.on.sub:nth-child(2) .esock {
+  animation-delay: 0.5s;
+}
+.fmount .eslot.on.sub:nth-child(3) .esock {
+  animation-delay: 1s;
+}
+.fmount .eslot.on.sub:nth-child(4) .esock {
+  animation-delay: 1.5s;
+}
+@keyframes fmBreath {
+  0%,
+  100% {
+    box-shadow: inset 0 0 8px color-mix(in srgb, var(--sc, #ff9a3c) 45%, transparent), 0 0 6px color-mix(in srgb, var(--sc, #ff9a3c) 35%, transparent);
+  }
+  50% {
+    box-shadow: inset 0 0 14px color-mix(in srgb, var(--sc, #ff9a3c) 80%, transparent), 0 0 16px color-mix(in srgb, var(--sc, #ff9a3c) 75%, transparent);
+  }
+}
+/* leere Plätze warten: ein schwacher Schein wandert */
+.fmount .eslot:not(.on) .esock {
+  animation: fmWait 3.2s ease-in-out infinite;
+}
+@keyframes fmWait {
+  50% {
+    box-shadow: inset 0 2px 6px #000, 0 0 9px #ffb96a55, 0 1px 0 #6b676c;
+  }
+}
+/* die Glut fließt vom Werkstoff zu den Element-Steinen */
+.fmount.schmiede .fmbar,
+.fmount.wk-brau .fmbar {
+  background-image: linear-gradient(90deg, #c9772e 0%, #ffe08a 50%, #c9772e 100%);
+  background-size: 200% 100%;
+  animation: fmFlow 1.6s linear infinite;
+}
+@keyframes fmFlow {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+/* bereit zum Schmieden: der Knopf glüht */
+body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
+  animation: fmReady 1.8s ease-in-out infinite;
+}
+@keyframes fmReady {
+  50% {
+    box-shadow: 0 0 20px #ffb347cc, 0 0 4px #ffe08a;
+  }
+}
+
+/* Roster: die Rolle färbt die Kante der Kachel; ★★★ in Gold; was Ausrüstung hebt, trägt ein ▲ */
+.altiles > .alr[class*=' ro-'] {
+  border-left: 3px solid var(--rc, #6b4a3a);
+}
+.alr.ro-line {
+  --rc: #7fa3c8;
+}
+.alr.ro-pike {
+  --rc: #4fb3a5;
+}
+.alr.ro-cav {
+  --rc: #e0b048;
+}
+.alr.ro-mon {
+  --rc: #c8553f;
+}
+.alr.ro-skir {
+  --rc: #86b85a;
+}
+.alr.ro-shoot {
+  --rc: #b9a24a;
+}
+.alr.ro-siege {
+  --rc: #9a9aa6;
+}
+.altiles > .alr.onf {
+  background: linear-gradient(160deg, #6fae6a1f, #ffffff08 45%);
+}
+.alr.st3 .aln strong {
+  color: #f6d67a;
+  text-shadow: 0 0 8px #f2c64c55;
+}
+.alvc.up small::after {
+  content: ' ▲';
+  font-size: 0.8em;
+  color: #a6e6a0;
+}
+.alvc.dn small::after {
+  content: ' ▼';
+  font-size: 0.8em;
+  color: #ff9d8f;
+}
+/* Symbol-Plätze mit Gegenstand schimmern in dessen Farbe */
+.alms.on {
+  box-shadow: inset 0 0 6px color-mix(in srgb, var(--eb, #c9973a) 45%, transparent);
+}
+.alms.tgt {
+  animation: almsTgt 1.1s ease-in-out infinite;
+}
+@keyframes almsTgt {
+  50% {
+    box-shadow: 0 0 10px #f2c64caa;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fmount .eslot .esock,
+  .fmount .fmbar,
+  body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled),
+  .alms.tgt {
+    animation: none;
+  }
+  .btn,
+  .opt,
+  .almore,
+  .alms,
+  .almc,
+  .gitem,
+  .fch {
+    transition: none;
+  }
+}
+/* Namen unter den Element-Plätzen trennen an der Silbe statt mitten im Wort */
+.fmount .eslot.sub small {
+  hyphens: auto;
+  overflow-wrap: normal;
+  word-break: normal;
+  font-size: 10.5px;
+  line-height: 1.15;
 }
 
 </style>
@@ -9195,6 +9840,60 @@ body.startOn #burgBg {
   flex-basis: 100%;
   font-size: 10px;
   opacity: 0.6;
+}
+
+/* ── Kleinigkeiten (Durchgang 2.12. nachts) ──
+   Titel: alle paar Sekunden zieht ein Glanz über die Schrift. Menü: die Knöpfe kommen nacheinander herein.
+   Der Tutorial-Knopf für Neue glimmt weich statt eines harten Rahmens. Alles ruht bei „Bewegung reduzieren“. */
+.startP .sth-title h1 {
+  background:
+    linear-gradient(105deg, transparent 42%, #ffffffd9 50%, transparent 58%) 220% 0 / 220% 100% no-repeat,
+    linear-gradient(180deg, #fff2c8 0%, #f2c64c 45%, #a86a1e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: sthShine 7s 1.4s ease-in-out infinite;
+}
+@keyframes sthShine {
+  0%,
+  72% {
+    background-position: 220% 0, 0 0;
+  }
+  100% {
+    background-position: -120% 0, 0 0;
+  }
+}
+.sth-menu > .stbig,
+.sth-menu > .sth-row {
+  animation: sthIn 0.5s ease-out both;
+}
+.sth-menu > :nth-child(1) {
+  animation-delay: 0.25s;
+}
+.sth-menu > :nth-child(2) {
+  animation-delay: 0.33s;
+}
+.sth-menu > :nth-child(3) {
+  animation-delay: 0.41s;
+}
+.sth-menu > :nth-child(4) {
+  animation-delay: 0.49s;
+}
+:root body .startP .stbig.tutnew {
+  box-shadow: 0 0 0 1px #f2c64c66, 0 0 14px #f2c64c55;
+  animation: sthIn 0.5s 0.33s ease-out both, sthNew 2.6s 1s ease-in-out infinite;
+}
+@keyframes sthNew {
+  50% {
+    box-shadow: 0 0 0 1px #f2c64caa, 0 0 22px #f2c64c99;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .startP .sth-title h1,
+  .sth-menu > .stbig,
+  .sth-menu > .sth-row,
+  :root body .startP .stbig.tutnew {
+    animation: none;
+  }
 }
 
 </style>
@@ -15367,17 +16066,20 @@ function secretRumor(s) {
 
 /* Autobattler · Seltene Einheiten (0.18)
    Wer eine Einheit aus Steinen hoher Güte baut, bekommt mit etwas Glück statt ihrer eine seltene Einheit ihres Volkes.
-   · Chance: RAREQ je Gütepunkt (◆) der gebauten Einheit, höchstens RAREMAX. Güte 1 + 1 → 0 %, 2 + 2 → 10 %, 3 + 3 → 20 %.
+   · Chance (Florens, 2.12.: „Ab Güte 7“): erst ab Güte RAREMIN (◆) der gebauten Einheit, dann RAREQ je Gütepunkt ab
+     RAREMIN, höchstens RAREMAX. Güte 6 → 0 %, 7 → 5 %, 8 → 10 %, 9 → 15 %, 10 → 20 %.
      Kommen mehrere seltene Einheiten in Frage, entscheidet der Zufall.
    · Nur aus bestimmten Grundeinheiten (src); jede seltene Einheit höchstens einmal je Heer.
    · Vier Arten (k): 'fa' eigene Fähigkeit (x, dazu RUF), 'we' ein besserer Wert (st: Zuschlag, hpF: LP-Faktor),
      'sl' zusätzlicher Ausrüstungsplatz (xs, z. B. ✦ Artefakt), 'ne' ganz neue Truppengattung für das Volk
      (Werte und Gestalt einer Einheit eines anderen Volkes, im eigenen Volk gezeichnet).
-   · Kein Rezept, keine Kombination. Sterne: verschmilzt mit einer ihrer Grundeinheiten (src) mit gleich vielen Sternen.
+   · Kein Rezept. Kombiniert wie ihre Grundeinheiten zu geheimen Abarten (19-rare-combo.js).
+     Sterne: verschmilzt mit einer ihrer Grundeinheiten (src) mit gleich vielen Sternen.
    Neue seltene Einheiten: eine Zeile in RARE ergänzen. Die Werte kommen aus der Vorlage (base, fertige Werte nach
    11-units.js); eine Fähigkeit muss eine sein, die der Kampf aus dem Profil liest (21-combat.js). */
-const RAREQ = 0.05,
-  RAREMAX = 0.3,
+const RAREMIN = 7,
+  RAREQ = 0.05,
+  RAREMAX = 0.2,
   RUF = { hp: 1.3, atk: 1 } /* Art 'fa': LP ×1,3, +1 Angriff gegenüber der Vorlage */,
   RIMR = '#c9a0ff' /* Rahmenfarbe seltener Einheiten */;
 /* Kürzel: Art, Name, Vorlage, entsteht aus, Änderung (x/st/hpF/xs), Text (Name, Wirkung), Icon (UICO-Bildsprache), Beschreibung */
@@ -15726,7 +16428,7 @@ function rareMake(c, R) {
 for (const c in RARE) rareMake(c, RARE[c]);
 const isRareU = t => !!(U[t] && U[t].rare);
 /* Chance auf eine seltene Einheit bei Güte q (◆) */
-const rareP = q => Math.min(RAREMAX, RAREQ * Math.max(0, q || 0));
+const rareP = q => ((q || 0) < RAREMIN ? 0 : Math.min(RAREMAX, RAREQ * (q - RAREMIN + 1)));
 /* Würfelt beim Bauen: seltene Einheit statt t – oder null. units = das Heer (je seltene Einheit höchstens eine) */
 function rareOf(t, q, units) {
   const L = (RSRC[t] || []).filter(c => U[c] && !(units || []).some(u => u.t === c)),
@@ -16994,7 +17696,7 @@ const pctT = x => `${String(Math.round(x * 1000) / 10).replace('.', ',')} %`;
 /* Stufe-3-Einheiten mit Stein (needEl) */
 const volkNeedList = f =>
   Object.keys(U)
-    .filter(c => U[c].fac === f && U[c].needEl && RES[U[c].needEl])
+    .filter(c => U[c].fac === f && U[c].needEl && RES[U[c].needEl] && !U[c].rsec)
     .map(c => `${U[c].n}: ${RES[U[c].needEl].n}-Stein`);
 /* ganze Erklärung als HTML; kurz = nur Kern und Abschnitte (Volkswahl) */
 function volkHelpHTML(f, kurz) {
@@ -17048,6 +17750,161 @@ if (typeof document !== 'undefined' && typeof hookOn === 'function') {
     st.insertAdjacentHTML('beforeend', `<button class="btn sm vhbtn" data-a="vhelp">ⓘ So kämpft ${FAC[S.fac].n}</button>`);
   });
 }
+
+/* Autobattler · Geheime Kombinationen seltener Einheiten (Florens, 2.12.2026, claude/selten-kombi.md)
+   „Es fühlt sich blöd an, wenn ich eine Einheit baue, um daraus eine bessere Einheit zu kombinieren, dann aber eine
+   seltene Einheit bekomme.“ Darum kombiniert eine seltene Einheit wie die Grundeinheiten, aus denen sie entsteht (src).
+   Heraus kommt eine geheime Abart der gewöhnlichen Kombination: deren Werte plus die Gabe der seltenen Einheit
+   (dieselbe Wirkung wie in rareMake, 18-rare.js). Abarten der Stufe 2 kombinieren weiter zur geheimen Abart der
+   Stufe 3; Stufe 3 kombiniert nicht weiter.
+   · 'fa'/'we'/'sl': Abart = gewöhnliche Kombination + Fähigkeit/Wert/Zusatzplatz.
+   · 'ne' (neue Truppengattung): Abart behält den Körper der seltenen Einheit (Flieger, Geschütz …), die Werte kommen
+     wie bei derive() (11-units.js) aus beiden Eltern.
+   · Geheim: Abarten sind selten (rare: 1, rsec: 1) und stehen deshalb nicht im Einheitenbaum; sichtbar werden sie,
+     sobald man die seltene Einheit besitzt (Kombinations-Hinweis und Paar-Liste).
+   · Verschmelzen: eine Abart verschmilzt auch mit der gewöhnlichen Kombination (src) und bleibt dabei Abart.
+   Kürzel einer Abart: <seltene Einheit>_<gewöhnliche Kombination>, z. B. bBZ_bWU – fest, damit Spielstände halten.
+   Muss nach allen Völker-Dateien laden (19-volk-*.js melden ihre seltenen Einheiten und Kombinationen dort an). */
+
+/* Beiname je seltener Einheit (Vorschlag, wartet auf Florens' Bestätigung): Abart = Name der Kombination + Beiname */
+const RCN = {
+  bBZ: 'des Blutschwurs',
+  bKC: 'des Khans',
+  eNM: 'der Nacht',
+  eHR: 'der Hexen',
+  zKH: 'der Runen',
+  zPW: 'mit Brandpfeilen',
+  oGR: 'des Grals',
+  oQR: 'der Queste',
+  hDS: 'mit Zweihändern',
+  hKX: 'der Krone',
+  bES: 'mit Eichenschilden',
+  eAT: 'der Raben',
+  zTA: 'der Ewigen Wacht',
+  oSK: 'auf Keilern',
+  hDU: 'der Fechtschule',
+  bTT: 'mit Totem',
+  eSA: 'der Schwarzen Garde',
+  zAG: 'der Ahnen',
+  oRT: 'mit Reliquie',
+  hKO: 'mit Kronschatz',
+  bAD: 'auf Adlern',
+  bJR: 'des Jarls',
+  eKE: 'mit Feuerkatapult',
+  eBS: 'mit Bronzestieren',
+  zKC: 'auf Greifen',
+  zBK: 'mit Bolzenkarren',
+  oWR: 'auf Wyvern',
+  oSS: 'mit Speerschleuder',
+  hPX: 'auf Phönixen',
+  hBO: 'mit Bolzenorgel',
+  gPK: 'der Pilzkönigin',
+  gKF: 'des Krähenfürsten',
+  gWH: 'des Geisterhirschs',
+  gMR: 'aus dem Moor',
+  gES: 'der Erntesichel',
+  gDK: 'im Dornenkarree',
+  rSL: 'aus dem Schilf',
+  rAR: 'auf Aalen',
+  rMS: 'der Moorschlange',
+  rSG: 'der Seuchenglocke',
+  rSH: 'des Sumpflichts',
+  rKN: 'auf Kranichen'
+};
+/* eigene Namen einzelner Abarten (Kürzel → Name), wenn der zusammengesetzte nicht passt */
+const RCNAME = {};
+/* Abart-Kürzel → { r: seltene Einheit, c: gewöhnliche Kombination } */
+const RCV = {};
+const rcCode = (r, c) => r + '_' + c;
+const rcName = (r, c) => RCNAME[rcCode(r, c)] || `${U[c].n} ${RCN[r] || 'der ' + U[r].n}`;
+
+/* Gabe der seltenen Einheit r auf die Werte u legen (wie rareMake, ohne Vorlage) */
+function rcGift(u, R) {
+  if (R.k === 'fa') {
+    rareHp(u, RUF.hp);
+    u.atk += RUF.atk;
+  }
+  if (R.hpF) rareHp(u, R.hpF);
+  for (const k in R.st || {}) u[k] = (u[k] || 0) + R.st[k];
+  if (R.xs) u.xs = [...new Set([...(u.xs || []), ...R.xs])];
+  Object.assign(u, R.x || {});
+  u.val += 1;
+}
+/* Werte wie derive() aus zwei Eltern, Körper vom ersten (für 'ne': Körper der seltenen Einheit) */
+function rcBody(A, B, tier) {
+  const u = { ...A, meta: [...new Set([...(A.meta || []), ...(B.meta || [])])], tier };
+  u.hp = Math.round((A.hp + B.hp) * 0.9);
+  u.atk = Math.max(A.atk, B.atk) + 1;
+  u.arm = Math.max(A.arm, B.arm);
+  u.ini = Math.max(A.ini, B.ini);
+  u.val = A.val + B.val;
+  if (u.tr) u.lpm = Math.round((u.hp / u.tr) * 100) / 100;
+  return u;
+}
+/* Abart der Kombination c anlegen: par = [Elternteil mit Gabe, Partner], v0 = Elternteil mit Gabe (seltene Einheit
+   oder Abart der Stufe darunter). Gibt das Kürzel zurück. */
+function rcMake(r, c, par) {
+  const code = rcCode(r, c),
+    R = RARE[r],
+    C = U[c];
+  if (!U[code]) {
+    const u = R.k === 'ne' ? rcBody(U[par[0]], U[par[1]], C.tier) : { ...C, meta: [...(C.meta || [])] };
+    if (R.k !== 'ne') rcGift(u, R);
+    if (C.needEl) u.needEl = C.needEl;
+    Object.assign(u, {
+      n: rcName(r, c),
+      fac: C.fac,
+      tier: C.tier,
+      par: [...par],
+      rare: 1,
+      rsec: 1,
+      rkind: R.k,
+      gift: r,
+      src: [c],
+      ab: R.ab,
+      dx: R.dx
+    });
+    delete u.d;
+    delete u.cre;
+    /* Darstellung: Kombination bzw. Körper der seltenen Einheit */
+    const look = R.k === 'ne' ? r : c;
+    u.wp = wpnOf(look);
+    u.bd = bodyOf(look);
+    U[code] = u;
+    RCV[code] = { r, c };
+    if (FMX[look]) FMX[code] = FMX[look];
+    if (ROLE[look]) ROLE[code] = ROLE[look];
+    setDens(u);
+  }
+  const k = ckey(par[0], par[1]);
+  if (!COMBO[k]) COMBO[k] = code;
+  return code;
+}
+/* Partner je Einheit aus der Rezeptliste der Kombinationen (ohne seltene Einheiten und Abarten) */
+function rcPartners() {
+  const P = {};
+  for (const k in COMBO) {
+    const [a, b] = k.split('+');
+    if (!U[a] || !U[b] || U[a].rare || U[b].rare) continue;
+    (P[a] = P[a] || []).push([b, COMBO[k]]);
+    (P[b] = P[b] || []).push([a, COMBO[k]]);
+  }
+  return P;
+}
+(() => {
+  const P = rcPartners();
+  for (const r in RARE) {
+    if (!U[r] || U[r].tier !== 1) continue;
+    /* Stufe 2: die seltene Einheit steht für jede ihrer Grundeinheiten */
+    const t2 = [];
+    for (const s of RARE[r].src)
+      for (const [p, c] of P[s] || []) if (U[c].tier === 2) t2.push(rcMake(r, c, [r, p]));
+    /* Stufe 3: Abart der Stufe 2 + Partner der gewöhnlichen Kombination */
+    for (const v of new Set(t2))
+      for (const [p, c] of P[RCV[v].c] || []) if (U[c].tier === 3) rcMake(r, c, [v, p]);
+  }
+})();
+const isSecretU = t => !!(U[t] && U[t].rsec);
 
 /* Autobattler · Welt: Karten, Gelände, Wetter, Wegfindung */
 /* Kartenvariante v (0–3): Bit 1 = links/rechts gespiegelt, Bit 2 = um 180° gedreht – jede Karte gibt es viermal */
@@ -36990,23 +37847,16 @@ const MSTYU = {
 };
 const magSty = t => MSTYU[t] || '';
 
-/* Autobattler · Aufstellen bei seitlichen Schlachten: gedrehte Ansicht (Florens, 2.12.)
-   Bei seitlichen Karten liegt die eigene Zone links als schmaler, hoher Streifen – beim Aufstellen unübersichtlich.
-   Deshalb wird das Feld NUR beim Aufstellen um 90° gedreht gezeigt: eigene Zone breit unten, Gegner oben, genau wie
-   bei den anderen Schlachten. Die Schlacht selbst läuft danach unverändert von links nach rechts.
-   Gedreht wird allein die Anzeige (CSS, Klasse latr an .bwrap); alle Positionen und Regeln bleiben, wie sie sind.
-   Dieses Modul liefert die zwei Dinge, die andere Stellen dafür brauchen:
-     dpRot()            – gilt die gedrehte Ansicht gerade?
-     bdFrac(b, cx, cy)  – Bildschirmpunkt → Anteil (0…1) in der ungedrehten Karte; b = getBoundingClientRect des Felds
-   Benutzt von 41-board.js (Tippen, Ziehen), 50-main.js (Ablegen aus der Heerliste), 42-deploy-zoom.js (Zoom),
-   42-panels.js (Klasse setzen). Aufrecht bleiben Feldzeichen (--latr in 41-board.js) und Einzelmarken (style.css). */
-const dpRot = () =>
-  typeof S !== 'undefined' && !!S && S.phase === 'build' && S.step === 'deploy' && !!S.map && isLat(S.map);
+/* Autobattler · Aufstellen: Bildschirmpunkt → Stelle auf der Karte
+   bdFrac(b, cx, cy) rechnet einen Bildschirmpunkt in den Anteil (0…1) der Karte um; b = getBoundingClientRect des Felds.
+   Benutzt von 41-board.js (Tippen, Ziehen), 50-main.js (Ablegen aus der Heerliste), 42-deploy-zoom.js (Zoom).
+
+   Geschichte: Am 2.12. zeigte dieses Modul seitliche Karten beim Aufstellen um 90° gedreht (eigene Zone unten).
+   Florens am selben Abend: „Die Karte drehen ist nicht gut" – aufgestellt wird wieder auf der Karte, wie sie in der
+   Schlacht liegt. dpRot() bleibt als Schalter für die Aufrufer und ist immer aus; die Drehung in style.css ist entfernt. */
+const dpRot = () => false;
 function bdFrac(b, cx, cy) {
-  const u = (cx - b.left) / b.width,
-    v = (cy - b.top) / b.height;
-  /* Anzeige ist um 90° gegen den Uhrzeigersinn gedreht: rechts auf dem Schirm = unten in der Karte */
-  return dpRot() ? [1 - v, u] : [u, v];
+  return [(cx - b.left) / b.width, (cy - b.top) / b.height];
 }
 
 /* Autobattler · Oberfläche: Karten, Hinweise, Hauptansicht */
@@ -37333,7 +38183,7 @@ function ordUI(u) {
 }
 const urow = (u, click) => {
   const T = U[u.t];
-  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n}</span>` : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${insTxt(u)}</span></${click ? 'button' : 'div'}>`;
+  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? (T.rsec ? '✦ Geheim · Stufe ' + T.tier : '✦ Selten') : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n}</span>` : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${insTxt(u)}</span></${click ? 'button' : 'div'}>`;
 };
 function propBox(t, u, rest) {
   const P = U[t],
@@ -37394,20 +38244,21 @@ function cmbHint(u) {
         )
           .map(e => `<span class="ci">+ ${EL[e].n}-Wesen → <b>${U[CREC[mix(u.el, e)]].n}</b></span>`)
           .join('')}</div>`;
-  if (isRareU(u.t))
-    return `<p class="cmb">Seltene Einheit: keine Kombination. Mehr Sterne durch Verschmelzen mit ${U[u.t].src.map(t => U[t].n).join(', ')} (gleiche Sterne).</p>`;
   const b0 = u.t,
     own = new Set(S.units.filter(o => o !== u).map(o => o.t)),
+    /* geheime Kombinationen (19-rare-combo.js): erst sichtbar, wenn man die seltene Einheit bzw. Abart besitzt */
     l = Object.entries(COMBO)
       .filter(([k]) => k.split('+').includes(b0))
       .map(([k, r]) => {
         const o = k.split('+').find(x => x !== b0);
         return { o, r };
-      });
+      })
+      .filter(({ o }) => !isRareU(o) || own.has(o)),
+    rmg = isRareU(u.t) ? ` Mehr Sterne durch Verschmelzen mit ${U[u.t].src.map(t => U[t].n).join(', ')} (gleiche Sterne).` : '';
   if (!l.length)
-    return `<p class="cmb">${U[u.t].tier >= 3 ? 'Höchste Stufe: keine weitere Kombination.' : 'Keine Kombination für diese Einheit.'}</p>`;
+    return `<p class="cmb">${isRareU(u.t) ? 'Seltene Einheit: keine Kombination.' + rmg : U[u.t].tier >= 3 ? 'Höchste Stufe: keine weitere Kombination.' : 'Keine Kombination für diese Einheit.'}</p>`;
   l.sort((a, b) => own.has(b.o) - own.has(a.o));
-  return `<p class="cmb">Kombinierbar mit (blau = vorhanden):</p><div>${l.map(({ o, r }) => `<span class="ci${own.has(o) ? ' own' : ''}">+ ${U[o].n} → <b>${uname(r, u.el)}</b></span>`).join('')}</div>`;
+  return `<p class="cmb">${isRareU(u.t) ? '✦ Geheime Kombinationen – kombiniert wie ' + (U[u.t].src.length > 1 ? 'ihre Grundeinheiten' : 'ihre Grundeinheit') + ', mit ihrer Gabe.' + rmg + ' ' : ''}Kombinierbar mit (blau = vorhanden):</p><div>${l.map(({ o, r }) => `<span class="ci${own.has(o) ? ' own' : ''}">+ ${U[o].n} → <b>${uname(r, u.el)}</b></span>`).join('')}</div>`;
 }
 function selCard(u, side) {
   const T = U[u.t],
@@ -37415,7 +38266,7 @@ function selCard(u, side) {
       !side && !isK(u) && S.phase === 'build'
         ? `<div class="uos">${ordUI(u).h}<small>${ordUI(u).d}</small></div>`
         : '';
-  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? '✦ Selten' : 'Stufe ' + T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${statBlock(u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}${insTxt(u)}
+  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? (T.rsec ? '✦ Geheim · Stufe ' + T.tier : '✦ Selten') : 'Stufe ' + T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${statBlock(u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}${insTxt(u)}
 </div><div class="full">${ob}${side ? '' : cmbHint(u)}${ABS ? '' : `<p>${isK(u) ? 'Steht still.' : 'Bewegt sich frei mit seinem Tempo, sucht Furten, wenn das Wasser zu tief ist, und greift an, was in Reichweite kommt.'}${T.rng ? ' Weicht Nahkämpfern aus, solange er nachlädt.' : ''}${T.heal ? ` Heilt Verbündete im Umkreis von ${(T.hr || 2) * 10}.` : ''}</p>`}</div></div>`;
 }
 /* Pick-Erklärung: alle Einheiten, Wesen, Charaktere und Gegenstände, die dieser Stein ermöglicht – ✓ = Partner liegt schon im Lager */
@@ -38014,8 +38865,13 @@ function render0() {
   renderStats();
   const su = B && S.selU.length === 1 && !S.selS.length ? gu(S.selU[0]) : null,
     se = B && S.selE && S.prev && S.enemy ? S.enemy.find(u => u.uid === S.selE) : null;
-  boardRender(B || S.phase === 'wait');
-  if (typeof gfxFit === 'function') gfxFit();
+  /* Karte nur zeichnen, wenn sie zu sehen ist: beim Kaufen und Rüsten ist sie ausgeblendet, und das Zeichnen
+     vermisst jedes Mal die ganze Seite (rund die Hälfte der Zeit eines Bildaufbaus – gemessen 2.12.) */
+  const boardOn = !(B && (ST === 'draft' || ST === 'build'));
+  if (boardOn) {
+    boardRender(B || S.phase === 'wait');
+    if (typeof gfxFit === 'function') gfxFit();
+  }
   bsPanels();
   renderStatus();
   renderActs(actButtons(B, su), su);
@@ -38024,7 +38880,8 @@ function render0() {
   renderStash(B);
   const prs = armyPairs();
   renderChips(B, su, prs);
-  renderTabs(B, buildOpts(B, prs));
+  /* „Jetzt möglich“ gibt es nur beim Rüsten – sonst nicht erst zusammenbauen */
+  renderTabs(B, B && ST !== 'build' ? [] : buildOpts(B, prs));
   $('bench').innerHTML = S.units.length
     ? `<div class="abtw">${abT()}</div>` + S.units.map(u => urow(u, true)).join('')
     : '<p class="note">Noch keine Einheiten. Wähle zwei Lagersteine und baue eine.</p>';
@@ -38193,7 +39050,7 @@ function enchPanel() {
     )
     .join('');
   return (
-    `<h3>Schmiede und Alchemie</h3><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen oder ein Elementar-Charakter.</p><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
+    `<h3>Schmiede und Alchemie</h3><details class="alchelp"><summary>So geht’s</summary><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen oder ein Elementar-Charakter.</p></details><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
     (el.length || S.alcOut
       ? `${typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`}<div class="cbt">${refOk ? `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcRefine'}" data-wk="schleif">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcCombine'}"${typeof alcKind === 'function' ? ` data-wk="${alcKind(sel)}"` : ''}${cmbOk ? '' : ' disabled'}>${typeof alcVerb === 'function' ? alcVerb(sel) : fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}${chips ? `${typeof alcChipsHTML === 'function' ? alcChipsHTML(el, sel) : `<div class="echips">${chips}</div>`}${typeof alcPossibleHTML === 'function' ? alcPossibleHTML() : ''}` : ''}`
       : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (goldener Rand beim Kauf) etwa einmal je vier bis fünf Drafts.</p>') +
@@ -38318,7 +39175,7 @@ function alcAllow(sel, st) {
 function fmSock(st, v, cls, empty) {
   const stone = s => `<span class="estone">${gemSVG(s)}</span>`;
   return st
-    ? `<button class="eslot on ${cls}" data-a="alcPick" data-v="${v}" title="herausnehmen"><span class="esock">${stone(st)}</span><small>${alcNm(st)}</small></button>`
+    ? `<button class="eslot on ${cls}" data-a="alcPick" data-v="${v}" title="herausnehmen" style="--sc:${(RES[st.k] && RES[st.k].c) || '#ff9a3c'}"><span class="esock">${stone(st)}</span><small>${alcNm(st)}</small></button>`
     : `<span class="eslot ${cls}"><span class="esock"></span><small>${empty}</small></span>`;
 }
 /* die Fassung mit Überschrift je nach erstem Stein; idx = S.alc (Plätze im Lager), sel = die Steine dazu */
@@ -38525,8 +39382,10 @@ function invRender() {
     const nb = $('navb');
     el.style.bottom = (nb && nb.offsetHeight ? nb.offsetHeight : 0) + 'px';
   };
-  fit();
-  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fit); /* die Knopfleiste wird nach dem Lager gezeichnet */
+  /* erst vor dem nächsten Bild messen (die Knopfleiste wird nach dem Lager gezeichnet); sofort zu messen zwänge
+     den Browser, mitten im Bildaufbau die ganze Seite zu vermessen. Ohne rAF (Tests) gleich. */
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fit);
+  else fit();
 }
 
 /* Autobattler · Bauen mit Rohstoff-Symbolen und Güte-Wahl (Florens, 2.12.)
@@ -38612,6 +39471,12 @@ function bpCycle(v) {
   BP.pick[t] = p;
   S.msg = '';
 }
+/* Güte-Anzeige eines Charakters wie bei den Einheiten (Marke mit Zehnerleiste, qTier aus 43-rules.js); darunter,
+   was die Güte bei Charakteren bewirkt: je Punkt CHQ.p mehr Wirkung auf das Regiment (Florens, 2.12.) */
+const bpChQ = q =>
+  q > 0 && typeof qTier === 'function'
+    ? `<span class="gqm t${qTier(q)}"><b>Güte ${q}${q >= 10 ? ' · Höchstwert' : ''}</b><i class="gqb">${[...Array(10)].map((_, i) => `<u${i < q ? ' class="on"' : ''}></u>`).join('')}</i><em>Wirkung auf das Regiment +${Math.round(CHQ.p * q * 100)} %</em></span>`
+    : '';
 /* Charaktere in „Jetzt möglich“: nur, was sich gerade anwerben lässt (chAuto wählt die Steine) */
 function bpChars() {
   if (typeof CHR === 'undefined' || typeof chAuto !== 'function') return [];
@@ -38621,7 +39486,7 @@ function bpChars() {
       const auto = chAuto(c);
       if (!auto) return '';
       const aq = auto.reduce((a, i) => a + stQ(S.stash[i]), 0) - auto.length;
-      return `<div class="opt bopt bchr" role="button" tabindex="0" data-a="recruit" data-v="${c}|auto"><span class="oi">${chSVG(c)}</span><span>Anwerben: ${C.n} <span class="tag">${RKN[C.rk]}</span> <em class="bps">${auto.map((i, n) => (n ? bpPlus(bpSym(c, S.stash[i], -1)) : bpSym(c, S.stash[i], -1))).join('')}</em><em class="pv">→ Charakter${aq ? ` · Güte ${aq}` : ''} · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (CHLV - 1)} · zuweisen im Armeelager</em></span></div>`;
+      return `<div class="opt bopt bchr" role="button" tabindex="0" data-a="recruit" data-v="${c}|auto"><span class="oi">${chSVG(c)}</span><span>Anwerben: ${C.n} <span class="tag">${RKN[C.rk]}</span> <em class="bps">${auto.map((i, n) => (n ? bpPlus(bpSym(c, S.stash[i], -1)) : bpSym(c, S.stash[i], -1))).join('')}</em><em class="pv">→ Charakter · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (CHLV - 1)} · zuweisen im Armeelager${bpChQ(aq)}</em></span></div>`;
     })
     .filter(Boolean);
 }
@@ -38817,7 +39682,8 @@ function bareStats(u) {
 }
 
 /* Autobattler · Reiter „Armeelager“ beim Rüsten (Florens, 2.12.) – ersetzt „Ausrüsten“ und den Reiter „Charaktere“.
-   Kompaktes Roster: je Regiment eine kleine Karte
+   Kompaktes Roster: Stab und Regimenter als Kacheln in zwei Spalten (.altiles); eine aufgeklappte Kachel nimmt die
+   ganze Breite. Je Regiment eine kleine Karte
      · Kopf: Bild, Name, Sterne, Güte, Rolle, Knopf „mehr“
      · Werte als klare Kästchen (alVals); was Ausrüstung oder Charakter anheben, ist grün
      · Charakter und Ausrüstung als kleine Symbole (alMini) – Gegenstand wählen und Symbol antippen legt an
@@ -38921,12 +39787,13 @@ function alUnit(u, selSl, selCh, selIt, freeN) {
     lead = canLead(u),
     open = AL.open.has(u.uid),
     rank = typeof dpRank === 'function' ? dpRank(u) : `<em class="dpq"><b>${'★'.repeat(u.s || 1)}</b></em>`,
-    head = `<div class="alh"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><span class="aln"><strong>${uname(u.t, u.el)}</strong>${rank}</span>${typeof roleTag === 'function' ? roleTag(u.t) : ''}${u.pos ? '<span class="alf">Feld</span>' : ''}<button class="almore${open ? ' on' : ''}" data-a="alMore" data-v="${u.uid}" aria-expanded="${open}">${open ? 'weniger ▴' : 'mehr ▾'}</button></div>`,
+    head = `<div class="alh"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><span class="aln"><strong>${uname(u.t, u.el)}</strong>${rank}</span>${typeof roleTag === 'function' ? roleTag(u.t) : ''}${u.pos ? '<span class="alf">Feld</span>' : ''}${open ? `<button class="almore on" data-a="alMore" data-v="${u.uid}" aria-expanded="true">weniger ▴</button>` : ''}</div>`,
+    more = `<button class="almore bar" data-a="alMore" data-v="${u.uid}" aria-expanded="false">mehr ▾</button>`,
     /* „Charakter zuweisen“: groß, wenn einer gewählt ist; klein, solange einer im Stab wartet */
-    addCh = !ch && lead && (selCh || freeN) ? `<button class="almc add${selCh ? ' ctgt' : ''}" data-a="alCh" data-v="${u.uid}"><span class="alplus">＋</span> Charakter${selCh ? ' zuweisen' : ''}</button>` : '',
+    addCh = !ch && lead && (selCh || freeN) ? `<button class="almc add${selCh ? ' ctgt' : ''}" data-a="alCh" data-v="${u.uid}" title="Charakter zuweisen" aria-label="Charakter zuweisen"><span class="alplus">＋♛</span><span class="alt">${selCh ? 'zuweisen' : 'Charakter'}</span></button>` : '',
     mini = `<div class="almr">${ch ? `<button class="almc" data-a="alMore" data-v="${u.uid}" title="${esc(CHR[ch.c].n)}"><span class="ti">${chSVG(ch.c)}</span>${CHR[ch.c].free ? `<b>${CHR[ch.c].n}</b>` : ''}</button>${CHR[ch.c].free ? '' : SLC.map(sl => alMini(ch, sl, selSl)).join('')}<i class="alsep"></i>` : addCh}${slotsOf(u).map(sl => alMini(u, sl, selSl)).join('')}</div>`,
     full = `<div class="alx">${alRules(u)}${ch ? `<div class="alch on">${alChHead(ch)}<button class="gx" data-a="alDet" data-v="${ch.id}" aria-label="zurück in den Stab" title="zurück in den Stab">✕</button></div>${CHR[ch.c].free ? '' : `<div class="gslots alcs">${SLC.map(sl => alSlot(ch, sl, selSl)).join('')}</div>`}` : addCh}<div class="gslots">${slotsOf(u).map(sl => alSlot(u, sl, selSl)).join('')}</div></div>`;
-  return `<div class="alr${u.pos ? ' onf' : ''}${open ? ' open' : ''}">${head}${alVals(u)}${alPrev(u, selCh, selIt, selSl)}${open ? full : mini}</div>`;
+  return `<div class="alr${u.pos ? ' onf' : ''}${open ? ' open' : ''} ro-${typeof roleOf === 'function' ? roleOf(u) || 'x' : 'x'} st${u.s || 1}">${head}${alVals(u)}${alPrev(u, selCh, selIt, selSl)}${open ? full : mini + more}</div>`;
 }
 function campPanel() {
   const its = S.stash.map((st, i) => [st, i]).filter(([st]) => st.type === 'rel' && RELI[st.r]),
@@ -38953,7 +39820,7 @@ function campPanel() {
     stab = free
       .map(
         ch =>
-          `<div class="alr als${S.selC === ch.id ? ' sel' : ''}"><button class="alch pick" data-a="alSel" data-v="${ch.id}">${alChHead(ch)}<span class="alpk">${S.selC === ch.id ? 'gewählt' : 'wählen'}</span></button><details class="chd"><summary>Wirkung & Befehlsradius</summary>${chExplain(ch.c, ch.q)}</details>${CHR[ch.c].free ? '' : `<div class="gslots alcs">${SLC.map(sl => alSlot(ch, sl, selSl)).join('')}</div>`}</div>`
+          `<div class="alr als${S.selC === ch.id ? ' sel' : ''}"><button class="alch pick" data-a="alSel" data-v="${ch.id}">${alChHead(ch)}<span class="alpk">${S.selC === ch.id ? 'gewählt' : 'wählen'}</span></button>${CHR[ch.c].free ? '' : `<div class="almr">${SLC.map(sl => alMini(ch, sl, selSl)).join('')}</div>`}<details class="chd"><summary>Wirkung</summary>${chExplain(ch.c, ch.q)}</details></div>`
       )
       .join(''),
     onF = us.filter(u => u.pos).length,
@@ -38974,8 +39841,8 @@ function campPanel() {
         : '') +
     `<div class="al">` +
     (grp || its.length ? `<div class="alsec gstash" data-gt="stash"><h4>Gegenstände im Lager</h4>${grp}</div>` : '') +
-    (stab ? `<div class="alsec"><h4>Stab <small>ohne Regiment</small></h4>${stab}</div>` : '') +
-    `<div class="alsec"><h4>Regimenter</h4>${us.map(u => alUnit(u, selSl, S.selC ? gch(S.selC) : null, selIt, free.length)).join('') || '<p class="note">Noch keine Regimenter – im Reiter Truppen bauen.</p>'}</div>` +
+    (stab ? `<div class="alsec"><h4>Stab <small>ohne Regiment</small></h4><div class="altiles">${stab}</div></div>` : '') +
+    `<div class="alsec"><h4>Regimenter</h4>${us.length ? `<div class="altiles">${us.map(u => alUnit(u, selSl, S.selC ? gch(S.selC) : null, selIt, free.length)).join('')}</div>` : '<p class="note">Noch keine Regimenter – im Reiter Truppen bauen.</p>'}</div>` +
     (typeof chRecruitList === 'function'
       ? `<details class="alrec"><summary>Charaktere: alle Rezepte</summary><p class="hint2 one">Angeworben wird im Reiter Truppen unter „Jetzt möglich“, sobald die Steine da sind.</p>${chRecruitList([])}</details>`
       : '') +
@@ -39253,19 +40120,59 @@ function dpHead() {
 /* Inhalt von #fbar: beim Aufstellen Heerliste, darunter Charaktere und Gegenstände wie bisher (fieldBar ohne Einheiten) */
 function dpBar() {
   if (typeof dzSync === 'function') dzSync();
-  if (!dpOn()) return '';
+  if (!dpOn()) {
+    dpSideFill('');
+    return '';
+  }
   const L = dpOrder();
   if (typeof requestAnimationFrame === 'function' && typeof cancelAnimationFrame === 'function') {
     cancelAnimationFrame(DP.fitT);
     DP.fitT = requestAnimationFrame(dpFit);
   }
-  return `<div class="dp">${dpHead()}<div class="rsvl dpl" id="dpl">${L.length ? L.map(dpChipHTML).join('') : '<span class="none">Noch keine Einheiten – erst im Schritt „Bauen“ welche bauen.</span>'}</div></div>${fieldBar(true)}`;
+  const chips = L.length ? L.map(dpChipHTML).join('') : '<span class="none">Noch keine Einheiten – erst im Schritt „Rüsten“ welche bauen.</span>';
+  /* seitliche Karte: die Regimenter stehen als Spalte links neben der Karte (Florens, 2.12.) – dort liegt auch
+     der eigene Streifen; unter der Karte bleiben Kopfzeile, Charaktere und Gegenstände */
+  if (dpSide()) {
+    dpSideFill(`<div class="rsvl dpl" id="dpl">${chips}</div>`);
+    return `<div class="dp">${dpHead()}</div>${fieldBar(true)}`;
+  }
+  dpSideFill('');
+  return `<div class="dp">${dpHead()}<div class="rsvl dpl" id="dpl">${chips}</div></div>${fieldBar(true)}`;
+}
+/* Heerliste neben der Karte: nur beim Aufstellen auf seitlichen Karten */
+const dpSide = () => dpOn() && !!S.map && isLat(S.map);
+/* Spalte #dpside links von der Karte (wird beim ersten Gebrauch in .bgrid vor .bwrap eingehängt); leer = weg.
+   Die Klasse dps an .bgrid schaltet das Nebeneinander in style.css. */
+function dpSideFill(html) {
+  if (typeof document === 'undefined' || !document.querySelector) return;
+  const grid = document.querySelector('.bgrid'),
+    bw = grid && grid.querySelector('.bwrap');
+  if (!grid || !bw || !grid.classList) return;
+  let el = document.getElementById('dpside');
+  if (!el) {
+    if (!html || !document.createElement) return;
+    el = document.createElement('div');
+    el.id = 'dpside';
+    el.className = 'dpside';
+    grid.insertBefore(el, bw);
+  }
+  if (el.dataset.h !== html) {
+    el.innerHTML = html;
+    el.dataset.h = html;
+  }
+  grid.classList.toggle('dps', !!html);
 }
 /* Höhe der Heerliste: genau der Rest des Bildschirms über der Fußleiste – Karte und Liste passen auf einen Blick.
    Nur auf schmalen Schirmen und nur, wenn die Seite nicht verschoben ist (sonst springt die Liste beim Scrollen). */
 function dpFit() {
   const el = typeof document !== 'undefined' && document.getElementById && document.getElementById('dpl');
   if (!el || !el.getBoundingClientRect) return;
+  /* neben der Karte: so hoch wie die Karte */
+  if (el.parentElement && el.parentElement.id === 'dpside') {
+    const bw = document.querySelector('.bgrid .bwrap');
+    el.style.maxHeight = bw && bw.offsetHeight ? bw.offsetHeight + 'px' : '';
+    return;
+  }
   const nb = document.getElementById('navb'),
     nav = nb && nb.offsetHeight ? nb.offsetHeight : 0,
     top = el.getBoundingClientRect().top + (window.scrollY || 0),
@@ -39601,7 +40508,7 @@ function rulesHTML() {
         `Jeder Rohstoff hat sechs Güteklassen mit eigenen Namen (z. B. Bronze – Eisen – Stahl – Damaszener – Meteoreisen – Götterstahl); Element-Steine haben drei. Die Güte einer Einheit ergibt sich aus ihren Steinen und reicht bis 10. Güte 4–6 hat eigene Namen (z. B. Silber: Mithril, Adamant, Orichalkum). <b>Steine ab Güte 3 sind zu Beginn sehr selten:</b> im ersten Draft etwa ${Math.round(QHI.p0 * 100)} von 100, bis zum ${QHI.d}. Draft steigt es gleichmäßig auf etwa ${Math.round(QHI.p1 * 100)} von 100 – für Rohstoffe (Güte 3–6) und Element-Steine (Güte 3) gleich. Güte 2 kommt öfter.`,
         `<b>Wie oft welcher Rohstoff kommt:</b> nach Bedarf in den Rezepten – ${['e', 'h', 'l'].map(k => RES[k].n).join(', ')} am häufigsten, ${['t', 'u', 'a', 'k'].map(k => RES[k].n).join(', ')} am seltensten (je etwa halb so oft).`,
         `<b>Was bessere Steine bewirken:</b> Eine gebaute Einheit bekommt die Güte <b>Stein A + Stein B − 2</b> (höchstens 10). Jeder Gütepunkt: +8 % LP; je 2 Punkte +1 Angriff; ab 4 Punkten +1 Rüstung.`,
-        `<b>Seltene Einheiten:</b> Baust du eine Einheit mit Güte, besteht je Gütepunkt eine Chance von ${Math.round(RAREQ * 100)} % (höchstens ${Math.round(RAREMAX * 100)} %), dass statt ihrer eine <b>seltene Einheit</b> ihres Volkes entsteht – Güte 2 + 2 gibt also ${Math.round(rareP(2) * 100)} %, Güte 3 + 3 ${Math.round(rareP(4) * 100)} %. Jedes Volk hat ${Object.keys(RARE).filter(t => U[t] && U[t].fac === 'ba').length} seltene Einheiten, jede kann nur aus bestimmten Grundeinheiten hervorgehen und steht höchstens einmal im Heer; kommen mehrere in Frage, entscheidet der Zufall. Gelingt es, meldet ein Glückwunsch-Fenster die neue Einheit mit Werten und Fähigkeit. Es gibt vier Arten: mit <b>eigener Fähigkeit</b> (dazu +${Math.round((RUF.hp - 1) * 100)} % LP, +${RUF.atk} Angriff), mit einem <b>besseren Wert</b> (z. B. Rüstung, Angriff, LP, Tempo), mit einem <b>zusätzlichen Ausrüstungsplatz</b> (✦ Artefakt, sonst nur für Charaktere) und <b>ganz neue Einheiten</b>, die das Volk sonst nicht hat (z. B. Flieger). Man erkennt sie am violetten Rahmen mit Funkelstern. Was aus welcher Einheit werden kann, zeigt erst das Glück.`,
+        `<b>Seltene Einheiten:</b> Baust du eine Einheit mit Güte ${RAREMIN} oder mehr, kann statt ihrer eine <b>seltene Einheit</b> ihres Volkes entstehen: bei Güte ${RAREMIN} mit ${Math.round(rareP(RAREMIN) * 100)} %, je weiterem Gütepunkt ${Math.round(RAREQ * 100)} % mehr, höchstens ${Math.round(RAREMAX * 100)} %. Darunter nie. Jedes Volk hat ${Object.keys(RARE).filter(t => U[t] && U[t].fac === 'ba').length} seltene Einheiten, jede kann nur aus bestimmten Grundeinheiten hervorgehen und steht höchstens einmal im Heer; kommen mehrere in Frage, entscheidet der Zufall. Gelingt es, meldet ein Glückwunsch-Fenster die neue Einheit mit Werten und Fähigkeit. Es gibt vier Arten: mit <b>eigener Fähigkeit</b> (dazu +${Math.round((RUF.hp - 1) * 100)} % LP, +${RUF.atk} Angriff), mit einem <b>besseren Wert</b> (z. B. Rüstung, Angriff, LP, Tempo), mit einem <b>zusätzlichen Ausrüstungsplatz</b> (✦ Artefakt, sonst nur für Charaktere) und <b>ganz neue Einheiten</b>, die das Volk sonst nicht hat (z. B. Flieger). Man erkennt sie am violetten Rahmen mit Funkelstern. Was aus welcher Einheit werden kann, zeigt erst das Glück. <b>Geheime Kombinationen:</b> Eine seltene Einheit kombiniert wie die Grundeinheiten, aus denen sie entstehen kann – heraus kommt eine geheime Abart der gewöhnlichen Kombination mit der Gabe der seltenen Einheit (Fähigkeit, besserer Wert oder Zusatzplatz; neue Truppengattungen behalten ihren Körper). Abarten der Stufe 2 kombinieren weiter zur Abart der Stufe 3. Welche es gibt, zeigt erst die seltene Einheit selbst; im Einheitenbaum stehen sie nicht. Eine Abart verschmilzt auch mit der gewöhnlichen Kombination und bleibt dabei Abart.`,
         `Charaktere aus besseren Steinen bekommen Güte.`,
         `<b>Veredeln</b> (im Reiter „Alchemie“): Drei gleiche Steine – gleiche Sorte, gleiche Güte – werden zu einem Stein eine Güte besser, z. B. 3× ${GRN.e[1]} → ${GRN.e[2]}. Alle Rohstoffe lassen sich so bis Güte 6 veredeln.`
       ]) +
@@ -41298,7 +42205,7 @@ function sbgCastle(g, W, H, t, G) {
   bpx(g, cx - 1, yb - 49, 1, 7, '#3b3340');
   for (let j = 0; j < 7; j++) {
     const o = Math.round(Math.sin(t * 5 - j * 0.9) * (j / 4));
-    bpx(g, cx + j, yb - 49 + o, 1, 3, j % 3 === 1 ? '#d9a441' : '#b23a34');
+    bpx(g, cx + j, yb - 49 + o, 1, 3, j % 3 === 1 ? sbgFlag()[1] : sbgFlag()[0]);
   }
   /* Torfackeln */
   [cx + 11, cx + 19].forEach((x, i) => {
@@ -41311,6 +42218,23 @@ function sbgCastle(g, W, H, t, G) {
 }
 /* Weg: x-Stelle für p = 0 (Tor) bis 1 (unterer Bildrand) */
 const sbgPathX = (G, p) => G.cx + 15 + Math.sin(p * 3) * 6 + p * 14;
+/* Farben des Banners: die des zuletzt gespielten Volkes aus dem gespeicherten Feldzug (TS_FOLK, 42-tabscene-volk.js),
+   sonst Rot und Gold. Der Spielstand wird höchstens alle zwei Sekunden nachgesehen. */
+const SBG_FLAG = { t: -9, c: ['#b23a34', '#d9a441'] };
+function sbgFlag() {
+  const now = typeof performance !== 'undefined' ? performance.now() / 1000 : 0;
+  if (now - SBG_FLAG.t > 2) {
+    SBG_FLAG.t = now;
+    let c = ['#b23a34', '#d9a441'];
+    try {
+      const d = typeof saveInfo === 'function' ? saveInfo() : null,
+        F = d && typeof TS_FOLK !== 'undefined' ? TS_FOLK[d.S.fac] : null;
+      if (F) c = F.flag;
+    } catch (e) {}
+    SBG_FLAG.c = c;
+  }
+  return SBG_FLAG.c;
+}
 function sbgDraw(g, W, H, t) {
   const G = sbgGeo(W, H);
   sbgSky(g, W, H);
@@ -48366,7 +49290,7 @@ function treeLine(t) {
   const on = new Set([t]);
   const up = x => (U[x].par || []).forEach(p => (on.add(p), up(p)));
   const down = x =>
-    Object.keys(U).forEach(c => U[c].par && U[c].par.includes(x) && !on.has(c) && (on.add(c), down(c)));
+    Object.keys(U).forEach(c => U[c].par && !U[c].rsec && U[c].par.includes(x) && !on.has(c) && (on.add(c), down(c)));
   up(t);
   down(t);
   return on;
@@ -48444,7 +49368,7 @@ function treeInfo(f) {
   const rec = Object.entries(RECF[f] || {})
     .filter(([, v]) => v === t)
     .map(([k]) => [...k].map(c => RES[c].n).join(' + '));
-  const kids = Object.keys(U).filter(c => U[c].par && U[c].par.includes(t));
+  const kids = Object.keys(U).filter(c => U[c].par && !U[c].rsec && U[c].par.includes(t));
   const from = T.par
     ? 'Aus ' + T.par.map(p => U[p].n).join(' + ')
     : T.cre

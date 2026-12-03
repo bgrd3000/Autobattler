@@ -159,7 +159,7 @@ function treeLine(t) {
   const on = new Set([t]);
   const up = x => (U[x].par || []).forEach(p => (on.add(p), up(p)));
   const down = x =>
-    Object.keys(U).forEach(c => U[c].par && U[c].par.includes(x) && !on.has(c) && (on.add(c), down(c)));
+    Object.keys(U).forEach(c => U[c].par && !U[c].rsec && U[c].par.includes(x) && !on.has(c) && (on.add(c), down(c)));
   up(t);
   down(t);
   return on;
@@ -237,7 +237,7 @@ function treeInfo(f) {
   const rec = Object.entries(RECF[f] || {})
     .filter(([, v]) => v === t)
     .map(([k]) => [...k].map(c => RES[c].n).join(' + '));
-  const kids = Object.keys(U).filter(c => U[c].par && U[c].par.includes(t));
+  const kids = Object.keys(U).filter(c => U[c].par && !U[c].rsec && U[c].par.includes(t));
   const from = T.par
     ? 'Aus ' + T.par.map(p => U[p].n).join(' + ')
     : T.cre

@@ -13,7 +13,7 @@ chk(FK.every(f => ['fa', 'we', 'sl', 'ne'].every(k => RK0.some(t => U[t].fac ===
 chk(RK0.every(t => !UCUT.includes(t)), 'Kürzel nicht von gestrichenen Einheiten belegt');
 chk(RK0.every(t => U[t].src.length && U[t].src.every(s => U[s] && U[s].fac === U[t].fac && U[s].tier === 1 && !U[s].rare)), 'Grundeinheiten gehören zum Volk (Stufe 1)');
 chk(Object.values(RSRC).flat().length === RK0.reduce((a, t) => a + U[t].src.length, 0) && FK.every(f => Object.keys(RSRC).filter(t => U[t].fac === f).length >= 12), 'Grundeinheiten verteilt (je Volk mindestens 12)');
-chk(RK0.every(t => !Object.values(RECF[U[t].fac]).includes(t) && !Object.keys(COMBO).some(k => k.split('+').includes(t))), 'kein Rezept, keine Kombination');
+chk(RK0.every(t => !Object.values(RECF[U[t].fac]).includes(t) && Object.keys(COMBO).filter(k => k.split('+').includes(t)).every(k => U[COMBO[k]].rsec)), 'kein Rezept; Kombinationen nur geheim (19-rare-combo.js)');
 {
   const B = t => U[RARE[t].base];
   chk(RK0.every(t => U[t].hp === Math.max(1, Math.round(U[t].tr * U[t].lpm))), 'LP = Mann × LP je Mann');
@@ -31,31 +31,31 @@ chk(RK0.filter(t => RARE[t].k === 'fa').every(t => Object.keys(RARE[t].x).every(
   chk(new Set(ic).size === ic.length && ic.every(s => s && !other.includes(s)), 'eigene Icons, keine Überschneidung');
   chk(RK0.every(t => baseOf(t) === 'ux-' + t && /<svg/.test(tokSVG(t, 0, 1, '')) && /<svg/.test(bannerSVG(t, 0, 1, ''))), 'Plakette und Feldzeichen');
 }
-chk(rareP(0) === 0 && rareP(2) === 0.1 && rareP(4) === 0.2 && rareP(10) === RAREMAX, 'Chance je Gütepunkt, gedeckelt');
+chk(rareP(0) === 0 && rareP(4) === 0 && rareP(RAREMIN - 1) === 0 && rareP(RAREMIN) === RAREQ && rareP(10) === RAREMAX && rareP(12) === RAREMAX, 'Chance erst ab Güte ' + RAREMIN + ', je Gütepunkt, gedeckelt');
 {
   const t = RARE.bBZ.src[0];
   chk(rareOf(t, 0, []) === null && rareOf(Object.keys(U).find(k => U[k].tier === 2 && !RSRC[k]), 10, []) === null, 'ohne Güte bzw. ohne Grundeinheit keine Chance');
   const r = Math.random;
   Math.random = () => 0;
-  chk(rareOf(t, 2, []) === 'bBZ' && rareOf(t, 2, [mk('bBZ', '')]) === null, 'Treffer – aber höchstens eine je Heer');
+  chk(rareOf(t, 6, []) === null && rareOf(t, 8, []) === 'bBZ' && rareOf(t, 8, [mk('bBZ', '')]) === null, 'unter Güte 7 nie; Treffer – aber höchstens eine je Heer');
   Math.random = r;
   let n = 0;
-  for (let i = 0; i < 4000; i++) if (rareOf(t, 4, [])) n++;
-  chk(n > 640 && n < 960, 'Häufigkeit bei Güte 4 etwa 20 % (' + n / 40 + ' %)');
+  for (let i = 0; i < 4000; i++) if (rareOf(t, 10, [])) n++;
+  chk(n > 640 && n < 960, 'Häufigkeit bei Güte 10 etwa 20 % (' + n / 40 + ' %)');
 }
-/* Bauen im Spiel: Steine Güte 3 + 3, Zufall erzwingt den Treffer */
+/* Bauen im Spiel: Steine Güte 5 + 5 (Einheit Güte 8), Zufall erzwingt den Treffer */
 {
   click('restart');
   click('fac', 'ba');
   const key = Object.keys(RECF.ba).find(k => RECF.ba[k] === 'bAX');
-  S.stash.push({ type: 'st', k: key[0], q: 3, n: 1 }, { type: 'st', k: key[1] || key[0], q: 3, n: 1 });
+  S.stash.push({ type: 'st', k: key[0], q: 5, n: 1 }, { type: 'st', k: key[1] || key[0], q: 5, n: 1 });
   S.selS = [S.stash.length - 2, S.stash.length - 1];
   const r = Math.random;
   Math.random = () => 0;
   build();
   Math.random = r;
   const u = S.units[S.units.length - 1];
-  chk(u.t === 'bBZ' && u.q === 4 && /Seltene Einheit/.test(S.msg) && S.selU[0] === u.uid, 'Bauen ergibt seltene Einheit mit Güte');
+  chk(u.t === 'bBZ' && u.q === 8 && /Seltene Einheit/.test(S.msg) && S.selU[0] === u.uid, 'Bauen ergibt seltene Einheit mit Güte');
   /* Verschmelzen mit Grundeinheit: seltene bleibt, ein Stern mehr */
   const g = mk('bPL', '');
   S.units.push(g);
@@ -78,7 +78,7 @@ chk(rareP(0) === 0 && rareP(2) === 0.1 && rareP(4) === 0.2 && rareP(10) === RARE
     click('fac', FK[i % 5]);
     const ai = S.ai[0];
     ai.stash = [];
-    for (const k of Object.keys(RECF[ai.fac]).slice(0, 8)) ai.stash.push({ type: 'st', k: k[0], q: 3, n: 1 }, { type: 'st', k: k[1] || k[0], q: 3, n: 1 });
+    for (const k of Object.keys(RECF[ai.fac]).slice(0, 8)) ai.stash.push({ type: 'st', k: k[0], q: 6, n: 1 }, { type: 'st', k: k[1] || k[0], q: 6, n: 1 });
     aiBuild(ai, 5);
     if (ai.units.some(u => isRareU(u.t))) got++;
     const by = {};
@@ -143,9 +143,9 @@ chk(/Seltene Einheiten/.test(rulesHTML()) && !/undefined|NaN/.test(rulesHTML()),
   let i = 0;
   const seen = new Set();
   Math.random = () => [0, 0.01, 0, 0.99][i++ % 4];
-  seen.add(rareOf(t, 4, []));
-  seen.add(rareOf(t, 4, []));
+  seen.add(rareOf(t, 10, []));
+  seen.add(rareOf(t, 10, []));
   Math.random = r;
   chk(t && seen.size === 2, 'mehrere Kandidaten: Zufall wählt (' + t + ': ' + [...seen].join(', ') + ')');
-  chk(rareOf(t, 4, RSRC[t].map(c => mk(c, ''))) === null, 'alle Kandidaten schon im Heer: keine');
+  chk(rareOf(t, 10, RSRC[t].map(c => mk(c, ''))) === null, 'alle Kandidaten schon im Heer: keine');
 }

@@ -81,6 +81,12 @@ function bpCycle(v) {
   BP.pick[t] = p;
   S.msg = '';
 }
+/* Güte-Anzeige eines Charakters wie bei den Einheiten (Marke mit Zehnerleiste, qTier aus 43-rules.js); darunter,
+   was die Güte bei Charakteren bewirkt: je Punkt CHQ.p mehr Wirkung auf das Regiment (Florens, 2.12.) */
+const bpChQ = q =>
+  q > 0 && typeof qTier === 'function'
+    ? `<span class="gqm t${qTier(q)}"><b>Güte ${q}${q >= 10 ? ' · Höchstwert' : ''}</b><i class="gqb">${[...Array(10)].map((_, i) => `<u${i < q ? ' class="on"' : ''}></u>`).join('')}</i><em>Wirkung auf das Regiment +${Math.round(CHQ.p * q * 100)} %</em></span>`
+    : '';
 /* Charaktere in „Jetzt möglich“: nur, was sich gerade anwerben lässt (chAuto wählt die Steine) */
 function bpChars() {
   if (typeof CHR === 'undefined' || typeof chAuto !== 'function') return [];
@@ -90,7 +96,7 @@ function bpChars() {
       const auto = chAuto(c);
       if (!auto) return '';
       const aq = auto.reduce((a, i) => a + stQ(S.stash[i]), 0) - auto.length;
-      return `<div class="opt bopt bchr" role="button" tabindex="0" data-a="recruit" data-v="${c}|auto"><span class="oi">${chSVG(c)}</span><span>Anwerben: ${C.n} <span class="tag">${RKN[C.rk]}</span> <em class="bps">${auto.map((i, n) => (n ? bpPlus(bpSym(c, S.stash[i], -1)) : bpSym(c, S.stash[i], -1))).join('')}</em><em class="pv">→ Charakter${aq ? ` · Güte ${aq}` : ''} · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (CHLV - 1)} · zuweisen im Armeelager</em></span></div>`;
+      return `<div class="opt bopt bchr" role="button" tabindex="0" data-a="recruit" data-v="${c}|auto"><span class="oi">${chSVG(c)}</span><span>Anwerben: ${C.n} <span class="tag">${RKN[C.rk]}</span> <em class="bps">${auto.map((i, n) => (n ? bpPlus(bpSym(c, S.stash[i], -1)) : bpSym(c, S.stash[i], -1))).join('')}</em><em class="pv">→ Charakter · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (CHLV - 1)} · zuweisen im Armeelager${bpChQ(aq)}</em></span></div>`;
     })
     .filter(Boolean);
 }
