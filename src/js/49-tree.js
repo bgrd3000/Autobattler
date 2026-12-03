@@ -8,6 +8,29 @@ const marks = () => (S ? (S.marks = S.marks || []) : (TREE.mk = TREE.mk || []));
 /* Wie viele Regimenter des Typs beim Merken schon im Heer standen: das Lesezeichen gilt dann einem weiteren */
 const markBase = () => (S ? (S.markBase = S.markBase || {}) : (TREE.mb = TREE.mb || {}));
 const armyCount = t => (S && S.units ? S.units.filter(u => u.t === t).length : 0);
+/* Zähler je Lesezeichen: wie viele Regimenter dieser Sorte vorgemerkt sind (Florens, 3.12.; ohne Eintrag 1) */
+const MARKMAX = 9;
+const markCnt = () => (S ? (S.markN = S.markN || {}) : (TREE.mn = TREE.mn || {}));
+const markN = t => (marks().includes(t) ? Math.max(1, markCnt()[t] || 1) : 0);
+/* Lesezeichen einer Sorte auf n setzen: 0 entfernt es, das erste merkt sich den Bestand im Heer */
+function markSet(t, n) {
+  const L = marks(),
+    i = L.indexOf(t);
+  n = Math.max(0, Math.min(MARKMAX, n));
+  if (!n) {
+    if (i >= 0) L.splice(i, 1);
+    delete markBase()[t];
+    delete markCnt()[t];
+    return;
+  }
+  if (i < 0) {
+    L.push(t);
+    markBase()[t] = armyCount(t);
+  }
+  markCnt()[t] = n;
+}
+/* Lesezeichen-Band als Zeichnung (kein Emoji – sieht auf jedem Gerät gleich aus) */
+const bmSVG = () => '<svg class="bmi" viewBox="0 0 10 14" aria-hidden="true"><path d="M1 0h8v14l-4-3.6-4 3.6z"/></svg>';
 const TRH = 80; /* Zeilenhöhe eines Knotens */
 /* Nötige Steine einer Einheit als Liste von Rohstoff-Kürzeln (Kombinationen: alle Steine beider Eltern) */
 function treeNeed(t) {
@@ -75,8 +98,14 @@ function treeMarks(f) {
       .filter(t => U[t] && U[t].fac === f)
       .map(t => {
         /* schon vorhandene Regimenter zählen nicht für dieses Lesezeichen (weniger geworden: Basis mitziehen) */
-        const base = (MB[t] = Math.min(MB[t] || 0, A[t] || 0));
-        return { t, base, steps: treePlan(t, { ...A, [t]: (A[t] || 0) - base }, { ...L }) };
+        const base = (MB[t] = Math.min(MB[t] || 0, A[t] || 0)),
+          n = markN(t),
+          a = { ...A, [t]: (A[t] || 0) - base },
+          l = { ...L },
+          /* je vorgemerktem Regiment ein Plan; Heer und Steine werden dabei nur einmal vergeben */
+          each = Array.from({ length: n }, () => treePlan(t, a, l)),
+          got = each.filter(p => p[p.length - 1].s === 'army').length;
+        return { t, base, n, got, ok: got === n, steps: each.flat() };
       }),
     rank = { ready: 3, todo: 2, army: 1 },
     st = {};
@@ -85,23 +114,24 @@ function treeMarks(f) {
   return { plans, st };
 }
 /* Kurzüberblick der Lesezeichen (Draft und Bauen): Fortschritt, fehlende Steine, nächster Schritt */
+/* Lesezeichen-Überblick (Draft und Truppen): je gemerkter Einheit eine Karte – Name und Fortschritt oben,
+   darunter was fehlt (Rohstoffe als Marken) und der nächste Schritt (Florens, 3.12.: „wieder klarer“).
+   Ohne Lesezeichen ein Hinweis, wie man eins setzt. */
 function marksHTML() {
   if (!S || !S.fac) return '';
   const { plans } = treeMarks(S.fac);
-  if (!plans.length)
-    return '';
+  if (!plans.length) return '<span class="mk0">' + bmSVG() + ' Kein Lesezeichen gesetzt – im Einheitenbaum eine Einheit merken, dann steht hier, was fehlt.</span>';
   return plans
-    .map(({ t, base, steps }) => {
+    .map(({ t, base, n, got, ok, steps }) => {
       const miss = {};
       steps.forEach(x => Object.entries(x.miss || {}).forEach(([k, n]) => (miss[k] = (miss[k] || 0) + n)));
       const done = steps.filter(x => x.s === 'army').length,
-        top = steps[steps.length - 1],
         nx = steps.find(x => x.s === 'ready'),
         ms = Object.entries(miss);
-      return `<span class="mk${top.s === 'army' ? ' ok' : ''}"><b>🔖 ${U[t].n}</b>${base && top.s !== 'army' ? ` <small>(${base} im Heer, noch eins)</small>` : ''} ${
-        top.s === 'army'
-          ? 'steht im Heer ✓'
-          : `${done}/${steps.length}${ms.length ? ' · fehlt: ' + ms.map(([k, n]) => `<i style="--c:${RES[k].c}"></i>${n > 1 ? n + '× ' : ''}${RES[k].n}`).join(', ') : ''}${nx ? ` · als Nächstes: <u>${U[nx.t].n}</u> ${U[nx.t].par ? 'kombinieren' : 'bauen'}` : ''}`
+      return `<span class="mk${ok ? ' ok' : nx ? ' go' : ''}"><span class="mkh"><b>${bmSVG()} ${n > 1 ? n + '× ' : ''}${U[t].n}</b>${base && !ok ? ` <small>(${base} im Heer, noch ${n > 1 ? n : 'eins'})</small>` : ''}<em class="mkp">${ok ? (n > 1 ? 'stehen im Heer ✓' : 'steht im Heer ✓') : n > 1 ? `${got}/${n} im Heer` : `${done}/${steps.length}`}</em></span>${
+        ok
+          ? ''
+          : `${ms.length ? `<span class="mkm">fehlt: ${ms.map(([k, n]) => `<span class="mkr"><i style="--c:${RES[k].c}"></i>${n > 1 ? n + '× ' : ''}${RES[k].n}</span>`).join('')}</span>` : ''}${nx ? `<span class="mkn">➜ als Nächstes: <u>${U[nx.t].n}</u> ${U[nx.t].par ? 'kombinieren' : 'bauen'}</span>` : ''}`
       }</span>`;
     })
     .join('');
@@ -166,10 +196,10 @@ function treeLine(t) {
 }
 const TRBADGE = { army: '✓ im Heer', ready: 'baubar' };
 const treeNode = (t, x, y, w, on, st, inl) => {
-  const mk = marks().includes(t),
+  const mk = markN(t),
     ab = treeAb(t),
     cls = `tnode${inl ? ' inl' : ''}${TREE.sel === t ? ' sel' : on && !on.has(t) ? ' dim' : ''}${mk ? ' mk' : ''}${st[t] ? ' s-' + st[t] : ''}`;
-  return `<button class="${cls}" data-tu="${t}"${inl ? '' : ` style="left:${x}px;top:${y}px;width:${w}px"`}><span class="ti">${tokSVG(t, 0, 1, '')}</span><span class="tt"><span class="tn">${mk ? '🔖 ' : ''}${U[t].n}</span>${ab.length ? `<span class="tab">${ab.join(' · ')}</span>` : ''}${treeDots(t)}</span>${TRBADGE[st[t]] ? `<span class="tbg">${TRBADGE[st[t]]}</span>` : ''}${U[t].needEl && RES[U[t].needEl] ? `<span class="tel" title="braucht einen ${RES[U[t].needEl].n}-Stein">${gemSVG({ type: 'st', k: U[t].needEl, q: 1 })}</span>` : ''}</button>`;
+  return `<button class="${cls}" data-tu="${t}"${inl ? '' : ` style="left:${x}px;top:${y}px;width:${w}px"`}><span class="ti">${tokSVG(t, 0, 1, '')}</span><span class="tt"><span class="tn">${mk ? bmSVG() + (mk > 1 ? `<b class="tnc">${mk}×</b> ` : ' ') : ''}${U[t].n}</span>${ab.length ? `<span class="tab">${ab.join(' · ')}</span>` : ''}${treeDots(t)}</span>${TRBADGE[st[t]] ? `<span class="tbg">${TRBADGE[st[t]]}</span>` : ''}${U[t].needEl && RES[U[t].needEl] ? `<span class="tel" title="braucht einen ${RES[U[t].needEl].n}-Stein">${gemSVG({ type: 'st', k: U[t].needEl, q: 1 })}</span>` : ''}</button>`;
 };
 function treeMain(f, W) {
   const { cols, used, y } = treeLayout(f),
@@ -248,9 +278,13 @@ function treeInfo(f) {
   const to = kids.length
     ? ' · Wird zu: ' + kids.map(c => `${U[c].n} (mit ${U[U[c].par.find(p => p !== t)].n})`).join(', ')
     : '';
-  const mk = marks().includes(t),
+  const mk = markN(t),
     lv = TREE.lv;
-  return `<div class="tinf"><div class="tinh"><span class="ti">${tokSVG(t, 0, 1, '')}</span><div><strong>${T.n}</strong> <span class="tag">Stufe ${T.tier}</span><p>${from}${to}</p><p>${treeStoneTxt(t)}</p>${typeof bpNeed === 'function' && S && S.fac === f ? bpNeed(t) : T.needEl && RES[T.needEl] ? `<em class="bpn">braucht ${RES[T.needEl].n}-Stein</em>` : ''}</div><button class="btn bmbtn${mk ? ' on' : ''}" data-tb="${t}">${mk ? '🔖 Gemerkt ✓' : S && S.fac === f && armyCount(t) ? '🔖 Noch eins merken' : '🔖 Merken'}</button></div><div class="tlv"><button class="btn sm${lv === 1 ? ' on' : ''}" data-tl="1">Kurz</button><button class="btn sm${lv === 2 ? ' on' : ''}" data-tl="2">Ausführlich</button><button class="btn sm${lv === 0 ? ' on' : ''}" data-tl="0">Zu</button></div>${lv ? treeStats(t, lv) : ''}</div>`;
+  return `<div class="tinf"><div class="tinh"><span class="ti">${tokSVG(t, 0, 1, '')}</span><div><strong>${T.n}</strong> <span class="tag">Stufe ${T.tier}</span><p>${from}${to}</p><p>${treeStoneTxt(t)}</p>${typeof bpNeed === 'function' && S && S.fac === f ? bpNeed(t) : T.needEl && RES[T.needEl] ? `<em class="bpn">braucht ${RES[T.needEl].n}-Stein</em>` : ''}</div>${
+    mk
+      ? `<span class="bmcnt" role="group" aria-label="Lesezeichen: ${mk} vorgemerkt"><button class="btn" data-tc="${t}:${mk - 1}" aria-label="eins weniger">−</button><span class="bmn">${bmSVG()} <b>${mk}×</b> gemerkt</span><button class="btn" data-tc="${t}:${mk + 1}"${mk >= MARKMAX ? ' disabled' : ''} aria-label="eins mehr">+</button></span>`
+      : `<button class="btn bmbtn" data-tb="${t}">${bmSVG()} ${S && S.fac === f && armyCount(t) ? 'Noch eins merken' : 'Merken'}</button>`
+  }</div><div class="tlv"><button class="btn sm${lv === 1 ? ' on' : ''}" data-tl="1">Kurz</button><button class="btn sm${lv === 2 ? ' on' : ''}" data-tl="2">Ausführlich</button><button class="btn sm${lv === 0 ? ' on' : ''}" data-tl="0">Zu</button></div>${lv ? treeStats(t, lv) : ''}</div>`;
 }
 /* Einheitentypen, die auf dem Weg zu einem Lesezeichen noch gebaut werden müssen (für die Bau-Optionen) */
 const markPath = () =>
@@ -305,18 +339,12 @@ if (typeof document !== 'undefined' && typeof SERVER === 'undefined') {
     if (!off) m.innerHTML = marksHTML();
   });
   $('tree').addEventListener('click', e => {
-    const b = e.target.closest('[data-tf],[data-tu],[data-tb],[data-tl]');
+    const b = e.target.closest('[data-tf],[data-tu],[data-tb],[data-tc],[data-tl]');
     if (!b) return;
-    if (b.dataset.tb) {
-      const L = marks(),
-        i = L.indexOf(b.dataset.tb);
-      if (i >= 0) {
-        L.splice(i, 1);
-        delete markBase()[b.dataset.tb];
-      } else {
-        L.push(b.dataset.tb);
-        markBase()[b.dataset.tb] = armyCount(b.dataset.tb);
-      }
+    if (b.dataset.tb || b.dataset.tc) {
+      /* Merken (1) oder Zähler −/+ („Typ:Anzahl“, 0 entfernt das Lesezeichen) */
+      const [t, n] = b.dataset.tc ? b.dataset.tc.split(':') : [b.dataset.tb, 1];
+      markSet(t, +n);
       if (S && S.fac) render();
     } else if (b.dataset.tl) TREE.lv = +b.dataset.tl;
     else if (b.dataset.tf) {

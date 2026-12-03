@@ -838,13 +838,29 @@ function renderDraft(B) {
       ? S.booster
           .map(
             (it, i) =>
-              `<button class="pki${S.pend === i ? ' sel' : ''}${S.dinf === i ? ' open' : ''}${!B || !canTake(it) ? ' dim' : ''}${it.type === 'st' && want.has(it.k) ? ' want' : ''}${it.type === 'st' && isRare(it) ? ' rare' : ''}" data-a="boost" data-v="${i}">${it.type === 'st' && want.has(it.k) ? '<span class="wantm" title="fehlt einer gemerkten Einheit">🔖</span>' : ''}<span class="pic">${itemSVG(it)}</span><span><strong>${itName(it)}</strong>${pkShort(it)}<span class="pinf" data-a="dinf" data-v="${i}">${S.dinf === i ? '× weniger' : 'ⓘ mehr'}</span>${S.dinf === i ? hint(it) : ''}</span></button>`
+              `<button class="pki${S.pend === i ? ' sel' : ''}${S.dinf === i ? ' open' : ''}${!B || !canTake(it) ? ' dim' : ''}${it.type === 'st' && want.has(it.k) ? ' want' : ''}${it.type === 'st' && isRare(it) ? ' rare' : ''}" data-a="boost" data-v="${i}">${it.type === 'st' && want.has(it.k) ? `<span class="wantm" title="fehlt einer gemerkten Einheit">${bmSVG()}</span>` : ''}<span class="pic">${itemSVG(it)}</span><span><strong>${itName(it)}</strong>${pkShort(it)}<span class="pinf" data-a="dinf" data-v="${i}">${S.dinf === i ? '× weniger' : 'ⓘ mehr'}</span>${S.dinf === i ? hint(it) : ''}</span></button>`
           )
           .join('')
       : S.mp && S.picks > 0
         ? `<p class="note mpw" style="grid-column:1/-1;margin:0">⏳ Warte auf das nächste Pack – es kommt, sobald ${esc(S.mp.from || 'der Nachbar')} gewählt hat.</p>`
         : `<p class="note" style="grid-column:1/-1;margin:0">Nächster Draft vor Schlacht ${S.round + (isDraftR(S.round) ? 2 : 1)}.</p>`) +
     (S.picks > 0 && S.ai && S.ai.length ? foesHTML() : '');
+  pkEven();
+}
+/* Draft-Kacheln gleich groß (Florens, 3.12.): Die vollste Kachel gibt die Höhe aller Reihen vor (--pkh); nur eine
+   aufgeklappte Kachel („mehr“) darf höher sein. Gemessen wird einmal vor dem nächsten Bild. */
+function pkEven() {
+  const box = $('booster');
+  if (!box || !box.querySelectorAll || typeof requestAnimationFrame !== 'function') return;
+  requestAnimationFrame(() => {
+    const L = [...box.querySelectorAll('.pki:not(.open)')];
+    if (!L.length) return;
+    box.classList.add('pkmeas'); /* Kacheln kurz auf ihre eigene Höhe, sonst misst man die gestreckte Reihe */
+    box.style.removeProperty('--pkh');
+    const h = Math.max(...L.map(e => e.offsetHeight));
+    box.classList.remove('pkmeas');
+    if (h > 0) box.style.setProperty('--pkh', h + 'px');
+  });
 }
 /* Lager: Rohstoffe und Steine (ohne Gegenstände) */
 function renderStash(B) {
@@ -900,7 +916,7 @@ function buildOpts(B, prs) {
         ([t, [q, i, j, ex]]) =>
           typeof bpEntry === 'function'
             ? bpEntry(t, i, j, MP.has(t)) /* Rohstoff-Symbole und Güte-Wahl (42-build-pick.js) */
-            : `<button class="opt${MP.has(t) ? ' bm' : ''}" data-a="pkb" data-v="${i},${j}">${oiT(t)}<span>${MP.has(t) ? '🔖 ' : ''}${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} <em>${sn(S.stash[i])} + ${sn(S.stash[j])}${ex >= 0 ? ' + ' + sn(S.stash[ex]) : ''}</em><em class="pv">→ ${prevBuild(t, q)}</em></span></button>`
+            : `<button class="opt${MP.has(t) ? ' bm' : ''}" data-ro="${roleOf({ t })}" data-a="pkb" data-v="${i},${j}">${oiT(t)}<span>${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} <em>${sn(S.stash[i])} + ${sn(S.stash[j])}${ex >= 0 ? ' + ' + sn(S.stash[ex]) : ''}</em><em class="pv">→ ${prevBuild(t, q)}</em></span></button>`
       ),
       /* Charaktere werden wie Einheiten angeworben (Florens, 2.12.) */
       ...(typeof bpChars === 'function' ? bpChars() : []),
@@ -914,7 +930,7 @@ function buildOpts(B, prs) {
       if (seen.has(key)) return;
       seen.add(key);
       op.push(
-        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>${p.k === 'c' && MP.has(p.res) ? '🔖 ' : ''}${p.k === 'm' ? 'Verschmelzen' : 'Kombinieren'}: ${U[p.res].n} ${'★'.repeat(p.s)}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n} + ${U[p.c.t].n}</em>${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : typeof mergeIn === 'function' ? mergeIn(p.a, p.c) : ''}<em class="pv">→ ${p.k === 'm' ? prevMerge(isRareU(p.c.t) ? p.c : p.a) : prevComb(p.a, p.c, p.res)}</em></span></button>`
+        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-ro="${roleOf({ t: p.res })}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>${p.k === 'm' ? 'Verschmelzen' : 'Kombinieren'}: ${U[p.res].n} ${'★'.repeat(p.s)}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n} + ${U[p.c.t].n}</em>${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : typeof mergeIn === 'function' ? mergeIn(p.a, p.c) : ''}<em class="pv">→ ${p.k === 'm' ? prevMerge(isRareU(p.c.t) ? p.c : p.a) : prevComb(p.a, p.c, p.res)}</em></span></button>`
       );
     });
   }
@@ -969,12 +985,29 @@ function renderTabs(B, op) {
           ([k, n, c]) =>
             `<button class="fch${of === k ? ' on' : ''}" data-a="ofl" data-v="${k}">${n} <b>${c}</b></button>`
         )
-        .join('')}</div>` +
-      (S.oall || shown.length <= 6
-        ? shown.join('')
-        : shown.slice(0, 6).join('') +
-          `<button class="fch more" data-a="oall">… ${shown.length - 6} weitere zeigen</button>`)
+        .join('')}</div>` + optGroups(shown)
     : '';
+}
+/* „Jetzt möglich“ nach Rolle (Florens, 3.12.): je Rolle ein Ausklapp-Abschnitt mit der Zahl der Möglichkeiten.
+   Die Rolle steht am Eintrag (data-ro: Schlüssel aus RTYP, 'chr' für Charaktere). Offen ist zu Beginn der erste
+   Abschnitt und jeder mit einem Lesezeichen-Schritt; danach gilt, was der Spieler auf- und zuklappt (S.ogr). */
+const OGR = ['line', 'pike', 'shoot', 'skir', 'siege', 'cav', 'mon', 'chr', 'x'],
+  optRo = h => {
+    const m = /data-ro="(\w+)"/.exec(h);
+    return m && OGR.includes(m[1]) ? m[1] : 'x';
+  },
+  optBm = h => /class="opt[^"]* bm[ "]/.test(h);
+function optGroups(list) {
+  const G = OGR.map(k => [k, list.filter(h => optRo(h) === k)]).filter(([, L]) => L.length),
+    st = S.ogr || {};
+  return G.map(([k, L], gi) => {
+    const bm = L.filter(optBm).length,
+      open = k in st ? !!st[k] : gi === 0 || bm > 0,
+      name = k === 'chr' ? 'Charaktere' : k === 'x' ? 'Sonstige' : RTYP[k][0],
+      icon = RTYP[k] ? rtypSVG(k) : `<span class="ogri">${k === 'chr' ? '♛' : '◆'}</span>`;
+    /* Lesezeichen-Schritte zuerst */
+    return `<section class="ogr ro-${k}${open ? ' on' : ''}${bm ? ' bm' : ''}"><button class="ogrh" data-a="ogr" data-v="${k}:${open ? 0 : 1}" aria-expanded="${open}">${icon}<span class="ogrn">${name}</span>${bm ? `<span class="ogrm" title="Schritt zu einem Lesezeichen">${bmSVG()}${bm > 1 ? ' ' + bm : ''}</span>` : ''}<b class="ogrc">${L.length}</b><span class="ogrx" aria-hidden="true">${open ? '▴' : '▾'}</span></button>${open ? `<div class="ogrb">${[...L.filter(optBm), ...L.filter(h => !optBm(h))].join('')}</div>` : ''}</section>`;
+  }).join('');
 }
 function render0() {
   const B = S.phase === 'build',

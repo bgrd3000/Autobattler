@@ -8177,10 +8177,6 @@ body[data-bt='units'] #opts .opt .bpb {
 
 /* Tempo: Kacheln außerhalb des Bildes werden erst vermessen und gemalt, wenn sie in die Nähe rollen
    (content-visibility; die gemerkte bzw. geschätzte Höhe hält die Seitenlänge ruhig) */
-body[data-bt='units'] #opts .opt {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 210px;
-}
 .altiles > .alr {
   content-visibility: auto;
   contain-intrinsic-size: auto 170px;
@@ -9449,4 +9445,240 @@ body.typing #fbBtn {
 }
 body[data-bt='ench'] .tabsc {
   height: 64px;
+}
+/* ── Rüsten, Truppen: „Jetzt möglich“ nach Rolle (Florens, 3.12.) – je Rolle ein Ausklapp-Abschnitt mit Zahl ── */
+body[data-bt='units'] #opts .ogr {
+  grid-column: 1 / -1;
+  min-width: 0;
+  border: 1px solid var(--ln, #5a5650);
+  border-radius: 9px;
+  background: #0002;
+}
+body[data-bt='units'] #opts .ogr.on {
+  border-color: #8a9aa0;
+}
+body[data-bt='units'] #opts .ogr.bm {
+  border-color: #f2c64c;
+}
+#opts .ogrh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  color: var(--ink, #ece3d2);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+#opts .ogrh .rty,
+#opts .ogrh .ogri {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  line-height: 1;
+}
+#opts .ogrh .rty {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#opts .ogrn {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#opts .ogrm {
+  flex: none;
+  font-size: 13px;
+  color: #f2c64c;
+}
+#opts .ogrc {
+  flex: none;
+  min-width: 24px;
+  padding: 1px 7px;
+  font-size: 14px;
+  text-align: center;
+  color: #1c1608;
+  background: #f2c64c;
+  border-radius: 11px;
+}
+#opts .ogrx {
+  flex: none;
+  width: 14px;
+  font-size: 13px;
+  color: var(--mut, #b4aa98);
+}
+#opts .ogrb {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  gap: 5px;
+  align-items: start;
+  padding: 0 5px 6px;
+}
+
+/* ── Lesezeichen wieder klarer (Florens, 3.12.) ── */
+/* Überblick: je Einheit eine Karte mit goldener Kante; „als Nächstes“ steht in einer eigenen, hellen Zeile */
+.marks {
+  gap: 5px;
+  font-size: 13px;
+}
+.marks .mk {
+  display: grid;
+  gap: 3px;
+  padding: 6px 8px 6px 10px;
+  line-height: 1.3;
+  background: #f2c64c12;
+  border: 1px solid #f2c64c66;
+  border-left: 4px solid #f2c64c;
+  border-radius: 7px;
+}
+.marks .mk.ok {
+  background: #9fd88a12;
+  border-color: #9fd88a66;
+  border-left-color: #9fd88a;
+}
+.marks .mkh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+}
+.marks .mkh b {
+  font-size: 14px;
+}
+.marks .mkh small {
+  color: var(--mut, #b4aa98);
+}
+.marks .mkp {
+  margin-left: auto;
+  padding: 0 7px;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 12.5px;
+  border: 1px solid currentColor;
+  border-radius: 9px;
+  opacity: 0.9;
+}
+.marks .mk.ok .mkp {
+  color: #9fd88a;
+}
+.marks .mkm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 5px;
+  color: var(--mut, #b4aa98);
+}
+.marks .mkr {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px 0 3px;
+  color: var(--ink, #ece3d2);
+  background: #0004;
+  border-radius: 8px;
+}
+.marks .mkn {
+  color: #f6dc8c;
+}
+.marks .mk0 {
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--mut, #b4aa98);
+}
+/* Bau-Kachel auf dem Weg zu einem Lesezeichen: goldener Rahmen und Band an der Ecke – wie die Steine im Draft */
+body[data-bt='units'] #opts .opt.bm {
+  border-color: #f2c64c;
+  box-shadow:
+    inset 3px 0 0 #f2c64c,
+    0 0 0 1px #f2c64c;
+  background-image: linear-gradient(#f2c64c14, #f2c64c00 60%);
+}
+body[data-bt='units'] #opts .opt.bm::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: 7px;
+  width: 12px;
+  height: 19px;
+  background: linear-gradient(#f8dc7c, #d9a431);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+  pointer-events: none;
+}
+
+/* Lesezeichen-Band als Zeichnung statt Emoji; Zähler je Lesezeichen im Einheitenbaum (Florens, 3.12., 20:39) */
+.bmi {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.88em;
+  vertical-align: -0.08em;
+  fill: #f2c64c;
+  flex: none;
+}
+.btn.bmbtn .bmi {
+  fill: #1a0a0d;
+}
+.pki .wantm {
+  top: -4px;
+  left: 6px;
+  font-size: 20px;
+  filter: drop-shadow(0 1px 1px #000a);
+}
+.tnode .tn .tnc {
+  color: #f2c64c;
+  font-weight: 800;
+}
+.bmcnt {
+  flex: none;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: stretch;
+  border: 2px solid #f2c64c;
+  border-radius: 10px;
+  background: #2a1216;
+  overflow: hidden;
+}
+.bmcnt .btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  color: #f2c64c;
+  background: #f2c64c1f;
+  border: 0;
+  border-radius: 0;
+}
+.bmcnt .btn:disabled {
+  opacity: 0.35;
+}
+.bmcnt .bmn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #f2c64c;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .tinh .bmcnt {
+    width: 100%;
+  }
+  .tinh .bmcnt .bmn {
+    flex: 1;
+  }
 }

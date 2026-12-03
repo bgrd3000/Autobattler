@@ -51,7 +51,7 @@ function bpEntry(t, i0, j0, mark) {
   }
   const q = qOf(S.stash[i], S.stash[j]),
     multi = [bpQs(ka, j).length > 1, bpQs(kb, i).length > 1];
-  return `<div class="opt bopt${mark ? ' bm' : ''}" role="button" tabindex="0" data-a="pkb" data-v="${i},${j}">${oiT(t)}<span>${mark ? '🔖 ' : ''}${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} <em class="bps">${bpSym(t, S.stash[i], 0, multi[0])}${bpPlus(bpSym(t, S.stash[j], 1, multi[1]))}${ex >= 0 ? bpPlus(bpSym(t, S.stash[ex], -1)) : ''}</em><em class="pv">→ ${prevBuild(t, q)}</em></span></div>`;
+  return `<div class="opt bopt${mark ? ' bm' : ''}" data-ro="${roleOf({ t })}" role="button" tabindex="0" data-a="pkb" data-v="${i},${j}">${oiT(t)}<span>${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} <em class="bps">${bpSym(t, S.stash[i], 0, multi[0])}${bpPlus(bpSym(t, S.stash[j], 1, multi[1]))}${ex >= 0 ? bpPlus(bpSym(t, S.stash[ex], -1)) : ''}</em><em class="pv">→ ${prevBuild(t, q)}</em></span></div>`;
 }
 /* Seltener Element-Stein, den eine Kombination verbraucht (needEl, 19-volk.js) – deutlich im Eintrag:
    Symbol, Name und ob er im Lager liegt (Florens, 2.12.). Ohne needEl leer. */
@@ -96,7 +96,7 @@ function bpChars() {
       const auto = chAuto(c);
       if (!auto) return '';
       const aq = auto.reduce((a, i) => a + stQ(S.stash[i]), 0) - auto.length;
-      return `<div class="opt bopt bchr" role="button" tabindex="0" data-a="recruit" data-v="${c}|auto"><span class="oi">${chSVG(c)}</span><span>Anwerben: ${C.n} <span class="tag">${RKN[C.rk]}</span> <em class="bps">${auto.map((i, n) => (n ? bpPlus(bpSym(c, S.stash[i], -1)) : bpSym(c, S.stash[i], -1))).join('')}</em><em class="pv">→ Charakter · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (CHLV - 1)} · zuweisen im Armeelager${bpChQ(aq)}</em></span></div>`;
+      return `<div class="opt bopt bchr" data-ro="chr" role="button" tabindex="0" data-a="recruit" data-v="${c}|auto"><span class="oi">${chSVG(c)}</span><span>Anwerben: ${C.n} <span class="tag">${RKN[C.rk]}</span> <em class="bps">${auto.map((i, n) => (n ? bpPlus(bpSym(c, S.stash[i], -1)) : bpSym(c, S.stash[i], -1))).join('')}</em><em class="pv">→ Charakter · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (CHLV - 1)} · zuweisen im Armeelager${bpChQ(aq)}</em></span></div>`;
     })
     .filter(Boolean);
 }

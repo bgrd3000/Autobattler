@@ -8212,10 +8212,6 @@ body[data-bt='units'] #opts .opt .bpb {
 
 /* Tempo: Kacheln außerhalb des Bildes werden erst vermessen und gemalt, wenn sie in die Nähe rollen
    (content-visibility; die gemerkte bzw. geschätzte Höhe hält die Seitenlänge ruhig) */
-body[data-bt='units'] #opts .opt {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 210px;
-}
 .altiles > .alr {
   content-visibility: auto;
   contain-intrinsic-size: auto 170px;
@@ -8909,6 +8905,472 @@ body.typing #fbBtn {
 .fbacts .btn {
   min-height: 46px;
 }
+/* Feldzugskarte (42-feldzugkarte.js): Landkarte links, Schlachtfelder rechts, Striche dazwischen */
+.fzbox {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 8px;
+}
+.fzleft {
+  position: relative;
+}
+.fzmap {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 70 / 100;
+  border: 2px solid #6b5332;
+  border-radius: 6px;
+  background: #3b5868;
+  box-shadow: inset 0 0 0 1px #000a;
+}
+.fzmap .fzpap {
+  fill: #e9d7a8;
+  opacity: 0.14;
+  pointer-events: none;
+}
+.fzmap .fzn {
+  font: 700 2.5px/1 Georgia, serif;
+  fill: #2a1f12;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #f3e6c4b0;
+  stroke-width: 0.5px;
+  letter-spacing: 0.08px;
+  pointer-events: none;
+}
+.fzmap .fzdeco {
+  opacity: 0.85;
+  pointer-events: none;
+}
+.fzweg {
+  fill: none;
+  stroke: #2a1f12;
+  stroke-width: 2px;
+  stroke-dasharray: 6 4;
+  stroke-linejoin: round;
+}
+.fzgo {
+  stroke: #f3e6c4;
+  stroke-width: 1.5px;
+  stroke-dasharray: 2 3;
+  opacity: 0.85;
+}
+.fzw circle {
+  fill: #d2a24f;
+  stroke: #2a1f12;
+  stroke-width: 0.35;
+}
+.fzw path,
+.fzl path {
+  stroke: #2a1f12;
+  stroke-width: 0.45;
+}
+.fzl circle {
+  fill: #4a3330;
+  stroke: #2a1f12;
+  stroke-width: 0.35;
+}
+.fzl path {
+  stroke: #f3e6c4;
+}
+.fzhier path {
+  stroke: #2a1f12;
+  stroke-width: 0.5;
+}
+.fzhier .fzfahne {
+  fill: #d2a24f;
+  stroke: #2a1f12;
+  stroke-width: 0.3;
+}
+.fzx {
+  cursor: pointer;
+}
+.fzx .fzhit {
+  fill: #d2a24f33;
+  stroke: #d2a24f;
+  stroke-width: 0.55;
+}
+.fzx path {
+  stroke: #d8343c;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.fzx text {
+  font: 700 3px/1 system-ui, sans-serif;
+  fill: #f3e6c4;
+  paint-order: stroke;
+  stroke: #1a1410;
+  stroke-width: 0.6px;
+}
+.fzx.spec .fzhit {
+  stroke: #ffd36b;
+  stroke-width: 0.6;
+}
+.fzx.fzon .fzhit,
+.fzx:hover .fzhit {
+  fill: #d2a24f80;
+}
+.fzleg {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--mut);
+}
+.fzk1 {
+  color: var(--br);
+}
+.fzk2 {
+  color: #d8565c;
+  font-weight: 700;
+}
+.fzright {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+.fzc {
+  padding: 7px 8px;
+}
+.fzc .sh b {
+  font-size: 14px;
+  line-height: 1.2;
+}
+.fzc.fzon {
+  border-color: var(--br);
+}
+.fznr {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #b8323a;
+  color: #f3e6c4;
+  font-size: 11px;
+  font-weight: 700;
+}
+.fzlines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 2;
+}
+.fzlines path {
+  fill: none;
+  stroke: #d2a24f;
+  stroke-width: 1.6;
+  stroke-dasharray: 5 3;
+  opacity: 0.85;
+}
+.fzlines circle {
+  fill: #d2a24f;
+}
+@media (max-width: 380px) {
+  .fzbox {
+    gap: 12px;
+  }
+  .fzc .sv {
+    display: none;
+  }
+}
+.fzk3 {
+  color: #d2a24f;
+}
+.fzk4 {
+  color: #6b4744;
+}
+.fzmap.img {
+  background: #2f5163;
+}
+.fzimg {
+  image-rendering: pixelated;
+}
+.fzort {
+  font-family: Georgia, serif;
+  font-weight: 700;
+  fill: #20170d;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #f3e6c4d0;
+  stroke-width: 0.35px;
+  pointer-events: none;
+}
+.fzort.b {
+  font-style: italic;
+  fill: #4a1712;
+}
+.fzreg {
+  font-family: Georgia, serif;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: #2a1f12b0;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #f3e6c480;
+  stroke-width: 0.3px;
+  pointer-events: none;
+}
+.fzunter {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 6px;
+}
+.fzmini {
+  flex: 0 0 34%;
+  width: 34%;
+  height: auto;
+  aspect-ratio: 70 / 100;
+  border: 1px solid #6b5332;
+  border-radius: 4px;
+  background: #2f5163;
+}
+.fzrahmen {
+  fill: #d2a24f22;
+  stroke: #ffd36b;
+  stroke-width: 1.5px;
+}
+.fzunter .fzleg {
+  margin: 0;
+  line-height: 1.5;
+}
+/* Kartenbild (42-kartenbild.js): Canvas unter dem SVG mit Namen, Weg und Kreuzen */
+.fzkarte {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 70 / 100;
+  border: 2px solid #6b5332;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #2f5163;
+  box-shadow: inset 0 0 0 1px #000a;
+}
+.fzkarte .fzcv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.fzkarte .fzmap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.fzkarte .fzmap.over {
+  background: none;
+}
+/* Lebende Welt (33-welt-*.js, 42-welt-bild.js): Schilder, Weltgeschehen, Heere auf der Karte */
+.hwelt {
+  display: block;
+  margin-top: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--wc, #9a8a6a);
+  border-left-width: 4px;
+  border-radius: 6px;
+  background: #00000026;
+  color: #e8dcc0;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.wnews {
+  display: block;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border-left: 3px solid #c9a24a;
+  background: #0000002e;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.wnews span {
+  display: block;
+}
+.fzreg2 {
+  font-family: Georgia, serif;
+  font-weight: 700;
+  fill: #2a1f12c0;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #f3e6c4a0;
+  stroke-width: 0.3px;
+  pointer-events: none;
+}
+.wziel {
+  stroke: #c8322a;
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 3;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.wdroht {
+  fill: none;
+  stroke: #ff4a3a;
+  stroke-width: 2px;
+  animation: wpuls 1.4s ease-in-out infinite;
+}
+@keyframes wpuls {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wdroht {
+    animation: none;
+  }
+}
+.wheer .whit {
+  fill: transparent;
+  cursor: help;
+}
+.wheer .wpole {
+  stroke: #2a1f12;
+  stroke-width: 0.35;
+}
+.wheer .wpip {
+  fill: #ffd34a;
+  stroke: #2a1f12;
+  stroke-width: 0.15;
+}
+.wheer:hover path {
+  filter: brightness(1.3);
+}
+.hwelt.hfreund {
+  border-color: #6fae6a;
+}
+.hwelt.hfeind {
+  border-color: #c8322a;
+  color: #ffc8c0;
+}
+.hwelt.hnebel {
+  border-color: #9aa4ae;
+  color: #c8d0d8;
+  font-style: italic;
+}
+.wfrontz {
+  display: block;
+  margin-top: 3px;
+  color: #ffd98a;
+}
+.wfront {
+  font-family: Georgia, serif;
+  font-weight: 700;
+  fill: #fff4d8;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #1e140a;
+  stroke-width: 0.5px;
+  pointer-events: auto;
+}
+/* Feldzugskarte: zu klein auf dem Handy (Florens, 3.12., 13:03) – schmaler Schirm: Karte über die ganze Breite, Liste
+   darunter (Striche laufen links in Bahnen hoch); Knopf ⤢ zeigt die Karte bildschirmgroß */
+.fzkarte .fzgr {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid #c9a24a;
+  border-radius: 6px;
+  background: #1e1810d9;
+  color: #ffe9a8;
+  font-size: 17px;
+  line-height: 28px;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .fzbox {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .fzright {
+    margin-left: 20px;
+  }
+  .fzunter .fzleg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+  .fzunter .fzleg br {
+    display: none;
+  }
+}
+.fzbox.gross .fzleft {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background: #0a0806f0;
+}
+.fzbox.gross .fzleft {
+  overflow: auto;
+  justify-content: flex-start;
+}
+/* so hoch wie der Schirm: auf dem Handy breiter als der Schirm – seitlich wischen */
+.fzbox.gross .fzkarte {
+  flex: none;
+  width: max(98vw, calc((100vh - 24px) * 0.7));
+  margin: auto;
+}
+.fzbox.gross .fzgr {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+}
+.fzbox.gross .fzunter,
+.fzbox.gross .fzlines {
+  display: none;
+}
+
+/* Neutrale Heere im Bild (42-neutral-bild.js): Wappen, Anführer-Porträt, Name – im Schild der Kartenwahl und in Ereignissen */
+.neuhead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+.neuhead .neuwap {
+  flex: none;
+  filter: drop-shadow(0 1px 1px #0008);
+}
+.neuhead .neupor {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  border: 1px solid #c9a23a88;
+  border-radius: 3px;
+}
+.neuhead .neutx {
+  font-size: 0.9em;
+  line-height: 1.2;
+}
+.neurt {
+  display: block;
+}
 /* Stimmen im Lager: Sprechblase über der Schritt-Leiste (42-stimmen.js) */
 #barkQ {
   position: fixed;
@@ -9018,6 +9480,242 @@ body.typing #fbBtn {
 }
 body[data-bt='ench'] .tabsc {
   height: 64px;
+}
+/* ── Rüsten, Truppen: „Jetzt möglich“ nach Rolle (Florens, 3.12.) – je Rolle ein Ausklapp-Abschnitt mit Zahl ── */
+body[data-bt='units'] #opts .ogr {
+  grid-column: 1 / -1;
+  min-width: 0;
+  border: 1px solid var(--ln, #5a5650);
+  border-radius: 9px;
+  background: #0002;
+}
+body[data-bt='units'] #opts .ogr.on {
+  border-color: #8a9aa0;
+}
+body[data-bt='units'] #opts .ogr.bm {
+  border-color: #f2c64c;
+}
+#opts .ogrh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  color: var(--ink, #ece3d2);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+#opts .ogrh .rty,
+#opts .ogrh .ogri {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  line-height: 1;
+}
+#opts .ogrh .rty {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#opts .ogrn {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#opts .ogrm {
+  flex: none;
+  font-size: 13px;
+  color: #f2c64c;
+}
+#opts .ogrc {
+  flex: none;
+  min-width: 24px;
+  padding: 1px 7px;
+  font-size: 14px;
+  text-align: center;
+  color: #1c1608;
+  background: #f2c64c;
+  border-radius: 11px;
+}
+#opts .ogrx {
+  flex: none;
+  width: 14px;
+  font-size: 13px;
+  color: var(--mut, #b4aa98);
+}
+#opts .ogrb {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  gap: 5px;
+  align-items: start;
+  padding: 0 5px 6px;
+}
+
+/* ── Lesezeichen wieder klarer (Florens, 3.12.) ── */
+/* Überblick: je Einheit eine Karte mit goldener Kante; „als Nächstes“ steht in einer eigenen, hellen Zeile */
+.marks {
+  gap: 5px;
+  font-size: 13px;
+}
+.marks .mk {
+  display: grid;
+  gap: 3px;
+  padding: 6px 8px 6px 10px;
+  line-height: 1.3;
+  background: #f2c64c12;
+  border: 1px solid #f2c64c66;
+  border-left: 4px solid #f2c64c;
+  border-radius: 7px;
+}
+.marks .mk.ok {
+  background: #9fd88a12;
+  border-color: #9fd88a66;
+  border-left-color: #9fd88a;
+}
+.marks .mkh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+}
+.marks .mkh b {
+  font-size: 14px;
+}
+.marks .mkh small {
+  color: var(--mut, #b4aa98);
+}
+.marks .mkp {
+  margin-left: auto;
+  padding: 0 7px;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 12.5px;
+  border: 1px solid currentColor;
+  border-radius: 9px;
+  opacity: 0.9;
+}
+.marks .mk.ok .mkp {
+  color: #9fd88a;
+}
+.marks .mkm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 5px;
+  color: var(--mut, #b4aa98);
+}
+.marks .mkr {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px 0 3px;
+  color: var(--ink, #ece3d2);
+  background: #0004;
+  border-radius: 8px;
+}
+.marks .mkn {
+  color: #f6dc8c;
+}
+.marks .mk0 {
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--mut, #b4aa98);
+}
+/* Bau-Kachel auf dem Weg zu einem Lesezeichen: goldener Rahmen und Band an der Ecke – wie die Steine im Draft */
+body[data-bt='units'] #opts .opt.bm {
+  border-color: #f2c64c;
+  box-shadow:
+    inset 3px 0 0 #f2c64c,
+    0 0 0 1px #f2c64c;
+  background-image: linear-gradient(#f2c64c14, #f2c64c00 60%);
+}
+body[data-bt='units'] #opts .opt.bm::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: 7px;
+  width: 12px;
+  height: 19px;
+  background: linear-gradient(#f8dc7c, #d9a431);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+  pointer-events: none;
+}
+
+/* Lesezeichen-Band als Zeichnung statt Emoji; Zähler je Lesezeichen im Einheitenbaum (Florens, 3.12., 20:39) */
+.bmi {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.88em;
+  vertical-align: -0.08em;
+  fill: #f2c64c;
+  flex: none;
+}
+.btn.bmbtn .bmi {
+  fill: #1a0a0d;
+}
+.pki .wantm {
+  top: -4px;
+  left: 6px;
+  font-size: 20px;
+  filter: drop-shadow(0 1px 1px #000a);
+}
+.tnode .tn .tnc {
+  color: #f2c64c;
+  font-weight: 800;
+}
+.bmcnt {
+  flex: none;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: stretch;
+  border: 2px solid #f2c64c;
+  border-radius: 10px;
+  background: #2a1216;
+  overflow: hidden;
+}
+.bmcnt .btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  color: #f2c64c;
+  background: #f2c64c1f;
+  border: 0;
+  border-radius: 0;
+}
+.bmcnt .btn:disabled {
+  opacity: 0.35;
+}
+.bmcnt .bmn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #f2c64c;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .tinh .bmcnt {
+    width: 100%;
+  }
+  .tinh .bmcnt .bmn {
+    flex: 1;
+  }
 }
 
 </style>
@@ -9685,7 +10383,12 @@ body.startOn .startP,
 /* Draft-Karten: große Rohstoff-Symbole und einheitliche Kartengröße. Jede Zeile ist mindestens so hoch wie die
    vollste Karte (Symbol, bis zu vier Zeilen Einheiten, Güte, „mehr“); nur eine aufgeklappte Karte wird höher. */
 #booster.pack {
-  grid-auto-rows: minmax(164px, auto);
+  /* --pkh: Höhe der vollsten Kachel, gemessen in pkEven (42-panels.js) – so sind alle Reihen gleich hoch */
+  grid-auto-rows: minmax(var(--pkh, 164px), auto);
+}
+#booster.pack.pkmeas {
+  grid-auto-rows: auto;
+  align-items: start;
 }
 #booster .pki .pic {
   margin-right: 7px;
@@ -11631,7 +12334,8 @@ body.startOn #burgBg {
           <span class="mtools"
             ><button class="btn sm" data-a="stQuit">Feldzug beenden</button>
             <button class="btn sm" data-a="mpLobby">👥 Mehrspieler</button>
-            <button class="btn sm" data-a="tutOn">📖 Tutorial</button></span
+            <button class="btn sm" data-a="tutOn">📖 Tutorial</button>
+            <button class="btn sm" data-a="grafik" id="grafB">🖼 Grafik</button></span
           >
           <button class="btn sm mclose" data-a="menu">Schließen ✕</button>
         </div>
@@ -14962,7 +15666,9 @@ function chFx(ch) {
       if (RELI[A.r].tr && Object.keys(RELI[A.r].tr).length) F.tr = { ...(F.tr || {}), ...RELI[A.r].tr };
       if (RELI[A.r].el && !F.ench) F.ench = RELI[A.r].el;
     }
-    /* Talisman: Aura für das eigene und benachbarte Regimenter */
+    /* Talisman: Aura für das eigene und benachbarte Regimenter; Fähigkeiten seltener Steine (Schmiede) für das eigene */
+    const Tl = eqOf(ch).t;
+    if (Tl && RELI[Tl.r] && RELI[Tl.r].fx && RELI[Tl.r].tr && Object.keys(RELI[Tl.r].tr).length) F.tr = { ...RELI[Tl.r].tr, ...(F.tr || {}) };
     const T = eqAura(ch);
     if (T) {
       if (T.atk) {
@@ -16258,8 +16964,10 @@ function champOf(ch) {
 /* Autobattler · Schmiede: Alchemie mit Werkstoff und bis zu 5 Plätzen (Florens, 1.12.; Doc claude/alchemie-5-plaetze.md)
    · Ein Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter) bestimmt die Form; seine Güte = Zahl der offenen Plätze (1–5).
    · Grundsteine (Feuer, Wasser, Erde, Luft, Dunkelheit) geben Werte, seltene Steine (Licht … Blut) Fähigkeiten.
-   · Wert je Stein: Güte 1 = 1 Basis, jede Stufe darüber +0,5 (höchstens Güte 5). Gesamtgüte G = Summe der Steine
-     (je höchstens 5, seltene doppelt), Aufschlag × (1 + G/50). Der Werkstoff gibt 1 Basis auf den Hauptwert seiner Form.
+   · Wert je Stein nach Güte (FORGE.qb, höchstens Güte 5): einfache Steine schwach, gute deutlich stärker. Seltene Steine
+     geben zusätzlich Basis auf den Hauptwert der Form (FORGE.qr) – sie sind immer besser als Grundsteine gleicher Güte
+     (Florens, 3.12., 20:34: „seltene Steine müssen besser sein als wilde Verknüpfungen"). Gesamtgüte G = Summe der Steine
+     (je höchstens 5, seltene doppelt), Aufschlag × (1 + G/FORGE.gdiv). Der Werkstoff gibt 1 Basis auf den Hauptwert seiner Form.
    · Güte 6: zusätzliche Sonderfähigkeit des Steins bzw. der Form (zählt nicht weiter zur Güte).
    · Artefakte: ab G 8 mit (G − 7) % Chance; Name und ×1,3 auf alle Werte, manche nur mit bestimmtem seltenem Stein ab Güte 4.
    Gegenstände heißen fx…; ihre Einträge in RELI/RS entstehen bei Bedarf (forgeDef) und tragen exakte Werte (R.fx),
@@ -16308,8 +17016,10 @@ const FORGE = {
   aura: { atk: 1, hp: 1, arm: 1, ini: 1, ld: 1 },
   slots: 5,
   qmax: 5,
-  step: 0.5,
-  gdiv: 50,
+  /* Basis je Stein nach Güte 1–5 (3.12., vorher 1 + 0,5 je Stufe): Grundsteine, seltene Steine (Hauptwert der Form) */
+  qb: [0.5, 1, 1.8, 2.5, 3.3],
+  qr: [1, 1.5, 2.1, 2.8, 3.6],
+  gdiv: 30,
   /* Artefakte */
   art: { g0: 8, p: 0.01, f: 1.3, being: 0.5 },
   artN: ['Drachenzahn', 'Sternenfall', 'Morgenrot', 'Eisenwille', 'Nachtschwur', 'Ahnenruf', 'Königsstolz', 'Schicksalsband'],
@@ -16330,7 +17040,8 @@ const FGU = { atk: 0.35, hp: 0.32, arm: 2.6, ini: 1.7, ld: 4, heal: 1 };
 const FORMK = Object.keys(FORGE.form),
   isRareEl = e => !!FORGE.rare[e],
   /* Basis eines Steins nach seiner Güte, Gesamtgüte, Aufschlag */
-  fgB = q => 1 + FORGE.step * (Math.min(FORGE.qmax, q) - 1),
+  fgB = q => FORGE.qb[Math.min(FORGE.qmax, Math.max(1, q)) - 1],
+  fgBR = q => FORGE.qr[Math.min(FORGE.qmax, Math.max(1, q)) - 1],
   fgG = els => els.reduce((s, [e, q]) => s + Math.min(FORGE.qmax, isRareEl(e) ? 2 * q : q), 0),
   fgM = G => 1 + G / FORGE.gdiv,
   /* Seltenheit (Anzeige, rarOf) nach Gesamtgüte: 1–5 Gewöhnlich … 20–25 Legendär */
@@ -16360,13 +17071,15 @@ function fgCalc(P) {
     sec = typeof isSecretArt === 'function' && isSecretArt(P) /* Geheimrezept (17-secret.js) */,
     M = fgM(G) * (sec ? SECF : P.art >= 0 ? FORGE.art.f : 1),
     B = {}; /* Basis je Grundstein */
+  let BR = 0; /* Basis der seltenen Steine auf den Hauptwert */
   for (const [e, q] of P.els) if (FORGE.base[e]) B[e] = (B[e] || 0) + fgB(q);
-  /* Werte je Basis; der Werkstoff gibt 1 Basis auf den Hauptwert seiner Form (FGU = Wert einer Basis) */
+  else BR += fgBR(q);
+  /* Werte je Basis; Werkstoff (1 Basis) und seltene Steine gehen auf den Hauptwert der Form (FGU = Wert einer Basis) */
   const val = { atk: 0, hp: 0, arm: 0, ini: 0, ld: 0, heal: 0, spd: 0 };
   for (const e in B) for (const k in FORGE.base[e].v) val[k] += FORGE.base[e].v[k] * B[e];
-  val[F.main] += FGU[F.main];
+  val[F.main] += FGU[F.main] * (1 + BR);
   for (const k in val) val[k] *= M;
-  const basis = (Object.values(B).reduce((a, b) => a + b, 0) + 1) * M;
+  const basis = (Object.values(B).reduce((a, b) => a + b, 0) + 1 + BR) * M;
   /* Fähigkeiten: seltene Steine nach Stufe, Güte 6 dazu die Sonderfähigkeit */
   const tr = {},
     lv = {};
@@ -16525,7 +17238,12 @@ function forgeDesc(id) {
     const A = X.aura;
     for (const [k, n] of [['atk', 'Angriff'], ['arm', 'Rüstung'], ['ld', 'Standhaftigkeit'], ['ini', 'Initiative'], ['heal', 'Heilung je Zug']])
       if (Math.round(A[k])) s.push(`${num(Math.round(A[k]))} ${n}`);
-    return 'Aura im Umkreis von 12: ' + s.join(', ');
+    const t = Object.entries(R.tr || {})
+      .filter(([k]) => !FGP.includes(k))
+      .map(([k, v]) => (FGTX[k] ? FGTX[k](v, R.tr) : TRC[k] ? TRC[k](v) : ''))
+      .filter(Boolean);
+    /* Fähigkeiten seltener Steine wirken auf das Regiment des Trägers (chFx, 14-chars.js) */
+    return 'Aura im Umkreis von 12: ' + (s.join(', ') || '–') + (t.length ? ' · Regiment des Trägers: ' + t.join(' · ') : '');
   }
   if (X.atkP) s.push(`${pt(X.atkP)} Angriff`);
   if (X.hpP) s.push(`${pt(X.hpP)} LP`);
@@ -18392,6 +19110,186 @@ regNeutral('nm', {
   gfx: { pal: { sk: '#8a9a7a', hr: '#3a3a2a', mt: '#6a6a5a', fur: '#5a5048', wood: '#4a3a24', horse: '#5a5048' }, ...NGFX.nm },
   nem: ['Grauzahn', 'Der Alte vom Berg', 'Moosbart', 'Knochenbrecher']
 });
+
+/* Autobattler · Bilder der neutralen Heere (Florens, 3.12.2026, 19:05: „grafiken für die neutralen“; Multiple-Choice:
+   Bilder im Spiel, Figuren auf dem Feld besser, Porträts).
+   Dieser Teil liefert nur Daten und hängt sie an die Völker-Einträge der neutralen Heere (19-neutral.js), so wie die
+   neuen Völker es selbst tun – die übrigen Module lesen sie von dort:
+     ic      Wappenbild je Einheit (Bildsprache aus 40-icons.js; uico)
+     icons   neue Motive der Bildsprache (Bandit, Keule, Topfhelm, Troll, Säbelzahn …)
+     flag    Umriss der Fahne über dem Regiment (40-icons.js FLAG)
+     campSym Zeichen des Heeres auf der Lager-Plakette und im Wappen (42-neutral-bild.js)
+     camp    Lager auf dem Schlachtfeld (41-board.js campObjSVG)
+     cpx, cpxParts, cpxOwn  Farben und Züge der Anführer-Porträts (40-chrpix.js)
+     wap     Farben des Wappens (Feld, Zeichen, Rand)
+   Muss nach 19-neutral.js und vor 40-icons.js / 40-chrpix.js laden. Ohne DOM-Zugriff. */
+const NBILD = {
+  /* neue Motive (24 × 24): F Fläche, K Ausstanzung, S(w) Strich, KS(w) Ausstanz-Strich – wie in 40-icons.js */
+  icons: {
+    /* Kapuze mit Tuch vor dem Mund */
+    bandit: (F, K) =>
+      `<path ${F} d="M12 1.4C17.2 1.4 20.2 5.8 20.2 11.4V22.6H3.8V11.4C3.8 5.8 6.8 1.4 12 1.4Z"/><path ${K} d="M7.6 9.4H16.4V12.6H7.6Z"/><path ${F} d="M9 10.4L10.8 11 9.2 11.6ZM15 10.4L13.2 11 14.8 11.6Z"/><path ${K} d="M6.4 14.2C9.6 15.6 14.4 15.6 17.6 14.2L16.6 17.6 12 19.4 7.4 17.6Z"/>`,
+    /* Knüppel mit Nägeln */
+    club: (F, K) =>
+      `<path ${F} d="M10.4 22.6L9.4 12.4C8.4 9 8.6 5.6 10 3 11.8 1.2 14.8 1.4 16 3.6 17 6.4 16.2 9.6 14.6 12.6L13.6 22.6Z"/><path ${F} d="M8.6 5.4L6.4 4.8 8.4 6.8ZM17 5.6L19.2 5 17.4 7ZM8.4 9.4L6.2 9.8 8.6 10.8ZM16.4 9.6L18.6 10 16.2 11Z"/><path ${K} d="M11.2 6.4H13V7.8H11.2Z"/>`,
+    /* zerbrochenes Schwert */
+    brokensword: (F, K) =>
+      `<path ${F} d="M10.6 22.6V19.4H9V17.6H15V19.4H13.4V22.6Z"/><path ${F} d="M7 16.4H17V14.6H7Z"/><path ${F} d="M10.8 14.4V8.6L13.2 7.4V14.4Z"/><path ${F} d="M11.6 6.2L14 4.6 14.6 1.4 12.4 3.4Z"/>`,
+    /* Topfhelm mit Sehschlitz und Hörnerzier */
+    greathelm: (F, K) =>
+      `<path ${F} d="M5 22.4V9.8C5 6.4 7.8 4.6 12 4.6S19 6.4 19 9.8V22.4Z"/><path ${K} d="M6.6 11.6H17.4V13H6.6ZM11.4 13H12.6V21H11.4ZM8 15.8H9V17H8ZM15 15.8H16V17H15Z"/><path ${F} d="M5.6 6.4C3.6 5.4 2.4 3.4 2.4 1.2 4.2 2.6 6 3.4 7.6 4.6ZM18.4 6.4C20.4 5.4 21.6 3.4 21.6 1.2 19.8 2.6 18 3.4 16.4 4.6Z"/>`,
+    /* Münze (Sold, Zoll) */
+    coin: (F, K) =>
+      `<circle ${F} cx="12" cy="12" r="9.6"/><circle ${K} cx="12" cy="12" r="7.2"/><path ${F} d="M12 6.4L13.6 10.4H17.8L14.4 13 15.6 17.2 12 14.6 8.4 17.2 9.6 13 6.2 10.4H10.4Z"/>`,
+    /* Wimpel an der Lanze */
+    pennant: (F, K) =>
+      `<path ${F} d="M11 22.6V1.4H12.6V22.6Z"/><path ${F} d="M12.6 2H21.4L18 5.4 21.4 8.8H12.6Z"/><path ${K} d="M13.8 4.6H17V6.2H13.8Z"/>`,
+    /* Trollkopf: Hängeohren, lange Nase, Hauer */
+    troll: (F, K) =>
+      `<path ${F} d="M12 2.4C16.6 2.4 19 6 19 10 21.6 8.6 23 9.6 22.6 11.6 21 12.2 19.6 12.6 18.8 13.6 18 18.6 15.4 22.4 12 22.4S6 18.6 5.2 13.6C4.4 12.6 3 12.2 1.4 11.6 1 9.6 2.4 8.6 5 10 5 6 7.4 2.4 12 2.4Z"/><path ${K} d="M8.2 10.4L10.6 11.2 8.4 12ZM15.8 10.4L13.4 11.2 15.6 12Z"/><path ${K} d="M10.6 12.6C11 14.6 11.4 16 12 17 12.6 16 13 14.6 13.4 12.6Z"/><path ${K} d="M8.6 18.6L9.4 16.2 10.2 18.8ZM15.4 18.6L14.6 16.2 13.8 18.8Z"/>`,
+    /* Säbelzahnkatze: Kopf mit langen Fängen */
+    saber: (F, K) =>
+      `<path ${F} d="M4.6 2.4L8.6 6.4H15.4L19.4 2.4 20 9.4C20.4 13.4 18.4 16.4 15.6 17.4L12 18.4 8.4 17.4C5.6 16.4 3.6 13.4 4 9.4Z"/><path ${K} d="M7.6 9.6L10.4 10.6 8 11.6ZM16.4 9.6L13.6 10.6 16 11.6Z"/><path ${K} d="M10.6 13H13.4L12 14.6Z"/><path ${F} d="M9 16.4L10.4 22.8 11 16.8ZM15 16.4L13.6 22.8 13 16.8Z"/>`,
+    /* Riese mit geschulterter Keule */
+    giant: (F, K) =>
+      `<circle ${F} cx="10" cy="4.6" r="3.2"/><path ${F} d="M4 22.6L5 13C5.2 9.6 7.2 8.4 10 8.4S14.8 9.6 15 13L16 22.6H12.4L10 15.4 7.6 22.6Z"/><path ${F} d="M13.6 10.6L19.4 1.6C20.6.6 22.6 1.6 22 3.2L15.6 12.4Z"/><path ${K} d="M8.4 4.2H9.4V5.2H8.4ZM10.8 4.2H11.8V5.2H10.8Z"/>`,
+    /* Krallenspuren */
+    claws: (F, K) =>
+      `<path ${F} d="M4.4 2C6.4 7.4 6.6 14.6 4.6 22 9 15.6 9.6 8.6 4.4 2ZM10.6 1.4C12.6 7.4 12.8 15.4 10.8 22.6 15.4 15.8 15.8 8.2 10.6 1.4ZM16.8 2C18.8 7.4 19 14.6 17 22 21.4 15.6 22 8.6 16.8 2Z"/>`
+  },
+  /* Wappenbild je Einheit (40-icons.js UICO) */
+  ic: {
+    nb: { nWL: 'b:bandit|club', nHS: 'b:tree|xbow', nMS: 'x:dagger+bandit', nBR: 'm:horse|club', nSL: 'club+fist' },
+    nr: { nFF: 'b:banner|brokensword', nSP: 'r:pole+coin', nAA: 'xbow+coin', nDS: 'x:sword+coin' },
+    nk: { nRR: 'm:horse|spear+greathelm', nKN: 'm:horse|pennant', nBK: 'b:tower|spear', nGW: 'greathelm+coin', nWI: 'b:boar|bow' },
+    nm: { nWR: 'r:wolf', nHB: 'b:mountain|bear', nTR: 'troll', nSZ: 'saber', nRI: 'giant' }
+  },
+  /* Fahnen über den Regimentern (44 × 44 wie FLAG) */
+  flag: {
+    nb: 'M7 7H37L34 15 37 22 33 29 35 36 28 32 22 38 17 31 10 35 11 27 7 22Z',
+    nr: 'M7 7H37V34L30 28 26 38 20 30 13 36 11 29 7 33Z',
+    nk: 'M7 7H37V36H25L22 41 19 36H7Z',
+    nm: 'M9 6C14 8 19 5 24 7S34 5 37 8L35 16 38 24 34 31 36 38 29 35 22 39 15 35 8 38 10 30 6 23 9 15Z'
+  },
+  /* Zeichen auf Lager-Plakette und Wappen (24 × 24, currentColor) */
+  campSym: {
+    nb: '<path fill="currentColor" d="M12 1.4C17.2 1.4 20.2 5.8 20.2 11.4V22.6H3.8V11.4C3.8 5.8 6.8 1.4 12 1.4Z"/><path fill="#0008" d="M7.6 9.4H16.4V12.6H7.6ZM6.4 14.2C9.6 15.6 14.4 15.6 17.6 14.2L16.6 17.6 12 19.4 7.4 17.6Z"/>',
+    nr: '<path fill="currentColor" d="M10.6 22.6V19.4H9V17.6H15V19.4H13.4V22.6ZM7 16.4H17V14.6H7ZM10.8 14.4V8.6L13.2 7.4V14.4ZM11.6 6.2L14 4.6 14.6 1.4 12.4 3.4Z"/>',
+    nk: '<path fill="currentColor" d="M5 22.4V9.8C5 6.4 7.8 4.6 12 4.6S19 6.4 19 9.8V22.4ZM5.6 6.4C3.6 5.4 2.4 3.4 2.4 1.2 4.2 2.6 6 3.4 7.6 4.6ZM18.4 6.4C20.4 5.4 21.6 3.4 21.6 1.2 19.8 2.6 18 3.4 16.4 4.6Z"/><path fill="#0008" d="M6.6 11.6H17.4V13H6.6ZM11.4 13H12.6V21H11.4Z"/>',
+    nm: '<path fill="currentColor" d="M4.4 2C6.4 7.4 6.6 14.6 4.6 22 9 15.6 9.6 8.6 4.4 2ZM10.6 1.4C12.6 7.4 12.8 15.4 10.8 22.6 15.4 15.8 15.8 8.2 10.6 1.4ZM16.8 2C18.8 7.4 19 14.6 17 22 21.4 15.6 22 8.6 16.8 2Z"/>'
+  },
+  /* Wappenfarben: Feld, Zeichen, Rand */
+  wap: {
+    nb: { f: '#2e3a22', s: '#c8463a', r: '#8a7a54' },
+    nr: { f: '#5a2a26', s: '#d8d0c0', r: '#7a7a82' },
+    nk: { f: '#1e1a18', s: '#c9a23a', r: '#c9a23a' },
+    nm: { f: '#3a3028', s: '#d8c8a8', r: '#6a5a48' }
+  },
+  /* Lager auf dem Schlachtfeld (40 × 40, wie CAMPO in 41-board.js) */
+  camp: {
+    /* Räuberlager: Unterstände aus Ästen im Kreis, Feuer, ein geraubter Wagen */
+    nb: () =>
+      [[10, 12], [30, 12], [8, 26], [32, 26], [20, 31]]
+        .map(([x, y]) => `<path d="M${x - 4} ${y + 3}L${x} ${y - 3.4}L${x + 4} ${y + 3}Z" fill="#3c4a2c" stroke="#000" stroke-width=".5"/><path d="M${x} ${y - 3.4}V${y + 3}" stroke="#1e2414" stroke-width=".6"/>`)
+        .join('') +
+      `<rect x="15.4" y="7.6" width="9" height="5.4" rx=".8" fill="#7a5430" stroke="#000" stroke-width=".5"/><circle cx="16.6" cy="13.4" r="1.4" fill="#2a1e14"/><circle cx="23.2" cy="13.4" r="1.4" fill="#2a1e14"/>` +
+      `<circle cx="20" cy="21" r="2.6" fill="#3a2a1a"/><path d="M20 17.6C21.6 19.4 22 20.8 20 22.8 18 20.8 18.4 19.4 20 17.6Z" fill="#f08a2a"/>`,
+    /* Söldnerlager: Zelte im Viereck, zerrissene Fahne, Waffenständer */
+    nr: () =>
+      [[11, 12], [29, 12], [11, 28], [29, 28]]
+        .map(([x, y]) => `<path d="M${x - 5} ${y + 3.4}L${x} ${y - 3.6}L${x + 5} ${y + 3.4}Z" fill="#8a8470" stroke="#000" stroke-width=".5"/><path d="M${x - 1.4} ${y + 3.4}L${x} ${y - 1}L${x + 1.4} ${y + 3.4}Z" fill="#3a3428"/>`)
+        .join('') +
+      `<path d="M14 20H26" stroke="#4a4038" stroke-width="1.2"/>` +
+      [16, 19, 22, 25].map(x => `<path d="M${x} 16V24" stroke="#9aa0a8" stroke-width=".9"/>`).join('') +
+      `<path d="M30 20V31" stroke="#3b2a18" stroke-width=".8"/><path d="M30 20.4H36L34 22.4 36.4 24.6H30Z" fill="#8a3a2a" stroke="#000" stroke-width=".4"/>`,
+    /* Raubritter: Bergfried mit Palisade, Wappen schwarz-gold */
+    nk: () =>
+      `<circle cx="20" cy="21" r="13.6" fill="none" stroke="#5a4228" stroke-width="2.4" stroke-dasharray="1.6 1"/>` +
+      `<rect x="13" y="13" width="14" height="14" fill="#7a746a" stroke="#000" stroke-width=".6"/>` +
+      [13, 17, 21, 25].map(x => `<rect x="${x}" y="11.4" width="2" height="2.4" fill="#7a746a" stroke="#000" stroke-width=".4"/>`).join('') +
+      `<rect x="16.6" y="17" width="6.8" height="6.8" fill="#1e1a18" stroke="#000" stroke-width=".4"/><path d="M16.6 17H20V20.4H16.6ZM20 20.4H23.4V23.8H20Z" fill="#c9a23a"/>`,
+    /* Monsterhöhle: Felsen, Höhleneingang, Knochen */
+    nm: () =>
+      `<path d="M5 30C4 22 8 12 15 9 22 6 31 9 35 16 38 22 36 30 33 32Z" fill="#6a6258" stroke="#000" stroke-width=".6"/><path d="M14 30C14 24 16.6 20.4 20 20.4S26 24 26 30Z" fill="#1a1612"/>` +
+      `<path d="M9 16L13 13 17 15M24 12L29 14 31 19" stroke="#4a443c" stroke-width="1"/>` +
+      [[10, 34, 20], [26, 35, -30], [33, 30, 70]].map(([x, y, a]) => `<g transform="rotate(${a} ${x} ${y})"><path d="M${x - 3} ${y}H${x + 3}" stroke="#e8dcc0" stroke-width="1.1"/><circle cx="${x - 3}" cy="${y}" r=".9" fill="#e8dcc0"/><circle cx="${x + 3}" cy="${y}" r=".9" fill="#e8dcc0"/></g>`).join('')
+  },
+  /* Porträts der Anführer (40-chrpix.js): Farben je Heer und Züge */
+  cpx: {
+    nb: { sk: '#c89a76', hr: '#4a3a2a', mt: '#6a6458', cl: '#3c4a2c', fur: '#5a4a30', ac: '#a83a2e', ey: '#c8b060' },
+    nr: { sk: '#d0a080', hr: '#5a4a3a', mt: '#8a8a92', cl: '#5a2a26', fur: '#4a3a34', ac: '#d8c8a0', ey: '#4a6a8a' },
+    nk: { sk: '#d4a684', hr: '#3a2a1a', mt: '#9a9aa4', cl: '#1e1a18', fur: '#3a3030', ac: '#c9a23a', ey: '#6a4a2a' },
+    nm: { sk: '#7a9a5a', hr: '#3a4a2a', mt: '#6a6a5a', cl: '#4a4030', fur: '#5a5048', ac: '#c8b890', ey: '#e0c030' }
+  },
+  /* Bauteile je Heer (cpxParts: p wird verändert) */
+  parts: {
+    nb(p) {
+      p.body = 'bodyFur';
+      p.hat = 'hood';
+      p.top = null;
+      p.gear = 'sword';
+      p.shield = false;
+    },
+    nr(p) {
+      p.body = 'bodyArmor';
+      p.hat = 'hat';
+      p.top = 'feather';
+      p.gear = 'sword';
+      p.shield = false;
+    },
+    nk(p) {
+      p.body = 'bodyArmor';
+      p.hat = 'helmGreat';
+      p.hair = null;
+      p.beard = null;
+      p.top = null;
+      p.gear = 'spear';
+      p.shield = true;
+    },
+    nm(p, role, sex, own) {
+      p.body = 'bodyFur';
+      p.head = own.giant ? 'headMan' : 'headOrc';
+      p.hair = own.giant ? 'hairLong' : null;
+      p.beard = own.giant ? 'beardBarb' : null;
+      p.hat = null;
+      p.top = own.giant ? null : 'trollHair';
+      p.gear = 'club';
+      p.shield = false;
+    }
+  },
+  /* eigene Züge einzelner Anführer (Schlüssel = Name aus nem): Frau, Haar, Riese; p = Bauteile, die abweichen */
+  own: {
+    'Schwarzer Jorg': { hr: '#1a1614', p: { beard: 'beardBarb' } },
+    'Grete Galgenstrick': { sex: 'w', hr: '#8a3a1a', p: { hat: null, hair: 'hairLong', gear: 'axe' } },
+    Rotbart: { hr: '#b83a1a', p: { hat: null, hair: 'hairShort', beard: 'beardBarb', gear: 'hammer' } },
+    'Messer-Konz': { hr: '#6a5a3a', cl: '#4a3a2a', p: { hat: 'hat', gear: 'sword' } },
+    'Hauptmann Grauwolf': { hr: '#8a8a8a', p: { beard: 'beardBarb' } },
+    'Feldwebel Ohnehand': { hr: '#7a7a7a', p: { hat: 'helmZw', top: null, gear: 'axe' } },
+    'Ritter Abgeschworen': { p: { hat: 'helmGreat', top: null, shield: true } },
+    'Die Witwe vom Pass': { sex: 'w', hr: '#2a2422', cl: '#1e1a1c', p: { hat: 'hood', top: null, gear: 'gun' } },
+    'Ritter Kuno': {},
+    'Burgvogt Hagen': { hr: '#4a3a2a', p: { hat: 'helmZw', beard: 'beardBarb', shield: false, gear: 'axe' } },
+    'Die Herrin von Rabeneck': { sex: 'w', hr: '#1a1614', p: { hat: 'circlet', hair: 'hairLong', shield: false, gear: 'sword' } },
+    'Eberhard Eisenzoll': { p: { gear: 'hammer', top: 'feather' } },
+    Grauzahn: { sk: '#8a9a7a', hr: '#8a8a7a', p: { top: null } },
+    'Der Alte vom Berg': { giant: 1, hr: '#c8c4b8', sk: '#c8a080' },
+    Moosbart: { hr: '#4a6a2a' },
+    Knochenbrecher: { giant: 1, hr: '#5a3a1a', sk: '#b89070', p: { beard: null } }
+  }
+};
+/* an die Völker-Einträge der neutralen Heere hängen */
+for (const f of ['nb', 'nr', 'nk', 'nm']) {
+  const V = VOLK[f];
+  if (!V) continue;
+  Object.assign(V.uico || (V.uico = {}), NBILD.ic[f]);
+  V.icons = { ...(V.icons || {}), ...NBILD.icons };
+  V.flag = NBILD.flag[f];
+  V.campSym = NBILD.campSym[f];
+  V.camp = NBILD.camp[f];
+  V.cpx = NBILD.cpx[f];
+  /* Bauteile des Heeres, danach die eigenen des Anführers (own.p) */
+  V.cpxParts = (p, role, sex, own) => (NBILD.parts[f](p, role, sex, own), Object.assign(p, own.p || {}));
+}
 
 /* Autobattler · Erklärung der neuen Völker (Florens, 2.12.: „Die Mechaniken der neuen Völker müssen erklärt werden“)
    Je Volk eine gegliederte Erklärung: Kern in einem Satz, Abschnitte mit kurzen Punkten, Tipps und die Zeichen der
@@ -21762,6 +22660,7 @@ function bu(u, side, bn) {
     id: ++bid,
     side,
     t: u.t,
+    nld: u.lead ? 1 : 0 /* Anführer eines neutralen Heeres (nur Anzeige, 48-gfx-neutral.js) */,
     st: u.s,
     ord: 'auto' /* auto | halt | guard – Befehle gibt nur der General (Strategie) */,
     ch: u.ch ? u.ch.c : '',
@@ -23476,6 +24375,7 @@ function simSnap(us, ev) {
         ebc: o.ebc || '',
         ewc: o.ewc || '',
         erm: o.erm || '',
+        nld: o.nld || 0,
         tac: o.chHP > 0 ? o.tac || '' : '',
         chp: o.chMax ? Math.round((100 * Math.max(0, o.chHP)) / o.chMax) : -1,
         bn: o.ban || '',
@@ -23766,6 +24666,39 @@ function campFall(t, src) {
 /* Text für Schlachtbericht und Statuszeile (über das Register der Ereignistexte aus 19-volk.js) */
 if (typeof VTXT !== 'undefined')
   VTXT.campfall = e => (e.side === 0 ? 'Dein Lager ist gefallen' : 'Das feindliche Lager ist gefallen') + ` – Moral −${e.v}`;
+
+/* ── Nach dem Fall des Lagers: Überlebende jagen (Florens, 3.12.2026, 21:53: „Wenn das feindliche Lager zerstört ist,
+   versuchen die Einheiten überlebende Truppen zu zerstören“) ─────────────────────────────────────────────────────
+   Gemessen (tools/bewegung.js, 300 Schlachten, 28 mit gefallenem Lager): danach marschierten die Regimenter der
+   Seite, die es genommen hatte, in 68 % der Takte auf einen Punkt statt auf einen Feind – blind geradeaus vor
+   (`known()` ohne Sichtung), zum Lagerplatz oder zu ihrem Stellungspunkt; die Überlebenden standen meist weit weg.
+   Jetzt: Ist das feindliche Lager gefallen, wird jedes Ziel ohne Feind (Punkt) durch den nächsten überlebenden
+   Feind ersetzt – die Lage des Gegners ist mit seinem Lager verraten. Das Ziel wird gehalten, bis ein anderer
+   deutlich näher ist. Nicht für Geschütze (bleiben in Stellung) und nicht, wenn actGoal stehen bleiben will (null).
+   Schalter LAGERJAGD.on = 0 → wie vorher. Hülle um actGoal (21-combat.js). */
+const LAGERJAGD = { on: 1, halt: 1.35 };
+const lagerFiel = s => {
+  const c = (CTX.us || []).find(o => o.side === s && UB(o).king);
+  return !!c && c.hp <= 0;
+};
+function lagerJagd(u, goal) {
+  if (!LAGERJAGD.on || !goal || goal.stay || goal.id != null || !CTX || !lagerFiel(1 - u.side)) return goal;
+  if (UB(u).king || roleOf(u) === 'siege') return goal;
+  const F = CTX.us.filter(o => o.side !== u.side && o.hp > 0 && !UB(o).king);
+  if (!F.length) return goal;
+  let n = F[0];
+  for (const o of F) if (dist(u, o) < dist(u, n)) n = o;
+  const prev = u.jgId != null && F.find(o => o.id === u.jgId),
+    g = prev && dist(u, prev) <= dist(u, n) * LAGERJAGD.halt + 4 ? prev : n;
+  u.jgId = g.id;
+  return g;
+}
+{
+  const ag0 = actGoal;
+  actGoal = function (A) {
+    return lagerJagd(A.u, ag0(A));
+  };
+}
 
 /* ── Überflug (Florens, 2.12.2026: „Flieger werden von anderen Einheiten blockiert") ─────────────
    Ein Flieger in der Luft (nicht im Nahkampf gebunden) zieht über Regimenter am Boden hinweg:
@@ -36332,7 +37265,8 @@ if (typeof lifeSetup === 'function' && typeof lifeFrame === 'function') {
 /* Autobattler · Leistungswächter (PixiJS): misst in der Schlacht die Bildzeit auf dem Gerät und nimmt in Stufen
    Last heraus, wenn es stockt – ohne Einstellung, nur abwärts (kein Hin und Her), bis zum Neuladen.
      Stufe 1: keine Spuren, halb so viele Funken und Splitter
-     Stufe 2: zusätzlich einfache Auflösung statt doppelter (auf Handys die größte Entlastung)
+   Die Auflösung senkt er nicht mehr (Florens, 3.12.: Figuren wirkten danach bis zum Neuladen unscharf) – sie stellt
+   der Spieler selbst ein: Schalter „Grafik: Scharf · Flüssig“ (47-grafik.js).
    Neue Stufe: Eintrag in PERF_STEP. Im Test-Build zeigt eine kleine Zeile am Spielfeld Bildzeit und Stufe. */
 const PERF = { lv: 0, ema: 16, slow: 0, wait: 0, last: 0, n: 0, el: null, worst: 0 },
   PERF_SLOW = 34 /* ms je Bild – darunter sind es weniger als 30 Bilder je Sekunde */,
@@ -36343,13 +37277,6 @@ const PERF_STEP = [
     TRK.off = true;
     trkClear();
     GX.max = Math.round(GX.max / 2);
-  },
-  () => {
-    const r = GFX.app.renderer;
-    if (r.resolution > 1) {
-      r.resolution = 1;
-      GFX.app.resize();
-    }
   }
 ];
 function perfDown() {
@@ -40584,6 +41511,7 @@ function boardRender(B) {
       L.push({
         k: 'e' + u.uid,
         t: u.t,
+        nld: u.lead ? 1 : 0,
         ch: u.ch ? u.ch.c : '',
         side: 1,
         st: u.s,
@@ -40619,6 +41547,7 @@ function boardRender(B) {
       vis.map(u => ({
         k: 'b' + u.id,
         t: u.t,
+        nld: u.nld || 0,
         ch: u.ch,
         fl: u.fl,
         side: u.side,
@@ -43944,13 +44873,29 @@ function renderDraft(B) {
       ? S.booster
           .map(
             (it, i) =>
-              `<button class="pki${S.pend === i ? ' sel' : ''}${S.dinf === i ? ' open' : ''}${!B || !canTake(it) ? ' dim' : ''}${it.type === 'st' && want.has(it.k) ? ' want' : ''}${it.type === 'st' && isRare(it) ? ' rare' : ''}" data-a="boost" data-v="${i}">${it.type === 'st' && want.has(it.k) ? '<span class="wantm" title="fehlt einer gemerkten Einheit">🔖</span>' : ''}<span class="pic">${itemSVG(it)}</span><span><strong>${itName(it)}</strong>${pkShort(it)}<span class="pinf" data-a="dinf" data-v="${i}">${S.dinf === i ? '× weniger' : 'ⓘ mehr'}</span>${S.dinf === i ? hint(it) : ''}</span></button>`
+              `<button class="pki${S.pend === i ? ' sel' : ''}${S.dinf === i ? ' open' : ''}${!B || !canTake(it) ? ' dim' : ''}${it.type === 'st' && want.has(it.k) ? ' want' : ''}${it.type === 'st' && isRare(it) ? ' rare' : ''}" data-a="boost" data-v="${i}">${it.type === 'st' && want.has(it.k) ? `<span class="wantm" title="fehlt einer gemerkten Einheit">${bmSVG()}</span>` : ''}<span class="pic">${itemSVG(it)}</span><span><strong>${itName(it)}</strong>${pkShort(it)}<span class="pinf" data-a="dinf" data-v="${i}">${S.dinf === i ? '× weniger' : 'ⓘ mehr'}</span>${S.dinf === i ? hint(it) : ''}</span></button>`
           )
           .join('')
       : S.mp && S.picks > 0
         ? `<p class="note mpw" style="grid-column:1/-1;margin:0">⏳ Warte auf das nächste Pack – es kommt, sobald ${esc(S.mp.from || 'der Nachbar')} gewählt hat.</p>`
         : `<p class="note" style="grid-column:1/-1;margin:0">Nächster Draft vor Schlacht ${S.round + (isDraftR(S.round) ? 2 : 1)}.</p>`) +
     (S.picks > 0 && S.ai && S.ai.length ? foesHTML() : '');
+  pkEven();
+}
+/* Draft-Kacheln gleich groß (Florens, 3.12.): Die vollste Kachel gibt die Höhe aller Reihen vor (--pkh); nur eine
+   aufgeklappte Kachel („mehr“) darf höher sein. Gemessen wird einmal vor dem nächsten Bild. */
+function pkEven() {
+  const box = $('booster');
+  if (!box || !box.querySelectorAll || typeof requestAnimationFrame !== 'function') return;
+  requestAnimationFrame(() => {
+    const L = [...box.querySelectorAll('.pki:not(.open)')];
+    if (!L.length) return;
+    box.classList.add('pkmeas'); /* Kacheln kurz auf ihre eigene Höhe, sonst misst man die gestreckte Reihe */
+    box.style.removeProperty('--pkh');
+    const h = Math.max(...L.map(e => e.offsetHeight));
+    box.classList.remove('pkmeas');
+    if (h > 0) box.style.setProperty('--pkh', h + 'px');
+  });
 }
 /* Lager: Rohstoffe und Steine (ohne Gegenstände) */
 function renderStash(B) {
@@ -44006,7 +44951,7 @@ function buildOpts(B, prs) {
         ([t, [q, i, j, ex]]) =>
           typeof bpEntry === 'function'
             ? bpEntry(t, i, j, MP.has(t)) /* Rohstoff-Symbole und Güte-Wahl (42-build-pick.js) */
-            : `<button class="opt${MP.has(t) ? ' bm' : ''}" data-a="pkb" data-v="${i},${j}">${oiT(t)}<span>${MP.has(t) ? '🔖 ' : ''}${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} <em>${sn(S.stash[i])} + ${sn(S.stash[j])}${ex >= 0 ? ' + ' + sn(S.stash[ex]) : ''}</em><em class="pv">→ ${prevBuild(t, q)}</em></span></button>`
+            : `<button class="opt${MP.has(t) ? ' bm' : ''}" data-ro="${roleOf({ t })}" data-a="pkb" data-v="${i},${j}">${oiT(t)}<span>${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} <em>${sn(S.stash[i])} + ${sn(S.stash[j])}${ex >= 0 ? ' + ' + sn(S.stash[ex]) : ''}</em><em class="pv">→ ${prevBuild(t, q)}</em></span></button>`
       ),
       /* Charaktere werden wie Einheiten angeworben (Florens, 2.12.) */
       ...(typeof bpChars === 'function' ? bpChars() : []),
@@ -44020,7 +44965,7 @@ function buildOpts(B, prs) {
       if (seen.has(key)) return;
       seen.add(key);
       op.push(
-        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>${p.k === 'c' && MP.has(p.res) ? '🔖 ' : ''}${p.k === 'm' ? 'Verschmelzen' : 'Kombinieren'}: ${U[p.res].n} ${'★'.repeat(p.s)}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n} + ${U[p.c.t].n}</em>${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : typeof mergeIn === 'function' ? mergeIn(p.a, p.c) : ''}<em class="pv">→ ${p.k === 'm' ? prevMerge(isRareU(p.c.t) ? p.c : p.a) : prevComb(p.a, p.c, p.res)}</em></span></button>`
+        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-ro="${roleOf({ t: p.res })}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>${p.k === 'm' ? 'Verschmelzen' : 'Kombinieren'}: ${U[p.res].n} ${'★'.repeat(p.s)}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n} + ${U[p.c.t].n}</em>${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : typeof mergeIn === 'function' ? mergeIn(p.a, p.c) : ''}<em class="pv">→ ${p.k === 'm' ? prevMerge(isRareU(p.c.t) ? p.c : p.a) : prevComb(p.a, p.c, p.res)}</em></span></button>`
       );
     });
   }
@@ -44075,12 +45020,29 @@ function renderTabs(B, op) {
           ([k, n, c]) =>
             `<button class="fch${of === k ? ' on' : ''}" data-a="ofl" data-v="${k}">${n} <b>${c}</b></button>`
         )
-        .join('')}</div>` +
-      (S.oall || shown.length <= 6
-        ? shown.join('')
-        : shown.slice(0, 6).join('') +
-          `<button class="fch more" data-a="oall">… ${shown.length - 6} weitere zeigen</button>`)
+        .join('')}</div>` + optGroups(shown)
     : '';
+}
+/* „Jetzt möglich“ nach Rolle (Florens, 3.12.): je Rolle ein Ausklapp-Abschnitt mit der Zahl der Möglichkeiten.
+   Die Rolle steht am Eintrag (data-ro: Schlüssel aus RTYP, 'chr' für Charaktere). Offen ist zu Beginn der erste
+   Abschnitt und jeder mit einem Lesezeichen-Schritt; danach gilt, was der Spieler auf- und zuklappt (S.ogr). */
+const OGR = ['line', 'pike', 'shoot', 'skir', 'siege', 'cav', 'mon', 'chr', 'x'],
+  optRo = h => {
+    const m = /data-ro="(\w+)"/.exec(h);
+    return m && OGR.includes(m[1]) ? m[1] : 'x';
+  },
+  optBm = h => /class="opt[^"]* bm[ "]/.test(h);
+function optGroups(list) {
+  const G = OGR.map(k => [k, list.filter(h => optRo(h) === k)]).filter(([, L]) => L.length),
+    st = S.ogr || {};
+  return G.map(([k, L], gi) => {
+    const bm = L.filter(optBm).length,
+      open = k in st ? !!st[k] : gi === 0 || bm > 0,
+      name = k === 'chr' ? 'Charaktere' : k === 'x' ? 'Sonstige' : RTYP[k][0],
+      icon = RTYP[k] ? rtypSVG(k) : `<span class="ogri">${k === 'chr' ? '♛' : '◆'}</span>`;
+    /* Lesezeichen-Schritte zuerst */
+    return `<section class="ogr ro-${k}${open ? ' on' : ''}${bm ? ' bm' : ''}"><button class="ogrh" data-a="ogr" data-v="${k}:${open ? 0 : 1}" aria-expanded="${open}">${icon}<span class="ogrn">${name}</span>${bm ? `<span class="ogrm" title="Schritt zu einem Lesezeichen">${bmSVG()}${bm > 1 ? ' ' + bm : ''}</span>` : ''}<b class="ogrc">${L.length}</b><span class="ogrx" aria-hidden="true">${open ? '▴' : '▾'}</span></button>${open ? `<div class="ogrb">${[...L.filter(optBm), ...L.filter(h => !optBm(h))].join('')}</div>` : ''}</section>`;
+  }).join('');
 }
 function render0() {
   const B = S.phase === 'build',
@@ -44669,7 +45631,7 @@ function bpEntry(t, i0, j0, mark) {
   }
   const q = qOf(S.stash[i], S.stash[j]),
     multi = [bpQs(ka, j).length > 1, bpQs(kb, i).length > 1];
-  return `<div class="opt bopt${mark ? ' bm' : ''}" role="button" tabindex="0" data-a="pkb" data-v="${i},${j}">${oiT(t)}<span>${mark ? '🔖 ' : ''}${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} <em class="bps">${bpSym(t, S.stash[i], 0, multi[0])}${bpPlus(bpSym(t, S.stash[j], 1, multi[1]))}${ex >= 0 ? bpPlus(bpSym(t, S.stash[ex], -1)) : ''}</em><em class="pv">→ ${prevBuild(t, q)}</em></span></div>`;
+  return `<div class="opt bopt${mark ? ' bm' : ''}" data-ro="${roleOf({ t })}" role="button" tabindex="0" data-a="pkb" data-v="${i},${j}">${oiT(t)}<span>${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} <em class="bps">${bpSym(t, S.stash[i], 0, multi[0])}${bpPlus(bpSym(t, S.stash[j], 1, multi[1]))}${ex >= 0 ? bpPlus(bpSym(t, S.stash[ex], -1)) : ''}</em><em class="pv">→ ${prevBuild(t, q)}</em></span></div>`;
 }
 /* Seltener Element-Stein, den eine Kombination verbraucht (needEl, 19-volk.js) – deutlich im Eintrag:
    Symbol, Name und ob er im Lager liegt (Florens, 2.12.). Ohne needEl leer. */
@@ -44714,7 +45676,7 @@ function bpChars() {
       const auto = chAuto(c);
       if (!auto) return '';
       const aq = auto.reduce((a, i) => a + stQ(S.stash[i]), 0) - auto.length;
-      return `<div class="opt bopt bchr" role="button" tabindex="0" data-a="recruit" data-v="${c}|auto"><span class="oi">${chSVG(c)}</span><span>Anwerben: ${C.n} <span class="tag">${RKN[C.rk]}</span> <em class="bps">${auto.map((i, n) => (n ? bpPlus(bpSym(c, S.stash[i], -1)) : bpSym(c, S.stash[i], -1))).join('')}</em><em class="pv">→ Charakter · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (CHLV - 1)} · zuweisen im Armeelager${bpChQ(aq)}</em></span></div>`;
+      return `<div class="opt bopt bchr" data-ro="chr" role="button" tabindex="0" data-a="recruit" data-v="${c}|auto"><span class="oi">${chSVG(c)}</span><span>Anwerben: ${C.n} <span class="tag">${RKN[C.rk]}</span> <em class="bps">${auto.map((i, n) => (n ? bpPlus(bpSym(c, S.stash[i], -1)) : bpSym(c, S.stash[i], -1))).join('')}</em><em class="pv">→ Charakter · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (CHLV - 1)} · zuweisen im Armeelager${bpChQ(aq)}</em></span></div>`;
     })
     .filter(Boolean);
 }
@@ -45710,7 +46672,7 @@ function rulesHTML() {
       ul([
         `<b>Draft:</b> Einen Stein antippen = nehmen. ⓘ zeigt, was daraus wird; ✓ = der Partner liegt schon in deinem Lager.`,
         `<b>Einheitenbaum</b> (Knopf im Draft und beim Bauen, sonst im Menü): Zwei verschiedene Einheiten einer Stufe ergeben eine der nächsten Stufe. Eine Einheit antippen hebt ihre Linie hervor und zeigt Werte, Herkunft und was daraus wird. Unter jeder Einheit stehen die nötigen Steine: gefüllt = im Lager, hohl = fehlt, umrandet = steckt schon in einem Regiment.`,
-        `<b>Lesezeichen:</b> Mit 🔖 merkst du dir eine Einheit. Im Draft und beim Bauen steht dann, was noch fehlt und was als Nächstes zu bauen ist; passende Steine im Pack und passende Bau-Optionen sind markiert. Im Baum: gestrichelt = zu bauen, gold = jetzt baubar, grün = im Heer. Steht die Einheit schon im Heer, gilt das Lesezeichen einem weiteren Regiment.`,
+        `<b>Lesezeichen:</b> Im Einheitenbaum merkst du dir mit „Merken“ eine Einheit; mit − und + stellst du ein, wie viele Regimenter dieser Sorte du willst. Im Draft und beim Bauen steht dann, was noch fehlt und was als Nächstes zu bauen ist; passende Steine im Pack und passende Bau-Optionen sind markiert. Im Baum: gestrichelt = zu bauen, gold = jetzt baubar, grün = im Heer. Steht die Einheit schon im Heer, gilt das Lesezeichen einem weiteren Regiment.`,
         `<b>Bauen:</b> Eine Option unter „Jetzt möglich“ antippen baut sofort. In der Armee zwei Einheiten antippen: verschmelzen (gleiche) oder kombinieren (verschiedene). Gegenstände kommen im Reiter „Armeelager“ auf den passenden Platz (ziehen oder erst Gegenstand, dann Platz antippen).`,
         `<b>Aufstellen:</b> Unter der Karte steht die Heerliste mit allen Regimentern (nach Rolle geordnet, ✓ = steht auf dem Feld). Regiment antippen, dann auf die Karte tippen: Es rückt an die nächste passende Stelle im hellen Aufstellungsstreifen, und das nächste Regiment der Reserve ist gleich gewählt. Ziehen geht auch (am Handy in der Liste kurz halten). Umstellen: Regiment antippen und neue Stelle tippen; zwei aufeinander gezogen tauschen die Plätze. Ist das Feld voll, wechselt ein gewähltes Reserve-Regiment mit dem angetippten auf dem Feld. „↩ Reserve“ holt das gewählte Regiment vom Feld. Zoomen: zwei Finger, Mausrad oder die Knöpfe + − ⟲ in der Karte; gezoomt verschiebt ein Finger auf freiem Boden den Ausschnitt.`,
         `<b>Seitliche Aufstellung:</b> Bei etwa jeder dritten Schlacht liegt dein Streifen links und der des Gegners rechts. Das Gelände bleibt gleich, deine Regimenter rücken dann nach rechts vor. Die Kartenzeile zeigt „Aufstellung seitlich“.`,
@@ -45810,8 +46772,8 @@ function rulesHTML() {
       'Alchemie',
       ul([
         `<b>Schmieden:</b> ein Werkstoff und Element-Steine. Der Werkstoff bestimmt die Form – ${FORMK.map(k => `${RES[k].n} → ${SLN[FORGE.form[k].sl]}`).join(', ')} – und seine Güte, wie viele Element-Steine hineinpassen (Güte 1 = ein Platz … höchstens ${FORGE.slots}).`,
-        `<b>Grundsteine geben Werte</b>, je Stein der Güte 1: ${RES.F.n} +${Math.round(FORGE.base.f.v.atk * 100)} % Angriff, ${RES.I.n} +${Math.round(FORGE.base.i.v.hp * 100)} % LP, ${RES.R.n} +${String(FORGE.base.r.v.arm).replace('.', ',')} Rüstung, ${RES.B.n} +${String(FORGE.base.b.v.ini).replace('.', ',')} Initiative und +${Math.round(FORGE.base.b.v.spd * 100)} % Tempo, ${RES.D.n} +${FORGE.base.d.v.ld} Standhaftigkeit und +${Math.round(FORGE.base.d.v.atk * 100)} % Angriff. Jede Gütestufe darüber +${Math.round(FORGE.step * 100)} % davon (bis Güte ${FORGE.qmax}). Der Werkstoff selbst zählt wie ein Stein auf den Hauptwert seiner Form (Waffe Angriff, Rüstung LP, Banner Standhaftigkeit).`,
-        `<b>Seltene Steine geben Fähigkeiten</b>, stärker mit ihrer Güte (gleiche zählen zusammen, höchstens Stufe 5): Licht Lichtschild, Blitz Blitzkette, Leben Regeneration, Tod Hetzjagd, Geist Grauen, Tiefe Tiefendruck, Leere Leerenschlund, Zeit Echo und Eile, Blut Lebensraub.`,
+        `<b>Grundsteine geben Werte</b>, je Stein der Güte 1: ${RES.F.n} +${Math.round(FORGE.base.f.v.atk * 100)} % Angriff, ${RES.I.n} +${Math.round(FORGE.base.i.v.hp * 100)} % LP, ${RES.R.n} +${String(FORGE.base.r.v.arm).replace('.', ',')} Rüstung, ${RES.B.n} +${String(FORGE.base.b.v.ini).replace('.', ',')} Initiative und +${Math.round(FORGE.base.b.v.spd * 100)} % Tempo, ${RES.D.n} +${FORGE.base.d.v.ld} Standhaftigkeit und +${Math.round(FORGE.base.d.v.atk * 100)} % Angriff. Die Güte zählt stark: Ein Stein der Güte 1 gibt ${String(FORGE.qb[0]).replace('.', ',')} Basis, Güte 2 ${FORGE.qb[1]}, Güte 3 ${String(FORGE.qb[2]).replace('.', ',')}, Güte 4 ${String(FORGE.qb[3]).replace('.', ',')}, Güte 5 ${String(FORGE.qb[4]).replace('.', ',')} (die Werte oben × Basis). Der Werkstoff selbst zählt wie ein Stein auf den Hauptwert seiner Form (Waffe Angriff, Rüstung LP, Banner Standhaftigkeit).`,
+        `<b>Seltene Steine geben Fähigkeiten</b> und sind immer stärker als Grundsteine: Jeder zählt zusätzlich ${FORGE.qr.map(v => String(v).replace('.', ',')).join(' / ')} Basis (Güte 1–5) auf den Hauptwert der Form (Waffe Angriff, Rüstung LP, Banner Standhaftigkeit, Talisman Angriffs-Aura). Im Talisman wirkt ihre Fähigkeit auf das Regiment des Trägers. Die Fähigkeit wird stärker mit der Güte (gleiche zählen zusammen, höchstens Stufe 5): Licht Lichtschild, Blitz Blitzkette, Leben Regeneration, Tod Hetzjagd, Geist Grauen, Tiefe Tiefendruck, Leere Leerenschlund, Zeit Echo und Eile, Blut Lebensraub.`,
         `<b>Gesamtgüte</b> = Summe der Element-Steine (je höchstens 5, seltene doppelt), 1–25; je höher, desto größer der Aufschlag auf alle Werte (bis +${Math.round((25 / FORGE.gdiv) * 100)} %) und desto seltener das Ergebnis (bis 5 Gewöhnlich, 6–9 Ungewöhnlich, 10–14 Selten, 15–19 Episch, ab 20 Legendär). <b>Güte 6</b> eines Steins oder Werkstoffs gibt zusätzlich eine Sonderfähigkeit (z. B. Feuer: Brand, Kristall: Krit), zählt aber nur 5.`,
         `<b>Artefakte:</b> Ab Gesamtgüte ${FORGE.art.g0} entsteht mit etwas Glück (Güte − ${FORGE.art.g0 - 1} %) ein benanntes Artefakt: alle Werte ×${String(FORGE.art.f).replace('.', ',')}, Fähigkeiten eine Stufe höher. Manche gibt es nur mit einem seltenen Stein ab Güte 4. <b>Elementarwesen und Elementar-Charaktere</b> entstehen nur noch so: Passen zwei oder drei der Element-Steine zu ihrem Rezept, wird das Artefakt zur Hälfte zu diesem Wesen bzw. Charakter (mit Arkan bevorzugt Charaktere). Werkstoff auf Güte 6: Kristall Krit, Stein halber Fernkampfschaden, Silber Standarte, Arkan doppelte Aura, Kräuter doppelt starker Trank.`,
         `<b>Geheimrezepte:</b> ${SECRET.length} ganz bestimmte Mischungen – ein Werkstoff und genau diese Element-Steine, Reihenfolge und Güte egal. Triffst du eine, entsteht mit ${Math.round(SECP * 100)} % Glück ein einmaliges Artefakt mit eigenem Namen, eigenen Fähigkeiten und ${Math.round((SECF - 1) * 100)} % stärkeren Werten (Talismane: Aura ×${String(SECAURA).replace('.', ',')}); sonst glühen die Steine nur auf und der Gegenstand wird wie gewohnt geschmiedet. Gerüchte (wandernde Alchemisten, Notizbücher gefallener Feinde) verraten Form, Zahl der Steine und einen Stein. Das Rezeptbuch merkt sich Gerüchte, getroffene Rezepte und gelungene Artefakte.`,
@@ -45916,7 +46878,7 @@ function rulesHTML() {
       'schlacht',
       'Schlacht',
       ul([
-        `<b>Ablauf:</b> Echtzeit, höchstens 300 s (oder bis 25 s lang niemand mehr Schaden nimmt). Die Schlacht endet, wenn eine Armee gebrochen oder vernichtet ist; fällt ein Lager, verliert seine Armee ${LAGERFALL.mor} Moral, gekämpft wird weiter; sonst entscheidet die verbliebene Kampfkraft. Unentschieden gibt es nicht: Bei Gleichstand zählt der angerichtete Schaden, dann die Moral. Ohne eigene Einheiten ergibt sich das Lager.`,
+        `<b>Ablauf:</b> Echtzeit, höchstens 300 s (oder bis 25 s lang niemand mehr Schaden nimmt). Die Schlacht endet, wenn eine Armee gebrochen oder vernichtet ist; fällt ein Lager, verliert seine Armee ${LAGERFALL.mor} Moral, gekämpft wird weiter – die Lage ihrer Regimenter ist damit verraten, und die Gegner jagen die Überlebenden (außer Geschützen und Regimentern mit „Halten“); sonst entscheidet die verbliebene Kampfkraft. Unentschieden gibt es nicht: Bei Gleichstand zählt der angerichtete Schaden, dann die Moral. Ohne eigene Einheiten ergibt sich das Lager.`,
         `<b>Bewegung:</b> Regimenter laufen auf den nächsten Feind zu, den ihre Seite sieht; das feindliche Lager kennen sie erst, wenn jemand es gesehen hat (sonst rücken sie vor). Zu tiefes Wasser umgehen sie über Furten; im Wasser und auf Umwegen ziehen sie sich zur Marschkolonne zusammen. Auf dem Weg halten sie Abstand vom Ufer und von Hindernissen und planen den Umweg für die ganze Breite des Blocks. Kommt ein Regiment am Wasser oder an einem Hindernis nicht weiter, wird es schmal (Kolonne), nach 2 s darf sein Rand kurz nass werden, nach ${BEWX.backT} s weicht es ein paar Schritte zurück und sucht einen neuen Weg.`,
         `<b>Schlachtlinie:</b> Fußvolk der Linie (auch Schildwall und Speere) marschiert geradeaus in seiner Spur aus der Aufstellung und schwenkt erst ${LANE.near} Schritt vor dem Feind auf sein Ziel ein. Dann greift es den Gegner auf seiner Höhe an – Block auf Block. Wer vorn liegt, wartet; wer zurückliegt, holt auf. Flankenbefehle gehen vor. <b>Front halten:</b> Liegt das Ziel schräg vorn, schwenkt der Block nicht, sondern rückt ausgerichtet vor und zieht seitwärts nach; steht er, richtet er sich wieder zum Feind aus. Ragt ein Regiment über den Flügel des Gegners hinaus, umfasst es erst, wenn der äußere Gegner im Nahkampf gebunden ist. <b>Gemeinsamer Vormarsch:</b> Marschiert die Hälfte der Linie, gehen auch Regimenter mit Haltebefehl mit (nicht bei Fester Stellung und Schiefer Schlachtordnung). Die KI stellt immer als Schlachtreihe auf: Fußvolk vorn, Reiterei an den Flügeln, Schützen dahinter.`,
         `<b>Drehen:</b> Ein Regiment schwenkt um seine vordere Ecke; die äußere Ecke läuft dabei je nach <b>Disziplin</b> (1–10) mit 22 bis 80 % des Höchsttempos – undisziplinierte Blöcke schwenken sehr träge. Auf der Stelle dreht es noch langsamer. Eine Wende um 90° oder 180° geht schneller (1–2,5 s, je nach Disziplin): Bei 180° bleibt die Front, bei 90° wird die Flanke zur Front und das Regiment steht als schmale, tiefe Kolonne. Zurück in die Linie formt es im Stand um (etwa 2–6 s), sobald ein Feind näher als ${TURN.near} Schritt ist oder keine Kolonne mehr gebraucht wird. Eine 90°-Wende macht nur ein stehendes Regiment, im Marsch schwenkt es; nahe am Feind gibt es sie nur im Nahkampf. Gewendet wird erst, wenn die neue Richtung ${BEWX.drehHalt} s lang gefragt ist, und eine 90°-Wende nur bei einem Ziel weiter als ${BEWX.qZiel} Schritt; eine Kolonne aus einer Wende bleibt mindestens ${BEWX.qHalt} s stehen, bevor sie zurück in die Linie formt. Beim Wenden um 180° dreht sich der Block sichtbar über die ganze Zeit; bei einer 90°-Wende bleiben die Männer an ihrem Platz und drehen sich auf der Stelle. Formt ein Regiment um (mehr oder weniger Glieder, andere Formation), laufen die Männer in ihrem Marschtempo an die neue Stelle; der Wechsel zwischen Linie und Marschkolonne dauert darum so lange, wie die äußeren Männer laufen müssen (höchstens ${BEWX.umMax} s), und das Regiment ist so lange wehrlos wie bei einer Wende. <i>Horden</i> bilden keine Marschkolonne und brauchen keine Umformzeit – sie quetschen sich als Masse durch Engstellen und Furten. <i>Karrees</i> marschieren in jede Richtung, ohne sich zu drehen; sie drehen sich nur im Nahkampf, und dann in Vierteldrehungen zum Gegner, und lösen sich nur auf, um durch enges Gelände (Wasser, Hindernisse) zu kommen. Im Nahkampf schwenkt ein Regiment erst zu einem Gegner an Flanke oder Rücken um, wenn vorn eine knappe Sekunde lang niemand mehr steht, und frühestens ${BEWX.nahCd} s nach dem letzten Umschwenken; große Drehungen dauern länger (höchstens etwa 57° je Sekunde). Soll ein Regiment der Linie zurück in die Reihe, wartet es, bis die Linie herankommt (außer ein Feind ist nah); andere kurze Wege nach hinten (bis ${BEWX.rueckMax} Schritt, nicht zu einem Feind) gehen Regimenter rückwärts, mit Blick nach vorn, statt kehrtzumachen. Reiterei, Tiere und Flieger wenden und formen viermal so schnell um.`,
@@ -48751,6 +49713,124 @@ if (typeof TABSC !== 'undefined') {
   TABSC.gear = TS_CAMP;
 }
 
+/* Autobattler · Neutrale Heere im Bild (Florens, 3.12.2026, 19:05: „grafiken für die neutralen“).
+   · Anführer: jedes neutrale Heer hat einen Anführer (Name aus nem, 19-neutral.js) mit Pixel-Porträt; er führt das
+     stärkste Regiment (u.lead – auf dem Feld als Anführerfigur, 48-gfx-neutral.js).
+   · Wappen je Heer (Plakettenform, Farben und Zeichen aus 19-neutral-bild.js).
+   · Wappen und Porträt im Schild der Kartenwahl, in den Begegnungs-Ereignissen und in der Meldung zur Runde.
+   Muss nach 33-neutral.js und 40-chrpix.js laden. */
+
+/* neue Bausteine der Porträts (40-chrpix-art.js): Topfhelm, Moosschopf der Trolle, Knüppel */
+Object.assign(CPX_ART, {
+  helmGreat: { sym: 1, y: 3, L: [
+    '.......ooooooooo',
+    '......oMMMMMMMMM',
+    '......oMMMMMMMMM',
+    '.....oMMMMMMMMMA',
+    '.....oMMMMMMMMMA',
+    '.....oMMMMMMMMMA',
+    '.....oMooooooooo',
+    '.....oMMMMMMMMMA',
+    '.....oMMMMMMMoMA',
+    '.....oMMMMMMMMMA',
+    '.....omMMMMMoMMA',
+    '.....ommMMMMMMMA',
+    '.....onmmmmmmmmm',
+    '......oooooooooo'
+  ] },
+  trollHair: { sym: 1, y: 2, L: [
+    '.............ooo',
+    '...........ooHHH',
+    '..........oHHhHH',
+    '..........ohHHhH',
+    '...........ohoho'
+  ] },
+  club: { x: 21, y: 4, L: ['.oooo..', 'oWWWWo.', 'oWWMWWo', 'oWWWWWo', 'oMWWWMo', '.oWWWo.', '..oWWo.', ...Array(20).fill('..oWo..')] }
+});
+
+/* Anführer: Schlüssel 'nl:<Heer>:<Nummer>' → Name; Porträt über cpxPaint wie bei Charakteren */
+const NLEAD = {};
+for (const f in NEUF) (VOLK[f].nem || []).forEach((n, i) => (NLEAD[`nl:${f}:${i}`] = { f, n }));
+for (const k in NLEAD) if (NBILD.own[NLEAD[k].n]) CPX_OWN[k] = NBILD.own[NLEAD[k].n];
+{
+  /* cpxPaint liest CHR[c]: für Anführer kurz einen Eintrag anlegen (Feldherr des Heeres) */
+  const cpxPaint0 = cpxPaint;
+  cpxPaint = function (c) {
+    const L = NLEAD[c];
+    if (!L || CHR[c]) return cpxPaint0(c);
+    CHR[c] = { n: L.n, fac: L.f, gen: 1, ic: 'ic-GE' };
+    try {
+      return cpxPaint0(c);
+    } finally {
+      delete CHR[c];
+    }
+  };
+}
+/* Anführer des Heeres f in dieser Runde: fest je Runde, damit Ereignis und Schlacht denselben zeigen */
+const neuLeadK = f => {
+  const n = (VOLK[f].nem || []).length || 1;
+  return `nl:${f}:${(typeof S !== 'undefined' && S ? S.round || 0 : 0) % n}`;
+};
+const neuLeadN = k => (NLEAD[k] ? NLEAD[k].n : '');
+/* Porträt als <img> (ohne DOM leer) */
+const neuPor = (k, cls = 'neupor') => {
+  const u = typeof cpxURL === 'function' ? cpxURL(k) : null;
+  return u ? `<img class="${cls}" src="${u}" alt="">` : '';
+};
+/* Wappen des Heeres f als SVG (Plakettenform, Feld, Zeichen) */
+function neuWap(f, px = 40) {
+  const W = NBILD.wap[f] || { f: '#333', s: '#ddd', r: '#888' },
+    shp = FSH[f] || 'M24 3L44 24 24 45 4 24Z';
+  return (
+    `<svg class="neuwap" viewBox="0 0 48 48" width="${px}" height="${px}"><path d="${shp}" fill="${W.f}" stroke="${W.r}" stroke-width="2.6" stroke-linejoin="round"/>` +
+    `<g transform="translate(12 12)" style="color:${W.s}">${NBILD.campSym[f] || ''}</g></svg>`
+  );
+}
+/* Bild-Kopf einer Begegnung: Wappen, Porträt, Name des Anführers */
+const neuHead = (f, k, txt) =>
+  `<span class="neuhead">${neuWap(f, 34)}${neuPor(k)}<span class="neutx"><b>${neuLeadN(k)}</b>${txt ? ` · ${txt}` : ''}</span></span>`;
+
+/* Anführer beim Aufstellen eines neutralen Heeres festlegen: führt das stärkste Regiment */
+{
+  const neuArmy0 = neuArmy;
+  neuArmy = function (f, ref) {
+    const A = neuArmy0(f, ref),
+      best = A.units.slice().sort((a, b) => b.s - a.s || (U[b.t].val || 0) - (U[a.t].val || 0))[0];
+    if (best) best.lead = 1;
+    A.lk = neuLeadK(f);
+    A.lead = neuLeadN(A.lk);
+    return A;
+  };
+}
+/* Meldung zur Runde mit Anführer (33-neutral.js schreibt sie im Haken 'round'; danach ergänzen) */
+hookOn('round', () => {
+  if (!S || !S.opp || !S.opp.neu || !S.opp.lead || S.neuLeadR === S.round) return;
+  S.neuLeadR = S.round;
+  const t = ` Angeführt von <b>${S.opp.lead}</b>.`;
+  if ((S.msg || '').includes(S.opp.n)) S.msg += t;
+});
+/* Kartenwahl: Wappen und Porträt vor dem Schild des neutralen Feldes */
+{
+  const i0 = ROUTETAGS.findIndex(fn => /halten dieses Feld/.test(String(fn)));
+  if (i0 >= 0) {
+    const tag0 = ROUTETAGS[i0];
+    ROUTETAGS[i0] = i => {
+      const h = tag0(i);
+      if (!h || !S.rneu) return h;
+      const f = S.rneu.f,
+        k = `nl:${f}:${((S.round || 0) + 1) % ((VOLK[f].nem || []).length || 1)}`;
+      return `<span class="neurt">${neuHead(f, k, NEUF[f].n)}${h}</span>`;
+    };
+  }
+}
+/* Begegnungen: Kopf mit Wappen und Porträt über dem Ereignistext */
+for (const [e, f] of [['neuUeberfall', 'nb'], ['neuZoll', 'nk'], ['neuBestie', 'nm'], ['neuRenegat', 'nr']]) {
+  const T = EVT[e];
+  if (!T) continue;
+  const t0 = T.t;
+  T.t = E => neuHead(f, neuLeadK(f), NEUF[f].n) + t0(E);
+}
+
 /* Autobattler · Das Lager wächst mit dem Heer (Florens, 2.12.: „Die Grafik des eigenen Lagers wächst mit der Armee,
    dem Ruhm und den Regimentern“; Skizze claude/rekruten-belohnungen.md).
    Lagerstufe aus Regimentern, Veteranen, ruhmreichen Regimentern und gefallenen Erzfeinden (lgPts, LGST):
@@ -49578,6 +50658,78 @@ const SETUPA = {
 };
 regAct(SETUPA);
 
+/* Autobattler · Grafik-Schalter „Scharf · Flüssig“ (Florens, 3.12.: „Einheiten wesentlich weniger hochauflösend“ –
+   der Leistungswächter hatte nach einem Ruckeln die Auflösung bis zum Neuladen halbiert; gewählt: Schalter).
+     Scharf (Standard): volle Auflösung des Bildschirms (höchstens doppelt), immer. Ruckelt es, spart der
+                        Leistungswächter nur noch bei Spuren und Funken (39-gfx-perf.js).
+     Flüssig:           einfache Auflösung von Anfang an – auf hochauflösenden Bildschirmen weicher, dafür ruhiger.
+   Gilt für dieses Gerät (localStorage), auch im Mehrspieler; umschaltbar in den Spieloptionen und im Menü (Übersicht).
+   Neue Stufe: Eintrag in GRAF.lv. */
+const GRAF = {
+  k: 'kampagne.grafik',
+  lv: {
+    scharf: { n: 'Scharf', d: 'Volle Bildschärfe. Ruckelt eine Schlacht, spart das Spiel nur bei Spuren und Funken.', res: () => Math.min(2, (typeof devicePixelRatio !== 'undefined' && devicePixelRatio) || 1) },
+    fluessig: { n: 'Flüssig', d: 'Halbe Bildschärfe auf hochauflösenden Bildschirmen – läuft auf schwachen Geräten ruhiger.', res: () => 1 }
+  }
+};
+function grafMode() {
+  try {
+    const v = localStorage.getItem(GRAF.k);
+    return GRAF.lv[v] ? v : 'scharf';
+  } catch (e) {
+    return 'scharf';
+  }
+}
+function grafSet(v) {
+  if (!GRAF.lv[v]) return;
+  try {
+    localStorage.setItem(GRAF.k, v);
+  } catch (e) {
+    /* ohne Speicher gilt die Wahl bis zum Neuladen nicht weiter – die Bühne wird trotzdem sofort umgestellt */
+  }
+  GRAF.cur = v;
+  grafApply();
+}
+const grafNow = () => GRAF.cur || grafMode();
+/* Auflösung der PixiJS-Bühne an die Wahl anpassen; Knopf im Menü beschriften */
+function grafApply() {
+  const b = typeof document !== 'undefined' && document.getElementById('grafB');
+  if (b) b.textContent = '🖼 Grafik: ' + GRAF.lv[grafNow()].n;
+  if (typeof GFX === 'undefined' || !GFX.app || !GFX.app.renderer) return;
+  const r = GFX.app.renderer,
+    want = GRAF.lv[grafNow()].res();
+  if (r.resolution !== want) {
+    r.resolution = want;
+    GFX.app.resize();
+  }
+}
+/* Zeile für die Spieloptionen (47-setup.js) */
+const grafRow = () =>
+  `<div class="cfgr"><span class="lbl">Grafik</span>${Object.keys(GRAF.lv)
+    .map(k => `<button class="fch${k === grafNow() ? ' on' : ''}" data-a="grafV" data-v="${k}">${GRAF.lv[k].n}</button>`)
+    .join('')}</div><p class="note">${GRAF.lv[grafNow()].d}</p>`;
+if (typeof setupPage === 'function') {
+  const _sp = setupPage;
+  setupPage = function () {
+    const h = _sp.apply(this, arguments);
+    return h.replace('<div class="suseats">', grafRow() + '<div class="suseats">');
+  };
+}
+regAct({
+  /* Spieloptionen: Stufe wählen */
+  grafV: v => {
+    grafSet(v);
+    if (typeof startRender === 'function') startRender();
+  },
+  /* Menü: umschalten */
+  grafik: () => {
+    const ks = Object.keys(GRAF.lv);
+    grafSet(ks[(ks.indexOf(grafNow()) + 1) % ks.length]);
+  }
+});
+hookOn('gfxReady', grafApply);
+if (typeof document !== 'undefined') grafApply();
+
 /* Autobattler · Gemalte Figuren für die Grafik-Engine (PixiJS): Fußvolk, Schwere, Reiter, Tiere, Flieger, Riesen, Geschütze.
    Draufsicht, Blick nach oben (−y). Jede Kombination aus Körper | Waffe | Volk | Seite | Art wird einmal als Streifen
    mit GF_N Bildern gemalt (Canvas 2D) und als Textur mit Einzelbildern geteilt:
@@ -50112,6 +51264,9 @@ function gfPaint(g, s, fr) {
      Figur ihrer seltenen Einheit */
   s = rkSecret(s);
   RMK.hit = 0;
+  /* Anführer eines neutralen Heeres: größer, Umhang und Standarte (48-gfx-neutral.js) */
+  NGF.hit = 0;
+  if (s.lead && s.b !== 'giant') g.scale(NGF.lead.sc, NGF.lead.sc);
   const RF0 = RFIG[s.u] || RFIG[(U[s.u] || {}).gift];
   if (RF0 && RF0(g, r, s, f)) s = { ...s, done: 1 };
   const VX = typeof VOLK !== 'undefined' && VOLK[s.fc] && VOLK[s.fc].gfx;
@@ -50174,6 +51329,7 @@ function gfPaint(g, s, fr) {
   }
   /* Zeichen der Gabe, wenn keine Mannsfigur es schon auf den Rücken gemalt hat (Wesen, Geschütze) */
   if (s.mark && !RMK.hit) rkMark(g, r, s, 0.2, 1.3);
+  if (s.lead && !NGF.hit) gfLeadLate(g, r, s);
   g.restore();
   gfLight(g, r);
   if (dead) {
@@ -50194,17 +51350,18 @@ function gfMount(t, u, fc, sym) {
   return 'horse';
 }
 /* Bilder einer Kombination (einmal gemalt, geteilt). Liefert Array von GF_N Texturen. */
-function gfFrames(t, side) {
+/* v: Abart der Figur – 'L' = Anführer eines neutralen Heeres (48-gfx-neutral.js) */
+function gfFrames(t, side, v) {
   const u = U[t] || {},
     b = bodyOf(t),
     w = b === 'cannon' || b === 'cata' || b === 'balli' ? '' : gfWpn(t),
     fc = u.cre ? '' : u.fac || '',
     sym = String(u.sym || u.icon || ''),
     mount = b === 'cav' ? gfMount(t, u, fc, sym) : b === 'fly' && /pegasus/i.test(u.n || '') ? 'pegasus' : b === 'fly' && /greif/i.test(u.n || '') ? 'griffin' : '',
-    key = [b, w, fc, side, b === 'beast' || b === 'cata' || b === 'giant' || u.rare || (typeof VOLK !== 'undefined' && VOLK[fc]) ? t : '', mount, gfLookKey(t)].join('|');
+    key = [b, w, fc, side, b === 'beast' || b === 'cata' || b === 'giant' || u.rare || (typeof VOLK !== 'undefined' && VOLK[fc]) ? t : '', mount, gfLookKey(t), v || ''].join('|');
   let F = GF.tex.get(key);
   if (F) return F;
-  const s = { b, w, fc, side, sym, u: t, mount, heavy: b === 'hvy' || (b === 'cav' && (u.arm || 0) >= 2) },
+  const s = { b, w, fc, side, sym, u: t, mount, heavy: b === 'hvy' || (b === 'cav' && (u.arm || 0) >= 2), lead: v === 'L' ? 1 : 0 },
     c = document.createElement('canvas');
   c.width = GF_PX * GF_N;
   c.height = GF_PX;
@@ -50614,6 +51771,8 @@ const gfLookKey = t => 't' + Math.min(3, (U[t] && U[t].tier) || 1);
 const gfLookSc = s => (s.noLook ? 1 : (LOOK.tier[gfTier(s)] || {}).sc || 1);
 /* Umhang der Stufe 3: lang, Seitenfarbe, Goldsaum */
 function gfLookBack(g, r, s, P, S) {
+  /* Anführer neutraler Heere (48-gfx-neutral.js) */
+  if (s.lead) return (NGF.hit = 1), gfLeadBack(g, r, s);
   const T = LOOK.tier[gfTier(s)];
   if (!T || !T.cloak || s.noLook) return;
   gfPoly(g, [[-0.7 * r, 0], [0.7 * r, 0], [0.6 * r, 0.95 * r], [0, 1.12 * r], [-0.6 * r, 0.95 * r]], S.dk);
@@ -50627,6 +51786,7 @@ function gfLookBack(g, r, s, P, S) {
 }
 /* Helmbusch: von der Stirn nach hinten; Stufe 3 golden mit Stirnreif */
 function gfLookHead(g, r, s, P, S) {
+  if (s.lead) return gfLeadHead(g, r, s);
   const T = LOOK.tier[gfTier(s)];
   if (!T || s.noLook) return;
   const col = T.gold || S.tr,
@@ -51619,6 +52779,180 @@ const rkSecret = s => {
   return R.k !== 'ne' && V.src && U[V.src[0]] ? { ...s, u: V.src[0], mark: V.gift } : { ...s, mark: V.gift };
 };
 
+/* Autobattler · Figuren der neutralen Heere auf dem Feld (Florens, 3.12.2026, 19:05: „grafiken für die neutralen“ –
+   Figuren besser, Anführerfigur je Heer). Draufsicht, Blick nach −y, r = halber Körper eines Mannes.
+   · Tiere mit eigener Gestalt: Wolf (Rudel, grau), Höhlenbär (Buckel, Pranken), Säbelzahnkatze (gefleckt, lange Fänge),
+     Troll (gebeugt, Keule, Moos), Hügelriese (Fellumhang, Baumstamm).
+   · Reiter erkennbar: Raubritter mit schwarz-gold gevierter Schabracke und Wimpel-Lanze, Knappen mit Wimpel,
+     Bandenreiter auf zottigem Klepper mit Kapuzenumhang.
+   · Anführer: das Regiment des Anführers (u.lead, 42-neutral-bild.js) zeigt vorn eine eigene, größere Figur
+     (gfFrames(t, side, 'L')): Umhang in der Farbe des Heeres, Standarte mit dem Wappen; Tiere als Leittier (größer, Narben).
+   Eintrag je Einheit in RFIG (48-gfx-rare.js). Ohne DOM-Zugriff beim Laden. */
+const NGF = {
+  wolf: { col: '#6e6a62', back: '#4a4640', belly: '#a8a296' },
+  bear: { col: '#5a4030', back: '#3e2c20', snout: '#8a6a50' },
+  cat: { col: '#c89048', spot: '#6a4420', belly: '#e8d0a0' },
+  /* Anführer: Größe, Umhangfarbe und Standarte je Heer */
+  lead: { sc: 1.22, nb: '#2e3a22', nr: '#5a2a26', nk: '#1e1a18', nm: '#3a3028' }
+};
+const ngStep = fr => (fr === 1 ? 1 : fr === 2 ? -1 : 0);
+/* Vierbeiner von oben: Beine, Schwanz, Leib, Kopf – Maße in r */
+function ngBeast(g, r, fr, o) {
+  const w = ngStep(fr),
+    bl = o.bl * r,
+    bw = o.bw * r,
+    dk = o.back;
+  /* Schwanz */
+  g.strokeStyle = o.tailC || dk;
+  g.lineCap = 'round';
+  g.lineWidth = o.tw * r;
+  g.beginPath();
+  g.moveTo(0, bl * 0.8);
+  g.quadraticCurveTo(-w * 0.4 * r, bl + o.tl * r * 0.6, w * 0.25 * r, bl + o.tl * r);
+  g.stroke();
+  if (o.tuft) gfEll(g, w * 0.25 * r, bl + o.tl * r, o.tw * 0.9 * r, o.tw * 1.2 * r, o.tuft, 0, 1);
+  /* Beine */
+  for (const [x, y, k] of [[-1, -0.55, 1], [1, -0.55, -1], [-1, 0.55, -1], [1, 0.55, 1]])
+    gfEll(g, x * bw * 0.92, y * bl + k * w * 0.22 * r, o.lw * r, o.ll * r, dk, 0, 1);
+  /* Leib, Rücken, Kopf */
+  gfEll(g, 0, 0, bw, bl, o.col);
+  gfEll(g, 0, -bl * 0.1, bw * 0.55, bl * 0.8, dk, 0, 0);
+  if (o.hump) gfEll(g, 0, -bl * 0.55, bw * 0.85, bl * 0.35, dk, 0, 0);
+  if (o.spots) for (const [x, y] of o.spots) gfEll(g, x * bw, y * bl, 0.1 * r, 0.08 * r, o.spot, 0, 0);
+  const hy = -bl - o.hl * r * 0.55;
+  gfEll(g, 0, hy, o.hw * r, o.hl * r, o.col);
+  gfEll(g, 0, hy - o.hl * r * 0.75, o.sw * r, o.sl * r, o.snout || o.col, 0, 1);
+  gfEll(g, 0, hy - o.hl * r * 0.75 - o.sl * r * 0.8, 0.07 * r, 0.06 * r, '#111', 0, 0);
+  for (const k of [-1, 1]) {
+    gfPoly(g, [[k * o.hw * 0.5 * r, hy + o.hl * 0.3 * r], [k * o.hw * (o.earX || 1.05) * r, hy + o.hl * (o.earY || 0.9) * r], [k * o.hw * 0.95 * r, hy + o.hl * 0.1 * r]], dk, 1);
+    gfEll(g, k * o.hw * 0.45 * r, hy - o.hl * 0.25 * r, 0.06 * r, 0.06 * r, o.eye || '#d8b030', 0, 0);
+  }
+  if (o.fangs)
+    for (const k of [-1, 1]) gfPoly(g, [[k * 0.08 * r, hy - o.hl * r * 1.05], [k * 0.15 * r, hy - o.hl * r * 1.05], [k * 0.1 * r, hy - o.hl * r * 1.05 - o.fangs * r]], '#f4ecd8', 1);
+}
+const NGB = {
+  /* Wolf: schlank, grau, buschiger Schwanz, spitze Ohren */
+  wolf: { bl: 0.72, bw: 0.34, col: NGF.wolf.col, back: NGF.wolf.back, tl: 0.7, tw: 0.2, tailC: NGF.wolf.back, lw: 0.1, ll: 0.2, hw: 0.24, hl: 0.26, sw: 0.12, sl: 0.18, earX: 0.95, earY: 1.25, snout: NGF.wolf.belly },
+  /* Höhlenbär: massig, Buckel, kurze Schnauze, runde Ohren */
+  bear: { bl: 1.0, bw: 0.72, col: NGF.bear.col, back: NGF.bear.back, tl: 0.15, tw: 0.15, lw: 0.2, ll: 0.3, hw: 0.4, hl: 0.36, sw: 0.2, sl: 0.18, earX: 1.15, earY: 0.6, hump: 1, snout: NGF.bear.snout },
+  /* Säbelzahnkatze: geflecktes Fell, kurzer Schwanz, lange Fänge */
+  cat: { bl: 0.86, bw: 0.44, col: NGF.cat.col, back: '#a8702e', tl: 0.45, tw: 0.13, lw: 0.13, ll: 0.24, hw: 0.32, hl: 0.3, sw: 0.18, sl: 0.13, earX: 1.0, earY: 0.85, fangs: 0.34, spot: NGF.cat.spot, snout: NGF.cat.belly, spots: [[-0.5, -0.3], [0.45, -0.15], [-0.3, 0.3], [0.5, 0.45], [0, 0.6], [-0.55, 0.65], [0.1, -0.55]] }
+};
+/* Rudel: drei Wölfe versetzt, Leittier vorn */
+RF('nWR', (g, r, s, fr) => {
+  for (const [x, y, k] of [[-0.75, 0.55, 0.78], [0.75, 0.45, 0.78], [0, -0.35, 0.9]]) {
+    g.save();
+    g.translate(x * r, y * r);
+    g.scale(k, k);
+    ngBeast(g, r, (fr + (x > 0 ? 1 : 0)) % 3 === 0 ? 0 : fr, NGB.wolf);
+    g.restore();
+  }
+  return true;
+});
+RF('nHB', (g, r, s, fr) => {
+  g.save();
+  g.scale(0.95, 0.95);
+  ngBeast(g, r, fr, NGB.bear);
+  /* Pranken mit Krallen vorn */
+  for (const k of [-1, 1]) for (const d of [-1, 0, 1]) gfStick(g, k * 0.7 * r + d * 0.06 * r, -0.72 * r, k * 0.7 * r + d * 0.08 * r, -0.86 * r, r * 0.04, '#e8dcc0');
+  g.restore();
+  return true;
+});
+RF('nSZ', (g, r, s, fr) => {
+  ngBeast(g, r, fr, NGB.cat);
+  return true;
+});
+/* Keule in der rechten Hand: Knauf oben, Holz mit Astknoten */
+function ngClub(g, r, fr, len = 1.5) {
+  const sw = fr === 4 || fr === 5 ? -0.5 : 0.35;
+  g.save();
+  g.translate(0.52 * r, -0.15 * r);
+  g.rotate(sw);
+  gfPoly(g, [[-0.07 * r, 0.3 * r], [0.07 * r, 0.3 * r], [0.17 * r, -len * r], [-0.17 * r, -len * r]], '#5a3e24');
+  gfEll(g, 0, -len * r, 0.24 * r, 0.3 * r, '#6a4a2c', 0, 1.2);
+  for (const [x, y] of [[-0.14, -0.6], [0.13, -0.95], [-0.1, -1.25]]) gfEll(g, x * r, y * r, 0.07 * r, 0.06 * r, '#3a2614', 0, 0.8);
+  g.restore();
+  gfEll(g, 0.52 * r, -0.15 * r, 0.16 * r, 0.16 * r, '#6a7a4a', 0, 1);
+}
+/* Troll: gebeugt, Moosbuckel, grün, große Keule (Kopf aus NGFX.nm in 19-neutral.js) */
+RF('nTR', (g, r, s, fr) => {
+  g.save();
+  g.scale(1.28, 1.28);
+  gfEll(g, 0, 0.32 * r, 0.7 * r, 0.48 * r, '#5a6a3e');
+  for (const [x, y] of [[-0.32, 0.32], [0.28, 0.45], [0, 0.2], [-0.05, 0.6]]) gfEll(g, x * r, y * r, 0.15 * r, 0.1 * r, '#3e5a26', 0.4, 0);
+  gfMan(g, r, { ...s, b: 'man', fc: 'nm', w: '', heavy: false, done: 0, noLook: 1 }, fr);
+  ngClub(g, r, fr, 1.35);
+  g.restore();
+  return true;
+});
+/* Hügelriese: Fellumhang, Baumstamm als Keule */
+RF('nRI', (g, r, s, fr) => {
+  g.save();
+  g.scale(1.34, 1.34);
+  RKIT.cloak(g, r, '#6a5034', '#3a2a1a', 0.95, 0.78);
+  gfMan(g, r, { ...s, b: 'man', fc: 'ba', w: '', heavy: false, done: 0, noLook: 1 }, fr);
+  ngClub(g, r, fr, 1.6);
+  g.restore();
+  return true;
+});
+/* Raubritter: Rappe mit schwarz-gold gevierter Schabracke, Lanze mit Wimpel */
+RF('nRR', (g, r, s, fr) =>
+  RKIT.mounted(g, r, s, fr, 'horse', {
+    hc: '#2a2420',
+    onMount: (g, r) => {
+      gfEll(g, 0, 0.25 * r, 0.7 * r, 1.05 * r, '#1e1a18', 0, 1.2);
+      gfPoly(g, [[0, -0.75 * r], [0.66 * r, -0.2 * r], [0.66 * r, 0.25 * r], [0, 0.25 * r]], '#c9a23a', 0);
+      gfPoly(g, [[0, 0.25 * r], [-0.66 * r, 0.25 * r], [-0.6 * r, 0.9 * r], [0, 1.25 * r]], '#c9a23a', 0);
+    },
+    man: { w: 'lance' },
+    post: (g, r) => gfPoly(g, [[0.32 * r, -1.95 * r], [0.85 * r, -1.8 * r], [0.32 * r, -1.62 * r]], '#c9a23a', 1)
+  })
+);
+/* Knappen: leichtes Pferd, Wimpel am Speer */
+RF('nKN', (g, r, s, fr) =>
+  RKIT.mounted(g, r, s, fr, 'horse', {
+    hc: '#7a5a3a',
+    man: { w: 'spear', heavy: false },
+    post: (g, r) => gfPoly(g, [[0.32 * r, -1.5 * r], [0.75 * r, -1.38 * r], [0.32 * r, -1.25 * r]], '#1e1a18', 1)
+  })
+);
+/* Bandenreiter: zottiger Klepper, Kapuzenumhang */
+RF('nBR', (g, r, s, fr) =>
+  RKIT.mounted(g, r, s, fr, 'horse', {
+    hc: '#7a6448',
+    onMount: (g, r) => {
+      for (let i = 0; i < 4; i++) gfEll(g, (i % 2 ? 0.1 : -0.1) * r, (-1.05 + i * 0.22) * r, 0.1 * r, 0.16 * r, '#3a2e22', 0, 0.6);
+    },
+    pre: (g, r) => RKIT.cloak(g, r, '#3c4a2c', '#8a2a22', 1.2, 0.72),
+    man: { heavy: false }
+  })
+);
+
+/* ── Anführerfigur (gfFrames(t, side, 'L')) ── */
+/* Umhang hinter dem Rumpf (gfLookBack) */
+function gfLeadBack(g, r, s) {
+  const c = NGF.lead[s.fc] || '#3a3030',
+    W = NBILD.wap[s.fc] || { s: '#ddd' };
+  RKIT.cloak(g, r, c, W.s, 1.2, 0.78);
+}
+/* Standarte mit dem Zeichen des Heeres über der Schulter (gfLookHead) */
+function gfLeadHead(g, r, s) {
+  const W = NBILD.wap[s.fc] || { f: '#333', s: '#ddd' };
+  RKIT.banner(g, r, -0.55, 0.3, W.f, W.s, (x, y) => gfEll(g, x, y, 0.2 * r, 0.2 * r, W.s, 0, 0.8), 1.9);
+}
+/* Leittier und Riesen: Narben über dem Rücken (nach dem Malen, ohne Mannsfigur) */
+function gfLeadLate(g, r, s) {
+  g.strokeStyle = '#e8d8c0';
+  g.lineWidth = r * 0.06;
+  g.lineCap = 'round';
+  for (const d of [-0.12, 0, 0.12]) {
+    g.beginPath();
+    g.moveTo(-0.25 * r + d * r, -0.2 * r);
+    g.lineTo(0.15 * r + d * r, 0.25 * r);
+    g.stroke();
+  }
+}
+
 /* Autobattler · Einzelmodelle auf der Grafik-Engine (PixiJS).
    Ersetzt die DOM-Modelle aus swarmModels(): gleiche Plätze im Block (fmSlot), gemalte Figuren aus 48-gfx-figures
    (je Volk, Körper, Waffe, Seite; Schatten eingemalt). Ein Sprite je Modell, Bildwechsel statt Zusatzteilen.
@@ -51715,7 +53049,7 @@ function gfxModels(o, deg, ms, seen) {
     now = performance.now();
   /* Wende: Figuren drehen auf der Stelle statt durch den Block zu laufen (48-gfx-wende.js) */
   const GP = guPerm(o, n, a, j => {
-    const [cx, cy] = fmSlot(o.fm, j, n, f, rk),
+    const [cx, cy] = guSlot(o.fm, j, n, f, rk),
       lx = cx * cw - o.w / 2,
       ly = cy * chh - o.d / 2;
     return [lx * ca - ly * sa, lx * sa + ly * ca];
@@ -51724,15 +53058,17 @@ function gfxModels(o, deg, ms, seen) {
   GU.rn.set(o.k, n);
   GU.regs.add(o.k);
   for (let i = 0; i < n; i++) {
-    const key = o.k + '|' + i;
+    const key = guKey(o, GP.ids, i);
     let m = GU.M.get(key);
     if (!m) m = guNew(key);
     seen.add(key);
-    if (m.F !== F) {
-      m.F = F;
+    /* vorderste Figur des Regiments mit dem Anführer eines neutralen Heeres (42-neutral-bild.js) */
+    const FF = i === 0 && o.nld ? gfFrames(o.t, side, 'L') : F;
+    if (m.F !== FF) {
+      m.F = FF;
       m.fi = -1;
     }
-    const [cx, cy] = fmSlot(o.fm, GP.P ? GP.P[i] : i, n, f, rk),
+    const [cx, cy] = guSlot(o.fm, GP.P ? GP.P[i] : i, n, f, rk),
       jit = o.fm === 'skirm' ? (big ? 1.2 : 2.2) : o.fm === 'horde' ? 1.4 : 1,
       lx = (cx + m.jx * jit) * cw - o.w / 2,
       ly = (cy + m.jy * jit) * chh - o.d / 2,
@@ -51782,7 +53118,9 @@ function gfxSweep(seen) {
       m.gone = now;
       const j = k.lastIndexOf('|'),
         rk = k.slice(0, j);
-      if (GU.regs.has(rk) && +k.slice(j + 1) >= GU.rn.get(rk)) {
+      /* gefallen: das Regiment ist in diesem Bild zu sehen, die Figur aber nicht mehr dabei (seit 48-gfx-wende.js fallen
+         die Figuren der hintersten Plätze; ihre Nummern müssen nicht die höchsten sein) */
+      if (GU.regs.has(rk) && (GWX.on || +k.slice(j + 1) >= GU.rn.get(rk))) {
         guCorpse(m);
         m.gone = now - 1e4; /* sofort weg, die Leiche liegt schon */
         gfxFallen(m.x, m.y, m.sz, m.side, true);
@@ -51936,42 +53274,98 @@ hookOn('paint', (cv, R, part) => part || guClearDead());
 const GWX = { on: 1, dA: 0.6, nMax: 160, du: 900, lauf: 1, vF: 1.1, vFrei: 2, rfN: 13 };
 const GW_ST = new Map();
 /* o: Regiment im Kampfbild, n: Zahl der Figuren, a: Blickwinkel (Bühne), off(j): Lage von Platz j relativ zur
-   Blockmitte. Ergebnis: { P: Platz je Figur oder null (= Figur i auf Platz i), turn: frisch gedreht } */
+   Blockmitte. Ergebnis: { P: Platz je Stelle oder null (= Stelle i auf Platz i), ids: Figur je Stelle oder null
+   (= Figur i), turn: frisch gedreht, walk: Figuren laufen im Marschtempo, mv: Weg des Blocks in diesem Bild }
+   Verluste (Florens, 3.12., 18:44: „bei Einheitenverlust sollten diese aus der letzten Reihe fallen“): Es fallen die
+   Figuren auf den hintersten Plätzen (höchste Platznummer: letztes Glied, im Karree der innere Ring, im Keil die
+   letzte Reihe). Die übrigen behalten ihren Platz – auch nach einer Wende –, niemand rückt quer durch den Block. */
 function guPerm(o, n, a, off) {
   const st = GW_ST.get(o.k),
-    res = { P: null, turn: false };
+    res = { P: null, ids: null, turn: false, walk: false, mv: 0 };
   const sh = guShape(o);
   if (!GWX.on || !st) {
-    GW_ST.set(o.k, { a, x: o.x, y: o.y, n, P: null, sh, rf: 0 });
-    if (GW_ST.size > 3000) GW_ST.clear();
+    GW_ST.set(o.k, { a, x: o.x, y: o.y, n, P: null, ids: null, nx: n, sh, rf: 0 });
+    /* zu viele Regimenter gemerkt: das am längsten nicht gesehene vergessen (nicht alle – sonst stimmen die Nummern
+       der Figuren nicht mehr, und gfxSweep hielte Lebende für gefallen) */
+    if (GW_ST.size > 3000) GW_ST.delete(GW_ST.keys().next().value);
     return res;
   }
+  let P = st.P,
+    ids = st.ids,
+    nx = st.nx || st.n;
+  /* Verluste: es fallen die hintersten Figuren (im Glied zuerst die äußeren); die übrigen bekommen den nächstgelegenen
+     Platz im kleineren Block – meist genau ihren alten. Karree: die Plätze mit der höchsten Nummer (innerer Ring).
+     Zugänge kommen hinten dazu. */
+  let lost = false;
+  if (n < st.n) {
+    const R = o.fm !== 'square' && n <= GWX.nMax ? guRear(o, st, ids) : null;
+    let keep;
+    if (R) {
+      const die = new Set(R.slice(0, st.n - n));
+      keep = [];
+      for (let i = 0; i < st.n; i++) if (!die.has(i)) keep.push(i);
+      lost = true;
+    } else {
+      keep = [];
+      for (let i = 0; i < st.n; i++) if ((P ? P[i] : i) < n) keep.push(i);
+      P = P ? keep.map(i => P[i]) : null;
+    }
+    ids = keep.map(i => (ids ? ids[i] : i));
+  } else if (n > st.n) {
+    ids = ids || Array.from({ length: st.n }, (_, i) => i);
+    if (P) P = P.slice();
+    for (let i = st.n; i < n; i++) {
+      ids.push(nx++);
+      if (P) P.push(i);
+    }
+  }
+  if (ids && ids.every((v, i) => v === i)) ids = null;
   let dA = a - st.a;
   dA = Math.abs(dA - 2 * Math.PI * Math.round(dA / (2 * Math.PI)));
-  let P = st.P;
   if (n > GWX.nMax) P = null;
   else if (dA > GWX.dA) {
-    P = guMatch(o, n, st, off);
+    P = guMatch(o, n, st, off, ids);
     res.turn = true;
-  } else if (P && st.n !== n) P = guMatch(o, n, st, off);
+  } else if (lost) P = guMatch(o, n, st, off, ids);
+  if (P && P.every((v, i) => v === i)) P = null;
   res.P = P;
+  res.ids = ids;
   /* Umformen (Breite, Tiefe, Glieder, Formation) oder Wende: die nächsten rfN Bilder laufen die Figuren in ihrem Tempo */
   const rf = sh !== st.sh || res.turn ? GWX.rfN : Math.max(0, (st.rf || 0) - 1);
   res.walk = rf > 0;
   /* Weg des Blocks in diesem Bild: läuft er schneller als sein Grundtempo (Sturm, Zusatztempo), folgen die Figuren */
   res.mv = Math.hypot(o.x - st.x, o.y - st.y);
-  GW_ST.set(o.k, { a, x: o.x, y: o.y, n, P, sh, rf });
+  GW_ST.delete(o.k); /* ans Ende: zuletzt gesehen */
+  GW_ST.set(o.k, { a, x: o.x, y: o.y, n, P, ids, nx: Math.max(nx, n), sh, rf });
   return res;
 }
+/* Stellen nach „hinten zuerst“: Tiefe im Block (gegen die Blickrichtung), bei gleicher Tiefe die äußeren zuerst.
+   null, wenn eine Figur nicht gezeichnet ist (dann zählen die Platznummern) */
+function guRear(o, st, ids) {
+  const ca = Math.cos(st.a),
+    sa = Math.sin(st.a),
+    L = [];
+  for (let i = 0; i < st.n; i++) {
+    const m = GU.M.get(guKey(o, ids, i));
+    if (!m || m.gone) return null;
+    const x = m.tx - st.x,
+      y = m.ty - st.y;
+    L.push({ i, d: -x * sa + y * ca, s: Math.abs(x * ca + y * sa) });
+  }
+  L.sort((p, q) => (Math.abs(q.d - p.d) > 0.05 ? q.d - p.d : q.s - p.s || q.i - p.i));
+  return L.map(e => e.i);
+}
+/* Schlüssel der Figur an Stelle i */
+const guKey = (o, ids, i) => o.k + '|' + (ids ? ids[i] : i);
 /* gierige Zuordnung: Figur für Figur der nächste freie Platz (Lage der Figur relativ zur alten Blockmitte,
    Plätze relativ zur neuen – so zählt nur die Drehung, nicht das Vorrücken) */
-function guMatch(o, n, st, off) {
+function guMatch(o, n, st, off, ids) {
   const S = [];
   for (let j = 0; j < n; j++) S.push(off(j));
   const free = new Uint8Array(n),
     P = new Array(n);
   for (let i = 0; i < n; i++) {
-    const m = GU.M.get(o.k + '|' + i);
+    const m = GU.M.get(guKey(o, ids, i));
     if (!m || m.gone) {
       P[i] = -1;
       continue;
@@ -52001,7 +53395,22 @@ function guMatch(o, n, st, off) {
     }
   return P;
 }
-
+/* Platz im Block: wie fmSlot, nur rückt im unvollständigen letzten Glied niemand nach, wenn einer fällt – die Plätze
+   füllen sich von der Mitte nach außen, fällt einer, ist es der äußerste (vorher rückte das ganze Glied um eine halbe
+   Breite zur Seite) */
+const GW_CO = new Map();
+function guSlot(fm, s, n, f, rk) {
+  if (!GWX.on || fm === 'wedge' || fm === 'square' || f < 2) return fmSlot(fm, s, n, f, rk);
+  const rkN = Math.max(1, Math.ceil(n / f)),
+    r = Math.floor(s / f);
+  if (r !== rkN - 1 || n - r * f >= f) return fmSlot(fm, s, n, f, rk);
+  let co = GW_CO.get(f);
+  if (!co) {
+    co = Array.from({ length: f }, (_, i) => i).sort((p, q) => Math.abs(p + 0.5 - f / 2) - Math.abs(q + 0.5 - f / 2) || p - q);
+    GW_CO.set(f, co);
+  }
+  return [co[s % f] + 0.5, r + 0.5];
+}
 /* Gestalt eines Regiments im Kampfbild – ändert sie sich, formt es um */
 const guShape = o => [o.fm || '', o.f, o.rk, Math.round(o.w * 2), Math.round(o.d * 2)].join('|');
 /* Laufzeit einer Figur zu ihrem Ziel (Florens, 3.12., 06:30: „beim Umformen (Glieder erweitern etc.) sollten einzelne
@@ -55269,7 +56678,8 @@ function geClear() {
 function geGlint(m, now) {
   if (GE.gl.length >= GE_GL) return;
   const n = GU.rn.get(m.ok) || 0,
-    f = n && GU.M.get(m.ok + '|' + Math.floor(Math.random() * n));
+    st = GW_ST.get(m.ok),
+    f = n && GU.M.get(guKey({ k: m.ok }, st && st.ids, Math.floor(Math.random() * n)));
   if (!f || f.gone) return;
   const g = new PIXI.Graphics(),
     r = Math.max(0.7, f.sz * 0.85),
@@ -55388,6 +56798,29 @@ const marks = () => (S ? (S.marks = S.marks || []) : (TREE.mk = TREE.mk || []));
 /* Wie viele Regimenter des Typs beim Merken schon im Heer standen: das Lesezeichen gilt dann einem weiteren */
 const markBase = () => (S ? (S.markBase = S.markBase || {}) : (TREE.mb = TREE.mb || {}));
 const armyCount = t => (S && S.units ? S.units.filter(u => u.t === t).length : 0);
+/* Zähler je Lesezeichen: wie viele Regimenter dieser Sorte vorgemerkt sind (Florens, 3.12.; ohne Eintrag 1) */
+const MARKMAX = 9;
+const markCnt = () => (S ? (S.markN = S.markN || {}) : (TREE.mn = TREE.mn || {}));
+const markN = t => (marks().includes(t) ? Math.max(1, markCnt()[t] || 1) : 0);
+/* Lesezeichen einer Sorte auf n setzen: 0 entfernt es, das erste merkt sich den Bestand im Heer */
+function markSet(t, n) {
+  const L = marks(),
+    i = L.indexOf(t);
+  n = Math.max(0, Math.min(MARKMAX, n));
+  if (!n) {
+    if (i >= 0) L.splice(i, 1);
+    delete markBase()[t];
+    delete markCnt()[t];
+    return;
+  }
+  if (i < 0) {
+    L.push(t);
+    markBase()[t] = armyCount(t);
+  }
+  markCnt()[t] = n;
+}
+/* Lesezeichen-Band als Zeichnung (kein Emoji – sieht auf jedem Gerät gleich aus) */
+const bmSVG = () => '<svg class="bmi" viewBox="0 0 10 14" aria-hidden="true"><path d="M1 0h8v14l-4-3.6-4 3.6z"/></svg>';
 const TRH = 80; /* Zeilenhöhe eines Knotens */
 /* Nötige Steine einer Einheit als Liste von Rohstoff-Kürzeln (Kombinationen: alle Steine beider Eltern) */
 function treeNeed(t) {
@@ -55455,8 +56888,14 @@ function treeMarks(f) {
       .filter(t => U[t] && U[t].fac === f)
       .map(t => {
         /* schon vorhandene Regimenter zählen nicht für dieses Lesezeichen (weniger geworden: Basis mitziehen) */
-        const base = (MB[t] = Math.min(MB[t] || 0, A[t] || 0));
-        return { t, base, steps: treePlan(t, { ...A, [t]: (A[t] || 0) - base }, { ...L }) };
+        const base = (MB[t] = Math.min(MB[t] || 0, A[t] || 0)),
+          n = markN(t),
+          a = { ...A, [t]: (A[t] || 0) - base },
+          l = { ...L },
+          /* je vorgemerktem Regiment ein Plan; Heer und Steine werden dabei nur einmal vergeben */
+          each = Array.from({ length: n }, () => treePlan(t, a, l)),
+          got = each.filter(p => p[p.length - 1].s === 'army').length;
+        return { t, base, n, got, ok: got === n, steps: each.flat() };
       }),
     rank = { ready: 3, todo: 2, army: 1 },
     st = {};
@@ -55465,23 +56904,24 @@ function treeMarks(f) {
   return { plans, st };
 }
 /* Kurzüberblick der Lesezeichen (Draft und Bauen): Fortschritt, fehlende Steine, nächster Schritt */
+/* Lesezeichen-Überblick (Draft und Truppen): je gemerkter Einheit eine Karte – Name und Fortschritt oben,
+   darunter was fehlt (Rohstoffe als Marken) und der nächste Schritt (Florens, 3.12.: „wieder klarer“).
+   Ohne Lesezeichen ein Hinweis, wie man eins setzt. */
 function marksHTML() {
   if (!S || !S.fac) return '';
   const { plans } = treeMarks(S.fac);
-  if (!plans.length)
-    return '';
+  if (!plans.length) return '<span class="mk0">' + bmSVG() + ' Kein Lesezeichen gesetzt – im Einheitenbaum eine Einheit merken, dann steht hier, was fehlt.</span>';
   return plans
-    .map(({ t, base, steps }) => {
+    .map(({ t, base, n, got, ok, steps }) => {
       const miss = {};
       steps.forEach(x => Object.entries(x.miss || {}).forEach(([k, n]) => (miss[k] = (miss[k] || 0) + n)));
       const done = steps.filter(x => x.s === 'army').length,
-        top = steps[steps.length - 1],
         nx = steps.find(x => x.s === 'ready'),
         ms = Object.entries(miss);
-      return `<span class="mk${top.s === 'army' ? ' ok' : ''}"><b>🔖 ${U[t].n}</b>${base && top.s !== 'army' ? ` <small>(${base} im Heer, noch eins)</small>` : ''} ${
-        top.s === 'army'
-          ? 'steht im Heer ✓'
-          : `${done}/${steps.length}${ms.length ? ' · fehlt: ' + ms.map(([k, n]) => `<i style="--c:${RES[k].c}"></i>${n > 1 ? n + '× ' : ''}${RES[k].n}`).join(', ') : ''}${nx ? ` · als Nächstes: <u>${U[nx.t].n}</u> ${U[nx.t].par ? 'kombinieren' : 'bauen'}` : ''}`
+      return `<span class="mk${ok ? ' ok' : nx ? ' go' : ''}"><span class="mkh"><b>${bmSVG()} ${n > 1 ? n + '× ' : ''}${U[t].n}</b>${base && !ok ? ` <small>(${base} im Heer, noch ${n > 1 ? n : 'eins'})</small>` : ''}<em class="mkp">${ok ? (n > 1 ? 'stehen im Heer ✓' : 'steht im Heer ✓') : n > 1 ? `${got}/${n} im Heer` : `${done}/${steps.length}`}</em></span>${
+        ok
+          ? ''
+          : `${ms.length ? `<span class="mkm">fehlt: ${ms.map(([k, n]) => `<span class="mkr"><i style="--c:${RES[k].c}"></i>${n > 1 ? n + '× ' : ''}${RES[k].n}</span>`).join('')}</span>` : ''}${nx ? `<span class="mkn">➜ als Nächstes: <u>${U[nx.t].n}</u> ${U[nx.t].par ? 'kombinieren' : 'bauen'}</span>` : ''}`
       }</span>`;
     })
     .join('');
@@ -55546,10 +56986,10 @@ function treeLine(t) {
 }
 const TRBADGE = { army: '✓ im Heer', ready: 'baubar' };
 const treeNode = (t, x, y, w, on, st, inl) => {
-  const mk = marks().includes(t),
+  const mk = markN(t),
     ab = treeAb(t),
     cls = `tnode${inl ? ' inl' : ''}${TREE.sel === t ? ' sel' : on && !on.has(t) ? ' dim' : ''}${mk ? ' mk' : ''}${st[t] ? ' s-' + st[t] : ''}`;
-  return `<button class="${cls}" data-tu="${t}"${inl ? '' : ` style="left:${x}px;top:${y}px;width:${w}px"`}><span class="ti">${tokSVG(t, 0, 1, '')}</span><span class="tt"><span class="tn">${mk ? '🔖 ' : ''}${U[t].n}</span>${ab.length ? `<span class="tab">${ab.join(' · ')}</span>` : ''}${treeDots(t)}</span>${TRBADGE[st[t]] ? `<span class="tbg">${TRBADGE[st[t]]}</span>` : ''}${U[t].needEl && RES[U[t].needEl] ? `<span class="tel" title="braucht einen ${RES[U[t].needEl].n}-Stein">${gemSVG({ type: 'st', k: U[t].needEl, q: 1 })}</span>` : ''}</button>`;
+  return `<button class="${cls}" data-tu="${t}"${inl ? '' : ` style="left:${x}px;top:${y}px;width:${w}px"`}><span class="ti">${tokSVG(t, 0, 1, '')}</span><span class="tt"><span class="tn">${mk ? bmSVG() + (mk > 1 ? `<b class="tnc">${mk}×</b> ` : ' ') : ''}${U[t].n}</span>${ab.length ? `<span class="tab">${ab.join(' · ')}</span>` : ''}${treeDots(t)}</span>${TRBADGE[st[t]] ? `<span class="tbg">${TRBADGE[st[t]]}</span>` : ''}${U[t].needEl && RES[U[t].needEl] ? `<span class="tel" title="braucht einen ${RES[U[t].needEl].n}-Stein">${gemSVG({ type: 'st', k: U[t].needEl, q: 1 })}</span>` : ''}</button>`;
 };
 function treeMain(f, W) {
   const { cols, used, y } = treeLayout(f),
@@ -55628,9 +57068,13 @@ function treeInfo(f) {
   const to = kids.length
     ? ' · Wird zu: ' + kids.map(c => `${U[c].n} (mit ${U[U[c].par.find(p => p !== t)].n})`).join(', ')
     : '';
-  const mk = marks().includes(t),
+  const mk = markN(t),
     lv = TREE.lv;
-  return `<div class="tinf"><div class="tinh"><span class="ti">${tokSVG(t, 0, 1, '')}</span><div><strong>${T.n}</strong> <span class="tag">Stufe ${T.tier}</span><p>${from}${to}</p><p>${treeStoneTxt(t)}</p>${typeof bpNeed === 'function' && S && S.fac === f ? bpNeed(t) : T.needEl && RES[T.needEl] ? `<em class="bpn">braucht ${RES[T.needEl].n}-Stein</em>` : ''}</div><button class="btn bmbtn${mk ? ' on' : ''}" data-tb="${t}">${mk ? '🔖 Gemerkt ✓' : S && S.fac === f && armyCount(t) ? '🔖 Noch eins merken' : '🔖 Merken'}</button></div><div class="tlv"><button class="btn sm${lv === 1 ? ' on' : ''}" data-tl="1">Kurz</button><button class="btn sm${lv === 2 ? ' on' : ''}" data-tl="2">Ausführlich</button><button class="btn sm${lv === 0 ? ' on' : ''}" data-tl="0">Zu</button></div>${lv ? treeStats(t, lv) : ''}</div>`;
+  return `<div class="tinf"><div class="tinh"><span class="ti">${tokSVG(t, 0, 1, '')}</span><div><strong>${T.n}</strong> <span class="tag">Stufe ${T.tier}</span><p>${from}${to}</p><p>${treeStoneTxt(t)}</p>${typeof bpNeed === 'function' && S && S.fac === f ? bpNeed(t) : T.needEl && RES[T.needEl] ? `<em class="bpn">braucht ${RES[T.needEl].n}-Stein</em>` : ''}</div>${
+    mk
+      ? `<span class="bmcnt" role="group" aria-label="Lesezeichen: ${mk} vorgemerkt"><button class="btn" data-tc="${t}:${mk - 1}" aria-label="eins weniger">−</button><span class="bmn">${bmSVG()} <b>${mk}×</b> gemerkt</span><button class="btn" data-tc="${t}:${mk + 1}"${mk >= MARKMAX ? ' disabled' : ''} aria-label="eins mehr">+</button></span>`
+      : `<button class="btn bmbtn" data-tb="${t}">${bmSVG()} ${S && S.fac === f && armyCount(t) ? 'Noch eins merken' : 'Merken'}</button>`
+  }</div><div class="tlv"><button class="btn sm${lv === 1 ? ' on' : ''}" data-tl="1">Kurz</button><button class="btn sm${lv === 2 ? ' on' : ''}" data-tl="2">Ausführlich</button><button class="btn sm${lv === 0 ? ' on' : ''}" data-tl="0">Zu</button></div>${lv ? treeStats(t, lv) : ''}</div>`;
 }
 /* Einheitentypen, die auf dem Weg zu einem Lesezeichen noch gebaut werden müssen (für die Bau-Optionen) */
 const markPath = () =>
@@ -55685,18 +57129,12 @@ if (typeof document !== 'undefined' && typeof SERVER === 'undefined') {
     if (!off) m.innerHTML = marksHTML();
   });
   $('tree').addEventListener('click', e => {
-    const b = e.target.closest('[data-tf],[data-tu],[data-tb],[data-tl]');
+    const b = e.target.closest('[data-tf],[data-tu],[data-tb],[data-tc],[data-tl]');
     if (!b) return;
-    if (b.dataset.tb) {
-      const L = marks(),
-        i = L.indexOf(b.dataset.tb);
-      if (i >= 0) {
-        L.splice(i, 1);
-        delete markBase()[b.dataset.tb];
-      } else {
-        L.push(b.dataset.tb);
-        markBase()[b.dataset.tb] = armyCount(b.dataset.tb);
-      }
+    if (b.dataset.tb || b.dataset.tc) {
+      /* Merken (1) oder Zähler −/+ („Typ:Anzahl“, 0 entfernt das Lesezeichen) */
+      const [t, n] = b.dataset.tc ? b.dataset.tc.split(':') : [b.dataset.tb, 1];
+      markSet(t, +n);
       if (S && S.fac) render();
     } else if (b.dataset.tl) TREE.lv = +b.dataset.tl;
     else if (b.dataset.tf) {
@@ -56100,6 +57538,11 @@ document.addEventListener('click', e => {
     menu: () => document.body.classList.toggle('menuOn') && hookEmit('menu'),
     ofl: () => ((S.ofl = v), (S.oall = false)),
     oall: () => (S.oall = true),
+    /* Abschnitt einer Rolle in „Jetzt möglich“ auf- oder zuklappen (v = 'rolle:1|0') */
+    ogr: () => {
+      const [k, on] = String(v).split(':');
+      S.ogr = { ...(S.ogr || {}), [k]: on === '1' };
+    },
     finf: () => (S.finf = S.finf === v ? '' : v),
     stash: () => tapStash(+v),
     unit: () => tapUnit(+v),
@@ -56335,7 +57778,7 @@ const TUTC = [
         h: 'Einheitenbaum',
         el: '#draftP .treebtn',
         t: () =>
-          'Der Baum zeigt alle Einheiten deines Volkes und welche Steine sie brauchen. Mit <b>🔖</b> merkst du dir ein Ziel – passende Steine im Pack werden dann markiert.'
+          'Der Baum zeigt alle Einheiten deines Volkes und welche Steine sie brauchen. Mit <b>Merken</b> setzt du ein Lesezeichen auf dein Ziel – passende Steine im Pack werden dann markiert.'
       },
       {
         h: 'Schlachtfeld und Gegner',
@@ -56401,7 +57844,7 @@ const TUTC = [
         h: 'Alchemie',
         el: '#offP',
         t: () =>
-          'Zum <b>Schmieden</b> legst du einen Werkstoff und Element-Steine in die Fassungen: <b>Kristall</b> wird eine Waffe, <b>Stein</b> eine Rüstung, <b>Silber</b> ein Banner, <b>Arkan</b> ein Talisman, <b>Kräuter</b> ein Trank. Die Güte des Werkstoffs öffnet die Plätze (bis 5). Feuer, Wasser, Erde, Luft und Dunkelheit geben Werte, seltene Steine Fähigkeiten – je besser die Steine, desto stärker. Element-Steine allein ergeben nichts – Wesen und Charaktere entstehen nur als seltenes <b>Artefakt</b> der Schmiede; das <b>Rezeptbuch</b> merkt sich alles. Manche ganz bestimmten Mischungen sind <b>Geheimrezepte</b> – mit Glück entsteht ein einmaliges Artefakt.'
+          'Zum <b>Schmieden</b> legst du einen Werkstoff und Element-Steine in die Fassungen: <b>Kristall</b> wird eine Waffe, <b>Stein</b> eine Rüstung, <b>Silber</b> ein Banner, <b>Arkan</b> ein Talisman, <b>Kräuter</b> ein Trank. Die Güte des Werkstoffs öffnet die Plätze (bis 5). Feuer, Wasser, Erde, Luft und Dunkelheit geben Werte, seltene Steine mehr Werte und dazu Fähigkeiten – einfache Steine der Güte 1 geben wenig, gute Steine viel. Element-Steine allein ergeben nichts – Wesen und Charaktere entstehen nur als seltenes <b>Artefakt</b> der Schmiede; das <b>Rezeptbuch</b> merkt sich alles. Manche ganz bestimmten Mischungen sind <b>Geheimrezepte</b> – mit Glück entsteht ein einmaliges Artefakt.'
       },
       {
         h: 'Je seltener, desto besser',
