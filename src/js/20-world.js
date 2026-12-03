@@ -1666,8 +1666,11 @@ const MAPD = {
 MAPS.forEach(M => {
   if (!M.d) M.d = MAPD[M.n] || '';
 });
-MAPS.forEach(M => {
-  /* Raster 80 × 100 → Schritte; große Karten im selben Raster, nur weiter gespreizt */
+MAPS.forEach(M => mapScale(M));
+/* Raster 80 × 100 → Schritte; große Karten im selben Raster, nur weiter gespreizt (auch für Karten aus späteren Modulen,
+   z. B. 20-sites2.js) */
+function mapScale(M) {
+  if (!M.d) M.d = (typeof MAPD !== 'undefined' && MAPD[M.n]) || '';
   const s = WS * (M.big ? MAPK : 1),
     p = a => a.map(v => [v[0] * s, v[1] * s, ...v.slice(2)]);
   ['forest', 'swamp', 'rubble', 'ruins', 'village', 'lava', 'ash'].forEach(k => {
@@ -1680,7 +1683,7 @@ MAPS.forEach(M => {
   if (M.marks) M.marks = M.marks.map(([k, x, y, z, r = 0]) => [k, x * s, y * s, z * s, r]);
   if (M.lakes) M.lakes = M.lakes.map(([x, y, rx, ry, d]) => [x * s, y * s, rx * s, ry * s, d]);
   if (M.rivers) M.rivers = M.rivers.map(R => ({ w: R.w * s, p: p(R.p) }));
-});
+}
 /* Rauschen fürs Gelände je Kartengröße (einmal berechnet) */
 const NZC = {};
 function nzFor(w, h) {

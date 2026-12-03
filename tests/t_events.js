@@ -25,7 +25,7 @@ function rich(f) {
   add('t', 1, 5);
   ['F', 'I', 'B', 'R', 'D', 'L'].forEach(k => add(k, 1));
   const fac = S.fac;
-  const pick = r => Object.keys(U).find(t => U[t].fac === fac && U[t].role === r && !U[t].rare && U[t].hp);
+  const pick = r => Object.keys(U).find(t => U[t].fac === fac && roleKey(t) === r && !U[t].rare && U[t].hp);
   ['magier', 'magier', 'schuetzen', 'schuetzen', 'reiter', 'reiter', 'leicht', 'leicht', 'artillerie', 'linie', 'speere', 'horde', 'plaenkler', 'monster', 'flieger'].forEach(r => pick(r) && S.units.push(mk(pick(r))));
   const rare = Object.keys(U).find(t => U[t].rare && U[t].fac === fac);
   if (rare) S.units.push(mk(rare));

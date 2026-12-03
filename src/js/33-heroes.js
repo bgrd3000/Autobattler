@@ -1,5 +1,5 @@
 /* Autobattler · Benannte Helden und besondere Schlachtfelder (Florens, 1.12.)
-   Helden mit Namen: 3 je Volk (auch die neuen Völker, 19-volk-*.js) + 4 Wanderer, die jedem Volk dienen. Jeder einmal je Feldzug, mit eigener Fähigkeit
+   Helden mit Namen: 3 je Volk (auch die neuen Völker, 19-volk-*.js) + 12 Wanderer (4 hier, 8 Gefährten aus 33-gefaehrten.js), die jedem Volk dienen. Jeder einmal je Feldzug, mit eigener Fähigkeit
    und eigenem Artefakt. Entdeckt werden sie
    1. im Draft-Pack (nur Wanderer, weil Packs durch alle Heere wandern),
    2. beim Anwerben: Statt des angeworbenen Charakters meldet sich mit etwas Glück der Held, der aus ihm hervorgeht
@@ -44,6 +44,8 @@ const HERO = {
 };
 /* Helden der neuen Völker (19-volk-*.js) */
 for (const f in VOLK) Object.assign(HERO, VOLK[f].heroes || {});
+/* die acht Gefährten (33-gefaehrten.js): Wanderer */
+if (typeof GEFH !== 'undefined') Object.assign(HERO, GEFH);
 /* Besondere Orte auf einem Schlachtfeld: k = Art, ar = Artefakt (oder Held/Steine) */
 const HSITE = {
   hero: { n: 'Wartender Held', w: 'ein Held schließt sich dem Sieger an' },
@@ -74,7 +76,9 @@ const HEROQ = { pack: 0.03, rec: 0.04, recMax: 0.25, win: 0.15, spec: 0.35, q: 3
 const isHero = c => !!(CHR[c] && CHR[c].hero),
   heroFound = () => (S.hfound = S.hfound || []),
   /* noch nicht entdeckte Helden, die Volk f nutzen kann (Wanderer immer); wa = nur Wanderer */
-  heroFree = (f, wa) => Object.keys(HERO).filter(c => !heroFound().includes(c) && (HERO[c].hf === '*' || (!wa && HERO[c].hf === f))),
+  /* ein Gefährte, der gerade ein feindliches Heer führt (33-foe-rede.js), ist nicht frei */
+  heroLeads = c => !!(S.ai || []).some(a => a.gef && typeof GEFN !== 'undefined' && GEFN[a.gef] === c),
+  heroFree = (f, wa) => Object.keys(HERO).filter(c => !heroFound().includes(c) && !heroLeads(c) && (HERO[c].hf === '*' || (!wa && HERO[c].hf === f))),
   heroPick = (f, wa) => {
     const L = heroFree(f, wa);
     return L.length ? L[rnd(L.length)] : '';
@@ -539,7 +543,7 @@ const heroRules = ul =>
   ul([
     `<b>Benannte Helden:</b> ${Object.keys(HERO).length} Helden mit Namen – je Volk drei (Unteroffizier, Held, General) und ${Object.keys(HERO).filter(c => HERO[c].hf === '*').length} <b>Wanderer</b>, die jedem Volk dienen. Jeder kommt höchstens einmal je Feldzug vor, voll ausgebildet, mit eigener Fähigkeit und eigenem Artefakt (schon angelegt). Ein Held-General löst deinen bisherigen General ab.`,
     `<b>So findest du sie:</b> selten als Wanderer im Draft-Pack (✦ Held); beim Anwerben – je Gütepunkt der Steine ${Math.round(HEROQ.rec * 100)} % (höchstens ${Math.round(HEROQ.recMax * 100)} %), dass sich statt des Charakters der Held meldet, der aus ihm hervorgeht; nach einem Sieg (${Math.round(HEROQ.win * 100)} %); oder auf einem besonderen Schlachtfeld.`,
-    `<b>Besondere Schlachtfelder:</b> In der Kartenwahl ist manchmal ein Feld markiert (✦) – jeder Ort hat sein eigenes Schlachtfeld mit eigener Stimmung (Hain im Schatten, Abendrot, Nebel, Dämmerung, Nacht). Der Ort liegt in der Mitte: ${Object.values(HSITE).map(s => `<b>${s.n}</b> (${s.w})`).join(', ')}. Wer die Schlacht gewinnt, bekommt ihn – verlierst du, nimmt ihn das gegnerische Heer.`,
+    `<b>Besondere Schlachtfelder:</b> Selten (${Math.round(HEROQ.spec * 100)} % je Kartenwahl) ist ein Feld markiert (✦) – eine Entdeckung. Es gibt ${Object.keys(HSITE).length} solcher Orte in allen Landschaften; jeder hat sein eigenes Schlachtfeld mit eigener Stimmung, der Ort liegt in der Mitte und leuchtet. Manche Ereignisse führen euch zu einem Ort. Wer die Schlacht gewinnt, bekommt ihn – verlierst du, nimmt ihn das gegnerische Heer. Die meisten Orte gibt es nur einmal je Feldzug. Bekannt sind: ${['hero', 'sword', 'crown', 'horn', 'stones'].map(k => `<b>${HSITE[k].n}</b> (${HSITE[k].w})`).join(', ')} – die übrigen müsst ihr selbst finden.`,
     `Auch die KI-Heere finden Helden (im Draft und auf besonderen Schlachtfeldern). Im Mehrspieler gibt es Helden nur beim Anwerben.`,
     `<b>Die Helden:</b> ${FK.concat('*').map(f => `${f === '*' ? 'Wanderer' : FAC[f].n}: ${Object.keys(HERO).filter(c => HERO[c].hf === f).map(c => HERO[c].n).join(', ')}`).join(' · ')}.`
   ]);

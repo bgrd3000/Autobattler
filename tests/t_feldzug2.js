@@ -56,6 +56,9 @@ const start = f => {
     hookEmit('battle', { out: 'win', casU: [[0, u.uid, 0]] });
   }
   chk(u.vw === GLQ.fame && glLv(u) === 2 && /^Die /.test(u.gn), 'Ruhm: nach Siegen Veteranen, dann Name: ' + u.gn);
+  /* Übermut und Erschöpfung (33-marsch.js) aus der Rechnung nehmen */
+  S.evStreak = 0;
+  S.mar = 0;
   const b1 = bu(u, 0, {});
   chk(b1.atk === b0.atk + 1 && (b0.ld ? b1.ld === b0.ld + 1 : true), 'Ruhm in der Schlacht: +1 Angriff, +1 Mut');
   chk(/Siege/.test(unitTags(u)), 'Schild am Regiment: ' + unitTags(u).replace(/<[^>]+>/g, ''));
@@ -66,6 +69,9 @@ const start = f => {
   S.round = 31;
   hookEmit('battle', { out: 'loss', casU: [[0, u.uid, 999]] });
   GLQ.scar = s0;
+  /* Übermut und Erschöpfung (33-marsch.js) aus der Rechnung nehmen */
+  S.evStreak = 0;
+  S.mar = 0;
   const b2 = bu(u, 0, {});
   chk(u.sc === 2 && b2.hp < b1.hp, 'Narben: −LP je Narbe');
 }
@@ -99,7 +105,15 @@ const start = f => {
   start('zw');
   chk(/Teil/.test(tmapGain(1)) && S.tmap === 1, 'Teil der Schatzkarte');
   tmapGain(2);
+  /* fern vom Aschenland (Winter): die Karte weist den Weg, kein Sprung */
+  const mapOf = b => MAPS.findIndex(M => M.bio === b && !M.big && !M.site);
+  S.map = mkMap(mapOf('winter'));
   S.res = { out: 'win' };
+  next();
+  chk(S.phase === 'route' && S.hort == null && S.hortWay != null && S.ropts.includes(S.hortWay) && bioOk(S.map.i, S.hortWay) && bioDist(bioOf(S.hortWay), 'asche') < bioDist('winter', 'asche') && /Weg zum Drachenhort/.test(routeModal()), 'Schatzkarte im Winter: Weg Richtung Asche, kein Sprung');
+  /* aus der Wüste: der Hort liegt in der Kartenwahl */
+  S.map = mkMap(mapOf('wueste'));
+  S.phase = 'build';
   next();
   chk(S.phase === 'route' && S.hort === hortIdx() && S.ropts.includes(hortIdx()) && /Schatzkarte/.test(routeModal()), 'vollständige Karte: Drachenhort in der Kartenwahl');
   route(hortIdx());
@@ -200,7 +214,7 @@ const start = f => {
   hookEmit('battle', { out: 'loss', casU: [] });
   chk(S.quests[S.quests.length - 1].done === 'fail', 'Auftrag verfehlt nach Ablauf');
   hookEmit('round');
-  chk(evRegs().every(x => x.ev && x.ev.ld === -1), 'verfehlt: alle −1 Mut in der nächsten Schlacht');
+  chk(evRegs().every(x => x.ev && x.ev.atk === -2), 'verfehlt: alle −2 Angriff in der nächsten Schlacht');
   chk(Object.keys(QT).every(k => { const Q = qMake('wKA'); return !!qText(Q); }), 'alle Auftragsarten mit Text');
 }
 {

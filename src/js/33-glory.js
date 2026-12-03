@@ -83,7 +83,8 @@ function nemAfter(r) {
     S.glNemMsg = `${S.nem.n} hat dich erneut geschlagen – dein Erzfeind wird stärker (Stufe ${S.nem.lv}).`;
   } else if (!S.nem) {
     const L = NEMN[S.opp.fac] || NEMN.or,
-      n = `${L[rnd(L.length)]} ${NEMB[rnd(NEMB.length)]}`;
+      /* der General des Heeres behält seinen Namen (33-foe-rede.js) */
+      n = S.opp.gn || `${L[rnd(L.length)]} ${NEMB[rnd(NEMB.length)]}`;
     S.nem = { ai: S.opp.n, fac: S.opp.fac, n, lv: 1 };
     S.glNemMsg = `${n}, Anführer von ${S.opp.n}, hat dich geschlagen. Er ist jetzt dein Erzfeind.`;
   }
@@ -133,9 +134,9 @@ Object.assign(EVT, {
     why: () => `Erzfeind ${nemName()}`,
     t: () => `Späher melden: ${S.nem.n} führt das Heer, das euch erwartet. Er hat geschworen, euch diesmal ganz zu vernichten.`,
     o: [
-      { n: 'Den Schwur erwidern', d: () => 'Alle Regimenter +1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 1), 'Ihr schwört zurück: +1 Mut.') },
-      { n: 'Kopfgeld aussetzen', d: () => '2 Silber: das Heer des Erzfeinds −1 Mut (Verräter in seinen Reihen).', ok: () => evStone('s').length >= 2, go: () => (evPay('s', 2), evAll(evFoe(), 'ld', -1), 'Das Gold wirkt: sein Heer −1 Mut.') },
-      { n: 'Seine Schwäche suchen', d: () => 'Alle Regimenter +1 Initiative.', go: () => (evAll(evRegs(), 'ini', 1), 'Ihr kennt seine Gewohnheiten: +1 Initiative.') }
+      { n: 'Den Schwur erwidern', d: () => ewD.calm(evRegs(), 'Alle Regimenter') + ', dazu +2 Angriff.', go: () => (ew.calm(evRegs()), ew.big(evRegs(), 'atk', 2), 'Ihr schwört zurück.') },
+      { n: 'Kopfgeld aussetzen', d: () => `2 Silber: Verräter in seinen Reihen – ${ewD.out(2)}.`, ok: () => evStone('s').length >= 2, go: () => (evPay('s', 2), ew.out(2), 'Das Gold wirkt.') },
+      { n: 'Seine Schwäche suchen', d: () => `Ihr kennt seine Gewohnheiten und wählt das Feld: ${ewD.terr('swamp', 'foe')}; ${ewD.terr('hill', 'me')}.`, go: () => (ew.terr('swamp', 'foe'), ew.terr('hill', 'me'), 'Ihr lockt ihn auf euer Gelände.') }
     ]
   }
 });

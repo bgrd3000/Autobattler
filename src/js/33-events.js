@@ -20,6 +20,17 @@
 
 const EVQ = { p: 0.6, ai: 0.5, wt: 4, keep: 8 };
 const EVT = {};
+/* Gewicht einer Karte anpassen: f(id, T, X, w) → neues Gewicht (oder undefined = unverändert) */
+const EVWF = [];
+/* Protokoll der gewählten Möglichkeit (Florens, 2.12.: „Feedback über die Auswirkungen – ein zweites Dialogfeld mit
+   meiner Entscheidung“). Während go() läuft, schreibt jede Wirkung eine Zeile hinein: { k: Bereich, t: Text }.
+   Bereiche: feld (Schlachtfeld), feind (Gegner), heer (dein Heer), karte (Kartenwahl), lager (Steine, Gegenstände). */
+let EWLOG = null;
+const EWK = { feld: 'Schlachtfeld', feind: 'Gegner', heer: 'Dein Heer', karte: 'Kartenwahl', lager: 'Lager' },
+  ewLog = (k, t) => {
+    if (EWLOG && t) EWLOG.push({ k, t });
+    return t;
+  };
 
 /* ── Lage des Heeres ── */
 function evCtx() {
@@ -32,7 +43,8 @@ function evCtx() {
     gear = [];
   regs.forEach(u => {
     const T = U[u.t];
-    role[T.role] = (role[T.role] || 0) + 1;
+    /* Rolle steht in ROLE (18-roles.js), nicht an der Einheit */
+    role[roleKey(u.t)] = (role[roleKey(u.t)] || 0) + 1;
     cls[T.cls] = (cls[T.cls] || 0) + 1;
   });
   S.stash.forEach(s => {
@@ -78,6 +90,7 @@ const evStone = k => S.stash.map((s, i) => [s, i]).filter(([s]) => s.type === 's
       if (!L.length) return false;
       S.stash.splice(L[0][1], 1);
     }
+    ewLog('lager', `− ${n} ${RES[k] ? RES[k].n : k}`);
     return true;
   },
   /* n Rohstoffe abgeben: die häufigste Sorte zuerst, jeweils der schlechteste */
@@ -90,6 +103,7 @@ const evStone = k => S.stash.map((s, i) => [s, i]).filter(([s]) => s.type === 's
       raw.sort((a, b) => cnt[b[0].k] - cnt[a[0].k] || stQ(a[0]) - stQ(b[0]));
       S.stash.splice(raw[0][1], 1);
     }
+    ewLog('lager', `− ${n} Rohstoff${n > 1 ? 'e' : ''}`);
     return true;
   },
   evRawN = () => S.stash.filter(s => s.type === 'st' && RES[s.k] && !RES[s.k].el).length,
@@ -101,35 +115,45 @@ const evStone = k => S.stash.map((s, i) => [s, i]).filter(([s]) => s.type === 's
       S.stash.push(st);
       L.push(stName(st));
     }
+    ewLog('lager', `+ ${L.join(', ')}`);
     return L.join(' und ');
   },
   evRegs = () => S.units.filter(u => !U[u.t].king),
   evVal = u => (U[u.t].val || 1) * (u.s || 1),
-  evRole = r => evRegs().filter(u => U[u.t].role === r),
+  evRole = r => evRegs().filter(u => roleKey(u.t) === r),
   evCls = c => evRegs().filter(u => U[u.t].cls === c),
   evPickU = L => (L.length ? L[rnd(L.length)] : null),
   evU = id => S.units.find(u => u.uid === id),
   evUN = id => (evU(id) ? U[evU(id).t].n : 'Das Regiment'),
   /* Wirkung für die nächste Schlacht an ein Regiment heften */
-  evAdd = (u, k, v) => {
+  evAdd0 = (u, k, v) => {
     if (!u) return;
     u.ev = u.ev || {};
     u.ev[k] = (u.ev[k] || 0) + v;
   },
-  evAll = (L, k, v) => [...new Set(L)].forEach(u => evAdd(u, k, v)),
+  evAdd = (u, k, v) => {
+    if (!u) return;
+    evAdd0(u, k, v);
+    if (EVTN[k]) ewLog(evFoe().includes(u) ? 'feind' : 'heer', `${U[u.t].n}: ${v > 0 ? '+' : ''}${v}${EVTN[k]} in der nächsten Schlacht`);
+  },
+  evAll = (L, k, v) => {
+    const M = [...new Set(L)].filter(Boolean);
+    M.forEach(u => evAdd0(u, k, v));
+    if (M.length) ewLog(evFoe().includes(M[0]) ? 'feind' : 'heer', `${M.length > 2 ? `${M.length} Regimenter` : M.map(u => U[u.t].n).join(' und ')}: ${v > 0 ? '+' : ''}${v}${EVTN[k]} in der nächsten Schlacht`);
+  },
   evFoe = () => (S.opp && S.opp.units ? S.opp.units.filter(u => U[u.t] && !U[u.t].king) : []),
   /* einfachstes Regiment eines Volks (Stufe 1, kein Sonderfall); mit Rolle r: das einfachste dieser Rolle */
   evBasic = (f, r) =>
     Object.keys(U)
-      .filter(t => U[t].fac === f && (r ? U[t].role === r : (U[t].tier || 1) === 1) && !U[t].rare && !U[t].king && !U[t].cre && !U[t].free && U[t].hp)
+      .filter(t => U[t].fac === f && (r ? roleKey(t) === r : (U[t].tier || 1) === 1) && !U[t].rare && !U[t].king && !U[t].cre && !U[t].free && U[t].hp)
       .sort((a, b) => (U[a].val || 0) - (U[b].val || 0))[0] || '',
   /* ein gewöhnlicher Gegenstand für ein Regiment (Waffe, Rüstung, Banner) */
   evRel = sl => {
     const L = Object.keys(RELI).filter(r => (sl ? [sl] : ['w', 'r', 'b']).includes(slotOf(r)) && !RELI[r].leg && !RELI[r].alc && RS[r]);
     return L.length ? L[rnd(L.length)] : '';
   },
-  evGiveRel = (r, q = 2) => (S.stash.push({ type: 'rel', r, q }), RELI[r].n),
-  evNewU = t => (S.units.push(mk(t)), U[t].n),
+  evGiveRel = (r, q = 2) => (S.stash.push({ type: 'rel', r, q }), ewLog('lager', `+ ${RELI[r].n} (Güte ${q})`), RELI[r].n),
+  evNewU = t => (S.units.push(mk(t)), ewLog('heer', `Neu in der Reserve: ${U[t].n}`), U[t].n),
   evTN = t => (U[t] ? U[t].n : 'Regiment'),
   /* Güte des besten Steins einer Sorte im Lager heben */
   evRaise = k => {
@@ -137,6 +161,7 @@ const evStone = k => S.stash.map((s, i) => [s, i]).filter(([s]) => s.type === 's
     if (!L.length) return '';
     const st = L[0][0];
     st.q = Math.min(RES[k].el ? (typeof ELQMAX !== 'undefined' ? ELQMAX : 3) : 6, stQ(st) + 1);
+    ewLog('lager', `Veredelt: ${stName(st)}`);
     return stName(st);
   },
   /* Gegenstand mit Kürzel r im Heer (angelegt) oder im Lager; Güte heben */
@@ -147,6 +172,7 @@ const evStone = k => S.stash.map((s, i) => [s, i]).filter(([s]) => s.type === 's
     if (!g) return;
     if (g.o) g.o.eq[g.sl].q = Math.min(6, (g.o.eq[g.sl].q || 2) + 1);
     else g.q = Math.min(6, (g.q || 2) + 1);
+    ewLog('lager', `${RELI[r] ? RELI[r].n : 'Gegenstand'}: Güte +1`);
   },
   evMapHas = (X, ...ks) => ks.some(k => X.has(k)),
   evName = (X, re) => re.test(X.n),
@@ -177,7 +203,10 @@ function evDraw(out) {
     } catch (e) {
       continue;
     }
-    L.push([id, T.w || (T.need ? EVQ.wt : 1)]);
+    let w = T.w || (T.need ? EVQ.wt : 1);
+    /* Gewicht nach Lage des Heeres (EVWF: Ruf, Draft, Marsch …; 33-ev-spiegel.js u. a.) */
+    for (const f of EVWF) w = f(id, T, X, w) ?? w;
+    if (w > 0) L.push([id, w]);
   }
   if (!L.length) return null;
   let y = Math.random() * L.reduce((a, [, w]) => a + w, 0),
@@ -215,6 +244,7 @@ hookOn('round', () => {
 });
 hookOn('newRun', () => {
   S.evt = null;
+  S.evRes = null;
   S.evLast = null;
   S.evSeen = [];
   S.evStreak = 0;
@@ -225,10 +255,23 @@ regAct({
     if (!E || !EVT[E.id]) return;
     const o = EVT[E.id].o[+v];
     if (!o || (o.ok && !o.ok(E))) return;
-    const m = o.go(E);
+    EWLOG = [];
+    let m = '';
+    try {
+      m = o.go(E);
+    } finally {
+      /* Rückmeldung: zweites Fenster mit der Wahl und allem, was sie bewirkt (evtOk schließt es) */
+      /* andere Module reagieren auf die Wahl (Ruf, späte Folgen, Chronik); ihre Zeilen landen im selben Protokoll */
+      hookEmit('evtPick', { id: E.id, o: +v, n: o.n, E });
+      S.evRes = { id: E.id, o: +v, why: E.why || '', m: m || '', fx: EWLOG };
+      EWLOG = null;
+    }
     S.evSeen = [...(S.evSeen || []), E.id].slice(-2 * EVQ.keep);
     S.evt = null;
     S.msg = `<b>${EVT[E.id].n}:</b> ${m}`;
+  },
+  evtOk: () => {
+    S.evRes = null;
   }
 });
 
@@ -292,7 +335,21 @@ function evtModal() {
     .join('');
   return `<div class="smin rwin evw"><p class="rkick">Ereignis${E.why ? ` · ${E.why}` : ''}</p><h2>${T.n}</h2><p class="evt">${T.t(E)}</p><div class="evos">${opts}</div></div>`;
 }
-const evtShow = () => !!(S && S.evt && S.phase === 'build' && !(typeof heroShow === 'function' && heroShow()));
+/* zweites Fenster: deine Entscheidung und ihre Folgen, nach Bereich geordnet */
+function evtResModal() {
+  const R = S.evRes,
+    T = R && EVT[R.id];
+  if (!T) return '';
+  const o = T.o[R.o] || { n: '' },
+    by = {};
+  (R.fx || []).forEach(f => (by[f.k] = by[f.k] || []).push(f.t));
+  const fx = Object.keys(EWK)
+    .filter(k => by[k])
+    .map(k => `<div class="evfx"><b>${EWK[k]}</b><ul>${by[k].map(t => `<li>${t}</li>`).join('')}</ul></div>`)
+    .join('');
+  return `<div class="smin rwin evw evres"><p class="rkick">Ereignis · deine Entscheidung</p><h2>${T.n}</h2><p class="evpick">Du hast gewählt: <b>${o.n}</b></p>${R.m ? `<p class="evt">${R.m}</p>` : ''}${fx || '<p class="note">Keine weiteren Folgen.</p>'}<div class="evos"><button class="btn pri" data-a="evtOk">Weiter</button></div></div>`;
+}
+const evtShow = () => !!(S && (S.evt || S.evRes) && S.phase === 'build' && !(typeof heroShow === 'function' && heroShow()));
 hookOn('render', () => {
   if (typeof document === 'undefined' || !document.body || !document.getElementById) return;
   let M = document.getElementById('evtM');
@@ -307,7 +364,7 @@ hookOn('render', () => {
     ref.parentNode.insertBefore(M, ref);
   }
   const on = evtShow();
-  M.innerHTML = on ? evtModal() : '';
+  M.innerHTML = on ? (S.evt ? evtModal() : evtResModal()) : '';
   M.classList.toggle('on', on);
 });
 
@@ -315,5 +372,6 @@ hookOn('render', () => {
 const evRules = ul =>
   ul([
     `<b>Ereignisse:</b> Zu Beginn einer Runde (ab der zweiten) kommt mit ${Math.round(EVQ.p * 100)} % ein Ereignis – eine Karte mit zwei oder drei Wahlmöglichkeiten. Es gibt ${Object.keys(EVT).length} Karten. Die meisten haben einen <b>Auslöser</b>: das Schlachtfeld, auf dem ihr lagert (Sumpf, Ruinen, Dorf, Friedhof, Wüste, Frost …), Regimenter im Heer (Ungeheuer, Magier, Reiterei, Schützen, fremde oder seltene Einheiten, Helden), angelegte Gegenstände, Steine im Lager oder eure letzten Schlachten. Passt ein Auslöser, kommt die Karte ${EVQ.wt}-mal so oft. Oben im Fenster steht, was sie ausgelöst hat.`,
-    `Wirkungen „in der nächsten Schlacht“ (Angriff, Rüstung, Initiative, Mut, LP) gelten nur für diese eine Schlacht – auch, wenn sie den Gegner treffen; in der Heeresliste stehen sie am Regiment. Dieselbe Karte kommt erst nach ${EVQ.keep} anderen wieder. Zum Ausgleich bekommen die KI-Heere ab und zu einen Rohstoff. Im Mehrspieler gibt es keine Ereignisse.`
+    `<b>Was eine Wahl bewirkt</b>, ist in der nächsten Schlacht oder der nächsten Kartenwahl zu sehen: das <b>Wetter</b>, <b>Gelände</b> (Palisaden, Wald, ein Hügel, Sumpf vor einer Front), Regimenter des Gegners, die <b>fehlen</b> oder <b>angeschlagen</b> beginnen, eigene Regimenter, die <b>nicht fliehen</b> oder <b>Furcht verbreiten</b>, große Zuschläge (±3 Angriff, ±2 Rüstung, ±3 Initiative, +20 % LP), <b>Söldner</b> für eine Schlacht, und in der Kartenwahl ein <b>besonderer Ort</b>, <b>vier Felder</b> statt drei oder ein Weg in eine bestimmte Landschaft. Nach der Wahl zeigt ein zweites Fenster deine Entscheidung und alle Folgen.`,
+    `Wirkungen „in der nächsten Schlacht“ gelten nur für diese eine Schlacht – auch, wenn sie den Gegner treffen; in der Heeresliste stehen sie am Regiment. Dieselbe Karte kommt erst nach ${EVQ.keep} anderen wieder. Zum Ausgleich bekommen die KI-Heere ab und zu einen Rohstoff. Im Mehrspieler gibt es keine Ereignisse.`
   ]);

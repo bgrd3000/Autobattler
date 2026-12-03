@@ -2,6 +2,9 @@
    auf. Folgekarten kommen frühestens eine Runde später (evAfter) und werden stark bevorzugt (w), damit die Geschichte
    weitergeht. Ketten: Der verwundete Bote, Die Karte im Stiefel (Teile der Schatzkarte, 33-treasure.js), Die fremde
    Krankheit, Der Wanderprediger, Die Hexe im Wald. Aufbau einer Karte: siehe 33-events.js. */
+/* Gewicht der Folgekarten: seit „Das Spiel reagiert“ (Lager spiegelt den Draft, Ruf) haben andere Karten mehr Gewicht,
+   20 reichte nicht mehr für „stark bevorzugt“ (gemessen 17 % statt 31–41 %) */
+const EVKW = 40;
 const evF = k => (S.evF || {})[k],
   evSetF = (k, v) => ((S.evF = S.evF || {})[k] = { v, r: S.round }),
   evDelF = k => S.evF && delete S.evF[k],
@@ -25,7 +28,7 @@ Object.assign(EVT, {
   bote2: {
     n: 'Der Dank des Fürsten',
     when: 'any',
-    w: 20,
+    w: EVKW,
     need: () => evAfter('bote', 'hilf'),
     why: () => 'Der verwundete Bote',
     t: () => 'Ein Reiter bringt Grüße: Der Bote, den ihr gerettet habt, diente einem Fürsten. Der zeigt sich dankbar.',
@@ -37,13 +40,13 @@ Object.assign(EVT, {
   bote3: {
     n: 'Die Rache des Fürsten',
     when: 'any',
-    w: 20,
+    w: EVKW,
     need: () => evAfter('bote', 'raub'),
     why: () => 'Der verwundete Bote',
     t: () => 'Der Fürst hat erfahren, wer seinen Boten ausgeraubt hat. Er schickt Söldner hinter euch her.',
     o: [
       { n: 'Wiedergutmachung', d: () => 'Gib 3 Rohstoffe ab.', ok: () => evRawN() >= 3, go: () => (evPayAny(3), evSetF('bote', 'fertig'), 'Der Fürst nimmt das Geld und lässt euch ziehen.') },
-      { n: 'Stellen', d: () => 'Alle Regimenter −10 % LP in der nächsten Schlacht (Scharmützel in der Nacht).', go: () => (evAll(evRegs(), 'hpP', -10), evSetF('bote', 'fertig'), 'Die Söldner sind vertrieben – nicht ohne Wunden: −10 % LP.') }
+      { n: 'Stellen', d: () => ewD.wnd(evRegs(), 20, 'Alle Regimenter') + ' (Scharmützel in der Nacht).', go: () => (ew.wnd(evRegs(), 20), evSetF('bote', 'fertig'), 'Die Söldner sind vertrieben – nicht ohne Wunden.') }
     ]
   },
   /* ── Die Karte im Stiefel (Schatzkarte) ── */
@@ -54,19 +57,19 @@ Object.assign(EVT, {
     t: () => 'Im Stiefel eines gefallenen Feindes steckt ein Stück Pergament: eine halbe Karte mit einem Drachen am Rand.',
     o: [
       { n: 'Behalten', d: () => 'Ein Teil der Schatzkarte.', go: () => (evSetF('karte', 'ja'), tmapGain(1)) },
-      { n: 'Verbrennen', d: () => 'Alle +1 Mut – die Truppe glaubt nicht an Drachen.', go: () => (evAll(evRegs(), 'ld', 1), 'Das Pergament brennt. +1 Mut.') }
+      { n: 'Verbrennen', d: () => `Die Truppe glaubt nicht an Drachen – ihr bleibt auf festem Grund: ${ewD.route('stay')}.`, go: () => (ew.route('stay'), 'Das Pergament brennt.') }
     ]
   },
   karte2: {
     n: 'Der Kartograf',
     when: 'any',
-    w: 20,
+    w: EVKW,
     need: () => evAfter('karte', 'ja') && (S.tmap || 0) < TMQ.need,
     why: () => 'Die Karte im Stiefel',
     t: () => 'Ein alter Kartograf erkennt das Pergament. Er weiß, wo das nächste Stück liegt – gegen Bezahlung.',
     o: [
       { n: 'Bezahlen', d: () => '3 Rohstoffe: ein Teil der Schatzkarte.', ok: () => evRawN() >= 3, go: () => (evPayAny(3), evSetF('karte', 'fertig'), tmapGain(1)) },
-      { n: 'Selbst entschlüsseln', d: () => 'Ein Teil der Schatzkarte, aber alle −1 Initiative (die Nacht über gerätselt).', go: () => (evAll(evRegs(), 'ini', -1), evSetF('karte', 'fertig'), tmapGain(1)) }
+      { n: 'Selbst entschlüsseln', d: () => `Ein Teil der Schatzkarte, aber die Nacht über gerätselt: ${ewD.big(evRegs(), 'ini', -3, 'alle Regimenter')}.`, go: () => (ew.big(evRegs(), 'ini', -3), evSetF('karte', 'fertig'), tmapGain(1)) }
     ]
   },
   /* ── Die fremde Krankheit ── */
@@ -77,20 +80,20 @@ Object.assign(EVT, {
     prep: E => (E.u = evPickU(evRegs()).uid),
     t: E => `Die ${evUN(E.u)} haben Flecken auf der Haut. Niemand kennt diese Krankheit.`,
     o: [
-      { n: 'Absondern', d: E => `${evUN(E.u)} −20 % LP in der nächsten Schlacht – aber die Krankheit bleibt bei ihnen.`, go: E => (evAdd(evU(E.u), 'hpP', -20), evSetF('krank', 'fertig'), 'Das Regiment lagert abseits. Die Flecken verblassen.') },
+      { n: 'Absondern', d: E => `${evUN(E.u)} beginnen angeschlagen (−40 % LP) – aber die Krankheit bleibt bei ihnen.`, go: E => (ew.wnd([evU(E.u)], 40), evSetF('krank', 'fertig'), 'Das Regiment lagert abseits. Die Flecken verblassen.') },
       { n: 'Nichts tun', d: () => 'Vielleicht geht es von allein vorbei …', go: () => (evSetF('krank', 'offen'), 'Ihr hofft das Beste.') }
     ]
   },
   krank2: {
     n: 'Die Seuche breitet sich aus',
     when: 'any',
-    w: 20,
+    w: EVKW,
     need: () => evAfter('krank', 'offen'),
     why: () => 'Die fremde Krankheit',
     t: () => 'Die Flecken sind überall. Das ganze Lager hustet.',
     o: [
       { n: 'Heilkräuter verteilen', d: () => 'Gib 2 Kräuter ab.', ok: () => evStone('u').length >= 2, go: () => (evPay('u', 2), evSetF('krank', 'fertig'), 'Die Seuche ist gebrochen.') },
-      { n: 'Durchstehen', d: () => 'Alle Regimenter −15 % LP in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'hpP', -15), evSetF('krank', 'fertig'), 'Geschwächt, aber am Leben: −15 % LP.') }
+      { n: 'Durchstehen', d: () => ewD.wnd(evRegs(), 25, 'Alle Regimenter'), go: () => (ew.wnd(evRegs(), 25), evSetF('krank', 'fertig'), 'Geschwächt, aber am Leben.') }
     ]
   },
   /* ── Der Wanderprediger ── */
@@ -100,32 +103,32 @@ Object.assign(EVT, {
     ok: () => !evF('pred'),
     t: () => 'Ein Prediger in Lumpen spricht am Feuer von einem heiligen Krieg. Die Männer hören gebannt zu.',
     o: [
-      { n: 'Zuhören lassen', d: () => 'Alle +1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 1), evSetF('pred', 'ja'), 'Seine Worte entflammen die Herzen: +1 Mut.') },
+      { n: 'Zuhören lassen', d: () => ewD.calm(evRegs(), 'Alle Regimenter'), go: () => (ew.calm(evRegs()), evSetF('pred', 'ja'), 'Seine Worte entflammen die Herzen.') },
       { n: 'Fortjagen', d: () => 'Nichts geschieht.', go: () => (evSetF('pred', 'nein'), 'Der Prediger zieht fluchend weiter.') }
     ]
   },
   pred2: {
     n: 'Ein Kreuzzug',
     when: 'any',
-    w: 20,
+    w: EVKW,
     need: () => evAfter('pred', 'ja'),
     why: () => 'Der Wanderprediger',
     t: () => 'Der Prediger ist zurück – mit hundert Pilgern. Sie wollen mit euch in die Schlacht ziehen.',
     o: [
-      { n: 'Mitnehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac))} in die Reserve, alle +1 Angriff, aber −10 % LP (Eiferer).`, ok: () => !!evBasic(S.fac), go: () => (evNewU(evBasic(S.fac)), evAll(evRegs(), 'atk', 1), evAll(evRegs(), 'hpP', -10), evSetF('pred', 'kreuz'), 'Die Pilger ziehen mit. +1 Angriff, −10 % LP.') },
+      { n: 'Mitnehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac))} in die Reserve; alle Regimenter +3 Angriff, beginnen aber angeschlagen (−15 % LP, Eiferer).`, ok: () => !!evBasic(S.fac), go: () => (evNewU(evBasic(S.fac)), ew.big(evRegs(), 'atk', 3), ew.wnd(evRegs(), 15), evSetF('pred', 'kreuz'), 'Die Eiferer schließen sich an.') },
       { n: 'Ablehnen', d: () => 'Nichts geschieht.', go: () => (evSetF('pred', 'fertig'), 'Die Pilger ziehen allein weiter.') }
     ]
   },
   pred3: {
     n: 'Der Märtyrer',
     when: 'any',
-    w: 20,
+    w: EVKW,
     need: () => evAfter('pred', 'kreuz'),
     why: () => 'Der Wanderprediger',
     t: () => 'Der Prediger ist in der Schlacht gefallen. Wo er lag, wächst ein leuchtender Stein aus der Erde.',
     o: [
       { n: 'Den Stein nehmen', d: () => 'Ein Licht-Stein der Güte 2.', go: () => (evSetF('pred', 'fertig'), `Geborgen: ${evGain(1, 'L', 2)}.`) },
-      { n: 'Ein Grabmal errichten', d: () => 'Alle +2 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', 2), evSetF('pred', 'fertig'), 'Sein Grab ist ein Ort des Mutes: +2 Mut.') }
+      { n: 'Ein Grabmal errichten', d: () => `Sein Grab ist ein Ort des Mutes: ${ewD.calm(evRegs(), 'alle Regimenter')}; ${ewD.fear(ewTop(evRegs(), 1))}.`, go: () => (ew.calm(evRegs()), ew.fear(ewTop(evRegs(), 1)), evSetF('pred', 'fertig'), 'Am Grab schwören sie, nicht zu weichen.') }
     ]
   },
   /* ── Die Hexe im Wald ── */
@@ -144,13 +147,13 @@ Object.assign(EVT, {
   hexe2: {
     n: 'Der Preis der Hexe',
     when: 'any',
-    w: 20,
+    w: EVKW,
     need: () => evAfter('hexe', 'schuld', 2),
     why: () => 'Die Hexe im Wald',
     t: () => 'Die Hexe steht im Lager. „Zeit zu bezahlen.“',
     o: [
       { n: 'Bezahlen', d: () => 'Der edelste Rohstoff im Lager.', ok: () => evRawN() > 0, go: () => { const st = S.stash.filter(s => s.type === 'st' && !RES[s.k].el).sort((a, b) => stQ(b) - stQ(a))[0]; S.stash.splice(S.stash.indexOf(st), 1); evSetF('hexe', 'fertig'); return `Sie nimmt ${stName(st)} und verschwindet.`; } },
-      { n: 'Verweigern', d: () => 'Alle −1 Mut und −1 Initiative in der nächsten Schlacht (ein Fluch).', go: () => (evAll(evRegs(), 'ld', -1), evAll(evRegs(), 'ini', -1), evSetF('hexe', 'fertig'), 'Ihr Fluch liegt auf dem Heer: −1 Mut, −1 Initiative.') }
+      { n: 'Verweigern', d: () => `Ein Fluch: ${ewD.wx('nebel')}; alle Regimenter −3 Initiative.`, go: () => (ew.wx('nebel'), ew.big(evRegs(), 'ini', -3), evSetF('hexe', 'fertig'), 'Ihr Fluch liegt auf dem Heer.') }
     ]
   }
 });

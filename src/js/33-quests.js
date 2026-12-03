@@ -59,7 +59,7 @@ hookOn('battle', r => {
     } else if (S.round >= Q.until) {
       Q.done = 'fail';
       S.qFail = (S.qFail || 0) + 1;
-      msg.push(`<b>Auftrag verfehlt (${giver}).</b> Die Enttäuschung drückt auf die Stimmung: alle −1 Mut in der nächsten Schlacht.`);
+      msg.push(`<b>Auftrag verfehlt (${giver}).</b> Die Enttäuschung lähmt das Heer: alle Regimenter −2 Angriff in der nächsten Schlacht.`);
     }
   }
   S.qMsg = msg.join(' ');
@@ -68,7 +68,7 @@ hookOn('battle', r => {
 hookOn('round', () => {
   if (!S || S.mp || !S.fac) return;
   if (S.qFail) {
-    evAll(evRegs(), 'ld', -S.qFail);
+    evAll(evRegs(), 'atk', -2 * S.qFail);
     S.qFail = 0;
   }
   const t = [S.qMsg, ...qActive().map(Q => `Auftrag von ${CHR[Q.c] ? CHR[Q.c].n : '?'}: ${qText(Q)} (noch ${qLeft(Q)} ${qLeft(Q) === 1 ? 'Schlacht' : 'Schlachten'}).`)]
@@ -102,12 +102,12 @@ Object.assign(EVT, {
     },
     t: E => `${CHR[E.q.c].n} tritt vor: „${qText(E.q)}“ Zeit: ${QQ.len} Schlachten. Als Lohn winken ein Stück Ruhm für sein Artefakt und ein seltener Stein.`,
     o: [
-      { n: 'Annehmen', d: () => 'Gelingt es: Belohnung. Verfehlt: alle −1 Mut in einer Schlacht.', go: E => ((S.quests = S.quests || []).push(E.q), `Der Auftrag gilt: ${qText(E.q)}`) },
+      { n: 'Annehmen', d: () => 'Gelingt es: Belohnung. Verfehlt: alle −2 Angriff in einer Schlacht.', go: E => ((S.quests = S.quests || []).push(E.q), `Der Auftrag gilt: ${qText(E.q)}`) },
       { n: 'Ablehnen', d: () => 'Nichts geschieht.', go: () => 'Ein andermal.' }
     ]
   }
 });
 const qRules = ul =>
   ul([
-    `<b>Heldenaufträge:</b> Ein benannter Held oder der General stellt manchmal eine Aufgabe – zwei Siege in Folge, ein Sieg mit kleinem Heer, gegen ein bestimmtes Volk, in einer bestimmten Landschaft oder mit seinem Regiment auf dem Feld. Ihr habt ${QQ.len} Schlachten Zeit (höchstens ${QQ.max} Aufträge zugleich). Gelingt es, wird sein Artefakt um eine Güte besser und ihr bekommt einen seltenen Stein; sonst sinkt die Stimmung (−1 Mut in einer Schlacht).`
+    `<b>Heldenaufträge:</b> Ein benannter Held oder der General stellt manchmal eine Aufgabe – zwei Siege in Folge, ein Sieg mit kleinem Heer, gegen ein bestimmtes Volk, in einer bestimmten Landschaft oder mit seinem Regiment auf dem Feld. Ihr habt ${QQ.len} Schlachten Zeit (höchstens ${QQ.max} Aufträge zugleich). Gelingt es, wird sein Artefakt um eine Güte besser und ihr bekommt einen seltenen Stein; sonst lähmt die Enttäuschung das Heer (−2 Angriff in einer Schlacht).`
   ]);

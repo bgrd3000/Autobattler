@@ -301,8 +301,8 @@
         why: () => 'Ylra im Heer',
         t: () => 'Ylra die Verwelkte träumt vom lebenden Wald. Im Traum blühen die Bäume, und sie weint.',
         o: [
-          { n: 'Sie erlösen', d: () => 'Ylra geht ins Licht. Dafür: ein Leben-Stein und alle Regimenter +10 % LP in der nächsten Schlacht.', go: () => { const u = S.units.find(x => x.ch && x.ch.c === 'hGR2'); if (u) u.ch = null; evAll(evRegs(), 'hpP', 10); return `Ylra lächelt ein letztes Mal. ${evGain(1, 'Y')}.`; } },
-          { n: 'Sie binden', d: () => 'Ylra bleibt und wird mächtiger (ihr Regiment +2 Angriff), aber alle −1 Mut.', go: () => (evAdd(S.units.find(x => x.ch && x.ch.c === 'hGR2'), 'atk', 2), evAll(evRegs(), 'ld', -1), 'Die Wurzeln halten sie fest. +2 Angriff, −1 Mut.') }
+          { n: 'Sie erlösen', d: () => `Ylra geht ins Licht. Dafür: ein Leben-Stein und ${ewD.big(evRegs(), 'hpP', 25, 'alle Regimenter')}.`, go: () => { const u = S.units.find(x => x.ch && x.ch.c === 'hGR2'); if (u) u.ch = null; ew.big(evRegs(), 'hpP', 25); return `Ylra lächelt ein letztes Mal. ${evGain(1, 'Y')}.`; } },
+          { n: 'Sie binden', d: () => 'Ylra bleibt und wird mächtiger: ihr Regiment +4 Angriff und verbreitet Furcht. Doch der Hain trauert – alle anderen −2 Initiative.', go: () => { const u = S.units.find(x => x.ch && x.ch.c === 'hGR2'); ew.big([u], 'atk', 4); ew.fear([u]); ew.big(evRegs().filter(x => x !== u), 'ini', -2); return 'Die Wurzeln halten sie fest.'; } }
         ]
       },
       gr_frost: {
@@ -313,8 +313,8 @@
         why: () => 'Winterland',
         t: () => 'Raureif legt sich auf das Totholz. Das tote Holz wird hart wie Eisen.',
         o: [
-          { n: 'Rinde härten', d: () => 'Alle +1 Rüstung in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'arm', 1), 'Gefrorene Borke: +1 Rüstung.') },
-          { n: 'Ruhen lassen', d: () => 'Alle +5 % LP.', go: () => (evAll(evRegs(), 'hpP', 5), 'Der Hain schläft und heilt: +5 % LP.') }
+          { n: 'Rinde härten', d: () => `${ewD.big(evRegs(), 'arm', 2, 'Alle Regimenter')}, und der Frost bleibt: ${ewD.wx('frost')}.`, go: () => (ew.big(evRegs(), 'arm', 2), ew.wx('frost'), 'Gefrorene Borke.') },
+          { n: 'Ruhen lassen', d: () => `Der Hain schläft und wächst: ${ewD.terr('wood', 'me')}.`, go: () => (ew.terr('wood', 'me'), 'Der Hain schläft und wächst.') }
         ]
       },
       gr_hexenring: {
@@ -326,7 +326,7 @@
         t: () => 'Über Nacht ist ein Ring aus grauen Pilzen um das Lager gewachsen.',
         o: [
           { n: 'Ernten', d: () => '2 Kräuter (Güte 2).', go: () => `Bittere Pilze: ${evGain(2, 'u', 2)}.` },
-          { n: 'Wachsen lassen', d: () => 'Ein Regiment Pilzhexer schließt sich an – oder ein Fluch (ein Regiment −10 % LP).', go: () => (pct(0.6) ? (evNewU('gPH'), 'Aus dem Ring treten Pilzhexer.') : (evAdd(evPickU(evRegs()), 'hpP', -10), 'Der Ring frisst an einem Regiment: −10 % LP.')) }
+          { n: 'Wachsen lassen', d: () => `Ein Regiment Pilzhexer schließt sich an – oder ein Fluch (ein Regiment beginnt angeschlagen, −${EWQ.wnd} % LP).`, go: () => (pct(0.6) ? (evNewU('gPH'), 'Aus dem Ring treten Pilzhexer.') : (ew.wnd([evPickU(evRegs())]), 'Der Ring frisst an einem Regiment.')) }
         ]
       },
       gr_brand: {
@@ -337,8 +337,8 @@
         why: () => 'Feuer im feindlichen Heer',
         t: () => 'Späher melden: Der nächste Gegner führt Feuer mit sich. Die Krähen sind unruhig.',
         o: [
-          { n: 'Rache schwören', d: () => 'Alle +1 Angriff in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'atk', 1), 'Für jeden verbrannten Ast: +1 Angriff.') },
-          { n: 'Feuchte Rinde', d: () => '2 Hanf abgeben: alle +1 Rüstung.', ok: () => evStone('n').length > 1, go: () => (evPay('n'), evPay('n'), evAll(evRegs(), 'arm', 1), 'Nasses Moos auf der Borke: +1 Rüstung.') }
+          { n: 'Rache schwören', d: () => `${ewD.big(evRegs(), 'atk', 3, 'Alle Regimenter')}; die Asche fliegt mit euch: ${ewD.wx('nebel')}.`, go: () => (ew.big(evRegs(), 'atk', 3), ew.wx('nebel'), 'Für jeden verbrannten Ast.') },
+          { n: 'Feuchte Rinde', d: () => `2 Hanf abgeben: ${ewD.big(evRegs(), 'arm', 2, 'alle Regimenter')}; ${ewD.wx('regen')} – nichts brennt.`, ok: () => evStone('n').length > 1, go: () => (evPay('n'), evPay('n'), ew.big(evRegs(), 'arm', 2), ew.wx('regen'), 'Nasses Moos auf der Borke.') }
         ]
       },
       gr_kraehen: {
@@ -350,7 +350,7 @@
         t: () => 'Die Krähen haben auf dem Schlachtfeld gefressen. Eine bringt etwas Glänzendes.',
         o: [
           { n: 'Annehmen', d: () => 'Ein zufälliger Stein (Güte 2).', go: () => `Im Schnabel: ${evGain(1, null, 2)}.` },
-          { n: 'Die Krähen füttern', d: () => 'Krähenschwärme +2 Angriff in der nächsten Schlacht.', go: () => (evAll(evRegs().filter(u => ['gKS', 'gKW', 'gEJ', 'gKF'].includes(u.t)), 'atk', 2), 'Satte Krähen hacken härter: +2 Angriff.') }
+          { n: 'Die Krähen füttern', d: () => 'Krähenschwärme +4 Angriff und verbreiten Furcht in der nächsten Schlacht.', go: () => { const L = evRegs().filter(u => ['gKS', 'gKW', 'gEJ', 'gKF'].includes(u.t)); ew.big(L, 'atk', 4); ew.fear(L); return 'Satte Krähen hacken härter.'; } }
         ]
       }
     },

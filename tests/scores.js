@@ -73,6 +73,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     chk(e2.code === 400, '1 Leben: zweite Niederlage abgelehnt');
     const e5 = await req('POST', '/api/scores', { name: 'Fünfmal', fac: 'he', nb: 0, lv: 5, w: 9, d: 0, l: 5, won: false, sc: 400, n: 5 }, '10.0.3.3');
     chk(e5.code === 200, '5 Leben: fünf Niederlagen erlaubt');
+    /* Chronik-Titel (js/33-chronik.js): wird gespeichert, ohne spitze Klammern, gekürzt */
+    const ct = await req('POST', '/api/scores', { name: 'Titel', fac: 'he', nb: 0, lv: 3, w: 4, d: 0, l: 1, won: false, sc: 500, n: 5, ti: 'Die Schlächter von <b>Glasmeer</b>' + 'x'.repeat(80) }, '10.0.3.4');
+    const te = ct.j && ct.j.list.find(x => x.name === 'Titel');
+    chk(ct.code === 200 && te && te.ti.startsWith('Die Schlächter von bGlasmeer/b') && te.ti.length === 60, 'Chronik-Titel gespeichert, bereinigt und gekürzt');
+    const cn = await req('POST', '/api/scores', { name: 'OhneTitel', fac: 'he', nb: 0, lv: 3, w: 4, d: 0, l: 1, won: false, sc: 400, n: 5, ti: 42 }, '10.0.3.5');
+    chk(cn.code === 200 && cn.j.list.find(x => x.name === 'OhneTitel').ti === undefined, 'kein Titel bei falschem Typ');
     const d0 = await req('GET', '/api/scores?stats=1');
     chk(d0.j.list.some(x => x.name === 'Einmal') && d0.j.list.find(x => x.name === 'Alt').sc === 300, 'ohne ?nb Endlos-Liste; alter Eintrag aus 0.19 zählt je Leben (900 ÷ 3)');
   } catch (e) {
