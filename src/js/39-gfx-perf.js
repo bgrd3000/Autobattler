@@ -1,7 +1,8 @@
 /* Autobattler · Leistungswächter (PixiJS): misst in der Schlacht die Bildzeit auf dem Gerät und nimmt in Stufen
    Last heraus, wenn es stockt – ohne Einstellung, nur abwärts (kein Hin und Her), bis zum Neuladen.
      Stufe 1: keine Spuren, halb so viele Funken und Splitter
-     Stufe 2: zusätzlich einfache Auflösung statt doppelter (auf Handys die größte Entlastung)
+   Die Auflösung senkt er nicht mehr (Florens, 3.12.: Figuren wirkten danach bis zum Neuladen unscharf) – sie stellt
+   der Spieler selbst ein: Schalter „Grafik: Scharf · Flüssig“ (47-grafik.js).
    Neue Stufe: Eintrag in PERF_STEP. Im Test-Build zeigt eine kleine Zeile am Spielfeld Bildzeit und Stufe. */
 const PERF = { lv: 0, ema: 16, slow: 0, wait: 0, last: 0, n: 0, el: null, worst: 0 },
   PERF_SLOW = 34 /* ms je Bild – darunter sind es weniger als 30 Bilder je Sekunde */,
@@ -12,13 +13,6 @@ const PERF_STEP = [
     TRK.off = true;
     trkClear();
     GX.max = Math.round(GX.max / 2);
-  },
-  () => {
-    const r = GFX.app.renderer;
-    if (r.resolution > 1) {
-      r.resolution = 1;
-      GFX.app.resize();
-    }
   }
 ];
 function perfDown() {

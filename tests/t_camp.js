@@ -54,7 +54,7 @@ click('recruit',cc+'|auto');chk(S.chr.some(ch=>ch.c===cc&&chLv(ch)===CHLV&&ch.q=
   for (let i = 0; i < 70; i++) { T += 80; perfTick(); }
   const one = PERF.lv, off = TRK.off, half = GX.max;
   for (let i = 0; i < 120; i++) { T += 80; perfTick(); }
-  chk(calm === 0 && one === 1 && off === true && half === Math.round(gm / 2) && PERF.lv === 2 && GFX.app.renderer.resolution === 1, 'Leistungswächter: 60 Bilder/s bleibt Stufe 0, anhaltend 80 ms senkt erst auf 1 (Spuren aus, Funken halb), dann auf 2 (Auflösung 1)');
+  chk(calm === 0 && one === 1 && off === true && half === Math.round(gm / 2) && PERF.lv === 1 && GFX.app.renderer.resolution === 2, 'Leistungswächter: 60 Bilder/s bleibt Stufe 0, anhaltend 80 ms senkt auf 1 (Spuren aus, Funken halb), die Auflösung bleibt (Schalter „Grafik“, 47-grafik.js)');
   performance.now = P0; S.phase = ph; GX.max = gm; TRK.off = false; GFX.app = app; PERF.lv = 0;
 }
 
