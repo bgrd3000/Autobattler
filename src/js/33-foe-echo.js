@@ -54,7 +54,7 @@ const ECHO = [
   const fs0 = foeSpeech;
   foeSpeech = function (ai) {
     const R = fs0(ai);
-    if (!S || S.mp) return R;
+    if (!S || mpOff('echo')) return R;
     const add = [];
     for (const f of ECHO) {
       if (add.length >= ECHQ.max) break;
@@ -71,15 +71,18 @@ const ECHO = [
   };
 }
 /* Runde: General des nächsten Gegners merken (33-foe-rede.js setzt ihn nach der Schlacht manchmal zurück) */
-hookOn('round', () => {
-  if (!S || S.mp || !S.fac || !S.opp || !S.opp.fac) return;
+function echRound() {
+  if (!S || mpOff('echo') || !S.fac || !S.opp || !S.opp.fac) return;
   S.echCur = { ai: S.opp.n, gn: S.opp.gn || '' };
   /* Rede neu: Stil, Ruf und Folgen dieser Runde stehen erst jetzt fest (Module laden nach 33-foe-rede.js) */
   if (S.foeTalk) S.foeTalk = foeSpeech(S.opp);
+}
+hookOn('round', () => {
+  if (S && !S.mp) echRound();
 });
 /* Schlacht: Ausgang gegen diesen General merken */
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || !S.echCur || S.echR === S.round) return;
+  if (!S || mpOff('echo') || !S.fac || !r || !S.echCur || S.echR === S.round) return;
   S.echR = S.round;
   const foe = (r.rep || []).filter(o => o.side === 1 && !o.sg),
     n0 = foe.reduce((a, o) => a + (o.n0 || 0), 0),

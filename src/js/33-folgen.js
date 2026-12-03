@@ -45,9 +45,12 @@ hookOn('evtPick', P => {
   ewLog('folge', 'Diese Entscheidung wird Folgen haben …');
 });
 EWK.folge = 'Später';
-/* Runde: ist eine Folge fällig und kein Ereignis gezogen, kommt sie sicher */
+/* Runde: ist eine Folge fällig und kein Ereignis gezogen, kommt sie sicher (Mehrspieler: nach dem Draft, 46-mp-feld.js) */
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac || S.round < 2 || S.evt) return;
+  if (S && !S.mp) folRound();
+});
+function folRound() {
+  if (!S || mpOff('events') || !S.fac || S.round < 2 || S.evt) return;
   const f = (S.fol || []).filter(x => x.at <= S.round).sort((a, b) => a.at - b.at)[0];
   if (!f) return;
   const id = `fol_${f.k}`,
@@ -64,7 +67,7 @@ hookOn('round', () => {
   S.evt = E;
   /* der Bote führt jetzt das Heer: Rede neu (33-foe-rede.js lief in dieser Runde schon) */
   if (f.k === 'bote' && S.foeTalk && S.opp && typeof foeSpeech === 'function') S.foeTalk = foeSpeech(S.opp);
-});
+}
 hookOn('newRun', () => {
   S.fol = [];
 });

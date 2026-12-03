@@ -25260,6 +25260,8 @@ function startRound() {
       ? `Erst Draft mit allen Heeren (${DRP} Packs zu je ${DRS} Steinen), dann bauen und aufstellen.`
       : `Diesmal kein Draft (nur vor jeder zweiten Schlacht) – direkt bauen und aufstellen.`);
   S.msg = S.msg0;
+  /* Mehrspieler: mpRound setzt danach eine eigene Meldung – was die Haken der Runde anhängen, merkt sich S.msgHk */
+  const m0 = S.msg0.length;
   if (!dr) {
     /* ohne Draft gleich weiter zum Bauen */
     if (S.fac) {
@@ -25268,6 +25270,7 @@ function startRound() {
     }
   }
   hookEmit('round');
+  S.msgHk = (S.msg0 || '').slice(m0);
 }
 function itemVal(it, col, stash, f) {
   if (it.type === 'st') {
@@ -26930,7 +26933,7 @@ function heroSitePlace(k) {
   return { k, x: +(GW / 2).toFixed(1), y: +(GH / 2).toFixed(1) };
 }
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac) return;
+  if (!S || mpOff('heroWin') || !S.fac) return;
   if (S.rspec && S.map && S.map.i === S.rspec.i && !S.map.hsite) {
     S.map.hsite = heroSitePlace(S.rspec.k);
     const t = ` <b>Besonderes Schlachtfeld:</b> ${HSITE[S.rspec.k].n} (leuchtet auf der Karte) – ${HSITE[S.rspec.k].w}.`;
@@ -26971,7 +26974,7 @@ function heroSiteWin(k, who) {
   return { art: id, src: 'site', site: k };
 }
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || S.hwinR === S.round) return;
+  if (!S || mpOff('heroWin') || !S.fac || !r || S.hwinR === S.round) return;
   S.hwinR = S.round;
   const site = S.map && S.map.hsite,
     win = r.out === 'win';
@@ -27256,12 +27259,12 @@ const heroRules = ul =>
     `<b>Benannte Helden:</b> ${Object.keys(HERO).length} Helden mit Namen – je Volk drei (Unteroffizier, Held, General) und ${Object.keys(HERO).filter(c => HERO[c].hf === '*').length} <b>Wanderer</b>, die jedem Volk dienen. Jeder kommt höchstens einmal je Feldzug vor, voll ausgebildet, mit eigener Fähigkeit und eigenem Artefakt (schon angelegt). Ein Held-General löst deinen bisherigen General ab.`,
     `<b>So findest du sie:</b> selten als Wanderer im Draft-Pack (✦ Held); beim Anwerben – je Gütepunkt der Steine ${Math.round(HEROQ.rec * 100)} % (höchstens ${Math.round(HEROQ.recMax * 100)} %), dass sich statt des Charakters der Held meldet, der aus ihm hervorgeht; nach einem Sieg (${Math.round(HEROQ.win * 100)} %); oder auf einem besonderen Schlachtfeld.`,
     `<b>Besondere Schlachtfelder:</b> Selten (${Math.round(HEROQ.spec * 100)} % je Kartenwahl) ist ein Feld markiert (✦) – eine Entdeckung. Es gibt ${Object.keys(HSITE).length} solcher Orte in allen Landschaften; jeder hat sein eigenes Schlachtfeld mit eigener Stimmung, der Ort liegt in der Mitte und leuchtet. Manche Ereignisse führen euch zu einem Ort. Wer die Schlacht gewinnt, bekommt ihn – verlierst du, nimmt ihn das gegnerische Heer. Die meisten Orte gibt es nur einmal je Feldzug. Bekannt sind: ${['hero', 'sword', 'crown', 'horn', 'stones'].map(k => `<b>${HSITE[k].n}</b> (${HSITE[k].w})`).join(', ')} – die übrigen müsst ihr selbst finden.`,
-    `Auch die KI-Heere finden Helden (im Draft und auf besonderen Schlachtfeldern). Im Mehrspieler gibt es Helden nur beim Anwerben.`,
+    `Auch die KI-Heere finden Helden (im Draft und auf besonderen Schlachtfeldern). Im Mehrspieler gibt es Helden beim Anwerben und nach Siegen.`,
     `<b>Die Helden:</b> ${FK.concat('*').map(f => `${f === '*' ? 'Wanderer' : FAC[f].n}: ${Object.keys(HERO).filter(c => HERO[c].hf === f).map(c => HERO[c].n).join(', ')}`).join(' · ')}.`
   ]);
 
 /* Autobattler · Ereignisse zwischen den Schlachten (Florens, 1.12.; für 0.20)
-   Zu Beginn einer Runde (ab Runde 2, nur Einzelspiel) zieht der Feldzug mit EVQ.p ein Ereignis: eine Karte mit zwei
+   Zu Beginn einer Runde (ab Runde 2; im Mehrspieler nach dem Draft, 46-mp-feld.js) zieht der Feldzug mit EVQ.p ein Ereignis: eine Karte mit zwei
    oder drei Wahlmöglichkeiten. Viele Karten haben einen Auslöser (need): das Schlachtfeld, auf dem das Heer lagert
    (Gelände, Landschaft, Wetter, Name), Regimenter und Rollen im Heer, angelegte Gegenstände, Steine im Lager oder die
    letzten Schlachten. Ausgelöste Karten werden bevorzugt gezogen (Gewicht EVQ.wt statt 1) – so erzählt das Lager,
@@ -27486,23 +27489,29 @@ function evDraw(out) {
 }
 /* nach der Schlacht: Ausgang und Serie merken, Wirkungen „für die nächste Schlacht“ löschen */
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r) return;
+  if (!S || mpOff('events') || !S.fac || !r) return;
   const win = r.out === 'win',
     st = S.evStreak || 0;
   S.evStreak = win ? Math.max(0, st) + 1 : Math.min(0, st) - 1;
   S.evLast = { out: win ? 'win' : 'loss', fac: S.opp ? S.opp.fac : '' };
   [...S.units, ...evFoe()].forEach(u => delete u.ev);
 });
-/* neue Runde: vielleicht ein Ereignis; die KI-Heere bekommen zum Ausgleich ab und zu einen Rohstoff */
-hookOn('round', () => {
-  if (!S || S.mp || !S.fac || S.round < 2 || S.evt) return;
+/* neue Runde: vielleicht ein Ereignis; die KI-Heere bekommen zum Ausgleich ab und zu einen Rohstoff.
+   Im Mehrspieler ruft 46-mp-feld.js evRound erst nach dem Draft auf (der Tisch wartet nicht); die KI-Heere dort
+   gehören dem Server und bekommen nichts. */
+function evRound() {
+  if (!S || mpOff('events') || !S.fac || S.round < 2 || S.evt) return;
   if (Math.random() >= EVQ.p) return;
   const E = evDraw(S.evLast ? S.evLast.out : 'any');
   if (!E) return;
   S.evt = E;
-  (S.ai || []).forEach(ai => {
-    if (Math.random() < EVQ.ai) ai.stash.push({ type: 'st', k: typeof rollRK === 'function' ? rollRK() : RK[rnd(RK.length)], q: 1 });
-  });
+  if (!S.mp)
+    (S.ai || []).forEach(ai => {
+      if (Math.random() < EVQ.ai) ai.stash.push({ type: 'st', k: typeof rollRK === 'function' ? rollRK() : RK[rnd(RK.length)], q: 1 });
+    });
+}
+hookOn('round', () => {
+  if (S && !S.mp) evRound();
 });
 hookOn('newRun', () => {
   S.evt = null;
@@ -27542,7 +27551,8 @@ regAct({
   const bu0 = bu;
   bu = function (u, side, bn) {
     const b = bu0(u, side, bn),
-      e = u && u.ev;
+      /* Mehrspieler: u.xb trägt schon alle Wirkungen (35-mpcore.js) */
+      e = u && !u.xb && u.ev;
     if (!e) return b;
     if (e.atk) b.atk = Math.max(1, b.atk + e.atk);
     if (e.arm) b.arm = Math.max(0, b.arm + e.arm);
@@ -27567,7 +27577,7 @@ const EVB = [],
   const bu1 = bu;
   bu = function (u, side, bn) {
     const b = bu1(u, side, bn);
-    if (u) for (const f of EVB) f(u, b, side);
+    if (u) for (const f of EVB) if (!u.xb || f.xb) f(u, b, side);
     return b;
   };
 }
@@ -29148,14 +29158,15 @@ EVB.push((u, b) => {
 });
 /* nach jeder Schlacht: Ruhm, Narben, Erzfeind */
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || S.glR === S.round) return;
+  if (!S || mpOff('glory') || !S.fac || !r || S.glR === S.round) return;
   S.glR = S.round;
   glAfter(r);
-  nemAfter(r);
+  /* Erzfeind: braucht die KI-Heere des Servers – im Mehrspieler (noch) aus */
+  if (!S.mp) nemAfter(r);
 });
 /* neue Runde: Meldungen und Hinweis, wenn der Erzfeind der nächste Gegner ist */
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac) return;
+  if (!S || mpOff('glory') || !S.fac) return;
   const A = nemAI();
   if (A) (A.units || []).forEach(u => (u.nemOf = S.nem.ai));
   const t = [S.glNews, S.glNemMsg, nemIsOpp() ? `<b>⚔ Erzfeind:</b> ${S.nem.n} führt das nächste Heer (Stufe ${S.nem.lv}: +${10 * S.nem.lv} % LP${S.nem.lv >> 1 ? `, +${S.nem.lv >> 1} Angriff` : ''}${S.nem.lv >= 2 ? ', +1 Mut' : ''}).` : '']
@@ -29275,7 +29286,7 @@ ROUTETAGS.push(i =>
       : ''
 );
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac) return;
+  if (!S || mpOff('sets') || !S.fac) return;
   S.hortOn = !!(S.map && S.map.i === hortIdx() && (S.tmap || 0) >= TMQ.need);
   if (S.hortOn) {
     const t = ' <b>🗺 Drachenhort:</b> Gewinne diese Schlacht, und der Hort gehört dir.';
@@ -29547,7 +29558,7 @@ function qReward(Q) {
   return `${t ? t + ', ' : ''}${stName({ type: 'st', k, q: 2 })}`;
 }
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || S.qR === S.round) return;
+  if (!S || mpOff('quests') || !S.fac || !r || S.qR === S.round) return;
   S.qR = S.round;
   const msg = [];
   for (const Q of qActive()) {
@@ -29565,7 +29576,7 @@ hookOn('battle', r => {
 });
 /* Malus nach verfehltem Auftrag: erst in der neuen Runde anheften (die Wirkungen der letzten Schlacht sind dann gelöscht) */
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac) return;
+  if (!S || mpOff('quests') || !S.fac) return;
   if (S.qFail) {
     evAll(evRegs(), 'atk', -2 * S.qFail);
     S.qFail = 0;
@@ -30455,6 +30466,8 @@ const foePick = L => L[rnd(L.length)],
   /* Name des Generals eines KI-Heeres (einmal gewürfelt; der Erzfeind behält ihn) */
   foeGen = ai => {
     if (!ai) return '';
+    /* Mehrspieler: ein Mensch führt sein Heer selbst */
+    if (ai.human) return (ai.gn = ai.n);
     if (S.nem && S.nem.ai === ai.n) ai.gn = S.nem.n;
     if (!ai.gn) {
       /* einer der acht Gefährten (33-gefaehrten.js) – je Feldzug höchstens einmal, nie, wenn er bei dir dient */
@@ -30505,19 +30518,23 @@ function foeSpeech(ai) {
   if (her.length) P.push(`<b>${CHR[her[0].c].n}</b> reitet an meiner Seite.`);
   if (gear.length) P.push(V.it(`<b>${RELI[gear[0].r].n}</b>`));
   const n = foeRegs(ai).length;
-  P.push(`${n} ${n === 1 ? 'Regiment wartet' : 'Regimenter warten'} auf euch.`);
-  return { ai: ai.n, gn: foeGen(ai), fac: ai.fac, P, core: core.map(u => ({ t: u.t, s: u.s || 1, eq: eqList(u).map(([, r]) => r) })), gear: gear.slice(0, 4), her: her.map(ch => ch.c), c: (foeGenCh(ai) || {}).c || '' };
+  /* gegen einen Menschen (Mehrspieler) ist sein Heer bis zur Schlacht geheim */
+  P.push(n ? `${n} ${n === 1 ? 'Regiment wartet' : 'Regimenter warten'} auf euch.` : ai.human ? 'Mein Heer seht ihr früh genug.' : '');
+  return { ai: ai.n, gn: foeGen(ai), fac: ai.fac, P: P.filter(Boolean), core: core.map(u => ({ t: u.t, s: u.s || 1, eq: eqList(u).map(([, r]) => r) })), gear: gear.slice(0, 4), her: her.map(ch => ch.c), c: (foeGenCh(ai) || {}).c || '' };
 }
 
-/* Rede zu Beginn der Runde (nach Ereignis und Rückmeldung) */
-hookOn('round', () => {
-  if (!S || S.mp || !S.fac || !S.opp || !S.opp.fac) return;
+/* Rede zu Beginn der Runde (nach Ereignis und Rückmeldung); im Mehrspieler nach dem Draft (46-mp-feld.js) */
+function foeRound() {
+  if (!S || mpOff('rede') || !S.fac || !S.opp || !S.opp.fac) return;
   foeGen(S.opp);
   S.foeTalk = foeSpeech(S.opp);
+}
+hookOn('round', () => {
+  if (S && !S.mp) foeRound();
 });
 /* Begegnungen merken (für den Rückblick) */
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !S.opp || !r) return;
+  if (!S || mpOff('rede') || !S.fac || !S.opp || !r) return;
   const H = ((S.foeH = S.foeH || {})[S.opp.n] = S.foeH[S.opp.n] || { w: 0, l: 0 });
   /* aus Sicht des Gegners: last = 'win', wenn er gewonnen hat */
   H.last = r.out === 'win' ? 'loss' : 'win';
@@ -30673,7 +30690,7 @@ const rufV = () => (S && S.ruf) || 0,
   rufName = (v = rufV()) => RUFL[rufLv(v)].n,
   /* Ruf ändern; schreibt ins Protokoll der Ereignis-Wahl (falls offen) und merkt Stufenwechsel */
   rufAdd = (d, why) => {
-    if (!S || S.mp || !d) return '';
+    if (!S || mpOff('ruf') || !d) return '';
     const v0 = rufV(),
       v = Math.max(RUFQ.min, Math.min(RUFQ.max, v0 + d));
     S.ruf = v;
@@ -30695,14 +30712,14 @@ hookOn('evtPick', P => {
 });
 /* vernichtender Sieg: kein feindliches Regiment überlebt */
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || r.out !== 'win' || S.rufR === S.round) return;
+  if (!S || mpOff('ruf') || !S.fac || !r || r.out !== 'win' || S.rufR === S.round) return;
   S.rufR = S.round;
   const foe = (r.rep || []).filter(o => o.side === 1 && !o.sg);
   if (foe.length && foe.every(o => !o.alive)) rufAdd(RUFQ.crush, 'niemand verschont');
 });
 /* Runde: Meldung zum Stufenwechsel, Gaben der Dörfer */
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac) return;
+  if (!S || mpOff('ruf') || !S.fac) return;
   const L = rufLv(),
     T = [];
   if (S.rufMsg) T.push(S.rufMsg);
@@ -30720,10 +30737,11 @@ hookOn('newRun', () => {
 });
 /* in der Schlacht: Gegner zittern vor Gnadenlosen; Gerühmte stehen fester */
 EVB.push((u, b, side) => {
-  if (!S || S.mp || !S.fac) return;
+  if (!S || mpOff('ruf') || !S.fac) return;
   const L = rufLv();
   if (!L) return;
-  if (L < 0 && side === 1 && S.opp && ((S.opp.units || []).includes(u) || (S.opp.army || []).includes(u))) evBuf(b, { ld: L });
+  /* Gegner zittern: wirkt auf das fremde Heer – im Mehrspieler nicht (gegen Menschen nur eigene Wirkungen) */
+  if (L < 0 && side === 1 && !S.mp && S.opp && ((S.opp.units || []).includes(u) || (S.opp.army || []).includes(u))) evBuf(b, { ld: L });
   if (L >= 2 && side === 0 && S.units && S.units.includes(u)) evBuf(b, { ld: 1 });
 });
 /* Karten: Söldner und Beute bei Gnadenlosen, Helden und Gefährten bei Ehrenhaften öfter */
@@ -30809,9 +30827,12 @@ hookOn('evtPick', P => {
   ewLog('folge', 'Diese Entscheidung wird Folgen haben …');
 });
 EWK.folge = 'Später';
-/* Runde: ist eine Folge fällig und kein Ereignis gezogen, kommt sie sicher */
+/* Runde: ist eine Folge fällig und kein Ereignis gezogen, kommt sie sicher (Mehrspieler: nach dem Draft, 46-mp-feld.js) */
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac || S.round < 2 || S.evt) return;
+  if (S && !S.mp) folRound();
+});
+function folRound() {
+  if (!S || mpOff('events') || !S.fac || S.round < 2 || S.evt) return;
   const f = (S.fol || []).filter(x => x.at <= S.round).sort((a, b) => a.at - b.at)[0];
   if (!f) return;
   const id = `fol_${f.k}`,
@@ -30828,7 +30849,7 @@ hookOn('round', () => {
   S.evt = E;
   /* der Bote führt jetzt das Heer: Rede neu (33-foe-rede.js lief in dieser Runde schon) */
   if (f.k === 'bote' && S.foeTalk && S.opp && typeof foeSpeech === 'function') S.foeTalk = foeSpeech(S.opp);
-});
+}
 hookOn('newRun', () => {
   S.fol = [];
 });
@@ -30991,12 +31012,12 @@ function tatAfter(r) {
   if (news.length) S.tatNews = news.join('; ') + '.';
 }
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || S.tatR === S.round) return;
+  if (!S || mpOff('taten') || !S.fac || !r || S.tatR === S.round) return;
   S.tatR = S.round;
   tatAfter(r);
 });
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac || !S.tatNews) return;
+  if (!S || mpOff('taten') || !S.fac || !S.tatNews) return;
   S.msg0 = (S.msg0 || '') + ' ' + S.tatNews;
   S.msg = (S.msg || '') + ' ' + S.tatNews;
   S.tatNews = '';
@@ -31062,7 +31083,7 @@ const marCocky = () => {
     return L.join(' · ');
   };
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || S.marR === S.round) return;
+  if (!S || mpOff('marsch') || !S.fac || !r || S.marR === S.round) return;
   S.marR = S.round;
   const c0 = marCocky();
   S.mar = (S.mar || 0) + 1;
@@ -31073,7 +31094,7 @@ hookOn('battle', r => {
   S.marC = c0;
 });
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac || S.round < 2) return;
+  if (!S || mpOff('marsch') || !S.fac || S.round < 2) return;
   const c = marCocky(),
     T = [];
   if (S.marNews) T.push(S.marNews);
@@ -31096,7 +31117,7 @@ hookOn('evtPick', P => {
   if (n) marRest(n, 'ruhige Tage');
 });
 EVB.push((u, b, side) => {
-  if (!S || S.mp || side !== 0 || !S.units || !S.units.includes(u) || U[u.t].king) return;
+  if (!S || mpOff('marsch') || side !== 0 || !S.units || !S.units.includes(u) || U[u.t].king) return;
   const c = marCocky(),
     F = marFx();
   if (c) evBuf(b, { atk: c, arm: -c });
@@ -31120,7 +31141,7 @@ Object.assign(EVT, {
 });
 /* Kopfzeile: „ · Übermut“ / „ · Erschöpft“ (roundTxt in 30-state.js ruft marTag) */
 function marTag() {
-  return S && !S.mp && S.fac ? (marCocky() ? ' · Übermut' : '') + (marTired() ? ' · Erschöpft' : '') : '';
+  return S && !mpOff('marsch') && S.fac ? (marCocky() ? ' · Übermut' : '') + (marTired() ? ' · Erschöpft' : '') : '';
 }
 const marRules = () =>
   `<b>Übermut:</b> Ab ${MARQ.cocky} Siegen in Folge stürmt dein Heer übermütig vor: +1 Angriff, −1 Rüstung (ab ${MARQ.cocky2} Siegen +2/−2). Eine Niederlage beendet ihn. <b>Erschöpfung:</b> Jede Schlacht ohne Rast zählt; ab der ${MARQ.tired}. Schlacht verlieren deine Regimenter je weitere Schlacht ${MARQ.hp} % LP (höchstens ${MARQ.cap} %), ab der ${MARQ.tired2}. dazu 1 Initiative. Rast bringen die Karte „Rast einlegen?“, ruhige Ereignis-Wahlen (Ruhen, Feiern, Zuhören …) und Niederlagen (das Heer sammelt sich). In der Kopfzeile steht „Übermut“ oder „Erschöpft“.`;
@@ -31392,7 +31413,7 @@ const ECHO = [
   const fs0 = foeSpeech;
   foeSpeech = function (ai) {
     const R = fs0(ai);
-    if (!S || S.mp) return R;
+    if (!S || mpOff('echo')) return R;
     const add = [];
     for (const f of ECHO) {
       if (add.length >= ECHQ.max) break;
@@ -31409,15 +31430,18 @@ const ECHO = [
   };
 }
 /* Runde: General des nächsten Gegners merken (33-foe-rede.js setzt ihn nach der Schlacht manchmal zurück) */
-hookOn('round', () => {
-  if (!S || S.mp || !S.fac || !S.opp || !S.opp.fac) return;
+function echRound() {
+  if (!S || mpOff('echo') || !S.fac || !S.opp || !S.opp.fac) return;
   S.echCur = { ai: S.opp.n, gn: S.opp.gn || '' };
   /* Rede neu: Stil, Ruf und Folgen dieser Runde stehen erst jetzt fest (Module laden nach 33-foe-rede.js) */
   if (S.foeTalk) S.foeTalk = foeSpeech(S.opp);
+}
+hookOn('round', () => {
+  if (S && !S.mp) echRound();
 });
 /* Schlacht: Ausgang gegen diesen General merken */
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || !S.echCur || S.echR === S.round) return;
+  if (!S || mpOff('echo') || !S.fac || !r || !S.echCur || S.echR === S.round) return;
   S.echR = S.round;
   const foe = (r.rep || []).filter(o => o.side === 1 && !o.sg),
     n0 = foe.reduce((a, o) => a + (o.n0 || 0), 0),
@@ -31452,7 +31476,7 @@ const regName = u => (u ? (u.tat && u.tat.n) || u.gn || (U[u.t] ? U[u.t].n : 'Re
   regBare = n => String(n || '').replace(/^Die /, ''),
   regNamed = u => !!(u && ((u.tat && u.tat.n) || u.gn)),
   fehOf = gn => (gn && S.feh ? S.feh[gn] : null),
-  fehNow = () => (S && !S.mp && S.opp ? fehOf(S.opp.gn) : null),
+  fehNow = () => (S && !mpOff('fehde') && S.opp ? fehOf(S.opp.gn) : null),
   fehList = F => {
     const L = F.fall.map(x => x.n);
     return L.length > 1 ? `${L.slice(0, -1).join(', ')} und ${L[L.length - 1]}` : L[0] || '';
@@ -31490,12 +31514,12 @@ function fehAfter(r) {
   }
 }
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || S.fehR === S.round) return;
+  if (!S || mpOff('fehde') || !S.fac || !r || S.fehR === S.round) return;
   S.fehR = S.round;
   fehAfter(r);
 });
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac) return;
+  if (!S || mpOff('fehde') || !S.fac) return;
   /* erloschene Fehden: kein Heer hat diesen General mehr */
   for (const gn in S.feh || {})
     if (!(S.ai || []).some(a => a.gn === gn)) {
@@ -31567,7 +31591,7 @@ const gefT = c => ((S && S.gefT) || {})[c] || 0,
 
 /* Haltung trifft auf eine Tat: s = +1 Gnade, −1 Härte */
 function gefJudge(s, why) {
-  if (!S || S.mp || !s) return;
+  if (!S || mpOff('gefm') || !s) return;
   const T = (S.gefT = S.gefT || {}),
     R = gefMine()
       .map(ch => {
@@ -31592,7 +31616,7 @@ hookOn('evtPick', P => {
 });
 /* vernichtender Sieg zählt wie Härte (wie im Ruf, 33-ruf.js) */
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || r.out !== 'win' || S.gefR === S.round) return;
+  if (!S || mpOff('gefm') || !S.fac || !r || r.out !== 'win' || S.gefR === S.round) return;
   S.gefR = S.round;
   const foe = (r.rep || []).filter(o => o.side === 1 && !o.sg);
   if (foe.length && foe.every(o => !o.alive)) {
@@ -31627,7 +31651,7 @@ function gefLeave(c) {
   return `<b>${HERO[c].n} verlässt euch:</b> „${GEFM[c].geht}“${to}`;
 }
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac) return;
+  if (!S || mpOff('gefm') || !S.fac) return;
   /* wer geht, murrt nicht vorher noch */
   const go = S.gefGo || [],
     t = [(S.gefMsg || '').replace(/ ?[^.]*? ist mit eurer Führung unzufrieden\./g, m => (go.some(c => m.includes(HERO[c].n)) ? '' : m))];
@@ -31695,7 +31719,7 @@ const vrV = f => ((S && S.vr) || {})[f] || 0,
   vrFN = f => (FAC[f] ? FAC[f].n : f),
   /* Ruf bei Volk f ändern; schreibt ins Protokoll der Ereignis-Wahl und merkt Stufenwechsel */
   vrAdd = (f, d, why) => {
-    if (!S || S.mp || !f || !d || f === S.fac) return '';
+    if (!S || mpOff('vruf') || !f || !d || f === S.fac) return '';
     const L0 = vrLv(f),
       v = Math.max(VRQ.min, Math.min(VRQ.max, vrV(f) + d));
     (S.vr = S.vr || {})[f] = v;
@@ -31717,7 +31741,7 @@ EWK.volk = 'Ruf bei den Völkern';
 
 /* nach der Schlacht: Sieg kostet Ruf beim Volk des Gegners */
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || !S.opp || !S.opp.fac || S.vrR === S.round) return;
+  if (!S || mpOff('vruf') || !S.fac || !r || !S.opp || !S.opp.fac || S.vrR === S.round) return;
   S.vrR = S.round;
   if (r.out !== 'win') return;
   const foe = (r.rep || []).filter(o => o.side === 1 && !o.sg),
@@ -31728,7 +31752,7 @@ hookOn('battle', r => {
 });
 /* Runde: Meldungen, Hilfsregiment des Verbündeten */
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac) return;
+  if (!S || mpOff('vruf') || !S.fac) return;
   const t = [S.vrMsg || ''];
   S.vrMsg = '';
   if (S.vrBund && S.round > 1) {
@@ -32083,14 +32107,14 @@ function rfPlan(r) {
   return P.sort((a, b) => a.fi - b.fi).map(({ fi, side, who, txt, k }) => ({ fi, side, who, t: txt, k }));
 }
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || !r.frames) return;
+  if (!S || mpOff('rufe') || !S.fac || !r || !r.frames) return;
   S.rufe = rfPlan(r);
 });
 {
   const fight0 = fight;
   fight = function () {
     const F = typeof fehNow === 'function' ? fehNow() : null;
-    if (S && !S.mp) S.rfFeh = F ? { ...F, fall: F.fall.slice() } : null;
+    if (S && !mpOff('rufe')) S.rfFeh = F ? { ...F, fall: F.fall.slice() } : null;
     return fight0.apply(this, arguments);
   };
 }
@@ -32137,7 +32161,7 @@ const CHRQ = { keep: 60, show: 40 };
 /* Art → Zeichen in der Liste */
 const CHRK = { schlacht: '⚔', tat: '★', ruhm: '★', nem: '☠', held: '✦', ruf: '⚖', folge: '↻', marsch: '⚑', konter: '◎', evt: '•', ort: '◆', fehde: '⚔', volk: '⚑', erbe: '✦' };
 function chronAdd(k, t, x) {
-  if (!S || S.mp || !S.fac || !t) return;
+  if (!S || mpOff('chron') || !S.fac || !t) return;
   const L = (S.chron = S.chron || []);
   if (L.length && L[L.length - 1].t === t) return;
   L.push({ r: S.round || 0, k, t: String(t).replace(/<[^>]+>/g, ''), map: (S.map && S.map.n) || '', ...(x ? { x } : {}) });
@@ -32153,7 +32177,7 @@ hookOn('evtPick', P => {
 });
 /* nach der Schlacht: Ruhm, Erzfeind, besonderer Ort (33-glory.js lädt vorher und hat seine Meldungen schon gesetzt) */
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || S.chrR === S.round) return;
+  if (!S || mpOff('chron') || !S.fac || !r || S.chrR === S.round) return;
   S.chrR = S.round;
   if (S.glNemMsg) chronAdd('nem', S.glNemMsg);
   (S.glNews || '')
@@ -32164,7 +32188,7 @@ hookOn('battle', r => {
 });
 /* Helden, die sich anschließen (Fenster S.heroNew) */
 hookOn('render', () => {
-  if (!S || S.mp || !S.fac || !S.heroNew || !S.heroNew.c) return;
+  if (!S || mpOff('chron') || !S.fac || !S.heroNew || !S.heroNew.c) return;
   const seen = (S.chrHero = S.chrHero || []);
   if (seen.includes(S.heroNew.c)) return;
   seen.push(S.heroNew.c);
@@ -32239,12 +32263,13 @@ const MPX = {
   aiBuild(ai) {
     aiBuild(ai, rEq(S.round));
   },
-  vsAI(A, ai, map, wx) {
-    return battle(A, aiSide(ai), map, wx);
+  /* fev: Wirkungen aus den Ereignissen des Menschen auf Regimenter dieses KI-Heeres ({ uid: ev }, mpFevClean) */
+  vsAI(A, ai, map, wx, fev) {
+    return battle(mpSideClean(A), aiSide(mpFevOn(ai, fev)), map, wx);
   },
   /* Mensch gegen Mensch: [Sicht A, Sicht B] */
   pvp(A, B, map, wx) {
-    const r = battle(A, B, map, wx);
+    const r = battle(mpSideClean(A), mpSideClean(B), map, wx);
     return [r, flipRes(r)];
   },
   /* KI gegen KI, ohne Bilder: nur das Ergebnis aus Sicht von a */
@@ -32273,6 +32298,11 @@ const MPX = {
     return d;
   },
   rollWx,
+  /* Wetterwunsch eines Menschen (Ereignis „Wetter festlegen“) – nur gegen KI-Heere */
+  wxOk: k => !!(k && WX[k]),
+  fevClean: f => mpFevClean(f),
+  sideClean: A => mpSideClean(A),
+  isKing: u => isK(u),
   NBAT: 8,
   DRP,
   DRS,
@@ -32284,6 +32314,121 @@ const MPX = {
   mapPool: (r, nb) => mapPool(r, nb || 12),
   dims: i => mapWH(!!(MAPS[i] && MAPS[i].big))
 };
+
+/* ── Feldzug-Teile im Mehrspieler (Florens, 3.12.: „so viele Features wie möglich auch im Mehrspieler“;
+   claude/mehrspieler-features.md) ──
+   MPON: welche Teile im Mehrspieler laufen. Ein Modul fragt mpOff(k) statt S.mp – so steht an einer Stelle, was online
+   geht. Teile ohne Eintrag bleiben im Mehrspieler aus (Kartenwahl, KI-Heere: Erzfeind, Konter, Rekruten …). */
+const MPON = {
+  events: 1 /* Ereignisse, Ketten, späte Folgen – im Mehrspieler nach dem Draft (46-mp-feld.js) */,
+  glory: 1 /* Ruhm und Narben (der Erzfeind braucht den Server: aus) */,
+  heroWin: 1 /* Held nach einem Sieg */,
+  quests: 1,
+  chron: 1,
+  taten: 1,
+  rufe: 1,
+  marsch: 1,
+  gefm: 1 /* Gefährten mit Meinung */,
+  fehde: 1,
+  ruf: 1,
+  vruf: 1 /* Ruf bei den Völkern: Meldungen, Bündnis-Söldner; Bonus für fremde Heere nur im Einzelspiel */,
+  rede: 1 /* Rede des feindlichen Generals (gegen Menschen ohne Heer) */,
+  echo: 1,
+  sets: 1 /* Artefakt-Sätze */
+};
+const mpOff = k => !!(typeof S !== 'undefined' && S && S.mp) && !MPON[k];
+
+/* ── Kampfwirkungen mitschicken ──
+   Im Mehrspieler rechnet der Server die Schlacht; dort ist S nur { round, uid, map }. Was die EVB-Haken aus S lesen
+   (Ruhm, Sätze, Taten, Fehde, Marsch …), würde dort fehlen. Der Browser rechnet deshalb beim „Bereit“ für jedes
+   Regiment aus, was alle EVB-Haken und u.ev an seinem Kampfbild ändern (mpXb), und schickt das als u.xb mit. Auf dem
+   Server legt nur der Eintrag unten u.xb an; die übrigen EVB-Haken überspringen ein solches Regiment (33-events.js).
+   Grenzen (MPXB) halten veränderte Browser im Rahmen. */
+const MPXB = { atk: [-6, 10], arm: [-6, 8], ini: [-6, 6], ld: [-4, 4], maxR: [0.5, 2], hpF: [0.15, 1] };
+const mpClamp = (v, [a, b]) => Math.max(a, Math.min(b, +v || 0));
+function mpXb(u, bn) {
+  const full = bu(u, 0, bn),
+    keep = EVB.splice(0, EVB.length),
+    ev = u.ev;
+  delete u.ev;
+  let base;
+  try {
+    base = bu(u, 0, bn);
+  } finally {
+    EVB.push(...keep);
+    if (ev) u.ev = ev;
+  }
+  const d = {};
+  for (const k of ['atk', 'arm', 'ini']) if (full[k] !== base[k]) d[k] = full[k] - base[k];
+  if (base.ld > 0 && full.ld !== base.ld) full.ld === 0 ? (d.ld0 = 1) : (d.ld = full.ld - base.ld);
+  if (full.max !== base.max && base.max > 0) d.maxR = +(full.max / base.max).toFixed(4);
+  if (full.max > 0 && full.hp !== full.max) d.hpF = +(full.hp / full.max).toFixed(4);
+  if (full.fear && !base.fear) d.fear = 1;
+  return Object.keys(d).length ? d : null;
+}
+/* Server: u.xb prüfen (nur bekannte Felder, in Grenzen); u.ev der Menschen gilt nicht mehr (steckt in u.xb) */
+function mpXbClean(x) {
+  if (!x || typeof x !== 'object') return null;
+  const d = {};
+  for (const k in MPXB) if (x[k] != null) d[k] = mpClamp(x[k], MPXB[k]);
+  if (x.ld0) d.ld0 = 1;
+  if (x.fear) d.fear = 1;
+  return d;
+}
+function mpSideClean(A) {
+  if (!A || !Array.isArray(A.us)) return A;
+  A.us = A.us.map(u => {
+    if (!u || !u.xb) return u;
+    const v = { ...u, xb: mpXbClean(u.xb) };
+    delete v.ev;
+    return v;
+  });
+  return A;
+}
+/* Im Kampfbild: u.xb anlegen (f.xb = 1: läuft auch für Regimenter mit u.xb, die übrigen EVB-Haken nicht) */
+{
+  const f = (u, b) => {
+    const x = u.xb;
+    if (!x) return;
+    if (x.atk) b.atk = Math.max(1, b.atk + x.atk);
+    if (x.arm) b.arm = Math.max(0, b.arm + x.arm);
+    if (x.ini && b.ini) b.ini = Math.max(1, b.ini + x.ini);
+    if (x.ld && b.ld) b.ld = Math.max(1, b.ld + x.ld);
+    if (x.ld0) b.ld = 0;
+    if (x.maxR) b.hp = b.max = Math.max(1, Math.round(b.max * x.maxR));
+    if (x.hpF) b.hp = Math.max(1, Math.round(b.max * x.hpF));
+    if (x.fear) b.fear = true;
+  };
+  f.xb = 1;
+  EVB.push(f);
+}
+/* Wirkungen eines Menschen auf das KI-Heer, gegen das er kämpft (Ereignisse: Feind fehlt, angeschlagen, ±Werte).
+   Höchstens MPFEV.n Regimenter, Werte in Grenzen; „fehlt“ höchstens MPFEV.out, eins bleibt immer. */
+const MPFEV = { n: 6, out: 2, atk: [-6, 6], arm: [-6, 6], ini: [-6, 6], ld: [-4, 4], hpP: [-50, 50], wnd: [0, 80] };
+function mpFevClean(f) {
+  if (!f || typeof f !== 'object') return null;
+  const o = {};
+  let n = 0,
+    out = 0;
+  for (const id in f) {
+    if (n >= MPFEV.n) break;
+    const e = f[id];
+    if (!e || typeof e !== 'object') continue;
+    const v = {};
+    for (const k of ['atk', 'arm', 'ini', 'ld', 'hpP', 'wnd']) if (e[k]) v[k] = mpClamp(e[k], MPFEV[k]);
+    if (e.calm) v.calm = 1;
+    if (e.fear) v.fear = 1;
+    if (e.out && out < MPFEV.out) (v.out = 1), out++;
+    if (Object.keys(v).length) (o[id] = v), n++;
+  }
+  return n ? o : null;
+}
+function mpFevOn(ai, fev) {
+  if (!fev || !ai) return ai;
+  const army = (ai.army || []).map(u => (fev[u.uid] && !isK(u) ? { ...u, ev: fev[u.uid] } : u)),
+    keep = army.filter(u => !(u.ev && u.ev.out));
+  return { ...ai, army: keep.some(u => !isK(u)) ? keep : army };
+}
 
 /* Autobattler · Spielstand des Einzelspiels: liegt im Browser (localStorage), nicht auf dem Server.
    Gespeichert wird nach jeder Aktion (höchstens alle 2 s) und beim Verlassen der Seite; ein Gerät hat genau
@@ -43918,7 +44063,7 @@ function rulesHTML() {
         `<b>Spieloptionen</b> (vor dem Einzelspiel, später über ⚙ in der Volkswahl): der Name deines Heeres – er steht in der Rangliste und am Ende in der Bestenliste –, 2–${NMAX} Heere, 1, 3 oder 5 Leben, die Völker im Spiel und für jedes KI-Heer ein festes Volk oder Zufall. Ein Volk darf mehrfach antreten, auch dein eigenes. Zufall nimmt aus den Völkern im Spiel zuerst verschiedene, erst danach doppelte. Jedes KI-Heer trägt einen eigenen Namen. Du kämpfst reihum gegen jedes KI-Heer. Die übrigen KI-Heere schlagen paarweise eigene Schlachten; bei ungerader Zahl setzt eines aus. Ergebnisse zählen für die Rangliste.`,
         `<b>Rekruten</b> (Spieloption, nur im Einzelspiel): Aus – Regimenter sind vor jeder Schlacht wieder voll. Großzügig (Start ${REKO.lv[1].start}) oder Spürbar (Start ${REKO.lv[2].start}): Jedes Regiment kostet so viele Rekruten, wie es Mann hat (Wesen nichts); reicht der Vorrat nicht, steht es unterbesetzt im Heer. Von deinen Gefallenen kehrt die Hälfte verwundet zurück, die andere Hälfte ist verloren. Zu Beginn jeder Runde kommen ${REKO.inc} Rekruten dazu und füllen die Lücken (teuerste Regimenter zuerst); nach einem Sieg ${Math.round(REKO.prey * 100)} % der gefallenen Gegner, nach einer Niederlage ${REKO.loss} Freiwillige. Ein Regiment ganz ohne Mann bleibt im Lager. Die KI-Heere spielen nach denselben Regeln.`,
         `Zwischen den Schlachten zeigt die Rangliste alle Heere: Sieg 3 Punkte, Niederlage 0.`,
-        `<b>Mehrspieler:</b> Auch hier gibt es keine feste Zahl Schlachten. Wer ein Spiel anlegt, wählt 1, 3 oder 5 Leben für alle Menschen. Wer sie verloren hat, verlässt mit seinem Heer den Feldzug; die anderen spielen weiter, bis kein Mensch mehr übrig ist.`,
+        `<b>Mehrspieler:</b> Auch hier gibt es keine feste Zahl Schlachten. Wer ein Spiel anlegt, wählt 1, 3 oder 5 Leben für alle Menschen. Wer sie verloren hat, verlässt mit seinem Heer den Feldzug; die anderen spielen weiter, bis kein Mensch mehr übrig ist. Ereignisse, Rede des feindlichen Generals, ruhmreiche Regimenter, Aufträge, Helden nach Siegen, Taten, Ruf, Blutfehde, Übermut und Chronik gibt es auch hier. Ereignisse kommen nach dem Draft, damit niemand am Tisch wartet. Trifft eine Wahl den Gegner und ist er ein Mensch, wirkt sie stattdessen auf dein eigenes Heer (z. B. +3 Angriff statt „Feind fehlt“). Nur im Einzelspiel: Erzfeind, Kartenwahl nach Landschaften, besondere Schlachtfelder, Schatzkarte, Rekruten.`,
         `<b>Spielstand:</b> Das Einzelspiel speichert sich laufend im Browser – „Feldzug fortsetzen“ auf dem Startbildschirm. Je Gerät gibt es einen Feldzug. Wer während einer Schlacht schließt, macht nach der Schlacht weiter; das Ergebnis steht fest. Mehrspieler-Partien liegen auf dem Server und verfallen nach 45 Tagen ohne Zug, allein gestartete (nur du gegen KI) nach 14 Tagen.`,
         `Wetter: ${Object.values(WX)
           .map(w => `${w.n} (${w.d})`)
@@ -44660,6 +44805,8 @@ function mpRound(v) {
       army: null,
       king: null
     }));
+  /* Generäle der Gegner bleiben über die Runden (Rede, Blutfehde; 46-mp-feld.js) */
+  mpGenLoad();
   const foe = p ? S.ai.find(a => a.seat === p.foe) : null;
   if (foe && p.foeAI) Object.assign(foe, JSON.parse(JSON.stringify(p.foeAI)), { n: foe.n });
   S.mpFoe = foe || S.ai[0];
@@ -44678,7 +44825,8 @@ function mpRound(v) {
       : `Schlacht ${roundTxt()}: Du setzt diese Runde aus – du draftest und baust trotzdem.`) +
     (p && p.home === false
       ? ' Du spielst auswärts: dein Lager ist unten, die Karte ist für dich gedreht.'
-      : '');
+      : '') +
+    (S.msgHk || '');
   if (v.phase === 'draft') mpDraftView(v);
   mpSave(1);
 }
@@ -44740,14 +44888,16 @@ async function mpFight() {
     mpSave(1);
     return;
   }
-  const A = JSON.parse(JSON.stringify(mySide()));
+  /* Heer samt Kampfwirkungen (u.xb), Wirkungen auf das KI-Heer und Wetterwunsch (46-mp-feld.js) */
+  const A = mpSideOut(),
+    X = mpFoeOut();
   S.phase = 'wait';
   S.mp.wait = 'fight';
   S.msg = 'Melde bereit …';
   MP.busy = true;
   render();
   try {
-    const r = await mpApi(`g/${S.mp.id}/ready`, { t: S.mp.t, side: A, mods: S.map.mods });
+    const r = await mpApi(`g/${S.mp.id}/ready`, { t: S.mp.t, side: A, mods: S.map.mods, ...X });
     MP.busy = false;
     mpSync(r.view);
   } catch (e) {
@@ -45186,6 +45336,139 @@ function mpBoot() {
     LOB.open = true;
     LOB.inv = g;
     lobbyLoad();
+  }
+}
+
+/* Autobattler · Mehrspieler: Feldzug-Teile auch online (Florens, 3.12.: „Ich hätte gerne, dass so viele Features wie
+   möglich auch im Mehrspieler funktionieren“; Multiple-Choice: alle Gruppen, gegen Menschen nur eigene Wirkungen,
+   Ereignisse nach dem Draft, bei Mensch gegen Mensch gilt die Landschaft des Heim-Spielers). Doc:
+   claude/mehrspieler-features.md. Lädt nach 46-mp.js.
+
+   Welche Teile online laufen, steht in MPON (35-mpcore.js). Dieses Modul verbindet sie mit dem Ablauf im Browser:
+   1. Generäle der Gegner bleiben über die Runden (S.mpGen) – für Rede, Rückblick, Blutfehde. Ein Mensch ist sein
+      eigener General (sein Name).
+   2. Nach dem Draft (einmal je Runde): Ereignis, späte Folge, Rede des Generals – so wartet niemand am Tisch, und das
+      KI-Heer des Gegners ist dann bekannt (v.pair.foeAI).
+   3. „Bereit“: Kampfwirkungen jedes Regiments als u.xb (mpXb, 35-mpcore.js); gegen ein KI-Heer zusätzlich die
+      Wirkungen auf seine Regimenter (fev) und ein Wetterwunsch (wx).
+   4. Gegen Menschen: Wahlen, die den Gegner treffen, wirken stattdessen auf das eigene Heer (MPSUB). */
+
+/* ── 1. Generäle merken ── */
+function mpGenLoad() {
+  const G = (S.mpGen = S.mpGen || {});
+  (S.ai || []).forEach(a => {
+    if (a.human) a.gn = a.n;
+    else if (G[a.seat]) Object.assign(a, G[a.seat]);
+  });
+}
+function mpGenSave() {
+  if (!S || !S.mp) return;
+  const G = (S.mpGen = S.mpGen || {});
+  (S.ai || []).forEach(a => {
+    if (a.human) return;
+    if (a.gn) G[a.seat] = { gn: a.gn, ...(a.gef ? { gef: a.gef } : {}) };
+    else delete G[a.seat];
+  });
+}
+hookOn('battle', () => {
+  if (S && S.mp) mpGenSave();
+});
+
+/* ── 2. Nach dem Draft ── */
+/* Das KI-Heer des Gegners kommt erst nach dem Draft mit der Ansicht; Ereignisse treffen es über S.opp.units (evFoe) */
+function mpFoeSync(v) {
+  const p = v && v.pair,
+    F = S.mpFoe;
+  if (!p || !F || F.seat !== p.foe || F.human) return;
+  if (p.foeAI && !(F.army && F.army.length)) {
+    Object.assign(F, JSON.parse(JSON.stringify(p.foeAI)), { n: F.n });
+    S.enemy = F.army;
+  }
+  if (F.army && F.army.length && !(F.units && F.units.length)) F.units = F.army;
+}
+/* einmal je Runde, sobald gebaut wird (Reihenfolge wie die Runden-Haken im Einzelspiel) */
+function mpLate() {
+  if (!S || !S.mp || !S.fac || S.phase !== 'build' || S.step === 'draft' || S.step === 'fac' || S.mpLateR === S.round) return;
+  S.mpLateR = S.round;
+  /* wer aussetzt, hat keinen Gegner */
+  if (S.mp.rest) return;
+  evRound();
+  foeRound();
+  folRound();
+  echRound();
+  mpGenSave();
+}
+{
+  const ms0 = mpSync;
+  mpSync = function (v) {
+    const r = ms0.apply(this, arguments);
+    if (S && S.mp && v)
+      try {
+        mpFoeSync(v);
+        mpLate();
+      } catch (e) {
+        /* Schmuck darf den Abgleich nie aufhalten */
+        S.mpErr = String(e && e.message);
+      }
+    return r;
+  };
+}
+
+/* ── 3. Mitschicken ── */
+/* eigenes Heer: Kopie für den Server, jedes Regiment mit seinen Kampfwirkungen (u.xb); u.ev steckt darin */
+function mpSideOut() {
+  const A = mySide(),
+    xb = A.us.map(u => (u && u.pos ? mpXb(u, A.b) : null)),
+    C = JSON.parse(JSON.stringify(A));
+  C.us.forEach((u, i) => {
+    delete u.ev;
+    if (xb[i]) u.xb = xb[i];
+  });
+  return C;
+}
+/* gegen ein KI-Heer: Wirkungen auf seine Regimenter ({ uid: ev }) und Wetterwunsch */
+function mpFoeOut() {
+  const F = S.opp,
+    o = {};
+  if (!F || F.human || S.mp.rest) return o;
+  const fev = {};
+  (F.army || []).forEach(u => {
+    if (u.ev && Object.keys(u.ev).length) fev[u.uid] = u.ev;
+  });
+  if (Object.keys(fev).length) o.fev = fev;
+  if (S.wx && S.wx !== S.mpWx) o.wx = S.wx;
+  return o;
+}
+
+/* ── 4. Gegen Menschen: eigene statt gegnerischer Wirkungen ──
+   Jeder Eintrag gibt [Wirkung, …Werte] zurück, wenn er ersetzt (sonst null). Beschreibung (ewD) und Wirkung (ew) werden
+   gleich ersetzt, damit das Fenster stimmt. Kartenwahl-Wünsche wählt im Mehrspieler noch der Server (Paket 2) – bis
+   dahin ersetzt. */
+const mpVsH = () => !!(S && S.mp && S.opp && S.opp.human),
+  mpOwn = n => ewTop(evRegs(), Math.max(1, n || 2)),
+  /* Liste ohne eigenes Regiment = Gegner (gegen Menschen ist sie leer, weil sein Heer geheim ist) */
+  mpFoeL = L => !Array.isArray(L) || !L.length || !L.some(u => evRegs().includes(u));
+const MPSUB = {
+  out: n => (mpVsH() ? ['big', mpOwn(n), 'atk', EWQ.big] : null),
+  wnd: (L, p) => (mpVsH() && mpFoeL(L) ? ['big', mpOwn(L && L.length), 'hpP', p || EWQ.wnd] : null),
+  big: (L, st, v) => (mpVsH() && mpFoeL(L) ? ['big', mpOwn(L && L.length), st, Math.abs(v)] : null),
+  terr: (k, side) => (mpVsH() && side === 'foe' ? ['terr', 'fort', 'me'] : null),
+  wx: () => (mpVsH() ? ['calm', mpOwn(2)] : null),
+  route: () => (S && S.mp ? ['calm', mpOwn(2)] : null)
+};
+{
+  const W0 = { ...ew },
+    D0 = { ...ewD };
+  for (const id in MPSUB) {
+    if (!W0[id]) continue;
+    ew[id] = (...a) => {
+      const x = MPSUB[id](...a);
+      return x ? W0[x[0]](...x.slice(1)) : W0[id](...a);
+    };
+    ewD[id] = (...a) => {
+      const x = MPSUB[id](...a);
+      return x ? D0[x[0]](...x.slice(1)) : D0[id](...a);
+    };
   }
 }
 

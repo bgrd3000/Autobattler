@@ -16,7 +16,7 @@ const regName = u => (u ? (u.tat && u.tat.n) || u.gn || (U[u.t] ? U[u.t].n : 'Re
   regBare = n => String(n || '').replace(/^Die /, ''),
   regNamed = u => !!(u && ((u.tat && u.tat.n) || u.gn)),
   fehOf = gn => (gn && S.feh ? S.feh[gn] : null),
-  fehNow = () => (S && !S.mp && S.opp ? fehOf(S.opp.gn) : null),
+  fehNow = () => (S && !mpOff('fehde') && S.opp ? fehOf(S.opp.gn) : null),
   fehList = F => {
     const L = F.fall.map(x => x.n);
     return L.length > 1 ? `${L.slice(0, -1).join(', ')} und ${L[L.length - 1]}` : L[0] || '';
@@ -54,12 +54,12 @@ function fehAfter(r) {
   }
 }
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || S.fehR === S.round) return;
+  if (!S || mpOff('fehde') || !S.fac || !r || S.fehR === S.round) return;
   S.fehR = S.round;
   fehAfter(r);
 });
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac) return;
+  if (!S || mpOff('fehde') || !S.fac) return;
   /* erloschene Fehden: kein Heer hat diesen General mehr */
   for (const gn in S.feh || {})
     if (!(S.ai || []).some(a => a.gn === gn)) {

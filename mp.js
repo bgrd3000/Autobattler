@@ -420,8 +420,9 @@ function draftDone(G) {
     });
   });
 }
-/* „Bereit“: Heer eines Menschen in eigenen Koordinaten, dazu seine Kartenänderungen (Schanzen) */
-function ready(G, s, side, mods) {
+/* „Bereit“: Heer eines Menschen in eigenen Koordinaten, dazu seine Kartenänderungen (Schanzen).
+   o (nur gegen KI-Heere): fev = Wirkungen seiner Ereignisse auf Regimenter des KI-Heeres, wx = Wetterwunsch */
+function ready(G, s, side, mods, o = {}) {
   if (G.phase !== 'build') throw new Error('Gerade keine Schlacht vorzubereiten.');
   const p = pairOf(G, s);
   if (!p) throw new Error('Du setzt diese Runde aus.');
@@ -431,7 +432,7 @@ function ready(G, s, side, mods) {
   side.O = Array.isArray(side.O) ? side.O : [];
   side.M = side.M || {};
   side.b = side.b || {};
-  G.sub[s] = { side, mods: Array.isArray(mods) ? mods.slice(0, 300) : [] };
+  G.sub[s] = { side, mods: Array.isArray(mods) ? mods.slice(0, 300) : [], fev: o.fev || null, wx: typeof o.wx === 'string' ? o.wx : '' };
   G.seats[s].ready = true;
   try {
     fightIfReady(G, p, s);
@@ -449,8 +450,9 @@ function fightIfReady(G, p, s) {
     o = opp(p, s);
   if (!isH(G, o)) {
     /* gegen KI sofort */
-    const m = { i: p.map.i, n: p.map.n, mods: G.sub[s].mods };
-    const r = E(G, m, M => plain(M.slim(M.vsAI(side, G.ai[o], m, p.wx))));
+    const m = { i: p.map.i, n: p.map.n, mods: G.sub[s].mods },
+      U = G.sub[s];
+    const r = E(G, m, M => plain(M.slim(M.vsAI(side, G.ai[o], m, M.wxOk(U.wx) ? U.wx : p.wx, M.fevClean(U.fev)))));
     finish(G, p, s, o, r, null);
   } else if (G.sub[o]) {
     const A = G.sub[p.a],
@@ -681,7 +683,7 @@ async function handle(req, res, url) {
       start(G);
     } else if (act === 'fac') setFac(G, s, b.fac);
     else if (act === 'pick') out.it = pick(G, s, b.pid, b.i | 0);
-    else if (act === 'ready') ready(G, s, b.side, b.mods);
+    else if (act === 'ready') ready(G, s, b.side, b.mods, { fev: b.fev, wx: b.wx });
     else if (act === 'route') route(G, s, b.i | 0);
     else if (act === 'leave') {
       leave(G, s);

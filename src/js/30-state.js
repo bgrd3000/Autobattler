@@ -376,6 +376,8 @@ function startRound() {
       ? `Erst Draft mit allen Heeren (${DRP} Packs zu je ${DRS} Steinen), dann bauen und aufstellen.`
       : `Diesmal kein Draft (nur vor jeder zweiten Schlacht) – direkt bauen und aufstellen.`);
   S.msg = S.msg0;
+  /* Mehrspieler: mpRound setzt danach eine eigene Meldung – was die Haken der Runde anhängen, merkt sich S.msgHk */
+  const m0 = S.msg0.length;
   if (!dr) {
     /* ohne Draft gleich weiter zum Bauen */
     if (S.fac) {
@@ -384,6 +386,7 @@ function startRound() {
     }
   }
   hookEmit('round');
+  S.msgHk = (S.msg0 || '').slice(m0);
 }
 function itemVal(it, col, stash, f) {
   if (it.type === 'st') {

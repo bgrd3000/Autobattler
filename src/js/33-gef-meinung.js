@@ -32,7 +32,7 @@ const gefT = c => ((S && S.gefT) || {})[c] || 0,
 
 /* Haltung trifft auf eine Tat: s = +1 Gnade, −1 Härte */
 function gefJudge(s, why) {
-  if (!S || S.mp || !s) return;
+  if (!S || mpOff('gefm') || !s) return;
   const T = (S.gefT = S.gefT || {}),
     R = gefMine()
       .map(ch => {
@@ -57,7 +57,7 @@ hookOn('evtPick', P => {
 });
 /* vernichtender Sieg zählt wie Härte (wie im Ruf, 33-ruf.js) */
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || r.out !== 'win' || S.gefR === S.round) return;
+  if (!S || mpOff('gefm') || !S.fac || !r || r.out !== 'win' || S.gefR === S.round) return;
   S.gefR = S.round;
   const foe = (r.rep || []).filter(o => o.side === 1 && !o.sg);
   if (foe.length && foe.every(o => !o.alive)) {
@@ -92,7 +92,7 @@ function gefLeave(c) {
   return `<b>${HERO[c].n} verlässt euch:</b> „${GEFM[c].geht}“${to}`;
 }
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac) return;
+  if (!S || mpOff('gefm') || !S.fac) return;
   /* wer geht, murrt nicht vorher noch */
   const go = S.gefGo || [],
     t = [(S.gefMsg || '').replace(/ ?[^.]*? ist mit eurer Führung unzufrieden\./g, m => (go.some(c => m.includes(HERO[c].n)) ? '' : m))];

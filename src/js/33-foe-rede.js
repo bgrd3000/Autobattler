@@ -102,6 +102,8 @@ const foePick = L => L[rnd(L.length)],
   /* Name des Generals eines KI-Heeres (einmal gewürfelt; der Erzfeind behält ihn) */
   foeGen = ai => {
     if (!ai) return '';
+    /* Mehrspieler: ein Mensch führt sein Heer selbst */
+    if (ai.human) return (ai.gn = ai.n);
     if (S.nem && S.nem.ai === ai.n) ai.gn = S.nem.n;
     if (!ai.gn) {
       /* einer der acht Gefährten (33-gefaehrten.js) – je Feldzug höchstens einmal, nie, wenn er bei dir dient */
@@ -152,19 +154,23 @@ function foeSpeech(ai) {
   if (her.length) P.push(`<b>${CHR[her[0].c].n}</b> reitet an meiner Seite.`);
   if (gear.length) P.push(V.it(`<b>${RELI[gear[0].r].n}</b>`));
   const n = foeRegs(ai).length;
-  P.push(`${n} ${n === 1 ? 'Regiment wartet' : 'Regimenter warten'} auf euch.`);
-  return { ai: ai.n, gn: foeGen(ai), fac: ai.fac, P, core: core.map(u => ({ t: u.t, s: u.s || 1, eq: eqList(u).map(([, r]) => r) })), gear: gear.slice(0, 4), her: her.map(ch => ch.c), c: (foeGenCh(ai) || {}).c || '' };
+  /* gegen einen Menschen (Mehrspieler) ist sein Heer bis zur Schlacht geheim */
+  P.push(n ? `${n} ${n === 1 ? 'Regiment wartet' : 'Regimenter warten'} auf euch.` : ai.human ? 'Mein Heer seht ihr früh genug.' : '');
+  return { ai: ai.n, gn: foeGen(ai), fac: ai.fac, P: P.filter(Boolean), core: core.map(u => ({ t: u.t, s: u.s || 1, eq: eqList(u).map(([, r]) => r) })), gear: gear.slice(0, 4), her: her.map(ch => ch.c), c: (foeGenCh(ai) || {}).c || '' };
 }
 
-/* Rede zu Beginn der Runde (nach Ereignis und Rückmeldung) */
-hookOn('round', () => {
-  if (!S || S.mp || !S.fac || !S.opp || !S.opp.fac) return;
+/* Rede zu Beginn der Runde (nach Ereignis und Rückmeldung); im Mehrspieler nach dem Draft (46-mp-feld.js) */
+function foeRound() {
+  if (!S || mpOff('rede') || !S.fac || !S.opp || !S.opp.fac) return;
   foeGen(S.opp);
   S.foeTalk = foeSpeech(S.opp);
+}
+hookOn('round', () => {
+  if (S && !S.mp) foeRound();
 });
 /* Begegnungen merken (für den Rückblick) */
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !S.opp || !r) return;
+  if (!S || mpOff('rede') || !S.fac || !S.opp || !r) return;
   const H = ((S.foeH = S.foeH || {})[S.opp.n] = S.foeH[S.opp.n] || { w: 0, l: 0 });
   /* aus Sicht des Gegners: last = 'win', wenn er gewonnen hat */
   H.last = r.out === 'win' ? 'loss' : 'win';

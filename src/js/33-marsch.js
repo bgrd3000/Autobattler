@@ -40,7 +40,7 @@ const marCocky = () => {
     return L.join(' · ');
   };
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || S.marR === S.round) return;
+  if (!S || mpOff('marsch') || !S.fac || !r || S.marR === S.round) return;
   S.marR = S.round;
   const c0 = marCocky();
   S.mar = (S.mar || 0) + 1;
@@ -51,7 +51,7 @@ hookOn('battle', r => {
   S.marC = c0;
 });
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac || S.round < 2) return;
+  if (!S || mpOff('marsch') || !S.fac || S.round < 2) return;
   const c = marCocky(),
     T = [];
   if (S.marNews) T.push(S.marNews);
@@ -74,7 +74,7 @@ hookOn('evtPick', P => {
   if (n) marRest(n, 'ruhige Tage');
 });
 EVB.push((u, b, side) => {
-  if (!S || S.mp || side !== 0 || !S.units || !S.units.includes(u) || U[u.t].king) return;
+  if (!S || mpOff('marsch') || side !== 0 || !S.units || !S.units.includes(u) || U[u.t].king) return;
   const c = marCocky(),
     F = marFx();
   if (c) evBuf(b, { atk: c, arm: -c });
@@ -98,7 +98,7 @@ Object.assign(EVT, {
 });
 /* Kopfzeile: „ · Übermut“ / „ · Erschöpft“ (roundTxt in 30-state.js ruft marTag) */
 function marTag() {
-  return S && !S.mp && S.fac ? (marCocky() ? ' · Übermut' : '') + (marTired() ? ' · Erschöpft' : '') : '';
+  return S && !mpOff('marsch') && S.fac ? (marCocky() ? ' · Übermut' : '') + (marTired() ? ' · Erschöpft' : '') : '';
 }
 const marRules = () =>
   `<b>Übermut:</b> Ab ${MARQ.cocky} Siegen in Folge stürmt dein Heer übermütig vor: +1 Angriff, −1 Rüstung (ab ${MARQ.cocky2} Siegen +2/−2). Eine Niederlage beendet ihn. <b>Erschöpfung:</b> Jede Schlacht ohne Rast zählt; ab der ${MARQ.tired}. Schlacht verlieren deine Regimenter je weitere Schlacht ${MARQ.hp} % LP (höchstens ${MARQ.cap} %), ab der ${MARQ.tired2}. dazu 1 Initiative. Rast bringen die Karte „Rast einlegen?“, ruhige Ereignis-Wahlen (Ruhen, Feiern, Zuhören …) und Niederlagen (das Heer sammelt sich). In der Kopfzeile steht „Übermut“ oder „Erschöpft“.`;

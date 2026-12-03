@@ -69,12 +69,12 @@ function tatAfter(r) {
   if (news.length) S.tatNews = news.join('; ') + '.';
 }
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || S.tatR === S.round) return;
+  if (!S || mpOff('taten') || !S.fac || !r || S.tatR === S.round) return;
   S.tatR = S.round;
   tatAfter(r);
 });
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac || !S.tatNews) return;
+  if (!S || mpOff('taten') || !S.fac || !S.tatNews) return;
   S.msg0 = (S.msg0 || '') + ' ' + S.tatNews;
   S.msg = (S.msg || '') + ' ' + S.tatNews;
   S.tatNews = '';
