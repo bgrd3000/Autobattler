@@ -5,7 +5,7 @@
    Gegenstände; die Rohstoff-Sorte und der Grundstein passen zur Landschaft. Große Felder geben mehr, dazu manchmal
    einen seltenen Stein. Besondere Schlachtfelder und der Drachenhort haben ihre eigene Belohnung und keine Beute.
    Die Beute wird beim Anzeigen der Kartenwahl ausgewürfelt (S.rwd[Karte]) und gilt für das gewählte Feld (S.rwdCur);
-   nur ein Sieg bringt sie. Nur Einzelspiel. Die KI-Heere bekommen keine Beute. */
+   nur ein Sieg bringt sie. Nur Einzelspiel. Die KI-Heere bekommen nach jedem Sieg ebenso Beute (bxAi). */
 const BEUTE = {
   /* Art: Name, Anzeige, Grundgewicht */
   k: {
@@ -65,11 +65,13 @@ const bxOn = () => !!S && !S.mp,
     if (k === 'sel') return { k, st: B.sel, n: 1, q: 1 };
     return { k: 'rel', r: evRel(), q: (late ? 4 : 3) + (big ? 1 : 0) };
   },
-  /* Text: „2× Eisen (Güte 2)“ */
+  /* Text: „2× Eisen (Güte 2)“; b.plus = zweite Beute (neutrale Heere, 33-neutral.js) */
   bxTxt = b =>
     !b
       ? ''
-      : b.k === 'rek'
+      : b.plus
+        ? `${bxTxt({ ...b, plus: null })} + ${bxTxt(b.plus)}`
+        : b.k === 'rek'
         ? `${b.n} Rekruten`
         : b.k === 'rel'
           ? `${RELI[b.r] ? RELI[b.r].n : 'Gegenstand'} (Güte ${b.q})`
@@ -77,6 +79,7 @@ const bxOn = () => !!S && !S.mp,
 /* Beute vergeben (nach einem Sieg) */
 function bxGive(b) {
   if (!b) return '';
+  if (b.plus) return [bxGive({ ...b, plus: null }), bxGive(b.plus)].filter(Boolean).join(' + ');
   if (b.k === 'rek') {
     S.rek = (S.rek || 0) + b.n;
     return bxTxt(b);
@@ -124,6 +127,21 @@ hookOn('battle', r => {
   S.rwdCur = null;
   if (b && r.out === 'win') S.bxMsg = bxGive(b);
 });
+/* KI-Heere: nach jedem Sieg dieselbe Art Beute vom Schlachtfeld (Florens, 3.12., 09:43) – in ihr Lager (Steine, Gegenstände) */
+function bxAi(h) {
+  if (!bxOn() || !h || h === S || !S.map || MAPS[S.map.i].site) return;
+  const b = bxRoll(S.map.i);
+  if (b.k === 'rek') h.rek = (h.rek || 0) + b.n;
+  else if (b.k === 'rel') b.r && (h.rels = h.rels || []).push(b.r);
+  else for (let j = 0; j < b.n; j++) (h.stash = h.stash || []).push({ type: 'st', k: b.st, q: b.q });
+  h.bxN = (h.bxN || 0) + 1;
+}
+hookOn('battle', r => {
+  if (!bxOn() || !r || S.bxR2 === S.round || r.out !== 'loss') return;
+  S.bxR2 = S.round;
+  bxAi(S.opp);
+});
+hookOn('duel', (a, b, z) => z.out === 'win' ? bxAi(a) : z.out === 'loss' ? bxAi(b) : 0);
 hookOn('round', () => {
   if (!S || !S.bxMsg) return;
   const t = ` <b>Beute vom Schlachtfeld:</b> ${S.bxMsg}.`;
@@ -138,5 +156,5 @@ hookOn('newRun', () => {
 });
 const bxRules = ul =>
   ul([
-    `<b>Beute je Schlachtfeld:</b> In der Kartenwahl steht bei jedem Feld, was ein Sieg dort einbringt; verlierst du, gibt es nichts. Die Beute passt zum Gelände: ${typeof REKO !== 'undefined' ? `Dörfer und Felder geben ${BEUTE.rek} Rekruten (nur mit der Spieloption Rekruten), ` : ''}Berge und Geröll Rohstoffe, Ruinen und Sümpfe Gegenstände, Lava Grundsteine; welche Rohstoffe und welcher Grundstein, hängt an der Landschaft. Große Felder geben mehr und manchmal einen seltenen Stein. Ab Schlacht 10 steigt die Güte. Besondere Schlachtfelder und der Drachenhort haben ihre eigene Belohnung.`
+    `<b>Beute je Schlachtfeld:</b> In der Kartenwahl steht bei jedem Feld, was ein Sieg dort einbringt; verlierst du, gibt es nichts. Die Beute passt zum Gelände: ${typeof REKO !== 'undefined' ? `Dörfer und Felder geben ${BEUTE.rek} Rekruten (nur mit der Spieloption Rekruten), ` : ''}Berge und Geröll Rohstoffe, Ruinen und Sümpfe Gegenstände, Lava Grundsteine; welche Rohstoffe und welcher Grundstein, hängt an der Landschaft. Große Felder geben mehr und manchmal einen seltenen Stein. Ab Schlacht 10 steigt die Güte. Besondere Schlachtfelder und der Drachenhort haben ihre eigene Belohnung. Die KI-Heere bekommen nach ihren Siegen ebenso Beute.`
   ]);

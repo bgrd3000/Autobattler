@@ -16867,6 +16867,89 @@ const volkOfU = o => {
   }
 }
 
+/* Autobattler · Neutrale Heere: Banditen, Renegaten, Raubritter, Monster (Florens, 3.12.2026, 09:43).
+   Multiple-Choice: tauchen als Feld in der Kartenwahl und über Ereignisse auf; vier Heere zu je 4–5 Einheiten;
+   so stark wie das KI-Heer derselben Schlacht (Feldzug-Logik in 33-neutral.js).
+   Die neutralen Völker melden sich wie die neuen Völker über regVolk an (Einheiten, Farben der Figuren), werden aber
+   aus FK wieder herausgenommen: man kann sie nicht spielen, nicht wählen und nicht bauen (keine Rezepte).
+   NEUF: Schlüssel → Name, Text, Namen der Heere, Gewichte der Einheiten. Neues neutrales Heer: Eintrag in NEUF und
+   ein regNeutral-Block mit Einheiten (Werte wie bei den Völkern: LP nach Mannstärke). */
+const NEUF = {};
+function regNeutral(f, V) {
+  regVolk(f, V);
+  VOLK[f].neu = 1;
+  /* in FAC nicht aufzählbar: Name und Text sind da (FAC[f].n), aber Schleifen über alle Völker sehen sie nicht */
+  const F = FAC[f];
+  delete FAC[f];
+  Object.defineProperty(FAC, f, { value: F, enumerable: false, writable: true, configurable: true });
+  const i = FK.indexOf(f);
+  if (i >= 0) FK.splice(i, 1);
+  NEUF[f] = { n: V.n, d: V.d, names: V.names, w: V.w || {} };
+}
+/* Banditen: viele, schlecht gerüstet, schnell – Hinterhalt und Messer */
+regNeutral('nb', {
+  n: 'Banditen',
+  d: 'Gesindel aus den Wäldern: viele Klingen, wenig Rüstung, schnell im Hinterhalt.',
+  names: ['Die Rote Hand', 'Wolfsbande vom Krähenpass', 'Die Galgenvögel', 'Schwarzer Jorgs Leute', 'Die Heckenreiter'],
+  w: { nWL: 3, nHS: 2, nMS: 2, nBR: 2, nSL: 1 },
+  units: {
+    nWL: { n: 'Wegelagerer', r: '--', role: 'linie', hp: 30, atk: 3, arm: 0, ini: 5, val: 2, spd: 5.2, cls: 'foot', tr: 30, meta: ['loot'], wp: 'sword', sym: 'u-hood', dx: 'Gesindel mit Knüppeln und rostigen Schwertern' },
+    nHS: { n: 'Heckenschützen', r: '--', role: 'schuetzen', hp: 16, atk: 3, arm: 0, ini: 5, val: 3, spd: 5, cls: 'foot', tr: 20, meta: ['hunt'], rng: 2.4, wp: 'xbow', sym: 'u-star', dx: 'Armbrüste aus dem Unterholz' },
+    nMS: { n: 'Messerstecher', r: '--', role: 'plaenkler', hp: 18, atk: 4, arm: 0, ini: 7, val: 2, spd: 6.5, cls: 'foot', tr: 18, meta: ['hunt'], skir: 1, hunt: 1, wp: 'sword', sym: 'u-hood', dx: 'Flinke Klingen, die Verwundete jagen' },
+    nBR: { n: 'Bandenreiter', r: '--', role: 'leicht', hp: 24, atk: 4, arm: 1, ini: 6, val: 3, spd: 8, cls: 'cav', tr: 12, meta: ['recon'], wp: 'spear', mnt: 'horse', sym: 'u-shoe', dx: 'Gestohlene Pferde, schnelle Überfälle' },
+    nSL: { n: 'Schläger', r: '--', role: 'schwer', hp: 36, atk: 5, arm: 2, ini: 4, val: 3, spd: 4.6, cls: 'foot', tr: 16, meta: ['drill'], wp: 'hammer', sym: 'u-axe', dx: 'Die Leibwache des Bandenführers' }
+  },
+  gfx: { pal: { sk: '#c89a76', hr: '#4a3a2a', mt: '#6a5a44', fur: '#5a4a30', wood: '#4a3a24', horse: '#6a4a2a' } },
+  nem: ['Schwarzer Jorg', 'Grete Galgenstrick', 'Rotbart', 'Messer-Konz']
+});
+/* Renegaten: abtrünnige Soldaten – geordnet, gut gerüstet, Piken und Armbrüste */
+regNeutral('nr', {
+  n: 'Renegaten',
+  d: 'Fahnenflüchtige eines zerschlagenen Heeres: Drill und Rüstung, aber kein Herr mehr.',
+  names: ['Das Verlorene Fähnlein', 'Die Eidbrecher', 'Hauptmann Grauwolfs Haufen', 'Die Söhne ohne Sold', 'Das Schwarze Regiment'],
+  w: { nFF: 3, nSP: 2, nAA: 2, nDS: 2 },
+  units: {
+    nFF: { n: 'Fahnenflüchtige', r: '--', role: 'linie', hp: 36, atk: 4, arm: 2, ini: 4, val: 3, spd: 4.6, cls: 'foot', tr: 30, meta: ['drill'], wp: 'spear', sym: 'ic-SI', dx: 'Ausgebildete Soldaten, die keinem Banner mehr folgen' },
+    nSP: { n: 'Söldnerpiken', r: '--', role: 'speere', hp: 40, atk: 3, arm: 2, ini: 3, val: 3, spd: 4.2, cls: 'foot', tr: 36, meta: ['drill'], pike: 2, wp: 'pike', sym: 'u-lance', dx: 'Ein Igel aus Piken – Reiter meiden sie' },
+    nAA: { n: 'Abtrünnige Armbruster', r: '--', role: 'schuetzen', hp: 20, atk: 4, arm: 1, ini: 4, val: 3, spd: 4.4, cls: 'foot', tr: 24, meta: ['hunt'], rng: 2.6, wp: 'xbow', sym: 'u-star', dx: 'Schießen auf den, der zahlt – heute auf dich' },
+    nDS: { n: 'Doppelsöldner', r: '--', role: 'schwer', hp: 40, atk: 6, arm: 2, ini: 4, val: 4, spd: 4.4, cls: 'heavy', tr: 20, meta: ['morale'], wp: 'axe', sym: 'u-axe', dx: 'Zweihänder vorn in der Schlacht, doppelter Sold' }
+  },
+  gfx: { pal: { sk: '#d0a080', hr: '#5a4a3a', mt: '#7a7a82', fur: '#5a4040', wood: '#4a3a2a', horse: '#5a4a3a' } },
+  nem: ['Hauptmann Grauwolf', 'Feldwebel Ohnehand', 'Ritter Abgeschworen', 'Die Witwe vom Pass']
+});
+/* Raubritter: wenige, schwer gepanzert, Lanzen – fordern Wegzoll */
+regNeutral('nk', {
+  n: 'Raubritter',
+  d: 'Verarmte Ritter, die von ihren Burgen aus Zoll erpressen: wenige, aber in schwerem Eisen.',
+  names: ['Die Herren von Rabeneck', 'Der Bund vom Schwarzen Turm', 'Ritter Kuno und sein Gefolge', 'Die Zöllner von Eisenfurt'],
+  w: { nRR: 3, nKN: 2, nBK: 2, nGW: 2, nWI: 1 },
+  units: {
+    nRR: { n: 'Raubritter', r: '--', role: 'reiter', hp: 40, atk: 6, arm: 4, ini: 4, val: 5, spd: 7, cls: 'cav', tr: 10, meta: ['morale'], charge: 1, wp: 'lance', mnt: 'horse', sym: 'u-lance', dx: 'Schwere Lanzen, schwere Pferde, kein Gewissen' },
+    nKN: { n: 'Knappen', r: '--', role: 'leicht', hp: 26, atk: 4, arm: 2, ini: 5, val: 3, spd: 8, cls: 'cav', tr: 12, meta: ['recon'], wp: 'spear', mnt: 'horse', sym: 'u-shoe', dx: 'Junge Reiter, die ihren Herren nacheifern' },
+    nBK: { n: 'Burgknechte', r: '--', role: 'linie', hp: 32, atk: 3, arm: 2, ini: 4, val: 2, spd: 4.6, cls: 'foot', tr: 28, meta: ['camp'], wp: 'spear', sym: 'ic-SI', dx: 'Die Besatzung der Burg, mit Spieß und Kettenhemd' },
+    nGW: { n: 'Gepanzerte Wegzöllner', r: '--', role: 'schwer', hp: 40, atk: 5, arm: 4, ini: 3, val: 4, spd: 4, cls: 'heavy', tr: 16, meta: ['drill'], wp: 'sword', sym: 'u-axe', dx: 'Abgesessene Ritter in Plattenrüstung' },
+    nWI: { n: 'Wilderer', r: '--', role: 'schuetzen', hp: 16, atk: 3, arm: 0, ini: 5, val: 3, spd: 5, cls: 'foot', tr: 20, meta: ['hunt'], rng: 3, wp: 'xbow', sym: 'u-star', dx: 'Jäger aus den Bannwäldern der Ritter' }
+  },
+  gfx: { pal: { sk: '#d4a684', hr: '#3a2a1a', mt: '#8a8a94', fur: '#3a3030', wood: '#3a2a1a', horse: '#3a3030' } },
+  nem: ['Ritter Kuno', 'Burgvogt Hagen', 'Die Herrin von Rabeneck', 'Eberhard Eisenzoll']
+});
+/* Monster: Rudel und Ungeheuer aus der Wildnis – keine Schützen, viel Furcht */
+regNeutral('nm', {
+  n: 'Monster',
+  d: 'Bestien der Wildnis: Wolfsrudel, Bären, Trolle und Riesen. Keine Schützen, aber Furcht und Wucht.',
+  names: ['Das Rudel vom Nebelwald', 'Die Brut unter dem Berg', 'Trolle der Steinbrücke', 'Der Hunger der Wildnis'],
+  w: { nWR: 3, nHB: 2, nTR: 2, nSZ: 2, nRI: 1 },
+  units: {
+    nWR: { n: 'Wolfsrudel', r: '--', role: 'leicht', hp: 26, atk: 4, arm: 0, ini: 7, val: 3, spd: 9, cls: 'beast', tr: 12, meta: ['scent'], hunt: 1, wp: '', bk: 'wolf', sym: 'u-wolf', dx: 'Hungrige Wölfe, die Verwundete wittern' },
+    nHB: { n: 'Höhlenbären', r: '--', role: 'monster', hp: 48, atk: 6, arm: 2, ini: 4, val: 4, spd: 6, cls: 'beast', tr: 4, meta: ['scent'], fear: 1, wp: '', bk: 'bear', sym: 'u-bear', dx: 'Groß wie ein Fuhrwerk, zornig im Winter' },
+    nTR: { n: 'Trolle', r: '--', role: 'monster', hp: 60, atk: 7, arm: 2, ini: 3, val: 5, spd: 5, cls: 'beast', bd: 'giant', tr: 3, meta: ['morale'], rg: 3, wp: '', sym: 'u-bear', dx: 'Dumm, hässlich und kaum totzukriegen – ihre Wunden schließen sich' },
+    nSZ: { n: 'Säbelzahnkatzen', r: '--', role: 'monster', hp: 36, atk: 6, arm: 1, ini: 6, val: 4, spd: 8, cls: 'beast', tr: 6, meta: ['scent'], hunt: 1, wp: '', bk: 'tiger', sym: 'u-bear', dx: 'Lauern im hohen Gras, springen an die Kehle' },
+    nRI: { n: 'Hügelriese', r: '--', role: 'monster', hp: 70, atk: 9, arm: 2, ini: 2, val: 6, spd: 5, cls: 'beast', bd: 'giant', tr: 1, meta: ['morale'], fear: 1, splash: 1, wp: '', sym: 'u-bear', dx: 'Ein Riese mit einem Baumstamm als Keule' }
+  },
+  gfx: { pal: { sk: '#8a9a7a', hr: '#3a3a2a', mt: '#6a6a5a', fur: '#5a5048', wood: '#4a3a24', horse: '#5a5048' } },
+  nem: ['Grauzahn', 'Der Alte vom Berg', 'Moosbart', 'Knochenbrecher']
+});
+
 /* Autobattler · Erklärung der neuen Völker (Florens, 2.12.: „Die Mechaniken der neuen Völker müssen erklärt werden“)
    Je Volk eine gegliederte Erklärung: Kern in einem Satz, Abschnitte mit kurzen Punkten, Tipps und die Zeichen der
    Volks-KI am Feldzeichen. Zahlen kommen aus den Stellschrauben des Volkes (VOLK[f].q), der Stein für Stufe 3 aus den
@@ -27667,7 +27750,7 @@ EVB.push((u, b) => {
    Gegenstände; die Rohstoff-Sorte und der Grundstein passen zur Landschaft. Große Felder geben mehr, dazu manchmal
    einen seltenen Stein. Besondere Schlachtfelder und der Drachenhort haben ihre eigene Belohnung und keine Beute.
    Die Beute wird beim Anzeigen der Kartenwahl ausgewürfelt (S.rwd[Karte]) und gilt für das gewählte Feld (S.rwdCur);
-   nur ein Sieg bringt sie. Nur Einzelspiel. Die KI-Heere bekommen keine Beute. */
+   nur ein Sieg bringt sie. Nur Einzelspiel. Die KI-Heere bekommen nach jedem Sieg ebenso Beute (bxAi). */
 const BEUTE = {
   /* Art: Name, Anzeige, Grundgewicht */
   k: {
@@ -27727,11 +27810,13 @@ const bxOn = () => !!S && !S.mp,
     if (k === 'sel') return { k, st: B.sel, n: 1, q: 1 };
     return { k: 'rel', r: evRel(), q: (late ? 4 : 3) + (big ? 1 : 0) };
   },
-  /* Text: „2× Eisen (Güte 2)“ */
+  /* Text: „2× Eisen (Güte 2)“; b.plus = zweite Beute (neutrale Heere, 33-neutral.js) */
   bxTxt = b =>
     !b
       ? ''
-      : b.k === 'rek'
+      : b.plus
+        ? `${bxTxt({ ...b, plus: null })} + ${bxTxt(b.plus)}`
+        : b.k === 'rek'
         ? `${b.n} Rekruten`
         : b.k === 'rel'
           ? `${RELI[b.r] ? RELI[b.r].n : 'Gegenstand'} (Güte ${b.q})`
@@ -27739,6 +27824,7 @@ const bxOn = () => !!S && !S.mp,
 /* Beute vergeben (nach einem Sieg) */
 function bxGive(b) {
   if (!b) return '';
+  if (b.plus) return [bxGive({ ...b, plus: null }), bxGive(b.plus)].filter(Boolean).join(' + ');
   if (b.k === 'rek') {
     S.rek = (S.rek || 0) + b.n;
     return bxTxt(b);
@@ -27786,6 +27872,21 @@ hookOn('battle', r => {
   S.rwdCur = null;
   if (b && r.out === 'win') S.bxMsg = bxGive(b);
 });
+/* KI-Heere: nach jedem Sieg dieselbe Art Beute vom Schlachtfeld (Florens, 3.12., 09:43) – in ihr Lager (Steine, Gegenstände) */
+function bxAi(h) {
+  if (!bxOn() || !h || h === S || !S.map || MAPS[S.map.i].site) return;
+  const b = bxRoll(S.map.i);
+  if (b.k === 'rek') h.rek = (h.rek || 0) + b.n;
+  else if (b.k === 'rel') b.r && (h.rels = h.rels || []).push(b.r);
+  else for (let j = 0; j < b.n; j++) (h.stash = h.stash || []).push({ type: 'st', k: b.st, q: b.q });
+  h.bxN = (h.bxN || 0) + 1;
+}
+hookOn('battle', r => {
+  if (!bxOn() || !r || S.bxR2 === S.round || r.out !== 'loss') return;
+  S.bxR2 = S.round;
+  bxAi(S.opp);
+});
+hookOn('duel', (a, b, z) => z.out === 'win' ? bxAi(a) : z.out === 'loss' ? bxAi(b) : 0);
 hookOn('round', () => {
   if (!S || !S.bxMsg) return;
   const t = ` <b>Beute vom Schlachtfeld:</b> ${S.bxMsg}.`;
@@ -27800,7 +27901,7 @@ hookOn('newRun', () => {
 });
 const bxRules = ul =>
   ul([
-    `<b>Beute je Schlachtfeld:</b> In der Kartenwahl steht bei jedem Feld, was ein Sieg dort einbringt; verlierst du, gibt es nichts. Die Beute passt zum Gelände: ${typeof REKO !== 'undefined' ? `Dörfer und Felder geben ${BEUTE.rek} Rekruten (nur mit der Spieloption Rekruten), ` : ''}Berge und Geröll Rohstoffe, Ruinen und Sümpfe Gegenstände, Lava Grundsteine; welche Rohstoffe und welcher Grundstein, hängt an der Landschaft. Große Felder geben mehr und manchmal einen seltenen Stein. Ab Schlacht 10 steigt die Güte. Besondere Schlachtfelder und der Drachenhort haben ihre eigene Belohnung.`
+    `<b>Beute je Schlachtfeld:</b> In der Kartenwahl steht bei jedem Feld, was ein Sieg dort einbringt; verlierst du, gibt es nichts. Die Beute passt zum Gelände: ${typeof REKO !== 'undefined' ? `Dörfer und Felder geben ${BEUTE.rek} Rekruten (nur mit der Spieloption Rekruten), ` : ''}Berge und Geröll Rohstoffe, Ruinen und Sümpfe Gegenstände, Lava Grundsteine; welche Rohstoffe und welcher Grundstein, hängt an der Landschaft. Große Felder geben mehr und manchmal einen seltenen Stein. Ab Schlacht 10 steigt die Güte. Besondere Schlachtfelder und der Drachenhort haben ihre eigene Belohnung. Die KI-Heere bekommen nach ihren Siegen ebenso Beute.`
   ]);
 
 /* Autobattler · Erfahrung der Charaktere: Aufstieg und Merkmale (Florens, 3.12.2026, Multiple-Choice „Merkmal wählen“).
@@ -27839,7 +27940,13 @@ const MKQ = { xpB: 1, xpW: 1, rank: [3, 7, 12, 18], rekW: 20, volk: 0.5 },
     gr_tot: { fac: 'gr', n: 'Totenhüter', d: 'nach jeder Schlacht kehren 10 % der eigenen Gefallenen als Rekruten zurück', eco: 'ownRek', v: 0.1, ok: () => typeof rekOn === 'function' && rekOn() },
     gr_wurzel: { fac: 'gr', n: 'Wurzelgriff', d: 'Regiment: Treffer fesseln das Ziel 2 s', fx: { tr: { root: 1 } } },
     mb_fieber: { fac: 'mb', n: 'Fieberfürst', d: 'Regiment: Seuche 1', fx: { tr: { plague: 1 } } },
-    mb_brut: { fac: 'mb', n: 'Brutmutter', d: '+15 Rekruten je Runde', eco: 'roundRek', v: 15, ok: () => typeof rekOn === 'function' && rekOn() }
+    mb_brut: { fac: 'mb', n: 'Brutmutter', d: '+15 Rekruten je Runde', eco: 'roundRek', v: 15, ok: () => typeof rekOn === 'function' && rekOn() },
+    /* Feldzug-Merkmale ohne Rekruten (Florens, 3.12., 09:43): je Volk eines, das immer geht */
+    ba_troph: { fac: 'ba', n: 'Trophäenjäger', d: 'nach jedem Sieg 1 Knochen oder Leder (Güte 3)', eco: 'winRaw', v: ['c', 'l'] },
+    de_schatten: { fac: 'de', n: 'Schattenhändlerin', d: 'nach jedem Sieg 1 Dunkelheit-Grundstein (Güte 2)', eco: 'winEl', v: 'D' },
+    he_stern: { fac: 'he', n: 'Sternenkundig', d: 'nach jedem Sieg wird der beste Kristall oder Arkan im Lager eine Güte besser', eco: 'raise', v: ['k', 'a'] },
+    gr_moder: { fac: 'gr', n: 'Moderschoß', d: 'nach jedem Sieg 1 Erde-Grundstein (Güte 2)', eco: 'winEl', v: 'R' },
+    mb_laich: { fac: 'mb', n: 'Laichpfuhl', d: 'nach jedem Sieg 1 Wasser-Grundstein (Güte 2)', eco: 'winEl', v: 'I' }
   };
 FXN.ld = v => `+${v} Mut`;
 const mkOn = () => !!S && !S.mp,
@@ -27920,6 +28027,15 @@ function mkEco(h, win, own, foe) {
       if (!win) continue;
       if (M.eco === 'roh') T.push(`${M.n}: ${stone(rollRK(), 2)}`);
       else if (M.eco === 'winRaw') T.push(`${M.n}: ${stone(M.v[rnd(M.v.length)], 3)}`);
+      else if (M.eco === 'winEl') T.push(`${M.n}: ${stone(M.v, 2)}`);
+      else if (M.eco === 'raise') {
+        /* bester Stein der Sorten im Lager eine Güte besser (Rohstoffe höchstens 6) */
+        const L = (h === S ? S.stash : h.stash || []).filter(st => st.type === 'st' && M.v.includes(st.k) && stQ(st) < 6).sort((a, b) => stQ(b) - stQ(a));
+        if (L.length) {
+          L[0].q = stQ(L[0]) + 1;
+          if (h === S) T.push(`${M.n}: ${stName(L[0])}`);
+        }
+      }
       else if (M.eco === 'winRek' && rk) (h.rek = (h.rek || 0) + M.v), T.push(`${M.n}: +${M.v} Rekruten`);
       else if (M.eco === 'preyRek' && rk) {
         const n = Math.round(foe * M.v);
@@ -28020,6 +28136,203 @@ const mkRules = ul =>
       .map(f => `${FAC[f].n}: ${Object.values(MERK).filter(m => m.fac === f).filter(mkRekShow).map(m => `${m.n} (${m.d})`).join(', ')}`)
       .join('; ')}.${typeof REKO !== 'undefined' ? ' Merkmale mit Rekruten gibt es nur mit der Spieloption Rekruten.' : ''}`
   ]);
+
+/* Autobattler · Neutrale Heere im Feldzug (Florens, 3.12.2026, 09:43; Völker und Einheiten in 19-neutral.js).
+   KARTENWAHL: Mit NEUQ.p hält ab Schlacht NEUQ.from ein neutrales Heer eines der Felder (S.rneu = { i: Karte, f: Volk }).
+   Wählst du es, kämpfst du in dieser Runde gegen das neutrale Heer statt gegen das geplante KI-Heer – dafür doppelte
+   Beute (zweite Beute als b.plus, 33-belohnung.js). Welches Heer, hängt an der Landschaft (NEUBIO).
+   EREIGNISSE: Banditen überfallen den Wagenzug, Raubritter fordern Wegzoll, eine Bestie lauert, Renegaten drohen –
+   „Kämpfen“ macht das neutrale Heer zum Gegner dieser Runde (mit zusätzlicher Beute).
+   STÄRKE: so viele Regimenter und so viel Wert (Wert × Sterne) wie das geplante KI-Heer, mindestens NEUQ.min je
+   Regiment; der KI-Druck ab Schlacht 8 (33-ai-endlos.js) gilt auch für sie.
+   Das neutrale Heer steht nicht in S.ai: keine Rangliste, kein Erzfeind, keine KI-Duelle. Gespeichert als S.neuOpp
+   (36-save.js stellt es als Gegner wieder her). Nur Einzelspiel. */
+const NEUQ = { p: 0.22, from: 3, grow: 1.05, min: 3 },
+  /* Gewichte je Landschaft */
+  NEUBIO = {
+    '': { nb: 3, nk: 2, nr: 2, nm: 1 },
+    bluete: { nb: 2, nk: 3, nr: 1, nm: 1 },
+    herbst: { nb: 3, nk: 3, nr: 1, nm: 2 },
+    heide: { nb: 2, nk: 1, nr: 1, nm: 3 },
+    winter: { nb: 1, nk: 1, nr: 2, nm: 4 },
+    steppe: { nb: 3, nk: 1, nr: 3, nm: 1 },
+    wueste: { nb: 2, nk: 1, nr: 3, nm: 2 },
+    asche: { nb: 1, nk: 1, nr: 2, nm: 4 }
+  };
+const neuOn = () => !!S && !S.mp && !!S.fac,
+  wPick = w => {
+    const ks = Object.keys(w).filter(k => w[k] > 0);
+    let y = Math.random() * ks.reduce((s, k) => s + w[k], 0);
+    for (const k of ks) if ((y -= w[k]) < 0) return k;
+    return ks[0];
+  },
+  neuPick = i => wPick(NEUBIO[bioOf(i)] || NEUBIO['']),
+  neuVal = L => (L || []).filter(u => !isK(u)).reduce((t, u) => t + (U[u.t].val || 1) * (MULT[u.s] || 1), 0),
+  /* das KI-Heer, gegen das diese Runde eigentlich gekämpft würde */
+  neuRef = () => S.ai[(S.round - 1) % S.ai.length];
+/* ein neutrales Heer für die laufende Runde aufstellen; ref = Vorbild für Zahl und Wert der Regimenter */
+function neuArmy(f, ref) {
+  const R = ((ref && ref.army) || []).filter(u => !isK(u)),
+    n = Math.max(3, R.length || 4),
+    V = Math.max(neuVal(R) * NEUQ.grow, n * NEUQ.min),
+    W = NEUF[f].w,
+    q = Math.min(6, Math.floor(S.round / 3)),
+    us = [];
+  for (let i = 0; i < n; i++) us.push({ uid: S.uid++, t: wPick(W), s: 1, b: zero(), f: 0, pos: null, el: '', q, kip: 1 });
+  /* Sterne verteilen, bis der Wert reicht (höchstens 3 Sterne) */
+  for (let k = 0; k < 40 && neuVal(us) < V; k++) {
+    const L = us.filter(u => u.s < 3);
+    if (!L.length) break;
+    L[rnd(L.length)].s++;
+  }
+  const king = { uid: S.uid++, t: 'KNG', s: 1, b: zero(), f: 0, pos: null, el: '', kr: S.round, ins: [] },
+    army = [...us, king],
+    L = NEUF[f].names;
+  place(army, 1, S.map);
+  army.forEach(u => {
+    if (!isK(u)) u.pos = u.pos || { x: 0, y: 0 };
+  });
+  formPos(army, 1, S.map, 'linie');
+  army.forEach(u => (u.ord = 'auto'));
+  return { n: L[rnd(L.length)], fac: f, neu: 1, units: us, army, king, chr: [], stash: [], rels: [], form: '', smart: 0 };
+}
+/* Gegner dieser Runde durch ein neutrales Heer ersetzen */
+function neuSwap(f) {
+  const A = neuArmy(f, S.opp && !S.opp.neu ? S.opp : neuRef()),
+    old = S.ename;
+  S.neuOpp = A;
+  S.neuR = S.round;
+  S.opp = A;
+  S.ename = `${A.n} · ${NEUF[f].n}`;
+  if (old) {
+    S.msg0 = (S.msg0 || '').split(old).join(S.ename);
+    S.msg = (S.msg || '').split(old).join(S.ename);
+  }
+  if (S.enemy) S.enemy = A.army;
+  if (typeof DUELQ !== 'undefined') DUELQ.key = '';
+  return A;
+}
+/* Beute für einen Kampf gegen ein neutrales Heer: zur Beute des Feldes eine zweite */
+function neuLoot() {
+  if (typeof bxRoll !== 'function' || !S.map || MAPS[S.map.i].site) return;
+  const b = S.rwdCur || bxRoll(S.map.i);
+  if (!b.plus) S.rwdCur = { ...b, plus: bxRoll(S.map.i) };
+}
+
+/* ── Anschlüsse ── */
+/* Kartenwahl: manchmal hält ein neutrales Heer eines der Felder (doppelte Beute) */
+{
+  const next0 = next;
+  next = function () {
+    next0();
+    S.rneu = null;
+    if (!neuOn() || S.phase !== 'route' || !S.ropts || S.round + 1 < NEUQ.from || Math.random() >= NEUQ.p) return;
+    const free = S.ropts.filter(i => !(S.rspec && S.rspec.i === i) && S.hort !== i && !MAPS[i].site);
+    if (!free.length) return;
+    const i = free[rnd(free.length)];
+    S.rneu = { i, f: neuPick(i) };
+    if (S.rwd && typeof bxRoll === 'function') {
+      const b = S.rwd[i] || bxRoll(i);
+      S.rwd[i] = { ...b, plus: bxRoll(i) };
+    }
+  };
+  const route0 = route;
+  route = function (i) {
+    S.neuNext = neuOn() && S.rneu && S.rneu.i === i ? S.rneu.f : null;
+    return route0(i);
+  };
+  /* Rangliste: neutrale Heere zählen nicht */
+  const rec0 = rec;
+  rec = function (n, out) {
+    if (S && S.opp && S.opp.neu && n === S.opp.n) return;
+    return rec0(n, out);
+  };
+}
+ROUTETAGS.push(i => {
+  if (!S.rneu || S.rneu.i !== i) return '';
+  const nx = S.ai[S.round % S.ai.length];
+  return `<span class="hspec">⚔ <b>${NEUF[S.rneu.f].n}</b> halten dieses Feld – du kämpfst gegen sie statt gegen ${nx ? nx.n : 'das nächste Heer'}. Doppelte Beute.</span>`;
+});
+hookOn('round', () => {
+  if (!neuOn()) return;
+  if (S.neuR !== S.round) S.neuOpp = null;
+  if (S.neuNext) {
+    const A = neuSwap(S.neuNext);
+    S.neuNext = null;
+    const t = ` <b>⚔ ${NEUF[A.fac].n}:</b> ${A.n} halten das Feld. ${NEUF[A.fac].d}`;
+    S.msg0 = (S.msg0 || '') + t;
+    S.msg = (S.msg || '') + t;
+  }
+});
+hookOn('battle', r => {
+  if (!neuOn() || !r || !S.opp || !S.opp.neu) return;
+  /* ein neutrales Heer wird nicht zum Erzfeind (33-glory.js läuft vorher) */
+  if (S.nem && S.nem.ai === S.opp.n) {
+    S.nem = null;
+    S.glNemMsg = '';
+  }
+});
+hookOn('newRun', () => {
+  S.rneu = null;
+  S.neuOpp = null;
+  S.neuNext = null;
+});
+
+/* ── Ereignisse: Begegnungen mit neutralen Heeren ── */
+const neuFight = f => (neuSwap(f), neuLoot(), `${S.opp.n} stellen sich zur Schlacht – sie sind dein Gegner in dieser Runde. Sieg bringt zusätzliche Beute.`),
+  neuEvOk = () => neuOn() && S.round >= NEUQ.from && !S.neuOpp && !!S.map;
+Object.assign(EVT, {
+  neuUeberfall: {
+    n: 'Überfall auf den Wagenzug',
+    when: 'any',
+    ok: neuEvOk,
+    t: () => 'Banditen springen aus dem Unterholz und fallen über den Wagenzug her.',
+    o: [
+      { n: 'Kämpfen', d: () => 'Die Banditen sind dein Gegner in dieser Runde (statt des geplanten Heeres). Sieg: zusätzliche Beute.', go: () => neuFight('nb') },
+      { n: 'Wagen opfern', d: () => 'Gib 2 Rohstoffe ab.', ok: () => evRawN() >= 2, go: () => (evPayAny(2), 'Die Banditen ziehen mit ihrer Beute ab.') },
+      { n: 'Fliehen', d: () => 'Alle Regimenter −1 Mut in der nächsten Schlacht.', go: () => (evAll(evRegs(), 'ld', -1), 'Das Heer entkommt, aber die Männer sind erschüttert: −1 Mut.') }
+    ]
+  },
+  neuZoll: {
+    n: 'Wegzoll',
+    when: 'any',
+    ok: neuEvOk,
+    t: () => 'Gepanzerte Reiter versperren die Furt. Ihr Herr fordert Zoll für jedes Banner.',
+    o: [
+      { n: 'Zahlen', d: () => 'Gib 1 Silber ab.', ok: () => evStone('s').length > 0, go: () => (evPay('s'), 'Der Zoll ist gezahlt. Die Ritter lassen euch passieren.') },
+      { n: 'Verweigern', d: () => 'Die Raubritter sind dein Gegner in dieser Runde. Sieg: zusätzliche Beute.', go: () => neuFight('nk') }
+    ]
+  },
+  neuBestie: {
+    n: 'Spuren im Schnee',
+    when: 'any',
+    ok: neuEvOk,
+    t: () => 'Gerissene Ochsen, Spuren so groß wie Schilde. Etwas jagt das Heer.',
+    o: [
+      { n: 'Jagen', d: () => 'Die Bestien sind dein Gegner in dieser Runde. Sieg: zusätzliche Beute.', go: () => neuFight('nm') },
+      { n: 'Wachen verdoppeln', d: () => 'Alle Regimenter −1 Initiative in der nächsten Schlacht (müde Wachen).', go: () => (evAll(evRegs(), 'ini', -1), 'Die Nacht bleibt ruhig, aber das Heer ist müde: −1 Initiative.') }
+    ]
+  },
+  neuRenegat: {
+    n: 'Abtrünnige',
+    when: 'any',
+    ok: neuEvOk,
+    t: () => 'Ein Haufen Fahnenflüchtiger lagert am Weg. Ihr Hauptmann verlangt Silber – oder er holt es sich.',
+    o: [
+      { n: 'Abfinden', d: () => 'Gib 1 Silber ab.', ok: () => evStone('s').length > 0, go: () => (evPay('s'), 'Die Renegaten nehmen das Silber und ziehen weiter.') },
+      { n: 'Angreifen', d: () => 'Die Renegaten sind dein Gegner in dieser Runde. Sieg: zusätzliche Beute.', go: () => neuFight('nr') }
+    ]
+  }
+});
+function neuRules(ul) {
+  return ul([
+    `<b>Neutrale Heere:</b> ${Object.values(NEUF)
+      .map(N => `<b>${N.n}</b> – ${N.d}`)
+      .join(' ')}`,
+    `Ab Schlacht ${NEUQ.from} hält manchmal (${Math.round(NEUQ.p * 100)} %) ein neutrales Heer eines der Felder in der Kartenwahl. Wählst du es, kämpfst du in dieser Runde gegen das neutrale Heer statt gegen das geplante KI-Heer – dafür gibt es doppelte Beute. Welches Heer, hängt an der Landschaft (Monster im Winter und im Aschenland, Raubritter im Herbst- und Blütenland …). Auch Ereignisse bringen Begegnungen: Überfall auf den Wagenzug, Wegzoll, eine Bestie, Abtrünnige.`,
+    `Neutrale Heere sind so groß und so stark wie das KI-Heer der gleichen Schlacht; der Druck ab Schlacht ${AIX.from} gilt auch für sie. Sie stehen nicht in der Rangliste und werden nicht zum Erzfeind. Ein verlorener Kampf kostet ein Leben wie jeder andere.`
+  ]);
+}
 
 /* Autobattler · Mehrspieler-Kern: Spiellogik, die der Server mit derselben Engine ausführt.
    Alles hier braucht kein DOM. Der Server setzt vor jedem Aufruf S auf einen kleinen Zustand
@@ -28164,6 +28477,8 @@ function loadRun() {
     S = o;
     S.opp = S.ai[o.opp] || S.ai[(S.round - 1) % S.ai.length];
     S.enemy = o.enemy && S.opp.army ? S.opp.army : null;
+    /* neutrales Heer als Gegner dieser Runde (33-neutral.js): es steht nicht in S.ai */
+    if (S.neuOpp && S.neuR === S.round) (S.opp = S.neuOpp), (S.enemy = o.enemy ? S.opp.army : null);
     S.selS = [];
     S.selU = [];
     S.selC = null;
@@ -39709,6 +40024,7 @@ function rulesHTML() {
     (typeof trRules === 'function' ? sec('schatz', 'Schatzkarte und Artefakt-Sätze', trRules(ul)) : '') +
     (typeof bxRules === 'function' ? sec('beute', 'Beute je Schlachtfeld', bxRules(ul)) : '') +
     (typeof mkRules === 'function' ? sec('erfahrung', 'Erfahrung und Merkmale', mkRules(ul)) : '') +
+    (typeof neuRules === 'function' && typeof NEUQ !== 'undefined' ? sec('neutral', 'Neutrale Heere', neuRules(ul)) : '') +
     (typeof lgRules === 'function' && lgReady ? sec('lager', 'Das Lager wächst', lgRules(ul)) : '') +
     (typeof qRules === 'function' ? sec('auftraege', 'Heldenaufträge', qRules(ul)) : '') +
     sec(

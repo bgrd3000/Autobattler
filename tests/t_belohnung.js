@@ -39,6 +39,12 @@ if(typeof REKO!=='undefined'){run(1);rekHead();const r0=S.rek;bxGive({k:'rek',n:
 chk(typeof REKO!=='undefined'||!/Rekruten/.test(bxRules(a=>a.join(''))),'Regeltext nennt Rekruten nur mit dem Modul');
 // Mehrspieler: keine Beute
 S.mp={};chk(!routeTag(S.map.i).includes('rwd')&&!bxOn(),'Mehrspieler: keine Beute');S.mp=null;
+// KI-Heere bekommen Beute nach ihren Siegen
+{run(0);const a=S.ai[0],b=S.ai[1];const sa=(a.stash||[]).length+(a.rels||[]).length;
+ hookEmit('duel',a,b,{out:'win',cas:[]});chk((a.stash||[]).length+(a.rels||[]).length>sa&&a.bxN===1,'KI-Duell gewonnen: Beute ins Lager der KI');
+ const sb=(b.stash||[]).length+(b.rels||[]).length;hookEmit('duel',a,b,{out:'draw',cas:[]});chk((b.stash||[]).length+(b.rels||[]).length===sb,'Unentschieden: keine Beute');
+ const o=S.opp,so=(o.stash||[]).length+(o.rels||[]).length;S.bxR2=0;applyRes({out:'loss',casU:[],frames:[],mods:[],all:[]});
+ chk((o.stash||[]).length+(o.rels||[]).length>so,'KI schlägt den Spieler: Beute für die KI');}
 // ganzer Feldzug läuft
 run(1);let k=0;try{while(S.phase!=="over"&&k<8){fight();click('skip');click('next');if(S.evt&&typeof evPick==='function')try{evPick(0)}catch(e){};if(S.phase==='route')click('route'+S.ropts[0]);k++;}}catch(e){console.log("FAIL loop",k,S.phase,S.step,e.stack.split("\n").slice(0,8).join("|"))}
 chk(k>=4,'Feldzug mit Beute: '+k+' Schlachten ohne Fehler');

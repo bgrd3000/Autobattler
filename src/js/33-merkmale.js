@@ -34,7 +34,13 @@ const MKQ = { xpB: 1, xpW: 1, rank: [3, 7, 12, 18], rekW: 20, volk: 0.5 },
     gr_tot: { fac: 'gr', n: 'Totenhüter', d: 'nach jeder Schlacht kehren 10 % der eigenen Gefallenen als Rekruten zurück', eco: 'ownRek', v: 0.1, ok: () => typeof rekOn === 'function' && rekOn() },
     gr_wurzel: { fac: 'gr', n: 'Wurzelgriff', d: 'Regiment: Treffer fesseln das Ziel 2 s', fx: { tr: { root: 1 } } },
     mb_fieber: { fac: 'mb', n: 'Fieberfürst', d: 'Regiment: Seuche 1', fx: { tr: { plague: 1 } } },
-    mb_brut: { fac: 'mb', n: 'Brutmutter', d: '+15 Rekruten je Runde', eco: 'roundRek', v: 15, ok: () => typeof rekOn === 'function' && rekOn() }
+    mb_brut: { fac: 'mb', n: 'Brutmutter', d: '+15 Rekruten je Runde', eco: 'roundRek', v: 15, ok: () => typeof rekOn === 'function' && rekOn() },
+    /* Feldzug-Merkmale ohne Rekruten (Florens, 3.12., 09:43): je Volk eines, das immer geht */
+    ba_troph: { fac: 'ba', n: 'Trophäenjäger', d: 'nach jedem Sieg 1 Knochen oder Leder (Güte 3)', eco: 'winRaw', v: ['c', 'l'] },
+    de_schatten: { fac: 'de', n: 'Schattenhändlerin', d: 'nach jedem Sieg 1 Dunkelheit-Grundstein (Güte 2)', eco: 'winEl', v: 'D' },
+    he_stern: { fac: 'he', n: 'Sternenkundig', d: 'nach jedem Sieg wird der beste Kristall oder Arkan im Lager eine Güte besser', eco: 'raise', v: ['k', 'a'] },
+    gr_moder: { fac: 'gr', n: 'Moderschoß', d: 'nach jedem Sieg 1 Erde-Grundstein (Güte 2)', eco: 'winEl', v: 'R' },
+    mb_laich: { fac: 'mb', n: 'Laichpfuhl', d: 'nach jedem Sieg 1 Wasser-Grundstein (Güte 2)', eco: 'winEl', v: 'I' }
   };
 FXN.ld = v => `+${v} Mut`;
 const mkOn = () => !!S && !S.mp,
@@ -115,6 +121,15 @@ function mkEco(h, win, own, foe) {
       if (!win) continue;
       if (M.eco === 'roh') T.push(`${M.n}: ${stone(rollRK(), 2)}`);
       else if (M.eco === 'winRaw') T.push(`${M.n}: ${stone(M.v[rnd(M.v.length)], 3)}`);
+      else if (M.eco === 'winEl') T.push(`${M.n}: ${stone(M.v, 2)}`);
+      else if (M.eco === 'raise') {
+        /* bester Stein der Sorten im Lager eine Güte besser (Rohstoffe höchstens 6) */
+        const L = (h === S ? S.stash : h.stash || []).filter(st => st.type === 'st' && M.v.includes(st.k) && stQ(st) < 6).sort((a, b) => stQ(b) - stQ(a));
+        if (L.length) {
+          L[0].q = stQ(L[0]) + 1;
+          if (h === S) T.push(`${M.n}: ${stName(L[0])}`);
+        }
+      }
       else if (M.eco === 'winRek' && rk) (h.rek = (h.rek || 0) + M.v), T.push(`${M.n}: +${M.v} Rekruten`);
       else if (M.eco === 'preyRek' && rk) {
         const n = Math.round(foe * M.v);

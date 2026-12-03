@@ -51,6 +51,15 @@ const n0=S.stash.length;S.mkR=0;applyRes(res('win'));chk(S.stash.length===n0+1&&
  chk(S.rek===r1+15,'Brutmutter: +15 Rekruten je Runde');}
  run(0,'zw');chk(!mkRoll({id:1,c:'zKP',q:0,mk:[]}).some(k=>MERK[k].eco&&/Rek/.test(MERK[k].eco)),'ohne Rekruten-Option keine Rekruten-Merkmale');
  chk(/Merkmale der Völker/.test(rulesHTML()),'Regeln nennen die Merkmale der Völker');}
+// Feldzug-Merkmale ohne Rekruten: jedes Volk hat eines
+{const vk=f=>Object.keys(MERK).filter(k=>MERK[k].fac===f&&MERK[k].eco&&!/rek/i.test(MERK[k].eco));
+ chk(FK.every(f=>!Object.values(MERK).some(m=>m.fac===f)||vk(f).length>=1),'jedes Volk mit Merkmalen hat ein Feldzug-Merkmal ohne Rekruten');
+ run(0,'gr');const g=Object.keys(CHR).find(c=>CHR[c].fac==='gr'&&CHR[c].rk===2);const gc={id:S.uid++,c:g,q:0,xp:3,mk:['gr_moder']};S.chr.push(gc);
+ const n0=S.stash.length;S.mkR=0;S.round++;applyRes({out:'win',casU:[],frames:[],mods:[],all:[]});
+ const st=S.stash[S.stash.length-1];chk(S.stash.length===n0+1&&st.k==='R'&&st.q===2&&/Moderschoß/.test(S.mkMsg),'Moderschoß: Erde-Grundstein nach dem Sieg');
+ run(0,'he');const h=Object.keys(CHR).find(c=>CHR[c].fac==='he'&&CHR[c].rk===2);const hc={id:S.uid++,c:h,q:0,xp:3,mk:['he_stern']};S.chr.push(hc);
+ S.stash.push({type:'st',k:'k',q:2});const kq=S.stash[S.stash.length-1];S.mkR=0;S.round++;applyRes({out:'win',casU:[],frames:[],mods:[],all:[]});
+ chk(kq.q===3&&/Sternenkundig/.test(S.mkMsg),'Sternenkundig: Kristall eine Güte besser');}
 // Lager wächst
 run(0);
 chk(lgStage(S)===0,'neues Heer: Feuerstelle');
