@@ -240,8 +240,8 @@ Object.assign(GRN, {
 });
 /* Name je Güte (stName in 10-resources kennt nur 1–3) */
 const stNameQ = st => (!RES[st.k].el && GRN[st.k] && GRN[st.k][stQ(st) - 1]) || stName(st);
-/* im Draft: jeder Rohstoff kommt manchmal edel (Güte 4–6), mit den Runden etwas häufiger (Florens, 1.12.: alle Steine;
-   vorher nur Kristall, Arkan, Kräuter, Silber und Stein). Etwa jeder zehnte Stein ist edel. */
+/* früher die Güte 4–6 im Draft; seit 2.12. würfelt 30-state.js (rollRawQ, QHI) alle Güten zusammen.
+   Bleibt für ältere Aufrufer: jeder Rohstoff kommt manchmal edel (Güte 4–6). */
 function rollQ6(it, r) {
   if (!it || !RES[it.k] || RES[it.k].el) return it;
   const y = Math.random(),
