@@ -9339,6 +9339,7 @@ body.typing #fbBtn {
 }
 .neurt {
   display: block;
+}
 /* Stimmen im Lager: Sprechblase über der Schritt-Leiste (42-stimmen.js) */
 #barkQ {
   position: fixed;
