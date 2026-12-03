@@ -11,7 +11,7 @@
    Angeworben werden Charaktere im Reiter Truppen (bpChars in 42-build-pick.js); alle Rezepte stehen unten aufklappbar.
    Der Reiter-Schlüssel bleibt 'gear' (Farben, Zieh-Ziele hängen daran).
    Aufruf: campPanel() aus renderTabs (42-panels.js).
-   Aktionen: alSel (Charakter wählen), alCh (zuweisen), alDet (lösen), alMore (aufklappen), alMs (Symbol-Platz). */
+   Aktionen: alSel (Charakter wählen), alCh (zuweisen), alDet (lösen), alMore (aufklappen), alMs (Symbol-Platz), alDis/alDisNo (entlassen, zweistufig). */
 const AL = { open: new Set() };
 const alKey = (o, sl) => (isChr(o) ? 'c' + o.id : 'u' + o.uid) + ':' + sl;
 /* Ausrüstungs-Platz in voller Größe (aufgeklappt, Stab): belegt = Name und ✕, leer = Ziel. o = Regiment oder Charakter */
@@ -99,6 +99,11 @@ function alPrev(u, selCh, selIt, selSl) {
   return `<div class="alpv"><b class="alpvh">${head}</b>${rows ? `<span class="svs">${rows}</span>` : '<span class="alpv0">Grundwerte bleiben gleich</span>'}${fx ? `<small><b>Neue Regel:</b> ${fx}</small>` : ''}</div>`;
 }
 /* Regiment als kompakte Karte; „mehr“ klappt Regeln, Charakter und Plätze auf */
+/* Entlassen: steht in der aufgeklappten Kachel; erst der zweite Tipp entlässt */
+const alDisBtn = u =>
+  AL.dis === u.uid
+    ? `<div class="aldis"><span>Wirklich entlassen? Charakter und Gegenstände bleiben dir.</span><button class="btn sm warn" data-a="alDis" data-v="${u.uid}">Ja, entlassen</button><button class="btn sm" data-a="alDisNo">Nein</button></div>`
+    : `<button class="aldisb" data-a="alDis" data-v="${u.uid}">Regiment entlassen</button>`;
 function alUnit(u, selSl, selCh, selIt, freeN) {
   const ch = u.ch,
     lead = canLead(u),
@@ -109,7 +114,7 @@ function alUnit(u, selSl, selCh, selIt, freeN) {
     /* „Charakter zuweisen“: groß, wenn einer gewählt ist; klein, solange einer im Stab wartet */
     addCh = !ch && lead && (selCh || freeN) ? `<button class="almc add${selCh ? ' ctgt' : ''}" data-a="alCh" data-v="${u.uid}" title="Charakter zuweisen" aria-label="Charakter zuweisen"><span class="alplus">＋♛</span><span class="alt">${selCh ? 'zuweisen' : 'Charakter'}</span></button>` : '',
     mini = `<div class="almr">${ch ? `<button class="almc" data-a="alMore" data-v="${u.uid}" title="${esc(CHR[ch.c].n)}"><span class="ti">${chSVG(ch.c)}</span>${CHR[ch.c].free ? `<b>${CHR[ch.c].n}</b>` : ''}</button>${CHR[ch.c].free ? '' : SLC.map(sl => alMini(ch, sl, selSl)).join('')}<i class="alsep"></i>` : addCh}${slotsOf(u).map(sl => alMini(u, sl, selSl)).join('')}</div>`,
-    full = `<div class="alx">${alRules(u)}${ch ? `<div class="alch on">${alChHead(ch)}<button class="gx" data-a="alDet" data-v="${ch.id}" aria-label="zurück in den Stab" title="zurück in den Stab">✕</button></div>${CHR[ch.c].free ? '' : `<div class="gslots alcs">${SLC.map(sl => alSlot(ch, sl, selSl)).join('')}</div>`}` : addCh}<div class="gslots">${slotsOf(u).map(sl => alSlot(u, sl, selSl)).join('')}</div></div>`;
+    full = `<div class="alx">${alRules(u)}${ch ? `<div class="alch on">${alChHead(ch)}<button class="gx" data-a="alDet" data-v="${ch.id}" aria-label="zurück in den Stab" title="zurück in den Stab">✕</button></div>${CHR[ch.c].free ? '' : `<div class="gslots alcs">${SLC.map(sl => alSlot(ch, sl, selSl)).join('')}</div>`}` : addCh}<div class="gslots">${slotsOf(u).map(sl => alSlot(u, sl, selSl)).join('')}</div>${alDisBtn(u)}</div>`;
   return `<div class="alr${u.pos ? ' onf' : ''}${open ? ' open' : ''} ro-${typeof roleOf === 'function' ? roleOf(u) || 'x' : 'x'} st${u.s || 1}">${head}${alVals(u)}${alPrev(u, selCh, selIt, selSl)}${open ? full : mini + more}</div>`;
 }
 function campPanel() {
@@ -187,9 +192,28 @@ regAct({
   },
   /* zurück in den Stab */
   alDet: v => detach(+v),
+  /* Regiment entlassen (zweiter Tipp): Gegenstände zurück ins Lager, Charakter zurück in den Stab (dismiss) */
+  alDis: v => {
+    const u = gu(+v);
+    if (!u || isK(u)) return;
+    if (AL.dis !== u.uid) {
+      AL.dis = u.uid;
+      S.msg = '';
+      return;
+    }
+    AL.dis = null;
+    unequip(u);
+    S.selU = [u.uid];
+    dismiss();
+    AL.open.delete(u.uid);
+  },
+  alDisNo: () => {
+    AL.dis = null;
+  },
   /* Karte auf- und zuklappen */
   alMore: v => {
     AL.open.has(+v) ? AL.open.delete(+v) : AL.open.add(+v);
+    AL.dis = null;
     S.msg = '';
   },
   /* Symbol-Platz: mit gewähltem Gegenstand anlegen, sonst die Karte des Regiments aufklappen */

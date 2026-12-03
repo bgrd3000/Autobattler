@@ -262,7 +262,7 @@ document.addEventListener('click', e => {
       S.selS = S.selS.length === 1 && S.selS[0] === +v ? [] : [+v];
       S.msg = S.selS.length
         ? S.btab === 'gear' && S.step === 'build'
-          ? 'Tippe links das Regiment oder den Charakter an, der es tragen soll.'
+          ? '' /* der Hinweis steht im Armeelager selbst (alhint) */
           : 'Tippe das Regiment (auf dem Feld) oder den Charakter, der es tragen soll.'
         : '';
     },
@@ -273,6 +273,9 @@ document.addEventListener('click', e => {
       S.selU = [];
       S.selE = null;
       build();
+      /* beim Rüsten gibt es keine Armee-Leiste mehr: nichts ausgewählt lassen (sonst erschiene unten eine Karte
+         mit „Entlassen“, die nach dem Abwählen nicht wiederkommt) */
+      if (S.step !== 'deploy') S.selU = [];
     },
     pku: () => {
       if (S.phase !== 'build') return;
@@ -281,6 +284,7 @@ document.addEventListener('click', e => {
       S.selE = null;
       if (v[0] === 'm') mergeA();
       else combineA();
+      if (S.step !== 'deploy') S.selU = [];
     },
     pk: () => {
       if (S.phase !== 'build') return;

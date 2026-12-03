@@ -775,8 +775,6 @@ function renderActs(b, su) {
   /* nur neu schreiben, wenn sich etwas ändert: in der Schlacht läuft render() bis zu 11-mal je Sekunde –
      ein ersetzter Knopf zwischen Drücken und Loslassen schluckt sonst den Klick („Schneller“) */
   setHTML($('acts'), ot.join(''));
-  /* Ist eine Einheit gewählt (ausrüsten, kombinieren), stehen die Knöpfe unten bei der Armee */
-  if (document.body) document.body.classList.toggle('actsU', S.step === 'build' && S.selU.length > 0);
   $('selinfo').classList.toggle('dep', S.step === 'deploy' && !!su);
   setHTML($('navb'), nv.join(''));
   $('navb').classList.toggle('stack', S.phase === 'route');
@@ -860,7 +858,6 @@ function renderStash(B) {
         })
         .join('')
     : '<p class="note" style="grid-column:1/-1;margin:0">Leer</p>';
-  $('bc').textContent = `Reserve ${bench().length} · Feld ${onboard().length}/${cap()}`;
   if (typeof invRender === 'function') invRender(); /* schwebende Inventar-Leiste (42-inv.js) */
 }
 /* Paare in der Armee: Verschmelzen (gleiche) und Kombinieren (Rezept) */
@@ -877,22 +874,6 @@ function armyPairs() {
       if (r) prs.push({ k: 'c', a, c, res: r, s: Math.min(a.s, c.s) });
     }
   return prs;
-}
-/* Armee als Chips (mit Hinweis auf mögliche Partner der gewählten Einheit) */
-function renderChips(B, su, prs) {
-  const us = S.units;
-  const hasP = new Set(prs.flatMap(p => [p.a.uid, p.c.uid])),
-    part = new Set(
-      su ? prs.filter(p => p.a === su || p.c === su).map(p => (p.a === su ? p.c.uid : p.a.uid)) : []
-    );
-  $('chips').innerHTML = us.length
-    ? us
-        .map(
-          u =>
-            `<button class="chip${u.pos ? ' onf' : ''}${S.selU.includes(u.uid) ? ' sel' : ''}${part.has(u.uid) ? ' part' : ''}" data-a="unit" data-v="${u.uid}"${B && !isK(u) ? ` data-drag="${u.uid}"` : ''} aria-label="${uname(u.t, u.el)}">${u.pos ? '<span class="fd">Feld</span>' : ''}${B && hasP.has(u.uid) ? '<span class="cb" title="kombinierbar">+</span>' : ''}<span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}${u.ch ? `<span class="chm">${chSVG(u.ch.c)}</span>` : ''}</span><small>${uname(u.t, u.el)}${qStr(u)}${u.ch ? `<em class="chn">${CHR[u.ch.c].n} ${u.ch.lv}</em>` : ''}</small></button>`
-        )
-        .join('')
-    : '<p class="note">Noch keine Einheiten. Wähle zwei Lagersteine und baue eine.</p>';
 }
 /* „Jetzt möglich“: bauen aus zwei Lagersteinen, verschmelzen, kombinieren */
 function buildOpts(B, prs) {
@@ -1018,11 +999,12 @@ function render0() {
   renderDraft(B);
   renderStash(B);
   const prs = armyPairs();
-  renderChips(B, su, prs);
   /* „Jetzt möglich“ gibt es nur beim Rüsten – sonst nicht erst zusammenbauen */
   renderTabs(B, B && ST !== 'build' ? [] : buildOpts(B, prs));
+  /* „Armee im Detail“ (Menü): antippbar nur beim Aufstellen – beim Rüsten gibt es mit einer gewählten Einheit nichts zu tun */
+  const bRow = !(B && ST !== 'deploy');
   $('bench').innerHTML = S.units.length
-    ? `<div class="abtw">${abT()}</div>` + S.units.map(u => urow(u, true)).join('')
+    ? `<div class="abtw">${abT()}</div>` + S.units.map(u => urow(u, bRow)).join('')
     : '<p class="note">Noch keine Einheiten. Wähle zwei Lagersteine und baue eine.</p>';
 }
 

@@ -4376,14 +4376,6 @@ body.typing .navb, body.typing #acts {
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
-/* Bauen mit gewählter Einheit: Aktionen direkt unter der Armee statt oben */
-[data-st='build'].actsU #acts {
-  order: 0;
-  position: static;
-  margin: 0;
-  border: 1px solid var(--br);
-  border-radius: 10px;
-}
 /* Lesezeichen-Knopf im Einheitenbaum: markant, gold */
 .btn.bmbtn {
   flex: none;
@@ -6227,9 +6219,6 @@ body[data-bt='units'] #opts .opt {
 [data-st='build'] #stash {
   display: none;
 }
-body[data-bt='units'] #armyP {
-  display: none;
-}
 /* Verschmelzen und Kombinieren: die neuen Werte groß */
 .svc.big,
 .svc.up {
@@ -7310,9 +7299,6 @@ body[data-bt='gear'] #resP [data-a='tree'] {
 /* (Die gedrehte Aufstell-Ansicht seitlicher Karten ist wieder entfernt – Florens, 2.12.: „Die Karte drehen ist nicht gut“) */
 /* Bauen: das Feld „Armee“ unter den Reitern entfällt (Florens, 2.12.) – das Heer steht im Reiter Armeelager.
    Beim Aufstellen bleibt die Heerliste. */
-[data-st='build'] #armyP {
-  display: none;
-}
 /* Seltener Element-Stein einer Kombination: deutlich im Eintrag (42-build-pick.js bpNeed) */
 .bpn {
   display: flex;
@@ -8412,4 +8398,40 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   word-break: normal;
   font-size: 10.5px;
   line-height: 1.15;
+}
+
+/* Armeelager: Regiment entlassen (in der aufgeklappten Kachel, zweistufig) */
+.aldisb {
+  display: block;
+  margin: 8px 0 0 auto;
+  padding: 6px 10px;
+  min-height: 32px;
+  font-size: 12px;
+  color: var(--mut, #9aa3ad);
+  background: none;
+  border: 1px solid var(--br);
+  border-radius: 8px;
+}
+.aldis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 8px;
+  font-size: 12px;
+  line-height: 1.3;
+  border: 1px solid #a8473e;
+  border-radius: 8px;
+}
+.aldis span {
+  flex: 1 1 100%;
+}
+.aldis .btn {
+  flex: 1;
+  min-height: 36px;
+}
+.aldis .btn.warn {
+  border-color: #a8473e;
+  color: #ffb4a8;
 }
