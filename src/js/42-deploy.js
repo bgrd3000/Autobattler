@@ -211,7 +211,7 @@ function dpHead() {
       T = U[u.t],
       rng = T.rng || T.line,
       vals = [
-        isSingle(u.t) ? '' : `${menTxt(u)} Mann`,
+        isSingle(u.t) ? '' : `${typeof menTxt === 'function' ? menTxt(u) : troopsOf(u)} Mann`,
         `LP ${s.hp}`,
         `Angr. ${s.atk}`,
         `Rüst. ${s.arm}`,

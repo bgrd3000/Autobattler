@@ -15,7 +15,8 @@ const big=MAPS.findIndex(M=>M.big&&!M.site);
 if(big>=0){let s=0;for(let n=0;n<300;n++)if(bxRoll(big).k==='sel')s++;chk(s>0,'große Felder geben manchmal einen seltenen Stein ('+s+'/300)');}
 const vil=MAPS.findIndex(M=>!M.site&&M.village&&M.village.length);
 S.cfg.rek=1;let r=0;for(let n=0;n<200;n++)if(bxRoll(vil).k==='rek')r++;S.cfg.rek=0;
-chk(r>60,'Dorf mit Rekruten-Option: oft Rekruten ('+r+'/200)');
+if(typeof REKO!=='undefined')chk(r>60,'Dorf mit Rekruten-Option: oft Rekruten ('+r+'/200)');
+else chk(r===0,'Rekruten zurückgehalten: keine Rekruten-Beute');
 // Kartenwahl zeigt die Beute
 fight();click('skip');click('next');
 chk(S.phase==='route'&&S.ropts.every(i=>S.rwd[i]||(S.rspec&&S.rspec.i===i)||S.hort===i),'Kartenwahl: jedes Feld hat Beute');
@@ -34,7 +35,8 @@ startRound();chk(/Beute vom Schlachtfeld/.test(S.msg0),'Meldung zur nächsten Ru
 S.rwdCur={k:'roh',st:'e',n:2,q:2};S.bxR=0;S.round++;const n1=S.stash.length;applyRes({out:'loss',casU:[],frames:[],mods:[],all:[]});
 chk(S.stash.length===n1&&!S.rwdCur,'Niederlage: keine Beute');
 // Rekruten-Beute
-run(1);rekHead();const r0=S.rek;bxGive({k:'rek',n:80});chk(S.rek===r0+80,'Rekruten-Beute erhöht den Vorrat');
+if(typeof REKO!=='undefined'){run(1);rekHead();const r0=S.rek;bxGive({k:'rek',n:80});chk(S.rek===r0+80,'Rekruten-Beute erhöht den Vorrat');}
+chk(typeof REKO!=='undefined'||!/Rekruten/.test(bxRules(a=>a.join(''))),'Regeltext nennt Rekruten nur mit dem Modul');
 // Mehrspieler: keine Beute
 S.mp={};chk(!routeTag(S.map.i).includes('rwd')&&!bxOn(),'Mehrspieler: keine Beute');S.mp=null;
 // ganzer Feldzug läuft

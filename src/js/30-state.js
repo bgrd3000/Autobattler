@@ -76,7 +76,8 @@ const NMAX = 8,
     army: armyName(c.army),
     nb: 0,
     lives: LIVESOPT.includes(c.lives) ? c.lives : 3,
-    rek: [0, 1, 2].includes(c.rek) ? c.rek : 0
+    /* nur, wenn das Modul geladen ist (src/build.json hält es derzeit zurück) */
+    rek: typeof REKO !== 'undefined' && [0, 1, 2].includes(c.rek) ? c.rek : 0
   }),
   cfgLoad = () => {
     try {

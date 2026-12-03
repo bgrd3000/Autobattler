@@ -194,7 +194,7 @@ hookOn('round', () => {
 function lgRules(ul) {
   if (!lgReady) return ul([]);
   return ul([
-    `<b>Das Lager wächst</b> mit dem Heer: 1 Punkt je Regiment, +1 je Veteran, +2 je ruhmreichem Regiment, +2 je gefallenem Erzfeind. Stufen: ${LGST.map(x => `${x.n} (${x.p})`).join(', ')}. Zu sehen im Reiter Armeelager – Zelte, Banner der ruhmreichen Regimenter, Palisade, Ausguck, Trophäen, ein Lazarett, wenn Regimenter verwundet sind, und Rekruten beim Drill – und am eigenen Lager auf dem Schlachtfeld.`
+    `<b>Das Lager wächst</b> mit dem Heer: 1 Punkt je Regiment, +1 je Veteran, +2 je ruhmreichem Regiment, +2 je gefallenem Erzfeind. Stufen: ${LGST.map(x => `${x.n} (${x.p})`).join(', ')}. Zu sehen im Reiter Armeelager – Zelte, Banner der ruhmreichen Regimenter, Palisade, Ausguck, Trophäen, ein Lazarett, wenn Regimenter verwundet sind${typeof REKO !== 'undefined' ? ', Rekruten beim Drill' : ''} – und am eigenen Lager auf dem Schlachtfeld.`
   ]);
 }
 /* erst ab hier gibt es LGST – die Regeln, die 43-rules.js schon beim Laden baut, kommen beim nächsten Neuzeichnen */

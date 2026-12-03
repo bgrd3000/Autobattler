@@ -32,11 +32,11 @@ const fh=S.chr.find(c=>CHR[c.c].free);if(fh){const x0=fh.xp||0;S.round++;applyRe
 const ai=S.ai[0];const au=ai.units.find(x=>!isK(x));if(au){const ach={id:9999,c:Object.keys(CHR).find(c=>CHR[c].fac===ai.fac&&CHR[c].rk===2),q:0};au.ch=ach;ai.army=ai.army||[];if(!ai.army.includes(au))ai.army.push(au);
  hookEmit('duel',ai,S.ai[1],{out:'win',cas:[]});hookEmit('duel',ai,S.ai[1],{out:'loss',cas:[]});chk(ach.xp===3&&ach.mk.length===1&&!ach.mkOff,'KI-Charakter: Aufstieg, wählt selbst');}
 // Werber und Plünderer
-run(1);rekHead();const w={id:S.uid++,c:'zKP',q:0,xp:3,mk:['werber','pluenderer']};S.chr.push(w);
-const inc0=REKO.inc;REKO.inc=0;S.units.forEach(x=>x.lost=0);rekSync(S);const r0=S.rek;S.round=2;hookEmit('round');REKO.inc=inc0;chk(S.rek===r0+MKQ.rekW,'Werber: +'+MKQ.rekW+' Rekruten je Runde');
+run(1);if(typeof rekHead==='function')rekHead();const w={id:S.uid++,c:'zKP',q:0,xp:3,mk:['werber','pluenderer']};S.chr.push(w);
+if(typeof REKO!=='undefined'){const inc0=REKO.inc;REKO.inc=0;S.units.forEach(x=>x.lost=0);rekSync(S);const r0=S.rek;S.round=2;hookEmit('round');REKO.inc=inc0;chk(S.rek===r0+MKQ.rekW,'Werber: +'+MKQ.rekW+' Rekruten je Runde');}
 const n0=S.stash.length;S.mkR=0;applyRes(res('win'));chk(S.stash.length===n0+1&&/Plünderer/.test(S.mkMsg),'Plünderer: 1 Rohstoff nach dem Sieg');
 // Merkmale der Völker
-{run(1,'zw');rekHead();const zc={id:S.uid++,c:'zKP',q:0,xp:3,mk:[]};let own=0,foe=0,first=0;
+{run(1,'zw');if(typeof rekHead==='function')rekHead();const zc={id:S.uid++,c:'zKP',q:0,xp:3,mk:[]};let own=0,foe=0,first=0;
  for(let i=0;i<200;i++){const o=mkRoll(zc);if(o.some(k=>MERK[k].fac&&MERK[k].fac!=='zw'))foe++;if(o.some(k=>MERK[k].fac==='zw'))own++;if(MERK[o[0]].fac==='zw')first++;}
  chk(!foe&&own>80&&first>70,'Zwerg: nur Zwergen-Merkmale des eigenen Volkes, oft vorn ('+first+'/200)');
  const u=S.units.find(x=>!isK(x));u.ch=zc;zc.mk=['zw_groll'];const F=chFx(zc);
@@ -45,10 +45,10 @@ const n0=S.stash.length;S.mkR=0;applyRes(res('win'));chk(S.stash.length===n0+1&&
  chk(F2.tr&&F2.tr.plague===1,'Fieberfürst: Seuche (Fähigkeiten werden zusammengeführt)');
  zc.mk=['zw_rune'];const n0=S.stash.length;S.mkR=0;S.round++;applyRes({out:'win',casU:[],frames:[],mods:[],all:[]});
  chk(S.stash.length===n0+1&&['e','t'].includes(S.stash[S.stash.length-1].k)&&S.stash[S.stash.length-1].q===3&&/Runenschmied/.test(S.mkMsg),'Runenschmied: Eisen oder Stein (Güte 3) nach dem Sieg');
- zc.mk=['gr_tot'];const r0=S.rek;S.mkR=0;S.round++;applyRes({out:'loss',casU:[[0,u.uid,40],[1,1,10]],frames:[],mods:[],all:[]});
+ if(typeof REKO!=='undefined'){zc.mk=['gr_tot'];const r0=S.rek;S.mkR=0;S.round++;applyRes({out:'loss',casU:[[0,u.uid,40],[1,1,10]],frames:[],mods:[],all:[]});
  chk(S.rek-r0>=4+60-1,'Totenhüter: 10 % der eigenen Gefallenen als Rekruten');
  zc.mk=['mb_brut'];const inc0=REKO.inc;REKO.inc=0;S.units.forEach(x=>x.lost=0);rekSync(S);const r1=S.rek;S.round=3;hookEmit('round');REKO.inc=inc0;
- chk(S.rek===r1+15,'Brutmutter: +15 Rekruten je Runde');
+ chk(S.rek===r1+15,'Brutmutter: +15 Rekruten je Runde');}
  run(0,'zw');chk(!mkRoll({id:1,c:'zKP',q:0,mk:[]}).some(k=>MERK[k].eco&&/Rek/.test(MERK[k].eco)),'ohne Rekruten-Option keine Rekruten-Merkmale');
  chk(/Merkmale der Völker/.test(rulesHTML()),'Regeln nennen die Merkmale der Völker');}
 // Lager wächst

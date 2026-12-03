@@ -202,14 +202,16 @@ const mkTag = ch => (mkCan(ch) && mkRank(ch) ? ` · Rang ${MKRN[mkRank(ch)]}` : 
             .join('')}</div></div>`
       )
       .join('');
+/* Merkmale mit Rekruten nur nennen, wenn es die Spieloption gibt (33-rekruten.js kann zurückgehalten sein) */
+const mkRekShow = m => typeof REKO !== 'undefined' || !/rek/i.test(m.eco || '');
 const mkRules = ul =>
   ul([
     `<b>Erfahrung:</b> Charaktere sammeln Erfahrung – ${MKQ.xpB} Punkt je Schlacht, in der ihr Regiment auf dem Feld stand (der General immer), ${MKQ.xpW} mehr bei einem Sieg. Bei ${MKQ.rank.join(', ')} Punkten steigen sie einen Rang auf und wählen eines von drei Merkmalen (im Armeelager). Der Feldhauptmann steigt nicht auf. Die KI-Heere sammeln ebenso Erfahrung.`,
     `<b>Merkmale:</b> ${Object.values(MERK)
-      .filter(m => !m.fac)
+      .filter(m => !m.fac && mkRekShow(m))
       .map(m => `${m.n} (${m.d}${m.rk ? ', ab Held' : ''})`)
       .join('; ')}.`,
     `<b>Merkmale der Völker</b> (nur für Charaktere dieses Volkes; in jedem zweiten Angebot steht eines vorn): ${FK.filter(f => Object.values(MERK).some(m => m.fac === f))
-      .map(f => `${FAC[f].n}: ${Object.values(MERK).filter(m => m.fac === f).map(m => `${m.n} (${m.d})`).join(', ')}`)
-      .join('; ')}. Merkmale mit Rekruten gibt es nur mit der Spieloption Rekruten.`
+      .map(f => `${FAC[f].n}: ${Object.values(MERK).filter(m => m.fac === f).filter(mkRekShow).map(m => `${m.n} (${m.d})`).join(', ')}`)
+      .join('; ')}.${typeof REKO !== 'undefined' ? ' Merkmale mit Rekruten gibt es nur mit der Spieloption Rekruten.' : ''}`
   ]);
