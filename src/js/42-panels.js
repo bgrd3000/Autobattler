@@ -655,6 +655,7 @@ function renderStatus() {
 /* Aktionsknöpfe je Phase und Auswahl */
 function actButtons(B, su) {
   let b = [];
+  if (S.selS.some(i => !S.stash[i])) S.selS = S.selS.filter(i => S.stash[i]);
   if (B) {
     if (
       S.selS.length === 2 &&

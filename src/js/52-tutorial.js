@@ -154,10 +154,10 @@ const TUTC = [
           'Im Regiment steht der Charakter als eigene Figur vorn – mit eigenen LP und eigenem Angriff, und er fängt ein Viertel des Schadens ab. <b>Fällt er, sind seine Boni weg.</b> Stell ihn also nicht ins gefährlichste Regiment, wenn du auf seinen Bonus angewiesen bist.'
       },
       {
-        h: 'Ausrüsten',
+        h: 'Armeelager',
         el: '#offP',
         t: () =>
-          `Jedes Regiment hat drei Plätze – ${SLU.map(x => SLI[x] + ' ' + SLN[x]).join(', ')} –, jeder Charakter ${SLC.map(x => SLI[x] + ' ' + SLN[x]).join(', ')}. Zieh einen Gegenstand aus dem Lager auf den passenden Platz – oder tippe erst den Gegenstand und dann den Platz an. ✕ legt ihn zurück.`
+          `Im Reiter <b>Armeelager</b> steht dein ganzes Heer. Jedes Regiment hat drei Plätze – ${SLU.map(x => SLI[x] + ' ' + SLN[x]).join(', ')} –, jeder Charakter ${SLC.map(x => SLI[x] + ' ' + SLN[x]).join(', ')}. Zieh einen Gegenstand aus dem Lager auf den passenden Platz – oder tippe erst den Gegenstand und dann den Platz an. ✕ legt ihn zurück.`
       },
       {
         h: 'Was die Plätze tun',

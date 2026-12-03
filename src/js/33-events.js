@@ -257,6 +257,8 @@ hookOn('newRun', () => {
 });
 regAct({
   evtPick: v => {
+    /* Ereignisse nehmen und geben Lager-Stapel – eine stehende Auswahl zeigte danach ins Leere */
+    S.selS = [];
     const E = S.evt;
     if (!E || !EVT[E.id]) return;
     const o = EVT[E.id].o[+v];

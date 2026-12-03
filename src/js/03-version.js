@@ -1,6 +1,29 @@
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.19.1';
+const VERSION = '0.19.2';
 const CHANGES = [
+  {
+    v: '0.19.2',
+    t: [
+      'Zwei neue Völker: Welkender Hain und Moorbrut – mit eigenen Einheiten, Charakteren, Ereignissen und einer Erklärung im Spiel. Stufe 3 braucht bei ihnen einen Grundstein',
+      'Neutrale Heere: Banditen, Renegaten, Raubritter und Monster halten ab Schlacht 3 manchmal ein Feld der Kartenwahl oder überfallen dich in Ereignissen – mit eigenen Figuren und doppelter Beute',
+      'Beute je Schlachtfeld: Die Kartenwahl zeigt, was ein Sieg einbringt – Rohstoffe, Grundsteine, Gegenstände, auf großen Feldern manchmal ein seltener Stein. Auch die KI-Heere machen Beute',
+      'Charaktere sammeln Erfahrung, steigen im Rang (I–IV) und wählen bei jedem Aufstieg eines von drei Merkmalen; jedes Volk hat eigene Merkmale. Das Lager-Bild wächst mit dem Heer',
+      'Das Spiel reagiert auf dich: Ereignisse zeigen in einem zweiten Fenster ihre Folgen und wirken spürbar (Wetter, Gelände, fehlende Gegner, Söldner, Kartenwahl) statt mit ±1; der feindliche General hält eine Rede; Taten, Schande, Ruf, Blutfehde, späte Folgen, Chronik des Feldzugs, Rufe in der Schlacht',
+      'Die acht Gefährten Malte, René, Mathis, Philipp, Kevin, Silvia, Marcus und Frederick treten als Helden, in Ereignissen und als feindliche Generäle auf',
+      'Besondere Schlachtfelder sind echte Entdeckungen: seltener (8 % statt 35 %), dafür 20 neue Orte. Das Wetter passt zur Landschaft, das Heer bleibt länger in einer Landschaft',
+      'Mehrspieler: Ereignisse (nach dem Draft), Rede des Generals, Ruhm, Aufträge, Taten, Ruf, Blutfehde und Chronik laufen jetzt auch online; gegen Menschen wirken Wahlen nur aufs eigene Heer',
+      'Rüsten neu geordnet: Reiter Truppen · Alchemie · Armeelager. Das Armeelager zeigt das ganze Heer in Kacheln mit Ausrüstung und Charakteren; Charaktere werden in der Bau-Liste angeworben; Entlassen im Armeelager gibt die Gegenstände zurück. Güte ist überall deutlicher zu sehen',
+      'Aufstellen: Bei seitlichen Schlachten wird die Karte nicht mehr gedreht, die Regimenter stehen links daneben. Die Schritt-Leiste liegt nicht mehr über der Karte. Feldzeichen und Anzahl stehen über dem Regiment',
+      'Geheimrezepte der Schmiede: 40 bestimmte Mischungen ergeben manchmal ein einmaliges Artefakt; Gerüchte dazu in Ereignissen, Gefundenes im Rezeptbuch. Steine der Güte 3 und höher sind am Anfang selten',
+      'Seltene Einheiten entstehen erst ab Güte 7 der gebauten Einheit und lassen sich wie ihre Grundeinheiten zu geheimen Abarten kombinieren',
+      'Figuren: Rolle an der Silhouette, sichtbare Stufe, deutlicheres Volk; alle seltenen Einheiten mit eigener Figur, der Greif als Löwenleib mit Schwingen. Charakter-Porträts kräftiger und strenger',
+      'Bewegung: Reiterei rückt langsam vor und stürmt im richtigen Moment, der Sturmangriff wächst mit dem Anlauf (voll ab 32 Schritt). Regimenter weichen rückwärts statt kehrtzumachen, warten statt zurückzulaufen, flackern im Nahkampf nicht mehr. Umformen kostet Zeit; Horden bilden keine Marschkolonne; Karrees drehen nur im Nahkampf',
+      'Flieger ziehen über Bodentruppen hinweg und stürzen sich auf Schützen und Geschütze. Fällt das Lager, endet die Schlacht nicht mehr – das Heer verliert 30 Moral',
+      'Sichtkegel gleiten zwischen den Schlachtschritten, statt zu springen',
+      'KI im Endlos-Feldzug: baut klüger, ab Schlacht 8 steigt ihr Druck (mehr LP, Angriff, Mut)',
+      'Behoben: Hänger im Mehrspieler nach der Schlacht, abstürzende Bilder geschmiedeter Artefakte, unsichtbare Auswahl nach dem Verschmelzen, Ereignisse mit Rollen-Auslöser kamen nie, Totholz und Fäulnisflut'
+    ]
+  },
   {
     v: '0.19.1',
     t: [
