@@ -7768,3 +7768,15 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   padding: 1px 2px;
   font-size: 13px;
 }
+/* Beute je Schlachtfeld in der Kartenwahl (33-belohnung.js) */
+.scard .rwd {
+  display: block;
+  margin-top: 4px;
+  padding: 2px 6px;
+  border: 1px solid #6fae6a;
+  border-radius: 6px;
+  background: #6fae6a1f;
+  color: #d8f0d0;
+  font-size: 12px;
+  line-height: 1.3;
+}

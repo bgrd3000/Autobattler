@@ -62,3 +62,9 @@ S.mp={};chk(!rekOn(),'Mehrspieler: keine Rekruten');S.mp=null;
 run(1,'or');let k=0;
 while(S.phase!=='over'&&k<12){click('autoD');click('go','deploy');click('autoP');click('fight');click('skip');click('next');if(S.evt&&typeof evPick==='function')try{evPick(0)}catch(e){};if(S.phase==='route')click('route0');k++;}
 chk(k>=5&&S.rek>=0&&S.ai.every(a=>a.rek>=0)&&S.units.every(u=>!(u.lost<0)),'Feldzug mit Rekruten: '+k+' Schlachten ohne Fehler (Vorrat '+S.rek+')');
+// KI: leeres Regiment wird durch ein volles aus dem Lager ersetzt, das den Platz übernimmt
+{run(1,'zw');click('autoD');const ai=S.ai[0];ai.rek=5000;const t=Object.keys(U).find(t=>U[t].fac===ai.fac&&U[t].tier===1&&!U[t].cre&&!U[t].king&&!isSingle(t));
+ for(let j=0;j<8;j++)ai.units.push(mk(t,''));aiBuild(ai,rEq(S.round));
+ ai.units.filter(rekPay).forEach((u,j)=>{if(j<2){u.lost=troopsOf(u);}});rekSync(ai);ai.rek=0;
+ aiBuild(ai,rEq(S.round));const on=ai.army.filter(u=>!isK(u));
+ chk(on.length&&on.every(u=>u.pos)&&on.every(u=>!rekEmpty(u)),'KI stellt volle statt leerer Regimenter auf, jedes mit Platz');}
