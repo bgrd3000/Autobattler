@@ -99,14 +99,15 @@ EVB.push((u, b) => {
 });
 /* nach jeder Schlacht: Ruhm, Narben, Erzfeind */
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || S.glR === S.round) return;
+  if (!S || mpOff('glory') || !S.fac || !r || S.glR === S.round) return;
   S.glR = S.round;
   glAfter(r);
-  nemAfter(r);
+  /* Erzfeind: braucht die KI-Heere des Servers – im Mehrspieler (noch) aus */
+  if (!S.mp) nemAfter(r);
 });
 /* neue Runde: Meldungen und Hinweis, wenn der Erzfeind der nächste Gegner ist */
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac) return;
+  if (!S || mpOff('glory') || !S.fac) return;
   const A = nemAI();
   if (A) (A.units || []).forEach(u => (u.nemOf = S.nem.ai));
   const t = [S.glNews, S.glNemMsg, nemIsOpp() ? `<b>⚔ Erzfeind:</b> ${S.nem.n} führt das nächste Heer (Stufe ${S.nem.lv}: +${10 * S.nem.lv} % LP${S.nem.lv >> 1 ? `, +${S.nem.lv >> 1} Angriff` : ''}${S.nem.lv >= 2 ? ', +1 Mut' : ''}).` : '']

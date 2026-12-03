@@ -1,5 +1,5 @@
 /* Autobattler · Ereignisse zwischen den Schlachten (Florens, 1.12.; für 0.20)
-   Zu Beginn einer Runde (ab Runde 2, nur Einzelspiel) zieht der Feldzug mit EVQ.p ein Ereignis: eine Karte mit zwei
+   Zu Beginn einer Runde (ab Runde 2; im Mehrspieler nach dem Draft, 46-mp-feld.js) zieht der Feldzug mit EVQ.p ein Ereignis: eine Karte mit zwei
    oder drei Wahlmöglichkeiten. Viele Karten haben einen Auslöser (need): das Schlachtfeld, auf dem das Heer lagert
    (Gelände, Landschaft, Wetter, Name), Regimenter und Rollen im Heer, angelegte Gegenstände, Steine im Lager oder die
    letzten Schlachten. Ausgelöste Karten werden bevorzugt gezogen (Gewicht EVQ.wt statt 1) – so erzählt das Lager,
@@ -224,23 +224,29 @@ function evDraw(out) {
 }
 /* nach der Schlacht: Ausgang und Serie merken, Wirkungen „für die nächste Schlacht“ löschen */
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r) return;
+  if (!S || mpOff('events') || !S.fac || !r) return;
   const win = r.out === 'win',
     st = S.evStreak || 0;
   S.evStreak = win ? Math.max(0, st) + 1 : Math.min(0, st) - 1;
   S.evLast = { out: win ? 'win' : 'loss', fac: S.opp ? S.opp.fac : '' };
   [...S.units, ...evFoe()].forEach(u => delete u.ev);
 });
-/* neue Runde: vielleicht ein Ereignis; die KI-Heere bekommen zum Ausgleich ab und zu einen Rohstoff */
-hookOn('round', () => {
-  if (!S || S.mp || !S.fac || S.round < 2 || S.evt) return;
+/* neue Runde: vielleicht ein Ereignis; die KI-Heere bekommen zum Ausgleich ab und zu einen Rohstoff.
+   Im Mehrspieler ruft 46-mp-feld.js evRound erst nach dem Draft auf (der Tisch wartet nicht); die KI-Heere dort
+   gehören dem Server und bekommen nichts. */
+function evRound() {
+  if (!S || mpOff('events') || !S.fac || S.round < 2 || S.evt) return;
   if (Math.random() >= EVQ.p) return;
   const E = evDraw(S.evLast ? S.evLast.out : 'any');
   if (!E) return;
   S.evt = E;
-  (S.ai || []).forEach(ai => {
-    if (Math.random() < EVQ.ai) ai.stash.push({ type: 'st', k: typeof rollRK === 'function' ? rollRK() : RK[rnd(RK.length)], q: 1 });
-  });
+  if (!S.mp)
+    (S.ai || []).forEach(ai => {
+      if (Math.random() < EVQ.ai) ai.stash.push({ type: 'st', k: typeof rollRK === 'function' ? rollRK() : RK[rnd(RK.length)], q: 1 });
+    });
+}
+hookOn('round', () => {
+  if (S && !S.mp) evRound();
 });
 hookOn('newRun', () => {
   S.evt = null;
@@ -280,7 +286,8 @@ regAct({
   const bu0 = bu;
   bu = function (u, side, bn) {
     const b = bu0(u, side, bn),
-      e = u && u.ev;
+      /* Mehrspieler: u.xb trägt schon alle Wirkungen (35-mpcore.js) */
+      e = u && !u.xb && u.ev;
     if (!e) return b;
     if (e.atk) b.atk = Math.max(1, b.atk + e.atk);
     if (e.arm) b.arm = Math.max(0, b.arm + e.arm);
@@ -305,7 +312,7 @@ const EVB = [],
   const bu1 = bu;
   bu = function (u, side, bn) {
     const b = bu1(u, side, bn);
-    if (u) for (const f of EVB) f(u, b, side);
+    if (u) for (const f of EVB) if (!u.xb || f.xb) f(u, b, side);
     return b;
   };
 }

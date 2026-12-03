@@ -109,14 +109,14 @@ function rfPlan(r) {
   return P.sort((a, b) => a.fi - b.fi).map(({ fi, side, who, txt, k }) => ({ fi, side, who, t: txt, k }));
 }
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || !r.frames) return;
+  if (!S || mpOff('rufe') || !S.fac || !r || !r.frames) return;
   S.rufe = rfPlan(r);
 });
 {
   const fight0 = fight;
   fight = function () {
     const F = typeof fehNow === 'function' ? fehNow() : null;
-    if (S && !S.mp) S.rfFeh = F ? { ...F, fall: F.fall.slice() } : null;
+    if (S && !mpOff('rufe')) S.rfFeh = F ? { ...F, fall: F.fall.slice() } : null;
     return fight0.apply(this, arguments);
   };
 }

@@ -218,7 +218,7 @@ function heroSitePlace(k) {
   return { k, x: +(GW / 2).toFixed(1), y: +(GH / 2).toFixed(1) };
 }
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac) return;
+  if (!S || mpOff('heroWin') || !S.fac) return;
   if (S.rspec && S.map && S.map.i === S.rspec.i && !S.map.hsite) {
     S.map.hsite = heroSitePlace(S.rspec.k);
     const t = ` <b>Besonderes Schlachtfeld:</b> ${HSITE[S.rspec.k].n} (leuchtet auf der Karte) – ${HSITE[S.rspec.k].w}.`;
@@ -259,7 +259,7 @@ function heroSiteWin(k, who) {
   return { art: id, src: 'site', site: k };
 }
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || S.hwinR === S.round) return;
+  if (!S || mpOff('heroWin') || !S.fac || !r || S.hwinR === S.round) return;
   S.hwinR = S.round;
   const site = S.map && S.map.hsite,
     win = r.out === 'win';
@@ -544,6 +544,6 @@ const heroRules = ul =>
     `<b>Benannte Helden:</b> ${Object.keys(HERO).length} Helden mit Namen – je Volk drei (Unteroffizier, Held, General) und ${Object.keys(HERO).filter(c => HERO[c].hf === '*').length} <b>Wanderer</b>, die jedem Volk dienen. Jeder kommt höchstens einmal je Feldzug vor, voll ausgebildet, mit eigener Fähigkeit und eigenem Artefakt (schon angelegt). Ein Held-General löst deinen bisherigen General ab.`,
     `<b>So findest du sie:</b> selten als Wanderer im Draft-Pack (✦ Held); beim Anwerben – je Gütepunkt der Steine ${Math.round(HEROQ.rec * 100)} % (höchstens ${Math.round(HEROQ.recMax * 100)} %), dass sich statt des Charakters der Held meldet, der aus ihm hervorgeht; nach einem Sieg (${Math.round(HEROQ.win * 100)} %); oder auf einem besonderen Schlachtfeld.`,
     `<b>Besondere Schlachtfelder:</b> Selten (${Math.round(HEROQ.spec * 100)} % je Kartenwahl) ist ein Feld markiert (✦) – eine Entdeckung. Es gibt ${Object.keys(HSITE).length} solcher Orte in allen Landschaften; jeder hat sein eigenes Schlachtfeld mit eigener Stimmung, der Ort liegt in der Mitte und leuchtet. Manche Ereignisse führen euch zu einem Ort. Wer die Schlacht gewinnt, bekommt ihn – verlierst du, nimmt ihn das gegnerische Heer. Die meisten Orte gibt es nur einmal je Feldzug. Bekannt sind: ${['hero', 'sword', 'crown', 'horn', 'stones'].map(k => `<b>${HSITE[k].n}</b> (${HSITE[k].w})`).join(', ')} – die übrigen müsst ihr selbst finden.`,
-    `Auch die KI-Heere finden Helden (im Draft und auf besonderen Schlachtfeldern). Im Mehrspieler gibt es Helden nur beim Anwerben.`,
+    `Auch die KI-Heere finden Helden (im Draft und auf besonderen Schlachtfeldern). Im Mehrspieler gibt es Helden beim Anwerben und nach Siegen.`,
     `<b>Die Helden:</b> ${FK.concat('*').map(f => `${f === '*' ? 'Wanderer' : FAC[f].n}: ${Object.keys(HERO).filter(c => HERO[c].hf === f).map(c => HERO[c].n).join(', ')}`).join(' · ')}.`
   ]);

@@ -48,7 +48,7 @@ function qReward(Q) {
   return `${t ? t + ', ' : ''}${stName({ type: 'st', k, q: 2 })}`;
 }
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || S.qR === S.round) return;
+  if (!S || mpOff('quests') || !S.fac || !r || S.qR === S.round) return;
   S.qR = S.round;
   const msg = [];
   for (const Q of qActive()) {
@@ -66,7 +66,7 @@ hookOn('battle', r => {
 });
 /* Malus nach verfehltem Auftrag: erst in der neuen Runde anheften (die Wirkungen der letzten Schlacht sind dann gelöscht) */
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac) return;
+  if (!S || mpOff('quests') || !S.fac) return;
   if (S.qFail) {
     evAll(evRegs(), 'atk', -2 * S.qFail);
     S.qFail = 0;

@@ -161,6 +161,51 @@ for (const C of CASES) {
   T.prune(now);
   chk(!T.games.has(duo.id) && !T.games.has(duoRun.id), 'Aufräumen: nach 46 Tagen verfällt jede Partie');
 }
+{
+  /* Feldzug-Teile (46-mp-feld.js): Kampfwirkungen (u.xb), Wirkungen auf das KI-Heer (fev) und Wetterwunsch gegen KI */
+  const G = T.create('Feld', 'P0', 1);
+  T.start(G);
+  T.setFac(G, 0, 'zw');
+  const E = f => {
+    X.setS({ round: G.round, uid: G.uid, map: { i: 0, n: '', mods: [] }, units: [] });
+    const r = f(X.MPX);
+    G.uid = X.getS().uid;
+    return JSON.parse(JSON.stringify(r));
+  };
+  const me = E(M => M.ai('bot', 'zw'));
+  for (let g = 0; g < 200 && G.phase === 'draft'; g++) {
+    const q = G.dr.q[0];
+    if (!q.length) break;
+    const it = T.pick(G, 0, q[0].id, 0);
+    me.stash.push({ type: 'st', k: it.k, q: it.q || 1 });
+  }
+  const p = G.pairs.find(q => q.a === 0 || q.b === 0),
+    v = T.view(G, 0);
+  chk(G.phase === 'build' && p && v.pair.ai && v.pair.foeAI && v.pair.foeAI.army.length, 'Feld: gegen KI, dessen Heer kommt mit der Ansicht');
+  X.setS({ round: G.round, uid: G.uid, map: v.pair.map, units: [] });
+  const side = JSON.parse(JSON.stringify(X.MPX.testSide(me)));
+  G.uid = X.getS().uid;
+  const reg = side.us.find(u => u.pos && !/^KNG/.test(u.t));
+  reg.xb = { atk: 99, ld0: 1, evil: 1 };
+  reg.ev = { atk: 50 };
+  const foe = v.pair.foeAI.army.filter(u => !X.MPX.isKing(u)),
+    fev = {};
+  foe.slice(0, 2).forEach(u => (fev[u.uid] = { out: 1 }));
+  if (foe[2]) fev[foe[2].uid] = { wnd: 30, atk: -99 };
+  T.ready(G, 0, side, [], { fev, wx: 'nebel' });
+  const r = JSON.parse(fs.readFileSync(path.join(data, 'mp', `${G.id}-0.res.json`), 'utf8')).r,
+    f0 = r.frames[0].us,
+    n1 = f0.filter(u => u.side === 1).length,
+    n1all = v.pair.foeAI.army.filter(u => u.pos).length;
+  chk(p.done && n1 === n1all - Math.min(2, foe.length - 1), `Feld: „fehlt“ nimmt bis zu zwei KI-Regimenter vom Feld (${n1} von ${n1all})`);
+  chk(G.sub[0].wx === 'nebel' && G.sub[0].fev, 'Feld: Wetterwunsch und Wirkungen gespeichert');
+  /* Prüfungen im Kern: Grenzen und u.ev raus */
+  const A = E(M => ({ us: [{ t: 'x', xb: { atk: 99, evil: 1 }, ev: { atk: 50 } }] }));
+  X.setS({ round: 1, uid: 1, map: { i: 0, n: '', mods: [] }, units: [] });
+  const c = X.MPX.sideClean(A).us[0];
+  chk(c.xb.atk === 10 && !c.xb.evil && !c.ev, 'Feld: u.xb in Grenzen, u.ev der Menschen gilt nicht');
+  chk(X.MPX.wxOk('nebel') && !X.MPX.wxOk('lava'), 'Feld: nur bekanntes Wetter');
+}
 fs.rmSync(data, { recursive: true, force: true });
 console.log(`mp.js: ${ok} ok, ${fail} Fehler`);
 process.exit(fail ? 1 : 0);

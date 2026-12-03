@@ -11,7 +11,7 @@ const CHRQ = { keep: 60, show: 40 };
 /* Art → Zeichen in der Liste */
 const CHRK = { schlacht: '⚔', tat: '★', ruhm: '★', nem: '☠', held: '✦', ruf: '⚖', folge: '↻', marsch: '⚑', konter: '◎', evt: '•', ort: '◆', fehde: '⚔', volk: '⚑', erbe: '✦' };
 function chronAdd(k, t, x) {
-  if (!S || S.mp || !S.fac || !t) return;
+  if (!S || mpOff('chron') || !S.fac || !t) return;
   const L = (S.chron = S.chron || []);
   if (L.length && L[L.length - 1].t === t) return;
   L.push({ r: S.round || 0, k, t: String(t).replace(/<[^>]+>/g, ''), map: (S.map && S.map.n) || '', ...(x ? { x } : {}) });
@@ -27,7 +27,7 @@ hookOn('evtPick', P => {
 });
 /* nach der Schlacht: Ruhm, Erzfeind, besonderer Ort (33-glory.js lädt vorher und hat seine Meldungen schon gesetzt) */
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || S.chrR === S.round) return;
+  if (!S || mpOff('chron') || !S.fac || !r || S.chrR === S.round) return;
   S.chrR = S.round;
   if (S.glNemMsg) chronAdd('nem', S.glNemMsg);
   (S.glNews || '')
@@ -38,7 +38,7 @@ hookOn('battle', r => {
 });
 /* Helden, die sich anschließen (Fenster S.heroNew) */
 hookOn('render', () => {
-  if (!S || S.mp || !S.fac || !S.heroNew || !S.heroNew.c) return;
+  if (!S || mpOff('chron') || !S.fac || !S.heroNew || !S.heroNew.c) return;
   const seen = (S.chrHero = S.chrHero || []);
   if (seen.includes(S.heroNew.c)) return;
   seen.push(S.heroNew.c);

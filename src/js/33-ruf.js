@@ -50,7 +50,7 @@ const rufV = () => (S && S.ruf) || 0,
   rufName = (v = rufV()) => RUFL[rufLv(v)].n,
   /* Ruf ändern; schreibt ins Protokoll der Ereignis-Wahl (falls offen) und merkt Stufenwechsel */
   rufAdd = (d, why) => {
-    if (!S || S.mp || !d) return '';
+    if (!S || mpOff('ruf') || !d) return '';
     const v0 = rufV(),
       v = Math.max(RUFQ.min, Math.min(RUFQ.max, v0 + d));
     S.ruf = v;
@@ -72,14 +72,14 @@ hookOn('evtPick', P => {
 });
 /* vernichtender Sieg: kein feindliches Regiment überlebt */
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || r.out !== 'win' || S.rufR === S.round) return;
+  if (!S || mpOff('ruf') || !S.fac || !r || r.out !== 'win' || S.rufR === S.round) return;
   S.rufR = S.round;
   const foe = (r.rep || []).filter(o => o.side === 1 && !o.sg);
   if (foe.length && foe.every(o => !o.alive)) rufAdd(RUFQ.crush, 'niemand verschont');
 });
 /* Runde: Meldung zum Stufenwechsel, Gaben der Dörfer */
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac) return;
+  if (!S || mpOff('ruf') || !S.fac) return;
   const L = rufLv(),
     T = [];
   if (S.rufMsg) T.push(S.rufMsg);
@@ -97,10 +97,11 @@ hookOn('newRun', () => {
 });
 /* in der Schlacht: Gegner zittern vor Gnadenlosen; Gerühmte stehen fester */
 EVB.push((u, b, side) => {
-  if (!S || S.mp || !S.fac) return;
+  if (!S || mpOff('ruf') || !S.fac) return;
   const L = rufLv();
   if (!L) return;
-  if (L < 0 && side === 1 && S.opp && ((S.opp.units || []).includes(u) || (S.opp.army || []).includes(u))) evBuf(b, { ld: L });
+  /* Gegner zittern: wirkt auf das fremde Heer – im Mehrspieler nicht (gegen Menschen nur eigene Wirkungen) */
+  if (L < 0 && side === 1 && !S.mp && S.opp && ((S.opp.units || []).includes(u) || (S.opp.army || []).includes(u))) evBuf(b, { ld: L });
   if (L >= 2 && side === 0 && S.units && S.units.includes(u)) evBuf(b, { ld: 1 });
 });
 /* Karten: Söldner und Beute bei Gnadenlosen, Helden und Gefährten bei Ehrenhaften öfter */

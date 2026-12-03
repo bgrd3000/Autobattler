@@ -26,7 +26,7 @@ const vrV = f => ((S && S.vr) || {})[f] || 0,
   vrFN = f => (FAC[f] ? FAC[f].n : f),
   /* Ruf bei Volk f ändern; schreibt ins Protokoll der Ereignis-Wahl und merkt Stufenwechsel */
   vrAdd = (f, d, why) => {
-    if (!S || S.mp || !f || !d || f === S.fac) return '';
+    if (!S || mpOff('vruf') || !f || !d || f === S.fac) return '';
     const L0 = vrLv(f),
       v = Math.max(VRQ.min, Math.min(VRQ.max, vrV(f) + d));
     (S.vr = S.vr || {})[f] = v;
@@ -48,7 +48,7 @@ EWK.volk = 'Ruf bei den Völkern';
 
 /* nach der Schlacht: Sieg kostet Ruf beim Volk des Gegners */
 hookOn('battle', r => {
-  if (!S || S.mp || !S.fac || !r || !S.opp || !S.opp.fac || S.vrR === S.round) return;
+  if (!S || mpOff('vruf') || !S.fac || !r || !S.opp || !S.opp.fac || S.vrR === S.round) return;
   S.vrR = S.round;
   if (r.out !== 'win') return;
   const foe = (r.rep || []).filter(o => o.side === 1 && !o.sg),
@@ -59,7 +59,7 @@ hookOn('battle', r => {
 });
 /* Runde: Meldungen, Hilfsregiment des Verbündeten */
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac) return;
+  if (!S || mpOff('vruf') || !S.fac) return;
   const t = [S.vrMsg || ''];
   S.vrMsg = '';
   if (S.vrBund && S.round > 1) {

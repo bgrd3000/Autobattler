@@ -215,6 +215,8 @@ function mpRound(v) {
       army: null,
       king: null
     }));
+  /* Generäle der Gegner bleiben über die Runden (Rede, Blutfehde; 46-mp-feld.js) */
+  mpGenLoad();
   const foe = p ? S.ai.find(a => a.seat === p.foe) : null;
   if (foe && p.foeAI) Object.assign(foe, JSON.parse(JSON.stringify(p.foeAI)), { n: foe.n });
   S.mpFoe = foe || S.ai[0];
@@ -233,7 +235,8 @@ function mpRound(v) {
       : `Schlacht ${roundTxt()}: Du setzt diese Runde aus – du draftest und baust trotzdem.`) +
     (p && p.home === false
       ? ' Du spielst auswärts: dein Lager ist unten, die Karte ist für dich gedreht.'
-      : '');
+      : '') +
+    (S.msgHk || '');
   if (v.phase === 'draft') mpDraftView(v);
   mpSave(1);
 }
@@ -295,14 +298,16 @@ async function mpFight() {
     mpSave(1);
     return;
   }
-  const A = JSON.parse(JSON.stringify(mySide()));
+  /* Heer samt Kampfwirkungen (u.xb), Wirkungen auf das KI-Heer und Wetterwunsch (46-mp-feld.js) */
+  const A = mpSideOut(),
+    X = mpFoeOut();
   S.phase = 'wait';
   S.mp.wait = 'fight';
   S.msg = 'Melde bereit …';
   MP.busy = true;
   render();
   try {
-    const r = await mpApi(`g/${S.mp.id}/ready`, { t: S.mp.t, side: A, mods: S.map.mods });
+    const r = await mpApi(`g/${S.mp.id}/ready`, { t: S.mp.t, side: A, mods: S.map.mods, ...X });
     MP.busy = false;
     mpSync(r.view);
   } catch (e) {

@@ -77,7 +77,7 @@ ROUTETAGS.push(i =>
       : ''
 );
 hookOn('round', () => {
-  if (!S || S.mp || !S.fac) return;
+  if (!S || mpOff('sets') || !S.fac) return;
   S.hortOn = !!(S.map && S.map.i === hortIdx() && (S.tmap || 0) >= TMQ.need);
   if (S.hortOn) {
     const t = ' <b>🗺 Drachenhort:</b> Gewinne diese Schlacht, und der Hort gehört dir.';
