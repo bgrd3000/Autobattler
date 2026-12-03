@@ -8,7 +8,8 @@
    - 33-welt-heere.js  wandernde neutrale Heere, Hilferuf
    - 33-welt-wahl.js   Kartenwahl aus der Welt (Takt, Felder mit Heeren, Weltgeschehen)
    - 42-welt-bild.js   Zeichnen im Kartenbild und auf der Karte
-   Nur Einzelspiel. WELTQ.off schaltet alles ab (Tests ohne Welt). */
+   Eingeschaltet über den Schalter „Lebende Welt“ im Startmenü (S.cfg.welt, Florens, 3.12., 17:04); nur Einzelspiel.
+   WELTQ.off schaltet alles ab (Tests ohne Welt). */
 const WELTQ = {
   off: 0,
   reach: 20 /* so weit (Weltmaß) sieht und erreicht das Heer Orte und Heere */,
@@ -29,7 +30,7 @@ const WELTQ = {
 const WELTH = { init: [], takt: [], wahl: [] };
 /* weitere Angaben in der Kopfzeile (42-panels.js), z. B. Gold */
 const HEADX = [];
-const weltOn = () => !WELTQ.off && typeof S !== 'undefined' && !!S && !S.mp && !!S.fac && !!S.ai && S.ai.length > 0 && S.ai.every(a => a.fac);
+const weltOn = () => !WELTQ.off && typeof S !== 'undefined' && !!S && !S.mp && !!S.cfg && !!S.cfg.welt && !!S.fac && !!S.ai && S.ai.length > 0 && S.ai.every(a => a.fac);
 /* Zustand holen (beim ersten Mal anlegen); null ohne Welt */
 function weltGet() {
   if (!weltOn()) return null;
@@ -63,7 +64,7 @@ hookOn('newRun', () => {
 });
 function weltRules(ul) {
   return ul([
-    `<b>Lebende Welt:</b> Nach jeder Schlacht macht die Welt einen Schritt. Neutrale Heere ziehen über die Straßen von Ort zu Ort, plündern Dörfer und werden stärker, je länger man sie ziehen lässt. Aus geplünderten Dörfern werden Banditen.`,
+    `<b>Lebende Welt</b> (Schalter in den Spieloptionen)<b>:</b> Nach jeder Schlacht macht die Welt einen Schritt. Neutrale Heere ziehen über die Straßen von Ort zu Ort, plündern Dörfer und werden stärker, je länger man sie ziehen lässt. Aus geplünderten Dörfern werden Banditen.`,
     `Jedes KI-Volk herrscht über ein Reich der Karte. Ein Schlachtfeld in seinem Reich heißt: du kämpfst gegen dieses Volk. Jeder Sieg dort kostet es Halt; ist der Halt aufgebraucht, fällt das Reich, seine Orte sind befreit. Niederlagen stärken den Herrn – mit vollem Halt greift er auf das Nachbarreich über. Auch die Kämpfe der KI-Heere untereinander verschieben die Grenzen.`,
     `Befreite Orte danken mit Rohstoffen. Boten bitten um Hilfe, wenn ein Heer auf ihr Dorf zuzieht.`
   ]);

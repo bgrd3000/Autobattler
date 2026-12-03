@@ -23,7 +23,20 @@ const runde = () => {
   if (S.tab['']) S.tab[''].l = 0;
   click('next');
 };
-cfgStore({ n: 5, nb: 0, lives: 5, facs: FK.slice(), seat: [], army: 'T' });
+/* Schalter im Startmenü: aus = keine Welt */
+cfgStore({ n: 5, nb: 0, lives: 5, facs: FK.slice(), seat: [], army: 'T', welt: 0 });
+newRun();
+click('fac', 'zw');
+click('autoD');
+runde();
+chk(!S.welt && /Nächster Gegner/.test(S.msg), 'Schalter aus (Standard): keine Lebende Welt');
+chk(cfgFix({ ...CFG0 }).welt === 0 && cfgFix({ ...CFG0, welt: 1 }).welt === 1, 'Spieloption Lebende Welt: aus als Standard, an wird gemerkt');
+SETUP.c = cfgFix({ ...CFG0 });
+chk(/Lebende Welt/.test(setupPage()) && /data-a="suW"/.test(setupPage()), 'Startmenü zeigt den Schalter');
+SETUPA.suW('1');
+chk(SETUP.c.welt === 1 && /· Lebende Welt/.test(setupPage()), 'Schalter an');
+SETUP.c = null;
+cfgStore({ n: 5, nb: 0, lives: 5, facs: FK.slice(), seat: [], army: 'T', welt: 1 });
 newRun();
 click('fac', 'zw');
 click('autoD');
@@ -212,13 +225,16 @@ runde();
   hookEmit('battle', { out: 'win' });
   chk(gold() > g0 && HEADX.map(f => f()).join('').includes('Gold'), 'Sieg bringt Gold, Kopfzeile zeigt es (' + gold() + ')');
   /* Markt bei einem befreiten Ort */
-  const mi = ortNahe(weltPos());
+  const mi = ortNahe(weltPos()),
+    mq = GOLDQ.markt;
+  GOLDQ.markt = Math.max(mq, weltDist(weltPos(), ortPos(mi)) + 1);
   W.ort[mi] = { s: 'bef', r: S.round, dank: 1 };
   S.gold = 100;
   chk(EVT.weltMarkt.ok() && EVT.weltMarkt.t().includes(ortN(mi)), 'Markt im befreiten Ort ' + ortN(mi));
   const st0 = S.stash.length;
   EVT.weltMarkt.o[0].go();
   chk(S.stash.length === st0 + 2 && gold() === 100 - 2 * GOLDQ.kauf, 'Markt: 2 Rohstoffe gekauft');
+  GOLDQ.markt = mq;
   /* Handel: anwerben, bestechen */
   W.heere = [];
   const P = weltPos(),

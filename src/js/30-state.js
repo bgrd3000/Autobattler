@@ -81,7 +81,7 @@ const aiPick = (ai, pk) => {
 const NMAX = 8,
   ARMYMAX = 20,
   LIVESOPT = [1, 3, 5],
-  CFG0 = { n: 5, facs: FK.slice() /* alle Völker, auch die neuen (19-volk-*.js) */, nb: 0, lives: 3, rek: 0 /* Rekruten, 33-rekruten.js */, seat: [], army: '' },
+  CFG0 = { n: 5, facs: FK.slice() /* alle Völker, auch die neuen (19-volk-*.js) */, nb: 0, lives: 3, rek: 0 /* Rekruten, 33-rekruten.js */, welt: 0 /* Lebende Welt, 33-welt.js – Schalter im Startmenü */, seat: [], army: '' },
   cfgFix = c => ({
     ...CFG0,
     ...c,
@@ -92,7 +92,8 @@ const NMAX = 8,
     nb: 0,
     lives: LIVESOPT.includes(c.lives) ? c.lives : 3,
     /* nur, wenn das Modul geladen ist (src/build.json hält es derzeit zurück) */
-    rek: typeof REKO !== 'undefined' && [0, 1, 2].includes(c.rek) ? c.rek : 0
+    rek: typeof REKO !== 'undefined' && [0, 1, 2].includes(c.rek) ? c.rek : 0,
+    welt: typeof WELTQ !== 'undefined' && c.welt ? 1 : 0
   }),
   cfgLoad = () => {
     try {
