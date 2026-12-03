@@ -481,16 +481,13 @@ function setForm(k) {
     S.msg = `Strategien brauchen einen ${genName(S.fac)} (Fenster „Charaktere“ beim Bauen).`;
     return;
   }
+  /* Mit dem General auf dem Feld ist jede Strategie wählbar (Florens, 3.12.); ob sie zum Heer passt, sagt nur noch der Hinweis */
   const fit = stratFit(k, all);
-  if (!fit.ok) {
-    S.msg = `${STRAT[k].n} passt nicht zu deinem Heer: ${fit.why}.`;
-    return;
-  }
   all.forEach(u => (u.pos = u.pos || { x: 0, y: 0 }));
   formPos([K, ...all], 0, S.map, STRAT[k].place);
   S.units.forEach(u => (u.ord = 'auto'));
   S.form = k;
-  S.msg = `Strategie: ${STRAT[k].n} – ${STRAT[k].d}`;
+  S.msg = `Strategie: ${STRAT[k].n} – ${STRAT[k].d}${fit.ok ? '' : ` Hinweis: ${fit.why}.`}`;
 }
 function clear() {
   S.selC = null;

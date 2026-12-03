@@ -107,7 +107,8 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
 // Strategie des Generals statt Einzelbefehlen
 {click('restart');click('fac','zw');click('autoD');const gen=Object.keys(CHR).find(c=>CHR[c].fac==='zw'&&CHR[c].gen);S.chr.push({id:S.uid++,c:gen,lv:3,q:1});
  for(let i=0;i<4;i++)S.units.push(mk(['zHB','zRA','zDA','zKA'][i],''));S.round=8;click('go','deploy');
- let ok=0,fit=0;for(const k of Object.keys(STRAT)){const f=stratFit(k,onboard()).ok;fit+=f;click('form',k);if((S.form===k)===f)ok++;}chk(ok===Object.keys(STRAT).length&&fit>=1,'Strategien: genau die passenden sind wählbar ('+fit+' passen)');
+ let ok=0,fit=0;for(const k of Object.keys(STRAT)){const f=stratFit(k,onboard()).ok;fit+=f;click('form',k);if(S.form===k)ok++;}chk(ok===Object.keys(STRAT).length&&fit>=1&&fit<ok,'Strategien: mit General alle wählbar ('+ok+'), auch die '+(ok-fit)+' weniger passenden');
+ {const N=Object.keys(STRAT).length,h=stratModal();chk((h.match(/class="scard[ "]/g)||[]).length===N&&!/disabled/.test(h),'Strategie-Fenster: keine Karte gesperrt');}
  chk(!/data-a="uo"/.test($('acts').innerHTML+$('selinfo').innerHTML),'keine Einzelbefehle mehr');
  click('form','stellung');click('autoP');click('form','stellung');click('council');click('fight');
  const tk=new Set(S.frames.flatMap(F=>F.us.filter(o=>o.side===0).map(o=>o.tk)));chk(tk.has('Hält Stellung')||tk.has('Feuerstellung'),'Feste Stellung: Regimenter halten ('+[...tk].join(',')+')');}

@@ -9106,3 +9106,18 @@ body[data-bt='units'] #opts .opt.bm::after {
     flex: 1;
   }
 }
+
+/* Befehlsleiste beim Aufstellen steht unten über den Aktionsknöpfen (Florens, 3.12., 22:41) – dort wieder in voller Größe */
+.cmdb.low {
+  margin: 8px 0;
+}
+:root body[data-st='deploy'] .cmdb.low {
+  order: 3; /* wie #acts: nach Karte und Heerliste, im Dokument direkt davor */
+  margin: 8px 0;
+}
+:root body[data-st='deploy'] .cmdb.low > .btn.cmd {
+  flex: 1 1 150px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 15px;
+}
