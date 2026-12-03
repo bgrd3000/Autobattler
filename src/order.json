@@ -102,6 +102,7 @@
  "41-gfx-magic.js",
  "42-deploy-rot.js",
  "42-panels.js",
+ "42-feldzugkarte.js",
  "42-forge-ui.js",
  "42-forge-fx.js",
  "42-inv.js",
