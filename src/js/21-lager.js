@@ -13,3 +13,36 @@ function campFall(t, src) {
 /* Text für Schlachtbericht und Statuszeile (über das Register der Ereignistexte aus 19-volk.js) */
 if (typeof VTXT !== 'undefined')
   VTXT.campfall = e => (e.side === 0 ? 'Dein Lager ist gefallen' : 'Das feindliche Lager ist gefallen') + ` – Moral −${e.v}`;
+
+/* ── Nach dem Fall des Lagers: Überlebende jagen (Florens, 3.12.2026, 21:53: „Wenn das feindliche Lager zerstört ist,
+   versuchen die Einheiten überlebende Truppen zu zerstören“) ─────────────────────────────────────────────────────
+   Gemessen (tools/bewegung.js, 300 Schlachten, 28 mit gefallenem Lager): danach marschierten die Regimenter der
+   Seite, die es genommen hatte, in 68 % der Takte auf einen Punkt statt auf einen Feind – blind geradeaus vor
+   (`known()` ohne Sichtung), zum Lagerplatz oder zu ihrem Stellungspunkt; die Überlebenden standen meist weit weg.
+   Jetzt: Ist das feindliche Lager gefallen, wird jedes Ziel ohne Feind (Punkt) durch den nächsten überlebenden
+   Feind ersetzt – die Lage des Gegners ist mit seinem Lager verraten. Das Ziel wird gehalten, bis ein anderer
+   deutlich näher ist. Nicht für Geschütze (bleiben in Stellung) und nicht, wenn actGoal stehen bleiben will (null).
+   Schalter LAGERJAGD.on = 0 → wie vorher. Hülle um actGoal (21-combat.js). */
+const LAGERJAGD = { on: 1, halt: 1.35 };
+const lagerFiel = s => {
+  const c = (CTX.us || []).find(o => o.side === s && UB(o).king);
+  return !!c && c.hp <= 0;
+};
+function lagerJagd(u, goal) {
+  if (!LAGERJAGD.on || !goal || goal.stay || goal.id != null || !CTX || !lagerFiel(1 - u.side)) return goal;
+  if (UB(u).king || roleOf(u) === 'siege') return goal;
+  const F = CTX.us.filter(o => o.side !== u.side && o.hp > 0 && !UB(o).king);
+  if (!F.length) return goal;
+  let n = F[0];
+  for (const o of F) if (dist(u, o) < dist(u, n)) n = o;
+  const prev = u.jgId != null && F.find(o => o.id === u.jgId),
+    g = prev && dist(u, prev) <= dist(u, n) * LAGERJAGD.halt + 4 ? prev : n;
+  u.jgId = g.id;
+  return g;
+}
+{
+  const ag0 = actGoal;
+  actGoal = function (A) {
+    return lagerJagd(A.u, ag0(A));
+  };
+}
