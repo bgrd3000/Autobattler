@@ -9313,3 +9313,30 @@ body.typing #fbBtn {
 .fzbox.gross .fzlines {
   display: none;
 }
+
+/* Neutrale Heere im Bild (42-neutral-bild.js): Wappen, Anführer-Porträt, Name – im Schild der Kartenwahl und in Ereignissen */
+.neuhead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+.neuhead .neuwap {
+  flex: none;
+  filter: drop-shadow(0 1px 1px #0008);
+}
+.neuhead .neupor {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  border: 1px solid #c9a23a88;
+  border-radius: 3px;
+}
+.neuhead .neutx {
+  font-size: 0.9em;
+  line-height: 1.2;
+}
+.neurt {
+  display: block;
+}

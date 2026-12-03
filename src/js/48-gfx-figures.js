@@ -532,6 +532,9 @@ function gfPaint(g, s, fr) {
      Figur ihrer seltenen Einheit */
   s = rkSecret(s);
   RMK.hit = 0;
+  /* Anführer eines neutralen Heeres: größer, Umhang und Standarte (48-gfx-neutral.js) */
+  NGF.hit = 0;
+  if (s.lead && s.b !== 'giant') g.scale(NGF.lead.sc, NGF.lead.sc);
   const RF0 = RFIG[s.u] || RFIG[(U[s.u] || {}).gift];
   if (RF0 && RF0(g, r, s, f)) s = { ...s, done: 1 };
   const VX = typeof VOLK !== 'undefined' && VOLK[s.fc] && VOLK[s.fc].gfx;
@@ -594,6 +597,7 @@ function gfPaint(g, s, fr) {
   }
   /* Zeichen der Gabe, wenn keine Mannsfigur es schon auf den Rücken gemalt hat (Wesen, Geschütze) */
   if (s.mark && !RMK.hit) rkMark(g, r, s, 0.2, 1.3);
+  if (s.lead && !NGF.hit) gfLeadLate(g, r, s);
   g.restore();
   gfLight(g, r);
   if (dead) {
@@ -614,17 +618,18 @@ function gfMount(t, u, fc, sym) {
   return 'horse';
 }
 /* Bilder einer Kombination (einmal gemalt, geteilt). Liefert Array von GF_N Texturen. */
-function gfFrames(t, side) {
+/* v: Abart der Figur – 'L' = Anführer eines neutralen Heeres (48-gfx-neutral.js) */
+function gfFrames(t, side, v) {
   const u = U[t] || {},
     b = bodyOf(t),
     w = b === 'cannon' || b === 'cata' || b === 'balli' ? '' : gfWpn(t),
     fc = u.cre ? '' : u.fac || '',
     sym = String(u.sym || u.icon || ''),
     mount = b === 'cav' ? gfMount(t, u, fc, sym) : b === 'fly' && /pegasus/i.test(u.n || '') ? 'pegasus' : b === 'fly' && /greif/i.test(u.n || '') ? 'griffin' : '',
-    key = [b, w, fc, side, b === 'beast' || b === 'cata' || b === 'giant' || u.rare || (typeof VOLK !== 'undefined' && VOLK[fc]) ? t : '', mount, gfLookKey(t)].join('|');
+    key = [b, w, fc, side, b === 'beast' || b === 'cata' || b === 'giant' || u.rare || (typeof VOLK !== 'undefined' && VOLK[fc]) ? t : '', mount, gfLookKey(t), v || ''].join('|');
   let F = GF.tex.get(key);
   if (F) return F;
-  const s = { b, w, fc, side, sym, u: t, mount, heavy: b === 'hvy' || (b === 'cav' && (u.arm || 0) >= 2) },
+  const s = { b, w, fc, side, sym, u: t, mount, heavy: b === 'hvy' || (b === 'cav' && (u.arm || 0) >= 2), lead: v === 'L' ? 1 : 0 },
     c = document.createElement('canvas');
   c.width = GF_PX * GF_N;
   c.height = GF_PX;
