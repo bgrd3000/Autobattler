@@ -8,16 +8,20 @@
    Jetzt: Dreht ein Block um mehr als GWX.dA zwischen zwei Kampfbildern, bekommt jede Figur den nächstgelegenen
    freien Platz im neuen Raster (gierige Zuordnung) und dreht sich dort über GWX.du ms – wie Männer, die auf der Stelle
    kehrt oder seitwärts machen. Fällt danach ein Mann, wird die Zuordnung ebenso neu gerechnet, sonst bleibt sie.
-   Aufgerufen aus gfxModels (48-gfx-units.js). GWX.on = 0 → alte Zuordnung. */
-const GWX = { on: 1, dA: 0.6, nMax: 160, du: 900 };
+   Umformen (Florens, 3.12., 06:30): ändert ein Regiment seine Gestalt (Glieder, Breite, Formation) oder wendet, laufen
+   seine Figuren die nächsten GWX.rfN Bilder höchstens mit dem Marschtempo der Einheit (guWalkDu) – wer weit muss,
+   braucht entsprechend länger.
+   Aufgerufen aus gfxModels (48-gfx-units.js). GWX.on = 0 → alte Zuordnung und altes Gleiten. */
+const GWX = { on: 1, dA: 0.6, nMax: 160, du: 900, lauf: 1, vF: 1.1, vFrei: 2, rfN: 8 };
 const GW_ST = new Map();
 /* o: Regiment im Kampfbild, n: Zahl der Figuren, a: Blickwinkel (Bühne), off(j): Lage von Platz j relativ zur
    Blockmitte. Ergebnis: { P: Platz je Figur oder null (= Figur i auf Platz i), turn: frisch gedreht } */
 function guPerm(o, n, a, off) {
   const st = GW_ST.get(o.k),
     res = { P: null, turn: false };
+  const sh = guShape(o);
   if (!GWX.on || !st) {
-    GW_ST.set(o.k, { a, x: o.x, y: o.y, n, P: null });
+    GW_ST.set(o.k, { a, x: o.x, y: o.y, n, P: null, sh, rf: 0 });
     if (GW_ST.size > 3000) GW_ST.clear();
     return res;
   }
@@ -30,7 +34,12 @@ function guPerm(o, n, a, off) {
     res.turn = true;
   } else if (P && st.n !== n) P = guMatch(o, n, st, off);
   res.P = P;
-  GW_ST.set(o.k, { a, x: o.x, y: o.y, n, P });
+  /* Umformen (Breite, Tiefe, Glieder, Formation) oder Wende: die nächsten rfN Bilder laufen die Figuren in ihrem Tempo */
+  const rf = sh !== st.sh || res.turn ? GWX.rfN : Math.max(0, (st.rf || 0) - 1);
+  res.walk = rf > 0;
+  /* Weg des Blocks in diesem Bild: läuft er schneller als sein Grundtempo (Sturm, Zusatztempo), folgen die Figuren */
+  res.mv = Math.hypot(o.x - st.x, o.y - st.y);
+  GW_ST.set(o.k, { a, x: o.x, y: o.y, n, P, sh, rf });
   return res;
 }
 /* gierige Zuordnung: Figur für Figur der nächste freie Platz (Lage der Figur relativ zur alten Blockmitte,
@@ -70,4 +79,17 @@ function guMatch(o, n, st, off) {
       if (j < n) free[j] = 1;
     }
   return P;
+}
+
+/* Gestalt eines Regiments im Kampfbild – ändert sie sich, formt es um */
+const guShape = o => [o.fm || '', o.f, o.rk, Math.round(o.w * 2), Math.round(o.d * 2)].join('|');
+/* Laufzeit einer Figur zu ihrem Ziel (Florens, 3.12., 06:30: „beim Umformen (Glieder erweitern etc.) sollten einzelne
+   Modelle mit ihrer Geschwindigkeit an die neue Position laufen“): höchstens so schnell wie das Regiment marschiert
+   (vF), nach einem Umformen also sichtbar laufend statt in einer halben Sekunde hinüberzugleiten. Sonst nur eine weite
+   Grenze (vFrei), damit Figuren dem Block auch bei Zusatztempo folgen. base: bisherige Dauer, ms: Bilddauer. */
+function guWalkDu(m, o, base, ms, walk, mv) {
+  if (!GWX.on || !GWX.lauf) return base;
+  const v = Math.max(Math.max(0.5, (U[o.t] && U[o.t].spd) || 4) * DT, mv || 0) * (walk ? GWX.vF : GWX.vFrei),
+    d = Math.hypot(m.tx - m.fx, m.ty - m.fy);
+  return Math.max(base, (ms * d) / v);
 }
