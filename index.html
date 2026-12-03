@@ -269,8 +269,20 @@ h1 {
 .bwrap.camz {
   overflow: hidden;
 }
-#ovl, #layer, #fx {
+#ovl, #fogc, #layer, #fx {
   transform-origin: 0 0;
+}
+/* Nebel der Schlacht als Zeichenfläche direkt unter #ovl (41-sicht.js) */
+#fogc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+#fogc[hidden] {
+  display: none;
 }
 #camui {
   position: absolute;
@@ -26876,13 +26888,31 @@ function play() {
       S.fi++;
       /* laufende Schlacht: nur Feld, Seitenlisten und Statuszeile neu (renderTick) – der volle Aufbau der Seite
          je Schritt hielt auf dem Handy die Bewegung an */
-      return renderTick();
+      return tickShow();
     }
     clearInterval(timer);
     S.phase = 'result';
     S.showRep = true; /* Ergebnis-Fenster öffnet sich von selbst */
     render();
   }, S.spd);
+}
+/* Schritt zeigen – im nächsten Bild des Browsers statt sofort. Kommt ein langsames Gerät mit dem Takt nicht mit, liefen
+   bisher mehrere Schritte im selben Bild auf (Haker-Protokoll 3.12.: „Schritt 309×4“). Jetzt wird nur der neueste
+   gezeichnet; die Effekte (Geschosse, Funken) der übersprungenen Schritte laufen trotzdem (höchstens TICKFX). */
+const TICKFX = 3;
+let tickRaf = 0;
+function tickShow() {
+  if (typeof requestAnimationFrame !== 'function' || typeof document === 'undefined') return renderTick();
+  if (tickRaf) return;
+  tickRaf = requestAnimationFrame(() => {
+    tickRaf = 0;
+    if (S.phase !== 'battle' || !S.frames) return;
+    if (lastFi >= 0 && S.fi > lastFi + 1) {
+      for (let k = Math.max(lastFi + 1, S.fi - TICKFX); k < S.fi; k++) if (S.frames[k]) fx(S.frames[k]);
+      lastFi = S.fi - 1;
+    }
+    renderTick();
+  });
 }
 function skip() {
   clearInterval(timer);
@@ -33333,7 +33363,7 @@ function camTick(tk) {
   CAM.last = key;
   const z = CAM.s > 1.0005,
     tf = z ? `scale(${CAM.s}) translate(${(-CAM.x / GW) * 100}%,${(-CAM.y / GH) * 100}%)` : '';
-  ['ovl', 'layer', 'fx'].forEach(id => {
+  ['ovl', 'fogc', 'layer', 'fx'].forEach(id => {
     const el = $(id);
     if (el) el.style.transform = tf;
   });
@@ -34220,7 +34250,24 @@ function gfxTerrain(cv, R, part) {
     return;
   }
   GFX.todo = null;
-  const c = document.createElement('canvas');
+  /* nur ein Ausschnitt neu gemalt: dieselbe Textur behalten und neu hochladen, statt Leinwand und Textur jedes Mal neu
+     anzulegen (Leistung, 3.12.: Totholz und Krater mitten in der Schlacht) */
+  const T = GFX.tex,
+    tc = GFX.texCv;
+  if (part && T && !T.destroyed && tc && tc.width === cv.width && tc.height === cv.height && T.source && T.source.update) {
+    const g = tc.getContext('2d'),
+      b = typeof PAINT !== 'undefined' && PAINT.done;
+    if (b) {
+      g.clearRect(b[0], b[1], b[2], b[3]);
+      g.drawImage(cv, b[0], b[1], b[2], b[3], b[0], b[1], b[2], b[3]);
+    } else {
+      g.clearRect(0, 0, tc.width, tc.height);
+      g.drawImage(cv, 0, 0);
+    }
+    T.source.update();
+    return;
+  }
+  const c = (GFX.texCv = document.createElement('canvas'));
   c.width = cv.width;
   c.height = cv.height;
   c.getContext('2d').drawImage(cv, 0, 0);
@@ -34768,25 +34815,51 @@ function lifeMeadow(g, t, wind) {
   const c = LIFE.tmp,
     q = c.getContext('2d');
   if (!LIFE.mimg) LIFE.mimg = q.createImageData(GW, GH);
-  if (!LIFE.mdat) LIFE.mdat = LIFE.mask.getContext('2d').getImageData(0, 0, GW, GH).data;
+  if (!LIFE.mdat) {
+    LIFE.mdat = LIFE.mask.getContext('2d').getImageData(0, 0, GW, GH).data;
+    /* nur die Felder mit Gras merken; die übrigen bleiben im Bild durchsichtig (Leistung, 3.12.) */
+    const L = [];
+    for (let i = 3; i < LIFE.mdat.length; i += 4) if (LIFE.mdat[i]) L.push(i - 3);
+    LIFE.midx = Int32Array.from(L);
+    LIFE.mimg.data.fill(0); /* Reste einer früheren Karte gleicher Größe */
+  }
   const im = LIFE.mimg.data,
     m = LIFE.mdat,
     sp = 1.5 * wind;
-  for (let y = 0, i = 0; y < GH; y++)
-    for (let x = 0; x < GW; x++, i += 4) {
-      const a = m[i + 3];
-      if (!a) {
-        im[i + 3] = 0;
-        continue;
-      }
-      /* zwei überlagerte Wellen in Windrichtung (von links oben), dazu langsame Böen-Flecken */
-      const w = Math.sin(x * 0.32 + y * 0.12 - t * sp * 2.2) * 0.6 + Math.sin(x * 0.11 - y * 0.07 - t * sp * 0.9) * 0.4,
-        v = w > 0 ? w * w : 0;
-      im[i] = 255;
-      im[i + 1] = 248;
-      im[i + 2] = 190;
-      im[i + 3] = (v * a * 0.55) | 0;
-    }
+  /* die beiden Wellen sin(ax + by − ct) über sin(α + β) = sin α cos β + cos α sin β: je Spalte und Zeile einmal
+     rechnen statt je Feld zweimal (vorher rund 36 000 Sinus je Bild) – das Bild bleibt gleich */
+  const W = LIFE.mw && LIFE.mw.length === 4 * GW + 4 * GH ? LIFE.mw : (LIFE.mw = new Float64Array(4 * GW + 4 * GH)),
+    a1 = t * sp * 2.2,
+    a2 = t * sp * 0.9;
+  for (let x = 0; x < GW; x++) {
+    W[x] = Math.sin(x * 0.32 - a1);
+    W[GW + x] = Math.cos(x * 0.32 - a1);
+    W[2 * GW + x] = Math.sin(x * 0.11 - a2);
+    W[3 * GW + x] = Math.cos(x * 0.11 - a2);
+  }
+  const o = 4 * GW;
+  for (let y = 0; y < GH; y++) {
+    W[o + y] = Math.sin(y * 0.12);
+    W[o + GH + y] = Math.cos(y * 0.12);
+    W[o + 2 * GH + y] = Math.sin(-y * 0.07);
+    W[o + 3 * GH + y] = Math.cos(-y * 0.07);
+  }
+  const I = LIFE.midx;
+  for (let n = 0; n < I.length; n++) {
+    const i = I[n],
+      c = i >> 2,
+      y = (c / GW) | 0,
+      x = c - y * GW,
+      a = m[i + 3];
+    /* zwei überlagerte Wellen in Windrichtung (von links oben), dazu langsame Böen-Flecken */
+    const w =
+        (W[x] * W[o + GH + y] + W[GW + x] * W[o + y]) * 0.6 + (W[2 * GW + x] * W[o + 3 * GH + y] + W[3 * GW + x] * W[o + 2 * GH + y]) * 0.4,
+      v = w > 0 ? w * w : 0;
+    im[i] = 255;
+    im[i + 1] = 248;
+    im[i + 2] = 190;
+    im[i + 3] = (v * a * 0.55) | 0;
+  }
   q.putImageData(LIFE.mimg, 0, 0);
   g.save();
   g.imageSmoothingEnabled = true;
@@ -35227,7 +35300,23 @@ function lifePrecip(g, st, R, wx, dt, wind) {
   });
 }
 
-hookOn('paint', (cv, R) => lifeSetup(R));
+/* nur ein Ausschnitt neu gemalt (Krater, Eis, Totholz mitten in der Schlacht): nicht alles neu aufbauen – das kostete
+   jedes Mal so viel wie ein ganzes Bild und setzte Mühlen, Tiere und Funkeln zurück (Leistung, 3.12.). Nur die
+   Wiesenmaske und die Halme folgen dem neuen Gelände. */
+function lifePart(R) {
+  LIFE.R = R;
+  const mg = LIFE.mask.getContext('2d'),
+    im = mg.createImageData(GW, GH);
+  for (let i = 0; i < GW * GH; i++) {
+    const d = R.dep[i],
+      t = R.ter[i];
+    im.data[i * 4 + 3] = d < 0.1 && t === TC.field ? 255 : d < 0.1 && t === TC.plain ? 120 : 0;
+  }
+  mg.putImageData(im, 0, 0);
+  LIFE.mdat = null;
+  if (LIFE.st.crop) LIFE.st.crop = LIFE.st.crop.filter(([x, y]) => R.ter[ci(x, y)] === TC.field && R.dep[ci(x, y)] < 0.1);
+}
+hookOn('paint', (cv, R, part) => (part && LIFE.st && LIFE.mask && LIFE.mask.width === GW ? lifePart(R) : lifeSetup(R)));
 hookOn('gfxReady', () => LIFE.st && lifeAttach());
 
 /* Autobattler · Kleine Umgebungs-Animationen (Ergänzung zu 39-gfx-life): Rauch aus Dorfschornsteinen, Schmetterlinge
@@ -38444,6 +38533,12 @@ const paintOut = (x, y) => {
   const b = PAINT.box;
   return !!b && (x < b[0] - 4 || x > b[2] + 4 || y < b[1] - 4 || y > b[3] + 4);
 };
+/* ganze Zeile außerhalb (j: Versatz der Punkte in der Zeile) – überspringt die innere Schleife, statt jeden Punkt einzeln
+   zu prüfen; die Rasterpunkte selbst bleiben dieselben (Leistung, 3.12.) */
+const paintRowOut = (y, j = 0) => {
+  const b = PAINT.box;
+  return !!b && (y < b[1] - 4 - j || y > b[3] + 4 + j);
+};
 /* Gleiche Karte, nur neue Ansicht (Reiterwechsel, Größenänderung, auf dem Handy auch das Ein- und Ausblenden der
    Adressleiste): nicht neu malen, sondern das fertige Bild aus der Kopie zurücklegen. Früher hieß das jedes Mal volles
    Neumalen samt Neuaufbau der lebendigen Karte und Textur-Upload (gedrosselt rund 1 s, Tipps gingen verloren). */
@@ -38623,6 +38718,8 @@ function paint(R, key) {
   paintMarks(g, R, PX);
   if (part) g.restore();
   PAINT.box = null;
+  /* neu gemalter Ausschnitt in Bildpunkten (x, y, Breite, Höhe) – die Grafik-Engine lädt nur ihn um (39-gfx) */
+  PAINT.done = part ? [X0, Y0, X1 - X0, Y1 - Y0] : null;
   /* Kopie für paintSoft (nur Aufbau-Ansichten; in der Schlacht ändert sich das Gelände laufend) */
   if (key[0] === 'm' && !part) paintKeep(cv, key);
   /* drittes Argument: nur ein Ausschnitt wurde neu gemalt (Spuren, Gefallene, Brandflecken bleiben liegen) */
@@ -39102,7 +39199,7 @@ function paintDetail(g, R, PX) {
       g.stroke();
     };
   g.lineCap = 'round';
-  for (let y = 0.4; y < GH; y += 0.8)
+  for (let y = 0.4; y < GH; y += 0.8) if (!paintRowOut(y))
     for (let x = 0.4; x < GW; x += 0.8) {
       if (paintOut(x, y)) continue;
       const jx = x + (J(x, y) - 0.5) * 0.7,
@@ -39190,14 +39287,14 @@ function paintDetail(g, R, PX) {
       }
     }
   /* Ackerfurchen: dunkle Linien längs der Streifen */
-  for (let y = 0.25; y < GH; y += 0.5)
+  for (let y = 0.25; y < GH; y += 0.5) if (!paintRowOut(y))
     for (let x = 0.25; x < GW; x += 0.5) {
       if (paintOut(x, y)) continue;
       if (T(x, y) !== TC.field) continue;
       if (Math.abs(Math.sin(x * 2.1 + y * 0.5)) < 0.12) dot(x, y, 0.14, 'rgba(110,84,30,.55)');
     }
   /* Dorf: Dachfirst und Schornstein auf den Häusern (gleiche Lagen wie in paintDeco) */
-  for (let y = 1.6; y < GH; y += 4)
+  for (let y = 1.6; y < GH; y += 4) if (!paintRowOut(y))
     for (let x = 1.6; x < GW; x += 4) {
       if (paintOut(x, y)) continue;
       const Jd = (a, b) => hsh((a * 7) | 0, (b * 13) | 0),
@@ -39415,7 +39512,7 @@ function townMarket(g, town, PX) {
 function paintDeco(g, R, PX) {
   const T = (x, y) => (R.dep[ci(x, y)] > 0.15 ? -1 : R.ter[ci(x, y)]),
     J = (a, b) => hsh((a * 7) | 0, (b * 13) | 0);
-  for (let y = 0.8; y < GH; y += 1.5)
+  for (let y = 0.8; y < GH; y += 1.5) if (!paintRowOut(y))
     for (let x = 0.8; x < GW; x += 1.5) {
       if (paintOut(x, y)) continue;
       const jx = x + (J(x, y) - 0.5) * 1.2,
@@ -39431,7 +39528,7 @@ function paintDeco(g, R, PX) {
       g.arc(jx * PX, jy * PX, r, 0, 7);
       g.fill();
     }
-  for (let y = 1.5; y < GH; y += 3.4)
+  for (let y = 1.5; y < GH; y += 3.4) if (!paintRowOut(y))
     for (let x = 1.5; x < GW; x += 3.4) {
       if (paintOut(x, y)) continue;
       if (T(x, y) !== TC.ruins || J(x, y) < 0.3) continue;
@@ -39521,7 +39618,7 @@ function paintDeco(g, R, PX) {
     g.restore();
   });
   townMarket(g, town, PX);
-  for (let y = 0.5; y < GH; y += 1.1)
+  for (let y = 0.5; y < GH; y += 1.1) if (!paintRowOut(y))
     for (let x = 0.5; x < GW; x += 1.1) {
       if (paintOut(x, y)) continue;
       if (T(x, y) !== TC.hedge) continue;
@@ -39924,7 +40021,7 @@ function boardRender(B) {
     }
   }
   $('ovl').innerHTML = o;
-  if (fr && !B) fogRun();
+  fogRun(!!(fr && !B)); /* Nebel zeigen oder ausblenden (41-sicht.js) */
 }
 
 /* Zustands-Symbole am Feldzeichen: brennt, erstarrt, festgehalten */
@@ -39954,8 +40051,26 @@ const auraRings = list =>
    Die Schlacht läuft in Schritten (S.spd ms je Bild). Die Regimenter springen weiter von Schritt zu Schritt; die Maske
    des Nebels (Kegel nach vorn + Nahsicht rundum, Lager rundum) gleitet dagegen in der Zeit eines Schritts vom
    zuletzt gezeigten Stand zum neuen. Nur die Maske wird je Bild neu geschrieben (#fmg), nicht die ganze Ebene.
-   Sprünge (Vorspulen, Ende, neue Schlacht) und Neuzeichnen im selben Schritt setzen sie sofort. */
+   Sprünge (Vorspulen, Ende, neue Schlacht) und Neuzeichnen im selben Schritt setzen sie sofort.
+   Leistung (3.12., Haker-Protokoll): Im Browser liegt der Nebel nicht mehr als SVG-Maske in #ovl, sondern auf einer
+   eigenen Zeichenfläche #fogc direkt unter #ovl (FOGC). Die SVG-Maske über dem ganzen Feld musste der Browser bei jedem
+   Gleit-Bild neu rastern – das halbierte die Bildrate. Ohne DOM (Server, Tests) bleibt die SVG-Fassung. */
 const FOGGL = { fps: 30 };
+/* px: Bildpunkte je Schritt; col: Farbe wie .fogm (#1a0a0d, Deckkraft 0,5); want: dieses Bild zeigt Nebel */
+const FOGC = { px: 4, col: 'rgba(26,10,13,0.5)', el: null, want: 0 };
+/* kann der Browser 2D zeichnen? (einmal prüfen; Server und Test-Attrappen ohne Zeichenfläche bleiben bei SVG) */
+function fogCv() {
+  if (FOGC.el === false) return false;
+  if (FOGC.cap === undefined) {
+    try {
+      const c = typeof document !== 'undefined' && document.createElement && document.createElement('canvas');
+      FOGC.cap = !!(c && c.getContext && c.getContext('2d'));
+    } catch (e) {
+      FOGC.cap = false;
+    }
+  }
+  return FOGC.cap;
+}
 const FG = { cur: null, from: null, to: null, t0: 0, dur: 0, fi: -1, fid: null, run: 0, last: 0 };
 
 /* Maß der Maske je eigenem Regiment: Lage, Blick, Tiefe, Sichtweite, Größe */
@@ -40008,6 +40123,10 @@ function fogSVG(fr) {
   FG.fi = S.fi;
   FG.fid = S.fid;
   if (!FG.from) FG.cur = FG.to;
+  if (fogCv()) {
+    FOGC.want = 1;
+    return '';
+  }
   return `<mask id="fm"><rect x="0" y="0" width="${GW}" height="${GH}" fill="#fff"/><g id="fmg">${fogInner(FG.cur)}</g></mask><rect x="0" y="0" width="${GW}" height="${GH}" class="fogm" mask="url(#fm)"/>`;
 }
 /* Stand zur Zeit now (für die Bildschleife und die Prüfung) */
@@ -40018,17 +40137,93 @@ function fogStep(now) {
   if (t >= 1) FG.from = null;
   return true;
 }
-/* nach dem Schreiben der Ebene: Bildschleife starten, solange die Maske gleitet */
-function fogRun() {
+/* Zeichenfläche des Nebels: anlegen, immer direkt unter #ovl halten (Bühne und lebendige Karte werden später ebenfalls
+   vor #ovl eingefügt), Größe an die Karte anpassen. false = geht nicht, dann SVG. */
+function fogEl() {
+  const ov = $('ovl');
+  if (!ov || !ov.parentNode) return null;
+  let c = FOGC.el;
+  if (!c) {
+    try {
+      c = document.createElement('canvas');
+      if (!c.getContext || !c.getContext('2d')) throw new Error('kein 2D');
+    } catch (e) {
+      FOGC.el = false;
+      return null;
+    }
+    c.id = 'fogc';
+    FOGC.el = c;
+  }
+  if (c.nextSibling !== ov) ov.parentNode.insertBefore(c, ov);
+  if (c.style.transform !== ov.style.transform) c.style.transform = ov.style.transform; /* Kamera (37-gfx-cam) */
+  const w = Math.round(GWD * FOGC.px),
+    h = Math.round(GHD * FOGC.px);
+  if (c.width !== w || c.height !== h) {
+    c.width = w;
+    c.height = h;
+  }
+  return c;
+}
+/* ein Loch im Nebel (wie fogShape): Kegel nach vorn plus Nahsicht rundum, Lager rundum */
+function fogHole(g, u) {
+  const circ = (x, y, r) => {
+    g.beginPath();
+    g.arc(x, y, Math.max(0, r), 0, 2 * Math.PI);
+    g.fill();
+  };
+  if (u.k) return circ(u.x, u.y, u.vr);
+  const ax = u.x - (Math.cos(u.fa) * u.d) / 2,
+    ay = u.y - (Math.sin(u.fa) * u.d) / 2;
+  if (u.vr > 0) {
+    g.beginPath();
+    g.moveTo(ax, ay);
+    g.arc(ax, ay, u.vr, u.fa - Math.PI / 4, u.fa + Math.PI / 4);
+    g.closePath();
+    g.fill();
+  }
+  circ(u.x, u.y, NEAR + u.r);
+}
+/* ganzes Nebelbild: dunkle Fläche, Löcher ausgestanzt (Feldkoordinaten, k = Bildpunkte je Schritt) */
+function fogPaint(g, m, k) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, g.canvas.width, g.canvas.height);
+  g.setTransform(k, 0, 0, k, 0, 0);
+  g.fillStyle = FOGC.col;
+  g.fillRect(0, 0, GW, GH);
+  g.globalCompositeOperation = 'destination-out';
+  g.fillStyle = '#000';
+  for (const u of m.values()) fogHole(g, u);
+  g.globalCompositeOperation = 'source-over';
+}
+function fogDraw() {
+  const c = FOGC.want && FG.cur ? fogEl() : null;
+  if (!c) return false;
+  c.hidden = false;
+  fogPaint(c.getContext('2d'), FG.cur, FOGC.px);
+  return true;
+}
+/* nach dem Schreiben der Ebene (41-board: boardRender): Nebel zeigen bzw. ausblenden, Bildschleife starten, solange die
+   Maske gleitet. on = dieses Bild ist ein Schlachtbild mit Nebel */
+function fogRun(on) {
+  if (on === false || !FOGC.want) {
+    FOGC.want = 0;
+    if (FOGC.el) FOGC.el.hidden = true;
+    if (on === false) return;
+  }
+  const cv = FOGC.want && fogDraw();
   if (!FG.from || FG.run || typeof requestAnimationFrame !== 'function') return;
   FG.run = 1;
   const tick = () => {
     const now = fogNow();
     if (now - FG.last < 1000 / FOGGL.fps - 2) return requestAnimationFrame(tick);
     FG.last = now;
-    const go = fogStep(now),
-      e = $('fmg');
-    if (e) e.innerHTML = fogInner(FG.cur);
+    const go = fogStep(now);
+    if (cv) fogDraw();
+    else {
+      const e = $('fmg');
+      if (e) e.innerHTML = fogInner(FG.cur);
+    }
     if (go && FG.from) requestAnimationFrame(tick);
     else FG.run = 0;
   };
@@ -40138,7 +40333,7 @@ function paintTrees(g, R, PX) {
   };
   paintDeadGround(g, R, PX);
   /* Boden: Farnwedel, Totholz, bemooste Steine */
-  for (let y = 0.6; y < GH; y += 1.3)
+  for (let y = 0.6; y < GH; y += 1.3) if (!paintRowOut(y))
     for (let x = 0.6; x < GW; x += 1.3) {
       if (paintOut(x, y)) continue;
       const jx = x + (J(x, y, 1) - 0.5),
@@ -40193,7 +40388,7 @@ function paintTrees(g, R, PX) {
       }
     }
   /* Bäume sammeln: Raster 1,9 Schritte mit Versatz; Büsche knapp außerhalb des Waldrands */
-  for (let y = 1.4; y < GH; y += 2.8)
+  for (let y = 1.4; y < GH; y += 2.8) if (!paintRowOut(y, 2.5))
     for (let x = 1.4; x < GW; x += 2.8) {
       const jx = x + (J(x, y, 4) - 0.5) * 2.2,
         jy = y + (J(y, x, 4) - 0.5) * 2.2;
@@ -40370,7 +40565,7 @@ function paintHillArt(g, R, PX) {
     TU = (BIO[bio] || BIO.gras).tu;
   g.lineCap = 'round';
   /* Halme und Striche hangabwärts */
-  for (let y = 0.35; y < GH; y += 0.7)
+  for (let y = 0.35; y < GH; y += 0.7) if (!paintRowOut(y))
     for (let x = 0.35; x < GW; x += 0.7) {
       if (paintOut(x, y)) continue;
       const jx = x + (J(x, y) - 0.5) * 0.6,
@@ -40404,7 +40599,7 @@ function paintHillArt(g, R, PX) {
       }
     }
   /* Felsnasen: auf hohen, steilen Stellen Gruppen kantiger Steine */
-  for (let y = 1.5; y < GH; y += 4.2)
+  for (let y = 1.5; y < GH; y += 4.2) if (!paintRowOut(y, 2.5))
     for (let x = 1.5; x < GW; x += 4.2) {
       const jx = x + (J(x, y, 2) - 0.5) * 2,
         jy = y + (J(y, x, 2) - 0.5) * 2;
@@ -40421,7 +40616,7 @@ function paintHillArt(g, R, PX) {
       }
     }
   /* Geröll und Büsche verstreut am Hang */
-  for (let y = 0.7; y < GH; y += 1.4)
+  for (let y = 0.7; y < GH; y += 1.4) if (!paintRowOut(y))
     for (let x = 0.7; x < GW; x += 1.4) {
       if (paintOut(x, y)) continue;
       const jx = x + (J(x, y, 8) - 0.5) * 1.2,
@@ -41549,6 +41744,10 @@ function paintCamps(g, R, PX) {
     let sd0 = ((m.i || 0) * 7919 + side * 104729 + (m.v || 0) * 31) >>> 0;
     const rnd = () => ((sd0 = (sd0 * 1664525 + 1013904223) >>> 0) / 4294967296);
     const P = (a, b) => [(x + fw[0] * a + sd[0] * b) * PX, (y + fw[1] * a + sd[1] * b) * PX];
+    /* Teil-Neuzeichnen (41-board, PAINT.box): liegt das Lager weit weg vom Ausschnitt, gibt es dort nichts zu malen */
+    const b = typeof PAINT !== 'undefined' && PAINT.box,
+      e = Math.max(rw, rd) + 16;
+    if (b && (x + e < b[0] || x - e > b[2] || y + e < b[1] || y - e > b[3])) continue;
     g.save();
     /* 1 · zertrampelter Boden: viele weiche Flecken, außen lichter */
     for (let i = 0; i < 34; i++) {
@@ -47318,7 +47517,9 @@ function tabScene() {
     tabs.after(c);
     TSC.cv = c;
     burgLayer({
-      cv: () => (TSC.cv && TSC.cv.offsetParent && TABSC[S.btab] ? TSC.cv : null),
+      /* erst die billige Prüfung (nur beim Rüsten), dann offsetParent: das zwingt den Browser, die Seite zu vermessen –
+         in der Schlacht lief das bei jedem Bild und malte den unsichtbaren Streifen weiter (Haker-Protokoll 3.12.) */
+      cv: () => (TSC.cv && S.phase === 'build' && S.step === 'build' && TABSC[S.btab] && TSC.cv.offsetParent ? TSC.cv : null),
       px: 2,
       draw(g, W, H, t, L) {
         /* Reiter gewechselt: andere Kleinigkeiten, laufende bricht ab */

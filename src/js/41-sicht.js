@@ -3,8 +3,26 @@
    Die Schlacht läuft in Schritten (S.spd ms je Bild). Die Regimenter springen weiter von Schritt zu Schritt; die Maske
    des Nebels (Kegel nach vorn + Nahsicht rundum, Lager rundum) gleitet dagegen in der Zeit eines Schritts vom
    zuletzt gezeigten Stand zum neuen. Nur die Maske wird je Bild neu geschrieben (#fmg), nicht die ganze Ebene.
-   Sprünge (Vorspulen, Ende, neue Schlacht) und Neuzeichnen im selben Schritt setzen sie sofort. */
+   Sprünge (Vorspulen, Ende, neue Schlacht) und Neuzeichnen im selben Schritt setzen sie sofort.
+   Leistung (3.12., Haker-Protokoll): Im Browser liegt der Nebel nicht mehr als SVG-Maske in #ovl, sondern auf einer
+   eigenen Zeichenfläche #fogc direkt unter #ovl (FOGC). Die SVG-Maske über dem ganzen Feld musste der Browser bei jedem
+   Gleit-Bild neu rastern – das halbierte die Bildrate. Ohne DOM (Server, Tests) bleibt die SVG-Fassung. */
 const FOGGL = { fps: 30 };
+/* px: Bildpunkte je Schritt; col: Farbe wie .fogm (#1a0a0d, Deckkraft 0,5); want: dieses Bild zeigt Nebel */
+const FOGC = { px: 4, col: 'rgba(26,10,13,0.5)', el: null, want: 0 };
+/* kann der Browser 2D zeichnen? (einmal prüfen; Server und Test-Attrappen ohne Zeichenfläche bleiben bei SVG) */
+function fogCv() {
+  if (FOGC.el === false) return false;
+  if (FOGC.cap === undefined) {
+    try {
+      const c = typeof document !== 'undefined' && document.createElement && document.createElement('canvas');
+      FOGC.cap = !!(c && c.getContext && c.getContext('2d'));
+    } catch (e) {
+      FOGC.cap = false;
+    }
+  }
+  return FOGC.cap;
+}
 const FG = { cur: null, from: null, to: null, t0: 0, dur: 0, fi: -1, fid: null, run: 0, last: 0 };
 
 /* Maß der Maske je eigenem Regiment: Lage, Blick, Tiefe, Sichtweite, Größe */
@@ -57,6 +75,10 @@ function fogSVG(fr) {
   FG.fi = S.fi;
   FG.fid = S.fid;
   if (!FG.from) FG.cur = FG.to;
+  if (fogCv()) {
+    FOGC.want = 1;
+    return '';
+  }
   return `<mask id="fm"><rect x="0" y="0" width="${GW}" height="${GH}" fill="#fff"/><g id="fmg">${fogInner(FG.cur)}</g></mask><rect x="0" y="0" width="${GW}" height="${GH}" class="fogm" mask="url(#fm)"/>`;
 }
 /* Stand zur Zeit now (für die Bildschleife und die Prüfung) */
@@ -67,17 +89,93 @@ function fogStep(now) {
   if (t >= 1) FG.from = null;
   return true;
 }
-/* nach dem Schreiben der Ebene: Bildschleife starten, solange die Maske gleitet */
-function fogRun() {
+/* Zeichenfläche des Nebels: anlegen, immer direkt unter #ovl halten (Bühne und lebendige Karte werden später ebenfalls
+   vor #ovl eingefügt), Größe an die Karte anpassen. false = geht nicht, dann SVG. */
+function fogEl() {
+  const ov = $('ovl');
+  if (!ov || !ov.parentNode) return null;
+  let c = FOGC.el;
+  if (!c) {
+    try {
+      c = document.createElement('canvas');
+      if (!c.getContext || !c.getContext('2d')) throw new Error('kein 2D');
+    } catch (e) {
+      FOGC.el = false;
+      return null;
+    }
+    c.id = 'fogc';
+    FOGC.el = c;
+  }
+  if (c.nextSibling !== ov) ov.parentNode.insertBefore(c, ov);
+  if (c.style.transform !== ov.style.transform) c.style.transform = ov.style.transform; /* Kamera (37-gfx-cam) */
+  const w = Math.round(GWD * FOGC.px),
+    h = Math.round(GHD * FOGC.px);
+  if (c.width !== w || c.height !== h) {
+    c.width = w;
+    c.height = h;
+  }
+  return c;
+}
+/* ein Loch im Nebel (wie fogShape): Kegel nach vorn plus Nahsicht rundum, Lager rundum */
+function fogHole(g, u) {
+  const circ = (x, y, r) => {
+    g.beginPath();
+    g.arc(x, y, Math.max(0, r), 0, 2 * Math.PI);
+    g.fill();
+  };
+  if (u.k) return circ(u.x, u.y, u.vr);
+  const ax = u.x - (Math.cos(u.fa) * u.d) / 2,
+    ay = u.y - (Math.sin(u.fa) * u.d) / 2;
+  if (u.vr > 0) {
+    g.beginPath();
+    g.moveTo(ax, ay);
+    g.arc(ax, ay, u.vr, u.fa - Math.PI / 4, u.fa + Math.PI / 4);
+    g.closePath();
+    g.fill();
+  }
+  circ(u.x, u.y, NEAR + u.r);
+}
+/* ganzes Nebelbild: dunkle Fläche, Löcher ausgestanzt (Feldkoordinaten, k = Bildpunkte je Schritt) */
+function fogPaint(g, m, k) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, g.canvas.width, g.canvas.height);
+  g.setTransform(k, 0, 0, k, 0, 0);
+  g.fillStyle = FOGC.col;
+  g.fillRect(0, 0, GW, GH);
+  g.globalCompositeOperation = 'destination-out';
+  g.fillStyle = '#000';
+  for (const u of m.values()) fogHole(g, u);
+  g.globalCompositeOperation = 'source-over';
+}
+function fogDraw() {
+  const c = FOGC.want && FG.cur ? fogEl() : null;
+  if (!c) return false;
+  c.hidden = false;
+  fogPaint(c.getContext('2d'), FG.cur, FOGC.px);
+  return true;
+}
+/* nach dem Schreiben der Ebene (41-board: boardRender): Nebel zeigen bzw. ausblenden, Bildschleife starten, solange die
+   Maske gleitet. on = dieses Bild ist ein Schlachtbild mit Nebel */
+function fogRun(on) {
+  if (on === false || !FOGC.want) {
+    FOGC.want = 0;
+    if (FOGC.el) FOGC.el.hidden = true;
+    if (on === false) return;
+  }
+  const cv = FOGC.want && fogDraw();
   if (!FG.from || FG.run || typeof requestAnimationFrame !== 'function') return;
   FG.run = 1;
   const tick = () => {
     const now = fogNow();
     if (now - FG.last < 1000 / FOGGL.fps - 2) return requestAnimationFrame(tick);
     FG.last = now;
-    const go = fogStep(now),
-      e = $('fmg');
-    if (e) e.innerHTML = fogInner(FG.cur);
+    const go = fogStep(now);
+    if (cv) fogDraw();
+    else {
+      const e = $('fmg');
+      if (e) e.innerHTML = fogInner(FG.cur);
+    }
     if (go && FG.from) requestAnimationFrame(tick);
     else FG.run = 0;
   };

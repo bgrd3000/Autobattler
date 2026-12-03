@@ -23,3 +23,21 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
   S.fid = 8; S.fi = 10; fogSVG(fr(40, 0));
   chk(FG.cur.get(1).x === 40 && !FG.from, 'neue Schlacht: sofort am Ziel');
 }
+// Leistung (3.12.): im Browser liegt der Nebel auf einer Zeichenfläche – Löcher werden ausgestanzt
+{
+  const calls = [];
+  const g = {
+    canvas: { width: 480, height: 600 }, globalCompositeOperation: 'source-over', fillStyle: '',
+    setTransform() {}, clearRect() {}, beginPath() {}, moveTo() {}, closePath() {},
+    fillRect(...a) { calls.push(['rect', this.globalCompositeOperation, ...a]); },
+    arc(x, y, r) { calls.push(['arc', this.globalCompositeOperation, x, y, r]); },
+    fill() { calls.push(['fill', this.globalCompositeOperation]); }
+  };
+  const m = new Map([[1, { x: 50, y: 100, fa: -Math.PI / 2, d: 4, vr: 30, r: 3, k: 0 }], [2, { x: 60, y: 140, fa: 0, d: 0, vr: 20, r: 5, k: 1 }]]);
+  fogPaint(g, m, 4);
+  chk(calls[0][0] === 'rect' && calls[0][1] === 'source-over' && g.fillStyle === '#000', 'Zeichenfläche: erst die dunkle Fläche, dann die Löcher');
+  const cut = calls.filter(c => c[0] === 'fill' && c[1] === 'destination-out').length;
+  chk(cut === 3, 'drei Löcher: Kegel, Nahsicht, Lager (' + cut + ')');
+  chk(calls.some(c => c[0] === 'arc' && c[4] === 20 && c[2] === 60), 'Lager rundum mit seiner Sichtweite');
+  chk(g.globalCompositeOperation === 'source-over', 'danach wieder normales Zeichnen');
+}

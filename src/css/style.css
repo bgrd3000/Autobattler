@@ -234,8 +234,20 @@ h1 {
 .bwrap.camz {
   overflow: hidden;
 }
-#ovl, #layer, #fx {
+#ovl, #fogc, #layer, #fx {
   transform-origin: 0 0;
+}
+/* Nebel der Schlacht als Zeichenfläche direkt unter #ovl (41-sicht.js) */
+#fogc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+#fogc[hidden] {
+  display: none;
 }
 #camui {
   position: absolute;

@@ -53,7 +53,7 @@ function camTick(tk) {
   CAM.last = key;
   const z = CAM.s > 1.0005,
     tf = z ? `scale(${CAM.s}) translate(${(-CAM.x / GW) * 100}%,${(-CAM.y / GH) * 100}%)` : '';
-  ['ovl', 'layer', 'fx'].forEach(id => {
+  ['ovl', 'fogc', 'layer', 'fx'].forEach(id => {
     const el = $(id);
     if (el) el.style.transform = tf;
   });

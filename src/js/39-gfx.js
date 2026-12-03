@@ -235,7 +235,24 @@ function gfxTerrain(cv, R, part) {
     return;
   }
   GFX.todo = null;
-  const c = document.createElement('canvas');
+  /* nur ein Ausschnitt neu gemalt: dieselbe Textur behalten und neu hochladen, statt Leinwand und Textur jedes Mal neu
+     anzulegen (Leistung, 3.12.: Totholz und Krater mitten in der Schlacht) */
+  const T = GFX.tex,
+    tc = GFX.texCv;
+  if (part && T && !T.destroyed && tc && tc.width === cv.width && tc.height === cv.height && T.source && T.source.update) {
+    const g = tc.getContext('2d'),
+      b = typeof PAINT !== 'undefined' && PAINT.done;
+    if (b) {
+      g.clearRect(b[0], b[1], b[2], b[3]);
+      g.drawImage(cv, b[0], b[1], b[2], b[3], b[0], b[1], b[2], b[3]);
+    } else {
+      g.clearRect(0, 0, tc.width, tc.height);
+      g.drawImage(cv, 0, 0);
+    }
+    T.source.update();
+    return;
+  }
+  const c = (GFX.texCv = document.createElement('canvas'));
   c.width = cv.width;
   c.height = cv.height;
   c.getContext('2d').drawImage(cv, 0, 0);

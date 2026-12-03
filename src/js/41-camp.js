@@ -34,6 +34,10 @@ function paintCamps(g, R, PX) {
     let sd0 = ((m.i || 0) * 7919 + side * 104729 + (m.v || 0) * 31) >>> 0;
     const rnd = () => ((sd0 = (sd0 * 1664525 + 1013904223) >>> 0) / 4294967296);
     const P = (a, b) => [(x + fw[0] * a + sd[0] * b) * PX, (y + fw[1] * a + sd[1] * b) * PX];
+    /* Teil-Neuzeichnen (41-board, PAINT.box): liegt das Lager weit weg vom Ausschnitt, gibt es dort nichts zu malen */
+    const b = typeof PAINT !== 'undefined' && PAINT.box,
+      e = Math.max(rw, rd) + 16;
+    if (b && (x + e < b[0] || x - e > b[2] || y + e < b[1] || y - e > b[3])) continue;
     g.save();
     /* 1 · zertrampelter Boden: viele weiche Flecken, außen lichter */
     for (let i = 0; i < 34; i++) {

@@ -394,7 +394,9 @@ function tabScene() {
     tabs.after(c);
     TSC.cv = c;
     burgLayer({
-      cv: () => (TSC.cv && TSC.cv.offsetParent && TABSC[S.btab] ? TSC.cv : null),
+      /* erst die billige Prüfung (nur beim Rüsten), dann offsetParent: das zwingt den Browser, die Seite zu vermessen –
+         in der Schlacht lief das bei jedem Bild und malte den unsichtbaren Streifen weiter (Haker-Protokoll 3.12.) */
+      cv: () => (TSC.cv && S.phase === 'build' && S.step === 'build' && TABSC[S.btab] && TSC.cv.offsetParent ? TSC.cv : null),
       px: 2,
       draw(g, W, H, t, L) {
         /* Reiter gewechselt: andere Kleinigkeiten, laufende bricht ab */

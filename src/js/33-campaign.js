@@ -204,13 +204,31 @@ function play() {
       S.fi++;
       /* laufende Schlacht: nur Feld, Seitenlisten und Statuszeile neu (renderTick) – der volle Aufbau der Seite
          je Schritt hielt auf dem Handy die Bewegung an */
-      return renderTick();
+      return tickShow();
     }
     clearInterval(timer);
     S.phase = 'result';
     S.showRep = true; /* Ergebnis-Fenster öffnet sich von selbst */
     render();
   }, S.spd);
+}
+/* Schritt zeigen – im nächsten Bild des Browsers statt sofort. Kommt ein langsames Gerät mit dem Takt nicht mit, liefen
+   bisher mehrere Schritte im selben Bild auf (Haker-Protokoll 3.12.: „Schritt 309×4“). Jetzt wird nur der neueste
+   gezeichnet; die Effekte (Geschosse, Funken) der übersprungenen Schritte laufen trotzdem (höchstens TICKFX). */
+const TICKFX = 3;
+let tickRaf = 0;
+function tickShow() {
+  if (typeof requestAnimationFrame !== 'function' || typeof document === 'undefined') return renderTick();
+  if (tickRaf) return;
+  tickRaf = requestAnimationFrame(() => {
+    tickRaf = 0;
+    if (S.phase !== 'battle' || !S.frames) return;
+    if (lastFi >= 0 && S.fi > lastFi + 1) {
+      for (let k = Math.max(lastFi + 1, S.fi - TICKFX); k < S.fi; k++) if (S.frames[k]) fx(S.frames[k]);
+      lastFi = S.fi - 1;
+    }
+    renderTick();
+  });
 }
 function skip() {
   clearInterval(timer);

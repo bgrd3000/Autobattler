@@ -735,6 +735,12 @@ const paintOut = (x, y) => {
   const b = PAINT.box;
   return !!b && (x < b[0] - 4 || x > b[2] + 4 || y < b[1] - 4 || y > b[3] + 4);
 };
+/* ganze Zeile außerhalb (j: Versatz der Punkte in der Zeile) – überspringt die innere Schleife, statt jeden Punkt einzeln
+   zu prüfen; die Rasterpunkte selbst bleiben dieselben (Leistung, 3.12.) */
+const paintRowOut = (y, j = 0) => {
+  const b = PAINT.box;
+  return !!b && (y < b[1] - 4 - j || y > b[3] + 4 + j);
+};
 /* Gleiche Karte, nur neue Ansicht (Reiterwechsel, Größenänderung, auf dem Handy auch das Ein- und Ausblenden der
    Adressleiste): nicht neu malen, sondern das fertige Bild aus der Kopie zurücklegen. Früher hieß das jedes Mal volles
    Neumalen samt Neuaufbau der lebendigen Karte und Textur-Upload (gedrosselt rund 1 s, Tipps gingen verloren). */
@@ -914,6 +920,8 @@ function paint(R, key) {
   paintMarks(g, R, PX);
   if (part) g.restore();
   PAINT.box = null;
+  /* neu gemalter Ausschnitt in Bildpunkten (x, y, Breite, Höhe) – die Grafik-Engine lädt nur ihn um (39-gfx) */
+  PAINT.done = part ? [X0, Y0, X1 - X0, Y1 - Y0] : null;
   /* Kopie für paintSoft (nur Aufbau-Ansichten; in der Schlacht ändert sich das Gelände laufend) */
   if (key[0] === 'm' && !part) paintKeep(cv, key);
   /* drittes Argument: nur ein Ausschnitt wurde neu gemalt (Spuren, Gefallene, Brandflecken bleiben liegen) */
@@ -1393,7 +1401,7 @@ function paintDetail(g, R, PX) {
       g.stroke();
     };
   g.lineCap = 'round';
-  for (let y = 0.4; y < GH; y += 0.8)
+  for (let y = 0.4; y < GH; y += 0.8) if (!paintRowOut(y))
     for (let x = 0.4; x < GW; x += 0.8) {
       if (paintOut(x, y)) continue;
       const jx = x + (J(x, y) - 0.5) * 0.7,
@@ -1481,14 +1489,14 @@ function paintDetail(g, R, PX) {
       }
     }
   /* Ackerfurchen: dunkle Linien längs der Streifen */
-  for (let y = 0.25; y < GH; y += 0.5)
+  for (let y = 0.25; y < GH; y += 0.5) if (!paintRowOut(y))
     for (let x = 0.25; x < GW; x += 0.5) {
       if (paintOut(x, y)) continue;
       if (T(x, y) !== TC.field) continue;
       if (Math.abs(Math.sin(x * 2.1 + y * 0.5)) < 0.12) dot(x, y, 0.14, 'rgba(110,84,30,.55)');
     }
   /* Dorf: Dachfirst und Schornstein auf den Häusern (gleiche Lagen wie in paintDeco) */
-  for (let y = 1.6; y < GH; y += 4)
+  for (let y = 1.6; y < GH; y += 4) if (!paintRowOut(y))
     for (let x = 1.6; x < GW; x += 4) {
       if (paintOut(x, y)) continue;
       const Jd = (a, b) => hsh((a * 7) | 0, (b * 13) | 0),
@@ -1706,7 +1714,7 @@ function townMarket(g, town, PX) {
 function paintDeco(g, R, PX) {
   const T = (x, y) => (R.dep[ci(x, y)] > 0.15 ? -1 : R.ter[ci(x, y)]),
     J = (a, b) => hsh((a * 7) | 0, (b * 13) | 0);
-  for (let y = 0.8; y < GH; y += 1.5)
+  for (let y = 0.8; y < GH; y += 1.5) if (!paintRowOut(y))
     for (let x = 0.8; x < GW; x += 1.5) {
       if (paintOut(x, y)) continue;
       const jx = x + (J(x, y) - 0.5) * 1.2,
@@ -1722,7 +1730,7 @@ function paintDeco(g, R, PX) {
       g.arc(jx * PX, jy * PX, r, 0, 7);
       g.fill();
     }
-  for (let y = 1.5; y < GH; y += 3.4)
+  for (let y = 1.5; y < GH; y += 3.4) if (!paintRowOut(y))
     for (let x = 1.5; x < GW; x += 3.4) {
       if (paintOut(x, y)) continue;
       if (T(x, y) !== TC.ruins || J(x, y) < 0.3) continue;
@@ -1812,7 +1820,7 @@ function paintDeco(g, R, PX) {
     g.restore();
   });
   townMarket(g, town, PX);
-  for (let y = 0.5; y < GH; y += 1.1)
+  for (let y = 0.5; y < GH; y += 1.1) if (!paintRowOut(y))
     for (let x = 0.5; x < GW; x += 1.1) {
       if (paintOut(x, y)) continue;
       if (T(x, y) !== TC.hedge) continue;
@@ -2215,7 +2223,7 @@ function boardRender(B) {
     }
   }
   $('ovl').innerHTML = o;
-  if (fr && !B) fogRun();
+  fogRun(!!(fr && !B)); /* Nebel zeigen oder ausblenden (41-sicht.js) */
 }
 
 /* Zustands-Symbole am Feldzeichen: brennt, erstarrt, festgehalten */

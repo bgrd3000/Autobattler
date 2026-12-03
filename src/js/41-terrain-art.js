@@ -101,7 +101,7 @@ function paintTrees(g, R, PX) {
   };
   paintDeadGround(g, R, PX);
   /* Boden: Farnwedel, Totholz, bemooste Steine */
-  for (let y = 0.6; y < GH; y += 1.3)
+  for (let y = 0.6; y < GH; y += 1.3) if (!paintRowOut(y))
     for (let x = 0.6; x < GW; x += 1.3) {
       if (paintOut(x, y)) continue;
       const jx = x + (J(x, y, 1) - 0.5),
@@ -156,7 +156,7 @@ function paintTrees(g, R, PX) {
       }
     }
   /* Bäume sammeln: Raster 1,9 Schritte mit Versatz; Büsche knapp außerhalb des Waldrands */
-  for (let y = 1.4; y < GH; y += 2.8)
+  for (let y = 1.4; y < GH; y += 2.8) if (!paintRowOut(y, 2.5))
     for (let x = 1.4; x < GW; x += 2.8) {
       const jx = x + (J(x, y, 4) - 0.5) * 2.2,
         jy = y + (J(y, x, 4) - 0.5) * 2.2;
@@ -333,7 +333,7 @@ function paintHillArt(g, R, PX) {
     TU = (BIO[bio] || BIO.gras).tu;
   g.lineCap = 'round';
   /* Halme und Striche hangabwärts */
-  for (let y = 0.35; y < GH; y += 0.7)
+  for (let y = 0.35; y < GH; y += 0.7) if (!paintRowOut(y))
     for (let x = 0.35; x < GW; x += 0.7) {
       if (paintOut(x, y)) continue;
       const jx = x + (J(x, y) - 0.5) * 0.6,
@@ -367,7 +367,7 @@ function paintHillArt(g, R, PX) {
       }
     }
   /* Felsnasen: auf hohen, steilen Stellen Gruppen kantiger Steine */
-  for (let y = 1.5; y < GH; y += 4.2)
+  for (let y = 1.5; y < GH; y += 4.2) if (!paintRowOut(y, 2.5))
     for (let x = 1.5; x < GW; x += 4.2) {
       const jx = x + (J(x, y, 2) - 0.5) * 2,
         jy = y + (J(y, x, 2) - 0.5) * 2;
@@ -384,7 +384,7 @@ function paintHillArt(g, R, PX) {
       }
     }
   /* Geröll und Büsche verstreut am Hang */
-  for (let y = 0.7; y < GH; y += 1.4)
+  for (let y = 0.7; y < GH; y += 1.4) if (!paintRowOut(y))
     for (let x = 0.7; x < GW; x += 1.4) {
       if (paintOut(x, y)) continue;
       const jx = x + (J(x, y, 8) - 0.5) * 1.2,
