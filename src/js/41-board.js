@@ -2168,20 +2168,7 @@ function boardRender(B) {
     lastFi = -1;
   } else {
     const fv = new Set(fr.v0);
-    o += `<mask id="fm"><rect x="0" y="0" width="${GW}" height="${GH}" fill="#fff"/>${fr.us
-      .filter(u => u.side === 0)
-      .map(u => {
-        if (U[u.t].king) return `<circle cx="${u.x}" cy="${u.y}" r="${u.vr}" fill="#000"/>`;
-        const ax = u.x - (Math.cos(u.fa) * u.d) / 2,
-          ay = u.y - (Math.sin(u.fa) * u.d) / 2,
-          p = a => [(ax + Math.cos(u.fa + a) * u.vr).toFixed(1), (ay + Math.sin(u.fa + a) * u.vr).toFixed(1)],
-          [x1, y1] = p(-Math.PI / 4),
-          [x2, y2] = p(Math.PI / 4);
-        return `<path d="M${ax.toFixed(1)} ${ay.toFixed(1)}L${x1} ${y1}A${u.vr} ${u.vr} 0 0 1 ${x2} ${y2}Z" fill="#000"/><circle cx="${u.x}" cy="${u.y}" r="${NEAR + u.r}" fill="#000"/>`;
-      })
-      .join(
-        ''
-      )}</mask><rect x="0" y="0" width="${GW}" height="${GH}" class="fogm" mask="url(#fm)"/>`;
+    o += fogSVG(fr); /* Nebel mit Sichtkegeln; gleitet zwischen den Schritten (41-sicht.js) */
     const vis = fr.us.filter(u => u.side === 0 || fv.has(u.id));
     o += auraRings(vis.map(u => ({ ...u, w: u.sg ? 0 : u.w })));
     drawLayer(
@@ -2228,6 +2215,7 @@ function boardRender(B) {
     }
   }
   $('ovl').innerHTML = o;
+  if (fr && !B) fogRun();
 }
 
 /* Zustands-Symbole am Feldzeichen: brennt, erstarrt, festgehalten */
