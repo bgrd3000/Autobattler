@@ -2,7 +2,8 @@
    - liefert das Spiel aus (Ordner public/ oder, im Ein-Datei-Paket, index.html und die Bilder aus src/css/)
    - /health für Railways Startprüfung
    - /api/mp/…: Mehrspieler (mp.js)
-   - /api/scores: Bestenliste (GET lesen, POST eintragen), gespeichert als JSON-Datei in DATA_DIR */
+   - /api/scores: Bestenliste (GET lesen, POST eintragen), gespeichert als JSON-Datei in DATA_DIR
+   - /api/feedback: Nachrichten der Spieler mit Spielstand (feedback.js), gespeichert als DATA_DIR/feedback.jsonl */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -131,6 +132,16 @@ try {
   console.error('Mehrspieler nicht verfügbar:', e.message);
 }
 
+/* ---------- Feedback ---------- */
+let FEED = null;
+try {
+  FEED = require('./feedback');
+  FEED.init(DATA_DIR);
+} catch (e) {
+  FEED = null;
+  console.error('Feedback nicht verfügbar:', e.message);
+}
+
 const last =
   new Map(); /* einfache Bremse: ein Eintrag pro Adresse alle 5 s (Schulklassen teilen oft eine Adresse) */
 
@@ -229,6 +240,7 @@ const server = http.createServer((req, res) => {
     return res.end('ok');
   }
   if (p === '/api/scores') return api(req, res);
+  if (p === '/api/feedback') return FEED ? FEED.handle(req, res, json) : json(res, 503, { error: 'Feedback nicht verfügbar' });
   if (p.startsWith('/api/mp/')) {
     if (!MP) return json(res, 503, { error: 'Mehrspieler nicht verfügbar' });
     return MP.handle(req, res, new URL(req.url, 'http://x'));

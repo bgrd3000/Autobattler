@@ -8,6 +8,7 @@ Browser-Autobattler mit Feldzug gegen KI-Heere und asynchronem Mehrspieler. Onli
 - `src/css/theme.css` und `src/css/ui/` – Oberfläche im Pixel-Stil; `src/css/skin-*.css` sind Vergleichs-Oberflächen nur für den Test-Build und kommen nicht ins Paket
 - `server.js` – Webserver ohne Abhängigkeiten (`/health`, Bestenliste unter `/api/scores`, gespeichert in `DATA_DIR`)
 - `mp.js` – Mehrspieler-Server (lädt die Spiel-Engine aus `index.html`)
+- `feedback.js` – Feedback der Spieler (`/api/feedback`): jede Nachricht mit Zusammenfassung und Spielstand als eine Zeile in `DATA_DIR/feedback.jsonl`. Herunterladen mit `GET /api/feedback?key=…`, nur wenn die Umgebungsvariable `FEEDBACK_KEY` gesetzt ist
 - `tools/golden.js` – Prüfstand für Umbauten: Zufall fest, Kampagnen und Schlachten gehasht; vorher/nachher vergleichen
 - `tests/` – `npm test`: Spiellogik ohne Browser (`tests/run.js`, Dateien `t_*.js`) und Mehrspieler (`tests/mp.js`)
 - `railway.json` – Start und Healthcheck für Railway

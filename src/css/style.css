@@ -8729,3 +8729,136 @@ body[data-bt='gear'] .tabsc {
   display: block;
   color: #e6d6a8;
 }
+
+/* Feedback-Knopf (44-feedback.js): kleine Marke am rechten Rand, immer erreichbar; Fenster über allem */
+#fbBtn {
+  position: fixed;
+  right: 0;
+  top: 38%;
+  z-index: 9000;
+  width: 22px;
+  height: 46px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--ink, #ece3d2);
+  background: #262a2ecc;
+  border: 1px solid var(--br, #e8c46a);
+  border-right: 0;
+  border-radius: 9px 0 0 9px;
+  opacity: 0.62;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* größere Tippfläche, ohne mehr zu verdecken */
+#fbBtn::before {
+  content: '';
+  position: absolute;
+  inset: -8px 0 -8px -14px;
+}
+#fbBtn:hover,
+#fbBtn:focus-visible {
+  opacity: 1;
+}
+body.fbopen #fbBtn,
+body.typing #fbBtn {
+  display: none;
+}
+#fbOv {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: #0b0d0fcc;
+  overflow: auto;
+}
+#fbOv[hidden] {
+  display: none;
+}
+.fbbox {
+  width: min(100%, 440px);
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  color: var(--ink, #ece3d2);
+  background: var(--pn, #2a2d31);
+  border: 1px solid var(--br, #e8c46a);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px #000a;
+}
+.fbbox h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.fbbox .fbhint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--mut, #b4aa98);
+}
+.fbkinds {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.fbk {
+  min-height: 42px;
+  padding: 6px 4px;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  background: #0003;
+  border: 1px solid var(--ln, #5a5650);
+  border-radius: 9px;
+  cursor: pointer;
+}
+.fbk.on {
+  border-color: var(--br, #e8c46a);
+  background: #e8c46a26;
+  font-weight: 700;
+}
+.fbbox textarea,
+.fbbox input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  font: inherit;
+  font-size: 16px; /* ab 16px zoomt das iPhone beim Antippen nicht hinein */
+  color: var(--ink, #ece3d2);
+  background: #14171a;
+  border: 1px solid var(--ln, #5a5650);
+  border-radius: 9px;
+}
+.fbbox textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.fbbox textarea:focus,
+.fbbox input:focus {
+  outline: 2px solid var(--br, #e8c46a);
+  outline-offset: 1px;
+}
+.fbnote {
+  margin: 0;
+  min-height: 18px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.fbnote.ok {
+  color: #9fd89a;
+}
+.fbnote.err {
+  color: #ffb4a8;
+}
+.fbacts {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 8px;
+}
+.fbacts .btn {
+  min-height: 46px;
+}

@@ -113,6 +113,7 @@
  "42-deploy-zoom.js",
  "43-rules.js",
  "44-scores.js",
+ "44-feedback.js",
  "45-bside.js",
  "46-mp.js",
  "46-mp-feld.js",
