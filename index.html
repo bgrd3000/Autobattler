@@ -8909,6 +8909,116 @@ body.typing #fbBtn {
 .fbacts .btn {
   min-height: 46px;
 }
+/* Stimmen im Lager: Sprechblase über der Schritt-Leiste (42-stimmen.js) */
+#barkQ {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  z-index: 60;
+  max-width: min(92vw, 420px);
+  padding: 7px 12px;
+  border: 1px solid #c9a24a;
+  border-radius: 12px;
+  background: #1c1714f2;
+  color: #f2e6cc;
+  font-size: 13px;
+  line-height: 1.35;
+  box-shadow: 0 4px 14px #0008;
+  transform: translate(-50%, 8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+}
+#barkQ.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+#barkQ b {
+  display: block;
+  color: #e8c46a;
+  font-size: 12px;
+}
+#barkQ small {
+  display: block;
+  margin-top: 2px;
+  color: #c8b890;
+}
+#barkQ::after {
+  content: '';
+  position: absolute;
+  left: 22px;
+  bottom: -7px;
+  border: 7px solid transparent;
+  border-bottom: 0;
+  border-top-color: #c9a24a;
+}
+@media (prefers-reduced-motion: reduce) {
+  #barkQ {
+    transition: none;
+  }
+}
+/* Schmiede: Gütebalken (42-forge-volk.js) */
+.fgq {
+  margin: 6px 0 4px;
+}
+.fgbar {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #1a1614;
+  box-shadow: inset 0 0 0 1px #0008;
+}
+.fgz {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--zc);
+  opacity: 0.22;
+}
+.fgghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(45deg, #fff3, #fff3 3px, #0000 3px, #0000 6px);
+}
+.fgfill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(#fff4, #0000 60%), var(--rc);
+  box-shadow: 0 0 8px var(--rc);
+  transition: width 0.3s;
+}
+.fgtick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #0009;
+}
+.fgtxt {
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #d8ccb0;
+}
+/* Schmiede: Werkstatt des Volkes */
+.fmount.fv {
+  border-top: 3px solid var(--fvc);
+}
+.fmbank .fmvolk {
+  gap: 6px;
+}
+.fmbank .fmvolk .ffp {
+  height: 22px;
+  width: auto;
+}
+body[data-bt='ench'] .tabsc {
+  height: 64px;
+}
 
 </style>
     <style>
@@ -33133,6 +33243,221 @@ function neuRules(ul) {
   ]);
 }
 
+/* Autobattler · Mehr Stimme für die feindlichen Generäle (Florens, 3.12., 21:56: „Die Reden der Generäle vielfältiger
+   gestalten.“). Ergänzt 33-foe-rede.js, ohne es zu ändern:
+   - FOEX: je Volk weitere Anreden, Prahlsätze (Truppen, Gegenstände), Rückblicke, Spott und ein Schlusswort (bye).
+     Prahlsätze und Rückblicke werden je Rede neu gewürfelt.
+   - Stimmen für die neutralen Heere (Banditen, Renegaten, Raubritter, Monster; 19-neutral.js).
+   - Die Rede bekommt höchstens einen Satz zur Lage dazu (FOESIT): über dein Volk, dein Heer (viele Reiter, Schützen,
+     Ungeheuer, wenige oder viele Regimenter, Artefakte), das Wetter oder die Landschaft – und oft ein Schlusswort.
+   - Hält in einer Runde ein neutrales Heer das Feld (33-neutral.js), spricht dessen Anführer.
+   Neuer Satz: in FOEX[Volk] (Listen) oder FOESIT (Liste von ai → Text oder ''). Lädt nach 33-foe-echo.js und 33-neutral.js. */
+const FOESQ = { sit: 0.75, bye: 0.6 };
+const FOEX = {
+  _: {
+    hi: ['Noch ein Heer, das glaubt, es könne siegen. Ich zähle sie nicht mehr.', 'Ich habe von euch gehört. Nichts davon hat mich beunruhigt.'],
+    unit: [(n, v) => `Meine ${n} ${v}, wie sie es immer tun.`, (n, v) => `Ihr werdet meine ${n} kennenlernen – sie ${v}.`],
+    it: [n => `Seht her: ${n}. Damit sind schon mehr Feldherren gefallen, als ihr Schlachten geschlagen habt.`],
+    won: ['Ich habe euch schon einmal laufen sehen. Ihr lauft schlecht.'],
+    lost: ['Ich habe euch einmal unterschätzt. Das passiert mir nicht zweimal.'],
+    taunt: ['Vorwärts!', 'Keiner entkommt!'],
+    bye: ['Wir sehen uns auf dem Feld.', 'Betet, wenn ihr einen Gott habt.', 'Geht. Bereitet euch vor. Es wird nicht reichen.']
+  },
+  ba: {
+    hi: ['Ich rieche euch seit drei Tagen. Ihr stinkt nach Angst und Stadt.', 'Meine Krieger haben gewettet, wie lange ihr steht. Keiner hat mehr als bis Mittag gesetzt.'],
+    unit: [(n, v) => `Meine ${n} ${v}. Danach trinken wir aus euren Schädeln.`, (n, v) => `Wenn meine ${n} kommen, zittert der Boden – sie ${v}.`],
+    it: [n => `Seht ihr ${n}? Noch warm vom Blut des letzten Mannes, der mir drohte.`],
+    won: ['Euer letzter Feldherr hat um Gnade gefleht. Hat ihm nichts genützt.'],
+    lost: ['Seit eurem Sieg trage ich keinen Bart mehr. Ich habe geschworen, ihn erst mit eurem Blut wachsen zu lassen.'],
+    taunt: ['Für die Ahnen!', 'Schädel für den Thron!'],
+    bye: ['Die Hörner rufen. Kommt, wenn ihr euch traut.', 'Esst gut heute Abend. Es ist euer letztes Mahl.']
+  },
+  de: {
+    hi: ['Ah. Frisches Fleisch für die Sklavenmärkte.', 'Ich habe Gift in eure Brunnen geben lassen. Scherz. Vielleicht.'],
+    unit: [(n, v) => `Meine ${n} ${v} – und flüstern dabei eure Namen.`, (n, v) => `Habt ihr je ${n} gesehen? Sie ${v}. Lautlos.`],
+    it: [n => `${n} – geschmiedet in der Dunkelheit, gekühlt in Tränen.`],
+    won: ['Eure Gefangenen vom letzten Mal dienen mir noch. Einige singen sogar.'],
+    lost: ['Euer letzter Sieg hat mich drei Offiziere gekostet. Ich habe sie selbst hingerichtet.'],
+    taunt: ['Ketten für alle!', 'Lasst einige leben.'],
+    bye: ['Schlaft gut. Solange ihr noch könnt.', 'Ich freue mich auf eure Schreie.']
+  },
+  zw: {
+    hi: ['Wir haben Tunnel unter euren Füßen gegraben. Vielleicht. Wer weiß.', 'Ein Zwerg vergisst nie. Und ich habe ein sehr langes Gedächtnis.'],
+    unit: [(n, v) => `Meine ${n} ${v}. Ohne Murren, ohne Rast.`, (n, v) => `Ihr kennt ${n}? Sie ${v} – mit Bart und Eisen.`],
+    it: [n => `${n} – sieben Runen, neun Winter Arbeit. Und ihr habt nur Holz.`],
+    won: ['Ihr seid letztes Mal gerannt. Zwerge rennen nicht. Wir gehen bestimmt.'],
+    lost: ['Unser letzter Groll steht im Buch – mit Tinte aus meinem eigenen Blut.'],
+    taunt: ['Khazuk!', 'Schilde hoch!'],
+    bye: ['Das Bier ist kalt gestellt. Für nach der Schlacht.', 'Wir halten. Wie immer.']
+  },
+  or: {
+    hi: ['Ich hab mich extra hübsch gemacht. Für euch. Mit Blut.', 'Boss sagt, ich darf heute alle hauen. Boss bin ich.'],
+    unit: [(n, v) => `Meine ${n} ${v}. Und schreien laut dabei!`, (n, v) => `Wartet nur, bis meine ${n} kommen – die ${v}!`],
+    it: [n => `${n}! Glänzt! Hab ich! Ihr nich!`],
+    won: ['Letztes Mal war so lustig, ich hab drei Tage gelacht.'],
+    lost: ['Ihr habt mich verhauen. Hab ich den Jungs nicht erzählt. Und ihr erzählt das auch keinem!'],
+    taunt: ['Mehr Blut!', 'Haut drauf!'],
+    bye: ['Bis gleich, Futter!', 'Lauft ruhig. Laufen macht Spaß. Fangen macht mehr Spaß.']
+  },
+  he: {
+    hi: ['Eure Fahnen sind schief, eure Reihen krumm. Wir werden das ordnen.', 'Die Sterne haben euren Fall vorhergesagt. Wir sind nur ihr Werkzeug.'],
+    unit: [(n, v) => `Unsere ${n} ${v}, wie es seit Zeitaltern geschrieben steht.`, (n, v) => `Seht unsere ${n} – sie ${v}, ohne einen Schritt Unordnung.`],
+    it: [n => `${n} trug schon ein Prinz, als eure Ahnen das Feuer entdeckten.`],
+    won: ['Unser letzter Sieg über euch wurde in Versen festgehalten. Kurzen Versen.'],
+    lost: ['Unsere Niederlage gegen euch war ein Missklang. Heute stimmen wir neu.'],
+    taunt: ['Für die Flamme Asurs!', 'Ordnung halten!'],
+    bye: ['Möge euer Ende würdevoller sein als euer Marsch.', 'Wir erwarten euch. Geduldig, wie immer.']
+  },
+  gr: {
+    hi: ['Jeder Baum, den ihr gefällt habt, hat einen Namen. Wir kennen sie alle.', 'Das Moos wächst schon auf euren Stiefeln. Ihr merkt es nur nicht.'],
+    unit: [(n, v) => `Unsere ${n} ${v}, langsam wie die Jahreszeiten und ebenso sicher.`, (n, v) => `Wenn unsere ${n} kommen – sie ${v}, und Ranken wachsen über die Gefallenen.`],
+    it: [n => `Was ich trage – ${n} – hat kein Schmied berührt. Es ist gewachsen.`],
+    won: ['Eure Gefallenen sind zu Erde geworden. Gute Erde.'],
+    lost: ['Ihr habt uns verbrannt. Aus Asche wächst der Wald dichter.'],
+    taunt: ['Zurück in die Erde!', 'Der Wald nimmt alles.'],
+    bye: ['Der Herbst kommt. Für euch.', 'Wir warten. Wie die Wurzeln.']
+  },
+  mb: {
+    hi: ['Hihi! Ein Heer! Ein großes Heer! Großes Futter!', 'Wir haben eure Spuren gerochen, ja. Und eure Vorräte. Und eure Angst.'],
+    unit: [(n, v) => `Unsere ${n} ${v}, ja, und dann fressen sie, fressen!`, (n, v) => `Kennt ihr ${n}? Nein? Sie ${v}! Viele, viele!`],
+    it: [n => `${n}, ja, gefunden im Schlamm. Riecht noch nach dem letzten Besitzer.`],
+    won: ['Ihr habt so lustig gequiekt beim letzten Mal!'],
+    lost: ['Ihr habt uns zertreten. Wir sind zurückgekrochen. Immer. Immer!'],
+    taunt: ['Beißt sie!', 'Keine Pause!'],
+    bye: ['Bis bald, ja, bis sehr bald!', 'Das Moor wartet auf euch.']
+  },
+  /* neutrale Heere */
+  nb: {
+    hi: ['Hübsche Wagen habt ihr da. Wär doch schade, wenn ihnen was passiert.', 'Das hier ist unser Wald. Wer durch will, zahlt – oder blutet.', 'Ihr seid weit weg von zu Hause, Herrschaften.'],
+    unit: [(n, v) => `Meine ${n} ${v} – und nehmen sich, was übrig bleibt.`],
+    it: [n => `${n}? Hab ich einem Kaufmann abgenommen. Er braucht's nicht mehr.`],
+    won: ['Ihr habt uns schon einmal eure Wagen geschenkt. Danke noch mal.'],
+    lost: ['Letztes Mal hattet ihr Glück. Diesmal sind wir mehr.'],
+    taunt: ['Holt euch die Wagen!', 'Keine Zeugen!'],
+    bye: ['Legt das Gold auf den Weg und wir vergessen euch.', 'Die Krähen warten schon.']
+  },
+  nr: {
+    hi: ['Wir haben einmal unter einem Banner gekämpft. Es hat uns verraten. Euch wird keins retten.', 'Kein Sold, kein Herr, keine Gnade. So ist das jetzt.'],
+    unit: [(n, v) => `Meine ${n} ${v} – gedrillt in zwanzig Feldzügen.`],
+    it: [n => `${n} – Lohn für zehn Jahre Dienst, den uns keiner gezahlt hat.`],
+    won: ['Wir haben euch schon einmal gezeigt, was Drill bedeutet.'],
+    lost: ['Ihr habt uns geschlagen. Wir haben gelernt. Soldaten lernen.'],
+    taunt: ['Haltet die Reihe!', 'Für keinen König!'],
+    bye: ['Zahlt, oder wir holen uns den Sold selbst.']
+  },
+  nk: {
+    hi: ['Ihr betretet das Land derer von meinem Haus. Das kostet Zoll.', 'Ein Ritter fordert Wegegeld. Ihr zahlt in Gold oder in Blut.', 'Mein Großvater hat diese Furt schon gehalten. Ich halte sie noch.'],
+    unit: [(n, v) => `Meine ${n} ${v} – in Eisen von Kopf bis Huf.`],
+    it: [n => `${n} – Erbstück meines Hauses. Es hat Grafen gefällt.`],
+    won: ['Euer Zoll vom letzten Mal war großzügig. Ich nehme heute mehr.'],
+    lost: ['Ihr habt meine Ehre beschmutzt. Das wird gesühnt.'],
+    taunt: ['Lanzen fällt!', 'Für Burg und Banner!'],
+    bye: ['Meine Herolde werden eure Niederlage verkünden.']
+  },
+  nm: {
+    hi: ['*Ein tiefes Grollen rollt aus dem Wald.*', '*Etwas Großes bricht durchs Unterholz. Die Pferde scheuen.*', '*Geheul, erst eines, dann viele.*'],
+    unit: [(n, v) => `*Zwischen den Bäumen bewegen sich ${n}. Sie ${v}.*`],
+    it: [n => `*Zwischen den Knochen vor der Höhle glänzt etwas: ${n}.*`],
+    won: ['*Die Spuren vom letzten Mal sind noch frisch. Sie erinnern sich an euren Geruch.*'],
+    lost: ['*Eine Narbe im Fell, von eurer letzten Begegnung. Es hat nicht vergessen.*'],
+    taunt: ['*Gebrüll!*', '*Knurren von allen Seiten.*'],
+    bye: ['*Stille. Dann bricht ein Ast.*']
+  }
+};
+/* Sätze über dein Volk (wer spricht, ist egal – es geht um dich) */
+const FOEVS = {
+  ba: ['Barbaren. Viel Gebrüll, wenig Verstand.', 'Ich habe gehört, ihr Wilden zählt nur bis zehn. Mein Heer ist größer.'],
+  de: ['Dunkelelfen. Ich halte meinen Rücken frei, wenn ihr in der Nähe seid.', 'Eure Grausamkeit ist berühmt. Meine Geduld nicht.'],
+  zw: ['Zwerge! Ich dachte, ihr wärt größer.', 'Habt ihr eure Berge verlassen, um hier im Schlamm zu sterben?'],
+  or: ['Grünhäute. Ich habe genug von euch erschlagen, um ein Fass Hauer zu füllen.', 'Orks, die Ritter spielen. Wie niedlich.'],
+  he: ['Elfen. Schön anzusehen, schnell zu zerbrechen.', 'Ihr seid alt, Hochelfen. Und das Alter fällt.'],
+  gr: ['Ein wandelnder Wald. Ich habe genug Äxte mitgebracht.', 'Holz brennt. Auch Holz, das sich bewegt.'],
+  mb: ['Ratten. Viele Ratten. Ich habe Katzen mitgebracht.', 'Ihr riecht nach Moor und Seuche. Bleibt auf Abstand.']
+};
+/* Wetter und Landschaft */
+const FOEWX = {
+  regen: ['Der Regen macht eure Sehnen weich. Gut für uns.', 'Bei diesem Regen sieht keiner, wer zuerst flieht.'],
+  nebel: ['Im Nebel seht ihr meine Leute erst, wenn es zu spät ist.', 'Nebel. Mein Lieblingswetter.'],
+  sturm: ['Hört ihr den Sturm? Er heult für euch.', 'Bei diesem Wind fliegen eure Pfeile überall hin, nur nicht zu uns.'],
+  frost: ['Das Eis trägt uns. Euch auch – bis es bricht.', 'Kalte Finger halten schlecht ein Schwert.']
+};
+const FOEBIO = {
+  winter: 'Der Schnee wird rot sein, bevor die Sonne untergeht.',
+  asche: 'In diesem Aschenland wächst nichts. Auch eure Hoffnung nicht.',
+  wueste: 'Die Sonne wird euch ausdörren, bevor wir es tun.',
+  heide: 'Das Moor hier hat schon ganze Heere verschluckt.',
+  steppe: 'Auf offener Steppe gibt es kein Versteck.',
+  herbst: 'Die Blätter fallen. Ihr auch.',
+  bluete: 'Ein schöner Ort zum Sterben, findet ihr nicht?'
+};
+/* Lage: ein Satz über dich, dein Heer, das Wetter oder das Land */
+const myRegs = () => (S.units || []).filter(u => U[u.t] && !isK(u));
+const FOESIT = [
+  () => (FOEVS[S.fac] ? foePick(FOEVS[S.fac]) : ''),
+  () => (myRegs().filter(u => U[u.t].cls === 'cav').length >= 3 ? 'Viele Pferde habt ihr. Meine Speerträger freuen sich schon.' : ''),
+  () => (myRegs().filter(u => (U[u.t].rng || 0) > 0).length >= 3 ? 'Ihr versteckt euch hinter Bogenschützen? Feiglinge schießen aus der Ferne.' : ''),
+  () => (myRegs().filter(u => ['monster', 'beast'].includes(U[u.t].cls) || roleKey(u.t) === 'monster').length >= 2 ? 'Ihr bringt Ungeheuer mit? Wir haben Jagdspeere.' : ''),
+  () => (myRegs().length <= 3 && S.round > 2 ? 'Ist das alles? Ich hatte ein Heer erwartet, keinen Spähtrupp.' : ''),
+  () => (myRegs().length >= 9 ? 'So viele Banner. Umso mehr Beute.' : ''),
+  () => (typeof allCh === 'function' && allCh().some(ch => (ch.mk || []).length >= 2) ? 'Eure Offiziere haben Narben. Gut. Ich mag Gegner, die wissen, wie Schmerz sich anfühlt.' : ''),
+  () => ((S.units || []).some(u => eqList(u).some(([, r]) => RELI[r] && RELI[r].leg)) ? 'Ihr tragt ein Artefakt. Es wird mir gut stehen.' : ''),
+  () => (S.wx && FOEWX[S.wx] ? foePick(FOEWX[S.wx]) : ''),
+  () => (S.map && FOEBIO[bioOf(S.map.i)] ? FOEBIO[bioOf(S.map.i)] : ''),
+  () => (S.round >= 12 ? 'Euer Feldzug war lang. Lang genug.' : S.round <= 2 ? 'Euer Feldzug hat kaum begonnen. Er endet früh.' : '')
+];
+/* Stimmen zusammenführen: Listen verlängern, Prahlen und Rückblicke je Rede würfeln */
+{
+  for (const f in FOEX) {
+    /* neutrale Heere haben nur ihre eigenen Sätze (Monster sprechen nicht wie Generäle) */
+    const X = FOEX[f],
+      neu = typeof NEUF !== 'undefined' && !!NEUF[f],
+      V = (FOEV[f] = FOEV[f] || {}),
+      own = k => (neu || !V[k] ? [] : [V[k]]);
+    V.hi = [...(neu ? [] : V.hi || []), ...X.hi];
+    V.taunt = [...(neu ? [] : V.taunt || []), ...X.taunt];
+    V.bye = X.bye || FOEX._.bye;
+    const U0 = [...own('unit'), ...X.unit],
+      I0 = [...own('it'), ...X.it],
+      W0 = [...(typeof V.won === 'string' ? own('won') : []), ...X.won],
+      L0 = [...(typeof V.lost === 'string' ? own('lost') : []), ...X.lost];
+    V.unit = (n, v) => foePick(U0)(n, v);
+    V.it = n => foePick(I0)(n);
+    Object.defineProperty(V, 'won', { get: () => foePick(W0), configurable: true });
+    Object.defineProperty(V, 'lost', { get: () => foePick(L0), configurable: true });
+  }
+  /* Namen der Anführer neutraler Heere (19-neutral.js: V.nem) */
+  if (typeof NEUF !== 'undefined') for (const f in NEUF) if (!NEMN[f] && VOLK[f] && VOLK[f].nem) NEMN[f] = VOLK[f].nem;
+  const sp0 = foeSpeech;
+  foeSpeech = function (ai) {
+    const R = sp0(ai),
+      V = foeVoice(ai.fac);
+    if (!R || !R.P) return R;
+    /* ein Satz zur Lage vor der Zahl der Regimenter, dazu oft ein Schlusswort */
+    if (ai.fac !== 'nm' && Math.random() < FOESQ.sit) {
+      const L = FOESIT.map(f => {
+        try {
+          return f(ai) || '';
+        } catch (e) {
+          return '';
+        }
+      }).filter(Boolean);
+      if (L.length) R.P.splice(Math.max(1, R.P.length - 1), 0, foePick(L));
+    }
+    if (V.bye && Math.random() < FOESQ.bye) R.P.push(foePick(V.bye));
+    /* Monster zählen nicht */
+    if (ai.fac === 'nm') R.P = R.P.map(t => (/^\d+ Regiment/.test(t) ? `*${t.split(' ')[0]} Schatten bewegen sich zwischen den Bäumen.*` : t));
+    return R;
+  };
+}
+/* neutrales Heer als Gegner dieser Runde (33-neutral.js tauscht nach der Rede): Rede neu */
+hookOn('round', () => {
+  if (!S || S.mp || !S.fac || !S.opp || !S.opp.neu) return;
+  /* Anführer neutraler Heere: Name ohne Beinamen (VOLK[f].nem) */
+  const N = VOLK[S.opp.fac] && VOLK[S.opp.fac].nem;
+  if (N && !N.includes(S.opp.gn)) S.opp.gn = foePick(N);
+  if (typeof foeRound === 'function') foeRound();
+});
+
 /* Autobattler · Mehrspieler-Kern: Spiellogik, die der Server mit derselben Engine ausführt.
    Alles hier braucht kein DOM. Der Server setzt vor jedem Aufruf S auf einen kleinen Zustand
    { round, uid, map } und liest uid danach zurück, damit Einheiten-Nummern eindeutig bleiben. */
@@ -48627,6 +48952,397 @@ function lgRules(ul) {
 }
 /* erst ab hier gibt es LGST – die Regeln, die 43-rules.js schon beim Laden baut, kommen beim nächsten Neuzeichnen */
 var lgReady = true;
+
+/* Autobattler · Schmiede: Gütebalken und Werkstatt je Volk (Florens, 3.12., 21:56: „Gütebalken beim Erschaffen von
+   Gegenständen. Noch mehr Grafik in der Schmiede/Alchemie. Volksspezifisch.“)
+   GÜTEBALKEN (unter der Fassung, sobald ein Werkstoff eingesetzt ist): die Gesamtgüte der Element-Steine (fgG,
+   17-forge.js) als Balken über die Seltenheitsstufen (Gewöhnlich … Legendär, Grenzen 6/10/15/20); dazu blass, wie weit
+   es mit den besten freien Element-Steinen aus dem Lager noch gehen könnte, und die Artefakt-Chance (FORGE.art).
+   WERKSTATT JE VOLK: auf der Werkbank der Fassung stehen zwei Stücke des eigenen Volkes (FFPV, Pixel wie 42-forge-fx.js),
+   die Fassung trägt oben einen Streifen in der Farbe des Volkes, und der Bildstreifen „Schmiede“ (TABSC.ench) bekommt
+   Dinge des Volkes dazu (Runen, Schädel, Kristalle, Wurzeln, Bottich …) und wird höher.
+   Hüllen um forgeHint, forgeDeco, forgeMountHTML und TABSC.ench.draw. Neues Volk: Eintrag in FFPV, FVC und FVSCN. */
+
+/* ── Gütebalken ── */
+const FGQ = { max: 25, cut: [6, 10, 15, 20] };
+/* Beitrag eines Element-Steins zur Gesamtgüte (wie fgG) */
+const fgPart = st => Math.min(FORGE.qmax, isRareEl(RES[st.k].el) ? 2 * stQ(st) : stQ(st));
+function fgBarHTML(sel) {
+  const w = sel.find(isForm);
+  if (!w || FORGE.form[w.k].sl === undefined) return '';
+  const els = sel.filter(isElSt),
+    G = els.reduce((s, st) => s + fgPart(st), 0),
+    free = Math.max(0, forgeSlots(w) - els.length),
+    used = new Set(S.alc || []),
+    more = (S.stash || [])
+      .map((st, i) => [st, i])
+      .filter(([st, i]) => st && isElSt(st) && !used.has(i))
+      .map(([st]) => fgPart(st))
+      .sort((a, b) => b - a)
+      .slice(0, free)
+      .reduce((a, b) => a + b, 0),
+    Gp = G + more,
+    M = Math.max(FGQ.max, Gp),
+    pc = v => `${((100 * Math.min(v, M)) / M).toFixed(1)}%`,
+    R = rarOf(fgRarQ(G)),
+    art = G >= FORGE.art.g0 ? Math.min(100, Math.round((G - FORGE.art.g0 + 1) * FORGE.art.p * 100)) : 0,
+    zones = [0, ...FGQ.cut, M].slice(0, -1).map((a, i, A) => {
+      const b = i + 1 < A.length ? A[i + 1] : M;
+      return `<i class="fgz" style="left:${pc(a)};width:calc(${pc(b)} - ${pc(a)});--zc:${RAR[i].c}"></i>`;
+    });
+  return `<div class="fgq" title="Gesamtgüte der Element-Steine">
+    <div class="fgbar">${zones.join('')}${more ? `<i class="fgghost" style="width:${pc(Gp)}"></i>` : ''}<i class="fgfill" style="width:${pc(G)};--rc:${R.c}"></i>${FGQ.cut.map(c => `<i class="fgtick" style="left:${pc(c)}"></i>`).join('')}</div>
+    <div class="fgtxt"><b style="color:${R.c}">Güte ${G} · ${R.n}</b>${art ? ` · Artefakt ${art} %` : G ? ` · Artefakt ab Güte ${FORGE.art.g0}` : ''}${more ? ` · mit den besten Steinen im Lager bis ${Gp} (${rarOf(fgRarQ(Gp)).n})` : ''}</div>
+  </div>`;
+}
+{
+  const h0 = forgeHint;
+  forgeHint = function (sel) {
+    return h0(sel) + (sel && sel.length ? fgBarHTML(sel) : '');
+  };
+}
+
+/* ── Werkstatt je Volk ── */
+/* Farbe des Volkes (Streifen über der Fassung) */
+const FVC = { ba: '#9c2f2c', de: '#6a4a9a', zw: '#c9a24a', or: '#5a8a2a', he: '#5fb8ff', gr: '#4f9a5c', mb: '#8ab03a' };
+/* Pixel-Stücke: [x, y, b, h, Farbe, Klasse?] – Klasse fl a/b flackert, bu a/b/c steigt (Animationen aus 42-forge-fx.js) */
+const FFPV = {
+  ba: {
+    schaedel: [
+      [0, 0, 2, 1, '#c8b890'], [0, 1, 1, 3, '#c8b890'], [12, 0, 2, 1, '#c8b890'], [13, 1, 1, 3, '#c8b890'], [3, 2, 8, 6, '#e8e0c8'], [2, 4, 1, 3, '#e8e0c8'],
+      [11, 4, 1, 3, '#e8e0c8'], [4, 4, 2, 2, '#1a1614'], [8, 4, 2, 2, '#1a1614'], [6, 6, 2, 1, '#1a1614'], [4, 8, 6, 2, '#d8d0b8'], [5, 9, 1, 1, '#1a1614'], [8, 9, 1, 1, '#1a1614']
+    ],
+    fell: [
+      [1, 3, 14, 6, '#7a5634'], [0, 5, 16, 3, '#6a4a2a'], [2, 2, 3, 1, '#8a6a44'], [9, 2, 4, 1, '#8a6a44'], [3, 9, 2, 2, '#5a3d22'],
+      [8, 9, 2, 2, '#5a3d22'], [12, 9, 2, 1, '#5a3d22'], [4, 4, 1, 1, '#a88a5a'], [10, 5, 1, 1, '#a88a5a']
+    ]
+  },
+  de: {
+    kristall: [
+      [6, 0, 2, 9, '#b07cff'], [6, 0, 1, 7, '#e0c8ff'], [3, 3, 2, 6, '#8a5ad8'], [10, 2, 2, 7, '#8a5ad8'], [10, 2, 1, 4, '#c8a8ff'],
+      [1, 6, 2, 3, '#6a3ab0'], [2, 9, 11, 2, '#2a2040'], [7, 0, 1, 1, '#fff', 'fl a'], [11, 3, 1, 1, '#fff', 'fl b']
+    ],
+    kette: [
+      [0, 1, 3, 2, '#8a8a9a'], [2, 2, 1, 1, '#2a2a34'], [3, 3, 3, 2, '#9a9aaa'], [6, 5, 3, 2, '#8a8a9a'], [8, 6, 1, 1, '#2a2a34'],
+      [9, 7, 3, 2, '#9a9aaa'], [12, 9, 3, 2, '#8a8a9a'], [13, 11, 1, 2, '#6a2a3a'], [12, 13, 3, 1, '#6a2a3a']
+    ]
+  },
+  zw: {
+    rune: [
+      [2, 1, 10, 10, '#6a6460'], [2, 1, 10, 1, '#8a847e'], [1, 11, 12, 2, '#4b4643'], [6, 3, 2, 6, '#ffd27a', 'fl a'], [4, 4, 6, 1, '#ffd27a', 'fl a'],
+      [4, 7, 2, 1, '#ffd27a', 'fl b'], [8, 7, 2, 1, '#ffd27a', 'fl b']
+    ],
+    krug: [
+      [2, 2, 8, 9, '#8a5a2e'], [2, 2, 8, 1, '#a8743e'], [2, 5, 8, 1, '#6a6e75'], [2, 9, 8, 1, '#6a6e75'], [10, 4, 2, 1, '#8a5a2e'], [11, 5, 1, 3, '#8a5a2e'],
+      [10, 8, 2, 1, '#8a5a2e'], [2, 0, 8, 2, '#f4f0e0'], [3, 0, 2, 1, '#fff', 'bu a'], [7, 0, 2, 1, '#fff', 'bu b']
+    ]
+  },
+  or: {
+    keule: [
+      [6, 5, 2, 8, '#6b4a2a'], [4, 0, 6, 6, '#7a5634'], [3, 1, 1, 4, '#7a5634'], [10, 1, 1, 4, '#7a5634'], [2, 2, 1, 1, '#c9cdd2'], [11, 2, 1, 1, '#c9cdd2'],
+      [6, 0, 1, 1, '#c9cdd2'], [5, 3, 1, 1, '#c9cdd2'], [8, 4, 1, 1, '#c9cdd2'], [5, 6, 4, 1, '#3a2a1a']
+    ],
+    zaehne: [
+      [0, 1, 16, 1, '#5a3d22'], [1, 2, 2, 3, '#f0e8d0'], [4, 2, 2, 4, '#f0e8d0'], [7, 2, 2, 5, '#f8f0dc'], [10, 2, 2, 4, '#f0e8d0'], [13, 2, 2, 3, '#f0e8d0'],
+      [7, 6, 2, 1, '#9a2a22']
+    ]
+  },
+  he: {
+    phiole: [
+      [5, 0, 3, 2, '#c8d4d8'], [5, 2, 3, 2, '#9ab8c8'], [3, 4, 7, 6, '#5fb8ff'], [2, 5, 9, 4, '#5fb8ff'], [3, 4, 2, 2, '#d8f0ff'], [4, 10, 5, 1, '#3d8bc0'],
+      [6, 5, 1, 1, '#fff', 'bu a'], [8, 7, 1, 1, '#fff', 'bu b'], [5, 7, 1, 1, '#e4f6ff', 'bu c']
+    ],
+    astrolab: [
+      [3, 0, 8, 1, '#d9a441'], [1, 1, 2, 2, '#d9a441'], [11, 1, 2, 2, '#d9a441'], [0, 3, 1, 6, '#d9a441'], [13, 3, 1, 6, '#d9a441'], [1, 9, 2, 2, '#d9a441'],
+      [11, 9, 2, 2, '#d9a441'], [3, 11, 8, 1, '#d9a441'], [6, 2, 1, 9, '#b8862a'], [2, 6, 10, 1, '#b8862a'], [6, 6, 1, 1, '#fff3c4', 'fl a']
+    ]
+  },
+  gr: {
+    pilz: [
+      [1, 4, 6, 2, '#b84a3a'], [2, 3, 4, 1, '#c85a4a'], [3, 6, 2, 4, '#e8e0c8'], [8, 2, 7, 3, '#5fd0a0'], [9, 1, 5, 1, '#8fe8c0'], [10, 5, 3, 5, '#d8e8d0'],
+      [2, 4, 1, 1, '#f4f0e0'], [5, 4, 1, 1, '#f4f0e0'], [11, 2, 1, 1, '#fff', 'fl a'], [0, 10, 16, 1, '#3a2a1a']
+    ],
+    wurzel: [
+      [6, 0, 3, 4, '#5a3d22'], [4, 3, 2, 3, '#5a3d22'], [9, 3, 2, 4, '#5a3d22'], [2, 6, 2, 3, '#4a3020'], [11, 7, 2, 3, '#4a3020'], [7, 4, 1, 3, '#7ad88a', 'fl a'],
+      [3, 8, 1, 2, '#7ad88a', 'fl b'], [12, 9, 1, 2, '#7ad88a', 'fl a']
+    ]
+  },
+  mb: {
+    bottich: [
+      [1, 3, 14, 1, '#5a5048'], [2, 4, 12, 6, '#3a3430'], [3, 10, 10, 1, '#3a3430'], [3, 3, 10, 1, '#8ab03a'], [5, 3, 2, 1, '#c8e870'],
+      [5, 1, 1, 1, '#c8e870', 'bu a'], [9, 0, 1, 1, '#c8e870', 'bu b'], [7, 2, 1, 1, '#e8ff9a', 'bu c'], [2, 11, 1, 2, '#3a3430'], [12, 11, 1, 2, '#3a3430']
+    ],
+    knochen: [
+      [1, 2, 2, 2, '#e8e0c8'], [3, 3, 9, 1, '#e8e0c8'], [12, 2, 2, 2, '#e8e0c8'], [2, 7, 2, 2, '#d8d0b8'], [4, 8, 7, 1, '#d8d0b8'], [11, 7, 2, 2, '#d8d0b8'],
+      [6, 10, 3, 2, '#c8c0a8'], [7, 11, 1, 1, '#3a3430']
+    ]
+  }
+};
+const fvFac = () => (typeof S !== 'undefined' && S && FFPV[S.fac] ? S.fac : '');
+const fvP = (f, k) => {
+  const p = FFPV[f][k],
+    w = Math.max(...p.map(r => r[0] + r[2])),
+    h = Math.max(...p.map(r => r[1] + r[3]));
+  return ffxSvg(w, h, p, `ffp-${k} fvp`);
+};
+if (typeof forgeDeco === 'function') {
+  const d0 = forgeDeco;
+  forgeDeco = function (sel) {
+    const h = d0(sel),
+      f = fvFac();
+    if (!f) return h;
+    const [a, b] = Object.keys(FFPV[f]);
+    /* zwei Stücke des Volkes mitten auf die Werkbank */
+    return h.replace(/<div class="fmbank"><span>([\s\S]*?)<\/span><span>/, (m, x) => `<div class="fmbank"><span>${x}</span><span class="fmvolk">${fvP(f, a)}${fvP(f, b)}</span><span>`);
+  };
+}
+if (typeof forgeMountHTML === 'function') {
+  const m0 = forgeMountHTML;
+  forgeMountHTML = function (idx, sel) {
+    const h = m0(idx, sel),
+      f = fvFac();
+    return f ? h.replace('class="fmount ', `style="--fvc:${FVC[f]}" class="fmount fv fv-${f} `) : h;
+  };
+}
+
+/* ── Bildstreifen „Schmiede“: Dinge des Volkes ── */
+const FVSCN = {
+  /* Schädel mit Hörnern an der Wand, Fellteppich */
+  ba(g, W, H, t) {
+    const gy = H - 4,
+      x = Math.round(W * 0.5);
+    for (const [dx, dy] of [[0, 3], [9, 6]]) {
+      tpx(g, x + dx, dy, 5, 4, '#e8e0c8');
+      tpx(g, x + dx + 1, dy + 1, 1, 1, '#1a1614');
+      tpx(g, x + dx + 3, dy + 1, 1, 1, '#1a1614');
+      tpx(g, x + dx - 1, dy - 1, 1, 2, '#c8b890');
+      tpx(g, x + dx + 5, dy - 1, 1, 2, '#c8b890');
+    }
+    tpx(g, x - 4, gy - 1, 22, 2, '#7a5634');
+    tpx(g, x - 3, gy - 1, 3, 1, '#8a6a44');
+  },
+  /* violetter Kristall, der pulsiert, Ketten an der Wand */
+  de(g, W, H, t) {
+    const gy = H - 4,
+      x = Math.round(W * 0.54),
+      p = 0.5 + 0.5 * Math.sin(t * 2.2);
+    bglow(g, x + 2, gy - 6, 14, 0.4 + 0.4 * p);
+    tpx(g, x, gy - 9, 2, 9, '#8a5ad8');
+    tpx(g, x + 3, gy - 12, 2, 12, '#b07cff');
+    tpx(g, x + 6, gy - 7, 2, 7, '#8a5ad8');
+    tpx(g, x + 3, gy - 12, 1, 6, '#e0c8ff');
+    for (let i = 0; i < 5; i++) tpx(g, x - 6 + i * 2, 2 + i, 2, 1, i % 2 ? '#8a8a9a' : '#6a6a7a');
+  },
+  /* glühende Runen an der Wand, Bierfass */
+  zw(g, W, H, t) {
+    const gy = H - 4,
+      x = Math.round(W * 0.5),
+      a = 0.5 + 0.5 * Math.sin(t * 1.7);
+    g.globalAlpha = 0.5 + 0.5 * a;
+    for (let i = 0; i < 3; i++) {
+      const rx = x + i * 6;
+      tpx(g, rx + 1, 3, 1, 5, '#ffd27a');
+      tpx(g, rx, 4 + (i % 2) * 2, 3, 1, '#ffd27a');
+    }
+    g.globalAlpha = 1;
+    tpx(g, x + 4, gy - 7, 7, 7, '#7a5632');
+    tpx(g, x + 4, gy - 5, 7, 1, '#4b4643');
+    tpx(g, x + 4, gy - 2, 7, 1, '#4b4643');
+    tpx(g, x + 6, gy - 4, 2, 1, '#2a1a10');
+  },
+  /* Totem mit Schädel, Zähne an der Schnur */
+  or(g, W, H, t) {
+    const gy = H - 4,
+      x = Math.round(W * 0.52);
+    tpx(g, x + 3, gy - 16, 2, 16, '#5a3d22');
+    tpx(g, x + 1, gy - 19, 6, 4, '#e8e0c8');
+    tpx(g, x + 2, gy - 18, 1, 1, '#1a1614');
+    tpx(g, x + 5, gy - 18, 1, 1, '#1a1614');
+    tpx(g, x + 2, gy - 16, 4, 1, '#f0e8d0');
+    for (let i = 0; i < 6; i++) tpx(g, x + 10 + i * 2, 3 + (i % 2), 1, 2, '#f0e8d0');
+    tpx(g, x + 9, 2, 13, 1, '#5a3d22');
+  },
+  /* Sternlaterne mit blauem Licht, Sternenkarte */
+  he(g, W, H, t) {
+    const x = Math.round(W * 0.54),
+      p = 0.6 + 0.4 * Math.sin(t * 1.4);
+    tpx(g, x + 2, 0, 1, 4, '#8a8a94');
+    bglow(g, x + 2, 7, 12, 0.35 * p);
+    tpx(g, x, 4, 5, 5, '#d9a441');
+    tpx(g, x + 1, 5, 3, 3, '#bfe6ff');
+    tpx(g, x + 8, 2, 12, 8, '#1c2a44');
+    for (let i = 0; i < 6; i++) tpx(g, x + 9 + bhash(i, 3) * 10, 3 + bhash(i, 5) * 6, 1, 1, '#fff3c4');
+    tpx(g, x + 8, 2, 12, 1, '#d9a441');
+  },
+  /* Wurzeln von der Decke, leuchtende Pilze */
+  gr(g, W, H, t) {
+    const gy = H - 4,
+      x = Math.round(W * 0.5);
+    for (let i = 0; i < 4; i++) {
+      const rx = x + i * 5;
+      tpx(g, rx, 0, 2, 4 + (i % 2) * 3, '#5a3d22');
+      tpx(g, rx + 1, 4 + (i % 2) * 3, 1, 2, '#4a3020');
+    }
+    const p = 0.5 + 0.5 * Math.sin(t * 2);
+    bglow(g, x + 8, gy - 3, 10, 0.3 + 0.3 * p);
+    for (let i = 0; i < 3; i++) {
+      tpx(g, x + 4 + i * 4, gy - 3, 1, 3, '#d8e8d0');
+      tpx(g, x + 3 + i * 4, gy - 5, 3, 2, '#5fd0a0');
+    }
+  },
+  /* grüner Bottich, der blubbert, Knochenhaufen */
+  mb(g, W, H, t) {
+    const gy = H - 4,
+      x = Math.round(W * 0.5);
+    tpx(g, x, gy - 8, 12, 8, '#3a3430');
+    tpx(g, x + 1, gy - 8, 10, 2, '#8ab03a');
+    bglow(g, x + 6, gy - 8, 10, 0.35);
+    for (let i = 0; i < 3; i++) {
+      const b = (t * 0.8 + i * 0.33) % 1;
+      g.globalAlpha = 1 - b;
+      tpx(g, x + 3 + i * 3, gy - 9 - b * 8, 1, 1, '#c8e870');
+    }
+    g.globalAlpha = 1;
+    tpx(g, x + 14, gy - 2, 6, 1, '#e8e0c8');
+    tpx(g, x + 15, gy - 3, 4, 1, '#d8d0b8');
+  }
+};
+if (typeof TABSC !== 'undefined' && TABSC.ench) {
+  const draw0 = TABSC.ench.draw;
+  TABSC.ench.draw = function (g, W, H, t) {
+    draw0.call(this, g, W, H, t);
+    const f = typeof S !== 'undefined' && S && S.fac;
+    if (FVSCN[f]) FVSCN[f](g, W, H, t);
+  };
+}
+
+/* Autobattler · Stimmen im Lager (Florens, 3.12., 21:56: „Kommentare der Truppen oder ihrer Anführer beim Aufstellen und
+   beim Ausrüsten von Gegenständen oder wenn Charaktere zugewiesen werden.“)
+   Eine kleine Sprechblase (#barkQ) über der Schritt-Leiste, nach ~3 s weg:
+     · Aufstellen: ein Regiment, das neu aufs Feld kommt, sagt etwas nach seiner Rolle (manchmal den Ruf seines Volkes).
+     · Ausrüsten: wer einen Gegenstand bekommt, sagt etwas zum Platz (Waffe, Rüstung, Banner, Talisman …) und zur Güte.
+     · Charakter zuweisen: der Anführer spricht (General, Held, Magier, Offizier), das Regiment antwortet.
+   Hüllen um dpPut (42-deploy.js), equipSlot und attach (31-actions.js) – sie ändern nichts am Ablauf.
+   Höchstens eine Blase je BARKQ.gap ms; beim Aufstellen nur mit BARKQ.place Wahrscheinlichkeit. Nicht im Tutorial-Test.
+   Neue Sätze: BARK.role[Rolle], BARK.volk[Volk], BARK.slot[Platz], BARK.lead[Art]. */
+const BARKQ = { ms: 3200, gap: 900, place: 0.7, volk: 0.3 };
+const BARK = {
+  role: {
+    linie: ['Wir halten hier.', 'Reihen schließen!', 'Hier kommt keiner durch.', 'Schulter an Schulter.'],
+    schwer: ['Endlich ganz vorn.', 'Zeigt uns den Feind.', 'Lasst uns zuerst ran.'],
+    speere: ['Speere nach vorn!', 'Lasst die Reiter nur kommen.', 'Spitzen gesenkt.'],
+    karree: ['Karree bilden!', 'Wir stehen wie eine Mauer.'],
+    schuetzen: ['Gute Sicht von hier.', 'Pfeile bereit.', 'Von hier treffen wir alles.', 'Wind von links – höher halten.'],
+    plaenkler: ['Wir schwärmen aus.', 'Schnell rein, schnell raus.', 'Die sehen uns erst, wenn es zu spät ist.'],
+    leicht: ['Wir reiten um sie herum.', 'Die Flanke gehört uns.', 'Pferde sind frisch.'],
+    reiter: ['Lanzen bereit!', 'Gebt uns Anlauf!', 'Die Pferde scharren schon.'],
+    flieger: ['Wir sehen sie von oben.', 'Bereit zum Sturzflug.'],
+    artillerie: ['Rohr ausrichten!', 'Gebt uns Zeit zum Laden.', 'Pulver trocken halten!'],
+    monster: ['*schnaubt*', '*ein tiefes Grollen*', '*scharrt mit den Klauen*'],
+    horde: ['Wir sind viele!', 'Mehr von uns als von denen!'],
+    magier: ['Die Winde der Magie wehen stark heute.', 'Ich spüre den Sturm kommen.'],
+    _: ['Bereit.', 'Wir stehen.', 'Auf Befehl.']
+  },
+  volk: {
+    ba: ['Für die Ahnen!', 'Heute fließt Blut!', 'Wer zuletzt steht, trinkt zuerst!'],
+    de: ['Schweigend, wie Schatten.', 'Sie werden uns nicht kommen hören.'],
+    zw: ['Bart und Amboss!', 'Ein Zwerg weicht nicht.', 'Das kommt ins Buch – so oder so.'],
+    or: ['WAAAGH!', 'Endlich hauen!', 'Wer zuerst kommt, haut zuerst!'],
+    he: ['In vollkommener Ordnung.', 'Für Ehre und Licht.'],
+    gr: ['*Holz knarrt*', 'Wurzeln fassen.', 'Der Hain ist hier.'],
+    mb: ['Ja, ja, hier, hier!', 'Viele sind wir, viele!', 'Fressen später, ja?']
+  },
+  slot: {
+    w: ['Eine gute Klinge!', 'Damit schlagen wir doppelt so hart.', 'Endlich anständige Waffen.'],
+    r: ['Endlich Schutz!', 'Das hält was aus.', 'Jetzt soll mal einer durchkommen.'],
+    b: ['Unter diesem Banner weichen wir nicht!', 'Hoch die Fahne!', 'Seht, wie es weht!'],
+    t: ['Ich spüre seine Kraft.', 'Ein guter Glücksbringer.'],
+    a: ['Davon werden Lieder singen.', 'Ich spüre, wie es zu mir spricht.'],
+    c: ['Hoffentlich schmeckt es nicht so, wie es riecht.', 'Für den Notfall.']
+  },
+  q: { lo: ['Na ja. Besser als nichts.', 'Etwas rostig, aber gut.'], hi: ['Das ist … meisterhaft.', 'So etwas habe ich noch nie gehalten.'] },
+  lead: {
+    gen: ['Folgt mir! Ich führe euch selbst.', 'Mit mir an der Spitze weicht keiner.', 'Heute schreiben wir Geschichte.'],
+    hero: ['Mit mir an eurer Seite fällt keiner.', 'Zeigt mir, was ihr könnt – ich zeige es euch zuerst.'],
+    mage: ['Ich halte euch die Magie vom Leib.', 'Bleibt in meiner Nähe. Es wird hell werden.'],
+    off: ['Reihen ordnen! Ich bin jetzt euer Hauptmann.', 'Auf mein Zeichen.', 'Haltet die Linie, dann halte ich euch.']
+  },
+  reply: [n => `Für ${n}!`, n => `Wir folgen ${n}!`, () => 'Jawohl!', () => 'Zu Befehl!']
+};
+const BK = { t: 0, tm: 0 },
+  bkPick = L => (L && L.length ? L[rnd(L.length)] : ''),
+  bkOn = () => typeof document !== 'undefined' && !!document.body && typeof S !== 'undefined' && S && !S.mp;
+/* Sprechblase zeigen: wer (fett), was; side 0 eigenes Heer */
+function bark(who, txt, sub) {
+  if (!bkOn() || !txt) return false;
+  const now = Date.now();
+  if (now - BK.t < BARKQ.gap) return false;
+  BK.t = now;
+  let Q = document.getElementById('barkQ');
+  if (!Q) {
+    Q = document.createElement('div');
+    Q.id = 'barkQ';
+    Q.setAttribute('role', 'status');
+    Q.setAttribute('aria-live', 'polite');
+    document.body.appendChild(Q);
+  }
+  Q.innerHTML = `<b>${who}</b><span>„${txt}“</span>${sub ? `<small>${sub}</small>` : ''}`;
+  Q.classList.remove('on');
+  void Q.offsetWidth;
+  Q.classList.add('on');
+  clearTimeout(BK.tm);
+  BK.tm = setTimeout(() => Q.classList.remove('on'), BARKQ.ms);
+  return true;
+}
+/* was ein Regiment beim Aufstellen sagt */
+const bkPlace = u => {
+  const f = U[u.t].fac,
+    V = BARK.volk[f];
+  return V && Math.random() < BARKQ.volk ? bkPick(V) : bkPick(BARK.role[roleKey(u.t)] || BARK.role._);
+};
+/* was der Träger zu einem neuen Gegenstand sagt */
+const bkItem = (sl, q, r) => {
+  const R = RELI[r] || {};
+  if (R.leg) return 'Ein Artefakt! ' + bkPick(BARK.slot.a);
+  if ((q || 2) >= 5 && Math.random() < 0.6) return bkPick(BARK.q.hi);
+  if ((q || 2) <= 1 && Math.random() < 0.6) return bkPick(BARK.q.lo);
+  return bkPick(BARK.slot[sl] || BARK.slot.t);
+};
+/* Art eines Charakters für seine Sätze */
+const bkLead = ch => {
+  const C = CHR[ch.c] || {};
+  return C.gen ? 'gen' : C.hero ? 'hero' : C.fx && (C.fx.bolt || C.fx.heal) ? 'mage' : 'off';
+};
+
+/* ── Anschlüsse (ohne Wirkung auf den Ablauf) ── */
+if (typeof dpPut === 'function') {
+  const put0 = dpPut;
+  dpPut = function (u, x, y) {
+    const was = !!(u && u.pos),
+      ok = put0(u, x, y);
+    if (ok && !was && Math.random() < BARKQ.place) bark(uname(u.t, u.el), bkPlace(u));
+    return ok;
+  };
+}
+{
+  const eq0 = equipSlot;
+  equipSlot = function (o, i) {
+    const it = S && S.stash && S.stash[i],
+      ok = eq0(o, i);
+    if (ok && it && RELI[it.r]) bark(isChr(o) ? CHR[o.c].n : U[o.t].n, bkItem(slotOf(it.r), it.q, it.r), RELI[it.r].n);
+    return ok;
+  };
+  const at0 = attach;
+  attach = function (ch, u) {
+    const r = at0(ch, u);
+    if (ch && u && u.ch === ch) {
+      const n = CHR[ch.c].n,
+        rep = bkPick(BARK.reply);
+      bark(n, bkPick(BARK.lead[bkLead(ch)]), `${U[u.t].n}: „${rep(n)}“`);
+    }
+    return r;
+  };
+}
 
 /* Autobattler · Startbildschirm: Titel mit Hauptmenü (Fortsetzen / Einzelspiel / Tutorial / Mehrspieler / Bestenliste); Änderungsliste; Feldzug beenden */
 const START = { v: 'title' }; /* title | mode | setup (47-setup.js) | log | lb | quit | '' (im Spiel) */
