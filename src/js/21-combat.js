@@ -2374,6 +2374,8 @@ function simResult(us, frames, o) {
           klT: o.klT == null ? -1 : Math.round(o.klT),
           /* Regiment im Heer (Taten, Chronik) */
           id: o.src && o.src.uid != null ? o.src.uid : null,
+          /* Nummer in der Schlacht (Bilder der Wiedergabe, Rufe in 33-rufe.js) */
+          bid: o.id,
           fl: o.flc || 0,
           /* Gegenstände: Ausrüstung des Regiments und seines Charakters, dazu gemessene/geschätzte Wirkung */
           gi: eqList(o.src || {}).map(([sl, r, q]) => [sl, r, q]),

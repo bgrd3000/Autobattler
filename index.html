@@ -8005,6 +8005,48 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   color: #ffe9a8;
 }
 
+/* Rufe in der Schlacht (33-rufe.js): eigene Regimenter unten, Gegner oben */
+#rufQ {
+  position: fixed;
+  left: 50%;
+  z-index: 59;
+  max-width: min(88vw, 380px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#rufQ.on {
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.3;
+  box-shadow: 0 4px 14px #0009;
+  animation: rufQ 3.2s ease-out forwards;
+}
+#rufQ.me {
+  border: 1px solid #c9a55a;
+  background: #141a24e6;
+  color: #f3e6c4;
+}
+#rufQ.foe {
+  border: 1px solid #b8323a;
+  background: #1a0c0ee6;
+  color: #ffe0d6;
+}
+@keyframes rufQ {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  10%,
+  75% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 </style>
     <style>
 /* Autobattler · Spieloberfläche im Pixel-Stil, dunkler Stein – liegt über style.css
@@ -22027,6 +22069,8 @@ function simResult(us, frames, o) {
           klT: o.klT == null ? -1 : Math.round(o.klT),
           /* Regiment im Heer (Taten, Chronik) */
           id: o.src && o.src.uid != null ? o.src.uid : null,
+          /* Nummer in der Schlacht (Bilder der Wiedergabe, Rufe in 33-rufe.js) */
+          bid: o.id,
           fl: o.flc || 0,
           /* Gegenstände: Ausrüstung des Regiments und seines Charakters, dazu gemessene/geschätzte Wirkung */
           gi: eqList(o.src || {}).map(([sl, r, q]) => [sl, r, q]),
@@ -29125,7 +29169,8 @@ const foePick = L => L[rnd(L.length)],
       if (G.length && Math.random() < FOEQ.gef) {
         const n = foePick(G);
         used.push(n);
-        ai.gn = `${n} ${foePick(NEMB)}`;
+        /* Silvia: „die Unbezwungene“ statt „der …“ */
+        ai.gn = `${n} ${n === 'Silvia' ? foePick(NEMB).replace(/^der /, 'die ') : foePick(NEMB)}`;
         ai.gef = n;
       } else ai.gn = `${foePick(NEMN[ai.fac] || NEMN.or)} ${foePick(NEMB)}`;
     }
@@ -30095,6 +30140,696 @@ hookOn('newRun', () => {
   S.echCur = null;
 });
 
+/* Autobattler · Blutfehde (Florens, 3.12., 05:08 – Vorschlag 1 der zweiten Runde „Das Spiel reagiert“). Doc: claude/reaktionen-2.md
+   Vernichtet ein feindliches Heer mit General (ai.gn) in einer Schlacht eines deiner Regimenter, schwört dein Heer
+   Rache an diesem General (S.feh[gn] = { gn, ai, fall: Namen der Gefallenen, r }).
+   - Ist er wieder dein Gegner: Meldung in der Runde, eigene Regimenter +FEHQ.atk Angriff und +FEHQ.ld Mut gegen ihn
+     (+FEHQ.atkN mehr, wenn unter den Gefallenen ein Regiment mit Namen war – Tat oder Ruhm).
+   - Besiegst du ihn: die Fehde ist gesühnt – Meldung, Chronik, FEHQ.loot Rohstoffe aus seinem Lager.
+   - Führt sein Heer inzwischen ein anderer (der General schloss sich dir an), erlischt die Fehde.
+   - Der General spricht in seiner Rede davon (Satz vorn in ECHO, 33-foe-echo.js).
+   Dazu REAKX: Regeltexte der zweiten Runde (43-rules.js), die Module tragen sich ein. */
+
+const REAKX = [];
+const FEHQ = { atk: 1, atkN: 1, ld: 1, loot: 2, keep: 4 };
+/* Name eines eigenen Regiments: Tat-Name, Ruhmes-Name oder Einheit */
+const regName = u => (u ? (u.tat && u.tat.n) || u.gn || (U[u.t] ? U[u.t].n : 'Regiment') : 'Regiment'),
+  /* ohne Artikel, für „eure …“, „die …“: „Die Bluttäufer“ → „Bluttäufer“ */
+  regBare = n => String(n || '').replace(/^Die /, ''),
+  regNamed = u => !!(u && ((u.tat && u.tat.n) || u.gn)),
+  fehOf = gn => (gn && S.feh ? S.feh[gn] : null),
+  fehNow = () => (S && !S.mp && S.opp ? fehOf(S.opp.gn) : null),
+  fehList = F => {
+    const L = F.fall.map(x => x.n);
+    return L.length > 1 ? `${L.slice(0, -1).join(', ')} und ${L[L.length - 1]}` : L[0] || '';
+  },
+  fehAtk = F => FEHQ.atk + (F.fall.some(x => x.named) ? FEHQ.atkN : 0);
+
+function fehAfter(r) {
+  const ai = S.opp;
+  if (!ai || !ai.gn) return;
+  const F0 = fehOf(ai.gn),
+    M = (S.map && S.map.n) || 'dem Feld';
+  /* Sieg über ihn: Fehde gesühnt */
+  if (F0 && r.out === 'win') {
+    delete S.feh[ai.gn];
+    const g = evGain(FEHQ.loot);
+    S.fehMsg = `<b>Blutfehde gesühnt:</b> ${ai.gn} ist geschlagen – die ${fehList(F0)} sind gerächt. Aus seinem Lager: ${g}.`;
+    if (typeof chronAdd === 'function') chronAdd('fehde', `In ${M} rächte das Heer die ${fehList(F0)} an ${ai.gn}.`);
+    return;
+  }
+  /* vernichtete eigene Regimenter → Fehde */
+  const dead = (r.rep || [])
+    .filter(o => o.side === 0 && !o.sg && o.id != null && !o.alive)
+    .map(o => S.units.find(u => u.uid === o.id))
+    .filter(u => u && !u.tmp && U[u.t] && !U[u.t].king);
+  if (!dead.length) return;
+  const F = F0 || { gn: ai.gn, ai: ai.n, fall: [], r: S.round };
+  dead.forEach(u => {
+    if (!F.fall.some(x => x.uid === u.uid)) F.fall.push({ uid: u.uid, n: regBare(regName(u)), named: regNamed(u) });
+  });
+  F.fall = F.fall.slice(-FEHQ.keep);
+  (S.feh = S.feh || {})[ai.gn] = F;
+  if (!F0) {
+    S.fehMsg = `<b>Blutfehde:</b> ${ai.gn} ließ eure ${fehList(F)} niedermachen. Euer Heer schwört Rache.`;
+    if (typeof chronAdd === 'function') chronAdd('fehde', `In ${M} fielen die ${fehList(F)} – das Heer schwor Rache an ${ai.gn}.`);
+  }
+}
+hookOn('battle', r => {
+  if (!S || S.mp || !S.fac || !r || S.fehR === S.round) return;
+  S.fehR = S.round;
+  fehAfter(r);
+});
+hookOn('round', () => {
+  if (!S || S.mp || !S.fac) return;
+  /* erloschene Fehden: kein Heer hat diesen General mehr */
+  for (const gn in S.feh || {})
+    if (!(S.ai || []).some(a => a.gn === gn)) {
+      delete S.feh[gn];
+      if (typeof chronAdd === 'function') chronAdd('fehde', `Die Fehde mit ${gn} erlosch – er führt kein Heer mehr.`);
+    }
+  const F = fehNow(),
+    t = [S.fehMsg, F ? `<b>⚔ Blutfehde:</b> ${typeof nemIsOpp === 'function' && nemIsOpp() ? '' : `${F.gn} führt das nächste Heer. `}Für die ${fehList(F)}: +${fehAtk(F)} Angriff, +${FEHQ.ld} Mut gegen ${F.gn}.` : '']
+      .filter(Boolean)
+      .join(' ');
+  S.fehMsg = '';
+  if (t) {
+    S.msg0 = (S.msg0 || '') + ' ' + t;
+    S.msg = (S.msg || '') + ' ' + t;
+  }
+});
+hookOn('newRun', () => {
+  S.feh = {};
+  S.fehMsg = '';
+});
+/* in der Schlacht gegen ihn: Rache */
+EVB.push((u, b, side) => {
+  if (side !== 0 || !S || !S.units || !S.units.includes(u)) return;
+  const F = fehNow();
+  if (F) evBuf(b, { atk: fehAtk(F), ld: FEHQ.ld });
+});
+/* er spricht davon (vorn: Vorrang vor den anderen Sätzen) */
+if (typeof ECHO !== 'undefined')
+  ECHO.unshift(ai => {
+    const F = fehOf(ai.gn);
+    return F ? `Ich erinnere mich an eure ${F.fall[F.fall.length - 1].n}. Sie sind schnell gefallen. Ihr werdet schneller fallen.` : '';
+  });
+REAKX.push(
+  () =>
+    `<b>Blutfehde:</b> Vernichtet ein feindlicher General eines deiner Regimenter, schwört dein Heer Rache. Triffst du ihn wieder, kämpfen deine Regimenter mit +${FEHQ.atk} Angriff und +${FEHQ.ld} Mut gegen ihn (+${FEHQ.atk + FEHQ.atkN} Angriff, wenn ein Regiment mit Namen fiel). Besiegst du ihn, ist die Fehde gesühnt und du erbeutest ${FEHQ.loot} Rohstoffe.`
+);
+
+/* Autobattler · Die Gefährten haben eine Meinung (Florens, 3.12., 05:08 – Vorschlag 2 der zweiten Runde). Doc: claude/reaktionen-2.md
+   Die acht Gefährten (33-gefaehrten.js) halten etwas von Gnade oder von Härte (GEFM[c].h: + ehrenhaft, − gnadenlos,
+   0 gleichgültig). Dienen sie in deinem Heer, sagen sie etwas zu deinen Entscheidungen, und ihre Treue (S.gefT[c])
+   steigt oder fällt:
+   - Ereignis-Wahlen mit Ruf (RUFS in 33-ruf.js): Treue ±1 je Wahl in ihre Richtung bzw. gegen sie, ±2 bei starker
+     Haltung (|h| = 2). Ebenso ein vernichtender Sieg (zählt wie Härte). Im zweiten Fenster steht ihr Satz.
+   - Treue ≤ GEFMQ.warn: Sie murren (Meldung). Treue ≤ GEFMQ.go: Zu Beginn der nächsten Runde verlassen sie das Heer
+     samt Artefakt und laufen zu einem feindlichen Heer über – sie führen es als General („… der Abtrünnige“).
+   - Treue ≥ GEFMQ.true: ergeben – ihr Regiment kämpft mit +1 Mut, +1 Angriff.
+   Neuer Gefährte mit Meinung: Eintrag in GEFM. */
+
+const GEFMQ = { min: -5, max: 5, warn: -2, go: -4, true: 3, say: 2 };
+/* h: Haltung; ja/nein: Satz bei Zustimmung/Ablehnung; geht: Abschied */
+const GEFM = {
+  wSI: { h: 2, f: 1, ja: 'So heilt man ein Land.', nein: 'Ich flicke Wunden, die ihr mit Absicht schlagt? Nein.', geht: 'Ich gehe dorthin, wo man Heilerinnen braucht – und nicht Henker.' },
+  wPH: { h: 1, ja: 'Wer die Schwachen schützt, dem halte ich den Schild.', nein: 'Dafür habe ich die Brücke nicht gehalten.', geht: 'Mein Schild schützt Menschen. Nicht euch.' },
+  wMC: { h: 1, ja: 'Das Rabenbanner weht für ein ehrenhaftes Heer.', nein: 'Mein Banner hat schon einmal Schande gesehen. Nicht noch einmal.', geht: 'Das Banner sucht sich ein Heer, das es verdient.' },
+  wFR: { h: 1, ja: 'Die Sterne stehen günstig für Gnädige.', nein: 'Die Sterne verdunkeln sich über euch.', geht: 'Ich habe es in den Sternen gelesen: Hier endet mein Weg mit euch.' },
+  wRE: { h: 0 },
+  wMH: { h: -1, ja: 'Endlich knallt es mal!', nein: 'Gnade? Dafür habe ich kein Pulver eingepackt.', geht: 'Bei euch wird ja nie etwas angezündet. Ich suche mir ein lauteres Heer.' },
+  wMT: { h: -1, ja: 'Ha! So redet man mit denen.', nein: 'Zu weich. Viel zu weich.', geht: 'Ich prügle mich lieber für jemanden, der zuschlägt.' },
+  wKV: { h: -2, ja: 'Das Rudel nimmt sich, was es braucht.', nein: 'Wölfe teilen ihre Beute nicht mit Schafen.', geht: 'Ich folge keinem Hirten. Das Rudel ruft.' }
+};
+const gefT = c => ((S && S.gefT) || {})[c] || 0,
+  gefFirst = c => (HERO[c] ? HERO[c].n.split(' ')[0] : ''),
+  /* Silvia ist die einzige Frau unter den acht */
+  gefEr = c => (GEFM[c] && GEFM[c].f ? 'Sie' : 'Er'),
+  gefSein = c => (GEFM[c] && GEFM[c].f ? 'Ihr' : 'Sein'),
+  /* Gefährten mit Meinung, die gerade dienen */
+  gefMine = () => (typeof allCh === 'function' ? allCh() : []).filter(ch => GEFM[ch.c] && GEFM[ch.c].h),
+  gefLv = c => (gefT(c) >= GEFMQ.true ? 'ergeben' : gefT(c) <= GEFMQ.warn ? 'unzufrieden' : '');
+
+/* Haltung trifft auf eine Tat: s = +1 Gnade, −1 Härte */
+function gefJudge(s, why) {
+  if (!S || S.mp || !s) return;
+  const T = (S.gefT = S.gefT || {}),
+    R = gefMine()
+      .map(ch => {
+        const M = GEFM[ch.c],
+          d = Math.sign(M.h) * Math.sign(s) * (Math.abs(M.h) >= 2 ? 2 : 1),
+          t0 = T[ch.c] || 0;
+        T[ch.c] = Math.max(GEFMQ.min, Math.min(GEFMQ.max, t0 + d));
+        if (T[ch.c] <= GEFMQ.go) (S.gefGo = S.gefGo || []).includes(ch.c) || S.gefGo.push(ch.c);
+        return { c: ch.c, d, t: T[ch.c], warn: t0 > GEFMQ.warn && T[ch.c] <= GEFMQ.warn };
+      })
+      .sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+  R.slice(0, GEFMQ.say).forEach(x => {
+    const M = GEFM[x.c];
+    ewLog('gef', `${gefFirst(x.c)}: „${x.d > 0 ? M.ja : M.nein}“ (Treue ${x.d > 0 ? '+' : '−'}${Math.abs(x.d)}${x.t <= GEFMQ.go ? ' – wird euch verlassen' : x.warn ? ' – murrt' : ''})`);
+  });
+  R.filter(x => x.warn && x.t > GEFMQ.go).forEach(x => (S.gefMsg = `${S.gefMsg || ''} ${HERO[x.c].n} ist mit eurer Führung unzufrieden.`));
+}
+EWK.gef = 'Deine Gefährten';
+hookOn('evtPick', P => {
+  const d = typeof RUFS !== 'undefined' ? RUFS[`${P.id}:${P.n}`] : 0;
+  if (d) gefJudge(Math.sign(d));
+});
+/* vernichtender Sieg zählt wie Härte (wie im Ruf, 33-ruf.js) */
+hookOn('battle', r => {
+  if (!S || S.mp || !S.fac || !r || r.out !== 'win' || S.gefR === S.round) return;
+  S.gefR = S.round;
+  const foe = (r.rep || []).filter(o => o.side === 1 && !o.sg);
+  if (foe.length && foe.every(o => !o.alive)) {
+    gefJudge(-1);
+    S.gefMsg = `${S.gefMsg || ''} ${gefMine()
+      .filter(ch => GEFM[ch.c].h < 0)
+      .map(ch => `${gefFirst(ch.c)} lacht über das Schlachtfeld.`)
+      .concat(gefMine().filter(ch => GEFM[ch.c].h > 0).map(ch => `${gefFirst(ch.c)} wendet sich ab.`))
+      .join(' ')}`;
+  }
+});
+/* Abschied: samt Artefakt zu einem feindlichen Heer, als dessen General */
+function gefLeave(c) {
+  const ch = gefMine().find(x => x.c === c);
+  if (!ch) return '';
+  const h = chHost(ch);
+  if (h) h.ch = null;
+  S.chr = S.chr.filter(x => x !== ch);
+  /* übrige Ausrüstung bleibt im Lager, das Artefakt nimmt er mit */
+  Object.entries(ch.eq || {}).forEach(([sl, e]) => e && e.r && e.r !== HERO[c].art[0] && S.stash.push({ type: 'rel', r: e.r, q: e.q || 2 }));
+  const n = gefFirst(c),
+    ai = (S.ai || []).find(a => !a.gef && !(S.nem && S.nem.ai === a.n) && a !== S.opp) || (S.ai || []).find(a => !a.gef && !(S.nem && S.nem.ai === a.n));
+  let to = '';
+  if (ai) {
+    ai.gn = `${n} ${GEFM[c].f ? 'die' : 'der'} Abtrünnige`;
+    ai.gef = n;
+    (S.foeGef = S.foeGef || []).push(n);
+    heroGrant(c, ai);
+    to = ` ${gefEr(c)} führt jetzt das Heer ${ai.n}.`;
+  }
+  if (typeof chronAdd === 'function') chronAdd('held', `${HERO[c].n} verließ das Heer.${ai ? ` ${gefEr(c)} lief zu ${ai.n} über.` : ''}`);
+  return `<b>${HERO[c].n} verlässt euch:</b> „${GEFM[c].geht}“${to}`;
+}
+hookOn('round', () => {
+  if (!S || S.mp || !S.fac) return;
+  /* wer geht, murrt nicht vorher noch */
+  const go = S.gefGo || [],
+    t = [(S.gefMsg || '').replace(/ ?[^.]*? ist mit eurer Führung unzufrieden\./g, m => (go.some(c => m.includes(HERO[c].n)) ? '' : m))];
+  go.forEach(c => t.push(gefLeave(c)));
+  S.gefGo = [];
+  S.gefMsg = '';
+  gefMine().forEach(ch => {
+    if (gefT(ch.c) >= GEFMQ.true && !(S.gefTrue || []).includes(ch.c)) {
+      (S.gefTrue = S.gefTrue || []).push(ch.c);
+      t.push(`${HERO[ch.c].n} ist euch ergeben: ${gefSein(ch.c)} Regiment kämpft mit +1 Mut und +1 Angriff.`);
+    }
+  });
+  const m = t.filter(x => x && x.trim()).join(' ');
+  if (m) {
+    S.msg0 = (S.msg0 || '') + ' ' + m;
+    S.msg = (S.msg || '') + ' ' + m;
+  }
+});
+hookOn('newRun', () => {
+  S.gefT = {};
+  S.gefGo = [];
+  S.gefTrue = [];
+  S.gefMsg = '';
+});
+/* ergeben: das Regiment mit diesem Gefährten */
+EVB.push((u, b, side) => {
+  if (side !== 0 || !u || !u.ch || !GEFM[u.ch.c] || !S || !S.units || !S.units.includes(u)) return;
+  if (gefT(u.ch.c) >= GEFMQ.true) evBuf(b, { atk: 1, ld: 1 });
+});
+UNITTAGS.push(u => {
+  const c = u && u.ch && GEFM[u.ch.c] && GEFM[u.ch.c].h ? u.ch.c : '',
+    L = c ? gefLv(c) : '';
+  return L ? ` <span class="tag gltag">${gefFirst(c)}: ${L}</span>` : '';
+});
+REAKX.push(
+  () =>
+    `<b>Gefährten haben eine Meinung:</b> Silvia, Philipp, Marcus und Frederick schätzen Gnade, Malte, Mathis und Kevin Härte (Silvia und Kevin besonders); René ist es gleich. Sie kommentieren deine Entscheidungen, und ihre Treue steigt oder fällt. Ergebene Gefährten geben ihrem Regiment +1 Mut und +1 Angriff. Wer zu oft gegen seine Überzeugung handeln muss, verlässt dich – samt Artefakt – und führt fortan ein feindliches Heer.`
+);
+
+/* Autobattler · Ruf bei den Völkern (Florens, 3.12., 05:08 – Vorschlag 5 der zweiten Runde). Doc: claude/reaktionen-2.md
+   Jedes Volk merkt sich, wie du seine Heere behandelst (S.vr[Volk], VRQ.min … VRQ.max):
+   - Jeder Sieg über ein Heer dieses Volks: −1, vernichtend (kein Regiment überlebt): −2.
+   - Nach einem Sieg bitten manchmal die Besiegten um freien Abzug (Karte „Die Besiegten“): ziehen lassen +2,
+     entwaffnen ±0 (Beute), niedermachen −2.
+   - Stufen (VRL): Blutfeind (≤ VRQ.feind) – seine Heere kämpfen gegen dich mit +1 Angriff, +1 Mut (Todfeind ≤ VRQ.tod:
+     dazu +10 % LP). Freundlich (≥ VRQ.freund) – seine Heere zögern (−1 Mut), und Gesandte bieten Söldner oder Gaben an
+     (Karte „Gesandte der …“). Verbündet (≥ VRQ.bund, über die Gesandten): Zu Beginn jeder Runde schickt das Volk ein
+     Hilfsregiment für eine Schlacht. Fällt der Ruf unter VRQ.freund, endet das Bündnis.
+   - Der feindliche General spricht davon (ECHO), Stufenwechsel stehen in der Rundenmeldung und in der Chronik. */
+
+const VRQ = { min: -6, max: 6, win: -1, crush: -2, feind: -3, tod: -5, freund: 3, bund: 5 };
+const VRL = {
+  '-2': { n: 'Todfeind', d: 'seine Heere: +1 Angriff, +1 Mut, +10 % LP gegen dich' },
+  '-1': { n: 'Blutfeind', d: 'seine Heere: +1 Angriff, +1 Mut gegen dich' },
+  0: { n: 'Gleichgültig', d: '' },
+  1: { n: 'Freundlich', d: 'seine Heere zögern (−1 Mut); Gesandte kommen' },
+  2: { n: 'Verbündet', d: 'jede Runde ein Hilfsregiment; seine Heere zögern' }
+};
+const vrV = f => ((S && S.vr) || {})[f] || 0,
+  vrLv = f => {
+    const v = vrV(f);
+    if (S && S.vrBund === f) return 2;
+    return v <= VRQ.tod ? -2 : v <= VRQ.feind ? -1 : v >= VRQ.freund ? 1 : 0;
+  },
+  vrFN = f => (FAC[f] ? FAC[f].n : f),
+  /* Ruf bei Volk f ändern; schreibt ins Protokoll der Ereignis-Wahl und merkt Stufenwechsel */
+  vrAdd = (f, d, why) => {
+    if (!S || S.mp || !f || !d || f === S.fac) return '';
+    const L0 = vrLv(f),
+      v = Math.max(VRQ.min, Math.min(VRQ.max, vrV(f) + d));
+    (S.vr = S.vr || {})[f] = v;
+    if (S.vrBund === f && v < VRQ.freund) {
+      S.vrBund = '';
+      S.vrMsg = `${S.vrMsg || ''} <b>Das Bündnis mit ${vrFN(f)} ist zerbrochen.</b>`;
+      if (typeof chronAdd === 'function') chronAdd('volk', `Das Bündnis mit ${vrFN(f)} zerbrach.`);
+    }
+    const L = vrLv(f),
+      t = `${vrFN(f)}: Ruf ${d > 0 ? '+' : ''}${d}${why ? ` (${why})` : ''} → <b>${VRL[L].n}</b>`;
+    ewLog('volk', t);
+    if (L !== L0 && L) {
+      S.vrMsg = `${S.vrMsg || ''} Ruf bei ${vrFN(f)}: <b>${VRL[L].n}</b> – ${VRL[L].d}.`;
+      if (typeof chronAdd === 'function') chronAdd('volk', `${vrFN(f)}: ${VRL[L].n}.`);
+    }
+    return t;
+  };
+EWK.volk = 'Ruf bei den Völkern';
+
+/* nach der Schlacht: Sieg kostet Ruf beim Volk des Gegners */
+hookOn('battle', r => {
+  if (!S || S.mp || !S.fac || !r || !S.opp || !S.opp.fac || S.vrR === S.round) return;
+  S.vrR = S.round;
+  if (r.out !== 'win') return;
+  const foe = (r.rep || []).filter(o => o.side === 1 && !o.sg),
+    crush = foe.length && foe.every(o => !o.alive);
+  vrAdd(S.opp.fac, crush ? VRQ.crush : VRQ.win, crush ? 'niemand verschont' : 'Niederlage');
+  S.vrLastFac = S.opp.fac;
+  S.vrCrush = !!crush;
+});
+/* Runde: Meldungen, Hilfsregiment des Verbündeten */
+hookOn('round', () => {
+  if (!S || S.mp || !S.fac) return;
+  const t = [S.vrMsg || ''];
+  S.vrMsg = '';
+  if (S.vrBund && S.round > 1) {
+    const u = evBasic(S.vrBund);
+    if (u && typeof EW !== 'undefined') {
+      EW.merc.go(u);
+      t.push(`Eure Verbündeten (${vrFN(S.vrBund)}) schicken ${evTN(u)} für die nächste Schlacht (Reserve – aufstellen!).`);
+    }
+  }
+  if (S.opp && S.opp.fac && vrLv(S.opp.fac) && S.opp.fac !== S.vrBund) t.push(`Das nächste Heer (${vrFN(S.opp.fac)}) sieht in euch: <b>${VRL[vrLv(S.opp.fac)].n}</b>.`);
+  const m = t.filter(x => x && x.trim()).join(' ');
+  if (m) {
+    S.msg0 = (S.msg0 || '') + ' ' + m;
+    S.msg = (S.msg || '') + ' ' + m;
+  }
+});
+hookOn('newRun', () => {
+  S.vr = {};
+  S.vrBund = '';
+  S.vrMsg = '';
+  S.vrLastFac = '';
+  S.vrCrush = false;
+});
+/* in der Schlacht: Rache der Blutfeinde, Zögern der Freunde */
+EVB.push((u, b, side) => {
+  if (side !== 1 || !S || S.mp || !S.opp || !S.opp.fac) return;
+  if (!(S.opp.units || []).includes(u) && !(S.opp.army || []).includes(u)) return;
+  const L = vrLv(S.opp.fac);
+  if (L < 0) evBuf(b, { atk: 1, ld: 1, hpP: L <= -2 ? 10 : 0 });
+  if (L > 0) evBuf(b, { ld: -1 });
+});
+/* der General spricht davon */
+if (typeof ECHO !== 'undefined')
+  ECHO.push(ai => {
+    const L = vrLv(ai.fac);
+    if (L <= -2) return 'Jedes Lagerfeuer meines Volkes erzählt, was ihr uns angetan habt. Heute zahlt ihr.';
+    if (L === -1) return 'Mein Volk vergisst seine Toten nicht. Ich bin gekommen, um sie zu rächen.';
+    if (L >= 1) return 'Mein Volk spricht gut von euch. Ich nicht.';
+    return '';
+  });
+/* Karten */
+Object.assign(EVT, {
+  vrBesiegt: {
+    n: 'Die Besiegten',
+    when: 'win',
+    w: 3,
+    /* nur wenn jemand überlebt hat */
+    ok: () => !!(S.vrLastFac && FAC[S.vrLastFac] && S.vrLastFac !== S.fac && !S.vrCrush),
+    prep: E => (E.f = S.vrLastFac),
+    why: () => `Sieg über ${vrFN(S.vrLastFac)}`,
+    t: E => `Die Überlebenden des geschlagenen Heeres (${vrFN(E.f)}) werfen die Waffen fort und bitten um freien Abzug.`,
+    o: [
+      { n: 'Ziehen lassen', d: E => `${vrFN(E.f)}: Ruf +2. Ruf deines Heeres +1.`, go: E => (vrAdd(E.f, 2, 'Gnade'), typeof rufAdd === 'function' && rufAdd(1, 'Gnade'), 'Sie ziehen ab. Man wird es zu Hause erzählen.') },
+      { n: 'Entwaffnen', d: () => '2 Rohstoffe aus ihren Waffen.', go: () => `Ihr schmelzt ihre Waffen ein: ${evGain(2)}.` },
+      { n: 'Niedermachen', d: E => `${vrFN(E.f)}: Ruf −2. Ruf deines Heeres −1. Der nächste Gegner hört davon: ${ewD.big(evFoe(), 'ld', -1, 'alle seine Regimenter')}.`, go: E => (vrAdd(E.f, -2, 'Gemetzel'), typeof rufAdd === 'function' && rufAdd(-1, 'Gemetzel'), evFoe().length && ew.big(evFoe(), 'ld', -1), 'Niemand kehrt heim.') }
+    ]
+  },
+  vrGesandt: {
+    n: 'Gesandte',
+    when: 'any',
+    w: 6,
+    need: () => FK.some(f => f !== S.fac && vrV(f) >= VRQ.freund && S.vrBund !== f),
+    prep: E => {
+      const L = FK.filter(f => f !== S.fac && vrV(f) >= VRQ.freund && S.vrBund !== f);
+      /* ohne freundliches Volk (nur in Tests, need verhindert das sonst): irgendein fremdes */
+      E.f = L.length ? L[rnd(L.length)] : FK.find(f => f !== S.fac);
+      /* why läuft in evDraw vor prep: hier setzen */
+      E.why = `${vrFN(E.f)}: ${VRL[vrLv(E.f)].n}`;
+    },
+    t: E => `Gesandte (${vrFN(E.f)}) erscheinen im Lager. Man habe gehört, ihr wüsstet Gnade zu üben.`,
+    o: [
+      { n: 'Söldner annehmen', d: E => ewD.merc(evBasic(E.f)), ok: E => !!evBasic(E.f), go: E => (ew.merc(evBasic(E.f)), 'Sie marschieren eine Schlacht mit euch.') },
+      { n: 'Gaben annehmen', d: () => '3 Rohstoffe.', go: () => `Die Gesandten lassen da: ${evGain(3)}.` },
+      {
+        n: 'Ein Bündnis schließen',
+        d: E => `Nur bei Ruf +${VRQ.bund} (jetzt ${vrV(E.f) > 0 ? '+' : ''}${vrV(E.f)}). Jede Runde schicken sie ein Regiment für eine Schlacht; ihre Heere zögern weiter. Ein Bündnis besteht nur mit einem Volk.`,
+        ok: E => vrV(E.f) >= VRQ.bund,
+        go: E => {
+          S.vrBund = E.f;
+          ewLog('volk', `Bündnis mit ${vrFN(E.f)}: jede Runde ein Hilfsregiment`);
+          if (typeof chronAdd === 'function') chronAdd('volk', `Das Heer schloss ein Bündnis mit ${vrFN(E.f)}.`);
+          return 'Ihr tauscht Banner. Das Bündnis steht.';
+        }
+      }
+    ]
+  }
+});
+REAKX.push(
+  () =>
+    `<b>Ruf bei den Völkern:</b> Jedes Volk merkt sich, wie du seine Heere behandelst. Siege kosten Ruf (vernichtende doppelt), Gnade nach der Schlacht bringt welchen. <b>Blutfeinde</b> (ab ${VRQ.feind}) kämpfen gegen dich mit +1 Angriff und +1 Mut, <b>Todfeinde</b> (ab ${VRQ.tod}) dazu mit +10 % LP. <b>Freundliche</b> Völker (ab +${VRQ.freund}) zögern in der Schlacht (−1 Mut) und schicken Gesandte mit Söldnern oder Gaben; ab +${VRQ.bund} kannst du ein <b>Bündnis</b> schließen – dann schickt das Volk jede Runde ein Hilfsregiment.`
+);
+
+/* Autobattler · Vermächtnis (Florens, 3.12., 05:08 – Vorschlag 6 der zweiten Runde). Doc: claude/reaktionen-2.md
+   Der nächste Feldzug erinnert sich an den letzten (nur Einzelspiel, ohne Tutorial):
+   - Endet ein Feldzug (ab ERBQ.min Schlachten), merkt sich das Spiel im Browser (localStorage ERBQ.key): Titel der
+     Chronik, Volk, Zahl der Schlachten, Ort der letzten Schlacht, den General, der das Heer zuletzt schlug, die Helden
+     im Heer, das beste Artefakt und das berühmteste Regiment.
+   - Im nächsten Feldzug kommt in der ersten Runde die Karte „Das Vermächtnis“: das Artefakt bergen, einen der alten
+     Helden suchen, Rache am General schwören (er führt ein Heer und ist von Anfang an dein Erzfeind) oder neu beginnen.
+   - Der General erkennt dich in seiner Rede wieder (ECHO), die Chronik verzeichnet das Erbe.
+   Die Daten gehören nur diesem Browser; jede Karte gilt einmal (Feld used). */
+
+const ERBQ = { key: 'kampagne.erbe', min: 3, aq: 3 };
+const erbLoad = () => {
+    try {
+      return typeof localStorage === 'undefined' ? null : JSON.parse(localStorage.getItem(ERBQ.key) || 'null');
+    } catch (e) {
+      return null;
+    }
+  },
+  erbStore = E => {
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.setItem(ERBQ.key, JSON.stringify(E));
+    } catch (e) {
+      /* privates Fenster o. Ä.: ohne Vermächtnis weiter */
+    }
+  },
+  erbOn = () => !!(S && !S.mp && S.fac && !(typeof TUT !== 'undefined' && TUT.on));
+
+/* am Ende des Feldzugs: festhalten */
+function erbSave() {
+  if (!erbOn() || S.erbSaved || (S.round || 0) < ERBQ.min) return;
+  S.erbSaved = 1;
+  const rels = [];
+  (typeof allCh === 'function' ? allCh() : []).concat(S.units).forEach(o =>
+    Object.values(o.eq || {}).forEach(e => e && e.r && RELI[e.r] && RELI[e.r].leg && rels.push({ r: e.r, q: e.q || 2 }))
+  );
+  S.stash.forEach(s => s.type === 'rel' && RELI[s.r] && RELI[s.r].leg && rels.push({ r: s.r, q: s.q || 2 }));
+  rels.sort((a, b) => b.q - a.q);
+  const regs = S.units.filter(u => !u.tmp && U[u.t] && !U[u.t].king && (u.tat || u.gn)).sort((a, b) => (b.vw || 0) - (a.vw || 0)),
+    beat = S.res && S.res.out !== 'win' && S.opp && S.opp.gn ? S.opp : null;
+  erbStore({
+    t: typeof chronTitle === 'function' ? chronTitle() : '',
+    fac: S.fac,
+    n: S.round,
+    map: (S.map && S.map.n) || '',
+    gn: beat ? beat.gn : '',
+    gfac: beat ? beat.fac : '',
+    her: (typeof allCh === 'function' ? allCh() : []).filter(ch => HERO[ch.c]).map(ch => ch.c),
+    rel: rels[0] || null,
+    reg: regs[0] ? { t: regs[0].t, n: regName(regs[0]) } : null,
+    used: 0
+  });
+}
+{
+  const next0 = next;
+  next = function () {
+    next0.apply(this, arguments);
+    if (S && S.phase === 'over') erbSave();
+  };
+}
+hookOn('newRun', () => {
+  S.erbSaved = 0;
+  S.erbDone = 0;
+  S.erb = null;
+});
+/* erste Runde: das Vermächtnis laden, sobald das Volk gewählt ist (die Runde beginnt schon vorher – darum auch beim
+   Zeichnen); die Karte kommt sicher (Ereignisse ziehen sonst erst ab Runde 2) */
+function erbCheck() {
+  if (!erbOn() || S.erbDone || S.round !== 1) return;
+  S.erbDone = 1;
+  const E = erbLoad();
+  if (!E || E.used || E.n < ERBQ.min || S.evt) return;
+  S.erb = E;
+  S.evt = { id: 'erbe', why: `Feldzug „${E.t || 'ohne Namen'}“` };
+}
+hookOn('round', erbCheck);
+hookOn('render', erbCheck);
+/* Held aus dem alten Heer, der noch frei ist */
+const erbHero = () => ((S.erb && S.erb.her) || []).find(c => HERO[c] && !heroFound().includes(c) && !heroLeads(c)) || '',
+  erbAI = () => (S.ai || []).find(a => a.fac === S.erb.gfac) || (S.ai || [])[0] || null,
+  erbUsed = () => {
+    const E = erbLoad();
+    if (E) erbStore({ ...E, used: 1 });
+  };
+HSRC.erbe = 'kehrt aus eurem letzten Feldzug zurück';
+EVT.erbe = {
+  n: 'Das Vermächtnis',
+  when: 'any',
+  ok: () => !!S.erb,
+  t: () => {
+    const E = S.erb;
+    return `Am Lagerfeuer erzählen die Alten von einem Heer vor eurer Zeit${E.t ? ` – „${E.t}“` : ''}. Es hielt ${E.n} Schlachten durch${E.map ? ` und fiel bei ${E.map}` : ''}${E.gn ? `, geschlagen von ${E.gn}` : ''}.${E.reg ? ` Man singt noch von „${E.reg.n}“.` : ''}`;
+  },
+  o: [
+    {
+      n: 'Das Erbe bergen',
+      d: () => (S.erb.rel && RELI[S.erb.rel.r] ? `Das Artefakt des alten Heeres: <b>${RELI[S.erb.rel.r].n}</b> (Güte ${Math.min(ERBQ.aq, S.erb.rel.q)}) kommt ins Lager.` : 'Kein Artefakt überdauerte.'),
+      ok: () => !!(S.erb.rel && RELI[S.erb.rel.r]),
+      go: () => {
+        erbUsed();
+        const r = S.erb.rel.r;
+        evGiveRel(r, Math.min(ERBQ.aq, S.erb.rel.q));
+        if (typeof chronAdd === 'function') chronAdd('erbe', `Das Heer barg ${RELI[r].n} aus dem Feldzug „${S.erb.t}“.`);
+        return 'Ein alter Bote bringt es in Öltuch gewickelt.';
+      }
+    },
+    {
+      n: 'Einen alten Kameraden suchen',
+      d: () => (erbHero() ? `<b>${heroName(erbHero())}</b> schließt sich euch an – samt Artefakt.` : 'Keiner der alten Helden ist zu finden.'),
+      ok: () => !!erbHero(),
+      go: () => {
+        erbUsed();
+        const c = erbHero(),
+          g = heroGrant(c, 'me');
+        S.heroNew = { c, src: 'erbe', rep: g ? g.rep : '' };
+        ewLog('heer', `${HERO[c].n} kehrt zurück`);
+        return `${HERO[c].n} hat auf euch gewartet.`;
+      }
+    },
+    {
+      n: 'Rache schwören',
+      d: () => (S.erb.gn ? `<b>${S.erb.gn}</b> führt eines der feindlichen Heere – er ist von Anfang an dein Erzfeind. Schlägst du ihn, ist seine Waffe deine Trophäe.` : 'Niemand ist zu rächen.'),
+      ok: () => !!(S.erb.gn && erbAI()),
+      go: () => {
+        erbUsed();
+        const ai = erbAI();
+        ai.gn = S.erb.gn;
+        ai.gef = null;
+        S.nem = { ai: ai.n, fac: ai.fac, n: S.erb.gn, lv: 1 };
+        S.erbFoe = S.erb.gn;
+        ewLog('feind', `${S.erb.gn} führt ${ai.n} – dein Erzfeind (Stufe 1)`);
+        if (typeof chronAdd === 'function') chronAdd('erbe', `Das Heer schwor Rache an ${S.erb.gn}, der das alte Heer bei ${S.erb.map} schlug.`);
+        return 'Ihr schwört beim Grab des alten Heeres.';
+      }
+    },
+    {
+      n: 'Neu beginnen',
+      d: () => 'Die Vergangenheit ruht. 2 Rohstoffe aus dem alten Lager.',
+      go: () => (erbUsed(), `Ihr findet noch: ${evGain(2)}.`)
+    }
+  ]
+};
+/* nie in der normalen Ziehung – nur über die erste Runde */
+EVWF.push(id => (id === 'erbe' ? 0 : undefined));
+/* der alte Feind erkennt euch */
+if (typeof ECHO !== 'undefined')
+  ECHO.unshift(ai => (S.erbFoe && ai.gn === S.erbFoe && S.erb ? `Wir kennen uns von ${S.erb.map || 'früher'}. Ich habe euch schon einmal begraben.` : ''));
+REAKX.push(
+  () =>
+    `<b>Vermächtnis:</b> Endet ein Feldzug nach mindestens ${ERBQ.min} Schlachten, merkt sich das Spiel (in diesem Browser) sein bestes Artefakt, seine Helden, sein berühmtestes Regiment und den General, der es zuletzt schlug. Im nächsten Feldzug kannst du in der ersten Runde das Artefakt bergen, einen alten Helden suchen oder Rache schwören – dann ist dieser General von Anfang an dein Erzfeind.`
+);
+
+/* Autobattler · Rufe in der Schlacht (Florens, 3.12., 05:08 – Vorschlag 4 der zweiten Runde). Doc: claude/reaktionen-2.md
+   Während der Wiedergabe rufen Regimenter etwas – kurze Sprechblasen über dem Feld (eigene unten, Gegner oben):
+   Ansturm, erstes Blut, Feinde brechen, Flucht und Sammeln, ein Anführer fällt; Regimenter mit Namen (Taten, Ruhm)
+   rufen mit Namen, Fliehende mit Schande murren, der feindliche General höhnt, wenn er ein Regiment mit Namen
+   vernichtet. Gegen den General einer Blutfehde (33-fehde.js) ruft das Heer zu Beginn nach Rache.
+   - Ausgerechnet wird alles einmal nach der Schlacht (Haken 'battle', vor der Wiedergabe) aus den Bildern
+     (r.frames, Ereignisse e.k/e.kill/e.charge) und dem Bericht (r.rep: bid = Nummer in der Schlacht → Regiment):
+     S.rufe = [{ fi, side, who, t }]. Höchstens RFQ.max Rufe je Schlacht, mindestens RFQ.gap Sekunden Abstand;
+     wichtigere Anlässe (RFT[k].pr) gehen vor.
+   - Angezeigt im Haken 'fx' (jedes neue Bild der Wiedergabe), Element #rufQ.
+   Neuer Anlass: Eintrag in RFT und eine Zeile in rfCands. */
+
+const RFQ = { max: 6, gap: 5, t0: 1, foeT0: 7 };
+/* Anlässe: pr = Vorrang, L = Sätze (n = Name des Rufers oder Ziels) */
+const RFT = {
+  rache: { pr: 9, L: [n => `Für die ${n}! Rache!`, n => `Denkt an die ${n}!`] },
+  chfoe: { pr: 8, L: [() => 'Ihr Anführer liegt im Staub!', () => 'Ihr General ist gefallen!'] },
+  brk: { pr: 7, L: [() => 'Sie brechen! Hinterher!', () => 'Seht, wie sie laufen!'] },
+  chme: { pr: 7, L: [n => `${n} ist gefallen!`, n => `Nein – ${n}!`] },
+  hohn: { pr: 6, L: [n => `Da liegen eure ${n}!`, n => `So viel zu euren ${n}.`] },
+  first: { pr: 5, L: [() => 'Erstes Blut!', () => 'Der erste fällt!'] },
+  schande: { pr: 5, L: [() => 'Nicht schon wieder …', () => 'Wir sind verflucht!'] },
+  halt: { pr: 5, L: [() => 'Wir weichen nicht!', () => 'Hier stehen wir!'] },
+  kill: { pr: 4, L: [() => 'Wieder einer!', () => 'Der nächste!'] },
+  rally: { pr: 3, L: [() => 'Zurück in die Reihen!', () => 'Sammeln! Sammeln!'] },
+  flee: { pr: 3, L: [() => 'Rückzug! Rettet euch!', () => 'Wir können nicht halten!'] },
+  charge: { pr: 2, L: [() => 'Ansturm!', () => 'Lanzen nieder!', () => 'Für das Banner!'] },
+  cry: { pr: 1, L: [] } /* Schlachtruf des eigenen Volks (FOEV[S.fac].taunt, 33-foe-rede.js) */
+};
+const rfSay = (k, n) => {
+  if (k === 'cry') {
+    const V = typeof foeVoice === 'function' ? foeVoice(S.fac).taunt : ['Vorwärts!'];
+    return V[rnd(V.length)];
+  }
+  const L = RFT[k].L;
+  return L[rnd(L.length)](n || '');
+};
+/* Anlässe aus den Bildern der Schlacht */
+function rfCands(r) {
+  const F = r.frames || [],
+    mine = new Map(),
+    C = [],
+    gn = S.opp && S.opp.gn ? S.opp.gn : '',
+    /* Stand der Blutfehde vor dieser Schlacht (33-fehde.js schreibt sie im selben Haken schon fort) */
+    feh = S.rfFeh || null;
+  (r.rep || []).forEach(o => {
+    if (o.side !== 0 || o.bid == null || o.id == null) return;
+    const u = S.units.find(x => x.uid === o.id);
+    /* Namen von vor dieser Schlacht (Taten aus dieser Schlacht zählen erst ab der nächsten) */
+    if (u) mine.set(o.bid, { u, n: u.tat && u.tat.r !== S.round ? u.tat.n : u.gn || '', named: !!((u.tat && u.tat.r !== S.round) || u.gn) });
+  });
+  const who = id => {
+      const m = mine.get(id);
+      return m ? (m.named ? m.n : U[m.u.t].n) : '';
+    },
+    add = (k, i, side, w, n) => C.push({ k, fi: i, t: F[i].t, side, who: w, txt: rfSay(k, n), pr: RFT[k].pr });
+  let first = false,
+    fled = 0;
+  const lastU = [...mine.entries()].find(([, m]) => m.u.tat && m.u.tat.k === 'last' && m.u.tat.r !== S.round);
+  /* Beginn: Rache oder Schlachtruf */
+  const i0 = F.findIndex(f => f.t >= RFQ.t0);
+  if (i0 >= 0) {
+    const named = [...mine.values()].find(m => m.named);
+    if (feh) add('rache', i0, 0, named ? named.n : 'Dein Heer', feh.fall[feh.fall.length - 1].n);
+    else add('cry', i0, 0, named ? named.n : 'Dein Heer');
+  }
+  F.forEach((f, i) => {
+    for (const e of f.ev || []) {
+      if (e.kill && e.side === 0) {
+        const m = mine.get(e.id);
+        if (!first) {
+          first = true;
+          add('first', i, 0, who(e.id) || 'Dein Heer');
+        } else if (m && m.named) add('kill', i, 0, m.n);
+      }
+      if (e.kill && e.side === 1 && gn && f.t >= RFQ.foeT0) {
+        const m = mine.get(e.tid);
+        if (m && m.named) add('hohn', i, 1, gn, regBare(m.n));
+      }
+      if (e.charge && e.side === 0 && mine.has(e.id)) add('charge', i, 0, who(e.id));
+      if (e.k === 'flee' && e.side === 0) {
+        fled++;
+        const m = mine.get(e.id);
+        if (m && m.u.sham) add('schande', i, 0, who(e.id));
+        else if (m) add('flee', i, 0, who(e.id));
+        if (lastU && lastU[0] !== e.id && fled >= 2) add('halt', i, 0, lastU[1].n);
+      }
+      if (e.k === 'rally' && e.side === 0 && mine.has(e.id)) add('rally', i, 0, who(e.id));
+      if (e.k === 'brk' && e.side === 1) add('brk', i, 0, 'Dein Heer');
+      if (e.k === 'chfall') {
+        const c = e.c && CHR[e.c] ? CHR[e.c] : null;
+        if (e.side === 1 && c && c.gen) add('chfoe', i, 0, 'Dein Heer');
+        if (e.side === 0 && c && c.hero) add('chme', i, 0, who(e.id) || 'Dein Heer', c.n.split(' ')[0]);
+      }
+    }
+  });
+  return C;
+}
+/* Auswahl: wichtige zuerst, Abstand halten */
+function rfPlan(r) {
+  const C = rfCands(r).sort((a, b) => b.pr - a.pr || a.t - b.t),
+    P = [];
+  for (const c of C) {
+    if (P.length >= RFQ.max) break;
+    if (c.side === 1 && c.t < RFQ.foeT0) continue;
+    if (P.some(p => Math.abs(p.t - c.t) < RFQ.gap)) continue;
+    P.push(c);
+  }
+  return P.sort((a, b) => a.fi - b.fi).map(({ fi, side, who, txt, k }) => ({ fi, side, who, t: txt, k }));
+}
+hookOn('battle', r => {
+  if (!S || S.mp || !S.fac || !r || !r.frames) return;
+  S.rufe = rfPlan(r);
+});
+{
+  const fight0 = fight;
+  fight = function () {
+    const F = typeof fehNow === 'function' ? fehNow() : null;
+    if (S && !S.mp) S.rfFeh = F ? { ...F, fall: F.fall.slice() } : null;
+    return fight0.apply(this, arguments);
+  };
+}
+hookOn('newRun', () => {
+  S.rufe = [];
+});
+/* Wiedergabe: Sprechblase zum passenden Bild */
+hookOn('fx', () => {
+  if (!S || !S.rufe || !S.rufe.length || S.phase !== 'battle' || typeof document === 'undefined' || !document.getElementById) return;
+  const R = S.rufe.find(x => x.fi === S.fi);
+  if (!R) return;
+  let Q = document.getElementById('rufQ');
+  if (!Q) {
+    const host = document.getElementById('board');
+    if (!host || !host.parentNode || !document.createElement) return;
+    Q = document.createElement('div');
+    Q.id = 'rufQ';
+    host.parentNode.insertBefore(Q, host);
+  }
+  const B = document.getElementById('board'),
+    rc = B && B.getBoundingClientRect ? B.getBoundingClientRect() : null;
+  if (rc && rc.height) Q.style.top = `${Math.max(8, Math.round(R.side ? rc.top + 10 : rc.bottom - 64))}px`;
+  /* Animation neu starten */
+  Q.className = '';
+  void Q.offsetWidth;
+  Q.className = `on ${R.side ? 'foe' : 'me'}`;
+  Q.innerHTML = `<b>${R.who}:</b> „${R.t}“`;
+});
+REAKX.push(
+  () =>
+    `<b>Rufe in der Schlacht:</b> Während der Schlacht rufen deine Regimenter – beim Ansturm, beim ersten Blut, wenn der Feind bricht oder sie selbst fliehen. Regimenter mit Namen rufen mit Namen, und der feindliche General höhnt, wenn er eines von ihnen vernichtet.`
+);
+
 /* Autobattler · Chronik des Feldzugs (Florens, 2.12., 23:02 – Vorschlag 7). Doc: claude/reaktionen.md
    Das Spiel schreibt mit, was dein Heer erlebt (S.chron = [{ r: Schlacht, k: Art, t: Text, x: Zusatz }]):
    Schlachten (mit General und Ort, 33-foe-echo.js), Taten und Schande (33-taten.js), Ruhm und Erzfeind (33-glory.js),
@@ -30106,7 +30841,7 @@ hookOn('newRun', () => {
 
 const CHRQ = { keep: 60, show: 40 };
 /* Art → Zeichen in der Liste */
-const CHRK = { schlacht: '⚔', tat: '★', ruhm: '★', nem: '☠', held: '✦', ruf: '⚖', folge: '↻', marsch: '⚑', konter: '◎', evt: '•', ort: '◆' };
+const CHRK = { schlacht: '⚔', tat: '★', ruhm: '★', nem: '☠', held: '✦', ruf: '⚖', folge: '↻', marsch: '⚑', konter: '◎', evt: '•', ort: '◆', fehde: '⚔', volk: '⚑', erbe: '✦' };
 function chronAdd(k, t, x) {
   if (!S || S.mp || !S.fac || !t) return;
   const L = (S.chron = S.chron || []);
@@ -41966,7 +42701,7 @@ function rulesHTML() {
     (typeof glRules === 'function' ? sec('ruhm', 'Ruhm, Narben und Erzfeind', glRules(ul)) : '') +
     /* Das Spiel reagiert auf dich (claude/reaktionen.md) */
     (typeof rufRules === 'function'
-      ? sec('reaktion', 'Das Spiel reagiert auf dich', ul([rufRules(), folRules(), tatRules(), konRules(), spRules(), marRules(), chronRules()]))
+      ? sec('reaktion', 'Das Spiel reagiert auf dich', ul([rufRules(), folRules(), tatRules(), konRules(), spRules(), marRules(), chronRules(), ...(typeof REAKX !== 'undefined' ? REAKX.map(f => f()) : [])]))
       : '') +
     (typeof trRules === 'function' ? sec('schatz', 'Schatzkarte und Artefakt-Sätze', trRules(ul)) : '') +
     (typeof qRules === 'function' ? sec('auftraege', 'Heldenaufträge', qRules(ul)) : '') +

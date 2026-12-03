@@ -235,7 +235,7 @@ function rulesHTML() {
     (typeof glRules === 'function' ? sec('ruhm', 'Ruhm, Narben und Erzfeind', glRules(ul)) : '') +
     /* Das Spiel reagiert auf dich (claude/reaktionen.md) */
     (typeof rufRules === 'function'
-      ? sec('reaktion', 'Das Spiel reagiert auf dich', ul([rufRules(), folRules(), tatRules(), konRules(), spRules(), marRules(), chronRules()]))
+      ? sec('reaktion', 'Das Spiel reagiert auf dich', ul([rufRules(), folRules(), tatRules(), konRules(), spRules(), marRules(), chronRules(), ...(typeof REAKX !== 'undefined' ? REAKX.map(f => f()) : [])]))
       : '') +
     (typeof trRules === 'function' ? sec('schatz', 'Schatzkarte und Artefakt-Sätze', trRules(ul)) : '') +
     (typeof qRules === 'function' ? sec('auftraege', 'Heldenaufträge', qRules(ul)) : '') +

@@ -9,7 +9,7 @@
 
 const CHRQ = { keep: 60, show: 40 };
 /* Art → Zeichen in der Liste */
-const CHRK = { schlacht: '⚔', tat: '★', ruhm: '★', nem: '☠', held: '✦', ruf: '⚖', folge: '↻', marsch: '⚑', konter: '◎', evt: '•', ort: '◆' };
+const CHRK = { schlacht: '⚔', tat: '★', ruhm: '★', nem: '☠', held: '✦', ruf: '⚖', folge: '↻', marsch: '⚑', konter: '◎', evt: '•', ort: '◆', fehde: '⚔', volk: '⚑', erbe: '✦' };
 function chronAdd(k, t, x) {
   if (!S || S.mp || !S.fac || !t) return;
   const L = (S.chron = S.chron || []);

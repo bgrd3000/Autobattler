@@ -110,7 +110,8 @@ const foePick = L => L[rnd(L.length)],
       if (G.length && Math.random() < FOEQ.gef) {
         const n = foePick(G);
         used.push(n);
-        ai.gn = `${n} ${foePick(NEMB)}`;
+        /* Silvia: „die Unbezwungene“ statt „der …“ */
+        ai.gn = `${n} ${n === 'Silvia' ? foePick(NEMB).replace(/^der /, 'die ') : foePick(NEMB)}`;
         ai.gef = n;
       } else ai.gn = `${foePick(NEMN[ai.fac] || NEMN.or)} ${foePick(NEMB)}`;
     }

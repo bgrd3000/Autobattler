@@ -7969,3 +7969,45 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   font-style: italic;
   color: #ffe9a8;
 }
+
+/* Rufe in der Schlacht (33-rufe.js): eigene Regimenter unten, Gegner oben */
+#rufQ {
+  position: fixed;
+  left: 50%;
+  z-index: 59;
+  max-width: min(88vw, 380px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#rufQ.on {
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.3;
+  box-shadow: 0 4px 14px #0009;
+  animation: rufQ 3.2s ease-out forwards;
+}
+#rufQ.me {
+  border: 1px solid #c9a55a;
+  background: #141a24e6;
+  color: #f3e6c4;
+}
+#rufQ.foe {
+  border: 1px solid #b8323a;
+  background: #1a0c0ee6;
+  color: #ffe0d6;
+}
+@keyframes rufQ {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  10%,
+  75% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+  }
+}
