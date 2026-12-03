@@ -92,6 +92,13 @@ function gfxModels(o, deg, ms, seen) {
     side = o.side === 1 ? 1 : 0,
     loose = o.fm === 'skirm' || o.fm === 'horde',
     now = performance.now();
+  /* Wende: Figuren drehen auf der Stelle statt durch den Block zu laufen (48-gfx-wende.js) */
+  const GP = guPerm(o, n, a, j => {
+    const [cx, cy] = fmSlot(o.fm, j, n, f, rk),
+      lx = cx * cw - o.w / 2,
+      ly = cy * chh - o.d / 2;
+    return [lx * ca - ly * sa, lx * sa + ly * ca];
+  });
   /* Mannstärke je Regiment merken: wer über dieser Zahl verschwindet, ist gefallen (nicht bloß außer Sicht) */
   GU.rn.set(o.k, n);
   GU.regs.add(o.k);
@@ -104,7 +111,7 @@ function gfxModels(o, deg, ms, seen) {
       m.F = F;
       m.fi = -1;
     }
-    const [cx, cy] = fmSlot(o.fm, i, n, f, rk),
+    const [cx, cy] = fmSlot(o.fm, GP.P ? GP.P[i] : i, n, f, rk),
       jit = o.fm === 'skirm' ? (big ? 1.2 : 2.2) : o.fm === 'horde' ? 1.4 : 1,
       lx = (cx + m.jx * jit) * cw - o.w / 2,
       ly = (cy + m.jy * jit) * chh - o.d / 2,
@@ -140,6 +147,7 @@ function gfxModels(o, deg, ms, seen) {
       m.t0 = now;
       m.dl = dl;
       m.du = Math.max(1, ms * m.df - dl);
+      if (GP.turn) m.du = Math.max(m.du, GWX.du);
     }
   }
 }

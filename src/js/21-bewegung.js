@@ -8,6 +8,10 @@
      • Die 90°-Wende im Marsch (Block wird Kolonne) nur bei weitem Ziel (qZiel Schritt); bei nahem Ziel wird geschwenkt.
      • Eine Wende-Kolonne bleibt mindestens qHalt Sekunden stehen, bevor sie zurück in die Linie formt
        (vorher: Wende → sofort zurück → wieder Wende).
+     • Linien-Fußvolk, das zurück in die Reihe soll, wartet, bis die Linie herankommt (bewWarten).
+     • Kurze Wege nach hinten (bis rueckMax Schritt, kein Feind als Ziel) geht ein Regiment rückwärts, statt Kehrt zu machen.
+     • Im Nahkampf erst umschwenken, wenn vorn eine Weile niemand steht, nicht gleich wieder (bewNahWende, bewNahKegel);
+       sichtbares Drehen höchstens drehMax rad/s.
      • Wende und Umformen im Stand laufen sichtbar ab: der Block dreht sich über die ganze Dauer statt am Ende
        mit einem Ruck (nicht bei der 90°-Wende zur Kolonne: dort bleibt die Fläche, die Männer drehen sich).
    Wasser und Hindernisse – „bleiben hängen, Umweg zu spät, Stau an der Furt, Formation zerfällt“:
@@ -25,6 +29,15 @@ const BEWX = {
   tween: 1,
   steadyA: 0.35,
   steadyT: 1.2,
+  rueckMax: 14,
+  nahHalt: 0.8,
+  nahCd: 3,
+  nahKegel: 1.5,
+  drehMax: 1,
+  warten: 1,
+  warteW: 2.1,
+  warteFeind: 12,
+  rueckW: 2.1,
   /* Abstand vom Rand in der Wegfindung: Zusatzkosten je Zelle (2,5 Schritt) mit 1, 2, 3 Zellen Abstand */
   clr: [12, 6, 2],
   colT: 1,
@@ -69,13 +82,57 @@ function bewSteady(u, hd) {
   }
   return hd;
 }
+/* Nahkampf ohne Flackern (Florens, 2.12., 23:34: „Einige Einheiten flackern noch, weil sie sehr schnell die Richtung
+   wechseln. Vor allem im Nahkampf“): Ein Regiment im Nahkampf schwenkt erst zum Gegner an Flanke oder Rücken um,
+   wenn vorn nahHalt Sekunden lang niemand mehr steht, und frühestens nahCd Sekunden nach dem letzten Umschwenken.
+   Nach einem Umschwenken zählt eine Weile ein breiterer Kegel als „vorn“ (nahKegel) – sonst schwenkt es wieder,
+   sobald der Gegner ein Stück zur Seite rückt. */
+function bewNahWende(u) {
+  if (!BEWX.on || u.sg) return true;
+  const t = CTX.t;
+  if (t - (u.nwL ?? -9) > DT * 1.5) u.nwS = t;
+  u.nwL = t;
+  if (t - u.nwS < BEWX.nahHalt) return false;
+  if (t - (u.nwE ?? -99) < BEWX.nahCd) return false;
+  u.nwE = t;
+  return true;
+}
+const bewNahKegel = u => (BEWX.on && !u.sg && CTX.t - (u.nwE ?? -99) < BEWX.nahCd + 3 ? BEWX.nahKegel : 1.1);
+/* Warten statt zurück in die Reihe (Florens, 2.12., 23:14: „Ein Regiment, was wieder in die Reihe soll, kann auch
+   warten“): Linien-Fußvolk, dessen Punkt-Ziel (kein Feind) hinter ihm liegt (> warteW), bleibt stehen und wartet,
+   bis die Linie herankommt – kein Kehrt, kein Rückwärtsgehen. Nicht bei Feind in der Nähe, nicht auf der Flucht. */
+function bewWarten(A, goal) {
+  const { u, foesA } = A;
+  if (!BEWX.on || !BEWX.warten || !goal || goal.stay || u.flee || u.pin || u.sg || !laneUnit(u)) return false;
+  if (goal.id != null && goal.hp != null) return false;
+  if (u.task && u.task.k === 'back') return false;
+  if (Math.hypot(goal.x - u.x, goal.y - u.y) < 2) return false;
+  const a = Math.atan2(goal.y - u.y, goal.x - u.x),
+    e = Math.abs(Math.atan2(Math.sin(a - u.fa), Math.cos(a - u.fa)));
+  if (e <= BEWX.warteW) return false;
+  return !foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= BEWX.warteFeind);
+}
+/* Rückwärts statt Kehrt: liegt ein Punkt-Ziel (kein Feind) schräg hinter dem Regiment und höchstens rueckMax Schritt
+   entfernt, geht es mit Blick nach vorn rückwärts (langsamer) – vorher: Kehrt, ein paar Schritte, wieder Kehrt
+   (vor allem Geschütze, die sich hinter die Linie zurückziehen, und Blöcke, die in ihre Linie zurückrücken) */
+function bewRueck(u, goal, dx, dy) {
+  if (!BEWX.on || u.sg || u.flee || u.cls === 'fly' || u.rfT) return 0;
+  if (goal.id != null && goal.side !== u.side && goal.hp != null) return 0;
+  const L = Math.hypot(goal.x - u.x, goal.y - u.y);
+  if (L > BEWX.rueckMax || Math.hypot(dx, dy) < 0.05) return 0;
+  const e = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - u.fa), Math.cos(Math.atan2(dy, dx) - u.fa)));
+  return e > BEWX.rueckW ? 1 : 0;
+}
 /* sichtbares Drehen während einer Wende/eines Umformens im Stand (aus actStatus, solange t < rfT) */
 function bewTween(u, t) {
   if (!BEWX.on || !BEWX.tween || u.rfQ || u.rfL || u.sg || u.rfA == null) return;
   if (u.twA !== u.rfT) {
-    u.twA = u.rfT;
     u.twF = u.fa;
     u.twS = t - DT;
+    /* höchstens drehMax rad/s: eine große Drehung dauert entsprechend länger */
+    const d0 = Math.abs(Math.atan2(Math.sin(u.rfA - u.fa), Math.cos(u.rfA - u.fa)));
+    if (BEWX.drehMax) u.rfT = Math.max(u.rfT, u.twS + d0 / BEWX.drehMax);
+    u.twA = u.rfT;
   }
   let d = u.rfA - u.twF;
   d = Math.atan2(Math.sin(d), Math.cos(d));

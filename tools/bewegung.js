@@ -23,9 +23,9 @@ const mkEl=()=>({get parentElement(){return mkEl()},addEventListener(){},getBoun
 const els={};var CLICK;globalThis.document={currentScript:{src:'test'},getElementById:id=>els[id]||(els[id]=mkEl()),createElement:mkEl,createElementNS:mkEl,addEventListener:(t,f)=>{if(t==='click')CLICK=f}};
 globalThis.setInterval=()=>0;globalThis.clearInterval=()=>0;globalThis.setTimeout=()=>0;globalThis.performance={now:()=>0};`;
 const bridge = `
-const MV = { on: false, b: null, dbg: [], dbgC: '', tr: '', trN: 0, trace: [], bat: 0 };
+const MV = { on: false, b: null, kehrt: [], kN: {}, dbg: [], dbgC: '', tr: '', trN: 0, trace: [], bat: 0 };
 const mvNew = () => ({ ticks: 0, wantW: 0, festW: 0, festO: 0, rev: 0, jump: 0, jumpRf: 0, hangT: 0, rf: 0, rfFast: 0, want: 0, hangW: 0, hangO: 0, blk: 0,
-  cav: {}, cavT0: [], wet: 0, why: {}, whyF: {}, revW: {} });
+  cav: {}, cavT0: [], wet: 0, why: {}, whyF: {}, revW: {}, nkT: {}, nkRuck: {}, nkRev: {} });
 {
   const angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
   const sep0 = separate;
@@ -42,6 +42,29 @@ const mvNew = () => ({ ticks: 0, wantW: 0, festW: 0, festO: 0, rev: 0, jump: 0, 
       /* Pendeln: Drehung in Gegenrichtung zur Drehung der letzten zwei Takte (beide merklich) */
       const prev = Math.abs(m.d1) > 0.08 ? m.d1 : m.d2;
       if (Math.abs(d) > 0.08 && Math.abs(prev) > 0.08 && Math.sign(d) !== Math.sign(prev)) { M.rev++; const w = u._mvG ? 'marsch' : u.pin ? 'nahkampf' : u.rfT ? 'wende' : 'stand'; M.revW[w] = (M.revW[w] || 0) + 1; }
+      /* Kehrt: Blick um ≥ 130° gegenüber dem Blick vor ≤ 3 s */
+      m.h = m.h || [];
+      m.h.push([CTX.t, u.fa]);
+      while (m.h.length && CTX.t - m.h[0][0] > 3) m.h.shift();
+      if (CTX.t - (m.kT ?? -9) > 4 && m.h.some(([, f]) => Math.abs(angd(u.fa, f)) > 2.27)) {
+        m.kT = CTX.t;
+        const foes = CTX.us.filter(o => o.side !== u.side && o.hp > 0 && !UB(o).king);
+        const nf = foes.sort((a, b) => gapAB(u, a) - gapAB(u, b))[0];
+        const g = u._gl;
+        const why = [u._ph || '?', u.flee ? 'flieht' : '', u.rfT ? 'wende' : 'schwenk',
+          g && !g.stay ? (Math.abs(angd(Math.atan2(g.y - u.y, g.x - u.x), m.h[0][1])) > 2 ? 'ziel-hinten' : 'ziel-vorn') : 'kein-ziel',
+          g && g.id != null ? (g.side === u.side ? 'ziel-freund' : 'ziel-feind') : g ? 'ziel-punkt' : '',
+          u.task ? 'task-' + u.task.k : '', u.byp ? 'umgehen' : '', u.lurk ? 'lauert' : ''].filter(Boolean).join(' ');
+        MV.kN[why] = (MV.kN[why] || 0) + 1;
+        if (MV.kehrt.length < 60) MV.kehrt.push({ t: CTX.t, u: u.t, rolle: ROLE[u.t], cls: u.cls, why, nf: nf ? +gapAB(u, nf).toFixed(0) : -1, nfHinten: nf ? Math.abs(angd(Math.atan2(nf.y - u.y, nf.x - u.x), m.h[0][1])) > 2 : null, pin: !!u.pin, hp: +(u.hp / u.max).toFixed(2), g: g && !g.stay ? [Math.round(g.x - u.x), Math.round(g.y - u.y)] : null });
+      }
+      /* Nahkampf-Flackern: Takt mit Feind in Reichweite (≤ 1,5) – Ruck (> 30° in einem Takt) und Richtungsumkehr */
+      if (CTX.us.some(o => o.side !== u.side && o.hp > 0 && !UB(o).king && gapAB(u, o) <= 1.5)) {
+        const k = (u.sg ? 'einzel' : 'block') + '/' + (u._ph || '?');
+        M.nkT[k] = (M.nkT[k] || 0) + 1;
+        if (Math.abs(d) > 0.52) { M.nkRuck[k] = (M.nkRuck[k] || 0) + 1; const w = 'ruck:' + (m.rf ? (m.rq ? 'ende-90-kolonne' : m.rl ? 'ende-zurueck-linie' : 'ende-wende') : u.rfT ? 'waehrend' : 'sonst:' + (u._ph || '?')); M.why[w] = (M.why[w] || 0) + 1; }
+        if (Math.abs(d) > 0.08 && Math.abs(prev) > 0.08 && Math.sign(d) !== Math.sign(prev)) M.nkRev[k] = (M.nkRev[k] || 0) + 1;
+      }
       m.d2 = m.d1;
       m.d1 = d;
       m.fa = u.fa;
@@ -55,6 +78,8 @@ const mvNew = () => ({ ticks: 0, wantW: 0, festW: 0, festO: 0, rev: 0, jump: 0, 
         m.rfE = CTX.t;
       }
       m.rf = u.rfT ? 1 : 0;
+      m.rq = u.rfQ ? 1 : 0;
+      m.rl = u.rfL ? 1 : 0;
       m.w = u.w;
       m.n = u.n;
       if (u._mvG) {
@@ -97,10 +122,18 @@ const mvNew = () => ({ ticks: 0, wantW: 0, festW: 0, festO: 0, rev: 0, jump: 0, 
   const melee0 = actMelee;
   actMelee = function (A) {
     const b = A.u.rfT;
+    A.u._ph = 'nahkampf';
     const r = melee0(A);
     if (!b && A.u.rfT) A.u._rfW = 'nah';
     return r;
   };
+  /* Kehrt-Analyse: Phase merken, in der act() endet */
+  const st0 = actStatus, pin0 = actPin, ab0 = actAbilities, rg0 = actRanged, gl0 = actGoal;
+  actStatus = function (u, ...a) { u._ph = 'status'; return st0(u, ...a); };
+  actPin = function (A) { A.u._ph = 'pin'; return pin0(A); };
+  actAbilities = function (A) { A.u._ph = 'faehigkeit'; return ab0(A); };
+  actRanged = function (A) { A.u._ph = 'fernkampf'; return rg0(A); };
+  actGoal = function (A) { A.u._ph = 'marsch'; const g = gl0(A); A.u._gl = g; return g; };
   const am0 = actMove;
   actMove = function (A, goal) {
     if (MV.on && goal && !goal.stay) A.u._mvG = { x: goal.x, y: goal.y, ux: A.u.x, uy: A.u.y };
@@ -229,7 +262,7 @@ for (let r = 0; r < runs; r++)
         dur += res.dur || 0;
         const M = A.MV.b;
         for (const k of ['ticks', 'wantW', 'festW', 'festO', 'rev', 'jump', 'jumpRf', 'hangT', 'rf', 'rfFast', 'want', 'hangW', 'hangO', 'blk', 'wet']) T[k] += M[k];
-        for (const q of ['why', 'whyF', 'revW']) for (const k in M[q]) T[q][k] = (T[q][k] || 0) + M[q][k];
+        for (const q of ['why', 'whyF', 'revW', 'nkT', 'nkRuck', 'nkRev']) for (const k in M[q]) T[q][k] = (T[q][k] || 0) + M[q][k];
         for (const k in M.cav) {
           const C = T.cav[k] || (T.cav[k] = { chg: 0, front: 0, flank: 0, rear: 0, pike: 0, blocked: 0 });
           for (const q in C) C[q] += M.cav[k][q];
@@ -248,6 +281,7 @@ const out = {
   dauer: +(dur / Math.max(1, nBat)).toFixed(1),
   pendelnJeMin: +(T.rev / min).toFixed(3),
   pendelnArt: Object.fromEntries(Object.entries(T.revW).map(([k, v]) => [k, +(v / min).toFixed(3)])),
+  nahkampf: Object.fromEntries(Object.entries(T.nkT).map(([k, v]) => [k, { min: +(v * 0.5 / 60).toFixed(1), ruckJeMin: +((T.nkRuck[k] || 0) / (v * 0.5 / 60)).toFixed(2), umkehrJeMin: +((T.nkRev[k] || 0) / (v * 0.5 / 60)).toFixed(2) }])),
   spruengeJeMin: +(T.jump / min).toFixed(3),
   spruengeWendeJeMin: +(T.jumpRf / min).toFixed(3),
   haengtDrehen: +((100 * T.hangT) / Math.max(1, T.want)).toFixed(2) + ' %',
@@ -268,5 +302,6 @@ const out = {
 };
 console.log(JSON.stringify(out, null, 1));
 if (process.env.TR) fs.writeFileSync('/tmp/trace.txt', A.MV.trace.join('\n'));
+if (process.env.KEHRT) fs.writeFileSync(process.env.KEHRT, JSON.stringify({ zahl: Object.entries(A.MV.kN).sort((a, b) => b[1] - a[1]), faelle: A.MV.kehrt }, null, 0).replace(/},{/g, '},\n{'));
 if (process.env.DBG) fs.writeFileSync(process.env.DBG, JSON.stringify(A.MV.dbg, null, 0).replace(/},{/g, '},\n{'));
 if (process.env.OUT) fs.writeFileSync(process.env.OUT, JSON.stringify(out));

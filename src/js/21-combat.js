@@ -1803,9 +1803,11 @@ function actMelee(A) {
     const reach = foes.filter(o => gap(o) <= 1.2 && flyEngage(u, o));
     if (reach.length) {
       /* Regimenter kämpfen nur nach vorn; steht kein Feind mehr vorn, schwenken sie in 3 s um (wehrlos) */
-      const fr = o => angD(Math.atan2(o.y - u.y, o.x - u.x), u.fa) <= 1.1,
+      const fr = o => angD(Math.atan2(o.y - u.y, o.x - u.x), u.fa) <= bewNahKegel(u),
         front = u.sg ? reach : reach.filter(fr);
       if (!front.length) {
+        /* kein Flackern (21-bewegung.js): erst umschwenken, wenn vorn eine Weile niemand steht, nicht gleich wieder */
+        if (!bewNahWende(u)) return still(), true;
         const n0 = reach.slice().sort((p, q) => gap(p) - gap(q))[0];
         const na = Math.atan2(n0.y - u.y, n0.x - u.x),
           dq = angD(na, u.fa) / (Math.PI / 2);
@@ -2122,6 +2124,8 @@ function actMove(A, goal) {
   /* Umgehung eines blockierenden Freundes hat kurz Vorrang */
   if (u.byp && (CTX.t > u.byp.t || Math.hypot(u.byp.x - u.x, u.byp.y - u.y) < 2)) u.byp = null;
   if (u.byp && !foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= 3)) goal = u.byp;
+  /* soll zurück in die Reihe: lieber warten, bis die Linie herankommt (21-bewegung.js) */
+  if (goal !== u.byp && bewWarten(A, goal)) return A.still();
   let [dx, dy] = steer(u, goal.x, goal.y);
   [dx, dy] = actAvoid(A, dx, dy);
   actColumn(A, goal, dx, dy);
@@ -2132,7 +2136,9 @@ function actMove(A, goal) {
       u,
       dx,
       dy,
-      (u.ord === 'auto' && !cmdOK(u) ? 0.88 : u.task && u.task.k === 'slow' ? 0.6 : 1) * cohesion(u, foesA)
+      (u.ord === 'auto' && !cmdOK(u) ? 0.88 : u.task && u.task.k === 'slow' ? 0.6 : 1) * cohesion(u, foesA),
+      /* kurzer Weg nach hinten: rückwärts gehen statt Kehrt (21-bewegung.js) */
+      bewRueck(u, goal, dx, dy)
     );
   /* festgefahren am Wasser oder Hindernis? (21-bewegung.js) */
   bewHang(A, goal, ox, oy);
