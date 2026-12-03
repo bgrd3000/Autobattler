@@ -232,19 +232,59 @@ function dpHead() {
 /* Inhalt von #fbar: beim Aufstellen Heerliste, darunter Charaktere und Gegenstände wie bisher (fieldBar ohne Einheiten) */
 function dpBar() {
   if (typeof dzSync === 'function') dzSync();
-  if (!dpOn()) return '';
+  if (!dpOn()) {
+    dpSideFill('');
+    return '';
+  }
   const L = dpOrder();
   if (typeof requestAnimationFrame === 'function' && typeof cancelAnimationFrame === 'function') {
     cancelAnimationFrame(DP.fitT);
     DP.fitT = requestAnimationFrame(dpFit);
   }
-  return `<div class="dp">${dpHead()}<div class="rsvl dpl" id="dpl">${L.length ? L.map(dpChipHTML).join('') : '<span class="none">Noch keine Einheiten – erst im Schritt „Bauen“ welche bauen.</span>'}</div></div>${fieldBar(true)}`;
+  const chips = L.length ? L.map(dpChipHTML).join('') : '<span class="none">Noch keine Einheiten – erst im Schritt „Rüsten“ welche bauen.</span>';
+  /* seitliche Karte: die Regimenter stehen als Spalte links neben der Karte (Florens, 2.12.) – dort liegt auch
+     der eigene Streifen; unter der Karte bleiben Kopfzeile, Charaktere und Gegenstände */
+  if (dpSide()) {
+    dpSideFill(`<div class="rsvl dpl" id="dpl">${chips}</div>`);
+    return `<div class="dp">${dpHead()}</div>${fieldBar(true)}`;
+  }
+  dpSideFill('');
+  return `<div class="dp">${dpHead()}<div class="rsvl dpl" id="dpl">${chips}</div></div>${fieldBar(true)}`;
+}
+/* Heerliste neben der Karte: nur beim Aufstellen auf seitlichen Karten */
+const dpSide = () => dpOn() && !!S.map && isLat(S.map);
+/* Spalte #dpside links von der Karte (wird beim ersten Gebrauch in .bgrid vor .bwrap eingehängt); leer = weg.
+   Die Klasse dps an .bgrid schaltet das Nebeneinander in style.css. */
+function dpSideFill(html) {
+  if (typeof document === 'undefined' || !document.querySelector) return;
+  const grid = document.querySelector('.bgrid'),
+    bw = grid && grid.querySelector('.bwrap');
+  if (!grid || !bw || !grid.classList) return;
+  let el = document.getElementById('dpside');
+  if (!el) {
+    if (!html || !document.createElement) return;
+    el = document.createElement('div');
+    el.id = 'dpside';
+    el.className = 'dpside';
+    grid.insertBefore(el, bw);
+  }
+  if (el.dataset.h !== html) {
+    el.innerHTML = html;
+    el.dataset.h = html;
+  }
+  grid.classList.toggle('dps', !!html);
 }
 /* Höhe der Heerliste: genau der Rest des Bildschirms über der Fußleiste – Karte und Liste passen auf einen Blick.
    Nur auf schmalen Schirmen und nur, wenn die Seite nicht verschoben ist (sonst springt die Liste beim Scrollen). */
 function dpFit() {
   const el = typeof document !== 'undefined' && document.getElementById && document.getElementById('dpl');
   if (!el || !el.getBoundingClientRect) return;
+  /* neben der Karte: so hoch wie die Karte */
+  if (el.parentElement && el.parentElement.id === 'dpside') {
+    const bw = document.querySelector('.bgrid .bwrap');
+    el.style.maxHeight = bw && bw.offsetHeight ? bw.offsetHeight + 'px' : '';
+    return;
+  }
   const nb = document.getElementById('navb'),
     nav = nb && nb.offsetHeight ? nb.offsetHeight : 0,
     top = el.getBoundingClientRect().top + (window.scrollY || 0),

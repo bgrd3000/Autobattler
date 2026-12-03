@@ -53,6 +53,8 @@ function invRender() {
     const nb = $('navb');
     el.style.bottom = (nb && nb.offsetHeight ? nb.offsetHeight : 0) + 'px';
   };
-  fit();
-  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fit); /* die Knopfleiste wird nach dem Lager gezeichnet */
+  /* erst vor dem nächsten Bild messen (die Knopfleiste wird nach dem Lager gezeichnet); sofort zu messen zwänge
+     den Browser, mitten im Bildaufbau die ganze Seite zu vermessen. Ohne rAF (Tests) gleich. */
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fit);
+  else fit();
 }

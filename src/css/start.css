@@ -268,3 +268,57 @@ body.startOn #burgBg {
   font-size: 10px;
   opacity: 0.6;
 }
+
+/* ── Kleinigkeiten (Durchgang 2.12. nachts) ──
+   Titel: alle paar Sekunden zieht ein Glanz über die Schrift. Menü: die Knöpfe kommen nacheinander herein.
+   Der Tutorial-Knopf für Neue glimmt weich statt eines harten Rahmens. Alles ruht bei „Bewegung reduzieren“. */
+.startP .sth-title h1 {
+  background:
+    linear-gradient(105deg, transparent 42%, #ffffffd9 50%, transparent 58%) 220% 0 / 220% 100% no-repeat,
+    linear-gradient(180deg, #fff2c8 0%, #f2c64c 45%, #a86a1e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: sthShine 7s 1.4s ease-in-out infinite;
+}
+@keyframes sthShine {
+  0%,
+  72% {
+    background-position: 220% 0, 0 0;
+  }
+  100% {
+    background-position: -120% 0, 0 0;
+  }
+}
+.sth-menu > .stbig,
+.sth-menu > .sth-row {
+  animation: sthIn 0.5s ease-out both;
+}
+.sth-menu > :nth-child(1) {
+  animation-delay: 0.25s;
+}
+.sth-menu > :nth-child(2) {
+  animation-delay: 0.33s;
+}
+.sth-menu > :nth-child(3) {
+  animation-delay: 0.41s;
+}
+.sth-menu > :nth-child(4) {
+  animation-delay: 0.49s;
+}
+:root body .startP .stbig.tutnew {
+  box-shadow: 0 0 0 1px #f2c64c66, 0 0 14px #f2c64c55;
+  animation: sthIn 0.5s 0.33s ease-out both, sthNew 2.6s 1s ease-in-out infinite;
+}
+@keyframes sthNew {
+  50% {
+    box-shadow: 0 0 0 1px #f2c64caa, 0 0 22px #f2c64c99;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .startP .sth-title h1,
+  .sth-menu > .stbig,
+  .sth-menu > .sth-row,
+  :root body .startP .stbig.tutnew {
+    animation: none;
+  }
+}

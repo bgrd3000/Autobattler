@@ -36,7 +36,7 @@ function alcAllow(sel, st) {
 function fmSock(st, v, cls, empty) {
   const stone = s => `<span class="estone">${gemSVG(s)}</span>`;
   return st
-    ? `<button class="eslot on ${cls}" data-a="alcPick" data-v="${v}" title="herausnehmen"><span class="esock">${stone(st)}</span><small>${alcNm(st)}</small></button>`
+    ? `<button class="eslot on ${cls}" data-a="alcPick" data-v="${v}" title="herausnehmen" style="--sc:${(RES[st.k] && RES[st.k].c) || '#ff9a3c'}"><span class="esock">${stone(st)}</span><small>${alcNm(st)}</small></button>`
     : `<span class="eslot ${cls}"><span class="esock"></span><small>${empty}</small></span>`;
 }
 /* die Fassung mit Überschrift je nach erstem Stein; idx = S.alc (Plätze im Lager), sel = die Steine dazu */

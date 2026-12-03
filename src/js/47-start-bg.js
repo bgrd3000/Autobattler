@@ -94,7 +94,7 @@ function sbgCastle(g, W, H, t, G) {
   bpx(g, cx - 1, yb - 49, 1, 7, '#3b3340');
   for (let j = 0; j < 7; j++) {
     const o = Math.round(Math.sin(t * 5 - j * 0.9) * (j / 4));
-    bpx(g, cx + j, yb - 49 + o, 1, 3, j % 3 === 1 ? '#d9a441' : '#b23a34');
+    bpx(g, cx + j, yb - 49 + o, 1, 3, j % 3 === 1 ? sbgFlag()[1] : sbgFlag()[0]);
   }
   /* Torfackeln */
   [cx + 11, cx + 19].forEach((x, i) => {
@@ -107,6 +107,23 @@ function sbgCastle(g, W, H, t, G) {
 }
 /* Weg: x-Stelle für p = 0 (Tor) bis 1 (unterer Bildrand) */
 const sbgPathX = (G, p) => G.cx + 15 + Math.sin(p * 3) * 6 + p * 14;
+/* Farben des Banners: die des zuletzt gespielten Volkes aus dem gespeicherten Feldzug (TS_FOLK, 42-tabscene-volk.js),
+   sonst Rot und Gold. Der Spielstand wird höchstens alle zwei Sekunden nachgesehen. */
+const SBG_FLAG = { t: -9, c: ['#b23a34', '#d9a441'] };
+function sbgFlag() {
+  const now = typeof performance !== 'undefined' ? performance.now() / 1000 : 0;
+  if (now - SBG_FLAG.t > 2) {
+    SBG_FLAG.t = now;
+    let c = ['#b23a34', '#d9a441'];
+    try {
+      const d = typeof saveInfo === 'function' ? saveInfo() : null,
+        F = d && typeof TS_FOLK !== 'undefined' ? TS_FOLK[d.S.fac] : null;
+      if (F) c = F.flag;
+    } catch (e) {}
+    SBG_FLAG.c = c;
+  }
+  return SBG_FLAG.c;
+}
 function sbgDraw(g, W, H, t) {
   const G = sbgGeo(W, H);
   sbgSky(g, W, H);

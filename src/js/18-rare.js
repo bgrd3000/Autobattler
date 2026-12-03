@@ -1,16 +1,19 @@
 /* Autobattler · Seltene Einheiten (0.18)
    Wer eine Einheit aus Steinen hoher Güte baut, bekommt mit etwas Glück statt ihrer eine seltene Einheit ihres Volkes.
-   · Chance: RAREQ je Gütepunkt (◆) der gebauten Einheit, höchstens RAREMAX. Güte 1 + 1 → 0 %, 2 + 2 → 10 %, 3 + 3 → 20 %.
+   · Chance (Florens, 2.12.: „Ab Güte 7“): erst ab Güte RAREMIN (◆) der gebauten Einheit, dann RAREQ je Gütepunkt ab
+     RAREMIN, höchstens RAREMAX. Güte 6 → 0 %, 7 → 5 %, 8 → 10 %, 9 → 15 %, 10 → 20 %.
      Kommen mehrere seltene Einheiten in Frage, entscheidet der Zufall.
    · Nur aus bestimmten Grundeinheiten (src); jede seltene Einheit höchstens einmal je Heer.
    · Vier Arten (k): 'fa' eigene Fähigkeit (x, dazu RUF), 'we' ein besserer Wert (st: Zuschlag, hpF: LP-Faktor),
      'sl' zusätzlicher Ausrüstungsplatz (xs, z. B. ✦ Artefakt), 'ne' ganz neue Truppengattung für das Volk
      (Werte und Gestalt einer Einheit eines anderen Volkes, im eigenen Volk gezeichnet).
-   · Kein Rezept, keine Kombination. Sterne: verschmilzt mit einer ihrer Grundeinheiten (src) mit gleich vielen Sternen.
+   · Kein Rezept. Kombiniert wie ihre Grundeinheiten zu geheimen Abarten (19-rare-combo.js).
+     Sterne: verschmilzt mit einer ihrer Grundeinheiten (src) mit gleich vielen Sternen.
    Neue seltene Einheiten: eine Zeile in RARE ergänzen. Die Werte kommen aus der Vorlage (base, fertige Werte nach
    11-units.js); eine Fähigkeit muss eine sein, die der Kampf aus dem Profil liest (21-combat.js). */
-const RAREQ = 0.05,
-  RAREMAX = 0.3,
+const RAREMIN = 7,
+  RAREQ = 0.05,
+  RAREMAX = 0.2,
   RUF = { hp: 1.3, atk: 1 } /* Art 'fa': LP ×1,3, +1 Angriff gegenüber der Vorlage */,
   RIMR = '#c9a0ff' /* Rahmenfarbe seltener Einheiten */;
 /* Kürzel: Art, Name, Vorlage, entsteht aus, Änderung (x/st/hpF/xs), Text (Name, Wirkung), Icon (UICO-Bildsprache), Beschreibung */
@@ -359,7 +362,7 @@ function rareMake(c, R) {
 for (const c in RARE) rareMake(c, RARE[c]);
 const isRareU = t => !!(U[t] && U[t].rare);
 /* Chance auf eine seltene Einheit bei Güte q (◆) */
-const rareP = q => Math.min(RAREMAX, RAREQ * Math.max(0, q || 0));
+const rareP = q => ((q || 0) < RAREMIN ? 0 : Math.min(RAREMAX, RAREQ * (q - RAREMIN + 1)));
 /* Würfelt beim Bauen: seltene Einheit statt t – oder null. units = das Heer (je seltene Einheit höchstens eine) */
 function rareOf(t, q, units) {
   const L = (RSRC[t] || []).filter(c => U[c] && !(units || []).some(u => u.t === c)),

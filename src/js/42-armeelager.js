@@ -1,5 +1,6 @@
 /* Autobattler · Reiter „Armeelager“ beim Rüsten (Florens, 2.12.) – ersetzt „Ausrüsten“ und den Reiter „Charaktere“.
-   Kompaktes Roster: je Regiment eine kleine Karte
+   Kompaktes Roster: Stab und Regimenter als Kacheln in zwei Spalten (.altiles); eine aufgeklappte Kachel nimmt die
+   ganze Breite. Je Regiment eine kleine Karte
      · Kopf: Bild, Name, Sterne, Güte, Rolle, Knopf „mehr“
      · Werte als klare Kästchen (alVals); was Ausrüstung oder Charakter anheben, ist grün
      · Charakter und Ausrüstung als kleine Symbole (alMini) – Gegenstand wählen und Symbol antippen legt an
@@ -103,12 +104,13 @@ function alUnit(u, selSl, selCh, selIt, freeN) {
     lead = canLead(u),
     open = AL.open.has(u.uid),
     rank = typeof dpRank === 'function' ? dpRank(u) : `<em class="dpq"><b>${'★'.repeat(u.s || 1)}</b></em>`,
-    head = `<div class="alh"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><span class="aln"><strong>${uname(u.t, u.el)}</strong>${rank}</span>${typeof roleTag === 'function' ? roleTag(u.t) : ''}${u.pos ? '<span class="alf">Feld</span>' : ''}<button class="almore${open ? ' on' : ''}" data-a="alMore" data-v="${u.uid}" aria-expanded="${open}">${open ? 'weniger ▴' : 'mehr ▾'}</button></div>`,
+    head = `<div class="alh"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><span class="aln"><strong>${uname(u.t, u.el)}</strong>${rank}</span>${typeof roleTag === 'function' ? roleTag(u.t) : ''}${u.pos ? '<span class="alf">Feld</span>' : ''}${open ? `<button class="almore on" data-a="alMore" data-v="${u.uid}" aria-expanded="true">weniger ▴</button>` : ''}</div>`,
+    more = `<button class="almore bar" data-a="alMore" data-v="${u.uid}" aria-expanded="false">mehr ▾</button>`,
     /* „Charakter zuweisen“: groß, wenn einer gewählt ist; klein, solange einer im Stab wartet */
-    addCh = !ch && lead && (selCh || freeN) ? `<button class="almc add${selCh ? ' ctgt' : ''}" data-a="alCh" data-v="${u.uid}"><span class="alplus">＋</span> Charakter${selCh ? ' zuweisen' : ''}</button>` : '',
+    addCh = !ch && lead && (selCh || freeN) ? `<button class="almc add${selCh ? ' ctgt' : ''}" data-a="alCh" data-v="${u.uid}" title="Charakter zuweisen" aria-label="Charakter zuweisen"><span class="alplus">＋♛</span><span class="alt">${selCh ? 'zuweisen' : 'Charakter'}</span></button>` : '',
     mini = `<div class="almr">${ch ? `<button class="almc" data-a="alMore" data-v="${u.uid}" title="${esc(CHR[ch.c].n)}"><span class="ti">${chSVG(ch.c)}</span>${CHR[ch.c].free ? `<b>${CHR[ch.c].n}</b>` : ''}</button>${CHR[ch.c].free ? '' : SLC.map(sl => alMini(ch, sl, selSl)).join('')}<i class="alsep"></i>` : addCh}${slotsOf(u).map(sl => alMini(u, sl, selSl)).join('')}</div>`,
     full = `<div class="alx">${alRules(u)}${ch ? `<div class="alch on">${alChHead(ch)}<button class="gx" data-a="alDet" data-v="${ch.id}" aria-label="zurück in den Stab" title="zurück in den Stab">✕</button></div>${CHR[ch.c].free ? '' : `<div class="gslots alcs">${SLC.map(sl => alSlot(ch, sl, selSl)).join('')}</div>`}` : addCh}<div class="gslots">${slotsOf(u).map(sl => alSlot(u, sl, selSl)).join('')}</div></div>`;
-  return `<div class="alr${u.pos ? ' onf' : ''}${open ? ' open' : ''}">${head}${alVals(u)}${alPrev(u, selCh, selIt, selSl)}${open ? full : mini}</div>`;
+  return `<div class="alr${u.pos ? ' onf' : ''}${open ? ' open' : ''} ro-${typeof roleOf === 'function' ? roleOf(u) || 'x' : 'x'} st${u.s || 1}">${head}${alVals(u)}${alPrev(u, selCh, selIt, selSl)}${open ? full : mini + more}</div>`;
 }
 function campPanel() {
   const its = S.stash.map((st, i) => [st, i]).filter(([st]) => st.type === 'rel' && RELI[st.r]),
@@ -135,7 +137,7 @@ function campPanel() {
     stab = free
       .map(
         ch =>
-          `<div class="alr als${S.selC === ch.id ? ' sel' : ''}"><button class="alch pick" data-a="alSel" data-v="${ch.id}">${alChHead(ch)}<span class="alpk">${S.selC === ch.id ? 'gewählt' : 'wählen'}</span></button><details class="chd"><summary>Wirkung & Befehlsradius</summary>${chExplain(ch.c, ch.q)}</details>${CHR[ch.c].free ? '' : `<div class="gslots alcs">${SLC.map(sl => alSlot(ch, sl, selSl)).join('')}</div>`}</div>`
+          `<div class="alr als${S.selC === ch.id ? ' sel' : ''}"><button class="alch pick" data-a="alSel" data-v="${ch.id}">${alChHead(ch)}<span class="alpk">${S.selC === ch.id ? 'gewählt' : 'wählen'}</span></button>${CHR[ch.c].free ? '' : `<div class="almr">${SLC.map(sl => alMini(ch, sl, selSl)).join('')}</div>`}<details class="chd"><summary>Wirkung</summary>${chExplain(ch.c, ch.q)}</details></div>`
       )
       .join(''),
     onF = us.filter(u => u.pos).length,
@@ -156,8 +158,8 @@ function campPanel() {
         : '') +
     `<div class="al">` +
     (grp || its.length ? `<div class="alsec gstash" data-gt="stash"><h4>Gegenstände im Lager</h4>${grp}</div>` : '') +
-    (stab ? `<div class="alsec"><h4>Stab <small>ohne Regiment</small></h4>${stab}</div>` : '') +
-    `<div class="alsec"><h4>Regimenter</h4>${us.map(u => alUnit(u, selSl, S.selC ? gch(S.selC) : null, selIt, free.length)).join('') || '<p class="note">Noch keine Regimenter – im Reiter Truppen bauen.</p>'}</div>` +
+    (stab ? `<div class="alsec"><h4>Stab <small>ohne Regiment</small></h4><div class="altiles">${stab}</div></div>` : '') +
+    `<div class="alsec"><h4>Regimenter</h4>${us.length ? `<div class="altiles">${us.map(u => alUnit(u, selSl, S.selC ? gch(S.selC) : null, selIt, free.length)).join('')}</div>` : '<p class="note">Noch keine Regimenter – im Reiter Truppen bauen.</p>'}</div>` +
     (typeof chRecruitList === 'function'
       ? `<details class="alrec"><summary>Charaktere: alle Rezepte</summary><p class="hint2 one">Angeworben wird im Reiter Truppen unter „Jetzt möglich“, sobald die Steine da sind.</p>${chRecruitList([])}</details>`
       : '') +

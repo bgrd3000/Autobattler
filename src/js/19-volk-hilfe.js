@@ -80,7 +80,7 @@ const pctT = x => `${String(Math.round(x * 1000) / 10).replace('.', ',')} %`;
 /* Stufe-3-Einheiten mit Stein (needEl) */
 const volkNeedList = f =>
   Object.keys(U)
-    .filter(c => U[c].fac === f && U[c].needEl && RES[U[c].needEl])
+    .filter(c => U[c].fac === f && U[c].needEl && RES[U[c].needEl] && !U[c].rsec)
     .map(c => `${U[c].n}: ${RES[U[c].needEl].n}-Stein`);
 /* ganze Erklärung als HTML; kurz = nur Kern und Abschnitte (Volkswahl) */
 function volkHelpHTML(f, kurz) {
