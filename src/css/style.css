@@ -8772,14 +8772,14 @@ body[data-bt='gear'] .tabsc {
 .fzweg {
   fill: none;
   stroke: #2a1f12;
-  stroke-width: 0.6;
-  stroke-dasharray: 1.4 1;
+  stroke-width: 2px;
+  stroke-dasharray: 6 4;
   stroke-linejoin: round;
 }
 .fzgo {
   stroke: #f3e6c4;
-  stroke-width: 0.45;
-  stroke-dasharray: 0.5 0.9;
+  stroke-width: 1.5px;
+  stroke-dasharray: 2 3;
   opacity: 0.85;
 }
 .fzw circle {
@@ -8909,4 +8909,61 @@ body[data-bt='gear'] .tabsc {
 }
 .fzk4 {
   color: #6b4744;
+}
+.fzmap.img {
+  background: #2f5163;
+}
+.fzimg {
+  image-rendering: pixelated;
+}
+.fzort {
+  font-family: Georgia, serif;
+  font-weight: 700;
+  fill: #20170d;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #f3e6c4d0;
+  stroke-width: 0.35px;
+  pointer-events: none;
+}
+.fzort.b {
+  font-style: italic;
+  fill: #4a1712;
+}
+.fzreg {
+  font-family: Georgia, serif;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: #2a1f12b0;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #f3e6c480;
+  stroke-width: 0.3px;
+  pointer-events: none;
+}
+.fzunter {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 6px;
+}
+.fzmini {
+  flex: 0 0 34%;
+  width: 34%;
+  height: auto;
+  aspect-ratio: 70 / 100;
+  border: 1px solid #6b5332;
+  border-radius: 4px;
+  background: #2f5163;
+}
+.fzrahmen {
+  fill: #d2a24f22;
+  stroke: #ffd36b;
+  stroke-width: 1.5px;
+}
+.fzunter .fzleg {
+  margin: 0;
+  line-height: 1.5;
 }

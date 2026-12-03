@@ -1,70 +1,22 @@
 /* Autobattler · Feldzugskarte (Florens, 3.12., 08:14: „Karte auf einer Seite, andere Seite zeigt die Schlachten, mit
    Belohnung, und einem Strich, der zu einem Kreuz auf der Karte führt, wo die Schlacht stattfindet“; Multiple-Choice:
-   feste Weltkarte, bisheriger Weg mit Siegen/Niederlagen, ersetzt das Kartenwahl-Fenster). Doc: claude/feldzugkarte.md
-   - WELT: ein festes Land im Hochformat (0…70 × 0…100) mit den acht Landschaften aus 20-biome.js – Winterland im Norden,
-     Herbstland und Heide darunter, Grünland in der Mitte, Blütenland und Steppe, Wüste, Aschenland im Süden; dazu Meer.
-     Die Gebiete entstehen aus Kernpunkten (nächster Kern mit etwas Rauschen), gemalt als Pixel-Raster wie das Spiel.
-   - fzPos(i): fester Ort jedes Schlachtfelds MAPS[i] in seiner Landschaft (aus der Nummer gewürfelt, bleibt immer gleich).
-   - Weg: S.fzk = [{ i, out, r }] je geschlagener Schlacht (Haken 'battle'); gestrichelt, ⚔ Sieg / ✕ Niederlage.
+   feste Weltkarte, bisheriger Weg mit Siegen/Niederlagen, ersetzt das Kartenwahl-Fenster. 08:38: „Die Karte sollte ein
+   Ausschnitt der Weltkarte sein. Dann aber viel viel detailreicher!“). Doc: claude/feldzugkarte.md
+   - Die Welt selbst (Land, Flüsse, Orte, gemaltes Bild) steht in 42-weltkarte.js.
+   - fzPos(i): fester Ort jedes Schlachtfelds MAPS[i] in seiner Landschaft (aus der Nummer gewürfelt, nie im Wasser).
+   - fzView: Ausschnitt um Standort, Kreuze und die letzten Schlachten (Hochformat, mindestens FZQ.min breit); darunter
+     eine kleine Übersicht der ganzen Welt mit dem Rahmen des Ausschnitts.
+   - Weg: S.fzk = [{ i, out, r }] je geschlagener Schlacht (Haken 'battle'); gestrichelt, Sieg/Niederlage als Punkte.
    - routeModal (42-panels.js) wird ersetzt: links die Karte, rechts die Schlachtfelder der Wahl als Karten (Schilder aus
-     ROUTETAGS, also auch die Beute je Schlachtfeld, sobald es sie gibt). Ein Strich führt von jeder Karte zu ihrem Kreuz
-     auf der Landkarte (fzLines, nach jedem Zeichnen und bei Größenänderung). Kreuz und Karte wählen beide das Feld.
-   Neue Landschaft: Kern in WELT.seed, Farbe in WELT.col, Zeichen in WELT.deco. */
+     ROUTETAGS, also auch die Beute je Schlachtfeld). Ein Strich führt von jeder Karte zu ihrem Kreuz (fzLines, nach jedem
+     Zeichnen und bei Größenänderung). Kreuz und Karte wählen beide das Feld.
+   - Ohne gemaltes Bild (Tests, solange es im Leerlauf entsteht) zeigt die Karte das grobe Raster aus fzLand. */
 
-/* gap: Mindestabstand der Kreuze untereinander und zum Standort (Kartenmaß) */
-const FZQ = { gap: 8 };
-const WELT = {
-  w: 70,
-  h: 100,
-  cell: 1.75 /* Rasterweite des gemalten Landes */,
-  /* Kerne der Gebiete [x, y]; mehrere Kerne je Gebiet erlaubt. '~' = Meer */
-  seed: {
-    winter: [[24, 7], [48, 9]],
-    herbst: [[17, 27]],
-    heide: [[51, 27]],
-    '': [[34, 45]],
-    bluete: [[12, 60]],
-    steppe: [[47, 59]],
-    wueste: [[44, 77]],
-    asche: [[54, 93]],
-    '~': [[-6, 86], [-4, 100], [20, 104], [76, 4], [74, 40], [-6, 40]]
-  },
-  col: {
-    winter: '#d9e1e4',
-    herbst: '#b98a4e',
-    heide: '#6c7a58',
-    '': '#7d9c58',
-    bluete: '#a9b866',
-    steppe: '#c3ae68',
-    wueste: '#dcc28a',
-    asche: '#5b4a45',
-    '~': '#3b5868'
-  },
-  /* Zeichen je Landschaft (fzDeco) */
-  deco: { winter: 'berg', herbst: 'baum', heide: 'schilf', '': 'baum', bluete: 'blume', steppe: 'gras', wueste: 'duene', asche: 'vulkan' }
-};
-/* kleine feste Zufallszahl aus Zahlen (immer gleich) */
-const fzHash = (...a) => {
-  let h = 2166136261;
-  for (const v of a) {
-    h ^= Math.round(v * 1000) | 0;
-    h = Math.imul(h, 16777619);
-  }
-  return ((h >>> 0) % 100000) / 100000;
-};
-/* Gebiet an einer Stelle: nächster Kern, Abstand leicht verrauscht (krumme Grenzen) */
-function fzBio(x, y) {
-  let best = '~',
-    bd = 1e9;
-  const n = (fzHash(Math.floor(x / 3), Math.floor(y / 3)) - 0.5) * 7;
-  for (const k in WELT.seed)
-    for (const [sx, sy] of WELT.seed[k]) {
-      const d = Math.hypot(x - sx, y - sy) + (k === '~' ? 2 : 0) + n * (k === '~' ? 0.6 : 0.35);
-      if (d < bd) (bd = d), (best = k);
-    }
-  return best;
-}
-/* Raster-Malerei, einmal gerechnet: je Zeile gleichfarbige Zellen zusammengefasst */
+/* gap: Mindestabstand der Kreuze untereinander und zum Standort (Weltmaß); min: kleinste Breite des Ausschnitts;
+   pad: Rand um die gezeigten Punkte; back: so viele frühere Schlachten bleiben im Ausschnitt */
+const FZQ = { gap: 5, min: 24, pad: 5, back: 2 };
+const FZDECO = { winter: 'berg', herbst: 'baum', heide: 'schilf', '': 'baum', bluete: 'blume', steppe: 'gras', wueste: 'duene', asche: 'vulkan' };
+/* Ersatzkarte ohne Canvas: grobes Raster, je Zeile gleichfarbige Zellen zusammengefasst, einmal gerechnet */
 let FZSVG = '';
 function fzLand() {
   if (FZSVG) return FZSVG;
@@ -94,13 +46,13 @@ function fzLand() {
   /* Zeichen und Namen der Landschaften */
   const D = [],
     T = [];
-  for (const k in WELT.deco) {
+  for (const k in FZDECO) {
     const [sx, sy] = WELT.seed[k][0];
     for (let j = 0; j < 9; j++) {
       const x = sx + (fzHash(k.length, j, 1) - 0.5) * 22,
         y = sy + (fzHash(k.length, j, 2) - 0.5) * 14;
       if (x < 2 || x > WELT.w - 2 || y < 2 || y > WELT.h - 2 || fzBio(x, y) !== k) continue;
-      D.push(fzDeco(WELT.deco[k], x, y));
+      D.push(fzDeco(FZDECO[k], x, y));
     }
     T.push(`<text x="${sx}" y="${sy + (k === 'winter' ? 5 : 6.5)}" class="fzn">${bioName(k)}</text>`);
   }
@@ -131,7 +83,8 @@ function fzPos(i) {
       r = 2 + fzHash(i, t, 4) * (6 + t * 0.4),
       x = sx + Math.cos(a) * r,
       y = sy + Math.sin(a) * r * 1.1;
-    if (x > 4 && x < WELT.w - 4 && y > 4 && y < WELT.h - 4 && fzBio(x, y) === k) {
+    const B = fzBioM(x, y);
+    if (x > 4 && x < WELT.w - 4 && y > 4 && y < WELT.h - 4 && B.k === k && (B.m > 0.8 || t > 18) && !fzWasser(x, y, 0.6)) {
       p = [x, y];
       break;
     }
@@ -146,8 +99,8 @@ function fzSpots(L, cur) {
     let [x, y] = fzPos(i);
     for (let t = 0; t < 12 && taken.some(q => Math.hypot(q[0] - x, q[1] - y) < FZQ.gap); t++) {
       const a = fzHash(i, t, 9) * Math.PI * 2;
-      x = Math.min(WELT.w - 5, Math.max(5, x + Math.cos(a) * 5));
-      y = Math.min(WELT.h - 5, Math.max(5, y + Math.sin(a) * 5));
+      x = Math.min(WELT.w - 4, Math.max(4, x + Math.cos(a) * FZQ.gap * 0.7));
+      y = Math.min(WELT.h - 4, Math.max(4, y + Math.sin(a) * FZQ.gap * 0.7));
     }
     taken.push([x, y]);
     out.push([x, y]);
@@ -164,42 +117,137 @@ hookOn('newRun', () => {
   S.fzk = [];
   S.fzkR = 0;
 });
-/* Landkarte als SVG: Weg, Standort, Kreuze der Wahl (nummeriert) */
+/* Ausschnitt: alle wichtigen Punkte, Hochformat wie die Welt, innerhalb der Welt */
+function fzView(P) {
+  const xs = P.map(p => p[0]),
+    ys = P.map(p => p[1]);
+  let x0 = Math.min(...xs) - FZQ.pad,
+    x1 = Math.max(...xs) + FZQ.pad,
+    y0 = Math.min(...ys) - FZQ.pad,
+    y1 = Math.max(...ys) + FZQ.pad;
+  const ar = WELT.h / WELT.w;
+  let w = Math.max(FZQ.min, x1 - x0, (y1 - y0) / ar);
+  w = Math.min(w, WELT.w);
+  const h = w * ar,
+    cx = (x0 + x1) / 2,
+    cy = (y0 + y1) / 2,
+    x = Math.min(WELT.w - w, Math.max(0, cx - w / 2)),
+    y = Math.min(WELT.h - h, Math.max(0, cy - h / 2));
+  return { x, y, w, h };
+}
+const f1 = v => v.toFixed(2);
+/* Kreuze, die im gewählten Ausschnitt einander (oder den Standort) berühren würden, sanft auseinanderschieben */
+function fzApart(P, cur, d, V) {
+  for (let it = 0; it < 30; it++) {
+    let moved = false;
+    for (let a = 0; a < P.length; a++) {
+      const O = [...P.filter((_, b) => b !== a), ...(cur ? [cur] : [])];
+      for (const q of O) {
+        const dx = P[a][0] - q[0],
+          dy = P[a][1] - q[1],
+          L = Math.hypot(dx, dy) || 0.01;
+        if (L < d) {
+          const k = (d - L) / 2 + 0.05;
+          P[a][0] = Math.min(V.x + V.w - d / 2, Math.max(V.x + d / 2, P[a][0] + (dx / L) * k));
+          P[a][1] = Math.min(V.y + V.h - d / 2, Math.max(V.y + d / 2, P[a][1] + (dy / L) * k + (L < 0.02 ? k : 0)));
+          moved = true;
+        }
+      }
+    }
+    if (!moved) break;
+  }
+  return P;
+}
+/* Landkarte als SVG: Ausschnitt mit Bild, Namen, Weg, Standort, Kreuzen (nummeriert) */
 function fzMapSVG(opts, spots) {
   const W = S.fzk || [],
     pts = W.map(w => fzPos(w.i)),
     cur = S.map ? fzPos(S.map.i) : null,
-    path = pts.length > 1 ? `<polyline points="${pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" class="fzweg"/>` : '',
+    V = fzView([...(cur ? [cur] : []), ...spots, ...pts.slice(-FZQ.back)].concat(cur || spots.length ? [] : [[35, 50]])),
+    s = V.w / WELT.w /* Zeichen gleich groß, egal wie nah */,
+    spread = fzApart(spots, cur, 2 * 3.6 * s * 1.15, V) /* verschiebt spots selbst */,
+    /* Reihenfolge von oben nach unten wie die Karten rechts – so kreuzen sich die Striche nicht */
+    ord = spots.map((p, j) => j).sort((a, b) => spots[a][1] - spots[b][1]),
+    sorted = (opts.splice(0, opts.length, ...ord.map(j => opts[j])), spots.splice(0, spots.length, ...ord.map(j => spots[j]))),
+    fs = V.w * 0.042,
+    url = fzWorldImg(),
+    land = url ? `<image href="${url}" x="0" y="0" width="${WELT.w}" height="${WELT.h}" preserveAspectRatio="none" class="fzimg"/>` : fzLand(),
+    inV = (x, y, m = 0) => x > V.x - m && x < V.x + V.w + m && y > V.y - m && y < V.y + V.h + m,
+    /* Namen nicht unter Kreuzen, Standort und Rand */
+    busy = [...spots, ...(cur ? [cur] : [])],
+    lw = t => t.length * fs * 0.55,
+    free = (x, y, t) => x - lw(t) / 2 > V.x + 0.5 && x + lw(t) / 2 < V.x + V.w - 0.5 && y > V.y + fs && y < V.y + V.h - 0.5 && !busy.some(p => Math.abs(p[0] - x) < lw(t) / 2 + 1.6 * s * 2 && Math.abs(p[1] - y) < 2.2 * s * 2 + fs),
+    RB = [] /* Plätze der Landschaftsnamen */,
+    orte = () =>
+      url
+      ? fzOrte()
+          .filter(o => free(o.x, o.y + fs * 1.5, o.n) && !RB.some(b => Math.abs(b[0] - o.x) < b[2] + lw(o.n) / 2 && Math.abs(b[1] - (o.y + fs * 1.5)) < fs * 1.6))
+          .map(o => `<text x="${f1(o.x)}" y="${f1(o.y + fs * 1.5)}" class="fzort${o.t === 'burg' ? ' b' : ''}" style="font-size:${f1(fs)}px">${o.n}</text>`)
+          .join('')
+      : '',
+    reg = url
+      ? Object.keys(FZDECO)
+          .map(k => {
+            /* Name der Landschaft: an ihrem Kern, sonst am Rand des Ausschnitts, wo sie liegt */
+            let [x, y] = WELT.seed[k][0];
+            if (!inV(x, y, -V.w * 0.1)) {
+              let best = null;
+              for (let gy = 0.2; gy < 1; gy += 0.2)
+                for (let gx = 0.25; gx < 1; gx += 0.25) {
+                  const px = V.x + V.w * gx,
+                    py = V.y + V.h * gy;
+                  if (fzBio(px, py) === k && (!best || Math.hypot(px - x, py - y) < Math.hypot(best[0] - x, best[1] - y))) best = [px, py];
+                }
+              if (!best) return '';
+              [x, y] = best;
+            }
+            /* ganz im Bild */
+            const hw = bioName(k).length * fs * 0.95 * 0.5;
+            x = Math.min(V.x + V.w - hw - 0.5, Math.max(V.x + hw + 0.5, x));
+            /* nicht unter einem Kreuz oder dem Standort: etwas darüber oder darunter */
+            const ok = yy => !busy.some(p => Math.abs(p[0] - x) < hw + 1.6 * s * 2 && Math.abs(p[1] - yy) < 2.2 * s * 2 + fs);
+            y = [y, y + fs * 2.2, y - fs * 2.2, y + fs * 4].find(ok) ?? y;
+            RB.push([x, y, hw]);
+            return `<text x="${f1(x)}" y="${f1(y)}" class="fzreg" style="font-size:${f1(fs * 1.35)}px">${bioName(k)}</text>`;
+          })
+          .join('')
+      : '',
+    path = pts.length > 1 ? `<polyline points="${pts.map(p => p.map(f1).join(',')).join(' ')}" class="fzweg" vector-effect="non-scaling-stroke"/>` : '',
+    tr = (x, y) => `translate(${f1(x)} ${f1(y)}) scale(${f1(s)})`,
     marks = W.map((w, j) => {
       const [x, y] = pts[j];
       return w.out === 'win'
-        ? `<g class="fzw" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>Schlacht ${w.r}: Sieg</title><circle r="1.5"/><path d="M-0.8 -0.8L0.8 0.8M0.8 -0.8L-0.8 0.8"/></g>`
-        : `<g class="fzl" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>Schlacht ${w.r}: Niederlage</title><circle r="1.3"/><path d="M-0.6 -0.6L0.6 0.6M0.6 -0.6L-0.6 0.6"/></g>`;
+        ? `<g class="fzw" transform="${tr(x, y)}"><title>Schlacht ${w.r}: Sieg</title><circle r="1.5"/><path d="M-0.8 -0.8L0.8 0.8M0.8 -0.8L-0.8 0.8"/></g>`
+        : `<g class="fzl" transform="${tr(x, y)}"><title>Schlacht ${w.r}: Niederlage</title><circle r="1.3"/><path d="M-0.6 -0.6L0.6 0.6M0.6 -0.6L-0.6 0.6"/></g>`;
     }).join(''),
-    here = cur
-      ? `<g class="fzhier" transform="translate(${cur[0].toFixed(1)} ${cur[1].toFixed(1)})"><title>Hier steht dein Heer</title><path d="M0 0V-6" /><path d="M0 -6L4 -4.8L0 -3.6Z" class="fzfahne"/></g>`
-      : '',
+    here = cur ? `<g class="fzhier" transform="${tr(cur[0], cur[1])}"><title>Hier steht dein Heer</title><path d="M0 0V-6" /><path d="M0 -6L4 -4.8L0 -3.6Z" class="fzfahne"/></g>` : '',
     X = opts
       .map((i, j) => {
         const [x, y] = spots[j],
           sp = S.rspec && S.rspec.i === i ? ' spec' : '';
-        return `<g class="fzx${sp}" data-a="route${i}" data-fz="${j}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>${MAPS[i].n}</title><circle r="3.6" class="fzhit"/><path d="M-2 -2L2 2M2 -2L-2 2"/><text x="2.6" y="-1.8">${j + 1}</text></g>`;
+        return `<g class="fzx${sp}" data-a="route${i}" data-fz="${j}" transform="${tr(x, y)}"><title>${MAPS[i].n}</title><circle r="3.6" class="fzhit"/><path d="M-2 -2L2 2M2 -2L-2 2"/><text x="2.6" y="-1.8">${j + 1}</text></g>`;
       })
       .join(''),
     /* gepunktete Marschwege vom Standort zu den Kreuzen */
-    go = cur ? spots.map(p => `<line x1="${cur[0].toFixed(1)}" y1="${cur[1].toFixed(1)}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" class="fzgo"/>`).join('') : '';
-  return `<svg class="fzmap" viewBox="0 0 ${WELT.w} ${WELT.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Feldzugskarte">${fzLand()}<rect x="0" y="0" width="${WELT.w}" height="${WELT.h}" class="fzpap"/>${path}${go}${marks}${here}${X}</svg>`;
+    go = cur ? spots.map(p => `<line x1="${f1(cur[0])}" y1="${f1(cur[1])}" x2="${f1(p[0])}" y2="${f1(p[1])}" class="fzgo" vector-effect="non-scaling-stroke"/>`).join('') : '',
+    vb = `${f1(V.x)} ${f1(V.y)} ${f1(V.w)} ${f1(V.h)}`,
+    mini = `<svg class="fzmini" viewBox="0 0 ${WELT.w} ${WELT.h}" aria-label="Übersicht der Welt">${land}<rect x="${f1(V.x)}" y="${f1(V.y)}" width="${f1(V.w)}" height="${f1(V.h)}" class="fzrahmen" vector-effect="non-scaling-stroke"/></svg>`;
+  return {
+    map: `<svg class="fzmap${url ? ' img' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Feldzugskarte">${land}${url ? '' : `<rect x="0" y="0" width="${WELT.w}" height="${WELT.h}" class="fzpap"/>`}${reg}${orte()}${path}${go}${marks}${here}${X}</svg>`,
+    mini
+  };
 }
 /* Kartenwahl: Karte links, Schlachtfelder rechts */
 routeModal = function () {
   const me = rankOrder().findIndex(x => x.n === '') + 1,
-    L = S.ropts || [],
+    L = (S.ropts || []).slice() /* Kopie: fzMapSVG ordnet sie nach der Lage auf der Karte */,
     spots = fzSpots(L, S.map ? S.map.i : null),
+    M = fzMapSVG(L, spots),
     cards = L.map(
       (i, j) =>
-        `<button class="scard fzc${S.rspec && S.rspec.i === i ? ' spec' : ''}" data-a="route${i}" data-fz="${j}"><span class="sh"><span class="fznr">${j + 1}</span><b>${MAPS[i].n}</b></span><span class="sv">${mapSum(MAPS[i])}</span>${typeof routeTag === 'function' ? routeTag(i) : ''}</button>`
+        `<button class="scard fzc${S.rspec && S.rspec.i === i ? ' spec' : ''}" data-a="route${i}" data-fz="${j}" title="${MAPS[i].d || ''}"><span class="sh"><span class="fznr">${j + 1}</span><b>${MAPS[i].n}</b></span><span class="sv">${mapSum(MAPS[i])}</span>${typeof routeTag === 'function' ? routeTag(i) : ''}</button>`
     ).join('');
-  return `<div class="smin fzwrap"><div class="reph"><h2>Nächstes Schlachtfeld</h2><button class="btn sm" data-a="rmap" title="Fenster schließen">✕</button></div><p class="note">${S.msg || ''}</p><div class="fzbox"><div class="fzleft">${fzMapSVG(L, spots)}<p class="fzleg"><span class="fzk1">⚑</span> dein Heer · <span class="fzk2">✕</span> zur Wahl · <span class="fzk3">●</span> Sieg · <span class="fzk4">●</span> Niederlage</p></div><div class="fzright">${cards}</div><svg class="fzlines" aria-hidden="true"></svg></div><details class="rfoe"><summary>Rangliste – du bist auf Platz ${me}</summary>${rankHTML()}</details></div>`;
+  return `<div class="smin fzwrap"><div class="reph"><h2>Nächstes Schlachtfeld</h2><button class="btn sm" data-a="rmap" title="Fenster schließen">✕</button></div><p class="note">${S.msg || ''}</p><div class="fzbox"><div class="fzleft">${M.map}<div class="fzunter">${M.mini}<p class="fzleg"><span class="fzk1">⚑</span> dein Heer<br><span class="fzk2">✕</span> zur Wahl<br><span class="fzk3">●</span> Sieg<br><span class="fzk4">●</span> Niederlage</p></div></div><div class="fzright">${cards}</div><svg class="fzlines" aria-hidden="true"></svg></div><details class="rfoe"><summary>Rangliste – du bist auf Platz ${me}</summary>${rankHTML()}</details></div>`;
 };
 /* Striche von den Karten zu den Kreuzen (nach dem Zeichnen, wenn es ein Layout gibt) */
 function fzLines() {
@@ -209,8 +257,12 @@ function fzLines() {
   const ov = box.querySelector('.fzlines'),
     B = box.getBoundingClientRect();
   if (!ov || !B.width) return;
-  const P = [];
-  box.querySelectorAll('.fzc').forEach(c => {
+  const P = [],
+    mp = box.querySelector('.fzmap'),
+    MR = mp && mp.getBoundingClientRect ? mp.getBoundingClientRect() : null,
+    /* senkrechte Bahn in der Lücke zwischen Karte und Liste: die Striche laufen nicht über Legende und Übersicht */
+    gapX = MR ? MR.right - B.left + 5 : 0;
+  box.querySelectorAll('.fzc').forEach((c, n) => {
     const j = c.dataset.fz,
       x = box.querySelector(`.fzx[data-fz="${j}"] .fzhit`);
     if (!x) return;
@@ -220,8 +272,14 @@ function fzLines() {
       y1 = a.top - B.top + Math.min(22, a.height / 2),
       x2 = b.left - B.left + b.width / 2,
       y2 = b.top - B.top + b.height / 2,
-      mx = (x1 + x2) / 2;
-    P.push(`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}C${mx.toFixed(1)} ${y1.toFixed(1)} ${mx.toFixed(1)} ${y2.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" data-fz="${j}"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3"/>`);
+      /* Eintritt in die Karte auf Höhe des Kreuzes, aber höchstens bis zu ihrem Rand */
+      ye = MR ? Math.min(MR.bottom - B.top - 6, Math.max(MR.top - B.top + 6, y2)) : y2,
+      gx = Math.max(gapX, 0) + n * 4,
+      r = Math.min(8, Math.abs(y1 - ye) / 2);
+    const d = !MR
+      ? `M${x1} ${y1}L${x2} ${y2}`
+      : `M${x1.toFixed(1)} ${y1.toFixed(1)}H${(gx + r).toFixed(1)}Q${gx.toFixed(1)} ${y1.toFixed(1)} ${gx.toFixed(1)} ${(y1 + Math.sign(ye - y1) * r).toFixed(1)}V${(ye - Math.sign(ye - y1) * r).toFixed(1)}Q${gx.toFixed(1)} ${ye.toFixed(1)} ${(gx - r).toFixed(1)} ${ye.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    P.push(`<path d="${d}" data-fz="${j}"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3"/>`);
   });
   ov.setAttribute('viewBox', `0 0 ${B.width.toFixed(1)} ${B.height.toFixed(1)}`);
   ov.innerHTML = P.join('');

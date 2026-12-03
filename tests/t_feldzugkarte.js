@@ -63,7 +63,13 @@ const clean = h => !/undefined|NaN|\[object/.test(h);
         if (r === 2) {
           chk(S.fzk.length === 3 && S.fzk.every(w => w.out && MAPS[w.i]), 'Weg: drei geschlagene Schlachten');
           chk((h.match(/class="fzx/g) || []).length === S.ropts.length && (h.match(/class="scard fzc/g) || []).length === S.ropts.length, 'je Schlachtfeld ein Kreuz und eine Karte');
-          chk(S.ropts.every((i, j) => h.includes(`data-a="route${i}" data-fz="${j}"`)), 'Kreuz und Karte wählen dasselbe Feld');
+          chk(
+            S.ropts.every(i => {
+              const m = [...h.matchAll(new RegExp(`data-a="route${i}" data-fz="(\\d)"`, 'g'))].map(x => x[1]);
+              return m.length === 2 && m[0] === m[1];
+            }),
+            'Kreuz und Karte wählen dasselbe Feld (gleiche Nummer)'
+          );
           chk(/class="fzweg"/.test(h) && (h.match(/class="fz[wl]"/g) || []).length === 3 && /fzhier/.test(h), 'Weg mit Siegen/Niederlagen und Standort');
           chk((h.match(/class="sv"/g) || []).length === S.ropts.length && h.includes('class="sbio"'), 'Karten mit Gelände und Landschaft (Schilder aus ROUTETAGS)');
         }
