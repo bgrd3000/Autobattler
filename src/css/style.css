@@ -8998,3 +8998,81 @@ body[data-bt='gear'] .tabsc {
 .fzkarte .fzmap.over {
   background: none;
 }
+/* Lebende Welt (33-welt-*.js, 42-welt-bild.js): Schilder, Weltgeschehen, Heere auf der Karte */
+.hwelt {
+  display: block;
+  margin-top: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--wc, #9a8a6a);
+  border-left-width: 4px;
+  border-radius: 6px;
+  background: #00000026;
+  color: #e8dcc0;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.wnews {
+  display: block;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border-left: 3px solid #c9a24a;
+  background: #0000002e;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.wnews span {
+  display: block;
+}
+.fzreg2 {
+  font-family: Georgia, serif;
+  font-weight: 700;
+  fill: #2a1f12c0;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #f3e6c4a0;
+  stroke-width: 0.3px;
+  pointer-events: none;
+}
+.wziel {
+  stroke: #c8322a;
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 3;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.wdroht {
+  fill: none;
+  stroke: #ff4a3a;
+  stroke-width: 2px;
+  animation: wpuls 1.4s ease-in-out infinite;
+}
+@keyframes wpuls {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wdroht {
+    animation: none;
+  }
+}
+.wheer .whit {
+  fill: transparent;
+  cursor: help;
+}
+.wheer .wpole {
+  stroke: #2a1f12;
+  stroke-width: 0.35;
+}
+.wheer .wpip {
+  fill: #ffd34a;
+  stroke: #2a1f12;
+  stroke-width: 0.15;
+}
+.wheer:hover path {
+  filter: brightness(1.3);
+}

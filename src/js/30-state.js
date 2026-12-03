@@ -307,6 +307,10 @@ function newRun() {
 }
 /* Völker der KI-Plätze: fest gewählte bleiben (auch dein eigenes Volk darf mehrfach antreten); „Zufall“ nimmt aus den
    Völkern im Spiel das bisher seltenste – erst alle verschiedenen, dann kommt eines doppelt vor */
+/* Gegner einer Runde r auf Schlachtfeld i: reihum jedes KI-Heer. 33-welt-reiche.js ersetzt das (Gegner nach Reich). */
+function foeFor(i, r) {
+  return S.ai[(r - 1) % S.ai.length];
+}
 function seatFacs(mine) {
   const pool = (S.cfg && S.cfg.facs.length ? S.cfg.facs : FK).filter(k => FAC[k]),
     seat = (S.cfg && S.cfg.seat) || [],
@@ -364,7 +368,7 @@ function startRound() {
   });
   /* Feldhauptmann nachrüsten (alte Spielstände, Mehrspieler) */
   if (S.fac) ensureGen(S.chr, S.units, S.fac, () => S.uid++);
-  S.opp = S.mp ? S.mpFoe || S.ai[0] : S.ai[(S.round - 1) % S.ai.length];
+  S.opp = S.mp ? S.mpFoe || S.ai[0] : foeFor(S.map && S.map.i, S.round);
   S.ai.forEach(a => (a.rp = []));
   openPacks();
   S.ename = S.opp.n + (S.opp.fac ? ' · ' + FAC[S.opp.fac].n : '');

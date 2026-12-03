@@ -137,6 +137,10 @@ function fzView(P) {
 }
 const f1 = v => v.toFixed(2);
 /* Name eines Landes auf der Karte (WELT.reich), sonst der Landschaft */
+/* Haken: FZLAYER – weitere SVG-Ebenen über dem Bild (z. B. Heere, 42-welt-bild.js), Aufruf mit { V, s, tr, f1, fs };
+   FZREGSUB – zweite Zeile unter dem Namen eines Reichs (Herr, Halt) */
+const FZLAYER = [],
+  FZREGSUB = [];
 const fzReich = k => (WELT.reich && WELT.reich[k]) || bioName(k);
 /* Kreuze, die im gewählten Ausschnitt einander (oder den Standort) berühren würden, sanft auseinanderschieben */
 function fzApart(P, cur, d, V) {
@@ -184,7 +188,7 @@ function fzMapSVG(opts, spots) {
     orte = () =>
       url
       ? fzOrte()
-          .filter(o => free(o.x, o.y + fs * 1.5, o.n) && !RB.some(b => Math.abs(b[0] - o.x) < b[2] + lw(o.n) / 2 && Math.abs(b[1] - (o.y + fs * 1.5)) < fs * 1.6))
+          .filter(o => free(o.x, o.y + fs * 1.5, o.n) && !RB.some(b => Math.abs(b[0] - o.x) < b[2] + lw(o.n) / 2 && o.y + fs * 1.5 - b[1] > -fs * 1.6 && o.y + fs * 1.5 - b[1] < fs * 1.6 + (b[3] || 0)))
           .map(o => `<text x="${f1(o.x)}" y="${f1(o.y + fs * 1.5)}" class="fzort${o.t === 'burg' ? ' b' : ''}" style="font-size:${f1(fs)}px">${o.n}</text>`)
           .join('')
       : '',
@@ -208,12 +212,16 @@ function fzMapSVG(opts, spots) {
             const hw = fzReich(k).length * fs * 0.95 * 0.5;
             x = Math.min(V.x + V.w - hw - 0.5, Math.max(V.x + hw + 0.5, x));
             /* nicht unter einem Kreuz oder dem Standort: etwas darüber oder darunter */
-            const ok = yy => !busy.some(p => Math.abs(p[0] - x) < hw + 1.6 * s * 2 && Math.abs(p[1] - yy) < 2.2 * s * 2 + fs);
+            const sub = FZREGSUB.map(f => f(k)).filter(Boolean).join(' · '),
+              hh = sub ? fs * 1.25 : 0 /* zweite Zeile */,
+              ok = yy =>
+                !busy.some(p => Math.abs(p[0] - x) < hw + 1.6 * s * 2 && p[1] - yy > -(2.2 * s * 2 + fs + hh) && p[1] - yy < 2.2 * s * 2 + fs) &&
+                !RB.some(b => Math.abs(b[0] - x) < b[2] + hw && yy - b[1] > -(fs * 1.6 + hh) && yy - b[1] < fs * 1.6 + (b[3] || 0));
             const yy = [y, y + fs * 2.2, y - fs * 2.2, y + fs * 4, y - fs * 4, y + fs * 6].find(ok);
             if (yy == null) return '';
             y = yy;
-            RB.push([x, y, hw]);
-            return `<text x="${f1(x)}" y="${f1(y)}" class="fzreg" style="font-size:${f1(fs * 1.35)}px">${fzReich(k)}</text>`;
+            RB.push([x, y, hw, hh]);
+            return `<text x="${f1(x)}" y="${f1(y)}" class="fzreg" style="font-size:${f1(fs * 1.35)}px">${fzReich(k)}</text>${sub ? `<text x="${f1(x)}" y="${f1(y + fs * 1.25)}" class="fzreg2" style="font-size:${f1(fs * 0.9)}px">${sub}</text>` : ''}`;
           })
           .join('')
       : '',
@@ -237,7 +245,7 @@ function fzMapSVG(opts, spots) {
     go = cur ? spots.map(p => `<line x1="${f1(cur[0])}" y1="${f1(cur[1])}" x2="${f1(p[0])}" y2="${f1(p[1])}" class="fzgo" vector-effect="non-scaling-stroke"/>`).join('') : '',
     vb = `${f1(V.x)} ${f1(V.y)} ${f1(V.w)} ${f1(V.h)}`;
   return {
-    map: `<div class="fzkarte">${url ? `<canvas class="fzcv" data-v="${vb}" data-cur="${cur ? cur.map(f1).join(',') : ''}" aria-hidden="true"></canvas>` : ''}<svg class="fzmap${url ? ' over' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Feldzugskarte">${land}${url ? '' : `<rect x="0" y="0" width="${WELT.w}" height="${WELT.h}" class="fzpap"/>`}${reg}${orte()}${path}${go}${marks}${here}${X}</svg></div>`
+    map: `<div class="fzkarte">${url ? `<canvas class="fzcv" data-v="${vb}" data-cur="${cur ? cur.map(f1).join(',') : ''}" aria-hidden="true"></canvas>` : ''}<svg class="fzmap${url ? ' over' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Feldzugskarte">${land}${url ? '' : `<rect x="0" y="0" width="${WELT.w}" height="${WELT.h}" class="fzpap"/>`}${reg}${orte()}${FZLAYER.map(f => f({ V, s, tr, f1, fs })).join('')}${path}${go}${marks}${here}${X}</svg></div>`
   };
 }
 /* Kartenwahl: Karte links, Schlachtfelder rechts */

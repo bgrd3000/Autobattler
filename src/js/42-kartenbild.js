@@ -16,6 +16,12 @@
 
 const KBQ = { res: 2 /* Bildpunkte je CSS-Pixel, mindestens (sonst Gerätepixel) */, maxW: 900, rows: 40, fps: 30, step: 0.24 /* Raster der Zeichen */ };
 const KB = { key: '', st: null, y: 0, done: false, an: null, raf: 0, last: 0, img: null, imgUrl: '' };
+/* Haken für andere Module (33-welt-*, 42-welt-bild.js): key – Teil des Bild-Schlüssels (ändert er sich, wird neu gemalt);
+   tint(T) – Farben je Landschaft eintragen (T[k] = [r,g,b], Schleier und Grenze); ort(o) – Zustand eines Orts
+   ({ s: 'pl' geplündert | 'bef' befreit | '', fl: Fahnenfarbe }); stat(L, P) – Zeichen ins Standbild (L-Einträge wie in
+   kbScatter, P = Weltpunkt → Bildpunkt); anim(ctx, t) – bewegte Zeichen je Bild */
+const KBH = { key: [], tint: [], ort: [], stat: [], anim: [] };
+const kbOrt = o => KBH.ort.reduce((a, f) => a || f(o), null) || { s: '', fl: null };
 const kbOk = () => {
   if (KB.ok != null) return KB.ok;
   try {
@@ -332,6 +338,22 @@ const KBD = {
     kbR(g, x - s * 0.15, y - s * 1.8, s * 0.12, s * 0.22, '#f3d98a');
     return [x, y - s * 2.8, s];
   },
+  /* geplünderter Ort: verkohlte Mauern, eingestürztes Dach; rauch = 0 ohne Rauch */
+  ruine(g, x, y, u, rauch) {
+    const s = u * 0.26;
+    kbShadow(g, x + s * 0.2, y + s * 0.15, s * 0.9, s * 0.3);
+    kbR(g, x - s * 0.6, y - s * 0.45, s * 0.35, s * 0.55, '#6a5a4a');
+    kbR(g, x + s * 0.15, y - s * 0.6, s * 0.45, s * 0.7, '#5a4a3c');
+    kbR(g, x - s * 0.25, y - s * 0.2, s * 0.4, s * 0.3, '#3a2e26');
+    kbR(g, x - s * 0.55, y - s * 0.5, s * 0.25, s * 0.08, '#1e1814');
+    kbR(g, x + s * 0.2, y - s * 0.65, s * 0.35, s * 0.08, '#1e1814');
+    kbR(g, x - s * 0.1, y + s * 0.02, s * 0.5, s * 0.1, '#2a2420');
+    return rauch === 0 ? null : { sm: [x, y - s * 0.6, 0.9, fzHash(x, y) * 6] };
+  },
+  /* Fahnenmast (Farbe des Herrn oder des eigenen Heeres) */
+  mast(g, x, y, u, c) {
+    return { fl: [x, y, u * 0.42, c] };
+  },
   zelt(g, x, y, u, c) {
     const s = u * 0.22;
     kbShadow(g, x + s * 0.3, y, s, s * 0.3);
@@ -382,6 +404,8 @@ function kbBegin(V, cur, W, H) {
   const g = st.getContext('2d');
   g.imageSmoothingEnabled = false;
   Object.assign(KB, { st, g, V, cur, W, H, u: W / V.w, y: 0, done: false, img: g.createImageData(W, H), an: { glitz: [], smoke: [], mills: [], flags: [], lava: [], boats: [], fire: null } });
+  KB.tint = {};
+  KBH.tint.forEach(f => f(KB.tint));
 }
 /* Boden: KBQ.rows Zeilen (in 2er-Blöcken) je Aufruf */
 function kbGroundStep() {
@@ -404,6 +428,13 @@ function kbGroundStep() {
         /* Körnung je Bildpunkt */
         const f = (fzHash(px, py) - 0.5) * 10;
         c = c.map(v => v + f);
+        /* Reiche: Schleier in der Farbe des Herrn, Grenzlinie zum Nachbarn */
+        const T = KB.tint[B.k];
+        if (T) c = c.map((v, j) => v * 0.86 + T[j] * 0.14);
+        if (B.m < 0.13 && B.k2 !== '~' && (T || KB.tint[B.k2])) {
+          const T2 = T || KB.tint[B.k2];
+          c = c.map((v, j) => v * 0.35 + T2[j] * 0.45);
+        }
       } else if (B.m > 0.5 && fzHash(px >> 2, py >> 2) < 0.02) KB.an.glitz.push([px, py, fzHash(px, py, 5) * 6.28]);
       for (let dy = 0; dy < 2 && py + dy < H; dy++)
         for (let dx = 0; dx < 2 && px + dx < W; dx++) {
@@ -588,13 +619,16 @@ function kbScatter() {
   /* Orte */
   for (const o of fzOrte()) {
     if (!kbIn(o.x, o.y, 2)) continue;
-    if (o.t === 'burg') L.push([o.y, 'burg', o.x, o]);
+    const st = kbOrt(o);
+    if (o.t === 'burg') L.push([o.y, st.s === 'pl' ? 'ruine' : 'burg', o.x, st.fl]);
     else {
       for (let h = 0; h < 7; h++) {
         const x = o.x + (fzHash(o.x, h, 1) - 0.5) * 1.8,
           y = o.y + (fzHash(o.y, h, 2) - 0.5) * 1.2;
-        L.push([y, h === 0 ? 'kirche' : h === 6 && !['winter', 'asche'].includes(o.k) ? 'muehle' : 'haus', x, ['#9a3a2a', '#6b4a3a', '#8a5a2a', '#5a5a6a', '#7a3020'][h % 5]]);
+        if (st.s === 'pl') L.push([y, 'ruine', x, h < 2 ? null : 0]);
+        else L.push([y, h === 0 ? 'kirche' : h === 6 && !['winter', 'asche'].includes(o.k) ? 'muehle' : 'haus', x, ['#9a3a2a', '#6b4a3a', '#8a5a2a', '#5a5a6a', '#7a3020'][h % 5]]);
       }
+      if (st.fl) L.push([o.y + 0.7, 'mast', o.x + 1, st.fl]);
     }
   }
   /* Lager des eigenen Heeres */
@@ -603,6 +637,7 @@ function kbScatter() {
     for (let j = 0; j < 5; j++) L.push([cy + (j % 2) * 0.4 - 0.4, 'zelt', cx + (j - 2) * 0.55, ['#c9b98a', '#a8392f', '#d8c8a0'][j % 3]]);
     KB.an.fire = kbP(cx + 0.1, cy + 0.6);
   }
+  KBH.stat.forEach(f => f(L, kbP));
   L.sort((a, b) => a[0] - b[0]);
   for (const it of L) {
     const [y, t, ...rest] = it,
@@ -610,10 +645,14 @@ function kbScatter() {
       [px, py] = kbP(x, y);
     if (t === 'burg') {
       const fl = KBD.burg(g, px, py, u);
-      KB.an.flags.push(fl);
+      KB.an.flags.push([...fl, rest[0] || null]);
       continue;
     }
+    if (!KBD[t]) continue;
     const res = KBD[t](g, px, py, u, ...rest);
+    /* Zeichen mit Fahne oder Rauch (Ruinen, Masten, Heere) */
+    if (res && res.fl) KB.an.flags.push(res.fl);
+    if (res && res.sm) KB.an.smoke.push(res.sm);
     if (t === 'haus' && fzHash(px, py) < 0.45) KB.an.smoke.push([res[0], res[1], 0.6, fzHash(px, py, 9) * 6]);
     if (t === 'muehle') KB.an.mills.push(res);
     if (t === 'vulkan') KB.an.smoke.push([px, py - u * (1.2 + rest[0] * 1.8), 2.2, fzHash(px, 1) * 6]);
@@ -685,9 +724,9 @@ function kbFrame(ctx, t) {
     }
   }
   /* Fahnen der Burgen */
-  for (const [x, y, s] of an.flags) {
+  for (const [x, y, s, col] of an.flags) {
     kbR(ctx, x - 1, y - s * 0.9, Math.max(1, s * 0.08), s * 0.9, '#3a2a1a');
-    ctx.fillStyle = '#b8323a';
+    ctx.fillStyle = col || '#b8323a';
     ctx.beginPath();
     ctx.moveTo(x, y - s * 0.9);
     for (let i = 0; i <= 6; i++) ctx.lineTo(x + (i / 6) * s * 0.8, y - s * 0.9 + Math.sin(t * 5 + i) * s * 0.06);
@@ -739,6 +778,7 @@ function kbFrame(ctx, t) {
       [-r * 0.7, r * 0.15, 0.7]
     ]) kbC(ctx, x + dx, y + dy, r * k * 0.8, 'rgba(255,255,255,0.2)');
   }
+  KBH.anim.forEach(f => f(ctx, t));
 }
 /* Haupt-Schleife: malt in Häppchen, dann bewegt; endet, wenn das Fenster zu ist */
 function kbLoop(now) {
@@ -749,7 +789,7 @@ function kbLoop(now) {
     cssW = el.clientWidth || 260,
     W = Math.min(KBQ.maxW, Math.round(cssW * Math.max(KBQ.res, (typeof window !== 'undefined' && window.devicePixelRatio) || 1))),
     H = Math.round((W * V.h) / V.w),
-    key = [V.x, V.y, V.w, V.h, W, cur ? cur.join() : ''].join('|');
+    key = [V.x, V.y, V.w, V.h, W, cur ? cur.join() : '', ...KBH.key.map(f => f())].join('|');
   if (KB.key !== key) {
     KB.key = key;
     kbBegin(V, cur, W, H);
