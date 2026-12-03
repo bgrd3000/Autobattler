@@ -20,11 +20,30 @@
   const L = [];
   let o = forgeMake([st('k', 1), st('F', 1)], L);
   const R = RELI[o.R.r];
-  chk(R && R.sl === 'w' && near(R.fx.atkP, (FORGE.base.f.v.atk + FGU.atk) * 1.02), 'Waffe aus Quarz + Feuer: Feuer + Werkstoff je 1 Basis (' + Math.round(R.fx.atkP * 100) + ')');
+  chk(R && R.sl === 'w' && near(R.fx.atkP, (FORGE.base.f.v.atk * FORGE.qb[0] + FGU.atk) * fgM(1)), 'Waffe aus Quarz + Feuer: Feuer Güte 1 (qb) + Werkstoff 1 Basis (' + Math.round(R.fx.atkP * 100) + ')');
   o = forgeMake([st('t', 2), st('I', 3), st('R', 1)], L);
   const R2 = RELI[o.R.r];
-  chk(near(R2.fx.hpP, (0.32 * 2 + 0.32) * 1.08) && near(R2.fx.arm, FORGE.base.r.v.arm * 1.08), 'Rüstung: Wasser Güte 3 = 2 Basis, Erde 1 Basis, Werkstoff LP');
+  chk(near(R2.fx.hpP, (FORGE.base.i.v.hp * FORGE.qb[2] + FGU.hp) * fgM(4)) && near(R2.fx.arm, FORGE.base.r.v.arm * FORGE.qb[0] * fgM(4)), 'Rüstung: Wasser Güte 3, Erde Güte 1 nach qb, Werkstoff LP');
   chk(o.q === 2 && rarOf(fgRarQ(12)).n === 'Selten' && rarOf(fgRarQ(20)).n === 'Legendär', 'Seltenheit nach Gesamtgüte');
+
+  /* 3.12. (Florens: „seltene Steine müssen besser sein als wilde Verknüpfungen"): einfache Steine schwach, gute stark;
+     seltene Steine geben Basis auf den Hauptwert und sind in jeder Form besser als Grundsteine gleicher Güte */
+  {
+    const f = (w, wq, ks) => RELI[forgeDef(fgKey(w, wq, ks, -1))];
+    chk(FORGE.qb.every((v, i) => !i || v > FORGE.qb[i - 1]) && FORGE.qb[0] <= 0.5 && FORGE.qb[4] >= 3, 'Güte zählt stark: Güte 1 höchstens 0,5 Basis, Güte 5 mindestens 3');
+    chk(FORGE.qr.every((v, i) => v > FORGE.qb[i]), 'seltener Stein je Güte mehr Basis als ein Grundstein');
+    for (const [w, k] of [['k', 'atkP'], ['t', 'hpP'], ['s', 'ld']])
+      for (const r of ['X', 'L', 'Y'])
+        for (const b of ['F', 'I', 'R', 'D'])
+          if (!(f(w, 2, [st(r), st(r)]).fx[k] > f(w, 2, [st(b), st(b)]).fx[k])) chk(false, `${RES[r].n} ×2 schwächer als ${RES[b].n} ×2 in ${RES[w].n}`);
+    chk(true, 'zwei seltene Steine schlagen zwei Grundsteine auf dem Hauptwert (Waffe, Rüstung, Banner)');
+    const tt = f('a', 2, [st('X'), st('X')]), tf = f('a', 2, [st('F'), st('F')]);
+    chk(tt.fx.aura.atk > tf.fx.aura.atk && tt.tr.hunt && /Regiment des Trägers: Hetzjagd/.test(forgeDesc(forgeDef(fgKey('a', 2, [st('X'), st('X')], -1)))), 'Talisman aus Arkan + Tod + Tod: mehr Aura als Feuer + Feuer, Hetzjagd im Text (' + Math.round(tt.fx.aura.atk) + ' gegen ' + Math.round(tf.fx.aura.atk) + ')');
+    const ch = { c: Object.keys(CHR)[0], q: 1, eq: { t: { r: forgeDef(fgKey('a', 2, [st('X'), st('X')], -1)), q: 2 } } };
+    chk(chFx(ch).tr && chFx(ch).tr.hunt === 5, 'Talisman: Fähigkeit des seltenen Steins wirkt auf das Regiment des Trägers');
+    const q1 = f('k', 3, [st('F', 1), st('F', 1), st('F', 1)]).fx.atkP, q4 = f('k', 3, [st('F', 4), st('F', 4), st('F', 4)]).fx.atkP;
+    chk(q4 > 4 * q1, 'Güte 4 gegen Güte 1: mehr als viermal so stark (' + Math.round(q1 * 100) + ' gegen ' + Math.round(q4 * 100) + ' %)');
+  }
 
   /* Fähigkeiten: Stufe = Güte des seltenen Steins, gleiche addieren sich bis 5 */
   o = forgeMake([st('k', 2), st('Y', 3), st('F', 1)], L);
@@ -105,7 +124,7 @@
   /* 1.12.: Luft gibt Tempo, Werkstoff Güte 6 bei Arkan und Kräuter verdoppelt */
   {
     const a = RELI[forgeDef(fgKey('k', 1, [st('B', 1)], -1))];
-    chk(a.fx.spdP > 0.19 && a.fx.spdP < 0.25, 'Luft: +20 % Tempo je Basis (' + a.fx.spdP + ')');
+    chk(near(a.fx.spdP, FORGE.base.b.v.spd * FORGE.qb[0] * fgM(1)) && FORGE.base.b.v.spd > 0.19, 'Luft: +20 % Tempo je Basis (' + a.fx.spdP + ')');
     const t5 = RELI[forgeDef(fgKey('a', 5, [st('F', 2)], -1))].fx.aura, t6 = RELI[forgeDef(fgKey('a', 6, [st('F', 2)], -1))].fx.aura;
     const k = Object.keys(t6)[0];
     chk(k && t6[k] > t5[k] * 1.9, 'Arkan Güte 6: Aura doppelt (' + t5[k] + ' → ' + t6[k] + ')');

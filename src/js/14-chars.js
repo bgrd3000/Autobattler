@@ -109,7 +109,9 @@ function chFx(ch) {
       if (RELI[A.r].tr && Object.keys(RELI[A.r].tr).length) F.tr = { ...(F.tr || {}), ...RELI[A.r].tr };
       if (RELI[A.r].el && !F.ench) F.ench = RELI[A.r].el;
     }
-    /* Talisman: Aura für das eigene und benachbarte Regimenter */
+    /* Talisman: Aura für das eigene und benachbarte Regimenter; Fähigkeiten seltener Steine (Schmiede) für das eigene */
+    const Tl = eqOf(ch).t;
+    if (Tl && RELI[Tl.r] && RELI[Tl.r].fx && RELI[Tl.r].tr && Object.keys(RELI[Tl.r].tr).length) F.tr = { ...RELI[Tl.r].tr, ...(F.tr || {}) };
     const T = eqAura(ch);
     if (T) {
       if (T.atk) {

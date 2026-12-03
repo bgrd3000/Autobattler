@@ -1,8 +1,10 @@
 /* Autobattler · Schmiede: Alchemie mit Werkstoff und bis zu 5 Plätzen (Florens, 1.12.; Doc claude/alchemie-5-plaetze.md)
    · Ein Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter) bestimmt die Form; seine Güte = Zahl der offenen Plätze (1–5).
    · Grundsteine (Feuer, Wasser, Erde, Luft, Dunkelheit) geben Werte, seltene Steine (Licht … Blut) Fähigkeiten.
-   · Wert je Stein: Güte 1 = 1 Basis, jede Stufe darüber +0,5 (höchstens Güte 5). Gesamtgüte G = Summe der Steine
-     (je höchstens 5, seltene doppelt), Aufschlag × (1 + G/50). Der Werkstoff gibt 1 Basis auf den Hauptwert seiner Form.
+   · Wert je Stein nach Güte (FORGE.qb, höchstens Güte 5): einfache Steine schwach, gute deutlich stärker. Seltene Steine
+     geben zusätzlich Basis auf den Hauptwert der Form (FORGE.qr) – sie sind immer besser als Grundsteine gleicher Güte
+     (Florens, 3.12., 20:34: „seltene Steine müssen besser sein als wilde Verknüpfungen"). Gesamtgüte G = Summe der Steine
+     (je höchstens 5, seltene doppelt), Aufschlag × (1 + G/FORGE.gdiv). Der Werkstoff gibt 1 Basis auf den Hauptwert seiner Form.
    · Güte 6: zusätzliche Sonderfähigkeit des Steins bzw. der Form (zählt nicht weiter zur Güte).
    · Artefakte: ab G 8 mit (G − 7) % Chance; Name und ×1,3 auf alle Werte, manche nur mit bestimmtem seltenem Stein ab Güte 4.
    Gegenstände heißen fx…; ihre Einträge in RELI/RS entstehen bei Bedarf (forgeDef) und tragen exakte Werte (R.fx),
@@ -51,8 +53,10 @@ const FORGE = {
   aura: { atk: 1, hp: 1, arm: 1, ini: 1, ld: 1 },
   slots: 5,
   qmax: 5,
-  step: 0.5,
-  gdiv: 50,
+  /* Basis je Stein nach Güte 1–5 (3.12., vorher 1 + 0,5 je Stufe): Grundsteine, seltene Steine (Hauptwert der Form) */
+  qb: [0.5, 1, 1.8, 2.5, 3.3],
+  qr: [1, 1.5, 2.1, 2.8, 3.6],
+  gdiv: 30,
   /* Artefakte */
   art: { g0: 8, p: 0.01, f: 1.3, being: 0.5 },
   artN: ['Drachenzahn', 'Sternenfall', 'Morgenrot', 'Eisenwille', 'Nachtschwur', 'Ahnenruf', 'Königsstolz', 'Schicksalsband'],
@@ -73,7 +77,8 @@ const FGU = { atk: 0.35, hp: 0.32, arm: 2.6, ini: 1.7, ld: 4, heal: 1 };
 const FORMK = Object.keys(FORGE.form),
   isRareEl = e => !!FORGE.rare[e],
   /* Basis eines Steins nach seiner Güte, Gesamtgüte, Aufschlag */
-  fgB = q => 1 + FORGE.step * (Math.min(FORGE.qmax, q) - 1),
+  fgB = q => FORGE.qb[Math.min(FORGE.qmax, Math.max(1, q)) - 1],
+  fgBR = q => FORGE.qr[Math.min(FORGE.qmax, Math.max(1, q)) - 1],
   fgG = els => els.reduce((s, [e, q]) => s + Math.min(FORGE.qmax, isRareEl(e) ? 2 * q : q), 0),
   fgM = G => 1 + G / FORGE.gdiv,
   /* Seltenheit (Anzeige, rarOf) nach Gesamtgüte: 1–5 Gewöhnlich … 20–25 Legendär */
@@ -103,13 +108,15 @@ function fgCalc(P) {
     sec = typeof isSecretArt === 'function' && isSecretArt(P) /* Geheimrezept (17-secret.js) */,
     M = fgM(G) * (sec ? SECF : P.art >= 0 ? FORGE.art.f : 1),
     B = {}; /* Basis je Grundstein */
+  let BR = 0; /* Basis der seltenen Steine auf den Hauptwert */
   for (const [e, q] of P.els) if (FORGE.base[e]) B[e] = (B[e] || 0) + fgB(q);
-  /* Werte je Basis; der Werkstoff gibt 1 Basis auf den Hauptwert seiner Form (FGU = Wert einer Basis) */
+  else BR += fgBR(q);
+  /* Werte je Basis; Werkstoff (1 Basis) und seltene Steine gehen auf den Hauptwert der Form (FGU = Wert einer Basis) */
   const val = { atk: 0, hp: 0, arm: 0, ini: 0, ld: 0, heal: 0, spd: 0 };
   for (const e in B) for (const k in FORGE.base[e].v) val[k] += FORGE.base[e].v[k] * B[e];
-  val[F.main] += FGU[F.main];
+  val[F.main] += FGU[F.main] * (1 + BR);
   for (const k in val) val[k] *= M;
-  const basis = (Object.values(B).reduce((a, b) => a + b, 0) + 1) * M;
+  const basis = (Object.values(B).reduce((a, b) => a + b, 0) + 1 + BR) * M;
   /* Fähigkeiten: seltene Steine nach Stufe, Güte 6 dazu die Sonderfähigkeit */
   const tr = {},
     lv = {};
@@ -268,7 +275,12 @@ function forgeDesc(id) {
     const A = X.aura;
     for (const [k, n] of [['atk', 'Angriff'], ['arm', 'Rüstung'], ['ld', 'Standhaftigkeit'], ['ini', 'Initiative'], ['heal', 'Heilung je Zug']])
       if (Math.round(A[k])) s.push(`${num(Math.round(A[k]))} ${n}`);
-    return 'Aura im Umkreis von 12: ' + s.join(', ');
+    const t = Object.entries(R.tr || {})
+      .filter(([k]) => !FGP.includes(k))
+      .map(([k, v]) => (FGTX[k] ? FGTX[k](v, R.tr) : TRC[k] ? TRC[k](v) : ''))
+      .filter(Boolean);
+    /* Fähigkeiten seltener Steine wirken auf das Regiment des Trägers (chFx, 14-chars.js) */
+    return 'Aura im Umkreis von 12: ' + (s.join(', ') || '–') + (t.length ? ' · Regiment des Trägers: ' + t.join(' · ') : '');
   }
   if (X.atkP) s.push(`${pt(X.atkP)} Angriff`);
   if (X.hpP) s.push(`${pt(X.hpP)} LP`);
