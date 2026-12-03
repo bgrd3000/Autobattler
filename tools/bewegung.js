@@ -62,7 +62,7 @@ const mvNew = () => ({ ticks: 0, wantW: 0, festW: 0, festO: 0, rev: 0, jump: 0, 
       if (CTX.us.some(o => o.side !== u.side && o.hp > 0 && !UB(o).king && gapAB(u, o) <= 1.5)) {
         const k = (u.sg ? 'einzel' : 'block') + '/' + (u._ph || '?');
         M.nkT[k] = (M.nkT[k] || 0) + 1;
-        if (Math.abs(d) > 0.52) M.nkRuck[k] = (M.nkRuck[k] || 0) + 1;
+        if (Math.abs(d) > 0.52) { M.nkRuck[k] = (M.nkRuck[k] || 0) + 1; const w = 'ruck:' + (m.rf ? (m.rq ? 'ende-90-kolonne' : m.rl ? 'ende-zurueck-linie' : 'ende-wende') : u.rfT ? 'waehrend' : 'sonst:' + (u._ph || '?')); M.why[w] = (M.why[w] || 0) + 1; }
         if (Math.abs(d) > 0.08 && Math.abs(prev) > 0.08 && Math.sign(d) !== Math.sign(prev)) M.nkRev[k] = (M.nkRev[k] || 0) + 1;
       }
       m.d2 = m.d1;
@@ -78,6 +78,8 @@ const mvNew = () => ({ ticks: 0, wantW: 0, festW: 0, festO: 0, rev: 0, jump: 0, 
         m.rfE = CTX.t;
       }
       m.rf = u.rfT ? 1 : 0;
+      m.rq = u.rfQ ? 1 : 0;
+      m.rl = u.rfL ? 1 : 0;
       m.w = u.w;
       m.n = u.n;
       if (u._mvG) {
