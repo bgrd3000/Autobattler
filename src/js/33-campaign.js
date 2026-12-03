@@ -294,11 +294,13 @@ function duelPairs() {
 }
 function duelOne(a, b) {
   const cp = (x, side) => {
-    const L = x.army.map(u => ({ ...u, pos: null, lost: 0 }));
+    const L = x.army.map(u => ({ ...u, pos: null }));
     place(L, side, S.map);
     return L;
   };
-  return { a: a.n, b: b.n, out: simulate(cp(a, 0), cp(b, 1), true, null, null, { map: S.map, w: S.wx }).out };
+  const r = simulate(cp(a, 0), cp(b, 1), true, null, null, { map: S.map, w: S.wx });
+  /* cas: Verluste je Regiment (für die Rekruten, 33-rekruten.js) */
+  return { a: a.n, b: b.n, out: r.out, cas: r.casU };
 }
 /* nach dem Draft: je Leerlauf-Moment ein Duell vorausrechnen */
 function aiDuelSoon() {
@@ -332,6 +334,7 @@ function aiDuel() {
     rec(a.n, z.out);
     rec(b.n, inv(z.out));
     S.duels.push({ a: a.n, b: b.n, out: z.out });
+    hookEmit('duel', a, b, z);
   }
   S.duelRest = P.rest;
 }

@@ -10417,7 +10417,7 @@ const $ = id => document.getElementById(id),
   rnd = n => Math.floor(Math.random() * n);
 /* Erweiterungspunkte: Module hängen sich an, ohne den Kern zu ändern.
    Ereignisse: 'render' (nach jedem Neuzeichnen), 'menu' (Menü geht auf), 'battle' (Ergebnis einer eigenen Schlacht),
-   'newRun' (neuer Feldzug), 'round' (Rundenbeginn), 'paint' (Gelände fertig gemalt: Zeichenfläche, Karte), 'gfxReady' (Grafik-Engine bereit), 'fx' (Effekte eines Kampfbilds). */
+   'newRun' (neuer Feldzug), 'round' (Rundenbeginn), 'paint' (Gelände fertig gemalt: Zeichenfläche, Karte), 'gfxReady' (Grafik-Engine bereit), 'fx' (Effekte eines Kampfbilds), 'duel' (Schlacht zweier KI-Heere: a, b, Ergebnis). */
 const HOOKS = {};
 const hookOn = (ev, fn) => (HOOKS[ev] = HOOKS[ev] || []).push(fn),
   hookEmit = (ev, ...a) => (HOOKS[ev] || []).forEach(fn => fn(...a));
@@ -23512,7 +23512,7 @@ const aiPick = (ai, pk) => {
 const NMAX = 8,
   ARMYMAX = 20,
   LIVESOPT = [1, 3, 5],
-  CFG0 = { n: 5, facs: FK.slice() /* alle Völker, auch die neuen (19-volk-*.js) */, nb: 0, lives: 3, seat: [], army: '' },
+  CFG0 = { n: 5, facs: FK.slice() /* alle Völker, auch die neuen (19-volk-*.js) */, nb: 0, lives: 3, rek: 0 /* Rekruten, 33-rekruten.js */, seat: [], army: '' },
   cfgFix = c => ({
     ...CFG0,
     ...c,
@@ -23521,7 +23521,8 @@ const NMAX = 8,
     seat: Array.isArray(c.seat) ? c.seat.map(f => (FAC[f] ? f : '')) : [],
     army: armyName(c.army),
     nb: 0,
-    lives: LIVESOPT.includes(c.lives) ? c.lives : 3
+    lives: LIVESOPT.includes(c.lives) ? c.lives : 3,
+    rek: [0, 1, 2].includes(c.rek) ? c.rek : 0
   }),
   cfgLoad = () => {
     try {
@@ -25173,11 +25174,13 @@ function duelPairs() {
 }
 function duelOne(a, b) {
   const cp = (x, side) => {
-    const L = x.army.map(u => ({ ...u, pos: null, lost: 0 }));
+    const L = x.army.map(u => ({ ...u, pos: null }));
     place(L, side, S.map);
     return L;
   };
-  return { a: a.n, b: b.n, out: simulate(cp(a, 0), cp(b, 1), true, null, null, { map: S.map, w: S.wx }).out };
+  const r = simulate(cp(a, 0), cp(b, 1), true, null, null, { map: S.map, w: S.wx });
+  /* cas: Verluste je Regiment (für die Rekruten, 33-rekruten.js) */
+  return { a: a.n, b: b.n, out: r.out, cas: r.casU };
 }
 /* nach dem Draft: je Leerlauf-Moment ein Duell vorausrechnen */
 function aiDuelSoon() {
@@ -25211,6 +25214,7 @@ function aiDuel() {
     rec(a.n, z.out);
     rec(b.n, inv(z.out));
     S.duels.push({ a: a.n, b: b.n, out: z.out });
+    hookEmit('duel', a, b, z);
   }
   S.duelRest = P.rest;
 }
@@ -27746,6 +27750,196 @@ EVB.push((u, b) => {
   const P = aiPressNow();
   if (P && (P.hpP || P.atk || P.ld)) evBuf(b, { hpP: P.hpP, atk: P.atk, ld: P.ld });
 });
+
+/* Autobattler · Rekruten (Spieloption, Florens 3.12.2026: „als eigene Option, mit Option a und b“)
+   Aus (Standard): Regimenter sind vor jeder Schlacht wieder voll – wie seit dem 26.11.
+   An: Jedes Regiment kostet so viele Rekruten, wie es Mann hat (Wesen nichts). Reicht der Vorrat nicht,
+   steht es unterbesetzt im Heer. Von den Gefallenen kehrt die Hälfte verwundet zurück, die andere Hälfte fehlt
+   und wird zu Beginn jeder Runde aus dem Vorrat aufgefüllt (teuerste Regimenter zuerst).
+   Zulauf: je Runde REKO.inc, nach einem Sieg ein Teil der gefallenen Gegner, nach einer Niederlage Trost-Rekruten
+   (gegen die Abwärtsspirale, Messung in claude/rekruten-belohnungen.md). Die KI-Heere folgen denselben Regeln.
+   Stand je Regiment: u.lost = fehlende Mann, u.rkN = Mann, für die schon bezahlt ist (Sollstärke).
+   Stand je Heer: rek = Vorrat, rkM = {uid: Mann} (für die Rückgabe, wenn ein Regiment verschwindet).
+   Nur im Einzelspiel; der Mehrspieler bleibt ohne Rekruten. */
+const REKO = {
+    /* Wert der Spieloption: 0 = aus, 1 = großzügig, 2 = spürbar */
+    lv: [
+      { n: 'Aus', d: 'Regimenter sind vor jeder Schlacht wieder voll.' },
+      { n: 'Großzügig', start: 1000, d: 'Start 1000 Rekruten – reicht auch nach einer Pechsträhne.' },
+      { n: 'Spürbar', start: 600, d: 'Start 600 Rekruten – nach zwei, drei Niederlagen wird es knapp.' }
+    ],
+    inc: 80 /* je Runde */,
+    loss: 60 /* Trost nach einer Niederlage */,
+    prey: 0.15 /* Anteil der gefallenen Gegner nach einem Sieg */,
+    back: 0.5 /* Anteil der eigenen Gefallenen, der verwundet zurückkehrt */
+  },
+  REKOPT = [0, 1, 2],
+  rekLv = () => (S && !S.mp && S.cfg && REKOPT.includes(S.cfg.rek) ? S.cfg.rek : 0),
+  rekOn = () => rekLv() > 0,
+  /* kostet Rekruten? Wesen (beschworen) und König nicht */
+  rekPay = u => !!u && !!U[u.t] && !U[u.t].king && !U[u.t].cre,
+  /* Mann jetzt (Sollstärke minus Fehlende) */
+  menNow = u => Math.max(0, troopsOf(u) - (rekOn() && rekPay(u) ? u.lost || 0 : 0)),
+  /* nicht aufstellbar: alle Mann fehlen */
+  rekEmpty = u => rekOn() && rekPay(u) && menNow(u) <= 0,
+  /* Heere: der Spieler (S) und die KI-Heere */
+  rekArmies = () => [S, ...(S.ai || [])],
+  rekUnits = h => (h === S ? S.units : h.units || []);
+
+/* Kosten der neuen und gewachsenen Regimenter abbuchen, verschwundene zurückgeben */
+function rekSync(h) {
+  if (!rekOn() || !h) return;
+  const us = rekUnits(h).filter(rekPay),
+    M = (h.rkM = h.rkM || {}),
+    ids = new Set(us.map(u => String(u.uid)));
+  if (h.rek == null) h.rek = 0;
+  /* verschwunden (entlassen, verschmolzen, verwandelt): die vorhandenen Mann kommen in den Vorrat */
+  for (const k in M)
+    if (!ids.has(k)) {
+      h.rek += M[k];
+      delete M[k];
+    }
+  for (const u of us) {
+    const full = troopsOf(u);
+    if (u.rkN == null) {
+      /* neu ausgehoben */
+      const pay = Math.min(h.rek, full);
+      h.rek -= pay;
+      u.lost = full - pay;
+    } else if (full > u.rkN) {
+      /* gewachsen (Sterne): die zusätzlichen Mann kosten */
+      const pay = Math.min(h.rek, full - u.rkN);
+      h.rek -= pay;
+      u.lost = (u.lost || 0) + full - u.rkN - pay;
+    } else if (full < u.rkN) u.lost = Math.min(u.lost || 0, full);
+    u.rkN = full;
+    M[u.uid] = full - (u.lost || 0);
+  }
+}
+/* Lücken aus dem Vorrat füllen: teuerste Regimenter zuerst */
+function rekFill(h) {
+  if (!rekOn() || !h) return 0;
+  rekSync(h);
+  let n = 0;
+  rekUnits(h)
+    .filter(u => rekPay(u) && u.lost > 0)
+    .sort((a, b) => U[b.t].val * MULT[b.s] - U[a.t].val * MULT[a.s])
+    .forEach(u => {
+      const k = Math.min(u.lost, h.rek);
+      u.lost -= k;
+      h.rek -= k;
+      n += k;
+      h.rkM[u.uid] = troopsOf(u) - u.lost;
+    });
+  return n;
+}
+/* Verluste einer Schlacht eintragen. cas: [[Seite, uid, Gefallene], …]; arm[s] = Heer der Seite s; out aus Sicht von Seite 0 */
+function rekBattle(cas, arm, out) {
+  if (!rekOn()) return;
+  const own = {},
+    dead = [0, 0];
+  (cas || []).forEach(([s, id, d]) => {
+    dead[s] += d;
+    (own[s] = own[s] || {})[id] = (own[s][id] || 0) + d;
+  });
+  [0, 1].forEach(s => {
+    const h = arm[s];
+    if (!h) return;
+    rekSync(h);
+    const win = (out === 'win') === (s === 0),
+      draw = out === 'draw',
+      D = own[s] || {};
+    let gone = 0;
+    for (const u of rekUnits(h)) {
+      if (!rekPay(u) || !D[u.uid]) continue;
+      const k = Math.min(Math.round(D[u.uid] * (1 - REKO.back)), troopsOf(u) - (u.lost || 0));
+      u.lost = (u.lost || 0) + k;
+      h.rkM[u.uid] = troopsOf(u) - u.lost;
+      gone += k;
+    }
+    const inc = draw ? 0 : win ? Math.round(dead[1 - s] * REKO.prey) : REKO.loss;
+    h.rek += inc;
+    h.rkLast = { gone, inc, win: !draw && win };
+  });
+}
+
+/* ── Anschlüsse ── */
+/* Kampf: unterbesetzte Regimenter mit weniger Mann (LP anteilig), leere bleiben im Lager */
+{
+  const bu0 = bu;
+  bu = function (u, side, bn) {
+    const b = bu0(u, side, bn);
+    if (!rekOn() || !rekPay(u) || !(u.lost > 0)) return b;
+    const full = troopsOf(u),
+      m = Math.max(1, full - u.lost);
+    if (m >= full) return b;
+    b.hp = b.max = Math.max(1, Math.round((b.hp * m) / full));
+    b.n = b.n0 = m;
+    return b;
+  };
+  const sim0 = simulate;
+  simulate = function (pl, en, ...a) {
+    if (rekOn()) {
+      pl = pl.filter(u => !rekEmpty(u));
+      en = en.filter(u => !rekEmpty(u));
+    }
+    return sim0(pl, en, ...a);
+  };
+}
+hookOn('round', () => {
+  if (!rekOn()) return;
+  let fill = 0;
+  rekArmies().forEach(h => {
+    if (h.rek == null) h.rek = REKO.lv[rekLv()].start;
+    if (S.round > 1) h.rek += REKO.inc;
+    const n = rekFill(h);
+    if (h === S) fill = n;
+  });
+  const L = S.rkLast,
+    t =
+      (L && L.gone ? `${L.gone} Gefallene sind dauerhaft verloren, die übrigen kehren verwundet zurück. ` : '') +
+      (S.round > 1 ? `Zulauf: +${REKO.inc}${L && L.inc ? ` und +${L.inc} ${L.win ? 'aus den Gefangenen' : 'Freiwillige nach der Niederlage'}` : ''} Rekruten. ` : '') +
+      (fill ? `${fill} Rekruten füllen die Lücken. ` : '');
+  S.rkLast = null;
+  if (t) {
+    S.msg0 = t + S.msg0;
+    S.msg = t + S.msg;
+  }
+});
+/* eigene Schlacht: Spieler gegen S.opp (das Ergebnis kann zweimal ankommen – nur einmal je Runde zählen) */
+hookOn('battle', r => {
+  if (!rekOn() || !r || S.rkR === S.round) return;
+  S.rkR = S.round;
+  rekBattle(r.casU, [S, S.opp], r.out);
+});
+/* Schlacht zweier KI-Heere (33-campaign, aiDuel) */
+hookOn('duel', (a, b, z) => rekBattle(z.cas, [a, b], z.out));
+/* KI: nach dem Bauen bezahlen; leere Regimenter nicht aufstellen, solange noch volle im Lager stehen */
+{
+  const aiB0 = aiBuild;
+  aiBuild = function (ai, r) {
+    aiB0(ai, r);
+    if (!rekOn() || !ai.army) return;
+    rekSync(ai);
+    const k = ai.army.filter(isK),
+      on = ai.army.filter(u => !isK(u)),
+      spare = ai.units.filter(u => !on.includes(u) && !rekEmpty(u));
+    ai.army = [...on.map(u => (rekEmpty(u) && spare.length ? spare.shift() : u)), ...k];
+  };
+}
+/* Anzeige */
+const rekHead = () => {
+    if (!rekOn()) return '';
+    if (S.rek == null) S.rek = REKO.lv[rekLv()].start;
+    if (S.fac) rekSync(S);
+    return `<span>Rekruten <b>${S.rek}</b></span>`;
+  },
+  /* „12 Mann“ bzw. „9/12 Mann“ bei Lücken */
+  menTxt = u => {
+    const f = troopsOf(u),
+      m = menNow(u);
+    return m < f ? `${m}/${f}` : `${f}`;
+  };
 
 /* Autobattler · Mehrspieler-Kern: Spiellogik, die der Server mit derselben Engine ausführt.
    Alles hier braucht kein DOM. Der Server setzt vor jedem Aufruf S auf einen kleinen Zustand
@@ -37326,7 +37520,7 @@ function renderSteps(B, ST) {
 /* Zeile mit Karte, Schlacht, Gegner, Wetter, Siegen */
 function renderStats() {
   $('stats').innerHTML =
-    `<span><b>${S.map.n}</b> · Schlacht ${roundTxt()}</span><span>Gegner <b>${S.opp && S.opp.fac ? FAC[S.opp.fac].n : '–'}</b></span><span>Wetter <b>${WX[S.wx].n}</b></span><span>Siege <b>${(S.tab[""] || { w: 0 }).w}</b></span><span>Aktuell aufgestellt <b>${onboard().length}</b>/${cap()}</span>`;
+    `<span><b>${S.map.n}</b> · Schlacht ${roundTxt()}</span><span>Gegner <b>${S.opp && S.opp.fac ? FAC[S.opp.fac].n : '–'}</b></span><span>Wetter <b>${WX[S.wx].n}</b></span><span>Siege <b>${(S.tab[""] || { w: 0 }).w}</b></span>${rekHead()}<span>Aktuell aufgestellt <b>${onboard().length}</b>/${cap()}</span>`;
 }
 /* Statuszeile (Moral, Kampflog, Ergebnis, Rangliste), Mehrspieler-Leiste, Feldleiste, Bericht, Volkswahl */
 function renderStatus() {
@@ -38579,7 +38773,7 @@ function alVals(u) {
     b = typeof bareStats === 'function' ? bareStats(u) : s,
     rng = T.rng || T.line,
     c = (k, v, d) => `<span class="alvc${d > 0 ? ' up' : d < 0 ? ' dn' : ''}"><small>${k}</small><b>${v}</b></span>`;
-  return `<div class="alv">${isSingle(u.t) ? '' : c('Mann', troopsOf(u), 0)}${c('LP', s.hp, s.hp - b.hp)}${c('Angr.', s.atk, s.atk - b.atk)}${c('Rüst.', s.arm, s.arm - b.arm)}${c('Init.', s.ini, s.ini - b.ini)}${T.spd ? c('Tempo', String(T.spd).replace('.', ','), 0) : ''}${rng ? c('Reichw.', rng * 10, 0) : ''}</div>`;
+  return `<div class="alv">${isSingle(u.t) ? '' : c('Mann', menTxt(u), 0)}${c('LP', s.hp, s.hp - b.hp)}${c('Angr.', s.atk, s.atk - b.atk)}${c('Rüst.', s.arm, s.arm - b.arm)}${c('Init.', s.ini, s.ini - b.ini)}${T.spd ? c('Tempo', String(T.spd).replace('.', ','), 0) : ''}${rng ? c('Reichw.', rng * 10, 0) : ''}</div>`;
 }
 /* Regeln der Einheit, danach (golden) alles, was Ausrüstung und Charakter dazugeben */
 function alRules(u) {
@@ -38957,7 +39151,7 @@ function dpHead() {
       T = U[u.t],
       rng = T.rng || T.line,
       vals = [
-        isSingle(u.t) ? '' : `${troopsOf(u)} Mann`,
+        isSingle(u.t) ? '' : `${menTxt(u)} Mann`,
         `LP ${s.hp}`,
         `Angr. ${s.atk}`,
         `Rüst. ${s.arm}`,
@@ -39294,6 +39488,7 @@ function rulesHTML() {
         `Jede Runde hat drei Schritte: <b>Kaufen</b> (Draft, vor jeder zweiten Schlacht, beginnend mit der ersten), <b>Bauen</b>, <b>Aufstellen</b> (mit der Strategie des Generals) – dann folgt die Schlacht.`,
         `Jede Schlacht findet auf einem anderen Gelände statt: Nach jeder Schlacht wählst du aus zwei Schlachtfeldern das nächste. Veränderungen am Gelände (Brand, Schanzen, Wald, Lava) gelten nur für diese eine Schlacht.`,
         `<b>Spieloptionen</b> (vor dem Einzelspiel, später über ⚙ in der Volkswahl): der Name deines Heeres – er steht in der Rangliste und am Ende in der Bestenliste –, 2–${NMAX} Heere, 1, 3 oder 5 Leben, die Völker im Spiel und für jedes KI-Heer ein festes Volk oder Zufall. Ein Volk darf mehrfach antreten, auch dein eigenes. Zufall nimmt aus den Völkern im Spiel zuerst verschiedene, erst danach doppelte. Jedes KI-Heer trägt einen eigenen Namen. Du kämpfst reihum gegen jedes KI-Heer. Die übrigen KI-Heere schlagen paarweise eigene Schlachten; bei ungerader Zahl setzt eines aus. Ergebnisse zählen für die Rangliste.`,
+        `<b>Rekruten</b> (Spieloption, nur im Einzelspiel): Aus – Regimenter sind vor jeder Schlacht wieder voll. Großzügig (Start ${REKO.lv[1].start}) oder Spürbar (Start ${REKO.lv[2].start}): Jedes Regiment kostet so viele Rekruten, wie es Mann hat (Wesen nichts); reicht der Vorrat nicht, steht es unterbesetzt im Heer. Von deinen Gefallenen kehrt die Hälfte verwundet zurück, die andere Hälfte ist verloren. Zu Beginn jeder Runde kommen ${REKO.inc} Rekruten dazu und füllen die Lücken (teuerste Regimenter zuerst); nach einem Sieg ${Math.round(REKO.prey * 100)} % der gefallenen Gegner, nach einer Niederlage ${REKO.loss} Freiwillige. Ein Regiment ganz ohne Mann bleibt im Lager. Die KI-Heere spielen nach denselben Regeln.`,
         `Zwischen den Schlachten zeigt die Rangliste alle Heere: Sieg 3 Punkte, Niederlage 0.`,
         `<b>Mehrspieler:</b> Auch hier gibt es keine feste Zahl Schlachten. Wer ein Spiel anlegt, wählt 1, 3 oder 5 Leben für alle Menschen. Wer sie verloren hat, verlässt mit seinem Heer den Feldzug; die anderen spielen weiter, bis kein Mensch mehr übrig ist.`,
         `<b>Spielstand:</b> Das Einzelspiel speichert sich laufend im Browser – „Feldzug fortsetzen“ auf dem Startbildschirm. Je Gerät gibt es einen Feldzug. Wer während einer Schlacht schließt, macht nach der Schlacht weiter; das Ergebnis steht fest. Mehrspieler-Partien liegen auf dem Server und verfallen nach 45 Tagen ohne Zug, allein gestartete (nur du gegen KI) nach 14 Tagen.`,
@@ -39344,7 +39539,7 @@ function rulesHTML() {
       'bauen',
       'Bauen, Verschmelzen, Kombinieren',
       ul([
-        `<b>Bauen:</b> Jede Einheit hat ein Rezept aus zwei Rohstoffen (Einheitenbaum: Steine unter jeder Einheit). Die Mannzahl steht auf der Karte; nach jeder Schlacht ist das Regiment wieder voll. Die Lebenspunkte hängen an der Mannzahl: LP = Mann × LP je Mann (schwere Truppen und Monster haben mehr LP je Mann).`,
+        `<b>Bauen:</b> Jede Einheit hat ein Rezept aus zwei Rohstoffen (Einheitenbaum: Steine unter jeder Einheit). Die Mannzahl steht auf der Karte; nach jeder Schlacht ist das Regiment wieder voll (mit der Spieloption Rekruten nur, soweit Rekruten da sind). Die Lebenspunkte hängen an der Mannzahl: LP = Mann × LP je Mann (schwere Truppen und Monster haben mehr LP je Mann).`,
         `<b>Verschmelzen</b> (2 gleiche Einheiten mit gleich vielen Sternen → ein Stern mehr, bis ★★★): ★ → ★★: ${starFx(1)}; ★★ → ★★★: ${starFx(2)}. Das Regiment belegt nur noch einen Platz auf dem Feld. Die bessere Güte bleibt. Eine <b>seltene Einheit</b> verschmilzt mit einer ihrer Grundeinheiten (gleiche Sterne) und bleibt dabei selten; kombinieren lässt sie sich nicht.`,
         `<b>Kombinieren</b> (2 verschiedene Einheiten mit Rezept → neue Einheit, Stufe 1 + 1 → 2, 2 + 2 → 3): Die neue Einheit hat eigene Werte, eine eigene Fähigkeit und den Kombi-Bonus: Stufe 2 +${CMBB[2] * 100} % LP, Stufe 3 +${CMBB[3] * 100} % LP, je +1 Angriff. Sie erbt nur Grundarten (Fernkampf, Heilung, Flug, Sicht, Lanzenwall), keine weiteren Fähigkeiten. Sterne: die wenigeren der Eltern.`
       ])
@@ -42086,10 +42281,12 @@ function setupPage() {
       <label class="suname"><span class="lbl">Name deines Heeres</span><input id="armyN" maxlength="${ARMYMAX}" value="${esc(c.army)}" placeholder="z. B. Die Eisernen Wölfe" autocomplete="off" enterkeyhint="done" /></label>
       ${row('Heere', chips('suN', SETN, v => v === c.n))}
       ${row('Leben', chips('suL', LIVESOPT, v => v === c.lives))}
+      ${row('Rekruten', chips('suR', REKOPT, v => v === (c.rek || 0), v => REKO.lv[v].n))}
+      <p class="note">${REKO.lv[c.rek || 0].d}</p>
       ${row('Völker', chips('suF', FK, v => c.facs.includes(v), v => FAC[v].n))}
       <div class="suseats">${seats}</div>
     </div>
-    <button class="btn main stbig" data-a="suGo">Weiter: Volk wählen<small>${c.n} Heere · ${c.lives} Leben · Gegner: ${seatSum(c)}</small></button></div>`;
+    <button class="btn main stbig" data-a="suGo">Weiter: Volk wählen<small>${c.n} Heere · ${c.lives} Leben${c.rek ? ` · Rekruten: ${REKO.lv[c.rek].n}` : ''} · Gegner: ${seatSum(c)}</small></button></div>`;
 }
 /* Eingaben ohne Neuzeichnen übernehmen: so bleibt die Handy-Tastatur offen */
 if (typeof document !== 'undefined') {
@@ -42122,6 +42319,11 @@ const SETUPA = {
   /* Leben: der Feldzug endet mit der so-vielten Niederlage */
   suL: v => {
     SETUP.c.lives = +v;
+    startRender();
+  },
+  /* Rekruten: aus, großzügig, spürbar (33-rekruten.js) */
+  suR: v => {
+    SETUP.c.rek = +v;
     startRender();
   },
   /* Volk an- oder abwählen; mindestens eines bleibt. Abgewählte Völker verschwinden auch von den Gegnerplätzen */
