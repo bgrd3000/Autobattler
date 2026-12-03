@@ -208,6 +208,17 @@ function campObjSVG(fac, side) {
     `</svg>`
   );
 }
+/* Größe von #layer in Bildpunkten. Gemerkt und vom ResizeObserver unten nachgeführt: clientWidth in jedem Schritt zu
+   lesen zwang den Browser, die ganze Seite mitten im Schritt neu zu vermessen – im Profil die Hälfte von drawLayer
+   (Leistung, Runde 2). Ohne ResizeObserver oder solange noch nichts gemessen ist, wird gelesen. */
+const LSZ = { w: 0, h: 0 };
+function layerSize() {
+  if (!LSZ.w || !LSZ.h || typeof ResizeObserver === 'undefined') {
+    LSZ.w = layer.clientWidth || 0;
+    LSZ.h = layer.clientHeight || 0;
+  }
+  return [LSZ.w, LSZ.h];
+}
 function drawLayer(list) {
   const mseen = new Set(),
     gseen = new Set();
@@ -220,8 +231,7 @@ function drawLayer(list) {
     /* Schlacht (Schlüssel „b…“): Der Ort steckt in transform (Bildpunkte) statt in left/top – so schiebt der Browser
        die Feldzeichen selbst weiter, ohne in jedem Bild die Seite neu zu vermessen. Maße einmal je Schritt lesen. */
     trM = `transform ${ms}ms linear,opacity .3s`,
-    lw = layer.clientWidth || 0,
-    lh = layer.clientHeight || 0;
+    [lw, lh] = layerSize();
   for (const o of list) {
     seen.add(o.k);
     let el = TK.get(o.k);
@@ -2072,6 +2082,8 @@ const inRect = (el, e) => {
    Feldzeichen der Schlacht falsch – dann neu setzen. */
 if (typeof ResizeObserver !== 'undefined' && layer && layer.nodeType === 1)
   new ResizeObserver(() => {
+    LSZ.w = layer.clientWidth || 0; /* im Beobachter ist die Seite schon vermessen – Lesen kostet hier nichts */
+    LSZ.h = layer.clientHeight || 0;
     if (typeof S !== 'undefined' && S && (S.phase === 'battle' || S.phase === 'result') && S.frames && S.frames[S.fi]) boardRender(false);
   }).observe(layer);
 /* SVG-Ebenen über dem Feld (Nebel, Sichtkegel, Zonen, Planpfeile in #ovl; Geschosse und Ringe in #fx) rechnen in
