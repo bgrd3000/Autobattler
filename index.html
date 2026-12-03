@@ -4411,14 +4411,6 @@ body.typing .navb, body.typing #acts {
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
-/* Bauen mit gewählter Einheit: Aktionen direkt unter der Armee statt oben */
-[data-st='build'].actsU #acts {
-  order: 0;
-  position: static;
-  margin: 0;
-  border: 1px solid var(--br);
-  border-radius: 10px;
-}
 /* Lesezeichen-Knopf im Einheitenbaum: markant, gold */
 .btn.bmbtn {
   flex: none;
@@ -6262,9 +6254,6 @@ body[data-bt='units'] #opts .opt {
 [data-st='build'] #stash {
   display: none;
 }
-body[data-bt='units'] #armyP {
-  display: none;
-}
 /* Verschmelzen und Kombinieren: die neuen Werte groß */
 .svc.big,
 .svc.up {
@@ -7345,9 +7334,6 @@ body[data-bt='gear'] #resP [data-a='tree'] {
 /* (Die gedrehte Aufstell-Ansicht seitlicher Karten ist wieder entfernt – Florens, 2.12.: „Die Karte drehen ist nicht gut“) */
 /* Bauen: das Feld „Armee“ unter den Reitern entfällt (Florens, 2.12.) – das Heer steht im Reiter Armeelager.
    Beim Aufstellen bleibt die Heerliste. */
-[data-st='build'] #armyP {
-  display: none;
-}
 /* Seltener Element-Stein einer Kombination: deutlich im Eintrag (42-build-pick.js bpNeed) */
 .bpn {
   display: flex;
@@ -8690,6 +8676,42 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   100% {
     opacity: 0;
   }
+}
+
+/* Armeelager: Regiment entlassen (in der aufgeklappten Kachel, zweistufig) */
+.aldisb {
+  display: block;
+  margin: 8px 0 0 auto;
+  padding: 6px 10px;
+  min-height: 32px;
+  font-size: 12px;
+  color: var(--mut, #9aa3ad);
+  background: none;
+  border: 1px solid var(--br);
+  border-radius: 8px;
+}
+.aldis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 8px;
+  font-size: 12px;
+  line-height: 1.3;
+  border: 1px solid #a8473e;
+  border-radius: 8px;
+}
+.aldis span {
+  flex: 1 1 100%;
+}
+.aldis .btn {
+  flex: 1;
+  min-height: 36px;
+}
+.aldis .btn.warn {
+  border-color: #a8473e;
+  color: #ffb4a8;
 }
 
 </style>
@@ -11290,10 +11312,6 @@ body.startOn #burgBg {
           <div id="opts" class="opts"></div>
         </div>
         <div class="panel" id="offP"></div>
-        <div class="panel side" id="armyP">
-          <h2>Armee <span id="bc"></span></h2>
-          <div id="chips" class="chips"></div>
-        </div>
         <div id="selinfo" class="selinfo"></div>
 
         <div id="acts" class="acts"></div>
@@ -42051,8 +42069,6 @@ function renderActs(b, su) {
   /* nur neu schreiben, wenn sich etwas ändert: in der Schlacht läuft render() bis zu 11-mal je Sekunde –
      ein ersetzter Knopf zwischen Drücken und Loslassen schluckt sonst den Klick („Schneller“) */
   setHTML($('acts'), ot.join(''));
-  /* Ist eine Einheit gewählt (ausrüsten, kombinieren), stehen die Knöpfe unten bei der Armee */
-  if (document.body) document.body.classList.toggle('actsU', S.step === 'build' && S.selU.length > 0);
   $('selinfo').classList.toggle('dep', S.step === 'deploy' && !!su);
   setHTML($('navb'), nv.join(''));
   $('navb').classList.toggle('stack', S.phase === 'route');
@@ -42136,7 +42152,6 @@ function renderStash(B) {
         })
         .join('')
     : '<p class="note" style="grid-column:1/-1;margin:0">Leer</p>';
-  $('bc').textContent = `Reserve ${bench().length} · Feld ${onboard().length}/${cap()}`;
   if (typeof invRender === 'function') invRender(); /* schwebende Inventar-Leiste (42-inv.js) */
 }
 /* Paare in der Armee: Verschmelzen (gleiche) und Kombinieren (Rezept) */
@@ -42153,22 +42168,6 @@ function armyPairs() {
       if (r) prs.push({ k: 'c', a, c, res: r, s: Math.min(a.s, c.s) });
     }
   return prs;
-}
-/* Armee als Chips (mit Hinweis auf mögliche Partner der gewählten Einheit) */
-function renderChips(B, su, prs) {
-  const us = S.units;
-  const hasP = new Set(prs.flatMap(p => [p.a.uid, p.c.uid])),
-    part = new Set(
-      su ? prs.filter(p => p.a === su || p.c === su).map(p => (p.a === su ? p.c.uid : p.a.uid)) : []
-    );
-  $('chips').innerHTML = us.length
-    ? us
-        .map(
-          u =>
-            `<button class="chip${u.pos ? ' onf' : ''}${S.selU.includes(u.uid) ? ' sel' : ''}${part.has(u.uid) ? ' part' : ''}" data-a="unit" data-v="${u.uid}"${B && !isK(u) ? ` data-drag="${u.uid}"` : ''} aria-label="${uname(u.t, u.el)}">${u.pos ? '<span class="fd">Feld</span>' : ''}${B && hasP.has(u.uid) ? '<span class="cb" title="kombinierbar">+</span>' : ''}<span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}${u.ch ? `<span class="chm">${chSVG(u.ch.c)}</span>` : ''}</span><small>${uname(u.t, u.el)}${qStr(u)}${u.ch ? `<em class="chn">${CHR[u.ch.c].n} ${u.ch.lv}</em>` : ''}</small></button>`
-        )
-        .join('')
-    : '<p class="note">Noch keine Einheiten. Wähle zwei Lagersteine und baue eine.</p>';
 }
 /* „Jetzt möglich“: bauen aus zwei Lagersteinen, verschmelzen, kombinieren */
 function buildOpts(B, prs) {
@@ -42294,11 +42293,12 @@ function render0() {
   renderDraft(B);
   renderStash(B);
   const prs = armyPairs();
-  renderChips(B, su, prs);
   /* „Jetzt möglich“ gibt es nur beim Rüsten – sonst nicht erst zusammenbauen */
   renderTabs(B, B && ST !== 'build' ? [] : buildOpts(B, prs));
+  /* „Armee im Detail“ (Menü): antippbar nur beim Aufstellen – beim Rüsten gibt es mit einer gewählten Einheit nichts zu tun */
+  const bRow = !(B && ST !== 'deploy');
   $('bench').innerHTML = S.units.length
-    ? `<div class="abtw">${abT()}</div>` + S.units.map(u => urow(u, true)).join('')
+    ? `<div class="abtw">${abT()}</div>` + S.units.map(u => urow(u, bRow)).join('')
     : '<p class="note">Noch keine Einheiten. Wähle zwei Lagersteine und baue eine.</p>';
 }
 
@@ -43109,7 +43109,7 @@ function bareStats(u) {
    Angeworben werden Charaktere im Reiter Truppen (bpChars in 42-build-pick.js); alle Rezepte stehen unten aufklappbar.
    Der Reiter-Schlüssel bleibt 'gear' (Farben, Zieh-Ziele hängen daran).
    Aufruf: campPanel() aus renderTabs (42-panels.js).
-   Aktionen: alSel (Charakter wählen), alCh (zuweisen), alDet (lösen), alMore (aufklappen), alMs (Symbol-Platz). */
+   Aktionen: alSel (Charakter wählen), alCh (zuweisen), alDet (lösen), alMore (aufklappen), alMs (Symbol-Platz), alDis/alDisNo (entlassen, zweistufig). */
 const AL = { open: new Set() };
 const alKey = (o, sl) => (isChr(o) ? 'c' + o.id : 'u' + o.uid) + ':' + sl;
 /* Ausrüstungs-Platz in voller Größe (aufgeklappt, Stab): belegt = Name und ✕, leer = Ziel. o = Regiment oder Charakter */
@@ -43197,6 +43197,11 @@ function alPrev(u, selCh, selIt, selSl) {
   return `<div class="alpv"><b class="alpvh">${head}</b>${rows ? `<span class="svs">${rows}</span>` : '<span class="alpv0">Grundwerte bleiben gleich</span>'}${fx ? `<small><b>Neue Regel:</b> ${fx}</small>` : ''}</div>`;
 }
 /* Regiment als kompakte Karte; „mehr“ klappt Regeln, Charakter und Plätze auf */
+/* Entlassen: steht in der aufgeklappten Kachel; erst der zweite Tipp entlässt */
+const alDisBtn = u =>
+  AL.dis === u.uid
+    ? `<div class="aldis"><span>Wirklich entlassen? Charakter und Gegenstände bleiben dir.</span><button class="btn sm warn" data-a="alDis" data-v="${u.uid}">Ja, entlassen</button><button class="btn sm" data-a="alDisNo">Nein</button></div>`
+    : `<button class="aldisb" data-a="alDis" data-v="${u.uid}">Regiment entlassen</button>`;
 function alUnit(u, selSl, selCh, selIt, freeN) {
   const ch = u.ch,
     lead = canLead(u),
@@ -43207,7 +43212,7 @@ function alUnit(u, selSl, selCh, selIt, freeN) {
     /* „Charakter zuweisen“: groß, wenn einer gewählt ist; klein, solange einer im Stab wartet */
     addCh = !ch && lead && (selCh || freeN) ? `<button class="almc add${selCh ? ' ctgt' : ''}" data-a="alCh" data-v="${u.uid}" title="Charakter zuweisen" aria-label="Charakter zuweisen"><span class="alplus">＋♛</span><span class="alt">${selCh ? 'zuweisen' : 'Charakter'}</span></button>` : '',
     mini = `<div class="almr">${ch ? `<button class="almc" data-a="alMore" data-v="${u.uid}" title="${esc(CHR[ch.c].n)}"><span class="ti">${chSVG(ch.c)}</span>${CHR[ch.c].free ? `<b>${CHR[ch.c].n}</b>` : ''}</button>${CHR[ch.c].free ? '' : SLC.map(sl => alMini(ch, sl, selSl)).join('')}<i class="alsep"></i>` : addCh}${slotsOf(u).map(sl => alMini(u, sl, selSl)).join('')}</div>`,
-    full = `<div class="alx">${alRules(u)}${ch ? `<div class="alch on">${alChHead(ch)}<button class="gx" data-a="alDet" data-v="${ch.id}" aria-label="zurück in den Stab" title="zurück in den Stab">✕</button></div>${CHR[ch.c].free ? '' : `<div class="gslots alcs">${SLC.map(sl => alSlot(ch, sl, selSl)).join('')}</div>`}` : addCh}<div class="gslots">${slotsOf(u).map(sl => alSlot(u, sl, selSl)).join('')}</div></div>`;
+    full = `<div class="alx">${alRules(u)}${ch ? `<div class="alch on">${alChHead(ch)}<button class="gx" data-a="alDet" data-v="${ch.id}" aria-label="zurück in den Stab" title="zurück in den Stab">✕</button></div>${CHR[ch.c].free ? '' : `<div class="gslots alcs">${SLC.map(sl => alSlot(ch, sl, selSl)).join('')}</div>`}` : addCh}<div class="gslots">${slotsOf(u).map(sl => alSlot(u, sl, selSl)).join('')}</div>${alDisBtn(u)}</div>`;
   return `<div class="alr${u.pos ? ' onf' : ''}${open ? ' open' : ''} ro-${typeof roleOf === 'function' ? roleOf(u) || 'x' : 'x'} st${u.s || 1}">${head}${alVals(u)}${alPrev(u, selCh, selIt, selSl)}${open ? full : mini + more}</div>`;
 }
 function campPanel() {
@@ -43285,9 +43290,28 @@ regAct({
   },
   /* zurück in den Stab */
   alDet: v => detach(+v),
+  /* Regiment entlassen (zweiter Tipp): Gegenstände zurück ins Lager, Charakter zurück in den Stab (dismiss) */
+  alDis: v => {
+    const u = gu(+v);
+    if (!u || isK(u)) return;
+    if (AL.dis !== u.uid) {
+      AL.dis = u.uid;
+      S.msg = '';
+      return;
+    }
+    AL.dis = null;
+    unequip(u);
+    S.selU = [u.uid];
+    dismiss();
+    AL.open.delete(u.uid);
+  },
+  alDisNo: () => {
+    AL.dis = null;
+  },
   /* Karte auf- und zuklappen */
   alMore: v => {
     AL.open.has(+v) ? AL.open.delete(+v) : AL.open.add(+v);
+    AL.dis = null;
     S.msg = '';
   },
   /* Symbol-Platz: mit gewähltem Gegenstand anlegen, sonst die Karte des Regiments aufklappen */
@@ -53309,7 +53333,7 @@ document.addEventListener('click', e => {
       S.selS = S.selS.length === 1 && S.selS[0] === +v ? [] : [+v];
       S.msg = S.selS.length
         ? S.btab === 'gear' && S.step === 'build'
-          ? 'Tippe links das Regiment oder den Charakter an, der es tragen soll.'
+          ? '' /* der Hinweis steht im Armeelager selbst (alhint) */
           : 'Tippe das Regiment (auf dem Feld) oder den Charakter, der es tragen soll.'
         : '';
     },
@@ -53320,6 +53344,9 @@ document.addEventListener('click', e => {
       S.selU = [];
       S.selE = null;
       build();
+      /* beim Rüsten gibt es keine Armee-Leiste mehr: nichts ausgewählt lassen (sonst erschiene unten eine Karte
+         mit „Entlassen“, die nach dem Abwählen nicht wiederkommt) */
+      if (S.step !== 'deploy') S.selU = [];
     },
     pku: () => {
       if (S.phase !== 'build') return;
@@ -53328,6 +53355,7 @@ document.addEventListener('click', e => {
       S.selE = null;
       if (v[0] === 'm') mergeA();
       else combineA();
+      if (S.step !== 'deploy') S.selU = [];
     },
     pk: () => {
       if (S.phase !== 'build') return;
