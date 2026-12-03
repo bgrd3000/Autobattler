@@ -188,9 +188,12 @@ const start = f => {
   click('evtPick', '0');
   chk(qActive().length === 1, 'Auftrag angenommen');
   S.round += 1;
-  const n0 = S.stash.length;
+  /* gezählt werden die seltenen Element-Steine: am Ereignis „battle“ hängen auch andere Module, die das Lager ändern
+     können – die Länge des Lagers schwankte darum zufällig (schlug etwa jedes vierte Mal fehl) */
+  const rareN = () => S.stash.filter(x => x.type === 'st' && ESR.includes(x.k)).reduce((a, x) => a + (x.n || 1), 0),
+    n0 = rareN();
   hookEmit('battle', { out: 'win', casU: [] });
-  chk(qActive().length === 0 && ch.eq.a.q === 5 && S.stash.length === n0 + 1, 'Auftrag erfüllt: Artefakt +1 Güte, seltener Stein');
+  chk(qActive().length === 0 && ch.eq.a.q === 5 && rareN() >= n0 + 1, 'Auftrag erfüllt: Artefakt +1 Güte, seltener Stein');
   /* verfehlt */
   S.quests.push({ k: 'fac', f: 'xx', c: 'wKA', until: S.round + 1 });
   S.round += 1;
