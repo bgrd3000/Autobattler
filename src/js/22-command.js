@@ -381,7 +381,14 @@ function plan(us, s, ev) {
     else [k, tg] = ['fire', pick(u, [...eCav, ...eLine])];
     if (!tg) continue;
     /* Befehle brauchen Zeit: je weiter vom Befehlshaber, desto später */
-    u.task = { k, tid: tg.id, at: CTX.t + 0.3 + dist(cmd, u) / (60 * (cmd.lv || 1)), t0: u.task && u.task.k === k ? u.task.t0 : CTX.t };
+    /* derselbe Befehl erneut (nur anderes Ziel): gilt sofort weiter – sonst stand das Regiment bei jeder Wiederholung
+       wieder „wartet auf Befehl“ (STAY) und begann die Haltezeit von vorn (HOLD_T): ein Regiment in Fester Stellung
+       stand so eine ganze Schlacht, obwohl sie verloren ging (3.12., gefunden mit t_camp). Fiel nur das Ziel,
+       merkt sich tkLast den alten Befehl. */
+    const prev = u.task || u.tkLast,
+      same = prev && prev.k === k;
+    u.task = { k, tid: tg.id, at: same ? prev.at : CTX.t + 0.3 + dist(cmd, u) / (60 * (cmd.lv || 1)), t0: same ? prev.t0 : CTX.t };
+    u.tkLast = null;
     u.ledF = 1; /* für planReport: bekam in dieser Schlacht einen Befehl (task selbst fällt weg, wenn das Ziel vernichtet ist) */
     n++;
   }
@@ -629,6 +636,7 @@ function taskGoal(u, foesA) {
   if (!T || CTX.t < T.at) return preGoal(u);
   const g = foesA.find(o => o.id === T.tid);
   if (!g) {
+    u.tkLast = T;
     u.task = null;
     return preGoal(u);
   }

@@ -148,6 +148,8 @@ function gfxModels(o, deg, ms, seen) {
       m.dl = dl;
       m.du = Math.max(1, ms * m.df - dl);
       if (GP.turn) m.du = Math.max(m.du, GWX.du);
+      /* Umformen: jede Figur läuft in ihrem Tempo zur neuen Stelle (48-gfx-wende.js) */
+      m.du = guWalkDu(m, o, m.du, ms, GP.walk, GP.mv);
     }
   }
 }
