@@ -5,9 +5,9 @@
    über CPX_OWN (z. B. Helden). Ohne DOM (Tests, Server) bleibt das alte Symbol.
    Genutzt von chSVG (40-icons). */
 const CPX = { n: 32, cache: new Map() };
-/* Grundton: düster wie ein Warhammer-Bild – Farben entsättigt (sat) und abgedunkelt, Licht hart von oben links,
-   Schatten kühl nach unten rechts (fall, cool) */
-const CPX_TONE = { sat: 0.58, lum: 0.8, fall: 0.55, cool: [0.92, 0.95, 1.08] };
+/* Grundton (Florens, 3.12.: „satter in der Farbe“, düster in der Stimmung, „weniger niedlich“): Farben kräftig (sat > 1),
+   harter Kontrast um die Mitte (con), Licht von oben links, Schatten fallen tief und kühl nach unten rechts (fall, cool) */
+const CPX_TONE = { sat: 1.3, lum: 0.94, con: 1.22, fall: 0.8, cool: [0.86, 0.92, 1.12] };
 
 /* Farben je Volk: sk Haut, hr Haar, mt Metall, cl Stoff, ac Zier, ey Augen */
 const CPX_FAC = {
@@ -68,14 +68,17 @@ function cpxRole(C) {
   return 'warrior';
 }
 
-/* Farbe entsättigen und abdunkeln, Schatten kühl */
+/* Farbe sättigen, Kontrast anheben, Schatten kühl */
 const cpxTone = h => {
   const n = parseInt(h.slice(1, 7), 16),
     c = [(n >> 16) & 255, (n >> 8) & 255, n & 255],
     l = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2],
     T = CPX_TONE,
-    k = l < 90 ? T.cool : [1, 1, 1];
-  return '#' + c.map((v, i) => Math.max(0, Math.min(255, Math.round((l + (v - l) * T.sat) * T.lum * k[i]))).toString(16).padStart(2, '0')).join('');
+    k = l < 90 ? T.cool : [1, 1, 1],
+    /* Helligkeit um die Mitte spreizen: Dunkles dunkler, Helles bleibt */
+    l2 = Math.max(0, 128 + (l - 128) * T.con) * T.lum,
+    f = l > 0 ? l2 / l : 0;
+  return '#' + c.map((v, i) => Math.max(0, Math.min(255, Math.round((l + (v - l) * T.sat) * f * k[i]))).toString(16).padStart(2, '0')).join('');
 };
 const cpxHex = (h, f) => {
   const n = parseInt(h.slice(1, 7), 16),
@@ -198,7 +201,8 @@ function cpxPaint(c) {
     cl: own.cl || (art ? cpxHex(art, 0.7) : P.cl),
     ac: H ? '#e8c050' : P.ac,
     fur: P.fur,
-    ey: P.ey,
+    /* das Auge ist nur ein Punkt: hell genug, um aus der dunklen Höhle zu stechen */
+    ey: cpxHex(P.ey, 1.35),
     lip: sex === 'w' ? '#7a2830' : '#4a1818',
     orb: own.orb || { de: '#c080ff', he: '#fff0a0', ba: '#e0d4b8', or: '#e0d4b8' }[fc] || '#8fe0ff',
     gem: art || '#c03040'
@@ -223,6 +227,7 @@ function cpxPaint(c) {
   put(p.top);
   put(p.gear);
   if (H) put('gem');
+  CPX.bg = K.cl; /* Farbe des Hintergrunds (cpxURL) */
   return cpxFinish(a);
 }
 /* Ton, Lichtabfall und Umriss nach außen */
@@ -252,10 +257,12 @@ function cpxURL(c) {
   cv.width = cv.height = N;
   const g = cv.getContext && cv.getContext('2d');
   if (!g || !cv.toDataURL) return null;
-  /* dunkler Grund, schwaches Licht von oben links */
-  const bg = g.createRadialGradient(N * 0.3, N * 0.25, 1, N * 0.5, N * 0.5, N * 0.75);
-  bg.addColorStop(0, '#3a3034');
-  bg.addColorStop(1, '#0c0a0c');
+  /* dunkler Grund in der Farbe des Charakters (Stoff), Licht von oben links, Ränder fast schwarz */
+  const tint = cpxTone(CPX.bg || '#3a3034'),
+    bg = g.createRadialGradient(N * 0.3, N * 0.25, 1, N * 0.5, N * 0.5, N * 0.8);
+  bg.addColorStop(0, cpxHex(tint, 0.62));
+  bg.addColorStop(0.55, cpxHex(tint, 0.3));
+  bg.addColorStop(1, '#070506');
   g.fillStyle = bg;
   g.fillRect(0, 0, N, N);
   px.forEach((col, i) => {

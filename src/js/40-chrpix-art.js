@@ -5,6 +5,8 @@
    Zwei Arten:
      sym – nur die linke Hälfte (16 Zeichen je Zeile); die rechte wird gespiegelt und eine Stufe dunkler
            (Licht von links), so bleibt jedes Gesicht gleichmäßig beleuchtet
+   Gesichter (Florens, 3.12.: „weniger niedlich“): kein Augenweiß – ein einzelner heller Punkt in dunkler Höhle unter
+   schwerer Braue, hohle Wangen, breiter harter Mund
      raw – frei gesetzt ab Spalte x (für Waffen und Geräte rechts oder links im Bild)
    y = erste Zeile. '.' bleibt leer. */
 const CPX_ART = {
@@ -17,13 +19,13 @@ const CPX_ART = {
     '........oSSSSSSS',
     '........oSSSSSSS',
     '........oSjjSSSS',
-    '.......ooSSzjjSS',
-    '.......osSzweSSS',
+    '.......ooSSzoooS',
+    '.......osSzzoezS',
     '.......osSSzzSSs',
-    '........oSSSSSzS',
+    '........oSzSSSzS',
     '........ozSSSSzz',
-    '.........oSSSzrr',
-    '.........ozSSSSS',
+    '.........oSSzrrr',
+    '.........ozSzSSS',
     '..........ozSSSS',
     '...........oozzz',
     '............ozzz'
@@ -55,10 +57,10 @@ const CPX_ART = {
     '.......oSSSSSSSS',
     '.......oSSSSSSSS',
     '.......oSHHHSSSS',
-    '......ooSSHhhhSS',
-    '......osSzweSSSS',
+    '......ooSSHhhhhS',
+    '......osSzzzezSS',
     '......osSSzzSSSs',
-    '.......oSSSSSSsS',
+    '.......oSzSSSSsS',
     '.......oSSSSSsSS',
     '.......ozSSSSszz',
     '........ozSSSSSS',
@@ -74,12 +76,12 @@ const CPX_ART = {
     '.........oSSSSSS',
     '.o.......oSSSSSS',
     '.oSoo....oSjjSSS',
-    '..oSSoo..oSSSjjS',
-    '...oSSSooSSzweSS',
+    '..oSSoo..oSSzooS',
+    '...oSSSooSSzzzeS',
     '....oosSSSSSzzSs',
-    '.......ooSSSSSzS',
+    '.......ooSzSSSzS',
     '.........ozSSSzz',
-    '.........ozSSSrr',
+    '.........ozSSzrr',
     '..........ozSSSS',
     '...........ozSSS',
     '............oozz',
@@ -207,6 +209,7 @@ const CPX_ART = {
   ] },
   /* ── Kopfbedeckungen ── */
   /* Offene Kapuze: liegt um den Kopf, Gesicht und Haar frei, fällt seitlich auf die Schultern */
+  /* Kapuze: fällt unten ohne Ecken auf die Schultern und geht in die Robe über (Florens, 3.12.) */
   hood: { sym: 1, y: 3, L: [
     '...........ooooo',
     '.........ooCCCCC',
@@ -223,9 +226,13 @@ const CPX_ART = {
     '.....oCCcd......',
     '.....oCCCcd.....',
     '.....oCCCcd.....',
+    '.....oCCCcd.....',
     '....oCCCCcd.....',
-    '...oCCCCcdo.....',
-    '..oCCCCCcdo.....'
+    '....oCCCCCc.....',
+    '....oCCCCCC.....',
+    '....oCCCCC......',
+    '....oCCC........',
+    '....oC..........'
   ] },
   crown: { sym: 1, y: 4, L: [
     '.........o..o..o',
