@@ -66,7 +66,7 @@ const aiPick = (ai, pk) => {
 const NMAX = 8,
   ARMYMAX = 20,
   LIVESOPT = [1, 3, 5],
-  CFG0 = { n: 5, facs: FK.slice() /* alle Völker, auch die neuen (19-volk-*.js) */, nb: 0, lives: 3, seat: [], army: '' },
+  CFG0 = { n: 5, facs: FK.slice() /* alle Völker, auch die neuen (19-volk-*.js) */, nb: 0, lives: 3, rek: 0 /* Rekruten, 33-rekruten.js */, seat: [], army: '' },
   cfgFix = c => ({
     ...CFG0,
     ...c,
@@ -75,7 +75,8 @@ const NMAX = 8,
     seat: Array.isArray(c.seat) ? c.seat.map(f => (FAC[f] ? f : '')) : [],
     army: armyName(c.army),
     nb: 0,
-    lives: LIVESOPT.includes(c.lives) ? c.lives : 3
+    lives: LIVESOPT.includes(c.lives) ? c.lives : 3,
+    rek: [0, 1, 2].includes(c.rek) ? c.rek : 0
   }),
   cfgLoad = () => {
     try {

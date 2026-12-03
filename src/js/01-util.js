@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id),
   rnd = n => Math.floor(Math.random() * n);
 /* Erweiterungspunkte: Module hängen sich an, ohne den Kern zu ändern.
    Ereignisse: 'render' (nach jedem Neuzeichnen), 'menu' (Menü geht auf), 'battle' (Ergebnis einer eigenen Schlacht),
-   'newRun' (neuer Feldzug), 'round' (Rundenbeginn), 'paint' (Gelände fertig gemalt: Zeichenfläche, Karte), 'gfxReady' (Grafik-Engine bereit), 'fx' (Effekte eines Kampfbilds). */
+   'newRun' (neuer Feldzug), 'round' (Rundenbeginn), 'paint' (Gelände fertig gemalt: Zeichenfläche, Karte), 'gfxReady' (Grafik-Engine bereit), 'fx' (Effekte eines Kampfbilds), 'duel' (Schlacht zweier KI-Heere: a, b, Ergebnis). */
 const HOOKS = {};
 const hookOn = (ev, fn) => (HOOKS[ev] = HOOKS[ev] || []).push(fn),
   hookEmit = (ev, ...a) => (HOOKS[ev] || []).forEach(fn => fn(...a));

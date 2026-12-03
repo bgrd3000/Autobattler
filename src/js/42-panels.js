@@ -590,7 +590,7 @@ function renderSteps(B, ST) {
 /* Zeile mit Karte, Schlacht, Gegner, Wetter, Siegen */
 function renderStats() {
   $('stats').innerHTML =
-    `<span><b>${S.map.n}</b> · Schlacht ${roundTxt()}</span><span>Gegner <b>${S.opp && S.opp.fac ? FAC[S.opp.fac].n : '–'}</b></span><span>Wetter <b>${WX[S.wx].n}</b></span><span>Siege <b>${(S.tab[""] || { w: 0 }).w}</b></span><span>Aktuell aufgestellt <b>${onboard().length}</b>/${cap()}</span>`;
+    `<span><b>${S.map.n}</b> · Schlacht ${roundTxt()}</span><span>Gegner <b>${S.opp && S.opp.fac ? FAC[S.opp.fac].n : '–'}</b></span><span>Wetter <b>${WX[S.wx].n}</b></span><span>Siege <b>${(S.tab[""] || { w: 0 }).w}</b></span>${rekHead()}<span>Aktuell aufgestellt <b>${onboard().length}</b>/${cap()}</span>`;
 }
 /* Statuszeile (Moral, Kampflog, Ergebnis, Rangliste), Mehrspieler-Leiste, Feldleiste, Bericht, Volkswahl */
 function renderStatus() {

@@ -36,7 +36,7 @@ function alVals(u) {
     b = typeof bareStats === 'function' ? bareStats(u) : s,
     rng = T.rng || T.line,
     c = (k, v, d) => `<span class="alvc${d > 0 ? ' up' : d < 0 ? ' dn' : ''}"><small>${k}</small><b>${v}</b></span>`;
-  return `<div class="alv">${isSingle(u.t) ? '' : c('Mann', troopsOf(u), 0)}${c('LP', s.hp, s.hp - b.hp)}${c('Angr.', s.atk, s.atk - b.atk)}${c('Rüst.', s.arm, s.arm - b.arm)}${c('Init.', s.ini, s.ini - b.ini)}${T.spd ? c('Tempo', String(T.spd).replace('.', ','), 0) : ''}${rng ? c('Reichw.', rng * 10, 0) : ''}</div>`;
+  return `<div class="alv">${isSingle(u.t) ? '' : c('Mann', menTxt(u), 0)}${c('LP', s.hp, s.hp - b.hp)}${c('Angr.', s.atk, s.atk - b.atk)}${c('Rüst.', s.arm, s.arm - b.arm)}${c('Init.', s.ini, s.ini - b.ini)}${T.spd ? c('Tempo', String(T.spd).replace('.', ','), 0) : ''}${rng ? c('Reichw.', rng * 10, 0) : ''}</div>`;
 }
 /* Regeln der Einheit, danach (golden) alles, was Ausrüstung und Charakter dazugeben */
 function alRules(u) {
