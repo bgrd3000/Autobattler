@@ -64,6 +64,18 @@ const WELT = {
     wueste: ['Sand', 'Glut', 'Dünen', 'Sonnen', 'Salz', 'Durst', 'Ocker', 'Skorpion'],
     asche: ['Asch', 'Ruß', 'Brand', 'Schlacken', 'Schwarz', 'Feuer', 'Rauch', 'Bims']
   },
+  /* Namen der Länder auf der Karte (Florens, 09:07: „Die Länder brauchen bessere Namen“) – die Landschaft bleibt in
+     Schildern und Regeln bioName */
+  reich: {
+    winter: 'Die Frostmark',
+    herbst: 'Grafschaft Kupferlaub',
+    heide: 'Das Graufenn',
+    '': 'Lindmark',
+    bluete: 'Rosenau',
+    steppe: 'Die Goldene Weite',
+    wueste: 'Ödnis von Kharun',
+    asche: 'Die Brandlande'
+  },
   endung: ['heim', 'dorf', 'au', 'feld', 'bach', 'hausen', 'furt', 'brück', 'rode', 'hof', 'tal', 'stedt'],
   burg: ['burg', 'stein', 'wacht', 'fels', 'turm']
 };

@@ -4,8 +4,8 @@
    Ausschnitt der Weltkarte sein. Dann aber viel viel detailreicher!“). Doc: claude/feldzugkarte.md
    - Die Welt selbst (Land, Flüsse, Orte, gemaltes Bild) steht in 42-weltkarte.js.
    - fzPos(i): fester Ort jedes Schlachtfelds MAPS[i] in seiner Landschaft (aus der Nummer gewürfelt, nie im Wasser).
-   - fzView: Ausschnitt um Standort, Kreuze und die letzten Schlachten (Hochformat, mindestens FZQ.min breit); darunter
-     eine kleine Übersicht der ganzen Welt mit dem Rahmen des Ausschnitts.
+   - fzView: Ausschnitt um Standort, Kreuze und die letzten Schlachten (Hochformat, mindestens FZQ.min breit). Das Bild
+     darunter malt 42-kartenbild.js (fein und bewegt, Florens 09:07); Namen, Weg, Kreuze liegen als SVG darüber.
    - Weg: S.fzk = [{ i, out, r }] je geschlagener Schlacht (Haken 'battle'); gestrichelt, Sieg/Niederlage als Punkte.
    - routeModal (42-panels.js) wird ersetzt: links die Karte, rechts die Schlachtfelder der Wahl als Karten (Schilder aus
      ROUTETAGS, also auch die Beute je Schlachtfeld). Ein Strich führt von jeder Karte zu ihrem Kreuz (fzLines, nach jedem
@@ -54,7 +54,7 @@ function fzLand() {
       if (x < 2 || x > WELT.w - 2 || y < 2 || y > WELT.h - 2 || fzBio(x, y) !== k) continue;
       D.push(fzDeco(FZDECO[k], x, y));
     }
-    T.push(`<text x="${sx}" y="${sy + (k === 'winter' ? 5 : 6.5)}" class="fzn">${bioName(k)}</text>`);
+    T.push(`<text x="${sx}" y="${sy + (k === 'winter' ? 5 : 6.5)}" class="fzn">${fzReich(k)}</text>`);
   }
   return (FZSVG = `<g class="fzland" shape-rendering="crispEdges">${R.join('')}${B.join('')}</g><g class="fzdeco">${D.join('')}</g><g>${T.join('')}</g>`);
 }
@@ -136,6 +136,8 @@ function fzView(P) {
   return { x, y, w, h };
 }
 const f1 = v => v.toFixed(2);
+/* Name eines Landes auf der Karte (WELT.reich), sonst der Landschaft */
+const fzReich = k => (WELT.reich && WELT.reich[k]) || bioName(k);
 /* Kreuze, die im gewählten Ausschnitt einander (oder den Standort) berühren würden, sanft auseinanderschieben */
 function fzApart(P, cur, d, V) {
   for (let it = 0; it < 30; it++) {
@@ -170,8 +172,9 @@ function fzMapSVG(opts, spots) {
     ord = spots.map((p, j) => j).sort((a, b) => spots[a][1] - spots[b][1]),
     sorted = (opts.splice(0, opts.length, ...ord.map(j => opts[j])), spots.splice(0, spots.length, ...ord.map(j => spots[j]))),
     fs = V.w * 0.042,
-    url = fzWorldImg(),
-    land = url ? `<image href="${url}" x="0" y="0" width="${WELT.w}" height="${WELT.h}" preserveAspectRatio="none" class="fzimg"/>` : fzLand(),
+    /* mit Canvas: das Kartenbild malt 42-kartenbild.js darunter (fein, bewegt); sonst grobes Raster im SVG */
+    url = typeof kbOk === 'function' && kbOk(),
+    land = url ? '' : fzLand(),
     inV = (x, y, m = 0) => x > V.x - m && x < V.x + V.w + m && y > V.y - m && y < V.y + V.h + m,
     /* Namen nicht unter Kreuzen, Standort und Rand */
     busy = [...spots, ...(cur ? [cur] : [])],
@@ -202,13 +205,15 @@ function fzMapSVG(opts, spots) {
               [x, y] = best;
             }
             /* ganz im Bild */
-            const hw = bioName(k).length * fs * 0.95 * 0.5;
+            const hw = fzReich(k).length * fs * 0.95 * 0.5;
             x = Math.min(V.x + V.w - hw - 0.5, Math.max(V.x + hw + 0.5, x));
             /* nicht unter einem Kreuz oder dem Standort: etwas darüber oder darunter */
             const ok = yy => !busy.some(p => Math.abs(p[0] - x) < hw + 1.6 * s * 2 && Math.abs(p[1] - yy) < 2.2 * s * 2 + fs);
-            y = [y, y + fs * 2.2, y - fs * 2.2, y + fs * 4].find(ok) ?? y;
+            const yy = [y, y + fs * 2.2, y - fs * 2.2, y + fs * 4, y - fs * 4, y + fs * 6].find(ok);
+            if (yy == null) return '';
+            y = yy;
             RB.push([x, y, hw]);
-            return `<text x="${f1(x)}" y="${f1(y)}" class="fzreg" style="font-size:${f1(fs * 1.35)}px">${bioName(k)}</text>`;
+            return `<text x="${f1(x)}" y="${f1(y)}" class="fzreg" style="font-size:${f1(fs * 1.35)}px">${fzReich(k)}</text>`;
           })
           .join('')
       : '',
@@ -230,11 +235,9 @@ function fzMapSVG(opts, spots) {
       .join(''),
     /* gepunktete Marschwege vom Standort zu den Kreuzen */
     go = cur ? spots.map(p => `<line x1="${f1(cur[0])}" y1="${f1(cur[1])}" x2="${f1(p[0])}" y2="${f1(p[1])}" class="fzgo" vector-effect="non-scaling-stroke"/>`).join('') : '',
-    vb = `${f1(V.x)} ${f1(V.y)} ${f1(V.w)} ${f1(V.h)}`,
-    mini = `<svg class="fzmini" viewBox="0 0 ${WELT.w} ${WELT.h}" aria-label="Übersicht der Welt">${land}<rect x="${f1(V.x)}" y="${f1(V.y)}" width="${f1(V.w)}" height="${f1(V.h)}" class="fzrahmen" vector-effect="non-scaling-stroke"/></svg>`;
+    vb = `${f1(V.x)} ${f1(V.y)} ${f1(V.w)} ${f1(V.h)}`;
   return {
-    map: `<svg class="fzmap${url ? ' img' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Feldzugskarte">${land}${url ? '' : `<rect x="0" y="0" width="${WELT.w}" height="${WELT.h}" class="fzpap"/>`}${reg}${orte()}${path}${go}${marks}${here}${X}</svg>`,
-    mini
+    map: `<div class="fzkarte">${url ? `<canvas class="fzcv" data-v="${vb}" data-cur="${cur ? cur.map(f1).join(',') : ''}" aria-hidden="true"></canvas>` : ''}<svg class="fzmap${url ? ' over' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Feldzugskarte">${land}${url ? '' : `<rect x="0" y="0" width="${WELT.w}" height="${WELT.h}" class="fzpap"/>`}${reg}${orte()}${path}${go}${marks}${here}${X}</svg></div>`
   };
 }
 /* Kartenwahl: Karte links, Schlachtfelder rechts */
@@ -247,7 +250,7 @@ routeModal = function () {
       (i, j) =>
         `<button class="scard fzc${S.rspec && S.rspec.i === i ? ' spec' : ''}" data-a="route${i}" data-fz="${j}" title="${MAPS[i].d || ''}"><span class="sh"><span class="fznr">${j + 1}</span><b>${MAPS[i].n}</b></span><span class="sv">${mapSum(MAPS[i])}</span>${typeof routeTag === 'function' ? routeTag(i) : ''}</button>`
     ).join('');
-  return `<div class="smin fzwrap"><div class="reph"><h2>Nächstes Schlachtfeld</h2><button class="btn sm" data-a="rmap" title="Fenster schließen">✕</button></div><p class="note">${S.msg || ''}</p><div class="fzbox"><div class="fzleft">${M.map}<div class="fzunter">${M.mini}<p class="fzleg"><span class="fzk1">⚑</span> dein Heer<br><span class="fzk2">✕</span> zur Wahl<br><span class="fzk3">●</span> Sieg<br><span class="fzk4">●</span> Niederlage</p></div></div><div class="fzright">${cards}</div><svg class="fzlines" aria-hidden="true"></svg></div><details class="rfoe"><summary>Rangliste – du bist auf Platz ${me}</summary>${rankHTML()}</details></div>`;
+  return `<div class="smin fzwrap"><div class="reph"><h2>Nächstes Schlachtfeld</h2><button class="btn sm" data-a="rmap" title="Fenster schließen">✕</button></div><p class="note">${S.msg || ''}</p><div class="fzbox"><div class="fzleft">${M.map}<div class="fzunter"><p class="fzleg"><span class="fzk1">⚑</span> dein Heer<br><span class="fzk2">✕</span> zur Wahl<br><span class="fzk3">●</span> Sieg<br><span class="fzk4">●</span> Niederlage</p></div></div><div class="fzright">${cards}</div><svg class="fzlines" aria-hidden="true"></svg></div><details class="rfoe"><summary>Rangliste – du bist auf Platz ${me}</summary>${rankHTML()}</details></div>`;
 };
 /* Striche von den Karten zu den Kreuzen (nach dem Zeichnen, wenn es ein Layout gibt) */
 function fzLines() {
@@ -286,6 +289,7 @@ function fzLines() {
 }
 hookOn('render', () => {
   if (S && S.phase === 'route' && typeof requestAnimationFrame === 'function') requestAnimationFrame(fzLines);
+  if (S && S.phase === 'route' && typeof kbStart === 'function') kbStart();
 });
 if (typeof window !== 'undefined' && window.addEventListener) {
   window.addEventListener('resize', () => S && S.phase === 'route' && fzLines());
