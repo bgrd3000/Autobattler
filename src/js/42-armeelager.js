@@ -51,7 +51,7 @@ function alRules(u) {
 const alChHead = ch => {
   const C = CHR[ch.c],
     H = champOf(ch);
-  return `<span class="ti">${chSVG(ch.c)}</span><span class="alcn"><strong>${C.n}</strong> <span class="tag">${C.free ? 'General' : `${RKN[C.rk]}${ch.q ? ` · Güte ${ch.q}` : ''}`}</span><small>${H.hp} LP · Angriff ${H.atk}</small></span>`;
+  return `<span class="ti">${chSVG(ch.c)}</span><span class="alcn"><strong>${C.n}</strong> <span class="tag">${C.free ? 'General' : `${RKN[C.rk]}${ch.q ? ` · Güte ${ch.q}` : ''}${typeof mkTag === 'function' ? mkTag(ch) : ''}`}</span><small>${H.hp} LP · Angriff ${H.atk}</small>${typeof mkLine === 'function' ? mkLine(ch) : ''}</span>`;
 };
 /* Vorschau (Florens, 2.12.): Ist im Stab ein Charakter oder im Lager ein Gegenstand gewählt, zeigt jede passende
    Regimentskarte, wie sich die Werte ändern würden – alter Wert klein, neuer groß (grün besser, rot schlechter) –
@@ -149,6 +149,7 @@ function campPanel() {
       .join(' · ');
   return (
     `<h3>Armeelager</h3><p class="alsum">${sum}</p>` +
+    (typeof mkPanel === 'function' ? mkPanel() : '') +
     (S.selC
       ? `<p class="alhint">Charakter gewählt – bei jedem Regiment steht, was er dort bewirkt. Auf „Charakter zuweisen“ tippen.</p>`
       : selIt

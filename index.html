@@ -7815,6 +7815,45 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   font-size: 12px;
   line-height: 1.3;
 }
+/* Armeelager: höherer Bildstreifen, das Lager wächst (42-lager-waechst.js) */
+body[data-bt='gear'] .tabsc {
+  height: 64px;
+}
+/* Aufstieg eines Charakters: drei Merkmale zur Wahl (33-merkmale.js) */
+.mkup {
+  margin: 6px 0;
+  padding: 6px 8px;
+  border: 1px solid #ffd34a;
+  border-radius: 6px;
+  background: #ffd34a14;
+}
+.mkup p {
+  margin: 0 0 4px;
+}
+.mkch {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+.mkch .btn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  text-align: left;
+}
+.mkch .btn small {
+  font-weight: normal;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.alcn .mkln {
+  display: block;
+  color: #e6d6a8;
+}
 
 </style>
     <style>
@@ -27966,6 +28005,153 @@ const bxRules = ul =>
     `<b>Beute je Schlachtfeld:</b> In der Kartenwahl steht bei jedem Feld, was ein Sieg dort einbringt; verlierst du, gibt es nichts. Die Beute passt zum Gelände: Dörfer und Felder geben ${BEUTE.rek} Rekruten (nur mit der Spieloption Rekruten), Berge und Geröll Rohstoffe, Ruinen und Sümpfe Gegenstände, Lava Grundsteine; welche Rohstoffe und welcher Grundstein, hängt an der Landschaft. Große Felder geben mehr und manchmal einen seltenen Stein. Ab Schlacht 10 steigt die Güte. Besondere Schlachtfelder und der Drachenhort haben ihre eigene Belohnung.`
   ]);
 
+/* Autobattler · Erfahrung der Charaktere: Aufstieg und Merkmale (Florens, 3.12.2026, Multiple-Choice „Merkmal wählen“).
+   Charaktere sammeln Erfahrung (ch.xp): je Schlacht, in der ihr Regiment auf dem Feld stand (General: immer),
+   MKQ.xpB Punkte, bei einem Sieg MKQ.xpW mehr. Bei MKQ.rank Punkten steigen sie einen Rang auf und wählen eines von
+   drei Merkmalen (ch.mkOff = Angebot, ch.mk = gewählte). Die Werte kommen weiter aus der Güte (CHLV bleibt);
+   Merkmale wirken zusätzlich über chFx (Regiment bzw. Umkreis) oder auf den Feldzug (Werber, Plünderer).
+   Die KI-Heere sammeln ebenso Erfahrung und wählen sofort. Der Feldhauptmann (frei) steigt nicht auf. Nur Einzelspiel.
+   Neues Merkmal: Eintrag in MERK ({ n, d, fx | eco, rk: Mindestrang des Charakters, ok(ch): nur wenn … }). */
+const MKQ = { xpB: 1, xpW: 1, rank: [3, 7, 12, 18], rekW: 20 },
+  MKRN = ['', 'I', 'II', 'III', 'IV'],
+  MERK = {
+    wille: { n: 'Eiserner Wille', d: 'Regiment +1 Mut', fx: { ld: 1 } },
+    klinge: { n: 'Klingenmeister', d: 'Regiment +1 Angriff', fx: { atk: 1 } },
+    schild: { n: 'Schildwall', d: 'Regiment +1 Rüstung', fx: { arm: 1 } },
+    narben: { n: 'Narbenträger', d: 'Regiment +8 % LP', fx: { hpP: 8 } },
+    vorhut: { n: 'Vorhut', d: 'Regiment +1 Initiative', fx: { ini: 1 } },
+    feldscher: { n: 'Feldscher', d: 'heilt Verbündete (1)', fx: { heal: 1 } },
+    lenker: { n: 'Schlachtenlenker', d: '+1 Angriff für Verbündete im Umkreis', fx: { aura: 1 }, rk: 2 },
+    schutz: { n: 'Schutzherr', d: '+1 Rüstung für Verbündete im Umkreis', fx: { rward: 1 }, rk: 2 },
+    fels: { n: 'Fels in der Brandung', d: '+1 Standhaftigkeit für Verbündete im Umkreis', fx: { ald: 1 }, rk: 2 },
+    funke: { n: 'Funkenschläger', d: 'Zauberblitz +1 Schaden', fx: { bolt: 1 }, ok: ch => !!CHR[ch.c].fx.bolt },
+    werber: { n: 'Werber', d: `+${MKQ.rekW} Rekruten je Runde`, eco: 'rek', ok: () => typeof rekOn === 'function' && rekOn() },
+    pluenderer: { n: 'Plünderer', d: 'nach jedem Sieg 1 Rohstoff (Güte 2)', eco: 'roh' }
+  };
+FXN.ld = v => `+${v} Mut`;
+const mkOn = () => !!S && !S.mp,
+  /* Rang aus Erfahrung (0–4) */
+  mkRank = ch => MKQ.rank.filter(x => (ch.xp || 0) >= x).length,
+  mkCan = ch => !!CHR[ch.c] && !CHR[ch.c].free,
+  /* drei Merkmale zur Wahl: passende, noch nicht gewählte, zufällig */
+  mkRoll = ch => {
+    const L = Object.keys(MERK).filter(k => !(ch.mk || []).includes(k) && (MERK[k].rk || 0) <= CHR[ch.c].rk && (!MERK[k].ok || MERK[k].ok(ch)));
+    return L.sort(() => Math.random() - 0.5).slice(0, 3);
+  },
+  /* Anzahl Charaktere eines Heeres mit Merkmal k */
+  mkCount = (chs, k) => chs.filter(ch => (ch.mk || []).includes(k)).length;
+/* Erfahrung gutschreiben; bei Aufstieg Angebot (Spieler) bzw. sofortige Wahl (KI). Rückgabe: aufgestiegen? */
+function mkGain(ch, n, ai) {
+  if (!mkCan(ch)) return false;
+  const r0 = mkRank(ch);
+  ch.xp = (ch.xp || 0) + n;
+  ch.mk = ch.mk || [];
+  if (mkRank(ch) <= r0) return false;
+  mkOffer(ch, ai);
+  return true;
+}
+/* offene Ränge abarbeiten: KI wählt sofort, der Spieler bekommt (wenn keines offen ist) ein Angebot */
+function mkOffer(ch, ai) {
+  while (ch.mk.length < mkRank(ch) && !ch.mkOff) {
+    const o = mkRoll(ch);
+    if (!o.length) return;
+    if (ai) ch.mk.push(o[0]);
+    else ch.mkOff = o;
+  }
+}
+/* Charaktere eines Heeres, die in der Schlacht dabei waren: am Regiment auf dem Feld, der General immer */
+const mkInBattle = (units, chr, army) => {
+  const on = army ? new Set(army) : null;
+  return [...units.filter(u => u.ch && (on ? on.has(u) : u.pos)).map(u => u.ch), ...(chr || []).filter(ch => CHR[ch.c] && CHR[ch.c].gen)];
+};
+function mkAfter(chs, win, ai) {
+  const up = [];
+  for (const ch of chs) if (mkGain(ch, MKQ.xpB + (win ? MKQ.xpW : 0), ai)) up.push(ch);
+  return up;
+}
+
+/* ── Anschlüsse ── */
+/* Wirkung der Merkmale auf das Regiment und den Umkreis */
+{
+  const chFx0 = chFx;
+  chFx = function (ch) {
+    const F = chFx0(ch);
+    for (const k of ch.mk || []) for (const [x, v] of Object.entries((MERK[k] && MERK[k].fx) || {})) F[x] = typeof v === 'number' ? (F[x] || 0) + v : v;
+    return F;
+  };
+}
+hookOn('battle', r => {
+  if (!mkOn() || !r || S.mkR === S.round) return;
+  S.mkR = S.round;
+  const win = r.out === 'win',
+    up = mkAfter(mkInBattle(S.units, S.chr), win, false);
+  if (S.opp) mkAfter(mkInBattle(S.opp.units || [], S.opp.chr, S.opp.army), r.out === 'loss', true);
+  /* Plünderer: je Charakter mit dem Merkmal ein Rohstoff nach dem Sieg */
+  const pl = win ? mkCount(allCh(), 'pluenderer') : 0,
+    got = pl ? evGain(pl, null, 2) : '';
+  S.mkMsg = [up.length ? `<b>Aufstieg:</b> ${up.map(ch => `${CHR[ch.c].n} (Rang ${MKRN[mkRank(ch)]})`).join(', ')} – Merkmal im Armeelager wählen.` : '', got ? `Plünderer: ${got}.` : ''].filter(Boolean).join(' ');
+});
+hookOn('duel', (a, b, z) => {
+  if (!mkOn()) return;
+  mkAfter(mkInBattle(a.units || [], a.chr, a.army), z.out === 'win', true);
+  mkAfter(mkInBattle(b.units || [], b.chr, b.army), z.out === 'loss', true);
+});
+hookOn('round', () => {
+  if (!mkOn() || !S.fac) return;
+  /* Werber: Rekruten je Runde (nur mit der Spieloption Rekruten); auch für die KI */
+  if (S.round > 1 && typeof rekOn === 'function' && rekOn())
+    for (const h of [S, ...(S.ai || [])]) {
+      const chs = h === S ? allCh() : [...(h.chr || []), ...(h.units || []).filter(u => u.ch).map(u => u.ch)],
+        n = mkCount(chs, 'werber');
+      if (n) h.rek = (h.rek || 0) + n * MKQ.rekW;
+    }
+  if (S.mkMsg) {
+    S.msg0 = (S.msg0 || '') + ' ' + S.mkMsg;
+    S.msg = (S.msg || '') + ' ' + S.mkMsg;
+    S.mkMsg = '';
+  }
+});
+regAct({
+  /* Merkmal wählen: v = „Charakter-ID:Merkmal“ */
+  mkPick: v => {
+    const [id, k] = String(v).split(':'),
+      ch = allCh().find(c => String(c.id) === id);
+    if (!ch || !ch.mkOff || !ch.mkOff.includes(k)) return;
+    ch.mk = [...(ch.mk || []), k];
+    ch.mkOff = null;
+    mkOffer(ch, false);
+    S.msg = `${CHR[ch.c].n} ist jetzt ${MERK[k].n}.`;
+  }
+});
+/* ── Anzeige ── */
+/* Rang am Charakter: „ · Rang II“ */
+const mkTag = ch => (mkCan(ch) && mkRank(ch) ? ` · Rang ${MKRN[mkRank(ch)]}` : ''),
+  /* Merkmale und Erfahrung in einer Zeile */
+  mkLine = ch => {
+    if (!mkCan(ch)) return '';
+    const nx = MKQ.rank[mkRank(ch)],
+      m = (ch.mk || []).map(k => MERK[k].n).join(', ');
+    return `<small class="mkln">${m ? m + ' · ' : ''}Erfahrung ${ch.xp || 0}${nx ? `/${nx}` : ''}</small>`;
+  },
+  /* Aufstiege oben im Armeelager: drei Merkmale zur Wahl */
+  mkPanel = () =>
+    allCh()
+      .filter(ch => ch.mkOff && ch.mkOff.length)
+      .map(
+        ch =>
+          `<div class="mkup"><p><b>⬆ ${CHR[ch.c].n} steigt auf – Rang ${MKRN[(ch.mk || []).length + 1]}.</b> Wähle ein Merkmal:</p><div class="mkch">${ch.mkOff
+            .map(k => `<button class="btn sm" data-a="mkPick" data-v="${ch.id}:${k}"><b>${MERK[k].n}</b><small>${MERK[k].d}</small></button>`)
+            .join('')}</div></div>`
+      )
+      .join('');
+const mkRules = ul =>
+  ul([
+    `<b>Erfahrung:</b> Charaktere sammeln Erfahrung – ${MKQ.xpB} Punkt je Schlacht, in der ihr Regiment auf dem Feld stand (der General immer), ${MKQ.xpW} mehr bei einem Sieg. Bei ${MKQ.rank.join(', ')} Punkten steigen sie einen Rang auf und wählen eines von drei Merkmalen (im Armeelager). Der Feldhauptmann steigt nicht auf. Die KI-Heere sammeln ebenso Erfahrung.`,
+    `<b>Merkmale:</b> ${Object.values(MERK)
+      .map(m => `${m.n} (${m.d}${m.rk ? ', ab Held' : ''})`)
+      .join('; ')}.`
+  ]);
+
 /* Autobattler · Mehrspieler-Kern: Spiellogik, die der Server mit derselben Engine ausführt.
    Alles hier braucht kein DOM. Der Server setzt vor jedem Aufruf S auf einen kleinen Zustand
    { round, uid, map } und liest uid danach zurück, damit Einheiten-Nummern eindeutig bleiben. */
@@ -38811,7 +38997,7 @@ function alRules(u) {
 const alChHead = ch => {
   const C = CHR[ch.c],
     H = champOf(ch);
-  return `<span class="ti">${chSVG(ch.c)}</span><span class="alcn"><strong>${C.n}</strong> <span class="tag">${C.free ? 'General' : `${RKN[C.rk]}${ch.q ? ` · Güte ${ch.q}` : ''}`}</span><small>${H.hp} LP · Angriff ${H.atk}</small></span>`;
+  return `<span class="ti">${chSVG(ch.c)}</span><span class="alcn"><strong>${C.n}</strong> <span class="tag">${C.free ? 'General' : `${RKN[C.rk]}${ch.q ? ` · Güte ${ch.q}` : ''}${typeof mkTag === 'function' ? mkTag(ch) : ''}`}</span><small>${H.hp} LP · Angriff ${H.atk}</small>${typeof mkLine === 'function' ? mkLine(ch) : ''}</span>`;
 };
 /* Vorschau (Florens, 2.12.): Ist im Stab ein Charakter oder im Lager ein Gegenstand gewählt, zeigt jede passende
    Regimentskarte, wie sich die Werte ändern würden – alter Wert klein, neuer groß (grün besser, rot schlechter) –
@@ -38909,6 +39095,7 @@ function campPanel() {
       .join(' · ');
   return (
     `<h3>Armeelager</h3><p class="alsum">${sum}</p>` +
+    (typeof mkPanel === 'function' ? mkPanel() : '') +
     (S.selC
       ? `<p class="alhint">Charakter gewählt – bei jedem Regiment steht, was er dort bewirkt. Auf „Charakter zuweisen“ tippen.</p>`
       : selIt
@@ -39648,6 +39835,8 @@ function rulesHTML() {
     (typeof glRules === 'function' ? sec('ruhm', 'Ruhm, Narben und Erzfeind', glRules(ul)) : '') +
     (typeof trRules === 'function' ? sec('schatz', 'Schatzkarte und Artefakt-Sätze', trRules(ul)) : '') +
     (typeof bxRules === 'function' ? sec('beute', 'Beute je Schlachtfeld', bxRules(ul)) : '') +
+    (typeof mkRules === 'function' ? sec('erfahrung', 'Erfahrung und Merkmale', mkRules(ul)) : '') +
+    (typeof lgRules === 'function' && lgReady ? sec('lager', 'Das Lager wächst', lgRules(ul)) : '') +
     (typeof qRules === 'function' ? sec('auftraege', 'Heldenaufträge', qRules(ul)) : '') +
     sec(
       'befehle',
@@ -42135,6 +42324,208 @@ if (typeof TABSC !== 'undefined') {
   TABSC.gear0 = TABSC.gear; /* die alte Rüstkammer bleibt abrufbar */
   TABSC.gear = TS_CAMP;
 }
+
+/* Autobattler · Das Lager wächst mit dem Heer (Florens, 2.12.: „Die Grafik des eigenen Lagers wächst mit der Armee,
+   dem Ruhm und den Regimentern“; Skizze claude/rekruten-belohnungen.md).
+   Lagerstufe aus Regimentern, Veteranen, ruhmreichen Regimentern und gefallenen Erzfeinden (lgPts, LGST):
+     Feuerstelle → Zeltlager → Palisadenlager → Feldlager → Heerlager
+   Sichtbar an zwei Stellen:
+     · Bildstreifen im Reiter „Armeelager“ (ersetzt TABSC.gear aus 42-tabscene-volk.js): ein Zelt je zwei Regimenter,
+       Banner je ruhmreichem Regiment, Palisade, Ausguck, Trophäen der Erzfeinde, Lazarettzelt bei Verwundeten
+       (Narben oder fehlende Mann), Rekruten beim Drill (Spieloption Rekruten). Der Streifen ist hier höher.
+     · Lager auf dem Schlachtfeld (campObjSVG, eigene Seite): Palisadenring und Banner je Stufe.
+   Steigt die Stufe, meldet die nächste Runde es. Lädt nach 42-tabscene-volk.js und 41-board.js. */
+const LGST = [
+  { n: 'Feuerstelle', p: 0 },
+  { n: 'Zeltlager', p: 5 },
+  { n: 'Palisadenlager', p: 10 },
+  { n: 'Feldlager', p: 16 },
+  { n: 'Heerlager', p: 24 }
+];
+const lgRegs = h => ((h && h.units) || []).filter(u => U[u.t] && !U[u.t].king),
+  lgVet = u => (typeof glLv === 'function' ? glLv(u) : 0),
+  /* Punkte: 1 je Regiment, +1 je Veteran, +2 je ruhmreichem Regiment, +2 je gefallenem Erzfeind */
+  lgPts = h => {
+    const R = lgRegs(h);
+    return R.length + R.reduce((a, u) => a + (lgVet(u) === 2 ? 2 : lgVet(u)), 0) + 2 * ((h && h.nemDone) || []).length;
+  },
+  lgStage = h => LGST.reduce((s, x, i) => (lgPts(h) >= x.p ? i : s), 0);
+
+/* ── Bildstreifen „Heerlager“ ── */
+/* Pfahl der Palisade */
+const lgStake = (g, x, gy, h, F) => {
+  bpx(g, x, gy - h, 2, h, F.wood[1]);
+  bpx(g, x, gy - h - 1, 1, 1, F.wood[1]);
+  bpx(g, x + 1, gy - h, 1, h, F.wood[0]);
+};
+/* kleines Banner an einer Stange; c = [Tuch, Zeichen] */
+const lgFlag = (g, x, gy, h, c, t) => {
+  bpx(g, x, gy - h, 1, h, '#2a2018');
+  for (let j = 0; j < 5; j++) bpx(g, x + 1 + j, gy - h + 1 + Math.round(Math.sin(t * 4 - j * 0.8 + x) * (j / 4)), 1, 3, j === 2 ? c[1] : c[0]);
+};
+/* Lazarett: helles Zelt mit rotem Kreuz */
+const lgSick = (g, x, gy) => {
+  for (let r = 0; r < 7; r++) bpx(g, x - 7 + r, gy - 1 - r, (7 - r) * 2, 1, r % 3 === 1 ? '#c9c2b0' : '#e2dccb');
+  bpx(g, x - 1, gy - 6, 2, 4, '#b02a2a');
+  bpx(g, x - 2, gy - 5, 4, 2, '#b02a2a');
+};
+/* Trophäe: Pfahl mit Schädel und gekreuzten Klingen */
+const lgTroph = (g, x, gy) => {
+  bpx(g, x, gy - 12, 1, 12, '#3a2a1c');
+  bpx(g, x - 1, gy - 14, 3, 3, '#e8e0c8');
+  bpx(g, x - 1, gy - 13, 1, 1, '#1a1614');
+  bpx(g, x + 1, gy - 13, 1, 1, '#1a1614');
+  for (let i = 0; i < 5; i++) {
+    bpx(g, x - 3 + i, gy - 9 + i, 1, 1, '#c9ccd6');
+    bpx(g, x + 3 - i, gy - 9 + i, 1, 1, '#c9ccd6');
+  }
+};
+/* Wachturm aus Holz */
+const lgTower = (g, x, gy, F, t) => {
+  bpx(g, x, gy - 20, 1, 20, F.wood[1]);
+  bpx(g, x + 7, gy - 20, 1, 20, F.wood[1]);
+  for (let y = gy - 18; y < gy; y += 6) for (let i = 0; i < 7; i++) bpx(g, x + i, y + Math.round(i * 0.6), 1, 1, F.wood[0]);
+  bpx(g, x - 1, gy - 22, 10, 2, F.wood[0]);
+  bpx(g, x - 1, gy - 26, 1, 4, F.wood[0]);
+  bpx(g, x + 8, gy - 26, 1, 4, F.wood[0]);
+  bpx(g, x - 1, gy - 27, 10, 1, F.wood[1]);
+  bglow(g, x + 4, gy - 24, 6, 0.4 + 0.2 * Math.sin(t * 7));
+};
+const TS_CAMP2 = {
+  n: 'Heerlager',
+  draw(g, W, H, t) {
+    const F = tsFolk(),
+      gy = H - 4,
+      px = typeof tpx === 'function' ? tpx : bpx,
+      st = lgStage(S),
+      R = lgRegs(S),
+      fame = R.filter(u => lgVet(u) === 2),
+      hurt = R.some(u => (u.sc || 0) > 0 || (u.lost || 0) > 0),
+      troph = Math.min(3, (S.nemDone || []).length),
+      drill = typeof rekOn === 'function' && rekOn() ? Math.min(5, Math.ceil((S.rek || 0) / 150)) : 0;
+    const tt = `${LGST[st].n} – ${R.length} Regimenter`;
+    if (TSC.cv && TSC.cv.title !== tt) TSC.cv.title = tt;
+    /* Nachthimmel, Sterne, Mond */
+    for (let y = 0; y < gy; y += 3) bpx(g, 0, y, W, 3, F.sky[Math.min(5, Math.floor((y / gy) * 6))]);
+    for (let i = 0; i < 22; i++) {
+      const sx = Math.floor(bhash(i, 3) * W),
+        sy = Math.floor(bhash(i, 7) * gy * 0.45);
+      if (Math.sin(t * (1 + bhash(i, 1) * 2) + i) > -0.5) bpx(g, sx, sy, 1, 1, '#e8e2d0');
+    }
+    bpx(g, W - 16, 2, 4, 4, '#e8e2d0');
+    bpx(g, W - 15, 2, 3, 3, F.sky[0]);
+    /* ferne Hügel, Boden */
+    for (let x = 0; x < W; x += 2) bpx(g, x, gy - 3 - Math.round(2 + 2 * Math.sin(x * 0.07) + 1.5 * Math.sin(x * 0.19)), 2, 8, F.wood[0]);
+    bpx(g, 0, gy, W, 4, F.wood[0]);
+    bpx(g, 0, gy, W, 1, F.wood[1]);
+    const by = gy - 6; /* hintere Reihe */
+    /* Palisade hinten (ab Palisadenlager) */
+    if (st >= 2) for (let x = 2; x < W - 2; x += 3) lgStake(g, x, by - 1, 7 + (bhash(x, 9) < 0.3 ? 1 : 0), F);
+    /* hintere Reihe: weitere Zelte und Banner der ruhmreichen Regimenter */
+    const nT = Math.max(1, Math.ceil(R.length / 2)),
+      back = Math.max(0, nT - 3);
+    g.globalAlpha = 0.8;
+    for (let i = 0; i < back; i++) tsTent(g, F, Math.round(W * (0.08 + ((i + 0.5) / Math.max(back, 1)) * 0.6)), by, 0, t);
+    g.globalAlpha = 1;
+    fame.slice(0, 6).forEach((u, i) => lgFlag(g, Math.round(W * (0.12 + i * 0.1)), by, 11, F.flag, t));
+    /* Wachturm (ab Feldlager) */
+    if (st >= 3) lgTower(g, Math.round(W * 0.02), gy, F, t);
+    /* vordere Reihe: bis zu drei Zelte, das große des Feldherrn ab Zeltlager */
+    const front = Math.min(3, nT);
+    if (front >= 1) tsTent(g, F, Math.round(W * 0.16), gy, 0, t);
+    if (front >= 2 && st >= 1) tsTent(g, F, Math.round(W * 0.3), gy, 1, t);
+    else if (front >= 2) tsTent(g, F, Math.round(W * 0.3), gy, 0, t);
+    if (front >= 3) tsTent(g, F, Math.round(W * 0.92), gy, 0, t);
+    /* Banner des Feldherrn */
+    if (st >= 1) {
+      const bx = Math.round(W * 0.4);
+      bpx(g, bx, gy - 16, 1, 16, '#2a2018');
+      for (let j = 0; j < 9; j++) bpx(g, bx + 1 + j, gy - 15 + Math.round(Math.sin(t * 4 - j * 0.7) * (j / 5)), 1, 5, j % 4 === 2 ? F.flag[1] : F.flag[0]);
+    }
+    /* Lagerfeuer, Kessel, Funken; im Heerlager ein zweites */
+    const fire = fx => {
+      bglow(g, fx, gy - 3, 22, 0.7 + 0.2 * Math.sin(t * 9 + fx));
+      bpx(g, fx - 3, gy - 1, 7, 1, '#2a2018');
+      bflame(g, fx, gy - 1, t, 1);
+      bflame(g, fx - 2, gy - 1, t, 2);
+      for (let i = 0; i < 3; i++) {
+        const p = (t * 0.6 + i / 3) % 1;
+        bpx(g, fx + Math.sin(p * 9 + i * 2) * 3, gy - 8 - p * 12, 1, 1, p < 0.6 ? '#ffb347' : '#b8431c');
+      }
+    };
+    const fx = Math.round(W * 0.56);
+    fire(fx);
+    if (st >= 4) fire(Math.round(W * 0.06));
+    tsManFolk(g, px, F, fx - 9, gy, F.cloth[0], 0, null);
+    if (st >= 1) tsManFolk(g, px, F, fx + 8, gy, F.cloth[1], 0, F.helm);
+    /* Lazarett, Trophäen */
+    if (hurt) lgSick(g, Math.round(W * 0.47), gy);
+    for (let i = 0; i < troph; i++) lgTroph(g, Math.round(W * (0.66 + i * 0.035)), gy);
+    /* Rekruten beim Drill: eine Reihe, die im Takt den Speer hebt */
+    for (let i = 0; i < drill; i++) {
+      const x = Math.round(W * 0.74) + i * 4,
+        up = Math.floor(t * 2) % 2;
+      tsManFolk(g, px, F, x, gy, F.cloth[2], 0, null);
+      bpx(g, x + 3, gy - 11 - up, 1, 9, '#6b5433');
+    }
+    /* Wache geht auf und ab (ab Zeltlager), Palisade vorn an den Rändern (ab Palisadenlager) */
+    if (st >= 1) {
+      const span = W * 0.08,
+        ph = (t * 0.12) % 2,
+        wx = Math.round(W * 0.82 + (ph < 1 ? ph : 2 - ph) * span);
+      tsManFolk(g, px, F, wx, gy, F.cloth[3], Math.floor(t * 3) % 2, F.helm);
+      bpx(g, wx + 3, gy - 13, 1, 12, '#6b5433');
+    }
+    if (st >= 2)
+      for (const x0 of [0, W - 7]) for (let x = x0; x < x0 + 7; x += 3) lgStake(g, x, gy + 1, 9, F);
+  },
+  ev: typeof TS_CAMP !== 'undefined' ? TS_CAMP.ev : []
+};
+if (typeof TABSC !== 'undefined') TABSC.gear = TS_CAMP2;
+
+/* ── Lager auf dem Schlachtfeld: eigene Seite bekommt Palisade und Banner je Stufe ── */
+{
+  const camp0 = campObjSVG;
+  campObjSVG = function (fac, side) {
+    const s0 = camp0(fac, side);
+    if (side || !S || S.mp) return s0;
+    const st = lgStage(S);
+    if (!st) return s0;
+    let add = '';
+    /* Palisadenring (ab Palisadenlager), Stufe 4: doppelt */
+    if (st >= 2) add += `<circle cx="20" cy="20" r="18" fill="none" stroke="#6b4a2a" stroke-width="1.6" stroke-dasharray="1.3 .9"/>`;
+    if (st >= 4) add += `<circle cx="20" cy="20" r="15.6" fill="none" stroke="#5a3d22" stroke-width="1.1" stroke-dasharray="1.1 .9"/>`;
+    /* je Stufe ein kleines Banner am Rand */
+    const fl = (TS_FOLK[fac] || TS_FOLK.ba).flag;
+    for (let i = 0; i < st; i++) {
+      const a = Math.PI * (0.8 + i * 0.47),
+        x = 20 + Math.cos(a) * 15,
+        y = 20 + Math.sin(a) * 15;
+      add += `<path d="M${x.toFixed(1)} ${(y + 3).toFixed(1)}V${(y - 4).toFixed(1)}" stroke="#2a2018" stroke-width=".6"/><path d="M${x.toFixed(1)} ${(y - 4).toFixed(1)}h3l-.8 1.2.8 1.2h-3z" fill="${fl[0]}" stroke="#000" stroke-width=".25"/>`;
+    }
+    return s0.replace(/<\/svg>$/, `<g class="lgw">${add}</g></svg>`);
+  };
+}
+/* Meldung, wenn die Stufe steigt */
+hookOn('round', () => {
+  if (!S || S.mp || !S.fac) return;
+  const st = lgStage(S);
+  if (S.lgSt != null && st > S.lgSt) {
+    const t = ` <b>Das Lager wächst:</b> ${LGST[st].n}.`;
+    S.msg0 = (S.msg0 || '') + t;
+    S.msg = (S.msg || '') + t;
+  }
+  S.lgSt = st;
+});
+/* Funktion statt Konstante: die Regeln werden schon beim Laden gebaut (43-rules), vor diesem Modul */
+function lgRules(ul) {
+  if (!lgReady) return ul([]);
+  return ul([
+    `<b>Das Lager wächst</b> mit dem Heer: 1 Punkt je Regiment, +1 je Veteran, +2 je ruhmreichem Regiment, +2 je gefallenem Erzfeind. Stufen: ${LGST.map(x => `${x.n} (${x.p})`).join(', ')}. Zu sehen im Reiter Armeelager – Zelte, Banner der ruhmreichen Regimenter, Palisade, Ausguck, Trophäen, ein Lazarett, wenn Regimenter verwundet sind, und Rekruten beim Drill – und am eigenen Lager auf dem Schlachtfeld.`
+  ]);
+}
+/* erst ab hier gibt es LGST – die Regeln, die 43-rules.js schon beim Laden baut, kommen beim nächsten Neuzeichnen */
+var lgReady = true;
 
 /* Autobattler · Startbildschirm: Titel mit Hauptmenü (Fortsetzen / Einzelspiel / Tutorial / Mehrspieler / Bestenliste); Änderungsliste; Feldzug beenden */
 const START = { v: 'title' }; /* title | mode | setup (47-setup.js) | log | lb | quit | '' (im Spiel) */

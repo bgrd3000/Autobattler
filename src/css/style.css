@@ -7780,3 +7780,42 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   font-size: 12px;
   line-height: 1.3;
 }
+/* Armeelager: höherer Bildstreifen, das Lager wächst (42-lager-waechst.js) */
+body[data-bt='gear'] .tabsc {
+  height: 64px;
+}
+/* Aufstieg eines Charakters: drei Merkmale zur Wahl (33-merkmale.js) */
+.mkup {
+  margin: 6px 0;
+  padding: 6px 8px;
+  border: 1px solid #ffd34a;
+  border-radius: 6px;
+  background: #ffd34a14;
+}
+.mkup p {
+  margin: 0 0 4px;
+}
+.mkch {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+.mkch .btn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  text-align: left;
+}
+.mkch .btn small {
+  font-weight: normal;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.alcn .mkln {
+  display: block;
+  color: #e6d6a8;
+}
