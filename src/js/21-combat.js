@@ -145,9 +145,9 @@ function drillPick(u, d, mx, still) {
   const rem = Math.abs(Math.abs(d) - k * (Math.PI / 2)),
     rate = mx / DT,
     /* eine 90°-Wende aus der Linie kostet später das Zurückformen */
-    back = k === 1 && !u.qcol && u.fm !== 'square' ? refT(u) : 0;
+    back = k === 1 && !u.qcol && u.fm !== 'square' && !bewHorde(u) ? refT(u) : 0;
   if (drillT(u) + back + rem / rate >= Math.abs(d) / rate) return null;
-  return { a: u.fa + Math.sign(d) * k * (Math.PI / 2), q: k === 1 && u.fm !== 'square' };
+  return { a: u.fa + Math.sign(d) * k * (Math.PI / 2), q: k === 1 && u.fm !== 'square' && !bewHorde(u) };
 }
 /* Ende einer Wende bzw. eines Umformens (aus actStatus): neuer Blick, bei 90° Kolonne ↔ Linie */
 function rfDone(u) {
@@ -178,6 +178,8 @@ function turnTo(u, a, noWheel) {
     setFa(u, a);
     return 1;
   }
+  /* Karree dreht sich nur im Nahkampf (21-bewegung.js) */
+  if (!u.rfT && bewKarreeFest(u)) return 1;
   const t = CTX ? CTX.t : 0;
   if (u.rfT) {
     if (t < u.rfT) return 0;
@@ -316,6 +318,9 @@ function moveU(u, dx, dy, mult, back) {
   /* Gleichmäßig marschieren wie in Total War: die Sollrichtung wird geglättet und kleine Abweichungen
      (unter ~7°, bei weitem Ziel) werden ignoriert – kein Zucken, kein Hin-und-her-Schwenken */
   const want = Math.atan2(dy, dx);
+  /* Karree marschiert in jede Richtung, ohne sich zu drehen (21-bewegung.js) */
+  const sq = !back && bewKarreeMarsch(u);
+  if (sq) back = 1;
   if (!back && !u.sg) {
     if (u.hd == null || CTX.t - u.hdT > DT * 1.5) u.hd = want;
     const e = Math.atan2(Math.sin(want - u.hd), Math.cos(want - u.hd));
@@ -327,7 +332,7 @@ function moveU(u, dx, dy, mult, back) {
   u.gL = L; /* Abstand zum Ziel – für die Wende im Marsch (21-bewegung.js) */
   const lh = back || u.sg ? null : lineFace(u, want);
   const hd = back || u.sg ? want : lh ? lh.fa : u.hd;
-  const al = back ? 0.6 : turnTo(u, bewSteady(u, hd));
+  const al = sq ? 1 : back ? 0.6 : turnTo(u, bewSteady(u, hd));
   u.acc = Math.min(1, (u.acc || 0) + DT / (ACCT[u.cls] || 1));
   /* vorwärts: Anteil der Zielrichtung, der in Blickrichtung liegt; Einzelkämpfer drehen sofort */
   const fwd = back || u.sg ? 1 : lh ? lh.k : Math.max(0, Math.cos(hd - u.fa)),
@@ -1812,14 +1817,17 @@ function actMelee(A) {
         /* kein Flackern (21-bewegung.js): erst umschwenken, wenn vorn eine Weile niemand steht, nicht gleich wieder */
         if (!bewNahWende(u)) return still(), true;
         const n0 = reach.slice().sort((p, q) => gap(p) - gap(q))[0];
-        const na = Math.atan2(n0.y - u.y, n0.x - u.x),
+        const na0 = Math.atan2(n0.y - u.y, n0.x - u.x),
+          /* Karree: in Vierteldrehungen zum Gegner (21-bewegung.js) */
+          sqA = bewKarreeA(u, na0),
+          na = sqA != null ? sqA : na0,
           dq = angD(na, u.fa) / (Math.PI / 2);
         /* im Nahkampf: Wende (Gegner etwa seitlich oder hinten) geht schneller; steht er seitlich, wird die Flanke
            zur Front (Wende-Kolonne, Florens 2.12.), sonst bleibt die Frontbreite */
-        const drill = TURN.on && Math.round(dq) >= 1 && Math.abs(dq - Math.round(dq)) < 0.3;
+        const drill = (TURN.on && Math.round(dq) >= 1 && Math.abs(dq - Math.round(dq)) < 0.3) || sqA != null;
         u.rfT = CTX.t + (drill ? drillT(u) : (1.5 + (10 - (u.dis || 5)) * 0.4) * mobF(u));
         u.rfA = na;
-        u.rfQ = drill && TURN.q && Math.round(dq) === 1 && u.fm !== 'square' && !(u.col && !u.qcol) ? 1 : 0;
+        u.rfQ = drill && TURN.q && Math.round(dq) === 1 && u.fm !== 'square' && !bewHorde(u) && !(u.col && !u.qcol) ? 1 : 0;
         return still(), true;
       }
       if (ready) {
@@ -2094,19 +2102,22 @@ function actColumn(A, goal, dx, dy) {
   if (!u.sg) {
     const L = Math.hypot(dx, dy) || 1,
       wet = RX() && dR(CTX.R, u.x, u.y) > CL[u.cls].wd * MVX.wcol,
-      want =
-        (!foesA.some(o => gapAB(u, o) <= 25) &&
-          (wet ||
-            !clearLine(u.cls, u.x, u.y, u.x + (dx / L) * 12, u.y + (dy / L) * 12) ||
-            /* ein Rand des breiten Blocks läuft bald auf: früh schmal werden */
-            (MVX.ecol && u.edgeB && u.w > 8) ||
-            (!clearLine(u.cls, u.x, u.y, goal.x, goal.y) && nearWater(u, 16, CL[u.cls].wd * 0.8)))) ||
-        /* blockiert (Freund, Turm, Engstelle): schmal werden und vorbeifließen – auch nahe am Feind,
-           solange kein Feind direkt dran ist */
-        ((u.blkT || 0) > CTX.t && !u.pin && !foesA.some(o => gapAB(u, o) <= 8) && !lineKeep(u)) ||
-        /* festgefahren am Hindernis (21-bewegung.js) */
-        (bewColHold(u) && !foesA.some(o => gapAB(u, o) <= 8));
-    u.cw = want ? Math.max(0, u.cw || 0) + DT : Math.min(0, u.cw || 0) - DT;
+      /* enges Gelände: Wasser, Hindernis voraus, Rand läuft auf, Weg übers Wasser */
+      terr =
+        !foesA.some(o => gapAB(u, o) <= 25) &&
+        (wet ||
+          !clearLine(u.cls, u.x, u.y, u.x + (dx / L) * 12, u.y + (dy / L) * 12) ||
+          /* ein Rand des breiten Blocks läuft bald auf: früh schmal werden */
+          (MVX.ecol && u.edgeB && u.w > 8) ||
+          (!clearLine(u.cls, u.x, u.y, goal.x, goal.y) && nearWater(u, 16, CL[u.cls].wd * 0.8))),
+      /* festgefahren am Hindernis (21-bewegung.js) */
+      stuck = bewColHold(u) && !foesA.some(o => gapAB(u, o) <= 8),
+      /* blockiert (Freund, Turm, Engstelle): schmal werden und vorbeifließen – auch nahe am Feind,
+         solange kein Feind direkt dran ist */
+      jam = (u.blkT || 0) > CTX.t && !u.pin && !foesA.some(o => gapAB(u, o) <= 8) && !lineKeep(u),
+      /* Horde: nie Kolonne; Karree: nur für enges Gelände, nicht im Gedränge (21-bewegung.js) */
+      wantF = bewHorde(u) ? false : BEWX.on && BEWX.formen && u.fm === 'square' ? terr || stuck : terr || jam || stuck;
+    u.cw = wantF ? Math.max(0, u.cw || 0) + DT : Math.min(0, u.cw || 0) - DT;
     let col = !!u.col;
     if (!col && u.cw >= 0.5 + (10 - (u.dis || 5)) * 0.15) col = true;
     else if (col && u.cw <= -(2 + (10 - (u.dis || 5)) * 0.3) && !wet) col = false;

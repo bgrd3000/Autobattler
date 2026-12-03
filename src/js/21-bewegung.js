@@ -8,6 +8,8 @@
      • Die 90°-Wende im Marsch (Block wird Kolonne) nur bei weitem Ziel (qZiel Schritt); bei nahem Ziel wird geschwenkt.
      • Eine Wende-Kolonne bleibt mindestens qHalt Sekunden stehen, bevor sie zurück in die Linie formt
        (vorher: Wende → sofort zurück → wieder Wende).
+     • Horden bilden keine Kolonne und quetschen sich durch; Karrees drehen nur im Nahkampf, in Vierteldrehungen,
+       und lösen sich nur für Wasser und Hindernisse auf (bewHorde, bewKarree).
      • Umformen Linie ↔ Marschkolonne dauert so lange, wie die Männer zu ihren neuen Plätzen laufen (bewUmform).
      • Linien-Fußvolk, das zurück in die Reihe soll, wartet, bis die Linie herankommt (bewWarten).
      • Kurze Wege nach hinten (bis rueckMax Schritt, kein Feind als Ziel) geht ein Regiment rückwärts, statt Kehrt zu machen.
@@ -32,6 +34,7 @@ const BEWX = {
   steadyT: 1.2,
   rueckMax: 14,
   umform: 1,
+  formen: 1,
   umK: 1,
   umMax: 6,
   nahHalt: 0.8,
@@ -122,7 +125,7 @@ function bewWarten(A, goal) {
    brauchen: halbe Breitenänderung plus Tiefenänderung durch das Tempo, höchstens umMax s. Wie bei einer Wende ist es
    in der Zeit wehrlos (rfT). w0, d0: Breite und Tiefe vorher. */
 function bewUmform(u, w0, d0) {
-  if (!BEWX.on || !BEWX.umform || u.sg || u.rfT || !CTX) return;
+  if (!BEWX.on || !BEWX.umform || u.sg || u.rfT || !CTX || bewHorde(u)) return;
   const way = Math.abs(u.w - w0) / 2 + Math.abs(u.d - d0),
     v = Math.max(0.5, u.spd * spF(u)),
     tt = Math.min(BEWX.umMax, (way / v) * BEWX.umK);
@@ -130,6 +133,27 @@ function bewUmform(u, w0, d0) {
   u.rfT = CTX.t + tt;
   u.rfA = u.fa;
   u.rfQ = u.rfL = 0;
+}
+/* ── Horden und Karrees (Florens, 3.12., 08:03: „Für Horden muss etwas anderes gelten. Für Karrees auch“) ──────────
+   Horde (Multiple-Choice „1 und 3“): bildet nie eine Marschkolonne und braucht keine Umformzeit – sie quetscht sich
+   als Masse durch Engstellen: ihr Rand darf über Wasser und an Hindernissen vorbei (bewLoose), und der Weg muss nur
+   für ihre Mitte frei sein (bewWideLine).
+   Karree (Florens: „Karrees schwenken nur bei Feindkontakt. Lösen auch nur auf, um durch enges Gelände zu kommen.
+   Drehen über 90°-Drehung“): marschiert in jede Richtung, ohne sich zu drehen (Blick bleibt); gedreht wird nur im
+   Nahkampf, und dann in Vierteldrehungen (Wende um 90°/180° zum Gegner); Marschkolonne nur an Wasser und Hindernissen,
+   nicht im Gedränge unter Freunden. */
+const bewHorde = u => BEWX.on && BEWX.formen && u.fm === 'horde' && !u.sg;
+const bewKarree = u => BEWX.on && BEWX.formen && u.fm === 'square' && !u.sg && !u.col;
+/* Karree marschiert ohne zu drehen (aus moveU): true = Blick halten, in Zielrichtung gehen */
+const bewKarreeMarsch = u => bewKarree(u) && !u.pin;
+/* Karree dreht sich außerhalb des Nahkampfs nicht (aus turnTo) */
+const bewKarreeFest = u => bewKarree(u) && !u.pin && !(CTX.us || []).some(o => o.side !== u.side && o.hp > 0 && !UB(o).king && gapAB(u, o) <= 1.5);
+/* Karree im Nahkampf: Blick in Vierteldrehungen zum Gegner (aus actMelee); null = kein Karree */
+function bewKarreeA(u, na) {
+  if (!bewKarree(u)) return null;
+  const d = Math.atan2(Math.sin(na - u.fa), Math.cos(na - u.fa)),
+    k = Math.round(d / (Math.PI / 2));
+  return k ? u.fa + k * (Math.PI / 2) : null;
 }
 /* Rückwärts statt Kehrt: liegt ein Punkt-Ziel (kein Feind) schräg hinter dem Regiment und höchstens rueckMax Schritt
    entfernt, geht es mit Blick nach vorn rückwärts (langsamer) – vorher: Kehrt, ein paar Schritte, wieder Kehrt
@@ -167,7 +191,7 @@ function bewTween(u, t) {
 /* festgefahren schmal geworden: Kolonne eine Weile halten (aus actColumn) */
 const bewColHold = u => BEWX.on && (u.colH || 0) > CTX.t;
 /* Rand kurz nass erlaubt (festgefahren am Ufer) */
-const bewLoose = u => BEWX.on && CTX && (u.looseT || 0) > CTX.t;
+const bewLoose = u => BEWX.on && CTX && ((u.looseT || 0) > CTX.t || (BEWX.formen && u.fm === 'horde' && !u.sg));
 /* Nach jedem Marschzug (aus actMove): festgefahren? ox/oy = Lage vor dem Zug */
 function bewHang(A, goal, ox, oy) {
   const { u, foesA } = A;
@@ -188,7 +212,7 @@ function bewHang(A, goal, ox, oy) {
   }
   u.hgT = (u.hgT || 0) + DT;
   /* 1) schmal werden */
-  if (u.hgT >= BEWX.colT && !u.col && !u.qcol && u.w > 6) {
+  if (u.hgT >= BEWX.colT && !u.col && !u.qcol && u.w > 6 && !bewHorde(u)) {
     const w0 = u.w,
       d0 = u.d;
     u.col = true;
@@ -285,7 +309,7 @@ function bewEdgeCost(cls) {
    Seitenlinien im Abstand der halben Breite (höchstens 4 Schritt), nur wenn der Block selbst dort steht. */
 function bewWideLine(u, px, py) {
   if (!clearLine(u.cls, u.x, u.y, px, py)) return false;
-  if (!BEWX.on || u.sg || u.cls === 'fly') return true;
+  if (!BEWX.on || u.sg || u.cls === 'fly' || bewHorde(u)) return true;
   const L = Math.hypot(px - u.x, py - u.y) || 1,
     h = Math.min(4, (u.col ? Math.min(u.w, u.d) : u.w) / 2),
     nx = (-(py - u.y) / L) * h,
