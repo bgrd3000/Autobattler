@@ -171,7 +171,20 @@ hookOn('duel', (a, b, z) => rekBattle(z.cas, [a, b], z.out));
     const k = ai.army.filter(isK),
       on = ai.army.filter(u => !isK(u)),
       spare = ai.units.filter(u => !on.includes(u) && !rekEmpty(u));
-    ai.army = [...on.map(u => (rekEmpty(u) && spare.length ? spare.shift() : u)), ...k];
+    ai.army = [
+      ...on.map(u => {
+        if (!rekEmpty(u) || !spare.length) return u;
+        /* das volle Regiment übernimmt den Platz des leeren */
+        const x = spare.shift();
+        x.pos = u.pos;
+        x.kip = u.kip;
+        x.ord = u.ord;
+        if (u.ch && !x.ch) [x.ch, u.ch] = [u.ch, null];
+        u.pos = null;
+        return x;
+      }),
+      ...k
+    ];
   };
 }
 /* Anzeige */

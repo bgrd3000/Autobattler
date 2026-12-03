@@ -63,6 +63,8 @@ function loadRun() {
     S = o;
     S.opp = S.ai[o.opp] || S.ai[(S.round - 1) % S.ai.length];
     S.enemy = o.enemy && S.opp.army ? S.opp.army : null;
+    /* neutrales Heer als Gegner dieser Runde (33-neutral.js): es steht nicht in S.ai */
+    if (S.neuOpp && S.neuR === S.round) (S.opp = S.neuOpp), (S.enemy = o.enemy ? S.opp.army : null);
     S.selS = [];
     S.selU = [];
     S.selC = null;
