@@ -100,7 +100,8 @@ function fgKey(w, wq, stones, art) {
 function fgCalc(P) {
   const F = FORGE.form[P.w],
     G = fgG(P.els),
-    M = fgM(G) * (P.art >= 0 ? FORGE.art.f : 1),
+    sec = typeof isSecretArt === 'function' && isSecretArt(P) /* Geheimrezept (17-secret.js) */,
+    M = fgM(G) * (sec ? SECF : P.art >= 0 ? FORGE.art.f : 1),
     B = {}; /* Basis je Grundstein */
   for (const [e, q] of P.els) if (FORGE.base[e]) B[e] = (B[e] || 0) + fgB(q);
   /* Werte je Basis; der Werkstoff gibt 1 Basis auf den Hauptwert seiner Form (FGU = Wert einer Basis) */
@@ -117,6 +118,7 @@ function fgCalc(P) {
   for (const e in lv) Object.assign(tr, FORGE.rare[e].lv(Math.min(FORGE.qmax, lv[e] + (P.art >= 0 ? 1 : 0))));
   for (const [e, q] of P.els) if (q >= 6) Object.assign(tr, (FORGE.rare[e] || FORGE.base[e]).g6);
   if (P.wq >= 6) Object.assign(tr, F.g6);
+  if (sec) Object.assign(tr, sec.tr);
   /* Name: Werkstoff (Güte-Name) + Form, Beiwort und Beiname aus den zwei stärksten Steinen; Artefakte eigener Name */
   const top = [...P.els]
       .sort((a, b) => b[1] - a[1] || isRareEl(b[0]) - isRareEl(a[0]))
@@ -130,6 +132,7 @@ function fgCalc(P) {
 }
 /* Artefakt-Name: mit seltenem Stein ab Güte 4 sein eigenes, sonst einer der allgemeinen (Index art) */
 function fgArtName(P) {
+  if (typeof isSecretArt === 'function' && isSecretArt(P)) return isSecretArt(P).n;
   const r = P.els.find(([e, q]) => isRareEl(e) && q >= 4);
   return r && P.art === 99 ? FORGE.artR[r[0]] : FORGE.artN[P.art % FORGE.artN.length];
 }
@@ -161,6 +164,7 @@ function forgeDef(id) {
       heal: (v.hp / FGU.hp) * FORGE.aura.hp
     };
   if (F.sl === 't' && P.wq >= 6) for (const k in R.fx.aura) R.fx.aura[k] *= 2;
+  if (F.sl === 't' && typeof isSecretArt === 'function' && isSecretArt(P)) for (const k in R.fx.aura) R.fx.aura[k] *= SECAURA;
   /* Trank: Art nach dem stärksten Grundstein, Stärke nach der Basis aller Steine */
   if (F.sl === 'c') {
     const Pt = FORGE.potion[C.top.find(e => FORGE.potion[e]) || 'i'];
@@ -222,14 +226,18 @@ function forgeBeing(es, w) {
   hit.sort((x, y) => (y[1].type === want) - (x[1].type === want) || y[0].length - x[0].length);
   return hit[0][0];
 }
+/* ab dieser Artefakt-Nummer: Geheimrezept (17-secret.js, SECA) */
+const SECA0 = 100;
 function forgeMake(stones, stash, units, chr) {
   const w = stones.find(isForm),
     es = stones.filter(isElSt),
     els = es.map(st => [RES[st.k].el, Math.min(6, stQ(st))]),
     G = fgG(els),
-    art = forgeArt(G, els);
+    /* Geheimrezept (17-secret.js): mit Glück das einmalige Artefakt, sonst glühen die Steine nur auf */
+    sx = typeof secretRoll === 'function' ? secretRoll(w, es) : null,
+    art = sx && sx.hit ? SECA + sx.i : forgeArt(G, els);
   /* Artefakt als Wesen oder Charakter */
-  if (art >= 0 && units && chr) {
+  if (art >= 0 && art < SECA0 && units && chr) {
     const k = forgeBeing(es, w);
     if (k && Math.random() < FORGE.art.being) {
       const o = alcMake(k, units, chr, stash, Math.min(6, fgRarQ(G) + 1));
@@ -237,14 +245,15 @@ function forgeMake(stones, stash, units, chr) {
     }
   }
   const id = forgeDef(fgKey(w.k, stQ(w), es, art)),
-    q = fgRarQ(G) + (art >= 0 ? 1 : 0);
+    q = art >= SECA0 ? 6 : fgRarQ(G) + (art >= 0 ? 1 : 0);
   stash.push({ type: 'rel', r: id, q: Math.min(6, q) });
   return {
     R: { type: 'rel', r: id },
     n: RELI[id].n,
-    d: `${art >= 0 ? '✦ Artefakt · ' : ''}${SLN[slotOf(id)]} · Güte ${G} · ${relDescQ(id, q)}`,
+    d: `${art >= SECA0 ? '✦✦ Geheimrezept · ' : art >= 0 ? '✦ Artefakt · ' : ''}${SLN[slotOf(id)]} · Güte ${G} · ${relDescQ(id, q)}${sx && !sx.hit ? ' · Die Steine glühen seltsam auf – das Rezept stimmt, nur das Glück fehlte.' : ''}`,
     q: Math.min(6, q),
-    art: art >= 0
+    art: art >= 0,
+    secret: sx ? { i: sx.i, hit: sx.hit } : null
   };
 }
 /* Beschreibung mit exakten Werten (relDescQ ruft dies für fx-Gegenstände) */

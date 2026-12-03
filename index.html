@@ -15068,7 +15068,8 @@ function fgKey(w, wq, stones, art) {
 function fgCalc(P) {
   const F = FORGE.form[P.w],
     G = fgG(P.els),
-    M = fgM(G) * (P.art >= 0 ? FORGE.art.f : 1),
+    sec = typeof isSecretArt === 'function' && isSecretArt(P) /* Geheimrezept (17-secret.js) */,
+    M = fgM(G) * (sec ? SECF : P.art >= 0 ? FORGE.art.f : 1),
     B = {}; /* Basis je Grundstein */
   for (const [e, q] of P.els) if (FORGE.base[e]) B[e] = (B[e] || 0) + fgB(q);
   /* Werte je Basis; der Werkstoff gibt 1 Basis auf den Hauptwert seiner Form (FGU = Wert einer Basis) */
@@ -15085,6 +15086,7 @@ function fgCalc(P) {
   for (const e in lv) Object.assign(tr, FORGE.rare[e].lv(Math.min(FORGE.qmax, lv[e] + (P.art >= 0 ? 1 : 0))));
   for (const [e, q] of P.els) if (q >= 6) Object.assign(tr, (FORGE.rare[e] || FORGE.base[e]).g6);
   if (P.wq >= 6) Object.assign(tr, F.g6);
+  if (sec) Object.assign(tr, sec.tr);
   /* Name: Werkstoff (Güte-Name) + Form, Beiwort und Beiname aus den zwei stärksten Steinen; Artefakte eigener Name */
   const top = [...P.els]
       .sort((a, b) => b[1] - a[1] || isRareEl(b[0]) - isRareEl(a[0]))
@@ -15098,6 +15100,7 @@ function fgCalc(P) {
 }
 /* Artefakt-Name: mit seltenem Stein ab Güte 4 sein eigenes, sonst einer der allgemeinen (Index art) */
 function fgArtName(P) {
+  if (typeof isSecretArt === 'function' && isSecretArt(P)) return isSecretArt(P).n;
   const r = P.els.find(([e, q]) => isRareEl(e) && q >= 4);
   return r && P.art === 99 ? FORGE.artR[r[0]] : FORGE.artN[P.art % FORGE.artN.length];
 }
@@ -15129,6 +15132,7 @@ function forgeDef(id) {
       heal: (v.hp / FGU.hp) * FORGE.aura.hp
     };
   if (F.sl === 't' && P.wq >= 6) for (const k in R.fx.aura) R.fx.aura[k] *= 2;
+  if (F.sl === 't' && typeof isSecretArt === 'function' && isSecretArt(P)) for (const k in R.fx.aura) R.fx.aura[k] *= SECAURA;
   /* Trank: Art nach dem stärksten Grundstein, Stärke nach der Basis aller Steine */
   if (F.sl === 'c') {
     const Pt = FORGE.potion[C.top.find(e => FORGE.potion[e]) || 'i'];
@@ -15190,14 +15194,18 @@ function forgeBeing(es, w) {
   hit.sort((x, y) => (y[1].type === want) - (x[1].type === want) || y[0].length - x[0].length);
   return hit[0][0];
 }
+/* ab dieser Artefakt-Nummer: Geheimrezept (17-secret.js, SECA) */
+const SECA0 = 100;
 function forgeMake(stones, stash, units, chr) {
   const w = stones.find(isForm),
     es = stones.filter(isElSt),
     els = es.map(st => [RES[st.k].el, Math.min(6, stQ(st))]),
     G = fgG(els),
-    art = forgeArt(G, els);
+    /* Geheimrezept (17-secret.js): mit Glück das einmalige Artefakt, sonst glühen die Steine nur auf */
+    sx = typeof secretRoll === 'function' ? secretRoll(w, es) : null,
+    art = sx && sx.hit ? SECA + sx.i : forgeArt(G, els);
   /* Artefakt als Wesen oder Charakter */
-  if (art >= 0 && units && chr) {
+  if (art >= 0 && art < SECA0 && units && chr) {
     const k = forgeBeing(es, w);
     if (k && Math.random() < FORGE.art.being) {
       const o = alcMake(k, units, chr, stash, Math.min(6, fgRarQ(G) + 1));
@@ -15205,14 +15213,15 @@ function forgeMake(stones, stash, units, chr) {
     }
   }
   const id = forgeDef(fgKey(w.k, stQ(w), es, art)),
-    q = fgRarQ(G) + (art >= 0 ? 1 : 0);
+    q = art >= SECA0 ? 6 : fgRarQ(G) + (art >= 0 ? 1 : 0);
   stash.push({ type: 'rel', r: id, q: Math.min(6, q) });
   return {
     R: { type: 'rel', r: id },
     n: RELI[id].n,
-    d: `${art >= 0 ? '✦ Artefakt · ' : ''}${SLN[slotOf(id)]} · Güte ${G} · ${relDescQ(id, q)}`,
+    d: `${art >= SECA0 ? '✦✦ Geheimrezept · ' : art >= 0 ? '✦ Artefakt · ' : ''}${SLN[slotOf(id)]} · Güte ${G} · ${relDescQ(id, q)}${sx && !sx.hit ? ' · Die Steine glühen seltsam auf – das Rezept stimmt, nur das Glück fehlte.' : ''}`,
     q: Math.min(6, q),
-    art: art >= 0
+    art: art >= 0,
+    secret: sx ? { i: sx.i, hit: sx.hit } : null
   };
 }
 /* Beschreibung mit exakten Werten (relDescQ ruft dies für fx-Gegenstände) */
@@ -15267,6 +15276,93 @@ function forgeHint(sel) {
   return `<p class="note">${stName(w)}: ${SLN[F.sl]}, ${k} ${k === 1 ? 'Platz' : 'Plätze'} für Element-Steine (${n}/${k})${n ? ` · Güte ${G} (${rarOf(fgRarQ(G)).n})` : ''}${
     ok ? '' : sel.some(st => !isForm(st) && !isElSt(st)) || sel.filter(isForm).length > 1 ? ' · nur ein Werkstoff und Element-Steine' : n ? '' : ' · setze Element-Steine dazu'
   }</p>`;
+}
+
+/* Autobattler · Geheimrezepte der Schmiede (Florens, 2.12., 23:22 – Multiple Choice: „Rezept + Chance“, „≈ 40“,
+   „Gerüchte + Rezeptbuch“, normale Artefakte bleiben wie sie sind)
+   Ein Geheimrezept ist eine ganz bestimmte Mischung: ein Werkstoff (Form) und genau diese Element-Steine, egal in
+   welcher Reihenfolge und Güte. Trifft man es, entsteht mit SECP Glück ein einmaliges Artefakt mit eigenem Namen und
+   eigenen Fähigkeiten; sonst glühen die Steine nur auf (das Rezept stimmt, das Glück fehlte) und der Gegenstand
+   wird wie gewohnt geschmiedet.
+   Technisch ist ein Geheim-Artefakt ein geschmiedeter Gegenstand mit Artefakt-Nummer SECA + Index
+   (Kennung fx…!1xx, 17-forge.js): Werte wie das Rezept × SECF, dazu die Fähigkeiten aus SECRET, Name aus SECRET.
+   Neue Rezepte: einfach unten anhängen (Reihenfolge nicht ändern – der Index steckt in gespeicherten Kennungen).
+   Gerüchte: Ereignis-Karten in 33-ev-geheim.js; Rezeptbuch: 49-secret-book.js. */
+const SECP = 0.25,
+  SECA = 100,
+  SECF = 1.5,
+  SECAURA = 2.5;
+/* [Form, Steine (Element-Kürzel), Name, Fähigkeiten]. Formen: k Waffe, t Rüstung, s Banner, a Talisman (Aura ×SECAURA).
+   Keine drei gleichen Steine (die würden in der Fassung veredelt). */
+const SECRET = [
+  /* Waffen (Kristall) */
+  ['k', 'zzx', 'Sturmsense des letzten Herbstes', { chain: 1, chF: 1.2, hunt: 8 }],
+  ['k', 'ffaa', 'Blutglut', { burn: 1, ls: 1, lsF: 0.6, berserk: 1 }],
+  ['k', 'iib', 'Frostzahn', { freeze: 1, haste: 0.25 }],
+  ['k', 'ddv', 'Nachtfresser', { drain: 1, drN: 5, dread: 1, dcd: 1 }],
+  ['k', 'llfz', 'Sonnenbrecher', { holy: 1, glare: 1, crit: 0.3 }],
+  ['k', 'rrt', 'Bergspalter', { pierceM: 1, crush: 6, splash: 1 }],
+  ['k', 'gcc', 'Klinge der verlorenen Stunde', { echo: 0.5, haste: 0.3, blink: 1 }],
+  ['k', 'xya', 'Pestdorn des ewigen Kreises', { plague: 4, rg: 4, ls: 1, lsF: 0.4 }],
+  ['k', 'fbz', 'Funkenflug', { chain: 1, chF: 0.8, jump: 1, haste: 0.2 }],
+  ['k', 'vvg', 'Leerenseufzer', { dispel: 1, drain: 1, drN: 4, dodge: 0.2 }],
+  ['k', 'ttr', 'Ankerklinge', { pull: 1, gravity: 1, steady: 1 }],
+  ['k', 'iyl', 'Quellschwert', { mend: 6, rg: 5 }],
+  ['k', 'dxg', 'Seelenschnitter', { soul: 1, dread: 1, dcd: 1.2, hunt: 6 }],
+  ['k', 'abz', 'Rasender Funke', { berserk: 1, echo: 0.35, crit: 0.25 }],
+  /* Rüstungen (Stein) */
+  ['t', 'rri', 'Bollwerk der sieben Brücken', { shield: 1, steady: 1, rhalf: 1 }],
+  ['t', 'yyl', 'Panzer des Lebensbaums', { rg: 6, rebirth: 1 }],
+  ['t', 'cct', 'Harnisch der Wiederkehr', { rewind: 6, guard: 0.3 }],
+  ['t', 'vvd', 'Schattenmantel des Nichts', { mist: 1, shade: 1, dodge: 0.3 }],
+  ['t', 'lli', 'Spiegelpanzer', { glare: 1, guard: 0.4, holy: 1 }],
+  ['t', 'ffr', 'Drachenschuppen', { imm: 1, burn: 1, rhalf: 1 }],
+  ['t', 'xxd', 'Totenhemd', { deathB: 12, fear: 1, rebirth: 1 }],
+  ['t', 'ggb', 'Gespensterhaut', { dodge: 0.4, mist: 1 }],
+  ['t', 'aay', 'Blutbrünne', { ls: 1, lsF: 0.5, bloodP: 1, rg: 3 }],
+  ['t', 'zzr', 'Gewitterplatte', { storm: 10, steady: 1 }],
+  ['t', 'tti', 'Tiefseepanzer', { crush: 6, crD: 2, gravity: 1 }],
+  ['t', 'bbc', 'Windharnisch', { haste: 0.3, dodge: 0.2, shade: 1 }],
+  /* Banner (Silber) */
+  ['s', 'llg', 'Banner der unsterblichen Legion', { holy: 1, revive: 1 }],
+  ['s', 'ddx', 'Fahne des Schwarzen Todes', { fear: 1, dread: 1, dcd: 1.5, sap: 1 }],
+  ['s', 'ffz', 'Flammenstandarte', { storm: 8, burn: 1 }],
+  ['s', 'yyi', 'Grünes Banner der Quelle', { mend: 8, rg: 3 }],
+  ['s', 'aad', 'Blutfahne', { bloodP: 1, berserk: 1 }],
+  ['s', 'ccv', 'Banner der stillstehenden Zeit', { echo: 0.3, haste: 0.25, rewind: 5 }],
+  ['s', 'rrl', 'Wappen des ewigen Walls', { steady: 1, shield: 1, holy: 1 }],
+  ['s', 'ggx', 'Totenwimpel', { soul: 1, sap: 1 }],
+  /* Talismane (Arkan): Aura ×SECAURA */
+  ['a', 'ffdb', 'Herz des Vulkans', {}],
+  ['a', 'iiyl', 'Träne der Mondgöttin', {}],
+  ['a', 'rrtd', 'Stein der Ahnen', {}],
+  ['a', 'bbzc', 'Feder des Sturmkönigs', {}],
+  ['a', 'ddvg', 'Auge der Finsternis', {}],
+  ['a', 'lyzc', 'Weltenkristall', {}]
+].map(([w, e, n, tr], i) => ({ i, w, e: [...e].sort().join(''), n, tr }));
+
+/* Geheimrezept zu Werkstoff + Element-Steinen (Index oder -1) */
+function secretFind(w, es) {
+  if (!w || !FORGE.form[w.k]) return -1;
+  const key = es
+    .map(st => RES[st.k].el)
+    .sort()
+    .join('');
+  const S0 = SECRET.find(s => s.w === w.k && s.e === key);
+  return S0 ? S0.i : -1;
+}
+/* beim Schmieden: { i, hit } oder null (kein Geheimrezept) */
+function secretRoll(w, es) {
+  const i = secretFind(w, es);
+  return i < 0 ? null : { i, hit: Math.random() < SECP };
+}
+const isSecretArt = P => P && P.art >= SECA && SECRET[P.art - SECA];
+/* Zutaten als Text, z. B. „Kristall + Blitz + Blitz + Tod“ */
+const secretIng = s => [RES[s.w].n, ...[...s.e].map(e => EL[e].n)].join(' + ');
+/* Gerücht: Form, Zahl der Steine und ein Stein (der seltenste) – mehr nicht */
+function secretRumor(s) {
+  const rare = [...s.e].find(isRareEl) || s.e[0];
+  return `${SLN[FORGE.form[s.w].sl]} aus ${RES[s.w].n}, ${s.e.length} Element-Steine, darunter ${EL[rare].n}`;
 }
 
 /* Autobattler · Seltene Einheiten (0.18)
@@ -27024,6 +27120,38 @@ Object.assign(EVT, {
   }
 });
 
+/* Autobattler · Ereignis-Karten: Gerüchte über Geheimrezepte der Schmiede (17-secret.js, Rezeptbuch 49-secret-book.js).
+   Ein Gerücht verrät Form, Zahl der Steine und einen Stein; es steht danach im Rezeptbuch. Aufbau einer Karte: 33-events.js. */
+const evSecOpen = () => typeof secBook === 'function' && secBook().some(o => !o.found && !o.known && !o.heard);
+const evSecTell = () => {
+  const s = secretHear();
+  return s ? `Gerücht: ${secretRumor(s)}. Es steht jetzt im Rezeptbuch.` : 'Er weiß nichts, was du nicht schon wüsstest.';
+};
+Object.assign(EVT, {
+  alchimist: {
+    n: 'Ein wandernder Alchemist',
+    when: 'any',
+    need: X => X.rawN >= 2 && evSecOpen(),
+    why: () => 'Geheimrezepte noch unbekannt',
+    t: () => 'Ein Alter mit versengtem Bart setzt sich ans Feuer. „Ich kenne Mischungen, von denen eure Schmiede nur träumen …“',
+    o: [
+      { n: 'Bezahlen', d: () => '2 Rohstoffe (die häufigsten) für ein Gerücht über ein Geheimrezept.', go: () => (evPayAny(2), evSecTell()) },
+      { n: 'Fortschicken', d: () => 'Nichts geschieht.', go: () => 'Er zuckt die Schultern und verschwindet im Nebel.' }
+    ]
+  },
+  notizbuch: {
+    n: 'Verkohltes Notizbuch',
+    when: 'win',
+    need: () => evSecOpen(),
+    why: () => 'Sieg, Geheimrezepte noch unbekannt',
+    t: () => 'Im Gepäck eines gefallenen Feindes liegt ein halb verbranntes Büchlein voller Zeichnungen von Steinen.',
+    o: [
+      { n: 'Entziffern', d: () => 'Ein Gerücht über ein Geheimrezept.', go: () => evSecTell() },
+      { n: 'Ins Feuer werfen', d: () => 'Alle Regimenter +1 Mut in der nächsten Schlacht – keine fremden Zauber im Lager.', go: () => (evAll(evRegs(), 'ld', 1), 'Die Flammen schlagen grün auf. +1 Mut.') }
+    ]
+  }
+});
+
 /* Autobattler · Ereignis-Karten der neuen Völker: jedes Volk bringt seine Karten in seiner Datei mit (19-volk-*.js,
    Feld events). Aufbau einer Karte: siehe 33-events.js. */
 for (const f in VOLK) Object.assign(EVT, VOLK[f].events || {});
@@ -32157,6 +32285,8 @@ const FGIC = {
 };
 /* Trank nach Art (FORGE.potion), Kräuter auf Güte 6: großer Trank */
 const FGIP = { heal: 150, haste: 54, rage: 128, ward: 121, fire: 27, big: 153 };
+/* Funkelstern der Artefakte (eigene Kopie: RARESTAR aus 40-icons.js gibt es seit dem 6. Zusammenführen nicht mehr) */
+const FGSTAR = '<path d="M33 0.6l1.7 4.3 4.3 1.7-4.3 1.7L33 12.6l-1.7-4.3-4.3-1.7 4.3-1.7z" fill="#ffe28a" stroke="#7a5a10" stroke-width=".7"/>';
 const FGFX = { glow: 15, tint: { s: 1 } };
 
 /* Ausschnitt aus dem Sammelbild an Stelle (x, y), Breite w */
@@ -32214,7 +32344,7 @@ function forgeSVG(id, q) {
     glow = R.fx.G >= FGFX.glow || R.fx.art;
   return `<svg viewBox="0 0 40 40" class="isp fgi">${tint ? `<defs>${tint.def}</defs>` : ''}<rect x="2" y="2" width="36" height="36" rx="6" fill="#1e1a18" stroke="${q ? rarOf(q).c : c}" stroke-width="${q ? 2.2 : 1.6}"/>${
     glow ? `<circle cx="20" cy="18" r="13" fill="${c}" opacity=".28"/>` : ''
-  }${fk != null ? fgFundImg(fk, 5, 2, 30) : fgSprite(fgBase(P, R), 5, 2, 30, tint && tint.id)}${fgPips(P.els)}${R.fx.art ? '<g transform="translate(-1 1)">' + RARESTAR + '</g>' : ''}</svg>`;
+  }${fk != null ? fgFundImg(fk, 5, 2, 30) : fgSprite(fgBase(P, R), 5, 2, 30, tint && tint.id)}${fgPips(P.els)}${R.fx.art ? '<g transform="translate(-1 1)">' + FGSTAR + '</g>' : ''}</svg>`;
 }
 
 /* Autobattler · Spielfeld: Gelände malen, Plaketten bewegen, Effekte, Aufstellen per Antippen/Ziehen */
@@ -39244,6 +39374,7 @@ function rulesHTML() {
         `<b>Seltene Steine geben Fähigkeiten</b>, stärker mit ihrer Güte (gleiche zählen zusammen, höchstens Stufe 5): Licht Lichtschild, Blitz Blitzkette, Leben Regeneration, Tod Hetzjagd, Geist Grauen, Tiefe Tiefendruck, Leere Leerenschlund, Zeit Echo und Eile, Blut Lebensraub.`,
         `<b>Gesamtgüte</b> = Summe der Element-Steine (je höchstens 5, seltene doppelt), 1–25; je höher, desto größer der Aufschlag auf alle Werte (bis +${Math.round((25 / FORGE.gdiv) * 100)} %) und desto seltener das Ergebnis (bis 5 Gewöhnlich, 6–9 Ungewöhnlich, 10–14 Selten, 15–19 Episch, ab 20 Legendär). <b>Güte 6</b> eines Steins oder Werkstoffs gibt zusätzlich eine Sonderfähigkeit (z. B. Feuer: Brand, Kristall: Krit), zählt aber nur 5.`,
         `<b>Artefakte:</b> Ab Gesamtgüte ${FORGE.art.g0} entsteht mit etwas Glück (Güte − ${FORGE.art.g0 - 1} %) ein benanntes Artefakt: alle Werte ×${String(FORGE.art.f).replace('.', ',')}, Fähigkeiten eine Stufe höher. Manche gibt es nur mit einem seltenen Stein ab Güte 4. <b>Elementarwesen und Elementar-Charaktere</b> entstehen nur noch so: Passen zwei oder drei der Element-Steine zu ihrem Rezept, wird das Artefakt zur Hälfte zu diesem Wesen bzw. Charakter (mit Arkan bevorzugt Charaktere). Werkstoff auf Güte 6: Kristall Krit, Stein halber Fernkampfschaden, Silber Standarte, Arkan doppelte Aura, Kräuter doppelt starker Trank.`,
+        `<b>Geheimrezepte:</b> ${SECRET.length} ganz bestimmte Mischungen – ein Werkstoff und genau diese Element-Steine, Reihenfolge und Güte egal. Triffst du eine, entsteht mit ${Math.round(SECP * 100)} % Glück ein einmaliges Artefakt mit eigenem Namen, eigenen Fähigkeiten und ${Math.round((SECF - 1) * 100)} % stärkeren Werten (Talismane: Aura ×${String(SECAURA).replace('.', ',')}); sonst glühen die Steine nur auf und der Gegenstand wird wie gewohnt geschmiedet. Gerüchte (wandernde Alchemisten, Notizbücher gefallener Feinde) verraten Form, Zahl der Steine und einen Stein. Das Rezeptbuch merkt sich Gerüchte, getroffene Rezepte und gelungene Artefakte.`,
         `<b>Der erste Stein bestimmt die Fassung:</b> Ein Werkstoff sitzt groß darin und öffnet so viele Plätze für Element-Steine, wie seine Güte hergibt – mehr passen nicht hinein. Liegt zuerst ein Element-Stein darin, passen nur noch Element-Steine (zum Veredeln); zum Schmieden erst den Werkstoff einsetzen.`,
         `<b>Element-Steine allein</b> ergeben nichts mehr – sie brauchen einen Werkstoff. Drei gleiche lassen sich weiter veredeln. Zwei oder drei Werkstoffe ohne Element-Stein ergeben einfache Ausrüstung nach Rezept. Was entsteht, zeigt erst der Versuch – die Reihenfolge ist egal.`,
         `Das <b>Rezeptbuch</b> (Knopf im Alchemie-Reiter oder im Menü ☰) merkt sich auf deinem Gerät jede Mischung, die du hergestellt hast, mit Zutaten und Wirkung. Unentdecktes zeigt es nur als Zähler.`,
@@ -47114,6 +47245,68 @@ if (typeof document !== 'undefined' && typeof SERVER === 'undefined') {
   hookOn('menu', alcbRender);
 }
 
+/* Autobattler · Geheimrezepte im Rezeptbuch (17-secret.js)
+   Im Buch (49-alcbook.js, gleicher Speicher ALCB_K) stehen je Geheimrezept bis zu drei Schlüssel:
+   'h<i>' Gerücht gehört (Ereignis, 33-ev-geheim.js) · 'k<i>' Rezept getroffen, aber ohne Glück · 's<i>' Artefakt geschmiedet.
+   Gezeigt wird ein eigener Abschnitt „Geheimrezepte“ unter den übrigen. */
+const secBook = () => {
+  const L = alcbGet(),
+    has = (c, i) => L.includes(c + i);
+  return SECRET.map(s => ({ s, found: has('s', s.i), known: has('k', s.i), heard: has('h', s.i) }));
+};
+/* Gerücht merken (Ereignis): ein noch unbekanntes Geheimrezept, sonst null */
+function secretHear() {
+  const open = secBook().filter(o => !o.found && !o.known && !o.heard);
+  if (!open.length) return null;
+  const o = open[rnd(open.length)];
+  alcbAdd('h' + o.s.i);
+  return o.s;
+}
+function secBookHTML() {
+  const B = secBook(),
+    found = B.filter(o => o.found),
+    known = B.filter(o => !o.found && o.known),
+    heard = B.filter(o => !o.found && !o.known && o.heard),
+    miss = B.length - found.length - known.length - heard.length,
+    desc = s => {
+      const id = forgeDef(fgKey(s.w, Math.max(2, s.e.length), [...s.e].map(e => ({ type: 'st', k: e.toUpperCase(), q: 1 })), SECA + s.i));
+      return id ? relDescQ(id, 6) : '';
+    },
+    row = (n, ing, d) => `<div class="abr"><b>${esc(n)}</b><span>${esc(ing)}</span>${d ? `<small>${esc(d)}</small>` : ''}</div>`;
+  return (
+    `<div class="abs"><h4>Geheimrezepte <small>${found.length}/${B.length}</small></h4>` +
+    `<p class="note">Ganz bestimmte Mischungen. Triffst du eine, entsteht mit etwas Glück (${Math.round(SECP * 100)} %) ein einmaliges Artefakt – sonst glühen die Steine nur auf.</p>` +
+    found.map(o => row('✦✦ ' + o.s.n, secretIng(o.s), desc(o.s))).join('') +
+    known.map(o => row('Rezept bekannt – noch ohne Glück', secretIng(o.s), '')).join('') +
+    heard.map(o => row('Gerücht', secretRumor(o.s), '')).join('') +
+    (miss > 0 ? `<p class="note">??? – noch ${miss} ganz unbekannt</p>` : '') +
+    '</div>'
+  );
+}
+/* Glückwunsch-Fenster für ein gelungenes Geheimrezept */
+function secModal() {
+  const id = S.rareNew.sec,
+    R = RELI[id],
+    s0 = SECRET[S.rareNew.si];
+  return `<div class="smin rwin"><div class="rsp" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i></div><p class="rkick">✦ Glückwunsch ✦</p><h2>Geheimrezept!</h2><div class="rtok">${itemSVG({ type: 'rel', r: id, q: 6 })}</div><h3>${esc(R.n)}</h3><p class="note">${s0 ? esc(secretIng(s0)) : ''}</p><p>${esc(relDescQ(id, 6))}</p><button class="btn pri rok" data-a="rareOk">Ins Lager!</button></div>`;
+}
+if (typeof document !== 'undefined' && typeof SERVER === 'undefined') {
+  hookOn('alc', o => {
+    const x = o.o && o.o.secret;
+    if (!x) return;
+    if (x.hit) o.isNew = alcbAdd('s' + x.i) || o.isNew;
+    else alcbAdd('k' + x.i);
+    /* Glückwunsch-Fenster wie bei seltenen Einheiten (42-panels.js rareModal); es zeigt sich nur mit einem Regiment
+       in uid, darum das erste des Heeres */
+    const u0 = x.hit && S.units.find(u => !isK(u));
+    if (u0) S.rareNew = { uid: u0.uid, sec: o.o.R.r, si: x.i };
+  });
+  const base = alcbHTML;
+  alcbHTML = () => base() + secBookHTML();
+  const rare0 = rareModal;
+  rareModal = () => (S.rareNew && S.rareNew.sec && RELI[S.rareNew.sec] ? secModal() : rare0());
+}
+
 /* Autobattler · Eingabe und Start */
 let SUPP = 0;
 /* Träger im Ausrüsten-Reiter: 'u12' = Regiment, 'c3' = Charakter */
@@ -47638,7 +47831,7 @@ const TUTC = [
         h: 'Alchemie',
         el: '#offP',
         t: () =>
-          'Zum <b>Schmieden</b> legst du einen Werkstoff und Element-Steine in die Fassungen: <b>Kristall</b> wird eine Waffe, <b>Stein</b> eine Rüstung, <b>Silber</b> ein Banner, <b>Arkan</b> ein Talisman, <b>Kräuter</b> ein Trank. Die Güte des Werkstoffs öffnet die Plätze (bis 5). Feuer, Wasser, Erde, Luft und Dunkelheit geben Werte, seltene Steine Fähigkeiten – je besser die Steine, desto stärker. Element-Steine allein ergeben nichts – Wesen und Charaktere entstehen nur als seltenes <b>Artefakt</b> der Schmiede; das <b>Rezeptbuch</b> merkt sich alles.'
+          'Zum <b>Schmieden</b> legst du einen Werkstoff und Element-Steine in die Fassungen: <b>Kristall</b> wird eine Waffe, <b>Stein</b> eine Rüstung, <b>Silber</b> ein Banner, <b>Arkan</b> ein Talisman, <b>Kräuter</b> ein Trank. Die Güte des Werkstoffs öffnet die Plätze (bis 5). Feuer, Wasser, Erde, Luft und Dunkelheit geben Werte, seltene Steine Fähigkeiten – je besser die Steine, desto stärker. Element-Steine allein ergeben nichts – Wesen und Charaktere entstehen nur als seltenes <b>Artefakt</b> der Schmiede; das <b>Rezeptbuch</b> merkt sich alles. Manche ganz bestimmten Mischungen sind <b>Geheimrezepte</b> – mit Glück entsteht ein einmaliges Artefakt.'
       },
       {
         h: 'Je seltener, desto besser',
