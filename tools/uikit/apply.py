@@ -3,6 +3,8 @@ Aufruf: python3 -I apply.py <export.json> <imgpaths.json> <rel.json> <Spielordne
 - g|<k><q>, e|<K>: Rohstoffe/Element-Steine → css/ui/res.png (jetzt 32 px je Feld) + js/40-resspr.js
 - k|<T>, h|<T>: Elementarwesen/Charaktere (nur Menüs) → css/ui/cre.png + js/40-crespr.js
 - <slot>|<Name>: Gegenstandsgruppen → Felder in css/ui/items.png (Element-Varianten im Elementton umgefärbt)
+- f|<Form><Güte>: geschmiedete Gegenstände (17-forge.js) → css/ui/forge.png, ein Feld je Element-Stein, in dessen Farbe getönt
+  (Zuordnung von 40-forgespr.js bleibt; forge_icons.py würde die Bilder wieder aus dem Fundus wählen)
 Werte: Bild-Id oder {i, h, s, b} (Farbton °, Sättigung %, Helligkeit % wie CSS-Filter)."""
 import sys, os, re, json, math, colorsys
 import numpy as np
@@ -139,6 +141,26 @@ for x in items:
 IA.save(os.path.join(UI, 'items.png'), optimize=True)
 open(os.path.join(JS, '40-itemspr.js'), 'w', encoding='utf8').write(isrc[:isrc.index('const ISPR')] + f'const ISPR = {{ cols: {icols}, rows: {IA.height // PX}, m: {json.dumps(ISP, ensure_ascii=False, separators=(",", ":"))} }};\n')
 print('Gegenstände', done)
+# ---------- Geschmiedete Gegenstände (f|<Form><Güte>) ----------
+FK = [k for k in A if k.startswith('f|')]
+if FK:
+    fsrc = open(os.path.join(JS, '40-forgespr.js'), encoding='utf8').read()
+    FGS = json.loads(fsrc[fsrc.index('{', fsrc.index('const FGSPR')):fsrc.rindex('}') + 1])
+    rsrc = open(os.path.join(JS, '10-resources.js'), encoding='utf8').read()
+    # Farbe je Element: aus RES (Großbuchstabe mit el:) – dieselbe Farbe wie die Steine im Spiel
+    STC = {e: c for c, e in re.findall(r"^\s+[A-Z]: \{ n: '[^']+', c: '(#[0-9a-fA-F]{6})'.*?el: '(\w)'", rsrc, re.M)}
+    FA = Image.open(os.path.join(UI, 'forge.png')).convert('RGBA')
+    nf = 0
+    for key in FK:
+        w, q = key[2], int(key[3:])
+        im0 = fit(P[iid(A[key])], A[key])
+        for e, L in FGS['m'].get(w, {}).items():
+            if q - 1 >= len(L): continue
+            im = tint(im0, STC[e]) if e in STC else im0
+            k = L[q - 1]; X, Y = (k % FGS['cols']) * PX, (k // FGS['cols']) * PX
+            FA.paste(Image.new('RGBA', (PX, PX)), (X, Y)); FA.paste(im, (X, Y), im); nf += 1
+    FA.save(os.path.join(UI, 'forge.png'), optimize=True)
+    print('Geschmiedet', len(FK), 'Gruppen,', nf, 'Felder')
 # Überflüssige Bilder nicht mitliefern: gleiche Felder zusammenlegen, ungenutzte weglassen
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from compact_items import compact
