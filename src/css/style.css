@@ -9338,11 +9338,11 @@ body.typing #fbBtn {
 }
 /* Stimmen im Lager: Sprechblase über der Schritt-Leiste (42-stimmen.js) */
 #barkQ {
-  position: fixed;
-  left: 50%;
-  bottom: 84px;
+  position: absolute;
+  left: 0;
+  top: 0;
   z-index: 60;
-  max-width: min(92vw, 420px);
+  max-width: min(78vw, 300px);
   padding: 7px 12px;
   border: 1px solid #c9a24a;
   border-radius: 12px;
@@ -9351,13 +9351,25 @@ body.typing #fbBtn {
   font-size: 13px;
   line-height: 1.35;
   box-shadow: 0 4px 14px #0008;
-  transform: translate(-50%, 8px);
+  transform: translateY(6px);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s, transform 0.25s;
 }
 #barkQ.on {
   opacity: 1;
+  transform: none;
+}
+/* Einheit nicht zu sehen: unten in der Mitte des Bildschirms */
+#barkQ.free {
+  position: fixed;
+  left: 50%;
+  top: auto;
+  bottom: 84px;
+  max-width: min(92vw, 420px);
+  transform: translate(-50%, 8px);
+}
+#barkQ.free.on {
   transform: translate(-50%, 0);
 }
 #barkQ b {
@@ -9370,14 +9382,27 @@ body.typing #fbBtn {
   margin-top: 2px;
   color: #c8b890;
 }
+/* Spitze zeigt auf die Einheit (--ax: ihr Abstand vom linken Rand der Blase, bkAt) */
 #barkQ::after {
   content: '';
   position: absolute;
-  left: 22px;
+  left: var(--ax, 22px);
   bottom: -7px;
+  margin-left: -7px;
   border: 7px solid transparent;
   border-bottom: 0;
   border-top-color: #c9a24a;
+}
+#barkQ.below::after {
+  bottom: auto;
+  top: -7px;
+  border: 7px solid transparent;
+  border-top: 0;
+  border-bottom-color: #c9a24a;
+}
+#barkQ.free::after {
+  left: 22px;
+  margin-left: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   #barkQ {
@@ -9759,3 +9784,96 @@ body[data-bt='units'] #opts .opt.bm::after {
   fill: #ff8a5c;
 }
 /* Ende Zweite Strategien der Völker */
+
+/* Gewinn der Schlacht (33-gewinn.js): Kasten oben im Schlachtbericht, Zeile in der Statusleiste (Florens, 4.12.) */
+.gwbox {
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border: 2px solid #f2c64c;
+  border-radius: 12px;
+  background: linear-gradient(#3a2c12, #241a0c);
+}
+.gwbox.none {
+  border: 1px solid #6b5a3a;
+  background: #1d1814;
+}
+.gwbox h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  color: #f2c64c;
+}
+.gwis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+}
+.gwi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: #0006;
+}
+.gwp {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+}
+.gwp > svg,
+.gwp > img,
+.gwp > span {
+  width: 100%;
+  height: 100%;
+}
+.gwp.gwt {
+  font-size: 24px;
+  color: #f2c64c;
+}
+.gwn {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #f4ead2;
+  overflow-wrap: anywhere;
+}
+.gwn b {
+  color: #f2c64c;
+}
+.gwn small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: #cbbd9a;
+}
+.gwh,
+.gwm {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: #cbbd9a;
+}
+.gwm {
+  color: #e0a070;
+}
+.gwbox.none .gwm {
+  margin-top: 0;
+}
+.gwnews {
+  margin: 8px 0 0;
+  padding: 0 0 0 18px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #e9dfc6;
+}
+.gwl b {
+  color: #f2c64c;
+}
+.gwl.miss {
+  color: #e0a070;
+}
+/* Ende Gewinn der Schlacht */

@@ -78,6 +78,7 @@
  "33-merkmale.js",
  "33-neutral.js",
  "33-foe-stimmen.js",
+ "33-gewinn.js",
  "35-mpcore.js",
  "36-save.js",
  "37-gfx-cam.js",

@@ -31,6 +31,23 @@ chk(equipSlot(u,S.stash.length-1)&&Q.innerHTML.includes(RELI[r].n),'Ausrüsten: 
 const C=Object.keys(CHR).find(c=>CHR[c].fac==='or'&&CHR[c].gen&&!CHR[c].free);const ch={id:S.uid++,c:C,q:0};S.chr.push(ch);BK.t=0;
 attach(ch,u);chk(u.ch===ch&&Q.innerHTML.includes(CHR[C].n)&&/<small>/.test(Q.innerHTML),'Charakter zuweisen: Anführer spricht, Regiment antwortet');
 BK.t=Date.now();Q.innerHTML='';chk(!bark('X','Y')&&Q.innerHTML==='','höchstens eine Blase in kurzer Zeit');
+// Blase bei der Einheit: auf der Karte ihr Regiment, im Armeelager ihre Kachel, Charakter bei seinem Regiment
+{const el=n=>({n,classList:{contains:()=>false},getBoundingClientRect:()=>({width:40,height:20,left:100,top:300,bottom:320})});
+ const qs=document.querySelector,tk0=TK.get('p'+u.uid);let asked=[];
+ document.querySelector=q=>(asked.push(q),/alr\[data-u/.test(q)?el('kachel'):/alSel/.test(q)?el('stab'):null);
+ TK.set('p'+u.uid,el('feld'));S.step='deploy';
+ chk(bkAnchor(u).n==='feld','Aufstellen: Blase über dem Regiment auf der Karte');
+ chk(bkAnchor(ch).n==='feld','Charakter spricht bei seinem Regiment');
+ S.step='build';chk(bkAnchor(u).n==='kachel'&&asked.some(q=>q.includes('data-u="'+u.uid+'"')),'Rüsten: Blase an der Kachel im Armeelager');
+ const fr={id:S.uid++,c:C,q:0};chk(bkAnchor(fr).n==='stab','freier Charakter: Blase an seinem Platz im Stab');
+ document.querySelector=()=>null;TK.delete('p'+u.uid);chk(bkAnchor(u)===null,'Einheit nicht zu sehen: kein Anker (Blase unten in der Mitte)');
+ if(tk0)TK.set('p'+u.uid,tk0);document.querySelector=qs;S.step='deploy';
+ const Qd={style:{setProperty(k,v){this[k]=v}},offsetWidth:200,offsetHeight:50,_c:new Set(),classList:{toggle(c,on){on?Qd._c.add(c):Qd._c.delete(c)},remove(c){Qd._c.delete(c)}}};
+ const de=document.documentElement,w0=globalThis.window;document.documentElement={clientWidth:360};globalThis.window={scrollX:0,scrollY:500,innerWidth:360};
+ bkAt(Qd,el('x'));chk(Qd.style.top==='740px'&&Qd.style.left==='20px'&&Qd.style['--ax']==='100px'&&!Qd._c.has('below')&&!Qd._c.has('free'),'Blase sitzt über der Einheit, Spitze auf ihrer Mitte');
+ bkAt(Qd,{getBoundingClientRect:()=>({width:40,height:20,left:330,top:30,bottom:50})});chk(Qd._c.has('below')&&Qd.style.top==='560px'&&Qd.style.left==='154px','kein Platz darüber: Blase darunter, bleibt im Bild');
+ bkAt(Qd,null);chk(Qd._c.has('free')&&Qd.style.left==='','ohne Anker: unten in der Mitte');
+ document.documentElement=de;globalThis.window=w0;}
 document.body=B;document.getElementById=gid;
 // Gütebalken
 run('he');S.stash.push({type:'st',k:'k',q:5},{type:'st',k:'F',q:3},{type:'st',k:'I',q:3},{type:'st',k:'R',q:3});

@@ -1,13 +1,15 @@
 /* Autobattler · Stimmen im Lager (Florens, 3.12., 21:56: „Kommentare der Truppen oder ihrer Anführer beim Aufstellen und
    beim Ausrüsten von Gegenständen oder wenn Charaktere zugewiesen werden.“)
-   Eine kleine Sprechblase (#barkQ) über der Schritt-Leiste, nach ~3 s weg:
+   Eine kleine Sprechblase (#barkQ) direkt bei der Einheit, die spricht (Florens, 4.12.: „müssen direkt bei den
+   Einheiten kommen“) – auf der Karte über dem Regiment, im Armeelager an seiner Kachel (bkAnchor, bkAt); nur wenn
+   die Einheit nirgends zu sehen ist, unten in der Mitte. Nach ~3 s weg:
      · Aufstellen: ein Regiment, das neu aufs Feld kommt, sagt etwas nach seiner Rolle (manchmal den Ruf seines Volkes).
      · Ausrüsten: wer einen Gegenstand bekommt, sagt etwas zum Platz (Waffe, Rüstung, Banner, Talisman …) und zur Güte.
      · Charakter zuweisen: der Anführer spricht (General, Held, Magier, Offizier), das Regiment antwortet.
    Hüllen um dpPut (42-deploy.js), equipSlot und attach (31-actions.js) – sie ändern nichts am Ablauf.
    Höchstens eine Blase je BARKQ.gap ms; beim Aufstellen nur mit BARKQ.place Wahrscheinlichkeit. Nicht im Tutorial-Test.
    Neue Sätze: BARK.role[Rolle], BARK.volk[Volk], BARK.slot[Platz], BARK.lead[Art]. */
-const BARKQ = { ms: 3200, gap: 900, place: 0.7, volk: 0.3 };
+const BARKQ = { ms: 3200, gap: 900, place: 0.7, volk: 0.3, wait: 60 };
 const BARK = {
   role: {
     linie: ['Wir halten hier.', 'Reihen schließen!', 'Hier kommt keiner durch.', 'Schulter an Schulter.'],
@@ -51,11 +53,50 @@ const BARK = {
   },
   reply: [n => `Für ${n}!`, n => `Wir folgen ${n}!`, () => 'Jawohl!', () => 'Zu Befehl!']
 };
-const BK = { t: 0, tm: 0 },
+const BK = { t: 0, tm: 0, ts: 0 },
   bkPick = L => (L && L.length ? L[rnd(L.length)] : ''),
   bkOn = () => typeof document !== 'undefined' && !!document.body && typeof S !== 'undefined' && S && !S.mp;
-/* Sprechblase zeigen: wer (fett), was; side 0 eigenes Heer */
-function bark(who, txt, sub) {
+/* Wo die Einheit gerade zu sehen ist: beim Aufstellen ihr Regiment auf der Karte, sonst ihre Kachel im Armeelager bzw.
+   in der Aufstell-Liste; ein Charakter spricht bei seinem Regiment oder an seinem Platz im Stab. null = nicht zu sehen */
+function bkAnchor(o) {
+  if (!o || typeof document === 'undefined' || !document.querySelector) return null;
+  const vis = el => (el && el.getBoundingClientRect && el.getBoundingClientRect().width > 0 ? el : null),
+    q = sel => vis(document.querySelector(sel));
+  if (isChr(o)) {
+    const h = typeof chHost === 'function' ? chHost(o) : null;
+    return (h && bkAnchor(h)) || q(`[data-a="alSel"][data-v="${o.id}"]`);
+  }
+  if (o.uid == null) return null;
+  const tk = typeof TK !== 'undefined' && TK.get ? TK.get('p' + o.uid) : null;
+  return (S.step === 'deploy' && vis(tk && !tk.classList.contains('gone') ? tk : null)) || q(`.alr[data-u="${o.uid}"] .alh`) || q(`[data-a="dpu"][data-v="${o.uid}"]`);
+}
+/* Blase an ein Element setzen: darüber, wenn Platz ist, sonst darunter; die Spitze zeigt auf seine Mitte.
+   Ohne Element: unten in der Mitte des Bildschirms (wie früher) */
+function bkAt(Q, el) {
+  if (!Q.style || !Q.classList.toggle) return; /* Test-Attrappe ohne Maße */
+  const de = document.documentElement,
+    vw = de.clientWidth || window.innerWidth,
+    sx = window.scrollX || 0,
+    sy = window.scrollY || 0;
+  Q.classList.toggle('free', !el);
+  Q.classList.remove('below');
+  if (!el) {
+    Q.style.left = Q.style.top = '';
+    return;
+  }
+  const r = el.getBoundingClientRect(),
+    w = Q.offsetWidth,
+    h = Q.offsetHeight,
+    cx = r.left + r.width / 2,
+    left = Math.max(6, Math.min(vw - w - 6, cx - w / 2)),
+    below = r.top - h - 12 < 4;
+  Q.classList.toggle('below', below);
+  Q.style.left = left + sx + 'px';
+  Q.style.top = (below ? r.bottom + 10 : r.top - h - 10) + sy + 'px';
+  Q.style.setProperty('--ax', Math.max(14, Math.min(w - 14, cx - left)) + 'px');
+}
+/* Sprechblase zeigen: wer (fett), was; at = Einheit oder Charakter, bei dem sie erscheint */
+function bark(who, txt, sub, at) {
   if (!bkOn() || !txt) return false;
   const now = Date.now();
   if (now - BK.t < BARKQ.gap) return false;
@@ -70,12 +111,27 @@ function bark(who, txt, sub) {
   }
   Q.innerHTML = `<b>${who}</b><span>„${txt}“</span>${sub ? `<small>${sub}</small>` : ''}`;
   Q.classList.remove('on');
-  void Q.offsetWidth;
-  Q.classList.add('on');
   clearTimeout(BK.tm);
-  BK.tm = setTimeout(() => Q.classList.remove('on'), BARKQ.ms);
+  clearTimeout(BK.ts);
+  /* erst nach dem Neuaufbau der Seite zeigen: die Aktion läuft vor render(), die Kachel bzw. das Regiment steht dann erst */
+  BK.ts = setTimeout(() => {
+    bkAt(Q, bkAnchor(at));
+    void Q.offsetWidth;
+    Q.classList.add('on');
+    BK.tm = setTimeout(() => Q.classList.remove('on'), BARKQ.ms);
+  }, BARKQ.wait);
   return true;
 }
+/* Blase sofort weg (Schlacht beginnt: sie hinge sonst über dem Schlachtfeld) */
+function bkHide() {
+  /* nur im Browser und nur, wenn schon eine Blase gezeigt wurde (Tests und Server haben keine Zeitgeber) */
+  if (!BK.t || !bkOn() || typeof clearTimeout !== 'function') return;
+  clearTimeout(BK.tm);
+  clearTimeout(BK.ts);
+  const Q = typeof document !== 'undefined' && document.getElementById ? document.getElementById('barkQ') : null;
+  if (Q && Q.classList) Q.classList.remove('on');
+}
+hookOn('battle', bkHide);
 /* was ein Regiment beim Aufstellen sagt */
 const bkPlace = u => {
   const f = U[u.t].fac,
@@ -102,7 +158,7 @@ if (typeof dpPut === 'function') {
   dpPut = function (u, x, y) {
     const was = !!(u && u.pos),
       ok = put0(u, x, y);
-    if (ok && !was && Math.random() < BARKQ.place) bark(uname(u.t, u.el), bkPlace(u));
+    if (ok && !was && Math.random() < BARKQ.place) bark(uname(u.t, u.el), bkPlace(u), '', u);
     return ok;
   };
 }
@@ -111,7 +167,7 @@ if (typeof dpPut === 'function') {
   equipSlot = function (o, i) {
     const it = S && S.stash && S.stash[i],
       ok = eq0(o, i);
-    if (ok && it && RELI[it.r]) bark(isChr(o) ? CHR[o.c].n : U[o.t].n, bkItem(slotOf(it.r), it.q, it.r), RELI[it.r].n);
+    if (ok && it && RELI[it.r]) bark(isChr(o) ? CHR[o.c].n : U[o.t].n, bkItem(slotOf(it.r), it.q, it.r), RELI[it.r].n, o);
     return ok;
   };
   const at0 = attach;
@@ -120,7 +176,7 @@ if (typeof dpPut === 'function') {
     if (ch && u && u.ch === ch) {
       const n = CHR[ch.c].n,
         rep = bkPick(BARK.reply);
-      bark(n, bkPick(BARK.lead[bkLead(ch)]), `${U[u.t].n}: „${rep(n)}“`);
+      bark(n, bkPick(BARK.lead[bkLead(ch)]), `${U[u.t].n}: „${rep(n)}“`, u);
     }
     return r;
   };
