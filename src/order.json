@@ -33,6 +33,7 @@
  "21-bewegung.js",
  "22-command.js",
  "22-reiter.js",
+ "22-strat-volk.js",
  "23-lines.js",
  "24-volk-kampf.js",
  "30-state.js",

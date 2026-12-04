@@ -143,6 +143,8 @@ function lineMoving(us, s) {
 function lineGo(u, foes) {
   if (!LINEX.on || !LINEX.go || u.ord !== 'auto' || u.pin || u.flee || !laneUnit(u)) return null;
   if (CTX.form && LINEX.goKeep.includes(CTX.form[u.side])) return null;
+  /* „Welle“ (Volksstrategien, 22-strat-volk.js) wartet absichtlich hinter der Front */
+  if (u.task && u.task.k === 'welle') return null;
   if (foes.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= LANE.near)) return null;
   if (lineMoving(CTX.us || [], u.side) < LINEX.goShare) return null;
   return { x: u.lx != null ? u.lx : u.x, y: u.side ? GH - 6 : 6, adv: 1 };
