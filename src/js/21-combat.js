@@ -488,7 +488,6 @@ const visR = o =>
   Math.max(
     8,
     (UB(o).vis || 2) * 10 +
-      (o.tw ? 20 : 0) +
       (o.vx || 0) * 10 +
       (onHill(o) ? 10 : 0) -
       (CTX && CTX.w === 'nebel' ? 10 : 0)
@@ -572,7 +571,6 @@ function bu(u, side, bn) {
   const amR = 0,
     dk = !!(u.b && u.b.dark);
   if (sp) sp += C.spd || 0;
-  const ic = i => (u.ins || []).filter(x => x === i).length;
   return {
     src: u,
     id: ++bid,
@@ -627,10 +625,8 @@ function bu(u, side, bn) {
     giR: RR.arm || 0,
     giLs: eqHas(u, 'va') ? 1 : 0,
     giTh: eqHas(u, 'th') ? 2 : 0,
-    rth: (eqHas(u, 'th') ? 2 : 0) + 3 * ic('lg') + (C.th || 0) + 0,
-    raura: (eqHas(u, 'ba') ? 1 : 0) + ic('ze') + (C.aura || 0),
-    tw: ic('tw') > 0,
-    trng: ic('tw') > 0 ? 30 : 0,
+    rth: (eqHas(u, 'th') ? 2 : 0) + (C.th || 0),
+    raura: (eqHas(u, 'ba') ? 1 : 0) + (C.aura || 0),
     /* Held im Regiment (0.15): eigene LP und eigener Angriff; fällt er, gehen seine Boni verloren */
     ...(u.ch && champOf(u.ch)
       ? (H => ({
@@ -1680,7 +1676,8 @@ function actAbilities(A) {
   const healSide = !isRanged(u.t);
   if (u.heal && (healSide ? (u.hlT ?? -9) <= t : ready)) {
     const hr = (B.hr || 2) * 10,
-      w = al.filter(o => o.hp < o.max && gapAB(o, u) <= hr).sort((p, q) => p.hp / p.max - q.hp / q.max)[0];
+      /* das Lager wird nicht geheilt (Florens, 4.12.) */
+      w = al.filter(o => o.hp < o.max && !UB(o).king && gapAB(o, u) <= hr).sort((p, q) => p.hp / p.max - q.hp / q.max)[0];
     if (w) {
       const v = Math.min(w.max - w.hp, u.heal);
       w.hp += v;

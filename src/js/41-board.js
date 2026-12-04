@@ -2249,7 +2249,7 @@ const magOf = u => {
   return {
     en,
     bn: u.ban || '',
-    au: U[u.t].aura || C.aura || eqHas(u, 'ba') || (u.ins || []).includes('ze') || u.ban ? 1 : 0
+    au: U[u.t].aura || C.aura || eqHas(u, 'ba')|| u.ban ? 1 : 0
   };
 };
 /* Aura-Ringe: Umkreis 12 um Regimenter mit Aura oder Banner (gestrichelt, in Elementfarbe) */

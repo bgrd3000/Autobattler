@@ -1,4 +1,4 @@
-/* Autobattler · Rezepte, Gegenstände, Lager-Ausbauten, Verzauberung
+/* Autobattler · Rezepte, Gegenstände, Verzauberung (die Lager-Ausbauten sind seit 4.12. entfernt)
    (die alten Werkstätten sind seit 0.15 durch die Ausrüstungs-Alchemie in 17-gear.js ersetzt) */
 /* f = Volk; ohne Angabe das Volk des Spielers */
 const facOf = f => f || (S && S.fac) || 'ba';
@@ -43,7 +43,7 @@ const elName = k => (EL[k] ? EL[k].n : k),
     eqList(u).forEach(([, id]) => RELI[id].alc && r.push({ e: EL[id.slice(2, 3)] ? id.slice(2, 3) : '', t: RELI[id].n }));
     if (u.b && u.b.dark) r.push({ e: 'd', t: 'Dunkel (gegessen)' });
     const au =
-      (T.aura || 0) + (C.aura || 0) + (eqHas(u, 'ba') ? 1 : 0) + (u.ins || []).filter(x => x === 'ze').length;
+      (T.aura || 0) + (C.aura || 0) + (eqHas(u, 'ba') ? 1 : 0);
     if (au) r.push({ e: '', t: `Aura +${au} Angriff · 12` });
     return r;
   },
@@ -97,11 +97,3 @@ const RELI = {
     zes: { arm: 1, hp: 6 },
     zsm: { ini: 1, hp: 4 }
   };
-const INSI = {
-  cr: { n: 'Vorratslager', ic: 'KNG', d: 'Lager +12 LP' },
-  ma: { n: 'Palisade', ic: 'SI', d: 'Lager +2 Rüstung' },
-  ze: { n: 'Kommandozelt', ic: 'GE', d: 'Lager gibt Verbündeten im Umkreis von 12 +1 Angriff' },
-  lg: { n: 'Spitzpfähle', ic: 'SP', d: 'Lager bekommt Dornen 3' },
-  tw: { n: 'Wachturm', ic: 'BS', d: 'Lager schießt (Reichweite 30) und sieht 20 weiter' },
-  la: { n: 'Lazarett', ic: 'KL', d: 'Lager heilt 3 mehr' }
-};

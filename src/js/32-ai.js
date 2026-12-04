@@ -106,7 +106,6 @@ function aiTake(ai, it) {
     return;
   }
   if (it.type === 'rel') ai.rels.push(it.r);
-  else ai.king.ins = (ai.king.ins || []).concat(it.i);
 }
 /* Schalter (Versuch, aus): Die KI bezahlt Charaktere wie der Spieler mit Rohstoffen (Anwerben: die geforderten zwei,
    jede Stufe einer mehr) statt sie nach Runde geschenkt zu bekommen. Der Zeitplan (ab wann, welche Stufe) bleibt. */
