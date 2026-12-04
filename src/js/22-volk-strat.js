@@ -68,7 +68,6 @@ Object.assign(STRAT, {
     place: 'keil',
     ic: 'b-wedge',
     n: 'Blutrausch',
-    hist: 'Die Kimbern bei Arausio 105 v. Chr.',
     d: `Alle stürmen auf den nächsten Feind. Wer ein Regiment vernichtet, wird ${VSTRAT.rausch.t} s rasend: +${VSTRAT.rausch.atk} Angriff und er flieht nicht.`,
     plan: (u, P) => (P.r === 'shoot' || P.r === 'siege' ? null : [P.r === 'cav' ? 'brk' : 'line', P.near1(u)]),
     kind: (u, r) => (r === 'cav' ? 'brk' : isMeleeR(r) ? 'line' : null),
@@ -83,7 +82,6 @@ Object.assign(STRAT, {
     place: 'linie',
     ic: 'b-pincer',
     n: 'Sklavenschild',
-    hist: 'Hannibals Kelten und Iberer bei Cannae, die Elite dahinter',
     d: 'Das Fußvolk geht voran und bindet den Feind. Reiterei und Streitwagen warten, bis vorn gekämpft wird – dann fallen sie in Flanke und Rücken.',
     plan: (u, P) => {
       if (P.r === 'cav' || kindOf(u) === 'stoss') return vBind(u, P, 'flank', 'front', P.pick(u, P.eLine.filter(f => !U[f.t].pike)));
@@ -99,7 +97,6 @@ Object.assign(STRAT, {
     place: 'linie',
     ic: 'b-lines',
     n: 'Grollschwur',
-    hist: 'Die Schweizer Gewalthaufen bei Sempach 1386',
     d: `Fußvolk und Schützen rücken als geschlossener Block langsam vor; die Schützen schießen im Gehen. Solange ein Regiment noch über ${VSTRAT.groll.hp * 100} % seiner Stärke hat, weicht es nicht.`,
     plan: (u, P) => (isMeleeR(P.r) ? ['slow', P.pick(u, P.eLine)] : P.r === 'shoot' ? ['slow', P.near1(u)] : null),
     kind: (u, r) => (isMeleeR(r) || r === 'shoot' ? 'slow' : null),
@@ -111,7 +108,6 @@ Object.assign(STRAT, {
     place: 'linie',
     ic: 'b-wedge',
     n: 'Lanzenwellen',
-    hist: 'Die Kreuzritter bei Arsuf 1191',
     d: 'Die Reiterei reitet in zwei Wellen: die erste sofort, die zweite erst, wenn die erste gebunden ist – mit vollem Anlauf in die Lücke. Das Fußvolk folgt langsam.',
     plan: (u, P) => {
       if (P.r === 'cav') {
@@ -138,7 +134,6 @@ Object.assign(STRAT, {
     place: 'linie',
     ic: 'b-target',
     n: 'Pike und Schuss',
-    hist: 'Moritz von Oranien, Nieuwpoort 1600',
     d: `Die Piken rücken langsam vor, die Schützen gehen dahinter mit und schießen Salven: mit eigener Pike in ${VSTRAT.salve.r} Schritt +${VSTRAT.salve.atk} Angriff. Die Reiterei hält die Flügel.`,
     plan: (u, P) => (P.r === 'pike' || P.r === 'shoot' ? ['slow', P.r === 'pike' ? P.pick(u, P.eLine) : P.near1(u)] : P.r === 'cav' ? ['hold', P.near1(u)] : null),
     kind: (u, r) => (r === 'pike' || r === 'shoot' ? 'slow' : r === 'cav' ? 'hold' : null),
@@ -150,7 +145,6 @@ Object.assign(STRAT, {
     place: 'linie',
     ic: 'b-spikes',
     n: 'Tercio',
-    hist: 'Die spanischen Tercios, Pavia 1525',
     d: `Pikenblöcke und Schützen rücken langsam als Festung vor. Piken und Schützen in ${VSTRAT.tercio.r} Schritt einer Pike lassen sich weder in die Flanke noch in den Rücken fassen. Die Reiterei bleibt dicht beim Block.`,
     plan: (u, P) => (P.r === 'pike' || P.r === 'shoot' || P.r === 'line' ? ['slow', P.r === 'shoot' ? P.near1(u) : P.pick(u, P.eLine)] : P.r === 'cav' ? ['hold', P.near1(u)] : null),
     kind: (u, r) => (r === 'pike' || r === 'shoot' || r === 'line' ? 'slow' : r === 'cav' ? 'hold' : null),
@@ -167,7 +161,6 @@ Object.assign(STRAT, {
     place: 'linie',
     ic: 'b-lines',
     n: 'Der Wald rückt vor',
-    hist: 'Birnams Wald zieht nach Dunsinane (Macbeth)',
     d: `Baumwesen und Fußvolk gehen langsam voran, die Schützen bleiben stehen, bis vorn gekämpft wird. Wer im Wald oder Totholz steht, schlägt und schießt mit +${VSTRAT.wald.atk} Angriff.`,
     plan: (u, P) => (isMeleeR(P.r) ? ['slow', P.pick(u, P.eLine)] : P.r === 'shoot' ? ['hold', P.near1(u)] : null),
     kind: (u, r) => (isMeleeR(r) ? 'slow' : r === 'shoot' ? 'hold' : null),
@@ -180,7 +173,6 @@ Object.assign(STRAT, {
     place: 'keil',
     ic: 'b-wedge',
     n: 'Flut aus dem Sumpf',
-    hist: 'Die Moorbauern der Dithmarscher bei Hemmingstedt 1500',
     d: `Die Masse stürmt zuerst in die Front, die Ungeheuer erst, wenn der Feind gebunden ist. Fällt ein Regiment, schlagen die Nachbarn in ${VSTRAT.flut.r} Schritt ${VSTRAT.flut.t} s lang mit +${VSTRAT.flut.atk} zu.`,
     plan: (u, P) => {
       if (P.r === 'mon') return vBind(u, P, 'brk', 'any', P.near1(u));

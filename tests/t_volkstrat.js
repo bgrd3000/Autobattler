@@ -4,7 +4,7 @@ const VS = Object.keys(STRAT).filter(k => STRAT[k].fac);
 {
   const facs = [...new Set(VS.map(k => STRAT[k].fac))];
   chk(VS.length === 8 && facs.length === 7, 'acht Völkerstrategien für sieben Völker (' + VS.join(', ') + ')');
-  chk(VS.every(k => SBILD[k] && STRAT[k].n && STRAT[k].d && STRAT[k].hist && FAC[STRAT[k].fac]), 'jede mit Schaubild, Name, Text, Vorbild, gültigem Volk');
+  chk(VS.every(k => SBILD[k] && STRAT[k].n && STRAT[k].d && !STRAT[k].hist && FAC[STRAT[k].fac]), 'jede mit Schaubild, Name, Text, gültigem Volk, ohne historisches Vorbild');
   chk(VS.every(k => stratOpen(k, STRAT[k].fac) && !stratOpen(k, STRAT[k].fac === 'zw' ? 'ba' : 'zw')), 'wählbar nur fürs eigene Volk');
   chk(Object.keys(STRAT).filter(k => !STRAT[k].fac).every(k => stratOpen(k, 'mb')), 'die allgemeinen für alle');
 }
@@ -80,4 +80,15 @@ for (const k of VS) {
   } catch (e) { err = e.message; }
   const tk = new Set(r ? r.frames.flatMap(F => F.us.filter(o => o.side === 0 && o.tk).map(o => o.tk)) : []);
   chk(!err && r && r.out, `${STRAT[k].n}: Schlacht läuft (${err || r.out}; Aufgaben: ${[...tk].join(', ')})`);
+}
+// Keine echten Schlachten mehr in Fenster und Regeln (Florens, 4.12., 04:52)
+{
+  const click = (a, v) => CLICK({ target: { closest: () => ({ dataset: { a, v } }) } });
+  click('restart');
+  click('fac', 'he');
+  click('autoD');
+  click('go', 'deploy');
+  click('autoP');
+  const H = stratModal() + rulesHTML();
+  chk(!/Vorbild|Cannae|Gaugamela|Crécy|Azincourt|Leuktra|Leuthen|Killiecrankie|Liegnitz|Carrhae|Arausio|Sempach|Arsuf|Nieuwpoort|Pavia|Dunsinane|Hemmingstedt/.test(H) && Object.values(STRAT).every(f => !f.hist), 'Strategie-Fenster und Regeln nennen keine echte Schlacht');
 }

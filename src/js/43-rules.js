@@ -263,7 +263,7 @@ function rulesHTML() {
         `<b>Die Strategien</b> (statt Befehlen an einzelne Regimenter): ${Object.values(
           STRAT
         )
-          .map(f => `<b>${f.n}</b> (Vorbild: ${f.hist}) – ${f.d} <i>Voraussetzung: ${f.fit({ n: 0, melee: 0, foot: 0, cav: 0, rng: 0 }).ok ? 'keine' : f.fit({ n: 0, melee: 0, foot: 0, cav: 0, rng: 0 }).why}.</i>`)
+          .map(f => `<b>${f.n}</b> – ${f.d} <i>Voraussetzung: ${f.fit({ n: 0, melee: 0, foot: 0, cav: 0, rng: 0 }).ok ? 'keine' : f.fit({ n: 0, melee: 0, foot: 0, cav: 0, rng: 0 }).why}.</i>`)
           .join(' ')}`
       ])
     ) +

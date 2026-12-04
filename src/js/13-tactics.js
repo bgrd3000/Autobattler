@@ -74,7 +74,8 @@ const actMeta = units => {
 const trossN = (M, k) => (TROSS.on && M && Array.isArray(M[k]) ? M[k].length : 0),
   trossLv = (M, k) => TROSS_LV.filter(x => trossN(M, k) >= x).length,
   trossTxt = k => `${META[k].d} ${META[k].t.map((x, i) => 'I'.repeat(i + 1) + ': ' + x).join(' · ')}`;
-/* Strategien des Generals – nach historischen Vorbildern. place = Aufstellung (formPos), lv = nötige Stufe des Generals.
+/* Strategien des Generals (ohne Bezug auf echte Schlachten – Florens, 4.12., 04:52: „Im UI die Referenz zur echten Schlacht
+   rausnehmen“). place = Aufstellung (formPos), lv = nötige Stufe des Generals.
    Die Strategie bestimmt, welche Aufgaben der General im Kampf verteilt (22-command.js). */
 const STRAT = {
   linie: {
@@ -82,7 +83,6 @@ const STRAT = {
     place: 'linie',
     ic: 'b-lines',
     n: 'Schlachtreihe',
-    hist: 'Grundform von der Phalanx bis zur Lineartaktik',
     d: 'Linie gegen Linie: Fußvolk bindet die feindliche Front, Reiterei jagt Schützen oder greift in die Flanke, Schützen halten Feuerstellung. +10 Moral.'
   },
   sturm: {
@@ -90,7 +90,6 @@ const STRAT = {
     place: 'keil',
     ic: 'b-wedge',
     n: 'Ansturm',
-    hist: 'Highland Charge, Killiecrankie 1689',
     d: 'Alles stürmt sofort auf den nächsten Feind, ohne Rücksicht auf die Ordnung. +1 Angriff in den ersten 20 s.'
   },
   stellung: {
@@ -98,7 +97,6 @@ const STRAT = {
     place: 'igel',
     ic: 'b-spikes',
     n: 'Feste Stellung',
-    hist: 'Crécy 1346, Azincourt 1415',
     d: 'Alle halten ihre Stellung und lassen den Feind kommen. Schützen schießen, Nahkämpfer greifen nur an, wer bis auf 18 Schritt heranrückt. Die Regimenter brechen nicht aus, um Schützen zu jagen – Beschuss im Stillstand kostet deshalb Moral. Gegenmittel: Zermürben.'
   },
   amboss: {
@@ -106,7 +104,6 @@ const STRAT = {
     place: 'hammer',
     ic: 'b-pincer',
     n: 'Hammer und Amboss',
-    hist: 'Alexander bei Gaugamela 331 v. Chr.',
     d: 'Das Fußvolk hält die Mitte (Amboss), die Reiterei schlägt in Flanke und Rücken (Hammer). Flankenangriffe ×1,75.'
   },
   schief: {
@@ -114,7 +111,6 @@ const STRAT = {
     place: 'linie',
     ic: 'b-wedge',
     n: 'Schiefe Schlachtordnung',
-    hist: 'Epaminondas bei Leuktra 371 v. Chr., Friedrich II. bei Leuthen 1757',
     d: 'Der stärkere Flügel greift zuerst an, der schwächere folgt gestaffelt und langsam nach.'
   },
   umfassung: {
@@ -122,7 +118,6 @@ const STRAT = {
     place: 'linie',
     ic: 'b-pincer',
     n: 'Doppelte Umfassung',
-    hist: 'Hannibal bei Cannae 216 v. Chr.',
     d: 'Die Mitte rückt langsam vor und bindet, die Flügel ziehen außen herum und fassen den Gegner von beiden Seiten.'
   },
   zermuerben: {
@@ -130,7 +125,6 @@ const STRAT = {
     place: 'linie',
     ic: 'b-target',
     n: 'Zermürben',
-    hist: 'Mongolen bei Liegnitz 1241, Parther bei Carrhae 53 v. Chr.',
     d: 'Schützen halten Abstand und weichen vor Nahkämpfern zurück, Reiterei jagt Schützen. Das Fußvolk wartet, bis der Gegner unter 75 % Stärke ist, dann greift es an.'
   }
 };
