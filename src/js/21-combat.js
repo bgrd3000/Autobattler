@@ -706,6 +706,7 @@ function morTest(o, us, why, xm) {
   if (us.some(a => a.hp > 0 && a.side === o.side && UB(a).holy && (a === o || gapAB(a, o) <= 15))) m += 20;
   /* General in der Nähe – oder ein Glied seiner Befehlskette (23-lines) */
   if (us.some(a => a.hp > 0 && a.side === o.side && a.ch && CHR[a.ch].gen && gapAB(a, o) <= 15) || chainMor(o, us)) m += 1;
+  m += stratFx(o.side, 'mor', o, why); /* Völkerstrategie (22-volk-strat.js) */
   let ok = d6() + d6() <= o.ld + m;
   /* Mutelixier: die erste verpatzte Mutprobe gilt als bestanden */
   if (!ok && o.use && !o.useU && o.use.use === 'rally' && o.chHP > 0) {
@@ -759,6 +760,7 @@ function hurt(t, v, us, src) {
   if (src && src.side !== t.side) src.dmgD = (src.dmgD || 0) + real;
   if (src && t.hp > 0 && t.hp - v <= 0 && !UB(t).king && src.side !== t.side) {
     src.kl = (src.kl || 0) + 1;
+    stratFx(src.side, 'kill', src, t); /* Völkerstrategie (22-volk-strat.js) */
     /* Zeitpunkt der ersten Vernichtung (Taten, 33-taten.js) */
     if (src.klT == null) src.klT = CTX.t;
   }
@@ -796,6 +798,7 @@ function hurt(t, v, us, src) {
   }
   if (t.hp <= 0 && !t.dd) {
     t.dd = 1;
+    if (CTX && !T.king) stratFx(t.side, 'fall', t, us); /* Völkerstrategie (22-volk-strat.js) */
     /* Letzter Atem (Essenz): Schaden an allen Gegnern in Berührung; Seelenraub: Moral für die Seite des Siegers */
     if (T.deathB)
       us.filter(o => o.hp > 0 && o.side !== t.side && gapAB(o, t) <= 2).forEach(o => hurt(o, T.deathB, us, t));
@@ -1019,8 +1022,9 @@ function hitMods(u, t, us, B, T, ranged, ev, a) {
     if (!t.flee) t.mtq = t.mtq || 'fear';
   }
   if (CTX && CTX.form[u.side] === 'sturm' && CTX.t < 20) a += 1;
-  /* Flanke ×1,5 (Hammer und Amboss ×1,75), Rücken ×2 */
-  if (!ranged && !T.king && t.fm !== 'square' && angD(Math.atan2(u.y - t.y, u.x - t.x), t.fa) > 1.4) {
+  a += stratFx(u.side, 'atk', u, t, ranged, us); /* Völkerstrategie (22-volk-strat.js) */
+  /* Flanke ×1,5 (Hammer und Amboss ×1,75), Rücken ×2; manche Völkerstrategien heben die Flanke auf (noFlank) */
+  if (!ranged && !T.king && t.fm !== 'square' && !stratFx(t.side, 'noFlank', t, us) && angD(Math.atan2(u.y - t.y, u.x - t.x), t.fa) > 1.4) {
     const rear = angD(Math.atan2(u.y - t.y, u.x - t.x), t.fa) > 2.4;
     a = Math.round(
       a * (rear ? 2 : CTX && CTX.form[u.side] === 'amboss' ? 1.75 : 1.5) * (t.fm === 'wedge' ? 1.25 : 1)

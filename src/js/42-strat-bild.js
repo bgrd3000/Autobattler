@@ -22,6 +22,12 @@ const SB = {
   arc: (x1, y1, qx, qy, x2, y2) => `<path d="M${x1} ${y1}Q${qx} ${qy} ${x2} ${y2}" class="sba"/>` + SB.head(x2, y2, x2 - qx, y2 - qy),
   bar: (x, y, w = 14) => `<path d="M${x - w / 2} ${y}H${x + w / 2}" class="sba sbb"/>`,
   shot: (x1, y1, x2, y2) => `<path d="M${x1} ${y1}L${x2} ${y2}" class="sba sbd"/>`,
+  /* Ungeheuer, Baumwesen, Pikenviereck (Tercio), Wald, Funke der Raserei */
+  mon: (x, y) => `<rect x="${x - 6}" y="${y - 4.5}" width="12" height="9" rx="3" class="sbu"/>`,
+  tree: (x, y) => `<circle cx="${x}" cy="${y}" r="4.2" class="sbu sbt"/>`,
+  sq: (x, y) => `<rect x="${x - 6}" y="${y - 5}" width="12" height="10" class="sbu"/>`,
+  wood: (x, y, rx = 13, ry = 7) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" class="sbw"/>`,
+  spark: (x, y) => `<path d="M${x} ${y - 3}L${x + 1} ${y - 0.8}L${x + 3} ${y}L${x + 1} ${y + 0.8}L${x} ${y + 3}L${x - 1} ${y + 0.8}L${x - 3} ${y}L${x - 1} ${y - 0.8}Z" class="sbk"/>`,
   /* Feind rückt heran (grauer Pfeil) */
   come: (x, y1, y2) => `<path d="M${x} ${y1}V${y2}" class="sbfa"/>` + `<path d="M${x - 2} ${y2 - 3}L${x} ${y2}L${x + 2} ${y2 - 3}" class="sbfa"/>`
 };
@@ -70,6 +76,50 @@ const SBILD = {
     [38, 62].map(x => SB.ft(x, 54) + SB.bar(x, 49)).join('') +
     SB.cav(12, 50) + SB.arc(12, 47, 4, 30, 12, 15)
 };
+/* Völkerstrategien (22-volk-strat.js) */
+Object.assign(SBILD, {
+  /* alle stürmen, wer vernichtet, rast (Funken) */
+  blutrausch: () =>
+    SB.ft(30, 44) + SB.arr(30, 41, 34, 16) + SB.spark(40, 30) +
+    SB.ft(50, 40) + SB.arr(50, 37, 50, 16) +
+    SB.ft(70, 46) + SB.arr(70, 43, 66, 16) + SB.spark(60, 26) +
+    SB.cav(14, 50) + SB.arr(14, 47, 18, 16) +
+    SB.cav(86, 50) + SB.arr(86, 47, 82, 16),
+  /* Fußvolk bindet vorn, Reiterei wartet und fällt dann in die Flanken */
+  sklavenschild: () =>
+    [32, 50, 68].map(x => SB.ft(x, 40) + SB.arr(x, 37, x, 17)).join('') +
+    SB.cav(14, 54) + SB.bar(14, 50, 9) + SB.arc(10, 51, -2, 20, 10, 8) +
+    SB.cav(86, 54) + SB.bar(86, 50, 9) + SB.arc(90, 51, 102, 20, 90, 8),
+  /* geschlossener Block, langsam, Schützen schießen im Gehen */
+  grollschwur: () =>
+    [36, 50, 64].map(x => SB.ft(x, 42) + SB.ft(x, 48) + SB.arr(x, 39, x, 31, ' sbs2')).join('') +
+    [22, 78].map(x => SB.sh(x, 45) + SB.shot(x, 42, x < 50 ? 30 : 70, 15) + SB.arr(x, 41, x, 35, ' sbs2')).join(''),
+  /* erste Welle sofort, zweite wartet und reitet nach */
+  lanzenwellen: () =>
+    [20, 50, 80].map(x => SB.cav(x, 38) + SB.arr(x, 35, x, 16)).join('') +
+    [35, 65].map(x => SB.cav(x, 50) + SB.bar(x, 46, 9) + SB.arr(x, 44, x, 26, ' sbs2')).join('') +
+    [35, 65].map(x => SB.ft(x, 58)).join(''),
+  /* Piken vorn langsam, Schützen dahinter schießen, Reiterei hält die Flügel */
+  pikeschuss: () =>
+    [34, 50, 66].map(x => SB.ft(x, 40) + SB.arr(x, 37, x, 29, ' sbs2')).join('') +
+    [38, 62].map(x => SB.sh(x, 48) + SB.shot(x, 45, x, 15)).join('') +
+    SB.cav(12, 42) + SB.bar(12, 38, 9) + SB.cav(88, 42) + SB.bar(88, 38, 9),
+  /* Pikenvierecke mit Schützen an den Ecken rücken als Festung vor */
+  tercio: () =>
+    [32, 68]
+      .map(x => SB.sq(x, 44) + SB.arr(x, 38, x, 28, ' sbs2') + [[-8, -6], [8, -6], [-8, 6], [8, 6]].map(([dx, dy]) => `<rect x="${x + dx - 2}" y="${44 + dy - 1.5}" width="4" height="3" class="sbu sbs"/>`).join('') + SB.shot(x - 8, 37, x - 10, 15) + SB.shot(x + 8, 37, x + 10, 15))
+      .join('') +
+    SB.cav(50, 54) + SB.bar(50, 50, 9),
+  /* Baumwesen gehen voran, Schützen bleiben im Wald */
+  waldvor: () =>
+    SB.wood(22, 52) + SB.wood(78, 52) +
+    [38, 50, 62].map(x => SB.tree(x, 42) + SB.arr(x, 37, x, 28, ' sbs2')).join('') +
+    [22, 78].map(x => SB.sh(x, 52) + SB.bar(x, 48, 12) + SB.shot(x, 49, x < 50 ? 30 : 70, 15)).join(''),
+  /* die Masse flutet voran, Ungeheuer warten und brechen nach */
+  sumpfflut: () =>
+    [18, 34, 50, 66, 82].map((x, i) => SB.ft(x, 38 + (i % 2) * 6) + SB.arr(x, 35 + (i % 2) * 6, x, 16)).join('') +
+    [26, 74].map(x => SB.mon(x, 57) + SB.bar(x, 51, 12) + SB.arr(x, 50, x, 46, ' sbs2')).join('')
+});
 /* SVG des Schaubilds oder '' */
 function stratBild(k) {
   const f = SBILD[k];

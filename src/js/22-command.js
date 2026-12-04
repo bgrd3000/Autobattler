@@ -151,6 +151,8 @@ function planKind(st, u, wing, strong, ownRng) {
   const r = roleOf(u),
     melee = r === 'line' || r === 'pike' || r === 'mon',
     kd = kindOf(u);
+  const vk = STRAT[st] && STRAT[st].kind && STRAT[st].kind(u, r, wing, strong);
+  if (vk) return vk;
   if (st === 'sturm') return r === 'cav' ? 'brk' : 'line';
   if (st === 'stellung' && r !== 'siege') return r === 'shoot' ? 'fire' : 'hold';
   if (isHunter(u)) return 'prey';
@@ -329,9 +331,12 @@ function plan(us, s, ev) {
     if (!cmd || u.ord !== 'auto') continue;
     const r = roleOf(u),
       melee = r === 'line' || r === 'pike' || r === 'mon';
-    let k, tg;
+    let k, tg, xt;
+    /* Völkerstrategien (22-volk-strat.js) verteilen selbst; was sie offen lassen (null), regelt der Rest */
+    const sp = STRAT[st] && STRAT[st].plan && STRAT[st].plan(u, { r, melee, own, foes, us, s, pick, near1, eLine, eCav, eRng });
+    if (sp) [k, tg, xt] = sp;
     /* Strategie zuerst; was sie offen lässt, regelt die Schlachtreihe */
-    if (st === 'sturm') [k, tg] = [r === 'cav' ? 'brk' : 'line', near1(u)];
+    else if (st === 'sturm') [k, tg] = [r === 'cav' ? 'brk' : 'line', near1(u)];
     else if (st === 'stellung' && r !== 'siege') [k, tg] = [r === 'shoot' ? 'fire' : 'hold', near1(u)];
     else if (isHunter(u)) [k, tg] = ['prey', bestPrey(u, foes, us)];
     else if (st === 'amboss' && melee) [k, tg] = ['hold', pick(u, eLine)];
@@ -387,7 +392,7 @@ function plan(us, s, ev) {
        merkt sich tkLast den alten Befehl. */
     const prev = u.task || u.tkLast,
       same = prev && prev.k === k;
-    u.task = { k, tid: tg.id, at: same ? prev.at : CTX.t + 0.3 + dist(cmd, u) / (60 * (cmd.lv || 1)), t0: same ? prev.t0 : CTX.t };
+    u.task = { k, tid: tg.id, at: same ? prev.at : CTX.t + 0.3 + dist(cmd, u) / (60 * (cmd.lv || 1)), t0: same ? prev.t0 : CTX.t, ...(xt || {}) };
     u.tkLast = null;
     u.ledF = 1; /* für planReport: bekam in dieser Schlacht einen Befehl (task selbst fällt weg, wenn das Ziel vernichtet ist) */
     n++;
@@ -648,6 +653,11 @@ function taskGoal(u, foesA) {
   }
   const eng = !close.length && u.engT > CTX.t ? foesA.find(o => o.id === u.engId) : null;
   u.lurk = false;
+  /* eigene Aufgaben der Völkerstrategien (STASK, 22-volk-strat.js); undefined = weiter wie gewohnt */
+  if (typeof STASK !== 'undefined' && STASK[T.k]) {
+    const x = STASK[T.k].goal(u, T, g, foesA, close, eng);
+    if (x !== undefined) return x;
+  }
   if (T.k === 'prey') {
     /* Beute alle 2 s neu wählen; frische Blöcke nicht anrennen, sondern lauern */
     const vis = foesA.filter(o => !U[o.t].king && CTX.V[u.side].has(o.id));
@@ -753,6 +763,8 @@ function preGoal(u) {
   const st = (CTX.form && CTX.form[u.side]) || 'linie',
     r = roleOf(u),
     melee = r === 'line' || r === 'pike' || r === 'mon';
+  const vp = STRAT[st] && STRAT[st].pre ? STRAT[st].pre(u, r) : undefined;
+  if (vp !== undefined) return vp;
   if (st === 'stellung') return STAY;
   if (st === 'amboss' && melee) return STAY;
   if (st === 'zermuerben' && (melee || r === 'shoot')) return STAY;

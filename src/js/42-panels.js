@@ -164,11 +164,13 @@ function stratModal() {
     on = onboard(),
     best = stratBest(on),
     L = Object.entries(STRAT)
+      /* Völkerstrategien nur für das eigene Volk (22-volk-strat.js) */
+      .filter(([k]) => stratOpen(k, S.fac))
       .map(([k, f]) => ({ k, f, fit: stratFit(k, on), top: best.indexOf(k) }))
       .sort((a, b) => (a.top < 0 ? 9 : a.top) - (b.top < 0 ? 9 : b.top) || b.fit.ok - a.fit.ok),
     cards = L.map(({ k, f, fit, top }) => {
       const ok = !!gl;
-      return `<button class="scard${S.form === k ? ' on' : ''}${top >= 0 ? ' top' : ''}" data-a="form" data-v="${k}"${ok ? '' : ' disabled'}><span class="sh">${ico(f.ic)}<b>${f.n}</b>${top >= 0 ? '<small class="rec">empfohlen</small>' : ''}${S.form === k ? '<small class="cur">gewählt</small>' : ''}</span>${typeof stratBild === 'function' ? stratBild(k) : ''}<span class="sw${fit.ok ? '' : ' no'}">${fit.ok ? '✓' : '⚠'} ${fit.why}</span><span class="sd">${f.d}</span><span class="sv">Vorbild: ${f.hist}</span></button>`;
+      return `<button class="scard${S.form === k ? ' on' : ''}${top >= 0 ? ' top' : ''}" data-a="form" data-v="${k}"${ok ? '' : ' disabled'}><span class="sh">${ico(f.ic)}<b>${f.n}</b>${f.fac ? `<small class="volk">${FAC[f.fac] ? FAC[f.fac].n : ''}</small>` : ''}${top >= 0 ? '<small class="rec">empfohlen</small>' : ''}${S.form === k ? '<small class="cur">gewählt</small>' : ''}</span>${typeof stratBild === 'function' ? stratBild(k) : ''}<span class="sw${fit.ok ? '' : ' no'}">${fit.ok ? '✓' : '⚠'} ${fit.why}</span><span class="sd">${f.d}</span><span class="sv">Vorbild: ${f.hist}</span></button>`;
     }).join('');
   return `<div class="smin"><div class="reph"><h2>Strategie des Generals</h2><button class="btn sm" data-a="stratM">✕</button></div><p class="note">${gl ? `${genName(S.fac)} (Stufe ${gl}) befiehlt das ganze Heer – je höher die Stufe, desto schneller greifen seine Befehle. Empfohlen ist, was zu deinen aufgestellten Regimentern passt. Die Wahl stellt nichts um – das Schaubild zeigt die Idee, die Karte den Plan für deine Aufstellung.` : genRes() ? genResTxt() : `Ohne ${genName(S.fac)} keine Strategie – anwerben beim Rüsten im Reiter „Truppen“.`}</p><div class="scards">${cards}</div></div>`;
 }

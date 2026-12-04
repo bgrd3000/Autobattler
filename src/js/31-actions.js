@@ -470,7 +470,7 @@ function formPos(us, side, m, k) {
    die Einheiten nicht um“) – die Aufstellung bleibt, wie der Spieler sie gemacht hat; das Schaubild im Fenster
    (42-strat-bild.js) und der Plan auf der Karte zeigen, was sie vorhat. */
 function setForm(k) {
-  if (!STRAT[k]) return;
+  if (!stratOpen(k, S.fac)) return;
   const gl = genOnField();
   if (!gl) {
     S.msg = `Strategien brauchen einen ${genName(S.fac)} (Fenster „Charaktere“ beim Bauen).`;

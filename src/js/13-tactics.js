@@ -138,11 +138,12 @@ const STRAT = {
    ok = wählbar, sc = wie gut sie passt (für die Empfehlung), why = Begründung bzw. was fehlt.
    Die Stufe des Generals schaltet nichts frei – sie macht ihn schneller (Befehle, Nachsteuern; 22-command.js). */
 function stratRoles(units) {
-  const R = { n: 0, melee: 0, foot: 0, cav: 0, rng: 0 };
+  const R = { n: 0, melee: 0, foot: 0, cav: 0, rng: 0, line: 0, pike: 0, shoot: 0, mon: 0, fac: stratFac(units) };
   for (const u of units) {
     if (U[u.t].king) continue;
     const r = roleOf(u);
     R.n++;
+    if (r === 'line' || r === 'pike' || r === 'shoot' || r === 'mon') R[r]++;
     if (r === 'cav') R.cav++;
     if (r === 'shoot' || r === 'siege' || r === 'skir') R.rng++;
     else R.melee++;
@@ -150,7 +151,23 @@ function stratRoles(units) {
   }
   return R;
 }
-const stratFit = (k, units) => (units.filter(u => !U[u.t].king).length ? STRAT[k].fit(stratRoles(units)) : { ok: k === 'linie', sc: 0, why: 'stell zuerst Regimenter auf' }),
+/* Volk eines Heeres: das häufigste Volk seiner Regimenter (für Völkerstrategien, STRAT[k].fac) */
+function stratFac(units) {
+  const c = {};
+  for (const u of units) if (!U[u.t].king && U[u.t].fac) c[U[u.t].fac] = (c[U[u.t].fac] || 0) + 1;
+  return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || '';
+}
+/* Völkerstrategie (STRAT[k].fac): nur für dieses Volk; die allgemeinen für alle */
+const stratOpen = (k, fac) => !!STRAT[k] && (!STRAT[k].fac || STRAT[k].fac === fac);
+/* Wirkung der Strategie einer Seite im Kampf (Feld fx der Strategie, z. B. 22-volk-strat.js): Zahl oder 0 */
+const stratFx = (side, k, ...a) => {
+  const f = CTX && CTX.form && STRAT[CTX.form[side]];
+  return f && f.fx && f.fx[k] ? f.fx[k](...a) || 0 : 0;
+};
+const stratFit = (k, units) => {
+  if (STRAT[k].fac && stratFac(units) !== STRAT[k].fac) return { ok: false, sc: 0, why: `nur für ${(FAC[STRAT[k].fac] || {}).n || STRAT[k].fac}`, off: 1 };
+  return units.filter(u => !U[u.t].king).length ? STRAT[k].fit(stratRoles(units)) : { ok: k === 'linie', sc: 0, why: 'stell zuerst Regimenter auf' };
+},
   /* die bis zu drei am besten passenden Strategien */
   stratBest = units =>
     Object.keys(STRAT)

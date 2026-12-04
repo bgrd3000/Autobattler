@@ -9746,4 +9746,20 @@ body[data-bt='units'] #opts .opt.bm::after {
   stroke: #8a857c;
   stroke-width: 1.2;
 }
+.sbild .sbt {
+  fill: #9ccf7a;
+}
+.sbild .sbw {
+  fill: #5b7a3a55;
+  stroke: #9ccf7a;
+  stroke-width: 0.8;
+  stroke-dasharray: 1.5 1.5;
+}
+.sbild .sbk {
+  fill: #ff8a5c;
+}
+.scard .sh small.volk {
+  color: var(--br);
+  border-color: var(--br);
+}
 /* Ende Schaubild der Strategie */
