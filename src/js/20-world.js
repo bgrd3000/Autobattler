@@ -2152,7 +2152,7 @@ function steer(u, tx, ty) {
 }
 /* Tempo-Faktor aus Gelände und Wasser; nach einem Durchbruch (BRK in 21-combat) BRK.spd schneller */
 function spF(u) {
-  return spFT(u) * (CTX && u.brkT > CTX.t ? 1 + BRK.spd : 1);
+  return spFT(u) * (CTX && u.brkT > CTX.t ? 1 + BRK.spd : 1) * (1 + stratFx(u.side, 'spd', u)); /* Völkerstrategie (22-volk-strat-2.js) */
 }
 function spFT(u) {
   if (u.cls === 'fly') return 1;

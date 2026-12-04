@@ -2267,6 +2267,7 @@ function simSetup(us, opt) {
     const c = us.find(o => o.side === s && UB(o).king);
     return c ? { x: c.x, y: c.y } : { x: GW / 2, y: s ? 12 : GH - 12 };
   });
+  [0, 1].forEach(s => stratFx(s, 'setup', us, s)); /* Völkerstrategie (22-volk-strat-2.js) */
 }
   /* Zustand für die Seitenleiste: f flieht, m Nahkampf, s schießt, w marschiert, h steht */
 function actOf(o) {

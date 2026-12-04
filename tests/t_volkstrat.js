@@ -3,7 +3,7 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
 const VS = Object.keys(STRAT).filter(k => STRAT[k].fac);
 {
   const facs = [...new Set(VS.map(k => STRAT[k].fac))];
-  chk(VS.length === 8 && facs.length === 7, 'acht Völkerstrategien für sieben Völker (' + VS.join(', ') + ')');
+  chk(VS.length === 15 && facs.length === 7 && facs.every(f => VS.filter(k => STRAT[k].fac === f).length >= 2), 'fünfzehn Völkerstrategien, je Volk mindestens zwei (' + VS.join(', ') + ')');
   chk(VS.every(k => SBILD[k] && STRAT[k].n && STRAT[k].d && !STRAT[k].hist && FAC[STRAT[k].fac]), 'jede mit Schaubild, Name, Text, gültigem Volk, ohne historisches Vorbild');
   chk(VS.every(k => stratOpen(k, STRAT[k].fac) && !stratOpen(k, STRAT[k].fac === 'zw' ? 'ba' : 'zw')), 'wählbar nur fürs eigene Volk');
   chk(Object.keys(STRAT).filter(k => !STRAT[k].fac).every(k => stratOpen(k, 'mb')), 'die allgemeinen für alle');
@@ -91,4 +91,26 @@ for (const k of VS) {
   click('autoP');
   const H = stratModal() + rulesHTML();
   chk(!/Vorbild|Cannae|Gaugamela|Crécy|Azincourt|Leuktra|Leuthen|Killiecrankie|Liegnitz|Carrhae|Arausio|Sempach|Arsuf|Nieuwpoort|Pavia|Dunsinane|Hemmingstedt/.test(H) && Object.values(STRAT).every(f => !f.hist), 'Strategie-Fenster und Regeln nennen keine echte Schlacht');
+}
+// zweite Reihe (22-volk-strat-2.js): Haken spd und setup, Warten mit Frist
+{
+  const a = { side: 0, t: Object.keys(U).find(t => !U[t].king && roleOf({ t }) === 'cav'), hp: 10, am0: 8, am: 8, ld: 6 };
+  CTX = simCtx(null, 'klar', {});
+  CTX.form = ['ueberfall', 'linie'];
+  CTX.t = 5;
+  chk(stratFx(0, 'spd', a) === VSTRAT2.ueberfall.spd && stratFx(1, 'spd', a) === 0, 'Blitzüberfall: schneller in den ersten Sekunden, nur die eigene Seite');
+  CTX.t = 30;
+  chk(stratFx(0, 'spd', a) === 0, 'Blitzüberfall: danach normales Tempo');
+  CTX.form = ['eisenwall', 'linie'];
+  stratFx(0, 'setup', [a], 0);
+  chk(a.am0 === 10 && a.am === 10, 'Eisenwall: 25 % mehr Munition (' + a.am0 + ')');
+  CTX.form = ['hammerschlag', 'linie'];
+  const m0 = CTX.mor[0];
+  stratFx(0, 'setup', [a], 0);
+  chk(CTX.mor[0] === m0 + VSTRAT2.hammer.mor, 'Hammerschlag: mehr Moral');
+  CTX.t = 3;
+  chk(!VREL.spaet(a, [a]), 'Wartende warten, solange vorn niemand kämpft');
+  CTX.t = VSTRAT2.wartT;
+  chk(VREL.spaet(a, [a]), 'Wartende brechen spätestens nach der Frist los');
+  CTX = null;
 }

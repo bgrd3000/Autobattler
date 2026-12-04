@@ -132,7 +132,7 @@ const STRAT = {
    ok = wählbar, sc = wie gut sie passt (für die Empfehlung), why = Begründung bzw. was fehlt.
    Die Stufe des Generals schaltet nichts frei – sie macht ihn schneller (Befehle, Nachsteuern; 22-command.js). */
 function stratRoles(units) {
-  const R = { n: 0, melee: 0, foot: 0, cav: 0, rng: 0, line: 0, pike: 0, shoot: 0, mon: 0, fac: stratFac(units) };
+  const R = { n: 0, melee: 0, foot: 0, cav: 0, rng: 0, line: 0, pike: 0, shoot: 0, mon: 0, fly: 0, horde: 0, elite: 0, light: 0, fac: stratFac(units) };
   for (const u of units) {
     if (U[u.t].king) continue;
     const r = roleOf(u);
@@ -142,6 +142,12 @@ function stratRoles(units) {
     if (r === 'shoot' || r === 'siege' || r === 'skir') R.rng++;
     else R.melee++;
     if (r === 'line' || r === 'pike' || r === 'mon') R.foot++;
+    /* feinere Rollen für die Völkerstrategien (22-volk-strat-2.js) */
+    const RL = typeof ROLE !== 'undefined' ? ROLE[u.t] : '';
+    if (U[u.t].cls === 'fly') R.fly++;
+    if (RL === 'horde') R.horde++;
+    else if (RL === 'schwer' || RL === 'linie' || RL === 'monster' || RL === 'reiter') R.elite++;
+    if (RL === 'leicht' || RL === 'plaenkler' || RL === 'flieger') R.light++;
   }
   return R;
 }

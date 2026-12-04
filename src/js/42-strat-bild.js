@@ -120,6 +120,41 @@ Object.assign(SBILD, {
     [18, 34, 50, 66, 82].map((x, i) => SB.ft(x, 38 + (i % 2) * 6) + SB.arr(x, 35 + (i % 2) * 6, x, 16)).join('') +
     [26, 74].map(x => SB.mon(x, 57) + SB.bar(x, 51, 12) + SB.arr(x, 50, x, 46, ' sbs2')).join('')
 });
+/* Völkerstrategien, zweite Reihe (22-volk-strat-2.js) */
+Object.assign(SBILD, {
+  /* Bestien und Reiter voraus, Fußvolk folgt langsam */
+  wildjagd: () =>
+    SB.mon(26, 36) + SB.arr(26, 31, 32, 16) + SB.cav(50, 32) + SB.arr(50, 29, 50, 16) + SB.mon(74, 36) + SB.arr(74, 31, 68, 16) +
+    [32, 50, 68].map(x => SB.ft(x, 52) + SB.arr(x, 49, x, 42, ' sbs2')).join(''),
+  /* schnelle Truppen auf Schützen und Gerät, Fußvolk greift an */
+  ueberfall: () =>
+    [38, 62].map(x => SB.ft(x, 44) + SB.arr(x, 41, x, 16)).join('') +
+    SB.cav(12, 46) + SB.arc(12, 43, 2, 14, 16, 6) + SB.cav(88, 46) + SB.arc(88, 43, 98, 14, 84, 6),
+  /* Fußvolk als Mauer, Schützen dahinter, Reiterei wartet in der Mitte */
+  eisenwall: () =>
+    SB.come(32, 14, 26) + SB.come(68, 14, 26) +
+    [32, 50, 68].map(x => SB.ft(x, 36) + SB.bar(x, 31)).join('') +
+    [23, 41, 59, 77].map(x => SB.sh(x, 46) + SB.shot(x, 43, x < 50 ? x + 6 : x - 6, 15)).join('') +
+    SB.cav(50, 57) + SB.bar(50, 53, 9) + SB.arr(50, 51, 44, 41, ' sbs2'),
+  /* Fußvolk greift an, die Reiter warten und reiten dann hinein */
+  hammerschlag: () =>
+    [32, 50, 68].map(x => SB.ft(x, 36) + SB.arr(x, 33, x, 16)).join('') +
+    [41, 59].map(x => SB.cav(x, 54) + SB.bar(x, 50, 9) + SB.arr(x, 48, x, 41, ' sbs2')).join(''),
+  /* Piken halten, Schützen schießen und weichen zurück, Reiterei jagt Schützen */
+  pfeilschleier: () =>
+    SB.come(41, 14, 24) + SB.come(59, 14, 24) +
+    [32, 50, 68].map(x => SB.ft(x, 34) + SB.bar(x, 29)).join('') +
+    [32, 50, 68].map(x => SB.sh(x, 48) + SB.shot(x, 45, x, 15) + SB.arr(x + 4, 51, x + 4, 58, ' sbs2')).join('') +
+    SB.cav(90, 52) + SB.arc(90, 49, 98, 28, 88, 13),
+  /* breite Front wächst langsam vor, Ungetüm bricht durch, Flieger hinter die Linie */
+  wuchern: () =>
+    [20, 35, 65, 80].map(x => SB.ft(x, 46) + SB.arr(x, 43, x, 35, ' sbs2')).join('') +
+    SB.tree(50, 32) + SB.arr(50, 27, 50, 15) + SB.cav(88, 58) + SB.arc(88, 55, 104, 24, 70, 3),
+  /* Horden stürmen sofort, die Kerntruppen warten dahinter */
+  hordevoran: () =>
+    [20, 35, 50, 65, 80].map(x => SB.ft(x, 34) + SB.arr(x, 31, x, 16)).join('') +
+    [38, 62].map(x => SB.mon(x, 54) + SB.bar(x, 48, 12)).join('')
+});
 /* SVG des Schaubilds oder '' */
 function stratBild(k) {
   const f = SBILD[k];
