@@ -115,7 +115,7 @@ function alUnit(u, selSl, selCh, selIt, freeN) {
     addCh = !ch && lead && (selCh || freeN) ? `<button class="almc add${selCh ? ' ctgt' : ''}" data-a="alCh" data-v="${u.uid}" title="Charakter zuweisen" aria-label="Charakter zuweisen"><span class="alplus">＋♛</span><span class="alt">${selCh ? 'zuweisen' : 'Charakter'}</span></button>` : '',
     mini = `<div class="almr">${ch ? `<button class="almc" data-a="alMore" data-v="${u.uid}" title="${esc(CHR[ch.c].n)}"><span class="ti">${chSVG(ch.c)}</span>${CHR[ch.c].free ? `<b>${CHR[ch.c].n}</b>` : ''}</button>${CHR[ch.c].free ? '' : SLC.map(sl => alMini(ch, sl, selSl)).join('')}<i class="alsep"></i>` : addCh}${slotsOf(u).map(sl => alMini(u, sl, selSl)).join('')}</div>`,
     full = `<div class="alx">${alRules(u)}${ch ? `<div class="alch on">${alChHead(ch)}<button class="gx" data-a="alDet" data-v="${ch.id}" aria-label="zurück in den Stab" title="zurück in den Stab">✕</button></div>${CHR[ch.c].free ? '' : `<div class="gslots alcs">${SLC.map(sl => alSlot(ch, sl, selSl)).join('')}</div>`}` : addCh}<div class="gslots">${slotsOf(u).map(sl => alSlot(u, sl, selSl)).join('')}</div>${alDisBtn(u)}</div>`;
-  return `<div class="alr${u.pos ? ' onf' : ''}${open ? ' open' : ''} ro-${typeof roleOf === 'function' ? roleOf(u) || 'x' : 'x'} st${u.s || 1}">${head}${alVals(u)}${alPrev(u, selCh, selIt, selSl)}${open ? full : mini + more}</div>`;
+  return `<div data-u="${u.uid}" class="alr${u.pos ? ' onf' : ''}${open ? ' open' : ''} ro-${typeof roleOf === 'function' ? roleOf(u) || 'x' : 'x'} st${u.s || 1}">${head}${alVals(u)}${alPrev(u, selCh, selIt, selSl)}${open ? full : mini + more}</div>`;
 }
 function campPanel() {
   const its = S.stash.map((st, i) => [st, i]).filter(([st]) => st.type === 'rel' && RELI[st.r]),
