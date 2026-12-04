@@ -1,6 +1,23 @@
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.20.0';
+const VERSION = '0.20.1';
 const CHANGES = [
+  {
+    v: '0.20.1',
+    t: [
+      'Strategie wählen stellt das Heer nicht mehr um; jede Strategie zeigt ein kleines Schaubild. Mit General auf dem Feld sind alle Strategien wählbar, die Befehlsleiste steht unter der Karte',
+      'Elf Völkerstrategien, nur fürs eigene Volk wählbar: Wilde Jagd, Blitzüberfall, Eisenwall, Lanzenwelle, Feuer und Pike, Unaufhaltsames Wuchern, Rattenflut – dazu als zweite Blutrausch (Barbaren), Sklavenschild (Dunkelelfen), Grollschwur (Zwerge) und Tercio (Hochelfen). Die KI nutzt sie, wenn sie passen. Strategien nennen keine echten Schlachten mehr',
+      'Nach der Schlacht zeigt der Bericht oben den Kasten „Gewonnen“ mit Beute, Steinen, Gegenständen und neuen Charakteren. Sprechblasen erscheinen direkt an der Einheit und stehen kürzer',
+      'Schmiede: Gegenstände heißen nach Form und Güte des Werkstoffs (keine „Feldsteinharnische“ mehr) und haben je Güte ein eigenes Bild. Verbinden geht nur noch mit Werkstoff und mindestens einem Element-Stein; Ausrüstung aus reinen Werkstoff-Rezepten entfällt',
+      'Funde im Feldzug sind jetzt geschmiedete Gegenstände nach ihrer Güte und haben alle ein Bild. Die Artefakte der Helden, Gefährten und Orte sind doppelt so stark, jedes Helden-Artefakt gibt dem Regiment eine eigene Fähigkeit',
+      'Lager: feste 20 LP und fester Angriff, Heiler heilen es nicht mehr, Lager-Ausbauten sind entfernt',
+      'Sturmangriff schwächer: Die Zuschläge von Reiterei, Ansturm und Keil addieren sich (höchstens +120 %) statt sich zu vervielfachen; ein Durchbruch löst keine Kette mehr aus',
+      'Schützen ohne Munition gehen in den Nahkampf; Geschütze und reine Fernkämpfer bleiben stehen',
+      'Moorbrut: drei neue Endstufen (Fieberboten, Speikröte, Netzreiter), die Moorhydra als Koloss mit fünf nachwachsenden Köpfen, der Krötenthron ruft Rattenfluten',
+      'Welkender Hain: fünf Baumwesen (Knorrlinge, Wandelnde Eiche, Eichenwacht, Hainhüter, Der Uralte); beim Aufstellen pflanzt du Haine selbst, stehendes Totholz wird nach der Schlacht zu Moder für weitere Haine. Die neuen Einheiten beider Völker haben eigene Figuren',
+      'Balance: Welkender Hain und Moorbrut schwächer, Zwerge, Orks, Dunkelelfen und Barbaren halten länger – im KI-gegen-KI-Test liegen die Völker jetzt zwischen 43 und 61 % statt 32 und 87 %',
+      'Aufgeräumt: Knopf „Gegner im Nebel“ und die Anwerbe-Liste im Armeelager sind weg; Charaktere wirbst du unter „Jetzt möglich“ an'
+    ]
+  },
   {
     v: '0.20.0',
     t: [
