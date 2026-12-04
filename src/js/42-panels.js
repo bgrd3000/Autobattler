@@ -47,7 +47,7 @@ function abilList(B) {
   if (B.ward) r.push(`Schutzaura: +${B.ward} Rüstung für Verbündete im Umkreis von 12`);
   if (B.br)
     r.push(
-      `Durchbruch: vernichtet es im Nahkampf ein Regiment, ist es ${BRK.t} s lang ${BRK.spd * 100} % schneller und seine nächsten ${BRK.n} Nahkampfangriffe treffen ×${String(BRK.atk).replace('.', ',')}`
+      `Durchbruch: vernichtet es im Nahkampf ein Regiment, ist es ${BRK.t} s lang ${BRK.spd * 100} % schneller und seine nächsten ${BRK.n} Nahkampfangriffe treffen ×${String(BRK.atk).replace('.', ',')} (nicht beim Sturmangriff); ein neuer Durchbruch erst, wenn dieser abgelaufen ist`
     );
   if (B.th) r.push(`Dornen: wer es im Nahkampf trifft, erleidet ${B.th} Schaden`);
   if (B.rg) r.push(`Regeneration: heilt sich um ${B.rg} LP je Stern`);
@@ -81,7 +81,7 @@ function abilList(B) {
   if (B.shade && !B.cre) r.push('Schattenleib: Gegner sehen es erst auf 15 Schritt');
   if (B.snipe) r.push('Scharfschützen: zielen zuerst auf Charaktere und Einzelkämpfer');
   if (B.cls === 'cav')
-    r.push('Reiterei: Sturmangriff ab 16 Schritt Anlauf, voll ab 32 (×1,5), im Wald −30 % Angriff und kein Sturmangriff');
+    r.push(`Reiterei: Sturmangriff ab 16 Schritt Anlauf, voll ab 32 (+${CHGB.cav * 100} %), im Wald −30 % Angriff und kein Sturmangriff`);
   /* Fähigkeiten der neuen Völker (19-volk-*.js) */
   if (typeof VABIL !== 'undefined') for (const k in VABIL) if (B[k]) r.push(VABIL[k][0] + ': ' + VABIL[k][1]);
   if (B.needEl && RES[B.needEl]) r.push(`Seltener Stein: braucht beim Kombinieren einen ${RES[B.needEl].n}-Stein aus dem Lager`);
