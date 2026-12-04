@@ -1686,7 +1686,7 @@ U.KNG = {
   tier: 3,
   val: 0,
   vis: 2,
-  d: 'Fällt das Lager, verliert die Armee 30 Moral; die Schlacht läuft weiter. Unbeweglich, versorgt Verbündete im Umkreis von 20 Schritt (heilt alle 2 Sekunden). Wird nicht geheilt; der Angriff wächst mit jeder zweiten Runde.'
+  d: 'Fällt das Lager, verliert die Armee 30 Moral; die Schlacht läuft weiter. Unbeweglich, versorgt Verbündete im Umkreis von 20 Schritt (heilt alle 2 Sekunden). Wird nicht geheilt und wächst nicht mit dem Feldzug.'
 };
 const comboOf = (a, b) => {
   const A = U[a.t],

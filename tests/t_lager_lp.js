@@ -7,7 +7,7 @@
   globalThis.localStorage = { getItem: k => (k in LS ? LS[k] : null), setItem: (k, v) => { LS[k] = String(v); }, removeItem: k => delete LS[k] };
   const K = kr => Object.assign(mk('KNG'), { kr });
   chk(stats(K(1)).hp === 20 && stats(K(5)).hp === 20 && stats(K(12)).hp === 20, 'Lager hat in jeder Runde 20 LP');
-  chk(stats(K(1)).atk === 2 && stats(K(4)).atk === 4, 'Angriff wächst weiter jede zweite Runde');
+  chk(stats(K(1)).atk === 2 && stats(K(4)).atk === 2 && stats(K(12)).atk === 2, 'Angriff bleibt 2');
   chk(typeof INSI === 'undefined', 'Lager-Ausbauten (INSI) sind entfernt');
   chk(!/Ausbauten/.test(U.KNG.d) && /nicht geheilt/.test(U.KNG.d), 'Beschreibung des Lagers ohne Ausbauten');
   /* Schlachten aller Völker: kein Heil-Ereignis trifft ein Lager, die Lager-LP steigen nie */

@@ -164,12 +164,11 @@ function stats(u) {
   const B = U[u.t],
     m = MULT[u.s];
   if (B.king) {
-    /* Lager (Florens, 4.12.): feste 20 LP ohne Zuwachs je Runde; die Lager-Ausbauten aus dem Draft gibt es nicht mehr.
-       Der Angriff wächst weiter mit der Runde (kr). u.b.hp = alte Dauerboni aus dem früheren Füttern */
-    const kr = u.kr || 1;
+    /* Lager (Florens, 4.12.): feste Werte ohne Zuwachs je Runde (20 LP, Angriff 2); die Lager-Ausbauten aus dem Draft
+       gibt es nicht mehr. u.kr (Runde) bleibt am Lager, wirkt aber nicht mehr. u.b.hp = alte Dauerboni aus dem früheren Füttern */
     return {
       hp: 20 + u.b.hp,
-      atk: 2 + Math.floor(kr / 2),
+      atk: 2,
       arm: 2,
       ini: 1,
       heal: 2
