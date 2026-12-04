@@ -8559,7 +8559,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   font-size: 14px;
   line-height: 1.3;
   box-shadow: 0 6px 18px #000a;
-  animation: foeQ 6s ease-out forwards;
+  animation: foeQ 4s ease-out forwards;
 }
 #foeQ .foeqp {
   flex: 0 0 38px;
@@ -8659,7 +8659,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   font-size: 13px;
   line-height: 1.3;
   box-shadow: 0 4px 14px #0009;
-  animation: rufQ 3.2s ease-out forwards;
+  animation: rufQ 2.2s ease-out forwards;
 }
 #rufQ.me {
   border: 1px solid #c9a55a;
@@ -9716,6 +9716,21 @@ body[data-bt='units'] #opts .opt.bm::after {
   .tinh .bmcnt .bmn {
     flex: 1;
   }
+}
+
+/* Befehlsleiste beim Aufstellen steht unten über den Aktionsknöpfen (Florens, 3.12., 22:41) – dort wieder in voller Größe */
+.cmdb.low {
+  margin: 8px 0;
+}
+:root body[data-st='deploy'] .cmdb.low {
+  order: 3; /* wie #acts: nach Karte und Heerliste, im Dokument direkt davor */
+  margin: 8px 0;
+}
+:root body[data-st='deploy'] .cmdb.low > .btn.cmd {
+  flex: 1 1 150px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 15px;
 }
 
 </style>
@@ -12297,7 +12312,6 @@ body.startOn #burgBg {
           <p class="rleg" id="rleg"></p>
           <div id="booster" class="gems sm"></div>
         </div>
-        <div id="cmdb" class="cmdb"></div>
         <div class="bgrid">
           <div id="bs0" class="bside"></div>
           <div class="bwrap">
@@ -12323,6 +12337,7 @@ body.startOn #burgBg {
         <div class="panel" id="offP"></div>
         <div id="selinfo" class="selinfo"></div>
 
+        <div id="cmdb" class="cmdb low"></div>
         <div id="acts" class="acts"></div>
         <div id="invbar" class="invbar" hidden></div>
         <div id="navb" class="navb"></div>
@@ -22996,16 +23011,21 @@ function useIt(o, fn) {
    dazu Raserei, Hetzjagd, Speere gegen Reiterei, der Held im Regiment und der Wuttrank */
 /* Durchbruch: Vernichtet ein Regiment mit Durchbruch im Nahkampf ein feindliches Regiment, ist es BRK.t Sekunden
    lang schneller (BRK.spd, siehe spF) und seine nächsten BRK.n Nahkampfangriffe treffen ×BRK.atk.
-   Jede weitere Vernichtung frischt beides auf. */
+   Neu ausgelöst wird er erst, wenn der letzte abgelaufen ist – keine Kette mehr (Florens, 3.12., 22:40: „Meine
+   Sturmschwadron reitet regelmäßig 4–5 Einheiten in Sekunden nieder. Durchbruch verändern“). Der Zuschlag wirkt
+   nicht auf einen Sturmangriff (siehe brkMult): Anlauf und Durchbruch stapeln sich nicht. */
 const BRK = { t: 6, spd: 0.3, n: 3, atk: 1.5 };
 function breakThrough(u, ev) {
+  if (u.brkT > CTX.t) return;
   u.brkT = CTX.t + BRK.t;
   u.brkN = BRK.n;
   ev.push({ k: 'brk', a: [u.x, u.y], b: [u.x, u.y], id: u.id, tid: u.id, side: u.side, n: u.t });
 }
-/* Zuschlag eines Nahkampfangriffs nach einem Durchbruch; verbraucht einen der BRK.n Angriffe */
-function brkMult(u, ranged) {
+/* Zuschlag eines Nahkampfangriffs nach einem Durchbruch; verbraucht einen der BRK.n Angriffe.
+   Ein Sturmangriff (Anlauf reicht, B gegeben) bekommt ihn nicht und verbraucht keinen. */
+function brkMult(u, ranged, B) {
   if (ranged || !(u.brkN > 0)) return 1;
+  if (B && (B.charge || B.cls === 'cav') && chgK(u, B) > 0) return 1;
   u.brkN--;
   return BRK.atk;
 }
@@ -23060,6 +23080,16 @@ function hitAttack(u, t, us, B, T, ranged, mult) {
    Die Wucht wächst mit dem Anlauf (Florens, 2.12., 20:55): ab chgRun steigend, voll beim full-fachen Weg
    (Reiterei 16 → 32 Schritt). chgK = 0 … 1 = Anteil des vollen Sturmangriffs; die Staubwolke erst ab show. */
 const CHGRUN = { cav: 16, other: 8, full: 2, show: 0.5 };
+/* Zuschläge des Sturmangriffs (bei voller Wucht) addieren sich statt sich zu vervielfachen, mit Deckel
+   (Florens, 3.12., 22:40: „die sich addierenden Boni von Keil und Ansturm abschwächen“): Reiterei +50 %,
+   mit Ansturm +100 %, Keil +25 %, Wucht je Punkt Dichte-Unterschied ±10 % (höchstens +40 %), zusammen höchstens +120 %.
+   Vorher ×(1,5 + 0,4 Keil) × bis 1,6 Dichte – schwere Reiterei im Keil ×2,8, mit Ansturm bis ×3,8. */
+const CHGB = { cav: 0.5, charge: 1, wedge: 0.25, den: 0.1, denMin: -0.5, denMax: 0.4, max: 1.2 };
+/* Zuschlag des Sturmangriffs bei voller Wucht (0 … CHGB.max), vor Anlauf und Karree */
+function chgAdd(u, B, tDen) {
+  const d = Math.max(CHGB.denMin, Math.min(CHGB.denMax, CHGB.den * ((u.den || 2) - tDen)));
+  return Math.min(CHGB.max, (B.charge ? CHGB.charge : CHGB.cav) + (u.fm === 'wedge' ? CHGB.wedge : 0) + d);
+}
 const chgRun = B => (B.cls === 'cav' ? CHGRUN.cav : CHGRUN.other);
 function chgK(u, B) {
   const r0 = chgRun(B),
@@ -23070,7 +23100,7 @@ function chgK(u, B) {
    Hinterhalt. Gibt { a, chg } zurück (chg = es war ein Sturmangriff) */
 function hitMods(u, t, us, B, T, ranged, ev, a) {
   /* Sturmangriff nach Anlauf: ab chgRun (Reiterei 16, sonst 8 Schritt) steigend, voll beim doppelten Weg. Reiterei immer
-     (voll ×1,5, mit Ansturm ×2), sonst nur mit Ansturm. Wucht (Dichte des Angreifers) gegen Dichte des Ziels, Mutprobe
+     (Zuschläge siehe CHGB/chgAdd), sonst nur mit Ansturm. Wucht (Dichte des Angreifers) gegen Dichte des Ziels, Mutprobe
      erst ab halbem Anlauf-Bonus; im Wald kein Sturmangriff, Lanzenwall hebt ihn auf (Schaden am Angreifer nach Wucht). */
   let chg = 0;
   /* Gelände gegen Sturmangriff: Wald, Geröll (Reiterei), Dorf (gegen Reiterei), Hecke vor dem Ziel */
@@ -23087,12 +23117,11 @@ function hitMods(u, t, us, B, T, ranged, ev, a) {
       if (ev) ev.pikes = 1;
     }
     if (!pikeFront) {
-      let base = (B.charge ? 2 : 1.5) + (u.fm === 'wedge' ? 0.4 : 0);
+      let add = chgAdd(u, B, tDen);
       /* ins Karree verpufft der Sturmangriff zur Hälfte */
-      if (t.fm === 'square') base = 1 + (base - 1) / 2;
-      const f = Math.max(0.5, Math.min(1.6, 1 + 0.15 * ((u.den || 2) - tDen)));
+      if (t.fm === 'square') add /= 2;
       /* Wucht nach Anlauf: kurzer Anlauf wenig, ab dem doppelten Weg voll */
-      a = Math.round(a * (1 + (base - 1) * ck) * (1 + (f - 1) * ck));
+      a = Math.round(a * (1 + add * ck));
       chg = 1;
       if (ev) ev.charge = 1;
       if ((u.den || 2) > tDen && !t.flee && ck >= CHGRUN.show) t.mtq = t.mtq || 'charge';
@@ -23288,7 +23317,7 @@ function hit(u, t, us, pierce, ev, ranged, mult) {
     crush = us
       .filter(o => o.hp > 0 && o.side !== t.side && UB(o).crush && gapAB(o, t) <= 12)
       .reduce((s, o) => Math.max(s, UB(o).crush), 0);
-  let a = hitAttack(u, t, us, B, T, ranged, (mult || 1) * brkMult(u, ranged));
+  let a = hitAttack(u, t, us, B, T, ranged, (mult || 1) * brkMult(u, ranged, B));
   /* Tränke beim ersten Nahkampf: Wut (Angreifer), Steinhaut (Ziel) */
   if (!ranged && CTX) {
     if (u.use && !u.useU && u.use.use === 'rage') useIt(u, () => ((u.rageT = CTX.t + 8), (u.rageV = u.use.v)));
@@ -26078,6 +26107,61 @@ function rtTempo(u) {
 }
 const rtName = u => (rtStyle(u) && u.rtP ? (u.rtP === 'vor' && u.rtFl ? RTN[rtStyle(u) === 'leicht' ? 'flL' : 'fl'] : RTN[u.rtP]) : '');
 
+/* Autobattler · Ohne Munition in den Nahkampf (Florens, 3.12.2026, 22:49: „Wenn Fernkampf-Einheiten ihre Munition
+   verbraucht haben, gehen sie in den Nahkampf“; claude/munition-nahkampf.md).
+   Vorher: roleOf machte ausgeschossene Schützen schon zur Linie, kindOf aber nicht – danach richten sich die Aufgaben
+   des Generals (taskGoal: Schützen „line“/„fire“/„back“, Plänkler „screen“). Gemessen (tools/bewegung.js, 300 Schlachten):
+   ausgeschossene Schützen standen oder gingen in 29 % der Takte zu einem Punkt statt zum Feind.
+   Jetzt: ausgeschossen (Munition aufgebraucht, kann Nahkampf) zählt als Nahkämpfer – Fußvolk als Linie (mit Stoß
+   als Stoßtrupp), Reiter als Reiterei. Geschütze (Rolle Artillerie) und Einheiten ohne Nahkampf (nomelee) bleiben,
+   was sie sind. Im Moment des letzten Schusses verfällt die alte Schützen-Aufgabe (Abschirmen, Feuern, Zurückweichen …),
+   der General gibt eine neue nach der neuen Art. Schalter MUNX.on = 0 → wie vorher.
+   Hüllen um kindOf, roleOf (22-command.js) und actGoal (21-combat.js). */
+const MUNX = { on: 1 };
+const ausgeschossen = u =>
+  !!MUNX.on && !!u && !!u.am0 && u.am <= 0 && isRanged(u.t) && !U[u.t].nomelee && ROLE[u.t] !== 'artillerie';
+function munKind(u) {
+  const B = U[u.t];
+  if (B.cls === 'cav' || B.cls === 'fly') return B.cls === 'fly' ? 'flieger' : 'cav';
+  return B.br ? 'stoss' : 'line';
+}
+/* Ziel eines ausgeschossenen Regiments: will es stehen bleiben oder zu einem Punkt (Linie halten, warten, Stellung),
+   geht es stattdessen auf den nächsten gesehenen Feind los; das Ziel wird gehalten, bis ein anderer deutlich näher ist.
+   Nicht bei „Halten“, Leibwache, Moral unter 25 oder ohne gesehenen Feind. */
+function munGoal(A, g) {
+  const u = A.u,
+    F = (A.foes || []).filter(o => o.hp > 0 && !UB(o).king);
+  if (g && g.id != null && g.side !== u.side && !g.stay) return g;
+  if (u.ord !== 'auto' || u.flee || !F.length || CTX.mor[u.side] < 25) return g;
+  let n = F[0];
+  for (const o of F) if (dist(u, o) < dist(u, n)) n = o;
+  const prev = u.muId != null && F.find(o => o.id === u.muId),
+    z = prev && dist(u, prev) <= dist(u, n) * 1.35 + 4 ? prev : n;
+  u.muId = z.id;
+  return z;
+}
+{
+  const kind0 = kindOf,
+    role0 = roleOf;
+  kindOf = function (u) {
+    return ausgeschossen(u) && !isHunter(u) ? munKind(u) : kind0(u);
+  };
+  roleOf = function (o) {
+    return ausgeschossen(o) && U[o.t].cls === 'cav' ? 'cav' : role0(o);
+  };
+  const goal0 = actGoal;
+  actGoal = function (A) {
+    const u = A.u;
+    if (!u.munX && ausgeschossen(u)) {
+      u.munX = 1;
+      u.task = null;
+      u.tkLast = null;
+    }
+    const g = goal0(A);
+    return ausgeschossen(u) ? munGoal(A, g) : g;
+  };
+}
+
 /* Autobattler · Schlachtlinien und Befehlskette (0.17)
    1. Bahnen halten (LANE): Fußvolk der Linie marschiert geradeaus in seiner Spur aus der Aufstellung und schwenkt
       erst kurz vor dem Feind auf sein Ziel ein. Nah am Feind greift es den Gegner auf seiner Höhe an (Block auf Block).
@@ -27394,16 +27478,13 @@ function setForm(k) {
     S.msg = `Strategien brauchen einen ${genName(S.fac)} (Fenster „Charaktere“ beim Bauen).`;
     return;
   }
+  /* Mit dem General auf dem Feld ist jede Strategie wählbar (Florens, 3.12.); ob sie zum Heer passt, sagt nur noch der Hinweis */
   const fit = stratFit(k, all);
-  if (!fit.ok) {
-    S.msg = `${STRAT[k].n} passt nicht zu deinem Heer: ${fit.why}.`;
-    return;
-  }
   all.forEach(u => (u.pos = u.pos || { x: 0, y: 0 }));
   formPos([K, ...all], 0, S.map, STRAT[k].place);
   S.units.forEach(u => (u.ord = 'auto'));
   S.form = k;
-  S.msg = `Strategie: ${STRAT[k].n} – ${STRAT[k].d}`;
+  S.msg = `Strategie: ${STRAT[k].n} – ${STRAT[k].d}${fit.ok ? '' : ` Hinweis: ${fit.why}.`}`;
 }
 function clear() {
   S.selC = null;
@@ -44098,7 +44179,7 @@ function abilList(B) {
   if (B.ward) r.push(`Schutzaura: +${B.ward} Rüstung für Verbündete im Umkreis von 12`);
   if (B.br)
     r.push(
-      `Durchbruch: vernichtet es im Nahkampf ein Regiment, ist es ${BRK.t} s lang ${BRK.spd * 100} % schneller und seine nächsten ${BRK.n} Nahkampfangriffe treffen ×${String(BRK.atk).replace('.', ',')}`
+      `Durchbruch: vernichtet es im Nahkampf ein Regiment, ist es ${BRK.t} s lang ${BRK.spd * 100} % schneller und seine nächsten ${BRK.n} Nahkampfangriffe treffen ×${String(BRK.atk).replace('.', ',')} (nicht beim Sturmangriff); ein neuer Durchbruch erst, wenn dieser abgelaufen ist`
     );
   if (B.th) r.push(`Dornen: wer es im Nahkampf trifft, erleidet ${B.th} Schaden`);
   if (B.rg) r.push(`Regeneration: heilt sich um ${B.rg} LP je Stern`);
@@ -44132,7 +44213,7 @@ function abilList(B) {
   if (B.shade && !B.cre) r.push('Schattenleib: Gegner sehen es erst auf 15 Schritt');
   if (B.snipe) r.push('Scharfschützen: zielen zuerst auf Charaktere und Einzelkämpfer');
   if (B.cls === 'cav')
-    r.push('Reiterei: Sturmangriff ab 16 Schritt Anlauf, voll ab 32 (×1,5), im Wald −30 % Angriff und kein Sturmangriff');
+    r.push(`Reiterei: Sturmangriff ab 16 Schritt Anlauf, voll ab 32 (+${CHGB.cav * 100} %), im Wald −30 % Angriff und kein Sturmangriff`);
   /* Fähigkeiten der neuen Völker (19-volk-*.js) */
   if (typeof VABIL !== 'undefined') for (const k in VABIL) if (B[k]) r.push(VABIL[k][0] + ': ' + VABIL[k][1]);
   if (B.needEl && RES[B.needEl]) r.push(`Seltener Stein: braucht beim Kombinieren einen ${RES[B.needEl].n}-Stein aus dem Lager`);
@@ -44154,7 +44235,8 @@ function cfgHTML() {
   const c = S.cfg || CFG0;
   return `<div class="cfg cfgs"><span><b>${esc(S.army)}</b> <span class="note">${c.n} Heere · ${c.lives || 3} Leben · Gegner: ${seatSum(c)}</span></span><button class="btn sm" data-a="suOpen">⚙ Spieloptionen</button></div>`;
 }
-/* Befehlsleiste über der Karte beim Aufstellen: alles, was vor dem Kampf noch zu tun ist, ohne Scrollen.
+/* Befehlsleiste beim Aufstellen, unter Karte und Heerliste direkt über den Aktionsknöpfen (Florens, 3.12.: über der
+   Karte soll nichts mehr stehen): Strategie bzw. General aufstellen, Charaktere ohne Regiment.
    Knöpfe mit Klasse „todo“ leuchten, solange dort etwas offen ist. */
 function cmdBar() {
   const gl = genOnField(),
@@ -44207,7 +44289,8 @@ function rsvStrip(res, room) {
     )
     .join('')}</div></div>`;
 }
-/* Strategie-Fenster: empfohlene Pläne zuerst (mit Begründung aus dem Heer), unpassende ausgegraut mit dem, was fehlt */
+/* Strategie-Fenster: empfohlene Pläne zuerst (mit Begründung aus dem Heer). Steht der General auf dem Feld, ist jede
+   Strategie wählbar; was weniger passt, trägt nur einen Hinweis (Florens, 3.12.) */
 function stratModal() {
   const gl = genOnField(),
     on = onboard(),
@@ -44216,8 +44299,8 @@ function stratModal() {
       .map(([k, f]) => ({ k, f, fit: stratFit(k, on), top: best.indexOf(k) }))
       .sort((a, b) => (a.top < 0 ? 9 : a.top) - (b.top < 0 ? 9 : b.top) || b.fit.ok - a.fit.ok),
     cards = L.map(({ k, f, fit, top }) => {
-      const ok = gl && fit.ok;
-      return `<button class="scard${S.form === k ? ' on' : ''}${top >= 0 ? ' top' : ''}" data-a="form" data-v="${k}"${ok ? '' : ' disabled'}><span class="sh">${ico(f.ic)}<b>${f.n}</b>${top >= 0 ? '<small class="rec">empfohlen</small>' : ''}${S.form === k ? '<small class="cur">gewählt</small>' : ''}</span><span class="sw${fit.ok ? '' : ' no'}">${fit.ok ? '✓' : '✗'} ${fit.why}</span><span class="sd">${f.d}</span><span class="sv">Vorbild: ${f.hist}</span></button>`;
+      const ok = !!gl;
+      return `<button class="scard${S.form === k ? ' on' : ''}${top >= 0 ? ' top' : ''}" data-a="form" data-v="${k}"${ok ? '' : ' disabled'}><span class="sh">${ico(f.ic)}<b>${f.n}</b>${top >= 0 ? '<small class="rec">empfohlen</small>' : ''}${S.form === k ? '<small class="cur">gewählt</small>' : ''}</span><span class="sw${fit.ok ? '' : ' no'}">${fit.ok ? '✓' : '⚠'} ${fit.why}</span><span class="sd">${f.d}</span><span class="sv">Vorbild: ${f.hist}</span></button>`;
     }).join('');
   return `<div class="smin"><div class="reph"><h2>Strategie des Generals</h2><button class="btn sm" data-a="stratM">✕</button></div><p class="note">${gl ? `${genName(S.fac)} (Stufe ${gl}) befiehlt das ganze Heer – je höher die Stufe, desto schneller greifen seine Befehle. Empfohlen ist, was zu deinen aufgestellten Regimentern passt. Die Wahl stellt sie passend auf und zeigt den Plan auf der Karte.` : genRes() ? genResTxt() : `Ohne ${genName(S.fac)} keine Strategie – anwerben beim Rüsten im Reiter „Truppen“.`}</p><div class="scards">${cards}</div></div>`;
 }
@@ -44763,13 +44846,13 @@ function actButtons(B, su) {
     }
     if ((S.selS.length || S.selU.length || S.pend >= 0) && S.step !== 'deploy')
       b.push(btn('clear', 'Auswahl aufheben'));
+    /* ohne Aufklärung gibt es nichts zu zeigen – dann steht hier kein Knopf (Florens, 3.12.: „Feind im Nebel“ kann raus) */
     const pv = () =>
+      (!S.enemy || hasRecon()) &&
       b.push(
         !S.enemy
           ? btn('x', S.opp && S.opp.human ? 'Gegner stellt selbst auf' : 'Gegner nach dem Draft', true)
-          : !hasRecon()
-            ? btn('x', TROSS.on ? 'Gegner im Nebel (Aufklärung fehlt)' : 'Gegner im Nebel', true)
-            : btn('prev', S.prev ? 'Gegner verbergen' : 'Gegner zeigen', false, S.prev ? 'on' : '')
+          : btn('prev', S.prev ? 'Gegner verbergen' : 'Gegner zeigen', false, S.prev ? 'on' : '')
       );
     if (S.step === 'draft') {
       if (S.picks > 0 && TESTB) b.push(btn('autoD', 'Rest automatisch wählen · Test', false, 'main'));
@@ -44784,7 +44867,7 @@ function actButtons(B, su) {
         );
       else {
         b.push(...(TESTB ? [btn('autoP', 'Automatisch aufstellen · Test')] : []), btn('allRes', 'Alle in Reserve'), trossHTML(fieldMeta()));
-        /* Strategie des Generals: Befehlsleiste über der Karte (cmdBar) und Fenster (stratModal) */
+        /* Strategie des Generals: Befehlsleiste unter der Karte (cmdBar) und Fenster (stratModal) */
       }
       pv();
       /* Wetterkunde (Tross): je Stufe einmal je Schlacht neues Wetter – nicht im Mehrspieler, dort legt der Server
@@ -45158,52 +45241,6 @@ function rankHTML() {
   ).join(
     ''
   )}</table>${du}<p class="note">Sieg 3 Punkte. ${endless() ? `Der Feldzug endet mit deiner ${lives()}. Niederlage (noch ${livesLeft()} Leben).${aiPressNow() ? ` Die Feinde werden stärker: ${pressTxt(aiPressNow())}.` : ''}` : `Wer nach ${NB()} Schlachten vorn liegt, gewinnt den Feldzug.`}</p>`;
-}
-
-/* Anwerben: oben, was mit deinen Rohstoffen jetzt geht; darunter, was noch fehlt.
-   Ein Tipp auf „Anwerben“ wählt die passenden Steine (beste Güte) selbst. */
-function chRecruitList(sel) {
-  const has = k => S.stash.filter(s => s.type === 'st' && s.k === k).length,
-    L = Object.entries(CHR)
-      .filter(([, C]) => C.fac === S.fac && !C.free)
-      .map(([c, C]) => {
-        const auto = chAuto(c),
-          can = auto ? [1] : [],
-          need = C.need.reduce((m, k) => ((m[k] = (m[k] || 0) + 1), m), {}),
-          chips = Object.entries(need)
-            .map(([k, n]) => {
-              const ok = has(k) >= n;
-              return `<span class="rc ${ok ? 'ok' : 'no'}">${n > 1 ? n + '× ' : ''}${FAMN[k]} ${ok ? '✓' : '– fehlt'}</span>`;
-            })
-            .join(''),
-          k = chCheck(c, sel),
-          aq = auto ? auto.reduce((a, i) => a + stQ(S.stash[i]), 0) - auto.length : 0,
-          btns = auto
-            ? btn(
-                'recruit',
-                `Anwerben<small>zahlt ${auto.map(i => stName(S.stash[i])).join(' + ')}${aq ? ` · Güte ${aq}` : ''} · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (CHLV - 1)}</small>`,
-                false,
-                'pri'
-              ).replace('data-a="recruit"', `data-a="recruit" data-v="${c}|auto"`)
-            : '',
-          manual = k
-            ? btn('recruit', `Mit deiner Auswahl${k.q ? ` (Güte ${k.q})` : ''}`).replace(
-                'data-a="recruit"',
-                `data-a="recruit" data-v="${c}"`
-              )
-            : '';
-        const html = `<div class="offc${can.length ? ' ready' : ' dim'}"><div class="offh"><span class="ti">${chSVG(c)}</span><div><strong>${C.n}</strong> <span class="tag">${RKN[C.rk]}</span><details class="chd"><summary>Wirkung & Befehlsradius</summary>${chExplain(c, 0)}</details><div class="rcs">${chips}</div></div></div>${btns || manual ? `<div class="cbt">${btns}${manual}</div>` : ''}</div>`;
-        return { html, ok: can.length > 0 };
-      });
-  const ok = L.filter(x => x.ok),
-    no = L.filter(x => !x.ok);
-  return (
-    `<h3>Anwerben – jetzt möglich (${ok.length})</h3>` +
-    (ok.length
-      ? ok.map(x => x.html).join('')
-      : `<p class="note">Mit deinen Rohstoffen geht gerade keiner.</p>`) +
-    (no.length ? `<h3>Noch nicht möglich</h3>` + no.map(x => x.html).join('') : '')
-  );
 }
 
 /* Marken für Magie und Auren: Farbe des Elements (bei Kombinationen beide Farben) */
@@ -45897,7 +45934,7 @@ function bareStats(u) {
        42-unit-rules.js), darunter Charakter und Plätze in voller Größe mit ✕ zum Ablegen
    Gegenstände haben keinen eigenen Regeltext: sie ändern die Werte direkt; Auren und Fähigkeiten stehen bei den
    Regeln der Einheit. Wer einen Charakter oder Gegenstand wählt, sieht je Regiment die Vorschau (alPrev).
-   Angeworben werden Charaktere im Reiter Truppen (bpChars in 42-build-pick.js); alle Rezepte stehen unten aufklappbar.
+   Angeworben werden Charaktere im Reiter Truppen (bpChars in 42-build-pick.js).
    Der Reiter-Schlüssel bleibt 'gear' (Farben, Zieh-Ziele hängen daran).
    Aufruf: campPanel() aus renderTabs (42-panels.js).
    Aktionen: alSel (Charakter wählen), alCh (zuweisen), alDet (lösen), alMore (aufklappen), alMs (Symbol-Platz), alDis/alDisNo (entlassen, zweistufig). */
@@ -46055,9 +46092,6 @@ function campPanel() {
     (grp || its.length ? `<div class="alsec gstash" data-gt="stash"><h4>Gegenstände im Lager</h4>${grp}</div>` : '') +
     (stab ? `<div class="alsec"><h4>Stab <small>ohne Regiment</small></h4><div class="altiles">${stab}</div></div>` : '') +
     `<div class="alsec"><h4>Regimenter</h4>${us.length ? `<div class="altiles">${us.map(u => alUnit(u, selSl, S.selC ? gch(S.selC) : null, selIt, free.length)).join('')}</div>` : '<p class="note">Noch keine Regimenter – im Reiter Truppen bauen.</p>'}</div>` +
-    (typeof chRecruitList === 'function'
-      ? `<details class="alrec"><summary>Charaktere: alle Rezepte</summary><p class="hint2 one">Angeworben wird im Reiter Truppen unter „Jetzt möglich“, sobald die Steine da sind.</p>${chRecruitList([])}</details>`
-      : '') +
     `</div>`
   );
 }
@@ -46899,7 +46933,7 @@ function rulesHTML() {
         `<b>Schlachtlinie:</b> Fußvolk der Linie (auch Schildwall und Speere) marschiert geradeaus in seiner Spur aus der Aufstellung und schwenkt erst ${LANE.near} Schritt vor dem Feind auf sein Ziel ein. Dann greift es den Gegner auf seiner Höhe an – Block auf Block. Wer vorn liegt, wartet; wer zurückliegt, holt auf. Flankenbefehle gehen vor. <b>Front halten:</b> Liegt das Ziel schräg vorn, schwenkt der Block nicht, sondern rückt ausgerichtet vor und zieht seitwärts nach; steht er, richtet er sich wieder zum Feind aus. Ragt ein Regiment über den Flügel des Gegners hinaus, umfasst es erst, wenn der äußere Gegner im Nahkampf gebunden ist. <b>Gemeinsamer Vormarsch:</b> Marschiert die Hälfte der Linie, gehen auch Regimenter mit Haltebefehl mit (nicht bei Fester Stellung und Schiefer Schlachtordnung). Die KI stellt immer als Schlachtreihe auf: Fußvolk vorn, Reiterei an den Flügeln, Schützen dahinter.`,
         `<b>Drehen:</b> Ein Regiment schwenkt um seine vordere Ecke; die äußere Ecke läuft dabei je nach <b>Disziplin</b> (1–10) mit 22 bis 80 % des Höchsttempos – undisziplinierte Blöcke schwenken sehr träge. Auf der Stelle dreht es noch langsamer. Eine Wende um 90° oder 180° geht schneller (1–2,5 s, je nach Disziplin): Bei 180° bleibt die Front, bei 90° wird die Flanke zur Front und das Regiment steht als schmale, tiefe Kolonne. Zurück in die Linie formt es im Stand um (etwa 2–6 s), sobald ein Feind näher als ${TURN.near} Schritt ist oder keine Kolonne mehr gebraucht wird. Eine 90°-Wende macht nur ein stehendes Regiment, im Marsch schwenkt es; nahe am Feind gibt es sie nur im Nahkampf. Gewendet wird erst, wenn die neue Richtung ${BEWX.drehHalt} s lang gefragt ist, und eine 90°-Wende nur bei einem Ziel weiter als ${BEWX.qZiel} Schritt; eine Kolonne aus einer Wende bleibt mindestens ${BEWX.qHalt} s stehen, bevor sie zurück in die Linie formt. Beim Wenden um 180° dreht sich der Block sichtbar über die ganze Zeit; bei einer 90°-Wende bleiben die Männer an ihrem Platz und drehen sich auf der Stelle. Formt ein Regiment um (mehr oder weniger Glieder, andere Formation), laufen die Männer in ihrem Marschtempo an die neue Stelle; der Wechsel zwischen Linie und Marschkolonne dauert darum so lange, wie die äußeren Männer laufen müssen (höchstens ${BEWX.umMax} s), und das Regiment ist so lange wehrlos wie bei einer Wende. <i>Horden</i> bilden keine Marschkolonne und brauchen keine Umformzeit – sie quetschen sich als Masse durch Engstellen und Furten. <i>Karrees</i> marschieren in jede Richtung, ohne sich zu drehen; sie drehen sich nur im Nahkampf, und dann in Vierteldrehungen zum Gegner, und lösen sich nur auf, um durch enges Gelände (Wasser, Hindernisse) zu kommen. Im Nahkampf schwenkt ein Regiment erst zu einem Gegner an Flanke oder Rücken um, wenn vorn eine knappe Sekunde lang niemand mehr steht, und frühestens ${BEWX.nahCd} s nach dem letzten Umschwenken; große Drehungen dauern länger (höchstens etwa 57° je Sekunde). Soll ein Regiment der Linie zurück in die Reihe, wartet es, bis die Linie herankommt (außer ein Feind ist nah); andere kurze Wege nach hinten (bis ${BEWX.rueckMax} Schritt, nicht zu einem Feind) gehen Regimenter rückwärts, mit Blick nach vorn, statt kehrtzumachen. Reiterei, Tiere und Flieger wenden und formen viermal so schnell um.`,
         `<b>Sicht:</b> ein Kegel nach vorn (90°) mit der Sichtweite des Regiments, dazu 8 Schritt rundum; das Lager sieht rundum. Artillerie sieht mindestens so weit, wie sie schießt. Wald verbirgt (Schattenläufer bis auf 3 Schritt), Dunkelheit verbirgt bis auf 15 Schritt, Hügel verdecken, was dahinter liegt, und erhöhen die eigene Sicht.`,
-        `<b>Munition:</b> Bogen und Armbrust 28 Schuss, Büchsen, Kanonen und Plänkler 20, Geschütze 18 je Schlacht (Salven zählen als ein Schuss). Danach kämpfen Schützen im Nahkampf; reine Fernkämpfer ziehen sich zum Lager zurück. Wer nur im Anmarsch feuert, hat ${APF.am} Schuss.`,
+        `<b>Munition:</b> Bogen und Armbrust 28 Schuss, Büchsen, Kanonen und Plänkler 20, Geschütze 18 je Schlacht (Salven zählen als ein Schuss). Danach gehen Schützen auf den nächsten Feind los und kämpfen im Nahkampf (berittene Schützen als Reiterei; nicht bei „Halten“ oder Moral unter 25); reine Fernkämpfer ziehen sich zum Lager zurück, Geschütze bleiben Geschütze. Wer nur im Anmarsch feuert, hat ${APF.am} Schuss.`,
         `<b>Rollen:</b> Jede Einheit hat eine feste Rolle (steht oben auf der Einheitenkarte) – nach ihrem Namen, nicht nach den Einheiten, aus denen sie entstanden ist. ${Object.values(RL).map(r => `<i>${r.n}</i> ${r.d}`).join('; ')}. <b>Feuer im Anmarsch:</b> Reiterei, Linie, Horden und Flieger mit Fernwaffe schießen, ohne anzuhalten, und kämpfen dann im Nahkampf; ein Karree schießt aus der Stellung und weicht nicht. <b>Heilung nebenbei:</b> Kämpfer mit Heilung heilen alle ${HEALSIDE.t} s einen Verbündeten, ohne einen Schlag auszulassen.`,
         `<b>Befehle:</b> Sobald neue Feinde sichtbar werden, verteilt der General Aufgaben nach Rolle: Linie bindet die feindliche Linie, Speere stellen sich der Reiterei, Reiterei jagt Schützen und Gerät oder greift in die Flanke (nie frontal in Speere), Schützen halten Feuerstellung, Gerät bleibt zurück, Plänkler gehen auf feindliche Schützen. Höchstens zwei Regimenter auf dasselbe Ziel. Befehle erreichen nur Regimenter im Befehlsradius: General 30, Held 20, Unteroffizier 15 Schritt (+5 je Stufe); ein Regiment mit eigenem Charakter ist immer in Befehlsweite. Ein General ohne Regiment führt vom Lager aus.`,
         `<b>Bewegliche Truppen</b> (Reiterei, Tiere, Flieger) formieren in einem Viertel der Zeit um und haben +2 Standhaftigkeit.`,
@@ -46911,7 +46945,7 @@ function rulesHTML() {
         `<b>Eigenständige Taktik:</b> Regimenter warten nicht im Beschuss. Wer von Schützen getroffen wird und keinen Nahkämpfer vor sich hat, stürmt auf die Schützen los – auch Leibwachen und Hügelhalter (nur „Halten“ bleibt stehen). Ist der Gegner im Fernkampf deutlich stärker (×1,3), geben die Leibwachen das Lager frei und die Nahkämpfer suchen gezielt die Schützen.`,
         `<b>Fernkampf:</b> Schützen brauchen eine eigene Sichtlinie (Hügel dazwischen blockieren, außer der Schütze steht oben). Wurfgeschütze schießen im Bogen. Ziele im Wald nehmen halben Schaden. Fernkampf trifft schwächer als Nahkampf (×0,8) und verliert ab halber Reichweite weiter an Wucht – an der Reichweitengrenze bleibt noch 40 % davon.`,
         `<b>Nahkampf bindet:</b> Wer Feindkontakt hat, sitzt fest und kämpft nur nach vorn; Schützen schießen dann nicht mehr. Flanke ×1,5, Rücken ×2. Steht vorn kein Feind mehr, schwenkt das Regiment um und wehrt sich währenddessen nicht; steht der Gegner seitlich oder hinten, geht das als Wende schneller; steht er seitlich, wird dabei die Flanke zur Front.`,
-        `<b>Sturmangriff:</b> Reiterei braucht mehr als 16 Schritt Anlauf, Fußvolk mit Ansturm mehr als 8 Schritt. Die Wucht wächst mit dem Anlauf und ist beim doppelten Weg voll (Reiterei ab 32 Schritt): dann ×1,5, mit Ansturm ×2 – nach 24 Schritt also erst die Hälfte des Zuschlags. Je Punkt Dichte-Unterschied (Angreifer gegen Ziel) bis ±15 %. Ein dichterer Angreifer zwingt das Ziel ab halber Wucht zur Mutprobe. Im Wald kein Sturmangriff, Reiterei dort −30 % Angriff. Speere (Lanzenwall) heben den Sturmangriff nur von vorn auf; anstürmende Reiterei erleidet dabei Schaden (3 × Lanzenwall × Sterne). Von der Seite oder hinten wirken Speere nicht. Anstürmende Regimenter sind auf dem Feld an Staubwolke und Leuchten zu erkennen.`,
+        `<b>Sturmangriff:</b> Reiterei braucht mehr als 16 Schritt Anlauf, Fußvolk mit Ansturm mehr als 8 Schritt. Die Wucht wächst mit dem Anlauf und ist beim doppelten Weg voll (Reiterei ab 32 Schritt): dann +${CHGB.cav * 100} %, mit Ansturm +${CHGB.charge * 100} %, im Keil +${CHGB.wedge * 100} % – nach 24 Schritt also erst die Hälfte des Zuschlags. Je Punkt Dichte-Unterschied (Angreifer gegen Ziel) ±${CHGB.den * 100} %, höchstens +${CHGB.denMax * 100} %. Die Zuschläge addieren sich, zusammen höchstens +${CHGB.max * 100} %. Der Zuschlag nach einem Durchbruch gilt nicht für einen Sturmangriff. Ein dichterer Angreifer zwingt das Ziel ab halber Wucht zur Mutprobe. Im Wald kein Sturmangriff, Reiterei dort −30 % Angriff. Speere (Lanzenwall) heben den Sturmangriff nur von vorn auf; anstürmende Reiterei erleidet dabei Schaden (3 × Lanzenwall × Sterne). Von der Seite oder hinten wirken Speere nicht. Anstürmende Regimenter sind auf dem Feld an Staubwolke und Leuchten zu erkennen.`,
         `<b>Ausgedünnte Regimenter</b> schlagen schwächer zu (bis 40 %). Initiative bestimmt, wie schnell ein Regiment nachschlägt: bei Initiative 8 alle 1,2 s, je Punkt weniger 0,15 s länger (Initiative 1: 2,25 s), im Sumpf zählt sie 2 weniger.`
       ])
     ) +
@@ -57932,7 +57966,7 @@ const TUTC = [
         h: 'Strategie',
         el: '#cmdb',
         t: () =>
-          'Die Leiste über der Karte zeigt, was vor dem Kampf noch offen ist – leuchtende Knöpfe brauchen dich. Unter der Karte zeigt die <b>Heerliste</b> alle Regimenter nach Rolle, mit Haken für die aufgestellten. Zum Umstellen ein Regiment antippen und die neue Stelle tippen; aufeinander gezogen tauschen zwei die Plätze. Mit zwei Fingern oder den Knöpfen + − zoomst du in die Karte. Steht ein General auf dem Feld, wählst du dort die <b>Strategie</b> deines Heeres – empfohlen werden die, die zu deiner Truppe passen. Pfeile auf der Karte zeigen sofort, was jedes Regiment vorhat; im Kampf trägt es dasselbe Zeichen am Feldzeichen. Ohne General handelt jedes Regiment für sich.'
+          'Die Leiste unter der Heerliste zeigt, was vor dem Kampf noch offen ist – leuchtende Knöpfe brauchen dich. Unter der Karte zeigt die <b>Heerliste</b> alle Regimenter nach Rolle, mit Haken für die aufgestellten. Zum Umstellen ein Regiment antippen und die neue Stelle tippen; aufeinander gezogen tauschen zwei die Plätze. Mit zwei Fingern oder den Knöpfen + − zoomst du in die Karte. Steht ein General auf dem Feld, wählst du dort die <b>Strategie</b> deines Heeres – empfohlen werden die, die zu deiner Truppe passen. Pfeile auf der Karte zeigen sofort, was jedes Regiment vorhat; im Kampf trägt es dasselbe Zeichen am Feldzeichen. Ohne General handelt jedes Regiment für sich.'
       },
       ...(TROSS.on
         ? [
