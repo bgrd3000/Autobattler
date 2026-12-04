@@ -39,7 +39,9 @@ function grafApply() {
   if (b) b.textContent = '🖼 Grafik: ' + GRAF.lv[grafNow()].n;
   if (typeof GFX === 'undefined' || !GFX.app || !GFX.app.renderer) return;
   const r = GFX.app.renderer,
-    want = GRAF.lv[grafNow()].res();
+    base = GRAF.lv[grafNow()].res(),
+    /* GRAF.adj: andere Module dürfen die Auflösung zeitweise anheben (42-deploy-klar.js: Aufstellen, Zoom) */
+    want = GRAF.adj ? GRAF.adj(base) : base;
   if (r.resolution !== want) {
     r.resolution = want;
     GFX.app.resize();

@@ -2052,6 +2052,7 @@ const inRect = (el, e) => {
         /* das Lager lässt sich antippen, aber nicht ziehen */
         u = fielded().find(o => !isK(o) && hitU(o, x, y));
       drag = { x, y, u, mv: false };
+      if (typeof dkDrag === 'function') dkDrag(null);
       if (u && bd.setPointerCapture) bd.setPointerCapture(e.pointerId);
     });
     bd.addEventListener('pointermove', e => {
@@ -2066,6 +2067,8 @@ const inRect = (el, e) => {
         const [dx, dy] = latOn() ? toDisp(x, y) : [x, y];
         el.style.left = (dx / GWD) * 100 + '%';
         el.style.top = (dy / GHD) * 100 + '%';
+        /* die Figuren gehen mit dem Finger mit, nicht erst nach dem Loslassen (42-deploy-klar.js) */
+        if (typeof dkDrag === 'function') dkDrag(drag.u, dx, dy);
       }
     });
     bd.addEventListener('pointerup', e => {
