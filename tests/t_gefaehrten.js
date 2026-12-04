@@ -1,4 +1,4 @@
-/* Die acht Gefährten (33-gefaehrten.js, 33-ev-gefaehrten.js, 33-foe-rede.js) */
+/* Die Gefährten (33-gefaehrten.js, 33-ev-gefaehrten.js, 33-foe-rede.js) */
 const click = (a, v) => CLICK({ target: { closest: () => ({ dataset: { a, v } }) } });
 const chk = (c, m) => {
   if (!c) {
@@ -12,10 +12,10 @@ const start = f => {
   click('autoD');
 };
 const clean = h => !/undefined|NaN|\[object/.test(h);
-const NAMES = ['Malte', 'René', 'Mathis', 'Philipp', 'Kevin', 'Silvia', 'Marcus', 'Frederick'];
+const NAMES = ['Malte', 'René', 'Mathis', 'Philipp', 'Kevin', 'Silvia', 'Marcus', 'Frederick', 'Florens', 'Quarto', 'Berthold'];
 
 /* Helden */
-chk(NAMES.every(n => Object.values(HERO).some(H => H.n.startsWith(n + ' ') && H.hf === '*')), 'alle acht als Wanderer-Helden');
+chk(NAMES.every(n => Object.values(HERO).some(H => H.n.startsWith(n + ' ') && H.hf === '*')), 'alle ' + NAMES.length + ' als Wanderer-Helden');
 chk(Object.keys(GEFH).every(c => CHR[c] && CHR[c].hero && RELI[GEFH[c].art[0]]), 'als Charaktere und mit Artefakt angemeldet');
 chk(cpxSex('wSI', CHR.wSI) === 'w' && cpxSex('wMT', CHR.wMT) === 'm', 'Silvia als Frau gezeichnet');
 start('zw');

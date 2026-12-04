@@ -1,4 +1,4 @@
-/* Autobattler · Begegnungen mit den acht Gefährten (33-gefaehrten.js; Florens, 2.12., 22:26). Je Gefährte eine
+/* Autobattler · Begegnungen mit den Gefährten (33-gefaehrten.js; Florens, 2.12., 22:26). Je Gefährte eine
    Ereignis-Karte, solange er noch nicht bei dir dient und kein feindliches Heer führt: Eine Wahl wirbt ihn als Helden
    an (mit Artefakt), die andere bringt eine Wirkung aus 33-ev-wirkung.js. Neue Begegnung = Eintrag in EVT mit
    ok: gefOk('<Held>') und gefJoin('<Held>') in der Wahl. */
@@ -102,6 +102,40 @@ Object.assign(EVT, {
     o: [
       { n: 'Ihn in den Rat holen', d: () => `1 Arkan (oder 2 Rohstoffe): ${gefJoinD('wFR')}`, ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), gefJoin('wFR')) },
       { n: 'Die Sterne befragen', d: () => `${ewD.route('four')}; und der Himmel bleibt klar: ${ewD.wx('klar')}.`, go: () => (ew.route('four'), ew.wx('klar'), 'Frederick zeigt euch den Weg – und verschwindet mit dem Morgengrauen.') }
+    ]
+  },
+  /* Florens, 4.12., 22:23: Florens, Quarto, Berthold */
+  gefFL: {
+    n: 'Die Kreidetafel',
+    when: 'any',
+    ok: () => gefOk('wFL'),
+    why: () => 'Florens Kreidehand',
+    t: () => 'Im Lager steht ein Mann vor einer schwarzen Tafel und zeichnet mit Kreide eure letzte Schlacht nach – jeden Fehler, jede Lücke. „Florens“, sagt er, ohne sich umzudrehen. „Setzt euch. Wir fangen von vorne an.“',
+    o: [
+      { n: 'Ihn als Lehrmeister gewinnen', d: () => `1 Arkan (oder 2 Rohstoffe) für Kreide und Bücher: ${gefJoinD('wFL')}`, ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), gefJoin('wFL')) },
+      { n: 'Eine Unterrichtsstunde nehmen', d: () => `Florens drillt eure Truppen eine Nacht lang: ${ewD.big(evRegs(), 'ini', 2, 'Alle Regimenter')}.`, go: () => (ew.big(evRegs(), 'ini', 2), 'Florens wischt die Tafel sauber. „Morgen ist Prüfung.“') }
+    ]
+  },
+  gefQU: {
+    n: 'Der Quartiermeister',
+    when: 'any',
+    ok: () => gefOk('wQU'),
+    why: () => 'Quarto Vollmaß',
+    t: () => 'Ein beleibter Mann mit Rechenbrett zählt eure Vorräte nach, bevor ihn jemand fragt. „Quarto. Ihr habt zu viel Salz und zu wenig Zwieback. Das kann ich richten – gegen Bezahlung.“',
+    o: [
+      { n: 'Ihn in Dienst nehmen', d: () => `1 Silber (oder 2 Rohstoffe): ${gefJoinD('wQU')}`, ok: () => evStone('s').length > 0 || evRawN() >= 2, go: () => (evStone('s').length ? evPay('s') : evPayAny(2), gefJoin('wQU')) },
+      { n: 'Die Vorräte ordnen lassen', d: () => `1 Rohstoff: Quarto teilt neu ein – ${ewD.big(evRegs(), 'hpP', 20, 'Alle Regimenter')}.`, ok: () => evRawN() > 0, go: () => (evPayAny(1), ew.big(evRegs(), 'hpP', 20), 'Quarto schreibt die Rechnung und zieht weiter. Die Männer sind satt.') }
+    ]
+  },
+  gefBE: {
+    n: 'Der Wall über Nacht',
+    when: 'any',
+    ok: () => gefOk('wBE'),
+    why: () => 'Berthold Steinsetzer',
+    t: () => 'Am Morgen steht um euer Lager ein Wall, den gestern noch niemand gebaut hatte. Davor sitzt ein staubiger Mann mit Senkblei. „Berthold. Euer Lager war schief.“',
+    o: [
+      { n: 'Ihn als Baumeister gewinnen', d: () => `2 Rohstoffe für Werkzeug: ${gefJoinD('wBE')}`, ok: () => evRawN() >= 2, go: () => (evPayAny(2), gefJoin('wBE')) },
+      { n: 'Schanzen bauen lassen', d: () => `Berthold baut euch Stellungen: ${ewD.terr('fort', 'me')}.`, go: () => (ew.terr('fort', 'me'), 'Berthold klopft den letzten Stein fest und wandert weiter.') }
     ]
   }
 });

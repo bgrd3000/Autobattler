@@ -43,7 +43,7 @@ const HART = {
   xMB1: { rhalf: 1 } /* Nassfellmantel */,
   xMB2: { rg: 2 } /* Egelglas */,
   xMB3: { fear: 1 } /* Knotenkrone */,
-  /* die acht Gefährten */
+  /* die Gefährten */
   xMT: { stun: 1 } /* Eisenfaust */,
   xRE: { glare: 1 } /* Fernrohr des Weitblicks */,
   xMH: { burn: 1 } /* Funkenschlag-Lunte */,
@@ -51,7 +51,10 @@ const HART = {
   xKV: { hunt: 3 } /* Wolfsfellmantel */,
   xSI: { rg: 2 } /* Lichtgewebter Verband */,
   xMC: { sap: 1 } /* Rabenbanner */,
-  xFR: { jump: 1 } /* Sternenstab */
+  xFR: { jump: 1 } /* Sternenstab */,
+  xFL: { haste: 0.15 } /* Kreidetafel der Schlachtpläne */,
+  xQM: { rg: 2 } /* Unerschöpfliche Proviantkiste */,
+  xBE: { rhalf: 1 } /* Senkblei des Baumeisters */
 };
 /* Artefakte für den Platz ✦ der Charaktere */
 const heldArts = () => Object.keys(RELI).filter(id => /^x/.test(id) && RELI[id].leg && (RELI[id].sl || 'a') === 'a');

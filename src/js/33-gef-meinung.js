@@ -1,5 +1,5 @@
 /* Autobattler · Die Gefährten haben eine Meinung (Florens, 3.12., 05:08 – Vorschlag 2 der zweiten Runde). Doc: claude/reaktionen-2.md
-   Die acht Gefährten (33-gefaehrten.js) halten etwas von Gnade oder von Härte (GEFM[c].h: + ehrenhaft, − gnadenlos,
+   Die Gefährten (33-gefaehrten.js) halten etwas von Gnade oder von Härte (GEFM[c].h: + ehrenhaft, − gnadenlos,
    0 gleichgültig). Dienen sie in deinem Heer, sagen sie etwas zu deinen Entscheidungen, und ihre Treue (S.gefT[c])
    steigt oder fällt:
    - Ereignis-Wahlen mit Ruf (RUFS in 33-ruf.js): Treue ±1 je Wahl in ihre Richtung bzw. gegen sie, ±2 bei starker
@@ -19,11 +19,14 @@ const GEFM = {
   wRE: { h: 0 },
   wMH: { h: -1, ja: 'Endlich knallt es mal!', nein: 'Gnade? Dafür habe ich kein Pulver eingepackt.', geht: 'Bei euch wird ja nie etwas angezündet. Ich suche mir ein lauteres Heer.' },
   wMT: { h: -1, ja: 'Ha! So redet man mit denen.', nein: 'Zu weich. Viel zu weich.', geht: 'Ich prügle mich lieber für jemanden, der zuschlägt.' },
+  wFL: { h: 1, ja: 'Gut gewählt. Das schreibe ich an die Tafel.', nein: 'Das war nicht der Plan, den wir geübt haben.', geht: 'Ich unterrichte Feldherren, keine Schlächter. Die Stunde ist vorbei.' },
+  wQU: { h: 0 },
+  wBE: { h: -1, ja: 'Erst Ordnung, dann Mauern. So steht ein Lager.', nein: 'Weich gebaut fällt bei der ersten Flut.', geht: 'Auf Sand baue ich nicht. Ich suche mir festeren Grund.' },
   wKV: { h: -2, ja: 'Das Rudel nimmt sich, was es braucht.', nein: 'Wölfe teilen ihre Beute nicht mit Schafen.', geht: 'Ich folge keinem Hirten. Das Rudel ruft.' }
 };
 const gefT = c => ((S && S.gefT) || {})[c] || 0,
   gefFirst = c => (HERO[c] ? HERO[c].n.split(' ')[0] : ''),
-  /* Silvia ist die einzige Frau unter den acht */
+  /* Silvia ist die einzige Frau unter den Gefährten */
   gefEr = c => (GEFM[c] && GEFM[c].f ? 'Sie' : 'Er'),
   gefSein = c => (GEFM[c] && GEFM[c].f ? 'Ihr' : 'Sein'),
   /* Gefährten mit Meinung, die gerade dienen */
@@ -129,5 +132,5 @@ UNITTAGS.push(u => {
 });
 REAKX.push(
   () =>
-    `<b>Gefährten haben eine Meinung:</b> Silvia, Philipp, Marcus und Frederick schätzen Gnade, Malte, Mathis und Kevin Härte (Silvia und Kevin besonders); René ist es gleich. Sie kommentieren deine Entscheidungen, und ihre Treue steigt oder fällt. Ergebene Gefährten geben ihrem Regiment +1 Mut und +1 Angriff. Wer zu oft gegen seine Überzeugung handeln muss, verlässt dich – samt Artefakt – und führt fortan ein feindliches Heer.`
+    `<b>Gefährten haben eine Meinung:</b> Silvia, Philipp, Marcus, Frederick und Florens schätzen Gnade, Malte, Mathis, Berthold und Kevin Härte (Silvia und Kevin besonders); René und Quarto ist es gleich. Sie kommentieren deine Entscheidungen, und ihre Treue steigt oder fällt. Ergebene Gefährten geben ihrem Regiment +1 Mut und +1 Angriff. Wer zu oft gegen seine Überzeugung handeln muss, verlässt dich – samt Artefakt – und führt fortan ein feindliches Heer.`
 );

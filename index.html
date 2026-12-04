@@ -29247,13 +29247,14 @@ function restart() {
   newRun();
 }
 
-/* Autobattler · Die acht Gefährten: Malte, René, Mathis, Philipp, Kevin, Silvia, Marcus, Frederick (Florens, 2.12.,
+/* Autobattler · Die Gefährten: Malte, René, Mathis, Philipp, Kevin, Silvia, Marcus, Frederick (Florens, 2.12.,
    22:26: „ich hätte gerne, dass folgende Namen vorkommen“; Multiple-Choice: als benannte Helden, Figuren in Ereignissen
    und feindliche Generäle, mit Beinamen).
-   - GEFH: acht neue Wanderer-Helden (dienen jedem Volk, je mit Artefakt). 33-heroes.js nimmt sie in HERO auf; gefunden
+   Dazu Florens, Quarto, Berthold (Florens, 4.12., 22:23).
+   - GEFH: neue Wanderer-Helden (dienen jedem Volk, je mit Artefakt). 33-heroes.js nimmt sie in HERO auf; gefunden
      werden sie wie die übrigen Wanderer (Draft-Pack, Anwerben, Sieg, wartender Held) – und über ihre Begegnung
      (Ereignis-Karte in 33-ev-gefaehrten.js).
-   - GEFN: die Vornamen für feindliche Generäle (33-foe-rede.js): Ein KI-Heer wird mit FOEQ.gef von einem der acht
+   - GEFN: die Vornamen für feindliche Generäle (33-foe-rede.js): Ein KI-Heer wird mit FOEQ.gef von einem der Gefährten
      geführt, mit gewürfeltem Beinamen (NEMB, 33-glory.js) – jeder höchstens einmal je Feldzug und nie, solange er
      als Held in deinem Heer dient.
    Muss vor 33-heroes.js laden. */
@@ -29265,7 +29266,11 @@ const GEFH = {
   wKV: { hf: '*', rk: 2, n: 'Kevin Wolfsblut', ti: 'Wilder der Nordwälder', ic: 'u-wolf', fx: { atk: 2, hpP: 5, tr: { berserk: 1 } }, art: ['xKV', 'Wolfsfellmantel', { atk: 2, hp: 6 }, null, 'SI', '#8a7a6a'], lore: 'Man sagt, er sei unter Wölfen groß geworden. Die Wölfe sagen nichts – sie haben Angst vor ihm.' },
   wSI: { hf: '*', rk: 2, n: 'Silvia Lichtweberin', ti: 'Heilerin der Straße', ic: 'ic-KL', fx: { heal: 3, tr: { mend: 3 } }, art: ['xSI', 'Lichtgewebter Verband', { hp: 10, arm: 1 }, null, 'KL', '#fff3c0'], lore: 'Sie fragt nicht, auf welcher Seite du kämpfst. Nur, wo es wehtut.' },
   wMC: { hf: '*', rk: 2, n: 'Marcus Rabenbanner', ti: 'Bannerträger ohne Heer', ic: 'u-banner2', fx: { atk: 1, arm: 1, tr: { fear: 1 } }, art: ['xMC', 'Rabenbanner', { arm: 2, hp: 6 }, null, 'GE', '#3a3a48'], lore: 'Sein Heer ist längst Staub. Das Banner aber flattert, und die Raben folgen ihm.' },
-  wFR: { hf: '*', rk: 2, n: 'Frederick Sternenruf', ti: 'Sterndeuter und Zauberer', ic: 'ic-MA', fx: { bolt: 3, tr: { glare: 1 } }, art: ['xFR', 'Sternenstab', { hp: 6, ini: 2 }, null, 'MA', '#9fb8ff'], lore: 'Er liest das Schicksal in den Sternen. Seines hat er nie nachgeschlagen.' }
+  wFR: { hf: '*', rk: 2, n: 'Frederick Sternenruf', ti: 'Sterndeuter und Zauberer', ic: 'ic-MA', fx: { bolt: 3, tr: { glare: 1 } }, art: ['xFR', 'Sternenstab', { hp: 6, ini: 2 }, null, 'MA', '#9fb8ff'], lore: 'Er liest das Schicksal in den Sternen. Seines hat er nie nachgeschlagen.' },
+  /* Florens, 4.12., 22:23: „weitere Namen einfügen: Florens, Quarto, Berthold“ */
+  wFL: { hf: '*', rk: 2, n: 'Florens Kreidehand', ti: 'Lehrmeister der Feldherren', ic: 'ic-HE', fx: { atk: 1, ini: 2, tr: { steady: 1 } }, art: ['xFL', 'Kreidetafel der Schlachtpläne', { ini: 2, hp: 6 }, null, 'MA', '#e8e4d8'], lore: 'Er hat mehr Feldherren unterrichtet, als es Schlachten gibt. Wer bei ihm gelernt hat, flieht nicht – er weiß, was als Nächstes kommt.' },
+  wQU: { hf: '*', rk: 2, n: 'Quarto Vollmaß', ti: 'Quartiermeister des Trosses', ic: 'ic-KL', fx: { hpP: 6, tr: { mend: 2 } }, art: ['xQM', 'Unerschöpfliche Proviantkiste', { hp: 10, arm: 1 }, null, 'GE', '#b08a50'], lore: 'Kein Heer ist je unter ihm verhungert. Woher er im tiefsten Winter frisches Brot nimmt, verrät er nicht.' },
+  wBE: { hf: '*', rk: 2, n: 'Berthold Steinsetzer', ti: 'Baumeister der Schanzen', ic: 'ic-SI', fx: { arm: 1, hpP: 4, tr: { shield: 1 } }, art: ['xBE', 'Senkblei des Baumeisters', { arm: 3, hp: 4 }, null, 'SI', '#8a8f96'], lore: 'Wo Berthold eine Nacht lagert, steht am Morgen ein Wall. Wo er zwei Nächte lagert, eine Burg.' }
 };
 /* Vorname → Held (für die Generäle: wer als Held dient, führt kein feindliches Heer) */
 const GEFN = Object.fromEntries(Object.entries(GEFH).map(([c, H]) => [H.n.split(' ')[0], c]));
@@ -30475,7 +30480,7 @@ UNITTAGS.push(u => {
 const ewTop = (L, n) => L.slice().sort((a, b) => evVal(b) - evVal(a)).slice(0, n),
   ewLow = (L, n) => L.slice().sort((a, b) => evVal(a) - evVal(b)).slice(0, n);
 
-/* Autobattler · Begegnungen mit den acht Gefährten (33-gefaehrten.js; Florens, 2.12., 22:26). Je Gefährte eine
+/* Autobattler · Begegnungen mit den Gefährten (33-gefaehrten.js; Florens, 2.12., 22:26). Je Gefährte eine
    Ereignis-Karte, solange er noch nicht bei dir dient und kein feindliches Heer führt: Eine Wahl wirbt ihn als Helden
    an (mit Artefakt), die andere bringt eine Wirkung aus 33-ev-wirkung.js. Neue Begegnung = Eintrag in EVT mit
    ok: gefOk('<Held>') und gefJoin('<Held>') in der Wahl. */
@@ -30579,6 +30584,40 @@ Object.assign(EVT, {
     o: [
       { n: 'Ihn in den Rat holen', d: () => `1 Arkan (oder 2 Rohstoffe): ${gefJoinD('wFR')}`, ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), gefJoin('wFR')) },
       { n: 'Die Sterne befragen', d: () => `${ewD.route('four')}; und der Himmel bleibt klar: ${ewD.wx('klar')}.`, go: () => (ew.route('four'), ew.wx('klar'), 'Frederick zeigt euch den Weg – und verschwindet mit dem Morgengrauen.') }
+    ]
+  },
+  /* Florens, 4.12., 22:23: Florens, Quarto, Berthold */
+  gefFL: {
+    n: 'Die Kreidetafel',
+    when: 'any',
+    ok: () => gefOk('wFL'),
+    why: () => 'Florens Kreidehand',
+    t: () => 'Im Lager steht ein Mann vor einer schwarzen Tafel und zeichnet mit Kreide eure letzte Schlacht nach – jeden Fehler, jede Lücke. „Florens“, sagt er, ohne sich umzudrehen. „Setzt euch. Wir fangen von vorne an.“',
+    o: [
+      { n: 'Ihn als Lehrmeister gewinnen', d: () => `1 Arkan (oder 2 Rohstoffe) für Kreide und Bücher: ${gefJoinD('wFL')}`, ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), gefJoin('wFL')) },
+      { n: 'Eine Unterrichtsstunde nehmen', d: () => `Florens drillt eure Truppen eine Nacht lang: ${ewD.big(evRegs(), 'ini', 2, 'Alle Regimenter')}.`, go: () => (ew.big(evRegs(), 'ini', 2), 'Florens wischt die Tafel sauber. „Morgen ist Prüfung.“') }
+    ]
+  },
+  gefQU: {
+    n: 'Der Quartiermeister',
+    when: 'any',
+    ok: () => gefOk('wQU'),
+    why: () => 'Quarto Vollmaß',
+    t: () => 'Ein beleibter Mann mit Rechenbrett zählt eure Vorräte nach, bevor ihn jemand fragt. „Quarto. Ihr habt zu viel Salz und zu wenig Zwieback. Das kann ich richten – gegen Bezahlung.“',
+    o: [
+      { n: 'Ihn in Dienst nehmen', d: () => `1 Silber (oder 2 Rohstoffe): ${gefJoinD('wQU')}`, ok: () => evStone('s').length > 0 || evRawN() >= 2, go: () => (evStone('s').length ? evPay('s') : evPayAny(2), gefJoin('wQU')) },
+      { n: 'Die Vorräte ordnen lassen', d: () => `1 Rohstoff: Quarto teilt neu ein – ${ewD.big(evRegs(), 'hpP', 20, 'Alle Regimenter')}.`, ok: () => evRawN() > 0, go: () => (evPayAny(1), ew.big(evRegs(), 'hpP', 20), 'Quarto schreibt die Rechnung und zieht weiter. Die Männer sind satt.') }
+    ]
+  },
+  gefBE: {
+    n: 'Der Wall über Nacht',
+    when: 'any',
+    ok: () => gefOk('wBE'),
+    why: () => 'Berthold Steinsetzer',
+    t: () => 'Am Morgen steht um euer Lager ein Wall, den gestern noch niemand gebaut hatte. Davor sitzt ein staubiger Mann mit Senkblei. „Berthold. Euer Lager war schief.“',
+    o: [
+      { n: 'Ihn als Baumeister gewinnen', d: () => `2 Rohstoffe für Werkzeug: ${gefJoinD('wBE')}`, ok: () => evRawN() >= 2, go: () => (evPayAny(2), gefJoin('wBE')) },
+      { n: 'Schanzen bauen lassen', d: () => `Berthold baut euch Stellungen: ${ewD.terr('fort', 'me')}.`, go: () => (ew.terr('fort', 'me'), 'Berthold klopft den letzten Stein fest und wandert weiter.') }
     ]
   }
 });
@@ -32804,7 +32843,7 @@ const HART = {
   xMB1: { rhalf: 1 } /* Nassfellmantel */,
   xMB2: { rg: 2 } /* Egelglas */,
   xMB3: { fear: 1 } /* Knotenkrone */,
-  /* die acht Gefährten */
+  /* die Gefährten */
   xMT: { stun: 1 } /* Eisenfaust */,
   xRE: { glare: 1 } /* Fernrohr des Weitblicks */,
   xMH: { burn: 1 } /* Funkenschlag-Lunte */,
@@ -32812,7 +32851,10 @@ const HART = {
   xKV: { hunt: 3 } /* Wolfsfellmantel */,
   xSI: { rg: 2 } /* Lichtgewebter Verband */,
   xMC: { sap: 1 } /* Rabenbanner */,
-  xFR: { jump: 1 } /* Sternenstab */
+  xFR: { jump: 1 } /* Sternenstab */,
+  xFL: { haste: 0.15 } /* Kreidetafel der Schlachtpläne */,
+  xQM: { rg: 2 } /* Unerschöpfliche Proviantkiste */,
+  xBE: { rhalf: 1 } /* Senkblei des Baumeisters */
 };
 /* Artefakte für den Platz ✦ der Charaktere */
 const heldArts = () => Object.keys(RELI).filter(id => /^x/.test(id) && RELI[id].leg && (RELI[id].sl || 'a') === 'a');
@@ -33099,7 +33141,7 @@ hookOn('render', () => {
 /* Regeltext (43-rules) */
 const foeRules = ul =>
   ul([
-    `<b>Der feindliche General:</b> Jedes KI-Heer wird von einem General mit Namen geführt. Zu Beginn jeder Runde hält dein nächster Gegner eine Rede – und verrät dabei, auf welche Regimenter er baut (die drei wertvollsten, mit Rolle), welche Gegenstände und Helden er hat und wie eure letzte Begegnung ausging. Vor der Schlacht ruft er dir noch etwas zu. Wird er dein Erzfeind, behält er seinen Namen. Manche Heere führen Malte, René, Mathis, Philipp, Kevin, Silvia, Marcus oder Frederick – besiegst du sie, schließen sie sich dir manchmal als Helden an.`
+    `<b>Der feindliche General:</b> Jedes KI-Heer wird von einem General mit Namen geführt. Zu Beginn jeder Runde hält dein nächster Gegner eine Rede – und verrät dabei, auf welche Regimenter er baut (die drei wertvollsten, mit Rolle), welche Gegenstände und Helden er hat und wie eure letzte Begegnung ausging. Vor der Schlacht ruft er dir noch etwas zu. Wird er dein Erzfeind, behält er seinen Namen. Manche Heere führen Malte, René, Mathis, Philipp, Kevin, Silvia, Marcus, Frederick, Florens, Quarto oder Berthold – besiegst du sie, schließen sie sich dir manchmal als Helden an.`
   ]);
 
 /* Autobattler · Ruf des Heeres (Florens, 2.12., 23:02: „Ich hätte gerne, dass das Spiel noch mehr auf Aktionen des
@@ -34022,7 +34064,7 @@ REAKX.push(
 );
 
 /* Autobattler · Die Gefährten haben eine Meinung (Florens, 3.12., 05:08 – Vorschlag 2 der zweiten Runde). Doc: claude/reaktionen-2.md
-   Die acht Gefährten (33-gefaehrten.js) halten etwas von Gnade oder von Härte (GEFM[c].h: + ehrenhaft, − gnadenlos,
+   Die Gefährten (33-gefaehrten.js) halten etwas von Gnade oder von Härte (GEFM[c].h: + ehrenhaft, − gnadenlos,
    0 gleichgültig). Dienen sie in deinem Heer, sagen sie etwas zu deinen Entscheidungen, und ihre Treue (S.gefT[c])
    steigt oder fällt:
    - Ereignis-Wahlen mit Ruf (RUFS in 33-ruf.js): Treue ±1 je Wahl in ihre Richtung bzw. gegen sie, ±2 bei starker
@@ -34042,11 +34084,14 @@ const GEFM = {
   wRE: { h: 0 },
   wMH: { h: -1, ja: 'Endlich knallt es mal!', nein: 'Gnade? Dafür habe ich kein Pulver eingepackt.', geht: 'Bei euch wird ja nie etwas angezündet. Ich suche mir ein lauteres Heer.' },
   wMT: { h: -1, ja: 'Ha! So redet man mit denen.', nein: 'Zu weich. Viel zu weich.', geht: 'Ich prügle mich lieber für jemanden, der zuschlägt.' },
+  wFL: { h: 1, ja: 'Gut gewählt. Das schreibe ich an die Tafel.', nein: 'Das war nicht der Plan, den wir geübt haben.', geht: 'Ich unterrichte Feldherren, keine Schlächter. Die Stunde ist vorbei.' },
+  wQU: { h: 0 },
+  wBE: { h: -1, ja: 'Erst Ordnung, dann Mauern. So steht ein Lager.', nein: 'Weich gebaut fällt bei der ersten Flut.', geht: 'Auf Sand baue ich nicht. Ich suche mir festeren Grund.' },
   wKV: { h: -2, ja: 'Das Rudel nimmt sich, was es braucht.', nein: 'Wölfe teilen ihre Beute nicht mit Schafen.', geht: 'Ich folge keinem Hirten. Das Rudel ruft.' }
 };
 const gefT = c => ((S && S.gefT) || {})[c] || 0,
   gefFirst = c => (HERO[c] ? HERO[c].n.split(' ')[0] : ''),
-  /* Silvia ist die einzige Frau unter den acht */
+  /* Silvia ist die einzige Frau unter den Gefährten */
   gefEr = c => (GEFM[c] && GEFM[c].f ? 'Sie' : 'Er'),
   gefSein = c => (GEFM[c] && GEFM[c].f ? 'Ihr' : 'Sein'),
   /* Gefährten mit Meinung, die gerade dienen */
@@ -34152,7 +34197,7 @@ UNITTAGS.push(u => {
 });
 REAKX.push(
   () =>
-    `<b>Gefährten haben eine Meinung:</b> Silvia, Philipp, Marcus und Frederick schätzen Gnade, Malte, Mathis und Kevin Härte (Silvia und Kevin besonders); René ist es gleich. Sie kommentieren deine Entscheidungen, und ihre Treue steigt oder fällt. Ergebene Gefährten geben ihrem Regiment +1 Mut und +1 Angriff. Wer zu oft gegen seine Überzeugung handeln muss, verlässt dich – samt Artefakt – und führt fortan ein feindliches Heer.`
+    `<b>Gefährten haben eine Meinung:</b> Silvia, Philipp, Marcus, Frederick und Florens schätzen Gnade, Malte, Mathis, Berthold und Kevin Härte (Silvia und Kevin besonders); René und Quarto ist es gleich. Sie kommentieren deine Entscheidungen, und ihre Treue steigt oder fällt. Ergebene Gefährten geben ihrem Regiment +1 Mut und +1 Angriff. Wer zu oft gegen seine Überzeugung handeln muss, verlässt dich – samt Artefakt – und führt fortan ein feindliches Heer.`
 );
 
 /* Autobattler · Ruf bei den Völkern (Florens, 3.12., 05:08 – Vorschlag 5 der zweiten Runde). Doc: claude/reaktionen-2.md
