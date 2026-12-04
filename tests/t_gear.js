@@ -83,11 +83,9 @@ click('restart');click('fac','zw');click('autoD');
  let n=0;for(let i=0;i<4000;i++){const it=rollQ6({type:'st',k:'s',q:1+(i%3)},4);if(it.q>=4)n++;}chk(n>250&&n<700,'edle Rohstoffe aus jeder Grundgüte ('+n+'/4000)');}
 // Ohne Rezept bleibt es schlicht: kein Aufsummieren gleicher Rohstoffe, eine Güte niedriger
 {const S3=k=>({type:'st',k,q:1}),mkG=ks=>{const st=[];const r=gearMake(ks.map(S3),st);return {r,id:st[0].r,q:st[0].q}};
- const kB=Object.keys(GALC).find(k=>GALC[k].n==='Blutstein'),stK=c=>({type:'st',k:grRes(c),q:GRD.indexOf(c)>=5?4:1}),
-  mkK=k=>{const st=[];const r=gearMake([...k].map(stK),st);return {r,id:st[0].r,q:st[0].q}};
- const a=mkG(['a','a','a']),b=mkK(kB);
+ const a=mkG(['a','a','a']),b=mkG(['A','a','u']);
  chk(RELI[a.id].n==='Arkanauge'&&RS[a.id].atk===1&&a.q===3,'Arkan ×3: Arkanauge +1 Angriff, Güte 3 (nicht +3, nicht Güte 4)');
- chk(RELI[b.id].n==='Blutstein'&&b.q>=5&&RS[b.id].atk*rqF(b.q)>RS[a.id].atk*rqF(a.q),'Blutstein (Rezept mit edlem Rohstoff, Güte '+b.q+') ist stärker als das Arkanamulett');
+ chk(RELI[b.id].n==='Blutstein'&&b.q===5&&RS[b.id].atk*rqF(b.q)>RS[a.id].atk*rqF(a.q),'Blutstein (Rezept mit seltenem Stein) ist stärker als das Arkanamulett');
  const t=mkG(['t','t','t']),kr=mkG(['u','u','u']);
  chk(RS[t.id].arm===2&&RELI[kr.id].use.v===20,'Stein ×3: +2 Rüstung; Kraut ×3: Trank heilt 20 %');
  chk(JSON.stringify(sumStones(plainStones('iii')))===JSON.stringify(STONE.i)&&plainStones('iil').length===2&&plainQ(4)===3&&plainQ(2)===2,'ohne Rezept: gleiche einfache Steine zählen einmal, eine Güte niedriger');
@@ -128,11 +126,3 @@ click('restart');click('fac','zw');click('autoD');
  chk(P.filter(p=>p.k==='f').every(p=>S.stash.some(s=>isElSt(s)&&alcAllow(st(p),s))),'Schmieden-Vorschläge: ein Element-Stein passt dazu');
  const K=S.stash.find(s=>s.k==='k'&&s.q===2),A=S.stash.find(s=>s.k==='a'&&s.q===2),F=S.stash.find(s=>RES[s.k].el==='f');
  chk(alcCanMix([K,F])&&alcCanMix([K,A])&&!alcCanMix([K,A,F])&&!alcCanMix([F])&&!alcCanMix([K,K,K])&&!alcCanMix([]),'eine Regel: Werkstoff + Element ja, zwei Werkstoffe ja, zwei Werkstoffe + Element nein, Element allein nein, drei gleiche nein');}
-// Neu gewürfelt (4.12.): jedes Ausrüstungs-Rezept besteht nur aus Rohstoffen und lässt sich in der Fassung herstellen
-{const ks=Object.keys(GALC),stK=c=>({type:'st',k:grRes(c),q:GRD.indexOf(c)>=5?4:1}),
-  alt='34,90,120,125,127,134,139,144,147,158,235,238,246,249,280,290,345,358,368,377,455,467,468,478,590'.split(',');
- chk(ks.length===GEARR.length&&ks.every(gearPure),'alle '+ks.length+' Ausrüstungs-Rezepte nur aus Rohstoffen');
- chk(alt.every(k=>GALC[k]),'die 25 Rezepte, die schon gingen, behalten ihre Mischung');
- chk(ks.every(k=>{const st=[...k].map(stK);return alcCanMix(st)&&!forgeOk(st);}),'jedes Rezept lässt sich in der Fassung mischen');
- chk(ks.every(k=>{const st=[];gearMake([...k].map(stK),st);return st.length===1&&RELI[st[0].r].n.replace(/Adamant|Orichalkum/,'Mithril')===RELI[gearDef(k)].n;}),'jede Rezept-Mischung ergibt ihren Rezept-Gegenstand');
- chk(ks.every(k=>[...GALC[k].th].filter(e=>GRD.includes(e)).every(e=>k.includes(e))),'Rohstoffe des Themas stecken in der Mischung');}

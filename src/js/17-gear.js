@@ -402,8 +402,6 @@ function gearAll() {
   const rare = e => ELS.includes(e) && !'fibrd'.includes(e);
   return out.filter(k => [...k].some(e => GRD.includes(e)) && [...k].filter(rare).length <= 1);
 }
-/* herstellbar in der Fassung: nur Rohstoffe, und nicht dreimal derselbe (das wäre Veredeln) */
-const gearPure = k => [...k].every(e => GRD.includes(e)) && !(k.length === 3 && k[0] === k[1] && k[1] === k[2]);
 /* feste Saat: thematisch, aber ohne Muster (wie ALC) */
 const GALC = {};
 (function () {
@@ -429,28 +427,6 @@ const GALC = {};
     const k = pool[Math.floor(RNG() * pool.length)];
     used.add(k);
     GALC[k] = R;
-  }
-  /* Neu gewürfelt (Florens, 4.12.): Seit der Schmiede-Fassung passen Element-Steine nur noch zu einem einzelnen
-     Werkstoff. Rezepte, deren Schlüssel oben einen Element-Stein neben Rohstoffen bekam, ließen sich nicht mehr
-     herstellen – sie ziehen hier mit eigener Saat einen freien Schlüssel nur aus Rohstoffen (gearPure). Der erste
-     Durchgang bleibt unverändert, damit die Rezepte, die schon gingen, ihre Mischung behalten. */
-  let seed2 = 20261204;
-  const RNG2 = () => (seed2 = (Math.imul(seed2, 1103515245) + 12345) >>> 0) / 4294967296,
-    pure = keys.filter(gearPure),
-    hi = k => [...k].some(e => GHI.includes(e)),
-    moved = Object.keys(GALC).filter(k => !gearPure(k));
-  /* Reihenfolge der Tabelle, nicht die der Schlüssel: bleibt gleich, wenn sich oben nichts ändert */
-  moved.sort((a, b) => GEARR.indexOf(GALC[a]) - GEARR.indexOf(GALC[b]));
-  for (const k0 of moved) {
-    const R = GALC[k0],
-      d = [...R.th].filter(e => GRD.includes(e)),
-      pw = R.pw || 1,
-      free = k => !GALC[k] && ((pw === 1) === !hi(k)),
-      themed = pure.filter(k => free(k) && d.every(e => k.includes(e))),
-      pool = themed.length ? themed : pure.filter(free);
-    if (!pool.length) continue; /* kein freier Schlüssel: Rezept bleibt, wo es war (kommt bei 275 Schlüsseln nicht vor) */
-    delete GALC[k0];
-    GALC[pool[Math.floor(RNG2() * pool.length)]] = R;
   }
 })();
 /* Ohne Rezept: der häufigste Rohstoff bestimmt Platz und Grundwert (nicht aufsummiert), Elemente geben ihre kleinen Boni dazu; Namen aus GNM */
