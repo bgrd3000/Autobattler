@@ -1,7 +1,7 @@
 /* Autobattler · Die Gefährten: Malte, René, Mathis, Philipp, Kevin, Silvia, Marcus, Frederick (Florens, 2.12.,
    22:26: „ich hätte gerne, dass folgende Namen vorkommen“; Multiple-Choice: als benannte Helden, Figuren in Ereignissen
    und feindliche Generäle, mit Beinamen).
-   Dazu Florens, Quarto, Berthold (Florens, 4.12., 22:23) und Georg (22:55); Rollen nach Florens, 4.12., 22:44 und 22:55.
+   Dazu Florens, Quarto, Berthold (Florens, 4.12., 22:23) und Georg (22:55), Nils (23:03); Rollen nach Florens, 4.12., 22:44 und 22:55.
    - GEFH: neue Wanderer-Helden (dienen jedem Volk, je mit Artefakt). 33-heroes.js nimmt sie in HERO auf; gefunden
      werden sie wie die übrigen Wanderer (Draft-Pack, Anwerben, Sieg, wartender Held) – und über ihre Begegnung
      (Ereignis-Karte in 33-ev-gefaehrten.js).
@@ -24,6 +24,7 @@ const GEFH = {
   wFL: { hf: '*', rk: 2, n: 'Florens Weltenbauer', ti: 'der Schöpfer dieses Spiels', ic: 'ic-MA', fx: { arm: 1, hpP: 4, tr: { rebirth: 1 } }, art: ['xFL', 'Feder des Weltenbauers', { hp: 6, ini: 2 }, null, 'MA', '#f0e6c8'], lore: 'Er hat diese Welt gebaut – jedes Feld, jedes Volk, jede Regel. Manchmal verlegt er über Nacht einen Fluss.' },
   wQU: { hf: '*', rk: 2, n: 'Quarto Allerlei', ti: 'Hansdampf in allen Gassen', ic: 'ic-HE', fx: { atk: 1, arm: 1, ini: 1, hpP: 3, tr: { mend: 1 } }, art: ['xQM', 'Gürtel der tausend Taschen', { atk: 1, arm: 1, ini: 1, hp: 4 }, null, 'GE', '#b08a50'], lore: 'Er kann fechten, flicken, kochen, rechnen und ein wenig zaubern. Nichts davon richtig – aber alles im richtigen Moment.' },
   wBE: { hf: '*', rk: 2, n: 'Berthold Schwarzwort', ti: 'Hexenmeister mit dunklem Buch', ic: 'ic-MA', fx: { bolt: 3, tr: { fear: 1 } }, art: ['xBE', 'Buch der schwarzen Worte', { atk: 3, ini: 1 }, null, 'MA', '#5a3a6a'], lore: 'Er hilft jedem, der zahlt. Was er dafür nimmt, merkt man erst später.' },
+  wNI: { hf: '*', rk: 2, n: 'Nils Eilig', ti: 'der Beschäftigte', ic: 'u-hood', fx: { atk: 1, ini: 3, tr: { hunt: 1 } }, art: ['xNI', 'Taschenuhr des Getriebenen', { ini: 3, hp: 4 }, null, 'MA', '#d0b060'], lore: 'Er hat nie Zeit. Trotzdem ist er überall – und erledigt drei Dinge, während andere eines anfangen.' },
   wGE: { hf: '*', rk: 2, n: 'Georg Tintenfass', ti: 'der Chronist', ic: 'ic-KL', fx: { atk: 1, ini: 1, tr: { holy: 1 } }, art: ['xGE', 'Chronik der Schlachten', { hp: 8, ini: 1 }, null, 'MA', '#a08a60'], lore: 'Er schreibt alles auf – jeden Sieg, jede Flucht, jedes gebrochene Wort. Wer in seiner Chronik gut dasteht, kämpft besser.' }
 };
 /* Vorname → Held (für die Generäle: wer als Held dient, führt kein feindliches Heer) */

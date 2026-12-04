@@ -18939,8 +18939,8 @@ const volkOfU = o => {
       rSK: { n: 'Speikröte', par: ['rRK', 'rFM'], role: 'schuetzen', hp: 34, atk: 4, arm: 1, rng: 2.6, plague: 1, cls: 'beast', tr: 4, bk: 'toad', wp: '', icon: 'vial', ic: 'toad+drop', dx: 'Eine aufgeblähte Kröte, die ätzenden Schleim weit über die eigene Linie speit' },
       rNR: { n: 'Netzreiter', par: ['rKR', 'rNW'], role: 'leicht', hp: 34, root: 1, hunt: 1, rng: 1.6, mnt: 'toad', wp: 'jav', icon: 'bolts', ic: 'm:toad|net', dx: 'Krötenreiter, die ihre Netze im Sprung werfen und Fliehende einfangen' },
       /* Stufe 3: die beiden Bestien brauchen beim Kombinieren einen Erde-Stein (needEl, 19-volk.js; Erde statt Tiefe, Florens 2.12.) */
-      /* Krötenthron: der Rattenkönig ruft alle MBQ.sumT s eine Rattenflut (höchstens MBQ.sumN zugleich), Florens 4.12. */
-      rKT: { n: 'Der Krötenthron', par: ['rKK', 'rSR'], role: 'monster', needEl: 'R', fear: 1, aura: 1, summon: 'rMR', cls: 'beast', tr: 4, bk: 'toad', big: 1.35, wp: '', icon: 'xcrown', ic: 'k:toad', dx: 'Eine uralte Kröte mit dem Thron des Rattenkönigs auf dem Rücken. Der König pfeift – und aus dem Moor kommen die Ratten' },
+      /* Krötenthron: der Plagenpapst ruft alle MBQ.sumT s eine Rattenflut (höchstens MBQ.sumN zugleich), Florens 4.12. */
+      rKT: { n: 'Der Krötenthron', par: ['rKK', 'rSR'], role: 'monster', needEl: 'R', fear: 1, aura: 1, summon: 'rMR', cls: 'beast', tr: 4, bk: 'toad', big: 1.35, wp: '', icon: 'xcrown', ic: 'k:toad', dx: 'Eine uralte Kröte mit dem Thron des Plagenpapstes auf dem Rücken. Der Papst läutet – und aus dem Moor kommen die Ratten' },
       /* Moorhydra: ein einziges riesiges Tier (Koloss), mehrere Köpfe beißen je ein eigenes Ziel, Köpfe wachsen nach
          (Florens, 4.12.: „Die Hydra soll ein echtes großes Monster sein“) */
       rMH: { n: 'Die Moorhydra', par: ['rGT', 'rBP'], role: 'monster', needEl: 'R', hp: 190, atk: 8, arm: 3, heads: 5, fear: 1, plague: 2, cls: 'giant', bd: 'giant', tr: 1, bk: 'hydra', wp: '', icon: 'dragon', ic: 't:newt', dx: 'Ein Riesenmolch mit fünf Köpfen, so groß wie ein Haus. Jeder Kopf beißt für sich – und was abgeschlagen wird, wächst nach' },
@@ -18967,7 +18967,7 @@ const volkOfU = o => {
     heroes: {
       hMB1: { hf: 'mb', base: 'rSC', rk: 1, n: 'Skritch Nassfell', ti: 'Kapitän der Schilfboote', fx: { arm: 2, tr: { blink: 1 } }, art: ['xMB1', 'Nassfellmantel', { arm: 2, ini: 1 }, null, 'SI', '#5a6a4a'], lore: 'Er war schon überall, wo es nass ist. Und überall hat er etwas mitgenommen.' },
       hMB2: { hf: 'mb', base: 'rEM', rk: 2, n: 'Mutter Egel', ti: 'Blutsaugerin vom Faulsee', fx: { heal: 3, tr: { ls: 1 } }, art: ['xMB2', 'Egelglas', { hp: 8 }, null, 'KL', '#7a2a3a'], lore: 'Sie heilt jeden. Was es kostet, sagt sie danach.' },
-      hMB3: { hf: 'mb', base: 'rMF', rk: 3, gen: 1, n: 'Der Rattenkönig', ti: 'viele Leiber, ein Wille', fx: { aura: 2, tr: { dread: 1 } }, art: ['xMB3', 'Knotenkrone', { atk: 2, hp: 6 }, null, 'GE', '#8a7a50'], lore: 'Zwölf Ratten, an den Schwänzen verknotet. Sie sprechen mit einer Stimme.' }
+      hMB3: { hf: 'mb', base: 'rMF', rk: 3, gen: 1, n: 'Der Plagenpapst', ti: 'Hirte der Ratten', fx: { aura: 2, tr: { dread: 1 } }, art: ['xMB3', 'Pestmitra', { atk: 2, hp: 6 }, null, 'GE', '#8a7a50'], lore: 'Er predigt die Seuche wie ein Gebet. Wo seine Glocke läutet, kommen die Ratten aus dem Moor.' } /* Florens, 4.12., 23:03: „Der Plagenpapst für die Ratten“ – ersetzt den Rattenkönig */
     },
     cpxOwn: { hMB1: { cl: '#4a5a3a' }, hMB2: { sex: 'w', cl: '#6a2030' }, hMB3: { cl: '#5a4a2a' } },
     nem: ['Skritt', 'Quiek', 'Nagzahn', 'Brakk'],
@@ -19261,7 +19261,7 @@ const volkOfU = o => {
       }
     },
     rules:
-      '<b>Moorbrut:</b> Vor der Schlacht wird ein Streifen vor dem eigenen Heer zu Morast (Sumpf). Sumpf und Wasser bremsen die Moorbrut nicht; darin sind ihre Regimenter getarnt (erst auf 15 Schritt zu sehen) und erholen sich (2 % LP alle 2 s). <b>Moorfieber:</b> Nahkampftreffer der Moorbrut machen krank – Angriff −1, bis −2; alle 8 s springt das Fieber auf ein Nachbarregiment derselben Seite über (bis 8 Schritt). Der Seuchenpriester steckt doppelt an. <b>Masse:</b> +1 bei Mutproben je eigenem Regiment im Umkreis von 15 (höchstens +3), dafür Standhaftigkeit −2. In Wüste und Aschenland trocknet die Brut aus (−10 % LP zu Beginn). Der Krötenthron und die Moorhydra (Stufe 3) brauchen beim Kombinieren einen Erde-Stein. <b>Krötenthron:</b> Der Rattenkönig ruft alle 12 s eine Rattenflut aus dem Moor (eine halbe Horde Moorratten, höchstens drei zugleich). <b>Moorhydra:</b> ein einziges riesiges Tier mit fünf Köpfen – jeder Kopf über den ersten beißt ein eigenes Ziel in der Nähe und vergiftet es; mit den LP gehen Köpfe verloren, außerhalb des Nahkampfs wachsen sie nach. <b>Endstufen:</b> Fieberboten, Speikröte und Netzreiter kombinieren nicht weiter. <i>In der Schlacht:</i> die Linie wartet hinter dem Morast, bis der Feind hineinwatet, Horden umfassen gebundene Feinde, verwundete Ratten erholen sich im Moor und kommen zurück.'
+      '<b>Moorbrut:</b> Vor der Schlacht wird ein Streifen vor dem eigenen Heer zu Morast (Sumpf). Sumpf und Wasser bremsen die Moorbrut nicht; darin sind ihre Regimenter getarnt (erst auf 15 Schritt zu sehen) und erholen sich (2 % LP alle 2 s). <b>Moorfieber:</b> Nahkampftreffer der Moorbrut machen krank – Angriff −1, bis −2; alle 8 s springt das Fieber auf ein Nachbarregiment derselben Seite über (bis 8 Schritt). Der Seuchenpriester steckt doppelt an. <b>Masse:</b> +1 bei Mutproben je eigenem Regiment im Umkreis von 15 (höchstens +3), dafür Standhaftigkeit −2. In Wüste und Aschenland trocknet die Brut aus (−10 % LP zu Beginn). Der Krötenthron und die Moorhydra (Stufe 3) brauchen beim Kombinieren einen Erde-Stein. <b>Krötenthron:</b> Der Plagenpapst ruft alle 12 s eine Rattenflut aus dem Moor (eine halbe Horde Moorratten, höchstens drei zugleich). <b>Moorhydra:</b> ein einziges riesiges Tier mit fünf Köpfen – jeder Kopf über den ersten beißt ein eigenes Ziel in der Nähe und vergiftet es; mit den LP gehen Köpfe verloren, außerhalb des Nahkampfs wachsen sie nach. <b>Endstufen:</b> Fieberboten, Speikröte und Netzreiter kombinieren nicht weiter. <i>In der Schlacht:</i> die Linie wartet hinter dem Morast, bis der Feind hineinwatet, Horden umfassen gebundene Feinde, verwundete Ratten erholen sich im Moor und kommen zurück.'
   });
 
   /* ── Zeichnungen ── */
@@ -29250,7 +29250,7 @@ function restart() {
 /* Autobattler · Die Gefährten: Malte, René, Mathis, Philipp, Kevin, Silvia, Marcus, Frederick (Florens, 2.12.,
    22:26: „ich hätte gerne, dass folgende Namen vorkommen“; Multiple-Choice: als benannte Helden, Figuren in Ereignissen
    und feindliche Generäle, mit Beinamen).
-   Dazu Florens, Quarto, Berthold (Florens, 4.12., 22:23) und Georg (22:55); Rollen nach Florens, 4.12., 22:44 und 22:55.
+   Dazu Florens, Quarto, Berthold (Florens, 4.12., 22:23) und Georg (22:55), Nils (23:03); Rollen nach Florens, 4.12., 22:44 und 22:55.
    - GEFH: neue Wanderer-Helden (dienen jedem Volk, je mit Artefakt). 33-heroes.js nimmt sie in HERO auf; gefunden
      werden sie wie die übrigen Wanderer (Draft-Pack, Anwerben, Sieg, wartender Held) – und über ihre Begegnung
      (Ereignis-Karte in 33-ev-gefaehrten.js).
@@ -29273,6 +29273,7 @@ const GEFH = {
   wFL: { hf: '*', rk: 2, n: 'Florens Weltenbauer', ti: 'der Schöpfer dieses Spiels', ic: 'ic-MA', fx: { arm: 1, hpP: 4, tr: { rebirth: 1 } }, art: ['xFL', 'Feder des Weltenbauers', { hp: 6, ini: 2 }, null, 'MA', '#f0e6c8'], lore: 'Er hat diese Welt gebaut – jedes Feld, jedes Volk, jede Regel. Manchmal verlegt er über Nacht einen Fluss.' },
   wQU: { hf: '*', rk: 2, n: 'Quarto Allerlei', ti: 'Hansdampf in allen Gassen', ic: 'ic-HE', fx: { atk: 1, arm: 1, ini: 1, hpP: 3, tr: { mend: 1 } }, art: ['xQM', 'Gürtel der tausend Taschen', { atk: 1, arm: 1, ini: 1, hp: 4 }, null, 'GE', '#b08a50'], lore: 'Er kann fechten, flicken, kochen, rechnen und ein wenig zaubern. Nichts davon richtig – aber alles im richtigen Moment.' },
   wBE: { hf: '*', rk: 2, n: 'Berthold Schwarzwort', ti: 'Hexenmeister mit dunklem Buch', ic: 'ic-MA', fx: { bolt: 3, tr: { fear: 1 } }, art: ['xBE', 'Buch der schwarzen Worte', { atk: 3, ini: 1 }, null, 'MA', '#5a3a6a'], lore: 'Er hilft jedem, der zahlt. Was er dafür nimmt, merkt man erst später.' },
+  wNI: { hf: '*', rk: 2, n: 'Nils Eilig', ti: 'der Beschäftigte', ic: 'u-hood', fx: { atk: 1, ini: 3, tr: { hunt: 1 } }, art: ['xNI', 'Taschenuhr des Getriebenen', { ini: 3, hp: 4 }, null, 'MA', '#d0b060'], lore: 'Er hat nie Zeit. Trotzdem ist er überall – und erledigt drei Dinge, während andere eines anfangen.' },
   wGE: { hf: '*', rk: 2, n: 'Georg Tintenfass', ti: 'der Chronist', ic: 'ic-KL', fx: { atk: 1, ini: 1, tr: { holy: 1 } }, art: ['xGE', 'Chronik der Schlachten', { hp: 8, ini: 1 }, null, 'MA', '#a08a60'], lore: 'Er schreibt alles auf – jeden Sieg, jede Flucht, jedes gebrochene Wort. Wer in seiner Chronik gut dasteht, kämpft besser.' }
 };
 /* Vorname → Held (für die Generäle: wer als Held dient, führt kein feindliches Heer) */
@@ -30630,6 +30631,17 @@ Object.assign(EVT, {
     o: [
       { n: 'Ihn in den Tross aufnehmen', d: () => gefJoinD('wGE'), go: () => gefJoin('wGE') },
       { n: 'Eure Taten vorlesen lassen', d: () => `Die Männer hören von ihren Siegen: ${ewD.big(evRegs(), 'ld', 2, 'Alle Regimenter')}.`, go: () => (ew.big(evRegs(), 'ld', 2), 'Georg klappt die Chronik zu. „Das nächste Kapitel schreibt ihr.“') }
+    ]
+  },
+  gefNI: {
+    n: 'Keine Zeit!',
+    when: 'any',
+    ok: () => gefOk('wNI'),
+    why: () => 'Nils Eilig',
+    t: () => 'Ein Mann hastet durch das Lager, drei Briefe in der Hand, einen zwischen den Zähnen. „Nils. Keine Zeit. Wirklich keine Zeit. Was braucht ihr?“',
+    o: [
+      { n: 'Ihn trotzdem gewinnen', d: () => `1 Silber (oder 2 Rohstoffe) – er hat ja keine Zeit: ${gefJoinD('wNI')}`, ok: () => evStone('s').length > 0 || evRawN() >= 2, go: () => (evStone('s').length ? evPay('s') : evPayAny(2), gefJoin('wNI')) },
+      { n: 'Ihm einen Auftrag mitgeben', d: () => `Nils erledigt es nebenbei: ${ewD.big(ewTop(evRegs(), 2), 'ini', 3)}.`, go: () => (ew.big(ewTop(evRegs(), 2), 'ini', 3), 'Nils ist schon wieder weg, bevor ihr Danke sagen könnt.') }
     ]
   }
 });
@@ -32854,7 +32866,7 @@ const HART = {
   /* Moorbrut */
   xMB1: { rhalf: 1 } /* Nassfellmantel */,
   xMB2: { rg: 2 } /* Egelglas */,
-  xMB3: { fear: 1 } /* Knotenkrone */,
+  xMB3: { fear: 1 } /* Pestmitra */,
   /* die Gefährten */
   xMT: { stun: 1 } /* Eisenfaust */,
   xRE: { haste: 0.15 } /* Glückswürfel aus Bein */,
@@ -32867,7 +32879,8 @@ const HART = {
   xFL: { dispel: 1 } /* Feder des Weltenbauers */,
   xQM: { haste: 0.15 } /* Gürtel der tausend Taschen */,
   xBE: { sap: 1 } /* Buch der schwarzen Worte */,
-  xGE: { glare: 1 } /* Chronik der Schlachten */
+  xGE: { glare: 1 } /* Chronik der Schlachten */,
+  xNI: { jump: 1 } /* Taschenuhr des Getriebenen */
 };
 /* Artefakte für den Platz ✦ der Charaktere */
 const heldArts = () => Object.keys(RELI).filter(id => /^x/.test(id) && RELI[id].leg && (RELI[id].sl || 'a') === 'a');
@@ -33154,7 +33167,7 @@ hookOn('render', () => {
 /* Regeltext (43-rules) */
 const foeRules = ul =>
   ul([
-    `<b>Der feindliche General:</b> Jedes KI-Heer wird von einem General mit Namen geführt. Zu Beginn jeder Runde hält dein nächster Gegner eine Rede – und verrät dabei, auf welche Regimenter er baut (die drei wertvollsten, mit Rolle), welche Gegenstände und Helden er hat und wie eure letzte Begegnung ausging. Vor der Schlacht ruft er dir noch etwas zu. Wird er dein Erzfeind, behält er seinen Namen. Manche Heere führen Malte, René, Mathis, Philipp, Kevin, Silvia, Marcus, Frederick, Florens, Quarto, Berthold oder Georg – besiegst du sie, schließen sie sich dir manchmal als Helden an.`
+    `<b>Der feindliche General:</b> Jedes KI-Heer wird von einem General mit Namen geführt. Zu Beginn jeder Runde hält dein nächster Gegner eine Rede – und verrät dabei, auf welche Regimenter er baut (die drei wertvollsten, mit Rolle), welche Gegenstände und Helden er hat und wie eure letzte Begegnung ausging. Vor der Schlacht ruft er dir noch etwas zu. Wird er dein Erzfeind, behält er seinen Namen. Manche Heere führen Malte, René, Mathis, Philipp, Kevin, Silvia, Marcus, Frederick, Florens, Quarto, Berthold, Georg oder Nils – besiegst du sie, schließen sie sich dir manchmal als Helden an.`
   ]);
 
 /* Autobattler · Ruf des Heeres (Florens, 2.12., 23:02: „Ich hätte gerne, dass das Spiel noch mehr auf Aktionen des
@@ -34098,6 +34111,7 @@ const GEFM = {
   wRE: { h: 0 },
   wQU: { h: 0 },
   wGE: { h: 0 },
+  wNI: { h: 0 },
   wMH: { h: -1, ja: 'Das war eine Herausforderung nach meinem Geschmack!', nein: 'Feige. Wo bleibt der Kampf?', geht: 'Ich suche mir einen Herrn, der sich etwas traut.' },
   wMT: { h: -1, ja: 'Ha! So redet man mit denen.', nein: 'Zu weich. Viel zu weich.', geht: 'Ich prügle mich lieber für jemanden, der zuschlägt.' },
   wBE: { h: -2, ja: 'Ja … Angst ist die stärkste Mauer.', nein: 'Gnade? Wie langweilig. Wie schwach.', geht: 'Ihr seid mir zu weich geworden. Meine Worte suchen sich einen grausameren Herrn.' },
@@ -34211,7 +34225,7 @@ UNITTAGS.push(u => {
 });
 REAKX.push(
   () =>
-    `<b>Gefährten haben eine Meinung:</b> Silvia, Philipp, Marcus, Frederick und Florens schätzen Gnade, Malte, Mathis, Kevin und Berthold Härte (Silvia, Kevin und Berthold besonders); René, Quarto und Georg ist es gleich. Sie kommentieren deine Entscheidungen, und ihre Treue steigt oder fällt. Ergebene Gefährten geben ihrem Regiment +1 Mut und +1 Angriff. Wer zu oft gegen seine Überzeugung handeln muss, verlässt dich – samt Artefakt – und führt fortan ein feindliches Heer.`
+    `<b>Gefährten haben eine Meinung:</b> Silvia, Philipp, Marcus, Frederick und Florens schätzen Gnade, Malte, Mathis, Kevin und Berthold Härte (Silvia, Kevin und Berthold besonders); René, Quarto, Georg und Nils ist es gleich. Sie kommentieren deine Entscheidungen, und ihre Treue steigt oder fällt. Ergebene Gefährten geben ihrem Regiment +1 Mut und +1 Angriff. Wer zu oft gegen seine Überzeugung handeln muss, verlässt dich – samt Artefakt – und führt fortan ein feindliches Heer.`
 );
 
 /* Autobattler · Ruf bei den Völkern (Florens, 3.12., 05:08 – Vorschlag 5 der zweiten Runde). Doc: claude/reaktionen-2.md

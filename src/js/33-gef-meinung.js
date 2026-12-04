@@ -20,6 +20,7 @@ const GEFM = {
   wRE: { h: 0 },
   wQU: { h: 0 },
   wGE: { h: 0 },
+  wNI: { h: 0 },
   wMH: { h: -1, ja: 'Das war eine Herausforderung nach meinem Geschmack!', nein: 'Feige. Wo bleibt der Kampf?', geht: 'Ich suche mir einen Herrn, der sich etwas traut.' },
   wMT: { h: -1, ja: 'Ha! So redet man mit denen.', nein: 'Zu weich. Viel zu weich.', geht: 'Ich prügle mich lieber für jemanden, der zuschlägt.' },
   wBE: { h: -2, ja: 'Ja … Angst ist die stärkste Mauer.', nein: 'Gnade? Wie langweilig. Wie schwach.', geht: 'Ihr seid mir zu weich geworden. Meine Worte suchen sich einen grausameren Herrn.' },
@@ -133,5 +134,5 @@ UNITTAGS.push(u => {
 });
 REAKX.push(
   () =>
-    `<b>Gefährten haben eine Meinung:</b> Silvia, Philipp, Marcus, Frederick und Florens schätzen Gnade, Malte, Mathis, Kevin und Berthold Härte (Silvia, Kevin und Berthold besonders); René, Quarto und Georg ist es gleich. Sie kommentieren deine Entscheidungen, und ihre Treue steigt oder fällt. Ergebene Gefährten geben ihrem Regiment +1 Mut und +1 Angriff. Wer zu oft gegen seine Überzeugung handeln muss, verlässt dich – samt Artefakt – und führt fortan ein feindliches Heer.`
+    `<b>Gefährten haben eine Meinung:</b> Silvia, Philipp, Marcus, Frederick und Florens schätzen Gnade, Malte, Mathis, Kevin und Berthold Härte (Silvia, Kevin und Berthold besonders); René, Quarto, Georg und Nils ist es gleich. Sie kommentieren deine Entscheidungen, und ihre Treue steigt oder fällt. Ergebene Gefährten geben ihrem Regiment +1 Mut und +1 Angriff. Wer zu oft gegen seine Überzeugung handeln muss, verlässt dich – samt Artefakt – und führt fortan ein feindliches Heer.`
 );

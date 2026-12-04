@@ -146,5 +146,16 @@ Object.assign(EVT, {
       { n: 'Ihn in den Tross aufnehmen', d: () => gefJoinD('wGE'), go: () => gefJoin('wGE') },
       { n: 'Eure Taten vorlesen lassen', d: () => `Die Männer hören von ihren Siegen: ${ewD.big(evRegs(), 'ld', 2, 'Alle Regimenter')}.`, go: () => (ew.big(evRegs(), 'ld', 2), 'Georg klappt die Chronik zu. „Das nächste Kapitel schreibt ihr.“') }
     ]
+  },
+  gefNI: {
+    n: 'Keine Zeit!',
+    when: 'any',
+    ok: () => gefOk('wNI'),
+    why: () => 'Nils Eilig',
+    t: () => 'Ein Mann hastet durch das Lager, drei Briefe in der Hand, einen zwischen den Zähnen. „Nils. Keine Zeit. Wirklich keine Zeit. Was braucht ihr?“',
+    o: [
+      { n: 'Ihn trotzdem gewinnen', d: () => `1 Silber (oder 2 Rohstoffe) – er hat ja keine Zeit: ${gefJoinD('wNI')}`, ok: () => evStone('s').length > 0 || evRawN() >= 2, go: () => (evStone('s').length ? evPay('s') : evPayAny(2), gefJoin('wNI')) },
+      { n: 'Ihm einen Auftrag mitgeben', d: () => `Nils erledigt es nebenbei: ${ewD.big(ewTop(evRegs(), 2), 'ini', 3)}.`, go: () => (ew.big(ewTop(evRegs(), 2), 'ini', 3), 'Nils ist schon wieder weg, bevor ihr Danke sagen könnt.') }
+    ]
   }
 });

@@ -42,7 +42,7 @@ const HART = {
   /* Moorbrut */
   xMB1: { rhalf: 1 } /* Nassfellmantel */,
   xMB2: { rg: 2 } /* Egelglas */,
-  xMB3: { fear: 1 } /* Knotenkrone */,
+  xMB3: { fear: 1 } /* Pestmitra */,
   /* die Gefährten */
   xMT: { stun: 1 } /* Eisenfaust */,
   xRE: { haste: 0.15 } /* Glückswürfel aus Bein */,
@@ -55,7 +55,8 @@ const HART = {
   xFL: { dispel: 1 } /* Feder des Weltenbauers */,
   xQM: { haste: 0.15 } /* Gürtel der tausend Taschen */,
   xBE: { sap: 1 } /* Buch der schwarzen Worte */,
-  xGE: { glare: 1 } /* Chronik der Schlachten */
+  xGE: { glare: 1 } /* Chronik der Schlachten */,
+  xNI: { jump: 1 } /* Taschenuhr des Getriebenen */
 };
 /* Artefakte für den Platz ✦ der Charaktere */
 const heldArts = () => Object.keys(RELI).filter(id => /^x/.test(id) && RELI[id].leg && (RELI[id].sl || 'a') === 'a');
