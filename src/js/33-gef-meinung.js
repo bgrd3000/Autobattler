@@ -19,9 +19,9 @@ const GEFM = {
   wRE: { h: 0 },
   wMH: { h: -1, ja: 'Endlich knallt es mal!', nein: 'Gnade? Dafür habe ich kein Pulver eingepackt.', geht: 'Bei euch wird ja nie etwas angezündet. Ich suche mir ein lauteres Heer.' },
   wMT: { h: -1, ja: 'Ha! So redet man mit denen.', nein: 'Zu weich. Viel zu weich.', geht: 'Ich prügle mich lieber für jemanden, der zuschlägt.' },
-  wFL: { h: 1, ja: 'Gut gewählt. Das schreibe ich an die Tafel.', nein: 'Das war nicht der Plan, den wir geübt haben.', geht: 'Ich unterrichte Feldherren, keine Schlächter. Die Stunde ist vorbei.' },
+  wFL: { h: 1, ja: 'Wer schützt, was er hat, baut auf festen Grund.', nein: 'Auf Blut baue ich nicht.', geht: 'Ich baue Mauern für Menschen, nicht für Henker. Lebt wohl.' },
   wQU: { h: 0 },
-  wBE: { h: -1, ja: 'Erst Ordnung, dann Mauern. So steht ein Lager.', nein: 'Weich gebaut fällt bei der ersten Flut.', geht: 'Auf Sand baue ich nicht. Ich suche mir festeren Grund.' },
+  wBE: { h: -2, ja: 'Ja … Angst ist die stärkste Mauer.', nein: 'Gnade? Wie langweilig. Wie schwach.', geht: 'Ihr seid mir zu weich geworden. Meine Worte suchen sich einen grausameren Herrn.' },
   wKV: { h: -2, ja: 'Das Rudel nimmt sich, was es braucht.', nein: 'Wölfe teilen ihre Beute nicht mit Schafen.', geht: 'Ich folge keinem Hirten. Das Rudel ruft.' }
 };
 const gefT = c => ((S && S.gefT) || {})[c] || 0,
@@ -132,5 +132,5 @@ UNITTAGS.push(u => {
 });
 REAKX.push(
   () =>
-    `<b>Gefährten haben eine Meinung:</b> Silvia, Philipp, Marcus, Frederick und Florens schätzen Gnade, Malte, Mathis, Berthold und Kevin Härte (Silvia und Kevin besonders); René und Quarto ist es gleich. Sie kommentieren deine Entscheidungen, und ihre Treue steigt oder fällt. Ergebene Gefährten geben ihrem Regiment +1 Mut und +1 Angriff. Wer zu oft gegen seine Überzeugung handeln muss, verlässt dich – samt Artefakt – und führt fortan ein feindliches Heer.`
+    `<b>Gefährten haben eine Meinung:</b> Silvia, Philipp, Marcus, Frederick und Florens schätzen Gnade, Malte, Mathis, Kevin und Berthold Härte (Silvia, Kevin und Berthold besonders); René und Quarto ist es gleich. Sie kommentieren deine Entscheidungen, und ihre Treue steigt oder fällt. Ergebene Gefährten geben ihrem Regiment +1 Mut und +1 Angriff. Wer zu oft gegen seine Überzeugung handeln muss, verlässt dich – samt Artefakt – und führt fortan ein feindliches Heer.`
 );

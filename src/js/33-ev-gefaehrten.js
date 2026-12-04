@@ -106,36 +106,36 @@ Object.assign(EVT, {
   },
   /* Florens, 4.12., 22:23: Florens, Quarto, Berthold */
   gefFL: {
-    n: 'Die Kreidetafel',
+    n: 'Der Wall über Nacht',
     when: 'any',
     ok: () => gefOk('wFL'),
-    why: () => 'Florens Kreidehand',
-    t: () => 'Im Lager steht ein Mann vor einer schwarzen Tafel und zeichnet mit Kreide eure letzte Schlacht nach – jeden Fehler, jede Lücke. „Florens“, sagt er, ohne sich umzudrehen. „Setzt euch. Wir fangen von vorne an.“',
+    why: () => 'Florens Steinsetzer',
+    t: () => 'Am Morgen steht um euer Lager ein Wall, den gestern noch niemand gebaut hatte. Davor sitzt ein staubiger Mann mit Senkblei. „Florens. Euer Lager war schief.“',
     o: [
-      { n: 'Ihn als Lehrmeister gewinnen', d: () => `1 Arkan (oder 2 Rohstoffe) für Kreide und Bücher: ${gefJoinD('wFL')}`, ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), gefJoin('wFL')) },
-      { n: 'Eine Unterrichtsstunde nehmen', d: () => `Florens drillt eure Truppen eine Nacht lang: ${ewD.big(evRegs(), 'ini', 2, 'Alle Regimenter')}.`, go: () => (ew.big(evRegs(), 'ini', 2), 'Florens wischt die Tafel sauber. „Morgen ist Prüfung.“') }
+      { n: 'Ihn als Baumeister gewinnen', d: () => `2 Rohstoffe für Werkzeug: ${gefJoinD('wFL')}`, ok: () => evRawN() >= 2, go: () => (evPayAny(2), gefJoin('wFL')) },
+      { n: 'Schanzen bauen lassen', d: () => `Florens baut euch Stellungen: ${ewD.terr('fort', 'me')}.`, go: () => (ew.terr('fort', 'me'), 'Florens klopft den letzten Stein fest und wandert weiter.') }
     ]
   },
   gefQU: {
-    n: 'Der Quartiermeister',
+    n: 'Der Mann mit dem Bauchladen',
     when: 'any',
     ok: () => gefOk('wQU'),
-    why: () => 'Quarto Vollmaß',
-    t: () => 'Ein beleibter Mann mit Rechenbrett zählt eure Vorräte nach, bevor ihn jemand fragt. „Quarto. Ihr habt zu viel Salz und zu wenig Zwieback. Das kann ich richten – gegen Bezahlung.“',
+    why: () => 'Quarto Allerlei',
+    t: () => 'Ein Mann mit einem Bauchladen voller Krimskrams flickt einen Stiefel, rührt den Kessel um und erklärt nebenbei einem Schützen, wie man zielt. „Quarto. Ich kann alles – ein bisschen.“',
     o: [
-      { n: 'Ihn in Dienst nehmen', d: () => `1 Silber (oder 2 Rohstoffe): ${gefJoinD('wQU')}`, ok: () => evStone('s').length > 0 || evRawN() >= 2, go: () => (evStone('s').length ? evPay('s') : evPayAny(2), gefJoin('wQU')) },
-      { n: 'Die Vorräte ordnen lassen', d: () => `1 Rohstoff: Quarto teilt neu ein – ${ewD.big(evRegs(), 'hpP', 20, 'Alle Regimenter')}.`, ok: () => evRawN() > 0, go: () => (evPayAny(1), ew.big(evRegs(), 'hpP', 20), 'Quarto schreibt die Rechnung und zieht weiter. Die Männer sind satt.') }
+      { n: 'Ihn mitnehmen', d: () => `1 Silber (oder 2 Rohstoffe): ${gefJoinD('wQU')}`, ok: () => evStone('s').length > 0 || evRawN() >= 2, go: () => (evStone('s').length ? evPay('s') : evPayAny(2), gefJoin('wQU')) },
+      { n: 'Überall ein wenig helfen lassen', d: () => `1 Rohstoff: Quarto geht von Zelt zu Zelt – ${ewD.big(evRegs(), 'hpP', 20, 'Alle Regimenter')}.`, ok: () => evRawN() > 0, go: () => (evPayAny(1), ew.big(evRegs(), 'hpP', 20), 'Quarto hat geflickt, gekocht und getröstet – und ist am Morgen fort.') }
     ]
   },
   gefBE: {
-    n: 'Der Wall über Nacht',
+    n: 'Das schwarze Buch',
     when: 'any',
     ok: () => gefOk('wBE'),
-    why: () => 'Berthold Steinsetzer',
-    t: () => 'Am Morgen steht um euer Lager ein Wall, den gestern noch niemand gebaut hatte. Davor sitzt ein staubiger Mann mit Senkblei. „Berthold. Euer Lager war schief.“',
+    why: () => 'Berthold Schwarzwort',
+    t: () => 'Am Rand des Lagers brennt ein Feuer mit grünlicher Flamme. Ein hagerer Mann blättert in einem Buch, dessen Seiten flüstern. „Berthold“, sagt er lächelnd. „Ich kann euch helfen. Fragt nur nicht, wie.“',
     o: [
-      { n: 'Ihn als Baumeister gewinnen', d: () => `2 Rohstoffe für Werkzeug: ${gefJoinD('wBE')}`, ok: () => evRawN() >= 2, go: () => (evPayAny(2), gefJoin('wBE')) },
-      { n: 'Schanzen bauen lassen', d: () => `Berthold baut euch Stellungen: ${ewD.terr('fort', 'me')}.`, go: () => (ew.terr('fort', 'me'), 'Berthold klopft den letzten Stein fest und wandert weiter.') }
+      { n: 'Den Pakt schließen', d: () => `1 Arkan (oder 2 Rohstoffe): ${gefJoinD('wBE')}`, ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), gefJoin('wBE')) },
+      { n: 'Einen Fluch kaufen', d: () => `Der Gegner beginnt angeschlagen (−20 % LP) – doch eure Männer fürchten den Hexer: ${ewD.big(evRegs(), 'ld', -2, 'alle Regimenter')}.`, ok: () => evFoe().length > 0, go: () => (ew.wnd(evFoe(), 20), ew.big(evRegs(), 'ld', -2), 'Berthold flüstert drei Worte ins Feuer. Am Horizont schreit jemand.') }
     ]
   }
 });

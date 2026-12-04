@@ -29268,9 +29268,9 @@ const GEFH = {
   wMC: { hf: '*', rk: 2, n: 'Marcus Rabenbanner', ti: 'Bannerträger ohne Heer', ic: 'u-banner2', fx: { atk: 1, arm: 1, tr: { fear: 1 } }, art: ['xMC', 'Rabenbanner', { arm: 2, hp: 6 }, null, 'GE', '#3a3a48'], lore: 'Sein Heer ist längst Staub. Das Banner aber flattert, und die Raben folgen ihm.' },
   wFR: { hf: '*', rk: 2, n: 'Frederick Sternenruf', ti: 'Sterndeuter und Zauberer', ic: 'ic-MA', fx: { bolt: 3, tr: { glare: 1 } }, art: ['xFR', 'Sternenstab', { hp: 6, ini: 2 }, null, 'MA', '#9fb8ff'], lore: 'Er liest das Schicksal in den Sternen. Seines hat er nie nachgeschlagen.' },
   /* Florens, 4.12., 22:23: „weitere Namen einfügen: Florens, Quarto, Berthold“ */
-  wFL: { hf: '*', rk: 2, n: 'Florens Kreidehand', ti: 'Lehrmeister der Feldherren', ic: 'ic-HE', fx: { atk: 1, ini: 2, tr: { steady: 1 } }, art: ['xFL', 'Kreidetafel der Schlachtpläne', { ini: 2, hp: 6 }, null, 'MA', '#e8e4d8'], lore: 'Er hat mehr Feldherren unterrichtet, als es Schlachten gibt. Wer bei ihm gelernt hat, flieht nicht – er weiß, was als Nächstes kommt.' },
-  wQU: { hf: '*', rk: 2, n: 'Quarto Vollmaß', ti: 'Quartiermeister des Trosses', ic: 'ic-KL', fx: { hpP: 6, tr: { mend: 2 } }, art: ['xQM', 'Unerschöpfliche Proviantkiste', { hp: 10, arm: 1 }, null, 'GE', '#b08a50'], lore: 'Kein Heer ist je unter ihm verhungert. Woher er im tiefsten Winter frisches Brot nimmt, verrät er nicht.' },
-  wBE: { hf: '*', rk: 2, n: 'Berthold Steinsetzer', ti: 'Baumeister der Schanzen', ic: 'ic-SI', fx: { arm: 1, hpP: 4, tr: { shield: 1 } }, art: ['xBE', 'Senkblei des Baumeisters', { arm: 3, hp: 4 }, null, 'SI', '#8a8f96'], lore: 'Wo Berthold eine Nacht lagert, steht am Morgen ein Wall. Wo er zwei Nächte lagert, eine Burg.' }
+  wFL: { hf: '*', rk: 2, n: 'Florens Steinsetzer', ti: 'Baumeister der Schanzen', ic: 'ic-SI', fx: { arm: 1, hpP: 4, tr: { shield: 1 } }, art: ['xFL', 'Senkblei des Baumeisters', { arm: 3, hp: 4 }, null, 'SI', '#8a8f96'], lore: 'Wo Florens eine Nacht lagert, steht am Morgen ein Wall. Wo er zwei Nächte lagert, eine Burg.' },
+  wQU: { hf: '*', rk: 2, n: 'Quarto Allerlei', ti: 'Hansdampf in allen Gassen', ic: 'ic-HE', fx: { atk: 1, arm: 1, ini: 1, hpP: 3, tr: { mend: 1 } }, art: ['xQM', 'Gürtel der tausend Taschen', { atk: 1, arm: 1, ini: 1, hp: 4 }, null, 'GE', '#b08a50'], lore: 'Er kann fechten, flicken, kochen, rechnen und ein wenig zaubern. Nichts davon richtig – aber alles im richtigen Moment.' },
+  wBE: { hf: '*', rk: 2, n: 'Berthold Schwarzwort', ti: 'Hexenmeister mit dunklem Buch', ic: 'ic-MA', fx: { bolt: 3, tr: { fear: 1 } }, art: ['xBE', 'Buch der schwarzen Worte', { atk: 3, ini: 1 }, null, 'MA', '#5a3a6a'], lore: 'Er hilft jedem, der zahlt. Was er dafür nimmt, merkt man erst später.' }
 };
 /* Vorname → Held (für die Generäle: wer als Held dient, führt kein feindliches Heer) */
 const GEFN = Object.fromEntries(Object.entries(GEFH).map(([c, H]) => [H.n.split(' ')[0], c]));
@@ -30588,36 +30588,36 @@ Object.assign(EVT, {
   },
   /* Florens, 4.12., 22:23: Florens, Quarto, Berthold */
   gefFL: {
-    n: 'Die Kreidetafel',
+    n: 'Der Wall über Nacht',
     when: 'any',
     ok: () => gefOk('wFL'),
-    why: () => 'Florens Kreidehand',
-    t: () => 'Im Lager steht ein Mann vor einer schwarzen Tafel und zeichnet mit Kreide eure letzte Schlacht nach – jeden Fehler, jede Lücke. „Florens“, sagt er, ohne sich umzudrehen. „Setzt euch. Wir fangen von vorne an.“',
+    why: () => 'Florens Steinsetzer',
+    t: () => 'Am Morgen steht um euer Lager ein Wall, den gestern noch niemand gebaut hatte. Davor sitzt ein staubiger Mann mit Senkblei. „Florens. Euer Lager war schief.“',
     o: [
-      { n: 'Ihn als Lehrmeister gewinnen', d: () => `1 Arkan (oder 2 Rohstoffe) für Kreide und Bücher: ${gefJoinD('wFL')}`, ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), gefJoin('wFL')) },
-      { n: 'Eine Unterrichtsstunde nehmen', d: () => `Florens drillt eure Truppen eine Nacht lang: ${ewD.big(evRegs(), 'ini', 2, 'Alle Regimenter')}.`, go: () => (ew.big(evRegs(), 'ini', 2), 'Florens wischt die Tafel sauber. „Morgen ist Prüfung.“') }
+      { n: 'Ihn als Baumeister gewinnen', d: () => `2 Rohstoffe für Werkzeug: ${gefJoinD('wFL')}`, ok: () => evRawN() >= 2, go: () => (evPayAny(2), gefJoin('wFL')) },
+      { n: 'Schanzen bauen lassen', d: () => `Florens baut euch Stellungen: ${ewD.terr('fort', 'me')}.`, go: () => (ew.terr('fort', 'me'), 'Florens klopft den letzten Stein fest und wandert weiter.') }
     ]
   },
   gefQU: {
-    n: 'Der Quartiermeister',
+    n: 'Der Mann mit dem Bauchladen',
     when: 'any',
     ok: () => gefOk('wQU'),
-    why: () => 'Quarto Vollmaß',
-    t: () => 'Ein beleibter Mann mit Rechenbrett zählt eure Vorräte nach, bevor ihn jemand fragt. „Quarto. Ihr habt zu viel Salz und zu wenig Zwieback. Das kann ich richten – gegen Bezahlung.“',
+    why: () => 'Quarto Allerlei',
+    t: () => 'Ein Mann mit einem Bauchladen voller Krimskrams flickt einen Stiefel, rührt den Kessel um und erklärt nebenbei einem Schützen, wie man zielt. „Quarto. Ich kann alles – ein bisschen.“',
     o: [
-      { n: 'Ihn in Dienst nehmen', d: () => `1 Silber (oder 2 Rohstoffe): ${gefJoinD('wQU')}`, ok: () => evStone('s').length > 0 || evRawN() >= 2, go: () => (evStone('s').length ? evPay('s') : evPayAny(2), gefJoin('wQU')) },
-      { n: 'Die Vorräte ordnen lassen', d: () => `1 Rohstoff: Quarto teilt neu ein – ${ewD.big(evRegs(), 'hpP', 20, 'Alle Regimenter')}.`, ok: () => evRawN() > 0, go: () => (evPayAny(1), ew.big(evRegs(), 'hpP', 20), 'Quarto schreibt die Rechnung und zieht weiter. Die Männer sind satt.') }
+      { n: 'Ihn mitnehmen', d: () => `1 Silber (oder 2 Rohstoffe): ${gefJoinD('wQU')}`, ok: () => evStone('s').length > 0 || evRawN() >= 2, go: () => (evStone('s').length ? evPay('s') : evPayAny(2), gefJoin('wQU')) },
+      { n: 'Überall ein wenig helfen lassen', d: () => `1 Rohstoff: Quarto geht von Zelt zu Zelt – ${ewD.big(evRegs(), 'hpP', 20, 'Alle Regimenter')}.`, ok: () => evRawN() > 0, go: () => (evPayAny(1), ew.big(evRegs(), 'hpP', 20), 'Quarto hat geflickt, gekocht und getröstet – und ist am Morgen fort.') }
     ]
   },
   gefBE: {
-    n: 'Der Wall über Nacht',
+    n: 'Das schwarze Buch',
     when: 'any',
     ok: () => gefOk('wBE'),
-    why: () => 'Berthold Steinsetzer',
-    t: () => 'Am Morgen steht um euer Lager ein Wall, den gestern noch niemand gebaut hatte. Davor sitzt ein staubiger Mann mit Senkblei. „Berthold. Euer Lager war schief.“',
+    why: () => 'Berthold Schwarzwort',
+    t: () => 'Am Rand des Lagers brennt ein Feuer mit grünlicher Flamme. Ein hagerer Mann blättert in einem Buch, dessen Seiten flüstern. „Berthold“, sagt er lächelnd. „Ich kann euch helfen. Fragt nur nicht, wie.“',
     o: [
-      { n: 'Ihn als Baumeister gewinnen', d: () => `2 Rohstoffe für Werkzeug: ${gefJoinD('wBE')}`, ok: () => evRawN() >= 2, go: () => (evPayAny(2), gefJoin('wBE')) },
-      { n: 'Schanzen bauen lassen', d: () => `Berthold baut euch Stellungen: ${ewD.terr('fort', 'me')}.`, go: () => (ew.terr('fort', 'me'), 'Berthold klopft den letzten Stein fest und wandert weiter.') }
+      { n: 'Den Pakt schließen', d: () => `1 Arkan (oder 2 Rohstoffe): ${gefJoinD('wBE')}`, ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), gefJoin('wBE')) },
+      { n: 'Einen Fluch kaufen', d: () => `Der Gegner beginnt angeschlagen (−20 % LP) – doch eure Männer fürchten den Hexer: ${ewD.big(evRegs(), 'ld', -2, 'alle Regimenter')}.`, ok: () => evFoe().length > 0, go: () => (ew.wnd(evFoe(), 20), ew.big(evRegs(), 'ld', -2), 'Berthold flüstert drei Worte ins Feuer. Am Horizont schreit jemand.') }
     ]
   }
 });
@@ -32852,9 +32852,9 @@ const HART = {
   xSI: { rg: 2 } /* Lichtgewebter Verband */,
   xMC: { sap: 1 } /* Rabenbanner */,
   xFR: { jump: 1 } /* Sternenstab */,
-  xFL: { haste: 0.15 } /* Kreidetafel der Schlachtpläne */,
-  xQM: { rg: 2 } /* Unerschöpfliche Proviantkiste */,
-  xBE: { rhalf: 1 } /* Senkblei des Baumeisters */
+  xFL: { rhalf: 1 } /* Senkblei des Baumeisters */,
+  xQM: { haste: 0.15 } /* Gürtel der tausend Taschen */,
+  xBE: { sap: 1 } /* Buch der schwarzen Worte */
 };
 /* Artefakte für den Platz ✦ der Charaktere */
 const heldArts = () => Object.keys(RELI).filter(id => /^x/.test(id) && RELI[id].leg && (RELI[id].sl || 'a') === 'a');
@@ -34084,9 +34084,9 @@ const GEFM = {
   wRE: { h: 0 },
   wMH: { h: -1, ja: 'Endlich knallt es mal!', nein: 'Gnade? Dafür habe ich kein Pulver eingepackt.', geht: 'Bei euch wird ja nie etwas angezündet. Ich suche mir ein lauteres Heer.' },
   wMT: { h: -1, ja: 'Ha! So redet man mit denen.', nein: 'Zu weich. Viel zu weich.', geht: 'Ich prügle mich lieber für jemanden, der zuschlägt.' },
-  wFL: { h: 1, ja: 'Gut gewählt. Das schreibe ich an die Tafel.', nein: 'Das war nicht der Plan, den wir geübt haben.', geht: 'Ich unterrichte Feldherren, keine Schlächter. Die Stunde ist vorbei.' },
+  wFL: { h: 1, ja: 'Wer schützt, was er hat, baut auf festen Grund.', nein: 'Auf Blut baue ich nicht.', geht: 'Ich baue Mauern für Menschen, nicht für Henker. Lebt wohl.' },
   wQU: { h: 0 },
-  wBE: { h: -1, ja: 'Erst Ordnung, dann Mauern. So steht ein Lager.', nein: 'Weich gebaut fällt bei der ersten Flut.', geht: 'Auf Sand baue ich nicht. Ich suche mir festeren Grund.' },
+  wBE: { h: -2, ja: 'Ja … Angst ist die stärkste Mauer.', nein: 'Gnade? Wie langweilig. Wie schwach.', geht: 'Ihr seid mir zu weich geworden. Meine Worte suchen sich einen grausameren Herrn.' },
   wKV: { h: -2, ja: 'Das Rudel nimmt sich, was es braucht.', nein: 'Wölfe teilen ihre Beute nicht mit Schafen.', geht: 'Ich folge keinem Hirten. Das Rudel ruft.' }
 };
 const gefT = c => ((S && S.gefT) || {})[c] || 0,
@@ -34197,7 +34197,7 @@ UNITTAGS.push(u => {
 });
 REAKX.push(
   () =>
-    `<b>Gefährten haben eine Meinung:</b> Silvia, Philipp, Marcus, Frederick und Florens schätzen Gnade, Malte, Mathis, Berthold und Kevin Härte (Silvia und Kevin besonders); René und Quarto ist es gleich. Sie kommentieren deine Entscheidungen, und ihre Treue steigt oder fällt. Ergebene Gefährten geben ihrem Regiment +1 Mut und +1 Angriff. Wer zu oft gegen seine Überzeugung handeln muss, verlässt dich – samt Artefakt – und führt fortan ein feindliches Heer.`
+    `<b>Gefährten haben eine Meinung:</b> Silvia, Philipp, Marcus, Frederick und Florens schätzen Gnade, Malte, Mathis, Kevin und Berthold Härte (Silvia, Kevin und Berthold besonders); René und Quarto ist es gleich. Sie kommentieren deine Entscheidungen, und ihre Treue steigt oder fällt. Ergebene Gefährten geben ihrem Regiment +1 Mut und +1 Angriff. Wer zu oft gegen seine Überzeugung handeln muss, verlässt dich – samt Artefakt – und führt fortan ein feindliches Heer.`
 );
 
 /* Autobattler · Ruf bei den Völkern (Florens, 3.12., 05:08 – Vorschlag 5 der zweiten Runde). Doc: claude/reaktionen-2.md

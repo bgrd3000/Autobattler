@@ -52,9 +52,9 @@ const HART = {
   xSI: { rg: 2 } /* Lichtgewebter Verband */,
   xMC: { sap: 1 } /* Rabenbanner */,
   xFR: { jump: 1 } /* Sternenstab */,
-  xFL: { haste: 0.15 } /* Kreidetafel der Schlachtpläne */,
-  xQM: { rg: 2 } /* Unerschöpfliche Proviantkiste */,
-  xBE: { rhalf: 1 } /* Senkblei des Baumeisters */
+  xFL: { rhalf: 1 } /* Senkblei des Baumeisters */,
+  xQM: { haste: 0.15 } /* Gürtel der tausend Taschen */,
+  xBE: { sap: 1 } /* Buch der schwarzen Worte */
 };
 /* Artefakte für den Platz ✦ der Charaktere */
 const heldArts = () => Object.keys(RELI).filter(id => /^x/.test(id) && RELI[id].leg && (RELI[id].sl || 'a') === 'a');
