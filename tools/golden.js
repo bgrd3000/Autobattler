@@ -3,7 +3,10 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
 const RD = process.env.RD || path.join(__dirname, '..', 'src');
 const order = JSON.parse(fs.readFileSync(path.join(RD, 'order.json'), 'utf8'));
-const game = order.map(f => fs.readFileSync(path.join(RD, 'js', f), 'utf8')).join('\n');
+/* wie tools/build.py: Module unter "hold" in build.json gehören nicht zum Auslieferungsstand */
+const BJ = path.join(RD, 'build.json');
+const hold = fs.existsSync(BJ) ? JSON.parse(fs.readFileSync(BJ, 'utf8')).hold || [] : [];
+const game = order.filter(f => !hold.includes(f)).map(f => fs.readFileSync(path.join(RD, 'js', f), 'utf8')).join('\n');
 const stub = `let __s=12345;Math.random=()=>((__s=(Math.imul(__s,1103515245)+12345)>>>0)/4294967296);
 const mkEl=()=>({addEventListener(){},getBoundingClientRect(){return{left:0,top:0,width:80,height:100}},innerHTML:'',textContent:'',hidden:false,style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},appendChild(){},append(){},remove(){},setAttribute(){},querySelector(){return mkEl()},querySelectorAll(){return[]},animate(){},offsetWidth:0});
 const els={};var CLICK;globalThis.document={currentScript:{src:'test'},getElementById:id=>els[id]||(els[id]=mkEl()),createElement:mkEl,createElementNS:mkEl,addEventListener:(t,f)=>{if(t==='click')CLICK=f}};
@@ -12,7 +15,17 @@ const test = `
 const H=x=>__h(JSON.stringify(x,(k,v)=>typeof v==='number'?Math.round(v*1000)/1000:v));
 const html=()=>H(Object.keys(els).sort().map(k=>[k,els[k].innerHTML]));
 const click=(a,v)=>CLICK({target:{closest:()=>({dataset:{a,v}})}});
-for(const F of ['ba','de','zw','or','he']){
+/* Tabellen: Einheitenwerte, Rollen, Gegenstände, Steine, Strategien, Karten, Charaktere, Helden – je Eintrag ein Hash,
+   damit ein Umbau der Inhalte (claude/umbau-geruest-module.md) zeigt, welcher Eintrag sich geändert hat */
+const tab=(n,T)=>{try{const o=T();for(const k of Object.keys(o).sort())__log('tab '+n+' '+k+' '+H(o[k]));__log('tab '+n+' # '+Object.keys(o).length)}catch(e){__log('tab '+n+' FEHLT '+e.message)}};
+const fnless=o=>JSON.parse(JSON.stringify(o,(k,v)=>typeof v==='function'?'ƒ'+v.toString().length:v));
+tab('U',()=>fnless(U));tab('ROLE',()=>ROLE);tab('RELI',()=>fnless(RELI));tab('RES',()=>fnless(RES));tab('EL',()=>fnless(EL));
+tab('STRAT',()=>fnless(STRAT));tab('CHR',()=>fnless(CHR));tab('FAC',()=>fnless(FAC));tab('RARE',()=>fnless(RARE));
+tab('MAPS',()=>Object.fromEntries(MAPS.map((m,i)=>[String(i).padStart(3,'0')+' '+m.n,fnless(m)])));
+tab('HERO',()=>fnless(HERO));tab('FORGE',()=>fnless(FORGE));tab('VOLK',()=>fnless(VOLK));
+try{__log('text rules '+H(rulesHTML()))}catch(e){__log('text rules FEHLT '+e.message)}
+try{__log('text version '+H([VERSION,CHANGES]))}catch(e){__log('text version FEHLT '+e.message)}
+for(const F of FK){
   __s=777+F.charCodeAt(0);
   click('restart');click('fac',F);
   for(let r=0;r<5&&S.phase!=='over';r++){
