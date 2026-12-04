@@ -150,6 +150,8 @@ RF('nBR', (g, r, s, fr) =>
 /* ── Anführerfigur (gfFrames(t, side, 'L')) ── */
 /* Umhang hinter dem Rumpf (gfLookBack) */
 function gfLeadBack(g, r, s) {
+  /* Troll und Riese: kein Umhang – er läge als dunkle Fläche hinter dem ganzen Körper; die Standarte bleibt */
+  if (s.b === 'giant' || (U[s.u] || {}).bd === 'giant') return;
   const c = NGF.lead[s.fc] || '#3a3030',
     W = NBILD.wap[s.fc] || { s: '#ddd' };
   RKIT.cloak(g, r, c, W.s, 1.2, 0.78);
