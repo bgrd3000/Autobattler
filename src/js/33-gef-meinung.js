@@ -1,5 +1,5 @@
 /* Autobattler · Die Gefährten haben eine Meinung (Florens, 3.12., 05:08 – Vorschlag 2 der zweiten Runde). Doc: claude/reaktionen-2.md
-   Die acht Gefährten (33-gefaehrten.js) halten etwas von Gnade oder von Härte (GEFM[c].h: + ehrenhaft, − gnadenlos,
+   Die Gefährten (33-gefaehrten.js) halten etwas von Gnade oder von Härte (GEFM[c].h: + ehrenhaft, − gnadenlos,
    0 gleichgültig). Dienen sie in deinem Heer, sagen sie etwas zu deinen Entscheidungen, und ihre Treue (S.gefT[c])
    steigt oder fällt:
    - Ereignis-Wahlen mit Ruf (RUFS in 33-ruf.js): Treue ±1 je Wahl in ihre Richtung bzw. gegen sie, ±2 bei starker
@@ -12,18 +12,23 @@
 const GEFMQ = { min: -5, max: 5, warn: -2, go: -4, true: 3, say: 2 };
 /* h: Haltung; ja/nein: Satz bei Zustimmung/Ablehnung; geht: Abschied */
 const GEFM = {
-  wSI: { h: 2, f: 1, ja: 'So heilt man ein Land.', nein: 'Ich flicke Wunden, die ihr mit Absicht schlagt? Nein.', geht: 'Ich gehe dorthin, wo man Heilerinnen braucht – und nicht Henker.' },
-  wPH: { h: 1, ja: 'Wer die Schwachen schützt, dem halte ich den Schild.', nein: 'Dafür habe ich die Brücke nicht gehalten.', geht: 'Mein Schild schützt Menschen. Nicht euch.' },
-  wMC: { h: 1, ja: 'Das Rabenbanner weht für ein ehrenhaftes Heer.', nein: 'Mein Banner hat schon einmal Schande gesehen. Nicht noch einmal.', geht: 'Das Banner sucht sich ein Heer, das es verdient.' },
-  wFR: { h: 1, ja: 'Die Sterne stehen günstig für Gnädige.', nein: 'Die Sterne verdunkeln sich über euch.', geht: 'Ich habe es in den Sternen gelesen: Hier endet mein Weg mit euch.' },
+  wSI: { h: 2, f: 1, ja: 'Barmherzigkeit hat ihre eigene Schönheit. Das male ich.', nein: 'Blut ist eine billige Farbe. Ich male so etwas nicht.', geht: 'Euer Feldzug ist ein hässliches Bild geworden. Ich male woanders weiter.' },
+  wPH: { h: 1, ja: 'Durchdacht. So hätte ich es auch gemacht.', nein: 'Habt ihr das zu Ende gedacht? Ich schon – und es gefällt mir nicht.', geht: 'Ich habe lange nachgedacht. Mein Schluss: ohne euch.' },
+  wMC: { h: 1, ja: 'Fachlich einwandfrei.', nein: 'Jeder Experte wird euch sagen: falsch. Ich sage es zuerst.', geht: 'Ich berate nur, wer auf mich hört.' },
+  wFR: { h: 1, ja: 'Weiter so! Immer weiter!', nein: 'Ich werde nie müde – aber davon schon.', geht: 'Ich laufe weiter. Nur nicht mehr mit euch.' },
+  wFL: { h: 1, ja: 'So habe ich mir diese Welt gedacht.', nein: 'Dafür habe ich diese Welt nicht gebaut.', geht: 'Ich baue mir eine bessere Ecke dieser Welt. Ohne euch.' },
   wRE: { h: 0 },
-  wMH: { h: -1, ja: 'Endlich knallt es mal!', nein: 'Gnade? Dafür habe ich kein Pulver eingepackt.', geht: 'Bei euch wird ja nie etwas angezündet. Ich suche mir ein lauteres Heer.' },
-  wMT: { h: -1, ja: 'Ha! So redet man mit denen.', nein: 'Zu weich. Viel zu weich.', geht: 'Ich prügle mich lieber für jemanden, der zuschlägt.' },
-  wKV: { h: -2, ja: 'Das Rudel nimmt sich, was es braucht.', nein: 'Wölfe teilen ihre Beute nicht mit Schafen.', geht: 'Ich folge keinem Hirten. Das Rudel ruft.' }
+  wQU: { h: 0 },
+  wGE: { h: 0 },
+  wNI: { h: 0 },
+  wMH: { h: -1, ja: 'Das war eine Herausforderung nach meinem Geschmack!', nein: 'Feige. Wo bleibt der Kampf?', geht: 'Ich suche mir einen Herrn, der sich etwas traut.' },
+  wMT: { h: -1, ja: 'Vorwärts! Wer zögert, kommt zu spät.', nein: 'Zu vorsichtig. Ich war längst weiter.', geht: 'Ich reite voraus – diesmal ohne euch.' },
+  wBE: { h: -2, ja: 'Ja … Angst ist die stärkste Mauer.', nein: 'Gnade? Wie langweilig. Wie schwach.', geht: 'Ihr seid mir zu weich geworden. Meine Worte suchen sich einen grausameren Herrn.' },
+  wKV: { h: -2, ja: 'Regel ist Regel. Genau so.', nein: 'Das steht so nicht in den Regeln! Einspruch!', geht: 'Ich lege Einspruch ein – gegen euch. Und gehe.' }
 };
 const gefT = c => ((S && S.gefT) || {})[c] || 0,
   gefFirst = c => (HERO[c] ? HERO[c].n.split(' ')[0] : ''),
-  /* Silvia ist die einzige Frau unter den acht */
+  /* Silvia ist die einzige Frau unter den Gefährten */
   gefEr = c => (GEFM[c] && GEFM[c].f ? 'Sie' : 'Er'),
   gefSein = c => (GEFM[c] && GEFM[c].f ? 'Ihr' : 'Sein'),
   /* Gefährten mit Meinung, die gerade dienen */
@@ -129,5 +134,5 @@ UNITTAGS.push(u => {
 });
 REAKX.push(
   () =>
-    `<b>Gefährten haben eine Meinung:</b> Silvia, Philipp, Marcus und Frederick schätzen Gnade, Malte, Mathis und Kevin Härte (Silvia und Kevin besonders); René ist es gleich. Sie kommentieren deine Entscheidungen, und ihre Treue steigt oder fällt. Ergebene Gefährten geben ihrem Regiment +1 Mut und +1 Angriff. Wer zu oft gegen seine Überzeugung handeln muss, verlässt dich – samt Artefakt – und führt fortan ein feindliches Heer.`
+    `<b>Gefährten haben eine Meinung:</b> Silvia, Philipp, Marcus, Frederick und Florens schätzen Gnade, Malte, Mathis, Kevin und Berthold Härte (Silvia, Kevin und Berthold besonders); René, Quarto, Georg und Nils ist es gleich. Sie kommentieren deine Entscheidungen, und ihre Treue steigt oder fällt. Ergebene Gefährten geben ihrem Regiment +1 Mut und +1 Angriff. Wer zu oft gegen seine Überzeugung handeln muss, verlässt dich – samt Artefakt – und führt fortan ein feindliches Heer.`
 );

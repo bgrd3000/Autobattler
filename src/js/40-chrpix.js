@@ -26,6 +26,10 @@ const CPX_OWN = {
   wMI: { sex: 'w', hr: '#c84a2a', cl: '#2a6a8a' },
   wAN: { mask: 'beak', cl: '#2a2a2a' },
   wNA: { sex: 'w', mask: 'veil', cl: '#3a2a4a' },
+  /* Gefährten (33-gefaehrten.js) */
+  wSI: { sex: 'w', fc: 'de', hr: '#e8e0f4', cl: '#4a2a5a' },
+  wBE: { cl: '#2a1a30', hr: '#2a2a2a', beard: 'long' },
+  wGE: { cl: '#6a5a3a', hr: '#8a7a6a', beard: 'stubble' },
   hBA2: { sex: 'w', hr: '#d8d0c0' },
   hDE1: { sex: 'w' },
   hDE2: { sex: 'w', hr: '#cfe8ff', cl: '#2a4a7a' },
@@ -224,9 +228,10 @@ function cpxParts(fc, role, sex, own) {
 function cpxPaint(c) {
   const C = CHR[c];
   if (!C) return null;
-  const fc = C.hf || C.fac || '*',
+  /* own.fc: Aussehen eines anderen Volkes (Silvia als Dunkelelfe, Florens 4.12.) */
+  const own = { ...(CPX_OWN[c] || {}) },
+    fc = own.fc || C.hf || C.fac || '*',
     P = CPX_FAC[fc] || CPX_FAC['*'],
-    own = { ...(CPX_OWN[c] || {}) },
     /* Helden: Rolle wie ihre Vorlage, Umhangfarbe aus ihrem Artefakt, Zier in Gold */
     H = typeof HERO !== 'undefined' && HERO[c],
     B = H && H.base ? CHR[H.base] : C,
