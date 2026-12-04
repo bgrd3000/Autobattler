@@ -51,16 +51,15 @@ const ZB = {
   leben: (u, us, ev, v) => {
     const L = zbEigene(u, us, 15);
     if (!L.some(o => o.hp < o.max * 0.5)) return false;
-    useIt(u, () => {
+    useIt(u, () =>
       L.forEach(o => {
         const h = Math.min(o.max - o.hp, (o.max * v) / 100);
         if (h <= 0) return;
         o.hp += h;
         if (o !== u) u.zbH = (u.zbH || 0) + Math.round(h);
         ev.push({ k: 'heal', a: [u.x, u.y], b: [o.x, o.y], id: u.id, tid: o.id, side: u.side, n: u.t, v: Math.round(h) });
-      });
-      zbEv(u, ev, u, [], 0);
-    });
+      })
+    );
     return true;
   },
   tod: zbFlaeche(30, 0, false, (o, v, u) => ((o.plT = CTX.t + 6), (o.plV = v), (o.plS = u))),
@@ -82,45 +81,72 @@ const ZB = {
       o.feT = CTX.t + 6;
     });
   },
-  zeit: zbFlaeche(30, 6, false, (o, v) => (o.frz = CTX.t + v)),
   blut: (u, us, ev, v) => {
     if (!zbZiel(u, us, 8)) return false;
     useIt(u, () => {
       u.hp = Math.max(1, u.hp - u.max * 0.1);
-      const L = zbEigene(u, us, 12);
-      L.forEach(o => ((o.rageV = Math.max(o.rageT > CTX.t ? o.rageV || 0 : 0, v)), (o.rageT = CTX.t + 8)));
-      zbEv(u, ev, u, [], 0);
+      zbEigene(u, us, 12).forEach(o => ((o.rageV = Math.max(o.rageT > CTX.t ? o.rageV || 0 : 0, v)), (o.rageT = CTX.t + 8)));
+    });
+    return true;
+  },
+  /* Zeittrank: holt einen Teil der LP zurück, die in den letzten 5 s verloren gingen (Verlauf in zbTick) */
+  zeit: (u, us, ev, v) => {
+    const h0 = zbVerlauf(u);
+    if (h0 - u.hp < u.max * 0.15) return false;
+    useIt(u, () => {
+      u.hp = Math.min(u.max, u.hp + ((h0 - u.hp) * v) / 100);
+      u.zh = [];
     });
     return true;
   },
   sturmfeuer: zbFlaeche(30, 8, true, (o, v) => ((o.burnT = 3), (o.burnV = Math.max(o.burnV || 0, Math.max(1, Math.round(v / 3)))))),
-  dampf: zbFlaeche(30, 8, false, (o, v) => ((o.feV = Math.max(o.feT > CTX.t ? o.feV || 0 : 0, v)), (o.feT = CTX.t + 5))),
   lava: zbFlaeche(30, 5, true, (o, v) => ((o.root = CTX.t + 3), (o.burnT = 2), (o.burnV = Math.max(o.burnV || 0, Math.max(1, Math.round(v / 4)))))),
   hoellenfeuer: zbFlaeche(35, 6, true),
   eissturm: zbFlaeche(30, 7, true, o => (o.frz = CTX.t + 2)),
-  sumpf: zbFlaeche(30, 8, false, (o, v) => (o.root = CTX.t + v)),
-  gift: zbFlaeche(30, 6, false, (o, v, u) => ((o.plT = CTX.t + 5), (o.plV = v), (o.plS = u))),
   steinhagel: (u, us, ev, v) => {
     const hl = zbUm(u, us, u, 35)
       .sort((p, q) => dist(p, u) - dist(q, u))
       .slice(0, 3);
     return hl.length ? zbTreffer(u, us, ev, hl[0], hl, v) : false;
   },
-  sturmwind: (u, us, ev, v) => {
-    if (!zbZiel(u, us, 40)) return false;
+  /* Tränke aus Paaren */
+  regen: (u, us, ev, v) => (u.hp < u.max * 0.7 && !(u.rgT > CTX.t) ? (useIt(u, () => ((u.rgT = CTX.t + 10), (u.rgV = v))), true) : false),
+  sturmlauf: (u, us, ev, v) => {
+    if (!zbZiel(u, us, 40) || u.hasteT || !u.spd) return false;
     useIt(u, () => {
-      zbEigene(u, us, 12)
-        .filter(o => o.spd && !o.hasteT)
-        .forEach(o => ((o.hasteT = CTX.t + 8), (o.spd0 = o.spd), (o.spd *= 1 + v / 100)));
-      zbEv(u, ev, u, [], 0);
+      u.hasteT = CTX.t + 8;
+      u.spd0 = u.spd;
+      u.spd *= 1 + v / 100;
+      u.rageV = Math.max(u.rageT > CTX.t ? u.rageV || 0 : 0, kzAtk(v));
+      u.rageT = CTX.t + 8;
     });
     return true;
-  },
-  beben: (u, us, ev, v) => {
-    const hl = zbUm(u, us, u, 10);
-    return hl.length ? zbTreffer(u, us, ev, u, hl, v, o => (o.root = Math.max(o.root || 0, CTX.t + 1.5))) : false;
   }
+  /* zaeh, klingengift: im Nahkampf (zbNah); standhaft: bei der Mutprobe (morTest, 21-combat.js) */
 };
+
+/* LP vor 5 s (höchster Stand im Fenster) */
+const zbVerlauf = u => (u.zh || []).reduce((m, [, h]) => Math.max(m, h), u.hp);
+
+/* je Zug: Verlauf für den Zeittrank, Heilung des Tranks der Erneuerung */
+function zbTick(u, us, ev) {
+  if (!u.use || !CTX) return;
+  if (u.use.use === 'zeit') {
+    (u.zh = u.zh || []).push([CTX.t, u.hp]);
+    while (u.zh.length && u.zh[0][0] < CTX.t - 5) u.zh.shift();
+  }
+  if (u.rgT > CTX.t && u.hp > 0 && u.hp < u.max) {
+    const h = Math.min(u.max - u.hp, (u.max * u.rgV) / 100);
+    u.hp += h;
+    if (u.gu) u.gu.hp += Math.round(h);
+  }
+}
+
+/* im Nahkampf (aus hitStrike, 21-combat.js): Klingengift für den Angreifer, Zähigkeit für das Ziel */
+function zbNah(u, t) {
+  if (useOk(u) && u.use.use === 'klingengift' && u.chHP > 0) useIt(u, () => ((u.gfT = CTX.t + 10), (u.gfV = u.use.v)));
+  if (useOk(t) && t.use.use === 'zaeh' && t.chHP > 0 && !(t.zdT > CTX.t)) useIt(t, () => ((t.zdT = CTX.t + 8), (t.zdV = t.use.v)));
+}
 
 /* einen Zauber wirken, wenn seine Bedingung erfüllt ist */
 function zbCast(u, us, ev) {

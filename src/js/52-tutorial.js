@@ -163,7 +163,7 @@ const TUTC = [
         h: 'Was die Plätze tun',
         el: '#offP',
         t: () =>
-          'Banner, Rüstung und Waffe stärken ihr Regiment – und man sieht sie in der Schlacht. Angriff und LP geben sie in Prozent, sie lohnen sich also auch bei großen Regimentern. Ein <b>Talisman</b> wirkt als Aura auf alle Regimenter in der Nähe. Ein <b>Trank oder Zauber</b> wirkt im passenden Moment von selbst – gute Kräuter auch zwei- oder dreimal je Schlacht. Seltene Steine und Paare von Grundsteinen machen aus dem Trank einen Zauberspruch, etwa Kettenblitz oder Feuersturm.'
+          'Banner, Rüstung und Waffe stärken ihr Regiment – und man sieht sie in der Schlacht. Angriff und LP geben sie in Prozent, sie lohnen sich also auch bei großen Regimentern. Ein <b>Talisman</b> wirkt als Aura auf alle Regimenter in der Nähe. Ein <b>Trank oder Zauber</b> wirkt im passenden Moment von selbst – gute Kräuter auch zwei- oder dreimal je Schlacht. Seltene Steine und Paare von Grundsteinen geben eigene Zauber wie Kettenblitz oder Feuersturm und eigene Tränke wie Klingengift oder den Zeittrank.'
       }
     ]
   },
