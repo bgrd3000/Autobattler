@@ -189,11 +189,14 @@ function forgeDef(id) {
     };
   if (F.sl === 't' && P.wq >= 6) for (const k in R.fx.aura) R.fx.aura[k] *= 2;
   if (F.sl === 't' && typeof isSecretArt === 'function' && isSecretArt(P)) for (const k in R.fx.aura) R.fx.aura[k] *= SECAURA;
-  /* Trank: Art nach dem stärksten Grundstein, Stärke nach der Basis aller Steine */
+  /* Trank oder Zauber: Art nach den Steinen (17-kraeuter.js), Stärke nach der Basis aller Steine */
   if (F.sl === 'c') {
+    /* Zauber aus seltenen Steinen und Paaren von Grundsteinen, sonst der Trank des Grundsteins (17-kraeuter.js) */
     const Pt = FORGE.potion[C.top.find(e => FORGE.potion[e]) || 'i'];
     const x = P.wq >= 6 ? 2 : 1;
-    R.use = { k: Pt.k, v: Math.min(Pt.max * x, Math.round(Pt.v * C.basis * x)) };
+    R.use = typeof kzWahl === 'function' ? kzWahl(P, C.basis) : { k: Pt.k, v: Math.min(Pt.max * x, Math.round(Pt.v * C.basis * x)) };
+    /* Würfe je Schlacht nach Güte des Werkstoffs */
+    R.use.x = typeof KZ !== 'undefined' ? KZ.wurf(P.wq) : 1;
   }
   RELI[id] = R;
   RS[id] = {};
@@ -286,7 +289,7 @@ function forgeDesc(id) {
     X = R.fx,
     pt = v => `+${Math.round(v * 100)} %`,
     num = v => `+${Math.round(v * 10) / 10}`;
-  if (R.use) return USEN[R.use.k](R.use.v);
+  if (R.use) return USEN[R.use.k](R.use.v) + (typeof kzWurfTxt === 'function' ? kzWurfTxt(R.use.x || 1) : '');
   const s = [];
   if (R.sl === 't') {
     const A = X.aura;

@@ -171,7 +171,10 @@ function rulesHTML() {
         `<b>Kritische Treffer:</b> Einheiten und Waffen mit „Krit“ richten mit der angegebenen Chance doppelten Schaden an (nach Abzug der Rüstung). Auf dem Feld steht dann „Kritisch!“, im Kampflog „kritisch“. Krit haben z. B. ${CRITL()}, dazu Waffen wie das Sonnenschwert und die Diamantklingen.`,
         `<b>Talisman:</b> wirkt als Aura auf alle eigenen Regimenter im Umkreis von 12 (Angriff, Rüstung, Standhaftigkeit, Initiative; LP werden zu Heilung je Zug). Ring in der Farbe des Talismans.`,
         `<b>Artefakt:</b> Werte gehen an den Charakter selbst (Held), Fähigkeiten an sein Regiment.`,
-        `<b>Trank oder Zauber:</b> wirkt einmal je Schlacht – Heiltrank unter 40 % LP, Wut- und Steinhauttrank im ersten Nahkampf bzw. beim ersten Treffer, Eiltrank zu Beginn, Mutelixier bei der ersten verpatzten Mutprobe, Feuer- und Frostrolle auf den ersten Gegner in 30 Schritt. Der Kampflog meldet den Einsatz.`
+        `<b>Trank oder Zauber:</b> wirkt im passenden Moment von selbst – Heiltrank unter 40 % LP, Wut- und Steinhauttrank im Nahkampf bzw. beim Treffer, Eiltrank zu Beginn, Mutelixier bei einer verpatzten Mutprobe, Feuer- und Frostrolle und die meisten Zauber auf den ersten Gegner in 30 Schritt. <b>Wie oft:</b> nach Güte der Kräuter – Güte 1–3 einmal je Schlacht, 4–5 zweimal, 6 dreimal (mit ${typeof KZ !== 'undefined' ? KZ.cd : 6} s Pause dazwischen). Der Kampflog meldet jeden Einsatz.`,
+        typeof KZS !== 'undefined'
+          ? `<b>Zauber und Tränke der Kräuter:</b> Was aus den Kräutern wird, bestimmen die Element-Steine – etwa je zur Hälfte ein <b>Zauber</b> (trifft den Feind) oder ein <b>Trank</b> (stärkt die eigenen). <b>Ein seltener Stein</b> gibt seine Wirkung (der stärkste zählt): ${Object.entries(KZ.rare).map(([e, k]) => `${EL[e].n} – ${KZS[k].n}`).join(', ')}. <b>Sonst ein Paar</b> verschiedener Grundsteine (die zwei stärksten): ${Object.entries(KZ.pair).map(([p, k]) => `${EL[p[0]].n} + ${EL[p[1]].n} – ${KZS[k].n}`).join(', ')}. <b>Nur ein Grundstein:</b> wie oben (Wasser Heiltrank, Luft Eiltrank, Feuer Wuttrank, Erde Steinhaut, Dunkelheit Feuerrolle). Die genaue Wirkung steht am Gegenstand.`
+          : ''
       ])
     ) +
     sec(

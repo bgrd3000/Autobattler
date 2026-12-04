@@ -703,9 +703,12 @@ function morTest(o, us, why, xm) {
   /* General in der Nähe – oder ein Glied seiner Befehlskette (23-lines) */
   if (us.some(a => a.hp > 0 && a.side === o.side && a.ch && CHR[a.ch].gen && gapAB(a, o) <= 15) || chainMor(o, us)) m += 1;
   let ok = d6() + d6() <= o.ld + m;
+  /* Trank „Unerschütterlich" (21-zauber.js): besteht jede Mutprobe */
+  if (!ok && o.mutT > CTX.t) ok = true;
   /* Mutelixier: die erste verpatzte Mutprobe gilt als bestanden */
-  if (!ok && o.use && !o.useU && o.use.use === 'rally' && o.chHP > 0) {
-    useIt(o, () => {});
+  if (!ok && useOk(o) && (o.use.use === 'rally' || o.use.use === 'standhaft') && o.chHP > 0) {
+    /* Trank der Unerschütterlichen: danach eine Weile jede Mutprobe bestanden (17-kraeuter.js) */
+    useIt(o, () => o.use.use === 'standhaft' && (o.mutT = CTX.t + o.use.v));
     ok = true;
   }
   /* für die Anzeige: letzte Mutprobe (Ergebnis, Grund) */
@@ -742,6 +745,8 @@ function champFall(t, src) {
     CTX.ev.push({ k: 'chfall', a: [t.x, t.y], b: [t.x, t.y], id: t.id, tid: t.id, side: t.side, n: t.t, c: t.ch, by: src ? src.t : '' });
 }
 function hurt(t, v, us, src) {
+  /* Trank „Zähigkeit" (21-zauber.js): weniger Schaden */
+  if (CTX && t.zdT > CTX.t && v > 0) v *= 1 - t.zdV;
   /* Held im Regiment: fängt ein Viertel des Schadens ab, bis er fällt */
   if (t.chHP > 0 && v > 0) {
     const s = Math.min(t.chHP, v * 0.25);
@@ -880,14 +885,29 @@ const effIni = o => o.ini - (inSwamp(o) ? 2 : 0);
 const RBASE = 0.8,
   RFMIN = 0.4,
   rFall = (d, R) => RBASE * (1 - (1 - RFMIN) * Math.max(0, Math.min(1, (d / R - 0.5) / 0.5)));
+/* Verbrauchsgut bereit: noch Würfe übrig, Pause vorbei */
+const useOk = o => !!(o && o.use && !o.useU && !(CTX && o.useCd > CTX.t));
 /* Verbrauchsgut einmal einsetzen und melden */
 function useIt(o, fn) {
-  o.useU = 1;
+  /* Würfe je Schlacht nach Güte (use.x, 17-kraeuter.js); zwischen zwei Würfen eine Pause */
+  o.useN = (o.useN == null ? o.use.x || 1 : o.useN) - 1;
+  if (o.useN <= 0) o.useU = 1;
+  o.useCd = (CTX ? CTX.t : 0) + (typeof KZ !== 'undefined' ? KZ.cd : 6);
   const h0 = o.hp,
-    d0 = o.dmgD || 0;
+    d0 = o.dmgD || 0,
+    g0 = o.gu;
   fn();
-  /* Schlachtbericht: wann eingesetzt, wie viel geheilt bzw. Schaden angerichtet */
-  o.gu = { n: o.use.n, k: o.use.use, v: o.use.v, t: CTX ? Math.round(CTX.t) : 0, hp: Math.max(0, Math.round(o.hp - h0)), d: Math.round((o.dmgD || 0) - d0) };
+  /* Schlachtbericht: wann zuerst eingesetzt, wie oft, wie viel geheilt bzw. Schaden angerichtet (über alle Würfe) */
+  o.gu = {
+    n: o.use.n,
+    k: o.use.use,
+    v: o.use.v,
+    t: g0 ? g0.t : CTX ? Math.round(CTX.t) : 0,
+    c: (g0 ? g0.c || 1 : 0) + 1,
+    hp: (g0 ? g0.hp : 0) + Math.max(0, Math.round(o.hp - h0)) + (o.zbH || 0),
+    d: (g0 ? g0.d : 0) + Math.round((o.dmgD || 0) - d0)
+  };
+  o.zbH = 0;
   if (CTX && CTX.ev) CTX.ev.push({ k: 'use', a: [o.x, o.y], b: [o.x, o.y], id: o.id, tid: o.id, side: o.side, n: o.t, nm: o.use.n, u: o.use.use });
 }
 /* Angriffswert eines Treffers: Grundangriff mit Aura, Rückenwind, Schwarm, Moral, Hügel, Wetter, Gesundheit,
@@ -1096,6 +1116,12 @@ function hitEffects(u, t, us, B, T, ranged, ev, v, chg) {
     u.atk++;
   }
   /* Seuche: 5 s lang jeden Zug Schaden; springt beim Tod über (siehe hurt) */
+  /* Trank „Klingengift" (21-zauber.js): Treffer vergiften 4 s */
+  if (u.gfT > now && t.hp > 0 && !imm) {
+    t.plV = Math.max(t.plT > now ? t.plV || 0 : 0, u.gfV);
+    t.plT = now + 4;
+    t.plS = u;
+  }
   if (B.plague && t.hp > 0 && !imm) {
     t.plT = now + 5;
     t.plV = B.plague;
@@ -1203,8 +1229,10 @@ function hit(u, t, us, pierce, ev, ranged, mult) {
   let a = hitAttack(u, t, us, B, T, ranged, (mult || 1) * brkMult(u, ranged, B));
   /* Tränke beim ersten Nahkampf: Wut (Angreifer), Steinhaut (Ziel) */
   if (!ranged && CTX) {
-    if (u.use && !u.useU && u.use.use === 'rage') useIt(u, () => ((u.rageT = CTX.t + 8), (u.rageV = u.use.v)));
-    if (t.use && !t.useU && t.use.use === 'ward') useIt(t, () => ((t.wardT = CTX.t + 8), (t.wardV = t.use.v)));
+    if (useOk(u) && u.use.use === 'rage' && !(u.rageT > CTX.t)) useIt(u, () => ((u.rageT = CTX.t + 8), (u.rageV = u.use.v)));
+    if (useOk(t) && t.use.use === 'ward' && !(t.wardT > CTX.t)) useIt(t, () => ((t.wardT = CTX.t + 8), (t.wardV = t.use.v)));
+    /* Kräuter-Tränke im Nahkampf: Klingengift (Angreifer), Zähigkeit (Ziel) – 21-zauber.js */
+    if (typeof zbNah === 'function') zbNah(u, t);
   }
   const m = hitMods(u, t, us, B, T, ranged, ev, a);
   a = m.a;
@@ -1242,11 +1270,14 @@ function turnFx(u, us, ev) {
     ev.push(E('burn', { v: u.burnV, side: 1 - u.side }));
     if (u.hp <= 0) return;
   }
+  /* laufende Wirkungen der Kräuter-Tränke je Zug (21-zauber.js) */
+  if (typeof zbTick === 'function') zbTick(u, us, ev);
+  if (u.hp <= 0) return;
   /* Verbrauchsgüter des Helden: Heiltrank, Eiltrank, Zauberrollen */
-  if (u.use && !u.useU && u.chHP > 0) {
+  if (useOk(u) && u.chHP > 0) {
     const K = u.use.use;
     if (K === 'heal' && u.hp < u.max * 0.4) useIt(u, () => (u.hp = Math.min(u.max, u.hp + (u.max * u.use.v) / 100)));
-    else if (K === 'haste' && u.spd) useIt(u, () => ((u.hasteT = CTX.t + 10), (u.spd0 = u.spd), (u.spd *= 1 + u.use.v / 100)));
+    else if (K === 'haste' && u.spd && !u.hasteT) useIt(u, () => ((u.hasteT = CTX.t + 10), (u.spd0 = u.spd), (u.spd *= 1 + u.use.v / 100)));
     else if (K === 'fire' || K === 'frost') {
       const tg = us
         .filter(o => o.hp > 0 && o.side !== u.side && !UB(o).king && dist(o, u) <= 30)
@@ -1261,6 +1292,8 @@ function turnFx(u, us, ev) {
           ev.push(Object.assign({ k: 'boom', a: [u.x, u.y], b: [tg.x, tg.y], id: u.id, tid: tg.id, side: u.side, n: u.t, v: u.use.v }, { area: hl.map(o => [o.x, o.y, u.use.v]) }));
         });
     }
+    /* Zauber der Kräuter-Rezepte (21-zauber.js) */
+    else if (typeof zbCast === 'function') zbCast(u, us, ev);
   }
   if (u.hasteT && u.hasteT <= CTX.t) {
     u.spd = u.spd0 || u.spd;
