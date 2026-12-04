@@ -2,8 +2,8 @@
      leer        → eine einzelne Fassung wartet auf den ersten Stein
      Werkstoff   → Schmieden: Der Werkstoff sitzt groß in der Fassung und schaltet so viele kleine Plätze für
                    Element-Steine frei, wie seine Güte hergibt (forgeSlots, 17-forge.js). Mehr gehen nicht hinein.
-                   Statt Element-Steinen dürfen auch weitere Werkstoffe dazu (einfache Ausrüstung nach Rezept,
-                   zusammen höchstens ALCMAX) – dann aber keine Element-Steine mehr.
+                   Weitere Werkstoffe passen nicht dazu (Florens, 4.12.: Verbinden lässt sich nur ein Werkstoff mit
+                   mindestens einem Element-Stein – keine einfache Ausrüstung aus Werkstoffen mehr).
      Element     → Über der Fassung steht, dass nur weitere Element-Steine hineinpassen (bis ALCMAX). Nach den
                    Regeln ergeben Element-Steine allein nichts außer Veredeln (drei gleiche) – das steht dabei.
      Rohstoff    → Veredeln: nur dieselben Steine noch einmal (REFN gleiche).
@@ -26,8 +26,8 @@ function alcAllow(sel, st) {
     if (more) return true;
     /* Element-Steine, solange nur Element-Steine dabei sind und die Fassung Plätze hat */
     if (isElSt(st)) return rest.every(isElSt) && rest.length < forgeSlots(f);
-    /* weitere Werkstoffe (einfache Ausrüstung nach Rezept), solange kein Element-Stein dabei ist */
-    return isGearRes(st) && !rest.some(isElSt) && sel.length < ALCMAX;
+    /* weitere Werkstoffe passen nicht (nur zum Veredeln, siehe more) */
+    return false;
   }
   if (m === 'element') return isElSt(st) && sel.length < ALCMAX;
   return more;
@@ -49,9 +49,6 @@ function forgeMountCore(idx, sel) {
   /* zwei oder drei gleiche Steine: Veredeln – drei Plätze, nur derselbe Stein passt */
   if (n > 1 && alcSame(sel) && refinable(sel[0]) || m === 'roh')
     return `<div class="fmount roh"><div class="fmh">Veredeln · nur ${alcNm(sel[0])} passt noch (${n}/${REFN})</div><div class="fmr">${sel.map((st, j) => fmSock(st, idx[j], 'sub', '')).join('')}${rest(REFN - n, 'sub', 'gleicher')}</div></div>`;
-  /* Werkstoff mit weiteren Werkstoffen (kein Element-Stein): einfache Ausrüstung nach Rezept */
-  if (m === 'schmiede' && n > 1 && !sel.slice(1).some(isElSt))
-    return `<div class="fmount roh"><div class="fmh">⚒ Einfache Ausrüstung · nur Werkstoffe passen noch (${n}/${ALCMAX})</div><div class="fmr">${sel.map((st, j) => fmSock(st, idx[j], 'sub', '')).join('')}${rest(ALCMAX - n, 'sub', 'Werkstoff')}</div></div>`;
   if (m === 'schmiede') {
     const w = sel[0],
       k = forgeSlots(w),

@@ -16,8 +16,10 @@ click('restart');click('fac','zw');click('autoD');
  const o2=gearMake([{type:'st',k:'s',q:6},{type:'st',k:'k',q:4},{type:'st',k:'F',q:1}],S.stash);chk(o2.R.r===o.R.r,'gleiches Rezept → gleicher Gegenstand');
  // Alchemie-Knopf mit Rohstoff
  S.phase='build';S.stash=[{type:'st',k:'u',q:5},{type:'st',k:'a',q:4}];S.alc=[];click('alcPick','0');click('alcPick','1');
- chk(S.alc.length===2,'Kräuter/Arkan lassen sich einsetzen');click('alcCombine');
- chk(S.alcOut&&S.alcOut.type==='rel'&&S.stash.some(x=>x.type==='rel'&&RELI[x.r].gear),'Kombinieren mit Rohstoff ergibt Ausrüstung');
+ chk(S.alc.length===1,'4.12.: zu einem Werkstoff passt kein zweiter Werkstoff');S.alc=[0,1];click('alcCombine');
+ chk(!S.alcOut&&S.stash.length===2&&!S.stash.some(x=>x.type==='rel')&&/Werkstoff.*Element-Stein/.test(S.msg),'4.12.: zwei Werkstoffe ohne Element-Stein ergeben nichts (Hinweis)');
+ S.stash=[{type:'st',k:'k',q:2},{type:'st',k:'F',q:1}];S.alc=[];S.alcOut=null;click('alcPick','0');click('alcPick','1');click('alcCombine');
+ chk(S.alcOut&&S.stash.length===1&&S.stash[0].r.startsWith('fx'),'Werkstoff + Element-Stein wird geschmiedet');
  chk(/Ausrüsten|Armeelager/.test(alcOutHTML()),'Ergebnis-Anzeige für Ausrüstung');}
 // Plätze
 {const byS=s=>gearAll().map(gearDef).find(id=>slotOf(id)===s);
@@ -104,7 +106,7 @@ click('restart');click('fac','zw');click('autoD');
  const e1=alcbEntry('effb'),e2=alcbEntry('g222'),e3=alcbEntry('efff'),T=alcbTotals();
  chk(e1.n==='Flammenpeitschen'&&e1.rec&&e1.sec==='Waffe'&&alcbIng('effb')==='Feuer + Feuer + Luft','Rezeptbuch: Eintrag mit Zutaten');
  chk(e2.n==='Arkanauge'&&!e2.rec&&e2.sec==='Ohne Rezept'&&e3.sec==='Wesen','Rezeptbuch: ohne Rezept und Wesen eingeordnet');
- chk(Object.values(T).reduce((a,b)=>a+b,0)===Object.keys(ALC).filter(k=>ALC[k].u||ALC[k].ch).length+Object.keys(GALC).length,'Rezeptbuch: Zähler = Wesen, Charaktere und Ausrüstungs-Rezepte');}
+ chk(Object.values(T).reduce((a,b)=>a+b,0)===Object.keys(ALC).filter(k=>ALC[k].u||ALC[k].ch).length,'Rezeptbuch: Zähler = Wesen und Charaktere (4.12.: keine Ausrüstung aus Werkstoffen mehr)');}
 
 /* Güte 3+ zu Beginn selten (Florens, 2.12.): ≈ 1 % im 1. Draft, bis Draft 10 auf ≈ 12 %, danach gleich; Rohstoffe und Element-Steine */
 {const hi=(r,el)=>{let n=0,h=0;for(let i=0;i<30000;i++){const it=roll(r);if(!!RES[it.k].el!==el)continue;n++;if(it.q>=3)h++;}return h/n;};

@@ -101,7 +101,7 @@ Object.assign(EVT, {
     prep: E => (E.u = evPickU(evRegs()).uid),
     t: E => `Die ${evUN(E.u)} wollen die eingestürzten Gewölbe durchsuchen.`,
     o: [
-      { n: 'Durchsuchen', d: () => `Halb und halb: ein Gegenstand (Güte 3) – oder ein Hinterhalt (das Regiment beginnt angeschlagen, −${EWQ.wnd} % LP).`, go: E => (pct(0.5) ? `Unter dem Schutt: ${evGiveRel(evRel(), 3)}.` : (ew.wnd([evU(E.u)]), 'Hinterhalt im Gewölbe!')) },
+      { n: 'Durchsuchen', d: () => `Halb und halb: ein Gegenstand (Güte 3) – oder ein Hinterhalt (das Regiment beginnt angeschlagen, −${EWQ.wnd} % LP).`, go: E => (pct(0.5) ? `Unter dem Schutt: ${evGiveRel(evRel('', 3), 3)}.` : (ew.wnd([evU(E.u)]), 'Hinterhalt im Gewölbe!')) },
       { n: 'Steine brechen', d: () => '2 Stein.', go: () => `Gebrochen: ${evGain(2, 't')}.` }
     ]
   },
@@ -123,7 +123,7 @@ Object.assign(EVT, {
     why: () => 'Fluss und See',
     t: () => 'Im Wasser blinkt etwas zwischen den Steinen – vielleicht ein Opfer aus alter Zeit.',
     o: [
-      { n: 'Tauchen', d: () => 'Halb und halb: ein Gegenstand (Güte 3) – oder nichts als nasse Kleider.', go: () => (pct(0.5) ? `Aus dem Wasser: ${evGiveRel(evRel(), 3)}.` : 'Nur ein rostiger Kessel.') },
+      { n: 'Tauchen', d: () => 'Halb und halb: ein Gegenstand (Güte 3) – oder nichts als nasse Kleider.', go: () => (pct(0.5) ? `Aus dem Wasser: ${evGiveRel(evRel('', 3), 3)}.` : 'Nur ein rostiger Kessel.') },
       { n: 'Fischen', d: () => 'Ein Wasser-Stein.', go: () => `Im Netz: ${evGain(1, 'I')}.` }
     ]
   },
@@ -223,7 +223,7 @@ Object.assign(EVT, {
     why: X => X.n,
     t: () => 'Im alten Turm hängt noch das Waffenlager der früheren Besatzung.',
     o: [
-      { n: 'Plündern', d: () => 'Eine Waffe (Güte 2).', ok: () => !!evRel('w'), go: () => `Gefunden: ${evGiveRel(evRel('w'))}.` },
+      { n: 'Plündern', d: () => 'Eine Waffe (Güte 2).', ok: () => !!evRel('w'), go: () => `Gefunden: ${evGiveRel(evRel('w', 2))}.` },
       { n: 'Besetzen', d: () => ewD.big(evRole('schuetzen'), 'atk', 3, 'Alle Schützen'), go: () => (ew.big(evRole('schuetzen'), 'atk', 3), 'Von oben trifft es sich besser.') }
     ]
   },
@@ -234,7 +234,7 @@ Object.assign(EVT, {
     why: X => X.n,
     t: () => 'Im Eis eingeschlossen: ein Krieger aus alter Zeit, noch in voller Rüstung.',
     o: [
-      { n: 'Freihacken', d: () => `Eine Rüstung (Güte 3), aber lange Arbeit in der Kälte: ${ewD.big(evRegs(), 'ini', -3, 'alle Regimenter')}.`, ok: () => !!evRel('r'), go: () => (ew.big(evRegs(), 'ini', -3), `Aus dem Eis: ${evGiveRel(evRel('r'), 3)}.`) },
+      { n: 'Freihacken', d: () => `Eine Rüstung (Güte 3), aber lange Arbeit in der Kälte: ${ewD.big(evRegs(), 'ini', -3, 'alle Regimenter')}.`, ok: () => !!evRel('r'), go: () => (ew.big(evRegs(), 'ini', -3), `Aus dem Eis: ${evGiveRel(evRel('r', 3), 3)}.`) },
       { n: 'Ruhen lassen', d: () => 'Ein Wasser-Stein (Güte 2) aus dem Schmelzwasser.', go: () => `Im Schmelzwasser: ${evGain(1, 'I', 2)}.` }
     ]
   },

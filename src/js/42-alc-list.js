@@ -2,8 +2,8 @@
    1. alcChipsHTML: Die Steine unter der Fassung stehen in Gruppen (Werkstoffe · Element-Steine · zum Veredeln),
       darin nach Rohstoff und Güte (beste zuerst); gleiche Steine bilden einen Stapel mit Zähler. Ein Tipp legt
       einen Stein des Stapels in die Fassung.
-   2. alcPossibleHTML: was mit dem Lager gerade geht – Veredeln (drei gleiche), Schmieden/Brauen je Werkstoff,
-      einfache Ausrüstung aus Rohstoffen (Rezepte aus GALC). Ein Tipp legt die Zutaten in die Fassung; hergestellt
+   2. alcPossibleHTML: was mit dem Lager gerade geht – Veredeln (drei gleiche), Schmieden/Brauen je Werkstoff
+      (seit 4.12. nichts mehr aus Werkstoffen ohne Element-Stein). Ein Tipp legt die Zutaten in die Fassung; hergestellt
       wird dort wie bisher. Schon entdeckte Rezepte (Rezeptbuch, 49-alcbook.js) stehen mit Namen da, unentdeckte
       nur mit ihren Zutaten – das Spiel verrät weiterhin nicht, was herauskommt.
    Benutzt von enchPanel (42-panels.js); fehlt das Modul, bleibt dort die einfache Reihe. Aktion: alcSet. */
@@ -39,18 +39,6 @@ function alcChipsHTML(el, sel) {
       : '';
   }).join('');
 }
-/* Lager-Stellen für die Zeichen eines GALC-Rezepts (Element-Buchstabe oder Rohstoff-Zeichen), jede Stelle nur einmal */
-function alcFind(key) {
-  const took = [];
-  for (const c of key) {
-    const i = S.stash.findIndex(
-      (st, n) => !took.includes(n) && st.type === 'st' && alcOk(st) && (EL[c] ? RES[st.k].el === c : !RES[st.k].el && grSym(st) === c)
-    );
-    if (i < 0) return null;
-    took.push(i);
-  }
-  return took;
-}
 function alcPossible() {
   const el = S.stash.map((s, i) => ({ s, i })).filter(x => x.s.type === 'st' && (alcOk(x.s) || refinable(x.s))),
     stacks = alcStacks(el),
@@ -74,23 +62,7 @@ function alcPossible() {
           st: [g.st]
         });
       }
-  /* einfache Ausrüstung: Rezepte aus Rohstoffen */
-  const known = typeof alcbGet === 'function' ? new Set(alcbGet()) : new Set();
-  for (const key of Object.keys(GALC)) {
-    const idx = alcFind(key);
-    if (!idx) continue;
-    const st = idx.map(i => S.stash[i]);
-    if (forgeOk(st) || canRefine3(st)) continue;
-    const kn = known.has('g' + key);
-    out.push({
-      k: 'r',
-      idx,
-      t: kn ? `Rezept: ${RELI[gearDef(key)].n}` : 'Rezept: noch unentdeckt',
-      d: kn ? relDescQ(gearDef(key), 3) : 'Probier es aus – das Rezeptbuch merkt es sich.',
-      st,
-      kn
-    });
-  }
+  /* einfache Ausrüstung aus Werkstoffen gibt es nicht mehr (Florens, 4.12.) */
   return out;
 }
 function alcPossibleHTML() {

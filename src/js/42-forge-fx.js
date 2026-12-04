@@ -70,8 +70,7 @@ function alcKind(sel) {
 /* Beschriftung des Knopfs */
 const alcVerb = sel => {
   const k = alcKind(sel);
-  /* mehrere Werkstoffe ohne Element-Stein: einfache Ausrüstung nach Rezept – bleibt „Kombinieren“ */
-  return k === 'brau' ? 'Brauen' : k === 'schmiede' && (sel.length === 1 || sel.some(isElSt)) ? 'Schmieden' : 'Kombinieren';
+  return k === 'brau' ? 'Brauen' : k === 'schmiede' ? 'Schmieden' : 'Kombinieren';
 };
 /* Werkstatt um die Plätze: zwei hängende Stücke oben in den Ecken, eine Werkbank-Zeile unten */
 function forgeDeco(sel) {

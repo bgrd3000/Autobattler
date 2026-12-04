@@ -70,7 +70,7 @@ Object.assign(EVT, {
     t: () => 'Die Gefallenen liegen noch auf dem Feld.',
     o: [
       { n: 'Bestatten', d: () => `Ein alter Totengräber kennt die Gegend. ${ewD.route('site')}.`, go: () => (ew.route('site'), 'Die Toten sind geehrt. Der Totengräber zeigt euch einen vergessenen Ort.') },
-      { n: 'Plündern', d: () => `Ein Gegenstand. Doch die Toten ruhen nicht: ${ewD.wx('nebel')}.`, ok: () => !!evRel(), go: () => (ew.wx('nebel'), `Gefunden: ${evGiveRel(evRel())}. Über dem Feld steigt kalter Nebel auf.`) }
+      { n: 'Plündern', d: () => `Ein Gegenstand. Doch die Toten ruhen nicht: ${ewD.wx('nebel')}.`, ok: () => !!evRel(), go: () => (ew.wx('nebel'), `Gefunden: ${evGiveRel(evRel('', 2))}. Über dem Feld steigt kalter Nebel auf.`) }
     ]
   },
   bote: {
@@ -111,7 +111,7 @@ Object.assign(EVT, {
     prep: E => {
       const miss = RK.filter(k => !evStone(k).length);
       E.k = miss.length ? miss[rnd(miss.length)] : RK[rnd(RK.length)];
-      E.r = evRel();
+      E.r = evRel('', 2);
     },
     t: () => 'Ein Händler mit schwer beladenem Maultier kreuzt euren Weg.',
     o: [

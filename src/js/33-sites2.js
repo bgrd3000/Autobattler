@@ -78,7 +78,7 @@ const SITE2 = {
     n: 'Feld der tausend Klingen',
     w: 'zwei Waffen der Güte 5 für den Sieger',
     win: who => {
-      const L = [evRel('w'), evRel('w')].filter(Boolean);
+      const L = [evRel('w', 5), evRel('w', 5)].filter(Boolean);
       if (!L.length) return null;
       if (who === 'me') L.forEach(r => S.stash.push({ type: 'rel', r, q: 5 }));
       else who.stash.push({ type: 'st', k: RK[rnd(RK.length)], q: 4 });
@@ -347,7 +347,7 @@ const SITE2 = {
       );
       let extra = '';
       if (!n) {
-        const r = evRel('w');
+        const r = evRel('w', 4);
         if (r) S.stash.push({ type: 'rel', r, q: 4 }), (extra = `Ohne angelegte Waffen schmiedet der Riese dir eine: ${RELI[r].n} (Güte 4).`);
       }
       return { gen: 1, kick: 'Glückwunsch', h: SITE2.schmiede.n, ic: '⚒', t3: n ? `${n} Waffen und Rüstungen gehärtet` : 'Eine neue Klinge', note: n ? 'Jede angelegte Waffe und Rüstung ist eine Güte besser (höchstens 6).' : extra };

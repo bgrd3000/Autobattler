@@ -69,8 +69,8 @@ function nemAfter(r) {
   const win = r.out === 'win';
   if (!S.opp) return;
   if (nemIsOpp() && win) {
-    const w = evRel('w'),
-      q = Math.min(6, 2 + S.nem.lv);
+    const q = Math.min(6, 2 + S.nem.lv),
+      w = evRel('w', q);
     if (w) S.stash.push({ type: 'rel', r: w, q });
     S.nemDone = [...(S.nemDone || []), S.nem.n];
     S.glNemMsg = `Dein Erzfeind ${S.nem.n} ist gefallen!${w ? ` Seine Waffe ist deine Trophäe: ${RELI[w].n} (Güte ${q}).` : ''}`;

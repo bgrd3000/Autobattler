@@ -40,7 +40,7 @@ function qReward(Q) {
     e.q = (e.q || 2) + 1;
     t = `${RELI[e.r].n} ist jetzt Güte ${e.q}`;
   } else {
-    const r = evRel();
+    const r = evRel('', 4);
     t = r ? `${evGiveRel(r, 4)} (Güte 4)` : '';
   }
   const k = ESR[rnd(ESR.length)];

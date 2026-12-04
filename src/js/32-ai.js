@@ -211,17 +211,7 @@ function aiBuild(ai, r) {
       }
     }
   }
-  /* Ausrüstungs-Alchemie (0.15): seltene Rohstoffe der Güte 4–6 paarweise zu Ausrüstung */
-  {
-    const gr = ai.stash.filter(st => isGearRes(st) && !isForm(st) && stQ(st) > 3); /* Werkstoffe bleiben für die Schmiede */
-    ai.stash = ai.stash.filter(st => !gr.includes(st));
-    while (gr.length >= 2) {
-      const loot = [];
-      gearMake(gr.splice(0, 2), loot);
-      loot.forEach(it => aiEquip(us, ai.chr, it));
-    }
-    ai.stash.push(...gr);
-  }
+  /* Ausrüstung entsteht nur noch in der Schmiede (aiForge): Werkstoff + Element-Steine (Florens, 4.12.) */
   const pass = (test, fn) => {
     for (let again = true; again; ) {
       again = false;

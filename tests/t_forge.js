@@ -183,4 +183,13 @@
     chk(relSVG(RELI.xOB.ic, RELI.xOB.c, 'xOB', 3) === relSVG(RELI.xOB.ic, RELI.xOB.c, 'xOB', 5).replace(rarOf(5).c, rarOf(3).c), 'Bild bleibt je Gegenstand gleich (nur der Rand folgt der Güte)');
     chk(Object.values(FGSPR.m.t).some(L => L.includes(relFundKey('xKV', RELI.xKV))) && Object.values(FGSPR.m.s).some(L => L.includes(relFundKey('xMC', RELI.xMC))), 'Wolfsfellmantel zeigt eine Rüstung, Rabenbanner ein Banner');
   }
+
+  /* 4.12. (Florens: „Einige der Artefakte haben noch alte Werte"): Funde im Feldzug sind geschmiedete Gegenstände */
+  {
+    const L = [...Array(60).keys()].map(i => evRel(['w', 'r', 'b', ''][i % 4], 1 + (i % 6)));
+    chk(L.every(r => r && r.startsWith('fx') && RELI[r] && ['w', 'r', 'b'].includes(slotOf(r))), 'Funde: nur geschmiedete Waffen, Rüstungen, Banner');
+    chk(['w', 'r', 'b'].every(sl => slotOf(evRel(sl, 3)) === sl), 'Funde: Platz wie verlangt');
+    const avg = q => { let a = 0; for (let i = 0; i < 40; i++) a += RELI[evRel('w', q)].fx.atkP; return a / 40; };
+    chk(avg(5) > 2 * avg(2), 'Funde: höhere Güte, stärkerer Gegenstand (' + Math.round(avg(2) * 100) + ' gegen ' + Math.round(avg(5) * 100) + ' %)');
+  }
 }

@@ -1152,7 +1152,8 @@ function enchPanel() {
     refOk = canRefine3(sel),
     fw = sel.some(isForm) && sel.some(isElSt) /* Werkstoff mit Element-Steinen: Schmiede */,
     elOnly = n > 0 && sel.every(isElSt) /* Element-Steine allein: nur veredeln, sonst Werkstoff nötig */,
-    cmbOk = n > 0 && sel.every(alcOk) && !refOk && !elOnly && (!fw || forgeOk(sel)); /* drei gleiche werden immer veredelt */
+    /* Verbinden nur: ein Werkstoff + mindestens ein Element-Stein (Florens, 4.12.); drei gleiche werden immer veredelt */
+    cmbOk = n > 0 && !refOk && forgeOk(sel);
   const its = S.units
     .filter(u => eqList(u).length)
     .map(
