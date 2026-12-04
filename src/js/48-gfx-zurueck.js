@@ -33,6 +33,7 @@ function gfxFigReset() {
     if (typeof GLW !== 'undefined') {
       drop(GLW.F);
       drop(GLW.WF);
+      if (GLW.AF) drop(GLW.AF);
     }
   } catch (e) {
     gfxNote('Figuren neu malen fehlgeschlagen – ' + e.message, true);
