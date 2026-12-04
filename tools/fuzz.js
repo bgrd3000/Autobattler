@@ -5,8 +5,7 @@
    Umgebung: RD (Quellordner), SEED0 (erste Saat), FACS=ba,de,…, CFG='{"n":5,"facs":[…],"nb":0}' (Spieloptionen, nb 0 = endlos), VERB=1 */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const RD = process.env.RD || path.join(__dirname, '..', 'src');
-const order = JSON.parse(fs.readFileSync(path.join(RD, 'order.json'), 'utf8'));
-const game = order.map(f => fs.readFileSync(path.join(RD, 'js', f), 'utf8')).join('\n');
+const game = require('./lade').quelle(RD); /* Auslieferungsstand: ohne die Module unter hold */
 const N = +process.argv[2] || 4, ROUNDS = +process.argv[3] || 8, MONKEY = process.argv[4] == null ? 25 : +process.argv[4];
 const stub = `let __s=12345;Math.random=()=>((__s=(Math.imul(__s,1103515245)+12345)>>>0)/4294967296);
 const mkEl=()=>({get parentElement(){return mkEl()},addEventListener(){},getBoundingClientRect(){return{left:0,top:0,width:80,height:100}},innerHTML:'',textContent:'',hidden:false,style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},appendChild(){},append(){},remove(){},setAttribute(){},querySelector(){return mkEl()},querySelectorAll(){return[]},animate(){},offsetWidth:0});

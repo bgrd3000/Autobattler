@@ -10,7 +10,9 @@ from PIL import Image
 EX, IP, G = sys.argv[1:4]
 A = json.load(open(EX, encoding='utf8'))
 P = json.load(open(IP))
-PNG = os.path.join(G, 'css/ui/kraeuter.png'); JSF = os.path.join(G, 'js/40-kraeuterspr.js')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from modpfad import modpfad
+PNG = os.path.join(G, 'css/ui/kraeuter.png'); JSF = modpfad(G, '40-kraeuterspr.js')
 PX = 32
 
 def css_filter(im, h=0, s=100, b=100):

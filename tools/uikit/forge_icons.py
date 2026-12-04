@@ -56,7 +56,7 @@ for ri,f in enumerate(PICK):
 out.save(D+'preview.png')
 print({f:sum(len(v) for v in PICK[f].values()) for f in PICK})
 
-# Sammelbild für das Spiel: jedes gewählte Bild einmal, 32 × 32, 16 Spalten → src/css/ui/forge.png + src/js/40-forgespr.js
+# Sammelbild für das Spiel: jedes gewählte Bild einmal, 32 × 32, 16 Spalten → src/css/ui/forge.png + das Modul 40-forgespr.js (Pfad aus src/module.json)
 if len(sys.argv) > 1:
     REPO = sys.argv[1]
     order = []
@@ -74,5 +74,5 @@ if len(sys.argv) > 1:
           '   (32 × 32, ' + str(cols) + ' Spalten). Aus Florens\' Fundus (Bilder-Zuordner) nach Farbe des Steins gewählt, nur 32x32-Pixelbilder.\n'
           '   Erzeugt mit tools/uikit/forge_icons.py – nicht von Hand ändern. Quellen: ' + ', '.join(src) + ' */\n'
           'const FGSPR = ' + json.dumps({'cols': cols, 'rows': rows, 'm': m}, separators=(',', ':')) + ';\n')
-    open(REPO + '/src/js/40-forgespr.js', 'w').write(js)
+    open(__import__('modpfad').modpfad(REPO + '/src', '40-forgespr.js'), 'w').write(js)
     print(len(order), 'Bilder,', rows, 'Zeilen; Quellen:', src)

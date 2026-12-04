@@ -3,7 +3,7 @@ Zauber bekommen eine Schriftrolle oder ein Buch (Kategorie „Rollen & Bücher")
 Wahl nach Farbe der Wirkung aus Florens' Fundus (Atlanten des Bilder-Zuordners), nur Pakete, die auch die Schmiede nutzt,
 nur scharfe 32x32-Pixelbilder, kein Bild doppelt.
 Aufruf: FUNDUS=/pfad/ python3 tools/uikit/kraeuter_icons.py [Spielordner]
-  → Vorschau kraeuter_preview.png im Fundus-Ordner; mit Spielordner zusätzlich src/css/ui/kraeuter.png und src/js/40-kraeuterspr.js.
+  → Vorschau kraeuter_preview.png im Fundus-Ordner; mit Spielordner zusätzlich src/css/ui/kraeuter.png und das Modul 40-kraeuterspr.js (Pfad aus src/module.json).
 Bilder aus dem Zuordner (Gruppen k|<Wirkung>) baut tools/uikit/apply_kraeuter.py ein."""
 import json, colorsys, sys, os
 from PIL import Image, ImageDraw
@@ -86,5 +86,5 @@ if len(sys.argv) > 1:
           + str(cols) + ' Spalten).\n   Erzeugt mit tools/uikit/kraeuter_icons.py, Bilder aus dem Zuordner (Gruppen k|…) mit tools/uikit/apply_kraeuter.py –\n'
           '   nicht von Hand ändern. Quellen: ' + ', '.join(src) + ' */\n'
           'const KZSPR = ' + json.dumps({'cols': cols, 'rows': rows, 'm': m, 'fund': PICK}, separators=(',', ':')) + ';\n')
-    open(REPO + '/src/js/40-kraeuterspr.js', 'w').write(js)
+    open(__import__('modpfad').modpfad(REPO + '/src', '40-kraeuterspr.js'), 'w').write(js)
     print(len(order), 'Bilder; Quellen:', src)

@@ -12,7 +12,10 @@ import sys
 from PIL import Image
 
 def compact(G):
-    JS = os.path.join(G, 'js', '40-itemspr.js')
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from modpfad import modpfad
+    JS = modpfad(G, '40-itemspr.js')
     PNG = os.path.join(G, 'css', 'ui', 'items.png')
     PX = 32
 

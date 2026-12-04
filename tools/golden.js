@@ -2,11 +2,8 @@
    Kampagnen-Zustände, Schlachtverläufe und die HTML-Ausgabe. Aufruf: node tools/golden.js > vorher.txt, umbauen, erneut aufrufen und vergleichen (diff). RD = Quellordner */
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
 const RD = process.env.RD || path.join(__dirname, '..', 'src');
-const order = JSON.parse(fs.readFileSync(path.join(RD, 'order.json'), 'utf8'));
-/* wie tools/build.py: Module unter "hold" in build.json gehören nicht zum Auslieferungsstand */
-const BJ = path.join(RD, 'build.json');
-const hold = fs.existsSync(BJ) ? JSON.parse(fs.readFileSync(BJ, 'utf8')).hold || [] : [];
-const game = order.filter(f => !hold.includes(f)).map(f => fs.readFileSync(path.join(RD, 'js', f), 'utf8')).join('\n');
+/* wie tools/build.py: ohne die Module unter "hold" (tools/lade.js) */
+const game = require('./lade').quelle(RD);
 const stub = `let __s=12345;Math.random=()=>((__s=(Math.imul(__s,1103515245)+12345)>>>0)/4294967296);
 const mkEl=()=>({addEventListener(){},getBoundingClientRect(){return{left:0,top:0,width:80,height:100}},innerHTML:'',textContent:'',hidden:false,style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},appendChild(){},append(){},remove(){},setAttribute(){},querySelector(){return mkEl()},querySelectorAll(){return[]},animate(){},offsetWidth:0});
 const els={};var CLICK;globalThis.document={currentScript:{src:'test'},getElementById:id=>els[id]||(els[id]=mkEl()),createElement:mkEl,createElementNS:mkEl,addEventListener:(t,f)=>{if(t==='click')CLICK=f}};

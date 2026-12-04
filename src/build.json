@@ -1,6 +1,0 @@
-{
-  "_": "Bau-Einstellungen für das Ein-Datei-Paket (tools/build.py). hold = Module, die im Release noch fehlen sollen; ihr Code prüft selbst, ob sie geladen sind. 3.12.2026: 33-rekruten.js zurückgehalten (Florens: „Rekruten vorerst wieder raus“; claude/rekruten-belohnungen.md).",
-  "hold": [
-    "33-rekruten.js"
-  ]
-}

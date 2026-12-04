@@ -36,7 +36,7 @@ const cc=Object.keys(CHR).find(c=>CHR[c].fac==='zw');S.stash=CHR[cc].need.map(k=
 chk(chAuto(cc)&&chAuto(cc).length===2,'Anwerben wählt genau die zwei Rezept-Steine');
 click('recruit',cc+'|auto');chk(S.chr.some(ch=>ch.c===cc&&chLv(ch)===CHLV&&ch.q===2)&&S.stash.length===1,'Anwerben per Tipp: volle Stufe, Güte 2 aus zwei Steinen der Güte 2, nur die Rezept-Steine verbraucht');
 
-// Zurückgehaltene Module (build.json): ihre Zeilen stehen nur in der Änderungsliste, wenn das Modul geladen ist
+// Zurückgehaltene Module (hold in src/module.json): ihre Zeilen stehen nur in der Änderungsliste, wenn das Modul geladen ist
 {
   const n0 = CHANGES[0].t.length, on = CHANGES_HELD.filter(h => h.on()).length;
   chk(changeList()[0].t.length === n0 + on && changeList().length === CHANGES.length && CHANGES[0].t.length === n0, 'Änderungsliste: ' + on + ' Zeile(n) zurückgehaltener Module sichtbar, CHANGES selbst bleibt unverändert');

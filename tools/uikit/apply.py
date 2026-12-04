@@ -13,7 +13,9 @@ from PIL import Image
 EX, IP, RJ, G = sys.argv[1:5]
 A = json.load(open(EX, encoding='utf8'))
 P = json.load(open(IP))
-UI = os.path.join(G, 'css/ui'); JS = os.path.join(G, 'js')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from modpfad import modpfad
+UI = os.path.join(G, 'css/ui')
 PX = 32
 
 def css_filter(im, h=0, s=100, b=100):
@@ -56,7 +58,7 @@ def fit(path, val):
 iid = lambda v: v if isinstance(v, str) else v['i']
 
 # ---------- Steine ----------
-src = open(os.path.join(JS, '40-resspr.js'), encoding='utf8').read()
+src = open(modpfad(G, '40-resspr.js'), encoding='utf8').read()
 old = json.loads(re.search(r'm: (\{.*?\}) \}', src).group(1))
 ocols = int(re.search(r'cols: (\d+)', src).group(1)); opx = int((re.search(r'px: (\d+)', src) or [0, 16])[1])
 OA = Image.open(os.path.join(UI, 'res.png')).convert('RGBA')
@@ -74,7 +76,7 @@ cols = 16; rows = (len(keys) + cols - 1) // cols
 R = Image.new('RGBA', (cols * PX, rows * PX))
 for n, k in enumerate(keys): R.paste(cells[k], ((n % cols) * PX, (n // cols) * PX))
 R.save(os.path.join(UI, 'res.png'), optimize=True)
-open(os.path.join(JS, '40-resspr.js'), 'w', encoding='utf8').write(
+open(modpfad(G, '40-resspr.js'), 'w', encoding='utf8').write(
     '/* Autobattler · Bilder der Rohstoffe (je Güte 1 · 2 · 3+) und Element-Steine: Feld im Sammelbild css/ui/res.png\n'
     f'   ({PX} × {PX}, {cols} Spalten). Zugeordnet im Zuordner „Bilder zuordnen“, eingebaut mit tools/uikit/apply.py;\n'
     '   Rohstoffe ohne Eintrag behalten das gezeichnete Sechseck. */\n'
@@ -89,7 +91,7 @@ if fk:
     for n, k in enumerate(fk):
         C.paste(fit(P[iid(A[k])], A[k]), ((n % cols) * PX, (n // cols) * PX)); m[k[2:]] = n
     C.save(os.path.join(UI, 'cre.png'), optimize=True)
-    open(os.path.join(JS, '40-crespr.js'), 'w', encoding='utf8').write(
+    open(modpfad(G, '40-crespr.js'), 'w', encoding='utf8').write(
         '/* Autobattler · Bilder der Elementarwesen und Charaktere für die Menüs (nicht auf dem Schlachtfeld):\n'
         f'   Feld im Sammelbild css/ui/cre.png ({PX} × {PX}, {cols} Spalten). Zugeordnet im Zuordner, eingebaut mit tools/uikit/apply.py. */\n'
         f'const CSPR = {{ cols: {cols}, rows: {rows}, px: {PX}, m: {json.dumps(m)} }};\n')
@@ -102,7 +104,7 @@ def gk(x):
     n = re.sub(r'^(Mithril|Adamant|Orichalkum)', 'Mithril/Adamant/Orichalkum-', n)
     if n.startswith('Talisman'): n = 'Talisman'
     return x['sl'] + '|' + n
-isrc = open(os.path.join(JS, '40-itemspr.js'), encoding='utf8').read()
+isrc = open(modpfad(G, '40-itemspr.js'), encoding='utf8').read()
 ISP = json.loads(re.search(r'm: (\{.*\}) \}', isrc).group(1)); icols = int(re.search(r'cols: (\d+)', isrc).group(1))
 IA0 = Image.open(os.path.join(UI, 'items.png')).convert('RGBA')
 # Das Sammelbild ist verdichtet (gleiche Bilder teilen ein Feld). Zum Schreiben erst jedem Gegenstand ein eigenes Feld geben.
@@ -139,14 +141,14 @@ for x in items:
     IA.paste(Image.new('RGBA', (PX, PX)), (X, Y)); IA.paste(im, (X, Y), im); done += 1
 # ohne Farbreduktion: viele neue Bilder würden in 256 Farben sichtbar leiden
 IA.save(os.path.join(UI, 'items.png'), optimize=True)
-open(os.path.join(JS, '40-itemspr.js'), 'w', encoding='utf8').write(isrc[:isrc.index('const ISPR')] + f'const ISPR = {{ cols: {icols}, rows: {IA.height // PX}, m: {json.dumps(ISP, ensure_ascii=False, separators=(",", ":"))} }};\n')
+open(modpfad(G, '40-itemspr.js'), 'w', encoding='utf8').write(isrc[:isrc.index('const ISPR')] + f'const ISPR = {{ cols: {icols}, rows: {IA.height // PX}, m: {json.dumps(ISP, ensure_ascii=False, separators=(",", ":"))} }};\n')
 print('Gegenstände', done)
 # ---------- Geschmiedete Gegenstände (f|<Form><Güte>) ----------
 FK = [k for k in A if k.startswith('f|')]
 if FK:
-    fsrc = open(os.path.join(JS, '40-forgespr.js'), encoding='utf8').read()
+    fsrc = open(modpfad(G, '40-forgespr.js'), encoding='utf8').read()
     FGS = json.loads(fsrc[fsrc.index('{', fsrc.index('const FGSPR')):fsrc.rindex('}') + 1])
-    rsrc = open(os.path.join(JS, '10-resources.js'), encoding='utf8').read()
+    rsrc = open(modpfad(G, '10-resources.js'), encoding='utf8').read()
     # Farbe je Element: aus RES (Großbuchstabe mit el:) – dieselbe Farbe wie die Steine im Spiel
     STC = {e: c for c, e in re.findall(r"^\s+[A-Z]: \{ n: '[^']+', c: '(#[0-9a-fA-F]{6})'.*?el: '(\w)'", rsrc, re.M)}
     FA = Image.open(os.path.join(UI, 'forge.png')).convert('RGBA')

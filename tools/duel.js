@@ -7,7 +7,7 @@
      node tools/duel.js roles                 Rollen-Zuordnung als Tabelle (mit Zweifelsfällen)
      node tools/duel.js run [N] [stufe]       Matrix: N Duelle je Rollenpaar und Aufstellung (Standard 400, Stufe 1)
                                               SETUPS=f,a,s: frontal, Flanke, Schirm (Rolle hinter gleicher Linie)
-   Anderer Spielstand: RD=<Ordner mit order.json und js/> (z. B. ein aus dem Test-Build geladener Stand).
+   Anderer Spielstand: RD=<Ordner mit module.json oder, bei alten Ständen, order.json und js/> (z. B. ein aus dem Test-Build geladener Stand).
    Rollen: aus ROLE (18-roles.js), wenn der Stand sie hat; sonst abgeleitet (roleGuess).
      node tools/duel.js pair <t1> <t2> [N]    Einheit gegen Einheit (frontal und beide Flanken)
    Umgebung: SEED (Startwert), JOBS (Teilaufträge „k/n“ für parallele Läufe), OUT (JSON-Datei für Rohdaten),
@@ -20,13 +20,7 @@ const fs = require('fs'),
 
 /* ── Spiel laden ───────────────────────────────────────────────────────────────────────────── */
 const RD = process.env.RD || path.join(__dirname, '..', 'src');
-const order = JSON.parse(fs.readFileSync(path.join(RD, 'order.json'), 'utf8'));
-const BJ = path.join(RD, 'build.json');
-const hold = fs.existsSync(BJ) ? JSON.parse(fs.readFileSync(BJ, 'utf8')).hold || [] : [];
-const game = order
-  .filter(f => !hold.includes(f))
-  .map(f => fs.readFileSync(path.join(RD, 'js', f), 'utf8'))
-  .join('\n');
+const game = require('./lade').quelle(RD);
 const stub = `let __s=1;Math.random=()=>((__s=(Math.imul(__s,1103515245)+12345)>>>0)/4294967296);
 const mkEl=()=>({get parentElement(){return mkEl()},addEventListener(){},getBoundingClientRect(){return{left:0,top:0,width:80,height:100}},innerHTML:'',textContent:'',hidden:false,style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},appendChild(){},append(){},remove(){},setAttribute(){},querySelector(){return mkEl()},querySelectorAll(){return[]},animate(){},offsetWidth:0});
 const els={};globalThis.document={currentScript:{src:'test'},getElementById:id=>els[id]||(els[id]=mkEl()),createElement:mkEl,createElementNS:mkEl,addEventListener(){}};

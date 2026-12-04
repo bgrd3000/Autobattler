@@ -10,7 +10,7 @@
      N          Duelle je Einheit und Fall (Standard 30)
      Einheiten  Stichprobe (Standard 40; 0 = alle)
    Umgebung:
-     RD=<Ordner mit order.json und js/>   anderer Spielstand
+     RD=<Ordner mit module.json oder, bei alten Ständen, order.json und js/>   anderer Spielstand
      GP='{"atk":0.06,"hp":0.01,"q":0.33}'  überschreibt GEARP (nur wenn der Stand GEARP kennt)
      STARS=1,2,3   Sterne der Regimenter (Standard 1,2,3)
      QS=3,6        Güten der Ausrüstung (Standard 3,6)
@@ -21,8 +21,7 @@ const fs = require('fs'),
   path = require('path'),
   vm = require('vm');
 const RD = process.env.RD || path.join(__dirname, '..', 'src');
-const order = JSON.parse(fs.readFileSync(path.join(RD, 'order.json'), 'utf8'));
-const game = order.map(f => fs.readFileSync(path.join(RD, 'js', f), 'utf8')).join('\n');
+const game = require('./lade').quelle(RD); /* Auslieferungsstand: ohne die Module unter hold */
 const stub = `let __s=1;Math.random=()=>((__s=(Math.imul(__s,1103515245)+12345)>>>0)/4294967296);
 const mkEl=()=>({get parentElement(){return mkEl()},addEventListener(){},getBoundingClientRect(){return{left:0,top:0,width:80,height:100}},innerHTML:'',textContent:'',hidden:false,style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},appendChild(){},append(){},remove(){},setAttribute(){},querySelector(){return mkEl()},querySelectorAll(){return[]},animate(){},offsetWidth:0});
 const els={};globalThis.document={currentScript:{src:'test'},getElementById:id=>els[id]||(els[id]=mkEl()),createElement:mkEl,createElementNS:mkEl,addEventListener(){}};

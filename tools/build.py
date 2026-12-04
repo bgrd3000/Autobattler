@@ -3,22 +3,22 @@ Aufruf im Repo-Ordner: python3 tools/build.py
 
 Was ins Paket kommt:
   - css/style.css, css/theme.css und jedes weitere Stilblatt aus index.html eingebettet; die Bilder des Themas (css/ui/*.png) als data-URI
-  - alle Module aus src/order.json in Ladereihenfolge – außer denen in src/build.json unter "hold"
+  - alle Module aus src/module.json ("module") in Ladereihenfolge – außer denen unter "hold"
   - die Oberfläche „Schiefer & Gold“ (css/skin-mix.css) samt ihren Bildern (seit 0.19 das einzige Schema)
 Bilder, die Module zur Laufzeit laden (css/ui/items.png …), liefert server.js aus src/css/ aus."""
 import base64, json, os, re
 
 
 def flat(SRC):
-    """index.html des Ein-Datei-Pakets als Text; SRC = Ordner mit index.html, order.json, css/, js/"""
+    """index.html des Ein-Datei-Pakets als Text; SRC = Ordner mit index.html, module.json, css/ und den Modul-Ordnern (kern/, inhalt/)"""
     rd = lambda *p: open(os.path.join(SRC, *p), encoding='utf-8').read()
-    order = json.loads(rd('order.json'))
-    cfg = json.loads(rd('build.json')) if os.path.exists(os.path.join(SRC, 'build.json')) else {}
-    hold = cfg.get('hold', [])
-    assert all(f in order for f in hold), 'build.json: hold nennt ein Modul, das nicht in order.json steht'
+    cfg = json.loads(rd('module.json'))
+    order, hold = cfg['module'], cfg.get('hold', [])
+    assert all(f in order for f in hold), 'module.json: hold nennt ein Modul, das nicht unter module steht'
+    assert len(set(os.path.basename(f) for f in order)) == len(order), 'module.json: zwei Module mit gleichem Dateinamen'
     h = rd('index.html')
-    tags = re.findall(r'<script src="js/([^"]+)"></script>', h)
-    assert tags == order, 'Skript-Tags in src/index.html und src/order.json passen nicht zusammen'
+    tags = re.findall(r'<script src="((?:kern|inhalt)/[^"]+)"></script>', h)
+    assert tags == order, 'Skript-Tags in src/index.html und src/module.json passen nicht zusammen – python3 tools/liste.py'
     h, n = re.subn(r'<link[^>]*href="css/style.css"[^>]*>', lambda m: '<style>\n' + rd('css', 'style.css') + '\n</style>', h, count=1)
     assert n == 1, 'style.css nicht eingebunden'
     if os.path.exists(os.path.join(SRC, 'css', 'theme.css')):
@@ -41,7 +41,7 @@ def flat(SRC):
         return '<style>\n' + css + '\n</style>'
     h = re.sub(r'<link[^>]*href="(css/[^"]+\.css)"[^>]*>', emb, h)
     assert 'href="css/' not in h, 'index.html verweist noch auf eine CSS-Datei, die das Paket nicht enthält'
-    js = '\n'.join(rd('js', f).replace('</script', '<\\/script') for f in order if f not in hold)
+    js = '\n'.join(rd(*f.split('/')).replace('</script', '<\\/script') for f in order if f not in hold)
     first = [True]
 
     def sub(m):
@@ -50,7 +50,7 @@ def flat(SRC):
             return '\n    <script>\n' + js + '\n    </script>'
         return ''
 
-    return re.sub(r'\s*<script src="js/[^"]+"></script>', sub, h)
+    return re.sub(r'\s*<script src="(?:kern|inhalt)/[^"]+"></script>', sub, h)
 
 
 if __name__ == '__main__':
