@@ -45,16 +45,17 @@ const HART = {
   xMB3: { fear: 1 } /* Knotenkrone */,
   /* die Gefährten */
   xMT: { stun: 1 } /* Eisenfaust */,
-  xRE: { glare: 1 } /* Fernrohr des Weitblicks */,
-  xMH: { burn: 1 } /* Funkenschlag-Lunte */,
-  xPH: { rhalf: 1 } /* Hammersteinschild */,
-  xKV: { hunt: 3 } /* Wolfsfellmantel */,
-  xSI: { rg: 2 } /* Lichtgewebter Verband */,
-  xMC: { sap: 1 } /* Rabenbanner */,
-  xFR: { jump: 1 } /* Sternenstab */,
-  xFL: { rhalf: 1 } /* Senkblei des Baumeisters */,
+  xRE: { haste: 0.15 } /* Glückswürfel aus Bein */,
+  xMH: { pierceM: 1 } /* Fehdehandschuh */,
+  xPH: { echo: 0.2 } /* Notizbuch der Gedankengänge */,
+  xKV: { imm: 1 } /* Paragrafenpanzer */,
+  xSI: { dodge: 0.2 } /* Schattenpinsel */,
+  xMC: { sap: 1 } /* Banner des Kenners */,
+  xFR: { rg: 2 } /* Stiefel ohne Rast */,
+  xFL: { dispel: 1 } /* Feder des Weltenbauers */,
   xQM: { haste: 0.15 } /* Gürtel der tausend Taschen */,
-  xBE: { sap: 1 } /* Buch der schwarzen Worte */
+  xBE: { sap: 1 } /* Buch der schwarzen Worte */,
+  xGE: { glare: 1 } /* Chronik der Schlachten */
 };
 /* Artefakte für den Platz ✦ der Charaktere */
 const heldArts = () => Object.keys(RELI).filter(id => /^x/.test(id) && RELI[id].leg && (RELI[id].sl || 'a') === 'a');

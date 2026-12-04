@@ -29250,7 +29250,7 @@ function restart() {
 /* Autobattler · Die Gefährten: Malte, René, Mathis, Philipp, Kevin, Silvia, Marcus, Frederick (Florens, 2.12.,
    22:26: „ich hätte gerne, dass folgende Namen vorkommen“; Multiple-Choice: als benannte Helden, Figuren in Ereignissen
    und feindliche Generäle, mit Beinamen).
-   Dazu Florens, Quarto, Berthold (Florens, 4.12., 22:23).
+   Dazu Florens, Quarto, Berthold (Florens, 4.12., 22:23) und Georg (22:55); Rollen nach Florens, 4.12., 22:44 und 22:55.
    - GEFH: neue Wanderer-Helden (dienen jedem Volk, je mit Artefakt). 33-heroes.js nimmt sie in HERO auf; gefunden
      werden sie wie die übrigen Wanderer (Draft-Pack, Anwerben, Sieg, wartender Held) – und über ihre Begegnung
      (Ereignis-Karte in 33-ev-gefaehrten.js).
@@ -29260,17 +29260,20 @@ function restart() {
    Muss vor 33-heroes.js laden. */
 const GEFH = {
   wMT: { hf: '*', rk: 2, n: 'Malte Eisenfaust', ti: 'Faustkämpfer der Grenzdörfer', ic: 'ic-HE', fx: { atk: 2, tr: { crush: 1 } }, art: ['xMT', 'Eisenfaust', { atk: 3, arm: 1 }, null, 'LI', '#9aa3ad'], lore: 'Er hat nie ein Schwert gebraucht. Wer ihn unterschätzt, braucht danach einen Heiler.' },
-  wRE: { hf: '*', rk: 2, n: 'René Weitblick', ti: 'Kartograf und Späher', ic: 'u-hood', fx: { ini: 2, vis: 2, tr: { hunt: 2 } }, art: ['xRE', 'Fernrohr des Weitblicks', { ini: 2, hp: 4 }, null, 'MA', '#e8c87a'], lore: 'Er hat jeden Pass gezeichnet, den es gibt – und drei, die es nicht gibt.' },
-  wMH: { hf: '*', rk: 2, n: 'Mathis Funkenschlag', ti: 'Feuerwerker', ic: 'u-cannon', fx: { atk: 2, ench: 'f', tr: { splash: 1 } }, art: ['xMH', 'Funkenschlag-Lunte', { atk: 3, ini: 1 }, null, 'LI', '#ff8a2f'], lore: 'Seine Augenbrauen wachsen nicht mehr nach. Seine Ladungen treffen trotzdem.' },
-  wPH: { hf: '*', rk: 2, n: 'Philipp Hammerstein', ti: 'Schildwall der Pässe', ic: 'ic-SI', fx: { arm: 2, tr: { steady: 1, shield: 1 } }, art: ['xPH', 'Hammersteinschild', { arm: 4 }, null, 'SI', '#b9c0c8'], lore: 'Drei Tage hielt er die Brücke allein. Am vierten kamen die anderen – zu spät für die Angreifer.' },
-  wKV: { hf: '*', rk: 2, n: 'Kevin Wolfsblut', ti: 'Wilder der Nordwälder', ic: 'u-wolf', fx: { atk: 2, hpP: 5, tr: { berserk: 1 } }, art: ['xKV', 'Wolfsfellmantel', { atk: 2, hp: 6 }, null, 'SI', '#8a7a6a'], lore: 'Man sagt, er sei unter Wölfen groß geworden. Die Wölfe sagen nichts – sie haben Angst vor ihm.' },
-  wSI: { hf: '*', rk: 2, n: 'Silvia Lichtweberin', ti: 'Heilerin der Straße', ic: 'ic-KL', fx: { heal: 3, tr: { mend: 3 } }, art: ['xSI', 'Lichtgewebter Verband', { hp: 10, arm: 1 }, null, 'KL', '#fff3c0'], lore: 'Sie fragt nicht, auf welcher Seite du kämpfst. Nur, wo es wehtut.' },
-  wMC: { hf: '*', rk: 2, n: 'Marcus Rabenbanner', ti: 'Bannerträger ohne Heer', ic: 'u-banner2', fx: { atk: 1, arm: 1, tr: { fear: 1 } }, art: ['xMC', 'Rabenbanner', { arm: 2, hp: 6 }, null, 'GE', '#3a3a48'], lore: 'Sein Heer ist längst Staub. Das Banner aber flattert, und die Raben folgen ihm.' },
-  wFR: { hf: '*', rk: 2, n: 'Frederick Sternenruf', ti: 'Sterndeuter und Zauberer', ic: 'ic-MA', fx: { bolt: 3, tr: { glare: 1 } }, art: ['xFR', 'Sternenstab', { hp: 6, ini: 2 }, null, 'MA', '#9fb8ff'], lore: 'Er liest das Schicksal in den Sternen. Seines hat er nie nachgeschlagen.' },
-  /* Florens, 4.12., 22:23: „weitere Namen einfügen: Florens, Quarto, Berthold“ */
-  wFL: { hf: '*', rk: 2, n: 'Florens Steinsetzer', ti: 'Baumeister der Schanzen', ic: 'ic-SI', fx: { arm: 1, hpP: 4, tr: { shield: 1 } }, art: ['xFL', 'Senkblei des Baumeisters', { arm: 3, hp: 4 }, null, 'SI', '#8a8f96'], lore: 'Wo Florens eine Nacht lagert, steht am Morgen ein Wall. Wo er zwei Nächte lagert, eine Burg.' },
+  /* Florens, 4.12., 22:55: René der Spieler, Mathis der Herausforderer, Philipp der Denker, Kevin der Regelfuchser,
+     Silvia die Künstlerin (Dunkelelfe), Marcus der Experte, Frederick der Unermüdliche, Florens baut dieses Spiel,
+     Georg der Chronist; 22:44: Quarto kann alles ein bisschen, Berthold ist ein eher böser Magier */
+  wRE: { hf: '*', rk: 2, n: 'René Würfelglück', ti: 'der Spieler', ic: 'u-hood', fx: { atk: 2, ini: 1, tr: { hunt: 1 } }, art: ['xRE', 'Glückswürfel aus Bein', { ini: 2, hp: 4 }, null, 'MA', '#e8d8b0'], lore: 'Er spielt jedes Spiel – und jedes, um zu gewinnen. Wer gegen ihn würfelt, sollte vorher zählen, was er noch besitzt.' },
+  wMH: { hf: '*', rk: 2, n: 'Mathis Fehdehandschuh', ti: 'der Herausforderer', ic: 'ic-HE', fx: { atk: 2, ini: 1, tr: { berserk: 1 } }, art: ['xMH', 'Fehdehandschuh', { atk: 3, ini: 1 }, null, 'LI', '#b03a2a'], lore: 'Er fordert jeden heraus, der ihm begegnet – Könige, Riesen, ganze Heere. Verloren hat er noch nie. Behauptet er.' },
+  wPH: { hf: '*', rk: 2, n: 'Philipp Grübelstein', ti: 'der Denker', ic: 'ic-MA', fx: { ini: 2, tr: { steady: 1 } }, art: ['xPH', 'Notizbuch der Gedankengänge', { ini: 2, hp: 6 }, null, 'MA', '#c8c0a8'], lore: 'Er denkt drei Züge voraus, manchmal dreißig. Wenn er schweigt, rechnet er schon die nächste Schlacht.' },
+  wKV: { hf: '*', rk: 2, n: 'Kevin Paragraf', ti: 'der Regelfuchser', ic: 'ic-SI', fx: { arm: 2, tr: { shield: 1 } }, art: ['xKV', 'Paragrafenpanzer', { arm: 3, hp: 4 }, null, 'SI', '#8a8a9a'], lore: 'Er kennt jede Regel, jede Ausnahme und jede Ausnahme der Ausnahme. Wer mit ihm streitet, verliert – nach Paragraf.' },
+  wSI: { hf: '*', rk: 2, n: 'Silvia Nachtpinsel', ti: 'die Künstlerin', ic: 'ic-MA', fx: { ini: 2, tr: { shade: 1 } }, art: ['xSI', 'Schattenpinsel', { ini: 2, hp: 6 }, null, 'MA', '#7a4a9a'], lore: 'Eine Dunkelelfe, die lieber malt als mordet. Ihre Bilder sind so düster und prächtig, dass Feinde vor ihnen zurückweichen.' },
+  wMC: { hf: '*', rk: 2, n: 'Marcus Kennerblick', ti: 'der Experte', ic: 'u-banner2', fx: { atk: 1, ini: 1, vis: 2, tr: { glare: 1 } }, art: ['xMC', 'Banner des Kenners', { atk: 2, ini: 2 }, null, 'GE', '#3a5a7a'], lore: 'Er weiß, welche Klinge bricht, welcher Bogen trägt und welches Regiment wankt, bevor es selbst davon weiß.' },
+  wFR: { hf: '*', rk: 2, n: 'Frederick Ohnerast', ti: 'der Unermüdliche', ic: 'ic-KL', fx: { hpP: 5, ini: 1, tr: { mend: 2 } }, art: ['xFR', 'Stiefel ohne Rast', { ini: 2, hp: 6 }, null, 'SI', '#7a5a3a'], lore: 'Er hat nie geschlafen, sagt man. Wenn alle liegen bleiben, geht er weiter – und trägt die anderen mit.' },
+  wFL: { hf: '*', rk: 2, n: 'Florens Weltenbauer', ti: 'der Schöpfer dieses Spiels', ic: 'ic-MA', fx: { arm: 1, hpP: 4, tr: { rebirth: 1 } }, art: ['xFL', 'Feder des Weltenbauers', { hp: 6, ini: 2 }, null, 'MA', '#f0e6c8'], lore: 'Er hat diese Welt gebaut – jedes Feld, jedes Volk, jede Regel. Manchmal verlegt er über Nacht einen Fluss.' },
   wQU: { hf: '*', rk: 2, n: 'Quarto Allerlei', ti: 'Hansdampf in allen Gassen', ic: 'ic-HE', fx: { atk: 1, arm: 1, ini: 1, hpP: 3, tr: { mend: 1 } }, art: ['xQM', 'Gürtel der tausend Taschen', { atk: 1, arm: 1, ini: 1, hp: 4 }, null, 'GE', '#b08a50'], lore: 'Er kann fechten, flicken, kochen, rechnen und ein wenig zaubern. Nichts davon richtig – aber alles im richtigen Moment.' },
-  wBE: { hf: '*', rk: 2, n: 'Berthold Schwarzwort', ti: 'Hexenmeister mit dunklem Buch', ic: 'ic-MA', fx: { bolt: 3, tr: { fear: 1 } }, art: ['xBE', 'Buch der schwarzen Worte', { atk: 3, ini: 1 }, null, 'MA', '#5a3a6a'], lore: 'Er hilft jedem, der zahlt. Was er dafür nimmt, merkt man erst später.' }
+  wBE: { hf: '*', rk: 2, n: 'Berthold Schwarzwort', ti: 'Hexenmeister mit dunklem Buch', ic: 'ic-MA', fx: { bolt: 3, tr: { fear: 1 } }, art: ['xBE', 'Buch der schwarzen Worte', { atk: 3, ini: 1 }, null, 'MA', '#5a3a6a'], lore: 'Er hilft jedem, der zahlt. Was er dafür nimmt, merkt man erst später.' },
+  wGE: { hf: '*', rk: 2, n: 'Georg Tintenfass', ti: 'der Chronist', ic: 'ic-KL', fx: { atk: 1, ini: 1, tr: { holy: 1 } }, art: ['xGE', 'Chronik der Schlachten', { hp: 8, ini: 1 }, null, 'MA', '#a08a60'], lore: 'Er schreibt alles auf – jeden Sieg, jede Flucht, jedes gebrochene Wort. Wer in seiner Chronik gut dasteht, kämpft besser.' }
 };
 /* Vorname → Held (für die Generäle: wer als Held dient, führt kein feindliches Heer) */
 const GEFN = Object.fromEntries(Object.entries(GEFH).map(([c, H]) => [H.n.split(' ')[0], c]));
@@ -30508,94 +30511,92 @@ Object.assign(EVT, {
     ]
   },
   gefRE: {
-    n: 'Tintenfinger am Wegrand',
+    n: 'Würfel im Staub',
     when: 'any',
     ok: () => gefOk('wRE'),
-    why: () => 'René Weitblick',
-    t: () => 'Am Wegrand sitzt ein Mann mit Tintenfingern über einer halbfertigen Karte. René heißt er, und er kennt Pfade, die auf keiner anderen Karte stehen.',
+    why: () => 'René Würfelglück',
+    t: () => 'Am Lagerfeuer würfelt ein Mann gegen deine Wachen – und gewinnt jede Runde. „René“, sagt er und lässt die Würfel klappern. „Spielen wir um etwas Größeres?“',
     o: [
-      { n: 'Ihn mitnehmen', d: () => `2 Rohstoffe für seine Ausrüstung: ${gefJoinD('wRE')}`, ok: () => evRawN() >= 2, go: () => (evPayAny(2), gefJoin('wRE')) },
-      { n: 'Eine Karte kaufen', d: () => `1 Rohstoff: ${ewD.route('site')}.`, ok: () => evRawN() > 0, go: () => (evPayAny(1), ew.route('site'), 'René zeichnet euch einen Ort ein, den nur er kennt.') }
+      { n: 'Um ihn würfeln', d: () => `2 Rohstoffe als Einsatz. Halb und halb: ${gefJoinD('wRE')} – oder er streicht den Einsatz ein.`, ok: () => evRawN() >= 2, go: () => (evPayAny(2), pct(0.5) ? gefJoin('wRE') : 'René grinst, steckt den Einsatz ein und zieht weiter.') },
+      { n: 'Ihn für euch spielen lassen', d: () => `1 Rohstoff: René gewinnt beim Würfeln eine Karte – ${ewD.route('site')}.`, ok: () => evRawN() > 0, go: () => (evPayAny(1), ew.route('site'), 'René kommt mit einer Karte zurück, die nicht ihm gehörte.') }
     ]
   },
   gefMH: {
-    n: 'Feuerwerk in der Nacht',
+    n: 'Der Fehdehandschuh',
     when: 'any',
     ok: () => gefOk('wMH'),
-    why: () => 'Mathis Funkenschlag',
-    t: () => 'Ein Knall, ein Lichtregen über dem Lager – und ein rußgeschwärzter Mann ohne Augenbrauen, der sich entschuldigt. „Mathis. Feuerwerker. Das war nur die Probe.“',
+    why: () => 'Mathis Fehdehandschuh',
+    t: () => 'Ein eiserner Handschuh landet vor deinen Füßen. „Mathis“, ruft ein Mann mit gezogener Klinge. „Ich fordere euer bestes Regiment heraus. Jetzt.“',
     o: [
-      { n: 'Ihn anwerben', d: () => `1 Pulver (oder 2 Rohstoffe): ${gefJoinD('wMH')}`, ok: () => evStone('p').length > 0 || evRawN() >= 2, go: () => (evStone('p').length ? evPay('p') : evPayAny(2), gefJoin('wMH')) },
-      { n: 'Das feindliche Lager anzünden lassen', d: () => `1 Rohstoff: alle Regimenter des Gegners beginnen angeschlagen (−20 % LP).`, ok: () => evRawN() > 0 && evFoe().length > 0, go: () => (evPayAny(1), ew.wnd(evFoe(), 20), 'Am Horizont brennt das feindliche Lager. Mathis winkt zum Abschied.') }
+      { n: 'Die Herausforderung annehmen', d: () => `${gefJoinD('wMH')} Aber er kämpft hart: ${ewD.wnd(ewTop(evRegs(), 1), 25)}.`, go: () => (ew.wnd(ewTop(evRegs(), 1), 25), gefJoin('wMH')) },
+      { n: 'Ihn den Feind herausfordern lassen', d: () => `1 Rohstoff: alle Regimenter des Gegners beginnen angeschlagen (−20 % LP).`, ok: () => evRawN() > 0 && evFoe().length > 0, go: () => (evPayAny(1), ew.wnd(evFoe(), 20), 'Mathis reitet zum feindlichen Lager. Was er dort gefordert hat, hört man bis hierher.') }
     ]
   },
   gefPH: {
-    n: 'Der Mann auf der Brücke',
+    n: 'Der Mann auf dem Stein',
     when: 'any',
     ok: () => gefOk('wPH'),
-    why: () => 'Philipp Hammerstein',
-    t: () => 'Auf einer schmalen Brücke hält ein einzelner Schildträger eine Bande Plünderer auf. Er heißt Philipp, und er weicht keinen Schritt.',
+    why: () => 'Philipp Grübelstein',
+    t: () => 'Seit Stunden sitzt ein Mann reglos auf einem Stein am Weg. Als ihr vorbeizieht, sagt er: „Philipp. Ich habe über eure nächste Schlacht nachgedacht. Ihr verliert sie – es sei denn …“',
     o: [
-      { n: 'Ihm zu Hilfe eilen', d: () => `${gefJoinD('wPH')} Aber der Kampf kostet: ${ewD.wnd(ewLow(evRegs(), 2), 25)}.`, go: () => (ew.wnd(ewLow(evRegs(), 2), 25), gefJoin('wPH')) },
-      { n: 'Von ihm lernen', d: () => `Philipp zeigt euch, wie man Stellungen baut: ${ewD.terr('fort', 'me')}.`, go: () => (ew.terr('fort', 'me'), 'Philipp nickt nur und wendet sich wieder den Plünderern zu.') }
+      { n: 'Ihn mitnehmen', d: () => `1 Arkan (oder 2 Rohstoffe) für Papier und Tinte: ${gefJoinD('wPH')}`, ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), gefJoin('wPH')) },
+      { n: 'Seinen Plan übernehmen', d: () => `${ewD.route('four')}.`, go: () => (ew.route('four'), 'Philipp nickt, als hätte er es gewusst, und versinkt wieder in Gedanken.') }
     ]
   },
   gefKV: {
-    n: 'Wolfsgeheul',
+    n: 'Einspruch!',
     when: 'any',
-    need: X => X.bio === 'winter' || X.bio === 'heide' || X.has('forest') || /Wald|Hain|Forst/.test(X.n),
     ok: () => gefOk('wKV'),
-    why: () => 'Kevin Wolfsblut',
-    t: () => 'Nachts streicht etwas um das Lager. Am Morgen sitzt ein Mann im Wolfsfell am Feuer und isst eure Vorräte. „Kevin“, knurrt er. „Ihr habt gutes Fleisch.“',
+    why: () => 'Kevin Paragraf',
+    t: () => 'Ein Mann mit einem zerlesenen Regelbuch hält eure Marschkolonne an. „Kevin. Seite 47, Absatz 3: So dürft ihr nicht aufstellen. Aber ich hätte da eine Lücke …“',
     o: [
-      { n: 'Ihm mehr anbieten', d: () => `1 Leder oder Knochen: ${gefJoinD('wKV')}`, ok: () => evStone('l').length + evStone('c').length > 0, go: () => (evPay(evStone('l').length ? 'l' : 'c'), gefJoin('wKV')) },
-      { n: 'Ihn jagen lassen', d: () => `Er streift durch das feindliche Lager: ${ewD.out(1)}.`, ok: () => evFoe().length > 1, go: () => (ew.out(1), 'Kevin verschwindet im Wald. Im feindlichen Lager heult es die ganze Nacht.') }
+      { n: 'Ihn als Berater anstellen', d: () => `1 Silber (oder 2 Rohstoffe): ${gefJoinD('wKV')}`, ok: () => evStone('s').length > 0 || evRawN() >= 2, go: () => (evStone('s').length ? evPay('s') : evPayAny(2), gefJoin('wKV')) },
+      { n: 'Eine Lücke in den Regeln suchen lassen', d: () => `Kevin findet eine: ${ewD.out(1)}.`, ok: () => evFoe().length > 1, go: () => (ew.out(1), 'Kevin klappt das Buch zu. „Steht so drin. Seite 112.“') }
     ]
   },
   gefSI: {
-    n: 'Die Heilerin der Straße',
+    n: 'Die Malerin der Schatten',
     when: 'any',
     w: 2,
     ok: () => gefOk('wSI'),
-    why: () => 'Silvia Lichtweberin',
-    t: () => 'Zwischen euren Verwundeten kniet eine Frau, die niemand gerufen hat. Ihre Verbände leuchten schwach. „Silvia“, sagt sie, ohne aufzusehen. „Haltet ihn fest.“',
+    why: () => 'Silvia Nachtpinsel',
+    t: () => 'Zwischen den Zelten steht eine Dunkelelfe vor einer Leinwand und malt eure Truppen – düsterer und prächtiger, als sie sind. „Silvia“, sagt sie, ohne aufzusehen. „Haltet still.“',
     o: [
       { n: 'Sie bitten zu bleiben', d: () => gefJoinD('wSI'), go: () => gefJoin('wSI') },
-      { n: 'Sie arbeiten lassen', d: () => ewD.big(evRegs(), 'hpP', 25, 'Alle Regimenter'), go: () => (ew.big(evRegs(), 'hpP', 25), 'Am Morgen ist Silvia fort. Die Wunden sind verheilt.') }
+      { n: 'Ein Schlachtenbild malen lassen', d: () => `Die Männer sehen sich als Helden: ${ewD.calm(evRegs(), 'alle Regimenter')}.`, go: () => (ew.calm(evRegs()), 'Am Morgen ist Silvia fort. Das Bild hängt im Feldherrenzelt.') }
     ]
   },
   gefMC: {
-    n: 'Das Rabenbanner',
-    when: 'win',
+    n: 'Das Gutachten',
+    when: 'any',
     ok: () => gefOk('wMC'),
-    why: () => 'Marcus Rabenbanner',
-    t: () => 'Nach eurem Sieg tritt ein Mann mit einem zerfetzten schwarzen Banner vor euch. Raben sitzen auf der Stange. „Marcus. Mein Heer ist tot. Ist eures es wert, dass ich ihm folge?“',
+    why: () => 'Marcus Kennerblick',
+    t: () => 'Ein Mann geht eure Reihen ab, prüft Klingen, zählt Pfeile und schüttelt den Kopf. „Marcus. Ich bin Experte. Darf ich etwas anmerken? Eigentlich: alles.“',
     o: [
-      { n: 'Ihm Ehre erweisen', d: () => gefJoinD('wMC'), go: () => gefJoin('wMC') },
-      { n: 'Das Banner borgen', d: () => `Für eine Schlacht weht das Rabenbanner über euch: ${ewD.calm(evRegs(), 'alle Regimenter')}.`, go: () => (ew.calm(evRegs()), 'Marcus leiht euch sein Banner – nur dieses eine Mal.') }
+      { n: 'Ihn einstellen', d: () => gefJoinD('wMC'), go: () => gefJoin('wMC') },
+      { n: 'Ein Gutachten erstellen lassen', d: () => `1 Rohstoff: er richtet die Waffen – ${ewD.big(ewTop(evRegs(), 2), 'atk', 3)}.`, ok: () => evRawN() > 0, go: () => (evPayAny(1), ew.big(ewTop(evRegs(), 2), 'atk', 3), 'Marcus reicht ein Gutachten von vierzig Seiten ein und geht.') }
     ]
   },
   gefFR: {
-    n: 'Sterne über dem Lager',
+    n: 'Der Läufer in der Nacht',
     when: 'any',
     ok: () => gefOk('wFR'),
-    why: () => 'Frederick Sternenruf',
-    t: () => 'Ein Mann mit Sternenstab misst den Nachthimmel über eurem Lager aus. „Frederick“, stellt er sich vor. „Eure Sterne stehen interessant. Sehr interessant.“',
+    why: () => 'Frederick Ohnerast',
+    t: () => 'Mitten in der Nacht läuft ein Mann zum dritten Mal um euer Lager, einen Verwundeten auf dem Rücken. „Frederick. Ich werde nicht müde. Nie.“',
     o: [
-      { n: 'Ihn in den Rat holen', d: () => `1 Arkan (oder 2 Rohstoffe): ${gefJoinD('wFR')}`, ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), gefJoin('wFR')) },
-      { n: 'Die Sterne befragen', d: () => `${ewD.route('four')}; und der Himmel bleibt klar: ${ewD.wx('klar')}.`, go: () => (ew.route('four'), ew.wx('klar'), 'Frederick zeigt euch den Weg – und verschwindet mit dem Morgengrauen.') }
+      { n: 'Ihn mitnehmen', d: () => `1 Leder (oder 2 Rohstoffe) für neue Stiefel: ${gefJoinD('wFR')}`, ok: () => evStone('l').length > 0 || evRawN() >= 2, go: () => (evStone('l').length ? evPay('l') : evPayAny(2), gefJoin('wFR')) },
+      { n: 'Mit ihm marschieren', d: () => ewD.big(evRegs(), 'ini', 2, 'Alle Regimenter'), go: () => (ew.big(evRegs(), 'ini', 2), 'Frederick treibt euch durch die Nacht. Am Morgen seid ihr vor dem Feind da.') }
     ]
   },
-  /* Florens, 4.12., 22:23: Florens, Quarto, Berthold */
   gefFL: {
-    n: 'Der Wall über Nacht',
+    n: 'Der Weltenbauer',
     when: 'any',
     ok: () => gefOk('wFL'),
-    why: () => 'Florens Steinsetzer',
-    t: () => 'Am Morgen steht um euer Lager ein Wall, den gestern noch niemand gebaut hatte. Davor sitzt ein staubiger Mann mit Senkblei. „Florens. Euer Lager war schief.“',
+    why: () => 'Florens Weltenbauer',
+    t: () => 'Für einen Augenblick steht die Welt still. Ein Mann mit Feder und Pergament tritt aus dem Nichts, streicht einen Fluss durch und zeichnet einen Hügel hinein. „Florens. Ich habe diese Welt gebaut – und ich arbeite noch daran.“',
     o: [
-      { n: 'Ihn als Baumeister gewinnen', d: () => `2 Rohstoffe für Werkzeug: ${gefJoinD('wFL')}`, ok: () => evRawN() >= 2, go: () => (evPayAny(2), gefJoin('wFL')) },
-      { n: 'Schanzen bauen lassen', d: () => `Florens baut euch Stellungen: ${ewD.terr('fort', 'me')}.`, go: () => (ew.terr('fort', 'me'), 'Florens klopft den letzten Stein fest und wandert weiter.') }
+      { n: 'Ihn bitten mitzukommen', d: () => `1 Arkan (oder 2 Rohstoffe): ${gefJoinD('wFL')}`, ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), gefJoin('wFL')) },
+      { n: 'Die Welt umschreiben lassen', d: () => `${ewD.route('four')}; und der Himmel bleibt klar: ${ewD.wx('klar')}.`, go: () => (ew.route('four'), ew.wx('klar'), 'Florens setzt einen Punkt hinter den Satz – und ist verschwunden.') }
     ]
   },
   gefQU: {
@@ -30618,6 +30619,17 @@ Object.assign(EVT, {
     o: [
       { n: 'Den Pakt schließen', d: () => `1 Arkan (oder 2 Rohstoffe): ${gefJoinD('wBE')}`, ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), gefJoin('wBE')) },
       { n: 'Einen Fluch kaufen', d: () => `Der Gegner beginnt angeschlagen (−20 % LP) – doch eure Männer fürchten den Hexer: ${ewD.big(evRegs(), 'ld', -2, 'alle Regimenter')}.`, ok: () => evFoe().length > 0, go: () => (ew.wnd(evFoe(), 20), ew.big(evRegs(), 'ld', -2), 'Berthold flüstert drei Worte ins Feuer. Am Horizont schreit jemand.') }
+    ]
+  },
+  gefGE: {
+    n: 'Der Chronist',
+    when: 'any',
+    ok: () => gefOk('wGE'),
+    why: () => 'Georg Tintenfass',
+    t: () => 'Ein Mann mit Tintenfass am Gürtel schreibt jedes Wort mit, das im Lager fällt. „Georg. Ich schreibe die Chronik dieses Feldzugs. Gebt mir einen Grund, euch gut aussehen zu lassen.“',
+    o: [
+      { n: 'Ihn in den Tross aufnehmen', d: () => gefJoinD('wGE'), go: () => gefJoin('wGE') },
+      { n: 'Eure Taten vorlesen lassen', d: () => `Die Männer hören von ihren Siegen: ${ewD.big(evRegs(), 'ld', 2, 'Alle Regimenter')}.`, go: () => (ew.big(evRegs(), 'ld', 2), 'Georg klappt die Chronik zu. „Das nächste Kapitel schreibt ihr.“') }
     ]
   }
 });
@@ -32845,16 +32857,17 @@ const HART = {
   xMB3: { fear: 1 } /* Knotenkrone */,
   /* die Gefährten */
   xMT: { stun: 1 } /* Eisenfaust */,
-  xRE: { glare: 1 } /* Fernrohr des Weitblicks */,
-  xMH: { burn: 1 } /* Funkenschlag-Lunte */,
-  xPH: { rhalf: 1 } /* Hammersteinschild */,
-  xKV: { hunt: 3 } /* Wolfsfellmantel */,
-  xSI: { rg: 2 } /* Lichtgewebter Verband */,
-  xMC: { sap: 1 } /* Rabenbanner */,
-  xFR: { jump: 1 } /* Sternenstab */,
-  xFL: { rhalf: 1 } /* Senkblei des Baumeisters */,
+  xRE: { haste: 0.15 } /* Glückswürfel aus Bein */,
+  xMH: { pierceM: 1 } /* Fehdehandschuh */,
+  xPH: { echo: 0.2 } /* Notizbuch der Gedankengänge */,
+  xKV: { imm: 1 } /* Paragrafenpanzer */,
+  xSI: { dodge: 0.2 } /* Schattenpinsel */,
+  xMC: { sap: 1 } /* Banner des Kenners */,
+  xFR: { rg: 2 } /* Stiefel ohne Rast */,
+  xFL: { dispel: 1 } /* Feder des Weltenbauers */,
   xQM: { haste: 0.15 } /* Gürtel der tausend Taschen */,
-  xBE: { sap: 1 } /* Buch der schwarzen Worte */
+  xBE: { sap: 1 } /* Buch der schwarzen Worte */,
+  xGE: { glare: 1 } /* Chronik der Schlachten */
 };
 /* Artefakte für den Platz ✦ der Charaktere */
 const heldArts = () => Object.keys(RELI).filter(id => /^x/.test(id) && RELI[id].leg && (RELI[id].sl || 'a') === 'a');
@@ -33141,7 +33154,7 @@ hookOn('render', () => {
 /* Regeltext (43-rules) */
 const foeRules = ul =>
   ul([
-    `<b>Der feindliche General:</b> Jedes KI-Heer wird von einem General mit Namen geführt. Zu Beginn jeder Runde hält dein nächster Gegner eine Rede – und verrät dabei, auf welche Regimenter er baut (die drei wertvollsten, mit Rolle), welche Gegenstände und Helden er hat und wie eure letzte Begegnung ausging. Vor der Schlacht ruft er dir noch etwas zu. Wird er dein Erzfeind, behält er seinen Namen. Manche Heere führen Malte, René, Mathis, Philipp, Kevin, Silvia, Marcus, Frederick, Florens, Quarto oder Berthold – besiegst du sie, schließen sie sich dir manchmal als Helden an.`
+    `<b>Der feindliche General:</b> Jedes KI-Heer wird von einem General mit Namen geführt. Zu Beginn jeder Runde hält dein nächster Gegner eine Rede – und verrät dabei, auf welche Regimenter er baut (die drei wertvollsten, mit Rolle), welche Gegenstände und Helden er hat und wie eure letzte Begegnung ausging. Vor der Schlacht ruft er dir noch etwas zu. Wird er dein Erzfeind, behält er seinen Namen. Manche Heere führen Malte, René, Mathis, Philipp, Kevin, Silvia, Marcus, Frederick, Florens, Quarto, Berthold oder Georg – besiegst du sie, schließen sie sich dir manchmal als Helden an.`
   ]);
 
 /* Autobattler · Ruf des Heeres (Florens, 2.12., 23:02: „Ich hätte gerne, dass das Spiel noch mehr auf Aktionen des
@@ -34077,17 +34090,18 @@ REAKX.push(
 const GEFMQ = { min: -5, max: 5, warn: -2, go: -4, true: 3, say: 2 };
 /* h: Haltung; ja/nein: Satz bei Zustimmung/Ablehnung; geht: Abschied */
 const GEFM = {
-  wSI: { h: 2, f: 1, ja: 'So heilt man ein Land.', nein: 'Ich flicke Wunden, die ihr mit Absicht schlagt? Nein.', geht: 'Ich gehe dorthin, wo man Heilerinnen braucht – und nicht Henker.' },
-  wPH: { h: 1, ja: 'Wer die Schwachen schützt, dem halte ich den Schild.', nein: 'Dafür habe ich die Brücke nicht gehalten.', geht: 'Mein Schild schützt Menschen. Nicht euch.' },
-  wMC: { h: 1, ja: 'Das Rabenbanner weht für ein ehrenhaftes Heer.', nein: 'Mein Banner hat schon einmal Schande gesehen. Nicht noch einmal.', geht: 'Das Banner sucht sich ein Heer, das es verdient.' },
-  wFR: { h: 1, ja: 'Die Sterne stehen günstig für Gnädige.', nein: 'Die Sterne verdunkeln sich über euch.', geht: 'Ich habe es in den Sternen gelesen: Hier endet mein Weg mit euch.' },
+  wSI: { h: 2, f: 1, ja: 'Barmherzigkeit hat ihre eigene Schönheit. Das male ich.', nein: 'Blut ist eine billige Farbe. Ich male so etwas nicht.', geht: 'Euer Feldzug ist ein hässliches Bild geworden. Ich male woanders weiter.' },
+  wPH: { h: 1, ja: 'Durchdacht. So hätte ich es auch gemacht.', nein: 'Habt ihr das zu Ende gedacht? Ich schon – und es gefällt mir nicht.', geht: 'Ich habe lange nachgedacht. Mein Schluss: ohne euch.' },
+  wMC: { h: 1, ja: 'Fachlich einwandfrei.', nein: 'Jeder Experte wird euch sagen: falsch. Ich sage es zuerst.', geht: 'Ich berate nur, wer auf mich hört.' },
+  wFR: { h: 1, ja: 'Weiter so! Immer weiter!', nein: 'Ich werde nie müde – aber davon schon.', geht: 'Ich laufe weiter. Nur nicht mehr mit euch.' },
+  wFL: { h: 1, ja: 'So habe ich mir diese Welt gedacht.', nein: 'Dafür habe ich diese Welt nicht gebaut.', geht: 'Ich baue mir eine bessere Ecke dieser Welt. Ohne euch.' },
   wRE: { h: 0 },
-  wMH: { h: -1, ja: 'Endlich knallt es mal!', nein: 'Gnade? Dafür habe ich kein Pulver eingepackt.', geht: 'Bei euch wird ja nie etwas angezündet. Ich suche mir ein lauteres Heer.' },
-  wMT: { h: -1, ja: 'Ha! So redet man mit denen.', nein: 'Zu weich. Viel zu weich.', geht: 'Ich prügle mich lieber für jemanden, der zuschlägt.' },
-  wFL: { h: 1, ja: 'Wer schützt, was er hat, baut auf festen Grund.', nein: 'Auf Blut baue ich nicht.', geht: 'Ich baue Mauern für Menschen, nicht für Henker. Lebt wohl.' },
   wQU: { h: 0 },
+  wGE: { h: 0 },
+  wMH: { h: -1, ja: 'Das war eine Herausforderung nach meinem Geschmack!', nein: 'Feige. Wo bleibt der Kampf?', geht: 'Ich suche mir einen Herrn, der sich etwas traut.' },
+  wMT: { h: -1, ja: 'Ha! So redet man mit denen.', nein: 'Zu weich. Viel zu weich.', geht: 'Ich prügle mich lieber für jemanden, der zuschlägt.' },
   wBE: { h: -2, ja: 'Ja … Angst ist die stärkste Mauer.', nein: 'Gnade? Wie langweilig. Wie schwach.', geht: 'Ihr seid mir zu weich geworden. Meine Worte suchen sich einen grausameren Herrn.' },
-  wKV: { h: -2, ja: 'Das Rudel nimmt sich, was es braucht.', nein: 'Wölfe teilen ihre Beute nicht mit Schafen.', geht: 'Ich folge keinem Hirten. Das Rudel ruft.' }
+  wKV: { h: -2, ja: 'Regel ist Regel. Genau so.', nein: 'Das steht so nicht in den Regeln! Einspruch!', geht: 'Ich lege Einspruch ein – gegen euch. Und gehe.' }
 };
 const gefT = c => ((S && S.gefT) || {})[c] || 0,
   gefFirst = c => (HERO[c] ? HERO[c].n.split(' ')[0] : ''),
@@ -34197,7 +34211,7 @@ UNITTAGS.push(u => {
 });
 REAKX.push(
   () =>
-    `<b>Gefährten haben eine Meinung:</b> Silvia, Philipp, Marcus, Frederick und Florens schätzen Gnade, Malte, Mathis, Kevin und Berthold Härte (Silvia, Kevin und Berthold besonders); René und Quarto ist es gleich. Sie kommentieren deine Entscheidungen, und ihre Treue steigt oder fällt. Ergebene Gefährten geben ihrem Regiment +1 Mut und +1 Angriff. Wer zu oft gegen seine Überzeugung handeln muss, verlässt dich – samt Artefakt – und führt fortan ein feindliches Heer.`
+    `<b>Gefährten haben eine Meinung:</b> Silvia, Philipp, Marcus, Frederick und Florens schätzen Gnade, Malte, Mathis, Kevin und Berthold Härte (Silvia, Kevin und Berthold besonders); René, Quarto und Georg ist es gleich. Sie kommentieren deine Entscheidungen, und ihre Treue steigt oder fällt. Ergebene Gefährten geben ihrem Regiment +1 Mut und +1 Angriff. Wer zu oft gegen seine Überzeugung handeln muss, verlässt dich – samt Artefakt – und führt fortan ein feindliches Heer.`
 );
 
 /* Autobattler · Ruf bei den Völkern (Florens, 3.12., 05:08 – Vorschlag 5 der zweiten Runde). Doc: claude/reaktionen-2.md
@@ -39453,6 +39467,10 @@ const CPX_OWN = {
   wMI: { sex: 'w', hr: '#c84a2a', cl: '#2a6a8a' },
   wAN: { mask: 'beak', cl: '#2a2a2a' },
   wNA: { sex: 'w', mask: 'veil', cl: '#3a2a4a' },
+  /* Gefährten (33-gefaehrten.js) */
+  wSI: { sex: 'w', fc: 'de', hr: '#e8e0f4', cl: '#4a2a5a' },
+  wBE: { cl: '#2a1a30', hr: '#2a2a2a', beard: 'long' },
+  wGE: { cl: '#6a5a3a', hr: '#8a7a6a', beard: 'stubble' },
   hBA2: { sex: 'w', hr: '#d8d0c0' },
   hDE1: { sex: 'w' },
   hDE2: { sex: 'w', hr: '#cfe8ff', cl: '#2a4a7a' },
@@ -39612,9 +39630,10 @@ function cpxParts(fc, role, sex, own) {
 function cpxPaint(c) {
   const C = CHR[c];
   if (!C) return null;
-  const fc = C.hf || C.fac || '*',
+  /* own.fc: Aussehen eines anderen Volkes (Silvia als Dunkelelfe, Florens 4.12.) */
+  const own = { ...(CPX_OWN[c] || {}) },
+    fc = own.fc || C.hf || C.fac || '*',
     P = CPX_FAC[fc] || CPX_FAC['*'],
-    own = { ...(CPX_OWN[c] || {}) },
     /* Helden: Rolle wie ihre Vorlage, Umhangfarbe aus ihrem Artefakt, Zier in Gold */
     H = typeof HERO !== 'undefined' && HERO[c],
     B = H && H.base ? CHR[H.base] : C,

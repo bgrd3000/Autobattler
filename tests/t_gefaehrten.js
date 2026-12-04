@@ -12,7 +12,7 @@ const start = f => {
   click('autoD');
 };
 const clean = h => !/undefined|NaN|\[object/.test(h);
-const NAMES = ['Malte', 'René', 'Mathis', 'Philipp', 'Kevin', 'Silvia', 'Marcus', 'Frederick', 'Florens', 'Quarto', 'Berthold'];
+const NAMES = ['Malte', 'René', 'Mathis', 'Philipp', 'Kevin', 'Silvia', 'Marcus', 'Frederick', 'Florens', 'Quarto', 'Berthold', 'Georg'];
 
 /* Helden */
 chk(NAMES.every(n => Object.values(HERO).some(H => H.n.startsWith(n + ' ') && H.hf === '*')), 'alle ' + NAMES.length + ' als Wanderer-Helden');

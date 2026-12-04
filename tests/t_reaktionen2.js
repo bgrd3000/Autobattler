@@ -87,7 +87,7 @@ globalThis.localStorage = { getItem: k => (k in LS ? LS[k] : null), setItem: (k,
   hookEmit('round');
   const to = S.ai.find(a => a.gef === 'Silvia');
   chk(!allCh().some(c => c.c === 'wSI') && to && to.gn === 'Silvia die Abtrünnige' && to.chr.some(c => c.c === 'wSI'), 'Silvia läuft über und führt ein feindliches Heer');
-  chk(/Silvia Lichtweberin verlässt euch/.test(S.msg) && /Sie führt jetzt/.test(S.msg), 'Abschied in der Meldung');
+  chk(/Silvia Nachtpinsel verlässt euch/.test(S.msg) && /Sie führt jetzt/.test(S.msg), 'Abschied in der Meldung');
   chk(heroLeads('wSI') && !heroFree('zw').includes('wSI'), 'sie ist nicht mehr frei');
   chk(clean(S.msg), 'Meldung sauber');
 }
