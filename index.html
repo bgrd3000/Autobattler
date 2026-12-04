@@ -9955,6 +9955,23 @@ body.typing[data-st='deploy'] .cmdb.low {
   position: static;
 }
 /* Ende Befehlsleiste klebt */
+/* Aufstellen: kleine Feldzeichen (42-deploy-klar.js) – nicht gewählte Regimenter zeigen nur ein kleines Zeichen mit
+   Zahl, damit die Figuren frei bleiben; das gewählte und das gezogene zeigen die volle Fahne */
+.bwrap.dpk .tk.blk:not(.sel):not(.drg) .bi .tin {
+  transform: scale(0.62);
+  transform-origin: 50% 100%;
+}
+.bwrap.dpk .tk.blk:not(.sel):not(.drg) .tc {
+  top: 72%;
+  left: 78%;
+  font-size: 7px;
+  padding: 0 2px;
+}
+.bwrap.dpk .tk.blk:not(.sel):not(.drg) .btk,
+.bwrap.dpk .tk.blk:not(.sel):not(.drg) .bsx {
+  display: none;
+}
+/* Ende Aufstellen kleine Feldzeichen */
 
 </style>
     <style>
@@ -42634,6 +42651,7 @@ const inRect = (el, e) => {
         /* das Lager lässt sich antippen, aber nicht ziehen */
         u = fielded().find(o => !isK(o) && hitU(o, x, y));
       drag = { x, y, u, mv: false };
+      if (typeof dkDrag === 'function') dkDrag(null);
       if (u && bd.setPointerCapture) bd.setPointerCapture(e.pointerId);
     });
     bd.addEventListener('pointermove', e => {
@@ -42648,6 +42666,8 @@ const inRect = (el, e) => {
         const [dx, dy] = latOn() ? toDisp(x, y) : [x, y];
         el.style.left = (dx / GWD) * 100 + '%';
         el.style.top = (dy / GHD) * 100 + '%';
+        /* die Figuren gehen mit dem Finger mit, nicht erst nach dem Loslassen (42-deploy-klar.js) */
+        if (typeof dkDrag === 'function') dkDrag(drag.u, dx, dy);
       }
     });
     bd.addEventListener('pointerup', e => {
@@ -52145,7 +52165,9 @@ function grafApply() {
   if (b) b.textContent = '🖼 Grafik: ' + GRAF.lv[grafNow()].n;
   if (typeof GFX === 'undefined' || !GFX.app || !GFX.app.renderer) return;
   const r = GFX.app.renderer,
-    want = GRAF.lv[grafNow()].res();
+    base = GRAF.lv[grafNow()].res(),
+    /* GRAF.adj: andere Module dürfen die Auflösung zeitweise anheben (42-deploy-klar.js: Aufstellen, Zoom) */
+    want = GRAF.adj ? GRAF.adj(base) : base;
   if (r.resolution !== want) {
     r.resolution = want;
     GFX.app.resize();
@@ -52177,6 +52199,82 @@ regAct({
 });
 hookOn('gfxReady', grafApply);
 if (typeof document !== 'undefined') grafApply();
+
+/* Autobattler · Aufstellen übersichtlicher und schärfer (Florens, 4.12., 20:59: „Beim Aufstellen ist die Auflösung der
+   Einheiten schlecht. Beim Einheiten per Touch ziehen ‚hinken' sie etwas hinterher. Wenn viele Einheiten stehen, wird es
+   sehr unübersichtlich, weil so viele Symbole nah beieinander stehen, und die Einheiten verdecken.“
+   Multiple-Choice: Feldzeichen „Kleiner, nur Zahl“; Auflösung schlecht „auch ohne Zoom“).
+     1. Schärfe: beim Aufstellen zeichnet die Bühne mit der vollen Bildschirmauflösung (bis ×3 statt ×2) und beim Zoomen
+        entsprechend höher – sonst wird das Bild nur vergrößert. Obergrenze DK.px Bildpunkte je Seite. Nur in der
+        Aufstellung (ruhendes Bild); in der Schlacht gilt weiter der Grafik-Schalter (47-grafik.js).
+     2. Ziehen: die Figuren des gezogenen Regiments gehen mit dem Finger mit (vorher folgte nur das Feldzeichen, die
+        Figuren liefen nach dem Loslassen hinterher). Aufruf aus dem Ziehen in 41-board.js.
+     3. Feldzeichen: beim Aufstellen zeigt ein nicht gewähltes Regiment nur ein kleines Zeichen mit Zahl (Klasse dpk am
+        Rahmen, style.css); das gewählte und das gezogene zeigen die volle Fahne. */
+const DK = { px: 4096, maxRes: 3, t: 0, on: false, drag: null };
+const dkOn = () => typeof S !== 'undefined' && S && S.phase === 'build' && S.step === 'deploy';
+/* Auflösung der Bühne: in der Aufstellung volle Gerätedichte mal Zoomstufe, begrenzt auf DK.px je Seite */
+GRAF.adj = base => {
+  if (!dkOn() || grafNow() !== 'scharf') return base;
+  const dpr = (typeof devicePixelRatio !== 'undefined' && devicePixelRatio) || 1,
+    z = typeof DZ !== 'undefined' && DZ.s > 1.001 ? DZ.s : 1,
+    bd = typeof document !== 'undefined' && document.getElementById('board'),
+    side = bd ? Math.max(bd.clientWidth, bd.clientHeight, 1) : 400,
+    want = Math.min(DK.maxRes, dpr) * z;
+  return Math.max(base, Math.min(want, DK.px / side));
+};
+/* nach dem Zoomen erst kurz warten, damit beim Ziehen mit zwei Fingern nicht bei jedem Bild neu angelegt wird */
+function dkRes(now) {
+  if (typeof clearTimeout === 'function') clearTimeout(DK.t);
+  if (now || typeof setTimeout !== 'function') return grafApply();
+  DK.t = setTimeout(grafApply, 160);
+}
+hookOn('render', () => {
+  const on = dkOn();
+  /* nach dem Loslassen: gezogenes Regiment wieder normal */
+  if (DK.drag) {
+    const el = TK.get('p' + DK.drag.uid);
+    if (el) el.classList.remove('drg');
+    DK.drag = null;
+  }
+  /* Rahmen um das Feld (42-deploy-zoom.js legt ihn beim Anbinden fest) */
+  const bw = typeof DZ !== 'undefined' && DZ.bw;
+  if (bw && bw.classList) bw.classList.toggle('dpk', on);
+  if (on !== DK.on) {
+    DK.on = on;
+    dkRes(true);
+  }
+});
+if (typeof dzApply === 'function') {
+  const _dz = dzApply;
+  dzApply = function () {
+    const r = _dz.apply(this, arguments);
+    if (dkOn()) dkRes(false);
+    return r;
+  };
+}
+/* Figuren des gezogenen Regiments mitnehmen. u = null: neues Ziehen beginnt. (dx, dy) = Mitte in Anzeige-Koordinaten. */
+function dkDrag(u, dx, dy) {
+  if (!u) return void (DK.drag = null);
+  if (typeof GU === 'undefined' || !u.pos) return;
+  if (!DK.drag || DK.drag.uid !== u.uid) {
+    const [sx, sy] = latOn() ? toDisp(u.pos.x, u.pos.y) : [u.pos.x, u.pos.y],
+      pre = 'p' + u.uid + '|',
+      M = [];
+    for (const [k, m] of GU.M) if (k.startsWith(pre)) M.push([m, m.tx, m.ty]);
+    DK.drag = { uid: u.uid, sx, sy, M };
+    const el = TK.get('p' + u.uid);
+    if (el) el.classList.add('drg');
+  }
+  const D = DK.drag,
+    ox = dx - D.sx,
+    oy = dy - D.sy;
+  /* Anfang = Ziel = jetzt: kein Gleiten, keine Spuren */
+  for (const [m, bx, by] of D.M) {
+    m.x = m.fx = m.tx = bx + ox;
+    m.y = m.fy = m.ty = by + oy;
+  }
+}
 
 /* Autobattler · Gemalte Figuren für die Grafik-Engine (PixiJS): Fußvolk, Schwere, Reiter, Tiere, Flieger, Riesen, Geschütze.
    Draufsicht, Blick nach oben (−y). Jede Kombination aus Körper | Waffe | Volk | Seite | Art wird einmal als Streifen

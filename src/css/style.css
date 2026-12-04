@@ -9920,3 +9920,20 @@ body.typing[data-st='deploy'] .cmdb.low {
   position: static;
 }
 /* Ende Befehlsleiste klebt */
+/* Aufstellen: kleine Feldzeichen (42-deploy-klar.js) – nicht gewählte Regimenter zeigen nur ein kleines Zeichen mit
+   Zahl, damit die Figuren frei bleiben; das gewählte und das gezogene zeigen die volle Fahne */
+.bwrap.dpk .tk.blk:not(.sel):not(.drg) .bi .tin {
+  transform: scale(0.62);
+  transform-origin: 50% 100%;
+}
+.bwrap.dpk .tk.blk:not(.sel):not(.drg) .tc {
+  top: 72%;
+  left: 78%;
+  font-size: 7px;
+  padding: 0 2px;
+}
+.bwrap.dpk .tk.blk:not(.sel):not(.drg) .btk,
+.bwrap.dpk .tk.blk:not(.sel):not(.drg) .bsx {
+  display: none;
+}
+/* Ende Aufstellen kleine Feldzeichen */
