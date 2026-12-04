@@ -8524,7 +8524,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   font-size: 14px;
   line-height: 1.3;
   box-shadow: 0 6px 18px #000a;
-  animation: foeQ 6s ease-out forwards;
+  animation: foeQ 4s ease-out forwards;
 }
 #foeQ .foeqp {
   flex: 0 0 38px;
@@ -8624,7 +8624,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   font-size: 13px;
   line-height: 1.3;
   box-shadow: 0 4px 14px #0009;
-  animation: rufQ 3.2s ease-out forwards;
+  animation: rufQ 2.2s ease-out forwards;
 }
 #rufQ.me {
   border: 1px solid #c9a55a;
@@ -9681,4 +9681,19 @@ body[data-bt='units'] #opts .opt.bm::after {
   .tinh .bmcnt .bmn {
     flex: 1;
   }
+}
+
+/* Befehlsleiste beim Aufstellen steht unten über den Aktionsknöpfen (Florens, 3.12., 22:41) – dort wieder in voller Größe */
+.cmdb.low {
+  margin: 8px 0;
+}
+:root body[data-st='deploy'] .cmdb.low {
+  order: 3; /* wie #acts: nach Karte und Heerliste, im Dokument direkt davor */
+  margin: 8px 0;
+}
+:root body[data-st='deploy'] .cmdb.low > .btn.cmd {
+  flex: 1 1 150px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 15px;
 }

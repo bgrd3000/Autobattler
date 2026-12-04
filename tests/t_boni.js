@@ -107,7 +107,8 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
 // Strategie des Generals statt Einzelbefehlen
 {click('restart');click('fac','zw');click('autoD');const gen=Object.keys(CHR).find(c=>CHR[c].fac==='zw'&&CHR[c].gen);S.chr.push({id:S.uid++,c:gen,lv:3,q:1});
  for(let i=0;i<4;i++)S.units.push(mk(['zHB','zRA','zDA','zKA'][i],''));S.round=8;click('go','deploy');
- let ok=0,fit=0;for(const k of Object.keys(STRAT)){const f=stratFit(k,onboard()).ok;fit+=f;click('form',k);if((S.form===k)===f)ok++;}chk(ok===Object.keys(STRAT).length&&fit>=1,'Strategien: genau die passenden sind wählbar ('+fit+' passen)');
+ let ok=0,fit=0;for(const k of Object.keys(STRAT)){const f=stratFit(k,onboard()).ok;fit+=f;click('form',k);if(S.form===k)ok++;}chk(ok===Object.keys(STRAT).length&&fit>=1&&fit<ok,'Strategien: mit General alle wählbar ('+ok+'), auch die '+(ok-fit)+' weniger passenden');
+ {const N=Object.keys(STRAT).length,h=stratModal();chk((h.match(/class="scard[ "]/g)||[]).length===N&&!/disabled/.test(h),'Strategie-Fenster: keine Karte gesperrt');}
  chk(!/data-a="uo"/.test($('acts').innerHTML+$('selinfo').innerHTML),'keine Einzelbefehle mehr');
  click('form','stellung');click('autoP');click('form','stellung');click('council');click('fight');
  const tk=new Set(S.frames.flatMap(F=>F.us.filter(o=>o.side===0).map(o=>o.tk)));chk(tk.has('Hält Stellung')||tk.has('Feuerstellung'),'Feste Stellung: Regimenter halten ('+[...tk].join(',')+')');}
@@ -145,7 +146,14 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
 {click('restart');click('fac','zw');let g=0;while(S.picks>0&&S.dr.p<1&&g++<40)click('boost','0');
  const h=foesHTML();chk(/Könnte bauen/.test(h)&&!/undefined|NaN/.test(h),'Einschätzung der Gegner nach Pack 1');
  S.marks=['zHB'];const mn=markNeeds();chk(mn.length===1&&typeof mn[0].miss==='object','Lesezeichen: fehlende Steine '+JSON.stringify(mn[0].miss));
- render();chk(/zHB|Hellebard/.test($('marks').innerHTML)||$('marks').innerHTML.length>0,'Lesezeichen im Draft angezeigt');}
+ render();chk(/zHB|Hellebard/.test($('marks').innerHTML)||$('marks').innerHTML.length>0,'Lesezeichen im Draft angezeigt');
+ // Zähler: mehrere Regimenter einer Sorte vormerken, Steine werden je Regiment gebraucht
+ const one=Object.values(markNeeds()[0].miss).reduce((a,b)=>a+b,0);S.stash=S.stash.filter(x=>x.type!=='st');const need=treeNeed('zHB').length;
+ markSet('zHB',3);const p3=treeMarks('zw').plans[0],m3=Object.values(markNeeds()[0].miss).reduce((a,b)=>a+b,0);
+ chk(markN('zHB')===3&&p3.n===3&&p3.steps.length===3&&m3===3*need,'Lesezeichen-Zähler: 3 vorgemerkt, '+m3+' Steine fehlen (je '+need+')');
+ render();chk(/3× /.test($('marks').innerHTML)&&!/🔖/.test($('marks').innerHTML),'Zähler im Überblick, Band ohne Emoji');
+ markSet('zHB',99);chk(markN('zHB')===MARKMAX,'Zähler hat eine Obergrenze');
+ markSet('zHB',0);chk(!S.marks.includes('zHB')&&!S.markN.zHB&&markN('zHB')===0,'Zähler 0 entfernt das Lesezeichen');}
 // Reiter Ausrüsten: antippen anlegen, ablegen
 {click('restart');click('fac','he');click('autoD');S.step='build';S.btab='gear';const r=Object.keys(RELI).find(k=>RELI[k].alc&&k.startsWith('al')&&SLU.includes(slotOf(k)));S.stash.push({type:'rel',r,q:2});render();
  /* seit 2.12. heißt der Reiter „Armeelager“ (42-armeelager.js) und zeigt das ganze Heer */
