@@ -6389,8 +6389,14 @@ body[data-bt='units'] #opts .opt {
   height: 78px;
 }
 .fmfxp .fmanv .ffp-hammer {
+  /* Griffende (Hand) rechts über dem Amboss; beim Schlag liegt der Stiel waagrecht und die Bahn des Kopfes trifft
+     die Ambossfläche. Maße für Amboss 78 px (6,5 px je Bildpunkt, Fläche 13 px unter der Oberkante, Mitte 49 px)
+     und Hammer 54 px (5,4 px je Bildpunkt, Kopf 46 px vor der Hand, halbe Kopflänge 19 px). */
+  left: 70px;
+  bottom: 84px;
   height: 54px;
-  animation: ffhit 0.3s ease-in infinite;
+  transform-origin: 56% 100%;
+  animation: ffhit 0.42s infinite;
 }
 .fmfx.schleif .ffp-stein {
   animation: ffshake 0.12s steps(2) infinite;
@@ -6404,14 +6410,17 @@ body[data-bt='units'] #opts .opt {
   }
 }
 @keyframes ffhit {
+  /* ausholen (Kopf oben) – schnell nieder bis waagrecht (Kopf auf dem Amboss) – kurz liegen – wieder hoch */
   0% {
-    transform: rotate(70deg);
+    transform: rotate(-28deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.6);
   }
-  55%, 70% {
-    transform: rotate(4deg);
+  45%, 58% {
+    transform: rotate(-90deg);
+    animation-timing-function: ease-out;
   }
   100% {
-    transform: rotate(70deg);
+    transform: rotate(-28deg);
   }
 }
 @keyframes ffshake {
@@ -6428,18 +6437,27 @@ body[data-bt='units'] #opts .opt {
   height: 4px;
   background: #ffd27a;
   opacity: 0;
-  animation: ffspk 0.3s linear infinite;
+  animation: ffspk 0.42s linear infinite;
+}
+/* Platz über dem Amboss für den ausholenden Hammer */
+.fmfx.schmiede .fmfxp {
+  margin-top: 40px;
+}
+/* Funken dort, wo der Kopf die Ambossfläche trifft (großes Bild) */
+.fmfxp .spk {
+  left: 46px;
+  top: 10px;
 }
 .spk.s1 { --dx: -26px; --dy: -22px; }
 .spk.s2 { --dx: 24px; --dy: -26px; background: #ff8a2c; }
 .spk.s3 { --dx: -14px; --dy: -34px; background: #fff3c4; }
 .spk.s4 { --dx: 34px; --dy: -12px; }
 @keyframes ffspk {
-  0%, 55% {
+  0%, 44% {
     opacity: 0;
     transform: none;
   }
-  60% {
+  48% {
     opacity: 1;
   }
   100% {
