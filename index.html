@@ -41381,31 +41381,39 @@ function paint(R, key) {
   }
   const key0 = paintKey;
   paintKey = key;
-  /* 4 Bildpunkte je Schritt: genug Auflösung für Grasbüschel, Schilf und Furchen */
-  const PX = 4,
-    w = Math.round(GW * PX),
-    h = Math.round(GH * PX);
+  /* Grundfarben mit 4 Bildpunkten je Schritt (P0), alles Gezeichnete mit PX = P0 × SC (41-terrain-hd.js:
+     auf dem Handy sonst weich vergrößert) */
+  const SC = typeof terrScale === 'function' ? terrScale() : 1,
+    P0 = typeof TERRHD !== 'undefined' ? TERRHD.base : 4,
+    PX = P0 * SC,
+    w = Math.round(GW * P0),
+    h = Math.round(GH * P0),
+    cw = w * SC,
+    ch = h * SC;
   /* dieselbe Schlacht, nur das Gelände hat sich geändert → Ausschnitt */
   const bk = key[0] === 'b' ? key.split('|')[0] + '|' + GW : '';
   /* Schlachtbeginn auf der Karte, die vom Aufstellen her schon fertig gemalt dasteht: das Bild weiterverwenden.
      paintDirty vergleicht das Gelände Feld für Feld – nur wenn es gleich ist (oder sich ein kleiner Ausschnitt
      unterscheidet), entfällt das volle Neumalen, das auf dem Handy rund eine halbe Sekunde kostet. */
-  if (bk && bk !== PAINT.bk && key0 && key0[0] === 'm' && PAINT.mk === key0 && PAINT.bio === R.bio && cv.width === w && cv.height === h && PAINT.im && PAINT.old) PAINT.bk = bk;
-  const part = bk && bk === PAINT.bk && cv.width === w && cv.height === h ? paintDirty(R) : null;
+  if (bk && bk !== PAINT.bk && key0 && key0[0] === 'm' && PAINT.mk === key0 && PAINT.bio === R.bio && cv.width === cw && cv.height === ch && PAINT.im && PAINT.old) PAINT.bk = bk;
+  const part = bk && bk === PAINT.bk && cv.width === cw && cv.height === ch && PAINT.im && PAINT.im.width === w ? paintDirty(R) : null;
   PAINT.bk = bk;
   PAINT.old = Object.fromEntries(PAINT.F.filter(k => R[k]).map(k => [k, R[k].slice()]));
   PAINT.bio = R.bio;
   PAINT.mk = key[0] === 'm' ? key : '';
   if (part && !part.length) return;
-  const [X0, Y0, X1, Y1] = part ? part.map(v => v * PX) : [0, 0, w, h];
+  /* Ausschnitt in Bildpunkten des Grundbilds */
+  const [X0, Y0, X1, Y1] = part ? part.map(v => v * P0) : [0, 0, w, h];
   if (!part) {
-    cv.width = w;
-    cv.height = h;
+    cv.width = cw;
+    cv.height = ch;
   }
   const BI = BIO[R.bio] || BIO.gras,
     g = cv.getContext('2d'),
     im = part ? PAINT.im : g.createImageData(w, h),
     D = im.data,
+    /* Stärke der feinen Körnung je Bildpunkt (Land voll, Wasser schwach) */
+    GM = SC > 1 ? (part && PAINT.gm && PAINT.gm.length === w * h ? PAINT.gm : new Uint8Array(w * h)) : null,
     smp = (A, x, y) => {
       x = Math.max(0, Math.min(GW - 1.001, x - 0.5));
       y = Math.max(0, Math.min(GH - 1.001, y - 0.5));
@@ -41425,8 +41433,8 @@ function paint(R, key) {
   for (let j = 0; j < GW * GH; j++) TK[j] = R.ter[j] >= 1 && R.ter[j] <= 9 && R.dep[j] < 0.15 ? R.ter[j] : 0;
   for (let py = Y0; py < Y1; py++)
     for (let px = X0; px < X1; px++) {
-      const x = (px + 0.5) / PX,
-        y = (py + 0.5) / PX,
+      const x = (px + 0.5) / P0,
+        y = (py + 0.5) / P0,
         n = fbm(x * 0.5, y * 0.5),
         jx = x + (n - 0.5) * 1.4,
         jy = y + (fbm(x * 0.5 + 9, y * 0.5 + 4) - 0.5) * 1.4,
@@ -41502,18 +41510,23 @@ function paint(R, key) {
       D[o + 1] = Math.min(255, c[1] * s);
       D[o + 2] = Math.min(255, c[2] * s);
       D[o + 3] = 255;
+      if (GM) GM[py * w + px] = R.ice[i] && R.dep[i] > 0.15 ? 90 : d > 0.12 ? Math.max(0, 70 - (d - 0.12) * 140) : t === 3 ? 60 : 255;
     }
   PAINT.im = im;
+  PAINT.gm = GM;
   PAINT.box = part;
   /* Ausschnitt: nur dort die Bildpunkte ersetzen und Bewuchs, Bäume, Lager, Wahrzeichen beschnitten neu zeichnen
      (alles hängt nur vom Ort ab, deshalb passt der Rand nahtlos) */
+  const QB = part && [X0 * SC, Y0 * SC, (X1 - X0) * SC, (Y1 - Y0) * SC];
+  if (SC > 1) terrUp(g, im, GM, SC, QB);
+  else if (part) g.putImageData(im, 0, 0, X0, Y0, X1 - X0, Y1 - Y0);
+  else g.putImageData(im, 0, 0);
   if (part) {
-    g.putImageData(im, 0, 0, X0, Y0, X1 - X0, Y1 - Y0);
     g.save();
     g.beginPath();
-    g.rect(X0, Y0, X1 - X0, Y1 - Y0);
+    g.rect(QB[0], QB[1], QB[2], QB[3]);
     g.clip();
-  } else g.putImageData(im, 0, 0);
+  }
   paintDeco(g, R, PX);
   paintDetail(g, R, PX);
   /* Hügel und Wälder im Einzelnen (41-terrain-art.js) */
@@ -41527,7 +41540,7 @@ function paint(R, key) {
   if (part) g.restore();
   PAINT.box = null;
   /* neu gemalter Ausschnitt in Bildpunkten (x, y, Breite, Höhe) – die Grafik-Engine lädt nur ihn um (39-gfx) */
-  PAINT.done = part ? [X0, Y0, X1 - X0, Y1 - Y0] : null;
+  PAINT.done = part ? QB : null;
   /* Kopie für paintSoft (nur Aufbau-Ansichten; in der Schlacht ändert sich das Gelände laufend) */
   if (key[0] === 'm' && !part) paintKeep(cv, key);
   /* drittes Argument: nur ein Ausschnitt wurde neu gemalt (Spuren, Gefallene, Brandflecken bleiben liegen) */
@@ -42289,7 +42302,7 @@ function townMarket(g, town, PX) {
         y = (cy + oy) * PX;
       g.fillStyle = 'rgba(30,20,12,.35)';
       g.beginPath();
-      g.arc(x + 1, y + 1.2, 0.3 * PX, 0, 7);
+      g.arc(x + 0.25 * PX, y + 0.3 * PX, 0.3 * PX, 0, 7);
       g.fill();
       if (k === 'b') {
         g.fillStyle = '#7a5530';
@@ -42372,7 +42385,7 @@ function paintDeco(g, R, PX) {
     g.rotate((J(x + 3, y + 3) - 0.5) * 0.5);
     const roof = (cx, cy, rw, rh) => {
       g.fillStyle = 'rgba(30,20,12,.45)';
-      g.fillRect(cx - rw / 2 + 1.5, cy - rh / 2 + 2, rw, rh);
+      g.fillRect(cx - rw / 2 + 0.375 * PX, cy - rh / 2 + 0.5 * PX, rw, rh);
       g.fillStyle = rf[0];
       g.fillRect(cx - rw / 2, cy - rh / 2, rw, rh / 2);
       g.fillStyle = rf[1];
@@ -42411,7 +42424,7 @@ function paintDeco(g, R, PX) {
         g.stroke();
       }
       g.strokeStyle = 'rgba(40,20,10,.7)';
-      g.lineWidth = 1;
+      g.lineWidth = 0.25 * PX;
       g.strokeRect(cx - rw / 2, cy - rh / 2, rw, rh);
     };
     if (ann) {
@@ -42857,6 +42870,135 @@ const auraRings = list =>
         `<circle cx="${o.x}" cy="${o.y}" r="${12 + (o.w ? Math.max(o.w, o.d) / 2 : o.r)}" class="aring" style="stroke:${o.bn ? EL[o.bn[0]].c : '#f2c64c'}"/>`
     )
     .join('');
+
+/* Autobattler · Schlachtfeld in hoher Auflösung (Florens, 4.12.: „Die Einheiten sind jetzt hochauflösend, die
+   Schlachtfelder nicht.“)
+   Bisher wurde das Gelände mit 4 Bildpunkten je Schritt gemalt (480 × 600) und auf dem Handy rund zweifach vergrößert –
+   weich und verwaschen. Jetzt in zwei Stufen:
+     1. Grundfarben Bildpunkt für Bildpunkt wie bisher mit 4 je Schritt (die teure Rechnung bleibt gleich groß),
+        dann weich auf TERRHD.s-fache Größe gezogen.
+     2. Alles Gezeichnete (Bäume, Büsche, Gras, Steine, Wege, Lager, Wahrzeichen) direkt in der großen Auflösung,
+        dazu eine feine Körnung über dem Boden (Erde, Halme), damit die Fläche nicht glatt wirkt.
+   Grafik „Flüssig“ (47-grafik.js) malt wie früher einfach (s = 1).
+   Werte ändern: TERRHD. */
+const TERRHD = {
+  base: 4 /* Bildpunkte je Schritt für die Grundfarben */,
+  s: 2 /* Vergrößerung bei „Scharf“ */,
+  max: 2048 /* längste Seite des Bildes in Bildpunkten (große Karten, Grafikspeicher) */,
+  grain: { n: 384, a: 0.55, op: 'overlay' } /* Körnung: Kachelgröße, Stärke, Mischart */
+};
+/* Vergrößerung für das nächste Malen */
+function terrScale() {
+  if (typeof grafNow === 'function' && grafNow() === 'fluessig') return 1;
+  const s = TERRHD.s,
+    m = Math.max(GW, GH) * TERRHD.base;
+  return Math.max(1, Math.min(s, Math.floor(TERRHD.max / m)));
+}
+/* Kachel der Körnung (einmal erzeugt): neutrales Grau mit feinem Rauschen, kleinen Erdkrumen und kurzen Halmen.
+   Wird mit „overlay“ gemischt – Grau 128 ändert nichts, heller/dunkler hebt und senkt die Grundfarbe. */
+function terrGrain() {
+  if (TERRHD.cv !== undefined) return TERRHD.cv;
+  TERRHD.cv = null;
+  try {
+    const n = TERRHD.grain.n,
+      c = document.createElement('canvas');
+    c.width = c.height = n;
+    const g = c.getContext('2d');
+    if (!g || !g.createImageData) return null;
+    const im = g.createImageData(n, n),
+      D = im.data;
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        /* zwei Stufen Rauschen: einzelne Bildpunkte und kleine Flecken (2 × 2), nahtlos über die Kachelkante */
+        const v = 128 + (hsh(x * 3 + 1, y * 5 + 7) - 0.5) * 34 + (hsh(((x >> 1) % (n >> 1)) + 91, ((y >> 1) % (n >> 1)) + 13) - 0.5) * 26,
+          o = (y * n + x) * 4;
+        D[o] = D[o + 1] = D[o + 2] = Math.max(0, Math.min(255, v));
+        D[o + 3] = 255;
+      }
+    g.putImageData(im, 0, 0);
+    /* Halme und Krumen: kurze dunkle Striche mit hellem Gegenstück (Licht von oben links) */
+    for (let k = 0; k < n * 1.4; k++) {
+      const x = hsh(k, 3) * n,
+        y = hsh(k, 11) * n,
+        a = -1.9 + (hsh(k, 17) - 0.5) * 1.2,
+        l = 2 + hsh(k, 23) * 4;
+      for (const [dx, dy] of [[0, 0], [n, 0], [0, n], [-n, 0], [0, -n]]) {
+        if (x + dx < -8 || x + dx > n + 8 || y + dy < -8 || y + dy > n + 8) continue;
+        g.strokeStyle = 'rgba(40,40,40,.5)';
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(x + dx, y + dy);
+        g.lineTo(x + dx + Math.cos(a) * l, y + dy + Math.sin(a) * l);
+        g.stroke();
+        g.strokeStyle = 'rgba(220,220,220,.35)';
+        g.beginPath();
+        g.moveTo(x + dx - 0.8, y + dy - 0.6);
+        g.lineTo(x + dx - 0.8 + Math.cos(a) * l * 0.7, y + dy - 0.6 + Math.sin(a) * l * 0.7);
+        g.stroke();
+      }
+    }
+    TERRHD.cv = c;
+  } catch (e) {
+    TERRHD.cv = null;
+  }
+  return TERRHD.cv;
+}
+/* Grundbild (Bildpunkte, base je Schritt) auf die große Fläche ziehen und körnen. M: Stärke der Körnung je Bildpunkt
+   des Grundbilds (0–255; Wasser schwach, Land voll). box: Ausschnitt [x, y, b, h] in Bildpunkten des großen Bildes
+   (Teil-Neuzeichnen) oder null für alles. */
+const terrCv = (k, W, H) => {
+  let c = TERRHD[k];
+  if (!c || c.width !== W || c.height !== H) {
+    c = TERRHD[k] = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+  }
+  return c;
+};
+function terrUp(g, im, M, s, box) {
+  const W = im.width,
+    H = im.height,
+    src = terrCv('src', W, H),
+    sg = src.getContext('2d'),
+    /* Ausschnitt im Grundbild, einen Bildpunkt größer (weiches Vergrößern greift über den Rand) */
+    bb = box && [Math.max(0, Math.floor(box[0] / s) - 1), Math.max(0, Math.floor(box[1] / s) - 1)];
+  if (bb) {
+    bb.push(Math.min(W, Math.ceil((box[0] + box[2]) / s) + 1) - bb[0], Math.min(H, Math.ceil((box[1] + box[3]) / s) + 1) - bb[1]);
+    sg.putImageData(im, 0, 0, bb[0], bb[1], bb[2], bb[3]);
+  } else sg.putImageData(im, 0, 0);
+  const [X, Y, BW, BH] = box || [0, 0, W * s, H * s];
+  g.save();
+  g.beginPath();
+  g.rect(X, Y, BW, BH);
+  g.clip();
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(src, 0, 0, W * s, H * s);
+  const gr = s > 1 && M && terrGrain();
+  if (gr) {
+    /* Maske der Körnung im Grundbild, weich vergrößert; Körnung nur dort, wo die Maske deckt */
+    const mk = terrCv('mk', W, H),
+      mg = mk.getContext('2d'),
+      mi = mg.createImageData(W, H),
+      D = mi.data;
+    for (let i = 0; i < M.length; i++) D[i * 4 + 3] = M[i];
+    mg.putImageData(mi, 0, 0);
+    const T = terrCv('gt', W * s, H * s),
+      tg = T.getContext('2d');
+    tg.globalCompositeOperation = 'source-over';
+    tg.clearRect(X, Y, BW, BH);
+    tg.fillStyle = tg.createPattern(gr, 'repeat');
+    tg.fillRect(X, Y, BW, BH);
+    tg.globalCompositeOperation = 'destination-in';
+    tg.imageSmoothingEnabled = true;
+    tg.drawImage(mk, 0, 0, W * s, H * s);
+    tg.globalCompositeOperation = 'source-over';
+    g.globalAlpha = TERRHD.grain.a;
+    g.globalCompositeOperation = TERRHD.grain.op;
+    g.drawImage(T, X, Y, BW, BH, X, Y, BW, BH);
+  }
+  g.restore();
+}
 
 /* Sichtkegel im Nebel gleiten (Florens, 3.12.: „die Einheiten rücken ruckelnd vor. Das passt zu den Schritten, aber die
    Sichtlinien sollten trotzdem smooth weitergehen.“)
@@ -52136,6 +52278,8 @@ function grafSet(v) {
     /* ohne Speicher gilt die Wahl bis zum Neuladen nicht weiter – die Bühne wird trotzdem sofort umgestellt */
   }
   GRAF.cur = v;
+  /* Gelände in der neuen Auflösung neu malen (41-terrain-hd.js) */
+  if (typeof paintKey !== 'undefined') paintKey = '';
   grafApply();
 }
 const grafNow = () => GRAF.cur || grafMode();

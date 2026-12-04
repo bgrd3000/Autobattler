@@ -785,31 +785,39 @@ function paint(R, key) {
   }
   const key0 = paintKey;
   paintKey = key;
-  /* 4 Bildpunkte je Schritt: genug Auflösung für Grasbüschel, Schilf und Furchen */
-  const PX = 4,
-    w = Math.round(GW * PX),
-    h = Math.round(GH * PX);
+  /* Grundfarben mit 4 Bildpunkten je Schritt (P0), alles Gezeichnete mit PX = P0 × SC (41-terrain-hd.js:
+     auf dem Handy sonst weich vergrößert) */
+  const SC = typeof terrScale === 'function' ? terrScale() : 1,
+    P0 = typeof TERRHD !== 'undefined' ? TERRHD.base : 4,
+    PX = P0 * SC,
+    w = Math.round(GW * P0),
+    h = Math.round(GH * P0),
+    cw = w * SC,
+    ch = h * SC;
   /* dieselbe Schlacht, nur das Gelände hat sich geändert → Ausschnitt */
   const bk = key[0] === 'b' ? key.split('|')[0] + '|' + GW : '';
   /* Schlachtbeginn auf der Karte, die vom Aufstellen her schon fertig gemalt dasteht: das Bild weiterverwenden.
      paintDirty vergleicht das Gelände Feld für Feld – nur wenn es gleich ist (oder sich ein kleiner Ausschnitt
      unterscheidet), entfällt das volle Neumalen, das auf dem Handy rund eine halbe Sekunde kostet. */
-  if (bk && bk !== PAINT.bk && key0 && key0[0] === 'm' && PAINT.mk === key0 && PAINT.bio === R.bio && cv.width === w && cv.height === h && PAINT.im && PAINT.old) PAINT.bk = bk;
-  const part = bk && bk === PAINT.bk && cv.width === w && cv.height === h ? paintDirty(R) : null;
+  if (bk && bk !== PAINT.bk && key0 && key0[0] === 'm' && PAINT.mk === key0 && PAINT.bio === R.bio && cv.width === cw && cv.height === ch && PAINT.im && PAINT.old) PAINT.bk = bk;
+  const part = bk && bk === PAINT.bk && cv.width === cw && cv.height === ch && PAINT.im && PAINT.im.width === w ? paintDirty(R) : null;
   PAINT.bk = bk;
   PAINT.old = Object.fromEntries(PAINT.F.filter(k => R[k]).map(k => [k, R[k].slice()]));
   PAINT.bio = R.bio;
   PAINT.mk = key[0] === 'm' ? key : '';
   if (part && !part.length) return;
-  const [X0, Y0, X1, Y1] = part ? part.map(v => v * PX) : [0, 0, w, h];
+  /* Ausschnitt in Bildpunkten des Grundbilds */
+  const [X0, Y0, X1, Y1] = part ? part.map(v => v * P0) : [0, 0, w, h];
   if (!part) {
-    cv.width = w;
-    cv.height = h;
+    cv.width = cw;
+    cv.height = ch;
   }
   const BI = BIO[R.bio] || BIO.gras,
     g = cv.getContext('2d'),
     im = part ? PAINT.im : g.createImageData(w, h),
     D = im.data,
+    /* Stärke der feinen Körnung je Bildpunkt (Land voll, Wasser schwach) */
+    GM = SC > 1 ? (part && PAINT.gm && PAINT.gm.length === w * h ? PAINT.gm : new Uint8Array(w * h)) : null,
     smp = (A, x, y) => {
       x = Math.max(0, Math.min(GW - 1.001, x - 0.5));
       y = Math.max(0, Math.min(GH - 1.001, y - 0.5));
@@ -829,8 +837,8 @@ function paint(R, key) {
   for (let j = 0; j < GW * GH; j++) TK[j] = R.ter[j] >= 1 && R.ter[j] <= 9 && R.dep[j] < 0.15 ? R.ter[j] : 0;
   for (let py = Y0; py < Y1; py++)
     for (let px = X0; px < X1; px++) {
-      const x = (px + 0.5) / PX,
-        y = (py + 0.5) / PX,
+      const x = (px + 0.5) / P0,
+        y = (py + 0.5) / P0,
         n = fbm(x * 0.5, y * 0.5),
         jx = x + (n - 0.5) * 1.4,
         jy = y + (fbm(x * 0.5 + 9, y * 0.5 + 4) - 0.5) * 1.4,
@@ -906,18 +914,23 @@ function paint(R, key) {
       D[o + 1] = Math.min(255, c[1] * s);
       D[o + 2] = Math.min(255, c[2] * s);
       D[o + 3] = 255;
+      if (GM) GM[py * w + px] = R.ice[i] && R.dep[i] > 0.15 ? 90 : d > 0.12 ? Math.max(0, 70 - (d - 0.12) * 140) : t === 3 ? 60 : 255;
     }
   PAINT.im = im;
+  PAINT.gm = GM;
   PAINT.box = part;
   /* Ausschnitt: nur dort die Bildpunkte ersetzen und Bewuchs, Bäume, Lager, Wahrzeichen beschnitten neu zeichnen
      (alles hängt nur vom Ort ab, deshalb passt der Rand nahtlos) */
+  const QB = part && [X0 * SC, Y0 * SC, (X1 - X0) * SC, (Y1 - Y0) * SC];
+  if (SC > 1) terrUp(g, im, GM, SC, QB);
+  else if (part) g.putImageData(im, 0, 0, X0, Y0, X1 - X0, Y1 - Y0);
+  else g.putImageData(im, 0, 0);
   if (part) {
-    g.putImageData(im, 0, 0, X0, Y0, X1 - X0, Y1 - Y0);
     g.save();
     g.beginPath();
-    g.rect(X0, Y0, X1 - X0, Y1 - Y0);
+    g.rect(QB[0], QB[1], QB[2], QB[3]);
     g.clip();
-  } else g.putImageData(im, 0, 0);
+  }
   paintDeco(g, R, PX);
   paintDetail(g, R, PX);
   /* Hügel und Wälder im Einzelnen (41-terrain-art.js) */
@@ -931,7 +944,7 @@ function paint(R, key) {
   if (part) g.restore();
   PAINT.box = null;
   /* neu gemalter Ausschnitt in Bildpunkten (x, y, Breite, Höhe) – die Grafik-Engine lädt nur ihn um (39-gfx) */
-  PAINT.done = part ? [X0, Y0, X1 - X0, Y1 - Y0] : null;
+  PAINT.done = part ? QB : null;
   /* Kopie für paintSoft (nur Aufbau-Ansichten; in der Schlacht ändert sich das Gelände laufend) */
   if (key[0] === 'm' && !part) paintKeep(cv, key);
   /* drittes Argument: nur ein Ausschnitt wurde neu gemalt (Spuren, Gefallene, Brandflecken bleiben liegen) */
@@ -1693,7 +1706,7 @@ function townMarket(g, town, PX) {
         y = (cy + oy) * PX;
       g.fillStyle = 'rgba(30,20,12,.35)';
       g.beginPath();
-      g.arc(x + 1, y + 1.2, 0.3 * PX, 0, 7);
+      g.arc(x + 0.25 * PX, y + 0.3 * PX, 0.3 * PX, 0, 7);
       g.fill();
       if (k === 'b') {
         g.fillStyle = '#7a5530';
@@ -1776,7 +1789,7 @@ function paintDeco(g, R, PX) {
     g.rotate((J(x + 3, y + 3) - 0.5) * 0.5);
     const roof = (cx, cy, rw, rh) => {
       g.fillStyle = 'rgba(30,20,12,.45)';
-      g.fillRect(cx - rw / 2 + 1.5, cy - rh / 2 + 2, rw, rh);
+      g.fillRect(cx - rw / 2 + 0.375 * PX, cy - rh / 2 + 0.5 * PX, rw, rh);
       g.fillStyle = rf[0];
       g.fillRect(cx - rw / 2, cy - rh / 2, rw, rh / 2);
       g.fillStyle = rf[1];
@@ -1815,7 +1828,7 @@ function paintDeco(g, R, PX) {
         g.stroke();
       }
       g.strokeStyle = 'rgba(40,20,10,.7)';
-      g.lineWidth = 1;
+      g.lineWidth = 0.25 * PX;
       g.strokeRect(cx - rw / 2, cy - rh / 2, rw, rh);
     };
     if (ann) {

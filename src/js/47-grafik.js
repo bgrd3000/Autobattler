@@ -28,6 +28,8 @@ function grafSet(v) {
     /* ohne Speicher gilt die Wahl bis zum Neuladen nicht weiter – die Bühne wird trotzdem sofort umgestellt */
   }
   GRAF.cur = v;
+  /* Gelände in der neuen Auflösung neu malen (41-terrain-hd.js) */
+  if (typeof paintKey !== 'undefined') paintKey = '';
   grafApply();
 }
 const grafNow = () => GRAF.cur || grafMode();
