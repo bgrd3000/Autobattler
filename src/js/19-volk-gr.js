@@ -31,7 +31,10 @@
     for (const m of deadMods()) d = Math.min(d, Math.max(0, Math.hypot(m.x - o.x, m.y - o.y) - m.r * 0.75));
     return d;
   };
-  const GRQ = { cap: 28, heal: 0.015, away: 20, rad: 20, wither: 0.04, push: 10, hold: 40, lurk: 18, low: 0.35, ret: 12 };
+  const GRQ = { cap: 28, heal: 0.015, away: 20, rad: 20, wither: 0.04, push: 10, hold: 40, lurk: 18, low: 0.35, ret: 12,
+    /* Wald wächst im Kampf: Baumwesen pflanzen alle treeT s, wo sie stehen (Halbmesser treeR); anderes Fußvolk des Hains,
+       das holdT s auf der Stelle steht, ebenso (Halbmesser holdR). Alles zählt gegen cap. */
+    treeT: 6, treeR: 3.6, holdT: 10, holdR: 2.8 };
   /* pflanzen – nicht, wo schon Totholz steht, und höchstens GRQ.cap Flecken je Schlacht (jeder Fleck zeichnet das Gelände neu) */
   const plant = (x, y, r) =>
     !!RX() &&
@@ -54,29 +57,36 @@
       gWL: { n: 'Wurzelleichen', r: 'cu', role: 'horde', hp: 48, atk: 2, arm: 0, ini: 3, val: 2, spd: 3.8, cls: 'foot', horde: 90, rk: 5, meta: ['camp'], swarm: 1, wp: '', ic: 'r:root', dx: 'Leichen, die das Wurzelwerk aus der Erde zieht und weiterschleppt' },
       gTS: { n: 'Totholzspeere', r: 'eh', role: 'speere', hp: 38, atk: 3, arm: 2, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 44, rk: 4, meta: ['camp'], pike: 2, wp: 'spear', ic: 'spear+thorn', dx: 'Speere aus geschältem Totholz, die Spitzen im Feuer gehärtet' },
       gGD: { n: 'Geisterdryaden', r: 'au', role: 'plaenkler', hp: 18, atk: 3, arm: 0, ini: 6, val: 3, spd: 6, cls: 'foot', tr: 24, rk: 3, meta: ['hunt'], skir: 1, rng: 1.6, vis: 3, stealth: 1, wp: 'jav', ic: 'ghost+leaf', dx: 'Geister der Bäume, die einst hier standen – im Totholz kaum zu sehen' },
-      gDB: { n: 'Dornbogner', r: 'hn', role: 'schuetzen', hp: 16, atk: 3, arm: 0, ini: 3, val: 2, spd: 4, cls: 'foot', tr: 36, rk: 3, meta: ['hunt'], rng: 2.2, wp: 'bow', ic: 'bow+thorn', dx: 'Bogenschützen mit Pfeilen aus Schwarzdorn' },
+      gDB: { n: 'Dornbogner', r: 'hn', role: 'schuetzen', hp: 16, atk: 2, arm: 0, ini: 3, val: 2, spd: 4, cls: 'foot', tr: 36, rk: 3, meta: ['hunt'], rng: 2.2, wp: 'bow', ic: 'bow+thorn', dx: 'Bogenschützen mit Pfeilen aus Schwarzdorn' },
       gKS: { n: 'Krähenschwarm', r: 'la', role: 'flieger', hp: 18, atk: 3, arm: 0, ini: 7, val: 3, spd: 9, cls: 'fly', fly: 1, tr: 16, rk: 2, meta: ['scent'], hunt: 2, wp: '', ic: 'crow', dx: 'Aaskrähen, die den Verwundeten die Augen aushacken' },
       gGH: { n: 'Geisterhirsche', r: 'co', role: 'leicht', hp: 24, atk: 5, arm: 0, ini: 7, val: 3, spd: 9, cls: 'beast', tr: 14, rk: 2, meta: ['recon'], hunt: 1, wp: '', bk: 'stag', ic: 'stag', dx: 'Bleiche Hirsche aus Nebel und Knochen, schneller als jeder Reiter' },
       gTJ: { n: 'Totenjäger', r: 'eo', role: 'reiter', hp: 32, atk: 7, arm: 2, ini: 4, val: 4, spd: 7, cls: 'cav', tr: 15, rk: 2, meta: ['morale'], charge: 1, wp: 'spear', mnt: 'stag', ic: 'm:stag|spear', dx: 'Jäger, die nach dem Tod nicht aufhören konnten – auf Hirschskeletten' },
-      gFS: { n: 'Fauler Schrat', r: 'hh', role: 'monster', hp: 52, atk: 6, arm: 3, ini: 3, val: 4, spd: 5, cls: 'beast', bd: 'giant', tr: 6, rk: 2, meta: ['morale'], fear: 1, wp: '', ic: 'tree+skull', dx: 'Ein fauliger Baumriese, dem Pilze aus der Rinde wachsen' },
+      gFS: { n: 'Fauler Schrat', r: 'hh', role: 'monster', hp: 52, atk: 6, arm: 3, ini: 3, val: 4, spd: 5, cls: 'beast', bd: 'giant', tr: 6, rk: 2, meta: ['morale'], fear: 1, tree: 1, wp: '', ic: 'tree+skull', dx: 'Ein fauliger Baumriese, dem Pilze aus der Rinde wachsen' },
       gPH: { n: 'Pilzhexer', r: 'uk', role: 'magier', hp: 18, atk: 1, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 10, rk: 3, meta: ['weather'], rng: 3, plague: 1, wp: 'staff', ic: 'b:mushroom|staff', dx: 'Hexer, die Sporenwolken aus Totenpilzen werfen' },
       gSS: { n: 'Sporenschleuder', r: 'nu', role: 'artillerie', hp: 20, atk: 3, arm: 0, ini: 1, val: 3, spd: 2.5, cls: 'siege', tr: 4, rk: 1, meta: ['siege'], rng: 4, splash: 1, sporeT: 1, sym: 'u-sling', ic: 'engine+mushroom', dx: 'Schleudern, die Pilzballen werfen – wo sie platzen, wächst Totholz' },
-      gBW: { n: 'Borkenwache', r: 'ht', role: 'schwer', hp: 42, atk: 4, arm: 3, ini: 3, val: 4, spd: 3.6, cls: 'heavy', tr: 26, rk: 4, meta: ['camp'], rhalf: 1, wp: 'shield', ic: 'shield+root', dx: 'Tote in Rüstungen aus Borke, die Schilde aus Wurzelholz' },
+      gBW: { n: 'Borkenwache', r: 'ht', role: 'schwer', hp: 38, atk: 4, arm: 3, ini: 3, val: 4, spd: 3.6, cls: 'heavy', tr: 26, rk: 4, meta: ['camp'], rhalf: 1, wp: 'shield', ic: 'shield+root', dx: 'Tote in Rüstungen aus Borke, die Schilde aus Wurzelholz' },
+      /* Baumwesen (Florens, 4.12.: „mehr Wald Elemente … absetzen in Spielstil und Aussehen“): langsam, zäh, wachsen nach
+         und pflanzen Totholz, wo sie stehen (tree, siehe battle.fx) */
+      gKN: { n: 'Knorrlinge', r: 'hl', role: 'schwer', hp: 36, atk: 4, arm: 2, ini: 2, val: 4, spd: 3, cls: 'heavy', tr: 18, rk: 3, meta: ['camp'], tree: 1, bd: 'giant', wp: '', ic: 'tree+root', dx: 'Knorrige Strünke, die sich auf ihren Wurzeln vorwärtsschieben' },
+      gWE: { n: 'Wandelnde Eiche', r: 'hu', role: 'monster', hp: 42, atk: 6, arm: 3, ini: 2, val: 4, spd: 3.2, cls: 'beast', bd: 'giant', tr: 2, rk: 1, meta: ['morale'], fear: 1, tree: 1, rg: 1, wp: '', ic: 'tree+leaf', dx: 'Eine alte Eiche, die nicht sterben wollte. Moos auf der Borke, Pilze in den Wurzeln' },
       /* Stufe 2 */
       gDW: { n: 'Dornwall', par: ['gMK', 'gTS'], role: 'speere', pike: 3, icon: 'shspear', wp: 'spear', ic: 'pole+thorn', dx: 'Moderkrieger und Speere in einer Hecke aus Dornen' },
       gFJ: { n: 'Fahle Jagd', par: ['gGH', 'gTJ'], role: 'reiter', impact: 1, charge: 1, icon: 'skull', mnt: 'stag', wp: 'spear', ic: 'm:stag|skull', dx: 'Die Jagd der Toten: Hörner, die keiner bläst, und Hirsche ohne Fleisch' },
       gMH: { n: 'Moderhexen', par: ['gGD', 'gPH'], role: 'magier', mend: 3, icon: 'leafstaff', wp: 'staff', ic: 'b:mushroom|hood', dx: 'Dryaden und Pilzhexer, die Moder in neues Wachstum wenden' },
-      gGB: { n: 'Galgenbaum', par: ['gFS', 'gWL'], role: 'monster', dread: 1, tr: 6, icon: 'skull', bd: 'giant', wp: '', ic: 'tree+chain', dx: 'Ein Baumriese, an dessen Ästen die Gehenkten noch zappeln' },
+      gGB: { n: 'Galgenbaum', par: ['gFS', 'gWL'], role: 'monster', dread: 1, tree: 1, tr: 6, icon: 'skull', bd: 'giant', wp: '', ic: 'tree+chain', dx: 'Ein Baumriese, an dessen Ästen die Gehenkten noch zappeln' },
       gKW: { n: 'Krähenwolke', par: ['gKS', 'gDB'], role: 'flieger', snipe: 1, icon: 'eye', wp: '', ic: 't:crow', dx: 'Eine Wolke aus Krähen, die sich im Sturzflug auf die Anführer stürzt' },
-      gWG: { n: 'Wurzelgarde', par: ['gBW', 'gMK'], role: 'schwer', ward: 1, icon: 'wall', wp: 'shield', ic: 'x:shield,root', dx: 'Die Garde des Hains, mit den Füßen im Boden verwurzelt' },
+      gWG: { n: 'Wurzelgarde', par: ['gBW', 'gMK'], role: 'schwer', hp: 54, ward: 1, tree: 1, icon: 'wall', wp: 'shield', ic: 'x:shield,root', dx: 'Die Garde des Hains, mit den Füßen im Boden verwurzelt' },
       gSN: { n: 'Sporennebel', par: ['gSS', 'gPH'], role: 'artillerie', plague: 2, cls: 'siege', tr: 4, sym: 'u-sling', icon: 'cauldron', ic: 'engine+leaf', dx: 'Schleudern mit Kesseln voller Sporen, die ganze Regimenter krank machen' },
       gDH: { n: 'Dornhatz', par: ['gGH', 'gDB'], role: 'leicht', hunt: 2, mnt: 'stag', wp: 'bow', icon: 'bolts', ic: 'm:stag|bow', dx: 'Dornbogner auf Geisterhirschen, die Fliehende jagen' },
       gWF: { n: 'Wurzelflut', par: ['gWL', 'gGD'], role: 'horde', swarm: 1, horde: 100, rng: 0, wp: '', icon: 'world', ic: 'x:root,ghost', dx: 'Wurzelleichen und Geister, eine Welle aus Erde und Moder' },
+      gEW: { n: 'Eichenwacht', par: ['gKN', 'gBW'], role: 'schwer', hp: 64, tree: 1, rg: 1, ward: 1, bd: 'giant', wp: '', icon: 'wall', ic: 'x:shield,tree', dx: 'Knorrlinge, mit Borkenwachen verwachsen – eine Wand, die Wurzeln schlägt' },
+      gHT: { n: 'Hainhüter', par: ['gWE', 'gFS'], role: 'monster', hp: 84, spd: 3.4, tree: 1, rg: 1, fear: 1, tr: 2, bd: 'giant', wp: '', icon: 'skull', ic: 't:tree', dx: 'Zwei Baumriesen, die der Hain zu einem Hüter verflochten hat' },
       /* Stufe 3: brauchen beim Kombinieren einen Dunkelheit- oder Wasser-Stein (needEl, 19-volk.js). Grundsteine statt
          Tod/Leben (Florens, 2.12., 19:30/20:20): die seltenen Steine kamen nur etwa einmal in 40 Drafts */
-      gHH: { n: 'Der Gehängte Hain', par: ['gGB', 'gWG'], role: 'monster', needEl: 'D', fear: 1, rg: 3, tr: 6, bd: 'giant', wp: '', icon: 'skull', ic: 'k:tree', dx: 'Ein wandelnder Wald aus Galgen. Was er fängt, hängt er auf' },
+      gHH: { n: 'Der Gehängte Hain', par: ['gGB', 'gWG'], role: 'monster', needEl: 'D', fear: 1, tree: 1, rg: 2, tr: 6, bd: 'giant', wp: '', icon: 'skull', ic: 'k:tree', dx: 'Ein wandelnder Wald aus Galgen. Was er fängt, hängt er auf' },
       gWK: { n: 'Die Wiederkehr', par: ['gMH', 'gFJ'], role: 'reiter', needEl: 'I', revive: 1, mnt: 'stag', wp: 'staff', icon: 'moon', ic: 'k:stag', dx: 'Reiter, in deren Nähe die Gefallenen wieder aufstehen' },
       gFF: { n: 'Fäulnisflut', par: ['gWF', 'gSN'], role: 'horde', needEl: 'D', plague: 2, horde: 110, cls: 'foot', rng: 0, wp: '', icon: 'cauldron', ic: 'k:mushroom', dx: 'Eine Flut aus Leichen und Sporen. Wo sie geht, verfault das Gras' },
+      gUR: { n: 'Der Uralte', par: ['gHT', 'gEW'], role: 'monster', needEl: 'D', spd: 3, tree: 1, rg: 2, dread: 1, cls: 'giant', tr: 1, bd: 'giant', wp: '', icon: 'world', ic: 'k:tree', dx: 'Der älteste Baum des Hains, ein Wald auf Wurzeln. Wo er steht, wächst der Wald mit' },
       gEJ: { n: 'Die Ewige Jagd', par: ['gDH', 'gKW'], role: 'flieger', needEl: 'I', hunt: 3, wp: '', icon: 'eye', ic: 'k:crow', dx: 'Krähen und Geisterhirsche über dem Feld – keiner entkommt' }
     },
     crit: { gMK: { crit: 0.2, drop: 'br' } },
@@ -103,7 +113,7 @@
     },
     cpxOwn: { hGR1: { skull: 1, cl: '#5a4a38' }, hGR2: { sex: 'w', hr: '#9ab070', cl: '#4a5a34', antler: 1 }, hGR3: { sex: 'w', hr: '#1a1a20', cl: '#2a2a34' } },
     nem: ['Morwen', 'Aldric', 'Vergil', 'Hagdorn'],
-    ai: { linie: 0.4, fern: 0.25, reiter: 0.15, spezial: 0.2 },
+    ai: { linie: 0.45, fern: 0.2, reiter: 0.1, spezial: 0.25 },
     cpx: { sk: '#cfc8b0', hr: '#5a6a3a', mt: '#6e6658', cl: '#4a4434', fur: '#5a5040', ac: '#9ab070', ey: '#8fe07a' },
     cpxParts(p, role) {
       p.head = 'headSkull';
@@ -136,11 +146,14 @@
     },
     /* ── Figuren (48-gfx-*): bleiche Knochen, Moos, Borke ── */
     gfx: {
-      pal: { sk: '#cfc8b0', hr: '#5a6a3a', mt: '#6e6658', fur: '#5a5040', wood: '#4e4234', horse: '#d8d0b8' },
+      pal: { sk: '#cfc8b0', hr: '#5a7a34', mt: '#6e6658', fur: '#5a5040', wood: '#4e4234', horse: '#d8d0b8', moss: '#6a8a3a', leaf: '#9a7a2a' },
       folk: { sc: 1, sw: 0.8, sd: 0.44 },
-      /* Rücken: zerrissener Umhang aus Moos und Wurzeln */
+      /* Rücken: Umhang aus Borke, darauf Moospolster und welkes Laub (Florens, 4.12.: Rinde und Moos) */
       back(g, r, s, P, S) {
-        gfPoly(g, [[-0.56 * r, 0.08 * r], [0.56 * r, 0.08 * r], [0.5 * r, 0.62 * r], [0.3 * r, 0.5 * r], [0.16 * r, 0.82 * r], [0, 0.56 * r], [-0.18 * r, 0.86 * r], [-0.32 * r, 0.52 * r], [-0.5 * r, 0.66 * r]], gfMix(P.hr, 0.8));
+        gfPoly(g, [[-0.56 * r, 0.08 * r], [0.56 * r, 0.08 * r], [0.5 * r, 0.62 * r], [0.3 * r, 0.5 * r], [0.16 * r, 0.82 * r], [0, 0.56 * r], [-0.18 * r, 0.86 * r], [-0.32 * r, 0.52 * r], [-0.5 * r, 0.66 * r]], gfMix(P.wood, 0.9));
+        for (const x of [-0.3, 0.02, 0.32]) gfStick(g, x * r, 0.14 * r, (x + 0.04) * r, 0.6 * r, r * 0.04, gfMix(P.wood, 0.65));
+        for (const [x, y, w] of [[-0.3, 0.22, 0.2], [0.18, 0.3, 0.24], [-0.05, 0.52, 0.16]]) gfEll(g, x * r, y * r, w * r, w * 0.7 * r, P.moss || P.hr, 0, 0.6);
+        for (const [x, y] of [[0.38, 0.18], [-0.42, 0.44]]) gfEll(g, x * r, y * r, 0.09 * r, 0.05 * r, P.leaf || '#9a7a2a', 0, 0.5);
         return true;
       },
       /* Schultern: Wurzeln, die aus den Schultern wachsen */
@@ -149,6 +162,9 @@
         for (const k of [-1, 1]) {
           gfStick(g, k * x * 0.7, -0.05 * r, k * (x + 0.22 * r), -0.32 * r, r * 0.08, P.wood);
           gfStick(g, k * x * 0.8, 0.05 * r, k * (x + 0.28 * r), 0.12 * r, r * 0.06, P.wood);
+          /* Blattbüschel und Moos an den Astenden */
+          gfEll(g, k * (x + 0.24 * r), -0.36 * r, 0.1 * r, 0.08 * r, P.moss || P.hr, 0, 0.6);
+          gfEll(g, k * (x + 0.3 * r), 0.14 * r, 0.07 * r, 0.05 * r, P.leaf || '#9a7a2a', 0, 0.5);
         }
         return true;
       },
@@ -162,7 +178,10 @@
             gfStick(g, k * 0.45 * r, y - 0.38 * r, k * 0.36 * r, y - 0.72 * r, r * 0.06, '#d8d0b8');
           }
         gfEll(g, 0, y, h * 0.92, h, P.sk);
-        gfEll(g, 0.06 * r, y + 0.08 * r, h * 0.55, h * 0.5, P.hr, 0.4, 0);
+        /* Moosmütze auf dem Schädel, ein Pilz am Rand */
+        gfEll(g, 0, y + 0.12 * r, h * 0.78, h * 0.62, P.moss || P.hr, 0.4, 0);
+        gfEll(g, 0.1 * r, y + 0.2 * r, h * 0.3, h * 0.24, gfMix(P.moss || P.hr, 1.25), 0, 0);
+        gfEll(g, -0.26 * r, y + 0.16 * r, 0.08 * r, 0.06 * r, '#c8a878', 0, 0.5);
         for (const k of [-1, 1]) gfEll(g, k * 0.14 * r, y - h * 0.62, 0.07 * r, 0.06 * r, '#1a1612', 0, 0);
         return true;
       },
@@ -180,7 +199,7 @@
           return true;
         }
         if (s.b === 'fly') return grCrow(g, r, s, f), true;
-        if (s.b === 'giant') return grTree(g, r, s, f, /galgen|gehängt/i.test(u.n || '')), true;
+        if (s.b === 'giant') return grTree(g, r, s, f, /galgen|gehängt/i.test(u.n || ''), (u.tr || 6) >= 8), true;
         return false;
       }
     },
@@ -189,6 +208,8 @@
       setup(us, side) {
         const own = us.filter(o => o.side === side && !UB(o).king);
         if (!own.length || !RX()) return;
+        /* selbst gepflanzte Haine (42-hain.js) ersetzen das Wäldchen */
+        if (CTX.hain && CTX.hain[side]) return;
         const cx = own.reduce((a, o) => a + o.x, 0) / own.length,
           cy = own.reduce((a, o) => a + o.y, 0) / own.length;
         plant(cx, cy, 8);
@@ -214,6 +235,18 @@
             }
           }
         } else u.away = 0;
+        /* Wald wächst: Baumwesen pflanzen, wo sie stehen; anderes Fußvolk, wenn es eine Weile hält */
+        if (grows() && !inDead(u)) {
+          const still = u.gx != null && Math.hypot(u.x - u.gx, u.y - u.gy) < 1.5;
+          u.gx = u.x;
+          u.gy = u.y;
+          u.gw = still || UB(u).tree ? (u.gw || 0) + 2 : 0;
+          const T = UB(u).tree ? GRQ.treeT : GRQ.holdT;
+          if (u.gw >= T && (UB(u).tree || ['linie', 'horde', 'speere', 'schwer', 'karree'].includes(ROLE[u.t]))) {
+            u.gw = 0;
+            if (plant(u.x, u.y, UB(u).tree ? GRQ.treeR : GRQ.holdR)) ev.push(vbEv('wald', u));
+          }
+        }
         /* Grabgärtner: sein Regiment pflanzt alle 8 s Totholz, wo es steht */
         if (gardener(u) && grows() && (u.gg = (u.gg || 0) + 2) >= 8) {
           u.gg = 0;
@@ -280,14 +313,19 @@
       home: ['↩', 'h', 'Kehrt ins Totholz zurück'],
       lurk: ['…', 'h', 'Lauert im Totholz']
     },
-    abil: { sporeT: ['Totholzsaat', 'wo die Pilzballen platzen, wächst Totholz (höchstens alle 6 s)'] },
+    abil: {
+      sporeT: ['Totholzsaat', 'wo die Pilzballen platzen, wächst Totholz (höchstens alle 6 s)'],
+      tree: ['Baumwesen', `schlägt Wurzeln: alle ${GRQ.treeT} s wächst Totholz, wo es steht`]
+    },
     txt: {
       welk0: e => `${e.side ? 'Gegner' : 'Du'}: Unter dem Hain wächst Totholz.`,
       welk: (e, who, n) => `${who}: Totholz wächst bei ${n}.`,
+      wald: (e, who, n) => `${who}: ${n} schlägt Wurzeln – der Wald wächst mit.`,
       wither: (e, who, n) => `${who}: ${n} welkt fern vom Totholz.`
     },
     vfx: {
       welk: e => typeof fxRing === 'function' && fxRing(e.b[0], e.b[1], 4, '#9a8f70'),
+      wald: e => typeof fxRing === 'function' && fxRing(e.b[0], e.b[1], 4, '#6a8a40'),
       welk0: e => typeof fxRing === 'function' && fxRing(e.b[0], e.b[1], 9, '#9a8f70'),
       wither: e => typeof fxRing === 'function' && fxRing(e.b[0], e.b[1], 3, '#6a5a3a')
     },
@@ -355,7 +393,7 @@
       }
     },
     rules:
-      '<b>Welkender Hain:</b> Unter dem Heer wächst zu Beginn Totholz, dazu vor beiden Flügeln. Jedes Regiment, das fällt (eigenes oder feindliches), lässt Totholz zurück; Sporenschleudern säen es, wo sie einschlagen; der Grabgärtner pflanzt es, wo er steht. Totholz ist Wald (Deckung, Sicht 8), Feuer brennt es nieder, im Blütenland wächst nichts nach. Im Totholz heilen die Regimenter des Hains 1,5 % LP alle 2 s und gehen ungebremst; Feinde darin legen Mutproben mit −1 ab. Alle Regimenter des Hains fliehen nie – aber wer länger als 20 s weiter als 20 Schritt vom Totholz entfernt steht, welkt (−4 % LP alle 2 s). <b>Stufe 3</b> braucht beim Kombinieren einen Element-Stein: Der Gehängte Hain und die Fäulnisflut einen Dunkelheit-Stein, Die Wiederkehr und Die Ewige Jagd einen Wasser-Stein. <i>In der Schlacht:</i> das Fußvolk rückt Feld für Feld vor, Dryaden lauern im Totholz, Verwundete ziehen sich zum Nachwachsen zurück.'
+      '<b>Welkender Hain:</b> <b>Haine pflanzen:</b> Beim Aufstellen setzt du deine Haine selbst (Knopf „Haine“, dann auf die Karte tippen) – bis ein Stück über die Mitte hinaus. Zwei Haine, dazu einer je Baumwesen-Regiment (höchstens fünf) und einer mit dem Grabgärtner. Setzt du keinen, wächst zu Beginn Totholz unter dem Heer, dazu vor beiden Flügeln. <b>Moder:</b> Jeder Totholz-Fleck, der nach der Schlacht noch steht, wird zu einem Moder (höchstens 12 im Lager). Beim Aufstellen kauft Moder einen Hain mehr (3) oder größere Haine (2) für diese Schlacht. Jedes Regiment, das fällt (eigenes oder feindliches), lässt Totholz zurück; Sporenschleudern säen es, wo sie einschlagen; der Grabgärtner pflanzt es, wo er steht. Totholz ist Wald (Deckung, Sicht 8), Feuer brennt es nieder, im Blütenland wächst nichts nach. <b>Der Wald wächst mit:</b> Baumwesen (Knorrlinge, Wandelnde Eiche, Fauler Schrat, Galgenbaum, Wurzelgarde, Eichenwacht, Hainhüter, Der Gehängte Hain, Der Uralte) schlagen alle 6 s Wurzeln, wo sie stehen; anderes Fußvolk des Hains, das 10 s auf der Stelle hält, ebenso. Baumwesen sind langsam, zäh und wachsen nach. Im Totholz heilen die Regimenter des Hains 1,5 % LP alle 2 s und gehen ungebremst; Feinde darin legen Mutproben mit −1 ab. Alle Regimenter des Hains fliehen nie – aber wer länger als 20 s weiter als 20 Schritt vom Totholz entfernt steht, welkt (−4 % LP alle 2 s). <b>Stufe 3</b> braucht beim Kombinieren einen Element-Stein: Der Gehängte Hain, Der Uralte und die Fäulnisflut einen Dunkelheit-Stein, Die Wiederkehr und Die Ewige Jagd einen Wasser-Stein. <i>In der Schlacht:</i> das Fußvolk rückt Feld für Feld vor, Dryaden lauern im Totholz, Verwundete ziehen sich zum Nachwachsen zurück.'
   });
 
   /* ── Zeichnungen ── */
@@ -394,8 +432,10 @@
     gfPoly(g, [[-0.08 * r, -0.8 * r], [0.08 * r, -0.8 * r], [0, -1.08 * r]], '#8a8070', 1);
     gfEll(g, 0, 0.1 * r, 0.32 * r, 0.18 * r, GF_SIDE[s.side].cl, 0, 1);
   }
-  /* Baumriese: Stamm, Astarme, Krone aus kahlen Zweigen, Pilze; Galgenbaum mit Stricken */
-  function grTree(g, r, s, fr, gallows) {
+  /* Baumriese: Stamm, Astarme, Krone aus Zweigen mit Moos und welkem Laub, Pilze; Galgenbaum mit Stricken.
+     stump: kleiner Knorrling (viele im Regiment) – kurze Äste, mehr Moos */
+  function grTree(g, r, s, fr, gallows, stump) {
+    if (stump) return grStump(g, r, s, fr);
     const walk = fr === 1 ? 1 : fr === 2 ? -1 : 0,
       hit = fr === 3 ? -0.3 : fr === 4 ? 0.35 : 0,
       bark = '#4e4234';
@@ -421,5 +461,26 @@
     for (const [x, y] of [[-0.45, 0.25], [0.5, 0.35], [0.15, 0.5]]) {
       gfEll(g, x * r, y * r, 0.14 * r, 0.1 * r, '#b8a080', 0, 1);
     }
+    /* Moospolster auf Schultern und Krone, Büschel aus welkem und grünem Laub an den Ästen */
+    for (const [x, y, w, c] of [[-0.55, -0.05, 0.26, '#5a7a30'], [0.6, 0, 0.22, '#5a7a30'], [0, -0.55, 0.3, '#6a8a3a'], [-0.25, 0.4, 0.18, '#4e6a2a']])
+      gfEll(g, x * r, y * r, w * r, w * 0.72 * r, c, 0, 0.8);
+    if (!gallows)
+      for (const k of [-1, 1])
+        for (const [x, y, c] of [[1.15, -0.78, '#7a8a34'], [1.42, -0.62, '#9a7a2a'], [1.0, -1.0, '#6a8a3a']]) gfEll(g, k * x * r, y * r, 0.16 * r, 0.13 * r, c, 0, 0.8);
+  }
+  /* Knorrling: niedriger Strunk mit zwei Stummelästen, Wurzelfüßen, Moos und einem Pilz */
+  function grStump(g, r, s, fr) {
+    const walk = fr === 1 ? 1 : fr === 2 ? -1 : 0,
+      bark = '#54462e';
+    for (const k of [-1, 0, 1]) gfStick(g, k * 0.3 * r, 0.3 * r, k * 0.6 * r, (0.62 + (k ? k * walk * 0.15 : 0)) * r, r * 0.12, gfMix(bark, 0.8));
+    gfEll(g, 0, 0, 0.55 * r, 0.5 * r, bark);
+    gfEll(g, 0, 0.08 * r, 0.36 * r, 0.24 * r, GF_SIDE[s.side].cl, 0, 1);
+    for (const k of [-1, 1]) {
+      gfStick(g, k * 0.38 * r, -0.12 * r, k * 0.75 * r, -0.45 * r, r * 0.1, bark);
+      gfEll(g, k * 0.78 * r, -0.5 * r, 0.14 * r, 0.11 * r, k < 0 ? '#6a8a3a' : '#9a7a2a', 0, 0.6);
+    }
+    gfEll(g, 0, -0.2 * r, 0.34 * r, 0.24 * r, '#5a7a30', 0, 0.6);
+    for (const k of [-1, 1]) gfEll(g, k * 0.1 * r, -0.08 * r, 0.045 * r, 0.045 * r, '#8fe07a', 0, 0);
+    gfEll(g, 0.32 * r, 0.3 * r, 0.11 * r, 0.08 * r, '#c8a878', 0, 0.6);
   }
 }

@@ -15,7 +15,9 @@ function mySide() {
     M,
     form: genOnField() ? (STRAT[S.form] ? S.form : 'linie') : '',
     gen: freeGen(S.chr),
-    know: reconLv() >= 3 ? 1 : 0
+    know: reconLv() >= 3 ? 1 : 0,
+    /* Welkender Hain: selbst gepflanzte Haine stehen schon in der Karte – dann kein Wäldchen unter dem Heer (42-hain.js) */
+    hain: typeof hainMods === 'function' && S.fac === 'gr' && !S.mp ? hainMods().length : 0
   };
 }
 function aiSide(ai) {
@@ -94,7 +96,8 @@ function battle(A, B, m, wx) {
     drill: [trossLv(A.M, 'drill'), trossLv(B.M, 'drill')],
     mor: [mor(0), mor(1)],
     scent: [trossLv(A.M, 'scent'), trossLv(B.M, 'scent')],
-    know: [A.know || 0, B.know || 0]
+    know: [A.know || 0, B.know || 0],
+    hain: [A.hain || 0, B.hain || 0]
   });
   return Object.assign(r, { bf });
 }

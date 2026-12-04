@@ -11,10 +11,11 @@ const VHELP = {
       [
         'Totholz entsteht',
         [
-          'zu Beginn unter dem eigenen Heer und vor beiden Flügeln',
+          'wo du beim Aufstellen deine Haine pflanzt (Knopf „Haine“) – setzt du keinen, unter dem eigenen Heer und vor beiden Flügeln',
           'wo ein Regiment fällt – eigenes wie feindliches',
           'wo eine Sporenschleuder einschlägt (höchstens alle 6 s)',
           'wo das Regiment mit dem Grabgärtner steht (alle 8 s)',
+          `wo ein Baumwesen steht (alle ${q.treeT} s) und wo anderes Fußvolk ${q.holdT} s die Stellung hält`,
           `höchstens ${q.cap} Flecken je Schlacht; im Blütenland wächst nichts nach; Feuer brennt Totholz nieder`
         ]
       ],
@@ -24,6 +25,21 @@ const VHELP = {
           `Regimenter des Hains heilen ${pctT(q.heal)} LP alle 2 s und gehen ungebremst`,
           'es ist Wald: Deckung, Sicht nur 8 Schritt',
           'Feinde darin legen Mutproben mit −1 ab'
+        ]
+      ],
+      [
+        'Haine und Moder',
+        [
+          'Haine: zwei, +1 je Baumwesen-Regiment (höchstens fünf), +1 mit dem Grabgärtner; auch ein Stück über die Mitte hinaus',
+          'Moder: jeder Totholz-Fleck, der nach der Schlacht noch steht, wird zu einem Moder (höchstens 12)',
+          'beim Aufstellen: ein Hain mehr für 3 Moder, größere Haine für 2 Moder'
+        ]
+      ],
+      [
+        'Baumwesen',
+        [
+          'Knorrlinge, Wandelnde Eiche, Fauler Schrat, Galgenbaum, Wurzelgarde, Eichenwacht, Hainhüter, Der Gehängte Hain, Der Uralte',
+          'langsam und zäh, wachsen nach – und schlagen Wurzeln: der Wald wächst mit ihnen'
         ]
       ],
       [
@@ -66,6 +82,14 @@ const VHELP = {
           `+1 bei Mutproben je eigenem Regiment im Umkreis von ${q.num} Schritt (höchstens +${q.numMax})`,
           `dafür Standhaftigkeit −${q.ld}`,
           `in Wüste und Aschenland trocknet die Brut aus: −${pctT(1 - q.dry)} LP zu Beginn`
+        ]
+      ],
+      [
+        'Bestien',
+        [
+          `Krötenthron: ruft alle ${q.sumT} s eine Rattenflut (halbe Horde Moorratten, höchstens ${q.sumN} zugleich)`,
+          `Moorhydra: ein riesiges Tier mit fünf Köpfen – jeder weitere Kopf beißt ein eigenes Ziel und vergiftet es; Köpfe gehen mit den LP verloren und wachsen außerhalb des Nahkampfs nach (${pctT(q.regen)} LP alle 2 s)`,
+          'Fieberboten, Speikröte und Netzreiter sind Endstufen: sie kombinieren nicht weiter'
         ]
       ]
     ],
