@@ -151,6 +151,9 @@ function planKind(st, u, wing, strong, ownRng) {
   const r = roleOf(u),
     melee = r === 'line' || r === 'pike' || r === 'mon',
     kd = kindOf(u);
+  /* Volksstrategien (22-strat-volk.js) verteilen ihre Aufgaben selbst */
+  const vk = typeof svTask === 'function' ? svTask(st, u, wing, strong) : null;
+  if (vk) return vk;
   if (st === 'sturm') return r === 'cav' ? 'brk' : 'line';
   if (st === 'stellung' && r !== 'siege') return r === 'shoot' ? 'fire' : 'hold';
   if (isHunter(u)) return 'prey';
@@ -321,7 +324,8 @@ function plan(us, s, ev) {
     };
   let n = 0;
   const st = (CTX.form && CTX.form[s]) || 'linie',
-    near1 = u => foes.slice().sort((a, b) => dist(u, a) - dist(u, b))[0];
+    near1 = u => foes.slice().sort((a, b) => dist(u, a) - dist(u, b))[0],
+    I = { foes, us, pick, near1, eLine, eCav, eRng };
   for (const u of own) {
     /* der General führt das ganze Heer; ohne ihn nur, wer nah bei einem Befehlshaber steht */
     const cmd = cms.find(c => c.gen) || cms.find(c => c.id === u.id || dist(c, u) <= c.r);
@@ -330,8 +334,10 @@ function plan(us, s, ev) {
     const r = roleOf(u),
       melee = r === 'line' || r === 'pike' || r === 'mon';
     let k, tg;
-    /* Strategie zuerst; was sie offen lässt, regelt die Schlachtreihe */
-    if (st === 'sturm') [k, tg] = [r === 'cav' ? 'brk' : 'line', near1(u)];
+    /* Strategie zuerst; was sie offen lässt, regelt die Schlachtreihe. Volksstrategien: 22-strat-volk.js */
+    const vk = typeof svTask === 'function' ? svTask(st, u, u.wing, CTX.cmd[s].strong) : null;
+    if (vk) [k, tg] = [vk, svTarget(vk, u, I)];
+    else if (st === 'sturm') [k, tg] = [r === 'cav' ? 'brk' : 'line', near1(u)];
     else if (st === 'stellung' && r !== 'siege') [k, tg] = [r === 'shoot' ? 'fire' : 'hold', near1(u)];
     else if (isHunter(u)) [k, tg] = ['prey', bestPrey(u, foes, us)];
     else if (st === 'amboss' && melee) [k, tg] = ['hold', pick(u, eLine)];

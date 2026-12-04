@@ -76,3 +76,5 @@ function stratBild(k) {
   if (!f) return '';
   return `<span class="sbild"><svg viewBox="0 0 100 64" role="img" aria-label="Schaubild ${STRAT[k] ? STRAT[k].n : ''}">${SBFOE}${f()}</svg></span>`;
 }
+/* Schaubilder der Volksstrategien (22-strat-volk.js) */
+if (typeof SBILDV !== 'undefined') Object.assign(SBILD, SBILDV);

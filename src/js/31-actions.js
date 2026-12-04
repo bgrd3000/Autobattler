@@ -476,7 +476,12 @@ function setForm(k) {
     S.msg = `Strategien brauchen einen ${genName(S.fac)} (Fenster „Charaktere“ beim Bauen).`;
     return;
   }
-  /* Mit dem General auf dem Feld ist jede Strategie wählbar (Florens, 3.12.); ob sie zum Heer passt, sagt nur noch der Hinweis */
+  /* Mit dem General auf dem Feld ist jede Strategie wählbar (Florens, 3.12.); ob sie zum Heer passt, sagt nur noch der Hinweis.
+     Ausnahme: die Strategie eines anderen Volkes (22-strat-volk.js) */
+  if (STRAT[k].fac && STRAT[k].fac !== S.fac) {
+    S.msg = `${STRAT[k].n} kann nur ein General der ${FAC[STRAT[k].fac].n} befehlen.`;
+    return;
+  }
   const fit = stratFit(k, onboard());
   S.units.forEach(u => (u.ord = 'auto'));
   S.form = k;

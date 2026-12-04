@@ -9747,3 +9747,9 @@ body[data-bt='units'] #opts .opt.bm::after {
   stroke-width: 1.2;
 }
 /* Ende Schaubild der Strategie */
+/* Strategien der Völker: Name des Volkes an der Karte (22-strat-volk.js) */
+.scard .sh small.vks {
+  color: var(--gold, #c9a227);
+  border-color: currentColor;
+}
+/* Ende Strategien der Völker */
