@@ -9920,3 +9920,12 @@ body.typing[data-st='deploy'] .cmdb.low {
   position: static;
 }
 /* Ende Befehlsleiste klebt */
+/* Boss-Schlacht in der Kartenwahl (33-boss.js): blutrot statt golden */
+.hspec.bossrt {
+  border-color: #c0443a;
+  background: rgba(110, 22, 18, 0.42);
+  color: #f4dcd4;
+}
+.hspec.bossrt b {
+  color: #ffb4a0;
+}
