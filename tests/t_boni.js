@@ -108,6 +108,8 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
 {click('restart');click('fac','zw');click('autoD');const gen=Object.keys(CHR).find(c=>CHR[c].fac==='zw'&&CHR[c].gen);S.chr.push({id:S.uid++,c:gen,lv:3,q:1});
  for(let i=0;i<4;i++)S.units.push(mk(['zHB','zRA','zDA','zKA'][i],''));S.round=8;click('go','deploy');
  let ok=0,fit=0;for(const k of Object.keys(STRAT)){const f=stratFit(k,onboard()).ok;fit+=f;click('form',k);if(S.form===k)ok++;}chk(ok===Object.keys(STRAT).length&&fit>=1&&fit<ok,'Strategien: mit General alle wählbar ('+ok+'), auch die '+(ok-fit)+' weniger passenden');
+ {const pos=()=>JSON.stringify(S.units.map(u=>u.pos));click('autoP');const p0=pos();let same=1;for(const k of Object.keys(STRAT)){click('form',k);if(pos()!==p0)same=0;}chk(same,'Strategie wählen stellt die Regimenter nicht um (Florens, 4.12.)');
+  const h=stratModal(),nb=(h.match(/class="sbild"/g)||[]).length;chk(nb===Object.keys(STRAT).length&&Object.keys(STRAT).every(k=>SBILD[k]),'jede Strategie hat ein Schaubild ('+nb+')');}
  {const N=Object.keys(STRAT).length,h=stratModal();chk((h.match(/class="scard[ "]/g)||[]).length===N&&!/disabled/.test(h),'Strategie-Fenster: keine Karte gesperrt');}
  chk(!/data-a="uo"/.test($('acts').innerHTML+$('selinfo').innerHTML),'keine Einzelbefehle mehr');
  click('form','stellung');click('autoP');click('form','stellung');click('council');click('fight');

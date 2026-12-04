@@ -9697,3 +9697,53 @@ body[data-bt='units'] #opts .opt.bm::after {
   padding: 6px 10px;
   font-size: 15px;
 }
+/* Schaubild der Strategie im Strategie-Fenster (42-strat-bild.js) */
+.scard .sbild {
+  display: block;
+  background: #0000002e;
+  border: 1px solid var(--ln);
+  border-radius: 6px;
+  padding: 2px;
+}
+.scard .sbild svg {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  margin: 0 auto;
+}
+.sbild .sbf {
+  fill: #8a857c;
+}
+.sbild .sbu {
+  fill: var(--br);
+}
+.sbild .sbc {
+  fill: #f3e2b0;
+}
+.sbild .sbs {
+  fill: #c9a24e;
+}
+.sbild .sba {
+  fill: none;
+  stroke: var(--br);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sbild .sba.sbb {
+  stroke-width: 2.4;
+}
+.sbild .sba.sbd {
+  stroke-dasharray: 2 2;
+  stroke-width: 1;
+}
+.sbild .sba.sbs2 {
+  opacity: 0.75;
+}
+.sbild .sbfa {
+  fill: none;
+  stroke: #8a857c;
+  stroke-width: 1.2;
+}
+/* Ende Schaubild der Strategie */

@@ -466,25 +466,18 @@ function formPos(us, side, m, k) {
   }
   if (k === 'igel') rest.forEach(u => (u.ord = 'guard'));
 }
-/* Strategie des Generals wählen: stellt passend auf */
+/* Strategie des Generals wählen. Sie stellt die Regimenter nicht um (Florens, 4.12.: „Auswählen einer Strategie stellt
+   die Einheiten nicht um“) – die Aufstellung bleibt, wie der Spieler sie gemacht hat; das Schaubild im Fenster
+   (42-strat-bild.js) und der Plan auf der Karte zeigen, was sie vorhat. */
 function setForm(k) {
   if (!STRAT[k]) return;
-  const K = S.units.find(isK),
-    on = onboard(),
-    add = bench()
-      .filter(u => !isK(u))
-      .sort((a, b) => U[b.t].val * b.s - U[a.t].val * a.s)
-      .slice(0, Math.max(0, cap() - on.length)),
-    all = [...on, ...add],
-    gl = genOnField();
+  const gl = genOnField();
   if (!gl) {
     S.msg = `Strategien brauchen einen ${genName(S.fac)} (Fenster „Charaktere“ beim Bauen).`;
     return;
   }
   /* Mit dem General auf dem Feld ist jede Strategie wählbar (Florens, 3.12.); ob sie zum Heer passt, sagt nur noch der Hinweis */
-  const fit = stratFit(k, all);
-  all.forEach(u => (u.pos = u.pos || { x: 0, y: 0 }));
-  formPos([K, ...all], 0, S.map, STRAT[k].place);
+  const fit = stratFit(k, onboard());
   S.units.forEach(u => (u.ord = 'auto'));
   S.form = k;
   S.msg = `Strategie: ${STRAT[k].n} – ${STRAT[k].d}${fit.ok ? '' : ` Hinweis: ${fit.why}.`}`;
