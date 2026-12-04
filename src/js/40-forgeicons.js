@@ -1,6 +1,6 @@
 /* Autobattler · Dynamische Bilder für geschmiedete Gegenstände (Schmiede, 17-forge.js)
    Das Bild setzt sich aus der Kennung zusammen, nichts muss von Hand zugeordnet werden:
-   1. Grundbild nach Form, stärkstem Stein und Güte des Werkstoffs (1–2 einfach, 3–4 besser, 5–6 prächtig) aus
+   1. Grundbild nach Form, stärkstem Stein und Güte des Werkstoffs – je Güte 1–6 ein eigenes Bild (Florens, 4.12.) – aus
       css/ui/forge.png (40-forgespr.js, Florens' Fundus, nach Farbe des Steins gewählt). Fehlt es, Ersatz aus
       css/ui/items.png (FGIC, Trank nach Art FGIP, Banner getönt).
    2. Steine als kleine Pixel-Edelsteine am unteren Rand (seltene mit Goldfassung), je Stein einer.
@@ -62,7 +62,7 @@ function fgBase(P, R) {
 /* Bild aus dem Fundus-Sammelbild (40-forgespr.js): [Feld, Spalten] oder null */
 function fgFund(P, R) {
   const L = typeof FGSPR !== 'undefined' && FGSPR.m[P.w] && FGSPR.m[P.w][R.fx.top && R.fx.top[0]];
-  return L && L.length ? L[Math.min(L.length - 1, Math.floor((Math.min(6, P.wq) - 1) / 2))] : null;
+  return L && L.length ? L[Math.min(L.length - 1, Math.max(1, Math.min(6, P.wq)) - 1)] : null;
 }
 function fgFundImg(k, x, y, w) {
   const sx = (k % FGSPR.cols) * 32,

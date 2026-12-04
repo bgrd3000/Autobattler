@@ -157,3 +157,13 @@ click('fac', 'zw');
 click('restart');
 chk(!(S.hfound || []).length && !S.heroNew, 'neuer Feldzug setzt zurück');
 { const h = rulesHTML(), sec = h.slice(h.indexOf('r-helden'), h.indexOf('r-befehle')); chk(/Helden und besondere/.test(h) && !/undefined|NaN/.test(sec), 'Regeltext'); }
+/* 4.12. (Florens: Artefakte der Helden „stärker und mit Fähigkeiten" – 33-held-art.js) */
+{
+  const A = heldArts();
+  chk(A.length >= 41 && A.every(id => Object.keys(RELI[id].tr || {}).length), A.length + ' Artefakte der Charaktere haben eine Fähigkeit');
+  chk(Object.keys(HERO).every(c => HART[HERO[c].art[0]] && Object.keys(HART[HERO[c].art[0]]).every(k => !(HERO[c].fx.tr || {})[k])), 'jedes Helden-Artefakt hat eine eigene Fähigkeit, nicht die seines Helden');
+  chk(RS.xBA1.atk === 8 && RS.xCR.hp === 20 && RS.xSW.atk === 5, 'Werte verdoppelt (Blutaxt +8 Angriff), Waffen der Orte unverändert');
+  chk(A.every(id => Object.keys(RELI[id].tr).every(k => k === 'lsF' || TRC[k])), 'jede Fähigkeit hat einen Text');
+  const ch = heroMake('hBA1');
+  chk(chFx(ch).tr.ls && chFx(ch).tr.berserk && champOf(ch).atk - champOf({ ...ch, eq: {} }).atk === 10, 'Hrodgar: Regiment mit Raserei und Lebensraub, Held +10 Angriff');
+}

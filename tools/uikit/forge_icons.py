@@ -1,4 +1,4 @@
-"""Wählt aus dem Fundus (Zuordner-Atlanten) je Form × stärkstem Stein drei Bilder (Stufe nach Werkstoff-Güte).
+"""Wählt aus dem Fundus (Zuordner-Atlanten) je Form × stärkstem Stein sechs Bilder, eins je Güte des Werkstoffs (Florens, 4.12.).
 Nur Pakete mit 32x32-Pixelbildern und geklärter Lizenz, nur scharfe Bilder (kaum halbdurchsichtige Pixel)."""
 import json, colorsys, sys, os
 from PIL import Image, ImageDraw
@@ -30,6 +30,7 @@ def shape_ok(f,n):
     if f=='s': return q['h']>=18
     if f=='a': return q['w']>=12 and q['h']>=12
     if f=='u': return q['h']>=16
+N=6  # Bilder je Form × Stein: eins je Güte des Werkstoffs 1–6
 PICK={}
 for f in ['k','t','s','a','u']:
     cand=[n for n in pool[f] if n not in BAN and shape_ok(f,n)]
@@ -38,17 +39,17 @@ for f in ['k','t','s','a','u']:
     # seltene, „schwierige“ Farben zuerst
     for e in sorted(EL,key=lambda e:-colorsys.rgb_to_hsv(*hx(EL[e]))[1]):
         sc=sorted((dist(C[n][0],hx(EL[e])),n) for n in cand if n not in used)
-        top=[n for _,n in sc[:3]]; used.update(top)
+        top=[n for _,n in sc[:N]]; used.update(top)
         top.sort(key=lambda n:C[n][2])  # einfach → prächtig
         PICK[f][e]=top
 json.dump(PICK,open(D+'pick.json','w'))
 # Vorschau: Zeile je Form, je Stein drei Bilder
-rows=len(PICK); W=14*3*34+14*8
+rows=len(PICK); W=14*N*34+14*8
 out=Image.new('RGBA',(W,rows*40+4),(30,27,25,255)); d=ImageDraw.Draw(out)
 for ri,f in enumerate(PICK):
     x=4
     for e in EL:
-        d.rectangle((x-2,ri*40+2,x+3*34,ri*40+38),outline=EL[e])
+        d.rectangle((x-2,ri*40+2,x+N*34,ri*40+38),outline=EL[e])
         for n in PICK[f][e]:
             out.alpha_composite(tile(n),(x,ri*40+4)); x+=34
         x+=8
@@ -69,7 +70,7 @@ if len(sys.argv) > 1:
     sh.save(REPO + '/src/css/ui/forge.png', optimize=True)
     m = {f: {e: [order.index(n) for n in PICK[f][e]] for e in PICK[f]} for f in PICK}
     src = sorted({img[n][9] for n in order})
-    js = ('/* Autobattler · Bilder für geschmiedete Gegenstände: Form → stärkster Stein → [einfach, besser, prächtig] = Feld in css/ui/forge.png\n'
+    js = ('/* Autobattler · Bilder für geschmiedete Gegenstände: Form → stärkster Stein → [Güte 1 … 6 des Werkstoffs] = Feld in css/ui/forge.png\n'
           '   (32 × 32, ' + str(cols) + ' Spalten). Aus Florens\' Fundus (Bilder-Zuordner) nach Farbe des Steins gewählt, nur 32x32-Pixelbilder.\n'
           '   Erzeugt mit tools/uikit/forge_icons.py – nicht von Hand ändern. Quellen: ' + ', '.join(src) + ' */\n'
           'const FGSPR = ' + json.dumps({'cols': cols, 'rows': rows, 'm': m}, separators=(',', ':')) + ';\n')

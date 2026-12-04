@@ -173,7 +173,9 @@
     const a = forgeDef('fxk2_F1I1'), b = forgeDef('fxk6_F1I1'), h = itemSVG({ type: 'rel', r: a, q: 2 });
     chk(/forge\.png/.test(h) && (h.match(/<rect x="[\d.]+" y="32"/g) || []).length === 2, 'Bild: Fundus-Bild und zwei Stein-Edelsteine');
     chk(fgFund(fgParse(a), RELI[a]) !== fgFund(fgParse(b), RELI[b]), 'Werkstoff Güte 6 hat ein prächtigeres Bild als Güte 2');
-    chk(['k', 't', 's', 'a', 'u'].every(w => Object.keys(EL).filter(e => e.length === 1).every(e => FGSPR.m[w][e] && FGSPR.m[w][e].length === 3)), 'jede Form hat für jeden Stein drei Bilder');
+    chk(['k', 't', 's', 'a', 'u'].every(w => Object.keys(EL).filter(e => e.length === 1).every(e => FGSPR.m[w][e] && FGSPR.m[w][e].length === 6)), 'jede Form hat für jeden Stein sechs Bilder');
+    /* 4.12. (Florens: „jede Gütestufe pro Grundstein ein eigenes Icon"): je Werkstoff und Stein sechs verschiedene Bilder, eins je Güte */
+    chk(['k', 't', 's', 'a', 'u'].every(w => ['f', 'i', 'z'].every(e => new Set([1, 2, 3, 4, 5, 6].map(q => fgFund(fgParse(forgeDef('fx' + w + q + '_' + e.toUpperCase() + '1')), RELI[forgeDef('fx' + w + q + '_' + e.toUpperCase() + '1')]))).size === 6)), 'jede Güte des Werkstoffs hat ein eigenes Bild');
   }
 
   /* 4.12. (Florens: „Einige Gegenstände … haben kein Symbol"): jeder Gegenstand ohne Bild im Sammelbild bekommt eines aus dem Fundus */
