@@ -11,14 +11,31 @@
    die 17-gear.js ohne Gütefaktor übernimmt. Kennung: fx<Werkstoff><Güte>_<Stein><Güte>…[!<Artefakt>] */
 
 const FORGE = {
-  /* Werkstoff → Form: Platz, Wort im Namen, Geschlecht (nameMod), Hauptwert, Güte-6-Fähigkeit der Form */
+  /* Werkstoff → Form: Platz, Hauptwert, Güte-6-Fähigkeit der Form.
+     fn: Name nach Güte des Werkstoffs (1–6) mit Geschlecht für nameMod – der Gegenstand heißt nicht nach dem Werkstoff
+     (Florens, 4.12.: „Keine Feldsteinharnische"). Waffen und Rüstungen tragen ganze Regimenter: Mehrzahl. */
   form: {
-    k: { sl: 'w', n: 'klingen', g: 'pl', main: 'atk', ic: 'LI', g6: { crit: 0.2 } },
-    t: { sl: 'r', n: 'harnische', g: 'pl', main: 'hp', ic: 'SI', g6: { rhalf: 1 } },
-    s: { sl: 'b', n: 'banner', g: 'n', main: 'ld', ic: 'GE', g6: { banner: 1, aura: 1 } },
+    k: {
+      sl: 'w', main: 'atk', ic: 'LI', g6: { crit: 0.2 },
+      fn: [['Kurzschwerter', 'pl'], ['Breitschwerter', 'pl'], ['Kriegsklingen', 'pl'], ['Meisterklingen', 'pl'], ['Heldenklingen', 'pl'], ['Königsklingen', 'pl']]
+    },
+    t: {
+      sl: 'r', main: 'hp', ic: 'SI', g6: { rhalf: 1 },
+      fn: [['Steppröcke', 'pl'], ['Kettenhemden', 'pl'], ['Schuppenpanzer', 'pl'], ['Plattenpanzer', 'pl'], ['Prunkharnische', 'pl'], ['Drachenharnische', 'pl']]
+    },
+    s: {
+      sl: 'b', main: 'ld', ic: 'GE', g6: { banner: 1, aura: 1 },
+      fn: [['Wimpel', 'm'], ['Fähnlein', 'n'], ['Banner', 'n'], ['Standarte', 'f'], ['Heerbanner', 'n'], ['Kriegsstandarte', 'f']]
+    },
     /* Arkan Güte 6: Aura doppelt so stark; Kräuter Güte 6: Trank doppelt so stark (Florens, 1.12.) – in forgeDef */
-    a: { sl: 't', n: 'amulett', g: 'n', main: 'atk', ic: 'u-star', g6: {}, x2: 'aura' },
-    u: { sl: 'c', n: 'trank', g: 'm', main: 'heal', ic: 'KL', g6: {}, x2: 'use' }
+    a: {
+      sl: 't', main: 'atk', ic: 'u-star', g6: {}, x2: 'aura',
+      fn: [['Glücksbringer', 'm'], ['Amulett', 'n'], ['Talisman', 'm'], ['Zauberreif', 'm'], ['Seherauge', 'n'], ['Weisenkrone', 'f']]
+    },
+    u: {
+      sl: 'c', main: 'heal', ic: 'KL', g6: {}, x2: 'use',
+      fn: [['Tinktur', 'f'], ['Trank', 'm'], ['Elixier', 'n'], ['Wundertrank', 'm'], ['Zaubersud', 'm'], ['Götternektar', 'm']]
+    }
   },
   /* Grundsteine: Wert je Basis (atk/hp in Anteilen des Regiments, sonst Punkte) und Güte-6-Fähigkeit */
   base: {
@@ -126,15 +143,15 @@ function fgCalc(P) {
   for (const [e, q] of P.els) if (q >= 6) Object.assign(tr, (FORGE.rare[e] || FORGE.base[e]).g6);
   if (P.wq >= 6) Object.assign(tr, F.g6);
   if (sec) Object.assign(tr, sec.tr);
-  /* Name: Werkstoff (Güte-Name) + Form, Beiwort und Beiname aus den zwei stärksten Steinen; Artefakte eigener Name */
+  /* Name: Grundname nach Form und Güte des Werkstoffs (F.fn), Beiwort und Beiname aus den zwei stärksten Steinen;
+     Artefakte eigener Name */
   const top = [...P.els]
       .sort((a, b) => b[1] - a[1] || isRareEl(b[0]) - isRareEl(a[0]))
       .map(([e]) => e)
       .filter((e, i, A) => A.indexOf(e) === i)
       .slice(0, 2),
-    mat = (GRN[P.w] && GRN[P.w][Math.min(6, P.wq) - 1]) || RES[P.w].n,
-    base = mat + F.n,
-    n = P.art >= 0 ? fgArtName(P) : nameMod(base, F.g, top);
+    [base, g] = F.fn[Math.min(F.fn.length, Math.max(1, P.wq)) - 1],
+    n = P.art >= 0 ? fgArtName(P) : nameMod(base, g, top);
   return { F, G, val, tr, n, top, basis };
 }
 /* Artefakt-Name: mit seltenem Stein ab Güte 4 sein eigenes, sonst einer der allgemeinen (Index art) */
