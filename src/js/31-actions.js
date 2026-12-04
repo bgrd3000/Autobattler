@@ -473,7 +473,7 @@ function setForm(k) {
   if (!STRAT[k]) return;
   const gl = genOnField();
   if (!gl) {
-    S.msg = `Strategien brauchen einen ${genName(S.fac)} (Fenster „Charaktere“ beim Bauen).`;
+    S.msg = `Strategien brauchen einen ${genName(S.fac)} – anwerben beim Rüsten unter „Jetzt möglich“.`;
     return;
   }
   /* Mit dem General auf dem Feld ist jede Strategie wählbar (Florens, 3.12.); ob sie zum Heer passt, sagt nur noch der Hinweis.

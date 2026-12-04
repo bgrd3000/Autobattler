@@ -1,7 +1,8 @@
 // Strategien der Völker (22-strat-volk.js, Florens 4.12., 04:52)
 const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; } else console.log('ok', m); };
 {
-  const VS = Object.keys(STRAT).filter(k => STRAT[k].fac);
+  /* nur die ersten Strategien je Volk; die zweiten (22-strat-volk-2.js) prüft t_strat_volk2.js */
+  const VS = Object.keys(STRAT).filter(k => STRAT[k].fac && !(typeof SV2K !== 'undefined' && SV2K.includes(k)));
   chk(VS.length === 7 && new Set(VS.map(k => STRAT[k].fac)).size === 7, 'je Volk eine eigene Strategie: ' + VS.join(', '));
   chk(Object.values(STRAT).every(f => !f.hist), 'keine Strategie nennt mehr ein historisches Vorbild');
   const mkA = (fac, sets) => {

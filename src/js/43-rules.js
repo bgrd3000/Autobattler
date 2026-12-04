@@ -263,7 +263,7 @@ function rulesHTML() {
           .filter(f => !f.fac)
           .map(f => `<b>${f.n}</b> – ${f.d} <i>Voraussetzung: ${f.fit({ n: 0, melee: 0, foot: 0, cav: 0, rng: 0 }).ok ? 'keine' : f.fit({ n: 0, melee: 0, foot: 0, cav: 0, rng: 0 }).why}.</i>`)
           .join(' ')}`,
-        `<b>Strategien der Völker:</b> Jedes Volk hat dazu eine eigene, die nur sein General befehlen kann. ${Object.values(STRAT)
+        `<b>Strategien der Völker:</b> Jedes Volk hat dazu eigene (Barbaren, Dunkelelfen, Zwerge und Hochelfen je zwei), die nur sein General befehlen kann. ${Object.values(STRAT)
           .filter(f => f.fac)
           .map(f => `<b>${f.n}</b> (${FAC[f.fac] ? FAC[f.fac].n : f.fac}) – ${f.d} <i>Voraussetzung: ${f.fit(svRoles([])).why}.</i>`)
           .join(' ')} Regimenter mit der Aufgabe <b>⇢ wartet auf den Einbruch</b> bleiben hinter der Front, bis ein eigenes Regiment im Nahkampf steht (spätestens nach ${SVX.welleT} s), und fallen dann über den gebundenen Feind her.`

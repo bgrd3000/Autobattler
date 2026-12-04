@@ -9753,3 +9753,9 @@ body[data-bt='units'] #opts .opt.bm::after {
   border-color: currentColor;
 }
 /* Ende Strategien der Völker */
+
+/* Zweite Strategien der Völker (22-strat-volk-2.js): Funken im Schaubild */
+.sbild .sbk {
+  fill: #ff8a5c;
+}
+/* Ende Zweite Strategien der Völker */
