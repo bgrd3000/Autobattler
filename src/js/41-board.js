@@ -2132,7 +2132,7 @@ function boardRender(B) {
     let ob = '',
       L = [];
     const mkB = () => {
-    ob += `<rect x="0" y="${ZY}" width="${GW}" height="${GH - ZY}" class="zn"/><line x1="0" y1="${ZY}" x2="${GW}" y2="${ZY}" class="znl"/><line x1="0" y1="${ZC}" x2="${GW}" y2="${ZC}" class="znc"/><text x="${GW - 1.5}" y="${ZY + 3.6}" class="znt" text-anchor="end">Aufstellung</text><text x="${GW - 1.5}" y="${ZC + 3.6}" class="znt" text-anchor="end">Lager</text><line x1="0" y1="${ZY - SCOUT_Y}" x2="${GW}" y2="${ZY - SCOUT_Y}" class="znc"/><text x="${GW - 1.5}" y="${ZY - SCOUT_Y + 3.6}" class="znt" text-anchor="end">Aufklärer</text>${planSVG()}<line x1="0" y1="${GH - ZY}" x2="${GW}" y2="${GH - ZY}" class="znl e"/>`;
+    ob += `<rect x="0" y="${ZY}" width="${GW}" height="${GH - ZY}" class="zn"/><line x1="0" y1="${ZY}" x2="${GW}" y2="${ZY}" class="znl"/><text x="${GW - 1.5}" y="${ZY + 3.6}" class="znt" text-anchor="end">Aufstellung</text><line x1="0" y1="${ZY - SCOUT_Y}" x2="${GW}" y2="${ZY - SCOUT_Y}" class="znc"/><text x="${GW - 1.5}" y="${ZY - SCOUT_Y + 3.6}" class="znt" text-anchor="end">Aufklärer</text>${planSVG()}<line x1="0" y1="${GH - ZY}" x2="${GW}" y2="${GH - ZY}" class="znl e"/>`;
     if (!fullView())
       ob += `<rect x="0" y="0" width="${GW}" height="${hasRecon() && S.prev ? 27 : GH / 2}" class="fogb"/>`;
     const sel = su && su.pos ? su : se;

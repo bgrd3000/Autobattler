@@ -42,6 +42,7 @@
  "30-state.js",
  "31-actions.js",
  "32-ai.js",
+ "32-ai-vorfeld.js",
  "33-campaign.js",
  "33-gefaehrten.js",
  "33-heroes.js",

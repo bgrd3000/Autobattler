@@ -311,6 +311,7 @@ function aiBuild(ai, r) {
     if (!isK(u)) u.pos = u.pos || { x: 0, y: 0 };
   });
   formPos(ai.army, 1, S.map, 'linie');
+  aiVorfeld(ai.army, 1, S.map); /* Aufklärer ins Vorfeld (32-ai-vorfeld.js) */
   ai.army.forEach(u => (u.ord = 'auto'));
   aiPressMark(ai); /* Druck im Endlos-Feldzug (33-ai-endlos.js) */
 }
