@@ -48,6 +48,38 @@ const CPX_OWN = {
   aBF: { sex: 'w', cl: '#5a0a18', orb: '#ff3040', sk: '#ece4ec', hr: '#1a1014' }
 };
 for (const f in VOLK) Object.assign(CPX_OWN, VOLK[f].cpxOwn || {});
+/* Benannte Helden: jeder mit eigenem Merkmal (Florens, 4.12.: „Jeder Held mit festem Namen ein eigenes Icon“ – „Porträts
+   unverwechselbar“). Ergänzt CPX_OWN; Schlüssel wie dort, dazu hat/hair/top/gear/shield (Teil aus CPX_ART oder null),
+   beard (Teil), x (Liste zusätzlicher Teile: Narbe, Augenklappe, Rabe …), mt/fur (Metall-, Fellfarbe). */
+const CPX_HERO = {
+  wKA: { hat: 'hood', cl: '#6a6e74', x: ['scar'] },
+  wMI: { hat: null, top: 'feather', gear: 'banner', ac: '#8fe0ff' },
+  wAN: { gear: 'staff' },
+  hBA1: { hat: null, hr: '#a8321e', cl: '#6a1418', x: ['scar'] },
+  hBA2: { cl: '#6a6a66', x: ['paint'] },
+  hBA3: { x: ['horns'] },
+  hDE1: { hat: 'hood', cl: '#1a1824', x: ['scarf'] },
+  hDE2: { orb: '#bfe8ff' },
+  hZW1: { hr: '#9a9a96', mt: '#7a7e86' },
+  hZW2: { x: ['goggles'] },
+  hOR1: { hat: null, x: ['ironJaw'] },
+  hOR2: { mt: '#2a2a30', x: ['horns'] },
+  hOR3: { hat: null, top: 'crown', x: ['tusks'] },
+  hHE1: { gear: 'spear', cl: '#e8d8a0' },
+  hGR1: { x: ['noose'] },
+  hGR3: { x: ['raven'] },
+  hMB1: { x: ['eyepatch'] },
+  hMB2: { cl: '#5a1020', orb: '#ff4060' },
+  wMT: { hat: null, hair: null, gear: 'fist', sk: '#c89a78' },
+  wRE: { hat: 'hood', cl: '#3a5a2a', gear: 'spyglass' },
+  wMH: { hat: null, hr: '#2a2420', x: ['goggles'], gear: 'gun', cl: '#8a3a14' },
+  wPH: { hat: 'helmZw', gear: 'hammer', cl: '#7a7e86', beard: 'beardBarb', hr: '#8a6a40' },
+  wKV: { hat: 'furHood', fur: '#8a8a8a', beard: 'beardBarb', gear: 'axe', hr: '#6a4a30' },
+  wSI: { sex: 'w', hat: 'hood', cl: '#e8e2d0', hr: '#f2e2a0', top: 'circlet' },
+  wMC: { gear: 'banner', cl: '#2a2a34', ac: '#9a9aa8', x: ['raven'] },
+  wFR: { hat: 'hood', cl: '#2a3a7a', beard: 'beardDwarf', hr: '#e8e8f0', x: ['stars'] }
+};
+for (const c in CPX_HERO) CPX_OWN[c] = { ...(CPX_OWN[c] || {}), ...CPX_HERO[c] };
 /* Frau am Namen erkennen (Endungen der deutschen Berufsbezeichnungen), sonst Mann */
 const cpxSex = (c, C) => (CPX_OWN[c] && CPX_OWN[c].sex) || (/(in|schwester|hexe|herrin|zauberin)$/i.test(C.n.split(' ').pop()) ? 'w' : 'm');
 /* Aufgabe aus Symbol und Wirkung */
@@ -121,6 +153,8 @@ function cpxCol(ch, K) {
     case 'G': return K.orb;
     case 'g': return x(K.orb, 0.75);
     case 'X': return K.gem;
+    case 'Q': return '#4a4658';
+    case 'q': return '#26222c';
   }
   return null;
 }
@@ -178,6 +212,11 @@ function cpxParts(fc, role, sex, own) {
   p.spikes = fc === 'de' && p.body === 'bodyArmor';
   /* neue Völker: eigener Kopf, eigene Kleidung (19-volk-*.js) */
   if (typeof VOLK !== 'undefined' && VOLK[fc] && VOLK[fc].cpxParts) VOLK[fc].cpxParts(p, role, sex, own);
+  /* eigene Teile eines Charakters (CPX_HERO): Kopfbedeckung, Haar, Bart, Gerät, Schild, Zier – null nimmt ein Teil weg */
+  for (const k of ['body', 'hair', 'hat', 'top', 'gear', 'shield']) if (k in own) p[k] = own[k];
+  if (own.beard && CPX_ART[own.beard]) p.beard = own.beard;
+  if ('hat' in own) p.shade = ['helmZw', 'helmBa', 'helmDe', 'helmHe', 'furHood', 'hat'].includes(p.hat);
+  p.x = own.x || [];
   return p;
 }
 
@@ -197,10 +236,10 @@ function cpxPaint(c) {
   const K = {
     sk: own.sk || P.sk,
     hr: own.hr || P.hr,
-    mt: P.mt,
+    mt: own.mt || P.mt,
     cl: own.cl || (art ? cpxHex(art, 0.7) : P.cl),
-    ac: H ? '#e8c050' : P.ac,
-    fur: P.fur,
+    ac: own.ac || (H ? '#e8c050' : P.ac),
+    fur: own.fur || P.fur,
     /* das Auge ist nur ein Punkt: hell genug, um aus der dunklen Höhle zu stechen */
     ey: cpxHex(P.ey, 1.35),
     lip: sex === 'w' ? '#7a2830' : '#4a1818',
@@ -225,6 +264,7 @@ function cpxPaint(c) {
   if (own.mask) put(own.mask);
   put(p.hat);
   put(p.top);
+  for (const k of p.x) put(k);
   put(p.gear);
   if (H) put('gem');
   CPX.bg = K.cl; /* Farbe des Hintergrunds (cpxURL) */
