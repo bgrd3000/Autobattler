@@ -510,6 +510,32 @@ const CPX_ART = {
   gun: { x: 24, y: 4, L: ['.oo.', ...Array(16).fill('onMo'), 'oWWo', ...Array(9).fill('oWWo'), '.oo.'] },
   hammer: { x: 22, y: 5, L: ['oooooo.', 'oMMMmo.', 'oMMmmo.', 'oooWoo.', '..oWo..', ...Array(22).fill('..oWo..')] },
   feather: { x: 21, y: 0, L: ['....oo', '...oAo', '..oAo.', '.oAo..', 'oAo...'] },
+  /* ── Merkmale benannter Helden (CPX_HERO in 40-chrpix.js; Florens, 4.12.: „Porträts unverwechselbar“) ── */
+  /* Narbe quer über das linke Auge */
+  scar: { x: 10, y: 10, L: ['r.....', '.r....', '..r...', '......', '....r.', '.....r'] },
+  /* Augenklappe mit Band über der Stirn */
+  eyepatch: { x: 8, y: 11, L: ['oooooooooooooooo', '....ooo.........', '....ooo.........', '....ooo.........'] },
+  /* Schutzbrille mit Riemen */
+  goggles: { sym: 1, y: 12, L: ['.......ooooooooo', '.......oMoGGGoMM', '.......ooooooooo'] },
+  /* Eisenkiefer: Unterkiefer aus Metall mit Zähnen (Ork) */
+  ironJaw: { sym: 1, y: 16, L: ['......oMMMMMMMMM', '......oMwMMwMMwM', '......oMMMMMMMMM', '.......onnnnnnnn', '........oooooooo'] },
+  /* große Hauer */
+  tusks: { sym: 1, y: 14, L: ['........ow......', '........ow......', '........oww.....', '.........oo.....'] },
+  /* gebogene Hörner */
+  horns: { sym: 1, y: 0, L: ['....oo..........', '...oBBo.........', '...oBBo.........', '...oBBbo........', '....oBBbo.......', '.....oBBbo......', '......oBbbo.....', '.......oooo.....'] },
+  /* Kriegsbemalung: weißer Streifen über die Augen */
+  paint: { sym: 1, y: 12, L: ['........oBBBBBBB', '.........bBB.BBB'] },
+  /* Tuch vor Mund und Nase */
+  scarf: { sym: 1, y: 15, L: ['........oddddddd', '........oddddddd', '.........odddddd', '..........oddddd'] },
+  /* Rabe auf der linken Schulter */
+  raven: { x: 3, y: 15, L: ['...ooo...', '..oQQQo..', '..oQeQoYo', '.oQQQqo..', 'oQQqqqo..', 'oqqqqo...', '.oqo.....'] },
+  /* Strick um den Hals */
+  noose: { sym: 1, y: 21, L: ['.........oWWWWWW', '..........oWWWWW', '...............W', '...............W'] },
+  /* Sterne auf der Kapuze */
+  stars: { x: 7, y: 5, L: ['..Y...........Y...', '..................', 'Y..............Y..', '.....Y............', '..................', 'Y.................'] },
+  /* Geräte rechts */
+  spyglass: { x: 24, y: 6, L: ['.oo.', 'oYYo', 'oyyo', 'oMMo', 'oMMo', 'oYYo', 'oMMo', 'oMMo', 'oMMo', 'oyyo', 'oYYo', '.oo.'] },
+  fist: { x: 22, y: 14, L: ['.ooooo.', 'oMMMMMo', 'oMmMmMo', 'oMMMMmo', 'ommmmno', '.oMMno.', '.oMMno.', '..oooo.'] },
   /* Helden: Juwel auf der Brust */
   gem: { x: 14, y: 24, L: ['.YY.', 'YXXY', 'YXXY', '.YY.'] }
 };
