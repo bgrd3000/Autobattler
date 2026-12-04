@@ -9898,3 +9898,25 @@ body[data-bt='units'] #opts .opt.bm::after {
   outline: 2px solid #9ab070;
 }
 /* Ende Haine pflanzen */
+
+/* Befehlsleiste klebt über den Knöpfen (42-cmd-fest.js; Florens, 4.12.: „General aufstellen ist unter anderen
+   Knöpfen versteckt“) – beim Aufstellen bleibt sie wie „Zurück · Kampf starten“ unten stehen, direkt darüber.
+   --navh = Höhe von #navb, vom Modul gemessen. */
+:root body[data-st='deploy'] .cmdb.low:not(:empty) {
+  position: sticky;
+  bottom: var(--navh, 85px);
+  z-index: 29; /* knapp unter #navb (30) */
+  margin: 4px -6px 0;
+  padding: 4px 6px;
+  background: #0d1418ee;
+  border-radius: 10px;
+  box-shadow: 0 -6px 14px #0008;
+}
+:root body[data-st='deploy'] .cmdb.low > .btn.cmd {
+  min-height: 44px;
+  padding: 2px 8px;
+}
+body.typing[data-st='deploy'] .cmdb.low {
+  position: static;
+}
+/* Ende Befehlsleiste klebt */
