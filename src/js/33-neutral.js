@@ -54,6 +54,7 @@ function neuArmy(f, ref) {
     if (!isK(u)) u.pos = u.pos || { x: 0, y: 0 };
   });
   formPos(army, 1, S.map, 'linie');
+  aiVorfeld(army, 1, S.map); /* Aufklärer ins Vorfeld (32-ai-vorfeld.js) */
   army.forEach(u => (u.ord = 'auto'));
   return { n: L[rnd(L.length)], fac: f, neu: 1, units: us, army, king, chr: [], stash: [], rels: [], form: '', smart: 0 };
 }
