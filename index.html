@@ -9934,6 +9934,28 @@ body[data-bt='units'] #opts .opt.bm::after {
 }
 /* Ende Haine pflanzen */
 
+/* Befehlsleiste klebt über den Knöpfen (42-cmd-fest.js; Florens, 4.12.: „General aufstellen ist unter anderen
+   Knöpfen versteckt“) – beim Aufstellen bleibt sie wie „Zurück · Kampf starten“ unten stehen, direkt darüber.
+   --navh = Höhe von #navb, vom Modul gemessen. */
+:root body[data-st='deploy'] .cmdb.low:not(:empty) {
+  position: sticky;
+  bottom: var(--navh, 85px);
+  z-index: 29; /* knapp unter #navb (30) */
+  margin: 4px -6px 0;
+  padding: 4px 6px;
+  background: #0d1418ee;
+  border-radius: 10px;
+  box-shadow: 0 -6px 14px #0008;
+}
+:root body[data-st='deploy'] .cmdb.low > .btn.cmd {
+  min-height: 44px;
+  padding: 2px 8px;
+}
+body.typing[data-st='deploy'] .cmdb.low {
+  position: static;
+}
+/* Ende Befehlsleiste klebt */
+
 </style>
     <style>
 /* Autobattler · Spieloberfläche im Pixel-Stil, dunkler Stein – liegt über style.css
@@ -12684,7 +12706,8 @@ const CHANGES = [
       'Moorbrut: drei neue Endstufen (Fieberboten, Speikröte, Netzreiter), die Moorhydra als Koloss mit fünf nachwachsenden Köpfen, der Krötenthron ruft Rattenfluten',
       'Welkender Hain: fünf Baumwesen (Knorrlinge, Wandelnde Eiche, Eichenwacht, Hainhüter, Der Uralte); beim Aufstellen pflanzt du Haine selbst, stehendes Totholz wird nach der Schlacht zu Moder für weitere Haine. Die neuen Einheiten beider Völker haben eigene Figuren',
       'Balance: Welkender Hain und Moorbrut schwächer, Zwerge, Orks, Dunkelelfen und Barbaren halten länger – im KI-gegen-KI-Test liegen die Völker jetzt zwischen 43 und 61 % statt 32 und 87 %',
-      'Aufgeräumt: Knopf „Gegner im Nebel“ und die Anwerbe-Liste im Armeelager sind weg; Charaktere wirbst du unter „Jetzt möglich“ an'
+      'Aufgeräumt: Knopf „Gegner im Nebel“ und die Anwerbe-Liste im Armeelager sind weg; Charaktere wirbst du unter „Jetzt möglich“ an',
+      'Behoben: Eigene Figuren blieben auf manchen Handys nach dem Wechsel in eine andere App unsichtbar, bis die Seite neu geladen wurde – sie werden jetzt bei der Rückkehr neu gemalt. Beim Aufstellen lag die Leiste mit „Strategie“ bzw. „General aufstellen“ unter „Zurück · Kampf starten“ – sie klebt jetzt darüber'
     ]
   },
   {
@@ -47939,6 +47962,24 @@ hookOn('battle', () => {
   S.moder = Math.min(HAIN.cap, (S.moder || 0) + n);
   S.hainMode = false;
 });
+
+/* Autobattler · Befehlsleiste beim Aufstellen bleibt sichtbar (Florens, 4.12.: „Die Schaltfläche General aufstellen
+   ist unter anderen Knöpfen versteckt“).
+   Die Leiste #cmdb (Strategie bzw. General aufstellen, Charaktere ohne Regiment; cmdBar in 42-panels.js) steht seit
+   dem 3.12. unter Karte und Heerliste. Auf dem Handy lag sie dort beim Öffnen des Schritts unter den fest stehenden
+   Knöpfen „Zurück · Kampf starten“ (#navb, sticky). Jetzt klebt sie selbst unten, direkt über diesen Knöpfen.
+   Dieses Modul misst nur die Höhe von #navb und reicht sie als --navh an die Stile weiter (Block „Befehlsleiste
+   klebt über den Knöpfen“ in style.css); ohne das Modul gilt dort der Ersatzwert. */
+function cmdFest() {
+  const nv = document.getElementById('navb'),
+    de = document.documentElement;
+  if (!nv || !de || !de.style) return; /* im Testlauf ohne Browser gibt es kein documentElement */
+  de.style.setProperty('--navh', (nv.offsetHeight || 0) + 'px');
+}
+if (typeof document !== 'undefined' && typeof SERVER === 'undefined') {
+  hookOn('render', cmdFest);
+  if (typeof addEventListener === 'function') addEventListener('resize', cmdFest);
+}
 
 /* Autobattler · Regeln: alle Regeln an einer Stelle, aus den Spieldaten erzeugt (bleiben so automatisch aktuell) */
 /* Güte eines Steins (1–9) → was sie in einer gebauten Einheit bewirkt. Einheiten-Güte = Güte A + Güte B − 2. */

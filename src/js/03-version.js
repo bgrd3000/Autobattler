@@ -15,7 +15,8 @@ const CHANGES = [
       'Moorbrut: drei neue Endstufen (Fieberboten, Speikröte, Netzreiter), die Moorhydra als Koloss mit fünf nachwachsenden Köpfen, der Krötenthron ruft Rattenfluten',
       'Welkender Hain: fünf Baumwesen (Knorrlinge, Wandelnde Eiche, Eichenwacht, Hainhüter, Der Uralte); beim Aufstellen pflanzt du Haine selbst, stehendes Totholz wird nach der Schlacht zu Moder für weitere Haine. Die neuen Einheiten beider Völker haben eigene Figuren',
       'Balance: Welkender Hain und Moorbrut schwächer, Zwerge, Orks, Dunkelelfen und Barbaren halten länger – im KI-gegen-KI-Test liegen die Völker jetzt zwischen 43 und 61 % statt 32 und 87 %',
-      'Aufgeräumt: Knopf „Gegner im Nebel“ und die Anwerbe-Liste im Armeelager sind weg; Charaktere wirbst du unter „Jetzt möglich“ an'
+      'Aufgeräumt: Knopf „Gegner im Nebel“ und die Anwerbe-Liste im Armeelager sind weg; Charaktere wirbst du unter „Jetzt möglich“ an',
+      'Behoben: Eigene Figuren blieben auf manchen Handys nach dem Wechsel in eine andere App unsichtbar, bis die Seite neu geladen wurde – sie werden jetzt bei der Rückkehr neu gemalt. Beim Aufstellen lag die Leiste mit „Strategie“ bzw. „General aufstellen“ unter „Zurück · Kampf starten“ – sie klebt jetzt darüber'
     ]
   },
   {
