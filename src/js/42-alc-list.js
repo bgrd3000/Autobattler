@@ -3,7 +3,8 @@
       darin nach Rohstoff und Güte (beste zuerst); gleiche Steine bilden einen Stapel mit Zähler. Ein Tipp legt
       einen Stein des Stapels in die Fassung.
    2. alcPossibleHTML: was mit dem Lager gerade geht – Veredeln (drei gleiche), Schmieden/Brauen je Werkstoff,
-      einfache Ausrüstung aus Rohstoffen (Rezepte aus GALC). Ein Tipp legt die Zutaten in die Fassung; hergestellt
+      einfache Ausrüstung aus Rohstoffen (Rezepte aus GALC) – nur was sich danach auch herstellen lässt (alcCanMix,
+      42-forge-ui.js). Ein Tipp legt die Zutaten in die Fassung; hergestellt
       wird dort wie bisher. Schon entdeckte Rezepte (Rezeptbuch, 49-alcbook.js) stehen mit Namen da, unentdeckte
       nur mit ihren Zutaten – das Spiel verrät weiterhin nicht, was herauskommt.
    Benutzt von enchPanel (42-panels.js); fehlt das Modul, bleibt dort die einfache Reihe. Aktion: alcSet. */
@@ -80,7 +81,9 @@ function alcPossible() {
     const idx = alcFind(key);
     if (!idx) continue;
     const st = idx.map(i => S.stash[i]);
-    if (forgeOk(st) || canRefine3(st)) continue;
+    /* nur vorschlagen, was die Fassung auch herstellt: Rezepte mit Element-Steinen und mehreren Werkstoffen gehen
+       seit der Schmiede nicht mehr (alcCanMix); ein Werkstoff mit Element-Steinen steht oben unter „Schmieden“ */
+    if (forgeOk(st) || !alcCanMix(st)) continue;
     const kn = known.has('g' + key);
     out.push({
       k: 'r',

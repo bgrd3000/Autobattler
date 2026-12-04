@@ -112,3 +112,17 @@ click('restart');click('fac','zw');click('autoD');
  chk(a<0.02,'Draft 1: Rohstoffe Güte 3+ selten ('+(a*100).toFixed(1)+' %)');
  chk(b>0.09&&b<0.15&&Math.abs(c-b)<0.03,'Draft 10 ≈ 12 %, danach gleich ('+(b*100).toFixed(1)+' / '+(c*100).toFixed(1)+' %)');
  chk(e1<0.025&&e10>0.08,'Element-Steine Güte 3 ebenso ('+(e1*100).toFixed(1)+' → '+(e10*100).toFixed(1)+' %)');}
+// Alchemie, „Jetzt möglich“: jeder Vorschlag lässt sich auch herstellen (Florens, 4.12.: „Rezepte vorgeschlagen, die nicht funktionieren“)
+{click('restart');click('fac','zw');click('autoD');S.phase='build';
+ S.stash=[];for(const k of Object.keys(GRK))for(const q of [2,4])for(let j=0;j<3;j++)S.stash.push({type:'st',k,q});
+ for(const k of Object.keys(RES))if(RES[k].el)for(let j=0;j<2;j++)S.stash.push({type:'st',k,q:2});
+ const P=alcPossible(),R=P.filter(p=>p.k==='r'),st=p=>p.idx.map(i=>S.stash[i]);
+ chk(R.length>=10&&R.every(p=>alcCanMix(st(p))),'Rezept-Vorschläge: alle '+R.length+' lassen sich herstellen');
+ chk(R.every(p=>!st(p).some(isElSt)),'kein Rezept-Vorschlag mischt Element-Steine mit mehreren Werkstoffen');
+ let bad=0;for(const p of R){const save=S.stash.slice(),want=RELI[gearDef(st(p).map(s=>grSym(s)).join(''))].n;S.alc=p.idx.slice();S.alcOut=null;alcCombine();
+  if(!S.alcOut||!RELI[S.alcOut.r]||RELI[S.alcOut.r].n!==want)bad++;S.stash=save;S.alc=[];}
+ chk(bad===0,'jeder Rezept-Vorschlag ergibt beim Herstellen den Gegenstand seines Rezepts');
+ chk(P.filter(p=>p.k==='v').every(p=>canRefine3(st(p))),'Veredeln-Vorschläge: drei gleiche, veredelbar');
+ chk(P.filter(p=>p.k==='f').every(p=>S.stash.some(s=>isElSt(s)&&alcAllow(st(p),s))),'Schmieden-Vorschläge: ein Element-Stein passt dazu');
+ const K=S.stash.find(s=>s.k==='k'&&s.q===2),A=S.stash.find(s=>s.k==='a'&&s.q===2),F=S.stash.find(s=>RES[s.k].el==='f');
+ chk(alcCanMix([K,F])&&alcCanMix([K,A])&&!alcCanMix([K,A,F])&&!alcCanMix([F])&&!alcCanMix([K,K,K])&&!alcCanMix([]),'eine Regel: Werkstoff + Element ja, zwei Werkstoffe ja, zwei Werkstoffe + Element nein, Element allein nein, drei gleiche nein');}

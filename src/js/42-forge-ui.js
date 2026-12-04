@@ -32,6 +32,16 @@ function alcAllow(sel, st) {
   if (m === 'element') return isElSt(st) && sel.length < ALCMAX;
   return more;
 }
+/* Lässt sich aus den eingesetzten Steinen etwas herstellen (Knopf „Herstellen“)? Eine Regel für die Fassung
+   (enchPanel) und für die Vorschläge „Jetzt möglich“ (alcPossible) – was vorgeschlagen wird, muss auch gehen
+   (Florens, 4.12.: „Es werden bei Alchemie Rezepte vorgeschlagen, die nicht funktionieren“).
+   Nicht herstellbar: drei gleiche (die werden veredelt), Element-Steine ohne Werkstoff, und Element-Steine zusammen
+   mit mehr als einem Werkstoff oder mehr Steinen, als die Fassung des Werkstoffs Plätze hat. */
+function alcCanMix(sel) {
+  if (!sel.length || !sel.every(alcOk) || canRefine3(sel) || sel.every(isElSt)) return false;
+  const fw = sel.some(isForm) && sel.some(isElSt); /* Werkstoff mit Element-Steinen: nur als Schmiedestück */
+  return !fw || forgeOk(sel);
+}
 /* eine Fassung: gefüllt = Knopf zum Herausnehmen (v = Platz im Lager), leer = Platzhalter */
 function fmSock(st, v, cls, empty) {
   const stone = s => `<span class="estone">${gemSVG(s)}</span>`;
