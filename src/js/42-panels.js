@@ -326,7 +326,7 @@ function ordUI(u) {
 }
 const urow = (u, click) => {
   const T = U[u.t];
-  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? (T.rsec ? '✦ Geheim · Stufe ' + T.tier : '✦ Selten') : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n}</span>` : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${insTxt(u)}</span></${click ? 'button' : 'div'}>`;
+  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? (T.rsec ? '✦ Geheim · Stufe ' + T.tier : '✦ Selten') : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n}</span>` : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}</span></${click ? 'button' : 'div'}>`;
 };
 function propBox(t, u, rest) {
   const P = U[t],
@@ -378,7 +378,7 @@ function evTxt(e) {
 }
 function cmbHint(u) {
   if (isK(u))
-    return '<p class="cmb">Beschütze es: Fällt das Lager, ist die Schlacht verloren. Steht im hinteren Lagerstreifen.</p>';
+    return '<p class="cmb">Beschütze es: Fällt das Lager, verliert deine Armee 30 Moral. Steht im hinteren Lagerstreifen.</p>';
   if (U[u.t].cre)
     return u.el.length > 1
       ? '<p class="cmb">Mischwesen: keine weitere Kombination.</p>'
@@ -409,15 +409,10 @@ function selCard(u, side) {
       !side && !isK(u) && S.phase === 'build'
         ? `<div class="uos">${ordUI(u).h}<small>${ordUI(u).d}</small></div>`
         : '';
-  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? (T.rsec ? '✦ Geheim · Stufe ' + T.tier : '✦ Selten') : 'Stufe ' + T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${statBlock(u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}${insTxt(u)}
+  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? (T.rsec ? '✦ Geheim · Stufe ' + T.tier : '✦ Selten') : 'Stufe ' + T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${statBlock(u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}
 </div><div class="full">${ob}${side ? '' : cmbHint(u)}${ABS ? '' : `<p>${isK(u) ? 'Steht still.' : 'Bewegt sich frei mit seinem Tempo, sucht Furten, wenn das Wasser zu tief ist, und greift an, was in Reichweite kommt.'}${T.rng ? ' Weicht Nahkämpfern aus, solange er nachlädt.' : ''}${T.heal ? ` Heilt Verbündete im Umkreis von ${(T.hr || 2) * 10}.` : ''}</p>`}</div></div>`;
 }
 /* Pick-Erklärung: alle Einheiten, Wesen, Charaktere und Gegenstände, die dieser Stein ermöglicht – ✓ = Partner liegt schon im Lager */
-/* Lager-Ausbauten als Zeile (alte Werkstatt-Einträge aus früheren Spielständen werden übergangen) */
-const insTxt = u => {
-  const n = (u.ins || []).filter(i => INSI[i]).map(i => INSI[i].n);
-  return n.length ? `<p><b>Ausbauten:</b> ${n.join(', ')}</p>` : '';
-};
 /* Kurzfassung eines Draft-Steins: wie viele Rezepte, wie viele davon schon möglich */
 function pkShort(it) {
   if (it.type === 'hero') return heroShort(it);

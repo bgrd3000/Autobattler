@@ -46,7 +46,7 @@ function neuArmy(f, ref) {
     if (!L.length) break;
     L[rnd(L.length)].s++;
   }
-  const king = { uid: S.uid++, t: 'KNG', s: 1, b: zero(), f: 0, pos: null, el: '', kr: S.round, ins: [] },
+  const king = { uid: S.uid++, t: 'KNG', s: 1, b: zero(), f: 0, pos: null, el: '', kr: S.round },
     army = [...us, king],
     L = NEUF[f].names;
   place(army, 1, S.map);

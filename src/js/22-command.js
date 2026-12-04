@@ -544,7 +544,7 @@ function kindGoal(u, g, foesA) {
     case 'heil': {
       /* zum am schwersten verwundeten Freund, dort hinter der Front bleiben */
       if (th && !u.pin && gapAB(u, th) < 8) return toCamp(8);
-      const w = al.filter(o => o.hp < o.max * 0.9).sort((a, b) => a.hp / a.max - b.hp / b.max)[0],
+      const w = al.filter(o => o.hp < o.max * 0.9 && !UB(o).king).sort((a, b) => a.hp / a.max - b.hp / b.max)[0],
         f = w || al.filter(o => meleeKind(kindOf(o))).sort((a, b) => dist(u, a) - dist(u, b))[0];
       if (!f) return g;
       const y = behind(u, f.y + (u.side ? -6 : 6), 4, us),

@@ -669,9 +669,7 @@ const relSVG = (ic, c, id, q) => {
   return `<svg viewBox="0 0 40 40" class="isp"><rect x="2" y="2" width="36" height="36" rx="6" fill="#1e1a18" stroke="${q ? rarOf(q).c : c}" stroke-width="${q ? 2.2 : 1.6}" stroke-opacity="${q ? 1 : 0.8}"/><svg x="4" y="4" width="32" height="32" style="width:32px;height:32px;overflow:hidden;filter:none" viewBox="${sx} ${sy} 32 32"><image href="css/ui/items.png" width="${ISPR.cols * 32}" height="${ISPR.rows * 32}" style="image-rendering:pixelated"/></svg></svg>`;
 };
 const relSym = (ic, c, q) =>
-    `<svg viewBox="0 0 40 40">${q ? `<circle cx="20" cy="20" r="18.6" fill="none" stroke="${rarOf(q).c}" stroke-width="2.6"/>` : ''}<rect x="5" y="5" width="30" height="30" rx="7" transform="rotate(45 20 20)" fill="#2a1216" stroke="${c}" stroke-width="2.2"/><use href="#${icRef(ic)}" x="10" y="10" width="20" height="20" style="color:${c}"/></svg>`,
-  insSVG = ic =>
-    `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#4a1d5e" stroke="#f2c64c" stroke-width="2.4"/><use href="#ic-${ic}" x="10" y="10" width="20" height="20" style="color:#f2c64c"/></svg>`;
+    `<svg viewBox="0 0 40 40">${q ? `<circle cx="20" cy="20" r="18.6" fill="none" stroke="${rarOf(q).c}" stroke-width="2.6"/>` : ''}<rect x="5" y="5" width="30" height="30" rx="7" transform="rotate(45 20 20)" fill="#2a1216" stroke="${c}" stroke-width="2.2"/><use href="#${icRef(ic)}" x="10" y="10" width="20" height="20" style="color:${c}"/></svg>`;
 const itemSVG = it =>
     it.type === 'st'
       ? gemSVG(it)
@@ -681,7 +679,7 @@ const itemSVG = it =>
           ? heroSVG(it.h)
           : it.type === 'rel'
           ? relSVG(RELI[it.r].ic, RELI[it.r].c, it.r, it.q || 2)
-          : insSVG(INSI[it.i].ic),
+          : '',
   coinSVG = v =>
     `<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="14" fill="#a8741c"/><circle cx="20" cy="19" r="14" fill="#f0c04a" stroke="#a8741c" stroke-width="1.5"/><circle cx="20" cy="19" r="9.5" fill="none" stroke="#c8952e" stroke-width="1.2"/><text x="20" y="24" text-anchor="middle" font-size="14" font-weight="800" font-family="sans-serif" fill="#6a4510">${v}</text></svg>`;
 /* Seltene Steine tragen im Bild kein eigenes Zeichen mehr (Florens, 2.12.): Der goldene Rand der Karte beim Kauf genügt. */

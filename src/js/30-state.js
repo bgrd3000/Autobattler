@@ -164,14 +164,14 @@ function stats(u) {
   const B = U[u.t],
     m = MULT[u.s];
   if (B.king) {
-    const kr = u.kr || 1,
-      ic = i => (u.ins || []).filter(x => x === i).length;
+    /* Lager (Florens, 4.12.): feste Werte ohne Zuwachs je Runde (20 LP, Angriff 2); die Lager-Ausbauten aus dem Draft
+       gibt es nicht mehr. u.kr (Runde) bleibt am Lager, wirkt aber nicht mehr. u.b.hp = alte Dauerboni aus dem früheren Füttern */
     return {
-      hp: 20 + 5 * (kr - 1) + u.b.hp + 12 * ic('cr'),
-      atk: 2 + Math.floor(kr / 2),
-      arm: 2 + 2 * ic('ma'),
+      hp: 20 + u.b.hp,
+      atk: 2,
+      arm: 2,
       ini: 1,
-      heal: 2 + 3 * ic('la')
+      heal: 2
     };
   }
   const lvF = u.lv ? 1 + 0.3 * (u.lv - 1) : 1,
@@ -280,7 +280,7 @@ function newRun() {
   /* erste Schlacht: immer ein normales Feld (große Felder erst im letzten Drittel, siehe mapPool) */
   const P0 = mapPool(1, mapNb());
   S.map = mkMap(P0[rnd(P0.length)]);
-  S.units.push({ uid: S.uid++, t: 'KNG', s: 1, b: zero(), f: 0, pos: null, el: '', kr: 1, ins: [] });
+  S.units.push({ uid: S.uid++, t: 'KNG', s: 1, b: zero(), f: 0, pos: null, el: '', kr: 1 });
   place([S.units[0]], 0, S.map);
   S.cfg = typeof SERVER === 'undefined' ? cfgLoad() : cfgFix({ ...CFG0 });
   S.army = S.cfg.army || 'Dein Heer';
@@ -297,7 +297,7 @@ function newRun() {
       rels: [],
       rp: [],
       plan: '',
-      king: { uid: S.uid++, t: 'KNG', s: 1, b: zero(), f: 0, pos: null, el: '', kr: 1, ins: [] }
+      king: { uid: S.uid++, t: 'KNG', s: 1, b: zero(), f: 0, pos: null, el: '', kr: 1 }
     }));
   startRound();
   S.step = 'fac';
@@ -414,7 +414,7 @@ const itName = it =>
       ? RELI[it.r].n
       : it.type === 'hero'
         ? HERO[it.h].n
-        : INSI[it.i].n;
+        : '';
 /* nach deinem Pick nehmen die KI-Heere aus ihren Packs, dann wandern alle Packs einen Platz weiter */
 function advance() {
   S.picks--;
@@ -453,12 +453,7 @@ function take(it) {
     S.col[it.k] = (S.col[it.k] || 0) + (it.n || 1);
     return;
   }
-  if (it.type === 'rel') {
-    S.stash.push(it);
-    return;
-  }
-  const K = S.units.find(isK);
-  K.ins = (K.ins || []).concat(it.i);
+  if (it.type === 'rel') S.stash.push(it);
 }
 function autoDraft() {
   if (S.mp) {
