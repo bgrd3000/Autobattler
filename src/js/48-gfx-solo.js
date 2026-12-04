@@ -1,0 +1,22 @@
+/* Autobattler · Einzelmodelle ohne Beschwörung als gemalte Figur (Florens, 4.12., 21:07: „Es fehlen Grafiken für
+   Riesen etc“ – neutrale Monster, seltene und geheime Abarten, in der Schlacht).
+   Regimenter mit höchstens 2 Mann (isSingle: Hügelriese, Moorhydra, Der Uralte, Wandelnde Eiche, Hainhüter und ihre
+   Abarten) zählen als Einzelmodell (o.sg). drawLayer (41-board.js) gab sie nur an gmonModel – das malt aber nur
+   Beschwörungen (U[t].cre). Alle anderen blieben die DOM-Marke ohne Figur.
+   gsoloModel(o, ms, seen) stellt solche Einzelmodelle wie ein Regiment mit einem Mann auf die Bühne (gfxModels aus
+   48-gfx-units.js, Figur aus 48-gfx-figures/-rare/-neutral/-volk-neu): gleiches Gleiten, Schritt- und Kampfbilder,
+   Gefallene am Boden. Die Marke wird zum Abzeichen (Klasse gmon). Größe: Körper ≈ GSOLO.k × Halbmesser der Marke. */
+const GSOLO = { k: 0.8 };
+function gsoloModel(o, ms, seen) {
+  if (!gfxUnitsOn() || !U[o.t] || U[o.t].cre || U[o.t].king || !o.r) return false;
+  try {
+    /* Figurgröße sz = Zellbreite × 0,8 (große Klassen, gfxModels); der Körper misst sz/2 im Halbmesser */
+    const s = (o.r * GSOLO.k * 2) / 0.8,
+      deg = ((o.fa ?? (o.side ? Math.PI / 2 : -Math.PI / 2)) * 180) / Math.PI + 90;
+    gfxModels({ ...o, w: s, d: s, f: 1, rk: 1, n: 1, fm: 'line' }, deg, ms, seen);
+    return true;
+  } catch (e) {
+    console.warn('Einzelfigur fehlgeschlagen', o.t, e);
+    return false;
+  }
+}
