@@ -5564,8 +5564,11 @@ em.rar {
   color: #ffe9a8;
 }
 /* Verzauberung mit Einzelmodellen auf der Grafik-Engine: der Schein geht von den Figuren aus (48-gfx-glow.js),
-   der Block selbst leuchtet nicht mehr. Ohne Einzelmodelle bleibt der Rahmen (.tk.mag oben). */
-#board.gu-on .tk.mag.blk .bk {
+   der Block selbst leuchtet nicht mehr. Ohne Einzelmodelle bleibt der Rahmen (.tk.mag oben).
+   #layer liegt neben #board, nicht darin (4.12.: vorher griff die Regel nie, der Rahmen blieb). Einzelmodelle mit Figur
+   (gmon: Beschwörungen, 48-gfx-solo) tragen ebenfalls keinen Rahmen am Abzeichen. */
+#board.gu-on ~ #layer .tk.mag.blk .bk,
+#board.gu-on ~ #layer .tk.mag.gmon .tin {
   outline: none;
   box-shadow: none;
   animation: none;

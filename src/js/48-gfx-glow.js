@@ -11,7 +11,7 @@
    Gleiche Bilder wie die Figur (gleiches Bild, Drehung, Größe). Daten setzt gfxModels (48-gfx-units): m.mg, m.me, m.gc,
    m.ewc. Ohne Einzelmodelle (DOM-Modelle, Grafik aus) bleiben Rahmen, Balken und Ring. Einstellungen in GLW_K,
    GLW_W, GLW_T. Fehler schalten nur den Schein ab. */
-const GLW = { M: new Map(), W: new Map(), T: new Map(), F: new Map(), WF: new Map(), L: null, LW: null, LT: null, on: false, n: 0 };
+const GLW = { M: new Map(), W: new Map(), T: new Map(), A: new Map(), F: new Map(), WF: new Map(), AF: new Map(), L: null, LW: null, LT: null, on: false, n: 0 };
 /* Verzauberung je Art: a Grund-Deckkraft, s Größe (× Figur), add additiv mischen, v Stärke der Bewegung */
 const GLW_K = {
   f: { a: 0.85, s: 1.08, add: 1, v: 0.45 },
@@ -27,7 +27,12 @@ const GLW_W = { front: 1, back: 0.7, pulse: 0.25, ring: [[0, 1], [3, 0.42], [6, 
 /* Talisman: Deckkraft, Größe des Lichtflecks (× Figur), Puls */
 const GLW_T = { a: 0.42, s: 1.5, pulse: 0.25 };
 /* Saum der Verzauberung: Silhouette in Ringen versetzt (Halbmesser in Bildpunkten der Textur, Deckkraft je Kopie) */
-const GLW_RING = [[3, 0.16], [6, 0.11], [10, 0.07], [15, 0.045]];
+/* 4.12.: Saum breiter und kräftiger – bei Feldgröße war er kaum zu sehen (Florens: „Leuchtende Rüstungen habe ich noch
+   nicht im Spiel gesehen“) */
+const GLW_RING = [[4, 0.24], [8, 0.16], [13, 0.1], [19, 0.06]];
+/* Glanz auf der Figur selbst (über ihr, additiv): Rüstung und Leib leuchten in der Farbe des Elements.
+   a Deckkraft (× Bewegung des Elements), d Deckkraft bei Dunkelheit (abdunkeln statt leuchten) */
+const GLW_A = { a: 0.42, d: 0.35 };
 
 /* ---------- Bilder ---------- */
 /* weiße Maske → weicher Saum in Ringen, je Bild beschnitten; liefert Texturen je Bild */
@@ -69,6 +74,12 @@ const glwWhite = src => {
   g.fillRect(0, 0, c.width, c.height);
   return c;
 };
+/* Glanz: die Figur selbst als weiße Maske */
+function glwArmor(F) {
+  let G = GLW.AF.get(F.key);
+  if (!G) GLW.AF.set(F.key, (G = glwHalo(glwWhite(F.canvas), F.length, [[0, 1]])));
+  return G;
+}
 /* Saum der ganzen Figur (Verzauberung) */
 function glwFrames(F) {
   let G = GLW.F.get(F.key);
@@ -156,7 +167,7 @@ function glwLayers() {
   GLW.LW = U0.addChildAt(new PIXI.Container(), U0.getChildIndex(GFX.L.models) + 1);
 }
 function glwClear() {
-  for (const M of [GLW.M, GLW.W, GLW.T]) {
+  for (const M of [GLW.M, GLW.W, GLW.T, GLW.A]) {
     for (const s of M.values()) s.destroy();
     M.clear();
   }
@@ -205,7 +216,7 @@ function glwTick() {
   const on = gfxUnitsOn();
   glwBoard(on);
   if (!on) {
-    if (GLW.M.size || GLW.W.size || GLW.T.size) glwClear();
+    if (GLW.M.size || GLW.W.size || GLW.T.size || GLW.A.size) glwClear();
     return;
   }
   glwLayers();
@@ -247,6 +258,15 @@ function glwTick() {
       s.x = m.sp.x + Math.cos(m.r) * ox;
       s.y = m.sp.y + Math.sin(m.r) * ox;
       s.alpha = K.a * f * m.sp.alpha;
+      /* Glanz auf Rüstung und Leib, gleiche Bewegung wie der Saum */
+      const dk = m.me === 'd',
+        a = glwGet(GLW.A, k, GLW.LW, n, dk ? 'normal' : 'add');
+      a.blendMode = dk ? 'normal' : 'add';
+      a.tint = dk ? 0x1a0e24 : m.gc;
+      glwPose(a, m, glwArmor(m.F), 1);
+      a.x = m.sp.x;
+      a.y = m.sp.y;
+      a.alpha = (dk ? GLW_A.d : GLW_A.a * f) * m.sp.alpha;
     }
     /* 2. Verzauberte Waffe */
     if (m.ewc) {
@@ -285,7 +305,7 @@ function glwTick() {
     }
   }
   /* Schein von Modellen, die es nicht mehr gibt oder die ihn verloren haben */
-  for (const M of [GLW.M, GLW.W, GLW.T])
+  for (const M of [GLW.M, GLW.W, GLW.T, GLW.A])
     for (const [k, s] of M)
       if (s.n !== n) {
         s.destroy();
