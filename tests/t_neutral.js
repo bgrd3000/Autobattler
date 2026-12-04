@@ -6,7 +6,7 @@ globalThis.clearTimeout=()=>0;const LS={};globalThis.localStorage={getItem:k=>(k
 const run=f=>{cfgStore({n:4,nb:0,lives:5,facs:FK.slice(),seat:[],army:'T'});newRun();click('fac',f||'zw');};
 // Völker und Einheiten
 chk(['nb','nr','nk','nm'].every(f=>NEUF[f]&&FAC[f]&&!FK.includes(f)),'vier neutrale Heere, nicht spielbar');
-const NU=Object.keys(U).filter(t=>NEUF[U[t].fac]);
+const NU=Object.keys(U).filter(t=>NEUF[U[t].fac]&&!U[t].boss); // ohne Monsterfürsten (33-boss.js, t_boss.js)
 chk(['nb','nr','nk','nm'].every(f=>{const n=NU.filter(t=>U[t].fac===f).length;return n>=4&&n<=5;}),'je 4–5 Einheiten ('+NU.length+')');
 chk(NU.every(t=>U[t].hp>0&&U[t].tr>0&&U[t].lpm>0&&ROLE[t]&&U[t].val>0),'Werte und Rollen vollständig');
 chk(NU.every(t=>Object.keys(NEUF[U[t].fac].w).includes(t)),'jede Einheit kommt im Heer vor');

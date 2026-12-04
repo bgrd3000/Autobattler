@@ -3,7 +3,7 @@
 const click=(a,v)=>CLICK({target:{closest:()=>({dataset:{a,v}})}});
 const chk=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
 globalThis.clearTimeout=()=>0;const LS={};globalThis.localStorage={getItem:k=>(k in LS?LS[k]:null),setItem:(k,v)=>{LS[k]=String(v)},removeItem:k=>delete LS[k]};
-const NF=['nb','nr','nk','nm'],NU=Object.keys(U).filter(t=>NF.includes(U[t].fac));
+const NF=['nb','nr','nk','nm'],NU=Object.keys(U).filter(t=>NF.includes(U[t].fac)&&!U[t].boss);
 // Daten je Heer
 chk(NU.every(t=>UICO[t]&&baseOf(t)==='ux-'+t),'jede neutrale Einheit hat ein eigenes Wappenbild ('+NU.length+')');
 chk(NU.every(t=>!Object.keys(UICO).some(o=>o!==t&&UICO[o]===UICO[t])),'kein Wappenbild doppelt (auch nicht mit anderen Völkern)');
