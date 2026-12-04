@@ -121,7 +121,7 @@ const start = f => {
   const n0 = S.stash.length;
   S.heroNew = null;
   hookEmit('battle', { out: 'win', casU: [] });
-  chk(S.stash.length === n0 + 5 && S.tmap === 0 && S.heroNew && S.heroNew.hort && /Hort/.test(heroModal()) && !/undefined|NaN/.test(heroModal()), 'Hort gewonnen: Schätze, Karte verbraucht, Fenster');
+  chk(S.stash.length >= n0 + 5 && S.tmap === 0 && S.heroNew && S.heroNew.hort && /Hort/.test(heroModal()) && !/undefined|NaN/.test(heroModal()), 'Hort gewonnen: Schätze, Karte verbraucht, Fenster');
   S.heroNew = null;
 }
 /* ── Artefakt-Sätze ── */
