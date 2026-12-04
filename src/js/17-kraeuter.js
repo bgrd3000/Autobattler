@@ -96,12 +96,15 @@ function kzWahl(P, basis) {
   return { k: Pt.k, v: Math.min(Pt.max * x, Math.round(Pt.v * basis * x)) };
 }
 
-/* Texte für die Beschreibung (USEN, 17-gear.js); Heiltrank und Rollen ohne „einmal" – wie oft, sagt die Güte */
+/* Texte für die Beschreibung (USEN, 17-gear.js); Tränke und Rollen ohne „einmal"/„beim ersten" – wie oft, sagt die Güte */
 for (const k in KZS) USEN[k] = v => `${KZS[k].n}: ${KZS[k].d(v)}`;
 Object.assign(USEN, {
   heal: v => `Heiltrank: wenn das Regiment unter 40 % fällt, heilt er ${v} % der LP`,
   fire: v => `Feuerrolle: ein Feuerball auf den ersten Gegner in 30 Schritt (${v} Schaden im Umkreis von 5)`,
-  frost: v => `Frostrolle: ein Eisstoß auf den ersten Gegner in 30 Schritt (${v} Schaden, erstarren 2 s)`
+  frost: v => `Frostrolle: ein Eisstoß auf den ersten Gegner in 30 Schritt (${v} Schaden, erstarren 2 s)`,
+  rage: v => `Wuttrank: im Nahkampf +${v} Angriff für 8 s`,
+  ward: v => `Steinhaut: wird das Regiment getroffen, +${v} Rüstung für 8 s`,
+  haste: v => `Eiltrank: ${v} % schneller für 10 s`
 });
 /* Würfe je Schlacht als Zusatz zur Beschreibung */
 const kzWurfTxt = x => (x > 1 ? ` · ${x}-mal je Schlacht` : '');

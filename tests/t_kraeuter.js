@@ -89,3 +89,11 @@ chk(/Zauber und Tränke der Kräuter/.test(rulesHTML()) && /Klingengift/.test(ru
   const r0 = a.hp; zbTick(a, CTX.us, []);
   chk(Math.abs(a.hp - r0 - a.max * 0.02) < 0.1, 'Erneuerung: heilt je Zug 2 % der LP');
 }
+/* Bild je Wirkung (Florens, 4.12., „Bild je Wirkung"): css/ui/kraeuter.png über KZSPR (40-kraeuterspr.js) */
+{
+  const alle = [...Object.values(KZ.rare), ...Object.values(KZ.pair), ...Object.values(FORGE.potion).map(p => p.k)];
+  chk(alle.every(k => KZSPR.m[k] != null) && new Set(alle.map(k => KZSPR.m[k])).size === alle.length, alle.length + ' Wirkungen, jede mit eigenem Bild');
+  const s1 = relSVG('', '', trank(4, 'i', 'z'), 4), s2 = relSVG('', '', trank(4, 'd', 'i'), 4);
+  chk(/kraeuter\.png/.test(s1) && /kraeuter\.png/.test(s2) && s1 !== s2, 'Kettenblitz und Klingengift zeigen verschiedene Bilder');
+  chk(!/kraeuter\.png/.test(relSVG('', '', forgeDef('fxk4_' + KRK('f') + '2'), 4)), 'Waffen bleiben bei den Schmiede-Bildern');
+}

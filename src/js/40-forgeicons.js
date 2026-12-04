@@ -69,6 +69,15 @@ function fgFundImg(k, x, y, w) {
     sy = ((k / FGSPR.cols) | 0) * 32;
   return `<svg x="${x}" y="${y}" width="${w}" height="${w}" style="width:${w}px;height:${w}px;overflow:hidden" viewBox="${sx} ${sy} 32 32"><image href="css/ui/forge.png" width="${FGSPR.cols * 32}" height="${FGSPR.rows * 32}" style="image-rendering:pixelated"/></svg>`;
 }
+/* Kräuter: Bild je Wirkung, Zauber als Rolle oder Buch, Trank als Fläschchen (css/ui/kraeuter.png, 40-kraeuterspr.js;
+   Florens, 4.12., Multiple-Choice „Bild je Wirkung"). Leer, wenn es für die Wirkung kein Bild gibt */
+function kzBild(R, x, y, w) {
+  const k = typeof KZSPR !== 'undefined' && R && R.use ? KZSPR.m[R.use.k] : null;
+  if (k == null || k === false) return '';
+  const sx = (k % KZSPR.cols) * 32,
+    sy = ((k / KZSPR.cols) | 0) * 32;
+  return `<svg x="${x}" y="${y}" width="${w}" height="${w}" style="width:${w}px;height:${w}px;overflow:hidden" viewBox="${sx} ${sy} 32 32"><image href="css/ui/kraeuter.png" width="${KZSPR.cols * 32}" height="${KZSPR.rows * 32}" style="image-rendering:pixelated"/></svg>`;
+}
 /* Bild eines geschmiedeten Gegenstands; q = Güte für den Seltenheitsrand */
 function forgeSVG(id, q) {
   const R = RELI[id],
@@ -80,7 +89,7 @@ function forgeSVG(id, q) {
     glow = R.fx.G >= FGFX.glow || R.fx.art;
   return `<svg viewBox="0 0 40 40" class="isp fgi">${tint ? `<defs>${tint.def}</defs>` : ''}<rect x="2" y="2" width="36" height="36" rx="6" fill="#1e1a18" stroke="${q ? rarOf(q).c : c}" stroke-width="${q ? 2.2 : 1.6}"/>${
     glow ? `<circle cx="20" cy="18" r="13" fill="${c}" opacity=".28"/>` : ''
-  }${fk != null ? fgFundImg(fk, 5, 2, 30) : fgSprite(fgBase(P, R), 5, 2, 30, tint && tint.id)}${fgPips(P.els)}${R.fx.art ? '<g transform="translate(-1 1)">' + FGSTAR + '</g>' : ''}</svg>`;
+  }${(P.w === 'u' && kzBild(R, 5, 2, 30)) || (fk != null ? fgFundImg(fk, 5, 2, 30) : fgSprite(fgBase(P, R), 5, 2, 30, tint && tint.id))}${fgPips(P.els)}${R.fx.art ? '<g transform="translate(-1 1)">' + FGSTAR + '</g>' : ''}</svg>`;
 }
 
 /* Gegenstände ohne eigenes Bild – vor allem Funde im Feldzug (Völker-Schätze, Aufträge, Artefakt-Sätze, x…): Bild aus dem
