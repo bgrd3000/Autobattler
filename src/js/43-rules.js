@@ -256,14 +256,17 @@ function rulesHTML() {
         `Aufstellen im hellen Streifen vor deinem Lager: Regiment in der Heerliste antippen und auf die Karte tippen (es rastet an der nächsten passenden Stelle ein) oder hinziehen. Charaktere und Gegenstände unter der Karte auf ein Regiment ziehen (ein Gegenstand kommt auf seinen Platz).`,
         `<b>Aufklärer</b> (steht auf der Einheitenkarte – vor allem leichte Reiterei) dürfen ${SCOUT_Y} Schritt weiter vorn stehen, im Vorfeld bis zur gepunkteten Linie „Aufklärer“. So besetzen sie früh einen Hügel, Wald oder eine Furt.`,
         `<b>Formationen</b> stehen fest im Profil jeder Einheit: ${Object.keys(FM).map(k => `<b>${FM[k].n}</b> – ${FM[k].d}`).join(' ')}`,
-        `<b>Schlachtplan:</b> Steht dein General auf dem Feld, wählst du eine Strategie. Das Fenster <b>empfiehlt</b> bis zu drei, die zu deinen aufgestellten Regimentern passen, und sagt warum; unpassende sind ausgegraut mit dem, was fehlt. Die Karte zeigt den Plan: Pfeil = Angriff, Bogen = Flanke, Balken = halten, kurzer Pfeil = langsam nach, gestrichelt = schießen – dazu die Aufgabe unter jedem Regiment.`,
+        `<b>Schlachtplan:</b> Steht dein General auf dem Feld, wählst du eine Strategie. Das Fenster <b>empfiehlt</b> bis zu drei, die zu deinen aufgestellten Regimentern passen, und sagt warum; unpassende tragen einen Hinweis, was fehlt. Ein kleines Schaubild auf jeder Karte erklärt die Strategie. Die Wahl stellt deine Regimenter nicht um – die Aufstellung bleibt deine. Die Karte zeigt den Plan: Pfeil = Angriff, Bogen = Flanke, Balken = halten, kurzer Pfeil = langsam nach, gestrichelt = schießen – dazu die Aufgabe unter jedem Regiment.`,
         `<b>Woran du den Plan in der Schlacht erkennst:</b> Jedes Regiment trägt das Zeichen seiner Aufgabe am Feldzeichen (⚔ Linie, » Durchbruch, ↷ Flanke, ■ hält, … wartet ab, ◎ schießt, › rückt langsam nach, ? ohne Befehl). Die Seitenleiste nennt die Aufgabe, das Kampflog meldet neue Befehle und „die Flanke steht“. Nach der Schlacht steht im Ergebnis, wie viele Regimenter ihren Befehl ausgeführt haben.`,
         `<b>Der General führt das ganze Heer</b>, egal wie weit ein Regiment entfernt steht. Seine Stufe schaltet keine Strategien frei, sie macht ihn schneller: Befehle kommen rascher an, und er steuert alle 6,5 / 5 / 3,5 Sekunden nach. Fällt der General, gelten die letzten Befehle weiter. <b>Halten heißt nicht zusehen:</b> Wer hält oder abwartet, greift ein, sobald ein Nachbar im Nahkampf steht oder der Feind ${HOLD_T} Sekunden lang nicht gekommen ist.`,
-        `<b>Die Strategien</b> (statt Befehlen an einzelne Regimenter): ${Object.values(
-          STRAT
-        )
-          .map(f => `<b>${f.n}</b> (Vorbild: ${f.hist}) – ${f.d} <i>Voraussetzung: ${f.fit({ n: 0, melee: 0, foot: 0, cav: 0, rng: 0 }).ok ? 'keine' : f.fit({ n: 0, melee: 0, foot: 0, cav: 0, rng: 0 }).why}.</i>`)
-          .join(' ')}`
+        `<b>Die Strategien</b> (statt Befehlen an einzelne Regimenter): ${Object.values(STRAT)
+          .filter(f => !f.fac)
+          .map(f => `<b>${f.n}</b> – ${f.d} <i>Voraussetzung: ${f.fit({ n: 0, melee: 0, foot: 0, cav: 0, rng: 0 }).ok ? 'keine' : f.fit({ n: 0, melee: 0, foot: 0, cav: 0, rng: 0 }).why}.</i>`)
+          .join(' ')}`,
+        `<b>Strategien der Völker:</b> Jedes Volk hat dazu eigene (Barbaren, Dunkelelfen, Zwerge und Hochelfen je zwei), die nur sein General befehlen kann. ${Object.values(STRAT)
+          .filter(f => f.fac)
+          .map(f => `<b>${f.n}</b> (${FAC[f.fac] ? FAC[f.fac].n : f.fac}) – ${f.d} <i>Voraussetzung: ${f.fit(svRoles([])).why}.</i>`)
+          .join(' ')} Regimenter mit der Aufgabe <b>⇢ wartet auf den Einbruch</b> bleiben hinter der Front, bis ein eigenes Regiment im Nahkampf steht (spätestens nach ${SVX.welleT} s), und fallen dann über den gebundenen Feind her.`
       ])
     ) +
     (!TROSS.on

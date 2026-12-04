@@ -156,6 +156,7 @@ function chExplain(c, q) {
   return `<div class="chx"><p><b>Wirkt auf sein Regiment:</b></p><div class="chlv">${lv}</div><p><b>Güte:</b> bessere Steine beim Anwerben stärken die Wirkung um ${Math.round(CHQ.p * 100)} % je Gütepunkt (Güte = Summe der Steine − 2).</p><p><b>Befehlsradius:</b> ${rad} Schritt – ohne General führt er die Regimenter darin selbst. Disziplin +${C.rk}.</p>${
     C.gen
       ? `<p><b>Als General:</b> führt das ganze Heer nach einer Strategie (${Object.values(STRAT)
+          .filter(f => !f.fac || f.fac === C.fac)
           .map(f => f.n)
           .join(', ')}) – welche passt, hängt von den aufgestellten Regimentern ab. Befehle kommen rasch an, er steuert oft nach. Nur einer im Heer.</p>`
       : ''
