@@ -13254,6 +13254,350 @@ const mix = (a, b) => {
   return [a, b].sort((x, y) => EK.indexOf(x) - EK.indexOf(y)).join('');
 };
 
+/* Autobattler · Einheiten mit fertigen Werten (Umbau Stufe 3+4, claude/umbau-stufe-3.md)
+   Ein Volkspaket (src/inhalt/voelker/<kürzel>/<kürzel>-einheiten.js) trägt seine Einheiten mit Endwerten in UFERTIG ein:
+   eine Zeile je Einheit, das ist der ganze Wertesatz – keine Korrekturtabellen dahinter.
+
+   Übergang: Die alte Wertfolge (11-units.js: UBASE, derive, tune, SPD, TR … BALFIX; 18-rare.js; 18-roles.js;
+   19-balance.js) läuft für die noch nicht umgestellten Völker weiter und legt weiterhin alle Einheiten in ihrer
+   Reihenfolge an (die Reihenfolge in U bestimmt Listen und Zufallsziehungen). Für eine Einheit aus UFERTIG gilt dabei:
+   Beim Anlegen steht sofort ihre fertige Zeile in U, und bis uFertigEnde() ist sie schreibgeschützt – was die alte
+   Wertfolge an ihr setzen oder löschen will, bleibt ohne Wirkung. uFertigEnde() (19-fertig-ende.js, nach 19-balance.js)
+   hebt den Schutz auf; danach ist U eine gewöhnliche Tabelle.
+   Sind alle Völker umgestellt, entfällt die alte Wertfolge und mit ihr dieser Übergang. */
+const UFERTIG = {},
+  /* Formation je fertiger Einheit (line, tight, square, horde, skirm, wedge …) – steht im Paket, statt aus Zwischenwerten
+     der alten Wertfolge zu folgen */
+  UFORM = {};
+let uFertigAus = null;
+/* U für die Dauer der alten Wertfolge: nimmt für fertige Einheiten die Zeile aus UFERTIG statt der zugewiesenen */
+function uSchutz() {
+  const store = {},
+    zu = { set: () => true, deleteProperty: () => true, defineProperty: () => true },
+    roh = {};
+  const zeile = k => (roh[k] = roh[k] || JSON.parse(JSON.stringify(UFERTIG[k])));
+  uFertigAus = () => {
+    for (const k in roh) if (k in store) store[k] = roh[k];
+    return store;
+  };
+  return new Proxy(store, {
+    set(o, k, v) {
+      o[k] = k in UFERTIG ? o[k] || new Proxy(zeile(k), zu) : v;
+      return true;
+    },
+    deleteProperty(o, k) {
+      if (!(k in UFERTIG)) delete o[k];
+      return true;
+    }
+  });
+}
+
+/* Autobattler · Barbaren: Einheiten mit fertigen Werten (Umbau Stufe 3+4, claude/umbau-stufe-3.md).
+   Eine Zeile je Einheit ist ihr ganzer Wertesatz – LP (hp), Angriff (atk), Rüstung (arm), Initiative (ini), Wert (val),
+   Tempo (spd), Mann (tr), Glieder (rk), LP je Mann (lpm), Dichte (den), Disziplin (dis) und alle Fähigkeiten.
+   Ändern: die Zahl in der Zeile ändern (hp und lpm gehören zusammen: hp = tr × lpm). Keine Korrekturtabelle dahinter.
+   Rezepte, Eltern, Rollen und die Reihenfolge stehen noch in 11-units.js / 18-roles.js / 18-rare.js (Übergang, 10-fertig.js).
+   Erzeugt mit: node tools/volk-export.js paket ba */
+Object.assign(UFERTIG, {
+  /* Grundeinheiten */
+  bPL: { n: 'Plünderer', fac: 'ba', tier: 1, hp: 56, atk: 2, arm: 1, ini: 5, val: 2, spd: 5.5, cls: 'foot', tr: 110, rk: 4, sym: 'ic-LI', meta: ['loot'], swarm: 1, lpm: 0.51, den: 1, dis: 2 },
+  bAX: { n: 'Axtkrieger', fac: 'ba', tier: 1, hp: 34, atk: 7, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 45, rk: 5, sym: 'u-axe', meta: ['drill'], br: 1, lpm: 0.76, den: 2, dis: 4, wp: 'axe', bd: 'inf' },
+  bSH: { n: 'Schildträger', fac: 'ba', tier: 1, hp: 57, atk: 2, arm: 6, ini: 2, val: 3, spd: 3.5, cls: 'heavy', tr: 56, rk: 4, sym: 'ic-SI', meta: ['camp'], rhalf: 1, lpm: 1.02, den: 6, dis: 5, wp: 'shield', bd: 'hvy' },
+  bSW: { n: 'Speerwerfer', fac: 'ba', tier: 1, hp: 16, atk: 2, arm: 0, ini: 5, val: 2, spd: 4.5, cls: 'foot', tr: 52, rk: 3, sym: 'ic-BS', meta: ['hunt'], rng: 1.8, volley: 1, vis: 3, lpm: 0.31, skir: 1, den: 1, dis: 5 },
+  bRE: { n: 'Steppenreiter', fac: 'ba', tier: 1, hp: 30, atk: 5, arm: 2, ini: 6, val: 2, spd: 7, cls: 'cav', tr: 30, rk: 2, sym: 'ic-LK', meta: ['recon'], charge: 1, vis: 4, lpm: 1, den: 5, dis: 5, wp: 'spear', bd: 'cav' },
+  bHU: { n: 'Kriegshunde', fac: 'ba', tier: 1, hp: 30, atk: 6, arm: 0, ini: 7, val: 3, spd: 9, cls: 'beast', tr: 27, rk: 3, sym: 'ic-HU', meta: ['scent'], hunt: 2, vis: 3, lpm: 1.11, den: 3, dis: 1 },
+  bBA: { n: 'Höhlenbären', fac: 'ba', tier: 1, hp: 55, atk: 7, arm: 1, ini: 4, val: 4, spd: 6.5, cls: 'beast', tr: 11, rk: 3, sym: 'u-bear', meta: ['morale'], lpm: 5, fear: 1, den: 3, dis: 1 },
+  bSC: { n: 'Knochenschamane', fac: 'ba', tier: 1, hp: 20, atk: 2, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 18, rk: 3, sym: 'ic-KL', meta: ['morale'], heal: 5, lpm: 1.11, den: 2, dis: 3 },
+  bSS: { n: 'Onager', fac: 'ba', tier: 1, hp: 30, atk: 2, arm: 0, ini: 1, val: 3, spd: 2.5, cls: 'siege', tr: 6, rk: 1, sym: 'u-sling', meta: ['siege'], line: 4, thru: 1, lpm: 5, den: 1, dis: 2, vis: 4 },
+  bFT: { n: 'Brandstifter', fac: 'ba', tier: 1, hp: 30, atk: 3, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 26, rk: 3, sym: 'ic-f', meta: ['burn'], rng: 2, splash: 1, burnF: 1, lpm: 1.17, den: 2, dis: 3 },
+  bGR: { n: 'Geisterrufer', fac: 'ba', tier: 1, hp: 26, atk: 2, arm: 0, ini: 3, val: 4, spd: 4, cls: 'foot', tr: 8, rk: 2, sym: 'ic-MA', meta: ['weather'], rng: 3, stun: 1, vis: 3, lpm: 3.25, den: 2, dis: 3, wp: 'staff', bd: 'inf' },
+  bHG: { n: 'Häuptlingsgarde', fac: 'ba', tier: 1, hp: 44, atk: 5, arm: 3, ini: 3, val: 4, spd: 4.5, cls: 'heavy', tr: 17, rk: 3, sym: 'ic-PA', meta: ['morale'], ward: 1, lpm: 2.58, den: 6, dis: 5 },
+  bRB: { n: 'Reiterbogner', fac: 'ba', tier: 1, hp: 27, atk: 2, arm: 0, ini: 6, val: 3, spd: 9, cls: 'cav', tr: 21, rk: 2, sym: 'u-shoe', meta: ['recon'], rng: 2, vis: 3, lpm: 1.29, skir: 1, den: 2, dis: 6 },
+  bPB: { n: 'Pulverbrecher', fac: 'ba', tier: 1, hp: 49, atk: 6, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 26, rk: 4, sym: 'u-cannon', meta: ['siege'], splash: 1, crush: 1, lpm: 1.88, den: 2, dis: 3 },
+  /* Kombinationen · Stufe 2 */
+  bWU: { n: 'Wüteriche', fac: 'ba', tier: 2, par: ['bPL', 'bAX'], icon: 'axe', hp: 55, atk: 5, arm: 1, ini: 5, val: 5, meta: ['loot', 'drill'], spd: 5.2, cls: 'foot', tr: 47, rk: 4, lpm: 1.17, berserk: 1, den: 2, dis: 5 },
+  bSM: { n: 'Schildmauer', fac: 'ba', tier: 2, par: ['bSH', 'bAX'], icon: 'wall', hp: 53, atk: 6, arm: 3, ini: 4, val: 6, meta: ['camp', 'drill'], ward: 1, spd: 4.3, cls: 'heavy', tr: 42, rk: 4, lpm: 1.26, den: 6, dis: 7 },
+  bPH: { n: 'Plänklerhorde', fac: 'ba', tier: 2, par: ['bPL', 'bSW'], icon: 'sling', hp: 54, atk: 4, arm: 1, ini: 5, val: 4, meta: ['loot', 'hunt'], vis: 3, rng: 1.8, spd: 5.2, cls: 'foot', tr: 47, rk: 3, lpm: 1.15, skir: 1, den: 1, dis: 6 },
+  bHZ: { n: 'Hetzreiter', fac: 'ba', tier: 2, par: ['bRE', 'bHU'], icon: 'wolf', hp: 53, atk: 8, arm: 0, ini: 7, val: 5, meta: ['recon', 'scent'], vis: 4, spd: 8.6, cls: 'cav', tr: 26, rk: 2, lpm: 2.04, den: 3, dis: 5, crit: 0.2 },
+  bBE: { n: 'Bärenreiter', fac: 'ba', tier: 2, par: ['bRE', 'bBA'], icon: 'bear', hp: 50, atk: 8, arm: 1, ini: 6, val: 6, meta: ['recon', 'morale'], vis: 4, spd: 8.6, cls: 'cav', tr: 18, rk: 2, lpm: 2.78, impact: 1, den: 3, dis: 5 },
+  bFR: { n: 'Feuerreiter', fac: 'ba', tier: 2, par: ['bRE', 'bFT'], icon: 'lance', hp: 30, atk: 4, arm: 0, ini: 6, val: 5, meta: ['recon', 'burn'], vis: 4, rng: 2, burnF: 1, spd: 8.6, cls: 'cav', tr: 22, rk: 2, lpm: 1.36, impact: 1, den: 3, dis: 5 },
+  bAR: { n: 'Ahnenrufer', fac: 'ba', tier: 2, par: ['bSC', 'bGR'], icon: 'leafstaff', hp: 66, atk: 3, arm: 0, ini: 3, val: 7, meta: ['morale', 'weather'], vis: 3, rng: 3, heal: 6, spd: 3.8, cls: 'foot', tr: 12, rk: 3, lpm: 5.5, den: 2, dis: 4 },
+  bKH: { n: 'Eidgeschworene', fac: 'ba', tier: 2, par: ['bHG', 'bSH'], icon: 'laurel', hp: 62, atk: 6, arm: 3, ini: 3, val: 7, meta: ['morale', 'camp'], spd: 4.3, cls: 'heavy', tr: 27, rk: 4, lpm: 2.3, banner: 1, den: 6, dis: 6 },
+  /* Kombinationen · Stufe 3 */
+  bGH: { n: 'Große Horde', fac: 'ba', tier: 3, par: ['bWU', 'bPH'], icon: 'axe', hp: 75, atk: 6, arm: 1, ini: 5, val: 9, meta: ['loot', 'drill', 'hunt'], vis: 3, rng: 1.8, aura: 1, spd: 4.9, cls: 'foot', tr: 51, rk: 3, lpm: 1.48, berserk: 1, den: 2, dis: 6 },
+  bBK: { n: 'Bestienkönig', fac: 'ba', tier: 3, par: ['bHZ', 'bBE'], icon: 'bear', hp: 94, atk: 10, arm: 1, ini: 7, val: 11, meta: ['recon', 'scent', 'morale'], vis: 4, spawn: 'bHU', spd: 8.2, cls: 'beast', tr: 22, rk: 2, lpm: 4.25, impact: 1, den: 3, dis: 3, bd: 'beast', wp: '' },
+  bAG: { n: 'Ahnengeist', fac: 'ba', tier: 3, par: ['bAR', 'bWU'], icon: 'star', hp: 107, atk: 11, arm: 1, ini: 5, val: 12, meta: ['morale', 'weather', 'loot', 'drill'], vis: 3, rng: 4, heal: 3, ls: 1, spd: 4.9, cls: 'foot', tr: 46, rk: 3, lpm: 2.33, den: 2, dis: 6 },
+  bBS: { n: 'Brandschatzer', fac: 'ba', tier: 3, par: ['bFR', 'bHZ'], icon: 'lance', hp: 66, atk: 10, arm: 0, ini: 7, val: 10, meta: ['recon', 'burn', 'scent'], vis: 4, rng: 2, splash: 1, spd: 8.2, cls: 'cav', tr: 38, rk: 2, lpm: 1.73, impact: 1, den: 3, dis: 6 },
+  bKW: { n: 'Klanwall', fac: 'ba', tier: 3, par: ['bSM', 'bKH'], icon: 'wall', hp: 88, atk: 11, arm: 3, ini: 4, val: 13, meta: ['camp', 'drill', 'morale'], ward: 3, spd: 4.1, cls: 'heavy', tr: 31, rk: 4, lpm: 2.84, unbr: 1, den: 6, dis: 8 },
+  /* seltene Einheiten */
+  bBZ: { n: 'Blutschwur-Berserker', fac: 'ba', tier: 1, hp: 45, atk: 8, arm: 1, ini: 4, val: 4, spd: 4.5, cls: 'foot', tr: 45, rk: 5, sym: 'u-axe', meta: ['drill'], br: 1, lpm: 0.99, den: 2, dis: 4, dx: 'Krieger, die mit Blut geschworen haben, nicht lebend heimzukehren', rare: 1, rkind: 'fa', src: ['bAX', 'bPL', 'bHG'], ab: ['Grauen', 'Getroffene müssen eine Mutprobe bestehen (höchstens alle 3 s)'], wp: 'axe', bd: 'inf', dread: 1 },
+  bKC: { n: 'Hornreiter des Khans', fac: 'ba', tier: 1, hp: 25, atk: 6, arm: 0, ini: 6, val: 3, spd: 9, cls: 'cav', tr: 30, rk: 2, sym: 'ic-LK', meta: ['recon'], charge: 1, vis: 4, lpm: 0.82, den: 3, dis: 4, dx: 'Leibreiter des Khans, angeführt vom Klang der Kriegshörner', rare: 1, rkind: 'fa', src: ['bRE', 'bRB', 'bHU'], ab: ['Eile', 'greift 30 % schneller an'], wp: 'spear', bd: 'cav', haste: 0.3 },
+  bES: { n: 'Eichenschildwall', fac: 'ba', tier: 1, hp: 57, atk: 2, arm: 8, ini: 2, val: 4, spd: 3.5, cls: 'heavy', tr: 56, rk: 4, sym: 'ic-SI', meta: ['camp'], rhalf: 1, lpm: 1.02, den: 6, dis: 5, dx: 'Schildträger mit Schilden aus tausendjähriger Eiche', rare: 1, rkind: 'we', src: ['bSH', 'bSW', 'bPL'], ab: ['Eichenschilde', '+2 Rüstung'], wp: 'shield', bd: 'hvy' },
+  bTT: { n: 'Totemträger', fac: 'ba', tier: 1, hp: 26, atk: 2, arm: 0, ini: 3, val: 5, spd: 4, cls: 'foot', tr: 8, rk: 2, sym: 'ic-MA', meta: ['weather'], rng: 3, stun: 1, vis: 3, lpm: 3.25, den: 2, dis: 3, dx: 'Geisterrufer, die das Totem des Stammes in die Schlacht tragen', rare: 1, rkind: 'sl', src: ['bGR', 'bSC', 'bFT'], ab: ['Totem', 'trägt zusätzlich ein ✦ Artefakt'], wp: 'staff', bd: 'inf', xs: ['a'] },
+  bAD: { n: 'Adlerreiter', fac: 'ba', tier: 1, icon: 'griffin', hp: 33, atk: 3, arm: 0, ini: 6, val: 7, meta: ['recon', 'camp'], vis: 4, rng: 3, fly: 1, spd: 8.6, cls: 'fly', tr: 17, rk: 2, lpm: 1.94, snipe: 1, den: 2, dis: 8, dx: 'Krieger auf Riesenadlern aus den Bergen', rare: 1, rkind: 'ne', src: ['bRB', 'bSW', 'bSS'], ab: ['Neu im Heer', 'Flieger – sonst hat kein Barbarenheer welche'], wp: 'jav', bd: 'fly' },
+  bJR: { n: 'Jarlsreiter', fac: 'ba', tier: 1, hp: 33, atk: 7, arm: 2, ini: 4, val: 5, spd: 7, cls: 'cav', tr: 15, rk: 2, sym: 'ic-SK', meta: ['morale'], charge: 1, lpm: 2.2, dx: 'gepanzerte Reiterei der Jarle mit langen Lanzen', den: 5, dis: 7, rare: 1, rkind: 'ne', src: ['bRE', 'bHG', 'bBA'], ab: ['Neu im Heer', 'schwere Lanzenreiterei – sonst reiten Barbaren leicht'], wp: 'lance', bd: 'cav' },
+  /* Grundeinheiten */
+  bSP: { tier: 1, n: 'Speerträger', fac: 'ba', meta: ['camp'], hp: 44, atk: 3, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 48, rk: 4, sym: 'u-lance', pike: 2, wp: 'spear', dx: 'Krieger mit Eschenspeer und Rundschild', lpm: 0.92, den: 3, dis: 3 },
+  /* Kombinationen · Stufe 2 */
+  bSD: { tier: 2, n: 'Speerhorde', fac: 'ba', hp: 75, atk: 5, arm: 1, ini: 5, val: 5, spd: 5, cls: 'foot', tr: 90, rk: 4, icon: 'spear', pike: 3, wp: 'spear', dx: 'Plünderer und Speerträger in einem dichten Haufen', meta: ['camp', 'loot'], lpm: 0.83, par: ['bSP', 'bPL'], den: 3, dis: 4 }
+});
+/* Formation je Einheit */
+Object.assign(UFORM, { bPL: 'horde', bAX: 'line', bSH: 'line', bSW: 'skirm', bRE: 'wedge', bHU: 'line', bBA: 'line', bSC: 'line', bSS: 'line', bFT: 'line', bGR: 'line', bHG: 'tight', bRB: 'skirm', bPB: 'line', bWU: 'line', bSM: 'tight', bPH: 'skirm', bHZ: 'line', bBE: 'line', bFR: 'line', bAR: 'line', bKH: 'tight', bGH: 'line', bBK: 'line', bAG: 'line', bBS: 'line', bKW: 'tight', bBZ: 'line', bKC: 'line', bES: 'line', bTT: 'line', bAD: 'line', bJR: 'wedge', bSP: 'line', bSD: 'line' });
+
+/* Autobattler · Dunkelelfen: Einheiten mit fertigen Werten (Umbau Stufe 3+4, claude/umbau-stufe-3.md).
+   Eine Zeile je Einheit ist ihr ganzer Wertesatz – LP (hp), Angriff (atk), Rüstung (arm), Initiative (ini), Wert (val),
+   Tempo (spd), Mann (tr), Glieder (rk), LP je Mann (lpm), Dichte (den), Disziplin (dis) und alle Fähigkeiten.
+   Ändern: die Zahl in der Zeile ändern (hp und lpm gehören zusammen: hp = tr × lpm). Keine Korrekturtabelle dahinter.
+   Rezepte, Eltern, Rollen und die Reihenfolge stehen noch in 11-units.js / 18-roles.js / 18-rare.js (Übergang, 10-fertig.js).
+   Erzeugt mit: node tools/volk-export.js paket de */
+Object.assign(UFERTIG, {
+  /* Grundeinheiten */
+  ePE: { n: 'Dornwerfer', fac: 'de', tier: 1, hp: 16, atk: 1, arm: 0, ini: 6, val: 2, spd: 5.5, cls: 'foot', tr: 45, rk: 4, sym: 'ic-BS', meta: ['hunt'], rng: 1.8, hunt: 1, vis: 3, lpm: 0.36, skir: 1, dx: 'leichte Speerwerfer mit Weidenschild, plänkeln vor der Linie', den: 1, dis: 7 },
+  eMY: { n: 'Klingenschar', fac: 'de', tier: 1, hp: 26, atk: 5, arm: 1, ini: 5, val: 2, spd: 5, cls: 'foot', tr: 50, rk: 4, sym: 'ic-LI', meta: ['loot'], br: 1, lpm: 0.52, dx: 'Kernkrieger mit Kurzschwert und Rundschild', den: 2, dis: 5, wp: 'sword', bd: 'inf' },
+  eHO: { n: 'Schildspeere', fac: 'de', tier: 1, hp: 44, atk: 2, arm: 2, ini: 3, val: 3, spd: 4, cls: 'heavy', tr: 56, rk: 4, sym: 'ic-SI', meta: ['drill'], pike: 2, lpm: 0.79, dx: 'schwere Speerträger mit großem Rundschild, kämpfen in dichter Reihe', den: 5, dis: 8, wp: 'sspear', bd: 'hvy' },
+  eSK: { n: 'Schattenklingen', fac: 'de', tier: 1, hp: 23, atk: 6, arm: 0, ini: 7, val: 3, spd: 6.5, cls: 'foot', tr: 18, rk: 2, sym: 'u-hood', meta: ['scent'], hunt: 2, lpm: 1.28, den: 2, dis: 5 },
+  eTO: { n: 'Nachtbogner', fac: 'de', tier: 1, hp: 14, atk: 1, arm: 0, ini: 4, val: 2, spd: 4, cls: 'foot', tr: 45, rk: 4, sym: 'ic-BS', meta: ['hunt'], rng: 2.5, volley: 1, vis: 3, lpm: 0.31, dx: 'Bogenschützen mit Hornbögen', den: 2, dis: 5, wp: 'bow', bd: 'inf' },
+  eHI: { n: 'Schattenreiter', fac: 'de', tier: 1, hp: 19, atk: 5, arm: 0, ini: 6, val: 2, spd: 9, cls: 'cav', tr: 30, rk: 2, sym: 'ic-LK', meta: ['recon'], charge: 1, vis: 4, lpm: 0.63, dx: 'leichte, wendige Elfenreiter', den: 3, dis: 6, wp: 'spear', bd: 'cav' },
+  eHT: { n: 'Fürstenreiter', fac: 'de', tier: 1, hp: 33, atk: 8, arm: 2, ini: 3, val: 4, spd: 7, cls: 'cav', tr: 15, rk: 2, sym: 'ic-SK', meta: ['morale'], push: 1, lpm: 2.2, dx: 'adelige Reiterei, Gefolge des Fürsten', den: 5, dis: 7 },
+  eSW: { n: 'Streitwagen', fac: 'de', tier: 1, hp: 35, atk: 6, arm: 1, ini: 5, val: 4, spd: 8, cls: 'cav', tr: 7, rk: 2, sym: 'u-wheel', meta: ['morale'], splash: 1, lpm: 5, den: 3, dis: 6 },
+  eOR: { n: 'Schicksalsweberin', fac: 'de', tier: 1, hp: 11, atk: 1, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 12, rk: 3, sym: 'ic-KL', meta: ['weather'], heal: 4, lpm: 0.94, den: 2, dis: 5 },
+  eAK: { n: 'Arkanisten', fac: 'de', tier: 1, hp: 52, atk: 2, arm: 0, ini: 3, val: 4, spd: 4, cls: 'foot', tr: 7, rk: 3, sym: 'ic-MA', meta: ['camp'], rng: 3, splash: 1, vis: 3, lpm: 7.38, den: 2, dis: 5 },
+  eSP: { n: 'Skorpion', fac: 'de', tier: 1, hp: 18, atk: 2, arm: 0, ini: 1, val: 3, spd: 2.5, cls: 'siege', tr: 4, rk: 1, sym: 'u-crossbow', meta: ['siege'], line: 4, thru: 1, lpm: 4.5, den: 1, dis: 4, wp: '', bd: 'balli', vis: 4 },
+  eSF: { n: 'Sklavenschar', fac: 'de', tier: 1, hp: 62, atk: 3, arm: 0, ini: 4, val: 4, spd: 5, cls: 'foot', tr: 100, rk: 3, sym: 'ic-LI', meta: ['camp'], lpm: 0.62, den: 1, dis: 4, swarm: 1, wp: 'axe' },
+  eAG: { n: 'Thronwache', fac: 'de', tier: 1, hp: 40, atk: 5, arm: 3, ini: 4, val: 4, spd: 4.5, cls: 'heavy', tr: 12, rk: 2, sym: 'ic-PA', meta: ['camp'], shield: 1, lpm: 3.33, dx: 'Leibgarde der Fürstin in schwarzem Erz', den: 5, dis: 7 },
+  /* Kombinationen · Stufe 2 */
+  ePH: { n: 'Schattenschar', fac: 'de', tier: 2, par: ['eHO', 'ePE'], icon: 'wall', hp: 61, atk: 5, arm: 2, ini: 6, val: 5, meta: ['drill', 'hunt'], vis: 3, rng: 1.8, pike: 2, spd: 5.2, cls: 'heavy', tr: 62, rk: 3, lpm: 0.98, dx: 'Kernkrieger der Schatten mit Speer und Wurfdornen', den: 5, dis: 9 },
+  eSC: { n: 'Sichelwagen', fac: 'de', tier: 2, par: ['eSW', 'eHT'], icon: 'wheel', hp: 49, atk: 8, arm: 2, ini: 5, val: 8, meta: ['morale'], spd: 7.6, cls: 'cav', tr: 11, rk: 2, lpm: 4.45, impact: 1, den: 5, dis: 8 },
+  eKS: { n: 'Kentaurenschützen', fac: 'de', tier: 2, par: ['eHI', 'eTO'], icon: 'shoe', hp: 10, atk: 4, arm: 0, ini: 6, val: 4, meta: ['recon', 'hunt'], vis: 4, rng: 2.5, spd: 8.6, cls: 'cav', tr: 34, rk: 2, lpm: 0.29, skir: 1, snipe: 1, den: 2, dis: 9 },
+  eKT: { n: 'Klingentänzer', fac: 'de', tier: 2, par: ['eSK', 'eMY'], icon: 'fist', hp: 40, atk: 7, arm: 1, ini: 7, val: 5, meta: ['scent', 'loot'], spd: 6.2, cls: 'foot', tr: 32, rk: 4, lpm: 1.25, den: 2, dis: 6, crit: 0.2 },
+  ePG: { n: 'Pegasusreiter', fac: 'de', tier: 2, par: ['eHI', 'eAK'], icon: 'griffin', hp: 33, atk: 3, arm: 0, ini: 6, val: 6, meta: ['recon', 'camp'], vis: 4, rng: 3, fly: 1, spd: 8.6, cls: 'fly', tr: 17, rk: 2, lpm: 1.94, snipe: 1, den: 2, dis: 8, wp: 'jav', bd: 'fly' },
+  eHK: { n: 'Mondpriesterin', fac: 'de', tier: 2, par: ['eOR', 'eAK'], icon: 'star', hp: 65, atk: 3, arm: 0, ini: 3, val: 7, meta: ['weather', 'camp'], vis: 3, rng: 3, heal: 5, spd: 3.8, cls: 'foot', tr: 12, rk: 3, lpm: 5.42, dx: 'Hohepriesterin der Dunkelmondin', den: 2, dis: 6 },
+  eSS: { n: 'Sturmskorpion', fac: 'de', tier: 2, par: ['eSP', 'eAK'], icon: 'crossbow', hp: 67, atk: 3, arm: 0, ini: 3, val: 7, meta: ['siege', 'camp'], vis: 4, rng: 3, line: 4, spd: 3.8, cls: 'foot', tr: 5, rk: 3, lpm: 13.4, snipe: 1, den: 2, dis: 6 },
+  eAR: { n: 'Nachtjägerinnen', fac: 'de', tier: 2, par: ['eHT', 'eHO'], icon: 'laurel', hp: 53, atk: 8, arm: 2, ini: 3, val: 7, meta: ['morale', 'drill'], pike: 2, spd: 6.7, cls: 'cav', tr: 28, rk: 2, lpm: 1.89, dx: 'leichte Reiterinnen, die bei Nacht jagen', den: 6, dis: 9 },
+  /* Kombinationen · Stufe 3 */
+  eUP: { n: 'Mondreiterinnen', fac: 'de', tier: 3, par: ['ePH', 'eAR'], icon: 'wall', hp: 68, atk: 8, arm: 2, ini: 6, val: 12, meta: ['drill', 'hunt', 'morale'], vis: 3, rng: 1.8, pike: 2, ward: 2, spd: 6.4, cls: 'cav', tr: 47, rk: 2, lpm: 1.44, dx: 'Reiterinnen der Mondnacht mit Lanze und Wurfspeer', den: 6, dis: 10 },
+  eGG: { n: 'Gorgonengarde', fac: 'de', tier: 3, par: ['ePH', 'eHK'], icon: 'hood', hp: 87, atk: 9, arm: 2, ini: 6, val: 12, meta: ['drill', 'hunt', 'weather', 'camp'], vis: 3, rng: 3, heal: 3, pike: 2, spd: 4.9, cls: 'heavy', tr: 42, rk: 3, lpm: 2.08, den: 5, dis: 10 },
+  eTR: { n: 'Schattenrufer', fac: 'de', tier: 3, par: ['eHK', 'eSS'], icon: 'world', hp: 120, atk: 8, arm: 0, ini: 3, val: 14, meta: ['weather', 'camp', 'siege'], vis: 3, rng: 5, line: 4, heal: 5, spd: 3.6, cls: 'foot', tr: 10, rk: 3, lpm: 12, fear: 1, den: 2, dis: 7 },
+  eSV: { n: 'Schattenkonvent', fac: 'de', tier: 3, par: ['eKT', 'eHK'], icon: 'hood', hp: 43, atk: 6, arm: 1, ini: 7, val: 12, meta: ['scent', 'loot', 'weather', 'camp'], vis: 3, rng: 3, heal: 3, ls: 1, spd: 5.9, cls: 'foot', tr: 20, rk: 3, lpm: 2.15, den: 2, dis: 7 },
+  eSG: { n: 'Sturmwagen', fac: 'de', tier: 3, par: ['eSC', 'eKS'], icon: 'wheel', hp: 39, atk: 7, arm: 2, ini: 6, val: 12, meta: ['morale', 'recon', 'hunt'], vis: 4, rng: 2.5, br: 1, spd: 8.2, cls: 'cav', tr: 22, rk: 2, lpm: 1.75, impact: 1, den: 5, dis: 9 },
+  eHA: { n: 'Harpyienschwarm', fac: 'de', tier: 3, par: ['ePG', 'eKT'], icon: 'griffin', hp: 51, atk: 4, arm: 1, ini: 7, val: 11, meta: ['recon', 'camp', 'scent', 'loot'], vis: 4, rng: 3, fly: 1, hunt: 2, spd: 8.2, cls: 'fly', tr: 22, rk: 2, lpm: 2.32, snipe: 1, den: 2, dis: 9 },
+  /* Grundeinheiten */
+  SAL: { n: 'Salamander', el: 'f', cls: 'beast', ic: 'beast', hp: 21, atk: 5, arm: 0, ini: 7, d: 'Glutbiss: Das Ziel brennt 4 Sekunden (alle 2 s 1 + Rang Schaden).', fac: 'de', tier: 1, cre: 1, val: 2.5, vis: 4, burnF: 1, meta: ['burn'], burn: 1, spd: 7, tr: 1, rk: 1, den: 3, dis: 8 },
+  /* Kombinationen · Stufe 2 */
+  FEL: { n: 'Feuerelementar', el: 'f', cls: 'beast', ic: 'orb', hp: 33, atk: 6, arm: 0, ini: 4, blaze: 1, d: 'Lodern: Alle 2 Sekunden nehmen Gegner in Berührung 1 + Rang Schaden.', fac: 'de', tier: 2, cre: 1, val: 4, burnF: 1, meta: ['burn'], spd: 4, tr: 1, rk: 1, den: 3, dis: 8 },
+  /* Kombinationen · Stufe 3 */
+  PHX: { n: 'Phönix', el: 'f', cls: 'fly', ic: 'wing', hp: 34, atk: 10, arm: 0, ini: 6, rebirth: 1, d: 'Wiedergeburt: Beim ersten Tod steht er mit einem Drittel seiner LP wieder auf.', fac: 'de', tier: 3, cre: 1, val: 6.5, vis: 4, fly: 1, burnF: 1, meta: ['morale'], spd: 7, tr: 1, rk: 1, den: 2, dis: 8 },
+  /* Grundeinheiten */
+  KOB: { n: 'Nix', el: 'i', cls: 'foot', ic: 'wisp', hp: 23, atk: 5, arm: 1, ini: 5, d: 'Sog: Zieht das Ziel unter Wasser, es steht 1,6 Sekunden still (höchstens jeden 2. Treffer).', fac: 'de', tier: 1, cre: 1, val: 2.5, meta: ['scent'], freezeR: 1, freeze: 1, spd: 6, tr: 1, rk: 1, den: 2, dis: 8 },
+  /* Kombinationen · Stufe 2 */
+  EGO: { n: 'Flutgolem', el: 'i', cls: 'giant', ic: 'golem', hp: 41, atk: 5, arm: 2, ini: 2, dcap: 4, d: 'Wasserleib: Nimmt pro Treffer höchstens 4 Schaden.', fac: 'de', tier: 2, cre: 1, val: 4, meta: ['drill'], spd: 3, tr: 1, rk: 1, den: 5, dis: 8 },
+  /* Kombinationen · Stufe 3 */
+  WYR: { n: 'Seeschlange', el: 'i', cls: 'beast', ic: 'serpent', hp: 44, atk: 11, arm: 1, ini: 4, d: 'Flutwelle: Trifft alle Gegner in einem Kegel von 14 Schritt vor sich zugleich.', fac: 'de', tier: 3, cre: 1, val: 6.5, meta: ['siege'], freezeR: 1, spd: 5, tr: 1, rk: 1, den: 3, dis: 8 },
+  /* Grundeinheiten */
+  IRL: { n: 'Windgeist', el: 'b', cls: 'foot', ic: 'wisp', hp: 15, atk: 5, arm: 0, ini: 8, blink: 1, d: 'Attentäter: Teleportiert sich alle 7 Sekunden neben das feindliche Lager (sonst neben den schwächsten sichtbaren Gegner) und schlägt sofort zu.', fac: 'de', tier: 1, cre: 1, val: 2.5, vis: 4, meta: ['recon'], spd: 6, tr: 1, rk: 1, den: 2, dis: 8 },
+  /* Kombinationen · Stufe 2 */
+  SGE: { n: 'Sturmgeist', el: 'b', cls: 'fly', ic: 'orb', hp: 11, atk: 2, arm: 0, ini: 6, rng: 3, chain: 1, d: 'Wirbelböe: Jeder Treffer springt auf bis zu 2 weitere Gegner im Umkreis von 15 (je 60 %).', fac: 'de', tier: 2, cre: 1, val: 4, vis: 3, meta: ['weather'], spd: 5, tr: 1, rk: 1, den: 2, dis: 8 },
+  /* Kombinationen · Stufe 3 */
+  DVO: { n: 'Sturmvogel', el: 'b', cls: 'fly', ic: 'wing', hp: 36, atk: 10, arm: 0, ini: 7, thunder: 1, d: 'Sturzflug: Fliegt er über Gegner hinweg, nehmen alle in Berührung 1 + Rang Schaden (alle 2 s).', fac: 'de', tier: 3, cre: 1, val: 6.5, vis: 4, fly: 1, meta: ['recon'], spd: 8, tr: 1, rk: 1, den: 2, dis: 8 },
+  /* Grundeinheiten */
+  FLS: { n: 'Felsling', el: 'r', cls: 'heavy', ic: 'golem', hp: 23, atk: 4, arm: 2, ini: 3, dig: 1, d: 'Verschanzen: +2 Rüstung, sobald er 1 Sekunde stillsteht.', fac: 'de', tier: 1, cre: 1, val: 2.5, meta: ['fort1'], fortB: 1, spd: 3.5, tr: 1, rk: 1, den: 5, dis: 8 },
+  /* Kombinationen · Stufe 2 */
+  WHU: { n: 'Waldhüter', el: 'r', cls: 'giant', ic: 'tree', hp: 33, atk: 5, arm: 1, ini: 2, root: 1, rg: 2, d: 'Wurzeln: Getroffene Gegner können 2 Sekunden nicht laufen. Regeneriert 2 je Rang alle 2 s.', fac: 'de', tier: 2, cre: 1, val: 4, meta: ['grove'], growF: 1, spd: 3, tr: 1, rk: 1, den: 5, dis: 8 },
+  /* Kombinationen · Stufe 3 */
+  BGI: { n: 'Berggigant', el: 'r', cls: 'giant', ic: 'golem', hp: 55, atk: 10, arm: 3, ini: 1, push: 2, quake: 1, imm: 1, d: 'Erdstoß: Schleudert das Ziel 12 Schritt zurück, Beben trifft alle Gegner in Berührung. Immun gegen Betäuben, Erstarren, Wurzeln, Brand und Wucht.', fac: 'de', tier: 3, cre: 1, val: 6.5, meta: ['siege'], hillR: 1, crush: 1, spd: 2.5, tr: 1, rk: 1, den: 6, dis: 8 },
+  /* Kombinationen · Stufe 2 */
+  NGE: { n: 'Nebelgeist', el: 'fi', ic: 'wisp', hp: 16, atk: 5, arm: 0, ini: 6, mist: 1, pierceM: 1, d: 'Nebelleib: Fernkampf kann ihm nichts anhaben. Verbrühen: Seine Angriffe ignorieren Rüstung.', fac: 'de', tier: 2, cre: 1, val: 5, vis: 3, fly: 1, meta: ['scent'], spd: 6, cls: 'fly', tr: 1, rk: 1, den: 2, dis: 8 },
+  KUG: { n: 'Feuerwirbel', el: 'fb', ic: 'orb', hp: 19, atk: 19, arm: 0, ini: 8, d: 'Glutwirbel: Erreicht er einen Gegner, explodiert er und trifft alle Gegner im Umkreis von 7 mit 9 + 3 × Rang Schaden (ignoriert Rüstung).', fac: 'de', tier: 2, cre: 1, val: 5, meta: ['siege'], spd: 8, cls: 'fly', tr: 1, rk: 1, den: 2, dis: 8 },
+  LGO: { n: 'Lavagolem', el: 'fr', ic: 'golem', hp: 34, atk: 6, arm: 2, ini: 2, th: 2, melt: 1, d: 'Glutpanzer: Nahkämpfer, die ihn treffen, nehmen 2 Schaden. Schmelzen: Seine Treffer senken die Rüstung dauerhaft um 1.', fac: 'de', tier: 2, cre: 1, val: 5, meta: ['camp'], lavaT: 1, spd: 3, cls: 'giant', tr: 1, rk: 1, den: 5, dis: 8 },
+  HWO: { n: 'Sturmwolke', el: 'ib', ic: 'cloud', hp: 41, atk: 2, arm: 0, ini: 5, hail: 1, nomelee: 1, d: 'Hagelschauer: Greift nie direkt an, trifft aber regelmäßig einen zufälligen Gegner im Umkreis von 40 (2 + Rang Schaden, ignoriert Rüstung).', fac: 'de', tier: 2, cre: 1, val: 5, vis: 4, fly: 1, meta: ['weather'], spd: 4, cls: 'fly', tr: 1, rk: 1, den: 2, dis: 8 },
+  MAM: { n: 'Schlammkoloss', el: 'ir', ic: 'beast', hp: 36, atk: 8, arm: 2, ini: 3, d: 'Trampeln: Halber Schaden an Gegnern dicht beim Ziel. Morast: Gegner in Berührung können nicht laufen.', fac: 'de', tier: 2, cre: 1, val: 5, meta: ['morale'], freezeR: 1, crush: 1, spd: 4.5, cls: 'giant', tr: 1, rk: 1, den: 5, dis: 8 },
+  MGO: { n: 'Windhose', el: 'br', ic: 'golem', hp: 58, atk: 5, arm: 3, ini: 2, d: 'Sog: Zieht alle 2 Sekunden den nächsten Gegner im Umkreis von 30 bis zu 6 Schritt heran. Spott: Gegner in seiner Nähe müssen ihn angreifen.', fac: 'de', tier: 2, cre: 1, val: 5, meta: ['drill'], spd: 3, cls: 'giant', tr: 1, rk: 1, den: 6, dis: 8 },
+  /* Grundeinheiten */
+  SCH: { n: 'Schatten', el: 'd', cls: 'foot', ic: 'wisp', hp: 13, atk: 4, arm: 0, ini: 7, hunt: 2, shade: 1, d: 'Schattenleib: Gegner sehen ihn erst auf 15 Schritt.', fac: 'de', tier: 1, cre: 1, val: 2.5, meta: ['recon'], spd: 7, tr: 1, rk: 1, den: 2, dis: 8 },
+  /* Kombinationen · Stufe 2 */
+  NMA: { n: 'Nachtmahr', el: 'd', cls: 'beast', ic: 'beast', hp: 23, atk: 5, arm: 0, ini: 6, fear: 1, shade: 1, d: 'Albtraum: Gegner sehen ihn erst auf 15 Schritt und müssen im Nahkampf Mutproben bestehen.', fac: 'de', tier: 2, cre: 1, val: 4, meta: ['scent'], spd: 7, tr: 1, rk: 1, den: 3, dis: 8 },
+  /* Kombinationen · Stufe 3 */
+  SDR: { n: 'Schattendrache', el: 'd', cls: 'fly', ic: 'wing', hp: 33, atk: 9, arm: 1, ini: 5, fear: 1, shade: 1, ls: 1, d: 'Nachtschwinge: Gegner sehen ihn erst auf 15 Schritt. Furcht und Lebensraub.', fac: 'de', tier: 3, cre: 1, val: 6.5, fly: 1, meta: ['morale'], spd: 6, tr: 1, rk: 1, den: 2, dis: 8 },
+  /* Kombinationen · Stufe 2 */
+  HHU: { n: 'Höllenhund', el: 'fd', ic: 'beast', hp: 23, atk: 5, arm: 0, ini: 7, fear: 1, d: 'Glutbiss: Ziele brennen. Furcht: Gegner im Nahkampf müssen Mutproben bestehen.', fac: 'de', tier: 2, cre: 1, val: 5, burnF: 1, meta: ['scent'], burn: 1, spd: 8, cls: 'beast', tr: 1, rk: 1, den: 3, dis: 8 },
+  MGE: { n: 'Moorgeist', el: 'id', ic: 'wisp', hp: 20, atk: 6, arm: 0, ini: 5, shade: 1, d: 'Sumpfgriff: Treffer lassen das Ziel stillstehen. Gegner sehen ihn erst auf 15 Schritt.', fac: 'de', tier: 2, cre: 1, val: 5, meta: ['grove'], freezeR: 1, freeze: 1, spd: 4, cls: 'foot', tr: 1, rk: 1, den: 2, dis: 8 },
+  BSH: { n: 'Klagegeist', el: 'bd', ic: 'cloud', hp: 15, atk: 3, arm: 0, ini: 6, rng: 3, stun: 1, fear: 1, d: 'Klageschrei: Schießt 30 weit und betäubt das Ziel. Furcht im Nahkampf.', fac: 'de', tier: 2, cre: 1, val: 5, fly: 1, meta: ['weather'], spd: 5, cls: 'fly', tr: 1, rk: 1, den: 2, dis: 8 },
+  GRU: { n: 'Gruftkoloss', el: 'rd', ic: 'golem', hp: 38, atk: 5, arm: 3, ini: 1, th: 1, fear: 1, d: 'Grabsteinleib: Dornen 1 und Furcht.', fac: 'de', tier: 2, cre: 1, val: 5, meta: ['fort1'], spd: 2.5, cls: 'giant', tr: 1, rk: 1, den: 6, dis: 8 },
+  /* seltene Einheiten */
+  eNM: { n: 'Nachtklingen', fac: 'de', tier: 1, hp: 33, atk: 6, arm: 1, ini: 5, val: 3, spd: 5, cls: 'foot', tr: 50, rk: 4, sym: 'ic-LI', meta: ['loot'], br: 1, lpm: 0.66, dx: 'Elitekämpfer der Mondgöttin, kämpfen nur bei Nacht und in Stille', den: 2, dis: 5, rare: 1, rkind: 'fa', src: ['eMY', 'eSK', 'eHO', 'eAG'], ab: ['Doppelschlag', '30 % Chance, sofort noch einmal zuzuschlagen'], wp: 'sword', bd: 'inf', echo: 0.3 },
+  eHR: { n: 'Hexenreiterinnen', fac: 'de', tier: 1, hp: 25, atk: 6, arm: 0, ini: 6, val: 3, spd: 9, cls: 'cav', tr: 30, rk: 2, sym: 'ic-LK', meta: ['recon'], charge: 1, vis: 4, lpm: 0.82, dx: 'Reiterinnen auf Schattenrossen, die durch die Dunkelheit springen', den: 3, dis: 6, rare: 1, rkind: 'fa', src: ['eHI', 'eHT', 'eSW'], ab: ['Schattensprung', 'taucht alle 7 s neben dem schwächsten Gegner auf'], wp: 'spear', bd: 'cav', blink: 1 },
+  eAT: { n: 'Rabenschützinnen', fac: 'de', tier: 1, hp: 14, atk: 3, arm: 0, ini: 4, val: 3, spd: 4, cls: 'foot', tr: 45, rk: 4, sym: 'ic-BS', meta: ['hunt'], rng: 2.5, volley: 1, vis: 3, lpm: 0.31, dx: 'Bogenschützinnen, die bei Neumond nie fehlen', den: 2, dis: 5, rare: 1, rkind: 'we', src: ['eTO', 'ePE', 'eSF'], ab: ['Mondbögen', '+2 Angriff'], wp: 'bow', bd: 'inf' },
+  eSA: { n: 'Schwarze Garde', fac: 'de', tier: 1, hp: 44, atk: 2, arm: 2, ini: 3, val: 4, spd: 4, cls: 'heavy', tr: 56, rk: 4, sym: 'ic-SI', meta: ['drill'], pike: 2, lpm: 0.79, dx: 'Schildspeere, die das Erbe ihrer Väter mit sich führen', den: 5, dis: 8, rare: 1, rkind: 'sl', src: ['eHO', 'eAG', 'eMY'], ab: ['Erbstück', 'trägt zusätzlich ein ✦ Artefakt'], wp: 'sspear', bd: 'hvy', xs: ['a'] },
+  eKE: { n: 'Feuerkatapult', fac: 'de', tier: 1, hp: 13, atk: 3, arm: 0, ini: 1, val: 4, spd: 2, cls: 'siege', tr: 4, rk: 1, sym: 'u-tower', meta: ['fort1'], rng: 5, splash: 1, lpm: 3.25, dx: 'Wurfmaschine, die Krüge mit flüssigem Feuer schleudert', den: 1, dis: 3, rare: 1, rkind: 'ne', src: ['eHI', 'ePE', 'eTO'], ab: ['Neu im Heer', 'Katapult – sonst haben Dunkelelfen keines'], wp: '', bd: 'cata', vis: 5 },
+  eBS: { n: 'Bronzestiere', fac: 'de', tier: 1, hp: 46, atk: 5, arm: 1, ini: 5, val: 5, spd: 7, cls: 'beast', tr: 11, rk: 3, sym: 'u-bear', meta: ['scent'], lpm: 4.18, fear: 1, den: 3, dis: 3, wp: '', bd: 'beast', dx: 'feuerschnaubende Stiere aus der Schmiede des Gottes', rare: 1, rkind: 'ne', src: ['eAK', 'eOR'], ab: ['Neu im Heer', 'Tiere – sonst ziehen Dunkelelfen ohne Bestien'] },
+  /* Grundeinheiten */
+  eMI: { tier: 1, n: 'Minotauren', fac: 'de', meta: ['morale'], hp: 54, atk: 7, arm: 1, ini: 4, val: 4, spd: 6, cls: 'beast', tr: 8, rk: 2, sym: 'u-bear', fear: 1, wp: 'axe', bd: 'giant', dx: 'stierköpfige Hünen mit Doppeläxten aus den Labyrinthen unter der Stadt', lpm: 6.75, den: 3, dis: 3 },
+  /* Kombinationen · Stufe 2 */
+  eSL: { tier: 2, n: 'Schattenlanzen', fac: 'de', hp: 70, atk: 6, arm: 2, ini: 4, val: 6, spd: 4.3, cls: 'heavy', tr: 50, rk: 4, icon: 'spear', pike: 3, wp: 'sspear', dx: 'Schildspeere und Klingenschar in einer Reihe aus Schatten und Stahl', meta: ['drill', 'loot'], lpm: 1.4, par: ['eHO', 'eMY'], den: 5, dis: 9 }
+});
+/* Formation je Einheit */
+Object.assign(UFORM, { ePE: 'skirm', eMY: 'line', eHO: 'line', eSK: 'line', eTO: 'line', eHI: 'line', eHT: 'wedge', eSW: 'line', eOR: 'line', eAK: 'line', eSP: 'line', eSF: 'horde', eAG: 'line', ePH: 'line', eSC: 'line', eKS: 'skirm', eKT: 'line', ePG: 'line', eHK: 'line', eSS: 'line', eAR: 'line', eUP: 'line', eGG: 'line', eTR: 'line', eSV: 'line', eSG: 'line', eHA: 'line', eNM: 'line', eHR: 'line', eAT: 'line', eSA: 'line', eKE: 'line', eBS: 'line', eMI: 'line', eSL: 'line' });
+
+/* Autobattler · Zwerge: Einheiten mit fertigen Werten (Umbau Stufe 3+4, claude/umbau-stufe-3.md).
+   Eine Zeile je Einheit ist ihr ganzer Wertesatz – LP (hp), Angriff (atk), Rüstung (arm), Initiative (ini), Wert (val),
+   Tempo (spd), Mann (tr), Glieder (rk), LP je Mann (lpm), Dichte (den), Disziplin (dis) und alle Fähigkeiten.
+   Ändern: die Zahl in der Zeile ändern (hp und lpm gehören zusammen: hp = tr × lpm). Keine Korrekturtabelle dahinter.
+   Rezepte, Eltern, Rollen und die Reihenfolge stehen noch in 11-units.js / 18-roles.js / 18-rare.js (Übergang, 10-fertig.js).
+   Erzeugt mit: node tools/volk-export.js paket zw */
+Object.assign(UFERTIG, {
+  /* Grundeinheiten */
+  zDA: { n: 'Axtbrüder', fac: 'zw', tier: 1, hp: 46, atk: 5, arm: 0, ini: 4, val: 2, spd: 4.5, cls: 'foot', tr: 80, rk: 5, sym: 'ic-LI', meta: ['drill'], swarm: 1, lpm: 0.57, dx: 'Fußkämpfer mit breitem Krummsäbel', den: 1, dis: 5 },
+  zHB: { n: 'Hellebardiere', fac: 'zw', tier: 1, hp: 43, atk: 5, arm: 1, ini: 3, val: 3, spd: 3.5, cls: 'heavy', tr: 45, rk: 5, sym: 'u-lance', meta: ['camp'], pike: 3, lpm: 0.96, den: 5, dis: 7, wp: 'pike', bd: 'hvy' },
+  zRA: { n: 'Repetierarmbrust', fac: 'zw', tier: 1, hp: 15, atk: 1, arm: 0, ini: 4, val: 2, spd: 4, cls: 'foot', tr: 45, rk: 4, sym: 'u-crossbow', meta: ['hunt'], rng: 2.2, volley: 1, vis: 3, lpm: 0.33, den: 2, dis: 5 },
+  zFL: { n: 'Sprengmeister', fac: 'zw', tier: 1, hp: 24, atk: 5, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 24, rk: 3, sym: 'u-cannon', meta: ['burn'], rng: 1.2, pierce: 1, vis: 3, lpm: 1, den: 2, dis: 5 },
+  zRW: { n: 'Raketenwerfer', fac: 'zw', tier: 1, hp: 22, atk: 3, arm: 0, ini: 2, val: 3, spd: 3, cls: 'siege', tr: 6, rk: 1, sym: 'u-star', meta: ['siege'], rng: 4, splash: 1, vis: 4, lpm: 3.67, den: 1, dis: 4, wp: '', bd: 'cata' },
+  zKA: { n: 'Bronzekanone', fac: 'zw', tier: 1, hp: 9, atk: 4, arm: 0, ini: 1, val: 4, spd: 2.5, cls: 'siege', tr: 4, rk: 1, sym: 'u-cannon', meta: ['siege'], line: 5, thru: 1, crush: 1, lpm: 2.25, den: 1, dis: 4, vis: 5 },
+  zPR: { n: 'Panzerreiter', fac: 'zw', tier: 1, hp: 46, atk: 8, arm: 2, ini: 3, val: 4, spd: 6.5, cls: 'cav', tr: 17, rk: 2, sym: 'ic-SK', meta: ['morale'], push: 1, lpm: 2.71, den: 5, dis: 7 },
+  zLR: { n: 'Leichte Reiter', fac: 'zw', tier: 1, hp: 22, atk: 5, arm: 0, ini: 6, val: 2, spd: 9, cls: 'cav', tr: 30, rk: 2, sym: 'ic-LK', meta: ['recon'], charge: 1, vis: 4, lpm: 0.73, den: 3, dis: 6 },
+  zMO: { n: 'Runenpriester', fac: 'zw', tier: 1, hp: 22, atk: 2, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 18, rk: 3, sym: 'u-fist', meta: ['morale'], heal: 3, lpm: 1.22, den: 2, dis: 5 },
+  zTK: { n: 'Steinkrieger', fac: 'zw', tier: 1, hp: 38, atk: 2, arm: 3, ini: 1, val: 3, spd: 3, cls: 'heavy', tr: 36, rk: 4, sym: 'ic-cgolem', meta: ['drill'], rhalf: 1, lpm: 1.06, dx: 'belebte Krieger aus gemeißeltem Stein, unermüdlich', den: 6, dis: 8, wp: 'spear', bd: 'hvy' },
+  zGD: { n: 'Bergkönigsgarde', fac: 'zw', tier: 1, hp: 40, atk: 6, arm: 3, ini: 3, val: 4, spd: 4, cls: 'heavy', tr: 11, rk: 3, sym: 'ic-PA', meta: ['camp'], shield: 1, lpm: 3.64, dx: 'Leibwache des Bergkönigs in Plattenpanzer', den: 5, dis: 7, wp: 'pike', bd: 'hvy' },
+  zGB: { n: 'Geisterbeschwörer', fac: 'zw', tier: 1, hp: 18, atk: 2, arm: 0, ini: 3, val: 4, spd: 4, cls: 'foot', tr: 6, rk: 2, sym: 'u-hood', meta: ['weather'], rng: 3, stun: 1, vis: 3, lpm: 3, den: 2, dis: 5 },
+  zTI: { n: 'Tigerbändiger', fac: 'zw', tier: 1, hp: 46, atk: 5, arm: 1, ini: 5, val: 4, spd: 7, cls: 'beast', tr: 11, rk: 3, sym: 'u-bear', meta: ['scent'], lpm: 4.18, fear: 1, den: 3, dis: 3, wp: '', bd: 'beast' },
+  /* Kombinationen · Stufe 2 */
+  zPS: { n: 'Pavesenschützen', fac: 'zw', tier: 2, par: ['zHB', 'zRA'], icon: 'crossbow', hp: 35, atk: 4, arm: 1, ini: 4, val: 5, meta: ['camp', 'hunt'], vis: 3, rng: 2.2, spd: 3.8, cls: 'heavy', tr: 41, rk: 3, lpm: 0.85, den: 5, dis: 8, crit: 0.2 },
+  zDW: { n: 'Dampfwagen', fac: 'zw', tier: 2, par: ['zKA', 'zFL'], icon: 'cannon', hp: 18, atk: 4, arm: 0, ini: 3, val: 7, meta: ['siege', 'burn'], vis: 4, rng: 1.2, line: 5, burnF: 1, crush: 1, spd: 3.8, cls: 'foot', tr: 13, rk: 3, lpm: 1.38, fear: 1, den: 2, dis: 6 },
+  zFB: { n: 'Orgelgeschütz', fac: 'zw', tier: 2, par: ['zRW', 'zKA'], icon: 'cannon', hp: 22, atk: 6, arm: 0, ini: 2, val: 7, meta: ['siege'], vis: 4, rng: 4, line: 5, spd: 2.9, cls: 'siege', tr: 5, rk: 1, lpm: 4.4, fear: 1, den: 1, dis: 5 },
+  zDR: { n: 'Donnerreiter', fac: 'zw', tier: 2, par: ['zLR', 'zFL'], icon: 'lance', hp: 32, atk: 6, arm: 0, ini: 6, val: 5, meta: ['recon', 'burn'], vis: 4, rng: 1.2, spd: 8.6, cls: 'cav', tr: 24, rk: 2, lpm: 1.33, impact: 1, den: 3, dis: 7 },
+  zTM: { n: 'Hammermönche', fac: 'zw', tier: 2, par: ['zMO', 'zDA'], icon: 'fist', hp: 50, atk: 6, arm: 1, ini: 4, val: 5, meta: ['morale', 'drill'], heal: 3, spd: 4.3, cls: 'foot', tr: 32, rk: 4, lpm: 1.56, den: 2, dis: 7 },
+  zES: { n: 'Eisenschildwall', fac: 'zw', tier: 2, par: ['zTK', 'zHB'], icon: 'wall', hp: 64, atk: 5, arm: 3, ini: 3, val: 6, meta: ['drill', 'camp'], pike: 3, spd: 3.3, cls: 'heavy', tr: 36, rk: 4, lpm: 1.78, den: 6, dis: 9 },
+  zER: { n: 'Eisenreiter', fac: 'zw', tier: 2, par: ['zPR', 'zLR'], icon: 'lance', hp: 40, atk: 9, arm: 2, ini: 6, val: 6, meta: ['morale', 'recon'], vis: 4, spd: 8.6, cls: 'cav', tr: 20, rk: 2, lpm: 2, impact: 1, den: 5, dis: 8 },
+  zDG: { n: 'Königliche Leibwache', fac: 'zw', tier: 2, par: ['zGD', 'zTK'], icon: 'laurel', hp: 55, atk: 7, arm: 3, ini: 3, val: 7, meta: ['camp', 'drill'], spd: 3.8, cls: 'heavy', tr: 22, rk: 4, lpm: 2.5, banner: 1, dx: 'Bergkönigsgarde und Steinkrieger vereint', den: 6, dis: 9 },
+  /* Kombinationen · Stufe 3 */
+  zJG: { n: 'Granitgarde', fac: 'zw', tier: 3, par: ['zES', 'zDG'], icon: 'tower', hp: 92, atk: 12, arm: 3, ini: 3, val: 13, meta: ['drill', 'camp'], pike: 3, ward: 2, spd: 3.6, cls: 'heavy', tr: 26, rk: 4, lpm: 3.54, den: 6, dis: 10 },
+  zHD: { n: 'Bergdonner', fac: 'zw', tier: 3, par: ['zFB', 'zDW'], icon: 'cannon', hp: 46, atk: 8, arm: 0, ini: 3, val: 14, meta: ['siege', 'burn'], vis: 4, rng: 4, line: 6, thru: 1, crush: 1, spd: 3.6, cls: 'foot', tr: 8, rk: 3, lpm: 5.75, fear: 1, den: 2, dis: 7 },
+  zKK: { n: 'Königliche Kanonade', fac: 'zw', tier: 3, par: ['zPS', 'zDW'], icon: 'cannon', hp: 36, atk: 6, arm: 1, ini: 4, val: 12, meta: ['camp', 'hunt', 'siege', 'burn'], vis: 4, rng: 4, line: 5, pike: 3, spd: 3.6, cls: 'heavy', tr: 24, rk: 3, lpm: 1.5, snipe: 1, dx: 'Pavesenschützen und Dampfwagen in einer Feuerlinie', den: 5, dis: 9 },
+  zWF: { n: 'Wandelnde Festung', fac: 'zw', tier: 3, par: ['zES', 'zTM'], icon: 'gear', hp: 99, atk: 6, arm: 3, ini: 4, val: 11, meta: ['drill', 'camp', 'morale', 'fort1'], heal: 3, pike: 3, fortB: 1, spd: 4.1, cls: 'heavy', tr: 31, rk: 4, lpm: 3.19, den: 6, dis: 10 },
+  zSR: { n: 'Sturmreiter', fac: 'zw', tier: 3, par: ['zDR', 'zER'], icon: 'lance', hp: 49, atk: 9, arm: 2, ini: 6, val: 11, meta: ['recon', 'burn', 'morale'], vis: 4, rng: 1.2, br: 1, spd: 8.2, cls: 'cav', tr: 21, rk: 2, lpm: 2.35, impact: 1, den: 5, dis: 9 },
+  /* seltene Einheiten */
+  zKH: { n: 'Runenhellebarden', fac: 'zw', tier: 1, hp: 56, atk: 6, arm: 1, ini: 3, val: 4, spd: 3.5, cls: 'heavy', tr: 45, rk: 5, sym: 'u-lance', meta: ['camp'], pike: 3, lpm: 1.25, den: 5, dis: 7, dx: 'Hakenhellebarden mit Runen, reißen Reiter aus dem Sattel', rare: 1, rkind: 'fa', src: ['zHB', 'zDA', 'zGD', 'zTK'], ab: ['Haken', 'Treffer fesseln das Ziel 2 s an den Boden'], wp: 'pike', bd: 'hvy', root: 1 },
+  zPW: { n: 'Salvenkarren', fac: 'zw', tier: 1, hp: 28, atk: 4, arm: 0, ini: 2, val: 4, spd: 3, cls: 'siege', tr: 6, rk: 1, sym: 'u-star', meta: ['siege'], rng: 4, splash: 1, vis: 4, lpm: 4.67, den: 1, dis: 4, dx: 'Karren mit hundert Brandpfeilen, die in einem Feuersturm aufsteigen', rare: 1, rkind: 'fa', src: ['zRW', 'zRA', 'zFL', 'zKA'], ab: ['Brandpfeile', 'Treffer setzen das Ziel in Brand'], wp: '', bd: 'cata', burn: 1 },
+  zTA: { n: 'Ewige Wacht', fac: 'zw', tier: 1, hp: 61, atk: 2, arm: 3, ini: 1, val: 4, spd: 3, cls: 'heavy', tr: 36, rk: 4, sym: 'ic-cgolem', meta: ['drill'], rhalf: 1, lpm: 1.7, dx: 'Steinwächter aus der Gruft des ersten Bergkönigs', den: 6, dis: 8, rare: 1, rkind: 'we', src: ['zTK', 'zDA', 'zHB'], ab: ['Gemeißelter Stein', '+60 % LP'], wp: 'spear', bd: 'hvy' },
+  zAG: { n: 'Ahnenschwertgarde', fac: 'zw', tier: 1, hp: 40, atk: 6, arm: 3, ini: 3, val: 5, spd: 4, cls: 'heavy', tr: 11, rk: 3, sym: 'ic-PA', meta: ['camp'], shield: 1, lpm: 3.64, dx: 'Garde des Bergkönigs mit den Schwertern der Ahnen', den: 5, dis: 7, rare: 1, rkind: 'sl', src: ['zGD', 'zMO', 'zGB'], ab: ['Ahnenschwert', 'trägt zusätzlich ein ✦ Artefakt'], wp: 'pike', bd: 'hvy', xs: ['a'] },
+  zKC: { n: 'Greifenreiter', fac: 'zw', tier: 1, icon: 'griffin', hp: 33, atk: 3, arm: 0, ini: 6, val: 7, meta: ['recon', 'camp'], vis: 4, rng: 3, fly: 1, spd: 8.6, cls: 'fly', tr: 17, rk: 2, lpm: 1.94, snipe: 1, den: 2, dis: 8, wp: 'jav', bd: 'fly', dx: 'Reiter auf Greifen aus den Wolkenbergen', rare: 1, rkind: 'ne', src: ['zLR', 'zPR', 'zTI'], ab: ['Neu im Heer', 'Flieger – sonst hat kein Zwergenheer welche'] },
+  zBK: { n: 'Bolzenkarren', fac: 'zw', tier: 1, hp: 18, atk: 2, arm: 0, ini: 1, val: 4, spd: 2.5, cls: 'siege', tr: 4, rk: 1, sym: 'u-crossbow', meta: ['siege'], line: 4, thru: 1, lpm: 4.5, den: 1, dis: 4, dx: 'Karren mit einer Riesenarmbrust, die zehn Bolzen zugleich wirft', rare: 1, rkind: 'ne', src: ['zKA', 'zRA', 'zRW'], ab: ['Neu im Heer', 'Speerschleuder – sonst schießen Zwerge mit Pulver'], wp: '', bd: 'balli', vis: 4 },
+  /* Grundeinheiten */
+  zAW: { tier: 1, n: 'Axtwerfer', fac: 'zw', meta: ['hunt'], hp: 18, atk: 3, arm: 1, ini: 4, val: 2, spd: 4, cls: 'foot', tr: 40, rk: 3, sym: 'ic-BS', rng: 1.6, skir: 1, vis: 3, wp: 'jav', dx: 'Zwerge mit Gürteln voller Wurfbeile, plänkeln vor der Linie', lpm: 0.45, den: 1, dis: 7 },
+  /* Kombinationen · Stufe 2 */
+  zSW: { tier: 2, n: 'Stollenwache', fac: 'zw', hp: 75, atk: 6, arm: 3, ini: 3, val: 6, spd: 3.4, cls: 'heavy', tr: 42, rk: 5, icon: 'spear', pike: 3, wp: 'pike', dx: 'Hellebardiere und Bergkönigsgarde bewachen die Stollen', meta: ['camp'], lpm: 1.79, par: ['zHB', 'zGD'], den: 6, dis: 8 }
+});
+/* Formation je Einheit */
+Object.assign(UFORM, { zDA: 'horde', zHB: 'line', zRA: 'line', zFL: 'line', zRW: 'line', zKA: 'line', zPR: 'line', zLR: 'line', zMO: 'line', zTK: 'line', zGD: 'line', zGB: 'line', zTI: 'line', zPS: 'square', zDW: 'line', zFB: 'line', zDR: 'line', zTM: 'line', zES: 'tight', zER: 'wedge', zDG: 'tight', zJG: 'tight', zHD: 'line', zKK: 'line', zWF: 'line', zSR: 'line', zKH: 'line', zPW: 'line', zTA: 'line', zAG: 'line', zKC: 'line', zBK: 'line', zAW: 'skirm', zSW: 'line' });
+
+/* Autobattler · Orks: Einheiten mit fertigen Werten (Umbau Stufe 3+4, claude/umbau-stufe-3.md).
+   Eine Zeile je Einheit ist ihr ganzer Wertesatz – LP (hp), Angriff (atk), Rüstung (arm), Initiative (ini), Wert (val),
+   Tempo (spd), Mann (tr), Glieder (rk), LP je Mann (lpm), Dichte (den), Disziplin (dis) und alle Fähigkeiten.
+   Ändern: die Zahl in der Zeile ändern (hp und lpm gehören zusammen: hp = tr × lpm). Keine Korrekturtabelle dahinter.
+   Rezepte, Eltern, Rollen und die Reihenfolge stehen noch in 11-units.js / 18-roles.js / 18-rare.js (Übergang, 10-fertig.js).
+   Erzeugt mit: node tools/volk-export.js paket or */
+Object.assign(UFERTIG, {
+  /* Grundeinheiten */
+  oHA: { n: 'Hauer', fac: 'or', tier: 1, hp: 35, atk: 5, arm: 0, ini: 4, val: 2, spd: 4.5, cls: 'foot', tr: 48, rk: 4, sym: 'ic-LI', meta: ['drill'], lpm: 0.73, dx: 'Ork-Fußknechte mit Beil und Rundschild', den: 2, dis: 5, crit: 0.2 },
+  oPK: { n: 'Panzerknechte', fac: 'or', tier: 1, hp: 42, atk: 3, arm: 2, ini: 2, val: 3, spd: 3.5, cls: 'heavy', tr: 45, rk: 5, sym: 'ic-SI', meta: ['camp'], rhalf: 1, lpm: 0.93, dx: 'schwer gepanzerte Fußkämpfer mit Langschild', den: 5, dis: 6 },
+  oBW: { n: 'Bolzenwerfer', fac: 'or', tier: 1, hp: 18, atk: 1, arm: 1, ini: 4, val: 2, spd: 4, cls: 'foot', tr: 45, rk: 4, sym: 'u-crossbow', meta: ['hunt'], rng: 2.2, volley: 1, vis: 3, lpm: 0.4, dx: 'Armbrustschützen hinter Setzschilden', den: 2, dis: 4 },
+  oKR: { n: 'Keilerreiter', fac: 'or', tier: 1, hp: 26, atk: 7, arm: 0, ini: 6, val: 2, spd: 8.5, cls: 'cav', tr: 30, rk: 2, sym: 'ic-LK', meta: ['recon'], charge: 1, vis: 4, lpm: 0.87, dx: 'leichte Reiter auf Kampfkeilern', den: 3, dis: 5, wp: 'spear', bd: 'cav' },
+  oHR: { n: 'Hauerritter', fac: 'or', tier: 1, hp: 38, atk: 7, arm: 3, ini: 3, val: 4, spd: 6.5, cls: 'cav', tr: 12, rk: 2, sym: 'ic-SK', meta: ['morale'], lpm: 3.17, impact: 1, dx: 'Ritter in Vollplatte auf gepanzerten Ebern', den: 6, dis: 6 },
+  oOR: { n: 'Ordensritter', fac: 'or', tier: 1, hp: 35, atk: 8, arm: 3, ini: 4, val: 4, spd: 6.5, cls: 'cav', tr: 12, rk: 2, sym: 'u-banner2', meta: ['morale'], lpm: 2.92, banner: 1, dx: 'Ritter eines Kriegsordens mit Ordensbanner', den: 6, dis: 6, wp: 'lance', bd: 'cav' },
+  oBG: { n: 'Burggarde', fac: 'or', tier: 1, hp: 42, atk: 5, arm: 3, ini: 3, val: 4, spd: 4, cls: 'heavy', tr: 12, rk: 2, sym: 'ic-PA', meta: ['camp'], lpm: 3.5, dx: 'Leibwache der Burg mit Zweihandaxt', den: 6, dis: 6, wp: 'pike', bd: 'hvy', pike: 1 },
+  oDB: { n: 'Donnerbüchse', fac: 'or', tier: 1, hp: 9, atk: 3, arm: 0, ini: 1, val: 4, spd: 2.5, cls: 'siege', tr: 4, rk: 1, sym: 'u-cannon', meta: ['siege'], line: 5, thru: 1, crush: 1, lpm: 2.25, dx: 'grobe Kanone auf einem Karren', den: 1, dis: 3, vis: 5 },
+  oWB: { n: 'Wurfbock', fac: 'or', tier: 1, hp: 13, atk: 3, arm: 0, ini: 1, val: 3, spd: 2, cls: 'siege', tr: 4, rk: 1, sym: 'u-tower', meta: ['fort1'], rng: 5, splash: 1, lpm: 3.25, dx: 'große Wurfmaschine mit Gegengewicht', den: 1, dis: 3, wp: '', bd: 'cata', vis: 5 },
+  oSB: { n: 'Spießbauern', fac: 'or', tier: 1, hp: 36, atk: 3, arm: 0, ini: 3, val: 2, spd: 4, cls: 'foot', tr: 100, rk: 5, sym: 'u-lance', meta: ['drill'], pike: 2, lpm: 0.36, dx: 'Bauernaufgebot mit Langspießen', den: 2, dis: 4 },
+  oKN: { n: 'Knappen', fac: 'or', tier: 1, hp: 22, atk: 3, arm: 0, ini: 6, val: 3, spd: 9, cls: 'cav', tr: 21, rk: 2, sym: 'u-shoe', meta: ['recon'], rng: 1.8, vis: 3, lpm: 1.05, skir: 1, dx: 'junge Reiter mit Wurfspeeren, Diener der Ritter', den: 2, dis: 7 },
+  oKP: { n: 'Feldkaplan', fac: 'or', tier: 1, hp: 18, atk: 1, arm: 1, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 18, rk: 3, sym: 'u-mitre', meta: ['morale'], heal: 4, lpm: 1, dx: 'Kriegspriester, segnet Wunden', den: 2, dis: 4, wp: 'staff', bd: 'inf' },
+  oGE: { n: 'Geißler', fac: 'or', tier: 1, hp: 32, atk: 5, arm: 1, ini: 5, val: 3, spd: 5, cls: 'foot', tr: 27, rk: 3, sym: 'u-fist', meta: ['scent'], lpm: 1.19, berserk: 1, dx: 'Fanatiker mit Geißeln, kennen keinen Schmerz', den: 2, dis: 4 },
+  oTB: { n: 'Totenbeschwörer', fac: 'or', tier: 1, hp: 22, atk: 2, arm: 0, ini: 3, val: 4, spd: 4, cls: 'foot', tr: 6, rk: 2, sym: 'u-hood', meta: ['weather'], rng: 3, stun: 1, vis: 3, lpm: 3.67, dx: 'ruft die Geister gefallener Ritter', den: 2, dis: 4 },
+  oBH: { n: 'Bluthunde', fac: 'or', tier: 1, hp: 36, atk: 6, arm: 0, ini: 7, val: 3, spd: 9, cls: 'beast', tr: 27, rk: 3, sym: 'ic-HU', meta: ['scent'], hunt: 2, vis: 3, lpm: 1.33, dx: 'Jagdmeute der Burg', den: 3, dis: 2 },
+  /* Kombinationen · Stufe 2 */
+  oWK: { n: 'Waffenknechte', fac: 'or', tier: 2, par: ['oHA', 'oPK'], icon: 'wall', hp: 65, atk: 5, arm: 2, ini: 4, val: 5, meta: ['drill', 'camp'], ward: 1, spd: 4.3, cls: 'heavy', tr: 45, rk: 4, lpm: 1.44, dx: 'erfahrene Fußkämpfer in geschlossener Reihe', den: 5, dis: 8 },
+  oLS: { n: 'Lanzenschar', fac: 'or', tier: 2, par: ['oKR', 'oHR'], icon: 'lance', hp: 55, atk: 8, arm: 3, ini: 6, val: 6, meta: ['recon', 'morale'], vis: 4, spd: 8.1, cls: 'cav', tr: 20, rk: 2, lpm: 2.75, impact: 1, dx: 'Keil aus Rittern und Keilerreitern', den: 6, dis: 7 },
+  oPA: { n: 'Paladine', fac: 'or', tier: 2, par: ['oHR', 'oOR'], icon: 'laurel', hp: 81, atk: 9, arm: 3, ini: 4, val: 8, meta: ['morale'], spd: 6.2, cls: 'cav', tr: 15, rk: 2, lpm: 5.42, banner: 1, dx: 'geweihte Ritter, Vorbild für alle', den: 6, dis: 7 },
+  oHH: { n: 'Heerhaufen', fac: 'or', tier: 2, par: ['oSB', 'oBW'], icon: 'crossbow', hp: 50, atk: 4, arm: 1, ini: 4, val: 4, meta: ['drill', 'hunt'], vis: 3, rng: 2.2, pike: 2, spd: 3.8, cls: 'foot', tr: 57, rk: 3, lpm: 0.87, dx: 'Spieße und Armbrüste gemischt', den: 3, dis: 6 },
+  oPZ: { n: 'Pilgerzug', fac: 'or', tier: 2, par: ['oKP', 'oGE'], icon: 'fist', hp: 41, atk: 5, arm: 1, ini: 5, val: 6, meta: ['morale', 'scent'], heal: 4, spd: 4.8, cls: 'foot', tr: 20, rk: 4, lpm: 2.05, dx: 'Geißler mit ihrem Priester', den: 2, dis: 5 },
+  oBP: { n: 'Belagerungspark', fac: 'or', tier: 2, par: ['oWB', 'oDB'], icon: 'cannon', hp: 20, atk: 4, arm: 0, ini: 1, val: 7, meta: ['fort1', 'siege'], rng: 5, line: 5, thru: 1, spd: 2.4, cls: 'siege', tr: 4, rk: 1, lpm: 5, dx: 'Wurfbock und Büchse gemeinsam', den: 1, dis: 4, vis: 5 },
+  oEW: { n: 'Eisenwall', fac: 'or', tier: 2, par: ['oBG', 'oPK'], icon: 'wall', hp: 75, atk: 7, arm: 3, ini: 3, val: 7, meta: ['camp'], ward: 1, spd: 3.8, cls: 'heavy', tr: 29, rk: 4, lpm: 2.58, dx: 'eine Wand aus Platte und Schild', den: 6, dis: 7 },
+  oHJ: { n: 'Hetzjagd', fac: 'or', tier: 2, par: ['oBH', 'oKR'], icon: 'wolf', hp: 47, atk: 7, arm: 0, ini: 7, val: 5, meta: ['scent', 'recon'], vis: 4, br: 1, spd: 8.6, cls: 'cav', tr: 26, rk: 2, lpm: 1.81, dx: 'Reiter mit Hundemeute', den: 3, dis: 6 },
+  /* Kombinationen · Stufe 3 */
+  oRO: { n: 'Großer Ritterorden', fac: 'or', tier: 3, par: ['oLS', 'oPA'], icon: 'laurel', hp: 139, atk: 11, arm: 3, ini: 6, val: 14, meta: ['recon', 'morale'], vis: 4, spd: 7.7, cls: 'cav', tr: 18, rk: 2, lpm: 7.71, banner: 1, impact: 1, dx: 'der vereinte Ritterorden', den: 6, dis: 8 },
+  oFW: { n: 'Festungswall', fac: 'or', tier: 3, par: ['oWK', 'oEW'], icon: 'wall', hp: 119, atk: 8, arm: 3, ini: 4, val: 12, meta: ['drill', 'camp'], ward: 3, spd: 4.1, cls: 'heavy', tr: 32, rk: 4, lpm: 3.72, unbr: 1, dx: 'unüberwindliche Fußkämpfer', den: 6, dis: 9 },
+  oHB: { n: 'Großer Heerbann', fac: 'or', tier: 3, par: ['oHH', 'oWK'], icon: 'axe', hp: 116, atk: 7, arm: 2, ini: 4, val: 9, meta: ['drill', 'hunt', 'camp'], vis: 3, rng: 2.2, pike: 2, aura: 1, spd: 4.1, cls: 'heavy', tr: 50, rk: 3, lpm: 2.32, dx: 'das ganze Aufgebot der Burg', den: 5, dis: 9 },
+  oGS: { n: 'Glaubenssturm', fac: 'or', tier: 3, par: ['oPZ', 'oPA'], icon: 'fist', hp: 99, atk: 10, arm: 3, ini: 5, val: 14, meta: ['morale', 'scent'], heal: 4, spd: 5.9, cls: 'cav', tr: 14, rk: 2, lpm: 7.07, berserk: 1, dx: 'Fanatiker hinter Paladinen', den: 6, dis: 8 },
+  oFZ: { n: 'Feuerwalze', fac: 'or', tier: 3, par: ['oBP', 'oHH'], icon: 'cannon', hp: 55, atk: 5, arm: 1, ini: 4, val: 11, meta: ['fort1', 'siege', 'drill', 'hunt'], vis: 5, rng: 5, line: 5, pike: 2, spd: 3.6, cls: 'foot', tr: 23, rk: 3, lpm: 2.39, fear: 1, dx: 'alle Geschütze in einer Linie', den: 3, dis: 7 },
+  /* seltene Einheiten */
+  oGR: { n: 'Gralsritter', fac: 'or', tier: 1, hp: 46, atk: 9, arm: 3, ini: 4, val: 5, spd: 6.5, cls: 'cav', tr: 12, rk: 2, sym: 'u-banner2', meta: ['morale'], lpm: 3.8, banner: 1, dx: 'Ork-Ritter, die den Gral geschaut haben; ihre Nähe schließt Wunden', den: 6, dis: 6, rare: 1, rkind: 'fa', src: ['oOR', 'oHR', 'oKR', 'oKN'], ab: ['Gralssegen', 'heilt jeden 2. Zug Verbündete im Umkreis von 12 um 3 LP'], wp: 'lance', bd: 'cav', mend: 3 },
+  oQR: { n: 'Questritter', fac: 'or', tier: 1, hp: 55, atk: 6, arm: 3, ini: 3, val: 5, spd: 6.5, cls: 'cav', tr: 12, rk: 2, sym: 'ic-PA', meta: ['camp'], shield: 1, lpm: 4.58, dx: 'fahrende Ritter auf Streitkeilern mit Zweihandschwert, auf der Suche nach dem Gral', den: 6, dis: 6, rare: 1, rkind: 'fa', src: ['oBG', 'oHA', 'oPK', 'oGE'], ab: ['Weiter Hieb', 'Treffer springen zu 50 % auf einen weiteren Gegner über'], wp: 'pike', bd: 'cav', jump: 1 },
+  oSK: { n: 'Sturmkeiler', fac: 'or', tier: 1, hp: 26, atk: 7, arm: 0, ini: 6, val: 3, spd: 10.5, cls: 'cav', tr: 30, rk: 2, sym: 'ic-LK', meta: ['recon'], charge: 1, vis: 4, lpm: 0.87, dx: 'Keilerreiter auf den schnellsten Ebern der Ordensställe', den: 3, dis: 5, rare: 1, rkind: 'we', src: ['oKR', 'oBH', 'oKN'], ab: ['Wilde Keiler', '+2 Tempo'], wp: 'spear', bd: 'cav' },
+  oRT: { n: 'Reliquienträger', fac: 'or', tier: 1, hp: 18, atk: 1, arm: 1, ini: 3, val: 4, spd: 4, cls: 'foot', tr: 18, rk: 3, sym: 'u-mitre', meta: ['morale'], heal: 4, lpm: 1, dx: 'Kapläne, die eine heilige Reliquie des Ordens hüten', den: 2, dis: 4, rare: 1, rkind: 'sl', src: ['oKP', 'oTB', 'oSB'], ab: ['Reliquie', 'trägt zusätzlich ein ✦ Artefakt'], wp: 'staff', bd: 'inf', xs: ['a'] },
+  oWR: { n: 'Wyvernritter', fac: 'or', tier: 1, icon: 'griffin', hp: 33, atk: 3, arm: 0, ini: 6, val: 7, meta: ['recon', 'camp'], vis: 4, rng: 3, fly: 1, spd: 8.6, cls: 'fly', tr: 17, rk: 2, lpm: 1.94, snipe: 1, den: 2, dis: 8, wp: 'jav', bd: 'fly', dx: 'Ordensritter, die Wyvern statt Keiler reiten', rare: 1, rkind: 'ne', src: ['oHR', 'oOR', 'oKN'], ab: ['Neu im Heer', 'Flieger – sonst hat kein Orkheer welche'] },
+  oSS: { n: 'Speerschleuder', fac: 'or', tier: 1, hp: 18, atk: 2, arm: 0, ini: 1, val: 4, spd: 2.5, cls: 'siege', tr: 4, rk: 1, sym: 'u-crossbow', meta: ['siege'], line: 4, thru: 1, lpm: 4.5, den: 1, dis: 4, wp: '', bd: 'balli', dx: 'Belagerungsarmbrust der Burgherren', rare: 1, rkind: 'ne', src: ['oWB', 'oDB', 'oBW'], ab: ['Neu im Heer', 'Speerschleuder – sonst haben Orks keine'], vis: 4 },
+  /* Grundeinheiten */
+  oKK: { tier: 1, n: 'Kriegskeiler', fac: 'or', meta: ['scent'], hp: 52, atk: 6, arm: 1, ini: 5, val: 4, spd: 7.5, cls: 'beast', tr: 10, rk: 3, sym: 'ic-HU', fear: 1, wp: '', bk: 'boar', dx: 'gepanzerte Keiler ohne Reiter, von Treibern in den Feind gehetzt', lpm: 5.2, den: 3, dis: 2 },
+  /* Kombinationen · Stufe 2 */
+  oBU: { tier: 2, n: 'Burgwache', fac: 'or', hp: 70, atk: 6, arm: 3, ini: 3, val: 7, spd: 3.8, cls: 'heavy', tr: 40, rk: 4, icon: 'spear', pike: 3, wp: 'pike', dx: 'Burggarde und Spießbauern auf den Wehrgängen', meta: ['camp', 'drill'], lpm: 1.75, par: ['oBG', 'oSB'], den: 6, dis: 8 }
+});
+/* Formation je Einheit */
+Object.assign(UFORM, { oHA: 'line', oPK: 'line', oBW: 'line', oKR: 'line', oHR: 'wedge', oOR: 'wedge', oBG: 'line', oDB: 'line', oWB: 'line', oSB: 'horde', oKN: 'skirm', oKP: 'line', oGE: 'line', oTB: 'line', oBH: 'line', oWK: 'tight', oLS: 'wedge', oPA: 'wedge', oHH: 'horde', oPZ: 'line', oBP: 'line', oEW: 'tight', oHJ: 'line', oRO: 'wedge', oFW: 'tight', oHB: 'line', oGS: 'line', oFZ: 'line', oGR: 'wedge', oQR: 'line', oSK: 'line', oRT: 'line', oWR: 'line', oSS: 'line', oKK: 'line', oBU: 'line' });
+
+/* Autobattler · Hochelfen: Einheiten mit fertigen Werten (Umbau Stufe 3+4, claude/umbau-stufe-3.md).
+   Eine Zeile je Einheit ist ihr ganzer Wertesatz – LP (hp), Angriff (atk), Rüstung (arm), Initiative (ini), Wert (val),
+   Tempo (spd), Mann (tr), Glieder (rk), LP je Mann (lpm), Dichte (den), Disziplin (dis) und alle Fähigkeiten.
+   Ändern: die Zahl in der Zeile ändern (hp und lpm gehören zusammen: hp = tr × lpm). Keine Korrekturtabelle dahinter.
+   Rezepte, Eltern, Rollen und die Reihenfolge stehen noch in 11-units.js / 18-roles.js / 18-rare.js (Übergang, 10-fertig.js).
+   Erzeugt mit: node tools/volk-export.js paket he */
+Object.assign(UFERTIG, {
+  /* Grundeinheiten */
+  hRO: { n: 'Schildfechter', fac: 'he', tier: 1, hp: 34, atk: 4, arm: 1, ini: 6, val: 2, spd: 5, cls: 'foot', tr: 52, rk: 4, sym: 'ic-LI', meta: ['loot'], br: 1, lpm: 0.65, dx: 'Fechter mit Rundschild und Degen, unterlaufen Pikenreihen', den: 2, dis: 5, wp: 'shield', bd: 'inf' },
+  hPI: { n: 'Langpikeniere', fac: 'he', tier: 1, hp: 38, atk: 2, arm: 2, ini: 3, val: 3, spd: 3.5, cls: 'heavy', tr: 54, rk: 6, sym: 'u-lance', meta: ['drill'], pike: 3, lpm: 0.7, dx: 'Pikenblock, das Herz des Heeres', den: 5, dis: 8, wp: 'pike', bd: 'hvy' },
+  hBG: { n: 'Silberbogner', fac: 'he', tier: 1, hp: 8, atk: 1, arm: 0, ini: 5, val: 2, spd: 4.5, cls: 'foot', tr: 32, rk: 3, sym: 'ic-BS', meta: ['hunt'], rng: 2.6, volley: 1, vis: 3, lpm: 0.24, dx: 'Bogenschützen mit Silberholzbögen', den: 2, dis: 5 },
+  hAK: { n: 'Hakenbüchsen', fac: 'he', tier: 1, hp: 15, atk: 4, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 36, rk: 4, sym: 'u-cannon', meta: ['burn'], rng: 2, pierce: 1, vis: 3, lpm: 0.42, dx: 'Büchsenschützen mit Gabelstütze', den: 2, dis: 5 },
+  hMU: { n: 'Donnermusketen', fac: 'he', tier: 1, hp: 15, atk: 5, arm: 0, ini: 2, val: 3, spd: 3.5, cls: 'foot', tr: 24, rk: 3, sym: 'u-cannon', meta: ['hunt'], rng: 2.4, pierce: 1, vis: 3, lpm: 0.63, dx: 'schwere Musketen, durchschlagen Rüstung', den: 2, dis: 5, wp: 'gun', bd: 'inf' },
+  hJI: { n: 'Windreiter', fac: 'he', tier: 1, hp: 19, atk: 4, arm: 0, ini: 7, val: 2, spd: 9.5, cls: 'cav', tr: 30, rk: 2, sym: 'ic-LK', meta: ['recon'], rng: 1.6, vis: 4, lpm: 0.63, skir: 1, dx: 'leichte Reiter mit Wurfspeeren', den: 2, dis: 8 },
+  hLA: { n: 'Lanzenreiter', fac: 'he', tier: 1, hp: 33, atk: 7, arm: 2, ini: 4, val: 4, spd: 7, cls: 'cav', tr: 15, rk: 2, sym: 'ic-SK', meta: ['morale'], charge: 1, lpm: 2.2, dx: 'gepanzerte Reiter mit Lanze', den: 5, dis: 7, wp: 'lance', bd: 'cav' },
+  hPR: { n: 'Pistolenreiter', fac: 'he', tier: 1, hp: 22, atk: 4, arm: 1, ini: 6, val: 3, spd: 8.5, cls: 'cav', tr: 21, rk: 2, sym: 'u-shoe', meta: ['recon'], rng: 1.2, pierce: 1, vis: 3, lpm: 1.05, skir: 1, dx: 'Reiter mit Pistolen, feuern und schwenken ab', den: 2, dis: 8 },
+  hKG: { n: 'Königsgarde', fac: 'he', tier: 1, hp: 35, atk: 5, arm: 3, ini: 4, val: 4, spd: 4.5, cls: 'heavy', tr: 12, rk: 2, sym: 'ic-PA', meta: ['camp'], shield: 1, lpm: 2.92, dx: 'Garde der Königin in Silberharnisch', den: 5, dis: 7 },
+  hFA: { n: 'Falkonett', fac: 'he', tier: 1, hp: 9, atk: 3, arm: 0, ini: 1, val: 4, spd: 2.5, cls: 'siege', tr: 3, rk: 1, sym: 'u-cannon', meta: ['siege'], line: 5, thru: 1, crush: 1, lpm: 3, dx: 'leichte Feldkanone', den: 1, dis: 4, vis: 5 },
+  hGR: { n: 'Grenadiere', fac: 'he', tier: 1, hp: 18, atk: 4, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 18, rk: 3, sym: 'ic-f', meta: ['burn'], rng: 1.8, splash: 1, burnF: 1, lpm: 1, dx: 'werfen Pulverkugeln mit Lunte', den: 2, dis: 5 },
+  hIN: { n: 'Lichtpriester', fac: 'he', tier: 1, hp: 17, atk: 1, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 18, rk: 3, sym: 'u-mitre', meta: ['morale'], heal: 4, lpm: 0.94, dx: 'Priester des Lichtordens, heilen', den: 2, dis: 5 },
+  hMA: { n: 'Sternmagier', fac: 'he', tier: 1, hp: 49, atk: 1, arm: 0, ini: 3, val: 4, spd: 4, cls: 'foot', tr: 7, rk: 3, sym: 'u-star', meta: ['weather'], rng: 3, splash: 1, lpm: 7, dx: 'Gelehrte, die Sternenfeuer rufen', den: 2, dis: 5 },
+  hPL: { n: 'Elfenplänkler', fac: 'he', tier: 1, hp: 13, atk: 2, arm: 0, ini: 6, val: 2, spd: 5.5, cls: 'foot', tr: 36, rk: 3, sym: 'ic-BS', meta: ['hunt'], rng: 2, hunt: 1, vis: 3, lpm: 0.36, skir: 1, dx: 'Schützen in loser Ordnung', den: 1, dis: 7 },
+  hJA: { n: 'Falkner', fac: 'he', tier: 1, hp: 28, atk: 5, arm: 0, ini: 8, val: 3, spd: 10, cls: 'beast', tr: 18, rk: 3, sym: 'ic-HU', meta: ['scent'], hunt: 2, vis: 3, lpm: 1.56, dx: 'lassen Jagdfalken steigen', den: 3, dis: 3 },
+  hSI: { n: 'Silberklingen', fac: 'he', tier: 1, hp: 33, atk: 6, arm: 1, ini: 8, val: 4, spd: 5.5, cls: 'foot', tr: 15, rk: 3, sym: 'u-hood', meta: ['scent'], lpm: 2.17, dx: 'Meisterfechter mit Silberdegen', den: 2, dis: 5, crit: 0.2, wp: 'sword', bd: 'inf' },
+  hFK: { n: 'Fahnenkompanie', fac: 'he', tier: 1, hp: 22, atk: 2, arm: 1, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 18, rk: 3, sym: 'u-banner2', meta: ['morale'], lpm: 1.22, banner: 1, dx: 'Fähnrich und Trommler, halten die Reihen', den: 2, dis: 5, wp: 'banner', bd: 'inf' },
+  /* Kombinationen · Stufe 2 */
+  hKA: { n: 'Stachelkarree', fac: 'he', tier: 2, par: ['hPI', 'hAK'], icon: 'wall', hp: 57, atk: 6, arm: 2, ini: 3, val: 6, meta: ['drill', 'burn'], vis: 3, rng: 2, pike: 3, spd: 3.8, cls: 'heavy', tr: 45, rk: 3, lpm: 1.27, dx: 'Pikenblock mit Schützen an den Ecken', den: 5, dis: 9 },
+  hKH: { n: 'Büchsenmeister', fac: 'he', tier: 2, par: ['hRO', 'hPI'], icon: 'lance', hp: 50, atk: 5, arm: 2, ini: 6, val: 5, meta: ['loot', 'drill'], spd: 4.8, cls: 'foot', tr: 45, rk: 4, lpm: 1.11, dx: 'Meisterschützen mit schweren Musketen', den: 2, dis: 7, rng: 2.4, pierce: 1, vis: 3, wp: 'gun' },
+  hFR: { n: 'Feuerreihe', fac: 'he', tier: 2, par: ['hAK', 'hMU'], icon: 'cannon', hp: 28, atk: 6, arm: 0, ini: 3, val: 6, meta: ['burn', 'hunt'], vis: 3, rng: 2.4, spd: 3.8, cls: 'foot', tr: 27, rk: 3, lpm: 1.04, snipe: 1, dx: 'Schützen im Wechsel, feuern in Wellen', den: 2, dis: 6 },
+  hKU: { n: 'Kürassiere', fac: 'he', tier: 2, par: ['hLA', 'hPR'], icon: 'lance', hp: 56, atk: 10, arm: 2, ini: 6, val: 7, meta: ['morale', 'recon'], vis: 3, rng: 1.2, spd: 8.1, cls: 'cav', tr: 18, rk: 2, lpm: 3.13, impact: 1, dx: 'gepanzerte Pistolenreiter', den: 5, dis: 8 },
+  hSF: { n: 'Streifschar', fac: 'he', tier: 2, par: ['hJI', 'hPL'], icon: 'shoe', hp: 29, atk: 5, arm: 0, ini: 7, val: 4, meta: ['recon', 'hunt'], vis: 4, rng: 2, spd: 9, cls: 'cav', tr: 30, rk: 2, lpm: 0.97, skir: 1, dx: 'leichte Reiter und Plänkler', den: 2, dis: 9 },
+  hFB: { n: 'Arkebusiere', fac: 'he', tier: 2, par: ['hFA', 'hGR'], icon: 'cannon', hp: 25, atk: 5, arm: 0, ini: 3, val: 7, meta: ['siege', 'burn'], rng: 1.8, line: 5, thru: 1, spd: 3.8, cls: 'foot', tr: 10, rk: 3, lpm: 2.5, dx: 'Arkebusenschützen in dichten Reihen', den: 2, dis: 6 },
+  hHM: { n: 'Hochmagier', fac: 'he', tier: 2, par: ['hIN', 'hMA'], icon: 'star', hp: 53, atk: 2, arm: 0, ini: 3, val: 7, meta: ['morale', 'weather'], rng: 3, heal: 4, spd: 3.8, cls: 'foot', tr: 11, rk: 3, lpm: 4.82, dx: 'Meister des Lichtordens', den: 2, dis: 6 },
+  hLF: { n: 'Leibfechter', fac: 'he', tier: 2, par: ['hKG', 'hSI'], icon: 'laurel', hp: 52, atk: 7, arm: 3, ini: 8, val: 8, meta: ['camp', 'scent'], spd: 5.2, cls: 'heavy', tr: 11, rk: 3, lpm: 4.73, banner: 1, dx: 'Garde der Meisterklingen', den: 6, dis: 8 },
+  /* Kombinationen · Stufe 3 */
+  hGK: { n: 'Großes Karree', fac: 'he', tier: 3, par: ['hKA', 'hFR'], icon: 'wall', hp: 88, atk: 8, arm: 2, ini: 3, val: 12, meta: ['drill', 'burn', 'hunt'], vis: 3, rng: 2.4, pike: 3, ward: 2, spd: 3.6, cls: 'heavy', tr: 38, rk: 3, lpm: 2.32, dx: 'unbezwingbarer Block aus Pike und Pulver', den: 5, dis: 10 },
+  hSS: { n: 'Sturmschwadron', fac: 'he', tier: 3, par: ['hKU', 'hSF'], icon: 'lance', hp: 74, atk: 11, arm: 2, ini: 7, val: 11, meta: ['morale', 'recon', 'hunt'], vis: 4, rng: 2, br: 1, spd: 8.6, cls: 'cav', tr: 21, rk: 2, lpm: 3.52, impact: 1, dx: 'die schwere Reiterei der Königin', den: 5, dis: 9 },
+  hKD: { n: 'Königsdonner', fac: 'he', tier: 3, par: ['hFB', 'hFR'], icon: 'cannon', hp: 47, atk: 7, arm: 0, ini: 3, val: 13, meta: ['siege', 'burn', 'hunt'], vis: 3, rng: 2.6, thru: 1, spd: 3.6, cls: 'foot', tr: 17, rk: 3, lpm: 2.76, fear: 1, dx: 'Elite-Musketiere der Krone', den: 2, dis: 7, wp: 'gun' },
+  hSW: { n: 'Silberwacht', fac: 'he', tier: 3, par: ['hHM', 'hLF'], icon: 'star', hp: 95, atk: 8, arm: 3, ini: 8, val: 15, meta: ['morale', 'weather', 'camp', 'scent'], rng: 3, heal: 4, stun: 1, spd: 4.9, cls: 'heavy', tr: 10, rk: 3, lpm: 9.5, dx: 'Magier und Garde', den: 5, dis: 9 },
+  hKR: { n: 'Kronregiment', fac: 'he', tier: 3, par: ['hKA', 'hLF'], icon: 'laurel', hp: 98, atk: 9, arm: 3, ini: 8, val: 14, meta: ['drill', 'burn', 'camp', 'scent'], vis: 3, rng: 2, pike: 3, spd: 4.9, cls: 'heavy', tr: 23, rk: 3, lpm: 4.26, banner: 1, dx: 'Garde-Karree der Königin', den: 6, dis: 10 },
+  /* seltene Einheiten */
+  hDS: { n: 'Doppelsöldner', fac: 'he', tier: 1, hp: 44, atk: 5, arm: 1, ini: 6, val: 3, spd: 5, cls: 'foot', tr: 52, rk: 4, sym: 'ic-LI', meta: ['loot'], br: 1, lpm: 0.85, dx: 'doppelt bezahlte Zweihandkämpfer, die vor dem Pikenblock die Gasse schlagen', den: 2, dis: 5, rare: 1, rkind: 'fa', src: ['hRO', 'hPI', 'hSI', 'hKG'], ab: ['Zweihänder', 'Nahkampf ignoriert Rüstung'], wp: 'shield', bd: 'inf', pierceM: 1 },
+  hKX: { n: 'Kronschützen', fac: 'he', tier: 1, hp: 20, atk: 6, arm: 0, ini: 2, val: 4, spd: 3.5, cls: 'foot', tr: 24, rk: 3, sym: 'u-cannon', meta: ['hunt'], rng: 2.4, pierce: 1, vis: 3, lpm: 0.82, dx: 'Leibschützen der Königin mit gezogenen Läufen', den: 2, dis: 5, rare: 1, rkind: 'fa', src: ['hMU', 'hAK', 'hBG', 'hPL'], ab: ['Sperrfeuer', 'Treffer lassen das Ziel stillstehen (höchstens jeden 2. Treffer)'], wp: 'gun', bd: 'inf', freeze: 1 },
+  hDU: { n: 'Duellanten', fac: 'he', tier: 1, hp: 33, atk: 6, arm: 1, ini: 11, val: 5, spd: 5.5, cls: 'foot', tr: 15, rk: 3, sym: 'u-hood', meta: ['scent'], lpm: 2.17, dx: 'Meisterfechter, die immer den ersten Stich setzen', den: 2, dis: 5, crit: 0.2, rare: 1, rkind: 'we', src: ['hSI', 'hRO', 'hKG'], ab: ['Fechtschule', '+3 Initiative'], wp: 'sword', bd: 'inf' },
+  hKO: { n: 'Kronstandarte', fac: 'he', tier: 1, hp: 22, atk: 2, arm: 1, ini: 3, val: 4, spd: 4, cls: 'foot', tr: 18, rk: 3, sym: 'u-banner2', meta: ['morale'], lpm: 1.22, banner: 1, dx: 'Fahnenkompanie mit einem Kleinod aus dem Kronschatz', den: 2, dis: 5, rare: 1, rkind: 'sl', src: ['hFK', 'hIN', 'hMA'], ab: ['Kronschatz', 'trägt zusätzlich ein ✦ Artefakt'], wp: 'banner', bd: 'inf', xs: ['a'] },
+  hPX: { n: 'Phönixreiter', fac: 'he', tier: 1, icon: 'griffin', hp: 33, atk: 3, arm: 0, ini: 6, val: 7, meta: ['recon', 'camp'], vis: 4, rng: 3, fly: 1, spd: 8.6, cls: 'fly', tr: 17, rk: 2, lpm: 1.94, snipe: 1, den: 2, dis: 8, wp: 'jav', bd: 'fly', dx: 'Ritter auf Phönixen aus dem Tempel des Lichts', rare: 1, rkind: 'ne', src: ['hLA', 'hJI', 'hPR'], ab: ['Neu im Heer', 'Flieger – sonst hat kein Hochelfenheer welche'] },
+  hBO: { n: 'Bolzenorgel', fac: 'he', tier: 1, hp: 18, atk: 2, arm: 0, ini: 1, val: 4, spd: 2.5, cls: 'siege', tr: 4, rk: 1, sym: 'u-crossbow', meta: ['siege'], line: 4, thru: 1, lpm: 4.5, den: 1, dis: 4, wp: '', bd: 'balli', dx: 'Ingenieursgeschütz mit einer Reihe gespannter Bögen', rare: 1, rkind: 'ne', src: ['hFA', 'hGR', 'hBG'], ab: ['Neu im Heer', 'Speerschleuder – sonst haben Hochelfen keine'], vis: 4 },
+  /* Grundeinheiten */
+  hLW: { tier: 1, n: 'Kriegslöwen', fac: 'he', meta: ['morale'], hp: 40, atk: 6, arm: 1, ini: 6, val: 4, spd: 7, cls: 'beast', tr: 8, rk: 3, sym: 'u-bear', fear: 1, wp: '', bk: 'tiger', dx: 'weiße Löwen aus den Gärten der Königin', lpm: 5, den: 3, dis: 3 },
+  hHW: { tier: 1, n: 'Hellebardenwache', fac: 'he', meta: ['camp'], hp: 42, atk: 4, arm: 2, ini: 4, val: 3, spd: 4, cls: 'heavy', tr: 40, rk: 4, sym: 'u-lance', pike: 3, wp: 'pike', dx: 'Hellebardiere der Stadtwache in Halbharnisch', lpm: 1.05, den: 5, dis: 7 },
+  /* Kombinationen · Stufe 2 */
+  hHG: { tier: 2, n: 'Hellebardengarde', fac: 'he', hp: 72, atk: 7, arm: 3, ini: 4, val: 6, spd: 3.8, cls: 'heavy', tr: 40, rk: 4, icon: 'spear', pike: 3, wp: 'pike', dx: 'Hellebardenwache und Königsgarde, die Leibwache der Tore', meta: ['camp'], lpm: 1.8, par: ['hHW', 'hKG'], den: 6, dis: 8 }
+});
+/* Formation je Einheit */
+Object.assign(UFORM, { hRO: 'line', hPI: 'square', hBG: 'line', hAK: 'line', hMU: 'line', hJI: 'skirm', hLA: 'wedge', hPR: 'skirm', hKG: 'line', hFA: 'line', hGR: 'line', hIN: 'line', hMA: 'line', hPL: 'skirm', hJA: 'line', hSI: 'line', hFK: 'line', hKA: 'square', hKH: 'line', hFR: 'line', hKU: 'wedge', hSF: 'skirm', hFB: 'line', hHM: 'line', hLF: 'tight', hGK: 'square', hSS: 'wedge', hKD: 'line', hSW: 'line', hKR: 'square', hDS: 'line', hKX: 'line', hDU: 'line', hKO: 'line', hPX: 'line', hBO: 'line', hLW: 'line', hHW: 'line', hHG: 'line' });
+
 /* Autobattler · Einheiten: Völker, Grundtypen, Kombinationen, Wesen, Armeelager, Bewegungsklassen, Truppenstärke */
 const FAC = {
   ba: {
@@ -13283,7 +13627,7 @@ const FAC = {
   }
 };
 const FK = Object.keys(FAC);
-const U = {};
+let U = uSchutz(); /* während der alten Wertfolge geschützt (10-fertig.js); danach eine gewöhnliche Tabelle */
 /* Grundeinheiten: [Volk, Kürzel, Name, Rezept, LP, Angriff, Rüstung, Initiative, Wert, Tempo, Klasse, Truppen, Glieder, Symbol, Tross-Vorteil, Fähigkeiten] */
 const UBASE = [
   ['ba', 'bPL', 'Plünderer', 'el', 21, 2, 0, 5, 2, 5.5, 'foot', 60, 5, 'ic-LI', 'loot', { swarm: 1 }],
@@ -20089,6 +20433,12 @@ for (const t in BAL412)
     balHp(U[t], BAL412[t]);
     for (const r in RARE) if (RARE[r].base === t && U[r]) balHp(U[r], Math.round(U[r].hp * f));
   }
+
+/* Autobattler · Ende der alten Wertfolge (10-fertig.js): der Schreibschutz der Einheiten mit fertigen Werten fällt,
+   U ist ab hier eine gewöhnliche Tabelle. Alles, was danach lädt, darf Einheiten wie bisher ergänzen und ändern.
+   Die Formation der fertigen Einheiten gilt, wie sie im Paket steht (UFORM). */
+U = uFertigAus();
+for (const t in UFORM) if (U[t]) FMX[t] = UFORM[t];
 
 /* Autobattler · Geheime Kombinationen seltener Einheiten (Florens, 2.12.2026, claude/selten-kombi.md)
    „Es fühlt sich blöd an, wenn ich eine Einheit baue, um daraus eine bessere Einheit zu kombinieren, dann aber eine

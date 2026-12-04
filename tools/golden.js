@@ -14,7 +14,9 @@ const html=()=>H(Object.keys(els).sort().map(k=>[k,els[k].innerHTML]));
 const click=(a,v)=>CLICK({target:{closest:()=>({dataset:{a,v}})}});
 /* Tabellen: Einheitenwerte, Rollen, Gegenstände, Steine, Strategien, Karten, Charaktere, Helden – je Eintrag ein Hash,
    damit ein Umbau der Inhalte (claude/umbau-geruest-module.md) zeigt, welcher Eintrag sich geändert hat */
-const tab=(n,T)=>{try{const o=T();for(const k of Object.keys(o).sort())__log('tab '+n+' '+k+' '+H(o[k]));__log('tab '+n+' # '+Object.keys(o).length)}catch(e){__log('tab '+n+' FEHLT '+e.message)}};
+/* Felder je Eintrag sortiert: die Reihenfolge der Felder einer Zeile ist für das Spiel ohne Bedeutung */
+const kanon=v=>Array.isArray(v)?v.map(kanon):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,kanon(v[k])])):v;
+const tab=(n,T)=>{try{const o=T();for(const k of Object.keys(o).sort())__log('tab '+n+' '+k+' '+H(kanon(o[k])));__log('tab '+n+' # '+Object.keys(o).length)}catch(e){__log('tab '+n+' FEHLT '+e.message)}};
 const fnless=o=>JSON.parse(JSON.stringify(o,(k,v)=>typeof v==='function'?'ƒ'+v.toString().length:v));
 tab('U',()=>fnless(U));tab('ROLE',()=>ROLE);tab('RELI',()=>fnless(RELI));tab('RES',()=>fnless(RES));tab('EL',()=>fnless(EL));
 tab('STRAT',()=>fnless(STRAT));tab('CHR',()=>fnless(CHR));tab('FAC',()=>fnless(FAC));tab('RARE',()=>fnless(RARE));

@@ -27,7 +27,7 @@ const FAC = {
   }
 };
 const FK = Object.keys(FAC);
-const U = {};
+let U = uSchutz(); /* während der alten Wertfolge geschützt (10-fertig.js); danach eine gewöhnliche Tabelle */
 /* Grundeinheiten: [Volk, Kürzel, Name, Rezept, LP, Angriff, Rüstung, Initiative, Wert, Tempo, Klasse, Truppen, Glieder, Symbol, Tross-Vorteil, Fähigkeiten] */
 const UBASE = [
   ['ba', 'bPL', 'Plünderer', 'el', 21, 2, 0, 5, 2, 5.5, 'foot', 60, 5, 'ic-LI', 'loot', { swarm: 1 }],
