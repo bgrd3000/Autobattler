@@ -152,7 +152,7 @@ function eqUse(o) {
   const e = eqOf(o).c;
   if (!e || !RELI[e.r] || !RELI[e.r].use) return null;
   const U0 = RELI[e.r].use;
-  if (RELI[e.r].fx) return { use: U0.k, v: U0.v, n: RELI[e.r].n };
+  if (RELI[e.r].fx) return { use: U0.k, v: U0.v, n: RELI[e.r].n, x: U0.x || 1 };
   const v = Math.round(U0.v * rqF(e.q));
   return { use: U0.k, v: U0.k === 'heal' ? Math.min(90, v) : U0.k === 'haste' ? Math.min(150, v) : v, n: RELI[e.r].n };
 }

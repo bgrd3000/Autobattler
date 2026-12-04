@@ -291,6 +291,7 @@ function repPage() {
             else
               L.push(
                 `eingesetzt nach ${u.t} s` +
+                  (u.c > 1 ? ` · ${u.c}-mal` : '') +
                   (u.hp ? ` · +${u.hp} LP geheilt` : '') +
                   (u.d ? ` · ${u.d} Schaden` : '') +
                   (u.k === 'rage' ? ` · +${u.v} Angriff für 8 s` : u.k === 'ward' ? ` · +${u.v} Rüstung für 8 s` : u.k === 'haste' ? ` · ${u.v} % schneller für 10 s` : u.k === 'rally' ? ' · Mutprobe gerettet' : '')
