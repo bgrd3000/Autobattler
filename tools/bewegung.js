@@ -49,6 +49,16 @@ const mvNew = () => ({ ticks: 0, wantW: 0, festW: 0, festO: 0, rev: 0, jump: 0, 
         if (k === 'steht' || k === 'zum-punkt') { const w = (u._ph || '?') + (u.task ? '/' + u.task.k : '') + (nf > 40 ? '/fern' : '/nah') + (g && !g.stay ? (Math.hypot(g.x - c.x, g.y - c.y) < 8 ? '/lagerplatz' : g.adv ? '/vorruecken' : '/punkt') : ''); const W = M.lgW || (M.lgW = {}); W[w] = (W[w] || 0) + 1; }
       }
     }
+    /* Schützen ohne Munition: was tun sie? (MUN=1 zeigt die Gründe fürs Stehen) */
+    for (const u of us) {
+      if (u.hp <= 0 || !u.am0 || u.am > 0 || !isRanged(u.t) || UB(u).nomelee || UB(u).king || ROLE[u.t] === 'artillerie') continue;
+      const foes = us.filter(o => o.side !== u.side && o.hp > 0 && !UB(o).king);
+      if (!foes.length) continue;
+      const g = u._gl, L = M.mu || (M.mu = {});
+      const k = u.flee ? 'flieht' : u.pin ? 'nahkampf' : !g || g.stay ? 'steht' : g.id != null && g.side !== u.side ? 'zum-feind' : g.id != null ? 'zum-freund' : 'zum-punkt';
+      L[k] = (L[k] || 0) + 1;
+      if (k !== 'nahkampf' && k !== 'zum-feind') { const w = (u._ph || '?') + '/' + kindOf(u) + '/' + roleOf(u) + (u.task ? '/' + u.task.k : '') + '/' + u.ord; const W = M.muW || (M.muW = {}); W[w] = (W[w] || 0) + 1; }
+    }
     for (const u of us) {
       if (u.hp <= 0 || UB(u).king || u.sg || u.cls === 'fly') continue;
       const m = u._mv || (u._mv = { fa: u.fa, d1: 0, d2: 0, w: u.w, rfE: -99, rf: 0 });
@@ -247,7 +257,7 @@ if (process.env.SZENE) {
 const FK = (process.env.FAC || 'ba,de,he,or,zw').split(',');
 const runs = +(process.argv[2] || 2),
   nb = +(process.argv[3] || 6);
-const T = Object.assign(A.mvNew(), { lg: {}, lgW: {}, lgN: 0, lgWin: {} }),
+const T = Object.assign(A.mvNew(), { lg: {}, lgW: {}, lgN: 0, lgWin: {}, mu: {}, muW: {} }),
   cavN = {};
 let nBat = 0,
   dur = 0;
@@ -280,6 +290,7 @@ for (let r = 0; r < runs; r++)
         for (const k of ['ticks', 'wantW', 'festW', 'festO', 'rev', 'jump', 'jumpRf', 'hangT', 'rf', 'rfFast', 'want', 'hangW', 'hangO', 'blk', 'wet']) T[k] += M[k];
         for (const q of ['lg', 'lgW']) for (const k in M[q] || {}) T[q][k] = (T[q][k] || 0) + M[q][k];
         if (M.lg) { T.lgN++; { const kk = (res.out || res.win) + (res.timeout ? '/zeit' : ''); T.lgWin[kk] = (T.lgWin[kk] || 0) + 1; } }
+        for (const q of ['mu', 'muW']) for (const k in M[q] || {}) T[q][k] = (T[q][k] || 0) + M[q][k];
         for (const q of ['why', 'whyF', 'revW', 'nkT', 'nkRuck', 'nkRev']) for (const k in M[q]) T[q][k] = (T[q][k] || 0) + M[q][k];
         for (const k in M.cav) {
           const C = T.cav[k] || (T.cav[k] = { chg: 0, front: 0, flank: 0, rear: 0, pike: 0, blocked: 0 });
@@ -318,6 +329,8 @@ const out = {
   ),
   /* nach dem Fall eines Lagers: Takte der Seite, die es genommen hat (LAGER=1 zeigt die Gründe fürs Stehen) */
   lagerDanach: { schlachten: T.lgN, sieger: T.lgWin, takte: T.lg, ...(process.env.LAGER ? { stehtWarum: Object.fromEntries(Object.entries(T.lgW).sort((a, b) => b[1] - a[1]).slice(0, 25)) } : {}) },
+  /* Schützen ohne Munition (MUN=1 zeigt, warum sie nicht zum Feind gehen) */
+  ohneMunition: { takte: T.mu, ...(process.env.MUN ? { warum: Object.fromEntries(Object.entries(T.muW).sort((a, b) => b[1] - a[1]).slice(0, 25)) } : {}) },
   sek: Math.round((Date.now() - t0) / 1000)
 };
 console.log(JSON.stringify(out, null, 1));
