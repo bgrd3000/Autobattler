@@ -137,7 +137,7 @@ Object.assign(EVT, {
     why: () => 'Knochen im Lager',
     t: () => 'Ein alter Schnitzer bietet an, aus Knochen etwas Nützliches zu machen.',
     o: [
-      { n: 'Schnitzen lassen', d: () => '2 Knochen: ein Gegenstand.', ok: () => !!evRel(), go: () => (evPay('c', 2), `Geschnitzt: ${evGiveRel(evRel())}.`) },
+      { n: 'Schnitzen lassen', d: () => '2 Knochen: ein Gegenstand.', ok: () => !!evRel(), go: () => (evPay('c', 2), `Geschnitzt: ${evGiveRel(evRel('', 2))}.`) },
       { n: 'Ablehnen', d: () => 'Nichts geschieht.', go: () => 'Er schnitzt sich eine Pfeife und geht.' }
     ]
   },

@@ -539,19 +539,19 @@ function alcCombine() {
   const idx = (S.alc || []).filter(i => alcOk(S.stash[i]));
   if (!idx.length || idx.length !== S.alc.length || S.phase !== 'build') return;
   if (canRefine3(idx.map(i => S.stash[i]))) return alcRefine(); /* drei gleiche: immer veredeln */
-  const stones = idx.map(i => S.stash[i]),
-    gear = stones.some(isGearRes);
-  /* Element-Steine allein ergeben nichts mehr – sie brauchen einen Werkstoff (Schmiede, 17-forge.js) */
-  if (!gear) {
-    S.msg = 'Element-Steine brauchen einen Werkstoff: Kristall, Stein, Silber, Arkan oder Kräuter.';
+  const stones = idx.map(i => S.stash[i]);
+  /* Verbinden lässt sich nur ein Werkstoff mit mindestens einem Element-Stein (Florens, 4.12.) – Element-Steine allein
+     und Werkstoffe ohne Element-Stein ergeben nichts (die alte einfache Ausrüstung aus Werkstoffen, gearMake, ist raus) */
+  if (!forgeOk(stones)) {
+    S.msg = 'Verbinden lässt sich nur ein Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter) mit mindestens einem Element-Stein.';
     return;
   }
   const used = stones.map(st => ({ k: st.k, q: st.q }));
   idx.sort((a, b) => b - a).forEach(i => S.stash.splice(i, 1));
   S.alc = [];
   S.selS = [];
-  /* Werkstoff + Element-Steine: Schmiede (17-forge.js), sonst Rohstoffe: einfache Ausrüstung (17-gear.js) */
-  const o = forgeOk(stones) ? forgeMake(stones, S.stash, S.units, S.chr) : gearMake(stones, S.stash);
+  /* Werkstoff + Element-Steine: Schmiede (17-forge.js) */
+  const o = forgeMake(stones, S.stash, S.units, S.chr);
   /* Ergebnis im Alchemie-Reiter zeigen (enchPanel): verwendete Steine → was entstanden ist */
   /* Rezeptbuch (49-alcbook.js) merkt sich die Mischung und meldet, ob sie neu ist */
   const bk = { stones, o, isNew: false };

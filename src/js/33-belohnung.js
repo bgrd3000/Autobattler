@@ -63,7 +63,8 @@ const bxOn = () => !!S && !S.mp,
     if (k === 'roh') return { k, st: B.raw[rnd(B.raw.length)], n: big ? 3 : 2, q: (late ? 3 : 2) + (big ? 1 : 0) };
     if (k === 'el') return { k, st: B.el, n: 1, q: big || late ? 3 : 2 };
     if (k === 'sel') return { k, st: B.sel, n: 1, q: 1 };
-    return { k: 'rel', r: evRel(), q: (late ? 4 : 3) + (big ? 1 : 0) };
+    const q = (late ? 4 : 3) + (big ? 1 : 0);
+    return { k: 'rel', r: evRel('', q), q };
   },
   /* Text: „2× Eisen (Güte 2)“; b.plus = zweite Beute (neutrale Heere, 33-neutral.js) */
   bxTxt = b =>

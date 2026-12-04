@@ -148,10 +148,9 @@ const evStone = k => S.stash.map((s, i) => [s, i]).filter(([s]) => s.type === 's
       .filter(t => U[t].fac === f && (r ? roleKey(t) === r : (U[t].tier || 1) === 1) && !U[t].rare && !U[t].king && !U[t].cre && !U[t].free && U[t].hp)
       .sort((a, b) => (U[a].val || 0) - (U[b].val || 0))[0] || '',
   /* ein gewöhnlicher Gegenstand für ein Regiment (Waffe, Rüstung, Banner) */
-  evRel = sl => {
-    const L = Object.keys(RELI).filter(r => (sl ? [sl] : ['w', 'r', 'b']).includes(slotOf(r)) && !RELI[r].leg && !RELI[r].alc && RS[r]);
-    return L.length ? L[rnd(L.length)] : '';
-  },
+  /* Fund: ein geschmiedeter Gegenstand (17-forge.js), so gut wie die Güte q – nicht mehr die alten Gegenstände mit festen
+     Werten aus 12-items.js (Florens, 4.12.: „Einige der Artefakte haben noch alte Werte"). Details in evForge (33-ev-fund.js) */
+  evRel = (sl, q = 3) => (typeof evForge === 'function' ? evForge(sl, q) : ''),
   evGiveRel = (r, q = 2) => (S.stash.push({ type: 'rel', r, q }), ewLog('lager', `+ ${RELI[r].n} (Güte ${q})`), RELI[r].n),
   evNewU = t => (S.units.push(mk(t)), ewLog('heer', `Neu in der Reserve: ${U[t].n}`), U[t].n),
   evTN = t => (U[t] ? U[t].n : 'Regiment'),

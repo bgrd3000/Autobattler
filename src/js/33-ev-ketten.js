@@ -33,7 +33,7 @@ Object.assign(EVT, {
     why: () => 'Der verwundete Bote',
     t: () => 'Ein Reiter bringt Grüße: Der Bote, den ihr gerettet habt, diente einem Fürsten. Der zeigt sich dankbar.',
     o: [
-      { n: 'Ein Geschenk', d: () => 'Ein Gegenstand der Güte 3.', go: () => (evSetF('bote', 'fertig'), `Geschenkt: ${evGiveRel(evRel(), 3)}.`) },
+      { n: 'Ein Geschenk', d: () => 'Ein Gegenstand der Güte 3.', go: () => (evSetF('bote', 'fertig'), `Geschenkt: ${evGiveRel(evRel('', 3), 3)}.`) },
       { n: 'Truppen', d: () => `Ein Regiment ${evTN(evBasic(S.fac))} in die Reserve.`, ok: () => !!evBasic(S.fac), go: () => (evSetF('bote', 'fertig'), `${evNewU(evBasic(S.fac))} stoßen zu euch.`) }
     ]
   },

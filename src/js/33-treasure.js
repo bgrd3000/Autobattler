@@ -98,7 +98,7 @@ hookOn('battle', r => {
   if (!S || S.mp || !S.fac || !r || S.trR === S.round) return;
   S.trR = S.round;
   if (S.hortOn && r.out === 'win') {
-    const L = [evRel(), evRel()].filter(Boolean);
+    const L = [evRel('', 5), evRel('', 5)].filter(Boolean);
     L.forEach(x => S.stash.push({ type: 'rel', r: x, q: 5 }));
     const k = ESR[rnd(ESR.length)];
     S.stash.push({ type: 'st', k, q: 2 });

@@ -48,11 +48,12 @@ function alcbTotals() {
   const T = {};
   const add = s => (T[s] = (T[s] || 0) + 1);
   for (const k in ALC) if (ALC[k].u || ALC[k].ch) add(ALC[k].u ? 'Wesen' : 'Charakter'); /* Gegenstände nur noch aus der Schmiede */
-  for (const k in GALC) add(SLN[slotOf(gearDef(k))]);
+  /* Ausrüstung aus Werkstoffen ohne Element-Stein gibt es nicht mehr (Florens, 4.12.) – keine Zähler dafür */
   return T;
 }
 function alcbHTML() {
-  const E = alcbGet().map(alcbEntry).filter(Boolean),
+  /* nur Wesen und Charaktere: alte Einträge (Ausrüstung aus Werkstoffen, Element-Alchemie) stehen nicht mehr im Buch */
+  const E = alcbGet().map(alcbEntry).filter(e => e && (e.sec === 'Wesen' || e.sec === 'Charakter')),
     T = alcbTotals(),
     secs = ['Wesen', 'Charakter', ...Object.values(SLN)].filter((s, i, a) => T[s] && a.indexOf(s) === i),
     found = E.filter(e => e.rec).length,

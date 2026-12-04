@@ -659,7 +659,11 @@ const relSVG = (ic, c, id, q) => {
   /* geschmiedete Gegenstände: Bild aus Form und Steinen (40-forgeicons.js) */
   if (typeof id === 'string' && id.startsWith('fx') && typeof forgeSVG === 'function') return forgeSVG(id, q);
   const k = id != null && typeof ISPR !== 'undefined' ? ISPR.m[id] : null;
-  if (k == null) return relSym(ic, c, q);
+  if (k == null) {
+    /* ohne Bild im Sammelbild: Bild aus dem Fundus nach Art und Farbe (40-forgeicons.js), sonst Zeichen */
+    const f = id != null && RELI[id] && typeof relFundSVG === 'function' ? relFundSVG(id, RELI[id], q) : null;
+    return f || relSym(ic, c, q);
+  }
   const sx = (k % ISPR.cols) * 32,
     sy = ((k / ISPR.cols) | 0) * 32;
   return `<svg viewBox="0 0 40 40" class="isp"><rect x="2" y="2" width="36" height="36" rx="6" fill="#1e1a18" stroke="${q ? rarOf(q).c : c}" stroke-width="${q ? 2.2 : 1.6}" stroke-opacity="${q ? 1 : 0.8}"/><svg x="4" y="4" width="32" height="32" style="width:32px;height:32px;overflow:hidden;filter:none" viewBox="${sx} ${sy} 32 32"><image href="css/ui/items.png" width="${ISPR.cols * 32}" height="${ISPR.rows * 32}" style="image-rendering:pixelated"/></svg></svg>`;

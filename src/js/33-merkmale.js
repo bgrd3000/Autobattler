@@ -135,7 +135,7 @@ function mkEco(h, win, own, foe) {
         const n = Math.round(foe * M.v);
         if (n) (h.rek = (h.rek || 0) + n), T.push(`${M.n}: +${n} Rekruten`);
       } else if (M.eco === 'winRel' && Math.random() < M.v) {
-        const r = evRel();
+        const r = evRel('', 2);
         if (r && h === S) S.stash.push({ type: 'rel', r, q: 2 }), T.push(`${M.n}: ${RELI[r].n}`);
         else if (r) (h.rels = h.rels || []).push(r);
       }

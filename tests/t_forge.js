@@ -69,7 +69,15 @@
   chk(slotOf(o.R.r) === 'b' && RELI[o.R.r].fx.ld > 2, 'Silber: Banner mit Standhaftigkeit');
 
   /* Namen */
-  chk(/^Glühende Quarzklingen/.test(RELI[forgeMake([st('k', 1), st('F', 1)], L).R.r].n), 'Name: Beiwort + Werkstoff + Form');
+  chk(/^Glühende Kurzschwerter/.test(RELI[forgeMake([st('k', 1), st('F', 1)], L).R.r].n), 'Name: Beiwort + Grundname nach Güte des Werkstoffs');
+  /* 4.12. (Florens: „Keine Feldsteinharnische"): kein Name enthält den Werkstoff, jede Güte einen eigenen Grundnamen */
+  {
+    const nm = (w, q) => RELI[forgeDef(fgKey(w, q, [st('F', 1)], -1))].n;
+    const all = FORMK.flatMap(w => [1, 2, 3, 4, 5, 6].map(q => nm(w, q)));
+    chk(!all.some(n => FORMK.some(w => (GRN[w] || []).some(g => n.includes(g)))), 'kein Name nach dem Werkstoff (z. B. ' + nm('t', 1) + ', ' + nm('s', 4) + ')');
+    chk(FORMK.every(w => new Set([1, 2, 3, 4, 5, 6].map(q => nm(w, q))).size === 6), 'jede Güte des Werkstoffs ein eigener Name');
+    chk(nm('s', 1) === 'Glühender Wimpel' && nm('s', 4) === 'Glühende Standarte' && nm('a', 2) === 'Glühendes Amulett', 'Beiwort folgt dem Geschlecht');
+  }
 
   /* Kennungen entstehen bei Bedarf (Spielstand, Mehrspieler) */
   chk('fxk2_F3Z2' in RELI && RELI.fxk2_F3Z2 && RELI.fxk2_F3Z2.sl === 'w' && RS.fxk2_F3Z2, 'fx-Kennung wird beim Zugriff angelegt');
@@ -165,6 +173,25 @@
     const a = forgeDef('fxk2_F1I1'), b = forgeDef('fxk6_F1I1'), h = itemSVG({ type: 'rel', r: a, q: 2 });
     chk(/forge\.png/.test(h) && (h.match(/<rect x="[\d.]+" y="32"/g) || []).length === 2, 'Bild: Fundus-Bild und zwei Stein-Edelsteine');
     chk(fgFund(fgParse(a), RELI[a]) !== fgFund(fgParse(b), RELI[b]), 'Werkstoff Güte 6 hat ein prächtigeres Bild als Güte 2');
-    chk(['k', 't', 's', 'a', 'u'].every(w => Object.keys(EL).filter(e => e.length === 1).every(e => FGSPR.m[w][e] && FGSPR.m[w][e].length === 3)), 'jede Form hat für jeden Stein drei Bilder');
+    chk(['k', 't', 's', 'a', 'u'].every(w => Object.keys(EL).filter(e => e.length === 1).every(e => FGSPR.m[w][e] && FGSPR.m[w][e].length === 6)), 'jede Form hat für jeden Stein sechs Bilder');
+    /* 4.12. (Florens: „jede Gütestufe pro Grundstein ein eigenes Icon"): je Werkstoff und Stein sechs verschiedene Bilder, eins je Güte */
+    chk(['k', 't', 's', 'a', 'u'].every(w => ['f', 'i', 'z'].every(e => new Set([1, 2, 3, 4, 5, 6].map(q => fgFund(fgParse(forgeDef('fx' + w + q + '_' + e.toUpperCase() + '1')), RELI[forgeDef('fx' + w + q + '_' + e.toUpperCase() + '1')]))).size === 6)), 'jede Güte des Werkstoffs hat ein eigenes Bild');
+  }
+
+  /* 4.12. (Florens: „Einige Gegenstände … haben kein Symbol"): jeder Gegenstand ohne Bild im Sammelbild bekommt eines aus dem Fundus */
+  {
+    const ohne = Object.keys(RELI).filter(id => !id.startsWith('fx') && RELI[id] && ISPR.m[id] == null);
+    chk(ohne.length && ohne.every(id => /forge\.png/.test(relSVG(RELI[id].ic, RELI[id].c, id, 3))), ohne.length + ' Funde ohne eigenes Bild zeigen ein Fundus-Bild');
+    chk(relSVG(RELI.xOB.ic, RELI.xOB.c, 'xOB', 3) === relSVG(RELI.xOB.ic, RELI.xOB.c, 'xOB', 5).replace(rarOf(5).c, rarOf(3).c), 'Bild bleibt je Gegenstand gleich (nur der Rand folgt der Güte)');
+    chk(Object.values(FGSPR.m.t).some(L => L.includes(relFundKey('xKV', RELI.xKV))) && Object.values(FGSPR.m.s).some(L => L.includes(relFundKey('xMC', RELI.xMC))), 'Wolfsfellmantel zeigt eine Rüstung, Rabenbanner ein Banner');
+  }
+
+  /* 4.12. (Florens: „Einige der Artefakte haben noch alte Werte"): Funde im Feldzug sind geschmiedete Gegenstände */
+  {
+    const L = [...Array(60).keys()].map(i => evRel(['w', 'r', 'b', ''][i % 4], 1 + (i % 6)));
+    chk(L.every(r => r && r.startsWith('fx') && RELI[r] && ['w', 'r', 'b'].includes(slotOf(r))), 'Funde: nur geschmiedete Waffen, Rüstungen, Banner');
+    chk(['w', 'r', 'b'].every(sl => slotOf(evRel(sl, 3)) === sl), 'Funde: Platz wie verlangt');
+    const avg = q => { let a = 0; for (let i = 0; i < 40; i++) a += RELI[evRel('w', q)].fx.atkP; return a / 40; };
+    chk(avg(5) > 2 * avg(2), 'Funde: höhere Güte, stärkerer Gegenstand (' + Math.round(avg(2) * 100) + ' gegen ' + Math.round(avg(5) * 100) + ' %)');
   }
 }

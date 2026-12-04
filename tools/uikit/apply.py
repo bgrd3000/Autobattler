@@ -120,6 +120,13 @@ def tint(im, col):
             h, l, s = colorsys.rgb_to_hls(*a[y, x, :3])
             out[y, x, :3] = colorsys.hls_to_rgb(th, l, max(s, 0.35 * ts) if ts > 0.2 else s * 0.3)
     return Image.fromarray((out * 255).astype(np.uint8), 'RGBA')
+# Gegenstände mit Zuordnung, aber noch ohne Feld (z. B. Funde im Feldzug x…, seit 4.12. im Zuordner): neue Felder anhängen
+neu = [x['id'] for x in items if A.get(gk(x)) and x['id'] not in ISP]
+if neu:
+    n0 = len(ISP)
+    for n, i in enumerate(dict.fromkeys(neu)): ISP[i] = n0 + n
+    big = Image.new('RGBA', (icols * PX, ((len(ISP) + icols - 1) // icols) * PX), (0, 0, 0, 0)); big.paste(IA, (0, 0)); IA = big
+    print('neue Felder', len(ISP) - n0)
 done = 0
 for x in items:
     v = A.get(gk(x))

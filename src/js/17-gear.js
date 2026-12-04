@@ -628,7 +628,9 @@ for (const k in ALCS) {
   RS[id] = { ...(it.st || {}) };
 }
 for (const id in RELI) if (!RELI[id].gear) RELI[id].n = plN(RELI[id].n, slotOf(id));
-/* Ergebnis einer Mischung mit Rohstoffen: Rezept nach Zutaten (edle Rohstoffe zählen eigens), Güte nach Seltenheit */
+/* Ergebnis einer Mischung mit Rohstoffen: Rezept nach Zutaten (edle Rohstoffe zählen eigens), Güte nach Seltenheit.
+   Seit 4.12. ruft das Spiel das nicht mehr auf (verbinden nur Werkstoff + Element-Stein, 17-forge.js); bleibt für die
+   Prüfungen der Rezeptdaten und für Gegenstände gq… in älteren Spielständen. */
 function gearMake(stones, stash) {
   const key = stones.map(st => (RES[st.k].el ? RES[st.k].el : grSym(st))).join(''),
     /* ohne Rezept und nur aus gewöhnlichen Zutaten (kein seltener Stein, kein edler Rohstoff): eine Güte niedriger */
