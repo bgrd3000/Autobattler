@@ -5599,8 +5599,11 @@ em.rar {
   color: #ffe9a8;
 }
 /* Verzauberung mit Einzelmodellen auf der Grafik-Engine: der Schein geht von den Figuren aus (48-gfx-glow.js),
-   der Block selbst leuchtet nicht mehr. Ohne Einzelmodelle bleibt der Rahmen (.tk.mag oben). */
-#board.gu-on .tk.mag.blk .bk {
+   der Block selbst leuchtet nicht mehr. Ohne Einzelmodelle bleibt der Rahmen (.tk.mag oben).
+   #layer liegt neben #board, nicht darin (4.12.: vorher griff die Regel nie, der Rahmen blieb). Einzelmodelle mit Figur
+   (gmon: Beschwörungen, 48-gfx-solo) tragen ebenfalls keinen Rahmen am Abzeichen. */
+#board.gu-on ~ #layer .tk.mag.blk .bk,
+#board.gu-on ~ #layer .tk.mag.gmon .tin {
   outline: none;
   box-shadow: none;
   animation: none;
@@ -9972,6 +9975,15 @@ body.typing[data-st='deploy'] .cmdb.low {
   display: none;
 }
 /* Ende Aufstellen kleine Feldzeichen */
+/* Boss-Schlacht in der Kartenwahl (33-boss.js): blutrot statt golden */
+.hspec.bossrt {
+  border-color: #c0443a;
+  background: rgba(110, 22, 18, 0.42);
+  color: #f4dcd4;
+}
+.hspec.bossrt b {
+  color: #ffb4a0;
+}
 
 </style>
     <style>
@@ -16734,7 +16746,7 @@ function eqUse(o) {
   const e = eqOf(o).c;
   if (!e || !RELI[e.r] || !RELI[e.r].use) return null;
   const U0 = RELI[e.r].use;
-  if (RELI[e.r].fx) return { use: U0.k, v: U0.v, n: RELI[e.r].n };
+  if (RELI[e.r].fx) return { use: U0.k, v: U0.v, n: RELI[e.r].n, x: U0.x || 1 };
   const v = Math.round(U0.v * rqF(e.q));
   return { use: U0.k, v: U0.k === 'heal' ? Math.min(90, v) : U0.k === 'haste' ? Math.min(150, v) : v, n: RELI[e.r].n };
 }
@@ -17433,11 +17445,14 @@ function forgeDef(id) {
     };
   if (F.sl === 't' && P.wq >= 6) for (const k in R.fx.aura) R.fx.aura[k] *= 2;
   if (F.sl === 't' && typeof isSecretArt === 'function' && isSecretArt(P)) for (const k in R.fx.aura) R.fx.aura[k] *= SECAURA;
-  /* Trank: Art nach dem stärksten Grundstein, Stärke nach der Basis aller Steine */
+  /* Trank oder Zauber: Art nach den Steinen (17-kraeuter.js), Stärke nach der Basis aller Steine */
   if (F.sl === 'c') {
+    /* Zauber aus seltenen Steinen und Paaren von Grundsteinen, sonst der Trank des Grundsteins (17-kraeuter.js) */
     const Pt = FORGE.potion[C.top.find(e => FORGE.potion[e]) || 'i'];
     const x = P.wq >= 6 ? 2 : 1;
-    R.use = { k: Pt.k, v: Math.min(Pt.max * x, Math.round(Pt.v * C.basis * x)) };
+    R.use = typeof kzWahl === 'function' ? kzWahl(P, C.basis) : { k: Pt.k, v: Math.min(Pt.max * x, Math.round(Pt.v * C.basis * x)) };
+    /* Würfe je Schlacht nach Güte des Werkstoffs */
+    R.use.x = typeof KZ !== 'undefined' ? KZ.wurf(P.wq) : 1;
   }
   RELI[id] = R;
   RS[id] = {};
@@ -17530,7 +17545,7 @@ function forgeDesc(id) {
     X = R.fx,
     pt = v => `+${Math.round(v * 100)} %`,
     num = v => `+${Math.round(v * 10) / 10}`;
-  if (R.use) return USEN[R.use.k](R.use.v);
+  if (R.use) return USEN[R.use.k](R.use.v) + (typeof kzWurfTxt === 'function' ? kzWurfTxt(R.use.x || 1) : '');
   const s = [];
   if (R.sl === 't') {
     const A = X.aura;
@@ -17582,6 +17597,117 @@ function forgeHint(sel) {
     ok ? '' : sel.some(st => !isForm(st) && !isElSt(st)) || sel.filter(isForm).length > 1 ? ' · nur ein Werkstoff und Element-Steine' : n ? '' : ' · setze Element-Steine dazu'
   }</p>`;
 }
+
+/* Autobattler · Kräuter-Rezepte: mehr Zaubersprüche (Florens, 4.12., 21:56: „Ich hätte gerne bei den Kräuter Rezepten mehr
+   Zaubersprüche"; Multiple-Choice: Sprüche aus seltenen Steinen UND aus Paaren von Grundsteinen; Würfe nach Güte).
+   Welche Wirkung ein Trank aus Kräutern hat (forgeDef, 17-forge.js → kzWahl):
+     1. ein seltener Stein dabei → sein Zauber (der stärkste seltene Stein geht vor),
+     2. sonst zwei verschiedene Grundsteine → der Zauber des Paars (die zwei stärksten),
+     3. sonst wie bisher der Trank des Grundsteins (FORGE.potion: Heil-, Eil-, Wut-, Steinhauttrank, Feuerrolle).
+   Würfe je Schlacht nach Güte des Werkstoffs (KZ.wurf): 1, ab Güte 4 zwei, bei Güte 6 drei; zwischen zwei Würfen KZ.cd Sekunden.
+   Etwa je zur Hälfte Zauber und Tränke (Florens, 4.12., 22:24: „Es sollten etwa hälfte Zauber, hälfte Tränke entstehen.
+   Evtl. Noch weitere tränke entwerfen."): 12 Zauber (6 seltene Steine, 5 Paare, Feuerrolle), 12 Tränke (3 seltene Steine,
+   5 neue aus Paaren, 4 alte aus einem Grundstein).
+   Wirkung in der Schlacht: 21-zauber.js (zbCast, zbTick). Daten je Wirkung (KZS): art, n Name, v Stärke je Basis, max, d Text. */
+
+/* Zahl im Text: deutsches Komma */
+const kzZ = v => String(v).replace('.', ',');
+
+const KZ = {
+  wurf: wq => (wq >= 6 ? 3 : wq >= 4 ? 2 : 1),
+  cd: 6,
+  /* seltene Steine: sechs Zauber, drei Tränke */
+  rare: {
+    l: 'licht',
+    z: 'blitz',
+    x: 'tod',
+    g: 'geist',
+    t: 'tiefe',
+    v: 'leere',
+    y: 'leben',
+    a: 'blut',
+    c: 'zeit'
+  },
+  /* Paare von Grundsteinen (Schlüssel alphabetisch sortiert): fünf Zauber, fünf Tränke */
+  pair: {
+    bf: 'sturmfeuer',
+    fr: 'lava',
+    df: 'hoellenfeuer',
+    bi: 'eissturm',
+    br: 'steinhagel',
+    fi: 'regen',
+    bd: 'sturmlauf',
+    ir: 'zaeh',
+    di: 'klingengift',
+    dr: 'standhaft'
+  }
+};
+
+/* art: 'z' Zauber (trifft den Feind), 't' Trank (stärkt die eigenen). Stärke v je Basis der Steine, Obergrenze max
+   (Güte 6 des Werkstoffs: doppelt, wie die Tränke), nie über cap; r = Rundung */
+const KZS = {
+  /* Zauber seltener Steine */
+  licht: { art: 'z', n: 'Blendendes Licht', v: 4, max: 40, d: v => `${v} Schaden an Feinden im Umkreis von 6 um das erste Ziel in 30 Schritt; sie machen 4 s lang 30 % weniger Schaden` },
+  blitz: { art: 'z', n: 'Kettenblitz', v: 3.5, max: 35, d: v => `trifft das erste Ziel in 30 Schritt und springt auf bis zu vier weitere (je ${v} Schaden, ohne Rüstung)` },
+  tod: { art: 'z', n: 'Todesfluch', v: 1, max: 10, r: 1, d: v => `das erste Ziel in 30 Schritt verliert 6 s lang jeden Zug ${v} LP; der Fluch springt beim Tod über` },
+  geist: { art: 'z', n: 'Geisterheulen', v: 0.6, max: 3, cap: 5, r: 1, d: v => `alle Feinde im Umkreis von 10 um das erste Ziel in 30 Schritt müssen eine Mutprobe bestehen (−${v})` },
+  tiefe: { art: 'z', n: 'Flutwelle', v: 4, max: 40, d: v => `${v} Schaden an Feinden im Umkreis von 7 um das erste Ziel in 30 Schritt; sie stecken 3 s fest` },
+  leere: { art: 'z', n: 'Bannfluch', v: 0.5, max: 3, cap: 4, r: 1, d: v => `bis zu ${v === 1 ? 'ein Feind' : v + ' Feinde'} im Umkreis von 10 um das erste Ziel in 30 Schritt verlieren ihre Verzauberung (Fähigkeiten aus Gegenständen und Steinen) und machen 6 s lang 25 % weniger Schaden` },
+  /* Tränke seltener Steine */
+  leben: { art: 't', n: 'Lebenselixier', v: 8, max: 60, cap: 90, d: v => `heilt alle eigenen Regimenter im Umkreis von 15 um ${v} % ihrer LP, sobald eines unter die Hälfte fällt` },
+  blut: { art: 't', n: 'Bluttrank', v: 1, max: 6, cap: 10, r: 1, d: v => `das Regiment opfert 10 % seiner LP: alle eigenen im Umkreis von 12 bekommen 8 s lang +${v} Angriff, sobald ein Feind auf 8 Schritt heran ist` },
+  zeit: { art: 't', n: 'Zeittrank', v: 12, max: 80, cap: 100, d: v => `hat das Regiment in 5 s mehr als 15 % seiner LP verloren, dreht es die Zeit zurück und bekommt ${v} % davon wieder` },
+  /* Zauber aus Paaren */
+  sturmfeuer: { art: 'z', n: 'Feuersturm', v: 4, max: 40, d: v => `${v} Schaden an Feinden im Umkreis von 8 um das erste Ziel in 30 Schritt; sie brennen 3 Züge` },
+  lava: { art: 'z', n: 'Lavastrom', v: 5, max: 50, d: v => `${v} Schaden an Feinden im Umkreis von 5 um das erste Ziel in 30 Schritt; sie stecken 3 s fest und brennen` },
+  hoellenfeuer: { art: 'z', n: 'Höllenfeuer', v: 8, max: 80, d: v => `ein großer Feuerball auf das erste Ziel in 35 Schritt (${v} Schaden im Umkreis von 6)` },
+  eissturm: { art: 'z', n: 'Eissturm', v: 4, max: 40, d: v => `${v} Schaden an Feinden im Umkreis von 7 um das erste Ziel in 30 Schritt; sie erstarren 2 s` },
+  steinhagel: { art: 'z', n: 'Steinhagel', v: 4.5, max: 45, d: v => `je ${v} Schaden an den drei nächsten Feinden in 35 Schritt` },
+  /* Tränke aus Paaren (neu) */
+  regen: { art: 't', n: 'Trank der Erneuerung', v: 0.6, max: 4, cap: 6, r: 0.5, d: v => `sobald das Regiment unter 70 % fällt, heilt es 10 s lang jeden Zug ${kzZ(v)} % seiner LP` },
+  sturmlauf: { art: 't', n: 'Sturmlauftrank', v: 15, max: 100, cap: 150, d: v => `sobald ein Feind auf 40 Schritt heran ist: 8 s lang ${v} % schneller und +${kzAtk(v)} Angriff` },
+  zaeh: { art: 't', n: 'Trank der Zähigkeit', v: 0.07, max: 0.35, cap: 0.5, r: 0.05, d: v => `im Nahkampf: 8 s lang nimmt das Regiment ${Math.round(v * 100)} % weniger Schaden` },
+  klingengift: { art: 't', n: 'Klingengift', v: 1, max: 8, r: 1, d: v => `im Nahkampf: 10 s lang vergiften die Treffer des Regiments – das Ziel verliert 4 s lang jeden Zug ${v} LP` },
+  standhaft: { art: 't', n: 'Trank der Unerschütterlichen', v: 3, max: 15, cap: 25, r: 1, d: v => `bei der ersten verpatzten Mutprobe: ${v} s lang besteht das Regiment jede Mutprobe` }
+};
+/* Angriff des Sturmlauftranks aus der Eile */
+const kzAtk = v => Math.max(1, Math.round(v / 25));
+
+/* Runden: r = Schritt (1 ganze Zahl, 0.5 halbe Sekunden, 0.05 Anteile), sonst ganze Zahl */
+const kzRund = (k, v) => {
+  const r = KZS[k].r || 1;
+  return Math.round(Math.round(v / r) * r * 100) / 100;
+};
+
+/* Welche Wirkung ein Trank aus Kräutern hat: { k, v } (k ist ein Zauber aus KZS oder ein Trank aus FORGE.potion) */
+function kzWahl(P, basis) {
+  const x = P.wq >= 6 ? 2 : 1,
+    stark = (A, B) => B[1] - A[1],
+    rare = P.els.filter(([e]) => KZ.rare[e]).sort(stark)[0],
+    grund = [...P.els]
+      .filter(([e]) => FORGE.potion[e])
+      .sort(stark)
+      .map(([e]) => e)
+      .filter((e, i, A) => A.indexOf(e) === i),
+    k = rare ? KZ.rare[rare[0]] : grund.length >= 2 ? KZ.pair[grund.slice(0, 2).sort().join('')] : null;
+  /* Obergrenze max, bei Güte 6 doppelt – aber nie über cap (z. B. Dampfwolke höchstens 60 % weniger Schaden) */
+  if (k && KZS[k]) return { k, v: kzRund(k, Math.max(KZS[k].r || 1, Math.min(KZS[k].cap || Infinity, KZS[k].max * x, KZS[k].v * basis * x))) };
+  const Pt = FORGE.potion[grund[0] || 'i'];
+  return { k: Pt.k, v: Math.min(Pt.max * x, Math.round(Pt.v * basis * x)) };
+}
+
+/* Texte für die Beschreibung (USEN, 17-gear.js); Tränke und Rollen ohne „einmal"/„beim ersten" – wie oft, sagt die Güte */
+for (const k in KZS) USEN[k] = v => `${KZS[k].n}: ${KZS[k].d(v)}`;
+Object.assign(USEN, {
+  heal: v => `Heiltrank: wenn das Regiment unter 40 % fällt, heilt er ${v} % der LP`,
+  fire: v => `Feuerrolle: ein Feuerball auf den ersten Gegner in 30 Schritt (${v} Schaden im Umkreis von 5)`,
+  frost: v => `Frostrolle: ein Eisstoß auf den ersten Gegner in 30 Schritt (${v} Schaden, erstarren 2 s)`,
+  rage: v => `Wuttrank: im Nahkampf +${v} Angriff für 8 s`,
+  ward: v => `Steinhaut: wird das Regiment getroffen, +${v} Rüstung für 8 s`,
+  haste: v => `Eiltrank: ${v} % schneller für 10 s`
+});
+/* Würfe je Schlacht als Zusatz zur Beschreibung */
+const kzWurfTxt = x => (x > 1 ? ` · ${x}-mal je Schlacht` : '');
 
 /* Autobattler · Geheimrezepte der Schmiede (Florens, 2.12., 23:22 – Multiple Choice: „Rezept + Chance“, „≈ 40“,
    „Gerüchte + Rezeptbuch“, normale Artefakte bleiben wie sie sind)
@@ -23321,9 +23447,12 @@ function morTest(o, us, why, xm) {
   /* General in der Nähe – oder ein Glied seiner Befehlskette (23-lines) */
   if (us.some(a => a.hp > 0 && a.side === o.side && a.ch && CHR[a.ch].gen && gapAB(a, o) <= 15) || chainMor(o, us)) m += 1;
   let ok = d6() + d6() <= o.ld + m;
+  /* Trank „Unerschütterlich" (21-zauber.js): besteht jede Mutprobe */
+  if (!ok && o.mutT > CTX.t) ok = true;
   /* Mutelixier: die erste verpatzte Mutprobe gilt als bestanden */
-  if (!ok && o.use && !o.useU && o.use.use === 'rally' && o.chHP > 0) {
-    useIt(o, () => {});
+  if (!ok && useOk(o) && (o.use.use === 'rally' || o.use.use === 'standhaft') && o.chHP > 0) {
+    /* Trank der Unerschütterlichen: danach eine Weile jede Mutprobe bestanden (17-kraeuter.js) */
+    useIt(o, () => o.use.use === 'standhaft' && (o.mutT = CTX.t + o.use.v));
     ok = true;
   }
   /* für die Anzeige: letzte Mutprobe (Ergebnis, Grund) */
@@ -23360,6 +23489,8 @@ function champFall(t, src) {
     CTX.ev.push({ k: 'chfall', a: [t.x, t.y], b: [t.x, t.y], id: t.id, tid: t.id, side: t.side, n: t.t, c: t.ch, by: src ? src.t : '' });
 }
 function hurt(t, v, us, src) {
+  /* Trank „Zähigkeit" (21-zauber.js): weniger Schaden */
+  if (CTX && t.zdT > CTX.t && v > 0) v *= 1 - t.zdV;
   /* Held im Regiment: fängt ein Viertel des Schadens ab, bis er fällt */
   if (t.chHP > 0 && v > 0) {
     const s = Math.min(t.chHP, v * 0.25);
@@ -23498,14 +23629,29 @@ const effIni = o => o.ini - (inSwamp(o) ? 2 : 0);
 const RBASE = 0.8,
   RFMIN = 0.4,
   rFall = (d, R) => RBASE * (1 - (1 - RFMIN) * Math.max(0, Math.min(1, (d / R - 0.5) / 0.5)));
+/* Verbrauchsgut bereit: noch Würfe übrig, Pause vorbei */
+const useOk = o => !!(o && o.use && !o.useU && !(CTX && o.useCd > CTX.t));
 /* Verbrauchsgut einmal einsetzen und melden */
 function useIt(o, fn) {
-  o.useU = 1;
+  /* Würfe je Schlacht nach Güte (use.x, 17-kraeuter.js); zwischen zwei Würfen eine Pause */
+  o.useN = (o.useN == null ? o.use.x || 1 : o.useN) - 1;
+  if (o.useN <= 0) o.useU = 1;
+  o.useCd = (CTX ? CTX.t : 0) + (typeof KZ !== 'undefined' ? KZ.cd : 6);
   const h0 = o.hp,
-    d0 = o.dmgD || 0;
+    d0 = o.dmgD || 0,
+    g0 = o.gu;
   fn();
-  /* Schlachtbericht: wann eingesetzt, wie viel geheilt bzw. Schaden angerichtet */
-  o.gu = { n: o.use.n, k: o.use.use, v: o.use.v, t: CTX ? Math.round(CTX.t) : 0, hp: Math.max(0, Math.round(o.hp - h0)), d: Math.round((o.dmgD || 0) - d0) };
+  /* Schlachtbericht: wann zuerst eingesetzt, wie oft, wie viel geheilt bzw. Schaden angerichtet (über alle Würfe) */
+  o.gu = {
+    n: o.use.n,
+    k: o.use.use,
+    v: o.use.v,
+    t: g0 ? g0.t : CTX ? Math.round(CTX.t) : 0,
+    c: (g0 ? g0.c || 1 : 0) + 1,
+    hp: (g0 ? g0.hp : 0) + Math.max(0, Math.round(o.hp - h0)) + (o.zbH || 0),
+    d: (g0 ? g0.d : 0) + Math.round((o.dmgD || 0) - d0)
+  };
+  o.zbH = 0;
   if (CTX && CTX.ev) CTX.ev.push({ k: 'use', a: [o.x, o.y], b: [o.x, o.y], id: o.id, tid: o.id, side: o.side, n: o.t, nm: o.use.n, u: o.use.use });
 }
 /* Angriffswert eines Treffers: Grundangriff mit Aura, Rückenwind, Schwarm, Moral, Hügel, Wetter, Gesundheit,
@@ -23714,6 +23860,12 @@ function hitEffects(u, t, us, B, T, ranged, ev, v, chg) {
     u.atk++;
   }
   /* Seuche: 5 s lang jeden Zug Schaden; springt beim Tod über (siehe hurt) */
+  /* Trank „Klingengift" (21-zauber.js): Treffer vergiften 4 s */
+  if (u.gfT > now && t.hp > 0 && !imm) {
+    t.plV = Math.max(t.plT > now ? t.plV || 0 : 0, u.gfV);
+    t.plT = now + 4;
+    t.plS = u;
+  }
   if (B.plague && t.hp > 0 && !imm) {
     t.plT = now + 5;
     t.plV = B.plague;
@@ -23821,8 +23973,10 @@ function hit(u, t, us, pierce, ev, ranged, mult) {
   let a = hitAttack(u, t, us, B, T, ranged, (mult || 1) * brkMult(u, ranged, B));
   /* Tränke beim ersten Nahkampf: Wut (Angreifer), Steinhaut (Ziel) */
   if (!ranged && CTX) {
-    if (u.use && !u.useU && u.use.use === 'rage') useIt(u, () => ((u.rageT = CTX.t + 8), (u.rageV = u.use.v)));
-    if (t.use && !t.useU && t.use.use === 'ward') useIt(t, () => ((t.wardT = CTX.t + 8), (t.wardV = t.use.v)));
+    if (useOk(u) && u.use.use === 'rage' && !(u.rageT > CTX.t)) useIt(u, () => ((u.rageT = CTX.t + 8), (u.rageV = u.use.v)));
+    if (useOk(t) && t.use.use === 'ward' && !(t.wardT > CTX.t)) useIt(t, () => ((t.wardT = CTX.t + 8), (t.wardV = t.use.v)));
+    /* Kräuter-Tränke im Nahkampf: Klingengift (Angreifer), Zähigkeit (Ziel) – 21-zauber.js */
+    if (typeof zbNah === 'function') zbNah(u, t);
   }
   const m = hitMods(u, t, us, B, T, ranged, ev, a);
   a = m.a;
@@ -23860,11 +24014,14 @@ function turnFx(u, us, ev) {
     ev.push(E('burn', { v: u.burnV, side: 1 - u.side }));
     if (u.hp <= 0) return;
   }
+  /* laufende Wirkungen der Kräuter-Tränke je Zug (21-zauber.js) */
+  if (typeof zbTick === 'function') zbTick(u, us, ev);
+  if (u.hp <= 0) return;
   /* Verbrauchsgüter des Helden: Heiltrank, Eiltrank, Zauberrollen */
-  if (u.use && !u.useU && u.chHP > 0) {
+  if (useOk(u) && u.chHP > 0) {
     const K = u.use.use;
     if (K === 'heal' && u.hp < u.max * 0.4) useIt(u, () => (u.hp = Math.min(u.max, u.hp + (u.max * u.use.v) / 100)));
-    else if (K === 'haste' && u.spd) useIt(u, () => ((u.hasteT = CTX.t + 10), (u.spd0 = u.spd), (u.spd *= 1 + u.use.v / 100)));
+    else if (K === 'haste' && u.spd && !u.hasteT) useIt(u, () => ((u.hasteT = CTX.t + 10), (u.spd0 = u.spd), (u.spd *= 1 + u.use.v / 100)));
     else if (K === 'fire' || K === 'frost') {
       const tg = us
         .filter(o => o.hp > 0 && o.side !== u.side && !UB(o).king && dist(o, u) <= 30)
@@ -23879,6 +24036,8 @@ function turnFx(u, us, ev) {
           ev.push(Object.assign({ k: 'boom', a: [u.x, u.y], b: [tg.x, tg.y], id: u.id, tid: tg.id, side: u.side, n: u.t, v: u.use.v }, { area: hl.map(o => [o.x, o.y, u.use.v]) }));
         });
     }
+    /* Zauber der Kräuter-Rezepte (21-zauber.js) */
+    else if (typeof zbCast === 'function') zbCast(u, us, ev);
   }
   if (u.hasteT && u.hasteT <= CTX.t) {
     u.spd = u.spd0 || u.spd;
@@ -25199,6 +25358,165 @@ function place(us, side, m) {
       used.push({ x: pos.x, y: pos.y, w: F.w, d: F.d });
     });
 }
+
+/* Autobattler · Zauber der Kräuter-Rezepte in der Schlacht (Daten und Wahl: 17-kraeuter.js).
+   Der Held eines Regiments wirkt den Zauber seines Tranks, sobald die Bedingung erfüllt ist; useIt (21-combat.js) zählt die
+   Würfe (use.x) und hält die Pause dazwischen (KZ.cd). Aufruf aus actTurn (21-combat.js) über zbCast. */
+
+/* nächster Feind (ohne Lager) in Reichweite r */
+const zbZiel = (u, us, r) =>
+  us
+    .filter(o => o.hp > 0 && o.side !== u.side && !UB(o).king && dist(o, u) <= r)
+    .sort((p, q) => dist(p, u) - dist(q, u))[0];
+/* Feinde im Umkreis r um einen Punkt */
+const zbUm = (u, us, p, r) => us.filter(o => o.hp > 0 && o.side !== u.side && !UB(o).king && dist(o, p) <= r);
+/* eigene im Umkreis r */
+const zbEigene = (u, us, r) => us.filter(o => o.hp > 0 && o.side === u.side && !UB(o).king && (o === u || dist(o, u) <= r));
+/* Ereignis für Wiedergabe und Bericht: Ring am Ziel, Zahlen über den Getroffenen */
+function zbEv(u, ev, tg, hl, v) {
+  ev.push({ k: 'zaub', a: [tg.x, tg.y], b: [tg.x, tg.y], id: u.id, tid: tg.id, side: u.side, n: u.t, nm: u.use.n, z: u.use.use, v, area: v ? hl.map(o => [o.x, o.y, v]) : [] });
+}
+/* Schaden an allen Getroffenen, dazu eine Wirkung je Ziel */
+function zbTreffer(u, us, ev, tg, hl, v, fx) {
+  useIt(u, () => {
+    hl.forEach(o => {
+      if (v) hurt(o, v, us, u);
+      /* Unberührbar (Fähigkeit imm) schützt vor den Zuständen, nicht vor dem Schaden */
+      if (fx && o.hp > 0 && !UB(o).imm) fx(o);
+    });
+    zbEv(u, ev, tg, hl, v);
+  });
+  return true;
+}
+/* Flächenzauber auf das erste Ziel in Reichweite R: Umkreis r, Schaden v, Wirkung fx */
+const zbFlaeche = (R, r, dmg, fx) => (u, us, ev, v) => {
+  const tg = zbZiel(u, us, R);
+  return tg ? zbTreffer(u, us, ev, tg, zbUm(u, us, tg, r), dmg ? v : 0, fx && (o => fx(o, v, u))) : false;
+};
+
+const ZB = {
+  licht: zbFlaeche(30, 6, true, o => ((o.feV = Math.max(o.feT > CTX.t ? o.feV || 0 : 0, 0.3)), (o.feT = CTX.t + 4))),
+  blitz: (u, us, ev, v) => {
+    const tg = zbZiel(u, us, 30);
+    if (!tg) return false;
+    const hl = [tg];
+    let last = tg;
+    for (let k = 0; k < 4; k++) {
+      const o = zbUm(u, us, last, 15).filter(o => !hl.includes(o)).sort((p, q) => dist(p, last) - dist(q, last))[0];
+      if (!o) break;
+      hl.push(o);
+      last = o;
+    }
+    return zbTreffer(u, us, ev, tg, hl, v);
+  },
+  leben: (u, us, ev, v) => {
+    const L = zbEigene(u, us, 15);
+    if (!L.some(o => o.hp < o.max * 0.5)) return false;
+    useIt(u, () =>
+      L.forEach(o => {
+        const h = Math.min(o.max - o.hp, (o.max * v) / 100);
+        if (h <= 0) return;
+        o.hp += h;
+        if (o !== u) u.zbH = (u.zbH || 0) + Math.round(h);
+        ev.push({ k: 'heal', a: [u.x, u.y], b: [o.x, o.y], id: u.id, tid: o.id, side: u.side, n: u.t, v: Math.round(h) });
+      })
+    );
+    return true;
+  },
+  tod: zbFlaeche(30, 0, false, (o, v, u) => ((o.plT = CTX.t + 6), (o.plV = v), (o.plS = u))),
+  geist: (u, us, ev, v) => {
+    const tg = zbZiel(u, us, 30);
+    return tg ? zbTreffer(u, us, ev, tg, zbUm(u, us, tg, 10), 0, o => morTest(o, us, 'fear', Math.round(v))) : false;
+  },
+  tiefe: zbFlaeche(30, 7, true, o => (o.root = CTX.t + 3)),
+  leere: (u, us, ev, v) => {
+    const tg = zbZiel(u, us, 30);
+    if (!tg) return false;
+    /* Verzauberte zuerst (Fähigkeiten aus Gegenständen und Steinen, o.B), dann die stärksten */
+    const hl = zbUm(u, us, tg, 10)
+      .sort((p, q) => !!q.B - !!p.B || q.hp - p.hp)
+      .slice(0, Math.max(1, Math.round(v)));
+    return zbTreffer(u, us, ev, tg, hl, 0, o => {
+      if (o.B) (o.B = undefined), (o.ess = '');
+      o.feV = Math.max(o.feT > CTX.t ? o.feV || 0 : 0, 0.25);
+      o.feT = CTX.t + 6;
+    });
+  },
+  blut: (u, us, ev, v) => {
+    if (!zbZiel(u, us, 8)) return false;
+    useIt(u, () => {
+      u.hp = Math.max(1, u.hp - u.max * 0.1);
+      zbEigene(u, us, 12).forEach(o => ((o.rageV = Math.max(o.rageT > CTX.t ? o.rageV || 0 : 0, v)), (o.rageT = CTX.t + 8)));
+    });
+    return true;
+  },
+  /* Zeittrank: holt einen Teil der LP zurück, die in den letzten 5 s verloren gingen (Verlauf in zbTick) */
+  zeit: (u, us, ev, v) => {
+    const h0 = zbVerlauf(u);
+    if (h0 - u.hp < u.max * 0.15) return false;
+    useIt(u, () => {
+      u.hp = Math.min(u.max, u.hp + ((h0 - u.hp) * v) / 100);
+      u.zh = [];
+    });
+    return true;
+  },
+  sturmfeuer: zbFlaeche(30, 8, true, (o, v) => ((o.burnT = 3), (o.burnV = Math.max(o.burnV || 0, Math.max(1, Math.round(v / 3)))))),
+  lava: zbFlaeche(30, 5, true, (o, v) => ((o.root = CTX.t + 3), (o.burnT = 2), (o.burnV = Math.max(o.burnV || 0, Math.max(1, Math.round(v / 4)))))),
+  hoellenfeuer: zbFlaeche(35, 6, true),
+  eissturm: zbFlaeche(30, 7, true, o => (o.frz = CTX.t + 2)),
+  steinhagel: (u, us, ev, v) => {
+    const hl = zbUm(u, us, u, 35)
+      .sort((p, q) => dist(p, u) - dist(q, u))
+      .slice(0, 3);
+    return hl.length ? zbTreffer(u, us, ev, hl[0], hl, v) : false;
+  },
+  /* Tränke aus Paaren */
+  regen: (u, us, ev, v) => (u.hp < u.max * 0.7 && !(u.rgT > CTX.t) ? (useIt(u, () => ((u.rgT = CTX.t + 10), (u.rgV = v))), true) : false),
+  sturmlauf: (u, us, ev, v) => {
+    if (!zbZiel(u, us, 40) || u.hasteT || !u.spd) return false;
+    useIt(u, () => {
+      u.hasteT = CTX.t + 8;
+      u.spd0 = u.spd;
+      u.spd *= 1 + v / 100;
+      u.rageV = Math.max(u.rageT > CTX.t ? u.rageV || 0 : 0, kzAtk(v));
+      u.rageT = CTX.t + 8;
+    });
+    return true;
+  }
+  /* zaeh, klingengift: im Nahkampf (zbNah); standhaft: bei der Mutprobe (morTest, 21-combat.js) */
+};
+
+/* LP vor 5 s (höchster Stand im Fenster) */
+const zbVerlauf = u => (u.zh || []).reduce((m, [, h]) => Math.max(m, h), u.hp);
+
+/* je Zug: Verlauf für den Zeittrank, Heilung des Tranks der Erneuerung */
+function zbTick(u, us, ev) {
+  if (!u.use || !CTX) return;
+  if (u.use.use === 'zeit') {
+    (u.zh = u.zh || []).push([CTX.t, u.hp]);
+    while (u.zh.length && u.zh[0][0] < CTX.t - 5) u.zh.shift();
+  }
+  if (u.rgT > CTX.t && u.hp > 0 && u.hp < u.max) {
+    const h = Math.min(u.max - u.hp, (u.max * u.rgV) / 100);
+    u.hp += h;
+    if (u.gu) u.gu.hp += Math.round(h);
+  }
+}
+
+/* im Nahkampf (aus hitStrike, 21-combat.js): Klingengift für den Angreifer, Zähigkeit für das Ziel */
+function zbNah(u, t) {
+  if (useOk(u) && u.use.use === 'klingengift' && u.chHP > 0) useIt(u, () => ((u.gfT = CTX.t + 10), (u.gfV = u.use.v)));
+  if (useOk(t) && t.use.use === 'zaeh' && t.chHP > 0 && !(t.zdT > CTX.t)) useIt(t, () => ((t.zdT = CTX.t + 8), (t.zdV = t.use.v)));
+}
+
+/* einen Zauber wirken, wenn seine Bedingung erfüllt ist */
+function zbCast(u, us, ev) {
+  const Z = ZB[u.use.use];
+  return Z ? Z(u, us, ev, u.use.v) : false;
+}
+
+/* Text im Schlachtbericht und in der Wiedergabe (VTXT, 19-volk.js) */
+if (typeof VTXT !== 'undefined') VTXT.zaub = (e, who, n) => `${who}: ${n} wirkt ${e.nm || 'einen Zauber'}${e.v ? ` (−${e.v})` : ''}.`;
 
 /* ── Fall des Lagers (Florens, 2.12.2026, 23:33: „Wenn das Lager vernichtet wird, gibt es nur noch einen Moral-Malus.
    Die Schlacht endet nicht sofort.“) ──────────────────────────────────────────────────────────────────────────
@@ -28815,6 +29133,7 @@ function aiBuild(ai, r) {
     if (!isK(u)) u.pos = u.pos || { x: 0, y: 0 };
   });
   formPos(ai.army, 1, S.map, 'linie');
+  aiVorfeld(ai.army, 1, S.map); /* Aufklärer ins Vorfeld (32-ai-vorfeld.js) */
   ai.army.forEach(u => (u.ord = 'auto'));
   aiPressMark(ai); /* Druck im Endlos-Feldzug (33-ai-endlos.js) */
 }
@@ -28884,6 +29203,44 @@ function aiForge(ai, us, r) {
       if (slotOf(it.r) === pick.sl) eqOf(pick.x)[pick.sl] = { r: it.r, q: it.q || 2 };
       else aiEquip(us, ai.chr, it);
     }
+  }
+}
+
+/* Autobattler · KI-Aufklärer ins Vorfeld (Florens, 4.12., 22:48: „Gibt es noch Aufklärer, die weiter vorne stehen
+   können?“ – Multiple-Choice „KI nutzt Vorfeld“; claude/aufstellzone-vorfeld.md).
+   Nach der Aufstellung der KI (32-ai.js, 33-neutral.js) rückt jeder Aufklärer (isScout, 13-tactics.js) so weit ins
+   Vorfeld vor, wie Platz ist – höchstens bis zur Linie ZY − SCOUT_Y, wie beim Spieler. Steht er schon dort oder ist
+   kein Platz, bleibt er stehen. Schalter AIVF.on = 0 → wie vorher. */
+const AIVF = { on: 1, step: 1, dx: [0, -3, 3, -6, 6, -10, 10] };
+function aiVorfeld(us, side, m) {
+  if (!AIVF.on) return;
+  if (isLat(m) && !LATF.on) return withFrame(m, () => aiVorfeld(us, side, m));
+  const R = m ? baked(m) : null,
+    Y = y => (side ? GH - y : y),
+    rect = u => ({ x: u.pos.x, y: u.pos.y, ...uForm(u) });
+  /* vorn zuerst: wer schon weit vorn steht, nimmt sich zuerst den Platz davor */
+  const sc = us.filter(u => u.pos && !isK(u) && isScout(u.t)).sort((a, b) => Y(a.pos.y) - Y(b.pos.y));
+  for (const u of sc) {
+    const F = uForm(u),
+      cls = U[u.t].cls,
+      y0 = Y(u.pos.y),
+      yTop = zoneY(u.t) + F.d / 2 + 0.3,
+      others = us.filter(o => o !== u && o.pos).map(rect),
+      ok = (x, y) =>
+        x >= F.w / 2 &&
+        x <= GW - F.w / 2 &&
+        spotRect(R, cls, x, Y(y), F.w, F.d) &&
+        !others.some(o => rectHit(o, { x, y: Y(y), w: F.w, d: F.d }, 0.6));
+    let pos = null;
+    for (let y = yTop; y < y0 - 0.5 && !pos; y += AIVF.step)
+      for (const dx of AIVF.dx) {
+        const x = u.pos.x + dx;
+        if (ok(x, y)) {
+          pos = { x, y };
+          break;
+        }
+      }
+    if (pos) u.pos = { x: +pos.x.toFixed(1), y: +Y(pos.y).toFixed(1) };
   }
 }
 
@@ -35236,6 +35593,7 @@ function neuArmy(f, ref) {
     if (!isK(u)) u.pos = u.pos || { x: 0, y: 0 };
   });
   formPos(army, 1, S.map, 'linie');
+  aiVorfeld(army, 1, S.map); /* Aufklärer ins Vorfeld (32-ai-vorfeld.js) */
   army.forEach(u => (u.ord = 'auto'));
   return { n: L[rnd(L.length)], fac: f, neu: 1, units: us, army, king, chr: [], stash: [], rels: [], form: '', smart: 0 };
 }
@@ -35374,6 +35732,299 @@ function neuRules(ul) {
       .join(' ')}`,
     `Ab Schlacht ${NEUQ.from} hält manchmal (${Math.round(NEUQ.p * 100)} %) ein neutrales Heer eines der Felder in der Kartenwahl. Wählst du es, kämpfst du in dieser Runde gegen das neutrale Heer statt gegen das geplante KI-Heer – dafür gibt es doppelte Beute. Welches Heer, hängt an der Landschaft (Monster im Winter und im Aschenland, Raubritter im Herbst- und Blütenland …). Auch Ereignisse bringen Begegnungen: Überfall auf den Wagenzug, Wegzoll, eine Bestie, Abtrünnige.`,
     `Neutrale Heere sind so groß und so stark wie das KI-Heer der gleichen Schlacht; der Druck ab Schlacht ${AIX.from} gilt auch für sie. Sie stehen nicht in der Rangliste und werden nicht zum Erzfeind. Ein verlorener Kampf kostet ein Leben wie jeder andere.`
+  ]);
+}
+
+/* Autobattler · Boss-Schlachten (Florens, 4.12.2026, 21:36: „Nach vielen gewonnenen Schlachten kommen schwierige
+   Boss-Schlachten. High risk high reward. Nur mit starker ausgerüsteter Armee zu besiegen.“)
+   Multiple-Choice: nach einer Siegesserie, wählbar · Niederlage: ein Regiment geht verloren · Sieg: einzigartiges
+   Boss-Artefakt und ein Verbündeter aus dem Gefolge · Monsterfürsten und Kriegsherren im Wechsel.
+   ABLAUF: Nach BOSSQ.streak Siegen in Folge (ab Schlacht BOSSQ.from) hält ein Boss eines der Felder der Kartenwahl
+   (S.rboss). Ausweichen geht – das Angebot bleibt, solange die Serie hält. Wählst du das Feld, kämpfst du in dieser
+   Runde gegen den Boss statt gegen das geplante KI-Heer (wie ein neutrales Heer: S.neuOpp, 33-neutral.js; keine
+   Rangliste, kein Erzfeind). Danach beginnt die Serie von vorn, und der nächste Boss ist von der anderen Art.
+   MONSTERFÜRST (BOSSM): ein Monsterheer (neuArmy 'nm') mit (BOSSQ.ret + BOSSQ.retR × Schlacht)-fachem Wert des KI-Heeres, dazu der Fürst selbst
+   als eigenes, riesiges Regiment (Einheiten unten, Figur in 48-gfx-boss.js).
+   KRIEGSHERR (BOSSH): die Elite des stärksten KI-Heeres eines fremden Volkes – jedes Regiment BOSSQ.hs Sterne
+   und BOSSQ.hq Güte mehr, aufgefüllt bis BOSSQ.herr-fachem Wert, angeführt von einem Kriegsherrn mit eigenem Namen.
+   Werte ändern: BOSSQ. Neuer Monsterfürst: Eintrag in BOSSM (+ Einheit in BOSSU, Figur in 48-gfx-boss.js);
+   Kriegsherr eines neuen Volkes: Eintrag in BOSSH (sonst gilt BOSSH['*']). Nur Einzelspiel. */
+/* ret + retR × Schlacht: Wert des Monster-Gefolges gegenüber dem KI-Heer (wächst, weil der Fürst selbst nicht mitwächst);
+   herr: Wert der Kriegsherren-Elite, hs/hq: Sterne/Güte mehr je Regiment. Gemessen (4.12., stärkstes KI-Heer als
+   „starke Armee“): gegen ein gewöhnliches Heer ~75 % Siege, gegen einen Boss rund ein Drittel bis zur Hälfte davon. */
+const BOSSQ = { on: 1, streak: 3, from: 4, ret: 1.25, retR: 0.05, herr: 1.55, hs: 0, hq: 2, ally: 2, aq: 4 };
+
+/* ── Fürsten der Wildnis: eigene, riesige Einheiten (Volk Monster, nicht baubar) ── */
+const BOSSU = {
+  bTK: { n: 'Grimmzahn, der Trollkönig', role: 'monster', hp: 230, atk: 13, arm: 4, ini: 3, val: 16, spd: 5, cls: 'beast', bd: 'giant', tr: 1, meta: ['morale'], rg: 8, fear: 1, splash: 1, wp: '', sym: 'u-bear', dx: 'Ein Troll so alt wie die Steinbrücke – jede Wunde schließt sich, während er zuschlägt' },
+  bHK: { n: 'Ymir, König der Hügel', role: 'monster', hp: 280, atk: 17, arm: 3, ini: 2, val: 18, spd: 5, cls: 'beast', bd: 'giant', tr: 1, meta: ['morale'], fear: 1, splash: 1, wp: '', sym: 'u-bear', dx: 'Der größte der Riesen; sein Baumstamm fegt ganze Glieder um' },
+  bWM: { n: 'Die Weiße Mutter', role: 'monster', hp: 190, atk: 15, arm: 2, ini: 8, val: 16, spd: 9, cls: 'beast', tr: 1, meta: ['scent'], hunt: 1, fear: 1, wp: '', bk: 'tiger', sym: 'u-bear', dx: 'Die Säbelzahnkatze, nach der die Rudel jagen – sie springt zuerst an die Verwundeten' }
+};
+for (const t in BOSSU) {
+  const u = { ...BOSSU[t], fac: 'nm', tier: 1, boss: 1 };
+  u.rk = volkRk(u);
+  u.lpm = Math.max(0.05, Math.round((u.hp / u.tr) * 100) / 100);
+  u.hp = Math.max(1, Math.round(u.tr * u.lpm));
+  U[t] = u;
+  ROLE[t] = u.role;
+  setDens(u);
+  FMX[t] = fmOf(t);
+}
+
+/* Boss-Artefakte (Platz ✦ Artefakt der Charaktere, Werte schon in voller Stärke wie die Helden-Artefakte) */
+const BOSSA = {
+  xBTK: ['Trollherz', { hp: 24, arm: 2 }, { rg: 4 }, 'GE', '#7aa05a'],
+  xBHK: ['Krone des Hügelkönigs', { hp: 20, atk: 4 }, { fear: 1 }, 'GE', '#c8a060'],
+  xBWM: ['Fang der Weißen Mutter', { atk: 6, ini: 3 }, { hunt: 3 }, 'LI', '#f0ece0'],
+  xBba: ['Kriegshorn des Großkhans', { hp: 16, atk: 4 }, { berserk: 1 }, 'GE', '#c06a3a'],
+  xBde: ['Schattenkrone der Hexenkönigin', { atk: 4, ini: 4 }, { dodge: 0.25 }, 'MA', '#8a6ad0'],
+  xBzw: ['Hammer des Hochkönigs', { atk: 6, arm: 2 }, { stun: 1 }, 'GE', '#d0a040'],
+  xBor: ['Banner des Großmeisters', { hp: 20, ld: 4 }, { holy: 1 }, 'LI', '#e8e0c0'],
+  xBhe: ['Sternenklinge des Phönixkönigs', { atk: 6, ini: 3 }, { echo: 0.25 }, 'LI', '#fff0a0'],
+  xBgr: ['Herzholz des Ersten Baumes', { hp: 26, arm: 2 }, { root: 1 }, 'GE', '#6a8a3a'],
+  xBmb: ['Schleimkrone des Moorkönigs', { hp: 22, atk: 3 }, { sap: 1 }, 'MA', '#6a9a8a'],
+  'xB*': ['Siegel des Kriegsherrn', { hp: 16, atk: 4, ini: 2 }, { fear: 1 }, 'GE', '#d0b060']
+};
+for (const id in BOSSA) {
+  const [n, st, tr, ic, c] = BOSSA[id];
+  RELI[id] = { n, ic, c, sl: 'a', leg: 1, boss: 1, tr: { ...tr }, d: '' };
+  RS[id] = { ...st };
+}
+
+/* Monsterfürsten: Einheit, Gefolge (Gewichte), Artefakt, Verbündeter */
+const BOSSM = [
+  { u: 'bTK', w: { nTR: 4, nHB: 2, nWR: 1 }, a: 'xBTK', ally: 'nTR', t: 'Unter der Steinbrücke hat Grimmzahn seine Brut gesammelt.' },
+  { u: 'bHK', w: { nRI: 2, nHB: 3, nTR: 2 }, a: 'xBHK', ally: 'nRI', t: 'Die Erde bebt: Ymir steigt mit seinen Riesen von den Hügeln.' },
+  { u: 'bWM', w: { nSZ: 4, nWR: 3 }, a: 'xBWM', ally: 'nSZ', t: 'Im Schnee leuchten hundert Augenpaare – die Weiße Mutter jagt.' }
+];
+/* Kriegsherren je Volk: Namen und Artefakt ('*' für Völker ohne eigenen Eintrag) */
+const BOSSH = {
+  ba: { n: ['Khagan Brannok', 'Ulfgar Schädelthron'], a: 'xBba' },
+  de: { n: ['Hexenkönigin Morathiel', 'Fürst Vaelrith der Kalte'], a: 'xBde' },
+  zw: { n: ['Hochkönig Thorgrim', 'Runenfürst Balin Eisenbart'], a: 'xBzw' },
+  or: { n: ['Großmeister Aldric', 'Ordensmarschall Konrad'], a: 'xBor' },
+  he: { n: ['Phönixkönig Aenarion', 'Prinzessin Alarielle Sternwacht'], a: 'xBhe' },
+  gr: { n: ['Der Erste Baum', 'Die Dornenmutter'], a: 'xBgr' },
+  mb: { n: ['Der Moorkönig', 'Krötenfürst Gulgasch'], a: 'xBmb' },
+  '*': { n: ['Der Kriegsherr'], a: 'xB*' }
+};
+const bossOn = () => !!BOSSQ.on && !!S && !S.mp && !!S.fac,
+  bossKind = () => ((S.bossN || 0) % 2 ? 'herr' : 'monster'),
+  bossH = f => BOSSH[f] || BOSSH['*'],
+  /* stärkstes KI-Heer eines fremden Volkes (Vorbild des Kriegsherrn) */
+  bossRefAi = () => {
+    const L = (S.ai || []).filter(a => a.fac !== S.fac && !(VOLK[a.fac] && VOLK[a.fac].neu));
+    return (L.length ? L : S.ai || []).slice().sort((a, b) => neuVal(b.army || b.units) - neuVal(a.army || a.units))[0] || null;
+  };
+/* Angebot für die nächste Kartenwahl festlegen: Art und welcher Boss */
+function bossPlan() {
+  const k = bossKind();
+  if (k === 'monster') {
+    const m = (S.bossM || 0) % BOSSM.length;
+    return { k, m, n: U[BOSSM[m].u].n };
+  }
+  const ai = bossRefAi();
+  if (!ai) return null;
+  const H = bossH(ai.fac);
+  return { k, f: ai.fac, ai: ai.n, n: H.n[(S.bossHn || 0) % H.n.length] };
+}
+const bossClone = o => JSON.parse(JSON.stringify(o));
+/* Heer eines Monsterfürsten */
+function bossMonster(P, ref) {
+  const B = BOSSM[P.m],
+    g0 = NEUQ.grow,
+    w0 = NEUF.nm.w;
+  NEUQ.grow = BOSSQ.ret + BOSSQ.retR * S.round;
+  NEUF.nm.w = B.w;
+  let A;
+  try {
+    A = neuArmy('nm', ref);
+  } finally {
+    NEUQ.grow = g0;
+    NEUF.nm.w = w0;
+  }
+  const q = Math.min(10, Math.floor(S.round / 3) + BOSSQ.hq),
+    s = S.round >= 16 ? 3 : S.round >= 9 ? 2 : 1,
+    boss = { uid: S.uid++, t: B.u, s, b: zero(), f: 0, pos: null, el: '', q, kip: 1, lead: 1, ord: 'auto' };
+  A.units.forEach(u => (u.lead = 0));
+  A.units.unshift(boss);
+  A.army.unshift(boss);
+  return A;
+}
+/* Heer eines Kriegsherrn: Elite des stärksten fremden KI-Heeres */
+function bossHerr(P, ref) {
+  const ai = (S.ai || []).find(a => a.n === P.ai) || bossRefAi(),
+    src = (ai.army && ai.army.length ? ai.army : ai.units).filter(u => !isK(u)),
+    us = bossClone(src).map(u => {
+      u.uid = S.uid++;
+      u.s = Math.min(3, (u.s || 1) + BOSSQ.hs);
+      u.q = Math.min(10, (u.q || 0) + BOSSQ.hq);
+      u.pos = null;
+      u.lead = 0;
+      if (u.ch) u.ch.id = S.uid++;
+      return u;
+    }),
+    V = Math.max(neuVal(ref && ref.army) || 0, neuVal(src)) * BOSSQ.herr;
+  for (let k = 0; k < 4 && us.length && neuVal(us) < V; k++) {
+    const c = bossClone(us[rnd(us.length)]);
+    c.uid = S.uid++;
+    c.ch = null;
+    c.eq = {};
+    us.push(c);
+  }
+  const best = us.slice().sort((a, b) => neuVal([b]) - neuVal([a]))[0];
+  if (best) best.lead = 1;
+  const king = { uid: S.uid++, t: 'KNG', s: 1, b: zero(), f: 0, pos: null, el: '', kr: S.round };
+  return { n: P.n, fac: ai.fac, neu: 1, units: us, army: [...us, king], king, chr: [], stash: [], rels: [], form: '', smart: ai.smart || 1 };
+}
+/* Boss-Heer aufstellen (ref = Vorbild für den Wert, meist das geplante KI-Heer) */
+function bossBuild(P, ref) {
+  const A = P.k === 'monster' ? bossMonster(P, ref) : bossHerr(P, ref);
+  A.boss = P;
+  A.n = P.n;
+  A.lead = P.n;
+  A.gn = P.n;
+  place(A.army, 1, S.map);
+  A.army.forEach(u => {
+    if (!isK(u)) u.pos = u.pos || { x: 0, y: 0 };
+  });
+  formPos(A.army, 1, S.map, 'linie');
+  A.army.forEach(u => (u.ord = u.ord || 'auto'));
+  return A;
+}
+/* Boss als Gegner dieser Runde (wie neuSwap in 33-neutral.js) */
+function bossSwap(P) {
+  const A = bossBuild(P, S.opp && !S.opp.neu ? S.opp : neuRef()),
+    old = S.ename;
+  S.neuOpp = A;
+  S.neuR = S.round;
+  S.bossR = S.round;
+  S.opp = A;
+  S.ename = `${A.n} · Boss`;
+  if (old) {
+    S.msg0 = (S.msg0 || '').split(old).join(S.ename);
+    S.msg = (S.msg || '').split(old).join(S.ename);
+  }
+  if (S.enemy) S.enemy = A.army;
+  if (typeof DUELQ !== 'undefined') DUELQ.key = '';
+  return A;
+}
+const bossIsOpp = () => !!(S && S.opp && S.opp.boss && S.bossR === S.round);
+/* Sieg: Artefakt (einzigartig – schon erbeutete werden durch ein anderes Boss-Artefakt ersetzt) und Verbündeter */
+function bossWin(P) {
+  const got = (S.bossArt = S.bossArt || []),
+    want = P.k === 'monster' ? BOSSM[P.m].a : bossH(P.f).a,
+    free = Object.keys(BOSSA).filter(id => !got.includes(id)),
+    id = !got.includes(want) ? want : free.length ? free[rnd(free.length)] : '',
+    out = [];
+  if (id) {
+    got.push(id);
+    S.stash.push({ type: 'rel', r: id, q: BOSSQ.aq });
+    out.push(`Artefakt <b>${RELI[id].n}</b> (✦, für einen Charakter) liegt im Lager`);
+  }
+  const at = P.k === 'monster' ? BOSSM[P.m].ally : ((S.opp.units || []).filter(u => !U[u.t].boss).sort((a, b) => (U[b.t].val || 0) - (U[a.t].val || 0))[0] || {}).t;
+  if (at && U[at]) {
+    const u = mk(at, '', Math.min(10, Math.floor(S.round / 3)));
+    u.s = BOSSQ.ally;
+    u.gn = `Gefolge von ${P.n}`;
+    S.units.push(u);
+    out.push(`<b>${U[at].n}</b> (${'★'.repeat(u.s)}) aus dem Gefolge schließen sich dir an`);
+  }
+  return out.join(' · ');
+}
+/* Niederlage: das Regiment mit den schwersten Verlusten ist verloren (Charakter und Ausrüstung bleiben im Lager);
+   das letzte Regiment bleibt immer */
+function bossLoss(r) {
+  const L = S.units.filter(u => !isK(u));
+  if (L.length < 2) return '';
+  const dead = {};
+  (r.casU || []).forEach(([s, id, d]) => s === 0 && (dead[id] = (dead[id] || 0) + d));
+  const sh = u => (dead[u.uid] || 0) / Math.max(1, typeof glTroops === 'function' ? glTroops(u) : U[u.t].tr || 1),
+    v = L.slice().sort((a, b) => sh(b) - sh(a) || (U[b.t].val || 0) - (U[a.t].val || 0))[0];
+  if (v.ch) {
+    S.chr.push(v.ch);
+    v.ch = null;
+  }
+  Object.values(eqOf(v)).forEach(e => e && e.r && S.stash.push({ type: 'rel', r: e.r, q: e.q || 2 }));
+  v.eq = {};
+  S.units = S.units.filter(u => u !== v);
+  return `<b>${v.gn || U[v.t].n}</b> sind gefallen – das Regiment ist verloren. Charakter und Ausrüstung liegen im Lager.`;
+}
+
+/* ── Anschlüsse ── */
+{
+  /* Kartenwahl: nach der Siegesserie hält ein Boss eines der Felder */
+  const next0 = next;
+  next = function () {
+    next0();
+    S.rboss = null;
+    if (!bossOn() || S.phase !== 'route' || !S.ropts || (S.bossW || 0) < BOSSQ.streak || S.round + 1 < BOSSQ.from) return;
+    const free = S.ropts.filter(i => !(S.rspec && S.rspec.i === i) && S.hort !== i && !MAPS[i].site && !(S.rneu && S.rneu.i === i));
+    const P = free.length && bossPlan();
+    if (!P) return;
+    S.rboss = { ...P, i: free[rnd(free.length)] };
+  };
+  const route0 = route;
+  route = function (i) {
+    S.bossNext = bossOn() && S.rboss && S.rboss.i === i ? S.rboss : null;
+    return route0(i);
+  };
+}
+ROUTETAGS.push(i => {
+  const P = S.rboss;
+  if (!P || P.i !== i) return '';
+  const what = P.k === 'monster' ? 'Monsterfürst' : `Kriegsherr der ${FAC[P.f] ? FAC[P.f].n : ''}`;
+  return `<span class="hspec bossrt">☠ <b>Boss: ${P.n}</b> (${what}) hält dieses Feld – weit stärker als jedes Heer bisher. <b>Sieg:</b> einzigartiges Artefakt und ein Verbündeter aus dem Gefolge. <b>Niederlage:</b> dein Regiment mit den schwersten Verlusten ist verloren.</span>`;
+});
+hookOn('round', () => {
+  if (!bossOn()) return;
+  if (S.bossMsg) {
+    S.msg0 = (S.msg0 || '') + S.bossMsg;
+    S.msg = (S.msg || '') + S.bossMsg;
+    S.bossMsg = '';
+  }
+  if (!S.bossNext) return;
+  const P = S.bossNext;
+  S.bossNext = null;
+  const A = bossSwap(P),
+    t = ` <b>☠ Boss-Schlacht:</b> ${P.k === 'monster' ? BOSSM[P.m].t : `${A.n} führt die Elite der ${FAC[A.fac].n} – jedes Regiment erfahrener und besser ausgerüstet.`} Sieg: Artefakt und Verbündeter. Niederlage: ein Regiment ist verloren.`;
+  S.msg0 = (S.msg0 || '') + t;
+  S.msg = (S.msg || '') + t;
+  if (typeof foeRound === 'function') foeRound();
+});
+hookOn('battle', r => {
+  if (!bossOn() || !r || S.bossBR === S.round) return;
+  S.bossBR = S.round;
+  if (bossIsOpp()) {
+    const P = S.opp.boss,
+      t = r.out === 'win' ? bossWin(P) : r.out === 'loss' ? bossLoss(r) : '';
+    S.bossMsg = t ? ` <b>☠ ${P.n}${r.out === 'win' ? ' ist besiegt' : ' siegt'}:</b> ${t}.` : '';
+    (S.bossLog = S.bossLog || []).push({ r: S.round, n: P.n, out: r.out });
+    S.bossW = 0;
+    S.bossN = (S.bossN || 0) + 1;
+    if (P.k === 'monster') S.bossM = (S.bossM || 0) + 1;
+    else S.bossHn = (S.bossHn || 0) + 1;
+    return;
+  }
+  if (r.out === 'win') S.bossW = (S.bossW || 0) + 1;
+  else if (r.out === 'loss') S.bossW = 0;
+});
+hookOn('newRun', () => {
+  S.bossW = 0;
+  S.bossN = 0;
+  S.bossM = 0;
+  S.bossHn = 0;
+  S.rboss = null;
+  S.bossNext = null;
+  S.bossMsg = '';
+  S.bossArt = [];
+  S.bossLog = [];
+});
+function bossRules(ul) {
+  return ul([
+    `<b>Boss-Schlachten:</b> Nach ${BOSSQ.streak} Siegen in Folge (ab Schlacht ${BOSSQ.from}) hält ein Boss eines der Felder in der Kartenwahl. Du kannst ausweichen – das Angebot bleibt, solange deine Siegesserie hält.`,
+    `Im Wechsel: <b>Monsterfürsten</b> (${BOSSM.map(B => U[B.u].n).join(', ')}) mit ihrem Gefolge und <b>Kriegsherren</b>, die die Elite des stärksten fremden KI-Heeres führen (jedes Regiment ${BOSSQ.hs ? `${BOSSQ.hs} Stern und ` : ''}${BOSSQ.hq} Güte mehr, dazu Verstärkung). Ein Boss ist weit stärker als ein gewöhnliches Heer – nur ein gut ausgerüstetes Heer hat eine Chance.`,
+    `<b>Sieg:</b> ein einzigartiges Boss-Artefakt (✦, für einen Charakter) und ein Verbündeter aus dem Gefolge (${'★'.repeat(BOSSQ.ally)}). <b>Niederlage:</b> wie jede Niederlage ein Leben – und dein Regiment mit den schwersten Verlusten ist verloren (Charakter und Ausrüstung kommen ins Lager). Danach beginnt die Serie von vorn.`
   ]);
 }
 
@@ -39464,6 +40115,32 @@ const CPX_ART = {
   gun: { x: 24, y: 4, L: ['.oo.', ...Array(16).fill('onMo'), 'oWWo', ...Array(9).fill('oWWo'), '.oo.'] },
   hammer: { x: 22, y: 5, L: ['oooooo.', 'oMMMmo.', 'oMMmmo.', 'oooWoo.', '..oWo..', ...Array(22).fill('..oWo..')] },
   feather: { x: 21, y: 0, L: ['....oo', '...oAo', '..oAo.', '.oAo..', 'oAo...'] },
+  /* ── Merkmale benannter Helden (CPX_HERO in 40-chrpix.js; Florens, 4.12.: „Porträts unverwechselbar“) ── */
+  /* Narbe quer über das linke Auge */
+  scar: { x: 10, y: 10, L: ['r.....', '.r....', '..r...', '......', '....r.', '.....r'] },
+  /* Augenklappe mit Band über der Stirn */
+  eyepatch: { x: 8, y: 11, L: ['oooooooooooooooo', '....ooo.........', '....ooo.........', '....ooo.........'] },
+  /* Schutzbrille mit Riemen */
+  goggles: { sym: 1, y: 12, L: ['.......ooooooooo', '.......oMoGGGoMM', '.......ooooooooo'] },
+  /* Eisenkiefer: Unterkiefer aus Metall mit Zähnen (Ork) */
+  ironJaw: { sym: 1, y: 16, L: ['......oMMMMMMMMM', '......oMwMMwMMwM', '......oMMMMMMMMM', '.......onnnnnnnn', '........oooooooo'] },
+  /* große Hauer */
+  tusks: { sym: 1, y: 14, L: ['........ow......', '........ow......', '........oww.....', '.........oo.....'] },
+  /* gebogene Hörner */
+  horns: { sym: 1, y: 0, L: ['....oo..........', '...oBBo.........', '...oBBo.........', '...oBBbo........', '....oBBbo.......', '.....oBBbo......', '......oBbbo.....', '.......oooo.....'] },
+  /* Kriegsbemalung: weißer Streifen über die Augen */
+  paint: { sym: 1, y: 12, L: ['........oBBBBBBB', '.........bBB.BBB'] },
+  /* Tuch vor Mund und Nase */
+  scarf: { sym: 1, y: 15, L: ['........oddddddd', '........oddddddd', '.........odddddd', '..........oddddd'] },
+  /* Rabe auf der linken Schulter */
+  raven: { x: 3, y: 15, L: ['...ooo...', '..oQQQo..', '..oQeQoYo', '.oQQQqo..', 'oQQqqqo..', 'oqqqqo...', '.oqo.....'] },
+  /* Strick um den Hals */
+  noose: { sym: 1, y: 21, L: ['.........oWWWWWW', '..........oWWWWW', '...............W', '...............W'] },
+  /* Sterne auf der Kapuze */
+  stars: { x: 7, y: 5, L: ['..Y...........Y...', '..................', 'Y..............Y..', '.....Y............', '..................', 'Y.................'] },
+  /* Geräte rechts */
+  spyglass: { x: 24, y: 6, L: ['.oo.', 'oYYo', 'oyyo', 'oMMo', 'oMMo', 'oYYo', 'oMMo', 'oMMo', 'oMMo', 'oyyo', 'oYYo', '.oo.'] },
+  fist: { x: 22, y: 14, L: ['.ooooo.', 'oMMMMMo', 'oMmMmMo', 'oMMMMmo', 'ommmmno', '.oMMno.', '.oMMno.', '..oooo.'] },
   /* Helden: Juwel auf der Brust */
   gem: { x: 14, y: 24, L: ['.YY.', 'YXXY', 'YXXY', '.YY.'] }
 };
@@ -39524,6 +40201,38 @@ const CPX_OWN = {
   aBF: { sex: 'w', cl: '#5a0a18', orb: '#ff3040', sk: '#ece4ec', hr: '#1a1014' }
 };
 for (const f in VOLK) Object.assign(CPX_OWN, VOLK[f].cpxOwn || {});
+/* Benannte Helden: jeder mit eigenem Merkmal (Florens, 4.12.: „Jeder Held mit festem Namen ein eigenes Icon“ – „Porträts
+   unverwechselbar“). Ergänzt CPX_OWN; Schlüssel wie dort, dazu hat/hair/top/gear/shield (Teil aus CPX_ART oder null),
+   beard (Teil), x (Liste zusätzlicher Teile: Narbe, Augenklappe, Rabe …), mt/fur (Metall-, Fellfarbe). */
+const CPX_HERO = {
+  wKA: { hat: 'hood', cl: '#6a6e74', x: ['scar'] },
+  wMI: { hat: null, top: 'feather', gear: 'banner', ac: '#8fe0ff' },
+  wAN: { gear: 'staff' },
+  hBA1: { hat: null, hr: '#a8321e', cl: '#6a1418', x: ['scar'] },
+  hBA2: { cl: '#6a6a66', x: ['paint'] },
+  hBA3: { x: ['horns'] },
+  hDE1: { hat: 'hood', cl: '#1a1824', x: ['scarf'] },
+  hDE2: { orb: '#bfe8ff' },
+  hZW1: { hr: '#9a9a96', mt: '#7a7e86' },
+  hZW2: { x: ['goggles'] },
+  hOR1: { hat: null, x: ['ironJaw'] },
+  hOR2: { mt: '#2a2a30', x: ['horns'] },
+  hOR3: { hat: null, top: 'crown', x: ['tusks'] },
+  hHE1: { gear: 'spear', cl: '#e8d8a0' },
+  hGR1: { x: ['noose'] },
+  hGR3: { x: ['raven'] },
+  hMB1: { x: ['eyepatch'] },
+  hMB2: { cl: '#5a1020', orb: '#ff4060' },
+  wMT: { hat: null, hair: null, gear: 'fist', sk: '#c89a78' },
+  wRE: { hat: 'hood', cl: '#3a5a2a', gear: 'spyglass' },
+  wMH: { hat: null, hr: '#2a2420', x: ['goggles'], gear: 'gun', cl: '#8a3a14' },
+  wPH: { hat: 'helmZw', gear: 'hammer', cl: '#7a7e86', beard: 'beardBarb', hr: '#8a6a40' },
+  wKV: { hat: 'furHood', fur: '#8a8a8a', beard: 'beardBarb', gear: 'axe', hr: '#6a4a30' },
+  wSI: { sex: 'w', hat: 'hood', cl: '#e8e2d0', hr: '#f2e2a0', top: 'circlet' },
+  wMC: { gear: 'banner', cl: '#2a2a34', ac: '#9a9aa8', x: ['raven'] },
+  wFR: { hat: 'hood', cl: '#2a3a7a', beard: 'beardDwarf', hr: '#e8e8f0', x: ['stars'] }
+};
+for (const c in CPX_HERO) CPX_OWN[c] = { ...(CPX_OWN[c] || {}), ...CPX_HERO[c] };
 /* Frau am Namen erkennen (Endungen der deutschen Berufsbezeichnungen), sonst Mann */
 const cpxSex = (c, C) => (CPX_OWN[c] && CPX_OWN[c].sex) || (/(in|schwester|hexe|herrin|zauberin)$/i.test(C.n.split(' ').pop()) ? 'w' : 'm');
 /* Aufgabe aus Symbol und Wirkung */
@@ -39597,6 +40306,8 @@ function cpxCol(ch, K) {
     case 'G': return K.orb;
     case 'g': return x(K.orb, 0.75);
     case 'X': return K.gem;
+    case 'Q': return '#4a4658';
+    case 'q': return '#26222c';
   }
   return null;
 }
@@ -39654,6 +40365,11 @@ function cpxParts(fc, role, sex, own) {
   p.spikes = fc === 'de' && p.body === 'bodyArmor';
   /* neue Völker: eigener Kopf, eigene Kleidung (19-volk-*.js) */
   if (typeof VOLK !== 'undefined' && VOLK[fc] && VOLK[fc].cpxParts) VOLK[fc].cpxParts(p, role, sex, own);
+  /* eigene Teile eines Charakters (CPX_HERO): Kopfbedeckung, Haar, Bart, Gerät, Schild, Zier – null nimmt ein Teil weg */
+  for (const k of ['body', 'hair', 'hat', 'top', 'gear', 'shield']) if (k in own) p[k] = own[k];
+  if (own.beard && CPX_ART[own.beard]) p.beard = own.beard;
+  if ('hat' in own) p.shade = ['helmZw', 'helmBa', 'helmDe', 'helmHe', 'furHood', 'hat'].includes(p.hat);
+  p.x = own.x || [];
   return p;
 }
 
@@ -39674,10 +40390,10 @@ function cpxPaint(c) {
   const K = {
     sk: own.sk || P.sk,
     hr: own.hr || P.hr,
-    mt: P.mt,
+    mt: own.mt || P.mt,
     cl: own.cl || (art ? cpxHex(art, 0.7) : P.cl),
-    ac: H ? '#e8c050' : P.ac,
-    fur: P.fur,
+    ac: own.ac || (H ? '#e8c050' : P.ac),
+    fur: own.fur || P.fur,
     /* das Auge ist nur ein Punkt: hell genug, um aus der dunklen Höhle zu stechen */
     ey: cpxHex(P.ey, 1.35),
     lip: sex === 'w' ? '#7a2830' : '#4a1818',
@@ -39702,6 +40418,7 @@ function cpxPaint(c) {
   if (own.mask) put(own.mask);
   put(p.hat);
   put(p.top);
+  for (const k of p.x) put(k);
   put(p.gear);
   if (H) put('gem');
   CPX.bg = K.cl; /* Farbe des Hintergrunds (cpxURL) */
@@ -40557,6 +41274,11 @@ const btn = (a, t, dis, c) => {
    Erzeugt mit tools/uikit/forge_icons.py – nicht von Hand ändern. Quellen: Craftpix, Fantasy Pixel Banner, Fantasy RPG, Idylwild's Armory, Idylwild's Arsenal, Medieval Flags, MedievalMore Waffen, Mega, Scrython Factions, jfranci, ponkpixels Anvil */
 const FGSPR = {"cols":16,"rows":27,"m":{"k":{"f":[0,1,2,3,4,5],"a":[6,7,8,9,10,11],"t":[12,13,14,15,16,17],"i":[18,19,20,21,22,23],"r":[24,25,26,27,28,29],"l":[30,31,32,33,34,35],"y":[36,37,38,39,40,41],"c":[42,43,44,45,46,47],"d":[48,49,50,51,52,53],"z":[54,55,56,57,58,59],"v":[60,61,62,63,64,65],"g":[66,67,68,69,70,71],"b":[72,73,74,75,76,77],"x":[78,79,80,81,82,83]},"t":{"f":[84,85,86,87,88,89],"a":[90,91,92,93,94,95],"t":[96,97,98,99,100,101],"i":[102,103,104,105,106,107],"r":[108,109,110,111,112,113],"l":[114,115,116,117,118,119],"y":[120,121,122,123,124,125],"c":[126,127,128,129,130,131],"d":[132,133,134,135,136,137],"z":[138,139,140,141,142,143],"v":[144,145,146,147,148,149],"g":[150,151,152,153,154,155],"b":[156,157,158,159,160,161],"x":[162,163,164,165,166,167]},"s":{"f":[168,169,170,171,172,173],"a":[174,175,176,177,178,179],"t":[180,181,182,183,184,185],"i":[186,187,188,189,190,191],"r":[192,193,194,195,196,197],"l":[198,199,200,201,202,203],"y":[204,205,206,207,208,209],"c":[210,211,212,213,214,215],"d":[216,217,218,219,220,221],"z":[222,223,224,225,226,227],"v":[228,229,230,231,232,233],"g":[234,235,236,237,238,239],"b":[240,241,242,243,244,245],"x":[246,247,248,249,250,251]},"a":{"f":[252,253,254,255,256,257],"a":[258,259,260,261,262,263],"t":[264,265,266,267,268,269],"i":[270,271,272,273,274,275],"r":[276,277,278,279,280,281],"l":[282,283,284,285,286,287],"y":[288,289,290,291,292,293],"c":[294,295,296,297,298,299],"d":[300,301,302,303,304,305],"z":[306,307,308,309,310,311],"v":[312,313,314,315,316,317],"g":[318,319,320,321,322,323],"b":[324,325,326,327,328,329],"x":[330,331,332,333,334,335]},"u":{"f":[336,337,338,339,340,341],"a":[342,343,344,345,346,347],"t":[348,349,350,351,352,353],"i":[354,355,356,357,358,359],"r":[360,361,362,363,364,365],"l":[366,367,368,369,370,371],"y":[372,373,374,375,376,377],"c":[378,379,380,381,382,383],"d":[384,385,386,387,388,389],"z":[390,391,392,393,394,395],"v":[396,397,398,399,400,401],"g":[402,403,404,405,406,407],"b":[408,409,410,411,412,413],"x":[414,415,416,417,418,419]}}};
 
+/* Autobattler · Bild je Wirkung der Kräuter (Zauber: Rolle/Buch, Trank: Fläschchen) = Feld in css/ui/kraeuter.png (32 × 32, 8 Spalten).
+   Erzeugt mit tools/uikit/kraeuter_icons.py, Bilder aus dem Zuordner (Gruppen k|…) mit tools/uikit/apply_kraeuter.py –
+   nicht von Hand ändern. Quellen: Mega, jfranci, ponkpixels Anvil */
+const KZSPR = {"cols":8,"rows":3,"m":{"sturmfeuer":0,"lava":1,"fire":2,"hoellenfeuer":3,"tiefe":4,"licht":5,"eissturm":6,"blitz":7,"steinhagel":8,"leere":9,"geist":10,"tod":11,"rage":12,"blut":13,"heal":14,"haste":15,"klingengift":16,"regen":17,"zaeh":18,"leben":19,"zeit":20,"standhaft":21,"sturmlauf":22,"ward":23},"fund":{"sturmfeuer":2587,"lava":2585,"fire":4009,"hoellenfeuer":4070,"tiefe":3973,"licht":2595,"eissturm":2589,"blitz":2583,"steinhagel":2599,"leere":4046,"geist":2593,"tod":2597,"rage":10256,"blut":2685,"heal":3944,"haste":3915,"klingengift":3914,"regen":3949,"zaeh":3934,"leben":3877,"zeit":3937,"standhaft":3900,"sturmlauf":3931,"ward":10224}};
+
 /* Autobattler · Dynamische Bilder für geschmiedete Gegenstände (Schmiede, 17-forge.js)
    Das Bild setzt sich aus der Kennung zusammen, nichts muss von Hand zugeordnet werden:
    1. Grundbild nach Form, stärkstem Stein und Güte des Werkstoffs – je Güte 1–6 ein eigenes Bild (Florens, 4.12.) – aus
@@ -40628,6 +41350,15 @@ function fgFundImg(k, x, y, w) {
     sy = ((k / FGSPR.cols) | 0) * 32;
   return `<svg x="${x}" y="${y}" width="${w}" height="${w}" style="width:${w}px;height:${w}px;overflow:hidden" viewBox="${sx} ${sy} 32 32"><image href="css/ui/forge.png" width="${FGSPR.cols * 32}" height="${FGSPR.rows * 32}" style="image-rendering:pixelated"/></svg>`;
 }
+/* Kräuter: Bild je Wirkung, Zauber als Rolle oder Buch, Trank als Fläschchen (css/ui/kraeuter.png, 40-kraeuterspr.js;
+   Florens, 4.12., Multiple-Choice „Bild je Wirkung"). Leer, wenn es für die Wirkung kein Bild gibt */
+function kzBild(R, x, y, w) {
+  const k = typeof KZSPR !== 'undefined' && R && R.use ? KZSPR.m[R.use.k] : null;
+  if (k == null || k === false) return '';
+  const sx = (k % KZSPR.cols) * 32,
+    sy = ((k / KZSPR.cols) | 0) * 32;
+  return `<svg x="${x}" y="${y}" width="${w}" height="${w}" style="width:${w}px;height:${w}px;overflow:hidden" viewBox="${sx} ${sy} 32 32"><image href="css/ui/kraeuter.png" width="${KZSPR.cols * 32}" height="${KZSPR.rows * 32}" style="image-rendering:pixelated"/></svg>`;
+}
 /* Bild eines geschmiedeten Gegenstands; q = Güte für den Seltenheitsrand */
 function forgeSVG(id, q) {
   const R = RELI[id],
@@ -40639,7 +41370,7 @@ function forgeSVG(id, q) {
     glow = R.fx.G >= FGFX.glow || R.fx.art;
   return `<svg viewBox="0 0 40 40" class="isp fgi">${tint ? `<defs>${tint.def}</defs>` : ''}<rect x="2" y="2" width="36" height="36" rx="6" fill="#1e1a18" stroke="${q ? rarOf(q).c : c}" stroke-width="${q ? 2.2 : 1.6}"/>${
     glow ? `<circle cx="20" cy="18" r="13" fill="${c}" opacity=".28"/>` : ''
-  }${fk != null ? fgFundImg(fk, 5, 2, 30) : fgSprite(fgBase(P, R), 5, 2, 30, tint && tint.id)}${fgPips(P.els)}${R.fx.art ? '<g transform="translate(-1 1)">' + FGSTAR + '</g>' : ''}</svg>`;
+  }${(P.w === 'u' && kzBild(R, 5, 2, 30)) || (fk != null ? fgFundImg(fk, 5, 2, 30) : fgSprite(fgBase(P, R), 5, 2, 30, tint && tint.id))}${fgPips(P.els)}${R.fx.art ? '<g transform="translate(-1 1)">' + FGSTAR + '</g>' : ''}</svg>`;
 }
 
 /* Gegenstände ohne eigenes Bild – vor allem Funde im Feldzug (Völker-Schätze, Aufträge, Artefakt-Sätze, x…): Bild aus dem
@@ -41025,8 +41756,9 @@ function drawLayer(list) {
       el.style.width = ((o.r * (U[o.t].king ? 2.3 : 3.4)) / GW) * 100 + '%';
       el.style.height = '';
       el.style.transform = at;
-      /* Einzelmodelle: gemaltes Wesen auf der Grafik-Bühne (48-gfx-monsters); die Marke wird zum Abzeichen */
-      const gm = gmonModel(o, null, ms, gseen);
+      /* Einzelmodelle: gemaltes Wesen auf der Grafik-Bühne (48-gfx-monsters), sonst die Figur der Einheit (48-gfx-solo);
+         die Marke wird zum Abzeichen */
+      const gm = gmonModel(o, null, ms, gseen) || (typeof gsoloModel === 'function' && gsoloModel(o, ms, mseen));
       el.classList.toggle('gmon', !!gm);
       const hb = el.querySelector('.hp span');
       if (hb) hb.style.width = Math.max(0, Math.min(100, (o.hp / o.max) * 100)) + '%';
@@ -42822,7 +43554,7 @@ function boardRender(B) {
     let ob = '',
       L = [];
     const mkB = () => {
-    ob += `<rect x="0" y="${ZY}" width="${GW}" height="${GH - ZY}" class="zn"/><line x1="0" y1="${ZY}" x2="${GW}" y2="${ZY}" class="znl"/><line x1="0" y1="${ZC}" x2="${GW}" y2="${ZC}" class="znc"/><text x="${GW - 1.5}" y="${ZY + 3.6}" class="znt" text-anchor="end">Aufstellung</text><text x="${GW - 1.5}" y="${ZC + 3.6}" class="znt" text-anchor="end">Lager</text><line x1="0" y1="${ZY - SCOUT_Y}" x2="${GW}" y2="${ZY - SCOUT_Y}" class="znc"/><text x="${GW - 1.5}" y="${ZY - SCOUT_Y + 3.6}" class="znt" text-anchor="end">Aufklärer</text>${planSVG()}<line x1="0" y1="${GH - ZY}" x2="${GW}" y2="${GH - ZY}" class="znl e"/>`;
+    ob += `<rect x="0" y="${ZY}" width="${GW}" height="${GH - ZY}" class="zn"/><line x1="0" y1="${ZY}" x2="${GW}" y2="${ZY}" class="znl"/><text x="${GW - 1.5}" y="${ZY + 3.6}" class="znt" text-anchor="end">Aufstellung</text><line x1="0" y1="${ZY - SCOUT_Y}" x2="${GW}" y2="${ZY - SCOUT_Y}" class="znc"/><text x="${GW - 1.5}" y="${ZY - SCOUT_Y + 3.6}" class="znt" text-anchor="end">Aufklärer</text>${planSVG()}<line x1="0" y1="${GH - ZY}" x2="${GW}" y2="${GH - ZY}" class="znl e"/>`;
     if (!fullView())
       ob += `<rect x="0" y="0" width="${GW}" height="${hasRecon() && S.prev ? 27 : GH / 2}" class="fogb"/>`;
     const sel = su && su.pos ? su : se;
@@ -45811,6 +46543,7 @@ function repPage() {
             else
               L.push(
                 `eingesetzt nach ${u.t} s` +
+                  (u.c > 1 ? ` · ${u.c}-mal` : '') +
                   (u.hp ? ` · +${u.hp} LP geheilt` : '') +
                   (u.d ? ` · ${u.d} Schaden` : '') +
                   (u.k === 'rage' ? ` · +${u.v} Angriff für 8 s` : u.k === 'ward' ? ` · +${u.v} Rüstung für 8 s` : u.k === 'haste' ? ` · ${u.v} % schneller für 10 s` : u.k === 'rally' ? ' · Mutprobe gerettet' : '')
@@ -48394,7 +49127,10 @@ function rulesHTML() {
         `<b>Kritische Treffer:</b> Einheiten und Waffen mit „Krit“ richten mit der angegebenen Chance doppelten Schaden an (nach Abzug der Rüstung). Auf dem Feld steht dann „Kritisch!“, im Kampflog „kritisch“. Krit haben z. B. ${CRITL()}, dazu Waffen wie das Sonnenschwert und die Diamantklingen.`,
         `<b>Talisman:</b> wirkt als Aura auf alle eigenen Regimenter im Umkreis von 12 (Angriff, Rüstung, Standhaftigkeit, Initiative; LP werden zu Heilung je Zug). Ring in der Farbe des Talismans.`,
         `<b>Artefakt:</b> Werte gehen an den Charakter selbst (Held), Fähigkeiten an sein Regiment.`,
-        `<b>Trank oder Zauber:</b> wirkt einmal je Schlacht – Heiltrank unter 40 % LP, Wut- und Steinhauttrank im ersten Nahkampf bzw. beim ersten Treffer, Eiltrank zu Beginn, Mutelixier bei der ersten verpatzten Mutprobe, Feuer- und Frostrolle auf den ersten Gegner in 30 Schritt. Der Kampflog meldet den Einsatz.`
+        `<b>Trank oder Zauber:</b> wirkt im passenden Moment von selbst – Heiltrank unter 40 % LP, Wut- und Steinhauttrank im Nahkampf bzw. beim Treffer, Eiltrank zu Beginn, Mutelixier bei einer verpatzten Mutprobe, Feuer- und Frostrolle und die meisten Zauber auf den ersten Gegner in 30 Schritt. <b>Wie oft:</b> nach Güte der Kräuter – Güte 1–3 einmal je Schlacht, 4–5 zweimal, 6 dreimal (mit ${typeof KZ !== 'undefined' ? KZ.cd : 6} s Pause dazwischen). Der Kampflog meldet jeden Einsatz.`,
+        typeof KZS !== 'undefined'
+          ? `<b>Zauber und Tränke der Kräuter:</b> Was aus den Kräutern wird, bestimmen die Element-Steine – etwa je zur Hälfte ein <b>Zauber</b> (trifft den Feind) oder ein <b>Trank</b> (stärkt die eigenen). <b>Ein seltener Stein</b> gibt seine Wirkung (der stärkste zählt): ${Object.entries(KZ.rare).map(([e, k]) => `${EL[e].n} – ${KZS[k].n}`).join(', ')}. <b>Sonst ein Paar</b> verschiedener Grundsteine (die zwei stärksten): ${Object.entries(KZ.pair).map(([p, k]) => `${EL[p[0]].n} + ${EL[p[1]].n} – ${KZS[k].n}`).join(', ')}. <b>Nur ein Grundstein:</b> wie oben (Wasser Heiltrank, Luft Eiltrank, Feuer Wuttrank, Erde Steinhaut, Dunkelheit Feuerrolle). Die genaue Wirkung steht am Gegenstand.`
+          : ''
       ])
     ) +
     sec(
@@ -48469,6 +49205,7 @@ function rulesHTML() {
     (typeof bxRules === 'function' ? sec('beute', 'Beute je Schlachtfeld', bxRules(ul)) : '') +
     (typeof mkRules === 'function' ? sec('erfahrung', 'Erfahrung und Merkmale', mkRules(ul)) : '') +
     (typeof neuRules === 'function' && typeof NEUQ !== 'undefined' ? sec('neutral', 'Neutrale Heere', neuRules(ul)) : '') +
+    (typeof bossRules === 'function' ? sec('boss', 'Boss-Schlachten', bossRules(ul)) : '') +
     (typeof lgRules === 'function' && lgReady ? sec('lager', 'Das Lager wächst', lgRules(ul)) : '') +
     (typeof qRules === 'function' ? sec('auftraege', 'Heldenaufträge', qRules(ul)) : '') +
     sec(
@@ -48476,7 +49213,7 @@ function rulesHTML() {
       'Aufstellen und Strategie',
       ul([
         `Aufstellen im hellen Streifen vor deinem Lager: Regiment in der Heerliste antippen und auf die Karte tippen (es rastet an der nächsten passenden Stelle ein) oder hinziehen. Charaktere und Gegenstände unter der Karte auf ein Regiment ziehen (ein Gegenstand kommt auf seinen Platz).`,
-        `<b>Aufklärer</b> (steht auf der Einheitenkarte – vor allem leichte Reiterei) dürfen ${SCOUT_Y} Schritt weiter vorn stehen, im Vorfeld bis zur gepunkteten Linie „Aufklärer“. So besetzen sie früh einen Hügel, Wald oder eine Furt.`,
+        `<b>Aufklärer</b> (steht auf der Einheitenkarte – vor allem leichte Reiterei) dürfen ${SCOUT_Y} Schritt weiter vorn stehen, im Vorfeld bis zur gepunkteten Linie „Aufklärer“. So besetzen sie früh einen Hügel, Wald oder eine Furt. Auch die KI schiebt ihre Aufklärer ins Vorfeld, soweit dort Platz ist.`,
         `<b>Formationen</b> stehen fest im Profil jeder Einheit: ${Object.keys(FM).map(k => `<b>${FM[k].n}</b> – ${FM[k].d}`).join(' ')}`,
         `<b>Schlachtplan:</b> Steht dein General auf dem Feld, wählst du eine Strategie. Das Fenster <b>empfiehlt</b> bis zu drei, die zu deinen aufgestellten Regimentern passen, und sagt warum; unpassende tragen einen Hinweis, was fehlt. Ein kleines Schaubild auf jeder Karte erklärt die Strategie. Die Wahl stellt deine Regimenter nicht um – die Aufstellung bleibt deine. Die Karte zeigt den Plan: Pfeil = Angriff, Bogen = Flanke, Balken = halten, kurzer Pfeil = langsam nach, gestrichelt = schießen – dazu die Aufgabe unter jedem Regiment.`,
         `<b>Woran du den Plan in der Schlacht erkennst:</b> Jedes Regiment trägt das Zeichen seiner Aufgabe am Feldzeichen (⚔ Linie, » Durchbruch, ↷ Flanke, ■ hält, … wartet ab, ◎ schießt, › rückt langsam nach, ? ohne Befehl). Die Seitenleiste nennt die Aufgabe, das Kampflog meldet neue Befehle und „die Flanke steht“. Nach der Schlacht steht im Ergebnis, wie viele Regimenter ihren Befehl ausgeführt haben.`,
@@ -54699,6 +55436,8 @@ RF('nBR', (g, r, s, fr) =>
 /* ── Anführerfigur (gfFrames(t, side, 'L')) ── */
 /* Umhang hinter dem Rumpf (gfLookBack) */
 function gfLeadBack(g, r, s) {
+  /* Troll und Riese: kein Umhang – er läge als dunkle Fläche hinter dem ganzen Körper; die Standarte bleibt */
+  if (s.b === 'giant' || (U[s.u] || {}).bd === 'giant') return;
   const c = NGF.lead[s.fc] || '#3a3030',
     W = NBILD.wap[s.fc] || { s: '#ddd' };
   RKIT.cloak(g, r, c, W.s, 1.2, 0.78);
@@ -54719,6 +55458,38 @@ function gfLeadLate(g, r, s) {
     g.lineTo(0.15 * r + d * r, 0.25 * r);
     g.stroke();
   }
+}
+
+/* Autobattler · Figuren der Monsterfürsten (Boss-Schlachten, 33-boss.js): die Figur ihrer Art (48-gfx-neutral.js),
+   größer und mit Zeichen des Fürsten – Krone aus Knochen und Gold, Narben. BOSSG: Vorbild, Größe, Zeichen.
+   Neuer Monsterfürst: Eintrag in BOSSG. Ohne DOM-Zugriff beim Laden. */
+const BOSSG = {
+  bTK: { base: 'nTR', sc: 1.16, crown: '#c8a040' },
+  bHK: { base: 'nRI', sc: 1.14, crown: '#e0c060' },
+  bWM: { base: 'nSZ', sc: 1.3, pale: 1 }
+};
+/* Krone aus Zacken über dem Kopf (Kopf liegt bei y ≈ 0 in Blickrichtung −y) */
+function gfBossCrown(g, r, c) {
+  const y = -0.16 * r,
+    w = 0.34 * r;
+  gfPoly(g, [[-w, y], [-w * 0.8, y - 0.3 * r], [-w * 0.35, y - 0.1 * r], [0, y - 0.36 * r], [w * 0.35, y - 0.1 * r], [w * 0.8, y - 0.3 * r], [w, y]], c, 1);
+  for (const x of [-0.8, 0, 0.8]) gfEll(g, x * w, y - (x ? 0.28 : 0.34) * r, 0.05 * r, 0.05 * r, '#b02020', 0, 0);
+}
+for (const t in BOSSG) {
+  const B = BOSSG[t];
+  RF(t, (g, r, s, fr) => {
+    const F = RFIG[B.base];
+    if (!F) return false;
+    g.save();
+    g.scale(B.sc, B.sc);
+    if (B.pale) g.filter = 'brightness(1.5) saturate(0.25)';
+    F(g, r, { ...s, u: B.base }, fr);
+    g.filter = 'none';
+    if (B.crown) gfBossCrown(g, r, B.crown);
+    if (typeof gfLeadLate === 'function') gfLeadLate(g, r, s);
+    g.restore();
+    return true;
+  });
 }
 
 /* Autobattler · Figuren der neuen Einheiten von Moorbrut und Welkendem Hain (Florens, 4.12., 05:16: „Neue Grafiken
@@ -55044,6 +55815,29 @@ RF('gUR', (g, r, s, fr) => {
   g.restore();
   return true;
 });
+
+/* Autobattler · Einzelmodelle ohne Beschwörung als gemalte Figur (Florens, 4.12., 21:07: „Es fehlen Grafiken für
+   Riesen etc“ – neutrale Monster, seltene und geheime Abarten, in der Schlacht).
+   Regimenter mit höchstens 2 Mann (isSingle: Hügelriese, Moorhydra, Der Uralte, Wandelnde Eiche, Hainhüter und ihre
+   Abarten) zählen als Einzelmodell (o.sg). drawLayer (41-board.js) gab sie nur an gmonModel – das malt aber nur
+   Beschwörungen (U[t].cre). Alle anderen blieben die DOM-Marke ohne Figur.
+   gsoloModel(o, ms, seen) stellt solche Einzelmodelle wie ein Regiment mit einem Mann auf die Bühne (gfxModels aus
+   48-gfx-units.js, Figur aus 48-gfx-figures/-rare/-neutral/-volk-neu): gleiches Gleiten, Schritt- und Kampfbilder,
+   Gefallene am Boden. Die Marke wird zum Abzeichen (Klasse gmon). Größe: Körper ≈ GSOLO.k × Halbmesser der Marke. */
+const GSOLO = { k: 0.8 };
+function gsoloModel(o, ms, seen) {
+  if (!gfxUnitsOn() || !U[o.t] || U[o.t].cre || U[o.t].king || !o.r) return false;
+  try {
+    /* Figurgröße sz = Zellbreite × 0,8 (große Klassen, gfxModels); der Körper misst sz/2 im Halbmesser */
+    const s = (o.r * GSOLO.k * 2) / 0.8,
+      deg = ((o.fa ?? (o.side ? Math.PI / 2 : -Math.PI / 2)) * 180) / Math.PI + 90;
+    gfxModels({ ...o, w: s, d: s, f: 1, rk: 1, n: 1, fm: 'line' }, deg, ms, seen);
+    return true;
+  } catch (e) {
+    console.warn('Einzelfigur fehlgeschlagen', o.t, e);
+    return false;
+  }
+}
 
 /* Autobattler · Einzelmodelle auf der Grafik-Engine (PixiJS).
    Ersetzt die DOM-Modelle aus swarmModels(): gleiche Plätze im Block (fmSlot), gemalte Figuren aus 48-gfx-figures
@@ -55529,7 +56323,7 @@ function guWalkDu(m, o, base, ms, walk, mv) {
    Gleiche Bilder wie die Figur (gleiches Bild, Drehung, Größe). Daten setzt gfxModels (48-gfx-units): m.mg, m.me, m.gc,
    m.ewc. Ohne Einzelmodelle (DOM-Modelle, Grafik aus) bleiben Rahmen, Balken und Ring. Einstellungen in GLW_K,
    GLW_W, GLW_T. Fehler schalten nur den Schein ab. */
-const GLW = { M: new Map(), W: new Map(), T: new Map(), F: new Map(), WF: new Map(), L: null, LW: null, LT: null, on: false, n: 0 };
+const GLW = { M: new Map(), W: new Map(), T: new Map(), A: new Map(), F: new Map(), WF: new Map(), AF: new Map(), L: null, LW: null, LT: null, on: false, n: 0 };
 /* Verzauberung je Art: a Grund-Deckkraft, s Größe (× Figur), add additiv mischen, v Stärke der Bewegung */
 const GLW_K = {
   f: { a: 0.85, s: 1.08, add: 1, v: 0.45 },
@@ -55545,7 +56339,12 @@ const GLW_W = { front: 1, back: 0.7, pulse: 0.25, ring: [[0, 1], [3, 0.42], [6, 
 /* Talisman: Deckkraft, Größe des Lichtflecks (× Figur), Puls */
 const GLW_T = { a: 0.42, s: 1.5, pulse: 0.25 };
 /* Saum der Verzauberung: Silhouette in Ringen versetzt (Halbmesser in Bildpunkten der Textur, Deckkraft je Kopie) */
-const GLW_RING = [[3, 0.16], [6, 0.11], [10, 0.07], [15, 0.045]];
+/* 4.12.: Saum breiter und kräftiger – bei Feldgröße war er kaum zu sehen (Florens: „Leuchtende Rüstungen habe ich noch
+   nicht im Spiel gesehen“) */
+const GLW_RING = [[4, 0.24], [8, 0.16], [13, 0.1], [19, 0.06]];
+/* Glanz auf der Figur selbst (über ihr, additiv): Rüstung und Leib leuchten in der Farbe des Elements.
+   a Deckkraft (× Bewegung des Elements), d Deckkraft bei Dunkelheit (abdunkeln statt leuchten) */
+const GLW_A = { a: 0.42, d: 0.35 };
 
 /* ---------- Bilder ---------- */
 /* weiße Maske → weicher Saum in Ringen, je Bild beschnitten; liefert Texturen je Bild */
@@ -55587,6 +56386,12 @@ const glwWhite = src => {
   g.fillRect(0, 0, c.width, c.height);
   return c;
 };
+/* Glanz: die Figur selbst als weiße Maske */
+function glwArmor(F) {
+  let G = GLW.AF.get(F.key);
+  if (!G) GLW.AF.set(F.key, (G = glwHalo(glwWhite(F.canvas), F.length, [[0, 1]])));
+  return G;
+}
 /* Saum der ganzen Figur (Verzauberung) */
 function glwFrames(F) {
   let G = GLW.F.get(F.key);
@@ -55674,7 +56479,7 @@ function glwLayers() {
   GLW.LW = U0.addChildAt(new PIXI.Container(), U0.getChildIndex(GFX.L.models) + 1);
 }
 function glwClear() {
-  for (const M of [GLW.M, GLW.W, GLW.T]) {
+  for (const M of [GLW.M, GLW.W, GLW.T, GLW.A]) {
     for (const s of M.values()) s.destroy();
     M.clear();
   }
@@ -55723,7 +56528,7 @@ function glwTick() {
   const on = gfxUnitsOn();
   glwBoard(on);
   if (!on) {
-    if (GLW.M.size || GLW.W.size || GLW.T.size) glwClear();
+    if (GLW.M.size || GLW.W.size || GLW.T.size || GLW.A.size) glwClear();
     return;
   }
   glwLayers();
@@ -55765,6 +56570,15 @@ function glwTick() {
       s.x = m.sp.x + Math.cos(m.r) * ox;
       s.y = m.sp.y + Math.sin(m.r) * ox;
       s.alpha = K.a * f * m.sp.alpha;
+      /* Glanz auf Rüstung und Leib, gleiche Bewegung wie der Saum */
+      const dk = m.me === 'd',
+        a = glwGet(GLW.A, k, GLW.LW, n, dk ? 'normal' : 'add');
+      a.blendMode = dk ? 'normal' : 'add';
+      a.tint = dk ? 0x1a0e24 : m.gc;
+      glwPose(a, m, glwArmor(m.F), 1);
+      a.x = m.sp.x;
+      a.y = m.sp.y;
+      a.alpha = (dk ? GLW_A.d : GLW_A.a * f) * m.sp.alpha;
     }
     /* 2. Verzauberte Waffe */
     if (m.ewc) {
@@ -55803,7 +56617,7 @@ function glwTick() {
     }
   }
   /* Schein von Modellen, die es nicht mehr gibt oder die ihn verloren haben */
-  for (const M of [GLW.M, GLW.W, GLW.T])
+  for (const M of [GLW.M, GLW.W, GLW.T, GLW.A])
     for (const [k, s] of M)
       if (s.n !== n) {
         s.destroy();
@@ -58915,6 +59729,7 @@ function gfxFigReset() {
     if (typeof GLW !== 'undefined') {
       drop(GLW.F);
       drop(GLW.WF);
+      if (GLW.AF) drop(GLW.AF);
     }
   } catch (e) {
     gfxNote('Figuren neu malen fehlgeschlagen – ' + e.message, true);
@@ -60034,7 +60849,7 @@ const TUTC = [
         h: 'Was die Plätze tun',
         el: '#offP',
         t: () =>
-          'Banner, Rüstung und Waffe stärken ihr Regiment – und man sieht sie in der Schlacht. Angriff und LP geben sie in Prozent, sie lohnen sich also auch bei großen Regimentern. Ein <b>Talisman</b> wirkt als Aura auf alle Regimenter in der Nähe. Ein <b>Trank oder Zauber</b> wirkt einmal je Schlacht, im passenden Moment von selbst.'
+          'Banner, Rüstung und Waffe stärken ihr Regiment – und man sieht sie in der Schlacht. Angriff und LP geben sie in Prozent, sie lohnen sich also auch bei großen Regimentern. Ein <b>Talisman</b> wirkt als Aura auf alle Regimenter in der Nähe. Ein <b>Trank oder Zauber</b> wirkt im passenden Moment von selbst – gute Kräuter auch zwei- oder dreimal je Schlacht. Seltene Steine und Paare von Grundsteinen geben eigene Zauber wie Kettenblitz oder Feuersturm und eigene Tränke wie Klingengift oder den Zeittrank.'
       }
     ]
   },
