@@ -22,7 +22,7 @@ const GEFM = {
   wGE: { h: 0 },
   wNI: { h: 0 },
   wMH: { h: -1, ja: 'Das war eine Herausforderung nach meinem Geschmack!', nein: 'Feige. Wo bleibt der Kampf?', geht: 'Ich suche mir einen Herrn, der sich etwas traut.' },
-  wMT: { h: -1, ja: 'Ha! So redet man mit denen.', nein: 'Zu weich. Viel zu weich.', geht: 'Ich prügle mich lieber für jemanden, der zuschlägt.' },
+  wMT: { h: -1, ja: 'Vorwärts! Wer zögert, kommt zu spät.', nein: 'Zu vorsichtig. Ich war längst weiter.', geht: 'Ich reite voraus – diesmal ohne euch.' },
   wBE: { h: -2, ja: 'Ja … Angst ist die stärkste Mauer.', nein: 'Gnade? Wie langweilig. Wie schwach.', geht: 'Ihr seid mir zu weich geworden. Meine Worte suchen sich einen grausameren Herrn.' },
   wKV: { h: -2, ja: 'Regel ist Regel. Genau so.', nein: 'Das steht so nicht in den Regeln! Einspruch!', geht: 'Ich lege Einspruch ein – gegen euch. Und gehe.' }
 };

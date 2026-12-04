@@ -44,7 +44,7 @@ const HART = {
   xMB2: { rg: 2 } /* Egelglas */,
   xMB3: { fear: 1 } /* Pestmitra */,
   /* die Gefährten */
-  xMT: { stun: 1 } /* Eisenfaust */,
+  xMT: { stun: 1 } /* Sporen des Vorreiters */,
   xRE: { haste: 0.15 } /* Glückswürfel aus Bein */,
   xMH: { pierceM: 1 } /* Fehdehandschuh */,
   xPH: { echo: 0.2 } /* Notizbuch der Gedankengänge */,

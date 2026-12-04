@@ -29259,8 +29259,8 @@ function restart() {
      als Held in deinem Heer dient.
    Muss vor 33-heroes.js laden. */
 const GEFH = {
-  wMT: { hf: '*', rk: 2, n: 'Malte Eisenfaust', ti: 'Faustkämpfer der Grenzdörfer', ic: 'ic-HE', fx: { atk: 2, tr: { crush: 1 } }, art: ['xMT', 'Eisenfaust', { atk: 3, arm: 1 }, null, 'LI', '#9aa3ad'], lore: 'Er hat nie ein Schwert gebraucht. Wer ihn unterschätzt, braucht danach einen Heiler.' },
-  /* Florens, 4.12., 22:55: René der Spieler, Mathis der Herausforderer, Philipp der Denker, Kevin der Regelfuchser,
+  wMT: { hf: '*', rk: 2, n: 'Malte Wegbereiter', ti: 'der Vorreiter', ic: 'u-shoe', fx: { atk: 2, ini: 2, tr: { crush: 1 } }, art: ['xMT', 'Sporen des Vorreiters', { atk: 2, ini: 2 }, null, 'LI', '#c8a050'], lore: 'Er ist immer schon da, bevor die anderen aufbrechen – an jeder Furt, auf jedem Pass, vor jedem Feind. Wer ihm folgt, findet den Weg frei.' },
+  /* Florens, 4.12., 23:18: Malte der Vorreiter; 22:55: René der Spieler, Mathis der Herausforderer, Philipp der Denker, Kevin der Regelfuchser,
      Silvia die Künstlerin (Dunkelelfe), Marcus der Experte, Frederick der Unermüdliche, Florens baut dieses Spiel,
      Georg der Chronist; 22:44: Quarto kann alles ein bisschen, Berthold ist ein eher böser Magier */
   wRE: { hf: '*', rk: 2, n: 'René Würfelglück', ti: 'der Spieler', ic: 'u-hood', fx: { atk: 2, ini: 1, tr: { hunt: 1 } }, art: ['xRE', 'Glückswürfel aus Bein', { ini: 2, hp: 4 }, null, 'MA', '#e8d8b0'], lore: 'Er spielt jedes Spiel – und jedes, um zu gewinnen. Wer gegen ihn würfelt, sollte vorher zählen, was er noch besitzt.' },
@@ -29825,7 +29825,7 @@ const heroRules = ul =>
     `<b>Benannte Helden:</b> ${Object.keys(HERO).length} Helden mit Namen – je Volk drei (Unteroffizier, Held, General) und ${Object.keys(HERO).filter(c => HERO[c].hf === '*').length} <b>Wanderer</b>, die jedem Volk dienen. Jeder kommt höchstens einmal je Feldzug vor, voll ausgebildet, mit eigener Fähigkeit und eigenem Artefakt (schon angelegt). Ein Held-General löst deinen bisherigen General ab.`,
     `<b>So findest du sie:</b> selten als Wanderer im Draft-Pack (✦ Held); beim Anwerben – je Gütepunkt der Steine ${Math.round(HEROQ.rec * 100)} % (höchstens ${Math.round(HEROQ.recMax * 100)} %), dass sich statt des Charakters der Held meldet, der aus ihm hervorgeht; nach einem Sieg (${Math.round(HEROQ.win * 100)} %); oder auf einem besonderen Schlachtfeld.`,
     `<b>Besondere Schlachtfelder:</b> Selten (${Math.round(HEROQ.spec * 100)} % je Kartenwahl) ist ein Feld markiert (✦) – eine Entdeckung. Es gibt ${Object.keys(HSITE).length} solcher Orte in allen Landschaften; jeder hat sein eigenes Schlachtfeld mit eigener Stimmung, der Ort liegt in der Mitte und leuchtet. Manche Ereignisse führen euch zu einem Ort. Wer die Schlacht gewinnt, bekommt ihn – verlierst du, nimmt ihn das gegnerische Heer. Die meisten Orte gibt es nur einmal je Feldzug. Bekannt sind: ${['hero', 'sword', 'crown', 'horn', 'stones'].map(k => `<b>${HSITE[k].n}</b> (${HSITE[k].w})`).join(', ')} – die übrigen müsst ihr selbst finden.`,
-    `<b>Artefakte der Helden und Orte</b> (✦ Artefakt-Platz der Charaktere): ihre Werte gehen an den Charakter selbst, ihre <b>Fähigkeit</b> an sein Regiment – jedes Helden-Artefakt hat eine eigene, die der Held nicht schon mitbringt (z. B. Blutaxt: Lebensraub, Eisenfaust: Betäuben).`,
+    `<b>Artefakte der Helden und Orte</b> (✦ Artefakt-Platz der Charaktere): ihre Werte gehen an den Charakter selbst, ihre <b>Fähigkeit</b> an sein Regiment – jedes Helden-Artefakt hat eine eigene, die der Held nicht schon mitbringt (z. B. Blutaxt: Lebensraub, Sporen des Vorreiters: Betäuben).`,
     `Auch die KI-Heere finden Helden (im Draft und auf besonderen Schlachtfeldern). Im Mehrspieler gibt es Helden beim Anwerben und nach Siegen.`,
     `<b>Die Helden:</b> ${FK.concat('*').map(f => `${f === '*' ? 'Wanderer' : FAC[f].n}: ${Object.keys(HERO).filter(c => HERO[c].hf === f).map(c => HERO[c].n).join(', ')}`).join(' · ')}.`
   ]);
@@ -30501,14 +30501,14 @@ const gefOk = c => !!HERO[c] && !heroFound().includes(c) && !heroLeads(c),
 HSRC.evt = 'ist euch unterwegs begegnet und hat sich angeschlossen';
 Object.assign(EVT, {
   gefMT: {
-    n: 'Faustkampf am Dorfbrunnen',
+    n: 'Der Vorreiter',
     when: 'any',
     ok: () => gefOk('wMT'),
-    why: () => 'Malte Eisenfaust',
-    t: () => 'Ein breitschultriger Kerl hat schon drei deiner Leute in den Brunnen geworfen. „Malte“, sagt er und reibt sich die Fäuste. „Wer von euch traut sich?“',
+    why: () => 'Malte Wegbereiter',
+    t: () => 'Lange bevor euer Heer die Furt erreicht, steht dort schon ein Reiter und winkt. „Malte“, ruft er. „Ich war zuerst da – wie immer. Der Weg ist frei. Folgt mir!“',
     o: [
-      { n: 'Gegen ihn antreten', d: () => `Halb und halb: ${gefJoinD('wMT')} – oder er schlägt deinen Besten: ${ewD.wnd(ewTop(evRegs(), 1), 40)}.`, go: () => (pct(0.5) ? gefJoin('wMT') : (ew.wnd(ewTop(evRegs(), 1), 40), 'Malte gewinnt, grinst und zieht weiter.')) },
-      { n: 'Ihn für eine Schlacht anheuern', d: () => `1 Rohstoff: Malte führt eure Vorhut – ${ewD.big(ewTop(evRegs(), 1), 'atk', 4)}, und es verbreitet Furcht.`, ok: () => evRawN() > 0, go: () => (evPayAny(1), ew.big(ewTop(evRegs(), 1), 'atk', 4), ew.fear(ewTop(evRegs(), 1)), 'Malte stellt sich in die erste Reihe.') }
+      { n: 'Ihn vorausreiten lassen', d: () => `1 Leder (oder 2 Rohstoffe) für sein Pferd: ${gefJoinD('wMT')}`, ok: () => evStone('l').length > 0 || evRawN() >= 2, go: () => (evStone('l').length ? evPay('l') : evPayAny(2), gefJoin('wMT')) },
+      { n: 'Ihn die Vorhut führen lassen', d: () => `1 Rohstoff: Malte reitet eurem Besten voraus – ${ewD.big(ewTop(evRegs(), 1), 'atk', 4)}, und es verbreitet Furcht.`, ok: () => evRawN() > 0, go: () => (evPayAny(1), ew.big(ewTop(evRegs(), 1), 'atk', 4), ew.fear(ewTop(evRegs(), 1)), 'Malte ist schon wieder vorne. Natürlich.') }
     ]
   },
   gefRE: {
@@ -32868,7 +32868,7 @@ const HART = {
   xMB2: { rg: 2 } /* Egelglas */,
   xMB3: { fear: 1 } /* Pestmitra */,
   /* die Gefährten */
-  xMT: { stun: 1 } /* Eisenfaust */,
+  xMT: { stun: 1 } /* Sporen des Vorreiters */,
   xRE: { haste: 0.15 } /* Glückswürfel aus Bein */,
   xMH: { pierceM: 1 } /* Fehdehandschuh */,
   xPH: { echo: 0.2 } /* Notizbuch der Gedankengänge */,
@@ -34113,7 +34113,7 @@ const GEFM = {
   wGE: { h: 0 },
   wNI: { h: 0 },
   wMH: { h: -1, ja: 'Das war eine Herausforderung nach meinem Geschmack!', nein: 'Feige. Wo bleibt der Kampf?', geht: 'Ich suche mir einen Herrn, der sich etwas traut.' },
-  wMT: { h: -1, ja: 'Ha! So redet man mit denen.', nein: 'Zu weich. Viel zu weich.', geht: 'Ich prügle mich lieber für jemanden, der zuschlägt.' },
+  wMT: { h: -1, ja: 'Vorwärts! Wer zögert, kommt zu spät.', nein: 'Zu vorsichtig. Ich war längst weiter.', geht: 'Ich reite voraus – diesmal ohne euch.' },
   wBE: { h: -2, ja: 'Ja … Angst ist die stärkste Mauer.', nein: 'Gnade? Wie langweilig. Wie schwach.', geht: 'Ihr seid mir zu weich geworden. Meine Worte suchen sich einen grausameren Herrn.' },
   wKV: { h: -2, ja: 'Regel ist Regel. Genau so.', nein: 'Das steht so nicht in den Regeln! Einspruch!', geht: 'Ich lege Einspruch ein – gegen euch. Und gehe.' }
 };

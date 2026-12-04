@@ -15,14 +15,14 @@ const gefOk = c => !!HERO[c] && !heroFound().includes(c) && !heroLeads(c),
 HSRC.evt = 'ist euch unterwegs begegnet und hat sich angeschlossen';
 Object.assign(EVT, {
   gefMT: {
-    n: 'Faustkampf am Dorfbrunnen',
+    n: 'Der Vorreiter',
     when: 'any',
     ok: () => gefOk('wMT'),
-    why: () => 'Malte Eisenfaust',
-    t: () => 'Ein breitschultriger Kerl hat schon drei deiner Leute in den Brunnen geworfen. „Malte“, sagt er und reibt sich die Fäuste. „Wer von euch traut sich?“',
+    why: () => 'Malte Wegbereiter',
+    t: () => 'Lange bevor euer Heer die Furt erreicht, steht dort schon ein Reiter und winkt. „Malte“, ruft er. „Ich war zuerst da – wie immer. Der Weg ist frei. Folgt mir!“',
     o: [
-      { n: 'Gegen ihn antreten', d: () => `Halb und halb: ${gefJoinD('wMT')} – oder er schlägt deinen Besten: ${ewD.wnd(ewTop(evRegs(), 1), 40)}.`, go: () => (pct(0.5) ? gefJoin('wMT') : (ew.wnd(ewTop(evRegs(), 1), 40), 'Malte gewinnt, grinst und zieht weiter.')) },
-      { n: 'Ihn für eine Schlacht anheuern', d: () => `1 Rohstoff: Malte führt eure Vorhut – ${ewD.big(ewTop(evRegs(), 1), 'atk', 4)}, und es verbreitet Furcht.`, ok: () => evRawN() > 0, go: () => (evPayAny(1), ew.big(ewTop(evRegs(), 1), 'atk', 4), ew.fear(ewTop(evRegs(), 1)), 'Malte stellt sich in die erste Reihe.') }
+      { n: 'Ihn vorausreiten lassen', d: () => `1 Leder (oder 2 Rohstoffe) für sein Pferd: ${gefJoinD('wMT')}`, ok: () => evStone('l').length > 0 || evRawN() >= 2, go: () => (evStone('l').length ? evPay('l') : evPayAny(2), gefJoin('wMT')) },
+      { n: 'Ihn die Vorhut führen lassen', d: () => `1 Rohstoff: Malte reitet eurem Besten voraus – ${ewD.big(ewTop(evRegs(), 1), 'atk', 4)}, und es verbreitet Furcht.`, ok: () => evRawN() > 0, go: () => (evPayAny(1), ew.big(ewTop(evRegs(), 1), 'atk', 4), ew.fear(ewTop(evRegs(), 1)), 'Malte ist schon wieder vorne. Natürlich.') }
     ]
   },
   gefRE: {

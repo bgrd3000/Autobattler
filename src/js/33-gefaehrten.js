@@ -10,8 +10,8 @@
      als Held in deinem Heer dient.
    Muss vor 33-heroes.js laden. */
 const GEFH = {
-  wMT: { hf: '*', rk: 2, n: 'Malte Eisenfaust', ti: 'Faustkämpfer der Grenzdörfer', ic: 'ic-HE', fx: { atk: 2, tr: { crush: 1 } }, art: ['xMT', 'Eisenfaust', { atk: 3, arm: 1 }, null, 'LI', '#9aa3ad'], lore: 'Er hat nie ein Schwert gebraucht. Wer ihn unterschätzt, braucht danach einen Heiler.' },
-  /* Florens, 4.12., 22:55: René der Spieler, Mathis der Herausforderer, Philipp der Denker, Kevin der Regelfuchser,
+  wMT: { hf: '*', rk: 2, n: 'Malte Wegbereiter', ti: 'der Vorreiter', ic: 'u-shoe', fx: { atk: 2, ini: 2, tr: { crush: 1 } }, art: ['xMT', 'Sporen des Vorreiters', { atk: 2, ini: 2 }, null, 'LI', '#c8a050'], lore: 'Er ist immer schon da, bevor die anderen aufbrechen – an jeder Furt, auf jedem Pass, vor jedem Feind. Wer ihm folgt, findet den Weg frei.' },
+  /* Florens, 4.12., 23:18: Malte der Vorreiter; 22:55: René der Spieler, Mathis der Herausforderer, Philipp der Denker, Kevin der Regelfuchser,
      Silvia die Künstlerin (Dunkelelfe), Marcus der Experte, Frederick der Unermüdliche, Florens baut dieses Spiel,
      Georg der Chronist; 22:44: Quarto kann alles ein bisschen, Berthold ist ein eher böser Magier */
   wRE: { hf: '*', rk: 2, n: 'René Würfelglück', ti: 'der Spieler', ic: 'u-hood', fx: { atk: 2, ini: 1, tr: { hunt: 1 } }, art: ['xRE', 'Glückswürfel aus Bein', { ini: 2, hp: 4 }, null, 'MA', '#e8d8b0'], lore: 'Er spielt jedes Spiel – und jedes, um zu gewinnen. Wer gegen ihn würfelt, sollte vorher zählen, was er noch besitzt.' },
