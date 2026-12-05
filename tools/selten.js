@@ -30,8 +30,7 @@ globalThis.SZpruef = () => {
       else if (T.ok && !T.ok(X)) g = 'ok';
     } catch (e) { SZ.err[id] = e.message; g = 'fehler'; }
     if (!g) {
-      let w = T.w || (T.need ? EVQ.wt : 1);
-      for (const f of EVWF) w = f(id, T, X, w) ?? w;
+      const w = evWeight(id, T, X);
       SZ.w = SZ.w || {}; SZ.w[id] = (SZ.w[id] || 0) + w;
       SZ.wSum = (SZ.wSum || 0) + w;
     }

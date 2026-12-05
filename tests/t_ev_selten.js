@@ -37,3 +37,18 @@ chk(tip === n, 'Geheimnis: der nächste eigene Bau ab Güte ' + SELTEN.tipQ + ' 
 chk(rez >= 3, 'Rezeptbuch: Partner für eine geheime Abart in die Reserve (' + rez + ' Völker)');
 click('restart'); click('fac', 'zw');
 chk(!EVT.sRezept.need(evCtx()) && !EVT.sMeister.need((S.round = 1, evCtx())), 'ohne seltene Einheit kein Rezeptbuch; Steinmeister erst ab Runde ' + SELTEN.ab);
+// Legende: seltene Einheit direkt in die Reserve, selten, ab Schlacht 5
+{
+  let ok = 0;
+  for (const f of FK) {
+    click('restart'); click('fac', f); S.round = 5;
+    if (!EVT.sLegende.need(evCtx())) continue;
+    const E = { id: 'sLegende' }; EVT.sLegende.prep(E, evCtx());
+    const n0 = S.units.length; EVT.sLegende.o[0].go(E);
+    const u = S.units[S.units.length - 1];
+    if (S.units.length === n0 + 1 && u.t === E.r && U[u.t].rare && U[u.t].fac === f) ok++;
+  }
+  chk(ok >= 5, 'Legende: eine seltene Einheit des eigenen Volkes kommt in die Reserve (' + ok + ' Völker)');
+  click('restart'); click('fac', 'zw'); S.round = 4;
+  chk(!EVT.sLegende.need(evCtx()) && EVT.sLegende.w === 1 && evWeight('sLegende', EVT.sLegende, evCtx()) === 1, 'Legende ist selten (Gewicht 1) und kommt erst ab Schlacht 5');
+}

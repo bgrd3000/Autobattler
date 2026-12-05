@@ -5,8 +5,10 @@
      ausgebildet – oder der nächste Bau dieser Einheit ab Güte SELTEN.tipQ wird sicher selten (S.rareTip, Hülle um rareOf).
    · sRezept „Das verbotene Rezeptbuch“: wer eine seltene Einheit hat, bekommt den Partner für eine ihrer geheimen
      Abarten (19-rare-combo.js) in die Reserve.
+   · sLegende „Eine Legende zieht durchs Land“ (selten, Gewicht 1, ab Schlacht 5): eine seltene Einheit des eigenen
+     Volkes schließt sich an – oder hinterlässt einen Gegenstand.
    Aufbau einer Karte: siehe 33-events.js. */
-const SELTEN = { w: 3, ab: 3 /* ab Runde */, preis: 2 /* Rohstoffe für die Ausbildung */, tipQ: 5 };
+const SELTEN = { w: 3, ab: 3 /* ab Runde */, preis: 2 /* Rohstoffe für die Ausbildung */, tipQ: 5, legende: 1 /* Gewicht: selten */, legAb: 5 };
 /* seltene Einheiten, die aus Regiment u werden können (noch nicht im Heer) */
 const seltWird = u => (RSRC[u.t] || []).filter(c => U[c] && !S.units.some(o => o.t === c));
 /* geheime Abarten einer seltenen Einheit r: [Abart, Partner] – Partner = der andere Elternteil der Kombination */
@@ -20,7 +22,30 @@ function seltAbarten(r) {
   }
   return L;
 }
+/* seltene Einheiten des eigenen Volkes (Stufe 1), die noch nicht im Heer sind */
+const seltVolk = () => Object.keys(RARE).filter(r => U[r] && U[r].tier === 1 && U[r].fac === S.fac && !S.units.some(u => u.t === r));
 Object.assign(EVT, {
+  /* selten (Florens 5.12.: „Seltene Einheiten auch über seltene Events bekommen“): eine seltene Einheit bietet sich an */
+  sLegende: {
+    n: 'Eine Legende zieht durchs Land',
+    when: 'any',
+    w: SELTEN.legende,
+    need: () => S.round >= SELTEN.legAb && seltVolk().length > 0,
+    why: () => 'Seltenes Ereignis',
+    prep: E => {
+      const L = seltVolk();
+      E.r = L[rnd(L.length)];
+    },
+    t: E => `Am Lagerfeuer erscheinen Fremde, von denen man nur in Liedern hört: ${U[E.r].n}. Sie suchen einen Feldherrn, der ihrer würdig ist.`,
+    o: [
+      { n: 'Aufnehmen', d: E => `${U[E.r].n} (seltene Einheit) kommen in die Reserve.`, go: E => `${evNewU(E.r)} schließen sich eurem Heer an.` },
+      {
+        n: 'Ehren und ziehen lassen',
+        d: () => 'Ein Gegenstand der Güte 4 als Abschiedsgeschenk.',
+        go: () => `Zum Abschied lassen sie euch ${evGiveRel(evRel('', 4), 4)}.`
+      }
+    ]
+  },
   sMeister: {
     n: 'Der Steinmeister',
     when: 'any',
