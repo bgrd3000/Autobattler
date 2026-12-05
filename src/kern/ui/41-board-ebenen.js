@@ -295,13 +295,13 @@ function volley(ev, fr, col) {
     const a = pt(src, ev.a),
       b = pt(dst, ev.b),
       L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
-      arc = { arrow: 0.22, rock: 0.35, bullet: 0.015, ball: 0.05, magic: 0.12 }[kind],
+      arc = { arrow: 0.22, quarrel: 0.08, jav: 0.3, rock: 0.35, bullet: 0.015, ball: 0.05, magic: 0.12 }[kind],
       sh = document.createElementNS(ns, 'ellipse'),
-      pr = document.createElementNS(ns, kind === 'arrow' ? 'line' : 'circle');
+      pr = document.createElementNS(ns, GXARROW[kind] ? 'line' : 'circle');
     sh.setAttribute('class', 'pshadow');
     sh.setAttribute('rx', kind === 'rock' ? 0.9 : 0.5);
     sh.setAttribute('ry', kind === 'rock' ? 0.45 : 0.25);
-    if (kind === 'arrow') {
+    if (GXARROW[kind]) {
       pr.setAttribute('stroke', col);
       pr.setAttribute('stroke-width', 0.35);
       pr.setAttribute('stroke-linecap', 'round');
@@ -317,11 +317,12 @@ function volley(ev, fr, col) {
     }
     g.append(sh, pr);
     P.push({
+      kind,
       a,
       b,
       h: L * arc,
       t0: Math.random() * (kind === 'bullet' ? 60 : 160),
-      dur: { arrow: 380, rock: 620, bullet: 140, ball: 260, magic: 420 }[kind] + L * (kind === 'bullet' ? 1 : kind === 'magic' ? 2 : 3),
+      dur: { arrow: 380, quarrel: 260, jav: 480, rock: 620, bullet: 140, ball: 260, magic: 420 }[kind] + L * (kind === 'bullet' ? 1 : kind === 'magic' ? 2 : 3),
       r: { rock: 0.8, ball: 0.45, bullet: 0.22, magic: 0.7 }[kind] || 0,
       mc,
       sh,
@@ -354,7 +355,7 @@ function volley(ev, fr, col) {
         const dx = (p.b[0] - p.a[0]) / (p.dur / 16),
           dy = (p.b[1] - p.a[1]) / (p.dur / 16) - (4 * p.h * (1 - 2 * t)) / (p.dur / 16),
           n = Math.hypot(dx, dy) || 1,
-          l = 1.1 * k;
+          l = 1.1 * k * (GXARROW[p.kind] ? GXARROW[p.kind][0] / 2.6 : 1);
         p.pr.setAttribute('x1', x - (dx / n) * l);
         p.pr.setAttribute('y1', yy - (dy / n) * l);
         p.pr.setAttribute('x2', x + (dx / n) * l);

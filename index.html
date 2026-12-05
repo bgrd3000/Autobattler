@@ -35745,6 +35745,9 @@ function gfxRing(x, y, r, col) {
 }
 
 /* ---------- Geschosse ---------- */
+/* Pfeilartige Geschosse (Textur „arrow“): Länge und Dicke in Schritt; Bolzen kurz und dick, Wurfspeer lang
+   (Zuordnung Waffe → Geschoss: 41-geschosse.js) */
+const GXARROW = { arrow: [2.6, 0.5], quarrel: [1.9, 0.62], jav: [3.6, 0.55] };
 /* Flug: Boden linear von a nach b, Höhe als Bogen 4h·t(1−t); Schatten am Boden. Bei Ankunft Einschlag je Art.
    ms: Stil eines magischen Geschosses (MSFX in 41-gfx-magic.js) – eigenes Aussehen, Bahn, Spur und Einschlag */
 function gxShot(a, b, kind, col, delay, ms) {
@@ -35754,9 +35757,9 @@ function gxShot(a, b, kind, col, delay, ms) {
   if (M && M.beam) return void setTimeout(() => gfxFxOn() && M.beam(a, b, col), delay * 1000);
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
     glow = M ? M.add !== false : kind === 'bullet' || kind === 'bolt' || kind === 'magic',
-    arc = M && M.arc != null ? M.arc : { arrow: 0.22, rock: 0.35, bullet: 0.015, ball: 0.05, bolt: 0, magic: 0.12 }[kind],
-    dur = (M && M.spd ? M.spd[0] + L * M.spd[1] : { arrow: 380, rock: 620, bullet: 140, ball: 260, bolt: 180, magic: 420 }[kind] + L * (kind === 'bullet' || kind === 'bolt' ? 1 : kind === 'magic' ? 2 : 3)) / 1000,
-    tex = M && M.tex ? M.tex : kind === 'arrow' ? 'arrow' : glow ? 'spark' : 'ball',
+    arc = M && M.arc != null ? M.arc : { arrow: 0.22, quarrel: 0.08, jav: 0.3, rock: 0.35, bullet: 0.015, ball: 0.05, bolt: 0, magic: 0.12 }[kind],
+    dur = (M && M.spd ? M.spd[0] + L * M.spd[1] : { arrow: 380, quarrel: 260, jav: 480, rock: 620, bullet: 140, ball: 260, bolt: 180, magic: 420 }[kind] + L * (kind === 'bullet' || kind === 'bolt' ? 1 : kind === 'magic' ? 2 : 3)) / 1000,
+    tex = M && M.tex ? M.tex : GXARROW[kind] ? 'arrow' : glow ? 'spark' : 'ball',
     p = gxSpawn({ tex, x: a[0], y: a[1], life: dur + delay + 0.05, s0: 1, a0: 0, a1: 0, rot: 1e-6, add: glow });
   if (!p) return;
   const sh = new PIXI.Sprite(GX.tex.shadow);
@@ -35764,7 +35767,7 @@ function gxShot(a, b, kind, col, delay, ms) {
   sh.alpha = 0;
   GFX.L.fx.addChildAt(sh, 0);
   Object.assign(p, { kind, a, b, h: L * arc, dur, delay, sh, proj: 1, col: col != null ? col : 0xffffff, M });
-  if (kind === 'arrow') p.sp.tint = p.col;
+  if (GXARROW[kind]) p.sp.tint = p.col;
   if (kind === 'bolt' || kind === 'magic') p.sp.tint = M && M.tint != null ? M.tint : p.col;
 }
 function gxProj(p) {
@@ -35787,12 +35790,13 @@ function gxProj(p) {
   p.sh.x = x;
   p.sh.y = y;
   p.sh.alpha = t >= 1 ? 0 : 0.35 / k;
-  if (p.kind === 'arrow') {
+  if (GXARROW[p.kind]) {
     const dx = p.b[0] - p.a[0],
-      dy = p.b[1] - p.a[1] - 4 * p.h * (1 - 2 * t);
+      dy = p.b[1] - p.a[1] - 4 * p.h * (1 - 2 * t),
+      [lw, lh] = GXARROW[p.kind];
     sp.rotation = Math.atan2(dy, dx);
-    sp.width = 2.6 * k;
-    sp.height = 0.5 * k;
+    sp.width = lw * k;
+    sp.height = lh * k;
     p.sh.width = 2.2;
     p.sh.height = 0.5;
     p.sh.rotation = Math.atan2(p.b[1] - p.a[1], p.b[0] - p.a[0]);
@@ -35822,7 +35826,7 @@ function gxProj(p) {
   }
 }
 function gxImpact(kind, x, y, col) {
-  if (kind === 'arrow') {
+  if (GXARROW[kind]) {
     if (Math.random() < 0.35) gxDust(x, y, 1, 1.2, 0xb8a888, 0.35);
   } else if (kind === 'bullet') gxDust(x, y, 1, 1.2, 0xc8c0b0, 0.4);
   else if (kind === 'bolt' || kind === 'magic') {
@@ -40791,13 +40795,13 @@ function volley(ev, fr, col) {
     const a = pt(src, ev.a),
       b = pt(dst, ev.b),
       L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
-      arc = { arrow: 0.22, rock: 0.35, bullet: 0.015, ball: 0.05, magic: 0.12 }[kind],
+      arc = { arrow: 0.22, quarrel: 0.08, jav: 0.3, rock: 0.35, bullet: 0.015, ball: 0.05, magic: 0.12 }[kind],
       sh = document.createElementNS(ns, 'ellipse'),
-      pr = document.createElementNS(ns, kind === 'arrow' ? 'line' : 'circle');
+      pr = document.createElementNS(ns, GXARROW[kind] ? 'line' : 'circle');
     sh.setAttribute('class', 'pshadow');
     sh.setAttribute('rx', kind === 'rock' ? 0.9 : 0.5);
     sh.setAttribute('ry', kind === 'rock' ? 0.45 : 0.25);
-    if (kind === 'arrow') {
+    if (GXARROW[kind]) {
       pr.setAttribute('stroke', col);
       pr.setAttribute('stroke-width', 0.35);
       pr.setAttribute('stroke-linecap', 'round');
@@ -40813,11 +40817,12 @@ function volley(ev, fr, col) {
     }
     g.append(sh, pr);
     P.push({
+      kind,
       a,
       b,
       h: L * arc,
       t0: Math.random() * (kind === 'bullet' ? 60 : 160),
-      dur: { arrow: 380, rock: 620, bullet: 140, ball: 260, magic: 420 }[kind] + L * (kind === 'bullet' ? 1 : kind === 'magic' ? 2 : 3),
+      dur: { arrow: 380, quarrel: 260, jav: 480, rock: 620, bullet: 140, ball: 260, magic: 420 }[kind] + L * (kind === 'bullet' ? 1 : kind === 'magic' ? 2 : 3),
       r: { rock: 0.8, ball: 0.45, bullet: 0.22, magic: 0.7 }[kind] || 0,
       mc,
       sh,
@@ -40850,7 +40855,7 @@ function volley(ev, fr, col) {
         const dx = (p.b[0] - p.a[0]) / (p.dur / 16),
           dy = (p.b[1] - p.a[1]) / (p.dur / 16) - (4 * p.h * (1 - 2 * t)) / (p.dur / 16),
           n = Math.hypot(dx, dy) || 1,
-          l = 1.1 * k;
+          l = 1.1 * k * (GXARROW[p.kind] ? GXARROW[p.kind][0] / 2.6 : 1);
         p.pr.setAttribute('x1', x - (dx / n) * l);
         p.pr.setAttribute('y1', yy - (dy / n) * l);
         p.pr.setAttribute('x2', x + (dx / n) * l);
@@ -40983,6 +40988,50 @@ let paintKey = '';
    Sekunde und ließ die Schlacht jedes Mal stocken. PAINT.pad = Rand in Schritten um die geänderten Felder (Bäume,
    Schatten, weiche Übergänge); über PAINT.max Flächenanteil lohnt es nicht, dann wird ganz gemalt. */
 const PAINT = { pad: 5, max: 0.6, bk: '', im: null, old: null, box: null, F: ['ter', 'dep', 'hgt', 'ice', 'dead'] /* dead: Totholz, 19-volk-gr.js */ };
+
+/* Autobattler · Geschosse passend zur Waffe (Florens 5.12., Ideenliste Prio 7: „einige Gewehrschützen schießen Pfeile“).
+   Nur Grafik. volleyPlan (41-board-ebenen.js) wählte die Art nach Kampfwerten (pierce → Kugel, line → Kanonenkugel,
+   splash + Reichweite → Stein, sonst Pfeil). Jetzt entscheidet bei „Pfeil“ die Waffe der Einheit (wp):
+   Gewehr → Kugel, Armbrust → Bolzen, Wurfspeer → Wurfspeer, Stab → Zauber, Fackel → Feuer; Einheiten ohne wp über GSU.
+   Kanonen, Steine und Zauber, die schon passen, bleiben. Neue Waffe: Eintrag in GSW; neue Geschossart: GXARROW
+   (38-gfx-fx.js) bzw. die Tabellen in gxShot und volley. */
+const GSW = {
+  bow: 'arrow',
+  gun: 'bullet',
+  xbow: 'quarrel',
+  jav: 'jav',
+  staff: 'magic',
+  torch: 'magic'
+};
+/* Einheiten ohne Waffe (wp): Kürzel → Art; verbundene Einheiten (z. B. rMS_rSK) über ihren letzten Teil */
+const GSU = { bRB: 'arrow', hBG: 'arrow', ePE: 'jav', oKN: 'jav', zMO: 'magic', hGR: 'ball', rSK: 'magic' };
+/* Farbe der Zaubergeschosse ohne eigene Zauberfarbe (magCol): Fackel Feuer, Kröte Schleim, sonst heller Schein */
+const GSF = { torch: '#ff8a2a', rSK: '#8fd14f', zMO: '#7fd8ff', '': '#f4e6a8' };
+const gsKey = t => (GSU[t] ? t : String(t).split('_').pop());
+/* Geschossart für Einheit t, wenn die Kampfwerte „Pfeil“ ergeben hätten */
+function gsKind(t) {
+  const T = U[t] || {},
+    k = gsKey(t);
+  return GSU[k] || GSW[T.wp] || 'arrow';
+}
+const gsCol = t => GSF[(U[t] || {}).wp] || GSF[gsKey(t)] || GSF[''];
+{
+  volleyPlan = huelle('volleyPlan', volleyPlan, function (weiter, ev, fr) {
+    const P = weiter(ev, fr);
+    if (P.kind !== 'arrow') return P;
+    const k = gsKind(ev.n);
+    if (k === 'arrow') return P;
+    P.kind = k;
+    if (k === 'magic') {
+      P.mc = gsCol(ev.n);
+      /* Zauber fliegen einzeln, nicht als Salve – überzählige Geschosse gehen ans Budget zurück */
+      const n = Math.min(P.cnt, 4);
+      fxBudget += P.cnt - n;
+      P.cnt = n;
+    }
+    return P;
+  });
+}
 
 /* Autobattler · Teil von 41-board.js (Umbau Stufe 6, claude/umbau-stufe-6.md) */
 /* geänderte Felder zwischen altem und neuem Gelände: Rechteck [x0, y0, x1, y1] in Schritten, [] = nichts, null = alles */

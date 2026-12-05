@@ -191,6 +191,7 @@
   "inhalt/gegenstaende/40-forgeicons.js",
   "kern/ui/41-board-figuren.js",
   "kern/ui/41-board-ebenen.js",
+  "kern/ui/41-geschosse.js",
   "kern/ui/41-board-gelaende.js",
   "kern/ui/41-board-details.js",
   "kern/ui/41-board.js",

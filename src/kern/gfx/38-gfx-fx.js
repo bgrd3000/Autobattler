@@ -152,6 +152,9 @@ function gfxRing(x, y, r, col) {
 }
 
 /* ---------- Geschosse ---------- */
+/* Pfeilartige Geschosse (Textur „arrow“): Länge und Dicke in Schritt; Bolzen kurz und dick, Wurfspeer lang
+   (Zuordnung Waffe → Geschoss: 41-geschosse.js) */
+const GXARROW = { arrow: [2.6, 0.5], quarrel: [1.9, 0.62], jav: [3.6, 0.55] };
 /* Flug: Boden linear von a nach b, Höhe als Bogen 4h·t(1−t); Schatten am Boden. Bei Ankunft Einschlag je Art.
    ms: Stil eines magischen Geschosses (MSFX in 41-gfx-magic.js) – eigenes Aussehen, Bahn, Spur und Einschlag */
 function gxShot(a, b, kind, col, delay, ms) {
@@ -161,9 +164,9 @@ function gxShot(a, b, kind, col, delay, ms) {
   if (M && M.beam) return void setTimeout(() => gfxFxOn() && M.beam(a, b, col), delay * 1000);
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
     glow = M ? M.add !== false : kind === 'bullet' || kind === 'bolt' || kind === 'magic',
-    arc = M && M.arc != null ? M.arc : { arrow: 0.22, rock: 0.35, bullet: 0.015, ball: 0.05, bolt: 0, magic: 0.12 }[kind],
-    dur = (M && M.spd ? M.spd[0] + L * M.spd[1] : { arrow: 380, rock: 620, bullet: 140, ball: 260, bolt: 180, magic: 420 }[kind] + L * (kind === 'bullet' || kind === 'bolt' ? 1 : kind === 'magic' ? 2 : 3)) / 1000,
-    tex = M && M.tex ? M.tex : kind === 'arrow' ? 'arrow' : glow ? 'spark' : 'ball',
+    arc = M && M.arc != null ? M.arc : { arrow: 0.22, quarrel: 0.08, jav: 0.3, rock: 0.35, bullet: 0.015, ball: 0.05, bolt: 0, magic: 0.12 }[kind],
+    dur = (M && M.spd ? M.spd[0] + L * M.spd[1] : { arrow: 380, quarrel: 260, jav: 480, rock: 620, bullet: 140, ball: 260, bolt: 180, magic: 420 }[kind] + L * (kind === 'bullet' || kind === 'bolt' ? 1 : kind === 'magic' ? 2 : 3)) / 1000,
+    tex = M && M.tex ? M.tex : GXARROW[kind] ? 'arrow' : glow ? 'spark' : 'ball',
     p = gxSpawn({ tex, x: a[0], y: a[1], life: dur + delay + 0.05, s0: 1, a0: 0, a1: 0, rot: 1e-6, add: glow });
   if (!p) return;
   const sh = new PIXI.Sprite(GX.tex.shadow);
@@ -171,7 +174,7 @@ function gxShot(a, b, kind, col, delay, ms) {
   sh.alpha = 0;
   GFX.L.fx.addChildAt(sh, 0);
   Object.assign(p, { kind, a, b, h: L * arc, dur, delay, sh, proj: 1, col: col != null ? col : 0xffffff, M });
-  if (kind === 'arrow') p.sp.tint = p.col;
+  if (GXARROW[kind]) p.sp.tint = p.col;
   if (kind === 'bolt' || kind === 'magic') p.sp.tint = M && M.tint != null ? M.tint : p.col;
 }
 function gxProj(p) {
@@ -194,12 +197,13 @@ function gxProj(p) {
   p.sh.x = x;
   p.sh.y = y;
   p.sh.alpha = t >= 1 ? 0 : 0.35 / k;
-  if (p.kind === 'arrow') {
+  if (GXARROW[p.kind]) {
     const dx = p.b[0] - p.a[0],
-      dy = p.b[1] - p.a[1] - 4 * p.h * (1 - 2 * t);
+      dy = p.b[1] - p.a[1] - 4 * p.h * (1 - 2 * t),
+      [lw, lh] = GXARROW[p.kind];
     sp.rotation = Math.atan2(dy, dx);
-    sp.width = 2.6 * k;
-    sp.height = 0.5 * k;
+    sp.width = lw * k;
+    sp.height = lh * k;
     p.sh.width = 2.2;
     p.sh.height = 0.5;
     p.sh.rotation = Math.atan2(p.b[1] - p.a[1], p.b[0] - p.a[0]);
@@ -229,7 +233,7 @@ function gxProj(p) {
   }
 }
 function gxImpact(kind, x, y, col) {
-  if (kind === 'arrow') {
+  if (GXARROW[kind]) {
     if (Math.random() < 0.35) gxDust(x, y, 1, 1.2, 0xb8a888, 0.35);
   } else if (kind === 'bullet') gxDust(x, y, 1, 1.2, 0xc8c0b0, 0.4);
   else if (kind === 'bolt' || kind === 'magic') {
