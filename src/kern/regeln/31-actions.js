@@ -89,7 +89,6 @@ function equipA() {
 }
 function tapUnit(id) {
   if (S.phase !== 'build' || !gu(id)) return;
-  S.selE = null;
   if (S.selC) {
     attach(gch(S.selC), gu(id));
     return;
@@ -153,7 +152,6 @@ function goStep(st) {
   S.step = st;
   S.selU = [];
   S.selS = [];
-  S.selE = null;
   /* Gelände beim Wechsel wiederherstellen – manche Browser verwerfen ein verdecktes Canvas (aus der Kopie, ohne Neumalen) */
   paintSoft();
   S.msg =
@@ -491,13 +489,8 @@ function clear() {
   S.selC = null;
   S.selS = [];
   S.selU = [];
-  S.selE = null;
   S.pend = -1;
   S.msg = '';
-}
-function prev() {
-  S.prev = !S.prev;
-  S.selE = null;
 }
 
 /* Alchemie: 1–3 Element-Steine wählen und kombinieren – heraus kommt ein Wesen, ein Charakter oder ein Gegenstand */

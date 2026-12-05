@@ -128,8 +128,4 @@ const genOnField = () =>
   /* General vorhanden, aber sein Regiment steht in der Reserve */
   genRes = () => !genOnField() && genLv(S.units, S.chr || []) > 0,
   genResTxt = () =>
-    `Dein ${(u => (u ? CHR[u.ch.c].n : genName(S.fac)))(S.units.find(u => u.ch && CHR[u.ch.c].gen))} steht mit seinem Regiment in der Reserve – stell es auf, sonst gilt er als abwesend.`,
-  /* Gegner vor der Schlacht zeigen („Gegner zeigen“, 41-board.js, 42-panels.js): Den Zugang gab der Tross-Vorteil
-     Aufklärung. Seit der Tross entfernt ist, gibt es keinen Weg dazu – die Anzeige selbst ist noch vorhanden. */
-  hasRecon = () => false,
-  fullView = () => false;
+    `Dein ${(u => (u ? CHR[u.ch.c].n : genName(S.fac)))(S.units.find(u => u.ch && CHR[u.ch.c].gen))} steht mit seinem Regiment in der Reserve – stell es auf, sonst gilt er als abwesend.`;

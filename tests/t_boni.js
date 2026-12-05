@@ -5,7 +5,7 @@ click('restart');click('fac','zw');click('autoD');
 chk(typeof bonus==='undefined'&&typeof SETS==='undefined'&&typeof syncPieces==='undefined'&&!U.TWR,'Sammelboni, Feldstücke und Wachturm entfernt');
 S.col={s:9,t:9,a:9,e:9,k:9};click('go','deploy');click('autoP');
 {const m=mySide();chk(m.us.length===fielded().length&&!m.merc&&!m.bribe&&!m.eyes&&Object.keys(m.b).join()==='kHp','Seite: nur aufgestellte Regimenter, Bonus nur fürs Lager');
- chk(!S.units.some(u=>u.pos&&(U[u.t].meta||[]).includes('recon'))?!hasRecon():true,'viele Steine einer Sorte geben keine Aufklärung mehr');}
+}
 click('fight');chk(S.res&&S.res.out,'Schlacht endet: '+S.res.out);
 chk(!/Sammelbon|Silberschatz|Wachturm|Elementarbund/.test($('rules').innerHTML),'Regeln ohne Sammelboni');
 // Alchemie: Element-Steine allein ergeben nichts mehr (Schmiede, 1.12.); Wesen nur als Artefakt der Schmiede, für alle Völker gleich

@@ -35,8 +35,6 @@ function placeAt(u, x, y) {
   S.selU = [];
   S.msg = '';
 }
-const prevFoes = () =>
-  S.prev && S.enemy && hasRecon() ? S.enemy.filter(u => fullView() || u.pos.y >= 27) : [];
 /* Plan-Vorschau beim Aufstellen: je Regiment ein Pfeil (Angriff, Bogen = Flanke, Balken = halten, kurz = langsam nach,
    gestrichelt = schießen) und das Zeichen seiner Aufgabe. Koordinaten im Aufstellungsrahmen. */
 function planSVG() {
@@ -77,14 +75,6 @@ function tapBoard(x, y) {
     /* Aufstellen mit Überblick (42-deploy.js): Feld voll + Reserve-Einheit gewählt = austauschen */
     if (S.step === 'deploy' && typeof dpUnitTap === 'function' && dpUnitTap(o)) return;
     tapUnit(o.uid);
-    return;
-  }
-  const e = prevFoes().find(u => hitU(u, x, y));
-  if (e) {
-    S.selE = S.selE === e.uid ? null : e.uid;
-    S.selU = [];
-    S.selS = [];
-    S.msg = '';
     return;
   }
   /* Aufstellen mit Überblick (42-deploy.js): Tipp rastet an der nächsten passenden Stelle ein, statt abzuweisen */
@@ -186,7 +176,6 @@ const inRect = (el, e) => {
         S.selU = [];
         S.msg = `${U[d.u.t].n} zurück in die Reserve.`;
       } else if (d.u && d.mv) {
-        S.selE = null;
         S.selS = [];
         (S.step === 'deploy' && typeof dpDrop === 'function' ? dpDrop : placeAt)(d.u, x, y);
       } else tapBoard(x, y);
@@ -226,8 +215,7 @@ function boardRender(B) {
     fr ? 'b' + S.fid + '|' + fr.mi : 'm' + S.map.i + 'v' + (S.map.v || 0) + (S.map.flip ? 'r' : '') + '|' + S.map.mods.length + S.wx
   );
   let o = fortSVG(R);
-  const su = B && S.selU.length === 1 && !S.selS.length ? gu(S.selU[0]) : null,
-    se = B && S.selE && S.enemy ? S.enemy.find(u => u.uid === S.selE) : null;
+  const su = B && S.selU.length === 1 && !S.selS.length ? gu(S.selU[0]) : null;
   /* ohne Schlachtbilder (Mehrspieler: Aussetzen, Warten) wie beim Aufstellen zeichnen */
   if (B || !fr) {
     /* seitliche Aufstellung: Zonen, Auswahl und Positionen im gedrehten Rahmen bauen, dann aufs Feld zurückdrehen */
@@ -236,9 +224,8 @@ function boardRender(B) {
       L = [];
     const mkB = () => {
     ob += `<rect x="0" y="${ZY}" width="${GW}" height="${GH - ZY}" class="zn"/><line x1="0" y1="${ZY}" x2="${GW}" y2="${ZY}" class="znl"/><text x="${GW - 1.5}" y="${ZY + 3.6}" class="znt" text-anchor="end">Aufstellung</text><line x1="0" y1="${ZY - SCOUT_Y}" x2="${GW}" y2="${ZY - SCOUT_Y}" class="znc"/><text x="${GW - 1.5}" y="${ZY - SCOUT_Y + 3.6}" class="znt" text-anchor="end">Aufklärer</text>${planSVG()}<line x1="0" y1="${GH - ZY}" x2="${GW}" y2="${GH - ZY}" class="znl e"/>`;
-    if (!fullView())
-      ob += `<rect x="0" y="0" width="${GW}" height="${hasRecon() && S.prev ? 27 : GH / 2}" class="fogb"/>`;
-    const sel = su && su.pos ? su : se;
+    ob += `<rect x="0" y="0" width="${GW}" height="${GH / 2}" class="fogb"/>`;
+    const sel = su && su.pos ? su : null;
     if (sel) {
       const P = U[sel.t],
         { x, y } = sel.pos,
@@ -276,24 +263,6 @@ function boardRender(B) {
         chp: u.ch ? 100 : -1,
         fa: -Math.PI / 2
       }));
-    prevFoes().forEach(u =>
-      L.push({
-        k: 'e' + u.uid,
-        t: u.t,
-        nld: u.lead ? 1 : 0,
-        ch: u.ch ? u.ch.c : '',
-        side: 1,
-        st: u.s,
-        el: u.ench || u.el,
-        x: u.pos.x,
-        y: u.pos.y,
-        r: urad(u),
-        ghost: S.selE !== u.uid,
-        sel: S.selE === u.uid,
-        ...fo(u),
-        fa: Math.PI / 2
-      })
-    );
     };
     if (lat) withFrame(S.map, mkB);
     else mkB();

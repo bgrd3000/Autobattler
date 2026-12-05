@@ -138,7 +138,7 @@ function cmdBar() {
   return b.join('') + (typeof dpBar === 'function' ? '' : rsvStrip(res, room));
 }
 /* Beim Aufstellen genügt die eigene Hälfte – außer die Karte stellt seitlich auf oder der Gegner wird gezeigt */
-const mapHalfOk = () => S.phase === 'build' && S.step === 'deploy' && !isLat(S.map) && !S.prev,
+const mapHalfOk = () => S.phase === 'build' && S.step === 'deploy' && !isLat(S.map),
   mapHalf = () => mapHalfOk() && !S.mapFull;
 /* Reserve direkt über der Karte: kleine Marken zum Antippen oder Ziehen – aufstellen ohne Scrollen.
    Die ausführlichen Karten (Werte, Charakter, Ausrüstung) stehen weiter unter der Karte (fieldBar). */

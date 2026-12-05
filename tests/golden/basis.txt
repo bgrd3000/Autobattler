@@ -4380,221 +4380,221 @@ tab VOLK nr 5fc8209d7f92
 tab VOLK # 6
 text rules 8395702c46c8
 text version 2b819ccb2a3d
-ba r0 build 029b4d777bb5 9410183559c8
-ba r0 tab off 9410183559c8
-ba r0 tab ench 8cc9968d5ba6
-ba r0 tab gear ad9509647ec8
-ba r0 tab units 9410183559c8
-ba r0 deploy 048da6a44573 a54eb5e65c07
+ba r0 build 029b4d777bb5 e306714785c1
+ba r0 tab off e306714785c1
+ba r0 tab ench d972874b803a
+ba r0 tab gear 4a6f0c3b1591
+ba r0 tab units e306714785c1
+ba r0 deploy 048da6a44573 8afb55b18c8c
 ba r0 battle 930d3b4c07f2 fcdbc1ac67d6
-ba r0 battleview fb292f5841c1
-ba r0 result 9aaf8329afe8
+ba r0 battleview bc8b2bcc2b5b
+ba r0 result 09015c5ee4f5
 ba r0 after 353dbcb3a31a
-ba r1 build 74f6e7ad2ba2 662817c8a207
-ba r1 tab off 662817c8a207
-ba r1 tab ench b53b8595b296
-ba r1 tab gear b4fe8a295e9b
-ba r1 tab units 662817c8a207
-ba r1 deploy 4cefbde8f429 aa4cf689bb06
+ba r1 build 74f6e7ad2ba2 9692fc0521a3
+ba r1 tab off 9692fc0521a3
+ba r1 tab ench a7b31babb79c
+ba r1 tab gear 99dda4614403
+ba r1 tab units 9692fc0521a3
+ba r1 deploy 4cefbde8f429 3818e93100b8
 ba r1 battle e3635b75f0d8 1f12bb8db9a9
-ba r1 battleview 90cf658d996c
-ba r1 result 8e4e41615eed
+ba r1 battleview 2b8745d34cc6
+ba r1 result b84269ff42c0
 ba r1 after 72eea614b71d
-ba r2 build 6a69c4312940 69f6010538ca
-ba r2 tab off 69f6010538ca
-ba r2 tab ench 9d277428f640
-ba r2 tab gear 90eda8383ec1
-ba r2 tab units 69f6010538ca
-ba r2 deploy 77d137620631 67bbde770eb7
+ba r2 build 6a69c4312940 16b6facbbdfd
+ba r2 tab off 16b6facbbdfd
+ba r2 tab ench bab54ed888a4
+ba r2 tab gear 452ccd24f9ad
+ba r2 tab units 16b6facbbdfd
+ba r2 deploy 77d137620631 b070c07441ef
 ba r2 battle f01c7fc3c8ee 83da52cc21a0
-ba r2 battleview 250917df48ee
-ba r2 result 58ee42e517fe
+ba r2 battleview f0e6115f4d7c
+ba r2 result 3ff6550ffb1b
 ba r2 after 8ded33683c87
-de r0 build 2cd1aceb6dc7 8c20d1f7fb73
-de r0 tab off 8c20d1f7fb73
-de r0 tab ench 4f1b940a059c
-de r0 tab gear 1768e040754c
-de r0 tab units 8c20d1f7fb73
-de r0 deploy 6becbb7a374b 48c0e73057a8
+de r0 build 2cd1aceb6dc7 daff6480c570
+de r0 tab off daff6480c570
+de r0 tab ench e3f8734fc883
+de r0 tab gear 9fca72384f69
+de r0 tab units daff6480c570
+de r0 deploy 6becbb7a374b 7882cd351dfa
 de r0 battle 3e47e50ef603 9079e9d2176f
-de r0 battleview eaaed3b0c51f
-de r0 result 430e403e5676
+de r0 battleview ce6ec1af26a0
+de r0 result 7895c53fddc3
 de r0 after fdf67a6a0f0e
-de r1 build 65f388a43e96 764773ca2ed4
-de r1 tab off 764773ca2ed4
-de r1 tab ench de067deeffe8
-de r1 tab gear 610e2bd5596f
-de r1 tab units 764773ca2ed4
-de r1 deploy 1bc7b0676ca1 8ff63c8d6b8c
+de r1 build 65f388a43e96 a072ba9e0f8b
+de r1 tab off a072ba9e0f8b
+de r1 tab ench 29b8b3c65216
+de r1 tab gear 062667988da2
+de r1 tab units a072ba9e0f8b
+de r1 deploy 1bc7b0676ca1 820b18ade79c
 de r1 battle a80a808aed3c 2979c8d4f2f3
-de r1 battleview 88729685e6cc
-de r1 result c6aa55cc3997
+de r1 battleview c271338f7e30
+de r1 result 7a0fa70a5fc9
 de r1 after 3ff2e5df725f
-de r2 build 67267c253456 6b7ff4c245aa
-de r2 tab off 6b7ff4c245aa
-de r2 tab ench cefad8af4a28
-de r2 tab gear 978d458d10ab
-de r2 tab units 6b7ff4c245aa
-de r2 deploy 82f4bacfe42d ef307a38ba18
+de r2 build 67267c253456 a92813336d87
+de r2 tab off a92813336d87
+de r2 tab ench 29c9b28cc57c
+de r2 tab gear 17e50582b2e8
+de r2 tab units a92813336d87
+de r2 deploy 82f4bacfe42d 52790ecc76bf
 de r2 battle c8f428c95e04 a985ae179218
-de r2 battleview 023cccf419d1
-de r2 result 699bffb0e1ec
+de r2 battleview bce1e14a471d
+de r2 result 68b287ad7f9a
 de r2 after 389b5a49e3a1
-zw r0 build 874ca6e9a3d7 06e6caf31881
-zw r0 tab off 06e6caf31881
-zw r0 tab ench 22f94059db18
-zw r0 tab gear a2502ad43e5e
-zw r0 tab units 06e6caf31881
-zw r0 deploy e64026cb6408 c64d395d15a8
+zw r0 build 874ca6e9a3d7 fa31a9ca07b1
+zw r0 tab off fa31a9ca07b1
+zw r0 tab ench 495bb7b50900
+zw r0 tab gear 0abd8f223a43
+zw r0 tab units fa31a9ca07b1
+zw r0 deploy e64026cb6408 6307af9c6784
 zw r0 battle 03634e00539f 60a90f2893b6
-zw r0 battleview 3527ee1417ff
-zw r0 result 2fab7bbeae30
+zw r0 battleview 3c87167f2adb
+zw r0 result edcc7de7f28a
 zw r0 after c74d732b9fc2
-zw r1 build 7dcda97d4f31 cacab868f576
-zw r1 tab off cacab868f576
-zw r1 tab ench 1778ebcb0f37
-zw r1 tab gear 14766a0e8f69
-zw r1 tab units cacab868f576
-zw r1 deploy 64ee54a4b486 8324d5114959
+zw r1 build 7dcda97d4f31 f8b19523fd45
+zw r1 tab off f8b19523fd45
+zw r1 tab ench 914d847d724d
+zw r1 tab gear 8209334c8379
+zw r1 tab units f8b19523fd45
+zw r1 deploy 64ee54a4b486 5f332b23f1e3
 zw r1 battle a473a9688725 7097de9d342c
-zw r1 battleview 3ad06c3430f6
-zw r1 result 7297d6b975e9
+zw r1 battleview cbed9ed676f8
+zw r1 result e73573a13388
 zw r1 after dc6ab9cf377d
-zw r2 build bf21fc7f536c 48c212fe3f64
-zw r2 tab off 48c212fe3f64
-zw r2 tab ench e2152c820891
-zw r2 tab gear 914a3d86432b
-zw r2 tab units 48c212fe3f64
-zw r2 deploy ed332db9b7e9 2d316c1e9558
+zw r2 build bf21fc7f536c 39773f8e9257
+zw r2 tab off 39773f8e9257
+zw r2 tab ench 336ccac2bd40
+zw r2 tab gear 8fcafce69d7b
+zw r2 tab units 39773f8e9257
+zw r2 deploy ed332db9b7e9 74617bae6459
 zw r2 battle 2d836ab76b3f 33858cf6b20e
-zw r2 battleview 5acf30c4c491
-zw r2 result b6fbc40633e2
+zw r2 battleview 693fe4af7070
+zw r2 result fa450214d9f9
 zw r2 after d9a53251c3ab
-or r0 build d323fdac2a89 dda4144555fd
-or r0 tab off dda4144555fd
-or r0 tab ench ecabeeb060f2
-or r0 tab gear aa631db3dab3
-or r0 tab units dda4144555fd
-or r0 deploy 6384de456fd0 3c083ac09744
+or r0 build d323fdac2a89 642c31cc8580
+or r0 tab off 642c31cc8580
+or r0 tab ench 268bde4a4d11
+or r0 tab gear bff673e10df3
+or r0 tab units 642c31cc8580
+or r0 deploy 6384de456fd0 617e36cdfee4
 or r0 battle c771cf651e7f 3785357debd3
-or r0 battleview 34c9c546a743
-or r0 result 77f54ae66dcc
+or r0 battleview f4c1d40deb6e
+or r0 result 9a4d896922da
 or r0 after 0336c9984cf6
-or r1 build 4785ec36f82d 91b0440a220f
-or r1 tab off 91b0440a220f
-or r1 tab ench d344ee5fc6e1
-or r1 tab gear 84f0e0cc5de7
-or r1 tab units 91b0440a220f
-or r1 deploy 8f1a02a8574a 2aea6d9d845b
+or r1 build 4785ec36f82d 11abb7e22110
+or r1 tab off 11abb7e22110
+or r1 tab ench 8582b9c6713f
+or r1 tab gear 6f3894039d8d
+or r1 tab units 11abb7e22110
+or r1 deploy 8f1a02a8574a 12e54cf4d13e
 or r1 battle dc3dd429df76 072a98781bb1
-or r1 battleview c4dc182b230d
-or r1 result 5f1db67783de
+or r1 battleview ef1074817ad4
+or r1 result 6e5528719a30
 or r1 after 87d4bd071955
-or r2 build 81c5c89afbe5 834cea25908b
-or r2 tab off 834cea25908b
-or r2 tab ench 01aa0fb7d70a
-or r2 tab gear a9f368b8dfb0
-or r2 tab units 834cea25908b
-or r2 deploy 93ac9f354f39 c15a25c028a4
+or r2 build 81c5c89afbe5 02d518e0aa90
+or r2 tab off 02d518e0aa90
+or r2 tab ench 1168b1c1baa8
+or r2 tab gear c8078b1c2674
+or r2 tab units 02d518e0aa90
+or r2 deploy 93ac9f354f39 7faac4727c45
 or r2 battle 6f65fd5fdbe6 364d841c7c09
-or r2 battleview 42cc0a83111f
-or r2 result be21dde5c3ca
+or r2 battleview ed8e141b6afa
+or r2 result 4e73c120dc58
 or r2 after 1b42ccf9c88c
-he r0 build 11ab8808971e df38ae4451be
-he r0 tab off df38ae4451be
-he r0 tab ench bf570453ab1c
-he r0 tab gear b5e1a7ee60a5
-he r0 tab units df38ae4451be
-he r0 deploy 40f7df58f9e9 b64f912d95fc
+he r0 build 11ab8808971e 0f46fe29de75
+he r0 tab off 0f46fe29de75
+he r0 tab ench 1adcd13351cb
+he r0 tab gear 25ade15c2ee6
+he r0 tab units 0f46fe29de75
+he r0 deploy 40f7df58f9e9 328ef78fd777
 he r0 battle 94267340812a 1866d1785163
-he r0 battleview b49baad9860b
-he r0 result 7744b21b9e8d
+he r0 battleview 2b0010c22ed3
+he r0 result 79bc1d526703
 he r0 after 7cd4f2e7a8e6
-he r1 build f902a011ff23 afad83473e26
-he r1 tab off afad83473e26
-he r1 tab ench 7d66d10d1dd4
-he r1 tab gear 264d72950842
-he r1 tab units afad83473e26
-he r1 deploy c460661daa67 215fb06ff179
+he r1 build f902a011ff23 9f850caa5167
+he r1 tab off 9f850caa5167
+he r1 tab ench fa0fa88e711a
+he r1 tab gear 05faf40ace9b
+he r1 tab units 9f850caa5167
+he r1 deploy c460661daa67 0697a95208c7
 he r1 battle 1a699aba8653 216b9109458e
-he r1 battleview d0c09c197bad
-he r1 result 723b1f943f64
+he r1 battleview 4143a68ca1ea
+he r1 result e021531616ef
 he r1 after 18708dbc9ba8
-he r2 build cb323767ba21 c5b0652a6dae
-he r2 tab off c5b0652a6dae
-he r2 tab ench b9577254bb28
-he r2 tab gear 7698a1d98795
-he r2 tab units c5b0652a6dae
-he r2 deploy c9ec644a9925 af14bfd70e2b
+he r2 build cb323767ba21 6d80a0b060b6
+he r2 tab off 6d80a0b060b6
+he r2 tab ench 31812e90ccd3
+he r2 tab gear b57492b4e508
+he r2 tab units 6d80a0b060b6
+he r2 deploy c9ec644a9925 fa3bb146d790
 he r2 battle 618192f65f49 c51d45f39aef
-he r2 battleview 68a356572bcb
-he r2 result c8dcc86b9739
+he r2 battleview 0ae21022e2bd
+he r2 result 1e6e62d2ea2c
 he r2 after e8f27ac52f4a
-gr r0 build c10e7e1f159c a0d859d7e35e
-gr r0 tab off a0d859d7e35e
-gr r0 tab ench 41aedb12b9e5
-gr r0 tab gear f96aa43cb26a
-gr r0 tab units a0d859d7e35e
-gr r0 deploy 0655af7fb554 2ffad2e131d7
+gr r0 build c10e7e1f159c 44feebb846dd
+gr r0 tab off 44feebb846dd
+gr r0 tab ench c8710fff9e47
+gr r0 tab gear 2a444b47eebf
+gr r0 tab units 44feebb846dd
+gr r0 deploy 0655af7fb554 9451e75af78e
 gr r0 battle 1ea9b9047dec a76dcac2612f
-gr r0 battleview cdc942d44b1e
-gr r0 result 34661a5e603b
+gr r0 battleview 85f4a32569fc
+gr r0 result 4015c89747d6
 gr r0 after c994b1212f9c
-gr r1 build cfbb80328678 5498146d1219
-gr r1 tab off 5498146d1219
-gr r1 tab ench daed3ecc49df
-gr r1 tab gear b6dfe14a6ccf
-gr r1 tab units 5498146d1219
-gr r1 deploy 2f105f9b8533 22080dbab990
+gr r1 build cfbb80328678 de66344d4e9a
+gr r1 tab off de66344d4e9a
+gr r1 tab ench d4fbc3613300
+gr r1 tab gear 875a0fc5bb50
+gr r1 tab units de66344d4e9a
+gr r1 deploy 2f105f9b8533 76f5328083f7
 gr r1 battle 5cd63dffa87a 9db272fb8691
-gr r1 battleview 5ef5700b8bec
-gr r1 result 8ac1385cc43a
+gr r1 battleview 1ae949189df2
+gr r1 result 1c0681e22f85
 gr r1 after fc48f61bb962
-gr r2 build d4b7e93629e9 d633772b25e6
-gr r2 tab off d633772b25e6
-gr r2 tab ench b3566dc6ed3d
-gr r2 tab gear e9e3089b3b0d
-gr r2 tab units d633772b25e6
-gr r2 deploy 07dab24a77b8 3f40a52889b0
+gr r2 build d4b7e93629e9 202b8e585c74
+gr r2 tab off 202b8e585c74
+gr r2 tab ench 5900a7a3932b
+gr r2 tab gear 559e6c651310
+gr r2 tab units 202b8e585c74
+gr r2 deploy 07dab24a77b8 40d289373c6b
 gr r2 battle 165ff9194435 150f9973755b
-gr r2 battleview dbfbf3c9aa8a
-gr r2 result f9b0230cd2b8
+gr r2 battleview 8201f4dabc56
+gr r2 result 8df50eb3478c
 gr r2 after 817992186c30
-mb r0 build bc3ed162c20c 1e26b1b6448c
-mb r0 tab off 1e26b1b6448c
-mb r0 tab ench c110e9fef972
-mb r0 tab gear 61200df9c433
-mb r0 tab units 1e26b1b6448c
-mb r0 deploy 952c7e35ff72 2d5bbffbc4f3
+mb r0 build bc3ed162c20c 82cf3e05d721
+mb r0 tab off 82cf3e05d721
+mb r0 tab ench 59526a01a809
+mb r0 tab gear 41791d55eca6
+mb r0 tab units 82cf3e05d721
+mb r0 deploy 952c7e35ff72 1f7929fe4e74
 mb r0 battle d9f2b615a484 e611d4601b46
-mb r0 battleview 367755a65e3b
-mb r0 result cff5d49cdbbf
+mb r0 battleview 17ea6598bb2f
+mb r0 result 4a0832fdd26f
 mb r0 after 524b267882b3
-mb r1 build 42519b793eeb 0bc48165ee7e
-mb r1 tab off 0bc48165ee7e
-mb r1 tab ench 5c4bea808af0
-mb r1 tab gear 22db092dbad2
-mb r1 tab units 0bc48165ee7e
-mb r1 deploy dfeabfc3ff52 489249eb273c
+mb r1 build 42519b793eeb 1a205ee1996c
+mb r1 tab off 1a205ee1996c
+mb r1 tab ench af5d50fcbb8f
+mb r1 tab gear 3dd3a87b33dc
+mb r1 tab units 1a205ee1996c
+mb r1 deploy dfeabfc3ff52 53b823400af4
 mb r1 battle 14bb0d53ae4b 4fb1014d4550
-mb r1 battleview befe6121d483
-mb r1 result 78effc901d32
+mb r1 battleview b4c79462ca93
+mb r1 result c162e0323e84
 mb r1 after 37f74548a93c
-mb r2 build ecc5ae36559d 04bb64c974e7
-mb r2 tab off 04bb64c974e7
-mb r2 tab ench 9f309e43eab1
-mb r2 tab gear 5ffa38c291e8
-mb r2 tab units 04bb64c974e7
-mb r2 deploy 4615b56e74cc bc6e7c6cf68b
+mb r2 build ecc5ae36559d 2d21b76d1226
+mb r2 tab off 2d21b76d1226
+mb r2 tab ench 6b9bddef3306
+mb r2 tab gear 3371a4c52f14
+mb r2 tab units 2d21b76d1226
+mb r2 deploy 4615b56e74cc 359d555850c8
 mb r2 battle dc84456195c4 cc3ff4745dcf
-mb r2 battleview 03a2aef84a1a
-mb r2 result dee60b8da722
+mb r2 battleview 83516539a4a9
+mb r2 result d527c79e4053
 mb r2 after 1c36ec13f9ac
-lat0 deploy 6fb5a2aa6808 e22f263dfd51
+lat0 deploy 6fb5a2aa6808 385a02e3b63c
 lat0 place c79f8031827f
 lat0 tap c79f8031827f
 lat0 battle 9345986bda44 7b5703b858f9
-lat4 deploy 1c8aec84c5e0 8de241ad8045
+lat4 deploy 1c8aec84c5e0 f91579bd04fe
 lat4 place 44d99e6fd2d0
 lat4 tap 44d99e6fd2d0
 lat4 battle 55ea9bbedebf f39a3978dd37

@@ -168,14 +168,8 @@ function actButtons(B, su) {
     }
     if ((S.selS.length || S.selU.length || S.pend >= 0) && S.step !== 'deploy')
       b.push(btn('clear', 'Auswahl aufheben'));
-    /* ohne Aufklärung gibt es nichts zu zeigen – dann steht hier kein Knopf (Florens, 3.12.: „Feind im Nebel“ kann raus) */
-    const pv = () =>
-      (!S.enemy || hasRecon()) &&
-      b.push(
-        !S.enemy
-          ? btn('x', S.opp && S.opp.human ? 'Gegner stellt selbst auf' : 'Gegner nach dem Draft', true)
-          : btn('prev', S.prev ? 'Gegner verbergen' : 'Gegner zeigen', false, S.prev ? 'on' : '')
-      );
+    /* Gegner steht noch nicht: Hinweis statt Knopf */
+    const pv = () => !S.enemy && b.push(btn('x', S.opp && S.opp.human ? 'Gegner stellt selbst auf' : 'Gegner nach dem Draft', true));
     if (S.step === 'draft') {
       if (S.picks > 0 && TESTB) b.push(btn('autoD', 'Rest automatisch wählen · Test', false, 'main'));
     } else if (S.step === 'build') {
@@ -232,19 +226,9 @@ function renderActs(b, su) {
   setHTML($('navb'), nv.join(''));
   $('navb').classList.toggle('stack', S.phase === 'route');
 }
-/* Tross beim Aufstellen: aktive Heeresvorteile mit Stufe, Wirkung und Weg zur nächsten Stufe */
-/* Gewählte Einheit (eigene oder gegnerische) und Gegner-Vorschau */
-function renderSel(B, su, se) {
-  $('selinfo').innerHTML = su ? selCard(su, 0) : se ? selCard(se, 1) : '';
-  $('enemyP').hidden = !(B && S.enemy && fullView());
-  $('ename').textContent = S.ename || '';
-  if (B && S.prev && S.enemy && fullView())
-    $('enemy').innerHTML = S.enemy
-      .map(
-        u =>
-          `<button class="urow${S.selE === u.uid ? ' sel' : ''}" data-a="esel" data-v="${u.uid}" style="text-align:left">${urow(u, false).replace(/^<div class="urow">|<\/div>$/g, '')}</button>`
-      )
-      .join('');
+/* Karte der gewählten Einheit */
+function renderSel(B, su) {
+  $('selinfo').innerHTML = su ? selCard(su, 0) : '';
 }
 /* Draft: Pack-Zähler, Kartenvorschau, Lesezeichen, Pack */
 function renderDraft(B) {
@@ -457,8 +441,7 @@ function render0() {
   scrollView();
   renderSteps(B, ST);
   renderStats();
-  const su = B && S.selU.length === 1 && !S.selS.length ? gu(S.selU[0]) : null,
-    se = B && S.selE && S.prev && S.enemy ? S.enemy.find(u => u.uid === S.selE) : null;
+  const su = B && S.selU.length === 1 && !S.selS.length ? gu(S.selU[0]) : null;
   /* Karte nur zeichnen, wenn sie zu sehen ist: beim Kaufen und Rüsten ist sie ausgeblendet, und das Zeichnen
      vermisst jedes Mal die ganze Seite (rund die Hälfte der Zeit eines Bildaufbaus – gemessen 2.12.) */
   const boardOn = !(B && (ST === 'draft' || ST === 'build'));
@@ -469,7 +452,7 @@ function render0() {
   bsPanels();
   renderStatus();
   renderActs(actButtons(B, su), su);
-  renderSel(B, su, se);
+  renderSel(B, su);
   renderDraft(B);
   renderStash(B);
   const prs = armyPairs();

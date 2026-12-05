@@ -43,12 +43,6 @@ function simSetup(us, opt) {
   separate(us);
   separate(us);
   laneInit(us);
-  [0, 1].forEach(s => {
-    if ((opt.know || [])[s])
-      us.filter(o => o.side !== s).forEach(o =>
-        CTX.mem[s].set(o.id, { x: o.x, y: o.y, t: 0, k: !!UB(o).king })
-      );
-  });
   CTX.camp = [0, 1].map(s => {
     const c = us.find(o => o.side === s && UB(o).king);
     return c ? { x: c.x, y: c.y } : { x: GW / 2, y: s ? 12 : GH - 12 };

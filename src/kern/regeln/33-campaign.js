@@ -13,7 +13,6 @@ function mySide() {
     b: { kHp: 0 },
     form: genOnField() ? (STRAT[S.form] ? S.form : 'linie') : '',
     gen: freeGen(S.chr),
-    know: 0,
     /* Welkender Hain: selbst gepflanzte Haine stehen schon in der Karte – dann kein Wäldchen unter dem Heer (42-hain.js) */
     hain: typeof hainMods === 'function' && S.fac === 'gr' && !S.mp ? hainMods().length : 0
   };
@@ -26,8 +25,7 @@ function aiSide(ai) {
     us: [...ai.army],
     b: { kHp: 0 },
     form: STRAT[ai.form] ? ai.form : '',
-    gen: freeGen(ai.chr),
-    know: 0
+    gen: freeGen(ai.chr)
   };
 }
 /* Rechnet die Schlacht A (unten) gegen B (oben) auf Karte m. Verändert m.mods (Belagerung, Brand, Hain). */
@@ -45,7 +43,6 @@ function battle(A, B, m, wx) {
     map: m,
     w: wx,
     mor: [100, 100],
-    know: [A.know || 0, B.know || 0],
     hain: [A.hain || 0, B.hain || 0]
   });
   return Object.assign(r, { bf });

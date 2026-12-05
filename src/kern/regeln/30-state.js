@@ -367,8 +367,6 @@ function startRound() {
   openPacks();
   S.ename = S.opp.n + (S.opp.fac ? ' · ' + FAC[S.opp.fac].n : '');
   S.enemy = null;
-  S.prev = false;
-  S.selE = null;
   S.msg0 =
     `Schlacht ${roundTxt()} auf ${S.map.n} gegen ${S.ename}. Wetter: ${WX[S.wx].n} (${WX[S.wx].d}). ` +
     (dr

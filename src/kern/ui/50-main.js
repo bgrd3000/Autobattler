@@ -117,7 +117,6 @@ const gearOwner = k => {
       cy >= Math.max(b.top, vw.top) &&
       cy <= Math.min(b.bottom, vw.bottom)
     ) {
-      S.selE = null;
       /* seitliche Aufstellung: Bildschirmpunkt in den gedrehten Rahmen (placeAt rechnet dort) */
       const [fu, fv] = bdFrac(b, e.clientX, cy),
         [x, y] = latIn(fu * GWD, fv * GHD);
@@ -248,7 +247,6 @@ document.addEventListener('click', e => {
     next,
     restart,
     speed,
-    prev,
     equipA,
 
     report: () => {
@@ -269,7 +267,6 @@ document.addEventListener('click', e => {
       if (S.phase !== 'build') return;
       S.selS = v.split(',').map(Number);
       S.selU = [];
-      S.selE = null;
       build();
       /* beim Rüsten gibt es keine Armee-Leiste mehr: nichts ausgewählt lassen (sonst erschiene unten eine Karte
          mit „Entlassen“, die nach dem Abwählen nicht wiederkommt) */
@@ -279,7 +276,6 @@ document.addEventListener('click', e => {
       if (S.phase !== 'build') return;
       S.selU = v.slice(1).split(',').map(Number);
       S.selS = [];
-      S.selE = null;
       if (v[0] === 'm') mergeA();
       else combineA();
       if (S.step !== 'deploy') S.selU = [];
@@ -287,7 +283,6 @@ document.addEventListener('click', e => {
     pk: () => {
       if (S.phase !== 'build') return;
       const [i, j] = v.slice(1).split(',').map(Number);
-      S.selE = null;
       S.msg = '';
       if (v[0] === 's') {
         S.selS = [i, j];
@@ -307,12 +302,6 @@ document.addEventListener('click', e => {
         S.selS = [];
       }
     },
-    esel: () => {
-      if (S.phase !== 'build') return;
-      S.selE = S.selE === +v ? null : +v;
-      S.selU = [];
-      S.selS = [];
-    }
   };
   if (a.startsWith('route')) {
     /* nur einmal wählen; auf dem Handy dauert das Malen der neuen Karte – erst die Wahl sichtbar machen, dann rechnen */
