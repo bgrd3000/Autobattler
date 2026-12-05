@@ -1,272 +1,24 @@
-/* Autobattler · Grafiken: Plaketten, Steine, Symbole */
-const RIM = ['', '#b07a3a', '#d3d9e1', '#f2c64c'];
-const EIC = { f: '#4a1205', i: '#0c2a52', b: '#1d3340', r: '#2a1a0c', d: '#e6d8ff' };
-MK.forEach(k => (EIC[k] = '#1c0e0a'));
-/* Eigene Symbole für Einheiten, die sich bisher ein Symbol teilten (Kombis erben sie als Grundsymbol) */
-const SYMX = {
-  bKX: 'u-cauldron',
-  bSC: 'u-skull',
-  bFT: 'u-torch',
-  ePE: 'u-javelin',
-  eHO: 'u-shspear',
-  eKN: 'u-skull',
-  eSN: 'u-moon',
-  eOR: 'u-eye',
-  eGM: 'u-vial',
-  eSI: 'u-harp',
-  zJS: 'u-bolts',
-  zKB: 'u-ballista',
-  zKR: 'u-xcrown',
-  zFL: 'u-firelance',
-  zSN: 'u-medic',
-  hPL: 'u-arrows',
-  hAK: 'u-musket',
-  hMU: 'u-blunder'
-};
-Object.entries(SYMX).forEach(([t, s]) => U[t] && !U[t].par && (U[t].sym = s));
-/* Plaketten-Form je Volk: Zwerge Achteck, Hochelfen Tropfen, Dunkelelfen Raute, Orks Wappenschild, Barbaren gezackt.
-   Wesen (mit Element) bleiben rund. */
-const polyP = (n, r, a0) =>
-  'M' +
-  [...Array(n)]
-    .map((_, i) => {
-      const a = ((a0 + (360 / n) * i) * Math.PI) / 180;
-      return (24 + r * Math.cos(a)).toFixed(2) + ' ' + (24 + r * Math.sin(a)).toFixed(2);
-    })
-    .join('L') +
-  'Z';
-const jagP = () =>
-  'M' +
-  [...Array(28)]
-    .map((_, i) => {
-      const a = (i * Math.PI) / 14 - Math.PI / 2,
-        r = i % 2 ? 19.4 : 22.4;
-      return (24 + r * Math.cos(a)).toFixed(2) + ' ' + (24 + r * Math.sin(a)).toFixed(2);
-    })
-    .join('L') +
-  'Z';
-const FSH = {
-  zw: polyP(8, 21.6, 22.5),
-  he: 'M24 1.4C34.4 8.2 42.8 16.4 42.8 27.4 42.8 38.4 34.4 46.4 24 46.4 13.6 46.4 5.2 38.4 5.2 27.4 5.2 16.4 13.6 8.2 24 1.4Z',
-  de: 'M24 1.2L46.4 24 24 46.8 1.6 24Z',
-  or: 'M24 2.6L42.4 6.8V22C42.4 33.4 34 41.2 24 45.6 14 41.2 5.6 33.4 5.6 22V6.8Z',
-  ba: jagP()
-};
-/* Plakettenform der neuen Völker (19-volk-*.js) */
-for (const f in VOLK) if (VOLK[f].fsh) FSH[f] = VOLK[f].fsh;
-/* Wappen eines Volkes: Plakettenform des Volkes mit seinem Lager-Zeichen (Startbildschirm u. a.) */
-const facEmblem = f =>
-  `<svg class="emb" viewBox="0 0 48 48" aria-hidden="true"><path d="${FSH[f]}" fill="#3a1b20" stroke="#f2c64c" stroke-width="2"/><use href="#camp-${f}" x="12" y="11" width="24" height="24" style="color:#f2c64c;--kb:#eadcc3"/></svg>`;
-/* Volk einer Plakette: Einheiten tragen es selbst, das Lager gehört der jeweiligen Seite */
-const tokFac = (T, side) =>
-  T.king ? (typeof S !== 'undefined' && S ? (side ? S.opp && S.opp.fac : S.fac) : '') : T.fac;
-/* Ausschnitte aus Sammelbildern sind innere <svg>: Größe zusätzlich als style, sonst greifen Regeln wie „.gem svg { width: 40px }“
-   auch auf den Ausschnitt und zeigen die Nachbarbilder mit. */
-/* Bild eines Elementarwesens oder Charakters aus css/ui/cre.png (40-crespr.js), nur in Menüs; sonst '' */
-const crePic = (k, x, y, w) => {
-  if (typeof CSPR === 'undefined' || CSPR.m[k] == null) return '';
-  const i = CSPR.m[k],
-    p = CSPR.px;
-  return `<svg x="${x}" y="${y}" width="${w}" height="${w}" style="width:${w}px;height:${w}px;overflow:hidden;filter:none" viewBox="${(i % CSPR.cols) * p} ${((i / CSPR.cols) | 0) * p} ${p} ${p}"><image href="css/ui/cre.png" width="${CSPR.cols * p}" height="${CSPR.rows * p}" style="image-rendering:pixelated"/></svg>`;
-};
-/* noPic: auf dem Schlachtfeld (41-board.js) bleibt das gezeichnete Zeichen statt des Bildes */
-function tokSVG(t, side, st, el0, noPic) {
-  const T = U[t],
-    el = T.el || '',
-    rim = T.king ? '#f2c64c' : T.rare ? RIMR : RIM[T.tier],
-    ic = el ? EIC[el] : side ? '#f8ecd8' : '#3a1b20',
-    bd = badgeOf(t);
-  const fac = tokFac(T, side),
-    shp = !el && FSH[fac],
-    inner = (sc, extra) =>
-      shp
-        ? `<path d="${shp}" transform="translate(24 24) scale(${sc}) translate(-24 -24)" fill="none" stroke="${rim}" ${extra}/>`
-        : `<circle cx="24" cy="24" r="${(19.6 * sc).toFixed(1)}" fill="none" stroke="${rim}" ${extra}/>`;
-  let h = '<svg viewBox="0 0 48 48">';
-  if (el)
-    h += `<circle cx="24" cy="24" r="22.6" fill="none" stroke="${side ? '#c0353f' : '#f3e6cf'}" stroke-width="3"/>`;
-  /* Wesen mit Bild (Menüs): neutraler dunkler Grund, damit das Bild nicht in der Elementfarbe untergeht */
-  const pic = !noPic && T.cre && typeof CSPR !== 'undefined' && CSPR.m[t] != null;
-  const fill = `fill="${pic ? '#2a2622' : `url(#${el ? 'e' + el : side ? 'gE' : 'gP'})`}" stroke="${rim}" stroke-width="${T.tier === 3 || T.king ? 3.2 : 2.3}" stroke-linejoin="round"`;
-  h += shp ? `<path d="${shp}" ${fill}/>` : `<circle cx="24" cy="24" r="19.6" ${fill}/>`;
-  if (T.tier === 3) h += inner(0.83, 'stroke-width=".9" stroke-dasharray="1.6 1.8"');
-  if (T.tier === 2) h += inner(0.85, 'stroke-width=".7" opacity=".7"');
-  /* seltene Einheit: Funkelstern oben rechts */
-  if (T.rare)
-    h += `<path d="M39 3.4l1.5 4.1 4.1 1.5-4.1 1.5-1.5 4.1-1.5-4.1-4.1-1.5 4.1-1.5z" fill="${RIMR}" stroke="#2a1216" stroke-width=".9" stroke-linejoin="round"/>`;
-  const mi = T.icon ? 'u-' + T.icon : baseOf(t);
-  /* Kombi-Wappen: schräg geteilt (Schrägbalken in Stufenfarbe), oben links die erste, unten rechts die zweite Herkunft;
-     Stufe 3 trägt zusätzlich eine Krone */
-  h += bd
-    ? `<path d="M11.5 39.5L39.5 11.5" stroke="#2a1216" stroke-width="5.6" stroke-linecap="round" opacity=".55"/><path d="M11.5 39.5L39.5 11.5" stroke="${rim}" stroke-width="3.4" stroke-linecap="round"/><use href="#${mi}" x="7.2" y="7.2" width="17.5" height="17.5" style="color:${ic}"/><use href="#${bd}" x="24.4" y="24.4" width="16" height="16" style="color:${ic}"/>` +
-      (T.tier === 3
-        ? `<path d="M16.5 8.2l1.4-6.6 3.6 3.2 2.5-4.2 2.5 4.2 3.6-3.2 1.4 6.6z" fill="#f2c64c" stroke="#2a1216" stroke-width="1" stroke-linejoin="round"/>`
-        : '')
-    : (!noPic && T.cre && crePic(t, 8, 8, 32)) ||
-      `<use href="#${T.king && fac && FSH[fac] ? 'camp-' + fac : baseOf(t)}" x="12" y="11" width="24" height="24" style="color:${ic};--kb:${el ? EL[el[0]].c : side ? '#7d1d25' : '#eadcc3'}"/>`;
-  if (el)
-    [...new Set(el)].slice(0, 2).forEach((c, i) => {
-      const cx = i ? 37.5 : 10.5;
-      h += `<circle cx="${cx}" cy="10.5" r="7.6" fill="#2a1216" stroke="${EL[c].c}" stroke-width="1.6"/><use href="#ic-${c}" x="${cx - 5}" y="5.5" width="10" height="10" style="color:${EL[c].c}"/>`;
-    });
-  if (st > 1)
-    h += `<text x="${bd ? 15 : 24}" y="${bd ? 42 : 43.5}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#f2c64c" stroke="#2a1216" stroke-width="1.6" paint-order="stroke">${'★'.repeat(st)}</text>`;
-  if (el0 && !T.el && EL[el0] && el0.length === 1 && bd)
-    h += `<circle cx="39" cy="9" r="7.4" fill="#2a1216" stroke="${EL[el0].c}" stroke-width="1.8"/><use href="#ic-${el0}" x="34.8" y="4.8" width="8.4" height="8.4" style="color:${EL[el0].c}"/>`;
-  else if (el0 && !T.el && EL[el0] && el0.length === 1)
-    h += `<circle cx="9" cy="39" r="8" fill="#2a1216" stroke="${EL[el0].c}" stroke-width="1.8"/><use href="#ic-${el0}" x="4.5" y="34.5" width="9" height="9" style="color:${EL[el0].c}"/>`;
-  return h + '</svg>';
-}
-/* Autobattler · Einheiten-Icons: jede Einheit ein eigenes Wappenbild (Symbol #ux-<Kürzel>, 24×24, currentColor).
-   Rollenmotive (Schwert, Axt, Speer, Bogen, Schild, Helm, Pferd …) gibt es je Volk in eigener Ausführung –
-   gleiche Rolle = gleiches Motiv, aber nie dasselbe Bild. Zusammenstellung je Einheit in UICO (kleine Bildsprache):
-     'name'          ein Motiv
-     'x:a,b'         gekreuzt (b fehlt → a zweimal)
-     't:a'           drei im Fächer
-     'r:a'           drei nebeneinander
-     'b:a|b'         a groß dahinter (blass), b davor
-     'm:a|b'         Reittier a, Waffe b davor
-     'k:spec'        gekrönt
-     'spec+z'        kleines Zeichen z oben rechts
-   Neue Einheit: Eintrag in UICO; neues Motiv: Eintrag in UP (String oder {ba,de,zw,or,he}). */
-const UF = 'fill="currentColor"',
-  /* Ausstanzung: Details in Hintergrundfarbe (--kb kommt vom <use>) */
-  UK = 'style="fill:var(--kb,transparent)"',
-  UKS = w =>
-    `fill="none" style="stroke:var(--kb,transparent)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`,
-  US = w =>
-    `fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
-const hilt = (gw, pom = 1) =>
-  `<rect x="${12 - gw / 2}" y="15" width="${gw}" height="1.8" rx=".6" ${UF}/><rect x="11.1" y="16.6" width="1.8" height="3.8" ${UF}/>` +
-  (pom ? `<circle cx="12" cy="21.3" r="1.4" ${UF}/>` : '');
-const horse = extra =>
-  `<path ${UF} d="M18.5 22.5C19 17.6 18.4 13.4 16.2 10.4L14.2 5.8 14.6 2.8 12.3 4.7C9.6 4.6 7.2 5.9 5.4 8.6L3.6 12.6C3.2 13.8 4.3 14.8 5.5 14.3L8.7 12.8C9.9 15 10.4 18.4 10 22.5Z"/>` +
-  (extra || '');
-const helmBase = `<path ${UF} d="M6 15.5C6 9.4 8.6 5.6 12 5.6S18 9.4 18 15.5V18.5H6Z"/>`;
+/* Autobattler · Wappenbilder der Einheiten, Fahnen, Gegenstands- und Steinbilder (zweiter Teil von 40-icons; die Werkzeuge
+   stehen in 40-icons-werkzeug.js, die Motive je Volk in src/inhalt/voelker/<kürzel>/<kürzel>-bilder.js) */
+Object.assign(FSH, volkTeil('plakette'));
+/* Motiv n je Volk aus den Paketen (Teil wappenmotive) */
+const volkMotiv = n => Object.fromEntries(Object.entries(volkTeil('wappenmotive')).filter(([, M]) => M[n] !== undefined).map(([f, M]) => [f, M[n]]));
 const UP = {
   /* ---------- Rollenmotive je Volk ---------- */
-  sword: {
-    ba: `<path ${UF} d="M10.2 15V5.4L14 2.4V15Z"/>` + hilt(7.6),
-    de: `<path ${UF} d="M12 1.8C14.2 4.8 14.4 9.6 13.2 15H10.8C9.6 9.6 9.8 4.8 12 1.8Z"/>` + hilt(6),
-    zw: `<path ${UF} d="M10.5 15C10.1 9.8 11.4 5.4 15.2 2 14.2 6.2 13.6 10.4 13.5 15Z"/><ellipse cx="12" cy="15.8" rx="3.2" ry="1.2" ${UF}/><rect x="11.1" y="16.6" width="1.8" height="4" ${UF}/><path ${US(0.9)} d="M12 20.6c-1.2 1.2-1.6 2.4-.8 3"/>`,
-    or: `<path ${UF} d="M11 15V4L12 1.4 13 4V15Z"/><path ${UF} d="M6.8 14.2H17.2L16.4 16.4H7.6Z"/><rect x="11.1" y="16.4" width="1.8" height="4" ${UF}/><path ${UF} d="M12 19.8L13.6 21.4 12 23 10.4 21.4Z"/>`,
-    he: `<path ${UF} d="M11.5 15V2.6L12 .8 12.5 2.6V15Z"/><path ${US(1)} d="M9 14.4C9 17.6 15 17.6 15 14.4"/><rect x="11.2" y="15" width="1.6" height="5" ${UF}/><circle cx="12" cy="21.2" r="1.3" ${UF}/>`
-  },
-  axe: {
-    ba: `<rect x="11.2" y="3" width="1.6" height="19.5" rx=".8" ${UF}/><path ${UF} d="M12.6 4.2C16.2 3.6 19.8 5.4 20.3 9.6 19.9 12.8 17.6 14.4 15 15L14 11.8 12.6 10.6Z"/>`,
-    de: `<rect x="11.2" y="2" width="1.6" height="20.5" rx=".8" ${UF}/><path ${UF} d="M12.6 5C16.6 3.6 19.8 5.6 19.8 9.2S16.6 14.6 12.6 13.2ZM11.4 5C7.4 3.6 4.2 5.6 4.2 9.2S7.4 14.6 11.4 13.2Z"/>`,
-    zw: `<rect x="11.2" y="2.5" width="1.6" height="20" rx=".8" ${UF}/><path ${UF} d="M12.6 4H15.8C19.6 5.4 20.8 9.4 20.2 13 18.6 14.2 15.8 14.4 12.6 14Z"/><circle cx="10" cy="5" r="1.4" ${UF}/>`,
-    or: `<rect x="11.2" y="5" width="1.6" height="18" rx=".8" ${UF}/><path ${UF} d="M12.6 2.6C16 3.4 18 6.6 17.6 12 17.2 15.4 15.2 17.6 12.6 18.6Z"/>`,
-    he: `<rect x="11.2" y="3.4" width="1.6" height="19.4" rx=".8" ${UF}/><path ${UF} d="M12.6 6C15.6 6 17.6 7.8 17.6 10.4S15.6 14.6 12.6 14.6Z"/><path ${UF} d="M11.2 3.6L12 .6 12.8 3.6ZM11.2 8H8.4L11.2 10Z"/>`
-  },
-  spear: {
-    ba: `<rect x="11.3" y="7" width="1.4" height="16" ${UF}/><path ${UF} d="M12 .8L14.6 7.6 12.9 6.9 13.7 9.2 12 8.3 10.3 9.2 11.1 6.9 9.4 7.6Z"/>`,
-    de: `<rect x="11.3" y="8" width="1.4" height="13.6" ${UF}/><path ${UF} d="M12 .8C14 3.4 14.1 6 12.9 8.6H11.1C9.9 6 10 3.4 12 .8ZM11.2 21.4L12 23.8 12.8 21.4Z"/>`,
-    zw: `<rect x="11.3" y="7" width="1.4" height="16" ${UF}/><path ${UF} d="M12 1L13.5 5.6 12.6 7.4H11.4L10.5 5.6Z"/><path ${UF} d="M12 7.6C14.6 8.2 15.2 10.8 14 12.4 13.6 10.8 12.8 10 12 9.8 11.2 10 10.4 10.8 10 12.4 8.8 10.8 9.4 8.2 12 7.6Z"/>`,
-    or: `<rect x="11.3" y="6.4" width="1.4" height="16.6" ${UF}/><path ${UF} d="M12 1L13.8 6.6H10.2Z"/><rect x="8.6" y="7.4" width="6.8" height="1.4" rx=".5" ${UF}/>`,
-    he: `<rect x="11.3" y="7.4" width="1.4" height="15.6" ${UF}/><path ${UF} d="M12 .6L13.4 4.8H15.8L13 8H11L8.2 4.8H10.6Z"/>`
-  },
-  pole: {
-    ba: `<rect x="11.3" y="4" width="1.4" height="19" ${UF}/><path ${UF} d="M12.6 2C17 3.2 18 7.4 15.8 11L12.6 10Z"/>`,
-    de: `<rect x="11.5" y="5" width="1" height="18.5" ${UF}/><path ${UF} d="M12 .4L13.2 5.4H10.8Z"/><rect x="10.8" y="12" width="2.4" height="1" ${UF}/><rect x="10.8" y="17" width="2.4" height="1" ${UF}/>`,
-    zw: `<rect x="11.4" y="4.6" width="1.2" height="18.8" ${UF}/><path ${UF} d="M12.5 1C16.8 2.2 18 5.6 16.4 9.8L12.5 8.8Z"/><path ${UF} d="M11.5 6.4C9 6 8 7.6 8.6 9.6 9.6 8.4 10.4 8.2 11.5 8.4Z"/>`,
-    or: `<rect x="11.4" y="7" width="1.2" height="16.5" ${UF}/><path ${UF} d="M11.2 1.4H12.8V8.4H11.2Z"/><path ${UF} d="M12.8 3.6C16.4 3.6 17 6.6 15.6 8.6 14.8 7 14 6.4 12.8 6.4Z"/>`,
-    he: `<rect x="11.55" y="4" width=".9" height="19.6" ${UF}/><path ${UF} d="M12 .2L13.1 4.6H10.9Z"/><path ${US(0.8)} d="M10.4 6.4h3.2"/>`
-  },
-  bow: (() => {
-    const arrow = `<path ${US(1.4)} d="M3 12H18.6"/><path ${UF} d="M21.6 12L17.6 9.8V14.2Z"/><path ${US(1)} d="M3.4 12L1.8 10.2M3.4 12L1.8 13.8"/>`;
-    return {
-      ba:
-        `<path ${US(2.2)} d="M9 4.2C16.4 6.4 16.4 17.6 9 19.8"/><path ${US(1.4)} d="M9 4.2L7.4 2.8M9 19.8L7.4 21.2"/><path ${US(0.7)} d="M9 4.2V19.8"/>` +
-        arrow,
-      de:
-        `<path ${US(2.4)} d="M7.6 2.4C18.6 5 18.6 19 7.6 21.6"/><path ${US(0.7)} d="M7.6 2.4V21.6"/>` + arrow,
-      zw:
-        `<path ${US(2.2)} d="M7.6 1.2C17.6 2.8 19 13.6 7.6 22.8"/><path ${US(0.7)} d="M7.6 1.2V22.8"/>` +
-        arrow,
-      or: `<path ${US(2.4)} d="M10 .8C15.8 6 15.8 18 10 23.2"/><path ${US(0.7)} d="M10 .8V23.2"/>` + arrow,
-      he:
-        `<path ${US(2)} d="M7.6 2.4C14.4 2.4 11.6 9.4 16.4 12 11.6 14.6 14.4 21.6 7.6 21.6"/><path ${US(0.7)} d="M7.6 2.4V21.6"/>` +
-        arrow
-    };
-  })(),
-  xbow: (() => {
-    const base = `<rect x="11" y="6.4" width="2" height="15.6" rx=".6" ${UF}/><path ${US(2)} d="M3.6 9.6Q12 3.4 20.4 9.6"/><path ${US(0.7)} d="M3.6 9.6L12 14 20.4 9.6"/>`,
-      bolt = `<path ${US(1.2)} d="M12 2.6V12"/><path ${UF} d="M12 .6L13.4 3.4H10.6Z"/>`;
-    return {
-      ba: base + bolt + `<path ${UF} d="M9 16L12 14.6 15 16 12 17.6Z"/>`,
-      de: base + bolt + `<circle cx="12" cy="20.6" r="1.6" ${UF}/>`,
-      zw:
-        base +
-        `<rect x="9.4" y="3" width="5.2" height="5.6" rx=".8" ${UF}/><path ${US(0.9)} d="M9.6 17.2h4.8M9.6 19.2h4.8"/>`,
-      or: base + bolt + `<circle cx="12" cy="21" r="2.6" ${US(1.4)}/><path ${US(1.2)} d="M9 21h6"/>`,
-      he: base + `<path ${US(1.2)} d="M12 5V12"/><path ${UF} d="M12 .2L13.8 3.2 12 6.2 10.2 3.2Z"/>`
-    };
-  })(),
-  gun: {
-    ba: `<rect x="5" y="9" width="12" height="11" rx="3.2" ${UF}/><path ${US(1)} d="M5.6 12.4h10.8M5.6 16.6h10.8"/><path ${US(1.2)} d="M11 9C11 6 13.6 5 15.6 3.6"/><path ${UF} d="M16.4 1.2L17.4 3.2 19.6 3 18 4.6 18.8 6.8 16.8 5.6 15 6.6 15.6 4.4Z"/>`,
-    de: `<rect x="7" y="9" width="7" height="12.6" rx="3.2" ${UF}/><path ${US(1.6)} d="M10.5 9V6.6L15.4 4"/><path ${UF} d="M15 3.2L19.6.8 19.4 6.8 16 5.6Z"/><path ${UF} d="M19.8 2.2C22.4 2.8 23.4 5 22.2 6.8 21.8 5.2 21 4.4 19.8 4.4Z" opacity=".7"/>`,
-    zw: `<rect x="11.3" y="11" width="1.4" height="12" ${UF}/><rect x="9.8" y="4.6" width="4.4" height="7.4" rx="1" ${UF}/><path ${US(0.8)} d="M9.8 7.2h4.4M9.8 9.6h4.4"/><path ${UF} d="M12 .2C14 1.8 14.6 3.4 13.4 4.6H10.6C9.4 3.4 10 1.8 12 .2Z"/>`,
-    or: `<path ${UF} d="M8 19L15.6 5.4 18.4 7 10.8 20.6Z"/><path ${UF} d="M8.2 18.4L5.6 22.6 8.6 23.4 10.6 19.8Z"/><rect x="14.8" y="2.6" width="4" height="3" rx="1" transform="rotate(30 16.8 4.1)" ${UF}/>`,
-    he: `<rect x="11.3" y="1" width="1.4" height="13.6" rx=".4" ${UF}/><path ${UF} d="M10.6 13.6H13.4L14.8 22.8H10.2Z"/><rect x="13.2" y="11" width="2.4" height="1.6" ${UF}/><circle cx="12" cy="1.4" r="1.2" ${UF}/>`
-  },
-  shield: {
-    ba: `<circle cx="12" cy="12" r="9.6" ${UF}/><circle cx="12" cy="12" r="6.4" ${UKS(1)}/><circle cx="12" cy="12" r="2.4" ${UK}/>`,
-    de: `<circle cx="12" cy="12" r="9.8" ${UF}/><path ${UKS(1.6)} d="M7.6 16.4L12 6.4 16.4 16.4"/>`,
-    zw: `<rect x="5" y="2.4" width="14" height="19.2" rx="2" ${UF}/><path ${UKS(1)} d="M8 6.4h8M8 10h8M8 13.6h8M8 17.2h8"/>`,
-    or: `<path ${UF} d="M4 3H20V11C20 16.4 16.2 19.8 12 22 7.8 19.8 4 16.4 4 11Z"/><path ${UKS(1.6)} d="M12 5.6V18.4M7 10H17"/>`,
-    he: `<ellipse cx="12" cy="12" rx="7.6" ry="10.2" ${UF}/><path ${UK} d="M12 6.2L13.4 10.6 18 10.6 14.3 13.3 15.7 17.8 12 15 8.3 17.8 9.7 13.3 6 10.6 10.6 10.6Z"/>`
-  },
-  helm: {
-    ba:
-      helmBase +
-      `<path ${UF} d="M6.6 11.4C3.4 10.6 2.2 6.8 2.8 3.4 4.4 6.6 6.2 8 8.8 8.6ZM17.4 11.4C20.6 10.6 21.8 6.8 21.2 3.4 19.6 6.6 17.8 8 15.2 8.6Z"/><rect x="11.2" y="11" width="1.6" height="6" ${UK}/>`,
-    de: `<path ${UF} d="M6.4 21C5.8 14 7 6.6 12 6.6S18.2 14 17.6 21H14.6L13 15.4H11L9.4 21Z"/><path ${UF} d="M4.6 7.6C6.8 2.4 17.2 2.4 19.4 7.6 17 5.6 7 5.6 4.6 7.6Z"/><path ${UKS(1)} d="M8 12.6h3M13 12.6h3"/>`,
-    zw: `<path ${UF} d="M5 17.4C5 11 8 6.6 12 4.2 16 6.6 19 11 19 17.4Z"/><path ${UF} d="M3.4 17.4H20.6L19.6 20H4.4Z"/><path ${UF} d="M12 4.4C10.6 2.6 11 1 12 .4 13 1 13.4 2.6 12 4.4Z"/><path ${UKS(0.9)} d="M7.6 11.4h8.8M6.6 14.4h10.8"/>`,
-    or: `<path ${UF} d="M5.6 21V7.4C5.6 5 8.4 4 12 4S18.4 5 18.4 7.4V21Z"/><path ${UKS(1.3)} d="M6.4 11h11.2M12 11V19"/>`,
-    he: `<path ${UF} d="M7.2 15.6C7.2 11 9.2 8.2 12 8.2S16.8 11 16.8 15.6Z"/><path ${UF} d="M2.4 15.4C6 18.4 18 18.4 21.6 15.4 21 18.8 3 18.8 2.4 15.4Z"/><path ${UF} d="M12 8.4C11.4 5 13.4 2 17.6 1.2 15.4 3 15 5.6 15.2 8.4 14 7.6 13 7.6 12 8.4Z"/>`
-  },
-  horse: {
-    ba: horse(`<path ${UF} d="M16.2 10.4L19.6 9.4 17.4 12.2 20.6 13 17.8 14.6 20.4 16.6 18.4 17Z"/>`),
-    de: horse(`<path ${UF} d="M12.4 4.8C13 1.4 17 .2 20 1.6 17.4 2.2 15.4 3.8 14.6 6.2Z"/>`),
-    zw: horse(
-      `<path ${UF} d="M6.6 14C6.2 16 6.8 17.6 8 18.4 7.6 16.8 8 15.4 9 14.2Z"/><circle cx="8" cy="19.2" r="1.4" ${UF}/>`
-    ),
-    or: horse(
-      `<path ${UF} d="M8.6 6.2L4.2 3.4 7 7.6Z"/><path ${UKS(1)} d="M10.6 14.4L16.6 13.4M11 18.4L17.6 17.4"/>`
-    ),
-    he: horse(
-      `<path ${UF} d="M13.4 5.2C12.8 2.6 13.8 .8 15.6.4 15 1.8 15.2 3.4 16 4.6 16.4 2.8 17.6 1.6 19.2 1.4 17.8 2.8 17.4 4.6 17.8 6.4Z"/><path ${UKS(0.8)} d="M6.8 10.6L10.4 9"/>`
-    )
-  },
-  staff: {
-    ba: `<rect x="11.3" y="6" width="1.4" height="17" ${UF}/><path ${US(1.3)} d="M12 6.6L8.4 2.4M12 6.6L15.6 2.4M10 4.4L8 5M14 4.4L16 5"/><path ${UF} d="M12 9.4L9.4 13.4 10.2 9.4ZM12 9.4L14.6 13.4 13.8 9.4Z"/>`,
-    de: `<rect x="11.3" y="7.4" width="1.4" height="15.6" ${UF}/><path ${UF} d="M8.4 1.6C6.8 5.4 9 9 12 9S17.2 5.4 15.6 1.6C15.6 4.6 14 6.6 12 6.6S8.4 4.6 8.4 1.6Z"/>`,
-    zw: `<rect x="11.3" y="8" width="1.4" height="15" ${UF}/><circle cx="12" cy="5" r="3.8" ${US(1.4)}/><circle cx="8.6" cy="7" r="1.1" ${UF}/><circle cx="15.4" cy="7" r="1.1" ${UF}/><path ${US(1.2)} d="M12 1.2V8.8"/>`,
-    or: `<rect x="11.3" y="8.4" width="1.4" height="14.6" ${UF}/><path ${US(1.6)} d="M12 9V5.6C12 2.6 17 2.2 17 5.4 17 7.2 15.4 7.8 14.4 7"/>`,
-    he: `<rect x="11.3" y="8" width="1.4" height="15" ${UF}/><path ${UF} d="M12 0L14.2 4.4 12 8.8 9.8 4.4Z"/><path ${US(0.8)} opacity=".5" d="M7.6 4.4h8.8M12 .8V8"/>`
-  },
-  fire: {
-    ba: `<rect x="11.2" y="10" width="1.6" height="13" rx=".6" ${UF}/><path ${UF} d="M12 .6C15.6 3.6 16.8 7 14.6 10.6H9.4C7.2 7 8.4 3.6 12 .6Z"/><path ${UF} opacity=".5" d="M8.6 8.4C6.4 7 6.4 4.8 7.6 3.4 8 5 8.8 6 10 6.4Z"/>`,
-    de: `<path ${UF} d="M6 21C6 15 9 12.4 12 12.4S18 15 18 21Z"/><path ${US(1.6)} d="M12 12.4V8"/><path ${UF} d="M12 .4C15 2.8 15.6 5.6 13.8 8H10.2C8.4 5.6 9 2.8 12 .4Z"/>`,
-    zw: `<path ${UF} d="M8.4 22C5.6 22 4.4 19.6 5.6 17.4L10 9.6V5H14V9.6L18.4 17.4C19.6 19.6 18.4 22 15.6 22Z"/><rect x="9" y="2.6" width="6" height="2.4" rx=".8" ${UF}/><circle cx="10.4" cy="17.6" r="1.2" ${UK}/><circle cx="13.8" cy="15.2" r=".9" ${UK}/>`,
-    or: `<circle cx="12" cy="15" r="7" ${UF}/><path ${US(1.4)} d="M7.2 9.6C7.2 4.6 16.8 4.6 16.8 9.6"/><path ${UF} d="M12 .6C14 2.2 14.4 4 13.2 5.6H10.8C9.6 4 10 2.2 12 .6Z"/>`,
-    he: `<circle cx="11" cy="15" r="7" ${UF}/><rect x="13.8" y="6.4" width="3" height="3" rx=".6" transform="rotate(40 15.3 7.9)" ${UF}/><path ${US(1.1)} d="M16.6 6.4C17.4 4.6 18.8 4 20 4.4"/><path ${UF} d="M21 1.6L21.6 3.4 23.4 3.4 22 4.6 22.6 6.4 21 5.2 19.4 6.4 20 4.6 18.6 3.4 20.4 3.4Z"/>`
-  },
-  cannon: {
-    ba: `<path ${UF} d="M2.6 14.6L16.8 6.4 19.2 10.8 5 19Z"/><circle cx="8.4" cy="17.4" r="4.4" ${US(1.8)}/><circle cx="8.4" cy="17.4" r="1.2" ${UF}/>`,
-    de: `<path ${UF} d="M2.6 14.6L16.8 6.4 19.2 10.8 5 19Z"/><circle cx="8.4" cy="17.4" r="4.4" ${US(1.8)}/><circle cx="8.4" cy="17.4" r="1.2" ${UF}/>`,
-    zw: `<path ${UF} d="M3 15.2L14.4 8.6 16.6 12.6 5.2 19.2Z"/><path ${UF} d="M14 7.4C16.6 4.6 20.4 4.4 22.4 6.4L20.4 8.2 22.6 10.4C21 12.6 18 13 16.4 12.4Z"/><circle cx="20" cy="6.6" r=".8" fill="none"/><circle cx="8.6" cy="17.6" r="4.2" ${US(1.8)}/><path ${US(1)} d="M8.6 13.4V21.8M4.4 17.6H12.8"/>`,
-    or: `<path ${UF} d="M2 13.2L15.6 6.6 18.8 13 5.2 19.6Z"/><path ${UKS(1)} d="M6.4 11.2L9.4 17.2M10.8 9L13.8 15"/><path ${UF} d="M2 20H20V22.6H2Z"/>`,
-    he: `<path ${UF} d="M2.6 15.4L19.6 6.6 20.8 9 3.8 17.8Z"/><circle cx="7" cy="18" r="3.8" ${US(1.6)}/><circle cx="15" cy="18" r="3.8" ${US(1.6)}/><path ${US(1.4)} d="M7 18H15"/>`
-  },
-  engine: {
-    ba: `<path ${US(2.2)} d="M12 23V12M12 12L6 3.4M12 12L18 3.4"/><path ${US(1)} d="M6 3.4C8 8 16 8 18 3.4"/><circle cx="12" cy="7.2" r="2.6" ${UF}/>`,
-    de: `<path ${UF} d="M5 23V11H8V8H10.4V11H13.6V8H16V11H19V23Z"/><path ${US(1.8)} d="M12 11L18.6 2.6"/><circle cx="19.6" cy="2.4" r="2" ${UF}/>`,
-    zw: `<path ${US(1.8)} d="M5 22.6L12 9 19 22.6M7.8 17h8.4"/><path ${US(1.6)} d="M3 6.2L21 11.6"/><path ${US(0.8)} d="M3 6.2V12M21 11.6L21 14.6"/><circle cx="3" cy="13.2" r="1.8" ${UF}/>`,
-    or: `<path ${US(1.8)} d="M3 22.6H21M6 22.6L12 10 18 22.6"/><path ${US(1.6)} d="M7.4 4.2L18.4 14.4"/><rect x="15.6" y="13.2" width="5" height="4.6" rx=".6" ${UF}/><circle cx="6.6" cy="3.4" r="2" ${UF}/>`,
-    he: `<path ${UF} d="M4.6 22.6L6.4 13.2C6.6 10.4 9 8.6 12 8.6S17.4 10.4 17.6 13.2L19.4 22.6Z"/><ellipse cx="12" cy="8.8" rx="5.8" ry="2" ${UF}/><circle cx="13.4" cy="3" r="2.2" ${UF}/><path ${UKS(0.9)} d="M6 17.6h12"/>`
-  },
+  sword: volkMotiv('sword'),
+  axe: volkMotiv('axe'),
+  spear: volkMotiv('spear'),
+  pole: volkMotiv('pole'),
+  bow: volkMotiv('bow'),
+  xbow: volkMotiv('xbow'),
+  gun: volkMotiv('gun'),
+  shield: volkMotiv('shield'),
+  helm: volkMotiv('helm'),
+  horse: volkMotiv('horse'),
+  staff: volkMotiv('staff'),
+  fire: volkMotiv('fire'),
+  cannon: volkMotiv('cannon'),
+  engine: volkMotiv('engine'),
   /* ---------- Sondermotive ---------- */
   bear: `<circle cx="5.6" cy="6" r="3" ${UF}/><circle cx="18.4" cy="6" r="3" ${UF}/><path ${UF} d="M12 4.4C17.6 4.4 20.4 9 19.6 14 18.8 19.4 15 22 12 22S5.2 19.4 4.4 14C3.6 9 6.4 4.4 12 4.4Z"/><ellipse cx="12" cy="16.6" rx="3.6" ry="2.8" ${UK}/>`,
   wolf: `<path ${UF} d="M4.4 1.4L9.4 7.2H14.6L19.6 1.4 19.4 10.4C19.4 15.6 15.8 19.4 12 23 8.2 19.4 4.6 15.6 4.6 10.4Z"/><path ${UK} d="M8.4 11.6L10.6 12.6 8.6 13.2ZM15.6 11.6L13.4 12.6 15.4 13.2Z"/>`,
@@ -619,13 +371,7 @@ function uIconsInit() {
   );
 }
 /* Feldzeichen über einem Regiment: Fahne in Volksform, Symbol (bei Kombis das Wappen), Sterne */
-const FLAG = {
-  ba: 'M7 7H37V30L34 33.5 31 30 28 34 25 30 22 34 19 30 16 34 13 30 10 33.5 7 30Z',
-  de: 'M7 7H37V27L22 42 7 27Z',
-  zw: 'M7 7H37V31H33V35H11V31H7Z',
-  or: 'M7 7H37V39L22 29.5 7 39Z',
-  he: 'M7 7H37V26C37 34.5 30.5 40 22 40 13.5 40 7 34.5 7 26Z'
-};
+const FLAG = volkTeil('fahne');
 for (const f in VOLK) if (VOLK[f].flag) FLAG[f] = VOLK[f].flag;
 function bannerSVG(t, side, st, el0) {
   const T = U[t],

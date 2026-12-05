@@ -98,8 +98,8 @@ regVolkTeil('de', {
   heldfarben: { sk: '#c8c4d8', hr: '#1c1824', mt: '#7c7a8c', cl: '#4a1a40', fur: '#2c2034', ac: '#a8243c', ey: '#ff2a3a' },
   /* Farben der Figuren auf dem Feld (48-gfx-figures.js) */
   figurfarben: { sk: '#cfc6dc', hr: '#ece8f2', mt: '#b8903f', fur: '#2c2034', wood: '#3a2c2a', horse: '#5a3424', crest: '#3a1840' },
-  /* Gestalt der Figuren auf dem Feld (48-gfx-folk.js) */
-  figurmass: { sc: 0.97, sw: 0.8, sd: 0.44 },
+  /* Gestalt der Figuren auf dem Feld (48-gfx-folk.js): Größe sc, Schulterbreite sw, Rumpftiefe sd */
+  figurmass: { sc: 0.97, sw: 0.74, sd: 0.44 },
   /* Bildstreifen unter den Reitern und Heerlager (42-tabscene-volk.js): Gestalt, Farben, Zeltform */
   bildstreifen: {
     fig: 'elf',

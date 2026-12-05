@@ -147,53 +147,9 @@ const CAMPO = (() => {
         k = w * 0.12;
       return `<path d="M${x - h} ${y - h}Q${x} ${y - h + k} ${x + h} ${y - h}Q${x + h - k} ${y} ${x + h} ${y + h}Q${x} ${y + h - k} ${x - h} ${y + h}Q${x - h + k} ${y} ${x - h} ${y - h}Z" fill="${c}" ${L}/><path d="M${x - h} ${y - h}L${x + h} ${y + h}M${x + h} ${y - h}L${x - h} ${y + h}" stroke="${g}" stroke-width=".6"/><rect x="${x - w * 0.12}" y="${y - w * 0.12}" width="${w * 0.24}" height="${w * 0.24}" fill="${g}" ${T}/>`;
     };
-  return {
-    /* Barbaren: Jurten aus Häuten, Pfahlring mit Tor, Totem mit Schädel, Feuergrube */
-    ba: () =>
-      ring(26, 17.6, (x, y) => `<circle cx="${x}" cy="${y}" r="1.15" fill="#6b4a2a" ${T}/>`, 0.32) +
-      yurt(20, 22.5, 7, '#9a7650', '#7a5a38') +
-      yurt(9.6, 27.4, 4.3, '#8b6a45', '#6c5034') +
-      yurt(30.4, 27.4, 4.3, '#8b6a45', '#6c5034') +
-      fire(29, 12.4) +
-      `<circle cx="11" cy="12.4" r="1.4" fill="#5a3e22" ${T}/><path d="M9 10.8C8 9.4 8.4 8.2 9.2 7.8M13 10.8C14 9.4 13.6 8.2 12.8 7.8" stroke="#e8dcbf" stroke-width=".7" fill="none"/><circle cx="11" cy="11" r="1.1" fill="#e8dcbf" ${T}/>`,
-    /* Dunkelelfen: Säulen-Pavillon in Purpur und Bronze, Feuerschale auf Dreifuß, Speerständer */
-    de: () =>
-      `<rect x="2.6" y="2.6" width="34.8" height="34.8" rx="2" fill="none" stroke="#7a7064" stroke-width="1.4" stroke-dasharray="3 1.2"/>` +
-      ridge(20, 22, 17, 11, '#45304e', '#30203a', '#b8903f') +
-      [5.6, 9.6, 13.6, 17.6, 21.6, 25.6].map(i => `<circle cx="${11.5 + i * 0.97}" cy="16.5" r=".7" fill="#d8b866" ${T}/><circle cx="${11.5 + i * 0.97}" cy="27.5" r=".7" fill="#d8b866" ${T}/>`).join('') +
-      ridge(9.4, 32, 7.4, 4.6, '#45304e', '#30203a', '#b8903f') +
-      ridge(30.6, 32, 7.4, 4.6, '#45304e', '#30203a', '#b8903f') +
-      `<circle cx="29" cy="10.6" r="2.4" fill="#b8903f" ${L}/>` +
-      fire(29, 10.6, 0.7) +
-      `<path d="M8 8L13 13M10 7L15 12M6 10L11 15" stroke="#5a3e22" stroke-width=".7"/><path d="M8 8l-.9-.9M10 7l-.9-.9M6 10l-.9-.9" stroke="#c9c2b4" stroke-width="1.1" stroke-linecap="round"/>`,
-    /* Zwerge (Kaiserreich der Berge): Pagodenzelte in Lack-Rot und Gold, Lattenzaun, Laternen, Kriegstrommel */
-    zw: () =>
-      `<rect x="2.4" y="2.4" width="35.2" height="35.2" fill="none" stroke="#6b4a2a" stroke-width="1.1"/><rect x="2.4" y="2.4" width="35.2" height="35.2" fill="none" stroke="#a07a48" stroke-width=".5" stroke-dasharray=".6 1.4"/>` +
-      `<rect x="16" y="1" width="8" height="3" fill="#7f5a3a"/>` +
-      pagoda(20, 22, 15, '#a3302a', '#d9a63c') +
-      pagoda(9.6, 31, 7.4, '#8c2a24', '#d9a63c') +
-      pagoda(30.4, 31, 7.4, '#8c2a24', '#d9a63c') +
-      `<circle cx="15" cy="4.6" r="1.3" fill="#d8402c" ${T}/><circle cx="25" cy="4.6" r="1.3" fill="#d8402c" ${T}/><circle cx="15" cy="4.6" r=".5" fill="#ffd66a"/><circle cx="25" cy="4.6" r=".5" fill="#ffd66a"/>` +
-      `<circle cx="30" cy="11" r="2.8" fill="#7a3a22" ${L}/><circle cx="30" cy="11" r="2" fill="#d8c49a" ${T}/>` +
-      fire(10, 11, 0.8),
-    /* Orks (Ritterheer): gestreifte Wappenzelte, Holzpalisade vorn, Pferdekoppel, Schildständer */
-    or: () =>
-      ring(30, 17.6, (x, y) => `<circle cx="${x}" cy="${y}" r="1.05" fill="#6b4a2a" ${T}/>`, 0.36) +
-      striped(20, 22, 8, '#9a2a2a', '#ece4d2') +
-      striped(9.4, 30, 4.6, '#2c4a8a', '#ece4d2', 8) +
-      striped(30.6, 30, 4.6, '#2c4a8a', '#ece4d2', 8) +
-      `<path d="M25 9H35" stroke="#5a3e22" stroke-width=".8"/><ellipse cx="27.4" cy="11.6" rx="1.3" ry="2.6" fill="#7a5430" ${T}/><ellipse cx="32" cy="11.6" rx="1.3" ry="2.6" fill="#4a3220" ${T}/>` +
-      `<path d="M7 9h5.6v2.6C12.6 13.6 11 14.8 9.8 15.4 8.6 14.8 7 13.6 7 11.6Z" fill="#2c4a8a" ${L}/><path d="M9.8 9V15" stroke="#ece4d2" stroke-width=".9"/>` +
-      fire(31.6, 19.4, 0.7),
-    /* Hochelfen: sechseckige Pavillons in Weiß und Blau, Schanzkörbe, Feldgeschütz */
-    he: () =>
-      ring(18, 17.2, (x, y) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#a8895a" ${T}/><path d="M${x - 0.8} ${y}h1.6M${x} ${y - 0.8}v1.6" stroke="#6b4a2a" stroke-width=".35"/>`, 0.42) +
-      poly(20, 22, 8.6, 6, '#eef1f4', '#cfd7e2', '#3c5d9c') +
-      poly(9.6, 30, 4.6, 6, '#eef1f4', '#cfd7e2', '#3c5d9c') +
-      poly(30.4, 30, 4.6, 6, '#eef1f4', '#cfd7e2', '#3c5d9c') +
-      `<rect x="9" y="7" width="2" height="8.4" rx=".6" fill="#3b3b40" ${T}/><circle cx="7.4" cy="13.4" r="1.7" fill="none" stroke="#5a3e22" stroke-width=".8"/><circle cx="12.6" cy="13.4" r="1.7" fill="none" stroke="#5a3e22" stroke-width=".8"/>` +
-      `<circle cx="29" cy="10" r="1.1" fill="#7a5530" ${T}/><circle cx="31.2" cy="11.2" r="1.1" fill="#7a5530" ${T}/><circle cx="29.2" cy="12.4" r="1.1" fill="#7a5530" ${T}/>`
-  };
+  /* je Volk ein Zeichner aus seinem Paket (Teil feldlager); er bekommt die Hilfen dieser Funktion */
+  const K = { L, T, ring, fire, yurt, ridge, striped, poly, pagoda };
+  return Object.fromEntries(Object.entries(volkTeil('feldlager')).map(([f, fn]) => [f, () => fn(K)]));
 })();
 function campObjSVG(fac, side) {
   const f = CAMPO[fac] ? fac : 'ba',

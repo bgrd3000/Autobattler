@@ -105,8 +105,8 @@ regVolkTeil('or', {
   heldfarben: { sk: '#7a9a44', hr: '#2e2a22', mt: '#8a9098', cl: '#6c2230', fur: '#4e3e2a', ac: '#f0e8d0', ey: '#d0a020' },
   /* Farben der Figuren auf dem Feld (48-gfx-figures.js) */
   figurfarben: { sk: '#6f8f3c', hr: '#2e2a22', mt: '#7f868e', fur: '#4e3e2a', wood: '#5a4028', horse: '#4a3a2e' },
-  /* Gestalt der Figuren auf dem Feld (48-gfx-folk.js) */
-  figurmass: { sc: 1.1, sw: 1.06, sd: 0.56 },
+  /* Gestalt der Figuren auf dem Feld (48-gfx-folk.js): Größe sc, Schulterbreite sw, Rumpftiefe sd */
+  figurmass: { sc: 1.16, sw: 1.12, sd: 0.56 },
   /* Bildstreifen unter den Reitern und Heerlager (42-tabscene-volk.js): Gestalt, Farben, Zeltform */
   bildstreifen: {
     fig: 'orc',

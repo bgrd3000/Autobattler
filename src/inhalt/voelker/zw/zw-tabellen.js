@@ -105,8 +105,8 @@ regVolkTeil('zw', {
   heldfarben: { sk: '#e6b48c', hr: '#8e4420', mt: '#a4abb2', cl: '#3c5a8a', fur: '#8a6a3a', ac: '#d9b04a', ey: '#2a3a5a' },
   /* Farben der Figuren auf dem Feld (48-gfx-figures.js) */
   figurfarben: { sk: '#d6a272', hr: '#7a4a24', beard: '#b8642a', mt: '#9aa1a8', fur: '#8a6a3a', wood: '#8a5a2a', horse: '#b08a52', hat: '#cfae62' },
-  /* Gestalt der Figuren auf dem Feld (48-gfx-folk.js) */
-  figurmass: { sc: 0.86, sw: 1.04, sd: 0.6 },
+  /* Gestalt der Figuren auf dem Feld (48-gfx-folk.js): Größe sc, Schulterbreite sw, Rumpftiefe sd */
+  figurmass: { sc: 0.82, sw: 1.1, sd: 0.6 },
   /* Bildstreifen unter den Reitern und Heerlager (42-tabscene-volk.js): Gestalt, Farben, Zeltform */
   bildstreifen: {
     fig: 'dwarf',

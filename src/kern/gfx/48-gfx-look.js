@@ -11,11 +11,8 @@ const LOOK = {
   /* Haltung: Drehung der Waffe in der rechten Hand (Bogenmaß, + = Spitze nach außen); Stangen bleiben aufrecht */
   wrot: { shield: 0.45, sword: 0.5, axe: 0.6, taxe: 0.5, gun: 0.22, xbow: 0.25, staff: 0.18, jav: 0.12, halb: 0.12, spear: 0.06 },
   /* Stufe: Größe der Figur, Busch (Länge in r), Umhang */
-  tier: { 2: { sc: 1.03, pl: 0.55 }, 3: { sc: 1.08, pl: 0.75, cloak: 1, gold: '#e8c04a' } },
-  /* Volk: Größe sc, Schulterbreite sw, Rumpftiefe sd */
-  folk: { zw: { sc: 0.82, sw: 1.1 }, or: { sc: 1.16, sw: 1.12 }, de: { sc: 0.97, sw: 0.74 }, he: { sc: 0.98, sw: 0.78 } }
+  tier: { 2: { sc: 1.03, pl: 0.55 }, 3: { sc: 1.08, pl: 0.75, cloak: 1, gold: '#e8c04a' } }
 };
-for (const f in LOOK.folk) if (GF_FOLK[f]) Object.assign(GF_FOLK[f], LOOK.folk[f]);
 const gfTier = s => Math.min(3, (U[s.u] && U[s.u].tier) || 1);
 /* Teil des Texturschlüssels: Stufe (seltene Einheiten haben ohnehin eigene Bilder) */
 const gfLookKey = t => 't' + Math.min(3, (U[t] && U[t].tier) || 1);
