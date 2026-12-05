@@ -29,6 +29,8 @@ window.__zu = () => { ['evtM','foeM','heroM'].forEach(i => { const e = document.
 # Szene: (JavaScript für den Spielstand, CSS-Wähler für den Ausschnitt oder None für den ganzen Bildschirm, Wartezeit ms)
 SZENEN = {
   'start':      ("newRun(); START.v = 'menu'; startRender(); render();", None, 600),
+  # Aufstellen: Heerliste mit Rollen-Symbolen und Legende (ganze Seite, ohne Ausschnitt)
+  'heerliste':  ("__start(window.__VOLK); autoDraft(); __k('go', 'deploy'); render(); __zu();", None, 1500),
   'draft':      ("__start(window.__VOLK);", None, 600),
   'ruesten':    ("__start(window.__VOLK); autoDraft(); render(); __zu();", None, 800),
   'aufstellen': ("__start(window.__VOLK); autoDraft(); __k('go', 'deploy'); autoPlace(); render(); __zu();", '#board', 1500),

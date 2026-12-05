@@ -3116,6 +3116,14 @@ body.menuOn {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* Rollen-Symbol in der Rollen-Marke (Einheitenkarte, Bauen) */
+.rolt .rty {
+  width: 12px;
+  height: 12px;
+  margin-right: 3px;
+  vertical-align: -2px;
+  stroke: currentColor;
+}
 .rleg {
   display: flex;
   flex-wrap: wrap;
