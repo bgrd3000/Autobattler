@@ -20570,6 +20570,99 @@ regKarte({
   lakes: mir([30, 46, 2.4, 1.6, 1]),
   rubble: mir([66, 56, 2.5])
 });
+/* ── Ergänzung 5.12. (tools/karten_neu.py) ── */
+regKarte({
+  n: 'Windsteppe',
+  bio: 'steppe',
+  d: 'Wind, Gras und Himmel. Ein Tümpel, ein paar flache Kuppen.',
+  hills: mir([70.6, 45.5, 9.9, 0.2, 2.3, 8], [9.9, 19.9, 8.3, 0.2, 2, -17], [58, 28.4, 8.6, 0.2, 1.9, -15]),
+  lakes: mir([59.2, 45.1, 2.5, 1.8, 1.2])
+});
+regKarte({
+  n: 'Fürstengräber',
+  bio: 'steppe',
+  d: 'Zwei hohe Grabhügel alter Fürsten, darauf steinerne Wächter.',
+  hills: mir([28.5, 29.9, 4.6, 1.1, 1.4, -45], [47.4, 20.5, 4.8, 1.1, 2.3, 22]),
+  forest: mir([59.8, 41, 2.4], [50.3, 43.6, 2.2]),
+  marks: mirM(['statue', 20.9, 33.7, 2, 67])
+});
+regKarte({
+  n: 'Steppenfluss',
+  bio: 'steppe',
+  d: 'Ein flacher Fluss durch die Steppe; die Furten sind breit, die Ufer offen.',
+  hills: mir([36.5, 21.6, 10.5, 0.2, 2, 57], [71, 40.6, 8.9, 0.2, 2.4, -56]),
+  rivers: [riv(6, [-2, 45.1, 2], [9.2, 47.7, 2], [12.8, 48.4, 0.6], [15.8, 48.9, 0.3], [18.8, 48.9, 0.6], [32, 49.5, 2], [40, 50, 2])]
+});
+regKarte({
+  n: 'Steinkreis der Ahnen',
+  bio: 'steppe',
+  d: 'Ein Kreis aus Steinen auf einer Kuppe, Ort alter Schwüre.',
+  hills: mir([8.5, 31.4, 9.2, 0.3, 1.1, 5], [55.7, 21.9, 7.1, 0.3, 2, 27]),
+  rubble: mir([42, 17.5, 2.1], [34.9, 35.2, 2.8]),
+  marks: mirM(['steinkreis', 48.3, 24.2, 4, 17])
+});
+regKarte({
+  n: 'Nomadenlager',
+  bio: 'steppe',
+  d: 'Verlassene Jurten zwischen Hügeln; die Nomaden sind weitergezogen.',
+  hills: mir([26.9, 40.2, 10.7, 0.1, 1.2, 52], [48.4, 26.6, 10.2, 0.3, 2, 44]),
+  village: mir([59.4, 39.8, 3.5]),
+  lakes: mir([36.1, 33.3, 2.8, 2.3, 1.4])
+});
+regKarte({
+  n: 'Goldene Weite',
+  bio: 'steppe',
+  d: 'Gras bis zum Horizont, golden in der Abendsonne.',
+  hills: mir([7.3, 12.2, 9.6, 0.2, 2.1, 15], [57.7, 44.9, 10, 0.2, 1.5, -23], [24.4, 40.6, 9.2, 0.2, 1.7, 28]),
+  lakes: mir([60.8, 26.6, 2.2, 1.9, 1.2])
+});
+regKarte({
+  n: 'Wächterhügel',
+  bio: 'steppe',
+  d: 'Grabhügel mit Steinfiguren, die über das Land wachen.',
+  hills: mir([55.6, 20.7, 5, 0.8, 1.5, -52], [38.2, 26.4, 5.4, 1, 1.6, -48]),
+  forest: mir([6.6, 38.8, 2.6], [15.8, 41.7, 2.8]),
+  marks: mirM(['statue', 65.3, 39.6, 2, 20])
+});
+regKarte({
+  n: 'Pferdefurt',
+  bio: 'steppe',
+  d: 'Hier tränken die Herden; zwei Furten, zertrampelte Ufer.',
+  hills: mir([8.8, 16.6, 9.3, 0.2, 2.4, 43], [23.5, 20.9, 8.2, 0.2, 2.4, 24]),
+  rivers: [riv(6, [-2, 43.2, 2], [9, 44.6, 2], [16.1, 46.1, 0.6], [19.1, 46.6, 0.3], [22.1, 46.6, 0.6], [31.1, 46.1, 2], [40, 50, 2])]
+});
+regKarte({
+  n: 'Ahnenring',
+  bio: 'steppe',
+  d: 'Ein Steinring und verstreutes Geröll auf flachen Hügeln.',
+  hills: mir([21.4, 12.6, 9, 0.3, 1.2, -48], [75.7, 17.6, 9.9, 0.2, 1.9, 19]),
+  rubble: mir([70, 38.9, 2.2], [30.5, 17.9, 2.5]),
+  marks: mirM(['steinkreis', 23.8, 29, 4, 56])
+});
+regKarte({
+  n: 'Sommerweide',
+  bio: 'steppe',
+  d: 'Eine Sommerweide mit Lagerplatz und Wasserloch.',
+  hills: mir([24.4, 27.1, 9.8, 0.2, 1.5, 58], [37, 42, 9.1, 0.2, 2.3, -56]),
+  village: mir([28, 31.6, 3.4]),
+  lakes: mir([69.2, 42.1, 2.2, 2.1, 1.2])
+});
+regKarte({
+  n: 'Hohe Kuppen',
+  bio: 'steppe',
+  d: 'Zwei steile Kuppen mit Steinfiguren – die einzigen Anhöhen weit und breit.',
+  hills: mir([59.8, 32.1, 5.4, 1.1, 1.4, 42], [41.9, 27.9, 4.2, 1, 1.5, 52]),
+  forest: mir([41.1, 17.4, 2.8], [18.4, 34.5, 2.2]),
+  marks: mirM(['statue', 15.7, 37.1, 2, 53])
+});
+regKarte({
+  n: 'Endlose Steppe',
+  big: 1,
+  bio: 'steppe',
+  d: 'Kein Baum, kein Fels – nur Bodenwellen.',
+  hills: mir([56.6, 43.7, 9.5, 0.2, 1.8, 32], [18.7, 41.7, 11.7, 0.3, 2, -36], [7.7, 27.6, 11.3, 0.2, 2.4, -10]),
+  lakes: mir([54.4, 17, 2.4, 1.9, 1.1])
+});
 
 /* Autobattler · Karten der Landschaft Blütenwiese (Umbau Stufe 5, claude/umbau-stufe-5d.md).
    Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Neue Karte: Block anhängen.
@@ -20582,6 +20675,497 @@ regKarte({
   forest: mir([18, 38, 2.6], [54, 30, 2.4], [68, 44, 2.8], [30, 44, 2.2]),
   rivers: [riv(3.5, [-2, 52, 0.4], [14, 49, 0.45], [28, 51, 0.4], [40, 50, 0.4])],
   hills: mir([60, 22, 8, 0.2, 2, 0])
+});
+/* ── Ergänzung 5.12. (tools/karten_neu.py) ── */
+regKarte({
+  n: 'Kirschblütenhain',
+  bio: 'bluete',
+  d: 'Haine voller blühender Bäume und ein kleiner Teich.',
+  forest: mir([60.4, 18.8, 4.2], [37.5, 30.6, 5.1], [7.5, 23.4, 5.9], [17.6, 15.4, 3.8], [71.5, 22.5, 5.6]),
+  lakes: mir([26.4, 24.5, 3.2, 2, 1.4])
+});
+regKarte({
+  n: 'Mühlengrund',
+  bio: 'bluete',
+  d: 'Eine Mühle, ein Dorf und Felder; die Hecken teilen das Land.',
+  forest: mir([65.9, 32.2, 3.6], [6.7, 20.7, 3.5], [22.2, 44.6, 3.9]),
+  village: mir([21.4, 34, 4.4]),
+  fields: mir([10.4, 35.5, 8, 6.5], [32.4, 31.5, 8.8, 5.2]),
+  hedges: mirL([5.4, 29, 15.4, 29]),
+  marks: mirM(['muehle', 37.2, 38, 3, 21])
+});
+regKarte({
+  n: 'Bachaue',
+  bio: 'bluete',
+  d: 'Ein klarer Bach mit zwei Furten, dahinter Dorf und Felder.',
+  forest: mir([72, 21.2, 4.6], [49.1, 40.7, 3.7], [61.5, 39.3, 3.9]),
+  village: mir([66.9, 32.6, 3.8]),
+  fields: mir([55.9, 34, 8.1, 6.8]),
+  hedges: mirL([50.9, 27.6, 60.9, 27.6]),
+  rivers: [riv(5, [-2, 46.7, 2], [8.8, 48.3, 2], [16.4, 49.2, 0.6], [19.4, 49.7, 0.3], [22.4, 49.7, 0.6], [29.4, 50, 2], [40, 50, 2])]
+});
+regKarte({
+  n: 'Schreinwiese',
+  bio: 'bluete',
+  d: 'Ein kleiner Schrein auf einer blühenden Wiese, umgeben von Bäumen.',
+  forest: mir([63.5, 14.9, 3.6], [18.8, 44.2, 5], [45.4, 33.7, 4], [15.2, 23.3, 3.5]),
+  lakes: mir([47.1, 26.6, 2.2, 1.4, 1.2]),
+  marks: mirM(['schrein', 25.2, 38.2, 3, 26])
+});
+regKarte({
+  n: 'Brunnenanger',
+  bio: 'bluete',
+  d: 'Ein Anger um einen alten Brunnen, Felder und Obstbäume.',
+  forest: mir([56.4, 17, 4.7], [24.3, 29.3, 4.3]),
+  village: mir([26.4, 36.2, 3.5]),
+  fields: mir([15.4, 34.6, 8, 6.5], [37.4, 39, 7.2, 5.2]),
+  hedges: mirL([10.4, 31.2, 20.4, 31.2]),
+  marks: mirM(['brunnen', 23.3, 34.2, 2.5, 51])
+});
+regKarte({
+  n: 'Lindenhof',
+  bio: 'bluete',
+  d: 'Ein Hof unter alten Linden, mit Brunnen und Feldern.',
+  forest: mir([25.1, 39.2, 3.4], [49.5, 32.7, 3.3]),
+  village: mir([44.6, 40.7, 4]),
+  fields: mir([33.6, 40.5, 8.1, 5.3], [55.6, 40.2, 7.6, 6.9]),
+  hedges: mirL([28.6, 35.7, 38.6, 35.7]),
+  marks: mirM(['brunnen', 14.2, 29.2, 2.5, 55])
+});
+regKarte({
+  n: 'Apfelgarten',
+  bio: 'bluete',
+  d: 'Weite Obstgärten in voller Blüte.',
+  forest: mir([26.3, 41.3, 3.2], [10.6, 45.2, 6], [4.9, 35.6, 3.6], [51.4, 31.6, 4.3], [45.3, 28.2, 3.4]),
+  lakes: mir([60.1, 25.3, 2.9, 2.4, 1.5])
+});
+regKarte({
+  n: 'Windmühlendorf',
+  bio: 'bluete',
+  d: 'Eine Windmühle am Dorf, Felder ringsum, Hecken an den Wegen.',
+  forest: mir([32.6, 19, 3.9], [17, 20.2, 3.4], [52.2, 32.2, 4.7]),
+  village: mir([44.3, 24.8, 4.3]),
+  fields: mir([33.3, 27.7, 7.1, 5.7], [55.3, 26.1, 7.9, 5.6]),
+  hedges: mirL([28.3, 19.8, 38.3, 19.8]),
+  marks: mirM(['muehle', 45.8, 20.6, 3, 74])
+});
+regKarte({
+  n: 'Blütenbach',
+  bio: 'bluete',
+  d: 'Ein Bach zwischen blühenden Ufern; Furten an zwei Stellen.',
+  forest: mir([62.5, 14.6, 3.6], [41.6, 20.4, 3.2], [30.6, 20, 4.8]),
+  village: mir([38.4, 27.2, 3.6]),
+  fields: mir([27.4, 29.9, 8.4, 6.1], [49.4, 27.1, 7.7, 5.1]),
+  hedges: mirL([22.4, 22.2, 32.4, 22.2]),
+  rivers: [riv(5, [-2, 44.5, 2], [9.9, 44.9, 2], [17.1, 46.8, 0.6], [20.1, 47.3, 0.3], [23.1, 47.3, 0.6], [28.1, 47.6, 2], [40, 50, 2])]
+});
+regKarte({
+  n: 'Pilgerrast',
+  bio: 'bluete',
+  d: 'Ein Schrein am Weg, an dem Pilger rasten.',
+  forest: mir([74.6, 35.7, 4], [45.8, 28.8, 3], [6.8, 25.8, 4.6], [48.3, 39.1, 4.5]),
+  lakes: mir([75.5, 31.6, 2, 1.7, 1.4]),
+  marks: mirM(['schrein', 24, 31.9, 3, 82])
+});
+regKarte({
+  n: 'Gutshof',
+  bio: 'bluete',
+  d: 'Ein Gutshof mit Brunnen, Feldern und Hecken.',
+  forest: mir([35.8, 38.8, 4.8], [74.7, 14.4, 4.6]),
+  village: mir([37.5, 35.8, 4.2]),
+  fields: mir([26.5, 35.3, 7.3, 5.5], [48.5, 36.7, 7.6, 6.3]),
+  hedges: mirL([21.5, 30.8, 31.5, 30.8]),
+  marks: mirM(['brunnen', 39.6, 18.8, 2.5, 75])
+});
+regKarte({
+  n: 'Rosengarten',
+  bio: 'bluete',
+  d: 'Rosenhecken und blühende Bäume, so dicht wie ein Wald.',
+  forest: mir([21.8, 30.8, 4.1], [20.9, 13.6, 3.7], [27, 30.1, 3.1], [48, 30.7, 5.1], [62.7, 12.6, 4]),
+  lakes: mir([7.2, 22.4, 2.7, 1.8, 1.1])
+});
+regKarte({
+  n: 'Das Frühlingsfest',
+  big: 1,
+  bio: 'bluete',
+  d: 'Das Dorf feiert den Frühling – bis die Heere kommen.',
+  forest: mir([53.5, 21.9, 4.1], [52.4, 29.7, 4.6], [14.5, 34.5, 3.3]),
+  village: mir([45.6, 29.6, 4.4]),
+  fields: mir([34.6, 30.2, 8.4, 5.4], [56.6, 31.5, 8.4, 6.9]),
+  hedges: mirL([29.6, 24.6, 39.6, 24.6]),
+  marks: mirM(['muehle', 40.4, 28.6, 3, 21])
+});
+regKarte({
+  n: 'Blütenmeer',
+  big: 1,
+  bio: 'bluete',
+  d: 'Ein Meer aus Blüten, so weit man sehen kann.',
+  forest: mir([55.3, 34.2, 4.6], [75.6, 30.1, 5.7], [55.2, 15.5, 4.6], [6.3, 29.5, 3.1], [47, 29.3, 3.2]),
+  lakes: mir([27.8, 21.9, 3.8, 3, 1.3])
+});
+
+/* Autobattler · Karten der Landschaft Sumpf (Florens 5.12., Ideenliste Prio 11; erzeugt mit tools/karten_neu.py).
+   Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Raster 80 × 100, Spieler unten; mir/riv/mirM spiegeln
+   punktsymmetrisch (fair), natürlicher wird es beim Laden (20-karten-natur.js). */
+regKarte({
+  n: 'Moorfurt',
+  bio: 'sumpf',
+  d: 'Ein träger Moorbach teilt das Feld; nur zwei Furten führen hinüber, an den Ufern saugt der Sumpf an den Stiefeln.',
+  forest: mir([57.7, 18.1, 4.2], [74.9, 16.5, 3.4], [69.3, 14.5, 4.2]),
+  swamp: mir([40, 35.3, 4.9], [65.7, 34.6, 5.1], [45.2, 37.3, 5.8], [24, 14.1, 6.4]),
+  rivers: [riv(7, [-2, 49.3, 2], [11.1, 48, 2], [13.5, 49.9, 0.6], [16.5, 50.4, 0.3], [19.5, 50.4, 0.6], [31, 51.4, 2], [40, 50, 2])]
+});
+regKarte({
+  n: 'Unkengrund',
+  bio: 'sumpf',
+  d: 'Tümpel an Tümpel, dazwischen nasse Wiesen. Wer sich verläuft, steht bis zur Hüfte im Wasser.',
+  forest: mir([56.8, 14.1, 3.3], [52.4, 13, 3.7]),
+  swamp: mir([69, 12.9, 4.8], [9.1, 37.5, 4.1], [60.7, 12.1, 4.7]),
+  lakes: mir([65.7, 14.4, 2.8, 2.7, 1.5], [65.2, 39.2, 3.9, 3.8, 1.1], [9.6, 26.7, 3.8, 3.3, 1.4], [16.9, 21.5, 3.6, 2.5, 1.4])
+});
+regKarte({
+  n: 'Schilfmeer',
+  bio: 'sumpf',
+  d: 'Mannshohes Schilf und schwarzer Morast – Reiterei kommt hier kaum voran, Fußvolk nur mühsam.',
+  forest: mir([70.8, 39.4, 2.7], [22.5, 28.7, 3.4]),
+  swamp: mir([60.7, 32.6, 7.9], [71.1, 20.5, 6.6], [68.5, 34.8, 7.5], [34.5, 32.4, 7.4], [42.7, 31.7, 7.1], [65.4, 21.8, 5.7])
+});
+regKarte({
+  n: 'Die Moorinsel',
+  bio: 'sumpf',
+  d: 'Zwei dunkle Seen, dazwischen eine Insel mit den Resten eines Wachturms.',
+  swamp: mir([12.8, 45, 5.4], [50, 15.3, 4.3], [5.3, 13.2, 5.7]),
+  rubble: mir([35.6, 27.1, 2.7]),
+  ruins: mir([36.4, 40, 2.5]),
+  lakes: mir([57.7, 23.9, 6.2, 4.4, 1.2], [63.5, 36.3, 6.4, 4.4, 1.4])
+});
+regKarte({
+  n: 'Erlenbruch',
+  bio: 'sumpf',
+  d: 'Ein lichter Bruchwald auf nassem Grund. Die Bäume geben Deckung, der Boden nimmt sie wieder.',
+  forest: mir([65.7, 14.6, 5.8], [22.5, 40.9, 6.2], [15.1, 16, 5.2], [27.2, 20.9, 4.8], [48.5, 41, 6]),
+  swamp: mir([68.9, 39, 4.1], [60.7, 33.9, 3.7], [19.2, 13.7, 3])
+});
+regKarte({
+  n: 'Krötenbach',
+  bio: 'sumpf',
+  d: 'Ein schmaler Bach schlängelt sich von Norden durch das Moor; eine seichte Stelle in der Mitte.',
+  forest: mir([52.5, 29.2, 3.9], [22.3, 30, 4.1]),
+  swamp: mir([24.3, 28, 5.8], [35.4, 39.4, 5.5], [45.6, 32.7, 5.2], [70.7, 27, 4.5]),
+  rivers: [riv(5, [19.4, -2, 2], [18.3, 14, 2], [21.9, 26, 0.6], [24.4, 30, 0.3], [26.7, 34, 0.6], [29.3, 44, 2], [40, 50, 2])]
+});
+regKarte({
+  n: 'Nebelmoor',
+  bio: 'sumpf',
+  d: 'Der Nebel steigt aus dem Moor und verschluckt Banner und Rufe.',
+  forest: mir([67.9, 14.1, 3.2], [42.1, 37.6, 2.5]),
+  swamp: mir([58.6, 14.5, 6], [9.4, 35.7, 7], [8.7, 26.2, 6.7], [51, 16.7, 5.9], [5.9, 24.3, 7.9], [36.5, 37.7, 7])
+});
+regKarte({
+  n: 'Totenteich',
+  bio: 'sumpf',
+  d: 'Stille, dunkle Teiche. Man erzählt, sie hätten keinen Grund.',
+  forest: mir([38.2, 18.8, 3.6], [40.3, 24.9, 3.9]),
+  swamp: mir([24.2, 44.9, 5.5], [27.1, 29.3, 4.3], [75.6, 21, 4.6]),
+  lakes: mir([56.9, 35, 2.8, 2, 1.1], [60.4, 35.3, 4.3, 3.9, 1.3], [61.6, 46, 3.2, 2, 1.4], [67.1, 18.8, 2.9, 2, 1.3])
+});
+regKarte({
+  n: 'Weidenfurt',
+  bio: 'sumpf',
+  d: 'Alte Kopfweiden säumen den Bach. Zwei Furten – und zu wenig Zeit, beide zu halten.',
+  forest: mir([70.4, 34.1, 4], [60, 32.1, 3.2], [73.3, 15.9, 3.1]),
+  swamp: mir([52.5, 40.6, 6.8], [55.3, 42.6, 6.1], [35.4, 36.1, 5.3], [41, 22.3, 4.3]),
+  rivers: [riv(7, [-2, 45.8, 2], [9.4, 46.8, 2], [16.7, 47.6, 0.6], [19.7, 48.1, 0.3], [22.7, 48.1, 0.6], [28.8, 47.9, 2], [40, 50, 2])]
+});
+regKarte({
+  n: 'Moorbirken',
+  bio: 'sumpf',
+  d: 'Weiße Birken im Moor, dazwischen Schlenken voller Wasser.',
+  forest: mir([57.7, 44.2, 4.9], [65.9, 38.6, 4.2], [54.5, 14.2, 5.4], [75.4, 24.1, 5.1], [49.7, 32.9, 5.5]),
+  swamp: mir([69, 25, 4.6], [26.5, 18.9, 3.9], [16.6, 41.9, 3.9])
+});
+regKarte({
+  n: 'Das versunkene Dorf',
+  bio: 'sumpf',
+  d: 'Wo einst ein Dorf stand, ragen nur noch Mauerreste aus dem Wasser.',
+  swamp: mir([35.9, 39.4, 4.7], [73.6, 42.5, 4.8], [59.8, 43.4, 4.3]),
+  rubble: mir([5.4, 16.3, 3.2]),
+  ruins: mir([62.7, 35.9, 4.1]),
+  lakes: mir([31.9, 20.8, 6.7, 5.2, 1.3], [74.9, 36, 5.3, 4.1, 1.3])
+});
+regKarte({
+  n: 'Blutegelsenke',
+  bio: 'sumpf',
+  d: 'Eine Senke voller Schlamm. Wer stehen bleibt, versinkt – wer läuft, wird müde.',
+  forest: mir([29.5, 45.1, 2.5], [20.2, 18, 3.6]),
+  swamp: mir([13.7, 31.6, 6.7], [5.7, 40.7, 6.3], [67.3, 16.2, 5.4], [65.9, 37.4, 6.2], [73.7, 43.4, 7], [17.9, 23.6, 6.7])
+});
+regKarte({
+  n: 'Froschkönigs Grund',
+  bio: 'sumpf',
+  d: 'Ein Gewirr kleiner Weiher, aus denen abends tausend Frösche rufen.',
+  forest: mir([61.5, 41.6, 3.2], [40.2, 39, 3.5]),
+  swamp: mir([54.5, 38.1, 4.4], [73.5, 15.8, 5.9], [16.1, 40, 6]),
+  lakes: mir([10.8, 42.4, 4.2, 3.8, 1.1], [39.2, 40.6, 4.2, 2.5, 1.4], [19.6, 41.6, 3.9, 2.8, 1.2], [22.3, 38.3, 2.6, 2, 1.3])
+});
+regKarte({
+  n: 'Der Moorpfad',
+  big: 1,
+  bio: 'sumpf',
+  d: 'Ein Bach und ein schmaler fester Pfad – sonst nur Morast.',
+  forest: mir([53.4, 23.9, 3.3], [12.8, 13.4, 3.2]),
+  swamp: mir([52.5, 33.6, 4.8], [12.1, 36.7, 4.8], [48.3, 44, 5.7], [4.3, 33.6, 4.1]),
+  rivers: [riv(5, [20.7, -2, 2], [22.7, 14, 2], [21.8, 26, 0.6], [24, 30, 0.3], [28.6, 34, 0.6], [33.7, 44, 2], [40, 50, 2])]
+});
+regKarte({
+  n: 'Großes Moor',
+  big: 1,
+  bio: 'sumpf',
+  d: 'Ein weites Moor mit Bruchwald und Schlenken, zu groß, um es zu umgehen.',
+  forest: mir([60.6, 16.8, 5.1], [71.1, 26.2, 6.4], [45.4, 36.5, 4.9], [25.5, 18.4, 5.2], [52.4, 36, 5.4]),
+  swamp: mir([22.2, 17.3, 4], [68.4, 44.8, 3.2], [23.4, 24.2, 4])
+});
+
+/* Autobattler · Karten der Landschaft Totes Land (Florens 5.12., Ideenliste Prio 11; erzeugt mit tools/karten_neu.py).
+   Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Raster 80 × 100, Spieler unten; mir/riv/mirM spiegeln
+   punktsymmetrisch (fair), natürlicher wird es beim Laden (20-karten-natur.js). */
+regKarte({
+  n: 'Gebeinfeld',
+  bio: 'totes',
+  d: 'Gebleichte Knochen und der Schädel eines Drachen – hier wurde schon einmal eine Schlacht verloren.',
+  ash: mir([12.5, 32.8, 4.2], [28.3, 22, 5.6], [22.5, 45.3, 4.8], [66.9, 24.6, 4.7]),
+  rubble: mir([18.1, 20.4, 3.4], [22.7, 37.4, 2.5], [16.5, 24.3, 3.1], [46, 23.4, 3.2]),
+  marks: mirM(['drachenschaedel', 68.6, 26.7, 3, 64])
+});
+regKarte({
+  n: 'Stilles Gräberfeld',
+  bio: 'totes',
+  d: 'Ein alter Friedhof zwischen kahlen Bäumen. Niemand pflegt die Gräber mehr.',
+  forest: mir([14.1, 22, 3.6], [7.9, 39.2, 3.2], [61.9, 21.2, 3.6]),
+  ash: mir([64.3, 38.5, 3.4], [50.2, 20.7, 4.1]),
+  marks: mirM(['friedhof', 11.9, 43.4, 4, 67])
+});
+regKarte({
+  n: 'Zerfallene Feste',
+  bio: 'totes',
+  d: 'Trümmer einer Feste, deren Namen niemand mehr kennt; Asche liegt in den Höfen.',
+  ash: mir([53.3, 25.8, 3.1], [48.2, 25.1, 4.3], [39.8, 18.5, 3.1]),
+  rubble: mir([36.7, 37.5, 3.4], [73.2, 31.1, 2.4], [53.7, 24.3, 3]),
+  ruins: mir([66.9, 20.7, 2.6], [42, 30.1, 3.8], [47.7, 22.8, 3.5])
+});
+regKarte({
+  n: 'Kahlwald',
+  bio: 'totes',
+  d: 'Ein Wald aus toten Stämmen. Er bietet Deckung, aber kein Leben.',
+  forest: mir([56.4, 39.6, 4.5], [10, 25.9, 6.4], [21.3, 17.1, 6.6], [39.3, 44.9, 4.2], [35.1, 27.9, 4.5]),
+  rubble: mir([24.6, 28.6, 2.9], [10, 32.3, 2.3])
+});
+regKarte({
+  n: 'Schwarzwasser',
+  bio: 'totes',
+  d: 'Ein schwarzer Fluss, zwei Furten. Was er mitnimmt, gibt er nicht zurück.',
+  forest: mir([51.6, 13.4, 3.6], [47.5, 39.3, 4.8]),
+  ash: mir([57.6, 42.9, 4.5], [54, 40.5, 5], [6.6, 37.1, 3.5]),
+  rivers: [riv(6, [-2, 46.6, 2], [9.9, 49.2, 2], [15.6, 49.9, 0.6], [18.6, 50.4, 0.3], [21.6, 50.4, 0.6], [29.1, 49.9, 2], [40, 50, 2])]
+});
+regKarte({
+  n: 'Die Obelisken',
+  bio: 'totes',
+  d: 'Schwarze Obelisken auf kahlen Hügeln; ihre Inschriften sind abgeschlagen.',
+  hills: mir([11.4, 42.3, 6.6, 0.5, 1, 14], [18.6, 32.9, 8.1, 0.4, 2.2, 49]),
+  ash: mir([66.8, 20.6, 3.2], [19.8, 33, 3.6]),
+  marks: mirM(['obelisk', 12.4, 33.3, 2.5, 51], ['obelisk', 52.2, 43.4, 2.5, 15])
+});
+regKarte({
+  n: 'Aschenacker',
+  bio: 'totes',
+  d: 'Ein Feld aus Asche und Knochen, auf dem nichts mehr wächst.',
+  ash: mir([26.5, 22.7, 5.4], [75.2, 34.8, 4.8], [73.9, 23.4, 4.7], [36, 38.3, 4.5]),
+  rubble: mir([75, 43.2, 3.3], [61, 34.1, 3], [54, 16.3, 3.2], [13.5, 16.4, 2.4]),
+  marks: mirM(['drachenschaedel', 56.2, 26.9, 3, 6])
+});
+regKarte({
+  n: 'Krähenwacht',
+  bio: 'totes',
+  d: 'Tote Bäume voller Krähen, die jede Bewegung melden.',
+  forest: mir([22.7, 35.1, 4.9], [75.6, 40.5, 4.9], [73.2, 24.9, 6.2], [72.9, 37.4, 4.5], [66.2, 31.2, 4.8]),
+  rubble: mir([74.5, 18, 2.3], [49, 45.2, 2.7])
+});
+regKarte({
+  n: 'Verlorene Stadt',
+  bio: 'totes',
+  d: 'Die Ruinen einer Stadt, verlassen in einer einzigen Nacht.',
+  ash: mir([56.6, 43.4, 4.3], [19.4, 45.4, 3.1], [73.1, 30.1, 5]),
+  rubble: mir([53.1, 26.6, 3.3], [8.5, 25.7, 2.5], [28.2, 22.6, 3.2]),
+  ruins: mir([49.5, 40, 4.4], [12.7, 24, 4], [47.3, 37.5, 3.7])
+});
+regKarte({
+  n: 'Seelenfurt',
+  bio: 'totes',
+  d: 'Ein träger, dunkler Strom. Man sagt, die Toten überqueren ihn an den Furten.',
+  forest: mir([75.5, 22.8, 3.4], [21.4, 36.1, 4.8]),
+  ash: mir([6.7, 39.7, 3.5], [65, 40.1, 3.2], [74.4, 26.7, 5.2]),
+  rivers: [riv(6, [-2, 45, 2], [8.1, 47.9, 2], [18.3, 48.9, 0.6], [21.3, 49.4, 0.3], [24.3, 49.4, 0.6], [30.4, 50.6, 2], [40, 50, 2])]
+});
+regKarte({
+  n: 'Grabhügelfeld',
+  bio: 'totes',
+  d: 'Gräber und kahle Bäume, so weit das Auge reicht.',
+  forest: mir([50.6, 22.6, 4.9], [60.7, 20.1, 3.2], [72.7, 42.5, 3.7]),
+  ash: mir([27.6, 16.4, 4.9], [73.1, 42, 4.6]),
+  marks: mirM(['friedhof', 42.1, 25, 4, 13])
+});
+regKarte({
+  n: 'Der Steinwald',
+  bio: 'totes',
+  d: 'Obelisken wie versteinerte Bäume, dazwischen graue Hügel.',
+  hills: mir([58.6, 31.3, 6.6, 0.3, 1.5, -37], [24.9, 19.6, 8.5, 0.3, 1.8, 51]),
+  ash: mir([66.8, 25.5, 4], [25.5, 36.7, 3.2]),
+  marks: mirM(['obelisk', 35.9, 25, 2.5, 17], ['obelisk', 51, 31.1, 2.5, 7])
+});
+regKarte({
+  n: 'Ödnis',
+  bio: 'totes',
+  d: 'Graues Land ohne Halm und Laut – nur der Wind.',
+  ash: mir([16.7, 43.3, 4.3], [36, 44.8, 5.8], [35.9, 42, 6.9], [44.1, 28.9, 6.2]),
+  rubble: mir([14.6, 35.4, 2.4], [24.1, 40.1, 2.8], [36.7, 19, 2.3], [54.1, 28.3, 3.3]),
+  marks: mirM(['drachenschaedel', 38.2, 34.5, 3, 25])
+});
+regKarte({
+  n: 'Das Leichentuch',
+  big: 1,
+  bio: 'totes',
+  d: 'Ein weites Land unter grauem Himmel, kahle Wälder an den Rändern.',
+  forest: mir([60.9, 15.5, 6.1], [39.4, 29.4, 4.5], [39.1, 43.9, 4.1], [23.2, 28.4, 6.2], [57.9, 27.7, 6]),
+  rubble: mir([71.3, 41.6, 2.9], [57.9, 14.4, 2.9])
+});
+regKarte({
+  n: 'Trümmerebene',
+  big: 1,
+  bio: 'totes',
+  d: 'Trümmer und Asche bis zum Horizont – Überreste eines Reiches.',
+  ash: mir([51.4, 23.2, 3.4], [22, 31.4, 4.2], [53.1, 18.8, 3.7]),
+  rubble: mir([27.7, 32.2, 2.8], [49.1, 20.3, 3.2], [28.1, 33.5, 2.9]),
+  ruins: mir([65.4, 19.9, 2.7], [28.8, 39.1, 3.7], [27.1, 33.7, 2.8])
+});
+
+/* Autobattler · Karten der Landschaft Dschungel (Florens 5.12., Ideenliste Prio 11; erzeugt mit tools/karten_neu.py).
+   Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Raster 80 × 100, Spieler unten; mir/riv/mirM spiegeln
+   punktsymmetrisch (fair), natürlicher wird es beim Laden (20-karten-natur.js). */
+regKarte({
+  n: 'Grüne Hölle',
+  bio: 'dschungel',
+  d: 'Dichter Urwald, nur wenige Pfade. Wer sich verirrt, sieht seine Armee nicht wieder.',
+  forest: mir([17.6, 42.5, 7.5], [59.4, 13.4, 6.4], [8.3, 43, 7.4], [23.7, 42, 6.8], [48.8, 23.8, 8], [70.9, 34, 7.7]),
+  lakes: mir([27.5, 27.4, 3.2, 2.8, 1.3])
+});
+regKarte({
+  n: 'Krokodilfluss',
+  bio: 'dschungel',
+  d: 'Ein breiter, brauner Fluss mitten im Dschungel; zwei Furten, und etwas bewegt sich im Wasser.',
+  forest: mir([43.1, 43.9, 6.1], [14.7, 40.8, 5.6], [60.5, 43.3, 6], [36, 31.3, 6], [37.6, 41.6, 4.8]),
+  rivers: [riv(8, [-2, 45.7, 2], [11.6, 48.1, 2], [14.1, 49.7, 0.6], [17.1, 50.2, 0.3], [20.1, 50.2, 0.6], [28.8, 50.2, 2], [40, 50, 2])]
+});
+regKarte({
+  n: 'Die Tempelstadt',
+  bio: 'dschungel',
+  d: 'Ein überwucherter Tempel und die Ruinen einer Stadt, die der Wald zurückgeholt hat.',
+  forest: mir([61, 44.4, 5.9], [71.2, 31.4, 4.7], [37.3, 30, 6.5], [53.8, 45, 6]),
+  rubble: mir([48.5, 39, 3.1], [20.9, 30.6, 3.4]),
+  ruins: mir([13.6, 39.2, 3.4], [19.7, 28.9, 3.9]),
+  marks: mirM(['tempel', 11.8, 36, 4, 1])
+});
+regKarte({
+  n: 'Die Lichtung',
+  bio: 'dschungel',
+  d: 'Eine Lichtung inmitten von Baumriesen – der einzige Ort, an dem ein Heer Aufstellung nehmen kann.',
+  forest: mir([59.9, 20.1, 5.5], [8.7, 27.9, 8], [64.4, 29.9, 4.5], [75.9, 25.5, 7.8], [13.7, 14.7, 5.3], [51.2, 21.5, 6.1], [69.7, 27.2, 4.6]),
+  swamp: mir([71, 17.4, 3.1])
+});
+regKarte({
+  n: 'Wasserfall',
+  bio: 'dschungel',
+  d: 'Ein Fluss stürzt aus den Bergen in einen tiefen Teich und zieht weiter durch den Dschungel.',
+  forest: mir([75.9, 40.1, 4.3], [17.4, 24.2, 4.3], [6.6, 21.3, 5.5], [20.8, 21.1, 5.6]),
+  lakes: mir([16.9, 16, 4.9, 3.4, 1.1]),
+  rivers: [riv(6, [20, -2, 2], [18.6, 14, 2], [20.7, 26, 0.6], [23.7, 30, 0.3], [27.2, 34, 0.6], [29.8, 44, 2], [40, 50, 2])]
+});
+regKarte({
+  n: 'Pyramide im Grün',
+  bio: 'dschungel',
+  d: 'Eine Stufenpyramide ragt aus dem Blätterdach; um sie herum zerfallene Mauern.',
+  forest: mir([62.6, 16.4, 5.5], [29.3, 30.6, 5.4], [26.2, 20.8, 6.2], [45.1, 41.2, 6.3]),
+  rubble: mir([49.5, 25.5, 2.2], [5.9, 17.8, 2.5]),
+  marks: mirM(['pyramide', 10.7, 32.2, 5, 55])
+});
+regKarte({
+  n: 'Lianenwald',
+  bio: 'dschungel',
+  d: 'Lianen hängen bis zum Boden. Jeder Schritt muss freigeschlagen werden.',
+  forest: mir([59.7, 39.1, 8.1], [51.8, 37.4, 8.3], [20.5, 36.1, 5.5], [30.1, 38.7, 5.8], [59.6, 35.3, 5.6], [58.4, 17.2, 8.1]),
+  lakes: mir([5.6, 45.7, 3.2, 2, 1])
+});
+regKarte({
+  n: 'Mangrovenufer',
+  bio: 'dschungel',
+  d: 'Mangroven säumen einen trägen Fluss; zwischen den Wurzeln ist kein Durchkommen.',
+  forest: mir([65, 34.2, 4.4], [8.2, 25, 5.5], [63.5, 40.3, 4.3], [75.5, 41.5, 6.8], [74.6, 25.3, 5.3]),
+  rivers: [riv(8, [-2, 43.6, 2], [8.8, 45.6, 2], [18.7, 46.8, 0.6], [21.7, 47.3, 0.3], [24.7, 47.3, 0.6], [28.5, 47.2, 2], [40, 50, 2])]
+});
+regKarte({
+  n: 'Affenfelsen',
+  bio: 'dschungel',
+  d: 'Felsen und Bäume voller Affen, die jede Bewegung mit Geschrei begleiten.',
+  forest: mir([46.4, 29.5, 7.3], [49.5, 21.3, 5.9], [61.1, 15.3, 6.9], [20.5, 25.4, 4.7], [68.7, 32.6, 4.5], [66.3, 16.9, 7.2], [56, 20.2, 6.6]),
+  swamp: mir([31.5, 24.4, 3.4])
+});
+regKarte({
+  n: 'Verborgener Tempel',
+  bio: 'dschungel',
+  d: 'Ein Tempel, den keine Karte kennt – bis heute.',
+  forest: mir([13.4, 32.3, 6.5], [69.9, 24.1, 5.4], [21.4, 34.4, 5.6], [64.1, 39.2, 5.2]),
+  rubble: mir([44.2, 39.6, 3], [21.5, 31, 2.8]),
+  ruins: mir([10.6, 30.4, 3.5], [43.4, 23.3, 3.2]),
+  marks: mirM(['tempel', 27.9, 24.3, 4, 65])
+});
+regKarte({
+  n: 'Blütenschlucht',
+  bio: 'dschungel',
+  d: 'Ein Fluss in einer Schlucht voller Blüten, an seinem Ende ein See.',
+  forest: mir([73.5, 14.2, 4.5], [28.3, 35, 4.9], [56.4, 43.6, 6.3], [32.7, 43, 7]),
+  lakes: mir([39.8, 37.2, 5, 5, 1.3]),
+  rivers: [riv(6, [23.3, -2, 2], [22.1, 14, 2], [26.5, 26, 0.6], [26.4, 30, 0.3], [29.5, 34, 0.6], [36.4, 44, 2], [40, 50, 2])]
+});
+regKarte({
+  n: 'Sonnenpyramide',
+  bio: 'dschungel',
+  d: 'Die Pyramide der Sonne, umringt von Dschungel und Trümmern.',
+  forest: mir([31.3, 32.6, 4], [6.6, 12.2, 4.5], [34.4, 43.8, 6.3], [29.1, 43.7, 6.1]),
+  rubble: mir([54.6, 22.8, 2.6], [42.1, 45.4, 2.4]),
+  marks: mirM(['pyramide', 15.1, 26.2, 5, 56])
+});
+regKarte({
+  n: 'Dunkelwald',
+  bio: 'dschungel',
+  d: 'Unter dem Blätterdach ist es selbst am Mittag dämmrig.',
+  forest: mir([12.1, 43.6, 8.5], [14.2, 38.3, 7.4], [13.3, 20.8, 8.5], [52.9, 17.3, 7.9], [60.7, 36.9, 8.7], [10.9, 34.8, 7.8]),
+  lakes: mir([48.1, 16.9, 2.6, 1.6, 1.1])
+});
+regKarte({
+  n: 'Der große Strom',
+  big: 1,
+  bio: 'dschungel',
+  d: 'Ein Strom so breit wie ein See, gesäumt von Urwald.',
+  forest: mir([18.2, 37.8, 5.4], [35.3, 20.6, 6.6], [40, 35.2, 4.2], [53, 38.3, 4.1], [71.2, 40.8, 4.3]),
+  rivers: [riv(8, [-2, 46.7, 2], [11.5, 46.1, 2], [16.6, 46.8, 0.6], [19.6, 47.3, 0.3], [22.6, 47.3, 0.6], [29.3, 48.1, 2], [40, 50, 2])]
+});
+regKarte({
+  n: 'Das Herz des Dschungels',
+  big: 1,
+  bio: 'dschungel',
+  d: 'Tief im Urwald: Lichtungen, Baumriesen und kein Weg zurück.',
+  forest: mir([19, 19.1, 8], [42.7, 28.6, 5.2], [22.1, 23.1, 5.8], [60.2, 31.7, 5.5], [59.8, 16.8, 7.2], [48.6, 27.1, 7.9], [4.8, 14.3, 4.2]),
+  swamp: mir([8.1, 29.9, 3.9])
 });
 
 /* Autobattler · Landschaften als Pakete (Umbau Stufe 5, claude/umbau-stand.md)
@@ -20622,7 +21206,7 @@ regBiom('', {
   /* kurzer Name (Kartenkopf, Regeln) */
   kurz: 'Grasland',
   /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */
-  nb: ['herbst', 'heide', 'steppe', 'bluete'],
+  nb: ['herbst', 'heide', 'steppe', 'bluete', 'sumpf'],
   /* Wetter: Gewichte */
   wetter: { klar: 40, regen: 20, nebel: 15, sturm: 15, frost: 5 },
   /* Beute je Schlachtfeld: Rohstoff-Sorten, Grundstein, seltener Stein, Gewichte der Beute-Art (33-belohnung.js) */
@@ -20657,7 +21241,7 @@ regBiom('bluete', {
   /* kurzer Name (Kartenkopf, Regeln) */
   kurz: 'Blütenwiese',
   /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */
-  nb: ['', 'steppe'],
+  nb: ['', 'steppe', 'dschungel'],
   /* Wetter: Gewichte */
   wetter: { klar: 55, regen: 20, nebel: 10, sturm: 10, frost: 0 },
   /* Beute je Schlachtfeld: Rohstoff-Sorten, Grundstein, seltener Stein, Gewichte der Beute-Art (33-belohnung.js) */
@@ -20730,7 +21314,7 @@ regBiom('heide', {
   /* kurzer Name (Kartenkopf, Regeln) */
   kurz: 'Heide',
   /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */
-  nb: ['', 'herbst', 'winter'],
+  nb: ['', 'herbst', 'winter', 'sumpf', 'totes'],
   /* Wetter: Gewichte */
   wetter: { klar: 25, regen: 20, nebel: 35, sturm: 15, frost: 8 },
   /* Beute je Schlachtfeld: Rohstoff-Sorten, Grundstein, seltener Stein, Gewichte der Beute-Art (33-belohnung.js) */
@@ -20769,7 +21353,7 @@ regBiom('winter', {
   /* kurzer Name (Kartenkopf, Regeln) */
   kurz: 'Winter',
   /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */
-  nb: ['herbst', 'heide'],
+  nb: ['herbst', 'heide', 'totes'],
   /* Wetter: Gewichte */
   wetter: { klar: 30, regen: 0, nebel: 20, sturm: 20, frost: 45 },
   /* Beute je Schlachtfeld: Rohstoff-Sorten, Grundstein, seltener Stein, Gewichte der Beute-Art (33-belohnung.js) */
@@ -20807,7 +21391,7 @@ regBiom('steppe', {
   /* kurzer Name (Kartenkopf, Regeln) */
   kurz: 'Steppe',
   /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */
-  nb: ['', 'bluete', 'wueste'],
+  nb: ['', 'bluete', 'wueste', 'dschungel'],
   /* Wetter: Gewichte */
   wetter: { klar: 50, regen: 10, nebel: 5, sturm: 30, frost: 3 },
   /* Beute je Schlachtfeld: Rohstoff-Sorten, Grundstein, seltener Stein, Gewichte der Beute-Art (33-belohnung.js) */
@@ -20842,7 +21426,7 @@ regBiom('wueste', {
   /* kurzer Name (Kartenkopf, Regeln) */
   kurz: 'Wüste',
   /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */
-  nb: ['steppe', 'asche'],
+  nb: ['steppe', 'asche', 'dschungel'],
   /* Wetter: Gewichte */
   wetter: { klar: 60, regen: 0, nebel: 0, sturm: 40, frost: 0 },
   /* Beute je Schlachtfeld: Rohstoff-Sorten, Grundstein, seltener Stein, Gewichte der Beute-Art (33-belohnung.js) */
@@ -20880,7 +21464,7 @@ regBiom('asche', {
   /* kurzer Name (Kartenkopf, Regeln) */
   kurz: 'Aschland',
   /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */
-  nb: ['wueste'],
+  nb: ['wueste', 'totes'],
   /* Wetter: Gewichte */
   wetter: { klar: 40, regen: 0, nebel: 30, sturm: 30, frost: 0 },
   /* Beute je Schlachtfeld: Rohstoff-Sorten, Grundstein, seltener Stein, Gewichte der Beute-Art (33-belohnung.js) */
@@ -20905,6 +21489,88 @@ regBiom('asche', {
   baeume: [
     { k: 'tot', w: 6, c: ['#2e2824', '#3a322c'] },
     { k: 'nadel', w: 2, c: ['#3a3630', '#46403a'] }
+  ]
+});
+
+/* Autobattler · Landschaft „Sumpf“ (Florens 5.12., Ideenliste Prio 11 – neue Biome; Paket wie biom-heide.js).
+   Nasser Boden, Tümpel und Schilf, Nebel; Frösche. Nachbarn: Heide und Grünland. Karten: karten-sumpf.js. */
+regBiom('sumpf', {
+  n: 'Sumpf',
+  kurz: 'Sumpf',
+  nb: ['', 'heide'],
+  wetter: { klar: 20, regen: 25, nebel: 40, sturm: 10, frost: 5 },
+  beute: { raw: ['u', 'c', 'h'], el: 'I', sel: 'T', w: { rel: 1, roh: 1 } },
+  neutrale: { nb: 1, nk: 1, nr: 1, nm: 4 },
+  spott: 'Im Sumpf ertrinken Helden leiser als anderswo.',
+  tier: 'frosch',
+  farben: {
+    g: [[82, 96, 64], [100, 112, 76]],
+    h: [118, 120, 84],
+    f: [[34, 50, 34], [46, 62, 42]],
+    tr: ['rgba(10,22,12,.55)', ['rgba(52,76,48,.95)', 'rgba(62,86,52,.95)'], 'rgba(130,150,96,.4)'],
+    tu: ['rgba(96,112,62,.6)', 'rgba(70,92,58,.5)'],
+    fl: ['#e8e070', '#c8d0a0'],
+    w: [[76, 96, 74], [22, 40, 34]]
+  },
+  lager: { d: [88, 78, 56], e: [70, 60, 44] },
+  baeume: [
+    { k: 'laub', w: 3, c: ['#3e5a34', '#46623a'] },
+    { k: 'birke', w: 3, c: ['#62804a', '#6e8a50'] },
+    { k: 'tot', w: 2, c: ['#4a4636', '#565040'] }
+  ]
+});
+
+/* Autobattler · Landschaft „Totes Land“ (Florens 5.12., Ideenliste Prio 11 – neue Biome; Paket wie biom-heide.js).
+   Ausgelaugter grauer Boden, kahle Bäume, Gräber und Gebeine; Krähen. Nachbarn: Aschland, Heide, Winter. Karten: karten-totes.js. */
+regBiom('totes', {
+  n: 'Totes Land',
+  kurz: 'Totes Land',
+  nb: ['asche', 'heide', 'winter'],
+  wetter: { klar: 25, regen: 5, nebel: 35, sturm: 30, frost: 5 },
+  beute: { raw: ['c', 'k', 'a'], el: 'D', sel: 'X', w: { rel: 2, sel: 1 } },
+  neutrale: { nb: 1, nk: 1, nr: 2, nm: 5 },
+  spott: 'Hier wächst nichts mehr – bald auch dein Heer nicht.',
+  tier: 'kraehe',
+  farben: {
+    g: [[108, 104, 92], [124, 118, 104]],
+    h: [138, 128, 110],
+    f: [[58, 54, 46], [72, 66, 56]],
+    tr: ['rgba(14,12,10,.5)', ['rgba(70,64,54,.95)', 'rgba(82,74,62,.95)'], 'rgba(150,140,120,.3)'],
+    tu: ['rgba(96,92,78,.5)', 'rgba(120,114,96,.4)'],
+    fl: ['#a8a090'],
+    w: [[70, 74, 72], [20, 24, 26]]
+  },
+  lager: { d: [96, 90, 80], e: [76, 70, 62] },
+  baeume: [
+    { k: 'tot', w: 7, c: ['#3a342c', '#4a4238', '#5a5246'] },
+    { k: 'nadel', w: 1, c: ['#3e3c34', '#48443a'] }
+  ]
+});
+
+/* Autobattler · Landschaft „Dschungel“ (Florens 5.12., Ideenliste Prio 11 – neue Biome; Paket wie biom-heide.js).
+   Dichtes sattes Grün, Palmen und Laubriesen, viel Regen; Affen. Nachbarn: Steppe, Wüste, Blütenland. Karten: karten-dschungel.js. */
+regBiom('dschungel', {
+  n: 'Dschungel',
+  kurz: 'Dschungel',
+  nb: ['steppe', 'wueste', 'bluete'],
+  wetter: { klar: 25, regen: 45, nebel: 25, sturm: 10, frost: 0 },
+  beute: { raw: ['h', 'u', 'n'], el: 'R', sel: 'Y', w: { roh: 2 } },
+  neutrale: { nb: 2, nk: 1, nr: 1, nm: 4 },
+  spott: 'Der Dschungel frisst Wege, Karten und Heere.',
+  tier: 'affe',
+  farben: {
+    g: [[70, 112, 52], [88, 132, 62]],
+    h: [104, 132, 70],
+    f: [[22, 52, 26], [32, 66, 32]],
+    tr: ['rgba(6,24,8,.6)', ['rgba(36,92,40,.95)', 'rgba(46,108,44,.95)'], 'rgba(150,200,100,.45)'],
+    tu: ['rgba(70,120,50,.6)', 'rgba(96,140,60,.5)'],
+    fl: ['#e84a8a', '#f0a030', '#c070e0'],
+    w: [[84, 132, 110], [22, 70, 64]]
+  },
+  lager: { d: [96, 84, 52], e: [80, 66, 40] },
+  baeume: [
+    { k: 'laub', w: 5, c: ['#2e6a30', '#367436', '#2a5e2c'] },
+    { k: 'palme', w: 4, c: ['#3e7a34', '#4a8a3a'] }
   ]
 });
 
@@ -36870,6 +37536,103 @@ hookOn('gfxReady', () => {
   }
 });
 
+/* Autobattler · weitere Kleintiere der lebendigen Karte (Florens 5.12., Ideenliste Prio 11 – neue Biome mit neuen
+   Kleintieren). Je Art: Gang (t = Pause zwischen Richtungswechseln [von, bis], hop = Tempo, ruhe = Anteil Stehen,
+   flucht = Tempo vor Truppen, sprung = Höhe beim Hüpfen) und Zeichnung (g, c, t) im Raster (1 = ein Feld).
+   Das Biom wählt seine Art über das Feld tier (biom-*.js); lifeCritters (39-gfx-life.js) und lfxCritFlee
+   (39-gfx-life-fx.js) fragen hier nach. Neue Art: Eintrag in KLEINT. */
+const KLEINT = {
+  /* Frosch: sitzt lange, springt in Sätzen */
+  frosch: {
+    t: [1.2, 3],
+    hop: 3,
+    ruhe: 0.5,
+    flucht: 8,
+    sprung: 0.45,
+    draw(g) {
+      g.fillStyle = '#4e8a3a';
+      g.beginPath();
+      g.ellipse(0, 0, 0.26, 0.2, 0, 0, 7);
+      g.fill();
+      g.strokeStyle = '#3e6e2e';
+      g.lineWidth = 0.07;
+      g.beginPath();
+      g.moveTo(-0.15, -0.15);
+      g.lineTo(-0.34, -0.26);
+      g.moveTo(-0.15, 0.15);
+      g.lineTo(-0.34, 0.26);
+      g.stroke();
+      g.fillStyle = '#d8e8a0';
+      g.beginPath();
+      g.arc(0.16, -0.1, 0.06, 0, 7);
+      g.arc(0.16, 0.1, 0.06, 0, 7);
+      g.fill();
+    }
+  },
+  /* Krähe: staksend, flattert ab und zu ein Stück */
+  kraehe: {
+    t: [0.5, 1.6],
+    hop: 1.2,
+    ruhe: 0.3,
+    flucht: 10,
+    sprung: 0,
+    flug: 0.15 /* ab und zu ein kurzer Flug */,
+    draw(g, c, t) {
+      const fl = c.hop > 3;
+      g.fillStyle = '#1c1a1e';
+      if (fl) {
+        const w = Math.sin(t * 22) * 0.18;
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(-0.1, -0.45 - w);
+        g.lineTo(-0.25, -0.1);
+        g.moveTo(0, 0);
+        g.lineTo(-0.1, 0.45 + w);
+        g.lineTo(-0.25, 0.1);
+        g.fill();
+      }
+      g.beginPath();
+      g.ellipse(-0.05, 0, 0.3, 0.14, 0, 0, 7);
+      g.fill();
+      g.beginPath();
+      g.arc(0.26, 0, 0.11, 0, 7);
+      g.fill();
+      g.fillStyle = '#7a7470';
+      g.beginPath();
+      g.moveTo(0.35, -0.04);
+      g.lineTo(0.5, 0);
+      g.lineTo(0.35, 0.04);
+      g.fill();
+    }
+  },
+  /* Affe: flitzt, bleibt stehen, Schwanz eingerollt */
+  affe: {
+    t: [0.4, 1.4],
+    hop: 2.6,
+    ruhe: 0.35,
+    flucht: 9,
+    sprung: 0.12,
+    draw(g) {
+      g.strokeStyle = '#5a3a20';
+      g.lineWidth = 0.08;
+      g.beginPath();
+      g.arc(-0.42, 0.1, 0.14, -1.2, 3.6);
+      g.stroke();
+      g.fillStyle = '#6a4424';
+      g.beginPath();
+      g.ellipse(-0.05, 0, 0.3, 0.2, 0, 0, 7);
+      g.fill();
+      g.beginPath();
+      g.arc(0.28, 0, 0.16, 0, 7);
+      g.fill();
+      g.fillStyle = '#d8b088';
+      g.beginPath();
+      g.arc(0.34, 0, 0.09, 0, 7);
+      g.fill();
+    }
+  }
+};
+
 /* Autobattler · Lebendige Karte: Auren der Wahrzeichen, Wolken, Sonnenstrahlen, Niederschlag je Biom (Schnee, Hagel, Asche, Sand),
    Wellen auf Seen, fließende Flüsse, wogende Wiesen und Felder, Herbstlaub, Vögel, Kleintiere, drehende Mühlen, wehende Fahnen.
    Zwei 2D-Zeichenflächen: LO liegt unter den Truppen, HI darüber. Mit Grafik-Engine (39-gfx) werden sie als Sprites in
@@ -37313,12 +38076,15 @@ function lifeAuras(lo, hi, st, t, dt) {
 /* Kleintiere: Hasen hoppeln, Schafe grasen, Füchse schnüren, Echsen huschen */
 function lifeCritters(g, st, t, dt) {
   st.crit.forEach(c => {
+    /* weitere Arten (Frosch, Krähe, Affe …): Gang und Zeichnung aus KLEINT (39-gfx-kleintiere.js) */
+    const K = typeof KLEINT !== 'undefined' && KLEINT[c.k];
     c.t -= dt;
     if (c.t <= 0) {
       c.a += lr(-1.2, 1.2);
-      c.t = c.k === 'schaf' ? lr(2, 5) : lr(0.6, 2.2);
-      c.hop = c.k === 'schaf' ? 0.25 : c.k === 'echse' ? 4 : 1.6;
-      if (Math.random() < 0.35) c.hop = 0;
+      c.t = K ? lr(K.t[0], K.t[1]) : c.k === 'schaf' ? lr(2, 5) : lr(0.6, 2.2);
+      c.hop = K ? K.hop : c.k === 'schaf' ? 0.25 : c.k === 'echse' ? 4 : 1.6;
+      if (Math.random() < (K ? K.ruhe : 0.35)) c.hop = 0;
+      else if (K && K.flug && Math.random() < K.flug) c.hop = 5;
     }
     const nx = c.x + Math.cos(c.a) * c.hop * dt,
       ny = c.y + Math.sin(c.a) * c.hop * dt,
@@ -37327,7 +38093,7 @@ function lifeCritters(g, st, t, dt) {
       c.x = nx;
       c.y = ny;
     } else c.a += Math.PI;
-    const up = c.k === 'hase' && c.hop ? Math.abs(Math.sin(t * 9)) * 0.35 : 0;
+    const up = c.k === 'hase' && c.hop ? Math.abs(Math.sin(t * 9)) * 0.35 : K && K.sprung && c.hop ? Math.abs(Math.sin(t * 7)) * K.sprung : 0;
     g.save();
     g.translate(c.x, c.y);
     g.rotate(c.a);
@@ -37336,7 +38102,8 @@ function lifeCritters(g, st, t, dt) {
     g.ellipse(0.1, 0.15, 0.45, 0.25, 0, 0, 7);
     g.fill();
     g.translate(0, -up);
-    if (c.k === 'schaf') {
+    if (K) K.draw(g, c, t);
+    else if (c.k === 'schaf') {
       g.fillStyle = '#efeae0';
       g.beginPath();
       g.ellipse(0, 0, 0.55, 0.38, 0, 0, 7);
@@ -37919,7 +38686,7 @@ function lfxCritFlee(T) {
     const [d, dx, dy] = lfxNear(T, c.x, c.y);
     if (d < 10) {
       c.a = Math.atan2(dy, dx) + lr(-0.3, 0.3);
-      c.hop = { schaf: 3, echse: 9, fuchs: 7, hase: 7.5 }[c.k] || 6;
+      c.hop = { schaf: 3, echse: 9, fuchs: 7, hase: 7.5 }[c.k] || (typeof KLEINT !== 'undefined' && KLEINT[c.k] ? KLEINT[c.k].flucht : 6);
       c.t = 0.9;
     }
   });
