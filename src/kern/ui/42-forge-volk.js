@@ -41,10 +41,9 @@ function fgBarHTML(sel) {
   </div>`;
 }
 {
-  const h0 = forgeHint;
-  forgeHint = function (sel) {
-    return h0(sel) + (sel && sel.length ? fgBarHTML(sel) : '');
-  };
+  forgeHint = huelle('forgeHint', forgeHint, function (weiter, sel) {
+    return weiter(sel) + (sel && sel.length ? fgBarHTML(sel) : '');
+  });
 }
 
 /* ── Werkstatt je Volk ── */
@@ -60,32 +59,29 @@ const fvP = (f, k) => {
   return ffxSvg(w, h, p, `ffp-${k} fvp`);
 };
 if (typeof forgeDeco === 'function') {
-  const d0 = forgeDeco;
-  forgeDeco = function (sel) {
-    const h = d0(sel),
+  forgeDeco = huelle('forgeDeco', forgeDeco, function (weiter, sel) {
+    const h = weiter(sel),
       f = fvFac();
     if (!f) return h;
     const [a, b] = Object.keys(FFPV[f]);
     /* zwei Stücke des Volkes mitten auf die Werkbank */
     return h.replace(/<div class="fmbank"><span>([\s\S]*?)<\/span><span>/, (m, x) => `<div class="fmbank"><span>${x}</span><span class="fmvolk">${fvP(f, a)}${fvP(f, b)}</span><span>`);
-  };
+  });
 }
 if (typeof forgeMountHTML === 'function') {
-  const m0 = forgeMountHTML;
-  forgeMountHTML = function (idx, sel) {
-    const h = m0(idx, sel),
+  forgeMountHTML = huelle('forgeMountHTML', forgeMountHTML, function (weiter, idx, sel) {
+    const h = weiter(idx, sel),
       f = fvFac();
     return f ? h.replace('class="fmount ', `style="--fvc:${FVC[f]}" class="fmount fv fv-${f} `) : h;
-  };
+  });
 }
 
 /* ── Bildstreifen „Schmiede“: Dinge des Volkes ── */
 const FVSCN = volkTeil('werkszene');
 if (typeof TABSC !== 'undefined' && TABSC.ench) {
-  const draw0 = TABSC.ench.draw;
-  TABSC.ench.draw = function (g, W, H, t) {
-    draw0.call(this, g, W, H, t);
+  TABSC.ench.draw = huelle('TABSC.ench.draw', TABSC.ench.draw, function (weiter, g, W, H, t) {
+    weiter.call(this, g, W, H, t);
     const f = typeof S !== 'undefined' && S && S.fac;
     if (FVSCN[f]) FVSCN[f](g, W, H, t);
-  };
+  });
 }

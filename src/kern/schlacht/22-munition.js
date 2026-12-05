@@ -32,23 +32,20 @@ function munGoal(A, g) {
   return z;
 }
 {
-  const kind0 = kindOf,
-    role0 = roleOf;
-  kindOf = function (u) {
-    return ausgeschossen(u) && !isHunter(u) ? munKind(u) : kind0(u);
-  };
-  roleOf = function (o) {
-    return ausgeschossen(o) && U[o.t].cls === 'cav' ? 'cav' : role0(o);
-  };
-  const goal0 = actGoal;
-  actGoal = function (A) {
+  kindOf = huelle('kindOf', kindOf, function (weiter, u) {
+    return ausgeschossen(u) && !isHunter(u) ? munKind(u) : weiter(u);
+  });
+  roleOf = huelle('roleOf', roleOf, function (weiter, o) {
+    return ausgeschossen(o) && U[o.t].cls === 'cav' ? 'cav' : weiter(o);
+  });
+  actGoal = huelle('actGoal', actGoal, function (weiter, A) {
     const u = A.u;
     if (!u.munX && ausgeschossen(u)) {
       u.munX = 1;
       u.task = null;
       u.tkLast = null;
     }
-    const g = goal0(A);
+    const g = weiter(A);
     return ausgeschossen(u) ? munGoal(A, g) : g;
-  };
+  });
 }

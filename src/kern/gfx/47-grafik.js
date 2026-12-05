@@ -53,11 +53,10 @@ const grafRow = () =>
     .map(k => `<button class="fch${k === grafNow() ? ' on' : ''}" data-a="grafV" data-v="${k}">${GRAF.lv[k].n}</button>`)
     .join('')}</div><p class="note">${GRAF.lv[grafNow()].d}</p>`;
 if (typeof setupPage === 'function') {
-  const _sp = setupPage;
-  setupPage = function () {
-    const h = _sp.apply(this, arguments);
+  setupPage = huelle('setupPage', setupPage, function (weiter) {
+    const h = weiter.apply(this, arguments);
     return h.replace('<div class="suseats">', grafRow() + '<div class="suseats">');
-  };
+  });
 }
 regAct({
   /* Spieloptionen: Stufe wählen */

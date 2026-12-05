@@ -33,34 +33,31 @@ for (const k in SITE2) {
 /* einmalig je Feldzug: gewonnene Orte (auch von KI-Heeren) kommen nicht wieder; die Artefakt-Orte prüft 33-heroes
    schon selbst (heroFound) */
 {
-  const sk0 = heroSpecKinds;
-  heroSpecKinds = function () {
-    return sk0().filter(k => !(SITE2[k] && SITE2[k].win && heroFound().includes('site:' + k)));
-  };
+  heroSpecKinds = huelle('heroSpecKinds', heroSpecKinds, function (weiter) {
+    return weiter().filter(k => !(SITE2[k] && SITE2[k].win && heroFound().includes('site:' + k)));
+  });
 }
 /* Belohnung: eigene (win) oder wie gehabt (Artefakt) */
 {
-  const sw0 = heroSiteWin;
-  heroSiteWin = function (k, who) {
+  heroSiteWin = huelle('heroSiteWin', heroSiteWin, function (weiter, k, who) {
     const T = SITE2[k];
-    if (!T || !T.win) return sw0(k, who);
+    if (!T || !T.win) return weiter(k, who);
     if (!heroFound().includes('site:' + k)) heroFound().push('site:' + k);
     const r = T.win(who);
     if (r && r.gen) return Object.assign(r, { src: 'site', site: k });
     /* KI-Heer gewonnen: nur die Meldung „hat den Fund gewonnen“; leer (nichts mehr zu holen): kurzes Fenster */
     return who === 'me' ? { gen: 1, src: 'site', site: k, kick: 'Ein leerer Ort', h: T.n, t3: 'Jemand war schneller.', note: 'Hier ist nichts mehr zu holen.' } : { src: 'site', site: k };
-  };
+  });
 }
 /* Glückwunsch-Fenster für die eigenen Belohnungen */
 {
-  const hm0 = heroModal;
-  heroModal = function () {
+  heroModal = huelle('heroModal', heroModal, function (weiter) {
     const N = S.heroNew;
-    if (!N || !N.gen) return hm0();
+    if (!N || !N.gen) return weiter();
     const it = (N.items || []).map(x => itemSVG(x)).join(''),
       ic = N.ic && N.ic.length < 3 ? `<span class="s2ic">${N.ic}</span>` : N.ic || '';
     return `<div class="smin rwin hwin"><div class="rsp" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i></div><p class="rkick">✦ ${N.kick} ✦</p><h2>${N.h}</h2><div class="rtok">${ic}${it}</div><h3>${N.t3}</h3><p class="note">${N.note}</p><button class="btn pri rok" data-a="heroOk">Ins Lager!</button></div>`;
-  };
+  });
 }
 /* Bild in der Mitte des Feldes */
 const site2D = (g, u) => {
@@ -97,33 +94,31 @@ const site2D = (g, u) => {
   return D;
 };
 {
-  const th0 = heroSiteThing;
-  heroSiteThing = function (g, s, X, Y, u) {
+  heroSiteThing = huelle('heroSiteThing', heroSiteThing, function (weiter, g, s, X, Y, u) {
     const T = SITE2[s.k];
-    if (!T) return th0(g, s, X, Y, u);
+    if (!T) return weiter(g, s, X, Y, u);
     g.save();
     try {
       T.draw(g, X, Y, u, site2D(g, u));
     } finally {
       g.restore();
     }
-  };
+  });
 }
 /* Kartenwahl: Ereignis „ein besonderer Ort ist dabei“ (S.evRoute.site) erzwingt einen Ort; danach sind die Wünsche
    der Ereignisse für die Kartenwahl verbraucht */
 {
-  const nx0 = next;
-  next = function () {
+  next = huelle('next', next, function (weiter) {
     const W = S && S.evRoute,
       q = HEROQ.spec;
     if (W && W.site) HEROQ.spec = 1;
     try {
-      nx0();
+      weiter();
     } finally {
       HEROQ.spec = q;
     }
     if (S && S.phase === 'route') S.evRoute = null;
-  };
+  });
 }
 /* Orte auf gefrorenen Seen: dort ist immer Frost (die Mitte ist Eis und begehbar) */
 const SITE2FROST = ['eisheer', 'eisthron'];

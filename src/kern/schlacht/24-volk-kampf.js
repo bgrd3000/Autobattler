@@ -31,61 +31,53 @@ const vbVs = () => (CTX && CTX.vbV) || [];
 const vbMain = (f, s) => !!(CTX && CTX.vb && CTX.vb.some(b => b.f === f && b.s === s && b.main));
 
 {
-  const _setup = simSetup;
-  simSetup = function (us, opt) {
-    _setup(us, opt);
+  simSetup = huelle('simSetup', simSetup, function (weiter, us, opt) {
+    weiter(us, opt);
     vbInit(us);
     for (const b of CTX.vb) if (b.main && b.V.battle && b.V.battle.setup) b.V.battle.setup(us, b.s);
-  };
-  const _tf = turnFx;
-  turnFx = function (u, us, ev) {
-    _tf(u, us, ev);
+  });
+  turnFx = huelle('turnFx', turnFx, function (weiter, u, us, ev) {
+    weiter(u, us, ev);
     for (const V of vbVs()) if (V.battle && V.battle.fx && u.hp > 0) V.battle.fx(u, us, ev);
-  };
-  const _hurt = hurt;
-  hurt = function (t, v, us, src) {
+  });
+  hurt = huelle('hurt', hurt, function (weiter, t, v, us, src) {
     const alive = t.hp > 0,
-      r = _hurt(t, v, us, src);
+      r = weiter(t, v, us, src);
     if (alive && t.hp <= 0 && CTX) for (const V of vbVs()) if (V.battle && V.battle.death) V.battle.death(t, us, src);
     return r;
-  };
-  const _mt = morTest;
-  morTest = function (o, us, why, xm) {
+  });
+  morTest = huelle('morTest', morTest, function (weiter, o, us, why, xm) {
     let d = 0;
     if (CTX && o.ld) for (const V of vbVs()) if (V.battle && V.battle.mor) d += V.battle.mor(o, us, why) || 0;
-    if (!d) return _mt(o, us, why, xm);
+    if (!d) return weiter(o, us, why, xm);
     o.ld += d;
     try {
-      return _mt(o, us, why, xm);
+      return weiter(o, us, why, xm);
     } finally {
       o.ld -= d;
     }
-  };
+  });
   /* Zeichen der Volks-KI gilt nur für den laufenden Takt (goal setzt es neu) */
-  const _act = act;
-  act = function (u, us, ev) {
+  act = huelle('act', act, function (weiter, u, us, ev) {
     if (u.vk) u.vk = '';
-    return _act(u, us, ev);
-  };
-  const _ag = actGoal;
-  actGoal = function (A) {
-    const g = _ag(A),
+    return weiter(u, us, ev);
+  });
+  actGoal = huelle('actGoal', actGoal, function (weiter, A) {
+    const g = weiter(A),
       V = volkOfU(A.u);
     return g && V && V.battle && V.battle.goal ? V.battle.goal(A, g) : g;
-  };
-  const _he = hitEffects;
-  hitEffects = function (u, t, us, B, T, ranged, ev, v, chg) {
-    const r = _he(u, t, us, B, T, ranged, ev, v, chg),
+  });
+  hitEffects = huelle('hitEffects', hitEffects, function (weiter, u, t, us, B, T, ranged, ev, v, chg) {
+    const r = weiter(u, t, us, B, T, ranged, ev, v, chg),
       V = volkOfU(u);
     if (V && V.battle && V.battle.hit) V.battle.hit(u, t, us, ranged, ev, v);
     return r;
-  };
-  const _sp = spFT;
-  spFT = function (u) {
-    const f = _sp(u),
+  });
+  spFT = huelle('spFT', spFT, function (weiter, u) {
+    const f = weiter(u),
       V = CTX && volkOfU(u);
     return V && V.battle && V.battle.speed ? V.battle.speed(u, f) : f;
-  };
+  });
 }
 
 /* ── Hilfen für die Volksregeln ── */

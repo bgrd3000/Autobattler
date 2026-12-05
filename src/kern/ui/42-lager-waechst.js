@@ -158,9 +158,8 @@ if (typeof TABSC !== 'undefined') TABSC.gear = TS_CAMP2;
 
 /* ── Lager auf dem Schlachtfeld: eigene Seite bekommt Palisade und Banner je Stufe ── */
 {
-  const camp0 = campObjSVG;
-  campObjSVG = function (fac, side) {
-    const s0 = camp0(fac, side);
+  campObjSVG = huelle('campObjSVG', campObjSVG, function (weiter, fac, side) {
+    const s0 = weiter(fac, side);
     if (side || !S || S.mp) return s0;
     const st = lgStage(S);
     if (!st) return s0;
@@ -177,7 +176,7 @@ if (typeof TABSC !== 'undefined') TABSC.gear = TS_CAMP2;
       add += `<path d="M${x.toFixed(1)} ${(y + 3).toFixed(1)}V${(y - 4).toFixed(1)}" stroke="#2a2018" stroke-width=".6"/><path d="M${x.toFixed(1)} ${(y - 4).toFixed(1)}h3l-.8 1.2.8 1.2h-3z" fill="${fl[0]}" stroke="#000" stroke-width=".25"/>`;
     }
     return s0.replace(/<\/svg>$/, `<g class="lgw">${add}</g></svg>`);
-  };
+  });
 }
 /* Meldung, wenn die Stufe steigt */
 hookOn('round', () => {

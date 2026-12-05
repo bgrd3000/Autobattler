@@ -73,14 +73,13 @@ function mkAfter(chs, win, ai) {
 /* ── Anschlüsse ── */
 /* Wirkung der Merkmale auf das Regiment und den Umkreis */
 {
-  const chFx0 = chFx;
-  chFx = function (ch) {
-    const F = chFx0(ch);
+  chFx = huelle('chFx', chFx, function (weiter, ch) {
+    const F = weiter(ch);
     for (const k of ch.mk || [])
       for (const [x, v] of Object.entries((MERK[k] && MERK[k].fx) || {}))
         F[x] = typeof v === 'number' ? (F[x] || 0) + v : v && typeof v === 'object' ? { ...(F[x] || {}), ...v } : v;
     return F;
-  };
+  });
 }
 /* alle Charaktere eines Heeres (Spieler: Stab und Regimenter) */
 const mkChs = h => (h === S ? allCh() : [...(h.chr || []), ...(h.units || []).filter(u => u.ch).map(u => u.ch)]);

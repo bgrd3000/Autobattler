@@ -100,33 +100,30 @@ function heroPack(P) {
 }
 const heroShort = it => `<span class="hpk">✦ Held · ${HERO[it.h].ti}<br>${chTxt({ c: it.h, lv: 3, q: HEROQ.q })}</span>`;
 {
-  const take0 = take;
-  take = function (it) {
+  take = huelle('take', take, function (weiter, it) {
     if (it && it.type === 'hero') {
       const r = heroGrant(it.h, 'me');
       if (r) S.heroNew = { c: it.h, src: 'pack', rep: r.rep };
       return;
     }
-    return take0(it);
-  };
-  const aiTake0 = aiTake;
-  aiTake = function (ai, it) {
+    return weiter(it);
+  });
+  aiTake = huelle('aiTake', aiTake, function (weiter, ai, it) {
     if (it && it.type === 'hero') {
       ai.rp.push(it);
       heroGrant(it.h, ai);
       return;
     }
-    return aiTake0(ai, it);
-  };
+    return weiter(ai, it);
+  });
 }
 
 /* ── 2. Anwerben: statt des Charakters meldet sich mit Glück sein Held (Chance je Gütepunkt) ── */
 const heroRecP = q => Math.min(HEROQ.recMax, HEROQ.rec * Math.max(0, q || 0));
 {
-  const recruit0 = recruit;
-  recruit = function (v) {
+  recruit = huelle('recruit', recruit, function (weiter, v) {
     const ids = new Set(allCh().map(ch => ch.id));
-    recruit0(v);
+    weiter(v);
     const ch = S.chr.find(o => !ids.has(o.id));
     if (!ch) return;
     const L = Object.keys(HERO).filter(c => HERO[c].base === ch.c && !heroFound().includes(c));
@@ -137,7 +134,7 @@ const heroRecP = q => Math.min(HEROQ.recMax, HEROQ.rec * Math.max(0, q || 0));
     Object.assign(ch, heroMake(c, ch.id), { q: Math.max(ch.q || 0, HEROQ.q) });
     S.heroNew = { c, src: 'rec', base };
     S.msg = `Statt des ${CHR[base].n} meldet sich ${heroName(c)}!`;
-  };
+  });
 }
 
 /* ── 3./4. Nach der Schlacht: besonderer Ort und Glück nach einem Sieg ── */
@@ -149,9 +146,8 @@ function heroSpecKinds() {
   );
 }
 {
-  const next0 = next;
-  next = function () {
-    next0();
+  next = huelle('next', next, function (weiter) {
+    weiter();
     S.rspec = null;
     if (S.heroLost) {
       S.msg = (S.msg || '') + ' ' + heroLostTxt();
@@ -169,7 +165,7 @@ function heroSpecKinds() {
       si = siteOf(k);
     if (si >= 0 && (!S.map || si !== S.map.i) && !S.ropts.includes(si)) S.ropts[j] = si;
     S.rspec = { i: S.ropts[j], k };
-  };
+  });
 }
 /* Schild in der Kartenwahl (routeModal) */
 const heroRouteTag = i =>

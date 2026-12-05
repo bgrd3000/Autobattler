@@ -523,22 +523,20 @@ function lfxWakes(lo, st, T, dt) {
 
 /* an die lebendige Karte anhängen (ohne deren Code zu ändern) */
 if (typeof lifeSetup === 'function' && typeof lifeFrame === 'function') {
-  const setup0 = lifeSetup,
-    frame0 = lifeFrame;
-  lifeSetup = function (R) {
-    setup0(R);
+  lifeSetup = huelle('lifeSetup', lifeSetup, function (weiter, R) {
+    weiter(R);
     try {
       lfxSetup(R);
     } catch (e) {
       LFX.st = null;
       console.warn('Umgebungs-Animationen aus', e);
     }
-  };
-  lifeFrame = function (dt, still) {
+  });
+  lifeFrame = huelle('lifeFrame', lifeFrame, function (weiter, dt, still) {
     /* erst alles zeichnen, dann einmal hochladen (vorher gingen beide Leinwände je Bild zweimal an die Grafikkarte) */
     LIFE.hold = true;
     try {
-      frame0(dt, still);
+      weiter(dt, still);
       if (!still && LFX.st) lfxFrame(dt);
     } catch (e) {
       LFX.st = null;
@@ -547,5 +545,5 @@ if (typeof lifeSetup === 'function' && typeof lifeFrame === 'function') {
       LIFE.hold = false;
       lifeFlush();
     }
-  };
+  });
 }

@@ -39,17 +39,16 @@ for (const f in NEUF) (VOLK[f].nem || []).forEach((n, i) => (NLEAD[`nl:${f}:${i}
 for (const k in NLEAD) if (NBILD.own[NLEAD[k].n]) CPX_OWN[k] = NBILD.own[NLEAD[k].n];
 {
   /* cpxPaint liest CHR[c]: für Anführer kurz einen Eintrag anlegen (Feldherr des Heeres) */
-  const cpxPaint0 = cpxPaint;
-  cpxPaint = function (c) {
+  cpxPaint = huelle('cpxPaint', cpxPaint, function (weiter, c) {
     const L = NLEAD[c];
-    if (!L || CHR[c]) return cpxPaint0(c);
+    if (!L || CHR[c]) return weiter(c);
     CHR[c] = { n: L.n, fac: L.f, gen: 1, ic: 'ic-GE' };
     try {
-      return cpxPaint0(c);
+      return weiter(c);
     } finally {
       delete CHR[c];
     }
-  };
+  });
 }
 /* Anführer des Heeres f in dieser Runde: fest je Runde, damit Ereignis und Schlacht denselben zeigen */
 const neuLeadK = f => {
@@ -77,15 +76,14 @@ const neuHead = (f, k, txt) =>
 
 /* Anführer beim Aufstellen eines neutralen Heeres festlegen: führt das stärkste Regiment */
 {
-  const neuArmy0 = neuArmy;
-  neuArmy = function (f, ref) {
-    const A = neuArmy0(f, ref),
+  neuArmy = huelle('neuArmy', neuArmy, function (weiter, f, ref) {
+    const A = weiter(f, ref),
       best = A.units.slice().sort((a, b) => b.s - a.s || (U[b.t].val || 0) - (U[a.t].val || 0))[0];
     if (best) best.lead = 1;
     A.lk = neuLeadK(f);
     A.lead = neuLeadN(A.lk);
     return A;
-  };
+  });
 }
 /* Meldung zur Runde mit Anführer (33-neutral.js schreibt sie im Haken 'round'; danach ergänzen) */
 hookOn('round', () => {

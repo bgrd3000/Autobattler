@@ -54,16 +54,15 @@ Object.assign(STRAT, STRATV);
 
 /* Passung: Volksstrategien nur für das eigene Volk; dazu die feineren Rollen */
 {
-  const fit0 = stratFit;
-  stratFit = function (k, units) {
+  stratFit = huelle('stratFit', stratFit, function (weiter, k, units) {
     const F = STRAT[k];
-    if (!F || !F.fac) return fit0(k, units);
+    if (!F || !F.fac) return weiter(k, units);
     if (!SVX.on) return { ok: false, sc: 0, why: 'abgeschaltet' };
     const own = units.filter(u => !U[u.t].king);
     if (!own.length) return { ok: false, sc: 0, why: 'stell zuerst Regimenter auf' };
     if (svFac(own) !== F.fac) return { ok: false, sc: 0, why: `nur für ${FAC[F.fac] ? FAC[F.fac].n : F.fac}` };
     return F.fit(svRoles(own));
-  };
+  });
 }
 /* Aufgabe nach der Volksstrategie (22-command.js: plan und planKind fragen zuerst hier) */
 function svTask(st, u, wing, strong) {
@@ -98,33 +97,30 @@ function svWelle(u, foesA) {
   return tg || null;
 }
 {
-  const tg0 = taskGoal;
-  taskGoal = function (u, foesA) {
+  taskGoal = huelle('taskGoal', taskGoal, function (weiter, u, foesA) {
     const T = u.task;
     if (T && T.k === 'welle' && CTX.t >= T.at) {
       const g = svWelle(u, foesA);
       if (g) return g;
     }
-    return tg0(u, foesA);
-  };
+    return weiter(u, foesA);
+  });
   /* Zuschläge der Volksstrategie vor der Schlacht */
-  const setup0 = simSetup;
-  simSetup = function (us, opt) {
-    setup0(us, opt);
+  simSetup = huelle('simSetup', simSetup, function (weiter, us, opt) {
+    weiter(us, opt);
     if (!SVX.on || !CTX.form) return;
     for (const s of [0, 1]) {
       const F = STRAT[CTX.form[s]];
       if (F && F.fac && F.setup) F.setup(us, s);
     }
-  };
+  });
   /* Tempo in den ersten Sekunden */
-  const spF0 = spF;
-  spF = function (u) {
-    const f = spF0(u);
+  spF = huelle('spF', spF, function (weiter, u) {
+    const f = weiter(u);
     if (!SVX.on || !CTX || !CTX.form || u.side == null) return f;
     const F = STRAT[CTX.form[u.side]];
     return F && F.fac && F.spd ? f * F.spd(u) : f;
-  };
+  });
 }
 
 /* Schaubilder der Volksstrategien für das Strategie-Fenster (42-strat-bild.js übernimmt sie in SBILD; SB erst dort

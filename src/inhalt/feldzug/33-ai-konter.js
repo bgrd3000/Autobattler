@@ -33,13 +33,12 @@ function konStyle() {
 }
 /* 1. Bauen: roleNeed umhüllen – fehlt eine Gruppe, die deinen Stil kontert, ist der Bedarf größer */
 {
-  const rn0 = roleNeed;
-  roleNeed = function (fac, us, c) {
-    const need = rn0(fac, us, c),
+  roleNeed = huelle('roleNeed', roleNeed, function (weiter, fac, us, c) {
+    const need = weiter(fac, us, c),
       M = S && S.kon && KONM[S.kon];
     if (M) for (const g in M) if (g in need) need[g] += M[g] * KONQ.shift;
     return need;
-  };
+  });
 }
 /* 2. Runde: Stil bestimmen; der nächste Gegner bereitet sich vor */
 hookOn('round', () => {

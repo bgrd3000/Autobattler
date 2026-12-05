@@ -51,11 +51,10 @@ function erbSave() {
   });
 }
 {
-  const next0 = next;
-  next = function () {
-    next0.apply(this, arguments);
+  next = huelle('next', next, function (weiter) {
+    weiter.apply(this, arguments);
     if (S && S.phase === 'over') erbSave();
-  };
+  });
 }
 hookOn('newRun', () => {
   S.erbSaved = 0;

@@ -96,20 +96,18 @@ regAct({
 });
 /* Einhängen ins Aufstellen */
 {
-  const _g = dpGround;
-  dpGround = function (x, y) {
+  dpGround = huelle('dpGround', dpGround, function (weiter, x, y) {
     if (S.hainMode && hainOn()) return hainTap(x, y);
-    return _g(x, y);
-  };
-  const _b = dpBar;
-  dpBar = function () {
-    const h = _b();
+    return weiter(x, y);
+  });
+  dpBar = huelle('dpBar', dpBar, function (weiter) {
+    const h = weiter();
     if (!hainOn()) {
       S.hainMode = false;
       return h;
     }
     return hainBar() + h;
-  };
+  });
 }
 /* Moder nach der Schlacht: jeder Totholz-Fleck, der noch steht (Mitte ist noch Totholz) */
 function hainModer(map) {

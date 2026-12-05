@@ -284,9 +284,8 @@ regAct({
 
 /* ── Wirkung in der Schlacht: bu (21-combat) umhüllt ── */
 {
-  const bu0 = bu;
-  bu = function (u, side, bn) {
-    const b = bu0(u, side, bn),
+  bu = huelle('bu', bu, function (weiter, u, side, bn) {
+    const b = weiter(u, side, bn),
       /* Mehrspieler: u.xb trägt schon alle Wirkungen (35-mpcore.js) */
       e = u && !u.xb && u.ev;
     if (!e) return b;
@@ -296,7 +295,7 @@ regAct({
     if (e.ld && b.ld) b.ld = Math.max(1, b.ld + e.ld);
     if (e.hpP) b.hp = b.max = Math.max(1, Math.round(b.hp * (1 + e.hpP / 100)));
     return b;
-  };
+  });
 }
 /* Weitere Wirkungen in der Schlacht (Ruhm, Narben, Erzfeind, Artefakt-Sätze …): je Modul eine Funktion (u, b) in EVB.
    Sie ändert das Kampfbild b des Regiments u; evBuf hilft mit denselben Werten wie u.ev. */
@@ -310,12 +309,11 @@ const EVB = [],
     return b;
   };
 {
-  const bu1 = bu;
-  bu = function (u, side, bn) {
-    const b = bu1(u, side, bn);
+  bu = huelle('bu', bu, function (weiter, u, side, bn) {
+    const b = weiter(u, side, bn);
     if (u) for (const f of EVB) if (!u.xb || f.xb) f(u, b, side);
     return b;
-  };
+  });
 }
 /* Schilder am Regiment in der Heeresliste (42-panels urow): je Modul eine Funktion u → HTML in UNITTAGS */
 const UNITTAGS = [u => (evTag(u) ? ` <span class="tag evtag">nächste Schlacht: ${evTag(u)}</span>` : '')],

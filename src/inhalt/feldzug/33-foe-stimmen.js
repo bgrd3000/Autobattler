@@ -67,9 +67,8 @@ const FOESIT = [
   }
   /* Namen der Anführer neutraler Heere (19-neutral.js: V.nem) */
   if (typeof NEUF !== 'undefined') for (const f in NEUF) if (!NEMN[f] && VOLK[f] && VOLK[f].nem) NEMN[f] = VOLK[f].nem;
-  const sp0 = foeSpeech;
-  foeSpeech = function (ai) {
-    const R = sp0(ai),
+  foeSpeech = huelle('foeSpeech', foeSpeech, function (weiter, ai) {
+    const R = weiter(ai),
       V = foeVoice(ai.fac);
     if (!R || !R.P) return R;
     /* ein Satz zur Lage vor der Zahl der Regimenter, dazu oft ein Schlusswort */
@@ -87,7 +86,7 @@ const FOESIT = [
     /* Monster zählen nicht */
     if (ai.fac === 'nm') R.P = R.P.map(t => (/^\d+ Regiment/.test(t) ? `*${t.split(' ')[0]} Schatten bewegen sich zwischen den Bäumen.*` : t));
     return R;
-  };
+  });
 }
 /* neutrales Heer als Gegner dieser Runde (33-neutral.js tauscht nach der Rede): Rede neu */
 hookOn('round', () => {

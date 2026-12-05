@@ -211,21 +211,19 @@ function bossLoss(r) {
 /* ── Anschlüsse ── */
 {
   /* Kartenwahl: nach der Siegesserie hält ein Boss eines der Felder */
-  const next0 = next;
-  next = function () {
-    next0();
+  next = huelle('next', next, function (weiter) {
+    weiter();
     S.rboss = null;
     if (!bossOn() || S.phase !== 'route' || !S.ropts || (S.bossW || 0) < BOSSQ.streak || S.round + 1 < BOSSQ.from) return;
     const free = S.ropts.filter(i => !(S.rspec && S.rspec.i === i) && S.hort !== i && !MAPS[i].site && !(S.rneu && S.rneu.i === i));
     const P = free.length && bossPlan();
     if (!P) return;
     S.rboss = { ...P, i: free[rnd(free.length)] };
-  };
-  const route0 = route;
-  route = function (i) {
+  });
+  route = huelle('route', route, function (weiter, i) {
     S.bossNext = bossOn() && S.rboss && S.rboss.i === i ? S.rboss : null;
-    return route0(i);
-  };
+    return weiter(i);
+  });
 }
 ROUTETAGS.push(i => {
   const P = S.rboss;

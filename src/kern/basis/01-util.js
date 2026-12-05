@@ -66,3 +66,33 @@ const setHTML = (el, h) => {
     el.innerHTML = h;
   }
 };
+/* Hüllen (Umbau Stufe 6, claude/umbau-stufe-6.md): Ein Modul, das eine Funktion des Spiels erweitert, meldet eine Schicht an,
+   statt die Funktion von Hand zu ersetzen:
+     next = huelle('next', next, function (weiter, …Argumente) { … weiter(…) … }[, rang]);
+   weiter ruft, was darunter liegt (die nächste Schicht, zuletzt die ursprüngliche Funktion) – eine Schicht kann davor oder
+   danach arbeiten, das Ergebnis ändern oder weiter gar nicht rufen. Reihenfolge: kleiner Rang liegt innen, bei gleichem
+   Rang die Folge der Anmeldung (wer später lädt, liegt außen – wie bisher). HUELLEN zeigt, wer was umhüllt
+   (name → { kern, L: [{ fn, rang, nr }] }); die Funktion selbst bleibt immer dieselbe, auch für früh gemerkte Verweise. */
+const HUELLEN = {};
+function huelle(name, cur, fn, rang) {
+  let H = HUELLEN[name];
+  if (!H || H.lauf !== cur) {
+    /* erste Schicht – oder die Funktion wurde inzwischen neu gesetzt: was jetzt gilt, ist der Kern */
+    H = HUELLEN[name] = { kern: cur, L: [], kette: cur };
+    const h = H;
+    H.lauf = function (...a) {
+      return h.kette.apply(this, a);
+    };
+  }
+  H.L.push({ fn, rang: rang || 0, nr: H.L.length });
+  H.kette = [...H.L]
+    .sort((x, y) => x.rang - y.rang || x.nr - y.nr)
+    .reduce(
+      (innen, l) =>
+        function (...a) {
+          return l.fn.call(this, innen, ...a);
+        },
+      H.kern
+    );
+  return H.lauf;
+}

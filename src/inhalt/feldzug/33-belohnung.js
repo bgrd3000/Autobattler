@@ -88,9 +88,8 @@ function bxGive(b) {
 /* ── Anschlüsse ── */
 /* Kartenwahl: Beute je Feld würfeln (nach Schatzkarte und besonderen Feldern, die vorher eingesetzt werden) */
 {
-  const next0 = next;
-  next = function () {
-    next0();
+  next = huelle('next', next, function (weiter) {
+    weiter();
     S.rwd = {};
     if (!bxOn() || S.phase !== 'route' || !S.ropts) return;
     const had = [];
@@ -101,12 +100,11 @@ function bxGive(b) {
       S.rwd[i] = b;
       had.push(b.k);
     }
-  };
-  const route0 = route;
-  route = function (i) {
+  });
+  route = huelle('route', route, function (weiter, i) {
     S.rwdCur = bxOn() && S.rwd ? S.rwd[i] || null : null;
-    return route0(i);
-  };
+    return weiter(i);
+  });
 }
 ROUTETAGS.push(i => {
   const b = bxOn() && S.rwd && S.rwd[i];

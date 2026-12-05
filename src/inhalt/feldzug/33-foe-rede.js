@@ -145,15 +145,14 @@ regAct({
 });
 /* Spott vor der Schlacht: Sprechblase über dem Feld */
 {
-  const fight0 = fight;
-  fight = function () {
+  fight = huelle('fight', fight, function (weiter) {
     const ph = S.phase;
-    fight0();
+    weiter();
     if (!S.mp && ph !== 'battle' && S.phase === 'battle' && S.opp && S.opp.fac) {
       const V = foeVoice(S.opp.fac);
       S.foeTaunt = { gn: foeGen(S.opp), t: foePick(V.taunt), c: (foeGenCh(S.opp) || {}).c || '', id: (S.foeTaunt ? S.foeTaunt.id : 0) + 1 };
     }
-  };
+  });
 }
 
 /* ── Fenster ── */

@@ -60,17 +60,16 @@ function mapRoute(cur, r, nb) {
 /* Wetter nach Landschaft: Gewichte je Wetter (WX in 20-world). Kein Frost in Wüste und Aschenland, kein Regen in der
    Wüste; im Winter oft Frost, im Moor oft Nebel, in Steppe und Wüste oft Sturm. */
 {
-  const rw0 = rollWx;
-  rollWx = function () {
+  rollWx = huelle('rollWx', rollWx, function (weiter) {
     const m = typeof S !== 'undefined' && S && S.map,
       W = m && MAPS[m.i] ? BIOWX[bioOf(m.i)] || BIOWX[''] : null;
-    if (!W) return rw0();
+    if (!W) return weiter();
     const k = Object.keys(W).filter(x => WX[x] && W[x] > 0),
       t = k.reduce((a, x) => a + W[x], 0);
     let r = Math.random() * t;
     for (const x of k) if ((r -= W[x]) < 0) return x;
     return 'klar';
-  };
+  });
 }
 /* Schlachten in derselben Landschaft zählen (für das Verweilen) */
 hookOn('round', () => {

@@ -58,9 +58,8 @@ function mpLate() {
   mpGenSave();
 }
 {
-  const ms0 = mpSync;
-  mpSync = function (v) {
-    const r = ms0.apply(this, arguments);
+  mpSync = huelle('mpSync', mpSync, function (weiter, v) {
+    const r = weiter.apply(this, arguments);
     if (S && S.mp && v)
       try {
         mpFoeSync(v);
@@ -70,7 +69,7 @@ function mpLate() {
         S.mpErr = String(e && e.message);
       }
     return r;
-  };
+  });
 }
 
 /* ── 3. Mitschicken ── */

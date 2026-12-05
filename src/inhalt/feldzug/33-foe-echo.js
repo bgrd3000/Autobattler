@@ -51,9 +51,8 @@ const ECHO = [
 ];
 /* Rede umhüllen: Sätze vor der Schlusszeile („n Regimenter warten …“) einfügen */
 {
-  const fs0 = foeSpeech;
-  foeSpeech = function (ai) {
-    const R = fs0(ai);
+  foeSpeech = huelle('foeSpeech', foeSpeech, function (weiter, ai) {
+    const R = weiter(ai);
     if (!S || mpOff('echo')) return R;
     const add = [];
     for (const f of ECHO) {
@@ -68,7 +67,7 @@ const ECHO = [
     }
     if (add.length) R.P.splice(Math.max(1, R.P.length - 1), 0, ...add);
     return R;
-  };
+  });
 }
 /* Runde: General des nächsten Gegners merken (33-foe-rede.js setzt ihn nach der Schlacht manchmal zurück) */
 function echRound() {

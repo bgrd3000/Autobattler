@@ -88,36 +88,33 @@ const sv2F = (side, k) => {
 };
 {
   /* Mutprobe: xm wird abgezogen – ein Zuschlag geht also als negativer Wert hinein */
-  const mt0 = morTest;
-  morTest = function (o, us, why, xm) {
+  morTest = huelle('morTest', morTest, function (weiter, o, us, why, xm) {
     const F = o && sv2F(o.side, 'mor'),
       b = F ? F.mor(o, why) : 0;
-    return mt0(o, us, why, b ? (xm || 0) - b : xm);
-  };
+    return weiter(o, us, why, b ? (xm || 0) - b : xm);
+  });
   /* Vernichtung durch ein Regiment der Seite */
-  const hurt0 = hurt;
-  hurt = function (t, v, us, src) {
+  hurt = huelle('hurt', hurt, function (weiter, t, v, us, src) {
     const alive = t.hp > 0,
-      r = hurt0(t, v, us, src);
+      r = weiter(t, v, us, src);
     if (alive && t.hp <= 0 && src && src.side !== t.side && !UB(t).king) {
       const F = sv2F(src.side, 'kill');
       if (F) F.kill(src, t);
     }
     return r;
-  };
+  });
   /* als Karree stehen: nur für diesen Treffer */
-  const hm0 = hitMods;
-  hitMods = function (u, t, us, B, T, ranged, ev, a) {
+  hitMods = huelle('hitMods', hitMods, function (weiter, u, t, us, B, T, ranged, ev, a) {
     const F = !ranged && t.fm !== 'square' && sv2F(t.side, 'sq');
-    if (!F || !F.sq(t, us)) return hm0(u, t, us, B, T, ranged, ev, a);
+    if (!F || !F.sq(t, us)) return weiter(u, t, us, B, T, ranged, ev, a);
     const fm = t.fm;
     t.fm = 'square';
     try {
-      return hm0(u, t, us, B, T, ranged, ev, a);
+      return weiter(u, t, us, B, T, ranged, ev, a);
     } finally {
       t.fm = fm;
     }
-  };
+  });
 }
 
 /* Schaubilder (in SBILDV, 42-strat-bild.js übernimmt sie; SB erst beim Zeichnen) */

@@ -139,30 +139,27 @@ const bkLead = ch => {
 
 /* ── Anschlüsse (ohne Wirkung auf den Ablauf) ── */
 if (typeof dpPut === 'function') {
-  const put0 = dpPut;
-  dpPut = function (u, x, y) {
+  dpPut = huelle('dpPut', dpPut, function (weiter, u, x, y) {
     const was = !!(u && u.pos),
-      ok = put0(u, x, y);
+      ok = weiter(u, x, y);
     if (ok && !was && Math.random() < BARKQ.place) bark(uname(u.t, u.el), bkPlace(u), '', u);
     return ok;
-  };
+  });
 }
 {
-  const eq0 = equipSlot;
-  equipSlot = function (o, i) {
+  equipSlot = huelle('equipSlot', equipSlot, function (weiter, o, i) {
     const it = S && S.stash && S.stash[i],
-      ok = eq0(o, i);
+      ok = weiter(o, i);
     if (ok && it && RELI[it.r]) bark(isChr(o) ? CHR[o.c].n : U[o.t].n, bkItem(slotOf(it.r), it.q, it.r), RELI[it.r].n, o);
     return ok;
-  };
-  const at0 = attach;
-  attach = function (ch, u) {
-    const r = at0(ch, u);
+  });
+  attach = huelle('attach', attach, function (weiter, ch, u) {
+    const r = weiter(ch, u);
     if (ch && u && u.ch === ch) {
       const n = CHR[ch.c].n,
         rep = bkPick(BARK.reply);
       bark(n, bkPick(BARK.lead[bkLead(ch)]), `${U[u.t].n}: „${rep(n)}“`, u);
     }
     return r;
-  };
+  });
 }

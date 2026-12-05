@@ -113,9 +113,8 @@ function rekBattle(cas, arm, out) {
 /* ── Anschlüsse ── */
 /* Kampf: unterbesetzte Regimenter mit weniger Mann (LP anteilig), leere bleiben im Lager */
 {
-  const bu0 = bu;
-  bu = function (u, side, bn) {
-    const b = bu0(u, side, bn);
+  bu = huelle('bu', bu, function (weiter, u, side, bn) {
+    const b = weiter(u, side, bn);
     if (!rekOn() || !rekPay(u) || !(u.lost > 0)) return b;
     const full = troopsOf(u),
       m = Math.max(1, full - u.lost);
@@ -123,15 +122,14 @@ function rekBattle(cas, arm, out) {
     b.hp = b.max = Math.max(1, Math.round((b.hp * m) / full));
     b.n = b.n0 = m;
     return b;
-  };
-  const sim0 = simulate;
-  simulate = function (pl, en, ...a) {
+  });
+  simulate = huelle('simulate', simulate, function (weiter, pl, en, ...a) {
     if (rekOn()) {
       pl = pl.filter(u => !rekEmpty(u));
       en = en.filter(u => !rekEmpty(u));
     }
-    return sim0(pl, en, ...a);
-  };
+    return weiter(pl, en, ...a);
+  });
 }
 hookOn('round', () => {
   if (!rekOn()) return;
@@ -163,9 +161,8 @@ hookOn('battle', r => {
 hookOn('duel', (a, b, z) => rekBattle(z.cas, [a, b], z.out));
 /* KI: nach dem Bauen bezahlen; leere Regimenter nicht aufstellen, solange noch volle im Lager stehen */
 {
-  const aiB0 = aiBuild;
-  aiBuild = function (ai, r) {
-    aiB0(ai, r);
+  aiBuild = huelle('aiBuild', aiBuild, function (weiter, ai, r) {
+    weiter(ai, r);
     if (!rekOn() || !ai.army) return;
     rekSync(ai);
     const k = ai.army.filter(isK),
@@ -185,7 +182,7 @@ hookOn('duel', (a, b, z) => rekBattle(z.cas, [a, b], z.out));
       }),
       ...k
     ];
-  };
+  });
 }
 /* Anzeige */
 const rekHead = () => {

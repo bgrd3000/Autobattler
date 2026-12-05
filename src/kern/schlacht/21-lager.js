@@ -41,8 +41,7 @@ function lagerJagd(u, goal) {
   return g;
 }
 {
-  const ag0 = actGoal;
-  actGoal = function (A) {
-    return lagerJagd(A.u, ag0(A));
-  };
+  actGoal = huelle('actGoal', actGoal, function (weiter, A) {
+    return lagerJagd(A.u, weiter(A));
+  });
 }

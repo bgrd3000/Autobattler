@@ -44,12 +44,11 @@ hookOn('render', () => {
   }
 });
 if (typeof dzApply === 'function') {
-  const _dz = dzApply;
-  dzApply = function () {
-    const r = _dz.apply(this, arguments);
+  dzApply = huelle('dzApply', dzApply, function (weiter) {
+    const r = weiter.apply(this, arguments);
     if (dkOn()) dkRes(false);
     return r;
-  };
+  });
 }
 /* Figuren des gezogenen Regiments mitnehmen. u = null: neues Ziehen beginnt. (dx, dy) = Mitte in Anzeige-Koordinaten. */
 function dkDrag(u, dx, dy) {

@@ -113,12 +113,11 @@ hookOn('battle', r => {
   S.rufe = rfPlan(r);
 });
 {
-  const fight0 = fight;
-  fight = function () {
+  fight = huelle('fight', fight, function (weiter) {
     const F = typeof fehNow === 'function' ? fehNow() : null;
     if (S && !mpOff('rufe')) S.rfFeh = F ? { ...F, fall: F.fall.slice() } : null;
-    return fight0.apply(this, arguments);
-  };
+    return weiter.apply(this, arguments);
+  });
 }
 hookOn('newRun', () => {
   S.rufe = [];

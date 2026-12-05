@@ -81,9 +81,8 @@ function neuLoot() {
 /* ── Anschlüsse ── */
 /* Kartenwahl: manchmal hält ein neutrales Heer eines der Felder (doppelte Beute) */
 {
-  const next0 = next;
-  next = function () {
-    next0();
+  next = huelle('next', next, function (weiter) {
+    weiter();
     S.rneu = null;
     if (!neuOn() || S.phase !== 'route' || !S.ropts || S.round + 1 < NEUQ.from || Math.random() >= NEUQ.p) return;
     const free = S.ropts.filter(i => !(S.rspec && S.rspec.i === i) && S.hort !== i && !MAPS[i].site);
@@ -94,18 +93,16 @@ function neuLoot() {
       const b = S.rwd[i] || bxRoll(i);
       S.rwd[i] = { ...b, plus: bxRoll(i) };
     }
-  };
-  const route0 = route;
-  route = function (i) {
+  });
+  route = huelle('route', route, function (weiter, i) {
     S.neuNext = neuOn() && S.rneu && S.rneu.i === i ? S.rneu.f : null;
-    return route0(i);
-  };
+    return weiter(i);
+  });
   /* Rangliste: neutrale Heere zählen nicht */
-  const rec0 = rec;
-  rec = function (n, out) {
+  rec = huelle('rec', rec, function (weiter, n, out) {
     if (S && S.opp && S.opp.neu && n === S.opp.n) return;
-    return rec0(n, out);
-  };
+    return weiter(n, out);
+  });
 }
 ROUTETAGS.push(i => {
   if (!S.rneu || S.rneu.i !== i) return '';

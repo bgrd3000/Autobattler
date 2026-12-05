@@ -40,9 +40,8 @@ function tmapGain(n = 1) {
     : `Ein Teil der Schatzkarte (${S.tmap} von ${TMQ.need}).`;
 }
 {
-  const next0 = next;
-  next = function () {
-    next0();
+  next = huelle('next', next, function (weiter) {
+    weiter();
     S.hort = null;
     if (S.mp || S.phase !== 'route' || !S.ropts || !S.ropts.length || (S.tmap || 0) < TMQ.need) return;
     const h = hortIdx();
@@ -67,7 +66,7 @@ function tmapGain(n = 1) {
       S.ropts[free[free.length - 1]] = h;
     }
     S.hort = h;
-  };
+  });
 }
 ROUTETAGS.push(i =>
   S.hort === i

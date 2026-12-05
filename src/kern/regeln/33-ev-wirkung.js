@@ -173,15 +173,14 @@ EVB.push((u, b) => {
 });
 /* fehlende Regimenter des Gegners: nicht auf dem Feld (eins bleibt immer) */
 {
-  const ai0 = aiSide;
-  aiSide = function (ai) {
-    const B = ai0(ai);
+  aiSide = huelle('aiSide', aiSide, function (weiter, ai) {
+    const B = weiter(ai);
     if (ai === S.opp && !S.mp) {
       const k = B.us.filter(u => !(u.ev && u.ev.out));
       if (k.length) B.us = k;
     }
     return B;
-  };
+  });
 }
 /* Söldner gehen nach ihrer Schlacht (zu Beginn der nächsten Runde) */
 hookOn('round', () => {
@@ -212,9 +211,8 @@ UNITTAGS.push(u => {
 /* Kartenwahl: Wünsche aus den Ereignissen (S.evRoute) – vier Felder, Landschaft, bleiben. Den besonderen Ort setzt
    33-sites2 (dort liegt die Quote). */
 {
-  const mr0 = mapRoute;
-  mapRoute = function (cur, r, nb) {
-    let out = mr0(cur, r, nb);
+  mapRoute = huelle('mapRoute', mapRoute, function (weiter, cur, r, nb) {
+    let out = weiter(cur, r, nb);
     const W = S && S.evRoute;
     if (!W) return out;
     const pool = mapPool(r, nb).filter(i => i !== cur && !out.includes(i)),
@@ -232,7 +230,7 @@ UNITTAGS.push(u => {
       if (L.length) out.push(L[rnd(L.length)]);
     }
     return out;
-  };
+  });
 }
 /* Auswahl für Karten: stärkste / schwächste n Regimenter einer Liste */
 const ewTop = (L, n) => L.slice().sort((a, b) => evVal(b) - evVal(a)).slice(0, n),

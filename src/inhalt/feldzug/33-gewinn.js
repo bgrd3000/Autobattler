@@ -72,13 +72,12 @@ REPTOP.push(gwBox);
 
 /* ── Anschluss: Besitz rund um die Auswertung vergleichen (ändert nichts am Ablauf) ── */
 {
-  const apply0 = applyRes;
-  applyRes = function (r) {
+  applyRes = huelle('applyRes', applyRes, function (weiter, r) {
     const a = S && S.fac ? gwSnap() : null,
-      out = apply0(r);
+      out = weiter(r);
     if (a) S.gain = gwDiff(a, r);
     return out;
-  };
+  });
 }
 hookOn('round', () => S && (S.gain = null));
 hookOn('newRun', () => (S.gain = null));
