@@ -11,9 +11,11 @@ for(const [i,v] of [[small,0],[small,4],[big,0],[big,4]]){
     chk(Math.abs(ZY/GH-102/150)<1e-9&&Math.abs(ZC/GH-129/150)<1e-9,nm+': Zone ab '+ZY.toFixed(1)+' von '+GH);
   });
   const ai=S.ai[0];aiBuild(ai,3);
-  const ay=ai.army.filter(u=>!isK(u)).map(u=>u.pos.y);
+  /* Aufklärer der KI dürfen wie die des Spielers SCOUT_Y Schritt ins Vorfeld (32-ai-vorfeld.js) */
+  const sc=u=>typeof isScout==='function'&&isScout(u.t);
+  const ay=ai.army.filter(u=>!isK(u)&&!sc(u)).map(u=>u.pos.y),as=ai.army.filter(u=>!isK(u)&&sc(u)).map(u=>u.pos.y);
   let lim=0;withFrame(S.map,()=>{lim=GH-ZY});
-  chk(Math.max(...ay)<=lim+0.5,nm+': KI in ihrer Zone (y bis '+Math.max(...ay).toFixed(0)+', Grenze '+lim.toFixed(0)+')');
+  chk(Math.max(0,...ay)<=lim+0.5&&Math.max(0,...as)<=lim+SCOUT_Y+0.5,nm+': KI in ihrer Zone (y bis '+Math.max(0,...ay).toFixed(0)+', Aufklärer bis '+Math.max(0,...as).toFixed(0)+', Grenze '+lim.toFixed(0)+')');
   const my=ai.army.map(u=>({...u,pos:{x:0,y:0}}));
   for(const k of ['linie','keil','hammer']){
     formPos(my,0,S.map,k);

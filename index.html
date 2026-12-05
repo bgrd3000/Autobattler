@@ -21854,16 +21854,25 @@ const bioRules = ul =>
       .join('; ')}.`
   ]);
 
-/* Autobattler · Karten der 20 neuen besonderen Orte (Florens, 2.12., 19:50: „Die besonderen Karten kommen zu oft, dafür
-   könnte es dann noch mehr geben. Es sollen wirklich Entdeckungen sein.“ Entschieden: 8 %, 20 neue Orte).
-   Jeder Ort hat ein eigenes Schlachtfeld in seiner Landschaft; der Ort selbst liegt genau in der Mitte (40|50) und wird
-   von 33-sites2.js gemalt, die Stimmung von 41-site-mood2.js. Die Karten sind punktsymmetrisch (fair, mir/mirM aus
-   20-world.js) und kommen nie in die normale Kartenwahl (Feld site). Wie bei den ersten fünf Orten gibt es jede Karte
-   auch als große Fassung (big: 1) für das letzte Drittel des Feldzugs.
-   Neuer Ort: Karte hier (site = Schlüssel in HSITE), Ort in SITE2 (33-sites2.js), Stimmung in MOOD2 (41-site-mood2.js). */
-const MAPS2 = [
-  /* ── Blütenland ── */
-  {
+/* Autobattler · Besondere Orte als Pakete (Umbau Stufe 5, claude/umbau-stufe-5.md)
+   Jeder besondere Ort meldet sich mit einer Datei src/inhalt/orte/ort-<schlüssel>.js über regOrt an und bringt sein
+   Schlachtfeld, seine Regeln samt Bild und seine Stimmung mit. Die Reihenfolge der Anmeldung ist die Reihenfolge der
+   Karten in MAPS (20-sites2.js hängt sie an) – neue Orte deshalb hinten anfügen, sonst verschieben sich die Nummern
+   der Karten in Spielständen.
+     ORTE[k]          das ganze Paket          ortTeil(feld)   { Ort: Paket[feld] } */
+const ORTE = {};
+function regOrt(k, P) {
+  ORTE[k] = P;
+}
+const ortTeil = feld => Object.fromEntries(Object.keys(ORTE).filter(k => ORTE[k][feld] !== undefined).map(k => [k, ORTE[k][feld]]));
+
+/* Autobattler · Besonderer Ort „Quelle der Jugend“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('quelle', {
+  karte: {
     n: 'Quelle der Jugend',
     site: 'quelle',
     bio: 'bluete',
@@ -21872,7 +21881,28 @@ const MAPS2 = [
     forest: mir([4, 30, 5, 1.6, 60], [60, 22, 4]),
     hills: mir([66, 40, 6, 0.3, 1.6, 20])
   },
-  {
+  ort: {
+    n: 'Quelle der Jugend',
+    w: 'der Kelch der Quelle für den Sieger',
+    ar: ['xQU', 'Kelch der Quelle', { hp: 12, arm: 1 }, { mend: 3 }, 'KL', '#9fe8d0', 'a'],
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 4 * u, 3 * u);
+      D.ell(X, Y, 4 * u, 3 * u), D.fill('#d8d4cc', '#7a766e', 0.3);
+      D.ell(X, Y, 3 * u, 2.2 * u), D.fill('#4fb0c8', '#2a6a7a', 0.2);
+      D.ell(X - 0.8 * u, Y - 0.6 * u, 1.2 * u, 0.6 * u), D.fill('rgba(255,255,255,0.35)');
+      D.circ(X, Y - 0.3 * u, 0.7 * u), D.fill('#f2c64c', '#7a5a14', 0.15);
+    }
+  },
+  stimmung: { d: ['20,40,30', 0.22, 4, 0], l: [['180,255,230', 0.42, 6], ['255,240,190', 0.4, 2.5]], p: ['mote', ['220,255,240', '255,240,200'], 40] }
+});
+
+/* Autobattler · Besonderer Ort „Der Feenring“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('feen', {
+  karte: {
     n: 'Der Feenring',
     site: 'feen',
     bio: 'bluete',
@@ -21880,8 +21910,32 @@ const MAPS2 = [
     forest: mir([10, 44, 7, 1.4, 80], [56, 24, 5], [30, 30, 3]),
     hills: mir([70, 60, 6, 0.3, 1.4, 0])
   },
-  /* ── Grünland ── */
-  {
+  ort: {
+    n: 'Der Feenring',
+    w: 'das Banner des Feenvolks für den Sieger',
+    ar: ['xFE', 'Banner des Feenvolks', { ini: 2, hp: 6 }, { dodge: 0.2 }, 'GE', '#d9a8ff', 'b'],
+    draw: (g, X, Y, u, D) => {
+      for (let i = 0; i < 11; i++) {
+        const a = (i / 11) * Math.PI * 2,
+          x = X + Math.cos(a) * 3.6 * u,
+          y = Y + Math.sin(a) * 2.8 * u;
+        D.ell(x + 0.3 * u, y + 0.3 * u, 0.7 * u, 0.5 * u), D.fill('rgba(0,0,0,0.3)');
+        D.circ(x, y, 0.65 * u), D.fill(i % 3 ? '#e8e0f0' : '#c0504a', '#5a4a5a', 0.12);
+        D.circ(x - 0.2 * u, y - 0.2 * u, 0.15 * u), D.fill('#ffffff');
+      }
+      D.circ(X, Y, 0.9 * u), D.fill('#e8c8ff', '#7a5a9a', 0.12);
+    }
+  },
+  stimmung: { d: ['30,16,50', 0.5, 3, 14], l: [['220,170,255', 0.45, 6]], p: ['spark', ['230,190,255', '190,230,255', '255,220,250'], 80] }
+});
+
+/* Autobattler · Besonderer Ort „Der Königsstein“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('koenig', {
+  karte: {
     n: 'Der Königsstein',
     site: 'koenig',
     d: 'Auf diesem Hügel wurden die alten Könige gekrönt. Der Stein trägt noch den Abdruck ihrer Füße – und ihren Mantel.',
@@ -21890,7 +21944,29 @@ const MAPS2 = [
     hedges: [[8, 40, 26, 40], [72, 60, 54, 60]],
     fields: mir([62, 30, 12, 7])
   },
-  {
+  ort: {
+    n: 'Der Königsstein',
+    w: 'der Mantel der alten Könige für den Sieger',
+    ar: ['xKO', 'Mantel der alten Könige', { arm: 2, hp: 10 }, { holy: 1 }, 'GE', '#f2c64c', 'a'],
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3.4 * u, 2.4 * u);
+      D.rect(X - 3 * u, Y - 2 * u, 6 * u, 4 * u), D.fill('#9a958a', '#4e4a43', 0.3);
+      D.rect(X - 2.2 * u, Y - 1.3 * u, 4.4 * u, 2.6 * u), D.fill('#b5b0a4');
+      D.ell(X - 0.8 * u, Y, 0.6 * u, 1 * u), D.fill('#7a766e');
+      D.ell(X + 0.8 * u, Y, 0.6 * u, 1 * u), D.fill('#7a766e');
+      D.poly([[X - 1.4, Y - 2.6], [X - 1.4, Y - 3.8], [X - 0.7, Y - 3.2], [X, Y - 4.2], [X + 0.7, Y - 3.2], [X + 1.4, Y - 3.8], [X + 1.4, Y - 2.6]], u, X, Y), D.fill('#f2c64c', '#7a5a14', 0.15);
+    }
+  },
+  stimmung: { d: ['40,30,10', 0.3, 4, 0], l: [['255,224,140', 0.45, 6]], sky: ['255,210,120', 0.22] }
+});
+
+/* Autobattler · Besonderer Ort „Die verlassene Kaserne“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('kaserne', {
+  karte: {
     n: 'Die verlassene Kaserne',
     site: 'kaserne',
     d: 'Ein Grenzfort, dessen Besatzung nie abgezogen wurde. Im Keller wartet ein ganzes Regiment – vergessen, aber nicht vergangen.',
@@ -21899,7 +21975,37 @@ const MAPS2 = [
     forest: mir([4, 60, 6, 1.6, 90], [70, 20, 5]),
     marks: mirM(['turm', 22, 50, 3])
   },
-  {
+  ort: {
+    n: 'Die verlassene Kaserne',
+    w: 'ein vergessenes Regiment schließt sich dem Sieger an',
+    win: who => {
+      const f = who === 'me' ? S.fac : who.fac,
+        R = Object.keys(U).filter(t => U[t].fac === f && U[t].rare && U[t].hp && !U[t].king),
+        t = R.length ? R[rnd(R.length)] : site2Best(f);
+      if (!t) return null;
+      if (who === 'me') S.units.push(mk(t));
+      else who.units.push(mk(t, ''));
+      return { gen: 1, kick: 'Eine Entdeckung', h: SITE2.kaserne.n, ic: unitIcon(t), t3: U[t].n, note: `${U[t].rare ? 'Seltene Einheit – ' : ''}${roleName(t)}. Steht in deiner Reserve.` };
+    },
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 4 * u, 3 * u);
+      D.rect(X - 3.6 * u, Y - 2.4 * u, 7.2 * u, 4.8 * u), D.fill('#6a645a', '#3a362f', 0.35);
+      D.rect(X - 2.8 * u, Y - 1.6 * u, 5.6 * u, 3.2 * u), D.fill('#3a3631');
+      D.rect(X - 0.6 * u, Y - 0.6 * u, 1.2 * u, 1.2 * u), D.fill('#1a1816');
+      D.rect(X + 2.4 * u, Y - 5 * u, 0.3 * u, 4 * u), D.fill('#5a3a1e');
+      D.poly([[X + 2.7, Y - 4.9], [X + 4.6, Y - 4.4], [X + 2.7, Y - 3.7]], u, X, Y), D.fill('#7a2a2a', '#3a1010', 0.12);
+    }
+  },
+  stimmung: { d: ['20,22,28', 0.5, 3, 12], l: [['255,170,90', 0.32, 4]], p: ['dust', ['200,190,170'], 30] }
+});
+
+/* Autobattler · Besonderer Ort „Feld der tausend Klingen“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('klingen', {
+  karte: {
     n: 'Feld der tausend Klingen',
     site: 'klingen',
     d: 'Hier fielen zwei Heere an einem Tag. Ihre Waffen stecken noch im Boden, und die besten davon sind kaum verrostet.',
@@ -21907,8 +22013,40 @@ const MAPS2 = [
     hills: mir([10, 30, 8, 0.4, 1.8, 30]),
     marks: mirM(['friedhof', 64, 40, 4, 90])
   },
-  /* ── Herbstland ── */
-  {
+  ort: {
+    n: 'Feld der tausend Klingen',
+    w: 'zwei Waffen der Güte 5 für den Sieger',
+    win: who => {
+      const L = [evRel('w', 5), evRel('w', 5)].filter(Boolean);
+      if (!L.length) return null;
+      if (who === 'me') L.forEach(r => S.stash.push({ type: 'rel', r, q: 5 }));
+      else who.stash.push({ type: 'st', k: RK[rnd(RK.length)], q: 4 });
+      return { gen: 1, kick: 'Glückwunsch', h: SITE2.klingen.n, items: L.map(r => ({ type: 'rel', r, q: 5 })), t3: L.map(r => RELI[r].n).join(', '), note: 'Waffen der Güte 5 – liegen im Lager, anlegen im Reiter „Ausrüsten“.' };
+    },
+    draw: (g, X, Y, u, D) => {
+      for (let i = 0; i < 9; i++) {
+        const a = -0.8 + (i / 8) * 1.6,
+          x = X + (i - 4) * 0.8 * u,
+          y = Y + ((i * 7) % 3) * 0.6 * u;
+        g.save();
+        g.translate(x, y);
+        g.rotate(a * 0.4);
+        D.rect(-0.18 * u, -3 * u, 0.36 * u, 3 * u), D.fill('#c8ced6', '#4e5660', 0.1);
+        D.rect(-0.8 * u, -0.4 * u, 1.6 * u, 0.35 * u), D.fill('#8a6a3a');
+        g.restore();
+      }
+    }
+  },
+  stimmung: { d: ['50,24,20', 0.4, 4, 0], l: [['230,236,246', 0.35, 5]], sky: ['255,120,80', 0.24] }
+});
+
+/* Autobattler · Besonderer Ort „Die Hütte der Kräuterhexe“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('hexe', {
+  karte: {
     n: 'Die Hütte der Kräuterhexe',
     site: 'hexe',
     bio: 'herbst',
@@ -21916,7 +22054,34 @@ const MAPS2 = [
     forest: mir([6, 40, 9, 2, 80], [26, 30, 5], [58, 16, 7, 1.6, 10], [70, 46, 4]),
     swamp: mir([28, 44, 2.6])
   },
-  {
+  ort: {
+    n: 'Die Hütte der Kräuterhexe',
+    w: 'drei edle Rohstoffe (Güte 5) und ein seltener Stein für den Sieger',
+    win: who => {
+      const L = [0, 1, 2].map(() => ({ type: 'st', k: ['u', 'a', 'k'][rnd(3)], q: 5 })),
+        r = { type: 'st', k: ESR[rnd(ESR.length)], q: 2 };
+      (who === 'me' ? S.stash : who.stash).push(...L, r);
+      return { gen: 1, kick: 'Glückwunsch', h: SITE2.hexe.n, items: [...L, r], t3: [...L, r].map(stName).join(', '), note: 'Alles liegt im Lager.' };
+    },
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3 * u, 2.4 * u);
+      D.circ(X, Y, 2.4 * u), D.fill('#2a2622', '#111', 0.3);
+      D.circ(X, Y, 1.8 * u), D.fill('#5ab04a');
+      D.circ(X - 0.5 * u, Y - 0.4 * u, 0.4 * u), D.fill('#a8f08a');
+      D.circ(X + 0.6 * u, Y + 0.3 * u, 0.3 * u), D.fill('#a8f08a');
+      [[-2.6, 1.6], [2.6, 1.6], [0, -2.6]].forEach(([dx, dy]) => (D.circ(X + dx * u, Y + dy * u, 0.5 * u), D.fill('#ff8a2f')));
+    }
+  },
+  stimmung: { d: ['14,26,12', 0.6, 2.5, 9], l: [['140,255,110', 0.5, 4]], p: ['fog', ['180,230,170'], 20] }
+});
+
+/* Autobattler · Besonderer Ort „Halle der Wilden Jagd“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('jagd', {
+  karte: {
     n: 'Halle der Wilden Jagd',
     site: 'jagd',
     bio: 'herbst',
@@ -21924,7 +22089,36 @@ const MAPS2 = [
     forest: mir([2, 34, 8, 2.4, 90], [62, 26, 6], [20, 22, 5], [34, 40, 3]),
     hills: mir([68, 50, 6, 0.4, 1.4, 0])
   },
-  {
+  ort: {
+    n: 'Halle der Wilden Jagd',
+    w: 'das Horn der Wilden Jagd für den Sieger',
+    ar: ['xJA', 'Horn der Wilden Jagd', { ini: 2, atk: 2 }, { hunt: 3 }, 'GE', '#c48a52', 'b'],
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3.6 * u, 2.4 * u);
+      D.rect(X - 3.4 * u, Y - 2 * u, 6.8 * u, 4 * u), D.fill('#3a2a1e', '#1a120a', 0.3);
+      for (let i = -1; i <= 1; i += 2) {
+        g.strokeStyle = '#e8dcc0';
+        g.lineWidth = 0.3 * u;
+        g.beginPath();
+        g.moveTo(X, Y - 0.6 * u);
+        g.quadraticCurveTo(X + i * 2.6 * u, Y - 1.2 * u, X + i * 3 * u, Y - 3.6 * u);
+        g.moveTo(X + i * 1.6 * u, Y - 1 * u);
+        g.lineTo(X + i * 2 * u, Y - 2.6 * u);
+        g.stroke();
+      }
+      D.circ(X, Y - 0.4 * u, 0.8 * u), D.fill('#c48a52', '#5a3a1e', 0.15);
+    }
+  },
+  stimmung: { d: ['24,14,8', 0.55, 3, 10], l: [['255,180,100', 0.4, 4]], p: ['ember', ['255,170,80'], 24] }
+});
+
+/* Autobattler · Besonderer Ort „Das Kloster der Schreiber“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('kloster', {
+  karte: {
     n: 'Das Kloster der Schreiber',
     site: 'kloster',
     bio: 'herbst',
@@ -21934,8 +22128,42 @@ const MAPS2 = [
     marks: mirM(['schrein', 22, 54, 3]),
     forest: mir([70, 14, 5])
   },
-  /* ── Heide und Moor ── */
-  {
+  ort: {
+    n: 'Das Kloster der Schreiber',
+    w: 'zwei Teile der Schatzkarte für den Sieger',
+    win: who => {
+      if (who !== 'me') {
+        who.stash.push({ type: 'st', k: 'a', q: 4 });
+        return {};
+      }
+      const t = tmapGain(2);
+      return { gen: 1, kick: 'Glückwunsch', h: SITE2.kloster.n, ic: '🗺', t3: 'Zwei Teile der Schatzkarte', note: t };
+    },
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3 * u, 2.4 * u);
+      D.rect(X - 2.4 * u, Y - 1.6 * u, 4.8 * u, 3.2 * u), D.fill('#6b4a2a', '#3a220f', 0.25);
+      D.rect(X - 2 * u, Y - 1.3 * u, 1.9 * u, 2.6 * u), D.fill('#efe4c4', '#8a7a5a', 0.1);
+      D.rect(X + 0.1 * u, Y - 1.3 * u, 1.9 * u, 2.6 * u), D.fill('#efe4c4', '#8a7a5a', 0.1);
+      g.strokeStyle = '#7a2a2a';
+      g.lineWidth = 0.12 * u;
+      g.beginPath();
+      g.moveTo(X + 0.4 * u, Y - 0.8 * u);
+      g.lineTo(X + 1.2 * u, Y);
+      g.lineTo(X + 0.6 * u, Y + 0.8 * u);
+      g.stroke();
+      D.circ(X + 1.2 * u, Y, 0.2 * u), D.fill('#c8323a');
+    }
+  },
+  stimmung: { d: ['30,24,14', 0.35, 4, 0], l: [['255,230,170', 0.4, 4]], sky: ['255,200,140', 0.2], p: ['dust', ['255,240,200'], 30] }
+});
+
+/* Autobattler · Besonderer Ort „Die Moorlaterne“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('laterne', {
+  karte: {
     n: 'Die Moorlaterne',
     site: 'laterne',
     bio: 'heide',
@@ -21943,7 +22171,28 @@ const MAPS2 = [
     swamp: mir([20, 44, 5], [58, 40, 4], [10, 62, 4], [34, 32, 3]),
     forest: mir([70, 22, 4, 1.4, 30])
   },
-  {
+  ort: {
+    n: 'Die Moorlaterne',
+    w: 'die Moorlaterne für den Sieger',
+    ar: ['xLA', 'Moorlaterne', { hp: 6, ini: 1 }, { shade: 1 }, 'MA', '#b8f080', 'a'],
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 1.6 * u, 1.2 * u);
+      D.rect(X - 0.15 * u, Y - 4 * u, 0.3 * u, 4.2 * u), D.fill('#3a2a1e');
+      D.rect(X - 0.9 * u, Y - 3.8 * u, 1.8 * u, 0.25 * u), D.fill('#3a2a1e');
+      D.circ(X + 0.8 * u, Y - 2.8 * u, 0.8 * u), D.fill('#d8ff9a', '#4a6a2a', 0.15);
+      D.circ(X + 0.8 * u, Y - 2.8 * u, 0.35 * u), D.fill('#ffffff');
+    }
+  },
+  stimmung: { d: ['10,22,14', 0.62, 2, 8], l: [['200,255,140', 0.55, 4], ['255,255,220', 0.5, 1.2]], p: ['fog', ['190,220,190'], 26] }
+});
+
+/* Autobattler · Besonderer Ort „Der Galgenhügel“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('galgen', {
+  karte: {
     n: 'Der Galgenhügel',
     site: 'galgen',
     bio: 'heide',
@@ -21953,8 +22202,35 @@ const MAPS2 = [
     swamp: mir([66, 34, 4]),
     forest: mir([4, 46, 5, 1.6, 70])
   },
-  /* ── Winterland ── */
-  {
+  ort: {
+    n: 'Der Galgenhügel',
+    w: 'das Henkersbeil für den Sieger',
+    ar: ['xGA', 'Henkersbeil', { atk: 4 }, { dread: 1 }, 'LI', '#8a8f98', 'w'],
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3 * u, 1.6 * u);
+      D.rect(X - 2.6 * u, Y - 0.2 * u, 0.5 * u, 1.4 * u), D.fill('#3a2a1e');
+      D.rect(X - 2.6 * u, Y - 5 * u, 0.5 * u, 5 * u), D.fill('#4a3424', '#1a120a', 0.12);
+      D.rect(X - 2.6 * u, Y - 5 * u, 4.4 * u, 0.5 * u), D.fill('#4a3424', '#1a120a', 0.12);
+      g.strokeStyle = '#a89a70';
+      g.lineWidth = 0.15 * u;
+      g.beginPath();
+      g.moveTo(X + 1.4 * u, Y - 4.5 * u);
+      g.lineTo(X + 1.4 * u, Y - 2.6 * u);
+      g.arc(X + 1.4 * u, Y - 2.1 * u, 0.5 * u, -Math.PI / 2, Math.PI * 1.5);
+      g.stroke();
+      D.poly([[X + 0.2, Y + 0.6], [X + 1.6, Y - 0.6], [X + 2.2, Y + 0.4], [X + 1.2, Y + 1.2]], u, X, Y), D.fill('#c8ced6', '#4e5660', 0.12);
+    }
+  },
+  stimmung: { d: ['18,16,26', 0.55, 3, 0], l: [['200,210,230', 0.25, 5]], sky: ['170,60,70', 0.26], p: ['fog', ['190,190,210'], 16] }
+});
+
+/* Autobattler · Besonderer Ort „Der Eisthron“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('eisthron', {
+  karte: {
     n: 'Der Eisthron',
     site: 'eisthron',
     bio: 'winter',
@@ -21963,7 +22239,27 @@ const MAPS2 = [
     hills: mir([6, 60, 8, 0.6, 1.4, 0]),
     forest: mir([70, 50, 4])
   },
-  {
+  ort: {
+    n: 'Der Eisthron',
+    w: 'die Eiskrone für den Sieger',
+    ar: ['xEI', 'Eiskrone', { arm: 3, hp: 8 }, { freeze: 1 }, 'GE', '#9fd8ff', 'a'],
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3 * u, 2.4 * u);
+      D.poly([[X - 2.6, Y + 1.8], [X - 2.6, Y - 1.4], [X - 1.6, Y - 3.6], [X - 0.6, Y - 1.8], [X, Y - 4.4], [X + 0.6, Y - 1.8], [X + 1.6, Y - 3.6], [X + 2.6, Y - 1.4], [X + 2.6, Y + 1.8]], u, X, Y), D.fill('#bfe6ff', '#4a7a9a', 0.2);
+      D.rect(X - 1.6 * u, Y - 0.6 * u, 3.2 * u, 2 * u), D.fill('#8ac8f0');
+      D.poly([[X - 0.9, Y - 0.2], [X - 0.9, Y - 1.1], [X - 0.45, Y - 0.6], [X, Y - 1.3], [X + 0.45, Y - 0.6], [X + 0.9, Y - 1.1], [X + 0.9, Y - 0.2]], u, X, Y), D.fill('#e8f6ff', '#4a7a9a', 0.1);
+    }
+  },
+  stimmung: { d: ['14,30,56', 0.45, 3, 12], l: [['180,230,255', 0.5, 6]], p: ['snow', ['240,250,255'], 90] }
+});
+
+/* Autobattler · Besonderer Ort „Der Mammutfriedhof“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('mammut', {
+  karte: {
     n: 'Der Mammutfriedhof',
     site: 'mammut',
     bio: 'winter',
@@ -21972,7 +22268,34 @@ const MAPS2 = [
     rubble: mir([32, 40, 2], [48, 38, 1.8]),
     forest: mir([4, 26, 6, 1.4, 80])
   },
-  {
+  ort: {
+    n: 'Der Mammutfriedhof',
+    w: 'die Stoßzahn-Standarte für den Sieger',
+    ar: ['xMA', 'Stoßzahn-Standarte', { hp: 10, arm: 1 }, { steady: 1, fear: 1 }, 'GE', '#efe4c4', 'b'],
+    draw: (g, X, Y, u, D) => {
+      D.ell(X, Y + 0.4 * u, 3 * u, 1.6 * u), D.fill('#c8c2b8', '#7a746a', 0.2);
+      g.strokeStyle = '#f2ead8';
+      g.lineWidth = 0.6 * u;
+      g.lineCap = 'round';
+      for (const i of [-1, 1]) {
+        g.beginPath();
+        g.moveTo(X + i * 1.2 * u, Y);
+        g.quadraticCurveTo(X + i * 4 * u, Y - 0.6 * u, X + i * 2.6 * u, Y - 4 * u);
+        g.stroke();
+      }
+      g.lineCap = 'butt';
+    }
+  },
+  stimmung: { d: ['20,30,44', 0.38, 4, 0], l: [['230,240,255', 0.3, 5]], p: ['snow', ['240,250,255'], 70] }
+});
+
+/* Autobattler · Besonderer Ort „Die gefrorene Armee“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('eisheer', {
+  karte: {
     n: 'Die gefrorene Armee',
     site: 'eisheer',
     bio: 'winter',
@@ -21980,8 +22303,39 @@ const MAPS2 = [
     lakes: [[40, 50, 9, 5, 2], ...mir([12, 36, 4, 3, 1.4])],
     forest: mir([62, 20, 6, 1.6, 0], [74, 44, 4])
   },
-  /* ── Steppe ── */
-  {
+  ort: {
+    n: 'Die gefrorene Armee',
+    w: 'ein erfahrenes Regiment taut auf und folgt dem Sieger',
+    win: who => {
+      const f = who === 'me' ? S.fac : who.fac,
+        t = site2Best(f);
+      if (!t) return null;
+      const x = who === 'me' ? mk(t) : mk(t, '');
+      if (x.s != null) x.s = Math.max(x.s || 1, 2);
+      (who === 'me' ? S.units : who.units).push(x);
+      return { gen: 1, kick: 'Eine Entdeckung', h: SITE2.eisheer.n, ic: unitIcon(t), t3: `${U[t].n} ★★`, note: `${roleName(t)}, zwei Sterne. Steht in deiner Reserve.` };
+    },
+    draw: (g, X, Y, u, D) => {
+      D.ell(X, Y, 4 * u, 2.6 * u), D.fill('rgba(190,230,255,0.85)', '#6a9ab8', 0.25);
+      for (let i = 0; i < 12; i++) {
+        const x = X + ((i % 4) - 1.5) * 1.5 * u,
+          y = Y + (Math.floor(i / 4) - 1) * 1.2 * u;
+        D.circ(x, y, 0.45 * u), D.fill('#5a6a7a', '#2a3a4a', 0.1);
+        D.rect(x - 0.08 * u, y - 1.4 * u, 0.16 * u, 1.3 * u), D.fill('#8a9aa8');
+      }
+      D.ell(X - 1.6 * u, Y - 1 * u, 1.6 * u, 0.6 * u), D.fill('rgba(255,255,255,0.35)');
+    }
+  },
+  stimmung: { d: ['12,24,48', 0.52, 3, 14], l: [['150,210,255', 0.5, 8]], p: ['snow', ['230,245,255'], 60] }
+});
+
+/* Autobattler · Besonderer Ort „Der Kurgan des Khans“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('kurgan', {
+  karte: {
     n: 'Der Kurgan des Khans',
     site: 'kurgan',
     bio: 'steppe',
@@ -21989,7 +22343,33 @@ const MAPS2 = [
     hills: [[40, 50, 7, 0.9, 1.1, 0], ...mir([12, 28, 6, 0.3, 2, 40])],
     marks: mirM(['steinkreis', 62, 36, 3])
   },
-  {
+  ort: {
+    n: 'Der Kurgan des Khans',
+    w: 'der Bogen des Khans für den Sieger',
+    ar: ['xKU', 'Bogen des Khans', { atk: 3, ini: 2 }, { haste: 0.25 }, 'LI', '#d8a060', 'w'],
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 4 * u, 3 * u);
+      D.ell(X, Y, 3.8 * u, 2.9 * u), D.fill('#8a9a5a', '#4a5a2a', 0.25);
+      D.ell(X - 1 * u, Y - 0.8 * u, 2 * u, 1.2 * u), D.fill('rgba(255,255,220,0.18)');
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + 0.3,
+          x = X + Math.cos(a) * 4.6 * u,
+          y = Y + Math.sin(a) * 3.6 * u;
+        D.rect(x - 0.1 * u, y - 1.6 * u, 0.2 * u, 1.6 * u), D.fill('#5a3a1e');
+        D.ell(x, y - 1.8 * u, 0.4 * u, 0.6 * u), D.fill('#efe4c4', '#6b5a32', 0.08);
+      }
+    }
+  },
+  stimmung: { d: ['40,30,18', 0.3, 4, 0], l: [['255,220,150', 0.3, 5]], sky: ['255,160,80', 0.28] }
+});
+
+/* Autobattler · Besonderer Ort „Die Tränke der Wildpferde“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('pferde', {
+  karte: {
     n: 'Die Tränke der Wildpferde',
     site: 'pferde',
     bio: 'steppe',
@@ -21997,8 +22377,39 @@ const MAPS2 = [
     lakes: mir([28, 42, 3, 2.4, 1.2]),
     hills: mir([66, 28, 7, 0.3, 2, 20], [8, 60, 6, 0.3, 1.6, 0])
   },
-  /* ── Wüste ── */
-  {
+  ort: {
+    n: 'Die Tränke der Wildpferde',
+    w: 'Reiterei und zwei Pferde für den Sieger',
+    win: who => {
+      const f = who === 'me' ? S.fac : who.fac,
+        t = evBasic(f, 'reiter') || evBasic(f, 'leicht');
+      const P = [0, 1].map(() => ({ type: 'st', k: 'o', q: 3 }));
+      (who === 'me' ? S.stash : who.stash).push(...P);
+      if (t) (who === 'me' ? S.units : who.units).push(who === 'me' ? mk(t) : mk(t, ''));
+      return { gen: 1, kick: 'Glückwunsch', h: SITE2.pferde.n, ic: t ? unitIcon(t) : '', items: P, t3: `${t ? U[t].n + ' und ' : ''}2 Pferde (Güte 3)`, note: 'Die Reiter stehen in deiner Reserve, die Pferde im Lager.' };
+    },
+    draw: (g, X, Y, u, D) => {
+      D.ell(X, Y, 3 * u, 2 * u), D.fill('#4a90b0', '#2a5a70', 0.2);
+      [[-3.2, -1.6, 0.4], [3, -1.2, -0.3], [-2.6, 2.2, -0.2], [2.8, 2, 0.5]].forEach(([dx, dy, r]) => {
+        g.save();
+        g.translate(X + dx * u, Y + dy * u);
+        g.rotate(r);
+        D.ell(0, 0, 1.2 * u, 0.5 * u), D.fill('#7a5232', '#3a220f', 0.1);
+        D.ell(1.2 * u, -0.2 * u, 0.5 * u, 0.3 * u), D.fill('#7a5232');
+        g.restore();
+      });
+    }
+  },
+  stimmung: { d: ['30,24,14', 0.22, 5, 0], l: [['150,220,255', 0.35, 4]], sky: ['255,190,110', 0.24], p: ['dust', ['230,210,170'], 40] }
+});
+
+/* Autobattler · Besonderer Ort „Der versunkene Tempel“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('tempel', {
+  karte: {
     n: 'Der versunkene Tempel',
     site: 'tempel',
     bio: 'wueste',
@@ -22007,7 +22418,32 @@ const MAPS2 = [
     rubble: mir([58, 34, 2.4], [12, 46, 2]),
     hills: mir([68, 54, 8, 0.4, 1.8, 0])
   },
-  {
+  ort: {
+    n: 'Der versunkene Tempel',
+    w: 'der goldene Skarabäus für den Sieger',
+    ar: ['xTE', 'Goldener Skarabäus', { hp: 8, ini: 1 }, { rebirth: 1 }, 'MA', '#ffd75a', 'a'],
+    draw: (g, X, Y, u, D) => {
+      D.ell(X, Y, 1.6 * u, 2 * u), D.fill('#e0b040', '#7a5a14', 0.2);
+      D.ell(X, Y - 2.2 * u, 0.8 * u, 0.6 * u), D.fill('#c89a30', '#7a5a14', 0.15);
+      g.strokeStyle = '#7a5a14';
+      g.lineWidth = 0.12 * u;
+      g.beginPath();
+      g.moveTo(X, Y - 2 * u);
+      g.lineTo(X, Y + 2 * u);
+      g.stroke();
+      [-1, 1].forEach(i => (D.ell(X + i * 2 * u, Y - 0.6 * u, 1.2 * u, 0.4 * u), D.fill('rgba(255,230,140,0.6)')));
+    }
+  },
+  stimmung: { d: ['30,20,6', 0.4, 3, 12], l: [['255,220,110', 0.55, 6]], p: ['dust', ['255,230,170'], 50] }
+});
+
+/* Autobattler · Besonderer Ort „Das Grab der Sandkönigin“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('koenigin', {
+  karte: {
     n: 'Das Grab der Sandkönigin',
     site: 'koenigin',
     bio: 'wueste',
@@ -22016,7 +22452,29 @@ const MAPS2 = [
     forest: mir([28, 30, 2.6], [16, 42, 2.4]),
     hills: mir([66, 50, 7, 0.4, 1.8, 10])
   },
-  {
+  ort: {
+    n: 'Das Grab der Sandkönigin',
+    w: 'das Stundenglas der Sandkönigin für den Sieger',
+    ar: ['xSQ', 'Stundenglas der Sandkönigin', { ini: 3, hp: 6 }, { rewind: 3 }, 'MA', '#f0d090', 'a'],
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3 * u, 2.2 * u);
+      D.rect(X - 2.6 * u, Y - 1.8 * u, 5.2 * u, 3.6 * u), D.fill('#c8a870', '#6a5230', 0.3);
+      D.rect(X - 0.8 * u, Y - 1.4 * u, 1.6 * u, 0.3 * u), D.fill('#7a5a14');
+      D.rect(X - 0.8 * u, Y + 1.1 * u, 1.6 * u, 0.3 * u), D.fill('#7a5a14');
+      D.poly([[X - 0.6, Y - 1.1], [X + 0.6, Y - 1.1], [X, Y], [X + 0.6, Y + 1.1], [X - 0.6, Y + 1.1], [X, Y]], u, X, Y), D.fill('rgba(220,240,255,0.8)', '#6a8aa0', 0.08);
+      D.poly([[X - 0.35, Y + 1.05], [X + 0.35, Y + 1.05], [X, Y + 0.5]], u, X, Y), D.fill('#f0d090');
+    }
+  },
+  stimmung: { d: ['26,18,30', 0.45, 3, 0], l: [['255,230,160', 0.45, 5]], sky: ['120,90,200', 0.22], p: ['dust', ['240,220,170'], 40] }
+});
+
+/* Autobattler · Besonderer Ort „Das Glasmeer“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('glas', {
+  karte: {
     n: 'Das Glasmeer',
     site: 'glas',
     bio: 'wueste',
@@ -22024,8 +22482,33 @@ const MAPS2 = [
     rubble: mir([26, 42, 2.6], [54, 44, 2.2], [40, 34, 2]),
     hills: mir([10, 30, 8, 0.5, 2, 20], [70, 56, 6, 0.4, 1.4, 0])
   },
-  /* ── Aschenland ── */
-  {
+  ort: {
+    n: 'Das Glasmeer',
+    w: 'zwei seltene Steine (Güte 3) und edler Kristall für den Sieger',
+    win: who => {
+      const L = [0, 1].map(() => ({ type: 'st', k: ESR[rnd(ESR.length)], q: 3 })),
+        k = { type: 'st', k: 'k', q: 6 };
+      (who === 'me' ? S.stash : who.stash).push(...L, k);
+      if (who === 'me') L.forEach(s => (S.col[s.k] = (S.col[s.k] || 0) + 1));
+      return { gen: 1, kick: 'Glückwunsch', h: SITE2.glas.n, items: [...L, k], t3: [...L, k].map(stName).join(', '), note: 'Alles liegt im Lager.' };
+    },
+    draw: (g, X, Y, u, D) => {
+      [[-1.6, -0.8, '#a8e0ff'], [1.2, -1.4, '#d0f0ff'], [0.4, 1, '#88c8f0'], [-1, 1.6, '#c0e8ff'], [2, 0.8, '#e0f8ff']].forEach(([dx, dy, c]) => {
+        D.poly([[X + dx * u, Y + (dy - 1.4) * u], [X + (dx + 0.9) * u, Y + dy * u], [X + dx * u, Y + (dy + 0.8) * u], [X + (dx - 0.9) * u, Y + dy * u]], 1, 0, 0);
+        D.fill(c, '#ffffff', 0.1);
+      });
+    }
+  },
+  stimmung: { d: ['10,16,30', 0.5, 4, 16], l: [['190,235,255', 0.5, 8]], p: ['spark', ['200,240,255', '255,255,255', '160,210,255'], 90] }
+});
+
+/* Autobattler · Besonderer Ort „Die Schmiede des Feuerriesen“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('schmiede', {
+  karte: {
     n: 'Die Schmiede des Feuerriesen',
     site: 'schmiede',
     bio: 'asche',
@@ -22034,7 +22517,45 @@ const MAPS2 = [
     ash: mir([14, 54, 6], [60, 26, 5]),
     rubble: mir([32, 34, 2])
   },
-  {
+  ort: {
+    n: 'Die Schmiede des Feuerriesen',
+    w: 'alle angelegten Waffen und Rüstungen des Siegers werden um eine Güte besser',
+    win: who => {
+      if (who !== 'me') {
+        who.stash.push({ type: 'st', k: 'e', q: 5 });
+        return {};
+      }
+      let n = 0;
+      S.units.forEach(x =>
+        Object.entries(x.eq || {}).forEach(([sl, e]) => {
+          if (e && e.r && ['w', 'r'].includes(sl) && (e.q || 2) < 6) (e.q = (e.q || 2) + 1), n++;
+        })
+      );
+      let extra = '';
+      if (!n) {
+        const r = evRel('w', 4);
+        if (r) S.stash.push({ type: 'rel', r, q: 4 }), (extra = `Ohne angelegte Waffen schmiedet der Riese dir eine: ${RELI[r].n} (Güte 4).`);
+      }
+      return { gen: 1, kick: 'Glückwunsch', h: SITE2.schmiede.n, ic: '⚒', t3: n ? `${n} Waffen und Rüstungen gehärtet` : 'Eine neue Klinge', note: n ? 'Jede angelegte Waffe und Rüstung ist eine Güte besser (höchstens 6).' : extra };
+    },
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3.6 * u, 2.4 * u);
+      D.poly([[X - 3, Y - 1], [X + 3, Y - 1], [X + 2, Y + 0.4], [X + 1, Y + 0.4], [X + 1.4, Y + 1.8], [X - 1.4, Y + 1.8], [X - 1, Y + 0.4], [X - 2, Y + 0.4]], u, X, Y), D.fill('#3a3a40', '#121216', 0.25);
+      D.rect(X - 2.4 * u, Y - 1.4 * u, 4.8 * u, 0.5 * u), D.fill('#5a5a62');
+      D.circ(X + 3.4 * u, Y + 1.6 * u, 1.2 * u), D.fill('#ff6a1a');
+      D.circ(X + 3.4 * u, Y + 1.6 * u, 0.6 * u), D.fill('#ffe07a');
+    }
+  },
+  stimmung: { d: ['26,8,4', 0.55, 3, 12], l: [['255,120,40', 0.55, 6], ['255,220,120', 0.5, 2.4]], p: ['ember', ['255,140,50', '255,200,90'], 60] }
+});
+
+/* Autobattler · Besonderer Ort „Der Obsidianaltar“ – Schlachtfeld, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js).
+   karte = das Schlachtfeld (wie jede Karte in 20-world.js; der Ort liegt in der Mitte bei 40|50, site = Schlüssel des Orts;
+   die große Fassung für das letzte Drittel des Feldzugs entsteht von selbst) · ort = Name, w was der Sieger bekommt,
+   ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
+   p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
+regOrt('obsidian', {
+  karte: {
     n: 'Der Obsidianaltar',
     site: 'obsidian',
     bio: 'asche',
@@ -22042,8 +22563,34 @@ const MAPS2 = [
     ash: [[40, 50, 12], ...mir([16, 30, 6])],
     lava: mir([28, 36, 1.8], [64, 56, 2.2]),
     hills: mir([8, 60, 6, 0.5, 1.4, 0])
-  }
-];
+  },
+  ort: {
+    n: 'Der Obsidianaltar',
+    w: 'die Obsidianklinge für den Sieger',
+    ar: ['xOB', 'Obsidianklinge', { atk: 5 }, { pierceM: 1 }, 'LI', '#3a3040', 'w'],
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3.4 * u, 2.4 * u);
+      D.rect(X - 3 * u, Y - 2 * u, 6 * u, 4 * u), D.fill('#1a1620', '#000', 0.3);
+      D.rect(X - 2.6 * u, Y - 1.6 * u, 2 * u, 1.2 * u), D.fill('rgba(160,120,220,0.25)');
+      g.save();
+      g.translate(X, Y);
+      g.rotate(0.5);
+      D.poly([[-0.3, 1.6], [0, -2.6], [0.3, 1.6]], u, 0, 0), D.fill('#2a2030', '#b48cff', 0.12);
+      D.rect(-1 * u, 1.4 * u, 2 * u, 0.4 * u), D.fill('#8a6ab8');
+      g.restore();
+    }
+  },
+  stimmung: { d: ['10,4,16', 0.62, 2.5, 10], l: [['180,120,255', 0.45, 5]], p: ['ember', ['200,140,255'], 30] }
+});
+
+/* Autobattler · Karten der 20 neuen besonderen Orte (Florens, 2.12., 19:50: „Die besonderen Karten kommen zu oft, dafür
+   könnte es dann noch mehr geben. Es sollen wirklich Entdeckungen sein.“ Entschieden: 8 %, 20 neue Orte).
+   Jeder Ort hat ein eigenes Schlachtfeld in seiner Landschaft; der Ort selbst liegt genau in der Mitte (40|50) und wird
+   von 33-sites2.js gemalt, die Stimmung von 41-site-mood2.js. Die Karten sind punktsymmetrisch (fair, mir/mirM aus
+   20-world.js) und kommen nie in die normale Kartenwahl (Feld site). Wie bei den ersten fünf Orten gibt es jede Karte
+   auch als große Fassung (big: 1) für das letzte Drittel des Feldzugs.
+   Jeder Ort steht mit Karte, Ort und Stimmung in seiner Datei ort-<schlüssel>.js (regOrt, 20-ort-register.js). */
+const MAPS2 = Object.keys(ORTE).map(k => ORTE[k].karte);
 /* normale Fassung und große Fassung (gleiches Raster, weiter gespreizt – wie bei den ersten fünf Orten); beide wie alle
    Karten auf Schritte umrechnen (mapScale, 20-world.js) */
 MAPS2.map(M => [M, { ...JSON.parse(JSON.stringify(M)), big: 1 }])
@@ -32018,372 +32565,7 @@ EVB.push((u, b) => {
      draw(g, X, Y, u, D) Bild in der Mitte), Karte in 20-sites2.js, Stimmung in 41-site-mood2.js. */
 
 HEROQ.spec = 0.08;
-const SITE2 = {
-  quelle: {
-    n: 'Quelle der Jugend',
-    w: 'der Kelch der Quelle für den Sieger',
-    ar: ['xQU', 'Kelch der Quelle', { hp: 12, arm: 1 }, { mend: 3 }, 'KL', '#9fe8d0', 'a'],
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 4 * u, 3 * u);
-      D.ell(X, Y, 4 * u, 3 * u), D.fill('#d8d4cc', '#7a766e', 0.3);
-      D.ell(X, Y, 3 * u, 2.2 * u), D.fill('#4fb0c8', '#2a6a7a', 0.2);
-      D.ell(X - 0.8 * u, Y - 0.6 * u, 1.2 * u, 0.6 * u), D.fill('rgba(255,255,255,0.35)');
-      D.circ(X, Y - 0.3 * u, 0.7 * u), D.fill('#f2c64c', '#7a5a14', 0.15);
-    }
-  },
-  feen: {
-    n: 'Der Feenring',
-    w: 'das Banner des Feenvolks für den Sieger',
-    ar: ['xFE', 'Banner des Feenvolks', { ini: 2, hp: 6 }, { dodge: 0.2 }, 'GE', '#d9a8ff', 'b'],
-    draw: (g, X, Y, u, D) => {
-      for (let i = 0; i < 11; i++) {
-        const a = (i / 11) * Math.PI * 2,
-          x = X + Math.cos(a) * 3.6 * u,
-          y = Y + Math.sin(a) * 2.8 * u;
-        D.ell(x + 0.3 * u, y + 0.3 * u, 0.7 * u, 0.5 * u), D.fill('rgba(0,0,0,0.3)');
-        D.circ(x, y, 0.65 * u), D.fill(i % 3 ? '#e8e0f0' : '#c0504a', '#5a4a5a', 0.12);
-        D.circ(x - 0.2 * u, y - 0.2 * u, 0.15 * u), D.fill('#ffffff');
-      }
-      D.circ(X, Y, 0.9 * u), D.fill('#e8c8ff', '#7a5a9a', 0.12);
-    }
-  },
-  koenig: {
-    n: 'Der Königsstein',
-    w: 'der Mantel der alten Könige für den Sieger',
-    ar: ['xKO', 'Mantel der alten Könige', { arm: 2, hp: 10 }, { holy: 1 }, 'GE', '#f2c64c', 'a'],
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 3.4 * u, 2.4 * u);
-      D.rect(X - 3 * u, Y - 2 * u, 6 * u, 4 * u), D.fill('#9a958a', '#4e4a43', 0.3);
-      D.rect(X - 2.2 * u, Y - 1.3 * u, 4.4 * u, 2.6 * u), D.fill('#b5b0a4');
-      D.ell(X - 0.8 * u, Y, 0.6 * u, 1 * u), D.fill('#7a766e');
-      D.ell(X + 0.8 * u, Y, 0.6 * u, 1 * u), D.fill('#7a766e');
-      D.poly([[X - 1.4, Y - 2.6], [X - 1.4, Y - 3.8], [X - 0.7, Y - 3.2], [X, Y - 4.2], [X + 0.7, Y - 3.2], [X + 1.4, Y - 3.8], [X + 1.4, Y - 2.6]], u, X, Y), D.fill('#f2c64c', '#7a5a14', 0.15);
-    }
-  },
-  kaserne: {
-    n: 'Die verlassene Kaserne',
-    w: 'ein vergessenes Regiment schließt sich dem Sieger an',
-    win: who => {
-      const f = who === 'me' ? S.fac : who.fac,
-        R = Object.keys(U).filter(t => U[t].fac === f && U[t].rare && U[t].hp && !U[t].king),
-        t = R.length ? R[rnd(R.length)] : site2Best(f);
-      if (!t) return null;
-      if (who === 'me') S.units.push(mk(t));
-      else who.units.push(mk(t, ''));
-      return { gen: 1, kick: 'Eine Entdeckung', h: SITE2.kaserne.n, ic: unitIcon(t), t3: U[t].n, note: `${U[t].rare ? 'Seltene Einheit – ' : ''}${roleName(t)}. Steht in deiner Reserve.` };
-    },
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 4 * u, 3 * u);
-      D.rect(X - 3.6 * u, Y - 2.4 * u, 7.2 * u, 4.8 * u), D.fill('#6a645a', '#3a362f', 0.35);
-      D.rect(X - 2.8 * u, Y - 1.6 * u, 5.6 * u, 3.2 * u), D.fill('#3a3631');
-      D.rect(X - 0.6 * u, Y - 0.6 * u, 1.2 * u, 1.2 * u), D.fill('#1a1816');
-      D.rect(X + 2.4 * u, Y - 5 * u, 0.3 * u, 4 * u), D.fill('#5a3a1e');
-      D.poly([[X + 2.7, Y - 4.9], [X + 4.6, Y - 4.4], [X + 2.7, Y - 3.7]], u, X, Y), D.fill('#7a2a2a', '#3a1010', 0.12);
-    }
-  },
-  klingen: {
-    n: 'Feld der tausend Klingen',
-    w: 'zwei Waffen der Güte 5 für den Sieger',
-    win: who => {
-      const L = [evRel('w', 5), evRel('w', 5)].filter(Boolean);
-      if (!L.length) return null;
-      if (who === 'me') L.forEach(r => S.stash.push({ type: 'rel', r, q: 5 }));
-      else who.stash.push({ type: 'st', k: RK[rnd(RK.length)], q: 4 });
-      return { gen: 1, kick: 'Glückwunsch', h: SITE2.klingen.n, items: L.map(r => ({ type: 'rel', r, q: 5 })), t3: L.map(r => RELI[r].n).join(', '), note: 'Waffen der Güte 5 – liegen im Lager, anlegen im Reiter „Ausrüsten“.' };
-    },
-    draw: (g, X, Y, u, D) => {
-      for (let i = 0; i < 9; i++) {
-        const a = -0.8 + (i / 8) * 1.6,
-          x = X + (i - 4) * 0.8 * u,
-          y = Y + ((i * 7) % 3) * 0.6 * u;
-        g.save();
-        g.translate(x, y);
-        g.rotate(a * 0.4);
-        D.rect(-0.18 * u, -3 * u, 0.36 * u, 3 * u), D.fill('#c8ced6', '#4e5660', 0.1);
-        D.rect(-0.8 * u, -0.4 * u, 1.6 * u, 0.35 * u), D.fill('#8a6a3a');
-        g.restore();
-      }
-    }
-  },
-  hexe: {
-    n: 'Die Hütte der Kräuterhexe',
-    w: 'drei edle Rohstoffe (Güte 5) und ein seltener Stein für den Sieger',
-    win: who => {
-      const L = [0, 1, 2].map(() => ({ type: 'st', k: ['u', 'a', 'k'][rnd(3)], q: 5 })),
-        r = { type: 'st', k: ESR[rnd(ESR.length)], q: 2 };
-      (who === 'me' ? S.stash : who.stash).push(...L, r);
-      return { gen: 1, kick: 'Glückwunsch', h: SITE2.hexe.n, items: [...L, r], t3: [...L, r].map(stName).join(', '), note: 'Alles liegt im Lager.' };
-    },
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 3 * u, 2.4 * u);
-      D.circ(X, Y, 2.4 * u), D.fill('#2a2622', '#111', 0.3);
-      D.circ(X, Y, 1.8 * u), D.fill('#5ab04a');
-      D.circ(X - 0.5 * u, Y - 0.4 * u, 0.4 * u), D.fill('#a8f08a');
-      D.circ(X + 0.6 * u, Y + 0.3 * u, 0.3 * u), D.fill('#a8f08a');
-      [[-2.6, 1.6], [2.6, 1.6], [0, -2.6]].forEach(([dx, dy]) => (D.circ(X + dx * u, Y + dy * u, 0.5 * u), D.fill('#ff8a2f')));
-    }
-  },
-  jagd: {
-    n: 'Halle der Wilden Jagd',
-    w: 'das Horn der Wilden Jagd für den Sieger',
-    ar: ['xJA', 'Horn der Wilden Jagd', { ini: 2, atk: 2 }, { hunt: 3 }, 'GE', '#c48a52', 'b'],
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 3.6 * u, 2.4 * u);
-      D.rect(X - 3.4 * u, Y - 2 * u, 6.8 * u, 4 * u), D.fill('#3a2a1e', '#1a120a', 0.3);
-      for (let i = -1; i <= 1; i += 2) {
-        g.strokeStyle = '#e8dcc0';
-        g.lineWidth = 0.3 * u;
-        g.beginPath();
-        g.moveTo(X, Y - 0.6 * u);
-        g.quadraticCurveTo(X + i * 2.6 * u, Y - 1.2 * u, X + i * 3 * u, Y - 3.6 * u);
-        g.moveTo(X + i * 1.6 * u, Y - 1 * u);
-        g.lineTo(X + i * 2 * u, Y - 2.6 * u);
-        g.stroke();
-      }
-      D.circ(X, Y - 0.4 * u, 0.8 * u), D.fill('#c48a52', '#5a3a1e', 0.15);
-    }
-  },
-  kloster: {
-    n: 'Das Kloster der Schreiber',
-    w: 'zwei Teile der Schatzkarte für den Sieger',
-    win: who => {
-      if (who !== 'me') {
-        who.stash.push({ type: 'st', k: 'a', q: 4 });
-        return {};
-      }
-      const t = tmapGain(2);
-      return { gen: 1, kick: 'Glückwunsch', h: SITE2.kloster.n, ic: '🗺', t3: 'Zwei Teile der Schatzkarte', note: t };
-    },
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 3 * u, 2.4 * u);
-      D.rect(X - 2.4 * u, Y - 1.6 * u, 4.8 * u, 3.2 * u), D.fill('#6b4a2a', '#3a220f', 0.25);
-      D.rect(X - 2 * u, Y - 1.3 * u, 1.9 * u, 2.6 * u), D.fill('#efe4c4', '#8a7a5a', 0.1);
-      D.rect(X + 0.1 * u, Y - 1.3 * u, 1.9 * u, 2.6 * u), D.fill('#efe4c4', '#8a7a5a', 0.1);
-      g.strokeStyle = '#7a2a2a';
-      g.lineWidth = 0.12 * u;
-      g.beginPath();
-      g.moveTo(X + 0.4 * u, Y - 0.8 * u);
-      g.lineTo(X + 1.2 * u, Y);
-      g.lineTo(X + 0.6 * u, Y + 0.8 * u);
-      g.stroke();
-      D.circ(X + 1.2 * u, Y, 0.2 * u), D.fill('#c8323a');
-    }
-  },
-  laterne: {
-    n: 'Die Moorlaterne',
-    w: 'die Moorlaterne für den Sieger',
-    ar: ['xLA', 'Moorlaterne', { hp: 6, ini: 1 }, { shade: 1 }, 'MA', '#b8f080', 'a'],
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 1.6 * u, 1.2 * u);
-      D.rect(X - 0.15 * u, Y - 4 * u, 0.3 * u, 4.2 * u), D.fill('#3a2a1e');
-      D.rect(X - 0.9 * u, Y - 3.8 * u, 1.8 * u, 0.25 * u), D.fill('#3a2a1e');
-      D.circ(X + 0.8 * u, Y - 2.8 * u, 0.8 * u), D.fill('#d8ff9a', '#4a6a2a', 0.15);
-      D.circ(X + 0.8 * u, Y - 2.8 * u, 0.35 * u), D.fill('#ffffff');
-    }
-  },
-  galgen: {
-    n: 'Der Galgenhügel',
-    w: 'das Henkersbeil für den Sieger',
-    ar: ['xGA', 'Henkersbeil', { atk: 4 }, { dread: 1 }, 'LI', '#8a8f98', 'w'],
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 3 * u, 1.6 * u);
-      D.rect(X - 2.6 * u, Y - 0.2 * u, 0.5 * u, 1.4 * u), D.fill('#3a2a1e');
-      D.rect(X - 2.6 * u, Y - 5 * u, 0.5 * u, 5 * u), D.fill('#4a3424', '#1a120a', 0.12);
-      D.rect(X - 2.6 * u, Y - 5 * u, 4.4 * u, 0.5 * u), D.fill('#4a3424', '#1a120a', 0.12);
-      g.strokeStyle = '#a89a70';
-      g.lineWidth = 0.15 * u;
-      g.beginPath();
-      g.moveTo(X + 1.4 * u, Y - 4.5 * u);
-      g.lineTo(X + 1.4 * u, Y - 2.6 * u);
-      g.arc(X + 1.4 * u, Y - 2.1 * u, 0.5 * u, -Math.PI / 2, Math.PI * 1.5);
-      g.stroke();
-      D.poly([[X + 0.2, Y + 0.6], [X + 1.6, Y - 0.6], [X + 2.2, Y + 0.4], [X + 1.2, Y + 1.2]], u, X, Y), D.fill('#c8ced6', '#4e5660', 0.12);
-    }
-  },
-  eisthron: {
-    n: 'Der Eisthron',
-    w: 'die Eiskrone für den Sieger',
-    ar: ['xEI', 'Eiskrone', { arm: 3, hp: 8 }, { freeze: 1 }, 'GE', '#9fd8ff', 'a'],
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 3 * u, 2.4 * u);
-      D.poly([[X - 2.6, Y + 1.8], [X - 2.6, Y - 1.4], [X - 1.6, Y - 3.6], [X - 0.6, Y - 1.8], [X, Y - 4.4], [X + 0.6, Y - 1.8], [X + 1.6, Y - 3.6], [X + 2.6, Y - 1.4], [X + 2.6, Y + 1.8]], u, X, Y), D.fill('#bfe6ff', '#4a7a9a', 0.2);
-      D.rect(X - 1.6 * u, Y - 0.6 * u, 3.2 * u, 2 * u), D.fill('#8ac8f0');
-      D.poly([[X - 0.9, Y - 0.2], [X - 0.9, Y - 1.1], [X - 0.45, Y - 0.6], [X, Y - 1.3], [X + 0.45, Y - 0.6], [X + 0.9, Y - 1.1], [X + 0.9, Y - 0.2]], u, X, Y), D.fill('#e8f6ff', '#4a7a9a', 0.1);
-    }
-  },
-  mammut: {
-    n: 'Der Mammutfriedhof',
-    w: 'die Stoßzahn-Standarte für den Sieger',
-    ar: ['xMA', 'Stoßzahn-Standarte', { hp: 10, arm: 1 }, { steady: 1, fear: 1 }, 'GE', '#efe4c4', 'b'],
-    draw: (g, X, Y, u, D) => {
-      D.ell(X, Y + 0.4 * u, 3 * u, 1.6 * u), D.fill('#c8c2b8', '#7a746a', 0.2);
-      g.strokeStyle = '#f2ead8';
-      g.lineWidth = 0.6 * u;
-      g.lineCap = 'round';
-      for (const i of [-1, 1]) {
-        g.beginPath();
-        g.moveTo(X + i * 1.2 * u, Y);
-        g.quadraticCurveTo(X + i * 4 * u, Y - 0.6 * u, X + i * 2.6 * u, Y - 4 * u);
-        g.stroke();
-      }
-      g.lineCap = 'butt';
-    }
-  },
-  eisheer: {
-    n: 'Die gefrorene Armee',
-    w: 'ein erfahrenes Regiment taut auf und folgt dem Sieger',
-    win: who => {
-      const f = who === 'me' ? S.fac : who.fac,
-        t = site2Best(f);
-      if (!t) return null;
-      const x = who === 'me' ? mk(t) : mk(t, '');
-      if (x.s != null) x.s = Math.max(x.s || 1, 2);
-      (who === 'me' ? S.units : who.units).push(x);
-      return { gen: 1, kick: 'Eine Entdeckung', h: SITE2.eisheer.n, ic: unitIcon(t), t3: `${U[t].n} ★★`, note: `${roleName(t)}, zwei Sterne. Steht in deiner Reserve.` };
-    },
-    draw: (g, X, Y, u, D) => {
-      D.ell(X, Y, 4 * u, 2.6 * u), D.fill('rgba(190,230,255,0.85)', '#6a9ab8', 0.25);
-      for (let i = 0; i < 12; i++) {
-        const x = X + ((i % 4) - 1.5) * 1.5 * u,
-          y = Y + (Math.floor(i / 4) - 1) * 1.2 * u;
-        D.circ(x, y, 0.45 * u), D.fill('#5a6a7a', '#2a3a4a', 0.1);
-        D.rect(x - 0.08 * u, y - 1.4 * u, 0.16 * u, 1.3 * u), D.fill('#8a9aa8');
-      }
-      D.ell(X - 1.6 * u, Y - 1 * u, 1.6 * u, 0.6 * u), D.fill('rgba(255,255,255,0.35)');
-    }
-  },
-  kurgan: {
-    n: 'Der Kurgan des Khans',
-    w: 'der Bogen des Khans für den Sieger',
-    ar: ['xKU', 'Bogen des Khans', { atk: 3, ini: 2 }, { haste: 0.25 }, 'LI', '#d8a060', 'w'],
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 4 * u, 3 * u);
-      D.ell(X, Y, 3.8 * u, 2.9 * u), D.fill('#8a9a5a', '#4a5a2a', 0.25);
-      D.ell(X - 1 * u, Y - 0.8 * u, 2 * u, 1.2 * u), D.fill('rgba(255,255,220,0.18)');
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2 + 0.3,
-          x = X + Math.cos(a) * 4.6 * u,
-          y = Y + Math.sin(a) * 3.6 * u;
-        D.rect(x - 0.1 * u, y - 1.6 * u, 0.2 * u, 1.6 * u), D.fill('#5a3a1e');
-        D.ell(x, y - 1.8 * u, 0.4 * u, 0.6 * u), D.fill('#efe4c4', '#6b5a32', 0.08);
-      }
-    }
-  },
-  pferde: {
-    n: 'Die Tränke der Wildpferde',
-    w: 'Reiterei und zwei Pferde für den Sieger',
-    win: who => {
-      const f = who === 'me' ? S.fac : who.fac,
-        t = evBasic(f, 'reiter') || evBasic(f, 'leicht');
-      const P = [0, 1].map(() => ({ type: 'st', k: 'o', q: 3 }));
-      (who === 'me' ? S.stash : who.stash).push(...P);
-      if (t) (who === 'me' ? S.units : who.units).push(who === 'me' ? mk(t) : mk(t, ''));
-      return { gen: 1, kick: 'Glückwunsch', h: SITE2.pferde.n, ic: t ? unitIcon(t) : '', items: P, t3: `${t ? U[t].n + ' und ' : ''}2 Pferde (Güte 3)`, note: 'Die Reiter stehen in deiner Reserve, die Pferde im Lager.' };
-    },
-    draw: (g, X, Y, u, D) => {
-      D.ell(X, Y, 3 * u, 2 * u), D.fill('#4a90b0', '#2a5a70', 0.2);
-      [[-3.2, -1.6, 0.4], [3, -1.2, -0.3], [-2.6, 2.2, -0.2], [2.8, 2, 0.5]].forEach(([dx, dy, r]) => {
-        g.save();
-        g.translate(X + dx * u, Y + dy * u);
-        g.rotate(r);
-        D.ell(0, 0, 1.2 * u, 0.5 * u), D.fill('#7a5232', '#3a220f', 0.1);
-        D.ell(1.2 * u, -0.2 * u, 0.5 * u, 0.3 * u), D.fill('#7a5232');
-        g.restore();
-      });
-    }
-  },
-  tempel: {
-    n: 'Der versunkene Tempel',
-    w: 'der goldene Skarabäus für den Sieger',
-    ar: ['xTE', 'Goldener Skarabäus', { hp: 8, ini: 1 }, { rebirth: 1 }, 'MA', '#ffd75a', 'a'],
-    draw: (g, X, Y, u, D) => {
-      D.ell(X, Y, 1.6 * u, 2 * u), D.fill('#e0b040', '#7a5a14', 0.2);
-      D.ell(X, Y - 2.2 * u, 0.8 * u, 0.6 * u), D.fill('#c89a30', '#7a5a14', 0.15);
-      g.strokeStyle = '#7a5a14';
-      g.lineWidth = 0.12 * u;
-      g.beginPath();
-      g.moveTo(X, Y - 2 * u);
-      g.lineTo(X, Y + 2 * u);
-      g.stroke();
-      [-1, 1].forEach(i => (D.ell(X + i * 2 * u, Y - 0.6 * u, 1.2 * u, 0.4 * u), D.fill('rgba(255,230,140,0.6)')));
-    }
-  },
-  koenigin: {
-    n: 'Das Grab der Sandkönigin',
-    w: 'das Stundenglas der Sandkönigin für den Sieger',
-    ar: ['xSQ', 'Stundenglas der Sandkönigin', { ini: 3, hp: 6 }, { rewind: 3 }, 'MA', '#f0d090', 'a'],
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 3 * u, 2.2 * u);
-      D.rect(X - 2.6 * u, Y - 1.8 * u, 5.2 * u, 3.6 * u), D.fill('#c8a870', '#6a5230', 0.3);
-      D.rect(X - 0.8 * u, Y - 1.4 * u, 1.6 * u, 0.3 * u), D.fill('#7a5a14');
-      D.rect(X - 0.8 * u, Y + 1.1 * u, 1.6 * u, 0.3 * u), D.fill('#7a5a14');
-      D.poly([[X - 0.6, Y - 1.1], [X + 0.6, Y - 1.1], [X, Y], [X + 0.6, Y + 1.1], [X - 0.6, Y + 1.1], [X, Y]], u, X, Y), D.fill('rgba(220,240,255,0.8)', '#6a8aa0', 0.08);
-      D.poly([[X - 0.35, Y + 1.05], [X + 0.35, Y + 1.05], [X, Y + 0.5]], u, X, Y), D.fill('#f0d090');
-    }
-  },
-  glas: {
-    n: 'Das Glasmeer',
-    w: 'zwei seltene Steine (Güte 3) und edler Kristall für den Sieger',
-    win: who => {
-      const L = [0, 1].map(() => ({ type: 'st', k: ESR[rnd(ESR.length)], q: 3 })),
-        k = { type: 'st', k: 'k', q: 6 };
-      (who === 'me' ? S.stash : who.stash).push(...L, k);
-      if (who === 'me') L.forEach(s => (S.col[s.k] = (S.col[s.k] || 0) + 1));
-      return { gen: 1, kick: 'Glückwunsch', h: SITE2.glas.n, items: [...L, k], t3: [...L, k].map(stName).join(', '), note: 'Alles liegt im Lager.' };
-    },
-    draw: (g, X, Y, u, D) => {
-      [[-1.6, -0.8, '#a8e0ff'], [1.2, -1.4, '#d0f0ff'], [0.4, 1, '#88c8f0'], [-1, 1.6, '#c0e8ff'], [2, 0.8, '#e0f8ff']].forEach(([dx, dy, c]) => {
-        D.poly([[X + dx * u, Y + (dy - 1.4) * u], [X + (dx + 0.9) * u, Y + dy * u], [X + dx * u, Y + (dy + 0.8) * u], [X + (dx - 0.9) * u, Y + dy * u]], 1, 0, 0);
-        D.fill(c, '#ffffff', 0.1);
-      });
-    }
-  },
-  schmiede: {
-    n: 'Die Schmiede des Feuerriesen',
-    w: 'alle angelegten Waffen und Rüstungen des Siegers werden um eine Güte besser',
-    win: who => {
-      if (who !== 'me') {
-        who.stash.push({ type: 'st', k: 'e', q: 5 });
-        return {};
-      }
-      let n = 0;
-      S.units.forEach(x =>
-        Object.entries(x.eq || {}).forEach(([sl, e]) => {
-          if (e && e.r && ['w', 'r'].includes(sl) && (e.q || 2) < 6) (e.q = (e.q || 2) + 1), n++;
-        })
-      );
-      let extra = '';
-      if (!n) {
-        const r = evRel('w', 4);
-        if (r) S.stash.push({ type: 'rel', r, q: 4 }), (extra = `Ohne angelegte Waffen schmiedet der Riese dir eine: ${RELI[r].n} (Güte 4).`);
-      }
-      return { gen: 1, kick: 'Glückwunsch', h: SITE2.schmiede.n, ic: '⚒', t3: n ? `${n} Waffen und Rüstungen gehärtet` : 'Eine neue Klinge', note: n ? 'Jede angelegte Waffe und Rüstung ist eine Güte besser (höchstens 6).' : extra };
-    },
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 3.6 * u, 2.4 * u);
-      D.poly([[X - 3, Y - 1], [X + 3, Y - 1], [X + 2, Y + 0.4], [X + 1, Y + 0.4], [X + 1.4, Y + 1.8], [X - 1.4, Y + 1.8], [X - 1, Y + 0.4], [X - 2, Y + 0.4]], u, X, Y), D.fill('#3a3a40', '#121216', 0.25);
-      D.rect(X - 2.4 * u, Y - 1.4 * u, 4.8 * u, 0.5 * u), D.fill('#5a5a62');
-      D.circ(X + 3.4 * u, Y + 1.6 * u, 1.2 * u), D.fill('#ff6a1a');
-      D.circ(X + 3.4 * u, Y + 1.6 * u, 0.6 * u), D.fill('#ffe07a');
-    }
-  },
-  obsidian: {
-    n: 'Der Obsidianaltar',
-    w: 'die Obsidianklinge für den Sieger',
-    ar: ['xOB', 'Obsidianklinge', { atk: 5 }, { pierceM: 1 }, 'LI', '#3a3040', 'w'],
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 3.4 * u, 2.4 * u);
-      D.rect(X - 3 * u, Y - 2 * u, 6 * u, 4 * u), D.fill('#1a1620', '#000', 0.3);
-      D.rect(X - 2.6 * u, Y - 1.6 * u, 2 * u, 1.2 * u), D.fill('rgba(160,120,220,0.25)');
-      g.save();
-      g.translate(X, Y);
-      g.rotate(0.5);
-      D.poly([[-0.3, 1.6], [0, -2.6], [0.3, 1.6]], u, 0, 0), D.fill('#2a2030', '#b48cff', 0.12);
-      D.rect(-1 * u, 1.4 * u, 2 * u, 0.4 * u), D.fill('#8a6ab8');
-      g.restore();
-    }
-  }
-};
+const SITE2 = ortTeil('ort');
 /* einfachste starke Einheit eines Volks: die wertvollste gewöhnliche (nicht selten, kein General) */
 const site2Best = f =>
   Object.keys(U)
@@ -44614,28 +44796,7 @@ if (typeof GFX !== 'undefined' && typeof gfxInit === 'function')
    Je Ort nur Zahlen: d = [Farbe, Stärke, Hof innen, Hof außen (Schritte; 0 = Anteil der Feldhöhe 0,55)],
    l = [[Farbe, Stärke, Radius], …] Leuchten am Ort, p = Teilchen [Art, Farbe(n), Zahl] (Art: spark, fog, snow, ember,
    dust, mote), sky = Licht vom Horizont [Farbe, Stärke] (oben, wie die Dämmerung am Hügelgrab). */
-const MOOD2 = {
-  quelle: { d: ['20,40,30', 0.22, 4, 0], l: [['180,255,230', 0.42, 6], ['255,240,190', 0.4, 2.5]], p: ['mote', ['220,255,240', '255,240,200'], 40] },
-  feen: { d: ['30,16,50', 0.5, 3, 14], l: [['220,170,255', 0.45, 6]], p: ['spark', ['230,190,255', '190,230,255', '255,220,250'], 80] },
-  koenig: { d: ['40,30,10', 0.3, 4, 0], l: [['255,224,140', 0.45, 6]], sky: ['255,210,120', 0.22] },
-  kaserne: { d: ['20,22,28', 0.5, 3, 12], l: [['255,170,90', 0.32, 4]], p: ['dust', ['200,190,170'], 30] },
-  klingen: { d: ['50,24,20', 0.4, 4, 0], l: [['230,236,246', 0.35, 5]], sky: ['255,120,80', 0.24] },
-  hexe: { d: ['14,26,12', 0.6, 2.5, 9], l: [['140,255,110', 0.5, 4]], p: ['fog', ['180,230,170'], 20] },
-  jagd: { d: ['24,14,8', 0.55, 3, 10], l: [['255,180,100', 0.4, 4]], p: ['ember', ['255,170,80'], 24] },
-  kloster: { d: ['30,24,14', 0.35, 4, 0], l: [['255,230,170', 0.4, 4]], sky: ['255,200,140', 0.2], p: ['dust', ['255,240,200'], 30] },
-  laterne: { d: ['10,22,14', 0.62, 2, 8], l: [['200,255,140', 0.55, 4], ['255,255,220', 0.5, 1.2]], p: ['fog', ['190,220,190'], 26] },
-  galgen: { d: ['18,16,26', 0.55, 3, 0], l: [['200,210,230', 0.25, 5]], sky: ['170,60,70', 0.26], p: ['fog', ['190,190,210'], 16] },
-  eisthron: { d: ['14,30,56', 0.45, 3, 12], l: [['180,230,255', 0.5, 6]], p: ['snow', ['240,250,255'], 90] },
-  mammut: { d: ['20,30,44', 0.38, 4, 0], l: [['230,240,255', 0.3, 5]], p: ['snow', ['240,250,255'], 70] },
-  eisheer: { d: ['12,24,48', 0.52, 3, 14], l: [['150,210,255', 0.5, 8]], p: ['snow', ['230,245,255'], 60] },
-  kurgan: { d: ['40,30,18', 0.3, 4, 0], l: [['255,220,150', 0.3, 5]], sky: ['255,160,80', 0.28] },
-  pferde: { d: ['30,24,14', 0.22, 5, 0], l: [['150,220,255', 0.35, 4]], sky: ['255,190,110', 0.24], p: ['dust', ['230,210,170'], 40] },
-  tempel: { d: ['30,20,6', 0.4, 3, 12], l: [['255,220,110', 0.55, 6]], p: ['dust', ['255,230,170'], 50] },
-  koenigin: { d: ['26,18,30', 0.45, 3, 0], l: [['255,230,160', 0.45, 5]], sky: ['120,90,200', 0.22], p: ['dust', ['240,220,170'], 40] },
-  glas: { d: ['10,16,30', 0.5, 4, 16], l: [['190,235,255', 0.5, 8]], p: ['spark', ['200,240,255', '255,255,255', '160,210,255'], 90] },
-  schmiede: { d: ['26,8,4', 0.55, 3, 12], l: [['255,120,40', 0.55, 6], ['255,220,120', 0.5, 2.4]], p: ['ember', ['255,140,50', '255,200,90'], 60] },
-  obsidian: { d: ['10,4,16', 0.62, 2.5, 10], l: [['180,120,255', 0.45, 5]], p: ['ember', ['200,140,255'], 30] }
-};
+const MOOD2 = ortTeil('stimmung');
 const mood2Parts = {
   /* funkelnde Punkte, über das Feld verstreut (dichter am Ort) */
   spark: (g, W, H, X, Y, u, C, n, r) => {
