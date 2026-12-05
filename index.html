@@ -14927,7 +14927,7 @@ const RELI = {
     zsm: { ini: 1, hp: 4 }
   };
 
-/* Autobattler · Formationen der Regimenter, Tross (META: Heeresvorteile mit Stufen), Formationen und Strategien des Generals, Aufklärung */
+/* Autobattler · Formationen der Regimenter, Merkmale der Einheiten, Aufklärer, Strategien des Generals, Aufklärung */
 /* Formationen: fest im Einheitenprofil (fmOf), keine Wahl im Spiel – wie im Tabletop steht jede Truppe in ihrer Ordnung */
 const FM = {
   line: { n: 'Linie', d: 'Gewöhnliche Schlachtreihe in Gliedern.' },
@@ -14957,52 +14957,14 @@ const FM = {
 };
 /* Tempo je Formation */
 const FMSPD = { tight: 0.7, square: 0.6 };
-/* Tross: Vorteile fürs ganze Heer. Jedes aufgestellte Regiment bringt seinen Vorteil mit; gleiche Vorteile sammeln sich:
-   1 / 3 / 5 Regimenter (TROSS_LV) = Stufe I / II / III. t = Wirkung je Stufe.
-   VORERST ABGESCHALTET (TROSS.on = false): keine Wirkung, keine Anzeige, kein Regel- und Tutorialtext.
-   Zum Wiedereinschalten TROSS.on auf true setzen – alles Übrige ist vorhanden und getestet.
-   Neuer Vorteil: hier eintragen, Einheiten zuordnen (11-units), Wirkung über trossLv(M, k) abfragen. */
-const TROSS = { on: false },
-  TROSS_LV = [1, 3, 5];
-const META = {
-  loot: { n: 'Plünderer', ic: 'b-coin', t: ['1 zufälliger Rohstoff', '2 zufällige Rohstoffe', '3 zufällige Rohstoffe'], d: 'Beute nach jedem Sieg.' },
-  hunt: { n: 'Jagd', ic: 'u-arrows', t: ['1 Leder', '2 Leder', '3 Leder'], d: 'Leder nach jedem Sieg.' },
-  drill: { n: 'Drill', ic: 'b-lines', t: ['20 % weniger', '33 % weniger', '45 % weniger'], d: 'Verluste kosten weniger Armee-Moral.' },
-  morale: { n: 'Zuversicht', ic: 'b-flag', t: ['+5 Moral', '+10 Moral', '+15 Moral'], d: 'Höhere Armee-Moral zu Beginn der Schlacht.' },
-  camp: { n: 'Lagerwache', ic: 'b-camp', t: ['Lager +8 LP', 'Lager +16 LP', 'Lager +24 LP'], d: 'Dein Lager hält mehr aus.' },
-  recon: {
-    n: 'Aufklärung',
-    ic: 'b-eye',
-    t: ['vorderste Linie des Gegners sichtbar', 'ganzes gegnerisches Heer sichtbar', 'ganzes Heer sichtbar, dein Heer kennt die Stellungen von Beginn an'],
-    d: 'Vor der Schlacht siehst du den Gegner („Gegner zeigen“).'
-  },
-  scent: { n: 'Spürnase', ic: 'u-wolf', t: ['aus 1,5-facher Entfernung', 'aus doppelter Entfernung', 'aus 2,5-facher Entfernung'], d: 'Versteckte Gegner (Wald, Dorf, Kornfeld) werden früher bemerkt.' },
-  siege: { n: 'Belagerungsgerät', ic: 'u-cannon', t: ['1 Schanze', '2 Schanzen', '3 Schanzen'], d: 'Reißt vor der Schlacht gegnerische Schanzen ein.' },
-  fort1: { n: 'Pioniere', ic: 'b-grid', t: ['1 Schanze', '2 Schanzen', '3 Schanzen'], d: 'Gratis-Schanzen vor deiner Front.' },
-  weather: { n: 'Wetterkunde', ic: 'u-star', t: ['1-mal', '2-mal', '3-mal'], d: 'Wetter beim Aufstellen neu bestimmen (nicht im Mehrspieler).' },
-  burn: { n: 'Brandrodung', ic: 'u-torch', t: ['1 Wald', '2 Wälder', '3 Wälder'], d: 'Vor der Schlacht brennt Wald im Feindgebiet nieder.' },
-  grove: { n: 'Hain', ic: 'u-leafstaff', t: ['1 Wald', '2 Wälder', '3 Wälder'], d: 'Vor der Schlacht wächst Wald in deinem Gebiet.' }
-};
-/* Aufklärer (Einheiten mit dem Vorteil „Aufklärung“) dürfen SCOUT_Y Schritt vor dem Aufstellungsstreifen stehen.
-   Gilt unabhängig vom abgeschalteten Tross. zoneY = vorderste erlaubte Linie (Mitte der Einheit kommt F.d / 2 dahinter). */
+/* Merkmale der Einheiten (meta an der Einheit): recon = Aufklärer (darf ins Vorfeld), drill = geübter im Manövrieren
+   (setDens). Die übrigen Namen (loot, hunt, morale, camp, scent, siege, weather, burn …) stammen vom Tross, der am 5.12.
+   entfernt wurde (Florens: „raus“); sie haben keine Wirkung mehr. */
+/* Aufklärer (Einheiten mit dem Merkmal recon) dürfen SCOUT_Y Schritt vor dem Aufstellungsstreifen stehen.
+   zoneY = vorderste erlaubte Linie (Mitte der Einheit kommt F.d / 2 dahinter). */
 const SCOUT_Y = 15,
   isScout = t => !!U[t] && !U[t].king && (U[t].meta || []).includes('recon'),
   zoneY = t => (U[t].king ? ZC : isScout(t) ? ZY - SCOUT_Y : ZY);
-/* Vorteile eines Heeres: { Vorteil: [Namen der Regimenter, die ihn bringen] } */
-const actMeta = units => {
-  const M = {};
-  units.forEach(u => {
-    if (!U[u.t].king)
-      (U[u.t].meta || []).forEach(m => {
-        (M[m] = M[m] || []).push(U[u.t].n);
-      });
-  });
-  return M;
-};
-/* Stufe 0–3 eines Vorteils und Zahl der Regimenter bis zur nächsten Stufe */
-const trossN = (M, k) => (TROSS.on && M && Array.isArray(M[k]) ? M[k].length : 0),
-  trossLv = (M, k) => TROSS_LV.filter(x => trossN(M, k) >= x).length,
-  trossTxt = k => `${META[k].d} ${META[k].t.map((x, i) => 'I'.repeat(i + 1) + ': ' + x).join(' · ')}`;
 /* Strategien des Generals. place = Aufstellung (formPos). Die Strategie bestimmt, welche Aufgaben der General im Kampf
    verteilt (22-command.js). Dazu je Volk eine eigene (Feld fac, 22-strat-volk.js). Die Karten nennen keine historischen
    Schlachten mehr (Florens, 4.12.: „Im UI die Referenz zur echten Schlacht rausnehmen“). */
@@ -15086,10 +15048,8 @@ const stratBest = units =>
       .slice(0, 3)
       .map(x => x[0]);
 
-/* Boni geben nur Regimenter, die auf dem Feld stehen (Reserve zählt nicht) – wie bei den KI-Heeren */
-const fieldMeta = () => actMeta(S.units.filter(u => u.pos)),
-  /* Stufe des Generals auf dem Feld (oder im Stab ohne Regiment); 0 = keiner da */
-  genOnField = () =>
+/* Stufe des Generals auf dem Feld (oder im Stab ohne Regiment); 0 = keiner da */
+const genOnField = () =>
     genLv(
       S.units.filter(u => u.pos),
       S.chr || []
@@ -15098,11 +15058,10 @@ const fieldMeta = () => actMeta(S.units.filter(u => u.pos)),
   genRes = () => !genOnField() && genLv(S.units, S.chr || []) > 0,
   genResTxt = () =>
     `Dein ${(u => (u ? CHR[u.ch.c].n : genName(S.fac)))(S.units.find(u => u.ch && CHR[u.ch.c].gen))} steht mit seinem Regiment in der Reserve – stell es auf, sonst gilt er als abwesend.`,
-  /* Aufklärung vor der Schlacht (Tross): Stufe I zeigt die vorderste Linie, ab II das ganze Heer,
-     III gibt dem eigenen Heer zusätzlich die gegnerischen Stellungen von Beginn an (know) */
-  reconLv = () => trossLv(fieldMeta(), 'recon'),
-  hasRecon = () => reconLv() >= 1,
-  fullView = () => reconLv() >= 2;
+  /* Gegner vor der Schlacht zeigen („Gegner zeigen“, 41-board.js, 42-panels.js): Den Zugang gab der Tross-Vorteil
+     Aufklärung. Seit der Tross entfernt ist, gibt es keinen Weg dazu – die Anzeige selbst ist noch vorhanden. */
+  hasRecon = () => false,
+  fullView = () => false;
 
 /* Autobattler · Charaktere: Unteroffiziere, Helden, Magier und Generäle schließen sich Regimentern an */
 /* Namen je Volk eigen (Barbaren, Dunkelelfen, Zwerge, Ork-Ritter, Hochelfen). rk = Rang: 1 Unteroffizier, 2 Held/Spezialist, 3 General.
@@ -22935,9 +22894,7 @@ function computeV(us) {
       if (o.side === s) continue;
       const fo = inForest(o),
         /* versteckt: Wald und Dorf ab 8, Kornfeld ab 15, Schattenläufer im Wald ab 3 */
-        lim0 = fo && UB(o).stealth ? 3 : fo || inVillage(o) ? 8 : inField(o) ? 15 : 0,
-        /* Spürnase (Tross): Versteckte bemerkt man je Stufe aus größerer Entfernung (×1,5 / ×2 / ×2,5) */
-        lim = lim0 * (1 + 0.5 * (CTX.scent[s] || 0));
+        lim = fo && UB(o).stealth ? 3 : fo || inVillage(o) ? 8 : inField(o) ? 15 : 0;
       for (const [w] of eyes) {
         const d = dist(w, o);
         if (!seesO(w, o)) continue;
@@ -22952,8 +22909,6 @@ function computeV(us) {
       if (o.side !== s && V.has(o.id)) CTX.mem[s].set(o.id, { x: o.x, y: o.y, t: CTX.t, k: !!UB(o).king });
   }
 }
-/* Drill (Tross): Anteil der Moral, den ein Verlust je Stufe 0–3 kostet */
-const DRILLF = [1, 0.8, 2 / 3, 0.55];
 let bid = 0;
 function bu(u, side, bn) {
   const st = stats(u),
@@ -23248,7 +23203,7 @@ function hurt(t, v, us, src) {
     if (CTX && !T.king)
       CTX.mor[t.side] = Math.max(
         0,
-        CTX.mor[t.side] - Math.round(CTX.ml[t.side] * DRILLF[(CTX.drill && CTX.drill[t.side]) || 0])
+        CTX.mor[t.side] - Math.round(CTX.ml[t.side])
       );
   }
   if (t.hp <= 0 && T.spawn && !t.sp) {
@@ -24662,11 +24617,9 @@ function assess(us) {
 function simCtx(m, w, opt) {
   return {
     R: m ? cloneR(baked(m, w === 'frost')) : null,
-    drill: opt.drill || [0, 0],
     w,
     mor: (opt.mor ? [...opt.mor] : [100, 100]).map((v, s) => v + ((opt.form || [])[s] === 'linie' ? 10 : 0)),
     form: opt.form || ['', ''],
-    scent: opt.scent || [0, 0],
     /* selbst gepflanzte Haine je Seite (Welkender Hain, 42-hain.js): dann kein Wäldchen zu Beginn */
     hain: opt.hain || [0, 0],
     /* Stufe eines Generals ohne Regiment (führt vom Lager aus) */
@@ -27628,8 +27581,6 @@ function startRound() {
   S.dr = { p: 0, packs: [], pk: 0 };
   S.alcOut = null;
   S.wx = S.mp ? S.mpWx || 'klar' : rollWx();
-  S.wxUsed = 0;
-  S.fort1 = 0;
   S.phase = 'build';
   S.step = 'draft';
   S.pend = -1;
@@ -27718,7 +27669,7 @@ function draftDone() {
       ? S.mp.rest
         ? 'Draft abgeschlossen. Du setzt diese Runde aus – bau dein Heer für die nächste Schlacht.'
         : `Draft abgeschlossen. ${S.ename} stellt selbst auf – sein Heer siehst du erst in der Schlacht.`
-      : `Draft abgeschlossen. ${S.ename} hat aufgestellt${TROSS.on ? ' – mit Aufklärung zeigt „Gegner zeigen“ die Armee' : ''}.`;
+      : `Draft abgeschlossen. ${S.ename} hat aufgestellt.`;
 }
 const canTake = it => true;
 function take(it) {
@@ -28743,31 +28694,27 @@ function aiVorfeld(us, side, m) {
    Seite B wird für die Rechnung um 180° gedreht (x → GW − x, y → GH − y), außer abs = 1
    (KI-Heer, das schon oben aufgestellt ist). So rechnet der Server auch Mensch gegen Mensch. */
 const flipP = p => ({ ...p, x: +(GW - p.x).toFixed(2), y: +(GH - p.y).toFixed(2) });
-/* Seiten-Beschreibung für battle(): Einheiten, Seitenbonus (b: Lagerwache), Tross-Vorteile (M), Strategie */
+/* Seiten-Beschreibung für battle(): Einheiten, Seitenbonus (b: Lagerwache), Strategie */
 function mySide() {
-  const M = fieldMeta();
   return {
     n: '',
     fac: S.fac,
     us: [...fielded()],
-    b: { kHp: 8 * trossLv(M, 'camp') },
-    M,
+    b: { kHp: 0 },
     form: genOnField() ? (STRAT[S.form] ? S.form : 'linie') : '',
     gen: freeGen(S.chr),
-    know: reconLv() >= 3 ? 1 : 0,
+    know: 0,
     /* Welkender Hain: selbst gepflanzte Haine stehen schon in der Karte – dann kein Wäldchen unter dem Heer (42-hain.js) */
     hain: typeof hainMods === 'function' && S.fac === 'gr' && !S.mp ? hainMods().length : 0
   };
 }
 function aiSide(ai) {
-  const M = actMeta(ai.army);
   return {
     abs: 1,
     n: ai.n,
     fac: ai.fac,
     us: [...ai.army],
-    b: { kHp: 8 * trossLv(M, 'camp') },
-    M,
+    b: { kHp: 0 },
     form: STRAT[ai.form] ? ai.form : '',
     gen: freeGen(ai.chr),
     know: 0
@@ -28780,61 +28727,14 @@ function battle(A, B, m, wx) {
   if (isLat(m) && !LATF.on) return latRun(m, () => battle(A, B, m, wx));
   const fl = B.abs ? p => p : flipP,
     bU = B.abs ? B.us : B.us.map(u => (u.pos ? { ...u, pos: fl(u.pos) } : u)),
-    S2 = [A, B],
-    R = baked(m),
-    pt = (y0, y1, f) => {
-      for (let k = 0; k < 120; k++) {
-        const x = 4 + Math.random() * (GW - 8),
-          y = y0 + Math.random() * (y1 - y0);
-        if (f(ci(x, y), x, y)) return [x, y];
-      }
-      return null;
-    },
-    mod = o => {
-      /* Geländeänderungen bleiben in Bildschirm-Koordinaten */
-      if (LATF.on) [o.x, o.y] = toDisp(o.x, o.y);
-      o.x = +o.x.toFixed(1);
-      o.y = +o.y.toFixed(1);
-      m.mods.push(o);
-    },
     U2 = [A.us, bU];
-  [0, 1].forEach(s => {
-    const M = S2[s].M,
-      foeHalf = y => (s ? y > GH / 2 : y < GH / 2);
-    /* Tross: je Stufe eine Schanze einreißen, einen Wald niederbrennen, einen Wald wachsen lassen */
-    const f = R.forts.filter(([, y]) => foeHalf(y));
-    for (let n = trossLv(M, 'siege'); n > 0 && f.length; n--) {
-      const [x, y] = f.splice(rnd(f.length), 1)[0];
-      mod({ k: 'D', x, y, r: 1 });
-    }
-    const burnt = [];
-    for (let n = trossLv(M, 'burn'); n > 0; n--) {
-      const far = (i, x, y) => R.ter[i] === 1 && !burnt.some(b => Math.hypot(b[0] - x, b[1] - y) < 10),
-        p = s ? pt(GH / 2 + 2, GH - 2, far) : pt(2, GH / 2 - 2, far);
-      if (p) burnt.push(p), mod({ k: 'A', x: p[0], y: p[1], r: 6 });
-    }
-    const grown = [];
-    for (let n = trossLv(M, 'grove'); n > 0; n--) {
-      const ok = (i, x, y) =>
-          !grown.some(g => Math.hypot(g[0] - x, g[1] - y) < 9) &&
-          R.dep[i] < 0.15 &&
-          R.ter[i] === 0 &&
-          !U2[s].some(u => u.pos && Math.hypot(u.pos.x - x, u.pos.y - y) < 6),
-        p = s ? pt(2, GH - ZY - 2, ok) : pt(ZY + 2, GH - 2, ok);
-      if (p) grown.push(p), mod({ k: 'W', x: p[0], y: p[1], r: 4 });
-    }
-  });
-  /* Startmoral: Zuversicht +5 je Stufe */
-  const mor = s => 100 + 5 * trossLv(S2[s].M, 'morale'),
-    bf = [A.form || '', B.form || ''];
+  const bf = [A.form || '', B.form || ''];
   const r = simulate(U2[0], U2[1], false, A.b, B.b, {
     genFree: [A.gen || 0, B.gen || 0],
     form: bf,
     map: m,
     w: wx,
-    drill: [trossLv(A.M, 'drill'), trossLv(B.M, 'drill')],
-    mor: [mor(0), mor(1)],
-    scent: [trossLv(A.M, 'scent'), trossLv(B.M, 'scent')],
+    mor: [100, 100],
     know: [A.know || 0, B.know || 0],
     hain: [A.hain || 0, B.hain || 0]
   });
@@ -28895,36 +28795,12 @@ function applyRes(r) {
   hookEmit('battle', r);
   S.bf = r.bf;
 }
-/* Pioniere auf dem Feld setzen ihre Gratis-Schanzen (eine je Stufe) selbst vor die eigene Front */
-function autoFort() {
-  if (latBuild()) return withFrame(S.map, () => autoFort());
-  const lv = trossLv(fieldMeta(), 'fort1');
-  if (!lv || S.fort1 === S.round) return;
-  S.fort1 = S.round;
-  const R = baked(S.map),
-    on = onboard(),
-    cx = on.length ? on.reduce((a, u) => a + u.pos.x, 0) / on.length : GW / 2,
-    set = [];
-  for (let k = 0; k < 120 && set.length < lv; k++) {
-    const x = cx + (Math.random() - 0.5) * 40,
-      y = ZY + 2 + Math.random() * 6;
-    if (
-      standR(R, 'foot', x, y) &&
-      !on.some(u => Math.hypot(u.pos.x - x, u.pos.y - y) < 5) &&
-      !set.some(p => Math.hypot(p[0] - x, p[1] - y) < 9)
-    ) {
-      set.push([x, y]);
-      S.map.mods.push({ k: 'X', x: +x.toFixed(1), y: +y.toFixed(1), r: 4.5 });
-    }
-  }
-}
 function fight() {
   if (!onboard().length) {
     S.msg = 'Stelle mindestens eine Einheit aufs Feld.';
     return;
   }
   if (S.picks > 0) autoDraft();
-  autoFort();
   if (S.mp) return mpFight();
   const A = mySide(),
     B = aiSide(S.opp);
@@ -28986,17 +28862,6 @@ function next() {
   S.showRep = false;
   S.routeHide = false; /* danach öffnet sich die Kartenwahl als Fenster */
   const o = S.res.out;
-  if (o === 'win') {
-    const M = fieldMeta(),
-      add = k => {
-        {
-          S.stash.push({ type: 'st', k });
-          S.col[k] = (S.col[k] || 0) + 1;
-        }
-      };
-    for (let n = trossLv(M, 'loot'); n > 0; n--) add(RK[rnd(RK.length)]);
-    for (let n = trossLv(M, 'hunt'); n > 0; n--) add('l');
-  }
   if (S.mp) return mpNext();
   if (endless() && livesLeft() <= 0) {
     /* Endlosmodus: mit der letzten Niederlage endet der Feldzug; gewertet wird der Score */
@@ -44939,7 +44804,6 @@ function abilH(T, u) {
     L.push(['Aufklärer', `darf beim Aufstellen ${SCOUT_Y} Schritt vor dem Streifen stehen (Vorfeld)`]);
   if (KETTE.on && hasNCO(Object.keys(U).find(k => U[k] === T)))
     L.push(['Unteroffizier', `gibt die Aura des Generals weiter, wenn es höchstens ${KETTE.r} Schritt neben dem General oder einem anderen Regiment mit Unteroffizier steht`]);
-  if (TROSS.on) (T.meta || []).forEach(k => L.push(['Tross · ' + META[k].n, trossTxt(k)]));
   const desc = [T.dx, T.d].filter(Boolean).join(' ');
   if (ABS) return `<div class="abl kurz">${L.map(([n]) => `<b>${n}</b>`).join('') || '<span>—</span>'}</div>`;
   return `<div class="abl">${desc ? `<p class="abd">${desc}</p>` : ''}${L.map(([n, t]) => `<p><b>${n}</b>${t ? ' – ' + t : ''}</p>`).join('') || '<p>—</p>'}</div>`;
@@ -45660,14 +45524,10 @@ function actButtons(B, su) {
           `<div class="obar"><span class="oname">${uname(su.t, su.el)}${su.ch ? ' · ' + CHR[su.ch.c].n : ''}${su.pos ? '' : ' (Reserve)'}</span>${ordUI(su).h}${su.pos ? btn('reserve', 'In Reserve') : ''}</div><p class="odesc">${ordUI(su).d}</p>`
         );
       else {
-        b.push(...(TESTB ? [btn('autoP', 'Automatisch aufstellen · Test')] : []), btn('allRes', 'Alle in Reserve'), trossHTML(fieldMeta()));
+        b.push(...(TESTB ? [btn('autoP', 'Automatisch aufstellen · Test')] : []), btn('allRes', 'Alle in Reserve'));
         /* Strategie des Generals: Befehlsleiste unter der Karte (cmdBar) und Fenster (stratModal) */
       }
       pv();
-      /* Wetterkunde (Tross): je Stufe einmal je Schlacht neues Wetter – nicht im Mehrspieler, dort legt der Server
-         das Wetter für beide Seiten fest */
-      const wxN = S.mp ? 0 : trossLv(fieldMeta(), 'weather') - (S.wxUsed || 0);
-      if (wxN > 0) b.push(btn('wx', `Wetterkunde: neues Wetter (jetzt ${WX[S.wx].n}${wxN > 1 ? `, noch ${wxN}-mal` : ''})`));
       b.push(
         btn('go', 'Zurück: Rüsten').replace('data-a="go"', 'data-a="go" data-v="build"'),
         btn('fight', 'Kampf starten', false, 'main')
@@ -45709,18 +45569,6 @@ function renderActs(b, su) {
   $('navb').classList.toggle('stack', S.phase === 'route');
 }
 /* Tross beim Aufstellen: aktive Heeresvorteile mit Stufe, Wirkung und Weg zur nächsten Stufe */
-function trossHTML(M) {
-  if (!TROSS.on) return '';
-  const rows = Object.keys(META)
-    .filter(k => trossN(M, k))
-    .map(k => {
-      const n = trossN(M, k),
-        lv = trossLv(M, k),
-        nx = TROSS_LV[lv];
-      return `<div class="trs l${lv}">${ico(META[k].ic)}<span><b>${META[k].n} ${'I'.repeat(lv)}</b> ${META[k].t[lv - 1]} <small>– ${META[k].d}</small></span><small class="trn">${nx ? `${n}/${nx} → ${'I'.repeat(lv + 1)}` : 'voll'}</small></div>`;
-    });
-  return `<div class="tross"><p><b>Tross</b> – Vorteile deiner aufgestellten Regimenter. Gleiche sammeln sich: ${TROSS_LV.join(' / ')} Regimenter = Stufe I / II / III.</p>${rows.join('') || '<p class="note">Noch kein Vorteil – stell Regimenter auf.</p>'}</div>`;
-}
 /* Gewählte Einheit (eigene oder gegnerische) und Gegner-Vorschau */
 function renderSel(B, su, se) {
   $('selinfo').innerHTML = su ? selCard(su, 0) : se ? selCard(se, 1) : '';
@@ -47903,21 +47751,6 @@ function rulesHTML() {
           .join(' ')} Regimenter mit der Aufgabe <b>⇢ wartet auf den Einbruch</b> bleiben hinter der Front, bis ein eigenes Regiment im Nahkampf steht (spätestens nach ${SVX.welleT} s), und fallen dann über den gebundenen Feind her.`
       ])
     ) +
-    (!TROSS.on
-      ? ''
-      : sec(
-      'tross',
-      'Tross',
-      ul([
-        `Jedes Regiment bringt einen <b>Tross-Vorteil</b> fürs ganze Heer mit (steht auf seiner Karte). Er zählt nur, solange das Regiment <b>aufgestellt</b> ist – nicht in der Reserve.`,
-        `Gleiche Vorteile sammeln sich: <b>${TROSS_LV.join(' / ')} Regimenter</b> mit demselben Vorteil geben <b>Stufe I / II / III</b>. Beim Aufstellen zeigt die Tross-Liste alle aktiven Vorteile, ihre Stufe und wie viele Regimenter zur nächsten fehlen.`,
-        `Kombinierte Einheiten bringen die Vorteile beider Eltern mit. Die KI-Heere nutzen den Tross genauso.`
-      ]) +
-        tbl(
-          ['Vorteil', 'Wirkung', 'I', 'II', 'III'],
-          Object.values(META).map(m => [m.n, m.d, ...m.t])
-        )
-    )) +
     sec(
       'schlacht',
       'Schlacht',
@@ -47947,7 +47780,7 @@ function rulesHTML() {
       'moral',
       'Moral und Mut',
       ul([
-        `<b>Armee-Moral</b> startet bei 100 (Versorgung +25, ${TROSS.on ? 'Zuversicht +5 je Stufe, ' : ''}Schlachtreihe +10, Raubzug +10, Gewaltmarsch −25). Jedes gefallene Regiment kostet 72 geteilt durch die Armeegröße ${TROSS.on ? '(mit Drill je Stufe 20 / 33 / 45 % weniger)' : ''}, jede Flucht drei Viertel davon, jedes Sammeln gibt die Hälfte zurück. Unter 50: −1 Angriff, unter 25: −2 und kein Vorrücken (außer „Lager stürmen“). Bei 0 bricht die Armee – Niederlage. Mit höchstens 2 Einheiten: Todesboden, +2 Angriff ohne Moralabzug.`,
+        `<b>Armee-Moral</b> startet bei 100 (Versorgung +25, Schlachtreihe +10, Raubzug +10, Gewaltmarsch −25). Jedes gefallene Regiment kostet 72 geteilt durch die Armeegröße, jede Flucht drei Viertel davon, jedes Sammeln gibt die Hälfte zurück. Unter 50: −1 Angriff, unter 25: −2 und kein Vorrücken (außer „Lager stürmen“). Bei 0 bricht die Armee – Niederlage. Mit höchstens 2 Einheiten: Todesboden, +2 Angriff ohne Moralabzug.`,
         `<b>Mutprobe:</b> 2W6 gegen Standhaftigkeit (8 + Stufe − 1, +1 mit Sternen, + Rang des Charakters, +2 mit Furchtlos ★). Ausgelöst durch mehr als ein Fünftel LP-Verlust in 2 s, Treffer in Flanke oder Rücken, Furcht, Schlachtruf, Sturmangriff eines dichteren Gegners – und wenn ein Regiment allein (keine Verbündeten in 15 Schritt) einem Feind nahe kommt.`,
         `Abzüge: unter halben LP −1, unter einem Viertel −3, Flanke/Furcht/Sturmangriff −1, Rücken −2, allein −1, Armee-Moral unter 50 −1, unter 25 −3. Boni: Hügel +1, General oder Kriegsbanner in 15 Schritt +1.`,
         `<b>Flucht:</b> Wer höher würfelt, flieht, kämpft nicht und nimmt doppelten Schaden. Ohne Feind in der Nähe versucht er alle 2 s, sich zu sammeln. Wesen, Unerschütterliche und Rasende fliehen nie. Einzelkämpfer, Wesen, Kolosse und Plänkler sind nie „allein“.`
@@ -58918,13 +58751,6 @@ document.addEventListener('click', e => {
     speed,
     prev,
     equipA,
-    wx: () => {
-      if (!S.mp && trossLv(fieldMeta(), 'weather') > (S.wxUsed || 0)) {
-        S.wx = rollWx();
-        S.wxUsed = (S.wxUsed || 0) + 1;
-        S.msg = `Wetterkunde: neues Wetter ${WX[S.wx].n} – ${WX[S.wx].d}.`;
-      }
-    },
 
     report: () => {
       S.showRep = !S.showRep;
@@ -59273,16 +59099,6 @@ const TUTC = [
         t: () =>
           'Die Leiste unter der Heerliste zeigt, was vor dem Kampf noch offen ist – leuchtende Knöpfe brauchen dich. Unter der Karte zeigt die <b>Heerliste</b> alle Regimenter nach Rolle, mit Haken für die aufgestellten. Zum Umstellen ein Regiment antippen und die neue Stelle tippen; aufeinander gezogen tauschen zwei die Plätze. Mit zwei Fingern oder den Knöpfen + − zoomst du in die Karte. Steht ein General auf dem Feld, wählst du dort die <b>Strategie</b> deines Heeres – empfohlen werden die, die zu deiner Truppe passen. Pfeile auf der Karte zeigen sofort, was jedes Regiment vorhat; im Kampf trägt es dasselbe Zeichen am Feldzeichen. Ohne General handelt jedes Regiment für sich.'
       },
-      ...(TROSS.on
-        ? [
-      {
-        h: 'Tross',
-        el: '#acts .tross',
-        t: () =>
-          'Jedes aufgestellte Regiment bringt einen <b>Vorteil fürs ganze Heer</b> mit, etwa Drill oder Aufklärung. <b>1 / 3 / 5</b> Regimenter mit demselben Vorteil geben Stufe I / II / III – so lohnt es sich, ein Heer mit Schwerpunkt zu bauen.'
-      }
-          ]
-        : []),
       {
         h: 'Kampf starten',
         el: '#navb',
