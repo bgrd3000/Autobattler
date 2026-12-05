@@ -536,6 +536,7 @@ function gmonModel(o, el, ms, seen) {
     m.ghost = !!o.ghost;
     m.gone = 0;
     m.hp = o.max ? o.hp / o.max : 1;
+    m.ac = o.ac || 'h'; /* Kampf: Ausfall in 48-gfx-anim.js */
     const a = o.fa ?? (o.side ? Math.PI / 2 : -Math.PI / 2);
     if (!gfxGlide(m, o.x, o.y, a)) {
       m.t0 = performance.now();
