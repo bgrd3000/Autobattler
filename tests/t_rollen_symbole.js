@@ -11,3 +11,7 @@ const ohne = Object.keys(U).find(t => !ROLE[t] && !U[t].king);
 chk(!ohne || /<svg class="rty"/.test(rolSVG(ohne)), 'ohne feste Rolle: grobe Gruppe wie bisher');
 chk((rolLeg().match(/<svg/g) || []).length === 13, 'Legende mit 13 Rollen');
 chk(/<i class="rolt"[^>]*><svg class="rty"/.test(roleTag(K[0] || T[0])), 'Rollen-Marke (Einheitenkarte, Bauen) mit Symbol');
+// Fahne auf dem Schlachtfeld (bannerSVG): Rollen-Symbol, Lager behält sein Zeichen
+const tK = K[0], tKing = Object.keys(U).find(t => U[t].king && U[t].fac === 'zw');
+chk(bannerSVG(tK, 0, 1, '').includes(RSYM.karree) && bannerSVG(tK, 1, 1, '').includes(RSYM.karree), 'Fahne zeigt das Rollen-Symbol (beide Seiten)');
+chk(!tKing || !Object.values(RSYM).some(p => bannerSVG(tKing, 0, 1, '').includes(p)), 'Lager-Fahne ohne Rollen-Symbol');

@@ -386,9 +386,13 @@ function bannerSVG(t, side, st, el0) {
   /* Fahnentuch in eigener Gruppe: weht auf dem Spielfeld (CSS .tk .flg), Takt je Fahne versetzt */
   h += `<g class="flg" style="animation-delay:-${(Math.random() * 3).toFixed(2)}s">`;
   h += `<path d="${FLAG[fac] || 'M7 7H37V34H7Z'}" fill="${fl}" stroke="${rim}" stroke-width="1.7" stroke-linejoin="round"/>`;
-  h += bd
-    ? `<path d="M10 33L35 9.5" stroke="${rim}" stroke-width="2.6" stroke-linecap="round"/><use href="#${mi}" x="8.5" y="9" width="14" height="14" style="color:${ic}"/><use href="#${bd}" x="22.5" y="19" width="13" height="13" style="color:${ic}"/>`
-    : `<use href="#${T.king && FSH[fac] ? 'camp-' + fac : baseOf(t)}" x="11" y="9.5" width="22" height="22" style="color:${ic};--kb:${fl}"/>`;
+  /* Rollen-Symbol (Florens 5.12., Prio 6 „Klarere Fahnen“: 40-rollen-symbole.js) – das Lager behält sein Zeichen */
+  const rs = !T.king && typeof RSYM !== 'undefined' && RSYM[ROLE[t]];
+  h += rs
+    ? `<svg x="10" y="8" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${ic}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${rs}</svg>`
+    : bd
+      ? `<path d="M10 33L35 9.5" stroke="${rim}" stroke-width="2.6" stroke-linecap="round"/><use href="#${mi}" x="8.5" y="9" width="14" height="14" style="color:${ic}"/><use href="#${bd}" x="22.5" y="19" width="13" height="13" style="color:${ic}"/>`
+      : `<use href="#${T.king && FSH[fac] ? 'camp-' + fac : baseOf(t)}" x="11" y="9.5" width="22" height="22" style="color:${ic};--kb:${fl}"/>`;
   if (st > 1)
     h += `<text x="22" y="${bd ? 37 : 36}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#f2c64c" stroke="#2a1216" stroke-width="1.5" paint-order="stroke">${'★'.repeat(st)}</text>`;
   if (E)
