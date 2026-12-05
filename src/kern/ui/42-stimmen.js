@@ -36,14 +36,7 @@ const BARK = {
     gr: ['*Holz knarrt*', 'Wurzeln fassen.', 'Der Hain ist hier.'],
     mb: ['Ja, ja, hier, hier!', 'Viele sind wir, viele!', 'Fressen später, ja?']
   },
-  slot: {
-    w: ['Eine gute Klinge!', 'Damit schlagen wir doppelt so hart.', 'Endlich anständige Waffen.'],
-    r: ['Endlich Schutz!', 'Das hält was aus.', 'Jetzt soll mal einer durchkommen.'],
-    b: ['Unter diesem Banner weichen wir nicht!', 'Hoch die Fahne!', 'Seht, wie es weht!'],
-    t: ['Ich spüre seine Kraft.', 'Ein guter Glücksbringer.'],
-    a: ['Davon werden Lieder singen.', 'Ich spüre, wie es zu mir spricht.'],
-    c: ['Hoffentlich schmeckt es nicht so, wie es riecht.', 'Für den Notfall.']
-  },
+  slot: grpTeil('stimmen'),
   q: { lo: ['Na ja. Besser als nichts.', 'Etwas rostig, aber gut.'], hi: ['Das ist … meisterhaft.', 'So etwas habe ich noch nie gehalten.'] },
   lead: {
     gen: ['Folgt mir! Ich führe euch selbst.', 'Mit mir an der Spitze weicht keiner.', 'Heute schreiben wir Geschichte.'],

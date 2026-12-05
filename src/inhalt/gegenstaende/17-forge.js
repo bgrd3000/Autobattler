@@ -14,29 +14,8 @@ const FORGE = {
   /* Werkstoff → Form: Platz, Hauptwert, Güte-6-Fähigkeit der Form.
      fn: Name nach Güte des Werkstoffs (1–6) mit Geschlecht für nameMod – der Gegenstand heißt nicht nach dem Werkstoff
      (Florens, 4.12.: „Keine Feldsteinharnische"). Waffen und Rüstungen tragen ganze Regimenter: Mehrzahl. */
-  form: {
-    k: {
-      sl: 'w', main: 'atk', ic: 'LI', g6: { crit: 0.2 },
-      fn: [['Kurzschwerter', 'pl'], ['Breitschwerter', 'pl'], ['Kriegsklingen', 'pl'], ['Meisterklingen', 'pl'], ['Heldenklingen', 'pl'], ['Königsklingen', 'pl']]
-    },
-    t: {
-      sl: 'r', main: 'hp', ic: 'SI', g6: { rhalf: 1 },
-      fn: [['Steppröcke', 'pl'], ['Kettenhemden', 'pl'], ['Schuppenpanzer', 'pl'], ['Plattenpanzer', 'pl'], ['Prunkharnische', 'pl'], ['Drachenharnische', 'pl']]
-    },
-    s: {
-      sl: 'b', main: 'ld', ic: 'GE', g6: { banner: 1, aura: 1 },
-      fn: [['Wimpel', 'm'], ['Fähnlein', 'n'], ['Banner', 'n'], ['Standarte', 'f'], ['Heerbanner', 'n'], ['Kriegsstandarte', 'f']]
-    },
-    /* Arkan Güte 6: Aura doppelt so stark; Kräuter Güte 6: Trank doppelt so stark (Florens, 1.12.) – in forgeDef */
-    a: {
-      sl: 't', main: 'atk', ic: 'u-star', g6: {}, x2: 'aura',
-      fn: [['Glücksbringer', 'm'], ['Amulett', 'n'], ['Talisman', 'm'], ['Zauberreif', 'm'], ['Seherauge', 'n'], ['Weisenkrone', 'f']]
-    },
-    u: {
-      sl: 'c', main: 'heal', ic: 'KL', g6: {}, x2: 'use',
-      fn: [['Tinktur', 'f'], ['Trank', 'm'], ['Elixier', 'n'], ['Wundertrank', 'm'], ['Zaubersud', 'm'], ['Götternektar', 'm']]
-    }
-  },
+  /* aus den Gegenstandsgruppen (gruppen.js): schmiede-Block je Werkstoff, dazu der Platz (sl) */
+  form: Object.fromEntries(Object.keys(GRUPPEN).filter(p => GRUPPEN[p].werkstoff).map(p => [GRUPPEN[p].werkstoff, { sl: p, ...GRUPPEN[p].schmiede }])),
   /* Grundsteine: Wert je Basis (atk/hp in Anteilen des Regiments, sonst Punkte) und Güte-6-Fähigkeit */
   base: steinTeil('schmiede', 'el', s => !s.selten),
   /* Seltene Steine: Fähigkeit je Stufe 1–5 (Güte des Steins, gleiche addieren sich bis 5) und Güte-6-Sonderfähigkeit.

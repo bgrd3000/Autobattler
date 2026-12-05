@@ -22,6 +22,7 @@ tab('U',()=>fnless(U));tab('ROLE',()=>ROLE);tab('RELI',()=>fnless(RELI));tab('RE
 tab('STRAT',()=>fnless(STRAT));tab('CHR',()=>fnless(CHR));tab('FAC',()=>fnless(FAC));tab('RARE',()=>fnless(RARE));
 tab('MAPS',()=>Object.fromEntries(MAPS.map((m,i)=>[String(i).padStart(3,'0')+' '+m.n,fnless(m)])));
 tab('STEINLISTEN',()=>({RK,ESK,ESR}));tab('GRN',()=>GRN);tab('FAMN',()=>FAMN);tab('ELQN',()=>ELQN);tab('STONE',()=>STONE);tab('RAREF',()=>fnless(RAREF));tab('ARKSL',()=>ARKSL);tab('ELADJ',()=>ELADJ);tab('ELGEN',()=>ELGEN);tab('GLW_K',()=>GLW_K);tab('RKW',()=>RKW);tab('FORGEFN',()=>Object.fromEntries(Object.entries(FORGE.rare).map(([k,v])=>[k,[1,2,3,4,5].map(n=>v.lv(n))])));
+tab('GRUPPEN',()=>({SLU,SLC,SLN,SLI,TRSL,GRK,GRKH,RARENM,RAREG,RARESL,FGIC,FGRSL,slot:BARK.slot,form:fnless(FORGE.form)}));
 tab('BIOM',()=>fnless(BIOM));tab('BIOWX',()=>BIOWX);tab('BIO',()=>BIO);tab('BION',()=>BION);tab('TREES',()=>TREES);tab('CAMPG',()=>CAMPG);tab('FOEBIO',()=>FOEBIO);tab('NEUBIO',()=>NEUBIO);tab('BEUTEBIO',()=>BEUTE.bio);
 tab('HERO',()=>fnless(HERO));tab('FORGE',()=>fnless(FORGE));tab('VOLK',()=>fnless(VOLK));
 try{__log('text rules '+H(rulesHTML()))}catch(e){__log('text rules FEHLT '+e.message)}

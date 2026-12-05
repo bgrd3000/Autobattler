@@ -7,18 +7,7 @@
    3. Schein in der Farbe des stärksten Steins ab Gesamtgüte FGFX.glow, Funkelstern bei Artefakten.
    4. Rand in der Farbe der Seltenheit (wie alle Gegenstände).
    Neue Formen oder Steine: nur die Tabellen ergänzen. Fehlt ein Eintrag, gilt FGIC[form]._ (Grundbild der Form). */
-const FGIC = {
-  /* Waffe (Kristall) */
-  k: { _: 37, f: 80, i: 135, r: 116, b: 61, d: 87, l: 78, z: 92, y: 114, x: 72, g: 117, t: 183, v: 100, c: 188, a: 172 },
-  /* Rüstung (Stein) */
-  t: { _: 104, f: 136, i: 134, r: 159, b: 69, d: 90, l: 137, z: 65, y: 122, x: 151, g: 185, t: 168, v: 98, c: 115, a: 169 },
-  /* Banner (Silber): ein Grundbild, getönt */
-  s: { _: 71 },
-  /* Talisman (Arkan) */
-  a: { _: 10, f: 176, i: 141, r: 108, b: 7, d: 47, l: 120, z: 60, y: 41, x: 77, g: 126, t: 57, v: 30, c: 74, a: 139 },
-  /* Trank (Kräuter): nach Art, siehe FGIP */
-  u: { _: 0 }
-};
+const FGIC = grpTeil('bilder', 'stoff');
 /* Trank nach Art (FORGE.potion), Kräuter auf Güte 6: großer Trank */
 const FGIP = { heal: 150, haste: 54, rage: 128, ward: 121, fire: 27, big: 153 };
 /* Funkelstern der Artefakte (eigene Kopie: RARESTAR aus 40-icons.js gibt es seit dem 6. Zusammenführen nicht mehr) */
@@ -98,7 +87,7 @@ function forgeSVG(id, q) {
    Farbe → nächster Stein im Fundus; welches der drei Bilder, legt die Kennung fest (bleibt immer gleich).
    Ein Bild im Bilder-Zuordner (ISPR in 40-itemspr.js) geht vor – relSVG fragt erst dort. */
 const FGREL = { LI: 'k', SI: 't', GE: 's', MA: 'a', KL: 'a', 'u-star': 'a' },
-  FGRSL = { w: 'k', r: 't', b: 's', t: 'a', a: 'a', c: 'u' },
+  FGRSL = Object.fromEntries(Object.keys(GRUPPEN).map(p => [p, GRUPPEN[p].werkstoff || GRUPPEN[p].bildform])),
   /* Wörter im Namen gehen vor (eine „Krone" mit Banner-Zeichen soll kein Banner zeigen) */
   FGRNM = [
     [/banner|standarte|fahne|wimpel/i, 's'],

@@ -216,13 +216,9 @@ const ALC = {};
    Der Platz folgt der Kraft: Waffen- und Rüstungskräfte für Regimenter, Bannerkräfte als Banner, sonst Artefakt. */
 const RAREF = steinTeil('kraft', 'el');
 /* Platz und Name je Kraft (Waffen und Rüstungen der Regimenter in der Mehrzahl) */
-const RARESL = {
-  w: ['chain', 'stun', 'haste', 'hunt', 'echo', 'ls', 'berserk'],
-  r: ['glare', 'dodge', 'rg', 'mist', 'imm', 'gravity', 'deathB', 'mend'],
-  b: ['sap', 'dread', 'pull', 'dispel']
-};
-const RARENM = { w: 'waffen', r: 'harnische', b: 'standarte', a: 'reliquie' },
-  RAREG = { w: 'pl', r: 'pl', b: 'f', a: 'f' };
+const RARESL = grpTeil('selten.kraefte');
+const RARENM = grpTeil('selten.name'),
+  RAREG = grpTeil('selten.g');
 /* fester Wert je Schlüssel (für die Wahl der Kraft) */
 const keyHash = k => [...k].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
 function rareRelic(k) {

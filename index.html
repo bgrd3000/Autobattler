@@ -13311,6 +13311,104 @@ regStein('A', {
   schmiede: { lv: n => ({ ls: 1, lsF: [0.35, 0.45, 0.6, 0.7, 0.8][n - 1] }), g6: { berserk: 1 } }
 });
 
+/* Autobattler · Gegenstandsgruppen als Pakete (Umbau Stufe 5, claude/umbau-stufe-5.md)
+   Jede Gruppe (Platz: Banner, Rüstung, Waffe, Talisman, Artefakt, Trank/Zauber) meldet sich über regGruppe an
+   (src/inhalt/gegenstaende/gruppen.js) und trägt alles bei sich, was sie ausmacht. Schmiede, Alchemie, Ausrüsten,
+   Bilder und Stimmen lesen daraus ihre Tabellen – niemand führt mehr eine eigene Liste je Platz oder Werkstoff.
+     GRUPPEN[platz]          das ganze Paket
+     grpTeil(feld)           { Platz: Paket[feld] }
+     grpTeil(feld, 'stoff')  { Werkstoff: Paket[feld] } – nur Gruppen, die aus einem Werkstoff geschmiedet werden
+     grpTeil(pfad, nach)     pfad darf 'a.b' sein (z. B. 'selten.name')
+     grpListe(f)             Plätze, für die f(Paket) gilt, in der Reihenfolge der Anmeldung */
+const GRUPPEN = {};
+function regGruppe(platz, P) {
+  GRUPPEN[platz] = P;
+}
+const grpWert = (P, pfad) => pfad.split('.').reduce((o, k) => (o == null ? undefined : o[k]), P);
+const grpTeil = (pfad, nach) =>
+  Object.fromEntries(
+    Object.keys(GRUPPEN)
+      .filter(k => grpWert(GRUPPEN[k], pfad) !== undefined && (nach !== 'stoff' || GRUPPEN[k].werkstoff))
+      .map(k => [nach === 'stoff' ? GRUPPEN[k].werkstoff : k, grpWert(GRUPPEN[k], pfad)])
+  );
+const grpListe = f => Object.keys(GRUPPEN).filter(k => f(GRUPPEN[k]));
+
+/* Autobattler · Gegenstandsgruppen als Pakete (regGruppe, 12-gruppen-register.js): je Gruppe ein Block mit allem, was sie
+   ausmacht. Der Schlüssel ist der Platz, den der Gegenstand belegt.
+   n Name · zeichen = Symbol in Listen · traeger = 'regiment' (Banner, Rüstung, Waffe) oder 'charakter' (Talisman,
+   Artefakt, Trank/Zauber) · stimmen = Sprüche beim Ausrüsten
+   Schmiede (nur Gruppen, die aus einem Werkstoff entstehen): werkstoff = Rohstoff, aus dem die Gruppe geschmiedet wird;
+     schmiede = Hauptwert (main), Symbol (ic), Güte-6-Fähigkeit (g6), x2 = was bei Güte 6 doppelt wirkt, fn = Name je Güte
+     1–6 mit Geschlecht; ziffer = Zeichen des Werkstoffs in den Rezeptschlüsseln (Güte 1–3, Güte 4–6);
+     bilder = Bild je Element im Sammelbild der Schmiede (_ = Grundbild)
+   kraefte = Fähigkeiten, an denen man einen alten Gegenstand dieser Gruppe erkennt
+   selten = Gegenstand aus einem seltenen Stein: Namensteil, Geschlecht, Kräfte, die auf diesen Platz führen
+   bildform = Werkstoff, dessen Bilder die Gruppe zeigt, wenn sie keinen eigenen hat
+   Neue Gruppe: Block anhängen – die Reihenfolge hier ist die Reihenfolge der Plätze im Spiel. */
+regGruppe('b', {
+  n: 'Banner', zeichen: '⚑', traeger: 'regiment',
+  werkstoff: 's', ziffer: ['4', '9'],
+  schmiede: {
+    main: 'ld', ic: 'GE', g6: { banner: 1, aura: 1 },
+    fn: [['Wimpel', 'm'], ['Fähnlein', 'n'], ['Banner', 'n'], ['Standarte', 'f'], ['Heerbanner', 'n'], ['Kriegsstandarte', 'f']]
+  },
+  bilder: { _: 71 },
+  kraefte: ['fear', 'dread', 'sap', 'pull', 'dispel', 'blink', 'aura', 'ward', 'banner'],
+  selten: { name: 'standarte', g: 'f', kraefte: ['sap', 'dread', 'pull', 'dispel'] },
+  stimmen: ['Unter diesem Banner weichen wir nicht!', 'Hoch die Fahne!', 'Seht, wie es weht!']
+});
+regGruppe('r', {
+  n: 'Rüstung', zeichen: '⛨', traeger: 'regiment',
+  werkstoff: 't', ziffer: ['5', '0'],
+  schmiede: {
+    main: 'hp', ic: 'SI', g6: { rhalf: 1 },
+    fn: [['Steppröcke', 'pl'], ['Kettenhemden', 'pl'], ['Schuppenpanzer', 'pl'], ['Plattenpanzer', 'pl'], ['Prunkharnische', 'pl'], ['Drachenharnische', 'pl']]
+  },
+  bilder: { _: 104, f: 136, i: 134, r: 159, b: 69, d: 90, l: 137, z: 65, y: 122, x: 151, g: 185, t: 168, v: 98, c: 115, a: 169 },
+  kraefte: ['rhalf', 'shield', 'rg', 'dodge', 'imm', 'rebirth', 'mist', 'shade', 'steady', 'glare', 'gravity', 'deathB', 'mend'],
+  selten: { name: 'harnische', g: 'pl', kraefte: ['glare', 'dodge', 'rg', 'mist', 'imm', 'gravity', 'deathB', 'mend'] },
+  stimmen: ['Endlich Schutz!', 'Das hält was aus.', 'Jetzt soll mal einer durchkommen.']
+});
+regGruppe('w', {
+  n: 'Waffe', zeichen: '⚔', traeger: 'regiment',
+  werkstoff: 'k', ziffer: ['1', '6'],
+  schmiede: {
+    main: 'atk', ic: 'LI', g6: { crit: 0.2 },
+    fn: [['Kurzschwerter', 'pl'], ['Breitschwerter', 'pl'], ['Kriegsklingen', 'pl'], ['Meisterklingen', 'pl'], ['Heldenklingen', 'pl'], ['Königsklingen', 'pl']]
+  },
+  bilder: { _: 37, f: 80, i: 135, r: 116, b: 61, d: 87, l: 78, z: 92, y: 114, x: 72, g: 117, t: 183, v: 100, c: 188, a: 172 },
+  kraefte: ['burn', 'freeze', 'jump', 'chain', 'stun', 'splash', 'pierceM', 'hunt', 'ls', 'berserk', 'echo', 'haste', 'root', 'crit'],
+  selten: { name: 'waffen', g: 'pl', kraefte: ['chain', 'stun', 'haste', 'hunt', 'echo', 'ls', 'berserk'] },
+  stimmen: ['Eine gute Klinge!', 'Damit schlagen wir doppelt so hart.', 'Endlich anständige Waffen.']
+});
+regGruppe('t', {
+  n: 'Talisman', zeichen: '✧', traeger: 'charakter',
+  werkstoff: 'a', ziffer: ['2', '7'],
+  schmiede: {
+    main: 'atk', ic: 'u-star', g6: {  }, x2: 'aura',
+    fn: [['Glücksbringer', 'm'], ['Amulett', 'n'], ['Talisman', 'm'], ['Zauberreif', 'm'], ['Seherauge', 'n'], ['Weisenkrone', 'f']]
+  },
+  bilder: { _: 10, f: 176, i: 141, r: 108, b: 7, d: 47, l: 120, z: 60, y: 41, x: 77, g: 126, t: 57, v: 30, c: 74, a: 139 },
+  stimmen: ['Ich spüre seine Kraft.', 'Ein guter Glücksbringer.']
+});
+regGruppe('a', {
+  n: 'Artefakt', zeichen: '✦', traeger: 'charakter',
+  bildform: 'a',
+  kraefte: ['holy', 'storm', 'revive', 'plague', 'soul', 'crush', 'drain', 'rewind', 'bloodP'],
+  selten: { name: 'reliquie', g: 'f' },
+  stimmen: ['Davon werden Lieder singen.', 'Ich spüre, wie es zu mir spricht.']
+});
+regGruppe('c', {
+  n: 'Trank/Zauber', zeichen: '⚗', traeger: 'charakter',
+  werkstoff: 'u', ziffer: ['3', '8'],
+  schmiede: {
+    main: 'heal', ic: 'KL', g6: {  }, x2: 'use',
+    fn: [['Tinktur', 'f'], ['Trank', 'm'], ['Elixier', 'n'], ['Wundertrank', 'm'], ['Zaubersud', 'm'], ['Götternektar', 'm']]
+  },
+  bilder: { _: 0 },
+  stimmen: ['Hoffentlich schmeckt es nicht so, wie es riecht.', 'Für den Notfall.']
+});
+
 /* Autobattler · Rohstoffe, Güteklassen, Elemente */
 /* RES, RK, ESK, ESR kommen aus den Stein-Paketen (10-stein-register.js; steine-rohstoffe.js, steine-elemente.js) */
 const GRN = steinTeil('guete'),
@@ -15375,13 +15473,9 @@ const ALC = {};
    Der Platz folgt der Kraft: Waffen- und Rüstungskräfte für Regimenter, Bannerkräfte als Banner, sonst Artefakt. */
 const RAREF = steinTeil('kraft', 'el');
 /* Platz und Name je Kraft (Waffen und Rüstungen der Regimenter in der Mehrzahl) */
-const RARESL = {
-  w: ['chain', 'stun', 'haste', 'hunt', 'echo', 'ls', 'berserk'],
-  r: ['glare', 'dodge', 'rg', 'mist', 'imm', 'gravity', 'deathB', 'mend'],
-  b: ['sap', 'dread', 'pull', 'dispel']
-};
-const RARENM = { w: 'waffen', r: 'harnische', b: 'standarte', a: 'reliquie' },
-  RAREG = { w: 'pl', r: 'pl', b: 'f', a: 'f' };
+const RARESL = grpTeil('selten.kraefte');
+const RARENM = grpTeil('selten.name'),
+  RAREG = grpTeil('selten.g');
 /* fester Wert je Schlüssel (für die Wahl der Kraft) */
 const keyHash = k => [...k].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
 function rareRelic(k) {
@@ -15664,10 +15758,10 @@ const magCol = t => MAGU[t] || (U[t] && U[t].cre && U[t].el && EL[U[t].el[0]] ? 
    Neue Rezepte: Kristall, Arkan, Kräuter, Silber und Stein lassen sich in der Alchemie mit Elementen mischen (gearResult). */
 
 /* ── Plätze ───────────────────────────────────────────────────────────────────────────────────── */
-const SLU = ['b', 'r', 'w'],
-  SLC = ['t', 'a', 'c'],
-  SLN = { b: 'Banner', r: 'Rüstung', w: 'Waffe', t: 'Talisman', a: 'Artefakt', c: 'Trank/Zauber' },
-  SLI = { b: '⚑', r: '⛨', w: '⚔', t: '✧', a: '✦', c: '⚗' };
+const SLU = grpListe(g => g.traeger === 'regiment'),
+  SLC = grpListe(g => g.traeger === 'charakter'),
+  SLN = grpTeil('n'),
+  SLI = grpTeil('zeichen');
 const isChr = o => !!(o && o.c && CHR[o.c] && o.uid == null);
 /* der Feldhauptmann (CHR.free) hat keine Plätze */
 /* seltene Einheiten (18-rare.js) können einen Platz mehr haben (U[t].xs, z. B. ✦ Artefakt) */
@@ -15680,12 +15774,7 @@ Object.assign(TRC, {
 });
 
 /* Platz eines Gegenstands aus seinen Fähigkeiten und Werten (alte Gegenstände haben keinen festen Platz) */
-const TRSL = {
-  w: ['burn', 'freeze', 'jump', 'chain', 'stun', 'splash', 'pierceM', 'hunt', 'ls', 'berserk', 'echo', 'haste', 'root', 'crit'],
-  r: ['rhalf', 'shield', 'rg', 'dodge', 'imm', 'rebirth', 'mist', 'shade', 'steady', 'glare', 'gravity', 'deathB', 'mend'],
-  b: ['fear', 'dread', 'sap', 'pull', 'dispel', 'blink', 'aura', 'ward', 'banner'],
-  a: ['holy', 'storm', 'revive', 'plague', 'soul', 'crush', 'drain', 'rewind', 'bloodP']
-};
+const TRSL = grpTeil('kraefte');
 const RELSL = { sw: 'w', va: 'w', kl: 'w', hm: 'w', zgk: 'w', zdn: 'w', ba: 'b', am: 't', rk: 't', ft: 'c', sh2: 'c' };
 function slotOf(id) {
   const R = RELI[id];
@@ -15897,8 +15986,8 @@ function rollQ6(it, r) {
 
 /* ── Ausrüstungs-Alchemie: Rohstoffe (Ziffern) + Elemente ─────────────────────────────────────────── */
 /* Ziffern je Rohstoff: Güte 1–3 → 1–5, edle Güte 4–6 → 6–0 (eigene Zutat mit eigenen Rezepten) */
-const GRK = { k: '1', a: '2', u: '3', s: '4', t: '5' },
-  GRKH = { k: '6', a: '7', u: '8', s: '9', t: '0' },
+const GRK = Object.fromEntries(Object.entries(grpTeil('ziffer', 'stoff')).map(([w, z]) => [w, z[0]])),
+  GRKH = Object.fromEntries(Object.entries(grpTeil('ziffer', 'stoff')).map(([w, z]) => [w, z[1]])),
   GRD = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
   GHI = ['6', '7', '8', '9', '0'],
   GSYM = [...ELS, ...GRD];
@@ -16319,29 +16408,8 @@ const FORGE = {
   /* Werkstoff → Form: Platz, Hauptwert, Güte-6-Fähigkeit der Form.
      fn: Name nach Güte des Werkstoffs (1–6) mit Geschlecht für nameMod – der Gegenstand heißt nicht nach dem Werkstoff
      (Florens, 4.12.: „Keine Feldsteinharnische"). Waffen und Rüstungen tragen ganze Regimenter: Mehrzahl. */
-  form: {
-    k: {
-      sl: 'w', main: 'atk', ic: 'LI', g6: { crit: 0.2 },
-      fn: [['Kurzschwerter', 'pl'], ['Breitschwerter', 'pl'], ['Kriegsklingen', 'pl'], ['Meisterklingen', 'pl'], ['Heldenklingen', 'pl'], ['Königsklingen', 'pl']]
-    },
-    t: {
-      sl: 'r', main: 'hp', ic: 'SI', g6: { rhalf: 1 },
-      fn: [['Steppröcke', 'pl'], ['Kettenhemden', 'pl'], ['Schuppenpanzer', 'pl'], ['Plattenpanzer', 'pl'], ['Prunkharnische', 'pl'], ['Drachenharnische', 'pl']]
-    },
-    s: {
-      sl: 'b', main: 'ld', ic: 'GE', g6: { banner: 1, aura: 1 },
-      fn: [['Wimpel', 'm'], ['Fähnlein', 'n'], ['Banner', 'n'], ['Standarte', 'f'], ['Heerbanner', 'n'], ['Kriegsstandarte', 'f']]
-    },
-    /* Arkan Güte 6: Aura doppelt so stark; Kräuter Güte 6: Trank doppelt so stark (Florens, 1.12.) – in forgeDef */
-    a: {
-      sl: 't', main: 'atk', ic: 'u-star', g6: {}, x2: 'aura',
-      fn: [['Glücksbringer', 'm'], ['Amulett', 'n'], ['Talisman', 'm'], ['Zauberreif', 'm'], ['Seherauge', 'n'], ['Weisenkrone', 'f']]
-    },
-    u: {
-      sl: 'c', main: 'heal', ic: 'KL', g6: {}, x2: 'use',
-      fn: [['Tinktur', 'f'], ['Trank', 'm'], ['Elixier', 'n'], ['Wundertrank', 'm'], ['Zaubersud', 'm'], ['Götternektar', 'm']]
-    }
-  },
+  /* aus den Gegenstandsgruppen (gruppen.js): schmiede-Block je Werkstoff, dazu der Platz (sl) */
+  form: Object.fromEntries(Object.keys(GRUPPEN).filter(p => GRUPPEN[p].werkstoff).map(p => [GRUPPEN[p].werkstoff, { sl: p, ...GRUPPEN[p].schmiede }])),
   /* Grundsteine: Wert je Basis (atk/hp in Anteilen des Regiments, sonst Punkte) und Güte-6-Fähigkeit */
   base: steinTeil('schmiede', 'el', s => !s.selten),
   /* Seltene Steine: Fähigkeit je Stufe 1–5 (Güte des Steins, gleiche addieren sich bis 5) und Güte-6-Sonderfähigkeit.
@@ -40502,18 +40570,7 @@ const KZSPR = {"cols":8,"rows":3,"m":{"sturmfeuer":0,"lava":1,"fire":2,"hoellenf
    3. Schein in der Farbe des stärksten Steins ab Gesamtgüte FGFX.glow, Funkelstern bei Artefakten.
    4. Rand in der Farbe der Seltenheit (wie alle Gegenstände).
    Neue Formen oder Steine: nur die Tabellen ergänzen. Fehlt ein Eintrag, gilt FGIC[form]._ (Grundbild der Form). */
-const FGIC = {
-  /* Waffe (Kristall) */
-  k: { _: 37, f: 80, i: 135, r: 116, b: 61, d: 87, l: 78, z: 92, y: 114, x: 72, g: 117, t: 183, v: 100, c: 188, a: 172 },
-  /* Rüstung (Stein) */
-  t: { _: 104, f: 136, i: 134, r: 159, b: 69, d: 90, l: 137, z: 65, y: 122, x: 151, g: 185, t: 168, v: 98, c: 115, a: 169 },
-  /* Banner (Silber): ein Grundbild, getönt */
-  s: { _: 71 },
-  /* Talisman (Arkan) */
-  a: { _: 10, f: 176, i: 141, r: 108, b: 7, d: 47, l: 120, z: 60, y: 41, x: 77, g: 126, t: 57, v: 30, c: 74, a: 139 },
-  /* Trank (Kräuter): nach Art, siehe FGIP */
-  u: { _: 0 }
-};
+const FGIC = grpTeil('bilder', 'stoff');
 /* Trank nach Art (FORGE.potion), Kräuter auf Güte 6: großer Trank */
 const FGIP = { heal: 150, haste: 54, rage: 128, ward: 121, fire: 27, big: 153 };
 /* Funkelstern der Artefakte (eigene Kopie: RARESTAR aus 40-icons.js gibt es seit dem 6. Zusammenführen nicht mehr) */
@@ -40593,7 +40650,7 @@ function forgeSVG(id, q) {
    Farbe → nächster Stein im Fundus; welches der drei Bilder, legt die Kennung fest (bleibt immer gleich).
    Ein Bild im Bilder-Zuordner (ISPR in 40-itemspr.js) geht vor – relSVG fragt erst dort. */
 const FGREL = { LI: 'k', SI: 't', GE: 's', MA: 'a', KL: 'a', 'u-star': 'a' },
-  FGRSL = { w: 'k', r: 't', b: 's', t: 'a', a: 'a', c: 'u' },
+  FGRSL = Object.fromEntries(Object.keys(GRUPPEN).map(p => [p, GRUPPEN[p].werkstoff || GRUPPEN[p].bildform])),
   /* Wörter im Namen gehen vor (eine „Krone" mit Banner-Zeichen soll kein Banner zeigen) */
   FGRNM = [
     [/banner|standarte|fahne|wimpel/i, 's'],
@@ -51861,14 +51918,7 @@ const BARK = {
     gr: ['*Holz knarrt*', 'Wurzeln fassen.', 'Der Hain ist hier.'],
     mb: ['Ja, ja, hier, hier!', 'Viele sind wir, viele!', 'Fressen später, ja?']
   },
-  slot: {
-    w: ['Eine gute Klinge!', 'Damit schlagen wir doppelt so hart.', 'Endlich anständige Waffen.'],
-    r: ['Endlich Schutz!', 'Das hält was aus.', 'Jetzt soll mal einer durchkommen.'],
-    b: ['Unter diesem Banner weichen wir nicht!', 'Hoch die Fahne!', 'Seht, wie es weht!'],
-    t: ['Ich spüre seine Kraft.', 'Ein guter Glücksbringer.'],
-    a: ['Davon werden Lieder singen.', 'Ich spüre, wie es zu mir spricht.'],
-    c: ['Hoffentlich schmeckt es nicht so, wie es riecht.', 'Für den Notfall.']
-  },
+  slot: grpTeil('stimmen'),
   q: { lo: ['Na ja. Besser als nichts.', 'Etwas rostig, aber gut.'], hi: ['Das ist … meisterhaft.', 'So etwas habe ich noch nie gehalten.'] },
   lead: {
     gen: ['Folgt mir! Ich führe euch selbst.', 'Mit mir an der Spitze weicht keiner.', 'Heute schreiben wir Geschichte.'],

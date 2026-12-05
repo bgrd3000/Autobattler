@@ -5,10 +5,10 @@
    Neue Rezepte: Kristall, Arkan, Kräuter, Silber und Stein lassen sich in der Alchemie mit Elementen mischen (gearResult). */
 
 /* ── Plätze ───────────────────────────────────────────────────────────────────────────────────── */
-const SLU = ['b', 'r', 'w'],
-  SLC = ['t', 'a', 'c'],
-  SLN = { b: 'Banner', r: 'Rüstung', w: 'Waffe', t: 'Talisman', a: 'Artefakt', c: 'Trank/Zauber' },
-  SLI = { b: '⚑', r: '⛨', w: '⚔', t: '✧', a: '✦', c: '⚗' };
+const SLU = grpListe(g => g.traeger === 'regiment'),
+  SLC = grpListe(g => g.traeger === 'charakter'),
+  SLN = grpTeil('n'),
+  SLI = grpTeil('zeichen');
 const isChr = o => !!(o && o.c && CHR[o.c] && o.uid == null);
 /* der Feldhauptmann (CHR.free) hat keine Plätze */
 /* seltene Einheiten (18-rare.js) können einen Platz mehr haben (U[t].xs, z. B. ✦ Artefakt) */
@@ -21,12 +21,7 @@ Object.assign(TRC, {
 });
 
 /* Platz eines Gegenstands aus seinen Fähigkeiten und Werten (alte Gegenstände haben keinen festen Platz) */
-const TRSL = {
-  w: ['burn', 'freeze', 'jump', 'chain', 'stun', 'splash', 'pierceM', 'hunt', 'ls', 'berserk', 'echo', 'haste', 'root', 'crit'],
-  r: ['rhalf', 'shield', 'rg', 'dodge', 'imm', 'rebirth', 'mist', 'shade', 'steady', 'glare', 'gravity', 'deathB', 'mend'],
-  b: ['fear', 'dread', 'sap', 'pull', 'dispel', 'blink', 'aura', 'ward', 'banner'],
-  a: ['holy', 'storm', 'revive', 'plague', 'soul', 'crush', 'drain', 'rewind', 'bloodP']
-};
+const TRSL = grpTeil('kraefte');
 const RELSL = { sw: 'w', va: 'w', kl: 'w', hm: 'w', zgk: 'w', zdn: 'w', ba: 'b', am: 't', rk: 't', ft: 'c', sh2: 'c' };
 function slotOf(id) {
   const R = RELI[id];
@@ -238,8 +233,8 @@ function rollQ6(it, r) {
 
 /* ── Ausrüstungs-Alchemie: Rohstoffe (Ziffern) + Elemente ─────────────────────────────────────────── */
 /* Ziffern je Rohstoff: Güte 1–3 → 1–5, edle Güte 4–6 → 6–0 (eigene Zutat mit eigenen Rezepten) */
-const GRK = { k: '1', a: '2', u: '3', s: '4', t: '5' },
-  GRKH = { k: '6', a: '7', u: '8', s: '9', t: '0' },
+const GRK = Object.fromEntries(Object.entries(grpTeil('ziffer', 'stoff')).map(([w, z]) => [w, z[0]])),
+  GRKH = Object.fromEntries(Object.entries(grpTeil('ziffer', 'stoff')).map(([w, z]) => [w, z[1]])),
   GRD = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
   GHI = ['6', '7', '8', '9', '0'],
   GSYM = [...ELS, ...GRD];

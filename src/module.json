@@ -11,6 +11,8 @@
   "kern/regeln/10-stein-register.js",
   "inhalt/steine/steine-rohstoffe.js",
   "inhalt/steine/steine-elemente.js",
+  "kern/regeln/12-gruppen-register.js",
+  "inhalt/gegenstaende/gruppen.js",
   "inhalt/steine/10-resources.js",
   "kern/regeln/10-fertig.js",
   "inhalt/voelker/ba/ba-einheiten.js",
