@@ -201,7 +201,7 @@ function hitDamage(u, t, us, T, pierce, ranged, ev, a, ward, crush) {
     v = 0;
     if (ev) ev.block = 1;
   }
-  if (t.flee) v *= 2;
+  if (t.flee) v = Math.round(v * MORALQ.fleeDmg);
   /* Lichtschild (Schmiede, Licht): weniger Schaden durch jeden Treffer */
   if (T.guard && v > 0) v = Math.max(1, Math.round(v * (1 - T.guard)));
   /* Wesenlos (Essenz): Nahkampftreffer gehen ins Leere */

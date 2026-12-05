@@ -191,6 +191,22 @@ function mkForm(t, n, hp, side) {
 const isLone = (o, us) =>
   !(o.sg || UB(o).cre || UB(o).cls === 'giant' || UB(o).skir) &&
   !us.some(a => a !== o && a.side === o.side && a.hp > 0 && !UB(a).king && !a.flee && gapAB(a, o) <= 25);
+/* Moral wichtiger (Florens, 5.12., Ideenliste Punkt 13, Multiple-Choice „A: Moral wichtiger machen“; Messung in
+   claude/moral-pruefung.md: 80 % der Schlachten endeten mit Vernichtung, 81 % der Fliehenden fielen):
+     panR/panM/panTief – Panik-Kette: flieht oder fällt ein Regiment, testen Verbündete in panR Schritt (−panM),
+                         höchstens panTief Glieder tief je Auslöser
+     fleeDmg           – Schaden an Fliehenden (vorher ×2: Flucht war fast sicher der Tod)
+     rallyR/rallyFhr   – Sammeln, wenn kein Feind in rallyR Schritt ist (vorher 12); General/Befehlskette in 15: +rallyFhr
+     mlF               – Heeresmoral je gefallenem Regiment: 72 × mlF / Armeegröße (vorher × 1) – das Heer bricht früher */
+const MORALQ = { panR: 6, panM: 1, panTief: 2, fleeDmg: 1.25, rallyR: 8, rallyFhr: 1, mlF: 1.3 };
+/* Panik-Kette: Verbündete nahe einem fliehenden oder gefallenen Regiment legen eine Mutprobe ab („Flucht in der Nähe“) */
+function panik(o, us) {
+  if (!CTX || (CTX.panD || 0) >= MORALQ.panTief) return;
+  CTX.panD = (CTX.panD || 0) + 1;
+  for (const a of us)
+    if (a !== o && a.side === o.side && a.hp > 0 && !a.flee && a.ld && !UB(a).king && gapAB(a, o) <= MORALQ.panR) morTest(a, us, 'rout', MORALQ.panM);
+  CTX.panD--;
+}
 /* Moral: Würfeltest 2W6 gegen Standhaftigkeit (ld), stark vom Kampfgeschehen verändert */
 const d6 = () => 1 + rnd(6);
 function morTest(o, us, why, xm) {
@@ -233,8 +249,11 @@ function morTest(o, us, why, xm) {
     o.rT = CTX.t + 3;
     CTX.mor[o.side] = Math.max(0, CTX.mor[o.side] - Math.round(CTX.ml[o.side] * 0.75));
     o.flc = (o.flc || 0) + 1;
+    CTX.mzF = CTX.mzF || [0, 0];
+    CTX.mzF[o.side]++;
     if (CTX.ev)
       CTX.ev.push({ k: 'flee', a: [o.x, o.y], b: [o.x, o.y], id: o.id, tid: o.id, side: o.side, n: o.t });
+    panik(o, us);
   }
 }
 /* Der Held fällt: seine Boni für das Regiment gehen verloren */
@@ -353,11 +372,13 @@ function hurt(t, v, us, src) {
       CTX.ev &&
         CTX.ev.push({ k: 'soul', a: [t.x, t.y], b: [t.x, t.y], id: src.id, tid: t.id, side: src.side, n: src.t, tn: t.t });
     }
-    if (CTX && !T.king)
+    if (CTX && !T.king) {
       CTX.mor[t.side] = Math.max(
         0,
         CTX.mor[t.side] - Math.round(CTX.ml[t.side])
       );
+      panik(t, us);
+    }
   }
   if (t.hp <= 0 && T.spawn && !t.sp) {
     t.sp = 1;

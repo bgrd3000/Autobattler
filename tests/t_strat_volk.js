@@ -46,16 +46,34 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
   const R0 = Math.random; let sd = 1204; Math.random = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296);
   const withK = (A, fac) => { const K = mk('KNG', ''); K.kr = 1; K.ins = []; const g = Object.keys(CHR).find(k => CHR[k].gen && CHR[k].fac === fac); if (A[0] && g) A[0].ch = { id: 901, c: g, lv: 2, q: 0 }; return [K, ...A]; };
   let wOk = 0, wN = 0, early = 0;
+  /* Bilder merken sich hier auch „pin“ (Feindkontakt) – darauf reagiert die Welle */
+  const SNAP0 = simSnap;
+  simSnap = (us, ev) => { const s = SNAP0(us, ev), P = new Set(us.filter(o => o.pin).map(o => o.id)); s.us.forEach(o => (o.pin = P.has(o.id))); return s; };
+  /* erlaubt: ein Feind kommt der Welle selbst nahe (svWelle: 14 Schritt plus beide Radien) */
+  const nah = (fr, o) => fr.us.some(e => e.side === 1 && !U[e.t].king && Math.hypot(e.x - o.x, e.y - o.y) <= 15 + (e.r || 0) + (o.r || 0));
   for (const [k, f, e] of [['lanzenwelle', 'or', 'he'], ['rattenflut', 'mb', 'zw'], ['eisenwall', 'zw', 'ba']]) {
     const m = mkMap(2); m.v &= 3;
     const A = withK(mkA(f, ARM[f]), f), B = withK(mkA(e, ARM[e]), e);
     A.forEach(u => (u.pos = u.pos || { x: 0, y: 0 })); formPos(A, 0, m, STRAT[k].place); place(B, 1, m);
     const r = simulate(A, B, false, null, null, { map: m, w: 'klar', form: [k, 'linie'], genFree: [0, 0] }), F = r.frames;
     /* bis zum ersten Nahkampf eines eigenen Regiments steht ein Regiment mit Welle (marschiert höchstens kurz) */
-    const pin0 = F.findIndex(fr => fr.us.some(o => o.side === 0 && !U[o.t].king && o.ac === 'm'));
-    for (const fr of F.slice(0, pin0 < 0 ? F.length : pin0)) for (const o of fr.us) if (o.side === 0 && o.tkk === 'welle') { wN++; if (o.ac === 'w') early++; }
+    const pin0 = F.findIndex(fr => fr.us.some(o => o.side === 0 && !U[o.t].king && (o.ac === 'm' || o.pin)));
+    /* einmal ausgelöst (Feind kam nahe), bleibt die Welle in Bewegung, auch wenn der Feind wieder abzieht.
+       „Marschiert“ heißt: kommt dem nächsten Feind spürbar näher (Seitschritt beim Gasse-Bilden zählt nicht) */
+    const los = new Set(), vor = new Map();
+    const fern = (fr, o) => Math.min(...fr.us.filter(e => e.side === 1 && !U[e.t].king).map(e => Math.hypot(e.x - o.x, e.y - o.y)));
+    for (const fr of F.slice(0, pin0 < 0 ? F.length : pin0))
+      for (const o of fr.us)
+        if (o.side === 0 && o.tkk === 'welle') {
+          wN++;
+          if (nah(fr, o)) los.add(o.id);
+          const p = vor.get(o.id), d = fern(fr, o);
+          if (p && o.ac === 'w' && !los.has(o.id) && Math.hypot(o.x - p.x, o.y - p.y) > 0.5 && fern(fr, p) - d > 0.3) early++;
+          vor.set(o.id, { x: o.x, y: o.y });
+        }
     if (F.some(fr => fr.us.some(o => o.side === 0 && o.tkk === 'welle'))) wOk++;
   }
+  simSnap = SNAP0;
   chk(wOk === 3, 'Welle wird in der Schlacht befohlen (' + wOk + '/3)');
   chk(wN > 20 && early <= wN * 0.1, 'Welle wartet, bis die eigene Front kämpft: marschiert in ' + early + ' von ' + wN + ' Bildern davor');
   /* Zuschläge */

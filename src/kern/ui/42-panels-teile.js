@@ -226,6 +226,15 @@ function planLine(R) {
   if (P.gen != null) b.push(`der General fiel nach ${P.gen} s, seine Befehle galten weiter`);
   return `<br><span class="rplan"><b>Plan „${STRAT[P.form].n}“:</b> ${b.join(' · ')}.</span>`;
 }
+/* Moral im Schlachtbericht (Ideenliste Punkt 13, „B: Moral sichtbar machen“): wie die Schlacht entschieden wurde,
+   Fluchten und Sammeln beider Seiten, Heeresmoral am Ende */
+function repMoral(R) {
+  /* Ursache steht schon im Satz davor, die Heeresmoral in der Kachel „Dauer“ – hier nur Fluchten und Sammeln */
+  const z = R.mz;
+  if (!z || !(z.f[0] + z.f[1])) return '';
+  const seite = (s, n) => `${n} ${z.f[s]}${z.r[s] ? ` (${z.r[s]} gesammelt)` : ''}`;
+  return `<br><span class="rmor">Fluchten: ${seite(0, 'du')} · ${seite(1, 'Feind')}</span>`;
+}
 function repPage() {
   const R = S.res;
   if (!R || !R.rep) return '';
@@ -311,7 +320,7 @@ function repPage() {
         .join('')}</tbody></table><p class="note">≈ geschätzt aus dem Anteil des Gegenstands an Angriff bzw. Rüstung.</p>`;
     })(),
     sc = S.scB && S.scB[S.round] != null ? `<b>+${S.scB[S.round]} Score</b> · gesamt ${runScore()}` : '';
-  return `<div class="repin ${win ? 'win' : 'loss'}"><div class="reph"><h2>${win ? 'Sieg' : 'Niederlage'}</h2><button class="btn sm" data-a="report" title="Fenster schließen und das Schlachtfeld ansehen">✕</button></div><p class="rwhy">${why}${planLine(R)}${sc ? `<br>${sc}` : ''}</p>${typeof REPTOP !== 'undefined' ? REPTOP.map(f => f(R)).join('') : ''}<div class="rsum"><div><small>Deine Verluste</small><b>${lm.m}</b> Mann<em>${lm.d} von ${lm.k} Regimentern</em></div><div><small>Feindliche Verluste</small><b>${lf.m}</b> Mann<em>${lf.d} von ${lf.k} Regimentern</em></div><div><small>Dauer</small><b>${Math.round(R.dur)}</b> s<em>Moral ${Math.round(R.mor[0])} : ${Math.round(R.mor[1])}</em></div></div>${aw ? `<div class="aws">${aw}</div>` : ''}<h3>Dein Heer</h3>${tab(mine, 0)}${gearT}<details class="rfoe"><summary>Feindliches Heer: ${esc(S.ename || '')}</summary>${tab(foe, 1)}</details><div class="rfoot">${btn('report', 'Schlachtfeld ansehen')}${btn('next', 'Weiter', false, 'main')}</div></div>`;
+  return `<div class="repin ${win ? 'win' : 'loss'}"><div class="reph"><h2>${win ? 'Sieg' : 'Niederlage'}</h2><button class="btn sm" data-a="report" title="Fenster schließen und das Schlachtfeld ansehen">✕</button></div><p class="rwhy">${why}${repMoral(R)}${planLine(R)}${sc ? `<br>${sc}` : ''}</p>${typeof REPTOP !== 'undefined' ? REPTOP.map(f => f(R)).join('') : ''}<div class="rsum"><div><small>Deine Verluste</small><b>${lm.m}</b> Mann<em>${lm.d} von ${lm.k} Regimentern</em></div><div><small>Feindliche Verluste</small><b>${lf.m}</b> Mann<em>${lf.d} von ${lf.k} Regimentern</em></div><div><small>Dauer</small><b>${Math.round(R.dur)}</b> s<em>Moral ${Math.round(R.mor[0])} : ${Math.round(R.mor[1])}</em></div></div>${aw ? `<div class="aws">${aw}</div>` : ''}<h3>Dein Heer</h3>${tab(mine, 0)}${gearT}<details class="rfoe"><summary>Feindliches Heer: ${esc(S.ename || '')}</summary>${tab(foe, 1)}</details><div class="rfoot">${btn('report', 'Schlachtfeld ansehen')}${btn('next', 'Weiter', false, 'main')}</div></div>`;
 }
 /* Formation eines Regiments (fest im Profil; Befehle gibt der General über seine Strategie) */
 function ordUI(u) {

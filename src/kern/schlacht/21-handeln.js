@@ -105,12 +105,16 @@ function actStatus(u, us, B, t) {
     u.dmgW = 0;
   }
   if (u.flee) {
-    const near = us.some(o => o.hp > 0 && o.side !== u.side && gapAB(o, u) <= 12);
+    const near = us.some(o => o.hp > 0 && o.side !== u.side && gapAB(o, u) <= MORALQ.rallyR);
     if (t >= u.rT) {
       u.rT = t + 2;
-      const bnr = us.some(a => a.hp > 0 && a.side === u.side && UB(a).banner && gapAB(a, u) <= 15) ? 2 : 0;
+      const bnr =
+        (us.some(a => a.hp > 0 && a.side === u.side && UB(a).banner && gapAB(a, u) <= 15) ? 2 : 0) +
+        (us.some(a => a.hp > 0 && a.side === u.side && a.ch && CHR[a.ch] && CHR[a.ch].gen && gapAB(a, u) <= 15) || chainMor(u, us) ? MORALQ.rallyFhr : 0);
       if (!near && d6() + d6() <= u.ld - 1 + bnr) {
         u.flee = 0;
+        CTX.mzR = CTX.mzR || [0, 0];
+        CTX.mzR[u.side]++;
         CTX.mor[u.side] = Math.min(150, CTX.mor[u.side] + Math.round(CTX.ml[u.side] / 2));
         if (CTX.ev)
           CTX.ev.push({

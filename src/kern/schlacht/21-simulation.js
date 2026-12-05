@@ -37,7 +37,7 @@ function simSetup(us, opt) {
   });
   CTX.us = us;
   CTX.ml = [0, 1].map(s =>
-    Math.max(4, Math.round(72 / Math.max(1, us.filter(o => o.side === s && !UB(o).king).length)))
+    Math.max(4, Math.round((72 * MORALQ.mlF) / Math.max(1, us.filter(o => o.side === s && !UB(o).king).length)))
   );
   us.forEach(o => fixPos(o, us));
   separate(us);
@@ -186,6 +186,8 @@ function simResult(us, frames, o) {
       tb,
       kd: simKd(us, 0) ? 0 : simKd(us, 1) ? 1 : -1,
       brk: CTX.mor[0] <= 0 ? 0 : CTX.mor[1] <= 0 ? 1 : -1,
+      /* Moral im Bericht: Fluchten, Sammeln, Heeresmoral am Ende je Seite (21-moral.js, MORALQ) */
+      mz: { f: CTX.mzF || [0, 0], r: CTX.mzR || [0, 0], m: CTX.mor.map(v => Math.max(0, Math.round(v))) },
       rep: us
         .filter(o => !UB(o).king)
         .map(o => ({
