@@ -46,6 +46,7 @@ const KEEP = 200,
         ? Math.round(e.sc / 3) /* Endlos aus 0.19: Gesamt-Score, seit 0.20 zählt der Score je Leben */
         : e.sc,
   SCMAX = 460; /* höchster denkbarer Score je Schlacht samt Feldzugbonus */
+const DFMAX = 1.6; /* höchster Score-Faktor der Schwierigkeit (js/47-schwierigkeit.js, DIFF) */
 let scores = [];
 try {
   scores = JSON.parse(fs.readFileSync(FILE, 'utf8'));
@@ -98,7 +99,10 @@ function entry(b) {
   const played = b.w + b.d + b.l;
   const lv = LIVESOPT.includes(b.lv) ? b.lv : 3;
   if (nb ? played > nb : played > ENDMAX || b.l > lv) return null;
-  if (!Number.isInteger(b.sc) || b.sc < 0 || b.sc > SCMAX * (nb || Math.max(1, played))) return null;
+  /* Schwierigkeit (js/47-schwierigkeit.js): „st ge“, z. B. „02“; Score je Schlacht bis ×DFMAX */
+  const df = typeof b.df === 'string' && /^[01][012]$/.test(b.df) && b.df !== '00' ? b.df : undefined,
+    scMax = SCMAX * (df ? DFMAX : 1);
+  if (!Number.isInteger(b.sc) || b.sc < 0 || b.sc > scMax * (nb || Math.max(1, played))) return null;
   const won =
     nb !== 0 && b.won === true && b.w >= 2; /* Plausibilität: Platz 1 ganz ohne Siege ist praktisch ausgeschlossen */
   return {
@@ -108,7 +112,8 @@ function entry(b) {
     nb,
     lv: nb === 0 ? lv : undefined /* Leben (Endlos); sc ist dann der Score je Leben */,
     n: Number.isInteger(b.n) && b.n >= 2 && b.n <= 8 ? b.n : 5 /* Heere im Feldzug (Spieloptionen: 2–8) */,
-    bs: Number.isInteger(b.bs) && b.bs >= 0 && b.bs <= SCMAX ? b.bs : undefined /* beste Schlacht */,
+    bs: Number.isInteger(b.bs) && b.bs >= 0 && b.bs <= scMax ? b.bs : undefined /* beste Schlacht */,
+    df /* Schwierigkeit */,
     ti:
       typeof b.ti === 'string' && b.ti.trim()
         ? b.ti.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, TIMAX) || undefined

@@ -73,6 +73,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     chk(e2.code === 400, '1 Leben: zweite Niederlage abgelehnt');
     const e5 = await req('POST', '/api/scores', { name: 'Fünfmal', fac: 'he', nb: 0, lv: 5, w: 9, d: 0, l: 5, won: false, sc: 400, n: 5 }, '10.0.3.3');
     chk(e5.code === 200, '5 Leben: fünf Niederlagen erlaubt');
+    /* Schwierigkeit (js/47-schwierigkeit.js): Kennung df, Score bis ×1,6 je Schlacht */
+    const d1 = await req('POST', '/api/scores', { name: 'Hart', fac: 'or', nb: 0, lv: 3, w: 2, d: 0, l: 1, won: false, sc: 2000, n: 5, df: '02' }, '10.0.4.1');
+    chk(d1.code === 200 && d1.j.list.find(x => x.name === 'Hart').df === '02', 'Schwierigkeit: Kennung gespeichert, hoher Score erlaubt');
+    const d2 = await req('POST', '/api/scores', { name: 'Ohne', fac: 'or', nb: 0, lv: 3, w: 2, d: 0, l: 1, won: false, sc: 2000, n: 5 }, '10.0.4.2');
+    chk(d2.code === 400, 'ohne Schwierigkeit: derselbe Score abgelehnt');
+    const d3 = await req('POST', '/api/scores', { name: 'Falsch', fac: 'or', nb: 0, lv: 3, w: 2, d: 0, l: 1, won: false, sc: 300, n: 5, df: '<b>' }, '10.0.4.3');
+    chk(d3.code === 200 && !('df' in d3.j.list.find(x => x.name === 'Falsch')), 'ungültige Kennung wird verworfen');
     /* Chronik-Titel (js/33-chronik.js): wird gespeichert, ohne spitze Klammern, gekürzt */
     const ct = await req('POST', '/api/scores', { name: 'Titel', fac: 'he', nb: 0, lv: 3, w: 4, d: 0, l: 1, won: false, sc: 500, n: 5, ti: 'Die Schlächter von <b>Glasmeer</b>' + 'x'.repeat(80) }, '10.0.3.4');
     const te = ct.j && ct.j.list.find(x => x.name === 'Titel');

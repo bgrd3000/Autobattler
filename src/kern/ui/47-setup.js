@@ -1,5 +1,8 @@
 /* Autobattler · Spieloptionen vor dem Einzelspiel: Name deines Heeres, Zahl der Heere, Leben, Völker im Spiel
    und das Volk jedes KI-Heeres (oder Zufall; ein Volk darf mehrfach antreten). Gespeichert in localStorage (cfgStore). */
+/* weitere Zeilen der Spieloptionen aus Modulen: f(c, row, chips) → HTML; SETSUM: f(c) → Text für die Zusammenfassung */
+const SETROWS = [],
+  SETSUM = [];
 const SETUP = { c: null, from: '' },
   SETN = Array.from({ length: NMAX - 1 }, (_, i) => i + 2);
 /* öffnen: vom Startbildschirm (from '') oder aus der Volkswahl im laufenden Spiel (from 'game') */
@@ -38,10 +41,11 @@ function setupPage() {
       ${row('Heere', chips('suN', SETN, v => v === c.n))}
       ${row('Leben', chips('suL', LIVESOPT, v => v === c.lives))}
       ${typeof REKO !== 'undefined' ? `${row('Rekruten', chips('suR', REKOPT, v => v === (c.rek || 0), v => REKO.lv[v].n))}<p class="note">${REKO.lv[c.rek || 0].d}</p>` : ''}
+      ${SETROWS.map(f => f(c, row, chips)).join('')}
       ${row('Völker', chips('suF', FK, v => c.facs.includes(v), v => FAC[v].n))}
       <div class="suseats">${seats}</div>
     </div>
-    <button class="btn main stbig" data-a="suGo">Weiter: Volk wählen<small>${c.n} Heere · ${c.lives} Leben${c.rek && typeof REKO !== 'undefined' ? ` · Rekruten: ${REKO.lv[c.rek].n}` : ''} · Gegner: ${seatSum(c)}</small></button></div>`;
+    <button class="btn main stbig" data-a="suGo">Weiter: Volk wählen<small>${c.n} Heere · ${c.lives} Leben${c.rek && typeof REKO !== 'undefined' ? ` · Rekruten: ${REKO.lv[c.rek].n}` : ''}${SETSUM.map(f => f(c)).filter(Boolean).map(t => ' · ' + t).join('')} · Gegner: ${seatSum(c)}</small></button></div>`;
 }
 /* Eingaben ohne Neuzeichnen übernehmen: so bleibt die Handy-Tastatur offen */
 if (typeof document !== 'undefined') {
