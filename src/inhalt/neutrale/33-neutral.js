@@ -10,16 +10,7 @@
    (36-save.js stellt es als Gegner wieder her). Nur Einzelspiel. */
 const NEUQ = { p: 0.22, from: 3, grow: 1.05, min: 3 },
   /* Gewichte je Landschaft */
-  NEUBIO = {
-    '': { nb: 3, nk: 2, nr: 2, nm: 1 },
-    bluete: { nb: 2, nk: 3, nr: 1, nm: 1 },
-    herbst: { nb: 3, nk: 3, nr: 1, nm: 2 },
-    heide: { nb: 2, nk: 1, nr: 1, nm: 3 },
-    winter: { nb: 1, nk: 1, nr: 2, nm: 4 },
-    steppe: { nb: 3, nk: 1, nr: 3, nm: 1 },
-    wueste: { nb: 2, nk: 1, nr: 3, nm: 2 },
-    asche: { nb: 1, nk: 1, nr: 2, nm: 4 }
-  };
+  NEUBIO = bioTeil('neutrale');
 const neuOn = () => !!S && !S.mp && !!S.fac,
   wPick = w => {
     const ks = Object.keys(w).filter(k => w[k] > 0);

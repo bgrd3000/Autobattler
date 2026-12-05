@@ -1,7 +1,6 @@
 /* Autobattler · Oberfläche: Karten, Hinweise, Hauptansicht */
 let ABS = false;
 /* Fähigkeiten einer Einheit: Detail = fett + Erklärung je Zeile, Kurz = nur die fetten Namen */
-const BION = { gras: 'Grasland', winter: 'Winter', wueste: 'Wüste', herbst: 'Herbst', heide: 'Heide', asche: 'Aschland', steppe: 'Steppe', bluete: 'Blütenwiese' };
 function abilH(T, u) {
   const L = abilList(T);
   /* Gegenstände ändern die Werte direkt und haben keinen eigenen Regeltext; nur Auren und Fähigkeiten werden

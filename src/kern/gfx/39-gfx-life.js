@@ -153,7 +153,7 @@ function lifeSetup(R) {
     if (k % 3 === 0) st.flags.push({ x: jx + 0.8, y: jy - 0.4, h: 3, c: FC[(k + 1) % 4], ph: Math.random() * 6 });
   });
   /* Kleintiere: je Biom eine Art, auf freier Ebene */
-  const kind = { winter: 'fuchs', wueste: 'echse', heide: 'schaf', asche: null }[R.bio] ?? 'hase';
+  const kind = (BIOME[R.bio] && BIOME[R.bio].tier) || 'hase'; /* Feld tier im Landschaftspaket */
   st.crit = kind
     ? st.plain
         .sort(() => Math.random() - 0.5)

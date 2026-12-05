@@ -5,45 +5,7 @@
 
 /* Baumarten je Biom: Anteil (w) und Farben. laub = runde Laubkrone, nadel = Nadelbaum (Stern),
    akazie = flache Schirmkrone, palme = Wedel, tot = kahler Baum, birke = schmale helle Krone */
-const TREES = {
-  gras: [
-    { k: 'laub', w: 6, c: ['#3f6e34', '#4f7e3a', '#5a8a40', '#466f30'] },
-    { k: 'nadel', w: 3, c: ['#2c5530', '#335e36'] },
-    { k: 'birke', w: 1, c: ['#7aa04c'] }
-  ],
-  winter: [
-    { k: 'nadel', w: 8, c: ['#284a3c', '#2e5444', '#335a48'], snow: 1 },
-    { k: 'tot', w: 2, c: ['#5a4c40'] }
-  ],
-  wueste: [
-    { k: 'palme', w: 4, c: ['#6f8a3a', '#7c9640'] },
-    { k: 'akazie', w: 5, c: ['#7c8a44', '#8a9450'] }
-  ],
-  herbst: [
-    { k: 'laub', w: 7, c: ['#c46228', '#d6962e', '#a83c24', '#8a7c30', '#c8a03a'] },
-    { k: 'nadel', w: 2, c: ['#3a5a36', '#40603a'] },
-    { k: 'birke', w: 1, c: ['#e0b840'] }
-  ],
-  asche: [
-    { k: 'tot', w: 6, c: ['#2e2824', '#3a322c'] },
-    { k: 'nadel', w: 2, c: ['#3a3630', '#46403a'] }
-  ],
-  heide: [
-    { k: 'nadel', w: 5, c: ['#304e36', '#36563a'] },
-    { k: 'birke', w: 3, c: ['#6a8a4a', '#7a9650'] },
-    { k: 'laub', w: 2, c: ['#46663c', '#4e6e40'] }
-  ],
-  steppe: [
-    { k: 'laub', w: 5, c: ['#6a7a3a', '#7a8640'] },
-    { k: 'akazie', w: 3, c: ['#8a8a48'] },
-    { k: 'nadel', w: 2, c: ['#3c5a34'] }
-  ],
-  bluete: [
-    { k: 'laub', w: 6, c: ['#4c8a3c', '#5a9644', '#e8b4c8', '#f0d0dc'] },
-    { k: 'nadel', w: 2, c: ['#2e5a34'] },
-    { k: 'birke', w: 2, c: ['#8ab656'] }
-  ]
-};
+const TREES = bioTeil('baeume', true);
 /* Farbe heller/dunkler (f > 1 heller) */
 const taMix = (hex, f) => {
   const n = parseInt(hex.slice(1), 16),

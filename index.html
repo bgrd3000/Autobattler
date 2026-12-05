@@ -21325,22 +21325,337 @@ function addMod(o) {
   return true;
 }
 
+/* Autobattler · Landschaften als Pakete (Umbau Stufe 5, claude/umbau-stand.md)
+   Jede Landschaft meldet sich mit einer Datei src/inhalt/biome/biom-<name>.js über regBiom an. Das Paket trägt alles,
+   was die Landschaft ausmacht: Name, Nachbarn, Wetter, Beute, neutrale Heere, Spott, Kleintiere, Farbwelt, Lagerboden,
+   Baumarten. Der Kern und die übrigen Module lesen daraus ihre Tabellen – niemand führt mehr eine eigene Liste je
+   Landschaft.
+     BIOME[k]   das ganze Paket ('' = Grünland)
+     BIOM       Name und Nachbarn (Kartenwahl, 20-biome.js)       BIOWX  Wetter-Gewichte
+     BIO, BION  Farbwelt und kurzer Name – Schlüssel wie im Kartenfeld R.bio ('gras' statt '')
+     bioTeil(feld)        Tabelle { Landschaft: Paket[feld] } für ein Modul, das einen eigenen Teil braucht
+     bioTeil(feld, true)  dasselbe mit den Schlüsseln der Karte ('gras' statt '') */
+const BIOME = {},
+  BIOM = {},
+  BIOWX = {},
+  BIO = {},
+  BION = {};
+function regBiom(k, P) {
+  const g = k || 'gras';
+  BIOME[k] = P;
+  BIOM[k] = { n: P.n, nb: P.nb || [] };
+  if (P.wetter) BIOWX[k] = P.wetter;
+  if (P.farben) BIO[g] = P.farben;
+  if (P.kurz) BION[g] = P.kurz;
+}
+const bioTeil = (feld, karte) =>
+  Object.fromEntries(
+    Object.keys(BIOME)
+      .filter(k => BIOME[k][feld] !== undefined)
+      .map(k => [karte ? k || 'gras' : k, BIOME[k][feld]])
+  );
+
+/* Autobattler · Landschaft „Grünland“ – alles, was diese Landschaft ausmacht, an einer Stelle (regBiom, 20-biom-register.js).
+   Neue Landschaft: diese Datei kopieren, Schlüssel und Werte ändern, in src/module.json eintragen; Karten bekommen sie über
+   ihr Feld bio (20-world.js). Fehlt ein Teil, gilt der des Grünlands. */
+regBiom('', {
+  n: 'Grünland',
+  /* kurzer Name (Kartenkopf, Regeln) */
+  kurz: 'Grasland',
+  /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */
+  nb: ['herbst', 'heide', 'steppe', 'bluete'],
+  /* Wetter: Gewichte */
+  wetter: { klar: 40, regen: 20, nebel: 15, sturm: 15, frost: 5 },
+  /* Beute je Schlachtfeld: Rohstoff-Sorten, Grundstein, seltener Stein, Gewichte der Beute-Art (33-belohnung.js) */
+  beute: { raw: ['h', 'l', 'n'], el: 'R', sel: 'L', w: { rek: 2 } },
+  /* neutrale Heere: Gewichte Banditen (nb), Renegaten (nk), Raubritter (nr), Monster (nm) */
+  neutrale: { nb: 3, nk: 2, nr: 2, nm: 1 },
+  /* Farbwelt der Karte (nur Bild): g Ebene, h Kuppe, f Waldboden, tr Baumschatten/Kronen/Licht, tu Gras, fl Blumen, w Wasser */
+  farben: {
+    g: [[128, 146, 86], [164, 160, 104]],
+    h: [150, 142, 98],
+    f: [[46, 82, 44], [70, 104, 52]],
+    tr: ['rgba(20,44,22,.55)', ['rgba(84,124,64,.95)'], 'rgba(140,176,98,.5)'],
+    tu: ['rgba(52,80,34,.55)', 'rgba(176,180,98,.5)'],
+    fl: ['#f4f0e0', '#f0d24a', '#b48ad2', '#e86a5a'],
+    w: [[134, 182, 198], [38, 82, 128]]
+  },
+  /* Boden im Feldlager (41-camp.js): d zertrampelt, e Weg */
+  lager: { d: [112, 92, 62], e: [86, 70, 48] },
+  /* Baumarten: Art (k), Anteil (w), Farben (c) (41-terrain-art.js) */
+  baeume: [
+    { k: 'laub', w: 6, c: ['#3f6e34', '#4f7e3a', '#5a8a40', '#466f30'] },
+    { k: 'nadel', w: 3, c: ['#2c5530', '#335e36'] },
+    { k: 'birke', w: 1, c: ['#7aa04c'] }
+  ]
+});
+
+/* Autobattler · Landschaft „Blütenland“ – alles, was diese Landschaft ausmacht, an einer Stelle (regBiom, 20-biom-register.js).
+   Neue Landschaft: diese Datei kopieren, Schlüssel und Werte ändern, in src/module.json eintragen; Karten bekommen sie über
+   ihr Feld bio (20-world.js). Fehlt ein Teil, gilt der des Grünlands. */
+regBiom('bluete', {
+  n: 'Blütenland',
+  /* kurzer Name (Kartenkopf, Regeln) */
+  kurz: 'Blütenwiese',
+  /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */
+  nb: ['', 'steppe'],
+  /* Wetter: Gewichte */
+  wetter: { klar: 55, regen: 20, nebel: 10, sturm: 10, frost: 0 },
+  /* Beute je Schlachtfeld: Rohstoff-Sorten, Grundstein, seltener Stein, Gewichte der Beute-Art (33-belohnung.js) */
+  beute: { raw: ['u', 'n', 'o'], el: 'B', sel: 'Y', w: { rek: 2 } },
+  /* neutrale Heere: Gewichte Banditen (nb), Renegaten (nk), Raubritter (nr), Monster (nm) */
+  neutrale: { nb: 2, nk: 3, nr: 1, nm: 1 },
+  /* Spott des feindlichen Generals über das Land */
+  spott: 'Ein schöner Ort zum Sterben, findet ihr nicht?',
+  /* Farbwelt der Karte (nur Bild): g Ebene, h Kuppe, f Waldboden, tr Baumschatten/Kronen/Licht, tu Gras, fl Blumen, w Wasser */
+  farben: {
+    g: [[110, 156, 78], [146, 178, 96]],
+    h: [150, 158, 100],
+    f: [[42, 86, 44], [64, 106, 52]],
+    tr: ['rgba(18,44,20,.55)', ['rgba(80,140,64,.95)'], 'rgba(150,196,110,.5)'],
+    tu: ['rgba(50,100,40,.55)', 'rgba(164,200,104,.5)'],
+    fl: ['#f4f0e0', '#f0d24a', '#e88ab0', '#b48ad2', '#ffffff', '#e86a5a'],
+    fr: [0.06, 0.03],
+    w: [[134, 186, 198], [36, 84, 132]]
+  },
+  /* Baumarten: Art (k), Anteil (w), Farben (c) (41-terrain-art.js) */
+  baeume: [
+    { k: 'laub', w: 6, c: ['#4c8a3c', '#5a9644', '#e8b4c8', '#f0d0dc'] },
+    { k: 'nadel', w: 2, c: ['#2e5a34'] },
+    { k: 'birke', w: 2, c: ['#8ab656'] }
+  ]
+});
+
+/* Autobattler · Landschaft „Herbstland“ – alles, was diese Landschaft ausmacht, an einer Stelle (regBiom, 20-biom-register.js).
+   Neue Landschaft: diese Datei kopieren, Schlüssel und Werte ändern, in src/module.json eintragen; Karten bekommen sie über
+   ihr Feld bio (20-world.js). Fehlt ein Teil, gilt der des Grünlands. */
+regBiom('herbst', {
+  n: 'Herbstland',
+  /* kurzer Name (Kartenkopf, Regeln) */
+  kurz: 'Herbst',
+  /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */
+  nb: ['', 'heide', 'winter'],
+  /* Wetter: Gewichte */
+  wetter: { klar: 30, regen: 25, nebel: 25, sturm: 15, frost: 8 },
+  /* Beute je Schlachtfeld: Rohstoff-Sorten, Grundstein, seltener Stein, Gewichte der Beute-Art (33-belohnung.js) */
+  beute: { raw: ['h', 'u', 'l'], el: 'R', sel: 'X', w: { roh: 1 } },
+  /* neutrale Heere: Gewichte Banditen (nb), Renegaten (nk), Raubritter (nr), Monster (nm) */
+  neutrale: { nb: 3, nk: 3, nr: 1, nm: 2 },
+  /* Spott des feindlichen Generals über das Land */
+  spott: 'Die Blätter fallen. Ihr auch.',
+  /* Farbwelt der Karte (nur Bild): g Ebene, h Kuppe, f Waldboden, tr Baumschatten/Kronen/Licht, tu Gras, fl Blumen, w Wasser */
+  farben: {
+    g: [[146, 140, 80], [180, 162, 98]],
+    h: [178, 150, 96],
+    f: [[104, 70, 36], [130, 92, 46]],
+    tr: ['rgba(50,30,14,.5)', ['rgba(196,98,40,.95)', 'rgba(214,150,48,.95)', 'rgba(160,60,36,.95)', 'rgba(130,124,52,.95)'], 'rgba(244,206,120,.45)'],
+    tu: ['rgba(130,96,44,.55)', 'rgba(192,162,90,.5)'],
+    fl: ['#e0a030', '#c05030'],
+    w: [[112, 152, 162], [34, 70, 96]]
+  },
+  /* Boden im Feldlager (41-camp.js): d zertrampelt, e Weg */
+  lager: { d: [116, 90, 58], e: [88, 66, 42] },
+  /* Baumarten: Art (k), Anteil (w), Farben (c) (41-terrain-art.js) */
+  baeume: [
+    { k: 'laub', w: 7, c: ['#c46228', '#d6962e', '#a83c24', '#8a7c30', '#c8a03a'] },
+    { k: 'nadel', w: 2, c: ['#3a5a36', '#40603a'] },
+    { k: 'birke', w: 1, c: ['#e0b840'] }
+  ]
+});
+
+/* Autobattler · Landschaft „Heide und Moor“ – alles, was diese Landschaft ausmacht, an einer Stelle (regBiom, 20-biom-register.js).
+   Neue Landschaft: diese Datei kopieren, Schlüssel und Werte ändern, in src/module.json eintragen; Karten bekommen sie über
+   ihr Feld bio (20-world.js). Fehlt ein Teil, gilt der des Grünlands. */
+regBiom('heide', {
+  n: 'Heide und Moor',
+  /* kurzer Name (Kartenkopf, Regeln) */
+  kurz: 'Heide',
+  /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */
+  nb: ['', 'herbst', 'winter'],
+  /* Wetter: Gewichte */
+  wetter: { klar: 25, regen: 20, nebel: 35, sturm: 15, frost: 8 },
+  /* Beute je Schlachtfeld: Rohstoff-Sorten, Grundstein, seltener Stein, Gewichte der Beute-Art (33-belohnung.js) */
+  beute: { raw: ['u', 'c', 'a'], el: 'D', sel: 'V', w: { rel: 2 } },
+  /* neutrale Heere: Gewichte Banditen (nb), Renegaten (nk), Raubritter (nr), Monster (nm) */
+  neutrale: { nb: 2, nk: 1, nr: 1, nm: 3 },
+  /* Spott des feindlichen Generals über das Land */
+  spott: 'Das Moor hier hat schon ganze Heere verschluckt.',
+  /* Kleintiere auf freier Ebene (39-gfx-life.js); ohne Angabe: Hasen */
+  tier: 'schaf',
+  /* Farbwelt der Karte (nur Bild): g Ebene, h Kuppe, f Waldboden, tr Baumschatten/Kronen/Licht, tu Gras, fl Blumen, w Wasser */
+  farben: {
+    g: [[108, 108, 80], [128, 122, 92]],
+    h: [148, 138, 104],
+    f: [[38, 58, 42], [56, 74, 54]],
+    tr: ['rgba(14,26,16,.55)', ['rgba(54,84,58,.95)', 'rgba(64,92,62,.95)'], 'rgba(120,150,100,.45)'],
+    tu: ['rgba(132,78,128,.6)', 'rgba(96,110,70,.5)'],
+    fl: ['#b070c0', '#d090d8'],
+    w: [[98, 124, 124], [30, 52, 64]]
+  },
+  /* Boden im Feldlager (41-camp.js): d zertrampelt, e Weg */
+  lager: { d: [110, 90, 66], e: [84, 68, 50] },
+  /* Baumarten: Art (k), Anteil (w), Farben (c) (41-terrain-art.js) */
+  baeume: [
+    { k: 'nadel', w: 5, c: ['#304e36', '#36563a'] },
+    { k: 'birke', w: 3, c: ['#6a8a4a', '#7a9650'] },
+    { k: 'laub', w: 2, c: ['#46663c', '#4e6e40'] }
+  ]
+});
+
+/* Autobattler · Landschaft „Winterland“ – alles, was diese Landschaft ausmacht, an einer Stelle (regBiom, 20-biom-register.js).
+   Neue Landschaft: diese Datei kopieren, Schlüssel und Werte ändern, in src/module.json eintragen; Karten bekommen sie über
+   ihr Feld bio (20-world.js). Fehlt ein Teil, gilt der des Grünlands. */
+regBiom('winter', {
+  n: 'Winterland',
+  /* kurzer Name (Kartenkopf, Regeln) */
+  kurz: 'Winter',
+  /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */
+  nb: ['herbst', 'heide'],
+  /* Wetter: Gewichte */
+  wetter: { klar: 30, regen: 0, nebel: 20, sturm: 20, frost: 45 },
+  /* Beute je Schlachtfeld: Rohstoff-Sorten, Grundstein, seltener Stein, Gewichte der Beute-Art (33-belohnung.js) */
+  beute: { raw: ['s', 'e', 'k'], el: 'I', sel: 'G', w: { el: 1 } },
+  /* neutrale Heere: Gewichte Banditen (nb), Renegaten (nk), Raubritter (nr), Monster (nm) */
+  neutrale: { nb: 1, nk: 1, nr: 2, nm: 4 },
+  /* Spott des feindlichen Generals über das Land */
+  spott: 'Der Schnee wird rot sein, bevor die Sonne untergeht.',
+  /* Kleintiere auf freier Ebene (39-gfx-life.js); ohne Angabe: Hasen */
+  tier: 'fuchs',
+  /* Farbwelt der Karte (nur Bild): g Ebene, h Kuppe, f Waldboden, tr Baumschatten/Kronen/Licht, tu Gras, fl Blumen, w Wasser */
+  farben: {
+    g: [[206, 216, 222], [232, 236, 240]],
+    h: [246, 248, 250],
+    f: [[150, 166, 170], [178, 192, 196]],
+    tr: ['rgba(40,60,70,.45)', ['rgba(40,74,60,.95)', 'rgba(52,88,72,.95)'], 'rgba(246,250,252,.9)'],
+    tu: ['rgba(110,124,120,.45)', 'rgba(150,160,160,.45)'],
+    fl: [],
+    w: [[150, 182, 198], [40, 70, 104]]
+  },
+  /* Boden im Feldlager (41-camp.js): d zertrampelt, e Weg */
+  lager: { d: [168, 166, 160], e: [118, 108, 96] },
+  /* Baumarten: Art (k), Anteil (w), Farben (c) (41-terrain-art.js) */
+  baeume: [
+    { k: 'nadel', w: 8, c: ['#284a3c', '#2e5444', '#335a48'], snow: 1 },
+    { k: 'tot', w: 2, c: ['#5a4c40'] }
+  ]
+});
+
+/* Autobattler · Landschaft „Steppe“ – alles, was diese Landschaft ausmacht, an einer Stelle (regBiom, 20-biom-register.js).
+   Neue Landschaft: diese Datei kopieren, Schlüssel und Werte ändern, in src/module.json eintragen; Karten bekommen sie über
+   ihr Feld bio (20-world.js). Fehlt ein Teil, gilt der des Grünlands. */
+regBiom('steppe', {
+  n: 'Steppe',
+  /* kurzer Name (Kartenkopf, Regeln) */
+  kurz: 'Steppe',
+  /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */
+  nb: ['', 'bluete', 'wueste'],
+  /* Wetter: Gewichte */
+  wetter: { klar: 50, regen: 10, nebel: 5, sturm: 30, frost: 3 },
+  /* Beute je Schlachtfeld: Rohstoff-Sorten, Grundstein, seltener Stein, Gewichte der Beute-Art (33-belohnung.js) */
+  beute: { raw: ['o', 'l', 'n'], el: 'B', sel: 'Z', w: { rek: 1, roh: 1 } },
+  /* neutrale Heere: Gewichte Banditen (nb), Renegaten (nk), Raubritter (nr), Monster (nm) */
+  neutrale: { nb: 3, nk: 1, nr: 3, nm: 1 },
+  /* Spott des feindlichen Generals über das Land */
+  spott: 'Auf offener Steppe gibt es kein Versteck.',
+  /* Farbwelt der Karte (nur Bild): g Ebene, h Kuppe, f Waldboden, tr Baumschatten/Kronen/Licht, tu Gras, fl Blumen, w Wasser */
+  farben: {
+    g: [[178, 164, 100], [198, 182, 116]],
+    h: [168, 146, 96],
+    f: [[82, 94, 48], [102, 110, 58]],
+    tr: ['rgba(40,40,14,.5)', ['rgba(110,120,56,.95)'], 'rgba(200,196,120,.4)'],
+    tu: ['rgba(132,112,54,.6)', 'rgba(214,196,120,.55)'],
+    fl: ['#e0c040', '#c07040'],
+    w: [[130, 168, 164], [40, 80, 104]]
+  },
+  /* Baumarten: Art (k), Anteil (w), Farben (c) (41-terrain-art.js) */
+  baeume: [
+    { k: 'laub', w: 5, c: ['#6a7a3a', '#7a8640'] },
+    { k: 'akazie', w: 3, c: ['#8a8a48'] },
+    { k: 'nadel', w: 2, c: ['#3c5a34'] }
+  ]
+});
+
+/* Autobattler · Landschaft „Wüste“ – alles, was diese Landschaft ausmacht, an einer Stelle (regBiom, 20-biom-register.js).
+   Neue Landschaft: diese Datei kopieren, Schlüssel und Werte ändern, in src/module.json eintragen; Karten bekommen sie über
+   ihr Feld bio (20-world.js). Fehlt ein Teil, gilt der des Grünlands. */
+regBiom('wueste', {
+  n: 'Wüste',
+  /* kurzer Name (Kartenkopf, Regeln) */
+  kurz: 'Wüste',
+  /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */
+  nb: ['steppe', 'asche'],
+  /* Wetter: Gewichte */
+  wetter: { klar: 60, regen: 0, nebel: 0, sturm: 40, frost: 0 },
+  /* Beute je Schlachtfeld: Rohstoff-Sorten, Grundstein, seltener Stein, Gewichte der Beute-Art (33-belohnung.js) */
+  beute: { raw: ['t', 'p', 'c'], el: 'F', sel: 'C', w: { rel: 1, el: 1 } },
+  /* neutrale Heere: Gewichte Banditen (nb), Renegaten (nk), Raubritter (nr), Monster (nm) */
+  neutrale: { nb: 2, nk: 1, nr: 3, nm: 2 },
+  /* Spott des feindlichen Generals über das Land */
+  spott: 'Die Sonne wird euch ausdörren, bevor wir es tun.',
+  /* Kleintiere auf freier Ebene (39-gfx-life.js); ohne Angabe: Hasen */
+  tier: 'echse',
+  /* Farbwelt der Karte (nur Bild): g Ebene, h Kuppe, f Waldboden, tr Baumschatten/Kronen/Licht, tu Gras, fl Blumen, w Wasser */
+  farben: {
+    g: [[206, 172, 114], [228, 204, 150]],
+    h: [190, 132, 84],
+    f: [[112, 124, 64], [136, 146, 78]],
+    tr: ['rgba(60,46,20,.45)', ['rgba(92,128,56,.95)', 'rgba(112,142,62,.95)'], 'rgba(190,206,120,.5)'],
+    tu: ['rgba(140,118,60,.5)', 'rgba(168,150,80,.45)'],
+    fl: ['#d86a3a'],
+    w: [[112, 176, 172], [28, 92, 112]]
+  },
+  /* Boden im Feldlager (41-camp.js): d zertrampelt, e Weg */
+  lager: { d: [176, 142, 96], e: [146, 112, 72] },
+  /* Baumarten: Art (k), Anteil (w), Farben (c) (41-terrain-art.js) */
+  baeume: [
+    { k: 'palme', w: 4, c: ['#6f8a3a', '#7c9640'] },
+    { k: 'akazie', w: 5, c: ['#7c8a44', '#8a9450'] }
+  ]
+});
+
+/* Autobattler · Landschaft „Aschenland“ – alles, was diese Landschaft ausmacht, an einer Stelle (regBiom, 20-biom-register.js).
+   Neue Landschaft: diese Datei kopieren, Schlüssel und Werte ändern, in src/module.json eintragen; Karten bekommen sie über
+   ihr Feld bio (20-world.js). Fehlt ein Teil, gilt der des Grünlands. */
+regBiom('asche', {
+  n: 'Aschenland',
+  /* kurzer Name (Kartenkopf, Regeln) */
+  kurz: 'Aschland',
+  /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */
+  nb: ['wueste'],
+  /* Wetter: Gewichte */
+  wetter: { klar: 40, regen: 0, nebel: 30, sturm: 30, frost: 0 },
+  /* Beute je Schlachtfeld: Rohstoff-Sorten, Grundstein, seltener Stein, Gewichte der Beute-Art (33-belohnung.js) */
+  beute: { raw: ['p', 'k', 'e'], el: 'F', sel: 'A', w: { el: 2, sel: 1 } },
+  /* neutrale Heere: Gewichte Banditen (nb), Renegaten (nk), Raubritter (nr), Monster (nm) */
+  neutrale: { nb: 1, nk: 1, nr: 2, nm: 4 },
+  /* Spott des feindlichen Generals über das Land */
+  spott: 'In diesem Aschenland wächst nichts. Auch eure Hoffnung nicht.',
+  /* Farbwelt der Karte (nur Bild): g Ebene, h Kuppe, f Waldboden, tr Baumschatten/Kronen/Licht, tu Gras, fl Blumen, w Wasser */
+  farben: {
+    g: [[84, 80, 74], [104, 98, 90]],
+    h: [124, 114, 102],
+    f: [[50, 46, 40], [66, 60, 52]],
+    tr: ['rgba(10,8,6,.5)', ['rgba(58,52,44,.95)', 'rgba(72,64,52,.95)'], 'rgba(140,120,100,.35)'],
+    tu: ['rgba(60,56,50,.5)', 'rgba(120,110,96,.4)'],
+    fl: ['#e86a2a'],
+    w: [[92, 112, 120], [28, 38, 48]]
+  },
+  /* Boden im Feldlager (41-camp.js): d zertrampelt, e Weg */
+  lager: { d: [76, 70, 66], e: [54, 50, 48] },
+  /* Baumarten: Art (k), Anteil (w), Farben (c) (41-terrain-art.js) */
+  baeume: [
+    { k: 'tot', w: 6, c: ['#2e2824', '#3a322c'] },
+    { k: 'nadel', w: 2, c: ['#3a3630', '#46403a'] }
+  ]
+});
+
 /* Autobattler · Landschaften auf dem Feldzug (Florens, 2.12.): Die Kartenwahl folgt den Landschaften (MAPS[i].bio).
    Das Heer zieht von einer Landschaft in dieselbe oder eine benachbarte – nie von Eis direkt in die Wüste.
    BIOM: Name und Nachbarn je Landschaft ('' = gemäßigtes Land, Karten ohne bio). Die Nachbarschaft ist beidseitig.
    mapRoute(cur, r, nb) liefert die drei Felder der Kartenwahl: möglichst eines in derselben Landschaft, die übrigen
    in Nachbarlandschaften; reicht das nicht (z. B. wenige große Felder im letzten Drittel), zuerst passende Felder der
    anderen Größe, dann zwei Schritte weit, erst danach beliebig. routeTag(i) sammelt die Schilder der Kartenwahl (ROUTETAGS, z. B. Helden, Schatzkarte). */
-const BIOM = {
-  '': { n: 'Grünland', nb: ['herbst', 'heide', 'steppe', 'bluete'] },
-  bluete: { n: 'Blütenland', nb: ['', 'steppe'] },
-  herbst: { n: 'Herbstland', nb: ['', 'heide', 'winter'] },
-  heide: { n: 'Heide und Moor', nb: ['', 'herbst', 'winter'] },
-  winter: { n: 'Winterland', nb: ['herbst', 'heide'] },
-  steppe: { n: 'Steppe', nb: ['', 'bluete', 'wueste'] },
-  wueste: { n: 'Wüste', nb: ['steppe', 'asche'] },
-  asche: { n: 'Aschenland', nb: ['wueste'] }
-};
+/* BIOM (Name, Nachbarn) und BIOWX (Wetter) kommen aus den Landschaftspaketen (20-biom-register.js) */
 const bioOf = i => (MAPS[i] && MAPS[i].bio) || '',
   bioName = b => (BIOM[b] ? BIOM[b].n : BIOM[''].n),
   /* Abstand zweier Landschaften in Schritten (0 = gleich, 1 = Nachbar, …) */
@@ -21395,16 +21710,6 @@ function mapRoute(cur, r, nb) {
 }
 /* Wetter nach Landschaft: Gewichte je Wetter (WX in 20-world). Kein Frost in Wüste und Aschenland, kein Regen in der
    Wüste; im Winter oft Frost, im Moor oft Nebel, in Steppe und Wüste oft Sturm. */
-const BIOWX = {
-  '': { klar: 40, regen: 20, nebel: 15, sturm: 15, frost: 5 },
-  bluete: { klar: 55, regen: 20, nebel: 10, sturm: 10, frost: 0 },
-  herbst: { klar: 30, regen: 25, nebel: 25, sturm: 15, frost: 8 },
-  heide: { klar: 25, regen: 20, nebel: 35, sturm: 15, frost: 8 },
-  winter: { klar: 30, regen: 0, nebel: 20, sturm: 20, frost: 45 },
-  steppe: { klar: 50, regen: 10, nebel: 5, sturm: 30, frost: 3 },
-  wueste: { klar: 60, regen: 0, nebel: 0, sturm: 40, frost: 0 },
-  asche: { klar: 40, regen: 0, nebel: 30, sturm: 30, frost: 0 }
-};
 {
   const rw0 = rollWx;
   rollWx = function () {
@@ -34060,16 +34365,7 @@ const BEUTE = {
   },
   /* Gewicht dazu je Gelände der Karte (MAPS[i][Gelände] nicht leer) und je Landschaft */
   feat: { village: { rek: 4, roh: 1 }, fields: { rek: 3 }, hills: { roh: 2 }, rubble: { roh: 2 }, ruins: { rel: 4 }, swamp: { rel: 2, el: 1 }, lava: { el: 3, sel: 1 }, forest: { roh: 1 } },
-  bio: {
-    '': { raw: ['h', 'l', 'n'], el: 'R', sel: 'L', w: { rek: 2 } },
-    bluete: { raw: ['u', 'n', 'o'], el: 'B', sel: 'Y', w: { rek: 2 } },
-    herbst: { raw: ['h', 'u', 'l'], el: 'R', sel: 'X', w: { roh: 1 } },
-    heide: { raw: ['u', 'c', 'a'], el: 'D', sel: 'V', w: { rel: 2 } },
-    winter: { raw: ['s', 'e', 'k'], el: 'I', sel: 'G', w: { el: 1 } },
-    steppe: { raw: ['o', 'l', 'n'], el: 'B', sel: 'Z', w: { rek: 1, roh: 1 } },
-    wueste: { raw: ['t', 'p', 'c'], el: 'F', sel: 'C', w: { rel: 1, el: 1 } },
-    asche: { raw: ['p', 'k', 'e'], el: 'F', sel: 'A', w: { el: 2, sel: 1 } }
-  },
+  bio: bioTeil('beute'),
   rek: 80 /* Rekruten; großes Feld ×2 */,
   big: 2 /* großes Feld: seltener Stein möglich (Gewicht) */
 };
@@ -34448,16 +34744,7 @@ const mkRules = ul =>
    (36-save.js stellt es als Gegner wieder her). Nur Einzelspiel. */
 const NEUQ = { p: 0.22, from: 3, grow: 1.05, min: 3 },
   /* Gewichte je Landschaft */
-  NEUBIO = {
-    '': { nb: 3, nk: 2, nr: 2, nm: 1 },
-    bluete: { nb: 2, nk: 3, nr: 1, nm: 1 },
-    herbst: { nb: 3, nk: 3, nr: 1, nm: 2 },
-    heide: { nb: 2, nk: 1, nr: 1, nm: 3 },
-    winter: { nb: 1, nk: 1, nr: 2, nm: 4 },
-    steppe: { nb: 3, nk: 1, nr: 3, nm: 1 },
-    wueste: { nb: 2, nk: 1, nr: 3, nm: 2 },
-    asche: { nb: 1, nk: 1, nr: 2, nm: 4 }
-  };
+  NEUBIO = bioTeil('neutrale');
 const neuOn = () => !!S && !S.mp && !!S.fac,
   wPick = w => {
     const ks = Object.keys(w).filter(k => w[k] > 0);
@@ -35065,15 +35352,7 @@ const FOEWX = {
   sturm: ['Hört ihr den Sturm? Er heult für euch.', 'Bei diesem Wind fliegen eure Pfeile überall hin, nur nicht zu uns.'],
   frost: ['Das Eis trägt uns. Euch auch – bis es bricht.', 'Kalte Finger halten schlecht ein Schwert.']
 };
-const FOEBIO = {
-  winter: 'Der Schnee wird rot sein, bevor die Sonne untergeht.',
-  asche: 'In diesem Aschenland wächst nichts. Auch eure Hoffnung nicht.',
-  wueste: 'Die Sonne wird euch ausdörren, bevor wir es tun.',
-  heide: 'Das Moor hier hat schon ganze Heere verschluckt.',
-  steppe: 'Auf offener Steppe gibt es kein Versteck.',
-  herbst: 'Die Blätter fallen. Ihr auch.',
-  bluete: 'Ein schöner Ort zum Sterben, findet ihr nicht?'
-};
+const FOEBIO = bioTeil('spott');
 /* Lage: ein Satz über dich, dein Heer, das Wetter oder das Land */
 const myRegs = () => (S.units || []).filter(u => U[u.t] && !isK(u));
 const FOESIT = [
@@ -36931,7 +37210,7 @@ function lifeSetup(R) {
     if (k % 3 === 0) st.flags.push({ x: jx + 0.8, y: jy - 0.4, h: 3, c: FC[(k + 1) % 4], ph: Math.random() * 6 });
   });
   /* Kleintiere: je Biom eine Art, auf freier Ebene */
-  const kind = { winter: 'fuchs', wueste: 'echse', heide: 'schaf', asche: null }[R.bio] ?? 'hase';
+  const kind = (BIOME[R.bio] && BIOME[R.bio].tier) || 'hase'; /* Feld tier im Landschaftspaket */
   st.crit = kind
     ? st.plain
         .sort(() => Math.random() - 0.5)
@@ -41016,16 +41295,6 @@ function fx(f) {
 }
 let paintKey = '';
 /* Biome: Farbwelt der Karte (nur Grafik). g Ebene, h Kuppe, f Waldboden, tr Baumschatten/Kronen/Licht, tu Gras, fl Blumen, w Wasser flach/tief */
-const BIO = {
-  gras: { g: [[128, 146, 86], [164, 160, 104]], h: [150, 142, 98], f: [[46, 82, 44], [70, 104, 52]], tr: ['rgba(20,44,22,.55)', ['rgba(84,124,64,.95)'], 'rgba(140,176,98,.5)'], tu: ['rgba(52,80,34,.55)', 'rgba(176,180,98,.5)'], fl: ['#f4f0e0', '#f0d24a', '#b48ad2', '#e86a5a'], w: [[134, 182, 198], [38, 82, 128]] },
-  winter: { g: [[206, 216, 222], [232, 236, 240]], h: [246, 248, 250], f: [[150, 166, 170], [178, 192, 196]], tr: ['rgba(40,60,70,.45)', ['rgba(40,74,60,.95)', 'rgba(52,88,72,.95)'], 'rgba(246,250,252,.9)'], tu: ['rgba(110,124,120,.45)', 'rgba(150,160,160,.45)'], fl: [], w: [[150, 182, 198], [40, 70, 104]] },
-  wueste: { g: [[206, 172, 114], [228, 204, 150]], h: [190, 132, 84], f: [[112, 124, 64], [136, 146, 78]], tr: ['rgba(60,46,20,.45)', ['rgba(92,128,56,.95)', 'rgba(112,142,62,.95)'], 'rgba(190,206,120,.5)'], tu: ['rgba(140,118,60,.5)', 'rgba(168,150,80,.45)'], fl: ['#d86a3a'], w: [[112, 176, 172], [28, 92, 112]] },
-  herbst: { g: [[146, 140, 80], [180, 162, 98]], h: [178, 150, 96], f: [[104, 70, 36], [130, 92, 46]], tr: ['rgba(50,30,14,.5)', ['rgba(196,98,40,.95)', 'rgba(214,150,48,.95)', 'rgba(160,60,36,.95)', 'rgba(130,124,52,.95)'], 'rgba(244,206,120,.45)'], tu: ['rgba(130,96,44,.55)', 'rgba(192,162,90,.5)'], fl: ['#e0a030', '#c05030'], w: [[112, 152, 162], [34, 70, 96]] },
-  asche: { g: [[84, 80, 74], [104, 98, 90]], h: [124, 114, 102], f: [[50, 46, 40], [66, 60, 52]], tr: ['rgba(10,8,6,.5)', ['rgba(58,52,44,.95)', 'rgba(72,64,52,.95)'], 'rgba(140,120,100,.35)'], tu: ['rgba(60,56,50,.5)', 'rgba(120,110,96,.4)'], fl: ['#e86a2a'], w: [[92, 112, 120], [28, 38, 48]] },
-  steppe: { g: [[178, 164, 100], [198, 182, 116]], h: [168, 146, 96], f: [[82, 94, 48], [102, 110, 58]], tr: ['rgba(40,40,14,.5)', ['rgba(110,120,56,.95)'], 'rgba(200,196,120,.4)'], tu: ['rgba(132,112,54,.6)', 'rgba(214,196,120,.55)'], fl: ['#e0c040', '#c07040'], w: [[130, 168, 164], [40, 80, 104]] },
-  bluete: { g: [[110, 156, 78], [146, 178, 96]], h: [150, 158, 100], f: [[42, 86, 44], [64, 106, 52]], tr: ['rgba(18,44,20,.55)', ['rgba(80,140,64,.95)'], 'rgba(150,196,110,.5)'], tu: ['rgba(50,100,40,.55)', 'rgba(164,200,104,.5)'], fl: ['#f4f0e0', '#f0d24a', '#e88ab0', '#b48ad2', '#ffffff', '#e86a5a'], fr: [0.06, 0.03], w: [[134, 186, 198], [36, 84, 132]] },
-  heide: { g: [[108, 108, 80], [128, 122, 92]], h: [148, 138, 104], f: [[38, 58, 42], [56, 74, 54]], tr: ['rgba(14,26,16,.55)', ['rgba(54,84,58,.95)', 'rgba(64,92,62,.95)'], 'rgba(120,150,100,.45)'], tu: ['rgba(132,78,128,.6)', 'rgba(96,110,70,.5)'], fl: ['#b070c0', '#d090d8'], w: [[98, 124, 124], [30, 52, 64]] }
-};
 /* Teil-Neuzeichnen (PAINT): Ändert sich mitten in der Schlacht ein Stück Gelände (Krater, Eis, Brand, Erdwall), wird nur
    der betroffene Ausschnitt neu gerechnet statt der ganzen Karte – das volle Bild kostet auf dem Handy fast eine
    Sekunde und ließ die Schlacht jedes Mal stocken. PAINT.pad = Rand in Schritten um die geänderten Felder (Bäume,
@@ -42920,45 +43189,7 @@ function fogRun(on) {
 
 /* Baumarten je Biom: Anteil (w) und Farben. laub = runde Laubkrone, nadel = Nadelbaum (Stern),
    akazie = flache Schirmkrone, palme = Wedel, tot = kahler Baum, birke = schmale helle Krone */
-const TREES = {
-  gras: [
-    { k: 'laub', w: 6, c: ['#3f6e34', '#4f7e3a', '#5a8a40', '#466f30'] },
-    { k: 'nadel', w: 3, c: ['#2c5530', '#335e36'] },
-    { k: 'birke', w: 1, c: ['#7aa04c'] }
-  ],
-  winter: [
-    { k: 'nadel', w: 8, c: ['#284a3c', '#2e5444', '#335a48'], snow: 1 },
-    { k: 'tot', w: 2, c: ['#5a4c40'] }
-  ],
-  wueste: [
-    { k: 'palme', w: 4, c: ['#6f8a3a', '#7c9640'] },
-    { k: 'akazie', w: 5, c: ['#7c8a44', '#8a9450'] }
-  ],
-  herbst: [
-    { k: 'laub', w: 7, c: ['#c46228', '#d6962e', '#a83c24', '#8a7c30', '#c8a03a'] },
-    { k: 'nadel', w: 2, c: ['#3a5a36', '#40603a'] },
-    { k: 'birke', w: 1, c: ['#e0b840'] }
-  ],
-  asche: [
-    { k: 'tot', w: 6, c: ['#2e2824', '#3a322c'] },
-    { k: 'nadel', w: 2, c: ['#3a3630', '#46403a'] }
-  ],
-  heide: [
-    { k: 'nadel', w: 5, c: ['#304e36', '#36563a'] },
-    { k: 'birke', w: 3, c: ['#6a8a4a', '#7a9650'] },
-    { k: 'laub', w: 2, c: ['#46663c', '#4e6e40'] }
-  ],
-  steppe: [
-    { k: 'laub', w: 5, c: ['#6a7a3a', '#7a8640'] },
-    { k: 'akazie', w: 3, c: ['#8a8a48'] },
-    { k: 'nadel', w: 2, c: ['#3c5a34'] }
-  ],
-  bluete: [
-    { k: 'laub', w: 6, c: ['#4c8a3c', '#5a9644', '#e8b4c8', '#f0d0dc'] },
-    { k: 'nadel', w: 2, c: ['#2e5a34'] },
-    { k: 'birke', w: 2, c: ['#8ab656'] }
-  ]
-};
+const TREES = bioTeil('baeume', true);
 /* Farbe heller/dunkler (f > 1 heller) */
 const taMix = (hex, f) => {
   const n = parseInt(hex.slice(1), 16),
@@ -44396,14 +44627,7 @@ for (const k in MOOD2) {
    gemalt, damit es zur Landschaft gehört: zertrampelter Boden, ein Weg zum Schlachtfeld und einer nach hinten zum Tross,
    Pfähle als Schutzzaun nach vorn, Feuerstelle, Holzstapel, Fässer, Kisten und Heu.
    Aufruf aus paint (41-board.js) vor den Wahrzeichen; Bildschirm-Koordinaten, PX Bildpunkte je Schritt. */
-const CAMPG = {
-  gras: { d: [112, 92, 62], e: [86, 70, 48] },
-  herbst: { d: [116, 90, 58], e: [88, 66, 42] },
-  heide: { d: [110, 90, 66], e: [84, 68, 50] },
-  winter: { d: [168, 166, 160], e: [118, 108, 96] },
-  wueste: { d: [176, 142, 96], e: [146, 112, 72] },
-  asche: { d: [76, 70, 66], e: [54, 50, 48] }
-};
+const CAMPG = bioTeil('lager', true);
 const campMap = () => (typeof S === 'undefined' || !S ? null : S.phase === 'build' ? S.map : S.bmap || S.map);
 function paintCamps(g, R, PX) {
   const m = campMap();
@@ -45152,7 +45376,6 @@ function bdFrac(b, cx, cy) {
 /* Autobattler · Oberfläche: Karten, Hinweise, Hauptansicht */
 let ABS = false;
 /* Fähigkeiten einer Einheit: Detail = fett + Erklärung je Zeile, Kurz = nur die fetten Namen */
-const BION = { gras: 'Grasland', winter: 'Winter', wueste: 'Wüste', herbst: 'Herbst', heide: 'Heide', asche: 'Aschland', steppe: 'Steppe', bluete: 'Blütenwiese' };
 function abilH(T, u) {
   const L = abilList(T);
   /* Gegenstände ändern die Werte direkt und haben keinen eigenen Regeltext; nur Auren und Fähigkeiten werden

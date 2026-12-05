@@ -4,16 +4,7 @@
    mapRoute(cur, r, nb) liefert die drei Felder der Kartenwahl: möglichst eines in derselben Landschaft, die übrigen
    in Nachbarlandschaften; reicht das nicht (z. B. wenige große Felder im letzten Drittel), zuerst passende Felder der
    anderen Größe, dann zwei Schritte weit, erst danach beliebig. routeTag(i) sammelt die Schilder der Kartenwahl (ROUTETAGS, z. B. Helden, Schatzkarte). */
-const BIOM = {
-  '': { n: 'Grünland', nb: ['herbst', 'heide', 'steppe', 'bluete'] },
-  bluete: { n: 'Blütenland', nb: ['', 'steppe'] },
-  herbst: { n: 'Herbstland', nb: ['', 'heide', 'winter'] },
-  heide: { n: 'Heide und Moor', nb: ['', 'herbst', 'winter'] },
-  winter: { n: 'Winterland', nb: ['herbst', 'heide'] },
-  steppe: { n: 'Steppe', nb: ['', 'bluete', 'wueste'] },
-  wueste: { n: 'Wüste', nb: ['steppe', 'asche'] },
-  asche: { n: 'Aschenland', nb: ['wueste'] }
-};
+/* BIOM (Name, Nachbarn) und BIOWX (Wetter) kommen aus den Landschaftspaketen (20-biom-register.js) */
 const bioOf = i => (MAPS[i] && MAPS[i].bio) || '',
   bioName = b => (BIOM[b] ? BIOM[b].n : BIOM[''].n),
   /* Abstand zweier Landschaften in Schritten (0 = gleich, 1 = Nachbar, …) */
@@ -68,16 +59,6 @@ function mapRoute(cur, r, nb) {
 }
 /* Wetter nach Landschaft: Gewichte je Wetter (WX in 20-world). Kein Frost in Wüste und Aschenland, kein Regen in der
    Wüste; im Winter oft Frost, im Moor oft Nebel, in Steppe und Wüste oft Sturm. */
-const BIOWX = {
-  '': { klar: 40, regen: 20, nebel: 15, sturm: 15, frost: 5 },
-  bluete: { klar: 55, regen: 20, nebel: 10, sturm: 10, frost: 0 },
-  herbst: { klar: 30, regen: 25, nebel: 25, sturm: 15, frost: 8 },
-  heide: { klar: 25, regen: 20, nebel: 35, sturm: 15, frost: 8 },
-  winter: { klar: 30, regen: 0, nebel: 20, sturm: 20, frost: 45 },
-  steppe: { klar: 50, regen: 10, nebel: 5, sturm: 30, frost: 3 },
-  wueste: { klar: 60, regen: 0, nebel: 0, sturm: 40, frost: 0 },
-  asche: { klar: 40, regen: 0, nebel: 30, sturm: 30, frost: 0 }
-};
 {
   const rw0 = rollWx;
   rollWx = function () {

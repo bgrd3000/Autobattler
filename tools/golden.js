@@ -21,6 +21,7 @@ const fnless=o=>JSON.parse(JSON.stringify(o,(k,v)=>typeof v==='function'?'ƒ'+v.
 tab('U',()=>fnless(U));tab('ROLE',()=>ROLE);tab('RELI',()=>fnless(RELI));tab('RES',()=>fnless(RES));tab('EL',()=>fnless(EL));
 tab('STRAT',()=>fnless(STRAT));tab('CHR',()=>fnless(CHR));tab('FAC',()=>fnless(FAC));tab('RARE',()=>fnless(RARE));
 tab('MAPS',()=>Object.fromEntries(MAPS.map((m,i)=>[String(i).padStart(3,'0')+' '+m.n,fnless(m)])));
+tab('BIOM',()=>fnless(BIOM));tab('BIOWX',()=>BIOWX);tab('BIO',()=>BIO);tab('BION',()=>BION);tab('TREES',()=>TREES);tab('CAMPG',()=>CAMPG);tab('FOEBIO',()=>FOEBIO);tab('NEUBIO',()=>NEUBIO);tab('BEUTEBIO',()=>BEUTE.bio);
 tab('HERO',()=>fnless(HERO));tab('FORGE',()=>fnless(FORGE));tab('VOLK',()=>fnless(VOLK));
 try{__log('text rules '+H(rulesHTML()))}catch(e){__log('text rules FEHLT '+e.message)}
 try{__log('text version '+H([VERSION,CHANGES]))}catch(e){__log('text version FEHLT '+e.message)}

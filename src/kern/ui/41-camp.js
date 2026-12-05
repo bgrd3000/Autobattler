@@ -3,14 +3,7 @@
    gemalt, damit es zur Landschaft gehört: zertrampelter Boden, ein Weg zum Schlachtfeld und einer nach hinten zum Tross,
    Pfähle als Schutzzaun nach vorn, Feuerstelle, Holzstapel, Fässer, Kisten und Heu.
    Aufruf aus paint (41-board.js) vor den Wahrzeichen; Bildschirm-Koordinaten, PX Bildpunkte je Schritt. */
-const CAMPG = {
-  gras: { d: [112, 92, 62], e: [86, 70, 48] },
-  herbst: { d: [116, 90, 58], e: [88, 66, 42] },
-  heide: { d: [110, 90, 66], e: [84, 68, 50] },
-  winter: { d: [168, 166, 160], e: [118, 108, 96] },
-  wueste: { d: [176, 142, 96], e: [146, 112, 72] },
-  asche: { d: [76, 70, 66], e: [54, 50, 48] }
-};
+const CAMPG = bioTeil('lager', true);
 const campMap = () => (typeof S === 'undefined' || !S ? null : S.phase === 'build' ? S.map : S.bmap || S.map);
 function paintCamps(g, R, PX) {
   const m = campMap();

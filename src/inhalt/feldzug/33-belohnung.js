@@ -17,16 +17,7 @@ const BEUTE = {
   },
   /* Gewicht dazu je Gelände der Karte (MAPS[i][Gelände] nicht leer) und je Landschaft */
   feat: { village: { rek: 4, roh: 1 }, fields: { rek: 3 }, hills: { roh: 2 }, rubble: { roh: 2 }, ruins: { rel: 4 }, swamp: { rel: 2, el: 1 }, lava: { el: 3, sel: 1 }, forest: { roh: 1 } },
-  bio: {
-    '': { raw: ['h', 'l', 'n'], el: 'R', sel: 'L', w: { rek: 2 } },
-    bluete: { raw: ['u', 'n', 'o'], el: 'B', sel: 'Y', w: { rek: 2 } },
-    herbst: { raw: ['h', 'u', 'l'], el: 'R', sel: 'X', w: { roh: 1 } },
-    heide: { raw: ['u', 'c', 'a'], el: 'D', sel: 'V', w: { rel: 2 } },
-    winter: { raw: ['s', 'e', 'k'], el: 'I', sel: 'G', w: { el: 1 } },
-    steppe: { raw: ['o', 'l', 'n'], el: 'B', sel: 'Z', w: { rek: 1, roh: 1 } },
-    wueste: { raw: ['t', 'p', 'c'], el: 'F', sel: 'C', w: { rel: 1, el: 1 } },
-    asche: { raw: ['p', 'k', 'e'], el: 'F', sel: 'A', w: { el: 2, sel: 1 } }
-  },
+  bio: bioTeil('beute'),
   rek: 80 /* Rekruten; großes Feld ×2 */,
   big: 2 /* großes Feld: seltener Stein möglich (Gewicht) */
 };

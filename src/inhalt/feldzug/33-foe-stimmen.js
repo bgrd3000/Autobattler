@@ -136,15 +136,7 @@ const FOEWX = {
   sturm: ['Hört ihr den Sturm? Er heult für euch.', 'Bei diesem Wind fliegen eure Pfeile überall hin, nur nicht zu uns.'],
   frost: ['Das Eis trägt uns. Euch auch – bis es bricht.', 'Kalte Finger halten schlecht ein Schwert.']
 };
-const FOEBIO = {
-  winter: 'Der Schnee wird rot sein, bevor die Sonne untergeht.',
-  asche: 'In diesem Aschenland wächst nichts. Auch eure Hoffnung nicht.',
-  wueste: 'Die Sonne wird euch ausdörren, bevor wir es tun.',
-  heide: 'Das Moor hier hat schon ganze Heere verschluckt.',
-  steppe: 'Auf offener Steppe gibt es kein Versteck.',
-  herbst: 'Die Blätter fallen. Ihr auch.',
-  bluete: 'Ein schöner Ort zum Sterben, findet ihr nicht?'
-};
+const FOEBIO = bioTeil('spott');
 /* Lage: ein Satz über dich, dein Heer, das Wetter oder das Land */
 const myRegs = () => (S.units || []).filter(u => U[u.t] && !isK(u));
 const FOESIT = [
