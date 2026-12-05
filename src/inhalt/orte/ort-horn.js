@@ -2,8 +2,6 @@
    Karte, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js). Seine Belohnung regelt 33-heroes.js (Held, Artefakt
    oder Steine); die Stimmung malt er selbst (dk dunkle Schicht, lt Lichtschicht – Werkzeuge in 41-site-mood.js). */
 regOrt('horn', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [117, 122],
   karte: {
     n: 'Hügelgrab der Ahnen',
     site: 'horn',

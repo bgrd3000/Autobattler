@@ -233,11 +233,11 @@ const mir = (...a) => a.flatMap(v => [v, [80 - v[0], 100 - v[1], ...v.slice(2)]]
       return [cx + Math.cos(a) * r, cy + Math.sin(a) * r * 1.15, k % 4 === 0 ? 0.3 : 1.6];
     })
   });
-/* Karten-Register (Umbau Stufe 5): Jede Karte meldet sich mit ihrer festen Nummer an – das ist ihr Platz in MAPS. Die Nummer
-   steht in Spielständen und im Zufall und ändert sich nie. Die Karten stehen bei ihrer Landschaft
-   (src/inhalt/biome/karten-<landschaft>.js), die Karten der besonderen Orte in ihrem Paket (src/inhalt/orte/). */
-const KARTEN = {};
-function regKarte(nr, M) {
-  if (KARTEN[nr]) throw new Error('Kartennummer doppelt: ' + nr + ' (' + KARTEN[nr].n + ', ' + M.n + ')');
-  KARTEN[nr] = M;
+/* Karten-Register (Umbau Stufe 5): Jede Karte meldet sich mit regKarte an. Die Karten stehen bei ihrer Landschaft
+   (src/inhalt/biome/karten-<landschaft>.js), die Karten der besonderen Orte in ihrem Paket (src/inhalt/orte/).
+   Der Platz in MAPS folgt der Anmeldung; Spielstände nennen Karten nach diesem Platz – neue Karten deshalb am Ende ihrer
+   Datei anhängen, wenn laufende Feldzüge heil bleiben sollen (Florens, 5.12.: Spielstände müssen nicht halten). */
+const KARTEN = [];
+function regKarte(M) {
+  KARTEN.push(M);
 }

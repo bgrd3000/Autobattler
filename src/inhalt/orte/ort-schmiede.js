@@ -4,8 +4,6 @@
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('schmiede', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [160, 161],
   karte: {
     n: 'Die Schmiede des Feuerriesen',
     site: 'schmiede',

@@ -7,10 +7,10 @@ Der Kern nennt kein Volk beim Namen; `tests/t_paket.js` sagt, was einem Volk feh
 
 | | Grundvolk (Barbaren, Dunkelelfen, Zwerge, Orks, Hochelfen) | Volk mit Volksregel (Hain, Moorbrut) |
 |---|---|---|
-| Einheiten | `<kürzel>-einheiten.js`: `regEinheiten(kürzel, { volk, grund, stufe2, stufe3, selten, spaet })` – je Einheit eine fertige Zeile | `19-volk-<kürzel>.js`: `regVolk(kürzel, { units, rare, … })` – Kombinationen ohne eigene Werte rechnet `volkDerive` |
+| Einheiten | `<kürzel>-einheiten.js`: `regEinheiten(kürzel, { volk, grund, stufe2, stufe3, selten })` – je Einheit eine fertige Zeile | `19-volk-<kürzel>.js`: `regVolk(kürzel, { units, rare, … })` – Kombinationen ohne eigene Werte rechnet `volkDerive` |
 | Volksregel in der Schlacht | keine | `battle` (Haken, `24-volk-kampf.js`), `tasks`, `txt`, `vfx`, `abil`, `events`, `rules` |
 | Charaktere, Helden | Teile `charaktere`, `helden` | Felder `chars`, `heroes` |
-| Bilder (Wappen, Fahne, Lager, Figuren, Helden-Züge) | stehen noch in den Kern-Tabellen (siehe unten) | Felder `fsh`, `flag`, `campSym`, `camp`, `icons`, `gfx`, `cpx`, `cpxParts`, `cpxOwn` |
+| Bilder (Wappen, Fahne, Lager, Motive, Figuren der seltenen) | `<kürzel>-bilder.js`, `<kürzel>-figuren.js` (siehe unten) | Felder `fsh`, `flag`, `campSym`, `camp`, `icons`, `gfx`, `cpx`, `cpxParts`, `cpxOwn` |
 | Übrige Tabellen | `<kürzel>-tabellen.js`: `regVolkTeil(kürzel, { … })` | ebenso |
 
 **Ein neues Volk nimmt den rechten Weg** (Muster: `gr/`). Es braucht dann keinen Eintrag in einer fremden Datei.
@@ -52,11 +52,14 @@ Reihenfolge der Einheiten in Listen und Zufallsziehungen.
 
 `volkTeil('name')` liefert `{ volk: wert }`, `volkTeilFlach('name')` die Einträge aller Völker in einer Tabelle.
 
-## Was für die fünf Grundvölker noch im Kern steht
+## Gezeichnete Teile
 
-Gezeichneter Code, der an Hilfsfunktionen seiner Datei hängt: Wappenform, Fahne und Waffensymbole (`40-icons.js`),
-Lager (`41-board.js`), Helm und Kugel der Helden-Bilder (`40-chrpix.js`), Figuren-Zeichner (`48-gfx-folk.js`).
-Ein neues Volk berührt diese Tabellen nicht – es liefert dieselben Dinge als Felder von `regVolk`.
+- `<kürzel>-bilder.js` (lädt nach `40-icons-werkzeug.js`): Teile `plakette`, `fahne`, `wappenmotive`, `feldlager`.
+- `<kürzel>-figuren.js` (lädt nach `48-gfx-rare.js`): je seltener Einheit ein Zeichner `RF(Kürzel, …)`.
+- Völker mit Volksregel liefern Plakette, Fahne, Lager und Motive als Felder von `regVolk` (`fsh`, `flag`, `camp`, `icons`).
+- **Im Kern bleibt:** Die Zeichner der gewöhnlichen Figuren und der Helden-Bilder (`48-gfx-folk.js`, `48-gfx-figures.js`,
+  `40-chrpix.js`) unterscheiden die fünf Grundvölker in ihrem Code (rund 40 Abfragen). Ein neues Volk berührt sie nicht –
+  es bringt eigene Zeichner mit (`gfx`, `cpxParts`).
 
 ## Schritte für ein neues Volk
 

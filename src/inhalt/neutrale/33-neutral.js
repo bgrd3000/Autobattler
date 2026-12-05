@@ -18,7 +18,13 @@ const neuOn = () => !!S && !S.mp && !!S.fac,
     for (const k of ks) if ((y -= w[k]) < 0) return k;
     return ks[0];
   },
-  neuPick = i => wPick(NEUBIO[bioOf(i)] || NEUBIO['']),
+  /* Gewichte der Heere in einer Landschaft; ein Heer, das die Landschaft nicht nennt, zählt mit 1 */
+  neuW = b => {
+    const W = { ...(NEUBIO[b] || NEUBIO['']) };
+    for (const f in NEUF) if (!(f in W)) W[f] = 1;
+    return W;
+  },
+  neuPick = i => wPick(neuW(bioOf(i))),
   neuVal = L => (L || []).filter(u => !isK(u)).reduce((t, u) => t + (U[u.t].val || 1) * (MULT[u.s] || 1), 0),
   /* das KI-Heer, gegen das diese Runde eigentlich gekämpft würde */
   neuRef = () => S.ai[(S.round - 1) % S.ai.length];

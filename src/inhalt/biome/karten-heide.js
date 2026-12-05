@@ -1,9 +1,8 @@
 /* Autobattler · Karten der Landschaft Heide (Umbau Stufe 5, claude/umbau-stufe-5d.md).
-   Jede Karte meldet sich mit regKarte(Nummer, { … }) an (20-world.js). Die Nummer ist ihr fester Platz in MAPS – sie steht
-   in Spielständen und darf sich nie ändern. Neue Karte: nächste freie Nummer (tests/t_karten_paket.js nennt sie).
+   Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Neue Karte: Block anhängen.
    Raster 80 × 100, Spieler unten; mir/mirM spiegeln punktsymmetrisch (fair). Felder: n Name, d Kurzbeschreibung,
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
-regKarte(15, {
+regKarte({
   n: 'Heidemoor',
   d: 'Violette Heide, tückische Sümpfe und eine Ruine in der Mitte. Niedrige Kuppen bieten etwas Übersicht.',
   bio: 'heide',
@@ -29,7 +28,7 @@ regKarte(15, {
     [72, 64, 4]
   ]
 });
-regKarte(18, {
+regKarte({
   n: 'Steinkreis',
   bio: 'heide',
   d: 'Mitten im Moor steht ein Ring aus Menhiren, älter als jedes Volk. Zwischen den Steinen findet man Deckung, ringsum lauern Sümpfe.',
@@ -47,7 +46,7 @@ regKarte(18, {
     [70, 48, 4]
   ]
 });
-regKarte(25, {
+regKarte({
   n: 'Alter Friedhof',
   bio: 'heide',
   d: 'Ein ummauerter Friedhof mit Kapelle liegt im Nebelmoor. Grabsteine bieten Deckung, doch zwischen den Sümpfen ist wenig Platz.',
@@ -56,7 +55,7 @@ regKarte(25, {
   forest: mir([10, 60, 6], [30, 22, 4]),
   hills: mir([66, 66, 6, 1, 1.6, 20])
 });
-regKarte(34, {
+regKarte({
   n: 'Teufelsmoor',
   bio: 'heide',
   d: 'Fast das ganze Feld ist Moor. Nur wenige feste Pfade führen hindurch, an ihrem Kreuzungspunkt steht eine Ruine.',
@@ -64,7 +63,7 @@ regKarte(34, {
   ruins: [[40, 50, 3]],
   forest: mir([70, 50, 4])
 });
-regKarte(40, {
+regKarte({
   n: 'Nebelhain',
   bio: 'heide',
   d: 'Verstreute Haine und ein verlassener Schrein im Nebel. Sicht ist hier ein kostbares Gut.',
@@ -72,7 +71,7 @@ regKarte(40, {
   forest: mir([20, 30, 5], [56, 36, 4], [14, 54, 4], [34, 64, 3]),
   swamp: mir([66, 24, 4])
 });
-regKarte(46, {
+regKarte({
   n: 'Sumpfdorf',
   bio: 'heide',
   d: 'Ein Pfahldorf mitten im Sumpf. Seine Häuser sind die einzigen festen Inseln weit und breit.',
@@ -81,7 +80,7 @@ regKarte(46, {
   forest: mir([66, 30, 5]),
   hills: mir([14, 66, 5, 1, 1.4, 0])
 });
-regKarte(59, {
+regKarte({
   n: 'Klosterberg',
   asym: 1,
   bio: 'heide',
@@ -92,7 +91,7 @@ regKarte(59, {
   swamp: [[30, 50, 8], [46, 62, 5]],
   forest: [[12, 30, 5]]
 });
-regKarte(62, {
+regKarte({
   n: 'Moorinsel',
   asym: 1,
   bio: 'heide',
@@ -102,7 +101,7 @@ regKarte(62, {
   ruins: [[48, 44, 2]],
   forest: [[12, 26, 5], [70, 70, 4]]
 });
-regKarte(67, {
+regKarte({
   n: 'Hirtenland',
   asym: 1,
   bio: 'heide',
@@ -111,7 +110,7 @@ regKarte(67, {
   forest: [[38, 70, 3]]
 });
 /* Paket 8: 25 weitere Karten, gemischt symmetrisch und unsymmetrisch; neue Wahrzeichen Portal, Wrack, Brunnen, Statue */
-regKarte(75, {
+regKarte({
   n: 'Weltentor',
   bio: 'heide',
   d: 'Ein steinernes Portal steht mitten im Moor, in seinem Bogen flimmert fremdes Licht. Ringsum liegen die Trümmer derer, die es bewachten.',
@@ -120,7 +119,7 @@ regKarte(75, {
   swamp: mir([14, 36, 6], [56, 26, 5]),
   hills: mir([64, 44, 5, 1, 1.6, 30])
 });
-regKarte(88, {
+regKarte({
   n: 'Hügelgräber',
   bio: 'heide',
   d: 'Ein Feld voller Hügelgräber, unter denen die Fürsten alter Zeiten ruhen. Jeder Grabhügel ist eine kleine Anhöhe.',
@@ -128,7 +127,7 @@ regKarte(88, {
   marks: [['friedhof', 40, 64, 4, 0], ['friedhof', 40, 36, 4, 180]],
   swamp: mir([66, 26, 4])
 });
-regKarte(95, {
+regKarte({
   n: 'Statuengarten',
   bio: 'heide',
   asym: 1,

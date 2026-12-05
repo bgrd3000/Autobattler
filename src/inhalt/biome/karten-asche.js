@@ -1,10 +1,9 @@
 /* Autobattler · Karten der Landschaft Aschland (Umbau Stufe 5, claude/umbau-stufe-5d.md).
-   Jede Karte meldet sich mit regKarte(Nummer, { … }) an (20-world.js). Die Nummer ist ihr fester Platz in MAPS – sie steht
-   in Spielständen und darf sich nie ändern. Neue Karte: nächste freie Nummer (tests/t_karten_paket.js nennt sie).
+   Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Neue Karte: Block anhängen.
    Raster 80 × 100, Spieler unten; mir/mirM spiegeln punktsymmetrisch (fair). Felder: n Name, d Kurzbeschreibung,
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
 /* Paket 6: 27 weitere Karten (Spiegelpaare über mir/mirM/riv, damit alles punktsymmetrisch bleibt) */
-regKarte(23, {
+regKarte({
   n: 'Vulkanschlund',
   bio: 'asche',
   d: 'Aus Rissen in der Erde quillt Lava, ringsum liegt Asche. Wer in die Glut gedrängt wird, verbrennt – Manöver hier wollen gut überlegt sein.',
@@ -13,7 +12,7 @@ regKarte(23, {
   hills: mir([14, 24, 7, 1.2, 1.8, 30], [62, 40, 5, 1, 1.5, -20]),
   rubble: mir([46, 40, 4])
 });
-regKarte(27, {
+regKarte({
   n: 'Drachenhort',
   bio: 'asche',
   d: 'Der gewaltige Schädel eines Drachen liegt in einer Aschesenke. Seine Knochen bieten Deckung, die verbrannte Erde ringsum keine.',
@@ -22,7 +21,7 @@ regKarte(27, {
   rubble: mir([26, 58, 4], [66, 36, 4]),
   hills: mir([12, 74, 7, 1.1, 1.8, -30])
 });
-regKarte(42, {
+regKarte({
   n: 'Aschefeld',
   bio: 'asche',
   d: 'Ein ausgebranntes Dorf in einer Ebene aus Asche. Hier und da glimmt noch Glut im Boden.',
@@ -31,7 +30,7 @@ regKarte(42, {
   lava: mir([18, 60, 1.6]),
   hills: mir([64, 44, 5, 1, 1.4, 45])
 });
-regKarte(54, {
+regKarte({
   n: 'Verbrannte Erde',
   asym: 1,
   bio: 'asche',
@@ -41,7 +40,7 @@ regKarte(54, {
   lava: [[60, 46, 1.6]],
   hills: [[38, 26, 5, 1, 1.6, 0]]
 });
-regKarte(57, {
+regKarte({
   n: 'Krater',
   asym: 1,
   bio: 'asche',
@@ -52,7 +51,7 @@ regKarte(57, {
   rubble: [[20, 34, 5]],
   forest: [[14, 66, 5]]
 });
-regKarte(65, {
+regKarte({
   n: 'Drachenpass',
   asym: 1,
   bio: 'asche',
@@ -62,7 +61,7 @@ regKarte(65, {
   lava: [[50, 38, 2]],
   ash: [[44, 50, 9]]
 });
-regKarte(74, {
+regKarte({
   n: 'Lavastrom',
   asym: 1,
   bio: 'asche',
@@ -72,7 +71,7 @@ regKarte(74, {
   hills: [[60, 30, 6, 1.2, 1.8, 40]],
   rubble: [[20, 64, 5]]
 });
-regKarte(79, {
+regKarte({
   n: 'Doppeltes Portal',
   bio: 'asche',
   d: 'Zwei Portale stehen sich auf verbrannter Erde gegenüber. Wer sie hält, bewacht die Tore zu einer anderen Welt – und das schwärzeste Feld weit und breit.',
@@ -81,7 +80,7 @@ regKarte(79, {
   lava: mir([34, 56, 1.6]),
   rubble: mir([60, 30, 4])
 });
-regKarte(85, {
+regKarte({
   n: 'Brennende Felder',
   bio: 'asche',
   asym: 1,
@@ -92,7 +91,7 @@ regKarte(85, {
   village: [[30, 46, 4]],
   hedges: [[10, 46, 22, 46]]
 });
-regKarte(87, {
+regKarte({
   n: 'Schwarzer Wald',
   bio: 'asche',
   d: 'Ein toter, schwarzer Wald, in dem nichts mehr wächst. Zwischen den kahlen Stämmen glimmt es noch.',
@@ -100,7 +99,7 @@ regKarte(87, {
   ash: mir([30, 44, 6]),
   lava: mir([36, 36, 1.2])
 });
-regKarte(97, {
+regKarte({
   n: 'Lavafelder',
   bio: 'asche',
   d: 'Erkaltete Lavaströme haben das Land in schwarze Inseln zerteilt, zwischen denen es noch glüht.',

@@ -7,7 +7,7 @@
   /* Teile, die jedes spielbare Volk braucht */
   const ALLE = ['merkmale', 'strategien', 'strategiebilder', 'heldenartefakte', 'erzfeindstimmen', 'erzfeindspott', 'erzfeindrede', 'boss', 'stimmen', 'zeichen', 'bildstreifen', 'werkfarbe', 'werkstuecke', 'werkszene'];
   /* Grundvölker (regEinheiten): dazu Charaktere, Helden, KI-Mischung, Erzfeind-Namen und Farben als Teile */
-  const GRUND = ['charaktere', 'helden', 'kimix', 'erzfeindnamen', 'heldfarben', 'figurfarben', 'figurmass'];
+  const GRUND = ['charaktere', 'helden', 'kimix', 'erzfeindnamen', 'heldfarben', 'figurfarben', 'figurmass', 'plakette', 'fahne', 'wappenmotive', 'feldlager'];
   /* Völker mit Volksregel (regVolk): dieselben Dinge als Felder der Anmeldung, dazu Hilfe und Bilder */
   const FELDER = ['n', 'd', 'units', 'rare', 'chars', 'heroes', 'nem', 'ai', 'cpx', 'fsh', 'flag', 'campSym', 'camp', 'icons', 'gfx', 'rules'];
   chk(FK.length >= 7, 'spielbare Völker angemeldet (' + FK.join(', ') + ')');
@@ -29,6 +29,8 @@
   const RF = f => UF(f).filter(t => U[t].rare);
   fehlt(FK.filter(f => RF(f).length < 6), 'jedes Volk hat sechs seltene Einheiten');
   fehlt(FK.flatMap(f => RF(f).filter(t => !RARE[t] || !RCN[t] || !RMARK[t] || !RARE[t].ic)), 'jede seltene Einheit hat Eintrag, Beiname, Zeichen und Wappenbild');
+  fehlt(FK.flatMap(f => RF(f).filter(t => typeof RFIG[t] !== 'function')), 'jede seltene Einheit hat einen eigenen Zeichner (<kürzel>-figuren.js)');
+  fehlt(G.filter(f => !FSH[f] || !FLAG[f] || !CAMPO[f]), 'Grundvölker: Plakette, Fahne und Feldlager kommen an');
   /* Charaktere und Helden */
   const CF = f => Object.keys(CHR).filter(c => CHR[c].fac === f);
   fehlt(FK.filter(f => ![1, 2, 3].every(r => CF(f).some(c => CHR[c].rk === r)) || !CF(f).some(c => CHR[c].gen)), 'jedes Volk hat Charaktere aller Ränge und einen General');

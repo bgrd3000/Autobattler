@@ -1,9 +1,8 @@
 /* Autobattler · Karten der Landschaft Wüste (Umbau Stufe 5, claude/umbau-stufe-5d.md).
-   Jede Karte meldet sich mit regKarte(Nummer, { … }) an (20-world.js). Die Nummer ist ihr fester Platz in MAPS – sie steht
-   in Spielständen und darf sich nie ändern. Neue Karte: nächste freie Nummer (tests/t_karten_paket.js nennt sie).
+   Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Neue Karte: Block anhängen.
    Raster 80 × 100, Spieler unten; mir/mirM spiegeln punktsymmetrisch (fair). Felder: n Name, d Kurzbeschreibung,
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
-regKarte(13, {
+regKarte({
   n: 'Oase',
   d: 'Eine Wasserstelle mit Palmen inmitten von Dünen und roten Felsrücken – um jeden Schatten wird gekämpft.',
   bio: 'wueste',
@@ -30,7 +29,7 @@ regKarte(13, {
   ]
 });
 /* Paket 5: Wahrzeichen (marks: [Art, x, y, Größe, Drehung°]) – Bild in paintMarks, Wirkung über das Gelände darunter */
-regKarte(17, {
+regKarte({
   n: 'Sonnentempel',
   bio: 'wueste',
   d: 'Ein halb versandeter Säulentempel beherrscht die Mitte – wer ihn hält, steht in Deckung. Auf zwei Dünenkämmen wachen uralte Obelisken über das Feld.',
@@ -52,7 +51,7 @@ regKarte(17, {
     [10, 68, 3]
   ]
 });
-regKarte(32, {
+regKarte({
   n: 'Schlucht',
   bio: 'wueste',
   d: 'Zwei lange Felswände bilden eine Schlucht. Durch ihre Mitte führt der einzige schnelle Weg – von den Rändern aus beschießt man ihn mühelos.',
@@ -60,13 +59,13 @@ regKarte(32, {
   rubble: mir([30, 32, 4], [14, 70, 4]),
   ruins: mir([40, 28, 3])
 });
-regKarte(38, {
+regKarte({
   n: 'Dünenmeer',
   bio: 'wueste',
   d: 'Endlose Dünenkämme ziehen sich schräg über das Feld. Jeder Kamm ist eine kleine Anhöhe, jede Senke ein toter Winkel.',
   hills: [[40, 50, 6, 0.9, 2.6, -25], ...mir([20, 34, 6, 0.9, 2.6, -25], [56, 26, 5, 0.9, 2.4, -25], [8, 54, 5, 0.9, 2, -25])]
 });
-regKarte(48, {
+regKarte({
   n: 'Wüstenfeste',
   bio: 'wueste',
   d: 'Eine Lehmfestung bewacht zwei Brunnen in der Wüste. Wer das Wasser hält, hält die Stellung.',
@@ -76,7 +75,7 @@ regKarte(48, {
   hills: mir([62, 28, 6, 1, 2, -10]),
   rubble: mir([50, 64, 4])
 });
-regKarte(52, {
+regKarte({
   n: 'Klippenrand',
   asym: 1,
   bio: 'wueste',
@@ -85,7 +84,7 @@ regKarte(52, {
   rubble: [[40, 40, 4], [16, 44, 3]],
   ruins: [[60, 30, 3]]
 });
-regKarte(61, {
+regKarte({
   n: 'Karawanenrast',
   asym: 1,
   bio: 'wueste',
@@ -95,7 +94,7 @@ regKarte(61, {
   ruins: [[40, 56, 4], [56, 36, 4]],
   hills: [[62, 26, 7, 0.9, 2.2, -30], [16, 30, 6, 0.9, 2, 20]]
 });
-regKarte(70, {
+regKarte({
   n: 'Sandsturmebene',
   asym: 1,
   bio: 'wueste',
@@ -103,7 +102,7 @@ regKarte(70, {
   hills: [[18, 30, 5, 0.9, 2.4, -20], [30, 40, 5, 0.9, 2.2, -20], [14, 46, 4, 0.9, 2, -20], [60, 62, 8, 1.5, 1.2, 0]],
   rubble: [[56, 70, 4]]
 });
-regKarte(80, {
+regKarte({
   n: 'Wrackbucht',
   bio: 'wueste',
   asym: 1,
@@ -113,7 +112,7 @@ regKarte(80, {
   hills: [[58, 40, 7, 1, 2, 70], [62, 66, 5, 0.9, 2, 20]],
   rubble: [[46, 52, 4]]
 });
-regKarte(82, {
+regKarte({
   n: 'Brunnenhof',
   bio: 'wueste',
   d: 'Ein ummauerter Hof mit tiefem Brunnen – das einzige Wasser im Umkreis. Ruinen und Palmen säumen den Platz.',
@@ -122,14 +121,14 @@ regKarte(82, {
   forest: mir([30, 58, 3]),
   hills: mir([14, 28, 7, 1, 2, -20])
 });
-regKarte(89, {
+regKarte({
   n: 'Felsenlabyrinth',
   bio: 'wueste',
   d: 'Rote Felstürme und Geröll bilden ein Labyrinth aus Gängen. Große Formationen zerfallen hier, kleine Trupps sind im Vorteil.',
   hills: mir([22, 40, 4, 1.3, 1.2, 0], [40, 34, 4, 1.3, 1.6, 40], [58, 42, 4, 1.3, 1.2, 0], [30, 54, 3, 1.2, 1.4, -30]),
   rubble: mir([30, 34, 4], [48, 46, 3], [14, 50, 3])
 });
-regKarte(98, {
+regKarte({
   n: 'Oasenkette',
   bio: 'wueste',
   asym: 1,
@@ -138,7 +137,7 @@ regKarte(98, {
   forest: [[24, 30, 3], [46, 48, 3], [58, 70, 3]],
   hills: [[60, 30, 6, 0.9, 2.4, -30], [18, 66, 6, 0.9, 2.2, 20]]
 });
-regKarte(113, {
+regKarte({
   n: 'Wüstenebene',
   big: 1,
   bio: 'wueste',

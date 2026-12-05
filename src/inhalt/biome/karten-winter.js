@@ -1,10 +1,9 @@
 /* Autobattler · Karten der Landschaft Winter (Umbau Stufe 5, claude/umbau-stufe-5d.md).
-   Jede Karte meldet sich mit regKarte(Nummer, { … }) an (20-world.js). Die Nummer ist ihr fester Platz in MAPS – sie steht
-   in Spielständen und darf sich nie ändern. Neue Karte: nächste freie Nummer (tests/t_karten_paket.js nennt sie).
+   Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Neue Karte: Block anhängen.
    Raster 80 × 100, Spieler unten; mir/mirM spiegeln punktsymmetrisch (fair). Felder: n Name, d Kurzbeschreibung,
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
 /* Paket 4: unregelmäßige Hügel und Höhenzüge ([x, y, r, Höhe, Streckung, Winkel°]) und eigene Biome (bio) */
-regKarte(12, {
+regKarte({
   n: 'Schneepass',
   d: 'Verschneite Grate ziehen sich diagonal über das Feld, Nadelwälder säumen die Ränder, in der Mitte ein stiller See.',
   bio: 'winter',
@@ -22,7 +21,7 @@ regKarte(12, {
   ],
   lakes: [[40, 50, 7, 4, 1.4]]
 });
-regKarte(21, {
+regKarte({
   n: 'Wachtürme',
   bio: 'winter',
   d: 'Zwei verfallene Wachtürme krönen verschneite Grate. Zwischen ihnen liegt ein schmaler See – bei Frost eine Brücke aus Eis.',
@@ -40,7 +39,7 @@ regKarte(21, {
     [10, 70, 5]
   ]
 });
-regKarte(26, {
+regKarte({
   n: 'Kristallhöhen',
   bio: 'winter',
   d: 'Auf zwei Eiskuppen wachsen leuchtende Kristallfelsen aus dem Boden. Dazwischen glitzern zwei gefrorene Seen.',
@@ -49,7 +48,7 @@ regKarte(26, {
   lakes: mir([56, 38, 5, 3, 1.4]),
   forest: mir([8, 56, 5], [66, 20, 4])
 });
-regKarte(33, {
+regKarte({
   n: 'Gletscherzunge',
   bio: 'winter',
   d: 'Eine Gletscherzunge hat Grate und Rinnen ins Eis geschliffen. Schmelzwasserseen liegen zwischen den Höhen.',
@@ -57,14 +56,14 @@ regKarte(33, {
   lakes: mir([16, 48, 4, 3, 1.4]),
   forest: mir([66, 22, 4])
 });
-regKarte(41, {
+regKarte({
   n: 'Bärenwald',
   bio: 'winter',
   d: 'Ein tief verschneiter Nadelwald mit wenigen Lichtungen. Reiterei kommt kaum voran, Bogenschützen finden kaum Ziele.',
   forest: [[40, 50, 6], ...mir([16, 34, 9], [54, 26, 7], [10, 60, 6])],
   hills: mir([30, 38, 4, 1, 1.4, 0])
 });
-regKarte(49, {
+regKarte({
   n: 'Winterlager',
   bio: 'winter',
   d: 'Zwei verschneite Weiler mit Mühle an einem zugefrorenen Fluss. Bei Tauwetter trennt der Fluss die Heere, bei Frost verbindet er sie.',
@@ -73,7 +72,7 @@ regKarte(49, {
   rivers: [riv(6, [-2, 50, 1.6], [20, 50, 1.6], [30, 49, 0.4], [40, 50, 0.4])],
   forest: mir([66, 30, 5])
 });
-regKarte(58, {
+regKarte({
   n: 'Mondsee',
   asym: 1,
   bio: 'winter',
@@ -82,7 +81,7 @@ regKarte(58, {
   hills: [[42, 44, 6, 1.2, 1.2, 0]],
   forest: [[12, 60, 6], [68, 70, 4]]
 });
-regKarte(60, {
+regKarte({
   n: 'Holzfällerlager',
   asym: 1,
   bio: 'winter',
@@ -91,7 +90,7 @@ regKarte(60, {
   village: [[38, 56, 5]],
   rubble: [[48, 64, 3]]
 });
-regKarte(69, {
+regKarte({
   n: 'Eisbrecher',
   asym: 1,
   bio: 'winter',
@@ -100,7 +99,7 @@ regKarte(69, {
   forest: [[14, 60, 6], [62, 30, 5]],
   hills: [[60, 76, 5, 1.1, 1.6, 20]]
 });
-regKarte(83, {
+regKarte({
   n: 'Nebelpforte',
   bio: 'winter',
   asym: 1,
@@ -110,7 +109,7 @@ regKarte(83, {
   forest: [[14, 40, 7], [20, 66, 6], [66, 64, 5]],
   lakes: [[32, 56, 5, 3, 1.4]]
 });
-regKarte(90, {
+regKarte({
   n: 'Eissee',
   bio: 'winter',
   d: 'Ein großer See füllt die Mitte des Feldes. Bei Tauwetter zwingt er zum Umweg über die Ufer, bei Frost wird er zur Bühne.',
@@ -118,7 +117,7 @@ regKarte(90, {
   forest: mir([10, 30, 6], [66, 40, 4]),
   hills: mir([20, 70, 5, 1.1, 1.8, 30])
 });
-regKarte(93, {
+regKarte({
   n: 'Bergkloster',
   bio: 'winter',
   asym: 1,
@@ -129,14 +128,14 @@ regKarte(93, {
   village: [[56, 62, 4]],
   forest: [[64, 30, 6], [12, 64, 5]]
 });
-regKarte(103, {
+regKarte({
   n: 'Schneefeld',
   bio: 'winter',
   d: 'Eine offene, verschneite Ebene. Nadelwald säumt die Seiten, in der Mitte liegt nur Schnee unter weitem Himmel.',
   forest: mir([2, 34, 6, 2.4, 90], [8, 62, 3]),
   hills: mir([30, 40, 9, 0.22, 2, 0], [62, 54, 6, 0.18, 1.6, 30])
 });
-regKarte(112, {
+regKarte({
   n: 'Eisfeld',
   big: 1,
   bio: 'winter',

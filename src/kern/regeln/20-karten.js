@@ -1,16 +1,9 @@
 /* Autobattler · Karten zusammenstellen und Gelände berechnen (aus 20-world.js gelöst, Umbau Stufe 5).
-   MAPS entsteht aus den angemeldeten Karten (regKarte, 20-world.js) und den Karten der besonderen Orte (regOrt,
-   20-ort-register.js): jede an ihrem festen Platz. Jeden Ort gibt es als normale und als große Karte (gleiches Raster,
-   weiter gespreizt) für das letzte Drittel des Feldzugs. Besondere Karten kommen nie in die normale Auswahl (mapPool). */
-const MAPS = [];
-for (const nr in KARTEN) MAPS[nr] = KARTEN[nr];
-for (const k in ORTE) {
-  const [a, b] = ORTE[k].nr;
-  if (MAPS[a] || MAPS[b]) throw new Error('Kartennummer doppelt: Ort ' + k);
-  MAPS[a] = ORTE[k].karte;
-  MAPS[b] = { ...JSON.parse(JSON.stringify(ORTE[k].karte)), big: 1 };
-}
-for (let i = 0; i < MAPS.length; i++) if (!MAPS[i]) throw new Error('Kartennummer ' + i + ' fehlt – die Plätze in MAPS müssen lückenlos sein');
+   MAPS = die angemeldeten Karten (regKarte, 20-world.js) in der Folge der Anmeldung, danach je besonderem Ort (regOrt,
+   20-ort-register.js) seine Karte und ihre große Fassung (gleiches Raster, weiter gespreizt) für das letzte Drittel des
+   Feldzugs. Besondere Karten kommen nie in die normale Auswahl (mapPool). */
+const MAPS = [...KARTEN];
+for (const k in ORTE) MAPS.push(ORTE[k].karte, { ...JSON.parse(JSON.stringify(ORTE[k].karte)), big: 1 });
 /* Raster → Schritte */
 MAPS.forEach(M => mapScale(M));
 /* Raster 80 × 100 → Schritte; große Karten im selben Raster, nur weiter gespreizt (auch für Karten aus späteren Modulen,

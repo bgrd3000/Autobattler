@@ -19,7 +19,7 @@
   chk(kindOf({ t: 'eSK', side: 0 }) === 'jaeger' && kindOf({ t: 'eHA', side: 0 }) === 'flieger', 'Schattenklingen jagen, Harpyien fliegen');
   chk(U.oQR.cls === 'cav' && bodyOf('oQR') === 'cav' && U.bBK.cls === 'beast' && bodyOf('bBK') === 'beast', 'Körper: Questritter reiten, Bestienkönig ist ein Ungeheuer');
   chk(fmOf('ePH') === 'line' && fmOf('zES') === 'tight' && fmOf('zJG') === 'tight' && fmOf('oHH') === 'horde' && fmOf('hPI') === 'square', 'Formationen nach Rolle');
-  chk(Object.keys(NEWU).every(c => U[c] && RL[ROLE[c]] && (U[c].par ? COMBO[ckey(...U[c].par)] === c : Object.values(RECF[U[c].fac]).includes(c))), 'neue Einheiten mit Rezept bzw. Eltern (' + Object.keys(NEWU).length + ')');
+  chk(Object.keys(UBILD).every(c => U[c] && RL[ROLE[c]] && (U[c].par ? COMBO[ckey(...U[c].par)] === c : Object.values(RECF[U[c].fac]).includes(c))), 'neue Einheiten mit Rezept bzw. Eltern (' + Object.keys(UBILD).length + ')');
   chk(U.eSF.n === 'Sklavenschar' && !U.eSF.rng && fmOf('eSF') === 'horde' && U.hKH.n === 'Büchsenmeister' && U.hKH.rng && !U.hKH.pike, 'Sklavenschar ist Horde, Büchsenmeister schießen');
   /* Abilities: Rolle steht zuerst auf der Karte */
   chk(abilList(U.hKU)[0][0] === 'Rolle Schwere Reiterei', 'Einheitenkarte nennt die Rolle');

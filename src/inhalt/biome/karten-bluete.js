@@ -1,9 +1,8 @@
 /* Autobattler · Karten der Landschaft Blütenwiese (Umbau Stufe 5, claude/umbau-stufe-5d.md).
-   Jede Karte meldet sich mit regKarte(Nummer, { … }) an (20-world.js). Die Nummer ist ihr fester Platz in MAPS – sie steht
-   in Spielständen und darf sich nie ändern. Neue Karte: nächste freie Nummer (tests/t_karten_paket.js nennt sie).
+   Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Neue Karte: Block anhängen.
    Raster 80 × 100, Spieler unten; mir/mirM spiegeln punktsymmetrisch (fair). Felder: n Name, d Kurzbeschreibung,
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
-regKarte(102, {
+regKarte({
   n: 'Blütenwiese',
   bio: 'bluete',
   d: 'Eine blühende Wiese mit einzelnen Bäumen und einem seichten Bach, den man fast überall durchwaten kann.',

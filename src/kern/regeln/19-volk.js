@@ -7,7 +7,7 @@
    Die übrigen Module holen sich, was sie brauchen, aus VOLK (je eine Zeile: 33-heroes, 33-glory, 32-ai, 40-icons,
    40-chrpix, 41-board, 48-gfx-*). Die alten fünf Völker bleiben, wo sie sind.
 
-   Einheiten werden wie die neuen Einheiten aus den Rollen (NEWU, 18-roles.js) angelegt: Werte sind fertige Werte
+   Einheiten: Werte sind fertige Werte
    (LP nach Mannstärke), LP je Mann folgt aus hp/tr. Bei Kombinationen ohne eigene Werte rechnet volkDerive wie
    derive() in 11-units.js (LP ×0,9 der Summe, Angriff +1, Mann im Mittel ×0,9). */
 const VOLK = {};

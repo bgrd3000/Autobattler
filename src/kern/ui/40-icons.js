@@ -297,7 +297,7 @@ const UICO = {
 /* seltene Einheiten (18-rare.js) bringen ihr Icon selbst mit */
 Object.keys(RARE).forEach(t => U[t] && (UICO[t] = RARE[t].ic));
 /* neue Einheiten aus den Rollen (18-roles.js) ebenso */
-Object.keys(NEWU).forEach(t => U[t] && NEWU[t].ic && (UICO[t] = NEWU[t].ic));
+Object.keys(UBILD).forEach(t => U[t] && (UICO[t] = UBILD[t]));
 /* neue Völker (19-volk-*.js): Icons ihrer Einheiten und neue Motive der Bildsprache */
 for (const f in VOLK) {
   Object.assign(UICO, VOLK[f].uico || {});

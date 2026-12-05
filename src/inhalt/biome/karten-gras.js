@@ -1,9 +1,8 @@
 /* Autobattler · Karten der Landschaft Grasland (Umbau Stufe 5, claude/umbau-stufe-5d.md).
-   Jede Karte meldet sich mit regKarte(Nummer, { … }) an (20-world.js). Die Nummer ist ihr fester Platz in MAPS – sie steht
-   in Spielständen und darf sich nie ändern. Neue Karte: nächste freie Nummer (tests/t_karten_paket.js nennt sie).
+   Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Neue Karte: Block anhängen.
    Raster 80 × 100, Spieler unten; mir/mirM spiegeln punktsymmetrisch (fair). Felder: n Name, d Kurzbeschreibung,
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
-regKarte(0, {
+regKarte({
   n: 'Furt am Weißen Fluss',
   d: 'Ein breiter Fluss teilt das Feld, nur zwei Furten führen hinüber. Wer sie zuerst besetzt, bestimmt, wo gekämpft wird.',
   hills: [
@@ -44,7 +43,7 @@ regKarte(0, {
     }
   ]
 });
-regKarte(1, {
+regKarte({
   n: 'Waldpass',
   d: 'Dichte Wälder an beiden Flanken lassen nur einen offenen Pass in der Mitte – ein Bach schlängelt sich hindurch.',
   hills: [
@@ -72,7 +71,7 @@ regKarte(1, {
     }
   ]
 });
-regKarte(2, {
+regKarte({
   n: 'Hochland',
   d: 'Ein Gewirr aus Kuppen rund um einen Bergsee. Wer die Höhen hält, schießt weiter und schlägt härter.',
   hills: [
@@ -91,7 +90,7 @@ regKarte(2, {
   ],
   lakes: [[40, 50, 8, 5, 2]]
 });
-regKarte(3, {
+regKarte({
   n: 'Sumpfebene',
   d: 'Morast in der Mitte bremst jeden Vorstoß; feste Wege führen nur über die Ränder und zwei kleine Weiher.',
   hills: [
@@ -114,7 +113,7 @@ regKarte(3, {
     [56, 50, 4, 3, 1.6]
   ]
 });
-regKarte(4, {
+regKarte({
   n: 'Steppe',
   d: 'Weites, offenes Grasland mit einem flachen Fluss – Reiterland. Kaum Deckung, nur ein paar Hügel.',
   hills: [
@@ -141,7 +140,7 @@ regKarte(4, {
     }
   ]
 });
-regKarte(5, {
+regKarte({
   n: 'Bergfeste',
   d: 'Hohe Kuppen in den Ecken und ein Gebirgsbach mit einer einzigen Furt in der Mitte.',
   hills: [
@@ -171,7 +170,7 @@ regKarte(5, {
   ]
 });
 /* Paket 3: neue Karten mit Dorf, Feldern, Hecken, Ruinen und Geröll (punktsymmetrisch, damit fair) */
-regKarte(6, {
+regKarte({
   n: 'Dorf am Kreuzweg',
   d: 'Ein Dorf zwischen Feldern und Hecken. Die Häuser bieten Deckung, das Korn verbirgt anrückende Truppen.',
   hills: [
@@ -198,7 +197,7 @@ regKarte(6, {
     [10, 78, 6]
   ]
 });
-regKarte(7, {
+regKarte({
   n: 'Alte Ruinen',
   d: 'Die Reste einer Festung auf einem Hügel, umgeben von Geröll. Deckung gibt es reichlich, Platz für Reiterei kaum.',
   hills: [[40, 50, 11, 1.1]],
@@ -222,7 +221,7 @@ regKarte(7, {
     [14, 60, 5]
   ]
 });
-regKarte(8, {
+regKarte({
   n: 'Heckenland',
   d: 'Felder, durchzogen von dichten Hecken – jeder Sturmangriff bleibt hier hängen.',
   fields: [
@@ -247,7 +246,7 @@ regKarte(8, {
   ],
   forest: [[40, 50, 4]]
 });
-regKarte(9, {
+regKarte({
   n: 'Geröllhang',
   d: 'Zwei breite Geröllhügel an den Flanken, dazwischen ein schmaler Korridor mit Wäldchen.',
   hills: [
@@ -269,7 +268,7 @@ regKarte(9, {
     [8, 72, 4]
   ]
 });
-regKarte(10, {
+regKarte({
   n: 'Kornfelder am Fluss',
   d: 'Reife Felder an einem Fluss mit Furt; zwei Weiler wachen über den Übergang.',
   rivers: [
@@ -306,7 +305,7 @@ regKarte(10, {
     [10, 78, 5]
   ]
 });
-regKarte(11, {
+regKarte({
   n: 'Trümmerfeste',
   d: 'Eine zerfallene Doppelfeste auf einem Hügel, flankiert von Sümpfen und Hecken.',
   hills: [[40, 50, 10, 1]],
@@ -331,7 +330,7 @@ regKarte(11, {
     [60, 70, 48, 70]
   ]
 });
-regKarte(16, {
+regKarte({
   n: 'Gratweg',
   d: 'Zwei lange Grate an den Seiten formen ein Tal – wer oben steht, sieht alles, wer unten läuft, kommt schneller voran.',
   hills: [
@@ -346,7 +345,7 @@ regKarte(16, {
     [54, 82, 5]
   ]
 });
-regKarte(19, {
+regKarte({
   n: 'Weltenbaum',
   d: 'Ein gewaltiger Baum, dessen Krone das halbe Feld beschattet. Unter ihm sieht niemand weit – ideal für einen Hinterhalt, tödlich für Reiterei.',
   marks: [['riesenbaum', 40, 50, 10]],
@@ -363,7 +362,7 @@ regKarte(19, {
     [60, 48, 3, 2.5, 1.4]
   ]
 });
-regKarte(22, {
+regKarte({
   n: 'Stufenpyramide',
   d: 'Eine überwucherte Stufenpyramide ragt aus dem Wald. Ihre Terrassen sind die höchste Anhöhe weit und breit – Fernkämpfer lieben sie.',
   marks: [['pyramide', 40, 50, 10]],
@@ -378,7 +377,7 @@ regKarte(22, {
     [18, 64, 5]
   ]
 });
-regKarte(24, {
+regKarte({
   n: 'Mühlenhügel',
   d: 'Auf einer sanften Kuppe dreht sich eine Windmühle über reifen Feldern. Hecken teilen das Land in Parzellen.',
   marks: [['muehle', 40, 50, 6]],
@@ -387,7 +386,7 @@ regKarte(24, {
   hedges: mirL([10, 34, 28, 34], [32, 64, 32, 74]),
   forest: mir([70, 24, 5])
 });
-regKarte(29, {
+regKarte({
   n: 'Zwei Flüsse',
   d: 'Zwei Flüsse durchziehen das Feld, jeder mit nur einer Furt. Wer schnell übersetzt, kann den Gegner zwischen beiden Ufern fangen.',
   rivers: [
@@ -397,14 +396,14 @@ regKarte(29, {
   forest: mir([12, 50, 5], [64, 22, 4]),
   hills: mir([40, 24, 6, 1, 1.6, 0])
 });
-regKarte(30, {
+regKarte({
   n: 'Seenplatte',
   d: 'Ein Dutzend kleiner Seen zersplittert das Feld in schmale Landbrücken. Große Regimenter tun sich schwer, Plänkler fühlen sich wohl.',
   lakes: [[40, 50, 4, 3, 1.6], ...mir([24, 40, 4, 3, 1.6], [54, 36, 3, 4, 1.6], [16, 58, 3, 3, 1.4], [32, 26, 3, 2.5, 1.4])],
   forest: mir([66, 54, 4], [8, 30, 4]),
   hills: mir([46, 22, 5, 1, 1.4, 60])
 });
-regKarte(31, {
+regKarte({
   n: 'Flussinsel',
   d: 'Ein Flussring umschließt eine bewaldete Insel. Nur über vier Furten gelangt man hinüber – die Insel ist eine natürliche Festung.',
   rivers: [mring(40, 50, 15, 16, 5)],
@@ -412,7 +411,7 @@ regKarte(31, {
   hills: [[40, 50, 7, 1, 1, 0]],
   village: mir([14, 30, 4])
 });
-regKarte(35, {
+regKarte({
   n: 'Königsweg',
   d: 'Eine alte Handelsstraße verbindet drei Weiler. Felder und Hecken säumen den Weg, auf dem die Heere aufeinandertreffen.',
   village: [[40, 50, 5], ...mir([40, 32, 4])],
@@ -420,7 +419,7 @@ regKarte(35, {
   hedges: mirL([14, 38, 30, 38], [50, 26, 50, 38]),
   forest: mir([8, 60, 5])
 });
-regKarte(36, {
+regKarte({
   n: 'Grenzfeste',
   d: 'Eine geschleifte Grenzfestung liegt quer über dem Feld. Zwei Turmruinen markieren die alten Tore.',
   ruins: mir([28, 50, 5], [52, 50, 5]),
@@ -429,21 +428,21 @@ regKarte(36, {
   hills: mir([16, 50, 6, 1, 1.4, 0]),
   forest: mir([66, 24, 5])
 });
-regKarte(39, {
+regKarte({
   n: 'Schlangenfluss',
   d: 'Ein Fluss windet sich in engen Schleifen über das Feld. Mehrere Furten erlauben Übergänge – aber nie dort, wo man sie braucht.',
   rivers: [riv(5, [-2, 22, 1.6], [16, 30, 1.6], [24, 46, 0.3], [14, 58, 1.6], [26, 66, 1.6], [40, 50, 0.3])],
   forest: mir([60, 22, 5], [8, 42, 4]),
   hills: mir([36, 30, 5, 1, 1.6, 20])
 });
-regKarte(43, {
+regKarte({
   n: 'Zwillingspyramiden',
   d: 'Zwei Stufenpyramiden stehen sich am Waldrand gegenüber. Wer seine Pyramide hält und die gegnerische nimmt, sieht das ganze Feld.',
   marks: mirM(['pyramide', 24, 38, 7]),
   forest: mir([8, 56, 6], [44, 26, 4]),
   swamp: mir([60, 44, 4])
 });
-regKarte(45, {
+regKarte({
   n: 'Hohe Mauer',
   d: 'Die Reste einer endlosen Mauer ziehen sich quer über das Feld, unterbrochen von Lücken. Wer eine Lücke hält, hält den Weg.',
   ruins: mir([6, 50, 3], [18, 50, 3], [30, 50, 3]),
@@ -451,7 +450,7 @@ regKarte(45, {
   forest: mir([60, 28, 5]),
   hills: mir([40, 30, 5, 1, 1.8, 0])
 });
-regKarte(47, {
+regKarte({
   n: 'Kreuzfurt',
   d: 'Zwei Flüsse kreuzen sich in der Mitte des Feldes – genau dort, wo die einzige seichte Stelle liegt.',
   rivers: [
@@ -462,7 +461,7 @@ regKarte(47, {
   hills: mir([12, 50, 6, 1, 1.4, 90])
 });
 /* Paket 7: 25 unsymmetrische Karten (asym: die Seiten sind verschieden – die Vorschau weist darauf hin) */
-regKarte(50, {
+regKarte({
   n: 'Bergsturz',
   asym: 1,
   d: 'Ein Bergsturz hat einen Grat schräg über das Feld gelegt, ein Geröllfächer liegt zu seinen Füßen. Eine Seite steht im Schatten des Hangs, die andere hat freie Bahn.',
@@ -470,7 +469,7 @@ regKarte(50, {
   rubble: [[42, 46, 7], [50, 52, 5], [36, 54, 4]],
   forest: [[66, 70, 6], [12, 66, 4]]
 });
-regKarte(51, {
+regKarte({
   n: 'Ufermarsch',
   asym: 1,
   d: 'Ein Fluss zieht an einer Flanke entlang, an seinem Ufer liegt sumpfiges Marschland. Auf der anderen Flanke ist der Boden fest und offen.',
@@ -479,7 +478,7 @@ regKarte(51, {
   hills: [[60, 50, 6, 1, 1.8, 90]],
   forest: [[70, 26, 4]]
 });
-regKarte(53, {
+regKarte({
   n: 'Einsamer Riese',
   asym: 1,
   d: 'Ein einzelner hoher Hügel auf der einen Seite, ein gewaltiger Baum auf der anderen. Höhe gegen Deckung – was wiegt mehr?',
@@ -488,7 +487,7 @@ regKarte(53, {
   forest: [[70, 34, 4]],
   lakes: [[44, 30, 3, 2, 1.4]]
 });
-regKarte(55, {
+regKarte({
   n: 'Fischerdorf',
   asym: 1,
   d: 'Ein großer See nimmt eine Flanke ein, an seinem Ufer liegt ein Fischerdorf. Die andere Flanke ist offenes Weideland mit einer Kuppe.',
@@ -498,7 +497,7 @@ regKarte(55, {
   hills: [[62, 60, 7, 1.1, 1.6, 40]],
   forest: [[66, 28, 4]]
 });
-regKarte(63, {
+regKarte({
   n: 'Flussdelta',
   asym: 1,
   d: 'Ein Fluss teilt sich in drei Arme, die in seichten Mündungen versickern. Zwischen den Armen liegen schmale Landzungen mit Furten.',
@@ -511,7 +510,7 @@ regKarte(63, {
   forest: [[14, 30, 5], [66, 28, 5]],
   hills: [[54, 76, 4, 1, 1.4, 0]]
 });
-regKarte(64, {
+regKarte({
   n: 'Steinbruch',
   asym: 1,
   d: 'Ein aufgelassener Steinbruch mit Halden und Mauerresten. Geröll bremst Reiterei – nur am Rand gibt es festen Boden.',
@@ -520,7 +519,7 @@ regKarte(64, {
   hills: [[18, 46, 6, 1.3, 1.8, 80]],
   forest: [[66, 38, 6]]
 });
-regKarte(68, {
+regKarte({
   n: 'Burghügel',
   asym: 1,
   d: 'Ein Turm wacht auf einem Hügel über einem Dorf. Wer die Burg nimmt, hat Deckung und Höhe zugleich.',
@@ -531,7 +530,7 @@ regKarte(68, {
   fields: [[16, 50, 12, 10]],
   forest: [[68, 64, 5]]
 });
-regKarte(71, {
+regKarte({
   n: 'Ruinenstadt',
   asym: 1,
   d: 'Die Trümmer einer versunkenen Stadt sind ungleich über das Feld verteilt – Gassen, Plätze, eingestürzte Türme.',
@@ -540,7 +539,7 @@ regKarte(71, {
   marks: [['turm', 40, 44, 3], ['obelisk', 30, 58, 2]],
   forest: [[68, 52, 4]]
 });
-regKarte(72, {
+regKarte({
   n: 'Heiliger Hain',
   asym: 1,
   d: 'Ein uralter Baum, ein Schrein und eine heilige Quelle bilden ein Heiligtum am Rand des Feldes.',
@@ -549,7 +548,7 @@ regKarte(72, {
   forest: [[12, 60, 6], [66, 64, 4]],
   hills: [[22, 30, 6, 1.1, 1.6, 30]]
 });
-regKarte(76, {
+regKarte({
   n: 'Gestrandet',
   asym: 1,
   d: 'Ein großes Schiff liegt gekentert am Ufer eines Sees. Sein Rumpf ist die beste Deckung weit und breit – wenn man nah genug herankommt.',
@@ -559,7 +558,7 @@ regKarte(76, {
   forest: [[66, 30, 5], [64, 70, 5]],
   hills: [[54, 64, 5, 1, 1.6, -20]]
 });
-regKarte(77, {
+regKarte({
   n: 'Marktbrunnen',
   d: 'Ein Städtchen mit großem Marktbrunnen in der Mitte. Gassen, Gärten und Mauern machen jeden Vorstoß zum Häuserkampf.',
   marks: [['brunnen', 40, 50, 4]],
@@ -567,14 +566,14 @@ regKarte(77, {
   hedges: mirL([14, 34, 24, 34]),
   fields: mir([12, 60, 10, 8])
 });
-regKarte(81, {
+regKarte({
   n: 'Statuenallee',
   d: 'Eine Allee aus steinernen Wächtern führt quer über das Feld. Zwischen den Statuen gibt es Deckung, auf der Allee freie Bahn.',
   marks: mirM(['statue', 16, 50, 3], ['statue', 28, 50, 3], ['statue', 4, 50, 3]),
   forest: mir([20, 30, 6], [56, 26, 5]),
   hills: [[40, 50, 5, 1, 2.6, 90]]
 });
-regKarte(84, {
+regKarte({
   n: 'Hafenruine',
   asym: 1,
   d: 'Die Reste einer Hafenstadt an einem See: eingestürzte Lagerhäuser, ein Wrack an der Mole, ein alter Leuchtturm.',
@@ -584,21 +583,21 @@ regKarte(84, {
   village: [[24, 46, 4]],
   forest: [[12, 70, 5]]
 });
-regKarte(86, {
+regKarte({
   n: 'Zwei Brücken',
   d: 'Ein tiefer Fluss, über den nur zwei Furten führen – weit voneinander entfernt. Wer beide hält, diktiert den Kampf.',
   rivers: [riv(8, [-2, 50, 2.2], [14, 50, 0.3], [20, 50, 0.3], [28, 50, 2.2], [40, 50, 2.2])],
   forest: mir([40, 30, 5], [64, 34, 4]),
   village: mir([18, 36, 4])
 });
-regKarte(94, {
+regKarte({
   n: 'Riesenkreis',
   d: 'Ein gewaltiger Steinkreis umschließt einen alten Baum. Der Ring teilt das Feld in innen und außen.',
   marks: [['steinkreis', 40, 50, 14], ['riesenbaum', 40, 50, 5]],
   forest: mir([12, 30, 5]),
   hills: mir([66, 34, 5, 1, 1.6, 20])
 });
-regKarte(96, {
+regKarte({
   n: 'Grenzbach',
   d: 'Ein schmaler Bach mit vielen Furten trennt zwei Weiler. Felder und Hecken begleiten ihn auf beiden Seiten.',
   rivers: [riv(4, [-2, 48, 0.4], [16, 50, 1], [28, 49, 0.3], [40, 50, 1])],
@@ -606,7 +605,7 @@ regKarte(96, {
   fields: mir([40, 36, 12, 8]),
   hedges: mirL([8, 42, 30, 42])
 });
-regKarte(99, {
+regKarte({
   n: 'Portalruinen',
   asym: 1,
   d: 'Ein zerbrochenes Portal, Ruinen einer Magierschule und ein Wald, in dem es nachts leuchtet.',
@@ -617,13 +616,13 @@ regKarte(99, {
 });
 /* Paket 8 (0.18): offene Felder und Waldgürtel. Flache Hügel (Höhe unter 0,5) sind nur Bild: sanft gewellter Boden
    ohne Anhöhen-Wirkung. Wald mit Streckung und Drehung: [x, y, r, Streckung, Drehung] */
-regKarte(100, {
+regKarte({
   n: 'Offenes Feld',
   d: 'Weites, freies Grasland. Nur zwei Wäldchen an den Rändern und sanfte Bodenwellen – hier entscheidet allein das Heer.',
   forest: mir([4, 42, 4, 1.4, 90]),
   hills: mir([58, 32, 9, 0.2, 2.2, 10], [22, 56, 8, 0.18, 2, -20])
 });
-regKarte(104, {
+regKarte({
   n: 'Waldgürtel',
   d: 'Ein langer Waldstreifen zieht sich schräg über das Feld. Drei Lücken führen hindurch – wer sie hält, hält das Feld.',
   forest: mir([14, 56, 6, 2.6, -22]),
@@ -631,7 +630,7 @@ regKarte(104, {
   hills: mir([60, 24, 6, 1, 1.5, 0]),
   swamp: mir([28, 56, 2.5])
 });
-regKarte(106, {
+regKarte({
   n: 'Hügelkette',
   d: 'Eine Kette aus Hügeln riegelt die Mitte ab, mit Sätteln dazwischen. Bewaldete Hänge bieten Deckung beim Aufstieg.',
   hills: [[40, 50, 6, 1.1, 2.4, 0], ...mir([14, 52, 6, 1.05, 1.8, 8])],
@@ -640,7 +639,7 @@ regKarte(106, {
 });
 /* Paket 9 (0.19): große Karten (big: 1) – doppelte Fläche, für das letzte Drittel des Feldzugs (mapPool).
    Im selben Raster 80 × 100, aber weiter gespreizt (× MAPK): Gelände etwas kleiner angeben, dafür mehr davon. */
-regKarte(108, {
+regKarte({
   n: 'Königsfeld',
   big: 1,
   d: 'Ein weites Kernland: ein Dorf mit Feldern in der Mitte, Höhenzüge an beiden Flanken, Wälder und Hecken überall. Hier ist Platz für ganze Heere.',
@@ -653,7 +652,7 @@ regKarte(108, {
   marks: mirM(['muehle', 44, 40, 2.5], ['schrein', 64, 54, 1.8]),
   lakes: mir([62, 24, 2.2, 1.6, 1.2])
 });
-regKarte(109, {
+regKarte({
   n: 'Großer Strom',
   big: 1,
   d: 'Ein breiter Strom teilt das Feld, nur drei Furten führen hinüber. Auf beiden Ufern Wälder, Hügel und ein Turm, der die mittlere Furt bewacht.',

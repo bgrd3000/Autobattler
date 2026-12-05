@@ -4,8 +4,6 @@
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('pferde', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [152, 153],
   karte: {
     n: 'Die Tränke der Wildpferde',
     site: 'pferde',

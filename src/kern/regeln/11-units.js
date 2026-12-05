@@ -3,7 +3,7 @@
    voelker/lager/): eine Zeile je Einheit mit Werten und Aufbau, angemeldet mit regEinheiten (11-einheiten-register.js).
    Hier werden sie angelegt – in fester Folge der Abschnitte, darin in der Folge der Anmeldung –, und aus ihrem Aufbau
    entstehen die Tabellen, aus denen das Spiel liest: Rezepte (RECF), Kombinationen (COMBO, HYB, HYB3), Rollen (ROLE),
-   Formationen (FMX), Horden, Krit, seltene Einheiten (RARE, RSRC, RCN), Waffen der Figuren (WPN).
+   Formationen (FMX), Horden, Krit, seltene Einheiten (RARE, RSRC, RCN), Waffen der Figuren (WPN), Wappenbilder (UBILD).
    Völker mit eigener Volksregel (Hain, Moorbrut, neutrale Heere) melden sich später über regVolk an (19-volk.js). */
 const FAC = {},
   FK = [],
@@ -44,10 +44,8 @@ const RECF = {},
   RARE = {},
   RSRC = {},
   RCN = {},
-  /* später ergänzte Einheiten (Rollen, 30.11.): Kürzel → Wappenbild */
-  NEWU = {};
-/* Gestrichene Kürzel: Diese Einheiten gibt es nicht mehr. Die Kürzel bleiben frei, weil alte Spielstände sie nennen. */
-const UCUT = ["bHR", "bMW", "bFW", "bST", "bKX", "bAP", "eFS", "eON", "eTW", "eKN", "eSN", "eGM", "zTB", "zGM", "zJS", "zKB", "zAL", "zSN", "zKR", "oLB", "oFT", "oHX", "oGA", "oTK", "hKS", "hMB", "hSG", "eSI"];
+  /* Wappenbild je Einheit, wo es im Paket steht (bild; 40-icons.js trägt es in UICO ein) */
+  UBILD = {};
 /* legt eine Einheit aus ihrer Paketzeile an: Aufbau abnehmen und in die Tabellen eintragen, der Rest ist ihr Wertesatz */
 function uAnlegen(c, Z, ph) {
   const { r, role, fm, horde, krit, waffe, eigen, bild, gabe, beiname, abstand, wagen, ...u } = Z;
@@ -66,7 +64,7 @@ function uAnlegen(c, Z, ph) {
   if (waffe !== undefined) WPN[c] = waffe;
   if (abstand) SPU[c] = abstand;
   if (wagen) WAGON.push(c);
-  if (ph === 'spaet') NEWU[c] = { ic: bild };
+  if (bild && !gabe) UBILD[c] = bild;
   if (gabe) {
     const { base, src, ...x } = gabe;
     RARE[c] = { k: u.rkind, n: u.n, base, src: src || u.src, ...x, ab: u.ab, ic: bild, dx: u.dx };

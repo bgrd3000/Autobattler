@@ -1,9 +1,8 @@
 /* Autobattler · Karten der Landschaft Herbst (Umbau Stufe 5, claude/umbau-stufe-5d.md).
-   Jede Karte meldet sich mit regKarte(Nummer, { … }) an (20-world.js). Die Nummer ist ihr fester Platz in MAPS – sie steht
-   in Spielständen und darf sich nie ändern. Neue Karte: nächste freie Nummer (tests/t_karten_paket.js nennt sie).
+   Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Neue Karte: Block anhängen.
    Raster 80 × 100, Spieler unten; mir/mirM spiegeln punktsymmetrisch (fair). Felder: n Name, d Kurzbeschreibung,
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
-regKarte(14, {
+regKarte({
   n: 'Herbstwald',
   d: 'Bunte Wälder, ein Fluss quer übers Feld und zwei lange Höhenzüge, die den Blick versperren.',
   bio: 'herbst',
@@ -37,7 +36,7 @@ regKarte(14, {
     [22, 64, 4]
   ]
 });
-regKarte(20, {
+regKarte({
   n: 'Gefallener Koloss',
   bio: 'herbst',
   d: 'Die gestürzte Statue eines vergessenen Königs liegt quer über dem Schlachtfeld. Ihre Trümmer teilen das Feld in zwei Flügel.',
@@ -55,7 +54,7 @@ regKarte(20, {
     [10, 60, 5]
   ]
 });
-regKarte(28, {
+regKarte({
   n: 'Schreinwald',
   bio: 'herbst',
   d: 'Zwei alte Schreine stehen in lichten Herbstwäldern zu beiden Seiten eines Baches. Wer den Wald beherrscht, beherrscht die Flanken.',
@@ -64,7 +63,7 @@ regKarte(28, {
   rivers: [riv(4, [40, -2, 0.5], [44, 20, 0.6], [38, 36, 0.6], [40, 50, 0.3])],
   hills: mir([64, 30, 6, 1, 1.8, 10])
 });
-regKarte(37, {
+regKarte({
   n: 'Herbstmarkt',
   bio: 'herbst',
   d: 'Ein Marktflecken mit zwei Mühlen im goldenen Herbst. Zwischen Feldern und Gärten gibt es überall Deckung – und überall Engpässe.',
@@ -73,7 +72,7 @@ regKarte(37, {
   fields: mir([18, 54, 12, 10], [56, 30, 12, 8]),
   forest: mir([8, 24, 5])
 });
-regKarte(44, {
+regKarte({
   n: 'Riesengrab',
   bio: 'herbst',
   d: 'Ein Friedhof der Riesen: zwei Obelisken bewachen ein altes Gräberfeld unter rotem Laub.',
@@ -81,7 +80,7 @@ regKarte(44, {
   forest: mir([10, 30, 6], [64, 38, 4]),
   hills: mir([26, 34, 5, 1, 1.4, 0])
 });
-regKarte(56, {
+regKarte({
   n: 'Waldrand',
   asym: 1,
   bio: 'herbst',
@@ -90,7 +89,7 @@ regKarte(56, {
   hills: [[58, 40, 6, 1, 2, 60]],
   village: [[62, 66, 4]]
 });
-regKarte(66, {
+regKarte({
   n: 'Elfenhain',
   asym: 1,
   bio: 'herbst',
@@ -99,7 +98,7 @@ regKarte(66, {
   forest: [[20, 30, 8], [56, 30, 8], [18, 60, 7], [58, 50, 6]],
   hills: [[60, 74, 5, 1, 1.8, 0]]
 });
-regKarte(73, {
+regKarte({
   n: 'Flussbiegung',
   asym: 1,
   bio: 'herbst',
@@ -109,7 +108,7 @@ regKarte(73, {
   forest: [[66, 30, 5], [64, 72, 5]],
   hills: [[36, 50, 5, 1, 1.4, 0]]
 });
-regKarte(78, {
+regKarte({
   n: 'Heldenstatue',
   bio: 'herbst',
   d: 'Auf einem Hügel erhebt sich die Statue eines längst vergessenen Helden. Wer zu ihren Füßen steht, sieht weit über das herbstliche Land.',
@@ -118,7 +117,7 @@ regKarte(78, {
   forest: mir([14, 30, 7], [62, 40, 4]),
   village: mir([22, 64, 4])
 });
-regKarte(91, {
+regKarte({
   n: 'Mühlental',
   asym: 1,
   bio: 'herbst',
@@ -129,7 +128,7 @@ regKarte(91, {
   forest: [[66, 36, 6], [64, 64, 6]],
   fields: [[12, 30, 12, 10]]
 });
-regKarte(92, {
+regKarte({
   n: 'Tempelruinen',
   bio: 'herbst',
   asym: 1,
@@ -139,14 +138,14 @@ regKarte(92, {
   forest: [[60, 30, 6], [16, 64, 6]],
   rubble: [[40, 50, 4]]
 });
-regKarte(105, {
+regKarte({
   n: 'Waldlichtung',
   bio: 'herbst',
   d: 'Ein Kampf mitten im Wald: dichte Bäume an beiden Seiten, in der Mitte eine weite Lichtung mit einer alten Eiche.',
   forest: [[40, 50, 3.2], ...mir([4, 32, 8, 2.6, 90], [0, 68, 9, 2, 90], [17, 50, 3.4])],
   hills: mir([50, 34, 6, 0.2, 2, 0])
 });
-regKarte(111, {
+regKarte({
   n: 'Wälderreich',
   big: 1,
   bio: 'herbst',

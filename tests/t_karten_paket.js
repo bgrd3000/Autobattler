@@ -1,19 +1,16 @@
-/* Karten als Pakete (regKarte in 20-world.js, src/inhalt/biome/karten-*.js): feste, lückenlose Nummern; jede Karte
-   bei einer angemeldeten Landschaft */
+/* Karten als Pakete (regKarte in 20-world.js, src/inhalt/biome/karten-*.js): jede Karte bei einer angemeldeten Landschaft */
 {
   const chk = (c, m) => console.log((c ? 'ok ' : 'FAIL ') + m);
   const fehlt = (L, was) => chk(!L.length, was + (L.length ? ' – betrifft: ' + L.join(', ') : ''));
-  const NR = Object.keys(KARTEN).map(Number);
-  chk(NR.length >= 114, 'Karten angemeldet (' + NR.length + '); nächste freie Nummer für eine neue Karte oder einen neuen Ort: ' + MAPS.length);
-  fehlt(MAPS.map((m, i) => (m ? null : i)).filter(i => i !== null), 'MAPS ist lückenlos');
-  fehlt(NR.filter(i => MAPS[i] !== KARTEN[i]), 'jede Karte steht an ihrem Platz');
-  fehlt(NR.filter(i => !KARTEN[i].n || !KARTEN[i].d).map(i => i + ' ' + (KARTEN[i].n || '?')), 'jede Karte hat Name und Kurzbeschreibung');
-  fehlt(NR.filter(i => !BIOME[KARTEN[i].bio || '']).map(i => i + ' ' + KARTEN[i].n), 'jede Karte liegt in einer angemeldeten Landschaft');
-  fehlt(NR.filter(i => KARTEN[i].site).map(i => i + ' ' + KARTEN[i].n), 'besondere Karten stehen in ihrem Ort-Paket, nicht bei der Landschaft');
-  fehlt(Object.keys(BIOME).filter(b => !NR.some(i => (KARTEN[i].bio || '') === b)), 'jede Landschaft hat mindestens eine Karte');
+  chk(KARTEN.length >= 114, 'Karten angemeldet (' + KARTEN.length + ')');
+  chk(KARTEN.every((M, i) => MAPS[i] === M) && MAPS.length === KARTEN.length + 2 * Object.keys(ORTE).length, 'MAPS = angemeldete Karten, danach je Ort zwei');
+  fehlt(KARTEN.filter(M => !M.n || !M.d).map(M => M.n || '?'), 'jede Karte hat Name und Kurzbeschreibung');
+  fehlt(KARTEN.filter(M => !BIOME[M.bio || '']).map(M => M.n), 'jede Karte liegt in einer angemeldeten Landschaft');
+  fehlt(KARTEN.filter(M => M.site).map(M => M.n), 'besondere Karten stehen in ihrem Ort-Paket, nicht bei der Landschaft');
+  fehlt(Object.keys(BIOME).filter(b => !KARTEN.some(M => (M.bio || '') === b)), 'jede Landschaft hat mindestens eine Karte');
   const namen = {};
-  MAPS.forEach(m => m && !m.site && (namen[m.n + (m.big ? ' (groß)' : '')] = (namen[m.n + (m.big ? ' (groß)' : '')] || 0) + 1));
+  KARTEN.forEach(M => (namen[M.n + (M.big ? ' (groß)' : '')] = (namen[M.n + (M.big ? ' (groß)' : '')] || 0) + 1));
   fehlt(Object.keys(namen).filter(n => namen[n] > 1), 'kein Kartenname doppelt');
-  /* Spielstände nennen Karten nach Nummer: Stichproben, die sich nie ändern dürfen */
-  chk(MAPS[0].n === 'Furt am Weißen Fluss' && MAPS[114].site === 'sword' && MAPS[119].site === 'sword' && MAPS[124].site === 'quelle' && MAPS[163].site === 'obsidian', 'bekannte Nummern unverändert (0, 114, 119, 124, 163)');
+  /* viele Tests bauen auf die ersten Karten (mkMap(0) … mkMap(3)): offenes Grasland */
+  chk(MAPS[0].n === 'Furt am Weißen Fluss' && [0, 1, 2, 3].every(i => !MAPS[i].bio && !MAPS[i].site && !MAPS[i].big), 'die ersten vier Karten sind die bekannten Grasland-Karten');
 }

@@ -4,8 +4,6 @@
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('klingen', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [132, 133],
   karte: {
     n: 'Feld der tausend Klingen',
     site: 'klingen',

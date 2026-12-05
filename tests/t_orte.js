@@ -12,8 +12,7 @@
   fehlt(NEU.filter(k => { const o = ORTE[k].ort; return !(typeof o.draw === 'function' && (o.ar || typeof o.win === 'function')); }), 'jeder neue Ort hat ein Bild und ein Artefakt oder eine eigene Belohnung');
   fehlt(NEU.filter(k => { const s = ORTE[k].stimmung; return !(s && s.d && s.l && s.l.length); }), 'jede neue Stimmung hat Abdunkeln und Leuchten');
   fehlt(ALT.filter(k => { const s = ORTE[k].stimmung; return !(s && typeof s.dk === 'function' && typeof s.lt === 'function'); }), 'die ersten fünf Orte malen ihre Stimmung selbst (dk, lt)');
-  fehlt(OK.filter(k => { const n = ORTE[k].nr; return !(n && MAPS[n[0]] && MAPS[n[0]].site === k && !MAPS[n[0]].big && MAPS[n[1]] && MAPS[n[1]].site === k && MAPS[n[1]].big); }), 'jeder Ort steht mit normaler und großer Karte an seinen festen Plätzen in MAPS');
-  fehlt(OK.filter(k => MAPS.filter(m => m.site === k).length !== 2), 'jeder Ort hat genau zwei Karten');
+  fehlt(OK.filter(k => MAPS.filter(m => m.site === k).length !== 2 || !MAPS.some(m => m.site === k && m.big)), 'jeder Ort steht mit normaler und großer Karte in MAPS');
   chk(Object.keys(SITE2).length === NEU.length && Object.keys(MOOD2).length === NEU.length, 'Regeln und Stimmungen der neuen Orte lesen aus den Paketen');
   chk(OK.every(k => HSITE[k] && MOOD[k]), 'alle Orte stehen in HSITE und MOOD');
 }

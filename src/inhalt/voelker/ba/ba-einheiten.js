@@ -21,7 +21,8 @@ regEinheiten('ba', {
     bGR: { r: 'ak', role: 'magier', fm: 'line', n: 'Geisterrufer', fac: 'ba', tier: 1, hp: 26, atk: 2, arm: 0, ini: 3, val: 4, spd: 4, cls: 'foot', tr: 8, rk: 2, sym: 'ic-MA', meta: ['weather'], rng: 3, stun: 1, vis: 3, lpm: 3.25, den: 2, dis: 3, wp: 'staff', bd: 'inf' },
     bHG: { r: 'es', role: 'schwer', fm: 'tight', waffe: 'axe', n: 'Häuptlingsgarde', fac: 'ba', tier: 1, hp: 44, atk: 5, arm: 3, ini: 3, val: 4, spd: 4.5, cls: 'heavy', tr: 17, rk: 3, sym: 'ic-PA', meta: ['morale'], ward: 1, lpm: 2.58, den: 6, dis: 5 },
     bRB: { r: 'no', role: 'leicht', fm: 'skirm', waffe: 'bow', n: 'Reiterbogner', fac: 'ba', tier: 1, hp: 27, atk: 2, arm: 0, ini: 6, val: 3, spd: 9, cls: 'cav', tr: 21, rk: 2, sym: 'u-shoe', meta: ['recon'], rng: 2, vis: 3, lpm: 1.29, skir: 1, den: 2, dis: 6 },
-    bPB: { r: 'pt', role: 'schwer', fm: 'line', waffe: 'gun', n: 'Pulverbrecher', fac: 'ba', tier: 1, hp: 49, atk: 6, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 26, rk: 4, sym: 'u-cannon', meta: ['siege'], splash: 1, crush: 1, lpm: 1.88, den: 2, dis: 3 }
+    bPB: { r: 'pt', role: 'schwer', fm: 'line', waffe: 'gun', n: 'Pulverbrecher', fac: 'ba', tier: 1, hp: 49, atk: 6, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 26, rk: 4, sym: 'u-cannon', meta: ['siege'], splash: 1, crush: 1, lpm: 1.88, den: 2, dis: 3 },
+    bSP: { r: 'hl', role: 'speere', fm: 'line', bild: 'spear+shield', tier: 1, n: 'Speerträger', fac: 'ba', meta: ['camp'], hp: 44, atk: 3, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 48, rk: 4, sym: 'u-lance', pike: 2, wp: 'spear', dx: 'Krieger mit Eschenspeer und Rundschild', lpm: 0.92, den: 3, dis: 3 }
   },
   /* Kombinationen · Stufe 2: par = Eltern */
   stufe2: {
@@ -32,7 +33,8 @@ regEinheiten('ba', {
     bBE: { role: 'reiter', fm: 'line', eigen: { splash: 1 }, n: 'Bärenreiter', fac: 'ba', tier: 2, par: ['bRE', 'bBA'], icon: 'bear', hp: 50, atk: 8, arm: 1, ini: 6, val: 6, meta: ['recon', 'morale'], vis: 4, spd: 8.6, cls: 'cav', tr: 18, rk: 2, lpm: 2.78, impact: 1, den: 3, dis: 5 },
     bFR: { role: 'leicht', fm: 'line', eigen: { burnF: 1 }, n: 'Feuerreiter', fac: 'ba', tier: 2, par: ['bRE', 'bFT'], icon: 'lance', hp: 30, atk: 4, arm: 0, ini: 6, val: 5, meta: ['recon', 'burn'], vis: 4, rng: 2, burnF: 1, spd: 8.6, cls: 'cav', tr: 22, rk: 2, lpm: 1.36, impact: 1, den: 3, dis: 5 },
     bAR: { role: 'magier', fm: 'line', eigen: { rg: 2 }, n: 'Ahnenrufer', fac: 'ba', tier: 2, par: ['bSC', 'bGR'], icon: 'leafstaff', hp: 66, atk: 3, arm: 0, ini: 3, val: 7, meta: ['morale', 'weather'], vis: 3, rng: 3, heal: 6, spd: 3.8, cls: 'foot', tr: 12, rk: 3, lpm: 5.5, den: 2, dis: 4 },
-    bKH: { role: 'schwer', fm: 'tight', waffe: 'axe', eigen: { aura: 1, ward: 1 }, n: 'Eidgeschworene', fac: 'ba', tier: 2, par: ['bHG', 'bSH'], icon: 'laurel', hp: 62, atk: 6, arm: 3, ini: 3, val: 7, meta: ['morale', 'camp'], spd: 4.3, cls: 'heavy', tr: 27, rk: 4, lpm: 2.3, banner: 1, den: 6, dis: 6 }
+    bKH: { role: 'schwer', fm: 'tight', waffe: 'axe', eigen: { aura: 1, ward: 1 }, n: 'Eidgeschworene', fac: 'ba', tier: 2, par: ['bHG', 'bSH'], icon: 'laurel', hp: 62, atk: 6, arm: 3, ini: 3, val: 7, meta: ['morale', 'camp'], spd: 4.3, cls: 'heavy', tr: 27, rk: 4, lpm: 2.3, banner: 1, den: 6, dis: 6 },
+    bSD: { role: 'speere', fm: 'line', bild: 'r:spear', tier: 2, n: 'Speerhorde', fac: 'ba', hp: 75, atk: 5, arm: 1, ini: 5, val: 5, spd: 5, cls: 'foot', tr: 90, rk: 4, icon: 'spear', pike: 3, wp: 'spear', dx: 'Plünderer und Speerträger in einem dichten Haufen', meta: ['camp', 'loot'], lpm: 0.83, par: ['bSP', 'bPL'], den: 3, dis: 4 }
   },
   /* Kombinationen · Stufe 3 */
   stufe3: {
@@ -50,10 +52,5 @@ regEinheiten('ba', {
     bTT: { role: 'magier', fm: 'line', gabe: { base: 'bGR', xs: ['a'] }, bild: 'x:mask+star', beiname: 'mit Totem', n: 'Totemträger', fac: 'ba', tier: 1, hp: 26, atk: 2, arm: 0, ini: 3, val: 5, spd: 4, cls: 'foot', tr: 8, rk: 2, sym: 'ic-MA', meta: ['weather'], rng: 3, stun: 1, vis: 3, lpm: 3.25, den: 2, dis: 3, dx: 'Geisterrufer, die das Totem des Stammes in die Schlacht tragen', rare: 1, rkind: 'sl', src: ['bGR', 'bSC', 'bFT'], ab: ['Totem', 'trägt zusätzlich ein ✦ Artefakt'], wp: 'staff', bd: 'inf', xs: ['a'] },
     bAD: { role: 'flieger', fm: 'line', gabe: { base: 'ePG' }, bild: 'm:falcon|axe', beiname: 'auf Adlern', n: 'Adlerreiter', fac: 'ba', tier: 1, icon: 'griffin', hp: 33, atk: 3, arm: 0, ini: 6, val: 7, meta: ['recon', 'camp'], vis: 4, rng: 3, fly: 1, spd: 8.6, cls: 'fly', tr: 17, rk: 2, lpm: 1.94, snipe: 1, den: 2, dis: 8, dx: 'Krieger auf Riesenadlern aus den Bergen', rare: 1, rkind: 'ne', src: ['bRB', 'bSW', 'bSS'], ab: ['Neu im Heer', 'Flieger – sonst hat kein Barbarenheer welche'], wp: 'jav', bd: 'fly' },
     bJR: { role: 'reiter', fm: 'wedge', gabe: { base: 'hLA' }, bild: 'm:horse|helm', beiname: 'des Jarls', n: 'Jarlsreiter', fac: 'ba', tier: 1, hp: 33, atk: 7, arm: 2, ini: 4, val: 5, spd: 7, cls: 'cav', tr: 15, rk: 2, sym: 'ic-SK', meta: ['morale'], charge: 1, lpm: 2.2, dx: 'gepanzerte Reiterei der Jarle mit langen Lanzen', den: 5, dis: 7, rare: 1, rkind: 'ne', src: ['bRE', 'bHG', 'bBA'], ab: ['Neu im Heer', 'schwere Lanzenreiterei – sonst reiten Barbaren leicht'], wp: 'lance', bd: 'cav' }
-  },
-  /* später ergänzt (stehen in Listen hinter den Kombinationen) */
-  spaet: {
-    bSP: { r: 'hl', role: 'speere', fm: 'line', bild: 'spear+shield', tier: 1, n: 'Speerträger', fac: 'ba', meta: ['camp'], hp: 44, atk: 3, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 48, rk: 4, sym: 'u-lance', pike: 2, wp: 'spear', dx: 'Krieger mit Eschenspeer und Rundschild', lpm: 0.92, den: 3, dis: 3 },
-    bSD: { role: 'speere', fm: 'line', bild: 'r:spear', tier: 2, n: 'Speerhorde', fac: 'ba', hp: 75, atk: 5, arm: 1, ini: 5, val: 5, spd: 5, cls: 'foot', tr: 90, rk: 4, icon: 'spear', pike: 3, wp: 'spear', dx: 'Plünderer und Speerträger in einem dichten Haufen', meta: ['camp', 'loot'], lpm: 0.83, par: ['bSP', 'bPL'], den: 3, dis: 4 }
   }
 });

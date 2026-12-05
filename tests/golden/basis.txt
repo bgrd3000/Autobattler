@@ -3885,117 +3885,117 @@ tab MAPS 008 Heckenland c545e43d5f29
 tab MAPS 009 Geröllhang 5a9ae0237389
 tab MAPS 010 Kornfelder am Fluss 07dced2652a4
 tab MAPS 011 Trümmerfeste ce72ed16fa88
-tab MAPS 012 Schneepass 88f14f5810ef
-tab MAPS 013 Oase 23dae78aabff
-tab MAPS 014 Herbstwald 5622e5ed58a6
-tab MAPS 015 Heidemoor 1fcbd6e85262
-tab MAPS 016 Gratweg e126b07ef7c8
-tab MAPS 017 Sonnentempel 7530f6ec4cb2
-tab MAPS 018 Steinkreis 6409c4325dd4
-tab MAPS 019 Weltenbaum 590b1286f1b9
-tab MAPS 020 Gefallener Koloss bfc059650a01
-tab MAPS 021 Wachtürme a37e3cc98b19
-tab MAPS 022 Stufenpyramide d2caa3538d28
-tab MAPS 023 Vulkanschlund b8fb7b7dabf6
-tab MAPS 024 Mühlenhügel 7de67da60638
-tab MAPS 025 Alter Friedhof 671172fe3b66
-tab MAPS 026 Kristallhöhen 1effc145a67c
-tab MAPS 027 Drachenhort 6c3d0d6a060b
-tab MAPS 028 Schreinwald 3b8af0725efb
-tab MAPS 029 Zwei Flüsse 8434a92dc231
-tab MAPS 030 Seenplatte e5d817ce2506
-tab MAPS 031 Flussinsel 905e7f103786
-tab MAPS 032 Schlucht cdc81dabb5c5
-tab MAPS 033 Gletscherzunge f7b323c0d26b
-tab MAPS 034 Teufelsmoor 09be7af717cb
-tab MAPS 035 Königsweg 1f4760b6f6f3
-tab MAPS 036 Grenzfeste 23b8ea5b7550
-tab MAPS 037 Herbstmarkt 34b409485913
-tab MAPS 038 Dünenmeer 3f927df2d7d1
-tab MAPS 039 Schlangenfluss 15e62b0c4046
-tab MAPS 040 Nebelhain 510e3c13c99b
-tab MAPS 041 Bärenwald 3162acb1b02b
-tab MAPS 042 Aschefeld a93fa54e34b5
-tab MAPS 043 Zwillingspyramiden aa326f7d55c5
-tab MAPS 044 Riesengrab 94d9afba38ae
-tab MAPS 045 Hohe Mauer b53edbf63741
-tab MAPS 046 Sumpfdorf 6399e8561af7
-tab MAPS 047 Kreuzfurt 338120f199fb
-tab MAPS 048 Wüstenfeste 99f0257273d5
-tab MAPS 049 Winterlager eae5cca041b4
-tab MAPS 050 Bergsturz 22ac26feb79e
-tab MAPS 051 Ufermarsch 39b64ac2446c
-tab MAPS 052 Klippenrand 6be71ecc719a
-tab MAPS 053 Einsamer Riese d092a1aa2a80
-tab MAPS 054 Verbrannte Erde f2e17956aec7
-tab MAPS 055 Fischerdorf 2b82298a383b
-tab MAPS 056 Waldrand 9412e98a4b23
-tab MAPS 057 Krater 68b1a10b7cdb
-tab MAPS 058 Mondsee 837d4459bd06
-tab MAPS 059 Klosterberg 697a56df3e14
-tab MAPS 060 Holzfällerlager 3a3798b051fe
-tab MAPS 061 Karawanenrast 7d530837b617
-tab MAPS 062 Moorinsel 62a9c71a77fc
-tab MAPS 063 Flussdelta 32e3af61d73e
-tab MAPS 064 Steinbruch 408e3ffd9638
-tab MAPS 065 Drachenpass 1b9336ecbd33
-tab MAPS 066 Elfenhain c4e01c68a094
-tab MAPS 067 Hirtenland 9c00b7a38c53
-tab MAPS 068 Burghügel 3c32ed4dd419
-tab MAPS 069 Eisbrecher c403d512ef17
-tab MAPS 070 Sandsturmebene 4158c124fa22
-tab MAPS 071 Ruinenstadt 17b2cfb9e59e
-tab MAPS 072 Heiliger Hain e370fe079c8a
-tab MAPS 073 Flussbiegung c89f5296d66d
-tab MAPS 074 Lavastrom 2f48c0148f41
-tab MAPS 075 Weltentor 2620d65257cd
-tab MAPS 076 Gestrandet 62bf995c83b7
-tab MAPS 077 Marktbrunnen 6f37385ae8ff
-tab MAPS 078 Heldenstatue 74a6b9fd69b5
-tab MAPS 079 Doppeltes Portal 09c3dbc7c365
-tab MAPS 080 Wrackbucht 0651bb8e6444
-tab MAPS 081 Statuenallee d67818fab472
-tab MAPS 082 Brunnenhof a59d5c1762e6
-tab MAPS 083 Nebelpforte 3a9bde1d5cab
-tab MAPS 084 Hafenruine c06d2392e49d
-tab MAPS 085 Brennende Felder 37460691a93d
-tab MAPS 086 Zwei Brücken a46cfc91b2b5
-tab MAPS 087 Schwarzer Wald 45b68b3c3746
-tab MAPS 088 Hügelgräber accbd5978b52
-tab MAPS 089 Felsenlabyrinth 1cb250a4847a
-tab MAPS 090 Eissee e01390589b98
-tab MAPS 091 Mühlental 5cbd9d878e77
-tab MAPS 092 Tempelruinen 520667df8450
-tab MAPS 093 Bergkloster 2430c331338e
-tab MAPS 094 Riesenkreis 7c5061999146
-tab MAPS 095 Statuengarten 3a09244761c1
-tab MAPS 096 Grenzbach 689135bbc960
-tab MAPS 097 Lavafelder 70bb914796da
-tab MAPS 098 Oasenkette f1f450a38a2d
-tab MAPS 099 Portalruinen 646bbad2b025
-tab MAPS 100 Offenes Feld 7864d3dccedf
-tab MAPS 101 Weite Steppe e916c94fcb09
-tab MAPS 102 Blütenwiese 7fd1db210637
-tab MAPS 103 Schneefeld 6f2a862df80c
-tab MAPS 104 Waldgürtel 530c0fafda7e
-tab MAPS 105 Waldlichtung 80da33680b02
-tab MAPS 106 Hügelkette 378379d8f25d
-tab MAPS 107 Sanfte Hügel 47eda3a259ad
-tab MAPS 108 Königsfeld bf0e442d4287
-tab MAPS 109 Großer Strom e12b24a5ab19
-tab MAPS 110 Fürstensteppe 77889e64603a
-tab MAPS 111 Wälderreich de01e43ecf23
-tab MAPS 112 Eisfeld c1d20840fccc
-tab MAPS 113 Wüstenebene 3a666ce1f9a1
-tab MAPS 114 Hain des Schwertes 39b8bf1b6ecd
-tab MAPS 115 Wachtturm im Abendrot cd2e0bf52718
-tab MAPS 116 Gruftfeld c702c7d0a1d2
-tab MAPS 117 Hügelgrab der Ahnen dc5181877deb
-tab MAPS 118 Sternenkrater 7c13ff755f40
-tab MAPS 119 Hain des Schwertes 73033582aa70
-tab MAPS 120 Wachtturm im Abendrot 70f9ff7e7205
-tab MAPS 121 Gruftfeld b64b42347c89
-tab MAPS 122 Hügelgrab der Ahnen 2028c7f9b2f0
+tab MAPS 012 Gratweg e126b07ef7c8
+tab MAPS 013 Weltenbaum 590b1286f1b9
+tab MAPS 014 Stufenpyramide d2caa3538d28
+tab MAPS 015 Mühlenhügel 7de67da60638
+tab MAPS 016 Zwei Flüsse 8434a92dc231
+tab MAPS 017 Seenplatte e5d817ce2506
+tab MAPS 018 Flussinsel 905e7f103786
+tab MAPS 019 Königsweg 1f4760b6f6f3
+tab MAPS 020 Grenzfeste 23b8ea5b7550
+tab MAPS 021 Schlangenfluss 15e62b0c4046
+tab MAPS 022 Zwillingspyramiden aa326f7d55c5
+tab MAPS 023 Hohe Mauer b53edbf63741
+tab MAPS 024 Kreuzfurt 338120f199fb
+tab MAPS 025 Bergsturz 22ac26feb79e
+tab MAPS 026 Ufermarsch 39b64ac2446c
+tab MAPS 027 Einsamer Riese d092a1aa2a80
+tab MAPS 028 Fischerdorf 2b82298a383b
+tab MAPS 029 Flussdelta 32e3af61d73e
+tab MAPS 030 Steinbruch 408e3ffd9638
+tab MAPS 031 Burghügel 3c32ed4dd419
+tab MAPS 032 Ruinenstadt 17b2cfb9e59e
+tab MAPS 033 Heiliger Hain e370fe079c8a
+tab MAPS 034 Gestrandet 62bf995c83b7
+tab MAPS 035 Marktbrunnen 6f37385ae8ff
+tab MAPS 036 Statuenallee d67818fab472
+tab MAPS 037 Hafenruine c06d2392e49d
+tab MAPS 038 Zwei Brücken a46cfc91b2b5
+tab MAPS 039 Riesenkreis 7c5061999146
+tab MAPS 040 Grenzbach 689135bbc960
+tab MAPS 041 Portalruinen 646bbad2b025
+tab MAPS 042 Offenes Feld 7864d3dccedf
+tab MAPS 043 Waldgürtel 530c0fafda7e
+tab MAPS 044 Hügelkette 378379d8f25d
+tab MAPS 045 Königsfeld bf0e442d4287
+tab MAPS 046 Großer Strom e12b24a5ab19
+tab MAPS 047 Schneepass 88f14f5810ef
+tab MAPS 048 Wachtürme a37e3cc98b19
+tab MAPS 049 Kristallhöhen 1effc145a67c
+tab MAPS 050 Gletscherzunge f7b323c0d26b
+tab MAPS 051 Bärenwald 3162acb1b02b
+tab MAPS 052 Winterlager eae5cca041b4
+tab MAPS 053 Mondsee 837d4459bd06
+tab MAPS 054 Holzfällerlager 3a3798b051fe
+tab MAPS 055 Eisbrecher c403d512ef17
+tab MAPS 056 Nebelpforte 3a9bde1d5cab
+tab MAPS 057 Eissee e01390589b98
+tab MAPS 058 Bergkloster 2430c331338e
+tab MAPS 059 Schneefeld 6f2a862df80c
+tab MAPS 060 Eisfeld c1d20840fccc
+tab MAPS 061 Oase 23dae78aabff
+tab MAPS 062 Sonnentempel 7530f6ec4cb2
+tab MAPS 063 Schlucht cdc81dabb5c5
+tab MAPS 064 Dünenmeer 3f927df2d7d1
+tab MAPS 065 Wüstenfeste 99f0257273d5
+tab MAPS 066 Klippenrand 6be71ecc719a
+tab MAPS 067 Karawanenrast 7d530837b617
+tab MAPS 068 Sandsturmebene 4158c124fa22
+tab MAPS 069 Wrackbucht 0651bb8e6444
+tab MAPS 070 Brunnenhof a59d5c1762e6
+tab MAPS 071 Felsenlabyrinth 1cb250a4847a
+tab MAPS 072 Oasenkette f1f450a38a2d
+tab MAPS 073 Wüstenebene 3a666ce1f9a1
+tab MAPS 074 Herbstwald 5622e5ed58a6
+tab MAPS 075 Gefallener Koloss bfc059650a01
+tab MAPS 076 Schreinwald 3b8af0725efb
+tab MAPS 077 Herbstmarkt 34b409485913
+tab MAPS 078 Riesengrab 94d9afba38ae
+tab MAPS 079 Waldrand 9412e98a4b23
+tab MAPS 080 Elfenhain c4e01c68a094
+tab MAPS 081 Flussbiegung c89f5296d66d
+tab MAPS 082 Heldenstatue 74a6b9fd69b5
+tab MAPS 083 Mühlental 5cbd9d878e77
+tab MAPS 084 Tempelruinen 520667df8450
+tab MAPS 085 Waldlichtung 80da33680b02
+tab MAPS 086 Wälderreich de01e43ecf23
+tab MAPS 087 Heidemoor 1fcbd6e85262
+tab MAPS 088 Steinkreis 6409c4325dd4
+tab MAPS 089 Alter Friedhof 671172fe3b66
+tab MAPS 090 Teufelsmoor 09be7af717cb
+tab MAPS 091 Nebelhain 510e3c13c99b
+tab MAPS 092 Sumpfdorf 6399e8561af7
+tab MAPS 093 Klosterberg 697a56df3e14
+tab MAPS 094 Moorinsel 62a9c71a77fc
+tab MAPS 095 Hirtenland 9c00b7a38c53
+tab MAPS 096 Weltentor 2620d65257cd
+tab MAPS 097 Hügelgräber accbd5978b52
+tab MAPS 098 Statuengarten 3a09244761c1
+tab MAPS 099 Vulkanschlund b8fb7b7dabf6
+tab MAPS 100 Drachenhort 6c3d0d6a060b
+tab MAPS 101 Aschefeld a93fa54e34b5
+tab MAPS 102 Verbrannte Erde f2e17956aec7
+tab MAPS 103 Krater 68b1a10b7cdb
+tab MAPS 104 Drachenpass 1b9336ecbd33
+tab MAPS 105 Lavastrom 2f48c0148f41
+tab MAPS 106 Doppeltes Portal 09c3dbc7c365
+tab MAPS 107 Brennende Felder 37460691a93d
+tab MAPS 108 Schwarzer Wald 45b68b3c3746
+tab MAPS 109 Lavafelder 70bb914796da
+tab MAPS 110 Weite Steppe e916c94fcb09
+tab MAPS 111 Sanfte Hügel 47eda3a259ad
+tab MAPS 112 Fürstensteppe 77889e64603a
+tab MAPS 113 Blütenwiese 7fd1db210637
+tab MAPS 114 Wachtturm im Abendrot cd2e0bf52718
+tab MAPS 115 Wachtturm im Abendrot 70f9ff7e7205
+tab MAPS 116 Hain des Schwertes 39b8bf1b6ecd
+tab MAPS 117 Hain des Schwertes 73033582aa70
+tab MAPS 118 Gruftfeld c702c7d0a1d2
+tab MAPS 119 Gruftfeld b64b42347c89
+tab MAPS 120 Hügelgrab der Ahnen dc5181877deb
+tab MAPS 121 Hügelgrab der Ahnen 2028c7f9b2f0
+tab MAPS 122 Sternenkrater 7c13ff755f40
 tab MAPS 123 Sternenkrater 6b362f2e1b55
 tab MAPS 124 Quelle der Jugend 6bd64bf08ef6
 tab MAPS 125 Quelle der Jugend d788f524d671
@@ -4380,156 +4380,156 @@ tab VOLK nr 5fc8209d7f92
 tab VOLK # 6
 text rules b6b309758070
 text version 2b819ccb2a3d
-ba r0 build 029b4d777bb5 0c00fde963c2
-ba r0 tab off 0c00fde963c2
-ba r0 tab ench a7e23767aa22
-ba r0 tab gear c8e33a8564ee
-ba r0 tab units 0c00fde963c2
-ba r0 deploy 048da6a44573 adcb062ca9c8
-ba r0 battle 1257f1fd5af8 8d338931a6cf
-ba r0 battleview 894a28439427
-ba r0 result 5c287f15dcb1
-ba r0 after 3271e7a6b79b
-ba r1 build 6a937f9375dd 180ad78f099f
-ba r1 tab off 180ad78f099f
-ba r1 tab ench bf9e4e13e2d5
-ba r1 tab gear dd3593c856f7
-ba r1 tab units 180ad78f099f
-ba r1 deploy fc1030a49ba0 2acd3082fd91
-ba r1 battle 96bd81285185 b60d97305de8
-ba r1 battleview 73d1fb74506e
-ba r1 result 2d0addb13f3e
-ba r1 after 3edbba98f944
-ba r2 build c3b02f0e56d0 4a21e72f6c98
-ba r2 tab off 4a21e72f6c98
-ba r2 tab ench 7be13664b62c
-ba r2 tab gear 5dd83eb1ccd4
-ba r2 tab units 4a21e72f6c98
-ba r2 deploy 72bbedac8bf3 5f93569d46f2
-ba r2 battle d09b5f969e3b c28b941a6de3
-ba r2 battleview c67a61d023af
-ba r2 result c3bce82e5035
-ba r2 after 9ac405e4f76d
-de r0 build 2cd1aceb6dc7 94b0d5cf60ef
-de r0 tab off 94b0d5cf60ef
-de r0 tab ench 3927c596cb4c
-de r0 tab gear be2325b596ae
-de r0 tab units 94b0d5cf60ef
-de r0 deploy 6becbb7a374b 8f257d6b10dd
-de r0 battle b66a51cf3a4d 8b7193e99e14
-de r0 battleview 1a40180e3e57
-de r0 result 3ff1d0fb66e0
+ba r0 build 029b4d777bb5 bc44c9547fba
+ba r0 tab off bc44c9547fba
+ba r0 tab ench 92c31ac99876
+ba r0 tab gear a51dd6f2ef85
+ba r0 tab units bc44c9547fba
+ba r0 deploy 048da6a44573 3c697c181d1f
+ba r0 battle 930d3b4c07f2 fcdbc1ac67d6
+ba r0 battleview 65b0bc765619
+ba r0 result dae6df94859b
+ba r0 after 353dbcb3a31a
+ba r1 build 74f6e7ad2ba2 3e48e0bfb898
+ba r1 tab off 3e48e0bfb898
+ba r1 tab ench 87dd466f01e8
+ba r1 tab gear 945ba66d61ad
+ba r1 tab units 3e48e0bfb898
+ba r1 deploy 4cefbde8f429 1ca8ef920e41
+ba r1 battle e3635b75f0d8 1f12bb8db9a9
+ba r1 battleview 957c78656759
+ba r1 result 97112c55f5d7
+ba r1 after 72eea614b71d
+ba r2 build 6a69c4312940 34ba42fd22fc
+ba r2 tab off 34ba42fd22fc
+ba r2 tab ench bf21077799d1
+ba r2 tab gear 7c6218a86094
+ba r2 tab units 34ba42fd22fc
+ba r2 deploy 77d137620631 0610108f4c5e
+ba r2 battle f01c7fc3c8ee 83da52cc21a0
+ba r2 battleview e8966929e821
+ba r2 result 41b9eb26a8d5
+ba r2 after 8ded33683c87
+de r0 build 2cd1aceb6dc7 f61bf2ec4ab5
+de r0 tab off f61bf2ec4ab5
+de r0 tab ench ce19941d9f74
+de r0 tab gear 96d07fe56f99
+de r0 tab units f61bf2ec4ab5
+de r0 deploy 6becbb7a374b eebbc2472342
+de r0 battle 3e47e50ef603 9079e9d2176f
+de r0 battleview 584fb5e33880
+de r0 result e9a2aac783e8
 de r0 after fdf67a6a0f0e
-de r1 build d56af4e8c037 bf2ee5878ca5
-de r1 tab off bf2ee5878ca5
-de r1 tab ench f03393348530
-de r1 tab gear 88e5f617989c
-de r1 tab units bf2ee5878ca5
-de r1 deploy 16b6b8bf5412 1385955a2c35
-de r1 battle 8b17b74d994f 10e28215f950
-de r1 battleview 0003d66a4e1a
-de r1 result 4e1cb5d32a3b
+de r1 build 65f388a43e96 a2f8b106c09a
+de r1 tab off a2f8b106c09a
+de r1 tab ench 78af28844f11
+de r1 tab gear 08da052d00e4
+de r1 tab units a2f8b106c09a
+de r1 deploy 1bc7b0676ca1 23cec2fdb990
+de r1 battle a80a808aed3c 2979c8d4f2f3
+de r1 battleview 4615f7ff5f35
+de r1 result 51be8d02da68
 de r1 after 3ff2e5df725f
-de r2 build faac3e3d7e89 9147337ea571
-de r2 tab off 9147337ea571
-de r2 tab ench 174c7da012af
-de r2 tab gear 1f5bd1254aba
-de r2 tab units 9147337ea571
-de r2 deploy 5fa75ccee1f3 9cc009e63780
-de r2 battle 65bc792ee31e 3b9ee2a9de67
-de r2 battleview cc6b8878fdfa
-de r2 result e79798d9c537
-de r2 after 9ab7b5ce572d
-zw r0 build 874ca6e9a3d7 34ffbffceadc
-zw r0 tab off 34ffbffceadc
-zw r0 tab ench 861551302ce1
-zw r0 tab gear 7dc847a88dc5
-zw r0 tab units 34ffbffceadc
-zw r0 deploy e64026cb6408 27ee40d35de4
-zw r0 battle e7a20b047004 eb00aadc8585
-zw r0 battleview 765c32755ce6
-zw r0 result 9b8309f2bc4b
+de r2 build 67267c253456 ae54e06478ba
+de r2 tab off ae54e06478ba
+de r2 tab ench 66d45d786b41
+de r2 tab gear e3c8b6723cdf
+de r2 tab units ae54e06478ba
+de r2 deploy 82f4bacfe42d 504ba0d6a6a6
+de r2 battle c8f428c95e04 a985ae179218
+de r2 battleview ce59f3961135
+de r2 result 01c9c38f1d64
+de r2 after 389b5a49e3a1
+zw r0 build 874ca6e9a3d7 0f2f1f19dad0
+zw r0 tab off 0f2f1f19dad0
+zw r0 tab ench a3f8b0abdfc7
+zw r0 tab gear 9da55b53502d
+zw r0 tab units 0f2f1f19dad0
+zw r0 deploy e64026cb6408 7b6e1902dd79
+zw r0 battle 03634e00539f 60a90f2893b6
+zw r0 battleview 862cf0835118
+zw r0 result c04e20750a86
 zw r0 after c74d732b9fc2
-zw r1 build 10dd9defc4ec 0b05e82192d1
-zw r1 tab off 0b05e82192d1
-zw r1 tab ench 2557e71ca895
-zw r1 tab gear 0aca9f6abe2f
-zw r1 tab units 0b05e82192d1
-zw r1 deploy 2a7533e56b24 4580ed5c5141
-zw r1 battle 77666d891972 389d6e74c41d
-zw r1 battleview 83b626d2a493
-zw r1 result 4c2638d36b4d
+zw r1 build 7dcda97d4f31 7480ba76a984
+zw r1 tab off 7480ba76a984
+zw r1 tab ench 06dcea08c2bc
+zw r1 tab gear 8a06606990ac
+zw r1 tab units 7480ba76a984
+zw r1 deploy 64ee54a4b486 6331c497ea4a
+zw r1 battle a473a9688725 7097de9d342c
+zw r1 battleview 39166921ad7e
+zw r1 result 2dca947edb06
 zw r1 after dc6ab9cf377d
-zw r2 build 32a95ca19232 a47c9ea57f4c
-zw r2 tab off a47c9ea57f4c
-zw r2 tab ench 05c51ad82c38
-zw r2 tab gear 3c521411769b
-zw r2 tab units a47c9ea57f4c
-zw r2 deploy 5545a8fee4d4 3453fee07bfa
-zw r2 battle 4242a066fb38 95fc1d4259c5
-zw r2 battleview 6b42942d9e8c
-zw r2 result b64cfce1f09e
-zw r2 after 9ec417955c8f
-or r0 build d323fdac2a89 2c8aeab69775
-or r0 tab off 2c8aeab69775
-or r0 tab ench a0a0ec198e9a
-or r0 tab gear 90da8b7205d8
-or r0 tab units 2c8aeab69775
-or r0 deploy 6384de456fd0 c9a8e6a82b97
-or r0 battle de2c97f8773c a29907159a0f
-or r0 battleview 19282652e41c
-or r0 result 91bb6e6efb79
-or r0 after a522f190c38f
-or r1 build 8e21ed7d31e1 0a64d60ebff1
-or r1 tab off 0a64d60ebff1
-or r1 tab ench 0993ef19b53e
-or r1 tab gear 723114c4a795
-or r1 tab units 0a64d60ebff1
-or r1 deploy 202f343f834f 80991c2a383d
-or r1 battle e25fcfce7d53 3c5a827d22b4
-or r1 battleview 664275c1e613
-or r1 result b40dd2f1a9fa
-or r1 after 0fde0a40a2df
-or r2 build dbe28efc6844 e17885713b30
-or r2 tab off e17885713b30
-or r2 tab ench d19894a4bda6
-or r2 tab gear ef50b3942e3c
-or r2 tab units e17885713b30
-or r2 deploy 0070e8fbf5eb ecba185813d4
-or r2 battle e1796e4aaaa4 416aadb88f5b
-or r2 battleview 554e457d5feb
-or r2 result ff1c6a0460f4
-or r2 after 916f455ac3b1
-he r0 build 11ab8808971e 46b9058fedbe
-he r0 tab off 46b9058fedbe
-he r0 tab ench bc59f208a251
-he r0 tab gear 8f14036d3946
-he r0 tab units 46b9058fedbe
-he r0 deploy 40f7df58f9e9 bb030738b8eb
-he r0 battle 1de2ce9a0911 253531af5c59
-he r0 battleview a5d52d420e72
-he r0 result b9db74a714d8
+zw r2 build bf21fc7f536c c827349cf606
+zw r2 tab off c827349cf606
+zw r2 tab ench b84050e1a866
+zw r2 tab gear dbd5357e3e79
+zw r2 tab units c827349cf606
+zw r2 deploy ed332db9b7e9 dd24421c8e71
+zw r2 battle 2d836ab76b3f 33858cf6b20e
+zw r2 battleview 87f1db8661ed
+zw r2 result 87ffaeb7bdd9
+zw r2 after d9a53251c3ab
+or r0 build d323fdac2a89 bef75c21b6c3
+or r0 tab off bef75c21b6c3
+or r0 tab ench 169ce78c1f7f
+or r0 tab gear 432d99f8dacf
+or r0 tab units bef75c21b6c3
+or r0 deploy 6384de456fd0 4083d5f4e7c2
+or r0 battle c771cf651e7f 3785357debd3
+or r0 battleview 741a906c520f
+or r0 result ff1f4d00092b
+or r0 after 0336c9984cf6
+or r1 build 4785ec36f82d 036a200a38f5
+or r1 tab off 036a200a38f5
+or r1 tab ench e683d868745a
+or r1 tab gear ff4bc109c905
+or r1 tab units 036a200a38f5
+or r1 deploy 8f1a02a8574a 89f22bfd95b4
+or r1 battle dc3dd429df76 072a98781bb1
+or r1 battleview 31285402b951
+or r1 result 771fdd19a764
+or r1 after 87d4bd071955
+or r2 build 81c5c89afbe5 5190c25834be
+or r2 tab off 5190c25834be
+or r2 tab ench fc0f2fd1c111
+or r2 tab gear 27ab91a33389
+or r2 tab units 5190c25834be
+or r2 deploy 93ac9f354f39 7a65b2b0acd7
+or r2 battle 6f65fd5fdbe6 364d841c7c09
+or r2 battleview 0d4a21c786af
+or r2 result 6eafa96794a5
+or r2 after 1b42ccf9c88c
+he r0 build 11ab8808971e bdb74711df64
+he r0 tab off bdb74711df64
+he r0 tab ench baca91cbe2d9
+he r0 tab gear 8489488e3a8e
+he r0 tab units bdb74711df64
+he r0 deploy 40f7df58f9e9 0a07eb5ce79a
+he r0 battle 94267340812a 1866d1785163
+he r0 battleview 40780cede67b
+he r0 result b1f325c5cf32
 he r0 after 7cd4f2e7a8e6
-he r1 build c85e498edaa2 dac45f2b027c
-he r1 tab off dac45f2b027c
-he r1 tab ench af2c44ca0f4f
-he r1 tab gear 2829396cdf08
-he r1 tab units dac45f2b027c
-he r1 deploy 564a9a4bd302 111276ffa7b7
-he r1 battle 7443ee697da2 a1fb5deba381
-he r1 battleview 0f5f1bff1337
-he r1 result e95fe691c6bb
+he r1 build f902a011ff23 be5f8f38b8f5
+he r1 tab off be5f8f38b8f5
+he r1 tab ench 562f90609767
+he r1 tab gear 46b5f7cf6442
+he r1 tab units be5f8f38b8f5
+he r1 deploy c460661daa67 15fc0a0c17ad
+he r1 battle 1a699aba8653 216b9109458e
+he r1 battleview d44c68d552c5
+he r1 result f792ecfb1975
 he r1 after 18708dbc9ba8
-he r2 build 7824ace1bd17 73c034cff465
-he r2 tab off 73c034cff465
-he r2 tab ench 3ecdb54eeb7a
-he r2 tab gear c0a04d503fa2
-he r2 tab units 73c034cff465
-he r2 deploy 49074eb64ab3 f42e1d921c31
-he r2 battle 1525ead91e52 ff7a567f238f
-he r2 battleview 5d66510f3ea1
-he r2 result 83db2acdd08c
-he r2 after f2cced003a03
+he r2 build cb323767ba21 b6381c1e1823
+he r2 tab off b6381c1e1823
+he r2 tab ench 5a26affb93e3
+he r2 tab gear 072a9dc7c850
+he r2 tab units b6381c1e1823
+he r2 deploy c9ec644a9925 d9242c7d2db0
+he r2 battle 618192f65f49 c51d45f39aef
+he r2 battleview ac8d05638a8c
+he r2 result b12291605581
+he r2 after e8f27ac52f4a
 gr r0 build c10e7e1f159c c94d1f7dc933
 gr r0 tab off c94d1f7dc933
 gr r0 tab ench b7ce9343d4d9
@@ -4560,41 +4560,41 @@ gr r2 battle 165ff9194435 150f9973755b
 gr r2 battleview e103834bc5f0
 gr r2 result 8645502d4255
 gr r2 after 817992186c30
-mb r0 build bc3ed162c20c 66d99a45bb51
-mb r0 tab off 66d99a45bb51
-mb r0 tab ench c28c8528036d
-mb r0 tab gear c4f49d050b10
-mb r0 tab units 66d99a45bb51
-mb r0 deploy 952c7e35ff72 62e2de526fda
-mb r0 battle 2ff9950b3284 78916ea46fea
-mb r0 battleview 3b119e64933a
-mb r0 result c72bcb615d63
-mb r0 after 9e474bd24f15
-mb r1 build 2876b4ad77bc fbdf07f772d7
-mb r1 tab off fbdf07f772d7
-mb r1 tab ench e0e155cfa456
-mb r1 tab gear e4f127afb041
-mb r1 tab units fbdf07f772d7
-mb r1 deploy d019372fb0cb cbc74e9d4b83
-mb r1 battle 36fd03da6788 b1103df2138a
-mb r1 battleview 8fa94e7d76f8
-mb r1 result 8f475cb44319
-mb r1 after de66117190bf
-mb r2 build 78ed005da67b e5eff6c38d9d
-mb r2 tab off e5eff6c38d9d
-mb r2 tab ench f11287130e2a
-mb r2 tab gear 3a73bb355dba
-mb r2 tab units e5eff6c38d9d
-mb r2 deploy aab940c62585 9fd3cb11d00a
-mb r2 battle 1fa3ad0b761a 8246df270bef
-mb r2 battleview 7ea441a6d938
-mb r2 result 9108c1f4035d
-mb r2 after dc76f9801af9
-lat0 deploy 6fb5a2aa6808 a4bcb3603bce
+mb r0 build bc3ed162c20c 19117a7b3f65
+mb r0 tab off 19117a7b3f65
+mb r0 tab ench e849d92c2b9b
+mb r0 tab gear e629ca450abf
+mb r0 tab units 19117a7b3f65
+mb r0 deploy 952c7e35ff72 84641743f98e
+mb r0 battle d9f2b615a484 e611d4601b46
+mb r0 battleview 1b3a92bce798
+mb r0 result aaa75b1c0922
+mb r0 after 524b267882b3
+mb r1 build 42519b793eeb 6277f748cb60
+mb r1 tab off 6277f748cb60
+mb r1 tab ench 5627a73eaecf
+mb r1 tab gear b56bbb3d7eb2
+mb r1 tab units 6277f748cb60
+mb r1 deploy dfeabfc3ff52 ac30772d3cd9
+mb r1 battle 14bb0d53ae4b 4fb1014d4550
+mb r1 battleview 4574aeb3efb0
+mb r1 result 6e969470c13a
+mb r1 after 37f74548a93c
+mb r2 build ecc5ae36559d 5cec066719f5
+mb r2 tab off 5cec066719f5
+mb r2 tab ench 4c5bb054a645
+mb r2 tab gear 88a8141a093a
+mb r2 tab units 5cec066719f5
+mb r2 deploy 4615b56e74cc a0f67f96fa46
+mb r2 battle dc84456195c4 cc3ff4745dcf
+mb r2 battleview 6c687d5e7c1f
+mb r2 result 264e7c9116b2
+mb r2 after 1c36ec13f9ac
+lat0 deploy 6fb5a2aa6808 d38fb40c6e51
 lat0 place c79f8031827f
 lat0 tap c79f8031827f
-lat0 battle f8ce86e3c0ec ca0d94206e35
-lat4 deploy 2dacf4b7b475 be53b4b136ed
-lat4 place e2b32d17b394
-lat4 tap e2b32d17b394
-lat4 battle c8715a862b44 0d104beba111
+lat0 battle 9345986bda44 7b5703b858f9
+lat4 deploy 1c8aec84c5e0 6801ec64ca7b
+lat4 place 44d99e6fd2d0
+lat4 tap 44d99e6fd2d0
+lat4 battle 55ea9bbedebf f39a3978dd37

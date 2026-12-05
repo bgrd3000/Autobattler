@@ -1,6 +1,5 @@
 /* Autobattler · Besondere Orte als Pakete (Umbau Stufe 5, claude/umbau-stufe-5d.md)
    Jeder besondere Ort meldet sich mit einer Datei src/inhalt/orte/ort-<schlüssel>.js über regOrt an und bringt mit:
-     nr        feste Plätze seiner Karten in MAPS [normal, groß] – sie stehen in Spielständen und ändern sich nie
      karte     sein Schlachtfeld (der Ort liegt in der Mitte)
      ort       Name, Lohn-Text, Artefakt oder eigene Belohnung; die neuen Orte dazu ihr Bild (draw)
      stimmung  Abdunkeln, Leuchten, Teilchen (neue Orte: Zahlen; die ersten fünf malen selbst: dk, lt)

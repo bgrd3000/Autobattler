@@ -13459,17 +13459,17 @@ const mix = (a, b) => {
 };
 
 /* Autobattler · Einheiten-Register (Umbau Stufe 4, claude/umbau-stufe-4.md)
-   Ein Paket meldet seine Einheiten mit regEinheiten(kürzel, { volk, grund, stufe2, stufe3, selten, spaet }) an:
+   Ein Paket meldet seine Einheiten mit regEinheiten(kürzel, { volk, grund, stufe2, stufe3, selten }) an:
    · volk: Name, Beschreibung und Disziplin-Zuschlag (dis) – macht das Paket zu einem wählbaren Volk;
    · je Abschnitt eine Tabelle Kürzel → Zeile. Die Zeile ist der ganze Eintrag der Einheit: vorn ihr Aufbau (Rezept r,
      Rolle role, Formation fm …), dahinter ihr Wertesatz. 11-units.js legt sie an.
    Abschnitte in der Reihenfolge, in der sie angelegt werden (UPHASE): erst die Grundeinheiten aller Pakete, dann die
-   Kombinationen der Stufe 2, der Stufe 3, Elementarwesen, Armeelager, seltene Einheiten, später ergänzte Einheiten.
+   Kombinationen der Stufe 2, der Stufe 3, Elementarwesen, Armeelager, seltene Einheiten.
    Diese Folge bestimmt die Reihenfolge der Einheiten in Listen; innerhalb eines Volkes gilt die Folge im Paket.
    Neues Volk mit eigener Volksregel, eigenen Helden und Figuren: regVolk (19-volk.js), Vorlage in
    src/inhalt/voelker/_vorlage/. */
 const UPAKET = {},
-  UPHASE = ['grund', 'stufe2', 'stufe3', 'wesen', 'lager', 'selten', 'spaet'];
+  UPHASE = ['grund', 'stufe2', 'stufe3', 'wesen', 'lager', 'selten'];
 function regEinheiten(f, P) {
   UPAKET[f] = P;
 }
@@ -13508,7 +13508,8 @@ regEinheiten('ba', {
     bGR: { r: 'ak', role: 'magier', fm: 'line', n: 'Geisterrufer', fac: 'ba', tier: 1, hp: 26, atk: 2, arm: 0, ini: 3, val: 4, spd: 4, cls: 'foot', tr: 8, rk: 2, sym: 'ic-MA', meta: ['weather'], rng: 3, stun: 1, vis: 3, lpm: 3.25, den: 2, dis: 3, wp: 'staff', bd: 'inf' },
     bHG: { r: 'es', role: 'schwer', fm: 'tight', waffe: 'axe', n: 'Häuptlingsgarde', fac: 'ba', tier: 1, hp: 44, atk: 5, arm: 3, ini: 3, val: 4, spd: 4.5, cls: 'heavy', tr: 17, rk: 3, sym: 'ic-PA', meta: ['morale'], ward: 1, lpm: 2.58, den: 6, dis: 5 },
     bRB: { r: 'no', role: 'leicht', fm: 'skirm', waffe: 'bow', n: 'Reiterbogner', fac: 'ba', tier: 1, hp: 27, atk: 2, arm: 0, ini: 6, val: 3, spd: 9, cls: 'cav', tr: 21, rk: 2, sym: 'u-shoe', meta: ['recon'], rng: 2, vis: 3, lpm: 1.29, skir: 1, den: 2, dis: 6 },
-    bPB: { r: 'pt', role: 'schwer', fm: 'line', waffe: 'gun', n: 'Pulverbrecher', fac: 'ba', tier: 1, hp: 49, atk: 6, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 26, rk: 4, sym: 'u-cannon', meta: ['siege'], splash: 1, crush: 1, lpm: 1.88, den: 2, dis: 3 }
+    bPB: { r: 'pt', role: 'schwer', fm: 'line', waffe: 'gun', n: 'Pulverbrecher', fac: 'ba', tier: 1, hp: 49, atk: 6, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 26, rk: 4, sym: 'u-cannon', meta: ['siege'], splash: 1, crush: 1, lpm: 1.88, den: 2, dis: 3 },
+    bSP: { r: 'hl', role: 'speere', fm: 'line', bild: 'spear+shield', tier: 1, n: 'Speerträger', fac: 'ba', meta: ['camp'], hp: 44, atk: 3, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 48, rk: 4, sym: 'u-lance', pike: 2, wp: 'spear', dx: 'Krieger mit Eschenspeer und Rundschild', lpm: 0.92, den: 3, dis: 3 }
   },
   /* Kombinationen · Stufe 2: par = Eltern */
   stufe2: {
@@ -13519,7 +13520,8 @@ regEinheiten('ba', {
     bBE: { role: 'reiter', fm: 'line', eigen: { splash: 1 }, n: 'Bärenreiter', fac: 'ba', tier: 2, par: ['bRE', 'bBA'], icon: 'bear', hp: 50, atk: 8, arm: 1, ini: 6, val: 6, meta: ['recon', 'morale'], vis: 4, spd: 8.6, cls: 'cav', tr: 18, rk: 2, lpm: 2.78, impact: 1, den: 3, dis: 5 },
     bFR: { role: 'leicht', fm: 'line', eigen: { burnF: 1 }, n: 'Feuerreiter', fac: 'ba', tier: 2, par: ['bRE', 'bFT'], icon: 'lance', hp: 30, atk: 4, arm: 0, ini: 6, val: 5, meta: ['recon', 'burn'], vis: 4, rng: 2, burnF: 1, spd: 8.6, cls: 'cav', tr: 22, rk: 2, lpm: 1.36, impact: 1, den: 3, dis: 5 },
     bAR: { role: 'magier', fm: 'line', eigen: { rg: 2 }, n: 'Ahnenrufer', fac: 'ba', tier: 2, par: ['bSC', 'bGR'], icon: 'leafstaff', hp: 66, atk: 3, arm: 0, ini: 3, val: 7, meta: ['morale', 'weather'], vis: 3, rng: 3, heal: 6, spd: 3.8, cls: 'foot', tr: 12, rk: 3, lpm: 5.5, den: 2, dis: 4 },
-    bKH: { role: 'schwer', fm: 'tight', waffe: 'axe', eigen: { aura: 1, ward: 1 }, n: 'Eidgeschworene', fac: 'ba', tier: 2, par: ['bHG', 'bSH'], icon: 'laurel', hp: 62, atk: 6, arm: 3, ini: 3, val: 7, meta: ['morale', 'camp'], spd: 4.3, cls: 'heavy', tr: 27, rk: 4, lpm: 2.3, banner: 1, den: 6, dis: 6 }
+    bKH: { role: 'schwer', fm: 'tight', waffe: 'axe', eigen: { aura: 1, ward: 1 }, n: 'Eidgeschworene', fac: 'ba', tier: 2, par: ['bHG', 'bSH'], icon: 'laurel', hp: 62, atk: 6, arm: 3, ini: 3, val: 7, meta: ['morale', 'camp'], spd: 4.3, cls: 'heavy', tr: 27, rk: 4, lpm: 2.3, banner: 1, den: 6, dis: 6 },
+    bSD: { role: 'speere', fm: 'line', bild: 'r:spear', tier: 2, n: 'Speerhorde', fac: 'ba', hp: 75, atk: 5, arm: 1, ini: 5, val: 5, spd: 5, cls: 'foot', tr: 90, rk: 4, icon: 'spear', pike: 3, wp: 'spear', dx: 'Plünderer und Speerträger in einem dichten Haufen', meta: ['camp', 'loot'], lpm: 0.83, par: ['bSP', 'bPL'], den: 3, dis: 4 }
   },
   /* Kombinationen · Stufe 3 */
   stufe3: {
@@ -13537,11 +13539,6 @@ regEinheiten('ba', {
     bTT: { role: 'magier', fm: 'line', gabe: { base: 'bGR', xs: ['a'] }, bild: 'x:mask+star', beiname: 'mit Totem', n: 'Totemträger', fac: 'ba', tier: 1, hp: 26, atk: 2, arm: 0, ini: 3, val: 5, spd: 4, cls: 'foot', tr: 8, rk: 2, sym: 'ic-MA', meta: ['weather'], rng: 3, stun: 1, vis: 3, lpm: 3.25, den: 2, dis: 3, dx: 'Geisterrufer, die das Totem des Stammes in die Schlacht tragen', rare: 1, rkind: 'sl', src: ['bGR', 'bSC', 'bFT'], ab: ['Totem', 'trägt zusätzlich ein ✦ Artefakt'], wp: 'staff', bd: 'inf', xs: ['a'] },
     bAD: { role: 'flieger', fm: 'line', gabe: { base: 'ePG' }, bild: 'm:falcon|axe', beiname: 'auf Adlern', n: 'Adlerreiter', fac: 'ba', tier: 1, icon: 'griffin', hp: 33, atk: 3, arm: 0, ini: 6, val: 7, meta: ['recon', 'camp'], vis: 4, rng: 3, fly: 1, spd: 8.6, cls: 'fly', tr: 17, rk: 2, lpm: 1.94, snipe: 1, den: 2, dis: 8, dx: 'Krieger auf Riesenadlern aus den Bergen', rare: 1, rkind: 'ne', src: ['bRB', 'bSW', 'bSS'], ab: ['Neu im Heer', 'Flieger – sonst hat kein Barbarenheer welche'], wp: 'jav', bd: 'fly' },
     bJR: { role: 'reiter', fm: 'wedge', gabe: { base: 'hLA' }, bild: 'm:horse|helm', beiname: 'des Jarls', n: 'Jarlsreiter', fac: 'ba', tier: 1, hp: 33, atk: 7, arm: 2, ini: 4, val: 5, spd: 7, cls: 'cav', tr: 15, rk: 2, sym: 'ic-SK', meta: ['morale'], charge: 1, lpm: 2.2, dx: 'gepanzerte Reiterei der Jarle mit langen Lanzen', den: 5, dis: 7, rare: 1, rkind: 'ne', src: ['bRE', 'bHG', 'bBA'], ab: ['Neu im Heer', 'schwere Lanzenreiterei – sonst reiten Barbaren leicht'], wp: 'lance', bd: 'cav' }
-  },
-  /* später ergänzt (stehen in Listen hinter den Kombinationen) */
-  spaet: {
-    bSP: { r: 'hl', role: 'speere', fm: 'line', bild: 'spear+shield', tier: 1, n: 'Speerträger', fac: 'ba', meta: ['camp'], hp: 44, atk: 3, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 48, rk: 4, sym: 'u-lance', pike: 2, wp: 'spear', dx: 'Krieger mit Eschenspeer und Rundschild', lpm: 0.92, den: 3, dis: 3 },
-    bSD: { role: 'speere', fm: 'line', bild: 'r:spear', tier: 2, n: 'Speerhorde', fac: 'ba', hp: 75, atk: 5, arm: 1, ini: 5, val: 5, spd: 5, cls: 'foot', tr: 90, rk: 4, icon: 'spear', pike: 3, wp: 'spear', dx: 'Plünderer und Speerträger in einem dichten Haufen', meta: ['camp', 'loot'], lpm: 0.83, par: ['bSP', 'bPL'], den: 3, dis: 4 }
   }
 });
 
@@ -13721,7 +13718,8 @@ regEinheiten('de', {
     eAK: { r: 'ak', role: 'magier', fm: 'line', waffe: 'staff', n: 'Arkanisten', fac: 'de', tier: 1, hp: 52, atk: 2, arm: 0, ini: 3, val: 4, spd: 4, cls: 'foot', tr: 7, rk: 3, sym: 'ic-MA', meta: ['camp'], rng: 3, splash: 1, vis: 3, lpm: 7.38, den: 2, dis: 5 },
     eSP: { r: 'ht', role: 'artillerie', fm: 'line', n: 'Skorpion', fac: 'de', tier: 1, hp: 18, atk: 2, arm: 0, ini: 1, val: 3, spd: 2.5, cls: 'siege', tr: 4, rk: 1, sym: 'u-crossbow', meta: ['siege'], line: 4, thru: 1, lpm: 4.5, den: 1, dis: 4, wp: '', bd: 'balli', vis: 4 },
     eSF: { r: 'kp', role: 'horde', fm: 'horde', horde: 100, n: 'Sklavenschar', fac: 'de', tier: 1, hp: 62, atk: 3, arm: 0, ini: 4, val: 4, spd: 5, cls: 'foot', tr: 100, rk: 3, sym: 'ic-LI', meta: ['camp'], lpm: 0.62, den: 1, dis: 4, swarm: 1, wp: 'axe' },
-    eAG: { r: 'es', role: 'schwer', fm: 'line', waffe: 'spear', n: 'Thronwache', fac: 'de', tier: 1, hp: 40, atk: 5, arm: 3, ini: 4, val: 4, spd: 4.5, cls: 'heavy', tr: 12, rk: 2, sym: 'ic-PA', meta: ['camp'], shield: 1, lpm: 3.33, dx: 'Leibgarde der Fürstin in schwarzem Erz', den: 5, dis: 7 }
+    eAG: { r: 'es', role: 'schwer', fm: 'line', waffe: 'spear', n: 'Thronwache', fac: 'de', tier: 1, hp: 40, atk: 5, arm: 3, ini: 4, val: 4, spd: 4.5, cls: 'heavy', tr: 12, rk: 2, sym: 'ic-PA', meta: ['camp'], shield: 1, lpm: 3.33, dx: 'Leibgarde der Fürstin in schwarzem Erz', den: 5, dis: 7 },
+    eMI: { r: 'ce', role: 'monster', fm: 'line', bild: 'b:bear|axe', tier: 1, n: 'Minotauren', fac: 'de', meta: ['morale'], hp: 54, atk: 7, arm: 1, ini: 4, val: 4, spd: 6, cls: 'beast', tr: 8, rk: 2, sym: 'u-bear', fear: 1, wp: 'axe', bd: 'giant', dx: 'stierköpfige Hünen mit Doppeläxten aus den Labyrinthen unter der Stadt', lpm: 6.75, den: 3, dis: 3 }
   },
   /* Kombinationen · Stufe 2: par = Eltern */
   stufe2: {
@@ -13732,7 +13730,8 @@ regEinheiten('de', {
     ePG: { role: 'flieger', fm: 'line', eigen: { fly: 1 }, abstand: [3.6, 3.6], n: 'Pegasusreiter', fac: 'de', tier: 2, par: ['eHI', 'eAK'], icon: 'griffin', hp: 33, atk: 3, arm: 0, ini: 6, val: 6, meta: ['recon', 'camp'], vis: 4, rng: 3, fly: 1, spd: 8.6, cls: 'fly', tr: 17, rk: 2, lpm: 1.94, snipe: 1, den: 2, dis: 8, wp: 'jav', bd: 'fly' },
     eHK: { role: 'magier', fm: 'line', eigen: { rg: 2 }, n: 'Mondpriesterin', fac: 'de', tier: 2, par: ['eOR', 'eAK'], icon: 'star', hp: 65, atk: 3, arm: 0, ini: 3, val: 7, meta: ['weather', 'camp'], vis: 3, rng: 3, heal: 5, spd: 3.8, cls: 'foot', tr: 12, rk: 3, lpm: 5.42, dx: 'Hohepriesterin der Dunkelmondin', den: 2, dis: 6 },
     eSS: { role: 'artillerie', fm: 'line', eigen: { splash: 1 }, n: 'Sturmskorpion', fac: 'de', tier: 2, par: ['eSP', 'eAK'], icon: 'crossbow', hp: 67, atk: 3, arm: 0, ini: 3, val: 7, meta: ['siege', 'camp'], vis: 4, rng: 3, line: 4, spd: 3.8, cls: 'foot', tr: 5, rk: 3, lpm: 13.4, snipe: 1, den: 2, dis: 6 },
-    eAR: { role: 'leicht', fm: 'line', waffe: 'sspear', eigen: { ward: 1, br: 1 }, n: 'Nachtjägerinnen', fac: 'de', tier: 2, par: ['eHT', 'eHO'], icon: 'laurel', hp: 53, atk: 8, arm: 2, ini: 3, val: 7, meta: ['morale', 'drill'], pike: 2, spd: 6.7, cls: 'cav', tr: 28, rk: 2, lpm: 1.89, dx: 'leichte Reiterinnen, die bei Nacht jagen', den: 6, dis: 9 }
+    eAR: { role: 'leicht', fm: 'line', waffe: 'sspear', eigen: { ward: 1, br: 1 }, n: 'Nachtjägerinnen', fac: 'de', tier: 2, par: ['eHT', 'eHO'], icon: 'laurel', hp: 53, atk: 8, arm: 2, ini: 3, val: 7, meta: ['morale', 'drill'], pike: 2, spd: 6.7, cls: 'cav', tr: 28, rk: 2, lpm: 1.89, dx: 'leichte Reiterinnen, die bei Nacht jagen', den: 6, dis: 9 },
+    eSL: { role: 'speere', fm: 'line', bild: 'spear+moon', tier: 2, n: 'Schattenlanzen', fac: 'de', hp: 70, atk: 6, arm: 2, ini: 4, val: 6, spd: 4.3, cls: 'heavy', tr: 50, rk: 4, icon: 'spear', pike: 3, wp: 'sspear', dx: 'Schildspeere und Klingenschar in einer Reihe aus Schatten und Stahl', meta: ['drill', 'loot'], lpm: 1.4, par: ['eHO', 'eMY'], den: 5, dis: 9 }
   },
   /* Kombinationen · Stufe 3 */
   stufe3: {
@@ -13751,11 +13750,6 @@ regEinheiten('de', {
     eSA: { role: 'speere', fm: 'line', gabe: { base: 'eHO', xs: ['a'] }, bild: 'x:shield,spear', beiname: 'der Schwarzen Garde', n: 'Schwarze Garde', fac: 'de', tier: 1, hp: 44, atk: 2, arm: 2, ini: 3, val: 4, spd: 4, cls: 'heavy', tr: 56, rk: 4, sym: 'ic-SI', meta: ['drill'], pike: 2, lpm: 0.79, dx: 'Schildspeere, die das Erbe ihrer Väter mit sich führen', den: 5, dis: 8, rare: 1, rkind: 'sl', src: ['eHO', 'eAG', 'eMY'], ab: ['Erbstück', 'trägt zusätzlich ein ✦ Artefakt'], wp: 'sspear', bd: 'hvy', xs: ['a'] },
     eKE: { role: 'artillerie', fm: 'line', gabe: { base: 'oWB' }, bild: 'engine+fire', beiname: 'mit Feuerkatapult', n: 'Feuerkatapult', fac: 'de', tier: 1, hp: 13, atk: 3, arm: 0, ini: 1, val: 4, spd: 2, cls: 'siege', tr: 4, rk: 1, sym: 'u-tower', meta: ['fort1'], rng: 5, splash: 1, lpm: 3.25, dx: 'Wurfmaschine, die Krüge mit flüssigem Feuer schleudert', den: 1, dis: 3, rare: 1, rkind: 'ne', src: ['eHI', 'ePE', 'eTO'], ab: ['Neu im Heer', 'Katapult – sonst haben Dunkelelfen keines'], wp: '', bd: 'cata', vis: 5 },
     eBS: { role: 'monster', fm: 'line', gabe: { base: 'zTI', src: ['eAK', 'eSI', 'eOR'] }, bild: 'golem+fire', beiname: 'mit Bronzestieren', n: 'Bronzestiere', fac: 'de', tier: 1, hp: 46, atk: 5, arm: 1, ini: 5, val: 5, spd: 7, cls: 'beast', tr: 11, rk: 3, sym: 'u-bear', meta: ['scent'], lpm: 4.18, fear: 1, den: 3, dis: 3, wp: '', bd: 'beast', dx: 'feuerschnaubende Stiere aus der Schmiede des Gottes', rare: 1, rkind: 'ne', src: ['eAK', 'eOR'], ab: ['Neu im Heer', 'Tiere – sonst ziehen Dunkelelfen ohne Bestien'] }
-  },
-  /* später ergänzt (stehen in Listen hinter den Kombinationen) */
-  spaet: {
-    eMI: { r: 'ce', role: 'monster', fm: 'line', bild: 'b:bear|axe', tier: 1, n: 'Minotauren', fac: 'de', meta: ['morale'], hp: 54, atk: 7, arm: 1, ini: 4, val: 4, spd: 6, cls: 'beast', tr: 8, rk: 2, sym: 'u-bear', fear: 1, wp: 'axe', bd: 'giant', dx: 'stierköpfige Hünen mit Doppeläxten aus den Labyrinthen unter der Stadt', lpm: 6.75, den: 3, dis: 3 },
-    eSL: { role: 'speere', fm: 'line', bild: 'spear+moon', tier: 2, n: 'Schattenlanzen', fac: 'de', hp: 70, atk: 6, arm: 2, ini: 4, val: 6, spd: 4.3, cls: 'heavy', tr: 50, rk: 4, icon: 'spear', pike: 3, wp: 'sspear', dx: 'Schildspeere und Klingenschar in einer Reihe aus Schatten und Stahl', meta: ['drill', 'loot'], lpm: 1.4, par: ['eHO', 'eMY'], den: 5, dis: 9 }
   }
 });
 
@@ -13859,8 +13853,8 @@ regVolkTeil('de', {
   heldfarben: { sk: '#c8c4d8', hr: '#1c1824', mt: '#7c7a8c', cl: '#4a1a40', fur: '#2c2034', ac: '#a8243c', ey: '#ff2a3a' },
   /* Farben der Figuren auf dem Feld (48-gfx-figures.js) */
   figurfarben: { sk: '#cfc6dc', hr: '#ece8f2', mt: '#b8903f', fur: '#2c2034', wood: '#3a2c2a', horse: '#5a3424', crest: '#3a1840' },
-  /* Gestalt der Figuren auf dem Feld (48-gfx-folk.js) */
-  figurmass: { sc: 0.97, sw: 0.8, sd: 0.44 },
+  /* Gestalt der Figuren auf dem Feld (48-gfx-folk.js): Größe sc, Schulterbreite sw, Rumpftiefe sd */
+  figurmass: { sc: 0.97, sw: 0.74, sd: 0.44 },
   /* Bildstreifen unter den Reitern und Heerlager (42-tabscene-volk.js): Gestalt, Farben, Zeltform */
   bildstreifen: {
     fig: 'elf',
@@ -13924,7 +13918,8 @@ regEinheiten('zw', {
     zTK: { r: 'tt', role: 'schwer', fm: 'line', n: 'Steinkrieger', fac: 'zw', tier: 1, hp: 38, atk: 2, arm: 3, ini: 1, val: 3, spd: 3, cls: 'heavy', tr: 36, rk: 4, sym: 'ic-cgolem', meta: ['drill'], rhalf: 1, lpm: 1.06, dx: 'belebte Krieger aus gemeißeltem Stein, unermüdlich', den: 6, dis: 8, wp: 'spear', bd: 'hvy' },
     zGD: { r: 'es', role: 'schwer', fm: 'line', n: 'Bergkönigsgarde', fac: 'zw', tier: 1, hp: 40, atk: 6, arm: 3, ini: 3, val: 4, spd: 4, cls: 'heavy', tr: 11, rk: 3, sym: 'ic-PA', meta: ['camp'], shield: 1, lpm: 3.64, dx: 'Leibwache des Bergkönigs in Plattenpanzer', den: 5, dis: 7, wp: 'pike', bd: 'hvy' },
     zGB: { r: 'ak', role: 'magier', fm: 'line', waffe: 'staff', n: 'Geisterbeschwörer', fac: 'zw', tier: 1, hp: 18, atk: 2, arm: 0, ini: 3, val: 4, spd: 4, cls: 'foot', tr: 6, rk: 2, sym: 'u-hood', meta: ['weather'], rng: 3, stun: 1, vis: 3, lpm: 3, den: 2, dis: 5 },
-    zTI: { r: 'cl', role: 'monster', fm: 'line', n: 'Tigerbändiger', fac: 'zw', tier: 1, hp: 46, atk: 5, arm: 1, ini: 5, val: 4, spd: 7, cls: 'beast', tr: 11, rk: 3, sym: 'u-bear', meta: ['scent'], lpm: 4.18, fear: 1, den: 3, dis: 3, wp: '', bd: 'beast' }
+    zTI: { r: 'cl', role: 'monster', fm: 'line', n: 'Tigerbändiger', fac: 'zw', tier: 1, hp: 46, atk: 5, arm: 1, ini: 5, val: 4, spd: 7, cls: 'beast', tr: 11, rk: 3, sym: 'u-bear', meta: ['scent'], lpm: 4.18, fear: 1, den: 3, dis: 3, wp: '', bd: 'beast' },
+    zAW: { r: 'hl', role: 'plaenkler', fm: 'skirm', bild: 'axe+bolt', tier: 1, n: 'Axtwerfer', fac: 'zw', meta: ['hunt'], hp: 18, atk: 3, arm: 1, ini: 4, val: 2, spd: 4, cls: 'foot', tr: 40, rk: 3, sym: 'ic-BS', rng: 1.6, skir: 1, vis: 3, wp: 'jav', dx: 'Zwerge mit Gürteln voller Wurfbeile, plänkeln vor der Linie', lpm: 0.45, den: 1, dis: 7 }
   },
   /* Kombinationen · Stufe 2: par = Eltern */
   stufe2: {
@@ -13935,7 +13930,8 @@ regEinheiten('zw', {
     zTM: { role: 'linie', fm: 'line', waffe: 'staff', eigen: { br: 1 }, n: 'Hammermönche', fac: 'zw', tier: 2, par: ['zMO', 'zDA'], icon: 'fist', hp: 50, atk: 6, arm: 1, ini: 4, val: 5, meta: ['morale', 'drill'], heal: 3, spd: 4.3, cls: 'foot', tr: 32, rk: 4, lpm: 1.56, den: 2, dis: 7 },
     zES: { role: 'schwer', fm: 'tight', waffe: 'sspear', eigen: { ward: 1 }, n: 'Eisenschildwall', fac: 'zw', tier: 2, par: ['zTK', 'zHB'], icon: 'wall', hp: 64, atk: 5, arm: 3, ini: 3, val: 6, meta: ['drill', 'camp'], pike: 3, spd: 3.3, cls: 'heavy', tr: 36, rk: 4, lpm: 1.78, den: 6, dis: 9 },
     zER: { role: 'reiter', fm: 'wedge', eigen: { br: 1 }, n: 'Eisenreiter', fac: 'zw', tier: 2, par: ['zPR', 'zLR'], icon: 'lance', hp: 40, atk: 9, arm: 2, ini: 6, val: 6, meta: ['morale', 'recon'], vis: 4, spd: 8.6, cls: 'cav', tr: 20, rk: 2, lpm: 2, impact: 1, den: 5, dis: 8 },
-    zDG: { role: 'schwer', fm: 'tight', eigen: { aura: 1, ward: 1 }, n: 'Königliche Leibwache', fac: 'zw', tier: 2, par: ['zGD', 'zTK'], icon: 'laurel', hp: 55, atk: 7, arm: 3, ini: 3, val: 7, meta: ['camp', 'drill'], spd: 3.8, cls: 'heavy', tr: 22, rk: 4, lpm: 2.5, banner: 1, dx: 'Bergkönigsgarde und Steinkrieger vereint', den: 6, dis: 9 }
+    zDG: { role: 'schwer', fm: 'tight', eigen: { aura: 1, ward: 1 }, n: 'Königliche Leibwache', fac: 'zw', tier: 2, par: ['zGD', 'zTK'], icon: 'laurel', hp: 55, atk: 7, arm: 3, ini: 3, val: 7, meta: ['camp', 'drill'], spd: 3.8, cls: 'heavy', tr: 22, rk: 4, lpm: 2.5, banner: 1, dx: 'Bergkönigsgarde und Steinkrieger vereint', den: 6, dis: 9 },
+    zSW: { role: 'speere', fm: 'line', bild: 'pole+mountain', tier: 2, n: 'Stollenwache', fac: 'zw', hp: 75, atk: 6, arm: 3, ini: 3, val: 6, spd: 3.4, cls: 'heavy', tr: 42, rk: 5, icon: 'spear', pike: 3, wp: 'pike', dx: 'Hellebardiere und Bergkönigsgarde bewachen die Stollen', meta: ['camp'], lpm: 1.79, par: ['zHB', 'zGD'], den: 6, dis: 8 }
   },
   /* Kombinationen · Stufe 3 */
   stufe3: {
@@ -13953,11 +13949,6 @@ regEinheiten('zw', {
     zAG: { role: 'schwer', fm: 'line', gabe: { base: 'zGD', xs: ['a'] }, bild: 'x:pole+crown', beiname: 'der Ahnen', n: 'Ahnenschwertgarde', fac: 'zw', tier: 1, hp: 40, atk: 6, arm: 3, ini: 3, val: 5, spd: 4, cls: 'heavy', tr: 11, rk: 3, sym: 'ic-PA', meta: ['camp'], shield: 1, lpm: 3.64, dx: 'Garde des Bergkönigs mit den Schwertern der Ahnen', den: 5, dis: 7, rare: 1, rkind: 'sl', src: ['zGD', 'zMO', 'zGB'], ab: ['Ahnenschwert', 'trägt zusätzlich ein ✦ Artefakt'], wp: 'pike', bd: 'hvy', xs: ['a'] },
     zKC: { role: 'flieger', fm: 'line', abstand: [3.6, 3.6], gabe: { base: 'ePG' }, bild: 'm:pegasus|spear', beiname: 'auf Greifen', n: 'Greifenreiter', fac: 'zw', tier: 1, icon: 'griffin', hp: 33, atk: 3, arm: 0, ini: 6, val: 7, meta: ['recon', 'camp'], vis: 4, rng: 3, fly: 1, spd: 8.6, cls: 'fly', tr: 17, rk: 2, lpm: 1.94, snipe: 1, den: 2, dis: 8, wp: 'jav', bd: 'fly', dx: 'Reiter auf Greifen aus den Wolkenbergen', rare: 1, rkind: 'ne', src: ['zLR', 'zPR', 'zTI'], ab: ['Neu im Heer', 'Flieger – sonst hat kein Zwergenheer welche'] },
     zBK: { role: 'artillerie', fm: 'line', gabe: { base: 'eSP' }, bild: 'ballista+star', beiname: 'mit Bolzenkarren', n: 'Bolzenkarren', fac: 'zw', tier: 1, hp: 18, atk: 2, arm: 0, ini: 1, val: 4, spd: 2.5, cls: 'siege', tr: 4, rk: 1, sym: 'u-crossbow', meta: ['siege'], line: 4, thru: 1, lpm: 4.5, den: 1, dis: 4, dx: 'Karren mit einer Riesenarmbrust, die zehn Bolzen zugleich wirft', rare: 1, rkind: 'ne', src: ['zKA', 'zRA', 'zRW'], ab: ['Neu im Heer', 'Speerschleuder – sonst schießen Zwerge mit Pulver'], wp: '', bd: 'balli', vis: 4 }
-  },
-  /* später ergänzt (stehen in Listen hinter den Kombinationen) */
-  spaet: {
-    zAW: { r: 'hl', role: 'plaenkler', fm: 'skirm', bild: 'axe+bolt', tier: 1, n: 'Axtwerfer', fac: 'zw', meta: ['hunt'], hp: 18, atk: 3, arm: 1, ini: 4, val: 2, spd: 4, cls: 'foot', tr: 40, rk: 3, sym: 'ic-BS', rng: 1.6, skir: 1, vis: 3, wp: 'jav', dx: 'Zwerge mit Gürteln voller Wurfbeile, plänkeln vor der Linie', lpm: 0.45, den: 1, dis: 7 },
-    zSW: { role: 'speere', fm: 'line', bild: 'pole+mountain', tier: 2, n: 'Stollenwache', fac: 'zw', hp: 75, atk: 6, arm: 3, ini: 3, val: 6, spd: 3.4, cls: 'heavy', tr: 42, rk: 5, icon: 'spear', pike: 3, wp: 'pike', dx: 'Hellebardiere und Bergkönigsgarde bewachen die Stollen', meta: ['camp'], lpm: 1.79, par: ['zHB', 'zGD'], den: 6, dis: 8 }
   }
 });
 
@@ -14068,8 +14059,8 @@ regVolkTeil('zw', {
   heldfarben: { sk: '#e6b48c', hr: '#8e4420', mt: '#a4abb2', cl: '#3c5a8a', fur: '#8a6a3a', ac: '#d9b04a', ey: '#2a3a5a' },
   /* Farben der Figuren auf dem Feld (48-gfx-figures.js) */
   figurfarben: { sk: '#d6a272', hr: '#7a4a24', beard: '#b8642a', mt: '#9aa1a8', fur: '#8a6a3a', wood: '#8a5a2a', horse: '#b08a52', hat: '#cfae62' },
-  /* Gestalt der Figuren auf dem Feld (48-gfx-folk.js) */
-  figurmass: { sc: 0.86, sw: 1.04, sd: 0.6 },
+  /* Gestalt der Figuren auf dem Feld (48-gfx-folk.js): Größe sc, Schulterbreite sw, Rumpftiefe sd */
+  figurmass: { sc: 0.82, sw: 1.1, sd: 0.6 },
   /* Bildstreifen unter den Reitern und Heerlager (42-tabscene-volk.js): Gestalt, Farben, Zeltform */
   bildstreifen: {
     fig: 'dwarf',
@@ -14140,7 +14131,8 @@ regEinheiten('or', {
     oKP: { r: 'su', role: 'magier', fm: 'line', n: 'Feldkaplan', fac: 'or', tier: 1, hp: 18, atk: 1, arm: 1, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 18, rk: 3, sym: 'u-mitre', meta: ['morale'], heal: 4, lpm: 1, dx: 'Kriegspriester, segnet Wunden', den: 2, dis: 4, wp: 'staff', bd: 'inf' },
     oGE: { r: 'cu', role: 'linie', fm: 'line', waffe: 'hammer', n: 'Geißler', fac: 'or', tier: 1, hp: 32, atk: 5, arm: 1, ini: 5, val: 3, spd: 5, cls: 'foot', tr: 27, rk: 3, sym: 'u-fist', meta: ['scent'], lpm: 1.19, berserk: 1, dx: 'Fanatiker mit Geißeln, kennen keinen Schmerz', den: 2, dis: 4 },
     oTB: { r: 'ak', role: 'magier', fm: 'line', waffe: 'staff', n: 'Totenbeschwörer', fac: 'or', tier: 1, hp: 22, atk: 2, arm: 0, ini: 3, val: 4, spd: 4, cls: 'foot', tr: 6, rk: 2, sym: 'u-hood', meta: ['weather'], rng: 3, stun: 1, vis: 3, lpm: 3.67, dx: 'ruft die Geister gefallener Ritter', den: 2, dis: 4 },
-    oBH: { r: 'cl', role: 'leicht', fm: 'line', n: 'Bluthunde', fac: 'or', tier: 1, hp: 36, atk: 6, arm: 0, ini: 7, val: 3, spd: 9, cls: 'beast', tr: 27, rk: 3, sym: 'ic-HU', meta: ['scent'], hunt: 2, vis: 3, lpm: 1.33, dx: 'Jagdmeute der Burg', den: 3, dis: 2 }
+    oBH: { r: 'cl', role: 'leicht', fm: 'line', n: 'Bluthunde', fac: 'or', tier: 1, hp: 36, atk: 6, arm: 0, ini: 7, val: 3, spd: 9, cls: 'beast', tr: 27, rk: 3, sym: 'ic-HU', meta: ['scent'], hunt: 2, vis: 3, lpm: 1.33, dx: 'Jagdmeute der Burg', den: 3, dis: 2 },
+    oKK: { r: 'oo', role: 'monster', fm: 'line', bild: 'boar+horn', tier: 1, n: 'Kriegskeiler', fac: 'or', meta: ['scent'], hp: 52, atk: 6, arm: 1, ini: 5, val: 4, spd: 7.5, cls: 'beast', tr: 10, rk: 3, sym: 'ic-HU', fear: 1, wp: '', bk: 'boar', dx: 'gepanzerte Keiler ohne Reiter, von Treibern in den Feind gehetzt', lpm: 5.2, den: 3, dis: 2 }
   },
   /* Kombinationen · Stufe 2: par = Eltern */
   stufe2: {
@@ -14151,7 +14143,8 @@ regEinheiten('or', {
     oPZ: { role: 'horde', fm: 'line', waffe: 'hammer', eigen: { ls: 1 }, n: 'Pilgerzug', fac: 'or', tier: 2, par: ['oKP', 'oGE'], icon: 'fist', hp: 41, atk: 5, arm: 1, ini: 5, val: 6, meta: ['morale', 'scent'], heal: 4, spd: 4.8, cls: 'foot', tr: 20, rk: 4, lpm: 2.05, dx: 'Geißler mit ihrem Priester', den: 2, dis: 5 },
     oBP: { role: 'artillerie', fm: 'line', eigen: { splash: 1 }, n: 'Belagerungspark', fac: 'or', tier: 2, par: ['oWB', 'oDB'], icon: 'cannon', hp: 20, atk: 4, arm: 0, ini: 1, val: 7, meta: ['fort1', 'siege'], rng: 5, line: 5, thru: 1, spd: 2.4, cls: 'siege', tr: 4, rk: 1, lpm: 5, dx: 'Wurfbock und Büchse gemeinsam', den: 1, dis: 4, vis: 5 },
     oEW: { role: 'schwer', fm: 'tight', waffe: 'shield', eigen: { ward: 1 }, n: 'Eisenwall', fac: 'or', tier: 2, par: ['oBG', 'oPK'], icon: 'wall', hp: 75, atk: 7, arm: 3, ini: 3, val: 7, meta: ['camp'], ward: 1, spd: 3.8, cls: 'heavy', tr: 29, rk: 4, lpm: 2.58, dx: 'eine Wand aus Platte und Schild', den: 6, dis: 7 },
-    oHJ: { role: 'leicht', fm: 'line', eigen: { br: 1, hunt: 2 }, n: 'Hetzjagd', fac: 'or', tier: 2, par: ['oBH', 'oKR'], icon: 'wolf', hp: 47, atk: 7, arm: 0, ini: 7, val: 5, meta: ['scent', 'recon'], vis: 4, br: 1, spd: 8.6, cls: 'cav', tr: 26, rk: 2, lpm: 1.81, dx: 'Reiter mit Hundemeute', den: 3, dis: 6 }
+    oHJ: { role: 'leicht', fm: 'line', eigen: { br: 1, hunt: 2 }, n: 'Hetzjagd', fac: 'or', tier: 2, par: ['oBH', 'oKR'], icon: 'wolf', hp: 47, atk: 7, arm: 0, ini: 7, val: 5, meta: ['scent', 'recon'], vis: 4, br: 1, spd: 8.6, cls: 'cav', tr: 26, rk: 2, lpm: 1.81, dx: 'Reiter mit Hundemeute', den: 3, dis: 6 },
+    oBU: { role: 'speere', fm: 'line', bild: 'pole+tower', tier: 2, n: 'Burgwache', fac: 'or', hp: 70, atk: 6, arm: 3, ini: 3, val: 7, spd: 3.8, cls: 'heavy', tr: 40, rk: 4, icon: 'spear', pike: 3, wp: 'pike', dx: 'Burggarde und Spießbauern auf den Wehrgängen', meta: ['camp', 'drill'], lpm: 1.75, par: ['oBG', 'oSB'], den: 6, dis: 8 }
   },
   /* Kombinationen · Stufe 3 */
   stufe3: {
@@ -14169,11 +14162,6 @@ regEinheiten('or', {
     oRT: { role: 'magier', fm: 'line', gabe: { base: 'oKP', xs: ['a'] }, bild: 'k:vial', beiname: 'mit Reliquie', n: 'Reliquienträger', fac: 'or', tier: 1, hp: 18, atk: 1, arm: 1, ini: 3, val: 4, spd: 4, cls: 'foot', tr: 18, rk: 3, sym: 'u-mitre', meta: ['morale'], heal: 4, lpm: 1, dx: 'Kapläne, die eine heilige Reliquie des Ordens hüten', den: 2, dis: 4, rare: 1, rkind: 'sl', src: ['oKP', 'oTB', 'oSB'], ab: ['Reliquie', 'trägt zusätzlich ein ✦ Artefakt'], wp: 'staff', bd: 'inf', xs: ['a'] },
     oWR: { role: 'flieger', fm: 'line', gabe: { base: 'ePG' }, bild: 'm:dragon|spear', beiname: 'auf Wyvern', n: 'Wyvernritter', fac: 'or', tier: 1, icon: 'griffin', hp: 33, atk: 3, arm: 0, ini: 6, val: 7, meta: ['recon', 'camp'], vis: 4, rng: 3, fly: 1, spd: 8.6, cls: 'fly', tr: 17, rk: 2, lpm: 1.94, snipe: 1, den: 2, dis: 8, wp: 'jav', bd: 'fly', dx: 'Ordensritter, die Wyvern statt Keiler reiten', rare: 1, rkind: 'ne', src: ['oHR', 'oOR', 'oKN'], ab: ['Neu im Heer', 'Flieger – sonst hat kein Orkheer welche'] },
     oSS: { role: 'artillerie', fm: 'line', gabe: { base: 'eSP' }, bild: 'ballista+crown', beiname: 'mit Speerschleuder', n: 'Speerschleuder', fac: 'or', tier: 1, hp: 18, atk: 2, arm: 0, ini: 1, val: 4, spd: 2.5, cls: 'siege', tr: 4, rk: 1, sym: 'u-crossbow', meta: ['siege'], line: 4, thru: 1, lpm: 4.5, den: 1, dis: 4, wp: '', bd: 'balli', dx: 'Belagerungsarmbrust der Burgherren', rare: 1, rkind: 'ne', src: ['oWB', 'oDB', 'oBW'], ab: ['Neu im Heer', 'Speerschleuder – sonst haben Orks keine'], vis: 4 }
-  },
-  /* später ergänzt (stehen in Listen hinter den Kombinationen) */
-  spaet: {
-    oKK: { r: 'oo', role: 'monster', fm: 'line', bild: 'boar+horn', tier: 1, n: 'Kriegskeiler', fac: 'or', meta: ['scent'], hp: 52, atk: 6, arm: 1, ini: 5, val: 4, spd: 7.5, cls: 'beast', tr: 10, rk: 3, sym: 'ic-HU', fear: 1, wp: '', bk: 'boar', dx: 'gepanzerte Keiler ohne Reiter, von Treibern in den Feind gehetzt', lpm: 5.2, den: 3, dis: 2 },
-    oBU: { role: 'speere', fm: 'line', bild: 'pole+tower', tier: 2, n: 'Burgwache', fac: 'or', hp: 70, atk: 6, arm: 3, ini: 3, val: 7, spd: 3.8, cls: 'heavy', tr: 40, rk: 4, icon: 'spear', pike: 3, wp: 'pike', dx: 'Burggarde und Spießbauern auf den Wehrgängen', meta: ['camp', 'drill'], lpm: 1.75, par: ['oBG', 'oSB'], den: 6, dis: 8 }
   }
 });
 
@@ -14284,8 +14272,8 @@ regVolkTeil('or', {
   heldfarben: { sk: '#7a9a44', hr: '#2e2a22', mt: '#8a9098', cl: '#6c2230', fur: '#4e3e2a', ac: '#f0e8d0', ey: '#d0a020' },
   /* Farben der Figuren auf dem Feld (48-gfx-figures.js) */
   figurfarben: { sk: '#6f8f3c', hr: '#2e2a22', mt: '#7f868e', fur: '#4e3e2a', wood: '#5a4028', horse: '#4a3a2e' },
-  /* Gestalt der Figuren auf dem Feld (48-gfx-folk.js) */
-  figurmass: { sc: 1.1, sw: 1.06, sd: 0.56 },
+  /* Gestalt der Figuren auf dem Feld (48-gfx-folk.js): Größe sc, Schulterbreite sw, Rumpftiefe sd */
+  figurmass: { sc: 1.16, sw: 1.12, sd: 0.56 },
   /* Bildstreifen unter den Reitern und Heerlager (42-tabscene-volk.js): Gestalt, Farben, Zeltform */
   bildstreifen: {
     fig: 'orc',
@@ -14352,7 +14340,9 @@ regEinheiten('he', {
     hPL: { r: 'hl', role: 'plaenkler', fm: 'skirm', waffe: 'bow', n: 'Elfenplänkler', fac: 'he', tier: 1, hp: 13, atk: 2, arm: 0, ini: 6, val: 2, spd: 5.5, cls: 'foot', tr: 36, rk: 3, sym: 'ic-BS', meta: ['hunt'], rng: 2, hunt: 1, vis: 3, lpm: 0.36, skir: 1, dx: 'Schützen in loser Ordnung', den: 1, dis: 7 },
     hJA: { r: 'cl', role: 'leicht', fm: 'line', n: 'Falkner', fac: 'he', tier: 1, hp: 28, atk: 5, arm: 0, ini: 8, val: 3, spd: 10, cls: 'beast', tr: 18, rk: 3, sym: 'ic-HU', meta: ['scent'], hunt: 2, vis: 3, lpm: 1.56, dx: 'lassen Jagdfalken steigen', den: 3, dis: 3 },
     hSI: { r: 'ks', role: 'linie', fm: 'line', krit: { crit: 0.2, drop: 'hunt' }, n: 'Silberklingen', fac: 'he', tier: 1, hp: 33, atk: 6, arm: 1, ini: 8, val: 4, spd: 5.5, cls: 'foot', tr: 15, rk: 3, sym: 'u-hood', meta: ['scent'], lpm: 2.17, dx: 'Meisterfechter mit Silberdegen', den: 2, dis: 5, crit: 0.2, wp: 'sword', bd: 'inf' },
-    hFK: { r: 'ns', role: 'magier', fm: 'line', n: 'Fahnenkompanie', fac: 'he', tier: 1, hp: 22, atk: 2, arm: 1, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 18, rk: 3, sym: 'u-banner2', meta: ['morale'], lpm: 1.22, banner: 1, dx: 'Fähnrich und Trommler, halten die Reihen', den: 2, dis: 5, wp: 'banner', bd: 'inf' }
+    hFK: { r: 'ns', role: 'magier', fm: 'line', n: 'Fahnenkompanie', fac: 'he', tier: 1, hp: 22, atk: 2, arm: 1, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 18, rk: 3, sym: 'u-banner2', meta: ['morale'], lpm: 1.22, banner: 1, dx: 'Fähnrich und Trommler, halten die Reihen', den: 2, dis: 5, wp: 'banner', bd: 'inf' },
+    hLW: { r: 'co', role: 'monster', fm: 'line', bild: 'tiger+sun', tier: 1, n: 'Kriegslöwen', fac: 'he', meta: ['morale'], hp: 40, atk: 6, arm: 1, ini: 6, val: 4, spd: 7, cls: 'beast', tr: 8, rk: 3, sym: 'u-bear', fear: 1, wp: '', bk: 'tiger', dx: 'weiße Löwen aus den Gärten der Königin', lpm: 5, den: 3, dis: 3 },
+    hHW: { r: 'ht', role: 'speere', fm: 'line', bild: 'pole+shield', tier: 1, n: 'Hellebardenwache', fac: 'he', meta: ['camp'], hp: 42, atk: 4, arm: 2, ini: 4, val: 3, spd: 4, cls: 'heavy', tr: 40, rk: 4, sym: 'u-lance', pike: 3, wp: 'pike', dx: 'Hellebardiere der Stadtwache in Halbharnisch', lpm: 1.05, den: 5, dis: 7 }
   },
   /* Kombinationen · Stufe 2: par = Eltern */
   stufe2: {
@@ -14363,7 +14353,8 @@ regEinheiten('he', {
     hSF: { role: 'leicht', fm: 'skirm', n: 'Streifschar', fac: 'he', tier: 2, par: ['hJI', 'hPL'], icon: 'shoe', hp: 29, atk: 5, arm: 0, ini: 7, val: 4, meta: ['recon', 'hunt'], vis: 4, rng: 2, spd: 9, cls: 'cav', tr: 30, rk: 2, lpm: 0.97, skir: 1, dx: 'leichte Reiter und Plänkler', den: 2, dis: 9 },
     hFB: { role: 'schuetzen', fm: 'line', eigen: { splash: 1 }, n: 'Arkebusiere', fac: 'he', tier: 2, par: ['hFA', 'hGR'], icon: 'cannon', hp: 25, atk: 5, arm: 0, ini: 3, val: 7, meta: ['siege', 'burn'], rng: 1.8, line: 5, thru: 1, spd: 3.8, cls: 'foot', tr: 10, rk: 3, lpm: 2.5, dx: 'Arkebusenschützen in dichten Reihen', den: 2, dis: 6 },
     hHM: { role: 'magier', fm: 'line', eigen: { rg: 2 }, n: 'Hochmagier', fac: 'he', tier: 2, par: ['hIN', 'hMA'], icon: 'star', hp: 53, atk: 2, arm: 0, ini: 3, val: 7, meta: ['morale', 'weather'], rng: 3, heal: 4, spd: 3.8, cls: 'foot', tr: 11, rk: 3, lpm: 4.82, dx: 'Meister des Lichtordens', den: 2, dis: 6 },
-    hLF: { role: 'schwer', fm: 'tight', eigen: { aura: 1, ward: 1 }, n: 'Leibfechter', fac: 'he', tier: 2, par: ['hKG', 'hSI'], icon: 'laurel', hp: 52, atk: 7, arm: 3, ini: 8, val: 8, meta: ['camp', 'scent'], spd: 5.2, cls: 'heavy', tr: 11, rk: 3, lpm: 4.73, banner: 1, dx: 'Garde der Meisterklingen', den: 6, dis: 8 }
+    hLF: { role: 'schwer', fm: 'tight', eigen: { aura: 1, ward: 1 }, n: 'Leibfechter', fac: 'he', tier: 2, par: ['hKG', 'hSI'], icon: 'laurel', hp: 52, atk: 7, arm: 3, ini: 8, val: 8, meta: ['camp', 'scent'], spd: 5.2, cls: 'heavy', tr: 11, rk: 3, lpm: 4.73, banner: 1, dx: 'Garde der Meisterklingen', den: 6, dis: 8 },
+    hHG: { role: 'speere', fm: 'line', bild: 'pole+crown', tier: 2, n: 'Hellebardengarde', fac: 'he', hp: 72, atk: 7, arm: 3, ini: 4, val: 6, spd: 3.8, cls: 'heavy', tr: 40, rk: 4, icon: 'spear', pike: 3, wp: 'pike', dx: 'Hellebardenwache und Königsgarde, die Leibwache der Tore', meta: ['camp'], lpm: 1.8, par: ['hHW', 'hKG'], den: 6, dis: 8 }
   },
   /* Kombinationen · Stufe 3 */
   stufe3: {
@@ -14381,12 +14372,6 @@ regEinheiten('he', {
     hKO: { role: 'magier', fm: 'line', gabe: { base: 'hFK', xs: ['a'] }, bild: 't:banner', beiname: 'mit Kronschatz', n: 'Kronstandarte', fac: 'he', tier: 1, hp: 22, atk: 2, arm: 1, ini: 3, val: 4, spd: 4, cls: 'foot', tr: 18, rk: 3, sym: 'u-banner2', meta: ['morale'], lpm: 1.22, banner: 1, dx: 'Fahnenkompanie mit einem Kleinod aus dem Kronschatz', den: 2, dis: 5, rare: 1, rkind: 'sl', src: ['hFK', 'hIN', 'hMA'], ab: ['Kronschatz', 'trägt zusätzlich ein ✦ Artefakt'], wp: 'banner', bd: 'inf', xs: ['a'] },
     hPX: { role: 'flieger', fm: 'line', gabe: { base: 'ePG' }, bild: 'm:phoenix|spear', beiname: 'auf Phönixen', n: 'Phönixreiter', fac: 'he', tier: 1, icon: 'griffin', hp: 33, atk: 3, arm: 0, ini: 6, val: 7, meta: ['recon', 'camp'], vis: 4, rng: 3, fly: 1, spd: 8.6, cls: 'fly', tr: 17, rk: 2, lpm: 1.94, snipe: 1, den: 2, dis: 8, wp: 'jav', bd: 'fly', dx: 'Ritter auf Phönixen aus dem Tempel des Lichts', rare: 1, rkind: 'ne', src: ['hLA', 'hJI', 'hPR'], ab: ['Neu im Heer', 'Flieger – sonst hat kein Hochelfenheer welche'] },
     hBO: { role: 'artillerie', fm: 'line', gabe: { base: 'eSP' }, bild: 'ballista+gear', beiname: 'mit Bolzenorgel', n: 'Bolzenorgel', fac: 'he', tier: 1, hp: 18, atk: 2, arm: 0, ini: 1, val: 4, spd: 2.5, cls: 'siege', tr: 4, rk: 1, sym: 'u-crossbow', meta: ['siege'], line: 4, thru: 1, lpm: 4.5, den: 1, dis: 4, wp: '', bd: 'balli', dx: 'Ingenieursgeschütz mit einer Reihe gespannter Bögen', rare: 1, rkind: 'ne', src: ['hFA', 'hGR', 'hBG'], ab: ['Neu im Heer', 'Speerschleuder – sonst haben Hochelfen keine'], vis: 4 }
-  },
-  /* später ergänzt (stehen in Listen hinter den Kombinationen) */
-  spaet: {
-    hLW: { r: 'co', role: 'monster', fm: 'line', bild: 'tiger+sun', tier: 1, n: 'Kriegslöwen', fac: 'he', meta: ['morale'], hp: 40, atk: 6, arm: 1, ini: 6, val: 4, spd: 7, cls: 'beast', tr: 8, rk: 3, sym: 'u-bear', fear: 1, wp: '', bk: 'tiger', dx: 'weiße Löwen aus den Gärten der Königin', lpm: 5, den: 3, dis: 3 },
-    hHW: { r: 'ht', role: 'speere', fm: 'line', bild: 'pole+shield', tier: 1, n: 'Hellebardenwache', fac: 'he', meta: ['camp'], hp: 42, atk: 4, arm: 2, ini: 4, val: 3, spd: 4, cls: 'heavy', tr: 40, rk: 4, sym: 'u-lance', pike: 3, wp: 'pike', dx: 'Hellebardiere der Stadtwache in Halbharnisch', lpm: 1.05, den: 5, dis: 7 },
-    hHG: { role: 'speere', fm: 'line', bild: 'pole+crown', tier: 2, n: 'Hellebardengarde', fac: 'he', hp: 72, atk: 7, arm: 3, ini: 4, val: 6, spd: 3.8, cls: 'heavy', tr: 40, rk: 4, icon: 'spear', pike: 3, wp: 'pike', dx: 'Hellebardenwache und Königsgarde, die Leibwache der Tore', meta: ['camp'], lpm: 1.8, par: ['hHW', 'hKG'], den: 6, dis: 8 }
   }
 });
 
@@ -14490,8 +14475,8 @@ regVolkTeil('he', {
   heldfarben: { sk: '#ecd2b4', hr: '#f4e2a0', mt: '#e4e8ee', cl: '#2c5aa8', fur: '#efe6d2', ac: '#f2c64c', ey: '#3a9ad8' },
   /* Farben der Figuren auf dem Feld (48-gfx-figures.js) */
   figurfarben: { sk: '#f0d4b4', hr: '#e6cc84', mt: '#c9ced6', fur: '#efe6d2', wood: '#6a4a2c', horse: '#e4e0d8', plume: '#f2c64c' },
-  /* Gestalt der Figuren auf dem Feld (48-gfx-folk.js) */
-  figurmass: { sc: 0.98, sw: 0.84, sd: 0.46 },
+  /* Gestalt der Figuren auf dem Feld (48-gfx-folk.js): Größe sc, Schulterbreite sw, Rumpftiefe sd */
+  figurmass: { sc: 0.98, sw: 0.78, sd: 0.46 },
   /* Bildstreifen unter den Reitern und Heerlager (42-tabscene-volk.js): Gestalt, Farben, Zeltform */
   bildstreifen: {
     fig: 'elf',
@@ -14935,7 +14920,7 @@ regEinheiten('lager', {
    voelker/lager/): eine Zeile je Einheit mit Werten und Aufbau, angemeldet mit regEinheiten (11-einheiten-register.js).
    Hier werden sie angelegt – in fester Folge der Abschnitte, darin in der Folge der Anmeldung –, und aus ihrem Aufbau
    entstehen die Tabellen, aus denen das Spiel liest: Rezepte (RECF), Kombinationen (COMBO, HYB, HYB3), Rollen (ROLE),
-   Formationen (FMX), Horden, Krit, seltene Einheiten (RARE, RSRC, RCN), Waffen der Figuren (WPN).
+   Formationen (FMX), Horden, Krit, seltene Einheiten (RARE, RSRC, RCN), Waffen der Figuren (WPN), Wappenbilder (UBILD).
    Völker mit eigener Volksregel (Hain, Moorbrut, neutrale Heere) melden sich später über regVolk an (19-volk.js). */
 const FAC = {},
   FK = [],
@@ -14976,10 +14961,8 @@ const RECF = {},
   RARE = {},
   RSRC = {},
   RCN = {},
-  /* später ergänzte Einheiten (Rollen, 30.11.): Kürzel → Wappenbild */
-  NEWU = {};
-/* Gestrichene Kürzel: Diese Einheiten gibt es nicht mehr. Die Kürzel bleiben frei, weil alte Spielstände sie nennen. */
-const UCUT = ["bHR", "bMW", "bFW", "bST", "bKX", "bAP", "eFS", "eON", "eTW", "eKN", "eSN", "eGM", "zTB", "zGM", "zJS", "zKB", "zAL", "zSN", "zKR", "oLB", "oFT", "oHX", "oGA", "oTK", "hKS", "hMB", "hSG", "eSI"];
+  /* Wappenbild je Einheit, wo es im Paket steht (bild; 40-icons.js trägt es in UICO ein) */
+  UBILD = {};
 /* legt eine Einheit aus ihrer Paketzeile an: Aufbau abnehmen und in die Tabellen eintragen, der Rest ist ihr Wertesatz */
 function uAnlegen(c, Z, ph) {
   const { r, role, fm, horde, krit, waffe, eigen, bild, gabe, beiname, abstand, wagen, ...u } = Z;
@@ -14998,7 +14981,7 @@ function uAnlegen(c, Z, ph) {
   if (waffe !== undefined) WPN[c] = waffe;
   if (abstand) SPU[c] = abstand;
   if (wagen) WAGON.push(c);
-  if (ph === 'spaet') NEWU[c] = { ic: bild };
+  if (bild && !gabe) UBILD[c] = bild;
   if (gabe) {
     const { base, src, ...x } = gabe;
     RARE[c] = { k: u.rkind, n: u.n, base, src: src || u.src, ...x, ab: u.ab, ic: bild, dx: u.dx };
@@ -17524,7 +17507,7 @@ regAct({ alcRefine });
    Die übrigen Module holen sich, was sie brauchen, aus VOLK (je eine Zeile: 33-heroes, 33-glory, 32-ai, 40-icons,
    40-chrpix, 41-board, 48-gfx-*). Die alten fünf Völker bleiben, wo sie sind.
 
-   Einheiten werden wie die neuen Einheiten aus den Rollen (NEWU, 18-roles.js) angelegt: Werte sind fertige Werte
+   Einheiten: Werte sind fertige Werte
    (LP nach Mannstärke), LP je Mann folgt aus hp/tr. Bei Kombinationen ohne eigene Werte rechnet volkDerive wie
    derive() in 11-units.js (LP ×0,9 der Summe, Angriff +1, Mann im Mittel ×0,9). */
 const VOLK = {};
@@ -19530,21 +19513,20 @@ const mir = (...a) => a.flatMap(v => [v, [80 - v[0], 100 - v[1], ...v.slice(2)]]
       return [cx + Math.cos(a) * r, cy + Math.sin(a) * r * 1.15, k % 4 === 0 ? 0.3 : 1.6];
     })
   });
-/* Karten-Register (Umbau Stufe 5): Jede Karte meldet sich mit ihrer festen Nummer an – das ist ihr Platz in MAPS. Die Nummer
-   steht in Spielständen und im Zufall und ändert sich nie. Die Karten stehen bei ihrer Landschaft
-   (src/inhalt/biome/karten-<landschaft>.js), die Karten der besonderen Orte in ihrem Paket (src/inhalt/orte/). */
-const KARTEN = {};
-function regKarte(nr, M) {
-  if (KARTEN[nr]) throw new Error('Kartennummer doppelt: ' + nr + ' (' + KARTEN[nr].n + ', ' + M.n + ')');
-  KARTEN[nr] = M;
+/* Karten-Register (Umbau Stufe 5): Jede Karte meldet sich mit regKarte an. Die Karten stehen bei ihrer Landschaft
+   (src/inhalt/biome/karten-<landschaft>.js), die Karten der besonderen Orte in ihrem Paket (src/inhalt/orte/).
+   Der Platz in MAPS folgt der Anmeldung; Spielstände nennen Karten nach diesem Platz – neue Karten deshalb am Ende ihrer
+   Datei anhängen, wenn laufende Feldzüge heil bleiben sollen (Florens, 5.12.: Spielstände müssen nicht halten). */
+const KARTEN = [];
+function regKarte(M) {
+  KARTEN.push(M);
 }
 
 /* Autobattler · Karten der Landschaft Grasland (Umbau Stufe 5, claude/umbau-stufe-5d.md).
-   Jede Karte meldet sich mit regKarte(Nummer, { … }) an (20-world.js). Die Nummer ist ihr fester Platz in MAPS – sie steht
-   in Spielständen und darf sich nie ändern. Neue Karte: nächste freie Nummer (tests/t_karten_paket.js nennt sie).
+   Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Neue Karte: Block anhängen.
    Raster 80 × 100, Spieler unten; mir/mirM spiegeln punktsymmetrisch (fair). Felder: n Name, d Kurzbeschreibung,
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
-regKarte(0, {
+regKarte({
   n: 'Furt am Weißen Fluss',
   d: 'Ein breiter Fluss teilt das Feld, nur zwei Furten führen hinüber. Wer sie zuerst besetzt, bestimmt, wo gekämpft wird.',
   hills: [
@@ -19585,7 +19567,7 @@ regKarte(0, {
     }
   ]
 });
-regKarte(1, {
+regKarte({
   n: 'Waldpass',
   d: 'Dichte Wälder an beiden Flanken lassen nur einen offenen Pass in der Mitte – ein Bach schlängelt sich hindurch.',
   hills: [
@@ -19613,7 +19595,7 @@ regKarte(1, {
     }
   ]
 });
-regKarte(2, {
+regKarte({
   n: 'Hochland',
   d: 'Ein Gewirr aus Kuppen rund um einen Bergsee. Wer die Höhen hält, schießt weiter und schlägt härter.',
   hills: [
@@ -19632,7 +19614,7 @@ regKarte(2, {
   ],
   lakes: [[40, 50, 8, 5, 2]]
 });
-regKarte(3, {
+regKarte({
   n: 'Sumpfebene',
   d: 'Morast in der Mitte bremst jeden Vorstoß; feste Wege führen nur über die Ränder und zwei kleine Weiher.',
   hills: [
@@ -19655,7 +19637,7 @@ regKarte(3, {
     [56, 50, 4, 3, 1.6]
   ]
 });
-regKarte(4, {
+regKarte({
   n: 'Steppe',
   d: 'Weites, offenes Grasland mit einem flachen Fluss – Reiterland. Kaum Deckung, nur ein paar Hügel.',
   hills: [
@@ -19682,7 +19664,7 @@ regKarte(4, {
     }
   ]
 });
-regKarte(5, {
+regKarte({
   n: 'Bergfeste',
   d: 'Hohe Kuppen in den Ecken und ein Gebirgsbach mit einer einzigen Furt in der Mitte.',
   hills: [
@@ -19712,7 +19694,7 @@ regKarte(5, {
   ]
 });
 /* Paket 3: neue Karten mit Dorf, Feldern, Hecken, Ruinen und Geröll (punktsymmetrisch, damit fair) */
-regKarte(6, {
+regKarte({
   n: 'Dorf am Kreuzweg',
   d: 'Ein Dorf zwischen Feldern und Hecken. Die Häuser bieten Deckung, das Korn verbirgt anrückende Truppen.',
   hills: [
@@ -19739,7 +19721,7 @@ regKarte(6, {
     [10, 78, 6]
   ]
 });
-regKarte(7, {
+regKarte({
   n: 'Alte Ruinen',
   d: 'Die Reste einer Festung auf einem Hügel, umgeben von Geröll. Deckung gibt es reichlich, Platz für Reiterei kaum.',
   hills: [[40, 50, 11, 1.1]],
@@ -19763,7 +19745,7 @@ regKarte(7, {
     [14, 60, 5]
   ]
 });
-regKarte(8, {
+regKarte({
   n: 'Heckenland',
   d: 'Felder, durchzogen von dichten Hecken – jeder Sturmangriff bleibt hier hängen.',
   fields: [
@@ -19788,7 +19770,7 @@ regKarte(8, {
   ],
   forest: [[40, 50, 4]]
 });
-regKarte(9, {
+regKarte({
   n: 'Geröllhang',
   d: 'Zwei breite Geröllhügel an den Flanken, dazwischen ein schmaler Korridor mit Wäldchen.',
   hills: [
@@ -19810,7 +19792,7 @@ regKarte(9, {
     [8, 72, 4]
   ]
 });
-regKarte(10, {
+regKarte({
   n: 'Kornfelder am Fluss',
   d: 'Reife Felder an einem Fluss mit Furt; zwei Weiler wachen über den Übergang.',
   rivers: [
@@ -19847,7 +19829,7 @@ regKarte(10, {
     [10, 78, 5]
   ]
 });
-regKarte(11, {
+regKarte({
   n: 'Trümmerfeste',
   d: 'Eine zerfallene Doppelfeste auf einem Hügel, flankiert von Sümpfen und Hecken.',
   hills: [[40, 50, 10, 1]],
@@ -19872,7 +19854,7 @@ regKarte(11, {
     [60, 70, 48, 70]
   ]
 });
-regKarte(16, {
+regKarte({
   n: 'Gratweg',
   d: 'Zwei lange Grate an den Seiten formen ein Tal – wer oben steht, sieht alles, wer unten läuft, kommt schneller voran.',
   hills: [
@@ -19887,7 +19869,7 @@ regKarte(16, {
     [54, 82, 5]
   ]
 });
-regKarte(19, {
+regKarte({
   n: 'Weltenbaum',
   d: 'Ein gewaltiger Baum, dessen Krone das halbe Feld beschattet. Unter ihm sieht niemand weit – ideal für einen Hinterhalt, tödlich für Reiterei.',
   marks: [['riesenbaum', 40, 50, 10]],
@@ -19904,7 +19886,7 @@ regKarte(19, {
     [60, 48, 3, 2.5, 1.4]
   ]
 });
-regKarte(22, {
+regKarte({
   n: 'Stufenpyramide',
   d: 'Eine überwucherte Stufenpyramide ragt aus dem Wald. Ihre Terrassen sind die höchste Anhöhe weit und breit – Fernkämpfer lieben sie.',
   marks: [['pyramide', 40, 50, 10]],
@@ -19919,7 +19901,7 @@ regKarte(22, {
     [18, 64, 5]
   ]
 });
-regKarte(24, {
+regKarte({
   n: 'Mühlenhügel',
   d: 'Auf einer sanften Kuppe dreht sich eine Windmühle über reifen Feldern. Hecken teilen das Land in Parzellen.',
   marks: [['muehle', 40, 50, 6]],
@@ -19928,7 +19910,7 @@ regKarte(24, {
   hedges: mirL([10, 34, 28, 34], [32, 64, 32, 74]),
   forest: mir([70, 24, 5])
 });
-regKarte(29, {
+regKarte({
   n: 'Zwei Flüsse',
   d: 'Zwei Flüsse durchziehen das Feld, jeder mit nur einer Furt. Wer schnell übersetzt, kann den Gegner zwischen beiden Ufern fangen.',
   rivers: [
@@ -19938,14 +19920,14 @@ regKarte(29, {
   forest: mir([12, 50, 5], [64, 22, 4]),
   hills: mir([40, 24, 6, 1, 1.6, 0])
 });
-regKarte(30, {
+regKarte({
   n: 'Seenplatte',
   d: 'Ein Dutzend kleiner Seen zersplittert das Feld in schmale Landbrücken. Große Regimenter tun sich schwer, Plänkler fühlen sich wohl.',
   lakes: [[40, 50, 4, 3, 1.6], ...mir([24, 40, 4, 3, 1.6], [54, 36, 3, 4, 1.6], [16, 58, 3, 3, 1.4], [32, 26, 3, 2.5, 1.4])],
   forest: mir([66, 54, 4], [8, 30, 4]),
   hills: mir([46, 22, 5, 1, 1.4, 60])
 });
-regKarte(31, {
+regKarte({
   n: 'Flussinsel',
   d: 'Ein Flussring umschließt eine bewaldete Insel. Nur über vier Furten gelangt man hinüber – die Insel ist eine natürliche Festung.',
   rivers: [mring(40, 50, 15, 16, 5)],
@@ -19953,7 +19935,7 @@ regKarte(31, {
   hills: [[40, 50, 7, 1, 1, 0]],
   village: mir([14, 30, 4])
 });
-regKarte(35, {
+regKarte({
   n: 'Königsweg',
   d: 'Eine alte Handelsstraße verbindet drei Weiler. Felder und Hecken säumen den Weg, auf dem die Heere aufeinandertreffen.',
   village: [[40, 50, 5], ...mir([40, 32, 4])],
@@ -19961,7 +19943,7 @@ regKarte(35, {
   hedges: mirL([14, 38, 30, 38], [50, 26, 50, 38]),
   forest: mir([8, 60, 5])
 });
-regKarte(36, {
+regKarte({
   n: 'Grenzfeste',
   d: 'Eine geschleifte Grenzfestung liegt quer über dem Feld. Zwei Turmruinen markieren die alten Tore.',
   ruins: mir([28, 50, 5], [52, 50, 5]),
@@ -19970,21 +19952,21 @@ regKarte(36, {
   hills: mir([16, 50, 6, 1, 1.4, 0]),
   forest: mir([66, 24, 5])
 });
-regKarte(39, {
+regKarte({
   n: 'Schlangenfluss',
   d: 'Ein Fluss windet sich in engen Schleifen über das Feld. Mehrere Furten erlauben Übergänge – aber nie dort, wo man sie braucht.',
   rivers: [riv(5, [-2, 22, 1.6], [16, 30, 1.6], [24, 46, 0.3], [14, 58, 1.6], [26, 66, 1.6], [40, 50, 0.3])],
   forest: mir([60, 22, 5], [8, 42, 4]),
   hills: mir([36, 30, 5, 1, 1.6, 20])
 });
-regKarte(43, {
+regKarte({
   n: 'Zwillingspyramiden',
   d: 'Zwei Stufenpyramiden stehen sich am Waldrand gegenüber. Wer seine Pyramide hält und die gegnerische nimmt, sieht das ganze Feld.',
   marks: mirM(['pyramide', 24, 38, 7]),
   forest: mir([8, 56, 6], [44, 26, 4]),
   swamp: mir([60, 44, 4])
 });
-regKarte(45, {
+regKarte({
   n: 'Hohe Mauer',
   d: 'Die Reste einer endlosen Mauer ziehen sich quer über das Feld, unterbrochen von Lücken. Wer eine Lücke hält, hält den Weg.',
   ruins: mir([6, 50, 3], [18, 50, 3], [30, 50, 3]),
@@ -19992,7 +19974,7 @@ regKarte(45, {
   forest: mir([60, 28, 5]),
   hills: mir([40, 30, 5, 1, 1.8, 0])
 });
-regKarte(47, {
+regKarte({
   n: 'Kreuzfurt',
   d: 'Zwei Flüsse kreuzen sich in der Mitte des Feldes – genau dort, wo die einzige seichte Stelle liegt.',
   rivers: [
@@ -20003,7 +19985,7 @@ regKarte(47, {
   hills: mir([12, 50, 6, 1, 1.4, 90])
 });
 /* Paket 7: 25 unsymmetrische Karten (asym: die Seiten sind verschieden – die Vorschau weist darauf hin) */
-regKarte(50, {
+regKarte({
   n: 'Bergsturz',
   asym: 1,
   d: 'Ein Bergsturz hat einen Grat schräg über das Feld gelegt, ein Geröllfächer liegt zu seinen Füßen. Eine Seite steht im Schatten des Hangs, die andere hat freie Bahn.',
@@ -20011,7 +19993,7 @@ regKarte(50, {
   rubble: [[42, 46, 7], [50, 52, 5], [36, 54, 4]],
   forest: [[66, 70, 6], [12, 66, 4]]
 });
-regKarte(51, {
+regKarte({
   n: 'Ufermarsch',
   asym: 1,
   d: 'Ein Fluss zieht an einer Flanke entlang, an seinem Ufer liegt sumpfiges Marschland. Auf der anderen Flanke ist der Boden fest und offen.',
@@ -20020,7 +20002,7 @@ regKarte(51, {
   hills: [[60, 50, 6, 1, 1.8, 90]],
   forest: [[70, 26, 4]]
 });
-regKarte(53, {
+regKarte({
   n: 'Einsamer Riese',
   asym: 1,
   d: 'Ein einzelner hoher Hügel auf der einen Seite, ein gewaltiger Baum auf der anderen. Höhe gegen Deckung – was wiegt mehr?',
@@ -20029,7 +20011,7 @@ regKarte(53, {
   forest: [[70, 34, 4]],
   lakes: [[44, 30, 3, 2, 1.4]]
 });
-regKarte(55, {
+regKarte({
   n: 'Fischerdorf',
   asym: 1,
   d: 'Ein großer See nimmt eine Flanke ein, an seinem Ufer liegt ein Fischerdorf. Die andere Flanke ist offenes Weideland mit einer Kuppe.',
@@ -20039,7 +20021,7 @@ regKarte(55, {
   hills: [[62, 60, 7, 1.1, 1.6, 40]],
   forest: [[66, 28, 4]]
 });
-regKarte(63, {
+regKarte({
   n: 'Flussdelta',
   asym: 1,
   d: 'Ein Fluss teilt sich in drei Arme, die in seichten Mündungen versickern. Zwischen den Armen liegen schmale Landzungen mit Furten.',
@@ -20052,7 +20034,7 @@ regKarte(63, {
   forest: [[14, 30, 5], [66, 28, 5]],
   hills: [[54, 76, 4, 1, 1.4, 0]]
 });
-regKarte(64, {
+regKarte({
   n: 'Steinbruch',
   asym: 1,
   d: 'Ein aufgelassener Steinbruch mit Halden und Mauerresten. Geröll bremst Reiterei – nur am Rand gibt es festen Boden.',
@@ -20061,7 +20043,7 @@ regKarte(64, {
   hills: [[18, 46, 6, 1.3, 1.8, 80]],
   forest: [[66, 38, 6]]
 });
-regKarte(68, {
+regKarte({
   n: 'Burghügel',
   asym: 1,
   d: 'Ein Turm wacht auf einem Hügel über einem Dorf. Wer die Burg nimmt, hat Deckung und Höhe zugleich.',
@@ -20072,7 +20054,7 @@ regKarte(68, {
   fields: [[16, 50, 12, 10]],
   forest: [[68, 64, 5]]
 });
-regKarte(71, {
+regKarte({
   n: 'Ruinenstadt',
   asym: 1,
   d: 'Die Trümmer einer versunkenen Stadt sind ungleich über das Feld verteilt – Gassen, Plätze, eingestürzte Türme.',
@@ -20081,7 +20063,7 @@ regKarte(71, {
   marks: [['turm', 40, 44, 3], ['obelisk', 30, 58, 2]],
   forest: [[68, 52, 4]]
 });
-regKarte(72, {
+regKarte({
   n: 'Heiliger Hain',
   asym: 1,
   d: 'Ein uralter Baum, ein Schrein und eine heilige Quelle bilden ein Heiligtum am Rand des Feldes.',
@@ -20090,7 +20072,7 @@ regKarte(72, {
   forest: [[12, 60, 6], [66, 64, 4]],
   hills: [[22, 30, 6, 1.1, 1.6, 30]]
 });
-regKarte(76, {
+regKarte({
   n: 'Gestrandet',
   asym: 1,
   d: 'Ein großes Schiff liegt gekentert am Ufer eines Sees. Sein Rumpf ist die beste Deckung weit und breit – wenn man nah genug herankommt.',
@@ -20100,7 +20082,7 @@ regKarte(76, {
   forest: [[66, 30, 5], [64, 70, 5]],
   hills: [[54, 64, 5, 1, 1.6, -20]]
 });
-regKarte(77, {
+regKarte({
   n: 'Marktbrunnen',
   d: 'Ein Städtchen mit großem Marktbrunnen in der Mitte. Gassen, Gärten und Mauern machen jeden Vorstoß zum Häuserkampf.',
   marks: [['brunnen', 40, 50, 4]],
@@ -20108,14 +20090,14 @@ regKarte(77, {
   hedges: mirL([14, 34, 24, 34]),
   fields: mir([12, 60, 10, 8])
 });
-regKarte(81, {
+regKarte({
   n: 'Statuenallee',
   d: 'Eine Allee aus steinernen Wächtern führt quer über das Feld. Zwischen den Statuen gibt es Deckung, auf der Allee freie Bahn.',
   marks: mirM(['statue', 16, 50, 3], ['statue', 28, 50, 3], ['statue', 4, 50, 3]),
   forest: mir([20, 30, 6], [56, 26, 5]),
   hills: [[40, 50, 5, 1, 2.6, 90]]
 });
-regKarte(84, {
+regKarte({
   n: 'Hafenruine',
   asym: 1,
   d: 'Die Reste einer Hafenstadt an einem See: eingestürzte Lagerhäuser, ein Wrack an der Mole, ein alter Leuchtturm.',
@@ -20125,21 +20107,21 @@ regKarte(84, {
   village: [[24, 46, 4]],
   forest: [[12, 70, 5]]
 });
-regKarte(86, {
+regKarte({
   n: 'Zwei Brücken',
   d: 'Ein tiefer Fluss, über den nur zwei Furten führen – weit voneinander entfernt. Wer beide hält, diktiert den Kampf.',
   rivers: [riv(8, [-2, 50, 2.2], [14, 50, 0.3], [20, 50, 0.3], [28, 50, 2.2], [40, 50, 2.2])],
   forest: mir([40, 30, 5], [64, 34, 4]),
   village: mir([18, 36, 4])
 });
-regKarte(94, {
+regKarte({
   n: 'Riesenkreis',
   d: 'Ein gewaltiger Steinkreis umschließt einen alten Baum. Der Ring teilt das Feld in innen und außen.',
   marks: [['steinkreis', 40, 50, 14], ['riesenbaum', 40, 50, 5]],
   forest: mir([12, 30, 5]),
   hills: mir([66, 34, 5, 1, 1.6, 20])
 });
-regKarte(96, {
+regKarte({
   n: 'Grenzbach',
   d: 'Ein schmaler Bach mit vielen Furten trennt zwei Weiler. Felder und Hecken begleiten ihn auf beiden Seiten.',
   rivers: [riv(4, [-2, 48, 0.4], [16, 50, 1], [28, 49, 0.3], [40, 50, 1])],
@@ -20147,7 +20129,7 @@ regKarte(96, {
   fields: mir([40, 36, 12, 8]),
   hedges: mirL([8, 42, 30, 42])
 });
-regKarte(99, {
+regKarte({
   n: 'Portalruinen',
   asym: 1,
   d: 'Ein zerbrochenes Portal, Ruinen einer Magierschule und ein Wald, in dem es nachts leuchtet.',
@@ -20158,13 +20140,13 @@ regKarte(99, {
 });
 /* Paket 8 (0.18): offene Felder und Waldgürtel. Flache Hügel (Höhe unter 0,5) sind nur Bild: sanft gewellter Boden
    ohne Anhöhen-Wirkung. Wald mit Streckung und Drehung: [x, y, r, Streckung, Drehung] */
-regKarte(100, {
+regKarte({
   n: 'Offenes Feld',
   d: 'Weites, freies Grasland. Nur zwei Wäldchen an den Rändern und sanfte Bodenwellen – hier entscheidet allein das Heer.',
   forest: mir([4, 42, 4, 1.4, 90]),
   hills: mir([58, 32, 9, 0.2, 2.2, 10], [22, 56, 8, 0.18, 2, -20])
 });
-regKarte(104, {
+regKarte({
   n: 'Waldgürtel',
   d: 'Ein langer Waldstreifen zieht sich schräg über das Feld. Drei Lücken führen hindurch – wer sie hält, hält das Feld.',
   forest: mir([14, 56, 6, 2.6, -22]),
@@ -20172,7 +20154,7 @@ regKarte(104, {
   hills: mir([60, 24, 6, 1, 1.5, 0]),
   swamp: mir([28, 56, 2.5])
 });
-regKarte(106, {
+regKarte({
   n: 'Hügelkette',
   d: 'Eine Kette aus Hügeln riegelt die Mitte ab, mit Sätteln dazwischen. Bewaldete Hänge bieten Deckung beim Aufstieg.',
   hills: [[40, 50, 6, 1.1, 2.4, 0], ...mir([14, 52, 6, 1.05, 1.8, 8])],
@@ -20181,7 +20163,7 @@ regKarte(106, {
 });
 /* Paket 9 (0.19): große Karten (big: 1) – doppelte Fläche, für das letzte Drittel des Feldzugs (mapPool).
    Im selben Raster 80 × 100, aber weiter gespreizt (× MAPK): Gelände etwas kleiner angeben, dafür mehr davon. */
-regKarte(108, {
+regKarte({
   n: 'Königsfeld',
   big: 1,
   d: 'Ein weites Kernland: ein Dorf mit Feldern in der Mitte, Höhenzüge an beiden Flanken, Wälder und Hecken überall. Hier ist Platz für ganze Heere.',
@@ -20194,7 +20176,7 @@ regKarte(108, {
   marks: mirM(['muehle', 44, 40, 2.5], ['schrein', 64, 54, 1.8]),
   lakes: mir([62, 24, 2.2, 1.6, 1.2])
 });
-regKarte(109, {
+regKarte({
   n: 'Großer Strom',
   big: 1,
   d: 'Ein breiter Strom teilt das Feld, nur drei Furten führen hinüber. Auf beiden Ufern Wälder, Hügel und ein Turm, der die mittlere Furt bewacht.',
@@ -20208,12 +20190,11 @@ regKarte(109, {
 });
 
 /* Autobattler · Karten der Landschaft Winter (Umbau Stufe 5, claude/umbau-stufe-5d.md).
-   Jede Karte meldet sich mit regKarte(Nummer, { … }) an (20-world.js). Die Nummer ist ihr fester Platz in MAPS – sie steht
-   in Spielständen und darf sich nie ändern. Neue Karte: nächste freie Nummer (tests/t_karten_paket.js nennt sie).
+   Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Neue Karte: Block anhängen.
    Raster 80 × 100, Spieler unten; mir/mirM spiegeln punktsymmetrisch (fair). Felder: n Name, d Kurzbeschreibung,
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
 /* Paket 4: unregelmäßige Hügel und Höhenzüge ([x, y, r, Höhe, Streckung, Winkel°]) und eigene Biome (bio) */
-regKarte(12, {
+regKarte({
   n: 'Schneepass',
   d: 'Verschneite Grate ziehen sich diagonal über das Feld, Nadelwälder säumen die Ränder, in der Mitte ein stiller See.',
   bio: 'winter',
@@ -20231,7 +20212,7 @@ regKarte(12, {
   ],
   lakes: [[40, 50, 7, 4, 1.4]]
 });
-regKarte(21, {
+regKarte({
   n: 'Wachtürme',
   bio: 'winter',
   d: 'Zwei verfallene Wachtürme krönen verschneite Grate. Zwischen ihnen liegt ein schmaler See – bei Frost eine Brücke aus Eis.',
@@ -20249,7 +20230,7 @@ regKarte(21, {
     [10, 70, 5]
   ]
 });
-regKarte(26, {
+regKarte({
   n: 'Kristallhöhen',
   bio: 'winter',
   d: 'Auf zwei Eiskuppen wachsen leuchtende Kristallfelsen aus dem Boden. Dazwischen glitzern zwei gefrorene Seen.',
@@ -20258,7 +20239,7 @@ regKarte(26, {
   lakes: mir([56, 38, 5, 3, 1.4]),
   forest: mir([8, 56, 5], [66, 20, 4])
 });
-regKarte(33, {
+regKarte({
   n: 'Gletscherzunge',
   bio: 'winter',
   d: 'Eine Gletscherzunge hat Grate und Rinnen ins Eis geschliffen. Schmelzwasserseen liegen zwischen den Höhen.',
@@ -20266,14 +20247,14 @@ regKarte(33, {
   lakes: mir([16, 48, 4, 3, 1.4]),
   forest: mir([66, 22, 4])
 });
-regKarte(41, {
+regKarte({
   n: 'Bärenwald',
   bio: 'winter',
   d: 'Ein tief verschneiter Nadelwald mit wenigen Lichtungen. Reiterei kommt kaum voran, Bogenschützen finden kaum Ziele.',
   forest: [[40, 50, 6], ...mir([16, 34, 9], [54, 26, 7], [10, 60, 6])],
   hills: mir([30, 38, 4, 1, 1.4, 0])
 });
-regKarte(49, {
+regKarte({
   n: 'Winterlager',
   bio: 'winter',
   d: 'Zwei verschneite Weiler mit Mühle an einem zugefrorenen Fluss. Bei Tauwetter trennt der Fluss die Heere, bei Frost verbindet er sie.',
@@ -20282,7 +20263,7 @@ regKarte(49, {
   rivers: [riv(6, [-2, 50, 1.6], [20, 50, 1.6], [30, 49, 0.4], [40, 50, 0.4])],
   forest: mir([66, 30, 5])
 });
-regKarte(58, {
+regKarte({
   n: 'Mondsee',
   asym: 1,
   bio: 'winter',
@@ -20291,7 +20272,7 @@ regKarte(58, {
   hills: [[42, 44, 6, 1.2, 1.2, 0]],
   forest: [[12, 60, 6], [68, 70, 4]]
 });
-regKarte(60, {
+regKarte({
   n: 'Holzfällerlager',
   asym: 1,
   bio: 'winter',
@@ -20300,7 +20281,7 @@ regKarte(60, {
   village: [[38, 56, 5]],
   rubble: [[48, 64, 3]]
 });
-regKarte(69, {
+regKarte({
   n: 'Eisbrecher',
   asym: 1,
   bio: 'winter',
@@ -20309,7 +20290,7 @@ regKarte(69, {
   forest: [[14, 60, 6], [62, 30, 5]],
   hills: [[60, 76, 5, 1.1, 1.6, 20]]
 });
-regKarte(83, {
+regKarte({
   n: 'Nebelpforte',
   bio: 'winter',
   asym: 1,
@@ -20319,7 +20300,7 @@ regKarte(83, {
   forest: [[14, 40, 7], [20, 66, 6], [66, 64, 5]],
   lakes: [[32, 56, 5, 3, 1.4]]
 });
-regKarte(90, {
+regKarte({
   n: 'Eissee',
   bio: 'winter',
   d: 'Ein großer See füllt die Mitte des Feldes. Bei Tauwetter zwingt er zum Umweg über die Ufer, bei Frost wird er zur Bühne.',
@@ -20327,7 +20308,7 @@ regKarte(90, {
   forest: mir([10, 30, 6], [66, 40, 4]),
   hills: mir([20, 70, 5, 1.1, 1.8, 30])
 });
-regKarte(93, {
+regKarte({
   n: 'Bergkloster',
   bio: 'winter',
   asym: 1,
@@ -20338,14 +20319,14 @@ regKarte(93, {
   village: [[56, 62, 4]],
   forest: [[64, 30, 6], [12, 64, 5]]
 });
-regKarte(103, {
+regKarte({
   n: 'Schneefeld',
   bio: 'winter',
   d: 'Eine offene, verschneite Ebene. Nadelwald säumt die Seiten, in der Mitte liegt nur Schnee unter weitem Himmel.',
   forest: mir([2, 34, 6, 2.4, 90], [8, 62, 3]),
   hills: mir([30, 40, 9, 0.22, 2, 0], [62, 54, 6, 0.18, 1.6, 30])
 });
-regKarte(112, {
+regKarte({
   n: 'Eisfeld',
   big: 1,
   bio: 'winter',
@@ -20357,11 +20338,10 @@ regKarte(112, {
 });
 
 /* Autobattler · Karten der Landschaft Wüste (Umbau Stufe 5, claude/umbau-stufe-5d.md).
-   Jede Karte meldet sich mit regKarte(Nummer, { … }) an (20-world.js). Die Nummer ist ihr fester Platz in MAPS – sie steht
-   in Spielständen und darf sich nie ändern. Neue Karte: nächste freie Nummer (tests/t_karten_paket.js nennt sie).
+   Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Neue Karte: Block anhängen.
    Raster 80 × 100, Spieler unten; mir/mirM spiegeln punktsymmetrisch (fair). Felder: n Name, d Kurzbeschreibung,
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
-regKarte(13, {
+regKarte({
   n: 'Oase',
   d: 'Eine Wasserstelle mit Palmen inmitten von Dünen und roten Felsrücken – um jeden Schatten wird gekämpft.',
   bio: 'wueste',
@@ -20388,7 +20368,7 @@ regKarte(13, {
   ]
 });
 /* Paket 5: Wahrzeichen (marks: [Art, x, y, Größe, Drehung°]) – Bild in paintMarks, Wirkung über das Gelände darunter */
-regKarte(17, {
+regKarte({
   n: 'Sonnentempel',
   bio: 'wueste',
   d: 'Ein halb versandeter Säulentempel beherrscht die Mitte – wer ihn hält, steht in Deckung. Auf zwei Dünenkämmen wachen uralte Obelisken über das Feld.',
@@ -20410,7 +20390,7 @@ regKarte(17, {
     [10, 68, 3]
   ]
 });
-regKarte(32, {
+regKarte({
   n: 'Schlucht',
   bio: 'wueste',
   d: 'Zwei lange Felswände bilden eine Schlucht. Durch ihre Mitte führt der einzige schnelle Weg – von den Rändern aus beschießt man ihn mühelos.',
@@ -20418,13 +20398,13 @@ regKarte(32, {
   rubble: mir([30, 32, 4], [14, 70, 4]),
   ruins: mir([40, 28, 3])
 });
-regKarte(38, {
+regKarte({
   n: 'Dünenmeer',
   bio: 'wueste',
   d: 'Endlose Dünenkämme ziehen sich schräg über das Feld. Jeder Kamm ist eine kleine Anhöhe, jede Senke ein toter Winkel.',
   hills: [[40, 50, 6, 0.9, 2.6, -25], ...mir([20, 34, 6, 0.9, 2.6, -25], [56, 26, 5, 0.9, 2.4, -25], [8, 54, 5, 0.9, 2, -25])]
 });
-regKarte(48, {
+regKarte({
   n: 'Wüstenfeste',
   bio: 'wueste',
   d: 'Eine Lehmfestung bewacht zwei Brunnen in der Wüste. Wer das Wasser hält, hält die Stellung.',
@@ -20434,7 +20414,7 @@ regKarte(48, {
   hills: mir([62, 28, 6, 1, 2, -10]),
   rubble: mir([50, 64, 4])
 });
-regKarte(52, {
+regKarte({
   n: 'Klippenrand',
   asym: 1,
   bio: 'wueste',
@@ -20443,7 +20423,7 @@ regKarte(52, {
   rubble: [[40, 40, 4], [16, 44, 3]],
   ruins: [[60, 30, 3]]
 });
-regKarte(61, {
+regKarte({
   n: 'Karawanenrast',
   asym: 1,
   bio: 'wueste',
@@ -20453,7 +20433,7 @@ regKarte(61, {
   ruins: [[40, 56, 4], [56, 36, 4]],
   hills: [[62, 26, 7, 0.9, 2.2, -30], [16, 30, 6, 0.9, 2, 20]]
 });
-regKarte(70, {
+regKarte({
   n: 'Sandsturmebene',
   asym: 1,
   bio: 'wueste',
@@ -20461,7 +20441,7 @@ regKarte(70, {
   hills: [[18, 30, 5, 0.9, 2.4, -20], [30, 40, 5, 0.9, 2.2, -20], [14, 46, 4, 0.9, 2, -20], [60, 62, 8, 1.5, 1.2, 0]],
   rubble: [[56, 70, 4]]
 });
-regKarte(80, {
+regKarte({
   n: 'Wrackbucht',
   bio: 'wueste',
   asym: 1,
@@ -20471,7 +20451,7 @@ regKarte(80, {
   hills: [[58, 40, 7, 1, 2, 70], [62, 66, 5, 0.9, 2, 20]],
   rubble: [[46, 52, 4]]
 });
-regKarte(82, {
+regKarte({
   n: 'Brunnenhof',
   bio: 'wueste',
   d: 'Ein ummauerter Hof mit tiefem Brunnen – das einzige Wasser im Umkreis. Ruinen und Palmen säumen den Platz.',
@@ -20480,14 +20460,14 @@ regKarte(82, {
   forest: mir([30, 58, 3]),
   hills: mir([14, 28, 7, 1, 2, -20])
 });
-regKarte(89, {
+regKarte({
   n: 'Felsenlabyrinth',
   bio: 'wueste',
   d: 'Rote Felstürme und Geröll bilden ein Labyrinth aus Gängen. Große Formationen zerfallen hier, kleine Trupps sind im Vorteil.',
   hills: mir([22, 40, 4, 1.3, 1.2, 0], [40, 34, 4, 1.3, 1.6, 40], [58, 42, 4, 1.3, 1.2, 0], [30, 54, 3, 1.2, 1.4, -30]),
   rubble: mir([30, 34, 4], [48, 46, 3], [14, 50, 3])
 });
-regKarte(98, {
+regKarte({
   n: 'Oasenkette',
   bio: 'wueste',
   asym: 1,
@@ -20496,7 +20476,7 @@ regKarte(98, {
   forest: [[24, 30, 3], [46, 48, 3], [58, 70, 3]],
   hills: [[60, 30, 6, 0.9, 2.4, -30], [18, 66, 6, 0.9, 2.2, 20]]
 });
-regKarte(113, {
+regKarte({
   n: 'Wüstenebene',
   big: 1,
   bio: 'wueste',
@@ -20510,11 +20490,10 @@ regKarte(113, {
 });
 
 /* Autobattler · Karten der Landschaft Herbst (Umbau Stufe 5, claude/umbau-stufe-5d.md).
-   Jede Karte meldet sich mit regKarte(Nummer, { … }) an (20-world.js). Die Nummer ist ihr fester Platz in MAPS – sie steht
-   in Spielständen und darf sich nie ändern. Neue Karte: nächste freie Nummer (tests/t_karten_paket.js nennt sie).
+   Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Neue Karte: Block anhängen.
    Raster 80 × 100, Spieler unten; mir/mirM spiegeln punktsymmetrisch (fair). Felder: n Name, d Kurzbeschreibung,
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
-regKarte(14, {
+regKarte({
   n: 'Herbstwald',
   d: 'Bunte Wälder, ein Fluss quer übers Feld und zwei lange Höhenzüge, die den Blick versperren.',
   bio: 'herbst',
@@ -20548,7 +20527,7 @@ regKarte(14, {
     [22, 64, 4]
   ]
 });
-regKarte(20, {
+regKarte({
   n: 'Gefallener Koloss',
   bio: 'herbst',
   d: 'Die gestürzte Statue eines vergessenen Königs liegt quer über dem Schlachtfeld. Ihre Trümmer teilen das Feld in zwei Flügel.',
@@ -20566,7 +20545,7 @@ regKarte(20, {
     [10, 60, 5]
   ]
 });
-regKarte(28, {
+regKarte({
   n: 'Schreinwald',
   bio: 'herbst',
   d: 'Zwei alte Schreine stehen in lichten Herbstwäldern zu beiden Seiten eines Baches. Wer den Wald beherrscht, beherrscht die Flanken.',
@@ -20575,7 +20554,7 @@ regKarte(28, {
   rivers: [riv(4, [40, -2, 0.5], [44, 20, 0.6], [38, 36, 0.6], [40, 50, 0.3])],
   hills: mir([64, 30, 6, 1, 1.8, 10])
 });
-regKarte(37, {
+regKarte({
   n: 'Herbstmarkt',
   bio: 'herbst',
   d: 'Ein Marktflecken mit zwei Mühlen im goldenen Herbst. Zwischen Feldern und Gärten gibt es überall Deckung – und überall Engpässe.',
@@ -20584,7 +20563,7 @@ regKarte(37, {
   fields: mir([18, 54, 12, 10], [56, 30, 12, 8]),
   forest: mir([8, 24, 5])
 });
-regKarte(44, {
+regKarte({
   n: 'Riesengrab',
   bio: 'herbst',
   d: 'Ein Friedhof der Riesen: zwei Obelisken bewachen ein altes Gräberfeld unter rotem Laub.',
@@ -20592,7 +20571,7 @@ regKarte(44, {
   forest: mir([10, 30, 6], [64, 38, 4]),
   hills: mir([26, 34, 5, 1, 1.4, 0])
 });
-regKarte(56, {
+regKarte({
   n: 'Waldrand',
   asym: 1,
   bio: 'herbst',
@@ -20601,7 +20580,7 @@ regKarte(56, {
   hills: [[58, 40, 6, 1, 2, 60]],
   village: [[62, 66, 4]]
 });
-regKarte(66, {
+regKarte({
   n: 'Elfenhain',
   asym: 1,
   bio: 'herbst',
@@ -20610,7 +20589,7 @@ regKarte(66, {
   forest: [[20, 30, 8], [56, 30, 8], [18, 60, 7], [58, 50, 6]],
   hills: [[60, 74, 5, 1, 1.8, 0]]
 });
-regKarte(73, {
+regKarte({
   n: 'Flussbiegung',
   asym: 1,
   bio: 'herbst',
@@ -20620,7 +20599,7 @@ regKarte(73, {
   forest: [[66, 30, 5], [64, 72, 5]],
   hills: [[36, 50, 5, 1, 1.4, 0]]
 });
-regKarte(78, {
+regKarte({
   n: 'Heldenstatue',
   bio: 'herbst',
   d: 'Auf einem Hügel erhebt sich die Statue eines längst vergessenen Helden. Wer zu ihren Füßen steht, sieht weit über das herbstliche Land.',
@@ -20629,7 +20608,7 @@ regKarte(78, {
   forest: mir([14, 30, 7], [62, 40, 4]),
   village: mir([22, 64, 4])
 });
-regKarte(91, {
+regKarte({
   n: 'Mühlental',
   asym: 1,
   bio: 'herbst',
@@ -20640,7 +20619,7 @@ regKarte(91, {
   forest: [[66, 36, 6], [64, 64, 6]],
   fields: [[12, 30, 12, 10]]
 });
-regKarte(92, {
+regKarte({
   n: 'Tempelruinen',
   bio: 'herbst',
   asym: 1,
@@ -20650,14 +20629,14 @@ regKarte(92, {
   forest: [[60, 30, 6], [16, 64, 6]],
   rubble: [[40, 50, 4]]
 });
-regKarte(105, {
+regKarte({
   n: 'Waldlichtung',
   bio: 'herbst',
   d: 'Ein Kampf mitten im Wald: dichte Bäume an beiden Seiten, in der Mitte eine weite Lichtung mit einer alten Eiche.',
   forest: [[40, 50, 3.2], ...mir([4, 32, 8, 2.6, 90], [0, 68, 9, 2, 90], [17, 50, 3.4])],
   hills: mir([50, 34, 6, 0.2, 2, 0])
 });
-regKarte(111, {
+regKarte({
   n: 'Wälderreich',
   big: 1,
   bio: 'herbst',
@@ -20669,11 +20648,10 @@ regKarte(111, {
 });
 
 /* Autobattler · Karten der Landschaft Heide (Umbau Stufe 5, claude/umbau-stufe-5d.md).
-   Jede Karte meldet sich mit regKarte(Nummer, { … }) an (20-world.js). Die Nummer ist ihr fester Platz in MAPS – sie steht
-   in Spielständen und darf sich nie ändern. Neue Karte: nächste freie Nummer (tests/t_karten_paket.js nennt sie).
+   Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Neue Karte: Block anhängen.
    Raster 80 × 100, Spieler unten; mir/mirM spiegeln punktsymmetrisch (fair). Felder: n Name, d Kurzbeschreibung,
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
-regKarte(15, {
+regKarte({
   n: 'Heidemoor',
   d: 'Violette Heide, tückische Sümpfe und eine Ruine in der Mitte. Niedrige Kuppen bieten etwas Übersicht.',
   bio: 'heide',
@@ -20699,7 +20677,7 @@ regKarte(15, {
     [72, 64, 4]
   ]
 });
-regKarte(18, {
+regKarte({
   n: 'Steinkreis',
   bio: 'heide',
   d: 'Mitten im Moor steht ein Ring aus Menhiren, älter als jedes Volk. Zwischen den Steinen findet man Deckung, ringsum lauern Sümpfe.',
@@ -20717,7 +20695,7 @@ regKarte(18, {
     [70, 48, 4]
   ]
 });
-regKarte(25, {
+regKarte({
   n: 'Alter Friedhof',
   bio: 'heide',
   d: 'Ein ummauerter Friedhof mit Kapelle liegt im Nebelmoor. Grabsteine bieten Deckung, doch zwischen den Sümpfen ist wenig Platz.',
@@ -20726,7 +20704,7 @@ regKarte(25, {
   forest: mir([10, 60, 6], [30, 22, 4]),
   hills: mir([66, 66, 6, 1, 1.6, 20])
 });
-regKarte(34, {
+regKarte({
   n: 'Teufelsmoor',
   bio: 'heide',
   d: 'Fast das ganze Feld ist Moor. Nur wenige feste Pfade führen hindurch, an ihrem Kreuzungspunkt steht eine Ruine.',
@@ -20734,7 +20712,7 @@ regKarte(34, {
   ruins: [[40, 50, 3]],
   forest: mir([70, 50, 4])
 });
-regKarte(40, {
+regKarte({
   n: 'Nebelhain',
   bio: 'heide',
   d: 'Verstreute Haine und ein verlassener Schrein im Nebel. Sicht ist hier ein kostbares Gut.',
@@ -20742,7 +20720,7 @@ regKarte(40, {
   forest: mir([20, 30, 5], [56, 36, 4], [14, 54, 4], [34, 64, 3]),
   swamp: mir([66, 24, 4])
 });
-regKarte(46, {
+regKarte({
   n: 'Sumpfdorf',
   bio: 'heide',
   d: 'Ein Pfahldorf mitten im Sumpf. Seine Häuser sind die einzigen festen Inseln weit und breit.',
@@ -20751,7 +20729,7 @@ regKarte(46, {
   forest: mir([66, 30, 5]),
   hills: mir([14, 66, 5, 1, 1.4, 0])
 });
-regKarte(59, {
+regKarte({
   n: 'Klosterberg',
   asym: 1,
   bio: 'heide',
@@ -20762,7 +20740,7 @@ regKarte(59, {
   swamp: [[30, 50, 8], [46, 62, 5]],
   forest: [[12, 30, 5]]
 });
-regKarte(62, {
+regKarte({
   n: 'Moorinsel',
   asym: 1,
   bio: 'heide',
@@ -20772,7 +20750,7 @@ regKarte(62, {
   ruins: [[48, 44, 2]],
   forest: [[12, 26, 5], [70, 70, 4]]
 });
-regKarte(67, {
+regKarte({
   n: 'Hirtenland',
   asym: 1,
   bio: 'heide',
@@ -20781,7 +20759,7 @@ regKarte(67, {
   forest: [[38, 70, 3]]
 });
 /* Paket 8: 25 weitere Karten, gemischt symmetrisch und unsymmetrisch; neue Wahrzeichen Portal, Wrack, Brunnen, Statue */
-regKarte(75, {
+regKarte({
   n: 'Weltentor',
   bio: 'heide',
   d: 'Ein steinernes Portal steht mitten im Moor, in seinem Bogen flimmert fremdes Licht. Ringsum liegen die Trümmer derer, die es bewachten.',
@@ -20790,7 +20768,7 @@ regKarte(75, {
   swamp: mir([14, 36, 6], [56, 26, 5]),
   hills: mir([64, 44, 5, 1, 1.6, 30])
 });
-regKarte(88, {
+regKarte({
   n: 'Hügelgräber',
   bio: 'heide',
   d: 'Ein Feld voller Hügelgräber, unter denen die Fürsten alter Zeiten ruhen. Jeder Grabhügel ist eine kleine Anhöhe.',
@@ -20798,7 +20776,7 @@ regKarte(88, {
   marks: [['friedhof', 40, 64, 4, 0], ['friedhof', 40, 36, 4, 180]],
   swamp: mir([66, 26, 4])
 });
-regKarte(95, {
+regKarte({
   n: 'Statuengarten',
   bio: 'heide',
   asym: 1,
@@ -20809,12 +20787,11 @@ regKarte(95, {
 });
 
 /* Autobattler · Karten der Landschaft Aschland (Umbau Stufe 5, claude/umbau-stufe-5d.md).
-   Jede Karte meldet sich mit regKarte(Nummer, { … }) an (20-world.js). Die Nummer ist ihr fester Platz in MAPS – sie steht
-   in Spielständen und darf sich nie ändern. Neue Karte: nächste freie Nummer (tests/t_karten_paket.js nennt sie).
+   Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Neue Karte: Block anhängen.
    Raster 80 × 100, Spieler unten; mir/mirM spiegeln punktsymmetrisch (fair). Felder: n Name, d Kurzbeschreibung,
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
 /* Paket 6: 27 weitere Karten (Spiegelpaare über mir/mirM/riv, damit alles punktsymmetrisch bleibt) */
-regKarte(23, {
+regKarte({
   n: 'Vulkanschlund',
   bio: 'asche',
   d: 'Aus Rissen in der Erde quillt Lava, ringsum liegt Asche. Wer in die Glut gedrängt wird, verbrennt – Manöver hier wollen gut überlegt sein.',
@@ -20823,7 +20800,7 @@ regKarte(23, {
   hills: mir([14, 24, 7, 1.2, 1.8, 30], [62, 40, 5, 1, 1.5, -20]),
   rubble: mir([46, 40, 4])
 });
-regKarte(27, {
+regKarte({
   n: 'Drachenhort',
   bio: 'asche',
   d: 'Der gewaltige Schädel eines Drachen liegt in einer Aschesenke. Seine Knochen bieten Deckung, die verbrannte Erde ringsum keine.',
@@ -20832,7 +20809,7 @@ regKarte(27, {
   rubble: mir([26, 58, 4], [66, 36, 4]),
   hills: mir([12, 74, 7, 1.1, 1.8, -30])
 });
-regKarte(42, {
+regKarte({
   n: 'Aschefeld',
   bio: 'asche',
   d: 'Ein ausgebranntes Dorf in einer Ebene aus Asche. Hier und da glimmt noch Glut im Boden.',
@@ -20841,7 +20818,7 @@ regKarte(42, {
   lava: mir([18, 60, 1.6]),
   hills: mir([64, 44, 5, 1, 1.4, 45])
 });
-regKarte(54, {
+regKarte({
   n: 'Verbrannte Erde',
   asym: 1,
   bio: 'asche',
@@ -20851,7 +20828,7 @@ regKarte(54, {
   lava: [[60, 46, 1.6]],
   hills: [[38, 26, 5, 1, 1.6, 0]]
 });
-regKarte(57, {
+regKarte({
   n: 'Krater',
   asym: 1,
   bio: 'asche',
@@ -20862,7 +20839,7 @@ regKarte(57, {
   rubble: [[20, 34, 5]],
   forest: [[14, 66, 5]]
 });
-regKarte(65, {
+regKarte({
   n: 'Drachenpass',
   asym: 1,
   bio: 'asche',
@@ -20872,7 +20849,7 @@ regKarte(65, {
   lava: [[50, 38, 2]],
   ash: [[44, 50, 9]]
 });
-regKarte(74, {
+regKarte({
   n: 'Lavastrom',
   asym: 1,
   bio: 'asche',
@@ -20882,7 +20859,7 @@ regKarte(74, {
   hills: [[60, 30, 6, 1.2, 1.8, 40]],
   rubble: [[20, 64, 5]]
 });
-regKarte(79, {
+regKarte({
   n: 'Doppeltes Portal',
   bio: 'asche',
   d: 'Zwei Portale stehen sich auf verbrannter Erde gegenüber. Wer sie hält, bewacht die Tore zu einer anderen Welt – und das schwärzeste Feld weit und breit.',
@@ -20891,7 +20868,7 @@ regKarte(79, {
   lava: mir([34, 56, 1.6]),
   rubble: mir([60, 30, 4])
 });
-regKarte(85, {
+regKarte({
   n: 'Brennende Felder',
   bio: 'asche',
   asym: 1,
@@ -20902,7 +20879,7 @@ regKarte(85, {
   village: [[30, 46, 4]],
   hedges: [[10, 46, 22, 46]]
 });
-regKarte(87, {
+regKarte({
   n: 'Schwarzer Wald',
   bio: 'asche',
   d: 'Ein toter, schwarzer Wald, in dem nichts mehr wächst. Zwischen den kahlen Stämmen glimmt es noch.',
@@ -20910,7 +20887,7 @@ regKarte(87, {
   ash: mir([30, 44, 6]),
   lava: mir([36, 36, 1.2])
 });
-regKarte(97, {
+regKarte({
   n: 'Lavafelder',
   bio: 'asche',
   d: 'Erkaltete Lavaströme haben das Land in schwarze Inseln zerteilt, zwischen denen es noch glüht.',
@@ -20920,25 +20897,24 @@ regKarte(97, {
 });
 
 /* Autobattler · Karten der Landschaft Steppe (Umbau Stufe 5, claude/umbau-stufe-5d.md).
-   Jede Karte meldet sich mit regKarte(Nummer, { … }) an (20-world.js). Die Nummer ist ihr fester Platz in MAPS – sie steht
-   in Spielständen und darf sich nie ändern. Neue Karte: nächste freie Nummer (tests/t_karten_paket.js nennt sie).
+   Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Neue Karte: Block anhängen.
    Raster 80 × 100, Spieler unten; mir/mirM spiegeln punktsymmetrisch (fair). Felder: n Name, d Kurzbeschreibung,
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
-regKarte(101, {
+regKarte({
   n: 'Weite Steppe',
   bio: 'steppe',
   d: 'Trockenes, goldenes Gras bis zum Horizont. Ein Tümpel, ein paar Bodenwellen, sonst nichts, was Reiter aufhalten könnte.',
   hills: mir([20, 40, 10, 0.2, 2.6, -10], [58, 44, 9, 0.18, 2, 30], [40, 30, 7, 0.15, 1.6, 0]),
   lakes: mir([72, 30, 2.5, 2, 1.2])
 });
-regKarte(107, {
+regKarte({
   n: 'Sanfte Hügel',
   bio: 'steppe',
   d: 'Gewelltes Hügelland mit flachen Kuppen und einzelnen Baumgruppen. Nur zwei Anhöhen sind hoch genug, um sie zu nutzen.',
   hills: mir([16, 30, 8, 0.22, 1.6, 20], [44, 34, 9, 0.2, 2, -10], [70, 44, 7, 0.22, 1.5, 0], [28, 62, 6, 1, 1.4, 30]),
   forest: mir([60, 30, 2.4], [8, 48, 3, 1.6, 70])
 });
-regKarte(110, {
+regKarte({
   n: 'Fürstensteppe',
   big: 1,
   bio: 'steppe',
@@ -20951,11 +20927,10 @@ regKarte(110, {
 });
 
 /* Autobattler · Karten der Landschaft Blütenwiese (Umbau Stufe 5, claude/umbau-stufe-5d.md).
-   Jede Karte meldet sich mit regKarte(Nummer, { … }) an (20-world.js). Die Nummer ist ihr fester Platz in MAPS – sie steht
-   in Spielständen und darf sich nie ändern. Neue Karte: nächste freie Nummer (tests/t_karten_paket.js nennt sie).
+   Jede Karte meldet sich mit regKarte({ … }) an (20-world.js). Neue Karte: Block anhängen.
    Raster 80 × 100, Spieler unten; mir/mirM spiegeln punktsymmetrisch (fair). Felder: n Name, d Kurzbeschreibung,
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
-regKarte(102, {
+regKarte({
   n: 'Blütenwiese',
   bio: 'bluete',
   d: 'Eine blühende Wiese mit einzelnen Bäumen und einem seichten Bach, den man fast überall durchwaten kann.',
@@ -21391,7 +21366,6 @@ const bioRules = ul =>
 
 /* Autobattler · Besondere Orte als Pakete (Umbau Stufe 5, claude/umbau-stufe-5d.md)
    Jeder besondere Ort meldet sich mit einer Datei src/inhalt/orte/ort-<schlüssel>.js über regOrt an und bringt mit:
-     nr        feste Plätze seiner Karten in MAPS [normal, groß] – sie stehen in Spielständen und ändern sich nie
      karte     sein Schlachtfeld (der Ort liegt in der Mitte)
      ort       Name, Lohn-Text, Artefakt oder eigene Belohnung; die neuen Orte dazu ihr Bild (draw)
      stimmung  Abdunkeln, Leuchten, Teilchen (neue Orte: Zahlen; die ersten fünf malen selbst: dk, lt)
@@ -21413,8 +21387,6 @@ const ortTeil = (feld, neu) =>
    Karte, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js). Seine Belohnung regelt 33-heroes.js (Held, Artefakt
    oder Steine); die Stimmung malt er selbst (dk dunkle Schicht, lt Lichtschicht – Werkzeuge in 41-site-mood.js). */
 regOrt('hero', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [115, 120],
   karte: {
     n: 'Wachtturm im Abendrot',
     site: 'hero',
@@ -21451,8 +21423,6 @@ regOrt('hero', {
    Karte, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js). Seine Belohnung regelt 33-heroes.js (Held, Artefakt
    oder Steine); die Stimmung malt er selbst (dk dunkle Schicht, lt Lichtschicht – Werkzeuge in 41-site-mood.js). */
 regOrt('sword', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [114, 119],
   karte: {
     n: 'Hain des Schwertes',
     site: 'sword',
@@ -21504,8 +21474,6 @@ regOrt('sword', {
    Karte, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js). Seine Belohnung regelt 33-heroes.js (Held, Artefakt
    oder Steine); die Stimmung malt er selbst (dk dunkle Schicht, lt Lichtschicht – Werkzeuge in 41-site-mood.js). */
 regOrt('crown', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [116, 121],
   karte: {
     n: 'Gruftfeld',
     site: 'crown',
@@ -21548,8 +21516,6 @@ regOrt('crown', {
    Karte, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js). Seine Belohnung regelt 33-heroes.js (Held, Artefakt
    oder Steine); die Stimmung malt er selbst (dk dunkle Schicht, lt Lichtschicht – Werkzeuge in 41-site-mood.js). */
 regOrt('horn', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [117, 122],
   karte: {
     n: 'Hügelgrab der Ahnen',
     site: 'horn',
@@ -21578,8 +21544,6 @@ regOrt('horn', {
    Karte, Ort und Stimmung an einer Stelle (regOrt, 20-ort-register.js). Seine Belohnung regelt 33-heroes.js (Held, Artefakt
    oder Steine); die Stimmung malt er selbst (dk dunkle Schicht, lt Lichtschicht – Werkzeuge in 41-site-mood.js). */
 regOrt('stones', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [118, 123],
   karte: {
     n: 'Sternenkrater',
     site: 'stones',
@@ -21615,8 +21579,6 @@ regOrt('stones', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('quelle', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [124, 125],
   karte: {
     n: 'Quelle der Jugend',
     site: 'quelle',
@@ -21647,8 +21609,6 @@ regOrt('quelle', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('feen', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [126, 127],
   karte: {
     n: 'Der Feenring',
     site: 'feen',
@@ -21682,8 +21642,6 @@ regOrt('feen', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('koenig', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [128, 129],
   karte: {
     n: 'Der Königsstein',
     site: 'koenig',
@@ -21715,8 +21673,6 @@ regOrt('koenig', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('kaserne', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [130, 131],
   karte: {
     n: 'Die verlassene Kaserne',
     site: 'kaserne',
@@ -21756,8 +21712,6 @@ regOrt('kaserne', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('klingen', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [132, 133],
   karte: {
     n: 'Feld der tausend Klingen',
     site: 'klingen',
@@ -21799,8 +21753,6 @@ regOrt('klingen', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('hexe', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [134, 135],
   karte: {
     n: 'Die Hütte der Kräuterhexe',
     site: 'hexe',
@@ -21836,8 +21788,6 @@ regOrt('hexe', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('jagd', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [136, 137],
   karte: {
     n: 'Halle der Wilden Jagd',
     site: 'jagd',
@@ -21875,8 +21825,6 @@ regOrt('jagd', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('kloster', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [138, 139],
   karte: {
     n: 'Das Kloster der Schreiber',
     site: 'kloster',
@@ -21922,8 +21870,6 @@ regOrt('kloster', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('laterne', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [140, 141],
   karte: {
     n: 'Die Moorlaterne',
     site: 'laterne',
@@ -21953,8 +21899,6 @@ regOrt('laterne', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('galgen', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [142, 143],
   karte: {
     n: 'Der Galgenhügel',
     site: 'galgen',
@@ -21993,8 +21937,6 @@ regOrt('galgen', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('eisthron', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [144, 145],
   karte: {
     n: 'Der Eisthron',
     site: 'eisthron',
@@ -22024,8 +21966,6 @@ regOrt('eisthron', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('mammut', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [146, 147],
   karte: {
     n: 'Der Mammutfriedhof',
     site: 'mammut',
@@ -22062,8 +22002,6 @@ regOrt('mammut', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('eisheer', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [148, 149],
   karte: {
     n: 'Die gefrorene Armee',
     site: 'eisheer',
@@ -22104,8 +22042,6 @@ regOrt('eisheer', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('kurgan', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [150, 151],
   karte: {
     n: 'Der Kurgan des Khans',
     site: 'kurgan',
@@ -22140,8 +22076,6 @@ regOrt('kurgan', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('pferde', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [152, 153],
   karte: {
     n: 'Die Tränke der Wildpferde',
     site: 'pferde',
@@ -22182,8 +22116,6 @@ regOrt('pferde', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('tempel', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [154, 155],
   karte: {
     n: 'Der versunkene Tempel',
     site: 'tempel',
@@ -22218,8 +22150,6 @@ regOrt('tempel', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('koenigin', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [156, 157],
   karte: {
     n: 'Das Grab der Sandkönigin',
     site: 'koenigin',
@@ -22251,8 +22181,6 @@ regOrt('koenigin', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('glas', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [158, 159],
   karte: {
     n: 'Das Glasmeer',
     site: 'glas',
@@ -22287,8 +22215,6 @@ regOrt('glas', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('schmiede', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [160, 161],
   karte: {
     n: 'Die Schmiede des Feuerriesen',
     site: 'schmiede',
@@ -22336,8 +22262,6 @@ regOrt('schmiede', {
    ar Artefakt ODER win(who) eigene Belohnung, draw(g, X, Y, u, D) Bild in der Mitte · stimmung = d Abdunkeln, l Leuchten,
    p Teilchen, sky Licht vom Horizont (41-site-mood2.js). */
 regOrt('obsidian', {
-  /* feste Plätze in MAPS: [normale Karte, große Karte] */
-  nr: [162, 163],
   karte: {
     n: 'Der Obsidianaltar',
     site: 'obsidian',
@@ -22367,18 +22291,11 @@ regOrt('obsidian', {
 });
 
 /* Autobattler · Karten zusammenstellen und Gelände berechnen (aus 20-world.js gelöst, Umbau Stufe 5).
-   MAPS entsteht aus den angemeldeten Karten (regKarte, 20-world.js) und den Karten der besonderen Orte (regOrt,
-   20-ort-register.js): jede an ihrem festen Platz. Jeden Ort gibt es als normale und als große Karte (gleiches Raster,
-   weiter gespreizt) für das letzte Drittel des Feldzugs. Besondere Karten kommen nie in die normale Auswahl (mapPool). */
-const MAPS = [];
-for (const nr in KARTEN) MAPS[nr] = KARTEN[nr];
-for (const k in ORTE) {
-  const [a, b] = ORTE[k].nr;
-  if (MAPS[a] || MAPS[b]) throw new Error('Kartennummer doppelt: Ort ' + k);
-  MAPS[a] = ORTE[k].karte;
-  MAPS[b] = { ...JSON.parse(JSON.stringify(ORTE[k].karte)), big: 1 };
-}
-for (let i = 0; i < MAPS.length; i++) if (!MAPS[i]) throw new Error('Kartennummer ' + i + ' fehlt – die Plätze in MAPS müssen lückenlos sein');
+   MAPS = die angemeldeten Karten (regKarte, 20-world.js) in der Folge der Anmeldung, danach je besonderem Ort (regOrt,
+   20-ort-register.js) seine Karte und ihre große Fassung (gleiches Raster, weiter gespreizt) für das letzte Drittel des
+   Feldzugs. Besondere Karten kommen nie in die normale Auswahl (mapPool). */
+const MAPS = [...KARTEN];
+for (const k in ORTE) MAPS.push(ORTE[k].karte, { ...JSON.parse(JSON.stringify(ORTE[k].karte)), big: 1 });
 /* Raster → Schritte */
 MAPS.forEach(M => mapScale(M));
 /* Raster 80 × 100 → Schritte; große Karten im selben Raster, nur weiter gespreizt (auch für Karten aus späteren Modulen,
@@ -35049,7 +34966,13 @@ const neuOn = () => !!S && !S.mp && !!S.fac,
     for (const k of ks) if ((y -= w[k]) < 0) return k;
     return ks[0];
   },
-  neuPick = i => wPick(NEUBIO[bioOf(i)] || NEUBIO['']),
+  /* Gewichte der Heere in einer Landschaft; ein Heer, das die Landschaft nicht nennt, zählt mit 1 */
+  neuW = b => {
+    const W = { ...(NEUBIO[b] || NEUBIO['']) };
+    for (const f in NEUF) if (!(f in W)) W[f] = 1;
+    return W;
+  },
+  neuPick = i => wPick(neuW(bioOf(i))),
   neuVal = L => (L || []).filter(u => !isK(u)).reduce((t, u) => t + (U[u.t].val || 1) * (MULT[u.s] || 1), 0),
   /* das KI-Heer, gegen das diese Runde eigentlich gekämpft würde */
   neuRef = () => S.ai[(S.round - 1) % S.ai.length];
@@ -39881,13 +39804,8 @@ const jagP = () =>
     })
     .join('L') +
   'Z';
-const FSH = {
-  zw: polyP(8, 21.6, 22.5),
-  he: 'M24 1.4C34.4 8.2 42.8 16.4 42.8 27.4 42.8 38.4 34.4 46.4 24 46.4 13.6 46.4 5.2 38.4 5.2 27.4 5.2 16.4 13.6 8.2 24 1.4Z',
-  de: 'M24 1.2L46.4 24 24 46.8 1.6 24Z',
-  or: 'M24 2.6L42.4 6.8V22C42.4 33.4 34 41.2 24 45.6 14 41.2 5.6 33.4 5.6 22V6.8Z',
-  ba: jagP()
-};
+/* Plakettenform je Volk: aus den Paketen (Teil plakette; 40-icons.js trägt sie ein, sobald die Pakete geladen sind) */
+const FSH = {};
 /* Plakettenform der neuen Völker (19-volk-*.js) */
 for (const f in VOLK) if (VOLK[f].fsh) FSH[f] = VOLK[f].fsh;
 /* Wappen eines Volkes: Plakettenform des Volkes mit seinem Lager-Zeichen (Startbildschirm u. a.) */
@@ -39979,130 +39897,233 @@ const horse = extra =>
   `<path ${UF} d="M18.5 22.5C19 17.6 18.4 13.4 16.2 10.4L14.2 5.8 14.6 2.8 12.3 4.7C9.6 4.6 7.2 5.9 5.4 8.6L3.6 12.6C3.2 13.8 4.3 14.8 5.5 14.3L8.7 12.8C9.9 15 10.4 18.4 10 22.5Z"/>` +
   (extra || '');
 const helmBase = `<path ${UF} d="M6 15.5C6 9.4 8.6 5.6 12 5.6S18 9.4 18 15.5V18.5H6Z"/>`;
+/* örtliche Hilfen der Motive Bogen und Armbrust */
+const uBowArrow = `<path ${US(1.4)} d="M3 12H18.6"/><path ${UF} d="M21.6 12L17.6 9.8V14.2Z"/><path ${US(1)} d="M3.4 12L1.8 10.2M3.4 12L1.8 13.8"/>`,
+  uXbowBase = `<rect x="11" y="6.4" width="2" height="15.6" rx=".6" ${UF}/><path ${US(2)} d="M3.6 9.6Q12 3.4 20.4 9.6"/><path ${US(0.7)} d="M3.6 9.6L12 14 20.4 9.6"/>`,
+      uXbowBolt = `<path ${US(1.2)} d="M12 2.6V12"/><path ${UF} d="M12 .6L13.4 3.4H10.6Z"/>`;
+
+/* Autobattler · Barbaren: gezeichnete Teile (Umbau Stufe 4, claude/umbau-stufe-4.md) – Plakette, Fahne, Wappenmotive, Feldlager.
+   Lädt nach 40-icons-werkzeug.js: UF, UK, US, UKS (Füllung, Ausstanzung, Strich), hilt, horse, helmBase und die Hilfen für
+   Bogen und Armbrust stehen bereit. Motive sind SVG-Stücke im Feld 24 × 24; welche Einheit welches Motiv zeigt, steht
+   in UICO (40-icons.js) bzw. am Feld bild der Einheit. Fehlt einem Volk ein Motiv, gilt das der Orks. */
+regVolkTeil('ba', {
+  /* Umriss der Plakette (48 × 48) */
+  plakette: jagP(),
+  /* Fahne über den Regimentern (44 × 44) */
+  fahne: 'M7 7H37V30L34 33.5 31 30 28 34 25 30 22 34 19 30 16 34 13 30 10 33.5 7 30Z',
+  /* Wappenmotive (40-icons.js, UP) */
+  wappenmotive: {
+    sword: `<path ${UF} d="M10.2 15V5.4L14 2.4V15Z"/>` + hilt(7.6),
+    axe: `<rect x="11.2" y="3" width="1.6" height="19.5" rx=".8" ${UF}/><path ${UF} d="M12.6 4.2C16.2 3.6 19.8 5.4 20.3 9.6 19.9 12.8 17.6 14.4 15 15L14 11.8 12.6 10.6Z"/>`,
+    spear: `<rect x="11.3" y="7" width="1.4" height="16" ${UF}/><path ${UF} d="M12 .8L14.6 7.6 12.9 6.9 13.7 9.2 12 8.3 10.3 9.2 11.1 6.9 9.4 7.6Z"/>`,
+    pole: `<rect x="11.3" y="4" width="1.4" height="19" ${UF}/><path ${UF} d="M12.6 2C17 3.2 18 7.4 15.8 11L12.6 10Z"/>`,
+    bow: `<path ${US(2.2)} d="M9 4.2C16.4 6.4 16.4 17.6 9 19.8"/><path ${US(1.4)} d="M9 4.2L7.4 2.8M9 19.8L7.4 21.2"/><path ${US(0.7)} d="M9 4.2V19.8"/>` +
+      uBowArrow,
+    xbow: uXbowBase + uXbowBolt + `<path ${UF} d="M9 16L12 14.6 15 16 12 17.6Z"/>`,
+    gun: `<rect x="5" y="9" width="12" height="11" rx="3.2" ${UF}/><path ${US(1)} d="M5.6 12.4h10.8M5.6 16.6h10.8"/><path ${US(1.2)} d="M11 9C11 6 13.6 5 15.6 3.6"/><path ${UF} d="M16.4 1.2L17.4 3.2 19.6 3 18 4.6 18.8 6.8 16.8 5.6 15 6.6 15.6 4.4Z"/>`,
+    shield: `<circle cx="12" cy="12" r="9.6" ${UF}/><circle cx="12" cy="12" r="6.4" ${UKS(1)}/><circle cx="12" cy="12" r="2.4" ${UK}/>`,
+    helm: helmBase +
+    `<path ${UF} d="M6.6 11.4C3.4 10.6 2.2 6.8 2.8 3.4 4.4 6.6 6.2 8 8.8 8.6ZM17.4 11.4C20.6 10.6 21.8 6.8 21.2 3.4 19.6 6.6 17.8 8 15.2 8.6Z"/><rect x="11.2" y="11" width="1.6" height="6" ${UK}/>`,
+    horse: horse(`<path ${UF} d="M16.2 10.4L19.6 9.4 17.4 12.2 20.6 13 17.8 14.6 20.4 16.6 18.4 17Z"/>`),
+    staff: `<rect x="11.3" y="6" width="1.4" height="17" ${UF}/><path ${US(1.3)} d="M12 6.6L8.4 2.4M12 6.6L15.6 2.4M10 4.4L8 5M14 4.4L16 5"/><path ${UF} d="M12 9.4L9.4 13.4 10.2 9.4ZM12 9.4L14.6 13.4 13.8 9.4Z"/>`,
+    fire: `<rect x="11.2" y="10" width="1.6" height="13" rx=".6" ${UF}/><path ${UF} d="M12 .6C15.6 3.6 16.8 7 14.6 10.6H9.4C7.2 7 8.4 3.6 12 .6Z"/><path ${UF} opacity=".5" d="M8.6 8.4C6.4 7 6.4 4.8 7.6 3.4 8 5 8.8 6 10 6.4Z"/>`,
+    cannon: `<path ${UF} d="M2.6 14.6L16.8 6.4 19.2 10.8 5 19Z"/><circle cx="8.4" cy="17.4" r="4.4" ${US(1.8)}/><circle cx="8.4" cy="17.4" r="1.2" ${UF}/>`,
+    engine: `<path ${US(2.2)} d="M12 23V12M12 12L6 3.4M12 12L18 3.4"/><path ${US(1)} d="M6 3.4C8 8 16 8 18 3.4"/><circle cx="12" cy="7.2" r="2.6" ${UF}/>`
+  },
+  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument */
+  /* Barbaren: Jurten aus Häuten, Pfahlring mit Tor, Totem mit Schädel, Feuergrube */
+  feldlager: ({ L, T, ring, fire, yurt, ridge, striped, poly, pagoda }) =>
+      ring(26, 17.6, (x, y) => `<circle cx="${x}" cy="${y}" r="1.15" fill="#6b4a2a" ${T}/>`, 0.32) +
+      yurt(20, 22.5, 7, '#9a7650', '#7a5a38') +
+      yurt(9.6, 27.4, 4.3, '#8b6a45', '#6c5034') +
+      yurt(30.4, 27.4, 4.3, '#8b6a45', '#6c5034') +
+      fire(29, 12.4) +
+      `<circle cx="11" cy="12.4" r="1.4" fill="#5a3e22" ${T}/><path d="M9 10.8C8 9.4 8.4 8.2 9.2 7.8M13 10.8C14 9.4 13.6 8.2 12.8 7.8" stroke="#e8dcbf" stroke-width=".7" fill="none"/><circle cx="11" cy="11" r="1.1" fill="#e8dcbf" ${T}/>`
+});
+
+/* Autobattler · Dunkelelfen: gezeichnete Teile (Umbau Stufe 4, claude/umbau-stufe-4.md) – Plakette, Fahne, Wappenmotive, Feldlager.
+   Lädt nach 40-icons-werkzeug.js: UF, UK, US, UKS (Füllung, Ausstanzung, Strich), hilt, horse, helmBase und die Hilfen für
+   Bogen und Armbrust stehen bereit. Motive sind SVG-Stücke im Feld 24 × 24; welche Einheit welches Motiv zeigt, steht
+   in UICO (40-icons.js) bzw. am Feld bild der Einheit. Fehlt einem Volk ein Motiv, gilt das der Orks. */
+regVolkTeil('de', {
+  /* Umriss der Plakette (48 × 48) */
+  plakette: 'M24 1.2L46.4 24 24 46.8 1.6 24Z',
+  /* Fahne über den Regimentern (44 × 44) */
+  fahne: 'M7 7H37V27L22 42 7 27Z',
+  /* Wappenmotive (40-icons.js, UP) */
+  wappenmotive: {
+    sword: `<path ${UF} d="M12 1.8C14.2 4.8 14.4 9.6 13.2 15H10.8C9.6 9.6 9.8 4.8 12 1.8Z"/>` + hilt(6),
+    axe: `<rect x="11.2" y="2" width="1.6" height="20.5" rx=".8" ${UF}/><path ${UF} d="M12.6 5C16.6 3.6 19.8 5.6 19.8 9.2S16.6 14.6 12.6 13.2ZM11.4 5C7.4 3.6 4.2 5.6 4.2 9.2S7.4 14.6 11.4 13.2Z"/>`,
+    spear: `<rect x="11.3" y="8" width="1.4" height="13.6" ${UF}/><path ${UF} d="M12 .8C14 3.4 14.1 6 12.9 8.6H11.1C9.9 6 10 3.4 12 .8ZM11.2 21.4L12 23.8 12.8 21.4Z"/>`,
+    pole: `<rect x="11.5" y="5" width="1" height="18.5" ${UF}/><path ${UF} d="M12 .4L13.2 5.4H10.8Z"/><rect x="10.8" y="12" width="2.4" height="1" ${UF}/><rect x="10.8" y="17" width="2.4" height="1" ${UF}/>`,
+    bow: `<path ${US(2.4)} d="M7.6 2.4C18.6 5 18.6 19 7.6 21.6"/><path ${US(0.7)} d="M7.6 2.4V21.6"/>` + uBowArrow,
+    xbow: uXbowBase + uXbowBolt + `<circle cx="12" cy="20.6" r="1.6" ${UF}/>`,
+    gun: `<rect x="7" y="9" width="7" height="12.6" rx="3.2" ${UF}/><path ${US(1.6)} d="M10.5 9V6.6L15.4 4"/><path ${UF} d="M15 3.2L19.6.8 19.4 6.8 16 5.6Z"/><path ${UF} d="M19.8 2.2C22.4 2.8 23.4 5 22.2 6.8 21.8 5.2 21 4.4 19.8 4.4Z" opacity=".7"/>`,
+    shield: `<circle cx="12" cy="12" r="9.8" ${UF}/><path ${UKS(1.6)} d="M7.6 16.4L12 6.4 16.4 16.4"/>`,
+    helm: `<path ${UF} d="M6.4 21C5.8 14 7 6.6 12 6.6S18.2 14 17.6 21H14.6L13 15.4H11L9.4 21Z"/><path ${UF} d="M4.6 7.6C6.8 2.4 17.2 2.4 19.4 7.6 17 5.6 7 5.6 4.6 7.6Z"/><path ${UKS(1)} d="M8 12.6h3M13 12.6h3"/>`,
+    horse: horse(`<path ${UF} d="M12.4 4.8C13 1.4 17 .2 20 1.6 17.4 2.2 15.4 3.8 14.6 6.2Z"/>`),
+    staff: `<rect x="11.3" y="7.4" width="1.4" height="15.6" ${UF}/><path ${UF} d="M8.4 1.6C6.8 5.4 9 9 12 9S17.2 5.4 15.6 1.6C15.6 4.6 14 6.6 12 6.6S8.4 4.6 8.4 1.6Z"/>`,
+    fire: `<path ${UF} d="M6 21C6 15 9 12.4 12 12.4S18 15 18 21Z"/><path ${US(1.6)} d="M12 12.4V8"/><path ${UF} d="M12 .4C15 2.8 15.6 5.6 13.8 8H10.2C8.4 5.6 9 2.8 12 .4Z"/>`,
+    cannon: `<path ${UF} d="M2.6 14.6L16.8 6.4 19.2 10.8 5 19Z"/><circle cx="8.4" cy="17.4" r="4.4" ${US(1.8)}/><circle cx="8.4" cy="17.4" r="1.2" ${UF}/>`,
+    engine: `<path ${UF} d="M5 23V11H8V8H10.4V11H13.6V8H16V11H19V23Z"/><path ${US(1.8)} d="M12 11L18.6 2.6"/><circle cx="19.6" cy="2.4" r="2" ${UF}/>`
+  },
+  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument */
+  /* Dunkelelfen: Säulen-Pavillon in Purpur und Bronze, Feuerschale auf Dreifuß, Speerständer */
+  feldlager: ({ L, T, ring, fire, yurt, ridge, striped, poly, pagoda }) =>
+      `<rect x="2.6" y="2.6" width="34.8" height="34.8" rx="2" fill="none" stroke="#7a7064" stroke-width="1.4" stroke-dasharray="3 1.2"/>` +
+      ridge(20, 22, 17, 11, '#45304e', '#30203a', '#b8903f') +
+      [5.6, 9.6, 13.6, 17.6, 21.6, 25.6].map(i => `<circle cx="${11.5 + i * 0.97}" cy="16.5" r=".7" fill="#d8b866" ${T}/><circle cx="${11.5 + i * 0.97}" cy="27.5" r=".7" fill="#d8b866" ${T}/>`).join('') +
+      ridge(9.4, 32, 7.4, 4.6, '#45304e', '#30203a', '#b8903f') +
+      ridge(30.6, 32, 7.4, 4.6, '#45304e', '#30203a', '#b8903f') +
+      `<circle cx="29" cy="10.6" r="2.4" fill="#b8903f" ${L}/>` +
+      fire(29, 10.6, 0.7) +
+      `<path d="M8 8L13 13M10 7L15 12M6 10L11 15" stroke="#5a3e22" stroke-width=".7"/><path d="M8 8l-.9-.9M10 7l-.9-.9M6 10l-.9-.9" stroke="#c9c2b4" stroke-width="1.1" stroke-linecap="round"/>`
+});
+
+/* Autobattler · Zwerge: gezeichnete Teile (Umbau Stufe 4, claude/umbau-stufe-4.md) – Plakette, Fahne, Wappenmotive, Feldlager.
+   Lädt nach 40-icons-werkzeug.js: UF, UK, US, UKS (Füllung, Ausstanzung, Strich), hilt, horse, helmBase und die Hilfen für
+   Bogen und Armbrust stehen bereit. Motive sind SVG-Stücke im Feld 24 × 24; welche Einheit welches Motiv zeigt, steht
+   in UICO (40-icons.js) bzw. am Feld bild der Einheit. Fehlt einem Volk ein Motiv, gilt das der Orks. */
+regVolkTeil('zw', {
+  /* Umriss der Plakette (48 × 48) */
+  plakette: polyP(8, 21.6, 22.5),
+  /* Fahne über den Regimentern (44 × 44) */
+  fahne: 'M7 7H37V31H33V35H11V31H7Z',
+  /* Wappenmotive (40-icons.js, UP) */
+  wappenmotive: {
+    sword: `<path ${UF} d="M10.5 15C10.1 9.8 11.4 5.4 15.2 2 14.2 6.2 13.6 10.4 13.5 15Z"/><ellipse cx="12" cy="15.8" rx="3.2" ry="1.2" ${UF}/><rect x="11.1" y="16.6" width="1.8" height="4" ${UF}/><path ${US(0.9)} d="M12 20.6c-1.2 1.2-1.6 2.4-.8 3"/>`,
+    axe: `<rect x="11.2" y="2.5" width="1.6" height="20" rx=".8" ${UF}/><path ${UF} d="M12.6 4H15.8C19.6 5.4 20.8 9.4 20.2 13 18.6 14.2 15.8 14.4 12.6 14Z"/><circle cx="10" cy="5" r="1.4" ${UF}/>`,
+    spear: `<rect x="11.3" y="7" width="1.4" height="16" ${UF}/><path ${UF} d="M12 1L13.5 5.6 12.6 7.4H11.4L10.5 5.6Z"/><path ${UF} d="M12 7.6C14.6 8.2 15.2 10.8 14 12.4 13.6 10.8 12.8 10 12 9.8 11.2 10 10.4 10.8 10 12.4 8.8 10.8 9.4 8.2 12 7.6Z"/>`,
+    pole: `<rect x="11.4" y="4.6" width="1.2" height="18.8" ${UF}/><path ${UF} d="M12.5 1C16.8 2.2 18 5.6 16.4 9.8L12.5 8.8Z"/><path ${UF} d="M11.5 6.4C9 6 8 7.6 8.6 9.6 9.6 8.4 10.4 8.2 11.5 8.4Z"/>`,
+    bow: `<path ${US(2.2)} d="M7.6 1.2C17.6 2.8 19 13.6 7.6 22.8"/><path ${US(0.7)} d="M7.6 1.2V22.8"/>` +
+      uBowArrow,
+    xbow: uXbowBase +
+      `<rect x="9.4" y="3" width="5.2" height="5.6" rx=".8" ${UF}/><path ${US(0.9)} d="M9.6 17.2h4.8M9.6 19.2h4.8"/>`,
+    gun: `<rect x="11.3" y="11" width="1.4" height="12" ${UF}/><rect x="9.8" y="4.6" width="4.4" height="7.4" rx="1" ${UF}/><path ${US(0.8)} d="M9.8 7.2h4.4M9.8 9.6h4.4"/><path ${UF} d="M12 .2C14 1.8 14.6 3.4 13.4 4.6H10.6C9.4 3.4 10 1.8 12 .2Z"/>`,
+    shield: `<rect x="5" y="2.4" width="14" height="19.2" rx="2" ${UF}/><path ${UKS(1)} d="M8 6.4h8M8 10h8M8 13.6h8M8 17.2h8"/>`,
+    helm: `<path ${UF} d="M5 17.4C5 11 8 6.6 12 4.2 16 6.6 19 11 19 17.4Z"/><path ${UF} d="M3.4 17.4H20.6L19.6 20H4.4Z"/><path ${UF} d="M12 4.4C10.6 2.6 11 1 12 .4 13 1 13.4 2.6 12 4.4Z"/><path ${UKS(0.9)} d="M7.6 11.4h8.8M6.6 14.4h10.8"/>`,
+    horse: horse(
+    `<path ${UF} d="M6.6 14C6.2 16 6.8 17.6 8 18.4 7.6 16.8 8 15.4 9 14.2Z"/><circle cx="8" cy="19.2" r="1.4" ${UF}/>`
+    ),
+    staff: `<rect x="11.3" y="8" width="1.4" height="15" ${UF}/><circle cx="12" cy="5" r="3.8" ${US(1.4)}/><circle cx="8.6" cy="7" r="1.1" ${UF}/><circle cx="15.4" cy="7" r="1.1" ${UF}/><path ${US(1.2)} d="M12 1.2V8.8"/>`,
+    fire: `<path ${UF} d="M8.4 22C5.6 22 4.4 19.6 5.6 17.4L10 9.6V5H14V9.6L18.4 17.4C19.6 19.6 18.4 22 15.6 22Z"/><rect x="9" y="2.6" width="6" height="2.4" rx=".8" ${UF}/><circle cx="10.4" cy="17.6" r="1.2" ${UK}/><circle cx="13.8" cy="15.2" r=".9" ${UK}/>`,
+    cannon: `<path ${UF} d="M3 15.2L14.4 8.6 16.6 12.6 5.2 19.2Z"/><path ${UF} d="M14 7.4C16.6 4.6 20.4 4.4 22.4 6.4L20.4 8.2 22.6 10.4C21 12.6 18 13 16.4 12.4Z"/><circle cx="20" cy="6.6" r=".8" fill="none"/><circle cx="8.6" cy="17.6" r="4.2" ${US(1.8)}/><path ${US(1)} d="M8.6 13.4V21.8M4.4 17.6H12.8"/>`,
+    engine: `<path ${US(1.8)} d="M5 22.6L12 9 19 22.6M7.8 17h8.4"/><path ${US(1.6)} d="M3 6.2L21 11.6"/><path ${US(0.8)} d="M3 6.2V12M21 11.6L21 14.6"/><circle cx="3" cy="13.2" r="1.8" ${UF}/>`
+  },
+  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument */
+  /* Zwerge (Kaiserreich der Berge): Pagodenzelte in Lack-Rot und Gold, Lattenzaun, Laternen, Kriegstrommel */
+  feldlager: ({ L, T, ring, fire, yurt, ridge, striped, poly, pagoda }) =>
+      `<rect x="2.4" y="2.4" width="35.2" height="35.2" fill="none" stroke="#6b4a2a" stroke-width="1.1"/><rect x="2.4" y="2.4" width="35.2" height="35.2" fill="none" stroke="#a07a48" stroke-width=".5" stroke-dasharray=".6 1.4"/>` +
+      `<rect x="16" y="1" width="8" height="3" fill="#7f5a3a"/>` +
+      pagoda(20, 22, 15, '#a3302a', '#d9a63c') +
+      pagoda(9.6, 31, 7.4, '#8c2a24', '#d9a63c') +
+      pagoda(30.4, 31, 7.4, '#8c2a24', '#d9a63c') +
+      `<circle cx="15" cy="4.6" r="1.3" fill="#d8402c" ${T}/><circle cx="25" cy="4.6" r="1.3" fill="#d8402c" ${T}/><circle cx="15" cy="4.6" r=".5" fill="#ffd66a"/><circle cx="25" cy="4.6" r=".5" fill="#ffd66a"/>` +
+      `<circle cx="30" cy="11" r="2.8" fill="#7a3a22" ${L}/><circle cx="30" cy="11" r="2" fill="#d8c49a" ${T}/>` +
+      fire(10, 11, 0.8)
+});
+
+/* Autobattler · Orks: gezeichnete Teile (Umbau Stufe 4, claude/umbau-stufe-4.md) – Plakette, Fahne, Wappenmotive, Feldlager.
+   Lädt nach 40-icons-werkzeug.js: UF, UK, US, UKS (Füllung, Ausstanzung, Strich), hilt, horse, helmBase und die Hilfen für
+   Bogen und Armbrust stehen bereit. Motive sind SVG-Stücke im Feld 24 × 24; welche Einheit welches Motiv zeigt, steht
+   in UICO (40-icons.js) bzw. am Feld bild der Einheit. Fehlt einem Volk ein Motiv, gilt das der Orks. */
+regVolkTeil('or', {
+  /* Umriss der Plakette (48 × 48) */
+  plakette: 'M24 2.6L42.4 6.8V22C42.4 33.4 34 41.2 24 45.6 14 41.2 5.6 33.4 5.6 22V6.8Z',
+  /* Fahne über den Regimentern (44 × 44) */
+  fahne: 'M7 7H37V39L22 29.5 7 39Z',
+  /* Wappenmotive (40-icons.js, UP) */
+  wappenmotive: {
+    sword: `<path ${UF} d="M11 15V4L12 1.4 13 4V15Z"/><path ${UF} d="M6.8 14.2H17.2L16.4 16.4H7.6Z"/><rect x="11.1" y="16.4" width="1.8" height="4" ${UF}/><path ${UF} d="M12 19.8L13.6 21.4 12 23 10.4 21.4Z"/>`,
+    axe: `<rect x="11.2" y="5" width="1.6" height="18" rx=".8" ${UF}/><path ${UF} d="M12.6 2.6C16 3.4 18 6.6 17.6 12 17.2 15.4 15.2 17.6 12.6 18.6Z"/>`,
+    spear: `<rect x="11.3" y="6.4" width="1.4" height="16.6" ${UF}/><path ${UF} d="M12 1L13.8 6.6H10.2Z"/><rect x="8.6" y="7.4" width="6.8" height="1.4" rx=".5" ${UF}/>`,
+    pole: `<rect x="11.4" y="7" width="1.2" height="16.5" ${UF}/><path ${UF} d="M11.2 1.4H12.8V8.4H11.2Z"/><path ${UF} d="M12.8 3.6C16.4 3.6 17 6.6 15.6 8.6 14.8 7 14 6.4 12.8 6.4Z"/>`,
+    bow: `<path ${US(2.4)} d="M10 .8C15.8 6 15.8 18 10 23.2"/><path ${US(0.7)} d="M10 .8V23.2"/>` + uBowArrow,
+    xbow: uXbowBase + uXbowBolt + `<circle cx="12" cy="21" r="2.6" ${US(1.4)}/><path ${US(1.2)} d="M9 21h6"/>`,
+    gun: `<path ${UF} d="M8 19L15.6 5.4 18.4 7 10.8 20.6Z"/><path ${UF} d="M8.2 18.4L5.6 22.6 8.6 23.4 10.6 19.8Z"/><rect x="14.8" y="2.6" width="4" height="3" rx="1" transform="rotate(30 16.8 4.1)" ${UF}/>`,
+    shield: `<path ${UF} d="M4 3H20V11C20 16.4 16.2 19.8 12 22 7.8 19.8 4 16.4 4 11Z"/><path ${UKS(1.6)} d="M12 5.6V18.4M7 10H17"/>`,
+    helm: `<path ${UF} d="M5.6 21V7.4C5.6 5 8.4 4 12 4S18.4 5 18.4 7.4V21Z"/><path ${UKS(1.3)} d="M6.4 11h11.2M12 11V19"/>`,
+    horse: horse(
+    `<path ${UF} d="M8.6 6.2L4.2 3.4 7 7.6Z"/><path ${UKS(1)} d="M10.6 14.4L16.6 13.4M11 18.4L17.6 17.4"/>`
+    ),
+    staff: `<rect x="11.3" y="8.4" width="1.4" height="14.6" ${UF}/><path ${US(1.6)} d="M12 9V5.6C12 2.6 17 2.2 17 5.4 17 7.2 15.4 7.8 14.4 7"/>`,
+    fire: `<circle cx="12" cy="15" r="7" ${UF}/><path ${US(1.4)} d="M7.2 9.6C7.2 4.6 16.8 4.6 16.8 9.6"/><path ${UF} d="M12 .6C14 2.2 14.4 4 13.2 5.6H10.8C9.6 4 10 2.2 12 .6Z"/>`,
+    cannon: `<path ${UF} d="M2 13.2L15.6 6.6 18.8 13 5.2 19.6Z"/><path ${UKS(1)} d="M6.4 11.2L9.4 17.2M10.8 9L13.8 15"/><path ${UF} d="M2 20H20V22.6H2Z"/>`,
+    engine: `<path ${US(1.8)} d="M3 22.6H21M6 22.6L12 10 18 22.6"/><path ${US(1.6)} d="M7.4 4.2L18.4 14.4"/><rect x="15.6" y="13.2" width="5" height="4.6" rx=".6" ${UF}/><circle cx="6.6" cy="3.4" r="2" ${UF}/>`
+  },
+  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument */
+  /* Orks (Ritterheer): gestreifte Wappenzelte, Holzpalisade vorn, Pferdekoppel, Schildständer */
+  feldlager: ({ L, T, ring, fire, yurt, ridge, striped, poly, pagoda }) =>
+      ring(30, 17.6, (x, y) => `<circle cx="${x}" cy="${y}" r="1.05" fill="#6b4a2a" ${T}/>`, 0.36) +
+      striped(20, 22, 8, '#9a2a2a', '#ece4d2') +
+      striped(9.4, 30, 4.6, '#2c4a8a', '#ece4d2', 8) +
+      striped(30.6, 30, 4.6, '#2c4a8a', '#ece4d2', 8) +
+      `<path d="M25 9H35" stroke="#5a3e22" stroke-width=".8"/><ellipse cx="27.4" cy="11.6" rx="1.3" ry="2.6" fill="#7a5430" ${T}/><ellipse cx="32" cy="11.6" rx="1.3" ry="2.6" fill="#4a3220" ${T}/>` +
+      `<path d="M7 9h5.6v2.6C12.6 13.6 11 14.8 9.8 15.4 8.6 14.8 7 13.6 7 11.6Z" fill="#2c4a8a" ${L}/><path d="M9.8 9V15" stroke="#ece4d2" stroke-width=".9"/>` +
+      fire(31.6, 19.4, 0.7)
+});
+
+/* Autobattler · Hochelfen: gezeichnete Teile (Umbau Stufe 4, claude/umbau-stufe-4.md) – Plakette, Fahne, Wappenmotive, Feldlager.
+   Lädt nach 40-icons-werkzeug.js: UF, UK, US, UKS (Füllung, Ausstanzung, Strich), hilt, horse, helmBase und die Hilfen für
+   Bogen und Armbrust stehen bereit. Motive sind SVG-Stücke im Feld 24 × 24; welche Einheit welches Motiv zeigt, steht
+   in UICO (40-icons.js) bzw. am Feld bild der Einheit. Fehlt einem Volk ein Motiv, gilt das der Orks. */
+regVolkTeil('he', {
+  /* Umriss der Plakette (48 × 48) */
+  plakette: 'M24 1.4C34.4 8.2 42.8 16.4 42.8 27.4 42.8 38.4 34.4 46.4 24 46.4 13.6 46.4 5.2 38.4 5.2 27.4 5.2 16.4 13.6 8.2 24 1.4Z',
+  /* Fahne über den Regimentern (44 × 44) */
+  fahne: 'M7 7H37V26C37 34.5 30.5 40 22 40 13.5 40 7 34.5 7 26Z',
+  /* Wappenmotive (40-icons.js, UP) */
+  wappenmotive: {
+    sword: `<path ${UF} d="M11.5 15V2.6L12 .8 12.5 2.6V15Z"/><path ${US(1)} d="M9 14.4C9 17.6 15 17.6 15 14.4"/><rect x="11.2" y="15" width="1.6" height="5" ${UF}/><circle cx="12" cy="21.2" r="1.3" ${UF}/>`,
+    axe: `<rect x="11.2" y="3.4" width="1.6" height="19.4" rx=".8" ${UF}/><path ${UF} d="M12.6 6C15.6 6 17.6 7.8 17.6 10.4S15.6 14.6 12.6 14.6Z"/><path ${UF} d="M11.2 3.6L12 .6 12.8 3.6ZM11.2 8H8.4L11.2 10Z"/>`,
+    spear: `<rect x="11.3" y="7.4" width="1.4" height="15.6" ${UF}/><path ${UF} d="M12 .6L13.4 4.8H15.8L13 8H11L8.2 4.8H10.6Z"/>`,
+    pole: `<rect x="11.55" y="4" width=".9" height="19.6" ${UF}/><path ${UF} d="M12 .2L13.1 4.6H10.9Z"/><path ${US(0.8)} d="M10.4 6.4h3.2"/>`,
+    bow: `<path ${US(2)} d="M7.6 2.4C14.4 2.4 11.6 9.4 16.4 12 11.6 14.6 14.4 21.6 7.6 21.6"/><path ${US(0.7)} d="M7.6 2.4V21.6"/>` +
+      uBowArrow,
+    xbow: uXbowBase + `<path ${US(1.2)} d="M12 5V12"/><path ${UF} d="M12 .2L13.8 3.2 12 6.2 10.2 3.2Z"/>`,
+    gun: `<rect x="11.3" y="1" width="1.4" height="13.6" rx=".4" ${UF}/><path ${UF} d="M10.6 13.6H13.4L14.8 22.8H10.2Z"/><rect x="13.2" y="11" width="2.4" height="1.6" ${UF}/><circle cx="12" cy="1.4" r="1.2" ${UF}/>`,
+    shield: `<ellipse cx="12" cy="12" rx="7.6" ry="10.2" ${UF}/><path ${UK} d="M12 6.2L13.4 10.6 18 10.6 14.3 13.3 15.7 17.8 12 15 8.3 17.8 9.7 13.3 6 10.6 10.6 10.6Z"/>`,
+    helm: `<path ${UF} d="M7.2 15.6C7.2 11 9.2 8.2 12 8.2S16.8 11 16.8 15.6Z"/><path ${UF} d="M2.4 15.4C6 18.4 18 18.4 21.6 15.4 21 18.8 3 18.8 2.4 15.4Z"/><path ${UF} d="M12 8.4C11.4 5 13.4 2 17.6 1.2 15.4 3 15 5.6 15.2 8.4 14 7.6 13 7.6 12 8.4Z"/>`,
+    horse: horse(
+    `<path ${UF} d="M13.4 5.2C12.8 2.6 13.8 .8 15.6.4 15 1.8 15.2 3.4 16 4.6 16.4 2.8 17.6 1.6 19.2 1.4 17.8 2.8 17.4 4.6 17.8 6.4Z"/><path ${UKS(0.8)} d="M6.8 10.6L10.4 9"/>`
+    ),
+    staff: `<rect x="11.3" y="8" width="1.4" height="15" ${UF}/><path ${UF} d="M12 0L14.2 4.4 12 8.8 9.8 4.4Z"/><path ${US(0.8)} opacity=".5" d="M7.6 4.4h8.8M12 .8V8"/>`,
+    fire: `<circle cx="11" cy="15" r="7" ${UF}/><rect x="13.8" y="6.4" width="3" height="3" rx=".6" transform="rotate(40 15.3 7.9)" ${UF}/><path ${US(1.1)} d="M16.6 6.4C17.4 4.6 18.8 4 20 4.4"/><path ${UF} d="M21 1.6L21.6 3.4 23.4 3.4 22 4.6 22.6 6.4 21 5.2 19.4 6.4 20 4.6 18.6 3.4 20.4 3.4Z"/>`,
+    cannon: `<path ${UF} d="M2.6 15.4L19.6 6.6 20.8 9 3.8 17.8Z"/><circle cx="7" cy="18" r="3.8" ${US(1.6)}/><circle cx="15" cy="18" r="3.8" ${US(1.6)}/><path ${US(1.4)} d="M7 18H15"/>`,
+    engine: `<path ${UF} d="M4.6 22.6L6.4 13.2C6.6 10.4 9 8.6 12 8.6S17.4 10.4 17.6 13.2L19.4 22.6Z"/><ellipse cx="12" cy="8.8" rx="5.8" ry="2" ${UF}/><circle cx="13.4" cy="3" r="2.2" ${UF}/><path ${UKS(0.9)} d="M6 17.6h12"/>`
+  },
+  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument */
+  /* Hochelfen: sechseckige Pavillons in Weiß und Blau, Schanzkörbe, Feldgeschütz */
+  feldlager: ({ L, T, ring, fire, yurt, ridge, striped, poly, pagoda }) =>
+      ring(18, 17.2, (x, y) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#a8895a" ${T}/><path d="M${x - 0.8} ${y}h1.6M${x} ${y - 0.8}v1.6" stroke="#6b4a2a" stroke-width=".35"/>`, 0.42) +
+      poly(20, 22, 8.6, 6, '#eef1f4', '#cfd7e2', '#3c5d9c') +
+      poly(9.6, 30, 4.6, 6, '#eef1f4', '#cfd7e2', '#3c5d9c') +
+      poly(30.4, 30, 4.6, 6, '#eef1f4', '#cfd7e2', '#3c5d9c') +
+      `<rect x="9" y="7" width="2" height="8.4" rx=".6" fill="#3b3b40" ${T}/><circle cx="7.4" cy="13.4" r="1.7" fill="none" stroke="#5a3e22" stroke-width=".8"/><circle cx="12.6" cy="13.4" r="1.7" fill="none" stroke="#5a3e22" stroke-width=".8"/>` +
+      `<circle cx="29" cy="10" r="1.1" fill="#7a5530" ${T}/><circle cx="31.2" cy="11.2" r="1.1" fill="#7a5530" ${T}/><circle cx="29.2" cy="12.4" r="1.1" fill="#7a5530" ${T}/>`
+});
+
+/* Autobattler · Wappenbilder der Einheiten, Fahnen, Gegenstands- und Steinbilder (zweiter Teil von 40-icons; die Werkzeuge
+   stehen in 40-icons-werkzeug.js, die Motive je Volk in src/inhalt/voelker/<kürzel>/<kürzel>-bilder.js) */
+Object.assign(FSH, volkTeil('plakette'));
+/* Motiv n je Volk aus den Paketen (Teil wappenmotive) */
+const volkMotiv = n => Object.fromEntries(Object.entries(volkTeil('wappenmotive')).filter(([, M]) => M[n] !== undefined).map(([f, M]) => [f, M[n]]));
 const UP = {
   /* ---------- Rollenmotive je Volk ---------- */
-  sword: {
-    ba: `<path ${UF} d="M10.2 15V5.4L14 2.4V15Z"/>` + hilt(7.6),
-    de: `<path ${UF} d="M12 1.8C14.2 4.8 14.4 9.6 13.2 15H10.8C9.6 9.6 9.8 4.8 12 1.8Z"/>` + hilt(6),
-    zw: `<path ${UF} d="M10.5 15C10.1 9.8 11.4 5.4 15.2 2 14.2 6.2 13.6 10.4 13.5 15Z"/><ellipse cx="12" cy="15.8" rx="3.2" ry="1.2" ${UF}/><rect x="11.1" y="16.6" width="1.8" height="4" ${UF}/><path ${US(0.9)} d="M12 20.6c-1.2 1.2-1.6 2.4-.8 3"/>`,
-    or: `<path ${UF} d="M11 15V4L12 1.4 13 4V15Z"/><path ${UF} d="M6.8 14.2H17.2L16.4 16.4H7.6Z"/><rect x="11.1" y="16.4" width="1.8" height="4" ${UF}/><path ${UF} d="M12 19.8L13.6 21.4 12 23 10.4 21.4Z"/>`,
-    he: `<path ${UF} d="M11.5 15V2.6L12 .8 12.5 2.6V15Z"/><path ${US(1)} d="M9 14.4C9 17.6 15 17.6 15 14.4"/><rect x="11.2" y="15" width="1.6" height="5" ${UF}/><circle cx="12" cy="21.2" r="1.3" ${UF}/>`
-  },
-  axe: {
-    ba: `<rect x="11.2" y="3" width="1.6" height="19.5" rx=".8" ${UF}/><path ${UF} d="M12.6 4.2C16.2 3.6 19.8 5.4 20.3 9.6 19.9 12.8 17.6 14.4 15 15L14 11.8 12.6 10.6Z"/>`,
-    de: `<rect x="11.2" y="2" width="1.6" height="20.5" rx=".8" ${UF}/><path ${UF} d="M12.6 5C16.6 3.6 19.8 5.6 19.8 9.2S16.6 14.6 12.6 13.2ZM11.4 5C7.4 3.6 4.2 5.6 4.2 9.2S7.4 14.6 11.4 13.2Z"/>`,
-    zw: `<rect x="11.2" y="2.5" width="1.6" height="20" rx=".8" ${UF}/><path ${UF} d="M12.6 4H15.8C19.6 5.4 20.8 9.4 20.2 13 18.6 14.2 15.8 14.4 12.6 14Z"/><circle cx="10" cy="5" r="1.4" ${UF}/>`,
-    or: `<rect x="11.2" y="5" width="1.6" height="18" rx=".8" ${UF}/><path ${UF} d="M12.6 2.6C16 3.4 18 6.6 17.6 12 17.2 15.4 15.2 17.6 12.6 18.6Z"/>`,
-    he: `<rect x="11.2" y="3.4" width="1.6" height="19.4" rx=".8" ${UF}/><path ${UF} d="M12.6 6C15.6 6 17.6 7.8 17.6 10.4S15.6 14.6 12.6 14.6Z"/><path ${UF} d="M11.2 3.6L12 .6 12.8 3.6ZM11.2 8H8.4L11.2 10Z"/>`
-  },
-  spear: {
-    ba: `<rect x="11.3" y="7" width="1.4" height="16" ${UF}/><path ${UF} d="M12 .8L14.6 7.6 12.9 6.9 13.7 9.2 12 8.3 10.3 9.2 11.1 6.9 9.4 7.6Z"/>`,
-    de: `<rect x="11.3" y="8" width="1.4" height="13.6" ${UF}/><path ${UF} d="M12 .8C14 3.4 14.1 6 12.9 8.6H11.1C9.9 6 10 3.4 12 .8ZM11.2 21.4L12 23.8 12.8 21.4Z"/>`,
-    zw: `<rect x="11.3" y="7" width="1.4" height="16" ${UF}/><path ${UF} d="M12 1L13.5 5.6 12.6 7.4H11.4L10.5 5.6Z"/><path ${UF} d="M12 7.6C14.6 8.2 15.2 10.8 14 12.4 13.6 10.8 12.8 10 12 9.8 11.2 10 10.4 10.8 10 12.4 8.8 10.8 9.4 8.2 12 7.6Z"/>`,
-    or: `<rect x="11.3" y="6.4" width="1.4" height="16.6" ${UF}/><path ${UF} d="M12 1L13.8 6.6H10.2Z"/><rect x="8.6" y="7.4" width="6.8" height="1.4" rx=".5" ${UF}/>`,
-    he: `<rect x="11.3" y="7.4" width="1.4" height="15.6" ${UF}/><path ${UF} d="M12 .6L13.4 4.8H15.8L13 8H11L8.2 4.8H10.6Z"/>`
-  },
-  pole: {
-    ba: `<rect x="11.3" y="4" width="1.4" height="19" ${UF}/><path ${UF} d="M12.6 2C17 3.2 18 7.4 15.8 11L12.6 10Z"/>`,
-    de: `<rect x="11.5" y="5" width="1" height="18.5" ${UF}/><path ${UF} d="M12 .4L13.2 5.4H10.8Z"/><rect x="10.8" y="12" width="2.4" height="1" ${UF}/><rect x="10.8" y="17" width="2.4" height="1" ${UF}/>`,
-    zw: `<rect x="11.4" y="4.6" width="1.2" height="18.8" ${UF}/><path ${UF} d="M12.5 1C16.8 2.2 18 5.6 16.4 9.8L12.5 8.8Z"/><path ${UF} d="M11.5 6.4C9 6 8 7.6 8.6 9.6 9.6 8.4 10.4 8.2 11.5 8.4Z"/>`,
-    or: `<rect x="11.4" y="7" width="1.2" height="16.5" ${UF}/><path ${UF} d="M11.2 1.4H12.8V8.4H11.2Z"/><path ${UF} d="M12.8 3.6C16.4 3.6 17 6.6 15.6 8.6 14.8 7 14 6.4 12.8 6.4Z"/>`,
-    he: `<rect x="11.55" y="4" width=".9" height="19.6" ${UF}/><path ${UF} d="M12 .2L13.1 4.6H10.9Z"/><path ${US(0.8)} d="M10.4 6.4h3.2"/>`
-  },
-  bow: (() => {
-    const arrow = `<path ${US(1.4)} d="M3 12H18.6"/><path ${UF} d="M21.6 12L17.6 9.8V14.2Z"/><path ${US(1)} d="M3.4 12L1.8 10.2M3.4 12L1.8 13.8"/>`;
-    return {
-      ba:
-        `<path ${US(2.2)} d="M9 4.2C16.4 6.4 16.4 17.6 9 19.8"/><path ${US(1.4)} d="M9 4.2L7.4 2.8M9 19.8L7.4 21.2"/><path ${US(0.7)} d="M9 4.2V19.8"/>` +
-        arrow,
-      de:
-        `<path ${US(2.4)} d="M7.6 2.4C18.6 5 18.6 19 7.6 21.6"/><path ${US(0.7)} d="M7.6 2.4V21.6"/>` + arrow,
-      zw:
-        `<path ${US(2.2)} d="M7.6 1.2C17.6 2.8 19 13.6 7.6 22.8"/><path ${US(0.7)} d="M7.6 1.2V22.8"/>` +
-        arrow,
-      or: `<path ${US(2.4)} d="M10 .8C15.8 6 15.8 18 10 23.2"/><path ${US(0.7)} d="M10 .8V23.2"/>` + arrow,
-      he:
-        `<path ${US(2)} d="M7.6 2.4C14.4 2.4 11.6 9.4 16.4 12 11.6 14.6 14.4 21.6 7.6 21.6"/><path ${US(0.7)} d="M7.6 2.4V21.6"/>` +
-        arrow
-    };
-  })(),
-  xbow: (() => {
-    const base = `<rect x="11" y="6.4" width="2" height="15.6" rx=".6" ${UF}/><path ${US(2)} d="M3.6 9.6Q12 3.4 20.4 9.6"/><path ${US(0.7)} d="M3.6 9.6L12 14 20.4 9.6"/>`,
-      bolt = `<path ${US(1.2)} d="M12 2.6V12"/><path ${UF} d="M12 .6L13.4 3.4H10.6Z"/>`;
-    return {
-      ba: base + bolt + `<path ${UF} d="M9 16L12 14.6 15 16 12 17.6Z"/>`,
-      de: base + bolt + `<circle cx="12" cy="20.6" r="1.6" ${UF}/>`,
-      zw:
-        base +
-        `<rect x="9.4" y="3" width="5.2" height="5.6" rx=".8" ${UF}/><path ${US(0.9)} d="M9.6 17.2h4.8M9.6 19.2h4.8"/>`,
-      or: base + bolt + `<circle cx="12" cy="21" r="2.6" ${US(1.4)}/><path ${US(1.2)} d="M9 21h6"/>`,
-      he: base + `<path ${US(1.2)} d="M12 5V12"/><path ${UF} d="M12 .2L13.8 3.2 12 6.2 10.2 3.2Z"/>`
-    };
-  })(),
-  gun: {
-    ba: `<rect x="5" y="9" width="12" height="11" rx="3.2" ${UF}/><path ${US(1)} d="M5.6 12.4h10.8M5.6 16.6h10.8"/><path ${US(1.2)} d="M11 9C11 6 13.6 5 15.6 3.6"/><path ${UF} d="M16.4 1.2L17.4 3.2 19.6 3 18 4.6 18.8 6.8 16.8 5.6 15 6.6 15.6 4.4Z"/>`,
-    de: `<rect x="7" y="9" width="7" height="12.6" rx="3.2" ${UF}/><path ${US(1.6)} d="M10.5 9V6.6L15.4 4"/><path ${UF} d="M15 3.2L19.6.8 19.4 6.8 16 5.6Z"/><path ${UF} d="M19.8 2.2C22.4 2.8 23.4 5 22.2 6.8 21.8 5.2 21 4.4 19.8 4.4Z" opacity=".7"/>`,
-    zw: `<rect x="11.3" y="11" width="1.4" height="12" ${UF}/><rect x="9.8" y="4.6" width="4.4" height="7.4" rx="1" ${UF}/><path ${US(0.8)} d="M9.8 7.2h4.4M9.8 9.6h4.4"/><path ${UF} d="M12 .2C14 1.8 14.6 3.4 13.4 4.6H10.6C9.4 3.4 10 1.8 12 .2Z"/>`,
-    or: `<path ${UF} d="M8 19L15.6 5.4 18.4 7 10.8 20.6Z"/><path ${UF} d="M8.2 18.4L5.6 22.6 8.6 23.4 10.6 19.8Z"/><rect x="14.8" y="2.6" width="4" height="3" rx="1" transform="rotate(30 16.8 4.1)" ${UF}/>`,
-    he: `<rect x="11.3" y="1" width="1.4" height="13.6" rx=".4" ${UF}/><path ${UF} d="M10.6 13.6H13.4L14.8 22.8H10.2Z"/><rect x="13.2" y="11" width="2.4" height="1.6" ${UF}/><circle cx="12" cy="1.4" r="1.2" ${UF}/>`
-  },
-  shield: {
-    ba: `<circle cx="12" cy="12" r="9.6" ${UF}/><circle cx="12" cy="12" r="6.4" ${UKS(1)}/><circle cx="12" cy="12" r="2.4" ${UK}/>`,
-    de: `<circle cx="12" cy="12" r="9.8" ${UF}/><path ${UKS(1.6)} d="M7.6 16.4L12 6.4 16.4 16.4"/>`,
-    zw: `<rect x="5" y="2.4" width="14" height="19.2" rx="2" ${UF}/><path ${UKS(1)} d="M8 6.4h8M8 10h8M8 13.6h8M8 17.2h8"/>`,
-    or: `<path ${UF} d="M4 3H20V11C20 16.4 16.2 19.8 12 22 7.8 19.8 4 16.4 4 11Z"/><path ${UKS(1.6)} d="M12 5.6V18.4M7 10H17"/>`,
-    he: `<ellipse cx="12" cy="12" rx="7.6" ry="10.2" ${UF}/><path ${UK} d="M12 6.2L13.4 10.6 18 10.6 14.3 13.3 15.7 17.8 12 15 8.3 17.8 9.7 13.3 6 10.6 10.6 10.6Z"/>`
-  },
-  helm: {
-    ba:
-      helmBase +
-      `<path ${UF} d="M6.6 11.4C3.4 10.6 2.2 6.8 2.8 3.4 4.4 6.6 6.2 8 8.8 8.6ZM17.4 11.4C20.6 10.6 21.8 6.8 21.2 3.4 19.6 6.6 17.8 8 15.2 8.6Z"/><rect x="11.2" y="11" width="1.6" height="6" ${UK}/>`,
-    de: `<path ${UF} d="M6.4 21C5.8 14 7 6.6 12 6.6S18.2 14 17.6 21H14.6L13 15.4H11L9.4 21Z"/><path ${UF} d="M4.6 7.6C6.8 2.4 17.2 2.4 19.4 7.6 17 5.6 7 5.6 4.6 7.6Z"/><path ${UKS(1)} d="M8 12.6h3M13 12.6h3"/>`,
-    zw: `<path ${UF} d="M5 17.4C5 11 8 6.6 12 4.2 16 6.6 19 11 19 17.4Z"/><path ${UF} d="M3.4 17.4H20.6L19.6 20H4.4Z"/><path ${UF} d="M12 4.4C10.6 2.6 11 1 12 .4 13 1 13.4 2.6 12 4.4Z"/><path ${UKS(0.9)} d="M7.6 11.4h8.8M6.6 14.4h10.8"/>`,
-    or: `<path ${UF} d="M5.6 21V7.4C5.6 5 8.4 4 12 4S18.4 5 18.4 7.4V21Z"/><path ${UKS(1.3)} d="M6.4 11h11.2M12 11V19"/>`,
-    he: `<path ${UF} d="M7.2 15.6C7.2 11 9.2 8.2 12 8.2S16.8 11 16.8 15.6Z"/><path ${UF} d="M2.4 15.4C6 18.4 18 18.4 21.6 15.4 21 18.8 3 18.8 2.4 15.4Z"/><path ${UF} d="M12 8.4C11.4 5 13.4 2 17.6 1.2 15.4 3 15 5.6 15.2 8.4 14 7.6 13 7.6 12 8.4Z"/>`
-  },
-  horse: {
-    ba: horse(`<path ${UF} d="M16.2 10.4L19.6 9.4 17.4 12.2 20.6 13 17.8 14.6 20.4 16.6 18.4 17Z"/>`),
-    de: horse(`<path ${UF} d="M12.4 4.8C13 1.4 17 .2 20 1.6 17.4 2.2 15.4 3.8 14.6 6.2Z"/>`),
-    zw: horse(
-      `<path ${UF} d="M6.6 14C6.2 16 6.8 17.6 8 18.4 7.6 16.8 8 15.4 9 14.2Z"/><circle cx="8" cy="19.2" r="1.4" ${UF}/>`
-    ),
-    or: horse(
-      `<path ${UF} d="M8.6 6.2L4.2 3.4 7 7.6Z"/><path ${UKS(1)} d="M10.6 14.4L16.6 13.4M11 18.4L17.6 17.4"/>`
-    ),
-    he: horse(
-      `<path ${UF} d="M13.4 5.2C12.8 2.6 13.8 .8 15.6.4 15 1.8 15.2 3.4 16 4.6 16.4 2.8 17.6 1.6 19.2 1.4 17.8 2.8 17.4 4.6 17.8 6.4Z"/><path ${UKS(0.8)} d="M6.8 10.6L10.4 9"/>`
-    )
-  },
-  staff: {
-    ba: `<rect x="11.3" y="6" width="1.4" height="17" ${UF}/><path ${US(1.3)} d="M12 6.6L8.4 2.4M12 6.6L15.6 2.4M10 4.4L8 5M14 4.4L16 5"/><path ${UF} d="M12 9.4L9.4 13.4 10.2 9.4ZM12 9.4L14.6 13.4 13.8 9.4Z"/>`,
-    de: `<rect x="11.3" y="7.4" width="1.4" height="15.6" ${UF}/><path ${UF} d="M8.4 1.6C6.8 5.4 9 9 12 9S17.2 5.4 15.6 1.6C15.6 4.6 14 6.6 12 6.6S8.4 4.6 8.4 1.6Z"/>`,
-    zw: `<rect x="11.3" y="8" width="1.4" height="15" ${UF}/><circle cx="12" cy="5" r="3.8" ${US(1.4)}/><circle cx="8.6" cy="7" r="1.1" ${UF}/><circle cx="15.4" cy="7" r="1.1" ${UF}/><path ${US(1.2)} d="M12 1.2V8.8"/>`,
-    or: `<rect x="11.3" y="8.4" width="1.4" height="14.6" ${UF}/><path ${US(1.6)} d="M12 9V5.6C12 2.6 17 2.2 17 5.4 17 7.2 15.4 7.8 14.4 7"/>`,
-    he: `<rect x="11.3" y="8" width="1.4" height="15" ${UF}/><path ${UF} d="M12 0L14.2 4.4 12 8.8 9.8 4.4Z"/><path ${US(0.8)} opacity=".5" d="M7.6 4.4h8.8M12 .8V8"/>`
-  },
-  fire: {
-    ba: `<rect x="11.2" y="10" width="1.6" height="13" rx=".6" ${UF}/><path ${UF} d="M12 .6C15.6 3.6 16.8 7 14.6 10.6H9.4C7.2 7 8.4 3.6 12 .6Z"/><path ${UF} opacity=".5" d="M8.6 8.4C6.4 7 6.4 4.8 7.6 3.4 8 5 8.8 6 10 6.4Z"/>`,
-    de: `<path ${UF} d="M6 21C6 15 9 12.4 12 12.4S18 15 18 21Z"/><path ${US(1.6)} d="M12 12.4V8"/><path ${UF} d="M12 .4C15 2.8 15.6 5.6 13.8 8H10.2C8.4 5.6 9 2.8 12 .4Z"/>`,
-    zw: `<path ${UF} d="M8.4 22C5.6 22 4.4 19.6 5.6 17.4L10 9.6V5H14V9.6L18.4 17.4C19.6 19.6 18.4 22 15.6 22Z"/><rect x="9" y="2.6" width="6" height="2.4" rx=".8" ${UF}/><circle cx="10.4" cy="17.6" r="1.2" ${UK}/><circle cx="13.8" cy="15.2" r=".9" ${UK}/>`,
-    or: `<circle cx="12" cy="15" r="7" ${UF}/><path ${US(1.4)} d="M7.2 9.6C7.2 4.6 16.8 4.6 16.8 9.6"/><path ${UF} d="M12 .6C14 2.2 14.4 4 13.2 5.6H10.8C9.6 4 10 2.2 12 .6Z"/>`,
-    he: `<circle cx="11" cy="15" r="7" ${UF}/><rect x="13.8" y="6.4" width="3" height="3" rx=".6" transform="rotate(40 15.3 7.9)" ${UF}/><path ${US(1.1)} d="M16.6 6.4C17.4 4.6 18.8 4 20 4.4"/><path ${UF} d="M21 1.6L21.6 3.4 23.4 3.4 22 4.6 22.6 6.4 21 5.2 19.4 6.4 20 4.6 18.6 3.4 20.4 3.4Z"/>`
-  },
-  cannon: {
-    ba: `<path ${UF} d="M2.6 14.6L16.8 6.4 19.2 10.8 5 19Z"/><circle cx="8.4" cy="17.4" r="4.4" ${US(1.8)}/><circle cx="8.4" cy="17.4" r="1.2" ${UF}/>`,
-    de: `<path ${UF} d="M2.6 14.6L16.8 6.4 19.2 10.8 5 19Z"/><circle cx="8.4" cy="17.4" r="4.4" ${US(1.8)}/><circle cx="8.4" cy="17.4" r="1.2" ${UF}/>`,
-    zw: `<path ${UF} d="M3 15.2L14.4 8.6 16.6 12.6 5.2 19.2Z"/><path ${UF} d="M14 7.4C16.6 4.6 20.4 4.4 22.4 6.4L20.4 8.2 22.6 10.4C21 12.6 18 13 16.4 12.4Z"/><circle cx="20" cy="6.6" r=".8" fill="none"/><circle cx="8.6" cy="17.6" r="4.2" ${US(1.8)}/><path ${US(1)} d="M8.6 13.4V21.8M4.4 17.6H12.8"/>`,
-    or: `<path ${UF} d="M2 13.2L15.6 6.6 18.8 13 5.2 19.6Z"/><path ${UKS(1)} d="M6.4 11.2L9.4 17.2M10.8 9L13.8 15"/><path ${UF} d="M2 20H20V22.6H2Z"/>`,
-    he: `<path ${UF} d="M2.6 15.4L19.6 6.6 20.8 9 3.8 17.8Z"/><circle cx="7" cy="18" r="3.8" ${US(1.6)}/><circle cx="15" cy="18" r="3.8" ${US(1.6)}/><path ${US(1.4)} d="M7 18H15"/>`
-  },
-  engine: {
-    ba: `<path ${US(2.2)} d="M12 23V12M12 12L6 3.4M12 12L18 3.4"/><path ${US(1)} d="M6 3.4C8 8 16 8 18 3.4"/><circle cx="12" cy="7.2" r="2.6" ${UF}/>`,
-    de: `<path ${UF} d="M5 23V11H8V8H10.4V11H13.6V8H16V11H19V23Z"/><path ${US(1.8)} d="M12 11L18.6 2.6"/><circle cx="19.6" cy="2.4" r="2" ${UF}/>`,
-    zw: `<path ${US(1.8)} d="M5 22.6L12 9 19 22.6M7.8 17h8.4"/><path ${US(1.6)} d="M3 6.2L21 11.6"/><path ${US(0.8)} d="M3 6.2V12M21 11.6L21 14.6"/><circle cx="3" cy="13.2" r="1.8" ${UF}/>`,
-    or: `<path ${US(1.8)} d="M3 22.6H21M6 22.6L12 10 18 22.6"/><path ${US(1.6)} d="M7.4 4.2L18.4 14.4"/><rect x="15.6" y="13.2" width="5" height="4.6" rx=".6" ${UF}/><circle cx="6.6" cy="3.4" r="2" ${UF}/>`,
-    he: `<path ${UF} d="M4.6 22.6L6.4 13.2C6.6 10.4 9 8.6 12 8.6S17.4 10.4 17.6 13.2L19.4 22.6Z"/><ellipse cx="12" cy="8.8" rx="5.8" ry="2" ${UF}/><circle cx="13.4" cy="3" r="2.2" ${UF}/><path ${UKS(0.9)} d="M6 17.6h12"/>`
-  },
+  sword: volkMotiv('sword'),
+  axe: volkMotiv('axe'),
+  spear: volkMotiv('spear'),
+  pole: volkMotiv('pole'),
+  bow: volkMotiv('bow'),
+  xbow: volkMotiv('xbow'),
+  gun: volkMotiv('gun'),
+  shield: volkMotiv('shield'),
+  helm: volkMotiv('helm'),
+  horse: volkMotiv('horse'),
+  staff: volkMotiv('staff'),
+  fire: volkMotiv('fire'),
+  cannon: volkMotiv('cannon'),
+  engine: volkMotiv('engine'),
   /* ---------- Sondermotive ---------- */
   bear: `<circle cx="5.6" cy="6" r="3" ${UF}/><circle cx="18.4" cy="6" r="3" ${UF}/><path ${UF} d="M12 4.4C17.6 4.4 20.4 9 19.6 14 18.8 19.4 15 22 12 22S5.2 19.4 4.4 14C3.6 9 6.4 4.4 12 4.4Z"/><ellipse cx="12" cy="16.6" rx="3.6" ry="2.8" ${UK}/>`,
   wolf: `<path ${UF} d="M4.4 1.4L9.4 7.2H14.6L19.6 1.4 19.4 10.4C19.4 15.6 15.8 19.4 12 23 8.2 19.4 4.6 15.6 4.6 10.4Z"/><path ${UK} d="M8.4 11.6L10.6 12.6 8.6 13.2ZM15.6 11.6L13.4 12.6 15.4 13.2Z"/>`,
@@ -40381,7 +40402,7 @@ const UICO = {
 /* seltene Einheiten (18-rare.js) bringen ihr Icon selbst mit */
 Object.keys(RARE).forEach(t => U[t] && (UICO[t] = RARE[t].ic));
 /* neue Einheiten aus den Rollen (18-roles.js) ebenso */
-Object.keys(NEWU).forEach(t => U[t] && NEWU[t].ic && (UICO[t] = NEWU[t].ic));
+Object.keys(UBILD).forEach(t => U[t] && (UICO[t] = UBILD[t]));
 /* neue Völker (19-volk-*.js): Icons ihrer Einheiten und neue Motive der Bildsprache */
 for (const f in VOLK) {
   Object.assign(UICO, VOLK[f].uico || {});
@@ -40455,13 +40476,7 @@ function uIconsInit() {
   );
 }
 /* Feldzeichen über einem Regiment: Fahne in Volksform, Symbol (bei Kombis das Wappen), Sterne */
-const FLAG = {
-  ba: 'M7 7H37V30L34 33.5 31 30 28 34 25 30 22 34 19 30 16 34 13 30 10 33.5 7 30Z',
-  de: 'M7 7H37V27L22 42 7 27Z',
-  zw: 'M7 7H37V31H33V35H11V31H7Z',
-  or: 'M7 7H37V39L22 29.5 7 39Z',
-  he: 'M7 7H37V26C37 34.5 30.5 40 22 40 13.5 40 7 34.5 7 26Z'
-};
+const FLAG = volkTeil('fahne');
 for (const f in VOLK) if (VOLK[f].flag) FLAG[f] = VOLK[f].flag;
 function bannerSVG(t, side, st, el0) {
   const T = U[t],
@@ -40916,53 +40931,9 @@ const CAMPO = (() => {
         k = w * 0.12;
       return `<path d="M${x - h} ${y - h}Q${x} ${y - h + k} ${x + h} ${y - h}Q${x + h - k} ${y} ${x + h} ${y + h}Q${x} ${y + h - k} ${x - h} ${y + h}Q${x - h + k} ${y} ${x - h} ${y - h}Z" fill="${c}" ${L}/><path d="M${x - h} ${y - h}L${x + h} ${y + h}M${x + h} ${y - h}L${x - h} ${y + h}" stroke="${g}" stroke-width=".6"/><rect x="${x - w * 0.12}" y="${y - w * 0.12}" width="${w * 0.24}" height="${w * 0.24}" fill="${g}" ${T}/>`;
     };
-  return {
-    /* Barbaren: Jurten aus Häuten, Pfahlring mit Tor, Totem mit Schädel, Feuergrube */
-    ba: () =>
-      ring(26, 17.6, (x, y) => `<circle cx="${x}" cy="${y}" r="1.15" fill="#6b4a2a" ${T}/>`, 0.32) +
-      yurt(20, 22.5, 7, '#9a7650', '#7a5a38') +
-      yurt(9.6, 27.4, 4.3, '#8b6a45', '#6c5034') +
-      yurt(30.4, 27.4, 4.3, '#8b6a45', '#6c5034') +
-      fire(29, 12.4) +
-      `<circle cx="11" cy="12.4" r="1.4" fill="#5a3e22" ${T}/><path d="M9 10.8C8 9.4 8.4 8.2 9.2 7.8M13 10.8C14 9.4 13.6 8.2 12.8 7.8" stroke="#e8dcbf" stroke-width=".7" fill="none"/><circle cx="11" cy="11" r="1.1" fill="#e8dcbf" ${T}/>`,
-    /* Dunkelelfen: Säulen-Pavillon in Purpur und Bronze, Feuerschale auf Dreifuß, Speerständer */
-    de: () =>
-      `<rect x="2.6" y="2.6" width="34.8" height="34.8" rx="2" fill="none" stroke="#7a7064" stroke-width="1.4" stroke-dasharray="3 1.2"/>` +
-      ridge(20, 22, 17, 11, '#45304e', '#30203a', '#b8903f') +
-      [5.6, 9.6, 13.6, 17.6, 21.6, 25.6].map(i => `<circle cx="${11.5 + i * 0.97}" cy="16.5" r=".7" fill="#d8b866" ${T}/><circle cx="${11.5 + i * 0.97}" cy="27.5" r=".7" fill="#d8b866" ${T}/>`).join('') +
-      ridge(9.4, 32, 7.4, 4.6, '#45304e', '#30203a', '#b8903f') +
-      ridge(30.6, 32, 7.4, 4.6, '#45304e', '#30203a', '#b8903f') +
-      `<circle cx="29" cy="10.6" r="2.4" fill="#b8903f" ${L}/>` +
-      fire(29, 10.6, 0.7) +
-      `<path d="M8 8L13 13M10 7L15 12M6 10L11 15" stroke="#5a3e22" stroke-width=".7"/><path d="M8 8l-.9-.9M10 7l-.9-.9M6 10l-.9-.9" stroke="#c9c2b4" stroke-width="1.1" stroke-linecap="round"/>`,
-    /* Zwerge (Kaiserreich der Berge): Pagodenzelte in Lack-Rot und Gold, Lattenzaun, Laternen, Kriegstrommel */
-    zw: () =>
-      `<rect x="2.4" y="2.4" width="35.2" height="35.2" fill="none" stroke="#6b4a2a" stroke-width="1.1"/><rect x="2.4" y="2.4" width="35.2" height="35.2" fill="none" stroke="#a07a48" stroke-width=".5" stroke-dasharray=".6 1.4"/>` +
-      `<rect x="16" y="1" width="8" height="3" fill="#7f5a3a"/>` +
-      pagoda(20, 22, 15, '#a3302a', '#d9a63c') +
-      pagoda(9.6, 31, 7.4, '#8c2a24', '#d9a63c') +
-      pagoda(30.4, 31, 7.4, '#8c2a24', '#d9a63c') +
-      `<circle cx="15" cy="4.6" r="1.3" fill="#d8402c" ${T}/><circle cx="25" cy="4.6" r="1.3" fill="#d8402c" ${T}/><circle cx="15" cy="4.6" r=".5" fill="#ffd66a"/><circle cx="25" cy="4.6" r=".5" fill="#ffd66a"/>` +
-      `<circle cx="30" cy="11" r="2.8" fill="#7a3a22" ${L}/><circle cx="30" cy="11" r="2" fill="#d8c49a" ${T}/>` +
-      fire(10, 11, 0.8),
-    /* Orks (Ritterheer): gestreifte Wappenzelte, Holzpalisade vorn, Pferdekoppel, Schildständer */
-    or: () =>
-      ring(30, 17.6, (x, y) => `<circle cx="${x}" cy="${y}" r="1.05" fill="#6b4a2a" ${T}/>`, 0.36) +
-      striped(20, 22, 8, '#9a2a2a', '#ece4d2') +
-      striped(9.4, 30, 4.6, '#2c4a8a', '#ece4d2', 8) +
-      striped(30.6, 30, 4.6, '#2c4a8a', '#ece4d2', 8) +
-      `<path d="M25 9H35" stroke="#5a3e22" stroke-width=".8"/><ellipse cx="27.4" cy="11.6" rx="1.3" ry="2.6" fill="#7a5430" ${T}/><ellipse cx="32" cy="11.6" rx="1.3" ry="2.6" fill="#4a3220" ${T}/>` +
-      `<path d="M7 9h5.6v2.6C12.6 13.6 11 14.8 9.8 15.4 8.6 14.8 7 13.6 7 11.6Z" fill="#2c4a8a" ${L}/><path d="M9.8 9V15" stroke="#ece4d2" stroke-width=".9"/>` +
-      fire(31.6, 19.4, 0.7),
-    /* Hochelfen: sechseckige Pavillons in Weiß und Blau, Schanzkörbe, Feldgeschütz */
-    he: () =>
-      ring(18, 17.2, (x, y) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#a8895a" ${T}/><path d="M${x - 0.8} ${y}h1.6M${x} ${y - 0.8}v1.6" stroke="#6b4a2a" stroke-width=".35"/>`, 0.42) +
-      poly(20, 22, 8.6, 6, '#eef1f4', '#cfd7e2', '#3c5d9c') +
-      poly(9.6, 30, 4.6, 6, '#eef1f4', '#cfd7e2', '#3c5d9c') +
-      poly(30.4, 30, 4.6, 6, '#eef1f4', '#cfd7e2', '#3c5d9c') +
-      `<rect x="9" y="7" width="2" height="8.4" rx=".6" fill="#3b3b40" ${T}/><circle cx="7.4" cy="13.4" r="1.7" fill="none" stroke="#5a3e22" stroke-width=".8"/><circle cx="12.6" cy="13.4" r="1.7" fill="none" stroke="#5a3e22" stroke-width=".8"/>` +
-      `<circle cx="29" cy="10" r="1.1" fill="#7a5530" ${T}/><circle cx="31.2" cy="11.2" r="1.1" fill="#7a5530" ${T}/><circle cx="29.2" cy="12.4" r="1.1" fill="#7a5530" ${T}/>`
-  };
+  /* je Volk ein Zeichner aus seinem Paket (Teil feldlager); er bekommt die Hilfen dieser Funktion */
+  const K = { L, T, ring, fire, yurt, ridge, striped, poly, pagoda };
+  return Object.fromEntries(Object.entries(volkTeil('feldlager')).map(([f, fn]) => [f, () => fn(K)]));
 })();
 function campObjSVG(fac, side) {
   const f = CAMPO[fac] ? fac : 'ba',
@@ -53145,11 +53116,8 @@ const LOOK = {
   /* Haltung: Drehung der Waffe in der rechten Hand (Bogenmaß, + = Spitze nach außen); Stangen bleiben aufrecht */
   wrot: { shield: 0.45, sword: 0.5, axe: 0.6, taxe: 0.5, gun: 0.22, xbow: 0.25, staff: 0.18, jav: 0.12, halb: 0.12, spear: 0.06 },
   /* Stufe: Größe der Figur, Busch (Länge in r), Umhang */
-  tier: { 2: { sc: 1.03, pl: 0.55 }, 3: { sc: 1.08, pl: 0.75, cloak: 1, gold: '#e8c04a' } },
-  /* Volk: Größe sc, Schulterbreite sw, Rumpftiefe sd */
-  folk: { zw: { sc: 0.82, sw: 1.1 }, or: { sc: 1.16, sw: 1.12 }, de: { sc: 0.97, sw: 0.74 }, he: { sc: 0.98, sw: 0.78 } }
+  tier: { 2: { sc: 1.03, pl: 0.55 }, 3: { sc: 1.08, pl: 0.75, cloak: 1, gold: '#e8c04a' } }
 };
-for (const f in LOOK.folk) if (GF_FOLK[f]) Object.assign(GF_FOLK[f], LOOK.folk[f]);
 const gfTier = s => Math.min(3, (U[s.u] && U[s.u].tier) || 1);
 /* Teil des Texturschlüssels: Stufe (seltene Einheiten haben ohnehin eigene Bilder) */
 const gfLookKey = t => 't' + Math.min(3, (U[t] && U[t].tier) || 1);
@@ -53426,6 +53394,93 @@ const RFIG = {};
 const RF = (ids, fn) => ids.split(' ').forEach(t => (RFIG[t] = fn));
 const RFEL = { fire: '#f07a20', blood: '#9a1a1a', gold: '#e8c04a', bronze: '#c0803a', rune: '#6ad0ff', moon: '#cfd8ff', bone: '#ece4cc', ghost: '#e8f4ff', toxic: '#9ae04a' };
 
+/* Die Zeichner der seltenen Einheiten stehen bei ihrem Volk: src/inhalt/voelker/<kürzel>/<kürzel>-figuren.js */
+/* ---------- Geheime Abarten (19-rare-combo.js, Florens, 2.12., 23:47: „Auch die neuen seltenen Einheiten berücksichtigen“) ----------
+   Abart mit Fähigkeit, Wert oder Zusatzplatz ('fa'/'we'/'sl'): Figur der gewöhnlichen Kombination (Stufen-Schmuck inklusive)
+   und auf dem Rücken das Zeichen ihrer seltenen Einheit – violetter Rand wie beim Rahmen seltener Einheiten.
+   Abart einer neuen Truppengattung ('ne'): behält den Körper, also die Figur der seltenen Einheit (gfPaint über gift),
+   ebenfalls mit Zeichen (beim Reiter auf dem Rücken, sonst in der Mitte).
+   RMARK: seltene Einheit → [Farbe, Zeichen]. Neue seltene Einheit: eine Zeile ergänzen, sonst ein Stern. */
+const RMARK = volkTeilFlach('zeichen');
+const RMK = { hit: 0, rim: '#c9a0ff', y: 0.62, R: 0.34 };
+/* Zeichen in einem Kreis vom Radius R um (0, 0) */
+function rkGlyph(g, R, col, k) {
+  const L = (pts, w = 0.22) => {
+      g.strokeStyle = col;
+      g.lineWidth = R * w;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      pts.forEach(([x, y], i) => (i ? g.lineTo(x * R, y * R) : g.moveTo(x * R, y * R)));
+      g.stroke();
+    },
+    D = (x, y, rx, ry = rx, c = col) => gfEll(g, x * R, y * R, rx * R, ry * R, c, 0, 0),
+    P = pts => gfPoly(g, pts.map(([x, y]) => [x * R, y * R]), col, 0);
+  switch (k) {
+    case 'skull': D(0, -0.12, 0.5, 0.45); P([[-0.3, 0.15], [0.3, 0.15], [0.22, 0.5], [-0.22, 0.5]]); D(-0.2, -0.1, 0.13, 0.13, '#111'); D(0.2, -0.1, 0.13, 0.13, '#111'); break;
+    case 'horn': L([[-0.5, 0.4], [-0.1, 0.2], [0.3, -0.15], [0.45, -0.55]], 0.3); break;
+    case 'leaf': P([[0, -0.65], [0.45, -0.1], [0.2, 0.45], [0, 0.6], [-0.2, 0.45], [-0.45, -0.1]]); L([[0, -0.4], [0, 0.6]], 0.1); break;
+    case 'totem': for (const y of [-0.45, 0, 0.45]) D(0, y, 0.3, 0.2); break;
+    case 'wing': P([[-0.6, 0.3], [-0.2, -0.5], [0.6, -0.6], [0.3, -0.1], [0.5, 0.1], [0.1, 0.25]]); break;
+    case 'moon': D(0, 0, 0.55); D(0.22, -0.12, 0.45, 0.45, '#1a1420'); break;
+    case 'flame': P([[0, -0.65], [0.4, 0], [0.3, 0.45], [0, 0.6], [-0.3, 0.45], [-0.4, 0]]); D(0, 0.2, 0.18, 0.25, '#ffe080'); break;
+    case 'feather': P([[0.4, -0.6], [0.15, 0.2], [-0.35, 0.6], [-0.1, 0.05]]); L([[0.4, -0.6], [-0.4, 0.62]], 0.08); break;
+    case 'shield': P([[-0.45, -0.5], [0.45, -0.5], [0.4, 0.1], [0, 0.6], [-0.4, 0.1]]); break;
+    case 'rune': L([[-0.2, -0.55], [-0.2, 0.55]]); L([[-0.2, -0.3], [0.3, -0.55]]); L([[-0.2, 0.05], [0.3, -0.2]]); break;
+    case 'anvil': P([[-0.6, -0.3], [0.55, -0.3], [0.3, 0], [0.2, 0.15], [0.35, 0.45], [-0.35, 0.45], [-0.2, 0.15], [-0.25, 0], [-0.6, -0.15]]); break;
+    case 'crown': P([[-0.55, 0.35], [-0.55, -0.35], [-0.27, 0], [0, -0.5], [0.27, 0], [0.55, -0.35], [0.55, 0.35]]); break;
+    case 'sun':
+      D(0, 0, 0.3);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        L([[Math.cos(a) * 0.42, Math.sin(a) * 0.42], [Math.cos(a) * 0.65, Math.sin(a) * 0.65]], 0.14);
+      }
+      break;
+    case 'sword': L([[0, -0.65], [0, 0.45]], 0.2); L([[-0.35, 0.25], [0.35, 0.25]], 0.18); L([[0, 0.45], [0, 0.65]], 0.25); break;
+    case 'gem': P([[0, -0.6], [0.45, -0.1], [0, 0.6], [-0.45, -0.1]]); D(-0.1, -0.15, 0.1, 0.1, '#fff'); break;
+    case 'star': P([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? 0.27 : 0.65; return [Math.cos(a) * q, Math.sin(a) * q]; })); break;
+    case 'banner': L([[-0.35, -0.6], [-0.35, 0.6]], 0.14); P([[-0.3, -0.55], [0.5, -0.55], [0.35, -0.25], [0.5, 0.05], [-0.3, 0.05]]); break;
+    case 'gear': D(0, 0, 0.42); for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; D(Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0.14); } D(0, 0, 0.16, 0.16, '#1a1420'); break;
+    case 'shroom': P([[-0.6, 0], [-0.4, -0.45], [0, -0.6], [0.4, -0.45], [0.6, 0]]); L([[0, 0], [0, 0.55]], 0.3); D(-0.2, -0.25, 0.08, 0.08, '#f4ead4'); D(0.2, -0.3, 0.08, 0.08, '#f4ead4'); break;
+    case 'sickle':
+      g.strokeStyle = col;
+      g.lineWidth = R * 0.18;
+      g.beginPath();
+      g.arc(0.05 * R, -0.05 * R, 0.45 * R, Math.PI * 1.0, Math.PI * 1.9);
+      g.stroke();
+      L([[-0.4, 0], [-0.25, 0.55]], 0.16);
+      break;
+    case 'reed': for (const x of [-0.3, 0, 0.3]) L([[x, 0.6], [x * 1.3, -0.4]], 0.12); D(0, -0.45, 0.1, 0.22); break;
+    case 'wave': L([[-0.6, 0.1], [-0.3, -0.2], [0, 0.1], [0.3, -0.2], [0.6, 0.1]], 0.2); L([[-0.6, 0.45], [-0.3, 0.15], [0, 0.45], [0.3, 0.15], [0.6, 0.45]], 0.14); break;
+    case 'snake': L([[-0.4, 0.55], [0.3, 0.3], [-0.3, -0.05], [0.3, -0.35], [0, -0.55]], 0.22); break;
+    case 'bell': P([[-0.15, -0.5], [0.15, -0.5], [0.45, 0.35], [-0.45, 0.35]]); D(0, 0.45, 0.12); break;
+    default: rkGlyph(g, R, col, 'star');
+  }
+}
+/* Abzeichen der Gabe; in gfMan auf dem Rücken (y > 0), bei Wesen und Geschützen in der Mitte (rkMarkLate) */
+function rkMark(g, r, s, y = RMK.y, sc = 1) {
+  const [col, k] = RMARK[s.mark] || ['#f4f0e6', 'star'],
+    R = RMK.R * r * sc;
+  RMK.hit = 1;
+  g.save();
+  g.translate(0, y * r);
+  gfEll(g, 0, 0, R * 1.18, R * 1.18, RMK.rim, 0, 1.6);
+  gfEll(g, 0, 0, R, R, '#1a1420', 0, 0);
+  rkGlyph(g, R * 0.85, col, k);
+  g.restore();
+}
+/* geheime Abart: als ihre gewöhnliche Kombination malen, mit Zeichen (gfPaint) */
+const rkSecret = s => {
+  const V = U[s.u] || {},
+    R = V.rsec && RARE[V.gift];
+  if (!R) return s;
+  /* neue Truppengattung: Körper der seltenen Einheit (RFIG über gift), Zeichen trotzdem, damit man die Abart erkennt */
+  return R.k !== 'ne' && V.src && U[V.src[0]] ? { ...s, u: V.src[0], mark: V.gift } : { ...s, mark: V.gift };
+};
+
+/* Autobattler · Barbaren: Figuren der seltenen Einheiten (Umbau Stufe 4, claude/umbau-stufe-4.md).
+   Je seltener Einheit ein Zeichner RF(Kürzel, (g, r, s, fr) => …) – Draufsicht, Blick nach −y, r = halber Körper.
+   Bausteine: RKIT, rkGriffin, RMOUNT, RFEL (48-gfx-rare.js) und die Werkzeuge aus 48-gfx-*. Lädt nach 48-gfx-rare.js. */
 /* ── Barbaren ── */
 /* Blutschwur-Berserker: zwei Äxte, nackter Oberkörper mit Blutstreifen, Schädel am Gürtel */
 RF('bBZ', (g, r, s, fr) =>
@@ -53509,6 +53564,9 @@ RF('bJR', (g, r, s, fr) =>
   })
 );
 
+/* Autobattler · Dunkelelfen: Figuren der seltenen Einheiten (Umbau Stufe 4, claude/umbau-stufe-4.md).
+   Je seltener Einheit ein Zeichner RF(Kürzel, (g, r, s, fr) => …) – Draufsicht, Blick nach −y, r = halber Körper.
+   Bausteine: RKIT, rkGriffin, RMOUNT, RFEL (48-gfx-rare.js) und die Werkzeuge aus 48-gfx-*. Lädt nach 48-gfx-rare.js. */
 /* ── Dunkelelfen ── */
 /* Nachtklingen: zwei Krummschwerter, Kapuze, Mondsichel */
 RF('eNM', (g, r, s, fr) => {
@@ -53613,6 +53671,9 @@ RF('eBS', (g, r, s, fr) => {
   return true;
 });
 
+/* Autobattler · Zwerge: Figuren der seltenen Einheiten (Umbau Stufe 4, claude/umbau-stufe-4.md).
+   Je seltener Einheit ein Zeichner RF(Kürzel, (g, r, s, fr) => …) – Draufsicht, Blick nach −y, r = halber Körper.
+   Bausteine: RKIT, rkGriffin, RMOUNT, RFEL (48-gfx-rare.js) und die Werkzeuge aus 48-gfx-*. Lädt nach 48-gfx-rare.js. */
 /* ── Zwerge ── */
 /* Runenhellebarden: schwer, Hellebarde mit leuchtenden Runen, Runen auf der Brust */
 RF('zKH', (g, r, s, fr) =>
@@ -53674,6 +53735,9 @@ RF('zBK', (g, r, s, fr) => {
   return true;
 });
 
+/* Autobattler · Orks: Figuren der seltenen Einheiten (Umbau Stufe 4, claude/umbau-stufe-4.md).
+   Je seltener Einheit ein Zeichner RF(Kürzel, (g, r, s, fr) => …) – Draufsicht, Blick nach −y, r = halber Körper.
+   Bausteine: RKIT, rkGriffin, RMOUNT, RFEL (48-gfx-rare.js) und die Werkzeuge aus 48-gfx-*. Lädt nach 48-gfx-rare.js. */
 /* ── Ork-Ritter ── */
 /* Gralsritter: Schimmel mit weißer Schabracke und Sonne, goldene Lanze, Sonnenhelmzier */
 RF('oGR', (g, r, s, fr) =>
@@ -53777,6 +53841,9 @@ RF('oSS', (g, r, s, fr) => {
   return true;
 });
 
+/* Autobattler · Hochelfen: Figuren der seltenen Einheiten (Umbau Stufe 4, claude/umbau-stufe-4.md).
+   Je seltener Einheit ein Zeichner RF(Kürzel, (g, r, s, fr) => …) – Draufsicht, Blick nach −y, r = halber Körper.
+   Bausteine: RKIT, rkGriffin, RMOUNT, RFEL (48-gfx-rare.js) und die Werkzeuge aus 48-gfx-*. Lädt nach 48-gfx-rare.js. */
 /* ── Hochelfen ── */
 /* Doppelsöldner: Zweihänder über der Schulter, riesige Puffärmel, breiter Federhut */
 RF('hDS', (g, r, s, fr) =>
@@ -53863,6 +53930,9 @@ RF('hBO', (g, r, s, fr) => {
   return true;
 });
 
+/* Autobattler · Welkender Hain: Figuren der seltenen Einheiten (Umbau Stufe 4, claude/umbau-stufe-4.md).
+   Je seltener Einheit ein Zeichner RF(Kürzel, (g, r, s, fr) => …) – Draufsicht, Blick nach −y, r = halber Körper.
+   Bausteine: RKIT, rkGriffin, RMOUNT, RFEL (48-gfx-rare.js) und die Werkzeuge aus 48-gfx-*. Lädt nach 48-gfx-rare.js. */
 /* ── Welkender Hain ── */
 /* Pilzkönigin: großer gefleckter Pilzhut statt Kopf, Sporenstab */
 RF('gPK', (g, r, s, fr) =>
@@ -53963,6 +54033,9 @@ RF('gDK', (g, r, s, fr) =>
   })
 );
 
+/* Autobattler · Moorbrut: Figuren der seltenen Einheiten (Umbau Stufe 4, claude/umbau-stufe-4.md).
+   Je seltener Einheit ein Zeichner RF(Kürzel, (g, r, s, fr) => …) – Draufsicht, Blick nach −y, r = halber Körper.
+   Bausteine: RKIT, rkGriffin, RMOUNT, RFEL (48-gfx-rare.js) und die Werkzeuge aus 48-gfx-*. Lädt nach 48-gfx-rare.js. */
 /* ── Moorbrut ── */
 /* Schilfschleicher: Schilftarnung, zwei Wurfspeere */
 RF('rSL', (g, r, s, fr) =>
@@ -54072,89 +54145,6 @@ function rkCrane(g, r, s, fr) {
   return true;
 }
 RF('rKN', rkCrane);
-
-/* ---------- Geheime Abarten (19-rare-combo.js, Florens, 2.12., 23:47: „Auch die neuen seltenen Einheiten berücksichtigen“) ----------
-   Abart mit Fähigkeit, Wert oder Zusatzplatz ('fa'/'we'/'sl'): Figur der gewöhnlichen Kombination (Stufen-Schmuck inklusive)
-   und auf dem Rücken das Zeichen ihrer seltenen Einheit – violetter Rand wie beim Rahmen seltener Einheiten.
-   Abart einer neuen Truppengattung ('ne'): behält den Körper, also die Figur der seltenen Einheit (gfPaint über gift),
-   ebenfalls mit Zeichen (beim Reiter auf dem Rücken, sonst in der Mitte).
-   RMARK: seltene Einheit → [Farbe, Zeichen]. Neue seltene Einheit: eine Zeile ergänzen, sonst ein Stern. */
-const RMARK = volkTeilFlach('zeichen');
-const RMK = { hit: 0, rim: '#c9a0ff', y: 0.62, R: 0.34 };
-/* Zeichen in einem Kreis vom Radius R um (0, 0) */
-function rkGlyph(g, R, col, k) {
-  const L = (pts, w = 0.22) => {
-      g.strokeStyle = col;
-      g.lineWidth = R * w;
-      g.lineCap = 'round';
-      g.lineJoin = 'round';
-      g.beginPath();
-      pts.forEach(([x, y], i) => (i ? g.lineTo(x * R, y * R) : g.moveTo(x * R, y * R)));
-      g.stroke();
-    },
-    D = (x, y, rx, ry = rx, c = col) => gfEll(g, x * R, y * R, rx * R, ry * R, c, 0, 0),
-    P = pts => gfPoly(g, pts.map(([x, y]) => [x * R, y * R]), col, 0);
-  switch (k) {
-    case 'skull': D(0, -0.12, 0.5, 0.45); P([[-0.3, 0.15], [0.3, 0.15], [0.22, 0.5], [-0.22, 0.5]]); D(-0.2, -0.1, 0.13, 0.13, '#111'); D(0.2, -0.1, 0.13, 0.13, '#111'); break;
-    case 'horn': L([[-0.5, 0.4], [-0.1, 0.2], [0.3, -0.15], [0.45, -0.55]], 0.3); break;
-    case 'leaf': P([[0, -0.65], [0.45, -0.1], [0.2, 0.45], [0, 0.6], [-0.2, 0.45], [-0.45, -0.1]]); L([[0, -0.4], [0, 0.6]], 0.1); break;
-    case 'totem': for (const y of [-0.45, 0, 0.45]) D(0, y, 0.3, 0.2); break;
-    case 'wing': P([[-0.6, 0.3], [-0.2, -0.5], [0.6, -0.6], [0.3, -0.1], [0.5, 0.1], [0.1, 0.25]]); break;
-    case 'moon': D(0, 0, 0.55); D(0.22, -0.12, 0.45, 0.45, '#1a1420'); break;
-    case 'flame': P([[0, -0.65], [0.4, 0], [0.3, 0.45], [0, 0.6], [-0.3, 0.45], [-0.4, 0]]); D(0, 0.2, 0.18, 0.25, '#ffe080'); break;
-    case 'feather': P([[0.4, -0.6], [0.15, 0.2], [-0.35, 0.6], [-0.1, 0.05]]); L([[0.4, -0.6], [-0.4, 0.62]], 0.08); break;
-    case 'shield': P([[-0.45, -0.5], [0.45, -0.5], [0.4, 0.1], [0, 0.6], [-0.4, 0.1]]); break;
-    case 'rune': L([[-0.2, -0.55], [-0.2, 0.55]]); L([[-0.2, -0.3], [0.3, -0.55]]); L([[-0.2, 0.05], [0.3, -0.2]]); break;
-    case 'anvil': P([[-0.6, -0.3], [0.55, -0.3], [0.3, 0], [0.2, 0.15], [0.35, 0.45], [-0.35, 0.45], [-0.2, 0.15], [-0.25, 0], [-0.6, -0.15]]); break;
-    case 'crown': P([[-0.55, 0.35], [-0.55, -0.35], [-0.27, 0], [0, -0.5], [0.27, 0], [0.55, -0.35], [0.55, 0.35]]); break;
-    case 'sun':
-      D(0, 0, 0.3);
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2;
-        L([[Math.cos(a) * 0.42, Math.sin(a) * 0.42], [Math.cos(a) * 0.65, Math.sin(a) * 0.65]], 0.14);
-      }
-      break;
-    case 'sword': L([[0, -0.65], [0, 0.45]], 0.2); L([[-0.35, 0.25], [0.35, 0.25]], 0.18); L([[0, 0.45], [0, 0.65]], 0.25); break;
-    case 'gem': P([[0, -0.6], [0.45, -0.1], [0, 0.6], [-0.45, -0.1]]); D(-0.1, -0.15, 0.1, 0.1, '#fff'); break;
-    case 'star': P([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? 0.27 : 0.65; return [Math.cos(a) * q, Math.sin(a) * q]; })); break;
-    case 'banner': L([[-0.35, -0.6], [-0.35, 0.6]], 0.14); P([[-0.3, -0.55], [0.5, -0.55], [0.35, -0.25], [0.5, 0.05], [-0.3, 0.05]]); break;
-    case 'gear': D(0, 0, 0.42); for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; D(Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0.14); } D(0, 0, 0.16, 0.16, '#1a1420'); break;
-    case 'shroom': P([[-0.6, 0], [-0.4, -0.45], [0, -0.6], [0.4, -0.45], [0.6, 0]]); L([[0, 0], [0, 0.55]], 0.3); D(-0.2, -0.25, 0.08, 0.08, '#f4ead4'); D(0.2, -0.3, 0.08, 0.08, '#f4ead4'); break;
-    case 'sickle':
-      g.strokeStyle = col;
-      g.lineWidth = R * 0.18;
-      g.beginPath();
-      g.arc(0.05 * R, -0.05 * R, 0.45 * R, Math.PI * 1.0, Math.PI * 1.9);
-      g.stroke();
-      L([[-0.4, 0], [-0.25, 0.55]], 0.16);
-      break;
-    case 'reed': for (const x of [-0.3, 0, 0.3]) L([[x, 0.6], [x * 1.3, -0.4]], 0.12); D(0, -0.45, 0.1, 0.22); break;
-    case 'wave': L([[-0.6, 0.1], [-0.3, -0.2], [0, 0.1], [0.3, -0.2], [0.6, 0.1]], 0.2); L([[-0.6, 0.45], [-0.3, 0.15], [0, 0.45], [0.3, 0.15], [0.6, 0.45]], 0.14); break;
-    case 'snake': L([[-0.4, 0.55], [0.3, 0.3], [-0.3, -0.05], [0.3, -0.35], [0, -0.55]], 0.22); break;
-    case 'bell': P([[-0.15, -0.5], [0.15, -0.5], [0.45, 0.35], [-0.45, 0.35]]); D(0, 0.45, 0.12); break;
-    default: rkGlyph(g, R, col, 'star');
-  }
-}
-/* Abzeichen der Gabe; in gfMan auf dem Rücken (y > 0), bei Wesen und Geschützen in der Mitte (rkMarkLate) */
-function rkMark(g, r, s, y = RMK.y, sc = 1) {
-  const [col, k] = RMARK[s.mark] || ['#f4f0e6', 'star'],
-    R = RMK.R * r * sc;
-  RMK.hit = 1;
-  g.save();
-  g.translate(0, y * r);
-  gfEll(g, 0, 0, R * 1.18, R * 1.18, RMK.rim, 0, 1.6);
-  gfEll(g, 0, 0, R, R, '#1a1420', 0, 0);
-  rkGlyph(g, R * 0.85, col, k);
-  g.restore();
-}
-/* geheime Abart: als ihre gewöhnliche Kombination malen, mit Zeichen (gfPaint) */
-const rkSecret = s => {
-  const V = U[s.u] || {},
-    R = V.rsec && RARE[V.gift];
-  if (!R) return s;
-  /* neue Truppengattung: Körper der seltenen Einheit (RFIG über gift), Zeichen trotzdem, damit man die Abart erkennt */
-  return R.k !== 'ne' && V.src && U[V.src[0]] ? { ...s, u: V.src[0], mark: V.gift } : { ...s, mark: V.gift };
-};
 
 /* Autobattler · Figuren der neutralen Heere auf dem Feld (Florens, 3.12.2026, 19:05: „grafiken für die neutralen“ –
    Figuren besser, Anführerfigur je Heer). Draufsicht, Blick nach −y, r = halber Körper eines Mannes.
