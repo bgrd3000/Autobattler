@@ -523,12 +523,9 @@ const FZ = {
   tf(o, deg) {
     const w = FZ.w(o),
       h = w * 1.4,
-      /* gedrehte Aufstell-Ansicht (42-deploy-rot.js): oben auf dem Schirm ist rechts in der Karte */
-      rot = typeof dpRot === 'function' && dpRot(),
-      hy = FZ.half(o, rot ? deg - 90 : deg) + 0.4,
-      up = rot ? GWD - o.x - hy - h - 2 > 0 : o.y - hy - h - 2 > 0,
+      hy = FZ.half(o, deg) + 0.4,
+      up = o.y - hy - h - 2 > 0,
       dy = ((up ? -hy : hy) / h) * 100;
-    /* --latr: gedrehte Aufstell-Ansicht seitlicher Karten (42-deploy-rot.js, style.css) */
-    return `translate(-50%,-50%) rotate(calc(${-deg}deg + var(--latr, 0deg))) translate(0,${dy.toFixed(1)}%) scale(var(--camk,1)) translate(30%,${up ? `calc(-50% - ${FZ.gap}px)` : '50%'})`;
+    return `translate(-50%,-50%) rotate(${-deg}deg) translate(0,${dy.toFixed(1)}%) scale(var(--camk,1)) translate(30%,${up ? `calc(-50% - ${FZ.gap}px)` : '50%'})`;
   }
 };

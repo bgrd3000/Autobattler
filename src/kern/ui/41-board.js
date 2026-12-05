@@ -116,7 +116,7 @@ const inRect = (el, e) => {
   let drag = null;
   /* up = Bildpunkte, um die der Punkt über dem Finger liegt (gezogene Einheit bleibt sichtbar, siehe LIFT) */
   const wpos = (e, up) => {
-    /* bdFrac (42-deploy-rot.js): beim Aufstellen seitlicher Karten ist die Anzeige gedreht */
+    /* bdFrac (42-deploy-punkt.js): Bildschirmpunkt → Anteil der Karte (früher: beim Aufstellen seitlicher Karten gedreht */
     const b = bd.getBoundingClientRect(),
       [fu, fv] = bdFrac(b, e.clientX, e.clientY - (up || 0)),
       px = fu * GW,

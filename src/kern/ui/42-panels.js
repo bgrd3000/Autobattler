@@ -80,8 +80,6 @@ function renderStatus() {
   /* der Server rechnet mit einer Attrappe ohne Elternknoten (mp.js) – dort nichts umschalten */
   const bwrap = $('board').parentElement;
   if (bwrap) bwrap.classList.toggle('half', mapHalf());
-  /* seitliche Karten: beim Aufstellen gedreht zeigen (42-deploy-rot.js) */
-  if (bwrap) bwrap.classList.toggle('latr', typeof dpRot === 'function' && dpRot());
   if (bwrap) bwrap.classList.toggle('spec', !!(S.map && S.map.hsite && S.phase === 'build'));
   $('stratM').innerHTML = S.stratM && S.phase === 'build' && S.step === 'deploy' ? stratModal() : '';
   $('stratM').classList.toggle('on', !!(S.stratM && S.phase === 'build' && S.step === 'deploy'));
