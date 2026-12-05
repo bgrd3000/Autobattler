@@ -13,51 +13,7 @@
    Kürzel einer Abart: <seltene Einheit>_<gewöhnliche Kombination>, z. B. bBZ_bWU – fest, damit Spielstände halten.
    Muss nach allen Völker-Dateien laden (19-volk-*.js melden ihre seltenen Einheiten und Kombinationen dort an). */
 
-/* Beiname je seltener Einheit (Vorschlag, wartet auf Florens' Bestätigung): Abart = Name der Kombination + Beiname */
-const RCN = {
-  bBZ: 'des Blutschwurs',
-  bKC: 'des Khans',
-  eNM: 'der Nacht',
-  eHR: 'der Hexen',
-  zKH: 'der Runen',
-  zPW: 'mit Brandpfeilen',
-  oGR: 'des Grals',
-  oQR: 'der Queste',
-  hDS: 'mit Zweihändern',
-  hKX: 'der Krone',
-  bES: 'mit Eichenschilden',
-  eAT: 'der Raben',
-  zTA: 'der Ewigen Wacht',
-  oSK: 'auf Keilern',
-  hDU: 'der Fechtschule',
-  bTT: 'mit Totem',
-  eSA: 'der Schwarzen Garde',
-  zAG: 'der Ahnen',
-  oRT: 'mit Reliquie',
-  hKO: 'mit Kronschatz',
-  bAD: 'auf Adlern',
-  bJR: 'des Jarls',
-  eKE: 'mit Feuerkatapult',
-  eBS: 'mit Bronzestieren',
-  zKC: 'auf Greifen',
-  zBK: 'mit Bolzenkarren',
-  oWR: 'auf Wyvern',
-  oSS: 'mit Speerschleuder',
-  hPX: 'auf Phönixen',
-  hBO: 'mit Bolzenorgel',
-  gPK: 'der Pilzkönigin',
-  gKF: 'des Krähenfürsten',
-  gWH: 'des Geisterhirschs',
-  gMR: 'aus dem Moor',
-  gES: 'der Erntesichel',
-  gDK: 'im Dornenkarree',
-  rSL: 'aus dem Schilf',
-  rAR: 'auf Aalen',
-  rMS: 'der Moorschlange',
-  rSG: 'der Seuchenglocke',
-  rSH: 'des Sumpflichts',
-  rKN: 'auf Kranichen'
-};
+/* Beiname je seltener Einheit (RCN): steht in ihrer Paketzeile (beiname). Abart = Name der Kombination + Beiname */
 /* eigene Namen einzelner Abarten (Kürzel → Name), wenn der zusammengesetzte nicht passt */
 const RCNAME = {};
 /* Abart-Kürzel → { r: seltene Einheit, c: gewöhnliche Kombination } */

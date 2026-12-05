@@ -82,10 +82,11 @@ function regVolk(f, V) {
     delete U[c][V.crit[c].drop];
     U[c].crit = V.crit[c].crit;
   }
-  /* seltene Einheiten: Zeile wie in RARE (18-rare.js), dazu die Rolle */
+  /* seltene Einheiten: Art, Name, Vorlage, entsteht aus, Änderung, Text, Icon, Beschreibung – dazu Rolle und Beiname */
   for (const c in V.rare || {}) {
-    const { role, ...R } = V.rare[c];
+    const { role, beiname, ...R } = V.rare[c];
     RARE[c] = R;
+    if (beiname) RCN[c] = beiname;
     rareMake(c, R);
     if (!U[c]) continue;
     ROLE[c] = role || ROLE[R.base];

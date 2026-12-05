@@ -91,12 +91,12 @@
     },
     crit: { gMK: { crit: 0.2, drop: 'br' } },
     rare: {
-      gPK: { k: 'fa', role: 'magier', n: 'Pilzkönigin', base: 'gPH', src: ['gPH', 'gSS', 'gWL', 'gFS'], x: { mend: 3 }, ab: ['Sporenteppich', 'heilt jeden 2. Zug Verbündete im Umkreis von 12 um 3 LP'], ic: 'x:mushroom,mushroom', dx: 'Eine Hexe, aus deren Schritten Pilzringe wachsen' },
-      gKF: { k: 'fa', role: 'flieger', n: 'Krähenfürst', base: 'gKS', src: ['gKS', 'gDB', 'gGD'], x: { dread: 1 }, ab: ['Grauen', 'Getroffene müssen eine Mutprobe bestehen (höchstens alle 3 s)'], ic: 'crow+crown', dx: 'Der älteste Rabe des Hains und sein Gefolge' },
-      gWH: { k: 'we', role: 'leicht', n: 'Weißer Geisterhirsch', base: 'gGH', src: ['gGH', 'gTJ'], st: { ini: 2 }, ab: ['Geisterlauf', '+2 Initiative'], ic: 'stag+star', dx: 'Wer den weißen Hirsch sieht, stirbt vor dem Winter' },
-      gMR: { k: 'we', role: 'reiter', n: 'Moorleichen-Ritter', base: 'gTJ', src: ['gTJ', 'gMK', 'gBW'], hpF: 1.3, ab: ['Moorpanzer', '+30 % LP'], ic: 'm:stag|shield', dx: 'Ritter, die im Moor versanken und in Torf gepanzert zurückkamen' },
-      gES: { k: 'sl', role: 'plaenkler', n: 'Erntesichel-Schwestern', base: 'gGD', src: ['gGD', 'gMK', 'gTS'], xs: ['a'], ab: ['Sichelweihe', 'trägt zusätzlich ein ✦ Artefakt'], ic: 'x:sickle,sickle', dx: 'Dryaden mit Sicheln, die die letzte Ernte einbringen' },
-      gDK: { k: 'ne', role: 'karree', n: 'Dornenkarree', base: 'hPI', src: ['gTS', 'gBW', 'gWL'], ab: ['Neu im Heer', 'Karree – sonst hat der Hain keines'], ic: 'r:thorn', dx: 'Ein Viereck aus Totholzpiken, von allen Seiten voller Dornen' }
+      gPK: { k: 'fa', role: 'magier', beiname: 'der Pilzkönigin', n: 'Pilzkönigin', base: 'gPH', src: ['gPH', 'gSS', 'gWL', 'gFS'], x: { mend: 3 }, ab: ['Sporenteppich', 'heilt jeden 2. Zug Verbündete im Umkreis von 12 um 3 LP'], ic: 'x:mushroom,mushroom', dx: 'Eine Hexe, aus deren Schritten Pilzringe wachsen' },
+      gKF: { k: 'fa', role: 'flieger', beiname: 'des Krähenfürsten', n: 'Krähenfürst', base: 'gKS', src: ['gKS', 'gDB', 'gGD'], x: { dread: 1 }, ab: ['Grauen', 'Getroffene müssen eine Mutprobe bestehen (höchstens alle 3 s)'], ic: 'crow+crown', dx: 'Der älteste Rabe des Hains und sein Gefolge' },
+      gWH: { k: 'we', role: 'leicht', beiname: 'des Geisterhirschs', n: 'Weißer Geisterhirsch', base: 'gGH', src: ['gGH', 'gTJ'], st: { ini: 2 }, ab: ['Geisterlauf', '+2 Initiative'], ic: 'stag+star', dx: 'Wer den weißen Hirsch sieht, stirbt vor dem Winter' },
+      gMR: { k: 'we', role: 'reiter', beiname: 'aus dem Moor', n: 'Moorleichen-Ritter', base: 'gTJ', src: ['gTJ', 'gMK', 'gBW'], hpF: 1.3, ab: ['Moorpanzer', '+30 % LP'], ic: 'm:stag|shield', dx: 'Ritter, die im Moor versanken und in Torf gepanzert zurückkamen' },
+      gES: { k: 'sl', role: 'plaenkler', beiname: 'der Erntesichel', n: 'Erntesichel-Schwestern', base: 'gGD', src: ['gGD', 'gMK', 'gTS'], xs: ['a'], ab: ['Sichelweihe', 'trägt zusätzlich ein ✦ Artefakt'], ic: 'x:sickle,sickle', dx: 'Dryaden mit Sicheln, die die letzte Ernte einbringen' },
+      gDK: { k: 'ne', role: 'karree', beiname: 'im Dornenkarree', n: 'Dornenkarree', base: 'hPI', src: ['gTS', 'gBW', 'gWL'], ab: ['Neu im Heer', 'Karree – sonst hat der Hain keines'], ic: 'r:thorn', dx: 'Ein Viereck aus Totholzpiken, von allen Seiten voller Dornen' }
     },
     chars: {
       gGG: { fac: 'gr', n: 'Grabgärtner', rk: 1, need: ['h', 'u'], ic: 'u-leafstaff', fx: { arm: 1 } },

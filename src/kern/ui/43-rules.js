@@ -61,7 +61,7 @@ const roleTag = t => (ROLE[t] ? `<i class="rolt" title="${RL[ROLE[t]].d}">${RL[R
 const ownAb = k => {
   const h = [...HYB, ...HYB3].find(x => x[2] === k),
     x = h ? h[4] : {},
-    sp = Object.keys(SPF).filter(f => U[k][f]);
+    sp = SPF.filter(f => U[k][f]);
   const t = abil(Object.assign({}, x, ...sp.map(f => ({ [f]: 1 }))));
   return (t && t.replace(/<[^>]+>/g, ' ').trim()) || '–';
 };
