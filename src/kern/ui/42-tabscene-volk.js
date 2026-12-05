@@ -5,96 +5,13 @@
    Dazu die neue Szene für den Reiter „Armeelager“: ein Heerlager bei Nacht mit Zelten in der Bauweise des Volkes,
    Lagerfeuer, Wache und Banner (TABSC.gear wird hier ersetzt; die alte Rüstkammer bleibt als TABSC.gear0 erhalten).
 
-   Neues Volk: einen Eintrag in TS_FOLK ergänzen – fehlt er, gilt TS_FOLK.ba.
+   Neues Volk: Teil bildstreifen in seiner Tabellen-Datei (regVolkTeil) – fehlt er, gilt TS_FOLK.ba.
      skin   Haut            fig    Gestalt: man | dwarf | orc | elf | tree | toad
      flag   [Tuch, Zeichen] cloth  [vier Kleiderfarben]      helm  Helmfarbe
      wood   [dunkel, hell]  sky    [oben … unten, 6 Töne]    tent  Zeltform: hide | pav | dark | hut | root | reed
      tc     [Zelt, Streifen/Dach, Eingang]                   extra Zusatzfarben (Bart, Geweih, Augen)
    Lädt nach 42-tabscene.js. Ohne dieses Modul zeichnet 42-tabscene.js wie bisher. */
-const TS_FOLK = {
-  ba: {
-    fig: 'man',
-    skin: '#d9a67a',
-    flag: ['#9c2f2c', '#d9a441'],
-    cloth: ['#7a2e2c', '#6b4a2a', '#35603a', '#5a4a3a'],
-    helm: '#8a6a4a',
-    wood: ['#3a2a1c', '#44311f'],
-    sky: ['#1c2038', '#252845', '#33304f', '#4a3a52', '#6b4a4c', '#8a5a44'],
-    tent: 'hide',
-    tc: ['#6b4a2a', '#8a6a3c', '#2a1a10']
-  },
-  de: {
-    fig: 'elf',
-    skin: '#cbb8d8',
-    hair: '#e8e2f0',
-    flag: ['#4a2a6a', '#c8ccd8'],
-    cloth: ['#3a2450', '#2a2a44', '#4a2f5a', '#33304a'],
-    helm: '#3a3a4e',
-    wood: ['#1e1a2a', '#2a2438'],
-    sky: ['#0e0c1c', '#161228', '#221a38', '#2e2046', '#3c2852', '#4a305a'],
-    tent: 'dark',
-    tc: ['#2a2040', '#6a4a9a', '#0e0a18']
-  },
-  zw: {
-    fig: 'dwarf',
-    skin: '#d9a67a',
-    beard: '#c96f2a',
-    flag: ['#2a4a7a', '#d9a441'],
-    cloth: ['#2e4a7a', '#5a4a3a', '#6a5a2a', '#4a5a6a'],
-    helm: '#a9aeb9',
-    wood: ['#4a4a50', '#5a5a62'],
-    sky: ['#161a24', '#1e2430', '#2a303c', '#3a3c46', '#4c4640', '#5e4e3a'],
-    tent: 'hut',
-    tc: ['#55565e', '#6b6c76', '#ffb347']
-  },
-  or: {
-    fig: 'orc',
-    skin: '#6f9a4a',
-    flag: ['#7a1f1c', '#1a1614'],
-    cloth: ['#5a2a22', '#3a3a3e', '#4a3a2a', '#55585e'],
-    helm: '#6b6e78',
-    wood: ['#33261a', '#3d2e1e'],
-    sky: ['#1a1418', '#261a1c', '#382222', '#4c2a24', '#663424', '#804222'],
-    tent: 'pav',
-    tc: ['#7a1f1c', '#2a2a2e', '#140e0c']
-  },
-  he: {
-    fig: 'elf',
-    skin: '#ecd2b4',
-    hair: '#f0d890',
-    flag: ['#e8e8f0', '#2a5aa8'],
-    cloth: ['#e0e0ea', '#2a5aa8', '#4a8a7a', '#b8c0d0'],
-    helm: '#e0c060',
-    wood: ['#6a6a78', '#80808e'],
-    sky: ['#14203c', '#1c2c50', '#2a3c66', '#3e5078', '#5a6888', '#7c8494'],
-    tent: 'pav',
-    tc: ['#e8e8f0', '#2a5aa8', '#30384a']
-  },
-  gr: {
-    fig: 'tree',
-    skin: '#7a6a4c',
-    horn: '#c8b890',
-    flag: ['#3a4a2a', '#c8b890'],
-    cloth: ['#4a5a30', '#5a4a30', '#3a4a2a', '#6a6a4a'],
-    helm: '#5a4a30',
-    wood: ['#2a2a1c', '#36341f'],
-    sky: ['#0f1410', '#161e16', '#1e2a1c', '#2a3622', '#3a4226', '#4a4c2a'],
-    tent: 'root',
-    tc: ['#3a2e1e', '#4a3c26', '#9be08a']
-  },
-  mb: {
-    fig: 'toad',
-    skin: '#7fa05a',
-    eye: '#ffe08a',
-    flag: ['#4a5a2a', '#d8c84a'],
-    cloth: ['#5a4a2a', '#3a4a3a', '#4a5a2a', '#6a5a3a'],
-    helm: '#6a5a3a',
-    wood: ['#2e2a1a', '#3a3420'],
-    sky: ['#10161a', '#162024', '#1e2c2c', '#283a34', '#34463a', '#42503c'],
-    tent: 'reed',
-    tc: ['#8a7a3a', '#a89848', '#1a1a10']
-  }
-};
+const TS_FOLK = volkTeil('bildstreifen');
 /* Grundfarben der Szenen in 42-tabscene.js, die je Volk getauscht werden */
 const TS_BASE = {
   flag: ['#9c2f2c', '#d9a441'],

@@ -24,62 +24,7 @@ const FOEV = {
     lost: 'Letztes Mal hattet ihr Glück. Das ist vorbei.',
     taunt: ['Lauft, solange ihr könnt!', 'Heute endet euer Feldzug.', 'Ich sehe nur Futter für die Krähen.']
   },
-  ba: {
-    hi: ['Hört ihr die Hörner? Das ist euer Totenlied, Flachländer.', 'Die Ahnen haben mir eure Schädel versprochen.', 'Ich habe Bären mit bloßen Händen erwürgt. Ihr seid kleiner.'],
-    unit: (n, v) => `Meine ${n} ${v} – und sie lachen dabei.`,
-    it: n => `Seht ihr ${n}? Ich habe es einem König abgenommen. Seinen Kopf auch.`,
-    won: 'Eure Gefallenen schmücken schon meine Zeltstangen. Es ist Platz für mehr.',
-    lost: 'Ihr habt mich einmal geschlagen. Die Ahnen haben es mir nicht verziehen. Ihr werdet büßen.',
-    taunt: ['Blut für die Ahnen!', 'Zerschmettert sie!', 'Kein Schritt zurück!']
-  },
-  de: {
-    hi: ['Wie rührend. Ihr glaubt, ihr hättet eine Wahl.', 'Ich habe Klügere als euch in Ketten gelegt.', 'Eure Angst schmeckt süß. Ich koste sie schon von hier.'],
-    unit: (n, v) => `Meine ${n} ${v}. Langsam. Mit Genuss.`,
-    it: n => `Ihr bewundert ${n}? Bald liegt es an eurer Kehle.`,
-    won: 'Erinnert ihr euch an eure letzte Niederlage? Ich schon. Gern.',
-    lost: 'Euer letzter Sieg war ein Versehen. Ich habe den Schuldigen schon gehäutet.',
-    taunt: ['Keine Gnade.', 'Fangt mir ein paar lebend.', 'Wie zerbrechlich sie aussehen.']
-  },
-  zw: {
-    hi: ['Euer Name steht im Buch des Grolls. Heute wird er durchgestrichen.', 'Bart und Ahnen! Ihr seid kleiner, als ich dachte – und das will was heißen.', 'Ich habe Berge versetzt. Euch versetze ich in die Erde.'],
-    unit: (n, v) => `Meine ${n} ${v}. Wie seit tausend Jahren.`,
-    it: n => `Seht euch ${n} an. Zwergenarbeit. Hält länger als euer Heer.`,
-    won: 'Ich habe euch schon einmal Manieren beigebracht. Ihr wart schlechte Schüler.',
-    lost: 'Ihr habt mich einmal geschlagen. Das steht jetzt im Buch. Mit eurem Namen.',
-    taunt: ['Haltet die Linie!', 'Für die Ahnen und das Gold!', 'Kein Zwerg weicht!']
-  },
-  or: {
-    hi: ['WAAAGH! Ihr seid klein und weich. Gut so.', 'Ich hab gehört, ihr seid stark. Ich hab gelacht.', 'Mein Keiler hat Hunger. Ihr seht lecker aus.'],
-    unit: (n, v) => `Meine ${n} ${v}. Und dann noch mal.`,
-    it: n => `Guck mal: ${n}. Hab ich von 'nem Toten. Bald hab ich noch mehr von Toten.`,
-    won: 'Ich hab euch schon mal verhauen. War lustig. Machen wir noch mal.',
-    lost: 'Ihr habt mich mal gehauen. Seitdem hab ich nur an euch gedacht. Und an Rache.',
-    taunt: ['WAAAGH!', 'Drauf und drüber!', 'Wer zuletzt stirbt, hat gewonnen!']
-  },
-  he: {
-    hi: ['Wir standen schon hier, als eure Ahnen noch in Höhlen hausten.', 'Ihr kämpft mit Wut. Wir kämpfen mit Jahrhunderten.', 'Legt die Waffen nieder. Es wäre die erste weise Tat eures Volkes.'],
-    unit: (n, v) => `Meine ${n} ${v} – in vollkommener Ordnung.`,
-    it: n => `Ihr erkennt ${n} nicht? Natürlich nicht. Es ist älter als eure Sprache.`,
-    won: 'Wir haben uns schon einmal gemessen. Das Ergebnis war vorhersehbar.',
-    lost: 'Euer letzter Sieg war ein Fehler im Lauf der Sterne. Wir berichtigen ihn heute.',
-    taunt: ['Für Ehre und Licht!', 'In Ordnung vorrücken.', 'Keine Gnade für die Unbelehrbaren.']
-  },
-  gr: {
-    hi: ['Der Wald erinnert sich an jede Axt. Auch an eure.', 'Wir sind älter als eure Städte. Wir werden auch eure Gräber überwachsen.', 'Hört ihr das Knarren? Das ist der Hain, der aufwacht.'],
-    unit: (n, v) => `Meine ${n} ${v}, und wo sie gehen, wächst Totholz.`,
-    it: n => `${n} wuchs an der Wurzel eines Weltenbaums. Es wird euch begraben.`,
-    won: 'Eure Toten nähren schon unsere Wurzeln. Es sind noch nicht genug.',
-    lost: 'Ihr habt einen Ast gebrochen. Der Baum vergisst das nicht.',
-    taunt: ['Der Hain erwacht.', 'Wurzel und Dorn!', 'Kein Halm bleibt stehen.']
-  },
-  mb: {
-    hi: ['Viele sind wir, viele, viele. Ihr seid wenige. Wenige!', 'Das Moor hat Hunger, ja. Wir bringen ihm Futter.', 'Riecht ihr das? Das ist die Seuche. Sie mag euch.'],
-    unit: (n, v) => `Unsere ${n} ${v}, ja, ja – und sie sind viele.`,
-    it: n => `Glänzt schön, ${n}, nicht wahr? Gestohlen. Wie bald eure Vorräte.`,
-    won: 'Schon einmal gefressen, ja! Hat geschmeckt!',
-    lost: 'Ihr habt uns getreten. Wir merken uns das. Wir merken uns alles.',
-    taunt: ['Fressen! Fressen!', 'Ins Moor mit ihnen!', 'Viele! Viele!']
-  }
+  ...volkTeil('erzfeindrede'),
 };
 /* was eine Rolle in der Schlacht tut (für das Prahlen) */
 const FOERV = {

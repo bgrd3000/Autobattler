@@ -62,13 +62,7 @@ const BOSSM = [
 ];
 /* Kriegsherren je Volk: Namen und Artefakt ('*' für Völker ohne eigenen Eintrag) */
 const BOSSH = {
-  ba: { n: ['Khagan Brannok', 'Ulfgar Schädelthron'], a: 'xBba' },
-  de: { n: ['Hexenkönigin Morathiel', 'Fürst Vaelrith der Kalte'], a: 'xBde' },
-  zw: { n: ['Hochkönig Thorgrim', 'Runenfürst Balin Eisenbart'], a: 'xBzw' },
-  or: { n: ['Großmeister Aldric', 'Ordensmarschall Konrad'], a: 'xBor' },
-  he: { n: ['Phönixkönig Aenarion', 'Prinzessin Alarielle Sternwacht'], a: 'xBhe' },
-  gr: { n: ['Der Erste Baum', 'Die Dornenmutter'], a: 'xBgr' },
-  mb: { n: ['Der Moorkönig', 'Krötenfürst Gulgasch'], a: 'xBmb' },
+  ...volkTeil('boss'),
   '*': { n: ['Der Kriegsherr'], a: 'xB*' }
 };
 const bossOn = () => !!BOSSQ.on && !!S && !S.mp && !!S.fac,

@@ -17,11 +17,7 @@ const GF_SIDE = [
   { cl: '#e8dcc2', dk: '#b8a684', tr: '#7a2630' } /* Gegner: hell, roter Saum */
 ];
 const GF_FAC = {
-  ba: { sk: '#c99470', hr: '#5e3418', mt: '#6f6a64', fur: '#7a5634', wood: '#7b5530', horse: '#6b4428' },
-  de: { sk: '#cfc6dc', hr: '#ece8f2', mt: '#b8903f', fur: '#2c2034', wood: '#3a2c2a', horse: '#5a3424', crest: '#3a1840' },
-  zw: { sk: '#d6a272', hr: '#7a4a24', beard: '#b8642a', mt: '#9aa1a8', fur: '#8a6a3a', wood: '#8a5a2a', horse: '#b08a52', hat: '#cfae62' },
-  or: { sk: '#6f8f3c', hr: '#2e2a22', mt: '#7f868e', fur: '#4e3e2a', wood: '#5a4028', horse: '#4a3a2e' },
-  he: { sk: '#f0d4b4', hr: '#e6cc84', mt: '#c9ced6', fur: '#efe6d2', wood: '#6a4a2c', horse: '#e4e0d8', plume: '#f2c64c' },
+  ...volkTeil('figurfarben'),
   '': { sk: '#b89a80', hr: '#4a3a2a', mt: '#8a8a8a', fur: '#6a5a44', wood: '#6a4a2c', horse: '#6a5040' }
 };
 /* neue Völker (19-volk-*.js): Farben der Figuren */

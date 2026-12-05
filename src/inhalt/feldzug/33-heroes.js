@@ -21,26 +21,7 @@ const HERO = {
   wMI: { hf: '*', rk: 2, n: 'Mira Sturmfeder', ti: 'Söldnerkapitänin', ic: 'u-banner2', fx: { atk: 1, arm: 1, tr: { steady: 1 } }, art: ['xMI', 'Sturmfederhelm', { arm: 2, hp: 6 }, null, 'SI', '#8fe0ff'], lore: 'Ihre Kompanie ist gefallen, ihr Banner nie.' },
   wAN: { hf: '*', rk: 2, n: 'Bruder Anselm', ti: 'Pestarzt von Morrhain', ic: 'ic-KL', fx: { heal: 3, tr: { mend: 3 } }, art: ['xAN', 'Schnabelmaske', { arm: 1, hp: 10 }, null, 'KL', '#7fd07a'], lore: 'Er hat drei Seuchen überlebt und flickt jeden zusammen, der noch atmet.' },
   wNA: { hf: '*', rk: 2, n: 'Die Namenlose', ti: 'Seherin ohne Gesicht', ic: 'ic-MA', fx: { bolt: 2, vis: 2, tr: { dread: 1 } }, art: ['xNA', 'Gesichtsloser Spiegel', { hp: 6, ini: 2 }, null, 'MA', '#b48cff'], lore: 'Wer in ihren Spiegel blickt, sieht seine letzte Schlacht.' },
-  /* Barbaren */
-  hBA1: { hf: 'ba', base: 'bRF', rk: 1, n: 'Hrodgar Blutaxt', ti: 'der Unbeugsame', fx: { atk: 2, hpP: 5, tr: { berserk: 1 } }, art: ['xBA1', 'Blutaxt', { atk: 4 }, null, 'LI', '#e0505a'], lore: 'Sieben Narben, sieben Fehden, kein einziger Schritt zurück.' },
-  hBA2: { hf: 'ba', base: 'bSA', rk: 2, n: 'Vala Aschenseherin', ti: 'Stimme der Ahnen', fx: { heal: 3, tr: { revive: 1 } }, art: ['xBA2', 'Ahnenschädel', { hp: 8, arm: 1 }, null, 'KL', '#d8d0b8'], lore: 'Die Toten flüstern ihr, wer heute noch nicht sterben darf.' },
-  hBA3: { hf: 'ba', base: 'bHT', rk: 3, gen: 1, n: 'Wulfgar Sturmbringer', ti: 'König der Stämme', fx: { aura: 2, tr: { fear: 1 } }, art: ['xBA3', 'Hörnerhelm der Stämme', { arm: 2, atk: 2 }, null, 'GE', '#f2c64c'], lore: 'Zwölf Stämme, ein Horn – wenn er ruft, bebt die Steppe.' },
-  /* Dunkelelfen */
-  hDE1: { hf: 'de', base: 'eLO', rk: 1, n: 'Syreth Nachtdorn', ti: 'Wächterin der Schatten', fx: { arm: 2, tr: { shade: 1 } }, art: ['xDE1', 'Nachtdornmantel', { arm: 2, ini: 1 }, null, 'SI', '#8a6bb8'], lore: 'Man hört sie nie. Man sieht nur, wo sie war.' },
-  hDE2: { hf: 'de', base: 'eZA', rk: 2, n: 'Malvessa die Kalte', ti: 'Eishexe von Karond', fx: { bolt: 3, tr: { freeze: 1 } }, art: ['xDE2', 'Eisherzsplitter', { hp: 6, atk: 2 }, null, 'MA', '#9fd8ff'], lore: 'Ihr Herz schlägt einmal im Winter.' },
-  hDE3: { hf: 'de', base: 'eST', rk: 3, gen: 1, n: 'Ilvaris Blutmond', ti: 'Hohepriesterin des Mordes', fx: { aura: 2, tr: { bloodP: 1 } }, art: ['xDE3', 'Blutmonddolch', { atk: 3, ini: 2 }, null, 'LI', '#b0203a'], lore: 'Jedes Opfer nährt den roten Mond – und ihre Klingen.' },
-  /* Zwerge */
-  hZW1: { hf: 'zw', base: 'zZF', rk: 1, n: 'Borin Steinbart', ti: 'Torhüter von Karak Dum', fx: { arm: 2, tr: { steady: 1, shield: 1 } }, art: ['xZW1', 'Ahnenschild', { arm: 4 }, null, 'SI', '#b9c0c8'], lore: 'Das Tor fiel nie. Borin auch nicht.' },
-  hZW2: { hf: 'zw', base: 'zPM', rk: 2, n: 'Durgrim Funkenbart', ti: 'Meister der Donnerrohre', fx: { atk: 2, ench: 'f', tr: { splash: 1 } }, art: ['xZW2', 'Funkenhammer', { atk: 3, arm: 1 }, null, 'LI', '#ff7a2f'], lore: 'Sein Bart hat zweimal gebrannt. Er trägt es mit Stolz.' },
-  hZW3: { hf: 'zw', base: 'zFH', rk: 3, gen: 1, n: 'Grimnir Eisenkrone', ti: 'Hochkönig unter dem Berg', fx: { aura: 2, ald: 1, tr: { holy: 1 } }, art: ['xZW3', 'Runenkrone der Thaine', { arm: 3, hp: 8 }, null, 'GE', '#f2c64c'], lore: 'Unter seiner Krone hat noch kein Zwerg einen Groll vergessen.' },
-  /* Orks */
-  hOR1: { hf: 'or', base: 'oKA', rk: 1, n: 'Gorbag Eisenkiefer', ti: 'Schinder der Gruben', fx: { arm: 2, tr: { dread: 1 } }, art: ['xOR1', 'Eisenkiefer', { arm: 2, atk: 2 }, null, 'SI', '#7d776f'], lore: 'Seinen Kiefer hat er sich selbst geschmiedet. Den alten hat ein Troll.' },
-  hOR2: { hf: 'or', base: 'oCH', rk: 2, n: 'Skarnak der Schwarze', ti: 'Ritter ohne Gnade', fx: { atk: 3, hpP: 10, tr: { crush: 2 } }, art: ['xOR2', 'Schwarze Hauerklinge', { atk: 4, hp: 4 }, null, 'LI', '#4a4a52'], lore: 'Er reitet, wo andere fliehen, und lacht dabei.' },
-  hOR3: { hf: 'or', base: 'oBF', rk: 3, gen: 1, n: 'Grimzag Hauerkönig', ti: 'Herr der Keilerhorden', fx: { aura: 2, spd: 0.5, tr: { hunt: 2 } }, art: ['xOR3', 'Keilerzahnkrone', { atk: 2, hp: 8 }, null, 'GE', '#c48a52'], lore: 'Wo seine Keiler gegrast haben, wächst drei Jahre nichts.' },
-  /* Hochelfen */
-  hHE1: { hf: 'he', base: 'hRM', rk: 1, n: 'Aelith Morgentau', ti: 'Hüterin des Sonnentors', fx: { arm: 2, tr: { glare: 1 } }, art: ['xHE1', 'Morgentauspeer', { atk: 2, ini: 2 }, null, 'LI', '#fff3c0'], lore: 'Ihr Speer fängt das erste Licht des Tages.' },
-  hHE2: { hf: 'he', base: 'hLM', rk: 2, n: 'Ithriel Sonnenweber', ti: 'Erzmagierin des Lichts', fx: { bolt: 3, tr: { holy: 1 } }, art: ['xHE2', 'Sonnenwebstab', { hp: 6, ini: 2 }, null, 'MA', '#ffe07a'], lore: 'Sie webt Mittag in die Nacht.' },
-  hHE3: { hf: 'he', base: 'hMS', rk: 3, gen: 1, n: 'Caelan Weißflamme', ti: 'Prinz von Lothaern', fx: { aura: 2, ini: 2, tr: { rebirth: 1 } }, art: ['xHE3', 'Weißflammenklinge', { atk: 3, ini: 2 }, null, 'LI', '#f3f7ff'], lore: 'Zweimal totgesagt, zweimal zurückgekehrt.' }
+  ...volkTeilFlach('helden'),
 };
 /* Helden der neuen Völker (19-volk-*.js) */
 for (const f in VOLK) Object.assign(HERO, VOLK[f].heroes || {});

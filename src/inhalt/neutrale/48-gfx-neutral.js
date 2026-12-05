@@ -12,7 +12,7 @@ const NGF = {
   bear: { col: '#5a4030', back: '#3e2c20', snout: '#8a6a50' },
   cat: { col: '#c89048', spot: '#6a4420', belly: '#e8d0a0' },
   /* Anführer: Größe, Umhangfarbe und Standarte je Heer */
-  lead: { sc: 1.22, nb: '#2e3a22', nr: '#5a2a26', nk: '#1e1a18', nm: '#3a3028' }
+  lead: { sc: 1.22, ...volkTeil('anfuehrerfarbe') }
 };
 const ngStep = fr => (fr === 1 ? 1 : fr === 2 ? -1 : 0);
 /* Vierbeiner von oben: Beine, Schwanz, Leib, Kopf – Maße in r */

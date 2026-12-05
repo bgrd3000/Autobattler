@@ -882,15 +882,7 @@ RF('rKN', rkCrane);
    Abart einer neuen Truppengattung ('ne'): behält den Körper, also die Figur der seltenen Einheit (gfPaint über gift),
    ebenfalls mit Zeichen (beim Reiter auf dem Rücken, sonst in der Mitte).
    RMARK: seltene Einheit → [Farbe, Zeichen]. Neue seltene Einheit: eine Zeile ergänzen, sonst ein Stern. */
-const RMARK = {
-  bBZ: ['#c02020', 'skull'], bKC: ['#ece4cc', 'horn'], bES: ['#4a9a3a', 'leaf'], bTT: ['#e0a040', 'totem'], bAD: ['#f4f0e6', 'wing'], bJR: ['#f0ece0', 'wing'],
-  eNM: ['#cfd8ff', 'moon'], eHR: ['#e03080', 'flame'], eAT: ['#8a80a0', 'feather'], eSA: ['#a040c0', 'shield'], eKE: ['#f07a20', 'flame'], eBS: ['#d08a3a', 'horn'],
-  zKH: ['#6ad0ff', 'rune'], zPW: ['#f07a20', 'flame'], zTA: ['#b0b4ba', 'anvil'], zAG: ['#e8c04a', 'crown'], zKC: ['#e0b030', 'wing'], zBK: ['#e8c04a', 'gear'],
-  oGR: ['#ffd040', 'sun'], oQR: ['#6ab04a', 'sword'], oSK: ['#ece4cc', 'horn'], oRT: ['#7ad0ff', 'gem'], oWR: ['#6a9a4a', 'wing'], oSS: ['#c04020', 'sword'],
-  hDS: ['#e0e4ea', 'sword'], hKX: ['#e8c04a', 'crown'], hDU: ['#f4f0e6', 'star'], hKO: ['#e8c04a', 'banner'], hPX: ['#ff8a20', 'flame'], hBO: ['#e8c04a', 'gear'],
-  gPK: ['#d04030', 'shroom'], gKF: ['#e8c04a', 'feather'], gWH: ['#e8f4ff', 'star'], gMR: ['#7ae04a', 'skull'], gES: ['#e0c060', 'sickle'], gDK: ['#6a9a3a', 'leaf'],
-  rSL: ['#a8b860', 'reed'], rAR: ['#6ab0a0', 'wave'], rMS: ['#c8b040', 'snake'], rSG: ['#c8b040', 'bell'], rSH: ['#c8f060', 'gem'], rKN: ['#f2f2ee', 'wing']
-};
+const RMARK = volkTeilFlach('zeichen');
 const RMK = { hit: 0, rim: '#c9a0ff', y: 0.62, R: 0.34 };
 /* Zeichen in einem Kreis vom Radius R um (0, 0) */
 function rkGlyph(g, R, col, k) {

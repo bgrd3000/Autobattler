@@ -9,12 +9,7 @@
      Ork-Ritter   – groß und wuchtig, grüne Fäuste, Topfhelm mit Helmzier, Wappenrock; schwere Klingen
      Hochelfen    – schlank, Federhut bzw. Morion mit Federbusch, Puffärmel; Degen mit Korb */
 const GF_FOLK = {
-  /* sc Größe, sw Schulterbreite, sd Rumpftiefe */
-  ba: { sc: 1.02, sw: 0.96, sd: 0.52 },
-  de: { sc: 0.97, sw: 0.8, sd: 0.44 },
-  zw: { sc: 0.86, sw: 1.04, sd: 0.6 },
-  or: { sc: 1.1, sw: 1.06, sd: 0.56 },
-  he: { sc: 0.98, sw: 0.84, sd: 0.46 },
+  ...volkTeil('figurmass'),
   '': { sc: 1, sw: 0.88, sd: 0.5 }
 };
 /* neue Völker (19-volk-*.js): Gestalt; Rücken, Schultern und Kopf zeichnen sie selbst (gfx.back/shoulders/head) */

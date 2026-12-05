@@ -13,3 +13,14 @@ const UPAKET = {},
 function regEinheiten(f, P) {
   UPAKET[f] = P;
 }
+/* Tabellen je Volk (Umbau Stufe 4): Was ein Volk an Texten, Namen, Farben und Listen mitbringt, steht in seinem Ordner
+   (src/inhalt/voelker/<kürzel>/<kürzel>-volk.js) und meldet sich mit regVolkTeil(kürzel, { teil: wert, … }) an.
+   Die Module holen sich ihren Teil als Sicht: volkTeil('stimmen') → { ba: …, de: … } in der Folge der Anmeldung;
+   volkTeilFlach('merkmale') → die Einträge aller Völker in einer Tabelle (für Tabellen nach Einheit, Held, Merkmal …).
+   Welche Teile es gibt und wer sie liest: src/inhalt/voelker/_vorlage/LIESMICH.md; tests/t_paket.js prüft sie. */
+const VTEIL = {};
+function regVolkTeil(f, T) {
+  for (const k in T) (VTEIL[k] = VTEIL[k] || {})[f] = T[k];
+}
+const volkTeil = k => ({ ...(VTEIL[k] || {}) }),
+  volkTeilFlach = k => Object.assign({}, ...Object.values(VTEIL[k] || {}));

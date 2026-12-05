@@ -11,13 +11,7 @@
 const GLQ = { vet: 3, fame: 5, scar: 0.35, nemMax: 5 };
 const GLADJ = ['Eisernen', 'Unbeugsamen', 'Roten', 'Grauen', 'Schwarzen', 'Letzten', 'Treuen', 'Wilden', 'Stillen', 'Verschworenen'];
 /* Namen der Erzfeinde je Volk, dazu Beinamen */
-const NEMN = {
-  ba: ['Ulfgar', 'Hrothi', 'Skarde', 'Brannoc'],
-  de: ['Vaelith', 'Morriss', 'Sythra', 'Kaelruh'],
-  zw: ['Bralgrim', 'Hurdok', 'Kazrik', 'Ogrum'],
-  or: ['Grubnak', 'Skagg', 'Ruzgob', 'Moglug'],
-  he: ['Ilsarion', 'Faelar', 'Ceredwen', 'Lothrin']
-};
+const NEMN = volkTeil('erzfeindnamen');
 for (const f in VOLK) if (VOLK[f].nem) NEMN[f] = VOLK[f].nem;
 const NEMB = ['Bluthand', 'Schädelspalter', 'Knochenbrecher', 'Eisenherz', 'Aschenfaust', 'Nachtklinge', 'Witwenmacher', 'der Unbezwungene'];
 

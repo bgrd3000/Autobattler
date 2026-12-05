@@ -9,10 +9,7 @@
                Borke), Eichenwacht (Strunk mit Schild aus Rinde), Hainhüter (zwei verflochtene Stämme), Der Uralte
                (riesige Krone mit Moos, Flechten und grünen Lichtern, Wurzeln nach allen Seiten).
    Bilder: 0 Stand, 1/2 Gehen, 3/4 Hieb, 5 Schuss, 6 gefallen (wird von gfPaint gedreht). Neue Einheit: eine Zeile RF. */
-const VNF = {
-  mb: { toad: '#6a7a3a', sick: '#9ac040', slime: '#b8d050', boil: '#c8b050', net: '#c8b890', hyd: '#3e5238', hydB: '#d8a040' },
-  gr: { bark: '#4e4234', barkL: '#6a5a44', moss: '#5a7a30', mossL: '#7a9a40', leaf: '#6a8a3a', wilt: '#9a7a2a', acorn: '#8a6a30', glow: '#8fe07a' }
-};
+const VNF = volkTeil('neufarben');
 const vnWalk = fr => (fr === 1 ? 1 : fr === 2 ? -1 : 0);
 const vnHit = fr => (fr === 3 ? -0.22 : fr === 4 ? 0.18 : 0);
 

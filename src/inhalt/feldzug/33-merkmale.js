@@ -20,27 +20,7 @@ const MKQ = { xpB: 1, xpW: 1, rank: [3, 7, 12, 18], rekW: 20, volk: 0.5 },
     funke: { n: 'Funkenschläger', d: 'Zauberblitz +1 Schaden', fx: { bolt: 1 }, ok: ch => !!CHR[ch.c].fx.bolt },
     werber: { n: 'Werber', d: `+${MKQ.rekW} Rekruten je Runde`, eco: 'rek', ok: () => typeof rekOn === 'function' && rekOn() },
     pluenderer: { n: 'Plünderer', d: 'nach jedem Sieg 1 Rohstoff (Güte 2)', eco: 'roh' },
-    /* ── Merkmale je Volk (nur Charaktere dieses Volkes; eines davon kommt oft ins Angebot) ── */
-    ba_blut: { fac: 'ba', n: 'Blutrausch', d: 'Regiment: Hetzjagd +2 gegen Verwundete', fx: { tr: { hunt: 2 } } },
-    ba_sippe: { fac: 'ba', n: 'Sippenruf', d: 'nach jedem Sieg +15 Rekruten', eco: 'winRek', v: 15, ok: () => typeof rekOn === 'function' && rekOn() },
-    de_klinge: { fac: 'de', n: 'Schattenklinge', d: 'Regiment: 10 % Krit', fx: { tr: { crit: 0.1 } } },
-    de_jagd: { fac: 'de', n: 'Sklavenjäger', d: 'nach jedem Sieg 10 % der gefallenen Gegner als Rekruten', eco: 'preyRek', v: 0.1, ok: () => typeof rekOn === 'function' && rekOn() },
-    zw_groll: { fac: 'zw', n: 'Ahnengroll', d: 'Regiment: standfest, +1 Mut', fx: { tr: { steady: 1 }, ld: 1 } },
-    zw_rune: { fac: 'zw', n: 'Runenschmied', d: 'nach jedem Sieg 1 Eisen oder Stein (Güte 3)', eco: 'winRaw', v: ['e', 't'] },
-    or_waaagh: { fac: 'or', n: 'Kriegsgebrüll', d: 'Regiment: Grauen – Getroffene müssen eine Mutprobe bestehen', fx: { tr: { dread: 1 } } },
-    or_beute: { fac: 'or', n: 'Beutemacher', d: 'nach jedem Sieg 1 Gegenstand (Güte 2, jedes 3. Mal)', eco: 'winRel', v: 1 / 3 },
-    he_licht: { fac: 'he', n: 'Lichtgesegnet', d: 'Regiment: Gleißen – feindlicher Fernkampf −2 Angriff', fx: { tr: { glare: 1 } } },
-    he_schild: { fac: 'he', n: 'Sonnenschild', d: 'Regiment: der erste Treffer verpufft', fx: { tr: { shield: 1 } } },
-    gr_tot: { fac: 'gr', n: 'Totenhüter', d: 'nach jeder Schlacht kehren 10 % der eigenen Gefallenen als Rekruten zurück', eco: 'ownRek', v: 0.1, ok: () => typeof rekOn === 'function' && rekOn() },
-    gr_wurzel: { fac: 'gr', n: 'Wurzelgriff', d: 'Regiment: Treffer fesseln das Ziel 2 s', fx: { tr: { root: 1 } } },
-    mb_fieber: { fac: 'mb', n: 'Fieberfürst', d: 'Regiment: Seuche 1', fx: { tr: { plague: 1 } } },
-    mb_brut: { fac: 'mb', n: 'Brutmutter', d: '+15 Rekruten je Runde', eco: 'roundRek', v: 15, ok: () => typeof rekOn === 'function' && rekOn() },
-    /* Feldzug-Merkmale ohne Rekruten (Florens, 3.12., 09:43): je Volk eines, das immer geht */
-    ba_troph: { fac: 'ba', n: 'Trophäenjäger', d: 'nach jedem Sieg 1 Knochen oder Leder (Güte 3)', eco: 'winRaw', v: ['c', 'l'] },
-    de_schatten: { fac: 'de', n: 'Schattenhändlerin', d: 'nach jedem Sieg 1 Dunkelheit-Grundstein (Güte 2)', eco: 'winEl', v: 'D' },
-    he_stern: { fac: 'he', n: 'Sternenkundig', d: 'nach jedem Sieg wird der beste Kristall oder Arkan im Lager eine Güte besser', eco: 'raise', v: ['k', 'a'] },
-    gr_moder: { fac: 'gr', n: 'Moderschoß', d: 'nach jedem Sieg 1 Erde-Grundstein (Güte 2)', eco: 'winEl', v: 'R' },
-    mb_laich: { fac: 'mb', n: 'Laichpfuhl', d: 'nach jedem Sieg 1 Wasser-Grundstein (Güte 2)', eco: 'winEl', v: 'I' }
+    ...volkTeilFlach('merkmale'),
   };
 FXN.ld = v => `+${v} Mut`;
 const mkOn = () => !!S && !S.mp,

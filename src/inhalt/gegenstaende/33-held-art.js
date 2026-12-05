@@ -15,34 +15,7 @@ const HART = {
   xMI: { rhalf: 1 } /* Sturmfederhelm */,
   xAN: { imm: 1 } /* Schnabelmaske */,
   xNA: { dodge: 0.2 } /* Gesichtsloser Spiegel */,
-  /* Barbaren */
-  xBA1: { ls: 1, lsF: 0.35 } /* Blutaxt */,
-  xBA2: { fear: 1 } /* Ahnenschädel */,
-  xBA3: { sap: 1 } /* Hörnerhelm der Stämme */,
-  /* Dunkelelfen */
-  xDE1: { dodge: 0.2 } /* Nachtdornmantel */,
-  xDE2: { shield: 1 } /* Eisherzsplitter */,
-  xDE3: { ls: 1, lsF: 0.35 } /* Blutmonddolch */,
-  /* Zwerge */
-  xZW1: { rhalf: 1 } /* Ahnenschild */,
-  xZW2: { burn: 1 } /* Funkenhammer */,
-  xZW3: { dispel: 1 } /* Runenkrone der Thaine */,
-  /* Orks */
-  xOR1: { berserk: 1 } /* Eisenkiefer */,
-  xOR2: { pierceM: 1 } /* Schwarze Hauerklinge */,
-  xOR3: { haste: 0.15 } /* Keilerzahnkrone */,
-  /* Hochelfen */
-  xHE1: { haste: 0.2 } /* Morgentauspeer */,
-  xHE2: { burn: 1 } /* Sonnenwebstab */,
-  xHE3: { echo: 0.2 } /* Weißflammenklinge */,
-  /* Welkender Hain */
-  xGR1: { root: 1 } /* Galgenstrick */,
-  xGR2: { rg: 2 } /* Welker Mistelzweig */,
-  xGR3: { sap: 1 } /* Federkrone der Raben */,
-  /* Moorbrut */
-  xMB1: { rhalf: 1 } /* Nassfellmantel */,
-  xMB2: { rg: 2 } /* Egelglas */,
-  xMB3: { fear: 1 } /* Pestmitra */,
+  ...volkTeilFlach('heldenartefakte'),
   /* die Gefährten */
   xMT: { stun: 1 } /* Sporen des Vorreiters */,
   xRE: { haste: 0.15 } /* Glückswürfel aus Bein */,

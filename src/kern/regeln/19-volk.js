@@ -1,5 +1,6 @@
 /* Autobattler · Völker-Register (Florens, 2.12.: neue Völker, claude/voelker-twist.md, claude/voelker-hain-moor.md)
-   Ein neues Volk steht ganz in einer eigenen Datei (19-volk-<kürzel>.js) und meldet sich hier mit regVolk an:
+   Ein neues Volk steht in seinem Ordner (src/inhalt/voelker/<kürzel>/, Anleitung in _vorlage/LIESMICH.md) und meldet
+   sich hier mit regVolk an:
    Einheiten (Grundeinheiten mit Rezept, Kombinationen mit Eltern), Rollen, seltene Einheiten, Charaktere, Helden,
    Erzfeind-Namen, KI-Mischung, Farben und Formen der Figuren, Lager, Wappen, Ereignisse, Regeltext – und seine
    Volksregel in der Schlacht (Haken, siehe 24-volk-kampf.js).

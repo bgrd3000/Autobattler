@@ -44,13 +44,7 @@ const ROLEG = {
   heil: 'spezial'
 };
 const roleG = t => ROLEG[kindOf({ t })] || 'linie';
-const AIMIX = {
-  ba: { linie: 0.35, fern: 0.3, reiter: 0.15, spezial: 0.2 },
-  de: { linie: 0.3, fern: 0.2, reiter: 0.2, spezial: 0.3 },
-  he: { linie: 0.4, fern: 0.3, reiter: 0.2, spezial: 0.1 },
-  or: { linie: 0.4, fern: 0.2, reiter: 0.3, spezial: 0.1 },
-  zw: { linie: 0.4, fern: 0.35, reiter: 0.15, spezial: 0.1 }
-};
+const AIMIX = volkTeil('kimix');
 /* neue Völker bringen ihre Mischung selbst mit (19-volk-*.js) */
 for (const f in VOLK) if (VOLK[f].ai) AIMIX[f] = VOLK[f].ai;
 /* wie dringend fehlt eine Rolle? (>0: fehlt, <0: zu viel) – gemessen am geplanten Feldheer */

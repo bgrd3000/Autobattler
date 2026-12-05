@@ -27,15 +27,7 @@ const BARK = {
     magier: ['Die Winde der Magie wehen stark heute.', 'Ich spüre den Sturm kommen.'],
     _: ['Bereit.', 'Wir stehen.', 'Auf Befehl.']
   },
-  volk: {
-    ba: ['Für die Ahnen!', 'Heute fließt Blut!', 'Wer zuletzt steht, trinkt zuerst!'],
-    de: ['Schweigend, wie Schatten.', 'Sie werden uns nicht kommen hören.'],
-    zw: ['Bart und Amboss!', 'Ein Zwerg weicht nicht.', 'Das kommt ins Buch – so oder so.'],
-    or: ['WAAAGH!', 'Endlich hauen!', 'Wer zuerst kommt, haut zuerst!'],
-    he: ['In vollkommener Ordnung.', 'Für Ehre und Licht.'],
-    gr: ['*Holz knarrt*', 'Wurzeln fassen.', 'Der Hain ist hier.'],
-    mb: ['Ja, ja, hier, hier!', 'Viele sind wir, viele!', 'Fressen später, ja?']
-  },
+  volk: volkTeil('stimmen'),
   slot: grpTeil('stimmen'),
   q: { lo: ['Na ja. Besser als nichts.', 'Etwas rostig, aber gut.'], hi: ['Das ist … meisterhaft.', 'So etwas habe ich noch nie gehalten.'] },
   lead: {

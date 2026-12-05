@@ -2,51 +2,7 @@
 /* Namen je Volk eigen (Barbaren, Dunkelelfen, Zwerge, Ork-Ritter, Hochelfen). rk = Rang: 1 Unteroffizier, 2 Held/Spezialist, 3 General.
    need = Rezept: zwei Rohstoffe, mindestens einer der selteneren (Stein, Kräuter, Arkan, Kristall, Silber) – 1.12.
    fx = Wirkung je Stufe; Charaktere kommen gleich mit Stufe CHLV (3), die Güte der Steine stärkt sie (chQF). */
-const CHR = {
-  bRF: { fac: 'ba', n: 'Sippenführer', rk: 1, need: ['l', 't'], ic: 'u-axe', fx: { atk: 1 } },
-  bSA: { fac: 'ba', n: 'Geisterschamane', rk: 2, need: ['u', 'c'], ic: 'ic-KL', fx: { heal: 2 } },
-  bRK: { fac: 'ba', n: 'Blutrecke', rk: 2, need: ['c', 'a'], ic: 'ic-HE', fx: { atk: 2, hpP: 10, ls: true } },
-  bTM: {
-    fac: 'ba',
-    n: 'Bestienmeister',
-    rk: 2,
-    need: ['o', 'u'],
-    ic: 'u-wolf',
-    fx: { atk: 1, ini: 1, spd: 0.5 }
-  },
-  bHT: { fac: 'ba', n: 'Kriegshäuptling', rk: 3, gen: 1, need: ['s', 'k'], ic: 'ic-GE', fx: { aura: 1 } },
-
-  eLO: { fac: 'de', n: 'Schattenwächterin', rk: 1, need: ['h', 't'], ic: 'ic-SI', fx: { arm: 1 } },
-  eZA: { fac: 'de', n: 'Hexenzauberin', rk: 2, need: ['a', 'k'], ic: 'ic-MA', fx: { bolt: 2 } },
-  eHR: { fac: 'de', n: 'Klingenschwester', rk: 2, need: ['l', 's'], ic: 'ic-HE', fx: { atk: 2, hpP: 10 } },
-  eSE: { fac: 'de', n: 'Blutseherin', rk: 2, need: ['s', 'u'], ic: 'u-star', fx: { rward: 1, vis: 1 } },
-  eST: { fac: 'de', n: 'Schattenfürstin', rk: 3, gen: 1, need: ['s', 'a'], ic: 'ic-GE', fx: { aura: 1 } },
-
-  zZF: { fac: 'zw', n: 'Schildwart', rk: 1, need: ['t', 'h'], ic: 'u-lance', fx: { arm: 1 } },
-  zPM: { fac: 'zw', n: 'Donnermeister', rk: 2, need: ['p', 'k'], ic: 'u-cannon', fx: { atk: 1, ench: 'f' } },
-  zIN: { fac: 'zw', n: 'Maschinenmeister', rk: 2, need: ['t', 'p'], ic: 'u-gear', fx: { rward: 1, th: 1 } },
-  zKP: { fac: 'zw', n: 'Eisenbrecher', rk: 2, need: ['e', 't'], ic: 'ic-HE', fx: { atk: 2, hpP: 10 } },
-  zFH: { fac: 'zw', n: 'Thain', rk: 3, gen: 1, need: ['s', 't'], ic: 'ic-GE', fx: { aura: 1 } },
-
-  oKA: { fac: 'or', n: 'Eisenvogt', rk: 1, need: ['e', 't'], ic: 'ic-SI', fx: { arm: 1 } },
-  oBT: { fac: 'or', n: 'Bannerork', rk: 2, need: ['n', 's'], ic: 'u-banner2', fx: { rward: 1, hpP: 5 } },
-  oHM: {
-    fac: 'or',
-    n: 'Keilermeister',
-    rk: 2,
-    need: ['o', 'u'],
-    ic: 'u-shoe',
-    fx: { atk: 1, ini: 1, spd: 0.5 }
-  },
-  oCH: { fac: 'or', n: 'Schwarzritter', rk: 2, need: ['c', 'k'], ic: 'ic-HE', fx: { atk: 2, hpP: 10 } },
-  oBF: { fac: 'or', n: 'Hauerfürst', rk: 3, gen: 1, need: ['s', 'o'], ic: 'ic-GE', fx: { aura: 1 } },
-
-  hRM: { fac: 'he', n: 'Pikenmeisterin', rk: 1, need: ['h', 's'], ic: 'u-lance', fx: { arm: 1 } },
-  hBM: { fac: 'he', n: 'Sonnenbüchsner', rk: 2, need: ['p', 'k'], ic: 'u-cannon', fx: { atk: 1, vis: 1 } },
-  hFC: { fac: 'he', n: 'Klingentänzerin', rk: 2, need: ['l', 's'], ic: 'u-hood', fx: { atk: 2, ini: 2 } },
-  hLM: { fac: 'he', n: 'Lichtmagierin', rk: 2, need: ['a', 'k'], ic: 'ic-MA', fx: { bolt: 2 } },
-  hMS: { fac: 'he', n: 'Hochprinz', rk: 3, gen: 1, need: ['s', 'k'], ic: 'ic-GE', fx: { aura: 1 } }
-};
+const CHR = volkTeilFlach('charaktere');
 /* Feldhauptmann je Volk (seit 0.17): kostenloser, einfacher General. Jedes Heer hat ihn, solange es keinen gebauten
    General führt. Führt wie ein General (Befehlsradius 30, Strategien), aber ohne Wirkung auf sein Regiment, ohne
    Ausrüstungsplätze, nicht beförderbar; Disziplin/Standhaftigkeit nur +1. Ein angeworbener General löst ihn ab. */
