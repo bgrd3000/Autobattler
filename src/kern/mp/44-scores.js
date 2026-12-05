@@ -5,7 +5,7 @@ const NAMEMAX = 20; /* wie ARMYMAX (30-state.js) */
 const runRes = () => {
   const t = (S && S.tab && S.tab['']) || { w: 0, l: 0 },
     lv = endless() ? lives() : 1;
-  return { w: t.w, d: 0, l: t.l, won: !!S.won, sc: Math.round(runScore() / lv), tot: runScore(), lv, n: (S.cfg && S.cfg.n) || 5, bs: bestBattle(), ...(typeof chronTitle === 'function' && !S.mp ? { ti: chronTitle() } : {}) };
+  return { w: t.w, d: 0, l: t.l, won: !!S.won, sc: Math.round(runScore() / lv), tot: runScore(), lv, n: (S.cfg && S.cfg.n) || 5, bs: bestBattle(), ...(typeof diffTag === 'function' && diffTag() ? { df: diffTag() } : {}), ...(typeof chronTitle === 'function' && !S.mp ? { ti: chronTitle() } : {}) };
 };
 /* Score einer Schlacht: Sieg, wie deutlich (Verluste, Schadenstausch), wie entschieden (Lager gefallen, Armee gebrochen,
    knapp), wie schnell, und gegen welche Übermacht. Absichtlich nicht ganz durchschaubar, aber nachvollziehbar gerechnet. */
@@ -123,6 +123,7 @@ function lbRows() {
           FAC[x.fac] ? FAC[x.fac].n : '',
           `${x.n || 5} Heere`,
           `${x.lv || 3} Leben`,
+          typeof diffTxt === 'function' ? diffTxt(x.df) : '',
           lbDate(x.t)
         ].filter(Boolean),
         kz = [

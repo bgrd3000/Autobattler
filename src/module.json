@@ -234,6 +234,7 @@
   "kern/ui/42-stimmen.js",
   "kern/ui/47-start.js",
   "kern/ui/47-setup.js",
+  "inhalt/feldzug/47-schwierigkeit.js",
   "kern/gfx/47-grafik.js",
   "kern/ui/42-deploy-klar.js",
   "kern/gfx/48-gfx-figures.js",
