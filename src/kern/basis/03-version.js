@@ -1,6 +1,20 @@
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.20.1';
+const VERSION = '0.22.0';
 const CHANGES = [
+  {
+    v: '0.22.0',
+    t: [
+      'Boss-Schlachten: Im Feldzug stellen sich dir besondere Anführer mit eigenem Heer, eigener Figur und eigenem Artefakt',
+      'Kräuter: 19 Zaubersprüche, jede Wirkung mit eigenem Bild',
+      'Benannte Helden haben eigene Porträts; die Gefährten haben neue Rollen',
+      'Schlachtfeld in hoher Auflösung. Einzelne Wesen und Geräte stehen als eine große Figur auf dem Feld, verzauberte Regimenter tragen keinen Leuchtrahmen mehr',
+      'Aufstellen: schärferes Bild, die Figuren gehen beim Ziehen mit. Die Lagerlinie in der Aufstellzone ist weg; die Aufklärer der KI-Heere stehen jetzt im Vorfeld',
+      'Geschmiedete Gegenstände, Kräuter und Funde haben neu zugeordnete Bilder',
+      'Unter der Haube neu geordnet: Völker, neutrale Heere, Landschaften, Karten, besondere Orte, Steine und Gegenstandsgruppen sind eigene Pakete – neue Inhalte lassen sich leichter ergänzen. Am Spiel selbst ändert das nichts',
+      'Aufgeräumt: Der seit Langem abgeschaltete Tross und die Gegner-Vorschau vor der Schlacht sind entfernt',
+      'Ein laufender Feldzug aus einer älteren Version lässt sich nicht fortsetzen – bitte einen neuen beginnen'
+    ]
+  },
   {
     v: '0.20.1',
     t: [

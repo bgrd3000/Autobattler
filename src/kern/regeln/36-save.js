@@ -36,10 +36,19 @@ function saveSoon() {
   clearTimeout(SAVE.timer);
   SAVE.timer = setTimeout(saveRun, wait);
 }
+/* älteste Version, deren Spielstand noch geladen wird */
+const SAVE_MIN = '0.22.0',
+  saveNeu = v => {
+    const a = String(v || '0').split('.').map(Number),
+      b = SAVE_MIN.split('.').map(Number);
+    for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+    return true;
+  };
 function saveInfo() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_K));
-    return d && d.S && d.S.fac ? d : null;
+    /* Stände vor SAVE_MIN passen nicht mehr (Karten haben neue Plätze, Tross und Vorschau sind entfernt) */
+    return d && d.S && d.S.fac && saveNeu(d.v) ? d : null;
   } catch (e) {
     return null;
   }

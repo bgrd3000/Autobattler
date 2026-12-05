@@ -12305,8 +12305,22 @@ function huelle(name, cur, fn, rang) {
 /*TUNE*/const EFT={},MULT=[0,1,1.748,2.795];/*END*/
 
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.20.1';
+const VERSION = '0.22.0';
 const CHANGES = [
+  {
+    v: '0.22.0',
+    t: [
+      'Boss-Schlachten: Im Feldzug stellen sich dir besondere Anführer mit eigenem Heer, eigener Figur und eigenem Artefakt',
+      'Kräuter: 19 Zaubersprüche, jede Wirkung mit eigenem Bild',
+      'Benannte Helden haben eigene Porträts; die Gefährten haben neue Rollen',
+      'Schlachtfeld in hoher Auflösung. Einzelne Wesen und Geräte stehen als eine große Figur auf dem Feld, verzauberte Regimenter tragen keinen Leuchtrahmen mehr',
+      'Aufstellen: schärferes Bild, die Figuren gehen beim Ziehen mit. Die Lagerlinie in der Aufstellzone ist weg; die Aufklärer der KI-Heere stehen jetzt im Vorfeld',
+      'Geschmiedete Gegenstände, Kräuter und Funde haben neu zugeordnete Bilder',
+      'Unter der Haube neu geordnet: Völker, neutrale Heere, Landschaften, Karten, besondere Orte, Steine und Gegenstandsgruppen sind eigene Pakete – neue Inhalte lassen sich leichter ergänzen. Am Spiel selbst ändert das nichts',
+      'Aufgeräumt: Der seit Langem abgeschaltete Tross und die Gegner-Vorschau vor der Schlacht sind entfernt',
+      'Ein laufender Feldzug aus einer älteren Version lässt sich nicht fortsetzen – bitte einen neuen beginnen'
+    ]
+  },
   {
     v: '0.20.1',
     t: [
@@ -35238,10 +35252,19 @@ function saveSoon() {
   clearTimeout(SAVE.timer);
   SAVE.timer = setTimeout(saveRun, wait);
 }
+/* älteste Version, deren Spielstand noch geladen wird */
+const SAVE_MIN = '0.22.0',
+  saveNeu = v => {
+    const a = String(v || '0').split('.').map(Number),
+      b = SAVE_MIN.split('.').map(Number);
+    for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+    return true;
+  };
 function saveInfo() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_K));
-    return d && d.S && d.S.fac ? d : null;
+    /* Stände vor SAVE_MIN passen nicht mehr (Karten haben neue Plätze, Tross und Vorschau sind entfernt) */
+    return d && d.S && d.S.fac && saveNeu(d.v) ? d : null;
   } catch (e) {
     return null;
   }
