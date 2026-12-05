@@ -33,6 +33,8 @@ SZENEN = {
   'ruesten':    ("__start(window.__VOLK); autoDraft(); render(); __zu();", None, 800),
   'aufstellen': ("__start(window.__VOLK); autoDraft(); __k('go', 'deploy'); autoPlace(); render(); __zu();", '#board', 1500),
   'schlacht':   ("__start(window.__VOLK); autoDraft(); __k('go', 'deploy'); autoPlace(); render(); __k('fight');", '#board', 2500),
+  # ganze Seite mitten in der Schlacht: Moral-Leiste und Laufband des Kampfberichts (42-kampfbericht.js)
+  'laufband':   ("__start(window.__VOLK); autoDraft(); __k('go', 'deploy'); autoPlace(); render(); __k('fight');", None, 9000),
   'bericht':    ("__start(window.__VOLK); autoDraft(); __k('go', 'deploy'); autoPlace(); render(); __k('fight'); __k('skip'); render(); __zu();", None, 1200),
   'kartenwahl': ("__start(window.__VOLK); autoDraft(); __k('go', 'deploy'); autoPlace(); render(); __k('fight'); __k('skip'); __k('next'); __zu();", None, 1500),
   # Regeln stehen im Menü – hier als eigene Tafel über der Seite (gleicher Text und Stil wie im Spiel)

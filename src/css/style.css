@@ -2003,6 +2003,56 @@ div.urow {
   line-height: 1.45;
   overflow: hidden;
 }
+/* Kampfbericht (42-kampfbericht.js): Laufband – zwei Zeilen, ältere gedämpft; Verlauf im Schlachtbericht */
+.kbz {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kbs {
+  display: inline-block;
+  min-width: 2.6em;
+  font-size: 0.8em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.kbg .kbs {
+  color: #6fcf6a;
+}
+.kbb .kbs {
+  color: #e98a7a;
+}
+.kbalt {
+  opacity: 0.55;
+}
+.kb h3 {
+  margin: 4px 0 2px;
+}
+.kbu {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.kbl {
+  list-style: none;
+  margin: 0 0 4px;
+  padding: 0;
+  font-size: 12.5px;
+}
+.kbl li {
+  padding: 2px 0;
+  border-bottom: 1px solid #ffffff12;
+}
+.kbl .kbz {
+  white-space: normal;
+}
+.kbr {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  color: var(--mut);
+}
 [data-st='deploy'] .fbar {
   display: block;
   order: 2;
