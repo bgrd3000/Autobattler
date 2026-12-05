@@ -1,40 +1,15 @@
 /* Testlauf ohne Browser: lädt alle Spielmodule in Ladereihenfolge mit einem DOM-Ersatz und führt die Testdateien aus.
-   Aufruf: node tests/run.js [datei ...]   (ohne Angabe: alle t_*.js) */
-const fs = require('fs');
-const path = require('path');
-const vm = require('vm');
+   Aufruf: node tests/run.js [datei ...]   (ohne Angabe: alle t_*.js)
+   Zufall ist im Testlauf fest gesät (tests/lauf.js): SAAT=<zahl> für eine andere Folge, SAAT=zufall wie früher.
+   Schneller nach einer Änderung: node tools/schnell.js (nur die betroffenen Tests). */
+const { laufe, alleTests, zeile } = require('./lauf');
 
-/* Quellmodule: Ladeliste src/module.json (tools/lade.js). Module, die das Release noch zurückhält ("hold"), fehlen auch
-   im Test – geprüft wird, was ausgeliefert wird */
-const game = require('../tools/lade').quelle();
-
-const stub = `const mkEl=()=>({get parentElement(){return mkEl()},addEventListener(){},getBoundingClientRect(){return{left:0,top:0,width:80,height:100}},innerHTML:'',textContent:'',hidden:false,style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},appendChild(){},append(){},remove(){},setAttribute(){},querySelector(){return mkEl()},querySelectorAll(){return[]},animate(){},offsetWidth:0});
-const els={};var CLICK;globalThis.document={currentScript:{src:'test'},getElementById:id=>els[id]||(els[id]=mkEl()),createElement:mkEl,createElementNS:mkEl,addEventListener:(t,f)=>{if(t==='click')CLICK=f}};
-globalThis.setInterval=()=>0;globalThis.clearInterval=()=>0;globalThis.setTimeout=()=>0;`;
-
-const files = process.argv.slice(2).length
-  ? process.argv.slice(2)
-  : fs.readdirSync(__dirname).filter(f => /^t_.*\.js$/.test(f)).map(f => path.join(__dirname, f));
-
-/* Ereignisse (33-events) sind ebenso aus; t_events.js stellt sie mit EVQ0 wieder her.
-   Benannte Helden (33-heroes) kommen zufällig ins Pack, nach Siegen und auf besonderen Feldern; damit die übrigen Tests
-   (z. B. „14 Steine bekommen“) nicht zufällig scheitern, sind diese Funde im Testlauf aus. t_heroes.js stellt sie wieder her. */
-const HOFF = "const HEROQ0 = typeof HEROQ !== 'undefined' ? { ...HEROQ } : {}; if (typeof HEROQ !== 'undefined') Object.assign(HEROQ, { pack: 0, rec: 0, win: 0, spec: 0 }); const EVQ0 = typeof EVQ !== 'undefined' ? { ...EVQ } : {}; if (typeof EVQ !== 'undefined') EVQ.p = 0; if (typeof TMQ !== 'undefined') TMQ.win = 0; if (typeof GLQ !== 'undefined') GLQ.scar = 0; if (typeof NEUQ !== 'undefined') NEUQ.p = 0; if (typeof BOSSQ !== 'undefined') BOSSQ.on = 0;";
+const files = process.argv.slice(2).length ? process.argv.slice(2) : alleTests();
 let fail = 0;
 for (const f of files) {
-  const test = fs.readFileSync(f, 'utf8');
-  const out = [];
-  const ctx = vm.createContext({ console: { log: (...a) => out.push(a.join(' ')) }, process: { exitCode: 0, env: process.env }, URL });
-  try {
-    vm.runInContext(`${stub}\n{\n${game}\n${HOFF}\n${test}\n}`, ctx, { filename: path.basename(f) });
-  } catch (e) {
-    out.push('FAIL Absturz: ' + e.message + ' @' + String(e.stack).split('\n').slice(1, 9).join(' | '));
-  }
-  const bad = out.filter(l => l.startsWith('FAIL'));
-  const ok = out.filter(l => l.startsWith('ok')).length;
-  if (ctx.process.exitCode) fail++;
-  fail += bad.length ? 1 : 0;
-  console.log(`${path.basename(f)}: ${ok} ok, ${bad.length} Fehler`);
-  bad.forEach(l => console.log('  ' + l));
+  const r = laufe(f);
+  if (r.fehler) fail++;
+  console.log(zeile(r));
+  r.bad.forEach(l => console.log('  ' + l));
 }
 process.exit(fail ? 1 : 0);

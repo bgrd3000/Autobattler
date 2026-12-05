@@ -43,7 +43,8 @@ const trank = (wq, ...els) => forgeDef(`fxu${wq}_${els.map(e => KRK(e) + '2').jo
     const e = Object.entries(KZ.rare).find(([, v]) => v === k), p = Object.entries(KZ.pair).find(([, v]) => v === k);
     const id = e ? trank(4, 'i', e[0]) : trank(4, p[0][0], p[0][1]);
     let g = null;
-    for (let i = 0; i < 10 && !(g && g.u && g.u.k === k); i++) g = lauf(id);
+    /* bis zu 30 Schlachten: manche Wirkungen (Regeneration) brauchen eine passende Lage – mit fester Saat prüfbar */
+    for (let i = 0; i < 30 && !(g && g.u && g.u.k === k); i++) g = lauf(id);
     if (!(g && g.u && g.u.k === k)) nie.push(k);
   }
   chk(!nie.length, 'jede Wirkung wird in der Schlacht eingesetzt' + (nie.length ? ' – nie: ' + nie.join(', ') : ''));

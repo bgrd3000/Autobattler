@@ -55,6 +55,19 @@ Tests laden alles ohne DOM.
 
 ## Prüfen
 
+**Standard-Testumgebung (Ideenliste Punkt 18, `claude/testumgebung.md`):**
+
+| Befehl | Wofür | Dauer (2 Kerne) |
+|---|---|---|
+| `npm run schnell` (`node tools/schnell.js [basis]`) | nach jeder Änderung: nur betroffene Tests + Bauen + Prüfstand + Soll-Tabelle | 1–3 min |
+| `npm test` | vor „fertig“, wenn der Kern (Regeln/Schlacht) betroffen ist; vor dem Release | 25–30 min |
+| `npm run bilder` (`python3 tools/bild.py [szene …]`) | Bildschirmfotos fester Spielstände (390 px) und Figuren-Galerie nach `/tmp/bilder` | ~1 min |
+| `npm run vergleich` (`node tools/vergleich.js [basis]`) | Messung mit/ohne Bauteil: Zufallsprüfung, Endlos-Feldzug, Heer-Zusammenhalt | 2–4 min (klein) |
+| `npm run abdeckung` (`node tools/abdeckung.js`) | Karte „welcher Test braucht welches Modul“ neu erzeugen (`tests/abdeckung.json`) – nach Umbauten | 25–30 min |
+
+- **Zufall im Testlauf ist fest gesät** (`tests/lauf.js`): derselbe Lauf ergibt immer dasselbe. `SAAT=7 node tests/run.js …`
+  prüft mit einer anderen Folge, `SAAT=zufall` wie früher. Neue Tests müssen mit der Standard-Saat grün sein; ein
+  Test, der nur mit Glück besteht, ist ein Fehler im Test.
 - `node tools/golden.js | diff - tests/golden/basis.txt` – Tabellen je Eintrag, Regeltext, 23 Schlachten Bild für Bild.
 - `node tests/run.js tests/t_<name>.js`, `npm test` (alles, rund zehn Minuten), `node tools/fuzz.js 15 40` (Zufalls-Feldzüge).
 - Nach einer gewollten Änderung an Werten oder Tabellen: Vergleichsdatei und Soll-Tabelle neu schreiben
