@@ -148,9 +148,10 @@ FK = [k for k in A if k.startswith('f|')]
 if FK:
     fsrc = open(modpfad(G, '40-forgespr.js'), encoding='utf8').read()
     FGS = json.loads(fsrc[fsrc.index('{', fsrc.index('const FGSPR')):fsrc.rindex('}') + 1])
-    rsrc = open(modpfad(G, '10-resources.js'), encoding='utf8').read()
-    # Farbe je Element: aus RES (Großbuchstabe mit el:) – dieselbe Farbe wie die Steine im Spiel
-    STC = {e: c for c, e in re.findall(r"^\s+[A-Z]: \{ n: '[^']+', c: '(#[0-9a-fA-F]{6})'.*?el: '(\w)'", rsrc, re.M)}
+    rsrc = open(modpfad(G, 'steine-elemente.js'), encoding='utf8').read()
+    # Farbe je Element: aus den Stein-Paketen (n, c, v, el in einer Zeile) – dieselbe Farbe wie die Steine im Spiel
+    STC = {e: c for c, e in re.findall(r"^\s+n: '[^']+', c: '(#[0-9a-fA-F]{6})', v: \d+, el: '(\w)'", rsrc, re.M)}
+    assert len(STC) >= 14, 'Farben der Element-Steine nicht gefunden (steine-elemente.js)'
     FA = Image.open(os.path.join(UI, 'forge.png')).convert('RGBA')
     nf = 0
     for key in FK:

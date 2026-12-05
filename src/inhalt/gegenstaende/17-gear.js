@@ -220,24 +220,8 @@ const USEN = {
 
 /* ── Güte 4–6 für Kristall, Arkan, Kräuter, Silber, Stein ───────────────────────────────────────── */
 const GQ6 = ['k', 'a', 'u', 's', 't'];
-Object.assign(GRN, {
-  k: [...GRN.k, 'Sternsaphir', 'Mondopal', 'Urkristall'],
-  a: [...GRN.a, 'Ätherstaub', 'Leerenfunke', 'Urarkan'],
-  u: [...GRN.u, 'Mondblume', 'Drachenwurz', 'Weltenbaumblatt'],
-  s: [...GRN.s, 'Mithril', 'Adamant', 'Orichalkum'],
-  t: [...GRN.t, 'Obsidian', 'Runenstein', 'Weltenstein']
-});
-/* Namen für Güte 4–6 der übrigen Rohstoffe (kommen seit 1.12. auch edel im Draft; als edle Zutat der Ausrüstungs-Alchemie
-   zählen weiter nur die Steine aus GQ6) */
-Object.assign(GRN, {
-  e: [...GRN.e, 'Damaszener', 'Meteoreisen', 'Götterstahl'],
-  h: [...GRN.h, 'Eisenholz', 'Mondholz', 'Weltenesche'],
-  l: [...GRN.l, 'Basiliskenhaut', 'Behemothhaut', 'Urwyrmhaut'],
-  o: [...GRN.o, 'Elfenrösser', 'Sturmrösser', 'Himmelsrösser'],
-  n: [...GRN.n, 'Spinnenseide', 'Mondseide', 'Sternengarn'],
-  p: [...GRN.p, 'Höllenpulver', 'Sternenpulver', 'Weltenfeuer'],
-  c: [...GRN.c, 'Titanenknochen', 'Wyrmgebein', 'Urgebein']
-});
+/* Die Namen für Güte 4–6 aller Rohstoffe stehen im Paket des Rohstoffs (guete, steine-rohstoffe.js). Als edle Zutat der
+   Ausrüstungs-Alchemie zählen weiter nur die Steine aus GQ6. */
 /* Name je Güte (stName in 10-resources kennt nur 1–3) */
 const stNameQ = st => (!RES[st.k].el && GRN[st.k] && GRN[st.k][stQ(st) - 1]) || stName(st);
 /* früher die Güte 4–6 im Draft; seit 2.12. würfelt 30-state.js (rollRawQ, QHI) alle Güten zusammen.
@@ -445,7 +429,7 @@ const GDOM = {
 /* Arkan verzaubert: ein einzelnes Arkan (bzw. edles Arkan) mit Element-Steinen ergibt Regiments-Ausrüstung statt Talisman.
    Der erste Element-Stein bestimmt den Platz; Werte = kleiner Grundwert + Boni der Steine. n = [Arkan, edles Arkan] */
 const isArk = d => (d === '2' || d === '7' ? 1 : 0),
-  ARKSL = { f: 'w', x: 'w', a: 'w', z: 'w', i: 'r', r: 'r', t: 'r', y: 'r', v: 'r', b: 'b', d: 'b', l: 'b', g: 'b', c: 'b' },
+  ARKSL = steinTeil('platz', 'el'),
   arkSlot = els => ARKSL[els[0]],
   GARK = {
     w: { sl: 'w', st: { atk: 1 }, ic: 'MA', n: ['Zauberklingen', 'Ätherklingen'], g: 'pl' },

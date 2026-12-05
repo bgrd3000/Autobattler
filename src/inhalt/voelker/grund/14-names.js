@@ -21,15 +21,8 @@ const TALN = {
 };
 
 /* ── Beiwort (Adjektiv-Stamm) und Beiname (Genitiv) je Element ─────────────────────────────────────── */
-const ELADJ = {
-  f: 'Glühend', i: 'Perlend', b: 'Wehend', r: 'Steinern', d: 'Finster', l: 'Strahlend', z: 'Knisternd',
-  y: 'Grünend', x: 'Bleich', g: 'Spukend', t: 'Versunken', v: 'Hohl', c: 'Uralt', a: 'Blutrot'
-};
-const ELGEN = {
-  f: 'der Glut', i: 'der Gezeiten', b: 'der Winde', r: 'der Berge', d: 'der Nacht', l: 'des Morgens',
-  z: 'des Donners', y: 'des Frühlings', x: 'der Gräber', g: 'der Geister', t: 'der Tiefe', v: 'des Nichts',
-  c: 'der Äonen', a: 'des Blutes'
-};
+const ELADJ = steinTeil('beiwort', 'el');
+const ELGEN = steinTeil('beiname', 'el');
 /* starke Beugung ohne Artikel (Nominativ): m -er, f -e, n -es, Mehrzahl -e */
 const ADJE = { m: 'er', f: 'e', n: 'es', pl: 'e' };
 /* Grundname + bis zu zwei Element-Steine: erster gibt das Beiwort, zweiter den Beinamen. g = Geschlecht des Grundnamens */

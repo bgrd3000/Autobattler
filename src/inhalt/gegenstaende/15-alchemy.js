@@ -64,22 +64,7 @@ const TRC = {
 const STN = { atk: 'Angriff', arm: 'Rüstung', hp: 'LP', ini: 'Initiative', spd: 'Tempo', ld: 'Standhaftigkeit', vis: 'Sicht' };
 
 /* ── kleine Boni der einzelnen Steine (Talisman = Summe) ──────────────────────────────────────── */
-const STONE = {
-  f: { atk: 1 },
-  i: { hp: 6 },
-  b: { ini: 1 },
-  r: { arm: 1 },
-  d: { ld: 1 },
-  l: { ld: 2, hp: 4 },
-  z: { ini: 2, atk: 1 },
-  y: { hp: 12 },
-  x: { atk: 2 },
-  g: { ld: 1, ini: 1 },
-  t: { arm: 2 },
-  v: { arm: 1, ld: 1 },
-  c: { ini: 1, spd: 0.5 },
-  a: { atk: 1, hp: 6 }
-};
+const STONE = steinTeil('bonus', 'el');
 /* Einzelstein als Fähigkeit (Charakter-Verzauberung, Pulverkammer III) */
 const ESS1 = {
   f: { burn: 1 },
@@ -229,17 +214,7 @@ const ALC = {};
 /* Seltene Steine ergeben (fast) immer etwas Besonderes: Mischungen mit einem seltenen Stein ohne eigenes Rezept
    werden zu Reliquien des Elements – eine Kraft aus RAREF (je Mischung fest gewählt) plus die kleinen Boni der Steine.
    Der Platz folgt der Kraft: Waffen- und Rüstungskräfte für Regimenter, Bannerkräfte als Banner, sonst Artefakt. */
-const RAREF = {
-  l: { p: 'Sonnen', tr: [{ glare: 1 }, { mend: 1 }, { dodge: 0.15 }] },
-  z: { p: 'Donner', tr: [{ chain: 1 }, { stun: 1 }, { haste: 0.2 }] },
-  y: { p: 'Lebens', tr: [{ rg: 2 }, { mend: 1 }] },
-  x: { p: 'Toten', tr: [{ sap: 1 }, { deathB: 6 }, { hunt: 3 }] },
-  g: { p: 'Geister', tr: [{ mist: 1 }, { dread: 1 }] },
-  t: { p: 'Tiefen', tr: [{ pull: 1 }, { gravity: 1 }] },
-  v: { p: 'Leeren', tr: [{ imm: 1 }, { dispel: 1 }] },
-  c: { p: 'Zeit', tr: [{ echo: 0.2 }, { haste: 0.2 }] },
-  a: { p: 'Blut', tr: [{ ls: 1 }, { berserk: 1 }] }
-};
+const RAREF = steinTeil('kraft', 'el');
 /* Platz und Name je Kraft (Waffen und Rüstungen der Regimenter in der Mehrzahl) */
 const RARESL = {
   w: ['chain', 'stun', 'haste', 'hunt', 'echo', 'ls', 'berserk'],

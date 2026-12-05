@@ -13132,85 +13132,191 @@ function skinApply() {
 const skinFoot = () => '<small class="credit">Oberfläche: „Blue Stone UI“ und „Stone UI“ von Canvas Coven, CC BY 4.0</small>';
 skinApply();
 
-/* Autobattler · Rohstoffe, Güteklassen, Elemente */
-const RES = {
-  e: { n: 'Eisen', c: '#9aa0a8', w: 22, v: 1 },
-  h: { n: 'Holz', c: '#5d9d5f', w: 14, v: 1 },
-  l: { n: 'Leder', c: '#a0673a', w: 16, v: 1 },
-  o: { n: 'Pferde', c: '#c48a52', w: 10, v: 2 },
-  n: { n: 'Hanf', c: '#cdbb6a', w: 10, v: 1 },
-  t: { n: 'Stein', c: '#7d776f', w: 12, v: 1 },
-  p: { n: 'Pulver', c: '#45454f', w: 6, v: 2 },
-  k: { n: 'Kristall', c: '#4a86d4', w: 9, v: 2 },
-  a: { n: 'Arkan', c: '#9a62d1', w: 7, v: 2 },
-  u: { n: 'Kräuter', c: '#7fbf5a', w: 8, v: 1 },
-  c: { n: 'Knochen', c: '#efe3c0', w: 8, v: 1 },
-  s: { n: 'Silber', c: '#c9ced6', w: 7, v: 2 },
+/* Autobattler · Rohstoffe und Element-Steine als Pakete (Umbau Stufe 5, claude/umbau-stand.md)
+   Jeder Stein meldet sich über regStein an (src/inhalt/steine/steine-rohstoffe.js, steine-elemente.js) und trägt alles
+   bei sich, was ihn ausmacht. Der Kern und die übrigen Module lesen daraus ihre Tabellen – niemand führt mehr eine
+   eigene Liste je Stein.
+     STEINE[k]  das ganze Paket (k = Kürzel: Kleinbuchstabe Rohstoff, Großbuchstabe Element-Stein)
+     RES        Name, Farbe, Wert (und el bei Element-Steinen) – wie bisher
+     RK, ESK, ESR   Rohstoffe, Grundsteine, seltene Steine in der Reihenfolge der Anmeldung
+     steinTeil(feld)             { Kürzel: Paket[feld] }
+     steinTeil(feld, 'el')       { Element: Paket[feld] } – Schlüssel ist das Element (Kleinbuchstabe)
+     steinTeil(feld, 'el', f)    nur Steine, für die f(Paket) gilt (z. B. nur seltene) */
+const STEINE = {},
+  RES = {},
+  RK = [],
+  ESK = [],
+  ESR = [];
+function regStein(k, P) {
+  STEINE[k] = P;
+  RES[k] = P.el ? { n: P.n, c: P.c, v: P.v, el: P.el } : { n: P.n, c: P.c, w: P.w, v: P.v };
+  (P.el ? (P.selten ? ESR : ESK) : RK).push(k);
+}
+const steinTeil = (feld, nach, nur) =>
+  Object.fromEntries(
+    Object.keys(STEINE)
+      .filter(k => STEINE[k][feld] !== undefined && (!nur || nur(STEINE[k])))
+      .map(k => [nach === 'el' ? STEINE[k].el : k, STEINE[k][feld]])
+  );
 
-  F: { n: 'Feuer', c: '#ff7a2f', v: 2, el: 'f' },
-  I: { n: 'Wasser', c: '#5ab4ff', v: 2, el: 'i' },
-  B: { n: 'Luft', c: '#dff3ff', v: 2, el: 'b' },
-  R: { n: 'Erde', c: '#c08a4f', v: 2, el: 'r' },
-  D: { n: 'Dunkelheit', c: '#8a6bb8', v: 2, el: 'd' },
-  /* seltene Element-Steine: etwa einer je vier bis fünf Drafts (RAREP, 30-state.js), wirken über die Alchemie (15-alchemy.js) */
-  L: { n: 'Licht', c: '#ffe27a', v: 3, el: 'l' },
-  Z: { n: 'Blitz', c: '#b8a7ff', v: 3, el: 'z' },
-  Y: { n: 'Leben', c: '#6fdc7a', v: 3, el: 'y' },
-  X: { n: 'Tod', c: '#b9b3a6', v: 3, el: 'x' },
-  G: { n: 'Geist', c: '#a6f0ef', v: 3, el: 'g' },
-  T: { n: 'Tiefe', c: '#2f5f8f', v: 3, el: 't' },
-  V: { n: 'Leere', c: '#4a3f5c', v: 3, el: 'v' },
-  C: { n: 'Zeit', c: '#d8b07a', v: 3, el: 'c' },
-  A: { n: 'Blut', c: '#c2303e', v: 3, el: 'a' }
-};
-const RK = ['e', 'h', 'l', 'o', 'n', 't', 'p', 'k', 'a', 'u', 'c', 's'],
-  ESK = ['F', 'I', 'B', 'R', 'D'] /* Grundsteine: Wesen */,
-  ESR = ['L', 'Z', 'Y', 'X', 'G', 'T', 'V', 'C', 'A'] /* seltene Steine */;
-const GRN = {
-    e: ['Bronze', 'Eisen', 'Stahl'],
-    h: ['Kiefer', 'Eiche', 'Eibe'],
-    l: ['Rohhaut', 'Leder', 'Drachenhaut'],
-    o: ['Klepper', 'Pferde', 'Schlachtrösser'],
-    n: ['Flachs', 'Hanf', 'Seide'],
-    t: ['Feldstein', 'Granit', 'Marmor'],
-    p: ['Salpeter', 'Schwarzpulver', 'Donnerpulver'],
-    k: ['Quarz', 'Kristall', 'Diamant'],
-    a: ['Runenstaub', 'Arkanum', 'Sternenstaub'],
-    u: ['Wildkraut', 'Heilkraut', 'Alraune'],
-    c: ['Knochen', 'Elfenbein', 'Drachenknochen'],
-    s: ['Zinn', 'Silber', 'Feinsilber']
-  },
-  FAMN = {
-    e: 'Erz',
-    h: 'Holz',
-    l: 'Leder',
-    o: 'Pferde',
-    n: 'Faser',
-    t: 'Stein',
-    p: 'Pulver',
-    k: 'Kristall',
-    a: 'Arkan',
-    u: 'Kräuter',
-    c: 'Knochen',
-    s: 'Silber'
-  },
+/* Autobattler · Rohstoffe als Pakete (regStein, 10-stein-register.js): je Rohstoff ein Block mit allem, was ihn ausmacht.
+   n Name, c Farbe, w Gewicht (Häufigkeit in alten Tabellen), v Wert; guete = Namen der Güte 1–3, familie = Oberbegriff,
+   draft = Gewicht im Draft (Anteil = Gewicht / Summe). Neuer Rohstoff: Block anhängen – die Reihenfolge hier ist die
+   Reihenfolge im Spiel (RK). Rezepte der Einheiten nennen ihn mit seinem Kürzel. */
+regStein('e', { n: 'Eisen', c: '#9aa0a8', w: 22, v: 1, guete: ['Bronze', 'Eisen', 'Stahl', 'Damaszener', 'Meteoreisen', 'Götterstahl'], familie: 'Erz', draft: 10 });
+regStein('h', { n: 'Holz', c: '#5d9d5f', w: 14, v: 1, guete: ['Kiefer', 'Eiche', 'Eibe', 'Eisenholz', 'Mondholz', 'Weltenesche'], familie: 'Holz', draft: 10 });
+regStein('l', { n: 'Leder', c: '#a0673a', w: 16, v: 1, guete: ['Rohhaut', 'Leder', 'Drachenhaut', 'Basiliskenhaut', 'Behemothhaut', 'Urwyrmhaut'], familie: 'Leder', draft: 10 });
+regStein('o', { n: 'Pferde', c: '#c48a52', w: 10, v: 2, guete: ['Klepper', 'Pferde', 'Schlachtrösser', 'Elfenrösser', 'Sturmrösser', 'Himmelsrösser'], familie: 'Pferde', draft: 8 });
+regStein('n', { n: 'Hanf', c: '#cdbb6a', w: 10, v: 1, guete: ['Flachs', 'Hanf', 'Seide', 'Spinnenseide', 'Mondseide', 'Sternengarn'], familie: 'Faser', draft: 8 });
+regStein('t', { n: 'Stein', c: '#7d776f', w: 12, v: 1, guete: ['Feldstein', 'Granit', 'Marmor', 'Obsidian', 'Runenstein', 'Weltenstein'], familie: 'Stein', draft: 5 });
+regStein('p', { n: 'Pulver', c: '#45454f', w: 6, v: 2, guete: ['Salpeter', 'Schwarzpulver', 'Donnerpulver', 'Höllenpulver', 'Sternenpulver', 'Weltenfeuer'], familie: 'Pulver', draft: 8 });
+regStein('k', { n: 'Kristall', c: '#4a86d4', w: 9, v: 2, guete: ['Quarz', 'Kristall', 'Diamant', 'Sternsaphir', 'Mondopal', 'Urkristall'], familie: 'Kristall', draft: 5 });
+regStein('a', { n: 'Arkan', c: '#9a62d1', w: 7, v: 2, guete: ['Runenstaub', 'Arkanum', 'Sternenstaub', 'Ätherstaub', 'Leerenfunke', 'Urarkan'], familie: 'Arkan', draft: 5 });
+regStein('u', { n: 'Kräuter', c: '#7fbf5a', w: 8, v: 1, guete: ['Wildkraut', 'Heilkraut', 'Alraune', 'Mondblume', 'Drachenwurz', 'Weltenbaumblatt'], familie: 'Kräuter', draft: 5 });
+regStein('c', { n: 'Knochen', c: '#efe3c0', w: 8, v: 1, guete: ['Knochen', 'Elfenbein', 'Drachenknochen', 'Titanenknochen', 'Wyrmgebein', 'Urgebein'], familie: 'Knochen', draft: 8 });
+regStein('s', { n: 'Silber', c: '#c9ced6', w: 7, v: 2, guete: ['Zinn', 'Silber', 'Feinsilber', 'Mithril', 'Adamant', 'Orichalkum'], familie: 'Silber', draft: 8 });
+
+/* Autobattler · Element-Steine als Pakete (regStein, 10-stein-register.js): je Stein ein Block mit allem, was ihn ausmacht.
+   n Name, c Farbe, v Wert, el = Kürzel des Elements (Kleinbuchstabe, so heißen die Wirkungen in Alchemie und Schmiede),
+   selten = seltener Stein (kommt selten in den Draft, trägt eine Kraft statt eines Grundwerts).
+   veredelt = Namen für Güte 2 und 3 · bonus = kleiner Bonus im Talisman (Alchemie) · kraft = Vorsilbe und Kräfte seltener
+   Steine (Alchemie) · platz = Platz der arkanen Ausrüstung (w Waffe, r Rüstung, b Banner) · beiwort/beiname = für Namen
+   geschmiedeter Gegenstände · schmiede = Grundstein: Wert je Basis (v) und Güte-6-Fähigkeit (g6); seltener Stein:
+   Fähigkeit je Stufe (lv) und Güte-6-Fähigkeit · trank = Art und Stärke des Tranks (nur Grundsteine).
+   Neuer Stein: Block anhängen – die Reihenfolge hier ist die Reihenfolge im Spiel (ESK Grundsteine, ESR seltene). */
+regStein('F', {
+  n: 'Feuer', c: '#ff7a2f', v: 2, el: 'f',
+  veredelt: ['Glutstein', 'Flammenherz'],
+  bonus: { atk: 1 },
+  platz: 'w',
+  beiwort: 'Glühend', beiname: 'der Glut',
+  schmiede: { v: { atk: 0.35 }, g6: { burn: 1 } },
+  trank: { k: 'rage', v: 2, max: 20 }
+});
+regStein('I', {
+  n: 'Wasser', c: '#5ab4ff', v: 2, el: 'i',
+  veredelt: ['Perlstein', 'Meeresherz'],
+  bonus: { hp: 6 },
+  platz: 'r',
+  beiwort: 'Perlend', beiname: 'der Gezeiten',
+  schmiede: { v: { hp: 0.32 }, g6: { shield: 1 } },
+  trank: { k: 'heal', v: 12, max: 90 }
+});
+regStein('B', {
+  n: 'Luft', c: '#dff3ff', v: 2, el: 'b',
+  veredelt: ['Windstein', 'Sturmherz'],
+  bonus: { ini: 1 },
+  platz: 'b',
+  beiwort: 'Wehend', beiname: 'der Winde',
+  schmiede: { v: { ini: 1.7, spd: 0.24 }, g6: { shade: 1 } },
+  trank: { k: 'haste', v: 20, max: 150 }
+});
+regStein('R', {
+  n: 'Erde', c: '#c08a4f', v: 2, el: 'r',
+  veredelt: ['Felsstein', 'Bergherz'],
+  bonus: { arm: 1 },
+  platz: 'r',
+  beiwort: 'Steinern', beiname: 'der Berge',
+  schmiede: { v: { arm: 2.6 }, g6: { steady: 1 } },
+  trank: { k: 'ward', v: 1.5, max: 15 }
+});
+regStein('D', {
+  n: 'Dunkelheit', c: '#8a6bb8', v: 2, el: 'd',
+  veredelt: ['Schattenstein', 'Nachtherz'],
+  bonus: { ld: 1 },
+  platz: 'b',
+  beiwort: 'Finster', beiname: 'der Nacht',
+  schmiede: { v: { ld: 4, atk: 0.15, hp: 0.12 }, g6: { fear: 1 } },
+  trank: { k: 'fire', v: 6, max: 60 }
+});
+regStein('L', {
+  n: 'Licht', c: '#ffe27a', v: 3, el: 'l', selten: 1,
+  veredelt: ['Strahlstein', 'Sonnenherz'],
+  bonus: { ld: 2, hp: 4 },
+  kraft: { p: 'Sonnen', tr: [{ glare: 1 }, { mend: 1 }, { dodge: 0.15 }] },
+  platz: 'b',
+  beiwort: 'Strahlend', beiname: 'des Morgens',
+  schmiede: { lv: n => ({ guard: [0.18, 0.26, 0.33, 0.38, 0.42][n - 1] }), g6: { holy: 1 } }
+});
+regStein('Z', {
+  n: 'Blitz', c: '#b8a7ff', v: 3, el: 'z', selten: 1,
+  veredelt: ['Donnerstein', 'Gewitterherz'],
+  bonus: { ini: 2, atk: 1 },
+  kraft: { p: 'Donner', tr: [{ chain: 1 }, { stun: 1 }, { haste: 0.2 }] },
+  platz: 'w',
+  beiwort: 'Knisternd', beiname: 'des Donners',
+  schmiede: { lv: n => ({ chain: 1, chF: [0.7, 0.9, 1.1, 1.3, 1.5][n - 1] }), g6: { storm: 5 } }
+});
+regStein('Y', {
+  n: 'Leben', c: '#6fdc7a', v: 3, el: 'y', selten: 1,
+  veredelt: ['Keimstein', 'Lebensherz'],
+  bonus: { hp: 12 },
+  kraft: { p: 'Lebens', tr: [{ rg: 2 }, { mend: 1 }] },
+  platz: 'r',
+  beiwort: 'Grünend', beiname: 'des Frühlings',
+  schmiede: { lv: n => ({ rg: [2, 3, 4, 5, 6][n - 1] }), g6: { rebirth: 1 } }
+});
+regStein('X', {
+  n: 'Tod', c: '#b9b3a6', v: 3, el: 'x', selten: 1,
+  veredelt: ['Gebeinstein', 'Todesherz'],
+  bonus: { atk: 2 },
+  kraft: { p: 'Toten', tr: [{ sap: 1 }, { deathB: 6 }, { hunt: 3 }] },
+  platz: 'w',
+  beiwort: 'Bleich', beiname: 'der Gräber',
+  schmiede: { lv: n => ({ hunt: [4, 5, 7, 8, 10][n - 1] }), g6: { plague: 2 } }
+});
+regStein('G', {
+  n: 'Geist', c: '#a6f0ef', v: 3, el: 'g', selten: 1,
+  veredelt: ['Spukstein', 'Seelenherz'],
+  bonus: { ld: 1, ini: 1 },
+  kraft: { p: 'Geister', tr: [{ mist: 1 }, { dread: 1 }] },
+  platz: 'b',
+  beiwort: 'Spukend', beiname: 'der Geister',
+  schmiede: { lv: n => ({ dread: 1, dcd: [2, 1.6, 1.2, 0.9, 0.7][n - 1], dM: [1, 1, 2, 2, 3][n - 1], dP: [0.12, 0.16, 0.2, 0.24, 0.28][n - 1] }), g6: { soul: 1 } }
+});
+regStein('T', {
+  n: 'Tiefe', c: '#2f5f8f', v: 3, el: 't', selten: 1,
+  veredelt: ['Schlundstein', 'Tiefenherz'],
+  bonus: { arm: 2 },
+  kraft: { p: 'Tiefen', tr: [{ pull: 1 }, { gravity: 1 }] },
+  platz: 'r',
+  beiwort: 'Versunken', beiname: 'der Tiefe',
+  schmiede: { lv: n => ({ crush: [4, 5, 6, 7, 8][n - 1], crD: [1, 1, 2, 2, 3][n - 1] }), g6: { pull: 1 } }
+});
+regStein('V', {
+  n: 'Leere', c: '#4a3f5c', v: 3, el: 'v', selten: 1,
+  veredelt: ['Nichtstein', 'Leerenherz'],
+  bonus: { arm: 1, ld: 1 },
+  kraft: { p: 'Leeren', tr: [{ imm: 1 }, { dispel: 1 }] },
+  platz: 'r',
+  beiwort: 'Hohl', beiname: 'des Nichts',
+  schmiede: { lv: n => ({ drain: 1, drN: [2, 3, 4, 5, 6][n - 1] }), g6: { dispel: 1 } }
+});
+regStein('C', {
+  n: 'Zeit', c: '#d8b07a', v: 3, el: 'c', selten: 1,
+  veredelt: ['Stundenstein', 'Äonenherz'],
+  bonus: { ini: 1, spd: 0.5 },
+  kraft: { p: 'Zeit', tr: [{ echo: 0.2 }, { haste: 0.2 }] },
+  platz: 'b',
+  beiwort: 'Uralt', beiname: 'der Äonen',
+  schmiede: { lv: n => ({ echo: [0.22, 0.3, 0.38, 0.44, 0.5][n - 1], haste: [0.08, 0.13, 0.18, 0.23, 0.28][n - 1] }), g6: { rewind: 6 } }
+});
+regStein('A', {
+  n: 'Blut', c: '#c2303e', v: 3, el: 'a', selten: 1,
+  veredelt: ['Blutjuwel', 'Blutherz'],
+  bonus: { atk: 1, hp: 6 },
+  kraft: { p: 'Blut', tr: [{ ls: 1 }, { berserk: 1 }] },
+  platz: 'w',
+  beiwort: 'Blutrot', beiname: 'des Blutes',
+  schmiede: { lv: n => ({ ls: 1, lsF: [0.35, 0.45, 0.6, 0.7, 0.8][n - 1] }), g6: { berserk: 1 } }
+});
+
+/* Autobattler · Rohstoffe, Güteklassen, Elemente */
+/* RES, RK, ESK, ESR kommen aus den Stein-Paketen (10-stein-register.js; steine-rohstoffe.js, steine-elemente.js) */
+const GRN = steinTeil('guete'),
+  FAMN = steinTeil('familie'),
   /* veredelte Element-Steine (19-refine.js): Namen für Güte 2 und 3 */
-  ELQN = {
-    F: ['Glutstein', 'Flammenherz'],
-    I: ['Perlstein', 'Meeresherz'],
-    B: ['Windstein', 'Sturmherz'],
-    R: ['Felsstein', 'Bergherz'],
-    D: ['Schattenstein', 'Nachtherz'],
-    L: ['Strahlstein', 'Sonnenherz'],
-    Z: ['Donnerstein', 'Gewitterherz'],
-    Y: ['Keimstein', 'Lebensherz'],
-    X: ['Gebeinstein', 'Todesherz'],
-    G: ['Spukstein', 'Seelenherz'],
-    T: ['Schlundstein', 'Tiefenherz'],
-    V: ['Nichtstein', 'Leerenherz'],
-    C: ['Stundenstein', 'Äonenherz'],
-    A: ['Blutjuwel', 'Blutherz']
-  };
+  ELQN = steinTeil('veredelt');
 const stQ = st => st.q || 1,
   /* selten = seltener Element-Stein oder edler Rohstoff (Güte 4+) – einheitlich markiert (Draft, Lager, Alchemie) */
   isRare = st => !!(st && RES[st.k] && (ESR.includes(st.k) || (!RES[st.k].el && stQ(st) > 3))),
@@ -15024,15 +15130,8 @@ const TALN = {
 };
 
 /* ── Beiwort (Adjektiv-Stamm) und Beiname (Genitiv) je Element ─────────────────────────────────────── */
-const ELADJ = {
-  f: 'Glühend', i: 'Perlend', b: 'Wehend', r: 'Steinern', d: 'Finster', l: 'Strahlend', z: 'Knisternd',
-  y: 'Grünend', x: 'Bleich', g: 'Spukend', t: 'Versunken', v: 'Hohl', c: 'Uralt', a: 'Blutrot'
-};
-const ELGEN = {
-  f: 'der Glut', i: 'der Gezeiten', b: 'der Winde', r: 'der Berge', d: 'der Nacht', l: 'des Morgens',
-  z: 'des Donners', y: 'des Frühlings', x: 'der Gräber', g: 'der Geister', t: 'der Tiefe', v: 'des Nichts',
-  c: 'der Äonen', a: 'des Blutes'
-};
+const ELADJ = steinTeil('beiwort', 'el');
+const ELGEN = steinTeil('beiname', 'el');
 /* starke Beugung ohne Artikel (Nominativ): m -er, f -e, n -es, Mehrzahl -e */
 const ADJE = { m: 'er', f: 'e', n: 'es', pl: 'e' };
 /* Grundname + bis zu zwei Element-Steine: erster gibt das Beiwort, zweiter den Beinamen. g = Geschlecht des Grundnamens */
@@ -15124,22 +15223,7 @@ const TRC = {
 const STN = { atk: 'Angriff', arm: 'Rüstung', hp: 'LP', ini: 'Initiative', spd: 'Tempo', ld: 'Standhaftigkeit', vis: 'Sicht' };
 
 /* ── kleine Boni der einzelnen Steine (Talisman = Summe) ──────────────────────────────────────── */
-const STONE = {
-  f: { atk: 1 },
-  i: { hp: 6 },
-  b: { ini: 1 },
-  r: { arm: 1 },
-  d: { ld: 1 },
-  l: { ld: 2, hp: 4 },
-  z: { ini: 2, atk: 1 },
-  y: { hp: 12 },
-  x: { atk: 2 },
-  g: { ld: 1, ini: 1 },
-  t: { arm: 2 },
-  v: { arm: 1, ld: 1 },
-  c: { ini: 1, spd: 0.5 },
-  a: { atk: 1, hp: 6 }
-};
+const STONE = steinTeil('bonus', 'el');
 /* Einzelstein als Fähigkeit (Charakter-Verzauberung, Pulverkammer III) */
 const ESS1 = {
   f: { burn: 1 },
@@ -15289,17 +15373,7 @@ const ALC = {};
 /* Seltene Steine ergeben (fast) immer etwas Besonderes: Mischungen mit einem seltenen Stein ohne eigenes Rezept
    werden zu Reliquien des Elements – eine Kraft aus RAREF (je Mischung fest gewählt) plus die kleinen Boni der Steine.
    Der Platz folgt der Kraft: Waffen- und Rüstungskräfte für Regimenter, Bannerkräfte als Banner, sonst Artefakt. */
-const RAREF = {
-  l: { p: 'Sonnen', tr: [{ glare: 1 }, { mend: 1 }, { dodge: 0.15 }] },
-  z: { p: 'Donner', tr: [{ chain: 1 }, { stun: 1 }, { haste: 0.2 }] },
-  y: { p: 'Lebens', tr: [{ rg: 2 }, { mend: 1 }] },
-  x: { p: 'Toten', tr: [{ sap: 1 }, { deathB: 6 }, { hunt: 3 }] },
-  g: { p: 'Geister', tr: [{ mist: 1 }, { dread: 1 }] },
-  t: { p: 'Tiefen', tr: [{ pull: 1 }, { gravity: 1 }] },
-  v: { p: 'Leeren', tr: [{ imm: 1 }, { dispel: 1 }] },
-  c: { p: 'Zeit', tr: [{ echo: 0.2 }, { haste: 0.2 }] },
-  a: { p: 'Blut', tr: [{ ls: 1 }, { berserk: 1 }] }
-};
+const RAREF = steinTeil('kraft', 'el');
 /* Platz und Name je Kraft (Waffen und Rüstungen der Regimenter in der Mehrzahl) */
 const RARESL = {
   w: ['chain', 'stun', 'haste', 'hunt', 'echo', 'ls', 'berserk'],
@@ -15805,24 +15879,8 @@ const USEN = {
 
 /* ── Güte 4–6 für Kristall, Arkan, Kräuter, Silber, Stein ───────────────────────────────────────── */
 const GQ6 = ['k', 'a', 'u', 's', 't'];
-Object.assign(GRN, {
-  k: [...GRN.k, 'Sternsaphir', 'Mondopal', 'Urkristall'],
-  a: [...GRN.a, 'Ätherstaub', 'Leerenfunke', 'Urarkan'],
-  u: [...GRN.u, 'Mondblume', 'Drachenwurz', 'Weltenbaumblatt'],
-  s: [...GRN.s, 'Mithril', 'Adamant', 'Orichalkum'],
-  t: [...GRN.t, 'Obsidian', 'Runenstein', 'Weltenstein']
-});
-/* Namen für Güte 4–6 der übrigen Rohstoffe (kommen seit 1.12. auch edel im Draft; als edle Zutat der Ausrüstungs-Alchemie
-   zählen weiter nur die Steine aus GQ6) */
-Object.assign(GRN, {
-  e: [...GRN.e, 'Damaszener', 'Meteoreisen', 'Götterstahl'],
-  h: [...GRN.h, 'Eisenholz', 'Mondholz', 'Weltenesche'],
-  l: [...GRN.l, 'Basiliskenhaut', 'Behemothhaut', 'Urwyrmhaut'],
-  o: [...GRN.o, 'Elfenrösser', 'Sturmrösser', 'Himmelsrösser'],
-  n: [...GRN.n, 'Spinnenseide', 'Mondseide', 'Sternengarn'],
-  p: [...GRN.p, 'Höllenpulver', 'Sternenpulver', 'Weltenfeuer'],
-  c: [...GRN.c, 'Titanenknochen', 'Wyrmgebein', 'Urgebein']
-});
+/* Die Namen für Güte 4–6 aller Rohstoffe stehen im Paket des Rohstoffs (guete, steine-rohstoffe.js). Als edle Zutat der
+   Ausrüstungs-Alchemie zählen weiter nur die Steine aus GQ6. */
 /* Name je Güte (stName in 10-resources kennt nur 1–3) */
 const stNameQ = st => (!RES[st.k].el && GRN[st.k] && GRN[st.k][stQ(st) - 1]) || stName(st);
 /* früher die Güte 4–6 im Draft; seit 2.12. würfelt 30-state.js (rollRawQ, QHI) alle Güten zusammen.
@@ -16030,7 +16088,7 @@ const GDOM = {
 /* Arkan verzaubert: ein einzelnes Arkan (bzw. edles Arkan) mit Element-Steinen ergibt Regiments-Ausrüstung statt Talisman.
    Der erste Element-Stein bestimmt den Platz; Werte = kleiner Grundwert + Boni der Steine. n = [Arkan, edles Arkan] */
 const isArk = d => (d === '2' || d === '7' ? 1 : 0),
-  ARKSL = { f: 'w', x: 'w', a: 'w', z: 'w', i: 'r', r: 'r', t: 'r', y: 'r', v: 'r', b: 'b', d: 'b', l: 'b', g: 'b', c: 'b' },
+  ARKSL = steinTeil('platz', 'el'),
   arkSlot = els => ARKSL[els[0]],
   GARK = {
     w: { sl: 'w', st: { atk: 1 }, ic: 'MA', n: ['Zauberklingen', 'Ätherklingen'], g: 'pl' },
@@ -16285,34 +16343,12 @@ const FORGE = {
     }
   },
   /* Grundsteine: Wert je Basis (atk/hp in Anteilen des Regiments, sonst Punkte) und Güte-6-Fähigkeit */
-  base: {
-    f: { v: { atk: 0.35 }, g6: { burn: 1 } },
-    i: { v: { hp: 0.32 }, g6: { shield: 1 } },
-    r: { v: { arm: 2.6 }, g6: { steady: 1 } },
-    b: { v: { ini: 1.7, spd: 0.24 }, g6: { shade: 1 } } /* Luft: Initiative und Tempo je Basis (Florens, 1.12.: +20 %; nach Messung Lauf 7 angehoben) */,
-    d: { v: { ld: 4, atk: 0.15, hp: 0.12 }, g6: { fear: 1 } }
-  },
+  base: steinTeil('schmiede', 'el', s => !s.selten),
   /* Seltene Steine: Fähigkeit je Stufe 1–5 (Güte des Steins, gleiche addieren sich bis 5) und Güte-6-Sonderfähigkeit.
      Stufe 3 ≈ zwei Picks (Messung 1.12., Lauf 4: Leben und Tod im Ziel, die übrigen danach gestärkt bzw. ersetzt) */
-  rare: {
-    l: { lv: n => ({ guard: [0.18, 0.26, 0.33, 0.38, 0.42][n - 1] }), g6: { holy: 1 } },
-    z: { lv: n => ({ chain: 1, chF: [0.7, 0.9, 1.1, 1.3, 1.5][n - 1] }), g6: { storm: 5 } },
-    y: { lv: n => ({ rg: [2, 3, 4, 5, 6][n - 1] }), g6: { rebirth: 1 } },
-    x: { lv: n => ({ hunt: [4, 5, 7, 8, 10][n - 1] }), g6: { plague: 2 } },
-    g: { lv: n => ({ dread: 1, dcd: [2, 1.6, 1.2, 0.9, 0.7][n - 1], dM: [1, 1, 2, 2, 3][n - 1], dP: [0.12, 0.16, 0.2, 0.24, 0.28][n - 1] }), g6: { soul: 1 } },
-    t: { lv: n => ({ crush: [4, 5, 6, 7, 8][n - 1], crD: [1, 1, 2, 2, 3][n - 1] }), g6: { pull: 1 } },
-    v: { lv: n => ({ drain: 1, drN: [2, 3, 4, 5, 6][n - 1] }), g6: { dispel: 1 } },
-    c: { lv: n => ({ echo: [0.22, 0.3, 0.38, 0.44, 0.5][n - 1], haste: [0.08, 0.13, 0.18, 0.23, 0.28][n - 1] }), g6: { rewind: 6 } },
-    a: { lv: n => ({ ls: 1, lsF: [0.35, 0.45, 0.6, 0.7, 0.8][n - 1] }), g6: { berserk: 1 } }
-  },
+  rare: steinTeil('schmiede', 'el', s => s.selten),
   /* Trank: Art nach dem stärksten Grundstein; v je Basis und Obergrenze */
-  potion: {
-    i: { k: 'heal', v: 12, max: 90 },
-    b: { k: 'haste', v: 20, max: 150 },
-    f: { k: 'rage', v: 2, max: 20 },
-    r: { k: 'ward', v: 1.5, max: 15 },
-    d: { k: 'fire', v: 6, max: 60 }
-  },
+  potion: steinTeil('trank', 'el'),
   /* Talisman (Aura im Umkreis von 12): Punkte je Basis */
   aura: { atk: 1, hp: 1, arm: 1, ini: 1, ld: 1 },
   slots: 5,
@@ -26984,7 +27020,7 @@ let S, timer;
 const RAREP = 0.1;
 /* Gewicht der Rohstoffe im Draft nach ihrem Bedarf in den Rezepten (Florens, 1.12.): Eisen, Holz und Leder stecken in
    den meisten Rezepten, Stein, Kräuter, Arkan und Kristall in wenigen. Anteil = Gewicht / Summe (≈ 11 / 9 / 5,5 %). */
-const RKW = { e: 10, h: 10, l: 10, o: 8, c: 8, p: 8, n: 8, s: 8, t: 5, u: 5, a: 5, k: 5 };
+const RKW = steinTeil('draft');
 const rollRK = () => {
   let y = Math.random() * RK.reduce((s, k) => s + RKW[k], 0);
   for (const k of RK) if ((y -= RKW[k]) < 0) return k;

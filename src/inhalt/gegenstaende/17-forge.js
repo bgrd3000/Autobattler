@@ -38,34 +38,12 @@ const FORGE = {
     }
   },
   /* Grundsteine: Wert je Basis (atk/hp in Anteilen des Regiments, sonst Punkte) und Güte-6-Fähigkeit */
-  base: {
-    f: { v: { atk: 0.35 }, g6: { burn: 1 } },
-    i: { v: { hp: 0.32 }, g6: { shield: 1 } },
-    r: { v: { arm: 2.6 }, g6: { steady: 1 } },
-    b: { v: { ini: 1.7, spd: 0.24 }, g6: { shade: 1 } } /* Luft: Initiative und Tempo je Basis (Florens, 1.12.: +20 %; nach Messung Lauf 7 angehoben) */,
-    d: { v: { ld: 4, atk: 0.15, hp: 0.12 }, g6: { fear: 1 } }
-  },
+  base: steinTeil('schmiede', 'el', s => !s.selten),
   /* Seltene Steine: Fähigkeit je Stufe 1–5 (Güte des Steins, gleiche addieren sich bis 5) und Güte-6-Sonderfähigkeit.
      Stufe 3 ≈ zwei Picks (Messung 1.12., Lauf 4: Leben und Tod im Ziel, die übrigen danach gestärkt bzw. ersetzt) */
-  rare: {
-    l: { lv: n => ({ guard: [0.18, 0.26, 0.33, 0.38, 0.42][n - 1] }), g6: { holy: 1 } },
-    z: { lv: n => ({ chain: 1, chF: [0.7, 0.9, 1.1, 1.3, 1.5][n - 1] }), g6: { storm: 5 } },
-    y: { lv: n => ({ rg: [2, 3, 4, 5, 6][n - 1] }), g6: { rebirth: 1 } },
-    x: { lv: n => ({ hunt: [4, 5, 7, 8, 10][n - 1] }), g6: { plague: 2 } },
-    g: { lv: n => ({ dread: 1, dcd: [2, 1.6, 1.2, 0.9, 0.7][n - 1], dM: [1, 1, 2, 2, 3][n - 1], dP: [0.12, 0.16, 0.2, 0.24, 0.28][n - 1] }), g6: { soul: 1 } },
-    t: { lv: n => ({ crush: [4, 5, 6, 7, 8][n - 1], crD: [1, 1, 2, 2, 3][n - 1] }), g6: { pull: 1 } },
-    v: { lv: n => ({ drain: 1, drN: [2, 3, 4, 5, 6][n - 1] }), g6: { dispel: 1 } },
-    c: { lv: n => ({ echo: [0.22, 0.3, 0.38, 0.44, 0.5][n - 1], haste: [0.08, 0.13, 0.18, 0.23, 0.28][n - 1] }), g6: { rewind: 6 } },
-    a: { lv: n => ({ ls: 1, lsF: [0.35, 0.45, 0.6, 0.7, 0.8][n - 1] }), g6: { berserk: 1 } }
-  },
+  rare: steinTeil('schmiede', 'el', s => s.selten),
   /* Trank: Art nach dem stärksten Grundstein; v je Basis und Obergrenze */
-  potion: {
-    i: { k: 'heal', v: 12, max: 90 },
-    b: { k: 'haste', v: 20, max: 150 },
-    f: { k: 'rage', v: 2, max: 20 },
-    r: { k: 'ward', v: 1.5, max: 15 },
-    d: { k: 'fire', v: 6, max: 60 }
-  },
+  potion: steinTeil('trank', 'el'),
   /* Talisman (Aura im Umkreis von 12): Punkte je Basis */
   aura: { atk: 1, hp: 1, arm: 1, ini: 1, ld: 1 },
   slots: 5,

@@ -5,7 +5,7 @@ let S, timer;
 const RAREP = 0.1;
 /* Gewicht der Rohstoffe im Draft nach ihrem Bedarf in den Rezepten (Florens, 1.12.): Eisen, Holz und Leder stecken in
    den meisten Rezepten, Stein, Kräuter, Arkan und Kristall in wenigen. Anteil = Gewicht / Summe (≈ 11 / 9 / 5,5 %). */
-const RKW = { e: 10, h: 10, l: 10, o: 8, c: 8, p: 8, n: 8, s: 8, t: 5, u: 5, a: 5, k: 5 };
+const RKW = steinTeil('draft');
 const rollRK = () => {
   let y = Math.random() * RK.reduce((s, k) => s + RKW[k], 0);
   for (const k of RK) if ((y -= RKW[k]) < 0) return k;
