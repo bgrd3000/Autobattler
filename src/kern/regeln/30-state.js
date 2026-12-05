@@ -92,7 +92,9 @@ const NMAX = 8,
     nb: 0,
     lives: LIVESOPT.includes(c.lives) ? c.lives : 3,
     /* nur, wenn das Modul geladen ist (src/build.json hält es derzeit zurück) */
-    rek: typeof REKO !== 'undefined' && [0, 1, 2].includes(c.rek) ? c.rek : 0
+    rek: typeof REKO !== 'undefined' && [0, 1, 2].includes(c.rek) ? c.rek : 0,
+    /* Armee-Farbe (40-armeefarbe.js) */
+    col: typeof ARMF !== 'undefined' && ARMF.some(f => f.k === c.col) ? c.col : 'perg'
   }),
   cfgLoad = () => {
     try {
@@ -126,7 +128,7 @@ const NMAX = 8,
      danach bleibt es bei den großen Feldern */
   mapNb = () => (endless() ? 12 : NB()),
   /* „Schlacht 3/8“ bzw. im Endlosmodus „Schlacht 3 · Leben 2/3“ */
-  roundTxt = () => (endless() ? `${S.round} · Leben ${livesLeft()}/${lives()}${pressTag()}${typeof marTag === 'function' ? marTag() : ''}` : `${S.round}/${NB()}`),
+  roundTxt = () => (endless() ? `${S.round} · Leben ${livesLeft()}/${lives()}${pressTag()}${typeof marTag === 'function' ? marTag() : ''}${typeof jzTag === 'function' ? jzTag() : ''}` : `${S.round}/${NB()}`),
   nbTxt = nb => (nb === 0 ? 'Endlos' : `${nb} Schlachten`);
 const isDraftR = r => r % 2 === 1,
   /* Fortschritt auf der alten 16-Runden-Skala (Steingüte, Feldgröße, KI-Ausbau) */

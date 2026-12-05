@@ -38,6 +38,7 @@ function setupPage() {
   return `<div class="stbox setup"><div class="menuh"><b>Spieloptionen</b><button class="btn" data-a="suBack">Zurück</button></div>
     <div class="panel">
       <label class="suname"><span class="lbl">Name deines Heeres</span><input id="armyN" maxlength="${ARMYMAX}" value="${esc(c.army)}" placeholder="z. B. Die Eisernen Wölfe" autocomplete="off" enterkeyhint="done" /></label>
+      ${typeof armRow === 'function' ? armRow(c) : ''}
       ${row('Heere', chips('suN', SETN, v => v === c.n))}
       ${row('Leben', chips('suL', LIVESOPT, v => v === c.lives))}
       ${typeof REKO !== 'undefined' ? `${row('Rekruten', chips('suR', REKOPT, v => v === (c.rek || 0), v => REKO.lv[v].n))}<p class="note">${REKO.lv[c.rek || 0].d}</p>` : ''}
@@ -80,6 +81,11 @@ const SETUPA = {
     SETUP.c.lives = +v;
     startRender();
   },
+  /* Armee-Farbe (40-armeefarbe.js) */
+  suCol: v => {
+    SETUP.c.col = v;
+    startRender();
+  },
   /* Rekruten: aus, großzügig, spürbar (33-rekruten.js) */
   suR: v => {
     SETUP.c.rek = +v;
@@ -99,6 +105,7 @@ const SETUPA = {
     c.army = armyName(c.army);
     c.seat = c.seat.slice(0, c.n - 1);
     cfgStore(c);
+    if (typeof armMem !== 'undefined') armMem = null;
     SETUP.c = null;
     newRun();
     START.v = '';

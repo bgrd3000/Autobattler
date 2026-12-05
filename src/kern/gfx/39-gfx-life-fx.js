@@ -277,7 +277,7 @@ function lfxCritFlee(T) {
     const [d, dx, dy] = lfxNear(T, c.x, c.y);
     if (d < 10) {
       c.a = Math.atan2(dy, dx) + lr(-0.3, 0.3);
-      c.hop = { schaf: 3, echse: 9, fuchs: 7, hase: 7.5 }[c.k] || 6;
+      c.hop = { schaf: 3, echse: 9, fuchs: 7, hase: 7.5 }[c.k] || (typeof KLEINT !== 'undefined' && KLEINT[c.k] ? KLEINT[c.k].flucht : 6);
       c.t = 0.9;
     }
   });

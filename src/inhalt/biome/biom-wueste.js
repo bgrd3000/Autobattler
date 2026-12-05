@@ -6,7 +6,7 @@ regBiom('wueste', {
   /* kurzer Name (Kartenkopf, Regeln) */
   kurz: 'Wüste',
   /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */
-  nb: ['steppe', 'asche'],
+  nb: ['steppe', 'asche', 'dschungel'],
   /* Wetter: Gewichte */
   wetter: { klar: 60, regen: 0, nebel: 0, sturm: 40, frost: 0 },
   /* Beute je Schlachtfeld: Rohstoff-Sorten, Grundstein, seltener Stein, Gewichte der Beute-Art (33-belohnung.js) */

@@ -505,8 +505,8 @@ function gmBase(m, side, r) {
   m.base.clear();
   m.base
     .ellipse(0, 0, r, r * 0.8)
-    .fill({ color: side ? 0x5a0f17 : 0xe8d9b0, alpha: 0.28 })
-    .stroke({ width: Math.max(0.25, r * 0.09), color: side ? 0xd0404a : 0xf2c64c, alpha: 0.9 });
+    .fill({ color: side ? 0x5a0f17 : armK() === 'perg' ? 0xe8d9b0 : armHex(armF(0).fl), alpha: 0.28 })
+    .stroke({ width: Math.max(0.25, r * 0.09), color: side ? 0xd0404a : armHex(armF(0).mk), alpha: 0.9 });
 }
 /* je Wesen aus drawLayer(): Ziel setzen, die Bewegung läuft in gmTick */
 function gmonModel(o, el, ms, seen) {

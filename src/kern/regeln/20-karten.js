@@ -4,8 +4,11 @@
    Feldzugs. Besondere Karten kommen nie in die normale Auswahl (mapPool). */
 const MAPS = [...KARTEN];
 for (const k in ORTE) MAPS.push(ORTE[k].karte, { ...JSON.parse(JSON.stringify(ORTE[k].karte)), big: 1 });
-/* Raster → Schritte */
-MAPS.forEach(M => mapScale(M));
+/* natürlicher formen (20-karten-natur.js), dann Raster → Schritte */
+MAPS.forEach(M => {
+  if (typeof kartNatur === 'function') kartNatur(M);
+  mapScale(M);
+});
 /* Raster 80 × 100 → Schritte; große Karten im selben Raster, nur weiter gespreizt (auch für Karten aus späteren Modulen,
    z. B. 20-sites2.js) */
 function mapScale(M) {

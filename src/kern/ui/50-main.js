@@ -371,9 +371,8 @@ document.addEventListener('focusout', () => {
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && repaint(true));
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', repaint);
 newRun();
-$('rleg').innerHTML = Object.keys(RTYP)
-  .map(r => `<span>${rtypSVG(r)}${RTYP[r][0]}</span>`)
-  .join('');
+/* Legende der Rollen-Symbole (40-rollen-symbole.js) */
+$('rleg').innerHTML = rolLeg();
 render();
 /* Startbildschirm, außer man kommt über einen Spiel-Link */
 START.v = typeof location !== 'undefined' && /[?&]g=/.test(location.search) ? '' : 'title';
