@@ -396,7 +396,7 @@ function fx(f) {
       aEl = TK.get('b' + ev.id),
       [tx, ty] = ev.b;
     if (ev.k === 'shot') {
-      volley(ev, f, ev.side ? '#ffd2c4' : '#fff3c4');
+      volley(ev, f, armF(ev.side).fx);
       setTimeout(() => pulse(tEl, 'hurt'), 260);
       num(tx, ty, '−' + ev.v + (ev.crit ? '!' : ''), ev.crit ? 'crit' : '');
     }
@@ -410,11 +410,11 @@ function fx(f) {
     }
     if (ev.k === 'chfall') num(tx, ty - 4, 'Held gefallen', 'cg');
     if (ev.k === 'plan' && ev.w === 'flank' && ev.a) {
-      fxRing(ev.a[0], ev.a[1], 9, ev.side ? '#ff9a8a' : '#f2c64c');
+      fxRing(ev.a[0], ev.a[1], 9, armF(ev.side).mk);
       num(ev.a[0], ev.a[1] - 3, 'Flanke steht!', 'cmd');
     }
     if (ev.k === 'cmd') {
-      fxRing(ev.a[0], ev.a[1], 10, ev.side ? '#ff9a8a' : '#f2c64c');
+      fxRing(ev.a[0], ev.a[1], 10, armF(ev.side).mk);
       num(ev.a[0], ev.a[1] - 3, `Befehle an ${ev.n}`, 'cmd');
     }
     if (ev.crit) fxRing(tx, ty, 6, '#ffd84a'); /* die Zahl selbst ist schon groß und gelb */
@@ -471,7 +471,7 @@ function fx(f) {
       ev.extra.forEach(([x, y, v], k) =>
         setTimeout(
           () => {
-            shot(ev.a, [x, y], ev.side ? '#ff9f8a' : '#fff3c4');
+            shot(ev.a, [x, y], armF(ev.side).fx);
             num(x, y, '−' + v);
           },
           140 * (k + 1)

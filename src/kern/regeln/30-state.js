@@ -92,7 +92,9 @@ const NMAX = 8,
     nb: 0,
     lives: LIVESOPT.includes(c.lives) ? c.lives : 3,
     /* nur, wenn das Modul geladen ist (src/build.json hält es derzeit zurück) */
-    rek: typeof REKO !== 'undefined' && [0, 1, 2].includes(c.rek) ? c.rek : 0
+    rek: typeof REKO !== 'undefined' && [0, 1, 2].includes(c.rek) ? c.rek : 0,
+    /* Armee-Farbe (40-armeefarbe.js) */
+    col: typeof ARMF !== 'undefined' && ARMF.some(f => f.k === c.col) ? c.col : 'perg'
   }),
   cfgLoad = () => {
     try {

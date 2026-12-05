@@ -377,8 +377,8 @@ function bannerSVG(t, side, st, el0) {
   const T = U[t],
     fac = tokFac(T, side),
     rim = T.king ? '#f2c64c' : T.rare ? RIMR : RIM[T.tier] || '#b07a3a',
-    ic = side ? '#f8ecd8' : '#3a1b20',
-    fl = side ? '#8a2530' : '#efe2c6',
+    ic = armF(side).ic /* Armee-Farbe, 40-armeefarbe.js */,
+    fl = armF(side).fl,
     bd = badgeOf(t),
     mi = T.icon ? 'u-' + T.icon : baseOf(t),
     E = T.el || (el0 && EL[el0] ? el0 : '');

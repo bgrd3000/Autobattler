@@ -3124,6 +3124,38 @@ body.menuOn {
   vertical-align: -2px;
   stroke: currentColor;
 }
+/* Armee-Farbe in den Spieloptionen (40-armeefarbe.js) */
+.armc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.armf {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid #00000080;
+  border-radius: 50%;
+  background: var(--af);
+  cursor: pointer;
+}
+.armf i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--ai);
+}
+.armf.on {
+  outline: 3px solid #f2c64c;
+  outline-offset: 2px;
+}
+.armc small {
+  margin-left: 4px;
+  color: var(--mut);
+}
 .rleg {
   display: flex;
   flex-wrap: wrap;

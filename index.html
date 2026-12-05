@@ -3159,6 +3159,38 @@ body.menuOn {
   vertical-align: -2px;
   stroke: currentColor;
 }
+/* Armee-Farbe in den Spieloptionen (40-armeefarbe.js) */
+.armc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.armf {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid #00000080;
+  border-radius: 50%;
+  background: var(--af);
+  cursor: pointer;
+}
+.armf i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--ai);
+}
+.armf.on {
+  outline: 3px solid #f2c64c;
+  outline-offset: 2px;
+}
+.armc small {
+  margin-left: 4px;
+  color: var(--mut);
+}
 .rleg {
   display: flex;
   flex-wrap: wrap;
@@ -27405,7 +27437,9 @@ const NMAX = 8,
     nb: 0,
     lives: LIVESOPT.includes(c.lives) ? c.lives : 3,
     /* nur, wenn das Modul geladen ist (src/build.json hält es derzeit zurück) */
-    rek: typeof REKO !== 'undefined' && [0, 1, 2].includes(c.rek) ? c.rek : 0
+    rek: typeof REKO !== 'undefined' && [0, 1, 2].includes(c.rek) ? c.rek : 0,
+    /* Armee-Farbe (40-armeefarbe.js) */
+    col: typeof ARMF !== 'undefined' && ARMF.some(f => f.k === c.col) ? c.col : 'perg'
   }),
   cfgLoad = () => {
     try {
@@ -39256,6 +39290,61 @@ const chPix = (c, x, y, w) => {
     : '';
 };
 
+/* Autobattler · Armee-Farbe (Florens 5.12., Ideenliste Prio 8 – MC: Fahnen und Plaketten, Lager, Markierungen färben;
+   8 feste Farben in den Spieloptionen; der Feind bleibt rot und weicht aus, wenn du Rot wählst).
+   Gespeichert mit den Spieloptionen (cfg.col); gilt auch im Mehrspieler (aus den gespeicherten Spieloptionen).
+   armF(side) → Farben einer Seite: fl Tuch (Fahne, Lagerwimpel), ic Zeichen darauf, g Verlauf der Plakette (3 Stufen),
+   ring Rand der Element-Plaketten, mk Markierung (Ringe), fx Salven-Linien, hex = mk als Zahl (PixiJS).
+   Pergament = die bisherigen Farben (Standard). Neue Farbe: Eintrag in ARMF. */
+const ARMF = [
+  { k: 'perg', n: 'Pergament', fl: '#efe2c6', ic: '#3a1b20', g: ['#fffaf0', '#eadcc3', '#c8b08a'], ring: '#f3e6cf', mk: '#f2c64c', fx: '#fff3c4' },
+  { k: 'blau', n: 'Königsblau', fl: '#2f5fa8', ic: '#f4ecd8', g: ['#7aa2dc', '#2f5fa8', '#1a3566'], ring: '#7aa2dc', mk: '#7fb2ff', fx: '#d4e4ff' },
+  { k: 'gruen', n: 'Waldgrün', fl: '#2f7a3e', ic: '#f4ecd8', g: ['#74c482', '#2f7a3e', '#174422'], ring: '#74c482', mk: '#7fdc8c', fx: '#dcf5d0' },
+  { k: 'gold', n: 'Gold', fl: '#d9a63c', ic: '#2a1a08', g: ['#ffe6a0', '#d9a63c', '#8a6418'], ring: '#ffe6a0', mk: '#ffd257', fx: '#fff0b8' },
+  { k: 'schwarz', n: 'Schwarz', fl: '#2a2a2e', ic: '#e8e2d4', g: ['#6e6e78', '#36363c', '#16161a'], ring: '#9a9aa4', mk: '#d8d8e2', fx: '#eeeef4' },
+  { k: 'violett', n: 'Violett', fl: '#6a3a9a', ic: '#f4ecd8', g: ['#ab84da', '#6a3a9a', '#3a1d58'], ring: '#ab84da', mk: '#c79bff', fx: '#ecdcff' },
+  { k: 'petrol', n: 'Petrol', fl: '#1f8a8a', ic: '#f4ecd8', g: ['#64d2cd', '#1f8a8a', '#0f4a4a'], ring: '#64d2cd', mk: '#6fe6df', fx: '#d4fbf8' },
+  { k: 'rot', n: 'Blutrot', fl: '#b0303a', ic: '#f8ecd8', g: ['#d85a62', '#b0303a', '#5e1218'], ring: '#d85a62', mk: '#ff8a8a', fx: '#ffd8d0', feind: 1 }
+];
+/* Feind: Rot wie bisher; trägst du selbst Rot, Dunkelblau */
+const ARMFE = [
+  { k: 'feind', n: 'Feind', fl: '#8a2530', ic: '#f8ecd8', g: ['#b8383f', '#7d1d25', '#4c0f15'], ring: '#c0353f', mk: '#ff9a8a', fx: '#ffd2c4' },
+  { k: 'feindb', n: 'Feind (blau)', fl: '#24406e', ic: '#f4ecd8', g: ['#5a7fb8', '#24406e', '#122440'], ring: '#5a7fb8', mk: '#8ab4ff', fx: '#d0dcff' }
+];
+let armMem = null; /* gespeicherte Wahl (für den Mehrspieler, der eigene Spieloptionen hat) */
+const armK = () => {
+    if (S && S.cfg && S.cfg.col) return S.cfg.col;
+    if (armMem == null) armMem = (typeof cfgLoad === 'function' && cfgLoad().col) || 'perg';
+    return armMem;
+  },
+  armOwn = () => ARMF.find(f => f.k === armK()) || ARMF[0],
+  armF = side => (side ? ARMFE[armOwn().feind ? 1 : 0] : armOwn()),
+  armHex = c => parseInt(c.slice(1), 16);
+/* Verläufe der Plaketten (gS0, gS1) in den Bildvorrat legen bzw. an die gewählte Farbe anpassen */
+let armGrad = '';
+function armSync() {
+  if (typeof document === 'undefined' || !document.getElementById) return;
+  const key = armF(0).k + armF(1).k;
+  if (key === armGrad && document.getElementById('gS0')) return;
+  const host = document.getElementById('gP');
+  if (!host || !host.parentNode) return;
+  for (const s of [0, 1]) {
+    const F = armF(s),
+      old = document.getElementById('gS' + s);
+    if (old) old.remove();
+    host.parentNode.insertAdjacentHTML(
+      'beforeend',
+      `<radialGradient id="gS${s}" cx="40%" cy="32%" r="75%">${F.g.map((c, i) => `<stop offset="${[0, 0.65, 1][i]}" stop-color="${c}"/>`).join('')}</radialGradient>`
+    );
+  }
+  armGrad = key;
+}
+/* Spieloptionen: Zeile mit 8 Farbfeldern */
+const armRow = c =>
+  `<div class="cfgr"><span class="lbl">Farbe</span><span class="armc">${ARMF.map(
+    f => `<button class="armf${(c.col || 'perg') === f.k ? ' on' : ''}" data-a="suCol" data-v="${f.k}" title="${f.n}" aria-label="${f.n}" style="--af:${f.fl};--ai:${f.ic}"><i></i></button>`
+  ).join('')}<small>${(ARMF.find(f => f.k === (c.col || 'perg')) || ARMF[0]).n}</small></span></div>`;
+
 /* Autobattler · Grafiken: Plaketten, Steine, Symbole */
 const RIM = ['', '#b07a3a', '#d3d9e1', '#f2c64c'];
 const EIC = { f: '#4a1205', i: '#0c2a52', b: '#1d3340', r: '#2a1a0c', d: '#e6d8ff' };
@@ -39327,7 +39416,7 @@ function tokSVG(t, side, st, el0, noPic) {
   const T = U[t],
     el = T.el || '',
     rim = T.king ? '#f2c64c' : T.rare ? RIMR : RIM[T.tier],
-    ic = el ? EIC[el] : side ? '#f8ecd8' : '#3a1b20',
+    ic = el ? EIC[el] : armF(side).ic /* Armee-Farbe, 40-armeefarbe.js */,
     bd = badgeOf(t);
   const fac = tokFac(T, side),
     shp = !el && FSH[fac],
@@ -39337,10 +39426,10 @@ function tokSVG(t, side, st, el0, noPic) {
         : `<circle cx="24" cy="24" r="${(19.6 * sc).toFixed(1)}" fill="none" stroke="${rim}" ${extra}/>`;
   let h = '<svg viewBox="0 0 48 48">';
   if (el)
-    h += `<circle cx="24" cy="24" r="22.6" fill="none" stroke="${side ? '#c0353f' : '#f3e6cf'}" stroke-width="3"/>`;
+    h += `<circle cx="24" cy="24" r="22.6" fill="none" stroke="${armF(side).ring}" stroke-width="3"/>`;
   /* Wesen mit Bild (Menüs): neutraler dunkler Grund, damit das Bild nicht in der Elementfarbe untergeht */
   const pic = !noPic && T.cre && typeof CSPR !== 'undefined' && CSPR.m[t] != null;
-  const fill = `fill="${pic ? '#2a2622' : `url(#${el ? 'e' + el : side ? 'gE' : 'gP'})`}" stroke="${rim}" stroke-width="${T.tier === 3 || T.king ? 3.2 : 2.3}" stroke-linejoin="round"`;
+  const fill = `fill="${pic ? '#2a2622' : `url(#${el ? 'e' + el : side ? 'gS1' : 'gS0'})`}" stroke="${rim}" stroke-width="${T.tier === 3 || T.king ? 3.2 : 2.3}" stroke-linejoin="round"`;
   h += shp ? `<path d="${shp}" ${fill}/>` : `<circle cx="24" cy="24" r="19.6" ${fill}/>`;
   if (T.tier === 3) h += inner(0.83, 'stroke-width=".9" stroke-dasharray="1.6 1.8"');
   if (T.tier === 2) h += inner(0.85, 'stroke-width=".7" opacity=".7"');
@@ -39981,8 +40070,8 @@ function bannerSVG(t, side, st, el0) {
   const T = U[t],
     fac = tokFac(T, side),
     rim = T.king ? '#f2c64c' : T.rare ? RIMR : RIM[T.tier] || '#b07a3a',
-    ic = side ? '#f8ecd8' : '#3a1b20',
-    fl = side ? '#8a2530' : '#efe2c6',
+    ic = armF(side).ic /* Armee-Farbe, 40-armeefarbe.js */,
+    fl = armF(side).fl,
     bd = badgeOf(t),
     mi = T.icon ? 'u-' + T.icon : baseOf(t),
     E = T.el || (el0 && EL[el0] ? el0 : '');
@@ -40482,7 +40571,7 @@ const CAMPO = (() => {
 })();
 function campObjSVG(fac, side) {
   const f = CAMPO[fac] ? fac : 'ba',
-    fl = side ? '#8a2530' : '#efe2c6',
+    fl = armF(side).fl /* Armee-Farbe, 40-armeefarbe.js */,
     /* Lager der neuen Völker (19-volk-*.js) */
     body = !CAMPO[fac] && VOLK[fac] && VOLK[fac].camp ? VOLK[fac].camp : CAMPO[f];
   return (
@@ -40896,7 +40985,7 @@ function fx(f) {
       aEl = TK.get('b' + ev.id),
       [tx, ty] = ev.b;
     if (ev.k === 'shot') {
-      volley(ev, f, ev.side ? '#ffd2c4' : '#fff3c4');
+      volley(ev, f, armF(ev.side).fx);
       setTimeout(() => pulse(tEl, 'hurt'), 260);
       num(tx, ty, '−' + ev.v + (ev.crit ? '!' : ''), ev.crit ? 'crit' : '');
     }
@@ -40910,11 +40999,11 @@ function fx(f) {
     }
     if (ev.k === 'chfall') num(tx, ty - 4, 'Held gefallen', 'cg');
     if (ev.k === 'plan' && ev.w === 'flank' && ev.a) {
-      fxRing(ev.a[0], ev.a[1], 9, ev.side ? '#ff9a8a' : '#f2c64c');
+      fxRing(ev.a[0], ev.a[1], 9, armF(ev.side).mk);
       num(ev.a[0], ev.a[1] - 3, 'Flanke steht!', 'cmd');
     }
     if (ev.k === 'cmd') {
-      fxRing(ev.a[0], ev.a[1], 10, ev.side ? '#ff9a8a' : '#f2c64c');
+      fxRing(ev.a[0], ev.a[1], 10, armF(ev.side).mk);
       num(ev.a[0], ev.a[1] - 3, `Befehle an ${ev.n}`, 'cmd');
     }
     if (ev.crit) fxRing(tx, ty, 6, '#ffd84a'); /* die Zahl selbst ist schon groß und gelb */
@@ -40971,7 +41060,7 @@ function fx(f) {
       ev.extra.forEach(([x, y, v], k) =>
         setTimeout(
           () => {
-            shot(ev.a, [x, y], ev.side ? '#ff9f8a' : '#fff3c4');
+            shot(ev.a, [x, y], armF(ev.side).fx);
             num(x, y, '−' + v);
           },
           140 * (k + 1)
@@ -46061,6 +46150,8 @@ function optGroups(list) {
   }).join('');
 }
 function render0() {
+  /* Plaketten-Verläufe in der Armee-Farbe (40-armeefarbe.js) */
+  if (typeof armSync === 'function') armSync();
   const B = S.phase === 'build',
     ST = B ? S.step : S.phase;
   if (document.body && document.body.dataset) document.body.dataset.st = ST;
@@ -51400,6 +51491,7 @@ function startQuit() {
     <button class="btn stbig" data-a="stCancel">Weiterspielen</button></div>`;
 }
 function startRender() {
+  if (typeof armSync === 'function') armSync();
   const el = $('startP');
   if (!el || !document.body) return;
   document.body.classList.toggle('startOn', !!START.v);
@@ -51517,6 +51609,7 @@ function setupPage() {
   return `<div class="stbox setup"><div class="menuh"><b>Spieloptionen</b><button class="btn" data-a="suBack">Zurück</button></div>
     <div class="panel">
       <label class="suname"><span class="lbl">Name deines Heeres</span><input id="armyN" maxlength="${ARMYMAX}" value="${esc(c.army)}" placeholder="z. B. Die Eisernen Wölfe" autocomplete="off" enterkeyhint="done" /></label>
+      ${typeof armRow === 'function' ? armRow(c) : ''}
       ${row('Heere', chips('suN', SETN, v => v === c.n))}
       ${row('Leben', chips('suL', LIVESOPT, v => v === c.lives))}
       ${typeof REKO !== 'undefined' ? `${row('Rekruten', chips('suR', REKOPT, v => v === (c.rek || 0), v => REKO.lv[v].n))}<p class="note">${REKO.lv[c.rek || 0].d}</p>` : ''}
@@ -51558,6 +51651,11 @@ const SETUPA = {
     SETUP.c.lives = +v;
     startRender();
   },
+  /* Armee-Farbe (40-armeefarbe.js) */
+  suCol: v => {
+    SETUP.c.col = v;
+    startRender();
+  },
   /* Rekruten: aus, großzügig, spürbar (33-rekruten.js) */
   suR: v => {
     SETUP.c.rek = +v;
@@ -51577,6 +51675,7 @@ const SETUPA = {
     c.army = armyName(c.army);
     c.seat = c.seat.slice(0, c.n - 1);
     cfgStore(c);
+    if (typeof armMem !== 'undefined') armMem = null;
     SETUP.c = null;
     newRun();
     START.v = '';
@@ -57793,8 +57892,8 @@ function gmBase(m, side, r) {
   m.base.clear();
   m.base
     .ellipse(0, 0, r, r * 0.8)
-    .fill({ color: side ? 0x5a0f17 : 0xe8d9b0, alpha: 0.28 })
-    .stroke({ width: Math.max(0.25, r * 0.09), color: side ? 0xd0404a : 0xf2c64c, alpha: 0.9 });
+    .fill({ color: side ? 0x5a0f17 : armK() === 'perg' ? 0xe8d9b0 : armHex(armF(0).fl), alpha: 0.28 })
+    .stroke({ width: Math.max(0.25, r * 0.09), color: side ? 0xd0404a : armHex(armF(0).mk), alpha: 0.9 });
 }
 /* je Wesen aus drawLayer(): Ziel setzen, die Bewegung läuft in gmTick */
 function gmonModel(o, el, ms, seen) {

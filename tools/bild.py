@@ -31,6 +31,9 @@ SZENEN = {
   'start':      ("newRun(); START.v = 'menu'; startRender(); render();", None, 600),
   # Aufstellen: Heerliste mit Rollen-Symbolen und Legende (ganze Seite, ohne Ausschnitt)
   'heerliste':  ("__start(window.__VOLK); autoDraft(); __k('go', 'deploy'); render(); __zu();", None, 1500),
+  # Armee-Farbe (40-armeefarbe.js): Spieloptionen und Schlacht in Königsblau
+  'farbwahl':   ("newRun(); setupOpen(''); SETUP.c.col = 'blau'; startRender(); render();", None, 600),
+  'farbe':      ("__start(window.__VOLK); S.cfg.col = 'blau'; autoDraft(); __k('go', 'deploy'); autoPlace(); render(); __k('fight');", None, 3500),
   'draft':      ("__start(window.__VOLK);", None, 600),
   'ruesten':    ("__start(window.__VOLK); autoDraft(); render(); __zu();", None, 800),
   'aufstellen': ("__start(window.__VOLK); autoDraft(); __k('go', 'deploy'); autoPlace(); render(); __zu();", '#board', 1500),
