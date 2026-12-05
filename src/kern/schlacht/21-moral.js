@@ -198,7 +198,8 @@ const isLone = (o, us) =>
      fleeDmg           – Schaden an Fliehenden (vorher ×2: Flucht war fast sicher der Tod)
      rallyR/rallyFhr   – Sammeln, wenn kein Feind in rallyR Schritt ist (vorher 12); General/Befehlskette in 15: +rallyFhr
      mlF               – Heeresmoral je gefallenem Regiment: 72 × mlF / Armeegröße (vorher × 1) – das Heer bricht früher */
-const MORALQ = { panR: 6, panM: 1, panTief: 2, fleeDmg: 1.25, rallyR: 8, rallyFhr: 1, mlF: 1.3 };
+/* Stellschrauben der Moral. Werte = Stand 0.22.0 (Florens 5.12.: „Moral erstmal lassen wie es war“). Erprobt: panTief 2, panM 1, fleeDmg 1.25, rallyR 8, rallyFhr 1, mlF 1.3 → siehe claude/moral-pruefung.md */
+const MORALQ = { panR: 6, panM: 1, panTief: 0, fleeDmg: 2, rallyR: 12, rallyFhr: 0, mlF: 1 };
 /* Panik-Kette: Verbündete nahe einem fliehenden oder gefallenen Regiment legen eine Mutprobe ab („Flucht in der Nähe“) */
 function panik(o, us) {
   if (!CTX || (CTX.panD || 0) >= MORALQ.panTief) return;

@@ -23051,7 +23051,8 @@ const isLone = (o, us) =>
      fleeDmg           – Schaden an Fliehenden (vorher ×2: Flucht war fast sicher der Tod)
      rallyR/rallyFhr   – Sammeln, wenn kein Feind in rallyR Schritt ist (vorher 12); General/Befehlskette in 15: +rallyFhr
      mlF               – Heeresmoral je gefallenem Regiment: 72 × mlF / Armeegröße (vorher × 1) – das Heer bricht früher */
-const MORALQ = { panR: 6, panM: 1, panTief: 2, fleeDmg: 1.25, rallyR: 8, rallyFhr: 1, mlF: 1.3 };
+/* Stellschrauben der Moral. Werte = Stand 0.22.0 (Florens 5.12.: „Moral erstmal lassen wie es war“). Erprobt: panTief 2, panM 1, fleeDmg 1.25, rallyR 8, rallyFhr 1, mlF 1.3 → siehe claude/moral-pruefung.md */
+const MORALQ = { panR: 6, panM: 1, panTief: 0, fleeDmg: 2, rallyR: 12, rallyFhr: 0, mlF: 1 };
 /* Panik-Kette: Verbündete nahe einem fliehenden oder gefallenen Regiment legen eine Mutprobe ab („Flucht in der Nähe“) */
 function panik(o, us) {
   if (!CTX || (CTX.panD || 0) >= MORALQ.panTief) return;
@@ -47766,9 +47767,9 @@ function rulesHTML() {
       'Moral und Mut',
       ul([
         `<b>Armee-Moral</b> startet bei 100 (Orks 105). Jedes gefallene Regiment kostet ${Math.round(72 * MORALQ.mlF)} geteilt durch die Armeegröße, jede Flucht drei Viertel davon, jedes Sammeln gibt die Hälfte zurück. Unter 50: −1 Angriff, unter 25: −2 und kein Vorrücken (außer „Lager stürmen“). Bei 0 bricht die Armee – Niederlage. Mit höchstens 2 Einheiten: Todesboden, +2 Angriff ohne Moralabzug.`,
-        `<b>Mutprobe:</b> 2W6 gegen Standhaftigkeit (8 + Stufe − 1, +1 mit Sternen, + Rang des Charakters, +2 mit Furchtlos ★). Ausgelöst durch mehr als ein Viertel LP-Verlust in 2 s, Treffer in Flanke oder Rücken, Furcht, Schlachtruf, Sturmangriff eines dichteren Gegners, wenn ein angeschlagenes Regiment allein (keine Verbündeten in 15 Schritt) einem Feind nahe kommt – und durch <b>Panik</b>: flieht oder fällt ein Regiment, legen Verbündete in ${MORALQ.panR} Schritt eine Mutprobe ab (−${MORALQ.panM}); so kann eine Linie kippen.`,
+        `<b>Mutprobe:</b> 2W6 gegen Standhaftigkeit (8 + Stufe − 1, +1 mit Sternen, + Rang des Charakters, +2 mit Furchtlos ★). Ausgelöst durch mehr als ein Viertel LP-Verlust in 2 s, Treffer in Flanke oder Rücken, Furcht, Schlachtruf, Sturmangriff eines dichteren Gegners, wenn ein angeschlagenes Regiment allein (keine Verbündeten in 15 Schritt) einem Feind nahe kommt${MORALQ.panTief ? ` – und durch <b>Panik</b>: flieht oder fällt ein Regiment, legen Verbündete in ${MORALQ.panR} Schritt eine Mutprobe ab${MORALQ.panM ? ` (−${MORALQ.panM})` : ''}; so kann eine Linie kippen` : ''}.`,
         `Abzüge: unter halben LP −1, unter einem Viertel −3, Flanke/Furcht/Sturmangriff −1, Rücken −2, allein −1, Armee-Moral unter 50 −1, unter 25 −3. Boni: Hügel +1, General oder Kriegsbanner in 15 Schritt +1.`,
-        `<b>Flucht:</b> Wer höher würfelt, flieht, kämpft nicht und nimmt ${MORALQ.fleeDmg === 2 ? 'doppelten' : `${String(MORALQ.fleeDmg).replace('.', ',')}-fachen`} Schaden. Ohne Feind in ${MORALQ.rallyR} Schritt versucht er alle 2 s, sich zu sammeln (Kriegsbanner in 15 Schritt +2, General oder Befehlskette +${MORALQ.rallyFhr}). Wesen, Unerschütterliche und Rasende fliehen nie. Einzelkämpfer, Wesen, Kolosse und Plänkler sind nie „allein“.`
+        `<b>Flucht:</b> Wer höher würfelt, flieht, kämpft nicht und nimmt ${MORALQ.fleeDmg === 2 ? 'doppelten' : `${String(MORALQ.fleeDmg).replace('.', ',')}-fachen`} Schaden. Ohne Feind in ${MORALQ.rallyR} Schritt versucht er alle 2 s, sich zu sammeln (Kriegsbanner in 15 Schritt +2${MORALQ.rallyFhr ? `, General oder Befehlskette +${MORALQ.rallyFhr}` : ''}). Wesen, Unerschütterliche und Rasende fliehen nie. Einzelkämpfer, Wesen, Kolosse und Plänkler sind nie „allein“.`
       ])
     ) +
     sec(
