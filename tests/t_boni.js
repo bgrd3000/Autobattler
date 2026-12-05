@@ -87,7 +87,6 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
  chk(ok>=14,'Geschütz als Lagerwache rückt vor ('+ok+'/20)');}
 // LP hängen an der Mannzahl
 {const L=Object.keys(U).filter(t=>U[t].lpm);chk(L.length>100&&L.every(t=>U[t].hp===Math.max(1,Math.round(U[t].tr*U[t].lpm))),'LP = Mann × LP je Mann ('+L.length+' Einheiten)');
- chk(Object.keys(TRX).every(t=>U[t].tr===(HORDE[t]||TRX[t])),'gestärkte Kombis haben mehr Mann');
  chk(Object.keys(HORDE).every(t=>U[t].tr===HORDE[t]&&U[t].tr>=80&&U[t].lpm<1),'Horden: viele schwache Mann');}
 // Formationen: fest im Profil, Plätze im Rahmen und ohne Doppelbelegung
 {chk(fmOf('oHR')==='wedge'&&fmOf('hLA')==='wedge'&&fmOf('eSW')!=='wedge','schwere Reiterei im Keil, Streitwagen nicht');

@@ -65,26 +65,6 @@ const HEALSIDE = { t: 3 };
 /* ── Bestand nach den Rollen-Entscheidungen (Florens, 30.11.) ──────────────────────────────────── */
 /* Sirenen entfallen ersatzlos; ihr Steinpaar baut nichts mehr */
 const ROLECUT = ['eSI'];
-/* Körper wechseln: Questritter reiten jetzt (Keiler), der Bestienkönig ist ein Ungeheuer */
-const BODYX = {
-  oQR: { cls: 'cav', bd: 'cav', spd: 6.5 },
-  bBK: { cls: 'beast', bd: 'beast', wp: '' }
-};
-/* Formation nach Rolle: raus aus dem Karree bzw. hinein */
-const FMROLE = { ePH: 'line', zES: 'tight', zJG: 'tight', oHH: 'horde', hPI: 'square', bRE: 'wedge', eSF: 'horde', hKH: 'line' };
-/* Werte, wo die neue Rolle es verlangt (von Florens einzeln entschieden). LP je Mann wird mitgezogen. */
-const ROLEFIX = {
-  /* Steppenreiter: schwere Reiterei wie die Lanzenreiter */
-  bRE: { hp: 30, arm: 2, spd: 7 },
-  /* Sternfeuer → Sklavenschar: echte Horde wie die Plünderer, ohne Fernwaffe */
-  eSF: { hp: 60, atk: 3, arm: 0, ini: 4, spd: 5, horde: 100, swarm: 1, wp: 'axe', sym: 'ic-LI', del: ['rng', 'pierce', 'vis'] },
-  /* Klingenhecke → Büchsenmeister: Musketen, panzerbrechend, Fußvolk statt schwer */
-  hKH: { cls: 'foot', rng: 2.4, pierce: 1, vis: 3, wp: 'gun', del: ['pike', 'br'] },
-  /* Königsdonner: Elite-Musketiere statt Geschütz – Gewehrfeuer statt Kanonenschuss */
-  hKD: { rng: 2.6, wp: 'gun', del: ['line'] },
-  /* Burggarde: Speer-Grundeinheit der Orks – Lanzenwall statt Schildwehr */
-  oBG: { pike: 1, wp: 'pike', del: ['shield'] }
-};
 (function () {
   for (const t of ROLECUT) {
     const f = U[t] && U[t].fac;
@@ -94,17 +74,8 @@ const ROLEFIX = {
     delete U[t];
     delete FMX[t];
   }
-  for (const t in BODYX) if (U[t]) Object.assign(U[t], BODYX[t]);
-  for (const t in ROLEFIX)
-    if (U[t]) {
-      const { del, horde, ...x } = ROLEFIX[t];
-      (del || []).forEach(k => delete U[t][k]);
-      Object.assign(U[t], x);
-      /* Horde: Mannstärke aus HORDE (wie in 11-units.js) */
-      if (horde) U[t].tr = HORDE[t] = horde;
-      if (U[t].lpm) U[t].lpm = Math.round((U[t].hp / U[t].tr) * 100) / 100;
-    }
-  for (const t in FMROLE) if (U[t]) FMX[t] = FMROLE[t];
+  /* Sklavenschar (früher Sternfeuer) ist eine Horde – ihre Werte stehen wie alle im Volkspaket (de-einheiten.js) */
+  HORDE.eSF = 100;
 })();
 
 /* ── Neue Einheiten (Rollen 30.11.; Werte als Vorschlag zur Bestätigung durch Florens) ─────────────
@@ -139,11 +110,7 @@ const NEWU = {
     setDens(U[c]);
     FMX[c] = fmOf(c);
   }
-  /* Körper und Rollen geändert: Dichte und Disziplin neu */
-  for (const t of [...Object.keys(BODYX), ...Object.keys(ROLEFIX)]) if (U[t]) setDens(U[t]);
 })();
 /* Sicht der Artillerie (Florens, 2.12.): Belagerungsgerät sieht mindestens so weit, wie es schießt.
    vis ist die Grundsicht in 10 Schritt (visR/visC in 21-combat.js; der Kegel nach vorn reicht 1,8-mal so weit). */
 const SIEGEVIS = { min: 4 };
-for (const t in ROLE)
-  if (ROLE[t] === 'artillerie' && U[t]) U[t].vis = Math.max(U[t].vis || 2, SIEGEVIS.min, Math.ceil(U[t].rng || U[t].line || 0));

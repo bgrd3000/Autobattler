@@ -47,13 +47,13 @@ if (process.argv[2] === 'paket') {
   if (!f || ende < 0) throw new Error('Aufruf: paket <volk>; die Ladeliste braucht 19-fertig-ende.js');
   let snap = null,
     form = {};
-  const src = L.map((x, i) => fs.readFileSync(path.join(RD, x), 'utf8') + (i === ende ? `\n;__snap(JSON.stringify(Object.fromEntries(Object.entries(U).filter(([t, u]) => u.fac === ${JSON.stringify(f)}))), FAC[${JSON.stringify(f)}].n, JSON.stringify(FMX));` : '')).join('\n');
+  const src = L.map((x, i) => fs.readFileSync(path.join(RD, x), 'utf8') + (i === ende ? `\n;__snap(JSON.stringify(Object.fromEntries(Object.entries(U).filter(([t, u]) => (${JSON.stringify(f)} === 'lager' ? u.king : u.fac === ${JSON.stringify(f)})))), ${JSON.stringify(f)} === 'lager' ? 'Armeelager' : FAC[${JSON.stringify(f)}].n, JSON.stringify(FMX));` : '')).join('\n');
   let name = f;
   const c2 = vm.createContext({ console: { log() {}, warn() {}, error() {} }, process: { env: {} }, URL, __snap: (s, n, fm) => ((snap = JSON.parse(s)), (name = n), (form = JSON.parse(fm))) });
   vm.runInContext(`${stub}\n{\n${src}\n}`, c2, { filename: 'volk-paket' });
   const ids = Object.keys(snap);
   const js = (v, top) => (Array.isArray(v) ? '[' + v.map(x => js(x)).join(', ') + ']' : v && typeof v === 'object' ? '{ ' + Object.entries(v).map(([k, x]) => (/^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k)) + ': ' + js(x)).join(', ') + ' }' : typeof v === 'string' ? "'" + v.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'" : String(v));
-  const art = u => (u.rare ? 'seltene Einheiten' : u.tier === 1 ? 'Grundeinheiten' : 'Kombinationen · Stufe ' + u.tier);
+  const art = u => (u.king ? 'Armeelager' : u.cre ? 'Elementarwesen' : u.rare ? 'seltene Einheiten' : u.tier === 1 ? 'Grundeinheiten' : 'Kombinationen · Stufe ' + u.tier);
   let out = `/* Autobattler · ${name}: Einheiten mit fertigen Werten (Umbau Stufe 3+4, claude/umbau-stufe-3.md).\n   Eine Zeile je Einheit ist ihr ganzer Wertesatz – LP (hp), Angriff (atk), Rüstung (arm), Initiative (ini), Wert (val),\n   Tempo (spd), Mann (tr), Glieder (rk), LP je Mann (lpm), Dichte (den), Disziplin (dis) und alle Fähigkeiten.\n   Ändern: die Zahl in der Zeile ändern (hp und lpm gehören zusammen: hp = tr × lpm). Keine Korrekturtabelle dahinter.\n   Rezepte, Eltern, Rollen und die Reihenfolge stehen noch in 11-units.js / 18-roles.js / 18-rare.js (Übergang, 10-fertig.js).\n   Erzeugt mit: node tools/volk-export.js paket ${f} */\nObject.assign(UFERTIG, {\n`;
   let last = '';
   ids.forEach((t, i) => {
@@ -62,7 +62,7 @@ if (process.argv[2] === 'paket') {
     last = a;
     out += `  ${t}: ${js(snap[t])}${i < ids.length - 1 ? ',' : ''}\n`;
   });
-  out += '});\n/* Formation je Einheit */\nObject.assign(UFORM, { ' + ids.filter(t => form[t]).map(t => `${t}: '${form[t]}'`).join(', ') + ' });\n';
+  out += '});\n' + (ids.some(t => form[t]) ? '/* Formation je Einheit */\nObject.assign(UFORM, { ' + ids.filter(t => form[t]).map(t => `${t}: '${form[t]}'`).join(', ') + ' });\n' : '');
   const dir = path.join(RD, 'inhalt', 'voelker', f);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, f + '-einheiten.js'), out);

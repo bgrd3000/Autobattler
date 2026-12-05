@@ -17,9 +17,9 @@ chk(RK0.every(t => !Object.values(RECF[U[t].fac]).includes(t) && Object.keys(COM
 {
   const B = t => U[RARE[t].base];
   chk(RK0.every(t => U[t].hp === Math.max(1, Math.round(U[t].tr * U[t].lpm))), 'LP = Mann × LP je Mann');
-  /* Vorlagen, deren Werte die Rollen nachträglich geändert haben (ROLEFIX, 18-roles.js), zählen nicht: die seltene
+  /* Vorlagen, deren Werte die Rollen nachträglich geändert haben (früher ROLEFIX in 18-roles.js; jetzt fertige Werte im Volkspaket), zählen nicht: die seltene
      Einheit entstand aus der alten Vorlage (z. B. Hornreiter des Khans aus den früher leichten Steppenreitern) */
-  chk(RK0.filter(t => RARE[t].k === 'fa' && !ROLEFIX[RARE[t].base]).every(t => U[t].hp > B(t).hp && U[t].atk === B(t).atk + RUF.atk), 'Fähigkeit: mehr LP und Angriff als die Vorlage');
+  chk(RK0.filter(t => RARE[t].k === 'fa' && !['bRE', 'eSF', 'hKH', 'hKD', 'oBG'].includes(RARE[t].base)).every(t => U[t].hp > B(t).hp && U[t].atk === B(t).atk + RUF.atk), 'Fähigkeit: mehr LP und Angriff als die Vorlage');
   chk(RK0.filter(t => RARE[t].k === 'we').every(t => (RARE[t].hpF ? U[t].hp > B(t).hp : true) && Object.keys(RARE[t].st || {}).every(k => U[t][k] === (B(t)[k] || 0) + RARE[t].st[k])), 'Wert: genau der eine Wert besser');
   chk(RK0.filter(t => RARE[t].k === 'sl').every(t => slotsOf(mk(t, '')).length === 4 && slotsOf(mk(t, '')).includes('a')), 'Platz: vier Plätze mit ✦ Artefakt');
   chk(RK0.filter(t => RARE[t].k === 'ne').every(t => B(t).fac !== U[t].fac && !Object.values(U).some(u => u.fac === U[t].fac && !u.rare && !u.cre && bodyOf(Object.keys(U).find(k => U[k] === u)) === U[t].bd && wpnOf(Object.keys(U).find(k => U[k] === u)) === U[t].wp)), 'Neu: Gestalt, die das Volk sonst nicht hat');
