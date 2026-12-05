@@ -77,7 +77,8 @@ EVB.push((u, b) => {
   });
   /* Charaktere der KI: als wäre es schon die chr-te Runde später (General früher, mehr und bessere Charaktere) */
   aiChars = huelle('aiChars', aiChars, function (weiter, ai, r) {
-    return weiter(ai, r + (DIFF.ge[diffLv('ge')].chr || 0));
+    /* ai.noDiff: Heer ohne Bonus (Spieler-Ersatz in tools/endlos.js) */
+    return weiter(ai, r + (ai && ai.noDiff ? 0 : DIFF.ge[diffLv('ge')].chr || 0));
   });
 }
 

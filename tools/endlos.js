@@ -6,7 +6,7 @@
      kraft – Stärke seines Feldes geteilt durch die der KI (Σ LP × Angriff der aufgestellten Regimenter)
    Aufruf: node tools/endlos.js [läufe] [schlachten]          (Standard 10, 20)
    Umgebung: RD (Spielstand, Standard src), SMART=0|1 (wie die KI-Heere 1–4 bauen; Standard 0 = alt),
-             HP, ATK, EVERY, FROM (Druck, siehe AIX in 33-ai-endlos.js), OUT (JSON) */
+             HP, ATK, EVERY, FROM (Druck, siehe AIX in 33-ai-endlos.js), ST, GE (Schwierigkeit), OUT (JSON) */
 const fs = require('fs'),
   path = require('path'),
   vm = require('vm');
@@ -48,6 +48,9 @@ for (let run = 0; run < N; run++) {
   const RUN = run + +(process.env.OFFS || 0);
   E.seed(1000 + RUN * 77);
   E.click('restart');
+  /* Schwierigkeit (47-schwierigkeit.js): ST=0|1 (Start), GE=0|1|2 (Gegner) */
+  if (process.env.ST) E.S().cfg.st = +process.env.ST;
+  if (process.env.GE) E.S().cfg.ge = +process.env.GE;
   const fac = E.FK[RUN % E.FK.length];
   E.click('fac', fac);
   const S = E.S();
@@ -57,6 +60,8 @@ for (let run = 0; run < N; run++) {
   const MIX = +(process.env.MIX || 0),
     sm = MIX ? [RUN % 4, (RUN + 1) % 4] : [0];
   S.ai.forEach((a, i) => (a.smart = MIX ? (sm.includes(i) ? 1 : SMART) : i === 0 ? +(process.env.P0 ?? 1) : SMART));
+  /* der Spieler-Ersatz bekommt auch keinen Charakter-Vorsprung der Schwierigkeit */
+  (MIX ? sm : [0]).forEach(i => (S.ai[i].noDiff = 1));
   const me = MIX ? sm : [0],
     foes = S.ai.map((a, i) => i).filter(i => !me.includes(i));
   for (let r = 0; r < NB && S.phase !== 'over'; r++) {
