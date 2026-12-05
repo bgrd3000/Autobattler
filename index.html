@@ -12713,6 +12713,36 @@ const setHTML = (el, h) => {
     el.innerHTML = h;
   }
 };
+/* Hüllen (Umbau Stufe 6, claude/umbau-stufe-6.md): Ein Modul, das eine Funktion des Spiels erweitert, meldet eine Schicht an,
+   statt die Funktion von Hand zu ersetzen:
+     next = huelle('next', next, function (weiter, …Argumente) { … weiter(…) … }[, rang]);
+   weiter ruft, was darunter liegt (die nächste Schicht, zuletzt die ursprüngliche Funktion) – eine Schicht kann davor oder
+   danach arbeiten, das Ergebnis ändern oder weiter gar nicht rufen. Reihenfolge: kleiner Rang liegt innen, bei gleichem
+   Rang die Folge der Anmeldung (wer später lädt, liegt außen – wie bisher). HUELLEN zeigt, wer was umhüllt
+   (name → { kern, L: [{ fn, rang, nr }] }); die Funktion selbst bleibt immer dieselbe, auch für früh gemerkte Verweise. */
+const HUELLEN = {};
+function huelle(name, cur, fn, rang) {
+  let H = HUELLEN[name];
+  if (!H || H.lauf !== cur) {
+    /* erste Schicht – oder die Funktion wurde inzwischen neu gesetzt: was jetzt gilt, ist der Kern */
+    H = HUELLEN[name] = { kern: cur, L: [], kette: cur };
+    const h = H;
+    H.lauf = function (...a) {
+      return h.kette.apply(this, a);
+    };
+  }
+  H.L.push({ fn, rang: rang || 0, nr: H.L.length });
+  H.kette = [...H.L]
+    .sort((x, y) => x.rang - y.rang || x.nr - y.nr)
+    .reduce(
+      (innen, l) =>
+        function (...a) {
+          return l.fn.call(this, innen, ...a);
+        },
+      H.kern
+    );
+  return H.lauf;
+}
 
 /* Autobattler · MULT: Stärke je Stern (★ ×1, ★★ ×1,748, ★★★ ×2,795). Die Kampfwerte je Einheit stehen seit dem Umbau
    als fertige Werte in den Volkspaketen (src/inhalt/voelker/<kürzel>/<kürzel>-einheiten.js). */
@@ -21325,17 +21355,16 @@ function mapRoute(cur, r, nb) {
 /* Wetter nach Landschaft: Gewichte je Wetter (WX in 20-world). Kein Frost in Wüste und Aschenland, kein Regen in der
    Wüste; im Winter oft Frost, im Moor oft Nebel, in Steppe und Wüste oft Sturm. */
 {
-  const rw0 = rollWx;
-  rollWx = function () {
+  rollWx = huelle('rollWx', rollWx, function (weiter) {
     const m = typeof S !== 'undefined' && S && S.map,
       W = m && MAPS[m.i] ? BIOWX[bioOf(m.i)] || BIOWX[''] : null;
-    if (!W) return rw0();
+    if (!W) return weiter();
     const k = Object.keys(W).filter(x => WX[x] && W[x] > 0),
       t = k.reduce((a, x) => a + W[x], 0);
     let r = Math.random() * t;
     for (const x of k) if ((r -= W[x]) < 0) return x;
     return 'klar';
-  };
+  });
 }
 /* Schlachten in derselben Landschaft zählen (für das Verweilen) */
 hookOn('round', () => {
@@ -23296,6 +23325,8 @@ function fixPos(o, us) {
       }
     }
 }
+
+/* Autobattler · Teil von 21-combat.js (Umbau Stufe 6, claude/umbau-stufe-6.md) */
 const visR = o =>
   Math.max(
     8,
@@ -23692,6 +23723,8 @@ function hurt(t, v, us, src) {
     });
   }
 }
+
+/* Autobattler · Teil von 21-combat.js (Umbau Stufe 6, claude/umbau-stufe-6.md) */
 const effIni = o => o.ini - (inSwamp(o) ? 2 : 0);
 /* Fernkampf: bis zur halben Reichweite voller Schaden, danach fällt er bis auf RFMIN an der Grenze; RBASE dämpft allgemein */
 const RBASE = 0.8,
@@ -24226,6 +24259,8 @@ function turnFx(u, us, ev) {
     tf = 1;
   if (tf) ev.push(E('terra', {}));
 }
+
+/* Autobattler · Teil von 21-combat.js (Umbau Stufe 6, claude/umbau-stufe-6.md) */
 /* Sichtlinie für Schützen: Hügel dazwischen verdecken das Ziel, außer der Schütze steht selbst auf einem Hügel.
    Wurfgeschütze (Kriegsgerät mit Flächenschaden) schießen im Bogen und brauchen keine eigene Sicht. */
 function los(u, o) {
@@ -25051,6 +25086,8 @@ function act(u, us, ev) {
   const goal = actGoal(A);
   if (goal) actMove(A, goal);
 }
+
+/* Autobattler · Teil von 21-combat.js (Umbau Stufe 6, claude/umbau-stufe-6.md) */
 /* Lagebeurteilung je Seite (alle 2 s): Feuerkraft der Schützen beider Seiten vergleichen.
    Ist der Gegner deutlich stärker im Fernkampf (×1,3), wartet man nicht ab, sondern greift an (CTX.ag). */
 function assess(us) {
@@ -25629,10 +25666,9 @@ function lagerJagd(u, goal) {
   return g;
 }
 {
-  const ag0 = actGoal;
-  actGoal = function (A) {
-    return lagerJagd(A.u, ag0(A));
-  };
+  actGoal = huelle('actGoal', actGoal, function (weiter, A) {
+    return lagerJagd(A.u, weiter(A));
+  });
 }
 
 /* ── Überflug (Florens, 2.12.2026: „Flieger werden von anderen Einheiten blockiert") ─────────────
@@ -27037,25 +27073,22 @@ function munGoal(A, g) {
   return z;
 }
 {
-  const kind0 = kindOf,
-    role0 = roleOf;
-  kindOf = function (u) {
-    return ausgeschossen(u) && !isHunter(u) ? munKind(u) : kind0(u);
-  };
-  roleOf = function (o) {
-    return ausgeschossen(o) && U[o.t].cls === 'cav' ? 'cav' : role0(o);
-  };
-  const goal0 = actGoal;
-  actGoal = function (A) {
+  kindOf = huelle('kindOf', kindOf, function (weiter, u) {
+    return ausgeschossen(u) && !isHunter(u) ? munKind(u) : weiter(u);
+  });
+  roleOf = huelle('roleOf', roleOf, function (weiter, o) {
+    return ausgeschossen(o) && U[o.t].cls === 'cav' ? 'cav' : weiter(o);
+  });
+  actGoal = huelle('actGoal', actGoal, function (weiter, A) {
     const u = A.u;
     if (!u.munX && ausgeschossen(u)) {
       u.munX = 1;
       u.task = null;
       u.tkLast = null;
     }
-    const g = goal0(A);
+    const g = weiter(A);
     return ausgeschossen(u) ? munGoal(A, g) : g;
-  };
+  });
 }
 
 /* Autobattler · Strategien der Völker (Florens, 4.12.2026, 04:52: „Weitere Strategien je nach Volk erstellen“;
@@ -27114,16 +27147,15 @@ Object.assign(STRAT, STRATV);
 
 /* Passung: Volksstrategien nur für das eigene Volk; dazu die feineren Rollen */
 {
-  const fit0 = stratFit;
-  stratFit = function (k, units) {
+  stratFit = huelle('stratFit', stratFit, function (weiter, k, units) {
     const F = STRAT[k];
-    if (!F || !F.fac) return fit0(k, units);
+    if (!F || !F.fac) return weiter(k, units);
     if (!SVX.on) return { ok: false, sc: 0, why: 'abgeschaltet' };
     const own = units.filter(u => !U[u.t].king);
     if (!own.length) return { ok: false, sc: 0, why: 'stell zuerst Regimenter auf' };
     if (svFac(own) !== F.fac) return { ok: false, sc: 0, why: `nur für ${FAC[F.fac] ? FAC[F.fac].n : F.fac}` };
     return F.fit(svRoles(own));
-  };
+  });
 }
 /* Aufgabe nach der Volksstrategie (22-command.js: plan und planKind fragen zuerst hier) */
 function svTask(st, u, wing, strong) {
@@ -27158,33 +27190,30 @@ function svWelle(u, foesA) {
   return tg || null;
 }
 {
-  const tg0 = taskGoal;
-  taskGoal = function (u, foesA) {
+  taskGoal = huelle('taskGoal', taskGoal, function (weiter, u, foesA) {
     const T = u.task;
     if (T && T.k === 'welle' && CTX.t >= T.at) {
       const g = svWelle(u, foesA);
       if (g) return g;
     }
-    return tg0(u, foesA);
-  };
+    return weiter(u, foesA);
+  });
   /* Zuschläge der Volksstrategie vor der Schlacht */
-  const setup0 = simSetup;
-  simSetup = function (us, opt) {
-    setup0(us, opt);
+  simSetup = huelle('simSetup', simSetup, function (weiter, us, opt) {
+    weiter(us, opt);
     if (!SVX.on || !CTX.form) return;
     for (const s of [0, 1]) {
       const F = STRAT[CTX.form[s]];
       if (F && F.fac && F.setup) F.setup(us, s);
     }
-  };
+  });
   /* Tempo in den ersten Sekunden */
-  const spF0 = spF;
-  spF = function (u) {
-    const f = spF0(u);
+  spF = huelle('spF', spF, function (weiter, u) {
+    const f = weiter(u);
     if (!SVX.on || !CTX || !CTX.form || u.side == null) return f;
     const F = STRAT[CTX.form[u.side]];
     return F && F.fac && F.spd ? f * F.spd(u) : f;
-  };
+  });
 }
 
 /* Schaubilder der Volksstrategien für das Strategie-Fenster (42-strat-bild.js übernimmt sie in SBILD; SB erst dort
@@ -27281,36 +27310,33 @@ const sv2F = (side, k) => {
 };
 {
   /* Mutprobe: xm wird abgezogen – ein Zuschlag geht also als negativer Wert hinein */
-  const mt0 = morTest;
-  morTest = function (o, us, why, xm) {
+  morTest = huelle('morTest', morTest, function (weiter, o, us, why, xm) {
     const F = o && sv2F(o.side, 'mor'),
       b = F ? F.mor(o, why) : 0;
-    return mt0(o, us, why, b ? (xm || 0) - b : xm);
-  };
+    return weiter(o, us, why, b ? (xm || 0) - b : xm);
+  });
   /* Vernichtung durch ein Regiment der Seite */
-  const hurt0 = hurt;
-  hurt = function (t, v, us, src) {
+  hurt = huelle('hurt', hurt, function (weiter, t, v, us, src) {
     const alive = t.hp > 0,
-      r = hurt0(t, v, us, src);
+      r = weiter(t, v, us, src);
     if (alive && t.hp <= 0 && src && src.side !== t.side && !UB(t).king) {
       const F = sv2F(src.side, 'kill');
       if (F) F.kill(src, t);
     }
     return r;
-  };
+  });
   /* als Karree stehen: nur für diesen Treffer */
-  const hm0 = hitMods;
-  hitMods = function (u, t, us, B, T, ranged, ev, a) {
+  hitMods = huelle('hitMods', hitMods, function (weiter, u, t, us, B, T, ranged, ev, a) {
     const F = !ranged && t.fm !== 'square' && sv2F(t.side, 'sq');
-    if (!F || !F.sq(t, us)) return hm0(u, t, us, B, T, ranged, ev, a);
+    if (!F || !F.sq(t, us)) return weiter(u, t, us, B, T, ranged, ev, a);
     const fm = t.fm;
     t.fm = 'square';
     try {
-      return hm0(u, t, us, B, T, ranged, ev, a);
+      return weiter(u, t, us, B, T, ranged, ev, a);
     } finally {
       t.fm = fm;
     }
-  };
+  });
 }
 
 /* Schaubilder (in SBILDV, 42-strat-bild.js übernimmt sie; SB erst beim Zeichnen) */
@@ -27606,61 +27632,53 @@ const vbVs = () => (CTX && CTX.vbV) || [];
 const vbMain = (f, s) => !!(CTX && CTX.vb && CTX.vb.some(b => b.f === f && b.s === s && b.main));
 
 {
-  const _setup = simSetup;
-  simSetup = function (us, opt) {
-    _setup(us, opt);
+  simSetup = huelle('simSetup', simSetup, function (weiter, us, opt) {
+    weiter(us, opt);
     vbInit(us);
     for (const b of CTX.vb) if (b.main && b.V.battle && b.V.battle.setup) b.V.battle.setup(us, b.s);
-  };
-  const _tf = turnFx;
-  turnFx = function (u, us, ev) {
-    _tf(u, us, ev);
+  });
+  turnFx = huelle('turnFx', turnFx, function (weiter, u, us, ev) {
+    weiter(u, us, ev);
     for (const V of vbVs()) if (V.battle && V.battle.fx && u.hp > 0) V.battle.fx(u, us, ev);
-  };
-  const _hurt = hurt;
-  hurt = function (t, v, us, src) {
+  });
+  hurt = huelle('hurt', hurt, function (weiter, t, v, us, src) {
     const alive = t.hp > 0,
-      r = _hurt(t, v, us, src);
+      r = weiter(t, v, us, src);
     if (alive && t.hp <= 0 && CTX) for (const V of vbVs()) if (V.battle && V.battle.death) V.battle.death(t, us, src);
     return r;
-  };
-  const _mt = morTest;
-  morTest = function (o, us, why, xm) {
+  });
+  morTest = huelle('morTest', morTest, function (weiter, o, us, why, xm) {
     let d = 0;
     if (CTX && o.ld) for (const V of vbVs()) if (V.battle && V.battle.mor) d += V.battle.mor(o, us, why) || 0;
-    if (!d) return _mt(o, us, why, xm);
+    if (!d) return weiter(o, us, why, xm);
     o.ld += d;
     try {
-      return _mt(o, us, why, xm);
+      return weiter(o, us, why, xm);
     } finally {
       o.ld -= d;
     }
-  };
+  });
   /* Zeichen der Volks-KI gilt nur für den laufenden Takt (goal setzt es neu) */
-  const _act = act;
-  act = function (u, us, ev) {
+  act = huelle('act', act, function (weiter, u, us, ev) {
     if (u.vk) u.vk = '';
-    return _act(u, us, ev);
-  };
-  const _ag = actGoal;
-  actGoal = function (A) {
-    const g = _ag(A),
+    return weiter(u, us, ev);
+  });
+  actGoal = huelle('actGoal', actGoal, function (weiter, A) {
+    const g = weiter(A),
       V = volkOfU(A.u);
     return g && V && V.battle && V.battle.goal ? V.battle.goal(A, g) : g;
-  };
-  const _he = hitEffects;
-  hitEffects = function (u, t, us, B, T, ranged, ev, v, chg) {
-    const r = _he(u, t, us, B, T, ranged, ev, v, chg),
+  });
+  hitEffects = huelle('hitEffects', hitEffects, function (weiter, u, t, us, B, T, ranged, ev, v, chg) {
+    const r = weiter(u, t, us, B, T, ranged, ev, v, chg),
       V = volkOfU(u);
     if (V && V.battle && V.battle.hit) V.battle.hit(u, t, us, ranged, ev, v);
     return r;
-  };
-  const _sp = spFT;
-  spFT = function (u) {
-    const f = _sp(u),
+  });
+  spFT = huelle('spFT', spFT, function (weiter, u) {
+    const f = weiter(u),
       V = CTX && volkOfU(u);
     return V && V.battle && V.battle.speed ? V.battle.speed(u, f) : f;
-  };
+  });
 }
 
 /* ── Hilfen für die Volksregeln ── */
@@ -29670,33 +29688,30 @@ function heroPack(P) {
 }
 const heroShort = it => `<span class="hpk">✦ Held · ${HERO[it.h].ti}<br>${chTxt({ c: it.h, lv: 3, q: HEROQ.q })}</span>`;
 {
-  const take0 = take;
-  take = function (it) {
+  take = huelle('take', take, function (weiter, it) {
     if (it && it.type === 'hero') {
       const r = heroGrant(it.h, 'me');
       if (r) S.heroNew = { c: it.h, src: 'pack', rep: r.rep };
       return;
     }
-    return take0(it);
-  };
-  const aiTake0 = aiTake;
-  aiTake = function (ai, it) {
+    return weiter(it);
+  });
+  aiTake = huelle('aiTake', aiTake, function (weiter, ai, it) {
     if (it && it.type === 'hero') {
       ai.rp.push(it);
       heroGrant(it.h, ai);
       return;
     }
-    return aiTake0(ai, it);
-  };
+    return weiter(ai, it);
+  });
 }
 
 /* ── 2. Anwerben: statt des Charakters meldet sich mit Glück sein Held (Chance je Gütepunkt) ── */
 const heroRecP = q => Math.min(HEROQ.recMax, HEROQ.rec * Math.max(0, q || 0));
 {
-  const recruit0 = recruit;
-  recruit = function (v) {
+  recruit = huelle('recruit', recruit, function (weiter, v) {
     const ids = new Set(allCh().map(ch => ch.id));
-    recruit0(v);
+    weiter(v);
     const ch = S.chr.find(o => !ids.has(o.id));
     if (!ch) return;
     const L = Object.keys(HERO).filter(c => HERO[c].base === ch.c && !heroFound().includes(c));
@@ -29707,7 +29722,7 @@ const heroRecP = q => Math.min(HEROQ.recMax, HEROQ.rec * Math.max(0, q || 0));
     Object.assign(ch, heroMake(c, ch.id), { q: Math.max(ch.q || 0, HEROQ.q) });
     S.heroNew = { c, src: 'rec', base };
     S.msg = `Statt des ${CHR[base].n} meldet sich ${heroName(c)}!`;
-  };
+  });
 }
 
 /* ── 3./4. Nach der Schlacht: besonderer Ort und Glück nach einem Sieg ── */
@@ -29719,9 +29734,8 @@ function heroSpecKinds() {
   );
 }
 {
-  const next0 = next;
-  next = function () {
-    next0();
+  next = huelle('next', next, function (weiter) {
+    weiter();
     S.rspec = null;
     if (S.heroLost) {
       S.msg = (S.msg || '') + ' ' + heroLostTxt();
@@ -29739,7 +29753,7 @@ function heroSpecKinds() {
       si = siteOf(k);
     if (si >= 0 && (!S.map || si !== S.map.i) && !S.ropts.includes(si)) S.ropts[j] = si;
     S.rspec = { i: S.ropts[j], k };
-  };
+  });
 }
 /* Schild in der Kartenwahl (routeModal) */
 const heroRouteTag = i =>
@@ -30381,9 +30395,8 @@ regAct({
 
 /* ── Wirkung in der Schlacht: bu (21-combat) umhüllt ── */
 {
-  const bu0 = bu;
-  bu = function (u, side, bn) {
-    const b = bu0(u, side, bn),
+  bu = huelle('bu', bu, function (weiter, u, side, bn) {
+    const b = weiter(u, side, bn),
       /* Mehrspieler: u.xb trägt schon alle Wirkungen (35-mpcore.js) */
       e = u && !u.xb && u.ev;
     if (!e) return b;
@@ -30393,7 +30406,7 @@ regAct({
     if (e.ld && b.ld) b.ld = Math.max(1, b.ld + e.ld);
     if (e.hpP) b.hp = b.max = Math.max(1, Math.round(b.hp * (1 + e.hpP / 100)));
     return b;
-  };
+  });
 }
 /* Weitere Wirkungen in der Schlacht (Ruhm, Narben, Erzfeind, Artefakt-Sätze …): je Modul eine Funktion (u, b) in EVB.
    Sie ändert das Kampfbild b des Regiments u; evBuf hilft mit denselben Werten wie u.ev. */
@@ -30407,12 +30420,11 @@ const EVB = [],
     return b;
   };
 {
-  const bu1 = bu;
-  bu = function (u, side, bn) {
-    const b = bu1(u, side, bn);
+  bu = huelle('bu', bu, function (weiter, u, side, bn) {
+    const b = weiter(u, side, bn);
     if (u) for (const f of EVB) if (!u.xb || f.xb) f(u, b, side);
     return b;
-  };
+  });
 }
 /* Schilder am Regiment in der Heeresliste (42-panels urow): je Modul eine Funktion u → HTML in UNITTAGS */
 const UNITTAGS = [u => (evTag(u) ? ` <span class="tag evtag">nächste Schlacht: ${evTag(u)}</span>` : '')],
@@ -30684,15 +30696,14 @@ EVB.push((u, b) => {
 });
 /* fehlende Regimenter des Gegners: nicht auf dem Feld (eins bleibt immer) */
 {
-  const ai0 = aiSide;
-  aiSide = function (ai) {
-    const B = ai0(ai);
+  aiSide = huelle('aiSide', aiSide, function (weiter, ai) {
+    const B = weiter(ai);
     if (ai === S.opp && !S.mp) {
       const k = B.us.filter(u => !(u.ev && u.ev.out));
       if (k.length) B.us = k;
     }
     return B;
-  };
+  });
 }
 /* Söldner gehen nach ihrer Schlacht (zu Beginn der nächsten Runde) */
 hookOn('round', () => {
@@ -30723,9 +30734,8 @@ UNITTAGS.push(u => {
 /* Kartenwahl: Wünsche aus den Ereignissen (S.evRoute) – vier Felder, Landschaft, bleiben. Den besonderen Ort setzt
    33-sites2 (dort liegt die Quote). */
 {
-  const mr0 = mapRoute;
-  mapRoute = function (cur, r, nb) {
-    let out = mr0(cur, r, nb);
+  mapRoute = huelle('mapRoute', mapRoute, function (weiter, cur, r, nb) {
+    let out = weiter(cur, r, nb);
     const W = S && S.evRoute;
     if (!W) return out;
     const pool = mapPool(r, nb).filter(i => i !== cur && !out.includes(i)),
@@ -30743,7 +30753,7 @@ UNITTAGS.push(u => {
       if (L.length) out.push(L[rnd(L.length)]);
     }
     return out;
-  };
+  });
 }
 /* Auswahl für Karten: stärkste / schwächste n Regimenter einer Liste */
 const ewTop = (L, n) => L.slice().sort((a, b) => evVal(b) - evVal(a)).slice(0, n),
@@ -32158,9 +32168,8 @@ function tmapGain(n = 1) {
     : `Ein Teil der Schatzkarte (${S.tmap} von ${TMQ.need}).`;
 }
 {
-  const next0 = next;
-  next = function () {
-    next0();
+  next = huelle('next', next, function (weiter) {
+    weiter();
     S.hort = null;
     if (S.mp || S.phase !== 'route' || !S.ropts || !S.ropts.length || (S.tmap || 0) < TMQ.need) return;
     const h = hortIdx();
@@ -32185,7 +32194,7 @@ function tmapGain(n = 1) {
       S.ropts[free[free.length - 1]] = h;
     }
     S.hort = h;
-  };
+  });
 }
 ROUTETAGS.push(i =>
   S.hort === i
@@ -32617,34 +32626,31 @@ for (const k in SITE2) {
 /* einmalig je Feldzug: gewonnene Orte (auch von KI-Heeren) kommen nicht wieder; die Artefakt-Orte prüft 33-heroes
    schon selbst (heroFound) */
 {
-  const sk0 = heroSpecKinds;
-  heroSpecKinds = function () {
-    return sk0().filter(k => !(SITE2[k] && SITE2[k].win && heroFound().includes('site:' + k)));
-  };
+  heroSpecKinds = huelle('heroSpecKinds', heroSpecKinds, function (weiter) {
+    return weiter().filter(k => !(SITE2[k] && SITE2[k].win && heroFound().includes('site:' + k)));
+  });
 }
 /* Belohnung: eigene (win) oder wie gehabt (Artefakt) */
 {
-  const sw0 = heroSiteWin;
-  heroSiteWin = function (k, who) {
+  heroSiteWin = huelle('heroSiteWin', heroSiteWin, function (weiter, k, who) {
     const T = SITE2[k];
-    if (!T || !T.win) return sw0(k, who);
+    if (!T || !T.win) return weiter(k, who);
     if (!heroFound().includes('site:' + k)) heroFound().push('site:' + k);
     const r = T.win(who);
     if (r && r.gen) return Object.assign(r, { src: 'site', site: k });
     /* KI-Heer gewonnen: nur die Meldung „hat den Fund gewonnen“; leer (nichts mehr zu holen): kurzes Fenster */
     return who === 'me' ? { gen: 1, src: 'site', site: k, kick: 'Ein leerer Ort', h: T.n, t3: 'Jemand war schneller.', note: 'Hier ist nichts mehr zu holen.' } : { src: 'site', site: k };
-  };
+  });
 }
 /* Glückwunsch-Fenster für die eigenen Belohnungen */
 {
-  const hm0 = heroModal;
-  heroModal = function () {
+  heroModal = huelle('heroModal', heroModal, function (weiter) {
     const N = S.heroNew;
-    if (!N || !N.gen) return hm0();
+    if (!N || !N.gen) return weiter();
     const it = (N.items || []).map(x => itemSVG(x)).join(''),
       ic = N.ic && N.ic.length < 3 ? `<span class="s2ic">${N.ic}</span>` : N.ic || '';
     return `<div class="smin rwin hwin"><div class="rsp" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i></div><p class="rkick">✦ ${N.kick} ✦</p><h2>${N.h}</h2><div class="rtok">${ic}${it}</div><h3>${N.t3}</h3><p class="note">${N.note}</p><button class="btn pri rok" data-a="heroOk">Ins Lager!</button></div>`;
-  };
+  });
 }
 /* Bild in der Mitte des Feldes */
 const site2D = (g, u) => {
@@ -32681,33 +32687,31 @@ const site2D = (g, u) => {
   return D;
 };
 {
-  const th0 = heroSiteThing;
-  heroSiteThing = function (g, s, X, Y, u) {
+  heroSiteThing = huelle('heroSiteThing', heroSiteThing, function (weiter, g, s, X, Y, u) {
     const T = SITE2[s.k];
-    if (!T) return th0(g, s, X, Y, u);
+    if (!T) return weiter(g, s, X, Y, u);
     g.save();
     try {
       T.draw(g, X, Y, u, site2D(g, u));
     } finally {
       g.restore();
     }
-  };
+  });
 }
 /* Kartenwahl: Ereignis „ein besonderer Ort ist dabei“ (S.evRoute.site) erzwingt einen Ort; danach sind die Wünsche
    der Ereignisse für die Kartenwahl verbraucht */
 {
-  const nx0 = next;
-  next = function () {
+  next = huelle('next', next, function (weiter) {
     const W = S && S.evRoute,
       q = HEROQ.spec;
     if (W && W.site) HEROQ.spec = 1;
     try {
-      nx0();
+      weiter();
     } finally {
       HEROQ.spec = q;
     }
     if (S && S.phase === 'route') S.evRoute = null;
-  };
+  });
 }
 /* Orte auf gefrorenen Seen: dort ist immer Frost (die Mitte ist Eis und begehbar) */
 const SITE2FROST = ['eisheer', 'eisthron'];
@@ -32908,15 +32912,14 @@ regAct({
 });
 /* Spott vor der Schlacht: Sprechblase über dem Feld */
 {
-  const fight0 = fight;
-  fight = function () {
+  fight = huelle('fight', fight, function (weiter) {
     const ph = S.phase;
-    fight0();
+    weiter();
     if (!S.mp && ph !== 'battle' && S.phase === 'battle' && S.opp && S.opp.fac) {
       const V = foeVoice(S.opp.fac);
       S.foeTaunt = { gn: foeGen(S.opp), t: foePick(V.taunt), c: (foeGenCh(S.opp) || {}).c || '', id: (S.foeTaunt ? S.foeTaunt.id : 0) + 1 };
     }
-  };
+  });
 }
 
 /* ── Fenster ── */
@@ -33674,13 +33677,12 @@ function konStyle() {
 }
 /* 1. Bauen: roleNeed umhüllen – fehlt eine Gruppe, die deinen Stil kontert, ist der Bedarf größer */
 {
-  const rn0 = roleNeed;
-  roleNeed = function (fac, us, c) {
-    const need = rn0(fac, us, c),
+  roleNeed = huelle('roleNeed', roleNeed, function (weiter, fac, us, c) {
+    const need = weiter(fac, us, c),
       M = S && S.kon && KONM[S.kon];
     if (M) for (const g in M) if (g in need) need[g] += M[g] * KONQ.shift;
     return need;
-  };
+  });
 }
 /* 2. Runde: Stil bestimmen; der nächste Gegner bereitet sich vor */
 hookOn('round', () => {
@@ -33754,9 +33756,8 @@ const ECHO = [
 ];
 /* Rede umhüllen: Sätze vor der Schlusszeile („n Regimenter warten …“) einfügen */
 {
-  const fs0 = foeSpeech;
-  foeSpeech = function (ai) {
-    const R = fs0(ai);
+  foeSpeech = huelle('foeSpeech', foeSpeech, function (weiter, ai) {
+    const R = weiter(ai);
     if (!S || mpOff('echo')) return R;
     const add = [];
     for (const f of ECHO) {
@@ -33771,7 +33772,7 @@ const ECHO = [
     }
     if (add.length) R.P.splice(Math.max(1, R.P.length - 1), 0, ...add);
     return R;
-  };
+  });
 }
 /* Runde: General des nächsten Gegners merken (33-foe-rede.js setzt ihn nach der Schlacht manchmal zurück) */
 function echRound() {
@@ -34247,11 +34248,10 @@ function erbSave() {
   });
 }
 {
-  const next0 = next;
-  next = function () {
-    next0.apply(this, arguments);
+  next = huelle('next', next, function (weiter) {
+    weiter.apply(this, arguments);
     if (S && S.phase === 'over') erbSave();
-  };
+  });
 }
 hookOn('newRun', () => {
   S.erbSaved = 0;
@@ -34460,12 +34460,11 @@ hookOn('battle', r => {
   S.rufe = rfPlan(r);
 });
 {
-  const fight0 = fight;
-  fight = function () {
+  fight = huelle('fight', fight, function (weiter) {
     const F = typeof fehNow === 'function' ? fehNow() : null;
     if (S && !mpOff('rufe')) S.rfFeh = F ? { ...F, fall: F.fall.slice() } : null;
-    return fight0.apply(this, arguments);
-  };
+    return weiter.apply(this, arguments);
+  });
 }
 hookOn('newRun', () => {
   S.rufe = [];
@@ -34670,9 +34669,8 @@ function bxGive(b) {
 /* ── Anschlüsse ── */
 /* Kartenwahl: Beute je Feld würfeln (nach Schatzkarte und besonderen Feldern, die vorher eingesetzt werden) */
 {
-  const next0 = next;
-  next = function () {
-    next0();
+  next = huelle('next', next, function (weiter) {
+    weiter();
     S.rwd = {};
     if (!bxOn() || S.phase !== 'route' || !S.ropts) return;
     const had = [];
@@ -34683,12 +34681,11 @@ function bxGive(b) {
       S.rwd[i] = b;
       had.push(b.k);
     }
-  };
-  const route0 = route;
-  route = function (i) {
+  });
+  route = huelle('route', route, function (weiter, i) {
     S.rwdCur = bxOn() && S.rwd ? S.rwd[i] || null : null;
-    return route0(i);
-  };
+    return weiter(i);
+  });
 }
 ROUTETAGS.push(i => {
   const b = bxOn() && S.rwd && S.rwd[i];
@@ -34808,14 +34805,13 @@ function mkAfter(chs, win, ai) {
 /* ── Anschlüsse ── */
 /* Wirkung der Merkmale auf das Regiment und den Umkreis */
 {
-  const chFx0 = chFx;
-  chFx = function (ch) {
-    const F = chFx0(ch);
+  chFx = huelle('chFx', chFx, function (weiter, ch) {
+    const F = weiter(ch);
     for (const k of ch.mk || [])
       for (const [x, v] of Object.entries((MERK[k] && MERK[k].fx) || {}))
         F[x] = typeof v === 'number' ? (F[x] || 0) + v : v && typeof v === 'object' ? { ...(F[x] || {}), ...v } : v;
     return F;
-  };
+  });
 }
 /* alle Charaktere eines Heeres (Spieler: Stab und Regimenter) */
 const mkChs = h => (h === S ? allCh() : [...(h.chr || []), ...(h.units || []).filter(u => u.ch).map(u => u.ch)]);
@@ -35029,9 +35025,8 @@ function neuLoot() {
 /* ── Anschlüsse ── */
 /* Kartenwahl: manchmal hält ein neutrales Heer eines der Felder (doppelte Beute) */
 {
-  const next0 = next;
-  next = function () {
-    next0();
+  next = huelle('next', next, function (weiter) {
+    weiter();
     S.rneu = null;
     if (!neuOn() || S.phase !== 'route' || !S.ropts || S.round + 1 < NEUQ.from || Math.random() >= NEUQ.p) return;
     const free = S.ropts.filter(i => !(S.rspec && S.rspec.i === i) && S.hort !== i && !MAPS[i].site);
@@ -35042,18 +35037,16 @@ function neuLoot() {
       const b = S.rwd[i] || bxRoll(i);
       S.rwd[i] = { ...b, plus: bxRoll(i) };
     }
-  };
-  const route0 = route;
-  route = function (i) {
+  });
+  route = huelle('route', route, function (weiter, i) {
     S.neuNext = neuOn() && S.rneu && S.rneu.i === i ? S.rneu.f : null;
-    return route0(i);
-  };
+    return weiter(i);
+  });
   /* Rangliste: neutrale Heere zählen nicht */
-  const rec0 = rec;
-  rec = function (n, out) {
+  rec = huelle('rec', rec, function (weiter, n, out) {
     if (S && S.opp && S.opp.neu && n === S.opp.n) return;
-    return rec0(n, out);
-  };
+    return weiter(n, out);
+  });
 }
 ROUTETAGS.push(i => {
   if (!S.rneu || S.rneu.i !== i) return '';
@@ -35354,21 +35347,19 @@ function bossLoss(r) {
 /* ── Anschlüsse ── */
 {
   /* Kartenwahl: nach der Siegesserie hält ein Boss eines der Felder */
-  const next0 = next;
-  next = function () {
-    next0();
+  next = huelle('next', next, function (weiter) {
+    weiter();
     S.rboss = null;
     if (!bossOn() || S.phase !== 'route' || !S.ropts || (S.bossW || 0) < BOSSQ.streak || S.round + 1 < BOSSQ.from) return;
     const free = S.ropts.filter(i => !(S.rspec && S.rspec.i === i) && S.hort !== i && !MAPS[i].site && !(S.rneu && S.rneu.i === i));
     const P = free.length && bossPlan();
     if (!P) return;
     S.rboss = { ...P, i: free[rnd(free.length)] };
-  };
-  const route0 = route;
-  route = function (i) {
+  });
+  route = huelle('route', route, function (weiter, i) {
     S.bossNext = bossOn() && S.rboss && S.rboss.i === i ? S.rboss : null;
-    return route0(i);
-  };
+    return weiter(i);
+  });
 }
 ROUTETAGS.push(i => {
   const P = S.rboss;
@@ -35497,9 +35488,8 @@ const FOESIT = [
   }
   /* Namen der Anführer neutraler Heere (19-neutral.js: V.nem) */
   if (typeof NEUF !== 'undefined') for (const f in NEUF) if (!NEMN[f] && VOLK[f] && VOLK[f].nem) NEMN[f] = VOLK[f].nem;
-  const sp0 = foeSpeech;
-  foeSpeech = function (ai) {
-    const R = sp0(ai),
+  foeSpeech = huelle('foeSpeech', foeSpeech, function (weiter, ai) {
+    const R = weiter(ai),
       V = foeVoice(ai.fac);
     if (!R || !R.P) return R;
     /* ein Satz zur Lage vor der Zahl der Regimenter, dazu oft ein Schlusswort */
@@ -35517,7 +35507,7 @@ const FOESIT = [
     /* Monster zählen nicht */
     if (ai.fac === 'nm') R.P = R.P.map(t => (/^\d+ Regiment/.test(t) ? `*${t.split(' ')[0]} Schatten bewegen sich zwischen den Bäumen.*` : t));
     return R;
-  };
+  });
 }
 /* neutrales Heer als Gegner dieser Runde (33-neutral.js tauscht nach der Rede): Rede neu */
 hookOn('round', () => {
@@ -35602,13 +35592,12 @@ REPTOP.push(gwBox);
 
 /* ── Anschluss: Besitz rund um die Auswertung vergleichen (ändert nichts am Ablauf) ── */
 {
-  const apply0 = applyRes;
-  applyRes = function (r) {
+  applyRes = huelle('applyRes', applyRes, function (weiter, r) {
     const a = S && S.fac ? gwSnap() : null,
-      out = apply0(r);
+      out = weiter(r);
     if (a) S.gain = gwDiff(a, r);
     return out;
-  };
+  });
 }
 hookOn('round', () => S && (S.gain = null));
 hookOn('newRun', () => (S.gain = null));
@@ -38457,22 +38446,20 @@ function lfxWakes(lo, st, T, dt) {
 
 /* an die lebendige Karte anhängen (ohne deren Code zu ändern) */
 if (typeof lifeSetup === 'function' && typeof lifeFrame === 'function') {
-  const setup0 = lifeSetup,
-    frame0 = lifeFrame;
-  lifeSetup = function (R) {
-    setup0(R);
+  lifeSetup = huelle('lifeSetup', lifeSetup, function (weiter, R) {
+    weiter(R);
     try {
       lfxSetup(R);
     } catch (e) {
       LFX.st = null;
       console.warn('Umgebungs-Animationen aus', e);
     }
-  };
-  lifeFrame = function (dt, still) {
+  });
+  lifeFrame = huelle('lifeFrame', lifeFrame, function (weiter, dt, still) {
     /* erst alles zeichnen, dann einmal hochladen (vorher gingen beide Leinwände je Bild zweimal an die Grafikkarte) */
     LIFE.hold = true;
     try {
-      frame0(dt, still);
+      weiter(dt, still);
       if (!still && LFX.st) lfxFrame(dt);
     } catch (e) {
       LFX.st = null;
@@ -38481,7 +38468,7 @@ if (typeof lifeSetup === 'function' && typeof lifeFrame === 'function') {
       LIFE.hold = false;
       lifeFlush();
     }
-  };
+  });
 }
 
 /* Autobattler · Leistungswächter (PixiJS): misst in der Schlacht die Bildzeit auf dem Gerät und nimmt in Stufen
@@ -40952,6 +40939,8 @@ function campObjSVG(fac, side) {
    lesen zwang den Browser, die ganze Seite mitten im Schritt neu zu vermessen – im Profil die Hälfte von drawLayer
    (Leistung, Runde 2). Ohne ResizeObserver oder solange noch nichts gemessen ist, wird gelesen. */
 const LSZ = { w: 0, h: 0 };
+
+/* Autobattler · Teil von 41-board.js (Umbau Stufe 6, claude/umbau-stufe-6.md) */
 function layerSize() {
   if (!LSZ.w || !LSZ.h || typeof ResizeObserver === 'undefined') {
     LSZ.w = layer.clientWidth || 0;
@@ -41440,6 +41429,8 @@ let paintKey = '';
    Sekunde und ließ die Schlacht jedes Mal stocken. PAINT.pad = Rand in Schritten um die geänderten Felder (Bäume,
    Schatten, weiche Übergänge); über PAINT.max Flächenanteil lohnt es nicht, dann wird ganz gemalt. */
 const PAINT = { pad: 5, max: 0.6, bk: '', im: null, old: null, box: null, F: ['ter', 'dep', 'hgt', 'ice', 'dead'] /* dead: Totholz, 19-volk-gr.js */ };
+
+/* Autobattler · Teil von 41-board.js (Umbau Stufe 6, claude/umbau-stufe-6.md) */
 /* geänderte Felder zwischen altem und neuem Gelände: Rechteck [x0, y0, x1, y1] in Schritten, [] = nichts, null = alles */
 function paintDirty(R) {
   const O = PAINT.old;
@@ -42093,6 +42084,8 @@ function paintMarks(g, R, PX) {
     g.restore();
   }
 }
+
+/* Autobattler · Teil von 41-board.js (Umbau Stufe 6, claude/umbau-stufe-6.md) */
 /* Geländedetails, feine Ebene: Grasbüschel und Blumen in der Ebene, Schilf im Sumpf, Schaum am Ufer und Wellen im
    tiefen Wasser, Ackerfurchen und Garben, Gärten und Zäune im Dorf, Säulenstümpfe in Ruinen, verkohlte Stümpfe
    und Glut in der Asche, Unterholz im Wald. Alles aus festen Zufallswerten je Ort – jede Karte sieht immer gleich aus. */
@@ -42626,6 +42619,8 @@ const FZ = {
     return `translate(-50%,-50%) rotate(calc(${-deg}deg + var(--latr, 0deg))) translate(0,${dy.toFixed(1)}%) scale(var(--camk,1)) translate(30%,${up ? `calc(-50% - ${FZ.gap}px)` : '50%'})`;
   }
 };
+
+/* Autobattler · Teil von 41-board.js (Umbau Stufe 6, claude/umbau-stufe-6.md) */
 const hitU = (u, x, y) => {
   const F = uForm(u),
     pad = isSingle(u.t) ? 0.6 : 0.3;
@@ -45922,6 +45917,8 @@ function scrollView() {
     else window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 }
+
+/* Autobattler · Teil von 42-panels.js (Umbau Stufe 6, claude/umbau-stufe-6.md) */
 function render() {
   /* Kartengröße der aktuellen Karte (große Karten in späten Schlachten) vor allem anderen setzen */
   if (typeof S !== 'undefined' && S && S.map && !LATF.on) mapDims(S.map);
@@ -46423,6 +46420,7 @@ function render0() {
     : '<p class="note">Noch keine Einheiten. Wähle zwei Lagersteine und baue eine.</p>';
 }
 
+/* Autobattler · Teil von 42-panels.js (Umbau Stufe 6, claude/umbau-stufe-6.md) */
 /* Gegner im Draft: alle Heere mit Volk, Bilanz, Schwerpunkt – ab dem zweiten Pack eine Einschätzung,
    was sie aus ihren bisher gezogenen Steinen bauen könnten (nur aus dem, was sie gezogen haben, nicht aus ihrem Lager) */
 function foeGuess(a) {
@@ -48036,20 +48034,18 @@ regAct({
 });
 /* Einhängen ins Aufstellen */
 {
-  const _g = dpGround;
-  dpGround = function (x, y) {
+  dpGround = huelle('dpGround', dpGround, function (weiter, x, y) {
     if (S.hainMode && hainOn()) return hainTap(x, y);
-    return _g(x, y);
-  };
-  const _b = dpBar;
-  dpBar = function () {
-    const h = _b();
+    return weiter(x, y);
+  });
+  dpBar = huelle('dpBar', dpBar, function (weiter) {
+    const h = weiter();
     if (!hainOn()) {
       S.hainMode = false;
       return h;
     }
     return hainBar() + h;
-  };
+  });
 }
 /* Moder nach der Schlacht: jeder Totholz-Fleck, der noch steht (Mitte ist noch Totholz) */
 function hainModer(map) {
@@ -49761,9 +49757,8 @@ function mpLate() {
   mpGenSave();
 }
 {
-  const ms0 = mpSync;
-  mpSync = function (v) {
-    const r = ms0.apply(this, arguments);
+  mpSync = huelle('mpSync', mpSync, function (weiter, v) {
+    const r = weiter.apply(this, arguments);
     if (S && S.mp && v)
       try {
         mpFoeSync(v);
@@ -49773,7 +49768,7 @@ function mpLate() {
         S.mpErr = String(e && e.message);
       }
     return r;
-  };
+  });
 }
 
 /* ── 3. Mitschicken ── */
@@ -51169,17 +51164,16 @@ for (const f in NEUF) (VOLK[f].nem || []).forEach((n, i) => (NLEAD[`nl:${f}:${i}
 for (const k in NLEAD) if (NBILD.own[NLEAD[k].n]) CPX_OWN[k] = NBILD.own[NLEAD[k].n];
 {
   /* cpxPaint liest CHR[c]: für Anführer kurz einen Eintrag anlegen (Feldherr des Heeres) */
-  const cpxPaint0 = cpxPaint;
-  cpxPaint = function (c) {
+  cpxPaint = huelle('cpxPaint', cpxPaint, function (weiter, c) {
     const L = NLEAD[c];
-    if (!L || CHR[c]) return cpxPaint0(c);
+    if (!L || CHR[c]) return weiter(c);
     CHR[c] = { n: L.n, fac: L.f, gen: 1, ic: 'ic-GE' };
     try {
-      return cpxPaint0(c);
+      return weiter(c);
     } finally {
       delete CHR[c];
     }
-  };
+  });
 }
 /* Anführer des Heeres f in dieser Runde: fest je Runde, damit Ereignis und Schlacht denselben zeigen */
 const neuLeadK = f => {
@@ -51207,15 +51201,14 @@ const neuHead = (f, k, txt) =>
 
 /* Anführer beim Aufstellen eines neutralen Heeres festlegen: führt das stärkste Regiment */
 {
-  const neuArmy0 = neuArmy;
-  neuArmy = function (f, ref) {
-    const A = neuArmy0(f, ref),
+  neuArmy = huelle('neuArmy', neuArmy, function (weiter, f, ref) {
+    const A = weiter(f, ref),
       best = A.units.slice().sort((a, b) => b.s - a.s || (U[b.t].val || 0) - (U[a.t].val || 0))[0];
     if (best) best.lead = 1;
     A.lk = neuLeadK(f);
     A.lead = neuLeadN(A.lk);
     return A;
-  };
+  });
 }
 /* Meldung zur Runde mit Anführer (33-neutral.js schreibt sie im Haken 'round'; danach ergänzen) */
 hookOn('round', () => {
@@ -51406,9 +51399,8 @@ if (typeof TABSC !== 'undefined') TABSC.gear = TS_CAMP2;
 
 /* ── Lager auf dem Schlachtfeld: eigene Seite bekommt Palisade und Banner je Stufe ── */
 {
-  const camp0 = campObjSVG;
-  campObjSVG = function (fac, side) {
-    const s0 = camp0(fac, side);
+  campObjSVG = huelle('campObjSVG', campObjSVG, function (weiter, fac, side) {
+    const s0 = weiter(fac, side);
     if (side || !S || S.mp) return s0;
     const st = lgStage(S);
     if (!st) return s0;
@@ -51425,7 +51417,7 @@ if (typeof TABSC !== 'undefined') TABSC.gear = TS_CAMP2;
       add += `<path d="M${x.toFixed(1)} ${(y + 3).toFixed(1)}V${(y - 4).toFixed(1)}" stroke="#2a2018" stroke-width=".6"/><path d="M${x.toFixed(1)} ${(y - 4).toFixed(1)}h3l-.8 1.2.8 1.2h-3z" fill="${fl[0]}" stroke="#000" stroke-width=".25"/>`;
     }
     return s0.replace(/<\/svg>$/, `<g class="lgw">${add}</g></svg>`);
-  };
+  });
 }
 /* Meldung, wenn die Stufe steigt */
 hookOn('round', () => {
@@ -51491,10 +51483,9 @@ function fgBarHTML(sel) {
   </div>`;
 }
 {
-  const h0 = forgeHint;
-  forgeHint = function (sel) {
-    return h0(sel) + (sel && sel.length ? fgBarHTML(sel) : '');
-  };
+  forgeHint = huelle('forgeHint', forgeHint, function (weiter, sel) {
+    return weiter(sel) + (sel && sel.length ? fgBarHTML(sel) : '');
+  });
 }
 
 /* ── Werkstatt je Volk ── */
@@ -51510,34 +51501,31 @@ const fvP = (f, k) => {
   return ffxSvg(w, h, p, `ffp-${k} fvp`);
 };
 if (typeof forgeDeco === 'function') {
-  const d0 = forgeDeco;
-  forgeDeco = function (sel) {
-    const h = d0(sel),
+  forgeDeco = huelle('forgeDeco', forgeDeco, function (weiter, sel) {
+    const h = weiter(sel),
       f = fvFac();
     if (!f) return h;
     const [a, b] = Object.keys(FFPV[f]);
     /* zwei Stücke des Volkes mitten auf die Werkbank */
     return h.replace(/<div class="fmbank"><span>([\s\S]*?)<\/span><span>/, (m, x) => `<div class="fmbank"><span>${x}</span><span class="fmvolk">${fvP(f, a)}${fvP(f, b)}</span><span>`);
-  };
+  });
 }
 if (typeof forgeMountHTML === 'function') {
-  const m0 = forgeMountHTML;
-  forgeMountHTML = function (idx, sel) {
-    const h = m0(idx, sel),
+  forgeMountHTML = huelle('forgeMountHTML', forgeMountHTML, function (weiter, idx, sel) {
+    const h = weiter(idx, sel),
       f = fvFac();
     return f ? h.replace('class="fmount ', `style="--fvc:${FVC[f]}" class="fmount fv fv-${f} `) : h;
-  };
+  });
 }
 
 /* ── Bildstreifen „Schmiede“: Dinge des Volkes ── */
 const FVSCN = volkTeil('werkszene');
 if (typeof TABSC !== 'undefined' && TABSC.ench) {
-  const draw0 = TABSC.ench.draw;
-  TABSC.ench.draw = function (g, W, H, t) {
-    draw0.call(this, g, W, H, t);
+  TABSC.ench.draw = huelle('TABSC.ench.draw', TABSC.ench.draw, function (weiter, g, W, H, t) {
+    weiter.call(this, g, W, H, t);
     const f = typeof S !== 'undefined' && S && S.fac;
     if (FVSCN[f]) FVSCN[f](g, W, H, t);
-  };
+  });
 }
 
 /* Autobattler · Stimmen im Lager (Florens, 3.12., 21:56: „Kommentare der Truppen oder ihrer Anführer beim Aufstellen und
@@ -51681,32 +51669,29 @@ const bkLead = ch => {
 
 /* ── Anschlüsse (ohne Wirkung auf den Ablauf) ── */
 if (typeof dpPut === 'function') {
-  const put0 = dpPut;
-  dpPut = function (u, x, y) {
+  dpPut = huelle('dpPut', dpPut, function (weiter, u, x, y) {
     const was = !!(u && u.pos),
-      ok = put0(u, x, y);
+      ok = weiter(u, x, y);
     if (ok && !was && Math.random() < BARKQ.place) bark(uname(u.t, u.el), bkPlace(u), '', u);
     return ok;
-  };
+  });
 }
 {
-  const eq0 = equipSlot;
-  equipSlot = function (o, i) {
+  equipSlot = huelle('equipSlot', equipSlot, function (weiter, o, i) {
     const it = S && S.stash && S.stash[i],
-      ok = eq0(o, i);
+      ok = weiter(o, i);
     if (ok && it && RELI[it.r]) bark(isChr(o) ? CHR[o.c].n : U[o.t].n, bkItem(slotOf(it.r), it.q, it.r), RELI[it.r].n, o);
     return ok;
-  };
-  const at0 = attach;
-  attach = function (ch, u) {
-    const r = at0(ch, u);
+  });
+  attach = huelle('attach', attach, function (weiter, ch, u) {
+    const r = weiter(ch, u);
     if (ch && u && u.ch === ch) {
       const n = CHR[ch.c].n,
         rep = bkPick(BARK.reply);
       bark(n, bkPick(BARK.lead[bkLead(ch)]), `${U[u.t].n}: „${rep(n)}“`, u);
     }
     return r;
-  };
+  });
 }
 
 /* Autobattler · Startbildschirm: Titel mit Hauptmenü (Fortsetzen / Einzelspiel / Tutorial / Mehrspieler / Bestenliste); Änderungsliste; Feldzug beenden */
@@ -51998,11 +51983,10 @@ const grafRow = () =>
     .map(k => `<button class="fch${k === grafNow() ? ' on' : ''}" data-a="grafV" data-v="${k}">${GRAF.lv[k].n}</button>`)
     .join('')}</div><p class="note">${GRAF.lv[grafNow()].d}</p>`;
 if (typeof setupPage === 'function') {
-  const _sp = setupPage;
-  setupPage = function () {
-    const h = _sp.apply(this, arguments);
+  setupPage = huelle('setupPage', setupPage, function (weiter) {
+    const h = weiter.apply(this, arguments);
     return h.replace('<div class="suseats">', grafRow() + '<div class="suseats">');
-  };
+  });
 }
 regAct({
   /* Spieloptionen: Stufe wählen */
@@ -52065,12 +52049,11 @@ hookOn('render', () => {
   }
 });
 if (typeof dzApply === 'function') {
-  const _dz = dzApply;
-  dzApply = function () {
-    const r = _dz.apply(this, arguments);
+  dzApply = huelle('dzApply', dzApply, function (weiter) {
+    const r = weiter.apply(this, arguments);
     if (dkOn()) dkRes(false);
     return r;
-  };
+  });
 }
 /* Figuren des gezogenen Regiments mitnehmen. u = null: neues Ziehen beginnt. (dx, dy) = Mitte in Anzeige-Koordinaten. */
 function dkDrag(u, dx, dy) {
