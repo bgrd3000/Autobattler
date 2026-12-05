@@ -195,16 +195,6 @@ const TUTC = [
         t: () =>
           'Die Leiste unter der Heerliste zeigt, was vor dem Kampf noch offen ist – leuchtende Knöpfe brauchen dich. Unter der Karte zeigt die <b>Heerliste</b> alle Regimenter nach Rolle, mit Haken für die aufgestellten. Zum Umstellen ein Regiment antippen und die neue Stelle tippen; aufeinander gezogen tauschen zwei die Plätze. Mit zwei Fingern oder den Knöpfen + − zoomst du in die Karte. Steht ein General auf dem Feld, wählst du dort die <b>Strategie</b> deines Heeres – empfohlen werden die, die zu deiner Truppe passen. Pfeile auf der Karte zeigen sofort, was jedes Regiment vorhat; im Kampf trägt es dasselbe Zeichen am Feldzeichen. Ohne General handelt jedes Regiment für sich.'
       },
-      ...(TROSS.on
-        ? [
-      {
-        h: 'Tross',
-        el: '#acts .tross',
-        t: () =>
-          'Jedes aufgestellte Regiment bringt einen <b>Vorteil fürs ganze Heer</b> mit, etwa Drill oder Aufklärung. <b>1 / 3 / 5</b> Regimenter mit demselben Vorteil geben Stufe I / II / III – so lohnt es sich, ein Heer mit Schwerpunkt zu bauen.'
-      }
-          ]
-        : []),
       {
         h: 'Kampf starten',
         el: '#navb',

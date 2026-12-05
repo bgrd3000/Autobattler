@@ -354,8 +354,6 @@ function startRound() {
   S.dr = { p: 0, packs: [], pk: 0 };
   S.alcOut = null;
   S.wx = S.mp ? S.mpWx || 'klar' : rollWx();
-  S.wxUsed = 0;
-  S.fort1 = 0;
   S.phase = 'build';
   S.step = 'draft';
   S.pend = -1;
@@ -444,7 +442,7 @@ function draftDone() {
       ? S.mp.rest
         ? 'Draft abgeschlossen. Du setzt diese Runde aus – bau dein Heer für die nächste Schlacht.'
         : `Draft abgeschlossen. ${S.ename} stellt selbst auf – sein Heer siehst du erst in der Schlacht.`
-      : `Draft abgeschlossen. ${S.ename} hat aufgestellt${TROSS.on ? ' – mit Aufklärung zeigt „Gegner zeigen“ die Armee' : ''}.`;
+      : `Draft abgeschlossen. ${S.ename} hat aufgestellt.`;
 }
 const canTake = it => true;
 function take(it) {

@@ -13,11 +13,9 @@ function assess(us) {
 function simCtx(m, w, opt) {
   return {
     R: m ? cloneR(baked(m, w === 'frost')) : null,
-    drill: opt.drill || [0, 0],
     w,
     mor: (opt.mor ? [...opt.mor] : [100, 100]).map((v, s) => v + ((opt.form || [])[s] === 'linie' ? 10 : 0)),
     form: opt.form || ['', ''],
-    scent: opt.scent || [0, 0],
     /* selbst gepflanzte Haine je Seite (Welkender Hain, 42-hain.js): dann kein Wäldchen zu Beginn */
     hain: opt.hain || [0, 0],
     /* Stufe eines Generals ohne Regiment (führt vom Lager aus) */

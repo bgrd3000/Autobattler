@@ -250,13 +250,6 @@ document.addEventListener('click', e => {
     speed,
     prev,
     equipA,
-    wx: () => {
-      if (!S.mp && trossLv(fieldMeta(), 'weather') > (S.wxUsed || 0)) {
-        S.wx = rollWx();
-        S.wxUsed = (S.wxUsed || 0) + 1;
-        S.msg = `Wetterkunde: neues Wetter ${WX[S.wx].n} – ${WX[S.wx].d}.`;
-      }
-    },
 
     report: () => {
       S.showRep = !S.showRep;

@@ -4,31 +4,27 @@
    Seite B wird für die Rechnung um 180° gedreht (x → GW − x, y → GH − y), außer abs = 1
    (KI-Heer, das schon oben aufgestellt ist). So rechnet der Server auch Mensch gegen Mensch. */
 const flipP = p => ({ ...p, x: +(GW - p.x).toFixed(2), y: +(GH - p.y).toFixed(2) });
-/* Seiten-Beschreibung für battle(): Einheiten, Seitenbonus (b: Lagerwache), Tross-Vorteile (M), Strategie */
+/* Seiten-Beschreibung für battle(): Einheiten, Seitenbonus (b: Lagerwache), Strategie */
 function mySide() {
-  const M = fieldMeta();
   return {
     n: '',
     fac: S.fac,
     us: [...fielded()],
-    b: { kHp: 8 * trossLv(M, 'camp') },
-    M,
+    b: { kHp: 0 },
     form: genOnField() ? (STRAT[S.form] ? S.form : 'linie') : '',
     gen: freeGen(S.chr),
-    know: reconLv() >= 3 ? 1 : 0,
+    know: 0,
     /* Welkender Hain: selbst gepflanzte Haine stehen schon in der Karte – dann kein Wäldchen unter dem Heer (42-hain.js) */
     hain: typeof hainMods === 'function' && S.fac === 'gr' && !S.mp ? hainMods().length : 0
   };
 }
 function aiSide(ai) {
-  const M = actMeta(ai.army);
   return {
     abs: 1,
     n: ai.n,
     fac: ai.fac,
     us: [...ai.army],
-    b: { kHp: 8 * trossLv(M, 'camp') },
-    M,
+    b: { kHp: 0 },
     form: STRAT[ai.form] ? ai.form : '',
     gen: freeGen(ai.chr),
     know: 0
@@ -41,61 +37,14 @@ function battle(A, B, m, wx) {
   if (isLat(m) && !LATF.on) return latRun(m, () => battle(A, B, m, wx));
   const fl = B.abs ? p => p : flipP,
     bU = B.abs ? B.us : B.us.map(u => (u.pos ? { ...u, pos: fl(u.pos) } : u)),
-    S2 = [A, B],
-    R = baked(m),
-    pt = (y0, y1, f) => {
-      for (let k = 0; k < 120; k++) {
-        const x = 4 + Math.random() * (GW - 8),
-          y = y0 + Math.random() * (y1 - y0);
-        if (f(ci(x, y), x, y)) return [x, y];
-      }
-      return null;
-    },
-    mod = o => {
-      /* Geländeänderungen bleiben in Bildschirm-Koordinaten */
-      if (LATF.on) [o.x, o.y] = toDisp(o.x, o.y);
-      o.x = +o.x.toFixed(1);
-      o.y = +o.y.toFixed(1);
-      m.mods.push(o);
-    },
     U2 = [A.us, bU];
-  [0, 1].forEach(s => {
-    const M = S2[s].M,
-      foeHalf = y => (s ? y > GH / 2 : y < GH / 2);
-    /* Tross: je Stufe eine Schanze einreißen, einen Wald niederbrennen, einen Wald wachsen lassen */
-    const f = R.forts.filter(([, y]) => foeHalf(y));
-    for (let n = trossLv(M, 'siege'); n > 0 && f.length; n--) {
-      const [x, y] = f.splice(rnd(f.length), 1)[0];
-      mod({ k: 'D', x, y, r: 1 });
-    }
-    const burnt = [];
-    for (let n = trossLv(M, 'burn'); n > 0; n--) {
-      const far = (i, x, y) => R.ter[i] === 1 && !burnt.some(b => Math.hypot(b[0] - x, b[1] - y) < 10),
-        p = s ? pt(GH / 2 + 2, GH - 2, far) : pt(2, GH / 2 - 2, far);
-      if (p) burnt.push(p), mod({ k: 'A', x: p[0], y: p[1], r: 6 });
-    }
-    const grown = [];
-    for (let n = trossLv(M, 'grove'); n > 0; n--) {
-      const ok = (i, x, y) =>
-          !grown.some(g => Math.hypot(g[0] - x, g[1] - y) < 9) &&
-          R.dep[i] < 0.15 &&
-          R.ter[i] === 0 &&
-          !U2[s].some(u => u.pos && Math.hypot(u.pos.x - x, u.pos.y - y) < 6),
-        p = s ? pt(2, GH - ZY - 2, ok) : pt(ZY + 2, GH - 2, ok);
-      if (p) grown.push(p), mod({ k: 'W', x: p[0], y: p[1], r: 4 });
-    }
-  });
-  /* Startmoral: Zuversicht +5 je Stufe */
-  const mor = s => 100 + 5 * trossLv(S2[s].M, 'morale'),
-    bf = [A.form || '', B.form || ''];
+  const bf = [A.form || '', B.form || ''];
   const r = simulate(U2[0], U2[1], false, A.b, B.b, {
     genFree: [A.gen || 0, B.gen || 0],
     form: bf,
     map: m,
     w: wx,
-    drill: [trossLv(A.M, 'drill'), trossLv(B.M, 'drill')],
-    mor: [mor(0), mor(1)],
-    scent: [trossLv(A.M, 'scent'), trossLv(B.M, 'scent')],
+    mor: [100, 100],
     know: [A.know || 0, B.know || 0],
     hain: [A.hain || 0, B.hain || 0]
   });
@@ -156,36 +105,12 @@ function applyRes(r) {
   hookEmit('battle', r);
   S.bf = r.bf;
 }
-/* Pioniere auf dem Feld setzen ihre Gratis-Schanzen (eine je Stufe) selbst vor die eigene Front */
-function autoFort() {
-  if (latBuild()) return withFrame(S.map, () => autoFort());
-  const lv = trossLv(fieldMeta(), 'fort1');
-  if (!lv || S.fort1 === S.round) return;
-  S.fort1 = S.round;
-  const R = baked(S.map),
-    on = onboard(),
-    cx = on.length ? on.reduce((a, u) => a + u.pos.x, 0) / on.length : GW / 2,
-    set = [];
-  for (let k = 0; k < 120 && set.length < lv; k++) {
-    const x = cx + (Math.random() - 0.5) * 40,
-      y = ZY + 2 + Math.random() * 6;
-    if (
-      standR(R, 'foot', x, y) &&
-      !on.some(u => Math.hypot(u.pos.x - x, u.pos.y - y) < 5) &&
-      !set.some(p => Math.hypot(p[0] - x, p[1] - y) < 9)
-    ) {
-      set.push([x, y]);
-      S.map.mods.push({ k: 'X', x: +x.toFixed(1), y: +y.toFixed(1), r: 4.5 });
-    }
-  }
-}
 function fight() {
   if (!onboard().length) {
     S.msg = 'Stelle mindestens eine Einheit aufs Feld.';
     return;
   }
   if (S.picks > 0) autoDraft();
-  autoFort();
   if (S.mp) return mpFight();
   const A = mySide(),
     B = aiSide(S.opp);
@@ -247,17 +172,6 @@ function next() {
   S.showRep = false;
   S.routeHide = false; /* danach öffnet sich die Kartenwahl als Fenster */
   const o = S.res.out;
-  if (o === 'win') {
-    const M = fieldMeta(),
-      add = k => {
-        {
-          S.stash.push({ type: 'st', k });
-          S.col[k] = (S.col[k] || 0) + 1;
-        }
-      };
-    for (let n = trossLv(M, 'loot'); n > 0; n--) add(RK[rnd(RK.length)]);
-    for (let n = trossLv(M, 'hunt'); n > 0; n--) add('l');
-  }
   if (S.mp) return mpNext();
   if (endless() && livesLeft() <= 0) {
     /* Endlosmodus: mit der letzten Niederlage endet der Feldzug; gewertet wird der Score */

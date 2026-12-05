@@ -47,9 +47,7 @@ function computeV(us) {
       if (o.side === s) continue;
       const fo = inForest(o),
         /* versteckt: Wald und Dorf ab 8, Kornfeld ab 15, Schattenläufer im Wald ab 3 */
-        lim0 = fo && UB(o).stealth ? 3 : fo || inVillage(o) ? 8 : inField(o) ? 15 : 0,
-        /* Spürnase (Tross): Versteckte bemerkt man je Stufe aus größerer Entfernung (×1,5 / ×2 / ×2,5) */
-        lim = lim0 * (1 + 0.5 * (CTX.scent[s] || 0));
+        lim = fo && UB(o).stealth ? 3 : fo || inVillage(o) ? 8 : inField(o) ? 15 : 0;
       for (const [w] of eyes) {
         const d = dist(w, o);
         if (!seesO(w, o)) continue;
@@ -64,8 +62,6 @@ function computeV(us) {
       if (o.side !== s && V.has(o.id)) CTX.mem[s].set(o.id, { x: o.x, y: o.y, t: CTX.t, k: !!UB(o).king });
   }
 }
-/* Drill (Tross): Anteil der Moral, den ein Verlust je Stufe 0–3 kostet */
-const DRILLF = [1, 0.8, 2 / 3, 0.55];
 let bid = 0;
 function bu(u, side, bn) {
   const st = stats(u),
@@ -360,7 +356,7 @@ function hurt(t, v, us, src) {
     if (CTX && !T.king)
       CTX.mor[t.side] = Math.max(
         0,
-        CTX.mor[t.side] - Math.round(CTX.ml[t.side] * DRILLF[(CTX.drill && CTX.drill[t.side]) || 0])
+        CTX.mor[t.side] - Math.round(CTX.ml[t.side])
       );
   }
   if (t.hp <= 0 && T.spawn && !t.sp) {

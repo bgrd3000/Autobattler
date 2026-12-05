@@ -272,21 +272,6 @@ function rulesHTML() {
           .join(' ')} Regimenter mit der Aufgabe <b>⇢ wartet auf den Einbruch</b> bleiben hinter der Front, bis ein eigenes Regiment im Nahkampf steht (spätestens nach ${SVX.welleT} s), und fallen dann über den gebundenen Feind her.`
       ])
     ) +
-    (!TROSS.on
-      ? ''
-      : sec(
-      'tross',
-      'Tross',
-      ul([
-        `Jedes Regiment bringt einen <b>Tross-Vorteil</b> fürs ganze Heer mit (steht auf seiner Karte). Er zählt nur, solange das Regiment <b>aufgestellt</b> ist – nicht in der Reserve.`,
-        `Gleiche Vorteile sammeln sich: <b>${TROSS_LV.join(' / ')} Regimenter</b> mit demselben Vorteil geben <b>Stufe I / II / III</b>. Beim Aufstellen zeigt die Tross-Liste alle aktiven Vorteile, ihre Stufe und wie viele Regimenter zur nächsten fehlen.`,
-        `Kombinierte Einheiten bringen die Vorteile beider Eltern mit. Die KI-Heere nutzen den Tross genauso.`
-      ]) +
-        tbl(
-          ['Vorteil', 'Wirkung', 'I', 'II', 'III'],
-          Object.values(META).map(m => [m.n, m.d, ...m.t])
-        )
-    )) +
     sec(
       'schlacht',
       'Schlacht',
@@ -316,7 +301,7 @@ function rulesHTML() {
       'moral',
       'Moral und Mut',
       ul([
-        `<b>Armee-Moral</b> startet bei 100 (Versorgung +25, ${TROSS.on ? 'Zuversicht +5 je Stufe, ' : ''}Schlachtreihe +10, Raubzug +10, Gewaltmarsch −25). Jedes gefallene Regiment kostet 72 geteilt durch die Armeegröße ${TROSS.on ? '(mit Drill je Stufe 20 / 33 / 45 % weniger)' : ''}, jede Flucht drei Viertel davon, jedes Sammeln gibt die Hälfte zurück. Unter 50: −1 Angriff, unter 25: −2 und kein Vorrücken (außer „Lager stürmen“). Bei 0 bricht die Armee – Niederlage. Mit höchstens 2 Einheiten: Todesboden, +2 Angriff ohne Moralabzug.`,
+        `<b>Armee-Moral</b> startet bei 100 (Versorgung +25, Schlachtreihe +10, Raubzug +10, Gewaltmarsch −25). Jedes gefallene Regiment kostet 72 geteilt durch die Armeegröße, jede Flucht drei Viertel davon, jedes Sammeln gibt die Hälfte zurück. Unter 50: −1 Angriff, unter 25: −2 und kein Vorrücken (außer „Lager stürmen“). Bei 0 bricht die Armee – Niederlage. Mit höchstens 2 Einheiten: Todesboden, +2 Angriff ohne Moralabzug.`,
         `<b>Mutprobe:</b> 2W6 gegen Standhaftigkeit (8 + Stufe − 1, +1 mit Sternen, + Rang des Charakters, +2 mit Furchtlos ★). Ausgelöst durch mehr als ein Fünftel LP-Verlust in 2 s, Treffer in Flanke oder Rücken, Furcht, Schlachtruf, Sturmangriff eines dichteren Gegners – und wenn ein Regiment allein (keine Verbündeten in 15 Schritt) einem Feind nahe kommt.`,
         `Abzüge: unter halben LP −1, unter einem Viertel −3, Flanke/Furcht/Sturmangriff −1, Rücken −2, allein −1, Armee-Moral unter 50 −1, unter 25 −3. Boni: Hügel +1, General oder Kriegsbanner in 15 Schritt +1.`,
         `<b>Flucht:</b> Wer höher würfelt, flieht, kämpft nicht und nimmt doppelten Schaden. Ohne Feind in der Nähe versucht er alle 2 s, sich zu sammeln. Wesen, Unerschütterliche und Rasende fliehen nie. Einzelkämpfer, Wesen, Kolosse und Plänkler sind nie „allein“.`

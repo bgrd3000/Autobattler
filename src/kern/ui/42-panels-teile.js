@@ -10,7 +10,6 @@ function abilH(T, u) {
     L.push(['Aufklärer', `darf beim Aufstellen ${SCOUT_Y} Schritt vor dem Streifen stehen (Vorfeld)`]);
   if (KETTE.on && hasNCO(Object.keys(U).find(k => U[k] === T)))
     L.push(['Unteroffizier', `gibt die Aura des Generals weiter, wenn es höchstens ${KETTE.r} Schritt neben dem General oder einem anderen Regiment mit Unteroffizier steht`]);
-  if (TROSS.on) (T.meta || []).forEach(k => L.push(['Tross · ' + META[k].n, trossTxt(k)]));
   const desc = [T.dx, T.d].filter(Boolean).join(' ');
   if (ABS) return `<div class="abl kurz">${L.map(([n]) => `<b>${n}</b>`).join('') || '<span>—</span>'}</div>`;
   return `<div class="abl">${desc ? `<p class="abd">${desc}</p>` : ''}${L.map(([n, t]) => `<p><b>${n}</b>${t ? ' – ' + t : ''}</p>`).join('') || '<p>—</p>'}</div>`;

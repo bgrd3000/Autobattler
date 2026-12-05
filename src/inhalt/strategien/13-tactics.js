@@ -1,4 +1,4 @@
-/* Autobattler · Formationen der Regimenter, Tross (META: Heeresvorteile mit Stufen), Formationen und Strategien des Generals, Aufklärung */
+/* Autobattler · Formationen der Regimenter, Merkmale der Einheiten, Aufklärer, Strategien des Generals, Aufklärung */
 /* Formationen: fest im Einheitenprofil (fmOf), keine Wahl im Spiel – wie im Tabletop steht jede Truppe in ihrer Ordnung */
 const FM = {
   line: { n: 'Linie', d: 'Gewöhnliche Schlachtreihe in Gliedern.' },
@@ -28,52 +28,14 @@ const FM = {
 };
 /* Tempo je Formation */
 const FMSPD = { tight: 0.7, square: 0.6 };
-/* Tross: Vorteile fürs ganze Heer. Jedes aufgestellte Regiment bringt seinen Vorteil mit; gleiche Vorteile sammeln sich:
-   1 / 3 / 5 Regimenter (TROSS_LV) = Stufe I / II / III. t = Wirkung je Stufe.
-   VORERST ABGESCHALTET (TROSS.on = false): keine Wirkung, keine Anzeige, kein Regel- und Tutorialtext.
-   Zum Wiedereinschalten TROSS.on auf true setzen – alles Übrige ist vorhanden und getestet.
-   Neuer Vorteil: hier eintragen, Einheiten zuordnen (11-units), Wirkung über trossLv(M, k) abfragen. */
-const TROSS = { on: false },
-  TROSS_LV = [1, 3, 5];
-const META = {
-  loot: { n: 'Plünderer', ic: 'b-coin', t: ['1 zufälliger Rohstoff', '2 zufällige Rohstoffe', '3 zufällige Rohstoffe'], d: 'Beute nach jedem Sieg.' },
-  hunt: { n: 'Jagd', ic: 'u-arrows', t: ['1 Leder', '2 Leder', '3 Leder'], d: 'Leder nach jedem Sieg.' },
-  drill: { n: 'Drill', ic: 'b-lines', t: ['20 % weniger', '33 % weniger', '45 % weniger'], d: 'Verluste kosten weniger Armee-Moral.' },
-  morale: { n: 'Zuversicht', ic: 'b-flag', t: ['+5 Moral', '+10 Moral', '+15 Moral'], d: 'Höhere Armee-Moral zu Beginn der Schlacht.' },
-  camp: { n: 'Lagerwache', ic: 'b-camp', t: ['Lager +8 LP', 'Lager +16 LP', 'Lager +24 LP'], d: 'Dein Lager hält mehr aus.' },
-  recon: {
-    n: 'Aufklärung',
-    ic: 'b-eye',
-    t: ['vorderste Linie des Gegners sichtbar', 'ganzes gegnerisches Heer sichtbar', 'ganzes Heer sichtbar, dein Heer kennt die Stellungen von Beginn an'],
-    d: 'Vor der Schlacht siehst du den Gegner („Gegner zeigen“).'
-  },
-  scent: { n: 'Spürnase', ic: 'u-wolf', t: ['aus 1,5-facher Entfernung', 'aus doppelter Entfernung', 'aus 2,5-facher Entfernung'], d: 'Versteckte Gegner (Wald, Dorf, Kornfeld) werden früher bemerkt.' },
-  siege: { n: 'Belagerungsgerät', ic: 'u-cannon', t: ['1 Schanze', '2 Schanzen', '3 Schanzen'], d: 'Reißt vor der Schlacht gegnerische Schanzen ein.' },
-  fort1: { n: 'Pioniere', ic: 'b-grid', t: ['1 Schanze', '2 Schanzen', '3 Schanzen'], d: 'Gratis-Schanzen vor deiner Front.' },
-  weather: { n: 'Wetterkunde', ic: 'u-star', t: ['1-mal', '2-mal', '3-mal'], d: 'Wetter beim Aufstellen neu bestimmen (nicht im Mehrspieler).' },
-  burn: { n: 'Brandrodung', ic: 'u-torch', t: ['1 Wald', '2 Wälder', '3 Wälder'], d: 'Vor der Schlacht brennt Wald im Feindgebiet nieder.' },
-  grove: { n: 'Hain', ic: 'u-leafstaff', t: ['1 Wald', '2 Wälder', '3 Wälder'], d: 'Vor der Schlacht wächst Wald in deinem Gebiet.' }
-};
-/* Aufklärer (Einheiten mit dem Vorteil „Aufklärung“) dürfen SCOUT_Y Schritt vor dem Aufstellungsstreifen stehen.
-   Gilt unabhängig vom abgeschalteten Tross. zoneY = vorderste erlaubte Linie (Mitte der Einheit kommt F.d / 2 dahinter). */
+/* Merkmale der Einheiten (meta an der Einheit): recon = Aufklärer (darf ins Vorfeld), drill = geübter im Manövrieren
+   (setDens). Die übrigen Namen (loot, hunt, morale, camp, scent, siege, weather, burn …) stammen vom Tross, der am 5.12.
+   entfernt wurde (Florens: „raus“); sie haben keine Wirkung mehr. */
+/* Aufklärer (Einheiten mit dem Merkmal recon) dürfen SCOUT_Y Schritt vor dem Aufstellungsstreifen stehen.
+   zoneY = vorderste erlaubte Linie (Mitte der Einheit kommt F.d / 2 dahinter). */
 const SCOUT_Y = 15,
   isScout = t => !!U[t] && !U[t].king && (U[t].meta || []).includes('recon'),
   zoneY = t => (U[t].king ? ZC : isScout(t) ? ZY - SCOUT_Y : ZY);
-/* Vorteile eines Heeres: { Vorteil: [Namen der Regimenter, die ihn bringen] } */
-const actMeta = units => {
-  const M = {};
-  units.forEach(u => {
-    if (!U[u.t].king)
-      (U[u.t].meta || []).forEach(m => {
-        (M[m] = M[m] || []).push(U[u.t].n);
-      });
-  });
-  return M;
-};
-/* Stufe 0–3 eines Vorteils und Zahl der Regimenter bis zur nächsten Stufe */
-const trossN = (M, k) => (TROSS.on && M && Array.isArray(M[k]) ? M[k].length : 0),
-  trossLv = (M, k) => TROSS_LV.filter(x => trossN(M, k) >= x).length,
-  trossTxt = k => `${META[k].d} ${META[k].t.map((x, i) => 'I'.repeat(i + 1) + ': ' + x).join(' · ')}`;
 /* Strategien des Generals. place = Aufstellung (formPos). Die Strategie bestimmt, welche Aufgaben der General im Kampf
    verteilt (22-command.js). Dazu je Volk eine eigene (Feld fac, 22-strat-volk.js). Die Karten nennen keine historischen
    Schlachten mehr (Florens, 4.12.: „Im UI die Referenz zur echten Schlacht rausnehmen“). */
@@ -157,10 +119,8 @@ const stratBest = units =>
       .slice(0, 3)
       .map(x => x[0]);
 
-/* Boni geben nur Regimenter, die auf dem Feld stehen (Reserve zählt nicht) – wie bei den KI-Heeren */
-const fieldMeta = () => actMeta(S.units.filter(u => u.pos)),
-  /* Stufe des Generals auf dem Feld (oder im Stab ohne Regiment); 0 = keiner da */
-  genOnField = () =>
+/* Stufe des Generals auf dem Feld (oder im Stab ohne Regiment); 0 = keiner da */
+const genOnField = () =>
     genLv(
       S.units.filter(u => u.pos),
       S.chr || []
@@ -169,8 +129,7 @@ const fieldMeta = () => actMeta(S.units.filter(u => u.pos)),
   genRes = () => !genOnField() && genLv(S.units, S.chr || []) > 0,
   genResTxt = () =>
     `Dein ${(u => (u ? CHR[u.ch.c].n : genName(S.fac)))(S.units.find(u => u.ch && CHR[u.ch.c].gen))} steht mit seinem Regiment in der Reserve – stell es auf, sonst gilt er als abwesend.`,
-  /* Aufklärung vor der Schlacht (Tross): Stufe I zeigt die vorderste Linie, ab II das ganze Heer,
-     III gibt dem eigenen Heer zusätzlich die gegnerischen Stellungen von Beginn an (know) */
-  reconLv = () => trossLv(fieldMeta(), 'recon'),
-  hasRecon = () => reconLv() >= 1,
-  fullView = () => reconLv() >= 2;
+  /* Gegner vor der Schlacht zeigen („Gegner zeigen“, 41-board.js, 42-panels.js): Den Zugang gab der Tross-Vorteil
+     Aufklärung. Seit der Tross entfernt ist, gibt es keinen Weg dazu – die Anzeige selbst ist noch vorhanden. */
+  hasRecon = () => false,
+  fullView = () => false;

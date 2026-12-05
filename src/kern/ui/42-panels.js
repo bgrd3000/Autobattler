@@ -188,14 +188,10 @@ function actButtons(B, su) {
           `<div class="obar"><span class="oname">${uname(su.t, su.el)}${su.ch ? ' · ' + CHR[su.ch.c].n : ''}${su.pos ? '' : ' (Reserve)'}</span>${ordUI(su).h}${su.pos ? btn('reserve', 'In Reserve') : ''}</div><p class="odesc">${ordUI(su).d}</p>`
         );
       else {
-        b.push(...(TESTB ? [btn('autoP', 'Automatisch aufstellen · Test')] : []), btn('allRes', 'Alle in Reserve'), trossHTML(fieldMeta()));
+        b.push(...(TESTB ? [btn('autoP', 'Automatisch aufstellen · Test')] : []), btn('allRes', 'Alle in Reserve'));
         /* Strategie des Generals: Befehlsleiste unter der Karte (cmdBar) und Fenster (stratModal) */
       }
       pv();
-      /* Wetterkunde (Tross): je Stufe einmal je Schlacht neues Wetter – nicht im Mehrspieler, dort legt der Server
-         das Wetter für beide Seiten fest */
-      const wxN = S.mp ? 0 : trossLv(fieldMeta(), 'weather') - (S.wxUsed || 0);
-      if (wxN > 0) b.push(btn('wx', `Wetterkunde: neues Wetter (jetzt ${WX[S.wx].n}${wxN > 1 ? `, noch ${wxN}-mal` : ''})`));
       b.push(
         btn('go', 'Zurück: Rüsten').replace('data-a="go"', 'data-a="go" data-v="build"'),
         btn('fight', 'Kampf starten', false, 'main')
@@ -237,18 +233,6 @@ function renderActs(b, su) {
   $('navb').classList.toggle('stack', S.phase === 'route');
 }
 /* Tross beim Aufstellen: aktive Heeresvorteile mit Stufe, Wirkung und Weg zur nächsten Stufe */
-function trossHTML(M) {
-  if (!TROSS.on) return '';
-  const rows = Object.keys(META)
-    .filter(k => trossN(M, k))
-    .map(k => {
-      const n = trossN(M, k),
-        lv = trossLv(M, k),
-        nx = TROSS_LV[lv];
-      return `<div class="trs l${lv}">${ico(META[k].ic)}<span><b>${META[k].n} ${'I'.repeat(lv)}</b> ${META[k].t[lv - 1]} <small>– ${META[k].d}</small></span><small class="trn">${nx ? `${n}/${nx} → ${'I'.repeat(lv + 1)}` : 'voll'}</small></div>`;
-    });
-  return `<div class="tross"><p><b>Tross</b> – Vorteile deiner aufgestellten Regimenter. Gleiche sammeln sich: ${TROSS_LV.join(' / ')} Regimenter = Stufe I / II / III.</p>${rows.join('') || '<p class="note">Noch kein Vorteil – stell Regimenter auf.</p>'}</div>`;
-}
 /* Gewählte Einheit (eigene oder gegnerische) und Gegner-Vorschau */
 function renderSel(B, su, se) {
   $('selinfo').innerHTML = su ? selCard(su, 0) : se ? selCard(se, 1) : '';
