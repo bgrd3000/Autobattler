@@ -3,7 +3,7 @@
    Je Ort nur Zahlen: d = [Farbe, Stärke, Hof innen, Hof außen (Schritte; 0 = Anteil der Feldhöhe 0,55)],
    l = [[Farbe, Stärke, Radius], …] Leuchten am Ort, p = Teilchen [Art, Farbe(n), Zahl] (Art: spark, fog, snow, ember,
    dust, mote), sky = Licht vom Horizont [Farbe, Stärke] (oben, wie die Dämmerung am Hügelgrab). */
-const MOOD2 = ortTeil('stimmung');
+const MOOD2 = ortTeil('stimmung', true);
 const mood2Parts = {
   /* funkelnde Punkte, über das Feld verstreut (dichter am Ort) */
   spark: (g, W, H, X, Y, u, C, n, r) => {

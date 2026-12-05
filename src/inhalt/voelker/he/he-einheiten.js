@@ -5,7 +5,7 @@
    waffe (Figur), eigen (eigene Fähigkeit der Kombination, für die Regeln), bild (Wappenbild), gabe und beiname (seltene).
    Balance ändern = die Zahl in der Zeile ändern. Danach: node tools/volk-export.js und node tools/golden.js > tests/golden/basis.txt */
 regEinheiten('he', {
-  volk: { n: 'Hochelfen', d: 'Pike und Pulver: dichte Pikenblöcke, Büchsenschützen und schnelle Reiter. Diszipliniert, stark auf Distanz.' },
+  volk: { n: 'Hochelfen', d: 'Pike und Pulver: dichte Pikenblöcke, Büchsenschützen und schnelle Reiter. Diszipliniert, stark auf Distanz.', dis: 1 },
   /* Grundeinheiten: r = Rezept (zwei Rohstoffe) */
   grund: {
     hRO: { r: 'el', role: 'linie', fm: 'line', n: 'Schildfechter', fac: 'he', tier: 1, hp: 34, atk: 4, arm: 1, ini: 6, val: 2, spd: 5, cls: 'foot', tr: 52, rk: 4, sym: 'ic-LI', meta: ['loot'], br: 1, lpm: 0.65, dx: 'Fechter mit Rundschild und Degen, unterlaufen Pikenreihen', den: 2, dis: 5, wp: 'shield', bd: 'inf' },

@@ -1,6 +1,6 @@
 /* Autobattler · Einheiten-Register (Umbau Stufe 4, claude/umbau-stufe-4.md)
    Ein Paket meldet seine Einheiten mit regEinheiten(kürzel, { volk, grund, stufe2, stufe3, selten, spaet }) an:
-   · volk: Name und Beschreibung – macht das Paket zu einem wählbaren Volk;
+   · volk: Name, Beschreibung und Disziplin-Zuschlag (dis) – macht das Paket zu einem wählbaren Volk;
    · je Abschnitt eine Tabelle Kürzel → Zeile. Die Zeile ist der ganze Eintrag der Einheit: vorn ihr Aufbau (Rezept r,
      Rolle role, Formation fm …), dahinter ihr Wertesatz. 11-units.js legt sie an.
    Abschnitte in der Reihenfolge, in der sie angelegt werden (UPHASE): erst die Grundeinheiten aller Pakete, dann die

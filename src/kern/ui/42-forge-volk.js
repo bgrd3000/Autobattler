@@ -6,7 +6,7 @@
    WERKSTATT JE VOLK: auf der Werkbank der Fassung stehen zwei Stücke des eigenen Volkes (FFPV, Pixel wie 42-forge-fx.js),
    die Fassung trägt oben einen Streifen in der Farbe des Volkes, und der Bildstreifen „Schmiede“ (TABSC.ench) bekommt
    Dinge des Volkes dazu (Runen, Schädel, Kristalle, Wurzeln, Bottich …) und wird höher.
-   Hüllen um forgeHint, forgeDeco, forgeMountHTML und TABSC.ench.draw. Neues Volk: Eintrag in FFPV, FVC und FVSCN. */
+   Hüllen um forgeHint, forgeDeco, forgeMountHTML und TABSC.ench.draw. Neues Volk: Teile werkfarbe, werkstuecke, werkszene (regVolkTeil). */
 
 /* ── Gütebalken ── */
 const FGQ = { max: 25, cut: [6, 10, 15, 20] };

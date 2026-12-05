@@ -27,14 +27,9 @@ const HERO = {
 for (const f in VOLK) Object.assign(HERO, VOLK[f].heroes || {});
 /* die acht Gefährten (33-gefaehrten.js): Wanderer */
 if (typeof GEFH !== 'undefined') Object.assign(HERO, GEFH);
-/* Besondere Orte auf einem Schlachtfeld: k = Art, ar = Artefakt (oder Held/Steine) */
-const HSITE = {
-  hero: { n: 'Wartender Held', w: 'ein Held schließt sich dem Sieger an' },
-  sword: { n: 'Schwert im Stein', w: 'die Klinge der Wahl für den Sieger', ar: ['xSW', 'Klinge der Wahl', { atk: 5 }, { crit: 0.15 }, 'LI', '#ffe07a', 'w'] },
-  crown: { n: 'Krone in der Gruft', w: 'die Krone der Gruftkönige für den Sieger', ar: ['xCR', 'Krone der Gruftkönige', { arm: 2, hp: 10 }, { dread: 1 }, 'GE', '#f2c64c'] },
-  horn: { n: 'Horn im Hügelgrab', w: 'das Horn der Ahnen für den Sieger', ar: ['xHO', 'Horn der Ahnen', { hp: 8, ini: 1 }, { holy: 1 }, 'GE', '#e8dcc0'] },
-  stones: { n: 'Sternenkrater', w: 'zwei seltene Steine für den Sieger' }
-};
+/* Besondere Orte auf einem Schlachtfeld: k = Art, ar = Artefakt (oder Held/Steine). Die ersten fünf Orte stehen als
+   Pakete in inhalt/orte/ort-<art>.js; 33-sites2.js hängt die neuen an. */
+const HSITE = ortTeil('ort', false);
 /* Wahrscheinlichkeiten: pack je Pack (nur Einzelspiel), rec je Gütepunkt beim Anwerben (höchstens recMax),
    win nach einem Sieg, spec = ein Feld der Kartenwahl ist besonders; q = Güte der Helden, aq = Güte ihrer Artefakte */
 const HEROQ = { pack: 0.03, rec: 0.04, recMax: 0.25, win: 0.15, spec: 0.35, q: 3, aq: 4 };

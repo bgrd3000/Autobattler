@@ -5,7 +5,7 @@
    waffe (Figur), eigen (eigene Fähigkeit der Kombination, für die Regeln), bild (Wappenbild), gabe und beiname (seltene).
    Balance ändern = die Zahl in der Zeile ändern. Danach: node tools/volk-export.js und node tools/golden.js > tests/golden/basis.txt */
 regEinheiten('zw', {
-  volk: { n: 'Zwerge', d: 'Pulver, Armbrust und Maschinen. Langsam, zäh, mit großer Reichweite.' },
+  volk: { n: 'Zwerge', d: 'Pulver, Armbrust und Maschinen. Langsam, zäh, mit großer Reichweite.', dis: 1 },
   /* Grundeinheiten: r = Rezept (zwei Rohstoffe) */
   grund: {
     zDA: { r: 'el', role: 'horde', fm: 'horde', horde: 80, waffe: 'sword', n: 'Axtbrüder', fac: 'zw', tier: 1, hp: 46, atk: 5, arm: 0, ini: 4, val: 2, spd: 4.5, cls: 'foot', tr: 80, rk: 5, sym: 'ic-LI', meta: ['drill'], swarm: 1, lpm: 0.57, dx: 'Fußkämpfer mit breitem Krummsäbel', den: 1, dis: 5 },

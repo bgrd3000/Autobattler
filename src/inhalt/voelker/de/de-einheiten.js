@@ -5,7 +5,7 @@
    waffe (Figur), eigen (eigene Fähigkeit der Kombination, für die Regeln), bild (Wappenbild), gabe und beiname (seltene).
    Balance ändern = die Zahl in der Zeile ändern. Danach: node tools/volk-export.js und node tools/golden.js > tests/golden/basis.txt */
 regEinheiten('de', {
-  volk: { n: 'Dunkelelfen', d: 'Speerwälle, Streitwagen und Magie. Schnell, präzise, zerbrechlich.' },
+  volk: { n: 'Dunkelelfen', d: 'Speerwälle, Streitwagen und Magie. Schnell, präzise, zerbrechlich.', dis: 1 },
   /* Grundeinheiten: r = Rezept (zwei Rohstoffe) */
   grund: {
     ePE: { r: 'hl', role: 'plaenkler', fm: 'skirm', waffe: 'jav', n: 'Dornwerfer', fac: 'de', tier: 1, hp: 16, atk: 1, arm: 0, ini: 6, val: 2, spd: 5.5, cls: 'foot', tr: 45, rk: 4, sym: 'ic-BS', meta: ['hunt'], rng: 1.8, hunt: 1, vis: 3, lpm: 0.36, skir: 1, dx: 'leichte Speerwerfer mit Weidenschild, plänkeln vor der Linie', den: 1, dis: 7 },

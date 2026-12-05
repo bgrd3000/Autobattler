@@ -5,7 +5,7 @@
    waffe (Figur), eigen (eigene Fähigkeit der Kombination, für die Regeln), bild (Wappenbild), gabe und beiname (seltene).
    Balance ändern = die Zahl in der Zeile ändern. Danach: node tools/volk-export.js und node tools/golden.js > tests/golden/basis.txt */
 regEinheiten('ba', {
-  volk: { n: 'Barbaren', d: 'Raubzüge, Bestien und Raserei. Wenig Rüstung, viel Wucht.' },
+  volk: { n: 'Barbaren', d: 'Raubzüge, Bestien und Raserei. Wenig Rüstung, viel Wucht.', dis: -1 },
   /* Grundeinheiten: r = Rezept (zwei Rohstoffe) */
   grund: {
     bPL: { r: 'el', role: 'horde', fm: 'horde', horde: 110, waffe: 'axe', n: 'Plünderer', fac: 'ba', tier: 1, hp: 56, atk: 2, arm: 1, ini: 5, val: 2, spd: 5.5, cls: 'foot', tr: 110, rk: 4, sym: 'ic-LI', meta: ['loot'], swarm: 1, lpm: 0.51, den: 1, dis: 2 },

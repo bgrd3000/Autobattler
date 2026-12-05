@@ -7,6 +7,8 @@
    Völker mit eigener Volksregel (Hain, Moorbrut, neutrale Heere) melden sich später über regVolk an (19-volk.js). */
 const FAC = {},
   FK = [],
+  /* Disziplin des Volkes: Zuschlag für alle seine Regimenter (dis im Paket; setDens) */
+  FDIS = {},
   /* Text zur Alchemie in der Volkswahl – bei allen Völkern gleich */
   FACEL =
     'Element-Steine werden in der Alchemie kombiniert – bei allen Völkern gleich. Heraus kommen Elementarwesen, Charaktere oder Gegenstände; was genau, zeigt erst der Versuch.';
@@ -74,7 +76,9 @@ function uAnlegen(c, Z, ph) {
 }
 for (const f in UPAKET)
   if (UPAKET[f].volk) {
-    FAC[f] = { ...UPAKET[f].volk, el: FACEL };
+    const { dis, ...V } = UPAKET[f].volk;
+    FAC[f] = { ...V, el: FACEL };
+    FDIS[f] = dis || 0;
     FK.push(f);
     RECF[f] = {};
   }
@@ -181,7 +185,7 @@ function setDens(T) {
   if (T.skir) ds += 2;
   if (T.swarm) ds--;
   if (T.meta && T.meta.includes('drill')) ds++;
-  ds += (T.tier || 1) - 1 + ({ ba: -1, de: 1, zw: 1, or: 0, he: 1 }[T.fac] || 0);
+  ds += (T.tier || 1) - 1 + (FDIS[T.fac] || 0);
   T.dis = T.cre ? 8 : Math.max(1, Math.min(10, ds));
 }
 const isSingle = t => U[t].tr <= 2 && !U[t].king,

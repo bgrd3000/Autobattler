@@ -8,7 +8,7 @@
      seine Kerneinheiten (die drei wertvollsten Regimenter, mit Rolle), seine Gegenstände und Helden und erinnert an
      eure letzten Begegnungen. Das Fenster zeigt die Kerneinheiten und Gegenstände zusätzlich als Liste.
    - Vor der Schlacht: ein Satz Spott als Sprechblase über dem Feld (verblasst nach einigen Sekunden).
-   Stimme je Volk in FOEV (neues Volk: Eintrag dazu, sonst spricht es mit der allgemeinen Stimme '_'). */
+   Stimme je Volk in FOEV (neues Volk: Teil erzfeindrede, sonst spricht es mit der allgemeinen Stimme '_'). */
 
 /* gef: Anteil der KI-Heere, die einer der acht Gefährten führt */
 /* join: Chance, dass ein besiegter Gefährte sich dir anschließt */

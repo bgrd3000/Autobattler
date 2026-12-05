@@ -11,7 +11,7 @@
      draw(g, X, Y, u, D) Bild in der Mitte), Karte in 20-sites2.js, Stimmung in 41-site-mood2.js. */
 
 HEROQ.spec = 0.08;
-const SITE2 = ortTeil('ort');
+const SITE2 = ortTeil('ort', true);
 /* einfachste starke Einheit eines Volks: die wertvollste gewöhnliche (nicht selten, kein General) */
 const site2Best = f =>
   Object.keys(U)
