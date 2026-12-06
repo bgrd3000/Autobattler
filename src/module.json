@@ -129,6 +129,7 @@
   "kern/regeln/32-ai-vorfeld.js",
   "kern/regeln/33-campaign.js",
   "inhalt/feldzug/33-gefaehrten.js",
+  "inhalt/feldzug/33-helden-wanderer.js",
   "inhalt/feldzug/33-heroes.js",
   "kern/regeln/33-events.js",
   "inhalt/gegenstaende/33-ev-fund.js",

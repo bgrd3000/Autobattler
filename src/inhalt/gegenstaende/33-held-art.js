@@ -16,6 +16,8 @@ const HART = {
   xAN: { imm: 1 } /* Schnabelmaske */,
   xNA: { dodge: 0.2 } /* Gesichtsloser Spiegel */,
   ...volkTeilFlach('heldenartefakte'),
+  /* fünf weitere Wanderer (33-helden-wanderer.js) */
+  ...(typeof HELDW_ART !== 'undefined' ? HELDW_ART : {}),
   /* die Gefährten */
   xMT: { stun: 1 } /* Sporen des Vorreiters */,
   xRE: { haste: 0.15 } /* Glückswürfel aus Bein */,

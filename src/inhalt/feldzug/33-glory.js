@@ -13,7 +13,7 @@ const GLADJ = ['Eisernen', 'Unbeugsamen', 'Roten', 'Grauen', 'Schwarzen', 'Letzt
 /* Namen der Erzfeinde je Volk, dazu Beinamen */
 const NEMN = volkTeil('erzfeindnamen');
 for (const f in VOLK) if (VOLK[f].nem) NEMN[f] = VOLK[f].nem;
-const NEMB = ['Bluthand', 'Schädelspalter', 'Knochenbrecher', 'Eisenherz', 'Aschenfaust', 'Nachtklinge', 'Witwenmacher', 'der Unbezwungene'];
+const NEMB = ['Bluthand', 'Felsbrecher' /* „Schädelspalter“ gehört Raffax (feste Namen, 33-helden-wanderer.js) */, 'Knochenbrecher', 'Eisenherz', 'Aschenfaust', 'Nachtklinge', 'Witwenmacher', 'der Unbezwungene'];
 
 /* ── Ruhm und Narben ── */
 const glTroops = u => (typeof curTroops === 'function' ? curTroops(u) : 0) || (U[u.t] && U[u.t].n) || 1,

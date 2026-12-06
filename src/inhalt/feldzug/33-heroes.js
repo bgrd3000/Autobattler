@@ -27,6 +27,8 @@ const HERO = {
 for (const f in VOLK) Object.assign(HERO, VOLK[f].heroes || {});
 /* die acht Gefährten (33-gefaehrten.js): Wanderer */
 if (typeof GEFH !== 'undefined') Object.assign(HERO, GEFH);
+/* fünf weitere Wanderer: Pierre, Leopold, Raffax, Gurkolf, Der Iltis (33-helden-wanderer.js) */
+if (typeof HELDW !== 'undefined') Object.assign(HERO, HELDW);
 /* Besondere Orte auf einem Schlachtfeld: k = Art, ar = Artefakt (oder Held/Steine). Die ersten fünf Orte stehen als
    Pakete in inhalt/orte/ort-<art>.js; 33-sites2.js hängt die neuen an. */
 const HSITE = ortTeil('ort', false);

@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node tests/run.js && node tools/volk-export.js pruef && node tests/mp.js && node tests/scores.js && node tests/feedback.js",
+    "test": "node tests/run.js && node tools/volk-export.js pruef && node tests/mp.js && node tests/scores.js && node tests/namen.js && node tests/feedback.js",
     "schnell": "node tools/schnell.js",
     "abdeckung": "node tools/abdeckung.js",
     "bilder": "python3 tools/bild.py",
