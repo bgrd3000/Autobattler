@@ -441,12 +441,15 @@ function lifeAuras(lo, hi, st, t, dt) {
 /* Kleintiere: Hasen hoppeln, Schafe grasen, Füchse schnüren, Echsen huschen */
 function lifeCritters(g, st, t, dt) {
   st.crit.forEach(c => {
+    /* weitere Arten (Frosch, Krähe, Affe …): Gang und Zeichnung aus KLEINT (39-gfx-kleintiere.js) */
+    const K = typeof KLEINT !== 'undefined' && KLEINT[c.k];
     c.t -= dt;
     if (c.t <= 0) {
       c.a += lr(-1.2, 1.2);
-      c.t = c.k === 'schaf' ? lr(2, 5) : lr(0.6, 2.2);
-      c.hop = c.k === 'schaf' ? 0.25 : c.k === 'echse' ? 4 : 1.6;
-      if (Math.random() < 0.35) c.hop = 0;
+      c.t = K ? lr(K.t[0], K.t[1]) : c.k === 'schaf' ? lr(2, 5) : lr(0.6, 2.2);
+      c.hop = K ? K.hop : c.k === 'schaf' ? 0.25 : c.k === 'echse' ? 4 : 1.6;
+      if (Math.random() < (K ? K.ruhe : 0.35)) c.hop = 0;
+      else if (K && K.flug && Math.random() < K.flug) c.hop = 5;
     }
     const nx = c.x + Math.cos(c.a) * c.hop * dt,
       ny = c.y + Math.sin(c.a) * c.hop * dt,
@@ -455,7 +458,7 @@ function lifeCritters(g, st, t, dt) {
       c.x = nx;
       c.y = ny;
     } else c.a += Math.PI;
-    const up = c.k === 'hase' && c.hop ? Math.abs(Math.sin(t * 9)) * 0.35 : 0;
+    const up = c.k === 'hase' && c.hop ? Math.abs(Math.sin(t * 9)) * 0.35 : K && K.sprung && c.hop ? Math.abs(Math.sin(t * 7)) * K.sprung : 0;
     g.save();
     g.translate(c.x, c.y);
     g.rotate(c.a);
@@ -464,7 +467,8 @@ function lifeCritters(g, st, t, dt) {
     g.ellipse(0.1, 0.15, 0.45, 0.25, 0, 0, 7);
     g.fill();
     g.translate(0, -up);
-    if (c.k === 'schaf') {
+    if (K) K.draw(g, c, t);
+    else if (c.k === 'schaf') {
       g.fillStyle = '#efeae0';
       g.beginPath();
       g.ellipse(0, 0, 0.55, 0.38, 0, 0, 7);

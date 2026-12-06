@@ -6,7 +6,7 @@ regBiom('asche', {
   /* kurzer Name (Kartenkopf, Regeln) */
   kurz: 'Aschland',
   /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */
-  nb: ['wueste'],
+  nb: ['wueste', 'totes'],
   /* Wetter: Gewichte */
   wetter: { klar: 40, regen: 0, nebel: 30, sturm: 30, frost: 0 },
   /* Beute je Schlachtfeld: Rohstoff-Sorten, Grundstein, seltener Stein, Gewichte der Beute-Art (33-belohnung.js) */

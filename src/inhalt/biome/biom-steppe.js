@@ -6,7 +6,7 @@ regBiom('steppe', {
   /* kurzer Name (Kartenkopf, Regeln) */
   kurz: 'Steppe',
   /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */
-  nb: ['', 'bluete', 'wueste'],
+  nb: ['', 'bluete', 'wueste', 'dschungel'],
   /* Wetter: Gewichte */
   wetter: { klar: 50, regen: 10, nebel: 5, sturm: 30, frost: 3 },
   /* Beute je Schlachtfeld: Rohstoff-Sorten, Grundstein, seltener Stein, Gewichte der Beute-Art (33-belohnung.js) */

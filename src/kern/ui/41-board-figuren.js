@@ -153,7 +153,7 @@ const CAMPO = (() => {
 })();
 function campObjSVG(fac, side) {
   const f = CAMPO[fac] ? fac : 'ba',
-    fl = side ? '#8a2530' : '#efe2c6',
+    fl = armF(side).fl /* Armee-Farbe, 40-armeefarbe.js */,
     /* Lager der neuen Völker (19-volk-*.js) */
     body = !CAMPO[fac] && VOLK[fac] && VOLK[fac].camp ? VOLK[fac].camp : CAMPO[f];
   return (

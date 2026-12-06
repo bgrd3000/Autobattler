@@ -435,6 +435,8 @@ function optGroups(list) {
   }).join('');
 }
 function render0() {
+  /* Plaketten-Verläufe in der Armee-Farbe (40-armeefarbe.js) */
+  if (typeof armSync === 'function') armSync();
   const B = S.phase === 'build',
     ST = B ? S.step : S.phase;
   if (document.body && document.body.dataset) document.body.dataset.st = ST;

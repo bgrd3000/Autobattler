@@ -47,6 +47,7 @@ function startQuit() {
     <button class="btn stbig" data-a="stCancel">Weiterspielen</button></div>`;
 }
 function startRender() {
+  if (typeof armSync === 'function') armSync();
   const el = $('startP');
   if (!el || !document.body) return;
   document.body.classList.toggle('startOn', !!START.v);

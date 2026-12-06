@@ -109,7 +109,9 @@ function rich(f) {
     if (E && E.id === 'friedhof') fr++;
     if (E && E.id === 'seuche') se++;
   }
-  chk(fr > se, `Auslöser zieht öfter (Friedhof ${fr}, Seuche ohne Auslöser ${se})`);
+  /* Gewicht statt Zählung: bei ~150 Karten fallen auf beide nur wenige Treffer – die Zählung hing an der Saat */
+  const X = evCtx(), wF = evWeight('friedhof', EVT.friedhof, X), wS = evWeight('seuche', EVT.seuche, X);
+  chk(wF >= 2 * wS, `Auslöser zieht öfter: Gewicht Friedhof ${wF}, Seuche ohne Auslöser ${wS} (gezogen ${fr} : ${se})`);
   let w = true;
   for (let n = 0; n < 100; n++) {
     const E = evDraw('loss');

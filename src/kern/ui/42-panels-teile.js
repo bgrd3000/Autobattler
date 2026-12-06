@@ -432,7 +432,7 @@ function pkShort(it) {
   const sb = R.el ? 'Element' : '';
   const un = [...h.matchAll(/<span class="rc( ok)?( \w+)?"><b>([^<]+)<\/b>/g)].map(m => {
     const ut = !m[2] && Object.keys(U).find(x => U[x].n === m[3] && U[x].fac === S.fac),
-      t = m[2] ? `<i>${m[3]}</i>` : `${ut ? rtypSVG(roleOf({ t: ut })) : ''}${m[3]}`;
+      t = m[2] ? `<i>${m[3]}</i>` : `${ut ? rolSVG(ut) : ''}${m[3]}`;
     return m[1] ? `<b>${t} ✓</b>` : t;
   });
   /* höchstens PKMAX Namen, der Rest als „+n weitere“ – so bleiben alle Karten gleich hoch (alles unter „ⓘ mehr“) */

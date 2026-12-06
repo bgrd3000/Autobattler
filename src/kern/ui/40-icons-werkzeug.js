@@ -69,7 +69,7 @@ function tokSVG(t, side, st, el0, noPic) {
   const T = U[t],
     el = T.el || '',
     rim = T.king ? '#f2c64c' : T.rare ? RIMR : RIM[T.tier],
-    ic = el ? EIC[el] : side ? '#f8ecd8' : '#3a1b20',
+    ic = el ? EIC[el] : armF(side).ic /* Armee-Farbe, 40-armeefarbe.js */,
     bd = badgeOf(t);
   const fac = tokFac(T, side),
     shp = !el && FSH[fac],
@@ -79,10 +79,10 @@ function tokSVG(t, side, st, el0, noPic) {
         : `<circle cx="24" cy="24" r="${(19.6 * sc).toFixed(1)}" fill="none" stroke="${rim}" ${extra}/>`;
   let h = '<svg viewBox="0 0 48 48">';
   if (el)
-    h += `<circle cx="24" cy="24" r="22.6" fill="none" stroke="${side ? '#c0353f' : '#f3e6cf'}" stroke-width="3"/>`;
+    h += `<circle cx="24" cy="24" r="22.6" fill="none" stroke="${armF(side).ring}" stroke-width="3"/>`;
   /* Wesen mit Bild (Menüs): neutraler dunkler Grund, damit das Bild nicht in der Elementfarbe untergeht */
   const pic = !noPic && T.cre && typeof CSPR !== 'undefined' && CSPR.m[t] != null;
-  const fill = `fill="${pic ? '#2a2622' : `url(#${el ? 'e' + el : side ? 'gE' : 'gP'})`}" stroke="${rim}" stroke-width="${T.tier === 3 || T.king ? 3.2 : 2.3}" stroke-linejoin="round"`;
+  const fill = `fill="${pic ? '#2a2622' : `url(#${el ? 'e' + el : side ? 'gS1' : 'gS0'})`}" stroke="${rim}" stroke-width="${T.tier === 3 || T.king ? 3.2 : 2.3}" stroke-linejoin="round"`;
   h += shp ? `<path d="${shp}" ${fill}/>` : `<circle cx="24" cy="24" r="19.6" ${fill}/>`;
   if (T.tier === 3) h += inner(0.83, 'stroke-width=".9" stroke-dasharray="1.6 1.8"');
   if (T.tier === 2) h += inner(0.85, 'stroke-width=".7" opacity=".7"');

@@ -18,7 +18,9 @@
      t      (E) → Text
      o      Wahlmöglichkeiten [{ n, d: (E) → Text, ok?: (E) → wählbar, go: (E) → Meldung }] */
 
-const EVQ = { p: 0.6, ai: 0.5, wt: 4, keep: 8 };
+/* base: Gewicht gewöhnlicher Karten ohne Bedingung, cap: Obergrenze, bis zu der die Spiegel-Gewichte (EVWF) eine Karte
+   heben dürfen (Florens 5.12.: „Grundgewicht anheben“ – vorher 1 und ohne Deckel; Messung claude/selten-messung.md) */
+const EVQ = { p: 0.6, ai: 0.5, wt: 8, keep: 8, base: 3, cap: 8 };
 const EVT = {};
 /* Gewicht einer Karte anpassen: f(id, T, X, w) → neues Gewicht (oder undefined = unverändert) */
 const EVWF = [];
@@ -189,6 +191,14 @@ function evSmithT() {
 }
 
 /* ── Ablauf ── */
+/* Gewicht einer ziehbaren Karte: fest (T.w) oder nach Art; die Lage des Heeres (EVWF: Ruf, Draft, Marsch …;
+   33-ev-spiegel.js u. a.) kann es ändern, heben aber höchstens bis EVQ.cap (feste Gewichte wie Ketten-Folgen bleiben) */
+function evWeight(id, T, X) {
+  const w0 = T.w || (T.need ? EVQ.wt : EVQ.base);
+  let w = w0;
+  for (const f of EVWF) w = f(id, T, X, w) ?? w;
+  return w > w0 ? Math.min(w, Math.max(w0, EVQ.cap)) : w;
+}
 function evDraw(out) {
   const X = evCtx(),
     L = [];
@@ -202,9 +212,7 @@ function evDraw(out) {
     } catch (e) {
       continue;
     }
-    let w = T.w || (T.need ? EVQ.wt : 1);
-    /* Gewicht nach Lage des Heeres (EVWF: Ruf, Draft, Marsch …; 33-ev-spiegel.js u. a.) */
-    for (const f of EVWF) w = f(id, T, X, w) ?? w;
+    const w = evWeight(id, T, X);
     if (w > 0) L.push([id, w]);
   }
   if (!L.length) return null;
