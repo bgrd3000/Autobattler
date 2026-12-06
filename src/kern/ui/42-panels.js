@@ -183,12 +183,19 @@ function actButtons(B, su) {
           `<div class="obar"><span class="oname">${uname(su.t, su.el)}${su.ch ? ' · ' + CHR[su.ch.c].n : ''}${su.pos ? '' : ' (Reserve)'}</span>${ordUI(su).h}${su.pos ? btn('reserve', 'In Reserve') : ''}</div><p class="odesc">${ordUI(su).d}</p>`
         );
       else {
-        b.push(...(TESTB ? [btn('autoP', 'Automatisch aufstellen · Test')] : []), btn('allRes', 'Alle in Reserve'));
+        b.push(...(TESTB ? [btn('autoP', 'Automatisch aufstellen · Test')] : []));
         /* Strategie des Generals: Befehlsleiste unter der Karte (cmdBar) und Fenster (stratModal) */
       }
       pv();
+      /* Fußleiste in einer Zeile (Florens, 6.12.: „Knöpfe unten zu groß“): Zurück · Reserve · Kampf starten.
+         „Reserve“ (alle zurück) nur, wenn etwas steht und kein Regiment gewählt ist; data-nav legt es in #navb */
       b.push(
-        btn('go', 'Zurück: Rüsten').replace('data-a="go"', 'data-a="go" data-v="build"'),
+        btn('go', 'Zurück')
+          .replace('data-a="go"', 'data-a="go" data-v="build" title="Zurück zum Rüsten" aria-label="Zurück zum Rüsten"')
+          .replace('Zurück</button>', '<span class="nvt">Zurück</span></button>'),
+        ...(!(su && !isK(su)) && onboard().length
+          ? [btn('allRes', 'Reserve').replace('data-a="allRes"', 'data-a="allRes" data-nav title="Alle Regimenter in die Reserve" aria-label="Alle Regimenter in die Reserve"').replace('Reserve</button>', '<span class="nvs">Reserve</span></button>')]
+          : []),
         btn('fight', 'Kampf starten', false, 'main')
       );
     }
@@ -212,7 +219,7 @@ function actButtons(B, su) {
 }
 /* Knöpfe verteilen: Navigation unten (Weiter, Kampf starten …), der Rest bei der Armee */
 function renderActs(b, su) {
-  const nv = b.filter(x => / main"|data-v="(build|deploy)"|data-a="speed"/.test(x)),
+  const nv = b.filter(x => / main"|data-v="(build|deploy)"|data-a="speed"|data-nav/.test(x)),
     ot = b
       .filter(x => !nv.includes(x))
       .map(x =>

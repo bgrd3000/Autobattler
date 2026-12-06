@@ -9599,3 +9599,48 @@ body.typing[data-st='deploy'] .cmdb.low {
 .hspec.bossrt b {
   color: #ffb4a0;
 }
+
+/* Aufstellen: Fußleiste kompakt (Florens, 6.12.: „Knöpfe unten zu groß“) – eine Zeile Zurück · Reserve · Kampf starten
+   (42-panels.js), Befehlsleiste darüber flacher. Antippfläche bleibt mindestens 44 px hoch. */
+:root body[data-st='deploy'] #navb {
+  gap: 6px;
+  padding: 4px 0 6px;
+}
+:root body[data-st='deploy'] #navb .btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 2px 10px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+:root body[data-st='deploy'] #navb .btn.main {
+  flex: 1 1 0;
+}
+:root body[data-st='deploy'] .cmdb.low:not(:empty) {
+  margin-top: 2px;
+  padding: 3px 6px;
+}
+:root body[data-st='deploy'] .cmdb.low > .btn.cmd {
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 14px;
+  line-height: 1.15;
+}
+/* schmaler Schirm: „Zurück“ nur als Pfeil (der Reiter „Rüsten“ steht oben), damit „Kampf starten“ Platz hat */
+@media (max-width: 520px) {
+  :root body[data-st='deploy'] #navb .btn .nvt {
+    display: none;
+  }
+  :root body[data-st='deploy'] #navb .btn {
+    padding: 2px 6px;
+  }
+  :root body[data-st='deploy'] #navb .btn:not(.main) .bico {
+    margin-right: 0;
+  }
+}
+@media (max-width: 379px) {
+  :root body[data-st='deploy'] #navb .btn .nvs {
+    display: none;
+  }
+}
+/* Ende Fußleiste kompakt */
