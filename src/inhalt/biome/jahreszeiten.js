@@ -13,6 +13,10 @@ const JZ = [
   { n: 'Winter', ic: '❄', boden: [226, 230, 236], k: 0.32, baum: [214, 220, 226], kb: 0.35, wasser: [176, 198, 214], wk: 0.3, blume: ['#f4f6fa'], wx: { frost: 3, regen: 0.4, klar: 0.8 }, frost: 8 }
 ];
 let jzAus = 0;
+/* Regeltext (bioRules, 20-biome.js) – als Funktion ohne Zugriff auf JZ, weil die Regeln schon beim Laden einmal gebaut werden */
+function jzRegel() {
+  return '<b>Jahreszeiten:</b> Der Feldzug beginnt im Frühling; alle vier Schlachten wechselt die Jahreszeit (Frühling, Sommer, Herbst, Winter). Jede Landschaft ändert dabei ihre Farben, und das Wetter verschiebt sich: im Frühling und Herbst mehr Regen und Nebel, im Sommer klares Wetter und Sturm, im Winter oft Frost. Die Jahreszeit steht in der Kopfzeile neben der Schlacht.';
+}
 /* Jahreszeit einer Schlacht r (0 = Frühling) */
 const jzOf = r => Math.floor(Math.max(0, (r | 0) - 1) / 4) % 4,
   jzNow = () => (jzAus || typeof S === 'undefined' || !S ? 0 : jzOf(S.round || 1)),

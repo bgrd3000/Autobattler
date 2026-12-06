@@ -1,6 +1,22 @@
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.22.0';
+const VERSION = '0.22.1';
 const CHANGES = [
+  {
+    v: '0.22.1',
+    t: [
+      'Kombinieren nur mit bewährten Regimentern: Ein Regiment muss eine Schlacht mitgemacht haben, bevor es kombiniert werden kann (Winkel am Regiment, beim ersten Mal erklärt ein Hinweis die Regel). Verschmelzen geht weiter jederzeit',
+      'Beziehungen und Gesinnung: Charaktere werden Freunde oder Rivalen, deine Entscheidungen prägen die Gesinnung des Heeres, große Geschichten ziehen sich über mehrere Schlachten, Gespräche am Lagerfeuer. Elementar-Orte haben eigene, größere Bilder',
+      'Neue Wanderer: Pierre Le Grand, Leopold Ranke, Raffax und andere, dazu Océane und Orkin „der Panzer“. Seltene Ereignisse',
+      'Schlachtbericht mit Verlauf: Schlüsselmomente statt Einzeltreffer und zwei, drei Sätze, warum die Schlacht gewonnen oder verloren ging; in der Schlacht läuft ein Band mit den wichtigsten Ereignissen',
+      'Jahreszeiten: alle vier Schlachten wechselt die Jahreszeit – Farben und Wetter aller Landschaften ändern sich. Neue Landschaften, natürlichere Karten, 184 Schlachtfelder mit eigenen Namen',
+      'Figuren bewegen sich: Atmen, Wiegen und Stampfen im Gang, Ausholen beim Schlag. Geschosse und Zauber haben eigene Bilder, jede Rolle ein eigenes Symbol, das eigene Heer eine wählbare Farbe',
+      'Porträts sind quadratisch und aus mehr Teilen gebaut',
+      'Rüsten und Aufstellen: Die Steine stehen als Spalte am rechten Rand, die Knöpfe unten sind kompakt. Der Einheitenbaum hat ein eigenes Symbol; „Merken“ heißt jetzt „Auf die Armeeliste“',
+      'Sprache: Namen von Einheiten, Völkern, Orten und Helden stehen im richtigen Fall („zur Burgwache“, „gegen den Welkenden Hain“), Verben passen zur Einheit („Die Axtbrüder fliehen“, „Die Burgwache flieht“). Kampfmeldungen sind ganze Sätze',
+      'Behoben: Die Treue der Gefährten zählte je Entscheidung doppelt; einzigartige Einheiten hatten gerundete Lebenspunkte; beim Aufstellen lag die Fußleiste über „Alle in Reserve“',
+      'Ein laufender Feldzug aus einer älteren Version lässt sich nicht fortsetzen – bitte einen neuen beginnen'
+    ]
+  },
   {
     v: '0.22.0',
     t: [

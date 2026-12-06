@@ -10,6 +10,8 @@ Browser-Autobattler mit Feldzug gegen KI-Heere und asynchronem Mehrspieler. Onli
 - `server.js` – Webserver ohne Abhängigkeiten (`/health`, Bestenliste unter `/api/scores`, gespeichert in `DATA_DIR`)
 - `mp.js` – Mehrspieler-Server (lädt die Spiel-Engine aus `index.html`)
 - `feedback.js` – Feedback der Spieler (`/api/feedback`): jede Nachricht mit Zusammenfassung und Spielstand als eine Zeile in `DATA_DIR/feedback.jsonl`. Herunterladen mit `GET /api/feedback?key=…`, nur wenn die Umgebungsvariable `FEEDBACK_KEY` gesetzt ist
+- `baukasten.js` – Charakter-Baukasten (`/baukasten`): Vorschläge für Porträts als Zeilen in `DATA_DIR/baukasten.jsonl`; Schlüssel `BAUKASTEN_KEY` (fehlt er, gilt `FEEDBACK_KEY`)
+- `src/kern/basis/02-sprache.js` und `tools/sprache.js` – Namen im richtigen Fall und Verben in der richtigen Zahl; das Werkzeug findet rohe Einsetzungen
 - `tools/golden.js` – Prüfstand für Umbauten: Zufall fest, Kampagnen und Schlachten gehasht; vorher/nachher vergleichen
 - `tests/` – `npm test`: Spiellogik ohne Browser (`tests/run.js`, Dateien `t_*.js`) und Mehrspieler (`tests/mp.js`)
 - `railway.json` – Start und Healthcheck für Railway

@@ -12758,8 +12758,24 @@ const sprGeschl = name => {
 /*TUNE*/const EFT={},MULT=[0,1,1.748,2.795];/*END*/
 
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.22.0';
+const VERSION = '0.22.1';
 const CHANGES = [
+  {
+    v: '0.22.1',
+    t: [
+      'Kombinieren nur mit bewährten Regimentern: Ein Regiment muss eine Schlacht mitgemacht haben, bevor es kombiniert werden kann (Winkel am Regiment, beim ersten Mal erklärt ein Hinweis die Regel). Verschmelzen geht weiter jederzeit',
+      'Beziehungen und Gesinnung: Charaktere werden Freunde oder Rivalen, deine Entscheidungen prägen die Gesinnung des Heeres, große Geschichten ziehen sich über mehrere Schlachten, Gespräche am Lagerfeuer. Elementar-Orte haben eigene, größere Bilder',
+      'Neue Wanderer: Pierre Le Grand, Leopold Ranke, Raffax und andere, dazu Océane und Orkin „der Panzer“. Seltene Ereignisse',
+      'Schlachtbericht mit Verlauf: Schlüsselmomente statt Einzeltreffer und zwei, drei Sätze, warum die Schlacht gewonnen oder verloren ging; in der Schlacht läuft ein Band mit den wichtigsten Ereignissen',
+      'Jahreszeiten: alle vier Schlachten wechselt die Jahreszeit – Farben und Wetter aller Landschaften ändern sich. Neue Landschaften, natürlichere Karten, 184 Schlachtfelder mit eigenen Namen',
+      'Figuren bewegen sich: Atmen, Wiegen und Stampfen im Gang, Ausholen beim Schlag. Geschosse und Zauber haben eigene Bilder, jede Rolle ein eigenes Symbol, das eigene Heer eine wählbare Farbe',
+      'Porträts sind quadratisch und aus mehr Teilen gebaut',
+      'Rüsten und Aufstellen: Die Steine stehen als Spalte am rechten Rand, die Knöpfe unten sind kompakt. Der Einheitenbaum hat ein eigenes Symbol; „Merken“ heißt jetzt „Auf die Armeeliste“',
+      'Sprache: Namen von Einheiten, Völkern, Orten und Helden stehen im richtigen Fall („zur Burgwache“, „gegen den Welkenden Hain“), Verben passen zur Einheit („Die Axtbrüder fliehen“, „Die Burgwache flieht“). Kampfmeldungen sind ganze Sätze',
+      'Behoben: Die Treue der Gefährten zählte je Entscheidung doppelt; einzigartige Einheiten hatten gerundete Lebenspunkte; beim Aufstellen lag die Fußleiste über „Alle in Reserve“',
+      'Ein laufender Feldzug aus einer älteren Version lässt sich nicht fortsetzen – bitte einen neuen beginnen'
+    ]
+  },
   {
     v: '0.22.0',
     t: [
@@ -22409,6 +22425,7 @@ const bioRules = ul =>
     `<b>Der Weg des Feldzugs:</b> Jedes Schlachtfeld liegt in einer Landschaft (${Object.values(BIOM)
       .map(b => b.n)
       .join(', ')}). Nach jeder Schlacht zieht das Heer in dieselbe oder eine benachbarte Landschaft weiter – nie vom Eis direkt in die Wüste. In einer neuen Landschaft bleibt es meist zwei, drei Schlachten: Erst bietet die Kartenwahl nur Felder derselben Landschaft, dann auch Nachbarn. Die Kartenwahl zeigt bei jedem Feld die Landschaft.`,
+    ...(typeof jzRegel === 'function' ? [jzRegel()] : []),
     `<b>Wetter nach Landschaft:</b> Im Winter friert es oft, im Moor und im Herbst liegt oft Nebel, in Steppe und Wüste weht oft Sturm. In Wüste und Aschenland gibt es keinen Frost, in der Wüste keinen Regen.`,
     `Nachbarn: ${Object.entries(BIOM)
       .map(([k, b]) => `${b.n} – ${b.nb.map(bioName).join(', ')}`)
@@ -52461,6 +52478,7 @@ function rulesHTML() {
         `<b>Fernkampf:</b> Schützen brauchen eine eigene Sichtlinie (Hügel dazwischen blockieren, außer der Schütze steht oben). Wurfgeschütze schießen im Bogen. Ziele im Wald nehmen halben Schaden. Fernkampf trifft schwächer als Nahkampf (×0,8) und verliert ab halber Reichweite weiter an Wucht – an der Reichweitengrenze bleibt noch 40 % davon.`,
         `<b>Nahkampf bindet:</b> Wer Feindkontakt hat, sitzt fest und kämpft nur nach vorn; Schützen schießen dann nicht mehr. Flanke ×1,5, Rücken ×2. Steht vorn kein Feind mehr, schwenkt das Regiment um und wehrt sich währenddessen nicht; steht der Gegner seitlich oder hinten, geht das als Wende schneller; steht er seitlich, wird dabei die Flanke zur Front.`,
         `<b>Sturmangriff:</b> Reiterei braucht mehr als 16 Schritt Anlauf, Fußvolk mit Ansturm mehr als 8 Schritt. Die Wucht wächst mit dem Anlauf und ist beim doppelten Weg voll (Reiterei ab 32 Schritt): dann +${CHGB.cav * 100} %, mit Ansturm +${CHGB.charge * 100} %, im Keil +${CHGB.wedge * 100} % – nach 24 Schritt also erst die Hälfte des Zuschlags. Je Punkt Dichte-Unterschied (Angreifer gegen Ziel) ±${CHGB.den * 100} %, höchstens +${CHGB.denMax * 100} %. Die Zuschläge addieren sich, zusammen höchstens +${CHGB.max * 100} %. Der Zuschlag nach einem Durchbruch gilt nicht für einen Sturmangriff. Ein dichterer Angreifer zwingt das Ziel ab halber Wucht zur Mutprobe. Im Wald kein Sturmangriff, Reiterei dort −30 % Angriff. Speere (Lanzenwall) heben den Sturmangriff nur von vorn auf; anstürmende Reiterei erleidet dabei Schaden (3 × Lanzenwall × Sterne). Von der Seite oder hinten wirken Speere nicht. Anstürmende Regimenter sind auf dem Feld an Staubwolke und Leuchten zu erkennen.`,
+        ...(typeof kbHTML === 'function' ? [`<b>Schlachtbericht:</b> Während der Schlacht nennt ein Laufband die wichtigsten Ereignisse (Zusammenprall, Flankenangriff, Flucht, Vernichtung). Nach der Schlacht zeigt der Bericht unter „Verlauf“ die Schlüsselmomente mit Zeit und zwei, drei Sätze dazu, warum die Schlacht so ausging.`] : []),
         `<b>Ausgedünnte Regimenter</b> schlagen schwächer zu (bis 40 %). Initiative bestimmt, wie schnell ein Regiment nachschlägt: bei Initiative 8 alle 1,2 s, je Punkt weniger 0,15 s länger (Initiative 1: 2,25 s), im Sumpf zählt sie 2 weniger.`
       ])
     ) +
@@ -56022,6 +56040,10 @@ const JZ = [
   { n: 'Winter', ic: '❄', boden: [226, 230, 236], k: 0.32, baum: [214, 220, 226], kb: 0.35, wasser: [176, 198, 214], wk: 0.3, blume: ['#f4f6fa'], wx: { frost: 3, regen: 0.4, klar: 0.8 }, frost: 8 }
 ];
 let jzAus = 0;
+/* Regeltext (bioRules, 20-biome.js) – als Funktion ohne Zugriff auf JZ, weil die Regeln schon beim Laden einmal gebaut werden */
+function jzRegel() {
+  return '<b>Jahreszeiten:</b> Der Feldzug beginnt im Frühling; alle vier Schlachten wechselt die Jahreszeit (Frühling, Sommer, Herbst, Winter). Jede Landschaft ändert dabei ihre Farben, und das Wetter verschiebt sich: im Frühling und Herbst mehr Regen und Nebel, im Sommer klares Wetter und Sturm, im Winter oft Frost. Die Jahreszeit steht in der Kopfzeile neben der Schlacht.';
+}
 /* Jahreszeit einer Schlacht r (0 = Frühling) */
 const jzOf = r => Math.floor(Math.max(0, (r | 0) - 1) / 4) % 4,
   jzNow = () => (jzAus || typeof S === 'undefined' || !S ? 0 : jzOf(S.round || 1)),
@@ -63957,7 +63979,7 @@ const TUTC = [
         h: 'Verschmelzen und Kombinieren',
         el: '#opts',
         t: () =>
-          'Zwei <b>gleiche</b> Einheiten verschmelzen zu einer mit einem Stern mehr. Zwei <b>verschiedene</b> ergeben – wenn es ein Rezept gibt – eine stärkere Einheit der nächsten Stufe, die nur einen Platz auf dem Feld braucht. Auch das steht unter „Jetzt möglich“.'
+          'Zwei <b>gleiche</b> Einheiten verschmelzen zu einer mit einem Stern mehr. Zwei <b>verschiedene</b> ergeben – wenn es ein Rezept gibt – eine stärkere Einheit der nächsten Stufe, die nur einen Platz auf dem Feld braucht. Kombinieren kannst du nur <b>bewährte</b> Regimenter – solche, die schon eine Schlacht mitgemacht haben (Winkel am Regiment). Auch das steht unter „Jetzt möglich“.'
       },
       {
         h: 'Weitere Reiter',
@@ -64094,7 +64116,7 @@ const TUTC = [
         h: 'Ergebnis',
         el: '#navb',
         t: () =>
-          'Nach jeder Schlacht öffnet sich das Ergebnis mit Verlusten, Auszeichnungen und der Leistung jedes Regiments. Der Knopf <b>„Schlachtbericht“</b> holt es wieder hervor. Mit „Weiter“ geht es zur Rangliste.'
+          'Nach jeder Schlacht öffnet sich das Ergebnis mit Verlusten, Auszeichnungen, dem Verlauf in Schlüsselmomenten und der Leistung jedes Regiments. Der Knopf <b>„Schlachtbericht“</b> holt es wieder hervor. Mit „Weiter“ geht es zur Rangliste.'
       }
     ]
   },

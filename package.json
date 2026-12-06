@@ -1,6 +1,6 @@
 {
   "name": "die-kampagne",
-  "version": "1.0.0",
+  "version": "0.22.1",
   "description": "Die Kampagne – Autobattler im Browser",
   "private": true,
   "main": "server.js",

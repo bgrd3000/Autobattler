@@ -95,6 +95,7 @@ const bioRules = ul =>
     `<b>Der Weg des Feldzugs:</b> Jedes Schlachtfeld liegt in einer Landschaft (${Object.values(BIOM)
       .map(b => b.n)
       .join(', ')}). Nach jeder Schlacht zieht das Heer in dieselbe oder eine benachbarte Landschaft weiter – nie vom Eis direkt in die Wüste. In einer neuen Landschaft bleibt es meist zwei, drei Schlachten: Erst bietet die Kartenwahl nur Felder derselben Landschaft, dann auch Nachbarn. Die Kartenwahl zeigt bei jedem Feld die Landschaft.`,
+    ...(typeof jzRegel === 'function' ? [jzRegel()] : []),
     `<b>Wetter nach Landschaft:</b> Im Winter friert es oft, im Moor und im Herbst liegt oft Nebel, in Steppe und Wüste weht oft Sturm. In Wüste und Aschenland gibt es keinen Frost, in der Wüste keinen Regen.`,
     `Nachbarn: ${Object.entries(BIOM)
       .map(([k, b]) => `${b.n} – ${b.nb.map(bioName).join(', ')}`)

@@ -97,7 +97,7 @@ const TUTC = [
         h: 'Verschmelzen und Kombinieren',
         el: '#opts',
         t: () =>
-          'Zwei <b>gleiche</b> Einheiten verschmelzen zu einer mit einem Stern mehr. Zwei <b>verschiedene</b> ergeben – wenn es ein Rezept gibt – eine stärkere Einheit der nächsten Stufe, die nur einen Platz auf dem Feld braucht. Auch das steht unter „Jetzt möglich“.'
+          'Zwei <b>gleiche</b> Einheiten verschmelzen zu einer mit einem Stern mehr. Zwei <b>verschiedene</b> ergeben – wenn es ein Rezept gibt – eine stärkere Einheit der nächsten Stufe, die nur einen Platz auf dem Feld braucht. Kombinieren kannst du nur <b>bewährte</b> Regimenter – solche, die schon eine Schlacht mitgemacht haben (Winkel am Regiment). Auch das steht unter „Jetzt möglich“.'
       },
       {
         h: 'Weitere Reiter',
@@ -234,7 +234,7 @@ const TUTC = [
         h: 'Ergebnis',
         el: '#navb',
         t: () =>
-          'Nach jeder Schlacht öffnet sich das Ergebnis mit Verlusten, Auszeichnungen und der Leistung jedes Regiments. Der Knopf <b>„Schlachtbericht“</b> holt es wieder hervor. Mit „Weiter“ geht es zur Rangliste.'
+          'Nach jeder Schlacht öffnet sich das Ergebnis mit Verlusten, Auszeichnungen, dem Verlauf in Schlüsselmomenten und der Leistung jedes Regiments. Der Knopf <b>„Schlachtbericht“</b> holt es wieder hervor. Mit „Weiter“ geht es zur Rangliste.'
       }
     ]
   },
