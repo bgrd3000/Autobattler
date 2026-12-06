@@ -3,6 +3,10 @@
    Jeder Teil wird von einem Modul als Sicht gelesen (volkTeil / volkTeilFlach, 11-einheiten-register.js); welches,
    steht am Teil. Übersicht aller Teile: src/inhalt/voelker/_vorlage/LIESMICH.md. */
 regVolkTeil('de', {
+  /* Stufe 3 (19-stufe3.js): Element-Stein je Stufe-3-Einheit (F Feuer, I Wasser, B Luft, R Erde, D Dunkelheit;
+     ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
+  stufe3stein: { eGG: 'D', eHA: 'B', eSG: 'B', eSV: 'D', eTR: 'D', eUP: 'I' },
+  einzigartig: 'eTR',
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
   charaktere: {
     eLO: { fac: 'de', n: 'Schattenwächterin', rk: 1, need: ['h', 't'], ic: 'ic-SI', fx: { arm: 1 } },

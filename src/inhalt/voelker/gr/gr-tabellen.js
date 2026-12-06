@@ -3,6 +3,9 @@
    Jeder Teil wird von einem Modul als Sicht gelesen (volkTeil / volkTeilFlach, 11-einheiten-register.js); welches,
    steht am Teil. Übersicht aller Teile: src/inhalt/voelker/_vorlage/LIESMICH.md. */
 regVolkTeil('gr', {
+  /* Stufe 3 (19-stufe3.js): Element-Stein je Stufe-3-Einheit (F Feuer, I Wasser, B Luft, R Erde, D Dunkelheit;
+     ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
+  einzigartig: 'gUR',
   /* Fähigkeit je Helden-Artefakt (33-held-art.js) */
   heldenartefakte: {
     /* Welkender Hain */

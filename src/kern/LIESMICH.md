@@ -34,7 +34,8 @@ Tests laden alles ohne DOM.
    | `regAct` | `basis/01-util.js` | Aktionen der Oberfläche (`data-a`) |
 
 2. **Haken** – der Kern meldet ein Ereignis, Module hören zu: `hookOn('battle', fn)`, ausgelöst mit `hookEmit`.
-   Ereignisse: `render`, `menu`, `battle`, `newRun`, `round`, `paint`, `alc`, `gfxReady`, `fx`.
+   Ereignisse: `render`, `menu`, `battle`, `newRun`, `round`, `paint`, `alc`, `gfxReady`, `fx`, `duel` (KI-Duell
+   gerechnet), `evtPick` (Wahl in einem Ereignis), `gesAdd` (eine Gesinnung hat sich bewegt).
 
 3. **Hüllen** – ein Modul legt eine Schicht um eine Funktion des Kerns:
 

@@ -34,7 +34,7 @@ Dateinamen müssen im ganzen Projekt eindeutig sein.
 
 ## Was noch nicht als Paket geht
 
-- **Fähigkeiten** (`burn`, `rhalf`, `crit` …): Wirkung in `kern/schlacht/21-combat.js`, Text in `gegenstaende/17-gear.js`.
+- **Fähigkeiten** (`burn`, `rhalf`, `crit` …): Wirkung in `kern/schlacht/21-treffer.js` und `21-handeln.js`, Text in `gegenstaende/17-gear.js`.
   Eine neue Fähigkeit braucht beide Stellen (Umbau Stufe 6: Haken).
 - **Figuren der Regimenter und Helden-Bilder der fünf Grundvölker**: Die Zeichner (`48-gfx-folk.js`,
   `48-gfx-figures.js`, `40-chrpix.js`) unterscheiden die Völker in ihrem Code. Neue Völker liefern eigene Zeichner als

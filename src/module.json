@@ -229,6 +229,7 @@
   "kern/gfx/41-gfx-magic.js",
   "kern/gfx/41-gfx-kraeuter.js",
   "kern/ui/42-deploy-punkt.js",
+  "kern/ui/42-bewaehrt.js",
   "kern/ui/42-panels-teile.js",
   "kern/ui/42-kampfbericht.js",
   "kern/ui/42-panels.js",
