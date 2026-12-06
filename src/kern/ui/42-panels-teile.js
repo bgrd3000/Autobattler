@@ -126,7 +126,7 @@ function cmdBar() {
     );
   if (free.length)
     b.push(
-      `<button class="btn cmd todo" data-a="chsel" data-v="${free[0].id}">${chSVG(free[0].c)}<span><small>Charaktere</small>${free.length} ohne Regiment</span></button>`
+      `<button class="btn cmd todo" data-a="chsel" data-v="${free[0].id}">${chSVG(free[0].c, 0, free[0].id)}<span><small>Charaktere</small>${free.length} ohne Regiment</span></button>`
     );
   /* schmaler Schirm: Karte zeigt beim Aufstellen nur die eigene Hälfte (mapHalf) – hier umschalten */
   /* mit 42-deploy-zoom.js sitzt dieser Umschalter als Knopf in der Karte (bei + − ⟲) */
@@ -190,7 +190,7 @@ function fieldBar(noUnits) {
       `<button class="fchip${f ? ' onf' : ''}${S.selU.includes(u.uid) ? ' sel' : ''}" data-a="unit" data-v="${u.uid}" data-drag="${u.uid}"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><small>${uname(u.t, u.el)}${u.s > 1 ? ' ' + '★'.repeat(u.s) : ''}<em>${isSingle(u.t) ? 'Einzelkämpfer' : curTroops(u) + ' Mann'}${u.ch ? ' · ' + CHR[u.ch.c].n : ''}</em></small></button>`,
     cx = ch => {
       const h = chHost(ch);
-      return `<button class="fchip ch${S.selC === ch.id ? ' sel' : ''}" data-a="chsel" data-v="${ch.id}" data-dragc="${ch.id}"><span class="ti">${chSVG(ch.c)}</span><small>${CHR[ch.c].n}<em>${h ? U[h.t].n : 'frei'}${eqList(ch).length ? ' · ' + eqList(ch).map(([sl]) => SLI[sl]).join('') : ''}</em></small></button>`;
+      return `<button class="fchip ch${S.selC === ch.id ? ' sel' : ''}" data-a="chsel" data-v="${ch.id}" data-dragc="${ch.id}"><span class="ti">${chSVG(ch.c, 0, ch.id)}</span><small>${CHR[ch.c].n}<em>${h ? U[h.t].n : 'frei'}${eqList(ch).length ? ' · ' + eqList(ch).map(([sl]) => SLI[sl]).join('') : ''}</em></small></button>`;
     },
     ix = ([st, i]) =>
       `<button class="fchip it${S.selS.length === 1 && S.selS[0] === i ? ' sel' : ''}" data-a="fitem" data-v="${i}" data-dragi="${i}"><span class="ti">${itemSVG(st)}</span><small>${RELI[st.r].n}</small></button>`,

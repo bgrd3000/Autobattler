@@ -180,7 +180,7 @@ function cpxPut(a, k, K, f) {
   });
 }
 /* Was ein Charakter trägt: Rumpf, Kopf, Haar, Bart, Kopfbedeckung, Gerät */
-function cpxParts(fc, role, sex, own) {
+function cpxParts(fc, role, sex, own, rnd) {
   const robe = role === 'mage' || role === 'priest' || role === 'scout',
     p = {};
   p.body = robe ? 'bodyRobe' : fc === 'ba' || role === 'beast' ? 'bodyFur' : fc === 'he' ? 'bodyLands' : 'bodyArmor';
@@ -210,18 +210,21 @@ function cpxParts(fc, role, sex, own) {
   p.shield = role === 'guard';
   /* Dunkelelfen: Dornen auf der Rüstung */
   p.spikes = fc === 'de' && p.body === 'bodyArmor';
+  /* Vielfalt je Charakter (40-chrpix-vielfalt.js) – vor den Völkern, damit deren eigene Köpfe bleiben */
+  if (rnd) cpxVary(p, fc, role, sex, rnd);
   /* neue Völker: eigener Kopf, eigene Kleidung (19-volk-*.js) */
   if (typeof VOLK !== 'undefined' && VOLK[fc] && VOLK[fc].cpxParts) VOLK[fc].cpxParts(p, role, sex, own);
   /* eigene Teile eines Charakters (CPX_HERO): Kopfbedeckung, Haar, Bart, Gerät, Schild, Zier – null nimmt ein Teil weg */
   for (const k of ['body', 'hair', 'hat', 'top', 'gear', 'shield']) if (k in own) p[k] = own[k];
   if (own.beard && CPX_ART[own.beard]) p.beard = own.beard;
   if ('hat' in own) p.shade = ['helmZw', 'helmBa', 'helmDe', 'helmHe', 'furHood', 'hat'].includes(p.hat);
-  p.x = own.x || [];
+  p.x = own.x || p.x || [];
   return p;
 }
 
 /* ---------- Bild eines Charakters ---------- */
-function cpxPaint(c) {
+/* id: Kennung im Heer (ch.id) – macht zwei Charaktere derselben Art verschieden; ohne id gilt die Art */
+function cpxPaint(c, id) {
   const C = CHR[c];
   if (!C) return null;
   /* own.fc: Aussehen eines anderen Volkes (Silvia als Dunkelelfe, Florens 4.12.) */
@@ -247,7 +250,9 @@ function cpxPaint(c) {
     orb: own.orb || { de: '#c080ff', he: '#fff0a0', ba: '#e0d4b8', or: '#e0d4b8' }[fc] || '#8fe0ff',
     gem: art || '#c03040'
   };
-  const p = cpxParts(fc, role, sex, own),
+  /* benannte Helden und Charaktere mit eigenen Zügen bleiben, wie sie sind */
+  const rnd = !H && !CPX_OWN[c] && typeof cpxVary === 'function' ? cpxRng(c + '|' + (id == null ? '' : id)) : null,
+    p = cpxParts(fc, role, sex, own, rnd),
     a = new Array(CPX.n * CPX.n).fill(null),
     put = (k, f) => k && cpxPut(a, k, K, f);
   /* Augen unter Helm und Kapuze im Schatten – nur das Auge selbst bleibt hell */
@@ -255,10 +260,11 @@ function cpxPaint(c) {
     shade = p.shade && !own.mask ? (ch, x, y) => (y >= 9 && y <= 14 && dim[ch]) || ch : null;
   if (p.shield) put('shield');
   put(p.body);
-  if (p.head === 'headElf') put(p.hair, shade);
+  const elf = /^headElf/.test(p.head);
+  if (elf) put(p.hair, shade);
   /* unter der Kapuze bleiben auch Elfenohren verborgen */
   put(p.head, p.hat === 'hood' ? (ch, x, y) => (x < 6 || x > 25 ? '.' : shade ? shade(ch, x, y) : ch) : shade);
-  if (p.head !== 'headElf') put(p.hair, shade);
+  if (!elf) put(p.hair, shade);
   else if (p.hair && p.hat !== 'hood') put(p.hair, (ch, x, y) => (y <= 10 ? ch : '.'));
   if (p.spikes) put('spikes');
   put(p.beard);
@@ -287,13 +293,14 @@ function cpxFinish(a0) {
   return out;
 }
 /* Bild als Daten-URL (zwischengespeichert); null ohne DOM */
-function cpxURL(c) {
-  if (CPX.cache.has(c)) return CPX.cache.get(c);
+function cpxURL(c, id) {
+  const key = id == null ? c : c + '|' + id;
+  if (CPX.cache.has(key)) return CPX.cache.get(key);
   if (typeof document === 'undefined' || !document.createElement) return null;
   const N = CPX.n,
     cv = document.createElement('canvas');
   if (!cv || !cv.getContext) return null;
-  const px = cpxPaint(c);
+  const px = cpxPaint(c, id);
   if (!px) return null;
   cv.width = cv.height = N;
   const g = cv.getContext && cv.getContext('2d');
@@ -312,12 +319,12 @@ function cpxURL(c) {
     g.fillRect(i % N, (i / N) | 0, 1, 1);
   });
   const u = cv.toDataURL('image/png');
-  CPX.cache.set(c, u);
+  CPX.cache.set(key, u);
   return u;
 }
 /* Bild als SVG-Teil für chSVG (x, y, Breite in viewBox-Einheiten) */
-const chPix = (c, x, y, w) => {
-  const u = cpxURL(c);
+const chPix = (c, x, y, w, id) => {
+  const u = cpxURL(c, id);
   return u
     ? `<clipPath id="cpxc"><circle cx="20" cy="20" r="15.6"/></clipPath><image href="${u}" x="${x}" y="${y}" width="${w}" height="${w}" clip-path="url(#cpxc)" style="image-rendering:pixelated"/>`
     : '';
