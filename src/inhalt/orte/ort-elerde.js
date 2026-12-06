@@ -15,15 +15,8 @@ regOrt('elerde', {
     n: 'Das Herz des Berges',
     w: 'der Sieger beschwört ein Erde-Elementar (ein Erde-Stein im Lager bestimmt die Stufe)',
     win: who => elOrtWin('R', 'elerde', who),
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 4 * u, 3 * u);
-      for (let i = 0; i < 7; i++) {
-        const a = (i / 7) * Math.PI * 2;
-        D.circ(X + Math.cos(a) * 3 * u, Y + Math.sin(a) * 2.2 * u, 0.7 * u), D.fill('#8a7a62', '#3a3226', 0.2);
-      }
-      D.ell(X, Y, 1.6 * u, 1.2 * u), D.fill('#c08a4f', '#5a3a1a', 0.25);
-      D.ell(X, Y, 0.7 * u, 0.5 * u), D.fill('#ffcf7a');
-    }
+    /* Bild: ELBILD.erde (ort-el-bild.js) */
+    draw: (g, X, Y, u, D) => ELBILD.erde(g, X, Y, u, D)
   },
   stimmung: { d: ['24,18,10', 0.4, 3, 12], l: [['220,160,90', 0.45, 5]], p: ['dust', ['190,160,120'], 40] }
 });

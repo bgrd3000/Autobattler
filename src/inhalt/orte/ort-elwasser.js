@@ -15,13 +15,8 @@ regOrt('elwasser', {
     n: 'Der Quellsee',
     w: 'der Sieger beschwört ein Wasser-Elementar (ein Wasser-Stein im Lager bestimmt die Stufe)',
     win: who => elOrtWin('I', 'elwasser', who),
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 4 * u, 3 * u);
-      D.ell(X, Y, 4 * u, 2.8 * u), D.fill('#2a5a7a', '#0e2a3a', 0.3);
-      D.ell(X, Y, 2.8 * u, 1.8 * u), D.fill('#5ab4ff');
-      D.ell(X - 0.8 * u, Y - 0.5 * u, 1.2 * u, 0.5 * u), D.fill('rgba(255,255,255,0.35)');
-      D.poly([[X - 0.5, Y + 0.4], [X, Y - 2.4], [X + 0.5, Y + 0.4]], u, X, Y), D.fill('rgba(170,225,255,0.75)');
-    }
+    /* Bild: ELBILD.wasser (ort-el-bild.js) */
+    draw: (g, X, Y, u, D) => ELBILD.wasser(g, X, Y, u, D)
   },
   stimmung: { d: ['8,20,34', 0.4, 3, 10], l: [['120,200,255', 0.5, 6], ['220,245,255', 0.4, 2.4]], p: ['fog', ['190,225,255'], 30] }
 });

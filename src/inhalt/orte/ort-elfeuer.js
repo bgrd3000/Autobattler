@@ -15,13 +15,8 @@ regOrt('elfeuer', {
     n: 'Der Glutkessel',
     w: 'der Sieger beschwört ein Feuer-Elementar (ein Feuer-Stein im Lager bestimmt die Stufe)',
     win: who => elOrtWin('F', 'elfeuer', who),
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 4 * u, 3 * u);
-      D.ell(X, Y, 4 * u, 3 * u), D.fill('#3a2a22', '#120a06', 0.35);
-      D.ell(X, Y, 2.6 * u, 1.9 * u), D.fill('#ff6a1a', '#7a2a08', 0.2);
-      D.ell(X, Y - 0.2 * u, 1.4 * u, 1 * u), D.fill('#ffd27a');
-      D.poly([[X - 0.6, Y], [X, Y - 2.6], [X + 0.6, Y]], u, X, Y), D.fill('rgba(255,180,60,0.8)');
-    }
+    /* Bild: ELBILD.feuer (ort-el-bild.js) */
+    draw: (g, X, Y, u, D) => ELBILD.feuer(g, X, Y, u, D)
   },
   stimmung: { d: ['30,10,4', 0.5, 3, 12], l: [['255,110,40', 0.6, 6], ['255,220,120', 0.5, 2.4]], p: ['ember', ['255,140,50', '255,210,90'], 60] }
 });
