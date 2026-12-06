@@ -149,7 +149,8 @@ const GESH = {
   wLR: { gl: 2 },
   wRS: { eh: 1, or: 1 },
   wGU: { or: -2 },
-  wIL: { eh: -1, or: -1 }
+  wIL: { eh: -1, or: -1 },
+  wOC: { eh: 1, or: 1 }
 };
 /* Sätze je Achse und Pol: ja = Wahl in Richtung der Haltung, nein = dagegen */
 const GESS = {
