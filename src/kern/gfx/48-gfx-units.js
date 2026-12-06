@@ -123,6 +123,10 @@ function gfxModels(o, deg, ms, seen) {
     m.gone = 0;
     m.sz = sz;
     m.big = big;
+    /* für die Bewegungen (48-gfx-anim.js): Einheit, Einzelmodell, Lebensanteil des Regiments */
+    m.t = o.t;
+    m.solo = n0 <= 2;
+    m.hpf = o.max ? Math.max(0, Math.min(1, o.hp / o.max)) : 1;
     m.ghost = !!o.ghost;
     /* Spuren (38-gfx-tracks): nur ein Teil der Modelle, Feuerwesen hinterlassen Brandspuren */
     if (m.tk === undefined) m.tk = Math.random() < TRK.per / n ? trkKind(o.t, o.ghost) : null;
@@ -186,7 +190,7 @@ function guCorpse(m) {
   sp.scale.set((m.sz * GF_SPAN) / GF_PX);
   sp.alpha = 0.95;
   GFX.L.decals.addChild(sp);
-  GU.dead.push({ sp, t: performance.now() });
+  GU.dead.push({ sp, t: performance.now(), m });
 }
 function guClearDead() {
   GU.dead.forEach(d => d.sp.destroy());
