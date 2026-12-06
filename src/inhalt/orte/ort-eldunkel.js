@@ -17,12 +17,8 @@ regOrt('eldunkel', {
     nd: 'dem Schattenbrunnen',
     w: 'der Sieger beschwört ein Dunkelheit-Elementar (ein Dunkelheit-Stein im Lager bestimmt die Stufe)',
     win: who => elOrtWin('D', 'eldunkel', who),
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 3.4 * u, 2.6 * u);
-      D.ell(X, Y, 3.2 * u, 2.4 * u), D.fill('#4a4450', '#18141c', 0.35);
-      D.ell(X, Y, 2.2 * u, 1.6 * u), D.fill('#08060c');
-      D.ell(X, Y - 0.2 * u, 1.2 * u, 0.8 * u), D.fill('rgba(138,107,184,0.55)');
-    }
+    /* Bild: ELBILD.dunkel (ort-el-bild.js) */
+    draw: (g, X, Y, u, D) => ELBILD.dunkel(g, X, Y, u, D)
   },
   stimmung: { d: ['10,6,16', 0.6, 3, 14], l: [['138,107,184', 0.45, 5]], p: ['fog', ['90,70,120'], 35] }
 });

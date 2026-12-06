@@ -17,14 +17,8 @@ regOrt('elluft', {
     nd: 'der Windharfe',
     w: 'der Sieger beschwört ein Luft-Elementar (ein Luft-Stein im Lager bestimmt die Stufe)',
     win: who => elOrtWin('B', 'elluft', who),
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 3.6 * u, 2.4 * u);
-      for (const dx of [-2.4, -0.8, 0.8, 2.4]) {
-        D.rect(X + (dx - 0.4) * u, Y - 2.6 * u, 0.8 * u, 3.4 * u), D.fill('#b8b4aa', '#5a564e', 0.2);
-        D.circ(X + dx * u, Y - 1.6 * u, 0.25 * u), D.fill('#3a3630');
-      }
-      D.ell(X, Y - 3.2 * u, 3.4 * u, 0.6 * u), D.fill('rgba(225,245,255,0.45)');
-    }
+    /* Bild: ELBILD.luft (ort-el-bild.js) */
+    draw: (g, X, Y, u, D) => ELBILD.luft(g, X, Y, u, D)
   },
   stimmung: { d: ['20,26,34', 0.3, 3, 14], l: [['220,240,255', 0.45, 6]], p: ['dust', ['230,240,250', '200,215,230'], 50] }
 });
