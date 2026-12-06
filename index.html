@@ -12027,20 +12027,6 @@ body.startOn #burgBg {
             <circle cx="12" cy="12" r="3" />
           </g>
         </symbol>
-        <symbol id="b-tree" viewBox="0 0 24 24">
-          <g
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M8 21h8M12 21v-6M12 15l-4.6-5M12 15l4.6-5M12 15V7.2" />
-            <circle cx="6" cy="8" r="2.2" />
-            <circle cx="18" cy="8" r="2.2" />
-            <circle cx="12" cy="5" r="2.2" />
-          </g>
-        </symbol>
         <symbol id="b-map" viewBox="0 0 24 24">
           <g
             fill="none"
@@ -12423,7 +12409,7 @@ body.startOn #burgBg {
         <div class="panel" id="draftP">
           <h2>Draft <span id="picks"></span></h2>
           <div class="dtools">
-            <button class="btn ib treebtn" data-a="treeOpen"><svg class="bico" aria-hidden="true"><use href="#b-tree" /></svg>Einheitenbaum</button>
+            <button class="btn treebtn" data-a="treeOpen">🌳 Einheitenbaum</button>
             <div id="marks" class="marks"></div>
           </div>
           <p class="rleg" id="rleg"></p>
@@ -12445,7 +12431,7 @@ body.startOn #burgBg {
           <div class="btabs" id="btabs"></div>
           <h2>Rohstoffe <span id="stc"></span></h2>
           <div class="dtools">
-            <button class="btn ib treebtn" data-a="treeOpen"><svg class="bico" aria-hidden="true"><use href="#b-tree" /></svg>Einheitenbaum</button>
+            <button class="btn treebtn" data-a="treeOpen">🌳 Einheitenbaum</button>
             <div id="marks2" class="marks"></div>
           </div>
           <div id="stash" class="gems xs"></div>
@@ -23130,6 +23116,304 @@ regOrt('obsidian', {
   stimmung: { d: ['10,4,16', 0.62, 2.5, 10], l: [['180,120,255', 0.45, 5]], p: ['ember', ['200,140,255'], 30] }
 });
 
+/* Autobattler · Bilder der fünf Elementar-Orte in der Kartenmitte (Florens, 6.12., 08:05; Multiple-Choice „Ort-Bild
+   ausbauen“: die ersten Bilder waren wenige Ellipsen und bei Sturm und Nebel kaum zu sehen).
+   ELBILD[k](g, X, Y, u, D) malt von oben – X|Y Mitte, u Bildpunkte je Schritt, D Zeichenhilfen aus site2D
+   (33-sites2.js). Die Orte rufen es in ihrem draw (ort-el*.js). Alles fest gewürfelt (elRnd), damit das Bild bei
+   jedem Neumalen gleich bleibt. Neuer Elementar-Ort: Eintrag in ELBILD. */
+/* Größe gegenüber den übrigen Orten (deren Bild misst etwa 4 Schritt): auf dem Feld sonst nur ein Lichtfleck */
+const ELGR = 1.35;
+const elRnd = s => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+/* Leuchten: weicher Kreis mit Farbverlauf (c = 'r,g,b') */
+function elGlow(g, x, y, r, c, a) {
+  const G = g.createRadialGradient(x, y, 0, x, y, r);
+  G.addColorStop(0, `rgba(${c},${a})`);
+  G.addColorStop(0.45, `rgba(${c},${a * 0.45})`);
+  G.addColorStop(1, `rgba(${c},0)`);
+  g.fillStyle = G;
+  g.beginPath();
+  g.arc(x, y, r, 0, 7);
+  g.fill();
+}
+/* unregelmäßiger Stein: Vieleck um x|y mit Halbmessern rx|ry */
+function elRock(g, x, y, rx, ry, rnd, c, st, u) {
+  const n = 6 + Math.floor(rnd() * 3);
+  g.beginPath();
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * 6.283,
+      k = 0.75 + rnd() * 0.35;
+    g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k);
+  }
+  g.closePath();
+  g.fillStyle = c;
+  g.fill();
+  g.strokeStyle = st;
+  g.lineWidth = 0.18 * u;
+  g.stroke();
+  /* Lichtkante oben links */
+  g.beginPath();
+  g.ellipse(x - rx * 0.25, y - ry * 0.3, rx * 0.4, ry * 0.25, 0, 0, 7);
+  g.fillStyle = 'rgba(255,255,255,0.12)';
+  g.fill();
+}
+/* Ring aus Steinen um die Mitte */
+function elRing(g, X, Y, u, R, ry, n, sz, rnd, c, st) {
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * 6.283 + rnd() * 0.25;
+    elRock(g, X + Math.cos(a) * R * u, Y + Math.sin(a) * ry * u, (sz + rnd() * sz * 0.5) * u, (sz * 0.8 + rnd() * sz * 0.4) * u, rnd, c, st, u);
+  }
+}
+const ELBILD = {
+  /* Glutkessel: Kraterrand aus Basalt, Lavasee mit erstarrten Schollen, Glutrisse nach außen, Funken */
+  feuer(g, X, Y, u, D) {
+    (u *= ELGR), (D = site2D(g, u));
+    const r = elRnd(11);
+    D.sh(X, Y, 4.6 * u, 3.4 * u);
+    elGlow(g, X, Y, 6.5 * u, '255,110,30', 0.35);
+    /* Glutrisse im Boden */
+    g.lineCap = 'round';
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * 6.283 + r() * 0.4,
+        L = 4.2 + r() * 1.8;
+      g.strokeStyle = 'rgba(255,120,30,0.75)';
+      g.lineWidth = 0.22 * u;
+      g.beginPath();
+      g.moveTo(X + Math.cos(a) * 3 * u, Y + Math.sin(a) * 2.2 * u);
+      g.lineTo(X + Math.cos(a + 0.12) * (L - 0.8) * u, Y + Math.sin(a + 0.12) * (L - 0.8) * 0.75 * u);
+      g.lineTo(X + Math.cos(a - 0.05) * L * u, Y + Math.sin(a - 0.05) * L * 0.75 * u);
+      g.stroke();
+    }
+    D.ell(X, Y, 4 * u, 3 * u), D.fill('#2e221c', '#0e0806', 0.35);
+    elRing(g, X, Y, u, 3.5, 2.6, 13, 0.55, r, '#3a2e28', '#120a06');
+    /* Lava */
+    const L = g.createRadialGradient(X - 0.4 * u, Y - 0.3 * u, 0, X, Y, 2.6 * u);
+    L.addColorStop(0, '#fff1a8');
+    L.addColorStop(0.35, '#ffb13a');
+    L.addColorStop(0.75, '#e8501a');
+    L.addColorStop(1, '#7a1a08');
+    D.ell(X, Y, 2.6 * u, 1.9 * u), D.fill(L);
+    /* erstarrte Schollen */
+    for (let i = 0; i < 6; i++) {
+      const a = r() * 6.283,
+        d = 0.6 + r() * 1.2;
+      elRock(g, X + Math.cos(a) * d * u, Y + Math.sin(a) * d * 0.7 * u, (0.35 + r() * 0.3) * u, (0.25 + r() * 0.2) * u, r, '#2a1a14', 'rgba(255,140,40,0.9)', u);
+    }
+    /* Funken */
+    for (let i = 0; i < 14; i++) {
+      const a = r() * 6.283,
+        d = r() * 4.5;
+      D.circ(X + Math.cos(a) * d * u, Y - 0.5 * u + Math.sin(a) * d * 0.7 * u, (0.08 + r() * 0.1) * u), D.fill(r() < 0.5 ? '#ffd27a' : '#ff7a2a');
+    }
+  },
+  /* Quellsee: gefasster Rand aus behauenen Steinen, tiefes Wasser, Quellsprudel mit Ringen, Seerosen und Schilf */
+  wasser(g, X, Y, u, D) {
+    (u *= ELGR), (D = site2D(g, u));
+    const r = elRnd(23);
+    D.sh(X, Y, 4.6 * u, 3.4 * u);
+    elGlow(g, X, Y, 6 * u, '120,200,255', 0.28);
+    /* Schilf am Ufer */
+    for (let i = 0; i < 16; i++) {
+      const a = r() * 6.283,
+        x = X + Math.cos(a) * (3.9 + r() * 0.6) * u,
+        y = Y + Math.sin(a) * (2.9 + r() * 0.4) * u;
+      g.strokeStyle = r() < 0.5 ? '#5a7a34' : '#7a8a3a';
+      g.lineWidth = 0.12 * u;
+      for (const k of [-1, 0, 1]) {
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x + k * 0.25 * u, y - (0.6 + r() * 0.4) * u);
+        g.stroke();
+      }
+    }
+    /* Steinfassung: Blöcke im Ring */
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * 6.283;
+      g.save();
+      g.translate(X + Math.cos(a) * 3.55 * u, Y + Math.sin(a) * 2.6 * u);
+      g.rotate(a + Math.PI / 2);
+      D.rect(-0.55 * u, -0.32 * u, 1.1 * u, 0.64 * u), D.fill(i % 2 ? '#bab4a6' : '#a8a294', '#4a463e', 0.18);
+      g.restore();
+    }
+    const W = g.createRadialGradient(X, Y, 0.3 * u, X, Y, 3.2 * u);
+    W.addColorStop(0, '#9ee4ff');
+    W.addColorStop(0.4, '#3a9ad8');
+    W.addColorStop(1, '#0e3a5e');
+    D.ell(X, Y, 3.1 * u, 2.25 * u), D.fill(W);
+    /* Ringe um den Sprudel */
+    g.strokeStyle = 'rgba(230,248,255,0.55)';
+    for (const k of [0.6, 1.2, 1.9]) {
+      g.lineWidth = 0.12 * u;
+      g.beginPath();
+      g.ellipse(X, Y, k * u, k * 0.72 * u, 0, 0, 7);
+      g.stroke();
+    }
+    /* Seerosen */
+    for (const [dx, dy] of [[-2, 0.9], [1.8, -1.1], [2.1, 0.8], [-1.6, -1.2]]) {
+      D.ell(X + dx * u, Y + dy * u, 0.45 * u, 0.35 * u), D.fill('#4a8a3a', '#1e3a18', 0.12);
+      D.circ(X + (dx + 0.1) * u, Y + (dy - 0.05) * u, 0.14 * u), D.fill('#f4d8e8');
+    }
+    /* Sprudel und Spiegelung */
+    D.circ(X, Y, 0.45 * u), D.fill('#ffffff');
+    D.ell(X - 1.1 * u, Y - 0.9 * u, 1.2 * u, 0.4 * u, -0.3), D.fill('rgba(255,255,255,0.28)');
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * 6.283;
+      D.circ(X + Math.cos(a) * 0.75 * u, Y + Math.sin(a) * 0.55 * u - 0.2 * u, 0.1 * u), D.fill('rgba(220,245,255,0.9)');
+    }
+  },
+  /* Windharfe: Kreis aus hohen Steinen mit gespannten Saiten, Wirbel aus Wind, Federn */
+  luft(g, X, Y, u, D) {
+    (u *= ELGR), (D = site2D(g, u));
+    const r = elRnd(37);
+    D.sh(X, Y, 4.4 * u, 3.2 * u);
+    elGlow(g, X, Y, 6 * u, '220,240,255', 0.25);
+    D.ell(X, Y, 3.8 * u, 2.8 * u), D.fill('#8a9a6a', '#4a5a3a', 0.2);
+    D.ell(X, Y, 2.6 * u, 1.9 * u), D.fill('#a8b48a');
+    /* Steine im Kreis, Saiten zwischen Nachbarn */
+    const P = [];
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * 6.283 - Math.PI / 2;
+      P.push([X + Math.cos(a) * 3.1 * u, Y + Math.sin(a) * 2.25 * u, a]);
+    }
+    for (const [c, w] of [['rgba(30,40,50,0.5)', 0.2], ['rgba(245,252,255,0.95)', 0.1]]) {
+      g.strokeStyle = c;
+      g.lineWidth = w * u;
+      for (let i = 0; i < P.length; i++) {
+        const [x1, y1] = P[i],
+          [x2, y2] = P[(i + 2) % P.length];
+        for (const o of [-0.18, 0.18]) {
+          g.beginPath();
+          g.moveTo(x1, y1 + o * u);
+          g.lineTo(x2, y2 + o * u);
+          g.stroke();
+        }
+      }
+    }
+    for (const [x, y, a] of P) {
+      g.save();
+      g.translate(x, y);
+      g.rotate(a + Math.PI / 2);
+      D.sh(0, 0, 0.6 * u, 0.4 * u);
+      D.rect(-0.45 * u, -0.8 * u, 0.9 * u, 1.6 * u), D.fill('#c4c0b4', '#4e4a42', 0.2);
+      D.rect(-0.45 * u, -0.8 * u, 0.9 * u, 0.35 * u), D.fill('#dedad0');
+      D.circ(0, 0.1 * u, 0.18 * u), D.fill('#3a4a5a');
+      g.restore();
+    }
+    /* Wind: Spiralen über dem Kreis */
+    g.lineCap = 'round';
+    for (let k = 0; k < 3; k++) {
+      g.strokeStyle = `rgba(255,255,255,${0.55 - k * 0.12})`;
+      g.lineWidth = (0.22 - k * 0.05) * u;
+      g.beginPath();
+      for (let t = 0; t < 1; t += 0.04) {
+        const a = t * 9 + k * 2.1,
+          d = (0.3 + t * 2.6) * u;
+        g[t ? 'lineTo' : 'moveTo'](X + Math.cos(a) * d, Y + Math.sin(a) * d * 0.72);
+      }
+      g.stroke();
+    }
+    /* Federn */
+    for (let i = 0; i < 6; i++) {
+      const x = X + (r() - 0.5) * 7 * u,
+        y = Y + (r() - 0.5) * 5 * u;
+      D.ell(x, y, 0.32 * u, 0.1 * u, r() * 3), D.fill('rgba(250,250,245,0.9)', 'rgba(80,80,90,0.6)', 0.06);
+    }
+  },
+  /* Herz des Berges: Hügel aus Geröll, im Kern ein Bündel Bernstein-Kristalle, leuchtende Risse, Moos */
+  erde(g, X, Y, u, D) {
+    (u *= ELGR), (D = site2D(g, u));
+    const r = elRnd(53);
+    D.sh(X, Y, 4.6 * u, 3.4 * u);
+    elGlow(g, X, Y, 6 * u, '255,190,90', 0.25);
+    D.ell(X, Y, 4.1 * u, 3 * u), D.fill('#6a5a44', '#2a2218', 0.3);
+    elRing(g, X, Y, u, 3.4, 2.5, 11, 0.7, r, '#7a6a56', '#2a2218');
+    D.ell(X, Y, 2.5 * u, 1.8 * u), D.fill('#4e4232', '#1e1810', 0.25);
+    /* leuchtende Risse zum Kern */
+    g.lineCap = 'round';
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * 6.283 + r() * 0.3;
+      g.strokeStyle = 'rgba(255,190,80,0.8)';
+      g.lineWidth = 0.16 * u;
+      g.beginPath();
+      g.moveTo(X + Math.cos(a) * 0.8 * u, Y + Math.sin(a) * 0.6 * u);
+      g.lineTo(X + Math.cos(a + 0.2) * 1.6 * u, Y + Math.sin(a + 0.2) * 1.2 * u);
+      g.lineTo(X + Math.cos(a) * 2.4 * u, Y + Math.sin(a) * 1.75 * u);
+      g.stroke();
+    }
+    elGlow(g, X, Y - 0.3 * u, 2.2 * u, '255,200,100', 0.6);
+    /* Kristalle: sechs Spitzen, hell auf der Licht-, dunkel auf der Schattenseite */
+    for (const [dx, dy, h, w, rot] of [[0, -0.2, 2.2, 0.55, 0], [-0.7, 0.2, 1.5, 0.45, -0.5], [0.75, 0.15, 1.6, 0.45, 0.45], [-0.3, 0.55, 1.1, 0.35, -0.2], [0.35, 0.6, 1, 0.32, 0.3], [-1.1, -0.3, 0.9, 0.3, -0.9]]) {
+      g.save();
+      g.translate(X + dx * u, Y + dy * u);
+      g.rotate(rot);
+      D.poly([[-w, 0], [0, -h], [0, 0.15]], u, 0, 0), D.fill('#ffd27a', '#6a4a14', 0.1);
+      D.poly([[0, -h], [w, 0], [0, 0.15]], u, 0, 0), D.fill('#c88a2a', '#6a4a14', 0.1);
+      g.restore();
+    }
+    /* Moos zwischen den Steinen */
+    for (let i = 0; i < 8; i++) {
+      const a = r() * 6.283;
+      D.ell(X + Math.cos(a) * 3 * u, Y + Math.sin(a) * 2.2 * u, (0.3 + r() * 0.3) * u, 0.2 * u), D.fill('rgba(90,120,50,0.8)');
+    }
+  },
+  /* Schattenbrunnen: achteckige Brunnenfassung, schwarze Tiefe mit violettem Schimmer, Schattenranken, Runen, Säulenstümpfe */
+  dunkel(g, X, Y, u, D) {
+    (u *= ELGR), (D = site2D(g, u));
+    const r = elRnd(71);
+    D.sh(X, Y, 4.6 * u, 3.4 * u);
+    elGlow(g, X, Y, 5.5 * u, '120,70,180', 0.3);
+    /* Schattenranken */
+    g.lineCap = 'round';
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * 6.283 + r() * 0.3,
+        L = 3.8 + r() * 1.4;
+      g.strokeStyle = 'rgba(20,10,30,0.8)';
+      g.lineWidth = 0.35 * u;
+      g.beginPath();
+      g.moveTo(X + Math.cos(a) * 2 * u, Y + Math.sin(a) * 1.5 * u);
+      g.quadraticCurveTo(X + Math.cos(a + 0.5) * 3.2 * u, Y + Math.sin(a + 0.5) * 2.4 * u, X + Math.cos(a) * L * u, Y + Math.sin(a) * L * 0.75 * u);
+      g.stroke();
+    }
+    /* Säulenstümpfe */
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * 6.283 + 0.4;
+      const x = X + Math.cos(a) * 3.9 * u,
+        y = Y + Math.sin(a) * 2.9 * u;
+      D.sh(x, y, 0.5 * u, 0.4 * u);
+      D.circ(x, y, 0.5 * u), D.fill('#5a5464', '#1e1a24', 0.2);
+      D.circ(x - 0.1 * u, y - 0.1 * u, 0.3 * u), D.fill('#6e687a');
+    }
+    /* Fassung: acht Blöcke */
+    D.poly(Array.from({ length: 8 }, (_, i) => [X + Math.cos((i / 8) * 6.283) * 2.8, Y + Math.sin((i / 8) * 6.283) * 2.1]), u, X, Y), D.fill('#4a4452', '#141018', 0.35);
+    D.poly(Array.from({ length: 8 }, (_, i) => [X + Math.cos((i / 8) * 6.283) * 2.1, Y + Math.sin((i / 8) * 6.283) * 1.55]), u, X, Y), D.fill('#2a2632');
+    /* Tiefe */
+    const T = g.createRadialGradient(X, Y, 0, X, Y, 1.9 * u);
+    T.addColorStop(0, '#000000');
+    T.addColorStop(0.6, '#140a22');
+    T.addColorStop(1, '#5a3a8a');
+    D.ell(X, Y, 1.9 * u, 1.4 * u), D.fill(T);
+    /* Runen auf der Fassung */
+    g.strokeStyle = 'rgba(190,150,255,0.9)';
+    g.lineWidth = 0.1 * u;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * 6.283 + 0.39,
+        x = X + Math.cos(a) * 2.45 * u,
+        y = Y + Math.sin(a) * 1.82 * u;
+      g.beginPath();
+      g.moveTo(x - 0.15 * u, y - 0.2 * u);
+      g.lineTo(x, y + 0.2 * u);
+      g.lineTo(x + 0.15 * u, y - 0.2 * u);
+      if (i % 2) g.moveTo(x - 0.15 * u, y), g.lineTo(x + 0.15 * u, y);
+      g.stroke();
+    }
+    /* Funkeln in der Tiefe */
+    for (let i = 0; i < 6; i++) {
+      const a = r() * 6.283,
+        d = r() * 1.3;
+      D.circ(X + Math.cos(a) * d * u, Y + Math.sin(a) * d * 0.7 * u, 0.07 * u), D.fill('#c8a8ff');
+    }
+  }
+};
+
 /* Autobattler · Elementar-Ort „Der Glutkessel“ (Florens, 6.12., Ideenliste Prio 20: Orte, an denen Elementare beschworen werden).
    Schlachtfeld, Ort und Stimmung wie jeder besondere Ort (regOrt, 20-ort-register.js). Belohnung: elOrtWin
    (33-elementar-orte.js) – der Sieger beschwört ein Feuer-Elementar; ein Feuer-Stein aus dem Lager bestimmt die Stufe (Güte 1–3). */
@@ -23149,13 +23433,8 @@ regOrt('elfeuer', {
     nd: 'dem Glutkessel',
     w: 'der Sieger beschwört ein Feuer-Elementar (ein Feuer-Stein im Lager bestimmt die Stufe)',
     win: who => elOrtWin('F', 'elfeuer', who),
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 4 * u, 3 * u);
-      D.ell(X, Y, 4 * u, 3 * u), D.fill('#3a2a22', '#120a06', 0.35);
-      D.ell(X, Y, 2.6 * u, 1.9 * u), D.fill('#ff6a1a', '#7a2a08', 0.2);
-      D.ell(X, Y - 0.2 * u, 1.4 * u, 1 * u), D.fill('#ffd27a');
-      D.poly([[X - 0.6, Y], [X, Y - 2.6], [X + 0.6, Y]], u, X, Y), D.fill('rgba(255,180,60,0.8)');
-    }
+    /* Bild: ELBILD.feuer (ort-el-bild.js) */
+    draw: (g, X, Y, u, D) => ELBILD.feuer(g, X, Y, u, D)
   },
   stimmung: { d: ['30,10,4', 0.5, 3, 12], l: [['255,110,40', 0.6, 6], ['255,220,120', 0.5, 2.4]], p: ['ember', ['255,140,50', '255,210,90'], 60] }
 });
@@ -23179,13 +23458,8 @@ regOrt('elwasser', {
     nd: 'dem Quellsee',
     w: 'der Sieger beschwört ein Wasser-Elementar (ein Wasser-Stein im Lager bestimmt die Stufe)',
     win: who => elOrtWin('I', 'elwasser', who),
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 4 * u, 3 * u);
-      D.ell(X, Y, 4 * u, 2.8 * u), D.fill('#2a5a7a', '#0e2a3a', 0.3);
-      D.ell(X, Y, 2.8 * u, 1.8 * u), D.fill('#5ab4ff');
-      D.ell(X - 0.8 * u, Y - 0.5 * u, 1.2 * u, 0.5 * u), D.fill('rgba(255,255,255,0.35)');
-      D.poly([[X - 0.5, Y + 0.4], [X, Y - 2.4], [X + 0.5, Y + 0.4]], u, X, Y), D.fill('rgba(170,225,255,0.75)');
-    }
+    /* Bild: ELBILD.wasser (ort-el-bild.js) */
+    draw: (g, X, Y, u, D) => ELBILD.wasser(g, X, Y, u, D)
   },
   stimmung: { d: ['8,20,34', 0.4, 3, 10], l: [['120,200,255', 0.5, 6], ['220,245,255', 0.4, 2.4]], p: ['fog', ['190,225,255'], 30] }
 });
@@ -23209,14 +23483,8 @@ regOrt('elluft', {
     nd: 'der Windharfe',
     w: 'der Sieger beschwört ein Luft-Elementar (ein Luft-Stein im Lager bestimmt die Stufe)',
     win: who => elOrtWin('B', 'elluft', who),
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 3.6 * u, 2.4 * u);
-      for (const dx of [-2.4, -0.8, 0.8, 2.4]) {
-        D.rect(X + (dx - 0.4) * u, Y - 2.6 * u, 0.8 * u, 3.4 * u), D.fill('#b8b4aa', '#5a564e', 0.2);
-        D.circ(X + dx * u, Y - 1.6 * u, 0.25 * u), D.fill('#3a3630');
-      }
-      D.ell(X, Y - 3.2 * u, 3.4 * u, 0.6 * u), D.fill('rgba(225,245,255,0.45)');
-    }
+    /* Bild: ELBILD.luft (ort-el-bild.js) */
+    draw: (g, X, Y, u, D) => ELBILD.luft(g, X, Y, u, D)
   },
   stimmung: { d: ['20,26,34', 0.3, 3, 14], l: [['220,240,255', 0.45, 6]], p: ['dust', ['230,240,250', '200,215,230'], 50] }
 });
@@ -23240,15 +23508,8 @@ regOrt('elerde', {
     nd: 'dem Herzen des Berges',
     w: 'der Sieger beschwört ein Erde-Elementar (ein Erde-Stein im Lager bestimmt die Stufe)',
     win: who => elOrtWin('R', 'elerde', who),
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 4 * u, 3 * u);
-      for (let i = 0; i < 7; i++) {
-        const a = (i / 7) * Math.PI * 2;
-        D.circ(X + Math.cos(a) * 3 * u, Y + Math.sin(a) * 2.2 * u, 0.7 * u), D.fill('#8a7a62', '#3a3226', 0.2);
-      }
-      D.ell(X, Y, 1.6 * u, 1.2 * u), D.fill('#c08a4f', '#5a3a1a', 0.25);
-      D.ell(X, Y, 0.7 * u, 0.5 * u), D.fill('#ffcf7a');
-    }
+    /* Bild: ELBILD.erde (ort-el-bild.js) */
+    draw: (g, X, Y, u, D) => ELBILD.erde(g, X, Y, u, D)
   },
   stimmung: { d: ['24,18,10', 0.4, 3, 12], l: [['220,160,90', 0.45, 5]], p: ['dust', ['190,160,120'], 40] }
 });
@@ -23272,12 +23533,8 @@ regOrt('eldunkel', {
     nd: 'dem Schattenbrunnen',
     w: 'der Sieger beschwört ein Dunkelheit-Elementar (ein Dunkelheit-Stein im Lager bestimmt die Stufe)',
     win: who => elOrtWin('D', 'eldunkel', who),
-    draw: (g, X, Y, u, D) => {
-      D.sh(X, Y, 3.4 * u, 2.6 * u);
-      D.ell(X, Y, 3.2 * u, 2.4 * u), D.fill('#4a4450', '#18141c', 0.35);
-      D.ell(X, Y, 2.2 * u, 1.6 * u), D.fill('#08060c');
-      D.ell(X, Y - 0.2 * u, 1.2 * u, 0.8 * u), D.fill('rgba(138,107,184,0.55)');
-    }
+    /* Bild: ELBILD.dunkel (ort-el-bild.js) */
+    draw: (g, X, Y, u, D) => ELBILD.dunkel(g, X, Y, u, D)
   },
   stimmung: { d: ['10,6,16', 0.6, 3, 14], l: [['138,107,184', 0.45, 5]], p: ['fog', ['90,70,120'], 35] }
 });
@@ -41983,6 +42240,127 @@ const CPX_ART = {
 /* Spiegeln: rechte Hälfte eine Stufe dunkler */
 const CPX_DARK = { S: 's', s: 'z', H: 'h', h: 'j', M: 'm', m: 'n', C: 'c', c: 'd', A: 'a', L: 'l', l: 'k', Y: 'y', B: 'b', G: 'g' };
 
+/* Autobattler · Weitere Bausteine der Charakterbilder (Florens, 6.12.: „Wesentlich mehr Bauteile für Charakter-Portraits“,
+   Multiple-Choice „~100 neue Teile“). Gleiches Format wie 40-chrpix-art.js (sym/raw, Farbrollen siehe dort).
+   Welche Teile ein Charakter bekommt, wählt 40-chrpix-vielfalt.js (fest je Charakter, passend zu Volk und Rolle). */
+Object.assign(CPX_ART, {
+  /* ── Köpfe (10) ── */
+  headOld: { sym: 1, y: 5, L: ['...........ooooo', '.........ooSSSSS', '........oSSSSSSS', '........oSSzzzzS', '........oSSSSSSS', '........oSzzzzSS', '........oSjjjSSS', '.......ooSzzoooS', '.......oszzzoezS', '.......osSzzzzSs', '........ozzSSSzS', '........ozSzSSzz', '.........ozSzrrr', '.........ozzzzSS', '..........ozSSSS', '...........oozzz', '............ozzz'] },
+  headYoung: { sym: 1, y: 5, L: ['...........ooooo', '.........ooSSSSS', '........oSSSSSSS', '........oSSSSSSS', '........oSSSSSSS', '........oSSSSSSS', '........oSSjjSSS', '........oSSSoooS', '........oSSSoeSS', '........oSSSSSSs', '........oSSSSSSS', '........ozSSSSSS', '.........oSSSSrr', '..........oSSSSS', '...........ozSSS', '............oozz', '............ozzz'] },
+  headGaunt: { sym: 1, y: 5, L: ['...........ooooo', '..........oSSSSS', '.........oSSSSSS', '.........oSSSSSS', '.........oSSSSSS', '.........oSSSSSS', '.........oSjjSSS', '........ooSzoooS', '........osSzoezS', '........oszzzSSs', '.........ozzSSzS', '.........ozzSSzz', '..........oSzrrr', '..........ozSSSS', '...........ozSSS', '............oozz', '............ozzz'] },
+  headBroad: { sym: 1, y: 5, L: ['..........oooooo', '........ooSSSSSS', '.......oSSSSSSSS', '.......oSSSSSSSS', '.......oSSSSSSSS', '.......oSSSSSSSS', '.......oSjjjSSSS', '......ooSSzzoooS', '......osSSzzoezS', '......osSSSzzSSs', '.......oSSzSSSzS', '.......oSzSSSSzz', '.......oSSSSzrrr', '.......ozSSSSSSS', '........ozSSSSSS', '.........oozzzzz', '............ozzz'] },
+  headWoman: { sym: 1, y: 5, L: ['...........ooooo', '.........ooSSSSS', '........oSSSSSSS', '........oSSSSSSS', '........oSSSSSSS', '........oSSSSSSS', '........oSSjjjSS', '........oSSzoooS', '........osSzoeoS', '........osSSzSSs', '........oSSSSSSS', '.........oSSSSSS', '.........oSSSSrr', '..........oSSSrr', '...........ozSSS', '............oozz', '............ozzz'] },
+  headElfW: { sym: 1, y: 5, L: ['...........ooooo', '..........oSSSSS', '.........oSSSSSS', '.........oSSSSSS', '.........oSSSSSS', '.o.......oSSSSSS', '.oSoo....oSSjjSS', '..oSSoo..oSSzooS', '...oSSSooSSzoeoS', '....oosSSSSSzSSs', '.......ooSSSSSSS', '.........oSSSSSS', '.........oSSSSrr', '..........oSSSrr', '...........ozSSS', '............oozz', '............ozzz'] },
+  headOrcOld: { sym: 1, y: 5, L: ['...........ooooo', '.........ooSSSSS', '........oSzzSSSS', '.......oSSSSSSSS', '.......oSzzzSSSS', '.......oSSSSSSSS', '.......ozzzSSSSS', '.....oooSzzzzzSS', '.....osoSzoeSSSS', '......oSzSSzzSss', '......oSzSSSSzss', '......ozSSSSSzzz', '......oSSwSSSSSS', '......oSwwrrrrrr', '......ozSSSSSSSS', '.......ozzSSSSSS', '........oozzzzzz'] },
+  headGoblin: { sym: 1, y: 5, L: ['................', '...........ooooo', '.........ooSSSSS', '........oSSSSSSS', '..o.....oSSSSSSS', '..oSoo..oSSSSSSS', '...oSSoooSzzSSSS', '....oSSSoSzooSSS', '.....oosSSzoeSSS', '.......osSSSSSzz', '........oSSSSSzS', '........ozSSSSSz', '.........oSSwrww', '..........ozSSSS', '...........ozSSS', '............oozz', '............ozzz'] },
+  headDwarfOld: { sym: 1, y: 5, L: ['...........ooooo', '.........ooSSSSS', '........oSSzzzSS', '.......oSSSSSSSS', '.......oSzzzzSSS', '.......oSSSSSSSS', '.......oSHHHSSSS', '......ooSSHhhhhS', '......oszzzzezSS', '......osSzzzSSSs', '.......ozzSSSSsS', '.......oSSSSSsSS', '.......ozSSSSszz', '........ozSSSSSS', '.........ozSSSSS', '..........oozzzz'] },
+  headZombie: { sym: 1, y: 5, L: ['...........ooooo', '.........ooSSSSS', '........oSSbbSSS', '........oSbbSSSS', '........oSSSSoSS', '........oSSSSoSS', '........oSjjSoSS', '.......ooSSzoooS', '.......osSzzoGzS', '.......osSSzzSSs', '........oSzSbbzS', '........ozSSbbzz', '.........oSSzowo', '.........ozSzSSS', '..........ozSSSS', '...........oozzz', '............ozzz'] },
+
+  /* ── Haar (12) ── */
+  hairMohawk: { sym: 1, y: 1, L: ['.............ooo', '............oHHH', '............oHHh', '............oHHH', '............oHHh', '............oHhH', '.............oHH'] },
+  hairTopknot: { sym: 1, y: 1, L: ['.............ooo', '............oHHH', '............oHhH', '.............oHH', '..........oooooo', '........ooHHHHHH', '.......oHHHHHHHH', '.......oHhHHHhHH'] },
+  hairBraids: { sym: 1, y: 5, L: ['..........oooooo', '........ooHHHHHH', '.......oHHHHHHHH', '.......oHHhHHHHH', '.......oHhHHhHHh', '.......oHo......', '.......oHo......', '......oHHo......', '......ohHo......', '......oHho......', '......oHHo......', '......ohHo......', '......oHho......', '......oHHo......', '......oYYo......', '......oHho......', '......oHHo......', '.......oo.......'] },
+  hairCurly: { sym: 1, y: 4, L: ['..........oooooo', '........ooHhHhHH', '.......oHhHHhHhH', '......oHHhHhHHhH', '......ohHHhHHhHh', '......oHhHo.....', '......ohHo......', '......oHho......', '.......oo.......'] },
+  hairBun: { sym: 1, y: 1, L: ['............oooo', '...........oHHHH', '...........oHhHH', '............oooo', '..........oooooo', '........ooHHHHHH', '.......oHHHHHHHH', '.......oHHhHHHHH', '.......oHhHHhHHh', '.......oHo......', '.......oHo......'] },
+  hairWild: { sym: 1, y: 3, L: ['......o...o.....', '......oHo.oHo.oo', '.......oHooHHoHH', '.....ooHHHHHHHHH', '....oHHHHhHHHHHH', '.....oHHhHHHhHHh', '.....oHHHo......', '....oHHho.......', '.....oHo........', '.....oHo........', '......o.........'] },
+  hairShaved: { sym: 1, y: 5, L: ['..........oooooo', '........ooSjSjSj', '.......oSjSjSjSj', '.......ojSjSjSjS', '.......oSSSSSSSS'] },
+  hairSide: { sym: 1, y: 5, L: ['..........oooooo', '........ooHHHHHH', '.......oHHHHHHHH', '.......oHHHHHhhh', '.......oHHHhh...', '.......oHho.....', '.......oHo......'] },
+  hairLongW: { sym: 1, y: 5, L: ['..........oooooo', '........ooHHHHHH', '.......oHHHHHHHH', '......oHHHhHHHHH', '......oHHhHHhhHh', '......oHHho.....', '.....oHHho......', '.....oHHh.......', '.....oHhh.......', '.....oHHh.......', '.....oHhh.......', '.....oHHh.......', '.....oHhh.......', '....oHHhh.......', '....oHhHh.......', '....oHHhho......', '....oHhHHo......', '....oHHhHo......', '....oHhHho......', '....oHHhHo......', '....oHhHHo......', '.....oHhho......', '.....oHHo.......', '......oo........'] },
+  hairBowl: { sym: 1, y: 5, L: ['..........oooooo', '........ooHHHHHH', '.......oHHHHHHHH', '.......oHHHHHHHH', '.......oHHHHHHHH', '.......ohhhhhhhh', '.......oHo......'] },
+  hairReceding: { sym: 1, y: 5, L: ['..........oooooo', '........ooSSSSSS', '.......oHSSSSSSS', '.......oHhSSSSSS', '.......oHho.....', '.......oHho.....', '........oh......'] },
+  hairDread: { sym: 1, y: 5, L: ['..........oooooo', '........ooHHHHHH', '.......oHHHHHHHH', '......oHHhHHhHHh', '......oHhoHho...', '......oHo.......', '.....oHho.......', '.....oHo........', '.....oHho.......', '.....oHo........', '.....oYo........', '.....oHo........', '......o.........'] },
+
+  /* ── Bärte (10) ── */
+  beardShort: { sym: 1, y: 16, L: ['.........o....oH', '.........oHooHHH', '.........oHHHHhH', '..........oHHHHH', '...........oHhHH', '............oooo'] },
+  beardForked: { sym: 1, y: 16, L: ['.........o....oH', '.........oHooHHH', '.........oHHHHhH', '..........oHHHHH', '..........oHhHHH', '..........oHHHhH', '..........oHHHo.', '...........oHHo.', '...........oHo..', '............o...'] },
+  beardGoatee: { sym: 1, y: 18, L: ['.............oHH', '.............oHH', '.............oHh', '..............oH', '...............o'] },
+  beardMustache: { sym: 1, y: 16, L: ['..........ooHHHH', '..........oHo...', '..........oHo...', '...........o....'] },
+  beardHandlebar: { sym: 1, y: 14, L: ['......oo........', '......oHo.......', '.......oHHHHHHHH', '........ooooo...'] },
+  beardChops: { sym: 1, y: 12, L: ['........oHH.....', '........oHH.....', '........oHHh....', '........oHHh....', '........oHHHh...', '.........oHHhh..', '..........oHHH..', '...........oo...'] },
+  beardBraided: { sym: 1, y: 15, L: ['.......o.....oHH', '......oHo...oHHH', '......oHHo.oHHhH', '......oHHHHHHhHH', '.......oHhHHHHHh', '........oHHHHHHH', '..........oHHHhH', '............oHHH', '............oYYY', '............oHhH', '............oHHH', '............oYYY', '.............oHH', '..............oo'] },
+  beardStubble: { sym: 1, y: 18, L: ['..........z.z.z.', '...........z.z.z', '............z.z.'] },
+  beardWizard: { sym: 1, y: 16, L: ['.........o....oH', '.........oHooHHH', '.........oHHHHhH', '..........oHHHHH', '...........oHHhH', '...........oHhHH', '............oHHH', '............oHhH', '............oHHH', '............oHHh', '.............oHH', '.............oHh', '.............oHH', '..............oH', '...............o'] },
+  beardHuge: { sym: 1, y: 14, L: ['......o.......oH', '.....oHo....oHHH', '.....oHHo..oHHhH', '.....oHHHHHHHhHH', '....oHHhHHHHHHHh', '....oHHHHhHHHhHH', '...oHHHHHHHHhHHH', '...oHhHHHhHHHHHH', '...oHHHHHHHHHhHH', '....oHHHhHHHHHHh', '....oHHHHHHhHHHH', '.....oHhHHHHHHHH', '......oHHHHhHHHH', '.......ooHHHHHHh', '.........ooHHHHH', '...........ooooo'] },
+
+  /* ── Kopfbedeckungen (22) ── */
+  helmKettle: { sym: 1, y: 3, L: ['...........ooooo', '.........ooMMMMM', '........oMMMMMMM', '.......oMMMMMMMM', '.......oMMMMMMMM', '...oooonnnnnnnnn', '..oMMMMMMMMMMMMM', '...ooooooooooooo'] },
+  helmNasal: { sym: 1, y: 3, L: ['...........ooooo', '.........ooMMMMM', '........oMMAMMMM', '.......oMMMAMMMM', '.......oMMMAMMMM', '.......oMMMAMMMM', '.......onnnnnnnn', '.......oMo....oM', '........o.....oM', '..............oM', '..............oM', '...............o'] },
+  helmHorned: { sym: 1, y: 0, L: ['..o.............', '.oBo............', '.oBo............', '.obBo......ooooo', '..obBo...ooMMMMM', '...obBooMMMMMMMM', '....oooMMMMMMMMM', '.......oMMMMMMMM', '......oMMMMMMMMM', '......oAAAAAAAAA', '......onnnnnnnoM', '......oMMo....oM', '......oMMo....oM', '.......ono.....o'] },
+  helmWinged: { sym: 1, y: 1, L: ['...o............', '..owo...........', '..owwo.....ooooo', '..owBwo..ooMMMMM', '...owBwooMMMMMMM', '....owBoMMMMMMMM', '.....ooMMMMMMMMM', '......oMMMMMMMMM', '......oAAAAAAAAA', '......onnnnnnnnn', '......oMo.......', '.......o........'] },
+  helmCoif: { sym: 1, y: 4, L: ['...........ooooo', '.........oonmnmn', '........onmnmnmn', '.......onmnmnmnm', '.......omnmnmnmn', '......onmnmooooo', '......omnmo.....', '......onmno.....', '......omnmo.....', '......onmno.....', '......omnmo.....', '......onmnmo....', '......omnmnmo...', '.......onmnmnooo', '........omnmnmnm', '.........onmnmnm', '..........oooooo'] },
+  helmSallet: { sym: 1, y: 3, L: ['...........ooooo', '.........ooMMMMM', '........oMMMMMMM', '.......oMMMMMMMM', '......oMMMMMMMMM', '.....oMMMMMMMMMM', '....oMMMMMMMoooo', '...oMMMMMMMo....', '...ooooooo......'] },
+  helmMorion: { sym: 1, y: 1, L: ['..............oo', '.............oMM', '.............oMM', '...........ooMMM', '.........ooMMMMM', '........oMMMMMMM', '.......oMMMMMMMM', '..oo...oMMMMMMMM', '..oMoooonnnnnnnn', '...oMMMMMMMMMMMM', '....oooooooooooo'] },
+  helmSpiked: { sym: 1, y: 0, L: ['...............o', '..............oM', '.......o.....oMM', '......oMo..ooMMM', '.......oMooMMMMM', '........oMMMMMMM', '.......oMMMMMMMM', '......oMMnMMnMMM', '......oMMMMMMMMM', '......onnnnnnnnn', '......oMo.......', '.......o........'] },
+  helmSkull: { sym: 1, y: 2, L: ['...........ooooo', '.........ooBBBBB', '........oBBBBBBB', '.......oBBBBBBBB', '.......oBoooBBBB', '.......oBoGoBBBB', '.......oBBooBBbB', '.......obBBBBbbo', '........owbwbwbo', '........oooooooo'] },
+  helmCrest: { sym: 1, y: 0, L: ['..............oC', '.............oCC', '............oCCC', '...........ooCCC', '.........ooMMMoo', '........oMMMMMMM', '.......oMMMMMMMM', '.......oMMMMMMMM', '.......oMMMMMMMM', '.......onnnnnnnn', '.......oMo....oM', '.......oMo....oM', '........o......o'] },
+  bandana: { sym: 1, y: 5, L: ['..........oooooo', '........ooCCCCCC', '.......oCCCCCCCC', '.......oCCcCCCCC', '.......occcccccc', '......oCo.......', '.....oCo........', '.....oo.........'] },
+  turban: { sym: 1, y: 2, L: ['..........oooooo', '........ooCCCCCC', '.......oCCcCCCCC', '......oCCCCcCCCC', '......oCcCCCCcCC', '......oCCCcCCCAX', '......occccccccc', '.......oooooooo.'] },
+  hatWide: { sym: 1, y: 2, L: ['..........oooooo', '........ooLLLLLL', '.......oLLLLLLLL', '.......oLLLLLLLL', '.......oAAAAAAAA', '.ooooooLLLLLLLLL', 'oLLLLLLLLLLLLLLL', 'oklllkkkkkkkkkkk', '.ooooooooooooooo'] },
+  capSoft: { sym: 1, y: 3, L: ['...........ooooo', '.........ooCCCCC', '........oCCCCCCC', '.......oCCCCCCCC', '......oCCCCCCCCC', '......oddddddddd', '.......ooooooooo'] },
+  laurel: { sym: 1, y: 7, L: ['........oY.Y.Y.Y', '........ooYoYoYo'] },
+  crownSpiked: { sym: 1, y: 2, L: ['........o.o.o.o.', '.......oYoYoYoYo', '.......oYYYYYYYY', '.......oYyXyYyYy', '.......oyyyyyyyy', '.......ooooooooo'] },
+  crownThorn: { sym: 1, y: 5, L: ['........o.o..o.o', '.......oWoWooWoW', '.......oWWWWWWWW', '........oooooooo'] },
+  tiara: { sym: 1, y: 6, L: ['..............oX', '...........ooYYY', '.........ooYYyyy'] },
+  headband: { sym: 1, y: 9, L: ['........oCCCCCCC', '.......oCo......'] },
+  helmBarbute: { sym: 1, y: 3, L: ['...........ooooo', '.........ooMMMMM', '........oMMMMMMM', '.......oMMMMMMMM', '.......oMMMMMMMM', '.......oMMMMMMMM', '.......oMMMMMMMM', '.......oMMMMMooo', '.......oMMMMMoeo', '.......oMMMMMMoo', '.......oMMMMMMoo', '.......oMMMMMMoo', '.......oMMMMMMoo', '.......onMMMMMMo', '........onnnnnno', '.........ooooooo'] },
+  capLeather: { sym: 1, y: 4, L: ['...........ooooo', '.........ooLLLLL', '........oLLLLLLL', '.......oLLMLLLMM', '.......oLLLLLLLL', '.......okkkkkkkk', '.......oo.......'] },
+  hatTricorn: { sym: 1, y: 3, L: ['.....o..........', '....oLo....ooooo', '...oLLLoooLLLLLL', '...oLLLLLLLLLLLL', '....oLLLLLLLLLLL', '.....oAAAAAAAAAA', '......oooooooooo'] },
+
+  /* ── Rumpf (12) ── */
+  bodyChain: { sym: 1, y: 19, L: ['............ozzz', '............ozzz', '....ooooo..onmnm', '..oonmnmnoonmnmn', '.onmnmnmnmonmnmn', '.omnmnmnmnmonmnm', 'onmnmnmnmnmonmnm', 'omnmnmnmnmnaonmn', 'onnnnnnnnaaaoCnm', 'oooooooooCCCcCmn', 'oCCCCCCCCCCcCnmn', 'oCCCCCCCCCccCmnm', 'oCCCCCCCCcccCnmn'] },
+  bodyScale: { sym: 1, y: 19, L: ['............ozzz', '............ozzz', '....ooooo..oMmMm', '..ooMmMmMooMmMmM', '.oMmMmMmMmomMmMm', '.omMmMmMmMmoMmMm', 'oMmMmMmMmMmoMmMm', 'omMmMmMmMmMoMmMm', 'oaaaaaaaaaaoaaaa', 'oCCCCCCCCCCoCCCC', 'oCCCCCCCCCCcCCCC', 'oCCCCCCCCCccCCCC', 'oCCCCCCCCcccCCCC'] },
+  bodyLeather: { sym: 1, y: 19, L: ['............ozzz', '............ozzz', '......oooooooLLL', '....ooLLLLLLLLLL', '..ooLLLlLLLLWLLL', '.oLLLLLlLLLLLWLL', 'oLLLLLLlLLLLLLWL', 'oLLLLLLlLLLLLLLW', 'oLLLLLLlLLYLLLLL', 'okkkkkkkkkkkkkkk', 'oLLLLLLlLLLLLLLL', 'oLLLLLLlLLLLLLLL', 'oLLLLLLlLLLLLLLL'] },
+  bodyTabard: { sym: 1, y: 19, L: ['............ozzz', '............ozzz', '....ooooo..oCCCC', '..ooMMMMMooCCCCC', '.oMMMMMMMMoCCCCC', '.oMMMMMMMmoCCCAA', 'oMMMMMmmmnoCCCAA', 'oMmmmmnnnnoCCCCA', 'onnnnnnnnnoCCCCA', 'oooooooooooaaaaa', 'oCCCCCCCCCoCCCCC', 'oCCCCCCCCCoCCCCC', 'oCCCCCCCCCoCCCCC'] },
+  bodyPlate: { sym: 1, y: 19, L: ['............ozzz', '..oooo......ozzz', '.oMMMMooooooMMMM', 'oMMMMMMMMMoMMMMM', 'oMmmmmmMMonMMMMM', 'onnnnnnmMonMMMMM', '.oCCCCoomonMMMMm', '.oCCCCoMMonMmMMm', 'oCCCCCoMMonMmMmm', 'oCCCCCoMMonnnnnn', 'oCCCCCoaaaoAAAAA', 'oCCCCcoCCCoCCCCC', 'oCCCccoCCCoCCCCC'] },
+  bodyFurCollar: { sym: 1, y: 19, L: ['............ozzz', '......oooooozzzz', '...ooLlLlLLlLoMM', '.ooLlLLlLLlLlLoM', 'oLLlLLLlLLlLLLLo', 'oCLlLLlLLlLLlLko', 'oCCkkkkkkkkkkkoM', 'oCCCCCCcoMMMMMMM', 'oCCCCCCcoMMMMMMm', 'oCCCCCCcoMmmmmmm', 'oCCCCCCcoMMMMMMM', 'oCCCCCCcoaaaaaaa', 'oCCCCCccoCCCCCCC'] },
+  bodyRags: { sym: 1, y: 19, L: ['............ozzz', '............ozzz', '......oooooooCCC', '....ooCCcCCCCCCC', '..ooCCCCCcCCdCCC', '.oCCdCCCCCCCCCCC', 'oCCCCCCdCCCCdCCC', 'oCCcCCCCCCcCCCCC', 'oCCCCdCCCCCCCdCC', 'oCCCCCCCcCCCCCCC', 'oCdCCCCCCCdCCCCC', '.oCCo.oCCCCCo.oC', '..oo...oooo...oo'] },
+  bodyNoble: { sym: 1, y: 19, L: ['..........oAAAzz', '.........oAAAozz', '....oooooAAAoCCC', '..ooCCCCCoooCCCC', '.oCCCCCCCCCoCCCY', '.oCCCCCCCCCoCCCC', 'oCCCCCCCCCcoCCCY', 'oCCCCCCCCccoCCCC', 'oCCCCCCCcccoCCCY', 'oaaaaaaaaaaoaaaa', 'oCCCCCCCCCcoCCCC', 'oCCCCCCCCccoCCCC', 'oCCCCCCCcccoCCCC'] },
+  bodyBones: { sym: 1, y: 19, L: ['............ozzz', '............ozzz', '....ooooo..oBBBB', '..ooBBBBBooBoooo', '.oBBbBBbBBoBBBBB', '.oBBBBBBBBoBoooo', 'oBBbBBbBBBoBBBBB', 'oBBBBBBBBBoBoooo', 'oBbBBbBBBboBBBBB', 'oooooooooooooooo', 'oCCCCCCCCCCcCCCC', 'oCCCCCCCCCccCCCC', 'oCCCCCCCCcccCCCC'] },
+  bodyMonk: { sym: 1, y: 19, L: ['............ozzz', '............ozzz', '..........oCCCCC', '........ooCCCCCC', '......ooCCCCCCCC', '....ooCCCCCCCCCC', '...oCCCCCcCCCCCC', '..oCCCCCCcCCCCCC', '.oCCCcCCCcCCCCCC', '.oWWWWWWWWWWWWWW', 'oCCCCcCCCcCCCCWC', 'oCCCCcCCCcCCCCWC', 'oCCCCcCCCcCCCCCC'] },
+  bodyBrigandine: { sym: 1, y: 19, L: ['............ozzz', '............ozzz', '....ooooo..oCCCC', '..ooCCCCCooCYCCY', '.oCYCCYCCYoCCCCC', '.oCCCCCCCCoCYCCY', 'oCYCCYCCYCoCCCCC', 'oCCCCCCCCCoCYCCY', 'oCYCCYCCYCoCCCCC', 'oaaaaaaaaaoaaaaa', 'oMMMMMMMMMoMMMMM', 'oMmmmmmmmmoMMMMM', 'oMMMMMMMMMoMMMMM'] },
+  bodyMantle: { sym: 1, y: 19, L: ['............ozzz', '............ozzz', '.........oooozzz', '.....oooodddddoY', '...ooddddCCCCCoY', '..odddCCCCCCCCoo', '.oddCCCCCCCCCCMM', 'oddCCCCCCCCCCoMM', 'oddCCCCCCCCCCoMm', 'oddCCCCCCCCCCoMm', 'oddCCCCCCCCCCoMm', 'oddCCCCCCCCCCoMm', 'oddCCCCCCCCCCoMm'] },
+
+  /* ── Waffen und Geräte (20, frei gesetzt) ── */
+  bow: { x: 22, y: 3, L: ['.oo....', '.oWo...', '..oWo..', '..oWo.w', '...oWow', '...oWow', '...oWow', '...oWow', '...oWow', '...oWow', '...oWow', '...oWow', '...oWow', '...oWow', '...oWow', '...oWow', '..oWo.w', '..oWo..', '.oWo...', '.oo....'] },
+  crossbow: { x: 21, y: 10, L: ['oooooooo', 'oWWWWWWo', '.oMMMMo.', '...oWo..', '...oWo..', '...oWo..', '...oWo..', '...oWo..', '...oko..', '...oko..', '....o...'] },
+  dagger: { x: 24, y: 12, L: ['.o.', 'oMo', 'oMo', 'oMo', 'oMo', 'oMo', 'YYY', 'oko', 'oko', '.o.'] },
+  mace: { x: 23, y: 4, L: ['.ooo.', 'oMMMo', 'oMmMo', 'oMMMo', '.ooo.', ...Array(22).fill('.oWo.')] },
+  flail: { x: 21, y: 2, L: ['..ooo...', '.oMMMo..', '.oMmMo..', '..ooo...', '...o....', '....o...', '.....o..', '.....o..', '....oWo.', ...Array(19).fill('....oWo.')] },
+  morningstar: { x: 22, y: 3, L: ['..o.o..', '.oMoMo.', 'oMMMMMo', '.oMMMo.', 'oMMMMMo', '.oMoMo.', '..oWo..', ...Array(20).fill('..oWo..')] },
+  greatsword: { x: 22, y: 1, L: ['..oo..', '.oMMo.', ...Array(17).fill('.oMmo.'), 'YYYYYY', 'oYyyYo', '.okko.', '.okko.', '.okko.', '.okko.', '.oYYo.', '..oo..'] },
+  scythe: { x: 18, y: 2, L: ['oooooooo..', '.oMMMMMMo.', '..ooooMMWo', '......ooWo', ...Array(24).fill('.......oWo')] },
+  torch: { x: 23, y: 5, L: ['.gGg.', 'gGYGg', '.GYG.', '.oyo.', '.oWo.', ...Array(20).fill('.oWo.')] },
+  lantern: { x: 22, y: 12, L: ['..o..', '.oMo.', 'oMMMo', 'oGYGo', 'oGGGo', 'oMMMo', '.ooo.'] },
+  book: { x: 21, y: 16, L: ['oooooo', 'oCCCCo', 'oCYYCo', 'oCCCCo', 'oCCCCo', 'owwwwo', 'oooooo'] },
+  wand: { x: 24, y: 8, L: ['.G.', 'GwG', '.G.', '.o.', 'oWo', 'oWo', 'oWo', 'oWo', 'oWo', 'oko', '.o.'] },
+  trident: { x: 22, y: 1, L: ['o.o.o', 'M.M.M', 'MoMoM', 'oMMMo', '..M..', '.oMo.', ...Array(22).fill('.oWo.')] },
+  halberd: { x: 21, y: 1, L: ['....oo.', '...oMo.', '..oMMo.', '.oMMMoo', 'oMMMMWo', 'oMMmoWo', '.oooWWo', '....oWo', ...Array(21).fill('....oWo')] },
+  pick: { x: 21, y: 4, L: ['.oooooo.', 'oMMMWMMo', 'oo.oWo.o', '...oWo..', ...Array(22).fill('...oWo..')] },
+  warhorn: { x: 21, y: 14, L: ['.....oo', '....oBo', '...oBBo', '.ooBBo.', 'oYBBo..', 'oYBo...', '.oo....'] },
+  skullStaff: { x: 22, y: 1, L: ['.ooooo.', 'oBBBBBo', 'oBoBoBo', 'oBBBBBo', '.obwbo.', '..ooo..', '..oWo..', ...Array(22).fill('..oWo..')] },
+  potion: { x: 23, y: 16, L: ['..o..', '.oyo.', '..o..', '.oGo.', 'oGGGo', 'oGgGo', 'oGGGo', '.ooo.'] },
+  totem: { x: 22, y: 1, L: ['oo..oo', 'oBooBo', '.oBBo.', '.oLLo.', 'oLLLLo', '.oLLo.', '..oWo.', ...Array(22).fill('..oWo.')] },
+  cleaver: { x: 22, y: 6, L: ['ooooo..', 'oMMMMo.', 'oMMMMo.', 'oMMmmo.', 'onnnoWo', '....oWo', ...Array(16).fill('....oWo')] },
+
+  /* ── Schmuck und Zeichen (16) ── */
+  earring: { sym: 1, y: 14, L: ['.......Y........', '.......y........'] },
+  necklace: { sym: 1, y: 21, L: ['...........YyYyY'] },
+  amulet: { sym: 1, y: 21, L: ['..........Y.....', '...........Y....', '............Y...', '.............Y..', '..............oG'] },
+  tattoo: { sym: 1, y: 13, L: ['.........a......', '........a.a.....', '.........a......'] },
+  warpaint: { sym: 1, y: 13, L: ['.........rr.....', '.........rr.....', '..........r.....'] },
+  woad: { sym: 1, y: 8, L: ['.........QQ.....', '........Q..Q....', '.........QQ.....', '................', '................', '................', '.........Q......', '........QQ......'] },
+  monocle: { x: 11, y: 12, L: ['.ooo.', 'oY.Yo', 'oY.Yo', '.ooo.', '..y..', '..y..'] },
+  cheekScar: { x: 17, y: 15, L: ['r...', '.r..', '..r.'] },
+  skullPauldron: { x: 1, y: 19, L: ['.ooo..', 'oBBBo.', 'oBoBo.', 'oBBBo.', '.obo..'] },
+  hairFeathers: { x: 8, y: 6, L: ['o...', 'Ao..', 'oAo.', '.oAo'] },
+  pipe: { x: 15, y: 17, L: ['....oWWo', 'WWWWoWWo', 'oooooooo'] },
+  blindfold: { sym: 1, y: 12, L: ['........oddddddd', '........oddddddd'] },
+  eyesGlow: { sym: 1, y: 13, L: ['.............G..'] },
+  halfMask: { sym: 1, y: 10, L: ['........oMMMMMMM', '........oMMMMMMM', '........oMMMooMM', '........oMMMoeMM', '........ooMMMMMM'] },
+  bandage: { x: 9, y: 8, L: ['wwwwwwwwwwwwww', '.wbwwbwwwbwwb.'] },
+  chainNeck: { sym: 1, y: 21, L: ['...........MnMnM'] }
+});
+
 /* Autobattler · Pixelbilder der Charaktere (32 × 32, Brustbild von vorn) für Menüs und Leisten.
    Jedes Bild wird beim ersten Gebrauch aus von Hand gepixelten Bausteinen (40-chrpix-art.js) zusammengesetzt – Volk (Haut, Haar, Helmform, Farben), Aufgabe
    (General, Magier, Heiler, Kämpfer, Verteidiger, Bannerträger, Schütze, Tiermeister, Tüftler, Späher) und Rang –
@@ -42167,7 +42545,7 @@ function cpxPut(a, k, K, f) {
   });
 }
 /* Was ein Charakter trägt: Rumpf, Kopf, Haar, Bart, Kopfbedeckung, Gerät */
-function cpxParts(fc, role, sex, own) {
+function cpxParts(fc, role, sex, own, rnd) {
   const robe = role === 'mage' || role === 'priest' || role === 'scout',
     p = {};
   p.body = robe ? 'bodyRobe' : fc === 'ba' || role === 'beast' ? 'bodyFur' : fc === 'he' ? 'bodyLands' : 'bodyArmor';
@@ -42197,18 +42575,21 @@ function cpxParts(fc, role, sex, own) {
   p.shield = role === 'guard';
   /* Dunkelelfen: Dornen auf der Rüstung */
   p.spikes = fc === 'de' && p.body === 'bodyArmor';
+  /* Vielfalt je Charakter (40-chrpix-vielfalt.js) – vor den Völkern, damit deren eigene Köpfe bleiben */
+  if (rnd) cpxVary(p, fc, role, sex, rnd);
   /* neue Völker: eigener Kopf, eigene Kleidung (19-volk-*.js) */
   if (typeof VOLK !== 'undefined' && VOLK[fc] && VOLK[fc].cpxParts) VOLK[fc].cpxParts(p, role, sex, own);
   /* eigene Teile eines Charakters (CPX_HERO): Kopfbedeckung, Haar, Bart, Gerät, Schild, Zier – null nimmt ein Teil weg */
   for (const k of ['body', 'hair', 'hat', 'top', 'gear', 'shield']) if (k in own) p[k] = own[k];
   if (own.beard && CPX_ART[own.beard]) p.beard = own.beard;
   if ('hat' in own) p.shade = ['helmZw', 'helmBa', 'helmDe', 'helmHe', 'furHood', 'hat'].includes(p.hat);
-  p.x = own.x || [];
+  p.x = own.x || p.x || [];
   return p;
 }
 
 /* ---------- Bild eines Charakters ---------- */
-function cpxPaint(c) {
+/* id: Kennung im Heer (ch.id) – macht zwei Charaktere derselben Art verschieden; ohne id gilt die Art */
+function cpxPaint(c, id) {
   const C = CHR[c];
   if (!C) return null;
   /* own.fc: Aussehen eines anderen Volkes (Silvia als Dunkelelfe, Florens 4.12.) */
@@ -42234,7 +42615,9 @@ function cpxPaint(c) {
     orb: own.orb || { de: '#c080ff', he: '#fff0a0', ba: '#e0d4b8', or: '#e0d4b8' }[fc] || '#8fe0ff',
     gem: art || '#c03040'
   };
-  const p = cpxParts(fc, role, sex, own),
+  /* benannte Helden und Charaktere mit eigenen Zügen bleiben, wie sie sind */
+  const rnd = !H && !CPX_OWN[c] && typeof cpxVary === 'function' ? cpxRng(c + '|' + (id == null ? '' : id)) : null,
+    p = cpxParts(fc, role, sex, own, rnd),
     a = new Array(CPX.n * CPX.n).fill(null),
     put = (k, f) => k && cpxPut(a, k, K, f);
   /* Augen unter Helm und Kapuze im Schatten – nur das Auge selbst bleibt hell */
@@ -42242,10 +42625,11 @@ function cpxPaint(c) {
     shade = p.shade && !own.mask ? (ch, x, y) => (y >= 9 && y <= 14 && dim[ch]) || ch : null;
   if (p.shield) put('shield');
   put(p.body);
-  if (p.head === 'headElf') put(p.hair, shade);
+  const elf = /^headElf/.test(p.head);
+  if (elf) put(p.hair, shade);
   /* unter der Kapuze bleiben auch Elfenohren verborgen */
   put(p.head, p.hat === 'hood' ? (ch, x, y) => (x < 6 || x > 25 ? '.' : shade ? shade(ch, x, y) : ch) : shade);
-  if (p.head !== 'headElf') put(p.hair, shade);
+  if (!elf) put(p.hair, shade);
   else if (p.hair && p.hat !== 'hood') put(p.hair, (ch, x, y) => (y <= 10 ? ch : '.'));
   if (p.spikes) put('spikes');
   put(p.beard);
@@ -42274,13 +42658,14 @@ function cpxFinish(a0) {
   return out;
 }
 /* Bild als Daten-URL (zwischengespeichert); null ohne DOM */
-function cpxURL(c) {
-  if (CPX.cache.has(c)) return CPX.cache.get(c);
+function cpxURL(c, id) {
+  const key = id == null ? c : c + '|' + id;
+  if (CPX.cache.has(key)) return CPX.cache.get(key);
   if (typeof document === 'undefined' || !document.createElement) return null;
   const N = CPX.n,
     cv = document.createElement('canvas');
   if (!cv || !cv.getContext) return null;
-  const px = cpxPaint(c);
+  const px = cpxPaint(c, id);
   if (!px) return null;
   cv.width = cv.height = N;
   const g = cv.getContext && cv.getContext('2d');
@@ -42299,16 +42684,157 @@ function cpxURL(c) {
     g.fillRect(i % N, (i / N) | 0, 1, 1);
   });
   const u = cv.toDataURL('image/png');
-  CPX.cache.set(c, u);
+  CPX.cache.set(key, u);
   return u;
 }
 /* Bild als SVG-Teil für chSVG (x, y, Breite in viewBox-Einheiten) */
-const chPix = (c, x, y, w) => {
-  const u = cpxURL(c);
+const chPix = (c, x, y, w, id) => {
+  const u = cpxURL(c, id);
   return u
     ? `<clipPath id="cpxc"><circle cx="20" cy="20" r="15.6"/></clipPath><image href="${u}" x="${x}" y="${y}" width="${w}" height="${w}" clip-path="url(#cpxc)" style="image-rendering:pixelated"/>`
     : '';
 };
+
+/* Autobattler · Vielfalt der Charakterbilder (Florens, 6.12., Multiple-Choice „Zufällig je Charakter“).
+   Jeder Charakter bekommt passend zu Volk und Rolle eine feste Mischung aus den Bausteinen (40-chrpix-art.js,
+   40-chrpix-teile.js): Kopf, Haar, Bart, Kopfbedeckung, Rumpf, Waffe und bis zu zwei Zeichen (Narbe, Ohrring …).
+   Fest heißt: derselbe Charakter (Schlüssel c und, wo bekannt, seine Kennung im Heer) sieht immer gleich aus.
+   Benannte Helden und Charaktere mit eigenen Zügen (CPX_OWN) bleiben unverändert.
+   Neue Teile: in die passenden Listen von CPX_VIEL eintragen; ein Eintrag null heißt „ohne“. Die erste Stelle jeder Liste
+   ist der bisherige Standard und kommt etwas häufiger. */
+const CPX_VIEL = {
+  /* Köpfe je Volk und Geschlecht */
+  head: {
+    '*': { m: ['headMan', 'headMan', 'headOld', 'headYoung', 'headGaunt', 'headBroad'], w: ['headWoman', 'headWoman', 'headYoung', 'headMan'] },
+    ba: { m: ['headMan', 'headBroad', 'headOld', 'headGaunt', 'headYoung'], w: ['headWoman', 'headWoman', 'headYoung'] },
+    or: { m: ['headOrc', 'headOrc', 'headOrcOld', 'headGoblin'], w: ['headOrc', 'headGoblin'] },
+    zw: { m: ['headDwarf', 'headDwarf', 'headDwarfOld'], w: ['headDwarf'] },
+    he: { m: ['headElf'], w: ['headElfW', 'headElfW', 'headElf'] },
+    de: { m: ['headElf'], w: ['headElfW', 'headElfW', 'headElf'] }
+  },
+  hair: {
+    '*': { m: ['hairShort', 'hairShort', 'hairSide', 'hairBowl', 'hairReceding', 'hairShaved', 'hairCurly', 'hairWild', null], w: ['hairLong', 'hairLongW', 'hairBraids', 'hairBun', 'hairCurly'] },
+    ba: { m: ['hairLong', 'hairLong', 'hairBraids', 'hairWild', 'hairMohawk', 'hairTopknot', 'hairDread', 'hairShaved'], w: ['hairLong', 'hairLongW', 'hairBraids', 'hairWild'] },
+    or: { m: [null, null, 'hairMohawk', 'hairTopknot'], w: ['hairMohawk', 'hairBraids', 'hairTopknot'] },
+    zw: { m: [null, 'hairReceding', 'hairShaved'], w: ['hairBraids', 'hairBun', 'hairLong'] },
+    he: { m: ['hairElf'], w: ['hairElf', 'hairLongW', 'hairBun'] },
+    de: { m: ['hairElf', 'hairElf', 'hairTopknot'], w: ['hairElf', 'hairLongW', 'hairTopknot'] }
+  },
+  /* Bärte nur für Männer, nicht für Elfen und Orks */
+  beard: {
+    '*': [null, null, 'beardShort', 'beardGoatee', 'beardMustache', 'beardHandlebar', 'beardChops', 'beardStubble', 'beardBarb'],
+    ba: ['beardBarb', 'beardBarb', 'beardForked', 'beardBraided', 'beardChops', 'beardShort', null],
+    zw: ['beardDwarf', 'beardDwarf', 'beardBraided', 'beardHuge', 'beardForked'],
+    alt: ['beardWizard', 'beardDwarf', 'beardShort', 'beardGoatee']
+  },
+  /* Kopfbedeckung je Rolle; 'helm' = Helm des Volkes */
+  hat: {
+    helm: {
+      '*': ['helmZw', 'helmNasal', 'helmKettle', 'helmSallet', 'helmMorion', 'helmCoif', 'helmBarbute', 'helmCrest'],
+      ba: ['helmBa', 'helmBa', 'helmHorned', 'helmWinged', 'helmNasal', null, 'bandana', 'headband'],
+      or: ['helmOr', 'helmOr', 'helmSpiked', 'capLeather', 'helmSkull'],
+      zw: ['helmZw', 'helmZw', 'helmHorned', 'helmNasal', 'helmKettle', 'capLeather'],
+      de: ['helmDe', 'helmDe', 'helmSkull', 'helmCrest', null],
+      he: ['beret', 'beret', 'helmHe', 'helmWinged', 'helmCrest', 'headband']
+    },
+    general: { '*': ['crown', 'crown', 'crownSpiked', 'laurel', 'helmCrest', 'helmWinged'], or: ['helmOr', 'helmSpiked', 'helmSkull'], de: ['crown', 'crownSpiked', 'helmDe'] },
+    robe: { '*': ['hood', 'hood', 'turban', 'headband', 'circlet', null], w: ['hood', 'circlet', 'tiara', 'headband'], priest: ['hood', 'crownThorn', 'headband', 'circlet'] },
+    scout: ['hood', 'hood', 'hatWide', 'bandana', 'capSoft'],
+    gunner: ['hat', 'hatWide', 'hatTricorn', 'capSoft', 'helmMorion', 'helmKettle'],
+    beast: ['furHood', 'furHood', 'helmHorned', 'bandana', null],
+    captain: [null, 'capSoft', 'hatWide', 'helmKettle', 'helmNasal', 'headband']
+  },
+  body: {
+    bodyArmor: {
+      '*': ['bodyArmor', 'bodyChain', 'bodyScale', 'bodyTabard', 'bodyBrigandine', 'bodyPlate', 'bodyMantle'],
+      zw: ['bodyArmor', 'bodyPlate', 'bodyScale', 'bodyChain', 'bodyBrigandine'],
+      or: ['bodyArmor', 'bodyLeather', 'bodyScale', 'bodyBones', 'bodyRags'],
+      de: ['bodyArmor', 'bodyScale', 'bodyMantle', 'bodyBones']
+    },
+    bodyFur: { '*': ['bodyFur', 'bodyFur', 'bodyLeather', 'bodyFurCollar', 'bodyChain', 'bodyRags'] },
+    bodyRobe: { '*': ['bodyRobe', 'bodyRobe', 'bodyMonk', 'bodyMantle', 'bodyNoble'] },
+    bodyLands: { '*': ['bodyLands', 'bodyLands', 'bodyNoble', 'bodyTabard', 'bodyPlate'] },
+    captain: ['bodyNoble', 'bodyMantle', 'bodyLeather', 'bodyBrigandine']
+  },
+  gear: {
+    warrior: { '*': ['sword', 'sword', 'mace', 'morningstar', 'flail', 'greatsword', 'dagger'], zw: ['axe', 'axe', 'hammer', 'pick', 'mace'], or: ['axe', 'cleaver', 'mace', 'morningstar'], ba: ['axe', 'axe', 'greatsword', 'flail', 'sword'], de: ['sword', 'dagger', 'scythe', 'flail'], he: ['sword', 'greatsword', 'halberd'] },
+    guard: ['spear', 'spear', 'halberd', 'trident', 'mace'],
+    mage: { '*': ['staff', 'staff', 'wand', 'book'], de: ['staff', 'skullStaff', 'wand', 'book'] },
+    priest: ['staff', 'book', 'lantern', 'mace', 'potion'],
+    gunner: { '*': ['gun', 'gun', 'crossbow', 'bow'], he: ['bow', 'bow', 'crossbow'] },
+    scout: ['bow', 'crossbow', 'dagger', 'spyglass', 'torch'],
+    beast: { '*': ['axe', 'warhorn', 'spear', 'totem'], or: ['totem', 'cleaver', 'warhorn'] },
+    tinker: ['hammer', 'pick', 'lantern', 'potion'],
+    general: { '*': ['sword', 'sword', 'greatsword', 'mace'], or: ['axe', 'cleaver', 'morningstar'] },
+    captain: ['sword', 'dagger', 'mace', 'spyglass']
+  },
+  /* bis zu zwei Zeichen je Charakter */
+  x: {
+    '*': ['earring', 'necklace', 'scar', 'monocle', 'pipe', 'cheekScar', 'amulet', 'eyepatch'],
+    ba: ['warpaint', 'woad', 'earring', 'necklace', 'skullPauldron', 'hairFeathers', 'scar', 'cheekScar'],
+    or: ['warpaint', 'tusks', 'skullPauldron', 'chainNeck', 'eyepatch', 'scar', 'earring'],
+    zw: ['pipe', 'necklace', 'goggles', 'eyepatch', 'scar'],
+    de: ['tattoo', 'earring', 'skullPauldron', 'halfMask', 'necklace'],
+    he: ['earring', 'amulet', 'necklace', 'hairFeathers', 'monocle'],
+    gr: ['eyesGlow', 'skullPauldron', 'chainNeck'],
+    mb: ['eyepatch', 'bandage', 'chainNeck', 'skullPauldron'],
+    mage: ['eyesGlow', 'amulet', 'tattoo', 'blindfold']
+  }
+};
+/* fester Zufall aus einem Text (FNV-1a), Folge mit xorshift */
+function cpxRng(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return () => {
+    h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
+    return ((h >>> 0) % 100000) / 100000;
+  };
+}
+/* Liste je Volk: eigener Eintrag oder '*' */
+const cpxFor = (t, fc) => (Array.isArray(t) ? t : t[fc] || t['*']);
+/* Bauteile p (aus cpxParts) abwandeln; rnd = fester Zufall des Charakters */
+function cpxVary(p, fc, role, sex, rnd) {
+  const V = CPX_VIEL,
+    pick = L => (L && L.length ? L[Math.floor(rnd() * L.length)] : undefined),
+    has = k => k == null || CPX_ART[k],
+    set = (slot, L) => {
+      const v = pick(L);
+      if (v !== undefined && has(v)) p[slot] = v;
+    },
+    robe = role === 'mage' || role === 'priest' || role === 'scout';
+  if (V.head[fc]) set('head', V.head[fc][sex]);
+  else if (p.head === 'headMan') set('head', V.head['*'][sex]);
+  const hr = V.hair[fc] || (p.hair !== null || sex === 'w' ? V.hair['*'] : null);
+  if (hr) set('hair', hr[sex]);
+  if (sex === 'm' && fc !== 'he' && fc !== 'de' && fc !== 'or') {
+    const old = (role === 'mage' || role === 'priest') && rnd() < 0.5;
+    set('beard', old ? V.beard.alt : V.beard[fc] || V.beard['*']);
+  }
+  /* Kopfbedeckung: nur tauschen, was zur Rolle gehört */
+  const H = V.hat;
+  if (role === 'general') set('hat', cpxFor(H.general, fc));
+  else if (role === 'mage' || role === 'priest') set('hat', role === 'priest' ? H.robe.priest : sex === 'w' ? H.robe.w : H.robe['*']);
+  else if (role === 'scout') set('hat', H.scout);
+  else if (role === 'gunner' || role === 'tinker') set('hat', H.gunner);
+  else if (role === 'beast') set('hat', H.beast);
+  else if (role === 'captain') set('hat', H.captain);
+  else set('hat', cpxFor(H.helm, fc));
+  /* Rumpf: innerhalb seiner Art (Rüstung bleibt Rüstung, Robe bleibt Robe) */
+  if (role === 'captain') set('body', V.body.captain);
+  else if (V.body[p.body]) set('body', cpxFor(V.body[p.body], fc));
+  /* Gerät: Banner bleibt Banner */
+  const G = V.gear[role === 'banner' ? '' : role];
+  if (G) set('gear', cpxFor(G, fc));
+  /* Zeichen: halbe Chance keins, sonst eins oder zwei */
+  const xs = [...cpxFor(V.x, fc), ...(robe ? V.x.mage : [])].filter(k => CPX_ART[k]),
+    n = rnd() < 0.5 ? 0 : rnd() < 0.7 ? 1 : 2;
+  p.x = [];
+  for (let i = 0; i < n; i++) {
+    const k = pick(xs);
+    if (k && !p.x.includes(k)) p.x.push(k);
+  }
+  p.shade = ['helmZw', 'helmBa', 'helmDe', 'helmHe', 'furHood', 'hat', 'helmKettle', 'helmNasal', 'helmHorned', 'helmWinged', 'helmCoif', 'helmSallet', 'helmMorion', 'helmSpiked', 'helmCrest', 'hatWide', 'hatTricorn', 'capLeather', 'helmBarbute'].includes(p.hat);
+}
 
 /* Autobattler · Armee-Farbe (Florens 5.12., Ideenliste Prio 8 – MC: Fahnen und Plaketten, Lager, Markierungen färben;
    8 feste Farben in den Spieloptionen; der Feind bleibt rot und weicht aus, wenn du Rot wählst).
@@ -43198,8 +43724,9 @@ const gemSVG = st => {
 const gem = (st, a, i, sel, off, n, ns) =>
   `<button class="gem${sel ? ' sel' : ''}${off ? ' off' : ''}${isRare(st) ? ' rare' : ''}" data-a="${a}" data-v="${i}" aria-label="${itName(st)}">${itemSVG(st)}${n > 1 || ns > 1 ? `<b class="gct">${ns ? ns + '/' : '×'}${n}</b>` : ''}<small>${st.type === 'rel' ? RELI[st.r].n : stName(st)}</small></button>`;
 /* Charakter-Plakette: Rang-Farbe am Rand */
-const chSVG = (c, noPic) =>
-  `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#2a1216" stroke="${['', '#b07a3a', '#d3d9e1', '#f2c64c'][CHR[c].rk]}" stroke-width="3"/>${(!noPic && (crePic(c, 6, 6, 28) || chPix(c, 4, 4, 32))) || `<use href="#${CHR[c].ic}" x="9" y="9" width="22" height="22" style="color:#f3e6cf"/>`}</svg>`;
+/* id: Kennung des Charakters im Heer – eigenes Porträt je Charakter (40-chrpix-vielfalt.js) */
+const chSVG = (c, noPic, id) =>
+  `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#2a1216" stroke="${['', '#b07a3a', '#d3d9e1', '#f2c64c'][CHR[c].rk]}" stroke-width="3"/>${(!noPic && (crePic(c, 6, 6, 28) || chPix(c, 4, 4, 32, id))) || `<use href="#${CHR[c].ic}" x="9" y="9" width="22" height="22" style="color:#f3e6cf"/>`}</svg>`;
 /* Knopf-Symbole: Aktion → Symbol im Sprite (index.html) */
 
 /* Einheitentyp = Rolle im Kampf (roleOf): kleines Symbol */
@@ -48378,7 +48905,7 @@ function cmdBar() {
     );
   if (free.length)
     b.push(
-      `<button class="btn cmd todo" data-a="chsel" data-v="${free[0].id}">${chSVG(free[0].c)}<span><small>Charaktere</small>${free.length} ohne Regiment</span></button>`
+      `<button class="btn cmd todo" data-a="chsel" data-v="${free[0].id}">${chSVG(free[0].c, 0, free[0].id)}<span><small>Charaktere</small>${free.length} ohne Regiment</span></button>`
     );
   /* schmaler Schirm: Karte zeigt beim Aufstellen nur die eigene Hälfte (mapHalf) – hier umschalten */
   /* mit 42-deploy-zoom.js sitzt dieser Umschalter als Knopf in der Karte (bei + − ⟲) */
@@ -48442,7 +48969,7 @@ function fieldBar(noUnits) {
       `<button class="fchip${f ? ' onf' : ''}${S.selU.includes(u.uid) ? ' sel' : ''}" data-a="unit" data-v="${u.uid}" data-drag="${u.uid}"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><small>${uname(u.t, u.el)}${u.s > 1 ? ' ' + '★'.repeat(u.s) : ''}<em>${isSingle(u.t) ? 'Einzelkämpfer' : curTroops(u) + ' Mann'}${u.ch ? ' · ' + CHR[u.ch.c].n : ''}</em></small></button>`,
     cx = ch => {
       const h = chHost(ch);
-      return `<button class="fchip ch${S.selC === ch.id ? ' sel' : ''}" data-a="chsel" data-v="${ch.id}" data-dragc="${ch.id}"><span class="ti">${chSVG(ch.c)}</span><small>${CHR[ch.c].n}<em>${h ? U[h.t].n : 'frei'}${eqList(ch).length ? ' · ' + eqList(ch).map(([sl]) => SLI[sl]).join('') : ''}</em></small></button>`;
+      return `<button class="fchip ch${S.selC === ch.id ? ' sel' : ''}" data-a="chsel" data-v="${ch.id}" data-dragc="${ch.id}"><span class="ti">${chSVG(ch.c, 0, ch.id)}</span><small>${CHR[ch.c].n}<em>${h ? U[h.t].n : 'frei'}${eqList(ch).length ? ' · ' + eqList(ch).map(([sl]) => SLI[sl]).join('') : ''}</em></small></button>`;
     },
     ix = ([st, i]) =>
       `<button class="fchip it${S.selS.length === 1 && S.selS[0] === i ? ' sel' : ''}" data-a="fitem" data-v="${i}" data-dragi="${i}"><span class="ti">${itemSVG(st)}</span><small>${RELI[st.r].n}</small></button>`,
@@ -49558,7 +50085,7 @@ function alcOutHTML() {
   } else if (O.type === 'ch') {
     const ch = allCh().find(x => x.id === O.cid);
     if (!ch) return '';
-    ic = chSVG(ch.c);
+    ic = chSVG(ch.c, 0, ch.id);
     nm = CHR[ch.c].n;
     kd = rarTag(O.q) + ' Charakter · im Reiter „Armeelager“ einem Regiment zuweisen';
     body = `<p>${chTxt(ch)}</p>`;
@@ -50278,7 +50805,7 @@ function alRules(u) {
 const alChHead = ch => {
   const C = CHR[ch.c],
     H = champOf(ch);
-  return `<span class="ti">${chSVG(ch.c)}</span><span class="alcn"><strong>${C.n}</strong> <span class="tag">${C.free ? 'General' : `${RKN[C.rk]}${ch.q ? ` · Güte ${ch.q}` : ''}${typeof mkTag === 'function' ? mkTag(ch) : ''}`}</span><small>${H.hp} LP · Angriff ${H.atk}</small>${typeof mkLine === 'function' ? mkLine(ch) : ''}</span>`;
+  return `<span class="ti">${chSVG(ch.c, 0, ch.id)}</span><span class="alcn"><strong>${C.n}</strong> <span class="tag">${C.free ? 'General' : `${RKN[C.rk]}${ch.q ? ` · Güte ${ch.q}` : ''}${typeof mkTag === 'function' ? mkTag(ch) : ''}`}</span><small>${H.hp} LP · Angriff ${H.atk}</small>${typeof mkLine === 'function' ? mkLine(ch) : ''}</span>`;
 };
 /* Vorschau (Florens, 2.12.): Ist im Stab ein Charakter oder im Lager ein Gegenstand gewählt, zeigt jede passende
    Regimentskarte, wie sich die Werte ändern würden – alter Wert klein, neuer groß (grün besser, rot schlechter) –
@@ -50339,7 +50866,7 @@ function alUnit(u, selSl, selCh, selIt, freeN) {
     more = `<button class="almore bar" data-a="alMore" data-v="${u.uid}" aria-expanded="false">mehr ▾</button>`,
     /* „Charakter zuweisen“: groß, wenn einer gewählt ist; klein, solange einer im Stab wartet */
     addCh = !ch && lead && (selCh || freeN) ? `<button class="almc add${selCh ? ' ctgt' : ''}" data-a="alCh" data-v="${u.uid}" title="Charakter zuweisen" aria-label="Charakter zuweisen"><span class="alplus">＋♛</span><span class="alt">${selCh ? 'zuweisen' : 'Charakter'}</span></button>` : '',
-    mini = `<div class="almr">${ch ? `<button class="almc" data-a="alMore" data-v="${u.uid}" title="${esc(CHR[ch.c].n)}"><span class="ti">${chSVG(ch.c)}</span>${CHR[ch.c].free ? `<b>${CHR[ch.c].n}</b>` : ''}</button>${CHR[ch.c].free ? '' : SLC.map(sl => alMini(ch, sl, selSl)).join('')}<i class="alsep"></i>` : addCh}${slotsOf(u).map(sl => alMini(u, sl, selSl)).join('')}</div>`,
+    mini = `<div class="almr">${ch ? `<button class="almc" data-a="alMore" data-v="${u.uid}" title="${esc(CHR[ch.c].n)}"><span class="ti">${chSVG(ch.c, 0, ch.id)}</span>${CHR[ch.c].free ? `<b>${CHR[ch.c].n}</b>` : ''}</button>${CHR[ch.c].free ? '' : SLC.map(sl => alMini(ch, sl, selSl)).join('')}<i class="alsep"></i>` : addCh}${slotsOf(u).map(sl => alMini(u, sl, selSl)).join('')}</div>`,
     full = `<div class="alx">${alRules(u)}${ch ? `<div class="alch on">${alChHead(ch)}<button class="gx" data-a="alDet" data-v="${ch.id}" aria-label="zurück in den Stab" title="zurück in den Stab">✕</button></div>${CHR[ch.c].free ? '' : `<div class="gslots alcs">${SLC.map(sl => alSlot(ch, sl, selSl)).join('')}</div>`}` : addCh}<div class="gslots">${slotsOf(u).map(sl => alSlot(u, sl, selSl)).join('')}</div>${alDisBtn(u)}</div>`;
   return `<div data-u="${u.uid}" class="alr${u.pos ? ' onf' : ''}${open ? ' open' : ''} ro-${typeof roleOf === 'function' ? roleOf(u) || 'x' : 'x'} st${u.s || 1}">${head}${alVals(u)}${alPrev(u, selCh, selIt, selSl)}${open ? full : mini + more}</div>`;
 }
@@ -54154,12 +54681,12 @@ for (const f in NEUF) (VOLK[f].nem || []).forEach((n, i) => (NLEAD[`nl:${f}:${i}
 for (const k in NLEAD) if (NBILD.own[NLEAD[k].n]) CPX_OWN[k] = NBILD.own[NLEAD[k].n];
 {
   /* cpxPaint liest CHR[c]: für Anführer kurz einen Eintrag anlegen (Feldherr des Heeres) */
-  cpxPaint = huelle('cpxPaint', cpxPaint, function (weiter, c) {
+  cpxPaint = huelle('cpxPaint', cpxPaint, function (weiter, c, id) {
     const L = NLEAD[c];
-    if (!L || CHR[c]) return weiter(c);
+    if (!L || CHR[c]) return weiter(c, id);
     CHR[c] = { n: L.n, fac: L.f, gen: 1, ic: 'ic-GE' };
     try {
-      return weiter(c);
+      return weiter(c, id);
     } finally {
       delete CHR[c];
     }
@@ -62445,7 +62972,7 @@ const gearOwner = k => {
       dd.mv = true;
       dd.g = document.createElement('div');
       dd.g.className = 'dragg';
-      dd.g.innerHTML = u ? tokSVG(u.t, 0, u.s, u.ench || u.el) : ch ? chSVG(ch.c) : itemSVG(it);
+      dd.g.innerHTML = u ? tokSVG(u.t, 0, u.s, u.ench || u.el) : ch ? chSVG(ch.c, 0, ch.id) : itemSVG(it);
       document.body.appendChild(dd.g);
     }
     /* mit dem Finger gezogen schwebt die Marke über der Fingerkuppe (wie auf der Karte, 41-board.js) */

@@ -57,7 +57,7 @@ const gearOwner = k => {
       dd.mv = true;
       dd.g = document.createElement('div');
       dd.g.className = 'dragg';
-      dd.g.innerHTML = u ? tokSVG(u.t, 0, u.s, u.ench || u.el) : ch ? chSVG(ch.c) : itemSVG(it);
+      dd.g.innerHTML = u ? tokSVG(u.t, 0, u.s, u.ench || u.el) : ch ? chSVG(ch.c, 0, ch.id) : itemSVG(it);
       document.body.appendChild(dd.g);
     }
     /* mit dem Finger gezogen schwebt die Marke über der Fingerkuppe (wie auf der Karte, 41-board.js) */

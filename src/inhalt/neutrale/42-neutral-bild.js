@@ -39,12 +39,12 @@ for (const f in NEUF) (VOLK[f].nem || []).forEach((n, i) => (NLEAD[`nl:${f}:${i}
 for (const k in NLEAD) if (NBILD.own[NLEAD[k].n]) CPX_OWN[k] = NBILD.own[NLEAD[k].n];
 {
   /* cpxPaint liest CHR[c]: für Anführer kurz einen Eintrag anlegen (Feldherr des Heeres) */
-  cpxPaint = huelle('cpxPaint', cpxPaint, function (weiter, c) {
+  cpxPaint = huelle('cpxPaint', cpxPaint, function (weiter, c, id) {
     const L = NLEAD[c];
-    if (!L || CHR[c]) return weiter(c);
+    if (!L || CHR[c]) return weiter(c, id);
     CHR[c] = { n: L.n, fac: L.f, gen: 1, ic: 'ic-GE' };
     try {
-      return weiter(c);
+      return weiter(c, id);
     } finally {
       delete CHR[c];
     }

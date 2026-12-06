@@ -144,7 +144,7 @@ function alcOutHTML() {
   } else if (O.type === 'ch') {
     const ch = allCh().find(x => x.id === O.cid);
     if (!ch) return '';
-    ic = chSVG(ch.c);
+    ic = chSVG(ch.c, 0, ch.id);
     nm = CHR[ch.c].n;
     kd = rarTag(O.q) + ' Charakter · im Reiter „Armeelager“ einem Regiment zuweisen';
     body = `<p>${chTxt(ch)}</p>`;
