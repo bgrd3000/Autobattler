@@ -1,0 +1,23 @@
+// Fünf neue Wanderer, Gurkolfs Eigenheit, feste Namen (33-helden-wanderer.js, Florens 5./6.12.)
+const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; } else console.log('ok', m); };
+const NEU = ['wPL', 'wLR', 'wRS', 'wGU', 'wIL'];
+chk(NEU.every(c => HERO[c] && HERO[c].hf === '*' && CHR[c] && CHR[c].hero), 'fünf neue Helden, alle Wanderer und als Charaktere angemeldet');
+chk(['Pierre Le Grand', 'Leopold Ranke', 'Raffax Schädelspalter', 'Gurkolf', 'Der Iltis'].every(n => NEU.some(c => HERO[c].n === n)), 'Namen wie vorgegeben');
+chk(NEU.every(c => HERO[c].art && RELI[HERO[c].art[0]]), 'jeder mit eigenem Artefakt');
+let pix = '';
+try { pix = NEU.map(c => (typeof chSVG === 'function' ? chSVG(c) : '')).join(''); } catch (e) { pix = 'FEHLER ' + e.message; }
+chk(pix.length > 100 && !/FEHLER|undefined|NaN/.test(pix), 'Porträts zeichnen ohne Fehler');
+chk(NEU.every(c => CPX_OWN[c]), 'eigene Porträt-Merkmale');
+// Gurkolf in der Schlacht: Ideen kommen, mal Zauber, mal Verwirrung
+let zaub = 0, wirr = 0, n = 0;
+for (let i = 0; i < 12; i++) {
+  const A = Object.keys(U).filter(t => U[t].fac === 'or' && !U[t].king && !U[t].cre && !U[t].rare).slice(0, 4).map(t => mk(t, ''));
+  const B = Object.keys(U).filter(t => U[t].fac === 'zw' && !U[t].king && !U[t].cre && !U[t].rare).slice(0, 4).map(t => mk(t, ''));
+  A[0].ch = { id: 990, c: 'wGU', lv: 3, q: 2 };
+  const m = mkMap(1); place(A, 0, m); place(B, 1, m);
+  const r = simulate(A, B, false, null, null, { map: m, w: 'klar' });
+  n++;
+  for (const f of r.frames) for (const e of f.ev || []) { if (e.k === 'zaub' && /Gurkolf/.test(e.nm || '')) zaub++; if (e.k === 'gurk') wirr++; }
+}
+chk(zaub > 0 && wirr > 0 && zaub > wirr, `Gurkolf: eigene Ideen in ${n} Schlachten – ${zaub} Zauber, ${wirr}× verwirrt`);
+chk(/Gurkolf hat eine eigene Idee/.test(evTxt({ k: 'gurk', side: 0, n: Object.keys(U)[0] })), 'Schlachtlog nennt die Verwirrung');

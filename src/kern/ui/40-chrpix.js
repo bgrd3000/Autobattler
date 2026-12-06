@@ -79,6 +79,8 @@ const CPX_HERO = {
   wMC: { gear: 'banner', cl: '#2a2a34', ac: '#9a9aa8', x: ['raven'] },
   wFR: { hat: 'hood', cl: '#2a3a7a', beard: 'beardDwarf', hr: '#e8e8f0', x: ['stars'] }
 };
+/* Porträts der neuen Wanderer (33-helden-wanderer.js) */
+if (typeof HELDW_PIX !== 'undefined') Object.assign(CPX_HERO, HELDW_PIX);
 for (const c in CPX_HERO) CPX_OWN[c] = { ...(CPX_OWN[c] || {}), ...CPX_HERO[c] };
 /* Frau am Namen erkennen (Endungen der deutschen Berufsbezeichnungen), sonst Mann */
 const cpxSex = (c, C) => (CPX_OWN[c] && CPX_OWN[c].sex) || (/(in|schwester|hexe|herrin|zauberin)$/i.test(C.n.split(' ').pop()) ? 'w' : 'm');
