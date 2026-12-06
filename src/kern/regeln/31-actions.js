@@ -192,7 +192,7 @@ function combineA() {
   if (!k) return;
   /* neue Völker: Stufe 3 braucht einen seltenen Element-Stein (19-volk.js) */
   if (!volkNeedPay(k, S.stash)) {
-    S.msg = `${U[k].n} braucht einen ${RES[U[k].needEl].n}-Stein im Lager.`;
+    S.msg = volkNeedWhy(k, S.stash);
     return;
   }
   S.selS = [];

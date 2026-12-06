@@ -17249,7 +17249,20 @@ function regVolk(f, V) {
 }
 /* Stufe 3 mit seltenem Stein (Welkender Hain: Leben oder Tod, Moorbrut: Tiefe): Kombinationen mit needEl brauchen beim
    Kombinieren einen solchen Element-Stein aus dem Lager (er wird verbraucht). volkNeedOk prüft, volkNeedPay nimmt ihn. */
-const volkNeedIx = (k, stash) => (U[k] && U[k].needEl ? (stash || []).findIndex(s => s && s.type === 'st' && s.k === U[k].needEl) : -2),
+/* Sperren für Kombinationen (z. B. Einzigartige, 19-stufe3.js): je Modul eine Funktion (k, stash) → Grund oder ''.
+   Das Lager zeigt, wem die Kombination gehört (S.stash: dir, ai.stash: einem KI-Heer). */
+const COMBOSPERRE = [],
+  volkSperre = (k, stash) => {
+    for (const f of COMBOSPERRE) {
+      const t = f(k, stash);
+      if (t) return t;
+    }
+    return '';
+  };
+const volkNeedIx = (k, stash) =>
+    volkSperre(k, stash) ? -1 : U[k] && U[k].needEl ? (stash || []).findIndex(s => s && s.type === 'st' && s.k === U[k].needEl) : -2,
+  /* warum nicht: Sperre oder fehlender Stein */
+  volkNeedWhy = (k, stash) => volkSperre(k, stash) || (U[k] && U[k].needEl && RES[U[k].needEl] ? `${U[k].n} braucht einen ${RES[U[k].needEl].n}-Stein im Lager.` : ''),
   volkNeedOk = (k, stash) => volkNeedIx(k, stash) !== -1,
   volkNeedPay = (k, stash) => {
     const i = volkNeedIx(k, stash);
@@ -18270,6 +18283,55 @@ const volkOfU = o => {
     gfEll(g, 0, 0.2 * r, 0.2 * r, 0.16 * r, GF_SIDE[s.side].cl, 0, 1);
   }
 }
+
+/* Autobattler · Stufe 3 braucht einen Stein, und je Volk eine einzigartige Einheit (Florens, 6.12., Ideenliste Prio 21/22).
+   Doc: claude/stufe3-stein-unikate.md
+   - Stein (Prio 21, Florens: „Bei den neuen Völkern braucht man einen Stein zum Bauen. Das hätte ich bei anderen Völkern
+     auch gerne für Stufe 3“): Jede Stufe-3-Einheit eines Volkes ohne needEl bekommt einen Grund-Element-Stein, der beim
+     Kombinieren verbraucht wird (19-volk.js). Wahl je Einheit in S3EL, sonst nach Rolle (S3ROLLE).
+     Die KI bekommt ab S3Q.ab manchmal den Stein, den sie für ein Stufe-2-Paar braucht (S3Q.ki je Runde).
+   - Einzigartig (Prio 22, „1 Unikat je Volk, stärker“): je Volk eine Stufe-3-Einheit (UNIK). Sie ist stärker
+     (UNIKQ: LP, Angriff, Wert) und steht höchstens einmal im Heer – im Feld, in der Reserve oder als seltene Abart.
+     Gilt auch für die KI. UNIKQ.feldzug = 1: nur einmal je Feldzug (auch nach Verlust nicht neu).
+   Läuft nach den Völkern (19-volk-*.js) und vor den seltenen Abarten (19-rare-combo.js), damit diese Stein und Stärke erben.
+   Sperre, KI-Hilfe, Schild und Regeltext: 33-stufe3.js. */
+
+const S3Q = { ab: 5, ki: 0.35 };
+/* Stein je Einheit (F Feuer, I Wasser, B Luft, R Erde, D Dunkelheit) */
+const S3EL = {
+  bAG: 'D', bBK: 'R', bBS: 'F', bGH: 'R', bKW: 'R',
+  eGG: 'D', eHA: 'B', eSG: 'B', eSV: 'D', eTR: 'D', eUP: 'I',
+  hGK: 'R', hKD: 'F', hKR: 'R', hSS: 'B', hSW: 'I',
+  oFW: 'R', oFZ: 'F', oGS: 'B', oHB: 'R', oRO: 'F',
+  zHD: 'F', zJG: 'R', zKK: 'F', zSR: 'B', zWF: 'R',
+  rFW: 'B', rGA: 'I'
+};
+/* künftige Stufe-3-Einheiten ohne Eintrag: nach Rolle */
+const S3ROLLE = { artillerie: 'F', schuetzen: 'F', reiter: 'B', flieger: 'B', magier: 'D', monster: 'D', horde: 'R', '': 'R' };
+const s3Rolle = c => roleKey(c);
+
+/* Einzigartige je Volk; Stärke als Faktor bzw. Aufschlag */
+const UNIK = { ba: 'bBK', de: 'eTR', he: 'hKR', or: 'oRO', zw: 'zJG', gr: 'gUR', mb: 'rKT' };
+const UNIKQ = { hp: 1.3, atk: 2, val: 1.25, feldzug: 0 };
+const unikOf = c => (U[c] && U[c].unik ? U[c].unik : '');
+
+for (const c in U) {
+  const T = U[c];
+  if (T.tier !== 3 || T.cre || T.king || T.rsec || !FAC[T.fac]) continue;
+  if (!T.needEl) {
+    const k = S3EL[c] || S3ROLLE[s3Rolle(c)] || 'R';
+    if (RES[k]) T.needEl = k;
+  }
+  if (UNIK[T.fac] === c) {
+    T.unik = c;
+    T.hp = Math.round(T.hp * UNIKQ.hp);
+    if (T.lpm) T.lpm = +(T.lpm * UNIKQ.hp).toFixed(2);
+    T.atk += UNIKQ.atk;
+    T.val = +(T.val * UNIKQ.val).toFixed(1);
+    T.dx = `${T.dx ? T.dx + '. ' : ''}Einzigartig: nur einmal im Heer, dafür stärker`;
+  }
+}
+
 
 /* Autobattler · Neutrale Heere: Banditen, Renegaten, Raubritter, Monster (Florens, 3.12.2026, 09:43).
    Multiple-Choice: tauchen als Feld in der Kartenwahl und über Ereignisse auf; vier Heere zu je 4–5 Einheiten;
@@ -22598,6 +22660,148 @@ regOrt('obsidian', {
     }
   },
   stimmung: { d: ['10,4,16', 0.62, 2.5, 10], l: [['180,120,255', 0.45, 5]], p: ['ember', ['200,140,255'], 30] }
+});
+
+/* Autobattler · Elementar-Ort „Der Glutkessel“ (Florens, 6.12., Ideenliste Prio 20: Orte, an denen Elementare beschworen werden).
+   Schlachtfeld, Ort und Stimmung wie jeder besondere Ort (regOrt, 20-ort-register.js). Belohnung: elOrtWin
+   (33-elementar-orte.js) – der Sieger beschwört ein Feuer-Elementar; ein Feuer-Stein aus dem Lager bestimmt die Stufe (Güte 1–3). */
+regOrt('elfeuer', {
+  karte: {
+    n: 'Der Glutkessel',
+    site: 'elfeuer',
+    bio: 'asche',
+    d: 'Ein erloschener Krater, in dessen Grund noch immer Glut atmet. Wer ihn hält, kann das Feuer rufen.',
+    lava: mir([40, 50, 3], [24, 38, 1.6]),
+    ash: mir([30, 46, 9], [62, 30, 5]),
+    hills: mir([8, 58, 6, 0.4, 1.4, 0])
+  },
+  ort: {
+    n: 'Der Glutkessel',
+    w: 'der Sieger beschwört ein Feuer-Elementar (ein Feuer-Stein im Lager bestimmt die Stufe)',
+    win: who => elOrtWin('F', 'elfeuer', who),
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 4 * u, 3 * u);
+      D.ell(X, Y, 4 * u, 3 * u), D.fill('#3a2a22', '#120a06', 0.35);
+      D.ell(X, Y, 2.6 * u, 1.9 * u), D.fill('#ff6a1a', '#7a2a08', 0.2);
+      D.ell(X, Y - 0.2 * u, 1.4 * u, 1 * u), D.fill('#ffd27a');
+      D.poly([[X - 0.6, Y], [X, Y - 2.6], [X + 0.6, Y]], u, X, Y), D.fill('rgba(255,180,60,0.8)');
+    }
+  },
+  stimmung: { d: ['30,10,4', 0.5, 3, 12], l: [['255,110,40', 0.6, 6], ['255,220,120', 0.5, 2.4]], p: ['ember', ['255,140,50', '255,210,90'], 60] }
+});
+
+/* Autobattler · Elementar-Ort „Der Quellsee“ (Florens, 6.12., Ideenliste Prio 20: Orte, an denen Elementare beschworen werden).
+   Schlachtfeld, Ort und Stimmung wie jeder besondere Ort (regOrt, 20-ort-register.js). Belohnung: elOrtWin
+   (33-elementar-orte.js) – der Sieger beschwört ein Wasser-Elementar; ein Wasser-Stein aus dem Lager bestimmt die Stufe (Güte 1–3). */
+regOrt('elwasser', {
+  karte: {
+    n: 'Der Quellsee',
+    site: 'elwasser',
+    bio: 'sumpf',
+    d: 'Ein See ohne Zufluss, der nie austrocknet. In mondlosen Nächten steigt aus ihm eine Gestalt aus Wasser.',
+    lakes: mir([40, 50, 6, 4, 1.4], [18, 30, 3, 2.4, 1.2]),
+    swamp: mir([28, 40, 4], [62, 34, 4.4]),
+    forest: mir([6, 62, 5, 1.4, 80])
+  },
+  ort: {
+    n: 'Der Quellsee',
+    w: 'der Sieger beschwört ein Wasser-Elementar (ein Wasser-Stein im Lager bestimmt die Stufe)',
+    win: who => elOrtWin('I', 'elwasser', who),
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 4 * u, 3 * u);
+      D.ell(X, Y, 4 * u, 2.8 * u), D.fill('#2a5a7a', '#0e2a3a', 0.3);
+      D.ell(X, Y, 2.8 * u, 1.8 * u), D.fill('#5ab4ff');
+      D.ell(X - 0.8 * u, Y - 0.5 * u, 1.2 * u, 0.5 * u), D.fill('rgba(255,255,255,0.35)');
+      D.poly([[X - 0.5, Y + 0.4], [X, Y - 2.4], [X + 0.5, Y + 0.4]], u, X, Y), D.fill('rgba(170,225,255,0.75)');
+    }
+  },
+  stimmung: { d: ['8,20,34', 0.4, 3, 10], l: [['120,200,255', 0.5, 6], ['220,245,255', 0.4, 2.4]], p: ['fog', ['190,225,255'], 30] }
+});
+
+/* Autobattler · Elementar-Ort „Die Windharfe“ (Florens, 6.12., Ideenliste Prio 20: Orte, an denen Elementare beschworen werden).
+   Schlachtfeld, Ort und Stimmung wie jeder besondere Ort (regOrt, 20-ort-register.js). Belohnung: elOrtWin
+   (33-elementar-orte.js) – der Sieger beschwört ein Luft-Elementar; ein Luft-Stein aus dem Lager bestimmt die Stufe (Güte 1–3). */
+regOrt('elluft', {
+  karte: {
+    n: 'Die Windharfe',
+    site: 'elluft',
+    bio: 'steppe',
+    d: 'Auf einem kahlen Hügel stehen Steine mit Löchern, durch die der Wind singt. Wer den Ton trifft, ruft den Sturm.',
+    hills: mir([40, 50, 7, 0.5, 1.6, 0], [12, 30, 5, 0.3, 1.4, 20]),
+    rubble: mir([30, 44, 1.6], [56, 40, 1.4]),
+    marks: mirM(['obelisk', 24, 52, 2])
+  },
+  ort: {
+    n: 'Die Windharfe',
+    w: 'der Sieger beschwört ein Luft-Elementar (ein Luft-Stein im Lager bestimmt die Stufe)',
+    win: who => elOrtWin('B', 'elluft', who),
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3.6 * u, 2.4 * u);
+      for (const dx of [-2.4, -0.8, 0.8, 2.4]) {
+        D.rect(X + (dx - 0.4) * u, Y - 2.6 * u, 0.8 * u, 3.4 * u), D.fill('#b8b4aa', '#5a564e', 0.2);
+        D.circ(X + dx * u, Y - 1.6 * u, 0.25 * u), D.fill('#3a3630');
+      }
+      D.ell(X, Y - 3.2 * u, 3.4 * u, 0.6 * u), D.fill('rgba(225,245,255,0.45)');
+    }
+  },
+  stimmung: { d: ['20,26,34', 0.3, 3, 14], l: [['220,240,255', 0.45, 6]], p: ['dust', ['230,240,250', '200,215,230'], 50] }
+});
+
+/* Autobattler · Elementar-Ort „Das Herz des Berges“ (Florens, 6.12., Ideenliste Prio 20: Orte, an denen Elementare beschworen werden).
+   Schlachtfeld, Ort und Stimmung wie jeder besondere Ort (regOrt, 20-ort-register.js). Belohnung: elOrtWin
+   (33-elementar-orte.js) – der Sieger beschwört ein Erde-Elementar; ein Erde-Stein aus dem Lager bestimmt die Stufe (Güte 1–3). */
+regOrt('elerde', {
+  karte: {
+    n: 'Das Herz des Berges',
+    site: 'elerde',
+    bio: 'heide',
+    d: 'Ein Felsenkreis, in dessen Mitte der Boden pocht wie ein Herz. Wer ihn verteidigt, weckt den Berg.',
+    hills: mir([22, 36, 7, 0.6, 1.4, 0], [60, 26, 6, 0.5, 1.4, 30]),
+    rubble: mir([34, 46, 2.4], [48, 40, 2]),
+    forest: mir([6, 62, 5, 1.4, 70])
+  },
+  ort: {
+    n: 'Das Herz des Berges',
+    w: 'der Sieger beschwört ein Erde-Elementar (ein Erde-Stein im Lager bestimmt die Stufe)',
+    win: who => elOrtWin('R', 'elerde', who),
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 4 * u, 3 * u);
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * Math.PI * 2;
+        D.circ(X + Math.cos(a) * 3 * u, Y + Math.sin(a) * 2.2 * u, 0.7 * u), D.fill('#8a7a62', '#3a3226', 0.2);
+      }
+      D.ell(X, Y, 1.6 * u, 1.2 * u), D.fill('#c08a4f', '#5a3a1a', 0.25);
+      D.ell(X, Y, 0.7 * u, 0.5 * u), D.fill('#ffcf7a');
+    }
+  },
+  stimmung: { d: ['24,18,10', 0.4, 3, 12], l: [['220,160,90', 0.45, 5]], p: ['dust', ['190,160,120'], 40] }
+});
+
+/* Autobattler · Elementar-Ort „Der Schattenbrunnen“ (Florens, 6.12., Ideenliste Prio 20: Orte, an denen Elementare beschworen werden).
+   Schlachtfeld, Ort und Stimmung wie jeder besondere Ort (regOrt, 20-ort-register.js). Belohnung: elOrtWin
+   (33-elementar-orte.js) – der Sieger beschwört ein Dunkelheit-Elementar; ein Dunkelheit-Stein aus dem Lager bestimmt die Stufe (Güte 1–3). */
+regOrt('eldunkel', {
+  karte: {
+    n: 'Der Schattenbrunnen',
+    site: 'eldunkel',
+    bio: 'totes',
+    d: 'Ein Brunnen ohne Grund mitten im toten Land. Kein Licht reicht hinein – aber manches kommt heraus.',
+    ruins: [[40, 50, 5], ...mir([20, 32, 3])],
+    rubble: mir([30, 44, 2], [56, 38, 1.8]),
+    hills: mir([8, 60, 6, 0.4, 1.4, 0])
+  },
+  ort: {
+    n: 'Der Schattenbrunnen',
+    w: 'der Sieger beschwört ein Dunkelheit-Elementar (ein Dunkelheit-Stein im Lager bestimmt die Stufe)',
+    win: who => elOrtWin('D', 'eldunkel', who),
+    draw: (g, X, Y, u, D) => {
+      D.sh(X, Y, 3.4 * u, 2.6 * u);
+      D.ell(X, Y, 3.2 * u, 2.4 * u), D.fill('#4a4450', '#18141c', 0.35);
+      D.ell(X, Y, 2.2 * u, 1.6 * u), D.fill('#08060c');
+      D.ell(X, Y - 0.2 * u, 1.2 * u, 0.8 * u), D.fill('rgba(138,107,184,0.55)');
+    }
+  },
+  stimmung: { d: ['10,6,16', 0.6, 3, 14], l: [['138,107,184', 0.45, 5]], p: ['fog', ['90,70,120'], 35] }
 });
 
 /* Autobattler · Natürlicher Kartenaufbau (Florens 5.12., Ideenliste Prio 10 „Karten-Review“ – MC: Flüsse, Symmetrie
@@ -28859,7 +29063,7 @@ function combineA() {
   if (!k) return;
   /* neue Völker: Stufe 3 braucht einen seltenen Element-Stein (19-volk.js) */
   if (!volkNeedPay(k, S.stash)) {
-    S.msg = `${U[k].n} braucht einen ${RES[U[k].needEl].n}-Stein im Lager.`;
+    S.msg = volkNeedWhy(k, S.stash);
     return;
   }
   S.selS = [];
@@ -35155,6 +35359,999 @@ function chronHTML() {
 }
 const chronRules = () =>
   `<b>Chronik:</b> Das Spiel schreibt mit, was dein Heer erlebt – Siege und Niederlagen gegen benannte Generäle, Taten und Schande, Helden, Ruf, späte Folgen. Am Ende des Feldzugs steht die Chronik unter dem Ergebnis, mit einem Titel für dein Heer (nach Ruf oder Stil und dem Ort deines größten Sieges). Der Titel steht auch in der Bestenliste.`;
+
+/* Autobattler · Elementar-Orte (Florens, 6.12., Ideenliste Prio 20: „Orte, an denen Elementare beschworen werden können.
+   Liste der Elementare ausbauen: je Gütestufe ein Elementar.“ Entschieden: Elementar-Ort als besonderes Schlachtfeld).
+   Doc: claude/elementar-orte.md
+   - Fünf Orte (src/inhalt/orte/ort-el*.js), je Grund-Element einer: Feuer, Wasser, Luft, Erde, Dunkelheit. Sie kommen
+     wie alle besonderen Orte selten in die Kartenwahl und sind einmalig je Feldzug (33-sites2.js).
+   - Wer dort siegt, beschwört ein Elementar dieses Elements in die Reserve. Je Güte eines Element-Steins ein Elementar:
+     Güte 1 → Stufe 1 (z. B. Salamander), Güte 2 → Stufe 2 (Feuerelementar), Güte 3 → Stufe 3 (Phönix). Der beste
+     passende Stein im Lager wird verbraucht; ohne Stein ruft der Ort selbst ein Elementar der Stufe ELOQ.ohne.
+   - Ein KI-Heer, das den Ort gewinnt, bekommt ein Elementar der Stufe ELOQ.ki. */
+
+const ELOQ = { ohne: 1, ki: 2 };
+/* Elementar zu Element (Kleinbuchstabe) und Güte 1–3 – aus den Elementarwesen (CREC, 11-units.js) */
+const elOrtT = (el, q) => CREC[el + Math.max(1, Math.min(3, q))] || '';
+function elOrtWin(K, k, who) {
+  const el = RES[K] ? RES[K].el : '',
+    n = (SITE2[k] || {}).n || '';
+  if (!el) return null;
+  if (who !== 'me') {
+    const t = elOrtT(el, ELOQ.ki);
+    if (t) who.units.push(mk(t, ''));
+    return {};
+  }
+  /* bester passender Stein im Lager */
+  let i = -1;
+  S.stash.forEach((s, j) => {
+    if (s && s.type === 'st' && s.k === K && (i < 0 || stQ(s) > stQ(S.stash[i]))) i = j;
+  });
+  const q = i >= 0 ? Math.min(3, stQ(S.stash[i])) : ELOQ.ohne,
+    t = elOrtT(el, q);
+  if (!t) return null;
+  if (i >= 0) S.stash.splice(i, 1);
+  S.units.push(mk(t));
+  return {
+    gen: 1,
+    kick: 'Beschworen',
+    h: n,
+    ic: unitIcon(t),
+    t3: U[t].n,
+    note: `${i >= 0 ? `Euer ${RES[K].n}-Stein (Güte ${q}) bestimmt die Stufe: ` : `Ohne ${RES[K].n}-Stein ruft der Ort selbst – `}Elementar der Stufe ${U[t].tier}. Steht in deiner Reserve.`
+  };
+}
+REAKX.push(
+  () =>
+    `<b>Elementar-Orte:</b> Fünf besondere Schlachtfelder (Glutkessel, Quellsee, Windharfe, Herz des Berges, Schattenbrunnen). Wer dort siegt, beschwört ein Elementar ihres Elements in die Reserve – ein passender Element-Stein im Lager bestimmt die Stufe (Güte 1, 2 oder 3) und wird verbraucht.`
+);
+
+/* Autobattler · Stufe 3 mit Stein und Einzigartige – Laufzeit (Daten und Werte: 19-stufe3.js). Doc: claude/stufe3-stein-unikate.md
+   Sperre für Einzigartige (COMBOSPERRE in 19-volk.js), „schon gebaut“ merken, Stein-Hilfe für die KI, Schild, Regeltext. */
+/* Heer zum Lager: dein Lager → dein Heer, sonst das KI-Heer mit diesem Lager */
+const s3Heer = stash => {
+  if (!S) return null;
+  if (stash === S.stash) return { units: S.units, me: 1 };
+  const ai = (S.ai || []).find(a => a.stash === stash);
+  return ai ? { units: ai.units, ai } : null;
+};
+const unikHat = (c, units) => (units || []).some(u => u && U[u.t] && (u.t === c || unikOf(u.t) === c || (U[u.t].src || []).includes(c)));
+COMBOSPERRE.push((k, stash) => {
+  const c = unikOf(k);
+  if (!c) return '';
+  const H = s3Heer(stash);
+  if (!H) return '';
+  if (unikHat(c, H.units)) return `${U[c].n} ist einzigartig und steht schon in deinem Heer.`;
+  if (UNIKQ.feldzug && H.me && (S.unikGebaut || []).includes(c)) return `${U[c].n} ist einzigartig – in diesem Feldzug schon einmal gebaut.`;
+  return '';
+});
+/* gebaut merken (für UNIKQ.feldzug) */
+{
+  combine = huelle('combine', combine, function (weiter, a, b, pool) {
+    const k = comboOf(a, b),
+      mine = S && S.units && S.units.includes(a);
+    const r = weiter(a, b, pool);
+    if (mine && unikOf(k) && !(S.unikGebaut = S.unikGebaut || []).includes(unikOf(k))) S.unikGebaut.push(unikOf(k));
+    return r;
+  });
+}
+hookOn('newRun', () => {
+  S.unikGebaut = [];
+});
+
+/* KI: ab Runde S3Q.ab bekommt sie manchmal den Stein für ein Stufe-2-Paar, das sie kombinieren könnte */
+hookOn('round', () => {
+  if (!S || S.mp || !S.fac || S.round < S3Q.ab) return;
+  (S.ai || []).forEach(ai => {
+    if (Math.random() >= S3Q.ki) return;
+    const us = (ai.units || []).filter(u => U[u.t] && U[u.t].tier === 2);
+    for (let i = 0; i < us.length; i++)
+      for (let j = i + 1; j < us.length; j++) {
+        const k = us[i].s === us[j].s ? comboOf(us[i], us[j]) : '';
+        if (!k || !U[k].needEl || volkSperre(k, ai.stash)) continue;
+        if (ai.stash.some(s => s && s.type === 'st' && s.k === U[k].needEl)) return;
+        ai.stash.push({ type: 'st', k: U[k].needEl, q: 1 });
+        return;
+      }
+  });
+});
+
+/* Schild in der Heeresliste */
+UNITTAGS.push(u => (u && unikOf(u.t) ? ' <span class="tag unik">✦ einzigartig</span>' : ''));
+REAKX.push(
+    () =>
+      `<b>Stufe 3 braucht einen Stein:</b> Jede Einheit der Stufe 3 braucht beim Kombinieren einen Element-Stein aus dem Lager (er wird verbraucht) – welcher, steht im Kombinieren-Knopf und im Stammbaum. <b>Einzigartig:</b> Jedes Volk hat eine besonders starke Einheit der Stufe 3 (${Object.values(UNIK)
+        .filter(c => U[c])
+        .map(c => U[c].n)
+        .join(', ')}); sie steht höchstens einmal im Heer.`
+  );
+
+/* Autobattler · Gesinnungen (Florens, 6.12., Ideenliste Prio 17: „Mehr Gesinnungen und entsprechende Entscheidungen“).
+   Doc: claude/gesinnung.md
+   Neben Gnade ↔ Härte (Ruf, 33-ruf.js) vier weitere Achsen (S.ges[Achse], GESQ.min … GESQ.max):
+     eh  Ehre ↔ List          gi  Großzügigkeit ↔ Gier
+     gl  Glaube ↔ Wissen      or  Ordnung ↔ Freiheit
+   - Ereignis-Wahlen verschieben sie (GESW, Schlüssel 'karte:Wahl'); neue Karten (Paare, Gespräche, Story) rufen
+     gesAdd(Achse, d, Grund) selbst.
+   - Ab ±GESQ.lv1 gilt eine Stufe, ab ±GESQ.lv2 die starke (GESA[Achse].p/m) mit einer Wirkung in der Schlacht bzw.
+     im Feldzug. Die Kopfzeile zeigt die Stufen (gesHead), der Rundentext Stufenwechsel, die Chronik ebenso.
+   - Gefährten und Wanderer haben eine Haltung je Achse (GESH): Sie sagen etwas dazu; die Gefährten gewinnen oder
+     verlieren Treue (S.gefT wie in 33-gef-meinung.js – wer zu tief fällt, verlässt das Heer).
+   - Feindliche Generäle sprechen starke Gesinnungen an (ECHO).
+   Neue Wahl mit Gesinnung: Eintrag in GESW. Neue Achse: Eintrag in GESA, GESH, GESW. */
+
+const GESQ = { min: -10, max: 10, lv1: 4, lv2: 8, say: 2 };
+/* p = Pol +, m = Pol −: n Name der Stufe (1, 2), d Wirkung (1, 2) */
+const GESA = {
+  eh: {
+    n: 'Ehre ↔ List',
+    p: { n: ['Ehrbar', 'Ritterlich'], d: ['eigene Regimenter +1 Mut', 'eigene Regimenter +2 Mut'] },
+    m: { n: ['Listig', 'Verschlagen'], d: ['eigene Regimenter +1 Initiative', 'eigene Regimenter +2 Initiative'] }
+  },
+  gi: {
+    n: 'Großzügigkeit ↔ Gier',
+    p: { n: ['Großzügig', 'Freigebig'], d: ['jede 3. Runde: Treue aller Gefährten +1', 'jede 2. Runde: Treue aller Gefährten +1'] },
+    m: { n: ['Gierig', 'Raffgierig'], d: ['nach jedem Sieg 1 Rohstoff', 'nach jedem Sieg 2 Rohstoffe'] }
+  },
+  gl: {
+    n: 'Glaube ↔ Wissen',
+    p: { n: ['Gläubig', 'Fromm'], d: ['eigene Regimenter +5 % LP', 'eigene Regimenter +10 % LP'] },
+    m: { n: ['Wissbegierig', 'Gelehrt'], d: ['Fernkämpfer +1 Angriff', 'Fernkämpfer +2 Angriff'] }
+  },
+  or: {
+    n: 'Ordnung ↔ Freiheit',
+    p: { n: ['Geordnet', 'Eisern'], d: ['Fußvolk +1 Rüstung', 'Fußvolk +1 Rüstung, +1 Mut'] },
+    m: { n: ['Frei', 'Ungebunden'], d: ['Reiter und Flieger +1 Angriff', 'Reiter und Flieger +2 Angriff'] }
+  }
+};
+/* Ereignis-Wahl → Gesinnung */
+const GESW = {
+  'duell:Antreten': { eh: 2 },
+  'duell:Ablehnen': { eh: -1 },
+  'nebel:Überfall wagen': { eh: -2 },
+  'nebel:Späher aussenden': { eh: -1 },
+  'volk_de:Ihn benutzen': { eh: -2 },
+  'volk_de:Exempel statuieren': { or: 2 },
+  'fol_bote:Seine Offiziere bestechen': { eh: -2, gi: 1 },
+  'erzfeind:Den Schwur erwidern': { eh: 2 },
+  'erzfeind:Kopfgeld aussetzen': { eh: -1 },
+  'erzfeind:Seine Schwäche suchen': { eh: -2, gl: -1 },
+  'gefKV:Eine Lücke in den Regeln suchen lassen': { eh: -1 },
+  'pulverfass:Mine legen': { eh: -1 },
+  'diebe:Falle stellen': { eh: -1 },
+  'spTurnier:Turnier abhalten': { eh: 1 },
+  'rache:Schwur annehmen': { eh: 1 },
+  'fol_treue:Ihnen vertrauen': { eh: 1 },
+  'fol_treue:Den Boten abfangen': { eh: -1 },
+  'bote1:Ausrauben': { gi: -1 },
+  'fest:Beute verteilen': { gi: 2 },
+  'fest:Weiterfeiern': { or: -2 },
+  'deserteure:Sold zahlen': { gi: 1 },
+  'deserteure:Ziehen lassen': { or: -1 },
+  'gefangene:Freilassen': { gi: 1 },
+  'gefangene:Lösegeld': { gi: -2 },
+  'ruhm:Tribut fordern': { gi: -2 },
+  'grab:Plündern': { gi: -2 },
+  'turm:Plündern': { gi: -1 },
+  'markt:Feilschen': { gi: -1 },
+  'dorf:Palisaden kaufen': { gi: 1 },
+  'dorf:Requirieren': { gi: -2 },
+  'muehle:Helfen': { gi: 2 },
+  'muehle:Mehl requirieren': { gi: -1 },
+  'rufBitte:Helfen': { gi: 2 },
+  'rufBitte:Ihre Söhne nehmen': { gi: -1 },
+  'rufFurcht:Alles nehmen': { gi: -2 },
+  'rufFurcht:Schonen': { gi: 1 },
+  'fol_aufstand:Den Tribut zurückgeben': { gi: 2 },
+  'fol_aufstand:Niederschlagen': { or: 2 },
+  'vrBesiegt:Entwaffnen': { gi: -1 },
+  'verzweiflung:Doppelte Ration': { gi: 1 },
+  'koloss:Gaben nehmen': { gi: -1 },
+  'koloss:Gaben bringen': { gi: 1, gl: 1 },
+  'fol_dank:Ihre Vorräte annehmen': { gi: -1 },
+  'edel:Verkaufen': { gi: -1 },
+  'sRezept:Das Buch verkaufen': { gi: -1 },
+  'fremde:Gemeinsames Mahl': { gi: 1 },
+  'fremde:Getrennt lagern': { or: 1 },
+  'omen:Segen erbitten': { gl: 2 },
+  'omen:Den Splitter suchen': { gl: -1 },
+  'schrein:Beten': { gl: 2 },
+  'schrein:Opfern': { gl: 1 },
+  'pred1:Zuhören lassen': { gl: 2 },
+  'pred1:Fortjagen': { gl: -1 },
+  'pred2:Mitnehmen': { gl: 2 },
+  'pred2:Ablehnen': { gl: -1 },
+  'friedhof:Gräber weihen': { gl: 1 },
+  'friedhof:Die Toten befragen': { gl: -2 },
+  'notizbuch:Entziffern': { gl: -2 },
+  'notizbuch:Ins Feuer werfen': { gl: 1 },
+  'fluestern:Zuhören': { gl: -1 },
+  'fluestern:In Blei schlagen': { gl: 1 },
+  'sMeister:Das Geheimnis lernen': { gl: -2 },
+  'banner:Weihen lassen': { gl: 2 },
+  'volk_he:Den Zeichen folgen': { gl: 1 },
+  'volk_he:Sternensplitter': { gl: -1 },
+  'resonanz:Bündeln': { gl: -1 },
+  'alchimist:Bezahlen': { gl: -1 },
+  'zauberstreit:Ausfechten lassen': { gl: -1 },
+  'hexe1:Handeln': { gl: -1 },
+  'hexe1:Ablehnen': { gl: 1 },
+  'mb_seuche:Die Priester rufen': { gl: 1 },
+  'mb_seuche:Ausbrennen': { gl: -1 },
+  'artefakt:Bannen': { gl: 1 },
+  'artefakt:Nähren': { gl: -1 },
+  'horde:Lass sie': { or: -2 },
+  'horde:Zügeln': { or: 2 },
+  'drill:Drillen': { or: 2 },
+  'drill:Ruhen': { or: -1 },
+  'volk_or:Prügelei': { or: -1 },
+  'volk_zw:Groll eintragen': { or: 1 },
+  'palisaden:Bauen': { or: 1 },
+  'leichte:Losschicken': { or: -1 },
+  'kaelen:Dazwischengehen': { or: 1 },
+  'kaelen:Kaelen lassen': { or: -1 },
+  'spManoever:Schildwall': { or: 1 },
+  'spManoever:Sturmlauf': { or: -1 },
+  'barde:Zuhören': { or: -1 },
+  'barde:Fortschicken': { or: 1 },
+  'neuZoll:Zahlen': { gi: 1 },
+  'neuZoll:Verweigern': { or: -1 }
+};
+/* Haltung je Achse (+ Pol +, − Pol −; 2 = stark). Gefährten (GEFM) gewinnen/verlieren Treue, Wanderer sprechen nur. */
+const GESH = {
+  wMT: { eh: 1, or: -1 },
+  wMH: { eh: 2 },
+  wKV: { or: 2, eh: -1 },
+  wBE: { gl: -2, eh: -1 },
+  wPH: { gl: -1, or: 1 },
+  wSI: { gi: 1, or: -1 },
+  wMC: { gl: -1 },
+  wFR: { gi: 1 },
+  wFL: { gl: -1, or: -1 },
+  wRE: { gi: -1, eh: -1 },
+  wQU: { gi: 1 },
+  wGE: { eh: 1 },
+  wNI: { or: -1 },
+  wPL: { eh: 2 },
+  wLR: { gl: 2 },
+  wRS: { eh: 1, or: 1 },
+  wGU: { or: -2 },
+  wIL: { eh: -1, or: -1 }
+};
+/* Sätze je Achse und Pol: ja = Wahl in Richtung der Haltung, nein = dagegen */
+const GESS = {
+  eh: { p: { ja: 'So kämpft man mit erhobenem Haupt.', nein: 'Hinterlist. Das schmeckt mir nicht.' }, m: { ja: 'Klug. Wer offen kämpft, kämpft dumm.', nein: 'Ehre ist ein teurer Luxus.' } },
+  gi: { p: { ja: 'Wer gibt, dem wird gegeben.', nein: 'Die Truhe ist voll, das Herz leer.' }, m: { ja: 'Ein voller Beutel kämpft besser.', nein: 'Verschenkt? Einfach so?' } },
+  gl: { p: { ja: 'Die Götter sehen das.', nein: 'Das ist Frevel – das rächt sich.' }, m: { ja: 'Endlich jemand, der Fragen stellt.', nein: 'Aberglaube. Wir verlieren Zeit.' } },
+  or: { p: { ja: 'Ordnung ist der halbe Sieg.', nein: 'Ohne Zucht kein Heer.' }, m: { ja: 'Lasst sie laufen – so kämpfen sie am besten.', nein: 'Noch mehr Regeln. Wunderbar.' } }
+};
+
+const gesV = a => ((S && S.ges) || {})[a] || 0,
+  gesLv = (a, v = gesV(a)) => (v <= -GESQ.lv2 ? -2 : v <= -GESQ.lv1 ? -1 : v >= GESQ.lv2 ? 2 : v >= GESQ.lv1 ? 1 : 0),
+  gesName = (a, L = gesLv(a)) => (L ? GESA[a][L > 0 ? 'p' : 'm'].n[Math.abs(L) - 1] : ''),
+  gesWirk = (a, L = gesLv(a)) => (L ? GESA[a][L > 0 ? 'p' : 'm'].d[Math.abs(L) - 1] : ''),
+  /* Stufen als kurze Liste: „Ehrbar, Gierig“ */
+  gesListe = () =>
+    Object.keys(GESA)
+      .map(a => gesName(a))
+      .filter(Boolean)
+      .join(', ');
+/* Gesinnung ändern; Protokoll der Wahl, Stufenwechsel für die Rundenmeldung und die Chronik */
+function gesAdd(a, d, why) {
+  if (!S || mpOff('ges') || !GESA[a] || !d) return '';
+  const v0 = gesV(a),
+    v = Math.max(GESQ.min, Math.min(GESQ.max, v0 + d));
+  (S.ges = S.ges || {})[a] = v;
+  const pol = GESA[a][d > 0 ? 'p' : 'm'].n[0],
+    t = `${pol} ${d > 0 ? '+' : '−'}${Math.abs(d)}${why ? ` (${why})` : ''}`;
+  ewLog('ges', t);
+  const L0 = gesLv(a, v0),
+    L = gesLv(a, v);
+  if (L !== L0) {
+    const m = L ? `Gesinnung: <b>${gesName(a, L)}</b> – ${gesWirk(a, L)}.` : `Gesinnung: ${GESA[a].n} ist wieder ausgeglichen.`;
+    S.gesMsg = `${S.gesMsg || ''} ${m}`;
+    if (L && typeof chronAdd === 'function') chronAdd('ruf', `Das Heer gilt nun als ${gesName(a, L)}.`);
+  }
+  gesJudge(a, Math.sign(d));
+  return t;
+}
+EWK.ges = 'Gesinnung';
+/* Gefährten und Wanderer reagieren: s = Richtung der Tat (+1/−1) */
+function gesJudge(a, s) {
+  if (!S || !s || typeof allCh !== 'function') return;
+  const T = (S.gefT = S.gefT || {}),
+    R = allCh()
+      .filter(ch => GESH[ch.c] && GESH[ch.c][a])
+      .map(ch => {
+        const h = GESH[ch.c][a],
+          d = Math.sign(h) * s * (Math.abs(h) >= 2 ? 2 : 1),
+          treu = typeof GEFM !== 'undefined' && !!GEFM[ch.c];
+        if (treu) {
+          T[ch.c] = Math.max(GEFMQ.min, Math.min(GEFMQ.max, (T[ch.c] || 0) + d));
+          if (T[ch.c] <= GEFMQ.go && GEFM[ch.c].h) (S.gefGo = S.gefGo || []).includes(ch.c) || S.gefGo.push(ch.c);
+        }
+        return { c: ch.c, h, d, treu };
+      })
+      .sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+  R.slice(0, GESQ.say).forEach(x => {
+    const L = GESS[a][x.h > 0 ? 'p' : 'm'][x.d > 0 ? 'ja' : 'nein'],
+      n = HERO[x.c] ? HERO[x.c].n.split(' ')[0] : '';
+    ewLog('gef', `${n === 'Der' ? HERO[x.c].n : n}: „${L}“${x.treu ? ` (Treue ${x.d > 0 ? '+' : '−'}${Math.abs(x.d)})` : ''}`);
+  });
+}
+hookOn('evtPick', P => {
+  const G = GESW[`${P.id}:${P.n}`];
+  if (G) for (const a in G) gesAdd(a, G[a], 'Wahl');
+});
+/* Runde: Meldungen; Großzügig: Treue der Gefährten steigt */
+hookOn('round', () => {
+  if (!S || mpOff('ges') || !S.fac) return;
+  const t = [S.gesMsg || ''];
+  S.gesMsg = '';
+  const L = gesLv('gi');
+  if (L > 0 && S.round > 1 && S.round % (L >= 2 ? 2 : 3) === 0 && typeof gefMine === 'function') {
+    const G = (typeof allCh === 'function' ? allCh() : []).filter(ch => typeof GEFM !== 'undefined' && GEFM[ch.c]);
+    if (G.length) {
+      G.forEach(ch => ((S.gefT = S.gefT || {})[ch.c] = Math.min(GEFMQ.max, (S.gefT[ch.c] || 0) + 1)));
+      t.push('Eure Großzügigkeit spricht sich herum: Treue eurer Gefährten +1.');
+    }
+  }
+  const m = t.filter(x => x && x.trim()).join(' ');
+  if (m) {
+    S.msg0 = (S.msg0 || '') + ' ' + m;
+    S.msg = (S.msg || '') + ' ' + m;
+  }
+});
+/* Gier: Beute nach jedem Sieg */
+hookOn('battle', r => {
+  if (!S || mpOff('ges') || !S.fac || !r || r.out !== 'win' || S.gesR === S.round) return;
+  S.gesR = S.round;
+  const L = gesLv('gi');
+  if (L >= 0) return;
+  for (let i = 0; i < -L; i++) S.stash.push({ type: 'st', k: typeof rollRK === 'function' ? rollRK() : RK[rnd(RK.length)], q: 1 });
+});
+hookOn('newRun', () => {
+  S.ges = {};
+  S.gesMsg = '';
+});
+/* in der Schlacht: eigene Regimenter */
+const gesFern = u => (U[u.t].rng || 0) > 1.5,
+  gesFuss = u => ['foot', 'heavy'].includes(U[u.t].cls),
+  gesFrei = u => ['cav', 'fly'].includes(U[u.t].cls);
+EVB.push((u, b, side) => {
+  if (side !== 0 || !S || mpOff('ges') || !S.units || !S.units.includes(u) || !U[u.t] || U[u.t].king) return;
+  const eh = gesLv('eh'),
+    gl = gesLv('gl'),
+    or = gesLv('or');
+  if (eh > 0) evBuf(b, { ld: eh });
+  if (eh < 0) evBuf(b, { ini: -eh });
+  if (gl > 0) evBuf(b, { hpP: 5 * gl });
+  if (gl < 0 && gesFern(u)) evBuf(b, { atk: -gl });
+  if (or > 0 && gesFuss(u)) evBuf(b, { arm: 1, ld: or >= 2 ? 1 : 0 });
+  if (or < 0 && gesFrei(u)) evBuf(b, { atk: -or });
+});
+/* Kopfzeile (42-panels.js): nur mit mindestens einer Stufe */
+const gesHead = () => (S && S.fac && !mpOff('ges') && gesListe() ? `<span class="gesk">Gesinnung <b>${gesListe()}</b></span>` : '');
+/* der feindliche General spricht starke Gesinnungen an */
+const GESE = {
+  eh: { p: 'Man nennt euch ritterlich. Ich werde euch nicht den Gefallen tun, es auch zu sein.', m: 'Ihr kämpft mit Tücke, sagt man. Ich habe meine Späher verdoppelt.' },
+  gi: { p: 'Ihr verschenkt eure Beute? Dann schenkt mir auch euren Sieg.', m: 'Eure Wagen sind schwer von Raubgut. Ich nehme sie euch gerne ab.' },
+  gl: { p: 'Betet nur. Eure Götter stehen heute auf meiner Seite.', m: 'Ein Heer von Gelehrten. Mal sehen, was eure Bücher gegen Stahl ausrichten.' },
+  or: { p: 'Eiserne Zucht, hört man. Eisen bricht.', m: 'Ihr lasst eure Leute laufen, wie sie wollen. Sie werden auch vor mir laufen.' }
+};
+ECHO.push(() => {
+  const a = Object.keys(GESA).find(k => Math.abs(gesLv(k)) >= 2);
+  return a ? GESE[a][gesLv(a) > 0 ? 'p' : 'm'] : '';
+});
+REAKX.push(
+  () =>
+    `<b>Gesinnungen:</b> Neben Gnade und Härte formen deine Entscheidungen vier weitere Gesinnungen – Ehre ↔ List, Großzügigkeit ↔ Gier, Glaube ↔ Wissen, Ordnung ↔ Freiheit. Ab ${GESQ.lv1} Punkten gilt eine Stufe mit Wirkung (Ehre: Mut, List: Initiative, Großzügig: Treue der Gefährten, Gier: Beute nach Siegen, Glaube: LP, Wissen: Fernkampf, Ordnung: Rüstung des Fußvolks, Freiheit: Angriff der Reiter und Flieger), ab ${GESQ.lv2} die starke. Die Kopfzeile zeigt sie; Gefährten und Wanderer haben ihre eigene Haltung dazu.`
+);
+
+/* Autobattler · Interaktionen zwischen Charakteren (Florens, 6.12., Ideenliste Prio 16). Doc: claude/paare.md
+   Entschieden: feste Paare (Vorschlag der Sitzung), Lager-Ereignisse, Boni/Mali im selben Heer, Sprüche in der
+   Schlacht; „Charaktere können auch im freundlichen Heer sein“.
+   - PAARE: zehn feste Paare aus Gefährten und Wanderern, je Freunde oder Rivalen.
+   - Beide dienen dir: ihre Regimenter bekommen den Paar-Bonus (PAARQ.freund / PAARQ.rival), Kopfzeile am Regiment.
+   - Einer dient dir, der andere führt ein Heer eines Volks, das dir freundlich oder verbündet ist (Völker-Ruf,
+     33-voelker-ruf.js): halber Bonus (PAARQ.fern) – Freunde grüßen sich über die Heere hinweg, Rivalen wollen
+     sich übertreffen.
+   - Lager-Ereignis je Paar (EVT paar_*), wenn beide dir dienen; die Wahl bewegt Treue und Gesinnung (33-gesinnung.js).
+   - In der Schlacht rufen sich die beiden etwas zu (Rufe, 33-rufe.js).
+   Neues Paar: Eintrag in PAARE (a, b, k, n, rufe) und eine Karte in PAARK. */
+
+const PAARQ = {
+  freund: { ld: 1, arm: 1 },
+  rival: { atk: 2, ld: -1 },
+  fern: { freund: { ld: 1 }, rival: { atk: 1 } },
+  ruf: 1
+};
+const PAARE = [
+  { a: 'wMH', b: 'wMT', k: 'rival', n: 'Wer zuerst am Feind ist', rufe: ['Malte, du bist zu langsam!', 'Ich war schon dort, Mathis!'] },
+  { a: 'wPL', b: 'wMH', k: 'rival', n: 'Zwei Klingen, ein Ruhm', rufe: ['Zähl mit, Mathis – das war meiner!', 'Klein und laut, Pierre. Wie immer.'] },
+  { a: 'wLR', b: 'wBE', k: 'rival', n: 'Das Licht und das schwarze Buch', rufe: ['Berthold, lass das Buch zu!', 'Eure Kerze blendet, Ranke.'] },
+  { a: 'wKV', b: 'wFL', k: 'rival', n: 'Wer die Regeln macht', rufe: ['Seite 47, Florens! Das war so nicht gedacht!', 'Ich habe die Seite eben neu geschrieben, Kevin.'] },
+  { a: 'wGU', b: 'wPH', k: 'rival', n: 'Der Plan und die Idee', rufe: ['Philipp, ich hab eine bessere Idee!', 'Gurkolf, nein. Nein!'] },
+  { a: 'wRS', b: 'wIL', k: 'freund', n: 'Das ungleiche Zwergenpaar', rufe: ['Iltis, wo steckst du?', 'Hinter ihnen, Raffax. Wie immer.'] },
+  { a: 'wSI', b: 'wGE', k: 'freund', n: 'Bild und Chronik', rufe: ['Georg, schreib das auf – ich male es!', 'Steht schon drin, Silvia.'] },
+  { a: 'wPH', b: 'wMC', k: 'freund', n: 'Die Denker', rufe: ['Marcus, siehst du die Lücke?', 'Linke Flanke, Philipp. Wie berechnet.'] },
+  { a: 'wRE', b: 'wQU', k: 'freund', n: 'Glück und Geschick', rufe: ['Quarto, ich setze auf uns!', 'Dann flicke ich, was du verspielst!'] },
+  { a: 'wFR', b: 'wNI', k: 'freund', n: 'Die Unermüdlichen', rufe: ['Nils, schneller!', 'Ich war schon zweimal da, Frederick!'] }
+];
+const paarVor = c => (HERO[c] ? (HERO[c].n.startsWith('Der ') ? HERO[c].n : HERO[c].n.split(' ')[0]) : c),
+  paarMeine = () => (typeof allCh === 'function' ? allCh() : []).map(ch => ch.c),
+  /* KI-Heer, in dem c dient oder das c führt */
+  paarAi = c =>
+    (S.ai || []).find(
+      a =>
+        (a.gef && typeof GEFN !== 'undefined' && GEFN[a.gef] === c) ||
+        (a.chr || []).some(ch => ch && ch.c === c) ||
+        (a.units || []).some(u => u && u.ch && u.ch.c === c)
+    ),
+  /* wo steht c: 'me' (dein Heer), 'freund' (Heer eines freundlichen/verbündeten Volks) oder '' */
+  paarWo = c => {
+    if (!S) return '';
+    if (paarMeine().includes(c)) return 'me';
+    const a = paarAi(c);
+    return a && typeof vrLv === 'function' && vrLv(a.fac) >= 1 ? 'freund' : '';
+  },
+  /* Paare, in denen c dir dient, mit dem Ort des Partners */
+  paarVon = c =>
+    PAARE.filter(P => P.a === c || P.b === c)
+      .map(P => ({ P, o: P.a === c ? P.b : P.a }))
+      .map(x => ({ ...x, wo: paarWo(x.o) }))
+      .filter(x => x.wo),
+  paarU = c => (S.units || []).find(u => u.ch && u.ch.c === c),
+  paarBeide = P => paarWo(P.a) === 'me' && paarWo(P.b) === 'me',
+  /* Treue eines Gefährten ändern (Wanderer haben keine) */
+  paarTreu = (c, d) => {
+    if (typeof GEFM === 'undefined' || !GEFM[c] || !d) return '';
+    const T = (S.gefT = S.gefT || {});
+    T[c] = Math.max(GEFMQ.min, Math.min(GEFMQ.max, (T[c] || 0) + d));
+    if (T[c] <= GEFMQ.go && GEFM[c].h) (S.gefGo = S.gefGo || []).includes(c) || S.gefGo.push(c);
+    return ewLog('gef', `${paarVor(c)}: Treue ${d > 0 ? '+' : '−'}${Math.abs(d)}`);
+  },
+  paarGes = (a, d) => (typeof gesAdd === 'function' ? gesAdd(a, d, 'Wahl') : '');
+
+/* in der Schlacht: Bonus am Regiment des Charakters */
+EVB.push((u, b, side) => {
+  if (side !== 0 || !S || mpOff('paare') || !u || !u.ch || !S.units || !S.units.includes(u)) return;
+  for (const x of paarVon(u.ch.c)) evBuf(b, x.wo === 'me' ? PAARQ[x.P.k] : PAARQ.fern[x.P.k]);
+});
+const PAARZ = { freund: 'Freund', rival: 'Rivale' };
+UNITTAGS.push(u => {
+  if (!u || !u.ch || !S || mpOff('paare')) return '';
+  return paarVon(u.ch.c)
+    .map(x => ` <span class="tag paar ${x.P.k}">${PAARZ[x.P.k]}: ${paarVor(x.o)}${x.wo === 'freund' ? ' (befreundetes Heer)' : ''}</span>`)
+    .join('');
+});
+/* Sprüche: nach dem Plan der Rufe (33-rufe.js) einen Wechselruf je Paar einschieben, wo Platz ist */
+hookOn('battle', r => {
+  if (!S || mpOff('paare') || !S.fac || !r || !r.frames || !S.rufe) return;
+  const F = r.frames,
+    P = PAARE.filter(paarBeide).slice(0, PAARQ.ruf);
+  for (const p of P) {
+    if (!paarU(p.a) && !paarU(p.b)) continue;
+    const frei = t => !S.rufe.some(x => F[x.fi] && Math.abs(F[x.fi].t - t) < RFQ.gap);
+    const i = F.findIndex(f => f.t >= RFQ.t0 + 2 && frei(f.t));
+    if (i < 0) continue;
+    const j = F.findIndex((f, k) => k > i && f.t >= F[i].t + RFQ.gap && frei(f.t));
+    S.rufe.push({ fi: i, side: 0, who: paarVor(p.a), t: p.rufe[0], k: 'paar' });
+    if (j >= 0) S.rufe.push({ fi: j, side: 0, who: paarVor(p.b), t: p.rufe[1], k: 'paar' });
+    S.rufe.sort((x, y) => x.fi - y.fi);
+  }
+});
+
+/* ── Lager-Ereignisse: je Paar eine Karte, wenn beide dienen ── */
+const paarKarte = (id, P, K) => ({
+  n: K.n,
+  when: 'any',
+  w: 5,
+  need: () => paarBeide(P),
+  why: () => `${paarVor(P.a)} und ${paarVor(P.b)} – ${P.k === 'freund' ? 'Freunde' : 'Rivalen'}`,
+  t: () => K.t,
+  o: K.o
+});
+const PAARK = {
+  paar_MH_MT: {
+    n: 'Das Wettrennen',
+    t: 'Mathis wirft Malte den Handschuh vor die Hufe: „Ein Rennen bis zum Feind. Wer verliert, trägt das Banner des anderen.“',
+    o: [
+      { n: 'Das Rennen erlauben', d: () => `Beide preschen vor: ${ewD.big([], 'atk', 3, 'ihre Regimenter')}, aber sie beginnen erschöpft (−15 % LP). Ehre +1.`, go: () => (ew.big(['wMH', 'wMT'].map(paarU).filter(Boolean), 'atk', 3), ew.wnd(['wMH', 'wMT'].map(paarU).filter(Boolean), 15), paarGes('eh', 1), 'Staub, Gebrüll – und keiner will verloren haben.') },
+      { n: 'Es verbieten', d: () => 'Treue beider −1. Ordnung +1.', go: () => (paarTreu('wMH', -1), paarTreu('wMT', -1), paarGes('or', 1), 'Beide murren. Aber sie gehorchen.') }
+    ]
+  },
+  paar_PL_MH: {
+    n: 'Ein Duell unter Freunden?',
+    t: 'Pierre und Mathis streiten, wer die bessere Klinge führt. Das ganze Lager wartet auf ein Duell.',
+    o: [
+      { n: 'Das Duell zulassen', d: () => `Ein Schaukampf: ${ewD.big([], 'ini', 3, 'beide Regimenter')}. Ehre +2.`, go: () => (ew.big(['wPL', 'wMH'].map(paarU).filter(Boolean), 'ini', 3), paarGes('eh', 2), 'Pierre ist schneller, Mathis stärker. Beide behaupten, gewonnen zu haben.') },
+      { n: 'Einen Preis stiften', d: () => '2 Rohstoffe: der Sieger bekommt einen Gegenstand der Güte 3. Großzügigkeit +1.', ok: () => evRawN() >= 2, go: () => (evPayAny(2), paarGes('gi', 1), `Der Preis: ${evGiveRel(evRel('w', 3), 3)}.`) }
+    ]
+  },
+  paar_LR_BE: {
+    n: 'Licht gegen Schatten',
+    t: 'Leopold Ranke verlangt, dass Berthold sein schwarzes Buch verbrennt. Berthold lächelt nur.',
+    o: [
+      { n: 'Das Buch verbrennen', d: () => 'Berthold: Treue −2. Leopold: sein Regiment verbreitet Furcht. Glaube +2.', go: () => (paarTreu('wBE', -2), paarU('wLR') && ew.fear([paarU('wLR')]), paarGes('gl', 2), 'Das Buch brennt mit grüner Flamme. Berthold sieht lange zu.') },
+      { n: 'Das Buch studieren', d: () => `Berthold: Treue +1. ${ewD.big(evFoe(), 'ld', -2, 'alle Regimenter des Gegners')}. Wissen +2.`, ok: () => evFoe().length > 0, go: () => (paarTreu('wBE', 1), ew.big(evFoe(), 'ld', -2), paarGes('gl', -2), 'Leopold betet die ganze Nacht. Berthold liest.') }
+    ]
+  },
+  paar_KV_FL: {
+    n: 'Einspruch gegen den Weltenbauer',
+    t: 'Kevin hält Florens ein Regelbuch unter die Nase: „Das hast du so geschrieben. Und jetzt änderst du es?“',
+    o: [
+      { n: 'Kevin recht geben', d: () => 'Florens: Treue −1. Alle Regimenter fliehen in der nächsten Schlacht nicht. Ordnung +2.', go: () => (paarTreu('wFL', -1), ew.calm(evRegs()), paarGes('or', 2), 'Florens seufzt und streicht die Änderung.') },
+      { n: 'Florens recht geben', d: () => `Kevin: Treue −1. ${ewD.route('four')}. Freiheit +2.`, go: () => (paarTreu('wKV', -1), ew.route('four'), paarGes('or', -2), 'Über Nacht verlegt Florens einen Fluss. Kevin legt Einspruch ein.') }
+    ]
+  },
+  paar_GU_PH: {
+    n: 'Gurkolfs bessere Idee',
+    t: 'Philipp hat einen Schlachtplan, sorgfältig gezeichnet. Gurkolf hat ihn aufgegessen – und eine bessere Idee.',
+    o: [
+      { n: 'Gurkolfs Idee', d: () => 'Halb und halb: der Gegner beginnt angeschlagen (−25 % LP) – oder dein Heer. Freiheit +2.', go: () => (paarGes('or', -2), pct(0.5) ? (ew.wnd(evFoe(), 25), 'Es klappt. Niemand weiß, warum.') : (ew.wnd(evRegs(), 25), 'Es klappt nicht. Gurkolf ist trotzdem zufrieden.')) },
+      { n: 'Philipps Plan', d: () => `Philipp zeichnet ihn neu: ${ewD.terr('hill', 'me')}. Ordnung +1.`, go: () => (ew.terr('hill', 'me'), paarGes('or', 1), 'Philipp zeichnet. Gurkolf schmollt.') }
+    ]
+  },
+  paar_RS_IL: {
+    n: 'Zwei Zwerge am Feuer',
+    t: 'Raffax erzählt zum zehnten Mal, wie er den Troll gespalten hat. Der Iltis behauptet, er habe ihn vorher festgehalten.',
+    o: [
+      { n: 'Gemeinsam auf Jagd schicken', d: () => `${ewD.out(1)}. List +1.`, ok: () => evFoe().length > 1, go: () => (ew.out(1), paarGes('eh', -1), 'Am Morgen fehlt dem Feind ein Regiment. Beide behaupten, es allein gewesen zu sein.') },
+      { n: 'Ein Fass aufmachen', d: () => '1 Rohstoff: beide Regimenter fliehen in der nächsten Schlacht nicht. Großzügigkeit +1.', ok: () => evRawN() > 0, go: () => (evPayAny(1), ew.calm(['wRS', 'wIL'].map(paarU).filter(Boolean)), paarGes('gi', 1), 'Das Fass ist leer, die Geschichte länger.') }
+    ]
+  },
+  paar_SI_GE: {
+    n: 'Das Bild in der Chronik',
+    t: 'Silvia will ein Bild in Georgs Chronik malen. Georg sagt, in seine Chronik kommt nur, was wahr ist.',
+    o: [
+      { n: 'Das Bild malen lassen', d: () => `Beide Treue +1. ${ewD.big(evRegs(), 'ld', 2, 'Alle Regimenter')}.`, go: () => (paarTreu('wSI', 1), paarTreu('wGE', 1), ew.big(evRegs(), 'ld', 2), 'Das Bild ist düsterer und prächtiger als die Wahrheit. Georg schreibt es trotzdem ab.') },
+      { n: 'Nur die Wahrheit', d: () => 'Silvia: Treue −1. Georg: Treue +1. Ordnung +1.', go: () => (paarTreu('wSI', -1), paarTreu('wGE', 1), paarGes('or', 1), 'Die Chronik bleibt schmucklos und wahr.') }
+    ]
+  },
+  paar_PH_MC: {
+    n: 'Die Nacht der Denker',
+    t: 'Philipp und Marcus sitzen die Nacht über einer Karte des Schlachtfelds und streiten über jede Linie.',
+    o: [
+      { n: 'Sie rechnen lassen', d: () => `${ewD.big(ewTop(evRegs(), 2), 'atk', 3, 'Deine zwei besten Regimenter')}. Wissen +1.`, go: () => (ew.big(ewTop(evRegs(), 2), 'atk', 3), paarGes('gl', -1), 'Am Morgen gibt es einen Plan, den nur die beiden verstehen.') },
+      { n: 'Sie schlafen schicken', d: () => 'Beide Treue +1.', go: () => (paarTreu('wPH', 1), paarTreu('wMC', 1), 'Sie schlafen. Philipp träumt von Linien.') }
+    ]
+  },
+  paar_RE_QU: {
+    n: 'Die Wette',
+    t: 'René wettet mit Quarto, dass dein Heer die nächste Schlacht gewinnt. Quarto wettet dagegen – und flickt vorsorglich die Zelte.',
+    o: [
+      { n: 'Mitwetten', d: () => '2 Rohstoffe als Einsatz: halb und halb 5 zurück – oder nichts. Gier +1.', ok: () => evRawN() >= 2, go: () => (evPayAny(2), paarGes('gi', -1), pct(0.5) ? `René zahlt aus: ${evGain(5)}.` : 'Quarto streicht ein und kauft Flickzeug.') },
+      { n: 'Quarto helfen lassen', d: () => `${ewD.big(evRegs(), 'arm', 1, 'Alle Regimenter')} (geflickte Ausrüstung).`, go: () => (ew.big(evRegs(), 'arm', 1), 'Quarto flickt die ganze Nacht. René zählt mit.') }
+    ]
+  },
+  paar_FR_NI: {
+    n: 'Der Nachtmarsch',
+    t: 'Frederick will die Nacht durchmarschieren. Nils war schon dreimal am Ziel und wieder zurück.',
+    o: [
+      { n: 'Durchmarschieren', d: () => `${ewD.route('four')}; alle Regimenter beginnen müde (−10 % LP). Freiheit +1.`, go: () => (ew.route('four'), ew.wnd(evRegs(), 10), paarGes('or', -1), 'Am Morgen steht ihr, wo der Feind euch nicht erwartet.') },
+      { n: 'Rasten lassen', d: () => 'Beide Treue −1. Ordnung +1.', go: () => (paarTreu('wFR', -1), paarTreu('wNI', -1), paarGes('or', 1), 'Frederick läuft trotzdem eine Runde ums Lager. Nils zwei.') }
+    ]
+  }
+};
+for (const id in PAARK) {
+  const [, a, b] = id.split('_'),
+    P = PAARE.find(p => p.a === 'w' + a && p.b === 'w' + b);
+  if (P) EVT[id] = paarKarte(id, P, PAARK[id]);
+}
+/* Freunde über die Heere hinweg: ein Gruß aus dem befreundeten Heer */
+const paarGrussP = () =>
+  PAARE.find(p => p.k === 'freund' && ((paarWo(p.a) === 'me' && paarWo(p.b) === 'freund') || (paarWo(p.a) === 'freund' && paarWo(p.b) === 'me')));
+EVT.paarGruss = {
+  n: 'Ein Gruß über die Heere',
+  when: 'any',
+  w: 3,
+  need: () => !!paarGrussP(),
+  prep: E => {
+    const P = paarGrussP();
+    E.me = paarWo(P.a) === 'me' ? P.a : P.b;
+    E.fr = E.me === P.a ? P.b : P.a;
+  },
+  why: () => 'Freund in einem befreundeten Heer',
+  t: E => `Ein Bote aus einem befreundeten Heer: ${paarVor(E.fr)} grüßt ${paarVor(E.me)} – und schickt etwas mit.`,
+  o: [
+    { n: 'Den Gruß erwidern', d: E => `${paarVor(E.me)}: Treue +1; das Volk des Freundes: Ruf +1.`, go: E => (paarTreu(E.me, 1), typeof vrAdd === 'function' && paarAi(E.fr) && vrAdd(paarAi(E.fr).fac, 1, 'Freundschaft'), 'Der Bote reitet mit einem Brief zurück.') },
+    { n: 'Um Hilfe bitten', d: () => `Ein Regiment Söldner kämpft eine Schlacht mit.`, go: E => (ew.merc(evBasic((paarAi(E.fr) || {}).fac || S.fac) || evBasic(S.fac)), 'Am Abend stehen fremde Banner neben euren.') }
+  ]
+};
+REAKX.push(
+  () =>
+    `<b>Freunde und Rivalen:</b> Manche Gefährten und Wanderer sind Freunde (${PAARE.filter(p => p.k === 'freund')
+      .map(p => `${paarVor(p.a)} und ${paarVor(p.b)}`)
+      .join(', ')}) oder Rivalen (${PAARE.filter(p => p.k === 'rival')
+      .map(p => `${paarVor(p.a)} und ${paarVor(p.b)}`)
+      .join(', ')}). Dienen beide in deinem Heer, kämpfen Freunde fester (+1 Mut, +1 Rüstung) und Rivalen wilder (+2 Angriff, −1 Mut); im Lager gibt es eigene Ereignisse, in der Schlacht rufen sie sich etwas zu. Führt einer ein Heer eines dir freundlichen Volks, wirkt der halbe Bonus.`
+);
+
+/* Autobattler · Lagergespräche (Florens, 6.12., Ideenliste Prio 18: „Mehr Rollenspiel-Möglichkeiten“ – Dach über
+   Interaktionen 16 und Gesinnungen 17). Doc: claude/gespraeche.md
+   Am Lagerfeuer spricht dich ein Gefährte oder Wanderer an, der dir dient. Jedes Gespräch dreht sich um eine Gesinnung
+   (33-gesinnung.js): Der Sprecher ist einer, der dazu eine Haltung hat (GESH). Deine Antwort bewegt die Gesinnung –
+   und damit die Treue aller, die eine Haltung dazu haben – und hat eine kleine Wirkung. Ein Gespräch hat eine Folge:
+   „Das Versprechen“ kommt zwei Runden später zurück (Merker 'verspr', 33-ev-ketten.js).
+   Neues Gespräch: Eintrag in GSPR (a = Achse, t(Sprecher), o = Antworten wie bei jeder Karte). */
+
+const GSPQ = { w: 3 };
+const gspVor = c => (HERO[c] ? (HERO[c].n.startsWith('Der ') ? HERO[c].n : HERO[c].n.split(' ')[0]) : 'Jemand'),
+  /* Sprecher: wer dir dient und eine Haltung zur Achse a hat (vorzugsweise eine starke) */
+  gspWer = a =>
+    (typeof allCh === 'function' ? allCh() : [])
+      .map(ch => ch.c)
+      .filter(c => typeof GESH !== 'undefined' && GESH[c] && GESH[c][a])
+      .sort((x, y) => Math.abs(GESH[y][a]) - Math.abs(GESH[x][a]))[0] || '',
+  gspG = (a, d) => (typeof gesAdd === 'function' ? gesAdd(a, d, 'Gespräch') : '');
+const GSPR = {
+  gspEhre: {
+    a: 'eh',
+    n: 'Am Feuer: Ehre',
+    t: c => `${gspVor(c)} stochert in der Glut. „Morgen könnten wir sie im Schlaf überraschen. Oder wir stellen uns offen. Was ist euch ein Sieg wert?“`,
+    o: [
+      { n: '„Wir stellen uns offen.“', d: () => `${ewD.big(evRegs(), 'ld', 1, 'Alle Regimenter')}. Ehre +2.`, go: () => (ew.big(evRegs(), 'ld', 1), gspG('eh', 2), 'Ein Nicken am Feuer.') },
+      { n: '„Ein Sieg ist ein Sieg.“', d: () => `${ewD.big(evRegs(), 'ini', 2, 'Alle Regimenter')}. List +2.`, go: () => (ew.big(evRegs(), 'ini', 2), gspG('eh', -2), 'Im Dunkeln wird ein Plan geschmiedet.') }
+    ]
+  },
+  gspGier: {
+    a: 'gi',
+    n: 'Am Feuer: Beute',
+    t: c => `${gspVor(c)} wiegt einen Beutel in der Hand. „Die Männer fragen, wann sie ihren Anteil sehen. Oder bleibt alles in eurer Truhe?“`,
+    o: [
+      { n: '„Teilt die Beute.“', d: () => `2 Rohstoffe an die Truppe: ${ewD.big(evRegs(), 'ld', 2, 'Alle Regimenter')}. Großzügigkeit +2.`, ok: () => evRawN() >= 2, go: () => (evPayAny(2), ew.big(evRegs(), 'ld', 2), gspG('gi', 2), 'Jubel am Feuer.') },
+      { n: '„Die Truhe bleibt zu.“', d: () => `2 Rohstoffe für dich. Gier +2.`, go: () => (gspG('gi', -2), `In der Truhe: ${evGain(2)}.`) }
+    ]
+  },
+  gspGlaube: {
+    a: 'gl',
+    n: 'Am Feuer: Götter',
+    t: c => `${gspVor(c)} blickt in den Himmel. „Glaubt ihr, dass jemand über uns wacht? Oder nur das, was wir wissen?“`,
+    o: [
+      { n: '„Die Götter wachen.“', d: () => `${ewD.calm(ewLow(evRegs(), 2), 'Deine zwei schwächsten Regimenter')}. Glaube +2.`, go: () => (ew.calm(ewLow(evRegs(), 2)), gspG('gl', 2), 'Leise Gebete im Lager.') },
+      { n: '„Wissen schützt besser.“', d: () => `${ewD.big(evRegs().filter(u => (U[u.t].rng || 0) > 1.5), 'atk', 2, 'Deine Fernkämpfer')}. Wissen +2.`, go: () => (ew.big(evRegs().filter(u => (U[u.t].rng || 0) > 1.5), 'atk', 2), gspG('gl', -2), 'Bis spät in die Nacht werden Schusstafeln gerechnet.') }
+    ]
+  },
+  gspOrdnung: {
+    a: 'or',
+    n: 'Am Feuer: Zucht',
+    t: c => `${gspVor(c)} zeigt auf zwei Soldaten, die sich prügeln. „Lasst ihr das durchgehen? Manche sagen, ein Heer braucht eiserne Zucht.“`,
+    o: [
+      { n: '„Zucht und Ordnung.“', d: () => `${ewD.big(evRegs().filter(u => ['foot', 'heavy'].includes(U[u.t].cls)), 'arm', 1, 'Dein Fußvolk')}. Ordnung +2.`, go: () => (ew.big(evRegs().filter(u => ['foot', 'heavy'].includes(U[u.t].cls)), 'arm', 1), gspG('or', 2), 'Am Morgen wird exerziert.') },
+      { n: '„Lasst sie raufen.“', d: () => `${ewD.big(evRegs(), 'atk', 1, 'Alle Regimenter')}. Freiheit +2.`, go: () => (ew.big(evRegs(), 'atk', 1), gspG('or', -2), 'Blaue Augen, aber gute Laune.') }
+    ]
+  },
+  gspVerspr: {
+    a: 'eh',
+    n: 'Am Feuer: Ein Versprechen',
+    t: c => `${gspVor(c)} sieht dich lange an. „Versprecht mir eines: Wenn ich falle, bringt ihr mein Banner nach Hause.“`,
+    o: [
+      { n: '„Ich verspreche es.“', d: () => 'Ehre +1. Das Versprechen wird dich begleiten.', go: E => (evSetF('verspr', E.c), gspG('eh', 1), 'Ein Handschlag am Feuer.') },
+      { n: '„Ich verspreche nichts.“', d: () => 'List +1.', go: () => (gspG('eh', -1), 'Schweigen. Dann ein kurzes Lachen.') }
+    ]
+  }
+};
+for (const id in GSPR) {
+  const G = GSPR[id];
+  EVT[id] = {
+    n: G.n,
+    when: 'any',
+    w: GSPQ.w,
+    ok: () => !!gspWer(G.a) && (id !== 'gspVerspr' || !evF('verspr')),
+    prep: E => (E.c = gspWer(G.a)),
+    why: () => `${gspVor(gspWer(G.a))} spricht dich an`,
+    t: E => G.t(E.c),
+    o: G.o
+  };
+}
+/* Folge: das Versprechen wird eingelöst – oder gebrochen */
+EVT.gspVerspr2 = {
+  n: 'Das Versprechen',
+  when: 'any',
+  w: EVKW,
+  need: () => evAfter('verspr', null, 2) && evF('verspr').v !== 'fertig',
+  why: () => 'Am Feuer: Ein Versprechen',
+  t: () => {
+    const c = evF('verspr').v;
+    return `${gspVor(c)} erinnert dich an dein Wort. Ein Bote bringt Nachricht: Das Heimatdorf ${HERO[c] && GEFM && GEFM[c] && GEFM[c].f ? 'ihrer' : 'seiner'} Familie wird bedroht. Ein Umweg kostet Zeit.`;
+  },
+  o: [
+    { n: 'Das Wort halten', d: () => `Der Umweg: alle Regimenter beginnen müde (−10 % LP). Treue +2, Ehre +2.`, go: () => {
+        const c = evF('verspr').v;
+        ew.wnd(evRegs(), 10);
+        if (typeof paarTreu === 'function') paarTreu(c, 2);
+        evSetF('verspr', 'fertig');
+        gspG('eh', 2);
+        return `${gspVor(c)} wird das nie vergessen.`;
+      } },
+    { n: 'Weiterziehen', d: () => 'Treue −2, List +1.', go: () => {
+        const c = evF('verspr').v;
+        if (typeof paarTreu === 'function') paarTreu(c, -2);
+        evSetF('verspr', 'fertig');
+        gspG('eh', -1);
+        return `${gspVor(c)} sagt kein Wort. Das ist schlimmer als jeder Vorwurf.`;
+      } }
+  ]
+};
+REAKX.push(
+  () =>
+    '<b>Lagergespräche:</b> Gefährten und Wanderer sprechen dich am Feuer an – über Ehre, Beute, Götter und Zucht. Deine Antwort formt die Gesinnung deines Heeres, hat eine kleine Wirkung in der nächsten Schlacht, und manches Wort holt dich später wieder ein.'
+);
+
+/* Autobattler · Große Story-Ereignisse (Florens, 6.12., Ideenliste Prio 19: „Große Story-Ereignisse, die ab und zu
+   einen Feldzug komplett verändern: Invasion, Verfolgung, Suche, großer Konflikt“). Doc: claude/story.md
+   Entschieden: höchstens eine Geschichte je Feldzug, frühestens ab Schlacht STORYQ.ab.
+   - Ab Runde STORYQ.ab beginnt mit Wahrscheinlichkeit STORYQ.p je Runde eine der vier Geschichten (STORY). Sie hat
+     drei Kapitel; jedes kommt als Ereignis zu Beginn einer Runde (ersetzt die gewöhnliche Karte), das nächste Kapitel
+     eine Runde später. Manche Wahl beendet die Geschichte früher.
+   - Solange eine Geschichte läuft, wirkt sie in jeder Schlacht (STORY[k].fx, Kopfzeile am Regiment nicht nötig –
+     der Rundentext nennt sie).
+   - Das letzte Kapitel kann eine Entscheidungsschlacht sein (stFinale): Sieg in dieser Runde bringt den großen Lohn,
+     eine Niederlage einen kleinen Trost. Die Chronik erzählt die Geschichte.
+   Neue Geschichte: Eintrag in STORY (n, ok, start(d), fx, kap = drei Karten-Ids) und die Karten in EVT. */
+
+const STORYQ = { ab: 6, p: 0.3, lohnQ: 4 };
+const stD = () => (S.story && S.story.d) || {},
+  stFN = f => (FAC[f] ? FAC[f].n : 'ein fremdes Volk'),
+  /* fremde Völker im Feldzug (KI-Heere), sonst alle anderen */
+  stFremde = () => {
+    const F = [...new Set((S.ai || []).map(a => a.fac).filter(f => f && f !== S.fac && FAC[f]))];
+    return F.length >= 2 ? F : FK.filter(f => f !== S.fac);
+  },
+  stAn = () => !!(S && S.story && !S.story.ende),
+  /* nächstes Kapitel / Ende */
+  stWeiter = () => {
+    S.story.st++;
+    S.story.r = S.round;
+  },
+  stEnde = t => {
+    S.story.ende = 1;
+    if (t && typeof chronAdd === 'function') chronAdd('evt', t);
+  },
+  stG = (a, d) => (typeof gesAdd === 'function' ? gesAdd(a, d, STORY[S.story.k].n) : ''),
+  /* Entscheidungsschlacht in dieser Runde */
+  stFinale = (lohn, trost) => {
+    S.story.fin = S.round;
+    S.story.st = STORY[S.story.k].kap.length;
+    S.story.r = S.round;
+    S.story.lohn = lohn;
+    S.story.trost = trost;
+  };
+const STORY = {
+  inv: {
+    n: 'Der Einfall',
+    start: d => {
+      const F = stFremde();
+      d.f = F[rnd(F.length)];
+    },
+    /* die Eindringlinge sind hart, das eigene Heer verteidigt seine Heimat */
+    fx: (u, b, side) => (side === 1 ? S.opp && S.opp.fac === stD().f && evBuf(b, { atk: 1 }) : evBuf(b, { ld: 1 })),
+    lage: () => `Der Einfall: ${stFN(stD().f)} überrennen das Land – ihre Heere +1 Angriff, deine Regimenter verteidigen (+1 Mut).`,
+    kap: ['stInv1', 'stInv2', 'stInv3']
+  },
+  jagd: {
+    n: 'Die Verfolgung',
+    start: d => {
+      const F = stFremde();
+      d.f = F[rnd(F.length)];
+    },
+    /* gejagt: dein Heer ist gehetzt */
+    fx: (u, b, side) => side === 0 && evBuf(b, { ini: 1, ld: -1 }),
+    lage: () => `Die Verfolgung: ein Heer der ${stFN(stD().f)} ist euch auf den Fersen – deine Regimenter gehetzt (+1 Initiative, −1 Mut).`,
+    kap: ['stJagd1', 'stJagd2', 'stJagd3']
+  },
+  suche: {
+    n: 'Die Suche',
+    start: () => {},
+    fx: null,
+    lage: () => 'Die Suche: ihr folgt der Spur eines verschollenen Heiligtums.',
+    kap: ['stSuche1', 'stSuche2', 'stSuche3']
+  },
+  krieg: {
+    n: 'Der große Konflikt',
+    ok: () => stFremde().length >= 2,
+    start: d => {
+      const F = stFremde().slice().sort(() => Math.random() - 0.5);
+      [d.a, d.b] = F;
+    },
+    /* gegen die Feinde deiner Seite kämpft dein Heer entschlossener */
+    fx: (u, b, side) => side === 0 && stD().x && S.opp && S.opp.fac === stD().y && evBuf(b, { atk: 1 }),
+    lage: () =>
+      stD().x
+        ? `Der große Konflikt: ihr kämpft für ${stFN(stD().x)} – gegen ${stFN(stD().y)} +1 Angriff.`
+        : `Der große Konflikt: ${stFN(stD().a)} und ${stFN(stD().b)} führen Krieg.`,
+    kap: ['stKrieg1', 'stKrieg2', 'stKrieg3']
+  }
+};
+/* Runde: Geschichte beginnen oder das nächste Kapitel zeigen (ersetzt die gewöhnliche Karte) */
+hookOn('round', () => {
+  if (!S || S.mp || mpOff('events') || !S.fac) return;
+  if (!S.story) {
+    if (S.round < STORYQ.ab || Math.random() >= STORYQ.p) return;
+    const K = Object.keys(STORY).filter(k => !STORY[k].ok || STORY[k].ok());
+    if (!K.length) return;
+    const k = K[rnd(K.length)],
+      d = {};
+    STORY[k].start(d);
+    S.story = { k, st: 0, r: S.round - 1, d };
+    if (typeof chronAdd === 'function') chronAdd('evt', `Eine große Geschichte beginnt: ${STORY[k].n}.`);
+  }
+  const G = S.story;
+  if (G.ende) return;
+  if (G.r < S.round && G.st < STORY[G.k].kap.length) {
+    S.evt = { id: STORY[G.k].kap[G.st], why: `Große Geschichte · ${STORY[G.k].n} · Kapitel ${G.st + 1}/3` };
+  }
+  const m = STORY[G.k].lage();
+  if (m) S.msg0 = `${S.msg0 || ''} <b>${m}</b>`;
+});
+/* in der Schlacht: Wirkung der laufenden Geschichte (nur eigenes Heer und der Gegner dieser Runde) */
+EVB.push((u, b, side) => {
+  if (!stAn() || S.mp || !STORY[S.story.k].fx || !u) return;
+  if (side === 0 && !(S.units || []).includes(u)) return;
+  if (side === 1 && !(S.opp && ((S.opp.units || []).includes(u) || (S.opp.army || []).includes(u)))) return;
+  STORY[S.story.k].fx(u, b, side);
+});
+/* Entscheidungsschlacht: Lohn oder Trost */
+hookOn('battle', r => {
+  if (!stAn() || !r || S.story.fin !== S.round) return;
+  const G = S.story,
+    win = r.out === 'win',
+    t = win ? G.lohn() : G.trost();
+  S.story.fin = 0;
+  stEnde(`${STORY[G.k].n}: ${win ? 'Die Entscheidungsschlacht ist gewonnen' : 'Die Entscheidungsschlacht ist verloren'}. ${t}`);
+  S.msg = `${S.msg || ''} <b>${STORY[G.k].n}:</b> ${t}`;
+});
+hookOn('newRun', () => {
+  S.story = null;
+});
+/* Lohn: Gegenstand hoher Güte ins Lager */
+const stRel = (q = STORYQ.lohnQ, sl = '') => {
+  const r = evRel(sl, q);
+  return r ? evGiveRel(r, q) : evGain(3);
+};
+/* Kapitel: nur als Zwangskarte (need: nie über die gewöhnliche Ziehung) */
+const stKarte = K => Object.assign({ when: 'any', need: () => false }, K);
+Object.assign(EVT, {
+  /* ── Der Einfall ── */
+  stInv1: stKarte({
+    n: 'Kunde vom Einfall',
+    t: () => `Rauch am Horizont, Flüchtlinge auf allen Wegen: Die ${stFN(stD().f)} sind ins Land eingefallen. Wer sich ihnen nicht stellt, wird überrannt.`,
+    o: [
+      { n: 'Sich ihnen entgegenstellen', d: () => 'Die Geschichte geht weiter. Solange sie dauert: Eindringlinge +1 Angriff, deine Regimenter +1 Mut. Ehre +1.', go: () => (stWeiter(), stG('eh', 1), 'Ihr wendet euch dem Rauch zu.') },
+      { n: 'Das Land räumen', d: () => `${ewD.route('bio', ewNb()[0])}; 2 Rohstoffe bleiben zurück. Die Geschichte endet.`, go: () => (ew.route('bio', ewNb()[0]), evPayAny(Math.min(2, evRawN())), stEnde('Das Heer wich dem Einfall aus.'), 'Ihr zieht ab, bevor die Eindringlinge kommen.') }
+    ]
+  }),
+  stInv2: stKarte({
+    n: 'Das Land steht auf',
+    t: () => `Die Dörfer bitten um Schutz vor den ${stFN(stD().f)}. Manche Bauern wollen kämpfen, andere wollen verhandeln.`,
+    o: [
+      { n: 'Die Bauern bewaffnen', d: () => `${ewD.merc(evBasic(S.fac))}. Ordnung +1.`, ok: () => !!evBasic(S.fac), go: () => (ew.merc(evBasic(S.fac)), stWeiter(), stG('or', 1), 'Mistgabeln und Sensen – aber sie stehen.') },
+      { n: 'Mit den Eindringlingen verhandeln', d: () => `2 Rohstoffe: ${ewD.out(1)}. List +1.`, ok: () => evRawN() >= 2 && evFoe().length > 1, go: () => (evPayAny(2), ew.out(1), stWeiter(), stG('eh', -1), 'Ein Hauptmann der Eindringlinge nimmt das Gold – und bleibt der Schlacht fern.') }
+    ]
+  }),
+  stInv3: stKarte({
+    n: 'Die Entscheidungsschlacht',
+    t: () => `Das Hauptheer der ${stFN(stD().f)} steht vor euch. Siegt ihr heute, ist der Einfall gebrochen.`,
+    o: [
+      {
+        n: 'Zur Schlacht!',
+        d: () => `Sieg in dieser Schlacht: ein Gegenstand der Güte ${STORYQ.lohnQ} und Ruf bei den Völkern. Niederlage: das Land ist verloren.`,
+        go: () => (
+          stFinale(
+            () => `Der Einfall ist gebrochen! Das Land dankt es euch: ${stRel()}.${typeof rufAdd === 'function' ? ' ' + rufAdd(2, 'Befreier') : ''}`,
+            () => `Das Land fällt an die ${stFN(stD().f)}. Ein paar Getreue bringen euch ${evGain(1)}.`
+          ),
+          'Die Banner werden entrollt.'
+        )
+      }
+    ]
+  }),
+  /* ── Die Verfolgung ── */
+  stJagd1: stKarte({
+    n: 'Spuren eines Riesenheeres',
+    t: () => `Eure Späher kommen bleich zurück: Ein Heer der ${stFN(stD().f)}, dreimal so groß wie eures, folgt euren Spuren.`,
+    o: [
+      { n: 'Fliehen', d: () => `${ewD.route('four')}; alle Regimenter beginnen erschöpft (−10 % LP). Die Jagd geht weiter.`, go: () => (ew.route('four'), ew.wnd(evRegs(), 10), stWeiter(), 'Ihr marschiert die Nacht durch.') },
+      { n: 'Sie stellen', d: () => 'Die Entscheidungsschlacht kommt sofort (nächstes Kapitel überspringen). Ehre +2.', go: () => ((S.story.st = 2), (S.story.r = S.round), stG('eh', 2), 'Ihr dreht um. Der Jäger wird zum Gejagten – oder ihr fallt.') }
+    ]
+  }),
+  stJagd2: stKarte({
+    n: 'Der Jäger holt auf',
+    t: () => `Die Vorhut der ${stFN(stD().f)} ist nur noch einen Tagesmarsch entfernt.`,
+    o: [
+      { n: 'Brücken abbrechen', d: () => `${ewD.terr('swamp', 'foe')}; 1 Rohstoff. List +1.`, go: () => (ew.terr('swamp', 'foe'), evGain(1), stWeiter(), stG('eh', -1), 'Hinter euch brennen die Brücken.') },
+      { n: 'Eine Nachhut zurücklassen', d: () => `${ewD.wnd(ewLow(evRegs(), 1), 50)}; dafür ${ewD.out(1)}. Ehre +1.`, ok: () => evRegs().length > 1 && evFoe().length > 1, go: () => (ew.wnd(ewLow(evRegs(), 1), 50), ew.out(1), stWeiter(), stG('eh', 1), 'Die Nachhut hält die Brücke. Lange.') }
+    ]
+  }),
+  stJagd3: stKarte({
+    n: 'Gestellt',
+    t: () => `Es gibt keinen Weg mehr. Das Heer der ${stFN(stD().f)} steht vor euch.`,
+    o: [
+      {
+        n: 'Kämpfen bis zuletzt',
+        d: () => `Sieg in dieser Schlacht: die Jagd ist vorbei, ein Gegenstand der Güte ${STORYQ.lohnQ + 1}. Niederlage: ihr entkommt mit knapper Not.`,
+        go: () => (
+          stFinale(
+            () => `Der Jäger ist geschlagen! In seinem Lager findet ihr ${stRel(STORYQ.lohnQ + 1)}.`,
+            () => 'Ihr entkommt in der Nacht. Die Jagd ist vorbei – aber ihr habt sie nicht gewonnen.'
+          ),
+          'Rücken an Rücken.'
+        )
+      }
+    ]
+  }),
+  /* ── Die Suche ── */
+  stSuche1: stKarte({
+    n: 'Ein Fragment',
+    t: () => 'Zwischen den Gefallenen liegt eine Tafel aus fremdem Stein. Sie zeigt den Weg zu einem verschollenen Heiligtum.',
+    o: [
+      { n: 'Der Spur folgen', d: () => `${ewD.route('site')}. Die Suche beginnt.`, go: () => (ew.route('site'), stWeiter(), 'Ihr folgt der Tafel.') },
+      { n: 'Die Tafel verkaufen', d: () => '2 Rohstoffe. Die Geschichte endet. Gier +1.', go: () => (stEnde('Das Heer verkaufte die Tafel zum Heiligtum.'), stG('gi', -1), `Ein Händler zahlt: ${evGain(2)}.`) }
+    ]
+  }),
+  stSuche2: stKarte({
+    n: 'Der Hüter',
+    t: () => 'Am Weg zum Heiligtum steht ein Hüter aus Stein. Er fragt nach einem Rätsel – oder nach dem Schwert.',
+    o: [
+      { n: 'Das Rätsel lösen', d: () => '1 Arkan (oder 2 Rohstoffe). Wissen +2.', ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), stWeiter(), stG('gl', -2), 'Der Hüter tritt zur Seite.') },
+      { n: 'Ihn bezwingen', d: () => `${ewD.wnd(ewTop(evRegs(), 1), 30)}. Ehre +1.`, go: () => (ew.wnd(ewTop(evRegs(), 1), 30), stWeiter(), stG('eh', 1), 'Der Hüter zerfällt – und hat sich gewehrt.') }
+    ]
+  }),
+  stSuche3: stKarte({
+    n: 'Das Heiligtum',
+    t: () => 'Am Ende des Weges: ein Tempel, halb im Fels. Auf dem Altar liegt, was ihr gesucht habt.',
+    o: [
+      { n: 'Es weihen', d: () => `Ein Gegenstand der Güte ${STORYQ.lohnQ + 1}. Glaube +2.`, go: () => (stEnde('Das Heer fand das Heiligtum und weihte seinen Schatz.'), stG('gl', 2), `Ihr nehmt ${stRel(STORYQ.lohnQ + 1)}.`) },
+      { n: 'Es studieren', d: () => `Ein Gegenstand der Güte ${STORYQ.lohnQ} und 2 Arkan. Wissen +2.`, go: () => (stEnde('Das Heer fand das Heiligtum und studierte seinen Schatz.'), stG('gl', -2), `Ihr nehmt ${stRel()} und ${evGain(2, 'a')}.`) }
+    ]
+  }),
+  /* ── Der große Konflikt ── */
+  stKrieg1: stKarte({
+    n: 'Krieg im Land',
+    t: () => `${stFN(stD().a)} und ${stFN(stD().b)} führen Krieg. Beide schicken Gesandte – und erwarten, dass ihr euch entscheidet.`,
+    o: [
+      { n: 'Für die erste Seite', d: () => `Ihr kämpft für ${stFN(stD().a)}: Ruf dort +2, bei ${stFN(stD().b)} −2.`, go: () => (Object.assign(stD(), { x: stD().a, y: stD().b }), typeof vrAdd === 'function' && (vrAdd(stD().x, 2, 'Waffenbrüder'), vrAdd(stD().y, -2, 'Feinde')), stWeiter(), `Ihr zieht für ${stFN(stD().x)} in den Krieg.`) },
+      { n: 'Für die zweite Seite', d: () => `Ihr kämpft für ${stFN(stD().b)}: Ruf dort +2, bei ${stFN(stD().a)} −2.`, go: () => (Object.assign(stD(), { x: stD().b, y: stD().a }), typeof vrAdd === 'function' && (vrAdd(stD().x, 2, 'Waffenbrüder'), vrAdd(stD().y, -2, 'Feinde')), stWeiter(), `Ihr zieht für ${stFN(stD().x)} in den Krieg.`) },
+      { n: 'Neutral bleiben', d: () => '1 Rohstoff von jeder Seite. Die Geschichte endet. List +1.', go: () => (stEnde('Das Heer blieb im großen Konflikt neutral.'), stG('eh', -1), `Beide Seiten zahlen für eure Ruhe: ${evGain(2)}.`) }
+    ]
+  }),
+  stKrieg2: stKarte({
+    n: 'Waffenbrüder',
+    t: () => `${stFN(stD().x)} schicken Truppen zu euch. Ihre Hauptleute wollen wissen, wie ihr Krieg führt.`,
+    o: [
+      { n: 'Seite an Seite', d: () => `${ewD.merc(evBasic(stD().x) || evBasic(S.fac))}. Ordnung +1.`, go: () => (ew.merc(evBasic(stD().x) || evBasic(S.fac)), stWeiter(), stG('or', 1), 'Fremde Banner neben euren.') },
+      { n: 'Ihre Vorräte teilen', d: () => '3 Rohstoffe. Gier +1.', go: () => (stWeiter(), stG('gi', -1), `Die Verbündeten teilen: ${evGain(3)}.`) }
+    ]
+  }),
+  stKrieg3: stKarte({
+    n: 'Die Wende des Krieges',
+    t: () => `Die ${stFN(stD().y)} sammeln sich zur letzten Schlacht. Ihr steht in der ersten Reihe.`,
+    o: [
+      {
+        n: 'Die Schlacht schlagen',
+        d: () => `Sieg in dieser Schlacht: ${stFN(stD().x)} schließen ein Bündnis mit euch und schenken euch ein Regiment. Niederlage: der Krieg zieht ohne euch weiter.`,
+        go: () => (
+          stFinale(
+            () => {
+              const x = stD().x;
+              if (typeof vrAdd === 'function') vrAdd(x, 3, 'Sieg im Krieg');
+              if (typeof VRQ !== 'undefined' && typeof vrV === 'function' && vrV(x) >= VRQ.bund) S.vrBund = x;
+              const t = evBasic(x);
+              return `${stFN(x)} feiern euch.${t ? ` ${evNewU(t)} bleiben für immer bei euch.` : ''}${S.vrBund === x ? ` Ihr seid nun mit ${stFN(x)} verbündet.` : ''}`;
+            },
+            () => `Der Krieg geht weiter – ohne euch. ${stFN(stD().x)} vergessen euch nicht: ${evGain(1)}.`
+          ),
+          'Die Hörner rufen.'
+        )
+      }
+    ]
+  })
+});
+REAKX.push(
+  () =>
+    `<b>Große Geschichten:</b> Höchstens einmal je Feldzug, frühestens ab Schlacht ${STORYQ.ab}, erfasst eine große Geschichte dein Heer – ein Einfall, eine Verfolgung, eine Suche oder ein Krieg zweier Völker. Sie hat drei Kapitel, wirkt in jeder Schlacht, solange sie dauert, und endet oft in einer Entscheidungsschlacht mit großem Lohn.`
+);
 
 /* Autobattler · Beute je Schlachtfeld (Florens, 3.12.2026: „Jedes Schlachtfeld gibt bestimmte Belohnungen, z. T.
    Rekruten, aber auch Steine oder Artefakte“; Skizze claude/rekruten-belohnungen.md).
@@ -47068,7 +48265,7 @@ function renderSteps(B, ST) {
 /* Zeile mit Karte, Schlacht, Gegner, Wetter, Siegen */
 function renderStats() {
   $('stats').innerHTML =
-    `<span><b>${S.map.n}</b> · Schlacht ${roundTxt()}</span><span>Gegner <b>${S.opp && S.opp.fac ? FAC[S.opp.fac].n : '–'}</b></span><span>Wetter <b>${WX[S.wx].n}</b></span><span>Siege <b>${(S.tab[""] || { w: 0 }).w}</b></span>${typeof rekHead === 'function' ? rekHead() : ''}<span>Aktuell aufgestellt <b>${onboard().length}</b>/${cap()}</span>`;
+    `<span><b>${S.map.n}</b> · Schlacht ${roundTxt()}</span><span>Gegner <b>${S.opp && S.opp.fac ? FAC[S.opp.fac].n : '–'}</b></span><span>Wetter <b>${WX[S.wx].n}</b></span><span>Siege <b>${(S.tab[""] || { w: 0 }).w}</b></span>${typeof rekHead === 'function' ? rekHead() : ''}${typeof gesHead === 'function' ? gesHead() : ''}<span>Aktuell aufgestellt <b>${onboard().length}</b>/${cap()}</span>`;
 }
 /* Statuszeile (Moral, Kampflog, Ergebnis, Rangliste), Mehrspieler-Leiste, Feldleiste, Bericht, Volkswahl */
 function renderStatus() {
@@ -47174,7 +48371,7 @@ function actButtons(B, su) {
       const k = comboOf(a, c);
       if (k) {
         b.push(
-          btn('combineA', `Kombinieren → ${U[k].n} ${'★'.repeat(Math.min(a.s, c.s))}${U[k].needEl ? ` + ${RES[U[k].needEl].n}-Stein` : ''}`, U[k].needEl && !volkNeedOk(k, S.stash)),
+          btn('combineA', `Kombinieren → ${U[k].n} ${'★'.repeat(Math.min(a.s, c.s))}${U[k].needEl ? ` + ${RES[U[k].needEl].n}-Stein` : ''}${volkSperre(k, S.stash) ? ' (einzigartig – schon im Heer)' : ''}`, !volkNeedOk(k, S.stash)),
           `<p class="prev">→ ${prevComb(a, c, k)} Eigene Fähigkeit: ${ownAb(k)}</p>`
         );
       } else if (a.t !== c.t && !canMerge(a, c)) b.push(btn('x', 'Keine Kombination', true));

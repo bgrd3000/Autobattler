@@ -104,7 +104,20 @@ function regVolk(f, V) {
 }
 /* Stufe 3 mit seltenem Stein (Welkender Hain: Leben oder Tod, Moorbrut: Tiefe): Kombinationen mit needEl brauchen beim
    Kombinieren einen solchen Element-Stein aus dem Lager (er wird verbraucht). volkNeedOk prüft, volkNeedPay nimmt ihn. */
-const volkNeedIx = (k, stash) => (U[k] && U[k].needEl ? (stash || []).findIndex(s => s && s.type === 'st' && s.k === U[k].needEl) : -2),
+/* Sperren für Kombinationen (z. B. Einzigartige, 19-stufe3.js): je Modul eine Funktion (k, stash) → Grund oder ''.
+   Das Lager zeigt, wem die Kombination gehört (S.stash: dir, ai.stash: einem KI-Heer). */
+const COMBOSPERRE = [],
+  volkSperre = (k, stash) => {
+    for (const f of COMBOSPERRE) {
+      const t = f(k, stash);
+      if (t) return t;
+    }
+    return '';
+  };
+const volkNeedIx = (k, stash) =>
+    volkSperre(k, stash) ? -1 : U[k] && U[k].needEl ? (stash || []).findIndex(s => s && s.type === 'st' && s.k === U[k].needEl) : -2,
+  /* warum nicht: Sperre oder fehlender Stein */
+  volkNeedWhy = (k, stash) => volkSperre(k, stash) || (U[k] && U[k].needEl && RES[U[k].needEl] ? `${U[k].n} braucht einen ${RES[U[k].needEl].n}-Stein im Lager.` : ''),
   volkNeedOk = (k, stash) => volkNeedIx(k, stash) !== -1,
   volkNeedPay = (k, stash) => {
     const i = volkNeedIx(k, stash);
