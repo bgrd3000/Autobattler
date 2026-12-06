@@ -200,7 +200,8 @@ function gesJudge(a, s) {
       .map(ch => {
         const h = GESH[ch.c][a],
           d = Math.sign(h) * s * (Math.abs(h) >= 2 ? 2 : 1),
-          treu = typeof GEFM !== 'undefined' && !!GEFM[ch.c];
+          /* Treue je Wahl nur einmal (gefEinmal, 33-gef-meinung.js) – sonst spricht der Gefährte nur */
+          treu = typeof GEFM !== 'undefined' && !!GEFM[ch.c] && (typeof gefEinmal !== 'function' || gefEinmal(ch.c));
         if (treu) {
           T[ch.c] = Math.max(GEFMQ.min, Math.min(GEFMQ.max, (T[ch.c] || 0) + d));
           if (T[ch.c] <= GEFMQ.go && GEFM[ch.c].h) (S.gefGo = S.gefGo || []).includes(ch.c) || S.gefGo.push(ch.c);
@@ -217,6 +218,7 @@ function gesJudge(a, s) {
 hookOn('evtPick', P => {
   const G = GESW[`${P.id}:${P.n}`];
   if (G) for (const a in G) gesAdd(a, G[a], 'Wahl');
+  if (typeof GEFEIN !== 'undefined') GEFEIN.on = false;
 });
 /* Runde: Meldungen; Großzügig: Treue der Gefährten steigt */
 hookOn('round', () => {

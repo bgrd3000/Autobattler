@@ -68,12 +68,13 @@ globalThis.localStorage = { getItem: k => (k in LS ? LS[k] : null), setItem: (k,
   S.phase = 'build';
   S.evt = { id: 'muehle' };
   click('evtPick', '1'); /* Mehl requirieren: Härte */
-  /* seit der Gesinnung (33-gesinnung.js) zählt die Wahl doppelt, wenn sie auch gegen die Haltung geht: Härte −2, Ordnung gegen Silvias Haltung −1 */
-  chk(gefT('wSI') === -3 && gefT('wKV') === 2, `Silvia −3 (Härte −2, Haltung −1), Kevin +2 (${gefT('wSI')}, ${gefT('wKV')})`);
+  /* nicht doppelt (Florens, 6.12.): Härte −2 zählt; dass die Wahl auch gegen Silvias Haltung (Gesinnung) geht, kostet keine weitere Treue */
+  chk(gefT('wSI') === -2 && gefT('wKV') === 2, `Silvia −2, Kevin +2 – eine Wahl zählt je Gefährte nur einmal (${gefT('wSI')}, ${gefT('wKV')})`);
+  chk(!GEFEIN.on, 'Fenster „einmal je Wahl“ ist nach der Wahl wieder zu');
   chk(S.evRes.fx.some(f => f.k === 'gef' && /Silvia: „/.test(f.t)) && /Deine Gefährten/.test(evtResModal()), 'Sätze im zweiten Fenster');
   click('evtOk');
   gefJudge(-1);
-  chk(gefT('wSI') <= GEFMQ.go && S.gefGo.includes('wSI'), 'Silvia will gehen');
+  chk(gefT('wSI') === -4 && S.gefGo.includes('wSI'), 'Silvia will gehen');
   chk(gefT('wKV') >= GEFMQ.true, 'Kevin ergeben');
   const host = S.units.find(x => !U[x.t].king);
   S.chr = S.chr.filter(x => x !== kv);

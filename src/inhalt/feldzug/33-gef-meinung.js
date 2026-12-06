@@ -35,11 +35,23 @@ const gefT = c => ((S && S.gefT) || {})[c] || 0,
   gefMine = () => (typeof allCh === 'function' ? allCh() : []).filter(ch => GEFM[ch.c] && GEFM[ch.c].h),
   gefLv = c => (gefT(c) >= GEFMQ.true ? 'ergeben' : gefT(c) <= GEFMQ.warn ? 'unzufrieden' : '');
 
+/* Eine Wahl im Lager bewegt die Treue eines Gefährten höchstens einmal (Florens, 6.12.: „Nicht doppelt“):
+   Gnade/Härte (hier) und Gesinnung (33-gesinnung.js) können dieselbe Wahl betreffen – wer zuerst wertet, zählt,
+   der andere spricht nur. Das Fenster öffnet der Haken evtPick hier und schließt 33-gesinnung.js nach seiner Wertung;
+   außerhalb (Schlacht, Runde) gilt keine Grenze. */
+const GEFEIN = { on: false, c: new Set() };
+const gefEinmal = c => {
+  if (!GEFEIN.on) return true;
+  if (GEFEIN.c.has(c)) return false;
+  GEFEIN.c.add(c);
+  return true;
+};
 /* Haltung trifft auf eine Tat: s = +1 Gnade, −1 Härte */
 function gefJudge(s, why) {
   if (!S || mpOff('gefm') || !s) return;
   const T = (S.gefT = S.gefT || {}),
     R = gefMine()
+      .filter(ch => gefEinmal(ch.c))
       .map(ch => {
         const M = GEFM[ch.c],
           d = Math.sign(M.h) * Math.sign(s) * (Math.abs(M.h) >= 2 ? 2 : 1),
@@ -57,8 +69,12 @@ function gefJudge(s, why) {
 }
 EWK.gef = 'Deine Gefährten';
 hookOn('evtPick', P => {
+  GEFEIN.on = true;
+  GEFEIN.c.clear();
   const d = typeof RUFS !== 'undefined' ? RUFS[`${P.id}:${P.n}`] : 0;
   if (d) gefJudge(Math.sign(d));
+  /* ohne 33-gesinnung.js schließt niemand das Fenster */
+  if (typeof gesJudge !== 'function') GEFEIN.on = false;
 });
 /* vernichtender Sieg zählt wie Härte (wie im Ruf, 33-ruf.js) */
 hookOn('battle', r => {
