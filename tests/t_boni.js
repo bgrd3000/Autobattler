@@ -53,7 +53,7 @@ chk(rFall(5,30)>rFall(29,30)&&Math.abs(rFall(30,30)-RBASE*RFMIN)<1e-9,'Fernkampf
 chk(MAPS.length>=12,'Kartenpool: '+MAPS.length+' Karten');
 {const have=new Set();for(let i=0;i<MAPS.length;i++){const R=baked(mkMap(i),false);for(let j=0;j<R.ter.length;j++)have.add(R.ter[j]);}
  chk([5,6,7,8,9].every(k=>have.has(k)),'alle neuen Geländearten auf Karten: '+[...have].sort().join(','));}
-{const mi=MAPS.findIndex(m=>m.n==='Dorf am Kreuzweg'),R=baked(mkMap(mi),false);const vx=MAPS[mi].village[0];
+{const mi=MAPS.findIndex(m=>m.n==='Aldwick am Kreuzweg'),R=baked(mkMap(mi),false);const vx=MAPS[mi].village[0];
  const sv=CTX;CTX={R,mods:[]};const o={x:vx[0],y:vx[1],cls:'cav',r:3};const f1=spF(o);o.cls='foot';const f2=spF(o);const op={x:60,y:20,cls:'cav',r:3};const f0=spF(op);
  chk(inVillage(o)&&f1<f2&&f0===1&&f1<=0.5,'Dorf bremst Reiterei stärker ('+f1+' / '+f2+')');
  const hz=MAPS[mi].hedges[0];chk(nearHedge({x:(hz[0]+hz[2])/2,y:hz[1]+1,r:2.5})&&!nearHedge({x:60,y:20,r:2.5}),'Hecke wird erkannt');CTX=sv;}
@@ -115,7 +115,7 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
  const tk=new Set(S.frames.flatMap(F=>F.us.filter(o=>o.side===0).map(o=>o.tk)));chk(tk.has('Hält Stellung')||tk.has('Feuerstellung'),'Feste Stellung: Regimenter halten ('+[...tk].join(',')+')');}
 // Munition, Gegenstände aus, Strategie sichtbar
 {chk(ammoOf('zRA')===28&&ammoOf(Object.keys(U).find(t=>U[t].cls==='siege'&&U[t].line))===18,'Munition je Gattung');
- newRun();setFac('zw');S.map=mkMap(MAPS.findIndex(m=>m.n==='Steppe'));const K=S.units.find(isK);const a=mk('zRA','');a.ord='auto';place([K,a],0,S.map);const EK=S.ai[0].king;const e=mk(Object.keys(U).find(t=>U[t].fac==='or'&&U[t].tier===1&&U[t].cls==='foot'&&!isRanged(t)&&!U[t].cre&&!U[t].king),'');place([EK,e],1,S.map);
+ newRun();setFac('zw');S.map=mkMap(MAPS.findIndex(m=>m.n==='Die Grasweite von Ostrel'));const K=S.units.find(isK);const a=mk('zRA','');a.ord='auto';place([K,a],0,S.map);const EK=S.ai[0].king;const e=mk(Object.keys(U).find(t=>U[t].fac==='or'&&U[t].tier===1&&U[t].cls==='foot'&&!isRanged(t)&&!U[t].cre&&!U[t].king),'');place([EK,e],1,S.map);
  let am=[28];for(let k=0;k<20&&Math.min(...am)>=28;k++){place([K,a],0,S.map);place([EK,e],1,S.map);const r=simulate([K,a],[EK,e],false,null,null,{map:S.map,w:'klar'});am=r.frames.map(F=>F.us.find(o=>o.t==='zRA')).filter(Boolean).map(o=>o.am);}
  chk(am[0]===28&&Math.min(...am)<28&&Math.min(...am)>=0,'Munition wird verbraucht ('+am[0]+'→'+Math.min(...am)+')');
  click('restart');click('fac','zw');click('autoD');click('go','deploy');click('autoP');click('council');click('fight');chk(Array.isArray(S.bf)&&/Strategie|Ohne General/.test($('bs0').innerHTML),'Strategie in der Seitenleiste');}

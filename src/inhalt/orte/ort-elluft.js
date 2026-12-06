@@ -4,6 +4,7 @@
 regOrt('elluft', {
   karte: {
     n: 'Die Windharfe',
+    nd: 'der Windharfe',
     site: 'elluft',
     bio: 'steppe',
     d: 'Auf einem kahlen Hügel stehen Steine mit Löchern, durch die der Wind singt. Wer den Ton trifft, ruft den Sturm.',
@@ -13,6 +14,7 @@ regOrt('elluft', {
   },
   ort: {
     n: 'Die Windharfe',
+    nd: 'der Windharfe',
     w: 'der Sieger beschwört ein Luft-Elementar (ein Luft-Stein im Lager bestimmt die Stufe)',
     win: who => elOrtWin('B', 'elluft', who),
     draw: (g, X, Y, u, D) => {

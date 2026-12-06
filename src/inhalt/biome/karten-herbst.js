@@ -3,7 +3,8 @@
    Raster 80 × 100, Spieler unten; mir/mirM spiegeln punktsymmetrisch (fair). Felder: n Name, d Kurzbeschreibung,
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
 regKarte({
-  n: 'Herbstwald',
+  n: 'Der Herbstwald von Kupferlaub',
+  nd: 'dem Herbstwald von Kupferlaub',
   d: 'Bunte Wälder, ein Fluss quer übers Feld und zwei lange Höhenzüge, die den Blick versperren.',
   bio: 'herbst',
   hills: [
@@ -37,7 +38,8 @@ regKarte({
   ]
 });
 regKarte({
-  n: 'Gefallener Koloss',
+  n: 'Der gefallene Koloss von Aurelon',
+  nd: 'dem gefallenen Koloss von Aurelon',
   bio: 'herbst',
   d: 'Die gestürzte Statue eines vergessenen Königs liegt quer über dem Schlachtfeld. Ihre Trümmer teilen das Feld in zwei Flügel.',
   marks: [['koloss', 40, 50, 9, -25]],
@@ -55,7 +57,8 @@ regKarte({
   ]
 });
 regKarte({
-  n: 'Schreinwald',
+  n: 'Der Schreinwald von Falwen',
+  nd: 'dem Schreinwald von Falwen',
   bio: 'herbst',
   d: 'Zwei alte Schreine stehen in lichten Herbstwäldern zu beiden Seiten eines Baches. Wer den Wald beherrscht, beherrscht die Flanken.',
   marks: mirM(['schrein', 18, 40, 4, 0]),
@@ -64,7 +67,8 @@ regKarte({
   hills: mir([64, 30, 6, 1, 1.8, 10])
 });
 regKarte({
-  n: 'Herbstmarkt',
+  n: 'Der Herbstmarkt von Ambrel',
+  nd: 'dem Herbstmarkt von Ambrel',
   bio: 'herbst',
   d: 'Ein Marktflecken mit zwei Mühlen im goldenen Herbst. Zwischen Feldern und Gärten gibt es überall Deckung – und überall Engpässe.',
   village: [[40, 50, 7]],
@@ -73,7 +77,8 @@ regKarte({
   forest: mir([8, 24, 5])
 });
 regKarte({
-  n: 'Riesengrab',
+  n: 'Das Riesengrab von Gundmar',
+  nd: 'dem Riesengrab von Gundmar',
   bio: 'herbst',
   d: 'Ein Friedhof der Riesen: zwei Obelisken bewachen ein altes Gräberfeld unter rotem Laub.',
   marks: [['friedhof', 40, 50, 7, 90], ...mirM(['obelisk', 26, 34, 3])],
@@ -81,7 +86,8 @@ regKarte({
   hills: mir([26, 34, 5, 1, 1.4, 0])
 });
 regKarte({
-  n: 'Waldrand',
+  n: 'Der Saum des Faellwalds',
+  nd: 'dem Saum des Faellwalds',
   asym: 1,
   bio: 'herbst',
   d: 'Ein dichter Herbstwald bedeckt eine Hälfte des Feldes, die andere ist offenes Land. Schützen im Wald, Reiter auf der Ebene.',
@@ -90,7 +96,8 @@ regKarte({
   village: [[62, 66, 4]]
 });
 regKarte({
-  n: 'Elfenhain',
+  n: 'Der Elfenhain Lothaen',
+  nd: 'dem Elfenhain Lothaen',
   asym: 1,
   bio: 'herbst',
   d: 'Auf einer Lichtung im Herbstwald steht ein uralter Steinkreis. Rundum dichter Wald, nur eine Seite liegt offen.',
@@ -99,7 +106,8 @@ regKarte({
   hills: [[60, 74, 5, 1, 1.8, 0]]
 });
 regKarte({
-  n: 'Flussbiegung',
+  n: 'Die Biegung der Aurin',
+  nd: 'der Biegung der Aurin',
   asym: 1,
   bio: 'herbst',
   d: 'Ein Fluss beschreibt eine weite Schleife. Die Seite innerhalb der Biegung ist von drei Seiten durch Wasser geschützt.',
@@ -109,7 +117,8 @@ regKarte({
   hills: [[36, 50, 5, 1, 1.4, 0]]
 });
 regKarte({
-  n: 'Heldenstatue',
+  n: 'Die Heldenstatue von Valdrin',
+  nd: 'der Heldenstatue von Valdrin',
   bio: 'herbst',
   d: 'Auf einem Hügel erhebt sich die Statue eines längst vergessenen Helden. Wer zu ihren Füßen steht, sieht weit über das herbstliche Land.',
   marks: [['statue', 40, 50, 4, 0]],
@@ -118,7 +127,8 @@ regKarte({
   village: mir([22, 64, 4])
 });
 regKarte({
-  n: 'Mühlental',
+  n: 'Das Mühlental von Ruskell',
+  nd: 'dem Mühlental von Ruskell',
   asym: 1,
   bio: 'herbst',
   d: 'Ein Bach treibt drei Mühlen in einem herbstlichen Tal. Die Mühlen stehen alle auf einer Seite des Wassers.',
@@ -129,7 +139,8 @@ regKarte({
   fields: [[12, 30, 12, 10]]
 });
 regKarte({
-  n: 'Tempelruinen',
+  n: 'Die Tempelruinen von Oranth',
+  nd: 'den Tempelruinen von Oranth',
   bio: 'herbst',
   asym: 1,
   d: 'Zwei verfallene Tempel stehen schief zueinander zwischen roten Bäumen. Der größere bietet mehr Deckung, der kleinere den besseren Blick.',
@@ -139,14 +150,16 @@ regKarte({
   rubble: [[40, 50, 4]]
 });
 regKarte({
-  n: 'Waldlichtung',
+  n: 'Die Lichtung im Faellwald',
+  nd: 'der Lichtung im Faellwald',
   bio: 'herbst',
   d: 'Ein Kampf mitten im Wald: dichte Bäume an beiden Seiten, in der Mitte eine weite Lichtung mit einer alten Eiche.',
   forest: [[40, 50, 3.2], ...mir([4, 32, 8, 2.6, 90], [0, 68, 9, 2, 90], [17, 50, 3.4])],
   hills: mir([50, 34, 6, 0.2, 2, 0])
 });
 regKarte({
-  n: 'Wälderreich',
+  n: 'Die tiefen Wälder von Eschmar',
+  nd: 'den tiefen Wäldern von Eschmar',
   big: 1,
   bio: 'herbst',
   d: 'Ein bunter Herbstwald, von Schneisen durchzogen. In der Mitte eine Lichtung mit einem Steinkreis – die Schneisen führen alle dorthin.',

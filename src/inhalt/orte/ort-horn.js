@@ -4,6 +4,7 @@
 regOrt('horn', {
   karte: {
     n: 'Hügelgrab der Ahnen',
+    nd: 'dem Hügelgrab der Ahnen',
     site: 'horn',
     bio: 'heide',
     d: 'Ein flacher Grabhügel in der Heide, umringt von alten Steinkreisen. In der Dämmerung glüht das Horn der Ahnen auf seiner Kuppe.',

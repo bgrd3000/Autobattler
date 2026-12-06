@@ -6,6 +6,7 @@
 regOrt('galgen', {
   karte: {
     n: 'Der Galgenhügel',
+    nd: 'dem Galgenhügel',
     site: 'galgen',
     bio: 'heide',
     d: 'Auf dem kahlen Hügel steht der alte Galgen. Das Beil des Henkers lehnt daran – niemand wagt, es zu berühren.',
@@ -16,6 +17,7 @@ regOrt('galgen', {
   },
   ort: {
     n: 'Der Galgenhügel',
+    nd: 'dem Galgenhügel',
     w: 'das Henkersbeil für den Sieger',
     ar: ['xGA', 'Henkersbeil', { atk: 4 }, { dread: 1 }, 'LI', '#8a8f98', 'w'],
     draw: (g, X, Y, u, D) => {

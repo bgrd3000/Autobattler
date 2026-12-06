@@ -370,7 +370,7 @@ function startRound() {
   S.ename = S.opp.n + (S.opp.fac ? ' · ' + FAC[S.opp.fac].n : '');
   S.enemy = null;
   S.msg0 =
-    `Schlacht ${roundTxt()} auf ${S.map.n} gegen ${S.ename}. Wetter: ${WX[S.wx].n} (${WX[S.wx].d}). ` +
+    `Schlacht ${roundTxt()} ${kartBei(S.map)} gegen ${S.ename}. Wetter: ${WX[S.wx].n} (${WX[S.wx].d}). ` +
     (dr
       ? `Erst Draft mit allen Heeren (${DRP} Packs zu je ${DRS} Steinen), dann bauen und aufstellen.`
       : `Diesmal kein Draft (nur vor jeder zweiten Schlacht) – direkt bauen und aufstellen.`);

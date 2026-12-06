@@ -118,15 +118,15 @@ function bezStell(id) {
   chk(heer.every(id => !EVT[id].need(Y)), 'leeres Heer löst keine Heer- und Lager-Karten aus');
   /* Schlachtfeld */
   const at = n => { const i = MAPS.findIndex(m => m.n === n); S.map = { i, n, mods: [] }; return evCtx(); };
-  chk(EVT.friedhof.need(at('Alter Friedhof')) && !EVT.friedhof.need(at('Steppe')), 'Friedhof nur auf dem Friedhof');
-  chk(EVT.irrlichter.need(at('Sumpfebene')) && EVT.dorf.need(at('Dorf am Kreuzweg')) && EVT.glut.need(at('Vulkanschlund')), 'Sumpf, Dorf, Lava');
+  chk(EVT.friedhof.need(at('Der alte Friedhof von Haskel')) && !EVT.friedhof.need(at('Die Grasweite von Ostrel')), 'Friedhof nur auf dem Friedhof');
+  chk(EVT.irrlichter.need(at('Die Sümpfe von Morvel')) && EVT.dorf.need(at('Aldwick am Kreuzweg')) && EVT.glut.need(at('Der Schlund des Kharbrak')), 'Sumpf, Dorf, Lava');
   S.wx = 'frost';
   chk(EVT.frost.need(evCtx()), 'Frost-Wetter');
 }
 /* Ziehen: ausgelöste Karten kommen öfter */
 {
   rich('zw');
-  const i = MAPS.findIndex(m => m.n === 'Alter Friedhof');
+  const i = MAPS.findIndex(m => m.n === 'Der alte Friedhof von Haskel');
   S.map = { i, n: MAPS[i].n, mods: [] };
   S.evSeen = [];
   let fr = 0,

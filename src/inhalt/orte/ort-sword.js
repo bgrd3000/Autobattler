@@ -4,6 +4,7 @@
 regOrt('sword', {
   karte: {
     n: 'Hain des Schwertes',
+    nd: 'dem Hain des Schwertes',
     site: 'sword',
     bio: 'herbst',
     d: 'Ein uralter Wald, so dicht, dass kaum Licht den Boden erreicht. Nur ein einzelner Strahl fällt auf die Lichtung – dort steckt ein Schwert im Stein.',

@@ -6,6 +6,7 @@
 regOrt('eisthron', {
   karte: {
     n: 'Der Eisthron',
+    nd: 'dem Eisthron',
     site: 'eisthron',
     bio: 'winter',
     d: 'Auf einem gefrorenen See steht ein Thron aus blauem Eis. Die Krone darauf ist kalt genug, um Stahl zu sprengen.',
@@ -15,6 +16,7 @@ regOrt('eisthron', {
   },
   ort: {
     n: 'Der Eisthron',
+    nd: 'dem Eisthron',
     w: 'die Eiskrone für den Sieger',
     ar: ['xEI', 'Eiskrone', { arm: 3, hp: 8 }, { freeze: 1 }, 'GE', '#9fd8ff', 'a'],
     draw: (g, X, Y, u, D) => {

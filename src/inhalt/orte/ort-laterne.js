@@ -6,6 +6,7 @@
 regOrt('laterne', {
   karte: {
     n: 'Die Moorlaterne',
+    nd: 'der Moorlaterne',
     site: 'laterne',
     bio: 'heide',
     d: 'Mitten im Moor brennt eine Laterne, die niemand angezündet hat. Wer sie trägt, findet jeden Weg – und wird nicht gesehen.',
@@ -14,6 +15,7 @@ regOrt('laterne', {
   },
   ort: {
     n: 'Die Moorlaterne',
+    nd: 'der Moorlaterne',
     w: 'die Moorlaterne für den Sieger',
     ar: ['xLA', 'Moorlaterne', { hp: 6, ini: 1 }, { shade: 1 }, 'MA', '#b8f080', 'a'],
     draw: (g, X, Y, u, D) => {

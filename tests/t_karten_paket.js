@@ -12,5 +12,5 @@
   KARTEN.forEach(M => (namen[M.n + (M.big ? ' (groß)' : '')] = (namen[M.n + (M.big ? ' (groß)' : '')] || 0) + 1));
   fehlt(Object.keys(namen).filter(n => namen[n] > 1), 'kein Kartenname doppelt');
   /* viele Tests bauen auf die ersten Karten (mkMap(0) … mkMap(3)): offenes Grasland */
-  chk(MAPS[0].n === 'Furt am Weißen Fluss' && [0, 1, 2, 3].every(i => !MAPS[i].bio && !MAPS[i].site && !MAPS[i].big), 'die ersten vier Karten sind die bekannten Grasland-Karten');
+  chk(MAPS[0].n === 'Die Furt an der Albrin' && [0, 1, 2, 3].every(i => !MAPS[i].bio && !MAPS[i].site && !MAPS[i].big), 'die ersten vier Karten sind die bekannten Grasland-Karten');
 }

@@ -6,6 +6,7 @@
 regOrt('kurgan', {
   karte: {
     n: 'Der Kurgan des Khans',
+    nd: 'dem Kurgan des Khans',
     site: 'kurgan',
     bio: 'steppe',
     d: 'Ein Grabhügel in der weiten Steppe, umringt von Pferdeschädeln auf Pfählen. Im Hügel liegt der Khan – und sein Bogen.',
@@ -14,6 +15,7 @@ regOrt('kurgan', {
   },
   ort: {
     n: 'Der Kurgan des Khans',
+    nd: 'dem Kurgan des Khans',
     w: 'der Bogen des Khans für den Sieger',
     ar: ['xKU', 'Bogen des Khans', { atk: 3, ini: 2 }, { haste: 0.25 }, 'LI', '#d8a060', 'w'],
     draw: (g, X, Y, u, D) => {

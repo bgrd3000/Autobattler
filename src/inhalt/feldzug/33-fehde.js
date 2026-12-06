@@ -27,13 +27,13 @@ function fehAfter(r) {
   const ai = S.opp;
   if (!ai || !ai.gn) return;
   const F0 = fehOf(ai.gn),
-    M = (S.map && S.map.n) || 'dem Feld';
+    M = S.map || null;
   /* Sieg über ihn: Fehde gesühnt */
   if (F0 && r.out === 'win') {
     delete S.feh[ai.gn];
     const g = evGain(FEHQ.loot);
     S.fehMsg = `<b>Blutfehde gesühnt:</b> ${ai.gn} ist geschlagen – die ${fehList(F0)} sind gerächt. Aus seinem Lager: ${g}.`;
-    if (typeof chronAdd === 'function') chronAdd('fehde', `In ${M} rächte das Heer die ${fehList(F0)} an ${ai.gn}.`);
+    if (typeof chronAdd === 'function') chronAdd('fehde', `${kartGross(kartBei(M))} rächte das Heer die ${fehList(F0)} an ${ai.gn}.`);
     return;
   }
   /* vernichtete eigene Regimenter → Fehde */

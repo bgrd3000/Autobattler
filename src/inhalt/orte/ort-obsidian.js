@@ -6,6 +6,7 @@
 regOrt('obsidian', {
   karte: {
     n: 'Der Obsidianaltar',
+    nd: 'dem Obsidianaltar',
     site: 'obsidian',
     bio: 'asche',
     d: 'Ein Altar aus schwarzem Glas auf erkalteter Lava. Darauf liegt eine Klinge, die jede Rüstung durchschneidet.',
@@ -15,6 +16,7 @@ regOrt('obsidian', {
   },
   ort: {
     n: 'Der Obsidianaltar',
+    nd: 'dem Obsidianaltar',
     w: 'die Obsidianklinge für den Sieger',
     ar: ['xOB', 'Obsidianklinge', { atk: 5 }, { pierceM: 1 }, 'LI', '#3a3040', 'w'],
     draw: (g, X, Y, u, D) => {

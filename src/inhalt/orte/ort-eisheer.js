@@ -6,6 +6,7 @@
 regOrt('eisheer', {
   karte: {
     n: 'Die gefrorene Armee',
+    nd: 'der gefrorenen Armee',
     site: 'eisheer',
     bio: 'winter',
     d: 'Ein ganzes Regiment, erstarrt im Eis mitten im Angriff. Man sagt, wer die Schlacht hier gewinnt, taut es auf – und es folgt ihm.',
@@ -14,6 +15,7 @@ regOrt('eisheer', {
   },
   ort: {
     n: 'Die gefrorene Armee',
+    nd: 'der gefrorenen Armee',
     w: 'ein erfahrenes Regiment taut auf und folgt dem Sieger',
     win: who => {
       const f = who === 'me' ? S.fac : who.fac,

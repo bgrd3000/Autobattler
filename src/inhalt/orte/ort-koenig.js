@@ -6,6 +6,7 @@
 regOrt('koenig', {
   karte: {
     n: 'Der Königsstein',
+    nd: 'dem Königsstein',
     site: 'koenig',
     d: 'Auf diesem Hügel wurden die alten Könige gekrönt. Der Stein trägt noch den Abdruck ihrer Füße – und ihren Mantel.',
     hills: [[40, 50, 7, 0.7, 1.3, 0], ...mir([14, 34, 6, 0.3, 1.6, 40])],
@@ -15,6 +16,7 @@ regOrt('koenig', {
   },
   ort: {
     n: 'Der Königsstein',
+    nd: 'dem Königsstein',
     w: 'der Mantel der alten Könige für den Sieger',
     ar: ['xKO', 'Mantel der alten Könige', { arm: 2, hp: 10 }, { holy: 1 }, 'GE', '#f2c64c', 'a'],
     draw: (g, X, Y, u, D) => {

@@ -4,6 +4,7 @@
 regOrt('elerde', {
   karte: {
     n: 'Das Herz des Berges',
+    nd: 'dem Herzen des Berges',
     site: 'elerde',
     bio: 'heide',
     d: 'Ein Felsenkreis, in dessen Mitte der Boden pocht wie ein Herz. Wer ihn verteidigt, weckt den Berg.',
@@ -13,6 +14,7 @@ regOrt('elerde', {
   },
   ort: {
     n: 'Das Herz des Berges',
+    nd: 'dem Herzen des Berges',
     w: 'der Sieger beschwört ein Erde-Elementar (ein Erde-Stein im Lager bestimmt die Stufe)',
     win: who => elOrtWin('R', 'elerde', who),
     draw: (g, X, Y, u, D) => {

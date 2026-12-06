@@ -6,6 +6,7 @@
 regOrt('tempel', {
   karte: {
     n: 'Der versunkene Tempel',
+    nd: 'dem versunkenen Tempel',
     site: 'tempel',
     bio: 'wueste',
     d: 'Nur das Dach ragt noch aus dem Sand. Darunter schläft ein goldener Skarabäus, der Tote zurückruft.',
@@ -15,6 +16,7 @@ regOrt('tempel', {
   },
   ort: {
     n: 'Der versunkene Tempel',
+    nd: 'dem versunkenen Tempel',
     w: 'der goldene Skarabäus für den Sieger',
     ar: ['xTE', 'Goldener Skarabäus', { hp: 8, ini: 1 }, { rebirth: 1 }, 'MA', '#ffd75a', 'a'],
     draw: (g, X, Y, u, D) => {

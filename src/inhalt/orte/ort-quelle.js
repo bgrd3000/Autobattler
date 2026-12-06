@@ -6,6 +6,7 @@
 regOrt('quelle', {
   karte: {
     n: 'Quelle der Jugend',
+    nd: 'der Quelle der Jugend',
     site: 'quelle',
     bio: 'bluete',
     d: 'Blühende Wiesen um eine klare Quelle, gefasst in alten Marmor. Wer aus ihr trinkt, heißt es, altert nie.',
@@ -15,6 +16,7 @@ regOrt('quelle', {
   },
   ort: {
     n: 'Quelle der Jugend',
+    nd: 'der Quelle der Jugend',
     w: 'der Kelch der Quelle für den Sieger',
     ar: ['xQU', 'Kelch der Quelle', { hp: 12, arm: 1 }, { mend: 3 }, 'KL', '#9fe8d0', 'a'],
     draw: (g, X, Y, u, D) => {

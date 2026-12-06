@@ -30,7 +30,7 @@ function glAfter(r) {
       const lv0 = glLv(u);
       u.vw = (u.vw || 0) + 1;
       if (glLv(u) > lv0) {
-        if (glLv(u) === 2) u.gn = `Die ${GLADJ[rnd(GLADJ.length)]} von ${S.map.n}`;
+        if (glLv(u) === 2) u.gn = `Die ${GLADJ[rnd(GLADJ.length)]} ${kartVon(S.map)}`;
         news.push(glLv(u) === 2 ? `${U[u.t].n} heißen jetzt „${u.gn}“` : `${U[u.t].n} sind Veteranen`);
       }
     }

@@ -6,6 +6,7 @@
 regOrt('koenigin', {
   karte: {
     n: 'Das Grab der Sandkönigin',
+    nd: 'dem Grab der Sandkönigin',
     site: 'koenigin',
     bio: 'wueste',
     d: 'In einer Oase liegt das Grab einer Königin, die die Zeit anhalten konnte. Ihr Stundenglas rinnt noch immer.',
@@ -15,6 +16,7 @@ regOrt('koenigin', {
   },
   ort: {
     n: 'Das Grab der Sandkönigin',
+    nd: 'dem Grab der Sandkönigin',
     w: 'das Stundenglas der Sandkönigin für den Sieger',
     ar: ['xSQ', 'Stundenglas der Sandkönigin', { ini: 3, hp: 6 }, { rewind: 3 }, 'MA', '#f0d090', 'a'],
     draw: (g, X, Y, u, D) => {
