@@ -326,6 +326,6 @@ function cpxURL(c, id) {
 const chPix = (c, x, y, w, id) => {
   const u = cpxURL(c, id);
   return u
-    ? `<clipPath id="cpxc"><circle cx="20" cy="20" r="15.6"/></clipPath><image href="${u}" x="${x}" y="${y}" width="${w}" height="${w}" clip-path="url(#cpxc)" style="image-rendering:pixelated"/>`
+    ? `<clipPath id="cpxc"><rect x="3" y="3" width="34" height="34" rx="1.5"/></clipPath><image href="${u}" x="${x}" y="${y}" width="${w}" height="${w}" clip-path="url(#cpxc)" style="image-rendering:pixelated"/>`
     : '';
 };

@@ -483,7 +483,7 @@ const gem = (st, a, i, sel, off, n, ns) =>
 /* Charakter-Plakette: Rang-Farbe am Rand */
 /* id: Kennung des Charakters im Heer – eigenes Porträt je Charakter (40-chrpix-vielfalt.js) */
 const chSVG = (c, noPic, id) =>
-  `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#2a1216" stroke="${['', '#b07a3a', '#d3d9e1', '#f2c64c'][CHR[c].rk]}" stroke-width="3"/>${(!noPic && (crePic(c, 6, 6, 28) || chPix(c, 4, 4, 32, id))) || `<use href="#${CHR[c].ic}" x="9" y="9" width="22" height="22" style="color:#f3e6cf"/>`}</svg>`;
+  `<svg viewBox="0 0 40 40"><rect x="1.5" y="1.5" width="37" height="37" rx="3" fill="#2a1216" stroke="${['', '#b07a3a', '#d3d9e1', '#f2c64c'][CHR[c].rk]}" stroke-width="3"/>${(!noPic && (crePic(c, 4, 4, 32) || chPix(c, 3, 3, 34, id))) || `<use href="#${CHR[c].ic}" x="9" y="9" width="22" height="22" style="color:#f3e6cf"/>`}</svg>`;
 /* Knopf-Symbole: Aktion → Symbol im Sprite (index.html) */
 
 /* Einheitentyp = Rolle im Kampf (roleOf): kleines Symbol */

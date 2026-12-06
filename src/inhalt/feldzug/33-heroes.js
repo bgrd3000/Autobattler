@@ -256,7 +256,7 @@ hookOn('battle', r => {
 const heroSVG = (c, big) =>
   chSVG(c).replace(
     '<svg viewBox="0 0 40 40">',
-    `<svg viewBox="0 0 40 40" class="hsvg${big ? ' hbig' : ''}"><circle cx="20" cy="20" r="19.4" fill="none" stroke="#ffe07a" stroke-width="1.2" stroke-dasharray="2.2 1.6"/>`
+    `<svg viewBox="0 0 40 40" class="hsvg${big ? ' hbig' : ''}"><rect x="0.6" y="0.6" width="38.8" height="38.8" rx="4" fill="none" stroke="#ffe07a" stroke-width="1.2" stroke-dasharray="2.2 1.6"/>`
   ) .replace('</svg>', '<path d="M20 0.6l1.5 3.1 3.4.4-2.5 2.3.7 3.3L20 8l-3.1 1.7.7-3.3-2.5-2.3 3.4-.4z" fill="#ffe07a" stroke="#5a3d10" stroke-width=".5"/></svg>');
 
 /* Ort auf der Karte malen: großer Lichtkreis, damit man ihn sofort sieht, darin das Ding selbst (Draufsicht, Licht
