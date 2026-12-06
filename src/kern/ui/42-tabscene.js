@@ -377,21 +377,31 @@ const TABSC = {
   }
 };
 
+/* Die Reiter bleiben beim Scrollen unter der Schritt-Leiste stehen (Florens, 6.12.: „Im Menü verliere ich die Reiter“).
+   CSS: .flow > .btabs ist sticky mit top = --stepsh; hier wird die Höhe der Schritt-Leiste gemessen. */
+function tabFest() {
+  if (typeof document === 'undefined' || !document.getElementById || !document.documentElement || !document.documentElement.style) return;
+  const st = document.getElementById('steps');
+  if (st && st.offsetHeight && document.documentElement.style.setProperty) document.documentElement.style.setProperty('--stepsh', st.offsetHeight + 'px');
+}
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', tabFest);
 /* nach jedem Zeichnen der Reiter (renderTabs): Reiter am body vermerken (Farben in style.css), Bild anstoßen */
 function tabScene() {
   if (typeof document === 'undefined' || !document.body || !document.body.dataset) return;
   const on = S.phase === 'build' && S.step === 'build' && TABSC[S.btab];
   document.body.dataset.bt = on ? S.btab : '';
+  tabFest();
   if (typeof burgLayer !== 'function' || typeof document.createElement !== 'function') return;
   if (!TSC.cv) {
-    const tabs = document.getElementById('btabs');
-    if (!tabs || !tabs.after) return;
+    /* Bildstreifen als erstes Kind der Tafel (die Reiter stehen seit 0.22.1 als eigene Leiste darüber) */
+    const tafel = document.getElementById('resP');
+    if (!tafel || !tafel.prepend) return;
     const c = document.createElement('canvas');
     if (!c.getContext) return;
     c.id = 'tabScene';
     c.className = 'tabsc';
     c.setAttribute('aria-hidden', 'true');
-    tabs.after(c);
+    tafel.prepend(c);
     TSC.cv = c;
     burgLayer({
       /* erst die billige Prüfung (nur beim Rüsten), dann offsetParent: das zwingt den Browser, die Seite zu vermessen –

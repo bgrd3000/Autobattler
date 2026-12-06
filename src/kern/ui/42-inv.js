@@ -63,7 +63,10 @@ function invFit() {
   el.style.bottom = (nb && nb.offsetHeight ? nb.offsetHeight : 0) + 4 + 'px';
   if (!p || !p.getBoundingClientRect) return;
   const r = p.getBoundingClientRect();
-  el.style.top = Math.max(6, Math.round(r.top)) + 'px';
+  /* nie unter die stehenden Leisten (Schritte, Reiter) rutschen */
+  const tb = $('btabs'),
+    oben = tb && tb.getBoundingClientRect && tb.offsetHeight ? Math.round(tb.getBoundingClientRect().bottom) + 4 : 6;
+  el.style.top = Math.max(oben, Math.round(r.top)) + 'px';
   el.style.left = Math.round(r.right + 4) + 'px';
 }
 /* beim Scrollen und Drehen mitführen (nur solange die Spalte sichtbar ist) */

@@ -9800,3 +9800,28 @@ body[data-bt='units'] #fbBtn {
 body:has(#bewM) #fbBtn {
   display: none;
 }
+
+/* Reiter des Rüstens als stehende Leiste (42-tabscene.js tabFest; Florens, 6.12.: „Im Menü verliere ich die Reiter
+   Alchemie, Heerlager etc.“): Die Reiter stehen über den Tafeln und bleiben beim Scrollen unter der Schritt-Leiste. */
+.flow > .btabs {
+  position: sticky;
+  top: calc(var(--stepsh, 62px) - 1px);
+  z-index: 29;
+  margin: 0 -10px;
+  padding: 6px 10px 7px;
+  background: linear-gradient(#1e1d1bf5, #1e1d1bf0);
+  box-shadow: 0 6px 10px -4px #000a;
+}
+body.skin-mix .flow > .btabs {
+  background: linear-gradient(#10181cf7, #10181cf2);
+}
+.flow > .btabs:empty {
+  display: none;
+}
+/* Feedback-Marke beim Rüsten tiefer, sonst liegt sie auf kurzen Schirmen über dem rechten Reiter */
+body[data-bt='units'] #fbBtn,
+body[data-bt='ench'] #fbBtn,
+body[data-bt='gear'] #fbBtn {
+  top: 56%;
+}
+/* Ende Reiter-Leiste */

@@ -9836,6 +9836,31 @@ body:has(#bewM) #fbBtn {
   display: none;
 }
 
+/* Reiter des Rüstens als stehende Leiste (42-tabscene.js tabFest; Florens, 6.12.: „Im Menü verliere ich die Reiter
+   Alchemie, Heerlager etc.“): Die Reiter stehen über den Tafeln und bleiben beim Scrollen unter der Schritt-Leiste. */
+.flow > .btabs {
+  position: sticky;
+  top: calc(var(--stepsh, 62px) - 1px);
+  z-index: 29;
+  margin: 0 -10px;
+  padding: 6px 10px 7px;
+  background: linear-gradient(#1e1d1bf5, #1e1d1bf0);
+  box-shadow: 0 6px 10px -4px #000a;
+}
+body.skin-mix .flow > .btabs {
+  background: linear-gradient(#10181cf7, #10181cf2);
+}
+.flow > .btabs:empty {
+  display: none;
+}
+/* Feedback-Marke beim Rüsten tiefer, sonst liegt sie auf kurzen Schirmen über dem rechten Reiter */
+body[data-bt='units'] #fbBtn,
+body[data-bt='ench'] #fbBtn,
+body[data-bt='gear'] #fbBtn {
+  top: 56%;
+}
+/* Ende Reiter-Leiste */
+
 </style>
     <style>
 /* Autobattler · Spieloberfläche im Pixel-Stil, dunkler Stein – liegt über style.css
@@ -12441,8 +12466,9 @@ body.startOn #burgBg {
           <div id="bs1" class="bside"></div>
         </div>
         <div id="fbar" class="fbar"></div>
+        <!-- Reiter des Rüstens: eigene Leiste über den Tafeln, bleibt beim Scrollen unter der Schritt-Leiste stehen -->
+        <div class="btabs" id="btabs"></div>
         <div class="panel side" id="resP">
-          <div class="btabs" id="btabs"></div>
           <h2>Rohstoffe <span id="stc"></span></h2>
           <div class="dtools">
             <button class="btn ib treebtn" data-a="treeOpen"><svg class="bico" aria-hidden="true"><use href="#b-tree" /></svg>Einheitenbaum</button>
@@ -51048,7 +51074,10 @@ function invFit() {
   el.style.bottom = (nb && nb.offsetHeight ? nb.offsetHeight : 0) + 4 + 'px';
   if (!p || !p.getBoundingClientRect) return;
   const r = p.getBoundingClientRect();
-  el.style.top = Math.max(6, Math.round(r.top)) + 'px';
+  /* nie unter die stehenden Leisten (Schritte, Reiter) rutschen */
+  const tb = $('btabs'),
+    oben = tb && tb.getBoundingClientRect && tb.offsetHeight ? Math.round(tb.getBoundingClientRect().bottom) + 4 : 6;
+  el.style.top = Math.max(oben, Math.round(r.top)) + 'px';
   el.style.left = Math.round(r.right + 4) + 'px';
 }
 /* beim Scrollen und Drehen mitführen (nur solange die Spalte sichtbar ist) */
@@ -54908,21 +54937,31 @@ const TABSC = {
   }
 };
 
+/* Die Reiter bleiben beim Scrollen unter der Schritt-Leiste stehen (Florens, 6.12.: „Im Menü verliere ich die Reiter“).
+   CSS: .flow > .btabs ist sticky mit top = --stepsh; hier wird die Höhe der Schritt-Leiste gemessen. */
+function tabFest() {
+  if (typeof document === 'undefined' || !document.getElementById || !document.documentElement || !document.documentElement.style) return;
+  const st = document.getElementById('steps');
+  if (st && st.offsetHeight && document.documentElement.style.setProperty) document.documentElement.style.setProperty('--stepsh', st.offsetHeight + 'px');
+}
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', tabFest);
 /* nach jedem Zeichnen der Reiter (renderTabs): Reiter am body vermerken (Farben in style.css), Bild anstoßen */
 function tabScene() {
   if (typeof document === 'undefined' || !document.body || !document.body.dataset) return;
   const on = S.phase === 'build' && S.step === 'build' && TABSC[S.btab];
   document.body.dataset.bt = on ? S.btab : '';
+  tabFest();
   if (typeof burgLayer !== 'function' || typeof document.createElement !== 'function') return;
   if (!TSC.cv) {
-    const tabs = document.getElementById('btabs');
-    if (!tabs || !tabs.after) return;
+    /* Bildstreifen als erstes Kind der Tafel (die Reiter stehen seit 0.22.1 als eigene Leiste darüber) */
+    const tafel = document.getElementById('resP');
+    if (!tafel || !tafel.prepend) return;
     const c = document.createElement('canvas');
     if (!c.getContext) return;
     c.id = 'tabScene';
     c.className = 'tabsc';
     c.setAttribute('aria-hidden', 'true');
-    tabs.after(c);
+    tafel.prepend(c);
     TSC.cv = c;
     burgLayer({
       /* erst die billige Prüfung (nur beim Rüsten), dann offsetParent: das zwingt den Browser, die Seite zu vermessen –
