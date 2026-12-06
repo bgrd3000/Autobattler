@@ -64514,7 +64514,7 @@ ${(L || [])
     const H = e.ziel && HERO[e.ziel],
       img = e.typ === 'ok' ? cpxURL(e.ziel) || '' : bauBildAus(e);
     return `<div class="karte s-${e.s || 'offen'}"><div class="kopf"><img alt="" src="${img}"><div><b>${bauEsc(e.typ === 'ok' ? (H ? H.n : e.ziel) : `${e.vorname} ${e.beiname || ''}`)}</b><br>
-<span class="hinweis">${{ neu: 'Neuer Charakter', aenderung: `Änderung an ${bauEsc(H ? H.n : e.ziel)}`, ok: 'Passt so (Approved)' }[e.typ]} · ${bauEsc(e.von || 'ohne Namen')} · ${bauEsc((e.t || '').slice(0, 16).replace('T', ' '))}</span></div></div>
+<span class="hinweis">${{ neu: 'Neuer Charakter', aenderung: `Änderung ${bauEsc(prName('an', H ? H.n : e.ziel, 'd'))}`, ok: 'Passt so (Approved)' }[e.typ]} · ${bauEsc(e.von || 'ohne Namen')} · ${bauEsc((e.t || '').slice(0, 16).replace('T', ' '))}</span></div></div>
 ${e.typ !== 'ok' ? `<p>${[e.titel ? `<b>${bauEsc(e.titel)}</b>` : '', bauEsc(bauVolkN(e.volk)), bauEsc((BAU_ROLLEN[e.rolle] || {}).n || e.rolle), e.sex === 'w' ? 'weiblich' : 'männlich'].filter(Boolean).join(' · ')}</p><p>${bauEsc(e.bio)}</p>${e.eig ? `<p><i>Eigenschaften:</i> ${bauEsc(e.eig)}</p>` : ''}` : ''}${e.notiz ? `<p><i>Anmerkung:</i> ${bauEsc(e.notiz)}</p>` : ''}
 <p class="zeile"><button data-st="ja" data-id="${bauEsc(e.id)}"${e.s === 'ja' ? ' class="an"' : ''}>Annehmen</button><button data-st="nein" data-id="${bauEsc(e.id)}"${e.s === 'nein' ? ' class="an"' : ''}>Ablehnen</button></p></div>`;
   })

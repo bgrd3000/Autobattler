@@ -38,6 +38,7 @@ const ERLAUBT = {
   'kern/regeln/33-campaign.js': { 'NB()': 'Zahl' },
   'kern/regeln/33-ev-wirkung.js': { n: 'Zahl' },
   'kern/ui/42-forge-ui.js': { k: 'Zahl' },
+  'kern/ui/60-baukasten.js': { 'BAU.max[s.k]': 'Zahl' },
   'kern/ui/42-kampfbericht.js': { 'L.fern': 'Zahl', 'fl[w]': 'Zahl' },
   'kern/ui/42-panels-listen.js': { 'lives()': 'Zahl-Wort', 'NB()': 'Zahl', 'd.b': 'Spielername aus dem Protokoll' },
   'kern/ui/42-panels-teile.js': { 'B.heal': 'Zahl', 'B.rg': 'Zahl', 'P.n': 'Zahl', 'P.flank': 'Zahl', 'P.gen': 'Zahl', 'u.t': 'Sekunden', 'lm.k': 'Zahl', 'lf.k': 'Zahl', '(T.hr': 'Zahl', "e.side ? 'den Gegner'": 'fertige Wortgruppe', 'genName(S.fac)': '„ohne Kriegshäuptling“ – Rang ohne Artikel ist hier richtig' },

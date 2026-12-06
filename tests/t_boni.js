@@ -59,13 +59,15 @@ chk(MAPS.length>=12,'Kartenpool: '+MAPS.length+' Karten');
  const hz=MAPS[mi].hedges[0];chk(nearHedge({x:(hz[0]+hz[2])/2,y:hz[1]+1,r:2.5})&&!nearHedge({x:60,y:20,r:2.5}),'Hecke wird erkannt');CTX=sv;}
 for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('autoD');S.map=mkMap(i);click('go','deploy');click('autoP');click('council');click('fight');chk(S.res&&S.res.out,MAPS[i].n+': Schlacht läuft ('+S.res.out+')');}
 // Taktik: beschossene Leibwache bleibt nicht stehen
-{let moved=0,n=0;for(let rep=0;rep<6;rep++){newRun();setFac('zw');S.map=mkMap(2);
+// 12 Schlachten auf der nicht gedrehten Karte (seitliche Aufstellung bewegt sich quer – die Prüfung misst y); mit
+// 6 Schlachten und gemischter Ausrichtung hing das Ergebnis an der Zufallsfolge (6.12.: 3/6 nach der Zusammenführung)
+{let moved=0,n=0;for(let rep=0;rep<12;rep++){newRun();setFac('zw');S.map=mkMap(2);S.map.v&=~4;
  const sh=['zKA','zKA','zRA'].map(t=>mk(t,''));sh.forEach(u=>u.ord='halt');const K=S.units.find(isK);place([K,...sh],0,S.map);
  const g=mk(Object.keys(U).find(t=>U[t].fac==='or'&&U[t].tier===1&&!isRanged(t)&&!U[t].cre&&!U[t].king&&U[t].cls!=='cav'),''),a=mk(Object.keys(U).find(t=>U[t].fac==='or'&&isRanged(t)&&U[t].tier===1),'');g.ord='guard';a.ord='auto';
  const EK=S.ai[0].king;place([EK,g,a],1,S.map);const y0=g.pos.y;
  const r=simulate([K,...sh],[EK,g,a],false,null,null,{map:S.map,w:'klar'});n++;
  const ys=r.frames.map(f=>f.us.find(o=>o.side===1&&o.t===g.t)).filter(Boolean).map(o=>o.y);if(ys.length&&Math.max(...ys)>y0+15)moved++;}
- chk(moved>=4,'beschossene Leibwache rückt vor ('+moved+'/'+n+')');}
+ chk(moved>=8,'beschossene Leibwache rückt vor ('+moved+'/'+n+')');}
 // kein Gold, keine Rekruten, kein Kriegsrat
 {click('restart');click('fac','zw');click('autoD');
  const tx=()=>['stats','offP','opts','resP'].map(i=>$(i).innerHTML||'').join(' ');render();
