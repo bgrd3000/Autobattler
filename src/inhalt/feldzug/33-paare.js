@@ -1,7 +1,7 @@
 /* Autobattler · Beziehungen zwischen Charakteren (Florens, 6.12., Ideenliste Prio 16). Doc: claude/rollenspiel-16-22.md
    Entschieden: keine festen Paare – Freundschaften und Rivalitäten entstehen im Feldzug (Florens, 04:18), aus
    gemeinsamen Schlachten, gegensätzlicher Haltung, Lager-Ereignissen mit Wahl und Rettung in der Schlacht. Dazu
-   Boni/Mali im selben Heer, Sprüche in der Schlacht; Charaktere können auch in einem freundlichen Heer stehen.
+   Boni/Mali im selben Heer, Sprüche in der Schlacht; „Charaktere können auch im feindlichen Heer sein“ (04:21).
    - Zwischen zwei benannten Charakteren (HERO: Gefährten, Wanderer, Volkshelden) läuft ein Wert S.bez['a|b']
      (BEZQ.min … BEZQ.max). Ab BEZQ.freund sind sie Freunde, ab −BEZQ.rival Rivalen.
        gemeinsame Schlacht (beide Regimenter im Feld)      +BEZQ.schlacht
@@ -9,7 +9,10 @@
        gegensätzliche Haltung (GESH, 33-gesinnung.js) zu einer Gesinnung, die sich bewegt   −BEZQ.haltung
        Lager-Ereignisse (bezStreit, bezKamerad, bezBund, bezBruch) nach Wahl
    - Freunde im selben Heer: ihre Regimenter +1 Mut, +1 Rüstung; Rivalen: +2 Angriff, −1 Mut (BEZQ.fx).
-     Führt einer ein Heer eines dir freundlichen oder verbündeten Volks (Völker-Ruf), wirkt der halbe Bonus (BEZQ.fern).
+   - Feindliches Heer: Steht der Partner im Heer deines nächsten Gegners (als General, Held oder Abtrünniger), wirkt
+     BEZQ.feind auf beide Seiten – Freunde zögern (−1 Angriff), Rivalen wollen die Rechnung begleichen (+1 Angriff,
+     +1 Mut). Wer gegeneinander im Feld steht, entfernt sich (−BEZQ.gegner) – so entstehen auch Rivalen beim Feind.
+     Karten: bezFeindFreund (ein Freund führt das nächste feindliche Heer), bezFeindRival (ein Rivale).
    - Schild am Regiment, Wechselruf in der Schlacht (S.rufe, 33-rufe.js), Chronik bei neuer Freundschaft/Rivalität.
    Neue Quelle: bezAdd(a, b, d, Grund) aufrufen. */
 
@@ -25,7 +28,8 @@ const BEZQ = {
   kamerad: 3,
   ruf: 1,
   fx: { freund: { ld: 1, arm: 1 }, rival: { atk: 2, ld: -1 } },
-  fern: { freund: { ld: 1 }, rival: { atk: 1 } }
+  gegner: 1,
+  feind: { freund: { atk: -1 }, rival: { atk: 1, ld: 1 } }
 };
 const BEZR = {
   freund: [(a, b) => `${b}, ich halte dir den Rücken!`, (a, b) => `Immer, ${a}!`],
@@ -45,14 +49,19 @@ const bezVor = c => (HERO[c] ? (HERO[c].n.startsWith('Der ') ? HERO[c].n : HERO[
         (a.chr || []).some(ch => ch && ch.c === c) ||
         (a.units || []).some(u => u && u.ch && u.ch.c === c)
     ),
-  /* wo steht c: 'me' (dein Heer), 'freund' (Heer eines freundlichen/verbündeten Volks) oder '' */
+  /* Charaktere im Heer des nächsten Gegners */
+  bezOpp = () =>
+    !S || !S.opp
+      ? []
+      : [...new Set([...(S.opp.chr || []), ...[...(S.opp.units || []), ...(S.opp.army || [])].map(u => u && u.ch)].filter(ch => ch && HERO[ch.c]).map(ch => ch.c).concat(S.opp.gef && typeof GEFN !== 'undefined' && GEFN[S.opp.gef] ? [GEFN[S.opp.gef]] : []))],
+  /* wo steht c: 'me' (dein Heer), 'feind' (Heer des nächsten Gegners), 'fern' (ein anderes KI-Heer) oder '' */
   bezWo = c => {
     if (!S) return '';
     if (bezMeine().includes(c)) return 'me';
-    const a = bezAi(c);
-    return a && typeof vrLv === 'function' && vrLv(a.fac) >= 1 ? 'freund' : '';
+    if (bezOpp().includes(c)) return 'feind';
+    return bezAi(c) ? 'fern' : '';
   },
-  /* Beziehungen von c (Freund/Rivale), deren Partner dir dient oder in einem freundlichen Heer steht */
+  /* Beziehungen von c (Freund/Rivale) mit dem Ort des Partners (dein Heer oder nächster Gegner) */
   bezVon = c =>
     Object.keys((S && S.bez) || {})
       .map(k => k.split('|'))
@@ -60,7 +69,7 @@ const bezVor = c => (HERO[c] ? (HERO[c].n.startsWith('Der ') ? HERO[c].n : HERO[
       .map(([a, b]) => ({ o: a === c ? b : a, art: bezArt(a, b) }))
       .filter(x => x.art)
       .map(x => ({ ...x, wo: bezWo(x.o) }))
-      .filter(x => x.wo),
+      .filter(x => x.wo === 'me' || x.wo === 'feind'),
   bezU = c => (S.units || []).find(u => u.ch && u.ch.c === c),
   /* Treue eines Gefährten ändern (Wanderer und Volkshelden haben keine) */
   paarTreu = (c, d) => {
@@ -109,6 +118,10 @@ hookOn('battle', r => {
   });
   const C = [...byBid.values()],
     fled = new Set();
+  /* gegeneinander im Feld: deine benannten Charaktere gegen die des Gegners */
+  const OU = S.opp ? [...(S.opp.units || []), ...(S.opp.army || [])] : [],
+    foeC = [...new Set((r.rep || []).filter(o => o.side === 1).map(o => OU.find(x => x && x.uid === o.id)).filter(u => u && u.ch && HERO[u.ch.c]).map(u => u.ch.c))];
+  C.forEach(x => foeC.forEach(f => bezAdd(x.c, f, -BEZQ.gegner)));
   (r.frames || []).forEach(f => (f.ev || []).forEach(e => e.k === 'flee' && e.side === 0 && byBid.has(e.id) && fled.add(byBid.get(e.id).c)));
   for (let i = 0; i < C.length; i++)
     for (let j = i + 1; j < C.length; j++) {
@@ -159,14 +172,22 @@ EVB.push((u, b, side) => {
   const L = bezVon(u.ch.c);
   for (const art of ['freund', 'rival']) {
     const x = L.filter(y => y.art === art);
-    if (x.length) evBuf(b, x.some(y => y.wo === 'me') ? BEZQ.fx[art] : BEZQ.fern[art]);
+    if (x.some(y => y.wo === 'me')) evBuf(b, BEZQ.fx[art]);
+    if (x.some(y => y.wo === 'feind')) evBuf(b, BEZQ.feind[art]);
   }
+});
+/* die andere Seite: Charakter im feindlichen Heer, dessen Freund oder Rivale dir dient */
+EVB.push((u, b, side) => {
+  if (side !== 1 || !S || S.mp || mpOff('paare') || !u || !u.ch || !HERO[u.ch.c] || !S.opp) return;
+  if (!(S.opp.units || []).includes(u) && !(S.opp.army || []).includes(u)) return;
+  const M = bezMeine();
+  for (const art of ['freund', 'rival']) if (M.some(c => bezArt(c, u.ch.c) === art)) evBuf(b, BEZQ.feind[art]);
 });
 const BEZZ = { freund: 'Freund', rival: 'Rivale' };
 UNITTAGS.push(u => {
   if (!u || !u.ch || !S || mpOff('paare')) return '';
   return bezVon(u.ch.c)
-    .map(x => ` <span class="tag paar ${x.art}">${BEZZ[x.art]}: ${bezVor(x.o)}${x.wo === 'freund' ? ' (befreundetes Heer)' : ''}</span>`)
+    .map(x => ` <span class="tag paar ${x.art}">${BEZZ[x.art]}: ${bezVor(x.o)}${x.wo === 'feind' ? ' (beim Feind)' : ''}</span>`)
     .join('');
 });
 
@@ -177,6 +198,15 @@ const bezPaar = f => {
     L = [];
   for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) if (f(bezV(M[i], M[j]))) L.push([M[i], M[j]]);
   return L.sort((x, y) => Math.abs(bezV(y[0], y[1])) - Math.abs(bezV(x[0], x[1])))[0] || null;
+};
+/* dein Charakter mit Freund/Rivale im Heer des nächsten Gegners */
+const bezFeindP = art => {
+  const O = bezOpp();
+  for (const me of bezMeine()) {
+    const fr = O.find(c => bezArt(me, c) === art);
+    if (fr) return { me, fr };
+  }
+  return null;
 };
 const bezPrep = f => E => {
   const P = bezPaar(f);
@@ -245,27 +275,36 @@ Object.assign(EVT, {
       { n: 'Ein Machtwort sprechen', d: E => `${bezVor(E.a)} und ${bezVor(E.b)}: näher (+2), Treue beider −1. Ordnung +1.`, go: E => (bezAdd(E.a, E.b, 2, 'Machtwort'), paarTreu(E.a, -1), paarTreu(E.b, -1), bezGes('or', 1), 'Sie schweigen – vorerst.') }
     ]
   },
-  /* ein Freund in einem befreundeten Heer */
-  bezGruss: {
-    n: 'Ein Gruß über die Heere',
+  /* ein Freund führt (oder dient in) dem nächsten feindlichen Heer */
+  bezFeindFreund: {
+    n: 'Ein Freund auf der anderen Seite',
     when: 'any',
-    w: 3,
-    need: () => bezMeine().some(c => bezVon(c).some(x => x.art === 'freund' && x.wo === 'freund')),
-    prep: E => {
-      for (const c of bezMeine()) {
-        const x = bezVon(c).find(y => y.art === 'freund' && y.wo === 'freund');
-        if (x) return Object.assign(E, { me: c, fr: x.o });
-      }
-    },
-    why: () => 'Freund in einem befreundeten Heer',
-    t: E => `Ein Bote aus einem befreundeten Heer: ${bezVor(E.fr)} grüßt ${bezVor(E.me)} – und schickt etwas mit.`,
+    w: 20,
+    need: () => !!bezFeindP('freund'),
+    prep: E => Object.assign(E, bezFeindP('freund')),
+    why: () => 'Freund im feindlichen Heer',
+    t: E => `Im Lager des Gegners weht ein Banner, das ${bezVor(E.me)} kennt: ${bezVor(E.fr)} steht auf der anderen Seite.`,
     o: [
-      { n: 'Den Gruß erwidern', d: E => `${bezVor(E.me)}: Treue +1; das Volk des Freundes: Ruf +1.`, go: E => (paarTreu(E.me, 1), typeof vrAdd === 'function' && bezAi(E.fr) && vrAdd(bezAi(E.fr).fac, 1, 'Freundschaft'), 'Der Bote reitet mit einem Brief zurück.') },
-      { n: 'Um Hilfe bitten', d: () => 'Ein Regiment Söldner kämpft eine Schlacht mit.', go: E => (ew.merc(evBasic((bezAi(E.fr) || {}).fac || S.fac) || evBasic(S.fac)), 'Am Abend stehen fremde Banner neben euren.') }
+      { n: 'Eine Botschaft schicken', d: () => `${ewD.big(evFoe(), 'ld', -2, 'Alle Regimenter des Gegners')} – sein Heer weiß, dass ein Freund gegenübersteht.`, ok: () => evFoe().length > 0, go: E => (ew.big(evFoe(), 'ld', -2), `${bezVor(E.fr)} antwortet nicht. Aber im feindlichen Lager wird geflüstert.`) },
+      { n: 'Keine Gnade', d: E => `${bezVor(E.me)}s Regiment: +3 Angriff. Die Freundschaft zerbricht (−${BEZQ.freund}). Ehre +1.`, go: E => (bezU(E.me) && ew.big([bezU(E.me)], 'atk', 3), bezAdd(E.me, E.fr, -BEZQ.freund, 'keine Gnade'), bezGes('eh', 1), `${bezVor(E.me)} schärft die Klinge und schweigt.`) }
+    ]
+  },
+  /* ein Rivale steht im nächsten feindlichen Heer */
+  bezFeindRival: {
+    n: 'Eine alte Rechnung',
+    when: 'any',
+    w: 20,
+    need: () => !!bezFeindP('rival'),
+    prep: E => Object.assign(E, bezFeindP('rival')),
+    why: () => 'Rivale im feindlichen Heer',
+    t: E => `${bezVor(E.fr)} führt Truppen im Heer des Gegners. ${bezVor(E.me)} hat davon gehört – und will die Rechnung begleichen.`,
+    o: [
+      { n: 'Das Duell erlauben', d: E => `${bezVor(E.me)}s Regiment: +2 Angriff und verbreitet Furcht. Ehre +1.`, go: E => (bezU(E.me) && (ew.big([bezU(E.me)], 'atk', 2), ew.fear([bezU(E.me)])), bezGes('eh', 1), 'Heute wird abgerechnet.') },
+      { n: 'In der Reihe bleiben', d: E => `${bezVor(E.me)}: Treue −1; sein Regiment flieht in der nächsten Schlacht nicht. Ordnung +1.`, go: E => (paarTreu(E.me, -1), bezU(E.me) && ew.calm([bezU(E.me)]), bezGes('or', 1), 'Zähneknirschend bleibt er in der Reihe.') }
     ]
   }
 });
 REAKX.push(
   () =>
-    '<b>Freunde und Rivalen:</b> Zwischen deinen benannten Charakteren wachsen Beziehungen – aus gemeinsamen Schlachten, aus Rettung (einer hält, während der andere flieht), aus Streit um die Gesinnung und aus deinen Entscheidungen im Lager. Freunde kämpfen fester (+1 Mut, +1 Rüstung), Rivalen wilder (+2 Angriff, −1 Mut), und in der Schlacht rufen sie sich etwas zu. Steht ein Freund in einem Heer eines dir freundlichen Volks, wirkt der halbe Bonus.'
+    '<b>Freunde und Rivalen:</b> Zwischen deinen benannten Charakteren wachsen Beziehungen – aus gemeinsamen Schlachten, aus Rettung (einer hält, während der andere flieht), aus Streit um die Gesinnung und aus deinen Entscheidungen im Lager. Freunde kämpfen fester (+1 Mut, +1 Rüstung), Rivalen wilder (+2 Angriff, −1 Mut), und in der Schlacht rufen sie sich etwas zu. Auch gegen das feindliche Heer: Wer gegeneinander kämpft, wird zum Rivalen; steht ein Freund auf der anderen Seite, zögern beide (−1 Angriff), ein Rivale beim Feind spornt an (+1 Angriff, +1 Mut).'
 );
