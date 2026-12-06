@@ -3,7 +3,8 @@
    Raster 80 × 100, Spieler unten; mir/mirM spiegeln punktsymmetrisch (fair). Felder: n Name, d Kurzbeschreibung,
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
 regKarte({
-  n: 'Heidemoor',
+  n: 'Das Heidemoor von Grauvenn',
+  nd: 'dem Heidemoor von Grauvenn',
   d: 'Violette Heide, tückische Sümpfe und eine Ruine in der Mitte. Niedrige Kuppen bieten etwas Übersicht.',
   bio: 'heide',
   hills: [
@@ -29,7 +30,8 @@ regKarte({
   ]
 });
 regKarte({
-  n: 'Steinkreis',
+  n: 'Der Steinkreis von Dunmorr',
+  nd: 'dem Steinkreis von Dunmorr',
   bio: 'heide',
   d: 'Mitten im Moor steht ein Ring aus Menhiren, älter als jedes Volk. Zwischen den Steinen findet man Deckung, ringsum lauern Sümpfe.',
   marks: [['steinkreis', 40, 50, 9]],
@@ -47,7 +49,8 @@ regKarte({
   ]
 });
 regKarte({
-  n: 'Alter Friedhof',
+  n: 'Der alte Friedhof von Haskel',
+  nd: 'dem alten Friedhof von Haskel',
   bio: 'heide',
   d: 'Ein ummauerter Friedhof mit Kapelle liegt im Nebelmoor. Grabsteine bieten Deckung, doch zwischen den Sümpfen ist wenig Platz.',
   marks: [['friedhof', 40, 50, 8, 0]],
@@ -56,7 +59,8 @@ regKarte({
   hills: mir([66, 66, 6, 1, 1.6, 20])
 });
 regKarte({
-  n: 'Teufelsmoor',
+  n: 'Das Teufelsmoor von Brackwen',
+  nd: 'dem Teufelsmoor von Brackwen',
   bio: 'heide',
   d: 'Fast das ganze Feld ist Moor. Nur wenige feste Pfade führen hindurch, an ihrem Kreuzungspunkt steht eine Ruine.',
   swamp: [[40, 50, 9], ...mir([18, 34, 9], [58, 30, 7], [16, 58, 6])],
@@ -64,7 +68,8 @@ regKarte({
   forest: mir([70, 50, 4])
 });
 regKarte({
-  n: 'Nebelhain',
+  n: 'Der Nebelhain von Morvain',
+  nd: 'dem Nebelhain von Morvain',
   bio: 'heide',
   d: 'Verstreute Haine und ein verlassener Schrein im Nebel. Sicht ist hier ein kostbares Gut.',
   marks: [['schrein', 40, 50, 4, 0]],
@@ -72,7 +77,8 @@ regKarte({
   swamp: mir([66, 24, 4])
 });
 regKarte({
-  n: 'Sumpfdorf',
+  n: 'Das Moordorf Glimmfenn',
+  nd: 'dem Moordorf Glimmfenn',
   bio: 'heide',
   d: 'Ein Pfahldorf mitten im Sumpf. Seine Häuser sind die einzigen festen Inseln weit und breit.',
   village: [[40, 50, 5]],
@@ -81,7 +87,8 @@ regKarte({
   hills: mir([14, 66, 5, 1, 1.4, 0])
 });
 regKarte({
-  n: 'Klosterberg',
+  n: 'Der Klosterberg von Ebberath',
+  nd: 'dem Klosterberg von Ebberath',
   asym: 1,
   bio: 'heide',
   d: 'Ein Kloster thront mit seinem Schrein auf einem Berg an einer Flanke. Unten im Moor ist der Weg dorthin mühsam.',
@@ -92,7 +99,8 @@ regKarte({
   forest: [[12, 30, 5]]
 });
 regKarte({
-  n: 'Moorinsel',
+  n: 'Die Moorinsel von Wychholm',
+  nd: 'der Moorinsel von Wychholm',
   asym: 1,
   bio: 'heide',
   d: 'Ein Hügel ragt wie eine Insel aus dem Moor. Wer ihn erreicht, steht trocken und hoch – wer zu ihm will, watet durch Schlamm.',
@@ -102,7 +110,8 @@ regKarte({
   forest: [[12, 26, 5], [70, 70, 4]]
 });
 regKarte({
-  n: 'Hirtenland',
+  n: 'Das Hirtenland von Callowmar',
+  nd: 'dem Hirtenland von Callowmar',
   asym: 1,
   bio: 'heide',
   d: 'Viele niedrige Kuppen, wie zufällig über die Heide gestreut. Jede bietet ein wenig Übersicht, keine beherrscht das Feld.',
@@ -111,7 +120,8 @@ regKarte({
 });
 /* Paket 8: 25 weitere Karten, gemischt symmetrisch und unsymmetrisch; neue Wahrzeichen Portal, Wrack, Brunnen, Statue */
 regKarte({
-  n: 'Weltentor',
+  n: 'Das Weltentor von Aethmor',
+  nd: 'dem Weltentor von Aethmor',
   bio: 'heide',
   d: 'Ein steinernes Portal steht mitten im Moor, in seinem Bogen flimmert fremdes Licht. Ringsum liegen die Trümmer derer, die es bewachten.',
   marks: [['portal', 40, 50, 7, 0]],
@@ -120,7 +130,8 @@ regKarte({
   hills: mir([64, 44, 5, 1, 1.6, 30])
 });
 regKarte({
-  n: 'Hügelgräber',
+  n: 'Die Hügelgräber von Barrowdun',
+  nd: 'den Hügelgräbern von Barrowdun',
   bio: 'heide',
   d: 'Ein Feld voller Hügelgräber, unter denen die Fürsten alter Zeiten ruhen. Jeder Grabhügel ist eine kleine Anhöhe.',
   hills: [[40, 50, 4, 1, 1, 0], ...mir([28, 40, 4, 1, 1, 0], [52, 38, 4, 1, 1, 0], [20, 54, 4, 1, 1, 0], [34, 28, 3, 0.9, 1, 0])],
@@ -128,7 +139,8 @@ regKarte({
   swamp: mir([66, 26, 4])
 });
 regKarte({
-  n: 'Statuengarten',
+  n: 'Der Statuengarten von Gorsmead',
+  nd: 'dem Statuengarten von Gorsmead',
   bio: 'heide',
   asym: 1,
   d: 'Verstreute Statuen stehen in einer verwilderten Heide, als hätte sie jemand mitten in der Bewegung versteinert.',

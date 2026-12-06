@@ -6,6 +6,7 @@
 regOrt('glas', {
   karte: {
     n: 'Das Glasmeer',
+    nd: 'dem Glasmeer',
     site: 'glas',
     bio: 'wueste',
     d: 'Ein Blitzschlag schmolz hier die Dünen zu Glas. In den Splittern stecken Steine, die man sonst nirgends findet.',
@@ -14,6 +15,7 @@ regOrt('glas', {
   },
   ort: {
     n: 'Das Glasmeer',
+    nd: 'dem Glasmeer',
     w: 'zwei seltene Steine (Güte 3) und edler Kristall für den Sieger',
     win: who => {
       const L = [0, 1].map(() => ({ type: 'st', k: ESR[rnd(ESR.length)], q: 3 })),

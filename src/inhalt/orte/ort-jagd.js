@@ -6,6 +6,7 @@
 regOrt('jagd', {
   karte: {
     n: 'Halle der Wilden Jagd',
+    nd: 'der Halle der Wilden Jagd',
     site: 'jagd',
     bio: 'herbst',
     d: 'Ein Jagdhaus aus schwarzen Stämmen, an den Wänden Geweihe von Tieren, die es nicht mehr gibt. Auf dem Ehrenplatz liegt das Horn der Jagd.',
@@ -14,6 +15,7 @@ regOrt('jagd', {
   },
   ort: {
     n: 'Halle der Wilden Jagd',
+    nd: 'der Halle der Wilden Jagd',
     w: 'das Horn der Wilden Jagd für den Sieger',
     ar: ['xJA', 'Horn der Wilden Jagd', { ini: 2, atk: 2 }, { hunt: 3 }, 'GE', '#c48a52', 'b'],
     draw: (g, X, Y, u, D) => {

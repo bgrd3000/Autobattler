@@ -4,6 +4,7 @@
 regOrt('crown', {
   karte: {
     n: 'Gruftfeld',
+    nd: 'dem Gruftfeld',
     site: 'crown',
     bio: 'heide',
     d: 'Ein vergessener Friedhof der Gruftkönige. Kalter Nebel liegt zwischen den Grabsteinen, in der Mitte steht die offene Gruft.',

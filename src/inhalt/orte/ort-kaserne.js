@@ -6,6 +6,7 @@
 regOrt('kaserne', {
   karte: {
     n: 'Die verlassene Kaserne',
+    nd: 'der verlassenen Kaserne',
     site: 'kaserne',
     d: 'Ein Grenzfort, dessen Besatzung nie abgezogen wurde. Im Keller wartet ein ganzes Regiment – vergessen, aber nicht vergangen.',
     ruins: [[40, 50, 7], ...mir([20, 36, 4])],
@@ -15,6 +16,7 @@ regOrt('kaserne', {
   },
   ort: {
     n: 'Die verlassene Kaserne',
+    nd: 'der verlassenen Kaserne',
     w: 'ein vergessenes Regiment schließt sich dem Sieger an',
     win: who => {
       const f = who === 'me' ? S.fac : who.fac,

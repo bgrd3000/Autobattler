@@ -14,14 +14,14 @@ const TATQ = { per: 2, slay: 3, shame: -2 };
 const TAT = {
   /* Reihenfolge = Vorrang */
   slay: {
-    n: M => `Die Schlächter von ${M}`,
+    n: M => `Die Schlächter ${kartVon(M)}`,
     d: '+1 Angriff, verbreitet Furcht',
     fx: { atk: 1 },
     fear: true,
     test: o => o.kl >= TATQ.slay
   },
   last: {
-    n: M => `Die Letzten von ${M}`,
+    n: M => `Die Letzten ${kartVon(M)}`,
     d: '+2 Mut',
     fx: { ld: 2 },
     test: (o, c) => o.alive && !o.fl && c.fledShare >= 0.5
@@ -36,7 +36,7 @@ const TAT = {
 const tatOf = u => (u && u.tat && TAT[u.tat.k] ? TAT[u.tat.k] : null);
 function tatAfter(r) {
   const win = r.out === 'win',
-    M = (S.map && S.map.n) || 'dem Feld',
+    M = S.map || null,
     mine = (r.rep || []).filter(o => o.side === 0 && !o.sg && o.id != null),
     firstO = mine.filter(o => o.klT >= 0).sort((a, b) => a.klT - b.klT)[0],
     news = [];
@@ -50,11 +50,11 @@ function tatAfter(r) {
     if (u.sham && ((o.alive && !o.fl) || o.kl > 0)) {
       delete u.sham;
       news.push(`${U[u.t].n} haben ihre Schande getilgt`);
-      if (typeof chronAdd === 'function') chronAdd('tat', `${U[u.t].n} tilgten ihre Schande in ${M}.`);
+      if (typeof chronAdd === 'function') chronAdd('tat', `${U[u.t].n} tilgten ihre Schande ${kartBei(M)}.`);
     } else if (!win && o.fl > 0 && !u.sham) {
       u.sham = S.round;
       news.push(`${U[u.t].n} sind geflohen und tragen Schande (${TATQ.shame} Mut)`);
-      if (typeof chronAdd === 'function') chronAdd('tat', `${U[u.t].n} flohen in ${M} – Schande über sie.`);
+      if (typeof chronAdd === 'function') chronAdd('tat', `${U[u.t].n} flohen ${kartBei(M)} – Schande über sie.`);
     }
     if (u.tat || given >= TATQ.per) return;
     for (const k in TAT) {
@@ -62,7 +62,7 @@ function tatAfter(r) {
       u.tat = { k, n: TAT[k].n(M), r: S.round };
       given++;
       news.push(`${U[u.t].n} heißen jetzt „${u.tat.n}“ (${TAT[k].d})`);
-      if (typeof chronAdd === 'function') chronAdd('tat', `${U[u.t].n} wurden in ${M} zu „${u.tat.n}“.`);
+      if (typeof chronAdd === 'function') chronAdd('tat', `${U[u.t].n} wurden ${kartBei(M)} zu „${u.tat.n}“.`);
       break;
     }
   });

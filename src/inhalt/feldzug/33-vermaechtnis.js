@@ -87,7 +87,7 @@ EVT.erbe = {
   ok: () => !!S.erb,
   t: () => {
     const E = S.erb;
-    return `Am Lagerfeuer erzählen die Alten von einem Heer vor eurer Zeit${E.t ? ` – „${E.t}“` : ''}. Es hielt ${E.n} Schlachten durch${E.map ? ` und fiel bei ${E.map}` : ''}${E.gn ? `, geschlagen von ${E.gn}` : ''}.${E.reg ? ` Man singt noch von „${E.reg.n}“.` : ''}`;
+    return `Am Lagerfeuer erzählen die Alten von einem Heer vor eurer Zeit${E.t ? ` – „${E.t}“` : ''}. Es hielt ${E.n} Schlachten durch${E.map ? ` und fiel ${kartBei(E.map)}` : ''}${E.gn ? `, geschlagen von ${E.gn}` : ''}.${E.reg ? ` Man singt noch von „${E.reg.n}“.` : ''}`;
   },
   o: [
     {
@@ -127,7 +127,7 @@ EVT.erbe = {
         S.nem = { ai: ai.n, fac: ai.fac, n: S.erb.gn, lv: 1 };
         S.erbFoe = S.erb.gn;
         ewLog('feind', `${S.erb.gn} führt ${ai.n} – dein Erzfeind (Stufe 1)`);
-        if (typeof chronAdd === 'function') chronAdd('erbe', `Das Heer schwor Rache an ${S.erb.gn}, der das alte Heer bei ${S.erb.map} schlug.`);
+        if (typeof chronAdd === 'function') chronAdd('erbe', `Das Heer schwor Rache an ${S.erb.gn}, der das alte Heer ${kartBei(S.erb.map)} schlug.`);
         return 'Ihr schwört beim Grab des alten Heeres.';
       }
     },

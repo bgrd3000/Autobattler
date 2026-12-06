@@ -6,6 +6,7 @@
 regOrt('hexe', {
   karte: {
     n: 'Die Hütte der Kräuterhexe',
+    nd: 'der Hütte der Kräuterhexe',
     site: 'hexe',
     bio: 'herbst',
     d: 'Mitten im Herbstwald steht eine schiefe Hütte, aus deren Kessel es seit hundert Jahren dampft. Die Hexe ist fort. Ihre Vorräte nicht.',
@@ -14,6 +15,7 @@ regOrt('hexe', {
   },
   ort: {
     n: 'Die Hütte der Kräuterhexe',
+    nd: 'der Hütte der Kräuterhexe',
     w: 'drei edle Rohstoffe (Güte 5) und ein seltener Stein für den Sieger',
     win: who => {
       const L = [0, 1, 2].map(() => ({ type: 'st', k: ['u', 'a', 'k'][rnd(3)], q: 5 })),

@@ -4,7 +4,8 @@
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
 /* Paket 6: 27 weitere Karten (Spiegelpaare über mir/mirM/riv, damit alles punktsymmetrisch bleibt) */
 regKarte({
-  n: 'Vulkanschlund',
+  n: 'Der Schlund des Kharbrak',
+  nd: 'dem Schlund des Kharbrak',
   bio: 'asche',
   d: 'Aus Rissen in der Erde quillt Lava, ringsum liegt Asche. Wer in die Glut gedrängt wird, verbrennt – Manöver hier wollen gut überlegt sein.',
   lava: [[40, 50, 4], ...mir([30, 38, 2.5])],
@@ -14,6 +15,7 @@ regKarte({
 });
 regKarte({
   n: 'Drachenhort',
+  nd: 'dem Drachenhort',
   bio: 'asche',
   d: 'Der gewaltige Schädel eines Drachen liegt in einer Aschesenke. Seine Knochen bieten Deckung, die verbrannte Erde ringsum keine.',
   marks: [['drachenschaedel', 40, 50, 9, 90]],
@@ -22,7 +24,8 @@ regKarte({
   hills: mir([12, 74, 7, 1.1, 1.8, -30])
 });
 regKarte({
-  n: 'Aschefeld',
+  n: 'Die Aschefelder von Surth',
+  nd: 'den Aschefeldern von Surth',
   bio: 'asche',
   d: 'Ein ausgebranntes Dorf in einer Ebene aus Asche. Hier und da glimmt noch Glut im Boden.',
   ruins: [[40, 50, 6], ...mir([22, 36, 3])],
@@ -31,7 +34,8 @@ regKarte({
   hills: mir([64, 44, 5, 1, 1.4, 45])
 });
 regKarte({
-  n: 'Verbrannte Erde',
+  n: 'Die verbrannte Erde von Ignarr',
+  nd: 'der verbrannten Erde von Ignarr',
   asym: 1,
   bio: 'asche',
   d: 'Ein Waldbrand hat die halbe Ebene in Asche gelegt. Auf der einen Seite stehen noch dichte Wälder, die andere ist kahl und offen.',
@@ -41,7 +45,8 @@ regKarte({
   hills: [[38, 26, 5, 1, 1.6, 0]]
 });
 regKarte({
-  n: 'Krater',
+  n: 'Der Krater von Morghast',
+  nd: 'dem Krater von Morghast',
   asym: 1,
   bio: 'asche',
   d: 'Ein Meteoritenkrater mit Ringwall und Glutsee liegt abseits der Mitte. Sein Rand ist die beste Anhöhe des Feldes.',
@@ -52,7 +57,8 @@ regKarte({
   forest: [[14, 66, 5]]
 });
 regKarte({
-  n: 'Drachenpass',
+  n: 'Der Drachenpass von Vyrm',
+  nd: 'dem Drachenpass von Vyrm',
   asym: 1,
   bio: 'asche',
   d: 'Zwischen zwei Felskuppen liegt der Schädel eines Drachen im Pass. Daneben glüht eine Lavaspalte.',
@@ -62,7 +68,8 @@ regKarte({
   ash: [[44, 50, 9]]
 });
 regKarte({
-  n: 'Lavastrom',
+  n: 'Der Lavastrom des Brakhul',
+  nd: 'dem Lavastrom des Brakhul',
   asym: 1,
   bio: 'asche',
   d: 'Ein Lavastrom wälzt sich schräg über das Feld. Nur an erkalteten Stellen kann man ihn queren.',
@@ -72,7 +79,8 @@ regKarte({
   rubble: [[20, 64, 5]]
 });
 regKarte({
-  n: 'Doppeltes Portal',
+  n: 'Die Zwillingstore von Azhur',
+  nd: 'den Zwillingstoren von Azhur',
   bio: 'asche',
   d: 'Zwei Portale stehen sich auf verbrannter Erde gegenüber. Wer sie hält, bewacht die Tore zu einer anderen Welt – und das schwärzeste Feld weit und breit.',
   marks: mirM(['portal', 22, 38, 5, 0]),
@@ -81,7 +89,8 @@ regKarte({
   rubble: mir([60, 30, 4])
 });
 regKarte({
-  n: 'Brennende Felder',
+  n: 'Die brennenden Felder von Pyrrhak',
+  nd: 'den brennenden Feldern von Pyrrhak',
   bio: 'asche',
   asym: 1,
   d: 'Ein Teil der Felder steht noch, der Rest ist verbrannt. Glut frisst sich durch das Korn – wer hier zögert, steht bald in den Flammen.',
@@ -92,7 +101,8 @@ regKarte({
   hedges: [[10, 46, 22, 46]]
 });
 regKarte({
-  n: 'Schwarzer Wald',
+  n: 'Der schwarze Wald von Charnak',
+  nd: 'dem schwarzen Wald von Charnak',
   bio: 'asche',
   d: 'Ein toter, schwarzer Wald, in dem nichts mehr wächst. Zwischen den kahlen Stämmen glimmt es noch.',
   forest: [[40, 50, 6], ...mir([18, 34, 8], [56, 28, 6], [14, 60, 6])],
@@ -100,7 +110,8 @@ regKarte({
   lava: mir([36, 36, 1.2])
 });
 regKarte({
-  n: 'Lavafelder',
+  n: 'Die Lavafelder von Thrakul',
+  nd: 'den Lavafeldern von Thrakul',
   bio: 'asche',
   d: 'Erkaltete Lavaströme haben das Land in schwarze Inseln zerteilt, zwischen denen es noch glüht.',
   lava: [[40, 50, 2.6], ...mir([26, 42, 2], [54, 40, 1.8], [18, 56, 1.8], [36, 32, 1.6])],

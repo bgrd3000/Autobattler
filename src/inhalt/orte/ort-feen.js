@@ -6,6 +6,7 @@
 regOrt('feen', {
   karte: {
     n: 'Der Feenring',
+    nd: 'dem Feenring',
     site: 'feen',
     bio: 'bluete',
     d: 'Ein Kreis aus Pilzen und Glockenblumen auf einer Lichtung. Nachts tanzen hier Lichter – und manchmal bleibt etwas zurück.',
@@ -14,6 +15,7 @@ regOrt('feen', {
   },
   ort: {
     n: 'Der Feenring',
+    nd: 'dem Feenring',
     w: 'das Banner des Feenvolks für den Sieger',
     ar: ['xFE', 'Banner des Feenvolks', { ini: 2, hp: 6 }, { dodge: 0.2 }, 'GE', '#d9a8ff', 'b'],
     draw: (g, X, Y, u, D) => {

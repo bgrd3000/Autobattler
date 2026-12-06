@@ -6,6 +6,7 @@
 regOrt('schmiede', {
   karte: {
     n: 'Die Schmiede des Feuerriesen',
+    nd: 'der Schmiede des Feuerriesen',
     site: 'schmiede',
     bio: 'asche',
     d: 'Ein Amboss so groß wie ein Haus, daneben eine Esse, die nie erkaltet. Wer hier siegt, darf seine Waffen in ihr härten.',
@@ -15,6 +16,7 @@ regOrt('schmiede', {
   },
   ort: {
     n: 'Die Schmiede des Feuerriesen',
+    nd: 'der Schmiede des Feuerriesen',
     w: 'alle angelegten Waffen und Rüstungen des Siegers werden um eine Güte besser',
     win: who => {
       if (who !== 'me') {

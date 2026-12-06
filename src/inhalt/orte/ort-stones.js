@@ -4,6 +4,7 @@
 regOrt('stones', {
   karte: {
     n: 'Sternenkrater',
+    nd: 'dem Sternenkrater',
     site: 'stones',
     bio: 'asche',
     d: 'Nachts schlug hier ein Stern ein. Der Krater glüht noch, ringsum liegen Trümmer und funkelnde Splitter – seltene Steine für den Sieger.',

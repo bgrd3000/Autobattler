@@ -6,6 +6,7 @@
 regOrt('kloster', {
   karte: {
     n: 'Das Kloster der Schreiber',
+    nd: 'dem Kloster der Schreiber',
     site: 'kloster',
     bio: 'herbst',
     d: 'Die Mönche sind geflohen, die Bibliothek ist geblieben. In einem Pult liegt eine Karte, die zu einem Drachenhort führt.',
@@ -16,6 +17,7 @@ regOrt('kloster', {
   },
   ort: {
     n: 'Das Kloster der Schreiber',
+    nd: 'dem Kloster der Schreiber',
     w: 'zwei Teile der Schatzkarte für den Sieger',
     win: who => {
       if (who !== 'me') {

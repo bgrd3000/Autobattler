@@ -4,7 +4,8 @@
    bio Landschaft, big große Karte, hills, forest, rivers, lakes, swamp, rubble, ruins, village, fields, hedges, marks … */
 /* Paket 4: unregelmäßige Hügel und Höhenzüge ([x, y, r, Höhe, Streckung, Winkel°]) und eigene Biome (bio) */
 regKarte({
-  n: 'Schneepass',
+  n: 'Der Schneepass von Hrimgard',
+  nd: 'dem Schneepass von Hrimgard',
   d: 'Verschneite Grate ziehen sich diagonal über das Feld, Nadelwälder säumen die Ränder, in der Mitte ein stiller See.',
   bio: 'winter',
   hills: [
@@ -22,7 +23,8 @@ regKarte({
   lakes: [[40, 50, 7, 4, 1.4]]
 });
 regKarte({
-  n: 'Wachtürme',
+  n: 'Die Wachtürme von Isvald',
+  nd: 'den Wachtürmen von Isvald',
   bio: 'winter',
   d: 'Zwei verfallene Wachtürme krönen verschneite Grate. Zwischen ihnen liegt ein schmaler See – bei Frost eine Brücke aus Eis.',
   marks: [
@@ -40,7 +42,8 @@ regKarte({
   ]
 });
 regKarte({
-  n: 'Kristallhöhen',
+  n: 'Die Kristallhöhen von Skaldr',
+  nd: 'den Kristallhöhen von Skaldr',
   bio: 'winter',
   d: 'Auf zwei Eiskuppen wachsen leuchtende Kristallfelsen aus dem Boden. Dazwischen glitzern zwei gefrorene Seen.',
   marks: mirM(['kristall', 24, 34, 5]),
@@ -49,7 +52,8 @@ regKarte({
   forest: mir([8, 56, 5], [66, 20, 4])
 });
 regKarte({
-  n: 'Gletscherzunge',
+  n: 'Die Gletscherzunge des Fimbur',
+  nd: 'der Gletscherzunge des Fimbur',
   bio: 'winter',
   d: 'Eine Gletscherzunge hat Grate und Rinnen ins Eis geschliffen. Schmelzwasserseen liegen zwischen den Höhen.',
   hills: mir([28, 30, 6, 1.2, 3, -35], [58, 46, 5, 1.1, 2.5, -35]),
@@ -57,14 +61,16 @@ regKarte({
   forest: mir([66, 22, 4])
 });
 regKarte({
-  n: 'Bärenwald',
+  n: 'Der Bärenwald von Ursgard',
+  nd: 'dem Bärenwald von Ursgard',
   bio: 'winter',
   d: 'Ein tief verschneiter Nadelwald mit wenigen Lichtungen. Reiterei kommt kaum voran, Bogenschützen finden kaum Ziele.',
   forest: [[40, 50, 6], ...mir([16, 34, 9], [54, 26, 7], [10, 60, 6])],
   hills: mir([30, 38, 4, 1, 1.4, 0])
 });
 regKarte({
-  n: 'Winterlager',
+  n: 'Das Winterlager von Frostholm',
+  nd: 'dem Winterlager von Frostholm',
   bio: 'winter',
   d: 'Zwei verschneite Weiler mit Mühle an einem zugefrorenen Fluss. Bei Tauwetter trennt der Fluss die Heere, bei Frost verbindet er sie.',
   village: mir([22, 38, 5]),
@@ -73,7 +79,8 @@ regKarte({
   forest: mir([66, 30, 5])
 });
 regKarte({
-  n: 'Mondsee',
+  n: 'Der Mondsee von Silvarn',
+  nd: 'dem Mondsee von Silvarn',
   asym: 1,
   bio: 'winter',
   d: 'Ein sichelförmiger See schmiegt sich um eine verschneite Kuppe. Bei Frost wird aus dem Hindernis eine Abkürzung.',
@@ -82,7 +89,8 @@ regKarte({
   forest: [[12, 60, 6], [68, 70, 4]]
 });
 regKarte({
-  n: 'Holzfällerlager',
+  n: 'Das Holzfällerlager von Tannvik',
+  nd: 'dem Holzfällerlager von Tannvik',
   asym: 1,
   bio: 'winter',
   d: 'Ein Holzfällerdorf mitten im Winterwald. Gerodete Schneisen bieten die einzigen offenen Wege.',
@@ -91,7 +99,8 @@ regKarte({
   rubble: [[48, 64, 3]]
 });
 regKarte({
-  n: 'Eisbrecher',
+  n: 'Die Eisfurt der Hrimma',
+  nd: 'der Eisfurt der Hrimma',
   asym: 1,
   bio: 'winter',
   d: 'Ein breiter Fluss zieht schräg über das Feld, nur eine Furt führt hinüber. Bei Frost ist er eine einzige Eisfläche.',
@@ -100,7 +109,8 @@ regKarte({
   hills: [[60, 76, 5, 1.1, 1.6, 20]]
 });
 regKarte({
-  n: 'Nebelpforte',
+  n: 'Die Nebelpforte von Skjald',
+  nd: 'der Nebelpforte von Skjald',
   bio: 'winter',
   asym: 1,
   d: 'Hoch auf einem verschneiten Grat steht ein Portal, aus dem eisiger Nebel quillt. Der Weg hinauf ist steil und offen.',
@@ -110,7 +120,8 @@ regKarte({
   lakes: [[32, 56, 5, 3, 1.4]]
 });
 regKarte({
-  n: 'Eissee',
+  n: 'Der Eissee von Kaldvann',
+  nd: 'dem Eissee von Kaldvann',
   bio: 'winter',
   d: 'Ein großer See füllt die Mitte des Feldes. Bei Tauwetter zwingt er zum Umweg über die Ufer, bei Frost wird er zur Bühne.',
   lakes: [[40, 50, 16, 10, 2]],
@@ -118,7 +129,8 @@ regKarte({
   hills: mir([20, 70, 5, 1.1, 1.8, 30])
 });
 regKarte({
-  n: 'Bergkloster',
+  n: 'Das Bergkloster von Hvitfell',
+  nd: 'dem Bergkloster von Hvitfell',
   bio: 'winter',
   asym: 1,
   d: 'Ein Kloster auf einem verschneiten Bergsporn, darunter ein Brunnen im Tal. Die Mönche haben das Feld längst verlassen.',
@@ -129,14 +141,16 @@ regKarte({
   forest: [[64, 30, 6], [12, 64, 5]]
 });
 regKarte({
-  n: 'Schneefeld',
+  n: 'Die Schneefelder von Vinterhal',
+  nd: 'den Schneefeldern von Vinterhal',
   bio: 'winter',
   d: 'Eine offene, verschneite Ebene. Nadelwald säumt die Seiten, in der Mitte liegt nur Schnee unter weitem Himmel.',
   forest: mir([2, 34, 6, 2.4, 90], [8, 62, 3]),
   hills: mir([30, 40, 9, 0.22, 2, 0], [62, 54, 6, 0.18, 1.6, 30])
 });
 regKarte({
-  n: 'Eisfeld',
+  n: 'Das Eisfeld von Glaccor',
+  nd: 'dem Eisfeld von Glaccor',
   big: 1,
   bio: 'winter',
   d: 'Ein zugefrorener See in der Mitte, rundherum verschneite Grate und dunkle Tannen. Bei Frost trägt das Eis, sonst muss man um den See herum.',

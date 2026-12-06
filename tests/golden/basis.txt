@@ -3883,251 +3883,251 @@ tab RARE zKH 57e201a24cba
 tab RARE zPW e0d5acd3053e
 tab RARE zTA d491a21c5e7d
 tab RARE # 42
-tab MAPS 000 Furt am Weißen Fluss 1327a2404133
-tab MAPS 001 Waldpass 4cbe39625618
-tab MAPS 002 Hochland 87c45114381a
-tab MAPS 003 Sumpfebene 2d9b1a2793d2
-tab MAPS 004 Steppe 6b4850afce53
-tab MAPS 005 Bergfeste 222d49cafc0d
-tab MAPS 006 Dorf am Kreuzweg 26e6d9c6ac6e
-tab MAPS 007 Alte Ruinen 5baa3d8535ac
-tab MAPS 008 Heckenland 39fb7fa012b2
-tab MAPS 009 Geröllhang a418e8803a3a
-tab MAPS 010 Kornfelder am Fluss e1b54e86c3d2
-tab MAPS 011 Trümmerfeste a4ec664a656e
-tab MAPS 012 Gratweg 5fb1d5e020e8
-tab MAPS 013 Weltenbaum a0dd55f7f544
-tab MAPS 014 Stufenpyramide 3643f0e2f5e9
-tab MAPS 015 Mühlenhügel ef4d25f930fe
-tab MAPS 016 Zwei Flüsse 5421a6e171e3
-tab MAPS 017 Seenplatte c0ab16e8012d
-tab MAPS 018 Flussinsel b6c65ba366c4
-tab MAPS 019 Königsweg e1477d0644c2
-tab MAPS 020 Grenzfeste fabcc1026f6a
-tab MAPS 021 Schlangenfluss 21879b89fb00
-tab MAPS 022 Zwillingspyramiden 6ff968d1e794
-tab MAPS 023 Hohe Mauer c37571d4415c
-tab MAPS 024 Kreuzfurt e919969361ba
-tab MAPS 025 Bergsturz 3a14a443cfd9
-tab MAPS 026 Ufermarsch c34e99a59c45
-tab MAPS 027 Einsamer Riese cef6e4021400
-tab MAPS 028 Fischerdorf 6afdc2cc0d92
-tab MAPS 029 Flussdelta 30a2e329a272
-tab MAPS 030 Steinbruch 95099f0272f3
-tab MAPS 031 Burghügel d1ed2fb6c27d
-tab MAPS 032 Ruinenstadt 1d99e86ba4b3
-tab MAPS 033 Heiliger Hain 180eb1dde211
-tab MAPS 034 Gestrandet b08358040eb5
-tab MAPS 035 Marktbrunnen 8b13ece07b96
-tab MAPS 036 Statuenallee 9fbff5fc9b92
-tab MAPS 037 Hafenruine 31a6eea52f0f
-tab MAPS 038 Zwei Brücken f8c69449d64b
-tab MAPS 039 Riesenkreis 49a2214169f3
-tab MAPS 040 Grenzbach 2bb52587b2c5
-tab MAPS 041 Portalruinen eabe4bcf9787
-tab MAPS 042 Offenes Feld a6c089baab6e
-tab MAPS 043 Waldgürtel 357acf13299f
-tab MAPS 044 Hügelkette 6f23d66d692e
-tab MAPS 045 Königsfeld c17d8c00ea88
-tab MAPS 046 Großer Strom 28181a7b0585
-tab MAPS 047 Schneepass fead135cb563
-tab MAPS 048 Wachtürme b22f049895c1
-tab MAPS 049 Kristallhöhen fd46233d767e
-tab MAPS 050 Gletscherzunge b5fd0bbdeb3e
-tab MAPS 051 Bärenwald 5c5868cb66c8
-tab MAPS 052 Winterlager 184f87984752
-tab MAPS 053 Mondsee d6203c127ab8
-tab MAPS 054 Holzfällerlager 9af157407727
-tab MAPS 055 Eisbrecher 3fd55f882644
-tab MAPS 056 Nebelpforte e157b8fd4590
-tab MAPS 057 Eissee 25e1d008b984
-tab MAPS 058 Bergkloster dbd8c7fc1328
-tab MAPS 059 Schneefeld 4ba286aa200f
-tab MAPS 060 Eisfeld 7036b6cffa2f
-tab MAPS 061 Oase f0b2ac27ad82
-tab MAPS 062 Sonnentempel 6e022bad3f6c
-tab MAPS 063 Schlucht 90e990774552
-tab MAPS 064 Dünenmeer 9796f616f16c
-tab MAPS 065 Wüstenfeste 8ddab6aceaec
-tab MAPS 066 Klippenrand 4a9c014c80d2
-tab MAPS 067 Karawanenrast f66617004775
-tab MAPS 068 Sandsturmebene 4a6183dbfffd
-tab MAPS 069 Wrackbucht 23b82d725604
-tab MAPS 070 Brunnenhof 9671eef9a62e
-tab MAPS 071 Felsenlabyrinth 76aab36f64c6
-tab MAPS 072 Oasenkette 14274acec19f
-tab MAPS 073 Wüstenebene 861851e0eff7
-tab MAPS 074 Herbstwald 40bfa6988bdc
-tab MAPS 075 Gefallener Koloss 5802b4393c41
-tab MAPS 076 Schreinwald 295c63bcfe90
-tab MAPS 077 Herbstmarkt 1b906208e477
-tab MAPS 078 Riesengrab 44135523ac34
-tab MAPS 079 Waldrand 72aa923fa8c5
-tab MAPS 080 Elfenhain 891b2f8c3744
-tab MAPS 081 Flussbiegung 431fbcc68808
-tab MAPS 082 Heldenstatue 9dc8f8a96846
-tab MAPS 083 Mühlental b5a89fab7de5
-tab MAPS 084 Tempelruinen 1fd7e9cf7f9c
-tab MAPS 085 Waldlichtung ff1e7339d055
-tab MAPS 086 Wälderreich 02def1e71079
-tab MAPS 087 Heidemoor 7c4f192cdc07
-tab MAPS 088 Steinkreis 8fffec94b375
-tab MAPS 089 Alter Friedhof d1a1ddde9b7d
-tab MAPS 090 Teufelsmoor fef4ef2c2d29
-tab MAPS 091 Nebelhain 1bc26bbf89ad
-tab MAPS 092 Sumpfdorf 6a492b782b37
-tab MAPS 093 Klosterberg 0a5576b8fe6e
-tab MAPS 094 Moorinsel ac4a06ee95f4
-tab MAPS 095 Hirtenland 5785edd4d750
-tab MAPS 096 Weltentor e7bd170fd0bf
-tab MAPS 097 Hügelgräber 28e9e5b51be0
-tab MAPS 098 Statuengarten e1dc67c2b5af
-tab MAPS 099 Vulkanschlund b47d4b1faa99
-tab MAPS 100 Drachenhort 28572356d716
-tab MAPS 101 Aschefeld 4633d4a5df35
-tab MAPS 102 Verbrannte Erde e931dca0d214
-tab MAPS 103 Krater dc7b12ccba5c
-tab MAPS 104 Drachenpass e693766b8604
-tab MAPS 105 Lavastrom 2025e05c4a6e
-tab MAPS 106 Doppeltes Portal 40aacced6add
-tab MAPS 107 Brennende Felder 7488fadf3c2a
-tab MAPS 108 Schwarzer Wald 285ff1c443be
-tab MAPS 109 Lavafelder 1243e68dae4a
-tab MAPS 110 Weite Steppe 3984c5e1c803
-tab MAPS 111 Sanfte Hügel d9872a68f82b
-tab MAPS 112 Fürstensteppe 841dfb0a7178
-tab MAPS 113 Windsteppe d2a371b6e9d2
-tab MAPS 114 Fürstengräber eadf466169b1
-tab MAPS 115 Steppenfluss 11b016c208a8
-tab MAPS 116 Steinkreis der Ahnen 6854ff03a342
-tab MAPS 117 Nomadenlager 0497b7d0ceb2
-tab MAPS 118 Goldene Weite 65978abb0041
-tab MAPS 119 Wächterhügel 36f24da42093
-tab MAPS 120 Pferdefurt e421cff80205
-tab MAPS 121 Ahnenring c615f26ab730
-tab MAPS 122 Sommerweide e7a47b4b4cfd
-tab MAPS 123 Hohe Kuppen 4b3b26e7d375
-tab MAPS 124 Endlose Steppe d0349496a991
-tab MAPS 125 Blütenwiese 1896f69e9cbd
-tab MAPS 126 Kirschblütenhain 736bc6a12699
-tab MAPS 127 Mühlengrund 7b44631d7230
-tab MAPS 128 Bachaue 94380006b014
-tab MAPS 129 Schreinwiese 67172f96f95f
-tab MAPS 130 Brunnenanger c81009d29245
-tab MAPS 131 Lindenhof c37f1fedcadc
-tab MAPS 132 Apfelgarten 7beab608f8eb
-tab MAPS 133 Windmühlendorf 78641870bb89
-tab MAPS 134 Blütenbach d42a8810faae
-tab MAPS 135 Pilgerrast f3946da7301c
-tab MAPS 136 Gutshof 03b2e2e93464
-tab MAPS 137 Rosengarten 0d6fe4602f55
-tab MAPS 138 Das Frühlingsfest 294812a2e3ac
-tab MAPS 139 Blütenmeer 29e28a01bb37
-tab MAPS 140 Moorfurt e28fc8fd535f
-tab MAPS 141 Unkengrund d1b2d01306b9
-tab MAPS 142 Schilfmeer 9c9d032fd1c6
-tab MAPS 143 Die Moorinsel 9b7696b565ff
-tab MAPS 144 Erlenbruch 513ade09a994
-tab MAPS 145 Krötenbach cf754d9c60d8
-tab MAPS 146 Nebelmoor 296d7306a64b
-tab MAPS 147 Totenteich d5635c0d36a0
-tab MAPS 148 Weidenfurt 77a3e97ca327
-tab MAPS 149 Moorbirken 3d7da4181b68
-tab MAPS 150 Das versunkene Dorf e3f23ed028b4
-tab MAPS 151 Blutegelsenke 2ef24438de24
-tab MAPS 152 Froschkönigs Grund 00b5ba966a82
-tab MAPS 153 Der Moorpfad 081b4ebae454
-tab MAPS 154 Großes Moor 98503701c174
-tab MAPS 155 Gebeinfeld f0e65e0fd498
-tab MAPS 156 Stilles Gräberfeld 2e5bea7a7317
-tab MAPS 157 Zerfallene Feste 8c0200269764
-tab MAPS 158 Kahlwald 3684bbded1f5
-tab MAPS 159 Schwarzwasser e0c114d843ad
-tab MAPS 160 Die Obelisken f6a0c1628c9b
-tab MAPS 161 Aschenacker 6dd46c66d40f
-tab MAPS 162 Krähenwacht b81cd3b01e2d
-tab MAPS 163 Verlorene Stadt 962a6a59f5e1
-tab MAPS 164 Seelenfurt 3572dd80cebe
-tab MAPS 165 Grabhügelfeld fa72356cad61
-tab MAPS 166 Der Steinwald 8f9ececc05a8
-tab MAPS 167 Ödnis 818a61003608
-tab MAPS 168 Das Leichentuch e44cf9eec514
-tab MAPS 169 Trümmerebene 9592a3e0c28e
-tab MAPS 170 Grüne Hölle d91140af749a
-tab MAPS 171 Krokodilfluss b9599c44db23
-tab MAPS 172 Die Tempelstadt c1167e458ed3
-tab MAPS 173 Die Lichtung de6c7cbcda52
-tab MAPS 174 Wasserfall 4753bf7a5eed
-tab MAPS 175 Pyramide im Grün 589fd9a60cc2
-tab MAPS 176 Lianenwald e40f6f3c37b2
-tab MAPS 177 Mangrovenufer c9bedcaa938d
-tab MAPS 178 Affenfelsen 3cc546b680b5
-tab MAPS 179 Verborgener Tempel a97f208bb5c6
-tab MAPS 180 Blütenschlucht 331f969c6ee8
-tab MAPS 181 Sonnenpyramide dd3d3b8124cd
-tab MAPS 182 Dunkelwald d12e638a8d86
-tab MAPS 183 Der große Strom dc4628e24b02
-tab MAPS 184 Das Herz des Dschungels 4c539a26f48a
-tab MAPS 185 Wachtturm im Abendrot 5ba8d82305bf
-tab MAPS 186 Wachtturm im Abendrot af00eabcf8d5
-tab MAPS 187 Hain des Schwertes 33558c90fb47
-tab MAPS 188 Hain des Schwertes 43d0de894f4d
-tab MAPS 189 Gruftfeld 51824225f863
-tab MAPS 190 Gruftfeld 5fd08d43f97e
-tab MAPS 191 Hügelgrab der Ahnen 076349a3269f
-tab MAPS 192 Hügelgrab der Ahnen 0480ad5a3871
-tab MAPS 193 Sternenkrater 57f68d33d70e
-tab MAPS 194 Sternenkrater bf0f312f0b7f
-tab MAPS 195 Quelle der Jugend 8cefc3914c8f
-tab MAPS 196 Quelle der Jugend bbdd7a1fbb4d
-tab MAPS 197 Der Feenring f2237d278e4e
-tab MAPS 198 Der Feenring 345d59287d55
-tab MAPS 199 Der Königsstein 8bd9c602b799
-tab MAPS 200 Der Königsstein e2240d59eae9
-tab MAPS 201 Die verlassene Kaserne aefbff72d152
-tab MAPS 202 Die verlassene Kaserne 23ec4cba6cc6
-tab MAPS 203 Feld der tausend Klingen ca73ef7e9885
-tab MAPS 204 Feld der tausend Klingen c4d3ba9a501b
-tab MAPS 205 Die Hütte der Kräuterhexe ceb7ad5828ef
-tab MAPS 206 Die Hütte der Kräuterhexe f0de07394c52
-tab MAPS 207 Halle der Wilden Jagd a1bd39e94b7b
-tab MAPS 208 Halle der Wilden Jagd 6d5726b8e703
-tab MAPS 209 Das Kloster der Schreiber 5c9d5cc13053
-tab MAPS 210 Das Kloster der Schreiber 62b25842f8c9
-tab MAPS 211 Die Moorlaterne edfc8e104a9c
-tab MAPS 212 Die Moorlaterne 399ec365f894
-tab MAPS 213 Der Galgenhügel 3bd48160c721
-tab MAPS 214 Der Galgenhügel a26d3bf7a76c
-tab MAPS 215 Der Eisthron 4419316fbe3a
-tab MAPS 216 Der Eisthron e62179907143
-tab MAPS 217 Der Mammutfriedhof ae5af08d9047
-tab MAPS 218 Der Mammutfriedhof 37b7c6c0c9a8
-tab MAPS 219 Die gefrorene Armee b9ad6d250794
-tab MAPS 220 Die gefrorene Armee 4cfd9a2d854a
-tab MAPS 221 Der Kurgan des Khans 04d834e31c36
-tab MAPS 222 Der Kurgan des Khans b724bdf7e4ac
-tab MAPS 223 Die Tränke der Wildpferde 7ce2c478d211
-tab MAPS 224 Die Tränke der Wildpferde d99a7e469e3a
-tab MAPS 225 Der versunkene Tempel 26400cfdc2ba
-tab MAPS 226 Der versunkene Tempel d47d5a0e4145
-tab MAPS 227 Das Grab der Sandkönigin 3a8a2426b169
-tab MAPS 228 Das Grab der Sandkönigin 7a41fbd9c0e7
-tab MAPS 229 Das Glasmeer 99b1d7b71bb9
-tab MAPS 230 Das Glasmeer 739ba3197fa0
-tab MAPS 231 Die Schmiede des Feuerriesen f06328fb29f1
-tab MAPS 232 Die Schmiede des Feuerriesen 80cd51985799
-tab MAPS 233 Der Obsidianaltar 3f2060e4c0ba
-tab MAPS 234 Der Obsidianaltar de012c7912e8
-tab MAPS 235 Der Glutkessel 4093de0079dc
-tab MAPS 236 Der Glutkessel 5cc06bd9e639
-tab MAPS 237 Der Quellsee 0b398ad68d5b
-tab MAPS 238 Der Quellsee b63ddcb2aaf1
-tab MAPS 239 Die Windharfe 016a4102b2e5
-tab MAPS 240 Die Windharfe bac695ee83c1
-tab MAPS 241 Das Herz des Berges 076c967cefaf
-tab MAPS 242 Das Herz des Berges 51f6bad0b854
-tab MAPS 243 Der Schattenbrunnen d1fef46b5099
-tab MAPS 244 Der Schattenbrunnen 67708784acd9
+tab MAPS 000 Die Furt an der Albrin 6881a629a98a
+tab MAPS 001 Der Pass von Dunhelm 68fea3fe0cb3
+tab MAPS 002 Das Hochland von Caern a8b71e07d906
+tab MAPS 003 Die Sümpfe von Morvel 91b3721051cd
+tab MAPS 004 Die Grasweite von Ostrel d760a82ca7f9
+tab MAPS 005 Die Feste Dravenhold 6cd012fab48a
+tab MAPS 006 Aldwick am Kreuzweg f3c8723e302b
+tab MAPS 007 Die Ruinen von Varnhal 77029ade8ccc
+tab MAPS 008 Das Heckenland von Brannoc e573474fed7d
+tab MAPS 009 Der Geröllhang von Skarth aa0bb67a5ace
+tab MAPS 010 Die Kornfelder an der Velmar 9d19a91ed6e3
+tab MAPS 011 Die Trümmer von Burg Orsk 4cc8b1619283
+tab MAPS 012 Der Gratweg von Kelmor 2e22f8cbaa90
+tab MAPS 013 Der Weltenbaum Ysgar b51ab8a0dfe7
+tab MAPS 014 Die Stufenpyramide von Ankhar b61cff2b8c3e
+tab MAPS 015 Der Mühlenhügel von Thalbrück e5c81ae70055
+tab MAPS 016 Der Zusammenfluss von Ydra und Senn b1d9a62abd2d
+tab MAPS 017 Die Seen von Lirwen 0911f072cb6a
+tab MAPS 018 Die Insel im Senn 412a4fb52c02
+tab MAPS 019 Die Königsstraße nach Aldhaven 1b20c49fa860
+tab MAPS 020 Die Grenzfeste Wardholm c49096e3fbe2
+tab MAPS 021 Die Schlingen der Ydra 48219795cbe7
+tab MAPS 022 Die Zwillingspyramiden von Sethra 48905855e204
+tab MAPS 023 Die Hohe Mauer von Kastrel 9841cd48e3c9
+tab MAPS 024 Die Kreuzfurt von Brennholm 4019fed690da
+tab MAPS 025 Der Bergsturz von Haldor 934f33a98ccc
+tab MAPS 026 Die Marschen am Senn a973cf76030c
+tab MAPS 027 Der Einsame Riese von Thorvik 46d79a96d85e
+tab MAPS 028 Das Fischerdorf Kelpwick 108af086a950
+tab MAPS 029 Das Delta der Velmar 25e1ae0d6e34
+tab MAPS 030 Der Steinbruch von Granmoor a8ea144478a7
+tab MAPS 031 Der Burghügel von Eldmark 7c25c8c42e7a
+tab MAPS 032 Die Ruinenstadt Thalassar 799d52e5baf1
+tab MAPS 033 Der Heilige Hain von Ilwen d497588cc229
+tab MAPS 034 Das Wrack am Kelmsee 270f9d9f9507
+tab MAPS 035 Der Marktbrunnen von Tressel af27ee0d44b6
+tab MAPS 036 Die Statuenallee von Caeradon b9a06f87dbe2
+tab MAPS 037 Die Hafenruinen von Saltmere 2af7d71dbf44
+tab MAPS 038 Die zwei Furten der Hesk 108101f0bd28
+tab MAPS 039 Der Riesenkreis von Gorm 28de8c8ffae7
+tab MAPS 040 Der Grenzbach Wendel d44d65339443
+tab MAPS 041 Die Portalruinen von Ys 339915e41ccf
+tab MAPS 042 Das Feld von Aranthe 5f72e473e2ab
+tab MAPS 043 Der Waldgürtel von Tannwyr 9936e3c8c412
+tab MAPS 044 Die Hügelkette von Orrin 66694137274f
+tab MAPS 045 Das Königsfeld von Corvant 2d02fccc00de
+tab MAPS 046 Die Ufer der Morwenna ba52dc326736
+tab MAPS 047 Der Schneepass von Hrimgard 0fba4e5e1143
+tab MAPS 048 Die Wachtürme von Isvald dff49c90fe1c
+tab MAPS 049 Die Kristallhöhen von Skaldr 39b3783f2d26
+tab MAPS 050 Die Gletscherzunge des Fimbur 20e094b30146
+tab MAPS 051 Der Bärenwald von Ursgard e7708b7e8dd7
+tab MAPS 052 Das Winterlager von Frostholm 9bb51c446fd1
+tab MAPS 053 Der Mondsee von Silvarn 60cc072006dd
+tab MAPS 054 Das Holzfällerlager von Tannvik 1fb9f76b4f5d
+tab MAPS 055 Die Eisfurt der Hrimma bb8e8a3ebead
+tab MAPS 056 Die Nebelpforte von Skjald 82fad8f342d1
+tab MAPS 057 Der Eissee von Kaldvann fe1692b5f77c
+tab MAPS 058 Das Bergkloster von Hvitfell 1b8a84fe94e2
+tab MAPS 059 Die Schneefelder von Vinterhal 45e1ddcef8b1
+tab MAPS 060 Das Eisfeld von Glaccor 91196e96caed
+tab MAPS 061 Die Oase von Zahir cce499dbbfd2
+tab MAPS 062 Der Sonnentempel von Rashan 4ca5e7817fc3
+tab MAPS 063 Die Schlucht von Qarim 503dcbd5391d
+tab MAPS 064 Das Dünenmeer von Kharun 10cc2caa6462
+tab MAPS 065 Die Feste Sahrim 62f5c74dffd6
+tab MAPS 066 Die Klippen von Ashtar 860763979185
+tab MAPS 067 Die Karawanenrast von Tamrah 9892c0c3f871
+tab MAPS 068 Die Sturmebene von Haboor c5b63bbf33e0
+tab MAPS 069 Die Wrackbucht von Saphar 0dacd9dee0bb
+tab MAPS 070 Der Brunnenhof von Ilmun bc49751fd2c1
+tab MAPS 071 Das Labyrinth von Khessar ae5ab2ea2bb2
+tab MAPS 072 Die Oasen von Nebira ebfe43ad87f9
+tab MAPS 073 Die Ebene von Sarun 9a794a7df894
+tab MAPS 074 Der Herbstwald von Kupferlaub 1d6841eb2ee5
+tab MAPS 075 Der gefallene Koloss von Aurelon f269359693b6
+tab MAPS 076 Der Schreinwald von Falwen 590d5f46767b
+tab MAPS 077 Der Herbstmarkt von Ambrel 37d9e442ada7
+tab MAPS 078 Das Riesengrab von Gundmar 2b5d8f4fc8eb
+tab MAPS 079 Der Saum des Faellwalds d171eb7b79cf
+tab MAPS 080 Der Elfenhain Lothaen 763ad13ac7e5
+tab MAPS 081 Die Biegung der Aurin 03184cbbee7b
+tab MAPS 082 Die Heldenstatue von Valdrin 59a74444b5d5
+tab MAPS 083 Das Mühlental von Ruskell 1535e0903dbd
+tab MAPS 084 Die Tempelruinen von Oranth d34b0863d69b
+tab MAPS 085 Die Lichtung im Faellwald d0a97dc9bac2
+tab MAPS 086 Die tiefen Wälder von Eschmar 11d3a3d50bef
+tab MAPS 087 Das Heidemoor von Grauvenn 39ea04f45e6c
+tab MAPS 088 Der Steinkreis von Dunmorr b7b530b12fda
+tab MAPS 089 Der alte Friedhof von Haskel 45d351db3123
+tab MAPS 090 Das Teufelsmoor von Brackwen 73dade6e6cb4
+tab MAPS 091 Der Nebelhain von Morvain 4fe9a5858d6b
+tab MAPS 092 Das Moordorf Glimmfenn dc0a5878bf5d
+tab MAPS 093 Der Klosterberg von Ebberath 13f7df6c6a77
+tab MAPS 094 Die Moorinsel von Wychholm 445471293f97
+tab MAPS 095 Das Hirtenland von Callowmar c776ef3d3a68
+tab MAPS 096 Das Weltentor von Aethmor 13b2536bc227
+tab MAPS 097 Die Hügelgräber von Barrowdun eb581e6ec90d
+tab MAPS 098 Der Statuengarten von Gorsmead 9672ab76c8c1
+tab MAPS 099 Der Schlund des Kharbrak 06bf18806303
+tab MAPS 100 Drachenhort 95fec52b4910
+tab MAPS 101 Die Aschefelder von Surth 2762187ec18b
+tab MAPS 102 Die verbrannte Erde von Ignarr e520d186aecc
+tab MAPS 103 Der Krater von Morghast c603fff4fd45
+tab MAPS 104 Der Drachenpass von Vyrm eee10d00732c
+tab MAPS 105 Der Lavastrom des Brakhul 8c06da5f275a
+tab MAPS 106 Die Zwillingstore von Azhur 19d8e34fd2ff
+tab MAPS 107 Die brennenden Felder von Pyrrhak 1c7c0624f234
+tab MAPS 108 Der schwarze Wald von Charnak ac8c2090cd34
+tab MAPS 109 Die Lavafelder von Thrakul 5b2c968249b3
+tab MAPS 110 Die Weite von Khurgal 57b5daa0fa56
+tab MAPS 111 Die sanften Hügel von Ulaan c23e882d219f
+tab MAPS 112 Die Fürstensteppe von Sarkhan 58d07e045bfd
+tab MAPS 113 Die Windsteppe von Toghai 59925d615cf1
+tab MAPS 114 Die Fürstengräber von Orkhai ff33d9fbaa7d
+tab MAPS 115 Die Ufer des Tolgai 6d3d545a36e0
+tab MAPS 116 Der Ahnenstein von Ochir 67413678a384
+tab MAPS 117 Das Lager von Jurtai 03cdf2364968
+tab MAPS 118 Die Goldene Weite a17645c48bcd
+tab MAPS 119 Der Wächterhügel von Borjin 59a112658483
+tab MAPS 120 Die Pferdefurt am Tolgai d46ebe1eae62
+tab MAPS 121 Der Ahnenring von Tengrai a9e42e237ea4
+tab MAPS 122 Die Sommerweiden von Altan baa71a486710
+tab MAPS 123 Die Kuppen von Shirak 3dd89c8e6a95
+tab MAPS 124 Das Grasmeer von Ulaanor 7979365292d0
+tab MAPS 125 Die Blütenwiese von Elyndra 4af048d57933
+tab MAPS 126 Der Kirschhain von Saelith 14cb3d97f9f1
+tab MAPS 127 Der Mühlengrund von Amarel 72a5a211db7c
+tab MAPS 128 Die Aue am Lirbach d28d0eabd2e2
+tab MAPS 129 Die Schreinwiese von Sylvane 21d0fce28480
+tab MAPS 130 Der Anger am Liriensbrunnen a0c1d012783c
+tab MAPS 131 Der Lindenhof zu Ellsweth 6ef44caad58c
+tab MAPS 132 Die Apfelgärten von Avalorn a4de8c2df445
+tab MAPS 133 Das Windmühlendorf Felleren 3c3c2c21a478
+tab MAPS 134 Der Blütenbach Ilmara 15b243511699
+tab MAPS 135 Die Pilgerrast von Sanctil 131b67ab2d6c
+tab MAPS 136 Das Gut Rosmarel 26f86c2ab995
+tab MAPS 137 Die Rosengärten von Aerwyn a01928e8b522
+tab MAPS 138 Belthaine im Frühling 3f884f9cb245
+tab MAPS 139 Das Blütenmeer von Ithilra a133a8621c84
+tab MAPS 140 Die Moorfurt von Fennwick ac97e1c865e0
+tab MAPS 141 Der Unkengrund von Glummer f817d3843ee7
+tab MAPS 142 Das Schilfmeer von Sloog 8a38ba49494d
+tab MAPS 143 Die Insel im Brackfenn e63f9f36af3d
+tab MAPS 144 Der Erlenbruch von Morwick 2eaf8d577ca1
+tab MAPS 145 Der Krötenbach von Quarr 920fd4d833bf
+tab MAPS 146 Das Nebelmoor von Gloam a2a5d5677890
+tab MAPS 147 Der Totenteich von Murkwell 16cdd3967807
+tab MAPS 148 Die Weidenfurt am Slurr 5c4be7ea5bcc
+tab MAPS 149 Die Moorbirken von Wendmoor 587bdaf9a0c1
+tab MAPS 150 Das versunkene Dorf Olmswick cb1a33a6687b
+tab MAPS 151 Die Egelsenke von Dregg 59e05b793383
+tab MAPS 152 Der Grund des Froschkönigs Brugga fbf2d7fc1225
+tab MAPS 153 Der Moorpfad nach Halveth f576b3effff6
+tab MAPS 154 Das große Moor von Murrgal c0e7338632df
+tab MAPS 155 Das Gebeinfeld von Ashkar 830f9a5cb9f3
+tab MAPS 156 Die stillen Gräber von Vhal 3c179bc264cd
+tab MAPS 157 Die zerfallene Feste Drakmor 5524b15e829d
+tab MAPS 158 Der Kahlwald von Nekhar 8f4b7bbf6962
+tab MAPS 159 Das Schwarzwasser von Ombrak 52d296a89f07
+tab MAPS 160 Die Obelisken von Zharuun 519e0b98f7ae
+tab MAPS 161 Der Aschenacker von Grimmhal 13139c03eb2a
+tab MAPS 162 Die Krähenwacht von Corvhal 6da534499790
+tab MAPS 163 Die verlorene Stadt Ulmaroth 2f6c156adb15
+tab MAPS 164 Die Seelenfurt am Lethys 14a4e9d48035
+tab MAPS 165 Die Grabhügel von Drauth 0b225a08d714
+tab MAPS 166 Der Steinwald von Petrak b2db8d950908
+tab MAPS 167 Die Ödnis von Nuul 30eb0eb57982
+tab MAPS 168 Das Leichentuch von Vhaldris 869a4442089d
+tab MAPS 169 Die Trümmerebene von Kaldrith 4f7456663284
+tab MAPS 170 Die grüne Hölle von Xochtal f11d7e7a1f69
+tab MAPS 171 Der Krokodilfluss Itzala c09f6d8ce1ee
+tab MAPS 172 Die Tempelstadt Tlacoyan 79f1191c218b
+tab MAPS 173 Die Lichtung von Yaxun 7f52a16eda86
+tab MAPS 174 Die Fälle von Quezal 8acd98ae6f96
+tab MAPS 175 Die Pyramide von Chaakal 5f75b9e8eb83
+tab MAPS 176 Der Lianenwald von Ixmal f0797f02b4fa
+tab MAPS 177 Die Mangroven von Tzolan 3093cdceafc0
+tab MAPS 178 Die Affenfelsen von Huatli 44152deea16f
+tab MAPS 179 Der verborgene Tempel von Ochtli 37ea081d7cd2
+tab MAPS 180 Die Blütenschlucht von Xilomen 998d0c9a5185
+tab MAPS 181 Die Sonnenpyramide von Kinich f66bfe39dfa1
+tab MAPS 182 Der Dunkelwald von Ahmuul 2be35cdc3777
+tab MAPS 183 Die Ufer des Yaxcal b181faaab30f
+tab MAPS 184 Das Herz von Itzamal 2e8a6cc34c43
+tab MAPS 185 Wachtturm im Abendrot f3358ac2fbc8
+tab MAPS 186 Wachtturm im Abendrot cf0db4959321
+tab MAPS 187 Hain des Schwertes 9b279ea4b576
+tab MAPS 188 Hain des Schwertes 8cc2542e4b42
+tab MAPS 189 Gruftfeld adce3c900057
+tab MAPS 190 Gruftfeld 450bb5106f94
+tab MAPS 191 Hügelgrab der Ahnen 5cfeaa62ba78
+tab MAPS 192 Hügelgrab der Ahnen 3159a2faa13f
+tab MAPS 193 Sternenkrater e69c0bbd1965
+tab MAPS 194 Sternenkrater 138dc9e4f202
+tab MAPS 195 Quelle der Jugend 7435fa671887
+tab MAPS 196 Quelle der Jugend 00aec8efe01d
+tab MAPS 197 Der Feenring 1ccbb117b9f0
+tab MAPS 198 Der Feenring 916a1be9aefb
+tab MAPS 199 Der Königsstein 5d0a2d723696
+tab MAPS 200 Der Königsstein 0a2d011d2a95
+tab MAPS 201 Die verlassene Kaserne 67d52b70a13c
+tab MAPS 202 Die verlassene Kaserne 4657a7de6eed
+tab MAPS 203 Feld der tausend Klingen 94b772b4af7e
+tab MAPS 204 Feld der tausend Klingen 32050b3f1099
+tab MAPS 205 Die Hütte der Kräuterhexe bef0c4c77ef1
+tab MAPS 206 Die Hütte der Kräuterhexe 89c1dfb87dc1
+tab MAPS 207 Halle der Wilden Jagd e51413a2e5a6
+tab MAPS 208 Halle der Wilden Jagd b915aa4fbed1
+tab MAPS 209 Das Kloster der Schreiber 0a63cf501d75
+tab MAPS 210 Das Kloster der Schreiber dcc1d7cc95ea
+tab MAPS 211 Die Moorlaterne 06f0980f8ea8
+tab MAPS 212 Die Moorlaterne ca8bfaa42876
+tab MAPS 213 Der Galgenhügel 4af806c9df19
+tab MAPS 214 Der Galgenhügel bfd76374c02f
+tab MAPS 215 Der Eisthron ad4106df2c7f
+tab MAPS 216 Der Eisthron 0b5a4cb0ab46
+tab MAPS 217 Der Mammutfriedhof 807513d620d2
+tab MAPS 218 Der Mammutfriedhof 33583f5a67f4
+tab MAPS 219 Die gefrorene Armee 1b43e368c505
+tab MAPS 220 Die gefrorene Armee ee510d238f3f
+tab MAPS 221 Der Kurgan des Khans 8e61d2ba70d4
+tab MAPS 222 Der Kurgan des Khans 3d8ba18b5b6f
+tab MAPS 223 Die Tränke der Wildpferde 122c709e186e
+tab MAPS 224 Die Tränke der Wildpferde 55e8bba097e0
+tab MAPS 225 Der versunkene Tempel f9919dbc4fef
+tab MAPS 226 Der versunkene Tempel 4ec9ff63f821
+tab MAPS 227 Das Grab der Sandkönigin 025bec488c35
+tab MAPS 228 Das Grab der Sandkönigin 0af0438c653d
+tab MAPS 229 Das Glasmeer 8201dddf860a
+tab MAPS 230 Das Glasmeer 1afb85252b33
+tab MAPS 231 Die Schmiede des Feuerriesen 19bf7118f29d
+tab MAPS 232 Die Schmiede des Feuerriesen 5b573112113d
+tab MAPS 233 Der Obsidianaltar 45b38aa78eb5
+tab MAPS 234 Der Obsidianaltar f6ce688ed2d9
+tab MAPS 235 Der Glutkessel b4dc86785d35
+tab MAPS 236 Der Glutkessel 86ea10f9a682
+tab MAPS 237 Der Quellsee 4cc54152767c
+tab MAPS 238 Der Quellsee 65d0ecf47432
+tab MAPS 239 Die Windharfe 398ff4038b47
+tab MAPS 240 Die Windharfe 2656e3934850
+tab MAPS 241 Das Herz des Berges 240f376ea1e4
+tab MAPS 242 Das Herz des Berges 0cf0860cb0db
+tab MAPS 243 Der Schattenbrunnen 88536c5309d1
+tab MAPS 244 Der Schattenbrunnen 795f59a24254
 tab MAPS # 245
 tab STEINLISTEN ESK ed8b86cb1fe7
 tab STEINLISTEN ESR 7d6a8f554033
@@ -4289,31 +4289,31 @@ tab GRUPPEN TRSL 554fd76e87cc
 tab GRUPPEN form 8614cbe1ee07
 tab GRUPPEN slot 7f5bbe7d7a28
 tab GRUPPEN # 14
-tab SITE2 eisheer 7318d01935ee
-tab SITE2 eisthron 0eb87fc69f37
-tab SITE2 eldunkel 65320db79767
-tab SITE2 elerde da210f4c079d
-tab SITE2 elfeuer 66576a8a5329
-tab SITE2 elluft 5da355816287
-tab SITE2 elwasser 26176ce77cfa
-tab SITE2 feen a948b76c56be
-tab SITE2 galgen 93cd728e5032
-tab SITE2 glas 62d236bbe3ac
-tab SITE2 hexe 1f21f2d531bf
-tab SITE2 jagd 90bfb07bfa7c
-tab SITE2 kaserne f8ef7102c25e
-tab SITE2 klingen c7ce712796b2
-tab SITE2 kloster 188f589e84b7
-tab SITE2 koenig 2522b8954cdd
-tab SITE2 koenigin fd0c715df9b4
-tab SITE2 kurgan a64957775f20
-tab SITE2 laterne 6497aab08729
-tab SITE2 mammut 3fc270ad239e
-tab SITE2 obsidian a1268367037e
-tab SITE2 pferde 277c9cf05a70
-tab SITE2 quelle 54126ee83166
-tab SITE2 schmiede 8f5e3fe514f6
-tab SITE2 tempel 9ae54ff5c3ae
+tab SITE2 eisheer 10116ba83d5c
+tab SITE2 eisthron 0777aa86750e
+tab SITE2 eldunkel 25850c46bb63
+tab SITE2 elerde 692c41515d2c
+tab SITE2 elfeuer eacc6b30b797
+tab SITE2 elluft 81d3a1a0b87c
+tab SITE2 elwasser 416e2a1b969f
+tab SITE2 feen d8ea8a098af6
+tab SITE2 galgen ff75252ea877
+tab SITE2 glas c25531f3a7fa
+tab SITE2 hexe ec50c2d72511
+tab SITE2 jagd cab1c87c0862
+tab SITE2 kaserne 97c3bfed01e1
+tab SITE2 klingen 2e405da5cc0d
+tab SITE2 kloster 25adf8d48ba5
+tab SITE2 koenig 731cae9ecf3d
+tab SITE2 koenigin 85a3f47a8723
+tab SITE2 kurgan cad21d63e9ce
+tab SITE2 laterne 176c2c36f07b
+tab SITE2 mammut f9c426c93b83
+tab SITE2 obsidian 25acc4028455
+tab SITE2 pferde 3251f2abfb54
+tab SITE2 quelle 6d8ee74d69df
+tab SITE2 schmiede 1ecc1c24f1fb
+tab SITE2 tempel 52eeeeaebfc2
 tab SITE2 # 25
 tab MOOD2 eisheer 55f6897eb24d
 tab MOOD2 eisthron 1699aa83cef8
@@ -4511,223 +4511,223 @@ tab VOLK nk 2f93ede220a2
 tab VOLK nm 7850105de78f
 tab VOLK nr 5fc8209d7f92
 tab VOLK # 6
-text rules ff3453ea0ca3
+text rules 3872d19de0cb
 text version 3c2b8278b420
-ba r0 build c7e7ff85883e 6a9d19ccf3be
-ba r0 tab off 6a9d19ccf3be
-ba r0 tab ench cf45a38e4e18
-ba r0 tab gear 4ba7091798c3
-ba r0 tab units 6a9d19ccf3be
-ba r0 deploy 323af2e4d080 f2f918453fa1
-ba r0 battle 02b6b68ad4c5 f02775be0def
-ba r0 battleview afe05c08be35
-ba r0 result 87393954ef65
-ba r0 after 353dbcb3a31a
-ba r1 build 6fc54a5f1e56 956c9d39ef78
-ba r1 tab off 956c9d39ef78
-ba r1 tab ench aa0b3bbed05e
-ba r1 tab gear dcf5fa3343c5
-ba r1 tab units 956c9d39ef78
-ba r1 deploy 6f8e6ba9b6a0 a5c381a07d7e
-ba r1 battle c0ad73362b0d 1635deabb344
-ba r1 battleview 456485339e74
-ba r1 result ccd8b57987ff
-ba r1 after 72eea614b71d
-ba r2 build 692ac95af24e 538eadddea97
-ba r2 tab off 538eadddea97
-ba r2 tab ench a6a2411145fd
-ba r2 tab gear e26ca59a720b
-ba r2 tab units 538eadddea97
-ba r2 deploy 6a5510029d7b 5574b10df137
-ba r2 battle 140b59b23068 8c008468d679
-ba r2 battleview 7a82524ec7a2
-ba r2 result c383ada050db
-ba r2 after aef1d2325191
-de r0 build 2cd1aceb6dc7 b87af7d67540
-de r0 tab off b87af7d67540
-de r0 tab ench b1129d696e7b
-de r0 tab gear 36a9e5028eaf
-de r0 tab units b87af7d67540
-de r0 deploy 6becbb7a374b ae150bd52a5c
-de r0 battle 64594c390cfd 3f5099f8be7b
-de r0 battleview 12f104c00ef0
-de r0 result c116befde6a1
+ba r0 build 13c63bd1166f c6878feb3aaf
+ba r0 tab off c6878feb3aaf
+ba r0 tab ench 92d5b1b93c5e
+ba r0 tab gear eaa99aab16d3
+ba r0 tab units c6878feb3aaf
+ba r0 deploy ce0ede48af3d 843f7e37ff61
+ba r0 battle 57a4984e3319 76e1b504c6c4
+ba r0 battleview a66b8bf1c7e5
+ba r0 result 60cf1cbf438f
+ba r0 after c28ff8184d11
+ba r1 build 6f36114e5af3 886b796638b8
+ba r1 tab off 886b796638b8
+ba r1 tab ench fcb8a7189fc5
+ba r1 tab gear fc6311b43246
+ba r1 tab units 886b796638b8
+ba r1 deploy c9cd27a3fe29 87173b8ad6ab
+ba r1 battle e25b9b528ca7 aa7c088d6bce
+ba r1 battleview 13ca5f315cae
+ba r1 result 237fa82804a4
+ba r1 after 1068a7a0c7fd
+ba r2 build f4f96032bb4c b3ca4f330989
+ba r2 tab off b3ca4f330989
+ba r2 tab ench 28fbc6091859
+ba r2 tab gear 72234e5f80d8
+ba r2 tab units b3ca4f330989
+ba r2 deploy 8982d23f5d69 35c95d4f1d20
+ba r2 battle d08431612f38 df60109fa838
+ba r2 battleview 19b672d71d95
+ba r2 result b224d0ccc19f
+ba r2 after 45b07f69501b
+de r0 build 2cd1aceb6dc7 25638be33a30
+de r0 tab off 25638be33a30
+de r0 tab ench 697571e481f1
+de r0 tab gear f11dfe5ec842
+de r0 tab units 25638be33a30
+de r0 deploy 6becbb7a374b 673ef87cb030
+de r0 battle ee5bae31e44c f5c3f88fb20c
+de r0 battleview 2489a13ce35e
+de r0 result 84f9b6f7501f
 de r0 after fdf67a6a0f0e
-de r1 build bcf12434d412 62825a133a97
-de r1 tab off 62825a133a97
-de r1 tab ench abeea1a54bb1
-de r1 tab gear 99076e673073
-de r1 tab units 62825a133a97
-de r1 deploy bc83a7703740 dd04caeb5703
-de r1 battle 033d979544fe 6b4ca0a26b14
-de r1 battleview fab0a1b605f7
-de r1 result 2b0addef1070
+de r1 build fbb65cf23fce 473455a312e4
+de r1 tab off 473455a312e4
+de r1 tab ench 4bf2246d57ce
+de r1 tab gear 3614a340041c
+de r1 tab units 473455a312e4
+de r1 deploy 69f0b28f158e b97804eb748c
+de r1 battle 9c09a11aab93 4fd9f9dd6da8
+de r1 battleview c8036a82f184
+de r1 result 782011c674e4
 de r1 after 3ff2e5df725f
-de r2 build db905fbcb65e 4a68070b46ca
-de r2 tab off 4a68070b46ca
-de r2 tab ench 458d37b37b6e
-de r2 tab gear 870bbc3adaa0
-de r2 tab units 4a68070b46ca
-de r2 deploy 13db5fc02903 728b8dce06fe
-de r2 battle 8cb478ce52b4 c4dfe8e52427
-de r2 battleview 37c69b735f73
-de r2 result fcf4beb2fca5
+de r2 build 7e4ab3c16dd6 55a7e40a72a3
+de r2 tab off 55a7e40a72a3
+de r2 tab ench 4d39fc3faebe
+de r2 tab gear 3f4202553486
+de r2 tab units 55a7e40a72a3
+de r2 deploy cd5248affb2f 6d63812e7d30
+de r2 battle 05992faa3aa4 1f3b38bc8d70
+de r2 battleview 53efb38cb752
+de r2 result 681c6fe3ad18
 de r2 after 70dfd62a690f
-zw r0 build 874ca6e9a3d7 42fcb2b4d047
-zw r0 tab off 42fcb2b4d047
-zw r0 tab ench 7d9b9076444e
-zw r0 tab gear ea6646c589f8
-zw r0 tab units 42fcb2b4d047
-zw r0 deploy e64026cb6408 c114682c8c76
-zw r0 battle 10b3231ae921 d26a1f13ad05
-zw r0 battleview 28e4e840789d
-zw r0 result 492782b0f9ba
-zw r0 after c74d732b9fc2
-zw r1 build b23d509a1c59 d8ac0260d26d
-zw r1 tab off d8ac0260d26d
-zw r1 tab ench 6a22b14f8692
-zw r1 tab gear 6ade694dc0c5
-zw r1 tab units d8ac0260d26d
-zw r1 deploy b791ff206df8 117a37a7e608
-zw r1 battle 11ebe8a19160 5f2d5f2f84d0
-zw r1 battleview 41ba5acf4bcf
-zw r1 result f6bff3acbca9
-zw r1 after dc6ab9cf377d
-zw r2 build 9f108c0572d4 bd074638b6f0
-zw r2 tab off bd074638b6f0
-zw r2 tab ench 80d2e7037e34
-zw r2 tab gear fd82cebd8d4e
-zw r2 tab units bd074638b6f0
-zw r2 deploy 1c1f36b90fd7 4d5872a5a044
-zw r2 battle bb35d111fdb4 fecfec6268c6
-zw r2 battleview 072157a8bd21
-zw r2 result 3a3e7025766f
-zw r2 after 46bd6973ef44
-or r0 build d323fdac2a89 2e66db6e84af
-or r0 tab off 2e66db6e84af
-or r0 tab ench e86bc4746115
-or r0 tab gear d1db15c08482
-or r0 tab units 2e66db6e84af
-or r0 deploy 3b656803479d 8cfe13c9e8ff
-or r0 battle b0f2087fffca e1a91b492ac6
-or r0 battleview eb2ac6b22e3c
-or r0 result 24fb4792b9e6
-or r0 after faa204aa0ebf
-or r1 build cff807c74538 38aada04f171
-or r1 tab off 38aada04f171
-or r1 tab ench 0d44b546d16c
-or r1 tab gear 7ba358bbb023
-or r1 tab units 38aada04f171
-or r1 deploy b0e5d8f217ce 55838cc565a5
-or r1 battle 4bc94663c247 85a99c551719
-or r1 battleview 37352615979f
-or r1 result ea956067eb5c
-or r1 after 0c2aecf69bc2
-or r2 build 70bd735eed8f 20dc4f565d08
-or r2 tab off 20dc4f565d08
-or r2 tab ench 428a1833b90f
-or r2 tab gear 16f241a639f3
-or r2 tab units 20dc4f565d08
-or r2 deploy 0b059e59d24e 9946b485d1be
-or r2 battle ef9742d9b3f3 491b94bebf26
-or r2 battleview 0a3a28566d01
-or r2 result 26112543a306
-or r2 after 9f1c6564e36e
-he r0 build 11ab8808971e 6d0eb2f95fa2
-he r0 tab off 6d0eb2f95fa2
-he r0 tab ench b661bf5aeea3
-he r0 tab gear de694f3d8824
-he r0 tab units 6d0eb2f95fa2
-he r0 deploy 40f7df58f9e9 e93169fa18bd
-he r0 battle 7b819cfacf69 aae36346f125
-he r0 battleview dbb165f0eff6
-he r0 result 23169a447c6c
+zw r0 build 874ca6e9a3d7 5da416b1ddf3
+zw r0 tab off 5da416b1ddf3
+zw r0 tab ench d1779a42e176
+zw r0 tab gear b7e229dfe650
+zw r0 tab units 5da416b1ddf3
+zw r0 deploy e64026cb6408 f4dfb0edd687
+zw r0 battle 20446e705219 22c06759794e
+zw r0 battleview 2ded097cfb40
+zw r0 result 06172fd03936
+zw r0 after 183fe2eaf353
+zw r1 build 7d119f3bfc8b dd85fe3ad050
+zw r1 tab off dd85fe3ad050
+zw r1 tab ench c917e83fb246
+zw r1 tab gear 6cb558c1822c
+zw r1 tab units dd85fe3ad050
+zw r1 deploy 46893745e31a 69a671737d82
+zw r1 battle 885e4c55ce47 6e3652806c62
+zw r1 battleview 8e922a1495d4
+zw r1 result e6e635605cc1
+zw r1 after 1c161686323a
+zw r2 build 7b509b94e9d6 d26f7b76ef6c
+zw r2 tab off d26f7b76ef6c
+zw r2 tab ench 6cb74f2475d9
+zw r2 tab gear 60cbd4f56340
+zw r2 tab units d26f7b76ef6c
+zw r2 deploy 35e9d6732e97 29ee56b637ec
+zw r2 battle 749e83e13085 cb8b9dd1a90c
+zw r2 battleview 8dcede3146ae
+zw r2 result 81dbbc06ed36
+zw r2 after 992c473806f2
+or r0 build d323fdac2a89 175c3b0f166d
+or r0 tab off 175c3b0f166d
+or r0 tab ench 86d7ca6bc79f
+or r0 tab gear 125892dce610
+or r0 tab units 175c3b0f166d
+or r0 deploy 3976a836c2d3 5b286063c0cd
+or r0 battle 22890623d7f4 fcf1715ccc90
+or r0 battleview e889449dd29f
+or r0 result bb49df5059c2
+or r0 after a522f190c38f
+or r1 build b7214afcf379 accc8f13fdb7
+or r1 tab off accc8f13fdb7
+or r1 tab ench 5169ae2f893b
+or r1 tab gear e7e3b98989e1
+or r1 tab units accc8f13fdb7
+or r1 deploy 63d0cc1102c4 550ddec36361
+or r1 battle 8cd2315fefd7 38155921b4dc
+or r1 battleview 00070805e405
+or r1 result 4c14347de6b4
+or r1 after 0fde0a40a2df
+or r2 build 1846c6468c05 06d4d55fe92f
+or r2 tab off 06d4d55fe92f
+or r2 tab ench 515acdc0b531
+or r2 tab gear 6276d209102f
+or r2 tab units 06d4d55fe92f
+or r2 deploy 2ad82f994f73 328746b5a0c5
+or r2 battle 8853dbd47606 ae996a451de9
+or r2 battleview 731025d2a3ac
+or r2 result 2529a46dc411
+or r2 after bf0169c7b441
+he r0 build 11ab8808971e 994503ea29b1
+he r0 tab off 994503ea29b1
+he r0 tab ench 75511e3fad3a
+he r0 tab gear db7ceaab2a45
+he r0 tab units 994503ea29b1
+he r0 deploy 40f7df58f9e9 bf3b495bd27f
+he r0 battle b0f56de06409 9e198f389e2f
+he r0 battleview 3a5e76488775
+he r0 result 2f06bf96007b
 he r0 after 7cd4f2e7a8e6
-he r1 build 3083e1760073 e51a47764ca5
-he r1 tab off e51a47764ca5
-he r1 tab ench 5d7e4e132f6c
-he r1 tab gear 40f9c542228f
-he r1 tab units e51a47764ca5
-he r1 deploy 3a4e58c1a86f 3b61ac5e125e
-he r1 battle ccfa9e098735 76ea7f79259b
-he r1 battleview ff69d33743bb
-he r1 result 855af992d364
+he r1 build 5c859087057a cb304935cfe7
+he r1 tab off cb304935cfe7
+he r1 tab ench f17d3496a357
+he r1 tab gear bfcdabc911f5
+he r1 tab units cb304935cfe7
+he r1 deploy db34bd5a0052 f7791cb40831
+he r1 battle 932b198a25d2 11b1811e05e8
+he r1 battleview 49c8691b49f5
+he r1 result 00d37fd24dc1
 he r1 after 18708dbc9ba8
-he r2 build 927b3b955bea 80e27fd2dcb5
-he r2 tab off 80e27fd2dcb5
-he r2 tab ench efcd576adfef
-he r2 tab gear 93f9be781f71
-he r2 tab units 80e27fd2dcb5
-he r2 deploy cae2f50f4045 d419d21509c9
-he r2 battle 31dcdbc8b2e9 30b26b9f2d30
-he r2 battleview d90add952a97
-he r2 result 1b949fef4bcc
-he r2 after 34e6c480a4d5
-gr r0 build 60a608835a2b 5a31f3758707
-gr r0 tab off 5a31f3758707
-gr r0 tab ench 37ad34589022
-gr r0 tab gear 0095cc3d1a62
-gr r0 tab units 5a31f3758707
-gr r0 deploy c78f5bcbccaf 9cce9ca4af4e
-gr r0 battle 5e098801bab9 6d4c8cf85ac4
-gr r0 battleview cb4844b3672c
-gr r0 result 77e301115d38
-gr r0 after c994b1212f9c
-gr r1 build d12e8e485915 b26752b3b9a4
-gr r1 tab off b26752b3b9a4
-gr r1 tab ench 37ca1fd01af7
-gr r1 tab gear f9cb6ef6175f
-gr r1 tab units b26752b3b9a4
-gr r1 deploy 1545711a29fc e40f76671218
-gr r1 battle f5e86da12e58 91d90505252e
-gr r1 battleview 474d63d165fa
-gr r1 result 045829db46d7
-gr r1 after fc48f61bb962
-gr r2 build 8a416fe3d21a 668d815bc252
-gr r2 tab off 668d815bc252
-gr r2 tab ench 53e2694e37f8
-gr r2 tab gear 17fe1d4e8808
-gr r2 tab units 668d815bc252
-gr r2 deploy 48cba80cd696 6fa1f6ef11bb
-gr r2 battle ebe7de83b598 e51b848924d2
-gr r2 battleview 94a31432877f
-gr r2 result 461492121162
-gr r2 after d71177139e51
-mb r0 build bc3ed162c20c 05b840e1017c
-mb r0 tab off 05b840e1017c
-mb r0 tab ench ac4d60d4c3ba
-mb r0 tab gear 78dfc3505802
-mb r0 tab units 05b840e1017c
-mb r0 deploy 952c7e35ff72 bd11e8ee6299
-mb r0 battle 7ab27efffa39 d4206e662749
-mb r0 battleview 830623257b9b
-mb r0 result cc4216126ad9
-mb r0 after 9e474bd24f15
-mb r1 build 01e8d1e32029 d667521aee2d
-mb r1 tab off d667521aee2d
-mb r1 tab ench 4ed985441b51
-mb r1 tab gear d2b71b70acbe
-mb r1 tab units d667521aee2d
-mb r1 deploy df4ad4680420 7f3518eb15ef
-mb r1 battle bca19b42a6d6 b31729109c14
-mb r1 battleview f4069c10ee6a
-mb r1 result b2f4faa7bf3d
-mb r1 after de66117190bf
-mb r2 build 1d5dc3a92c89 c04bd8575deb
-mb r2 tab off c04bd8575deb
-mb r2 tab ench 0e902dda6bf0
-mb r2 tab gear e927bd31f139
-mb r2 tab units c04bd8575deb
-mb r2 deploy 1f20f08e4bcd 64bf254e6b65
-mb r2 battle 73cb75043148 0de0da1a4bba
-mb r2 battleview 30d5e8000b66
-mb r2 result c2baef3c0d9c
-mb r2 after 7f779020e841
-lat0 deploy 6fb5a2aa6808 703ae5935210
+he r2 build 09894b5c3b60 e0c002f3d8db
+he r2 tab off e0c002f3d8db
+he r2 tab ench 376423849c85
+he r2 tab gear 359eba57e369
+he r2 tab units e0c002f3d8db
+he r2 deploy c247a7d7e4bb 08a1806d626a
+he r2 battle 59c1f464c29d 9814f229510a
+he r2 battleview e20869aae9ef
+he r2 result 3a58ece69e14
+he r2 after 9ec417955c8f
+gr r0 build c10e7e1f159c 29117698bdc3
+gr r0 tab off 29117698bdc3
+gr r0 tab ench 7bc9ade22fc0
+gr r0 tab gear c6fa03350ba4
+gr r0 tab units 29117698bdc3
+gr r0 deploy 39d85dca6a0e cf41736e7c25
+gr r0 battle 868036fc167e ed55adb80060
+gr r0 battleview 2edff951b487
+gr r0 result edc39bbf58ca
+gr r0 after dc94ba253f45
+gr r1 build ba861249e450 bcb77b64fd15
+gr r1 tab off bcb77b64fd15
+gr r1 tab ench 1aff57414548
+gr r1 tab gear f98aabda82ce
+gr r1 tab units bcb77b64fd15
+gr r1 deploy 667ceebacbb0 6cd9f076ab43
+gr r1 battle db7b2e754cbd 1c059d697070
+gr r1 battleview 037ab2545627
+gr r1 result 232a6b0e09d8
+gr r1 after aed8bd3065c5
+gr r2 build 6301115d255c ae95ddf6d6fc
+gr r2 tab off ae95ddf6d6fc
+gr r2 tab ench a881a647c110
+gr r2 tab gear e1b18eb87e4a
+gr r2 tab units ae95ddf6d6fc
+gr r2 deploy ca91058e3551 d381c2b8a5f0
+gr r2 battle baccdb2fdfba 697268de32bc
+gr r2 battleview 0121f151813c
+gr r2 result 1c37858b8903
+gr r2 after 38bbd3c590e8
+mb r0 build bc3ed162c20c 2bcf6cdf412b
+mb r0 tab off 2bcf6cdf412b
+mb r0 tab ench 184a971fb593
+mb r0 tab gear 1b10c52f37fa
+mb r0 tab units 2bcf6cdf412b
+mb r0 deploy 952c7e35ff72 456b7e6228c2
+mb r0 battle 02d4065d85e9 4bfee5ca5905
+mb r0 battleview 5144c868d409
+mb r0 result 23349c6aeadc
+mb r0 after dee4587870c3
+mb r1 build 178ca854b295 0998085371d1
+mb r1 tab off 0998085371d1
+mb r1 tab ench 7f95796b9360
+mb r1 tab gear 3e4217ea138e
+mb r1 tab units 0998085371d1
+mb r1 deploy b7f56a6a1f86 d184a6f49285
+mb r1 battle 15525756f405 95462a1df1f2
+mb r1 battleview 35b9dafecf38
+mb r1 result 3401c00d7a01
+mb r1 after 86594921a47b
+mb r2 build b46469936929 d74a981ba363
+mb r2 tab off d74a981ba363
+mb r2 tab ench 9d33e03d332b
+mb r2 tab gear 30708b1bf38c
+mb r2 tab units d74a981ba363
+mb r2 deploy 35f36cb28a3e 4c2fdf5f0d78
+mb r2 battle 1935a774ceb0 19dbfc159b32
+mb r2 battleview ed66a58e3dd6
+mb r2 result f831fd6518fa
+mb r2 after 1c36ec13f9ac
+lat0 deploy 6fb5a2aa6808 8a448408416f
 lat0 place c79f8031827f
 lat0 tap c79f8031827f
-lat0 battle a4609d91e9a9 95441acdae81
-lat4 deploy cf7786db26a8 f692e9ee7a63
-lat4 place 841bf7546b5a
-lat4 tap 841bf7546b5a
-lat4 battle 489ccc8da6c7 93b2df67ee08
+lat0 battle e09dc25ba957 a1fd768b524e
+lat4 deploy d252b323d9b0 6ed103d58307
+lat4 place d136113f7af3
+lat4 tap d136113f7af3
+lat4 battle 9da2a3d7738a 20078e3bcf83

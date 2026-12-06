@@ -4,6 +4,7 @@
 regOrt('elfeuer', {
   karte: {
     n: 'Der Glutkessel',
+    nd: 'dem Glutkessel',
     site: 'elfeuer',
     bio: 'asche',
     d: 'Ein erloschener Krater, in dessen Grund noch immer Glut atmet. Wer ihn hält, kann das Feuer rufen.',
@@ -13,6 +14,7 @@ regOrt('elfeuer', {
   },
   ort: {
     n: 'Der Glutkessel',
+    nd: 'dem Glutkessel',
     w: 'der Sieger beschwört ein Feuer-Elementar (ein Feuer-Stein im Lager bestimmt die Stufe)',
     win: who => elOrtWin('F', 'elfeuer', who),
     draw: (g, X, Y, u, D) => {

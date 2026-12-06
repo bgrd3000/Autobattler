@@ -62,9 +62,9 @@ function chronTitle() {
     wins = L.filter(e => e.k === 'schlacht' && e.x && e.x.out === 'win'),
     sc = e => (S.scB && S.scB[e.r]) || 0,
     best = wins.sort((a, b) => (b.x.crush ? 1 : 0) - (a.x.crush ? 1 : 0) || sc(b) - sc(a))[0];
-  if (best && best.map) return `${noun} von ${best.map}`;
+  if (best && best.map) return `${noun} ${kartVon(best.map)}`;
   const first = L.find(e => e.map);
-  return first ? `${noun}, gefallen bei ${first.map}` : noun;
+  return first ? `${noun}, gefallen ${kartBei(first.map)}` : noun;
 }
 /* Erzählung für das Ende des Feldzugs */
 function chronHTML() {

@@ -231,7 +231,7 @@ function mpRound(v) {
   startRound();
   S.msg =
     (p
-      ? `Schlacht ${roundTxt()} auf ${S.map.n} gegen ${S.ename}${foe && foe.human ? ' (Mensch)' : ''}. Wetter: ${WX[S.wx].n}.`
+      ? `Schlacht ${roundTxt()} ${kartBei(S.map)} gegen ${S.ename}${foe && foe.human ? ' (Mensch)' : ''}. Wetter: ${WX[S.wx].n}.`
       : `Schlacht ${roundTxt()}: Du setzt diese Runde aus – du draftest und baust trotzdem.`) +
     (p && p.home === false
       ? ' Du spielst auswärts: dein Lager ist unten, die Karte ist für dich gedreht.'

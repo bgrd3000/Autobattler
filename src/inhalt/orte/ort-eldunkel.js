@@ -4,6 +4,7 @@
 regOrt('eldunkel', {
   karte: {
     n: 'Der Schattenbrunnen',
+    nd: 'dem Schattenbrunnen',
     site: 'eldunkel',
     bio: 'totes',
     d: 'Ein Brunnen ohne Grund mitten im toten Land. Kein Licht reicht hinein – aber manches kommt heraus.',
@@ -13,6 +14,7 @@ regOrt('eldunkel', {
   },
   ort: {
     n: 'Der Schattenbrunnen',
+    nd: 'dem Schattenbrunnen',
     w: 'der Sieger beschwört ein Dunkelheit-Elementar (ein Dunkelheit-Stein im Lager bestimmt die Stufe)',
     win: who => elOrtWin('D', 'eldunkel', who),
     draw: (g, X, Y, u, D) => {

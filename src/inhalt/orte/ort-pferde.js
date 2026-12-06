@@ -6,6 +6,7 @@
 regOrt('pferde', {
   karte: {
     n: 'Die Tränke der Wildpferde',
+    nd: 'der Tränke der Wildpferde',
     site: 'pferde',
     bio: 'steppe',
     d: 'An einem Wasserloch in der Steppe sammelt sich jeden Abend eine Herde wilder Pferde. Wer hier siegt, kann sie zähmen.',
@@ -14,6 +15,7 @@ regOrt('pferde', {
   },
   ort: {
     n: 'Die Tränke der Wildpferde',
+    nd: 'der Tränke der Wildpferde',
     w: 'Reiterei und zwei Pferde für den Sieger',
     win: who => {
       const f = who === 'me' ? S.fac : who.fac,

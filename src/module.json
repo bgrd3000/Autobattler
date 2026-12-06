@@ -113,6 +113,7 @@
   "inhalt/orte/ort-eldunkel.js",
   "kern/regeln/20-karten-natur.js",
   "kern/regeln/20-karten.js",
+  "kern/regeln/20-kartennamen.js",
   "kern/schlacht/21-marsch.js",
   "kern/schlacht/21-moral.js",
   "kern/schlacht/21-treffer.js",

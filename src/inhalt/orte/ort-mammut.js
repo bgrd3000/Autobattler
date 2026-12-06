@@ -6,6 +6,7 @@
 regOrt('mammut', {
   karte: {
     n: 'Der Mammutfriedhof',
+    nd: 'dem Mammutfriedhof',
     site: 'mammut',
     bio: 'winter',
     d: 'Hier sind die letzten Mammuts gestorben. Ihre Stoßzähne ragen aus dem Schnee wie Rippen eines Riesen.',
@@ -15,6 +16,7 @@ regOrt('mammut', {
   },
   ort: {
     n: 'Der Mammutfriedhof',
+    nd: 'dem Mammutfriedhof',
     w: 'die Stoßzahn-Standarte für den Sieger',
     ar: ['xMA', 'Stoßzahn-Standarte', { hp: 10, arm: 1 }, { steady: 1, fear: 1 }, 'GE', '#efe4c4', 'b'],
     draw: (g, X, Y, u, D) => {

@@ -90,7 +90,7 @@ hookOn('battle', r => {
   S.echLast = { ...S.echCur, out: r.out, crush };
   if (r.out === 'win' && S.echCur.gn && !(S.echFell || []).includes(S.echCur.gn)) S.echFell = [...(S.echFell || []), S.echCur.gn];
   if (typeof chronAdd === 'function' && S.echCur.gn)
-    chronAdd('schlacht', r.out === 'win' ? `${crush ? 'Vernichtender Sieg' : 'Sieg'} über ${S.echCur.gn} (${S.echCur.ai}) in ${(S.map && S.map.n) || 'der Schlacht'}.` : `Niederlage gegen ${S.echCur.gn} (${S.echCur.ai}) in ${(S.map && S.map.n) || 'der Schlacht'}.`, { out: r.out, crush });
+    chronAdd('schlacht', r.out === 'win' ? `${crush ? 'Vernichtender Sieg' : 'Sieg'} über ${S.echCur.gn} (${S.echCur.ai}) ${kartBei(S.map)}.` : `Niederlage gegen ${S.echCur.gn} (${S.echCur.ai}) ${kartBei(S.map)}.`, { out: r.out, crush });
 });
 hookOn('newRun', () => {
   S.echLast = null;

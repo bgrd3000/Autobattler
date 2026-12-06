@@ -62,9 +62,9 @@ for(const [i,v] of [[small,0],[small,4],[big,0],[big,4]]){
       const gone = Math.hypot(u.x - x0, u.y - y0);
       chk(wmax === 0 && (!far || gone > 8), nm + ': Umriss bleibt trocken (höchstens ' + wmax + ' Punkte im Wasser), Weg ' + gone.toFixed(1));
     }
-    /* Furten bleiben passierbar: breite Blöcke jeder Klasse kommen über die „Furt am Weißen Fluss“ */
+    /* Furten bleiben passierbar: breite Blöcke jeder Klasse kommen über die „Furt an der Albrin“ */
     {
-      const mi = MAPS.findIndex(M => M.n === 'Furt am Weißen Fluss'), mf = mkMap(mi);
+      const mi = MAPS.findIndex(M => M.n === 'Die Furt an der Albrin'), mf = mkMap(mi);
       mf.v = 0; mapDims(mf);
       const RF = baked(mf), bad = [];
       for (const [cls, w] of [['foot', 16], ['heavy', 14], ['cav', 12], ['siege', 8]]) for (const sx of [0.3, 0.7]) {

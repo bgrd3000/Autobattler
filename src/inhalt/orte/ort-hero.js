@@ -4,6 +4,7 @@
 regOrt('hero', {
   karte: {
     n: 'Wachtturm im Abendrot',
+    nd: 'dem Wachtturm im Abendrot',
     site: 'hero',
     d: 'Ein Hügel mit dem Lagerfeuer eines einsamen Kriegers, im roten Licht der sinkenden Sonne. Wer den Hügel nimmt, gewinnt einen Gefährten.',
     hills: [[40, 50, 8, 0.9, 1.5, 0], ...mir([14, 30, 6, 0.2, 2, 20])],

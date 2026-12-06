@@ -4,6 +4,7 @@
 regOrt('elwasser', {
   karte: {
     n: 'Der Quellsee',
+    nd: 'dem Quellsee',
     site: 'elwasser',
     bio: 'sumpf',
     d: 'Ein See ohne Zufluss, der nie austrocknet. In mondlosen Nächten steigt aus ihm eine Gestalt aus Wasser.',
@@ -13,6 +14,7 @@ regOrt('elwasser', {
   },
   ort: {
     n: 'Der Quellsee',
+    nd: 'dem Quellsee',
     w: 'der Sieger beschwört ein Wasser-Elementar (ein Wasser-Stein im Lager bestimmt die Stufe)',
     win: who => elOrtWin('I', 'elwasser', who),
     draw: (g, X, Y, u, D) => {

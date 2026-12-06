@@ -6,6 +6,7 @@
 regOrt('klingen', {
   karte: {
     n: 'Feld der tausend Klingen',
+    nd: 'dem Feld der tausend Klingen',
     site: 'klingen',
     d: 'Hier fielen zwei Heere an einem Tag. Ihre Waffen stecken noch im Boden, und die besten davon sind kaum verrostet.',
     rubble: mir([28, 46, 2.2], [52, 44, 2.2], [34, 36, 1.8], [20, 52, 2]),
@@ -14,6 +15,7 @@ regOrt('klingen', {
   },
   ort: {
     n: 'Feld der tausend Klingen',
+    nd: 'dem Feld der tausend Klingen',
     w: 'zwei Waffen der Güte 5 für den Sieger',
     win: who => {
       const L = [evRel('w', 5), evRel('w', 5)].filter(Boolean);

@@ -143,7 +143,7 @@ const FOLC = {
   },
   rache: {
     n: 'Die Rächer',
-    t: E => `Die Leute von ${E.f && E.f.map ? E.f.map : 'dem Ort'}, die ihr beraubt habt, sind dem Feind zugelaufen. Sie kennen euer Lager – und sie wollen Blut.`,
+    t: E => `Die Leute ${E.f && E.f.map ? kartVon(E.f.map) : 'vom Ort'}, die ihr beraubt habt, sind dem Feind zugelaufen. Sie kennen euer Lager – und sie wollen Blut.`,
     o: [
       { n: 'Wiedergutmachung', d: () => 'Gib 2 Rohstoffe ab. Ruf +1. Die Rächer gehen nach Hause.', ok: () => evRawN() >= 2, go: () => (evPayAny(2), rufAdd(1, 'Wiedergutmachung'), 'Die Rächer nehmen das Gold und gehen.') },
       { n: 'Sollen sie kommen', d: () => `Sie bauen dem Feind Stellungen: ${ewD.terr('fort', 'foe')}; ${ewD.big(evFoe(), 'atk', 2, 'seine Regimenter')}.`, go: () => (ew.terr('fort', 'foe'), ew.big(evFoe(), 'atk', 2), 'Am Horizont wachsen Palisaden.') }
