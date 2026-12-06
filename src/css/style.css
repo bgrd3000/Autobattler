@@ -9644,3 +9644,92 @@ body.typing[data-st='deploy'] .cmdb.low {
   }
 }
 /* Ende Fußleiste kompakt */
+
+/* Steine-Spalte beim Rüsten (42-inv.js; Florens, 6.12.: „Steinemenü etwas größer und an einer Seite“): statt der
+   schwebenden Leiste eine Spalte rechts neben der Bau-Tafel. Ort (top/left/bottom) setzt invFit; --invw ist ihre Breite,
+   die Tafel lässt so viel Platz. */
+:root {
+  --invw: 58px;
+}
+.invbar {
+  position: fixed;
+  order: 0;
+  margin: 0;
+  width: var(--invw);
+  right: auto;
+  display: flex;
+  align-items: flex-start;
+}
+.invbar[hidden] {
+  display: none;
+}
+body[data-bt='units'] #resP {
+  margin-right: calc(var(--invw) + 6px);
+}
+body[data-bt='units'] #fbBtn {
+  right: calc(var(--invw) + 6px);
+}
+.invbar .invin {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  max-height: 100%;
+  padding: 5px 4px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px #000a;
+}
+.invbar .invg {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  margin: 0;
+}
+.invbar .invq {
+  align-self: center;
+  margin: 2px 0 0;
+  min-width: 22px;
+  height: 20px;
+  line-height: 20px;
+  font-size: 13px;
+}
+.invbar .invq.leer {
+  height: auto;
+  line-height: 1.2;
+  font-size: 11px;
+  text-align: center;
+}
+.invbar .invc {
+  position: relative;
+  flex-direction: column;
+  gap: 0;
+  height: auto;
+  padding: 3px 1px 2px;
+}
+.invbar .invc svg,
+.invbar .invc img,
+.invbar .invc .gpx {
+  width: 30px;
+  height: 30px;
+}
+.invbar .invc b {
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+.invbar .invc i {
+  position: absolute;
+  top: 0;
+  right: 1px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: #14181ce6;
+  font-size: 12px;
+  line-height: 15px;
+}
+/* Ende Steine-Spalte */
+/* Einheitenbaum-Knopf: gezeichnetes Symbol statt Emoji (b-tree in index.html) */
+.btn.treebtn .bico {
+  width: 22px;
+  height: 22px;
+}

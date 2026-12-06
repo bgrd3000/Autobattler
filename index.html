@@ -9680,6 +9680,95 @@ body.typing[data-st='deploy'] .cmdb.low {
 }
 /* Ende Fußleiste kompakt */
 
+/* Steine-Spalte beim Rüsten (42-inv.js; Florens, 6.12.: „Steinemenü etwas größer und an einer Seite“): statt der
+   schwebenden Leiste eine Spalte rechts neben der Bau-Tafel. Ort (top/left/bottom) setzt invFit; --invw ist ihre Breite,
+   die Tafel lässt so viel Platz. */
+:root {
+  --invw: 58px;
+}
+.invbar {
+  position: fixed;
+  order: 0;
+  margin: 0;
+  width: var(--invw);
+  right: auto;
+  display: flex;
+  align-items: flex-start;
+}
+.invbar[hidden] {
+  display: none;
+}
+body[data-bt='units'] #resP {
+  margin-right: calc(var(--invw) + 6px);
+}
+body[data-bt='units'] #fbBtn {
+  right: calc(var(--invw) + 6px);
+}
+.invbar .invin {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  max-height: 100%;
+  padding: 5px 4px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px #000a;
+}
+.invbar .invg {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  margin: 0;
+}
+.invbar .invq {
+  align-self: center;
+  margin: 2px 0 0;
+  min-width: 22px;
+  height: 20px;
+  line-height: 20px;
+  font-size: 13px;
+}
+.invbar .invq.leer {
+  height: auto;
+  line-height: 1.2;
+  font-size: 11px;
+  text-align: center;
+}
+.invbar .invc {
+  position: relative;
+  flex-direction: column;
+  gap: 0;
+  height: auto;
+  padding: 3px 1px 2px;
+}
+.invbar .invc svg,
+.invbar .invc img,
+.invbar .invc .gpx {
+  width: 30px;
+  height: 30px;
+}
+.invbar .invc b {
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+.invbar .invc i {
+  position: absolute;
+  top: 0;
+  right: 1px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: #14181ce6;
+  font-size: 12px;
+  line-height: 15px;
+}
+/* Ende Steine-Spalte */
+/* Einheitenbaum-Knopf: gezeichnetes Symbol statt Emoji (b-tree in index.html) */
+.btn.treebtn .bico {
+  width: 22px;
+  height: 22px;
+}
+
 </style>
     <style>
 /* Autobattler · Spieloberfläche im Pixel-Stil, dunkler Stein – liegt über style.css
@@ -11871,6 +11960,20 @@ body.startOn #burgBg {
             <circle cx="12" cy="12" r="3" />
           </g>
         </symbol>
+        <symbol id="b-tree" viewBox="0 0 24 24">
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M8 21h8M12 21v-6M12 15l-4.6-5M12 15l4.6-5M12 15V7.2" />
+            <circle cx="6" cy="8" r="2.2" />
+            <circle cx="18" cy="8" r="2.2" />
+            <circle cx="12" cy="5" r="2.2" />
+          </g>
+        </symbol>
         <symbol id="b-map" viewBox="0 0 24 24">
           <g
             fill="none"
@@ -12253,7 +12356,7 @@ body.startOn #burgBg {
         <div class="panel" id="draftP">
           <h2>Draft <span id="picks"></span></h2>
           <div class="dtools">
-            <button class="btn treebtn" data-a="treeOpen">🌳 Einheitenbaum</button>
+            <button class="btn ib treebtn" data-a="treeOpen"><svg class="bico" aria-hidden="true"><use href="#b-tree" /></svg>Einheitenbaum</button>
             <div id="marks" class="marks"></div>
           </div>
           <p class="rleg" id="rleg"></p>
@@ -12275,7 +12378,7 @@ body.startOn #burgBg {
           <div class="btabs" id="btabs"></div>
           <h2>Rohstoffe <span id="stc"></span></h2>
           <div class="dtools">
-            <button class="btn treebtn" data-a="treeOpen">🌳 Einheitenbaum</button>
+            <button class="btn ib treebtn" data-a="treeOpen"><svg class="bico" aria-hidden="true"><use href="#b-tree" /></svg>Einheitenbaum</button>
             <div id="marks2" class="marks"></div>
           </div>
           <div id="stash" class="gems xs"></div>
@@ -48013,9 +48116,9 @@ function alcGo() {
 regAct({ alcGo });
 
 /* Autobattler · Inventar-Leiste beim Bauen (Florens, 2.12.)
-   In den Reitern „Truppen“ und „Charaktere“ schwebt über der unteren Knopfleiste eine schmale Leiste mit allem, was im
-   Lager liegt – zusammengefasst: je Stapel nur Bild, Kürzel (drei Buchstaben) und Anzahl, geordnet nach Güte (beste
-   zuerst, die Güte steht als kleine Marke vor ihrer Gruppe). Sie scrollt mit; höchstens zwei Zeilen, mehr durch Wischen.
+   Im Reiter „Truppen“ steht am rechten Rand der Bau-Tafel eine Spalte (seit 6.12.; vorher eine schmale Leiste über
+   der Knopfleiste) mit allem, was im Lager liegt – zusammengefasst: je Stapel nur Bild, Kürzel (drei Buchstaben) und Anzahl, geordnet nach Güte (beste
+   zuerst, die Güte steht als kleine Marke vor ihrer Gruppe). Sie bleibt beim Scrollen stehen; mehr durch Wischen in der Spalte.
    Nur Anzeige – ausgewählt wird weiter über „Jetzt möglich“. Gegenstände stehen im Reiter „Armeelager“, nicht hier.
    Aufruf: invRender() am Ende von renderStash (42-panels.js); Platz: <div id="invbar"> vor #navb (index.html). */
 const INV_TABS = ['units']; /* der Reiter „Charaktere“ ist entfallen (2.12.) */
@@ -48062,15 +48165,28 @@ function invRender() {
   el.hidden = !on;
   if (!on) return;
   el.innerHTML = `<div class="invin">${invHTML()}</div>`;
-  /* genau über der Knopfleiste schweben: deren Höhe als Abstand von unten */
-  const fit = () => {
-    const nb = $('navb');
-    el.style.bottom = (nb && nb.offsetHeight ? nb.offsetHeight : 0) + 'px';
-  };
+  /* Spalte am rechten Rand der Bau-Tafel (Florens, 6.12.: „etwas größer und an einer Seite“): unten endet sie über
+     der Knopfleiste, oben an der Tafel bzw. am Bildschirmrand, links schließt sie an die Tafel an */
   /* erst vor dem nächsten Bild messen (die Knopfleiste wird nach dem Lager gezeichnet); sofort zu messen zwänge
      den Browser, mitten im Bildaufbau die ganze Seite zu vermessen. Ohne rAF (Tests) gleich. */
-  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fit);
-  else fit();
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(invFit);
+  else invFit();
+}
+function invFit() {
+  const el = $('invbar'),
+    nb = $('navb'),
+    p = $('resP');
+  if (!el || el.hidden) return;
+  el.style.bottom = (nb && nb.offsetHeight ? nb.offsetHeight : 0) + 4 + 'px';
+  if (!p || !p.getBoundingClientRect) return;
+  const r = p.getBoundingClientRect();
+  el.style.top = Math.max(6, Math.round(r.top)) + 'px';
+  el.style.left = Math.round(r.right + 4) + 'px';
+}
+/* beim Scrollen und Drehen mitführen (nur solange die Spalte sichtbar ist) */
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('scroll', invFit, { passive: true });
+  window.addEventListener('resize', invFit);
 }
 
 /* Autobattler · Bauen mit Rohstoff-Symbolen und Güte-Wahl (Florens, 2.12.)
@@ -49279,7 +49395,7 @@ function rulesHTML() {
       ul([
         `<b>Draft:</b> Einen Stein antippen = nehmen. ⓘ zeigt, was daraus wird; ✓ = der Partner liegt schon in deinem Lager.`,
         `<b>Einheitenbaum</b> (Knopf im Draft und beim Bauen, sonst im Menü): Zwei verschiedene Einheiten einer Stufe ergeben eine der nächsten Stufe. Eine Einheit antippen hebt ihre Linie hervor und zeigt Werte, Herkunft und was daraus wird. Unter jeder Einheit stehen die nötigen Steine: gefüllt = im Lager, hohl = fehlt, umrandet = steckt schon in einem Regiment.`,
-        `<b>Lesezeichen:</b> Im Einheitenbaum merkst du dir mit „Merken“ eine Einheit; mit − und + stellst du ein, wie viele Regimenter dieser Sorte du willst. Im Draft und beim Bauen steht dann, was noch fehlt und was als Nächstes zu bauen ist; passende Steine im Pack und passende Bau-Optionen sind markiert. Im Baum: gestrichelt = zu bauen, gold = jetzt baubar, grün = im Heer. Steht die Einheit schon im Heer, gilt das Lesezeichen einem weiteren Regiment.`,
+        `<b>Armeeliste:</b> Im Einheitenbaum setzt du mit „Auf die Armeeliste“ eine Einheit auf deine Liste; mit − und + stellst du ein, wie viele Regimenter dieser Sorte du willst. Im Draft und beim Bauen steht dann, was noch fehlt und was als Nächstes zu bauen ist; passende Steine im Pack und passende Bau-Optionen sind markiert. Im Baum: gestrichelt = zu bauen, gold = jetzt baubar, grün = im Heer. Steht die Einheit schon im Heer, gilt der Eintrag einem weiteren Regiment.`,
         `<b>Bauen:</b> Eine Option unter „Jetzt möglich“ antippen baut sofort. In der Armee zwei Einheiten antippen: verschmelzen (gleiche) oder kombinieren (verschiedene). Gegenstände kommen im Reiter „Armeelager“ auf den passenden Platz (ziehen oder erst Gegenstand, dann Platz antippen).`,
         `<b>Aufstellen:</b> Unter der Karte steht die Heerliste mit allen Regimentern (nach Rolle geordnet, ✓ = steht auf dem Feld). Regiment antippen, dann auf die Karte tippen: Es rückt an die nächste passende Stelle im hellen Aufstellungsstreifen, und das nächste Regiment der Reserve ist gleich gewählt. Ziehen geht auch (am Handy in der Liste kurz halten). Umstellen: Regiment antippen und neue Stelle tippen; zwei aufeinander gezogen tauschen die Plätze. Ist das Feld voll, wechselt ein gewähltes Reserve-Regiment mit dem angetippten auf dem Feld. „↩ Reserve“ holt das gewählte Regiment vom Feld. Zoomen: zwei Finger, Mausrad oder die Knöpfe + − ⟲ in der Karte; gezoomt verschiebt ein Finger auf freiem Boden den Ausschnitt.`,
         `<b>Seitliche Aufstellung:</b> Bei etwa jeder dritten Schlacht liegt dein Streifen links und der des Gegners rechts. Das Gelände bleibt gleich, deine Regimenter rücken dann nach rechts vor. Die Kartenzeile zeigt „Aufstellung seitlich“.`,
@@ -60098,7 +60214,7 @@ function treeMarks(f) {
 function marksHTML() {
   if (!S || !S.fac) return '';
   const { plans } = treeMarks(S.fac);
-  if (!plans.length) return '<span class="mk0">' + bmSVG() + ' Kein Lesezeichen gesetzt – im Einheitenbaum eine Einheit merken, dann steht hier, was fehlt.</span>';
+  if (!plans.length) return '<span class="mk0">' + bmSVG() + ' Armeeliste leer – im Einheitenbaum eine Einheit auf die Armeeliste setzen, dann steht hier, was fehlt.</span>';
   return plans
     .map(({ t, base, n, got, ok, steps }) => {
       const miss = {};
@@ -60260,8 +60376,8 @@ function treeInfo(f) {
     lv = TREE.lv;
   return `<div class="tinf"><div class="tinh"><span class="ti">${tokSVG(t, 0, 1, '')}</span><div><strong>${T.n}</strong> <span class="tag">Stufe ${T.tier}</span><p>${from}${to}</p><p>${treeStoneTxt(t)}</p>${typeof bpNeed === 'function' && S && S.fac === f ? bpNeed(t) : T.needEl && RES[T.needEl] ? `<em class="bpn">braucht ${RES[T.needEl].n}-Stein</em>` : ''}</div>${
     mk
-      ? `<span class="bmcnt" role="group" aria-label="Lesezeichen: ${mk} vorgemerkt"><button class="btn" data-tc="${t}:${mk - 1}" aria-label="eins weniger">−</button><span class="bmn">${bmSVG()} <b>${mk}×</b> gemerkt</span><button class="btn" data-tc="${t}:${mk + 1}"${mk >= MARKMAX ? ' disabled' : ''} aria-label="eins mehr">+</button></span>`
-      : `<button class="btn bmbtn" data-tb="${t}">${bmSVG()} ${S && S.fac === f && armyCount(t) ? 'Noch eins merken' : 'Merken'}</button>`
+      ? `<span class="bmcnt" role="group" aria-label="Armeeliste: ${mk} vorgemerkt"><button class="btn" data-tc="${t}:${mk - 1}" aria-label="eins weniger">−</button><span class="bmn">${bmSVG()} <b>${mk}×</b> auf der Liste</span><button class="btn" data-tc="${t}:${mk + 1}"${mk >= MARKMAX ? ' disabled' : ''} aria-label="eins mehr">+</button></span>`
+      : `<button class="btn bmbtn" data-tb="${t}">${bmSVG()} ${S && S.fac === f && armyCount(t) ? 'Noch eins auf die Armeeliste' : 'Auf die Armeeliste'}</button>`
   }</div><div class="tlv"><button class="btn sm${lv === 1 ? ' on' : ''}" data-tl="1">Kurz</button><button class="btn sm${lv === 2 ? ' on' : ''}" data-tl="2">Ausführlich</button><button class="btn sm${lv === 0 ? ' on' : ''}" data-tl="0">Zu</button></div>${lv ? treeStats(t, lv) : ''}</div>`;
 }
 /* Einheitentypen, die auf dem Weg zu einem Lesezeichen noch gebaut werden müssen (für die Bau-Optionen) */
@@ -60948,7 +61064,7 @@ const TUTC = [
         h: 'Einheitenbaum',
         el: '#draftP .treebtn',
         t: () =>
-          'Der Baum zeigt alle Einheiten deines Volkes und welche Steine sie brauchen. Mit <b>Merken</b> setzt du ein Lesezeichen auf dein Ziel – passende Steine im Pack werden dann markiert.'
+          'Der Baum zeigt alle Einheiten deines Volkes und welche Steine sie brauchen. Mit <b>Auf die Armeeliste</b> merkst du dir dein Ziel – passende Steine im Pack werden dann markiert.'
       },
       {
         h: 'Schlachtfeld und Gegner',

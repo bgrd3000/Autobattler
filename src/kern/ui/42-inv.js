@@ -1,7 +1,7 @@
 /* Autobattler · Inventar-Leiste beim Bauen (Florens, 2.12.)
-   In den Reitern „Truppen“ und „Charaktere“ schwebt über der unteren Knopfleiste eine schmale Leiste mit allem, was im
-   Lager liegt – zusammengefasst: je Stapel nur Bild, Kürzel (drei Buchstaben) und Anzahl, geordnet nach Güte (beste
-   zuerst, die Güte steht als kleine Marke vor ihrer Gruppe). Sie scrollt mit; höchstens zwei Zeilen, mehr durch Wischen.
+   Im Reiter „Truppen“ steht am rechten Rand der Bau-Tafel eine Spalte (seit 6.12.; vorher eine schmale Leiste über
+   der Knopfleiste) mit allem, was im Lager liegt – zusammengefasst: je Stapel nur Bild, Kürzel (drei Buchstaben) und Anzahl, geordnet nach Güte (beste
+   zuerst, die Güte steht als kleine Marke vor ihrer Gruppe). Sie bleibt beim Scrollen stehen; mehr durch Wischen in der Spalte.
    Nur Anzeige – ausgewählt wird weiter über „Jetzt möglich“. Gegenstände stehen im Reiter „Armeelager“, nicht hier.
    Aufruf: invRender() am Ende von renderStash (42-panels.js); Platz: <div id="invbar"> vor #navb (index.html). */
 const INV_TABS = ['units']; /* der Reiter „Charaktere“ ist entfallen (2.12.) */
@@ -48,13 +48,26 @@ function invRender() {
   el.hidden = !on;
   if (!on) return;
   el.innerHTML = `<div class="invin">${invHTML()}</div>`;
-  /* genau über der Knopfleiste schweben: deren Höhe als Abstand von unten */
-  const fit = () => {
-    const nb = $('navb');
-    el.style.bottom = (nb && nb.offsetHeight ? nb.offsetHeight : 0) + 'px';
-  };
+  /* Spalte am rechten Rand der Bau-Tafel (Florens, 6.12.: „etwas größer und an einer Seite“): unten endet sie über
+     der Knopfleiste, oben an der Tafel bzw. am Bildschirmrand, links schließt sie an die Tafel an */
   /* erst vor dem nächsten Bild messen (die Knopfleiste wird nach dem Lager gezeichnet); sofort zu messen zwänge
      den Browser, mitten im Bildaufbau die ganze Seite zu vermessen. Ohne rAF (Tests) gleich. */
-  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fit);
-  else fit();
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(invFit);
+  else invFit();
+}
+function invFit() {
+  const el = $('invbar'),
+    nb = $('navb'),
+    p = $('resP');
+  if (!el || el.hidden) return;
+  el.style.bottom = (nb && nb.offsetHeight ? nb.offsetHeight : 0) + 4 + 'px';
+  if (!p || !p.getBoundingClientRect) return;
+  const r = p.getBoundingClientRect();
+  el.style.top = Math.max(6, Math.round(r.top)) + 'px';
+  el.style.left = Math.round(r.right + 4) + 'px';
+}
+/* beim Scrollen und Drehen mitführen (nur solange die Spalte sichtbar ist) */
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('scroll', invFit, { passive: true });
+  window.addEventListener('resize', invFit);
 }

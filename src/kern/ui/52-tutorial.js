@@ -55,7 +55,7 @@ const TUTC = [
         h: 'Einheitenbaum',
         el: '#draftP .treebtn',
         t: () =>
-          'Der Baum zeigt alle Einheiten deines Volkes und welche Steine sie brauchen. Mit <b>Merken</b> setzt du ein Lesezeichen auf dein Ziel – passende Steine im Pack werden dann markiert.'
+          'Der Baum zeigt alle Einheiten deines Volkes und welche Steine sie brauchen. Mit <b>Auf die Armeeliste</b> merkst du dir dein Ziel – passende Steine im Pack werden dann markiert.'
       },
       {
         h: 'Schlachtfeld und Gegner',

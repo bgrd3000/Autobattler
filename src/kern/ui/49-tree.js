@@ -120,7 +120,7 @@ function treeMarks(f) {
 function marksHTML() {
   if (!S || !S.fac) return '';
   const { plans } = treeMarks(S.fac);
-  if (!plans.length) return '<span class="mk0">' + bmSVG() + ' Kein Lesezeichen gesetzt – im Einheitenbaum eine Einheit merken, dann steht hier, was fehlt.</span>';
+  if (!plans.length) return '<span class="mk0">' + bmSVG() + ' Armeeliste leer – im Einheitenbaum eine Einheit auf die Armeeliste setzen, dann steht hier, was fehlt.</span>';
   return plans
     .map(({ t, base, n, got, ok, steps }) => {
       const miss = {};
@@ -282,8 +282,8 @@ function treeInfo(f) {
     lv = TREE.lv;
   return `<div class="tinf"><div class="tinh"><span class="ti">${tokSVG(t, 0, 1, '')}</span><div><strong>${T.n}</strong> <span class="tag">Stufe ${T.tier}</span><p>${from}${to}</p><p>${treeStoneTxt(t)}</p>${typeof bpNeed === 'function' && S && S.fac === f ? bpNeed(t) : T.needEl && RES[T.needEl] ? `<em class="bpn">braucht ${RES[T.needEl].n}-Stein</em>` : ''}</div>${
     mk
-      ? `<span class="bmcnt" role="group" aria-label="Lesezeichen: ${mk} vorgemerkt"><button class="btn" data-tc="${t}:${mk - 1}" aria-label="eins weniger">−</button><span class="bmn">${bmSVG()} <b>${mk}×</b> gemerkt</span><button class="btn" data-tc="${t}:${mk + 1}"${mk >= MARKMAX ? ' disabled' : ''} aria-label="eins mehr">+</button></span>`
-      : `<button class="btn bmbtn" data-tb="${t}">${bmSVG()} ${S && S.fac === f && armyCount(t) ? 'Noch eins merken' : 'Merken'}</button>`
+      ? `<span class="bmcnt" role="group" aria-label="Armeeliste: ${mk} vorgemerkt"><button class="btn" data-tc="${t}:${mk - 1}" aria-label="eins weniger">−</button><span class="bmn">${bmSVG()} <b>${mk}×</b> auf der Liste</span><button class="btn" data-tc="${t}:${mk + 1}"${mk >= MARKMAX ? ' disabled' : ''} aria-label="eins mehr">+</button></span>`
+      : `<button class="btn bmbtn" data-tb="${t}">${bmSVG()} ${S && S.fac === f && armyCount(t) ? 'Noch eins auf die Armeeliste' : 'Auf die Armeeliste'}</button>`
   }</div><div class="tlv"><button class="btn sm${lv === 1 ? ' on' : ''}" data-tl="1">Kurz</button><button class="btn sm${lv === 2 ? ' on' : ''}" data-tl="2">Ausführlich</button><button class="btn sm${lv === 0 ? ' on' : ''}" data-tl="0">Zu</button></div>${lv ? treeStats(t, lv) : ''}</div>`;
 }
 /* Einheitentypen, die auf dem Weg zu einem Lesezeichen noch gebaut werden müssen (für die Bau-Optionen) */
