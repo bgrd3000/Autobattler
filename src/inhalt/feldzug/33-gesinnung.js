@@ -10,6 +10,7 @@
    - Gefährten und Wanderer haben eine Haltung je Achse (GESH): Sie sagen etwas dazu; die Gefährten gewinnen oder
      verlieren Treue (S.gefT wie in 33-gef-meinung.js – wer zu tief fällt, verlässt das Heer).
    - Feindliche Generäle sprechen starke Gesinnungen an (ECHO).
+      Haken 'gesAdd' ({ a, d }) nach jeder Änderung.
    Neue Wahl mit Gesinnung: Eintrag in GESW. Neue Achse: Eintrag in GESA, GESH, GESW. */
 
 const GESQ = { min: -10, max: 10, lv1: 4, lv2: 8, say: 2 };
@@ -185,6 +186,8 @@ function gesAdd(a, d, why) {
     if (L && typeof chronAdd === 'function') chronAdd('ruf', `Das Heer gilt nun als ${gesName(a, L)}.`);
   }
   gesJudge(a, Math.sign(d));
+  /* andere Module reagieren (Beziehungen, 33-paare.js) */
+  hookEmit('gesAdd', { a, d });
   return t;
 }
 EWK.ges = 'Gesinnung';

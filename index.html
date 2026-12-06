@@ -35478,6 +35478,7 @@ REAKX.push(
    - Gefährten und Wanderer haben eine Haltung je Achse (GESH): Sie sagen etwas dazu; die Gefährten gewinnen oder
      verlieren Treue (S.gefT wie in 33-gef-meinung.js – wer zu tief fällt, verlässt das Heer).
    - Feindliche Generäle sprechen starke Gesinnungen an (ECHO).
+      Haken 'gesAdd' ({ a, d }) nach jeder Änderung.
    Neue Wahl mit Gesinnung: Eintrag in GESW. Neue Achse: Eintrag in GESA, GESH, GESW. */
 
 const GESQ = { min: -10, max: 10, lv1: 4, lv2: 8, say: 2 };
@@ -35653,6 +35654,8 @@ function gesAdd(a, d, why) {
     if (L && typeof chronAdd === 'function') chronAdd('ruf', `Das Heer gilt nun als ${gesName(a, L)}.`);
   }
   gesJudge(a, Math.sign(d));
+  /* andere Module reagieren (Beziehungen, 33-paare.js) */
+  hookEmit('gesAdd', { a, d });
   return t;
 }
 EWK.ges = 'Gesinnung';
@@ -35748,40 +35751,47 @@ REAKX.push(
     `<b>Gesinnungen:</b> Neben Gnade und Härte formen deine Entscheidungen vier weitere Gesinnungen – Ehre ↔ List, Großzügigkeit ↔ Gier, Glaube ↔ Wissen, Ordnung ↔ Freiheit. Ab ${GESQ.lv1} Punkten gilt eine Stufe mit Wirkung (Ehre: Mut, List: Initiative, Großzügig: Treue der Gefährten, Gier: Beute nach Siegen, Glaube: LP, Wissen: Fernkampf, Ordnung: Rüstung des Fußvolks, Freiheit: Angriff der Reiter und Flieger), ab ${GESQ.lv2} die starke. Die Kopfzeile zeigt sie; Gefährten und Wanderer haben ihre eigene Haltung dazu.`
 );
 
-/* Autobattler · Interaktionen zwischen Charakteren (Florens, 6.12., Ideenliste Prio 16). Doc: claude/paare.md
-   Entschieden: feste Paare (Vorschlag der Sitzung), Lager-Ereignisse, Boni/Mali im selben Heer, Sprüche in der
-   Schlacht; „Charaktere können auch im freundlichen Heer sein“.
-   - PAARE: zehn feste Paare aus Gefährten und Wanderern, je Freunde oder Rivalen.
-   - Beide dienen dir: ihre Regimenter bekommen den Paar-Bonus (PAARQ.freund / PAARQ.rival), Kopfzeile am Regiment.
-   - Einer dient dir, der andere führt ein Heer eines Volks, das dir freundlich oder verbündet ist (Völker-Ruf,
-     33-voelker-ruf.js): halber Bonus (PAARQ.fern) – Freunde grüßen sich über die Heere hinweg, Rivalen wollen
-     sich übertreffen.
-   - Lager-Ereignis je Paar (EVT paar_*), wenn beide dir dienen; die Wahl bewegt Treue und Gesinnung (33-gesinnung.js).
-   - In der Schlacht rufen sich die beiden etwas zu (Rufe, 33-rufe.js).
-   Neues Paar: Eintrag in PAARE (a, b, k, n, rufe) und eine Karte in PAARK. */
+/* Autobattler · Beziehungen zwischen Charakteren (Florens, 6.12., Ideenliste Prio 16). Doc: claude/rollenspiel-16-22.md
+   Entschieden: keine festen Paare – Freundschaften und Rivalitäten entstehen im Feldzug (Florens, 04:18), aus
+   gemeinsamen Schlachten, gegensätzlicher Haltung, Lager-Ereignissen mit Wahl und Rettung in der Schlacht. Dazu
+   Boni/Mali im selben Heer, Sprüche in der Schlacht; Charaktere können auch in einem freundlichen Heer stehen.
+   - Zwischen zwei benannten Charakteren (HERO: Gefährten, Wanderer, Volkshelden) läuft ein Wert S.bez['a|b']
+     (BEZQ.min … BEZQ.max). Ab BEZQ.freund sind sie Freunde, ab −BEZQ.rival Rivalen.
+       gemeinsame Schlacht (beide Regimenter im Feld)      +BEZQ.schlacht
+       Rettung: einer hält bis zum Sieg, der andere floh   +BEZQ.rettung
+       gegensätzliche Haltung (GESH, 33-gesinnung.js) zu einer Gesinnung, die sich bewegt   −BEZQ.haltung
+       Lager-Ereignisse (bezStreit, bezKamerad, bezBund, bezBruch) nach Wahl
+   - Freunde im selben Heer: ihre Regimenter +1 Mut, +1 Rüstung; Rivalen: +2 Angriff, −1 Mut (BEZQ.fx).
+     Führt einer ein Heer eines dir freundlichen oder verbündeten Volks (Völker-Ruf), wirkt der halbe Bonus (BEZQ.fern).
+   - Schild am Regiment, Wechselruf in der Schlacht (S.rufe, 33-rufe.js), Chronik bei neuer Freundschaft/Rivalität.
+   Neue Quelle: bezAdd(a, b, d, Grund) aufrufen. */
 
-const PAARQ = {
-  freund: { ld: 1, arm: 1 },
-  rival: { atk: 2, ld: -1 },
-  fern: { freund: { ld: 1 }, rival: { atk: 1 } },
-  ruf: 1
+const BEZQ = {
+  min: -10,
+  max: 10,
+  freund: 5,
+  rival: 5,
+  schlacht: 1,
+  rettung: 3,
+  haltung: 1,
+  streit: -3,
+  kamerad: 3,
+  ruf: 1,
+  fx: { freund: { ld: 1, arm: 1 }, rival: { atk: 2, ld: -1 } },
+  fern: { freund: { ld: 1 }, rival: { atk: 1 } }
 };
-const PAARE = [
-  { a: 'wMH', b: 'wMT', k: 'rival', n: 'Wer zuerst am Feind ist', rufe: ['Malte, du bist zu langsam!', 'Ich war schon dort, Mathis!'] },
-  { a: 'wPL', b: 'wMH', k: 'rival', n: 'Zwei Klingen, ein Ruhm', rufe: ['Zähl mit, Mathis – das war meiner!', 'Klein und laut, Pierre. Wie immer.'] },
-  { a: 'wLR', b: 'wBE', k: 'rival', n: 'Das Licht und das schwarze Buch', rufe: ['Berthold, lass das Buch zu!', 'Eure Kerze blendet, Ranke.'] },
-  { a: 'wKV', b: 'wFL', k: 'rival', n: 'Wer die Regeln macht', rufe: ['Seite 47, Florens! Das war so nicht gedacht!', 'Ich habe die Seite eben neu geschrieben, Kevin.'] },
-  { a: 'wGU', b: 'wPH', k: 'rival', n: 'Der Plan und die Idee', rufe: ['Philipp, ich hab eine bessere Idee!', 'Gurkolf, nein. Nein!'] },
-  { a: 'wRS', b: 'wIL', k: 'freund', n: 'Das ungleiche Zwergenpaar', rufe: ['Iltis, wo steckst du?', 'Hinter ihnen, Raffax. Wie immer.'] },
-  { a: 'wSI', b: 'wGE', k: 'freund', n: 'Bild und Chronik', rufe: ['Georg, schreib das auf – ich male es!', 'Steht schon drin, Silvia.'] },
-  { a: 'wPH', b: 'wMC', k: 'freund', n: 'Die Denker', rufe: ['Marcus, siehst du die Lücke?', 'Linke Flanke, Philipp. Wie berechnet.'] },
-  { a: 'wRE', b: 'wQU', k: 'freund', n: 'Glück und Geschick', rufe: ['Quarto, ich setze auf uns!', 'Dann flicke ich, was du verspielst!'] },
-  { a: 'wFR', b: 'wNI', k: 'freund', n: 'Die Unermüdlichen', rufe: ['Nils, schneller!', 'Ich war schon zweimal da, Frederick!'] }
-];
-const paarVor = c => (HERO[c] ? (HERO[c].n.startsWith('Der ') ? HERO[c].n : HERO[c].n.split(' ')[0]) : c),
-  paarMeine = () => (typeof allCh === 'function' ? allCh() : []).map(ch => ch.c),
+const BEZR = {
+  freund: [(a, b) => `${b}, ich halte dir den Rücken!`, (a, b) => `Immer, ${a}!`],
+  rival: [(a, b) => `Zähl mit, ${b} – der war meiner!`, (a, b) => `Träum weiter, ${a}!`]
+};
+const bezVor = c => (HERO[c] ? (HERO[c].n.startsWith('Der ') ? HERO[c].n : HERO[c].n.split(' ')[0]) : c),
+  bezK = (a, b) => [a, b].sort().join('|'),
+  bezV = (a, b) => ((S && S.bez) || {})[bezK(a, b)] || 0,
+  bezArt = (a, b) => (bezV(a, b) >= BEZQ.freund ? 'freund' : bezV(a, b) <= -BEZQ.rival ? 'rival' : ''),
+  /* benannte Charaktere in deinem Heer */
+  bezMeine = () => [...new Set((typeof allCh === 'function' ? allCh() : []).map(ch => ch.c).filter(c => HERO[c]))],
   /* KI-Heer, in dem c dient oder das c führt */
-  paarAi = c =>
+  bezAi = c =>
     (S.ai || []).find(
       a =>
         (a.gef && typeof GEFN !== 'undefined' && GEFN[a.gef] === c) ||
@@ -35789,183 +35799,228 @@ const paarVor = c => (HERO[c] ? (HERO[c].n.startsWith('Der ') ? HERO[c].n : HERO
         (a.units || []).some(u => u && u.ch && u.ch.c === c)
     ),
   /* wo steht c: 'me' (dein Heer), 'freund' (Heer eines freundlichen/verbündeten Volks) oder '' */
-  paarWo = c => {
+  bezWo = c => {
     if (!S) return '';
-    if (paarMeine().includes(c)) return 'me';
-    const a = paarAi(c);
+    if (bezMeine().includes(c)) return 'me';
+    const a = bezAi(c);
     return a && typeof vrLv === 'function' && vrLv(a.fac) >= 1 ? 'freund' : '';
   },
-  /* Paare, in denen c dir dient, mit dem Ort des Partners */
-  paarVon = c =>
-    PAARE.filter(P => P.a === c || P.b === c)
-      .map(P => ({ P, o: P.a === c ? P.b : P.a }))
-      .map(x => ({ ...x, wo: paarWo(x.o) }))
+  /* Beziehungen von c (Freund/Rivale), deren Partner dir dient oder in einem freundlichen Heer steht */
+  bezVon = c =>
+    Object.keys((S && S.bez) || {})
+      .map(k => k.split('|'))
+      .filter(([a, b]) => a === c || b === c)
+      .map(([a, b]) => ({ o: a === c ? b : a, art: bezArt(a, b) }))
+      .filter(x => x.art)
+      .map(x => ({ ...x, wo: bezWo(x.o) }))
       .filter(x => x.wo),
-  paarU = c => (S.units || []).find(u => u.ch && u.ch.c === c),
-  paarBeide = P => paarWo(P.a) === 'me' && paarWo(P.b) === 'me',
-  /* Treue eines Gefährten ändern (Wanderer haben keine) */
+  bezU = c => (S.units || []).find(u => u.ch && u.ch.c === c),
+  /* Treue eines Gefährten ändern (Wanderer und Volkshelden haben keine) */
   paarTreu = (c, d) => {
     if (typeof GEFM === 'undefined' || !GEFM[c] || !d) return '';
     const T = (S.gefT = S.gefT || {});
     T[c] = Math.max(GEFMQ.min, Math.min(GEFMQ.max, (T[c] || 0) + d));
     if (T[c] <= GEFMQ.go && GEFM[c].h) (S.gefGo = S.gefGo || []).includes(c) || S.gefGo.push(c);
-    return ewLog('gef', `${paarVor(c)}: Treue ${d > 0 ? '+' : '−'}${Math.abs(d)}`);
+    return ewLog('gef', `${bezVor(c)}: Treue ${d > 0 ? '+' : '−'}${Math.abs(d)}`);
   },
-  paarGes = (a, d) => (typeof gesAdd === 'function' ? gesAdd(a, d, 'Wahl') : '');
-
-/* in der Schlacht: Bonus am Regiment des Charakters */
+  bezGes = (a, d) => (typeof gesAdd === 'function' ? gesAdd(a, d, 'Wahl') : '');
+/* Beziehung ändern; neue Freundschaft/Rivalität oder ihr Ende in Rundenmeldung und Chronik */
+function bezAdd(a, b, d, why) {
+  if (!S || mpOff('paare') || !a || !b || a === b || !HERO[a] || !HERO[b] || !d) return '';
+  const k = bezK(a, b),
+    B = (S.bez = S.bez || {}),
+    A0 = bezArt(a, b);
+  B[k] = Math.max(BEZQ.min, Math.min(BEZQ.max, (B[k] || 0) + d));
+  const A = bezArt(a, b),
+    n = `${bezVor(a)} und ${bezVor(b)}`;
+  if (why) ewLog('gef', `${n}: ${d > 0 ? 'näher' : 'ferner'} (${why})`);
+  if (A !== A0) {
+    const m = A === 'freund' ? `${n} sind jetzt <b>Freunde</b>.` : A === 'rival' ? `${n} sind jetzt <b>Rivalen</b>.` : `${n} sind ${A0 === 'freund' ? 'keine Freunde mehr' : 'keine Rivalen mehr'}.`;
+    S.bezMsg = `${S.bezMsg || ''} ${m}`;
+    if (A && typeof chronAdd === 'function') chronAdd('held', m.replace(/<\/?b>/g, ''));
+    /* neue Beziehung: eine Karte in der nächsten Runde */
+    if (A) S.bezNeu = { a, b, art: A };
+  }
+  return '';
+}
+/* gegensätzliche Haltung: bewegt sich eine Gesinnung, entfernen sich die, die dazu entgegengesetzt stehen */
+hookOn('gesAdd', G => {
+  if (!S || mpOff('paare') || typeof GESH === 'undefined') return;
+  const L = bezMeine().filter(c => GESH[c] && GESH[c][G.a]);
+  for (let i = 0; i < L.length; i++)
+    for (let j = i + 1; j < L.length; j++) if (Math.sign(GESH[L[i]][G.a]) !== Math.sign(GESH[L[j]][G.a])) bezAdd(L[i], L[j], -BEZQ.haltung, 'Streit um die Gesinnung');
+});
+/* nach der Schlacht: gemeinsam gekämpft, Rettung; danach die Sprüche */
+hookOn('battle', r => {
+  if (!S || mpOff('paare') || !S.fac || !r || S.bezR === S.round) return;
+  S.bezR = S.round;
+  const byBid = new Map();
+  (r.rep || []).forEach(o => {
+    if (o.side !== 0 || o.bid == null) return;
+    const u = S.units.find(x => x.uid === o.id);
+    if (u && u.ch && HERO[u.ch.c]) byBid.set(o.bid, { c: u.ch.c, alive: !!o.alive });
+  });
+  const C = [...byBid.values()],
+    fled = new Set();
+  (r.frames || []).forEach(f => (f.ev || []).forEach(e => e.k === 'flee' && e.side === 0 && byBid.has(e.id) && fled.add(byBid.get(e.id).c)));
+  for (let i = 0; i < C.length; i++)
+    for (let j = i + 1; j < C.length; j++) {
+      const [x, y] = [C[i], C[j]];
+      bezAdd(x.c, y.c, BEZQ.schlacht);
+      if (r.out === 'win') {
+        if (fled.has(x.c) && !fled.has(y.c) && y.alive) bezAdd(x.c, y.c, BEZQ.rettung);
+        else if (fled.has(y.c) && !fled.has(x.c) && x.alive) bezAdd(x.c, y.c, BEZQ.rettung);
+      }
+    }
+  /* Wechselruf eines Paares mit Regimentern im Feld, wo in den Rufen Platz ist */
+  if (!r.frames || !S.rufe) return;
+  const F = r.frames;
+  let n = 0;
+  for (let i = 0; i < C.length && n < BEZQ.ruf; i++)
+    for (let j = i + 1; j < C.length && n < BEZQ.ruf; j++) {
+      const a = C[i].c,
+        b = C[j].c,
+        A = bezArt(a, b);
+      if (!A) continue;
+      const frei = t => !S.rufe.some(x => F[x.fi] && Math.abs(F[x.fi].t - t) < RFQ.gap),
+        p = F.findIndex(f => f.t >= RFQ.t0 + 2 && frei(f.t));
+      if (p < 0) continue;
+      const q = F.findIndex((f, k) => k > p && f.t >= F[p].t + RFQ.gap && frei(f.t));
+      S.rufe.push({ fi: p, side: 0, who: bezVor(a), t: BEZR[A][0](bezVor(a), bezVor(b)), k: 'paar' });
+      if (q >= 0) S.rufe.push({ fi: q, side: 0, who: bezVor(b), t: BEZR[A][1](bezVor(a), bezVor(b)), k: 'paar' });
+      S.rufe.sort((x, y) => x.fi - y.fi);
+      n++;
+    }
+});
+hookOn('round', () => {
+  if (!S || mpOff('paare') || !S.fac) return;
+  const m = (S.bezMsg || '').trim();
+  S.bezMsg = '';
+  if (m) {
+    S.msg0 = (S.msg0 || '') + ' ' + m;
+    S.msg = (S.msg || '') + ' ' + m;
+  }
+});
+hookOn('newRun', () => {
+  S.bez = {};
+  S.bezMsg = '';
+  S.bezNeu = null;
+});
+/* in der Schlacht: Bonus am Regiment des Charakters (je Art höchstens einmal) */
 EVB.push((u, b, side) => {
   if (side !== 0 || !S || mpOff('paare') || !u || !u.ch || !S.units || !S.units.includes(u)) return;
-  for (const x of paarVon(u.ch.c)) evBuf(b, x.wo === 'me' ? PAARQ[x.P.k] : PAARQ.fern[x.P.k]);
+  const L = bezVon(u.ch.c);
+  for (const art of ['freund', 'rival']) {
+    const x = L.filter(y => y.art === art);
+    if (x.length) evBuf(b, x.some(y => y.wo === 'me') ? BEZQ.fx[art] : BEZQ.fern[art]);
+  }
 });
-const PAARZ = { freund: 'Freund', rival: 'Rivale' };
+const BEZZ = { freund: 'Freund', rival: 'Rivale' };
 UNITTAGS.push(u => {
   if (!u || !u.ch || !S || mpOff('paare')) return '';
-  return paarVon(u.ch.c)
-    .map(x => ` <span class="tag paar ${x.P.k}">${PAARZ[x.P.k]}: ${paarVor(x.o)}${x.wo === 'freund' ? ' (befreundetes Heer)' : ''}</span>`)
+  return bezVon(u.ch.c)
+    .map(x => ` <span class="tag paar ${x.art}">${BEZZ[x.art]}: ${bezVor(x.o)}${x.wo === 'freund' ? ' (befreundetes Heer)' : ''}</span>`)
     .join('');
 });
-/* Sprüche: nach dem Plan der Rufe (33-rufe.js) einen Wechselruf je Paar einschieben, wo Platz ist */
-hookOn('battle', r => {
-  if (!S || mpOff('paare') || !S.fac || !r || !r.frames || !S.rufe) return;
-  const F = r.frames,
-    P = PAARE.filter(paarBeide).slice(0, PAARQ.ruf);
-  for (const p of P) {
-    if (!paarU(p.a) && !paarU(p.b)) continue;
-    const frei = t => !S.rufe.some(x => F[x.fi] && Math.abs(F[x.fi].t - t) < RFQ.gap);
-    const i = F.findIndex(f => f.t >= RFQ.t0 + 2 && frei(f.t));
-    if (i < 0) continue;
-    const j = F.findIndex((f, k) => k > i && f.t >= F[i].t + RFQ.gap && frei(f.t));
-    S.rufe.push({ fi: i, side: 0, who: paarVor(p.a), t: p.rufe[0], k: 'paar' });
-    if (j >= 0) S.rufe.push({ fi: j, side: 0, who: paarVor(p.b), t: p.rufe[1], k: 'paar' });
-    S.rufe.sort((x, y) => x.fi - y.fi);
-  }
-});
 
-/* ── Lager-Ereignisse: je Paar eine Karte, wenn beide dienen ── */
-const paarKarte = (id, P, K) => ({
-  n: K.n,
-  when: 'any',
-  w: 5,
-  need: () => paarBeide(P),
-  why: () => `${paarVor(P.a)} und ${paarVor(P.b)} – ${P.k === 'freund' ? 'Freunde' : 'Rivalen'}`,
-  t: () => K.t,
-  o: K.o
-});
-const PAARK = {
-  paar_MH_MT: {
-    n: 'Das Wettrennen',
-    t: 'Mathis wirft Malte den Handschuh vor die Hufe: „Ein Rennen bis zum Feind. Wer verliert, trägt das Banner des anderen.“',
+/* ── Lager-Ereignisse mit Wahl ── */
+/* zwei Charaktere deines Heeres, deren Wert die Bedingung f erfüllt (stärkster zuerst) */
+const bezPaar = f => {
+  const M = bezMeine(),
+    L = [];
+  for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) if (f(bezV(M[i], M[j]))) L.push([M[i], M[j]]);
+  return L.sort((x, y) => Math.abs(bezV(y[0], y[1])) - Math.abs(bezV(x[0], x[1])))[0] || null;
+};
+const bezPrep = f => E => {
+  const P = bezPaar(f);
+  if (P) [E.a, E.b] = P;
+};
+Object.assign(EVT, {
+  /* die Spannung wächst – noch keine Rivalen */
+  bezStreit: {
+    n: 'Streit im Lager',
+    when: 'any',
+    w: 4,
+    need: () => !!bezPaar(v => v <= -2 && v > -BEZQ.rival),
+    prep: bezPrep(v => v <= -2 && v > -BEZQ.rival),
+    why: () => 'Zwei deiner Charaktere geraten aneinander',
+    t: E => `${bezVor(E.a)} und ${bezVor(E.b)} stehen sich am Feuer gegenüber, die Hände an den Waffen. Das ganze Lager sieht zu.`,
     o: [
-      { n: 'Das Rennen erlauben', d: () => `Beide preschen vor: ${ewD.big([], 'atk', 3, 'ihre Regimenter')}, aber sie beginnen erschöpft (−15 % LP). Ehre +1.`, go: () => (ew.big(['wMH', 'wMT'].map(paarU).filter(Boolean), 'atk', 3), ew.wnd(['wMH', 'wMT'].map(paarU).filter(Boolean), 15), paarGes('eh', 1), 'Staub, Gebrüll – und keiner will verloren haben.') },
-      { n: 'Es verbieten', d: () => 'Treue beider −1. Ordnung +1.', go: () => (paarTreu('wMH', -1), paarTreu('wMT', -1), paarGes('or', 1), 'Beide murren. Aber sie gehorchen.') }
+      { n: 'Schlichten', d: E => `${bezVor(E.a)} und ${bezVor(E.b)}: näher (+${-BEZQ.streit}). Ordnung +1.`, go: E => (bezAdd(E.a, E.b, -BEZQ.streit, 'geschlichtet'), bezGes('or', 1), 'Ein Händedruck, widerwillig.') },
+      { n: 'Austragen lassen', d: E => `Ein Faustkampf: ${bezVor(E.a)} und ${bezVor(E.b)} ferner (${BEZQ.streit}) – aber ihre Regimenter brennen auf die Schlacht (+2 Angriff). Freiheit +1.`, go: E => (bezAdd(E.a, E.b, BEZQ.streit, 'Faustkampf'), ew.big([bezU(E.a), bezU(E.b)].filter(Boolean), 'atk', 2), bezGes('or', -1), 'Blaue Augen. Keiner gibt nach.') }
     ]
   },
-  paar_PL_MH: {
-    n: 'Ein Duell unter Freunden?',
-    t: 'Pierre und Mathis streiten, wer die bessere Klinge führt. Das ganze Lager wartet auf ein Duell.',
+  /* die Nähe wächst – noch keine Freunde */
+  bezKamerad: {
+    n: 'Kameraden',
+    when: 'any',
+    w: 4,
+    need: () => !!bezPaar(v => v >= 2 && v < BEZQ.freund),
+    prep: bezPrep(v => v >= 2 && v < BEZQ.freund),
+    why: () => 'Zwei deiner Charaktere kommen sich näher',
+    t: E => `${bezVor(E.a)} und ${bezVor(E.b)} teilen sich seit Tagen das Feuer. Heute Abend lachen sie über etwas, das nur sie verstehen.`,
     o: [
-      { n: 'Das Duell zulassen', d: () => `Ein Schaukampf: ${ewD.big([], 'ini', 3, 'beide Regimenter')}. Ehre +2.`, go: () => (ew.big(['wPL', 'wMH'].map(paarU).filter(Boolean), 'ini', 3), paarGes('eh', 2), 'Pierre ist schneller, Mathis stärker. Beide behaupten, gewonnen zu haben.') },
-      { n: 'Einen Preis stiften', d: () => '2 Rohstoffe: der Sieger bekommt einen Gegenstand der Güte 3. Großzügigkeit +1.', ok: () => evRawN() >= 2, go: () => (evPayAny(2), paarGes('gi', 1), `Der Preis: ${evGiveRel(evRel('w', 3), 3)}.`) }
+      { n: 'Ein Fass aufmachen', d: E => `1 Rohstoff: ${bezVor(E.a)} und ${bezVor(E.b)} näher (+${BEZQ.kamerad}). Großzügigkeit +1.`, ok: () => evRawN() > 0, go: E => (evPayAny(1), bezAdd(E.a, E.b, BEZQ.kamerad, 'ein Abend am Feuer'), bezGes('gi', 1), 'Das Fass ist leer, die Geschichten länger.') },
+      { n: 'Sie trennen', d: E => `Sie führen getrennte Flügel: ${bezVor(E.a)} und ${bezVor(E.b)} ferner (−2); beide Regimenter fliehen in der nächsten Schlacht nicht. Ordnung +1.`, go: E => (bezAdd(E.a, E.b, -2, 'getrennt'), ew.calm([bezU(E.a), bezU(E.b)].filter(Boolean)), bezGes('or', 1), 'Jeder an seinen Platz.') }
     ]
   },
-  paar_LR_BE: {
-    n: 'Licht gegen Schatten',
-    t: 'Leopold Ranke verlangt, dass Berthold sein schwarzes Buch verbrennt. Berthold lächelt nur.',
+  /* eben Freunde geworden */
+  bezBund: {
+    n: 'Ein Bund fürs Leben',
+    when: 'any',
+    w: 30,
+    need: () => !!(S.bezNeu && S.bezNeu.art === 'freund' && bezWo(S.bezNeu.a) === 'me' && bezWo(S.bezNeu.b) === 'me'),
+    prep: E => {
+      [E.a, E.b] = [S.bezNeu.a, S.bezNeu.b];
+      S.bezNeu = null;
+    },
+    why: () => 'Freundschaft',
+    t: E => `${bezVor(E.a)} und ${bezVor(E.b)} schwören sich am Feuer Treue – sie wollen Seite an Seite kämpfen.`,
     o: [
-      { n: 'Das Buch verbrennen', d: () => 'Berthold: Treue −2. Leopold: sein Regiment verbreitet Furcht. Glaube +2.', go: () => (paarTreu('wBE', -2), paarU('wLR') && ew.fear([paarU('wLR')]), paarGes('gl', 2), 'Das Buch brennt mit grüner Flamme. Berthold sieht lange zu.') },
-      { n: 'Das Buch studieren', d: () => `Berthold: Treue +1. ${ewD.big(evFoe(), 'ld', -2, 'alle Regimenter des Gegners')}. Wissen +2.`, ok: () => evFoe().length > 0, go: () => (paarTreu('wBE', 1), ew.big(evFoe(), 'ld', -2), paarGes('gl', -2), 'Leopold betet die ganze Nacht. Berthold liest.') }
+      { n: 'Den Schwur bezeugen', d: () => 'Treue beider +1. Ehre +1.', go: E => (paarTreu(E.a, 1), paarTreu(E.b, 1), bezGes('eh', 1), 'Ein Schwur unter Freunden.') },
+      { n: 'Ein Banner stiften', d: () => `1 Rohstoff: ${ewD.fear([], 'ihre Regimenter')}. Glaube +1.`, ok: () => evRawN() > 0, go: E => (evPayAny(1), ew.fear([bezU(E.a), bezU(E.b)].filter(Boolean)), bezGes('gl', 1), 'Ein gemeinsames Banner weht über ihren Regimentern.') }
     ]
   },
-  paar_KV_FL: {
-    n: 'Einspruch gegen den Weltenbauer',
-    t: 'Kevin hält Florens ein Regelbuch unter die Nase: „Das hast du so geschrieben. Und jetzt änderst du es?“',
+  /* eben Rivalen geworden */
+  bezBruch: {
+    n: 'Offene Rivalität',
+    when: 'any',
+    w: 30,
+    need: () => !!(S.bezNeu && S.bezNeu.art === 'rival' && bezWo(S.bezNeu.a) === 'me' && bezWo(S.bezNeu.b) === 'me'),
+    prep: E => {
+      [E.a, E.b] = [S.bezNeu.a, S.bezNeu.b];
+      S.bezNeu = null;
+    },
+    why: () => 'Rivalität',
+    t: E => `${bezVor(E.a)} und ${bezVor(E.b)} reden nicht mehr miteinander. Jeder will beweisen, dass er der Bessere ist.`,
     o: [
-      { n: 'Kevin recht geben', d: () => 'Florens: Treue −1. Alle Regimenter fliehen in der nächsten Schlacht nicht. Ordnung +2.', go: () => (paarTreu('wFL', -1), ew.calm(evRegs()), paarGes('or', 2), 'Florens seufzt und streicht die Änderung.') },
-      { n: 'Florens recht geben', d: () => `Kevin: Treue −1. ${ewD.route('four')}. Freiheit +2.`, go: () => (paarTreu('wKV', -1), ew.route('four'), paarGes('or', -2), 'Über Nacht verlegt Florens einen Fluss. Kevin legt Einspruch ein.') }
+      { n: 'Den Wettstreit anfeuern', d: () => `${ewD.big([], 'atk', 2, 'Ihre Regimenter')} zusätzlich. Ehre +1.`, go: E => (ew.big([bezU(E.a), bezU(E.b)].filter(Boolean), 'atk', 2), bezGes('eh', 1), 'Wer mehr Feinde fällt, bekommt den besseren Platz am Feuer.') },
+      { n: 'Ein Machtwort sprechen', d: E => `${bezVor(E.a)} und ${bezVor(E.b)}: näher (+2), Treue beider −1. Ordnung +1.`, go: E => (bezAdd(E.a, E.b, 2, 'Machtwort'), paarTreu(E.a, -1), paarTreu(E.b, -1), bezGes('or', 1), 'Sie schweigen – vorerst.') }
     ]
   },
-  paar_GU_PH: {
-    n: 'Gurkolfs bessere Idee',
-    t: 'Philipp hat einen Schlachtplan, sorgfältig gezeichnet. Gurkolf hat ihn aufgegessen – und eine bessere Idee.',
+  /* ein Freund in einem befreundeten Heer */
+  bezGruss: {
+    n: 'Ein Gruß über die Heere',
+    when: 'any',
+    w: 3,
+    need: () => bezMeine().some(c => bezVon(c).some(x => x.art === 'freund' && x.wo === 'freund')),
+    prep: E => {
+      for (const c of bezMeine()) {
+        const x = bezVon(c).find(y => y.art === 'freund' && y.wo === 'freund');
+        if (x) return Object.assign(E, { me: c, fr: x.o });
+      }
+    },
+    why: () => 'Freund in einem befreundeten Heer',
+    t: E => `Ein Bote aus einem befreundeten Heer: ${bezVor(E.fr)} grüßt ${bezVor(E.me)} – und schickt etwas mit.`,
     o: [
-      { n: 'Gurkolfs Idee', d: () => 'Halb und halb: der Gegner beginnt angeschlagen (−25 % LP) – oder dein Heer. Freiheit +2.', go: () => (paarGes('or', -2), pct(0.5) ? (ew.wnd(evFoe(), 25), 'Es klappt. Niemand weiß, warum.') : (ew.wnd(evRegs(), 25), 'Es klappt nicht. Gurkolf ist trotzdem zufrieden.')) },
-      { n: 'Philipps Plan', d: () => `Philipp zeichnet ihn neu: ${ewD.terr('hill', 'me')}. Ordnung +1.`, go: () => (ew.terr('hill', 'me'), paarGes('or', 1), 'Philipp zeichnet. Gurkolf schmollt.') }
-    ]
-  },
-  paar_RS_IL: {
-    n: 'Zwei Zwerge am Feuer',
-    t: 'Raffax erzählt zum zehnten Mal, wie er den Troll gespalten hat. Der Iltis behauptet, er habe ihn vorher festgehalten.',
-    o: [
-      { n: 'Gemeinsam auf Jagd schicken', d: () => `${ewD.out(1)}. List +1.`, ok: () => evFoe().length > 1, go: () => (ew.out(1), paarGes('eh', -1), 'Am Morgen fehlt dem Feind ein Regiment. Beide behaupten, es allein gewesen zu sein.') },
-      { n: 'Ein Fass aufmachen', d: () => '1 Rohstoff: beide Regimenter fliehen in der nächsten Schlacht nicht. Großzügigkeit +1.', ok: () => evRawN() > 0, go: () => (evPayAny(1), ew.calm(['wRS', 'wIL'].map(paarU).filter(Boolean)), paarGes('gi', 1), 'Das Fass ist leer, die Geschichte länger.') }
-    ]
-  },
-  paar_SI_GE: {
-    n: 'Das Bild in der Chronik',
-    t: 'Silvia will ein Bild in Georgs Chronik malen. Georg sagt, in seine Chronik kommt nur, was wahr ist.',
-    o: [
-      { n: 'Das Bild malen lassen', d: () => `Beide Treue +1. ${ewD.big(evRegs(), 'ld', 2, 'Alle Regimenter')}.`, go: () => (paarTreu('wSI', 1), paarTreu('wGE', 1), ew.big(evRegs(), 'ld', 2), 'Das Bild ist düsterer und prächtiger als die Wahrheit. Georg schreibt es trotzdem ab.') },
-      { n: 'Nur die Wahrheit', d: () => 'Silvia: Treue −1. Georg: Treue +1. Ordnung +1.', go: () => (paarTreu('wSI', -1), paarTreu('wGE', 1), paarGes('or', 1), 'Die Chronik bleibt schmucklos und wahr.') }
-    ]
-  },
-  paar_PH_MC: {
-    n: 'Die Nacht der Denker',
-    t: 'Philipp und Marcus sitzen die Nacht über einer Karte des Schlachtfelds und streiten über jede Linie.',
-    o: [
-      { n: 'Sie rechnen lassen', d: () => `${ewD.big(ewTop(evRegs(), 2), 'atk', 3, 'Deine zwei besten Regimenter')}. Wissen +1.`, go: () => (ew.big(ewTop(evRegs(), 2), 'atk', 3), paarGes('gl', -1), 'Am Morgen gibt es einen Plan, den nur die beiden verstehen.') },
-      { n: 'Sie schlafen schicken', d: () => 'Beide Treue +1.', go: () => (paarTreu('wPH', 1), paarTreu('wMC', 1), 'Sie schlafen. Philipp träumt von Linien.') }
-    ]
-  },
-  paar_RE_QU: {
-    n: 'Die Wette',
-    t: 'René wettet mit Quarto, dass dein Heer die nächste Schlacht gewinnt. Quarto wettet dagegen – und flickt vorsorglich die Zelte.',
-    o: [
-      { n: 'Mitwetten', d: () => '2 Rohstoffe als Einsatz: halb und halb 5 zurück – oder nichts. Gier +1.', ok: () => evRawN() >= 2, go: () => (evPayAny(2), paarGes('gi', -1), pct(0.5) ? `René zahlt aus: ${evGain(5)}.` : 'Quarto streicht ein und kauft Flickzeug.') },
-      { n: 'Quarto helfen lassen', d: () => `${ewD.big(evRegs(), 'arm', 1, 'Alle Regimenter')} (geflickte Ausrüstung).`, go: () => (ew.big(evRegs(), 'arm', 1), 'Quarto flickt die ganze Nacht. René zählt mit.') }
-    ]
-  },
-  paar_FR_NI: {
-    n: 'Der Nachtmarsch',
-    t: 'Frederick will die Nacht durchmarschieren. Nils war schon dreimal am Ziel und wieder zurück.',
-    o: [
-      { n: 'Durchmarschieren', d: () => `${ewD.route('four')}; alle Regimenter beginnen müde (−10 % LP). Freiheit +1.`, go: () => (ew.route('four'), ew.wnd(evRegs(), 10), paarGes('or', -1), 'Am Morgen steht ihr, wo der Feind euch nicht erwartet.') },
-      { n: 'Rasten lassen', d: () => 'Beide Treue −1. Ordnung +1.', go: () => (paarTreu('wFR', -1), paarTreu('wNI', -1), paarGes('or', 1), 'Frederick läuft trotzdem eine Runde ums Lager. Nils zwei.') }
+      { n: 'Den Gruß erwidern', d: E => `${bezVor(E.me)}: Treue +1; das Volk des Freundes: Ruf +1.`, go: E => (paarTreu(E.me, 1), typeof vrAdd === 'function' && bezAi(E.fr) && vrAdd(bezAi(E.fr).fac, 1, 'Freundschaft'), 'Der Bote reitet mit einem Brief zurück.') },
+      { n: 'Um Hilfe bitten', d: () => 'Ein Regiment Söldner kämpft eine Schlacht mit.', go: E => (ew.merc(evBasic((bezAi(E.fr) || {}).fac || S.fac) || evBasic(S.fac)), 'Am Abend stehen fremde Banner neben euren.') }
     ]
   }
-};
-for (const id in PAARK) {
-  const [, a, b] = id.split('_'),
-    P = PAARE.find(p => p.a === 'w' + a && p.b === 'w' + b);
-  if (P) EVT[id] = paarKarte(id, P, PAARK[id]);
-}
-/* Freunde über die Heere hinweg: ein Gruß aus dem befreundeten Heer */
-const paarGrussP = () =>
-  PAARE.find(p => p.k === 'freund' && ((paarWo(p.a) === 'me' && paarWo(p.b) === 'freund') || (paarWo(p.a) === 'freund' && paarWo(p.b) === 'me')));
-EVT.paarGruss = {
-  n: 'Ein Gruß über die Heere',
-  when: 'any',
-  w: 3,
-  need: () => !!paarGrussP(),
-  prep: E => {
-    const P = paarGrussP();
-    E.me = paarWo(P.a) === 'me' ? P.a : P.b;
-    E.fr = E.me === P.a ? P.b : P.a;
-  },
-  why: () => 'Freund in einem befreundeten Heer',
-  t: E => `Ein Bote aus einem befreundeten Heer: ${paarVor(E.fr)} grüßt ${paarVor(E.me)} – und schickt etwas mit.`,
-  o: [
-    { n: 'Den Gruß erwidern', d: E => `${paarVor(E.me)}: Treue +1; das Volk des Freundes: Ruf +1.`, go: E => (paarTreu(E.me, 1), typeof vrAdd === 'function' && paarAi(E.fr) && vrAdd(paarAi(E.fr).fac, 1, 'Freundschaft'), 'Der Bote reitet mit einem Brief zurück.') },
-    { n: 'Um Hilfe bitten', d: () => `Ein Regiment Söldner kämpft eine Schlacht mit.`, go: E => (ew.merc(evBasic((paarAi(E.fr) || {}).fac || S.fac) || evBasic(S.fac)), 'Am Abend stehen fremde Banner neben euren.') }
-  ]
-};
+});
 REAKX.push(
   () =>
-    `<b>Freunde und Rivalen:</b> Manche Gefährten und Wanderer sind Freunde (${PAARE.filter(p => p.k === 'freund')
-      .map(p => `${paarVor(p.a)} und ${paarVor(p.b)}`)
-      .join(', ')}) oder Rivalen (${PAARE.filter(p => p.k === 'rival')
-      .map(p => `${paarVor(p.a)} und ${paarVor(p.b)}`)
-      .join(', ')}). Dienen beide in deinem Heer, kämpfen Freunde fester (+1 Mut, +1 Rüstung) und Rivalen wilder (+2 Angriff, −1 Mut); im Lager gibt es eigene Ereignisse, in der Schlacht rufen sie sich etwas zu. Führt einer ein Heer eines dir freundlichen Volks, wirkt der halbe Bonus.`
+    '<b>Freunde und Rivalen:</b> Zwischen deinen benannten Charakteren wachsen Beziehungen – aus gemeinsamen Schlachten, aus Rettung (einer hält, während der andere flieht), aus Streit um die Gesinnung und aus deinen Entscheidungen im Lager. Freunde kämpfen fester (+1 Mut, +1 Rüstung), Rivalen wilder (+2 Angriff, −1 Mut), und in der Schlacht rufen sie sich etwas zu. Steht ein Freund in einem Heer eines dir freundlichen Volks, wirkt der halbe Bonus.'
 );
 
 /* Autobattler · Lagergespräche (Florens, 6.12., Ideenliste Prio 18: „Mehr Rollenspiel-Möglichkeiten“ – Dach über
