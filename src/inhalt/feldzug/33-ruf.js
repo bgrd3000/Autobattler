@@ -121,7 +121,7 @@ Object.assign(EVT, {
     t: () => 'Euer Ruf ist euch vorausgeeilt: Ein Dorfältester bittet um Hilfe gegen Räuber – und bietet an, was das Dorf hat.',
     o: [
       { n: 'Helfen', d: () => `${ewD.wnd(ewLow(evRegs(), 1), 20)}; dafür zeigen euch die Dörfler Wege: ${ewD.route('four')}. Ruf +1.`, go: () => (ew.wnd(ewLow(evRegs(), 1), 20), ew.route('four'), rufAdd(1, 'Hilfe'), 'Die Räuber sind vertrieben. Das Dorf feiert euch.') },
-      { n: 'Ihre Söhne nehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac))} kommt in die Reserve. Ruf −1.`, ok: () => !!evBasic(S.fac), go: () => (rufAdd(-1, 'Zwang'), `${evNewU(evBasic(S.fac))} marschieren mit – nicht ganz freiwillig.`) }
+      { n: 'Ihre Söhne nehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac))} kommt in die Reserve. Ruf −1.`, ok: () => !!evBasic(S.fac), go: () => (rufAdd(-1, 'Zwang'), `${evNeuSatz(evBasic(S.fac), 'marschiert')} mit – nicht ganz freiwillig.`) }
     ]
   },
   rufFurcht: {

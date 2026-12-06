@@ -169,7 +169,7 @@ Object.assign(EVT, {
     ok: () => !!evBasic(S.fac, 'speere') || !!evBasic(S.fac),
     t: () => 'Drei Überlebende aus Mira Sturmfeders alter Kompanie finden das Lager. Sie wollen wieder unter ihrem Banner kämpfen.',
     o: [
-      { n: 'Aufnehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac, 'speere') || evBasic(S.fac))} kommt in die Reserve.`, go: () => `${evNewU(evBasic(S.fac, 'speere') || evBasic(S.fac))} marschieren unter Miras Banner.` },
+      { n: 'Aufnehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac, 'speere') || evBasic(S.fac))} kommt in die Reserve.`, go: () => `${evNeuSatz(evBasic(S.fac, 'speere') || evBasic(S.fac), 'marschiert')} unter Miras Banner.` },
       { n: 'Ein Trinkspruch', d: () => `Miras Leute kämpfen einmal mit: ${ewD.merc(evBasic(S.fac, 'linie') || evBasic(S.fac))}.`, ok: () => !!evBasic(S.fac), go: () => (ew.merc(evBasic(S.fac, 'linie') || evBasic(S.fac)), 'Auf die Gefallenen! Ein paar alte Kameraden bleiben.') }
     ]
   },
@@ -244,7 +244,7 @@ Object.assign(EVT, {
     t: () => 'Die Orks werden unruhig. Einer schreit, alle schreien. Es wird laut.',
     o: [
       { n: 'Anheizen', d: () => 'Alle Regimenter +3 Angriff und fliehen nicht, aber −2 Rüstung.', go: () => (ew.big(evRegs(), 'atk', 3), ew.calm(evRegs()), ew.big(evRegs(), 'arm', -2), 'WAAAGH!') },
-      { n: 'Prügelei', d: () => 'Das stärkste Regiment hat gewonnen: es verbreitet Furcht. Das schwächste beginnt angeschlagen.', ok: X => evRegs().length > 1, go: () => { const L = evRegs().sort((a, b) => evVal(b) - evVal(a)); ew.fear([L[0]]); ew.wnd([L[L.length - 1]]); return `${U[L[0].t].n} haben die Prügelei gewonnen.`; } }
+      { n: 'Prügelei', d: () => 'Das stärkste Regiment hat gewonnen: es verbreitet Furcht. Das schwächste beginnt angeschlagen.', ok: X => evRegs().length > 1, go: () => { const L = evRegs().sort((a, b) => evVal(b) - evVal(a)); ew.fear([L[0]]); ew.wnd([L[L.length - 1]]); return `${uSatz(L[0].t, 'hat')} die Prügelei gewonnen.`; } }
     ]
   },
   volk_he: {

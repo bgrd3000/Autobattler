@@ -320,8 +320,8 @@
     txt: {
       welk0: e => `${e.side ? 'Gegner' : 'Du'}: Unter dem Hain wächst Totholz.`,
       welk: (e, who, n) => `${who}: Totholz wächst ${prUN('bei', n, 'd', 1)}.`,
-      wald: (e, who, n) => `${who}: ${n} schlägt Wurzeln – der Wald wächst mit.`,
-      wither: (e, who, n) => `${who}: ${n} welkt fern vom Totholz.`
+      wald: (e, who, n) => `${who}: ${uNSatz(n, 'schlägt')} Wurzeln – der Wald wächst mit.`,
+      wither: (e, who, n) => `${who}: ${uNSatz(n, 'welkt')} fern vom Totholz.`
     },
     vfx: {
       welk: e => typeof fxRing === 'function' && fxRing(e.b[0], e.b[1], 4, '#9a8f70'),

@@ -16,7 +16,7 @@ const KBART = {
   brk: { w: 1, gut: 1, f: e => `Durchbruch: ${kbN(e.n)}` },
   zaub: { w: 1, gut: 1, f: e => `Zauber: ${e.nm || 'Zauber'} (${kbN(e.n)})` },
   use: { w: 1, gut: 1, f: e => `${e.nm || 'Trank'} eingesetzt (${kbN(e.n)})` },
-  soul: { w: 2, gut: 1, f: e => `Seelenraub: ${kbN(e.n)} holt ${kbN(e.tn)} auf seine Seite` },
+  soul: { w: 2, gut: 1, f: e => `Seelenraub: ${kbN(e.n)} ${uV(e.n, 'holt')} ${uFall(e.tn, 'a', 1)} auf ${uSein(e.n)}e Seite` },
   revive: { w: 2, gut: 1, f: e => `Zurück ins Leben: ${kbN(e.n)}` },
   terra: { w: 1, gut: 1, f: e => `Gelände verändert (${kbN(e.n)})` }
 };

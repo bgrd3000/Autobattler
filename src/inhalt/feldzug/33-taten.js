@@ -49,19 +49,19 @@ function tatAfter(r) {
     /* Schande: tragen oder tilgen */
     if (u.sham && ((o.alive && !o.fl) || o.kl > 0)) {
       delete u.sham;
-      news.push(`${U[u.t].n} haben ihre Schande getilgt`);
-      if (typeof chronAdd === 'function') chronAdd('tat', `${U[u.t].n} tilgten ihre Schande ${kartBei(M)}.`);
+      news.push(`${uSatz(u.t, 'hat')} die Schande getilgt`);
+      if (typeof chronAdd === 'function') chronAdd('tat', `${uSubj(u.t)} ${uPl(u.t) ? 'tilgten' : 'tilgte'} die Schande ${kartBei(M)}.`);
     } else if (!win && o.fl > 0 && !u.sham) {
       u.sham = S.round;
-      news.push(`${U[u.t].n} sind geflohen und tragen Schande (${TATQ.shame} Mut)`);
-      if (typeof chronAdd === 'function') chronAdd('tat', `${U[u.t].n} flohen ${kartBei(M)} – Schande über sie.`);
+      news.push(`${uSatz(u.t, 'ist')} geflohen und ${uV(u.t, 'trägt')} Schande (${TATQ.shame} Mut)`);
+      if (typeof chronAdd === 'function') chronAdd('tat', `${uSubj(u.t)} ${uPl(u.t) ? 'flohen' : 'floh'} ${kartBei(M)} – Schande über ${sprEs(uGen(u.t), 'a')}.`);
     }
     if (u.tat || given >= TATQ.per) return;
     for (const k in TAT) {
       if (!TAT[k].test(o, c)) continue;
       u.tat = { k, n: TAT[k].n(M), r: S.round };
       given++;
-      news.push(`${U[u.t].n} heißen jetzt „${u.tat.n}“ (${TAT[k].d})`);
+      news.push(`${uSatz(u.t, 'heißt')} jetzt „${u.tat.n}“ (${TAT[k].d})`);
       if (typeof chronAdd === 'function') chronAdd('tat', `${gross(uFall(u.t, 'n', 1))} ${uPl(u.t) ? 'wurden' : 'wurde'} ${kartBei(M)} zu „${u.tat.n}“.`);
       break;
     }

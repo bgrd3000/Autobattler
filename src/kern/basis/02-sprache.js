@@ -107,6 +107,27 @@ function sprG(name, opt) {
 /* Fürwort zu Geschlecht/Zahl: sprEs('f', 'd') → „ihr“ */
 const SPRES = { n: { m: 'er', f: 'sie', n: 'es', p: 'sie' }, d: { m: 'ihm', f: 'ihr', n: 'ihm', p: 'ihnen' }, a: { m: 'ihn', f: 'sie', n: 'es', p: 'sie' } },
   sprEs = (g, fall) => SPRES[fall || 'n'][g || 'n'];
+/* Verb in der 3. Person: Einzahl → Mehrzahl (Florens, 6.12.: „Auch Verben anpassen.“). sprVerb('verliert', 1) →
+   „verlieren“. Unregelmäßige stehen in SPRV (auch mit Vorsilbe: „zerbricht“ → „zerbrechen“), der Rest folgt der Regel.
+   Trennbare Verben stehen im Satz getrennt („kehrt … zurück“) – übergeben wird nur das gebeugte Wort. */
+const SPRV = {
+    ist: 'sind', hat: 'haben', wird: 'werden', kann: 'können', muss: 'müssen', will: 'wollen', darf: 'dürfen', soll: 'sollen', mag: 'mögen', weiß: 'wissen', tut: 'tun',
+    bricht: 'brechen', spricht: 'sprechen', sticht: 'stechen', trifft: 'treffen', wirft: 'werfen', stirbt: 'sterben', hilft: 'helfen', gibt: 'geben', nimmt: 'nehmen', tritt: 'treten', sieht: 'sehen', liest: 'lesen', frisst: 'fressen', isst: 'essen', vergisst: 'vergessen', misst: 'messen', gilt: 'gelten', birgt: 'bergen', wirbt: 'werben', schmilzt: 'schmelzen', quillt: 'quellen', flicht: 'flechten', ficht: 'fechten',
+    fängt: 'fangen', schlägt: 'schlagen', trägt: 'tragen', gräbt: 'graben', fährt: 'fahren', hält: 'halten', fällt: 'fallen', lässt: 'lassen', wächst: 'wachsen', wäscht: 'waschen', lädt: 'laden', rät: 'raten', brät: 'braten', schläft: 'schlafen', bläst: 'blasen', läuft: 'laufen', säuft: 'saufen', stößt: 'stoßen'
+  },
+  SPRVOR = /^(ver|zer|er|be|ent|emp|ge|miss|über|unter|durch|um|wider|hinter)$/;
+function sprVerb(v, pl) {
+  if (!pl || !v) return v;
+  if (SPRV[v]) return SPRV[v];
+  for (const k in SPRV) if (v.length > k.length && v.endsWith(k) && SPRVOR.test(v.slice(0, -k.length))) return v.slice(0, -k.length) + SPRV[k];
+  if (/[^e]iert$/.test(v)) return v.slice(0, -1) + 'en';
+  if (/(el|er)t$/.test(v)) return v.slice(0, -1) + 'n';
+  if (/[td]et$/.test(v)) return v.slice(0, -2) + 'en';
+  if (/t$/.test(v)) return v.slice(0, -1) + 'en';
+  return v;
+}
+/* besitzanzeigendes Fürwort zu Geschlecht/Zahl: sprSein('f') → „ihr“ (Endung hängt der Satz an: sprSein(g) + 'e') */
+const sprSein = g => (g === 'f' || g === 'p' ? 'ihr' : 'sein');
 /* Satzanfang groß */
 const gross = t => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
 /* Präposition + fertige Form, mit Verschmelzung (vom, beim, zum, zur, im, am, ins, ans) */

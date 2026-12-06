@@ -354,7 +354,11 @@ function evTxt(e) {
       (e.flank ? ' · Flanke' : e.rear ? ' · Rücken' : '') +
       (e.amb ? ' · Hinterhalt' : '') +
       (e.charge ? ' · Ansturm' : '') +
-      (e.crit ? ' · kritisch' : '');
+      (e.crit ? ' · kritisch' : ''),
+    /* Satzgegenstand mit Verb in der passenden Zahl („Die Axtbrüder fliehen“, „Die Burgwache flieht“), Ziel im Akkusativ */
+    s = v => (U[e.n] ? uSatz(e.n, v) : v),
+    v = x => (U[e.n] ? uV(e.n, x) : x),
+    ziel = e.tn && U[e.tn] ? uFall(e.tn, 'a', 1) : tn;
   /* Ereignisse der neuen Völker (19-volk-*.js) */
   if (typeof VTXT !== 'undefined' && VTXT[e.k]) return VTXT[e.k](e, who, n, tn);
   if (e.k === 'plan')
@@ -362,26 +366,26 @@ function evTxt(e) {
       ? `${who}: Der General ist gefallen – die letzten Befehle gelten weiter.`
       : `${who}: Plan geht auf – die Flanke steht.`;
   if (e.k === 'cmd') return `${who}: Der General gibt ${e.n} ${e.n === 1 ? 'Regiment' : 'Regimentern'} neue Befehle.`;
-  if (e.k === 'flee') return `${who}: ${n} verliert den Mut und flieht!`;
-  if (e.k === 'rally') return `${who}: ${n} sammelt sich wieder.`;
-  if (e.k === 'brk') return `${who}: ${n} bricht durch – schneller und mit Wucht für die nächsten Schläge.`;
-  if (e.k === 'rewind') return `${who}: ${n} dreht die Zeit zurück.`;
-  if (e.k === 'use') return `${who}: ${n} setzt ${e.nm || 'einen Trank'} ein.`;
+  if (e.k === 'flee') return `${who}: ${s('verliert')} den Mut und ${v('flieht')}!`;
+  if (e.k === 'rally') return `${who}: ${s('sammelt')} sich wieder.`;
+  if (e.k === 'brk') return `${who}: ${s('bricht')} durch – schneller und mit Wucht für die nächsten Schläge.`;
+  if (e.k === 'rewind') return `${who}: ${s('dreht')} die Zeit zurück.`;
+  if (e.k === 'use') return `${who}: ${s('setzt')} ${e.nm || 'einen Trank'} ein.`;
   if (e.k === 'chfall') return `${who}: ${CHR[e.c] ? CHR[e.c].n : 'Held'} (${n}) ist gefallen.`;
-  if (e.k === 'revive') return `${who}: ${n} kehrt ins Leben zurück.`;
-  if (e.k === 'soul') return `${who}: ${n} fängt die Seelen ${prUN('von', tn, 'd', 1)} – sie kämpfen nun für ${e.side ? 'den Gegner' : 'dich'}.`;
+  if (e.k === 'revive') return `${who}: ${s('kehrt')} ins Leben zurück.`;
+  if (e.k === 'soul') return `${who}: ${s('fängt')} die Seelen ${prUN('von', tn, 'd', 1)} – sie kämpfen nun für ${e.side ? 'den Gegner' : 'dich'}.`;
   return e.k === 'terra'
-    ? `${who}: ${n} verändert das Gelände.`
+    ? `${who}: ${s('verändert')} das Gelände.`
     : e.k === 'blink'
-      ? `${who}: ${n} teleportiert sich.`
+      ? `${who}: ${s('teleportiert')} sich.`
       : e.k === 'boom'
-        ? `${who}: ${n} explodiert (−${e.v}).`
+        ? `${who}: ${s('explodiert')} (−${e.v}).`
         : e.kill
-          ? `${who}: ${n} besiegt ${tn}${tag}.`
+          ? `${who}: ${s('besiegt')} ${ziel}${tag}.`
           : e.k === 'heal'
-            ? `${who}: ${n} heilt ${tn} (+${e.v}).`
+            ? `${who}: ${s('heilt')} ${ziel} (+${e.v}).`
             : e.k === 'hit' || e.k === 'shot'
-              ? `${who}: ${n} ${e.k === 'shot' ? 'beschießt' : 'schlägt'} ${tn} (−${e.v})${tag}.`
+              ? `${who}: ${s(e.k === 'shot' ? 'beschießt' : 'schlägt')} ${ziel} (−${e.v})${tag}.`
               : '';
 }
 function cmbHint(u) {

@@ -263,7 +263,7 @@ Object.assign(EVT, {
               if (typeof vrAdd === 'function') vrAdd(x, 3, 'Sieg im Krieg');
               if (typeof VRQ !== 'undefined' && typeof vrV === 'function' && vrV(x) >= VRQ.bund) S.vrBund = x;
               const t = evBasic(x);
-              return `${gross(stN(x))} ${stV(x, 'feiert', 'feiern')} euch.${t ? ` ${evNewU(t)} bleiben für immer bei euch.` : ''}${S.vrBund === x ? ` Ihr seid nun ${stPr('mit', x)} verbündet.` : ''}`;
+              return `${gross(stN(x))} ${stV(x, 'feiert', 'feiern')} euch.${t ? ` ${evNeuSatz(t, 'bleibt')} für immer bei euch.` : ''}${S.vrBund === x ? ` Ihr seid nun ${stPr('mit', x)} verbündet.` : ''}`;
             },
             () => `Der Krieg geht weiter – ohne euch. ${gross(stN(stD().x))} ${stV(stD().x, 'vergisst', 'vergessen')} euch nicht: ${evGain(1)}.`
           ),

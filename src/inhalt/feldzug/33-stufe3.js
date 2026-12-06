@@ -13,8 +13,8 @@ COMBOSPERRE.push((k, stash) => {
   if (!c) return '';
   const H = s3Heer(stash);
   if (!H) return '';
-  if (unikHat(c, H.units)) return `${U[c].n} ist einzigartig und steht schon in deinem Heer.`;
-  if (UNIKQ.feldzug && H.me && (S.unikGebaut || []).includes(c)) return `${U[c].n} ist einzigartig – in diesem Feldzug schon einmal gebaut.`;
+  if (unikHat(c, H.units)) return `${uSatz(c, 'ist')} einzigartig und ${uV(c, 'steht')} schon in deinem Heer.`;
+  if (UNIKQ.feldzug && H.me && (S.unikGebaut || []).includes(c)) return `${uSatz(c, 'ist')} einzigartig – in diesem Feldzug schon einmal gebaut.`;
   return '';
 });
 /* gebaut merken (für UNIKQ.feldzug) */

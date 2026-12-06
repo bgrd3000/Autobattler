@@ -74,7 +74,7 @@ const GURKZ = [
     }
   });
 }
-VTXT.gurk = (e, who, n) => `${who}: Gurkolf hat eine eigene Idee – ${n} stehen verwirrt da.`;
+VTXT.gurk = (e, who, n) => `${who}: Gurkolf hat eine eigene Idee – ${uNSatz(n, 'steht').replace(/^D/, 'd')} verwirrt da.`;
 
 /* ── Océane: unaufhaltsam ── Fähigkeiten tr (wirken im Kampf wie angeborene, 21-moral.js): unbr flieht nie (keine
    Mutprobe, also auch keine Furcht), steady lässt sich nicht wegstoßen, push wirft Getroffene zurück, impact trifft beim

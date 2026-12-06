@@ -340,11 +340,11 @@
     },
     txt: {
       moor0: e => `${e.side ? 'Gegner' : 'Du'}: Vor der Moorbrut wird der Boden zu Morast.`,
-      mfj: (e, who, n, tn) => `${who}: Das Moorfieber springt ${prUN('von', n)} ${prUN('auf', tn, 'a')} über.`,
-      ratF: (e, who, n) => `${who}: ${n} ruft eine Rattenflut aus dem Moor.`,
-      hyB: (e, who, n, tn) => `${who}: Ein Kopf ${prUN('von', n)} beißt ${tn} (${e.v}).`,
-      hyK: (e, who, n) => `${who}: ${n} verliert einen Kopf – noch ${e.v}.`,
-      hyN: (e, who, n) => `${who}: ${n} wächst ein Kopf nach – jetzt ${e.v}.`
+      mfj: (e, who, n, tn) => `${who}: Das Moorfieber springt ${prUN('von', n, 'd', 1)} ${prUN('auf', tn, 'a', 1)} über.`,
+      ratF: (e, who, n) => `${who}: ${uNSatz(n, 'ruft')} eine Rattenflut aus dem Moor.`,
+      hyB: (e, who, n, tn) => `${who}: Ein Kopf ${prUN('von', n, 'd', 1)} beißt ${uNameFall(tn, 'a', 1)} (${e.v}).`,
+      hyK: (e, who, n) => `${who}: ${uNSatz(n, 'verliert')} einen Kopf – noch ${e.v}.`,
+      hyN: (e, who, n) => `${who}: ${gross(uNameFall(n, 'd', 1))} wächst ein Kopf nach – jetzt ${e.v}.`
     },
     vfx: {
       moor0: e => typeof fxRing === 'function' && fxRing(e.b[0], e.b[1], 10, '#6a8a3a'),
@@ -374,7 +374,7 @@
         why: () => 'Moorbrut',
         t: () => 'Das Fieber geht im eigenen Lager um. Die Starken überleben, die Schwachen … werden mehr.',
         o: [
-          { n: 'Ausbrennen', d: () => 'Alle Regimenter beginnen angeschlagen (−15 % LP), dafür ein Regiment Moorratten aus den Genesenen.', go: () => (ew.wnd(evRegs(), 15), `${evNewU('rMR')} stoßen dazu.`) },
+          { n: 'Ausbrennen', d: () => 'Alle Regimenter beginnen angeschlagen (−15 % LP), dafür ein Regiment Moorratten aus den Genesenen.', go: () => (ew.wnd(evRegs(), 15), `${evNeuSatz('rMR', 'stößt')} dazu.`) },
           { n: 'Die Priester rufen', d: () => `1 Kräuter: ${ewD.calm(evRegs(), 'alle Regimenter')}.`, ok: () => evStone('u').length > 0, go: () => (evPay('u'), ew.calm(evRegs()), 'Gebete und Kräuter.') }
         ]
       },
@@ -411,7 +411,7 @@
         t: () => 'Die Riesenkröte ist euch gefolgt. Sie sitzt vor dem Zelt des Fürsten und wartet auf mehr.',
         o: [
           { n: 'Satteln', d: () => 'Eine Riesenkröte in die Reserve.', go: () => (evSetF('kroete', 'fertig'), `${evNewU('rRK')} – sie gehört jetzt euch.`) },
-          { n: 'Krötenreiter ausbilden', d: () => 'Zwei Regimenter Krötenreiter in die Reserve.', go: () => (evSetF('kroete', 'fertig'), evNewU('rKR'), `${evNewU('rKR')} lernen auf ihr zu reiten.`) }
+          { n: 'Krötenreiter ausbilden', d: () => 'Zwei Regimenter Krötenreiter in die Reserve.', go: () => (evSetF('kroete', 'fertig'), evNewU('rKR'), `${evNeuSatz('rKR', 'lernt')} auf ihr zu reiten.`) }
         ]
       },
       mb_duerre: {

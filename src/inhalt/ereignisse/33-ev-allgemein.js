@@ -60,7 +60,7 @@ Object.assign(EVT, {
     ok: () => !!evBasic(S.fac),
     t: () => 'Bauern aus einem verbrannten Dorf bitten um Schutz.',
     o: [
-      { n: 'Aufnehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac))} kommt in die Reserve.`, go: () => `${evNewU(evBasic(S.fac))} stehen jetzt in deiner Reserve.` },
+      { n: 'Aufnehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac))} kommt in die Reserve.`, go: () => `${evNeuSatz(evBasic(S.fac), 'steht')} jetzt in deiner Reserve.` },
       { n: 'Weiterschicken', d: () => 'Sie lassen dir zum Dank einen Rohstoff da.', go: () => `Zum Dank: ${evGain(1)}.` }
     ]
   },
@@ -149,7 +149,7 @@ Object.assign(EVT, {
     o: [
       { n: 'Freilassen', d: () => `Zum Dank zeigen sie euch Wege. ${ewD.route('four')}.`, go: () => (ew.route('four'), 'Die Gefangenen ziehen ab und verraten euch die Pfade des Landes.') },
       { n: 'Lösegeld', d: () => 'Zwei Rohstoffe.', go: () => `Lösegeld: ${evGain(2)}.` },
-      { n: 'Anwerben', d: E => (evBasic(E.f) ? `Ein Regiment ${U[evBasic(E.f)].n} (fremdes Volk) läuft zu dir über.` : ''), ok: E => !!evBasic(E.f), go: E => `${evNewU(evBasic(E.f))} kämpfen jetzt für dich (Reserve).` }
+      { n: 'Anwerben', d: E => (evBasic(E.f) ? `Ein Regiment ${U[evBasic(E.f)].n} (fremdes Volk) läuft zu dir über.` : ''), ok: E => !!evBasic(E.f), go: E => `${evNeuSatz(evBasic(E.f), 'kämpft')} jetzt für dich (Reserve).` }
     ]
   },
   /* Verlauf */

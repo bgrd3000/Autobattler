@@ -31,12 +31,12 @@ function glAfter(r) {
       u.vw = (u.vw || 0) + 1;
       if (glLv(u) > lv0) {
         if (glLv(u) === 2) u.gn = `Die ${GLADJ[rnd(GLADJ.length)]} ${kartVon(S.map)}`;
-        news.push(glLv(u) === 2 ? `${U[u.t].n} heißen jetzt „${u.gn}“` : `${U[u.t].n} sind Veteranen`);
+        news.push(glLv(u) === 2 ? `${uSatz(u.t, 'heißt')} jetzt „${u.gn}“` : `${uSatz(u.t, 'zählt')} jetzt zu den Veteranen`);
       }
     }
     if (!win && lost >= 0.5 && Math.random() < GLQ.scar) {
       u.sc = (u.sc || 0) + 1;
-      news.push(`${U[u.t].n} tragen eine Narbe davon`);
+      news.push(`${uSatz(u.t, 'trägt')} eine Narbe davon`);
     }
   });
   if (news.length) S.glNews = news.join('; ') + '.';

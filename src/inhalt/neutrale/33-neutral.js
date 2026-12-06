@@ -115,7 +115,7 @@ hookOn('round', () => {
   if (S.neuNext) {
     const A = neuSwap(S.neuNext);
     S.neuNext = null;
-    const t = ` <b>⚔ ${NEUF[A.fac].n}:</b> ${A.n} halten das Feld. ${NEUF[A.fac].d}`;
+    const t = ` <b>⚔ ${NEUF[A.fac].n}:</b> Das Feld ist besetzt – ${A.n}. ${NEUF[A.fac].d}`;
     S.msg0 = (S.msg0 || '') + t;
     S.msg = (S.msg || '') + t;
   }
@@ -135,7 +135,7 @@ hookOn('newRun', () => {
 });
 
 /* ── Ereignisse: Begegnungen mit neutralen Heeren ── */
-const neuFight = f => (neuSwap(f), neuLoot(), `${S.opp.n} stellen sich zur Schlacht – sie sind dein Gegner in dieser Runde. Sieg bringt zusätzliche Beute.`),
+const neuFight = f => (neuSwap(f), neuLoot(), `Zur Schlacht gestellt: ${S.opp.n} – dein Gegner in dieser Runde. Sieg bringt zusätzliche Beute.`),
   neuEvOk = () => neuOn() && S.round >= NEUQ.from && !S.neuOpp && !!S.map;
 Object.assign(EVT, {
   neuUeberfall: {

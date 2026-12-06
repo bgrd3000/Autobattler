@@ -12714,6 +12714,27 @@ function sprG(name, opt) {
 /* Fürwort zu Geschlecht/Zahl: sprEs('f', 'd') → „ihr“ */
 const SPRES = { n: { m: 'er', f: 'sie', n: 'es', p: 'sie' }, d: { m: 'ihm', f: 'ihr', n: 'ihm', p: 'ihnen' }, a: { m: 'ihn', f: 'sie', n: 'es', p: 'sie' } },
   sprEs = (g, fall) => SPRES[fall || 'n'][g || 'n'];
+/* Verb in der 3. Person: Einzahl → Mehrzahl (Florens, 6.12.: „Auch Verben anpassen.“). sprVerb('verliert', 1) →
+   „verlieren“. Unregelmäßige stehen in SPRV (auch mit Vorsilbe: „zerbricht“ → „zerbrechen“), der Rest folgt der Regel.
+   Trennbare Verben stehen im Satz getrennt („kehrt … zurück“) – übergeben wird nur das gebeugte Wort. */
+const SPRV = {
+    ist: 'sind', hat: 'haben', wird: 'werden', kann: 'können', muss: 'müssen', will: 'wollen', darf: 'dürfen', soll: 'sollen', mag: 'mögen', weiß: 'wissen', tut: 'tun',
+    bricht: 'brechen', spricht: 'sprechen', sticht: 'stechen', trifft: 'treffen', wirft: 'werfen', stirbt: 'sterben', hilft: 'helfen', gibt: 'geben', nimmt: 'nehmen', tritt: 'treten', sieht: 'sehen', liest: 'lesen', frisst: 'fressen', isst: 'essen', vergisst: 'vergessen', misst: 'messen', gilt: 'gelten', birgt: 'bergen', wirbt: 'werben', schmilzt: 'schmelzen', quillt: 'quellen', flicht: 'flechten', ficht: 'fechten',
+    fängt: 'fangen', schlägt: 'schlagen', trägt: 'tragen', gräbt: 'graben', fährt: 'fahren', hält: 'halten', fällt: 'fallen', lässt: 'lassen', wächst: 'wachsen', wäscht: 'waschen', lädt: 'laden', rät: 'raten', brät: 'braten', schläft: 'schlafen', bläst: 'blasen', läuft: 'laufen', säuft: 'saufen', stößt: 'stoßen'
+  },
+  SPRVOR = /^(ver|zer|er|be|ent|emp|ge|miss|über|unter|durch|um|wider|hinter)$/;
+function sprVerb(v, pl) {
+  if (!pl || !v) return v;
+  if (SPRV[v]) return SPRV[v];
+  for (const k in SPRV) if (v.length > k.length && v.endsWith(k) && SPRVOR.test(v.slice(0, -k.length))) return v.slice(0, -k.length) + SPRV[k];
+  if (/[^e]iert$/.test(v)) return v.slice(0, -1) + 'en';
+  if (/(el|er)t$/.test(v)) return v.slice(0, -1) + 'n';
+  if (/[td]et$/.test(v)) return v.slice(0, -2) + 'en';
+  if (/t$/.test(v)) return v.slice(0, -1) + 'en';
+  return v;
+}
+/* besitzanzeigendes Fürwort zu Geschlecht/Zahl: sprSein('f') → „ihr“ (Endung hängt der Satz an: sprSein(g) + 'e') */
+const sprSein = g => (g === 'f' || g === 'p' ? 'ihr' : 'sein');
 /* Satzanfang groß */
 const gross = t => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
 /* Präposition + fertige Form, mit Verschmelzung (vom, beim, zum, zur, im, am, ins, ans) */
@@ -15150,7 +15171,7 @@ const uPl = t => {
     const P = sprTeile(T.n, 1),
       k = P.kern.split(' ').pop();
     if (P.art || SPR.einz.test(k) || sprGeschl(T.n)) return false;
-    return /(e|er|en|s)$/.test(k);
+    return /(e|er|en|ern|eln|s)$/.test(k);
   },
   uOpt = (t, fall, def) => ({ fall, def, pl: uPl(t), g: uPl(t) ? '' : sprGeschl(U[t] ? U[t].n : '') }),
   /* Form im Fall; def = ein bestimmtes Regiment („die Axtbrüder“, „der Burgwache“, „des Uralten“) */
@@ -15170,7 +15191,18 @@ const uPl = t => {
   /* Regiment nach seinem angezeigten Namen: Einheiten-Name oder eigener Name eines ruhmreichen Regiments (die stehen
      in der Mehrzahl: „Die Schlächter vom Glasmeer“). def = mit Artikel („die Axtbrüder“) */
   uNameFall = (n, fall, def) => (uVonName(n) ? uFall(uVonName(n), fall, def) : sprForm(n, fall, { pl: /^Die /.test(n), def })),
-  prUN = (p, n, fall, def) => prForm(p, uNameFall(n, prFall(p, fall), def));
+  prUN = (p, n, fall, def) => prForm(p, uNameFall(n, prFall(p, fall), def)),
+  /* Einheit als Satzgegenstand und ihr Verb: uSubj(t) → „Die Axtbrüder“, „Die Burgwache“; uV(t, 'flieht') → „fliehen“/
+     „flieht“; uSatz(t, 'flieht') → „Die Axtbrüder fliehen“. Die N-Formen nehmen den Namen statt des Kürzels. */
+  uSubj = t => gross(uFall(t, 'n', 1)),
+  uV = (t, v) => sprVerb(v, uPl(t)),
+  uSatz = (t, v) => `${uSubj(t)} ${uV(t, v)}`,
+  uNPl = n => (uVonName(n) ? uPl(uVonName(n)) : /^Die /.test(n) && /(er|en|n|s)$/.test(n)),
+  uNSubj = n => gross(uNameFall(n, 'n', 1)),
+  uNV = (n, v) => sprVerb(v, uNPl(n)),
+  uNSatz = (n, v) => `${uNSubj(n)} ${uNV(n, v)}`,
+  /* „seine/ihre“ zur Einheit */
+  uSein = t => sprSein(uGen(t));
 const CL = {
   foot: { n: 'Fußvolk', wd: 0.8, fo: 0.7, sw: 0.6, r: 2.6 },
   heavy: { n: 'Schweres Fußvolk', wd: 0.6, fo: 0.6, sw: 0.45, r: 2.9 },
@@ -17703,7 +17735,7 @@ const COMBOSPERRE = [],
 const volkNeedIx = (k, stash) =>
     volkSperre(k, stash) ? -1 : U[k] && U[k].needEl ? (stash || []).findIndex(s => s && s.type === 'st' && s.k === U[k].needEl) : -2,
   /* warum nicht: Sperre oder fehlender Stein */
-  volkNeedWhy = (k, stash) => volkSperre(k, stash) || (U[k] && U[k].needEl && RES[U[k].needEl] ? `${U[k].n} braucht einen ${RES[U[k].needEl].n}-Stein im Lager.` : ''),
+  volkNeedWhy = (k, stash) => volkSperre(k, stash) || (U[k] && U[k].needEl && RES[U[k].needEl] ? `${uSatz(k, 'braucht')} einen ${RES[U[k].needEl].n}-Stein im Lager.` : ''),
   volkNeedOk = (k, stash) => volkNeedIx(k, stash) !== -1,
   volkNeedPay = (k, stash) => {
     const i = volkNeedIx(k, stash);
@@ -18039,8 +18071,8 @@ const volkOfU = o => {
     txt: {
       welk0: e => `${e.side ? 'Gegner' : 'Du'}: Unter dem Hain wächst Totholz.`,
       welk: (e, who, n) => `${who}: Totholz wächst ${prUN('bei', n, 'd', 1)}.`,
-      wald: (e, who, n) => `${who}: ${n} schlägt Wurzeln – der Wald wächst mit.`,
-      wither: (e, who, n) => `${who}: ${n} welkt fern vom Totholz.`
+      wald: (e, who, n) => `${who}: ${uNSatz(n, 'schlägt')} Wurzeln – der Wald wächst mit.`,
+      wither: (e, who, n) => `${who}: ${uNSatz(n, 'welkt')} fern vom Totholz.`
     },
     vfx: {
       welk: e => typeof fxRing === 'function' && fxRing(e.b[0], e.b[1], 4, '#9a8f70'),
@@ -18546,11 +18578,11 @@ const volkOfU = o => {
     },
     txt: {
       moor0: e => `${e.side ? 'Gegner' : 'Du'}: Vor der Moorbrut wird der Boden zu Morast.`,
-      mfj: (e, who, n, tn) => `${who}: Das Moorfieber springt ${prUN('von', n)} ${prUN('auf', tn, 'a')} über.`,
-      ratF: (e, who, n) => `${who}: ${n} ruft eine Rattenflut aus dem Moor.`,
-      hyB: (e, who, n, tn) => `${who}: Ein Kopf ${prUN('von', n)} beißt ${tn} (${e.v}).`,
-      hyK: (e, who, n) => `${who}: ${n} verliert einen Kopf – noch ${e.v}.`,
-      hyN: (e, who, n) => `${who}: ${n} wächst ein Kopf nach – jetzt ${e.v}.`
+      mfj: (e, who, n, tn) => `${who}: Das Moorfieber springt ${prUN('von', n, 'd', 1)} ${prUN('auf', tn, 'a', 1)} über.`,
+      ratF: (e, who, n) => `${who}: ${uNSatz(n, 'ruft')} eine Rattenflut aus dem Moor.`,
+      hyB: (e, who, n, tn) => `${who}: Ein Kopf ${prUN('von', n, 'd', 1)} beißt ${uNameFall(tn, 'a', 1)} (${e.v}).`,
+      hyK: (e, who, n) => `${who}: ${uNSatz(n, 'verliert')} einen Kopf – noch ${e.v}.`,
+      hyN: (e, who, n) => `${who}: ${gross(uNameFall(n, 'd', 1))} wächst ein Kopf nach – jetzt ${e.v}.`
     },
     vfx: {
       moor0: e => typeof fxRing === 'function' && fxRing(e.b[0], e.b[1], 10, '#6a8a3a'),
@@ -18580,7 +18612,7 @@ const volkOfU = o => {
         why: () => 'Moorbrut',
         t: () => 'Das Fieber geht im eigenen Lager um. Die Starken überleben, die Schwachen … werden mehr.',
         o: [
-          { n: 'Ausbrennen', d: () => 'Alle Regimenter beginnen angeschlagen (−15 % LP), dafür ein Regiment Moorratten aus den Genesenen.', go: () => (ew.wnd(evRegs(), 15), `${evNewU('rMR')} stoßen dazu.`) },
+          { n: 'Ausbrennen', d: () => 'Alle Regimenter beginnen angeschlagen (−15 % LP), dafür ein Regiment Moorratten aus den Genesenen.', go: () => (ew.wnd(evRegs(), 15), `${evNeuSatz('rMR', 'stößt')} dazu.`) },
           { n: 'Die Priester rufen', d: () => `1 Kräuter: ${ewD.calm(evRegs(), 'alle Regimenter')}.`, ok: () => evStone('u').length > 0, go: () => (evPay('u'), ew.calm(evRegs()), 'Gebete und Kräuter.') }
         ]
       },
@@ -18617,7 +18649,7 @@ const volkOfU = o => {
         t: () => 'Die Riesenkröte ist euch gefolgt. Sie sitzt vor dem Zelt des Fürsten und wartet auf mehr.',
         o: [
           { n: 'Satteln', d: () => 'Eine Riesenkröte in die Reserve.', go: () => (evSetF('kroete', 'fertig'), `${evNewU('rRK')} – sie gehört jetzt euch.`) },
-          { n: 'Krötenreiter ausbilden', d: () => 'Zwei Regimenter Krötenreiter in die Reserve.', go: () => (evSetF('kroete', 'fertig'), evNewU('rKR'), `${evNewU('rKR')} lernen auf ihr zu reiten.`) }
+          { n: 'Krötenreiter ausbilden', d: () => 'Zwei Regimenter Krötenreiter in die Reserve.', go: () => (evSetF('kroete', 'fertig'), evNewU('rKR'), `${evNeuSatz('rKR', 'lernt')} auf ihr zu reiten.`) }
         ]
       },
       mb_duerre: {
@@ -27295,7 +27327,7 @@ function zbCast(u, us, ev) {
 }
 
 /* Text im Schlachtbericht und in der Wiedergabe (VTXT, 19-volk.js) */
-if (typeof VTXT !== 'undefined') VTXT.zaub = (e, who, n) => `${who}: ${n} wirkt ${e.nm || 'einen Zauber'}${e.v ? ` (−${e.v})` : ''}.`;
+if (typeof VTXT !== 'undefined') VTXT.zaub = (e, who, n) => `${who}: ${uNSatz(n, 'wirkt')} ${e.nm || 'einen Zauber'}${e.v ? ` (−${e.v})` : ''}.`;
 
 /* ── Fall des Lagers (Florens, 2.12.2026, 23:33: „Wenn das Lager vernichtet wird, gibt es nur noch einen Moral-Malus.
    Die Schlacht endet nicht sofort.“) ──────────────────────────────────────────────────────────────────────────
@@ -29910,11 +29942,12 @@ function equipSlot(o, i) {
   if (!o || !it || it.type !== 'rel' || !RELI[it.r]) return false;
   if (!isChr(o) && isK(o)) return false;
   const sl = slotOf(it.r),
-    who = isChr(o) ? CHR[o.c].n : U[o.t].n;
+    who = isChr(o) ? CHR[o.c].n : uSubj(o.t),
+    tr = isChr(o) ? 'trägt' : uV(o.t, 'trägt');
   if (!slotsOf(o).includes(sl)) {
     S.msg = isChr(o)
       ? CHR[o.c].free
-        ? `${who} trägt keine Ausrüstung – erst ein angeworbener General hat Plätze.`
+        ? `${who} ${tr} keine Ausrüstung – erst ein angeworbener General hat Plätze.`
         : `${SLN[sl]} tragen nur Regimenter – Charaktere tragen Talisman, Artefakt und Trank/Zauber.`
       : `${SLN[sl]} tragen nur Charaktere – Regimenter tragen Banner, Rüstung und Waffe.`;
     return false;
@@ -29925,7 +29958,7 @@ function equipSlot(o, i) {
   E[sl] = { r: it.r, q: it.q || 2 };
   S.stash.splice(S.stash.indexOf(it), 1);
   S.selS = [];
-  S.msg = `${who} trägt jetzt: ${RELI[it.r].n} (${SLN[sl]}).`;
+  S.msg = `${who} ${tr} jetzt: ${RELI[it.r].n} (${SLN[sl]}).`;
   return true;
 }
 const equipTo = (u, i) => equipSlot(u, i);
@@ -29984,7 +30017,7 @@ function build() {
   if (!r0.t) return;
   const ex = sumExtra(S.stash, i, j);
   if (ex === -2) {
-    S.msg = `${U[r0.t].n} braucht einen dritten Stein: noch 1× ${RES[sumExtraKey(S.stash[i], S.stash[j])].n}.`;
+    S.msg = `${uSatz(r0.t, 'braucht')} einen dritten Stein: noch 1× ${RES[sumExtraKey(S.stash[i], S.stash[j])].n}.`;
     S.selS = [];
     return;
   }
@@ -30055,7 +30088,7 @@ function mergeA() {
   merge(a, b, S.chr);
   S.units = S.units.filter(u => u !== b);
   S.selU = [a.uid];
-  S.msg = `${uname(a.t, a.el)} ist jetzt ${'★'.repeat(a.s)}.`;
+  S.msg = `${uSatz(a.t, 'ist')} jetzt ${'★'.repeat(a.s)}.`;
 }
 function combineA() {
   const [a, b] = S.selU.map(gu),
@@ -30167,7 +30200,7 @@ function attach(ch, u) {
   if (u.ch) S.chr.push(u.ch);
   u.ch = ch;
   S.selC = null;
-  S.msg = `${CHR[ch.c].n} führt jetzt ${U[u.t].n}.`;
+  S.msg = `${CHR[ch.c].n} führt jetzt ${uFall(u.t, 'a', 1)}.`;
 }
 function detach(id) {
   const ch = gch(id),
@@ -31276,7 +31309,7 @@ const GURKZ = [
     }
   });
 }
-VTXT.gurk = (e, who, n) => `${who}: Gurkolf hat eine eigene Idee – ${n} stehen verwirrt da.`;
+VTXT.gurk = (e, who, n) => `${who}: Gurkolf hat eine eigene Idee – ${uNSatz(n, 'steht').replace(/^D/, 'd')} verwirrt da.`;
 
 /* ── Océane: unaufhaltsam ── Fähigkeiten tr (wirken im Kampf wie angeborene, 21-moral.js): unbr flieht nie (keine
    Mutprobe, also auch keine Furcht), steady lässt sich nicht wegstoßen, push wirft Getroffene zurück, impact trifft beim
@@ -32041,6 +32074,8 @@ const evStone = k => S.stash.map((s, i) => [s, i]).filter(([s]) => s.type === 's
   evRel = (sl, q = 3) => (typeof evForge === 'function' ? evForge(sl, q) : ''),
   evGiveRel = (r, q = 2) => (S.stash.push({ type: 'rel', r, q }), ewLog('lager', `+ ${RELI[r].n} (Güte ${q})`), RELI[r].n),
   evNewU = t => (S.units.push(mk(t)), ewLog('heer', `Neu in der Reserve: ${U[t].n}`), U[t].n),
+  /* neues Regiment als Satzanfang mit passendem Verb: evNeuSatz(t, 'steht') → „Die Axtbrüder stehen“ */
+  evNeuSatz = (t, v) => (evNewU(t), uSatz(t, v)),
   evTN = t => (U[t] ? U[t].n : 'Regiment'),
   /* Güte des besten Steins einer Sorte im Lager heben */
   evRaise = k => {
@@ -32771,7 +32806,7 @@ Object.assign(EVT, {
     ok: () => !!evBasic(S.fac),
     t: () => 'Bauern aus einem verbrannten Dorf bitten um Schutz.',
     o: [
-      { n: 'Aufnehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac))} kommt in die Reserve.`, go: () => `${evNewU(evBasic(S.fac))} stehen jetzt in deiner Reserve.` },
+      { n: 'Aufnehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac))} kommt in die Reserve.`, go: () => `${evNeuSatz(evBasic(S.fac), 'steht')} jetzt in deiner Reserve.` },
       { n: 'Weiterschicken', d: () => 'Sie lassen dir zum Dank einen Rohstoff da.', go: () => `Zum Dank: ${evGain(1)}.` }
     ]
   },
@@ -32860,7 +32895,7 @@ Object.assign(EVT, {
     o: [
       { n: 'Freilassen', d: () => `Zum Dank zeigen sie euch Wege. ${ewD.route('four')}.`, go: () => (ew.route('four'), 'Die Gefangenen ziehen ab und verraten euch die Pfade des Landes.') },
       { n: 'Lösegeld', d: () => 'Zwei Rohstoffe.', go: () => `Lösegeld: ${evGain(2)}.` },
-      { n: 'Anwerben', d: E => (evBasic(E.f) ? `Ein Regiment ${U[evBasic(E.f)].n} (fremdes Volk) läuft zu dir über.` : ''), ok: E => !!evBasic(E.f), go: E => `${evNewU(evBasic(E.f))} kämpfen jetzt für dich (Reserve).` }
+      { n: 'Anwerben', d: E => (evBasic(E.f) ? `Ein Regiment ${U[evBasic(E.f)].n} (fremdes Volk) läuft zu dir über.` : ''), ok: E => !!evBasic(E.f), go: E => `${evNeuSatz(evBasic(E.f), 'kämpft')} jetzt für dich (Reserve).` }
     ]
   },
   /* Verlauf */
@@ -33370,7 +33405,7 @@ Object.assign(EVT, {
     ok: () => !!evBasic(S.fac, 'speere') || !!evBasic(S.fac),
     t: () => 'Drei Überlebende aus Mira Sturmfeders alter Kompanie finden das Lager. Sie wollen wieder unter ihrem Banner kämpfen.',
     o: [
-      { n: 'Aufnehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac, 'speere') || evBasic(S.fac))} kommt in die Reserve.`, go: () => `${evNewU(evBasic(S.fac, 'speere') || evBasic(S.fac))} marschieren unter Miras Banner.` },
+      { n: 'Aufnehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac, 'speere') || evBasic(S.fac))} kommt in die Reserve.`, go: () => `${evNeuSatz(evBasic(S.fac, 'speere') || evBasic(S.fac), 'marschiert')} unter Miras Banner.` },
       { n: 'Ein Trinkspruch', d: () => `Miras Leute kämpfen einmal mit: ${ewD.merc(evBasic(S.fac, 'linie') || evBasic(S.fac))}.`, ok: () => !!evBasic(S.fac), go: () => (ew.merc(evBasic(S.fac, 'linie') || evBasic(S.fac)), 'Auf die Gefallenen! Ein paar alte Kameraden bleiben.') }
     ]
   },
@@ -33445,7 +33480,7 @@ Object.assign(EVT, {
     t: () => 'Die Orks werden unruhig. Einer schreit, alle schreien. Es wird laut.',
     o: [
       { n: 'Anheizen', d: () => 'Alle Regimenter +3 Angriff und fliehen nicht, aber −2 Rüstung.', go: () => (ew.big(evRegs(), 'atk', 3), ew.calm(evRegs()), ew.big(evRegs(), 'arm', -2), 'WAAAGH!') },
-      { n: 'Prügelei', d: () => 'Das stärkste Regiment hat gewonnen: es verbreitet Furcht. Das schwächste beginnt angeschlagen.', ok: X => evRegs().length > 1, go: () => { const L = evRegs().sort((a, b) => evVal(b) - evVal(a)); ew.fear([L[0]]); ew.wnd([L[L.length - 1]]); return `${U[L[0].t].n} haben die Prügelei gewonnen.`; } }
+      { n: 'Prügelei', d: () => 'Das stärkste Regiment hat gewonnen: es verbreitet Furcht. Das schwächste beginnt angeschlagen.', ok: X => evRegs().length > 1, go: () => { const L = evRegs().sort((a, b) => evVal(b) - evVal(a)); ew.fear([L[0]]); ew.wnd([L[L.length - 1]]); return `${uSatz(L[0].t, 'hat')} die Prügelei gewonnen.`; } }
     ]
   },
   volk_he: {
@@ -33582,7 +33617,7 @@ Object.assign(EVT, {
     },
     t: E => `Am Lagerfeuer erscheinen Fremde, von denen man nur in Liedern hört: ${U[E.r].n}. Sie suchen einen Feldherrn, der ihrer würdig ist.`,
     o: [
-      { n: 'Aufnehmen', d: E => `${U[E.r].n} (seltene Einheit) kommen in die Reserve.`, go: E => `${evNewU(E.r)} schließen sich eurem Heer an.` },
+      { n: 'Aufnehmen', d: E => `${U[E.r].n} (seltene Einheit) kommen in die Reserve.`, go: E => `${evNeuSatz(E.r, 'schließt')} sich eurem Heer an.` },
       {
         n: 'Ehren und ziehen lassen',
         d: () => 'Ein Gegenstand der Güte 4 als Abschiedsgeschenk.',
@@ -33644,7 +33679,7 @@ Object.assign(EVT, {
     },
     t: E => `In einer Ruine findet ihr ein Buch voller Zeichnungen. Eine Seite zeigt ${evDer(E.u, 'a')} – zusammen ${prU('mit', E.p)}. Darunter steht: ${U[E.a].n}.`,
     o: [
-      { n: 'Dem Rezept folgen', d: E => `Ein Regiment ${U[E.p].n} in die Reserve – zusammen ${evU(E.u) ? prU('mit', evU(E.u).t) : 'mit dem Regiment'} ergibt es die geheime Abart ${U[E.a].n}.`, go: E => `${evNewU(E.p)} schließen sich an. Jetzt fehlt nur noch die Hand des Alchemisten.` },
+      { n: 'Dem Rezept folgen', d: E => `Ein Regiment ${U[E.p].n} in die Reserve – zusammen ${evU(E.u) ? prU('mit', evU(E.u).t) : 'mit dem Regiment'} ergibt es die geheime Abart ${U[E.a].n}.`, go: E => `${evNeuSatz(E.p, 'schließt')} sich an. Jetzt fehlt nur noch die Hand des Alchemisten.` },
       { n: 'Das Buch verkaufen', d: () => '2 Rohstoffe der Güte 3.', go: () => `Ein Sammler zahlt gut: ${evGain(2, null, 3)}.` }
     ]
   }
@@ -33779,7 +33814,7 @@ Object.assign(EVT, {
     },
     t: E => `Söldner aus dem Land ${volkFall(E.f, 'g')} haben euer Silber klimpern hören.`,
     o: [
-      { n: 'Anheuern', d: E => `2 Silber: ein Regiment ${evBasic(E.f) ? U[evBasic(E.f)].n : ''} kommt in die Reserve.`, ok: E => !!evBasic(E.f) && evStone('s').length >= 2, go: E => (evPay('s', 2), `${evNewU(evBasic(E.f))} stehen in deinem Sold.`) },
+      { n: 'Anheuern', d: E => `2 Silber: ein Regiment ${evBasic(E.f) ? U[evBasic(E.f)].n : ''} kommt in die Reserve.`, ok: E => !!evBasic(E.f) && evStone('s').length >= 2, go: E => (evPay('s', 2), `${evNeuSatz(evBasic(E.f), 'steht')} in deinem Sold.`) },
       { n: 'Ablehnen', d: () => 'Nichts geschieht.', go: () => 'Sie ziehen weiter zum nächsten Heer.' }
     ]
   },
@@ -33923,12 +33958,12 @@ function glAfter(r) {
       u.vw = (u.vw || 0) + 1;
       if (glLv(u) > lv0) {
         if (glLv(u) === 2) u.gn = `Die ${GLADJ[rnd(GLADJ.length)]} ${kartVon(S.map)}`;
-        news.push(glLv(u) === 2 ? `${U[u.t].n} heißen jetzt „${u.gn}“` : `${U[u.t].n} sind Veteranen`);
+        news.push(glLv(u) === 2 ? `${uSatz(u.t, 'heißt')} jetzt „${u.gn}“` : `${uSatz(u.t, 'zählt')} jetzt zu den Veteranen`);
       }
     }
     if (!win && lost >= 0.5 && Math.random() < GLQ.scar) {
       u.sc = (u.sc || 0) + 1;
-      news.push(`${U[u.t].n} tragen eine Narbe davon`);
+      news.push(`${uSatz(u.t, 'trägt')} eine Narbe davon`);
     }
   });
   if (news.length) S.glNews = news.join('; ') + '.';
@@ -34210,7 +34245,7 @@ Object.assign(EVT, {
     t: () => 'Ein Reiter bringt Grüße: Der Bote, den ihr gerettet habt, diente einem Fürsten. Der zeigt sich dankbar.',
     o: [
       { n: 'Ein Geschenk', d: () => 'Ein Gegenstand der Güte 3.', go: () => (evSetF('bote', 'fertig'), `Geschenkt: ${evGiveRel(evRel('', 3), 3)}.`) },
-      { n: 'Truppen', d: () => `Ein Regiment ${evTN(evBasic(S.fac))} in die Reserve.`, ok: () => !!evBasic(S.fac), go: () => (evSetF('bote', 'fertig'), `${evNewU(evBasic(S.fac))} stoßen zu euch.`) }
+      { n: 'Truppen', d: () => `Ein Regiment ${evTN(evBasic(S.fac))} in die Reserve.`, ok: () => !!evBasic(S.fac), go: () => (evSetF('bote', 'fertig'), `${evNeuSatz(evBasic(S.fac), 'stößt')} zu euch.`) }
     ]
   },
   bote3: {
@@ -35020,7 +35055,7 @@ Object.assign(EVT, {
     t: () => 'Euer Ruf ist euch vorausgeeilt: Ein Dorfältester bittet um Hilfe gegen Räuber – und bietet an, was das Dorf hat.',
     o: [
       { n: 'Helfen', d: () => `${ewD.wnd(ewLow(evRegs(), 1), 20)}; dafür zeigen euch die Dörfler Wege: ${ewD.route('four')}. Ruf +1.`, go: () => (ew.wnd(ewLow(evRegs(), 1), 20), ew.route('four'), rufAdd(1, 'Hilfe'), 'Die Räuber sind vertrieben. Das Dorf feiert euch.') },
-      { n: 'Ihre Söhne nehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac))} kommt in die Reserve. Ruf −1.`, ok: () => !!evBasic(S.fac), go: () => (rufAdd(-1, 'Zwang'), `${evNewU(evBasic(S.fac))} marschieren mit – nicht ganz freiwillig.`) }
+      { n: 'Ihre Söhne nehmen', d: () => `Ein Regiment ${evTN(evBasic(S.fac))} kommt in die Reserve. Ruf −1.`, ok: () => !!evBasic(S.fac), go: () => (rufAdd(-1, 'Zwang'), `${evNeuSatz(evBasic(S.fac), 'marschiert')} mit – nicht ganz freiwillig.`) }
     ]
   },
   rufFurcht: {
@@ -35134,8 +35169,8 @@ const FOLC = {
         if (pct(0.5)) return ew.big([u], 'atk', 3), ew.fear([u]), 'Sie bleiben – und wollen es beweisen.';
         S.units = S.units.filter(x => x !== u);
         if (u.ch) S.chr.push(u.ch);
-        ewLog('heer', `${U[u.t].n} sind zum Feind übergelaufen`);
-        if (typeof chronAdd === 'function') chronAdd('folge', `${U[u.t].n} liefen zurück zu ihrem alten Herrn.`);
+        ewLog('heer', `${uSatz(u.t, 'ist')} zum Feind übergelaufen`);
+        if (typeof chronAdd === 'function') chronAdd('folge', `${uSubj(u.t)} ${uPl(u.t) ? 'liefen' : 'lief'} zurück zum alten Herrn.`);
         return 'Am Morgen sind ihre Zelte leer.';
       } },
       { n: 'Den Boten abfangen', d: () => `Ihr lest die Botschaft: ${ewD.terr('hill', 'me')}; ${ewD.big(evFoe(), 'ini', -3, 'seine Regimenter')}.`, go: () => (ew.terr('hill', 'me'), ew.big(evFoe(), 'ini', -3), 'Der Bote hing am nächsten Baum. Die Botschaft verrät den Plan des Feindes.') }
@@ -35251,19 +35286,19 @@ function tatAfter(r) {
     /* Schande: tragen oder tilgen */
     if (u.sham && ((o.alive && !o.fl) || o.kl > 0)) {
       delete u.sham;
-      news.push(`${U[u.t].n} haben ihre Schande getilgt`);
-      if (typeof chronAdd === 'function') chronAdd('tat', `${U[u.t].n} tilgten ihre Schande ${kartBei(M)}.`);
+      news.push(`${uSatz(u.t, 'hat')} die Schande getilgt`);
+      if (typeof chronAdd === 'function') chronAdd('tat', `${uSubj(u.t)} ${uPl(u.t) ? 'tilgten' : 'tilgte'} die Schande ${kartBei(M)}.`);
     } else if (!win && o.fl > 0 && !u.sham) {
       u.sham = S.round;
-      news.push(`${U[u.t].n} sind geflohen und tragen Schande (${TATQ.shame} Mut)`);
-      if (typeof chronAdd === 'function') chronAdd('tat', `${U[u.t].n} flohen ${kartBei(M)} – Schande über sie.`);
+      news.push(`${uSatz(u.t, 'ist')} geflohen und ${uV(u.t, 'trägt')} Schande (${TATQ.shame} Mut)`);
+      if (typeof chronAdd === 'function') chronAdd('tat', `${uSubj(u.t)} ${uPl(u.t) ? 'flohen' : 'floh'} ${kartBei(M)} – Schande über ${sprEs(uGen(u.t), 'a')}.`);
     }
     if (u.tat || given >= TATQ.per) return;
     for (const k in TAT) {
       if (!TAT[k].test(o, c)) continue;
       u.tat = { k, n: TAT[k].n(M), r: S.round };
       given++;
-      news.push(`${U[u.t].n} heißen jetzt „${u.tat.n}“ (${TAT[k].d})`);
+      news.push(`${uSatz(u.t, 'heißt')} jetzt „${u.tat.n}“ (${TAT[k].d})`);
       if (typeof chronAdd === 'function') chronAdd('tat', `${gross(uFall(u.t, 'n', 1))} ${uPl(u.t) ? 'wurden' : 'wurde'} ${kartBei(M)} zu „${u.tat.n}“.`);
       break;
     }
@@ -36568,8 +36603,8 @@ COMBOSPERRE.push((k, stash) => {
   if (!c) return '';
   const H = s3Heer(stash);
   if (!H) return '';
-  if (unikHat(c, H.units)) return `${U[c].n} ist einzigartig und steht schon in deinem Heer.`;
-  if (UNIKQ.feldzug && H.me && (S.unikGebaut || []).includes(c)) return `${U[c].n} ist einzigartig – in diesem Feldzug schon einmal gebaut.`;
+  if (unikHat(c, H.units)) return `${uSatz(c, 'ist')} einzigartig und ${uV(c, 'steht')} schon in deinem Heer.`;
+  if (UNIKQ.feldzug && H.me && (S.unikGebaut || []).includes(c)) return `${uSatz(c, 'ist')} einzigartig – in diesem Feldzug schon einmal gebaut.`;
   return '';
 });
 /* gebaut merken (für UNIKQ.feldzug) */
@@ -37588,7 +37623,7 @@ Object.assign(EVT, {
               if (typeof vrAdd === 'function') vrAdd(x, 3, 'Sieg im Krieg');
               if (typeof VRQ !== 'undefined' && typeof vrV === 'function' && vrV(x) >= VRQ.bund) S.vrBund = x;
               const t = evBasic(x);
-              return `${gross(stN(x))} ${stV(x, 'feiert', 'feiern')} euch.${t ? ` ${evNewU(t)} bleiben für immer bei euch.` : ''}${S.vrBund === x ? ` Ihr seid nun ${stPr('mit', x)} verbündet.` : ''}`;
+              return `${gross(stN(x))} ${stV(x, 'feiert', 'feiern')} euch.${t ? ` ${evNeuSatz(t, 'bleibt')} für immer bei euch.` : ''}${S.vrBund === x ? ` Ihr seid nun ${stPr('mit', x)} verbündet.` : ''}`;
             },
             () => `Der Krieg geht weiter – ohne euch. ${gross(stN(stD().x))} ${stV(stD().x, 'vergisst', 'vergessen')} euch nicht: ${evGain(1)}.`
           ),
@@ -38083,7 +38118,7 @@ hookOn('round', () => {
   if (S.neuNext) {
     const A = neuSwap(S.neuNext);
     S.neuNext = null;
-    const t = ` <b>⚔ ${NEUF[A.fac].n}:</b> ${A.n} halten das Feld. ${NEUF[A.fac].d}`;
+    const t = ` <b>⚔ ${NEUF[A.fac].n}:</b> Das Feld ist besetzt – ${A.n}. ${NEUF[A.fac].d}`;
     S.msg0 = (S.msg0 || '') + t;
     S.msg = (S.msg || '') + t;
   }
@@ -38103,7 +38138,7 @@ hookOn('newRun', () => {
 });
 
 /* ── Ereignisse: Begegnungen mit neutralen Heeren ── */
-const neuFight = f => (neuSwap(f), neuLoot(), `${S.opp.n} stellen sich zur Schlacht – sie sind dein Gegner in dieser Runde. Sieg bringt zusätzliche Beute.`),
+const neuFight = f => (neuSwap(f), neuLoot(), `Zur Schlacht gestellt: ${S.opp.n} – dein Gegner in dieser Runde. Sieg bringt zusätzliche Beute.`),
   neuEvOk = () => neuOn() && S.round >= NEUQ.from && !S.neuOpp && !!S.map;
 Object.assign(EVT, {
   neuUeberfall: {
@@ -49648,7 +49683,11 @@ function evTxt(e) {
       (e.flank ? ' · Flanke' : e.rear ? ' · Rücken' : '') +
       (e.amb ? ' · Hinterhalt' : '') +
       (e.charge ? ' · Ansturm' : '') +
-      (e.crit ? ' · kritisch' : '');
+      (e.crit ? ' · kritisch' : ''),
+    /* Satzgegenstand mit Verb in der passenden Zahl („Die Axtbrüder fliehen“, „Die Burgwache flieht“), Ziel im Akkusativ */
+    s = v => (U[e.n] ? uSatz(e.n, v) : v),
+    v = x => (U[e.n] ? uV(e.n, x) : x),
+    ziel = e.tn && U[e.tn] ? uFall(e.tn, 'a', 1) : tn;
   /* Ereignisse der neuen Völker (19-volk-*.js) */
   if (typeof VTXT !== 'undefined' && VTXT[e.k]) return VTXT[e.k](e, who, n, tn);
   if (e.k === 'plan')
@@ -49656,26 +49695,26 @@ function evTxt(e) {
       ? `${who}: Der General ist gefallen – die letzten Befehle gelten weiter.`
       : `${who}: Plan geht auf – die Flanke steht.`;
   if (e.k === 'cmd') return `${who}: Der General gibt ${e.n} ${e.n === 1 ? 'Regiment' : 'Regimentern'} neue Befehle.`;
-  if (e.k === 'flee') return `${who}: ${n} verliert den Mut und flieht!`;
-  if (e.k === 'rally') return `${who}: ${n} sammelt sich wieder.`;
-  if (e.k === 'brk') return `${who}: ${n} bricht durch – schneller und mit Wucht für die nächsten Schläge.`;
-  if (e.k === 'rewind') return `${who}: ${n} dreht die Zeit zurück.`;
-  if (e.k === 'use') return `${who}: ${n} setzt ${e.nm || 'einen Trank'} ein.`;
+  if (e.k === 'flee') return `${who}: ${s('verliert')} den Mut und ${v('flieht')}!`;
+  if (e.k === 'rally') return `${who}: ${s('sammelt')} sich wieder.`;
+  if (e.k === 'brk') return `${who}: ${s('bricht')} durch – schneller und mit Wucht für die nächsten Schläge.`;
+  if (e.k === 'rewind') return `${who}: ${s('dreht')} die Zeit zurück.`;
+  if (e.k === 'use') return `${who}: ${s('setzt')} ${e.nm || 'einen Trank'} ein.`;
   if (e.k === 'chfall') return `${who}: ${CHR[e.c] ? CHR[e.c].n : 'Held'} (${n}) ist gefallen.`;
-  if (e.k === 'revive') return `${who}: ${n} kehrt ins Leben zurück.`;
-  if (e.k === 'soul') return `${who}: ${n} fängt die Seelen ${prUN('von', tn, 'd', 1)} – sie kämpfen nun für ${e.side ? 'den Gegner' : 'dich'}.`;
+  if (e.k === 'revive') return `${who}: ${s('kehrt')} ins Leben zurück.`;
+  if (e.k === 'soul') return `${who}: ${s('fängt')} die Seelen ${prUN('von', tn, 'd', 1)} – sie kämpfen nun für ${e.side ? 'den Gegner' : 'dich'}.`;
   return e.k === 'terra'
-    ? `${who}: ${n} verändert das Gelände.`
+    ? `${who}: ${s('verändert')} das Gelände.`
     : e.k === 'blink'
-      ? `${who}: ${n} teleportiert sich.`
+      ? `${who}: ${s('teleportiert')} sich.`
       : e.k === 'boom'
-        ? `${who}: ${n} explodiert (−${e.v}).`
+        ? `${who}: ${s('explodiert')} (−${e.v}).`
         : e.kill
-          ? `${who}: ${n} besiegt ${tn}${tag}.`
+          ? `${who}: ${s('besiegt')} ${ziel}${tag}.`
           : e.k === 'heal'
-            ? `${who}: ${n} heilt ${tn} (+${e.v}).`
+            ? `${who}: ${s('heilt')} ${ziel} (+${e.v}).`
             : e.k === 'hit' || e.k === 'shot'
-              ? `${who}: ${n} ${e.k === 'shot' ? 'beschießt' : 'schlägt'} ${tn} (−${e.v})${tag}.`
+              ? `${who}: ${s(e.k === 'shot' ? 'beschießt' : 'schlägt')} ${ziel} (−${e.v})${tag}.`
               : '';
 }
 function cmbHint(u) {
@@ -49861,7 +49900,7 @@ const KBART = {
   brk: { w: 1, gut: 1, f: e => `Durchbruch: ${kbN(e.n)}` },
   zaub: { w: 1, gut: 1, f: e => `Zauber: ${e.nm || 'Zauber'} (${kbN(e.n)})` },
   use: { w: 1, gut: 1, f: e => `${e.nm || 'Trank'} eingesetzt (${kbN(e.n)})` },
-  soul: { w: 2, gut: 1, f: e => `Seelenraub: ${kbN(e.n)} holt ${kbN(e.tn)} auf seine Seite` },
+  soul: { w: 2, gut: 1, f: e => `Seelenraub: ${kbN(e.n)} ${uV(e.n, 'holt')} ${uFall(e.tn, 'a', 1)} auf ${uSein(e.n)}e Seite` },
   revive: { w: 2, gut: 1, f: e => `Zurück ins Leben: ${kbN(e.n)}` },
   terra: { w: 1, gut: 1, f: e => `Gelände verändert (${kbN(e.n)})` }
 };
@@ -51594,12 +51633,12 @@ function dpSwapIn(a, b) {
   const p = dpSnap(a, old.x, old.y);
   if (!p) {
     b.pos = old;
-    S.msg = `${U[a.t].n} passt dort nicht hin.`;
+    S.msg = `${uSatz(a.t, 'passt')} dort nicht hin.`;
     return;
   }
   dpSet(a, p);
   S.selU = [];
-  S.msg = `${U[a.t].n} steht, ${U[b.t].n} ist zurück in der Reserve.`;
+  S.msg = `${uSatz(a.t, 'steht')}, ${uFall(b.t, 'n', 1)} ${uV(b.t, 'ist')} zurück in der Reserve.`;
 }
 /* zwei stehende Einheiten tauschen die Plätze (jede rastet beim Platz der anderen ein) */
 function dpSwap(a, b) {
@@ -51612,7 +51651,7 @@ function dpSwap(a, b) {
     if (nb) {
       dpSet(b, nb);
       S.selU = [];
-      S.msg = `${U[a.t].n} und ${U[b.t].n} haben die Plätze getauscht.`;
+      S.msg = `${uSubj(a.t)} und ${uFall(b.t, 'n', 1)} haben die Plätze getauscht.`;
       return;
     }
   }

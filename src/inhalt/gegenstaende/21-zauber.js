@@ -155,4 +155,4 @@ function zbCast(u, us, ev) {
 }
 
 /* Text im Schlachtbericht und in der Wiedergabe (VTXT, 19-volk.js) */
-if (typeof VTXT !== 'undefined') VTXT.zaub = (e, who, n) => `${who}: ${n} wirkt ${e.nm || 'einen Zauber'}${e.v ? ` (−${e.v})` : ''}.`;
+if (typeof VTXT !== 'undefined') VTXT.zaub = (e, who, n) => `${who}: ${uNSatz(n, 'wirkt')} ${e.nm || 'einen Zauber'}${e.v ? ` (−${e.v})` : ''}.`;

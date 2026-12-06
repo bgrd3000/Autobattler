@@ -93,8 +93,8 @@ const FOLC = {
         if (pct(0.5)) return ew.big([u], 'atk', 3), ew.fear([u]), 'Sie bleiben – und wollen es beweisen.';
         S.units = S.units.filter(x => x !== u);
         if (u.ch) S.chr.push(u.ch);
-        ewLog('heer', `${U[u.t].n} sind zum Feind übergelaufen`);
-        if (typeof chronAdd === 'function') chronAdd('folge', `${U[u.t].n} liefen zurück zu ihrem alten Herrn.`);
+        ewLog('heer', `${uSatz(u.t, 'ist')} zum Feind übergelaufen`);
+        if (typeof chronAdd === 'function') chronAdd('folge', `${uSubj(u.t)} ${uPl(u.t) ? 'liefen' : 'lief'} zurück zum alten Herrn.`);
         return 'Am Morgen sind ihre Zelte leer.';
       } },
       { n: 'Den Boten abfangen', d: () => `Ihr lest die Botschaft: ${ewD.terr('hill', 'me')}; ${ewD.big(evFoe(), 'ini', -3, 'seine Regimenter')}.`, go: () => (ew.terr('hill', 'me'), ew.big(evFoe(), 'ini', -3), 'Der Bote hing am nächsten Baum. Die Botschaft verrät den Plan des Feindes.') }

@@ -140,7 +140,7 @@ const uPl = t => {
     const P = sprTeile(T.n, 1),
       k = P.kern.split(' ').pop();
     if (P.art || SPR.einz.test(k) || sprGeschl(T.n)) return false;
-    return /(e|er|en|s)$/.test(k);
+    return /(e|er|en|ern|eln|s)$/.test(k);
   },
   uOpt = (t, fall, def) => ({ fall, def, pl: uPl(t), g: uPl(t) ? '' : sprGeschl(U[t] ? U[t].n : '') }),
   /* Form im Fall; def = ein bestimmtes Regiment („die Axtbrüder“, „der Burgwache“, „des Uralten“) */
@@ -160,7 +160,18 @@ const uPl = t => {
   /* Regiment nach seinem angezeigten Namen: Einheiten-Name oder eigener Name eines ruhmreichen Regiments (die stehen
      in der Mehrzahl: „Die Schlächter vom Glasmeer“). def = mit Artikel („die Axtbrüder“) */
   uNameFall = (n, fall, def) => (uVonName(n) ? uFall(uVonName(n), fall, def) : sprForm(n, fall, { pl: /^Die /.test(n), def })),
-  prUN = (p, n, fall, def) => prForm(p, uNameFall(n, prFall(p, fall), def));
+  prUN = (p, n, fall, def) => prForm(p, uNameFall(n, prFall(p, fall), def)),
+  /* Einheit als Satzgegenstand und ihr Verb: uSubj(t) → „Die Axtbrüder“, „Die Burgwache“; uV(t, 'flieht') → „fliehen“/
+     „flieht“; uSatz(t, 'flieht') → „Die Axtbrüder fliehen“. Die N-Formen nehmen den Namen statt des Kürzels. */
+  uSubj = t => gross(uFall(t, 'n', 1)),
+  uV = (t, v) => sprVerb(v, uPl(t)),
+  uSatz = (t, v) => `${uSubj(t)} ${uV(t, v)}`,
+  uNPl = n => (uVonName(n) ? uPl(uVonName(n)) : /^Die /.test(n) && /(er|en|n|s)$/.test(n)),
+  uNSubj = n => gross(uNameFall(n, 'n', 1)),
+  uNV = (n, v) => sprVerb(v, uNPl(n)),
+  uNSatz = (n, v) => `${uNSubj(n)} ${uNV(n, v)}`,
+  /* „seine/ihre“ zur Einheit */
+  uSein = t => sprSein(uGen(t));
 const CL = {
   foot: { n: 'Fußvolk', wd: 0.8, fo: 0.7, sw: 0.6, r: 2.6 },
   heavy: { n: 'Schweres Fußvolk', wd: 0.6, fo: 0.6, sw: 0.45, r: 2.9 },

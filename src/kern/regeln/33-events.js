@@ -166,6 +166,8 @@ const evStone = k => S.stash.map((s, i) => [s, i]).filter(([s]) => s.type === 's
   evRel = (sl, q = 3) => (typeof evForge === 'function' ? evForge(sl, q) : ''),
   evGiveRel = (r, q = 2) => (S.stash.push({ type: 'rel', r, q }), ewLog('lager', `+ ${RELI[r].n} (Güte ${q})`), RELI[r].n),
   evNewU = t => (S.units.push(mk(t)), ewLog('heer', `Neu in der Reserve: ${U[t].n}`), U[t].n),
+  /* neues Regiment als Satzanfang mit passendem Verb: evNeuSatz(t, 'steht') → „Die Axtbrüder stehen“ */
+  evNeuSatz = (t, v) => (evNewU(t), uSatz(t, v)),
   evTN = t => (U[t] ? U[t].n : 'Regiment'),
   /* Güte des besten Steins einer Sorte im Lager heben */
   evRaise = k => {

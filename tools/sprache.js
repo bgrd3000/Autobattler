@@ -17,7 +17,7 @@ const OK = [
   /^(q|lv|sek|runde|anz|total|need|num|cnt|pct|hp|dmg|cap|k \+ 1|i \+ 1)$/, /^[0-9]+ \* [a-z]+$/,
   /\.(round|length|q|lv|tier|num|cap|base)$/,
   /* schon über das Sprachmodul */
-  /^(gross\()?(prForm|prDing|prName|prU|prUN|prCh|prVolk|prBio|kartVon|kartBei|evPr|evDer|evEs|stPr|volkFall|chFall|uFall|uNameFall|sprForm|sprEs)\(/,
+  /^(gross\()?(prForm|prDing|prName|prU|prUN|prCh|prVolk|prBio|kartVon|kartBei|evPr|evDer|evEs|stPr|volkFall|chFall|uFall|uNameFall|sprForm|sprEs|sprSein|uSein|uSubj|uSatz|uNSubj|uNSatz|evNeuSatz)\(/,
   /\.map\(t => uFall\(t, '[gda]'\)\)/
 ];
 /* bewusst erlaubt (Datei → Ausdruck → Grund): Werte, die ihre Form schon mitbringen oder keinen Fall brauchen */
@@ -88,10 +88,42 @@ function suche() {
   walk(RD);
   return L;
 }
-module.exports = { suche };
+/* Verben (Florens, 6.12.: „Auch Verben anpassen.“): Hinter einem roh eingesetzten Einheitennamen darf kein gebeugtes
+   Verb stehen – die Zahl hängt vom Namen ab („Axtbrüder fliehen“, „Burgwache flieht“). Richtig: uSatz(t, 'flieht'),
+   uV(t, 'flieht'), uNSatz(name, …), evNeuSatz(t, …) (11-units.js, 33-events.js). */
+const EINHEIT = /^(U\[[^\]]+\]\.n|uname\(|kbN\(|evNewU\()/;
+const KEINVERB = new RegExp(`^(${PRAEP}|${ARTIKEL}|und|oder|als|wie|statt|bis|ab|pro|je|zurück|schon|noch|nur|auch|nicht|entlassen|samt|sowie)$`);
+function sucheVerb() {
+  const L = [];
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => {
+    const p = path.join(d, e.name);
+    if (e.isDirectory()) return walk(p);
+    if (!e.name.endsWith('.js')) return;
+    const rel = path.relative(RD, p);
+    fs.readFileSync(p, 'utf8').split('\n').forEach((z, i) => {
+      if (/^\s*(\/\*|\*|\/\/)/.test(z)) return;
+      const re = /\$\{/g;
+      let m;
+      while ((m = re.exec(z))) {
+        let j = re.lastIndex, t = 1;
+        while (j < z.length && t) { if (z[j] === '{') t++; else if (z[j] === '}') t--; j++; }
+        const ex = z.slice(re.lastIndex, j - 1).trim(),
+          w = /^(?:<\/b>|<\/strong>)? ([a-zäöü]+)\b/.exec(z.slice(j));
+        if (!EINHEIT.test(ex) || !w || KEINVERB.test(w[1])) continue;
+        L.push({ f: rel, z: i + 1, p: w[1], ex, ok: false, s: z.slice(Math.max(0, m.index - 40), Math.min(z.length, j + 40)).trim() });
+      }
+    });
+  });
+  walk(RD);
+  return L;
+}
+module.exports = { suche, sucheVerb };
 if (require.main === module) {
   const L = suche(), offen = L.filter(x => !x.ok);
   (process.argv[2] === 'alle' ? L : offen).forEach(x => console.log(`${x.ok ? 'ok  ' : 'OFFEN'} ${x.f}:${x.z}  ${x.p} \${${x.ex}}\n      ${x.s}`));
   console.log(`${L.length} Stellen, ${offen.length} offen`);
-  if (offen.length) process.exitCode = 1;
+  const V = sucheVerb();
+  V.forEach(x => console.log(`VERB  ${x.f}:${x.z}  \${${x.ex}} ${x.p}\n      ${x.s}`));
+  console.log(`Verben hinter rohen Einheitennamen: ${V.length}`);
+  if (offen.length || V.length) process.exitCode = 1;
 }

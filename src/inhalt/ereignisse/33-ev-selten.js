@@ -38,7 +38,7 @@ Object.assign(EVT, {
     },
     t: E => `Am Lagerfeuer erscheinen Fremde, von denen man nur in Liedern hört: ${U[E.r].n}. Sie suchen einen Feldherrn, der ihrer würdig ist.`,
     o: [
-      { n: 'Aufnehmen', d: E => `${U[E.r].n} (seltene Einheit) kommen in die Reserve.`, go: E => `${evNewU(E.r)} schließen sich eurem Heer an.` },
+      { n: 'Aufnehmen', d: E => `${U[E.r].n} (seltene Einheit) kommen in die Reserve.`, go: E => `${evNeuSatz(E.r, 'schließt')} sich eurem Heer an.` },
       {
         n: 'Ehren und ziehen lassen',
         d: () => 'Ein Gegenstand der Güte 4 als Abschiedsgeschenk.',
@@ -100,7 +100,7 @@ Object.assign(EVT, {
     },
     t: E => `In einer Ruine findet ihr ein Buch voller Zeichnungen. Eine Seite zeigt ${evDer(E.u, 'a')} – zusammen ${prU('mit', E.p)}. Darunter steht: ${U[E.a].n}.`,
     o: [
-      { n: 'Dem Rezept folgen', d: E => `Ein Regiment ${U[E.p].n} in die Reserve – zusammen ${evU(E.u) ? prU('mit', evU(E.u).t) : 'mit dem Regiment'} ergibt es die geheime Abart ${U[E.a].n}.`, go: E => `${evNewU(E.p)} schließen sich an. Jetzt fehlt nur noch die Hand des Alchemisten.` },
+      { n: 'Dem Rezept folgen', d: E => `Ein Regiment ${U[E.p].n} in die Reserve – zusammen ${evU(E.u) ? prU('mit', evU(E.u).t) : 'mit dem Regiment'} ergibt es die geheime Abart ${U[E.a].n}.`, go: E => `${evNeuSatz(E.p, 'schließt')} sich an. Jetzt fehlt nur noch die Hand des Alchemisten.` },
       { n: 'Das Buch verkaufen', d: () => '2 Rohstoffe der Güte 3.', go: () => `Ein Sammler zahlt gut: ${evGain(2, null, 3)}.` }
     ]
   }

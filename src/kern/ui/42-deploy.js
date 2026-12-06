@@ -99,12 +99,12 @@ function dpSwapIn(a, b) {
   const p = dpSnap(a, old.x, old.y);
   if (!p) {
     b.pos = old;
-    S.msg = `${U[a.t].n} passt dort nicht hin.`;
+    S.msg = `${uSatz(a.t, 'passt')} dort nicht hin.`;
     return;
   }
   dpSet(a, p);
   S.selU = [];
-  S.msg = `${U[a.t].n} steht, ${U[b.t].n} ist zurück in der Reserve.`;
+  S.msg = `${uSatz(a.t, 'steht')}, ${uFall(b.t, 'n', 1)} ${uV(b.t, 'ist')} zurück in der Reserve.`;
 }
 /* zwei stehende Einheiten tauschen die Plätze (jede rastet beim Platz der anderen ein) */
 function dpSwap(a, b) {
@@ -117,7 +117,7 @@ function dpSwap(a, b) {
     if (nb) {
       dpSet(b, nb);
       S.selU = [];
-      S.msg = `${U[a.t].n} und ${U[b.t].n} haben die Plätze getauscht.`;
+      S.msg = `${uSubj(a.t)} und ${uFall(b.t, 'n', 1)} haben die Plätze getauscht.`;
       return;
     }
   }

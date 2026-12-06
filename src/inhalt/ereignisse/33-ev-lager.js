@@ -115,7 +115,7 @@ Object.assign(EVT, {
     },
     t: E => `Söldner aus dem Land ${volkFall(E.f, 'g')} haben euer Silber klimpern hören.`,
     o: [
-      { n: 'Anheuern', d: E => `2 Silber: ein Regiment ${evBasic(E.f) ? U[evBasic(E.f)].n : ''} kommt in die Reserve.`, ok: E => !!evBasic(E.f) && evStone('s').length >= 2, go: E => (evPay('s', 2), `${evNewU(evBasic(E.f))} stehen in deinem Sold.`) },
+      { n: 'Anheuern', d: E => `2 Silber: ein Regiment ${evBasic(E.f) ? U[evBasic(E.f)].n : ''} kommt in die Reserve.`, ok: E => !!evBasic(E.f) && evStone('s').length >= 2, go: E => (evPay('s', 2), `${evNeuSatz(evBasic(E.f), 'steht')} in deinem Sold.`) },
       { n: 'Ablehnen', d: () => 'Nichts geschieht.', go: () => 'Sie ziehen weiter zum nächsten Heer.' }
     ]
   },

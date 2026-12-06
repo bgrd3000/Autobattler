@@ -39,11 +39,12 @@ function equipSlot(o, i) {
   if (!o || !it || it.type !== 'rel' || !RELI[it.r]) return false;
   if (!isChr(o) && isK(o)) return false;
   const sl = slotOf(it.r),
-    who = isChr(o) ? CHR[o.c].n : U[o.t].n;
+    who = isChr(o) ? CHR[o.c].n : uSubj(o.t),
+    tr = isChr(o) ? 'trägt' : uV(o.t, 'trägt');
   if (!slotsOf(o).includes(sl)) {
     S.msg = isChr(o)
       ? CHR[o.c].free
-        ? `${who} trägt keine Ausrüstung – erst ein angeworbener General hat Plätze.`
+        ? `${who} ${tr} keine Ausrüstung – erst ein angeworbener General hat Plätze.`
         : `${SLN[sl]} tragen nur Regimenter – Charaktere tragen Talisman, Artefakt und Trank/Zauber.`
       : `${SLN[sl]} tragen nur Charaktere – Regimenter tragen Banner, Rüstung und Waffe.`;
     return false;
@@ -54,7 +55,7 @@ function equipSlot(o, i) {
   E[sl] = { r: it.r, q: it.q || 2 };
   S.stash.splice(S.stash.indexOf(it), 1);
   S.selS = [];
-  S.msg = `${who} trägt jetzt: ${RELI[it.r].n} (${SLN[sl]}).`;
+  S.msg = `${who} ${tr} jetzt: ${RELI[it.r].n} (${SLN[sl]}).`;
   return true;
 }
 const equipTo = (u, i) => equipSlot(u, i);
@@ -113,7 +114,7 @@ function build() {
   if (!r0.t) return;
   const ex = sumExtra(S.stash, i, j);
   if (ex === -2) {
-    S.msg = `${U[r0.t].n} braucht einen dritten Stein: noch 1× ${RES[sumExtraKey(S.stash[i], S.stash[j])].n}.`;
+    S.msg = `${uSatz(r0.t, 'braucht')} einen dritten Stein: noch 1× ${RES[sumExtraKey(S.stash[i], S.stash[j])].n}.`;
     S.selS = [];
     return;
   }
@@ -184,7 +185,7 @@ function mergeA() {
   merge(a, b, S.chr);
   S.units = S.units.filter(u => u !== b);
   S.selU = [a.uid];
-  S.msg = `${uname(a.t, a.el)} ist jetzt ${'★'.repeat(a.s)}.`;
+  S.msg = `${uSatz(a.t, 'ist')} jetzt ${'★'.repeat(a.s)}.`;
 }
 function combineA() {
   const [a, b] = S.selU.map(gu),
@@ -296,7 +297,7 @@ function attach(ch, u) {
   if (u.ch) S.chr.push(u.ch);
   u.ch = ch;
   S.selC = null;
-  S.msg = `${CHR[ch.c].n} führt jetzt ${U[u.t].n}.`;
+  S.msg = `${CHR[ch.c].n} führt jetzt ${uFall(u.t, 'a', 1)}.`;
 }
 function detach(id) {
   const ch = gch(id),
