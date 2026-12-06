@@ -81,7 +81,10 @@ const CPX_HERO = {
 };
 /* Porträts der neuen Wanderer (33-helden-wanderer.js) */
 if (typeof HELDW_PIX !== 'undefined') Object.assign(CPX_HERO, HELDW_PIX);
-for (const c in CPX_HERO) CPX_OWN[c] = { ...(CPX_OWN[c] || {}), ...CPX_HERO[c] };
+/* Porträts aus dem Baukasten (33-helden-baukasten.js) – ersetzen die Züge bestehender Helden ganz */
+if (typeof bauPix === 'function') for (const [c, q] of Object.entries(bauPix())) CPX_HERO[c] = q;
+/* ganz: 1 (Baukasten) – alle Züge stehen im Eintrag, ältere Züge aus CPX_OWN gelten nicht mehr */
+for (const c in CPX_HERO) CPX_OWN[c] = CPX_HERO[c].ganz ? { ...CPX_HERO[c] } : { ...(CPX_OWN[c] || {}), ...CPX_HERO[c] };
 /* Frau am Namen erkennen (Endungen der deutschen Berufsbezeichnungen), sonst Mann */
 const cpxSex = (c, C) => (CPX_OWN[c] && CPX_OWN[c].sex) || (/(in|schwester|hexe|herrin|zauberin)$/i.test(C.n.split(' ').pop()) ? 'w' : 'm');
 /* Aufgabe aus Symbol und Wirkung */
@@ -160,8 +163,9 @@ function cpxCol(ch, K) {
   }
   return null;
 }
-/* Baustein k ins Raster a setzen; f(ch, x, y) darf ein Zeichen ändern (z. B. Schatten unter dem Helm) */
-function cpxPut(a, k, K, f) {
+/* Baustein k ins Raster a setzen; f(ch, x, y) darf ein Zeichen ändern (z. B. Schatten unter dem Helm);
+   v = [dx, dy] verschiebt (Gesichtszüge, 40-chrpix-gesicht.js): bei sym die linke Hälfte um dx, die rechte gespiegelt */
+function cpxPut(a, k, K, f, v) {
   const A = CPX_ART[k],
     N = CPX.n;
   if (!A) return;
@@ -171,13 +175,15 @@ function cpxPut(a, k, K, f) {
     const c = cpxCol(ch, K);
     if (c) a[y * N + x] = c;
   };
+  const dx = v ? v[0] : 0,
+    dy = v ? v[1] : 0;
   A.L.forEach((row, j) => {
-    const y = A.y + j;
+    const y = A.y + j + dy;
     for (let i = 0; i < row.length; i++) {
       if (A.sym) {
-        set(i, y, row[i]);
-        set(N - 1 - i, y, CPX_DARK[row[i]] || row[i]);
-      } else set(A.x + i, y, row[i]);
+        set(i + dx, y, row[i]);
+        set(N - 1 - i - dx, y, CPX_DARK[row[i]] || row[i]);
+      } else set(A.x + i + dx, y, row[i]);
     }
   });
 }
@@ -217,16 +223,31 @@ function cpxParts(fc, role, sex, own, rnd) {
   /* neue Völker: eigener Kopf, eigene Kleidung (19-volk-*.js) */
   if (typeof VOLK !== 'undefined' && VOLK[fc] && VOLK[fc].cpxParts) VOLK[fc].cpxParts(p, role, sex, own);
   /* eigene Teile eines Charakters (CPX_HERO): Kopfbedeckung, Haar, Bart, Gerät, Schild, Zier – null nimmt ein Teil weg */
-  for (const k of ['body', 'hair', 'hat', 'top', 'gear', 'shield']) if (k in own) p[k] = own[k];
-  if (own.beard && CPX_ART[own.beard]) p.beard = own.beard;
-  if ('hat' in own) p.shade = ['helmZw', 'helmBa', 'helmDe', 'helmHe', 'furHood', 'hat'].includes(p.hat);
+  /* head, face (Gesichtszüge), back (Umhang hinten): aus dem Baukasten (33-helden-baukasten.js) */
+  for (const k of ['body', 'head', 'hair', 'hat', 'top', 'gear', 'shield', 'back']) if (k in own) p[k] = own[k];
+  if (own.beard === null) p.beard = null;
+  else if (own.beard && CPX_ART[own.beard]) p.beard = own.beard;
+  if ('hat' in own) p.shade = cpxSchatten(p.hat);
+  if ('spikes' in own) p.spikes = own.spikes;
+  if ('shade' in own) p.shade = own.shade;
+  p.face = own.face || p.face || [];
   p.x = own.x || p.x || [];
   return p;
 }
 
+/* Kopfbedeckungen, die Schatten auf die Augen werfen (neue Teile: sh: 1) */
+const cpxSchatten = k => !!k && (['helmZw', 'helmBa', 'helmDe', 'helmHe', 'furHood', 'hat'].includes(k) || !!(CPX_ART[k] && CPX_ART[k].sh));
+
 /* ---------- Bild eines Charakters ---------- */
 /* id: Kennung im Heer (ch.id) – macht zwei Charaktere derselben Art verschieden; ohne id gilt die Art */
 function cpxPaint(c, id) {
+  const B = cpxSpec(c, id);
+  if (!B) return null;
+  CPX.bg = B.K.cl; /* Farbe des Hintergrunds (cpxURL) */
+  return cpxFinish(cpxMale(B.p, B.K));
+}
+/* Bauteile p und Farben K eines Charakters (auch der Baukasten liest so die Züge bestehender Helden) */
+function cpxSpec(c, id) {
   const C = CHR[c];
   if (!C) return null;
   /* own.fc: Aussehen eines anderen Volkes (Silvia als Dunkelelfe, Florens 4.12.) */
@@ -247,37 +268,49 @@ function cpxPaint(c, id) {
     ac: own.ac || (H ? '#e8c050' : P.ac),
     fur: own.fur || P.fur,
     /* das Auge ist nur ein Punkt: hell genug, um aus der dunklen Höhle zu stechen */
-    ey: cpxHex(P.ey, 1.35),
+    ey: own.ey || cpxHex(P.ey, 1.35),
     lip: sex === 'w' ? '#7a2830' : '#4a1818',
     orb: own.orb || { de: '#c080ff', he: '#fff0a0', ba: '#e0d4b8', or: '#e0d4b8' }[fc] || '#8fe0ff',
-    gem: art || '#c03040'
+    gem: own.gem || art || '#c03040'
   };
   /* benannte Helden und Charaktere mit eigenen Zügen bleiben, wie sie sind */
   const rnd = !H && !CPX_OWN[c] && typeof cpxVary === 'function' ? cpxRng(c + '|' + (id == null ? '' : id)) : null,
-    p = cpxParts(fc, role, sex, own, rnd),
-    a = new Array(CPX.n * CPX.n).fill(null),
-    put = (k, f) => k && cpxPut(a, k, K, f);
+    p = cpxParts(fc, role, sex, own, rnd);
+  if (own.mask) p.mask = own.mask;
+  p.gem = !!H;
+  return { p, K, fc, role, sex };
+}
+/* Bauteile p mit den Farben K ins Raster legen (auch vom Baukasten gebraucht, 60-baukasten.js).
+   Reihenfolge: Umhang hinten, Schild, Rumpf, Kopf, Gesichtszüge, Haar, Dornen, Bart, Maske, Kopfbedeckung, Zier, Zeichen, Waffe */
+function cpxMale(p, K) {
+  const a = new Array(CPX.n * CPX.n).fill(null),
+    put = (k, f, v) => k && CPX_ART[k] && cpxPut(a, k, K, f, v);
   /* Augen unter Helm und Kapuze im Schatten – nur das Auge selbst bleibt hell */
   const dim = { S: 's', s: 'z', H: 'h', h: 'j', w: 'z' },
-    shade = p.shade && !own.mask ? (ch, x, y) => (y >= 9 && y <= 14 && dim[ch]) || ch : null;
-  if (p.shield) put('shield');
+    shade = p.shade && !p.mask ? (ch, x, y) => (y >= 9 && y <= 14 && dim[ch]) || ch : null,
+    kapuze = p.hat === 'hood' || !!(CPX_ART[p.hat] && CPX_ART[p.hat].kap);
+  const schild = p.shield === true ? 'shield' : p.shield,
+    vorn = !!(schild && CPX_ART[schild] && CPX_ART[schild].vorn);
+  put(p.back);
+  if (schild && !vorn) put(schild);
   put(p.body);
+  if (vorn) put(schild);
   const elf = /^headElf/.test(p.head);
   if (elf) put(p.hair, shade);
   /* unter der Kapuze bleiben auch Elfenohren verborgen */
-  put(p.head, p.hat === 'hood' ? (ch, x, y) => (x < 6 || x > 25 ? '.' : shade ? shade(ch, x, y) : ch) : shade);
+  put(p.head, kapuze ? (ch, x, y) => (x < 6 || x > 25 ? '.' : shade ? shade(ch, x, y) : ch) : shade);
+  for (const k of p.face || []) put(k, shade, typeof cpxGesichtVers === 'function' ? cpxGesichtVers(k, p.head) : null);
   if (!elf) put(p.hair, shade);
-  else if (p.hair && p.hat !== 'hood') put(p.hair, (ch, x, y) => (y <= 10 ? ch : '.'));
+  else if (p.hair && !kapuze) put(p.hair, (ch, x, y) => (y <= 10 ? ch : '.'));
   if (p.spikes) put('spikes');
   put(p.beard);
-  if (own.mask) put(own.mask);
+  put(p.mask);
   put(p.hat);
   put(p.top);
-  for (const k of p.x) put(k);
+  for (const k of p.x || []) put(k);
   put(p.gear);
-  if (H) put('gem');
-  CPX.bg = K.cl; /* Farbe des Hintergrunds (cpxURL) */
-  return cpxFinish(a);
+  if (p.gem) put('gem');
+  return a;
 }
 /* Ton, Lichtabfall und Umriss nach außen */
 function cpxFinish(a0) {
@@ -304,11 +337,20 @@ function cpxURL(c, id) {
   if (!cv || !cv.getContext) return null;
   const px = cpxPaint(c, id);
   if (!px) return null;
+  const u = cpxBild(px, CPX.bg, cv);
+  if (u) CPX.cache.set(key, u);
+  return u;
+}
+/* Raster px als Bild (Daten-URL) auf dunklem Grund in der Farbe bg; cv = Leinwand (sonst neu) */
+function cpxBild(px, bg0, cv) {
+  const N = CPX.n;
+  cv = cv || (typeof document !== 'undefined' && document.createElement ? document.createElement('canvas') : null);
+  if (!cv || !cv.getContext) return null;
   cv.width = cv.height = N;
   const g = cv.getContext && cv.getContext('2d');
   if (!g || !cv.toDataURL) return null;
   /* dunkler Grund in der Farbe des Charakters (Stoff), Licht von oben links, Ränder fast schwarz */
-  const tint = cpxTone(CPX.bg || '#3a3034'),
+  const tint = cpxTone(bg0 || '#3a3034'),
     bg = g.createRadialGradient(N * 0.3, N * 0.25, 1, N * 0.5, N * 0.5, N * 0.8);
   bg.addColorStop(0, cpxHex(tint, 0.62));
   bg.addColorStop(0.55, cpxHex(tint, 0.3));
@@ -320,9 +362,7 @@ function cpxURL(c, id) {
     g.fillStyle = col;
     g.fillRect(i % N, (i / N) | 0, 1, 1);
   });
-  const u = cv.toDataURL('image/png');
-  CPX.cache.set(key, u);
-  return u;
+  return cv.toDataURL('image/png');
 }
 /* Bild als SVG-Teil für chSVG (x, y, Breite in viewBox-Einheiten) */
 const chPix = (c, x, y, w, id) => {
