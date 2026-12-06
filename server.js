@@ -3,7 +3,8 @@
    - /health für Railways Startprüfung
    - /api/mp/…: Mehrspieler (mp.js)
    - /api/scores: Bestenliste (GET lesen, POST eintragen), gespeichert als JSON-Datei in DATA_DIR
-   - /api/feedback: Nachrichten der Spieler mit Spielstand (feedback.js), gespeichert als DATA_DIR/feedback.jsonl */
+   - /api/feedback: Nachrichten der Spieler mit Spielstand (feedback.js), gespeichert als DATA_DIR/feedback.jsonl
+   - /baukasten: Charakter-Baukasten (das Spiel in eigener Ansicht), /api/baukasten…: Einreichungen (baukasten.js) */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -132,6 +133,16 @@ try {
   console.error('Mehrspieler nicht verfügbar:', e.message);
 }
 
+/* ---------- Charakter-Baukasten ---------- */
+let BAU = null;
+try {
+  BAU = require('./baukasten');
+  BAU.init(DATA_DIR);
+} catch (e) {
+  BAU = null;
+  console.error('Baukasten nicht verfügbar:', e.message);
+}
+
 /* ---------- Feedback ---------- */
 let FEED = null;
 try {
@@ -240,6 +251,9 @@ const server = http.createServer((req, res) => {
     return res.end('ok');
   }
   if (p === '/api/scores') return api(req, res);
+  if (p === '/api/baukasten' || p === '/api/baukasten/status') return BAU ? BAU.handle(req, res, json, p) : json(res, 503, { error: 'Baukasten nicht verfügbar' });
+  /* der Baukasten ist das Spiel in eigener Ansicht (60-baukasten.js erkennt den Pfad) */
+  if (p === '/baukasten' || p === '/baukasten/') p = '/index.html';
   if (p === '/api/feedback') return FEED ? FEED.handle(req, res, json) : json(res, 503, { error: 'Feedback nicht verfügbar' });
   if (p.startsWith('/api/mp/')) {
     if (!MP) return json(res, 503, { error: 'Mehrspieler nicht verfügbar' });

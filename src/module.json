@@ -140,6 +140,8 @@
   "kern/regeln/33-campaign.js",
   "inhalt/feldzug/33-gefaehrten.js",
   "inhalt/feldzug/33-helden-wanderer.js",
+  "inhalt/feldzug/33-helden-baukasten.js",
+  "inhalt/feldzug/33-helden-baukasten-daten.js",
   "inhalt/feldzug/33-heroes.js",
   "kern/regeln/33-events.js",
   "inhalt/gegenstaende/33-ev-fund.js",
@@ -204,9 +206,11 @@
   "inhalt/steine/40-crespr.js",
   "kern/ui/40-chrpix-art.js",
   "kern/ui/40-chrpix-teile.js",
+  "kern/ui/40-chrpix-gesicht.js",
+  "kern/ui/40-chrpix-ausruestung.js",
   "kern/ui/40-chrpix.js",
-  "kern/ui/40-chrpix-vielfalt.js",
   "kern/ui/40-armeefarbe.js",
+  "kern/ui/40-chrpix-vielfalt.js",
   "kern/ui/40-icons-werkzeug.js",
   "inhalt/voelker/ba/ba-bilder.js",
   "inhalt/voelker/de/de-bilder.js",
@@ -297,6 +301,7 @@
   "kern/ui/49-alcbook.js",
   "kern/ui/49-secret-book.js",
   "kern/ui/50-main.js",
-  "kern/ui/52-tutorial.js"
+  "kern/ui/52-tutorial.js",
+  "kern/ui/60-baukasten.js"
  ]
 }

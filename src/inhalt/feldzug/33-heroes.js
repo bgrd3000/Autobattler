@@ -29,6 +29,8 @@ for (const f in VOLK) Object.assign(HERO, VOLK[f].heroes || {});
 if (typeof GEFH !== 'undefined') Object.assign(HERO, GEFH);
 /* fünf weitere Wanderer: Pierre, Leopold, Raffax, Gurkolf, Der Iltis (33-helden-wanderer.js) */
 if (typeof HELDW !== 'undefined') Object.assign(HERO, HELDW);
+/* Charaktere aus dem Baukasten und Änderungen an bestehenden (33-helden-baukasten.js) */
+if (typeof bauHelden === 'function') bauHelden(HERO);
 /* Besondere Orte auf einem Schlachtfeld: k = Art, ar = Artefakt (oder Held/Steine). Die ersten fünf Orte stehen als
    Pakete in inhalt/orte/ort-<art>.js; 33-sites2.js hängt die neuen an. */
 const HSITE = ortTeil('ort', false);

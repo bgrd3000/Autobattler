@@ -12027,6 +12027,20 @@ body.startOn #burgBg {
             <circle cx="12" cy="12" r="3" />
           </g>
         </symbol>
+        <symbol id="b-tree" viewBox="0 0 24 24">
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M8 21h8M12 21v-6M12 15l-4.6-5M12 15l4.6-5M12 15V7.2" />
+            <circle cx="6" cy="8" r="2.2" />
+            <circle cx="18" cy="8" r="2.2" />
+            <circle cx="12" cy="5" r="2.2" />
+          </g>
+        </symbol>
         <symbol id="b-map" viewBox="0 0 24 24">
           <g
             fill="none"
@@ -12409,7 +12423,7 @@ body.startOn #burgBg {
         <div class="panel" id="draftP">
           <h2>Draft <span id="picks"></span></h2>
           <div class="dtools">
-            <button class="btn treebtn" data-a="treeOpen">🌳 Einheitenbaum</button>
+            <button class="btn ib treebtn" data-a="treeOpen"><svg class="bico" aria-hidden="true"><use href="#b-tree" /></svg>Einheitenbaum</button>
             <div id="marks" class="marks"></div>
           </div>
           <p class="rleg" id="rleg"></p>
@@ -12431,7 +12445,7 @@ body.startOn #burgBg {
           <div class="btabs" id="btabs"></div>
           <h2>Rohstoffe <span id="stc"></span></h2>
           <div class="dtools">
-            <button class="btn treebtn" data-a="treeOpen">🌳 Einheitenbaum</button>
+            <button class="btn ib treebtn" data-a="treeOpen"><svg class="bico" aria-hidden="true"><use href="#b-tree" /></svg>Einheitenbaum</button>
             <div id="marks2" class="marks"></div>
           </div>
           <div id="stash" class="gems xs"></div>
@@ -31281,6 +31295,57 @@ Object.assign(TRC, {
   });
 }
 
+/* Autobattler · Charaktere aus dem Baukasten (Florens, 6.12.: „Einheitenbaukasten, den ich auch auf Railway hosten kann,
+   wo Leute ihren eigenen Charakter bauen können“; Multiple-Choice: Unterseite /baukasten, Rolle + Freitext, jeder mit
+   Link, etwa 80 neue Bauteile).
+   Ablauf: Wer baut, reicht über /baukasten ein (kern/ui/60-baukasten.js, Server baukasten.js). Florens prüft die
+   Einreichungen auf derselben Seite (mit Schlüssel), lädt die angenommenen als Datei herunter, und ein Thread übernimmt
+   sie mit `node tools/baukasten.js uebernehmen <datei>` in 33-helden-baukasten-daten.js. Erst mit dem nächsten Push
+   sind sie im Spiel.
+   Hier: die Rollen (Werte, mit denen ein neuer Charakter startet – Florens kann sie in den Daten je Charakter ändern)
+   und das Einhängen der Daten. Neue Charaktere sind benannte Helden (HERO, 33-heroes.js) ihres Volks oder Wanderer. */
+const BAU_ROLLEN = {
+  warrior: { n: 'Kämpfer', ic: 'ic-HE', fx: { atk: 2, ini: 1 }, art: { atk: 3 }, sym: 'LI' },
+  guard: { n: 'Verteidiger', ic: 'ic-SI', fx: { arm: 2 }, art: { hp: 8, arm: 1 }, sym: 'SI' },
+  mage: { n: 'Magier', ic: 'ic-MA', fx: { bolt: 2 }, art: { ini: 2, hp: 4 }, sym: 'MA' },
+  priest: { n: 'Heiler', ic: 'ic-KL', fx: { heal: 3 }, art: { hp: 8, arm: 1 }, sym: 'KL' },
+  banner: { n: 'Bannerträger', ic: 'u-banner2', fx: { atk: 1, arm: 1, tr: { steady: 1 } }, art: { arm: 2, hp: 6 }, sym: 'SI' },
+  gunner: { n: 'Schütze', ic: 'u-cannon', fx: { atk: 2, vis: 1 }, art: { atk: 2, ini: 1 }, sym: 'LI' },
+  beast: { n: 'Tiermeister', ic: 'u-wolf', fx: { atk: 1, ini: 1, spd: 0.5 }, art: { atk: 2, hp: 4 }, sym: 'LI' },
+  tinker: { n: 'Tüftler', ic: 'u-gear', fx: { atk: 1, arm: 1 }, art: { arm: 2, ini: 1 }, sym: 'GE' },
+  scout: { n: 'Späher', ic: 'u-hood', fx: { atk: 1, ini: 2, vis: 2 }, art: { ini: 2, hp: 4 }, sym: 'GE' }
+};
+/* Daten (33-helden-baukasten-daten.js, geschrieben von tools/baukasten.js):
+   HELDB      neue Charaktere, Aufbau wie HERO;            HELDB_PIX  ihre Porträts (CPX_HERO, 40-chrpix.js)
+   HELDB_AEND Änderungen an bestehenden Charakteren: { <Schlüssel>: { n, ti, lore, pix } }
+   HELDB_OK   bestehende Charaktere, die so bleiben, wie sie sind („Approved“): [Schlüssel, …] */
+const bauDaten = k => (typeof HELDB_DATEN !== 'undefined' && HELDB_DATEN[k]) || (k === 'ok' ? [] : {});
+/* von 33-heroes.js aufgerufen, nachdem alle Helden in HERO stehen und bevor sie als Charaktere angemeldet werden */
+function bauHelden(HERO) {
+  Object.assign(HERO, bauDaten('neu'));
+  const A = bauDaten('aend');
+  for (const c in A)
+    if (HERO[c]) for (const k of ['n', 'ti', 'lore']) if (A[c][k]) HERO[c][k] = A[c][k];
+}
+/* Porträts für CPX_HERO (40-chrpix.js): neue Charaktere und geänderte Bilder */
+function bauPix() {
+  const P = { ...bauDaten('pix') },
+    A = bauDaten('aend');
+  for (const c in A) if (A[c].pix) P[c] = A[c].pix;
+  return P;
+}
+
+/* Autobattler · Charaktere aus dem Baukasten – Daten. NICHT VON HAND PFLEGEN, sondern mit
+     node tools/baukasten.js uebernehmen <heruntergeladene Datei>
+   (die Werte fx/art eines neuen Charakters darf Florens hier nachträglich ändern; das Werkzeug lässt vorhandene stehen).
+   Aufbau siehe 33-helden-baukasten.js. */
+const HELDB_DATEN = {
+  neu: {},
+  pix: {},
+  aend: {},
+  ok: []
+};
+
 /* Autobattler · Benannte Helden und besondere Schlachtfelder (Florens, 1.12.)
    Helden mit Namen: 3 je Volk (auch die neuen Völker, 19-volk-*.js) + 12 Wanderer (4 hier, 8 Gefährten aus 33-gefaehrten.js), die jedem Volk dienen. Jeder einmal je Feldzug, mit eigener Fähigkeit
    und eigenem Artefakt. Entdeckt werden sie
@@ -31312,6 +31377,8 @@ for (const f in VOLK) Object.assign(HERO, VOLK[f].heroes || {});
 if (typeof GEFH !== 'undefined') Object.assign(HERO, GEFH);
 /* fünf weitere Wanderer: Pierre, Leopold, Raffax, Gurkolf, Der Iltis (33-helden-wanderer.js) */
 if (typeof HELDW !== 'undefined') Object.assign(HERO, HELDW);
+/* Charaktere aus dem Baukasten und Änderungen an bestehenden (33-helden-baukasten.js) */
+if (typeof bauHelden === 'function') bauHelden(HERO);
 /* Besondere Orte auf einem Schlachtfeld: k = Art, ar = Artefakt (oder Held/Steine). Die ersten fünf Orte stehen als
    Pakete in inhalt/orte/ort-<art>.js; 33-sites2.js hängt die neuen an. */
 const HSITE = ortTeil('ort', false);
@@ -31541,7 +31608,7 @@ hookOn('battle', r => {
 const heroSVG = (c, big) =>
   chSVG(c).replace(
     '<svg viewBox="0 0 40 40">',
-    `<svg viewBox="0 0 40 40" class="hsvg${big ? ' hbig' : ''}"><circle cx="20" cy="20" r="19.4" fill="none" stroke="#ffe07a" stroke-width="1.2" stroke-dasharray="2.2 1.6"/>`
+    `<svg viewBox="0 0 40 40" class="hsvg${big ? ' hbig' : ''}"><rect x="0.6" y="0.6" width="38.8" height="38.8" rx="4" fill="none" stroke="#ffe07a" stroke-width="1.2" stroke-dasharray="2.2 1.6"/>`
   ) .replace('</svg>', '<path d="M20 0.6l1.5 3.1 3.4.4-2.5 2.3.7 3.3L20 8l-3.1 1.7.7-3.3-2.5-2.3 3.4-.4z" fill="#ffe07a" stroke="#5a3d10" stroke-width=".5"/></svg>');
 
 /* Ort auf der Karte malen: großer Lichtkreis, damit man ihn sofort sieht, darin das Ding selbst (Draufsicht, Licht
@@ -42611,6 +42678,164 @@ Object.assign(CPX_ART, {
   chainNeck: { sym: 1, y: 21, L: ['...........MnMnM'] }
 });
 
+/* Autobattler · Gesichtszüge für die Charakterbilder (Florens, 6.12.: Einheitenbaukasten, „mehr Bauteile, besonders fürs
+   Gesicht“, Multiple-Choice „Etwa 80“). Gleiches Format wie 40-chrpix-art.js (sym/raw, Farbrollen siehe dort).
+   Gesichtszüge liegen über dem Kopf und unter Haar, Bart und Kopfbedeckung (Schicht face, 40-chrpix.js cpxMale).
+   Gezeichnet für einen Kopf mit Auge in Spalte 13, Zeile 13 und Mund in Zeile 17 (headMan). Andere Köpfe haben Augen
+   und Mund woanders; cpxAnker misst das am Kopfbild:
+     g: 1 – rückt waagerecht mit den Augen (Augen, Brauen, Narben am Auge)
+     m: 1 – rückt senkrecht mit dem Mund (Münder, Narbe an der Lippe)
+   Teile ohne g/m (Nase, Wangen) bleiben in der Mitte. */
+Object.assign(CPX_ART, {
+  /* ── Augen (8) ── */
+  eyesWide: { sym: 1, g: 1, y: 12, L: ['...........oooo.', '...........owe..', '...........oooo.'] },
+  eyesNarrow: { sym: 1, g: 1, y: 13, L: ['...........ooeoS'] },
+  eyesSquint: { sym: 1, g: 1, y: 12, L: ['...........zooo.', '...........zoez.', '............zz..'] },
+  eyesTired: { sym: 1, g: 1, y: 13, L: ['...........Soe..', '...........zzzz.'] },
+  eyesKind: { sym: 1, g: 1, y: 13, L: ['............oe..', '...........z..z.'] },
+  eyesCold: { sym: 1, g: 1, y: 13, L: ['...........owo..'] },
+  eyesSlit: { sym: 1, g: 1, y: 13, L: ['...........oYo..', '............o...'] },
+  eyesDeep: { sym: 1, g: 1, y: 12, L: ['...........zzzz.', '...........zoez.', '...........zzzz.'] },
+
+  /* ── Brauen (6) ── */
+  browHeavy: { sym: 1, g: 1, y: 11, L: ['...........jjjj.', '..........ojjjo.'] },
+  browAngry: { sym: 1, g: 1, y: 11, L: ['..........jj....', '...........jjjj.'] },
+  browRaised: { sym: 1, g: 1, y: 10, L: ['...........jjj..', '..........j...j.'] },
+  browBushy: { sym: 1, g: 1, y: 11, L: ['..........HjHj..', '..........jHjHj.'] },
+  browSad: { sym: 1, g: 1, y: 11, L: ['.............jj.', '..........jjj...'] },
+  browUni: { sym: 1, y: 12, L: ['...........jjjjj'] },
+
+  /* ── Nasen (6) ── */
+  noseHooked: { sym: 1, y: 13, L: ['..............zS', '.............zSS', '.............zSS', '..............zz'] },
+  noseBroad: { sym: 1, y: 14, L: ['.............zSS', '............zSSS', '............zzSz'] },
+  nosePointy: { sym: 1, y: 13, L: ['...............S', '..............zS', '..............zS', '...............z'] },
+  noseButton: { sym: 1, y: 15, L: ['.............zSS', '..............zz'] },
+  noseBroken: { x: 14, y: 13, L: ['.z..', '..z.', '.z..', '.zz.'] },
+  noseLong: { sym: 1, y: 12, L: ['...............S', '..............zS', '..............zS', '..............zS', '..............zz'] },
+
+  /* ── Münder (8) ── */
+  mouthGrin: { sym: 1, m: 1, y: 17, L: ['............owww', '.............ooo'] },
+  mouthFrown: { sym: 1, m: 1, y: 17, L: ['.............rrr', '............r...'] },
+  mouthSnarl: { sym: 1, m: 1, y: 17, L: ['............owow', '............oooo'] },
+  mouthSmirk: { m: 1, x: 13, y: 16, L: ['.....r', 'rrrrr.'] },
+  mouthShout: { sym: 1, m: 1, y: 17, L: ['.............ooo', '.............orr', '..............oo'] },
+  mouthThin: { sym: 1, m: 1, y: 17, L: ['.............ooo'] },
+  mouthFull: { sym: 1, m: 1, y: 17, L: ['.............rrr', '..............rr'] },
+  mouthGap: { m: 1, x: 13, y: 17, L: ['owwowwo', '.ooooo.'] },
+
+  /* ── Zeichen im Gesicht (10) ── */
+  freckles: { sym: 1, g: 1, y: 14, L: ['..........z.z...', '...........z....'] },
+  sunkenCheeks: { sym: 1, y: 15, L: ['.........zz.....', '.........z......'] },
+  wart: { x: 18, y: 16, L: ['.o.', 'ozo', '.o.'] },
+  tearTattoo: { g: 1, x: 13, y: 14, L: ['Q', 'Q'] },
+  noseRing: { sym: 1, y: 16, L: ['...............Y', '...............y'] },
+  lipScar: { m: 1, x: 14, y: 16, L: ['.r', 'r.', '.r'] },
+  burnMark: { x: 16, y: 8, L: ['.zz.', 'zzsz', '.zzz', '..z.'] },
+  eyeScar: { g: 1, x: 12, y: 11, L: ['r..', '.r.', '..r', '...', '..r'] },
+  scarCross: { x: 14, y: 7, L: ['r.r', '.r.', 'r.r'] },
+  runeForehead: { sym: 1, y: 7, L: ['...............G', '..............G.'] }
+});
+
+/* Wo Auge und Mund eines Kopfes liegen (gemessen am Bild, zwischengespeichert): ex Spalte des linken Auges, my Zeile des Munds */
+const CPX_ANKER = {};
+function cpxAnker(head) {
+  if (CPX_ANKER[head]) return CPX_ANKER[head];
+  const A = CPX_ART[head],
+    r = { ex: 13, my: 17 };
+  if (A && A.sym) {
+    let e = null,
+      m = null;
+    A.L.forEach((row, j) => {
+      const i = row.indexOf('e');
+      if (e == null && i >= 0) e = i;
+      if (m == null && row.indexOf('r') >= 0) m = A.y + j;
+    });
+    if (e != null) r.ex = e;
+    if (m != null) r.my = m;
+  }
+  return (CPX_ANKER[head] = r);
+}
+/* Verschiebung eines Gesichtsteils k auf dem Kopf head: [dx, dy] (dx für die linke Hälfte, gespiegelt rechts) */
+const cpxGesichtVers = (k, head) => {
+  const A = CPX_ART[k],
+    an = cpxAnker(head);
+  return [A && A.g ? an.ex - 13 : 0, A && A.m ? an.my - 17 : 0];
+};
+/* Alle Gesichtsteile, nach Art (für den Baukasten) */
+const CPX_GESICHT = {
+  augen: ['eyesWide', 'eyesNarrow', 'eyesSquint', 'eyesTired', 'eyesKind', 'eyesCold', 'eyesSlit', 'eyesDeep'],
+  brauen: ['browHeavy', 'browAngry', 'browRaised', 'browBushy', 'browSad', 'browUni'],
+  nase: ['noseHooked', 'noseBroad', 'nosePointy', 'noseButton', 'noseBroken', 'noseLong'],
+  mund: ['mouthGrin', 'mouthFrown', 'mouthSnarl', 'mouthSmirk', 'mouthShout', 'mouthThin', 'mouthFull', 'mouthGap'],
+  zeichen: ['freckles', 'sunkenCheeks', 'wart', 'tearTattoo', 'noseRing', 'lipScar', 'burnMark', 'eyeScar', 'scarCross', 'runeForehead']
+};
+
+/* Autobattler · Ausrüstung für die Charakterbilder (Florens, 6.12.: Einheitenbaukasten, „mehr Bauteile, besonders fürs
+   Gesicht und Ausrüstung“, Multiple-Choice „Etwa 80“). Gleiches Format wie 40-chrpix-art.js (sym/raw, Farbrollen dort).
+   Schichten (40-chrpix.js cpxMale): Schilde im Platz shield (links; vorn: 1 = vor dem Rumpf, sonst dahinter), Umhänge mit hinten: 1 hinter dem
+   Rumpf (Platz back), Rüstteile und Zier im Platz x (über allem außer der Waffe), Waffen im Platz gear (rechts),
+   Kopfbedeckungen im Platz hat; sh: 1 = wirft Schatten auf die Augen. */
+const cpxReihe = (n, s) => Array(n).fill(s);
+Object.assign(CPX_ART, {
+  /* ── Schilde (8) ── */
+  shieldRound: { vorn: 1, x: 1, y: 18, L: ['...oooo...', '.ooMMMMoo.', 'oMCCCCCCMo', 'oMCCAACCMo', 'oMCAYYACMo', 'oMCAYYACMo', 'oMCCAACCMo', 'oMCCCCCCMo', '.ooMMMMoo.', '...oooo...'] },
+  shieldKite: { vorn: 1, x: 1, y: 17, L: ['ooooooooo', 'oMMMMMMMo', 'oMCCACCMo', 'oMCCACCMo', 'oMAAAAAMo', 'oMCCACCMo', '.oMCACMo.', '.oMCACMo.', '..oMCMo..', '..oMCMo..', '...oMo...', '....o....'] },
+  shieldTower: { vorn: 1, x: 0, y: 17, L: ['ooooooooo', 'oWWWWWWWo', 'oWMWWWMWo', ...cpxReihe(4, 'oWWWWWWWo'), 'oMMMMMMMo', ...cpxReihe(4, 'oWWWWWWWo'), 'oWMWWWMWo', 'oWWWWWWWo', 'ooooooooo'] },
+  shieldBuckler: { vorn: 1, x: 2, y: 21, L: ['.ooo.', 'oMMMo', 'oMYMo', 'oMMMo', '.ooo.'] },
+  shieldHeater: { vorn: 1, x: 1, y: 18, L: ['ooooooooo', 'oCCCCAAAo', 'oCCCCAAAo', 'oCCCCAAAo', 'oAAAACCCo', 'oAAAACCCo', '.oAAACCo.', '.oAAACCo.', '..oAACo..', '...oCo...', '....o....'] },
+  shieldSpiked: { vorn: 1, x: 1, y: 18, L: ['....o....', '..ooMoo..', '.oMMMMMo.', 'oMMnMnMMo', 'MMnnMnnMM', 'oMMnMnMMo', '.oMMMMMo.', '..ooMoo..', '....o....'] },
+  shieldHide: { vorn: 1, x: 1, y: 18, L: ['.ooooooo.', 'oLLlLLLLo', 'oLlLLkLLo', 'oLLLlLLlo', 'oLkLLLlLo', 'oLLlLLLLo', 'oLLLLkLLo', '.oLLlLLo.', '..ooooo..'] },
+  shieldSkull: { vorn: 1, x: 1, y: 18, L: ['ooooooooo', 'oQQQQQQQo', 'oQQBBBQQo', 'oQBoBoBQo', 'oQBBBBBQo', 'oQQBwBQQo', '.oQQQQQo.', '..oQQQo..', '...ooo...'] },
+
+  /* ── Waffen und Geräte (14, rechts frei gesetzt) ── */
+  club: { x: 22, y: 5, L: ['.ooo.', 'oWWWo', 'oWWWo', 'oWkWo', 'oWWWo', '.oWo.', ...cpxReihe(20, '.oWo.')] },
+  sickle: { x: 21, y: 8, L: ['.oooo..', 'oMMMMo.', 'oMo.oMo', '.o...oo', '....oWo', ...cpxReihe(16, '....oWo'), '....oko', '.....o.'] },
+  rapier: { x: 23, y: 2, L: ['..o..', ...cpxReihe(18, '.oMo.'), 'oYYYo', 'Y.o.Y', '.YkY.', '..k..', '.oYo.'] },
+  sabre: { x: 22, y: 4, L: ['....o.', '...oMo', '...oMo', '..oMo.', '..oMo.', '..oMo.', '.oMo..', '.oMo..', '.oMo..', '.oMo..', '.oMo..', 'oMo...', 'oMo...', 'oMo...', 'YYYo..', '.okYo.', '.oko..', '..o...'] },
+  warhammer: { x: 21, y: 4, L: ['.o.....', 'oMo....', 'oMMMMMo', 'oMMWMMo', 'oMMMMMo', '...oWo.', ...cpxReihe(22, '...oWo.')] },
+  greataxe: { x: 19, y: 3, L: ['oo.....oo', 'oMoo.ooMo', 'oMMMoMMMo', 'oMMMWMMMo', 'oMMMWMMMo', 'oMMoWoMMo', 'oMo.W.oMo', 'oo.oWo.oo', ...cpxReihe(19, '...oWo...')] },
+  glaive: { x: 22, y: 1, L: ['..oo.', '.oMMo', '.oMMo', 'oMMMo', 'oMMo.', 'oMMo.', 'oMo..', '.oWo.', ...cpxReihe(21, '.oWo.')] },
+  javelins: { x: 22, y: 3, L: ['.o.o.', 'oMoMo', 'oMoMo', ...cpxReihe(23, 'oWoWo')] },
+  sling: { x: 23, y: 18, L: ['o.....o', 'oL...Lo', '.oL.Lo.', '..oLo..', '..oLo..', '...o...', '..oMo..', '...o...'] },
+  crookStaff: { x: 21, y: 1, L: ['.oooo..', 'oWWWWo.', 'oWooWWo', 'oo..oWo', ...cpxReihe(25, '....oWo')] },
+  crystalStaff: { x: 22, y: 0, L: ['..o..', '.oXo.', 'oXXXo', 'oXwXo', '.oXo.', '.oWo.', ...cpxReihe(25, '.oWo.')] },
+  whip: { x: 22, y: 18, L: ['..ooo...', '.oLLLo..', 'oLo.oLo.', 'oLo.oLo.', '.oLLLoko', '..ooooko', '......ko', '......oo'] },
+  scepter: { x: 23, y: 4, L: ['.oYo.', 'oYXYo', '.oYo.', ...cpxReihe(21, '.oYo.'), '.oyo.', '..o..'] },
+  runeSword: { x: 23, y: 5, L: ['..oo..', ...cpxReihe(8, ['.oMmo.', '.oGmo.']).flat(), 'oYYyyo', '.okko.', '.okko.', '.okko.', '.oYyo.', '..oo..'] },
+
+  /* ── Rüstteile und Umhänge (13) ── */
+  pauldronsRound: { sym: 1, y: 20, L: ['..oooo..........', '.oMMMMo.........', 'oMMMMMMo........', 'oMmmmmMo........', '.oonnoo.........'] },
+  pauldronsSpiked: { sym: 1, y: 18, L: ['.o..............', '.oMo............', '..oMoo..........', '.oMMMMo.........', 'oMMnMMMo........', 'onnnnnno........', '.oooooo.........'] },
+  gorget: { sym: 1, y: 19, L: ['...........ooooo', '..........oMMMMM', '..........onnnnn', '...........ooooo'] },
+  cloakClasp: { sym: 1, y: 20, L: ['..........oo....', '.........oCCo...', '........oCCCCo..', '..............oY'] },
+  sash: { x: 4, y: 22, L: Array.from({ length: 9 }, (_, i) => '.'.repeat(i * 2) + 'oAAo') },
+  bandolier: { x: 4, y: 22, L: Array.from({ length: 9 }, (_, i) => '.'.repeat(16 - i * 2) + (i % 2 ? 'oLLo' : 'oLyo')) },
+  belt: { sym: 1, y: 26, L: ['oooooooooooooooo', 'oLLLLLLLLLLLLLYy', 'oooooooooooooooo'] },
+  furMantle: { sym: 1, y: 21, L: ['......oooooooooo', '...ooLlLLlLLlLLl', '.ooLLlLLkLLlLLkL', 'oLlLkLLlLLkLLlLk', 'oLLLLlLkLLLlLkLL', '.oklkkokokkolkok', '..o..o..o..o..o.'] },
+  tabardEmblem: { sym: 1, y: 24, L: ['..............oA', '.............oAY', '..............oA'] },
+  chainShoulder: { x: 1, y: 21, L: ['.onmnmo.', 'onmnmnmo', 'omnmnmno', 'onmnmnmo', '.oooooo.'] },
+  highCollar: { sym: 1, y: 16, L: ['.......o........', '.......oCo......', '........oCo.....', '........oCCo....', '.........oCCo...'] },
+  medal: { x: 10, y: 23, L: ['.oCo.', '..o..', '.oYo.', 'oYXYo', '.oYo.'] },
+  cloakBack: { sym: 1, hinten: 1, y: 15, L: ['.......ooooooooo', '.....ooCCCCCCCCC', '....oCCCCCCCCCCC', '...oCCCCCCCCCCCC', '..oCCCCCCCCCCCCC', '.oCCCCCCCCCCCCCC', 'oCCCCCCCCCCCCCCC', ...cpxReihe(10, 'oCCCCCCCCCCCCCCC')] },
+
+  /* ── Kopfbedeckungen (7) ── */
+  wizardHat: { sym: 1, y: 0, L: ['...............o', '..............oC', '.............oCC', '............oCCC', '...........oCCCC', '..........oCCCCC', '.........oCCCCCC', '........oCCCCCCC', '.......oCCCCCCCC', '..ooooooAAAAAAAA', '.oCCCCCCCCCCCCCC', '..oooooooooooooo'] },
+  cowl: { sym: 1, sh: 1, kap: 1, y: 3, L: ['..........oooooo', '........ooCCCCCC', '.......oCCCCCCCC', '......oCCCdddddd', '.....oCCCdo.....', '.....oCCdo......', '.....oCCdo......', '.....oCCdo......', '.....oCCo.......', '.....oCCo.......', '......oCo.......', '......oCCo......', '.......oCCo.....'] },
+  featherCap: { x: 8, y: 0, L: ['oo................', 'oAo...............', '.oAoooooooo.......', '..oCCCCCCCCoo.....', '.oCCCCCCCCCCCCo...', '.oCCCCCCCCCCCCCo..', '.oddddddddddddddo.', '..oooooooooooooo..'] },
+  helmGreat: { sym: 1, y: 3, L: ['..........oooooo', '........ooMMMMMM', '.......oMMMMMMMM', ...cpxReihe(7, '.......oMMMMMMMM'), '.......oMooooeoo', '.......oMMMMMMMM', '.......oMMMoMMoM', '.......oMMMMMMMM', '.......onnnnnnnn', '........oooooooo'] },
+  hatPlague: { sym: 1, sh: 1, y: 2, L: ['...........ooooo', '..........oCCCCC', '..........oCCCCC', '..........oCCCCC', '..........oAAAAA', '...oooooooocCCCC', '..oCCCCCCCCCCCCC', '...ooooooooooooo'] },
+  crownBone: { sym: 1, y: 3, L: ['........o..o..o.', '.......oBooBooBo', '.......oBBBBBBBB', '.......obbbbbbbb', '........oooooooo'] },
+  wimple: { sym: 1, kap: 1, y: 4, L: ['..........oooooo', '........ooCCCCCC', '.......oCCCCCCCC', '......oCCoooooo.', ...cpxReihe(5, '......oCo.......'), '......oCCo......', '......oCCo......', '.......oCCo.....', '........oCCo....'] }
+});
+/* Alle Ausrüstungsteile, nach Platz (für den Baukasten) */
+const CPX_AUSR = {
+  shield: ['shieldRound', 'shieldKite', 'shieldTower', 'shieldBuckler', 'shieldHeater', 'shieldSpiked', 'shieldHide', 'shieldSkull'],
+  gear: ['club', 'sickle', 'rapier', 'sabre', 'warhammer', 'greataxe', 'glaive', 'javelins', 'sling', 'crookStaff', 'crystalStaff', 'whip', 'scepter', 'runeSword'],
+  x: ['pauldronsRound', 'pauldronsSpiked', 'gorget', 'cloakClasp', 'sash', 'bandolier', 'belt', 'furMantle', 'tabardEmblem', 'chainShoulder', 'highCollar', 'medal'],
+  back: ['cloakBack'],
+  hat: ['wizardHat', 'cowl', 'featherCap', 'helmGreat', 'hatPlague', 'crownBone', 'wimple']
+};
+
 /* Autobattler · Pixelbilder der Charaktere (32 × 32, Brustbild von vorn) für Menüs und Leisten.
    Jedes Bild wird beim ersten Gebrauch aus von Hand gepixelten Bausteinen (40-chrpix-art.js) zusammengesetzt – Volk (Haut, Haar, Helmform, Farben), Aufgabe
    (General, Magier, Heiler, Kämpfer, Verteidiger, Bannerträger, Schütze, Tiermeister, Tüftler, Späher) und Rang –
@@ -42694,7 +42919,10 @@ const CPX_HERO = {
 };
 /* Porträts der neuen Wanderer (33-helden-wanderer.js) */
 if (typeof HELDW_PIX !== 'undefined') Object.assign(CPX_HERO, HELDW_PIX);
-for (const c in CPX_HERO) CPX_OWN[c] = { ...(CPX_OWN[c] || {}), ...CPX_HERO[c] };
+/* Porträts aus dem Baukasten (33-helden-baukasten.js) – ersetzen die Züge bestehender Helden ganz */
+if (typeof bauPix === 'function') for (const [c, q] of Object.entries(bauPix())) CPX_HERO[c] = q;
+/* ganz: 1 (Baukasten) – alle Züge stehen im Eintrag, ältere Züge aus CPX_OWN gelten nicht mehr */
+for (const c in CPX_HERO) CPX_OWN[c] = CPX_HERO[c].ganz ? { ...CPX_HERO[c] } : { ...(CPX_OWN[c] || {}), ...CPX_HERO[c] };
 /* Frau am Namen erkennen (Endungen der deutschen Berufsbezeichnungen), sonst Mann */
 const cpxSex = (c, C) => (CPX_OWN[c] && CPX_OWN[c].sex) || (/(in|schwester|hexe|herrin|zauberin)$/i.test(C.n.split(' ').pop()) ? 'w' : 'm');
 /* Aufgabe aus Symbol und Wirkung */
@@ -42773,8 +43001,9 @@ function cpxCol(ch, K) {
   }
   return null;
 }
-/* Baustein k ins Raster a setzen; f(ch, x, y) darf ein Zeichen ändern (z. B. Schatten unter dem Helm) */
-function cpxPut(a, k, K, f) {
+/* Baustein k ins Raster a setzen; f(ch, x, y) darf ein Zeichen ändern (z. B. Schatten unter dem Helm);
+   v = [dx, dy] verschiebt (Gesichtszüge, 40-chrpix-gesicht.js): bei sym die linke Hälfte um dx, die rechte gespiegelt */
+function cpxPut(a, k, K, f, v) {
   const A = CPX_ART[k],
     N = CPX.n;
   if (!A) return;
@@ -42784,13 +43013,15 @@ function cpxPut(a, k, K, f) {
     const c = cpxCol(ch, K);
     if (c) a[y * N + x] = c;
   };
+  const dx = v ? v[0] : 0,
+    dy = v ? v[1] : 0;
   A.L.forEach((row, j) => {
-    const y = A.y + j;
+    const y = A.y + j + dy;
     for (let i = 0; i < row.length; i++) {
       if (A.sym) {
-        set(i, y, row[i]);
-        set(N - 1 - i, y, CPX_DARK[row[i]] || row[i]);
-      } else set(A.x + i, y, row[i]);
+        set(i + dx, y, row[i]);
+        set(N - 1 - i - dx, y, CPX_DARK[row[i]] || row[i]);
+      } else set(A.x + i + dx, y, row[i]);
     }
   });
 }
@@ -42830,16 +43061,31 @@ function cpxParts(fc, role, sex, own, rnd) {
   /* neue Völker: eigener Kopf, eigene Kleidung (19-volk-*.js) */
   if (typeof VOLK !== 'undefined' && VOLK[fc] && VOLK[fc].cpxParts) VOLK[fc].cpxParts(p, role, sex, own);
   /* eigene Teile eines Charakters (CPX_HERO): Kopfbedeckung, Haar, Bart, Gerät, Schild, Zier – null nimmt ein Teil weg */
-  for (const k of ['body', 'hair', 'hat', 'top', 'gear', 'shield']) if (k in own) p[k] = own[k];
-  if (own.beard && CPX_ART[own.beard]) p.beard = own.beard;
-  if ('hat' in own) p.shade = ['helmZw', 'helmBa', 'helmDe', 'helmHe', 'furHood', 'hat'].includes(p.hat);
+  /* head, face (Gesichtszüge), back (Umhang hinten): aus dem Baukasten (33-helden-baukasten.js) */
+  for (const k of ['body', 'head', 'hair', 'hat', 'top', 'gear', 'shield', 'back']) if (k in own) p[k] = own[k];
+  if (own.beard === null) p.beard = null;
+  else if (own.beard && CPX_ART[own.beard]) p.beard = own.beard;
+  if ('hat' in own) p.shade = cpxSchatten(p.hat);
+  if ('spikes' in own) p.spikes = own.spikes;
+  if ('shade' in own) p.shade = own.shade;
+  p.face = own.face || p.face || [];
   p.x = own.x || p.x || [];
   return p;
 }
 
+/* Kopfbedeckungen, die Schatten auf die Augen werfen (neue Teile: sh: 1) */
+const cpxSchatten = k => !!k && (['helmZw', 'helmBa', 'helmDe', 'helmHe', 'furHood', 'hat'].includes(k) || !!(CPX_ART[k] && CPX_ART[k].sh));
+
 /* ---------- Bild eines Charakters ---------- */
 /* id: Kennung im Heer (ch.id) – macht zwei Charaktere derselben Art verschieden; ohne id gilt die Art */
 function cpxPaint(c, id) {
+  const B = cpxSpec(c, id);
+  if (!B) return null;
+  CPX.bg = B.K.cl; /* Farbe des Hintergrunds (cpxURL) */
+  return cpxFinish(cpxMale(B.p, B.K));
+}
+/* Bauteile p und Farben K eines Charakters (auch der Baukasten liest so die Züge bestehender Helden) */
+function cpxSpec(c, id) {
   const C = CHR[c];
   if (!C) return null;
   /* own.fc: Aussehen eines anderen Volkes (Silvia als Dunkelelfe, Florens 4.12.) */
@@ -42860,37 +43106,49 @@ function cpxPaint(c, id) {
     ac: own.ac || (H ? '#e8c050' : P.ac),
     fur: own.fur || P.fur,
     /* das Auge ist nur ein Punkt: hell genug, um aus der dunklen Höhle zu stechen */
-    ey: cpxHex(P.ey, 1.35),
+    ey: own.ey || cpxHex(P.ey, 1.35),
     lip: sex === 'w' ? '#7a2830' : '#4a1818',
     orb: own.orb || { de: '#c080ff', he: '#fff0a0', ba: '#e0d4b8', or: '#e0d4b8' }[fc] || '#8fe0ff',
-    gem: art || '#c03040'
+    gem: own.gem || art || '#c03040'
   };
   /* benannte Helden und Charaktere mit eigenen Zügen bleiben, wie sie sind */
   const rnd = !H && !CPX_OWN[c] && typeof cpxVary === 'function' ? cpxRng(c + '|' + (id == null ? '' : id)) : null,
-    p = cpxParts(fc, role, sex, own, rnd),
-    a = new Array(CPX.n * CPX.n).fill(null),
-    put = (k, f) => k && cpxPut(a, k, K, f);
+    p = cpxParts(fc, role, sex, own, rnd);
+  if (own.mask) p.mask = own.mask;
+  p.gem = !!H;
+  return { p, K, fc, role, sex };
+}
+/* Bauteile p mit den Farben K ins Raster legen (auch vom Baukasten gebraucht, 60-baukasten.js).
+   Reihenfolge: Umhang hinten, Schild, Rumpf, Kopf, Gesichtszüge, Haar, Dornen, Bart, Maske, Kopfbedeckung, Zier, Zeichen, Waffe */
+function cpxMale(p, K) {
+  const a = new Array(CPX.n * CPX.n).fill(null),
+    put = (k, f, v) => k && CPX_ART[k] && cpxPut(a, k, K, f, v);
   /* Augen unter Helm und Kapuze im Schatten – nur das Auge selbst bleibt hell */
   const dim = { S: 's', s: 'z', H: 'h', h: 'j', w: 'z' },
-    shade = p.shade && !own.mask ? (ch, x, y) => (y >= 9 && y <= 14 && dim[ch]) || ch : null;
-  if (p.shield) put('shield');
+    shade = p.shade && !p.mask ? (ch, x, y) => (y >= 9 && y <= 14 && dim[ch]) || ch : null,
+    kapuze = p.hat === 'hood' || !!(CPX_ART[p.hat] && CPX_ART[p.hat].kap);
+  const schild = p.shield === true ? 'shield' : p.shield,
+    vorn = !!(schild && CPX_ART[schild] && CPX_ART[schild].vorn);
+  put(p.back);
+  if (schild && !vorn) put(schild);
   put(p.body);
+  if (vorn) put(schild);
   const elf = /^headElf/.test(p.head);
   if (elf) put(p.hair, shade);
   /* unter der Kapuze bleiben auch Elfenohren verborgen */
-  put(p.head, p.hat === 'hood' ? (ch, x, y) => (x < 6 || x > 25 ? '.' : shade ? shade(ch, x, y) : ch) : shade);
+  put(p.head, kapuze ? (ch, x, y) => (x < 6 || x > 25 ? '.' : shade ? shade(ch, x, y) : ch) : shade);
+  for (const k of p.face || []) put(k, shade, typeof cpxGesichtVers === 'function' ? cpxGesichtVers(k, p.head) : null);
   if (!elf) put(p.hair, shade);
-  else if (p.hair && p.hat !== 'hood') put(p.hair, (ch, x, y) => (y <= 10 ? ch : '.'));
+  else if (p.hair && !kapuze) put(p.hair, (ch, x, y) => (y <= 10 ? ch : '.'));
   if (p.spikes) put('spikes');
   put(p.beard);
-  if (own.mask) put(own.mask);
+  put(p.mask);
   put(p.hat);
   put(p.top);
-  for (const k of p.x) put(k);
+  for (const k of p.x || []) put(k);
   put(p.gear);
-  if (H) put('gem');
-  CPX.bg = K.cl; /* Farbe des Hintergrunds (cpxURL) */
-  return cpxFinish(a);
+  if (p.gem) put('gem');
+  return a;
 }
 /* Ton, Lichtabfall und Umriss nach außen */
 function cpxFinish(a0) {
@@ -42917,11 +43175,20 @@ function cpxURL(c, id) {
   if (!cv || !cv.getContext) return null;
   const px = cpxPaint(c, id);
   if (!px) return null;
+  const u = cpxBild(px, CPX.bg, cv);
+  if (u) CPX.cache.set(key, u);
+  return u;
+}
+/* Raster px als Bild (Daten-URL) auf dunklem Grund in der Farbe bg; cv = Leinwand (sonst neu) */
+function cpxBild(px, bg0, cv) {
+  const N = CPX.n;
+  cv = cv || (typeof document !== 'undefined' && document.createElement ? document.createElement('canvas') : null);
+  if (!cv || !cv.getContext) return null;
   cv.width = cv.height = N;
   const g = cv.getContext && cv.getContext('2d');
   if (!g || !cv.toDataURL) return null;
   /* dunkler Grund in der Farbe des Charakters (Stoff), Licht von oben links, Ränder fast schwarz */
-  const tint = cpxTone(CPX.bg || '#3a3034'),
+  const tint = cpxTone(bg0 || '#3a3034'),
     bg = g.createRadialGradient(N * 0.3, N * 0.25, 1, N * 0.5, N * 0.5, N * 0.8);
   bg.addColorStop(0, cpxHex(tint, 0.62));
   bg.addColorStop(0.55, cpxHex(tint, 0.3));
@@ -42933,17 +43200,70 @@ function cpxURL(c, id) {
     g.fillStyle = col;
     g.fillRect(i % N, (i / N) | 0, 1, 1);
   });
-  const u = cv.toDataURL('image/png');
-  CPX.cache.set(key, u);
-  return u;
+  return cv.toDataURL('image/png');
 }
 /* Bild als SVG-Teil für chSVG (x, y, Breite in viewBox-Einheiten) */
 const chPix = (c, x, y, w, id) => {
   const u = cpxURL(c, id);
   return u
-    ? `<clipPath id="cpxc"><circle cx="20" cy="20" r="15.6"/></clipPath><image href="${u}" x="${x}" y="${y}" width="${w}" height="${w}" clip-path="url(#cpxc)" style="image-rendering:pixelated"/>`
+    ? `<clipPath id="cpxc"><rect x="3" y="3" width="34" height="34" rx="1.5"/></clipPath><image href="${u}" x="${x}" y="${y}" width="${w}" height="${w}" clip-path="url(#cpxc)" style="image-rendering:pixelated"/>`
     : '';
 };
+
+/* Autobattler · Armee-Farbe (Florens 5.12., Ideenliste Prio 8 – MC: Fahnen und Plaketten, Lager, Markierungen färben;
+   8 feste Farben in den Spieloptionen; der Feind bleibt rot und weicht aus, wenn du Rot wählst).
+   Gespeichert mit den Spieloptionen (cfg.col); gilt auch im Mehrspieler (aus den gespeicherten Spieloptionen).
+   armF(side) → Farben einer Seite: fl Tuch (Fahne, Lagerwimpel), ic Zeichen darauf, g Verlauf der Plakette (3 Stufen),
+   ring Rand der Element-Plaketten, mk Markierung (Ringe), fx Salven-Linien, hex = mk als Zahl (PixiJS).
+   Pergament = die bisherigen Farben (Standard). Neue Farbe: Eintrag in ARMF. */
+const ARMF = [
+  { k: 'perg', n: 'Pergament', fl: '#efe2c6', ic: '#3a1b20', g: ['#fffaf0', '#eadcc3', '#c8b08a'], ring: '#f3e6cf', mk: '#f2c64c', fx: '#fff3c4' },
+  { k: 'blau', n: 'Königsblau', fl: '#2f5fa8', ic: '#f4ecd8', g: ['#7aa2dc', '#2f5fa8', '#1a3566'], ring: '#7aa2dc', mk: '#7fb2ff', fx: '#d4e4ff' },
+  { k: 'gruen', n: 'Waldgrün', fl: '#2f7a3e', ic: '#f4ecd8', g: ['#74c482', '#2f7a3e', '#174422'], ring: '#74c482', mk: '#7fdc8c', fx: '#dcf5d0' },
+  { k: 'gold', n: 'Gold', fl: '#d9a63c', ic: '#2a1a08', g: ['#ffe6a0', '#d9a63c', '#8a6418'], ring: '#ffe6a0', mk: '#ffd257', fx: '#fff0b8' },
+  { k: 'schwarz', n: 'Schwarz', fl: '#2a2a2e', ic: '#e8e2d4', g: ['#6e6e78', '#36363c', '#16161a'], ring: '#9a9aa4', mk: '#d8d8e2', fx: '#eeeef4' },
+  { k: 'violett', n: 'Violett', fl: '#6a3a9a', ic: '#f4ecd8', g: ['#ab84da', '#6a3a9a', '#3a1d58'], ring: '#ab84da', mk: '#c79bff', fx: '#ecdcff' },
+  { k: 'petrol', n: 'Petrol', fl: '#1f8a8a', ic: '#f4ecd8', g: ['#64d2cd', '#1f8a8a', '#0f4a4a'], ring: '#64d2cd', mk: '#6fe6df', fx: '#d4fbf8' },
+  { k: 'rot', n: 'Blutrot', fl: '#b0303a', ic: '#f8ecd8', g: ['#d85a62', '#b0303a', '#5e1218'], ring: '#d85a62', mk: '#ff8a8a', fx: '#ffd8d0', feind: 1 }
+];
+/* Feind: Rot wie bisher; trägst du selbst Rot, Dunkelblau */
+const ARMFE = [
+  { k: 'feind', n: 'Feind', fl: '#8a2530', ic: '#f8ecd8', g: ['#b8383f', '#7d1d25', '#4c0f15'], ring: '#c0353f', mk: '#ff9a8a', fx: '#ffd2c4' },
+  { k: 'feindb', n: 'Feind (blau)', fl: '#24406e', ic: '#f4ecd8', g: ['#5a7fb8', '#24406e', '#122440'], ring: '#5a7fb8', mk: '#8ab4ff', fx: '#d0dcff' }
+];
+let armMem = null; /* gespeicherte Wahl (für den Mehrspieler, der eigene Spieloptionen hat) */
+const armK = () => {
+    if (S && S.cfg && S.cfg.col) return S.cfg.col;
+    if (armMem == null) armMem = (typeof cfgLoad === 'function' && cfgLoad().col) || 'perg';
+    return armMem;
+  },
+  armOwn = () => ARMF.find(f => f.k === armK()) || ARMF[0],
+  armF = side => (side ? ARMFE[armOwn().feind ? 1 : 0] : armOwn()),
+  armHex = c => parseInt(c.slice(1), 16);
+/* Verläufe der Plaketten (gS0, gS1) in den Bildvorrat legen bzw. an die gewählte Farbe anpassen */
+let armGrad = '';
+function armSync() {
+  if (typeof document === 'undefined' || !document.getElementById) return;
+  const key = armF(0).k + armF(1).k;
+  if (key === armGrad && document.getElementById('gS0')) return;
+  const host = document.getElementById('gP');
+  if (!host || !host.parentNode) return;
+  for (const s of [0, 1]) {
+    const F = armF(s),
+      old = document.getElementById('gS' + s);
+    if (old) old.remove();
+    host.parentNode.insertAdjacentHTML(
+      'beforeend',
+      `<radialGradient id="gS${s}" cx="40%" cy="32%" r="75%">${F.g.map((c, i) => `<stop offset="${[0, 0.65, 1][i]}" stop-color="${c}"/>`).join('')}</radialGradient>`
+    );
+  }
+  armGrad = key;
+}
+/* Spieloptionen: Zeile mit 8 Farbfeldern */
+const armRow = c =>
+  `<div class="cfgr"><span class="lbl">Farbe</span><span class="armc">${ARMF.map(
+    f => `<button class="armf${(c.col || 'perg') === f.k ? ' on' : ''}" data-a="suCol" data-v="${f.k}" title="${f.n}" aria-label="${f.n}" style="--af:${f.fl};--ai:${f.ic}"><i></i></button>`
+  ).join('')}<small>${(ARMF.find(f => f.k === (c.col || 'perg')) || ARMF[0]).n}</small></span></div>`;
 
 /* Autobattler · Vielfalt der Charakterbilder (Florens, 6.12., Multiple-Choice „Zufällig je Charakter“).
    Jeder Charakter bekommt passend zu Volk und Rolle eine feste Mischung aus den Bausteinen (40-chrpix-art.js,
@@ -43085,61 +43405,6 @@ function cpxVary(p, fc, role, sex, rnd) {
   }
   p.shade = ['helmZw', 'helmBa', 'helmDe', 'helmHe', 'furHood', 'hat', 'helmKettle', 'helmNasal', 'helmHorned', 'helmWinged', 'helmCoif', 'helmSallet', 'helmMorion', 'helmSpiked', 'helmCrest', 'hatWide', 'hatTricorn', 'capLeather', 'helmBarbute'].includes(p.hat);
 }
-
-/* Autobattler · Armee-Farbe (Florens 5.12., Ideenliste Prio 8 – MC: Fahnen und Plaketten, Lager, Markierungen färben;
-   8 feste Farben in den Spieloptionen; der Feind bleibt rot und weicht aus, wenn du Rot wählst).
-   Gespeichert mit den Spieloptionen (cfg.col); gilt auch im Mehrspieler (aus den gespeicherten Spieloptionen).
-   armF(side) → Farben einer Seite: fl Tuch (Fahne, Lagerwimpel), ic Zeichen darauf, g Verlauf der Plakette (3 Stufen),
-   ring Rand der Element-Plaketten, mk Markierung (Ringe), fx Salven-Linien, hex = mk als Zahl (PixiJS).
-   Pergament = die bisherigen Farben (Standard). Neue Farbe: Eintrag in ARMF. */
-const ARMF = [
-  { k: 'perg', n: 'Pergament', fl: '#efe2c6', ic: '#3a1b20', g: ['#fffaf0', '#eadcc3', '#c8b08a'], ring: '#f3e6cf', mk: '#f2c64c', fx: '#fff3c4' },
-  { k: 'blau', n: 'Königsblau', fl: '#2f5fa8', ic: '#f4ecd8', g: ['#7aa2dc', '#2f5fa8', '#1a3566'], ring: '#7aa2dc', mk: '#7fb2ff', fx: '#d4e4ff' },
-  { k: 'gruen', n: 'Waldgrün', fl: '#2f7a3e', ic: '#f4ecd8', g: ['#74c482', '#2f7a3e', '#174422'], ring: '#74c482', mk: '#7fdc8c', fx: '#dcf5d0' },
-  { k: 'gold', n: 'Gold', fl: '#d9a63c', ic: '#2a1a08', g: ['#ffe6a0', '#d9a63c', '#8a6418'], ring: '#ffe6a0', mk: '#ffd257', fx: '#fff0b8' },
-  { k: 'schwarz', n: 'Schwarz', fl: '#2a2a2e', ic: '#e8e2d4', g: ['#6e6e78', '#36363c', '#16161a'], ring: '#9a9aa4', mk: '#d8d8e2', fx: '#eeeef4' },
-  { k: 'violett', n: 'Violett', fl: '#6a3a9a', ic: '#f4ecd8', g: ['#ab84da', '#6a3a9a', '#3a1d58'], ring: '#ab84da', mk: '#c79bff', fx: '#ecdcff' },
-  { k: 'petrol', n: 'Petrol', fl: '#1f8a8a', ic: '#f4ecd8', g: ['#64d2cd', '#1f8a8a', '#0f4a4a'], ring: '#64d2cd', mk: '#6fe6df', fx: '#d4fbf8' },
-  { k: 'rot', n: 'Blutrot', fl: '#b0303a', ic: '#f8ecd8', g: ['#d85a62', '#b0303a', '#5e1218'], ring: '#d85a62', mk: '#ff8a8a', fx: '#ffd8d0', feind: 1 }
-];
-/* Feind: Rot wie bisher; trägst du selbst Rot, Dunkelblau */
-const ARMFE = [
-  { k: 'feind', n: 'Feind', fl: '#8a2530', ic: '#f8ecd8', g: ['#b8383f', '#7d1d25', '#4c0f15'], ring: '#c0353f', mk: '#ff9a8a', fx: '#ffd2c4' },
-  { k: 'feindb', n: 'Feind (blau)', fl: '#24406e', ic: '#f4ecd8', g: ['#5a7fb8', '#24406e', '#122440'], ring: '#5a7fb8', mk: '#8ab4ff', fx: '#d0dcff' }
-];
-let armMem = null; /* gespeicherte Wahl (für den Mehrspieler, der eigene Spieloptionen hat) */
-const armK = () => {
-    if (S && S.cfg && S.cfg.col) return S.cfg.col;
-    if (armMem == null) armMem = (typeof cfgLoad === 'function' && cfgLoad().col) || 'perg';
-    return armMem;
-  },
-  armOwn = () => ARMF.find(f => f.k === armK()) || ARMF[0],
-  armF = side => (side ? ARMFE[armOwn().feind ? 1 : 0] : armOwn()),
-  armHex = c => parseInt(c.slice(1), 16);
-/* Verläufe der Plaketten (gS0, gS1) in den Bildvorrat legen bzw. an die gewählte Farbe anpassen */
-let armGrad = '';
-function armSync() {
-  if (typeof document === 'undefined' || !document.getElementById) return;
-  const key = armF(0).k + armF(1).k;
-  if (key === armGrad && document.getElementById('gS0')) return;
-  const host = document.getElementById('gP');
-  if (!host || !host.parentNode) return;
-  for (const s of [0, 1]) {
-    const F = armF(s),
-      old = document.getElementById('gS' + s);
-    if (old) old.remove();
-    host.parentNode.insertAdjacentHTML(
-      'beforeend',
-      `<radialGradient id="gS${s}" cx="40%" cy="32%" r="75%">${F.g.map((c, i) => `<stop offset="${[0, 0.65, 1][i]}" stop-color="${c}"/>`).join('')}</radialGradient>`
-    );
-  }
-  armGrad = key;
-}
-/* Spieloptionen: Zeile mit 8 Farbfeldern */
-const armRow = c =>
-  `<div class="cfgr"><span class="lbl">Farbe</span><span class="armc">${ARMF.map(
-    f => `<button class="armf${(c.col || 'perg') === f.k ? ' on' : ''}" data-a="suCol" data-v="${f.k}" title="${f.n}" aria-label="${f.n}" style="--af:${f.fl};--ai:${f.ic}"><i></i></button>`
-  ).join('')}<small>${(ARMF.find(f => f.k === (c.col || 'perg')) || ARMF[0]).n}</small></span></div>`;
 
 /* Autobattler · Grafiken: Plaketten, Steine, Symbole */
 const RIM = ['', '#b07a3a', '#d3d9e1', '#f2c64c'];
@@ -43976,7 +44241,7 @@ const gem = (st, a, i, sel, off, n, ns) =>
 /* Charakter-Plakette: Rang-Farbe am Rand */
 /* id: Kennung des Charakters im Heer – eigenes Porträt je Charakter (40-chrpix-vielfalt.js) */
 const chSVG = (c, noPic, id) =>
-  `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#2a1216" stroke="${['', '#b07a3a', '#d3d9e1', '#f2c64c'][CHR[c].rk]}" stroke-width="3"/>${(!noPic && (crePic(c, 6, 6, 28) || chPix(c, 4, 4, 32, id))) || `<use href="#${CHR[c].ic}" x="9" y="9" width="22" height="22" style="color:#f3e6cf"/>`}</svg>`;
+  `<svg viewBox="0 0 40 40"><rect x="1.5" y="1.5" width="37" height="37" rx="3" fill="#2a1216" stroke="${['', '#b07a3a', '#d3d9e1', '#f2c64c'][CHR[c].rk]}" stroke-width="3"/>${(!noPic && (crePic(c, 4, 4, 32) || chPix(c, 3, 3, 34, id))) || `<use href="#${CHR[c].ic}" x="9" y="9" width="22" height="22" style="color:#f3e6cf"/>`}</svg>`;
 /* Knopf-Symbole: Aktion → Symbol im Sprite (index.html) */
 
 /* Einheitentyp = Rolle im Kampf (roleOf): kleines Symbol */
@@ -63943,6 +64208,505 @@ const TUTA = {
 };
 regAct(TUTA);
 hookOn('render', tutRender);
+
+/* Autobattler · Charakter-Baukasten (Florens, 6.12.: „Bild aus mehreren Teilen zusammensetzen. Textfeld für kurze Bio,
+   Eigenschaften. Drop-down für Volkszugehörigkeit, danach die Bauteile. Speichern heißt, ich kriege es … Die bisher
+   bestehenden Charaktere können ‚Approved‘ oder verändert werden, wenn man sie über den Vornamen findet.“
+   Multiple-Choice: Unterseite /baukasten, Rolle + Freitext, jeder mit Link, etwa 80 neue Bauteile).
+   Die Seite ist das Spiel in eigener Ansicht: unter /baukasten (Server) oder mit #baukasten (Test-Build) legt sich der
+   Baukasten über alles. Er nutzt die Porträt-Bausteine des Spiels (40-chrpix*.js, cpxMale/cpxBild) und die Helden (HERO).
+   Einreichen: POST /api/baukasten (baukasten.js). Prüfen (Florens, mit Schlüssel): Reiter „Prüfen“.
+   Übernahme ins Spiel: node tools/baukasten.js uebernehmen <Datei> (33-helden-baukasten.js).
+   Reine Teile ohne DOM (für Tests): BAU, bauKatalog, bauNeu, bauEinreichung, bauFehler, bauSuche. */
+const BAU = {
+  max: { face: 2, xdeko: 2, xruest: 3 } /* Mehrfachwahl je Liste */,
+  len: { vorname: 20, beiname: 30, titel: 40, bio: 600, eig: 400, von: 40, notiz: 300 },
+  farben: [
+    ['sk', 'Haut'],
+    ['hr', 'Haar'],
+    ['cl', 'Stoff'],
+    ['mt', 'Metall'],
+    ['ac', 'Zier'],
+    ['fur', 'Fell, Leder'],
+    ['ey', 'Augen'],
+    ['orb', 'Leuchten'],
+    ['gem', 'Juwel']
+  ],
+  an: typeof location !== 'undefined' && (/^\/baukasten\/?$/.test(location.pathname || '') || location.hash === '#baukasten')
+};
+/* Plätze der Bauteile: k Schlüssel, n Name, L Teile, ohne = darf leer bleiben, viel = Mehrfachwahl (Schicht) */
+function bauKatalog() {
+  const A = CPX_ART,
+    da = L => L.filter(k => A[k]),
+    G = CPX_GESICHT,
+    alt = ['scar', 'cheekScar', 'eyepatch', 'monocle', 'blindfold', 'bandage', 'goggles', 'halfMask', 'eyesGlow', 'tusks', 'ironJaw', 'tattoo', 'warpaint', 'woad', 'paint', 'earring', 'pipe', 'raven'],
+    hats = ['hood', 'crown', 'circlet', 'beret', 'hat', 'furHood', 'helmZw', 'helmBa', 'helmDe', 'helmOr', 'helmHe', 'helmKettle', 'helmNasal', 'helmHorned', 'helmWinged', 'helmCoif', 'helmSallet', 'helmMorion', 'helmSpiked', 'helmSkull', 'helmCrest', 'helmBarbute', 'bandana', 'turban', 'hatWide', 'capSoft', 'capLeather', 'hatTricorn', 'laurel', 'crownSpiked', 'crownThorn', 'tiara', 'headband', ...CPX_AUSR.hat],
+    gear = ['sword', 'axe', 'spear', 'staff', 'banner', 'gun', 'hammer', 'spyglass', 'fist', 'bow', 'crossbow', 'dagger', 'mace', 'flail', 'morningstar', 'greatsword', 'scythe', 'torch', 'lantern', 'book', 'wand', 'trident', 'halberd', 'pick', 'warhorn', 'skullStaff', 'potion', 'totem', 'cleaver', ...CPX_AUSR.gear],
+    ruest = [...CPX_AUSR.x, 'necklace', 'amulet', 'chainNeck', 'scarf', 'noose', 'skullPauldron', 'stars'];
+  return [
+    { k: 'head', n: 'Kopf', L: Object.keys(A).filter(k => /^head[A-Z]/.test(k)) },
+    { k: 'eyes', n: 'Augen', L: da(G.augen), ohne: 1, gs: 1 },
+    { k: 'brows', n: 'Brauen', L: da(G.brauen), ohne: 1, gs: 1 },
+    { k: 'nose', n: 'Nase', L: da(G.nase), ohne: 1, gs: 1 },
+    { k: 'mouth', n: 'Mund', L: da(G.mund), ohne: 1, gs: 1 },
+    { k: 'face', n: 'Zeichen im Gesicht', L: da(G.zeichen), viel: 1 },
+    { k: 'xdeko', n: 'Narben, Masken, Bemalung', L: da(alt), viel: 1 },
+    { k: 'hair', n: 'Haar', L: Object.keys(A).filter(k => /^hair[A-Z]/.test(k) && k !== 'hairFeathers'), ohne: 1 },
+    { k: 'beard', n: 'Bart', L: Object.keys(A).filter(k => /^beard[A-Z]/.test(k)), ohne: 1 },
+    { k: 'mask', n: 'Maske', L: da(['beak', 'veil']), ohne: 1 },
+    { k: 'hat', n: 'Kopfbedeckung', L: da(hats), ohne: 1 },
+    { k: 'top', n: 'Oben drauf', L: da(['feather', 'antler', 'horns', 'hairFeathers']), ohne: 1 },
+    { k: 'body', n: 'Kleidung, Rüstung', L: Object.keys(A).filter(k => /^body[A-Z]/.test(k)) },
+    { k: 'xruest', n: 'Rüstteile, Schmuck', L: da(ruest), viel: 1 },
+    { k: 'back', n: 'Umhang', L: da(CPX_AUSR.back), ohne: 1 },
+    { k: 'gear', n: 'Waffe, Gerät', L: da(gear), ohne: 1 },
+    { k: 'shield', n: 'Schild', L: da(['shield', ...CPX_AUSR.shield]), ohne: 1 }
+  ];
+}
+/* Wahl im Baukasten: Plätze wie im Katalog; face-Teile getrennt nach Augen, Brauen, Nase, Mund, Zeichen */
+const bauGes = ['eyes', 'brows', 'nose', 'mouth'];
+/* Farben eines Volkes (wie cpxSpec) */
+function bauFarben(fc) {
+  const P = CPX_FAC[fc] || CPX_FAC['*'];
+  return { sk: P.sk, hr: P.hr, mt: P.mt, cl: P.cl, ac: P.ac, fur: P.fur, ey: cpxHex(P.ey, 1.35), orb: { de: '#c080ff', he: '#fff0a0', ba: '#e0d4b8', or: '#e0d4b8' }[fc] || '#8fe0ff', gem: '#c03040' };
+}
+/* neuer Charakter: Bauteile eines Volkes, wie das Spiel sie ohne Zufall wählt */
+function bauNeu(fc, sex, role) {
+  const p = cpxParts(fc, role || 'warrior', sex || 'm', {}, null),
+    w = { fc, sex: sex || 'm', role: role || 'warrior', spikes: !!p.spikes, shade: !!p.shade, face: [], xdeko: [], xruest: [] };
+  for (const k of ['head', 'hair', 'beard', 'hat', 'top', 'body', 'gear', 'back', 'mask']) w[k] = p[k] || null;
+  w.shield = p.shield ? (p.shield === true ? 'shield' : p.shield) : null;
+  for (const k of bauGes) w[k] = null;
+  w.K = bauFarben(fc);
+  return w;
+}
+/* Wahl aus den Zügen eines bestehenden Helden (cpxSpec) */
+function bauAusHeld(c) {
+  const B = cpxSpec(c);
+  if (!B) return null;
+  const p = B.p,
+    w = { fc: B.fc, sex: B.sex, role: B.role, spikes: !!p.spikes, shade: !!p.shade, face: [], xdeko: [], xruest: [] };
+  for (const k of ['head', 'hair', 'beard', 'hat', 'top', 'body', 'gear', 'back', 'mask']) w[k] = p[k] || null;
+  w.shield = p.shield ? (p.shield === true ? 'shield' : p.shield) : null;
+  const G = CPX_GESICHT,
+    gruppe = { eyes: G.augen, brows: G.brauen, nose: G.nase, mouth: G.mund };
+  for (const k of bauGes) w[k] = (p.face || []).find(f => gruppe[k].includes(f)) || null;
+  w.face = (p.face || []).filter(f => G.zeichen.includes(f));
+  const kat = bauKatalog(),
+    deko = kat.find(s => s.k === 'xdeko').L;
+  for (const x of p.x || []) (deko.includes(x) ? w.xdeko : w.xruest).push(x);
+  w.K = { ...bauFarben(B.fc), ...Object.fromEntries(Object.keys(bauFarben(B.fc)).map(k => [k, B.K[k]])) };
+  return w;
+}
+/* Bauteile p für cpxMale aus der Wahl w */
+function bauTeile(w) {
+  return {
+    head: w.head,
+    hair: w.hair,
+    beard: w.beard,
+    hat: w.hat,
+    top: w.top,
+    body: w.body,
+    gear: w.gear,
+    shield: w.shield,
+    back: w.back,
+    mask: w.mask,
+    spikes: !!w.spikes,
+    /* Schatten auf den Augen: folgt der Kopfbedeckung (beim Wechsel neu gesetzt) */
+    shade: w.shade === undefined ? cpxSchatten(w.hat) : !!w.shade,
+    face: [...bauGes.map(k => w[k]).filter(Boolean), ...w.face],
+    x: [...w.xdeko, ...w.xruest]
+  };
+}
+/* Raster (32 × 32) der Wahl w */
+function bauRaster(w) {
+  const t = bauTeile(w),
+    K = { gem: '#c03040', ...w.K, lip: w.sex === 'w' ? '#7a2830' : '#4a1818' };
+  /* alle Baukasten-Charaktere werden benannte Helden: mit dem Juwel ihres Artefakts auf der Brust (wie cpxSpec) */
+  return cpxFinish(cpxMale({ ...t, gem: true }, K));
+}
+/* Einreichung (wie baukasten.js sie erwartet) */
+function bauEinreichung(w, f) {
+  const t = bauTeile(w),
+    teile = {};
+  for (const k of ['head', 'hair', 'beard', 'hat', 'top', 'body', 'gear', 'shield', 'back', 'mask']) teile[k] = t[k] || null;
+  teile.spikes = t.spikes;
+  teile.shade = t.shade;
+  teile.face = t.face;
+  teile.x = t.x;
+  return {
+    typ: f.typ || 'neu',
+    ziel: f.ziel || '',
+    vorname: (f.vorname || '').trim(),
+    beiname: (f.beiname || '').trim(),
+    titel: (f.titel || '').trim(),
+    bio: (f.bio || '').trim(),
+    eig: (f.eig || '').trim(),
+    von: (f.von || '').trim(),
+    notiz: (f.notiz || '').trim(),
+    volk: w.fc,
+    sex: w.sex,
+    rolle: w.role,
+    teile,
+    farben: { ...w.K }
+  };
+}
+/* Vornamen, die schon jemandem gehören (Helden und Florens' feste Namen) */
+const bauVergeben = () => {
+  const s = new Set();
+  for (const c in HERO) s.add(HERO[c].n.split(' ')[0].toLowerCase());
+  if (typeof NAMEN_FEST !== 'undefined') for (const n of NAMEN_FEST) s.add(n.toLowerCase());
+  return s;
+};
+/* Fehler einer Einreichung (leer = in Ordnung) */
+function bauFehler(e) {
+  const F = [];
+  if (e.typ === 'ok') return e.ziel ? F : ['Kein Charakter gewählt.'];
+  if (!/^[\p{L}][\p{L}' .-]{1,19}$/u.test(e.vorname)) F.push('Vorname: 2 bis 20 Buchstaben.');
+  else if (e.typ === 'neu' && bauVergeben().has(e.vorname.split(' ')[0].toLowerCase())) F.push(`Den Vornamen „${e.vorname}“ trägt schon ein Charakter – such ihn oben und ändere ihn, oder nimm einen anderen.`);
+  if (e.bio.length < 10) F.push('Bio: mindestens ein Satz.');
+  if (!BAU_ROLLEN[e.rolle]) F.push('Rolle wählen.');
+  return F;
+}
+/* Helden nach Vorname (oder einem Wort des Namens) */
+const bauSuche = q => {
+  q = (q || '').trim().toLowerCase();
+  if (q.length < 2) return [];
+  return Object.keys(HERO).filter(c => HERO[c].n.toLowerCase().split(/[\s-]+/).some(t => t.startsWith(q)));
+};
+const bauVolkN = f => (f === '*' ? 'Wanderer (dient jedem Volk)' : (FAC[f] && FAC[f].n) || f);
+const bauEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+/* ---------- Oberfläche ---------- */
+if (BAU.an && typeof document !== 'undefined' && document.body && document.createElement) bauStart();
+function bauStart() {
+  const st = document.createElement('style');
+  st.textContent = `
+#bau{position:fixed;inset:0;z-index:99999;overflow:auto;background:#15171b;color:#e8e2d0;font:16px/1.4 system-ui,sans-serif;-webkit-text-size-adjust:100%}
+#bau *{box-sizing:border-box}
+#bau .bk-kopf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#1f2228;border-bottom:2px solid #8a6d2c;position:sticky;top:0;z-index:2}
+#bau h1{font-size:20px;margin:0 12px 0 0;color:#e8c050;font-weight:600}
+#bau button{font:inherit;font-size:16px;min-height:44px;padding:6px 14px;border-radius:6px;border:1px solid #8a6d2c;background:#2a2e36;color:#f0e8d0;cursor:pointer}
+#bau button.an{background:#8a6d2c;color:#15171b;font-weight:600}
+#bau button.gross{font-size:18px;padding:10px 20px;background:#c9a24a;color:#15171b;font-weight:600}
+#bau .bk-haupt{display:flex;flex-wrap:wrap;gap:16px;padding:12px;max-width:1100px;margin:0 auto}
+#bau .bk-bild{flex:0 0 280px;position:sticky;top:76px;align-self:flex-start;text-align:center}
+#bau .bk-bild img{width:256px;height:256px;image-rendering:pixelated;border-radius:50%;border:3px solid #8a6d2c;background:#000}
+#bau .bk-bild .klein{width:64px;height:64px;border-width:2px;margin-top:6px}
+#bau .bk-form{flex:1 1 420px;min-width:0}
+#bau label{display:block;margin:10px 0 4px;color:#c9b88a;font-size:14px}
+#bau input[type=text],#bau select,#bau textarea{width:100%;font:inherit;font-size:16px;padding:8px;border-radius:6px;border:1px solid #555;background:#0f1114;color:#f0e8d0}
+#bau textarea{min-height:90px;resize:vertical}
+#bau .zeile{display:flex;gap:8px;flex-wrap:wrap}#bau .zeile>*{flex:1 1 140px}
+#bau details{border:1px solid #3a3e46;border-radius:6px;margin:6px 0;background:#1b1e23}
+#bau summary{padding:10px 12px;cursor:pointer;font-size:17px;min-height:44px}
+#bau summary small{color:#9a9080;margin-left:6px}
+#bau .teile{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;padding:8px}
+#bau .teil{padding:2px;border:2px solid transparent;border-radius:6px;background:#0f1114;min-height:0}
+#bau .teil img{width:100%;aspect-ratio:1;image-rendering:pixelated;display:block}
+#bau .teil.an{border-color:#e8c050}
+#bau .teil.ohne{font-size:14px;color:#c9b88a}
+#bau .farben{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+#bau .farben label{display:flex;align-items:center;gap:6px;margin:0;font-size:15px;color:#e8e2d0}
+#bau input[type=color]{width:44px;height:44px;border:none;background:none;padding:0}
+#bau .meld{margin:10px 0;padding:10px;border-radius:6px;background:#2a2e36}
+#bau .meld.fehl{background:#5a1a1a}#bau .meld.gut{background:#1f4a2a}
+#bau .held{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid #3a3e46;border-radius:6px;margin:6px 0;background:#1b1e23;width:100%;text-align:left;min-height:0}
+#bau .held img{width:56px;height:56px;image-rendering:pixelated;border-radius:50%;flex:none}
+#bau .held b{display:block}#bau .held span{color:#9a9080;font-size:14px}
+#bau .karte{border:1px solid #3a3e46;border-radius:8px;padding:10px;margin:10px 0;background:#1b1e23}
+#bau .karte .kopf{display:flex;gap:10px;align-items:center}
+#bau .karte img{width:96px;height:96px;image-rendering:pixelated;border-radius:50%}
+#bau .karte p{margin:6px 0;white-space:pre-wrap}
+#bau .s-ja{border-color:#4a9a5a}#bau .s-nein{border-color:#9a3a3a;opacity:.7}
+#bau .hinweis{color:#9a9080;font-size:14px}
+#bau .handy{display:none}
+@media (max-width:700px){#bau .bk-bild{position:static;flex-basis:100%}#bau .bk-bild img{width:192px;height:192px}
+#bau .handy{display:block;width:56px;height:56px;image-rendering:pixelated;border-radius:50%;border:2px solid #8a6d2c;margin-left:auto}
+#bau .bk-kopf h1{font-size:18px}}`;
+  document.head.appendChild(st);
+  const root = document.createElement('div');
+  root.id = 'bau';
+  document.body.appendChild(root);
+  document.title = 'Charakter-Baukasten · Die Kampagne';
+  const S = { reiter: 'neu', w: bauNeu('*', 'm', 'warrior'), f: { typ: 'neu' }, offen: 'head', meld: null, held: null, liste: null, key: '' };
+  try {
+    S.key = localStorage.getItem('bauKey') || '';
+  } catch (e) {
+    S.key = '';
+  }
+  const kat = bauKatalog(),
+    bild = w => cpxBild(bauRaster(w), w.K.cl) || '',
+    $ = id => document.getElementById(id);
+  /* Teil-Vorschau: der ganze Charakter mit diesem Teil */
+  const mitTeil = (s, k) => {
+    const w = { ...S.w, face: [...S.w.face], xdeko: [...S.w.xdeko], xruest: [...S.w.xruest] };
+    if (s.viel) {
+      const L = w[s.k];
+      if (k && !L.includes(k)) w[s.k] = [...L.slice(-(BAU.max[s.k] - 1)), k];
+    } else w[s.k] = k;
+    if (s.k === 'hat') w.shade = cpxSchatten(k);
+    return w;
+  };
+  const wahl = (s, k) => (s.viel ? S.w[s.k].includes(k) : S.w[s.k] === k);
+  function teilListe(s) {
+    if (S.offen !== s.k) return '';
+    const L = s.ohne || s.viel ? [null, ...s.L] : s.L;
+    return `<div class="teile">${L.map(k => (k === null ? `<button class="teil ohne${(s.viel ? !S.w[s.k].length : !S.w[s.k]) ? ' an' : ''}" data-s="${s.k}" data-t="">ohne</button>` : `<button class="teil${wahl(s, k) ? ' an' : ''}" data-s="${s.k}" data-t="${k}" title="${k}"><img alt="" src="${bild(mitTeil(s, k))}"></button>`)).join('')}</div>`;
+  }
+  function editor() {
+    const w = S.w,
+      f = S.f,
+      held = f.ziel && HERO[f.ziel];
+    const R = Object.keys(BAU_ROLLEN),
+      voelker = ['*', ...FK];
+    return `
+<div class="bk-haupt"><div class="bk-bild"><img id="bkB" alt="Vorschau" src="${bild(w)}"><br><img class="klein" id="bkBk" alt="" src="${bild(w)}">
+<p class="hinweis">So erscheint der Charakter im Spiel (klein: in Listen).</p></div>
+<div class="bk-form">
+${held ? `<div class="meld">Du änderst <b>${bauEsc(held.n)}</b>. Die Änderung wird geprüft, bevor sie ins Spiel kommt.</div>` : ''}
+<label for="bkVolk">Volk</label><select id="bkVolk">${voelker.map(v => `<option value="${v}"${v === w.fc ? ' selected' : ''}>${bauEsc(bauVolkN(v))}</option>`).join('')}</select>
+<div class="zeile"><div><label for="bkSex">Geschlecht</label><select id="bkSex"><option value="m"${w.sex === 'm' ? ' selected' : ''}>männlich</option><option value="w"${w.sex === 'w' ? ' selected' : ''}>weiblich</option></select></div>
+<div><label for="bkRolle">Rolle</label><select id="bkRolle">${R.map(r => `<option value="${r}"${r === w.role ? ' selected' : ''}>${BAU_ROLLEN[r].n}</option>`).join('')}</select></div></div>
+<p class="hinweis">Volk und Geschlecht setzen die Bauteile auf die Grundform des Volkes zurück.</p>
+<h2 style="font-size:18px;margin:16px 0 4px;color:#e8c050">Bauteile</h2>
+${kat.map(s => `<details data-k="${s.k}"${S.offen === s.k ? ' open' : ''}><summary>${s.n}<small>${s.viel ? `${w[s.k].length} von ${BAU.max[s.k]}` : w[s.k] ? '' : 'ohne'} · ${s.L.length} Teile</small></summary>${teilListe(s)}</details>`).join('')}
+<details data-k="farben"${S.offen === 'farben' ? ' open' : ''}><summary>Farben</summary><div class="farben" style="padding:8px">${BAU.farben.map(([k, n]) => `<label><input type="color" data-farbe="${k}" value="${w.K[k]}"> ${n}</label>`).join('')}</div>
+<div style="padding:0 8px 8px"><button id="bkFarbVolk">Farben des Volkes</button></div></details>
+<h2 style="font-size:18px;margin:16px 0 4px;color:#e8c050">Name und Geschichte</h2>
+<div class="zeile"><div><label for="bkVor">Vorname</label><input type="text" id="bkVor" maxlength="${BAU.len.vorname}" value="${bauEsc(f.vorname)}"></div>
+<div><label for="bkBei">Beiname</label><input type="text" id="bkBei" maxlength="${BAU.len.beiname}" placeholder="z. B. Eisenfaust" value="${bauEsc(f.beiname)}"></div></div>
+<label for="bkTi">Kurz beschrieben</label><input type="text" id="bkTi" maxlength="${BAU.len.titel}" placeholder="z. B. Söldnerkapitänin" value="${bauEsc(f.titel)}">
+<label for="bkBio">Bio (kurz, ein paar Sätze)</label><textarea id="bkBio" maxlength="${BAU.len.bio}">${bauEsc(f.bio)}</textarea>
+<label for="bkEig">Eigenschaften (was kann er oder sie? Die Werte legt die Spielleitung fest)</label><textarea id="bkEig" maxlength="${BAU.len.eig}">${bauEsc(f.eig)}</textarea>
+<label for="bkVon">Dein Name (freiwillig)</label><input type="text" id="bkVon" maxlength="${BAU.len.von}" value="${bauEsc(f.von)}">
+${S.meld ? `<div class="meld ${S.meld[0]}">${S.meld[1]}</div>` : ''}
+<p><button class="gross" id="bkSenden">Speichern und einreichen</button></p>
+<p class="hinweis">Jede Einreichung wird geprüft. Angenommene Charaktere kommen mit dem nächsten Update ins Spiel.</p>
+</div></div>`;
+  }
+  function suche() {
+    const q = S.q || '',
+      L = bauSuche(q),
+      H = S.held && HERO[S.held];
+    return `<div class="bk-haupt"><div class="bk-form">
+<label for="bkQ">Vorname eines Charakters</label><input type="text" id="bkQ" value="${bauEsc(q)}" placeholder="z. B. Kaelen" autocomplete="off">
+${q.length >= 2 && !L.length ? '<p class="hinweis">Niemand gefunden.</p>' : ''}
+${L.map(c => `<button class="held" data-held="${c}"><img alt="" src="${cpxURL(c) || ''}"><div><b>${bauEsc(HERO[c].n)}</b><span>${bauEsc(HERO[c].ti || '')} · ${bauEsc(bauVolkN(HERO[c].hf))}</span></div></button>`).join('')}
+${H ? `<div class="karte"><div class="kopf"><img alt="" src="${cpxURL(S.held) || ''}"><div><b>${bauEsc(H.n)}</b><br><span class="hinweis">${bauEsc(H.ti || '')} · ${bauEsc(bauVolkN(H.hf))}</span></div></div><p>${bauEsc(H.lore || '')}</p>
+<label for="bkNotiz">Anmerkung (freiwillig)</label><input type="text" id="bkNotiz" maxlength="${BAU.len.notiz}">
+<label for="bkVon2">Dein Name (freiwillig)</label><input type="text" id="bkVon2" maxlength="${BAU.len.von}" value="${bauEsc(S.f.von)}">
+${S.meld ? `<div class="meld ${S.meld[0]}">${S.meld[1]}</div>` : ''}
+<p class="zeile"><button class="gross" id="bkOk">✓ Passt so (Approved)</button><button id="bkAendern">✎ Ändern</button></p></div>` : ''}
+</div></div>`;
+  }
+  function pruefen() {
+    const L = S.liste;
+    return `<div class="bk-haupt"><div class="bk-form">
+<label for="bkKey">Schlüssel</label><div class="zeile"><input type="text" id="bkKey" value="${bauEsc(S.key)}" autocomplete="off"><button id="bkLaden">Einreichungen laden</button></div>
+${S.meld ? `<div class="meld ${S.meld[0]}">${S.meld[1]}</div>` : ''}
+${L ? `<p>${L.length} Einreichungen · ${L.filter(e => e.s === 'ja').length} angenommen · ${L.filter(e => !e.s).length} offen</p><p><button id="bkDatei">Angenommene als Datei herunterladen</button></p>
+<p class="hinweis">Die Datei einem Thread geben: <code>node tools/baukasten.js uebernehmen &lt;Datei&gt;</code> – danach ist alles Angenommene mit dem nächsten Push im Spiel.</p>` : ''}
+${(L || [])
+  .slice()
+  .reverse()
+  .map(e => {
+    const H = e.ziel && HERO[e.ziel],
+      img = e.typ === 'ok' ? cpxURL(e.ziel) || '' : bauBildAus(e);
+    return `<div class="karte s-${e.s || 'offen'}"><div class="kopf"><img alt="" src="${img}"><div><b>${bauEsc(e.typ === 'ok' ? (H ? H.n : e.ziel) : `${e.vorname} ${e.beiname || ''}`)}</b><br>
+<span class="hinweis">${{ neu: 'Neuer Charakter', aenderung: `Änderung an ${bauEsc(H ? H.n : e.ziel)}`, ok: 'Passt so (Approved)' }[e.typ]} · ${bauEsc(e.von || 'ohne Namen')} · ${bauEsc((e.t || '').slice(0, 16).replace('T', ' '))}</span></div></div>
+${e.typ !== 'ok' ? `<p>${[e.titel ? `<b>${bauEsc(e.titel)}</b>` : '', bauEsc(bauVolkN(e.volk)), bauEsc((BAU_ROLLEN[e.rolle] || {}).n || e.rolle), e.sex === 'w' ? 'weiblich' : 'männlich'].filter(Boolean).join(' · ')}</p><p>${bauEsc(e.bio)}</p>${e.eig ? `<p><i>Eigenschaften:</i> ${bauEsc(e.eig)}</p>` : ''}` : ''}${e.notiz ? `<p><i>Anmerkung:</i> ${bauEsc(e.notiz)}</p>` : ''}
+<p class="zeile"><button data-st="ja" data-id="${bauEsc(e.id)}"${e.s === 'ja' ? ' class="an"' : ''}>Annehmen</button><button data-st="nein" data-id="${bauEsc(e.id)}"${e.s === 'nein' ? ' class="an"' : ''}>Ablehnen</button></p></div>`;
+  })
+  .join('')}
+</div></div>`;
+  }
+  /* Bild einer Einreichung (Prüfen) */
+  function bauBildAus(e) {
+    try {
+      const t = e.teile,
+        w = { fc: e.volk, sex: e.sex, role: e.rolle, K: e.farben, spikes: t.spikes, shade: t.shade, face: [], xdeko: [], xruest: [] };
+      for (const k of ['head', 'hair', 'beard', 'hat', 'top', 'body', 'gear', 'shield', 'back', 'mask']) w[k] = t[k];
+      for (const k of bauGes) w[k] = null;
+      w.face = t.face || [];
+      w.xruest = t.x || [];
+      return bild(w);
+    } catch (err) {
+      return '';
+    }
+  }
+  function zeichne() {
+    const sy = root.scrollTop;
+    root.innerHTML = `<div class="bk-kopf"><h1>Charakter-Baukasten</h1>
+<button data-reiter="neu"${S.reiter === 'neu' ? ' class="an"' : ''}>Neu bauen</button><button data-reiter="suche"${S.reiter === 'suche' ? ' class="an"' : ''}>Bestehenden suchen</button><button data-reiter="pruefen"${S.reiter === 'pruefen' ? ' class="an"' : ''}>Prüfen</button>
+${S.reiter === 'neu' ? `<img class="handy" id="bkBm" alt="" src="${bild(S.w)}">` : ''}</div>
+${S.reiter === 'neu' ? editor() : S.reiter === 'suche' ? suche() : pruefen()}`;
+    root.scrollTop = sy;
+  }
+  /* nur die Vorschau neu malen (beim Tippen) */
+  const vorschau = () => {
+    const u = bild(S.w);
+    if ($('bkB')) $('bkB').src = u;
+    if ($('bkBk')) $('bkBk').src = u;
+    if ($('bkBm')) $('bkBm').src = u;
+  };
+  const leseForm = () => {
+    const v = id => ($(id) ? $(id).value : '');
+    if ($('bkVor')) Object.assign(S.f, { vorname: v('bkVor'), beiname: v('bkBei'), titel: v('bkTi'), bio: v('bkBio'), eig: v('bkEig'), von: v('bkVon') });
+    if ($('bkVon2')) S.f.von = v('bkVon2');
+  };
+  async function senden(e) {
+    const F = bauFehler(e);
+    if (F.length) {
+      S.meld = ['fehl', F.map(bauEsc).join('<br>')];
+      return zeichne();
+    }
+    S.meld = ['', 'Wird gesendet …'];
+    zeichne();
+    let r = null;
+    try {
+      r = await fetch('/api/baukasten', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(e) });
+    } catch (err) {
+      r = null;
+    }
+    const j = r ? await r.json().catch(() => ({})) : {};
+    if (!r) S.meld = ['fehl', 'Kein Server erreichbar. Im Test-Build bleibt es bei der Vorschau – eingereicht wird nur unter /baukasten.'];
+    else if (r.status === 429) S.meld = ['fehl', 'Zu schnell hintereinander – bitte 20 Sekunden warten und noch einmal speichern.'];
+    else if (!r.ok) S.meld = ['fehl', `Speichern ging nicht: ${bauEsc(j.error || 'Fehler ' + r.status)}.`];
+    else S.meld = ['gut', e.typ === 'ok' ? 'Danke! Deine Zustimmung ist vermerkt.' : 'Gespeichert. Der Charakter wird geprüft; angenommen kommt er mit dem nächsten Update ins Spiel.'];
+    zeichne();
+  }
+  async function laden() {
+    S.key = ($('bkKey') && $('bkKey').value.trim()) || S.key;
+    try {
+      localStorage.setItem('bauKey', S.key);
+    } catch (e) {
+      /* ohne Speicher: Schlüssel nur für diese Sitzung */
+    }
+    try {
+      const r = await fetch('/api/baukasten', { headers: { 'X-Bau-Key': S.key } });
+      if (!r.ok) throw new Error(r.status === 403 ? 'Schlüssel stimmt nicht' : 'Fehler ' + r.status);
+      S.liste = await r.json();
+      S.meld = null;
+    } catch (err) {
+      S.liste = null;
+      S.meld = ['fehl', bauEsc(err.message)];
+    }
+    zeichne();
+  }
+  root.addEventListener('click', ev => {
+    const b = ev.target.closest('button,summary');
+    if (!b) return;
+    if (b.tagName === 'SUMMARY') {
+      ev.preventDefault();
+      const k = b.parentElement.dataset.k;
+      S.offen = S.offen === k ? null : k;
+      leseForm();
+      return zeichne();
+    }
+    const d = b.dataset;
+    if (d.reiter) {
+      leseForm();
+      S.reiter = d.reiter;
+      S.meld = null;
+      if (d.reiter === 'neu' && S.f.typ === 'ok') S.f = { typ: 'neu' };
+      return zeichne();
+    }
+    if (d.s !== undefined) {
+      const s = kat.find(x => x.k === d.s),
+        k = d.t || null;
+      if (s.viel) {
+        const L = S.w[s.k];
+        S.w[s.k] = !k ? [] : L.includes(k) ? L.filter(x => x !== k) : [...L.slice(-(BAU.max[s.k] - 1)), k];
+      } else S.w[s.k] = k;
+      if (s.k === 'hat') S.w.shade = cpxSchatten(k);
+      leseForm();
+      return zeichne();
+    }
+    if (d.held) {
+      S.held = d.held;
+      S.meld = null;
+      return zeichne();
+    }
+    if (d.st) {
+      return fetch('/api/baukasten/status', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Bau-Key': S.key }, body: JSON.stringify({ id: d.id, s: d.st }) })
+        .then(r => {
+          if (!r.ok) throw new Error('Fehler ' + r.status);
+          const e = S.liste.find(x => x.id === d.id);
+          if (e) e.s = d.st;
+          zeichne();
+        })
+        .catch(err => {
+          S.meld = ['fehl', bauEsc(err.message)];
+          zeichne();
+        });
+    }
+    switch (b.id) {
+      case 'bkFarbVolk':
+        S.w.K = bauFarben(S.w.fc);
+        leseForm();
+        return zeichne();
+      case 'bkSenden':
+        leseForm();
+        return senden(bauEinreichung(S.w, S.f));
+      case 'bkOk':
+        leseForm();
+        return senden({ typ: 'ok', ziel: S.held, von: S.f.von, notiz: $('bkNotiz') ? $('bkNotiz').value : '' });
+      case 'bkAendern': {
+        const w = bauAusHeld(S.held),
+          H = HERO[S.held],
+          nm = H.n.split(' ');
+        if (!w) return;
+        S.w = w;
+        S.f = { typ: 'aenderung', ziel: S.held, vorname: nm[0], beiname: nm.slice(1).join(' '), titel: H.ti || '', bio: H.lore || '', eig: '', von: S.f.von || '' };
+        S.reiter = 'neu';
+        S.meld = null;
+        root.scrollTop = 0;
+        return zeichne();
+      }
+      case 'bkLaden':
+        return laden();
+      case 'bkDatei': {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(S.liste.filter(e => e.s === 'ja'), null, 1)], { type: 'application/json' }));
+        a.download = 'baukasten-angenommen.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        return;
+      }
+    }
+  });
+  root.addEventListener('change', ev => {
+    const t = ev.target;
+    if (t.id === 'bkVolk' || t.id === 'bkSex') {
+      leseForm();
+      const fc = $('bkVolk').value,
+        sex = $('bkSex').value;
+      S.w = bauNeu(fc, sex, S.w.role);
+      return zeichne();
+    }
+    if (t.id === 'bkRolle') S.w.role = t.value;
+  });
+  root.addEventListener('input', ev => {
+    const t = ev.target;
+    if (t.dataset && t.dataset.farbe) {
+      S.w.K[t.dataset.farbe] = t.value;
+      return vorschau();
+    }
+    if (t.id === 'bkQ') {
+      S.q = t.value;
+      S.held = null;
+      zeichne();
+      const q = $('bkQ');
+      q.focus();
+      q.setSelectionRange(q.value.length, q.value.length);
+    }
+  });
+  /* nach dem Ändern einer Farbe die Teil-Vorschauen nachziehen */
+  root.addEventListener('change', ev => ev.target.dataset && ev.target.dataset.farbe && (leseForm(), zeichne()));
+  zeichne();
+}
 
     </script>
   </body>
