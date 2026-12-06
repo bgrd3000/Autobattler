@@ -9733,3 +9733,70 @@ body[data-bt='units'] #fbBtn {
   width: 22px;
   height: 22px;
 }
+
+/* Bewährt (31-bewaehrt.js): Winkel am Regiment, gesperrte Kombination in der Bauliste, Erklär-Fenster */
+.bwm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 3px;
+  vertical-align: -2px;
+  border-radius: 4px;
+  background: #3a2c08;
+  color: #f2c64c;
+  box-shadow: 0 0 0 1px #f2c64c inset;
+}
+.bwm .bwi {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+.bwm.big {
+  width: 26px;
+  height: 26px;
+  margin: 0 4px 0 0;
+  vertical-align: -5px;
+}
+.bwm.big .bwi {
+  width: 20px;
+  height: 20px;
+}
+.dpc .bwm {
+  position: absolute;
+  left: 2px;
+  top: 16px;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+}
+.dpc .bwm .bwi {
+  width: 10px;
+  height: 10px;
+}
+.opt.bwlock {
+  opacity: 0.6;
+  border-style: dashed;
+}
+.opt .bwl {
+  display: block;
+  color: #e9b872;
+  font-style: normal;
+}
+.smin.bwin {
+  width: min(420px, 100%);
+}
+.smin.bwin p {
+  margin: 8px 0;
+  line-height: 1.45;
+}
+.smin.bwin .rok {
+  display: block;
+  margin: 12px auto 0;
+}
+/* Ende Bewährt */
+
+body:has(#bewM) #fbBtn {
+  display: none;
+}

@@ -27,6 +27,7 @@ chk(FK.every(f => treeCols(f).cols.flat().every(t => !U[t].rsec)), 'nicht im Ein
   S.units.push(bz);
   chk(/Blutschwur/.test(cmbHint(sh)) && /Geheime Kombinationen/.test(cmbHint(bz)), 'mit der seltenen Einheit sichtbar');
   /* Kombinieren im Spiel */
+  sh.bw = bz.bw = 1; /* bewährt (31-bewaehrt.js) */
   S.selU = [bz.uid, sh.uid];
   combineA();
   const a = S.units.find(u => u.uid === bz.uid);

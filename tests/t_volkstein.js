@@ -19,6 +19,7 @@
   S.stash = [];
   const a = mk('gWF', ''),
     b = mk('gSN', '');
+  a.bw = b.bw = 1; /* bewährt (31-bewaehrt.js) */
   S.units.push(a, b);
   const line = () => buildOpts({}, armyPairs()).find(x => /Fäulnisflut/.test(x)) || '';
   chk(/ disabled/.test(line()) && /Dunkelheit-Stein/.test(line()) && /fehlt/.test(line()), 'Paar-Liste ohne Stein: gesperrt, nennt den Stein');

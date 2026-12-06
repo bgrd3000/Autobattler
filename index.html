@@ -9769,6 +9769,73 @@ body[data-bt='units'] #fbBtn {
   height: 22px;
 }
 
+/* Bewährt (31-bewaehrt.js): Winkel am Regiment, gesperrte Kombination in der Bauliste, Erklär-Fenster */
+.bwm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 3px;
+  vertical-align: -2px;
+  border-radius: 4px;
+  background: #3a2c08;
+  color: #f2c64c;
+  box-shadow: 0 0 0 1px #f2c64c inset;
+}
+.bwm .bwi {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+.bwm.big {
+  width: 26px;
+  height: 26px;
+  margin: 0 4px 0 0;
+  vertical-align: -5px;
+}
+.bwm.big .bwi {
+  width: 20px;
+  height: 20px;
+}
+.dpc .bwm {
+  position: absolute;
+  left: 2px;
+  top: 16px;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+}
+.dpc .bwm .bwi {
+  width: 10px;
+  height: 10px;
+}
+.opt.bwlock {
+  opacity: 0.6;
+  border-style: dashed;
+}
+.opt .bwl {
+  display: block;
+  color: #e9b872;
+  font-style: normal;
+}
+.smin.bwin {
+  width: min(420px, 100%);
+}
+.smin.bwin p {
+  margin: 8px 0;
+  line-height: 1.45;
+}
+.smin.bwin .rok {
+  display: block;
+  margin: 12px auto 0;
+}
+/* Ende Bewährt */
+
+body:has(#bewM) #fbBtn {
+  display: none;
+}
+
 </style>
     <style>
 /* Autobattler · Spieloberfläche im Pixel-Stil, dunkler Stein – liegt über style.css
@@ -29368,6 +29435,82 @@ function alcCombine() {
   if (o) S.msg = `Alchemie: <b>${o.n}</b> – ${o.d}`;
 }
 
+/* Autobattler · Bewährt (Florens, 6.12.): Kombinieren zur nächsten Stufe geht nur mit Regimentern, die schon eine
+   Schlacht mitgemacht haben.
+   - Bewährt (u.bw) wird ein Regiment, sobald es in einer eigenen Schlacht aufgestellt war (Haken „battle“).
+   - Ein frisch kombiniertes Regiment ist neu und muss sich erst wieder bewähren.
+   - Verschmelzen (★) bleibt frei; das Ergebnis ist bewährt, wenn eines der beiden es war.
+   - Gilt für den Spieler. Die KI kombiniert weiter nach Runde (32-ai.js: Stufe 2 ab Runde 3, Stufe 3 ab Runde 5).
+   Abschalten: BEW.on = false. Marker (bewMark), gesperrte Bau-Option (bewOpt) und Erklär-Fenster (bewPopup) stehen
+   hier; 42-panels.js, 42-deploy.js und 42-armeelager.js rufen sie nur auf. */
+const BEW = { on: true, key: 'bewSeen' };
+const bewOk = u => !BEW.on || !!(u && u.bw),
+  bewPair = (a, b) => bewOk(a) && bewOk(b),
+  bewSVG = () => '<svg class="bwi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-6 7 6M5 19l7-6 7 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  /* Abzeichen an einem Regiment: Winkel = bewährt; nichts, solange es neu ist */
+  bewMark = u => (BEW.on && u && u.bw ? `<i class="bwm" title="Bewährt: hat eine Schlacht geschlagen">${bewSVG()}</i>` : ''),
+  /* Bau-Option „Kombinieren“: gesperrt, solange ein Regiment nicht bewährt ist → { cls, note } */
+  bewOpt = p => {
+    if (!BEW.on || p.k !== 'c' || bewPair(p.a, p.c)) return { cls: '', note: '' };
+    const neu = [p.a, p.c].filter(u => !bewOk(u)).map(u => U[u.t].n);
+    return { cls: ' bwlock', note: `<em class="bwl">Erst nach einer Schlacht – noch nicht bewährt: ${[...new Set(neu)].join(', ')}</em>` };
+  };
+/* Nach der eigenen Schlacht: alle aufgestellten Regimenter sind bewährt */
+hookOn('battle', () => {
+  if (typeof S === 'undefined' || !S || !S.units) return;
+  S.units.forEach(u => {
+    if (u.pos && !isK(u)) u.bw = 1;
+  });
+});
+combineA = huelle('combineA', combineA, function (weiter) {
+  const [a, b] = S.selU.map(gu);
+  if (BEW.on && a && b && comboOf(a, b) && !bewPair(a, b)) {
+    S.msg = 'Kombinieren geht erst, wenn beide Regimenter eine Schlacht mitgemacht haben.';
+    bewPopup();
+    return;
+  }
+  const n = S.units.length,
+    r = weiter();
+  if (a && S.units.length < n) a.bw = 0; /* das neue Regiment muss sich erst bewähren */
+  return r;
+});
+mergeA = huelle('mergeA', mergeA, function (weiter) {
+  const [a, b] = S.selU.map(gu),
+    bw = a && b && (a.bw || b.bw);
+  const r = weiter();
+  if (a && bw) a.bw = 1;
+  return r;
+});
+/* Erklär-Fenster: einmal je Gerät von selbst, wenn zum ersten Mal eine gesperrte Kombination in der Bauliste steht
+   (nicht im Tutorial), und jedes Mal, wenn der Spieler eine gesperrte Kombination antippt */
+function bewPopup() {
+  if (typeof document === 'undefined' || !document.body || document.getElementById('bewM')) return;
+  const d = document.createElement('div');
+  d.id = 'bewM';
+  d.className = 'rep on';
+  d.setAttribute('role', 'dialog');
+  d.setAttribute('aria-label', 'Bewährte Regimenter');
+  d.innerHTML = `<div class="smin bwin"><h2><span class="bwm big">${bewSVG()}</span> Bewährt</h2><p>Zur nächsten Stufe <b>kombinieren</b> kannst du nur Regimenter, die schon <b>eine Schlacht mitgemacht</b> haben.</p><p>Stell sie auf: Nach der Schlacht tragen sie den Winkel <span class="bwm">${bewSVG()}</span> und sind bewährt. Ein frisch kombiniertes Regiment ist neu und muss sich erst wieder bewähren.</p><p class="note">Verschmelzen gleicher Regimenter (★) geht jederzeit.</p><button class="btn pri rok" data-bw="ok">Verstanden</button></div>`;
+  d.addEventListener('click', e => {
+    if (e.target === d || e.target.closest('[data-bw]')) d.remove();
+  });
+  document.body.appendChild(d);
+  try {
+    localStorage.setItem(BEW.key, '1');
+  } catch (e) {}
+}
+if (typeof document !== 'undefined' && typeof SERVER === 'undefined')
+  hookOn('render', () => {
+    if (!BEW.on || !S || S.phase !== 'build' || S.step !== 'build' || (typeof TUT !== 'undefined' && TUT.on)) return;
+    let seen = true;
+    try {
+      seen = !!localStorage.getItem(BEW.key);
+    } catch (e) {}
+    if (seen) return;
+    const us = S.units.filter(u => !isK(u));
+    if (us.some((a, i) => us.slice(i + 1).some(b => comboOf(a, b) && !bewPair(a, b)))) bewPopup();
+  });
+
 /* Autobattler · KI-Gegner (AIN: Namen der KI-Heere, zufällig gezogen, nie doppelt in einem Feldzug) */
 const AIN = [
   'Aschenbanner',
@@ -47529,7 +47672,7 @@ function buildOpts(B, prs) {
       if (seen.has(key)) return;
       seen.add(key);
       op.push(
-        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-ro="${roleOf({ t: p.res })}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>${p.k === 'm' ? 'Verschmelzen' : 'Kombinieren'}: ${U[p.res].n} ${'★'.repeat(p.s)}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n} + ${U[p.c.t].n}</em>${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : typeof mergeIn === 'function' ? mergeIn(p.a, p.c) : ''}<em class="pv">→ ${p.k === 'm' ? prevMerge(isRareU(p.c.t) ? p.c : p.a) : prevComb(p.a, p.c, p.res)}</em></span></button>`
+        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${typeof bewOpt === 'function' ? bewOpt(p).cls : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-ro="${roleOf({ t: p.res })}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>${p.k === 'm' ? 'Verschmelzen' : 'Kombinieren'}: ${U[p.res].n} ${'★'.repeat(p.s)}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n}${typeof bewMark === 'function' ? bewMark(p.a) : ''} + ${U[p.c.t].n}${typeof bewMark === 'function' ? bewMark(p.c) : ''}</em>${typeof bewOpt === 'function' ? bewOpt(p).note : ''}${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : typeof mergeIn === 'function' ? mergeIn(p.a, p.c) : ''}<em class="pv">→ ${p.k === 'm' ? prevMerge(isRareU(p.c.t) ? p.c : p.a) : prevComb(p.a, p.c, p.res)}</em></span></button>`
       );
     });
   }
@@ -48565,7 +48708,7 @@ function alUnit(u, selSl, selCh, selIt, freeN) {
     lead = canLead(u),
     open = AL.open.has(u.uid),
     rank = typeof dpRank === 'function' ? dpRank(u) : `<em class="dpq"><b>${'★'.repeat(u.s || 1)}</b></em>`,
-    head = `<div class="alh"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><span class="aln"><strong>${uname(u.t, u.el)}</strong>${rank}</span>${typeof roleTag === 'function' ? roleTag(u.t) : ''}${u.pos ? '<span class="alf">Feld</span>' : ''}${open ? `<button class="almore on" data-a="alMore" data-v="${u.uid}" aria-expanded="true">weniger ▴</button>` : ''}</div>`,
+    head = `<div class="alh"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><span class="aln"><strong>${uname(u.t, u.el)}</strong>${rank}${typeof bewMark === 'function' ? bewMark(u) : ''}</span>${typeof roleTag === 'function' ? roleTag(u.t) : ''}${u.pos ? '<span class="alf">Feld</span>' : ''}${open ? `<button class="almore on" data-a="alMore" data-v="${u.uid}" aria-expanded="true">weniger ▴</button>` : ''}</div>`,
     more = `<button class="almore bar" data-a="alMore" data-v="${u.uid}" aria-expanded="false">mehr ▾</button>`,
     /* „Charakter zuweisen“: groß, wenn einer gewählt ist; klein, solange einer im Stab wartet */
     addCh = !ch && lead && (selCh || freeN) ? `<button class="almc add${selCh ? ' ctgt' : ''}" data-a="alCh" data-v="${u.uid}" title="Charakter zuweisen" aria-label="Charakter zuweisen"><span class="alplus">＋♛</span><span class="alt">${selCh ? 'zuweisen' : 'Charakter'}</span></button>` : '',
@@ -48881,7 +49024,7 @@ const dpQT = q => (typeof qTier === 'function' ? qTier(q) : q >= 7 ? 3 : q >= 4 
   dpQ = (u, long) => (u.q > 0 ? `<i class="dpg t${dpQT(u.q)}" title="Güte ${u.q}">${long ? 'Güte ' : ''}${u.q}</i>` : ''),
   dpRank = u => (isK(u) ? '' : `<em class="dpq"><b>${'★'.repeat(u.s || 1)}</b>${dpQ(u)}</em>`);
 function dpChipHTML(u) {
-  return `<button class="rsvc dpc${u.pos ? ' on' : ''}${S.selU.includes(u.uid) ? ' sel' : ''}" data-a="dpu" data-v="${u.uid}" data-drag="${u.uid}" title="${uname(u.t, u.el)} · ${RL[ROLE[u.t]] ? RL[ROLE[u.t]].n : ''}"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><i class="dpr">${rolSVG(u.t)}</i>${u.pos ? '<i class="dpk">✓</i>' : ''}${u.ch ? '<i class="dph" title="mit Charakter">♛</i>' : ''}${dpRank(u)}<small>${uname(u.t, u.el)}</small></button>`;
+  return `<button class="rsvc dpc${u.pos ? ' on' : ''}${S.selU.includes(u.uid) ? ' sel' : ''}" data-a="dpu" data-v="${u.uid}" data-drag="${u.uid}" title="${uname(u.t, u.el)} · ${RL[ROLE[u.t]] ? RL[ROLE[u.t]].n : ''}"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><i class="dpr">${rolSVG(u.t)}</i>${u.pos ? '<i class="dpk">✓</i>' : ''}${u.ch ? '<i class="dph" title="mit Charakter">♛</i>' : ''}${dpRank(u)}${typeof bewMark === 'function' ? bewMark(u) : ''}<small>${uname(u.t, u.el)}</small></button>`;
 }
 /* Kopf der Heerliste, immer zwei Zeilen hoch (sonst springt die Liste beim Auswählen):
    ohne Auswahl Feldbelegung und Hinweis; mit Auswahl Name, Rolle, Knöpfe und darunter Werte bzw. Meldung */
@@ -49394,7 +49537,7 @@ function rulesHTML() {
       'Bedienung',
       ul([
         `<b>Draft:</b> Einen Stein antippen = nehmen. ⓘ zeigt, was daraus wird; ✓ = der Partner liegt schon in deinem Lager.`,
-        `<b>Einheitenbaum</b> (Knopf im Draft und beim Bauen, sonst im Menü): Zwei verschiedene Einheiten einer Stufe ergeben eine der nächsten Stufe. Eine Einheit antippen hebt ihre Linie hervor und zeigt Werte, Herkunft und was daraus wird. Unter jeder Einheit stehen die nötigen Steine: gefüllt = im Lager, hohl = fehlt, umrandet = steckt schon in einem Regiment.`,
+        `<b>Einheitenbaum</b> (Knopf im Draft und beim Bauen, sonst im Menü): Zwei verschiedene Einheiten einer Stufe ergeben eine der nächsten Stufe – kombinieren kannst du nur <b>bewährte</b> Regimenter: solche, die schon eine Schlacht mitgemacht haben (Winkel am Regiment). Ein frisch kombiniertes Regiment muss sich erst wieder bewähren; Verschmelzen (★) geht jederzeit. Eine Einheit antippen hebt ihre Linie hervor und zeigt Werte, Herkunft und was daraus wird. Unter jeder Einheit stehen die nötigen Steine: gefüllt = im Lager, hohl = fehlt, umrandet = steckt schon in einem Regiment.`,
         `<b>Armeeliste:</b> Im Einheitenbaum setzt du mit „Auf die Armeeliste“ eine Einheit auf deine Liste; mit − und + stellst du ein, wie viele Regimenter dieser Sorte du willst. Im Draft und beim Bauen steht dann, was noch fehlt und was als Nächstes zu bauen ist; passende Steine im Pack und passende Bau-Optionen sind markiert. Im Baum: gestrichelt = zu bauen, gold = jetzt baubar, grün = im Heer. Steht die Einheit schon im Heer, gilt der Eintrag einem weiteren Regiment.`,
         `<b>Bauen:</b> Eine Option unter „Jetzt möglich“ antippen baut sofort. In der Armee zwei Einheiten antippen: verschmelzen (gleiche) oder kombinieren (verschiedene). Gegenstände kommen im Reiter „Armeelager“ auf den passenden Platz (ziehen oder erst Gegenstand, dann Platz antippen).`,
         `<b>Aufstellen:</b> Unter der Karte steht die Heerliste mit allen Regimentern (nach Rolle geordnet, ✓ = steht auf dem Feld). Regiment antippen, dann auf die Karte tippen: Es rückt an die nächste passende Stelle im hellen Aufstellungsstreifen, und das nächste Regiment der Reserve ist gleich gewählt. Ziehen geht auch (am Handy in der Liste kurz halten). Umstellen: Regiment antippen und neue Stelle tippen; zwei aufeinander gezogen tauschen die Plätze. Ist das Feld voll, wechselt ein gewähltes Reserve-Regiment mit dem angetippten auf dem Feld. „↩ Reserve“ holt das gewählte Regiment vom Feld. Zoomen: zwei Finger, Mausrad oder die Knöpfe + − ⟲ in der Karte; gezoomt verschiebt ein Finger auf freiem Boden den Ausschnitt.`,
