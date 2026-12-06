@@ -18539,8 +18539,11 @@ for (const c in U) {
   }
   if (UNIK[T.fac] === c) {
     T.unik = c;
-    T.hp = Math.round(T.hp * UNIKQ.hp);
-    if (T.lpm) T.lpm = +(T.lpm * UNIKQ.hp).toFixed(2);
+    /* LP hängen an der Mannzahl (LP = Mann × LP je Mann): erst LP je Mann anheben, daraus die LP */
+    if (T.lpm && T.tr) {
+      T.lpm = +(T.lpm * UNIKQ.hp).toFixed(2);
+      T.hp = Math.max(1, Math.round(T.tr * T.lpm));
+    } else T.hp = Math.round(T.hp * UNIKQ.hp);
     T.atk += UNIKQ.atk;
     T.val = +(T.val * UNIKQ.val).toFixed(1);
     T.dx = `${T.dx ? T.dx + '. ' : ''}Einzigartig: nur einmal im Heer, dafür stärker`;

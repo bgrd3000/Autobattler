@@ -195,12 +195,12 @@ const clean = h => !/undefined|NaN|\[object/.test(h);
 {
   chk(HEROQ0.spec === 0.08, 'besonderes Feld nur noch zu 8 %');
   const K = Object.keys(SITE2);
-  chk(K.length === 20 && Object.keys(HSITE).length === 25, `20 neue Orte, zusammen ${Object.keys(HSITE).length}`);
+  chk(K.length === 25 && Object.keys(HSITE).length === 30, `25 neue Orte (20 + 5 Elementar-Orte), zusammen ${Object.keys(HSITE).length}`);
   chk(K.every(k => MAPS.some(M => M.site === k && !M.big) && MAPS.some(M => M.site === k && M.big)), 'jeder neue Ort hat eine normale und eine große Karte');
   chk(K.every(k => MOOD[k] && MOOD[k].dk && MOOD[k].lt), 'jeder neue Ort hat eine Stimmung');
   chk(!mapPool(1, 12).concat(mapPool(12, 12)).some(i => MAPS[i].site), 'Orte nie in der normalen Kartenwahl');
   const bios = new Set(K.map(k => MAPS.find(M => M.site === k).bio || ''));
-  chk(bios.size === 8, `Orte in allen acht Landschaften (${[...bios].map(bioName).join(', ')})`);
+  chk(bios.size === 10, `Orte in zehn Landschaften (${[...bios].map(bioName).join(', ')})`);
   /* jede Belohnung, für dich und für ein KI-Heer */
   const bad = [];
   for (const k of K) {
@@ -246,7 +246,7 @@ const clean = h => !/undefined|NaN|\[object/.test(h);
   chk(S.map.hsite && S.map.hsite.k === 'schmiede' && S.map.hsite.mood === 'schmiede', 'Ort in der Mitte, mit Stimmung');
   /* Regeln verraten nur die ersten fünf Orte */
   const rr = heroRules(L => L.join(' '));
-  chk(/25 solcher Orte/.test(rr) && !/Glasmeer/.test(rr), 'Regeln: Zahl der Orte, keine Namen der neuen');
+  chk(/30 solcher Orte/.test(rr) && !/Glasmeer/.test(rr), 'Regeln: Zahl der Orte, keine Namen der neuen');
 }
 
 /* ── der feindliche General ── */
