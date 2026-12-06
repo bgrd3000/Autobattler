@@ -23,4 +23,17 @@ function regVolkTeil(f, T) {
   for (const k in T) (VTEIL[k] = VTEIL[k] || {})[f] = T[k];
 }
 const volkTeil = k => ({ ...(VTEIL[k] || {}) }),
-  volkTeilFlach = k => Object.assign({}, ...Object.values(VTEIL[k] || {}));
+  volkTeilFlach = k => Object.assign({}, ...Object.values(VTEIL[k] || {})),
+  /* Volk im Satz (02-sprache.js): Formen aus dem Volkspaket (Teil „namensformen“: { n, g, d, a, pl }), sonst Mehrzahl mit Artikel.
+     prVolk('mit', 'zw') → „mit den Zwergen“, prVolk('gegen', 'gr') → „gegen den Welkenden Hain“ */
+  volkFall = (f, fall) => {
+    const N = (VTEIL.namensformen || {})[f],
+      n = typeof FAC !== 'undefined' && FAC[f] ? FAC[f].n : f;
+    return (N && N[fall]) || (fall === 'd' ? 'den ' + sprN(n) : fall === 'g' ? 'der ' + n : fall === 'a' || fall === 'n' ? 'die ' + n : n);
+  },
+  /* Mehrzahl? (Verbform: „die Zwerge schicken“, „die Moorbrut schickt“) */
+  volkPl = f => {
+    const N = (VTEIL.namensformen || {})[f];
+    return N ? !!N.pl : true;
+  },
+  prVolk = (p, f, fall) => prForm(p, volkFall(f, prFall(p, fall)));

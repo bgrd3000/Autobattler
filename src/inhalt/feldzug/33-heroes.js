@@ -135,7 +135,7 @@ const heroRecP = q => Math.min(HEROQ.recMax, HEROQ.rec * Math.max(0, q || 0));
     heroFound().push(c);
     Object.assign(ch, heroMake(c, ch.id), { q: Math.max(ch.q || 0, HEROQ.q) });
     S.heroNew = { c, src: 'rec', base };
-    S.msg = `Statt des ${CHR[base].n} meldet sich ${heroName(c)}!`;
+    S.msg = `Statt ${chFall(base, 'g')} meldet sich ${heroName(c)}!`;
   });
 }
 
@@ -475,7 +475,7 @@ function heroModal() {
       ch = heroMake(N.c, -1); /* nur zur Anzeige */
     body =
       head('Ein Held!', H.n) +
-      `<div class="rtok hpt">${heroSVG(N.c, 1)}</div><h3>${H.ti}</h3><p class="note">${N.site ? HSITE[N.site].n + ' – ' : ''}${HSRC[N.src] || ''}${N.base && CHR[N.base] ? ` (statt des ${CHR[N.base].n})` : ''} · ${RKN[H.rk]}${H.hf === '*' ? ' · Wanderer' : ''}</p><p class="hlore">„${H.lore}“</p><p class="rab"><b>Wirkung</b> – ${chTxt(ch)}</p><p class="rab"><b>${RELI[A].n}</b> (Artefakt, schon angelegt) – ${relDescQ(A, HEROQ.aq)}</p>${N.rep ? `<p class="note">${N.rep}</p>` : ''}`;
+      `<div class="rtok hpt">${heroSVG(N.c, 1)}</div><h3>${H.ti}</h3><p class="note">${N.site ? HSITE[N.site].n + ' – ' : ''}${HSRC[N.src] || ''}${N.base && CHR[N.base] ? ` (statt ${chFall(N.base, 'g')})` : ''} · ${RKN[H.rk]}${H.hf === '*' ? ' · Wanderer' : ''}</p><p class="hlore">„${H.lore}“</p><p class="rab"><b>Wirkung</b> – ${chTxt(ch)}</p><p class="rab"><b>${RELI[A].n}</b> (Artefakt, schon angelegt) – ${relDescQ(A, HEROQ.aq)}</p>${N.rep ? `<p class="note">${N.rep}</p>` : ''}`;
   } else if (N.art) {
     body =
       head('Glückwunsch', HSITE[N.site].n) +

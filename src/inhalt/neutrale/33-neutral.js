@@ -107,7 +107,7 @@ function neuLoot() {
 ROUTETAGS.push(i => {
   if (!S.rneu || S.rneu.i !== i) return '';
   const nx = S.ai[S.round % S.ai.length];
-  return `<span class="hspec">⚔ <b>${NEUF[S.rneu.f].n}</b> halten dieses Feld – du kämpfst gegen sie statt gegen ${nx ? nx.n : 'das nächste Heer'}. Doppelte Beute.</span>`;
+  return `<span class="hspec">⚔ <b>${NEUF[S.rneu.f].n}</b> halten dieses Feld – du kämpfst gegen sie statt ${nx ? prName('gegen', nx.n) : 'gegen das nächste Heer'}. Doppelte Beute.</span>`;
 });
 hookOn('round', () => {
   if (!neuOn()) return;

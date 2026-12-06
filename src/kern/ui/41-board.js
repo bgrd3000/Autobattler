@@ -16,7 +16,7 @@ function placeAt(u, x, y) {
   x = Math.max(F.w / 2, Math.min(GW - F.w / 2, x));
   y = Math.max(zoneY(u.t) + F.d / 2, Math.min(GH - 0.3 - F.d / 2, y));
   if (!spotRect(baked(S.map), P.cls, x, y, F.w, F.d)) {
-    S.msg = `Zu nah am Wasser oder zu tief für ${P.n} (Wattiefe ${fmt(CL[P.cls].wd)}).`;
+    S.msg = `Zu nah am Wasser oder zu tief ${prUN('für', P.n, 'a', 1)} (Wattiefe ${fmt(CL[P.cls].wd)}).`;
     return;
   }
   if (

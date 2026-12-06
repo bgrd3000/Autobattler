@@ -328,7 +328,7 @@ function ordUI(u) {
     F = FM[k];
   const h = F ? `<span class="olab">Formation:</span><span class="ofm">${F.ic ? ico(F.ic) : ''}${F.n}</span>` : '';
   const lead = u.ch
-    ? `Geführt von ${CHR[u.ch.c].n} (${RKN[CHR[u.ch.c].rk]}) – immer in Befehlsweite.`
+    ? `Geführt ${prCh('von', u.ch.c)} (${RKN[CHR[u.ch.c].rk]}) – immer in Befehlsweite.`
     : 'Folgt dem Plan des Generals, wenn es in Befehlsweite steht – sonst handelt es selbst.';
   return { h, d: `${F && k !== 'line' ? F.n + ': ' + F.d + ' ' : ''}${lead}` };
 }
@@ -367,9 +367,9 @@ function evTxt(e) {
   if (e.k === 'brk') return `${who}: ${n} bricht durch – schneller und mit Wucht für die nächsten Schläge.`;
   if (e.k === 'rewind') return `${who}: ${n} dreht die Zeit zurück.`;
   if (e.k === 'use') return `${who}: ${n} setzt ${e.nm || 'einen Trank'} ein.`;
-  if (e.k === 'chfall') return `${who}: ${CHR[e.c] ? CHR[e.c].n : 'Held'} in ${n} ist gefallen.`;
+  if (e.k === 'chfall') return `${who}: ${CHR[e.c] ? CHR[e.c].n : 'Held'} (${n}) ist gefallen.`;
   if (e.k === 'revive') return `${who}: ${n} kehrt ins Leben zurück.`;
-  if (e.k === 'soul') return `${who}: ${n} fängt die Seelen von ${tn} – sie kämpfen nun für ${e.side ? 'den Gegner' : 'dich'}.`;
+  if (e.k === 'soul') return `${who}: ${n} fängt die Seelen ${prUN('von', tn, 'd', 1)} – sie kämpfen nun für ${e.side ? 'den Gegner' : 'dich'}.`;
   return e.k === 'terra'
     ? `${who}: ${n} verändert das Gelände.`
     : e.k === 'blink'
@@ -405,7 +405,7 @@ function cmbHint(u) {
         return { o, r };
       })
       .filter(({ o }) => !isRareU(o) || own.has(o)),
-    rmg = isRareU(u.t) ? ` Mehr Sterne durch Verschmelzen mit ${U[u.t].src.map(t => U[t].n).join(', ')} (gleiche Sterne).` : '';
+    rmg = isRareU(u.t) ? ` Mehr Sterne durch Verschmelzen mit ${U[u.t].src.map(t => uFall(t, 'd')).join(', ')} (gleiche Sterne).` : '';
   if (!l.length)
     return `<p class="cmb">${isRareU(u.t) ? 'Seltene Einheit: keine Kombination.' + rmg : U[u.t].tier >= 3 ? 'Höchste Stufe: keine weitere Kombination.' : 'Keine Kombination für diese Einheit.'}</p>`;
   l.sort((a, b) => own.has(b.o) - own.has(a.o));

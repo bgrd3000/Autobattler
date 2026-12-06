@@ -36,7 +36,7 @@ const BARK = {
     mage: ['Ich halte euch die Magie vom Leib.', 'Bleibt in meiner Nähe. Es wird hell werden.'],
     off: ['Reihen ordnen! Ich bin jetzt euer Hauptmann.', 'Auf mein Zeichen.', 'Haltet die Linie, dann halte ich euch.']
   },
-  reply: [n => `Für ${n}!`, n => `Wir folgen ${n}!`, () => 'Jawohl!', () => 'Zu Befehl!']
+  reply: [c => `${gross(prCh('für', c))}!`, c => `Wir folgen ${chFall(c, 'd')}!`, () => 'Jawohl!', () => 'Zu Befehl!']
 };
 const BK = { t: 0, tm: 0, ts: 0 },
   bkPick = L => (L && L.length ? L[rnd(L.length)] : ''),
@@ -158,7 +158,7 @@ if (typeof dpPut === 'function') {
     if (ch && u && u.ch === ch) {
       const n = CHR[ch.c].n,
         rep = bkPick(BARK.reply);
-      bark(n, bkPick(BARK.lead[bkLead(ch)]), `${U[u.t].n}: „${rep(n)}“`, u);
+      bark(n, bkPick(BARK.lead[bkLead(ch)]), `${U[u.t].n}: „${rep(ch.c)}“`, u);
     }
     return r;
   });

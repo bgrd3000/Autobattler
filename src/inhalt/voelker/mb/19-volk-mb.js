@@ -340,9 +340,9 @@
     },
     txt: {
       moor0: e => `${e.side ? 'Gegner' : 'Du'}: Vor der Moorbrut wird der Boden zu Morast.`,
-      mfj: (e, who, n, tn) => `${who}: Das Moorfieber springt von ${n} auf ${tn} über.`,
+      mfj: (e, who, n, tn) => `${who}: Das Moorfieber springt ${prUN('von', n)} ${prUN('auf', tn, 'a')} über.`,
       ratF: (e, who, n) => `${who}: ${n} ruft eine Rattenflut aus dem Moor.`,
-      hyB: (e, who, n, tn) => `${who}: Ein Kopf von ${n} beißt ${tn} (${e.v}).`,
+      hyB: (e, who, n, tn) => `${who}: Ein Kopf ${prUN('von', n)} beißt ${tn} (${e.v}).`,
       hyK: (e, who, n) => `${who}: ${n} verliert einen Kopf – noch ${e.v}.`,
       hyN: (e, who, n) => `${who}: ${n} wächst ein Kopf nach – jetzt ${e.v}.`
     },

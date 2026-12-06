@@ -183,7 +183,7 @@ function bossWin(P) {
   if (at && U[at]) {
     const u = mk(at, '', Math.min(10, Math.floor(S.round / 3)));
     u.s = BOSSQ.ally;
-    u.gn = `Gefolge von ${P.n}`;
+    u.gn = `Gefolge ${prName('von', P.n)}`;
     S.units.push(u);
     out.push(`<b>${U[at].n}</b> (${'★'.repeat(u.s)}) aus dem Gefolge schließen sich dir an`);
   }
@@ -228,7 +228,7 @@ function bossLoss(r) {
 ROUTETAGS.push(i => {
   const P = S.rboss;
   if (!P || P.i !== i) return '';
-  const what = P.k === 'monster' ? 'Monsterfürst' : `Kriegsherr der ${FAC[P.f] ? FAC[P.f].n : ''}`;
+  const what = P.k === 'monster' ? 'Monsterfürst' : `Kriegsherr ${FAC[P.f] ? volkFall(P.f, 'g') : ''}`;
   return `<span class="hspec bossrt">☠ <b>Boss: ${P.n}</b> (${what}) hält dieses Feld – weit stärker als jedes Heer bisher. <b>Sieg:</b> einzigartiges Artefakt und ein Verbündeter aus dem Gefolge. <b>Niederlage:</b> dein Regiment mit den schwersten Verlusten ist verloren.</span>`;
 });
 hookOn('round', () => {
@@ -242,7 +242,7 @@ hookOn('round', () => {
   const P = S.bossNext;
   S.bossNext = null;
   const A = bossSwap(P),
-    t = ` <b>☠ Boss-Schlacht:</b> ${P.k === 'monster' ? BOSSM[P.m].t : `${A.n} führt die Elite der ${FAC[A.fac].n} – jedes Regiment erfahrener und besser ausgerüstet.`} Sieg: Artefakt und Verbündeter. Niederlage: ein Regiment ist verloren.`;
+    t = ` <b>☠ Boss-Schlacht:</b> ${P.k === 'monster' ? BOSSM[P.m].t : `${A.n} führt die Elite ${volkFall(A.fac, 'g')} – jedes Regiment erfahrener und besser ausgerüstet.`} Sieg: Artefakt und Verbündeter. Niederlage: ein Regiment ist verloren.`;
   S.msg0 = (S.msg0 || '') + t;
   S.msg = (S.msg || '') + t;
   if (typeof foeRound === 'function') foeRound();

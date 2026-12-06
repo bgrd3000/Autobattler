@@ -40,7 +40,7 @@ function foesHTML() {
         }</div>`;
       })
       .join('');
-  return `<details class="radar foes"${early ? '' : ' open'}><summary>Gegner im Überblick</summary><p class="note">Nach deinem Pick gibst du dieses Pack an <b>${giveTo()}</b> und bekommst das nächste von <b>${getFrom()}</b> (Pack 1 links, Pack 2 rechts).</p>${rows}</details>`;
+  return `<details class="radar foes"${early ? '' : ' open'}><summary>Gegner im Überblick</summary><p class="note">Nach deinem Pick gibst du dieses Pack <b>${prName('an', giveTo(), 'a')}</b> und bekommst das nächste <b>${prName('von', getFrom())}</b> (Pack 1 links, Pack 2 rechts).</p>${rows}</details>`;
 }
 /* Rangliste aller fünf Heere zwischen den Schlachten */
 function rankHTML() {
@@ -49,7 +49,7 @@ function rankHTML() {
     ? (S.mpLog || [])
         .map(
           l =>
-            `<p class="note">Andere Schlacht: ${esc(mpSeatN(l.a))} gegen ${esc(mpSeatN(l.b))} – ${{ win: `${esc(mpSeatN(l.a))} siegt`, loss: `${esc(mpSeatN(l.b))} siegt` }[l.out]}.</p>`
+            `<p class="note">Andere Schlacht: ${esc(mpSeatN(l.a))} ${esc(prName('gegen', mpSeatN(l.b)))} – ${{ win: `${esc(mpSeatN(l.a))} siegt`, loss: `${esc(mpSeatN(l.b))} siegt` }[l.out]}.</p>`
         )
         .join('')
     : (S.duels || [])

@@ -92,7 +92,9 @@ function foeSpeech(ai) {
   if (H && H.last) P.push(H.last === 'win' ? V.won : V.lost);
   /* Prahlen: zwei Gruppen nach Rolle */
   const byR = {};
-  core.forEach(u => (byR[roleKey(u.t)] = byR[roleKey(u.t)] || []).push(U[u.t].n));
+  /* nur Einheiten mit Mehrzahl-Namen – die Sätze stehen in der Mehrzahl („Meine Axtbrüder zermalmen …“); die Form
+     passt hinter „meine/unsere“ („Leichten Reiter“) */
+  core.filter(u => uPl(u.t)).forEach(u => (byR[roleKey(u.t)] = byR[roleKey(u.t)] || []).push(uFall(u.t, 'n', 1).replace(/^die /, '')));
   Object.entries(byR)
     .slice(0, 2)
     .forEach(([r, N]) => P.push(V.unit(`<b>${[...new Set(N)].join(' und ')}</b>`, FOERV[r] || 'kämpfen bis zum Letzten')));
@@ -165,7 +167,7 @@ function foeModal() {
       .join(''),
     gear = T.gear.map(g => `<li><b>${RELI[g.r].n}</b><small>${g.on ? g.on : 'im Gepäck'}</small></li>`).join(''),
     her = T.her.map(c => `<li><b>${CHR[c].n}</b><small>Held</small></li>`).join('');
-  return `<div class="smin rwin foew"><p class="rkick">Der nächste Gegner · ${FAC[T.fac] ? FAC[T.fac].n : ''}</p>${pic}<h2>${T.gn}</h2><p class="note">Heerführer von ${T.ai}</p><div class="foesp">${T.P.map(p => `<p>${p}</p>`).join('')}</div><div class="foeinfo"><div><b>Er baut auf</b><ul>${core}</ul></div>${gear || her ? `<div><b>Er trägt</b><ul>${her}${gear}</ul></div>` : ''}</div><button class="btn pri rok" data-a="foeOk">Das werden wir sehen!</button></div>`;
+  return `<div class="smin rwin foew"><p class="rkick">Der nächste Gegner · ${FAC[T.fac] ? FAC[T.fac].n : ''}</p>${pic}<h2>${T.gn}</h2><p class="note">Heerführer ${prName('von', T.ai)}</p><div class="foesp">${T.P.map(p => `<p>${p}</p>`).join('')}</div><div class="foeinfo"><div><b>Er baut auf</b><ul>${core}</ul></div>${gear || her ? `<div><b>Er trägt</b><ul>${her}${gear}</ul></div>` : ''}</div><button class="btn pri rok" data-a="foeOk">Das werden wir sehen!</button></div>`;
 }
 const foeShow = () =>
   !!(S && S.foeTalk && S.phase === 'build' && !(typeof heroShow === 'function' && heroShow()) && !(typeof evtShow === 'function' && evtShow()));

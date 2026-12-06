@@ -5,7 +5,7 @@
   const fehlt = (L, was) => chk(!L.length, was + (L.length ? ' – fehlt: ' + L.join(', ') : ''));
   const hat = (f, t) => !!(VTEIL[t] && VTEIL[t][f] !== undefined);
   /* Teile, die jedes spielbare Volk braucht */
-  const ALLE = ['merkmale', 'strategien', 'strategiebilder', 'heldenartefakte', 'erzfeindstimmen', 'erzfeindspott', 'erzfeindrede', 'boss', 'stimmen', 'zeichen', 'bildstreifen', 'werkfarbe', 'werkstuecke', 'werkszene', 'einzigartig'];
+  const ALLE = ['merkmale', 'strategien', 'strategiebilder', 'heldenartefakte', 'erzfeindstimmen', 'erzfeindspott', 'erzfeindrede', 'boss', 'stimmen', 'zeichen', 'bildstreifen', 'werkfarbe', 'werkstuecke', 'werkszene', 'einzigartig', 'namensformen'];
   /* Grundvölker (regEinheiten): dazu Charaktere, Helden, KI-Mischung, Erzfeind-Namen und Farben als Teile */
   const GRUND = ['charaktere', 'helden', 'kimix', 'erzfeindnamen', 'heldfarben', 'figurfarben', 'figurmass', 'plakette', 'fahne', 'wappenmotive', 'feldlager'];
   /* Völker mit Volksregel (regVolk): dieselben Dinge als Felder der Anmeldung, dazu Hilfe und Bilder */

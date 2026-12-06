@@ -43,14 +43,14 @@ function kbMomente(frames, R) {
     for (const e of [...(fr.ev || [])].sort((a, b) => tr(a) - tr(b))) {
       const t = fr.t,
         A = KBART[e.k];
-      if (e.k === 'shot' && once('shot')) add(t, e.side, 1, 1, 'shot1', `Erster Beschuss: ${kbN(e.n)} auf ${kbN(e.tn)}`);
-      if (e.k === 'hit' && once('hit')) add(t, e.side, 1, 2, 'hit1', `Zusammenprall: ${kbN(e.n)} gegen ${kbN(e.tn)}`);
+      if (e.k === 'shot' && once('shot')) add(t, e.side, 1, 1, 'shot1', `Erster Beschuss: ${kbN(e.n)} ${prU('auf', e.tn, 'a', 1)}`);
+      if (e.k === 'hit' && once('hit')) add(t, e.side, 1, 2, 'hit1', `Zusammenprall: ${kbN(e.n)} ${prU('gegen', e.tn, 'a', 1)}`);
       if ((e.k === 'hit' || e.k === 'shot') && (e.flank || e.rear) && once('fl' + e.id + '-' + e.tid))
-        add(t, e.side, 1, 2, 'flank', `${e.rear ? 'Angriff in den Rücken' : 'Flankenangriff'}: ${kbN(e.n)} auf ${kbN(e.tn)}`);
-      if (e.k === 'hit' && e.charge && once('ch' + e.id)) add(t, e.side, 1, 1, 'charge', `Sturmangriff: ${kbN(e.n)} in ${kbN(e.tn)}`);
+        add(t, e.side, 1, 2, 'flank', `${e.rear ? 'Angriff in den Rücken' : 'Flankenangriff'}: ${kbN(e.n)} ${prU('auf', e.tn, 'a', 1)}`);
+      if (e.k === 'hit' && e.charge && once('ch' + e.id)) add(t, e.side, 1, 1, 'charge', `Sturmangriff: ${kbN(e.n)} ${prU('in', e.tn, 'a', 1)}`);
       /* vernichtet: Moment gehört dem gefallenen Regiment (schlecht für dessen Seite) */
       if (e.kill && e.tn && !(U[e.tn] && U[e.tn].king) && once('kill' + e.tid))
-        add(t, 1 - e.side, 0, 3, 'kill', `Vernichtet: ${kbN(e.tn)}${e.n && e.n !== e.tn ? ` (durch ${kbN(e.n)})` : ''}`);
+        add(t, 1 - e.side, 0, 3, 'kill', `Vernichtet: ${kbN(e.tn)}${e.n && e.n !== e.tn ? ` (${prU('durch', e.n, 'a', 1)})` : ''}`);
       if (e.k === 'plan' && e.w === 'gen' && once('gen' + e.side)) add(t, e.side, 0, 3, 'gen', 'Der General ist gefallen');
       if (A && (A.sam || once(e.k + e.id))) add(t, e.side, A.gut, A.w, e.k, A.f(e));
     }

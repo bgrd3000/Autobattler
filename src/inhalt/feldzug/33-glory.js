@@ -80,7 +80,7 @@ function nemAfter(r) {
       /* der General des Heeres behält seinen Namen (33-foe-rede.js) */
       n = S.opp.gn || `${L[rnd(L.length)]} ${NEMB[rnd(NEMB.length)]}`;
     S.nem = { ai: S.opp.n, fac: S.opp.fac, n, lv: 1 };
-    S.glNemMsg = `${n}, Anführer von ${S.opp.n}, hat dich geschlagen. Er ist jetzt dein Erzfeind.`;
+    S.glNemMsg = `${n}, Anführer ${prName('von', S.opp.n)}, hat dich geschlagen. Er ist jetzt dein Erzfeind.`;
   }
 }
 /* Stärke des Erzfeinds: an allen Regimentern seines Heeres (auch in Schlachten gegen andere KI-Heere) */

@@ -109,7 +109,7 @@ function gefLeave(c) {
     heroGrant(c, ai);
     to = ` ${gefEr(c)} führt jetzt das Heer ${ai.n}.`;
   }
-  if (typeof chronAdd === 'function') chronAdd('held', `${HERO[c].n} verließ das Heer.${ai ? ` ${gefEr(c)} lief zu ${ai.n} über.` : ''}`);
+  if (typeof chronAdd === 'function') chronAdd('held', `${HERO[c].n} verließ das Heer.${ai ? ` ${gefEr(c)} lief ${prName('zu', ai.n)} über.` : ''}`);
   return `<b>${HERO[c].n} verlässt euch:</b> „${GEFM[c].geht}“${to}`;
 }
 hookOn('round', () => {

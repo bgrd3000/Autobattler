@@ -127,6 +127,17 @@ const evStone = k => S.stash.map((s, i) => [s, i]).filter(([s]) => s.type === 's
   evPickU = L => (L.length ? L[rnd(L.length)] : null),
   evU = id => S.units.find(u => u.uid === id),
   evUN = id => (evU(id) ? U[evU(id).t].n : 'Das Regiment'),
+  /* Regiment im Satz (kern/basis/02-sprache.js) – Einheiten heißen mal in der Mehrzahl („Axtbrüder“), mal in der
+     Einzahl („Burgwache“, „Der Uralte“); Karten-Texte nehmen deshalb:
+       evDer(id, fall)      das Regiment mit Artikel: „die Axtbrüder“ / 'g' „der Burgwache“ / 'd' „dem Uralten“
+       evPr(p, id, fall)    mit Präposition: evPr('von', id) → „von den Axtbrüdern“, „vom Uralten“
+       evV(id, einz, mehrz) Verbform: evV(id, 'liegt', 'liegen')
+       evEs(id, fall)       Fürwort: sie/er/es, 'd' ihnen/ihr/ihm, 'a' sie/ihn/es */
+  evDer = (id, fall) => (evU(id) ? uFall(evU(id).t, fall || 'n', 1) : sprForm('Das Regiment', fall || 'n', { def: 1, ding: 1 })),
+  evPr = (p, id, fall) => (evU(id) ? prU(p, evU(id).t, fall, 1) : prDing(p, 'Das Regiment', { fall })),
+  evPl = id => !!(evU(id) && uPl(evU(id).t)),
+  evV = (id, ez, mz) => (evPl(id) ? mz : ez),
+  evEs = (id, fall) => sprEs(evU(id) ? uGen(evU(id).t) : 'n', fall),
   /* Wirkung für die nächste Schlacht an ein Regiment heften */
   evAdd0 = (u, k, v) => {
     if (!u) return;

@@ -267,7 +267,7 @@ function recruit(v) {
       if (h) h.ch = null;
       S.chr = S.chr.filter(x => x !== old);
       rep = CHR[old.c].free
-        ? ` Der ${CHR[old.c].n} tritt ab.`
+        ? ` ${gross(chFall(old.c, 'n'))} tritt ab.`
         : ` Der bisherige ${CHR[old.c].n} tritt ab.`;
     }
   }
@@ -471,13 +471,13 @@ function setForm(k) {
   if (!STRAT[k]) return;
   const gl = genOnField();
   if (!gl) {
-    S.msg = `Strategien brauchen einen ${genName(S.fac)} – anwerben beim Rüsten unter „Jetzt möglich“.`;
+    S.msg = `Strategien brauchen ${sprForm(genName(S.fac), 'a', { ding: 1, g: chG(genName(S.fac)) }).replace(/^(den|die|das) /, m => ({ 'den ': 'einen ', 'die ': 'eine ', 'das ': 'ein ' })[m])} – anwerben beim Rüsten unter „Jetzt möglich“.`;
     return;
   }
   /* Mit dem General auf dem Feld ist jede Strategie wählbar (Florens, 3.12.); ob sie zum Heer passt, sagt nur noch der Hinweis.
      Ausnahme: die Strategie eines anderen Volkes (22-strat-volk.js) */
   if (STRAT[k].fac && STRAT[k].fac !== S.fac) {
-    S.msg = `${STRAT[k].n} kann nur ein General der ${FAC[STRAT[k].fac].n} befehlen.`;
+    S.msg = `${STRAT[k].n} kann nur ein General ${volkFall(STRAT[k].fac, 'g')} befehlen.`;
     return;
   }
   const fit = stratFit(k, onboard());

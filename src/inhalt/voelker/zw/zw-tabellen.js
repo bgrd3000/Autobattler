@@ -3,6 +3,9 @@
    Jeder Teil wird von einem Modul als Sicht gelesen (volkTeil / volkTeilFlach, 11-einheiten-register.js); welches,
    steht am Teil. Übersicht aller Teile: src/inhalt/voelker/_vorlage/LIESMICH.md. */
 regVolkTeil('zw', {
+  /* Name des Volkes im Satz (volkFall/prVolk, 11-einheiten-register.js): n „… führen Krieg“, g „das Heer …“,
+     d „mit …“, a „gegen …“; pl = Mehrzahl (für die Verbform) */
+  namensformen: { n: 'die Zwerge', g: 'der Zwerge', d: 'den Zwergen', a: 'die Zwerge', pl: true },
   /* Stufe 3 (19-stufe3.js): Element-Stein je Stufe-3-Einheit (F Feuer, I Wasser, B Luft, R Erde, D Dunkelheit;
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   stufe3stein: { zHD: 'F', zJG: 'R', zKK: 'F', zSR: 'B', zWF: 'R' },
@@ -74,7 +77,7 @@ regVolkTeil('zw', {
   /* Stimme des gegnerischen Generals dieses Volkes (33-foe-stimmen.js) */
   erzfeindstimmen: {
     hi: ['Wir haben Tunnel unter euren Füßen gegraben. Vielleicht. Wer weiß.', 'Ein Zwerg vergisst nie. Und ich habe ein sehr langes Gedächtnis.'],
-    unit: [(n, v) => `Meine ${n} ${v}. Ohne Murren, ohne Rast.`, (n, v) => `Ihr kennt ${n}? Sie ${v} – mit Bart und Eisen.`],
+    unit: [(n, v) => `Meine ${n} ${v}. Ohne Murren, ohne Rast.`, (n, v) => `Ihr kennt meine ${n}? Sie ${v} – mit Bart und Eisen.`],
     it: [n => `${n} – sieben Runen, neun Winter Arbeit. Und ihr habt nur Holz.`],
     won: ['Ihr seid letztes Mal gerannt. Zwerge rennen nicht. Wir gehen bestimmt.'],
     lost: ['Unser letzter Groll steht im Buch – mit Tinte aus meinem eigenen Blut.'],

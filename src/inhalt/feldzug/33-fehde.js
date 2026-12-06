@@ -32,8 +32,8 @@ function fehAfter(r) {
   if (F0 && r.out === 'win') {
     delete S.feh[ai.gn];
     const g = evGain(FEHQ.loot);
-    S.fehMsg = `<b>Blutfehde gesühnt:</b> ${ai.gn} ist geschlagen – die ${fehList(F0)} sind gerächt. Aus seinem Lager: ${g}.`;
-    if (typeof chronAdd === 'function') chronAdd('fehde', `${kartGross(kartBei(M))} rächte das Heer die ${fehList(F0)} an ${ai.gn}.`);
+    S.fehMsg = `<b>Blutfehde gesühnt:</b> ${ai.gn} ist geschlagen – eure Gefallenen sind gerächt: ${fehList(F0)}. Aus seinem Lager: ${g}.`;
+    if (typeof chronAdd === 'function') chronAdd('fehde', `${kartGross(kartBei(M))} rächte das Heer seine Gefallenen (${fehList(F0)}) ${prName('an', ai.gn, 'd')}.`);
     return;
   }
   /* vernichtete eigene Regimenter → Fehde */
@@ -49,8 +49,8 @@ function fehAfter(r) {
   F.fall = F.fall.slice(-FEHQ.keep);
   (S.feh = S.feh || {})[ai.gn] = F;
   if (!F0) {
-    S.fehMsg = `<b>Blutfehde:</b> ${ai.gn} ließ eure ${fehList(F)} niedermachen. Euer Heer schwört Rache.`;
-    if (typeof chronAdd === 'function') chronAdd('fehde', `In ${M} fielen die ${fehList(F)} – das Heer schwor Rache an ${ai.gn}.`);
+    S.fehMsg = `<b>Blutfehde:</b> ${ai.gn} ließ eure Regimenter niedermachen: ${fehList(F)}. Euer Heer schwört Rache.`;
+    if (typeof chronAdd === 'function') chronAdd('fehde', `${kartGross(kartBei(M))} fielen ${fehList(F)} – das Heer schwor Rache ${prName('an', ai.gn, 'd')}.`);
   }
 }
 hookOn('battle', r => {
@@ -64,10 +64,10 @@ hookOn('round', () => {
   for (const gn in S.feh || {})
     if (!(S.ai || []).some(a => a.gn === gn)) {
       delete S.feh[gn];
-      if (typeof chronAdd === 'function') chronAdd('fehde', `Die Fehde mit ${gn} erlosch – er führt kein Heer mehr.`);
+      if (typeof chronAdd === 'function') chronAdd('fehde', `Die Fehde ${prName('mit', gn)} erlosch – er führt kein Heer mehr.`);
     }
   const F = fehNow(),
-    t = [S.fehMsg, F ? `<b>⚔ Blutfehde:</b> ${typeof nemIsOpp === 'function' && nemIsOpp() ? '' : `${F.gn} führt das nächste Heer. `}Für die ${fehList(F)}: +${fehAtk(F)} Angriff, +${FEHQ.ld} Mut gegen ${F.gn}.` : '']
+    t = [S.fehMsg, F ? `<b>⚔ Blutfehde:</b> ${typeof nemIsOpp === 'function' && nemIsOpp() ? '' : `${F.gn} führt das nächste Heer. `}Für die Gefallenen (${fehList(F)}): +${fehAtk(F)} Angriff, +${FEHQ.ld} Mut ${prName('gegen', F.gn)}.` : '']
       .filter(Boolean)
       .join(' ');
   S.fehMsg = '';

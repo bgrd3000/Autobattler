@@ -7,6 +7,9 @@
 /* BIOM (Name, Nachbarn) und BIOWX (Wetter) kommen aus den Landschaftspaketen (20-biom-register.js) */
 const bioOf = i => (MAPS[i] && MAPS[i].bio) || '',
   bioName = b => (BIOM[b] ? BIOM[b].n : BIOM[''].n),
+  /* Landschaft im Satz (02-sprache.js): prBio('in', b, 'd') → „im Grünland“, „in der Steppe“, „im Toten Land“;
+     prBio('in', b, 'a') → „ins Aschenland“, „in den Sumpf“ */
+  prBio = (p, b, fall) => prDing(p, bioName(b), { fall, g: (BIOM[b] || BIOM['']).g }),
   /* Abstand zweier Landschaften in Schritten (0 = gleich, 1 = Nachbar, …) */
   bioDist = (a, b) => {
     a = BIOM[a] ? a : '';

@@ -17,8 +17,8 @@ function bsDoing(o, byId) {
   const tg = o.tg >= 0 && byId && byId.get(o.tg),
     tn = tg ? U[tg.t].n : '';
   if (o.ac === 'f') return ['Flieht', 'af'];
-  if (o.cg) return [tn ? `Sturmangriff auf ${tn}` : 'Sturmangriff', 'af'];
-  if (o.ac === 'm') return [tn ? `Kämpft mit ${tn}` : 'Nahkampf', 'am'];
+  if (o.cg) return [tn ? `Sturmangriff ${prUN('auf', tn, 'a', 1)}` : 'Sturmangriff', 'af'];
+  if (o.ac === 'm') return [tn ? `Kämpft ${prUN('mit', tn, 'd', 1)}` : 'Nahkampf', 'am'];
   if (o.ac === 's') return [tn ? `Beschießt ${tn}` : 'Schießt', 'as'];
   return BACT[o.ac] || BACT.h;
 }

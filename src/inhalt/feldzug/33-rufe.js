@@ -13,11 +13,11 @@
 const RFQ = { max: 6, gap: 5, t0: 1, foeT0: 7 };
 /* Anlässe: pr = Vorrang, L = Sätze (n = Name des Rufers oder Ziels) */
 const RFT = {
-  rache: { pr: 9, L: [n => `Für die ${n}! Rache!`, n => `Denkt an die ${n}!`] },
+  rache: { pr: 9, L: [n => `${gross(prUN('für', n, 'a', 1))}! Rache!`, n => `Denkt ${prUN('an', n, 'a', 1)}!`] },
   chfoe: { pr: 8, L: [() => 'Ihr Anführer liegt im Staub!', () => 'Ihr General ist gefallen!'] },
   brk: { pr: 7, L: [() => 'Sie brechen! Hinterher!', () => 'Seht, wie sie laufen!'] },
   chme: { pr: 7, L: [n => `${n} ist gefallen!`, n => `Nein – ${n}!`] },
-  hohn: { pr: 6, L: [n => `Da liegen eure ${n}!`, n => `So viel zu euren ${n}.`] },
+  hohn: { pr: 6, L: [n => `Seht ${uNameFall(n, 'a', 1)} im Staub!`, n => `So viel ${prUN('zu', n, 'd', 1)}.`] },
   first: { pr: 5, L: [() => 'Erstes Blut!', () => 'Der erste fällt!'] },
   schande: { pr: 5, L: [() => 'Nicht schon wieder …', () => 'Wir sind verflucht!'] },
   halt: { pr: 5, L: [() => 'Wir weichen nicht!', () => 'Hier stehen wir!'] },

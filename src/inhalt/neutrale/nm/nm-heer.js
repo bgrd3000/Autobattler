@@ -38,7 +38,7 @@ regVolkTeil('nm', {
   /* Stimme des Anführers (33-foe-stimmen.js) */
   erzfeindstimmen: {
     hi: ['*Ein tiefes Grollen rollt aus dem Wald.*', '*Etwas Großes bricht durchs Unterholz. Die Pferde scheuen.*', '*Geheul, erst eines, dann viele.*'],
-    unit: [(n, v) => `*Zwischen den Bäumen bewegen sich ${n}. Sie ${v}.*`],
+    unit: [(n, v) => `*Zwischen den Bäumen bewegen sich die ${n}. Sie ${v}.*`],
     it: [n => `*Zwischen den Knochen vor der Höhle glänzt etwas: ${n}.*`],
     won: ['*Die Spuren vom letzten Mal sind noch frisch. Sie erinnern sich an euren Geruch.*'],
     lost: ['*Eine Narbe im Fell, von eurer letzten Begegnung. Es hat nicht vergessen.*'],

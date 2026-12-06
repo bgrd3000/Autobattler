@@ -44,7 +44,7 @@ const ECHO = [
   ai => {
     const sh = S.units.find(u => u.sham),
       tu = S.units.find(u => u.tat);
-    if (sh) return `Eure ${U[sh.t].n} sind gelaufen, hört man. Sie werden wieder laufen.`;
+    if (sh) return `${gross(uFall(sh.t, 'n', 1))} ${uPl(sh.t) ? 'sind' : 'ist'} gelaufen, hört man. Das wird wieder geschehen.`;
     if (tu) return `Und eure „${tu.tat.n}“? Nach heute braucht ihr einen neuen Namen für sie.`;
     return '';
   }
@@ -90,7 +90,7 @@ hookOn('battle', r => {
   S.echLast = { ...S.echCur, out: r.out, crush };
   if (r.out === 'win' && S.echCur.gn && !(S.echFell || []).includes(S.echCur.gn)) S.echFell = [...(S.echFell || []), S.echCur.gn];
   if (typeof chronAdd === 'function' && S.echCur.gn)
-    chronAdd('schlacht', r.out === 'win' ? `${crush ? 'Vernichtender Sieg' : 'Sieg'} über ${S.echCur.gn} (${S.echCur.ai}) ${kartBei(S.map)}.` : `Niederlage gegen ${S.echCur.gn} (${S.echCur.ai}) ${kartBei(S.map)}.`, { out: r.out, crush });
+    chronAdd('schlacht', r.out === 'win' ? `${crush ? 'Vernichtender Sieg' : 'Sieg'} ${prName('über', S.echCur.gn, 'a')} (${S.echCur.ai}) ${kartBei(S.map)}.` : `Niederlage ${prName('gegen', S.echCur.gn)} (${S.echCur.ai}) ${kartBei(S.map)}.`, { out: r.out, crush });
 });
 hookOn('newRun', () => {
   S.echLast = null;

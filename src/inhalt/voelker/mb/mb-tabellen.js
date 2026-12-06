@@ -3,6 +3,9 @@
    Jeder Teil wird von einem Modul als Sicht gelesen (volkTeil / volkTeilFlach, 11-einheiten-register.js); welches,
    steht am Teil. Übersicht aller Teile: src/inhalt/voelker/_vorlage/LIESMICH.md. */
 regVolkTeil('mb', {
+  /* Name des Volkes im Satz (volkFall/prVolk, 11-einheiten-register.js): n „… führen Krieg“, g „das Heer …“,
+     d „mit …“, a „gegen …“; pl = Mehrzahl (für die Verbform) */
+  namensformen: { n: 'die Moorbrut', g: 'der Moorbrut', d: 'der Moorbrut', a: 'die Moorbrut', pl: false },
   /* Stufe 3 (19-stufe3.js): Element-Stein je Stufe-3-Einheit (F Feuer, I Wasser, B Luft, R Erde, D Dunkelheit;
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   stufe3stein: { rFW: 'B', rGA: 'I' },
@@ -91,7 +94,7 @@ regVolkTeil('mb', {
   /* Stimme des gegnerischen Generals dieses Volkes (33-foe-stimmen.js) */
   erzfeindstimmen: {
     hi: ['Hihi! Ein Heer! Ein großes Heer! Großes Futter!', 'Wir haben eure Spuren gerochen, ja. Und eure Vorräte. Und eure Angst.'],
-    unit: [(n, v) => `Unsere ${n} ${v}, ja, und dann fressen sie, fressen!`, (n, v) => `Kennt ihr ${n}? Nein? Sie ${v}! Viele, viele!`],
+    unit: [(n, v) => `Unsere ${n} ${v}, ja, und dann fressen sie, fressen!`, (n, v) => `Kennt ihr unsere ${n}? Nein? Sie ${v}! Viele, viele!`],
     it: [n => `${n}, ja, gefunden im Schlamm. Riecht noch nach dem letzten Besitzer.`],
     won: ['Ihr habt so lustig gequiekt beim letzten Mal!'],
     lost: ['Ihr habt uns zertreten. Wir sind zurückgekrochen. Immer. Immer!'],

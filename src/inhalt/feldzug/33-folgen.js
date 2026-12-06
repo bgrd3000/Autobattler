@@ -77,7 +77,7 @@ const folFac = E => (E.f && FAC[E.f.fac] ? E.f.fac : S.opp ? S.opp.fac : S.fac);
 const FOLC = {
   frei: {
     n: 'Die Freigelassenen',
-    t: E => `Die Gefangenen, die ihr nach eurem Sieg habt ziehen lassen, stehen vor dem Lager – Krieger der ${FAC[folFac(E)].n}. „Wir schulden euch ein Leben“, sagt ihr Anführer.`,
+    t: E => `Die Gefangenen, die ihr nach eurem Sieg habt ziehen lassen, stehen vor dem Lager – Krieger ${volkFall(folFac(E), 'g')}. „Wir schulden euch ein Leben“, sagt ihr Anführer.`,
     o: [
       { n: 'Für eine Schlacht aufnehmen', d: E => ewD.merc(evBasic(folFac(E)) || ewMercT()), go: E => (ew.merc(evBasic(folFac(E)) || ewMercT()), 'Sie reihen sich ein.') },
       { n: 'Sie spähen lassen', d: () => `Sie kennen die Lager ihres Volkes: ${ewD.out(1)}.`, ok: () => evFoe().length > 1, go: () => (ew.out(1), 'Sie verschwinden im Dunkeln und kommen mit Nachrichten zurück.') }
@@ -86,7 +86,7 @@ const FOLC = {
   treue: {
     n: 'Alte Treue',
     ok: () => true,
-    t: E => `${evUN(E.f && E.f.uid)} – einst Gefangene, jetzt eure Leute – stehen am Feuer und flüstern. Ihr alter Herr hat Boten geschickt.`,
+    t: E => `${gross(evDer(E.f && E.f.uid))} – einst beim Feind, jetzt in eurem Dienst – ${evV(E.f && E.f.uid, 'steht', 'stehen')} am Feuer und ${evV(E.f && E.f.uid, 'flüstert', 'flüstern')}. Der alte Herr hat Boten geschickt.`,
     o: [
       { n: 'Ihnen vertrauen', d: E => `Halb und halb: ${ewD.big([evU(E.f && E.f.uid)].filter(Boolean), 'atk', 3, evUN(E.f && E.f.uid))} und Furcht – oder sie laufen zurück zum Feind.`, ok: E => !!evU(E.f && E.f.uid), go: E => {
         const u = evU(E.f.uid);
@@ -127,7 +127,7 @@ const FOLC = {
         S.opp.gef = null;
       }
     },
-    t: E => `Der Bote, dem ihr den Tribut verweigert habt, ist zurück – an der Spitze von ${S.opp ? S.opp.n : 'einem Heer'}. ${E.gn} hat geschworen, euch für die Schmach zahlen zu lassen.`,
+    t: E => `Der Bote, dem ihr den Tribut verweigert habt, ist zurück – an der Spitze ${S.opp ? prName('von', S.opp.n) : 'von einem Heer'}. ${E.gn} hat geschworen, euch für die Schmach zahlen zu lassen.`,
     o: [
       { n: 'Ihn verhöhnen', d: () => `Seine Wut macht ihn blind: ${ewD.big(evFoe(), 'atk', 2, 'seine Regimenter')}, aber ${ewD.big(evFoe(), 'arm', -2, 'seine Regimenter')}.`, go: () => (ew.big(evFoe(), 'atk', 2), ew.big(evFoe(), 'arm', -2), 'Er schäumt vor Zorn.') },
       { n: 'Seine Offiziere bestechen', d: () => `2 Silber: ${ewD.out(2)}.`, ok: () => evStone('s').length >= 2 && evFoe().length > 2, go: () => (evPay('s', 2), ew.out(2), 'Nicht jeder in seinem Heer teilt seinen Groll.') }

@@ -319,7 +319,7 @@
     },
     txt: {
       welk0: e => `${e.side ? 'Gegner' : 'Du'}: Unter dem Hain wächst Totholz.`,
-      welk: (e, who, n) => `${who}: Totholz wächst bei ${n}.`,
+      welk: (e, who, n) => `${who}: Totholz wächst ${prUN('bei', n, 'd', 1)}.`,
       wald: (e, who, n) => `${who}: ${n} schlägt Wurzeln – der Wald wächst mit.`,
       wither: (e, who, n) => `${who}: ${n} welkt fern vom Totholz.`
     },

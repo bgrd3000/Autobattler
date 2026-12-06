@@ -118,7 +118,7 @@ function mpSync(v) {
     S.step = 'fac';
     if (S.fac) {
       const w = v.seats.filter(x => x.k === 'h' && !x.fac).map(x => x.name);
-      S.msg = `Du führst die ${FAC[S.fac].n}. Warte auf die Volkswahl von ${w.join(', ')}.`;
+      S.msg = `Du führst ${volkFall(S.fac, 'a')}. Warte auf die Volkswahl von ${w.join(', ')}.`;
     } else
       S.msg = 'Wähle dein Volk. Bereits gewählte Völker sind vergeben; freie Plätze übernehmen KI-Heere.';
     return;
@@ -134,7 +134,7 @@ function mpSync(v) {
   if (S.phase === 'wait' && S.mp.wait === 'fight') {
     if (v.round > S.round || (v.pair && v.pair.done)) mpLoadRes(true);
     else
-      S.msg = `Bereit. Warte auf ${v.pair ? mpSeatN(v.pair.foe) : 'die anderen'} – die Schlacht beginnt, sobald beide bereit sind.`;
+      S.msg = `Bereit. Warte ${v.pair ? prName('auf', mpSeatN(v.pair.foe), 'a') : 'auf die anderen'} – die Schlacht beginnt, sobald beide bereit sind.`;
     return;
   }
   const atEnd = S.phase === 'wait' || S.phase === 'route' || (S.mp.r || 0) === 0;
@@ -231,7 +231,7 @@ function mpRound(v) {
   startRound();
   S.msg =
     (p
-      ? `Schlacht ${roundTxt()} ${kartBei(S.map)} gegen ${S.ename}${foe && foe.human ? ' (Mensch)' : ''}. Wetter: ${WX[S.wx].n}.`
+      ? `Schlacht ${roundTxt()} ${kartBei(S.map)} ${prName('gegen', S.ename)}${foe && foe.human ? ' (Mensch)' : ''}. Wetter: ${WX[S.wx].n}.`
       : `Schlacht ${roundTxt()}: Du setzt diese Runde aus – du draftest und baust trotzdem.`) +
     (p && p.home === false
       ? ' Du spielst auswärts: dein Lager ist unten, die Karte ist für dich gedreht.'
@@ -253,7 +253,7 @@ function mpDraftView(v) {
       k = A.indexOf(v.me),
       from = A[(k - d.dir + A.length) % A.length];
     S.mp.from = mpSeatN(from) + (mpHuman(from) ? '' : ' (KI)');
-    S.msg = `Warte auf das nächste Pack von ${mpSeatN(from)}${mpHuman(from) ? '' : ' (KI)'}.`;
+    S.msg = `Warte auf das nächste Pack ${prName('von', mpSeatN(from))}${mpHuman(from) ? '' : ' (KI)'}.`;
   } else if (S.mp.auto) setTimeout(mpAuto, 30);
 }
 async function mpPick(i) {

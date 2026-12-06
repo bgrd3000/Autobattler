@@ -6,7 +6,7 @@ Object.assign(EVT, {
     when: 'any',
     ok: X => X.regs.length > 0,
     prep: E => (E.u = evPickU(evRegs()).uid),
-    t: E => `Fieber geht um. Die ${evUN(E.u)} liegen krank in den Zelten.`,
+    t: E => `Fieber geht um. ${gross(evDer(E.u))} ${evV(E.u, 'liegt', 'liegen')} krank in den Zelten.`,
     o: [
       { n: 'Heilen', d: () => 'Gib 1 Kräuter ab.', ok: () => evStone('u').length > 0, go: () => (evPay('u'), 'Die Kräuter wirken, alle sind wieder auf den Beinen.') },
       { n: 'Abwarten', d: E => ewD.wnd([evU(E.u)], 40), go: E => (ew.wnd([evU(E.u)], 40), 'Das Fieber klingt ab, aber sie sind geschwächt.') }
@@ -17,7 +17,7 @@ Object.assign(EVT, {
     when: 'loss',
     ok: X => X.regs.length > 3,
     prep: E => (E.u = evRegs().sort((a, b) => evVal(a) - evVal(b))[0].uid),
-    t: E => `Nach der Niederlage murren die ${evUN(E.u)}. Ohne Sold ziehen sie heim.`,
+    t: E => `Nach der Niederlage ${evV(E.u, 'murrt', 'murren')} ${evDer(E.u)}. Ohne Sold ${evV(E.u, 'zieht', 'ziehen')} ${evEs(E.u)} heim.`,
     o: [
       { n: 'Sold zahlen', d: () => 'Gib 1 Silber ab.', ok: () => evStone('s').length > 0, go: () => (evPay('s'), 'Der Sold ist gezahlt, sie bleiben.') },
       {
@@ -29,7 +29,7 @@ Object.assign(EVT, {
           if (u.ch) S.chr.push(u.ch);
           Object.values(u.eq || {}).forEach(e => e && e.r && S.stash.push({ type: 'rel', r: e.r, q: e.q || 2 }));
           S.units = S.units.filter(x => x !== u);
-          return `Die ${U[u.t].n} sind fort.`;
+          return `${gross(uFall(u.t, 'n', 1))} ${uPl(u.t) ? 'sind' : 'ist'} fort.`;
         }
       }
     ]
@@ -145,7 +145,7 @@ Object.assign(EVT, {
     when: 'win',
     ok: X => !!X.last.fac,
     prep: E => (E.f = S.evLast.fac),
-    t: E => `Nach dem Sieg sitzen Gefangene aus dem Heer der ${FAC[E.f] ? FAC[E.f].n : 'Feinde'} im Lager.`,
+    t: E => `Nach dem Sieg sitzen Gefangene aus dem Heer ${FAC[E.f] ? volkFall(E.f, 'g') : 'der Feinde'} im Lager.`,
     o: [
       { n: 'Freilassen', d: () => `Zum Dank zeigen sie euch Wege. ${ewD.route('four')}.`, go: () => (ew.route('four'), 'Die Gefangenen ziehen ab und verraten euch die Pfade des Landes.') },
       { n: 'Lösegeld', d: () => 'Zwei Rohstoffe.', go: () => `Lösegeld: ${evGain(2)}.` },
@@ -182,7 +182,7 @@ Object.assign(EVT, {
     when: 'loss',
     need: X => !!X.last.fac,
     w: 2,
-    why: X => `Niederlage gegen ${FAC[X.last.fac] ? FAC[X.last.fac].n : 'den Feind'}`,
+    why: X => `Niederlage ${FAC[X.last.fac] ? prVolk('gegen', X.last.fac) : 'gegen den Feind'}`,
     t: () => 'Die Gefallenen rufen nach Rache. Die Truppe schwört, beim nächsten Mal keinen Schritt zu weichen.',
     o: [
       { n: 'Schwur annehmen', d: () => 'Alle Regimenter +3 Angriff, aber −2 Rüstung in der nächsten Schlacht.', go: () => (ew.big(evRegs(), 'atk', 3), ew.big(evRegs(), 'arm', -2), 'Blind vor Wut stürmen sie los.') },

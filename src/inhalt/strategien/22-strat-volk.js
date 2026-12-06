@@ -60,7 +60,7 @@ Object.assign(STRAT, STRATV);
     if (!SVX.on) return { ok: false, sc: 0, why: 'abgeschaltet' };
     const own = units.filter(u => !U[u.t].king);
     if (!own.length) return { ok: false, sc: 0, why: 'stell zuerst Regimenter auf' };
-    if (svFac(own) !== F.fac) return { ok: false, sc: 0, why: `nur für ${FAC[F.fac] ? FAC[F.fac].n : F.fac}` };
+    if (svFac(own) !== F.fac) return { ok: false, sc: 0, why: `nur ${FAC[F.fac] ? prVolk('für', F.fac) : 'für ' + F.fac}` };
     return F.fit(svRoles(own));
   });
 }

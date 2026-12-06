@@ -32,14 +32,14 @@ const vrV = f => ((S && S.vr) || {})[f] || 0,
     (S.vr = S.vr || {})[f] = v;
     if (S.vrBund === f && v < VRQ.freund) {
       S.vrBund = '';
-      S.vrMsg = `${S.vrMsg || ''} <b>Das Bündnis mit ${vrFN(f)} ist zerbrochen.</b>`;
-      if (typeof chronAdd === 'function') chronAdd('volk', `Das Bündnis mit ${vrFN(f)} zerbrach.`);
+      S.vrMsg = `${S.vrMsg || ''} <b>Das Bündnis ${prVolk('mit', f)} ist zerbrochen.</b>`;
+      if (typeof chronAdd === 'function') chronAdd('volk', `Das Bündnis ${prVolk('mit', f)} zerbrach.`);
     }
     const L = vrLv(f),
       t = `${vrFN(f)}: Ruf ${d > 0 ? '+' : ''}${d}${why ? ` (${why})` : ''} → <b>${VRL[L].n}</b>`;
     ewLog('volk', t);
     if (L !== L0 && L) {
-      S.vrMsg = `${S.vrMsg || ''} Ruf bei ${vrFN(f)}: <b>${VRL[L].n}</b> – ${VRL[L].d}.`;
+      S.vrMsg = `${S.vrMsg || ''} Ruf ${prVolk('bei', f)}: <b>${VRL[L].n}</b> – ${VRL[L].d}.`;
       if (typeof chronAdd === 'function') chronAdd('volk', `${vrFN(f)}: ${VRL[L].n}.`);
     }
     return t;
@@ -109,7 +109,7 @@ Object.assign(EVT, {
     /* nur wenn jemand überlebt hat */
     ok: () => !!(S.vrLastFac && FAC[S.vrLastFac] && S.vrLastFac !== S.fac && !S.vrCrush),
     prep: E => (E.f = S.vrLastFac),
-    why: () => `Sieg über ${vrFN(S.vrLastFac)}`,
+    why: () => `Sieg ${prVolk('über', S.vrLastFac, 'a')}`,
     t: E => `Die Überlebenden des geschlagenen Heeres (${vrFN(E.f)}) werfen die Waffen fort und bitten um freien Abzug.`,
     o: [
       { n: 'Ziehen lassen', d: E => `${vrFN(E.f)}: Ruf +2. Ruf deines Heeres +1.`, go: E => (vrAdd(E.f, 2, 'Gnade'), typeof rufAdd === 'function' && rufAdd(1, 'Gnade'), 'Sie ziehen ab. Man wird es zu Hause erzählen.') },
@@ -139,8 +139,8 @@ Object.assign(EVT, {
         ok: E => vrV(E.f) >= VRQ.bund,
         go: E => {
           S.vrBund = E.f;
-          ewLog('volk', `Bündnis mit ${vrFN(E.f)}: jede Runde ein Hilfsregiment`);
-          if (typeof chronAdd === 'function') chronAdd('volk', `Das Heer schloss ein Bündnis mit ${vrFN(E.f)}.`);
+          ewLog('volk', `Bündnis ${prVolk('mit', E.f)}: jede Runde ein Hilfsregiment`);
+          if (typeof chronAdd === 'function') chronAdd('volk', `Das Heer schloss ein Bündnis ${prVolk('mit', E.f)}.`);
           return 'Ihr tauscht Banner. Das Bündnis steht.';
         }
       }

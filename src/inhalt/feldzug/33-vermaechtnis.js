@@ -87,7 +87,7 @@ EVT.erbe = {
   ok: () => !!S.erb,
   t: () => {
     const E = S.erb;
-    return `Am Lagerfeuer erzählen die Alten von einem Heer vor eurer Zeit${E.t ? ` – „${E.t}“` : ''}. Es hielt ${E.n} Schlachten durch${E.map ? ` und fiel ${kartBei(E.map)}` : ''}${E.gn ? `, geschlagen von ${E.gn}` : ''}.${E.reg ? ` Man singt noch von „${E.reg.n}“.` : ''}`;
+    return `Am Lagerfeuer erzählen die Alten von einem Heer vor eurer Zeit${E.t ? ` – „${E.t}“` : ''}. Es hielt ${E.n} Schlachten durch${E.map ? ` und fiel ${kartBei(E.map)}` : ''}${E.gn ? `, geschlagen ${prName('von', E.gn)}` : ''}.${E.reg ? ` Man singt noch von „${E.reg.n}“.` : ''}`;
   },
   o: [
     {
@@ -127,7 +127,7 @@ EVT.erbe = {
         S.nem = { ai: ai.n, fac: ai.fac, n: S.erb.gn, lv: 1 };
         S.erbFoe = S.erb.gn;
         ewLog('feind', `${S.erb.gn} führt ${ai.n} – dein Erzfeind (Stufe 1)`);
-        if (typeof chronAdd === 'function') chronAdd('erbe', `Das Heer schwor Rache an ${S.erb.gn}, der das alte Heer ${kartBei(S.erb.map)} schlug.`);
+        if (typeof chronAdd === 'function') chronAdd('erbe', `Das Heer schwor Rache ${prName('an', S.erb.gn, 'd')}, der das alte Heer ${kartBei(S.erb.map)} schlug.`);
         return 'Ihr schwört beim Grab des alten Heeres.';
       }
     },
@@ -142,7 +142,7 @@ EVT.erbe = {
 EVWF.push(id => (id === 'erbe' ? 0 : undefined));
 /* der alte Feind erkennt euch */
 if (typeof ECHO !== 'undefined')
-  ECHO.unshift(ai => (S.erbFoe && ai.gn === S.erbFoe && S.erb ? `Wir kennen uns von ${S.erb.map || 'früher'}. Ich habe euch schon einmal begraben.` : ''));
+  ECHO.unshift(ai => (S.erbFoe && ai.gn === S.erbFoe && S.erb ? `Wir kennen uns ${S.erb.map ? kartVon(S.erb.map) : 'von früher'}. Ich habe euch schon einmal begraben.` : ''));
 REAKX.push(
   () =>
     `<b>Vermächtnis:</b> Endet ein Feldzug nach mindestens ${ERBQ.min} Schlachten, merkt sich das Spiel (in diesem Browser) sein bestes Artefakt, seine Helden, sein berühmtestes Regiment und den General, der es zuletzt schlug. Im nächsten Feldzug kannst du in der ersten Runde das Artefakt bergen, einen alten Helden suchen oder Rache schwören – dann ist dieser General von Anfang an dein Erzfeind.`

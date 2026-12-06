@@ -78,9 +78,9 @@ Object.assign(EVT, {
     when: 'any',
     ok: X => !evF('krank') && X.regs.length > 1,
     prep: E => (E.u = evPickU(evRegs()).uid),
-    t: E => `Die ${evUN(E.u)} haben Flecken auf der Haut. Niemand kennt diese Krankheit.`,
+    t: E => `${gross(evDer(E.u))} ${evV(E.u, 'hat', 'haben')} Flecken auf der Haut. Niemand kennt diese Krankheit.`,
     o: [
-      { n: 'Absondern', d: E => `${evUN(E.u)} beginnen angeschlagen (−40 % LP) – aber die Krankheit bleibt bei ihnen.`, go: E => (ew.wnd([evU(E.u)], 40), evSetF('krank', 'fertig'), 'Das Regiment lagert abseits. Die Flecken verblassen.') },
+      { n: 'Absondern', d: E => `${gross(evDer(E.u))} ${evV(E.u, 'beginnt', 'beginnen')} angeschlagen (−40 % LP) – aber die Krankheit bleibt bei ${evEs(E.u, 'd')}.`, go: E => (ew.wnd([evU(E.u)], 40), evSetF('krank', 'fertig'), 'Das Regiment lagert abseits. Die Flecken verblassen.') },
       { n: 'Nichts tun', d: () => 'Vielleicht geht es von allein vorbei …', go: () => (evSetF('krank', 'offen'), 'Ihr hofft das Beste.') }
     ]
   },

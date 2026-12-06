@@ -58,11 +58,11 @@ Object.assign(EVT, {
       E.r = seltWird(u)[rnd(seltWird(u).length)];
     },
     t: E =>
-      `Ein alter Steinmeister betrachtet eure ${evUN(E.u)}. „Aus solchen Regimentern werden manchmal Legenden – ${U[E.r].n}. Meist braucht es dafür Steine der Güte 7 und Glück. Mit mir braucht es nur Zeit.“`,
+      `Ein alter Steinmeister betrachtet ${evDer(E.u, 'a')}. „Aus solchen Regimentern werden manchmal Legenden – ${U[E.r].n}. Meist braucht es dafür Steine der Güte 7 und Glück. Mit mir braucht es nur Zeit.“`,
     o: [
       {
         n: 'Ausbilden lassen',
-        d: E => `Gib ${SELTEN.preis} Rohstoffe: ${evUN(E.u)} werden zu ${U[E.r].n} (seltene Einheit).`,
+        d: E => `Gib ${SELTEN.preis} Rohstoffe: ${gross(evDer(E.u))} ${evV(E.u, 'wird', 'werden')} ${prU('zu', E.r)} (seltene Einheit).`,
         ok: E => evRawN() >= SELTEN.preis && !!evU(E.u),
         go: E => {
           evPayAny(SELTEN.preis);
@@ -74,7 +74,7 @@ Object.assign(EVT, {
       },
       {
         n: 'Das Geheimnis lernen',
-        d: E => `Der nächste Bau von ${U[evU(E.u) ? evU(E.u).t : ''] ? U[evU(E.u).t].n : 'diesem Regiment'} ab Güte ${SELTEN.tipQ} wird sicher selten.`,
+        d: E => `Der nächste Bau ${evU(E.u) && U[evU(E.u).t] ? prU('von', evU(E.u).t) : 'von diesem Regiment'} ab Güte ${SELTEN.tipQ} wird sicher selten.`,
         go: E => {
           S.rareTip = { t: evU(E.u) ? evU(E.u).t : '', r: E.r };
           ewLog('heer', `Nächster Bau ab Güte ${SELTEN.tipQ}: ${U[E.r].n}`);
@@ -98,9 +98,9 @@ Object.assign(EVT, {
       E.a = code;
       E.p = p;
     },
-    t: E => `In einer Ruine findet ihr ein Buch voller Zeichnungen. Eine Seite zeigt eure ${evUN(E.u)} – zusammen mit ${U[E.p].n}. Darunter steht: ${U[E.a].n}.`,
+    t: E => `In einer Ruine findet ihr ein Buch voller Zeichnungen. Eine Seite zeigt ${evDer(E.u, 'a')} – zusammen ${prU('mit', E.p)}. Darunter steht: ${U[E.a].n}.`,
     o: [
-      { n: 'Dem Rezept folgen', d: E => `Ein Regiment ${U[E.p].n} in die Reserve – zusammen mit ${evUN(E.u)} ergibt es die geheime Abart ${U[E.a].n}.`, go: E => `${evNewU(E.p)} schließen sich an. Jetzt fehlt nur noch die Hand des Alchemisten.` },
+      { n: 'Dem Rezept folgen', d: E => `Ein Regiment ${U[E.p].n} in die Reserve – zusammen ${evU(E.u) ? prU('mit', evU(E.u).t) : 'mit dem Regiment'} ergibt es die geheime Abart ${U[E.a].n}.`, go: E => `${evNewU(E.p)} schließen sich an. Jetzt fehlt nur noch die Hand des Alchemisten.` },
       { n: 'Das Buch verkaufen', d: () => '2 Rohstoffe der Güte 3.', go: () => `Ein Sammler zahlt gut: ${evGain(2, null, 3)}.` }
     ]
   }

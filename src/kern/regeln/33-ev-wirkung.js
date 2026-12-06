@@ -30,6 +30,11 @@ const ewNames = L => {
   const N = [...new Set(L.filter(Boolean).map(u => U[u.t].n))];
   return N.length > 3 ? `${L.length} Regimenter` : N.join(', ') || 'niemand';
 };
+/* Verbform zur Liste: ein einzelnes Regiment mit Einzahl-Namen („Burgwache: beginnt …“), sonst Mehrzahl; mit
+   eigenem Subjekt (who, z. B. „alle Regimenter“) immer Mehrzahl */
+function ewV(L, who, ez, mz) {
+  return !who && Array.isArray(L) && L.length === 1 && L[0] && U[L[0].t] && !uPl(L[0].t) ? ez : mz;
+}
 /* die stärksten Regimenter des Gegners – bevorzugt die, die zuletzt auf dem Feld standen */
 function ewFoeTop(n) {
   const L = evFoe(),
@@ -77,26 +82,26 @@ const EW = {
       /* mindestens ein Regiment bleibt ihm */
       if (evFoe().length - L.length < 1) L.pop();
       L.forEach(u => evAdd0(u, 'out', 1));
-      return L.length ? `${ewNames(L)} des Gegners <b>fehlen in der Schlacht</b>` : 'Der Gegner hat niemanden, den er entbehren könnte.';
+      return L.length ? `${ewNames(L)} des Gegners <b>${ewV(L, '', 'fehlt', 'fehlen')} in der Schlacht</b>` : 'Der Gegner hat niemanden, den er entbehren könnte.';
     }
   },
   wnd: {
     k: 'feind',
-    t: (L, p = EWQ.wnd, who) => `${who || ewNames(L)}: <b>beginnen angeschlagen</b> (−${p} % LP)`,
+    t: (L, p = EWQ.wnd, who) => `${who || ewNames(L)}: <b>${ewV(L, who, 'beginnt', 'beginnen')} angeschlagen</b> (−${p} % LP)`,
     go: (L, p = EWQ.wnd) => {
       [...new Set(L)].filter(Boolean).forEach(u => evAdd0(u, 'wnd', p));
-      return `${ewNames(L)}: <b>beginnen angeschlagen</b> (−${p} % LP)`;
+      return `${ewNames(L)}: <b>${ewV(L, '', 'beginnt', 'beginnen')} angeschlagen</b> (−${p} % LP)`;
     }
   },
   calm: {
     k: 'heer',
-    t: (L, who) => `${who || ewNames(L)}: <b>fliehen nicht</b> in der nächsten Schlacht`,
-    go: L => (L.forEach(u => evAdd0(u, 'calm', 1)), `${ewNames(L)}: <b>fliehen nicht</b> in der nächsten Schlacht`)
+    t: (L, who) => `${who || ewNames(L)}: <b>${ewV(L, who, 'flieht', 'fliehen')} nicht</b> in der nächsten Schlacht`,
+    go: L => (L.forEach(u => evAdd0(u, 'calm', 1)), `${ewNames(L)}: <b>${ewV(L, '', 'flieht', 'fliehen')} nicht</b> in der nächsten Schlacht`)
   },
   fear: {
     k: 'heer',
-    t: (L, who) => `${who || ewNames(L)}: <b>verbreiten Furcht</b> in der nächsten Schlacht`,
-    go: L => (L.forEach(u => evAdd0(u, 'fear', 1)), `${ewNames(L)}: <b>verbreiten Furcht</b> in der nächsten Schlacht`)
+    t: (L, who) => `${who || ewNames(L)}: <b>${ewV(L, who, 'verbreitet', 'verbreiten')} Furcht</b> in der nächsten Schlacht`,
+    go: L => (L.forEach(u => evAdd0(u, 'fear', 1)), `${ewNames(L)}: <b>${ewV(L, '', 'verbreitet', 'verbreiten')} Furcht</b> in der nächsten Schlacht`)
   },
   big: {
     k: 'heer',
@@ -109,7 +114,7 @@ const EW = {
   },
   merc: {
     k: 'heer',
-    t: t => `<b>${evTN(t)}</b> kämpfen eine Schlacht für dich (Reserve – aufstellen!)`,
+    t: t => `<b>${evTN(t)}</b> ${U[t] && !uPl(t) ? 'kämpft' : 'kämpfen'} eine Schlacht für dich (Reserve – aufstellen!)`,
     go: t => {
       if (!U[t]) return;
       const u = mk(t);
@@ -125,8 +130,8 @@ const EW = {
         : kind === 'four'
           ? 'Nächste Kartenwahl: <b>vier Felder</b> statt drei'
           : kind === 'stay'
-            ? `Nächste Kartenwahl: alle Felder in <b>${bioName(bioOf(S.map ? S.map.i : 0))}</b>`
-            : `Nächste Kartenwahl: ein Weg nach <b>${bioName(b)}</b>`,
+            ? `Nächste Kartenwahl: alle Felder <b>${prBio('in', bioOf(S.map ? S.map.i : 0), 'd')}</b>`
+            : `Nächste Kartenwahl: ein Weg <b>${prBio('in', b, 'a')}</b>`,
     go: (kind, b) => {
       S.evRoute = S.evRoute || {};
       S.evRoute[kind] = kind === 'bio' ? b : 1;

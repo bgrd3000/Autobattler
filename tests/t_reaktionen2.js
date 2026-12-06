@@ -40,7 +40,7 @@ globalThis.localStorage = { getItem: k => (k in LS ? LS[k] : null), setItem: (k,
   chk(F && F.fall[0].n === 'Bluttäufer' && F.fall[0].named, 'Fehde: gefallenes Regiment mit Namen (ohne Artikel)');
   chk(bu(u, 0).atk === a0 + FEHQ.atk + FEHQ.atkN, `gegen ihn: +${FEHQ.atk + FEHQ.atkN} Angriff (${a0} → ${bu(u, 0).atk})`);
   hookEmit('round');
-  chk(/Blutfehde:<\/b> Grubnak Bluthand ließ eure Bluttäufer/.test(S.msg) && /führt das nächste Heer/.test(S.msg), 'Meldung: Schwur und nächster Gegner');
+  chk(/Blutfehde:<\/b> Grubnak Bluthand ließ eure Regimenter niedermachen: Bluttäufer/.test(S.msg) && /führt das nächste Heer/.test(S.msg), 'Meldung: Schwur und nächster Gegner');
   chk(foeSpeech(ai).P.some(p => /eure Bluttäufer/.test(p)), 'der General spricht davon');
   S.opp = S.ai[1];
   chk(bu(u, 0).atk === a0, 'gegen andere Heere kein Bonus');

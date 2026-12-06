@@ -16,7 +16,7 @@ const BIOME = {},
 function regBiom(k, P) {
   const g = k || 'gras';
   BIOME[k] = P;
-  BIOM[k] = { n: P.n, nb: P.nb || [] };
+  BIOM[k] = { n: P.n, nb: P.nb || [], g: P.g || '' };
   if (P.wetter) BIOWX[k] = P.wetter;
   if (P.farben) BIO[g] = P.farben;
   if (P.kurz) BION[g] = P.kurz;

@@ -7,9 +7,9 @@ const QQ = { len: 4, max: 2 };
 const QT = {
   streak: { d: () => 'Gewinnt zwei Schlachten in Folge.', ok: (Q, r) => r.out === 'win' && (S.evStreak || 0) >= 2 },
   small: { d: () => 'Gewinnt eine Schlacht mit höchstens vier Regimentern auf dem Feld.', ok: (Q, r) => r.out === 'win' && S.units.filter(u => !U[u.t].king && u.pos).length <= 4 },
-  fac: { d: Q => `Besiegt ein Heer der ${FAC[Q.f] ? FAC[Q.f].n : '?'}.`, ok: (Q, r) => r.out === 'win' && S.opp && S.opp.fac === Q.f },
-  bio: { d: Q => `Gewinnt eine Schlacht im ${bioName(Q.b)}.`, ok: (Q, r) => r.out === 'win' && bioOf(S.map.i) === Q.b },
-  own: { d: Q => `Gewinnt eine Schlacht, in der ${CHR[Q.c] ? CHR[Q.c].n : 'der Held'} mit seinem Regiment auf dem Feld steht.`, ok: (Q, r) => r.out === 'win' && S.units.some(u => u.pos && u.ch && u.ch.c === Q.c) }
+  fac: { d: Q => `Besiegt ein Heer ${FAC[Q.f] ? volkFall(Q.f, 'g') : '?'}.`, ok: (Q, r) => r.out === 'win' && S.opp && S.opp.fac === Q.f },
+  bio: { d: Q => `Gewinnt eine Schlacht ${prBio('in', Q.b, 'd')}.`, ok: (Q, r) => r.out === 'win' && bioOf(S.map.i) === Q.b },
+  own: { d: Q => `Gewinnt eine Schlacht, in der ${CHR[Q.c] ? CHR[Q.c].n : 'der Held'} mit dem eigenen Regiment auf dem Feld steht.`, ok: (Q, r) => r.out === 'win' && S.units.some(u => u.pos && u.ch && u.ch.c === Q.c) }
 };
 /* Wer stellt Aufträge: benannte Helden, sonst der General */
 const qGivers = () => (typeof allCh === 'function' ? allCh() : []).filter(ch => CHR[ch.c] && (CHR[ch.c].hero || (CHR[ch.c].gen && !CHR[ch.c].free))),
@@ -71,7 +71,7 @@ hookOn('round', () => {
     evAll(evRegs(), 'atk', -2 * S.qFail);
     S.qFail = 0;
   }
-  const t = [S.qMsg, ...qActive().map(Q => `Auftrag von ${CHR[Q.c] ? CHR[Q.c].n : '?'}: ${qText(Q)} (noch ${qLeft(Q)} ${qLeft(Q) === 1 ? 'Schlacht' : 'Schlachten'}).`)]
+  const t = [S.qMsg, ...qActive().map(Q => `Auftrag ${CHR[Q.c] ? prCh('von', Q.c) : 'von ?'}: ${qText(Q)} (noch ${qLeft(Q)} ${qLeft(Q) === 1 ? 'Schlacht' : 'Schlachten'}).`)]
     .filter(Boolean)
     .join(' ');
   S.qMsg = '';

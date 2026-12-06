@@ -2,6 +2,8 @@
    Nasser Boden, Tümpel und Schilf, Nebel; Frösche. Nachbarn: Heide und Grünland. Karten: karten-sumpf.js. */
 regBiom('sumpf', {
   n: 'Sumpf',
+  /* Geschlecht für den Artikel im Satz (prBio, 20-biome.js): m, f, n; '' = ohne Artikel bzw. aus dem Namen */
+  g: 'm',
   kurz: 'Sumpf',
   nb: ['', 'heide'],
   wetter: { klar: 20, regen: 25, nebel: 40, sturm: 10, frost: 5 },

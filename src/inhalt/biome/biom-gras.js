@@ -3,6 +3,8 @@
    ihr Feld bio (20-world.js). Fehlt ein Teil, gilt der des Grünlands. */
 regBiom('', {
   n: 'Grünland',
+  /* Geschlecht für den Artikel im Satz (prBio, 20-biome.js): m, f, n; '' = ohne Artikel bzw. aus dem Namen */
+  g: 'n',
   /* kurzer Name (Kartenkopf, Regeln) */
   kurz: 'Grasland',
   /* Nachbarn auf dem Feldzug ('' = Grünland); die Nachbarschaft gilt beidseitig */

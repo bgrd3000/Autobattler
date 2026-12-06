@@ -343,7 +343,7 @@ function setFac(f) {
   S.msg0 = S.msg0.replace(S.ename, S.opp.n + ' · ' + FAC[S.opp.fac].n);
   S.ename = S.opp.n + ' · ' + FAC[S.opp.fac].n;
   S.msg =
-    `Du führst die ${FAC[f].n}. Reihenfolge der Gegner: ${S.ai.map(a => FAC[a.fac].n).join(', ')}, dann von vorn. Dein Startheer: ${start(
+    `Du führst ${volkFall(f, 'a')}. Reihenfolge der Gegner: ${S.ai.map(a => FAC[a.fac].n).join(', ')}, dann von vorn. Dein Startheer: ${start(
       f
     )
       .map(t => U[t].n)
@@ -370,7 +370,7 @@ function startRound() {
   S.ename = S.opp.n + (S.opp.fac ? ' · ' + FAC[S.opp.fac].n : '');
   S.enemy = null;
   S.msg0 =
-    `Schlacht ${roundTxt()} ${kartBei(S.map)} gegen ${S.ename}. Wetter: ${WX[S.wx].n} (${WX[S.wx].d}). ` +
+    `Schlacht ${roundTxt()} ${kartBei(S.map)} ${prName('gegen', S.ename)}. Wetter: ${WX[S.wx].n} (${WX[S.wx].d}). ` +
     (dr
       ? `Erst Draft mit allen Heeren (${DRP} Packs zu je ${DRS} Steinen), dann bauen und aufstellen.`
       : `Diesmal kein Draft (nur vor jeder zweiten Schlacht) – direkt bauen und aufstellen.`);

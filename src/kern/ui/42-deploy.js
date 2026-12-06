@@ -76,7 +76,7 @@ function dpPut(u, x, y) {
   }
   const p = dpSnap(u, x, y);
   if (!p) {
-    S.msg = `Für ${U[u.t].n} ist im Streifen kein Platz mehr frei.`;
+    S.msg = `${gross(prU('für', u.t, 'a', 1))} ist im Streifen kein Platz mehr frei.`;
     return false;
   }
   dpSet(u, p);
@@ -87,7 +87,7 @@ function dpPut(u, x, y) {
     const nx = dpFull() ? null : dpOrder().find(o => !o.pos);
     if (nx) {
       S.selU = [nx.uid];
-      S.msg = `Weiter mit ${uname(nx.t, nx.el)} – tippe auf die Karte.`;
+      S.msg = `Weiter ${prU('mit', nx.t, 'd', 1)} – tippe auf die Karte.`;
     }
   }
   return true;

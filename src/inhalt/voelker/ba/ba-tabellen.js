@@ -3,6 +3,9 @@
    Jeder Teil wird von einem Modul als Sicht gelesen (volkTeil / volkTeilFlach, 11-einheiten-register.js); welches,
    steht am Teil. Übersicht aller Teile: src/inhalt/voelker/_vorlage/LIESMICH.md. */
 regVolkTeil('ba', {
+  /* Name des Volkes im Satz (volkFall/prVolk, 11-einheiten-register.js): n „… führen Krieg“, g „das Heer …“,
+     d „mit …“, a „gegen …“; pl = Mehrzahl (für die Verbform) */
+  namensformen: { n: 'die Barbaren', g: 'der Barbaren', d: 'den Barbaren', a: 'die Barbaren', pl: true },
   /* Stufe 3 (19-stufe3.js): Element-Stein je Stufe-3-Einheit (F Feuer, I Wasser, B Luft, R Erde, D Dunkelheit;
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   stufe3stein: { bAG: 'D', bBK: 'R', bBS: 'F', bGH: 'R', bKW: 'R' },

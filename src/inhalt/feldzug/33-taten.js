@@ -62,7 +62,7 @@ function tatAfter(r) {
       u.tat = { k, n: TAT[k].n(M), r: S.round };
       given++;
       news.push(`${U[u.t].n} heißen jetzt „${u.tat.n}“ (${TAT[k].d})`);
-      if (typeof chronAdd === 'function') chronAdd('tat', `${U[u.t].n} wurden ${kartBei(M)} zu „${u.tat.n}“.`);
+      if (typeof chronAdd === 'function') chronAdd('tat', `${gross(uFall(u.t, 'n', 1))} ${uPl(u.t) ? 'wurden' : 'wurde'} ${kartBei(M)} zu „${u.tat.n}“.`);
       break;
     }
   });

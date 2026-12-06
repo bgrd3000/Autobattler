@@ -87,6 +87,8 @@ Object.assign(TRC, {
 });
 {
   spFT = huelle('spFT', spFT, function (weiter, u) {
-    return UB(u).tread ? 1 : weiter(u);
+    /* spFT wird auch ohne Regiment gefragt (Tabellen, Tests) – dann gibt es keine Fähigkeiten */
+    const B = u ? UB(u) : null;
+    return B && B.tread ? 1 : weiter(u);
   });
 }

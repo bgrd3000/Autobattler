@@ -90,6 +90,14 @@ const chTxt = ch =>
       .filter(([k]) => FXN[k])
       .map(([k, v]) => FXN[k](v))
       .join(' · '),
+  /* Charakter im Satz (02-sprache.js): benannte Helden wie Personen („von Malte“, „vom Iltis“), Ränge mit Artikel
+     („vom Sippenführer“, „über die Blutseherin“) */
+  chG = n => (/((?<!a)in|hexe|mutter|schwester)$/i.test(n) ? 'f' : /orakel$/i.test(n) ? 'n' : 'm'),
+  prCh = (p, c, fall) =>
+    !CHR[c] ? `${p} ${c}` : typeof HERO !== 'undefined' && HERO[c] ? prName(p, CHR[c].n, fall) : prDing(p, CHR[c].n, { fall, g: chG(CHR[c].n) }),
+  /* Form mit Artikel im Fall: chFall(c, 'g') → „des Sippenführers“, „der Blutseherin“; Helden bleiben beim Namen */
+  chFall = (c, fall) =>
+    !CHR[c] ? c : typeof HERO !== 'undefined' && HERO[c] ? sprForm(CHR[c].n, fall, {}) : sprForm(CHR[c].n, fall, { ding: 1, def: 1, g: chG(CHR[c].n) }),
   genName = f => (Object.values(CHR).find(C => C.fac === f && C.gen) || { n: 'General' }).n,
   genLv = (us, free) =>
     Math.max(

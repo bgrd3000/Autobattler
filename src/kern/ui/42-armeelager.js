@@ -65,7 +65,7 @@ function alPrev(u, selCh, selIt, selSl) {
   if (selCh && canLead(u)) {
     v = alCopy(u);
     v.ch = alCopy(selCh);
-    head = `Mit ${CHR[selCh.c].n}${u.ch ? ` statt ${CHR[u.ch.c].n}` : ''}`;
+    head = `${gross(prCh('mit', selCh.c))}${u.ch ? ` statt ${chFall(u.ch.c, 'g')}` : ''}`;
     fx = (typeof chRules === 'function' ? chRules(selCh) : []).map(([, t]) => t).join(' · ');
   } else if (selIt && !selCh) {
     const it = { r: selIt.r, q: selIt.q || 2 };

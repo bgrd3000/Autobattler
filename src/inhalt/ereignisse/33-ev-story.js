@@ -13,6 +13,12 @@
 const STORYQ = { ab: 6, p: 0.3, lohnQ: 4 };
 const stD = () => (S.story && S.story.d) || {},
   stFN = f => (FAC[f] ? FAC[f].n : 'ein fremdes Volk'),
+  /* Volk im Satz (volkFall/prVolk): stN „die Zwerge“, stGen „der Zwerge“, stPr('für', f), stV Verbform nach Zahl */
+  STFREMD = { n: 'ein fremdes Volk', g: 'eines fremden Volkes', d: 'einem fremden Volk', a: 'ein fremdes Volk' },
+  stN = f => (FAC[f] ? volkFall(f, 'n') : STFREMD.n),
+  stGen = f => (FAC[f] ? volkFall(f, 'g') : STFREMD.g),
+  stPr = (p, f, fall) => (FAC[f] ? prVolk(p, f, fall) : prForm(p, STFREMD[prFall(p, fall)])),
+  stV = (f, ez, mz) => (FAC[f] && volkPl(f) ? mz : ez),
   /* fremde Völker im Feldzug (KI-Heere), sonst alle anderen */
   stFremde = () => {
     const F = [...new Set((S.ai || []).map(a => a.fac).filter(f => f && f !== S.fac && FAC[f]))];
@@ -46,7 +52,7 @@ const STORY = {
     },
     /* die Eindringlinge sind hart, das eigene Heer verteidigt seine Heimat */
     fx: (u, b, side) => (side === 1 ? S.opp && S.opp.fac === stD().f && evBuf(b, { atk: 1 }) : evBuf(b, { ld: 1 })),
-    lage: () => `Der Einfall: ${stFN(stD().f)} überrennen das Land – ihre Heere +1 Angriff, deine Regimenter verteidigen (+1 Mut).`,
+    lage: () => `Der Einfall: die Heere ${stGen(stD().f)} überrennen das Land – sie kämpfen mit +1 Angriff, deine Regimenter verteidigen (+1 Mut).`,
     kap: ['stInv1', 'stInv2', 'stInv3']
   },
   jagd: {
@@ -57,7 +63,7 @@ const STORY = {
     },
     /* gejagt: dein Heer ist gehetzt */
     fx: (u, b, side) => side === 0 && evBuf(b, { ini: 1, ld: -1 }),
-    lage: () => `Die Verfolgung: ein Heer der ${stFN(stD().f)} ist euch auf den Fersen – deine Regimenter gehetzt (+1 Initiative, −1 Mut).`,
+    lage: () => `Die Verfolgung: ein Heer ${stGen(stD().f)} ist euch auf den Fersen – deine Regimenter gehetzt (+1 Initiative, −1 Mut).`,
     kap: ['stJagd1', 'stJagd2', 'stJagd3']
   },
   suche: {
@@ -78,8 +84,8 @@ const STORY = {
     fx: (u, b, side) => side === 0 && stD().x && S.opp && S.opp.fac === stD().y && evBuf(b, { atk: 1 }),
     lage: () =>
       stD().x
-        ? `Der große Konflikt: ihr kämpft für ${stFN(stD().x)} – gegen ${stFN(stD().y)} +1 Angriff.`
-        : `Der große Konflikt: ${stFN(stD().a)} und ${stFN(stD().b)} führen Krieg.`,
+        ? `Der große Konflikt: ihr kämpft ${stPr('für', stD().x)} – ${stPr('gegen', stD().y)} +1 Angriff.`
+        : `Der große Konflikt: ${stN(stD().a)} und ${stN(stD().b)} führen Krieg.`,
     kap: ['stKrieg1', 'stKrieg2', 'stKrieg3']
   }
 };
@@ -135,7 +141,7 @@ Object.assign(EVT, {
   /* ── Der Einfall ── */
   stInv1: stKarte({
     n: 'Kunde vom Einfall',
-    t: () => `Rauch am Horizont, Flüchtlinge auf allen Wegen: Die ${stFN(stD().f)} sind ins Land eingefallen. Wer sich ihnen nicht stellt, wird überrannt.`,
+    t: () => `Rauch am Horizont, Flüchtlinge auf allen Wegen: Die Heere ${stGen(stD().f)} sind ins Land eingefallen. Wer sich ihnen nicht stellt, wird überrannt.`,
     o: [
       { n: 'Sich ihnen entgegenstellen', d: () => 'Die Geschichte geht weiter. Solange sie dauert: Eindringlinge +1 Angriff, deine Regimenter +1 Mut. Ehre +1.', go: () => (stWeiter(), stG('eh', 1), 'Ihr wendet euch dem Rauch zu.') },
       { n: 'Das Land räumen', d: () => `${ewD.route('bio', ewNb()[0])}; 2 Rohstoffe bleiben zurück. Die Geschichte endet.`, go: () => (ew.route('bio', ewNb()[0]), evPayAny(Math.min(2, evRawN())), stEnde('Das Heer wich dem Einfall aus.'), 'Ihr zieht ab, bevor die Eindringlinge kommen.') }
@@ -143,7 +149,7 @@ Object.assign(EVT, {
   }),
   stInv2: stKarte({
     n: 'Das Land steht auf',
-    t: () => `Die Dörfer bitten um Schutz vor den ${stFN(stD().f)}. Manche Bauern wollen kämpfen, andere wollen verhandeln.`,
+    t: () => `Die Dörfer bitten um Schutz ${stPr('vor', stD().f, 'd')}. Manche Bauern wollen kämpfen, andere wollen verhandeln.`,
     o: [
       { n: 'Die Bauern bewaffnen', d: () => `${ewD.merc(evBasic(S.fac))}. Ordnung +1.`, ok: () => !!evBasic(S.fac), go: () => (ew.merc(evBasic(S.fac)), stWeiter(), stG('or', 1), 'Mistgabeln und Sensen – aber sie stehen.') },
       { n: 'Mit den Eindringlingen verhandeln', d: () => `2 Rohstoffe: ${ewD.out(1)}. List +1.`, ok: () => evRawN() >= 2 && evFoe().length > 1, go: () => (evPayAny(2), ew.out(1), stWeiter(), stG('eh', -1), 'Ein Hauptmann der Eindringlinge nimmt das Gold – und bleibt der Schlacht fern.') }
@@ -151,7 +157,7 @@ Object.assign(EVT, {
   }),
   stInv3: stKarte({
     n: 'Die Entscheidungsschlacht',
-    t: () => `Das Hauptheer der ${stFN(stD().f)} steht vor euch. Siegt ihr heute, ist der Einfall gebrochen.`,
+    t: () => `Das Hauptheer ${stGen(stD().f)} steht vor euch. Siegt ihr heute, ist der Einfall gebrochen.`,
     o: [
       {
         n: 'Zur Schlacht!',
@@ -159,7 +165,7 @@ Object.assign(EVT, {
         go: () => (
           stFinale(
             () => `Der Einfall ist gebrochen! Das Land dankt es euch: ${stRel()}.${typeof rufAdd === 'function' ? ' ' + rufAdd(2, 'Befreier') : ''}`,
-            () => `Das Land fällt an die ${stFN(stD().f)}. Ein paar Getreue bringen euch ${evGain(1)}.`
+            () => `Das Land fällt ${stPr('an', stD().f, 'a')}. Ein paar Getreue bringen euch ${evGain(1)}.`
           ),
           'Die Banner werden entrollt.'
         )
@@ -169,7 +175,7 @@ Object.assign(EVT, {
   /* ── Die Verfolgung ── */
   stJagd1: stKarte({
     n: 'Spuren eines Riesenheeres',
-    t: () => `Eure Späher kommen bleich zurück: Ein Heer der ${stFN(stD().f)}, dreimal so groß wie eures, folgt euren Spuren.`,
+    t: () => `Eure Späher kommen bleich zurück: Ein Heer ${stGen(stD().f)}, dreimal so groß wie eures, folgt euren Spuren.`,
     o: [
       { n: 'Fliehen', d: () => `${ewD.route('four')}; alle Regimenter beginnen erschöpft (−10 % LP). Die Jagd geht weiter.`, go: () => (ew.route('four'), ew.wnd(evRegs(), 10), stWeiter(), 'Ihr marschiert die Nacht durch.') },
       { n: 'Sie stellen', d: () => 'Die Entscheidungsschlacht kommt sofort (nächstes Kapitel überspringen). Ehre +2.', go: () => ((S.story.st = 2), (S.story.r = S.round), stG('eh', 2), 'Ihr dreht um. Der Jäger wird zum Gejagten – oder ihr fallt.') }
@@ -177,7 +183,7 @@ Object.assign(EVT, {
   }),
   stJagd2: stKarte({
     n: 'Der Jäger holt auf',
-    t: () => `Die Vorhut der ${stFN(stD().f)} ist nur noch einen Tagesmarsch entfernt.`,
+    t: () => `Die Vorhut ${stGen(stD().f)} ist nur noch einen Tagesmarsch entfernt.`,
     o: [
       { n: 'Brücken abbrechen', d: () => `${ewD.terr('swamp', 'foe')}; 1 Rohstoff. List +1.`, go: () => (ew.terr('swamp', 'foe'), evGain(1), stWeiter(), stG('eh', -1), 'Hinter euch brennen die Brücken.') },
       { n: 'Eine Nachhut zurücklassen', d: () => `${ewD.wnd(ewLow(evRegs(), 1), 50)}; dafür ${ewD.out(1)}. Ehre +1.`, ok: () => evRegs().length > 1 && evFoe().length > 1, go: () => (ew.wnd(ewLow(evRegs(), 1), 50), ew.out(1), stWeiter(), stG('eh', 1), 'Die Nachhut hält die Brücke. Lange.') }
@@ -185,7 +191,7 @@ Object.assign(EVT, {
   }),
   stJagd3: stKarte({
     n: 'Gestellt',
-    t: () => `Es gibt keinen Weg mehr. Das Heer der ${stFN(stD().f)} steht vor euch.`,
+    t: () => `Es gibt keinen Weg mehr. Das Heer ${stGen(stD().f)} steht vor euch.`,
     o: [
       {
         n: 'Kämpfen bis zuletzt',
@@ -228,16 +234,16 @@ Object.assign(EVT, {
   /* ── Der große Konflikt ── */
   stKrieg1: stKarte({
     n: 'Krieg im Land',
-    t: () => `${stFN(stD().a)} und ${stFN(stD().b)} führen Krieg. Beide schicken Gesandte – und erwarten, dass ihr euch entscheidet.`,
+    t: () => `${gross(stN(stD().a))} und ${stN(stD().b)} führen Krieg. Beide schicken Gesandte – und erwarten, dass ihr euch entscheidet.`,
     o: [
-      { n: 'Für die erste Seite', d: () => `Ihr kämpft für ${stFN(stD().a)}: Ruf dort +2, bei ${stFN(stD().b)} −2.`, go: () => (Object.assign(stD(), { x: stD().a, y: stD().b }), typeof vrAdd === 'function' && (vrAdd(stD().x, 2, 'Waffenbrüder'), vrAdd(stD().y, -2, 'Feinde')), stWeiter(), `Ihr zieht für ${stFN(stD().x)} in den Krieg.`) },
-      { n: 'Für die zweite Seite', d: () => `Ihr kämpft für ${stFN(stD().b)}: Ruf dort +2, bei ${stFN(stD().a)} −2.`, go: () => (Object.assign(stD(), { x: stD().b, y: stD().a }), typeof vrAdd === 'function' && (vrAdd(stD().x, 2, 'Waffenbrüder'), vrAdd(stD().y, -2, 'Feinde')), stWeiter(), `Ihr zieht für ${stFN(stD().x)} in den Krieg.`) },
+      { n: 'Für die erste Seite', d: () => `Ihr kämpft ${stPr('für', stD().a)}: Ruf dort +2, ${stPr('bei', stD().b)} −2.`, go: () => (Object.assign(stD(), { x: stD().a, y: stD().b }), typeof vrAdd === 'function' && (vrAdd(stD().x, 2, 'Waffenbrüder'), vrAdd(stD().y, -2, 'Feinde')), stWeiter(), `Ihr zieht ${stPr('für', stD().x)} in den Krieg.`) },
+      { n: 'Für die zweite Seite', d: () => `Ihr kämpft ${stPr('für', stD().b)}: Ruf dort +2, ${stPr('bei', stD().a)} −2.`, go: () => (Object.assign(stD(), { x: stD().b, y: stD().a }), typeof vrAdd === 'function' && (vrAdd(stD().x, 2, 'Waffenbrüder'), vrAdd(stD().y, -2, 'Feinde')), stWeiter(), `Ihr zieht ${stPr('für', stD().x)} in den Krieg.`) },
       { n: 'Neutral bleiben', d: () => '1 Rohstoff von jeder Seite. Die Geschichte endet. List +1.', go: () => (stEnde('Das Heer blieb im großen Konflikt neutral.'), stG('eh', -1), `Beide Seiten zahlen für eure Ruhe: ${evGain(2)}.`) }
     ]
   }),
   stKrieg2: stKarte({
     n: 'Waffenbrüder',
-    t: () => `${stFN(stD().x)} schicken Truppen zu euch. Ihre Hauptleute wollen wissen, wie ihr Krieg führt.`,
+    t: () => `${gross(stN(stD().x))} ${stV(stD().x, 'schickt', 'schicken')} Truppen zu euch. Die Hauptleute wollen wissen, wie ihr Krieg führt.`,
     o: [
       { n: 'Seite an Seite', d: () => `${ewD.merc(evBasic(stD().x) || evBasic(S.fac))}. Ordnung +1.`, go: () => (ew.merc(evBasic(stD().x) || evBasic(S.fac)), stWeiter(), stG('or', 1), 'Fremde Banner neben euren.') },
       { n: 'Ihre Vorräte teilen', d: () => '3 Rohstoffe. Gier +1.', go: () => (stWeiter(), stG('gi', -1), `Die Verbündeten teilen: ${evGain(3)}.`) }
@@ -245,11 +251,11 @@ Object.assign(EVT, {
   }),
   stKrieg3: stKarte({
     n: 'Die Wende des Krieges',
-    t: () => `Die ${stFN(stD().y)} sammeln sich zur letzten Schlacht. Ihr steht in der ersten Reihe.`,
+    t: () => `Die Heere ${stGen(stD().y)} sammeln sich zur letzten Schlacht. Ihr steht in der ersten Reihe.`,
     o: [
       {
         n: 'Die Schlacht schlagen',
-        d: () => `Sieg in dieser Schlacht: ${stFN(stD().x)} schließen ein Bündnis mit euch und schenken euch ein Regiment. Niederlage: der Krieg zieht ohne euch weiter.`,
+        d: () => `Sieg in dieser Schlacht: ${stN(stD().x)} ${stV(stD().x, 'schließt', 'schließen')} ein Bündnis mit euch und ${stV(stD().x, 'schenkt', 'schenken')} euch ein Regiment. Niederlage: der Krieg zieht ohne euch weiter.`,
         go: () => (
           stFinale(
             () => {
@@ -257,9 +263,9 @@ Object.assign(EVT, {
               if (typeof vrAdd === 'function') vrAdd(x, 3, 'Sieg im Krieg');
               if (typeof VRQ !== 'undefined' && typeof vrV === 'function' && vrV(x) >= VRQ.bund) S.vrBund = x;
               const t = evBasic(x);
-              return `${stFN(x)} feiern euch.${t ? ` ${evNewU(t)} bleiben für immer bei euch.` : ''}${S.vrBund === x ? ` Ihr seid nun mit ${stFN(x)} verbündet.` : ''}`;
+              return `${gross(stN(x))} ${stV(x, 'feiert', 'feiern')} euch.${t ? ` ${evNewU(t)} bleiben für immer bei euch.` : ''}${S.vrBund === x ? ` Ihr seid nun ${stPr('mit', x)} verbündet.` : ''}`;
             },
-            () => `Der Krieg geht weiter – ohne euch. ${stFN(stD().x)} vergessen euch nicht: ${evGain(1)}.`
+            () => `Der Krieg geht weiter – ohne euch. ${gross(stN(stD().x))} ${stV(stD().x, 'vergisst', 'vergessen')} euch nicht: ${evGain(1)}.`
           ),
           'Die Hörner rufen.'
         )

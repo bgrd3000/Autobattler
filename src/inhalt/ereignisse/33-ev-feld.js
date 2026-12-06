@@ -21,9 +21,9 @@ Object.assign(EVT, {
     why: () => 'Sumpf',
     ok: X => X.regs.length > 0,
     prep: E => (E.u = evPickU(evRegs()).uid),
-    t: E => `Bläuliche Lichter tanzen über dem Sumpf. Die ${evUN(E.u)} wollen ihnen folgen.`,
+    t: E => `Bläuliche Lichter tanzen über dem Sumpf. ${gross(evDer(E.u))} ${evV(E.u, 'will', 'wollen')} ihnen folgen.`,
     o: [
-      { n: 'Folgen lassen', d: () => `Halb und halb: ein Geist-Stein – oder das Regiment versinkt halb im Moor (beginnt angeschlagen, −${EWQ.wnd} % LP).`, go: E => (pct(0.5) ? `Am Ende der Lichter liegt ${evGain(1, 'G')}.` : (ew.wnd([evU(E.u)]), `${evUN(E.u)} kommen schlammverschmiert zurück.`)) },
+      { n: 'Folgen lassen', d: () => `Halb und halb: ein Geist-Stein – oder das Regiment versinkt halb im Moor (beginnt angeschlagen, −${EWQ.wnd} % LP).`, go: E => (pct(0.5) ? `Am Ende der Lichter liegt ${evGain(1, 'G')}.` : (ew.wnd([evU(E.u)]), `${gross(evDer(E.u))} ${evV(E.u, 'kommt', 'kommen')} schlammverschmiert zurück.`)) },
       { n: 'Zurückhalten', d: () => 'Nichts geschieht.', go: () => 'Die Lichter verlöschen im Nebel.' }
     ]
   },
@@ -99,7 +99,7 @@ Object.assign(EVT, {
     why: () => 'Ruinen',
     ok: X => X.regs.length > 0,
     prep: E => (E.u = evPickU(evRegs()).uid),
-    t: E => `Die ${evUN(E.u)} wollen die eingestürzten Gewölbe durchsuchen.`,
+    t: E => `${gross(evDer(E.u))} ${evV(E.u, 'will', 'wollen')} die eingestürzten Gewölbe durchsuchen.`,
     o: [
       { n: 'Durchsuchen', d: () => `Halb und halb: ein Gegenstand (Güte 3) – oder ein Hinterhalt (das Regiment beginnt angeschlagen, −${EWQ.wnd} % LP).`, go: E => (pct(0.5) ? `Unter dem Schutt: ${evGiveRel(evRel('', 3), 3)}.` : (ew.wnd([evU(E.u)]), 'Hinterhalt im Gewölbe!')) },
       { n: 'Steine brechen', d: () => '2 Stein.', go: () => `Gebrochen: ${evGain(2, 't')}.` }

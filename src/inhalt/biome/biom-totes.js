@@ -2,6 +2,8 @@
    Ausgelaugter grauer Boden, kahle Bäume, Gräber und Gebeine; Krähen. Nachbarn: Aschland, Heide, Winter. Karten: karten-totes.js. */
 regBiom('totes', {
   n: 'Totes Land',
+  /* Geschlecht für den Artikel im Satz (prBio, 20-biome.js): m, f, n; '' = ohne Artikel bzw. aus dem Namen */
+  g: '',
   kurz: 'Totes Land',
   nb: ['asche', 'heide', 'winter'],
   wetter: { klar: 25, regen: 5, nebel: 35, sturm: 30, frost: 5 },

@@ -108,10 +108,10 @@ Object.assign(EVT, {
     need: X => X.foreign.length > 0,
     why: () => 'Fremde Regimenter im Heer',
     prep: E => (E.u = evPickU(evRegs().filter(u => U[u.t].fac !== S.fac)).uid),
-    t: E => `Die eigenen Leute trauen den ${evUN(E.u)} nicht über den Weg. Es gibt Streit am Feuer.`,
+    t: E => `Die eigenen Leute trauen ${evDer(E.u, 'd')} nicht über den Weg. Es gibt Streit am Feuer.`,
     o: [
       { n: 'Gemeinsames Mahl', d: () => 'Gib 1 Rohstoff ab.', ok: () => evRawN() > 0, go: () => (evPayAny(1), 'Brot und Salz verbinden.') },
-      { n: 'Getrennt lagern', d: E => `${evUN(E.u)} fühlen sich ausgestoßen und kämpfen nur halbherzig: −3 Angriff in der nächsten Schlacht.`, go: E => (ew.big([evU(E.u)], 'atk', -3), 'Sie bleiben unter sich.') }
+      { n: 'Getrennt lagern', d: E => `${gross(evDer(E.u))} ${evV(E.u, 'fühlt', 'fühlen')} sich ausgestoßen und ${evV(E.u, 'kämpft', 'kämpfen')} nur halbherzig: −3 Angriff in der nächsten Schlacht.`, go: E => (ew.big([evU(E.u)], 'atk', -3), 'Das Regiment bleibt unter sich.') }
     ]
   },
   selten: {
@@ -120,7 +120,7 @@ Object.assign(EVT, {
     need: X => X.rare.length > 0,
     why: () => 'Seltene Einheit im Heer',
     prep: E => (E.u = evPickU(evRegs().filter(u => U[u.t].rare)).uid),
-    t: E => `Von den ${evUN(E.u)} erzählt man sich im ganzen Land. Leute kommen, um sie zu sehen.`,
+    t: E => `${gross(evPr('von', E.u))} erzählt man sich im ganzen Land. Leute kommen, um ${evEs(E.u, 'a')} zu sehen.`,
     o: [
       { n: 'Gaben annehmen', d: () => '1 Rohstoff der Güte 3.', go: () => `Geschenkt: ${evGain(1, null, 3)}.` },
       { n: 'Vorführen', d: E => ewD.fear([evU(E.u)]), go: E => (ew.fear([evU(E.u)]), 'Die Kunde von ihnen eilt dem Heer voraus.') }
@@ -133,7 +133,7 @@ Object.assign(EVT, {
     need: X => X.heroes.length > 0,
     why: X => CHR[X.heroes[0].c].n,
     prep: (E, X) => (E.c = X.heroes[0].c),
-    t: E => `Ein Barde hat ein Lied über ${CHR[E.c].n} gedichtet und singt es jeden Abend.`,
+    t: E => `Ein Barde hat ein Lied ${prCh('über', E.c, 'a')} gedichtet und singt es jeden Abend.`,
     o: [
       { n: 'Zuhören', d: () => ewD.calm(evRegs(), 'Alle Regimenter'), go: () => (ew.calm(evRegs()), 'Das Lied geht durch die Reihen.') },
       { n: 'Fortschicken', d: () => 'Er lässt einen Hanf für Saiten da.', go: () => `Zurückgelassen: ${evGain(1, 'n')}.` }
@@ -217,9 +217,9 @@ Object.assign(EVT, {
     why: () => 'Dunkelelfen',
     ok: X => X.regs.length > 1,
     prep: E => (E.u = evRegs().sort((a, b) => evVal(b) - evVal(a))[0].uid),
-    t: E => `Ein Hauptmann der ${evUN(E.u)} schmiedet Ränke gegen dich. Du hast Beweise.`,
+    t: E => `Ein Hauptmann ${evDer(E.u, 'g')} schmiedet Ränke gegen dich. Du hast Beweise.`,
     o: [
-      { n: 'Exempel statuieren', d: E => `Furcht ist auch Disziplin: ${ewD.calm(evRegs(), 'alle Regimenter')}; ${evUN(E.u)} beginnen angeschlagen (−${EWQ.wnd} % LP).`, go: E => (ew.calm(evRegs()), ew.wnd([evU(E.u)]), 'Die Botschaft ist angekommen.') },
+      { n: 'Exempel statuieren', d: E => `Furcht ist auch Disziplin: ${ewD.calm(evRegs(), 'alle Regimenter')}; ${evDer(E.u)} ${evV(E.u, 'beginnt', 'beginnen')} angeschlagen (−${EWQ.wnd} % LP).`, go: E => (ew.calm(evRegs()), ew.wnd([evU(E.u)]), 'Die Botschaft ist angekommen.') },
       { n: 'Ihn benutzen', d: () => `Er spioniert beim Feind und lenkt ihn ins Moor: ${ewD.terr('swamp', 'foe')}.`, ok: () => evFoe().length > 0, go: () => (ew.terr('swamp', 'foe'), 'Falsche Befehle im Feindlager.') }
     ]
   },
@@ -299,7 +299,7 @@ Object.assign(EVT, {
     need: X => X.gear.some(g => g.sl === 'b' && g.o && g.o.uid),
     why: () => 'Banner im Heer',
     prep: E => (E.u = (S.units.find(u => u.eq && u.eq.b && u.eq.b.r) || {}).uid),
-    t: E => `Ein Priester will das Banner der ${evUN(E.u)} weihen.`,
+    t: E => `Ein Priester will das Banner ${evDer(E.u, 'g')} weihen.`,
     o: [
       { n: 'Weihen lassen', d: E => `Gib 1 Silber ab: ${ewD.fear([evU(E.u)])}, und es flieht nicht.`, ok: () => evStone('s').length > 0, go: E => (evPay('s'), ew.fear([evU(E.u)]), ew.calm([evU(E.u)]), 'Das Banner leuchtet.') },
       { n: 'Danken', d: () => 'Nichts geschieht.', go: () => 'Der Priester segnet trotzdem.' }
@@ -334,7 +334,7 @@ Object.assign(EVT, {
           if (i < 0) return 'Die Diebe finden nichts und fliehen.';
           const n = RELI[S.stash[i].r].n;
           S.stash.splice(i, 1);
-          return `Die Diebe entkommen – mit ${n}.`;
+          return `Die Diebe entkommen. Ihre Beute: ${n}.`;
         }
       }
     ]

@@ -89,7 +89,7 @@ const neuHead = (f, k, txt) =>
 hookOn('round', () => {
   if (!S || !S.opp || !S.opp.neu || !S.opp.lead || S.neuLeadR === S.round) return;
   S.neuLeadR = S.round;
-  const t = ` Angeführt von <b>${S.opp.lead}</b>.`;
+  const t = ` Angeführt <b>${prName('von', S.opp.lead)}</b>.`;
   if ((S.msg || '').includes(S.opp.n)) S.msg += t;
 });
 /* Kartenwahl: Wappen und Porträt vor dem Schild des neutralen Feldes */

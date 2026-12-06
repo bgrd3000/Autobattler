@@ -194,7 +194,7 @@ document.addEventListener('click', e => {
       if (!u) return;
       S.selC = null;
       S.selU = [u.uid];
-      S.msg = `Tippe eine Stelle im hellen Streifen, um ${uname(u.t, u.el)} samt ${genName(S.fac)} aufzustellen.`;
+      S.msg = `Tippe eine Stelle im hellen Streifen, um ${uFall(u.t, 'a', 1)} samt General aufzustellen.`;
     },
     go: () => goStep(v),
     /* Abkürzungen nur im Test-Build – Draft und Aufstellung sind das Spiel */
@@ -208,7 +208,7 @@ document.addEventListener('click', e => {
       if (!u) return;
       S.selC = null;
       S.selU = [u.uid];
-      S.msg = `Tippe eine Stelle im hellen Streifen, um ${uname(u.t, u.el)} aufzustellen – oder wähle unten ein anderes Regiment.`;
+      S.msg = `Tippe eine Stelle im hellen Streifen, um ${uFall(u.t, 'a', 1)} aufzustellen – oder wähle unten ein anderes Regiment.`;
     },
     allRes,
     abt: () => {

@@ -87,7 +87,7 @@ Object.assign(EVT, {
     why: () => (spProf().el ? `Im Draft: ${spProf().elN} × ${RES[spProf().el].n}` : ''),
     t: E => SPEL[E.k].t,
     o: [
-      { n: 'Die Kraft lenken', d: E => SPEL[E.k].fx.d(), go: E => (SPEL[E.k].fx.go(), `Das ${SPEL[E.k].n} gehorcht.`) },
+      { n: 'Die Kraft lenken', d: E => SPEL[E.k].fx.d(), go: E => (SPEL[E.k].fx.go(), 'Die Steine gehorchen.') },
       { n: 'Die Steine nähren', d: E => `Dein bester ${RES[E.k].n}-Stein wird um eine Güte besser.`, ok: E => evStone(E.k).length > 0, go: E => `Gestärkt: ${evRaise(E.k)}.` }
     ]
   },

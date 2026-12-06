@@ -415,7 +415,7 @@ function fx(f) {
     }
     if (ev.k === 'cmd') {
       fxRing(ev.a[0], ev.a[1], 10, armF(ev.side).mk);
-      num(ev.a[0], ev.a[1] - 3, `Befehle an ${ev.n}`, 'cmd');
+      num(ev.a[0], ev.a[1] - 3, `Befehle ${prUN('an', ev.n, 'a', 1)}`, 'cmd');
     }
     if (ev.crit) fxRing(tx, ty, 6, '#ffd84a'); /* die Zahl selbst ist schon groß und gelb */
     if (ev.k === 'hit' && ev.charge) {

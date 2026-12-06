@@ -276,7 +276,7 @@ function treeInfo(f) {
         ? 'Rezept: ' + rec.join(' oder ')
         : '';
   const to = kids.length
-    ? ' · Wird zu: ' + kids.map(c => `${U[c].n} (mit ${U[U[c].par.find(p => p !== t)].n})`).join(', ')
+    ? ' · Wird zu: ' + kids.map(c => `${U[c].n} (${prU('mit', U[c].par.find(p => p !== t))})`).join(', ')
     : '';
   const mk = markN(t),
     lv = TREE.lv;

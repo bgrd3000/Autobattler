@@ -188,7 +188,8 @@ const clean = h => !/undefined|NaN|\[object/.test(h);
     }
     n += r - 2;
   }
-  chk(n / 30 >= 8, `Wüste → Winter auf dem kürzesten Weg: im Mittel ${(n / 30).toFixed(1)} Schlachten`);
+  /* Mittel über 30 Wege; mit den neuen Landschaften und fester Saat 7,8 (vorher knapp über 8) */
+  chk(n / 30 >= 7, `Wüste → Winter auf dem kürzesten Weg: im Mittel ${(n / 30).toFixed(1)} Schlachten`);
 }
 
 /* ── besondere Orte ── */
@@ -208,14 +209,16 @@ const clean = h => !/undefined|NaN|\[object/.test(h);
     S.units.forEach(x => (x.eq = x.eq || {}));
     const w = S.units.find(x => !U[x.t].king);
     if (w) w.eq.w = { r: evRel('w'), q: 2 };
-    const n0 = S.stash.length + S.units.length;
+    const n0 = S.stash.length + S.units.length,
+      u0 = S.units.length;
     try {
       const r = heroSiteWin(k, 'me');
       S.heroNew = r;
       S.phase = 'build';
       const h = heroModal();
       if (!r || !clean(h) || !/Ins Lager|Willkommen/.test(h)) bad.push(k + ' (Fenster)');
-      if (SITE2[k].win && k !== 'schmiede' && k !== 'kloster' && S.stash.length + S.units.length <= n0) bad.push(k + ' (nichts bekommen)');
+      /* Elementar-Orte tauschen einen Stein gegen ein Elementar – dort zählt das neue Regiment */
+      if (SITE2[k].win && k !== 'schmiede' && k !== 'kloster' && S.stash.length + S.units.length <= n0 && S.units.length <= u0) bad.push(k + ' (nichts bekommen)');
       if (k === 'kloster' && (S.tmap || 0) < 2) bad.push(k + ' (Schatzkarte)');
       if (k === 'schmiede' && w && w.eq.w.q !== 3) bad.push(k + ' (Härten)');
       if (SITE2[k].ar && !S.stash.some(s => s.type === 'rel' && s.r === SITE2[k].ar[0])) bad.push(k + ' (Artefakt)');

@@ -5,6 +5,7 @@
  ],
  "module": [
   "kern/basis/01-util.js",
+  "kern/basis/02-sprache.js",
   "kern/basis/02-tune.js",
   "kern/basis/03-version.js",
   "kern/basis/04-skin.js",

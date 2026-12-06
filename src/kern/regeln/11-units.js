@@ -131,6 +131,36 @@ const baseOf = t =>
           : U[t].sym || 'ic-' + t,
   badgeOf = () => null;
 const uname = t => U[t].n;
+/* Einheit im Satz (kern/basis/02-sprache.js). Mehrzahl: das Regiment hat mehrere Mann und der Kern des Namens ist
+   kein Einzahl-Wort („Axtbrüder“ ja, „Burgwache“ nein); Einzahl-Namen bekommen, wo das Geschlecht bekannt ist, den
+   Artikel. prU('zu', t) → „zu Axtbrüdern“, „zur Burgwache“, „zum Großen Ritterorden“; prU('auf', t, 'a') → Ziel */
+const uPl = t => {
+    const T = U[t];
+    if (!T || !T.n || (T.tr || 0) <= 1) return false;
+    const P = sprTeile(T.n, 1),
+      k = P.kern.split(' ').pop();
+    if (P.art || SPR.einz.test(k) || sprGeschl(T.n)) return false;
+    return /(e|er|en|s)$/.test(k);
+  },
+  uOpt = (t, fall, def) => ({ fall, def, pl: uPl(t), g: uPl(t) ? '' : sprGeschl(U[t] ? U[t].n : '') }),
+  /* Form im Fall; def = ein bestimmtes Regiment („die Axtbrüder“, „der Burgwache“, „des Uralten“) */
+  uFall = (t, fall, def) => (U[t] ? sprForm(uname(t), fall, { ...uOpt(t, fall, def), ding: 1 }) : t),
+  prU = (p, t, fall, def) => (U[t] ? prDing(p, uname(t), uOpt(t, fall, def)) : `${p} ${t}`),
+  /* Geschlecht/Zahl einer Einheit ('m', 'f', 'n', 'p'; unbekannt = 'n') – für Fürwörter und Verbformen */
+  uGen = t => (U[t] ? sprG(uname(t), { ...uOpt(t), ding: 1 }) || 'n' : 'n'),
+  /* dasselbe für einen Einheiten-Namen als Text (Kampfmeldungen kennen nur den Namen); unbekannte Namen wie Personen */
+  UNT = {},
+  uVonName = n => {
+    if (!UNT._) {
+      UNT._ = 1;
+      for (const t in U) if (U[t].n && !UNT[U[t].n]) UNT[U[t].n] = t;
+    }
+    return UNT[n] || '';
+  },
+  /* Regiment nach seinem angezeigten Namen: Einheiten-Name oder eigener Name eines ruhmreichen Regiments (die stehen
+     in der Mehrzahl: „Die Schlächter vom Glasmeer“). def = mit Artikel („die Axtbrüder“) */
+  uNameFall = (n, fall, def) => (uVonName(n) ? uFall(uVonName(n), fall, def) : sprForm(n, fall, { pl: /^Die /.test(n), def })),
+  prUN = (p, n, fall, def) => prForm(p, uNameFall(n, prFall(p, fall), def));
 const CL = {
   foot: { n: 'Fußvolk', wd: 0.8, fo: 0.7, sw: 0.6, r: 2.6 },
   heavy: { n: 'Schweres Fußvolk', wd: 0.6, fo: 0.6, sw: 0.45, r: 2.9 },

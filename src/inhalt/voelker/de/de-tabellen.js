@@ -3,6 +3,9 @@
    Jeder Teil wird von einem Modul als Sicht gelesen (volkTeil / volkTeilFlach, 11-einheiten-register.js); welches,
    steht am Teil. Übersicht aller Teile: src/inhalt/voelker/_vorlage/LIESMICH.md. */
 regVolkTeil('de', {
+  /* Name des Volkes im Satz (volkFall/prVolk, 11-einheiten-register.js): n „… führen Krieg“, g „das Heer …“,
+     d „mit …“, a „gegen …“; pl = Mehrzahl (für die Verbform) */
+  namensformen: { n: 'die Dunkelelfen', g: 'der Dunkelelfen', d: 'den Dunkelelfen', a: 'die Dunkelelfen', pl: true },
   /* Stufe 3 (19-stufe3.js): Element-Stein je Stufe-3-Einheit (F Feuer, I Wasser, B Luft, R Erde, D Dunkelheit;
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   stufe3stein: { eGG: 'D', eHA: 'B', eSG: 'B', eSV: 'D', eTR: 'D', eUP: 'I' },
@@ -67,7 +70,7 @@ regVolkTeil('de', {
   /* Stimme des gegnerischen Generals dieses Volkes (33-foe-stimmen.js) */
   erzfeindstimmen: {
     hi: ['Ah. Frisches Fleisch für die Sklavenmärkte.', 'Ich habe Gift in eure Brunnen geben lassen. Scherz. Vielleicht.'],
-    unit: [(n, v) => `Meine ${n} ${v} – und flüstern dabei eure Namen.`, (n, v) => `Habt ihr je ${n} gesehen? Sie ${v}. Lautlos.`],
+    unit: [(n, v) => `Meine ${n} ${v} – und flüstern dabei eure Namen.`, (n, v) => `Habt ihr je meine ${n} gesehen? Sie ${v}. Lautlos.`],
     it: [n => `${n} – geschmiedet in der Dunkelheit, gekühlt in Tränen.`],
     won: ['Eure Gefangenen vom letzten Mal dienen mir noch. Einige singen sogar.'],
     lost: ['Euer letzter Sieg hat mich drei Offiziere gekostet. Ich habe sie selbst hingerichtet.'],

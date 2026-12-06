@@ -128,4 +128,4 @@ const genOnField = () =>
   /* General vorhanden, aber sein Regiment steht in der Reserve */
   genRes = () => !genOnField() && genLv(S.units, S.chr || []) > 0,
   genResTxt = () =>
-    `Dein ${(u => (u ? CHR[u.ch.c].n : genName(S.fac)))(S.units.find(u => u.ch && CHR[u.ch.c].gen))} steht mit seinem Regiment in der Reserve – stell es auf, sonst gilt er als abwesend.`;
+    `Dein General (${(u => (u ? CHR[u.ch.c].n : genName(S.fac)))(S.units.find(u => u.ch && CHR[u.ch.c].gen))}) steht mit dem eigenen Regiment in der Reserve – stell es auf, sonst gilt der General als abwesend.`;

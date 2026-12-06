@@ -2,6 +2,8 @@
    Dichtes sattes Grün, Palmen und Laubriesen, viel Regen; Affen. Nachbarn: Steppe, Wüste, Blütenland. Karten: karten-dschungel.js. */
 regBiom('dschungel', {
   n: 'Dschungel',
+  /* Geschlecht für den Artikel im Satz (prBio, 20-biome.js): m, f, n; '' = ohne Artikel bzw. aus dem Namen */
+  g: 'm',
   kurz: 'Dschungel',
   nb: ['steppe', 'wueste', 'bluete'],
   wetter: { klar: 25, regen: 45, nebel: 25, sturm: 10, frost: 0 },
