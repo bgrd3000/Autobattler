@@ -74,6 +74,16 @@ function loadRun() {
     S.enemy = o.enemy && S.opp.army ? S.opp.army : null;
     /* neutrales Heer als Gegner dieser Runde (33-neutral.js): es steht nicht in S.ai */
     if (S.neuOpp && S.neuR === S.round) (S.opp = S.neuOpp), (S.enemy = o.enemy ? S.opp.army : null);
+    /* gemeinsame Verweise wiederherstellen – JSON macht daraus Kopien (Fehler 7.12.: Draft hing nach dem Laden,
+       „ai.army is not iterable“ beim Kampf): der offene Pack ist S.dr.packs[0], das KI-Heer besteht aus ihren Einheiten */
+    if (S.dr && S.dr.packs && S.dr.packs.length) S.booster = S.dr.packs[0];
+    for (const ai of S.ai || []) {
+      if (!Array.isArray(ai.army)) continue;
+      const by = {};
+      for (const u of [...(ai.units || []), ai.king].filter(Boolean)) by[u.uid] = u;
+      ai.army = ai.army.map(u => by[u.uid] || u);
+    }
+    if (S.enemy || o.enemy) S.enemy = S.opp && S.opp.army ? S.opp.army : null;
     S.selS = [];
     S.selU = [];
     S.selC = null;

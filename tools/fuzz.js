@@ -2,7 +2,7 @@
    und prüft nach jedem Schritt: keine Ausnahme, kein „undefined“/„NaN“ im HTML, Kampfbilder mit endlichen Zahlen im Feld.
    Misst nebenbei die Rechenzeit je Schlacht.
    Aufruf: node tools/fuzz.js [saaten] [runden] [klicks je bauphase]   (Standard 4, 8, 25)
-   Umgebung: RD (Quellordner), SEED0 (erste Saat), FACS=ba,de,…, CFG='{"n":5,"facs":[…],"nb":0}' (Spieloptionen, nb 0 = endlos), VERB=1 */
+   Umgebung: RT=1 (Spielstand-Probe: an vier Stellen je Runde speichern, neu laden, weiterspielen), RD (Quellordner), SEED0 (erste Saat), FACS=ba,de,…, CFG='{"n":5,"facs":[…],"nb":0}' (Spieloptionen, nb 0 = endlos), VERB=1 */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const RD = process.env.RD || path.join(__dirname, '..', 'src');
 const game = require('./lade').quelle(RD); /* Auslieferungsstand: ohne die Module unter hold */
@@ -17,6 +17,10 @@ const click=(a,v)=>CLICK({target:{closest:()=>({dataset:v===undefined?{a}:{a,v}}
 const acts=()=>{const o=[];for(const k of Object.keys(els)){const h=els[k].innerHTML;if(typeof h!=='string'||!h)continue;const re=/<[a-z0-9]+\\b([^>]*\\bdata-a="([^"]+)"[^>]*)>/g;let m;while((m=re.exec(h))){if(/\\bdisabled\\b/.test(m[1])||SKIP.has(m[2]))continue;const v=/\\bdata-v="([^"]*)"/.exec(m[1]);o.push([m[2],v?v[1]:undefined,k]);}}return o};
 const bad=()=>{for(const k of Object.keys(els)){const h=els[k].innerHTML;if(typeof h!=='string')continue;const m=/(.{0,60})(\\bundefined\\b|\\bNaN\\b|\\[object Object\\]|\\bInfinity\\b)(.{0,40})/.exec(h.replace(/<style[\\s\\S]*?<\\/style>/g,''));if(m)return k+': …'+m[0].replace(/\\s+/g,' ')+'…';}return ''};
 const st=()=>[S.phase,S.step||'',S.round,S.btab||''].join('|');
+/* RT=1: Spielstand-Probe – speichern, aus dem Text neu laden, weiterspielen (wie „Feldzug fortsetzen“ nach dem Schließen) */
+const rt=(tag)=>{if(!__env.RT||S.mp||S.phase==='over')return;try{SAVE.last=0;saveRun();const raw=localStorage.getItem(SAVE_K);if(!raw){__err(tag+' Spielstand: nichts geschrieben bei '+st());return}
+  __lastErr='';const vor=st();if(!loadRun())__err(tag+' Spielstand: Laden schlug fehl bei '+vor+' – '+__lastErr);else{__cnt('~geladen');const b=bad();if(b)__err(tag+' Spielstand: HTML nach dem Laden bei '+vor+': '+b)}}catch(e){__err(tag+' Spielstand: '+e.message+' @'+String(e.stack).split('\\n').slice(1,4).map(s=>s.trim()).join(' | '))}};
+var __lastErr='';console.error=(...a)=>{__lastErr=a.map(x=>x&&x.stack?String(x.stack).split('\\n').slice(0,4).join(' | '):String(x)).join(' ')};
 const seen={};
 const tryClick=(a,v,tag)=>{try{click(a,v)}catch(e){__err(tag+' KLICK '+a+(v!==undefined?'='+v:'')+' bei '+st()+': '+e.message+' @'+String(e.stack).split('\\n').slice(1,4).map(s=>s.trim().replace(/evalmachine.<anonymous>/,'')).join(' < '));return false}
   const b=bad();if(b){const key=a+'|'+b.slice(0,60);if(!seen[key]){seen[key]=1;__err(tag+' HTML nach '+a+(v!==undefined?'='+v:'')+' bei '+st()+': '+b)}}return true};
@@ -35,14 +39,17 @@ for(let sd=0;sd<__N;sd++)for(const F of facs){
   let lastR=-1,same=0;
   for(let r=0;r<__R&&S.phase!=='over';r++){
     const T=tag+' r'+r;
+    rt(T+' (Rundenbeginn)');
     /* Draft: teils von Hand (zufällige Knöpfe), dann automatisch zu Ende */
     for(let i=0;i<__M&&S.phase==='build';i++){const a=acts();if(!a.length)break;const c=a[Math.floor(Math.random()*a.length)];__cnt(c[0]);tryClick(c[0],c[1],T);if(S.phase!=='build')break}
     if(S.phase==='build'){ if(S.step==='draft'||S.picks>0)tryClick('autoD',undefined,T);
       for(const t of ['units','off','ench','gear']){tryClick('btab',t,T);for(let i=0;i<Math.ceil(__M/4)&&S.phase==='build';i++){const a=acts().filter(x=>x[0]!=='go'&&x[0]!=='fight');if(!a.length)break;const c=a[Math.floor(Math.random()*a.length)];__cnt(c[0]);tryClick(c[0],c[1],T)}}
+      rt(T+' (nach dem Rüsten)');
       if(S.phase==='build')tryClick('go','deploy',T);}
     if(S.phase==='deploy'||S.step==='deploy'){tryClick('autoP',undefined,T);
       for(let i=0;i<Math.ceil(__M/3);i++){const a=acts().filter(x=>x[0]!=='fight'&&x[0]!=='go'&&x[0]!=='back');if(!a.length)break;const c=a[Math.floor(Math.random()*a.length)];__cnt(c[0]);tryClick(c[0],c[1],T)}
       if(!S.units.some(u=>u.pos))tryClick('autoP',undefined,T);}
+    rt(T+' (aufgestellt)');
     const t0=__now();
     if(!tryClick('fight',undefined,T))break;
     const ms=__now()-t0;
@@ -54,6 +61,7 @@ for(let sd=0;sd<__N;sd++)for(const F of facs){
     if(S.phase!=='battle'&&S.phase!=='result'){for(const [x,y] of [['rareOk'],['heroOk'],['autoD'],['oall'],['go','deploy'],['autoP'],['fight']])tryClick(x,y,T+' (zweiter Anlauf)')}
     if(S.phase!=='battle'&&S.phase!=='result'){__note(st()+' Feld '+S.units.filter(u=>u.pos).length+'/'+S.units.length+' picks '+S.picks+' '+T+' keine Schlacht ('+String(S.msg||'').slice(0,50)+')');break}
     tryClick('skip',undefined,T);
+    rt(T+' (Ergebnis)');
     for(let i=0;i<3;i++){const a=acts().filter(x=>x[0]!=='next'&&x[0]!=='skip');if(!a.length)break;const c=a[Math.floor(Math.random()*a.length)];__cnt(c[0]);tryClick(c[0],c[1],T+' (Ergebnis)')}
     if(S.res)tryClick('next',undefined,T);
     let g=0;while(S.phase==='route'&&g++<4){const a=acts().filter(x=>/^route/.test(x[0]));if(a.length){const c=a[Math.floor(Math.random()*a.length)];tryClick(c[0],c[1],T)}else tryClick('route0',undefined,T)}
