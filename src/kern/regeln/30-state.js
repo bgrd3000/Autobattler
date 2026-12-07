@@ -244,7 +244,7 @@ const stKey = st => (st.type === 'rel' ? 'r' + st.r + ':' + (st.q || 0) : st.k +
       (a, b) => ord(S.stash[a[0]]) - ord(S.stash[b[0]]) || stQ(S.stash[b[0]]) - stQ(S.stash[a[0]])
     );
   };
-const isK = u => !!U[u.t].king,
+const isK = u => !!(u && U[u.t] && U[u.t].king),
   bench = () => S.units.filter(u => !u.pos && !isK(u)),
   onboard = () => S.units.filter(u => u.pos && !isK(u)),
   fielded = () => S.units.filter(u => u.pos),

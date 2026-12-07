@@ -121,8 +121,8 @@ function campPanel() {
   const its = S.stash.map((st, i) => [st, i]).filter(([st]) => st.type === 'rel' && RELI[st.r]),
     selIt = S.selS.length === 1 && S.stash[S.selS[0]] && S.stash[S.selS[0]].type === 'rel' ? S.stash[S.selS[0]] : null,
     selSl = selIt ? slotOf(selIt.r) : '',
-    us = S.units.filter(u => !isK(u)),
-    chs = allCh(),
+    us = S.units.filter(u => u && U[u.t] && !isK(u)),
+    chs = allCh().filter(ch => ch && CHR[ch.c]),
     free = chs.filter(ch => !chHost(ch)),
     /* Gegenstände im Lager, nach Platz geordnet */
     grp = [...SLU, ...SLC]

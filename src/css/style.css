@@ -9825,3 +9825,18 @@ body[data-bt='gear'] #fbBtn {
   top: 56%;
 }
 /* Ende Reiter-Leiste */
+
+/* Fehlermeldung einer Tafel (42-panels.js tafel) */
+.tafelfehler {
+  padding: 12px;
+  border: 2px solid #c0504d;
+  color: #f3d6d3;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.tafelfehler small {
+  display: block;
+  margin-top: 6px;
+  color: #d9b6b2;
+  word-break: break-word;
+}

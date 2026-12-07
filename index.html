@@ -9861,6 +9861,21 @@ body[data-bt='gear'] #fbBtn {
 }
 /* Ende Reiter-Leiste */
 
+/* Fehlermeldung einer Tafel (42-panels.js tafel) */
+.tafelfehler {
+  padding: 12px;
+  border: 2px solid #c0504d;
+  color: #f3d6d3;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.tafelfehler small {
+  display: block;
+  margin-top: 6px;
+  color: #d9b6b2;
+  word-break: break-word;
+}
+
 </style>
     <style>
 /* Autobattler · Spieloberfläche im Pixel-Stil, dunkler Stein – liegt über style.css
@@ -29707,7 +29722,7 @@ const stKey = st => (st.type === 'rel' ? 'r' + st.r + ':' + (st.q || 0) : st.k +
       (a, b) => ord(S.stash[a[0]]) - ord(S.stash[b[0]]) || stQ(S.stash[b[0]]) - stQ(S.stash[a[0]])
     );
   };
-const isK = u => !!U[u.t].king,
+const isK = u => !!(u && U[u.t] && U[u.t].king),
   bench = () => S.units.filter(u => !u.pos && !isK(u)),
   onboard = () => S.units.filter(u => u.pos && !isK(u)),
   fielded = () => S.units.filter(u => u.pos),
@@ -50445,9 +50460,19 @@ function buildOpts(B, prs) {
 function renderTabs(B, op) {
   /* Reiter mit gelber Zahl: wie viele Möglichkeiten es dort gerade gibt */
   if (S.btab === 'off') S.btab = 'units';
-  const enH = B && S.step === 'build' ? enchPanel() : '',
+  /* Fehler in einer Tafel sichtbar machen statt den ganzen Bildschirm abzubrechen (Florens, 7.12.: Armeelager öffnete
+     sich nicht, Knöpfe verschwanden) – die Meldung zeigt, wo es hakt */
+  const tafel = (name, f) => {
+    try {
+      return f();
+    } catch (e) {
+      console.error(name, e);
+      return `<div class="panel tafelfehler"><b>${name} konnte nicht gezeigt werden.</b> Bitte ein Bildschirmfoto davon schicken:<br><small>${String((e && e.message) || e)} · ${String((e && e.stack) || '').split('\n').slice(1, 3).map(z => z.trim().replace(/^at /, '').replace(/\(.*\//, '(')).join(' · ')}</small></div>`;
+    }
+  };
+  const enH = B && S.step === 'build' ? tafel('Alchemie', enchPanel) : '',
     nReady = h => (h.match(/class="offc ready/g) || []).length,
-    grH = B && S.step === 'build' && S.btab === 'gear' ? (typeof campPanel === 'function' ? campPanel() : '') : '',
+    grH = B && S.step === 'build' && S.btab === 'gear' ? (typeof campPanel === 'function' ? tafel('Armeelager', campPanel) : '') : '',
     /* gelbe Zahl am Armeelager: Gegenstände im Lager und Charaktere ohne Regiment */
     TN = {
       units: op.length,
@@ -51484,8 +51509,8 @@ function campPanel() {
   const its = S.stash.map((st, i) => [st, i]).filter(([st]) => st.type === 'rel' && RELI[st.r]),
     selIt = S.selS.length === 1 && S.stash[S.selS[0]] && S.stash[S.selS[0]].type === 'rel' ? S.stash[S.selS[0]] : null,
     selSl = selIt ? slotOf(selIt.r) : '',
-    us = S.units.filter(u => !isK(u)),
-    chs = allCh(),
+    us = S.units.filter(u => u && U[u.t] && !isK(u)),
+    chs = allCh().filter(ch => ch && CHR[ch.c]),
     free = chs.filter(ch => !chHost(ch)),
     /* Gegenstände im Lager, nach Platz geordnet */
     grp = [...SLU, ...SLC]

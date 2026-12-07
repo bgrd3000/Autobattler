@@ -374,9 +374,19 @@ function buildOpts(B, prs) {
 function renderTabs(B, op) {
   /* Reiter mit gelber Zahl: wie viele Möglichkeiten es dort gerade gibt */
   if (S.btab === 'off') S.btab = 'units';
-  const enH = B && S.step === 'build' ? enchPanel() : '',
+  /* Fehler in einer Tafel sichtbar machen statt den ganzen Bildschirm abzubrechen (Florens, 7.12.: Armeelager öffnete
+     sich nicht, Knöpfe verschwanden) – die Meldung zeigt, wo es hakt */
+  const tafel = (name, f) => {
+    try {
+      return f();
+    } catch (e) {
+      console.error(name, e);
+      return `<div class="panel tafelfehler"><b>${name} konnte nicht gezeigt werden.</b> Bitte ein Bildschirmfoto davon schicken:<br><small>${String((e && e.message) || e)} · ${String((e && e.stack) || '').split('\n').slice(1, 3).map(z => z.trim().replace(/^at /, '').replace(/\(.*\//, '(')).join(' · ')}</small></div>`;
+    }
+  };
+  const enH = B && S.step === 'build' ? tafel('Alchemie', enchPanel) : '',
     nReady = h => (h.match(/class="offc ready/g) || []).length,
-    grH = B && S.step === 'build' && S.btab === 'gear' ? (typeof campPanel === 'function' ? campPanel() : '') : '',
+    grH = B && S.step === 'build' && S.btab === 'gear' ? (typeof campPanel === 'function' ? tafel('Armeelager', campPanel) : '') : '',
     /* gelbe Zahl am Armeelager: Gegenstände im Lager und Charaktere ohne Regiment */
     TN = {
       units: op.length,
