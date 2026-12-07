@@ -142,6 +142,8 @@ const treeDots = t =>
     .join('')}</span>`;
 /* Kurzform für die Erklärung: „Eisen 1/2 · Pferde 1/1“ */
 function treeStoneTxt(t) {
+  /* seltene Einheit selbst: kein Rezept, entsteht nur mit Glück beim Bauen aus guten Steinen (18-rare.js) */
+  if (U[t].rare && !RCV[t]) return 'Seltene Einheit: entsteht nur mit Glück beim Bauen aus Steinen höherer Güte.';
   const L = treeStones(t),
     g = {};
   L.forEach(o => ((g[o.k] = g[o.k] || { n: 0, ok: 0 }), g[o.k].n++, o.s !== 'miss' && g[o.k].ok++));
@@ -155,9 +157,20 @@ function treeStoneTxt(t) {
     (L.some(o => o.s === 'army') ? ' (Teile stecken schon in Regimentern deines Heeres)' : '')
   );
 }
+/* Seltene Einheiten und ihre geheimen Abarten (19-rare-combo.js) im Baum (Florens, 7.12.: „Aufnehmen."):
+   sichtbar, sobald man die seltene Einheit besitzt oder einmal besessen hat (S.rkn, wächst mit, geht nie zurück). */
+function treeRareKnown() {
+  if (!S) return new Set();
+  S.rkn = S.rkn || [];
+  const kurz = t => (RCV[t] ? RCV[t].r : t);
+  for (const u of S.units || []) if (U[u.t] && U[u.t].rare && !S.rkn.includes(kurz(u.t))) S.rkn.push(kurz(u.t));
+  return new Set(S.rkn);
+}
+const treeSeen = (t, kn) => !U[t].rare || kn.has(RCV[t] ? RCV[t].r : t);
 /* Reihenfolge je Spalte so wählen, dass sich wenige Linien kreuzen: von Stufe 3 rückwärts */
 function treeCols(f) {
-  const own = n => Object.keys(U).filter(t => U[t].fac === f && U[t].tier === n && !U[t].cre && !U[t].king && !U[t].rare);
+  const kn = treeRareKnown(),
+    own = n => Object.keys(U).filter(t => U[t].fac === f && U[t].tier === n && !U[t].cre && !U[t].king && treeSeen(t, kn));
   const t3 = own(3),
     t2 = [],
     t1 = [];
@@ -188,8 +201,9 @@ function treeLayout(f) {
 function treeLine(t) {
   const on = new Set([t]);
   const up = x => (U[x].par || []).forEach(p => (on.add(p), up(p)));
-  const down = x =>
-    Object.keys(U).forEach(c => U[c].par && !U[c].rsec && U[c].par.includes(x) && !on.has(c) && (on.add(c), down(c)));
+  const kn = treeRareKnown(),
+    down = x =>
+    Object.keys(U).forEach(c => U[c].par && treeSeen(c, kn) && U[c].par.includes(x) && !on.has(c) && (on.add(c), down(c)));
   up(t);
   down(t);
   return on;
@@ -267,7 +281,8 @@ function treeInfo(f) {
   const rec = Object.entries(RECF[f] || {})
     .filter(([, v]) => v === t)
     .map(([k]) => [...k].map(c => RES[c].n).join(' + '));
-  const kids = Object.keys(U).filter(c => U[c].par && !U[c].rsec && U[c].par.includes(t));
+  const kn = treeRareKnown(),
+    kids = Object.keys(U).filter(c => U[c].par && treeSeen(c, kn) && U[c].par.includes(t));
   const from = T.par
     ? 'Aus ' + T.par.map(p => U[p].n).join(' + ')
     : T.cre
