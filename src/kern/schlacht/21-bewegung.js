@@ -26,6 +26,9 @@
        den Weg neu suchen. */
 const BEWX = {
   on: 1,
+  /* Warten statt Umdrehen höchstens so lange (s), dann 6 s nicht mehr (Florens, 9.12.: „teilweise blieben Einheiten
+     immer noch stehen“ – ein Regiment wartete 32 s auf seine Linie) */
+  warteMax: 4,
   drehHalt: 1,
   qZiel: 30,
   qHalt: 6,
@@ -117,7 +120,12 @@ function bewWarten(A, goal) {
   const a = Math.atan2(goal.y - u.y, goal.x - u.x),
     e = Math.abs(Math.atan2(Math.sin(a - u.fa), Math.cos(a - u.fa)));
   if (e <= BEWX.warteW) return false;
-  return !foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= BEWX.warteFeind);
+  if (CTX.t < (u.wartAus || 0)) return false;
+  const w = !foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= BEWX.warteFeind);
+  if (!w) return (u.wart0 = null), false;
+  if (u.wart0 == null) u.wart0 = CTX.t;
+  if (CTX.t - u.wart0 > BEWX.warteMax) return (u.wart0 = null), (u.wartAus = CTX.t + 6), false;
+  return true;
 }
 /* Umformen kostet Zeit (Florens, 3.12., 06:54: „Einheiten sollten dadurch länger brauchen, um sich umzuformen“ –
    dadurch: die Männer laufen in ihrem Tempo an die neue Stelle, 48-gfx-wende.js). Wechselt ein Regiment zwischen

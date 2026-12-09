@@ -180,12 +180,35 @@ function allRes() {
   S.selU = [];
   S.msg = 'Alle Einheiten in der Reserve.';
 }
+/* Ausrüstung beim Verschmelzen und Kombinieren (Florens, 9.12.: „Gegenstände verschwinden beim Kombinieren"):
+   Gegenstände der zweiten Zutat gehen auf freie, passende Plätze des Ergebnisses, der Rest ins Lager; was das
+   Ergebnis nicht mehr tragen kann (Zusatzplatz entfällt), ebenfalls ins Lager. Liefert die Namen der zurückgelegten. */
+function gearTake(b) {
+  const Eb = eqOf(b),
+    L = Object.entries(Eb).filter(([, e]) => e);
+  for (const [sl] of L) delete Eb[sl];
+  return L;
+}
+function gearPut(a, L) {
+  const zur = [],
+    Ea = eqOf(a),
+    insLager = e => RELI[e.r] && (S.stash.push({ type: 'rel', r: e.r, q: e.q }), zur.push(RELI[e.r].n));
+  for (const sl of Object.keys(Ea)) if (Ea[sl] && !slotsOf(a).includes(sl)) insLager(Ea[sl]), delete Ea[sl];
+  for (const [sl, e] of L) {
+    if (slotsOf(a).includes(sl) && !Ea[sl]) Ea[sl] = e;
+    else insLager(e);
+  }
+  return zur;
+}
+const gearMsg = L => (L.length ? ` ${L.join(', ')} ${L.length > 1 ? 'liegen' : 'liegt'} wieder im Lager.` : '');
 function mergeA() {
   const [a, b] = S.selU.map(gu);
+  const mit = gearTake(b);
   merge(a, b, S.chr);
+  const zur = gearPut(a, mit);
   S.units = S.units.filter(u => u !== b);
   S.selU = [a.uid];
-  S.msg = `${uSatz(a.t, 'ist')} jetzt ${'★'.repeat(a.s)}.`;
+  S.msg = `${uSatz(a.t, 'ist')} jetzt ${'★'.repeat(a.s)}.${gearMsg(zur)}`;
 }
 function combineA() {
   const [a, b] = S.selU.map(gu),
@@ -197,10 +220,12 @@ function combineA() {
     return;
   }
   S.selS = [];
+  const mit = gearTake(b);
   combine(a, b, S.chr);
+  const zur = gearPut(a, mit);
   S.units = S.units.filter(u => u !== b);
   S.selU = [a.uid];
-  S.msg = `Kombiniert: ${uname(a.t, a.el)} ${'★'.repeat(a.s)} (Stufe ${U[a.t].tier}).`;
+  S.msg = `Kombiniert: ${uname(a.t, a.el)} ${'★'.repeat(a.s)} (Stufe ${U[a.t].tier}).${gearMsg(zur)}`;
 }
 function reserve() {
   const u = gu(S.selU[0]);

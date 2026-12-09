@@ -759,6 +759,11 @@ function preGoal(u) {
   const st = (CTX.form && CTX.form[u.side]) || 'linie',
     r = roleOf(u),
     melee = r === 'line' || r === 'pike' || r === 'mon';
+  /* Abwartende Pläne halten nur, solange es etwas abzuwarten gibt: sieht das Heer 12 s lang keinen
+     Feind, rückt es vor (Florens, 9.12.: Regimenter standen in „Fester Stellung“ bis zum Ende, Feind unsichtbar) */
+  const blind = CTX.V && CTX.V[u.side] && !(CTX.us || []).some(o => o.hp > 0 && o.side !== u.side && CTX.V[u.side].has(o.id));
+  if (!blind) CTX.sahT = CTX.sahT || [0, 0], (CTX.sahT[u.side] = CTX.t);
+  if (blind && CTX.t - ((CTX.sahT && CTX.sahT[u.side]) || 0) >= 12) return null;
   if (st === 'stellung') return STAY;
   if (st === 'amboss' && melee) return STAY;
   if (st === 'zermuerben' && (melee || r === 'shoot')) return STAY;

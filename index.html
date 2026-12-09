@@ -26243,6 +26243,8 @@ function actCtx(u, us, ev, B, t) {
       return e;
     },
     still = () => {
+      /* nur Messwerkzeug (SNAPDBG): wo das Stehenbleiben herkommt */
+      if (typeof SNAPDBG !== 'undefined' && SNAPDBG) u.why = String(new Error().stack).split('\n')[2].replace(/^.*?:(\d+):\d+\)?$/, '$1');
       u.stl += DT;
       restFace(u, foes); /* stehend wieder zum Feind bzw. zur Front ausrichten (23-lines.js) */
       /* Schwung geht beim Anhalten nicht ganz verloren: kurzes Stocken, kein Anfahren aus dem Stand */
@@ -26932,6 +26934,8 @@ function simSnap(us, ev) {
       .filter(o => o.hp > 0)
       .map(o => ({
         id: o.id,
+        /* nur für Messwerkzeuge (tools/fuzz.js STEH=1): Befehl und Lage des Regiments */
+        ...(typeof SNAPDBG !== 'undefined' && SNAPDBG ? { dbg: [o.ord || '', o.task ? 'task:' + o.task.k : 'kein Befehl', CTX.form ? 'plan:' + (CTX.form[o.side] || '-') : '', CTX.V && CTX.V[o.side] ? 'sieht:' + us.filter(f => f.hp > 0 && f.side !== o.side && CTX.V[o.side].has(f.id)).length : '', o.stl ? 'stl' : '', o.pin ? 'pin' : '', o.root ? 'root' : '', o.byp ? 'byp' : '', o.qcol ? 'qcol' : '', o.why ? 'z' + o.why : ''].filter(Boolean).join(',') } : {}),
         t: o.t,
         side: o.side,
         st: o.st,
@@ -27500,6 +27504,9 @@ function flyEngage(u, o) {
        den Weg neu suchen. */
 const BEWX = {
   on: 1,
+  /* Warten statt Umdrehen höchstens so lange (s), dann 6 s nicht mehr (Florens, 9.12.: „teilweise blieben Einheiten
+     immer noch stehen“ – ein Regiment wartete 32 s auf seine Linie) */
+  warteMax: 4,
   drehHalt: 1,
   qZiel: 30,
   qHalt: 6,
@@ -27591,7 +27598,12 @@ function bewWarten(A, goal) {
   const a = Math.atan2(goal.y - u.y, goal.x - u.x),
     e = Math.abs(Math.atan2(Math.sin(a - u.fa), Math.cos(a - u.fa)));
   if (e <= BEWX.warteW) return false;
-  return !foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= BEWX.warteFeind);
+  if (CTX.t < (u.wartAus || 0)) return false;
+  const w = !foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= BEWX.warteFeind);
+  if (!w) return (u.wart0 = null), false;
+  if (u.wart0 == null) u.wart0 = CTX.t;
+  if (CTX.t - u.wart0 > BEWX.warteMax) return (u.wart0 = null), (u.wartAus = CTX.t + 6), false;
+  return true;
 }
 /* Umformen kostet Zeit (Florens, 3.12., 06:54: „Einheiten sollten dadurch länger brauchen, um sich umzuformen“ –
    dadurch: die Männer laufen in ihrem Tempo an die neue Stelle, 48-gfx-wende.js). Wechselt ein Regiment zwischen
@@ -28558,6 +28570,11 @@ function preGoal(u) {
   const st = (CTX.form && CTX.form[u.side]) || 'linie',
     r = roleOf(u),
     melee = r === 'line' || r === 'pike' || r === 'mon';
+  /* Abwartende Pläne halten nur, solange es etwas abzuwarten gibt: sieht das Heer 12 s lang keinen
+     Feind, rückt es vor (Florens, 9.12.: Regimenter standen in „Fester Stellung“ bis zum Ende, Feind unsichtbar) */
+  const blind = CTX.V && CTX.V[u.side] && !(CTX.us || []).some(o => o.hp > 0 && o.side !== u.side && CTX.V[u.side].has(o.id));
+  if (!blind) CTX.sahT = CTX.sahT || [0, 0], (CTX.sahT[u.side] = CTX.t);
+  if (blind && CTX.t - ((CTX.sahT && CTX.sahT[u.side]) || 0) >= 12) return null;
   if (st === 'stellung') return STAY;
   if (st === 'amboss' && melee) return STAY;
   if (st === 'zermuerben' && (melee || r === 'shoot')) return STAY;
@@ -30147,12 +30164,35 @@ function allRes() {
   S.selU = [];
   S.msg = 'Alle Einheiten in der Reserve.';
 }
+/* Ausrüstung beim Verschmelzen und Kombinieren (Florens, 9.12.: „Gegenstände verschwinden beim Kombinieren"):
+   Gegenstände der zweiten Zutat gehen auf freie, passende Plätze des Ergebnisses, der Rest ins Lager; was das
+   Ergebnis nicht mehr tragen kann (Zusatzplatz entfällt), ebenfalls ins Lager. Liefert die Namen der zurückgelegten. */
+function gearTake(b) {
+  const Eb = eqOf(b),
+    L = Object.entries(Eb).filter(([, e]) => e);
+  for (const [sl] of L) delete Eb[sl];
+  return L;
+}
+function gearPut(a, L) {
+  const zur = [],
+    Ea = eqOf(a),
+    insLager = e => RELI[e.r] && (S.stash.push({ type: 'rel', r: e.r, q: e.q }), zur.push(RELI[e.r].n));
+  for (const sl of Object.keys(Ea)) if (Ea[sl] && !slotsOf(a).includes(sl)) insLager(Ea[sl]), delete Ea[sl];
+  for (const [sl, e] of L) {
+    if (slotsOf(a).includes(sl) && !Ea[sl]) Ea[sl] = e;
+    else insLager(e);
+  }
+  return zur;
+}
+const gearMsg = L => (L.length ? ` ${L.join(', ')} ${L.length > 1 ? 'liegen' : 'liegt'} wieder im Lager.` : '');
 function mergeA() {
   const [a, b] = S.selU.map(gu);
+  const mit = gearTake(b);
   merge(a, b, S.chr);
+  const zur = gearPut(a, mit);
   S.units = S.units.filter(u => u !== b);
   S.selU = [a.uid];
-  S.msg = `${uSatz(a.t, 'ist')} jetzt ${'★'.repeat(a.s)}.`;
+  S.msg = `${uSatz(a.t, 'ist')} jetzt ${'★'.repeat(a.s)}.${gearMsg(zur)}`;
 }
 function combineA() {
   const [a, b] = S.selU.map(gu),
@@ -30164,10 +30204,12 @@ function combineA() {
     return;
   }
   S.selS = [];
+  const mit = gearTake(b);
   combine(a, b, S.chr);
+  const zur = gearPut(a, mit);
   S.units = S.units.filter(u => u !== b);
   S.selU = [a.uid];
-  S.msg = `Kombiniert: ${uname(a.t, a.el)} ${'★'.repeat(a.s)} (Stufe ${U[a.t].tier}).`;
+  S.msg = `Kombiniert: ${uname(a.t, a.el)} ${'★'.repeat(a.s)} (Stufe ${U[a.t].tier}).${gearMsg(zur)}`;
 }
 function reserve() {
   const u = gu(S.selU[0]);

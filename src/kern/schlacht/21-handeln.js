@@ -209,6 +209,8 @@ function actCtx(u, us, ev, B, t) {
       return e;
     },
     still = () => {
+      /* nur Messwerkzeug (SNAPDBG): wo das Stehenbleiben herkommt */
+      if (typeof SNAPDBG !== 'undefined' && SNAPDBG) u.why = String(new Error().stack).split('\n')[2].replace(/^.*?:(\d+):\d+\)?$/, '$1');
       u.stl += DT;
       restFace(u, foes); /* stehend wieder zum Feind bzw. zur Front ausrichten (23-lines.js) */
       /* Schwung geht beim Anhalten nicht ganz verloren: kurzes Stocken, kein Anfahren aus dem Stand */

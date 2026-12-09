@@ -67,6 +67,8 @@ function simSnap(us, ev) {
       .filter(o => o.hp > 0)
       .map(o => ({
         id: o.id,
+        /* nur für Messwerkzeuge (tools/fuzz.js STEH=1): Befehl und Lage des Regiments */
+        ...(typeof SNAPDBG !== 'undefined' && SNAPDBG ? { dbg: [o.ord || '', o.task ? 'task:' + o.task.k : 'kein Befehl', CTX.form ? 'plan:' + (CTX.form[o.side] || '-') : '', CTX.V && CTX.V[o.side] ? 'sieht:' + us.filter(f => f.hp > 0 && f.side !== o.side && CTX.V[o.side].has(f.id)).length : '', o.stl ? 'stl' : '', o.pin ? 'pin' : '', o.root ? 'root' : '', o.byp ? 'byp' : '', o.qcol ? 'qcol' : '', o.why ? 'z' + o.why : ''].filter(Boolean).join(',') } : {}),
         t: o.t,
         side: o.side,
         st: o.st,
