@@ -3,19 +3,19 @@
    nur beim Bau ab Güte 7 mit 5–20 % (18-rare.js). Zwei Karten rücken sie in den Blick:
    · sMeister „Der Steinmeister“: ein Regiment, aus dem eine seltene Einheit werden kann, wird gegen Rohstoffe dazu
      ausgebildet – oder der nächste Bau dieser Einheit ab Güte SELTEN.tipQ wird sicher selten (S.rareTip, Hülle um rareOf).
-   · sRezept „Das verbotene Rezeptbuch“: wer eine seltene Einheit hat, bekommt den Partner für eine ihrer geheimen
-     Abarten (19-rare-combo.js) in die Reserve.
+   · sRezept „Das verbotene Rezeptbuch“: wer eine seltene Einheit hat, bekommt den Partner für die nächste Stufe
+     ihres Strangs (19-rare-combo.js) in die Reserve.
    · sLegende „Eine Legende zieht durchs Land“ (selten, Gewicht 1, ab Schlacht 5): eine seltene Einheit des eigenen
      Volkes schließt sich an – oder hinterlässt einen Gegenstand.
    Aufbau einer Karte: siehe 33-events.js. */
 const SELTEN = { w: 3, ab: 3 /* ab Runde */, preis: 2 /* Rohstoffe für die Ausbildung */, tipQ: 5, legende: 1 /* Gewicht: selten */, legAb: 5 };
 /* seltene Einheiten, die aus Regiment u werden können (noch nicht im Heer) */
 const seltWird = u => (RSRC[u.t] || []).filter(c => U[c] && !S.units.some(o => o.t === c));
-/* geheime Abarten einer seltenen Einheit r: [Abart, Partner] – Partner = der andere Elternteil der Kombination */
+/* Strang einer seltenen Einheit r, Stufe 2: [Einheit, Partner] – Partner = der andere Elternteil der Kombination */
 function seltAbarten(r) {
   const L = [];
   for (const [code, V] of Object.entries(typeof RCV !== 'undefined' ? RCV : {})) {
-    /* nur Stufe 2: die Abart entsteht direkt aus der seltenen Einheit und ihrem Partner (par = [r, Partner]) */
+    /* nur Stufe 2: sie entsteht direkt aus der seltenen Einheit und ihrem Partner (par = [r, Partner]) */
     if (V.r !== r || !U[code] || U[code].tier !== 2 || !U[code].par || U[code].par[0] !== r) continue;
     const p = U[code].par[1];
     if (p && U[p] && !U[p].king && !U[p].rare) L.push([code, p]);
@@ -100,7 +100,7 @@ Object.assign(EVT, {
     },
     t: E => `In einer Ruine findet ihr ein Buch voller Zeichnungen. Eine Seite zeigt ${evDer(E.u, 'a')} – zusammen ${prU('mit', E.p)}. Darunter steht: ${U[E.a].n}.`,
     o: [
-      { n: 'Dem Rezept folgen', d: E => `Ein Regiment ${U[E.p].n} in die Reserve – zusammen ${evU(E.u) ? prU('mit', evU(E.u).t) : 'mit dem Regiment'} ergibt es die geheime Abart ${U[E.a].n}.`, go: E => `${evNeuSatz(E.p, 'schließt')} sich an. Jetzt fehlt nur noch die Hand des Alchemisten.` },
+      { n: 'Dem Rezept folgen', d: E => `Ein Regiment ${U[E.p].n} in die Reserve – zusammen ${evU(E.u) ? prU('mit', evU(E.u).t) : 'mit dem Regiment'} ergibt es ${U[E.a].n}, die nächste Stufe ihres Strangs.`, go: E => `${evNeuSatz(E.p, 'schließt')} sich an. Jetzt fehlt nur noch die Hand des Alchemisten.` },
       { n: 'Das Buch verkaufen', d: () => '2 Rohstoffe der Güte 3.', go: () => `Ein Sammler zahlt gut: ${evGain(2, null, 3)}.` }
     ]
   }

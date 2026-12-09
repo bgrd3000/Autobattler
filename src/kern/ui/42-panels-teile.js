@@ -334,7 +334,7 @@ function ordUI(u) {
 }
 const urow = (u, click) => {
   const T = U[u.t];
-  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? (T.rsec ? '✦ Geheim · Stufe ' + T.tier : '✦ Selten') : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n}</span>` : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}</span></${click ? 'button' : 'div'}>`;
+  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? (T.rsec ? '✦ Selten · Stufe ' + T.tier : '✦ Selten') : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n}</span>` : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}</span></${click ? 'button' : 'div'}>`;
 };
 function propBox(t, u, rest) {
   const P = U[t],
@@ -401,7 +401,7 @@ function cmbHint(u) {
           .join('')}</div>`;
   const b0 = u.t,
     own = new Set(S.units.filter(o => o !== u).map(o => o.t)),
-    /* geheime Kombinationen (19-rare-combo.js): erst sichtbar, wenn man die seltene Einheit bzw. Abart besitzt */
+    /* Stränge seltener Einheiten (19-rare-combo.js): erst sichtbar, wenn man die seltene Einheit besitzt */
     l = Object.entries(COMBO)
       .filter(([k]) => k.split('+').includes(b0))
       .map(([k, r]) => {
@@ -409,11 +409,11 @@ function cmbHint(u) {
         return { o, r };
       })
       .filter(({ o }) => !isRareU(o) || own.has(o)),
-    rmg = isRareU(u.t) ? ` Mehr Sterne durch Verschmelzen mit ${U[u.t].src.map(t => uFall(t, 'd')).join(', ')} (gleiche Sterne).` : '';
+    rmg = isRareU(u.t) && U[u.t].src.length ? ` Mehr Sterne durch Verschmelzen mit ${U[u.t].src.map(t => uFall(t, 'd')).join(', ')} (gleiche Sterne).` : '';
   if (!l.length)
     return `<p class="cmb">${isRareU(u.t) ? 'Seltene Einheit: keine Kombination.' + rmg : U[u.t].tier >= 3 ? 'Höchste Stufe: keine weitere Kombination.' : 'Keine Kombination für diese Einheit.'}</p>`;
   l.sort((a, b) => own.has(b.o) - own.has(a.o));
-  return `<p class="cmb">${isRareU(u.t) ? '✦ Geheime Kombinationen – kombiniert wie ' + (U[u.t].src.length > 1 ? 'ihre Grundeinheiten' : 'ihre Grundeinheit') + ', mit ihrer Gabe.' + rmg + ' ' : ''}Kombinierbar mit (blau = vorhanden):</p><div>${l.map(({ o, r }) => `<span class="ci${own.has(o) ? ' own' : ''}">+ ${U[o].n} → <b>${uname(r, u.el)}</b></span>`).join('')}</div>`;
+  return `<p class="cmb">${isRareU(u.t) ? '✦ Eigener Strang – die nächste Stufe gibt es nur über diese seltene Einheit.' + rmg + ' ' : ''}Kombinierbar mit (blau = vorhanden):</p><div>${l.map(({ o, r }) => `<span class="ci${own.has(o) ? ' own' : ''}">+ ${U[o].n} → <b>${uname(r, u.el)}</b></span>`).join('')}</div>`;
 }
 function selCard(u, side) {
   const T = U[u.t],
@@ -421,7 +421,7 @@ function selCard(u, side) {
       !side && !isK(u) && S.phase === 'build'
         ? `<div class="uos">${ordUI(u).h}<small>${ordUI(u).d}</small></div>`
         : '';
-  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? (T.rsec ? '✦ Geheim · Stufe ' + T.tier : '✦ Selten') : 'Stufe ' + T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${statBlock(u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}
+  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? (T.rsec ? '✦ Selten · Stufe ' + T.tier : '✦ Selten') : 'Stufe ' + T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${statBlock(u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}
 </div><div class="full">${ob}${side ? '' : cmbHint(u)}${ABS ? '' : `<p>${isK(u) ? 'Steht still.' : 'Bewegt sich frei mit seinem Tempo, sucht Furten, wenn das Wasser zu tief ist, und greift an, was in Reichweite kommt.'}${T.rng ? ' Weicht Nahkämpfern aus, solange er nachlädt.' : ''}${T.heal ? ` Heilt Verbündete im Umkreis von ${(T.hr || 2) * 10}.` : ''}</p>`}</div></div>`;
 }
 /* Pick-Erklärung: alle Einheiten, Wesen, Charaktere und Gegenstände, die dieser Stein ermöglicht – ✓ = Partner liegt schon im Lager */

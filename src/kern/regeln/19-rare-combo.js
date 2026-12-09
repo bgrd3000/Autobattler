@@ -1,39 +1,27 @@
-/* Autobattler · Geheime Kombinationen seltener Einheiten (Florens, 2.12.2026, claude/selten-kombi.md)
-   „Es fühlt sich blöd an, wenn ich eine Einheit baue, um daraus eine bessere Einheit zu kombinieren, dann aber eine
-   seltene Einheit bekomme.“ Darum kombiniert eine seltene Einheit wie die Grundeinheiten, aus denen sie entsteht (src).
-   Heraus kommt eine geheime Abart der gewöhnlichen Kombination: deren Werte plus die Gabe der seltenen Einheit
-   (dieselbe Wirkung wie in rareMake, 18-rare.js). Abarten der Stufe 2 kombinieren weiter zur geheimen Abart der
-   Stufe 3; Stufe 3 kombiniert nicht weiter.
-   · 'fa'/'we'/'sl': Abart = gewöhnliche Kombination + Fähigkeit/Wert/Zusatzplatz.
-   · 'ne' (neue Truppengattung): Abart behält den Körper der seltenen Einheit (Flieger, Geschütz …), die Werte kommen
-     wie bei derive() (11-units.js) aus beiden Eltern.
-   · Geheim: Abarten sind selten (rare: 1, rsec: 1) und stehen deshalb nicht im Einheitenbaum; sichtbar werden sie,
-     sobald man die seltene Einheit besitzt (Kombinations-Hinweis und Paar-Liste).
-   · Verschmelzen: eine Abart verschmilzt auch mit der gewöhnlichen Kombination (src) und bleibt dabei Abart.
-   Kürzel einer Abart: <seltene Einheit>_<gewöhnliche Kombination>, z. B. bBZ_bWU – fest, damit Spielstände halten.
-   Muss nach allen Völker-Dateien laden (19-volk-*.js melden ihre seltenen Einheiten und Kombinationen dort an). */
+/* Autobattler · Stränge der seltenen Einheiten (Florens, 7.12.2026, claude/selten-straenge.md)
+   „Die gefundenen seltenen Einheiten sollten jeweils einen komplett neuen Strang aufmachen, mit weiteren seltenen
+   Einheiten höherer Stufe.“ – MC: die geheimen Abarten (bis 7.12.: gewöhnliche Kombination + Gabe) sind ersetzt;
+   Aufstieg durch Kombinieren; je seltene Einheit eine Linie Stufe 2 → Stufe 3.
+   · Inhalt: STRANG (inhalt/selten/selten-straenge.js) – Namen, Partner, neue Fähigkeiten.
+   · Seltene Einheit r + Partner (Stufe 1) → <r>_s2; <r>_s2 + Partner (Stufe 2) → <r>_s3 (mit Stein wie jede Stufe 3).
+   · Werte wie derive() aus beiden Eltern (rcBody); Gestalt, Rolle, Formation und Gabe kommen von der seltenen Einheit
+     (die Gabe steckt in ihren Werten und Feldern und geht mit), dazu die neuen Fähigkeiten der Stufe.
+   · Geheim: Strang-Einheiten sind selten (rare: 1, rsec: 1). Im Einheitenbaum stehen sie, sobald man die seltene
+     Einheit besitzt oder besessen hat (49-tree.js, S.rkn); Kombinations-Hinweis und Paar-Liste zeigen sie mit ihr.
+   · Kürzel fest: <seltene Einheit>_s2, _s3 (z. B. bBZ_s2). RCV[Kürzel] = { r: seltene Einheit, s: Stufe }.
+   Muss nach allen Völker-Dateien und 19-stufe3.js laden. (Übernommen aus feature/selten-straenge, Patch 9.12.) */
 
-/* Beiname je seltener Einheit (RCN): steht in ihrer Paketzeile (beiname). Abart = Name der Kombination + Beiname */
-/* eigene Namen einzelner Abarten (Kürzel → Name), wenn der zusammengesetzte nicht passt */
-const RCNAME = {};
-/* Abart-Kürzel → { r: seltene Einheit, c: gewöhnliche Kombination } */
+/* Strang-Kürzel → { r: seltene Einheit, s: Stufe } */
 const RCV = {};
-const rcCode = (r, c) => r + '_' + c;
-const rcName = (r, c) => RCNAME[rcCode(r, c)] || `${U[c].n} ${RCN[r] || 'der ' + U[r].n}`;
-
-/* Gabe der seltenen Einheit r auf die Werte u legen (wie rareMake, ohne Vorlage) */
-function rcGift(u, R) {
-  if (R.k === 'fa') {
-    rareHp(u, RUF.hp);
-    u.atk += RUF.atk;
-  }
-  if (R.hpF) rareHp(u, R.hpF);
-  for (const k in R.st || {}) u[k] = (u[k] || 0) + R.st[k];
-  if (R.xs) u.xs = [...new Set([...(u.xs || []), ...R.xs])];
-  Object.assign(u, R.x || {});
-  u.val += 1;
-}
-/* Werte wie derive() aus zwei Eltern, Körper vom ersten (für 'ne': Körper der seltenen Einheit) */
+/* Untergrenze der LP: mindestens STRQ.hp × Schnitt der gewöhnlichen Einheiten gleicher Stufe des Volkes – Völker mit
+   ausdrücklich gesetzten LP (Hain, Moorbrut) lägen mit der Formel sonst unter ihren gewöhnlichen Kombinationen */
+const STRQ = { hp: 1.1 };
+const strHpMin = (f, s) => {
+  const L = Object.keys(U).filter(t => U[t].fac === f && U[t].tier === s && !U[t].rare && !U[t].cre && !U[t].king);
+  return L.length ? Math.round((STRQ.hp * L.reduce((a, t) => a + U[t].hp, 0)) / L.length) : 0;
+};
+const strCode = (r, s) => r + '_s' + s;
+/* Werte wie derive() aus zwei Eltern, Körper vom ersten (der seltenen Einheit bzw. der Stufe darunter) */
 function rcBody(A, B, tier) {
   const u = { ...A, meta: [...new Set([...(A.meta || []), ...(B.meta || [])])], tier };
   u.hp = Math.round((A.hp + B.hp) * 0.9);
@@ -44,67 +32,54 @@ function rcBody(A, B, tier) {
   if (u.tr) u.lpm = Math.round((u.hp / u.tr) * 100) / 100;
   return u;
 }
-/* Abart der Kombination c anlegen: par = [Elternteil mit Gabe, Partner], v0 = Elternteil mit Gabe (seltene Einheit
-   oder Abart der Stufe darunter). Gibt das Kürzel zurück. */
-function rcMake(r, c, par) {
-  const code = rcCode(r, c),
-    R = RARE[r],
-    C = U[c];
-  if (!U[code]) {
-    const u = R.k === 'ne' ? rcBody(U[par[0]], U[par[1]], C.tier) : { ...C, meta: [...(C.meta || [])] };
-    if (R.k !== 'ne') rcGift(u, R);
-    if (C.needEl) u.needEl = C.needEl;
-    Object.assign(u, {
-      n: rcName(r, c),
-      fac: C.fac,
-      tier: C.tier,
-      par: [...par],
-      rare: 1,
-      rsec: 1,
-      rkind: R.k,
-      gift: r,
-      src: [c],
-      ab: R.ab,
-      dx: R.dx
-    });
-    delete u.d;
-    delete u.cre;
-    /* Darstellung: Kombination bzw. Körper der seltenen Einheit */
-    const look = R.k === 'ne' ? r : c;
-    u.wp = wpnOf(look);
-    u.bd = bodyOf(look);
-    U[code] = u;
-    RCV[code] = { r, c };
-    if (FMX[look]) FMX[code] = FMX[look];
-    if (ROLE[look]) ROLE[code] = ROLE[look];
-    setDens(u);
+/* eine Stufe des Strangs anlegen: r = seltene Einheit, s = Stufe, a = Elternteil aus dem Strang, p = Partner */
+function strMake(r, s, a, p, n, x, dx) {
+  const code = strCode(r, s),
+    u = rcBody(U[a], U[p], s);
+  const lo = strHpMin(U[r].fac, s);
+  if (u.hp < lo) rareHp(u, lo / u.hp);
+  Object.assign(u, x || {}, {
+    n,
+    dx,
+    fac: U[r].fac,
+    tier: s,
+    par: [a, p],
+    rare: 1,
+    rsec: 1,
+    rkind: RARE[r].k,
+    gift: r,
+    src: [],
+    ab: U[r].ab
+  });
+  for (const k of ['d', 'cre', 'unik', 'needEl', 'beiname', 'gabe']) delete u[k];
+  /* Stufe 3 braucht einen Stein wie jede Stufe-3-Einheit (19-stufe3.js: nach Rolle) */
+  if (s === 3) {
+    const k = S3ROLLE[roleKey(r)] || 'R';
+    if (RES[k]) u.needEl = k;
   }
-  const k = ckey(par[0], par[1]);
-  if (!COMBO[k]) COMBO[k] = code;
+  u.wp = wpnOf(r);
+  u.bd = bodyOf(r);
+  U[code] = u;
+  RCV[code] = { r, s };
+  if (FMX[r]) FMX[code] = FMX[r];
+  if (ROLE[r]) ROLE[code] = ROLE[r];
+  setDens(u);
+  COMBO[ckey(a, p)] = code;
   return code;
 }
-/* Partner je Einheit aus der Rezeptliste der Kombinationen (ohne seltene Einheiten und Abarten) */
-function rcPartners() {
-  const P = {};
-  for (const k in COMBO) {
-    const [a, b] = k.split('+');
-    if (!U[a] || !U[b] || U[a].rare || U[b].rare) continue;
-    (P[a] = P[a] || []).push([b, COMBO[k]]);
-    (P[b] = P[b] || []).push([a, COMBO[k]]);
-  }
-  return P;
-}
 (() => {
-  const P = rcPartners();
-  for (const r in RARE) {
-    if (!U[r] || U[r].tier !== 1) continue;
-    /* Stufe 2: die seltene Einheit steht für jede ihrer Grundeinheiten */
-    const t2 = [];
-    for (const s of RARE[r].src)
-      for (const [p, c] of P[s] || []) if (U[c].tier === 2) t2.push(rcMake(r, c, [r, p]));
-    /* Stufe 3: Abart der Stufe 2 + Partner der gewöhnlichen Kombination */
-    for (const v of new Set(t2))
-      for (const [p, c] of P[RCV[v].c] || []) if (U[c].tier === 3) rcMake(r, c, [v, p]);
+  for (const r in STRANG) {
+    const Z = STRANG[r];
+    /* nur wenn seltene Einheit und beide Partner (eigenes Volk, richtige Stufe) da sind – sonst fehlt der Strang
+       und t_rarecombo meldet ihn */
+    if (!U[r] || !RARE[r] || U[r].tier !== 1) continue;
+    const ok = (p, t) => U[p] && U[p].fac === U[r].fac && U[p].tier === t && !U[p].rare && !U[p].king;
+    if (!ok(Z[1], 1)) continue;
+    const s2 = strMake(r, 2, r, Z[1], Z[0], Z[2], Z[3]);
+    if (Z[5] && ok(Z[5], 2)) strMake(r, 3, s2, Z[5], Z[4], Z[6], Z[7]);
   }
 })();
+/* Waffe und Körperform aller Einheiten einmal festschreiben (wpnOf/bodyOf merken sich das Ergebnis). Bis 7.12. geschah
+   das nebenbei beim Anlegen der geheimen Abarten; einige Stellen lesen U[t].bd bzw. .wp direkt (Riesen, Animation). */
+for (const t in U) wpnOf(t), bodyOf(t);
 const isSecretU = t => !!(U[t] && U[t].rsec);

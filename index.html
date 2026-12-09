@@ -19663,42 +19663,133 @@ if (typeof document !== 'undefined' && typeof hookOn === 'function') {
   });
 }
 
-/* Autobattler · Geheime Kombinationen seltener Einheiten (Florens, 2.12.2026, claude/selten-kombi.md)
-   „Es fühlt sich blöd an, wenn ich eine Einheit baue, um daraus eine bessere Einheit zu kombinieren, dann aber eine
-   seltene Einheit bekomme.“ Darum kombiniert eine seltene Einheit wie die Grundeinheiten, aus denen sie entsteht (src).
-   Heraus kommt eine geheime Abart der gewöhnlichen Kombination: deren Werte plus die Gabe der seltenen Einheit
-   (dieselbe Wirkung wie in rareMake, 18-rare.js). Abarten der Stufe 2 kombinieren weiter zur geheimen Abart der
-   Stufe 3; Stufe 3 kombiniert nicht weiter.
-   · 'fa'/'we'/'sl': Abart = gewöhnliche Kombination + Fähigkeit/Wert/Zusatzplatz.
-   · 'ne' (neue Truppengattung): Abart behält den Körper der seltenen Einheit (Flieger, Geschütz …), die Werte kommen
-     wie bei derive() (11-units.js) aus beiden Eltern.
-   · Geheim: Abarten sind selten (rare: 1, rsec: 1) und stehen deshalb nicht im Einheitenbaum; sichtbar werden sie,
-     sobald man die seltene Einheit besitzt (Kombinations-Hinweis und Paar-Liste).
-   · Verschmelzen: eine Abart verschmilzt auch mit der gewöhnlichen Kombination (src) und bleibt dabei Abart.
-   Kürzel einer Abart: <seltene Einheit>_<gewöhnliche Kombination>, z. B. bBZ_bWU – fest, damit Spielstände halten.
-   Muss nach allen Völker-Dateien laden (19-volk-*.js melden ihre seltenen Einheiten und Kombinationen dort an). */
+/* Autobattler · Stränge der seltenen Einheiten (Florens, 7.12.2026: „Die gefundenen seltenen Einheiten sollten jeweils
+   einen komplett neuen Strang aufmachen, mit weiteren seltenen Einheiten höherer Stufe.“ – MC: Abarten ersetzen,
+   Aufstieg durch Kombinieren, je Strang eine Linie Stufe 2 → Stufe 3). Doc: claude/selten-straenge.md
+   Je seltene Einheit eine Zeile: [Name Stufe 2, Partner (Stufe 1 des Volkes), neue Fähigkeiten, Beschreibung,
+                                    Name Stufe 3, Partner (Stufe 2 des Volkes), neue Fähigkeiten, Beschreibung].
+   Seltene Einheit + Partner → Stufe 2; Stufe 2 + Partner → Stufe 3 (braucht wie jede Stufe 3 einen Stein).
+   Die Werte entstehen in kern/regeln/19-rare-combo.js aus beiden Eltern; Gestalt, Rolle und Gabe kommen von der
+   seltenen Einheit. Fähigkeiten nur solche, die der Kampf aus dem Profil liest und die Einheitenkarte selbst nennt
+   (abilList, kern/ui/42-panels-teile.js). Neue seltene Einheit: hier eine Zeile ergänzen (t_rarecombo prüft das). */
+const STRANG = {
+  /* Barbaren */
+  bBZ: ['Blutschwur-Rotte', 'bPL', { berserk: 1 }, 'Eidbrüder im Blutrausch, die keine Wunde mehr spüren',
+    'Die Rote Flut', 'bPH', { fear: 1 }, 'ein ganzer Stamm, der den Blutschwur geleistet hat'],
+  bKC: ['Hornjagd des Khans', 'bHU', { hunt: 2 }, 'Hornreiter mit Kriegshunden, die Fliehende hetzen',
+    'Horde des Großkhans', 'bBE', { warcry: 1, impact: 1 }, 'die Leibhorde des Großkhans, Reiter und Bären zugleich'],
+  bES: ['Eichenhain-Wall', 'bAX', { dig: 1 }, 'ein Schildwall, der sich eingräbt wie Wurzeln',
+    'Wall der tausend Eichen', 'bKH', { ward: 1, unbr: 1 }, 'ein Wall aus Schilden und Eidgeschworenen, der nie weicht'],
+  bTT: ['Totemkreis', 'bSC', { banner: 1 }, 'Schamanen, die das Totem in ihrer Mitte tragen',
+    'Ahnentotem', 'bWU', { aura: 1 }, 'ein Totem, aus dem die Ahnen selbst sprechen'],
+  bAD: ['Adlerhorst', 'bPL', { hunt: 2 }, 'Adlerreiter, die Verwundete aus dem Himmel holen',
+    'Sturmadler der Gipfel', 'bWU', { fear: 1, charge: 1 }, 'Riesenadler aus den höchsten Gipfeln'],
+  bJR: ['Jarlsgefolge', 'bHU', { impact: 1 }, 'die Lanzenreiter eines Jarls mit seinem Gefolge',
+    'Hof des Hochjarls', 'bBE', { banner: 1, br: 1 }, 'der Hochjarl mit allen Reitern seines Hofes'],
+  /* Dunkelelfen */
+  eNM: ['Klingen der Neumondnacht', 'eSK', { stealth: 1 }, 'Klingentänzerinnen, die nur in mondlosen Nächten jagen',
+    'Schwesternschaft des Schwarzen Mondes', 'eHK', { ls: 1, fear: 1 }, 'Priesterinnen und Klingen eines dunklen Mondkults'],
+  eHR: ['Hexenjagd', 'eTO', { snipe: 1 }, 'Hexenreiterinnen mit Bognerinnen auf der Kruppe',
+    'Wilde Hexenjagd', 'eSC', { impact: 1, fear: 1 }, 'ein Sturm aus Hexen, Klingen und Sichelrädern'],
+  eAT: ['Rabenreiterinnen', 'eHI', { snipe: 1 }, 'Schützinnen auf schwarzen Rössern, Raben über ihnen',
+    'Schwarm der Rabenkönigin', 'eSC', { volley: 1, crit: 0.15 }, 'die Leibschützinnen der Rabenkönigin'],
+  eSA: ['Schwarze Garde des Turms', 'ePE', { shield: 1 }, 'die Wache des Schwarzen Turms',
+    'Garde der Hexenkönigin', 'eAR', { unbr: 1, ward: 1 }, 'die Leibwache der Hexenkönigin – sie weicht nie'],
+  eKE: ['Höllenschleuder', 'eTO', { splash: 1 }, 'ein Katapult, das brennendes Pech schleudert',
+    'Drachenfeuer-Batterie', 'eSC', { crit: 0.2 }, 'Katapulte, die Drachenfeuer in Tonkrügen werfen'],
+  eBS: ['Bronzestier-Herde', 'eHI', { charge: 1 }, 'eine Herde glühender Bronzestiere mit Treibern',
+    'Der Glühende Koloss', 'eKT', { th: 2, impact: 1 }, 'ein Stier aus Bronze, groß wie ein Haus und heiß wie eine Esse'],
+  /* Zwerge */
+  zKH: ['Runenwache', 'zRA', { ward: 1 }, 'Hellebardiere, deren Runen das ganze Regiment schützen',
+    'Runenschmiede-Garde', 'zDW', { shield: 1, unbr: 1 }, 'die Garde der Runenschmiede – kein Hieb geht durch'],
+  zPW: ['Brandorgel', 'zKA', { volley: 1 }, 'ein Karren mit doppelten Reihen Brandpfeilen',
+    'Feuerberg-Batterie', 'zDW', { splash: 1 }, 'eine fahrende Batterie, die ganze Felder in Brand setzt'],
+  zTA: ['Wacht des Felsenthrons', 'zHB', { dig: 1 }, 'Zwerge, die seit Jahrhunderten denselben Pass halten',
+    'Die Unvergänglichen', 'zDG', { unbr: 1, rg: 2 }, 'Wächter, die der Stein selbst wieder zusammenfügt'],
+  zAG: ['Ahnenklingen', 'zTK', { crit: 0.15 }, 'Krieger mit den Schwertern ihrer Ahnen',
+    'Garde der Ahnenhallen', 'zES', { aura: 1, unbr: 1 }, 'die Hüter der Ahnenhallen'],
+  zKC: ['Greifen mit Sprengladungen', 'zFL', { splash: 1 }, 'Greifenreiter, die Pulverfässer über dem Feind abwerfen',
+    'Greifenkönige der Gipfel', 'zER', { charge: 1, fear: 1 }, 'die ältesten Greifen und ihre Reiter'],
+  zBK: ['Bolzenbatterie', 'zFL', { thru: 1 }, 'Speerschleudern, deren Bolzen ganze Reihen durchschlagen',
+    'Belagerungs-Ballista', 'zFB', { crit: 0.2 }, 'eine Ballista, die Tore aus den Angeln schießt'],
+  /* Orks */
+  oGR: ['Gralsgefährten', 'oHR', { impact: 1 }, 'Gralsritter mit ihren Gefährten auf Keilern',
+    'Ritter des Heiligen Grals', 'oLS', { ward: 1, unbr: 1 }, 'Ritter, die aus dem Gral getrunken haben'],
+  oQR: ['Questbund', 'oPK', { shield: 1 }, 'Questritter, die sich mit ihren Knechten verschworen haben',
+    'Die Gralssucher', 'oWK', { crit: 0.15 }, 'Ritter am Ende ihrer langen Queste'],
+  oSK: ['Keilerjagd', 'oHR', { charge: 1 }, 'eine wilde Jagd auf Sturmkeilern',
+    'Eber der Ahnengötter', 'oPA', { impact: 1, th: 1 }, 'riesige heilige Eber mit Stoßzähnen aus Eisen'],
+  oRT: ['Reliquienprozession', 'oGE', { banner: 1 }, 'Geißler, die der Reliquie folgen',
+    'Heiliger Schrein', 'oPA', { aura: 1, ward: 1 }, 'ein fahrender Schrein, von Paladinen getragen'],
+  oWR: ['Wyvernjäger', 'oKR', { hunt: 2 }, 'Wyvernreiter, die Verwundete aus der Schlacht reißen',
+    'Lindwurmritter', 'oPA', { fear: 1, charge: 1 }, 'Ritter auf Lindwürmern, älter als jede Burg'],
+  oSS: ['Schleuderbatterie', 'oDB', { volley: 1 }, 'mehrere Speerschleudern, die zugleich feuern',
+    'Große Wurfmaschine', 'oHH', { splash: 1 }, 'eine Wurfmaschine, die ganze Bäume schleudert'],
+  /* Hochelfen */
+  hDS: ['Verlorener Haufen', 'hPI', { berserk: 1 }, 'Söldner, die als Erste in die Piken gehen',
+    'Doppelsöldner-Fähnlein', 'hKA', { banner: 1, br: 1 }, 'ein ganzes Fähnlein mit Zweihändern und Fahne'],
+  hKX: ['Kronfeuerreihe', 'hAK', { volley: 1 }, 'Kronschützen, die in Reihen feuern',
+    'Garde der Kronschützen', 'hKA', { crit: 0.15 }, 'die besten Schützen der Krone im eigenen Karree'],
+  hDU: ['Meisterfechter', 'hKG', { crit: 0.15 }, 'Fechter, die jede Lücke in der Rüstung finden',
+    'Orden der Zauberklinge', 'hHM', { shield: 1, ward: 1 }, 'Fechter, deren Klingen Zauber abwehren'],
+  hKO: ['Standarte der Sterne', 'hMA', { aura: 1 }, 'eine Standarte, in die Sternmagier Kraft weben',
+    'Reichsbanner', 'hLF', { banner: 1, ward: 1 }, 'das Banner des Reiches mit seiner Leibwache'],
+  hPX: ['Feuerschwingen', 'hPR', { charge: 1 }, 'Phönixreiter, die im Sturzflug angreifen',
+    'Phönixgarde', 'hSF', { rg: 3, fear: 1 }, 'Phönixe, die aus ihrer eigenen Asche aufsteigen'],
+  hBO: ['Orgelbatterie', 'hGR', { splash: 1 }, 'Bolzenorgeln mit Grenadieren als Bedienung',
+    'Königliche Orgel', 'hFR', { volley: 1 }, 'die große Orgel der Königin'],
+  /* Welkender Hain */
+  gPK: ['Sporenhof', 'gGD', { rg: 2 }, 'der Hofstaat der Pilzkönigin',
+    'Die Pilzkrone', 'gFJ', { ward: 1 }, 'die Pilzkönigin auf dem Thron ihres Myzels'],
+  gKF: ['Krähenparlament', 'gDB', { snipe: 1 }, 'die Krähen, die sich um ihren Fürsten scharen',
+    'Der Rabenhimmel', 'gDH', { fear: 1, swarm: 1 }, 'ein Himmel voller Krähen, der die Sonne verdunkelt'],
+  gWH: ['Geisterhirsch-Jagd', 'gTJ', { hunt: 2 }, 'der Weiße Hirsch an der Spitze der Totenjäger',
+    'Der Weiße Herr des Waldes', 'gMH', { fear: 1, rg: 2 }, 'der Herr des toten Waldes'],
+  gMR: ['Moorritter', 'gGH', { charge: 1 }, 'Moorleichen auf Geisterhirschen',
+    'Ritter des Ertrunkenen Hains', 'gMH', { fear: 1, ls: 1 }, 'Ritter, die das Moor nie freigab'],
+  gES: ['Schnitterinnen', 'gPH', { crit: 0.15 }, 'Schwestern, deren Sicheln Pilzgift tragen',
+    'Die Letzte Ernte', 'gFJ', { hunt: 3, ls: 1 }, 'die Schwestern, die am Ende jedes Krieges ernten'],
+  gDK: ['Dornenhecke', 'gMK', { th: 2 }, 'ein Karree, aus dem Dornen wachsen',
+    'Der Dornenwald', 'gDW', { dig: 1, unbr: 1 }, 'ein Karree, das zum Wald geworden ist'],
+  /* Moorbrut */
+  rSL: ['Schilfmörder', 'rES', { snipe: 1 }, 'Schleicher, die zuerst die Anführer erstechen',
+    'Die Unsichtbaren aus dem Schilf', 'rSF', { stealth: 1, crit: 0.15 }, 'niemand hat sie je kommen sehen'],
+  rAR: ['Aalschwarm', 'rRK', { stun: 1 }, 'Aalreiter, deren Tiere mit Schlägen lähmen',
+    'Reiter der Schwarzen Tiefe', 'rSR', { impact: 1 }, 'Reiter auf Aalen aus den tiefsten Mooraugen'],
+  rMS: ['Schlangengrube', 'rKR', { ls: 1 }, 'die Moorschlange mit ihrer Brut',
+    'Der Lindwurm des Moores', 'rSR', { fear: 1, rg: 3 }, 'eine Schlange, so alt wie das Moor selbst'],
+  rSG: ['Glockenwagen', 'rSB', { splash: 1 }, 'die Seuchenglocke auf einem gepanzerten Wagen',
+    'Die Große Totenglocke', 'rBP', { aura: 1 }, 'eine Glocke, deren Schlag die Brut rasend macht'],
+  rSH: ['Irrlichtzirkel', 'rES', { stealth: 1 }, 'Hexen, die Feinde mit Irrlichtern ins Moor locken',
+    'Mutter der Irrlichter', 'rGT', { stun: 1, ward: 1 }, 'die Hexe, aus der alle Irrlichter kommen'],
+  rKN: ['Kranichschwarm', 'rRK', { hunt: 2 }, 'Kranichreiter, die über dem Moor kreisen',
+    'Reiher-Könige', 'rSR', { charge: 1, fear: 1 }, 'riesige Reiher, die Kröten und Krieger gleich verschlingen']
+};
 
-/* Beiname je seltener Einheit (RCN): steht in ihrer Paketzeile (beiname). Abart = Name der Kombination + Beiname */
-/* eigene Namen einzelner Abarten (Kürzel → Name), wenn der zusammengesetzte nicht passt */
-const RCNAME = {};
-/* Abart-Kürzel → { r: seltene Einheit, c: gewöhnliche Kombination } */
+/* Autobattler · Stränge der seltenen Einheiten (Florens, 7.12.2026, claude/selten-straenge.md)
+   „Die gefundenen seltenen Einheiten sollten jeweils einen komplett neuen Strang aufmachen, mit weiteren seltenen
+   Einheiten höherer Stufe.“ – MC: die geheimen Abarten (bis 7.12.: gewöhnliche Kombination + Gabe) sind ersetzt;
+   Aufstieg durch Kombinieren; je seltene Einheit eine Linie Stufe 2 → Stufe 3.
+   · Inhalt: STRANG (inhalt/selten/selten-straenge.js) – Namen, Partner, neue Fähigkeiten.
+   · Seltene Einheit r + Partner (Stufe 1) → <r>_s2; <r>_s2 + Partner (Stufe 2) → <r>_s3 (mit Stein wie jede Stufe 3).
+   · Werte wie derive() aus beiden Eltern (rcBody); Gestalt, Rolle, Formation und Gabe kommen von der seltenen Einheit
+     (die Gabe steckt in ihren Werten und Feldern und geht mit), dazu die neuen Fähigkeiten der Stufe.
+   · Geheim: Strang-Einheiten sind selten (rare: 1, rsec: 1). Im Einheitenbaum stehen sie, sobald man die seltene
+     Einheit besitzt oder besessen hat (49-tree.js, S.rkn); Kombinations-Hinweis und Paar-Liste zeigen sie mit ihr.
+   · Kürzel fest: <seltene Einheit>_s2, _s3 (z. B. bBZ_s2). RCV[Kürzel] = { r: seltene Einheit, s: Stufe }.
+   Muss nach allen Völker-Dateien und 19-stufe3.js laden. (Übernommen aus feature/selten-straenge, Patch 9.12.) */
+
+/* Strang-Kürzel → { r: seltene Einheit, s: Stufe } */
 const RCV = {};
-const rcCode = (r, c) => r + '_' + c;
-const rcName = (r, c) => RCNAME[rcCode(r, c)] || `${U[c].n} ${RCN[r] || 'der ' + U[r].n}`;
-
-/* Gabe der seltenen Einheit r auf die Werte u legen (wie rareMake, ohne Vorlage) */
-function rcGift(u, R) {
-  if (R.k === 'fa') {
-    rareHp(u, RUF.hp);
-    u.atk += RUF.atk;
-  }
-  if (R.hpF) rareHp(u, R.hpF);
-  for (const k in R.st || {}) u[k] = (u[k] || 0) + R.st[k];
-  if (R.xs) u.xs = [...new Set([...(u.xs || []), ...R.xs])];
-  Object.assign(u, R.x || {});
-  u.val += 1;
-}
-/* Werte wie derive() aus zwei Eltern, Körper vom ersten (für 'ne': Körper der seltenen Einheit) */
+/* Untergrenze der LP: mindestens STRQ.hp × Schnitt der gewöhnlichen Einheiten gleicher Stufe des Volkes – Völker mit
+   ausdrücklich gesetzten LP (Hain, Moorbrut) lägen mit der Formel sonst unter ihren gewöhnlichen Kombinationen */
+const STRQ = { hp: 1.1 };
+const strHpMin = (f, s) => {
+  const L = Object.keys(U).filter(t => U[t].fac === f && U[t].tier === s && !U[t].rare && !U[t].cre && !U[t].king);
+  return L.length ? Math.round((STRQ.hp * L.reduce((a, t) => a + U[t].hp, 0)) / L.length) : 0;
+};
+const strCode = (r, s) => r + '_s' + s;
+/* Werte wie derive() aus zwei Eltern, Körper vom ersten (der seltenen Einheit bzw. der Stufe darunter) */
 function rcBody(A, B, tier) {
   const u = { ...A, meta: [...new Set([...(A.meta || []), ...(B.meta || [])])], tier };
   u.hp = Math.round((A.hp + B.hp) * 0.9);
@@ -19709,69 +19800,56 @@ function rcBody(A, B, tier) {
   if (u.tr) u.lpm = Math.round((u.hp / u.tr) * 100) / 100;
   return u;
 }
-/* Abart der Kombination c anlegen: par = [Elternteil mit Gabe, Partner], v0 = Elternteil mit Gabe (seltene Einheit
-   oder Abart der Stufe darunter). Gibt das Kürzel zurück. */
-function rcMake(r, c, par) {
-  const code = rcCode(r, c),
-    R = RARE[r],
-    C = U[c];
-  if (!U[code]) {
-    const u = R.k === 'ne' ? rcBody(U[par[0]], U[par[1]], C.tier) : { ...C, meta: [...(C.meta || [])] };
-    if (R.k !== 'ne') rcGift(u, R);
-    if (C.needEl) u.needEl = C.needEl;
-    Object.assign(u, {
-      n: rcName(r, c),
-      fac: C.fac,
-      tier: C.tier,
-      par: [...par],
-      rare: 1,
-      rsec: 1,
-      rkind: R.k,
-      gift: r,
-      src: [c],
-      ab: R.ab,
-      dx: R.dx
-    });
-    delete u.d;
-    delete u.cre;
-    /* Darstellung: Kombination bzw. Körper der seltenen Einheit */
-    const look = R.k === 'ne' ? r : c;
-    u.wp = wpnOf(look);
-    u.bd = bodyOf(look);
-    U[code] = u;
-    RCV[code] = { r, c };
-    if (FMX[look]) FMX[code] = FMX[look];
-    if (ROLE[look]) ROLE[code] = ROLE[look];
-    setDens(u);
+/* eine Stufe des Strangs anlegen: r = seltene Einheit, s = Stufe, a = Elternteil aus dem Strang, p = Partner */
+function strMake(r, s, a, p, n, x, dx) {
+  const code = strCode(r, s),
+    u = rcBody(U[a], U[p], s);
+  const lo = strHpMin(U[r].fac, s);
+  if (u.hp < lo) rareHp(u, lo / u.hp);
+  Object.assign(u, x || {}, {
+    n,
+    dx,
+    fac: U[r].fac,
+    tier: s,
+    par: [a, p],
+    rare: 1,
+    rsec: 1,
+    rkind: RARE[r].k,
+    gift: r,
+    src: [],
+    ab: U[r].ab
+  });
+  for (const k of ['d', 'cre', 'unik', 'needEl', 'beiname', 'gabe']) delete u[k];
+  /* Stufe 3 braucht einen Stein wie jede Stufe-3-Einheit (19-stufe3.js: nach Rolle) */
+  if (s === 3) {
+    const k = S3ROLLE[roleKey(r)] || 'R';
+    if (RES[k]) u.needEl = k;
   }
-  const k = ckey(par[0], par[1]);
-  if (!COMBO[k]) COMBO[k] = code;
+  u.wp = wpnOf(r);
+  u.bd = bodyOf(r);
+  U[code] = u;
+  RCV[code] = { r, s };
+  if (FMX[r]) FMX[code] = FMX[r];
+  if (ROLE[r]) ROLE[code] = ROLE[r];
+  setDens(u);
+  COMBO[ckey(a, p)] = code;
   return code;
 }
-/* Partner je Einheit aus der Rezeptliste der Kombinationen (ohne seltene Einheiten und Abarten) */
-function rcPartners() {
-  const P = {};
-  for (const k in COMBO) {
-    const [a, b] = k.split('+');
-    if (!U[a] || !U[b] || U[a].rare || U[b].rare) continue;
-    (P[a] = P[a] || []).push([b, COMBO[k]]);
-    (P[b] = P[b] || []).push([a, COMBO[k]]);
-  }
-  return P;
-}
 (() => {
-  const P = rcPartners();
-  for (const r in RARE) {
-    if (!U[r] || U[r].tier !== 1) continue;
-    /* Stufe 2: die seltene Einheit steht für jede ihrer Grundeinheiten */
-    const t2 = [];
-    for (const s of RARE[r].src)
-      for (const [p, c] of P[s] || []) if (U[c].tier === 2) t2.push(rcMake(r, c, [r, p]));
-    /* Stufe 3: Abart der Stufe 2 + Partner der gewöhnlichen Kombination */
-    for (const v of new Set(t2))
-      for (const [p, c] of P[RCV[v].c] || []) if (U[c].tier === 3) rcMake(r, c, [v, p]);
+  for (const r in STRANG) {
+    const Z = STRANG[r];
+    /* nur wenn seltene Einheit und beide Partner (eigenes Volk, richtige Stufe) da sind – sonst fehlt der Strang
+       und t_rarecombo meldet ihn */
+    if (!U[r] || !RARE[r] || U[r].tier !== 1) continue;
+    const ok = (p, t) => U[p] && U[p].fac === U[r].fac && U[p].tier === t && !U[p].rare && !U[p].king;
+    if (!ok(Z[1], 1)) continue;
+    const s2 = strMake(r, 2, r, Z[1], Z[0], Z[2], Z[3]);
+    if (Z[5] && ok(Z[5], 2)) strMake(r, 3, s2, Z[5], Z[4], Z[6], Z[7]);
   }
 })();
+/* Waffe und Körperform aller Einheiten einmal festschreiben (wpnOf/bodyOf merken sich das Ergebnis). Bis 7.12. geschah
+   das nebenbei beim Anlegen der geheimen Abarten; einige Stellen lesen U[t].bd bzw. .wp direkt (Riesen, Animation). */
+for (const t in U) wpnOf(t), bodyOf(t);
 const isSecretU = t => !!(U[t] && U[t].rsec);
 
 /* Autobattler · Welt: Karten, Gelände, Wetter, Wegfindung */
@@ -33953,19 +34031,19 @@ Object.assign(EVT, {
    nur beim Bau ab Güte 7 mit 5–20 % (18-rare.js). Zwei Karten rücken sie in den Blick:
    · sMeister „Der Steinmeister“: ein Regiment, aus dem eine seltene Einheit werden kann, wird gegen Rohstoffe dazu
      ausgebildet – oder der nächste Bau dieser Einheit ab Güte SELTEN.tipQ wird sicher selten (S.rareTip, Hülle um rareOf).
-   · sRezept „Das verbotene Rezeptbuch“: wer eine seltene Einheit hat, bekommt den Partner für eine ihrer geheimen
-     Abarten (19-rare-combo.js) in die Reserve.
+   · sRezept „Das verbotene Rezeptbuch“: wer eine seltene Einheit hat, bekommt den Partner für die nächste Stufe
+     ihres Strangs (19-rare-combo.js) in die Reserve.
    · sLegende „Eine Legende zieht durchs Land“ (selten, Gewicht 1, ab Schlacht 5): eine seltene Einheit des eigenen
      Volkes schließt sich an – oder hinterlässt einen Gegenstand.
    Aufbau einer Karte: siehe 33-events.js. */
 const SELTEN = { w: 3, ab: 3 /* ab Runde */, preis: 2 /* Rohstoffe für die Ausbildung */, tipQ: 5, legende: 1 /* Gewicht: selten */, legAb: 5 };
 /* seltene Einheiten, die aus Regiment u werden können (noch nicht im Heer) */
 const seltWird = u => (RSRC[u.t] || []).filter(c => U[c] && !S.units.some(o => o.t === c));
-/* geheime Abarten einer seltenen Einheit r: [Abart, Partner] – Partner = der andere Elternteil der Kombination */
+/* Strang einer seltenen Einheit r, Stufe 2: [Einheit, Partner] – Partner = der andere Elternteil der Kombination */
 function seltAbarten(r) {
   const L = [];
   for (const [code, V] of Object.entries(typeof RCV !== 'undefined' ? RCV : {})) {
-    /* nur Stufe 2: die Abart entsteht direkt aus der seltenen Einheit und ihrem Partner (par = [r, Partner]) */
+    /* nur Stufe 2: sie entsteht direkt aus der seltenen Einheit und ihrem Partner (par = [r, Partner]) */
     if (V.r !== r || !U[code] || U[code].tier !== 2 || !U[code].par || U[code].par[0] !== r) continue;
     const p = U[code].par[1];
     if (p && U[p] && !U[p].king && !U[p].rare) L.push([code, p]);
@@ -34050,7 +34128,7 @@ Object.assign(EVT, {
     },
     t: E => `In einer Ruine findet ihr ein Buch voller Zeichnungen. Eine Seite zeigt ${evDer(E.u, 'a')} – zusammen ${prU('mit', E.p)}. Darunter steht: ${U[E.a].n}.`,
     o: [
-      { n: 'Dem Rezept folgen', d: E => `Ein Regiment ${U[E.p].n} in die Reserve – zusammen ${evU(E.u) ? prU('mit', evU(E.u).t) : 'mit dem Regiment'} ergibt es die geheime Abart ${U[E.a].n}.`, go: E => `${evNeuSatz(E.p, 'schließt')} sich an. Jetzt fehlt nur noch die Hand des Alchemisten.` },
+      { n: 'Dem Rezept folgen', d: E => `Ein Regiment ${U[E.p].n} in die Reserve – zusammen ${evU(E.u) ? prU('mit', evU(E.u).t) : 'mit dem Regiment'} ergibt es ${U[E.a].n}, die nächste Stufe ihres Strangs.`, go: E => `${evNeuSatz(E.p, 'schließt')} sich an. Jetzt fehlt nur noch die Hand des Alchemisten.` },
       { n: 'Das Buch verkaufen', d: () => '2 Rohstoffe der Güte 3.', go: () => `Ein Sammler zahlt gut: ${evGain(2, null, 3)}.` }
     ]
   }
@@ -39289,74 +39367,6 @@ REPTOP.push(gwBox);
 }
 hookOn('round', () => S && (S.gain = null));
 hookOn('newRun', () => (S.gain = null));
-
-/* Autobattler · Gegner scheiden aus, Endschlacht (Florens, 9.12.: „Ende der Kampagne, Gegner rausschmeißen" –
-   Multiple-Choice: „KI-Heere haben auch Leben" und „Letztes Heer = Endkampf", dazu: „aber KI verliert nur Leben
-   gegen den Spieler").
-   · Jedes KI-Heer hat so viele Leben wie du (lives(), 30-state.js). Es verliert eines nur, wenn es gegen DICH
-     verliert – Schlachten der KI-Heere untereinander kosten nichts.
-   · Bei 0 Leben scheidet es aus (ai.aus = Runde): kein Gegner mehr, keine Schlachten untereinander (aiFor, duelPairs).
-   · Bleibt nur ein Heer übrig, ist jede Schlacht gegen es die Endschlacht: Sieg = Feldzug gewonnen (egal wie viele
-     Leben es noch hat), Niederlage kostet dich wie immer ein Leben.
-   · Mehrspieler: unverändert (S.mp). */
-
-const AUSQ = { on: 1 };
-const aiLeben = a => (a.lp == null ? lives() : a.lp);
-const endSchlacht = () => !!(AUSQ.on && S && !S.mp && S.ai && S.ai.length > 1 && aiAktiv().length === 1 && S.opp === aiAktiv()[0]);
-
-hookOn('battle', r => {
-  if (!AUSQ.on || !S || S.mp || !r || !S.opp || !S.ai.includes(S.opp) || S.opp.aus) return;
-  if (r.out !== 'win') return;
-  const a = S.opp;
-  if (endSchlacht()) a.lp = 0;
-  else a.lp = aiLeben(a) - 1;
-  if (a.lp <= 0) {
-    a.lp = 0;
-    a.aus = S.round;
-    S.ausNeu = a.n;
-  }
-});
-/* nach „Weiter": ausgeschiedenes Heer melden; ist keins mehr übrig, ist der Feldzug gewonnen */
-next = huelle('next', next, function (weiter, ...x) {
-  const r = weiter(...x);
-  if (!AUSQ.on || !S || S.mp) return r;
-  const aus = S.ausNeu;
-  S.ausNeu = null;
-  if (S.phase !== 'over' && S.ai.length > 1 && !aiAktiv().length) {
-    S.phase = 'over';
-    S.won = true;
-    S.ausSieg = S.round;
-    S.msg = `<b>Feldzug gewonnen!</b> ${esc(aus || 'Das letzte Heer')} ist in der Endschlacht gefallen – kein Heer steht dir mehr entgegen. ${S.round} Schlachten.`;
-    LB.sent = false;
-    LB.list = null;
-    lbLoad();
-    return r;
-  }
-  if (aus && S.phase === 'route') {
-    const rest = aiAktiv();
-    S.msg =
-      `<b>${esc(aus)} ist aus dem Feldzug ausgeschieden.</b> ` +
-      (rest.length === 1 ? `Nur noch ${esc(rest[0].n)} steht dir entgegen – die nächste Schlacht ist die Endschlacht. ` : `Noch ${rest.length} Heere im Feldzug. `) +
-      S.msg;
-  } else if (S.phase === 'route' && aiAktiv().length === 1 && S.ai.length > 1)
-    S.msg = `Endschlacht ${esc(prName('gegen', aiAktiv()[0].n))}: Ein Sieg entscheidet den Feldzug. ` + S.msg;
-  return r;
-});
-/* Rangliste: Leben der KI-Heere, ausgeschiedene markiert */
-rankHTML = huelle('rankHTML', rankHTML, function (weiter, ...x) {
-  const h = weiter(...x);
-  if (!AUSQ.on || !S || S.mp || !S.ai || S.ai.length < 2) return h;
-  const z = S.ai
-    .map(a => (a.aus ? `<s>${esc(a.n)}</s> <small>ausgeschieden (Schlacht ${a.aus})</small>` : `${esc(a.n)} <small>${'♥'.repeat(Math.max(0, aiLeben(a)))}</small>`))
-    .join(' · ');
-  return h + `<p class="note">Feindliche Heere – Leben verlieren sie nur gegen dich: ${z}</p>`;
-});
-/* Kopfzeile: Endschlacht ankündigen */
-hookOn('render', () => {
-  if (!endSchlacht() || S.phase !== 'build' || typeof document === 'undefined' || !$('status')) return;
-  if (!/Endschlacht/.test($('status').innerHTML))
-    $('status').innerHTML = `<p class="note"><b>Endschlacht</b> ${esc(prName('gegen', S.opp.n))} – ein Sieg gewinnt den Feldzug.</p>` + $('status').innerHTML;
-});
 
 /* Autobattler · Mehrspieler-Kern: Spiellogik, die der Server mit derselben Engine ausführt.
    Alles hier braucht kein DOM. Der Server setzt vor jedem Aufruf S auf einen kleinen Zustand
@@ -45927,16 +45937,16 @@ const GSF = { torch: '#ff8a2a', rSK: '#8fd14f', zMO: '#7fd8ff', '': '#f4e6a8' };
 const gsKey = t => (GSU[t] ? t : String(t).split('_').pop());
 /* Geschossart für Einheit t, wenn die Kampfwerte „Pfeil“ ergeben hätten */
 function gsKind(t) {
-  const T = U[t] || {},
-    k = gsKey(t);
-  return GSU[k] || GSW[T.wp] || 'arrow';
+  /* Waffe über wpnOf (rechnet sie bei Kombinationen aus den Eltern aus, wenn sie noch nicht gesetzt ist) */
+  const k = gsKey(t);
+  return GSU[k] || GSW[U[t] ? wpnOf(t) : ''] || 'arrow';
 }
 /* Raketen (Florens, 9.12.: „Raketenwerfer sollte wie Raketenwerfer schießen"): Raketenwerfer und Salvenkarren schießen
    immer Raketen – schlingernde Bahn mit Funkenschweif und Rauch, Explosion beim Einschlag (gxShot 'rocket', 38-gfx-fx.js);
    verbundene Einheiten (seltene, Abarten) über ihren letzten Teil bzw. die Vorlage */
 const GSRAK = new Set(['zRW', 'zPW']),
-  gsRakete = t => GSRAK.has(gsKey(t)) || GSRAK.has(t) || !!(RCV && RCV[t] && GSRAK.has(RCV[t].r || RCV[t].c));
-const gsCol = t => GSF[(U[t] || {}).wp] || GSF[gsKey(t)] || GSF[''];
+  gsRakete = t => GSRAK.has(gsKey(t)) || GSRAK.has(t) || !!(RCV && RCV[t] && GSRAK.has(RCV[t].r));
+const gsCol = t => GSF[U[t] ? wpnOf(t) : ''] || GSF[gsKey(t)] || GSF[''];
 {
   volleyPlan = huelle('volleyPlan', volleyPlan, function (weiter, ev, fr) {
     const P = weiter(ev, fr);
@@ -50404,7 +50414,7 @@ function ordUI(u) {
 }
 const urow = (u, click) => {
   const T = U[u.t];
-  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? (T.rsec ? '✦ Geheim · Stufe ' + T.tier : '✦ Selten') : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n}</span>` : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}</span></${click ? 'button' : 'div'}>`;
+  return `<${click ? 'button' : 'div'} class="urow${S.selU.includes(u.uid) && click ? ' sel' : ''}"${click ? ` data-a="unit" data-v="${u.uid}"` : ''}><span class="ti">${tokSVG(u.t, click ? 0 : 1, u.s, u.ench || u.el)}</span><span><strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? (T.rsec ? '✦ Selten · Stufe ' + T.tier : '✦ Selten') : 'Stufe ' + T.tier}</span>${u.ch ? ` <span class="tag">${CHR[u.ch.c].n}</span>` : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${click ? ` <span class="tag">${u.pos ? 'Feld' : 'Reserve'}</span>` : ''}${statBlock(u, true)}${abilH(T, u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}</span></${click ? 'button' : 'div'}>`;
 };
 function propBox(t, u, rest) {
   const P = U[t],
@@ -50471,7 +50481,7 @@ function cmbHint(u) {
           .join('')}</div>`;
   const b0 = u.t,
     own = new Set(S.units.filter(o => o !== u).map(o => o.t)),
-    /* geheime Kombinationen (19-rare-combo.js): erst sichtbar, wenn man die seltene Einheit bzw. Abart besitzt */
+    /* Stränge seltener Einheiten (19-rare-combo.js): erst sichtbar, wenn man die seltene Einheit besitzt */
     l = Object.entries(COMBO)
       .filter(([k]) => k.split('+').includes(b0))
       .map(([k, r]) => {
@@ -50479,11 +50489,11 @@ function cmbHint(u) {
         return { o, r };
       })
       .filter(({ o }) => !isRareU(o) || own.has(o)),
-    rmg = isRareU(u.t) ? ` Mehr Sterne durch Verschmelzen mit ${U[u.t].src.map(t => uFall(t, 'd')).join(', ')} (gleiche Sterne).` : '';
+    rmg = isRareU(u.t) && U[u.t].src.length ? ` Mehr Sterne durch Verschmelzen mit ${U[u.t].src.map(t => uFall(t, 'd')).join(', ')} (gleiche Sterne).` : '';
   if (!l.length)
     return `<p class="cmb">${isRareU(u.t) ? 'Seltene Einheit: keine Kombination.' + rmg : U[u.t].tier >= 3 ? 'Höchste Stufe: keine weitere Kombination.' : 'Keine Kombination für diese Einheit.'}</p>`;
   l.sort((a, b) => own.has(b.o) - own.has(a.o));
-  return `<p class="cmb">${isRareU(u.t) ? '✦ Geheime Kombinationen – kombiniert wie ' + (U[u.t].src.length > 1 ? 'ihre Grundeinheiten' : 'ihre Grundeinheit') + ', mit ihrer Gabe.' + rmg + ' ' : ''}Kombinierbar mit (blau = vorhanden):</p><div>${l.map(({ o, r }) => `<span class="ci${own.has(o) ? ' own' : ''}">+ ${U[o].n} → <b>${uname(r, u.el)}</b></span>`).join('')}</div>`;
+  return `<p class="cmb">${isRareU(u.t) ? '✦ Eigener Strang – die nächste Stufe gibt es nur über diese seltene Einheit.' + rmg + ' ' : ''}Kombinierbar mit (blau = vorhanden):</p><div>${l.map(({ o, r }) => `<span class="ci${own.has(o) ? ' own' : ''}">+ ${U[o].n} → <b>${uname(r, u.el)}</b></span>`).join('')}</div>`;
 }
 function selCard(u, side) {
   const T = U[u.t],
@@ -50491,7 +50501,7 @@ function selCard(u, side) {
       !side && !isK(u) && S.phase === 'build'
         ? `<div class="uos">${ordUI(u).h}<small>${ordUI(u).d}</small></div>`
         : '';
-  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? (T.rsec ? '✦ Geheim · Stufe ' + T.tier : '✦ Selten') : 'Stufe ' + T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${statBlock(u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}
+  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? (T.rsec ? '✦ Selten · Stufe ' + T.tier : '✦ Selten') : 'Stufe ' + T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${statBlock(u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}
 </div><div class="full">${ob}${side ? '' : cmbHint(u)}${ABS ? '' : `<p>${isK(u) ? 'Steht still.' : 'Bewegt sich frei mit seinem Tempo, sucht Furten, wenn das Wasser zu tief ist, und greift an, was in Reichweite kommt.'}${T.rng ? ' Weicht Nahkämpfern aus, solange er nachlädt.' : ''}${T.heal ? ` Heilt Verbündete im Umkreis von ${(T.hr || 2) * 10}.` : ''}</p>`}</div></div>`;
 }
 /* Pick-Erklärung: alle Einheiten, Wesen, Charaktere und Gegenstände, die dieser Stein ermöglicht – ✓ = Partner liegt schon im Lager */
@@ -51676,6 +51686,74 @@ function statBlock(u, compact) {
     ];
   return `<div class="sblk${compact ? ' c' : ''}">${rows.join('')}</div>`;
 }
+
+/* Autobattler · Gegner scheiden aus, Endschlacht (Florens, 9.12.: „Ende der Kampagne, Gegner rausschmeißen" –
+   Multiple-Choice: „KI-Heere haben auch Leben" und „Letztes Heer = Endkampf", dazu: „aber KI verliert nur Leben
+   gegen den Spieler").
+   · Jedes KI-Heer hat so viele Leben wie du (lives(), 30-state.js). Es verliert eines nur, wenn es gegen DICH
+     verliert – Schlachten der KI-Heere untereinander kosten nichts.
+   · Bei 0 Leben scheidet es aus (ai.aus = Runde): kein Gegner mehr, keine Schlachten untereinander (aiFor, duelPairs).
+   · Bleibt nur ein Heer übrig, ist jede Schlacht gegen es die Endschlacht: Sieg = Feldzug gewonnen (egal wie viele
+     Leben es noch hat), Niederlage kostet dich wie immer ein Leben.
+   · Mehrspieler: unverändert (S.mp). */
+
+const AUSQ = { on: 1 };
+const aiLeben = a => (a.lp == null ? lives() : a.lp);
+const endSchlacht = () => !!(AUSQ.on && S && !S.mp && S.ai && S.ai.length > 1 && aiAktiv().length === 1 && S.opp === aiAktiv()[0]);
+
+hookOn('battle', r => {
+  if (!AUSQ.on || !S || S.mp || !r || !S.opp || !S.ai.includes(S.opp) || S.opp.aus) return;
+  if (r.out !== 'win') return;
+  const a = S.opp;
+  if (endSchlacht()) a.lp = 0;
+  else a.lp = aiLeben(a) - 1;
+  if (a.lp <= 0) {
+    a.lp = 0;
+    a.aus = S.round;
+    S.ausNeu = a.n;
+  }
+});
+/* nach „Weiter": ausgeschiedenes Heer melden; ist keins mehr übrig, ist der Feldzug gewonnen */
+next = huelle('next', next, function (weiter, ...x) {
+  const r = weiter(...x);
+  if (!AUSQ.on || !S || S.mp) return r;
+  const aus = S.ausNeu;
+  S.ausNeu = null;
+  if (S.phase !== 'over' && S.ai.length > 1 && !aiAktiv().length) {
+    S.phase = 'over';
+    S.won = true;
+    S.ausSieg = S.round;
+    S.msg = `<b>Feldzug gewonnen!</b> ${esc(aus || 'Das letzte Heer')} ist in der Endschlacht gefallen – kein Heer steht dir mehr entgegen. ${S.round} Schlachten.`;
+    LB.sent = false;
+    LB.list = null;
+    lbLoad();
+    return r;
+  }
+  if (aus && S.phase === 'route') {
+    const rest = aiAktiv();
+    S.msg =
+      `<b>${esc(aus)} ist aus dem Feldzug ausgeschieden.</b> ` +
+      (rest.length === 1 ? `Nur noch ${esc(rest[0].n)} steht dir entgegen – die nächste Schlacht ist die Endschlacht. ` : `Noch ${rest.length} Heere im Feldzug. `) +
+      S.msg;
+  } else if (S.phase === 'route' && aiAktiv().length === 1 && S.ai.length > 1)
+    S.msg = `Endschlacht ${esc(prName('gegen', aiAktiv()[0].n))}: Ein Sieg entscheidet den Feldzug. ` + S.msg;
+  return r;
+});
+/* Rangliste: Leben der KI-Heere, ausgeschiedene markiert */
+rankHTML = huelle('rankHTML', rankHTML, function (weiter, ...x) {
+  const h = weiter(...x);
+  if (!AUSQ.on || !S || S.mp || !S.ai || S.ai.length < 2) return h;
+  const z = S.ai
+    .map(a => (a.aus ? `<s>${esc(a.n)}</s> <small>ausgeschieden (Schlacht ${a.aus})</small>` : `${esc(a.n)} <small>${'♥'.repeat(Math.max(0, aiLeben(a)))}</small>`))
+    .join(' · ');
+  return h + `<p class="note">Feindliche Heere – Leben verlieren sie nur gegen dich: ${z}</p>`;
+});
+/* Kopfzeile: Endschlacht ankündigen */
+hookOn('render', () => {
+  if (!endSchlacht() || S.phase !== 'build' || typeof document === 'undefined' || !$('status')) return;
+  if (!/Endschlacht/.test($('status').innerHTML))
+    $('status').innerHTML = `<p class="note"><b>Endschlacht</b> ${esc(prName('gegen', S.opp.n))} – ein Sieg gewinnt den Feldzug.</p>` + $('status').innerHTML;
+});
 
 /* Schaubild je Strategie im Strategie-Fenster (Florens, 4.12.: „Auswählen einer Strategie stellt die Einheiten nicht um.
    Kleines Miniatur-Schaubild erklärt die Strategie.“)
@@ -53284,7 +53362,7 @@ function rulesHTML() {
         `Jeder Rohstoff hat sechs Güteklassen mit eigenen Namen (z. B. Bronze – Eisen – Stahl – Damaszener – Meteoreisen – Götterstahl); Element-Steine haben drei. Die Güte einer Einheit ergibt sich aus ihren Steinen und reicht bis 10. Güte 4–6 hat eigene Namen (z. B. Silber: Mithril, Adamant, Orichalkum). <b>Steine ab Güte 3 sind zu Beginn sehr selten:</b> im ersten Draft etwa ${Math.round(QHI.p0 * 100)} von 100, bis zum ${QHI.d}. Draft steigt es gleichmäßig auf etwa ${Math.round(QHI.p1 * 100)} von 100 – für Rohstoffe (Güte 3–6) und Element-Steine (Güte 3) gleich. Güte 2 kommt öfter.`,
         `<b>Wie oft welcher Rohstoff kommt:</b> nach Bedarf in den Rezepten – ${['e', 'h', 'l'].map(k => RES[k].n).join(', ')} am häufigsten, ${['t', 'u', 'a', 'k'].map(k => RES[k].n).join(', ')} am seltensten (je etwa halb so oft).`,
         `<b>Was bessere Steine bewirken:</b> Eine gebaute Einheit bekommt die Güte <b>Stein A + Stein B − 2</b> (höchstens 10). Jeder Gütepunkt: +8 % LP; je 2 Punkte +1 Angriff; ab 4 Punkten +1 Rüstung.`,
-        `<b>Seltene Einheiten:</b> Baust du eine Einheit mit Güte ${RAREMIN} oder mehr, kann statt ihrer eine <b>seltene Einheit</b> ihres Volkes entstehen: bei Güte ${RAREMIN} mit ${Math.round(rareP(RAREMIN) * 100)} %, je weiterem Gütepunkt ${Math.round(RAREQ * 100)} % mehr, höchstens ${Math.round(RAREMAX * 100)} %. Darunter nie. Jedes Volk hat ${Object.keys(RARE).filter(t => U[t] && U[t].fac === 'ba').length} seltene Einheiten, jede kann nur aus bestimmten Grundeinheiten hervorgehen und steht höchstens einmal im Heer; kommen mehrere in Frage, entscheidet der Zufall. Gelingt es, meldet ein Glückwunsch-Fenster die neue Einheit mit Werten und Fähigkeit. Es gibt vier Arten: mit <b>eigener Fähigkeit</b> (dazu +${Math.round((RUF.hp - 1) * 100)} % LP, +${RUF.atk} Angriff), mit einem <b>besseren Wert</b> (z. B. Rüstung, Angriff, LP, Tempo), mit einem <b>zusätzlichen Ausrüstungsplatz</b> (✦ Artefakt, sonst nur für Charaktere) und <b>ganz neue Einheiten</b>, die das Volk sonst nicht hat (z. B. Flieger). Man erkennt sie am violetten Rahmen mit Funkelstern. Was aus welcher Einheit werden kann, zeigt erst das Glück. <b>Geheime Kombinationen:</b> Eine seltene Einheit kombiniert wie die Grundeinheiten, aus denen sie entstehen kann – heraus kommt eine geheime Abart der gewöhnlichen Kombination mit der Gabe der seltenen Einheit (Fähigkeit, besserer Wert oder Zusatzplatz; neue Truppengattungen behalten ihren Körper). Abarten der Stufe 2 kombinieren weiter zur Abart der Stufe 3. Welche es gibt, zeigt erst die seltene Einheit selbst; im Einheitenbaum stehen sie nicht. Eine Abart verschmilzt auch mit der gewöhnlichen Kombination und bleibt dabei Abart.`,
+        `<b>Seltene Einheiten:</b> Baust du eine Einheit mit Güte ${RAREMIN} oder mehr, kann statt ihrer eine <b>seltene Einheit</b> ihres Volkes entstehen: bei Güte ${RAREMIN} mit ${Math.round(rareP(RAREMIN) * 100)} %, je weiterem Gütepunkt ${Math.round(RAREQ * 100)} % mehr, höchstens ${Math.round(RAREMAX * 100)} %. Darunter nie. Jedes Volk hat ${Object.keys(RARE).filter(t => U[t] && U[t].fac === 'ba').length} seltene Einheiten, jede kann nur aus bestimmten Grundeinheiten hervorgehen und steht höchstens einmal im Heer; kommen mehrere in Frage, entscheidet der Zufall. Gelingt es, meldet ein Glückwunsch-Fenster die neue Einheit mit Werten und Fähigkeit. Es gibt vier Arten: mit <b>eigener Fähigkeit</b> (dazu +${Math.round((RUF.hp - 1) * 100)} % LP, +${RUF.atk} Angriff), mit einem <b>besseren Wert</b> (z. B. Rüstung, Angriff, LP, Tempo), mit einem <b>zusätzlichen Ausrüstungsplatz</b> (✦ Artefakt, sonst nur für Charaktere) und <b>ganz neue Einheiten</b>, die das Volk sonst nicht hat (z. B. Flieger). Man erkennt sie am violetten Rahmen mit Funkelstern. Was aus welcher Einheit werden kann, zeigt erst das Glück. <b>Eigener Strang:</b> Jede seltene Einheit öffnet einen Strang, den es nur über sie gibt: mit einer bestimmten gewöhnlichen Einheit ihres Volkes kombiniert, wird sie zu einer seltenen Einheit der Stufe 2, diese mit einer Einheit der Stufe 2 zu einer seltenen Einheit der Stufe 3 (mit Stein wie jede Stufe 3). Jede Stufe behält Gestalt und Gabe der seltenen Einheit und bekommt neue Fähigkeiten dazu. Welche Einheiten der Strang braucht, zeigt die seltene Einheit selbst; im Einheitenbaum steht er, sobald du sie einmal hattest.`,
         `Charaktere aus besseren Steinen bekommen Güte.`,
         `<b>Veredeln</b> (im Reiter „Alchemie“): Drei gleiche Steine – gleiche Sorte, gleiche Güte – werden zu einem Stein eine Güte besser, z. B. 3× ${GRN.e[1]} → ${GRN.e[2]}. Alle Rohstoffe lassen sich so bis Güte 6 veredeln.`
       ]) +
@@ -64100,7 +64178,7 @@ function treeStoneTxt(t) {
     (L.some(o => o.s === 'army') ? ' (Teile stecken schon in Regimentern deines Heeres)' : '')
   );
 }
-/* Seltene Einheiten und ihre geheimen Abarten (19-rare-combo.js) im Baum (Florens, 7.12.: „Aufnehmen."):
+/* Seltene Einheiten und ihre Stränge (19-rare-combo.js) im Baum (Florens, 7.12.: „Aufnehmen."):
    sichtbar, sobald man die seltene Einheit besitzt oder einmal besessen hat (S.rkn, wächst mit, geht nie zurück). */
 function treeRareKnown() {
   if (!S) return new Set();

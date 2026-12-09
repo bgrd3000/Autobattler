@@ -19,16 +19,16 @@ const GSF = { torch: '#ff8a2a', rSK: '#8fd14f', zMO: '#7fd8ff', '': '#f4e6a8' };
 const gsKey = t => (GSU[t] ? t : String(t).split('_').pop());
 /* Geschossart für Einheit t, wenn die Kampfwerte „Pfeil“ ergeben hätten */
 function gsKind(t) {
-  const T = U[t] || {},
-    k = gsKey(t);
-  return GSU[k] || GSW[T.wp] || 'arrow';
+  /* Waffe über wpnOf (rechnet sie bei Kombinationen aus den Eltern aus, wenn sie noch nicht gesetzt ist) */
+  const k = gsKey(t);
+  return GSU[k] || GSW[U[t] ? wpnOf(t) : ''] || 'arrow';
 }
 /* Raketen (Florens, 9.12.: „Raketenwerfer sollte wie Raketenwerfer schießen"): Raketenwerfer und Salvenkarren schießen
    immer Raketen – schlingernde Bahn mit Funkenschweif und Rauch, Explosion beim Einschlag (gxShot 'rocket', 38-gfx-fx.js);
    verbundene Einheiten (seltene, Abarten) über ihren letzten Teil bzw. die Vorlage */
 const GSRAK = new Set(['zRW', 'zPW']),
-  gsRakete = t => GSRAK.has(gsKey(t)) || GSRAK.has(t) || !!(RCV && RCV[t] && GSRAK.has(RCV[t].r || RCV[t].c));
-const gsCol = t => GSF[(U[t] || {}).wp] || GSF[gsKey(t)] || GSF[''];
+  gsRakete = t => GSRAK.has(gsKey(t)) || GSRAK.has(t) || !!(RCV && RCV[t] && GSRAK.has(RCV[t].r));
+const gsCol = t => GSF[U[t] ? wpnOf(t) : ''] || GSF[gsKey(t)] || GSF[''];
 {
   volleyPlan = huelle('volleyPlan', volleyPlan, function (weiter, ev, fr) {
     const P = weiter(ev, fr);

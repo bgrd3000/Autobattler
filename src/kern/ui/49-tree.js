@@ -157,7 +157,7 @@ function treeStoneTxt(t) {
     (L.some(o => o.s === 'army') ? ' (Teile stecken schon in Regimentern deines Heeres)' : '')
   );
 }
-/* Seltene Einheiten und ihre geheimen Abarten (19-rare-combo.js) im Baum (Florens, 7.12.: „Aufnehmen."):
+/* Seltene Einheiten und ihre Stränge (19-rare-combo.js) im Baum (Florens, 7.12.: „Aufnehmen."):
    sichtbar, sobald man die seltene Einheit besitzt oder einmal besessen hat (S.rkn, wächst mit, geht nie zurück). */
 function treeRareKnown() {
   if (!S) return new Set();

@@ -34,7 +34,7 @@ for (const f of FK) {
 chk(n >= 5, 'Steinmeister kommt für die meisten Völker in Frage (' + n + ' von ' + FK.length + ')');
 chk(aus === n && !fehl, 'Ausbilden: Regiment wird seltene Einheit, kostet ' + SELTEN.preis + ' Rohstoffe (' + aus + '/' + n + ')');
 chk(tip === n, 'Geheimnis: der nächste eigene Bau ab Güte ' + SELTEN.tipQ + ' wird selten, nur einmal, nicht für die KI (' + tip + '/' + n + ')');
-chk(rez >= 3, 'Rezeptbuch: Partner für eine geheime Abart in die Reserve (' + rez + ' Völker)');
+chk(rez >= 3, 'Rezeptbuch: Partner für die nächste Stufe des Strangs in die Reserve (' + rez + ' Völker)');
 click('restart'); click('fac', 'zw');
 chk(!EVT.sRezept.need(evCtx()) && !EVT.sMeister.need((S.round = 1, evCtx())), 'ohne seltene Einheit kein Rezeptbuch; Steinmeister erst ab Runde ' + SELTEN.ab);
 // Legende: seltene Einheit direkt in die Reserve, selten, ab Schlacht 5
