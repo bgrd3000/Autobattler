@@ -10131,6 +10131,23 @@ body[data-bt='gear'] #fbBtn {
   }
 }
 /* Ende PC: ganze Bildschirmbreite */
+/* Beute-Vielfalt (33-beute-arten.js, 33-beute-wagnis.js): Wagnis-Feld, Weg in eine ferne Landschaft, Kundschafterbericht */
+.scard .rwd.wag {
+  color: #ffb08a;
+  border-left: 3px solid #d0542a;
+  padding-left: 6px;
+}
+.scard .rwd.weg {
+  color: #9fd4ff;
+}
+.kund {
+  display: block;
+  margin-top: 4px;
+  padding: 4px 8px;
+  border-left: 3px solid #6aa6d8;
+  background: rgba(106, 166, 216, 0.12);
+}
+/* Ende Beute-Vielfalt */
 
 </style>
     <style>
@@ -38127,33 +38144,90 @@ REAKX.push(
    Die Beute wird beim Anzeigen der Kartenwahl ausgewürfelt (S.rwd[Karte]) und gilt für das gewählte Feld (S.rwdCur);
    nur ein Sieg bringt sie. Nur Einzelspiel. Die KI-Heere bekommen nach jedem Sieg ebenso Beute (bxAi). */
 const BEUTE = {
-  /* Art: Name, Anzeige, Grundgewicht */
+  /* Arten (Register): n Name, ic Zeichen, w Grundgewicht, lager – auch für KI-Heere (landet im Lager);
+     ok(i) – nur, wenn erfüllt; roll(i, X) – Inhalt (X = { big, late, B: Beute der Landschaft });
+     txt(b) – Anzeige; give(b) – vergeben, gibt den Text zurück ('' = nichts bekommen).
+     Weitere Arten: 33-beute-arten.js (Florens, 9.12.: „vielfältigere Belohnungen“) */
   k: {
-    rek: { n: 'Rekruten', ic: '⚑', w: 0 },
-    roh: { n: 'Rohstoffe', ic: '⛏', w: 3 },
-    el: { n: 'Grundstein', ic: '◆', w: 2 },
-    rel: { n: 'Gegenstand', ic: '⚔', w: 2 },
-    sel: { n: 'seltener Stein', ic: '✦', w: 0 }
+    rek: {
+      n: 'Rekruten',
+      ic: '⚑',
+      w: 0,
+      ok: () => typeof rekOn === 'function' && rekOn(),
+      roll: (i, X) => ({ n: BEUTE.rek * (X.big ? 2 : 1) }),
+      txt: b => `${b.n} Rekruten`,
+      give: b => ((S.rek = (S.rek || 0) + b.n), bxTxt(b))
+    },
+    roh: {
+      n: 'Rohstoffe',
+      ic: '⛏',
+      w: 3,
+      lager: 1,
+      roll: (i, X) => ({ st: X.B.raw[rnd(X.B.raw.length)], n: X.big ? 3 : 2, q: (X.late ? 3 : 2) + (X.big ? 1 : 0) }),
+      txt: b => bxStTxt(b, ''),
+      give: b => bxStGive(b)
+    },
+    el: {
+      n: 'Grundstein',
+      ic: '◆',
+      w: 2,
+      lager: 1,
+      roll: (i, X) => ({ st: X.B.el, n: 1, q: X.big || X.late ? 3 : 2 }),
+      txt: b => bxStTxt(b, 'Grundstein '),
+      give: b => bxStGive(b)
+    },
+    rel: {
+      n: 'Gegenstand',
+      ic: '⚔',
+      w: 2,
+      lager: 1,
+      roll: (i, X) => {
+        const q = (X.late ? 4 : 3) + (X.big ? 1 : 0);
+        return { r: evRel('', q), q };
+      },
+      txt: b => `${RELI[b.r] ? RELI[b.r].n : 'Gegenstand'} (Güte ${b.q})`,
+      give: b => (b.r ? (S.stash.push({ type: 'rel', r: b.r, q: b.q }), bxTxt(b)) : '')
+    },
+    sel: {
+      n: 'seltener Stein',
+      ic: '✦',
+      w: 0,
+      lager: 1,
+      roll: (i, X) => ({ st: X.B.sel, n: 1, q: 1 }),
+      txt: b => bxStTxt(b, 'seltener Stein '),
+      give: b => bxStGive(b)
+    }
   },
   /* Gewicht dazu je Gelände der Karte (MAPS[i][Gelände] nicht leer) und je Landschaft */
   feat: { village: { rek: 4, roh: 1 }, fields: { rek: 3 }, hills: { roh: 2 }, rubble: { roh: 2 }, ruins: { rel: 4 }, swamp: { rel: 2, el: 1 }, lava: { el: 3, sel: 1 }, forest: { roh: 1 } },
+  /* Gewicht dazu auf großen Feldern (seltener Stein nur dort) */
+  big: { sel: 2 },
+  nurGross: ['sel'],
   bio: bioTeil('beute'),
   rek: 80 /* Rekruten; großes Feld ×2 */,
-  big: 2 /* großes Feld: seltener Stein möglich (Gewicht) */
+  /* Haken der Kartenwahl: vor(ropts) – vor dem Würfeln (darf Felder tauschen); nach() – danach */
+  vor: [],
+  nach: []
 };
+/* Steine: Text und Vergabe */
+const bxStTxt = (b, pre) => `${b.n > 1 ? b.n + '× ' : ''}${pre}${RES[b.st].n} (Güte ${b.q})`,
+  bxStGive = b => {
+    for (let j = 0; j < b.n; j++) S.stash.push({ type: 'st', k: b.st, q: b.q });
+    return bxTxt(b);
+  };
 const bxOn = () => !!S && !S.mp,
   bxBio = i => BEUTE.bio[bioOf(i)] || BEUTE.bio[''],
-  /* Gewichte der Arten für Karte i */
-  bxW = i => {
+  /* Gewichte der Arten für Karte i (ai: nur Arten, die ins Lager gehen) */
+  bxW = (i, ai) => {
     const M = MAPS[i],
       w = {};
     for (const k in BEUTE.k) w[k] = BEUTE.k[k].w;
-    const add = o => Object.entries(o || {}).forEach(([k, v]) => (w[k] += v));
+    const add = o => Object.entries(o || {}).forEach(([k, v]) => k in w && (w[k] += v));
     for (const f in BEUTE.feat) if (M[f] && M[f].length) add(BEUTE.feat[f]);
     add(bxBio(i).w);
-    if (M.big) w.sel += BEUTE.big;
-    else w.sel = 0;
-    if (!(typeof rekOn === 'function' && rekOn())) w.rek = 0;
+    if (M.big) add(BEUTE.big);
+    else BEUTE.nurGross.forEach(k => (w[k] = 0));
+    for (const k in w) if ((ai && !BEUTE.k[k].lager) || (BEUTE.k[k].ok && !BEUTE.k[k].ok(i))) w[k] = 0;
     return w;
   },
   bxPick = (w, not) => {
@@ -38164,45 +38238,18 @@ const bxOn = () => !!S && !S.mp,
     for (const k of L) if ((y -= w[k]) < 0) return k;
     return L[0];
   },
-  /* Beute würfeln: Art und Inhalt */
-  bxRoll = (i, not = []) => {
-    const k = bxPick(bxW(i), not),
-      B = bxBio(i),
-      big = !!MAPS[i].big,
-      late = S.round >= 10;
-    if (k === 'rek') return { k, n: BEUTE.rek * (big ? 2 : 1) };
-    if (k === 'roh') return { k, st: B.raw[rnd(B.raw.length)], n: big ? 3 : 2, q: (late ? 3 : 2) + (big ? 1 : 0) };
-    if (k === 'el') return { k, st: B.el, n: 1, q: big || late ? 3 : 2 };
-    if (k === 'sel') return { k, st: B.sel, n: 1, q: 1 };
-    const q = (late ? 4 : 3) + (big ? 1 : 0);
-    return { k: 'rel', r: evRel('', q), q };
+  /* Beute würfeln: Art und Inhalt (not: diese Arten möglichst nicht; ai: nur Lager-Arten) */
+  bxRoll = (i, not = [], ai = false) => {
+    const k = bxPick(bxW(i, ai), not);
+    return { k, ...BEUTE.k[k].roll(i, { big: !!MAPS[i].big, late: S.round >= 10, B: bxBio(i) }) };
   },
-  /* Text: „2× Eisen (Güte 2)“; b.plus = zweite Beute (neutrale Heere, 33-neutral.js) */
-  bxTxt = b =>
-    !b
-      ? ''
-      : b.plus
-        ? `${bxTxt({ ...b, plus: null })} + ${bxTxt(b.plus)}`
-        : b.k === 'rek'
-        ? `${b.n} Rekruten`
-        : b.k === 'rel'
-          ? `${RELI[b.r] ? RELI[b.r].n : 'Gegenstand'} (Güte ${b.q})`
-          : `${b.n > 1 ? b.n + '× ' : ''}${b.k === 'el' ? 'Grundstein ' : b.k === 'sel' ? 'seltener Stein ' : ''}${RES[b.st].n} (Güte ${b.q})`;
+  /* Text: „2× Eisen (Güte 2)“; b.plus = zweite Beute (neutrale Heere, Wagnis) */
+  bxTxt = b => (!b ? '' : b.plus ? `${bxTxt({ ...b, plus: null })} + ${bxTxt(b.plus)}` : BEUTE.k[b.k] ? BEUTE.k[b.k].txt(b) : '');
 /* Beute vergeben (nach einem Sieg) */
 function bxGive(b) {
   if (!b) return '';
   if (b.plus) return [bxGive({ ...b, plus: null }), bxGive(b.plus)].filter(Boolean).join(' + ');
-  if (b.k === 'rek') {
-    S.rek = (S.rek || 0) + b.n;
-    return bxTxt(b);
-  }
-  if (b.k === 'rel') {
-    if (!b.r) return '';
-    S.stash.push({ type: 'rel', r: b.r, q: b.q });
-    return bxTxt(b);
-  }
-  for (let j = 0; j < b.n; j++) S.stash.push({ type: 'st', k: b.st, q: b.q });
-  return bxTxt(b);
+  return BEUTE.k[b.k] ? BEUTE.k[b.k].give(b) || '' : '';
 }
 
 /* ── Anschlüsse ── */
@@ -38212,6 +38259,7 @@ function bxGive(b) {
     weiter();
     S.rwd = {};
     if (!bxOn() || S.phase !== 'route' || !S.ropts) return;
+    BEUTE.vor.forEach(f => f(S.ropts));
     const had = [];
     for (const i of S.ropts) {
       if ((S.rspec && S.rspec.i === i) || S.hort === i || MAPS[i].site) continue;
@@ -38220,6 +38268,7 @@ function bxGive(b) {
       S.rwd[i] = b;
       had.push(b.k);
     }
+    BEUTE.nach.forEach(f => f());
   });
   route = huelle('route', route, function (weiter, i) {
     S.rwdCur = bxOn() && S.rwd ? S.rwd[i] || null : null;
@@ -38240,7 +38289,7 @@ hookOn('battle', r => {
 /* KI-Heere: nach jedem Sieg dieselbe Art Beute vom Schlachtfeld (Florens, 3.12., 09:43) – in ihr Lager (Steine, Gegenstände) */
 function bxAi(h) {
   if (!bxOn() || !h || h === S || !S.map || MAPS[S.map.i].site) return;
-  const b = bxRoll(S.map.i);
+  const b = bxRoll(S.map.i, [], true);
   if (b.k === 'rek') h.rek = (h.rek || 0) + b.n;
   else if (b.k === 'rel') b.r && (h.rels = h.rels || []).push(b.r);
   else for (let j = 0; j < b.n; j++) (h.stash = h.stash || []).push({ type: 'st', k: b.st, q: b.q });
@@ -38266,8 +38315,220 @@ hookOn('newRun', () => {
 });
 const bxRules = ul =>
   ul([
-    `<b>Beute je Schlachtfeld:</b> In der Kartenwahl steht bei jedem Feld, was ein Sieg dort einbringt; verlierst du, gibt es nichts. Die Beute passt zum Gelände: ${typeof REKO !== 'undefined' ? `Dörfer und Felder geben ${BEUTE.rek} Rekruten (nur mit der Spieloption Rekruten), ` : ''}Berge und Geröll Rohstoffe, Ruinen und Sümpfe Gegenstände, Lava Grundsteine; welche Rohstoffe und welcher Grundstein, hängt an der Landschaft. Große Felder geben mehr und manchmal einen seltenen Stein. Ab Schlacht 10 steigt die Güte. Besondere Schlachtfelder und der Drachenhort haben ihre eigene Belohnung. Die KI-Heere bekommen nach ihren Siegen ebenso Beute.`
+    `<b>Beute je Schlachtfeld:</b> In der Kartenwahl steht bei jedem Feld, was ein Sieg dort einbringt; verlierst du, gibt es nichts. Die Beute passt zum Gelände: ${typeof REKO !== 'undefined' ? `Dörfer und Felder geben ${BEUTE.rek} Rekruten (nur mit der Spieloption Rekruten), ` : ''}Berge und Geröll Rohstoffe, Ruinen und Sümpfe Gegenstände, Lava Grundsteine; welche Rohstoffe und welcher Grundstein, hängt an der Landschaft. Große Felder geben mehr und manchmal einen seltenen Stein. Ab Schlacht 10 steigt die Güte. Besondere Schlachtfelder und der Drachenhort haben ihre eigene Belohnung. Die KI-Heere bekommen nach ihren Siegen ebenso Beute (nur Rohstoffe, Steine und Gegenstände).`,
+    ...(typeof bxRules2 === 'function' ? bxRules2(x => x) : []),
+    ...(typeof wagRules === 'function' ? wagRules(x => x) : [])
   ]);
+
+/* Autobattler · Weitere Beute je Schlachtfeld (Florens, 9.12.2026: „Ich hätte gerne, dass die Auswahl der nächsten Karte
+   vielfältigere Belohnungen gibt“; Multiple-Choice: „Leben und Veredeln“, dazu in eigenen Worten: „Es wird ein neuer
+   Strang Einheiten freigeschaltet oder weitere Informationen über feindliche Heere oder eine Einheit, die nur für die
+   nächste Schlacht dabei ist, oder Übergang in ein anderes Biom, oder besondere Verzierung für's Lager oder eventuell
+   für die Bestenliste“; Form „1 und 2“: je Feld eine Beute aus mehr Arten, dazu Wagnis-Felder, 33-beute-wagnis.js).
+   Doc: claude/beute-vielfalt.md
+   Jede Art steht im Register BEUTE.k (33-belohnung.js) mit Gewicht, Bedingung, Inhalt, Text und Vergabe:
+     leben  – ein verlorenes Leben zurück (nur, wenn eines fehlt; selten)
+     ved    – Drillmeister: ein Regiment (großes Feld: zwei) eine Güte ◆ besser
+     strang – eine seltene Einheit des eigenen Volks schließt sich an und öffnet ihren Strang (19-rare-combo.js)
+     kund   – Kundschafter: in der nächsten Runde nach dem Draft ein Bericht über das gegnerische Heer
+     merc   – Söldner: ein Regiment eines fremden Volks kämpft die nächste Schlacht mit (u.tmp, 33-ev-wirkung.js)
+     pass   – ein Weg in eine ferne Landschaft: die nächste Kartenwahl bietet ein Feld dort
+     zier   – Trophäe: steht im Lager (42-beute-zier.js) und als Zeichen hinter dem Titel in der Bestenliste
+   Alles nur im Einzelspiel (bxOn). Die KI-Heere bekommen weiter nur Beute, die ins Lager geht. */
+const BXQ = {
+  rang: 3 /* Drillmeister: unter den so vielen stärksten Regimentern */,
+  passAb: 2 /* Weg: Landschaft mindestens so weit entfernt */,
+  stAb: 3 /* seltene Einheit erst ab dieser Schlacht */
+};
+/* Trophäen: Name (mit Artikel für den Satz) und Zeichen für die Bestenliste */
+const ZIER = {
+  schaedel: { n: 'ein Drachenschädel', ic: '☠' },
+  fahne: { n: 'eine erbeutete Fahne', ic: '⚑' },
+  statue: { n: 'eine goldene Statue', ic: '♛' },
+  trommel: { n: 'eine Kriegstrommel', ic: '◉' },
+  stein: { n: 'ein Runenstein', ic: 'ᛟ' },
+  horn: { n: 'ein Kriegshorn', ic: '♪' }
+};
+/* Regimenter, die man veredeln kann (keine Söldner, nicht das Lager, Güte unter 10) */
+const bxVedL = () =>
+    (S.units || [])
+      .filter(u => U[u.t] && !U[u.t].king && !u.tmp && (u.q || 0) < 10)
+      .sort((a, b) => (b.s || 1) - (a.s || 1) || (U[b.t].tier || 1) - (U[a.t].tier || 1)),
+  /* seltene Einheiten des eigenen Volks, die das Heer noch nicht hat */
+  bxStrL = () =>
+    Object.keys(RARE).filter(c => U[c] && U[c].rare && U[c].fac === S.fac && !(S.units || []).some(u => u.t === c)),
+  /* ferne Landschaften mit Feldern (vom Feld i aus) */
+  bxPassL = i =>
+    Object.keys(BIOM).filter(
+      b => bioDist(bioOf(i), b) >= BXQ.passAb && MAPS.some((M, j) => !M.site && bioOf(j) === b)
+    ),
+  bxZierL = () => Object.keys(ZIER).filter(k => !(S.zier || []).includes(k));
+
+Object.assign(BEUTE.k, {
+  leben: {
+    n: 'Leben',
+    ic: '❤',
+    w: 0.6,
+    ok: () => endless() && S.tab && S.tab[''] && (S.tab[''].l || 0) > 0,
+    roll: () => ({}),
+    txt: () => 'ein Leben zurück',
+    give: () => (S.tab[''].l > 0 ? (S.tab[''].l--, 'ein Leben zurück') : '')
+  },
+  ved: {
+    n: 'Drillmeister',
+    ic: '◆',
+    w: 1.2,
+    ok: () => bxVedL().length > 0,
+    roll: (i, X) => ({ n: X.big ? 2 : 1 }),
+    txt: b => `Drillmeister: ${b.n > 1 ? 'zwei Regimenter' : 'ein Regiment'} +1 Güte ◆`,
+    give: b => {
+      const L = bxVedL().slice(0, BXQ.rang).sort(() => Math.random() - 0.5).slice(0, b.n);
+      L.forEach(u => (u.q = Math.min(10, (u.q || 0) + 1)));
+      return L.length ? `+1 Güte ◆ ${L.map(u => prU('für', u.t, 'a', 1)).join(' und ')}` : '';
+    }
+  },
+  strang: {
+    n: 'Neuer Strang',
+    ic: '✧',
+    w: 0.7,
+    ok: () => S.round + 1 >= BXQ.stAb && bxStrL().length > 0,
+    roll: () => {
+      const L = bxStrL();
+      return { t: L[rnd(L.length)] };
+    },
+    txt: b => `Neuer Strang: ${U[b.t] ? U[b.t].n : 'seltene Einheit'} (seltene Einheit)`,
+    give: b => {
+      const L = bxStrL(),
+        t = L.includes(b.t) ? b.t : L[rnd(L.length)];
+      if (!t) return '';
+      S.units.push(mk(t));
+      return `Neuer Strang: ${U[t].n} (seltene Einheit, in der Reserve)`;
+    }
+  },
+  kund: {
+    n: 'Kundschafter',
+    ic: '👁',
+    w: 1,
+    ok: () => (S.ai || []).some(a => !a.aus),
+    roll: () => ({}),
+    txt: () => 'Kundschafter: Bericht über das nächste feindliche Heer',
+    give: () => ((S.kund = S.round + 1), 'Kundschafter ziehen voraus')
+  },
+  merc: {
+    n: 'Söldner',
+    ic: '⚔',
+    w: 1.2,
+    roll: () => ({ t: ewMercT() }),
+    ok: () => !!ewMercT(),
+    txt: b => `Söldner für eine Schlacht: ${evTN(b.t)}`,
+    give: b => {
+      if (!U[b.t]) return '';
+      const u = mk(b.t);
+      u.tmp = S.round + 1; /* kämpft die nächste Schlacht, geht danach (33-ev-wirkung.js) */
+      S.units.push(u);
+      return `Söldner für eine Schlacht: ${evTN(b.t)} (in der Reserve)`;
+    }
+  },
+  pass: {
+    n: 'Weg',
+    ic: '➶',
+    w: 0.8,
+    ok: i => bxPassL(i).length > 0,
+    roll: i => {
+      const L = bxPassL(i);
+      return { b: L[rnd(L.length)] };
+    },
+    txt: b => `Weg ${prBio('in', b.b, 'a')}: die nächste Wahl bietet ein Feld dort`,
+    give: b => ((S.bxPass = b.b), `ein Weg ${prBio('in', b.b, 'a')}`)
+  },
+  zier: {
+    n: 'Trophäe',
+    ic: '🏆',
+    w: 0.7,
+    ok: () => bxZierL().length > 0,
+    roll: () => {
+      const L = bxZierL();
+      return { z: L[rnd(L.length)] };
+    },
+    txt: b => `Trophäe: ${ZIER[b.z].n} für dein Lager`,
+    give: b => {
+      const L = bxZierL(),
+        z = L.includes(b.z) ? b.z : L[0];
+      if (!z) return '';
+      (S.zier = S.zier || []).push(z);
+      return `Trophäe: ${ZIER[z].n} (im Lager und in der Bestenliste)`;
+    }
+  }
+});
+/* Gelände: Dörfer geben eher Söldner und Drillmeister, Ruinen eher seltene Einheiten und Trophäen, Hügel Kundschafter */
+Object.assign(BEUTE.feat.village, { merc: 1, ved: 1 });
+Object.assign(BEUTE.feat.ruins, { strang: 1, zier: 1 });
+Object.assign(BEUTE.feat.hills, { kund: 1 });
+Object.assign(BEUTE.big, { strang: 1, zier: 1 });
+
+/* Weg in eine ferne Landschaft: vor dem Würfeln ein Feld der Wahl gegen eines dort tauschen */
+BEUTE.vor.push(L => {
+  const b = S.bxPass;
+  S.bxPass = null;
+  if (b == null || !L || !L.length) return;
+  const r = S.round + 1,
+    frei = j => !(S.rspec && S.rspec.i === L[j]) && S.hort !== L[j] && !MAPS[L[j]].site,
+    j = [...L.keys()].reverse().find(frei);
+  if (j == null) return;
+  const von = mapPool(r, mapNb()).filter(i => bioOf(i) === b && !L.includes(i)),
+    alle = MAPS.map((_, i) => i).filter(i => !MAPS[i].site && bioOf(i) === b && !L.includes(i)),
+    P = von.length ? von : alle;
+  if (P.length) (L[j] = P[rnd(P.length)]), (S.bxWeg = L[j]);
+});
+ROUTETAGS.push(i => (bxOn() && S.bxWeg === i ? `<span class="rwd weg">➶ <b>Weg vom letzten Sieg:</b> ${prBio('in', bioOf(i), 'a')}</span>` : ''));
+hookOn('round', () => S && (S.bxWeg = null));
+
+/* Kundschafter: nach dem Draft der nächsten Runde ein Bericht über den Gegner (Regimenter, Sterne, Güte, Charaktere) */
+function kundHTML(o) {
+  const A = (o && o.army) || [],
+    R = A.filter(u => U[u.t] && !U[u.t].king),
+    C = R.filter(u => u.ch && CHR[u.ch.c]).map(u => CHR[u.ch.c].n),
+    sum = R.reduce((a, u) => a + (u.s || 1), 0);
+  if (!R.length) return '';
+  return ` <span class="kund"><b>Kundschafter melden:</b> ${esc(o.n || 'Der Gegner')}${o.fac && FAC[o.fac] ? ` (${FAC[o.fac].n})` : ''} – ${R.length} Regimenter, ${sum} Sterne: ${R.map(u => `${U[u.t].n} ${'★'.repeat(u.s || 1)}${qStr(u)}`).join(', ')}${C.length ? `. Charaktere: ${C.join(', ')}` : ''}.</span>`;
+}
+{
+  draftDone = huelle('draftDone', draftDone, function (weiter, ...a) {
+    const r = weiter(...a);
+    if (bxOn() && S.kund === S.round && S.enemy && S.opp) {
+      const t = kundHTML(S.opp);
+      if (t) (S.msg = (S.msg || '') + t), (S.kundTxt = t);
+    }
+    return r;
+  });
+}
+hookOn('round', () => {
+  if (!S) return;
+  if (S.kund && S.kund < S.round) S.kund = 0;
+  if (S.kund !== S.round) S.kundTxt = '';
+});
+hookOn('newRun', () => {
+  S.kund = 0;
+  S.kundTxt = '';
+  S.bxPass = null;
+  S.bxWeg = null;
+  S.zier = [];
+});
+/* Bestenliste: Zeichen der Trophäen vor dem Titel (server.js kürzt den Titel auf 60 Zeichen) */
+{
+  chronTitle = huelle('chronTitle', chronTitle, function (weiter, ...a) {
+    const t = weiter(...a),
+      z = (S && !S.mp && S.zier) || [];
+    /* vorn, damit die Zeichen auch bei einem langen Titel stehen bleiben */
+    return z.length ? `${z.map(k => (ZIER[k] ? ZIER[k].ic : '')).join('')} ${t}` : t;
+  });
+}
+/* Regeln (Funktion: 43-rules.js baut die Regeln schon beim Laden) */
+function bxRules2(ul) {
+  return ul([
+    '<b>Weitere Beute:</b> ein verlorenes Leben zurück (selten), Drillmeister (ein Regiment +1 Güte ◆, auf großen Feldern zwei), eine seltene Einheit deines Volks (öffnet ihren Strang), Kundschafter (in der nächsten Runde nach dem Draft ein Bericht über das gegnerische Heer), Söldner für eine Schlacht, ein Weg in eine ferne Landschaft (die nächste Kartenwahl bietet ein Feld dort) und Trophäen für dein Lager, die auch in der Bestenliste vor deinem Titel stehen.'
+  ]);
+}
 
 /* Autobattler · Erfahrung der Charaktere: Aufstieg und Merkmale (Florens, 3.12.2026, Multiple-Choice „Merkmal wählen“).
    Charaktere sammeln Erfahrung (ch.xp): je Schlacht, in der ihr Regiment auf dem Feld stand (General: immer),
@@ -39182,6 +39443,47 @@ function bossRules(ul) {
     `<b>Boss-Schlachten:</b> Nach ${BOSSQ.streak} Siegen in Folge (ab Schlacht ${BOSSQ.from}) hält ein Boss eines der Felder in der Kartenwahl. Du kannst ausweichen – das Angebot bleibt, solange deine Siegesserie hält.`,
     `Im Wechsel: <b>Monsterfürsten</b> (${BOSSM.map(B => U[B.u].n).join(', ')}) mit ihrem Gefolge und <b>Kriegsherren</b>, die die Elite des stärksten fremden KI-Heeres führen (jedes Regiment ${BOSSQ.hs ? `${BOSSQ.hs} Stern und ` : ''}${BOSSQ.hq} Güte mehr, dazu Verstärkung). Ein Boss ist weit stärker als ein gewöhnliches Heer – nur ein gut ausgerüstetes Heer hat eine Chance.`,
     `<b>Sieg:</b> ein einzigartiges Boss-Artefakt (✦, für einen Charakter) und ein Verbündeter aus dem Gefolge (${'★'.repeat(BOSSQ.ally)}). <b>Niederlage:</b> wie jede Niederlage ein Leben – und dein Regiment mit den schwersten Verlusten ist verloren (Charakter und Ausrüstung kommen ins Lager). Danach beginnt die Serie von vorn.`
+  ]);
+}
+
+/* Autobattler · Wagnis-Felder (Florens, 9.12.2026, Multiple-Choice zur Beute: „1 und 2“ – mehr Arten je Feld und
+   „Risiko-Felder: manche Felder bieten zwei Beuten, dafür steht dort ein stärkerer Gegner“). Doc: claude/beute-vielfalt.md
+   In manchen Kartenwahlen (WAGQ.p) wird eines der gewöhnlichen Felder zum Wagnis: es bringt eine zweite Beute anderer
+   Art, dafür kämpft der Gegner dort mit +WAGQ.hp % LP und +WAGQ.atk Angriff. Nicht auf besonderen Orten, dem Drachenhort,
+   Feldern neutraler Heere und Endgegnern. Lädt nach 33-neutral.js und 33-boss.js (deren Felder stehen dann schon fest).
+   Nur Einzelspiel, ab Schlacht WAGQ.ab. */
+const WAGQ = { p: 0.35, ab: 3, hp: 25, atk: 1 };
+const wagFrei = i =>
+  !!(S.rwd && S.rwd[i]) &&
+  !S.rwd[i].plus &&
+  !(S.rspec && S.rspec.i === i) &&
+  S.hort !== i &&
+  !MAPS[i].site &&
+  !(S.rneu && S.rneu.i === i) &&
+  !(S.rboss && S.rboss.i === i);
+{
+  next = huelle('next', next, function (weiter) {
+    weiter();
+    if (!bxOn() || S.phase !== 'route' || !S.ropts || S.round + 1 < WAGQ.ab || Math.random() >= WAGQ.p) return;
+    const L = S.ropts.filter(wagFrei);
+    if (!L.length) return;
+    const i = L[rnd(L.length)],
+      b = S.rwd[i];
+    S.rwd[i] = { ...b, plus: bxRoll(i, [b.k]), wag: 1 };
+  });
+}
+/* der Gegner auf dem Wagnis-Feld ist stärker (S.rwdCur gilt von der Wahl bis zum Ende der Schlacht) */
+EVB.push((u, b, side) => {
+  if (side !== 1 || !S || S.mp || !S.rwdCur || !S.rwdCur.wag) return;
+  evBuf(b, { hpP: WAGQ.hp, atk: WAGQ.atk });
+});
+ROUTETAGS.push(i => {
+  const b = bxOn() && S.rwd && S.rwd[i];
+  return b && b.wag ? `<span class="rwd wag">⚠ <b>Wagnis:</b> doppelte Beute – der Gegner hat +${WAGQ.hp} % LP und +${WAGQ.atk} Angriff</span>` : '';
+});
+function wagRules(ul) {
+  return ul([
+    `<b>Wagnis-Felder:</b> Ab Schlacht ${WAGQ.ab} ist manchmal eines der Felder ein Wagnis – es bringt zwei verschiedene Beuten, dafür kämpft der Gegner dort mit +${WAGQ.hp} % LP und +${WAGQ.atk} Angriff.`
   ]);
 }
 
@@ -56582,6 +56884,64 @@ function lgRules(ul) {
 }
 /* erst ab hier gibt es LGST – die Regeln, die 43-rules.js schon beim Laden baut, kommen beim nächsten Neuzeichnen */
 var lgReady = true;
+
+/* Autobattler · Trophäen im Lager (Beute „Trophäe“, 33-beute-arten.js; Florens, 9.12.: „besondere Verzierung für's
+   Lager“). Im Bildstreifen „Heerlager“ (42-lager-waechst.js) stehen die Trophäen in der hinteren Reihe rechts.
+   Neue Trophäe: Eintrag in ZIER (33-beute-arten.js) und ein Pinsel hier in ZIERMAL. Doc: claude/beute-vielfalt.md */
+const ZIERMAL = {
+  /* Drachenschädel auf einem Pfahl */
+  schaedel(g, x, gy) {
+    bpx(g, x + 2, gy - 9, 1, 9, '#3a2a1c');
+    bpx(g, x, gy - 13, 6, 4, '#e3dac0');
+    bpx(g, x + 5, gy - 11, 2, 2, '#e3dac0');
+    bpx(g, x + 1, gy - 12, 1, 1, '#1a1614');
+    bpx(g, x - 1, gy - 15, 1, 3, '#cfc5a8');
+    bpx(g, x + 4, gy - 15, 1, 3, '#cfc5a8');
+  },
+  /* erbeutete Fahne, zerfetzt */
+  fahne(g, x, gy, t) {
+    bpx(g, x, gy - 16, 1, 16, '#2a2018');
+    for (let j = 0; j < 6; j++) bpx(g, x + 1 + j, gy - 15 + Math.round(Math.sin(t * 3 - j * 0.9) * (j / 5)), 1, j === 5 ? 3 : 5, j % 3 === 1 ? '#1d1d24' : '#8e1f1f');
+  },
+  /* goldene Statue auf einem Sockel */
+  statue(g, x, gy, t) {
+    bpx(g, x, gy - 3, 6, 3, '#6d6a62');
+    bpx(g, x + 2, gy - 9, 2, 6, '#d8a93a');
+    bpx(g, x + 1, gy - 8, 4, 2, '#d8a93a');
+    bpx(g, x + 2, gy - 11, 2, 2, '#f0c860');
+    bpx(g, x + 4, gy - 12, 1, 4, '#f0c860');
+    if (Math.sin(t * 2) > 0.7) bpx(g, x + 3, gy - 10, 1, 1, '#fff6d0');
+  },
+  /* Kriegstrommel */
+  trommel(g, x, gy) {
+    bpx(g, x, gy - 6, 7, 6, '#7a4a26');
+    bpx(g, x, gy - 7, 7, 1, '#e8dcc0');
+    for (let i = 0; i < 3; i++) bpx(g, x + 1 + i * 2, gy - 5, 1, 4, '#c9a23a');
+    bpx(g, x + 6, gy - 10, 1, 4, '#3a2a1c');
+  },
+  /* Runenstein mit leuchtender Rune */
+  stein(g, x, gy, t) {
+    bpx(g, x, gy - 10, 5, 10, '#7d8087');
+    bpx(g, x + 1, gy - 11, 3, 1, '#7d8087');
+    bpx(g, x + 2, gy - 8, 1, 5, '#8fe0ff');
+    bpx(g, x + 1, gy - 7, 3, 1, '#8fe0ff');
+    if (typeof bglow === 'function') bglow(g, x + 2, gy - 6, 5, 0.25 + 0.15 * Math.sin(t * 3));
+  },
+  /* Kriegshorn auf einem Gestell */
+  horn(g, x, gy) {
+    bpx(g, x + 1, gy - 5, 1, 5, '#3a2a1c');
+    bpx(g, x + 5, gy - 5, 1, 5, '#3a2a1c');
+    for (let i = 0; i < 7; i++) bpx(g, x + i, gy - 7 - Math.round(i * 0.4), 1, 2 + (i > 4 ? 1 : 0), i > 4 ? '#c9a23a' : '#e3dac0');
+  }
+};
+if (typeof TS_CAMP2 !== 'undefined') {
+  const d0 = TS_CAMP2.draw;
+  TS_CAMP2.draw = function (g, W, H, t) {
+    d0.call(this, g, W, H, t);
+    const Z = (S && !S.mp && S.zier) || [];
+    Z.slice(0, 6).forEach((k, i) => ZIERMAL[k] && ZIERMAL[k](g, Math.round(W * (0.7 + i * 0.045)), H - 10, t));
+  };
+}
 
 /* Autobattler · Schmiede: Gütebalken und Werkstatt je Volk (Florens, 3.12., 21:56: „Gütebalken beim Erschaffen von
    Gegenständen. Noch mehr Grafik in der Schmiede/Alchemie. Volksspezifisch.“)
