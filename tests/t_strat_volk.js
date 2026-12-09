@@ -3,7 +3,7 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
 {
   /* nur die ersten Strategien je Volk; die zweiten (22-strat-volk-2.js) prüft t_strat_volk2.js */
   const VS = Object.keys(STRAT).filter(k => STRAT[k].fac && !(typeof SV2K !== 'undefined' && SV2K.includes(k)));
-  chk(VS.length === 7 && new Set(VS.map(k => STRAT[k].fac)).size === 7, 'je Volk eine eigene Strategie: ' + VS.join(', '));
+  chk(VS.length === FK.length && new Set(VS.map(k => STRAT[k].fac)).size === FK.length, 'je Volk eine eigene Strategie: ' + VS.join(', '));
   chk(Object.values(STRAT).every(f => !f.hist), 'keine Strategie nennt mehr ein historisches Vorbild');
   const mkA = (fac, sets) => {
     const T = Object.keys(U).filter(t => U[t].fac === fac && !U[t].king && !U[t].cre && !U[t].rare);
@@ -19,7 +19,8 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
     or: [['reiter', 2], ['linie', 1], ['schwer', 2]],
     he: [['karree', 1], ['schuetzen', 2], ['linie', 2]],
     gr: [['linie', 2], ['horde', 1], ['speere', 1], ['monster', 1]],
-    mb: [['horde', 2], ['schwer', 1], ['linie', 1]]
+    mb: [['horde', 2], ['schwer', 1], ['linie', 1]],
+    sr: [['linie', 2], ['schwer', 1], ['speere', 1], ['reiter', 1]]
   };
   let own = 0, foreign = 0, nf = 0;
   for (const k of VS) {
@@ -27,7 +28,7 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
     if (stratFit(k, mkA(f, ARM[f])).ok) own++;
     for (const g in ARM) if (g !== f) { nf++; if (!stratFit(k, mkA(g, ARM[g])).ok) foreign++; }
   }
-  chk(own === 7, 'jede Volksstrategie passt zu einem typischen Heer ihres Volkes (' + own + '/7)');
+  chk(own === VS.length, 'jede Volksstrategie passt zu einem typischen Heer ihres Volkes (' + own + '/' + VS.length + ')');
   chk(foreign === nf, 'kein Volk kann die Strategie eines anderen wählen (' + foreign + '/' + nf + ')');
   chk(/nur für/.test(stratFit('eisenwall', mkA('ba', ARM.ba)).why), 'fremde Volksstrategie mit Grund „nur für …“');
   /* Aufgaben der Vorschau */
@@ -41,6 +42,7 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
   chk(has(P.feuerpike, 'karree', 'slow') && has(P.feuerpike, 'schuetzen', 'kite'), 'Feuer und Pike: Piken rücken langsam vor, Schützen ziehen mit');
   chk(has(P.wuchern, 'linie', 'slow') && has(P.wuchern, 'monster', 'brk'), 'Wuchern: Fußvolk wächst langsam vor, Ungetüme brechen durch');
   chk(has(P.rattenflut, 'horde', 'line') && has(P.rattenflut, 'schwer', 'welle'), 'Rattenflut: Horden stürmen, Kerntruppen warten');
+  chk(has(P.gleichschritt, 'linie', 'line') && has(P.gleichschritt, 'reiter', 'welle'), 'Gleichschritt: Glieder rücken vor, Reiter warten');
   chk(TASKG.welle && TASKN.welle, 'Aufgabe „Welle“ hat Zeichen und Namen');
   /* Schlacht: Welle wartet, bis die Front gebunden ist; Zuschläge der Strategie wirken */
   const R0 = Math.random; let sd = 1204; Math.random = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296);

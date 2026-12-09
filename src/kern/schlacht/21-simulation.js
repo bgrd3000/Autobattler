@@ -238,7 +238,8 @@ function simulate(pl, en, noFrames, b0, b1, opt) {
   const us = [...pl.map(u => bu(u, 0, b0)), ...en.map(u => bu(u, 1, b1))];
   simSetup(us, opt);
   computeV(us);
-  const frames = noFrames ? null : [simSnap(us, [])];
+  /* Ereignisse aus simSetup (Volksregeln: Morast, Kaltblüter …) stehen im ersten Bild */
+  const frames = noFrames ? null : [simSnap(us, CTX.ev || [])];
   let lastD = 0;
   for (let k = 0; k < 600 && simAlive(us, 0) && simAlive(us, 1); k++) {
     CTX.t += DT;
