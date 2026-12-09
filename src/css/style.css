@@ -10096,3 +10096,258 @@ body[data-bt='gear'] #fbBtn {
   }
 }
 /* Ende PC: ganze Bildschirmbreite */
+
+/* Alchemie-Tempo und Steine überall (42-forge-fx.js, 42-inv.js; Florens, 9.12.) ------------------------------------
+   1. Steine-Spalte in allen Reitern des Rüstens und in der Wahl: body[data-inv] setzt invRender, die Tafeln lassen
+      rechts Platz. Am PC steht „Rohstoffe“ in der Wahl schon daneben – dort keine Spalte. */
+body[data-inv] #resP,
+body[data-inv] #offP {
+  margin-right: calc(var(--invw) + 6px);
+}
+/* Wahl: quer, eine Zeile über der Knopfleiste (seitlich wischen); die Seite lässt unten so viel Platz mehr */
+.invbar.quer {
+  left: 8px;
+  right: 8px;
+  width: auto;
+}
+.invbar.quer .invin {
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  max-height: none;
+  padding: 3px 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  box-shadow: 0 -2px 10px #000a;
+}
+.invbar.quer .invt {
+  flex: none;
+  color: var(--mut);
+  font-size: 12px;
+}
+.invbar.quer .invg {
+  flex-direction: row;
+  align-items: center;
+}
+.invbar.quer .invq {
+  align-self: center;
+  margin: 0;
+}
+.invbar.quer .invc {
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 16px 2px 3px;
+}
+.invbar.quer .invc svg,
+.invbar.quer .invc img,
+.invbar.quer .invc .gpx {
+  width: 26px;
+  height: 26px;
+}
+body[data-invq] .flow {
+  padding-bottom: 46px;
+}
+body[data-inv] #fbBtn {
+  right: calc(var(--invw) + 6px);
+}
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+  body[data-st='draft'] .invbar {
+    display: none;
+  }
+  body[data-invq] .flow {
+    padding-bottom: 0;
+  }
+}
+/* 2. Herstellen geht schneller: die Bewegungen laufen in der kürzeren Zeit einmal bzw. zweimal durch.
+      Veredeln sperrt nichts (.frei) – der Stein ist schon da. */
+.fmfx {
+  animation-duration: 0.08s;
+}
+.fmfx.frei {
+  pointer-events: none;
+  background: #0d0a09d9;
+}
+.fmfxp .fmanv .ffp-hammer {
+  animation-duration: 0.22s;
+}
+.fmfx .spk {
+  background: var(--sc, #ffd27a);
+  animation-duration: 0.22s;
+}
+.fmfx .stm {
+  animation-duration: 0.45s;
+}
+.fmfx .stm.s2 { animation-delay: 0.1s; }
+.fmfx .stm.s3 { animation-delay: 0.2s; }
+body.ffx-neu .eout {
+  animation-duration: 0.35s;
+}
+.fmfx b {
+  padding: 0 8px;
+  text-align: center;
+}
+/* 3. Je Werkstoff ein Bild beim Schmieden: Stein = Block unter dem Hammer (Splitter fallen), Silber = Tiegel kippt
+      und gießt, Arkan = Runenring um den Stein, Kristall = Amboss mit Funken in Kristallfarbe, Kräuter = Kessel. */
+.fmfx.w-block .spk {
+  background: #b4b0a9;
+  animation-name: ffsplit;
+}
+@keyframes ffsplit {
+  0%, 55% { opacity: 0; transform: none; }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), 26px); }
+}
+.fmtg {
+  display: inline-block;
+  transform-origin: 20% 80%;
+  animation: fftg 0.45s ease-in-out both;
+}
+@keyframes fftg {
+  0% { transform: none; }
+  45%, 80% { transform: rotate(-38deg); }
+  100% { transform: rotate(-10deg); }
+}
+.fftr {
+  position: absolute;
+  left: 6%;
+  top: 46%;
+  width: 5px;
+  height: 0;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(#fff, var(--sc, #c9ced6));
+  box-shadow: 0 0 8px #fff8;
+  animation: fftr 0.45s ease-in both;
+}
+@keyframes fftr {
+  0%, 35% { height: 0; opacity: 0; }
+  45% { opacity: 1; }
+  100% { height: 44px; opacity: 1; }
+}
+.ffrn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+}
+.ffring {
+  position: absolute;
+  inset: 2px;
+  border: 3px dashed var(--sc, #9a62d1);
+  border-radius: 50%;
+  box-shadow: 0 0 14px var(--sc, #9a62d1), inset 0 0 10px var(--sc, #9a62d1);
+  animation: ffring 0.45s linear both;
+}
+@keyframes ffring {
+  0% { transform: rotate(0) scale(0.6); opacity: 0.3; }
+  100% { transform: rotate(200deg) scale(1); opacity: 1; }
+}
+/* der Stein selbst, groß (Veredeln und Arkan) */
+.ffg {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+}
+.ffg > svg,
+.ffg > img,
+.ffg > .gpx {
+  width: 64px;
+  height: 64px;
+}
+.ffrn .ffg,
+.ffrn .ffg > * {
+  width: 44px;
+  height: 44px;
+}
+/* Teilchen in der Farbe des Rohstoffs: stieben nach außen; je Bewegung unten teils anders gerichtet */
+.ffq {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2px 0 0 -2px;
+  background: var(--sc, #ffd27a);
+  opacity: 0;
+  animation: ffq 0.3s ease-out both;
+}
+.ffq.q1 { --dx: -40px; --dy: -26px; }
+.ffq.q2 { --dx: 38px; --dy: -30px; animation-delay: 0.04s; }
+.ffq.q3 { --dx: -30px; --dy: 28px; animation-delay: 0.08s; }
+.ffq.q4 { --dx: 42px; --dy: 22px; animation-delay: 0.02s; }
+@keyframes ffq {
+  0% { opacity: 0; transform: none; }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}
+/* 4. Veredeln: je Rohstoff eine eigene Bewegung des Steins (FFR in 42-forge-fx.js) */
+.fmfx.schleif .ffg {
+  animation: 0.3s ease-in-out both;
+  filter: drop-shadow(0 0 6px var(--sc, #ffd27a));
+}
+.fmfx.m-funken .ffg { animation-name: ffm-funken; animation-timing-function: steps(6); }
+@keyframes ffm-funken { 0%, 100% { transform: none; } 20% { transform: translate(-3px, 1px); } 40% { transform: translate(3px, -1px); } 60% { transform: translate(-2px, -1px); } 80% { transform: translate(2px, 1px); } }
+.fmfx.m-saege .ffg { animation-name: ffm-saege; }
+@keyframes ffm-saege { 0%, 100% { transform: none; } 25% { transform: translateX(-12px); } 50% { transform: translateX(12px); } 75% { transform: translateX(-8px); } }
+.fmfx.m-saege .ffq, .fmfx.m-welle .ffq, .fmfx.m-pochen .ffq { --dy: 34px; }
+.fmfx.m-walken .ffg { animation-name: ffm-walken; }
+@keyframes ffm-walken { 0%, 100% { transform: none; } 35% { transform: scale(1.35, 0.75); } 70% { transform: scale(0.8, 1.2); } }
+.fmfx.m-trab .ffg { animation-name: ffm-trab; }
+@keyframes ffm-trab { 0%, 50%, 100% { transform: none; } 25% { transform: translate(-6px, -12px) rotate(-6deg); } 75% { transform: translate(6px, -12px) rotate(6deg); } }
+.fmfx.m-zwirn .ffg { animation-name: ffm-zwirn; }
+@keyframes ffm-zwirn { 0%, 100% { transform: none; } 30% { transform: rotate(-28deg) scaleX(0.8); } 65% { transform: rotate(28deg) scaleX(0.8); } }
+.fmfx.m-puff .ffg { animation-name: ffm-puff; }
+@keyframes ffm-puff { 0% { transform: scale(0.7); } 40% { transform: scale(1.3); filter: blur(2px); } 100% { transform: none; } }
+.fmfx.m-puff .ffq { width: 9px; height: 9px; border-radius: 50%; }
+.fmfx.m-klappern .ffg { animation-name: ffm-klappern; animation-timing-function: steps(1); }
+@keyframes ffm-klappern { 0%, 100% { transform: none; } 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-9deg); } 80% { transform: rotate(7deg); } }
+.fmfx.m-glanz .ffg { animation-name: ffm-glanz; }
+@keyframes ffm-glanz { 0% { filter: brightness(0.7); } 50% { filter: brightness(2) drop-shadow(0 0 12px #fff); transform: scale(1.08); } 100% { filter: brightness(1.15); } }
+.fmfx.m-beben .ffg { animation-name: ffm-beben; animation-timing-function: steps(4); }
+@keyframes ffm-beben { 0%, 100% { transform: none; } 25% { transform: translateY(5px); } 50% { transform: translateY(-3px); } 75% { transform: translateY(4px); } }
+.fmfx.m-funkeln .ffg { animation-name: ffm-funkeln; }
+@keyframes ffm-funkeln { 0% { transform: scale(0.85) rotate(-8deg); } 50% { transform: scale(1.2); filter: brightness(1.7) drop-shadow(0 0 10px var(--sc)); } 100% { transform: none; } }
+.fmfx.m-kreis .ffg { animation-name: ffm-kreis; animation-timing-function: linear; }
+@keyframes ffm-kreis { 0% { transform: rotate(0) scale(0.8); } 100% { transform: rotate(360deg); } }
+.fmfx.m-wiegen .ffg { transform-origin: 50% 100%; animation-name: ffm-wiegen; }
+@keyframes ffm-wiegen { 0%, 100% { transform: none; } 30% { transform: rotate(-16deg); } 70% { transform: rotate(16deg); } }
+.fmfx.m-flackern .ffg { transform-origin: 50% 100%; animation-name: ffm-flackern; animation-timing-function: steps(5); }
+@keyframes ffm-flackern { 0%, 100% { transform: none; } 20% { transform: scale(0.92, 1.2); } 40% { transform: scale(1.08, 0.9); } 60% { transform: scale(0.95, 1.28); filter: brightness(1.5); } 80% { transform: scale(1.05, 0.95); } }
+.fmfx.m-flackern .ffq, .fmfx.m-schweben .ffq, .fmfx.m-wachsen .ffq { --dy: -40px; }
+.fmfx.m-welle .ffg { animation-name: ffm-welle; }
+@keyframes ffm-welle { 0%, 100% { transform: none; } 25% { transform: translateY(-7px) skewX(8deg); } 75% { transform: translateY(7px) skewX(-8deg); } }
+.fmfx.m-welle .ffq { border-radius: 50% 50% 50% 0; }
+.fmfx.m-wirbel .ffg { animation-name: ffm-wirbel; animation-timing-function: linear; }
+@keyframes ffm-wirbel { 0%, 100% { transform: none; } 25% { transform: translate(9px, -9px) rotate(20deg); } 50% { transform: translate(0, -16px) rotate(0); } 75% { transform: translate(-9px, -9px) rotate(-20deg); } }
+.fmfx.m-stampf .ffg { transform-origin: 50% 100%; animation-name: ffm-stampf; }
+@keyframes ffm-stampf { 0% { transform: translateY(-14px); } 45% { transform: scale(1.3, 0.7); } 100% { transform: none; } }
+.fmfx.m-schatten .ffg { animation-name: ffm-schatten; }
+@keyframes ffm-schatten { 0% { filter: brightness(1); } 55% { filter: brightness(0.25) drop-shadow(0 0 16px var(--sc)); transform: scale(1.15); } 100% { filter: brightness(1); } }
+.fmfx.m-strahl .ffg { animation-name: ffm-strahl; }
+@keyframes ffm-strahl { 0% { filter: brightness(1); } 50% { filter: brightness(2.4) drop-shadow(0 0 22px var(--sc)); } 100% { filter: brightness(1.2) drop-shadow(0 0 6px var(--sc)); } }
+.fmfx.m-zucken .ffg { animation-name: ffm-zucken; animation-timing-function: steps(1); }
+@keyframes ffm-zucken { 0%, 100% { opacity: 1; transform: none; } 15% { opacity: 0.2; transform: skewX(-18deg); } 30% { opacity: 1; filter: brightness(2.2); } 55% { opacity: 0.3; transform: skewX(14deg); } 70% { opacity: 1; filter: brightness(1.8); } }
+.fmfx.m-wachsen .ffg { transform-origin: 50% 100%; animation-name: ffm-wachsen; }
+@keyframes ffm-wachsen { 0% { transform: scale(0.45); } 70% { transform: scale(1.18); } 100% { transform: none; } }
+.fmfx.m-welken .ffg { animation-name: ffm-welken; }
+@keyframes ffm-welken { 0% { filter: grayscale(0); } 55% { filter: grayscale(1) brightness(0.6); transform: translateY(8px) rotate(10deg); } 100% { filter: grayscale(0); transform: none; } }
+.fmfx.m-schweben .ffg { animation-name: ffm-schweben; }
+@keyframes ffm-schweben { 0% { opacity: 0.35; transform: translateY(10px); } 60% { opacity: 0.8; transform: translateY(-10px); } 100% { opacity: 1; transform: none; } }
+.fmfx.m-sinken .ffg { animation-name: ffm-sinken; }
+@keyframes ffm-sinken { 0% { transform: none; } 55% { transform: translateY(16px) scale(0.85); filter: brightness(0.5); } 100% { transform: none; } }
+.fmfx.m-sog .ffg { animation-name: ffm-sog; }
+@keyframes ffm-sog { 0% { transform: none; } 60% { transform: scale(0.35) rotate(-150deg); } 100% { transform: rotate(-360deg); } }
+.fmfx.m-sog .ffq { animation-direction: reverse; }
+.fmfx.m-ticken .ffg { animation-name: ffm-ticken; animation-timing-function: steps(8); }
+@keyframes ffm-ticken { 0% { transform: rotate(0); } 100% { transform: rotate(360deg); } }
+.fmfx.m-pochen .ffg { animation-name: ffm-pochen; }
+@keyframes ffm-pochen { 0%, 40%, 100% { transform: none; } 20% { transform: scale(1.25); } 60% { transform: scale(1.32); } }
+@media (prefers-reduced-motion: reduce) {
+  .ffg, .ffq, .fmtg, .fftr, .ffring {
+    animation: none !important;
+  }
+}
+/* Ende Alchemie-Tempo ------------------------------------------------------------------------------------------- */
