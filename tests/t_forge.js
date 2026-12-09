@@ -153,6 +153,7 @@
     chk(Object.values(PAAR).every(L => L.every(o => Object.keys(o.tr(3)).every(t => TRC[t] || FGP.includes(t)))), 'alle Paar-Fähigkeiten bekannt');
     const p = paarVon('k', [['f', 4], ['b', 2], ['r', 1]]);
     chk(p && p.k === 'bf' && p.q === 2, 'zwei stärkste Grundsteine zählen, Stärke = schwächerer (' + (p && p.k + p.q) + ')');
+    chk(paarVon('k', [['f', 5], ['i', 5]]).q === PAARQ && PAARQ === 3, 'Paar-Stärke höchstens Güte 3 (gedämpft)');
     chk(!paarVon('k', [['f', 3], ['f', 2]]) && !paarVon('u', [['f', 3], ['i', 3]]) && !paarVon('k', [['f', 3], ['l', 3]]), 'kein Paar: eine Sorte, Kräuter, seltener Stein');
     const ks = [0, 1, 2].map(i => forgeMake([st('k', 3), st('F', 3), st('B', 3)], [], null, null, i));
     chk(new Set(ks.map(x => x.R.r)).size === 3 && ks.every((x, i) => RELI[x.R.r].fx.paar === PAAR.bf[i].n), 'Wahl landet in Kennung und Gegenstand (' + ks.map(x => RELI[x.R.r].fx.paar).join(', ') + ')');

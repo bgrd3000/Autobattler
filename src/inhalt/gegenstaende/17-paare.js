@@ -60,6 +60,8 @@ const PAAR = {
   ]
 };
 
+/* höchste Stärke einer Paar-Fähigkeit (Florens, 9.12.: „Etwas dämpfen" – endet bei Güte 3 statt 5) */
+const PAARQ = 3;
 /* Paar eines Gegenstands: { k: 'bf', q } oder null. els = [[Element, Güte], …] */
 function paarVon(w, els) {
   if (w === 'u') return null;
@@ -68,7 +70,7 @@ function paarVon(w, els) {
   const L = Object.keys(best).sort((a, b) => best[b] - best[a] || ELS.indexOf(a) - ELS.indexOf(b));
   if (L.length < 2) return null;
   const k = L.slice(0, 2).sort().join('');
-  return PAAR[k] ? { k, q: Math.min(best[L[0]], best[L[1]]) } : null;
+  return PAAR[k] ? { k, q: Math.min(PAARQ, best[L[0]], best[L[1]]) } : null;
 }
 /* Fähigkeiten der gewählten Paar-Fähigkeit (Wahl i, 0–2) */
 function paarTr(w, els, i) {
