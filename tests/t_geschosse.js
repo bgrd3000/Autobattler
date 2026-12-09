@@ -13,7 +13,8 @@ chk(R.filter(t => U[t].wp === 'bow').every(t => K[t] === 'arrow'), 'Bögen schie
 chk(K.hFR === 'bullet' && K.hKD === 'bullet', 'Feuerreihe und Königsdonner (vorher Pfeile) schießen Kugeln');
 chk(K.zRA === 'quarrel' && K.hGR === 'ball' && K.ePE === 'jav' && K.zMO === 'magic', 'Einzelfälle: Repetierarmbrust Bolzen, Grenadiere Kugel, Dornwerfer Wurfspeer, Runenpriester Zauber');
 chk(R.every(t => K[t] !== 'magic' || gsPlan(t).mc), 'jedes Zaubergeschoss hat eine Farbe');
-chk(R.every(t => ['arrow', 'quarrel', 'jav', 'bullet', 'ball', 'rock', 'magic'].includes(K[t])), 'nur bekannte Geschossarten');
+chk(R.every(t => ['arrow', 'quarrel', 'jav', 'bullet', 'ball', 'rock', 'magic', 'rocket'].includes(K[t])), 'nur bekannte Geschossarten');
+chk(['zRW', 'zPW'].every(t => !R.includes(t) || K[t] === 'rocket'), 'Raketenwerfer und Salvenkarren schießen Raketen');
 chk(['arrow', 'quarrel', 'jav'].every(k => GXARROW[k]), 'Pfeilartige Geschosse in der Grafik bekannt');
 const A = Object.entries(K).filter(([, k]) => k === 'arrow').map(([t]) => U[t].n);
 console.log('noch Pfeile: ' + A.length + ' – ' + A.slice(0, 40).join(', '));

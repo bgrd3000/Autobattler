@@ -9875,3 +9875,54 @@ body[data-bt='gear'] #fbBtn {
   margin: 0;
   font-size: 15px;
 }
+
+/* Gespräch nach der Schlacht (33-nachgespraech.js): eigenes Fenster über der Kartenwahl */
+#talkM {
+  z-index: 60;
+}
+.ng .ngk {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.ng .ngp {
+  flex: 0 0 72px;
+  width: 72px;
+  height: 72px;
+}
+.ng .ngp svg {
+  width: 100%;
+  height: 100%;
+}
+.ng h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.ng .ngt {
+  font-size: 17px;
+  line-height: 1.45;
+  font-style: italic;
+  margin: 0 0 12px;
+}
+.ng .ngo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ng .ngo .btn {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+}
+.ng .ngo small {
+  font-size: 13px;
+  opacity: 0.85;
+}
+.ng .ngf {
+  font-size: 15px;
+  color: #9be29a;
+  margin: 0 0 12px;
+}

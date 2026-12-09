@@ -47,7 +47,7 @@ next = huelle('next', next, function (weiter, ...x) {
       (rest.length === 1 ? `Nur noch ${esc(rest[0].n)} steht dir entgegen – die nächste Schlacht ist die Endschlacht. ` : `Noch ${rest.length} Heere im Feldzug. `) +
       S.msg;
   } else if (S.phase === 'route' && aiAktiv().length === 1 && S.ai.length > 1)
-    S.msg = `Endschlacht gegen ${esc(aiAktiv()[0].n)}: Ein Sieg entscheidet den Feldzug. ` + S.msg;
+    S.msg = `Endschlacht ${esc(prName('gegen', aiAktiv()[0].n))}: Ein Sieg entscheidet den Feldzug. ` + S.msg;
   return r;
 });
 /* Rangliste: Leben der KI-Heere, ausgeschiedene markiert */
@@ -63,5 +63,5 @@ rankHTML = huelle('rankHTML', rankHTML, function (weiter, ...x) {
 hookOn('render', () => {
   if (!endSchlacht() || S.phase !== 'build' || typeof document === 'undefined' || !$('status')) return;
   if (!/Endschlacht/.test($('status').innerHTML))
-    $('status').innerHTML = `<p class="note"><b>Endschlacht</b> gegen ${esc(S.opp.n)} – ein Sieg gewinnt den Feldzug.</p>` + $('status').innerHTML;
+    $('status').innerHTML = `<p class="note"><b>Endschlacht</b> ${esc(prName('gegen', S.opp.n))} – ein Sieg gewinnt den Feldzug.</p>` + $('status').innerHTML;
 });

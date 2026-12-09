@@ -260,7 +260,9 @@ const clean = h => !/undefined|NaN|\[object/.test(h);
   hookEmit('round');
   const T = S.foeTalk;
   chk(T && T.gn && T.P.length >= 3 && T.core.length >= 1, `Rede gehalten: ${T && T.gn}`);
-  chk(T.P.some(p => p.includes(U[T.core[0].t].n)), 'nennt seine wertvollste Einheit');
+  /* die Rede prahlt nur mit Einheiten in der Mehrzahl (claude/sprache-praepositionen.md) – mit der wertvollsten davon */
+  const pl = T.core.filter(u => uPl(u.t));
+  chk(!pl.length || T.P.some(p => p.includes(uFall(pl[0].t, 'n', 1).replace(/^die /, ''))), 'nennt seine wertvollste Einheit (Mehrzahl)');
   const h = foeModal();
   chk(/Er baut auf/.test(h) && /foeOk/.test(h) && clean(h), 'Fenster mit Kerneinheiten');
   chk(S.opp.gn === T.gn, 'Name bleibt am Heer');
