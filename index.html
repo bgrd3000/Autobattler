@@ -39574,9 +39574,9 @@ function gxShot(a, b, kind, col, delay, ms) {
   if (M) mxTex();
   if (M && M.beam) return void setTimeout(() => gfxFxOn() && M.beam(a, b, col), delay * 1000);
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
-    glow = M ? M.add !== false : kind === 'bullet' || kind === 'bolt' || kind === 'magic',
-    arc = M && M.arc != null ? M.arc : { arrow: 0.22, quarrel: 0.08, jav: 0.3, rock: 0.35, bullet: 0.015, ball: 0.05, bolt: 0, magic: 0.12 }[kind],
-    dur = (M && M.spd ? M.spd[0] + L * M.spd[1] : { arrow: 380, quarrel: 260, jav: 480, rock: 620, bullet: 140, ball: 260, bolt: 180, magic: 420 }[kind] + L * (kind === 'bullet' || kind === 'bolt' ? 1 : kind === 'magic' ? 2 : 3)) / 1000,
+    glow = M ? M.add !== false : kind === 'bullet' || kind === 'bolt' || kind === 'magic' || kind === 'rocket',
+    arc = M && M.arc != null ? M.arc : { arrow: 0.22, quarrel: 0.08, jav: 0.3, rock: 0.35, bullet: 0.015, ball: 0.05, bolt: 0, magic: 0.12, rocket: 0.16 }[kind],
+    dur = (M && M.spd ? M.spd[0] + L * M.spd[1] : { arrow: 380, quarrel: 260, jav: 480, rock: 620, bullet: 140, ball: 260, bolt: 180, magic: 420, rocket: 560 }[kind] + L * (kind === 'bullet' || kind === 'bolt' ? 1 : kind === 'magic' ? 2 : 3)) / 1000,
     tex = M && M.tex ? M.tex : GXARROW[kind] ? 'arrow' : glow ? 'spark' : 'ball',
     p = gxSpawn({ tex, x: a[0], y: a[1], life: dur + delay + 0.05, s0: 1, a0: 0, a1: 0, rot: 1e-6, add: glow });
   if (!p) return;
@@ -39587,6 +39587,8 @@ function gxShot(a, b, kind, col, delay, ms) {
   Object.assign(p, { kind, a, b, h: L * arc, dur, delay, sh, proj: 1, col: col != null ? col : 0xffffff, M });
   if (GXARROW[kind]) p.sp.tint = p.col;
   if (kind === 'bolt' || kind === 'magic') p.sp.tint = M && M.tint != null ? M.tint : p.col;
+  /* Rakete: glühender Kopf, eigene Schlingerbahn (p.wob) */
+  if (kind === 'rocket') (p.sp.tint = 0xffb050), (p.wob = (Math.random() - 0.5) * 3), (p.wf = 2 + Math.random() * 2);
 }
 function gxProj(p) {
   const t = Math.max(0, Math.min(1, (p.t - p.delay) / p.dur)),
@@ -39596,7 +39598,7 @@ function gxProj(p) {
     return;
   }
   const M = p.M,
-    wob = M && M.wob ? Math.sin(t * Math.PI * 3) * M.wob : 0,
+    wob = M && M.wob ? Math.sin(t * Math.PI * 3) * M.wob : p.wob ? Math.sin(t * Math.PI * p.wf) * p.wob * (1 - t * 0.6) : 0,
     nl = wob ? Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]) || 1 : 1,
     x = p.a[0] + (p.b[0] - p.a[0]) * t - (wob * (p.b[1] - p.a[1])) / nl,
     y = p.a[1] + (p.b[1] - p.a[1]) * t + (wob * (p.b[0] - p.a[0])) / nl,
@@ -39629,7 +39631,12 @@ function gxProj(p) {
     p.sh.width = r * 0.9;
     p.sh.height = r * 0.45;
   } else {
-    const r = { rock: 1.7, ball: 1, bullet: 0.9, bolt: 1.4, magic: 1.9 + 0.3 * Math.sin(p.t * 40) }[p.kind];
+    const r = { rock: 1.7, ball: 1, bullet: 0.9, bolt: 1.4, magic: 1.9 + 0.3 * Math.sin(p.t * 40), rocket: 1.5 + 0.4 * Math.sin(p.t * 60) }[p.kind];
+    /* Rakete: Funkenschweif und grauer Rauch hinter dem Kopf */
+    if (p.kind === 'rocket' && t < 1) {
+      gxSpawn({ tex: 'spark', add: true, x, y: y - z, life: 0.22, s0: 1.2, s1: 0.2, a0: 0.9, a1: 0, tint: 0xff7a20 });
+      if (Math.random() < 0.7) gxSmoke(x, y - z, 1, 0.9, 0xbcb8b0);
+    }
     /* magische Geschosse ziehen eine leuchtende Spur */
     if (p.kind === 'magic' && t < 1 && Math.random() < 0.6)
       gxSpawn({ tex: 'spark', add: true, x, y: y - z, life: 0.3, s0: 0.9, s1: 0.1, a0: 0.8, a1: 0, tint: p.col });
@@ -39647,6 +39654,14 @@ function gxImpact(kind, x, y, col) {
   if (GXARROW[kind]) {
     if (Math.random() < 0.35) gxDust(x, y, 1, 1.2, 0xb8a888, 0.35);
   } else if (kind === 'bullet') gxDust(x, y, 1, 1.2, 0xc8c0b0, 0.4);
+  else if (kind === 'rocket') {
+    /* Explosion: Feuerblitz, Funken, Rauch, Brandfleck */
+    gxFlash(x, y, 6, 0xffa040);
+    gxSparks(x, y, 8, 0xffc060);
+    gxSmoke(x, y, 3, 2.6, 0x8a8478);
+    gfxRing(x, y, 3, '#ffd08a');
+    gxMark(x, y, 2.5, 0x1a1410);
+  }
   else if (kind === 'bolt' || kind === 'magic') {
     gxFlash(x, y, kind === 'magic' ? 5 : 4, col);
     gxSparks(x, y, kind === 'magic' ? 6 : 4, col);
@@ -39670,6 +39685,7 @@ function gfxVolley(ev, fr, col) {
       d = Math.random() * (kind === 'bullet' ? 0.06 : 0.16);
     gxShot(a, pt(dst, ev.b), kind, c, d, kind === 'magic' && typeof magSty !== 'undefined' ? magSty(ev.n) : '');
     /* Mündungsfeuer und Pulverdampf bei Musketen und Kanonen */
+    if (kind === 'rocket') gxSmoke(a[0], a[1], 2, 2.2, 0xd8d4cc);
     if (kind === 'bullet' || kind === 'ball') {
       gxFlash(a[0], a[1], kind === 'ball' ? 4 : 2);
       if (i % 2 === 0 || kind === 'ball') gxSmoke(a[0], a[1], kind === 'ball' ? 3 : 1, kind === 'ball' ? 3 : 1.6, 0xd8d4cc);
@@ -45239,7 +45255,7 @@ function volley(ev, fr, col) {
     const a = pt(src, ev.a),
       b = pt(dst, ev.b),
       L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
-      arc = { arrow: 0.22, quarrel: 0.08, jav: 0.3, rock: 0.35, bullet: 0.015, ball: 0.05, magic: 0.12 }[kind],
+      arc = { arrow: 0.22, quarrel: 0.08, jav: 0.3, rock: 0.35, bullet: 0.015, ball: 0.05, magic: 0.12, rocket: 0.16 }[kind],
       sh = document.createElementNS(ns, 'ellipse'),
       pr = document.createElementNS(ns, GXARROW[kind] ? 'line' : 'circle');
     sh.setAttribute('class', 'pshadow');
@@ -45249,6 +45265,10 @@ function volley(ev, fr, col) {
       pr.setAttribute('stroke', col);
       pr.setAttribute('stroke-width', 0.35);
       pr.setAttribute('stroke-linecap', 'round');
+    } else if (kind === 'rocket') {
+      pr.setAttribute('fill', '#ffb050');
+      pr.setAttribute('stroke', '#ff5a10');
+      pr.setAttribute('stroke-width', 0.2);
     } else if (kind === 'magic') {
       pr.setAttribute('fill', mc);
       pr.setAttribute('stroke', '#fff');
@@ -45266,13 +45286,13 @@ function volley(ev, fr, col) {
       b,
       h: L * arc,
       t0: Math.random() * (kind === 'bullet' ? 60 : 160),
-      dur: { arrow: 380, quarrel: 260, jav: 480, rock: 620, bullet: 140, ball: 260, magic: 420 }[kind] + L * (kind === 'bullet' ? 1 : kind === 'magic' ? 2 : 3),
-      r: { rock: 0.8, ball: 0.45, bullet: 0.22, magic: 0.7 }[kind] || 0,
+      dur: { arrow: 380, quarrel: 260, jav: 480, rock: 620, bullet: 140, ball: 260, magic: 420, rocket: 560 }[kind] + L * (kind === 'bullet' ? 1 : kind === 'magic' ? 2 : 3),
+      r: { rock: 0.8, ball: 0.45, bullet: 0.22, magic: 0.7, rocket: 0.5 }[kind] || 0,
       mc,
       sh,
       pr
     });
-    if (kind === 'bullet' || kind === 'ball') fxRing(a[0], a[1], kind === 'ball' ? 2.5 : 1.2, '#fff0b0');
+    if (kind === 'bullet' || kind === 'ball' || kind === 'rocket') fxRing(a[0], a[1], kind === 'ball' ? 2.5 : 1.2, kind === 'rocket' ? '#ffb070' : '#fff0b0');
   }
   fxs.append(g);
   const start = performance.now();
@@ -45312,6 +45332,10 @@ function volley(ev, fr, col) {
       if (t >= 1 && p.mc && !p.hit) {
         p.hit = 1;
         fxRing(p.b[0], p.b[1], 1.6, p.mc);
+      }
+      if (t >= 1 && p.kind === 'rocket' && !p.hit) {
+        p.hit = 1;
+        fxRing(p.b[0], p.b[1], 2.6, '#ffa040');
       }
       if (t < 1) live++;
     }
@@ -45458,10 +45482,20 @@ function gsKind(t) {
     k = gsKey(t);
   return GSU[k] || GSW[T.wp] || 'arrow';
 }
+/* Raketen (Florens, 9.12.: „Raketenwerfer sollte wie Raketenwerfer schießen"): Raketenwerfer und Salvenkarren schießen
+   immer Raketen – schlingernde Bahn mit Funkenschweif und Rauch, Explosion beim Einschlag (gxShot 'rocket', 38-gfx-fx.js);
+   verbundene Einheiten (seltene, Abarten) über ihren letzten Teil bzw. die Vorlage */
+const GSRAK = new Set(['zRW', 'zPW']),
+  gsRakete = t => GSRAK.has(gsKey(t)) || GSRAK.has(t) || !!(RCV && RCV[t] && GSRAK.has(RCV[t].r || RCV[t].c));
 const gsCol = t => GSF[(U[t] || {}).wp] || GSF[gsKey(t)] || GSF[''];
 {
   volleyPlan = huelle('volleyPlan', volleyPlan, function (weiter, ev, fr) {
     const P = weiter(ev, fr);
+    if (gsRakete(ev.n)) {
+      P.kind = 'rocket';
+      P.cnt = Math.max(2, Math.min(P.cnt, 6));
+      return P;
+    }
     if (P.kind !== 'arrow') return P;
     const k = gsKind(ev.n);
     if (k === 'arrow') return P;

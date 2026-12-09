@@ -23,10 +23,20 @@ function gsKind(t) {
     k = gsKey(t);
   return GSU[k] || GSW[T.wp] || 'arrow';
 }
+/* Raketen (Florens, 9.12.: „Raketenwerfer sollte wie Raketenwerfer schießen"): Raketenwerfer und Salvenkarren schießen
+   immer Raketen – schlingernde Bahn mit Funkenschweif und Rauch, Explosion beim Einschlag (gxShot 'rocket', 38-gfx-fx.js);
+   verbundene Einheiten (seltene, Abarten) über ihren letzten Teil bzw. die Vorlage */
+const GSRAK = new Set(['zRW', 'zPW']),
+  gsRakete = t => GSRAK.has(gsKey(t)) || GSRAK.has(t) || !!(RCV && RCV[t] && GSRAK.has(RCV[t].r || RCV[t].c));
 const gsCol = t => GSF[(U[t] || {}).wp] || GSF[gsKey(t)] || GSF[''];
 {
   volleyPlan = huelle('volleyPlan', volleyPlan, function (weiter, ev, fr) {
     const P = weiter(ev, fr);
+    if (gsRakete(ev.n)) {
+      P.kind = 'rocket';
+      P.cnt = Math.max(2, Math.min(P.cnt, 6));
+      return P;
+    }
     if (P.kind !== 'arrow') return P;
     const k = gsKind(ev.n);
     if (k === 'arrow') return P;

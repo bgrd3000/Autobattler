@@ -295,7 +295,7 @@ function volley(ev, fr, col) {
     const a = pt(src, ev.a),
       b = pt(dst, ev.b),
       L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
-      arc = { arrow: 0.22, quarrel: 0.08, jav: 0.3, rock: 0.35, bullet: 0.015, ball: 0.05, magic: 0.12 }[kind],
+      arc = { arrow: 0.22, quarrel: 0.08, jav: 0.3, rock: 0.35, bullet: 0.015, ball: 0.05, magic: 0.12, rocket: 0.16 }[kind],
       sh = document.createElementNS(ns, 'ellipse'),
       pr = document.createElementNS(ns, GXARROW[kind] ? 'line' : 'circle');
     sh.setAttribute('class', 'pshadow');
@@ -305,6 +305,10 @@ function volley(ev, fr, col) {
       pr.setAttribute('stroke', col);
       pr.setAttribute('stroke-width', 0.35);
       pr.setAttribute('stroke-linecap', 'round');
+    } else if (kind === 'rocket') {
+      pr.setAttribute('fill', '#ffb050');
+      pr.setAttribute('stroke', '#ff5a10');
+      pr.setAttribute('stroke-width', 0.2);
     } else if (kind === 'magic') {
       pr.setAttribute('fill', mc);
       pr.setAttribute('stroke', '#fff');
@@ -322,13 +326,13 @@ function volley(ev, fr, col) {
       b,
       h: L * arc,
       t0: Math.random() * (kind === 'bullet' ? 60 : 160),
-      dur: { arrow: 380, quarrel: 260, jav: 480, rock: 620, bullet: 140, ball: 260, magic: 420 }[kind] + L * (kind === 'bullet' ? 1 : kind === 'magic' ? 2 : 3),
-      r: { rock: 0.8, ball: 0.45, bullet: 0.22, magic: 0.7 }[kind] || 0,
+      dur: { arrow: 380, quarrel: 260, jav: 480, rock: 620, bullet: 140, ball: 260, magic: 420, rocket: 560 }[kind] + L * (kind === 'bullet' ? 1 : kind === 'magic' ? 2 : 3),
+      r: { rock: 0.8, ball: 0.45, bullet: 0.22, magic: 0.7, rocket: 0.5 }[kind] || 0,
       mc,
       sh,
       pr
     });
-    if (kind === 'bullet' || kind === 'ball') fxRing(a[0], a[1], kind === 'ball' ? 2.5 : 1.2, '#fff0b0');
+    if (kind === 'bullet' || kind === 'ball' || kind === 'rocket') fxRing(a[0], a[1], kind === 'ball' ? 2.5 : 1.2, kind === 'rocket' ? '#ffb070' : '#fff0b0');
   }
   fxs.append(g);
   const start = performance.now();
@@ -368,6 +372,10 @@ function volley(ev, fr, col) {
       if (t >= 1 && p.mc && !p.hit) {
         p.hit = 1;
         fxRing(p.b[0], p.b[1], 1.6, p.mc);
+      }
+      if (t >= 1 && p.kind === 'rocket' && !p.hit) {
+        p.hit = 1;
+        fxRing(p.b[0], p.b[1], 2.6, '#ffa040');
       }
       if (t < 1) live++;
     }
