@@ -9926,3 +9926,173 @@ body[data-bt='gear'] #fbBtn {
   color: #9be29a;
   margin: 0 0 12px;
 }
+/* ═══ PC: ganze Bildschirmbreite (Florens, 7.12.: „Ist es möglich auf einem PC Bildschirm die gesamte Breite zu
+   nutzen?“ – „Alles, aber nur auf pc“). Gilt nur mit Maus und ab 1200 px Breite; Handy und Tablet bleiben wie sie sind.
+   Doc: claude/pc-breite.md. --pcmap = Breite der Karte, aus der Fensterhöhe (Karte ist 4 : 5). ═══ */
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+  :root {
+    --pcrand: 28px;
+    --pcmap: clamp(420px, calc((100vh - 165px) * 0.8), 1100px);
+  }
+  :root body .top {
+    max-width: none;
+    padding-left: var(--pcrand);
+    padding-right: calc(var(--pcrand) + 48px); /* Platz für den Menüknopf rechts */
+  }
+  :root body .wrap,
+  :root body[data-st='battle'] .wrap,
+  :root body[data-st='result'] .wrap,
+  :root body[data-st='deploy'] .wrap {
+    max-width: none;
+    padding-left: var(--pcrand);
+    padding-right: var(--pcrand);
+  }
+  /* Karte: so groß, wie die Fensterhöhe es erlaubt (--pckopf = was über ihr steht) */
+  :root body[data-st='battle'] .bwrap,
+  :root body[data-st='deploy'] .bwrap {
+    width: var(--pcmap);
+    max-width: none;
+    margin: 0;
+  }
+  /* ── Schlacht: links dein Heer und das Laufband, in der Mitte die Karte, rechts der Gegner und die Knöpfe ── */
+  :root body[data-st='battle'] .bgrid {
+    display: contents;
+  }
+  :root body[data-st='battle'] .flow,
+  :root body[data-st='deploy'] .flow {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) var(--pcmap) minmax(260px, 1fr);
+    grid-template-rows: auto auto auto auto auto auto 1fr;
+    column-gap: 20px;
+    row-gap: 10px;
+    align-items: start;
+    align-content: start;
+  }
+  :root body[data-st='battle'] .flow > .status {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: none;
+  }
+  :root body[data-st='battle'] #bs0 {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  :root body[data-st='battle'] .bwrap,
+  :root body[data-st='deploy'] .bwrap {
+    grid-column: 2;
+    grid-row: 1 / 8;
+  }
+  :root body[data-st='battle'] #bs1 {
+    grid-column: 3;
+    grid-row: 1 / 7;
+  }
+  :root body[data-st='battle'] .bside {
+    max-height: calc(100vh - 300px);
+    overflow-y: auto;
+  }
+  :root body[data-st='battle'] .flow > .navb {
+    grid-column: 3;
+    grid-row: 7; /* unten rechts, auf Höhe der Kartenunterkante – unabhängig davon, wie lang die Listen sind */
+    align-self: end;
+    position: static;
+  }
+  :root body[data-st='battle'] .flow > *:not(.status):not(.bgrid):not(.navb) {
+    grid-column: 1;
+    grid-row: 7;
+  }
+  /* ── Aufstellen: links die Heerliste, in der Mitte die Karte, rechts Befehle und „Kampf starten“ ── */
+  :root body[data-st='deploy'] .bgrid {
+    display: contents; /* seitliche Karten: die Regimenter-Spalte (.dpside) wandert mit in die linke Spalte */
+  }
+  :root body[data-st='deploy'] .dpside {
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
+    max-width: none;
+  }
+  :root body[data-st='deploy'] .flow > .bgrid.dps ~ .fbar {
+    grid-row: 2 / 8;
+  }
+  :root body[data-st='deploy'] .flow > .fbar {
+    grid-column: 1;
+    grid-row: 1 / 8;
+    max-width: none;
+    margin: 0;
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+  }
+  :root body[data-st='deploy'] .flow > *:not(.fbar):not(.bgrid) {
+    grid-column: 3;
+    grid-row: 6;
+    max-width: none;
+  }
+  :root body[data-st='deploy'] .flow > #cmdb {
+    grid-row: 1;
+  }
+  :root body[data-st='deploy'] .flow > #selinfo {
+    grid-row: 2;
+  }
+  :root body[data-st='deploy'] .flow > #acts {
+    grid-row: 3;
+  }
+  :root body[data-st='deploy'] .flow > #navb {
+    grid-row: 4;
+  }
+  :root body[data-st='deploy'] .flow > #status {
+    grid-row: 5;
+  }
+  :root body[data-st='deploy'] .flow > .cmdb.low,
+  :root body[data-st='deploy'] .flow > .navb {
+    position: static;
+    margin: 0;
+    box-shadow: none;
+    background: none;
+    padding: 0;
+  }
+  /* ── Kaufen: Draft links in ganzer Breite (alle Karten eines Packs in einer Reihe), Rohstoffe als Spalte rechts ── */
+  :root body[data-st='draft'] .flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    column-gap: 20px;
+    row-gap: 10px;
+    align-items: start;
+  }
+  :root body[data-st='draft'] .flow > * {
+    grid-column: 1 / -1;
+  }
+  :root body[data-st='draft'] .flow > #draftP {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  :root body[data-st='draft'] .flow > #resP {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  :root body[data-st='draft'] .flow > #mpB {
+    grid-row: 1;
+  }
+  :root body[data-st='draft'] .flow > #status {
+    grid-row: 2;
+  }
+  :root body[data-st='draft'] #booster {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; /* sonst feste 4 Spalten */
+  }
+  /* Alchemie: die Vorschläge „Jetzt möglich“ nebeneinander statt als eine lange Spalte */
+  :root body[data-st='build'] #offP > .alcp {
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  }
+  /* „Weiter“ und Ähnliches: nicht über zwei Meter Bildschirm ziehen */
+  :root body:not([data-st='battle']):not([data-st='deploy']) .flow > .navb {
+    width: 100%;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+  }
+  /* ── Ergebnis: Karte bleibt in ihrer Spalte, die Seiten füllen sich ── */
+  :root body[data-st='result'] .bgrid {
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 620px) minmax(260px, 1fr);
+    gap: 18px;
+  }
+}
+/* Ende PC: ganze Bildschirmbreite */
