@@ -5,10 +5,10 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
 const SR = Object.keys(U).filter(t => U[t].fac === 'sr' && !U[t].king && !U[t].cre && !U[t].rare && !U[t].rsec);
 const T = k => SR.filter(t => U[t].tier === k);
 chk(FK.includes('sr') && FAC.sr.n === 'Sonnenreich', 'Volk angemeldet');
-chk(T(1).length === 10 && T(2).length === 8 && T(3).length === 4, 'Einheiten 10 / 8 / 4: ' + [1, 2, 3].map(k => T(k).length).join(' / '));
+chk(T(1).length === 9 && T(2).length === 8 && T(3).length === 4, 'Einheiten 9 / 8 / 4: ' + [1, 2, 3].map(k => T(k).length).join(' / '));
 chk(T(3).every(t => U[t].needEl) && U.sES.unik, 'Stufe 3 braucht Stein, die Erste Schuppe ist einzigartig');
 chk(ROLE.sSP === 'speere' && SR.some(t => U[t].tier === 2 && ROLE[t] === 'speere'), 'Speer-Grundeinheit und Speere auf Stufe 2');
-chk(new Set(T(1).map(t => ROLE[t])).size === 10, 'Stufe 1: zehn verschiedene Rollen');
+chk(new Set(T(1).map(t => ROLE[t])).size === 9, 'Stufe 1: neun verschiedene Rollen');
 chk(SR.every(t => U[t].hp > 0 && U[t].atk > 0 && !Number.isNaN(U[t].lpm)), 'Werte vollständig');
 // Schlachten: Ereignisse der Volksregel einsammeln
 const evs = {}, add = r => r.frames.forEach(F => (F.ev || []).forEach(e => (evs[e.k] = (evs[e.k] || 0) + 1)));
