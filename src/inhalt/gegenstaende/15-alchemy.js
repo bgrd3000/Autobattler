@@ -175,7 +175,7 @@ const stTxt = st =>
     .map(([k, v]) => `${v < 0 ? '−' : '+'}${String(Math.abs(v)).replace('.', ',')} ${STN[k]}`)
     .join(', ');
 const itemTxt = (st, tr) =>
-  [stTxt(st), ...Object.entries(tr || {}).map(([t, v]) => TRC[t](v))].filter(Boolean).join('; ');
+  [stTxt(st), ...Object.entries(tr || {}).map(([t, v]) => (typeof TRC[t] === 'function' ? TRC[t](v) : ''))].filter(Boolean).join('; ');
 function alcAll() {
   const out = [];
   for (let i = 0; i < ELS.length; i++) {

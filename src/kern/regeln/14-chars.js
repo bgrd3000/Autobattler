@@ -47,8 +47,14 @@ const RKN = ['', 'Unteroffizier', 'Held', 'General'],
     vis: v => `+${v * 10} Sicht`,
     ls: () => 'Lebensraub',
     ald: v => `+${v} Standhaftigkeit für Verbündete im Umkreis von 12`,
-    ench: e => Object.keys(ESS1[e] || {}).map(t => TRC[t]()).join(', '),
-    tr: o => Object.entries(o).map(([t, v]) => TRC[t](v)).join(', ')
+    /* nur Fähigkeiten mit Text – Stellgrößen wie lsF (Anteil Lebensraub) haben keinen eigenen (Fehler 7.12.:
+       „TRC[t] is not a function“, Charakter mit Blutaxt – Armeelager ließ sich nicht öffnen) */
+    ench: e => Object.keys(ESS1[e] || {}).filter(t => typeof TRC[t] === 'function').map(t => TRC[t]()).join(', '),
+    tr: o =>
+      Object.entries(o)
+        .filter(([t]) => typeof TRC[t] === 'function')
+        .map(([t, v]) => (t === 'ls' && o.lsF ? `Lebensraub: heilt sich um ${Math.round(o.lsF * 100)} % des Schadens` : TRC[t](v)))
+        .join(', ')
   };
 /* Wirkung eines Charakters auf sein Regiment (inkl. getragenem Gegenstand) */
 function chFx(ch) {
