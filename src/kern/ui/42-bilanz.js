@@ -28,12 +28,12 @@ function bilDiff(A, B) {
   for (const id in A.u) {
     const a = A.u[id],
       b = B.u[id];
-    if (!b) Z.push(['minus', `${uname(a.t, a.el)} hat das Heer verlassen`]);
-    else if (b.t !== a.t) Z.push(['plus', `${uname(a.t, a.el)} wurde zu ${uFall(b.t, 'd', 0)}`]);
-    else if (b.s > a.s) Z.push(['plus', `${uname(b.t, b.el)} jetzt ${'★'.repeat(b.s)}`]);
-    else if (b.s < a.s) Z.push(['minus', `${uname(b.t, b.el)} nur noch ${'★'.repeat(b.s)}`]);
+    if (!b) Z.push(['minus', `${uSatz(a.t, 'hat')} das Heer verlassen`]);
+    else if (b.t !== a.t) Z.push(['plus', `${uSubj(a.t)} ${uPl(a.t) ? 'wurden' : 'wurde'} zu ${uFall(b.t, 'd', 0)}`]);
+    else if (b.s > a.s) Z.push(['plus', `${uSatz(b.t, 'ist')} jetzt ${'★'.repeat(b.s)}`]);
+    else if (b.s < a.s) Z.push(['minus', `${uSatz(b.t, 'ist')} nur noch ${'★'.repeat(b.s)}`]);
   }
-  for (const id in B.u) if (!A.u[id]) Z.push(['plus', `${uname(B.u[id].t, B.u[id].el)} schließt sich an`]);
+  for (const id in B.u) if (!A.u[id]) Z.push(['plus', `${uSatz(B.u[id].t, 'schließt')} sich an`]);
   for (const id in A.c) if (!B.c[id]) Z.push(['minus', `${CHR[A.c[id]].n} ist fort`]);
   for (const id in B.c) if (!A.c[id]) Z.push(['plus', `${CHR[B.c[id]].n} schließt sich an`]);
   const ks = new Set([...Object.keys(A.l), ...Object.keys(B.l)]),
