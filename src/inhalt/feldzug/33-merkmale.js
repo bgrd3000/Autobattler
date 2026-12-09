@@ -29,6 +29,8 @@ const mkOn = () => !!S && !S.mp,
   mkCan = ch => !!CHR[ch.c] && !CHR[ch.c].free,
   /* drei Merkmale zur Wahl: passende, noch nicht gewählte, zufällig */
   mkRoll = ch => {
+    /* Klassen (33-klassen.js): Merkmale der Klasse */
+    if (typeof klRoll === 'function') return klRoll(ch);
     const L = Object.keys(MERK).filter(
         k => !(ch.mk || []).includes(k) && (MERK[k].rk || 0) <= CHR[ch.c].rk && (!MERK[k].fac || MERK[k].fac === CHR[ch.c].fac) && (!MERK[k].ok || MERK[k].ok(ch))
       ),
@@ -154,7 +156,7 @@ hookOn('round', () => {
   if (S.round > 1 && typeof rekOn === 'function' && rekOn())
     for (const h of [S, ...(S.ai || [])]) {
       const chs = mkChs(h),
-        n = mkCount(chs, 'werber') * MKQ.rekW + chs.reduce((a, ch) => a + (ch.mk || []).filter(k => MERK[k] && MERK[k].eco === 'roundRek').reduce((x, k) => x + MERK[k].v, 0), 0);
+        n = chs.reduce((a, ch) => a + (ch.mk || []).filter(k => MERK[k] && MERK[k].eco === 'rek').length, 0) * MKQ.rekW + chs.reduce((a, ch) => a + (ch.mk || []).filter(k => MERK[k] && MERK[k].eco === 'roundRek').reduce((x, k) => x + MERK[k].v, 0), 0);
       if (n) h.rek = (h.rek || 0) + n;
     }
   if (S.mkMsg) {
@@ -177,13 +179,14 @@ regAct({
 });
 /* ── Anzeige ── */
 /* Rang am Charakter: „ · Rang II“ */
-const mkTag = ch => (mkCan(ch) && mkRank(ch) ? ` · Rang ${MKRN[mkRank(ch)]}` : ''),
+const mkKl = ch => (typeof klName === 'function' && klName(ch.c) ? `${klName(ch.c)} · ` : ''),
+  mkTag = ch => (mkCan(ch) && mkRank(ch) ? ` · Rang ${MKRN[mkRank(ch)]}` : ''),
   /* Merkmale und Erfahrung in einer Zeile */
   mkLine = ch => {
     if (!mkCan(ch)) return '';
     const nx = MKQ.rank[mkRank(ch)],
       m = (ch.mk || []).map(k => MERK[k].n).join(', ');
-    return `<small class="mkln">${m ? m + ' · ' : ''}Erfahrung ${ch.xp || 0}${nx ? `/${nx}` : ''}</small>`;
+    return `<small class="mkln">${mkKl(ch)}${m ? m + ' · ' : ''}Erfahrung ${ch.xp || 0}${nx ? `/${nx}` : ''}</small>`;
   },
   /* Aufstiege oben im Armeelager: drei Merkmale zur Wahl */
   mkPanel = () =>
@@ -191,7 +194,7 @@ const mkTag = ch => (mkCan(ch) && mkRank(ch) ? ` · Rang ${MKRN[mkRank(ch)]}` : 
       .filter(ch => ch.mkOff && ch.mkOff.length)
       .map(
         ch =>
-          `<div class="mkup"><p><b>⬆ ${CHR[ch.c].n} steigt auf – Rang ${MKRN[(ch.mk || []).length + 1]}.</b> Wähle ein Merkmal:</p><div class="mkch">${ch.mkOff
+          `<div class="mkup"><p><b>⬆ ${CHR[ch.c].n} steigt auf – ${mkKl(ch)}Rang ${MKRN[(ch.mk || []).length + 1]}.</b> Wähle ein Merkmal:</p><div class="mkch">${ch.mkOff
             .map(k => `<button class="btn sm" data-a="mkPick" data-v="${ch.id}:${k}"><b>${MERK[k].n}</b><small>${MERK[k].d}</small></button>`)
             .join('')}</div></div>`
       )
@@ -201,8 +204,13 @@ const mkRekShow = m => typeof REKO !== 'undefined' || !/rek/i.test(m.eco || '');
 const mkRules = ul =>
   ul([
     `<b>Erfahrung:</b> Charaktere sammeln Erfahrung – ${MKQ.xpB} Punkt je Schlacht, in der ihr Regiment auf dem Feld stand (der General immer), ${MKQ.xpW} mehr bei einem Sieg. Bei ${MKQ.rank.join(', ')} Punkten steigen sie einen Rang auf und wählen eines von drei Merkmalen (im Armeelager). Der Feldhauptmann steigt nicht auf. Die KI-Heere sammeln ebenso Erfahrung.`,
-    `<b>Merkmale:</b> ${Object.values(MERK)
-      .filter(m => !m.fac && mkRekShow(m))
+    typeof KLM !== 'undefined'
+      ? `<b>Merkmale der Klassen</b> (in Klammern: ab Rang): ${Object.keys(KLM)
+          .map(kl => `${KLASSE[kl].n}: ${Object.values(MERK).filter(m => m.kl === kl && mkRekShow(m)).map(m => `${m.n} (${m.d}${m.ab > 1 ? `, ${MKRN[m.ab]}` : ''})`).join(', ')}`)
+          .join('; ')}. Die besonderen Charaktere haben eigene Merkmale.`
+      : '',
+    `<b>Allgemeine Merkmale</b> (nur, wenn die Klasse nichts mehr bietet): ${Object.values(MERK)
+      .filter(m => !m.fac && !m.kl && mkRekShow(m))
       .map(m => `${m.n} (${m.d}${m.rk ? ', ab Held' : ''})`)
       .join('; ')}.`,
     `<b>Merkmale der Völker</b> (nur für Charaktere dieses Volkes; in jedem zweiten Angebot steht eines vorn): ${FK.filter(f => Object.values(MERK).some(m => m.fac === f))

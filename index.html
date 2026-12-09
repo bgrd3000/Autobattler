@@ -9961,6 +9961,176 @@ body[data-bt='gear'] #fbBtn {
   color: #9be29a;
   margin: 0 0 12px;
 }
+/* ═══ PC: ganze Bildschirmbreite (Florens, 7.12.: „Ist es möglich auf einem PC Bildschirm die gesamte Breite zu
+   nutzen?“ – „Alles, aber nur auf pc“). Gilt nur mit Maus und ab 1200 px Breite; Handy und Tablet bleiben wie sie sind.
+   Doc: claude/pc-breite.md. --pcmap = Breite der Karte, aus der Fensterhöhe (Karte ist 4 : 5). ═══ */
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+  :root {
+    --pcrand: 28px;
+    --pcmap: clamp(420px, calc((100vh - 165px) * 0.8), 1100px);
+  }
+  :root body .top {
+    max-width: none;
+    padding-left: var(--pcrand);
+    padding-right: calc(var(--pcrand) + 48px); /* Platz für den Menüknopf rechts */
+  }
+  :root body .wrap,
+  :root body[data-st='battle'] .wrap,
+  :root body[data-st='result'] .wrap,
+  :root body[data-st='deploy'] .wrap {
+    max-width: none;
+    padding-left: var(--pcrand);
+    padding-right: var(--pcrand);
+  }
+  /* Karte: so groß, wie die Fensterhöhe es erlaubt (--pckopf = was über ihr steht) */
+  :root body[data-st='battle'] .bwrap,
+  :root body[data-st='deploy'] .bwrap {
+    width: var(--pcmap);
+    max-width: none;
+    margin: 0;
+  }
+  /* ── Schlacht: links dein Heer und das Laufband, in der Mitte die Karte, rechts der Gegner und die Knöpfe ── */
+  :root body[data-st='battle'] .bgrid {
+    display: contents;
+  }
+  :root body[data-st='battle'] .flow,
+  :root body[data-st='deploy'] .flow {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) var(--pcmap) minmax(260px, 1fr);
+    grid-template-rows: auto auto auto auto auto auto 1fr;
+    column-gap: 20px;
+    row-gap: 10px;
+    align-items: start;
+    align-content: start;
+  }
+  :root body[data-st='battle'] .flow > .status {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: none;
+  }
+  :root body[data-st='battle'] #bs0 {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  :root body[data-st='battle'] .bwrap,
+  :root body[data-st='deploy'] .bwrap {
+    grid-column: 2;
+    grid-row: 1 / 8;
+  }
+  :root body[data-st='battle'] #bs1 {
+    grid-column: 3;
+    grid-row: 1 / 7;
+  }
+  :root body[data-st='battle'] .bside {
+    max-height: calc(100vh - 300px);
+    overflow-y: auto;
+  }
+  :root body[data-st='battle'] .flow > .navb {
+    grid-column: 3;
+    grid-row: 7; /* unten rechts, auf Höhe der Kartenunterkante – unabhängig davon, wie lang die Listen sind */
+    align-self: end;
+    position: static;
+  }
+  :root body[data-st='battle'] .flow > *:not(.status):not(.bgrid):not(.navb) {
+    grid-column: 1;
+    grid-row: 7;
+  }
+  /* ── Aufstellen: links die Heerliste, in der Mitte die Karte, rechts Befehle und „Kampf starten“ ── */
+  :root body[data-st='deploy'] .bgrid {
+    display: contents; /* seitliche Karten: die Regimenter-Spalte (.dpside) wandert mit in die linke Spalte */
+  }
+  :root body[data-st='deploy'] .dpside {
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
+    max-width: none;
+  }
+  :root body[data-st='deploy'] .flow > .bgrid.dps ~ .fbar {
+    grid-row: 2 / 8;
+  }
+  :root body[data-st='deploy'] .flow > .fbar {
+    grid-column: 1;
+    grid-row: 1 / 8;
+    max-width: none;
+    margin: 0;
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+  }
+  :root body[data-st='deploy'] .flow > *:not(.fbar):not(.bgrid) {
+    grid-column: 3;
+    grid-row: 6;
+    max-width: none;
+  }
+  :root body[data-st='deploy'] .flow > #cmdb {
+    grid-row: 1;
+  }
+  :root body[data-st='deploy'] .flow > #selinfo {
+    grid-row: 2;
+  }
+  :root body[data-st='deploy'] .flow > #acts {
+    grid-row: 3;
+  }
+  :root body[data-st='deploy'] .flow > #navb {
+    grid-row: 4;
+  }
+  :root body[data-st='deploy'] .flow > #status {
+    grid-row: 5;
+  }
+  :root body[data-st='deploy'] .flow > .cmdb.low,
+  :root body[data-st='deploy'] .flow > .navb {
+    position: static;
+    margin: 0;
+    box-shadow: none;
+    background: none;
+    padding: 0;
+  }
+  /* ── Kaufen: Draft links in ganzer Breite (alle Karten eines Packs in einer Reihe), Rohstoffe als Spalte rechts ── */
+  :root body[data-st='draft'] .flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    column-gap: 20px;
+    row-gap: 10px;
+    align-items: start;
+  }
+  :root body[data-st='draft'] .flow > * {
+    grid-column: 1 / -1;
+  }
+  :root body[data-st='draft'] .flow > #draftP {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  :root body[data-st='draft'] .flow > #resP {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  :root body[data-st='draft'] .flow > #mpB {
+    grid-row: 1;
+  }
+  :root body[data-st='draft'] .flow > #status {
+    grid-row: 2;
+  }
+  :root body[data-st='draft'] #booster {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; /* sonst feste 4 Spalten */
+  }
+  /* Alchemie: die Vorschläge „Jetzt möglich“ nebeneinander statt als eine lange Spalte */
+  :root body[data-st='build'] #offP > .alcp {
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  }
+  /* „Weiter“ und Ähnliches: nicht über zwei Meter Bildschirm ziehen */
+  :root body:not([data-st='battle']):not([data-st='deploy']) .flow > .navb {
+    width: 100%;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+  }
+  /* ── Ergebnis: Karte bleibt in ihrer Spalte, die Seiten füllen sich ── */
+  :root body[data-st='result'] .bgrid {
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 620px) minmax(260px, 1fr);
+    gap: 18px;
+  }
+}
+/* Ende PC: ganze Bildschirmbreite */
 
 </style>
     <style>
@@ -38052,6 +38222,8 @@ const mkOn = () => !!S && !S.mp,
   mkCan = ch => !!CHR[ch.c] && !CHR[ch.c].free,
   /* drei Merkmale zur Wahl: passende, noch nicht gewählte, zufällig */
   mkRoll = ch => {
+    /* Klassen (33-klassen.js): Merkmale der Klasse */
+    if (typeof klRoll === 'function') return klRoll(ch);
     const L = Object.keys(MERK).filter(
         k => !(ch.mk || []).includes(k) && (MERK[k].rk || 0) <= CHR[ch.c].rk && (!MERK[k].fac || MERK[k].fac === CHR[ch.c].fac) && (!MERK[k].ok || MERK[k].ok(ch))
       ),
@@ -38177,7 +38349,7 @@ hookOn('round', () => {
   if (S.round > 1 && typeof rekOn === 'function' && rekOn())
     for (const h of [S, ...(S.ai || [])]) {
       const chs = mkChs(h),
-        n = mkCount(chs, 'werber') * MKQ.rekW + chs.reduce((a, ch) => a + (ch.mk || []).filter(k => MERK[k] && MERK[k].eco === 'roundRek').reduce((x, k) => x + MERK[k].v, 0), 0);
+        n = chs.reduce((a, ch) => a + (ch.mk || []).filter(k => MERK[k] && MERK[k].eco === 'rek').length, 0) * MKQ.rekW + chs.reduce((a, ch) => a + (ch.mk || []).filter(k => MERK[k] && MERK[k].eco === 'roundRek').reduce((x, k) => x + MERK[k].v, 0), 0);
       if (n) h.rek = (h.rek || 0) + n;
     }
   if (S.mkMsg) {
@@ -38200,13 +38372,14 @@ regAct({
 });
 /* ── Anzeige ── */
 /* Rang am Charakter: „ · Rang II“ */
-const mkTag = ch => (mkCan(ch) && mkRank(ch) ? ` · Rang ${MKRN[mkRank(ch)]}` : ''),
+const mkKl = ch => (typeof klName === 'function' && klName(ch.c) ? `${klName(ch.c)} · ` : ''),
+  mkTag = ch => (mkCan(ch) && mkRank(ch) ? ` · Rang ${MKRN[mkRank(ch)]}` : ''),
   /* Merkmale und Erfahrung in einer Zeile */
   mkLine = ch => {
     if (!mkCan(ch)) return '';
     const nx = MKQ.rank[mkRank(ch)],
       m = (ch.mk || []).map(k => MERK[k].n).join(', ');
-    return `<small class="mkln">${m ? m + ' · ' : ''}Erfahrung ${ch.xp || 0}${nx ? `/${nx}` : ''}</small>`;
+    return `<small class="mkln">${mkKl(ch)}${m ? m + ' · ' : ''}Erfahrung ${ch.xp || 0}${nx ? `/${nx}` : ''}</small>`;
   },
   /* Aufstiege oben im Armeelager: drei Merkmale zur Wahl */
   mkPanel = () =>
@@ -38214,7 +38387,7 @@ const mkTag = ch => (mkCan(ch) && mkRank(ch) ? ` · Rang ${MKRN[mkRank(ch)]}` : 
       .filter(ch => ch.mkOff && ch.mkOff.length)
       .map(
         ch =>
-          `<div class="mkup"><p><b>⬆ ${CHR[ch.c].n} steigt auf – Rang ${MKRN[(ch.mk || []).length + 1]}.</b> Wähle ein Merkmal:</p><div class="mkch">${ch.mkOff
+          `<div class="mkup"><p><b>⬆ ${CHR[ch.c].n} steigt auf – ${mkKl(ch)}Rang ${MKRN[(ch.mk || []).length + 1]}.</b> Wähle ein Merkmal:</p><div class="mkch">${ch.mkOff
             .map(k => `<button class="btn sm" data-a="mkPick" data-v="${ch.id}:${k}"><b>${MERK[k].n}</b><small>${MERK[k].d}</small></button>`)
             .join('')}</div></div>`
       )
@@ -38224,14 +38397,238 @@ const mkRekShow = m => typeof REKO !== 'undefined' || !/rek/i.test(m.eco || '');
 const mkRules = ul =>
   ul([
     `<b>Erfahrung:</b> Charaktere sammeln Erfahrung – ${MKQ.xpB} Punkt je Schlacht, in der ihr Regiment auf dem Feld stand (der General immer), ${MKQ.xpW} mehr bei einem Sieg. Bei ${MKQ.rank.join(', ')} Punkten steigen sie einen Rang auf und wählen eines von drei Merkmalen (im Armeelager). Der Feldhauptmann steigt nicht auf. Die KI-Heere sammeln ebenso Erfahrung.`,
-    `<b>Merkmale:</b> ${Object.values(MERK)
-      .filter(m => !m.fac && mkRekShow(m))
+    typeof KLM !== 'undefined'
+      ? `<b>Merkmale der Klassen</b> (in Klammern: ab Rang): ${Object.keys(KLM)
+          .map(kl => `${KLASSE[kl].n}: ${Object.values(MERK).filter(m => m.kl === kl && mkRekShow(m)).map(m => `${m.n} (${m.d}${m.ab > 1 ? `, ${MKRN[m.ab]}` : ''})`).join(', ')}`)
+          .join('; ')}. Die besonderen Charaktere haben eigene Merkmale.`
+      : '',
+    `<b>Allgemeine Merkmale</b> (nur, wenn die Klasse nichts mehr bietet): ${Object.values(MERK)
+      .filter(m => !m.fac && !m.kl && mkRekShow(m))
       .map(m => `${m.n} (${m.d}${m.rk ? ', ab Held' : ''})`)
       .join('; ')}.`,
     `<b>Merkmale der Völker</b> (nur für Charaktere dieses Volkes; in jedem zweiten Angebot steht eines vorn): ${FK.filter(f => Object.values(MERK).some(m => m.fac === f))
       .map(f => `${FAC[f].n}: ${Object.values(MERK).filter(m => m.fac === f).filter(mkRekShow).map(m => `${m.n} (${m.d})`).join(', ')}`)
       .join('; ')}.${typeof REKO !== 'undefined' ? ' Merkmale mit Rekruten gibt es nur mit der Spieloption Rekruten.' : ''}`
   ]);
+
+/* Autobattler · Klassen der Charaktere (Florens, 9.12.: „Die Klassen sollten neue Aufstiegsoptionen bekommen. Folgende
+   Klassen: Krieger, General, Offizier, Magier, Ingenieur, Tiermeister (besseren Namen finden), Heiler. Die besonderen
+   Charaktere haben ihre eigene Klasse.“ Auswahl: Merkmale je Klasse; „Wildhüter“; je Held eine eigene Klasse;
+   Zuordnung nach Vorschlag der Sitzung). Doc: claude/klassen.md
+   - Jeder Charakter hat eine Klasse (klOf: KLZ, besondere Charaktere: ihre eigene, 33-klassen-helden.js).
+   - Beim Aufstieg (33-merkmale.js) kommen die drei Merkmale aus der Klasse (KLM[Klasse]): nur solche, deren Rang
+     ab ≤ dem neuen Rang ist. Bei gewöhnlichen Charakteren steht in jedem zweiten Angebot eines ihres Volkes vorn
+     (wie bisher); die allgemeinen Merkmale kommen nur, wenn Klasse und Volk nichts mehr bieten.
+   - Beschreibung der Merkmale entsteht aus der Wirkung (klD) – außer bei Feldzug-Merkmalen (eco).
+   Neue Klasse: Eintrag in KLASSE und KLM; Charakter zuordnen in KLZ. Neues Merkmal: Zeile in KLM. */
+
+const KLASSE = {
+  kr: { n: 'Krieger', d: 'kämpft in vorderster Reihe' },
+  ge: { n: 'General', d: 'führt das ganze Heer' },
+  of: { n: 'Offizier', d: 'drillt und hält sein Regiment' },
+  ma: { n: 'Magier', d: 'wirkt Zauber' },
+  in: { n: 'Ingenieur', d: 'Pulver, Geschütz und Schanzen' },
+  wi: { n: 'Wildhüter', d: 'führt Tiere und Bestien' },
+  he: { n: 'Heiler', d: 'hält das Heer am Leben' }
+};
+/* Zuordnung der gewöhnlichen Charaktere (Vorschlag der Sitzung, 9.12.) */
+const KLZ = {
+  bRF: 'of', bSA: 'he', bRK: 'kr', bTM: 'wi', bHT: 'ge', bFH: 'ge',
+  eLO: 'of', eZA: 'ma', eHR: 'kr', eSE: 'ma', eST: 'ge', eFH: 'ge',
+  zZF: 'of', zPM: 'in', zIN: 'in', zKP: 'kr', zFH: 'ge', zFW: 'ge',
+  oKA: 'of', oBT: 'of', oHM: 'wi', oCH: 'kr', oBF: 'ge', oFH: 'ge',
+  hRM: 'of', hBM: 'in', hFC: 'kr', hLM: 'ma', hMS: 'ge', hFH: 'ge',
+  gGG: 'of', gSH: 'ma', gKU: 'wi', gDR: 'kr', gHK: 'ge', gFH: 'ge',
+  rSC: 'of', rPP: 'he', rKB: 'wi', rEM: 'he', rMF: 'ge', rFH: 'ge'
+};
+/* künftige Charaktere ohne Eintrag: nach ihrer Wirkung */
+const klAuto = C => {
+  const F = C.fx || {};
+  if (C.gen) return 'ge';
+  if (F.spell || F.bolt) return 'ma';
+  if (F.heal) return 'he';
+  if (F.th || F.ench) return 'in';
+  if (F.spd) return 'wi';
+  if (F.arm && !F.atk) return 'of';
+  return 'kr';
+};
+const klOf = c => (KLASSE[c] ? c : !CHR[c] ? '' : CHR[c].hero ? (KLASSE[c] ? c : '') : KLZ[c] || klAuto(CHR[c]));
+
+/* Merkmale je Klasse: [Schlüssel, Name, Wirkung, ab Rang (1–4)] oder mit eco: [Schlüssel, Name, null, ab, { eco, v, d, ok }] */
+const KLM = {
+  kr: [
+    ['klinge', 'Klingenmeister', { atk: 1 }, 1],
+    ['narben', 'Narbenträger', { hpP: 10 }, 1],
+    ['schildk', 'Schildkämpfer', { tr: { shield: 1 } }, 1],
+    ['wucht', 'Wuchtige Schläge', { tr: { crit: 0.15 } }, 2],
+    ['bluthund', 'Bluthund', { tr: { hunt: 1 } }, 2],
+    ['durchbr', 'Durchbrecher', { tr: { push: 1, impact: 1 } }, 2],
+    ['zweithieb', 'Zweiter Hieb', { tr: { echo: 0.15 } }, 3],
+    ['raserei', 'Raserei', { tr: { berserk: 1 } }, 3],
+    ['waffenm', 'Waffenmeister', { tr: { pierceM: 1 } }, 4]
+  ],
+  ge: [
+    ['lenker', 'Schlachtenlenker', { aura: 1 }, 1],
+    ['schutz', 'Schutzherr', { rward: 1 }, 1],
+    ['fels', 'Fels in der Brandung', { ald: 1 }, 1],
+    ['standarte', 'Große Standarte', { tr: { banner: 1 } }, 2],
+    ['pluenderer', 'Kriegsherr', null, 2, { eco: 'roh', d: 'nach jedem Sieg 1 Rohstoff (Güte 2)' }],
+    ['werber', 'Werber', null, 2, { eco: 'rek', d: `+${MKQ.rekW} Rekruten je Runde`, ok: () => typeof rekOn === 'function' && rekOn() }],
+    ['zuversicht', 'Siegeszuversicht', { tr: { sap: 1 } }, 3],
+    ['feldherr', 'Großer Feldherr', { aura: 1, rward: 1 }, 4],
+    ['unbeugsam', 'Unbeugsamer Wille', { tr: { holy: 1 } }, 4]
+  ],
+  of: [
+    ['drill', 'Drillmeister', { arm: 1 }, 1],
+    ['wille', 'Eiserner Wille', { ld: 1 }, 1],
+    ['vorhut', 'Vorhut', { ini: 1 }, 1],
+    ['marsch', 'Gewaltmarsch', { spd: 0.5 }, 2],
+    ['stand', 'Standfest', { tr: { steady: 1 } }, 2],
+    ['schildwall', 'Schildwall', { tr: { ward: 1 } }, 2],
+    ['fahne', 'Fahnenträger', { tr: { banner: 1 } }, 3],
+    ['werbeoff', 'Werbeoffizier', null, 3, { eco: 'rek', d: `+${MKQ.rekW} Rekruten je Runde`, ok: () => typeof rekOn === 'function' && rekOn() }],
+    ['letzter', 'Bis zum letzten Mann', { tr: { unbr: 1 } }, 4]
+  ],
+  ma: [
+    ['funke', 'Funkenschläger', { bolt: 1 }, 1],
+    ['seher', 'Seherblick', { vis: 1 }, 1],
+    ['feuerh', 'Feuerhand', { tr: { burn: 1 } }, 1],
+    ['frost', 'Frostgriff', { tr: { freeze: 1 } }, 2],
+    ['bann', 'Bannspruch', { tr: { dispel: 1 } }, 2],
+    ['arkan', 'Arkaner Schild', { tr: { guard: 0.15 } }, 2],
+    ['nebel', 'Nebelleib', { tr: { mist: 1 } }, 3],
+    ['kette', 'Blitzkette', { tr: { chain: 0.3 } }, 3],
+    ['sturm', 'Sturmrufer', { tr: { storm: 0.5 } }, 4]
+  ],
+  in: [
+    ['laeufe', 'Gezogene Läufe', { atk: 1 }, 1],
+    ['pfaehle', 'Spitzpfähle', { th: 1 }, 1],
+    ['fernrohr', 'Fernrohr', { vis: 1 }, 1],
+    ['schanz', 'Schanzbauer', { arm: 1, tr: { steady: 1 } }, 2],
+    ['schnellf', 'Schnellfeuer', { tr: { haste: 0.15 } }, 2],
+    ['pulver', 'Pulvermeister', { tr: { splash: 1 } }, 2],
+    ['ruestm', 'Rüstmeister', { rward: 1 }, 3],
+    ['druck', 'Tiefendruck', { tr: { crush: 1 } }, 3],
+    ['erfinder', 'Großer Erfinder', { tr: { stun: 1 } }, 4]
+  ],
+  wi: [
+    ['hatz', 'Hatz', { spd: 0.5 }, 1],
+    ['wildblut', 'Wildes Blut', { atk: 1 }, 1],
+    ['dickhaut', 'Dicke Haut', { hpP: 10 }, 1],
+    ['faehrte', 'Fährtenleser', { tr: { hunt: 1 } }, 2],
+    ['rudel', 'Rudelführer', { aura: 1 }, 2],
+    ['wildheil', 'Wilde Heilkraft', { tr: { rg: 0.2 } }, 2],
+    ['jagdb', 'Jagdbeute', null, 3, { eco: 'winRaw', v: ['l', 'c'], d: 'nach jedem Sieg 1 Leder oder Knochen (Güte 3)' }],
+    ['trampel', 'Niedertrampeln', { tr: { push: 1, impact: 1 } }, 3],
+    ['bruellen', 'Gebrüll', { tr: { fear: 1 } }, 4]
+  ],
+  he: [
+    ['feldscher', 'Feldscher', { heal: 1 }, 1],
+    ['kraut', 'Kräuterkunde', { hpP: 10 }, 1],
+    ['segen', 'Segen', { ald: 1 }, 1],
+    ['zaeh', 'Zähes Leben', { tr: { rg: 0.2 } }, 2],
+    ['zeichen', 'Schutzzeichen', { rward: 1 }, 2],
+    ['quell', 'Lebensquell', { tr: { mend: 0.3 } }, 2],
+    ['schein', 'Heiliger Schein', { tr: { holy: 1 } }, 3],
+    ['gift', 'Giftmischer', { tr: { plague: 1 } }, 3],
+    ['wiederk', 'Wiederkehr', { tr: { revive: 1 } }, 4]
+  ]
+};
+/* Beschreibung aus der Wirkung */
+const klD = fx =>
+  Object.entries(fx || {})
+    .flatMap(([k, v]) => (k === 'tr' ? Object.entries(v).map(([t, w]) => (TRC[t] ? TRC[t](w) : t)) : FXN[k] ? [FXN[k](v)] : []))
+    .join(', ');
+/* Klasse (und Helden-Klassen) als Merkmale anmelden: Schlüssel „kl_<Klasse>_<Name>“ */
+const klAdd = (kl, L) =>
+  L.forEach(([k, n, fx, ab, x]) => {
+    MERK[`kl_${kl}_${k}`] = x ? { n, kl, ab, eco: x.eco, v: x.v, d: x.d, ok: x.ok } : { n, kl, ab, fx, d: klD(fx) };
+  });
+for (const kl in KLM) klAdd(kl, KLM[kl]);
+/* die allgemeinen Merkmale füllen nur auf (MKQ.allg = 0: nie) */
+MKQ.allg = 1;
+/* Angebot beim Aufstieg (ersetzt die Auswahl in mkRoll): Rang, für den gewählt wird = Zahl der Merkmale + 1 */
+function klRoll(ch) {
+  const C = CHR[ch.c],
+    kl = klOf(ch.c),
+    rk = (ch.mk || []).length + 1,
+    frei = k => !(ch.mk || []).includes(k) && (!MERK[k].ok || MERK[k].ok(ch)),
+    sh = A => A.sort(() => Math.random() - 0.5),
+    K = sh(Object.keys(MERK).filter(k => MERK[k].kl && MERK[k].kl === kl && (MERK[k].ab || 1) <= rk && frei(k))),
+    V = C.hero ? [] : sh(Object.keys(MERK).filter(k => MERK[k].fac && MERK[k].fac === C.fac && frei(k))),
+    A = MKQ.allg ? sh(Object.keys(MERK).filter(k => !MERK[k].kl && !MERK[k].fac && (MERK[k].rk || 0) <= C.rk && frei(k))) : [];
+  const L = V.length && Math.random() < MKQ.volk ? [V[0], ...K] : K;
+  /* allgemeine nur, wenn Klasse und Volk nichts mehr bieten */
+  return (L.length ? L : A).slice(0, 3);
+}
+/* Anzeige: Klasse am Charakter */
+const klName = c => (KLASSE[klOf(c)] || {}).n || '';
+REAKX.push(
+  () =>
+    `<b>Klassen:</b> Jeder Charakter gehört zu einer Klasse – ${Object.values(KLASSE)
+      .filter(K => !K.held)
+      .map(K => `${K.n} (${K.d})`)
+      .join(', ')}; die besonderen Charaktere (Gefährten, Wanderer, Volkshelden) haben jeder eine eigene. Beim Aufstieg kommen die drei Merkmale aus der Klasse; stärkere gibt es erst ab höherem Rang.`
+);
+
+/* Autobattler · Eigene Klassen der besonderen Charaktere (Florens, 9.12.: „Die besonderen Charaktere haben ihre eigene
+   Klasse“; Auswahl: je Held eine eigene Klasse). Doc: claude/klassen.md
+   Je Held (HERO: Wanderer, Volkshelden, Gefährten) ein Klassenname und fünf Merkmale nach Rang (zwei ab I, je eines
+   ab II, III, IV) – aus seiner Geschichte. Beim Aufstieg wählt er nur aus diesen (33-klassen.js, klRoll).
+   Neuer Held: Eintrag in HKL (Name der Klasse, Merkmale [Name, Wirkung, ab Rang]). */
+
+const HKL = {
+  wKA: ['Wanderklinge', [['Graue Klinge', { atk: 1 }, 1], ['Erster Schnitt', { ini: 1 }, 1], ['Tödliche Ruhe', { tr: { crit: 0.1 } }, 2], ['Klingenecho', { tr: { echo: 0.15 } }, 3], ['Namenloser Zorn', { tr: { pierceM: 1 } }, 4]]],
+  wMI: ['Söldnerkapitänin', [['Alte Kompanie', { ld: 1 }, 1], ['Banner hoch', { tr: { banner: 1 } }, 1], ['Söldnerdrill', { arm: 1 }, 2], ['Sturmfeder', { ald: 1 }, 3], ['Das Banner fällt nie', { tr: { unbr: 1 } }, 4]]],
+  wAN: ['Pestarzt', [['Schnabelmaske', { tr: { imm: 1 } }, 1], ['Aderlass', { heal: 1 }, 1], ['Pestkräuter', { hpP: 10 }, 2], ['Dreimal überlebt', { tr: { rg: 0.2 } }, 3], ['Der letzte Atemzug', { tr: { revive: 1 } }, 4]]],
+  wNA: ['Spiegelseherin', [['Blick in den Spiegel', { vis: 1 }, 1], ['Splitterblitz', { bolt: 1 }, 1], ['Die letzte Schlacht', { tr: { fear: 1 } }, 2], ['Gesichtslos', { tr: { mist: 1 } }, 3], ['Spiegelseele', { tr: { soul: 1 } }, 4]]],
+  hBA1: ['Unbeugsamer', [['Siebte Narbe', { hpP: 10 }, 1], ['Blutaxt', { atk: 1 }, 1], ['Fehdeschwur', { tr: { hunt: 1 } }, 2], ['Kein Schritt zurück', { tr: { unbr: 1 } }, 3], ['Axtsturm', { tr: { echo: 0.2 } }, 4]]],
+  hBA2: ['Ahnenstimme', [['Ahnenflüstern', { heal: 1 }, 1], ['Aschensegen', { ald: 1 }, 1], ['Geisterwacht', { tr: { guard: 0.1 } }, 2], ['Quell der Ahnen', { tr: { mend: 0.3 } }, 3], ['Totenruf', { tr: { soul: 1 } }, 4]]],
+  hBA3: ['Stammeskönig', [['Zwölf Stämme', { aura: 1 }, 1], ['Sturmhorn', { tr: { banner: 1 } }, 1], ['Bebende Steppe', { ini: 1 }, 2], ['Königsruf', { ald: 1 }, 3], ['Sturmbringer', { tr: { dread: 1 } }, 4]]],
+  hDE1: ['Schattenwächterin', [['Lautlos', { ini: 1 }, 1], ['Schattenklinge', { atk: 1 }, 1], ['Nachtdorn', { th: 1 }, 2], ['Ungesehen', { tr: { dodge: 0.15 } }, 3], ['Tödlicher Schatten', { tr: { crit: 0.15 } }, 4]]],
+  hDE2: ['Eishexe', [['Winterherz', { bolt: 1 }, 1], ['Eishauch', { tr: { root: 1 } }, 1], ['Kalte Haut', { arm: 1 }, 2], ['Frostkette', { tr: { chain: 0.3 } }, 3], ['Ewiger Winter', { tr: { gravity: 1 } }, 4]]],
+  hDE3: ['Mordpriesterin', [['Roter Mond', { aura: 1 }, 1], ['Opfermesser', { tr: { hunt: 1 } }, 1], ['Blutweihe', { tr: { ls: 1 } }, 2], ['Mondkult', { tr: { sap: 1 } }, 3], ['Blutmond', { tr: { dread: 1 } }, 4]]],
+  hZW1: ['Torhüter', [['Torwacht', { arm: 1 }, 1], ['Steinbart', { hpP: 10 }, 1], ['Wall aus Schilden', { tr: { ward: 1 } }, 2], ['Das Tor fiel nie', { tr: { unbr: 1 } }, 3], ['Berggleich', { tr: { guard: 0.15 } }, 4]]],
+  hZW2: ['Donnerrohrmeister', [['Doppelte Ladung', { atk: 1 }, 1], ['Brennender Bart', { tr: { burn: 1 } }, 1], ['Schnelles Laden', { tr: { haste: 0.15 } }, 2], ['Eisenhagel', { tr: { jump: 0.3 } }, 3], ['Großer Donner', { tr: { stun: 1 } }, 4]]],
+  hZW3: ['Hochkönig', [['Krone unter dem Berg', { aura: 1 }, 1], ['Grollbuch', { tr: { hunt: 1 } }, 1], ['Ahnenwacht', { rward: 1 }, 2], ['Königsstandarte', { tr: { banner: 1 } }, 3], ['Unvergessen', { tr: { revive: 1 } }, 4]]],
+  hOR1: ['Schinder', [['Eisenkiefer', { arm: 1 }, 1], ['Grubenpeitsche', { ld: 1 }, 1], ['Schinderblick', { tr: { fear: 1 } }, 2], ['Trollbiss', { tr: { ls: 1 } }, 3], ['Herr der Gruben', { tr: { steady: 1 } }, 4]]],
+  hOR2: ['Schwarzer Ritter', [['Lanzengang', { atk: 1 }, 1], ['Schwarze Rüstung', { arm: 1 }, 1], ['Ohne Gnade', { tr: { hunt: 1 } }, 2], ['Niederreiten', { tr: { push: 1, impact: 1 } }, 3], ['Lachender Tod', { tr: { dread: 1 } }, 4]]],
+  hOR3: ['Keilerkönig', [['Keilerhatz', { spd: 0.5 }, 1], ['Hauerkrone', { aura: 1 }, 1], ['Verbrannte Weide', { tr: { crush: 1 } }, 2], ['Rudel der Hauer', { atk: 1, ini: 1 }, 3], ['Stampede', { tr: { impact: 1 } }, 4]]],
+  hHE1: ['Sonnentorhüterin', [['Erstes Licht', { ini: 1 }, 1], ['Sonnenspeer', { atk: 1 }, 1], ['Torwacht', { arm: 1 }, 2], ['Morgenglanz', { tr: { holy: 1 } }, 3], ['Das Sonnentor', { tr: { ward: 1 } }, 4]]],
+  hHE2: ['Erzmagierin', [['Lichtweben', { bolt: 1 }, 1], ['Mittagsglanz', { tr: { glare: 1 } }, 1], ['Sonnenkette', { tr: { chain: 0.3 } }, 2], ['Lichtschild', { tr: { guard: 0.15 } }, 3], ['Mittag in der Nacht', { tr: { storm: 0.5 } }, 4]]],
+  hHE3: ['Prinz', [['Weiße Flamme', { aura: 1 }, 1], ['Prinzenwacht', { rward: 1 }, 1], ['Hofstaat', { ald: 1 }, 2], ['Totgesagt', { hpP: 10 }, 3], ['Dritte Wiederkehr', { tr: { revive: 1 } }, 4]]],
+  hGR1: ['Galgenbaum', [['Tiefe Wurzeln', { tr: { steady: 1 } }, 1], ['Rinde', { arm: 1 }, 1], ['Der Strick', { tr: { root: 1 } }, 2], ['Gedächtnis', { tr: { hunt: 1 } }, 3], ['Galgenfrucht', { tr: { dread: 1 } }, 4]]],
+  hGR2: ['Verwelkte', [['Welkende Hand', { bolt: 1 }, 1], ['Sporenwolke', { tr: { splash: 1 } }, 1], ['Totes Laub', { tr: { mist: 1 } }, 2], ['Fäulnis', { tr: { drain: 1 } }, 3], ['Sterbender Hain', { tr: { gravity: 1 } }, 4]]],
+  hGR3: ['Krähenherrin', [['Tausend Augen', { vis: 1 }, 1], ['Krähenschwarm', { aura: 1 }, 1], ['Aasfresser', { tr: { sap: 1 } }, 2], ['Schwarze Wolke', { tr: { fear: 1 } }, 3], ['Rabenmutter', { tr: { soul: 1 } }, 4]]],
+  hMB1: ['Schilfkapitän', [['Nasse Füße', { tr: { tread: 1 } }, 1], ['Langfinger', { ini: 1 }, 1], ['Schilfboot', { spd: 0.5 }, 2], ['Überall zugleich', { tr: { dodge: 0.15 } }, 3], ['Beutezug', { tr: { hunt: 1 } }, 4]]],
+  hMB2: ['Blutsaugerin', [['Egelkur', { heal: 1 }, 1], ['Fauler Saft', { tr: { plague: 1 } }, 1], ['Saugmund', { hpP: 10 }, 2], ['Faulseequell', { tr: { mend: 0.3 } }, 3], ['Der Preis', { tr: { drain: 1 } }, 4]]],
+  hMB3: ['Rattenhirte', [['Die Glocke', { tr: { banner: 1 } }, 1], ['Rattenflut', { aura: 1 }, 1], ['Seuchenpredigt', { tr: { plague: 1 } }, 2], ['Moorweihe', { ald: 1 }, 3], ['Pestsegen', { tr: { sap: 1 } }, 4]]],
+  wMT: ['Vorreiter', [['Erster an der Furt', { ini: 1 }, 1], ['Wegbereiter', { tr: { tread: 1 } }, 1], ['Vorstoß', { spd: 0.5 }, 2], ['Bahnbrecher', { tr: { push: 1 } }, 3], ['Immer schon da', { tr: { blink: 1 } }, 4]]],
+  wRE: ['Spieler', [['Glückswurf', { tr: { crit: 0.1 } }, 1], ['Doppelt oder nichts', { atk: 1 }, 1], ['Gezinkte Würfel', { tr: { dodge: 0.1 } }, 2], ['Hoher Einsatz', { tr: { echo: 0.15 } }, 3], ['Alles auf eine Karte', { tr: { bloodP: 1 } }, 4]]],
+  wMH: ['Herausforderer', [['Fehdehandschuh', { atk: 1 }, 1], ['Komm nur her', { tr: { pull: 1 } }, 1], ['Ungeschlagen', { ld: 1 }, 2], ['Gegen alle', { tr: { echo: 0.15 } }, 3], ['Riesentöter', { tr: { pierceM: 1 } }, 4]]],
+  wPH: ['Denker', [['Drei Züge voraus', { ini: 1 }, 1], ['Gedankenschild', { arm: 1 }, 1], ['Berechnet', { aura: 1 }, 2], ['Die Schwachstelle', { tr: { crush: 1 } }, 3], ['Dreißig Züge', { tr: { rewind: 3 } }, 4]]],
+  wKV: ['Regelfuchser', [['Paragraf eins', { arm: 1 }, 1], ['Einspruch', { tr: { dispel: 1 } }, 1], ['Formfehler', { tr: { glare: 1 } }, 2], ['Regelwerk', { rward: 1 }, 3], ['Letzte Instanz', { tr: { guard: 0.15 } }, 4]]],
+  wSI: ['Künstlerin', [['Nachtpinsel', { ini: 1 }, 1], ['Schattenstrich', { tr: { dodge: 0.1 } }, 1], ['Prächtiges Bild', { ald: 1 }, 2], ['Düsteres Meisterwerk', { tr: { dread: 1 } }, 3], ['Lebendes Gemälde', { tr: { mist: 1 } }, 4]]],
+  wMC: ['Experte', [['Kennerblick', { vis: 1 }, 1], ['Schwachstelle', { tr: { crush: 1 } }, 1], ['Die richtige Klinge', { atk: 1 }, 2], ['Er wankt gleich', { tr: { hunt: 1 } }, 3], ['Gutachten', { aura: 1 }, 4]]],
+  wFR: ['Unermüdlicher', [['Ohne Rast', { spd: 0.5 }, 1], ['Träger', { heal: 1 }, 1], ['Zweiter Atem', { tr: { rg: 0.2 } }, 2], ['Weiter, immer weiter', { tr: { haste: 0.15 } }, 3], ['Niemand bleibt liegen', { tr: { revive: 1 } }, 4]]],
+  wFL: ['Weltenbauer', [['Neue Regel', { arm: 1 }, 1], ['Fluss verlegt', { tr: { tread: 1 } }, 1], ['Weltenbau', { rward: 1 }, 2], ['Nachtrag', { tr: { rewind: 3 } }, 3], ['Neue Version', { tr: { revive: 1 } }, 4]]],
+  wQU: ['Hansdampf', [['Ein bisschen Fechten', { atk: 1 }, 1], ['Ein bisschen Flicken', { heal: 1 }, 1], ['Ein bisschen Zaubern', { bolt: 1 }, 2], ['Ein bisschen Kochen', { hpP: 10 }, 3], ['Von allem etwas', { ald: 1, rward: 1 }, 4]]],
+  wBE: ['Hexenmeister', [['Schwarzes Wort', { bolt: 1 }, 1], ['Schuldbuch', { tr: { drain: 1 } }, 1], ['Später zahlen', { tr: { ls: 1 } }, 2], ['Fluchbann', { tr: { dread: 1 } }, 3], ['Seitenende', { tr: { soul: 1 } }, 4]]],
+  wNI: ['Vielbeschäftigter', [['Keine Zeit', { ini: 1 }, 1], ['Drei Dinge zugleich', { tr: { haste: 0.15 } }, 1], ['Unterwegs', { spd: 0.5 }, 2], ['Überall', { tr: { blink: 1 } }, 3], ['Schon erledigt', { tr: { echo: 0.2 } }, 4]]],
+  wGE: ['Chronist', [['Tinte und Feder', { ld: 1 }, 1], ['Steht in der Chronik', { ald: 1 }, 1], ['Kein Wort gebrochen', { tr: { banner: 1 } }, 2], ['Ewiges Andenken', { tr: { sap: 1 } }, 3], ['Letztes Kapitel', { tr: { revive: 1 } }, 4]]],
+  wPL: ['Duellist', [['Halb so groß', { tr: { dodge: 0.1 } }, 1], ['Doppelt so schnell', { ini: 1 }, 1], ['Riposte', { tr: { echo: 0.15 } }, 2], ['Lach nur', { tr: { hunt: 1 } }, 3], ['Le Grand', { tr: { crit: 0.15 } }, 4]]],
+  wLR: ['Dämonenbanner', [['Lichtwort', { bolt: 1 }, 1], ['Bannkreis', { tr: { dispel: 1 } }, 1], ['Man sagt viel', { ld: 1 }, 2], ['Dämonenbann', { tr: { guard: 0.15 } }, 3], ['Der große Bann', { tr: { storm: 0.5 } }, 4]]],
+  wRS: ['Schädelspalter', [['Spalthieb', { atk: 1 }, 1], ['Berufsehre', { tr: { hunt: 1 } }, 1], ['Durch Helm und Schädel', { tr: { pierceM: 1 } }, 2], ['Zweiter Spalt', { tr: { echo: 0.15 } }, 3], ['Meisterspalter', { tr: { stun: 1 } }, 4]]],
+  wGU: ['Wirrkopf', [['Bessere Idee', { bolt: 1 }, 1], ['Pilzrausch', { ini: 1 }, 1], ['Funkensprung', { tr: { jump: 0.3 } }, 2], ['Abkürzung', { tr: { blink: 1 } }, 3], ['Geniestreich', { tr: { chain: 0.4 } }, 4]]],
+  wOC: ['Panzer', [['Eisenhaut', { arm: 1 }, 1], ['Rammstoß', { atk: 1 }, 1], ['Bollwerk', { tr: { guard: 0.15 } }, 2], ['Niemand hält sie', { hpP: 10 }, 3], ['Der Panzer', { tr: { gravity: 1 } }, 4]]],
+  wIL: ['Ranger', [['Fährte', { vis: 1 }, 1], ['Hinter dem Feind', { tr: { shade: 1 } }, 1], ['Jägerpfeil', { atk: 1 }, 2], ['Wie vom Erdboden', { tr: { dodge: 0.15 } }, 3], ['Iltisbiss', { tr: { crit: 0.15 } }, 4]]]
+};
+for (const c in HKL) {
+  if (!HERO[c]) continue;
+  const [n, L] = HKL[c];
+  KLASSE[c] = { n, d: `eigene Klasse von ${HERO[c].n}`, held: 1 };
+  klAdd(c, L.map(([m, fx, ab], i) => [`m${i}`, m, fx, ab]));
+}
 
 /* Autobattler · Neutrale Heere im Feldzug (Florens, 3.12.2026, 09:43; Völker und Einheiten in 19-neutral.js).
    KARTENWAHL: Mit NEUQ.p hält ab Schlacht NEUQ.from ein neutrales Heer eines der Felder (S.rneu = { i: Karte, f: Volk }).
