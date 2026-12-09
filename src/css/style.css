@@ -9926,3 +9926,21 @@ body[data-bt='gear'] #fbBtn {
   color: #9be29a;
   margin: 0 0 12px;
 }
+
+/* Schmiede: Vorschau und Wahl der Paar-Fähigkeit (42-forge-wahl.js) */
+.fgw {
+  margin-top: 6px;
+}
+.fgwk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0;
+}
+.fgwk .btn {
+  flex: 1 1 auto;
+  min-height: 40px;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+/* Ende Schmiede-Wahl */

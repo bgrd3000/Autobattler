@@ -95,17 +95,13 @@
     delete u.eq;
   }
 
-  /* Artefakt: ab Güte 8 mit Zufall */
+  /* 9.12.: kein Zufalls-Artefakt mehr – hohe Güte und jedes Glück geben einen gewöhnlichen Gegenstand */
   {
     const r0 = Math.random;
     Math.random = () => 0;
     o = forgeMake([st('k', 4), st('F', 2), st('F', 2), st('I', 2), st('R', 2)], L);
     Math.random = r0;
-    chk(o.art && FORGE.artN.includes(RELI[o.R.r].n) && RELI[o.R.r].fx.art, 'Artefakt bei Güte 8 und Glück: eigener Name');
-    Math.random = () => 0.99;
-    o = forgeMake([st('k', 4), st('F', 2), st('F', 2), st('I', 2), st('R', 2)], L);
-    Math.random = r0;
-    chk(!o.art, 'ohne Glück kein Artefakt');
+    chk(o && !o.art && !RELI[o.R.r].fx.art && fgParse(o.R.r).art < 0, 'kein Zufalls-Artefakt (Güte 8, Glück 0)');
   }
 
   /* Oberfläche: Schmieden-Knopf und Hinweis */
@@ -139,19 +135,38 @@
     const p5 = RELI[forgeDef(fgKey('u', 5, [st('I', 2)], -1))].use, p6 = RELI[forgeDef(fgKey('u', 6, [st('I', 2)], -1))].use;
     chk(p6.v >= p5.v * 2 - 1, 'Kräuter Güte 6: Trank doppelt (' + p5.v + ' → ' + p6.v + ')');
   }
-  /* Wesen nur als Artefakt: Glück 0 → Wesen, Glück 1 → Gegenstand */
+  /* 9.12.: Wesen-Rezept – Arkan + genau die Steine des Rezepts, alle ab Güte FORGE.wesenQ */
   {
     const kU = Object.keys(ALC).find(k => ALC[k].u && k.length === 2);
-    const mk = () => [st('s', 5), ...[...kU].map(e => st(e.toUpperCase(), 5)), st('F', 5)];
-    const r0 = Math.random;
-    Math.random = () => 0;
-    const us = [], o = forgeMake(mk(), [], us, []);
-    Math.random = () => 0.999;
-    const o2 = forgeMake(mk(), [], [], []);
-    Math.random = r0;
-    chk(o && o.art && us.length === 1 && us[0].t === CREC[ALC[kU].u], 'Artefakt wird zum Wesen (' + (o && o.n) + ')');
-    chk(o2 && !o2.art && o2.R.type === 'rel', 'ohne Glück: Gegenstand');
-    chk(forgeBeing([st('F', 1)], { k: 'k' }) === null, 'ein Stein allein: kein Wesen');
+    const mk = q => [st('a', 5), ...[...kU].map(e => st(e.toUpperCase(), q))];
+    const us = [], o = forgeMake(mk(FORGE.wesenQ), [], us, []);
+    chk(o && o.art && /Wesen-Rezept/.test(o.d) && us.length === 1 && us[0].t === CREC[ALC[kU].u], 'Wesen-Rezept gibt das Wesen (' + (o && o.n) + ')');
+    const L2 = [], o2 = forgeMake(mk(FORGE.wesenQ - 1), L2, [], []);
+    chk(o2 && !o2.art && o2.R.type === 'rel' && /Ein Wesen regt sich/.test(o2.d), 'Steine zu schwach: Gegenstand mit Hinweis');
+    chk(forgeWesen(st('a', 3), [st('F', 3)]) === null && forgeWesen(st('k', 3), mk(3).slice(1)) === null, 'ein Stein oder andere Form: kein Wesen');
+    chk(forgeWesen(st('a', 3), [...mk(3).slice(1), st('F', 3), st('F', 3)].slice(0, 4)) === null, 'mehr Steine als das Rezept: kein Wesen');
+  }
+
+  /* 9.12.: Steinpaare – zwei verschiedene Grundsteine, Fähigkeit nach Wahl; Stärke nach dem schwächeren */
+  {
+    chk(Object.keys(PAAR).length === 10 && Object.values(PAAR).every(L => L.length === 3), '10 Paare mit je 3 Fähigkeiten');
+    chk(Object.values(PAAR).every(L => L.every(o => Object.keys(o.tr(3)).every(t => TRC[t] || FGP.includes(t)))), 'alle Paar-Fähigkeiten bekannt');
+    const p = paarVon('k', [['f', 4], ['b', 2], ['r', 1]]);
+    chk(p && p.k === 'bf' && p.q === 2, 'zwei stärkste Grundsteine zählen, Stärke = schwächerer (' + (p && p.k + p.q) + ')');
+    chk(!paarVon('k', [['f', 3], ['f', 2]]) && !paarVon('u', [['f', 3], ['i', 3]]) && !paarVon('k', [['f', 3], ['l', 3]]), 'kein Paar: eine Sorte, Kräuter, seltener Stein');
+    const ks = [0, 1, 2].map(i => forgeMake([st('k', 3), st('F', 3), st('B', 3)], [], null, null, i));
+    chk(new Set(ks.map(x => x.R.r)).size === 3 && ks.every((x, i) => RELI[x.R.r].fx.paar === PAAR.bf[i].n), 'Wahl landet in Kennung und Gegenstand (' + ks.map(x => RELI[x.R.r].fx.paar).join(', ') + ')');
+    chk(Object.keys(PAAR.bf[0].tr(3)).every(t => t in RELI[ks[0].R.r].tr), 'Fähigkeit am Gegenstand');
+    const pl = forgePlan([st('k', 3), st('F', 3), st('B', 3)], 1);
+    chk(pl && pl.id === ks[1].R.r && pl.paar.k === 'bf', 'Vorschau = Ergebnis, ohne Verbrauch');
+    S.stash = [st('k', 3), st('F', 3), st('B', 3)];
+    S.alc = [0, 1, 2];
+    S.alcPw = null;
+    chk(/data-a="alcPaar"/.test(forgeHint(S.stash)) && forgeHint(S.stash).includes('Entsteht'), 'Fassung zeigt drei Knöpfe und Vorschau');
+    S.phase = 'build';
+    click('alcPaar', '2');
+    click('alcCombine');
+    chk(S.stash.some(x => x.type === 'rel' && RELI[x.r].fx.paar === PAAR.bf[2].n), 'Wahl über die Fassung: ' + PAAR.bf[2].n);
   }
 
   /* KI 1.12.: Talisman an den Charakter, früh warten bis alle Plätze voll, Werkstoff Güte 4+ nicht in alte Ausrüstung */

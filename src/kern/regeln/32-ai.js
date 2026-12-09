@@ -369,7 +369,8 @@ function aiForge(ai, us, r) {
     const use = [pick.w, ...el.slice(0, pick.n)];
     ai.stash = ai.stash.filter(st => !use.includes(st));
     const loot = [];
-    forgeMake(use, loot, us, ai.chr);
+    /* Paar-Fähigkeit: die KI wählt zufällig eine der drei (17-paare.js) */
+    forgeMake(use, loot, us, ai.chr, rnd(3));
     for (const it of loot) {
       if (it.type !== 'rel') continue;
       if (slotOf(it.r) === pick.sl) eqOf(pick.x)[pick.sl] = { r: it.r, q: it.q || 2 };
