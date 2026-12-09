@@ -52,13 +52,39 @@ hookOn('newRun', () => {
 /* Titel des Heeres: Beiname nach Ruf (sonst nach Stil) + Ort des größten Sieges */
 const CHRN = {
   ruf: { '-2': 'Die Schlächter', '-1': 'Die Gnadenlosen', 1: 'Die Ehrenhaften', 2: 'Die Gerühmten' },
-  stil: { reiter: 'Die Sturmreiter', fern: 'Die Pfeilregen', fuss: 'Die Eisernen', spezial: 'Die Bestienmeister' }
+  stil: { reiter: 'Die Sturmreiter', fern: 'Die Pfeilregen', fuss: 'Die Eisernen', spezial: 'Die Bestienmeister' },
+  /* Spielweise, fast nur eine Waffengattung (≥ 60 % der Regimenter) */
+  rein: { reiter: 'Die Hufdonner', fern: 'Die Sehnenreißer', fuss: 'Die Unbeugsamen', spezial: 'Die Wildherren' },
+  /* Volk-eigene Ehrennamen (Florens, 9.12.: „Mehr Titel am Ende für die Bestenliste" – Spielweise, Meilensteine,
+     Volk-eigene Titel). Fehlt ein Volk, gilt „Die Wanderer". */
+  volk: {
+    ba: 'Die Sippenstürmer',
+    de: 'Die Schattenklingen',
+    zw: 'Die Hüter der Tiefe',
+    or: 'Die Eisenritter',
+    he: 'Die Lichtwacht',
+    gr: 'Die Welkenden',
+    mb: 'Die Sumpfbrut'
+  }
 };
+/* Meilensteine vor allem anderen: Feldzug gewonnen, Siegesserie, lange Feldzüge, Fürsten der Wildnis */
+function chronMeilen(L) {
+  if (S.ausSieg) return 'Die Bezwinger aller Heere';
+  let lauf = 0,
+    best = 0;
+  for (const e of L) if (e.k === 'schlacht' && e.x) (lauf = e.x.out === 'win' ? lauf + 1 : 0), (best = Math.max(best, lauf));
+  if (best >= 8) return 'Die Unaufhaltsamen';
+  if ((S.round || 0) >= 40) return 'Die Unvergänglichen';
+  if ((S.bossSiege || 0) >= 2 || L.filter(e => e.k === 'schlacht' && e.x && e.x.out === 'win' && e.x.boss).length >= 2) return 'Die Bestienjäger';
+  if (best >= 5) return 'Die Siegreichen';
+  return '';
+}
 function chronTitle() {
   const L = (S && S.chron) || [],
     lv = typeof rufLv === 'function' ? rufLv() : 0,
     P = typeof spProf === 'function' ? spProf() : null,
-    noun = CHRN.ruf[lv] || (P && CHRN.stil[P.top]) || 'Die Wanderer',
+    rein = P && P.top && P.share && P.share(P.top) >= 0.6 ? CHRN.rein[P.top] : '',
+    noun = chronMeilen(L) || CHRN.ruf[lv] || rein || (P && CHRN.stil[P.top]) || CHRN.volk[S.fac] || 'Die Wanderer',
     wins = L.filter(e => e.k === 'schlacht' && e.x && e.x.out === 'win'),
     sc = e => (S.scB && S.scB[e.r]) || 0,
     best = wins.sort((a, b) => (b.x.crush ? 1 : 0) - (a.x.crush ? 1 : 0) || sc(b) - sc(a))[0];

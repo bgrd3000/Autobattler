@@ -29,11 +29,15 @@ const erbLoad = () => {
 function erbSave() {
   if (!erbOn() || S.erbSaved || (S.round || 0) < ERBQ.min) return;
   S.erbSaved = 1;
+  /* Artefakte namhafter Charaktere (CHR[c].art, Helden und Wanderer) gehören zu ihnen und werden nicht vererbt
+     (Florens, 9.12.: „Erbe: keine Artefakte von namhaften Charakteren") */
+  const heldArt = new Set(Object.keys(CHR).map(c => CHR[c].art && CHR[c].art[0]).filter(Boolean)),
+    erbbar = r => RELI[r] && RELI[r].leg && !heldArt.has(r);
   const rels = [];
   (typeof allCh === 'function' ? allCh() : []).concat(S.units).forEach(o =>
-    Object.values(o.eq || {}).forEach(e => e && e.r && RELI[e.r] && RELI[e.r].leg && rels.push({ r: e.r, q: e.q || 2 }))
+    Object.values(o.eq || {}).forEach(e => e && e.r && erbbar(e.r) && rels.push({ r: e.r, q: e.q || 2 }))
   );
-  S.stash.forEach(s => s.type === 'rel' && RELI[s.r] && RELI[s.r].leg && rels.push({ r: s.r, q: s.q || 2 }));
+  S.stash.forEach(s => s.type === 'rel' && erbbar(s.r) && rels.push({ r: s.r, q: s.q || 2 }));
   rels.sort((a, b) => b.q - a.q);
   const regs = S.units.filter(u => !u.tmp && U[u.t] && !U[u.t].king && (u.tat || u.gn)).sort((a, b) => (b.vw || 0) - (a.vw || 0)),
     beat = S.res && S.res.out !== 'win' && S.opp && S.opp.gn ? S.opp : null;
@@ -93,7 +97,8 @@ EVT.erbe = {
     {
       n: 'Das Erbe bergen',
       d: () => (S.erb.rel && RELI[S.erb.rel.r] ? `Das Artefakt des alten Heeres: <b>${RELI[S.erb.rel.r].n}</b> (Güte ${Math.min(ERBQ.aq, S.erb.rel.q)}) kommt ins Lager.` : 'Kein Artefakt überdauerte.'),
-      ok: () => !!(S.erb.rel && RELI[S.erb.rel.r]),
+      /* auch alte Vermächtnisse: Artefakte namhafter Charaktere werden nicht vererbt */
+      ok: () => !!(S.erb.rel && RELI[S.erb.rel.r] && !Object.keys(CHR).some(c => CHR[c].art && CHR[c].art[0] === S.erb.rel.r)),
       go: () => {
         erbUsed();
         const r = S.erb.rel.r;

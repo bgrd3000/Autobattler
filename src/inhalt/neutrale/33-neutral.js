@@ -27,7 +27,7 @@ const neuOn = () => !!S && !S.mp && !!S.fac,
   neuPick = i => wPick(neuW(bioOf(i))),
   neuVal = L => (L || []).filter(u => !isK(u)).reduce((t, u) => t + (U[u.t].val || 1) * (MULT[u.s] || 1), 0),
   /* das KI-Heer, gegen das diese Runde eigentlich gekämpft würde */
-  neuRef = () => S.ai[(S.round - 1) % S.ai.length];
+  neuRef = () => aiFor(S.round);
 /* ein neutrales Heer für die laufende Runde aufstellen; ref = Vorbild für Zahl und Wert der Regimenter */
 function neuArmy(f, ref) {
   const R = ((ref && ref.army) || []).filter(u => !isK(u)),
@@ -106,7 +106,7 @@ function neuLoot() {
 }
 ROUTETAGS.push(i => {
   if (!S.rneu || S.rneu.i !== i) return '';
-  const nx = S.ai[S.round % S.ai.length];
+  const nx = aiFor(S.round + 1);
   return `<span class="hspec">⚔ <b>${NEUF[S.rneu.f].n}</b> halten dieses Feld – du kämpfst gegen sie statt ${nx ? prName('gegen', nx.n) : 'gegen das nächste Heer'}. Doppelte Beute.</span>`;
 });
 hookOn('round', () => {

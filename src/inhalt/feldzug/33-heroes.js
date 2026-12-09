@@ -36,7 +36,8 @@ if (typeof bauHelden === 'function') bauHelden(HERO);
 const HSITE = ortTeil('ort', false);
 /* Wahrscheinlichkeiten: pack je Pack (nur Einzelspiel), rec je Gütepunkt beim Anwerben (höchstens recMax),
    win nach einem Sieg, spec = ein Feld der Kartenwahl ist besonders; q = Güte der Helden, aq = Güte ihrer Artefakte */
-const HEROQ = { pack: 0.03, rec: 0.04, recMax: 0.25, win: 0.15, spec: 0.35, q: 3, aq: 4 };
+/* Chancen halbiert (Florens, 9.12.: „Nicht zu viele namhafte Charaktere zum Anheuern“ – „Seltener anbieten (halbe Chance)“) */
+const HEROQ = { pack: 0.015, rec: 0.02, recMax: 0.125, win: 0.075, spec: 0.175, q: 3, aq: 4 };
 
 /* anmelden: Charaktere (fac '*', Volk in hf) und Artefakte (Platz ✦ Artefakt) */
 {

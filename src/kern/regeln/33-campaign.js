@@ -194,7 +194,7 @@ function next() {
     /* Auswahl passend zur nächsten Schlacht: im letzten Drittel des Feldzugs große Felder; die Landschaft wechselt
        nur zu Nachbarn (20-biome.js) */
     S.ropts = mapRoute(S.map.i, S.round + 1, mapNb());
-    const nx = S.ai[S.round % S.ai.length];
+    const nx = aiFor(S.round + 1);
     S.msg = `Schlacht ${S.round} geschlagen. Nächster Gegner: ${nx.n} · ${FAC[nx.fac].n}. Wähle das nächste Schlachtfeld.`;
   }
 }
@@ -220,7 +220,7 @@ const DUELQ = { key: '', S: null, pr: null, i: 0, out: [], rest: '', h: 0 };
 const duelKey = () =>
   [S.round, S.map.i, S.map.v || 0, S.map.flip || 0, S.wx, S.opp ? S.opp.n : '', S.ai.map(a => (a.army || []).length).join('.')].join('|');
 function duelPairs() {
-  const oth = S.ai.filter(a => a !== S.opp && a.army && a.army.length),
+  const oth = S.ai.filter(a => a !== S.opp && !a.aus && a.army && a.army.length),
     rest = oth.length % 2 ? oth[(S.round - 1) % oth.length] : null;
   return { pr: oth.filter(a => a !== rest), rest: rest ? rest.n : '' };
 }

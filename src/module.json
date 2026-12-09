@@ -188,6 +188,7 @@
   "inhalt/neutrale/33-boss.js",
   "inhalt/feldzug/33-foe-stimmen.js",
   "inhalt/feldzug/33-gewinn.js",
+  "inhalt/feldzug/33-ausscheiden.js",
   "kern/mp/35-mpcore.js",
   "kern/regeln/36-save.js",
   "kern/gfx/37-gfx-cam.js",

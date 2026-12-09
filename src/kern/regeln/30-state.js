@@ -123,6 +123,13 @@ const NMAX = 8,
   endless = () => !!(S && S.cfg && S.cfg.nb === 0),
   lives = () => (S && S.cfg && LIVESOPT.includes(S.cfg.lives) ? S.cfg.lives : 3),
   NB = () => (endless() ? 0 : (S && S.cfg && S.cfg.nb) || 8),
+  /* KI-Heere, die noch im Feldzug sind (ausgeschiedene: a.aus, inhalt/feldzug/33-ausscheiden.js), und der Gegner
+     einer Runde reihum unter ihnen */
+  aiAktiv = () => (S && S.ai ? S.ai.filter(a => !a.aus) : []),
+  aiFor = r => {
+    const L = aiAktiv().length ? aiAktiv() : S.ai;
+    return L[(r - 1) % L.length];
+  },
   livesLeft = () => lives() - ((S && S.tab && S.tab[''] && S.tab[''].l) || 0),
   /* Länge, nach der sich Kartenwahl und Spätphase richten: im Endlosmodus wie ein Feldzug über 12 Schlachten,
      danach bleibt es bei den großen Feldern */
@@ -364,7 +371,7 @@ function startRound() {
   });
   /* Feldhauptmann nachrüsten (alte Spielstände, Mehrspieler) */
   if (S.fac) ensureGen(S.chr, S.units, S.fac, () => S.uid++);
-  S.opp = S.mp ? S.mpFoe || S.ai[0] : S.ai[(S.round - 1) % S.ai.length];
+  S.opp = S.mp ? S.mpFoe || S.ai[0] : aiFor(S.round);
   S.ai.forEach(a => (a.rp = []));
   openPacks();
   S.ename = S.opp.n + (S.opp.fac ? ' · ' + FAC[S.opp.fac].n : '');

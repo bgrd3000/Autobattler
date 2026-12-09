@@ -29659,6 +29659,13 @@ const NMAX = 8,
   endless = () => !!(S && S.cfg && S.cfg.nb === 0),
   lives = () => (S && S.cfg && LIVESOPT.includes(S.cfg.lives) ? S.cfg.lives : 3),
   NB = () => (endless() ? 0 : (S && S.cfg && S.cfg.nb) || 8),
+  /* KI-Heere, die noch im Feldzug sind (ausgeschiedene: a.aus, inhalt/feldzug/33-ausscheiden.js), und der Gegner
+     einer Runde reihum unter ihnen */
+  aiAktiv = () => (S && S.ai ? S.ai.filter(a => !a.aus) : []),
+  aiFor = r => {
+    const L = aiAktiv().length ? aiAktiv() : S.ai;
+    return L[(r - 1) % L.length];
+  },
   livesLeft = () => lives() - ((S && S.tab && S.tab[''] && S.tab[''].l) || 0),
   /* Länge, nach der sich Kartenwahl und Spätphase richten: im Endlosmodus wie ein Feldzug über 12 Schlachten,
      danach bleibt es bei den großen Feldern */
@@ -29900,7 +29907,7 @@ function startRound() {
   });
   /* Feldhauptmann nachrüsten (alte Spielstände, Mehrspieler) */
   if (S.fac) ensureGen(S.chr, S.units, S.fac, () => S.uid++);
-  S.opp = S.mp ? S.mpFoe || S.ai[0] : S.ai[(S.round - 1) % S.ai.length];
+  S.opp = S.mp ? S.mpFoe || S.ai[0] : aiFor(S.round);
   S.ai.forEach(a => (a.rp = []));
   openPacks();
   S.ename = S.opp.n + (S.opp.fac ? ' · ' + FAC[S.opp.fac].n : '');
@@ -31250,7 +31257,7 @@ function next() {
     /* Auswahl passend zur nächsten Schlacht: im letzten Drittel des Feldzugs große Felder; die Landschaft wechselt
        nur zu Nachbarn (20-biome.js) */
     S.ropts = mapRoute(S.map.i, S.round + 1, mapNb());
-    const nx = S.ai[S.round % S.ai.length];
+    const nx = aiFor(S.round + 1);
     S.msg = `Schlacht ${S.round} geschlagen. Nächster Gegner: ${nx.n} · ${FAC[nx.fac].n}. Wähle das nächste Schlachtfeld.`;
   }
 }
@@ -31276,7 +31283,7 @@ const DUELQ = { key: '', S: null, pr: null, i: 0, out: [], rest: '', h: 0 };
 const duelKey = () =>
   [S.round, S.map.i, S.map.v || 0, S.map.flip || 0, S.wx, S.opp ? S.opp.n : '', S.ai.map(a => (a.army || []).length).join('.')].join('|');
 function duelPairs() {
-  const oth = S.ai.filter(a => a !== S.opp && a.army && a.army.length),
+  const oth = S.ai.filter(a => a !== S.opp && !a.aus && a.army && a.army.length),
     rest = oth.length % 2 ? oth[(S.round - 1) % oth.length] : null;
   return { pr: oth.filter(a => a !== rest), rest: rest ? rest.n : '' };
 }
@@ -31558,7 +31565,8 @@ if (typeof bauHelden === 'function') bauHelden(HERO);
 const HSITE = ortTeil('ort', false);
 /* Wahrscheinlichkeiten: pack je Pack (nur Einzelspiel), rec je Gütepunkt beim Anwerben (höchstens recMax),
    win nach einem Sieg, spec = ein Feld der Kartenwahl ist besonders; q = Güte der Helden, aq = Güte ihrer Artefakte */
-const HEROQ = { pack: 0.03, rec: 0.04, recMax: 0.25, win: 0.15, spec: 0.35, q: 3, aq: 4 };
+/* Chancen halbiert (Florens, 9.12.: „Nicht zu viele namhafte Charaktere zum Anheuern“ – „Seltener anbieten (halbe Chance)“) */
+const HEROQ = { pack: 0.015, rec: 0.02, recMax: 0.125, win: 0.075, spec: 0.175, q: 3, aq: 4 };
 
 /* anmelden: Charaktere (fac '*', Volk in hf) und Artefakte (Platz ✦ Artefakt) */
 {
@@ -36330,11 +36338,15 @@ const erbLoad = () => {
 function erbSave() {
   if (!erbOn() || S.erbSaved || (S.round || 0) < ERBQ.min) return;
   S.erbSaved = 1;
+  /* Artefakte namhafter Charaktere (CHR[c].art, Helden und Wanderer) gehören zu ihnen und werden nicht vererbt
+     (Florens, 9.12.: „Erbe: keine Artefakte von namhaften Charakteren") */
+  const heldArt = new Set(Object.keys(CHR).map(c => CHR[c].art && CHR[c].art[0]).filter(Boolean)),
+    erbbar = r => RELI[r] && RELI[r].leg && !heldArt.has(r);
   const rels = [];
   (typeof allCh === 'function' ? allCh() : []).concat(S.units).forEach(o =>
-    Object.values(o.eq || {}).forEach(e => e && e.r && RELI[e.r] && RELI[e.r].leg && rels.push({ r: e.r, q: e.q || 2 }))
+    Object.values(o.eq || {}).forEach(e => e && e.r && erbbar(e.r) && rels.push({ r: e.r, q: e.q || 2 }))
   );
-  S.stash.forEach(s => s.type === 'rel' && RELI[s.r] && RELI[s.r].leg && rels.push({ r: s.r, q: s.q || 2 }));
+  S.stash.forEach(s => s.type === 'rel' && erbbar(s.r) && rels.push({ r: s.r, q: s.q || 2 }));
   rels.sort((a, b) => b.q - a.q);
   const regs = S.units.filter(u => !u.tmp && U[u.t] && !U[u.t].king && (u.tat || u.gn)).sort((a, b) => (b.vw || 0) - (a.vw || 0)),
     beat = S.res && S.res.out !== 'win' && S.opp && S.opp.gn ? S.opp : null;
@@ -36394,7 +36406,8 @@ EVT.erbe = {
     {
       n: 'Das Erbe bergen',
       d: () => (S.erb.rel && RELI[S.erb.rel.r] ? `Das Artefakt des alten Heeres: <b>${RELI[S.erb.rel.r].n}</b> (Güte ${Math.min(ERBQ.aq, S.erb.rel.q)}) kommt ins Lager.` : 'Kein Artefakt überdauerte.'),
-      ok: () => !!(S.erb.rel && RELI[S.erb.rel.r]),
+      /* auch alte Vermächtnisse: Artefakte namhafter Charaktere werden nicht vererbt */
+      ok: () => !!(S.erb.rel && RELI[S.erb.rel.r] && !Object.keys(CHR).some(c => CHR[c].art && CHR[c].art[0] === S.erb.rel.r)),
       go: () => {
         erbUsed();
         const r = S.erb.rel.r;
@@ -36654,13 +36667,39 @@ hookOn('newRun', () => {
 /* Titel des Heeres: Beiname nach Ruf (sonst nach Stil) + Ort des größten Sieges */
 const CHRN = {
   ruf: { '-2': 'Die Schlächter', '-1': 'Die Gnadenlosen', 1: 'Die Ehrenhaften', 2: 'Die Gerühmten' },
-  stil: { reiter: 'Die Sturmreiter', fern: 'Die Pfeilregen', fuss: 'Die Eisernen', spezial: 'Die Bestienmeister' }
+  stil: { reiter: 'Die Sturmreiter', fern: 'Die Pfeilregen', fuss: 'Die Eisernen', spezial: 'Die Bestienmeister' },
+  /* Spielweise, fast nur eine Waffengattung (≥ 60 % der Regimenter) */
+  rein: { reiter: 'Die Hufdonner', fern: 'Die Sehnenreißer', fuss: 'Die Unbeugsamen', spezial: 'Die Wildherren' },
+  /* Volk-eigene Ehrennamen (Florens, 9.12.: „Mehr Titel am Ende für die Bestenliste" – Spielweise, Meilensteine,
+     Volk-eigene Titel). Fehlt ein Volk, gilt „Die Wanderer". */
+  volk: {
+    ba: 'Die Sippenstürmer',
+    de: 'Die Schattenklingen',
+    zw: 'Die Hüter der Tiefe',
+    or: 'Die Eisenritter',
+    he: 'Die Lichtwacht',
+    gr: 'Die Welkenden',
+    mb: 'Die Sumpfbrut'
+  }
 };
+/* Meilensteine vor allem anderen: Feldzug gewonnen, Siegesserie, lange Feldzüge, Fürsten der Wildnis */
+function chronMeilen(L) {
+  if (S.ausSieg) return 'Die Bezwinger aller Heere';
+  let lauf = 0,
+    best = 0;
+  for (const e of L) if (e.k === 'schlacht' && e.x) (lauf = e.x.out === 'win' ? lauf + 1 : 0), (best = Math.max(best, lauf));
+  if (best >= 8) return 'Die Unaufhaltsamen';
+  if ((S.round || 0) >= 40) return 'Die Unvergänglichen';
+  if ((S.bossSiege || 0) >= 2 || L.filter(e => e.k === 'schlacht' && e.x && e.x.out === 'win' && e.x.boss).length >= 2) return 'Die Bestienjäger';
+  if (best >= 5) return 'Die Siegreichen';
+  return '';
+}
 function chronTitle() {
   const L = (S && S.chron) || [],
     lv = typeof rufLv === 'function' ? rufLv() : 0,
     P = typeof spProf === 'function' ? spProf() : null,
-    noun = CHRN.ruf[lv] || (P && CHRN.stil[P.top]) || 'Die Wanderer',
+    rein = P && P.top && P.share && P.share(P.top) >= 0.6 ? CHRN.rein[P.top] : '',
+    noun = chronMeilen(L) || CHRN.ruf[lv] || rein || (P && CHRN.stil[P.top]) || CHRN.volk[S.fac] || 'Die Wanderer',
     wins = L.filter(e => e.k === 'schlacht' && e.x && e.x.out === 'win'),
     sc = e => (S.scB && S.scB[e.r]) || 0,
     best = wins.sort((a, b) => (b.x.crush ? 1 : 0) - (a.x.crush ? 1 : 0) || sc(b) - sc(a))[0];
@@ -38171,7 +38210,7 @@ const neuOn = () => !!S && !S.mp && !!S.fac,
   neuPick = i => wPick(neuW(bioOf(i))),
   neuVal = L => (L || []).filter(u => !isK(u)).reduce((t, u) => t + (U[u.t].val || 1) * (MULT[u.s] || 1), 0),
   /* das KI-Heer, gegen das diese Runde eigentlich gekämpft würde */
-  neuRef = () => S.ai[(S.round - 1) % S.ai.length];
+  neuRef = () => aiFor(S.round);
 /* ein neutrales Heer für die laufende Runde aufstellen; ref = Vorbild für Zahl und Wert der Regimenter */
 function neuArmy(f, ref) {
   const R = ((ref && ref.army) || []).filter(u => !isK(u)),
@@ -38250,7 +38289,7 @@ function neuLoot() {
 }
 ROUTETAGS.push(i => {
   if (!S.rneu || S.rneu.i !== i) return '';
-  const nx = S.ai[S.round % S.ai.length];
+  const nx = aiFor(S.round + 1);
   return `<span class="hspec">⚔ <b>${NEUF[S.rneu.f].n}</b> halten dieses Feld – du kämpfst gegen sie statt ${nx ? prName('gegen', nx.n) : 'gegen das nächste Heer'}. Doppelte Beute.</span>`;
 });
 hookOn('round', () => {
@@ -38802,6 +38841,74 @@ REPTOP.push(gwBox);
 hookOn('round', () => S && (S.gain = null));
 hookOn('newRun', () => (S.gain = null));
 
+/* Autobattler · Gegner scheiden aus, Endschlacht (Florens, 9.12.: „Ende der Kampagne, Gegner rausschmeißen" –
+   Multiple-Choice: „KI-Heere haben auch Leben" und „Letztes Heer = Endkampf", dazu: „aber KI verliert nur Leben
+   gegen den Spieler").
+   · Jedes KI-Heer hat so viele Leben wie du (lives(), 30-state.js). Es verliert eines nur, wenn es gegen DICH
+     verliert – Schlachten der KI-Heere untereinander kosten nichts.
+   · Bei 0 Leben scheidet es aus (ai.aus = Runde): kein Gegner mehr, keine Schlachten untereinander (aiFor, duelPairs).
+   · Bleibt nur ein Heer übrig, ist jede Schlacht gegen es die Endschlacht: Sieg = Feldzug gewonnen (egal wie viele
+     Leben es noch hat), Niederlage kostet dich wie immer ein Leben.
+   · Mehrspieler: unverändert (S.mp). */
+
+const AUSQ = { on: 1 };
+const aiLeben = a => (a.lp == null ? lives() : a.lp);
+const endSchlacht = () => !!(AUSQ.on && S && !S.mp && S.ai && S.ai.length > 1 && aiAktiv().length === 1 && S.opp === aiAktiv()[0]);
+
+hookOn('battle', r => {
+  if (!AUSQ.on || !S || S.mp || !r || !S.opp || !S.ai.includes(S.opp) || S.opp.aus) return;
+  if (r.out !== 'win') return;
+  const a = S.opp;
+  if (endSchlacht()) a.lp = 0;
+  else a.lp = aiLeben(a) - 1;
+  if (a.lp <= 0) {
+    a.lp = 0;
+    a.aus = S.round;
+    S.ausNeu = a.n;
+  }
+});
+/* nach „Weiter": ausgeschiedenes Heer melden; ist keins mehr übrig, ist der Feldzug gewonnen */
+next = huelle('next', next, function (weiter, ...x) {
+  const r = weiter(...x);
+  if (!AUSQ.on || !S || S.mp) return r;
+  const aus = S.ausNeu;
+  S.ausNeu = null;
+  if (S.phase !== 'over' && S.ai.length > 1 && !aiAktiv().length) {
+    S.phase = 'over';
+    S.won = true;
+    S.ausSieg = S.round;
+    S.msg = `<b>Feldzug gewonnen!</b> ${esc(aus || 'Das letzte Heer')} ist in der Endschlacht gefallen – kein Heer steht dir mehr entgegen. ${S.round} Schlachten.`;
+    LB.sent = false;
+    LB.list = null;
+    lbLoad();
+    return r;
+  }
+  if (aus && S.phase === 'route') {
+    const rest = aiAktiv();
+    S.msg =
+      `<b>${esc(aus)} ist aus dem Feldzug ausgeschieden.</b> ` +
+      (rest.length === 1 ? `Nur noch ${esc(rest[0].n)} steht dir entgegen – die nächste Schlacht ist die Endschlacht. ` : `Noch ${rest.length} Heere im Feldzug. `) +
+      S.msg;
+  } else if (S.phase === 'route' && aiAktiv().length === 1 && S.ai.length > 1)
+    S.msg = `Endschlacht gegen ${esc(aiAktiv()[0].n)}: Ein Sieg entscheidet den Feldzug. ` + S.msg;
+  return r;
+});
+/* Rangliste: Leben der KI-Heere, ausgeschiedene markiert */
+rankHTML = huelle('rankHTML', rankHTML, function (weiter, ...x) {
+  const h = weiter(...x);
+  if (!AUSQ.on || !S || S.mp || !S.ai || S.ai.length < 2) return h;
+  const z = S.ai
+    .map(a => (a.aus ? `<s>${esc(a.n)}</s> <small>ausgeschieden (Schlacht ${a.aus})</small>` : `${esc(a.n)} <small>${'♥'.repeat(Math.max(0, aiLeben(a)))}</small>`))
+    .join(' · ');
+  return h + `<p class="note">Feindliche Heere – Leben verlieren sie nur gegen dich: ${z}</p>`;
+});
+/* Kopfzeile: Endschlacht ankündigen */
+hookOn('render', () => {
+  if (!endSchlacht() || S.phase !== 'build' || typeof document === 'undefined' || !$('status')) return;
+  if (!/Endschlacht/.test($('status').innerHTML))
+    $('status').innerHTML = `<p class="note"><b>Endschlacht</b> gegen ${esc(S.opp.n)} – ein Sieg gewinnt den Feldzug.</p>` + $('status').innerHTML;
+});
+
 /* Autobattler · Mehrspieler-Kern: Spiellogik, die der Server mit derselben Engine ausführt.
    Alles hier braucht kein DOM. Der Server setzt vor jedem Aufruf S auf einen kleinen Zustand
    { round, uid, map } und liest uid danach zurück, damit Einheiten-Nummern eindeutig bleiben. */
@@ -39073,7 +39180,7 @@ function loadRun() {
   try {
     const o = d.S;
     S = o;
-    S.opp = S.ai[o.opp] || S.ai[(S.round - 1) % S.ai.length];
+    S.opp = S.ai[o.opp] || aiFor(S.round);
     S.enemy = o.enemy && S.opp.army ? S.opp.army : null;
     /* neutrales Heer als Gegner dieser Runde (33-neutral.js): es steht nicht in S.ai */
     if (S.neuOpp && S.neuR === S.round) (S.opp = S.neuOpp), (S.enemy = o.enemy ? S.opp.army : null);
@@ -52518,7 +52625,7 @@ function rulesHTML() {
       'Ziel und Ablauf',
       ul([
         endless()
-          ? `Ein Feldzug hat keine feste Zahl Schlachten. Er endet mit deiner ${lives()}. Niederlage (Leben ${livesLeft()}/${lives()}; 1, 3 oder 5 Leben stellst du in den Spieloptionen ein). Gewertet wird der Score aller Schlachten, geteilt durch die Zahl der Leben. Ab Schlacht 9 kommen große Felder. <b>Die Feinde werden stärker:</b> ab Schlacht ${AIX.from} bekommen alle KI-Heere je Schlacht mehr LP, später auch Angriff und Mut – die Kopfzeile zeigt den Stand („Feinde +n %“). Die KI verschmilzt und kombiniert ihre Regimenter planvoll und hält eine Reserve.`
+          ? `Ein Feldzug hat keine feste Zahl Schlachten. Er endet mit deiner ${lives()}. Niederlage – oder mit deinem Sieg, wenn kein feindliches Heer mehr übrig ist (Leben ${livesLeft()}/${lives()}; 1, 3 oder 5 Leben stellst du in den Spieloptionen ein). Gewertet wird der Score aller Schlachten, geteilt durch die Zahl der Leben. Ab Schlacht 9 kommen große Felder. <b>Die Feinde werden stärker:</b> ab Schlacht ${AIX.from} bekommen alle KI-Heere je Schlacht mehr LP, später auch Angriff und Mut – die Kopfzeile zeigt den Stand („Feinde +n %“). Die KI verschmilzt und kombiniert ihre Regimenter planvoll und hält eine Reserve.`
           : `Ein Feldzug hat ${NB()} Schlachten. Wer danach Platz 1 der Rangliste hält, gewinnt den Feldzug.`,
         `<b>Plaketten:</b> Die Form zeigt das Volk – Barbaren gezackt, Dunkelelfen Raute, Zwerge Achteck, Orks Wappenschild, Hochelfen Tropfen; Wesen sind rund. Hell = deine, rot = gegnerische Einheiten. Der Rand zeigt die Stufe (Bronze, Silber, Gold), kleine Zeichen unten rechts die zweite Einheit einer Kombination. Jedes Volk hat sein eigenes Lager.`,
         `<b>Heer und Feld:</b> Deine Armee ist unbegrenzt. Aufs Feld dürfen in Schlacht 1 drei Regimenter, danach je Schlacht eines mehr (höchstens 10). Der Rest wartet in der Reserve.`,
@@ -52531,6 +52638,8 @@ function rulesHTML() {
             ]
           : []),
         `Zwischen den Schlachten zeigt die Rangliste alle Heere: Sieg 3 Punkte, Niederlage 0.`,
+        `<b>Feindliche Heere scheiden aus:</b> Jedes KI-Heer hat so viele Leben wie du und verliert eines nur, wenn es gegen dich verliert (Schlachten untereinander kosten nichts). Bei 0 Leben verlässt es den Feldzug. Bleibt nur noch ein Heer übrig, ist die nächste Schlacht gegen es die <b>Endschlacht</b>: Gewinnst du sie, hast du den Feldzug gewonnen.`,
+        `<b>Bilanz:</b> Nach jeder Schlacht steht in der Kartenwahl, was sich im Heer geändert hat – Regimenter und Charaktere, die gegangen oder gekommen sind, neue und verbrauchte Steine und Gegenstände, verlorene Leben.`,
         `<b>Mehrspieler:</b> Auch hier gibt es keine feste Zahl Schlachten. Wer ein Spiel anlegt, wählt 1, 3 oder 5 Leben für alle Menschen. Wer sie verloren hat, verlässt mit seinem Heer den Feldzug; die anderen spielen weiter, bis kein Mensch mehr übrig ist. Ereignisse, Rede des feindlichen Generals, ruhmreiche Regimenter, Aufträge, Helden nach Siegen, Taten, Ruf, Blutfehde, Übermut und Chronik gibt es auch hier. Ereignisse kommen nach dem Draft, damit niemand am Tisch wartet. Trifft eine Wahl den Gegner und ist er ein Mensch, wirkt sie stattdessen auf dein eigenes Heer (z. B. +3 Angriff statt „Feind fehlt“). Nur im Einzelspiel: Erzfeind, Kartenwahl nach Landschaften, besondere Schlachtfelder, Schatzkarte, Rekruten.`,
         `<b>Spielstand:</b> Das Einzelspiel speichert sich laufend im Browser – „Feldzug fortsetzen“ auf dem Startbildschirm. Je Gerät gibt es einen Feldzug. Wer während einer Schlacht schließt, macht nach der Schlacht weiter; das Ergebnis steht fest. Mehrspieler-Partien liegen auf dem Server und verfallen nach 45 Tagen ohne Zug, allein gestartete (nur du gegen KI) nach 14 Tagen.`,
         `Wetter: ${Object.values(WX)
