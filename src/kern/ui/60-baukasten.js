@@ -180,7 +180,7 @@ function bauStart() {
 #bau button.gross{font-size:18px;padding:10px 20px;background:#c9a24a;color:#15171b;font-weight:600}
 #bau .bk-haupt{display:flex;flex-wrap:wrap;gap:16px;padding:12px;max-width:1100px;margin:0 auto}
 #bau .bk-bild{flex:0 0 280px;position:sticky;top:76px;align-self:flex-start;text-align:center}
-#bau .bk-bild img{width:256px;height:256px;image-rendering:pixelated;border-radius:50%;border:3px solid #8a6d2c;background:#000}
+#bau .bk-bild img{width:256px;height:256px;image-rendering:pixelated;border-radius:6px;border:3px solid #8a6d2c;background:#000}
 #bau .bk-bild .klein{width:64px;height:64px;border-width:2px;margin-top:6px}
 #bau .bk-form{flex:1 1 420px;min-width:0}
 #bau label{display:block;margin:10px 0 4px;color:#c9b88a;font-size:14px}
@@ -201,11 +201,11 @@ function bauStart() {
 #bau .meld{margin:10px 0;padding:10px;border-radius:6px;background:#2a2e36}
 #bau .meld.fehl{background:#5a1a1a}#bau .meld.gut{background:#1f4a2a}
 #bau .held{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid #3a3e46;border-radius:6px;margin:6px 0;background:#1b1e23;width:100%;text-align:left;min-height:0}
-#bau .held img{width:56px;height:56px;image-rendering:pixelated;border-radius:50%;flex:none}
+#bau .held img{width:56px;height:56px;image-rendering:pixelated;border-radius:6px;flex:none}
 #bau .held b{display:block}#bau .held span{color:#9a9080;font-size:14px}
 #bau .karte{border:1px solid #3a3e46;border-radius:8px;padding:10px;margin:10px 0;background:#1b1e23}
 #bau .karte .kopf{display:flex;gap:10px;align-items:center}
-#bau .karte img{width:96px;height:96px;image-rendering:pixelated;border-radius:50%}
+#bau .karte img{width:96px;height:96px;image-rendering:pixelated;border-radius:6px}
 #bau .karte p{margin:6px 0;white-space:pre-wrap}
 #bau .s-ja{border-color:#4a9a5a}#bau .s-nein{border-color:#9a3a3a;opacity:.7}
 #bau .hinweis{color:#9a9080;font-size:14px}

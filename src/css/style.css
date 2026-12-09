@@ -7087,7 +7087,7 @@ button.bpb.multi i {
 }
 .opt.bchr .oi svg,
 .opt.bchr .oi img {
-  border-radius: 50%;
+  border-radius: 4px; /* Porträts eckig (Florens, 6.12./9.12.) */
 }
 
 /* Armeelager (42-armeelager.js): das ganze Heer in einer Spalte, je Regiment eine Karte */
@@ -7203,7 +7203,7 @@ button.bpb.multi i {
   width: 30px;
   height: 30px;
   display: block;
-  border-radius: 50%;
+  border-radius: 4px; /* Porträts eckig (Florens, 6.12./9.12.) */
 }
 .alcn {
   flex: 1 1 auto;
@@ -7733,7 +7733,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   width: 26px;
   height: 26px;
   display: block;
-  border-radius: 50%;
+  border-radius: 4px; /* Porträts eckig (Florens, 6.12./9.12.) */
 }
 .almc b {
   font-weight: 600;
@@ -8624,7 +8624,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   width: 38px;
   height: 38px;
   overflow: hidden;
-  border-radius: 50%;
+  border-radius: 4px; /* Porträts eckig (Florens, 6.12./9.12.) */
 }
 #foeQ .foeqp svg,
 #foeQ .foeqp img {
