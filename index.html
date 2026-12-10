@@ -43852,7 +43852,7 @@ if (typeof lifeSetup === 'function' && typeof lifeFrame === 'function') {
      });
    Zum Ansehen: ?beg=einhorn in der Adresse oder begZeigen('einhorn') in der Konsole (Landschaft egal). */
 /* k: Figuren etwas größer als ganz echt (wie die Fundstücke, FIND_K) – sonst gehen sie auf dem Handy unter */
-const BEG = { arten: [], max: 2, akt: [], karte: null, zwang: null, k: 2.5 };
+const BEG = { arten: [], max: 2, akt: [], karte: null, zwang: null, k: 1.8 };
 function regBeg(k, d) {
   BEG.arten.push(Object.assign({ k, n: k, b: '*', p: 0.1 }, d));
 }
@@ -52489,29 +52489,142 @@ function gfxFinds(R) {
   }
 }
 
-/* Autobattler · Kleine Gebäude im Gelände je Landschaft (Florens, 10.12.2026: „auch gebäude“, claude/karten-details.md).
+/* Autobattler · Kleine Gebäude im Gelände je Landschaft (Florens, 10.12.2026: „auch gebäude“, „Die Gebäude gerne sehr
+   detailreich.“, claude/karten-details.md).
    Ergänzt die Fundstücke (41-terrain-finds.js, FINDS): gleiche Form { k, b, w, ok, d }, gleiche feste Lage je Karte,
-   nur Bild. Gebäude stehen nicht mitten auf der freien Ebene, sondern an Wald, Feld, Dorf oder Wasser (Grasland bleibt
-   ruhig, Details nahe Geländestücken). Maße in Schritten, Licht von oben links. Neue Bauten: Eintrag unten anhängen. */
+   nur Bild. Mit Grafik-Engine wird jedes Fundstück fein aufgelöst gezeichnet (FIND_PX = 20 Bildpunkte je Schritt) –
+   darum Ziegelreihen, Balken, Fenster, Fugen, Moos usw. Gebäude stehen an Wald, Feld, Dorf oder Wasser (Grasland bleibt
+   ruhig). Sicht von oben, leicht schräg: Dach von oben, darunter ein Streifen der Vorderwand. Licht von oben links.
+   Maße in Schritten, alles innerhalb von ±3,3 Schritten um die Mitte (Rand FIND_B / FIND_K). Neue Bauten: Eintrag
+   unten anhängen. */
 
-/* Dach von oben: zwei Hälften (Licht/Schatten), Schlagschatten, optional Schnee */
-function bauDach(g, x, y, w, h, c1, c2, P, schnee) {
-  g.fillStyle = 'rgba(30,20,12,.4)';
-  g.fillRect((x - w / 2 + 0.3) * P, (y - h / 2 + 0.4) * P, w * P, h * P);
-  g.fillStyle = c1;
-  g.fillRect((x - w / 2) * P, (y - h / 2) * P, w * P, (h / 2) * P);
-  g.fillStyle = c2;
-  g.fillRect((x - w / 2) * P, y * P, w * P, (h / 2) * P);
-  g.fillStyle = 'rgba(255,255,255,.18)';
-  g.fillRect((x - w / 2) * P, (y - 0.04) * P, w * P, 0.08 * P);
-  if (schnee) {
-    g.fillStyle = 'rgba(246,250,252,.9)';
-    g.fillRect((x - w / 2) * P, (y - h / 2) * P, w * P, h * 0.4 * P);
-  }
-}
+/* fester Zufall je Gebäude (r) und Teil (k) */
+const bauZ = (r, k) => {
+  const v = Math.sin((r + 1) * 9301.7 + k * 497.3) * 43758.5453;
+  return v - Math.floor(v);
+};
 const bauRect = (g, x, y, w, h, c, P) => {
   g.fillStyle = c;
   g.fillRect(x * P, y * P, w * P, h * P);
+};
+/* Schlagschatten eines Rechtecks nach unten rechts */
+const bauSchatten = (g, x, y, w, h, P) => bauRect(g, x + 0.3, y + 0.35, w, h, 'rgba(30,20,12,.38)', P);
+
+/* Satteldach von oben: Hälften in Licht und Schatten, Ziegel- oder Schindelreihen, First, Traufkante.
+   o: { c: [hell, dunkel, Fuge], art: 'ziegel' | 'stroh' | 'schindel', schnee, moos, r } */
+function bauDach(g, x, y, w, h, P, o) {
+  const [c1, c2, cf] = o.c,
+    x0 = x - w / 2,
+    y0 = y - h / 2,
+    r = o.r || 0;
+  bauRect(g, x0, y0, w, h / 2, c1, P);
+  bauRect(g, x0, y, w, h / 2, c2, P);
+  if (o.art === 'stroh') {
+    /* Halme: kurze Striche quer zum First, Strohlagen */
+    for (let k = 0; k < w * 9; k++) {
+      const sx = x0 + (k + 0.5) / 9,
+        l = 0.25 + bauZ(r, k) * 0.2;
+      bauRect(g, sx, y0 + bauZ(r, k + 50) * (h / 2 - l), 0.03, l, 'rgba(255,240,190,.28)', P);
+      bauRect(g, sx + 0.05, y + bauZ(r, k + 90) * (h / 2 - l), 0.03, l, 'rgba(60,40,10,.25)', P);
+    }
+    for (let s = 0.3; s < h / 2; s += 0.3) {
+      bauRect(g, x0, y - s, w, 0.04, 'rgba(70,50,20,.3)', P);
+      bauRect(g, x0, y + s, w, 0.04, 'rgba(50,34,10,.35)', P);
+    }
+  } else {
+    /* Ziegel/Schindeln: Reihen mit versetzten Fugen, einzelne hellere/dunklere */
+    const rh = o.art === 'schindel' ? 0.22 : 0.17,
+      bw = o.art === 'schindel' ? 0.32 : 0.22;
+    for (let s = 0, n = 0; s < h / 2 - 0.02; s += rh, n++) {
+      for (const [yy, hell] of [[y - s - rh, 1], [y + s, 0]]) {
+        bauRect(g, x0, yy + rh - 0.035, w, 0.035, cf, P);
+        for (let q = (n % 2) * bw * 0.5; q < w; q += bw) bauRect(g, x0 + q, yy, 0.03, rh - 0.035, cf, P);
+        for (let q = 0; q < w / bw - 1; q++)
+          if (bauZ(r, n * 17 + q + hell * 7) < 0.18) bauRect(g, x0 + q * bw + 0.04, yy + 0.02, bw - 0.08, rh - 0.07, hell ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.14)', P);
+      }
+    }
+  }
+  /* First und Traufe */
+  bauRect(g, x0, y - 0.05, w, 0.1, 'rgba(0,0,0,.25)', P);
+  bauRect(g, x0, y - 0.05, w, 0.04, 'rgba(255,255,255,.2)', P);
+  bauRect(g, x0, y0, w, 0.05, 'rgba(255,255,255,.18)', P);
+  bauRect(g, x0 + w - 0.06, y0, 0.06, h, 'rgba(0,0,0,.18)', P);
+  if (o.moos)
+    for (let k = 0; k < 5; k++) fdC(g, x0 + 0.2 + bauZ(r, k + 200) * (w - 0.4), y0 + 0.15 + bauZ(r, k + 210) * (h - 0.3), 0.08 + bauZ(r, k + 220) * 0.1, 'rgba(80,110,50,.55)', P);
+  if (o.schnee) {
+    bauRect(g, x0 - 0.04, y0 - 0.04, w + 0.08, h * 0.45, 'rgba(246,250,252,.95)', P);
+    bauRect(g, x0 - 0.04, y + 0.05, w + 0.08, h * 0.32, 'rgba(226,236,242,.92)', P);
+    for (let k = 0; k < w * 4; k++) bauRect(g, x0 + k * 0.25 + 0.05, y + 0.05 + h * 0.32, 0.12, 0.06 + bauZ(r, k + 300) * 0.12, 'rgba(226,236,242,.92)', P);
+  }
+}
+/* Vorderwand unter der Traufe (Ansicht leicht schräg): Putz, Fachwerk, Stein oder Holz, mit Tür und Fenstern */
+function bauWand(g, x0, y0, w, hw, P, o) {
+  const r = o.r || 0;
+  bauRect(g, x0, y0, w, hw, o.c, P);
+  if (o.art === 'fachwerk') {
+    for (let q = 0; q <= w + 0.01; q += w / 4) bauRect(g, x0 + Math.min(q, w - 0.06), y0, 0.06, hw, '#4a3220', P);
+    bauRect(g, x0, y0, w, 0.05, '#4a3220', P);
+    bauRect(g, x0, y0 + hw - 0.05, w, 0.05, '#4a3220', P);
+  } else if (o.art === 'stein') {
+    for (let s = 0, n = 0; s < hw; s += 0.14, n++) {
+      bauRect(g, x0, y0 + s, w, 0.025, 'rgba(0,0,0,.25)', P);
+      for (let q = (n % 2) * 0.12; q < w; q += 0.24) bauRect(g, x0 + q, y0 + s, 0.025, Math.min(0.14, hw - s), 'rgba(0,0,0,.2)', P);
+    }
+  } else if (o.art === 'holz') {
+    for (let s = 0; s < hw; s += 0.1) {
+      bauRect(g, x0, y0 + s, w, 0.02, 'rgba(0,0,0,.3)', P);
+      bauRect(g, x0, y0 + s + 0.02, w, 0.02, 'rgba(255,255,255,.1)', P);
+      fdC(g, x0 + 0.03, y0 + s + 0.05, 0.05, '#8a6a44', P);
+      fdC(g, x0 + w - 0.03, y0 + s + 0.05, 0.05, '#8a6a44', P);
+    }
+  }
+  /* Tür mit Brettern und Griff */
+  if (o.tuer != null) {
+    bauRect(g, x0 + o.tuer, y0 + hw * 0.25, 0.28, hw * 0.75, '#3a2616', P);
+    bauRect(g, x0 + o.tuer + 0.03, y0 + hw * 0.28, 0.22, hw * 0.72, '#5a3c22', P);
+    bauRect(g, x0 + o.tuer + 0.13, y0 + hw * 0.28, 0.02, hw * 0.72, '#3a2616', P);
+    fdC(g, x0 + o.tuer + 0.2, y0 + hw * 0.65, 0.025, '#c8a860', P);
+  }
+  /* Fenster mit Läden, Sprossen, mal mit Licht */
+  (o.fenster || []).forEach(fx => {
+    const fy = y0 + hw * 0.3;
+    bauRect(g, x0 + fx - 0.06, fy, 0.06, 0.2, o.laden || '#3a5a2a', P);
+    bauRect(g, x0 + fx + 0.2, fy, 0.06, 0.2, o.laden || '#3a5a2a', P);
+    bauRect(g, x0 + fx, fy, 0.2, 0.2, '#2a2a30', P);
+    bauRect(g, x0 + fx + 0.02, fy + 0.02, 0.07, 0.07, bauZ(r, fx * 10) < 0.4 ? 'rgba(255,214,120,.9)' : 'rgba(140,170,190,.8)', P);
+    bauRect(g, x0 + fx + 0.09, fy, 0.02, 0.2, '#5a4a3a', P);
+    bauRect(g, x0 + fx, fy + 0.09, 0.2, 0.02, '#5a4a3a', P);
+  });
+  /* Schatten unter der Traufe und Sockel */
+  bauRect(g, x0, y0, w, 0.06, 'rgba(0,0,0,.35)', P);
+  bauRect(g, x0, y0 + hw - 0.04, w, 0.04, 'rgba(0,0,0,.25)', P);
+}
+/* Schornstein von oben, ggf. mit Schneehaube */
+function bauSchlot(g, x, y, P, schnee) {
+  bauRect(g, x + 0.08, y + 0.1, 0.3, 0.3, 'rgba(30,20,12,.35)', P);
+  bauRect(g, x, y, 0.3, 0.3, '#7a6a5a', P);
+  bauRect(g, x, y, 0.3, 0.06, '#9a8a78', P);
+  bauRect(g, x + 0.06, y + 0.06, 0.18, 0.18, '#1e1a18', P);
+  if (schnee) bauRect(g, x - 0.02, y - 0.03, 0.34, 0.06, '#f4f8fa', P);
+}
+/* Holzscheit von vorn (Jahresringe) */
+const bauScheit = (g, x, y, rr, P) => {
+  fdC(g, x, y, rr, '#8a6040', P);
+  fdC(g, x, y, rr * 0.7, '#c8a070', P);
+  fdC(g, x, y, rr * 0.25, '#8a6040', P);
+};
+const bauBusch = (g, x, y, s, P) => {
+  fdC(g, x + 0.08, y + 0.1, s, 'rgba(20,30,10,.35)', P);
+  fdC(g, x, y, s, '#3e6a2e', P);
+  fdC(g, x - s * 0.3, y - s * 0.3, s * 0.55, '#58883c', P);
+};
+const bauBlumen = (g, x, y, r, P) => {
+  for (let k = 0; k < 7; k++) fdC(g, x + (bauZ(r, k + 400) - 0.5) * 0.8, y + (bauZ(r, k + 410) - 0.5) * 0.5, 0.05, ['#f0d24a', '#e86a5a', '#b48ad2', '#f4f0e0'][k % 4], P);
+};
+/* Vogel/Huhn von oben */
+const bauVogel = (g, x, y, a, c, kopf, P) => {
+  fdE(g, x, y, 0.12, 0.07, a, c, P);
+  fdC(g, x + Math.cos(a) * 0.1, y + Math.sin(a) * 0.1, 0.04, kopf, P);
 };
 
 FINDS.push(
@@ -52521,14 +52634,39 @@ FINDS.push(
     w: 0.8,
     ok: C => C.open && (C.nearF || C.nearField),
     d: (g, x, y, r, P, C) => {
-      bauDach(g, x, y, 1.5, 2.2, '#a85a3a', '#8a4430', P);
-      /* Glockenturm vorn mit Spitzdach und Kreuz */
-      bauRect(g, x - 0.45, y - 1.75, 0.9, 0.8, '#a49c8c', P);
-      fdC(g, x, y - 1.35, 0.32, '#6a5a4a', P);
-      fdC(g, x - 0.08, y - 1.43, 0.15, '#8a7a68', P);
-      fdL(g, x, y - 1.75, x, y - 2.25, 0.07, '#d8c890', P);
-      fdL(g, x - 0.15, y - 2.08, x + 0.15, y - 2.08, 0.07, '#d8c890', P);
-      fdC(g, x + 1.1, y + 0.9, 0.18, '#b0aa9c', P);
+      /* Trittsteine zur Tür */
+      for (let k = 0; k < 4; k++) fdE(g, x + (bauZ(r, k) - 0.5) * 0.2, y + 1.65 + k * 0.38, 0.17, 0.11, 0, k % 2 ? '#a49c8c' : '#b4ac9c', P);
+      bauSchatten(g, x - 0.8, y - 1.2, 1.6, 2.6, P);
+      bauDach(g, x, y - 0.15, 1.6, 2.1, P, { c: ['#b4623e', '#8e4630', '#6a3222'], art: 'ziegel', moos: C.bio !== 'bluete', r });
+      bauWand(g, x - 0.8, y + 0.9, 1.6, 0.5, P, { c: '#c8bfae', art: 'stein', tuer: 0.66, r });
+      fdC(g, x + 0.06, y + 0.98, 0.06, '#3a4a6a', P);
+      /* Glockenturm: Mauer, Schallöffnungen mit Glocke, Spitzdach, Kreuz */
+      bauSchatten(g, x - 0.42, y - 1.75, 0.84, 0.8, P);
+      bauRect(g, x - 0.42, y - 1.75, 0.84, 0.8, '#b0a898', P);
+      bauRect(g, x - 0.42, y - 1.75, 0.84, 0.08, '#d0c8b8', P);
+      [[-0.3, -1.6], [0.1, -1.6]].forEach(([u, v]) => bauRect(g, x + u, y + v, 0.2, 0.28, '#2a2a30', P));
+      fdC(g, x - 0.2, y - 1.45, 0.06, '#c8a040', P);
+      g.fillStyle = '#7a3a28';
+      g.beginPath();
+      g.moveTo((x - 0.5) * P, (y - 1.75) * P);
+      g.lineTo(x * P, (y - 2.45) * P);
+      g.lineTo((x + 0.5) * P, (y - 1.75) * P);
+      g.fill();
+      g.fillStyle = '#9a4a32';
+      g.beginPath();
+      g.moveTo((x - 0.5) * P, (y - 1.75) * P);
+      g.lineTo(x * P, (y - 2.45) * P);
+      g.lineTo(x * P, (y - 1.75) * P);
+      g.fill();
+      fdL(g, x, y - 2.45, x, y - 2.95, 0.06, '#e0c878', P);
+      fdL(g, x - 0.15, y - 2.78, x + 0.15, y - 2.78, 0.06, '#e0c878', P);
+      /* Bank, Blumen, Busch, Laterne */
+      bauRect(g, x + 0.95, y + 0.9, 0.7, 0.14, '#7a5a3a', P);
+      bauRect(g, x + 0.95, y + 0.9, 0.7, 0.04, '#9a7a54', P);
+      bauBlumen(g, x - 1.2, y + 1.2, r, P);
+      bauBusch(g, x - 1.25, y - 0.5, 0.3, P);
+      fdC(g, x + 0.55, y + 1.5, 0.08, '#2a2a2a', P);
+      fdC(g, x + 0.55, y + 1.5, 0.04, '#ffd878', P);
     }
   },
   {
@@ -52537,15 +52675,43 @@ FINDS.push(
     w: 1,
     ok: C => C.open && C.nearField,
     d: (g, x, y, r, P) => {
-      /* Garten mit Beeten und Zaun */
-      bauRect(g, x - 0.2, y - 1.1, 2.2, 2.2, '#6a5a34', P);
-      for (let k = 0; k < 4; k++) bauRect(g, x + 0.05, y - 0.95 + k * 0.52, 1.75, 0.26, ['#4a7a34', '#5a8a3a', '#8a7a3a', '#4a7a34'][(k + ((r * 4) | 0)) % 4], P);
-      g.strokeStyle = '#8a6a44';
-      g.lineWidth = 0.07 * P;
-      g.strokeRect((x - 0.2) * P, (y - 1.1) * P, 2.2 * P, 2.2 * P);
-      /* Kate mit Strohdach */
-      bauDach(g, x - 1.2, y, 1.6, 1.7, '#c8a860', '#a8884a', P);
-      fdC(g, x - 1.6, y - 0.45, 0.14, '#6a6058', P);
+      /* Garten: Beete mit einzelnen Pflanzen, Zaun aus Pfosten und Latten */
+      const gx = x + 0.1,
+        gy = y - 1.3;
+      bauRect(g, gx, gy, 2.3, 2.6, '#6a5434', P);
+      for (let k = 0; k < 5; k++) {
+        const by = gy + 0.15 + k * 0.5,
+          art = (k + ((r * 5) | 0)) % 4;
+        bauRect(g, gx + 0.15, by, 2, 0.32, '#5a4428', P);
+        for (let q = 0; q < 9; q++) {
+          const px = gx + 0.27 + q * 0.22,
+            py = by + 0.16;
+          if (art === 0) fdC(g, px, py, 0.09, '#5a9a3a', P);
+          else if (art === 1) fdL(g, px, py + 0.08, px, py - 0.1, 0.05, '#7aaa44', P);
+          else if (art === 2) {
+            fdC(g, px, py, 0.07, '#3a7a2a', P);
+            fdC(g, px + 0.03, py - 0.03, 0.035, '#d84a3a', P);
+          } else fdC(g, px, py, 0.06, '#c88a3a', P);
+        }
+      }
+      for (let q = 0; q <= 2.3; q += 0.29) {
+        fdC(g, gx + q, gy, 0.05, '#5a4028', P);
+        fdC(g, gx + q, gy + 2.6, 0.05, '#5a4028', P);
+      }
+      for (let q = 0; q <= 2.6; q += 0.29) fdC(g, gx + 2.3, gy + q, 0.05, '#5a4028', P);
+      [gy, gy + 2.6].forEach(v => bauRect(g, gx, v - 0.02, 2.3, 0.04, '#8a6a44', P));
+      bauRect(g, gx + 2.28, gy, 0.04, 2.6, '#8a6a44', P);
+      /* Kate mit Strohdach, Fachwerkwand, Schornstein */
+      bauSchatten(g, x - 2.15, y - 1.1, 1.9, 2.1, P);
+      bauDach(g, x - 1.2, y - 0.25, 1.9, 1.7, P, { c: ['#cdae66', '#a88a4a', '#806a34'], art: 'stroh', r });
+      bauWand(g, x - 2.15, y + 0.6, 1.9, 0.45, P, { c: '#e8e0cc', art: 'fachwerk', tuer: 0.8, fenster: [0.25, 1.4], r });
+      bauSchlot(g, x - 1.75, y - 0.85, P);
+      /* Hühner, Regentonne, Schubkarre */
+      [[x - 0.6, y + 1.5], [x - 0.3, y + 1.75], [x - 1, y + 1.8]].forEach(([a, b], k) => bauVogel(g, a, b, k * 2, '#f4efe4', '#d83a2a', P));
+      fdC(g, x - 2.35, y + 0.95, 0.17, '#5a4028', P);
+      fdC(g, x - 2.35, y + 0.95, 0.12, '#2a3a44', P);
+      fdL(g, x - 1.7, y + 1.5, x - 1.2, y + 1.3, 0.12, '#7a5a3a', P);
+      fdC(g, x - 1.72, y + 1.52, 0.08, '#3a2a1a', P);
     }
   },
   {
@@ -52554,13 +52720,37 @@ FINDS.push(
     w: 0.8,
     ok: C => C.open && (C.nearV || C.nearField || C.sand),
     d: (g, x, y, r, P, C) => {
-      fdC(g, x + 0.2, y + 0.25, 0.65, SHD, P);
-      fdC(g, x, y, 0.6, C.sand ? '#b89a6a' : '#8c8476', P);
-      fdC(g, x, y, 0.38, '#1e2a30', P);
-      fdC(g, x - 0.08, y - 0.08, 0.12, 'rgba(140,190,220,.5)', P);
-      fdL(g, x - 0.7, y, x + 0.7, y, 0.1, '#6a5034', P);
-      fdL(g, x + 0.7, y, x + 1.4, y - 1.1, 0.08, '#7a5a3a', P);
-      fdC(g, x + 0.25, y + 0.05, 0.12, '#5a4028', P);
+      const st = C.sand ? ['#b89a6a', '#d4b888', '#8a7048'] : ['#8c8476', '#aca494', '#5e584e'];
+      /* gepflasterter Platz */
+      for (let k = 0; k < 14; k++) {
+        const a = (k / 14) * 6.283;
+        fdE(g, x + Math.cos(a) * 1.05, y + Math.sin(a) * 0.95, 0.17, 0.12, a, k % 2 ? st[0] : st[1], P);
+      }
+      fdC(g, x + 0.2, y + 0.28, 0.78, SHD, P);
+      /* Brunnenrand aus Steinen, Wasser mit Spiegelung */
+      fdC(g, x, y, 0.72, st[2], P);
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * 6.283;
+        fdE(g, x + Math.cos(a) * 0.6, y + Math.sin(a) * 0.6, 0.16, 0.11, a + 1.57, k % 3 ? st[0] : st[1], P);
+      }
+      fdC(g, x, y, 0.42, '#14202a', P);
+      fdC(g, x - 0.05, y + 0.05, 0.3, '#22404e', P);
+      fdE(g, x - 0.12, y - 0.08, 0.12, 0.05, -0.5, 'rgba(200,230,250,.45)', P);
+      /* Ziehgerüst: Pfosten, Walze mit Seil, Kurbel, Eimer */
+      fdC(g, x - 0.75, y, 0.09, '#4a3420', P);
+      fdC(g, x + 0.75, y, 0.09, '#4a3420', P);
+      fdL(g, x - 0.75, y, x + 0.75, y, 0.12, '#7a5a3a', P);
+      fdL(g, x - 0.2, y - 0.04, x + 0.2, y - 0.04, 0.14, '#b89a6a', P);
+      fdL(g, x + 0.75, y, x + 0.98, y + 0.22, 0.06, '#5a4028', P);
+      fdL(g, x + 0.98, y + 0.22, x + 1.1, y + 0.15, 0.06, '#5a4028', P);
+      fdC(g, x + 0.05, y + 0.18, 0.13, '#6a4a2a', P);
+      fdC(g, x + 0.05, y + 0.18, 0.08, '#2a3a44', P);
+      /* Tränke und zweiter Eimer */
+      bauRect(g, x - 1.7, y + 0.6, 0.9, 0.35, '#6a4a2a', P);
+      bauRect(g, x - 1.63, y + 0.66, 0.76, 0.23, '#3a5a6a', P);
+      bauRect(g, x - 1.6, y + 0.68, 0.3, 0.05, 'rgba(220,240,255,.5)', P);
+      fdC(g, x + 1.2, y + 0.8, 0.14, '#7a5a3a', P);
+      fdC(g, x + 1.2, y + 0.8, 0.09, '#3a4a54', P);
     }
   },
   {
@@ -52569,24 +52759,48 @@ FINDS.push(
     w: 0.6,
     ok: C => C.open && C.h > 0.25,
     d: (g, x, y, r, P, C) => {
-      fdC(g, x + 0.35, y + 0.45, 1.3, SHD, P);
-      const st = C.bio === 'asche' ? ['#4a4440', '#5e5650'] : ['#8c8476', '#a49c8c'];
-      /* Mauerring, an einer Seite eingestürzt */
-      g.strokeStyle = st[0];
-      g.lineWidth = 0.5 * P;
-      g.beginPath();
-      g.arc(x * P, y * P, 0.95 * P, r * 6, r * 6 + 4.6);
-      g.stroke();
-      g.strokeStyle = st[1];
-      g.lineWidth = 0.2 * P;
-      g.beginPath();
-      g.arc((x - 0.05) * P, (y - 0.07) * P, 1.05 * P, r * 6 + 0.3, r * 6 + 4.2);
-      g.stroke();
-      fdC(g, x, y, 0.65, C.snow ? '#e8eef2' : '#5a5a3a', P);
-      /* Trümmer, wo die Mauer fehlt */
-      const a = r * 6 + 5.4;
-      for (let k = 0; k < 5; k++) fdC(g, x + Math.cos(a + k * 0.2) * (1.2 + k * 0.25), y + Math.sin(a + k * 0.2) * (1.2 + k * 0.25), 0.22 - k * 0.02, st[k % 2], P);
-      if (C.snow) fdE(g, x - 0.3, y - 0.5, 0.5, 0.2, 0.6, 'rgba(246,250,252,.9)', P);
+      const st = C.bio === 'asche' ? ['#4a4440', '#5e5650', '#363230'] : C.bio === 'totes' ? ['#6a6862', '#7e7c74', '#4a4844'] : ['#8c8476', '#a49c8c', '#6a6458'],
+        a0 = r * 6,
+        bruch = 1.4;
+      fdC(g, x + 0.35, y + 0.45, 1.5, SHD, P);
+      /* Boden innen: Steinplatten, Gras dringt durch */
+      fdC(g, x, y, 1, C.snow ? '#e8eef2' : '#5e5a48', P);
+      for (let k = 0; k < 9; k++) bauRect(g, x - 0.72 + (k % 3) * 0.49, y - 0.72 + ((k / 3) | 0) * 0.49, 0.45, 0.45, bauZ(r, k) < 0.6 ? st[1] : 'rgba(80,110,50,.7)', P);
+      /* Mauerring aus einzelnen Quadern, an einer Stelle eingestürzt */
+      for (let k = 0; k < 30; k++) {
+        if ((k / 30) * 6.283 > 6.283 - bruch) continue;
+        const a = a0 + (k / 30) * 6.283,
+          hoch = bauZ(r, k + 30) < 0.35;
+        g.save();
+        g.translate((x + Math.cos(a) * 1.15) * P, (y + Math.sin(a) * 1.15) * P);
+        g.rotate(a + 1.57);
+        g.fillStyle = 'rgba(0,0,0,.35)';
+        g.fillRect(-0.14 * P, -0.2 * P, 0.3 * P, 0.42 * P);
+        g.fillStyle = hoch ? st[1] : st[0];
+        g.fillRect(-0.12 * P, -0.2 * P, 0.24 * P, 0.38 * P);
+        g.fillStyle = 'rgba(255,255,255,.14)';
+        g.fillRect(-0.12 * P, -0.2 * P, 0.24 * P, 0.06 * P);
+        g.restore();
+      }
+      /* Efeu (im Winter Schnee) an der Mauer */
+      for (let k = 0; k < 6; k++) {
+        const a = a0 + bauZ(r, k + 60) * (6.283 - bruch);
+        fdC(g, x + Math.cos(a) * 1.2, y + Math.sin(a) * 1.2, 0.13, C.snow ? 'rgba(240,246,250,.9)' : '#4a7a34', P);
+      }
+      /* Trümmer vor der Lücke und ein gestürzter Balken */
+      for (let k = 0; k < 9; k++) {
+        const a = a0 - bruch * (0.2 + bauZ(r, k + 80) * 0.6),
+          d = 1.3 + bauZ(r, k + 90) * 1.4,
+          s = 0.12 + bauZ(r, k + 99) * 0.14;
+        g.save();
+        g.translate((x + Math.cos(a) * d) * P, (y + Math.sin(a) * d) * P);
+        g.rotate(bauZ(r, k + 95) * 3);
+        g.fillStyle = k % 3 ? st[0] : st[1];
+        g.fillRect(-s * P, -s * 0.7 * P, s * 2 * P, s * 1.4 * P);
+        g.restore();
+      }
+      const ab = a0 - bruch * 0.5;
+      fdL(g, x + Math.cos(ab) * 0.4, y + Math.sin(ab) * 0.4, x + Math.cos(ab) * 2, y + Math.sin(ab) * 2 + 0.3, 0.14, '#4a3828', P);
     }
   },
   {
@@ -52595,14 +52809,39 @@ FINDS.push(
     w: 0.7,
     ok: C => C.open && C.nearF,
     d: (g, x, y, r, P, C) => {
-      fdC(g, x + 0.25, y + 0.3, 1.1, SHD, P);
-      fdC(g, x, y, 1.05, '#3a3430', P);
-      fdC(g, x - 0.2, y - 0.2, 0.7, '#4a443e', P);
-      fdC(g, x, y, 0.18, '#d8602a', P);
-      fdC(g, x, y, 0.08, '#ffc060', P);
-      /* Holzstoß und Hütte */
-      for (let k = 0; k < 4; k++) fdL(g, x + 1.3, y + 0.5 + k * 0.18, x + 2.1, y + 0.5 + k * 0.18, 0.15, k % 2 ? '#8a6a44' : '#7a5a3a', P);
-      bauDach(g, x - 1.7, y + 0.5, 1, 1.1, '#6a5a3a', '#5a4a2e', P, C.snow);
+      /* Meiler: Kuppel aus Erde und Grassoden, Rauchlöcher mit Glut */
+      fdC(g, x + 0.3, y + 0.35, 1.2, SHD, P);
+      fdC(g, x, y, 1.15, '#3a322c', P);
+      fdC(g, x - 0.15, y - 0.15, 0.85, '#4a4038', P);
+      fdC(g, x - 0.3, y - 0.3, 0.45, '#5a5044', P);
+      for (let k = 0; k < 10; k++) {
+        const a = (k / 10) * 6.283 + r,
+          d = 0.5 + bauZ(r, k) * 0.5;
+        bauRect(g, x + Math.cos(a) * d - 0.12, y + Math.sin(a) * d - 0.08, 0.24, 0.16, bauZ(r, k + 5) < 0.5 ? '#4a5a2e' : '#3e4a28', P);
+      }
+      for (let k = 0; k < 4; k++) {
+        const a = (k / 4) * 6.283 + r * 3;
+        fdC(g, x + Math.cos(a) * 0.65, y + Math.sin(a) * 0.65, 0.07, '#d8602a', P);
+        fdC(g, x + Math.cos(a) * 0.65, y + Math.sin(a) * 0.65, 0.035, '#ffd060', P);
+      }
+      fdC(g, x, y, 0.14, '#1a1410', P);
+      fdC(g, x, y, 0.07, '#ff9040', P);
+      /* Leiter am Meiler */
+      fdL(g, x + 0.3, y + 0.2, x + 1.3, y + 0.75, 0.05, '#8a6a44', P);
+      fdL(g, x + 0.4, y + 0.38, x + 1.2, y + 0.92, 0.05, '#8a6a44', P);
+      for (let k = 1; k < 5; k++) fdL(g, x + 0.3 + k * 0.2, y + 0.2 + k * 0.11, x + 0.4 + k * 0.2, y + 0.38 + k * 0.11, 0.04, '#6a4a2a', P);
+      /* Holzstapel mit Stirnseiten */
+      bauRect(g, x + 1.3, y - 0.9, 1.1, 0.75, '#5a4028', P);
+      for (let q = 0; q < 4; q++) for (let s = 0; s < 3; s++) bauScheit(g, x + 1.42 + q * 0.25 + (s % 2) * 0.1, y - 0.78 + s * 0.24, 0.11, P);
+      /* Rindenhütte des Köhlers */
+      bauSchatten(g, x - 2.3, y + 0.35, 1.1, 1.1, P);
+      bauDach(g, x - 1.75, y + 0.8, 1.1, 0.9, P, { c: ['#6a5a3a', '#54462c', '#3a3020'], art: 'schindel', schnee: C.snow, r });
+      bauWand(g, x - 2.3, y + 1.25, 1.1, 0.3, P, { c: '#5a4430', art: 'holz', tuer: 0.4, r });
+      /* Axt im Hackklotz */
+      fdC(g, x - 1.7, y - 0.5, 0.16, '#7a5a3a', P);
+      fdC(g, x - 1.7, y - 0.5, 0.1, '#b08a5a', P);
+      fdL(g, x - 1.7, y - 0.5, x - 1.4, y - 0.75, 0.05, '#6a4a2a', P);
+      fdL(g, x - 1.75, y - 0.55, x - 1.62, y - 0.42, 0.08, '#9aa0a8', P);
     }
   },
   {
@@ -52611,18 +52850,71 @@ FINDS.push(
     w: 1.4,
     ok: C => C.open,
     d: (g, x, y, r, P) => {
-      fdC(g, x + 0.25, y + 0.35, 1.15, SHD, P);
-      fdC(g, x, y, 1.1, '#d8ccb0', P);
-      fdC(g, x - 0.15, y - 0.15, 0.75, '#e8dec6', P);
-      for (let k = 0; k < 8; k++) {
-        const a = (k / 8) * 6.283;
-        fdL(g, x + Math.cos(a) * 0.25, y + Math.sin(a) * 0.25, x + Math.cos(a) * 1.05, y + Math.sin(a) * 1.05, 0.05, '#9a2c34', P);
+      /* Teppich vor dem Eingang */
+      bauRect(g, x - 0.45, y + 1.15, 0.9, 0.7, '#8a2a2a', P);
+      bauRect(g, x - 0.38, y + 1.22, 0.76, 0.56, '#c8a040', P);
+      bauRect(g, x - 0.3, y + 1.3, 0.6, 0.4, '#6a2020', P);
+      for (let k = 0; k < 3; k++) bauRect(g, x - 0.22 + k * 0.17, y + 1.42, 0.1, 0.16, '#e8d8a8', P);
+      /* Filzkuppel mit Schmuckband und Seilen */
+      fdC(g, x + 0.3, y + 0.38, 1.25, SHD, P);
+      fdC(g, x, y, 1.2, '#cfc2a4', P);
+      fdC(g, x - 0.12, y - 0.12, 0.95, '#e2d8bc', P);
+      g.strokeStyle = '#2c4a7a';
+      g.lineWidth = 0.12 * P;
+      g.beginPath();
+      g.arc(x * P, y * P, 0.98 * P, 0, 7);
+      g.stroke();
+      for (let k = 0; k < 24; k++) {
+        const a = (k / 24) * 6.283;
+        fdC(g, x + Math.cos(a) * 0.98, y + Math.sin(a) * 0.98, 0.035, k % 2 ? '#d9a63c' : '#9a2c34', P);
       }
-      fdC(g, x, y, 0.25, '#5a4a3a', P);
-      /* Pfosten mit Pferd */
-      fdC(g, x + 1.6, y - 0.6, 0.08, '#5a4028', P);
-      fdE(g, x + 1.9, y - 0.2, 0.45, 0.17, 1.2, '#8a5a32', P);
-      fdC(g, x + 2.05, y + 0.22, 0.12, '#7a4a28', P);
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * 6.283;
+        fdL(g, x + Math.cos(a) * 0.3, y + Math.sin(a) * 0.3, x + Math.cos(a) * 0.9, y + Math.sin(a) * 0.9, 0.03, 'rgba(90,60,30,.55)', P);
+      }
+      /* Dachkranz mit Speichen, bemalte Tür nach Süden */
+      fdC(g, x, y, 0.3, '#8a5a2a', P);
+      fdC(g, x, y, 0.22, '#2a1e14', P);
+      fdL(g, x - 0.22, y, x + 0.22, y, 0.04, '#c88a4a', P);
+      fdL(g, x, y - 0.22, x, y + 0.22, 0.04, '#c88a4a', P);
+      bauRect(g, x - 0.2, y + 0.95, 0.4, 0.25, '#c84a2a', P);
+      bauRect(g, x - 0.14, y + 0.99, 0.28, 0.17, '#e8b040', P);
+      /* Feuerstelle mit Kessel */
+      fdC(g, x + 1.55, y + 0.9, 0.28, '#5a5048', P);
+      fdC(g, x + 1.55, y + 0.9, 0.18, '#d8602a', P);
+      fdC(g, x + 1.55, y + 0.9, 0.13, '#2a2624', P);
+      fdC(g, x + 1.52, y + 0.87, 0.06, '#8a8a7a', P);
+      /* Pfosten mit gesatteltem Pferd */
+      fdC(g, x + 1.5, y - 0.8, 0.07, '#5a4028', P);
+      fdL(g, x + 1.5, y - 0.8, x + 1.85, y - 0.55, 0.025, '#3a2a1a', P);
+      g.save();
+      g.translate((x + 2.15) * P, (y - 0.3) * P);
+      g.rotate(1.25);
+      [[0.35, -0.24], [0.35, 0.2], [-0.35, -0.24], [-0.35, 0.2]].forEach(([u, v]) => {
+        g.fillStyle = '#3a2418';
+        g.fillRect((u - 0.04) * P, v * P, 0.08 * P, 0.08 * P);
+      });
+      g.fillStyle = '#8a5a32';
+      g.beginPath();
+      g.ellipse(0, 0, 0.55 * P, 0.2 * P, 0, 0, 7);
+      g.fill();
+      g.fillStyle = '#9a2c34';
+      g.fillRect(-0.15 * P, -0.22 * P, 0.3 * P, 0.44 * P);
+      g.fillStyle = '#d9a63c';
+      g.fillRect(-0.15 * P, -0.04 * P, 0.3 * P, 0.08 * P);
+      g.fillStyle = '#7a4a28';
+      g.beginPath();
+      g.ellipse(0.62 * P, 0, 0.18 * P, 0.11 * P, 0, 0, 7);
+      g.fill();
+      g.strokeStyle = '#2a1a10';
+      g.lineWidth = 0.06 * P;
+      g.beginPath();
+      g.moveTo(0.3 * P, 0);
+      g.lineTo(0.55 * P, 0);
+      g.moveTo(-0.55 * P, 0);
+      g.lineTo(-0.8 * P, 0.05 * P);
+      g.stroke();
+      g.restore();
     }
   },
   {
@@ -52631,14 +52923,25 @@ FINDS.push(
     w: 1.2,
     ok: C => C.open && (C.nearF || C.nearV),
     d: (g, x, y, r, P) => {
-      bauDach(g, x, y, 2, 1.6, '#6a4a2e', '#5a3e26', P, true);
-      g.fillStyle = 'rgba(246,250,252,.85)';
-      g.fillRect((x - 1) * P, (y + 0.1) * P, 2 * P, 0.5 * P);
-      fdC(g, x + 0.6, y - 0.5, 0.15, '#4a4440', P);
-      for (let k = 0; k < 3; k++) fdL(g, x - 1.4, y - 0.6 + k * 0.2, x - 1.4, y + 0.6 + k * 0.2, 0.17, '#7a5a3a', P);
-      fdE(g, x - 1.4, y - 0.7, 0.22, 0.1, 0, '#f4f8fa', P);
-      /* Spuren im Schnee */
-      for (let k = 0; k < 4; k++) fdC(g, x + 0.2 + k * 0.4, y + 1.1 + (k % 2) * 0.15, 0.07, 'rgba(120,140,160,.4)', P);
+      bauSchatten(g, x - 1.05, y - 1, 2.1, 2.1, P);
+      bauDach(g, x, y - 0.25, 2.1, 1.6, P, { c: ['#6a4a2e', '#5a3e26', '#3a2818'], art: 'schindel', schnee: true, r });
+      bauWand(g, x - 1.05, y + 0.55, 2.1, 0.5, P, { c: '#7a5434', art: 'holz', tuer: 1.25, fenster: [0.35], laden: '#8a2a2a', r });
+      /* Eiszapfen an der Traufe */
+      for (let k = 0; k < 9; k++) fdL(g, x - 0.95 + k * 0.23, y + 0.55, x - 0.95 + k * 0.23, y + 0.62 + bauZ(r, k + 500) * 0.14, 0.035, 'rgba(210,235,250,.95)', P);
+      bauSchlot(g, x + 0.45, y - 0.75, P, true);
+      /* Holzstoß mit Schneehaube */
+      bauRect(g, x - 2, y - 0.6, 0.7, 1.3, '#5a4028', P);
+      for (let s = 0; s < 5; s++) for (let q = 0; q < 2; q++) bauScheit(g, x - 1.83 + q * 0.32 + (s % 2) * 0.08, y - 0.45 + s * 0.25, 0.12, P);
+      bauRect(g, x - 2.05, y - 0.68, 0.8, 0.16, '#f4f8fa', P);
+      /* Schlitten, Spuren, Laterne */
+      fdL(g, x + 1.3, y + 1.4, x + 2.2, y + 1.4, 0.05, '#5a4028', P);
+      fdL(g, x + 1.3, y + 1.75, x + 2.2, y + 1.75, 0.05, '#5a4028', P);
+      bauRect(g, x + 1.4, y + 1.35, 0.7, 0.45, '#8a5a32', P);
+      for (let k = 0; k < 3; k++) bauRect(g, x + 1.45 + k * 0.23, y + 1.37, 0.18, 0.41, '#9a6a3e', P);
+      fdL(g, x + 2.2, y + 1.4, x + 2.35, y + 1.28, 0.05, '#5a4028', P);
+      for (let k = 0; k < 6; k++) fdE(g, x + 0.35 + (k % 2) * 0.18, y + 1.25 + k * 0.32, 0.07, 0.1, 0, 'rgba(120,140,160,.45)', P);
+      fdC(g, x - 0.6, y + 1.2, 0.08, '#2a2a2a', P);
+      fdC(g, x - 0.6, y + 1.2, 0.045, '#ffcc66', P);
     }
   },
   {
@@ -52647,16 +52950,35 @@ FINDS.push(
     w: 1.2,
     ok: C => C.open,
     d: (g, x, y, r, P) => {
-      bauRect(g, x - 0.9 + 0.3, y - 0.8 + 0.4, 1.8, 1.6, 'rgba(60,40,20,.35)', P);
-      bauRect(g, x - 0.9, y - 0.8, 1.8, 1.6, '#c89a64', P);
-      bauRect(g, x - 0.75, y - 0.65, 1.5, 1.3, '#d8ac74', P);
-      bauRect(g, x - 0.9, y - 0.8, 1.8, 0.12, '#e8c08a', P);
-      /* Treppe aufs Dach, Krüge, Sonnensegel */
-      for (let k = 0; k < 3; k++) bauRect(g, x + 0.9, y + 0.2 + k * 0.2, 0.4 - k * 0.1, 0.16, '#b08854', P);
-      fdC(g, x - 1.15, y + 0.5, 0.17, '#a85a34', P);
-      fdC(g, x - 1.2, y + 0.85, 0.14, '#b86a3c', P);
-      g.fillStyle = 'rgba(176,52,48,.85)';
-      g.fillRect((x - 0.6) * P, (y - 0.5) * P, 0.7 * P, 0.6 * P);
+      /* Flachdach mit Brüstung, Flecken, Matte mit Datteln */
+      bauSchatten(g, x - 1.1, y - 1, 2.2, 2.1, P);
+      bauRect(g, x - 1.1, y - 1, 2.2, 1.6, '#c89a64', P);
+      bauRect(g, x - 0.95, y - 0.85, 1.9, 1.3, '#d8ae78', P);
+      bauRect(g, x - 1.1, y - 1, 2.2, 0.1, '#e8c890', P);
+      bauRect(g, x - 1.1, y - 1, 0.1, 1.6, '#e0bc84', P);
+      for (let k = 0; k < 5; k++) fdC(g, x - 0.85 + bauZ(r, k) * 1.7, y - 0.7 + bauZ(r, k + 9) * 1.1, 0.1, 'rgba(140,110,70,.35)', P);
+      bauRect(g, x - 0.75, y - 0.65, 0.8, 0.55, '#a87a3a', P);
+      for (let k = 0; k < 10; k++) fdC(g, x - 0.65 + (k % 5) * 0.15, y - 0.52 + ((k / 5) | 0) * 0.25, 0.05, '#6a2a1a', P);
+      /* Sonnensegel gestreift */
+      bauRect(g, x + 0.15, y - 0.7, 0.7, 0.9, '#e8e0cc', P);
+      for (let k = 0; k < 4; k++) bauRect(g, x + 0.15 + k * 0.18, y - 0.7, 0.09, 0.9, '#b03430', P);
+      /* Vorderwand mit vorstehenden Balken, Tür, Fensterchen, Außentreppe */
+      bauWand(g, x - 1.1, y + 0.6, 2.2, 0.5, P, { c: '#b88a54', tuer: 0.95, r });
+      for (let k = 0; k < 6; k++) bauRect(g, x - 0.95 + k * 0.38, y + 0.58, 0.08, 0.12, '#6a4a2a', P);
+      bauRect(g, x - 0.85, y + 0.75, 0.18, 0.15, '#2a2420', P);
+      for (let k = 0; k < 3; k++) bauRect(g, x + 1.1, y - 0.2 + k * 0.25, 0.45 - k * 0.12, 0.2, k % 2 ? '#a07a48' : '#b08854', P);
+      /* Krüge, Palme */
+      fdC(g, x - 1.4, y + 0.95, 0.2, '#a85a34', P);
+      fdC(g, x - 1.44, y + 0.9, 0.08, '#4a2414', P);
+      fdC(g, x - 1.5, y + 1.38, 0.16, '#b86a3c', P);
+      fdC(g, x - 1.53, y + 1.34, 0.06, '#4a2414', P);
+      fdC(g, x + 1.65, y + 1.25, 0.16, 'rgba(30,20,12,.3)', P);
+      for (let k = 0; k < 7; k++) {
+        const a = (k / 7) * 6.283 + r;
+        fdL(g, x + 1.6, y + 1.15, x + 1.6 + Math.cos(a) * 0.8, y + 1.15 + Math.sin(a) * 0.65, 0.14, k % 2 ? '#4a7a2a' : '#5a8a34', P);
+        fdL(g, x + 1.6, y + 1.15, x + 1.6 + Math.cos(a) * 0.75, y + 1.15 + Math.sin(a) * 0.6, 0.03, '#2e5a1e', P);
+      }
+      fdC(g, x + 1.6, y + 1.15, 0.12, '#7a5a2a', P);
     }
   },
   {
@@ -52665,14 +52987,50 @@ FINDS.push(
     w: 1.4,
     ok: C => C.shore || (C.water && C.d < 0.8),
     d: (g, x, y, r, P) => {
-      fdE(g, x + 0.3, y + 0.4, 1.2, 0.9, 0, 'rgba(10,20,20,.35)', P);
-      for (const [a, b] of [[-0.8, -0.6], [0.8, -0.6], [-0.8, 0.6], [0.8, 0.6]]) fdC(g, x + a, y + b, 0.1, '#3a2a1a', P);
-      /* Steg und Schilfdach */
-      fdL(g, x, y + 0.6, x + Math.cos(r * 6) * 2.2, y + 0.6 + Math.abs(Math.sin(r * 6)) * 1.5, 0.3, '#6a5034', P);
-      fdE(g, x, y, 1.05, 0.85, 0, '#8a7a44', P);
-      fdE(g, x - 0.15, y - 0.15, 0.7, 0.55, 0, '#a8985a', P);
-      fdC(g, x, y, 0.15, '#5a4a2a', P);
-      fdE(g, x + 1.2, y + 1.3, 0.55, 0.18, 0.4, '#4a3a24', P);
+      /* Steg aus Bohlen zum Ufer */
+      g.save();
+      g.translate(x * P, y * P);
+      g.rotate(r * 6);
+      g.fillStyle = 'rgba(10,20,20,.35)';
+      g.fillRect(0.9 * P, -0.18 * P, 1.9 * P, 0.5 * P);
+      for (let k = 0; k < 10; k++) {
+        g.fillStyle = k % 2 ? '#6a5034' : '#7a5e3e';
+        g.fillRect((0.8 + k * 0.2) * P, -0.25 * P, 0.17 * P, 0.5 * P);
+      }
+      g.fillStyle = '#3a2a1a';
+      [1, 1.8, 2.6].forEach(u => g.fillRect(u * P, -0.32 * P, 0.08 * P, 0.08 * P));
+      g.restore();
+      /* Pfähle mit Wasserringen, Schatten */
+      fdE(g, x + 0.3, y + 0.45, 1.3, 1, 0, 'rgba(10,20,20,.4)', P);
+      for (const [a, b] of [[-0.85, -0.65], [0.85, -0.65], [-0.85, 0.75], [0.85, 0.75], [0, 0.85]]) {
+        fdC(g, x + a, y + b, 0.1, '#3a2a1a', P);
+        fdE(g, x + a + 0.1, y + b + 0.12, 0.2, 0.06, 0, 'rgba(200,230,230,.3)', P);
+      }
+      /* Plattform, Schilfdach in Lagen mit Bindungen */
+      bauRect(g, x - 0.95, y - 0.75, 1.9, 1.6, '#5a4428', P);
+      fdE(g, x, y - 0.05, 1.1, 0.9, 0, '#7a6a3a', P);
+      fdE(g, x - 0.08, y - 0.12, 0.85, 0.7, 0, '#8e7e46', P);
+      fdE(g, x - 0.14, y - 0.18, 0.58, 0.48, 0, '#a8985a', P);
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * 6.283;
+        fdL(g, x + Math.cos(a) * 0.15, y + Math.sin(a) * 0.12, x + Math.cos(a) * 1.05, y + Math.sin(a) * 0.86, 0.025, 'rgba(60,46,20,.45)', P);
+      }
+      fdC(g, x, y - 0.05, 0.14, '#5a4a2a', P);
+      /* Netz zum Trocknen, Einbaum mit Paddel */
+      g.strokeStyle = 'rgba(200,190,160,.8)';
+      g.lineWidth = 0.025 * P;
+      for (let k = 0; k < 5; k++) {
+        g.beginPath();
+        g.moveTo((x - 1.8 + k * 0.15) * P, (y - 0.9) * P);
+        g.lineTo((x - 1.6 + k * 0.15) * P, (y - 0.2) * P);
+        g.moveTo((x - 1.85) * P, (y - 0.85 + k * 0.15) * P);
+        g.lineTo((x - 1.1) * P, (y - 0.85 + k * 0.15) * P);
+        g.stroke();
+      }
+      fdL(g, x - 1.9, y - 0.95, x - 1.05, y - 0.95, 0.06, '#5a4028', P);
+      fdE(g, x + 1.15, y + 1.45, 0.75, 0.2, 0.4, '#4a3a24', P);
+      fdE(g, x + 1.15, y + 1.45, 0.6, 0.12, 0.4, '#2a2014', P);
+      fdL(g, x + 0.8, y + 1.2, x + 1.6, y + 1.65, 0.04, '#8a6a44', P);
     }
   },
   {
@@ -52681,17 +53039,46 @@ FINDS.push(
     w: 0.9,
     ok: C => C.open,
     d: (g, x, y, r, P) => {
-      bauDach(g, x, y, 1.6, 2, '#6a6a70', '#55555c', P);
-      bauRect(g, x - 0.35, y + 1, 0.7, 0.3, '#2a2a2e', P);
-      fdL(g, x, y - 0.95, x, y - 0.55, 0.08, '#8a8a90', P);
-      /* Grabsteine ringsum, schief */
-      for (let k = 0; k < 6; k++) {
-        const a = k * 1.05 + r * 2,
-          gx = x + Math.cos(a) * 1.9,
-          gy = y + Math.sin(a) * 1.7;
-        fdE(g, gx + 0.08, gy + 0.12, 0.2, 0.1, 0, SHD, P);
-        fdE(g, gx, gy, 0.18, 0.1, a * 0.3, k % 2 ? '#8a8a8e' : '#9a9a9e', P);
+      /* Grabsteine ringsum: gerundet oder Kreuz, Moos */
+      for (let k = 0; k < 7; k++) {
+        const a = k * 0.9 + r * 2,
+          gx = x + Math.cos(a) * 2.1,
+          gy = y + 0.2 + Math.sin(a) * 1.8;
+        if (gy > y + 0.8 && Math.abs(gx - x) < 0.7) continue;
+        fdE(g, gx + 0.1, gy + 0.15, 0.24, 0.12, 0, SHD, P);
+        if (k % 3 === 0) {
+          fdL(g, gx, gy + 0.2, gx, gy - 0.25, 0.08, '#8a8a8e', P);
+          fdL(g, gx - 0.13, gy - 0.1, gx + 0.13, gy - 0.1, 0.07, '#8a8a8e', P);
+        } else {
+          bauRect(g, gx - 0.15, gy - 0.12, 0.3, 0.26, '#8e8e92', P);
+          fdC(g, gx, gy - 0.12, 0.15, '#9a9a9e', P);
+          bauRect(g, gx - 0.08, gy - 0.07, 0.16, 0.03, '#5a5a5e', P);
+        }
+        if (bauZ(r, k) < 0.4) fdC(g, gx - 0.1, gy + 0.08, 0.06, 'rgba(80,110,50,.7)', P);
       }
+      /* Mausoleum: Plattendach, Front mit Säulen, Gittertür, Schädel */
+      bauSchatten(g, x - 0.85, y - 1.1, 1.7, 2.3, P);
+      bauDach(g, x, y - 0.2, 1.7, 1.8, P, { c: ['#7a7a80', '#606066', '#46464c'], art: 'schindel', moos: true, r });
+      bauWand(g, x - 0.85, y + 0.7, 1.7, 0.5, P, { c: '#9a9aa0', art: 'stein', r });
+      [0.08, 0.3, 1.3, 1.52].forEach(u => {
+        bauRect(g, x - 0.85 + u, y + 0.68, 0.1, 0.52, '#c0c0c4', P);
+        bauRect(g, x - 0.85 + u + 0.07, y + 0.68, 0.03, 0.52, '#7a7a80', P);
+      });
+      bauRect(g, x - 0.3, y + 0.84, 0.6, 0.36, '#2a2a2e', P);
+      for (let k = 0; k < 4; k++) bauRect(g, x - 0.26 + k * 0.15, y + 0.86, 0.03, 0.32, '#4a4a50', P);
+      fdC(g, x, y + 0.77, 0.06, '#d8d4c8', P);
+      fdC(g, x - 0.02, y + 0.76, 0.015, '#2a2a2e', P);
+      fdC(g, x + 0.02, y + 0.76, 0.015, '#2a2a2e', P);
+      /* toter Baum mit Krähe */
+      fdL(g, x + 1.5, y - 1, x + 1.6, y - 2, 0.12, '#3a3028', P);
+      fdL(g, x + 1.58, y - 1.6, x + 2, y - 2.05, 0.06, '#3a3028', P);
+      fdL(g, x + 1.55, y - 1.4, x + 1.15, y - 1.85, 0.06, '#3a3028', P);
+      bauVogel(g, x + 1.95, y - 2.1, 0.3, '#1c1a1e', '#2a2a2e', P);
+      /* Kerzen vor der Tür */
+      [-0.45, 0.45].forEach(u => {
+        fdC(g, x + u, y + 1.35, 0.05, '#e8e0cc', P);
+        fdC(g, x + u, y + 1.31, 0.035, '#ffcc55', P);
+      });
     }
   },
   {
@@ -52700,13 +53087,30 @@ FINDS.push(
     w: 0.6,
     ok: C => C.open && C.h > 0.15,
     d: (g, x, y, r, P) => {
-      fdE(g, x + 0.1, y + 0.6, 0.75, 0.14, 0.2, SHD, P);
-      fdL(g, x - 0.6, y + 0.5, x - 0.6, y - 1, 0.14, '#4a3828', P);
-      fdL(g, x - 0.7, y - 0.95, x + 0.6, y - 0.95, 0.12, '#4a3828', P);
-      fdL(g, x - 0.6, y - 0.4, x - 0.15, y - 0.95, 0.07, '#4a3828', P);
-      fdL(g, x + 0.45, y - 0.95, x + 0.45, y - 0.45, 0.04, '#b8a070', P);
-      fdC(g, x + 0.45, y - 0.42, 0.07, '#b8a070', P);
-      fdC(g, x + 1.1, y - 0.3, 0.14, '#1c1a1e', P);
+      /* Podest aus Bohlen mit Treppe und Falltür */
+      bauSchatten(g, x - 1, y - 0.3, 2, 1.2, P);
+      for (let k = 0; k < 8; k++) bauRect(g, x - 1 + k * 0.25, y - 0.3, 0.23, 1.2, k % 2 ? '#6a5038' : '#5e4630', P);
+      for (let k = 0; k < 4; k++) bauRect(g, x + 1, y + 0.1 + k * 0.18, 0.4 - k * 0.08, 0.15, '#4a3828', P);
+      bauRect(g, x - 0.05, y + 0.05, 0.5, 0.5, '#3a2a1c', P);
+      bauRect(g, x - 0.02, y + 0.08, 0.44, 0.44, '#4a3626', P);
+      /* Galgen: Pfosten, Querbalken, Stütze, Seil mit Schlinge, Krähe */
+      fdL(g, x - 0.7, y + 0.6, x - 0.7, y - 1.4, 0.16, '#3a2a1c', P);
+      fdL(g, x - 0.8, y - 1.35, x + 0.4, y - 1.35, 0.14, '#3a2a1c', P);
+      fdL(g, x - 0.7, y - 0.75, x - 0.15, y - 1.35, 0.08, '#3a2a1c', P);
+      fdL(g, x + 0.2, y - 1.35, x + 0.2, y + 0.05, 0.035, '#b8a070', P);
+      g.strokeStyle = '#b8a070';
+      g.lineWidth = 0.035 * P;
+      g.beginPath();
+      g.arc((x + 0.2) * P, (y + 0.18) * P, 0.13 * P, 0, 7);
+      g.stroke();
+      bauVogel(g, x + 0.05, y - 1.42, 0.2, '#1c1a1e', '#2a2a2e', P);
+      /* Krähen am Boden, Schild mit Bekanntmachung */
+      bauVogel(g, x + 1.6, y - 0.6, 0, '#1c1a1e', '#2a2a2e', P);
+      bauVogel(g, x + 1.9, y - 0.3, 1, '#1c1a1e', '#2a2a2e', P);
+      fdL(g, x - 1.5, y + 0.9, x - 1.5, y + 0.3, 0.06, '#4a3828', P);
+      bauRect(g, x - 1.8, y + 0.15, 0.6, 0.3, '#8a7050', P);
+      bauRect(g, x - 1.7, y + 0.23, 0.4, 0.03, '#3a2a1c', P);
+      bauRect(g, x - 1.7, y + 0.31, 0.3, 0.03, '#3a2a1c', P);
     }
   },
   {
@@ -52715,18 +53119,41 @@ FINDS.push(
     w: 1.2,
     ok: C => C.open || C.nearF,
     d: (g, x, y, r, P) => {
-      /* gestufter Sockel, bemoost */
-      bauRect(g, x - 1.3 + 0.3, y - 1.1 + 0.4, 2.6, 2.2, 'rgba(20,30,10,.35)', P);
-      bauRect(g, x - 1.3, y - 1.1, 2.6, 2.2, '#7a7a64', P);
-      bauRect(g, x - 0.95, y - 0.8, 1.9, 1.6, '#8e8e74', P);
-      bauRect(g, x - 0.6, y - 0.5, 1.2, 1, '#a0a084', P);
-      fdC(g, x - 1, y + 0.8, 0.35, 'rgba(70,120,40,.75)', P);
-      fdC(g, x + 0.9, y - 0.7, 0.28, 'rgba(70,120,40,.7)', P);
-      /* Kopf des Götzen mit Augen */
-      fdC(g, x, y, 0.42, '#6a6a56', P);
-      fdC(g, x - 0.06, y - 0.06, 0.32, '#82826a', P);
-      fdC(g, x - 0.13, y - 0.05, 0.06, '#2ad0a0', P);
-      fdC(g, x + 0.13, y - 0.05, 0.06, '#2ad0a0', P);
+      /* Stufenpyramide aus Quadern mit Fugen, Treppe nach Süden */
+      bauSchatten(g, x - 1.5, y - 1.3, 3, 2.6, P);
+      [[1.5, 1.3, '#6e6e5a'], [1.15, 1, '#82826c'], [0.8, 0.7, '#96967e']].forEach(([w, h, c], s) => {
+        bauRect(g, x - w, y - h, w * 2, h * 2, c, P);
+        bauRect(g, x - w, y - h, w * 2, 0.06, 'rgba(255,255,255,.15)', P);
+        for (let q = -w; q < w - 0.05; q += 0.3) bauRect(g, x + q + (s % 2) * 0.15, y - h, 0.025, 0.28, 'rgba(0,0,0,.25)', P);
+        bauRect(g, x - w, y - h + 0.28, w * 2, 0.025, 'rgba(0,0,0,.25)', P);
+      });
+      for (let k = 0; k < 6; k++) bauRect(g, x - 0.3, y + 0.7 + k * 0.1, 0.6, 0.08, k % 2 ? '#8a8a72' : '#9e9e86', P);
+      /* Ranken und Moos */
+      for (let k = 0; k < 8; k++) fdC(g, x - 1.4 + bauZ(r, k) * 2.8, y - 1.2 + bauZ(r, k + 20) * 2.4, 0.12 + bauZ(r, k + 40) * 0.15, 'rgba(60,110,40,.75)', P);
+      fdL(g, x - 1.5, y - 0.4, x - 0.9, y + 0.3, 0.05, '#3a6a2a', P);
+      fdL(g, x + 1.5, y - 0.9, x + 1, y - 0.2, 0.05, '#3a6a2a', P);
+      /* Kopf des Götzen: Federkrone, Ohrpflöcke, Jadeaugen, Zähne */
+      for (let k = 0; k < 7; k++) {
+        const a = Math.PI + (k / 6) * Math.PI;
+        fdL(g, x, y - 0.05, x + Math.cos(a) * 0.65, y - 0.05 + Math.sin(a) * 0.55, 0.12, ['#2a9a6a', '#d8b040', '#c8402a'][k % 3], P);
+      }
+      fdC(g, x, y, 0.45, '#5e5e4c', P);
+      fdC(g, x - 0.06, y - 0.06, 0.36, '#7a7a64', P);
+      fdC(g, x - 0.46, y + 0.05, 0.09, '#d8b040', P);
+      fdC(g, x + 0.46, y + 0.05, 0.09, '#d8b040', P);
+      bauRect(g, x - 0.2, y - 0.12, 0.14, 0.09, '#1e2a20', P);
+      bauRect(g, x + 0.06, y - 0.12, 0.14, 0.09, '#1e2a20', P);
+      fdC(g, x - 0.13, y - 0.08, 0.04, '#3af0b0', P);
+      fdC(g, x + 0.13, y - 0.08, 0.04, '#3af0b0', P);
+      bauRect(g, x - 0.17, y + 0.15, 0.34, 0.08, '#2a2a20', P);
+      for (let k = 0; k < 4; k++) bauRect(g, x - 0.14 + k * 0.08, y + 0.15, 0.04, 0.05, '#d8d4c0', P);
+      /* Opfergaben und Fackeln */
+      [['#e8a030', -0.5], ['#c83a2a', -0.3], ['#e8d040', 0.35]].forEach(([c, u]) => fdC(g, x + u, y + 0.6, 0.07, c, P));
+      [-0.6, 0.6].forEach(u => {
+        fdC(g, x + u, y + 1.25, 0.07, '#4a3020', P);
+        fdC(g, x + u, y + 1.2, 0.06, '#ff9030', P);
+        fdC(g, x + u, y + 1.19, 0.03, '#ffe080', P);
+      });
     }
   },
   {
@@ -52735,21 +53162,38 @@ FINDS.push(
     w: 1,
     ok: C => C.open,
     d: (g, x, y, r, P) => {
-      bauRect(g, x - 1 + 0.25, y - 0.8 + 0.35, 2, 1.6, 'rgba(10,8,6,.35)', P);
-      bauRect(g, x - 1, y - 0.8, 2, 1.6, '#2a2624', P);
-      g.strokeStyle = '#4a4440';
-      g.lineWidth = 0.18 * P;
+      /* Grundriss mit Asche, verkohlte Wände, eingestürzte Sparren */
+      bauSchatten(g, x - 1.1, y - 0.9, 2.2, 1.8, P);
+      bauRect(g, x - 1.1, y - 0.9, 2.2, 1.8, '#2a2624', P);
+      for (let k = 0; k < 7; k++) fdC(g, x - 0.9 + bauZ(r, k) * 1.8, y - 0.7 + bauZ(r, k + 7) * 1.4, 0.15 + bauZ(r, k + 14) * 0.15, '#4a4440', P);
+      g.strokeStyle = '#1a1614';
+      g.lineWidth = 0.2 * P;
       g.beginPath();
-      g.moveTo((x - 1) * P, (y + 0.4) * P);
-      g.lineTo((x - 1) * P, (y - 0.8) * P);
-      g.lineTo((x + 0.6) * P, (y - 0.8) * P);
-      g.moveTo((x + 1) * P, (y - 0.3) * P);
-      g.lineTo((x + 1) * P, (y + 0.8) * P);
-      g.lineTo((x - 0.2) * P, (y + 0.8) * P);
+      g.moveTo((x - 1.1) * P, (y + 0.4) * P);
+      g.lineTo((x - 1.1) * P, (y - 0.9) * P);
+      g.lineTo((x + 0.6) * P, (y - 0.9) * P);
+      g.moveTo((x + 1.1) * P, (y - 0.3) * P);
+      g.lineTo((x + 1.1) * P, (y + 0.9) * P);
+      g.lineTo((x - 0.2) * P, (y + 0.9) * P);
       g.stroke();
-      fdL(g, x - 0.7, y - 0.5, x + 0.6, y + 0.4, 0.14, '#1a1614', P);
-      fdL(g, x - 0.4, y + 0.5, x + 0.5, y - 0.4, 0.12, '#1e1a18', P);
-      fdC(g, x + 0.2, y + 0.1, 0.1, '#c8502a', P);
+      for (let k = 0; k < 11; k++) bauRect(g, x - 1.1 + k * 0.15, y - 0.93, 0.05, 0.06, '#3a3430', P);
+      [[-0.8, -0.6, 0.7, 0.5], [-0.5, 0.6, 0.6, -0.5], [-0.9, 0.1, 0.4, 0.6]].forEach(([a, b, c, d]) => {
+        fdL(g, x + a, y + b, x + c, y + d, 0.14, '#141210', P);
+        fdL(g, x + a, y + b - 0.04, x + c, y + d - 0.04, 0.04, '#3a3430', P);
+      });
+      /* stehen gebliebener Kamin aus Feldsteinen */
+      bauRect(g, x + 0.45, y - 0.75, 0.5, 0.5, '#5e5650', P);
+      for (let k = 0; k < 6; k++) bauRect(g, x + 0.47 + (k % 2) * 0.24, y - 0.73 + ((k / 2) | 0) * 0.16, 0.2, 0.13, k % 3 ? '#6e6660' : '#7e766e', P);
+      bauRect(g, x + 0.57, y - 0.63, 0.26, 0.26, '#141210', P);
+      /* Glut, Rauchfahne, Topf, verkohlter Zaun */
+      [[0.1, 0.2], [-0.4, -0.3], [0.5, 0.5]].forEach(([u, v]) => {
+        fdC(g, x + u, y + v, 0.09, '#a83a1a', P);
+        fdC(g, x + u, y + v, 0.045, '#ffa040', P);
+      });
+      fdE(g, x + 0.9, y - 1.4, 0.5, 0.25, -0.5, 'rgba(120,114,110,.35)', P);
+      fdC(g, x - 1.5, y + 0.9, 0.17, '#3a3634', P);
+      fdC(g, x - 1.5, y + 0.9, 0.1, '#1a1816', P);
+      for (let k = 0; k < 4; k++) fdL(g, x + 1.5, y - 1 + k * 0.5, x + 1.55, y - 0.75 + k * 0.5, 0.08, '#2a2420', P);
     }
   }
 );
