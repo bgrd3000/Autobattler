@@ -1,4 +1,4 @@
-"""Stil-Vergleich: berechnete Stile aller Elemente in festen Spielständen – zum Aufräumen von style.css.
+"""Stil-Vergleich: berechnete Stile aller Elemente in festen Spielständen – zum Aufräumen der Grundstile (css/stil/).
 
   python3 tools/stil-vergleich.py aufnehmen /tmp/stil/vorher      Stile und Bilder ablegen
   python3 tools/stil-vergleich.py aufnehmen /tmp/stil/nachher

@@ -1,0 +1,1381 @@
+/* ═══ Inventar-Leiste, Bau-Kacheln, Güte, Armeelager (Roster und Kacheln) ═══ */
+/* Landschaft in der Kartenwahl (20-biome.js), Ruhm am Regiment (33-glory.js) */
+.scard .sbio {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 6px;
+  border: 1px solid #8a7a5a;
+  border-radius: 9px;
+  font-size: 11px;
+  color: #e8dcc0;
+}
+.tag.gltag {
+  border-color: #b48cff;
+  color: #e6d6ff;
+}
+
+/* Inventar-Leiste beim Bauen (42-inv.js): schwebt über der unteren Knopfleiste, höchstens zwei Zeilen (mehr: darin wischen) */
+.invbar {
+  z-index: 29;
+  pointer-events: none; /* nur die Leiste selbst fängt Berührungen, nicht der Rand daneben */
+}
+.invin {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px 5px;
+  max-height: 53px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  border: 1px solid #c9973a88;
+  border-radius: 8px;
+  background: #14181cf2;
+  box-shadow: 0 -2px 10px #000a;
+}
+.invin::-webkit-scrollbar {
+  display: none;
+}
+/* Güte-Marke vor jeder Gruppe */
+.invq {
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: #c9973a;
+  color: #1a1408;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.invq:not(:first-child) {
+  margin-left: 3px;
+}
+.invq.leer {
+  background: none;
+  color: var(--mut);
+  font-weight: 400;
+}
+/* Stapel: Bild, Kürzel, Anzahl */
+.invc {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  height: 22px;
+  padding: 0 3px 0 1px;
+  border-radius: 6px;
+  background: #ffffff10;
+  white-space: nowrap;
+}
+.invc svg,
+.invc img {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.invc b {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.invc i {
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffd27a;
+}
+.invc i::before {
+  content: '×';
+  opacity: 0.7;
+}
+
+/* Güte beim Bauen hervorgehoben (43-rules.js: qBadge): Zahl, Leiste mit zehn Feldern, Wirkung.
+   Je höher die Stufe, desto auffälliger – 1–3 schlicht, 4–6 Silber, 7–9 Gold mit Schein, 10 Gold mit Glanz.
+   Die ganze Karte des Eintrags bekommt ab Stufe 2 einen farbigen Rand. */
+.gqm {
+  --gc: #b08a5a;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2px 7px;
+  margin-top: 4px;
+  padding: 3px 7px 4px;
+  border: 1px solid var(--gc);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--gc) 14%, #0000);
+  font-style: normal;
+}
+.gqm b {
+  font-size: 13.5px;
+  color: var(--gc);
+  white-space: nowrap;
+}
+.gqm em {
+  grid-column: 1 / -1;
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.gqb {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+.gqb u {
+  flex: 1 1 0;
+  max-width: 14px;
+  height: 7px;
+  border-radius: 2px;
+  background: #ffffff1c;
+  text-decoration: none;
+}
+.gqb u.on {
+  background: var(--gc);
+}
+.gqm.t2 {
+  --gc: #cfd6de;
+}
+.gqm.t2 b {
+  font-size: 14.5px;
+}
+.gqm.t3,
+.gqm.t4 {
+  --gc: #f2c64c;
+  border-width: 2px;
+  box-shadow: 0 0 10px #f2c64c66;
+}
+.gqm.t3 b,
+.gqm.t4 b {
+  font-size: 16px;
+  text-shadow: 0 0 8px #f2c64c88;
+}
+.gqm.t3 .gqb u.on,
+.gqm.t4 .gqb u.on {
+  box-shadow: 0 0 5px #f2c64c;
+}
+.gqm.t4 {
+  background: linear-gradient(110deg, #f2c64c22 30%, #fff3c455 50%, #f2c64c22 70%) 0 0 / 250% 100%, #f2c64c1c;
+  animation: gqglanz 2.6s linear infinite;
+}
+@keyframes gqglanz {
+  from {
+    background-position: 120% 0, 0 0;
+  }
+  to {
+    background-position: -120% 0, 0 0;
+  }
+}
+.opt:has(.gqm.t2) {
+  outline: 1px solid #cfd6de88;
+  outline-offset: -2px;
+}
+.opt:has(.gqm.t3),
+.opt:has(.gqm.t4) {
+  outline: 2px solid #f2c64c;
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gqm.t4 {
+    animation: none;
+  }
+}
+.invg {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.invg:not(:first-child) {
+  margin-left: 3px;
+}
+.invg .invq {
+  margin-left: 0;
+}
+
+/* Verschmelzen mit einem seltenen Regiment: beide Zutaten untereinander, die seltene golden */
+.opt em.min {
+  display: block;
+  font-style: normal;
+}
+.opt em.min i {
+  display: block;
+  font-style: normal;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.opt em.min u {
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--mut);
+  white-space: nowrap;
+}
+
+/* Aufstellen: Sterne und Güte in der Heerliste und im Kopf gut sichtbar (42-deploy.js: dpRank, dpQ) */
+.dpc .dpq {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+  font-style: normal;
+  line-height: 1;
+}
+.dpc .dpq {
+  gap: 2px;
+  max-width: 100%;
+}
+.dpc .dpq .dpg {
+  min-width: 17px;
+  padding: 1px 3px;
+  text-align: center;
+}
+.dpc .dpq b {
+  font-size: 12.5px;
+  letter-spacing: -2px;
+  padding-right: 2px;
+  color: #f2c64c;
+  text-shadow: 0 1px 0 #000;
+}
+.dpg {
+  --gc: #c79a62;
+  flex: none;
+  padding: 1px 4px;
+  border: 1px solid var(--gc);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--gc) 22%, #0b0e11);
+  color: var(--gc);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.dpg.t2 {
+  --gc: #d5dce4;
+}
+.dpg.t3,
+.dpg.t4 {
+  --gc: #f2c64c;
+  background: #f2c64c;
+  color: #1a1408;
+}
+.dpg.t4 {
+  box-shadow: 0 0 7px #f2c64c;
+}
+.dps .dpst {
+  color: #f2c64c;
+  letter-spacing: -1px;
+}
+.dps .dpg {
+  font-size: 12.5px;
+}
+
+/* Paar-Liste: Kombination, für die ein Element-Stein fehlt (19-volk.js, needEl) */
+.opt:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Bauen: Zutaten als Symbole, Güte wählbar (42-build-pick.js) */
+.opt.bopt {
+  cursor: pointer;
+}
+.opt .bps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 3px 0 2px;
+  font-style: normal;
+}
+.bpp {
+  font-style: normal;
+  color: var(--mut);
+}
+.bpb {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 28px;
+  padding: 1px 6px 1px 2px;
+  border: 1px solid #ffffff2a;
+  border-radius: 8px;
+  background: #00000040;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.1;
+}
+.bpb svg,
+.bpb img {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+.bpb b {
+  font-weight: 600;
+}
+.bpb u {
+  min-width: 17px;
+  padding: 1px 3px;
+  border-radius: 8px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+}
+/* mehrere Güten vorhanden: als Knopf erkennbar */
+button.bpb.multi {
+  border-color: #f2c64c;
+  background: #f2c64c1f;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button.bpb.multi i {
+  font-style: normal;
+  font-weight: 700;
+  color: #f2c64c;
+}
+.opt.bchr .oi svg,
+.opt.bchr .oi img {
+  border-radius: 4px; /* Porträts eckig (Florens, 6.12./9.12.) */
+}
+
+/* Armeelager (42-armeelager.js): das ganze Heer in einer Spalte, je Regiment eine Karte */
+.alsum {
+  margin: 2px 0 6px;
+  font-size: 13.5px;
+  color: var(--mut);
+}
+.alsum b {
+  color: var(--ink);
+}
+.alsum .alw,
+.alhint {
+  color: #f2c64c;
+}
+.alhint {
+  margin: 0 0 6px;
+  padding: 5px 8px;
+  border: 1px solid #f2c64c88;
+  border-radius: 8px;
+  background: #f2c64c14;
+  font-size: 13.5px;
+}
+.al {
+  display: grid;
+  gap: 10px;
+}
+.alsec > h4 {
+  margin: 0 0 5px;
+  font-size: 14px;
+}
+.alsec > h4 small {
+  font-weight: 400;
+  color: var(--mut);
+}
+.alr {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 7px;
+  padding: 7px;
+  border: 1px solid var(--line, #6b4a3a);
+  border-radius: 9px;
+  background: #ffffff08;
+}
+.alr.onf {
+  border-color: #6fae6a99;
+}
+.alr.als.sel {
+  border-color: #f2c64c;
+  box-shadow: 0 0 0 1px #f2c64c;
+}
+.alh {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.alh .ti svg {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+.aln {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  justify-items: start;
+  gap: 1px;
+}
+.aln strong {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.aln .dpq {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-style: normal;
+}
+.aln .dpq b {
+  font-size: 14px;
+  letter-spacing: -1px;
+  color: #f2c64c;
+}
+.alf {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #6fae6a33;
+  color: #a6e6a0;
+  font-size: 12px;
+}
+.alr .svs {
+  margin: 0;
+}
+/* Charakter am Regiment bzw. im Stab */
+.alch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 6px;
+  border: 1px solid #c9973a88;
+  border-radius: 8px;
+  background: #c9973a14;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+.alch .ti svg,
+.alch .ti img {
+  width: 30px;
+  height: 30px;
+  display: block;
+  border-radius: 4px; /* Porträts eckig (Florens, 6.12./9.12.) */
+}
+.alcn {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.alcn small {
+  color: var(--mut);
+  font-size: 12px;
+}
+button.alch {
+  cursor: pointer;
+}
+.alch.add {
+  justify-content: center;
+  border-style: dashed;
+  background: none;
+  color: var(--mut);
+  font-size: 13.5px;
+}
+.alch.add.ctgt {
+  border-style: solid;
+  border-color: #f2c64c;
+  background: #f2c64c22;
+  color: var(--ink);
+  animation: alpulse 1.2s ease-in-out infinite;
+}
+@keyframes alpulse {
+  50% {
+    box-shadow: 0 0 10px #f2c64c;
+  }
+}
+.alplus {
+  font-size: 17px;
+  font-weight: 700;
+  color: #f2c64c;
+}
+.alpk {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid #f2c64c;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: #f2c64c;
+}
+.alr.sel .alpk {
+  background: #f2c64c;
+  color: #1a1408;
+}
+.alch .gx {
+  position: static;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+  line-height: 30px;
+  cursor: pointer;
+}
+.al .gstash h5 {
+  margin: 6px 0 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .alch.add.ctgt {
+    animation: none;
+  }
+}
+.bpw {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Armeelager: leere Plätze nebeneinander, belegte über die ganze Breite */
+.al .gslots {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.al .gslot.on {
+  grid-column: 1 / -1;
+}
+.al .gslot:not(.on) {
+  min-width: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+  justify-content: center;
+}
+.al .gslot:not(.on) .gsn {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+}
+.alcs {
+  margin-left: 0;
+}
+body[data-bt='gear'] #resP [data-a='tree'] {
+  display: none;
+}
+
+/* Alchemie: Steine in Gruppen und Stapeln (42-alc-list.js) */
+.echg h5 {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mut);
+  text-transform: none;
+}
+.echg .echips {
+  margin: 4px 0 2px;
+}
+.echip .ecn {
+  margin-left: 1px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: #f2c64c;
+  color: #1a1408;
+  font-size: 12px;
+  font-weight: 700;
+}
+/* (Die gedrehte Aufstell-Ansicht seitlicher Karten ist wieder entfernt – Florens, 2.12.: „Die Karte drehen ist nicht gut“) */
+/* Bauen: das Feld „Armee“ unter den Reitern entfällt (Florens, 2.12.) – das Heer steht im Reiter Armeelager.
+   Beim Aufstellen bleibt die Heerliste. */
+/* Seltener Element-Stein einer Kombination: deutlich im Eintrag (42-build-pick.js bpNeed) */
+.bpn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 4px 0 2px;
+  padding: 2px 8px 2px 3px;
+  border: 1.5px solid #9fd88a;
+  border-radius: 9px;
+  background: #9fd88a1c;
+  color: var(--ink);
+  font-style: normal;
+  font-size: 13.5px;
+  line-height: 1.15;
+  opacity: 1;
+}
+.bpn svg,
+.bpn img {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.bpn b {
+  font-weight: 700;
+}
+.bpn u {
+  text-decoration: none;
+  font-weight: 700;
+  color: #9fd88a;
+  white-space: nowrap;
+}
+.bpn.miss {
+  border-color: #ff8a7a;
+  background: #ff8a7a22;
+}
+.bpn.miss u {
+  color: #ff8a7a;
+}
+.opt.nostone > .oi,
+.opt.nostone em.pv {
+  opacity: 0.5;
+}
+/* Einheitenbaum: Marke am Kästchen, wenn die Einheit einen Element-Stein braucht */
+.tnode .tel {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid #f2c64c;
+  background: var(--pn);
+  display: grid;
+  place-items: center;
+}
+.tnode .tel svg,
+.tnode .tel img {
+  width: 16px;
+  height: 16px;
+}
+
+/* Armeelager: Vorschau, was ein gewählter Charakter oder Gegenstand am Regiment ändert (alPrev) */
+.alpv {
+  display: grid;
+  gap: 3px;
+  padding: 5px 7px;
+  border: 1.5px solid #f2c64c;
+  border-radius: 8px;
+  background: #f2c64c1a;
+}
+.alpvh {
+  font-size: 13.5px;
+  color: #f2c64c;
+}
+.alpv .svs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.alpv small,
+.alpv0 {
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--mut);
+}
+.svc.dn {
+  font-size: 13.5px;
+  padding: 1px 6px;
+  border-color: #ff8a7a;
+  background: #ff8a7a22;
+  color: var(--ink);
+}
+.svc.dn b {
+  font-size: 16px;
+  color: #ff9d8f;
+}
+.svc.dn s {
+  font-size: 11.5px;
+  color: var(--mut);
+  text-decoration: none;
+}
+.bpn b {
+  line-height: 1.1;
+}
+.bpn > :first-child {
+  align-self: center;
+}
+/* Erklärung der neuen Völker (19-volk-hilfe.js): Volkswahl, Regeln, Menü „Dein Volk“, Fenster */
+.vhelp {
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.vhelp .vkern {
+  margin: 4px 0 6px;
+  font-weight: 700;
+}
+.vhelp h4 {
+  margin: 8px 0 2px;
+  font-size: 13px;
+  color: var(--br);
+}
+.vhelp ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.vhelp li {
+  margin: 1px 0;
+}
+.vhelp .vzei {
+  list-style: none;
+  padding-left: 2px;
+}
+.vhelp .vzei b {
+  display: inline-block;
+  width: 1.4em;
+  text-align: center;
+  color: var(--br);
+}
+.facc .vhelp {
+  margin-top: 6px;
+  font-weight: 400;
+}
+.vhbtn {
+  margin-left: 6px;
+  border-color: var(--br);
+}
+.vhelpM {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: #000a;
+}
+.vhelpM.on {
+  display: flex;
+}
+.vhelpM .vhbox {
+  width: min(560px, 100%);
+  max-height: 88vh;
+  overflow: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--br);
+  border-radius: 12px;
+  background: var(--pn, #1d1a16);
+  color: var(--ink, #eee);
+}
+.vhelpM .vhhd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  color: var(--br);
+}
+
+/* Armeelager, kompaktes Roster (42-armeelager.js, Florens 2.12.): kleine Karte je Regiment, Werte als Kästchen,
+   Charakter und Ausrüstung als Symbole, „mehr“ klappt auf */
+.al .alr {
+  gap: 4px;
+  margin-bottom: 5px;
+  padding: 6px;
+}
+.al .alh {
+  gap: 6px;
+}
+.al .alh .ti svg {
+  width: 30px;
+  height: 30px;
+}
+.al .aln {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px 6px;
+}
+.almore {
+  flex: none;
+  min-height: 30px;
+  padding: 2px 8px;
+  border: 1px solid #ffffff33;
+  border-radius: 8px;
+  background: #00000040;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.almore.on {
+  border-color: #f2c64c;
+  color: #f2c64c;
+}
+.alv {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+.alvc {
+  display: grid;
+  justify-items: center;
+  padding: 1px 0 2px;
+  border: 1px solid var(--ln);
+  border-radius: 6px;
+  background: #0000003a;
+  min-width: 0;
+}
+.alvc small {
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: var(--mut);
+  white-space: nowrap;
+}
+.alvc b {
+  font-size: 16px;
+  line-height: 1.15;
+  color: var(--br);
+}
+.alvc.up {
+  border-color: #6fae6a;
+  background: #6fae6a22;
+}
+.alvc.up b {
+  color: #a6e6a0;
+}
+.alvc.dn {
+  border-color: #ff8a7a;
+}
+.alvc.dn b {
+  color: #ff9d8f;
+}
+.almr {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.alms {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 2px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed #ffffff3a;
+  border-radius: 8px;
+  background: #00000030;
+  color: var(--mut);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.alms i {
+  font-style: normal;
+  font-size: 15px;
+  opacity: 0.75;
+}
+.alms svg,
+.alms img {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+.alms.on {
+  border: 1.5px solid var(--eb, #c9973a);
+  background: #00000055;
+}
+.alms.tgt {
+  border: 2px solid #f2c64c;
+  background: #f2c64c26;
+  color: #f2c64c;
+}
+.almc {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  height: 34px;
+  padding: 2px 8px 2px 3px;
+  border: 1px solid #c9973a88;
+  border-radius: 17px;
+  background: #c9973a14;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.almc .ti svg,
+.almc .ti img {
+  width: 26px;
+  height: 26px;
+  display: block;
+  border-radius: 4px; /* Porträts eckig (Florens, 6.12./9.12.) */
+}
+.almc b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.almc.add {
+  padding-left: 8px;
+  border-style: dashed;
+  background: none;
+  color: var(--mut);
+}
+.almc.add.ctgt {
+  border-style: solid;
+  border-color: #f2c64c;
+  background: #f2c64c22;
+  color: var(--ink);
+  font-weight: 600;
+}
+.alsep {
+  flex: none;
+  width: 1px;
+  height: 22px;
+  margin: 0 2px;
+  background: #ffffff2a;
+}
+.alx {
+  display: grid;
+  gap: 5px;
+  padding-top: 4px;
+  border-top: 1px solid #ffffff1c;
+}
+.alru {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.alru p {
+  margin: 0 0 3px;
+}
+.alru p.xr b {
+  color: #f2c64c;
+}
+/* Gegenstände im Lager: nur Bild, Name, Seltenheit – zwei nebeneinander */
+.almc:not(.add) {
+  padding: 2px;
+  flex: none;
+}
+.almc:not(.add) b {
+  padding-right: 6px;
+}
+.almr {
+  flex-wrap: nowrap;
+}
+.almr .alms {
+  flex: 0 1 34px;
+  min-width: 26px;
+}
+/* Stab: Karten etwas enger */
+.al .alr.als .alch {
+  min-height: 36px;
+  padding: 3px 6px;
+}
+.al .alr.als .chd > summary {
+  padding: 1px 2px;
+  font-size: 13px;
+}
+
+/* Schritt-Leiste (Kaufen · Rüsten · Aufstellen · Schlacht) klebt nicht mehr oben, solange die Karte zu sehen ist
+   (Florens, 2.12.: „verdeckt zum Teil die Karte“): beim Aufstellen, in der Schlacht und danach läuft sie mit dem
+   Kopf aus dem Bild. Beim Kaufen und Rüsten bleibt sie oben stehen. */
+body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac']) .steps {
+  position: static;
+}
+
+/* Aufstellen auf seitlichen Karten: Heerliste als Spalte links neben der Karte (42-deploy.js dpSideFill) */
+.dpside {
+  display: none;
+}
+.bgrid.dps {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  gap: 5px;
+  align-items: start;
+  justify-content: center;
+}
+.bgrid.dps .dpside {
+  display: block;
+  min-width: 0;
+}
+.bgrid.dps .dpside .dpl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.bgrid.dps .bwrap {
+  margin: 0;
+  width: 100%;
+}
+@media (min-width: 601px) {
+  .bgrid.dps {
+    grid-template-columns: 150px minmax(0, 620px);
+  }
+  .bgrid.dps .dpside .dpl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Armeelager: Stab und Regimenter als Kacheln in zwei Spalten (Florens, 2.12.); aufgeklappt über die ganze Breite */
+.altiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 5px;
+  align-items: start;
+}
+.altiles > .alr {
+  margin: 0;
+  min-width: 0;
+  padding: 5px;
+}
+.altiles > .alr.open {
+  grid-column: 1 / -1;
+}
+.altiles .alh {
+  gap: 4px;
+  align-items: flex-start;
+}
+.altiles .alh .ti svg {
+  width: 26px;
+  height: 26px;
+}
+.altiles .aln strong {
+  font-size: 13.5px;
+  line-height: 1.15;
+  hyphens: auto;
+}
+.altiles .aln .dpq b {
+  font-size: 12px;
+}
+.altiles .alr:not(.open) .rolt {
+  display: none;
+}
+.altiles .alf {
+  padding: 0 4px;
+  font-size: 11px;
+}
+/* Werte: zugeklappt vier je Reihe, aufgeklappt eine Reihe */
+.altiles .alr:not(.open) .alv {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+}
+.altiles .alr:not(.open) .alvc b {
+  font-size: 14px;
+}
+.altiles .almr {
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.altiles .almr .alms {
+  min-width: 0;
+  padding: 1px;
+}
+.altiles .almc {
+  height: 29px;
+  font-size: 12.5px;
+}
+.altiles .almc .ti svg,
+.altiles .almc .ti img {
+  width: 23px;
+  height: 23px;
+}
+.altiles .alsep {
+  display: none;
+}
+.almore.bar {
+  width: 100%;
+  min-height: 24px;
+  padding: 0 6px;
+  font-size: 12.5px;
+  color: var(--mut);
+}
+.altiles .alpv {
+  padding: 3px 5px;
+}
+.altiles .alpvh {
+  font-size: 12.5px;
+}
+.altiles .alpv .svc.up,
+.altiles .alpv .svc.dn {
+  font-size: 12px;
+  padding: 0 4px;
+}
+.altiles .alpv .svc b {
+  font-size: 14px;
+}
+/* Stab-Kachel: Bild und Name, darunter „wählen“ */
+.altiles .alr.als .alch.pick {
+  flex-wrap: wrap;
+  gap: 3px 5px;
+  padding: 3px 4px;
+}
+.altiles .alr.als .alch .ti svg,
+.altiles .alr.als .alch .ti img {
+  width: 26px;
+  height: 26px;
+}
+.altiles .alr.als .alcn strong {
+  font-size: 13.5px;
+  line-height: 1.15;
+}
+.altiles .alr.als .alcn .tag,
+.altiles .alr.als .alcn small {
+  font-size: 11.5px;
+}
+.altiles .alr.als .alpk {
+  flex: 1 1 100%;
+  text-align: center;
+  padding: 1px 6px;
+}
+.altiles .alr.als .alcn {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.altiles .alr.als .alcn strong {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.altiles .alr.als .alcn .tag {
+  padding: 0 4px;
+  white-space: normal;
+}
+.altiles .alr.als .chd > summary {
+  padding: 0 2px;
+}
+.almc.add .alt {
+  margin-left: 4px;
+}
+/* Kachel: „Charakter zuweisen“ als kleines Feld in der Reihe der Plätze; ist ein Charakter gewählt, breit und golden */
+.altiles .almc.add:not(.ctgt) {
+  border-radius: 8px;
+}
+.altiles .almc.add:not(.ctgt) .alt {
+  display: none;
+}
+.altiles .almc.add .alplus {
+  font-size: 13px;
+  letter-spacing: -1px;
+}
+.altiles .almc.add.ctgt {
+  flex: 1 1 100%;
+  justify-content: center;
+}
+.altiles .alr:not(.open) .alvc small {
+  font-size: 9px;
+  letter-spacing: -0.3px;
+}
+.altiles .alr.als .alcn small {
+  display: none;
+}
+.altiles .almr .alms {
+  flex: 0 0 27px;
+  width: 27px;
+  height: 27px;
+}
+.altiles .almr .alms svg,
+.altiles .almr .alms img {
+  width: 23px;
+  height: 23px;
+}
+.altiles .almc.add:not(.ctgt) {
+  flex: 0 0 29px;
+  width: 29px;
+  height: 27px;
+  padding: 0;
+  justify-content: center;
+}
+.altiles .almc.add:not(.ctgt) .alplus {
+  font-size: 11px;
+}
+.altiles .almc:not(.add) {
+  height: 27px;
+}
+
+/* Rüsten, Reiter Truppen: „Jetzt möglich“ als Kacheln in zwei Spalten (Florens, 2.12., „ebenso Rüsten“).
+   Filterzeile und „weitere zeigen“ gehen über die ganze Breite. In der Kachel: Bild und Name oben, Zutaten nur als
+   Symbol mit Güte-Zahl (der Name steht im Tooltip), Werte drei je Reihe, Güte-Marke schmal. */
+body[data-bt='units'] #opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 5px;
+  align-items: start;
+}
+body[data-bt='units'] #opts > .ofl,
+body[data-bt='units'] #opts > .fch.more,
+body[data-bt='units'] #opts > :not(.opt) {
+  grid-column: 1 / -1;
+}
+body[data-bt='units'] #opts .opt {
+  display: block;
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+body[data-bt='units'] #opts .opt > .oi {
+  float: left;
+  width: 26px;
+  height: 26px;
+  margin: 0 5px 2px 0;
+}
+body[data-bt='units'] #opts .opt > .oi svg,
+body[data-bt='units'] #opts .opt > .oi img {
+  width: 26px;
+  height: 26px;
+}
+body[data-bt='units'] #opts .opt > span:last-child {
+  display: block;
+}
+body[data-bt='units'] #opts .opt em {
+  display: block;
+  clear: both;
+}
+body[data-bt='units'] #opts .opt .bps {
+  display: flex;
+  gap: 2px;
+  margin: 3px 0 2px;
+}
+body[data-bt='units'] #opts .opt .bpb b {
+  display: none;
+}
+body[data-bt='units'] #opts .opt .bpw {
+  gap: 2px;
+}
+body[data-bt='units'] #opts .opt .svs {
+  display: grid;
+  gap: 2px;
+  margin: 2px 0;
+}
+body[data-bt='units'] #opts .opt .svc {
+  padding: 0 2px;
+  font-size: 10.5px;
+  letter-spacing: -0.2px;
+  text-align: center;
+  overflow: hidden;
+}
+body[data-bt='units'] #opts .opt .svc.big,
+body[data-bt='units'] #opts .opt .svc.up {
+  font-size: 10.5px;
+  padding: 0 2px;
+}
+body[data-bt='units'] #opts .opt .svc.big b,
+body[data-bt='units'] #opts .opt .svc.up b {
+  font-size: 13px;
+}
+body[data-bt='units'] #opts .opt .svc.up s {
+  font-size: 9.5px;
+}
+body[data-bt='units'] #opts .opt .gqm {
+  display: block;
+  padding: 2px 4px;
+  margin-top: 2px;
+}
+body[data-bt='units'] #opts .opt .gqm b {
+  font-size: 12.5px;
+}
+body[data-bt='units'] #opts .opt .gqm em {
+  font-size: 10.5px;
+  line-height: 1.2;
+}
+body[data-bt='units'] #opts .opt .bpn {
+  font-size: 11.5px;
+  padding: 1px 4px 1px 2px;
+  gap: 3px;
+  flex-wrap: wrap;
+  width: auto;
+}
+body[data-bt='units'] #opts .opt .bpn svg,
+body[data-bt='units'] #opts .opt .bpn img {
+  width: 20px;
+  height: 20px;
+}
+body[data-bt='units'] #opts .opt .svo {
+  font-size: 10.5px;
+}
+/* Kachel: Zutaten in einer Reihe; Werte als Kästchen (Name klein oben, Zahl darunter), vier je Reihe; Güte nur Zahl und Leiste */
+body[data-bt='units'] #opts .opt .bpp {
+  font-size: 11px;
+}
+body[data-bt='units'] #opts .opt .svc:not(.up) {
+  display: grid;
+  justify-items: center;
+  padding: 1px 0;
+  font-size: 9px;
+  line-height: 1.15;
+  letter-spacing: -0.3px;
+  overflow: visible;
+  white-space: nowrap;
+}
+body[data-bt='units'] #opts .opt .svc:not(.up) b,
+body[data-bt='units'] #opts .opt .svc.big b {
+  font-size: 13.5px;
+  letter-spacing: 0;
+}
+body[data-bt='units'] #opts .opt .svc.up {
+  text-align: left;
+  padding: 0 4px;
+}
+body[data-bt='units'] #opts .opt .gqm em {
+  display: none;
+}
+body[data-bt='units'] #opts .opt .rolt {
+  font-size: 11px;
+}
+body[data-bt='units'] #opts .opt .svs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+body[data-bt='units'] #opts .opt .svc.up {
+  grid-column: span 3;
+}
+body[data-bt='units'] #opts .opt .bps {
+  flex-wrap: wrap;
+}
+body[data-bt='units'] #opts .opt .bpp {
+  display: none;
+}
+body[data-bt='units'] #opts .opt .bpb {
+  padding: 1px 2px 1px 1px;
+  gap: 1px;
+}
+body[data-bt='units'] #opts .opt .bpb u {
+  min-width: 15px;
+  padding: 1px 2px;
+  font-size: 11px;
+}
+/* der Pfeil „→“ vor der Vorschau entfällt in der Kachel (Textknoten: Schrift 0, die Teile setzen ihre Größe selbst) */
+body[data-bt='units'] #opts .opt em.pv {
+  font-size: 0;
+  line-height: 1.2;
+  margin-top: 1px;
+}
+body[data-bt='units'] #opts .opt em.pv .rolt {
+  display: inline-block;
+  max-width: 100%;
+  font-size: 10.5px;
+  white-space: normal;
+  line-height: 1.15;
+}
+body[data-bt='units'] #opts .opt em.pv .gqm b {
+  font-size: 12.5px;
+}
+body[data-bt='units'] #opts .opt em.pv .svo {
+  font-size: 10.5px;
+}
+body[data-bt='units'] #opts .opt .bpb svg,
+body[data-bt='units'] #opts .opt .bpb img {
+  width: 20px;
+  height: 20px;
+}
+body[data-bt='units'] #opts .opt .bpb.multi i {
+  font-size: 10px;
+  margin-left: 0;
+}
+body[data-bt='units'] #opts .opt .bpb {
+  min-height: 24px;
+}
+
+/* Tempo: Kacheln außerhalb des Bildes werden erst vermessen und gemalt, wenn sie in die Nähe rollen
+   (content-visibility; die gemerkte bzw. geschätzte Höhe hält die Seitenlänge ruhig) */
+.altiles > .alr {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 170px;
+}

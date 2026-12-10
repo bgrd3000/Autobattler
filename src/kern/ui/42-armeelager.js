@@ -11,7 +11,7 @@
    Angeworben werden Charaktere im Reiter Truppen (bpChars in 42-build-pick.js).
    Kompakt (Florens, 10.12.: „das armeelager sollte ähnlich kompakter sein, und die menügegenstände sich organischer
    einpassen“): Gegenstände liegen als Bilder auf einem Regal (.alregal), die Werte stehen auf einer Tafel (.altf),
-   „mehr“ ist ein kleiner Knopf im Kopf der Kachel, der Stab eine schmale Zeile. Stil: Block „Rüsten kompakt“ in style.css.
+   „mehr“ ist ein kleiner Knopf im Kopf der Kachel, der Stab eine schmale Zeile. Stil: Block „Rüsten kompakt“ in css/stil/11-schmiede-ruesten-kompakt.css.
    Der Reiter-Schlüssel bleibt 'gear' (Farben, Zieh-Ziele hängen daran).
    Aufruf: campPanel() aus renderTabs (42-panels.js).
    Aktionen: alSel (Charakter wählen), alCh (zuweisen), alDet (lösen), alMore (aufklappen), alMs (Symbol-Platz), alDis/alDisNo (entlassen, zweistufig). */

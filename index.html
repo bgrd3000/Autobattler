@@ -33,6 +33,7 @@
       }
     </style>
     <style>
+/* ═══ Farben, Grundlagen, Spielfeld und Schlacht: Feldzeichen, Verzauberungen, Seitenleisten, Routenwahl ═══ */
 /* VOICE: Kriegsrat am Abend,knapp und spielerisch
    IDEA: Feldherrentisch mit Schachbrett aus Holz,Plaketten als Figuren,Rohstoffe als Edelsteine
    PICTURE: das spielbare Brett mit animierten Plaketten
@@ -66,22 +67,12 @@ button {
   font: inherit;
   color: inherit;
 }
-.top {
-  padding: 14px max(4vw, 16px) 6px;
-}
 h1 {
   font: 600 clamp(30px, 5vw, 44px)/1.05 'Grenze Gotisch',
   serif;
 }
-.stats {
-  gap: 6px 16px;
-}
 .stats b {
   color: var(--ink);
-  font-size: 18px;
-}
-.wrap {
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
 }
 @media (max-width: 800px) {
   .wrap {
@@ -114,12 +105,6 @@ h1 {
 .side.off {
   opacity: 0.55;
 }
-.hint2 {
-  margin: 0;
-  font-size: 11px;
-  color: var(--mut);
-  line-height: 1.25;
-}
 .gems.xs {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
@@ -136,7 +121,6 @@ h1 {
 .gems.xs .gem small {
   font-size: 10px;
   line-height: 1.1;
-  overflow-wrap: anywhere;
 }
 .side .opts {
   display: flex;
@@ -145,7 +129,6 @@ h1 {
   margin: 0;
 }
 .side .opt {
-  font-size: 12px;
   padding: 5px 6px;
   text-align: left;
   min-height: 32px;
@@ -158,25 +141,11 @@ h1 {
   font-size: 11px;
   color: var(--mut);
 }
-.side .chips {
-  display: grid;
-  gap: 4px;
-}
-.side .chip {
-  padding: 3px 2px;
-}
 .side .chip small {
-  font-size: 10px;
   line-height: 1.1;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  overflow-wrap: anywhere;
-}
-.side .chip .ti svg {
-  width: 30px;
-  height: 30px;
 }
 .chip[data-drag] {
   touch-action: pan-y;
@@ -427,11 +396,6 @@ h1 {
   font-size: 13px;
   color: var(--mut);
 }
-.btn.sm {
-  min-height: 36px;
-  padding: 4px 10px;
-  font-size: 14px;
-}
 
 .mor {
   display: flex;
@@ -554,16 +518,9 @@ h1 {
 .gems.sm .gem small {
   font-size: 12px;
 }
-.pack {
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-}
 @media (max-width: 440px) {
-  .pack {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 .pki {
-  grid-template-columns: 44px minmax(0, 1fr);
   border: 1px solid var(--ln);
   border-radius: 9px;
   background: #ffffff08;
@@ -576,12 +533,7 @@ h1 {
   opacity: 0.5;
 }
 .pki .pic svg {
-  width: 44px;
-  height: 44px;
   display: block;
-}
-.pki strong {
-  font-size: 15px;
 }
 .pki small {
   display: block;
@@ -629,20 +581,11 @@ h1 {
   font-weight: 600;
 }
 .scard {
-  display: flex;
   flex-wrap: wrap;
-  gap: 10px 14px;
   align-items: flex-start;
-  background: linear-gradient(#3e1d22, #36181d);
-  border: 1px solid var(--ln);
-  border-radius: 10px;
-  padding: 12px;
 }
 .scard > div:first-child {
   flex: none;
-}
-.scard > .txt {
-  flex: 1 1 160px;
 }
 .scard > .full {
   flex-basis: 100%;
@@ -841,10 +784,6 @@ h1 {
   .lunge .tin, .hurt .tin, .healed .tin, .burn .tin, .shot, .boom, .num {
     animation: none;
   }
-}
-.status {
-  margin: 12px auto 0;
-  min-height: 48px;
 }
 .status b {
   color: var(--ink);
@@ -1084,9 +1023,6 @@ div.urow {
   word-break: normal;
   font-size: 11px;
 }
-.side .hint2 b {
-  color: #6fcf6a;
-}
 .tag {
   font-size: 12px;
   border: 1px solid var(--ln);
@@ -1152,7 +1088,6 @@ div.urow {
 }
 .steps button {
   flex: 1 1 0;
-  padding: 7px 4px;
   border-radius: 8px;
   border: 1px solid var(--ln);
   background: #ffffff08;
@@ -1189,7 +1124,7 @@ div.urow {
   width: auto;
   max-width: none;
 }
-#draftP, #resP, #armyP, .bwrap, #facP {
+#draftP, #resP, .bwrap, #facP {
   display: none;
 }
 [data-st='fac'] #facP {
@@ -1197,9 +1132,6 @@ div.urow {
 }
 .facc strong {
   font-size: 19px;
-}
-.facc p {
-  margin: 4px 0 0;
 }
 .facc small {
   display: block;
@@ -1213,10 +1145,10 @@ div.urow {
 [data-st='draft'] #opts, [data-st='draft'] #selinfo {
   display: none;
 }
-[data-st='build'] #resP, [data-st='build'] #armyP {
+[data-st='build'] #resP {
   display: flex;
 }
-[data-st='deploy'] .bwrap, [data-st='deploy'] #armyP {
+[data-st='deploy'] .bwrap {
   display: block;
 }
 [data-st='deploy'] .bwrap {
@@ -1333,11 +1265,6 @@ div.urow {
   font-size: 13px;
   padding: 6px 9px;
 }
-.ob2.on {
-  background: var(--br);
-  color: #1a0a0d;
-  border-color: var(--br);
-}
 .odesc {
   margin: 2px 0 0;
   font-size: 12.5px;
@@ -1437,9 +1364,6 @@ div.urow {
   color: #f0c04a;
   margin-left: 4px;
 }
-[data-st='build'] body {
-
-}
 /* Knopf-Symbole */
 .bico {
   width: 18px;
@@ -1518,40 +1442,6 @@ div.urow {
 /* Charaktere */
 .chip .ti {
   position: relative;
-}
-.chm svg {
-  width: 20px;
-  height: 20px;
-}
-.chn {
-  display: block;
-  font-style: normal;
-  color: var(--br);
-  font-size: 11px;
-}
-.offu {
-  flex-wrap: wrap;
-  font-size: 13px;
-  color: var(--ink);
-  display: grid;
-  grid-template-columns: 44px 1fr;
-  gap: 10px;
-  align-items: start;
-  padding: 8px;
-  margin: 6px 0;
-  border: 1px solid var(--ln);
-  border-radius: 10px;
-}
-.offu.on {
-  border-color: var(--br);
-  background: #d2a24f1a;
-}
-.offu .ti svg {
-  width: 44px;
-  height: 44px;
-}
-.offu p {
-  margin: 2px 0;
 }
 .cbt {
   display: flex;
@@ -2655,10 +2545,6 @@ div.urow {
   margin-bottom: 4px;
 }
 /* Pool beim Aufstellen: Raster statt Laufband,eigener Scrollbereich */
-[data-st='deploy'] #armyP {
-  order: 4;
-  display: none;
-}
 .fbar {
   margin: 8px auto 0;
   max-width: 620px;
@@ -2746,17 +2632,6 @@ div.urow {
   box-shadow: 0 1px 3px #0008;
 }
 /* Routenwahl: lange Knöpfe untereinander,mit Geländeangabe */
-#navb.stack .btn {
-  min-height: 52px;
-  padding: 8px 14px;
-}
-#navb .rsub {
-  display: block;
-  font-size: 12px;
-  font-weight: 500;
-  opacity: 0.8;
-  margin-top: 2px;
-}
 /* Sturmangriff: Staubfahne hinter dem Regiment,Leuchten am Feldzeichen */
 .tk.chg .bk {
   box-shadow:
@@ -2805,6 +2680,9 @@ div.urow {
 .bss b {
   color: var(--br);
 }
+</style>
+    <style>
+/* ═══ Übersicht, Menü, Draft, Bauen, Mehrspieler, Einzelmodelle, Kartenvorschau, Startbildschirm ═══ */
 /* ═══ Übersicht: kompakter Kopf,Menü,kurze Listen ═══════════════════════ */
 .top {
   display: flex;
@@ -2812,7 +2690,6 @@ div.urow {
   justify-content: space-between;
   max-width: 1240px;
   margin: 0 auto;
-  position: relative;
   align-items: center;
   gap: 2px 12px;
   padding: 8px 52px 4px max(3vw, 12px);
@@ -2841,7 +2718,6 @@ h1 {
   max-width: 760px;
   margin: 0 auto;
   position: sticky;
-  top: 0;
   z-index: 30;
   background: linear-gradient(#2a1216f2, #2a1216e6);
   backdrop-filter: blur(4px);
@@ -2888,7 +2764,6 @@ body.menuOn {
 }
 .menuh {
   position: sticky;
-  top: -10px;
   z-index: 2;
   display: flex;
   flex-wrap: wrap;
@@ -2929,10 +2804,6 @@ body.menuOn {
 .menu .panel {
   max-width: 760px;
   margin: 8px auto;
-}
-.hint2.one {
-  margin: 2px 0 6px;
-  font-size: 12px;
 }
 /* Draft: zwei Spalten,kurze Karten,Details auf ⓘ */
 .pack {
@@ -3114,7 +2985,7 @@ body.menuOn {
   min-height: 0;
   font-size: 12.5px;
 }
-#offP .offc, #offP .offu {
+#offP .offc {
   padding: 7px;
 }
 .pku b {
@@ -3234,12 +3105,6 @@ body.menuOn {
   grid-row: 1 / 3;
   width: 28px;
   height: 28px;
-}
-#navb.stack .btn .rsub {
-  grid-column: 2;
-  font-size: 14px;
-  line-height: 1.3;
-  white-space: normal;
 }
 /* ═══ Mehrspieler: Lobby,Spieltafel ═══════════════════════════════════════ */
 body.menuOn #lobbyP {
@@ -3786,28 +3651,11 @@ body.startOn {
   flex-direction: column;
   cursor: pointer;
 }
-.stmid {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  padding: 24px;
-}
-.stmid h1, .stbox > h1 {
+.stbox > h1 {
   font-size: clamp(34px, 10vw, 64px);
   color: var(--br);
   margin: 0 0 10px;
   text-align: center;
-}
-.stmid p {
-  color: var(--mut);
-  margin: 4px 0;
-}
-.sttap {
-  margin-top: 28px !important;
-  animation: stpulse 2s ease-in-out infinite;
 }
 @keyframes stpulse {
   50% {
@@ -3883,6 +3731,9 @@ body.startOn {
 body.typing .navb, body.typing #acts {
   position: static;
 }
+</style>
+    <style>
+/* ═══ Einheitenbaum, Lesezeichen, Fassungen der Alchemie, Ausrüstung am Feldzeichen ═══ */
 /* Einheitenbaum */
 .ttabs {
   display: flex;
@@ -4017,36 +3868,6 @@ body.typing .navb, body.typing #acts {
 .tleg .dot {
   margin: 0 3px 0 8px;
 }
-/* Startbildschirm: Wappen der fünf Völker */
-.stfac {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px 4px;
-  margin: 8px 0 0;
-  max-width: 100%;
-}
-.stfac span {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: 62px;
-}
-.stfac .emb {
-  width: 48px;
-  height: 48px;
-  filter: drop-shadow(0 2px 4px #0008);
-}
-.stfac small {
-  color: var(--mut);
-  font-size: 10.5px;
-  text-align: center;
-  line-height: 1.2;
-}
-.stt .stmid {
-  padding: 24px 12px;
-}
 /* Alchemie: Element-Steine wählen */
 .echips {
   display: flex;
@@ -4084,10 +3905,8 @@ body.typing .navb, body.typing #acts {
 .marks {
   display: flex;
   flex-direction: column;
-  gap: 3px;
   flex: 1 1 200px;
   min-width: 0;
-  font-size: 12.5px;
 }
 .marks .mk i {
   display: inline-block;
@@ -4116,9 +3935,6 @@ body.typing .navb, body.typing #acts {
 }
 .pki .wantm {
   position: absolute;
-  top: -8px;
-  left: -5px;
-  font-size: 12px;
   line-height: 1;
   pointer-events: none;
 }
@@ -4354,10 +4170,7 @@ body.typing .navb, body.typing #acts {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 76px;
   border-radius: 12px;
-  border: 2px dashed #8a6a50;
-  background: #00000033;
   color: inherit;
   font: inherit;
   padding: 6px 4px;
@@ -4387,19 +4200,6 @@ body.typing .navb, body.typing #acts {
   position: relative;
   background: linear-gradient(135deg, #f2c64c22, transparent 60%);
   animation: rareglow 2.4s ease-in-out infinite;
-}
-.rarem {
-  position: absolute;
-  bottom: 6px;
-  right: 8px;
-  padding: 1px 7px;
-  border-radius: 9px;
-  background: #f2c64c;
-  color: #3a2a08;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  pointer-events: none;
 }
 @keyframes rareglow {
   50% {
@@ -4435,13 +4235,6 @@ body.typing .navb, body.typing #acts {
   gap: 8px;
   align-items: start;
 }
-.gcol h4 {
-  margin: 4px 0 6px;
-  font-size: 12px;
-  color: var(--mut);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
 .gstash {
   min-height: 120px;
   border-radius: 10px;
@@ -4449,7 +4242,7 @@ body.typing .navb, body.typing #acts {
   background: #00000026;
   border: 1px dashed #8a6a5066;
 }
-.grow, .gitem {
+.grow {
   display: flex;
   align-items: flex-start;
   gap: 6px;
@@ -4465,22 +4258,18 @@ body.typing .navb, body.typing #acts {
   cursor: pointer;
   touch-action: pan-y;
 }
-.grow .ti, .gitem .ti {
+.grow .ti {
   width: 30px;
   height: 30px;
   flex: none;
 }
-.grow .ti svg, .gitem .ti svg {
+.grow .ti svg {
   width: 100%;
   height: 100%;
 }
 .grow.tgt {
   border-color: #f2c64c99;
   box-shadow: 0 0 0 1px #f2c64c55 inset;
-}
-.gitem.sel {
-  border-color: #f2c64c;
-  box-shadow: 0 0 0 2px #f2c64c66 inset;
 }
 .gm {
   display: flex;
@@ -4769,13 +4558,6 @@ body.typing .navb, body.typing #acts {
 .tin .ebf[hidden] {
   display: none;
 }
-.chm {
-  position: absolute;
-  left: -6px;
-  bottom: -4px;
-  width: 20px;
-  height: 20px;
-}
 /* Held in der Seitenleiste (45-bside.js) */
 .hmk {
   font-style: normal;
@@ -4785,40 +4567,6 @@ body.typing .navb, body.typing #acts {
 .hmk.off {
   color: #8a8070;
   text-decoration: line-through;
-}
-.grow2 {
-  border: 1px solid var(--line, #6b4a3a);
-  border-radius: 9px;
-  padding: 6px;
-  margin-bottom: 6px;
-  background: #ffffff08;
-}
-.grow2.ch {
-  border-color: #f2c64c55;
-}
-.grh {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: 5px;
-}
-.grh .ti {
-  width: 26px;
-  height: 26px;
-  flex: none;
-}
-.grh .ti svg {
-  width: 100%;
-  height: 100%;
-}
-.grh strong {
-  font-size: 13px;
-}
-.grh .gch {
-  flex-basis: 100%;
-  font-size: 11px;
-  color: var(--mut);
 }
 .gslots {
   display: grid;
@@ -4863,9 +4611,6 @@ body.typing .navb, body.typing #acts {
   flex-direction: column;
   min-width: 0;
 }
-.gslot b {
-  overflow-wrap: anywhere;
-}
 .gslot small {
   color: var(--mut);
 }
@@ -4878,7 +4623,7 @@ body.typing .navb, body.typing #acts {
   color: var(--mut);
 }
 /* Namen im Ausrüsten-Reiter: lieber Silbentrennung als Bruch mitten im Wort */
-.gitem strong, .gslot b {
+.gslot b {
   overflow-wrap: break-word;
   hyphens: auto;
 }
@@ -4888,6 +4633,9 @@ body.typing .navb, body.typing #acts {
   color: #f2c64c;
   white-space: nowrap;
 }
+</style>
+    <style>
+/* ═══ Tutorial, Rezeptbuch, Schlachtplan, Reserve, seltene Einheiten, Bestenliste, Helden, Ereignisse, Aufstellen ═══ */
 /* Tutorial (52-tutorial.js) */
 .tutp {
   position: fixed;
@@ -5001,28 +4749,6 @@ body.typing .navb, body.typing #acts {
 .tross p b {
   color: var(--br);
   font-size: 14px;
-}
-.trs {
-  display: grid;
-  grid-template-columns: 22px 1fr auto;
-  gap: 8px;
-  align-items: start;
-  font-size: 13px;
-  line-height: 1.3;
-}
-.trs svg {
-  width: 20px;
-  height: 20px;
-}
-.trs small {
-  color: var(--mut);
-}
-.trs .trn {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.trs.l2 b, .trs.l3 b {
-  color: var(--br);
 }
 
 /* Rezeptbuch der Alchemie */
@@ -5239,11 +4965,9 @@ body.typing .navb, body.typing #acts {
   bottom: 3px;
   z-index: 6;
   font-size: 10px;
-  line-height: 1;
   color: #fff;
   opacity: 0.75;
   text-shadow: 0 0 2px #000, 0 0 2px #000;
-  pointer-events: none;
 }
 
 /* Schlachtbericht auf schmalen Schirmen: die Heerestabelle passt in das Fenster, statt rechts hinauszulaufen */
@@ -6049,7 +5773,9 @@ body[data-bt='units'] #opts .opt em.pv.genw,
     animation: none;
   }
 }
-
+</style>
+    <style>
+/* ═══ Werkstätten der Burg (Bildstreifen, Tafeln je Reiter) und die Fassung der Schmiede ═══ */
 /* Werkstätten der Burg (42-tabscene.js): Bildstreifen unter den Reitern des Bauens */
 .tabsc {
   display: none;
@@ -6148,13 +5874,6 @@ body[data-bt='off'] .offc.ready {
 /* ── Rüstkammer (Ausrüsten): Bohlenwand, Haken aus Stahl ── */
 body[data-bt='gear'] #offP {
   box-shadow: inset 0 0 0 999px #2a1f1733;
-}
-body[data-bt='gear'] .grow2 {
-  border-color: #6b5433;
-  background:
-    radial-gradient(circle at 6px 6px, #a9aeb9 0 1.5px, #0000 2px),
-    radial-gradient(circle at calc(100% - 6px) 6px, #a9aeb9 0 1.5px, #0000 2px),
-    repeating-linear-gradient(90deg, #2a1f17 0 18px, #241a13 18px 19px);
 }
 body[data-bt='gear'] .gslot {
   border-color: #8f949e88;
@@ -6259,7 +5978,6 @@ body[data-bt='units'] #opts .opt {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 4px;
   padding: 5px 4px 3px;
   border-radius: 10px;
   border: 2px solid #5d5754;
@@ -6283,7 +6001,6 @@ body[data-bt='units'] #opts .opt {
   box-shadow: inset 0 2px 6px #000, 0 1px 0 #6b676c;
 }
 .fmount .eslot.on .esock {
-  border-color: #c9772e;
   background: radial-gradient(circle at 50% 60%, #ffb34733, #3a1408 70%);
   box-shadow: inset 0 0 10px #ff9a3c88, 0 0 12px #ff9a3c77;
 }
@@ -6301,7 +6018,6 @@ body[data-bt='units'] #opts .opt {
   height: 28px;
 }
 .fmount .eslot.sub small {
-  font-size: 10px;
   max-width: 48px;
 }
 .fmount .eslot:not(.on) .esock {
@@ -6322,10 +6038,6 @@ body[data-bt='units'] #opts .opt {
   flex: 1 1 auto;
   min-width: 0;
   gap: 3px;
-}
-.fmount .eslot.sub small {
-  overflow-wrap: anywhere;
-  line-height: 1.1;
 }
 
 /* Messzeile im Test-Build: mit den Abschnitten (Schritt, Umgebung, Bühne) umbrechen statt aus dem Feld zu laufen */
@@ -6539,20 +6251,15 @@ body[data-bt='units'] #opts .opt {
 .echoben {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
   margin: 4px 0 8px;
 }
 .echoben .echg {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
   margin: 0;
 }
 .echoben .echg h5 {
   margin: 0;
-  font-size: 11.5px;
-  color: var(--mut);
 }
 /* schmal: in der Alchemie weicht der Bildstreifen, und jede Stein-Gruppe ist eine Zeile zum seitlichen Wischen –
    so bleiben Steine, Fassung und der Knopf „Schmieden“ zusammen im Bild */
@@ -6562,7 +6269,6 @@ body[data-bt='units'] #opts .opt {
   }
   .echoben {
     flex-direction: column;
-    gap: 4px;
     max-width: 100%;
     min-width: 0;
   }
@@ -6890,6 +6596,9 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   padding: 20px 5px 5px;
   gap: 20px 4px;
 }
+</style>
+    <style>
+/* ═══ Inventar-Leiste, Bau-Kacheln, Güte, Armeelager (Roster und Kacheln) ═══ */
 /* Landschaft in der Kartenwahl (20-biome.js), Ruhm am Regiment (33-glory.js) */
 .scard .sbio {
   display: inline-block;
@@ -6907,14 +6616,8 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
 
 /* Inventar-Leiste beim Bauen (42-inv.js): schwebt über der unteren Knopfleiste, höchstens zwei Zeilen (mehr: darin wischen) */
 .invbar {
-  order: 98;
-  position: sticky;
   z-index: 29;
-  margin: 0 -2px;
   pointer-events: none; /* nur die Leiste selbst fängt Berührungen, nicht der Rand daneben */
-}
-.invbar[hidden] {
-  display: none;
 }
 .invin {
   pointer-events: auto;
@@ -6971,8 +6674,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   white-space: nowrap;
 }
 .invc svg,
-.invc img,
-.invc .gpx {
+.invc img {
   width: 18px;
   height: 18px;
   flex: none;
@@ -7108,9 +6810,6 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   font-weight: 600;
   color: var(--ink);
 }
-.opt em.min i.minr {
-  color: #f2c64c;
-}
 .opt em.min u {
   text-decoration: none;
   font-size: 12px;
@@ -7124,7 +6823,6 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
   margin-top: 1px;
   font-style: normal;
   line-height: 1;
@@ -7216,8 +6914,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   line-height: 1.1;
 }
 .bpb svg,
-.bpb img,
-.bpb .gpx {
+.bpb img {
   width: 24px;
   height: 24px;
   flex: none;
@@ -7424,15 +7121,6 @@ button.alch {
   line-height: 30px;
   cursor: pointer;
 }
-.alcs {
-  margin-left: 14px;
-}
-.alrec > summary {
-  cursor: pointer;
-  padding: 6px 2px;
-  font-size: 14px;
-  font-weight: 600;
-}
 .al .gstash h5 {
   margin: 6px 0 3px;
 }
@@ -7468,7 +7156,6 @@ button.alch {
 .alcs {
   margin-left: 0;
 }
-body[data-bt='gear'] #resP .treeb,
 body[data-bt='gear'] #resP [data-a='tree'] {
   display: none;
 }
@@ -7515,8 +7202,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   opacity: 1;
 }
 .bpn svg,
-.bpn img,
-.bpn .gpx {
+.bpn img {
   width: 26px;
   height: 26px;
   flex: none;
@@ -7544,8 +7230,6 @@ body[data-bt='gear'] #resP [data-a='tree'] {
 /* Einheitenbaum: Marke am Kästchen, wenn die Einheit einen Element-Stein braucht */
 .tnode .tel {
   position: absolute;
-  left: -7px;
-  top: -9px;
   width: 22px;
   height: 22px;
   border-radius: 50%;
@@ -7555,8 +7239,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   place-items: center;
 }
 .tnode .tel svg,
-.tnode .tel img,
-.tnode .tel .gpx {
+.tnode .tel img {
   width: 16px;
   height: 16px;
 }
@@ -7580,16 +7263,10 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   gap: 4px;
 }
 .alpv small,
-.alpv0,
-.alfx {
+.alpv0 {
   font-size: 12.5px;
   line-height: 1.3;
   color: var(--mut);
-}
-.alfx {
-  display: block;
-  margin-top: -2px;
-  padding: 0 4px;
 }
 .svc.dn {
   font-size: 13.5px;
@@ -7764,7 +7441,6 @@ body[data-bt='gear'] #resP [data-a='tree'] {
 }
 .almr {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
 }
@@ -7871,26 +7547,6 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   color: #f2c64c;
 }
 /* Gegenstände im Lager: nur Bild, Name, Seltenheit – zwei nebeneinander */
-.alits {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  margin-bottom: 4px;
-}
-.al .gitem.alit {
-  align-items: center;
-  margin: 0;
-  padding: 4px 5px;
-  min-width: 0;
-}
-.al .gitem.alit .gm {
-  gap: 0;
-  font-size: 13px;
-  line-height: 1.2;
-}
-.al .gitem.alit .gm strong {
-  overflow-wrap: anywhere;
-}
 .almc:not(.add) {
   padding: 2px;
   flex: none;
@@ -7999,9 +7655,6 @@ body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac'])
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2px;
 }
-.altiles .alr:not(.open) .alvc small {
-  font-size: 9.5px;
-}
 .altiles .alr:not(.open) .alvc b {
   font-size: 14px;
 }
@@ -8010,16 +7663,8 @@ body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac'])
   gap: 3px;
 }
 .altiles .almr .alms {
-  flex: 0 0 29px;
-  width: 29px;
-  height: 29px;
   min-width: 0;
   padding: 1px;
-}
-.altiles .almr .alms svg,
-.altiles .almr .alms img {
-  width: 25px;
-  height: 25px;
 }
 .altiles .almc {
   height: 29px;
@@ -8098,9 +7743,6 @@ body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac'])
 }
 /* Kachel: „Charakter zuweisen“ als kleines Feld in der Reihe der Plätze; ist ein Charakter gewählt, breit und golden */
 .altiles .almc.add:not(.ctgt) {
-  flex: 0 0 auto;
-  height: 29px;
-  padding: 0 5px;
   border-radius: 8px;
 }
 .altiles .almc.add:not(.ctgt) .alt {
@@ -8164,7 +7806,6 @@ body[data-bt='units'] #opts .opt {
   position: relative;
   min-width: 0;
   margin: 0;
-  padding: 5px;
   font-size: 13.5px;
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -8193,26 +7834,14 @@ body[data-bt='units'] #opts .opt .bps {
   gap: 2px;
   margin: 3px 0 2px;
 }
-body[data-bt='units'] #opts .opt .bpb {
-  min-height: 26px;
-  padding: 1px 3px 1px 1px;
-  gap: 2px;
-}
 body[data-bt='units'] #opts .opt .bpb b {
   display: none;
-}
-body[data-bt='units'] #opts .opt .bpb svg,
-body[data-bt='units'] #opts .opt .bpb img,
-body[data-bt='units'] #opts .opt .bpb .gpx {
-  width: 22px;
-  height: 22px;
 }
 body[data-bt='units'] #opts .opt .bpw {
   gap: 2px;
 }
 body[data-bt='units'] #opts .opt .svs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2px;
   margin: 2px 0;
 }
@@ -8235,9 +7864,6 @@ body[data-bt='units'] #opts .opt .svc.up b {
 body[data-bt='units'] #opts .opt .svc.up s {
   font-size: 9.5px;
 }
-body[data-bt='units'] #opts .opt .svc.up {
-  grid-column: span 3;
-}
 body[data-bt='units'] #opts .opt .gqm {
   display: block;
   padding: 2px 4px;
@@ -8258,8 +7884,7 @@ body[data-bt='units'] #opts .opt .bpn {
   width: auto;
 }
 body[data-bt='units'] #opts .opt .bpn svg,
-body[data-bt='units'] #opts .opt .bpn img,
-body[data-bt='units'] #opts .opt .bpn .gpx {
+body[data-bt='units'] #opts .opt .bpn img {
   width: 20px;
   height: 20px;
 }
@@ -8267,18 +7892,8 @@ body[data-bt='units'] #opts .opt .svo {
   font-size: 10.5px;
 }
 /* Kachel: Zutaten in einer Reihe; Werte als Kästchen (Name klein oben, Zahl darunter), vier je Reihe; Güte nur Zahl und Leiste */
-body[data-bt='units'] #opts .opt .bps {
-  flex-wrap: nowrap;
-}
-body[data-bt='units'] #opts .opt .bpb.multi i {
-  font-size: 11px;
-  margin-left: -1px;
-}
 body[data-bt='units'] #opts .opt .bpp {
   font-size: 11px;
-}
-body[data-bt='units'] #opts .opt .svs {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 body[data-bt='units'] #opts .opt .svc:not(.up) {
   display: grid;
@@ -8296,7 +7911,6 @@ body[data-bt='units'] #opts .opt .svc.big b {
   letter-spacing: 0;
 }
 body[data-bt='units'] #opts .opt .svc.up {
-  grid-column: span 4;
   text-align: left;
   padding: 0 4px;
 }
@@ -8347,8 +7961,7 @@ body[data-bt='units'] #opts .opt em.pv .svo {
   font-size: 10.5px;
 }
 body[data-bt='units'] #opts .opt .bpb svg,
-body[data-bt='units'] #opts .opt .bpb img,
-body[data-bt='units'] #opts .opt .bpb .gpx {
+body[data-bt='units'] #opts .opt .bpb img {
   width: 20px;
   height: 20px;
 }
@@ -8366,7 +7979,9 @@ body[data-bt='units'] #opts .opt .bpb {
   content-visibility: auto;
   contain-intrinsic-size: auto 170px;
 }
-
+</style>
+    <style>
+/* ═══ Durchgang 2.12.: Klarheit und Kleinigkeiten, Schmiede atmet, Roster-Kanten ═══ */
 /* ── Durchgang 2.12. nachts: Klarheit ──
    Alchemie und Armeelager: der Knopf „Einheitenbaum“ und die Lesezeichen gehören zu den Truppen – dort schlank,
    in den anderen Reitern weg. So liegt die Fassung der Schmiede auf dem ersten Bildschirm. */
@@ -8417,7 +8032,6 @@ body[data-bt='units'] #resP .treebtn {
 .almore:active,
 .alms:active,
 .almc:active,
-.gitem:active,
 .fch:active,
 .btabs button:active,
 .steps button:active:not(:disabled) {
@@ -8429,7 +8043,6 @@ body[data-bt='units'] #resP .treebtn {
 .almore,
 .alms,
 .almc,
-.gitem,
 .fch {
   transition: transform 0.08s ease-out, filter 0.08s ease-out;
 }
@@ -8579,7 +8192,6 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   .almore,
   .alms,
   .almc,
-  .gitem,
   .fch {
     transition: none;
   }
@@ -8592,6 +8204,9 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   font-size: 10.5px;
   line-height: 1.15;
 }
+</style>
+    <style>
+/* ═══ Feldzug: Ereignisse, Reden, Rufe, Beute, Merkmale, Feedback, Stimmen, Schmiede des Volkes ═══ */
 /* Metagame (claude/metagame.md): Rückmeldung nach einem Ereignis (33-events.js) */
 .evres .evpick {
   margin: 4px 0 2px;
@@ -9309,6 +8924,9 @@ body.typing #fbBtn {
 body[data-bt='ench'] .tabsc {
   height: 64px;
 }
+</style>
+    <style>
+/* ═══ Truppen nach Rolle, Lesezeichen, Strategie-Schaubild, Gewinn, Hain, Befehlsleiste, Tablet, Aufstellen ═══ */
 /* ── Rüsten, Truppen: „Jetzt möglich“ nach Rolle (Florens, 3.12.) – je Rolle ein Ausklapp-Abschnitt mit Zahl ── */
 body[data-bt='units'] #opts .ogr {
   grid-column: 1 / -1;
@@ -9556,9 +9174,6 @@ body[data-bt='units'] #opts .opt.bm::after {
 }
 :root body[data-st='deploy'] .cmdb.low > .btn.cmd {
   flex: 1 1 150px;
-  min-height: 44px;
-  padding: 6px 10px;
-  font-size: 15px;
 }
 /* Schaubild der Strategie im Strategie-Fenster (42-strat-bild.js) */
 .scard .sbild {
@@ -9745,14 +9360,9 @@ body[data-bt='units'] #opts .opt.bm::after {
   bottom: var(--navh, 85px);
   z-index: 29; /* knapp unter #navb (30) */
   margin: 4px -6px 0;
-  padding: 4px 6px;
   background: #0d1418ee;
   border-radius: 10px;
   box-shadow: 0 -6px 14px #0008;
-}
-:root body[data-st='deploy'] .cmdb.low > .btn.cmd {
-  min-height: 44px;
-  padding: 2px 8px;
 }
 body.typing[data-st='deploy'] .cmdb.low {
   position: static;
@@ -9837,7 +9447,9 @@ body.typing[data-st='deploy'] .cmdb.low {
   }
 }
 /* Ende Fußleiste kompakt */
-
+</style>
+    <style>
+/* ═══ Steine-Spalte, Erfahrung, feste Leisten, Bildstreifen am PC, Bilanz, Gespräch ═══ */
 /* Steine-Spalte beim Rüsten (42-inv.js; Florens, 6.12.: „Steinemenü etwas größer und an einer Seite“): statt der
    schwebenden Leiste eine Spalte rechts neben der Bau-Tafel. Ort (top/left/bottom) setzt invFit; --invw ist ihre Breite,
    die Tafel lässt so viel Platz. */
@@ -9901,8 +9513,7 @@ body[data-bt='units'] #fbBtn {
   padding: 3px 1px 2px;
 }
 .invbar .invc svg,
-.invbar .invc img,
-.invbar .invc .gpx {
+.invbar .invc img {
   width: 30px;
   height: 30px;
 }
@@ -10004,7 +9615,6 @@ body:has(#bewM) #fbBtn {
    Alchemie, Heerlager etc.“): Die Reiter stehen über den Tafeln und bleiben beim Scrollen unter der Schritt-Leiste. */
 .flow > .btabs {
   position: sticky;
-  top: calc(var(--stepsh, 62px) - 1px);
   z-index: 29;
   margin: 0 -10px;
   padding: 6px 10px 7px;
@@ -10207,6 +9817,9 @@ body[data-bt='gear'] #fbBtn {
   color: #9be29a;
   margin: 0 0 12px;
 }
+</style>
+    <style>
+/* ═══ PC: ganze Breite und Karte über die ganze Höhe ═══ */
 /* ═══ PC: ganze Bildschirmbreite (Florens, 7.12.: „Ist es möglich auf einem PC Bildschirm die gesamte Breite zu
    nutzen?“ – „Alles, aber nur auf pc“). Gilt nur mit Maus und ab 1200 px Breite; Handy und Tablet bleiben wie sie sind.
    Doc: claude/pc-breite.md. --pcmap = Breite der Karte, aus der Fensterhöhe (Karte ist 4 : 5). ═══ */
@@ -10268,7 +9881,6 @@ body[data-bt='gear'] #fbBtn {
     grid-row: 1 / 7;
   }
   :root body[data-st='battle'] .bside {
-    max-height: calc(100vh - 300px);
     overflow-y: auto;
   }
   :root body[data-st='battle'] .flow > .navb {
@@ -10299,7 +9911,6 @@ body[data-bt='gear'] #fbBtn {
     grid-row: 1 / 8;
     max-width: none;
     margin: 0;
-    max-height: calc(100vh - 150px);
     overflow-y: auto;
   }
   :root body[data-st='deploy'] .flow > *:not(.fbar):not(.bgrid) {
@@ -10492,7 +10103,9 @@ body[data-bt='gear'] #fbBtn {
   }
 }
 /* Ende PC: Karte über die ganze Fensterhöhe */
-
+</style>
+    <style>
+/* ═══ Schmiede-Wahl, Schiefertafel, Steine überall, Erfahrung, Beute, Rüsten kompakt ═══ */
 /* Schmiede: Vorschau und Wahl der Paar-Fähigkeit (42-forge-wahl.js) */
 .fgw {
   margin-top: 6px;
@@ -10579,8 +10192,7 @@ body[data-inv] #offP {
   padding: 2px 16px 2px 3px;
 }
 .invbar.quer .invc svg,
-.invbar.quer .invc img,
-.invbar.quer .invc .gpx {
+.invbar.quer .invc img {
   width: 26px;
   height: 26px;
 }
@@ -12679,25 +12291,11 @@ body.startOn #burgBg {
           <path fill="none" stroke="currentColor" stroke-width="2.2" d="M3 9c4 3 14 3 18 0" />
           <path fill="currentColor" d="M11 4h2v17h-2zM8.5 19h7v2.5h-7zM10 3l2-2 2 2z" />
         </symbol>
-        <symbol id="u-rune" viewBox="0 0 24 24">
-          <path
-            fill="currentColor"
-            fill-rule="evenodd"
-            d="M6 2h12l1 20H5zM12.8 5.5l-4.3 6.5h3l-1.8 7 6-8.5h-3.2l1.8-5z"
-          />
-        </symbol>
         <symbol id="u-banner2" viewBox="0 0 24 24">
           <path
             fill="currentColor"
             d="M4 2h1.6v20H4zM5.6 3H12l-2 3 2 3H5.6zM13.5 2h1.6v20h-1.6zM15.1 3h6.4l-2 3 2 3h-6.4z"
           />
-        </symbol>
-        <symbol id="u-wheel" viewBox="0 0 24 24">
-          <g fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" />
-          </g>
-          <circle cx="12" cy="12" r="2.6" fill="currentColor" />
         </symbol>
         <symbol id="u-wolf" viewBox="0 0 24 24">
           <path
@@ -12728,13 +12326,6 @@ body.startOn #burgBg {
           <path fill="currentColor" d="M15 4c4.5-3.3 8-.5 6.8 3.3C18.5 9.5 16 8.3 15 4z" />
           <path fill="currentColor" d="M9.5 14c-4-1-5.5-4.5-4-6.5 3 .2 4.8 2.6 4 6.5z" />
         </symbol>
-        <symbol id="u-ccross" viewBox="0 0 24 24">
-          <path
-            fill="currentColor"
-            fill-rule="evenodd"
-            d="M12 1.5a10.5 10.5 0 1 0 .01 0zM10.5 5h3v5.5H19v3h-5.5V19h-3v-5.5H5v-3h5.5z"
-          />
-        </symbol>
         <symbol id="u-tower" viewBox="0 0 24 24">
           <path
             fill="currentColor"
@@ -12754,13 +12345,6 @@ body.startOn #burgBg {
           />
           <circle cx="12" cy="12" r="5.6" fill="currentColor" />
           <circle cx="12" cy="12" r="2.2" fill="#0006" />
-        </symbol>
-        <symbol id="u-dragon" viewBox="0 0 24 24">
-          <path
-            fill="currentColor"
-            fill-rule="evenodd"
-            d="M2 15l6-6.5 6-1 4.5-4.5.8 4.2 3.2 1-3.2 3.2-1 5.3-5.2 4.3H8.5l2-4.3-5 1.3zM15.5 8.5a1 1 0 1 0 .01 0z"
-          />
         </symbol>
         <symbol id="u-laurel" viewBox="0 0 24 24">
           <path fill="currentColor" d="M6 13.5l1-6.5 3 3 2-4.5 2 4.5 3-3 1 6.5z" />
@@ -12842,13 +12426,6 @@ body.startOn #burgBg {
             <ellipse cx="12" cy="12" rx="4" ry="9.5" />
             <path d="M2.5 12h19M4 7h16M4 17h16" />
           </g>
-        </symbol>
-        <symbol id="u-medic" viewBox="0 0 24 24">
-          <path
-            fill="currentColor"
-            fill-rule="evenodd"
-            d="M3 8h18v13H3zM8.5 4h7v4h-2V6h-3v2h-2zM10.6 10v2.9H7.7v2.2h2.9V18h2.8v-2.9h2.9v-2.2h-2.9V10z"
-          />
         </symbol>
         <symbol id="ic-hill" viewBox="0 0 24 24">
           <path fill="currentColor" d="M1 21l7-11 4 5 3-4 8 10z" />
@@ -13446,12 +13023,6 @@ body.startOn #burgBg {
             d="M8.6 19.6h1.6v2.6H8.6zM11.2 19.6h1.6v2.6h-1.6zM13.8 19.6h1.6v2.6h-1.6z"
           />
         </symbol>
-        <symbol id="u-torch" viewBox="0 0 24 24">
-          <path
-            fill="currentColor"
-            d="M10.4 11.6h3.2l-1 10.6h-1.2zM8.8 9.2h6.4v2.4H8.8zM12 1c2.8 2.6 4.5 4.8 3.6 7.2-.4 1-1.6 1.4-2.4.8.4-1.4-.2-2.4-1.1-3.1-.5 1.6-2.7 2.1-2.7 3.8-1.3-.6-1.9-2.2-1.3-3.6C8.8 4.4 11 3.6 12 1z"
-          />
-        </symbol>
         <symbol id="u-javelin" viewBox="0 0 24 24">
           <g stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
             <path d="M3 21L15.6 8.4M8.5 22L19.2 11.3M1.8 15.2L11.6 5.4" />
@@ -13475,21 +13046,6 @@ body.startOn #burgBg {
           />
           <circle cx="12" cy="11.4" r="1" fill="currentColor" />
         </symbol>
-        <symbol id="u-harp" viewBox="0 0 24 24">
-          <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path stroke-width="2.5" d="M5.5 21.5V3c6.5 0 8.5 5.5 13.5 18.5z" />
-            <path stroke-width="1.2" d="M8.8 6v15.3M12 8v13.3M15.2 13v8.3" />
-          </g>
-        </symbol>
-        <symbol id="u-bolts" viewBox="0 0 24 24">
-          <g stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
-            <path d="M3.5 20.5L18 6M3.5 3.5L18 18" />
-          </g>
-          <path
-            fill="currentColor"
-            d="M15.8 5l6.4-2.8L19.4 8.6zM15.8 19l6.4 2.8-2.8-6.4zM2 18l3.5 3.5-3 1zM2 6l3.5-3.5-3-1z"
-          />
-        </symbol>
         <symbol id="u-ballista" viewBox="0 0 24 24">
           <g fill="none" stroke="currentColor" stroke-linecap="round">
             <path stroke-width="2.6" d="M2.2 10C6.5 5.5 17.5 5.5 21.8 10" />
@@ -13506,20 +13062,6 @@ body.startOn #burgBg {
             fill="currentColor"
             d="M11 9.5h2V22h-2zM8.5 20h7v2.4h-7zM6 8l1.4-6 3 3L12 .8 13.6 5l3-3L18 8z"
           />
-        </symbol>
-        <symbol id="u-firelance" viewBox="0 0 24 24">
-          <path
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.6"
-            stroke-linecap="round"
-            d="M2.5 21.5L14 10"
-          />
-          <path
-            fill="currentColor"
-            d="M12.2 9.6l2.4-2.4 2.4 2.4-2.4 2.4zM15.6 7.6c.8-2.6 3.4-3.6 6.9-6.4-.4 3-1.3 4.7-2.6 5.9 1.4-.2 2.4 0 3.4-.4-1.6 2.6-4.2 3.4-6.6 3.4z"
-          />
-          <circle cx="6" cy="18" r="2" fill="currentColor" />
         </symbol>
         <symbol id="u-arrows" viewBox="0 0 24 24">
           <path fill="currentColor" d="M7.5 9h9l-1.4 13.5H8.9z" />
@@ -13540,15 +13082,6 @@ body.startOn #burgBg {
             fill="currentColor"
             d="M1.8 19.6l4.6-4.4 3 3-2.2 4.4c-.4.8-1.4 1-2 .4zM8.6 13.4l2 2-1.8 1.8-2-2z"
           />
-        </symbol>
-        <symbol id="u-blunder" viewBox="0 0 24 24">
-          <path
-            fill="currentColor"
-            d="M1.5 16.5l5.6-2.4v4.8l-5.6 2zM7 12.8h8.6v3.4H7zM15.4 11.6l4.2-2.4v10.6l-4.2-2.4zM9 16.2h1.8v2.6H9z"
-          />
-          <circle cx="21.6" cy="6" r="1.6" fill="currentColor" />
-          <circle cx="19" cy="3.4" r="1.2" fill="currentColor" />
-          <circle cx="22.4" cy="2.2" r=".9" fill="currentColor" />
         </symbol>
         <!-- Paket 2: Lager je Volk -->
         <symbol id="camp-ba" viewBox="0 0 24 24">
@@ -13688,7 +13221,7 @@ body.startOn #burgBg {
           <div id="tree"></div>
         </details>
         <details class="panel" id="alcbD">
-          <summary>Rezeptbuch der Alchemie</summary>
+          <summary>Rezeptbuch der Artefakte</summary>
           <div id="alcb" class="alcb"></div>
         </details>
         <details class="panel" id="lbD">
@@ -14489,16 +14022,12 @@ regStein('s', { n: 'Silber', c: '#c9ced6', w: 7, v: 2, guete: ['Zinn', 'Silber',
 /* Autobattler · Element-Steine als Pakete (regStein, 10-stein-register.js): je Stein ein Block mit allem, was ihn ausmacht.
    n Name, c Farbe, v Wert, el = Kürzel des Elements (Kleinbuchstabe, so heißen die Wirkungen in Alchemie und Schmiede),
    selten = seltener Stein (kommt selten in den Draft, trägt eine Kraft statt eines Grundwerts).
-   veredelt = Namen für Güte 2 und 3 · bonus = kleiner Bonus im Talisman (Alchemie) · kraft = Vorsilbe und Kräfte seltener
-   Steine (Alchemie) · platz = Platz der arkanen Ausrüstung (w Waffe, r Rüstung, b Banner) · beiwort/beiname = für Namen
-   geschmiedeter Gegenstände · schmiede = Grundstein: Wert je Basis (v) und Güte-6-Fähigkeit (g6); seltener Stein:
-   Fähigkeit je Stufe (lv) und Güte-6-Fähigkeit · trank = Art und Stärke des Tranks (nur Grundsteine).
+   veredelt = Namen für Güte 2 und 3 · beiwort/beiname = für Namen geschmiedeter Gegenstände · schmiede = Grundstein:
+   Wert je Basis (v) und Güte-6-Fähigkeit (g6); seltener Stein: Fähigkeit je Stufe (lv) und Güte-6-Fähigkeit · trank = Art und Stärke des Tranks (nur Grundsteine).
    Neuer Stein: Block anhängen – die Reihenfolge hier ist die Reihenfolge im Spiel (ESK Grundsteine, ESR seltene). */
 regStein('F', {
   n: 'Feuer', c: '#ff7a2f', v: 2, el: 'f',
   veredelt: ['Glutstein', 'Flammenherz'],
-  bonus: { atk: 1 },
-  platz: 'w',
   beiwort: 'Glühend', beiname: 'der Glut',
   schmiede: { v: { atk: 0.35 }, g6: { burn: 1 } },
   trank: { k: 'rage', v: 2, max: 20 }
@@ -14506,8 +14035,6 @@ regStein('F', {
 regStein('I', {
   n: 'Wasser', c: '#5ab4ff', v: 2, el: 'i',
   veredelt: ['Perlstein', 'Meeresherz'],
-  bonus: { hp: 6 },
-  platz: 'r',
   beiwort: 'Perlend', beiname: 'der Gezeiten',
   schmiede: { v: { hp: 0.32 }, g6: { shield: 1 } },
   trank: { k: 'heal', v: 12, max: 90 }
@@ -14515,8 +14042,6 @@ regStein('I', {
 regStein('B', {
   n: 'Luft', c: '#dff3ff', v: 2, el: 'b',
   veredelt: ['Windstein', 'Sturmherz'],
-  bonus: { ini: 1 },
-  platz: 'b',
   beiwort: 'Wehend', beiname: 'der Winde',
   schmiede: { v: { ini: 1.7, spd: 0.24 }, g6: { shade: 1 } },
   trank: { k: 'haste', v: 20, max: 150 }
@@ -14524,8 +14049,6 @@ regStein('B', {
 regStein('R', {
   n: 'Erde', c: '#c08a4f', v: 2, el: 'r',
   veredelt: ['Felsstein', 'Bergherz'],
-  bonus: { arm: 1 },
-  platz: 'r',
   beiwort: 'Steinern', beiname: 'der Berge',
   schmiede: { v: { arm: 2.6 }, g6: { steady: 1 } },
   trank: { k: 'ward', v: 1.5, max: 15 }
@@ -14533,8 +14056,6 @@ regStein('R', {
 regStein('D', {
   n: 'Dunkelheit', c: '#8a6bb8', v: 2, el: 'd',
   veredelt: ['Schattenstein', 'Nachtherz'],
-  bonus: { ld: 1 },
-  platz: 'b',
   beiwort: 'Finster', beiname: 'der Nacht',
   schmiede: { v: { ld: 4, atk: 0.15, hp: 0.12 }, g6: { fear: 1 } },
   trank: { k: 'fire', v: 6, max: 60 }
@@ -14542,81 +14063,54 @@ regStein('D', {
 regStein('L', {
   n: 'Licht', c: '#ffe27a', v: 3, el: 'l', selten: 1,
   veredelt: ['Strahlstein', 'Sonnenherz'],
-  bonus: { ld: 2, hp: 4 },
-  kraft: { p: 'Sonnen', tr: [{ glare: 1 }, { mend: 1 }, { dodge: 0.15 }] },
-  platz: 'b',
   beiwort: 'Strahlend', beiname: 'des Morgens',
   schmiede: { lv: n => ({ guard: [0.18, 0.26, 0.33, 0.38, 0.42][n - 1] }), g6: { holy: 1 } }
 });
 regStein('Z', {
   n: 'Blitz', c: '#b8a7ff', v: 3, el: 'z', selten: 1,
   veredelt: ['Donnerstein', 'Gewitterherz'],
-  bonus: { ini: 2, atk: 1 },
-  kraft: { p: 'Donner', tr: [{ chain: 1 }, { stun: 1 }, { haste: 0.2 }] },
-  platz: 'w',
   beiwort: 'Knisternd', beiname: 'des Donners',
   schmiede: { lv: n => ({ chain: 1, chF: [0.7, 0.9, 1.1, 1.3, 1.5][n - 1] }), g6: { storm: 5 } }
 });
 regStein('Y', {
   n: 'Leben', c: '#6fdc7a', v: 3, el: 'y', selten: 1,
   veredelt: ['Keimstein', 'Lebensherz'],
-  bonus: { hp: 12 },
-  kraft: { p: 'Lebens', tr: [{ rg: 2 }, { mend: 1 }] },
-  platz: 'r',
   beiwort: 'Grünend', beiname: 'des Frühlings',
   schmiede: { lv: n => ({ rg: [2, 3, 4, 5, 6][n - 1] }), g6: { rebirth: 1 } }
 });
 regStein('X', {
   n: 'Tod', c: '#b9b3a6', v: 3, el: 'x', selten: 1,
   veredelt: ['Gebeinstein', 'Todesherz'],
-  bonus: { atk: 2 },
-  kraft: { p: 'Toten', tr: [{ sap: 1 }, { deathB: 6 }, { hunt: 3 }] },
-  platz: 'w',
   beiwort: 'Bleich', beiname: 'der Gräber',
   schmiede: { lv: n => ({ hunt: [4, 5, 7, 8, 10][n - 1] }), g6: { plague: 2 } }
 });
 regStein('G', {
   n: 'Geist', c: '#a6f0ef', v: 3, el: 'g', selten: 1,
   veredelt: ['Spukstein', 'Seelenherz'],
-  bonus: { ld: 1, ini: 1 },
-  kraft: { p: 'Geister', tr: [{ mist: 1 }, { dread: 1 }] },
-  platz: 'b',
   beiwort: 'Spukend', beiname: 'der Geister',
   schmiede: { lv: n => ({ dread: 1, dcd: [2, 1.6, 1.2, 0.9, 0.7][n - 1], dM: [1, 1, 2, 2, 3][n - 1], dP: [0.12, 0.16, 0.2, 0.24, 0.28][n - 1] }), g6: { soul: 1 } }
 });
 regStein('T', {
   n: 'Tiefe', c: '#2f5f8f', v: 3, el: 't', selten: 1,
   veredelt: ['Schlundstein', 'Tiefenherz'],
-  bonus: { arm: 2 },
-  kraft: { p: 'Tiefen', tr: [{ pull: 1 }, { gravity: 1 }] },
-  platz: 'r',
   beiwort: 'Versunken', beiname: 'der Tiefe',
   schmiede: { lv: n => ({ crush: [4, 5, 6, 7, 8][n - 1], crD: [1, 1, 2, 2, 3][n - 1] }), g6: { pull: 1 } }
 });
 regStein('V', {
   n: 'Leere', c: '#4a3f5c', v: 3, el: 'v', selten: 1,
   veredelt: ['Nichtstein', 'Leerenherz'],
-  bonus: { arm: 1, ld: 1 },
-  kraft: { p: 'Leeren', tr: [{ imm: 1 }, { dispel: 1 }] },
-  platz: 'r',
   beiwort: 'Hohl', beiname: 'des Nichts',
   schmiede: { lv: n => ({ drain: 1, drN: [2, 3, 4, 5, 6][n - 1] }), g6: { dispel: 1 } }
 });
 regStein('C', {
   n: 'Zeit', c: '#d8b07a', v: 3, el: 'c', selten: 1,
   veredelt: ['Stundenstein', 'Äonenherz'],
-  bonus: { ini: 1, spd: 0.5 },
-  kraft: { p: 'Zeit', tr: [{ echo: 0.2 }, { haste: 0.2 }] },
-  platz: 'b',
   beiwort: 'Uralt', beiname: 'der Äonen',
   schmiede: { lv: n => ({ echo: [0.22, 0.3, 0.38, 0.44, 0.5][n - 1], haste: [0.08, 0.13, 0.18, 0.23, 0.28][n - 1] }), g6: { rewind: 6 } }
 });
 regStein('A', {
   n: 'Blut', c: '#c2303e', v: 3, el: 'a', selten: 1,
   veredelt: ['Blutjuwel', 'Blutherz'],
-  bonus: { atk: 1, hp: 6 },
-  kraft: { p: 'Blut', tr: [{ ls: 1 }, { berserk: 1 }] },
-  platz: 'w',
   beiwort: 'Blutrot', beiname: 'des Blutes',
   schmiede: { lv: n => ({ ls: 1, lsF: [0.35, 0.45, 0.6, 0.7, 0.8][n - 1] }), g6: { berserk: 1 } }
 });
@@ -14628,7 +14122,7 @@ regStein('A', {
      GRUPPEN[platz]          das ganze Paket
      grpTeil(feld)           { Platz: Paket[feld] }
      grpTeil(feld, 'stoff')  { Werkstoff: Paket[feld] } – nur Gruppen, die aus einem Werkstoff geschmiedet werden
-     grpTeil(pfad, nach)     pfad darf 'a.b' sein (z. B. 'selten.name')
+     grpTeil(pfad, nach)     pfad darf 'a.b' sein (z. B. 'schmiede.main')
      grpListe(f)             Plätze, für die f(Paket) gilt, in der Reihenfolge der Anmeldung */
 const GRUPPEN = {};
 function regGruppe(platz, P) {
@@ -14649,10 +14143,10 @@ const grpListe = f => Object.keys(GRUPPEN).filter(k => f(GRUPPEN[k]));
    Artefakt, Trank/Zauber) · stimmen = Sprüche beim Ausrüsten
    Schmiede (nur Gruppen, die aus einem Werkstoff entstehen): werkstoff = Rohstoff, aus dem die Gruppe geschmiedet wird;
      schmiede = Hauptwert (main), Symbol (ic), Güte-6-Fähigkeit (g6), x2 = was bei Güte 6 doppelt wirkt, fn = Name je Güte
-     1–6 mit Geschlecht; ziffer = Zeichen des Werkstoffs in den Rezeptschlüsseln (Güte 1–3, Güte 4–6);
+     1–6 mit Geschlecht; ziffer = Zeichen des Werkstoffs (Güte 1–3, Güte 4–6; früher in den Rezeptschlüsseln, heute
+     nur noch das Merkmal „wird geschmiedet“, isGearRes);
      bilder = Bild je Element im Sammelbild der Schmiede (_ = Grundbild)
-   kraefte = Fähigkeiten, an denen man einen alten Gegenstand dieser Gruppe erkennt
-   selten = Gegenstand aus einem seltenen Stein: Namensteil, Geschlecht, Kräfte, die auf diesen Platz führen
+   kraefte = Fähigkeiten, an denen man den Platz eines Gegenstands ohne festen Platz erkennt (slotOf)
    bildform = Werkstoff, dessen Bilder die Gruppe zeigt, wenn sie keinen eigenen hat
    Neue Gruppe: Block anhängen – die Reihenfolge hier ist die Reihenfolge der Plätze im Spiel. */
 regGruppe('b', {
@@ -14664,7 +14158,6 @@ regGruppe('b', {
   },
   bilder: { _: 71 },
   kraefte: ['fear', 'dread', 'sap', 'pull', 'dispel', 'blink', 'aura', 'ward', 'banner'],
-  selten: { name: 'standarte', g: 'f', kraefte: ['sap', 'dread', 'pull', 'dispel'] },
   stimmen: ['Unter diesem Banner weichen wir nicht!', 'Hoch die Fahne!', 'Seht, wie es weht!']
 });
 regGruppe('r', {
@@ -14676,7 +14169,6 @@ regGruppe('r', {
   },
   bilder: { _: 104, f: 136, i: 134, r: 159, b: 69, d: 90, l: 137, z: 65, y: 122, x: 151, g: 185, t: 168, v: 98, c: 115, a: 169 },
   kraefte: ['rhalf', 'shield', 'rg', 'dodge', 'imm', 'rebirth', 'mist', 'shade', 'steady', 'glare', 'gravity', 'deathB', 'mend'],
-  selten: { name: 'harnische', g: 'pl', kraefte: ['glare', 'dodge', 'rg', 'mist', 'imm', 'gravity', 'deathB', 'mend'] },
   stimmen: ['Endlich Schutz!', 'Das hält was aus.', 'Jetzt soll mal einer durchkommen.']
 });
 regGruppe('w', {
@@ -14688,7 +14180,6 @@ regGruppe('w', {
   },
   bilder: { _: 37, f: 80, i: 135, r: 116, b: 61, d: 87, l: 78, z: 92, y: 114, x: 72, g: 117, t: 183, v: 100, c: 188, a: 172 },
   kraefte: ['burn', 'freeze', 'jump', 'chain', 'stun', 'splash', 'pierceM', 'hunt', 'ls', 'berserk', 'echo', 'haste', 'root', 'crit'],
-  selten: { name: 'waffen', g: 'pl', kraefte: ['chain', 'stun', 'haste', 'hunt', 'echo', 'ls', 'berserk'] },
   stimmen: ['Eine gute Klinge!', 'Damit schlagen wir doppelt so hart.', 'Endlich anständige Waffen.']
 });
 regGruppe('t', {
@@ -14705,7 +14196,6 @@ regGruppe('a', {
   n: 'Artefakt', zeichen: '✦', traeger: 'charakter',
   bildform: 'a',
   kraefte: ['holy', 'storm', 'revive', 'plague', 'soul', 'crush', 'drain', 'rewind', 'bloodP'],
-  selten: { name: 'reliquie', g: 'f' },
   stimmen: ['Davon werden Lieder singen.', 'Ich spüre, wie es zu mir spricht.']
 });
 regGruppe('c', {
@@ -16144,8 +15634,6 @@ regVolkTeil('mb', {
     rSH: ['#c8f060', 'gem'],
     rKN: ['#f2f2ee', 'wing']
   },
-  /* Farben der eigenen Figurenteile (48-gfx-volk-neu.js) */
-  neufarben: { toad: '#6a7a3a', sick: '#9ac040', slime: '#b8d050', boil: '#c8b050', net: '#c8b890', hyd: '#3e5238', hydB: '#d8a040' },
   /* Bildstreifen unter den Reitern und Heerlager (42-tabscene-volk.js): Gestalt, Farben, Zeltform */
   bildstreifen: {
     fig: 'toad',
@@ -16782,61 +16270,16 @@ const elName = k => (EL[k] ? EL[k].n : k),
       r = [];
     eqList(u).forEach(([, id]) => RELI[id].alc && r.push({ e: EL[id.slice(2, 3)] ? id.slice(2, 3) : '', t: RELI[id].n }));
     if (u.b && u.b.dark) r.push({ e: 'd', t: 'Dunkel (gegessen)' });
-    const au =
-      (T.aura || 0) + (C.aura || 0) + (eqHas(u, 'ba') ? 1 : 0);
+    const au = (T.aura || 0) + (C.aura || 0);
     if (au) r.push({ e: '', t: `Aura +${au} Angriff · 12` });
     return r;
   },
   enchOf = u => (eqList(u).find(([, r]) => RELI[r].el) || [0, ''])[1] ? RELI[eqList(u).find(([, r]) => RELI[r].el)[1]].el : '';
-const RELI = {
-    sw: { n: 'Flammenschwert', ic: 'LI', c: '#ff7a2f', d: '+3 Angriff' },
-    sh: { n: 'Turmschild', ic: 'SI', c: '#b9c0c8', d: '+3 Rüstung' },
-    bo: { n: 'Flügelstiefel', ic: 'cwing', c: '#8fe0ff', d: '+3 Initiative' },
-    am: { n: 'Lebensamulett', ic: 'KL', c: '#7fd07a', d: '+12 LP' },
-    va: { n: 'Vampirzahn', ic: 'cserpent', c: '#e0505a', d: 'Lebensraub (⅓ des Schadens)' },
-    th: { n: 'Dornenkranz', ic: 'ctree', c: '#5d9d5f', d: 'Dornen 2' },
-    ba: { n: 'Banner der Treue', ic: 'GE', c: '#d2a24f', d: '+1 Angriff für Verbündete im Umkreis von 12' },
-    kh: { n: 'Kettenhemd', ic: 'SI', c: '#9aa0a8', d: '+2 Rüstung, +6 LP' },
-    kl: { n: 'Kriegsklinge', ic: 'LI', c: '#c9ced6', d: '+2 Angriff, +1 Initiative' },
-    hm: { n: 'Streithammer', ic: 'cgolem', c: '#7d776f', d: '+4 Angriff, −1 Initiative' },
-    sz: { n: 'Sattelzeug', ic: 'LK', c: '#c48a52', d: '+2 Initiative, +1 Rüstung' },
-    lw: { n: 'Lederwams', ic: 'SI', c: '#a0673a', d: '+1 Rüstung, +8 LP' },
-    jm: { n: 'Jägermantel', ic: 'BS', c: '#5d9d5f', d: '+1 Initiative, +1 Angriff, +4 LP' },
-    ft: { n: 'Feuertrank', ic: 'cwisp', c: '#ff7a2f', d: '+2 Angriff, +1 Initiative' },
-    sh2: { n: 'Steinhauttrank', ic: 'cgolem', c: '#8c857c', d: '+2 Rüstung, +4 LP' },
-    rk: { n: 'Runenkreide', ic: 'MA', c: '#9a62d1', d: '+1 Angriff, +1 Rüstung, +6 LP' },
-    zgk: { n: 'Glutklinge', ic: 'f', c: '#ff7a2f', el: 'f', d: '+2 Angriff, Treffer setzen in Brand' },
-    zfp: { n: 'Flutpanzer', ic: 'i', c: '#5ab4ff', el: 'i', d: '+2 Rüstung, Treffer lassen stillstehen' },
-    zdn: {
-      n: 'Sturmrohr',
-      ic: 'b',
-      c: '#dff3ff',
-      el: 'b',
-      d: '+1 Angriff, +2 Initiative, Treffer springen über'
-    },
-    zes: { n: 'Erdschild', ic: 'r', c: '#c08a4f', el: 'r', d: '+1 Rüstung, +6 LP, Erde-Rune' },
-    zsm: { n: 'Schattenmantel', ic: 'd', c: '#8a6bb8', el: 'd', d: '+1 Initiative, +4 LP, Dunkelheit-Rune' }
-  },
-  RS = {
-    sw: { atk: 3 },
-    sh: { arm: 3 },
-    bo: { ini: 3 },
-    am: { hp: 12 },
-    kh: { arm: 2, hp: 6 },
-    kl: { atk: 2, ini: 1 },
-    hm: { atk: 4, ini: -1 },
-    sz: { ini: 2, arm: 1 },
-    lw: { arm: 1, hp: 8 },
-    jm: { ini: 1, atk: 1, hp: 4 },
-    ft: { atk: 2, ini: 1 },
-    sh2: { arm: 2, hp: 4 },
-    rk: { atk: 1, arm: 1, hp: 6 },
-    zgk: { atk: 2 },
-    zfp: { arm: 2 },
-    zdn: { atk: 1, ini: 2 },
-    zes: { arm: 1, hp: 6 },
-    zsm: { ini: 1, hp: 4 }
-  };
+/* Alle Gegenstände: Kennung → { n, ic, c, d, sl, tr, … } und ihre Werte RS. Gefüllt von der Schmiede (17-forge.js, fx…),
+   den Artefakten der Helden, Orte und Bosse (33-heroes.js, 33-sites2.js, 33-boss.js) und den Artefakt-Rezepten.
+   Die alten festen Gegenstände (Flammenschwert, Vampirzahn, Banner der Treue …) sind am 10.12. entfernt. */
+const RELI = {},
+  RS = {};
 
 /* Autobattler · Formationen der Regimenter, Merkmale der Einheiten, Aufklärer, Strategien des Generals, Aufklärung */
 /* Formationen: fest im Einheitenprofil (fmOf), keine Wahl im Spiel – wie im Tabletop steht jede Truppe in ihrer Ordnung */
@@ -17109,27 +16552,10 @@ function chExplain(c, q) {
   }</div>`;
 }
 
-/* Autobattler · Namen und Seltenheit der Alchemie-Ergebnisse (0.18)
-   Jedes Ergebnis hat einen eigenen Namen – keine Sammelnamen wie „Talisman: Feuer · Wasser“ mehr.
-   · TALN: von Hand benannte Mischungen aus einfachen Element-Steinen ohne Rezept (Werte bleiben die Summe der Stein-Boni).
-   · Reliquien seltener Steine und Ausrüstung ohne Rezept: Grundname + Beiwort und Beiname aus den übrigen Element-Steinen,
-     z. B. Donnerwaffen + Feuer, Wasser → „Glühende Donnerwaffen der Gezeiten“ (nameMod).
+/* Autobattler · Namen und Seltenheit der Ergebnisse der Schmiede (0.18)
+   · Geschmiedetes: Grundname + Beiwort und Beiname aus den stärksten Element-Steinen,
+     z. B. Donnerwaffen + Feuer, Wasser → „Glühende Donnerwaffen der Gezeiten“ (nameMod, 17-forge.js).
    · Seltenheit: folgt allein der Güte des Ergebnisses (2 Gewöhnlich … 6 Legendär), nur Anzeige – ändert keine Werte. */
-
-/* Seit 0.17 hat jede dieser Mischungen ein eigenes Rezept (ALCS in 17-gear.js); die Talismane (tl…) entstehen nicht mehr
-   neu und leben nur in alten Spielständen weiter. Ihre Namen dürfen keinem Rezept-Gegenstand gleichen. */
-/* ── Mischungen aus einfachen Element-Steinen ohne Rezept (Schlüssel wie essKey) ──────────────────── */
-const TALN = {
-  f: 'Glutfunke', ff: 'Zornesglut', ffb: 'Funkenregen', ffr: 'Schmiedeglut', ffd: 'Rachefeuer',
-  fi: 'Nebelkessel', fib: 'Dampfwolke', fir: 'Schwefelquelle', fid: 'Irrlichtkerze', fbb: 'Glutwind', fbd: 'Rauchzeichen',
-  frr: 'Lavafaust', frd: 'Aschekrug', fd: 'Schwelbrand', fdd: 'Nachtfackel',
-  i: 'Tautropfen', ii: 'Brunnenschale', iii: 'Meeresmuschel', iib: 'Gischtkranz', iir: 'Lehmkrug', iid: 'Sumpfkelch',
-  ibb: 'Wellenreiter', ibr: 'Frühlingsregen', ibd: 'Nebelhorn', ird: 'Moorwurzel', id: 'Schwarzwasser', idd: 'Mondsee',
-  b: 'Federkiel', bb: 'Windspiel', bbb: 'Wirbelwind', bbr: 'Falkenauge', br: 'Wüstenwind', brr: 'Gipfelwind',
-  brd: 'Krähenfeder', bd: 'Nachtfalter', bdd: 'Eulenruf',
-  r: 'Ackerscholle', rr: 'Felsschild', rrr: 'Bergwall', rd: 'Hügelgrab', rdd: 'Gruftsiegel',
-  d: 'Schattenfaden', dd: 'Dunkelschleier', ddd: 'Mitternachtsglocke'
-};
 
 /* ── Beiwort (Adjektiv-Stamm) und Beiname (Genitiv) je Element ─────────────────────────────────────── */
 const ELADJ = steinTeil('beiwort', 'el');
@@ -17159,13 +16585,13 @@ const rarTag = q => {
   return `<em class="rar" style="--rc:${R.c}">${R.n}</em>`;
 };
 
-/* Autobattler · Alchemie: Element-Steine kombinieren – für alle Völker gleich
-   1–3 Element-Steine werden im Lager zusammengeführt. Heraus kommt
-   · nach einem Rezept (ALC) ein Gegenstand mit genau einer Fähigkeit, ein Elementarwesen oder ein Charakter,
-   · sonst ein Talisman mit eigenem Namen (TALN in 14-names.js): die kleinen Boni der Steine addiert (Feuer +1 Angriff, Wasser +6 LP …).
-   Im Spiel steht nirgends, was ein Rezept ergibt – Spieler sollen es ausprobieren.
-   Gegenstände sind Einträge in RELI/RS (12-items.js) und werden wie andere Gegenstände angelegt;
-   ihre Fähigkeit (tr) liest der Kampf über UB(o) wie eine angeborene. */
+/* Autobattler · Alchemie: gemeinsame Bausteine der Schmiede – für alle Völker gleich
+   · ELS/essKey: Reihenfolge und Schlüssel von Element-Steinen; ALCMAX: höchstens so viele Element-Steine in einer Fassung
+   · TRC/STN: Texte der Fähigkeiten und Werte (auch für Charaktere, Wesen und Gegenstände der Schmiede)
+   · ESS1: Einzelstein als Fähigkeit (Charakter-Verzauberung, Pulverkammer III)
+   · WESENREZ: feste Wesen-Rezepte – Arkan + genau diese Element-Steine ergeben ein Elementarwesen (17-forge.js forgeWesen)
+   Die alten Rezept-Gegenstände, Talismane und Reliquien (ALCR, ALC, al…/ar…/tl…) sind am 10.12. entfernt; die Wesen-Rezepte
+   stehen seitdem als feste Tabelle hier, genau so, wie die alte Verteilung sie ergab (claude/aufraeumen-code-stile.md). */
 
 /* Reihenfolge der Elemente in einem Rezept-Schlüssel (sortiert) */
 const ELS = ['f', 'i', 'b', 'r', 'd', 'l', 'z', 'y', 'x', 'g', 't', 'v', 'c', 'a'];
@@ -17224,8 +16650,6 @@ const TRC = {
 };
 const STN = { atk: 'Angriff', arm: 'Rüstung', hp: 'LP', ini: 'Initiative', spd: 'Tempo', ld: 'Standhaftigkeit', vis: 'Sicht' };
 
-/* ── kleine Boni der einzelnen Steine (Talisman = Summe) ──────────────────────────────────────── */
-const STONE = steinTeil('bonus', 'el');
 /* Einzelstein als Fähigkeit (Charakter-Verzauberung, Pulverkammer III) */
 const ESS1 = {
   f: { burn: 1 },
@@ -17235,75 +16659,21 @@ const ESS1 = {
   d: { shade: 1, fear: 1 }
 };
 
-/* ── Rezepte ──────────────────────────────────────────────────────────────────────────────────── */
-/* Ergebnisse mit ihrem Thema (Elemente, an die sie gebunden sind). Welche Mischung was ergibt, wird beim Laden
-   mit fester Saat verteilt: thematisch (mindestens ein Stein des Themas steckt drin), aber ohne Muster –
-   zwei gleiche Steine sind nicht immer ein Wesen, zwei seltene nicht immer ein Charakter.
-   Höchstens ein seltener Stein je Rezept, damit jedes Rezept auch wirklich erreichbar ist.
-   it: Gegenstand {n, ic, st, tr} · u: Elementarwesen (CREC-Schlüssel) · ch: Charakter (CHR-Schlüssel) */
-const ALCR = [
-  /* pw: 1 = einfach (nur aus einfachen Steinen), 2 = stark (braucht einen seltenen Stein) */
-  ...['f2', 'i2', 'b2', 'r2', 'd2'].map(u => ({ th: u[0], u })),
-  ...['f3', 'i3', 'b3', 'r3', 'd3'].map(u => ({ th: u[0], u, pw: 2 })),
-  ...['fi', 'fb', 'fr', 'fd', 'ib', 'ir', 'id', 'br', 'bd', 'rd'].map(u => ({ th: u, u, pw: 2 })),
-  { th: 'fi', it: { n: 'Dampfhelm', ic: 'cwisp', tr: { rhalf: 1 } } },
-  { th: 'fr', pw: 2, it: { n: 'Magmahammer', ic: 'cgolem', tr: { pierceM: 1 } } },
-  { th: 'fd', it: { n: 'Höllenbrand', ic: 'f', st: { atk: 1 }, tr: { burn: 1 } } },
-  { th: 'fb', pw: 2, it: { n: 'Glutfächer', ic: 'f', tr: { splash: 1 } } },
-  { th: 'ib', pw: 2, it: { n: 'Sturmglocke', ic: 'b', tr: { jump: 1 } } },
-  { th: 'ir', it: { n: 'Quellstein', ic: 'i', tr: { rg: 2 } } },
-  { th: 'id', it: { n: 'Moorlaterne', ic: 'd', tr: { root: 1 } } },
-  { th: 'br', it: { n: 'Sandschleier', ic: 'ccloud', tr: { shade: 1 } } },
-  { th: 'bd', pw: 2, it: { n: 'Nachtschwinge', ic: 'cwing', tr: { blink: 1 } } },
-  { th: 'ir', it: { n: 'Wellenbrecher', ic: 'SI', tr: { shield: 1 } } },
-  { th: 'rd', pw: 2, it: { n: 'Grabstein', ic: 'r', tr: { rebirth: 1 } } },
-  { th: 'fd', pw: 2, it: { n: 'Schreckensmaske', ic: 'd', tr: { fear: 1 } } },
-  { th: 'l', it: { n: 'Sonnenschwert', ic: 'LI', st: { atk: 1 }, tr: { crit: 0.2 } } },
-  { th: 'l', it: { n: 'Heiliger Kelch', ic: 'KL', tr: { mend: 2 } } },
-  { th: 'l', it: { n: 'Lichtschild', ic: 'SI', tr: { glare: 1 } } },
-  { th: 'l', it: { n: 'Zwielichtmantel', ic: 'cwisp', tr: { dodge: 0.25 } } },
-  { th: 'z', it: { n: 'Donnerklinge', ic: 'LI', tr: { chain: 1 } } },
-  { th: 'z', it: { n: 'Gewitterhorn', ic: 'b', tr: { stun: 1 } } },
-  { th: 'z', it: { n: 'Windläuferstiefel', ic: 'cwing', tr: { haste: 0.25 } } },
-  { th: 'y', it: { n: 'Lebensquelle', ic: 'KL', tr: { rg: 4 } } },
-  { th: 'y', it: { n: 'Wurzelharnisch', ic: 'ctree', st: { arm: 3, hp: 15 } } },
-  { th: 'x', it: { n: 'Aschensense', ic: 'LI', tr: { hunt: 4 } } },
-  { th: 'x', it: { n: 'Seelenkrug', ic: 'cserpent', tr: { sap: 1 } } },
-  { th: 'x', it: { n: 'Totenkrone', ic: 'r', tr: { deathB: 8 } } },
-  { th: 'g', it: { n: 'Geistermantel', ic: 'ccloud', tr: { mist: 1 } } },
-  { th: 'g', it: { n: 'Spukmaske', ic: 'd', tr: { dread: 1 } } },
-  { th: 't', it: { n: 'Ankerkette', ic: 'cgolem', tr: { gravity: 1 } } },
-  { th: 't', it: { n: 'Mahlstromhorn', ic: 'i', tr: { pull: 1 } } },
-  { th: 'v', it: { n: 'Leerenamulett', ic: 'KL', tr: { imm: 1 } } },
-  { th: 'v', it: { n: 'Bannkreis', ic: 'MA', tr: { dispel: 1 } } },
-  { th: 'c', it: { n: 'Zeitglas', ic: 'cwisp', tr: { echo: 0.3 } } },
-  { th: 'c', it: { n: 'Uhrwerk', ic: 'cgolem', st: { ini: 3, spd: 1 } } },
-  { th: 'a', it: { n: 'Blutklinge', ic: 'LI', tr: { ls: 1 } } },
-  { th: 'a', it: { n: 'Berserkerhalsband', ic: 'cserpent', tr: { berserk: 1 } } },
-  /* Meisterstücke: je seltenem Stein eine Fähigkeit, die es sonst nirgends gibt */
-  { th: 'l', it: { n: 'Sonnenbanner', ic: 'LI', tr: { holy: 1 } } },
-  { th: 'z', it: { n: 'Gewitterkrone', ic: 'b', tr: { storm: 5 } } },
-  { th: 'y', it: { n: 'Saat des Lebensbaums', ic: 'ctree', tr: { revive: 1 } } },
-  { th: 'x', it: { n: 'Pestbanner', ic: 'd', tr: { plague: 2 } } },
-  { th: 'g', it: { n: 'Seelenfänger', ic: 'ccloud', tr: { soul: 1 } } },
-  { th: 't', it: { n: 'Abgrundstein', ic: 'cgolem', tr: { crush: 2 } } },
-  { th: 'v', it: { n: 'Leerenschlund', ic: 'MA', tr: { drain: 1 } } },
-  { th: 'c', it: { n: 'Zeitschleife', ic: 'cwisp', tr: { rewind: 6 } } },
-  { th: 'a', it: { n: 'Blutpakt', ic: 'cserpent', tr: { bloodP: 1 } } },
-  ...[
-    ['l', 'aLB'],
-    ['z', 'aSR'],
-    ['y', 'aDR'],
-    ['x', 'aTB'],
-    ['g', 'aGS'],
-    ['t', 'aTW'],
-    ['v', 'aLW'],
-    ['c', 'aCH'],
-    ['a', 'aBF']
-  ].map(([th, ch]) => ({ th, ch }))
-];
-/* Elementar-Charaktere: für jedes Volk, nur über die Alchemie zu bekommen. Keiner gleicht einem Volks-Charakter oder
-   einer Einheit: jeder wirkt einen eigenen Schlachtfeldzauber (SPL in 16-magic.js) aus seinem Regiment heraus. */
+/* ── Wesen-Rezepte ──────────────────────────────────────────────────────────────────────────────────
+   Schlüssel (essKey) → Elementarwesen (CREC-Schlüssel). Nur Rezepte aus 2–3 Element-Steinen zählen (forgeWesen). */
+const WESENREZ = {
+  ib: 'b2', ir: 'i2', ia: 'fi', dc: 'fd', dv: 'bd', bt: 'br',
+  fff: 'f2', ffy: 'f3', fba: 'b3', fbg: 'fr', frg: 'r3', iby: 'ib', irr: 'r2', irv: 'i3', idc: 'rd', idv: 'ir',
+  bby: 'fb', bdg: 'id', rrd: 'd2', ddx: 'd3'
+};
+/* Elementarwesen zu einer Mischung (Schlüssel aus Element-Steinen) oder null */
+const wesenVon = key => {
+  const k = essKey(key);
+  return k && WESENREZ[k] ? CREC[WESENREZ[k]] : null;
+};
+/* Elementar-Charaktere: für jedes Volk. Keiner gleicht einem Volks-Charakter oder einer Einheit: jeder wirkt einen eigenen
+   Schlachtfeldzauber (SPL in 16-magic.js) aus seinem Regiment heraus. Früher aus der alten Alchemie (ALC); die Schmiede gibt
+   sie nicht – zurzeit kommt kein Weg im Spiel zu ihnen (offen, claude/aufraeumen-code-stile.md). */
 Object.assign(CHR, {
   aLB: { fac: '*', n: 'Sonnenorakel', rk: 2, need: [], ic: 'ic-KL', fx: { spell: 'sun' } },
   aSR: { fac: '*', n: 'Gewitterhexe', rk: 2, need: [], ic: 'ic-MA', fx: { spell: 'storm' } },
@@ -17315,127 +16685,12 @@ Object.assign(CHR, {
   aCH: { fac: '*', n: 'Stundenweber', rk: 2, need: [], ic: 'u-star', fx: { spell: 'stop' } },
   aBF: { fac: '*', n: 'Blutgräfin', rk: 2, need: [], ic: 'ic-HE', fx: { spell: 'blood' } }
 });
-/* Gegenstände der Rezepte und alle Talismane als RELI/RS-Einträge anlegen */
-/* jede Mischung hat einen eigenen Namen (14-names.js); der Sammelname bleibt nur als Notnagel */
-const talName = k => TALN[k] || 'Talisman: ' + [...k].map(e => EL[e].n).join(' · ');
-const sumStones = k => {
-  const st = {};
-  for (const e of k) for (const s in STONE[e]) st[s] = +((st[s] || 0) + STONE[e][s]).toFixed(1);
-  return st;
-};
-/* Ohne Rezept bleibt es schlicht: jeder gewöhnliche Element-Stein zählt je Sorte nur einmal (seltene voll),
-   und das Ergebnis ist eine Güte niedriger (plainQ) – so schlägt keine Zufallsmischung ein Rezept */
-const plainStones = els => {
-    const k = [...els];
-    return k.filter((e, i) => ESR.includes(e.toUpperCase()) || k.indexOf(e) === i);
-  },
-  plainQ = q => Math.max(2, (q || 3) - 1);
+/* Werte als Text: „+2 Angriff, −1 Initiative“ */
 const stTxt = st =>
   Object.entries(st || {})
     .filter(([, v]) => v)
     .map(([k, v]) => `${v < 0 ? '−' : '+'}${String(Math.abs(v)).replace('.', ',')} ${STN[k]}`)
     .join(', ');
-const itemTxt = (st, tr) =>
-  [stTxt(st), ...Object.entries(tr || {}).map(([t, v]) => (typeof TRC[t] === 'function' ? TRC[t](v) : ''))].filter(Boolean).join('; ');
-function alcAll() {
-  const out = [];
-  for (let i = 0; i < ELS.length; i++) {
-    out.push(ELS[i]);
-    for (let j = i; j < ELS.length; j++) {
-      out.push(ELS[i] + ELS[j]);
-      for (let m = j; m < ELS.length; m++) out.push(ELS[i] + ELS[j] + ELS[m]);
-    }
-  }
-  return out;
-}
-/* Verteilung der Ergebnisse auf Mischungen (feste Saat – für alle Spieler und den Server gleich) */
-const ALC = {};
-(function () {
-  let seed = 20261127;
-  const RNG = () => (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296,
-    rare = e => !'fibrd'.includes(e),
-    keys = alcAll().filter(k => k.length >= 2 && [...k].filter(rare).length <= 1),
-    used = new Set(),
-    order = ALCR.map(r => ({ r, o: RNG() }))
-      .sort((x, y) => x.o - y.o)
-      .map(x => x.r);
-  for (const R of order) {
-    const th = [...R.th],
-      rt = th.find(rare),
-      fit = k => !used.has(k) && (rt ? k.includes(rt) : th.some(e => k.includes(e))),
-      base = keys.filter(k => fit(k) && ![...k].some(rare)),
-      withR = keys.filter(k => fit(k) && [...k].some(rare)),
-      pool = rt || R.pw === 2 ? withR : base;
-    if (!pool.length) continue;
-    const k = pool[Math.floor(RNG() * pool.length)];
-    used.add(k);
-    ALC[k] = R.u ? { u: R.u } : R.ch ? { ch: R.ch } : { it: R.it };
-  }
-})();
-/* Seltene Steine ergeben (fast) immer etwas Besonderes: Mischungen mit einem seltenen Stein ohne eigenes Rezept
-   werden zu Reliquien des Elements – eine Kraft aus RAREF (je Mischung fest gewählt) plus die kleinen Boni der Steine.
-   Der Platz folgt der Kraft: Waffen- und Rüstungskräfte für Regimenter, Bannerkräfte als Banner, sonst Artefakt. */
-const RAREF = steinTeil('kraft', 'el');
-/* Platz und Name je Kraft (Waffen und Rüstungen der Regimenter in der Mehrzahl) */
-const RARESL = grpTeil('selten.kraefte');
-const RARENM = grpTeil('selten.name'),
-  RAREG = grpTeil('selten.g');
-/* fester Wert je Schlüssel (für die Wahl der Kraft) */
-const keyHash = k => [...k].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
-function rareRelic(k) {
-  const e = [...k].find(x => RAREF[x]);
-  if (!e) return null;
-  const F = RAREF[e],
-    tr = F.tr[keyHash(k) % F.tr.length],
-    t = Object.keys(tr)[0],
-    sl = Object.keys(RARESL).find(s => RARESL[s].includes(t)) || 'a';
-  return { e, tr, sl, n: F.p + RARENM[sl], g: RAREG[sl] };
-}
-(function () {
-  for (const k of alcAll()) {
-    const R = ALC[k];
-    const RR = !R && rareRelic(k);
-    if (RR) {
-      const id = 'ar' + k,
-        st = sumStones(k),
-        /* übrige Steine: alle außer einem Stein des Reliquien-Elements (ein zweiter gleicher zählt mit) */
-        rest = [...k];
-      rest.splice(rest.indexOf(RR.e), 1);
-      RELI[id] = {
-        /* die übrigen Steine geben Beiwort und Beinamen: „Glühende Donnerwaffen der Gezeiten“ */
-        n: nameMod(RR.n, RR.g, rest),
-        ic: RR.e,
-        c: EL[RR.e].c,
-        d: itemTxt(st, RR.tr),
-        tr: RR.tr,
-        sl: RR.sl,
-        alc: 1,
-        rare: 1
-      };
-      RS[id] = st;
-      continue;
-    }
-    if (R && R.it) {
-      const id = 'al' + k;
-      RELI[id] = { n: R.it.n, ic: R.it.ic, c: EL[k[0]].c, d: itemTxt(R.it.st, R.it.tr), tr: R.it.tr || {}, alc: 1 };
-      RS[id] = { ...(R.it.st || {}) };
-    } else if (!R) {
-      const id = 'tl' + k,
-        st = sumStones(plainStones(k));
-      RELI[id] = { n: talName(k), ic: k[0], c: EL[k[0]].c, d: stTxt(st), tr: {}, alc: 1, tal: 1 };
-      RS[id] = st;
-    }
-  }
-})();
-/* Ergebnis einer Kombination (Schlüssel aus 1–3 Elementen) */
-function alcResult(key) {
-  const k = essKey(key);
-  if (!k || k.length > ALCMAX) return null;
-  const R = ALC[k];
-  if (R && R.u) return { type: 'u', t: CREC[R.u], k };
-  if (R && R.ch) return { type: 'ch', c: R.ch, k };
-  return { type: 'rel', r: (R && R.it ? 'al' : RELI['ar' + k] ? 'ar' : 'tl') + k, k };
-}
 
 /* Autobattler · Magie: Schlachtfeldzauber der Elementar-Charaktere und magische Geschosse
    · SPL: je Zauber Name, Abklingzeit (s), Radius, Farbe, Beschreibung und Wirkung. Ein Elementar-Charakter (nur über
@@ -17642,10 +16897,7 @@ const MAGU = {
   bGR: '#a6f0ef',
   bAR: '#a6f0ef',
   eAK: '#c08aff',
-  eHK: '#dfe8ff',
   eSV: '#8a6bb8',
-  eTR: '#c08a4f',
-  zGB: '#a6f0ef',
   hMA: '#ffe27a',
   hHM: '#fff3a0'
 };
@@ -17656,7 +16908,9 @@ const magCol = t => MAGU[t] || (U[t] && U[t].cre && U[t].el && EL[U[t].el[0]] ? 
    Regimenter tragen Banner, Rüstung und Waffe; Charaktere Talisman, Artefakt und einen Trank oder Zauber (einmalig).
    Ein Gegenstand gehört genau zu einem Platz (slotOf). Gespeichert in o.eq = { b, r, w } bzw. { t, a, c }, je { r: Kennung, q: Güte }.
    Talismane wirken als Aura (Angriff, Rüstung, Standhaftigkeit, Heilung) auf das eigene und benachbarte Regimenter.
-   Neue Rezepte: Kristall, Arkan, Kräuter, Silber und Stein lassen sich in der Alchemie mit Elementen mischen (gearResult). */
+   Gegenstände entstehen in der Schmiede (17-forge.js: Werkstoff + Element-Steine) oder als Artefakte (Helden, Orte, Rezepte).
+   Die alten Rezept-Gegenstände (gq…, al…, ar…, tl… und die festen aus 12-items.js) sind am 10.12. entfernt
+   (claude/aufraeumen-code-stile.md). */
 
 /* ── Plätze ───────────────────────────────────────────────────────────────────────────────────── */
 const SLU = grpListe(g => g.traeger === 'regiment'),
@@ -17674,18 +16928,15 @@ Object.assign(TRC, {
   banner: () => 'Standarte: Verbündete im Umkreis von 15 +1 bei Mutproben'
 });
 
-/* Platz eines Gegenstands aus seinen Fähigkeiten und Werten (alte Gegenstände haben keinen festen Platz) */
+/* Platz eines Gegenstands ohne festen Platz (sl) aus seinen Fähigkeiten und Werten */
 const TRSL = grpTeil('kraefte');
-const RELSL = { sw: 'w', va: 'w', kl: 'w', hm: 'w', zgk: 'w', zdn: 'w', ba: 'b', am: 't', rk: 't', ft: 'c', sh2: 'c' };
 function slotOf(id) {
   const R = RELI[id];
   if (!R) return 'w';
   if (R.sl) return R.sl;
-  let s = RELSL[id] || (R.tal ? 't' : '');
-  if (!s) {
-    const tr = Object.keys(R.tr || {});
-    for (const k of ['a', 'b', 'w', 'r']) if (tr.some(t => TRSL[k].includes(t))) s = s || k;
-  }
+  let s = '';
+  const tr = Object.keys(R.tr || {});
+  for (const k of ['a', 'b', 'w', 'r']) if (tr.some(t => TRSL[k].includes(t))) s = s || k;
   if (!s) {
     const st = RS[id] || {};
     s = st.atk > 0 ? 'w' : st.ld && !st.arm ? 'b' : 'r';
@@ -17873,34 +17124,15 @@ const GQ6 = ['k', 'a', 'u', 's', 't'];
    Ausrüstungs-Alchemie zählen weiter nur die Steine aus GQ6. */
 /* Name je Güte (stName in 10-resources kennt nur 1–3) */
 const stNameQ = st => (!RES[st.k].el && GRN[st.k] && GRN[st.k][stQ(st) - 1]) || stName(st);
-/* früher die Güte 4–6 im Draft; seit 2.12. würfelt 30-state.js (rollRawQ, QHI) alle Güten zusammen.
-   Bleibt für ältere Aufrufer: jeder Rohstoff kommt manchmal edel (Güte 4–6). */
-function rollQ6(it, r) {
-  if (!it || !RES[it.k] || RES[it.k].el) return it;
-  const y = Math.random(),
-    b = Math.min(0.04, r * 0.004);
-  if (y < 0.006 + b / 4) it.q = 6;
-  else if (y < 0.025 + b / 2) it.q = 5;
-  else if (y < 0.08 + b) it.q = 4;
-  return it;
-}
 
-/* ── Ausrüstungs-Alchemie: Rohstoffe (Ziffern) + Elemente ─────────────────────────────────────────── */
-/* Ziffern je Rohstoff: Güte 1–3 → 1–5, edle Güte 4–6 → 6–0 (eigene Zutat mit eigenen Rezepten) */
-const GRK = Object.fromEntries(Object.entries(grpTeil('ziffer', 'stoff')).map(([w, z]) => [w, z[0]])),
-  GRKH = Object.fromEntries(Object.entries(grpTeil('ziffer', 'stoff')).map(([w, z]) => [w, z[1]])),
-  GRD = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
-  GHI = ['6', '7', '8', '9', '0'],
-  GSYM = [...ELS, ...GRD];
-const grSym = st => (stQ(st) >= 4 ? GRKH : GRK)[st.k];
-const grRes = d => Object.keys(GRK).find(r => GRK[r] === d || GRKH[r] === d);
-/* ── Seltenheit der Zutaten → Güte des Ergebnisses (für alle Alchemie) ──────────────────────────────
-   je Stein: einfacher Element-Stein 1, seltener 2; Rohstoff Güte 1–3: 1, Güte 4–5: 2, Güte 6: 3.
-   Güte = 1 + Summe, zwischen 2 und 6: ein Stein 2, zwei 3, drei 4, mit seltenen Zutaten bis 6. */
-/* veredelte Element-Steine (19-refine.js) zählen je Güte über 1 einen Punkt mehr */
+/* ── Werkstoffe ──────────────────────────────────────────────────────────────────────────────── */
+/* Werkstoffe (Rohstoffe mit eigener Ziffer in den Gruppen): Kristall, Arkan, Kräuter, Silber, Stein */
+const GRK = Object.fromEntries(Object.entries(grpTeil('ziffer', 'stoff')).map(([w, z]) => [w, z[0]]));
+const isGearRes = st => !!(st && st.type === 'st' && GRK[st.k]);
+/* ── Seltenheit einer Zutat (Anzeige beim Veredeln, 19-refine.js) ───────────────────────────────────
+   einfacher Element-Stein 1, seltener 2, veredelt je Güte über 1 einen Punkt mehr; Rohstoff Güte 1–3: 1, 4–5: 2, 6: 3. */
 const alcVal = st =>
   RES[st.k].el ? (ESR.includes(st.k) ? 2 : 1) + stQ(st) - 1 : stQ(st) >= 6 ? 3 : stQ(st) >= 4 ? 2 : 1;
-const alcQ = stones => Math.max(2, Math.min(6, 1 + stones.reduce((a, st) => a + alcVal(st), 0)));
 /* Fähigkeiten, deren Zahl mit der Güte wächst (der Rest sind Schalter) */
 const TRQ = { rg: 1, hunt: 1, haste: 1, echo: 1, crit: 1, mend: 1, deathB: 1, storm: 1, plague: 1, crush: 1, dodge: 1, aura: 1, ward: 1 };
 /* Fähigkeiten von Gegenständen sind stärker als angeborene (0.19): Zahlen ×GEARP.tn, Anteile ×GEARP.tp, je Gütestufe
@@ -17929,352 +17161,6 @@ function trAdd(B0, tr) {
   }
   return o;
 }
-const gearKey = s =>
-  [...(s || '')]
-    .filter(e => GSYM.includes(e))
-    .sort((a, b) => GSYM.indexOf(a) - GSYM.indexOf(b))
-    .join('');
-/* Rezepte: th = bevorzugte Zutaten (Ziffern = Rohstoffe), sl = Platz, st/tr = Werte/Fähigkeiten, use = Verbrauch */
-const GEARR = [
-  /* Banner */
-  { th: '44', n: 'Ahnenbanner', pw: 2, ic: 'GE', sl: 'b', st: { ld: 1 }, tr: { aura: 1 } },
-  { th: '4r', n: 'Schutzstandarte', pw: 2, ic: 'SI', sl: 'b', tr: { ward: 1 } },
-  { th: '4b', n: 'Sturmstandarte', ic: 'b', sl: 'b', st: { ld: 1 }, tr: { haste: 0.15 } },
-  { th: '4d', n: 'Schreckensbanner', pw: 2, ic: 'd', sl: 'b', tr: { fear: 1 } },
-  { th: '45', n: 'Banner der Standhaftigkeit', ic: 'GE', sl: 'b', st: { ld: 3 }, tr: { steady: 1 } },
-  { th: '43', n: 'Heilerbanner', pw: 2, ic: 'KL', sl: 'b', tr: { mend: 1 } },
-  { th: '42', n: 'Runenbanner', pw: 2, ic: 'MA', sl: 'b', tr: { dispel: 1 } },
-  { th: '41', n: 'Kristallwimpel', ic: 'u-star', sl: 'b', st: { ini: 2, ld: 1 } },
-  { th: '4l', n: 'Mondstandarte', pw: 2, ic: 'u-star', sl: 'b', st: { ld: 2 }, tr: { banner: 1 } },
-  { th: '4x', n: 'Totenbanner', pw: 2, ic: 'r', sl: 'b', tr: { sap: 1 } },
-  /* Rüstungen */
-  { th: '55', n: 'Steinhautharnisch', mat: 'stein', ic: 'SI', sl: 'r', st: { arm: 3, hp: 6 } },
-  { th: '15', n: 'Kristallpanzer', mat: 'kristall', ic: 'SI', sl: 'r', st: { arm: 2 }, tr: { glare: 1 } },
-  { th: '25', n: 'Runenpanzer', mat: 'runen', ic: 'MA', sl: 'r', st: { arm: 2 }, tr: { rhalf: 1 } },
-  { th: '35', n: 'Kräuterwams', mat: 'rinde', ic: 'ctree', sl: 'r', st: { arm: 1, hp: 10 }, tr: { rg: 1 } },
-  { th: '5i', n: 'Schuppenpanzer', mat: 'schuppe', ic: 'cserpent', sl: 'r', st: { arm: 2, hp: 8 } },
-  { th: '5f', n: 'Obsidianplatte', mat: 'obsidian', ic: 'cgolem', sl: 'r', st: { arm: 4, ini: -1 } },
-  { th: '5d', n: 'Schattenharnisch', mat: 'schatten', ic: 'd', sl: 'r', st: { arm: 1 }, tr: { shade: 1 } },
-  { th: '3b', n: 'Nebelumhang', pw: 2, mat: 'nebel', ic: 'ccloud', sl: 'r', tr: { mist: 1 } },
-  { th: '45', n: 'Silberkettenhemd', mat: 'silber', ic: 'SI', sl: 'r', st: { arm: 2, ld: 1 } },
-  { th: '4l', n: 'Goldschuppenpanzer', pw: 2, mat: 'gold', ic: 'SI', sl: 'r', st: { arm: 2, ld: 2 } },
-  { th: '5y', n: 'Lebensborke', pw: 2, mat: 'rinde', ic: 'ctree', sl: 'r', st: { arm: 1, hp: 6 }, tr: { rg: 2 } },
-  /* Waffen */
-  { th: '11', n: 'Diamantklinge', pw: 2, ic: 'LI', sl: 'w', st: { atk: 2 }, tr: { crit: 0.2 } },
-  { th: '1b', n: 'Kristalllanze', pw: 2, ic: 'u-lance', sl: 'w', st: { atk: 1 }, tr: { pierceM: 1 } },
-  { th: '1f', n: 'Glutkristall', ic: 'f', sl: 'w', st: { atk: 1 }, tr: { burn: 1 } },
-  { th: '1i', n: 'Frostklinge', ic: 'i', sl: 'w', tr: { freeze: 1 } },
-  { th: '1z', n: 'Donnerkeil', pw: 2, ic: 'b', sl: 'w', st: { atk: 2 }, tr: { chain: 1 } },
-  { th: '12', n: 'Runenaxt', pw: 2, ic: 'u-axe', sl: 'w', st: { atk: 1 }, tr: { splash: 1 } },
-  { th: '14', n: 'Silberklinge', ic: 'LI', sl: 'w', st: { atk: 1 }, tr: { hunt: 3 } },
-  { th: '3a', n: 'Blutdorn', pw: 2, ic: 'cserpent', sl: 'w', tr: { ls: 1 } },
-  { th: '1c', n: 'Echoklinge', pw: 2, ic: 'cwisp', sl: 'w', tr: { echo: 0.2 } },
-  { th: '1d', n: 'Schwarzstahl', pw: 2, ic: 'd', sl: 'w', st: { atk: 2 }, tr: { dread: 1 } },
-  { th: '15', n: 'Steinbrecher', pw: 2, ic: 'cgolem', sl: 'w', st: { atk: 3 }, tr: { stun: 1 } },
-  /* Talismane (Aura) */
-  { th: '22', n: 'Arkanes Auge', pw: 2, ic: 'u-star', sl: 't', st: { atk: 2 } },
-  { th: '12', n: 'Kristallamulett', ic: 'KL', sl: 't', st: { atk: 1, arm: 1 } },
-  { th: '23', n: 'Kräutertalisman', ic: 'ctree', sl: 't', st: { hp: 12 } },
-  { th: '24', n: 'Silberner Talisman', ic: 'KL', sl: 't', st: { ld: 2 } },
-  { th: '25', n: 'Steintalisman', ic: 'cgolem', sl: 't', st: { arm: 2 } },
-  { th: '2l', n: 'Sonnenstein', pw: 2, ic: 'u-star', sl: 't', st: { atk: 1, ld: 2 } },
-  { th: '2a', n: 'Blutstein', pw: 2, ic: 'cserpent', sl: 't', st: { atk: 2, hp: 6 } },
-  /* Artefakte (Spezialwaffen der Charaktere) */
-  { th: '2z', n: 'Stab der Stürme', pw: 2, ic: 'b', sl: 'a', tr: { storm: 4 } },
-  { th: '2x', n: 'Kristallschädel', pw: 2, ic: 'r', sl: 'a', tr: { sap: 1, fear: 1 } },
-  { th: '21', n: 'Runenschwert', pw: 2, ic: 'LI', sl: 'a', st: { atk: 3 }, tr: { pierceM: 1 } },
-  { th: '2t', n: 'Horn der Tiefe', pw: 2, ic: 'i', sl: 'a', tr: { pull: 1 } },
-  { th: '2c', n: 'Spiegel der Zeit', pw: 2, ic: 'cwisp', sl: 'a', tr: { echo: 0.3 } },
-  { th: '2y', n: 'Lebensstab', pw: 2, ic: 'ctree', sl: 'a', tr: { mend: 2 } },
-  { th: '2g', n: 'Seelenstein', pw: 2, ic: 'ccloud', sl: 'a', tr: { soul: 1 } },
-  { th: '1v', n: 'Leerenkristall', pw: 2, ic: 'MA', sl: 'a', tr: { dispel: 1, imm: 1 } },
-  /* Tränke und Zauber (einmalig) */
-  /* ── edle Rezepte (pw 3): nur mit Rohstoffen der Güte 4–6 (Ziffern 6–0) ── */
-  { th: '9', pw: 3, n: '%-Kettenhemden', mat: '%', ic: 'SI', sl: 'r', st: { arm: 3, ini: 2 } },
-  { th: '96', pw: 3, n: '%-Plattenpanzer', mat: '%', ic: 'SI', sl: 'r', st: { arm: 5, hp: 8 } },
-  { th: '09', pw: 3, n: '%harnische', mat: '%', ic: 'SI', sl: 'r', st: { arm: 5, ini: -1 }, tr: { steady: 1 } },
-  { th: '6', pw: 3, n: 'Sternenstahlplatte', mat: 'kristall', ic: 'SI', sl: 'r', st: { arm: 4 }, tr: { glare: 1 } },
-  { th: '7', pw: 3, n: 'Runenrüstung der Ahnen', mat: 'runen', ic: 'MA', sl: 'r', st: { arm: 3 }, tr: { rhalf: 1, imm: 1 } },
-  { th: '8', pw: 3, n: 'Lebende Rinde', mat: 'rinde', ic: 'ctree', sl: 'r', st: { arm: 2, hp: 12 }, tr: { rg: 3 } },
-  { th: '9', pw: 3, n: '%klingen', ic: 'LI', sl: 'w', st: { atk: 3, ini: 2 }, tr: { crit: 0.15 } },
-  { th: '6', pw: 3, n: 'Sternenstahlklinge', ic: 'LI', sl: 'w', st: { atk: 5 }, tr: { pierceM: 1 } },
-  { th: '7', pw: 3, n: 'Runenklinge der Ahnen', ic: 'MA', sl: 'w', st: { atk: 3 }, tr: { echo: 0.3, dispel: 1 } },
-  { th: '8', pw: 3, n: 'Giftdornklinge', ic: 'cserpent', sl: 'w', st: { atk: 2 }, tr: { plague: 2 } },
-  { th: '09', pw: 3, n: '%hämmer', ic: 'cgolem', sl: 'w', st: { atk: 4 }, tr: { stun: 1, splash: 1 } },
-  { th: '9', pw: 3, n: 'Drachenbanner', ic: 'GE', sl: 'b', st: { ld: 3 }, tr: { fear: 1, aura: 1 } },
-  { th: '8', pw: 3, n: 'Banner des Lebensbaums', ic: 'KL', sl: 'b', st: { ld: 2 }, tr: { mend: 3 } },
-  { th: '6', pw: 3, n: 'Sternenbanner', ic: 'u-star', sl: 'b', st: { ini: 2, ld: 2 }, tr: { banner: 1, haste: 0.15 } },
-  { th: '0', pw: 3, n: 'Steinwächterbanner', ic: 'SI', sl: 'b', st: { ld: 3 }, tr: { ward: 2, steady: 1 } },
-  { th: '0', pw: 3, n: 'Herz der Berge', ic: 'cgolem', sl: 't', st: { arm: 3, hp: 10 } },
-  { th: '7', pw: 3, n: 'Arkanes Siegel', ic: 'MA', sl: 't', st: { atk: 3, ini: 1 } },
-  { th: '9', pw: 3, n: '%amulett', ic: 'KL', sl: 't', st: { ld: 3, atk: 1 } },
-  { th: '6', pw: 3, n: 'Sternenkrone', ic: 'b', sl: 'a', tr: { storm: 6 } },
-  { th: '7', pw: 3, n: 'Stab der Ahnen', ic: 'MA', sl: 'a', st: { atk: 2 }, tr: { sap: 1, dread: 1 } },
-  { th: '8', pw: 3, n: 'Kelch des Lebens', ic: 'KL', sl: 'a', tr: { mend: 3, rg: 2 } },
-  { th: '8', pw: 3, n: 'Elixier des Lebens', ic: 'KL', sl: 'c', use: { k: 'heal', v: 60 } },
-  { th: '67', pw: 3, n: 'Drachenfeuerrolle', ic: 'MA', sl: 'c', use: { k: 'fire', v: 16 } },
-  { th: '87', pw: 3, n: 'Sturmelixier', ic: 'cwing', sl: 'c', use: { k: 'haste', v: 80 } },
-  { th: '33', n: 'Heiltrank', ic: 'KL', sl: 'c', use: { k: 'heal', v: 30 } },
-  { th: '3i', n: 'Großer Heiltrank', pw: 2, ic: 'KL', sl: 'c', use: { k: 'heal', v: 45 } },
-  { th: '3f', n: 'Wuttrank', pw: 2, ic: 'f', sl: 'c', use: { k: 'rage', v: 3 } },
-  { th: '3b', n: 'Eiltrank', ic: 'cwing', sl: 'c', use: { k: 'haste', v: 50 } },
-  { th: '35', n: 'Steinhauttrank', ic: 'cgolem', sl: 'c', use: { k: 'ward', v: 3 } },
-  { th: '34', n: 'Mutelixier', ic: 'KL', sl: 'c', use: { k: 'rally', v: 1 } },
-  { th: '2f', n: 'Feuerrolle', pw: 2, ic: 'MA', sl: 'c', use: { k: 'fire', v: 10 } },
-  { th: '2i', n: 'Frostrolle', pw: 2, ic: 'MA', sl: 'c', use: { k: 'frost', v: 6 } }
-];
-/* alle Schlüssel mit mindestens einem Rohstoff, 2–3 Zutaten, höchstens ein seltenes Element */
-function gearAll() {
-  const out = [],
-    n = GSYM.length;
-  for (let i = 0; i < n; i++)
-    for (let j = i; j < n; j++) {
-      out.push(GSYM[i] + GSYM[j]);
-      for (let m = j; m < n; m++) out.push(GSYM[i] + GSYM[j] + GSYM[m]);
-    }
-  const rare = e => ELS.includes(e) && !'fibrd'.includes(e);
-  return out.filter(k => [...k].some(e => GRD.includes(e)) && [...k].filter(rare).length <= 1);
-}
-/* feste Saat: thematisch, aber ohne Muster (wie ALC) */
-const GALC = {};
-(function () {
-  let seed = 20261128;
-  const RNG = () => (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296,
-    keys = gearAll(),
-    used = new Set(),
-    order = GEARR.map(r => ({ r, o: RNG() }))
-      .sort((x, y) => x.o - y.o)
-      .map(x => x.r);
-  for (const R of order) {
-    /* pw 1 = einfach: nur aus einfachen Elementen und Rohstoffen der Güte 1–3;
-       pw 2 = stark: braucht einen seltenen Element-Stein oder einen edlen Rohstoff; pw 3: edle Rohstoffe laut Thema */
-    const th = [...R.th],
-      d = th.filter(e => GRD.includes(e)),
-      el = th.filter(e => !GRD.includes(e)),
-      pw = R.pw || 1,
-      top = k => [...k].some(e => GHI.includes(e) || (ELS.includes(e) && !'fibrd'.includes(e))),
-      fit = k => !used.has(k) && d.every(e => k.includes(e)) && (pw === 1 ? !top(k) : top(k)),
-      pref = keys.filter(k => fit(k) && el.some(e => k.includes(e))),
-      pool = pref.length && RNG() < 0.7 ? pref : keys.filter(fit);
-    if (!pool.length) continue;
-    const k = pool[Math.floor(RNG() * pool.length)];
-    used.add(k);
-    GALC[k] = R;
-  }
-})();
-/* Ohne Rezept: der häufigste Rohstoff bestimmt Platz und Grundwert (nicht aufsummiert), Elemente geben ihre kleinen Boni dazu; Namen aus GNM */
-const GDOM = {
-  1: { sl: 'w', st: { atk: 2 }, ic: 'LI' },
-  2: { sl: 't', st: { atk: 1 }, ic: 'u-star' },
-  3: { sl: 'c', use: { k: 'heal', v: 20 }, ic: 'KL' },
-  4: { sl: 'b', st: { ld: 2 }, ic: 'GE' },
-  5: { mat: 'stein', sl: 'r', st: { arm: 2 }, ic: 'SI' },
-  6: { sl: 'w', st: { atk: 3 }, ic: 'LI' },
-  7: { sl: 't', st: { atk: 1, ini: 1 }, ic: 'u-star' },
-  8: { sl: 'c', use: { k: 'heal', v: 30 }, ic: 'KL' },
-  9: { sl: 'b', st: { ld: 3 }, ic: 'GE' },
-  0: { mat: 'runen', sl: 'r', st: { arm: 3 }, ic: 'SI' }
-};
-/* Arkan verzaubert: ein einzelnes Arkan (bzw. edles Arkan) mit Element-Steinen ergibt Regiments-Ausrüstung statt Talisman.
-   Der erste Element-Stein bestimmt den Platz; Werte = kleiner Grundwert + Boni der Steine. n = [Arkan, edles Arkan] */
-const isArk = d => (d === '2' || d === '7' ? 1 : 0),
-  ARKSL = steinTeil('platz', 'el'),
-  arkSlot = els => ARKSL[els[0]],
-  GARK = {
-    w: { sl: 'w', st: { atk: 1 }, ic: 'MA', n: ['Zauberklingen', 'Ätherklingen'], g: 'pl' },
-    r: { sl: 'r', st: { arm: 1 }, ic: 'SI', mat: 'runen', n: ['Zauberharnische', 'Ätherharnische'], g: 'pl' },
-    b: { sl: 'b', st: { ld: 1 }, ic: 'GE', n: ['Zauberbanner', 'Ätherbanner'], g: 'n' }
-  };
-/* Grundnamen ohne Rezept: je Rohstoff (Ziffer der Güte 1–3) nach Zahl gewöhnlicher und edler Stücke dieses Rohstoffs
-   ('nE': n gewöhnliche, E edle) – so heißen nur gleich starke Gegenstände gleich. [Name, Geschlecht für nameMod] */
-const GNM = {
-  1: { 10: 'Kristallklingen', 20: 'Kristallschwerter', 30: 'Kristallsensen', '01': 'Sternkristallklingen', '02': 'Sternkristallschwerter',
-    '03': 'Sternkristallsensen', 11: 'Splitterklingen', 21: 'Splitterschwerter', 12: 'Sternsplitterschwerter', g: 'pl' },
-  2: { 10: ['Arkanamulett', 'n'], 20: ['Arkanreif', 'm'], 30: ['Arkanauge', 'n'], '01': ['Ätheramulett', 'n'], '02': ['Ätherreif', 'm'],
-    '03': ['Ätherauge', 'n'], 11: ['Zauberknoten', 'm'], 21: ['Zauberspiegel', 'm'], 12: ['Ätherspiegel', 'm'] },
-  3: { 10: ['Kräutertrank', 'm'], 20: ['Kräutersud', 'm'], 30: ['Kräuterelixier', 'n'], '01': ['Mondblumentrank', 'm'], '02': ['Mondblumensud', 'm'],
-    '03': ['Mondblumenelixier', 'n'], 11: ['Mondtautrank', 'm'], 21: ['Mondtausud', 'm'], 12: ['Mondtauelixier', 'n'] },
-  4: { 10: ['Silberwimpel', 'm'], 20: ['Silberfahne', 'f'], 30: ['Silberstandarte', 'f'], '01': ['Mithrilwimpel', 'm'], '02': ['Mithrilfahne', 'f'],
-    '03': ['Mithrilstandarte', 'f'], 11: ['Glanzwimpel', 'm'], 21: ['Glanzfahne', 'f'], 12: ['Glanzstandarte', 'f'] },
-  5: { 10: 'Steinpanzer', 20: 'Steinschuppen', 30: 'Felsplatten', '01': 'Runensteinpanzer', '02': 'Runensteinschuppen',
-    '03': 'Runenfelsplatten', 11: 'Kieselpanzer', 21: 'Kieselschuppen', 12: 'Runenkieselplatten', g: 'pl' }
-};
-/* Name einer Mischung ohne Rezept: Rohstoff dom, Ziffern ds, Element-Steine els */
-function gearFbName(dom, ds, els) {
-  const r = grRes(dom),
-    T = GNM[GRK[r]],
-    n = ds.filter(d => d === GRK[r]).length,
-    e = ds.filter(d => d === GRKH[r]).length,
-    v = T['' + n + e],
-    [nm, g] = Array.isArray(v) ? v : [v, T.g];
-  return nameMod(nm, g, els);
-}
-/* Waffen und Rüstungen tragen ganze Regimenter: Namen in der Mehrzahl (Grundname ohne Element-Zusatz in Klammern) */
-const PLUR = {
-  Aschensense: 'Aschensensen', Berserkerhalsband: 'Berserkerhalsbänder', Blutdorn: 'Blutdornen', Blutklinge: 'Blutklingen',
-  Diamantklinge: 'Diamantklingen', Donnerkeil: 'Donnerkeile', Donnerklinge: 'Donnerklingen', Echoklinge: 'Echoklingen',
-  Flammenschwert: 'Flammenschwerter', Frostklinge: 'Frostklingen', Gewitterhorn: 'Gewitterhörner', Giftdornklinge: 'Giftdornklingen',
-  Glutklinge: 'Glutklingen', Glutkristall: 'Glutkristalle', Höllenbrand: 'Höllenbrände', Jägermantel: 'Jägermäntel',
-  Kriegsklinge: 'Kriegsklingen', Kristallklinge: 'Kristallklingen', Kristalllanze: 'Kristalllanzen', Magmahammer: 'Magmahämmer',
-  Moorlaterne: 'Moorlaternen', Runenaxt: 'Runenäxte', 'Runenklinge der Ahnen': 'Runenklingen der Ahnen',
-  Schwarzstahl: 'Schwarzstahlklingen', Silberklinge: 'Silberklingen', Sonnenschwert: 'Sonnenschwerter',
-  Sternenstahlklinge: 'Sternenstahlklingen', Sternkristallklinge: 'Sternkristallklingen', Streithammer: 'Streithämmer',
-  Sturmglocke: 'Sturmglocken', Sturmrohr: 'Sturmrohre', Vampirzahn: 'Vampirzähne', Zeitglas: 'Zeitgläser',
-  Ankerkette: 'Ankerketten', Dampfhelm: 'Dampfhelme', Dornenkranz: 'Dornenkränze', Erdschild: 'Erdschilde',
-  Geistermantel: 'Geistermäntel', Grabstein: 'Grabsteine', 'Heiliger Kelch': 'Heilige Kelche', Kettenhemd: 'Kettenhemden',
-  Kräuterwams: 'Kräuterwämser', Lebensquelle: 'Lebensquellen', Lederwams: 'Lederwämser', Leerenamulett: 'Leerenamulette',
-  Lichtschild: 'Lichtschilde', Nebelumhang: 'Nebelumhänge', Obsidianplatte: 'Obsidianplatten', Quellstein: 'Quellsteine',
-  'Runenrüstung der Ahnen': 'Runenrüstungen der Ahnen', Schattenharnisch: 'Schattenharnische', Schattenmantel: 'Schattenmäntel',
-  Silberkettenhemd: 'Silberkettenhemden', Steinhautharnisch: 'Steinhautharnische', Sternenstahlplatte: 'Sternenstahlplatten',
-  Totenkrone: 'Totenkronen', Turmschild: 'Turmschilde', Uhrwerk: 'Uhrwerke', Wurzelharnisch: 'Wurzelharnische',
-  Zwielichtmantel: 'Zwielichtmäntel'
-};
-const plN = (n, sl) => {
-  if (sl !== 'w' && sl !== 'r') return n;
-  const m = n.match(/^(.*?)( \(.*\))?$/);
-  return (PLUR[m[1]] || m[1]) + (m[2] || '');
-};
-/* Gegenstand zu einem Schlüssel anlegen (einmal, dann in RELI/RS) */
-function gearDef(key) {
-  const k = gearKey(key),
-    id = 'gq' + k;
-  if (RELI[id]) return id;
-  let R = GALC[k];
-  if (!R) {
-    const ds = [...k].filter(e => GRD.includes(e)),
-      cnt = d => ds.filter(x => x === d).length,
-      /* bei Gleichstand verliert Arkan: Talismane sollen selten sein */
-      dom = [...GRD].sort((a, b) => cnt(b) - cnt(a) || isArk(a) - isArk(b) || GRD.indexOf(a) - GRD.indexOf(b))[0],
-      els = [...k].filter(e => ELS.includes(e)),
-      /* ein einzelnes Arkan mit Element-Steinen verzaubert statt einen Talisman zu geben (GARK) */
-      ark = isArk(dom) && cnt(dom) === 1 && els.length ? arkSlot(els) : '',
-      G = ark ? GARK[ark] : GDOM[dom],
-      st = {};
-    /* nur der Grundwert des häufigsten Rohstoffs, einmal: mehr Rohstoffe heben die Güte (alcQ), nicht den Grundwert –
-       sonst schlügen drei gewöhnliche Rohstoffe jedes Rezept */
-    Object.assign(st, G.st || {});
-    /* ein seltener Stein gibt auch ohne Rezept seine Kraft dazu (RAREF in 15-alchemy.js) */
-    const RR = !G.use && rareRelic(els.join(''));
-    if (!G.use) for (const e of plainStones(els)) for (const s in STONE[e]) st[s] = +((st[s] || 0) + STONE[e][s]).toFixed(1);
-    R = {
-      /* eigener Name: Grundname nach Zahl des Rohstoffs, Beiwort und Beiname aus den Element-Steinen */
-      n: ark ? nameMod(GARK[ark].n[dom === '7' ? 1 : 0], GARK[ark].g, els) : gearFbName(dom, ds, els),
-      sl: G.sl,
-      st,
-      tr: RR ? RR.tr : undefined,
-      ic: G.ic,
-      mat: G.mat,
-      use: G.use ? { k: G.use.k, v: G.use.v } : undefined
-    };
-  }
-  const e0 = [...k].find(e => ELS.includes(e)),
-    col = e0 ? EL[e0].c : RES[grRes([...k].find(e => GRD.includes(e)))].c;
-  RELI[id] = {
-    n: plN(R.n.replace('%', 'Mithril'), R.sl),
-    ic: R.ic,
-    /* Rüstung leuchtet in der Farbe ihres Werkstoffs (Mithril silberblau, Gold golden …) */
-    c: R.mat && MAT[R.mat === '%' ? 'mithril' : R.mat] ? '#' + MAT[R.mat === '%' ? 'mithril' : R.mat].t.toString(16).padStart(6, '0') : col,
-    sl: R.sl,
-    mat: R.mat === '%' ? 'mithril' : R.mat,
-    tr: R.tr || {},
-    use: R.use,
-    alc: 1,
-    gear: 1,
-    d: R.use ? USEN[R.use.k](R.use.v) : itemTxt(R.st, R.tr)
-  };
-  RS[id] = { ...(R.st || {}) };
-  return id;
-}
-gearAll().forEach(gearDef);
-/* Edelmetall-Rezepte (Name mit %): heißen nach dem besten Silber der Mischung – Mithril (4), Adamant (5), Orichalkum (6) */
-const METAL = { 4: 'mithril', 5: 'adamant', 6: 'orichalkum' };
-function gearMetal(id, g) {
-  const R = GALC[id.slice(2)];
-  if (!R || !R.n.includes('%') || !METAL[g] || g === 4) return id;
-  const vid = id + '-' + g;
-  if (!RELI[vid]) {
-    const m = METAL[g];
-    RELI[vid] = { ...RELI[id], n: plN(R.n.replace('%', MAT[m].n), R.sl), mat: R.mat === '%' ? m : RELI[id].mat };
-    if (R.mat === '%') RELI[vid].c = '#' + MAT[m].t.toString(16).padStart(6, '0');
-    RS[vid] = { ...RS[id] };
-  }
-  return vid;
-}
-for (const k in GALC) if (GALC[k].n.includes('%')) [5, 6].forEach(g => gearMetal('gq' + k, g));
-/* übrige Gegenstände (Element-Alchemie, alte Werkstätten) für Regimenter in die Mehrzahl */
-/* ── Einfache Rezepte für jede Mischung aus gewöhnlichen Element-Steinen (0.17) ──────────────────────
-   Die verteilten Rezepte (ALCR in 15-alchemy.js) lassen 44 einfache Mischungen frei; hier bekommt jede ein
-   eigenes, schlichtes Ergebnis mit festem Schlüssel – so verschiebt sich kein bestehendes Rezept.
-   Schlüssel in Steinfolge f, i, b, r, d. sl = Platz, st = Werte, tr = Fähigkeit, use = Trank/Zauber. */
-const ALCS = {
-  f: { n: 'Glutsaft', ic: 'f', sl: 'c', use: { k: 'rage', v: 2 } },
-  i: { n: 'Quellwasser', ic: 'i', sl: 'c', use: { k: 'heal', v: 20 } },
-  b: { n: 'Windhauch', ic: 'b', sl: 'c', use: { k: 'haste', v: 30 } },
-  r: { n: 'Lehmsalbe', ic: 'r', sl: 'c', use: { k: 'ward', v: 2 } },
-  d: { n: 'Schattentrunk', ic: 'd', sl: 'c', use: { k: 'rally', v: 1 } },
-  ff: { n: 'Brandpfeile', ic: 'f', sl: 'w', tr: { burn: 1 } },
-  fi: { n: 'Dampfschleier', ic: 'cwisp', sl: 'r', tr: { dodge: 0.1 } },
-  fd: { n: 'Aschemäntel', ic: 'd', sl: 'r', st: { arm: 1, ld: 1 } },
-  ii: { n: 'Eisklingen', ic: 'i', sl: 'w', tr: { freeze: 1 } },
-  id: { n: 'Moorstiefel', ic: 'cgolem', sl: 'r', st: { hp: 6 }, tr: { steady: 1 } },
-  bb: { n: 'Windbanner', ic: 'b', sl: 'b', st: { ini: 2 } },
-  br: { n: 'Sandklingen', ic: 'LI', sl: 'w', st: { atk: 1, ini: 1 } },
-  bd: { n: 'Flüsterbanner', ic: 'd', sl: 'b', st: { ld: 2 } },
-  rr: { n: 'Felsschilde', ic: 'SI', sl: 'r', st: { arm: 2 } },
-  rd: { n: 'Totenwache', ic: 'r', sl: 'b', st: { ld: 1, arm: 1 } },
-  dd: { n: 'Nachtmäntel', ic: 'ccloud', sl: 'r', tr: { shade: 1 } },
-  ffb: { n: 'Flammenpeitschen', ic: 'f', sl: 'w', st: { atk: 2 } },
-  ffr: { n: 'Schmiedehämmer', ic: 'cgolem', sl: 'w', st: { atk: 1, arm: 1 } },
-  ffd: { n: 'Rußklingen', ic: 'LI', sl: 'w', st: { atk: 1 }, tr: { hunt: 2 } },
-  fib: { n: 'Dampfhörner', ic: 'b', sl: 'b', st: { ini: 1, ld: 1 } },
-  fir: { n: 'Quellamulett', ic: 'KL', sl: 't', st: { hp: 8 } },
-  fid: { n: 'Ascheurne', ic: 'd', sl: 'a', st: { atk: 1, ld: 1 } },
-  fbb: { n: 'Funkenflug', ic: 'cwing', sl: 'c', use: { k: 'haste', v: 40 } },
-  fbd: { n: 'Glutflasche', ic: 'f', sl: 'c', use: { k: 'fire', v: 6 } },
-  frr: { n: 'Glutpanzer', ic: 'SI', sl: 'r', st: { arm: 2, hp: 4 } },
-  frd: { n: 'Schlackeschilde', ic: 'SI', sl: 'r', st: { arm: 1, ld: 2 } },
-  fdd: { n: 'Dämmerklingen', ic: 'LI', sl: 'w', st: { atk: 1, ini: 1 } },
-  iii: { n: 'Gletscherharnische', ic: 'i', sl: 'r', st: { arm: 1, hp: 10 } },
-  iib: { n: 'Gischtumhänge', ic: 'ccloud', sl: 'r', tr: { dodge: 0.1 }, st: { hp: 4 } },
-  iir: { n: 'Lehmharnische', ic: 'cgolem', sl: 'r', st: { arm: 1, hp: 8 } },
-  iid: { n: 'Brackwasser-Phiole', ic: 'MA', sl: 'c', use: { k: 'frost', v: 4 } },
-  ibb: { n: 'Nebelbanner', ic: 'ccloud', sl: 'b', st: { ini: 2, ld: 1 } },
-  ibr: { n: 'Regenbogenamulett', ic: 'KL', sl: 't', st: { atk: 1, hp: 6 } },
-  ibd: { n: 'Sturmlaterne', ic: 'b', sl: 'a', st: { ini: 2 } },
-  ird: { n: 'Sumpfwurzelpanzer', ic: 'ctree', sl: 'r', tr: { rg: 1 } },
-  idd: { n: 'Tiefseeperle', ic: 'i', sl: 't', st: { ld: 1, hp: 6 } },
-  bbb: { n: 'Federstiefel', ic: 'cwing', sl: 'r', st: { ini: 2, spd: 0.5 } },
-  bbr: { n: 'Sandsturm-Standarte', ic: 'b', sl: 'b', st: { ini: 1, arm: 1 } },
-  brr: { n: 'Geröllschleudern', ic: 'r', sl: 'w', st: { atk: 2, ini: -1 } },
-  brd: { n: 'Wirbelklingen', ic: 'LI', sl: 'w', tr: { haste: 0.1 } },
-  bdd: { n: 'Nachtwinddolche', ic: 'LI', sl: 'w', st: { atk: 1, ini: 2 } },
-  rrr: { n: 'Felsenpanzer', ic: 'SI', sl: 'r', st: { arm: 3, ini: -1 } },
-  rdd: { n: 'Grabwächter-Amulett', ic: 'KL', sl: 't', st: { arm: 1, ld: 1 } },
-  ddd: { n: 'Schattenstandarte', ic: 'd', sl: 'b', st: { ld: 3 } }
-};
-for (const k in ALCS) {
-  if (ALC[k]) continue;
-  const it = ALCS[k],
-    id = 'al' + k;
-  ALC[k] = { it };
-  RELI[id] = { n: it.n, ic: it.ic, c: EL[k[0]].c, sl: it.sl, tr: it.tr || {}, use: it.use, alc: 1, d: it.use ? USEN[it.use.k](it.use.v) : itemTxt(it.st, it.tr) };
-  RS[id] = { ...(it.st || {}) };
-}
-for (const id in RELI) if (!RELI[id].gear) RELI[id].n = plN(RELI[id].n, slotOf(id));
-/* Ergebnis einer Mischung mit Rohstoffen: Rezept nach Zutaten (edle Rohstoffe zählen eigens), Güte nach Seltenheit.
-   Seit 4.12. ruft das Spiel das nicht mehr auf (verbinden nur Werkstoff + Element-Stein, 17-forge.js); bleibt für die
-   Prüfungen der Rezeptdaten und für Gegenstände gq… in älteren Spielständen. */
-function gearMake(stones, stash) {
-  const key = stones.map(st => (RES[st.k].el ? RES[st.k].el : grSym(st))).join(''),
-    /* ohne Rezept und nur aus gewöhnlichen Zutaten (kein seltener Stein, kein edler Rohstoff): eine Güte niedriger */
-    plain = !GALC[gearKey(key)] && !stones.some(st => alcVal(st) > 1),
-    q = plain ? plainQ(alcQ(stones)) : alcQ(stones),
-    sg = Math.max(0, ...stones.filter(st => st.k === 's').map(stQ)),
-    id = gearMetal(gearDef(key), sg);
-  stash.push({ type: 'rel', r: id, q });
-  return { R: { type: 'rel', r: id }, n: RELI[id].n, d: `${SLN[slotOf(id)]} · ${relDescQ(id, q)}`, q };
-}
-const isGearRes = st => !!(st && st.type === 'st' && GRK[st.k]);
 
 /* ── Charaktere kämpfen im Regiment: Werte des Helden ──────────────────────────────────────────── */
 /* LP und Angriff des Charakters selbst (dazu kommen die Werte seines Artefakts) */
@@ -18329,7 +17215,7 @@ const FORGE = {
   qb: [0.5, 1, 1.8, 2.5, 3.3],
   qr: [1, 1.5, 2.1, 2.8, 3.6],
   gdiv: 30,
-  /* Elementarwesen aus der Schmiede: Arkan + genau die Steine eines Wesen-Rezepts (ALC), alle ab dieser Güte */
+  /* Elementarwesen aus der Schmiede: Arkan + genau die Steine eines Wesen-Rezepts (WESENREZ, 15-alchemy.js), alle ab dieser Güte */
   wesenQ: 3
 };
 /* Wert einer Basis je Größe (für den Werkstoff, Talisman-Aura und Trank) */
@@ -18470,13 +17356,13 @@ function forgeOk(stones) {
   return w.length === 1 && e.length >= 1 && e.length + w.length === stones.length && e.length <= forgeSlots(w[0]);
 }
 const forgeSlots = w => Math.min(FORGE.slots, Math.max(1, stQ(w)));
-/* Wesen-Rezept (ALC): Arkan + genau diese 2–3 Element-Steine, alle ab Güte FORGE.wesenQ → Schlüssel, sonst null.
+/* Wesen-Rezept (WESENREZ, 15-alchemy.js): Arkan + genau diese 2–3 Element-Steine, alle ab Güte FORGE.wesenQ → Schlüssel, sonst null.
    Elementarwesen gibt es nur noch so (Florens, 9.12., „Feste Wesen-Rezepte"; vorher als Zufall eines Artefakts) */
 function forgeWesen(w, es) {
   if (!w || w.k !== 'a' || es.length < 2 || es.length > 3) return null;
   const k = essKey(es.map(st => RES[st.k].el).join('')),
-    R = k.length === es.length ? alcResult(k) : null;
-  return R && R.type === 'u' ? { k, ok: es.every(st => stQ(st) >= FORGE.wesenQ), t: R.t } : null;
+    t = k.length === es.length ? wesenVon(k) : null;
+  return t ? { k, ok: es.every(st => stQ(st) >= FORGE.wesenQ), t } : null;
 }
 /* Was beim Schmieden entsteht – ohne etwas zu verbrauchen (Vorschau in der Fassung, 42-forge-wahl.js; und forgeMake).
    pw = Wahl der Paar-Fähigkeit. → { wesen } | { id, q, rez, rezSchwach, paar } */
@@ -18500,7 +17386,7 @@ function forgeMake(stones, stash, units, chr, pw) {
   if (!P) return null;
   /* Elementarwesen */
   if (P.wesen && units && chr) {
-    const o = alcMake(P.wesen.k, units, chr, stash, Math.min(6, 2 + Math.round(stones.filter(isElSt).reduce((a, st) => a + stQ(st), 0) / 3)));
+    const o = wesenMake(P.wesen.t, units, Math.min(6, 2 + Math.round(stones.filter(isElSt).reduce((a, st) => a + stQ(st), 0) / 3)));
     if (o) return Object.assign(o, { art: true, d: '✦ Wesen-Rezept · ' + o.d });
   }
   if (!P.id) return null;
@@ -27166,14 +26052,12 @@ function bu(u, side, bn) {
     tac: u.ch ? eqCol(u.ch, 't') : '',
     ald: C.ald || 0,
     use: u.ch ? eqUse(u.ch) : null,
-    rls: eqHas(u, 'va') || !!C.ls,
-    /* Schlachtbericht (Gegenstände): Zuschläge aus Waffe/Rüstung, Lebensraub und Dornen aus Gegenständen */
+    rls: !!C.ls,
+    /* Schlachtbericht (Gegenstände): Zuschläge aus Waffe/Rüstung */
     giA: RR.atk || 0,
     giR: RR.arm || 0,
-    giLs: eqHas(u, 'va') ? 1 : 0,
-    giTh: eqHas(u, 'th') ? 2 : 0,
-    rth: (eqHas(u, 'th') ? 2 : 0) + (C.th || 0),
-    raura: (eqHas(u, 'ba') ? 1 : 0) + (C.aura || 0),
+    rth: C.th || 0,
+    raura: C.aura || 0,
     /* Held im Regiment (0.15): eigene LP und eigener Angriff; fällt er, gehen seine Boni verloren */
     ...(u.ch && champOf(u.ch)
       ? (H => ({
@@ -27673,11 +26557,7 @@ function hitDamage(u, t, us, T, pierce, ranged, ev, a, ward, crush) {
 function hitEffects(u, t, us, B, T, ranged, ev, v, chg) {
   const foe = o => o.hp > 0 && o.side !== u.side;
   if (B.melt && t.hp > 0) t.arm = Math.max(0, t.arm - 1);
-  if (B.ls || u.rls) {
-    const h0 = u.hp;
-    u.hp = Math.min(u.max, u.hp + Math.ceil(v * (B.lsF || 1 / 3))); /* lsF: Anteil aus der Schmiede */
-    if (u.giLs && !B.ls) u.gxL = (u.gxL || 0) + (u.hp - h0);
-  }
+  if (B.ls || u.rls) u.hp = Math.min(u.max, u.hp + Math.ceil(v * (B.lsF || 1 / 3))); /* lsF: Anteil aus der Schmiede */
   const imm = !!T.imm,
     now = CTX ? CTX.t : 0;
   /* Leerenschlund: stiehlt dem Ziel Angriff (höchstens 3 je Ziel) */
@@ -28467,7 +27347,6 @@ function actMelee(A) {
         e.v = hit(u, tg, us, 0, e, 0);
         const th = (UB(tg).th || 0) + (tg.rth || 0);
         if (th) hurt(u, th, us, tg);
-        if (th && tg.giTh) tg.gxT = (tg.gxT || 0) + Math.min(th, tg.giTh);
         e.kill = tg.hp <= 0;
         fire();
         if (e.kill && B.br) breakThrough(u, ev);
@@ -29031,7 +27910,7 @@ function simResult(us, frames, o) {
           /* Gegenstände: Ausrüstung des Regiments und seines Charakters, dazu gemessene/geschätzte Wirkung */
           gi: eqList(o.src || {}).map(([sl, r, q]) => [sl, r, q]),
           cgi: o.src && o.src.ch ? eqList(o.src.ch).map(([sl, r, q]) => [sl, r, q]) : [],
-          gx: { w: Math.round(o.gxW || 0), r: Math.round(o.gxR || 0), l: Math.round(o.gxL || 0), th: Math.round(o.gxT || 0), u: o.gu || null },
+          gx: { w: Math.round(o.gxW || 0), r: Math.round(o.gxR || 0), u: o.gu || null },
           n0: o.n1 || o.n || 0,
           n: o.hp > 0 ? Math.ceil(o.hp / (o.hpp || 1)) : 0,
           sg: !!o.sg,
@@ -32535,27 +31414,13 @@ function alcPick(v) {
   S.alcOut = null; /* neues Rezept beginnt: altes Ergebnis ausblenden */
   S.msg = '';
 }
-/* Ergebnis anwenden (auch für die KI): legt Wesen ins Heer, Charakter in den Stab, Gegenstand ins Lager */
-/* q = Güte der Mischung (alcQ: je mehr und seltener die Steine, desto höher, 2–6) */
-function alcMake(key, units, chr, stash, q) {
-  const R = alcResult(key),
-    Q = q || 3,
-    lv = Math.max(1, Q - 3); /* Wesen und Charaktere: ab Güte 5 stärker */
-  if (!R) return null;
-  if (R.type === 'u') {
-    const u = mk(R.t, U[R.t].el || '', lv);
-    units.push(u);
-    return { R, n: U[R.t].n, d: 'Elementarwesen – steht jetzt in deinem Heer.', u, q: Q };
-  }
-  if (R.type === 'ch') {
-    const ch = { id: S.uid++, c: R.c, lv: CHLV, q: lv };
-    chr.push(ch);
-    return { R, n: CHR[R.c].n, d: 'Charakter – schließt sich einem Regiment an (Fenster „Charaktere“).', ch, q: Q };
-  }
-  /* schlichter Talisman ohne Rezept: eine Güte niedriger */
-  const QR = RELI[R.r].tal ? plainQ(Q) : Q;
-  stash.push({ type: 'rel', r: R.r, q: QR });
-  return { R, n: RELI[R.r].n, d: relDescQ(R.r, QR), q: QR };
+/* Elementarwesen aus einem Wesen-Rezept der Schmiede (auch für die KI) ins Heer legen.
+   q = Güte der Mischung (2–6); ab Güte 5 ist das Wesen stärker */
+function wesenMake(t, units, q) {
+  const Q = q || 3,
+    u = mk(t, U[t].el || '', Math.max(1, Q - 3));
+  units.push(u);
+  return { R: { type: 'u', t }, n: U[t].n, d: 'Elementarwesen – steht jetzt in deinem Heer.', u, q: Q };
 }
 function alcCombine() {
   const idx = (S.alc || []).filter(i => alcOk(S.stash[i]));
@@ -41748,6 +40613,10 @@ function loadRun() {
     /* gemeinsame Verweise wiederherstellen – JSON macht daraus Kopien (Fehler 7.12.: Draft hing nach dem Laden,
        „ai.army is not iterable“ beim Kampf): der offene Pack ist S.dr.packs[0], das KI-Heer besteht aus ihren Einheiten */
     if (S.dr && S.dr.packs && S.dr.packs.length) S.booster = S.dr.packs[0];
+    /* die alten Rezept-Gegenstände gibt es seit 10.12. nicht mehr (claude/aufraeumen-code-stile.md): aus Lager und Ausrüstung nehmen */
+    S.stash = (S.stash || []).filter(x => x.type !== 'rel' || RELI[x.r]);
+    for (const u of [...(S.units || []), ...(S.chr || []), ...(S.ai || []).flatMap(ai => ai.units || [])])
+      for (const o of [u, u.ch].filter(Boolean)) for (const k in o.eq || {}) if (o.eq[k] && !RELI[o.eq[k].r]) delete o.eq[k];
     for (const ai of S.ai || []) {
       if (!Array.isArray(ai.army)) continue;
       const by = {};
@@ -44918,8 +43787,10 @@ if (MESSEN) hookOn('battle', () => GPROBE.armed && setTimeout(() => GPROBE.armed
 
 /* Autobattler · Bilder der Gegenstände: Kennung → Feld im Sammelbild css/ui/items.png (32 × 32, 64 Spalten).
    Gleiche Bilder liegen nur einmal im Sammelbild (compact_items.py). Quellen: „Fantasy RPG 32x32 Sprite Pack“, Pakete von jfranci_px, „RPG Mega Pack“
-   (alle kommerziell frei). Erzeugt mit tools/uikit/items2.py; Gegenstände ohne Eintrag behalten das gezeichnete Symbol. */
-const ISPR = { cols: 64, rows: 5, m: {"alb":0,"albb":1,"albbb":2,"albbc":3,"albbd":4,"albbr":5,"albbx":6,"albd":7,"albdd":8,"albdt":9,"albdx":10,"albg":11,"albl":12,"albr":13,"albrc":14,"albrd":15,"albrr":16,"albry":17,"albrz":18,"ald":19,"aldd":20,"alddd":21,"aldg":22,"aldl":23,"aldy":24,"alf":25,"alfb":26,"alfbb":27,"alfbd":28,"alfbr":29,"alfbt":30,"alfd":31,"alfdd":32,"alfdt":33,"alff":34,"alffa":35,"alffb":36,"alffd":37,"alffi":38,"alffl":39,"alffr":40,"alffv":41,"alfi":42,"alfib":43,"alfid":44,"alfig":45,"alfii":46,"alfir":47,"alfit":48,"alfr":49,"alfrd":50,"alfrr":51,"alfv":52,"alfz":53,"ali":54,"alibb":55,"alibd":56,"alibr":57,"alibx":58,"alid":59,"alidd":60,"alig":42,"alii":61,"aliia":62,"aliib":63,"aliid":64,"aliii":65,"aliir":66,"aliiy":67,"alil":68,"alirc":69,"alird":70,"alirl":71,"alix":72,"alr":73,"alrc":74,"alrd":75,"alrdc":76,"alrdd":77,"alrdz":78,"alrr":79,"alrra":80,"alrrr":81,"alrrv":82,"alrry":83,"alrrz":84,"alrx":85,"am":86,"ara":87,"araa":87,"araaa":87,"arba":87,"arbaa":87,"arbba":87,"arbbg":88,"arbbl":89,"arbbt":90,"arbbv":91,"arbbz":92,"arbc":93,"arbca":93,"arbcc":93,"arbda":87,"arbdc":93,"arbdl":89,"arbdv":91,"arbdy":94,"arbdz":92,"arbga":95,"arbgc":95,"arbgg":95,"arbgt":88,"arbgv":88,"arbla":89,"arblc":89,"arblg":89,"arbll":89,"arblt":89,"arblv":89,"arblx":89,"arbly":89,"arblz":89,"arbra":87,"arbrg":88,"arbrt":90,"arbrx":96,"arbta":97,"arbtc":97,"arbtt":90,"arbtv":90,"arbv":91,"arbva":98,"arbvc":98,"arbvv":91,"arbx":96,"arbxa":99,"arbxc":96,"arbxg":99,"arbxt":100,"arbxv":99,"arbxx":96,"arby":94,"arbya":94,"arbyc":94,"arbyg":94,"arbyt":94,"arbyv":94,"arbyx":94,"arbyy":94,"arbz":92,"arbza":92,"arbzc":92,"arbzg":92,"arbzt":92,"arbzv":92,"arbzx":92,"arbzy":92,"arbzz":92,"arc":93,"arca":93,"arcaa":93,"arcc":93,"arcca":93,"arccc":93,"ardaa":87,"ardca":93,"ardcc":93,"ardda":87,"arddc":93,"arddg":88,"arddl":89,"arddt":90,"arddv":91,"arddz":92,"ardga":95,"ardgc":95,"ardgg":95,"ardgt":88,"ardgv":88,"ardla":89,"ardlc":89,"ardlg":89,"ardll":89,"ardlt":89,"ardlv":89,"ardlx":89,"ardly":89,"ardlz":89,"ardt":90,"ardta":97,"ardtc":97,"ardtt":90,"ardtv":90,"ardva":98,"ardvc":98,"ardvv":91,"ardx":100,"ardxa":96,"ardxc":100,"ardxg":96,"ardxt":99,"ardxv":96,"ardxx":100,"ardya":94,"ardyc":94,"ardyg":94,"ardyt":94,"ardyv":94,"ardyx":94,"ardyy":94,"ardz":92,"ardza":92,"ardzc":92,"ardzg":92,"ardzt":92,"ardzv":92,"ardzx":92,"ardzy":92,"ardzz":92,"arfa":87,"arfaa":87,"arfbc":93,"arfbl":89,"arfbv":91,"arfbx":96,"arfby":94,"arfbz":92,"arfc":93,"arfca":93,"arfcc":93,"arfda":87,"arfdc":93,"arfdl":89,"arfdv":91,"arfdx":100,"arfdy":94,"arffc":93,"arffg":88,"arfft":90,"arffx":99,"arffz":92,"arfg":88,"arfga":95,"arfgc":95,"arfgg":95,"arfgt":88,"arfgv":88,"arfia":87,"arfic":93,"arfil":89,"arfiv":98,"arfix":99,"arfiy":94,"arfiz":92,"arfl":89,"arfla":89,"arflc":89,"arflg":89,"arfll":89,"arflt":89,"arflv":89,"arflx":89,"arfly":89,"arflz":89,"arfra":87,"arfrc":93,"arfrl":89,"arfrt":90,"arfrv":91,"arfrx":99,"arfry":94,"arfrz":92,"arft":90,"arfta":97,"arftc":97,"arftt":90,"arftv":90,"arfva":98,"arfvc":98,"arfvv":91,"arfx":99,"arfxa":100,"arfxc":99,"arfxg":100,"arfxt":96,"arfxv":100,"arfxx":99,"arfy":94,"arfya":94,"arfyc":94,"arfyg":94,"arfyt":94,"arfyv":94,"arfyx":94,"arfyy":94,"arfza":92,"arfzc":92,"arfzg":92,"arfzt":92,"arfzv":92,"arfzx":92,"arfzy":92,"arfzz":92,"arg":88,"arga":95,"argaa":88,"argc":95,"argca":88,"argcc":88,"argg":95,"argga":88,"arggc":88,"arggg":88,"arggt":95,"arggv":95,"argt":88,"argta":95,"argtc":95,"argtt":88,"argtv":88,"argv":88,"argva":95,"argvc":95,"argvv":88,"ariaa":87,"ariba":87,"aribc":93,"aribg":95,"aribl":89,"aribt":97,"aribv":98,"aribz":92,"arica":93,"aricc":93,"arida":87,"aridg":95,"aridl":89,"aridt":97,"aridy":94,"aridz":92,"ariga":88,"arigc":88,"arigg":88,"arigt":95,"arigv":95,"ariic":93,"ariig":88,"ariil":89,"ariit":90,"ariiv":91,"ariix":99,"ariiz":92,"arila":89,"arilc":89,"arilg":89,"arill":89,"arilt":89,"arilv":89,"arilx":89,"arily":89,"arilz":89,"arira":87,"arirg":95,"arirt":97,"arirx":99,"ariry":94,"arirz":92,"arit":97,"arita":90,"aritc":90,"aritt":97,"aritv":97,"ariv":98,"ariva":91,"arivc":91,"arivv":98,"arixa":100,"arixc":99,"arixg":100,"arixt":96,"arixv":100,"arixx":99,"ariy":94,"ariya":94,"ariyc":94,"ariyg":94,"ariyt":94,"ariyv":94,"ariyx":94,"ariyy":94,"ariz":92,"ariza":92,"arizc":92,"arizg":92,"arizt":92,"arizv":92,"arizx":92,"arizy":92,"arizz":92,"arl":89,"arla":89,"arlaa":89,"arlc":89,"arlca":89,"arlcc":89,"arlg":89,"arlga":89,"arlgc":89,"arlgg":89,"arlgt":89,"arlgv":89,"arll":89,"arlla":89,"arllc":89,"arllg":89,"arlll":89,"arllt":89,"arllv":89,"arllx":89,"arlly":89,"arllz":89,"arlt":89,"arlta":89,"arltc":89,"arltt":89,"arltv":89,"arlv":89,"arlva":89,"arlvc":89,"arlvv":89,"arlx":89,"arlxa":89,"arlxc":89,"arlxg":89,"arlxt":89,"arlxv":89,"arlxx":89,"arly":89,"arlya":89,"arlyc":89,"arlyg":89,"arlyt":89,"arlyv":89,"arlyx":89,"arlyy":89,"arlz":89,"arlza":89,"arlzc":89,"arlzg":89,"arlzt":89,"arlzv":89,"arlzx":89,"arlzy":89,"arlzz":89,"arra":87,"arraa":87,"arrca":93,"arrcc":93,"arrda":87,"arrdg":88,"arrdl":89,"arrdt":90,"arrdv":91,"arrdx":100,"arrdy":94,"arrg":88,"arrga":95,"arrgc":95,"arrgg":95,"arrgt":88,"arrgv":88,"arrl":89,"arrla":89,"arrlc":89,"arrlg":89,"arrll":89,"arrlt":89,"arrlv":89,"arrlx":89,"arrly":89,"arrlz":89,"arrrc":93,"arrrg":88,"arrrl":89,"arrrt":90,"arrrx":99,"arrta":97,"arrtc":97,"arrtt":90,"arrtv":90,"arrv":91,"arrva":98,"arrvc":98,"arrvv":91,"arrxa":100,"arrxc":99,"arrxg":100,"arrxt":96,"arrxv":100,"arrxx":99,"arry":94,"arrya":94,"arryc":94,"arryg":94,"arryt":94,"arryv":94,"arryx":94,"arryy":94,"arrz":92,"arrza":92,"arrzc":92,"arrzg":92,"arrzt":92,"arrzv":92,"arrzx":92,"arrzy":92,"arrzz":92,"art":90,"arta":97,"artaa":90,"artc":97,"artca":90,"artcc":90,"artt":90,"artta":97,"arttc":97,"arttt":90,"arttv":90,"artv":90,"artva":97,"artvc":97,"artvv":90,"arv":91,"arva":98,"arvaa":91,"arvc":98,"arvca":91,"arvcc":91,"arvv":91,"arvva":98,"arvvc":98,"arvvv":91,"arx":99,"arxa":100,"arxaa":96,"arxc":99,"arxca":100,"arxcc":99,"arxg":100,"arxga":96,"arxgc":100,"arxgg":96,"arxgt":99,"arxgv":96,"arxt":96,"arxta":99,"arxtc":96,"arxtt":100,"arxtv":99,"arxv":100,"arxva":96,"arxvc":100,"arxvv":96,"arxx":99,"arxxa":100,"arxxc":99,"arxxg":100,"arxxt":96,"arxxv":100,"arxxx":99,"ary":94,"arya":94,"aryaa":94,"aryc":94,"aryca":94,"arycc":94,"aryg":94,"aryga":94,"arygc":94,"arygg":94,"arygt":94,"arygv":94,"aryt":94,"aryta":94,"arytc":94,"arytt":94,"arytv":94,"aryv":94,"aryva":94,"aryvc":94,"aryvv":94,"aryx":94,"aryxa":94,"aryxc":94,"aryxg":94,"aryxt":94,"aryxv":94,"aryxx":94,"aryy":94,"aryya":94,"aryyc":94,"aryyg":94,"aryyt":94,"aryyv":94,"aryyx":94,"aryyy":94,"arz":92,"arza":92,"arzaa":92,"arzc":92,"arzca":92,"arzcc":92,"arzg":92,"arzga":92,"arzgc":92,"arzgg":92,"arzgt":92,"arzgv":92,"arzt":92,"arzta":92,"arztc":92,"arztt":92,"arztv":92,"arzv":92,"arzva":92,"arzvc":92,"arzvv":92,"arzx":92,"arzxa":92,"arzxc":92,"arzxg":92,"arzxt":92,"arzxv":92,"arzxx":92,"arzy":92,"arzya":92,"arzyc":92,"arzyg":92,"arzyt":92,"arzyv":92,"arzyx":92,"arzyy":92,"arzz":92,"arzza":92,"arzzc":92,"arzzg":92,"arzzt":92,"arzzv":92,"arzzx":92,"arzzy":92,"arzzz":92,"ba":101,"bo":102,"ft":103,"gq00":104,"gq000":104,"gq10":105,"gq100":104,"gq11":106,"gq110":106,"gq111":106,"gq112":106,"gq113":106,"gq114":106,"gq115":106,"gq116":106,"gq117":106,"gq118":106,"gq119":106,"gq12":105,"gq120":107,"gq122":108,"gq123":105,"gq124":105,"gq125":109,"gq126":106,"gq127":110,"gq128":105,"gq129":105,"gq13":105,"gq130":105,"gq133":111,"gq134":112,"gq135":105,"gq136":106,"gq137":105,"gq138":105,"gq139":113,"gq14":105,"gq140":105,"gq144":114,"gq145":105,"gq146":106,"gq147":115,"gq148":105,"gq149":105,"gq15":105,"gq150":105,"gq155":116,"gq156":106,"gq157":105,"gq158":117,"gq159":105,"gq16":106,"gq160":106,"gq166":118,"gq167":106,"gq168":106,"gq169":106,"gq17":105,"gq170":105,"gq177":119,"gq178":105,"gq179":105,"gq18":105,"gq180":105,"gq188":120,"gq189":105,"gq19":105,"gq190":105,"gq199":121,"gq20":122,"gq200":104,"gq22":108,"gq220":108,"gq222":123,"gq223":108,"gq224":108,"gq225":108,"gq226":108,"gq227":124,"gq228":108,"gq229":108,"gq23":122,"gq230":122,"gq233":111,"gq234":122,"gq235":125,"gq236":122,"gq237":122,"gq238":126,"gq239":122,"gq24":127,"gq240":127,"gq244":128,"gq245":127,"gq246":129,"gq247":127,"gq248":127,"gq249":130,"gq25":131,"gq250":132,"gq255":116,"gq256":131,"gq257":131,"gq258":131,"gq259":131,"gq26":122,"gq260":122,"gq266":118,"gq267":122,"gq268":122,"gq269":122,"gq27":133,"gq270":122,"gq277":134,"gq278":122,"gq279":135,"gq28":122,"gq280":136,"gq288":120,"gq289":122,"gq29":135,"gq290":137,"gq290-5":137,"gq290-6":137,"gq299":121,"gq30":138,"gq300":104,"gq33":111,"gq330":111,"gq333":111,"gq334":111,"gq335":111,"gq336":111,"gq337":111,"gq338":111,"gq339":111,"gq34":139,"gq340":138,"gq344":128,"gq345":140,"gq346":138,"gq347":138,"gq348":111,"gq349":138,"gq35":138,"gq350":138,"gq355":116,"gq356":138,"gq357":138,"gq358":141,"gq359":138,"gq36":138,"gq360":138,"gq366":118,"gq367":138,"gq368":142,"gq369":138,"gq37":138,"gq370":138,"gq377":143,"gq378":111,"gq379":138,"gq38":111,"gq380":111,"gq388":120,"gq389":111,"gq39":138,"gq390":138,"gq399":121,"gq40":127,"gq400":104,"gq44":128,"gq440":128,"gq444":144,"gq445":128,"gq446":128,"gq447":128,"gq448":128,"gq449":145,"gq45":127,"gq450":127,"gq455":146,"gq456":127,"gq457":127,"gq458":127,"gq459":147,"gq46":127,"gq460":127,"gq466":118,"gq467":148,"gq468":149,"gq469":147,"gq47":127,"gq470":127,"gq477":119,"gq478":150,"gq479":147,"gq48":127,"gq480":127,"gq488":120,"gq489":147,"gq49":147,"gq490":147,"gq499":151,"gq50":132,"gq500":104,"gq55":116,"gq550":152,"gq555":153,"gq556":116,"gq557":116,"gq558":116,"gq559":116,"gq56":131,"gq560":132,"gq566":118,"gq567":131,"gq568":131,"gq569":131,"gq57":131,"gq570":132,"gq577":119,"gq578":131,"gq579":131,"gq58":131,"gq580":132,"gq588":120,"gq589":131,"gq59":131,"gq590":154,"gq590-5":154,"gq590-6":154,"gq599":121,"gq60":155,"gq600":104,"gq66":118,"gq660":118,"gq666":118,"gq667":118,"gq668":118,"gq669":118,"gq67":155,"gq670":155,"gq677":119,"gq678":155,"gq679":155,"gq68":155,"gq680":155,"gq688":120,"gq689":155,"gq69":155,"gq690":155,"gq699":121,"gq70":156,"gq700":104,"gq77":119,"gq770":119,"gq777":157,"gq778":119,"gq779":119,"gq78":156,"gq780":156,"gq788":120,"gq789":156,"gq79":135,"gq790":135,"gq799":121,"gq80":158,"gq800":104,"gq88":120,"gq880":120,"gq888":120,"gq889":120,"gq89":158,"gq890":158,"gq899":121,"gq90":159,"gq90-5":159,"gq90-6":159,"gq900":104,"gq99":121,"gq990":121,"gq999":160,"gqa0":161,"gqa00":161,"gqa1":105,"gqa10":105,"gqa11":105,"gqa12":105,"gqa13":105,"gqa14":105,"gqa15":105,"gqa16":105,"gqa17":105,"gqa18":105,"gqa19":105,"gqa2":122,"gqa20":122,"gqa22":122,"gqa23":162,"gqa24":122,"gqa25":122,"gqa26":122,"gqa27":122,"gqa28":122,"gqa29":122,"gqa3":138,"gqa30":138,"gqa33":138,"gqa34":138,"gqa35":138,"gqa36":138,"gqa37":138,"gqa38":138,"gqa39":138,"gqa4":163,"gqa40":163,"gqa44":163,"gqa45":163,"gqa46":163,"gqa47":163,"gqa48":163,"gqa49":163,"gqa5":164,"gqa50":164,"gqa55":164,"gqa56":164,"gqa57":164,"gqa58":164,"gqa59":164,"gqa6":155,"gqa60":155,"gqa66":155,"gqa67":165,"gqa68":155,"gqa69":155,"gqa7":156,"gqa70":156,"gqa77":156,"gqa78":156,"gqa79":156,"gqa8":158,"gqa80":158,"gqa88":158,"gqa89":158,"gqa9":166,"gqa90":166,"gqa99":166,"gqb0":161,"gqb00":161,"gqb1":105,"gqb10":105,"gqb11":105,"gqb12":105,"gqb13":105,"gqb14":105,"gqb15":105,"gqb16":105,"gqb17":105,"gqb18":105,"gqb19":105,"gqb2":122,"gqb20":122,"gqb22":122,"gqb23":122,"gqb24":167,"gqb25":122,"gqb26":122,"gqb27":122,"gqb28":122,"gqb29":122,"gqb3":138,"gqb30":138,"gqb33":138,"gqb34":138,"gqb35":138,"gqb36":168,"gqb37":169,"gqb38":138,"gqb39":138,"gqb4":163,"gqb40":163,"gqb44":163,"gqb45":163,"gqb46":163,"gqb47":163,"gqb48":163,"gqb49":163,"gqb5":164,"gqb50":164,"gqb55":164,"gqb56":164,"gqb57":164,"gqb58":164,"gqb59":164,"gqb6":155,"gqb60":155,"gqb66":155,"gqb67":155,"gqb68":155,"gqb69":155,"gqb7":156,"gqb70":156,"gqb77":156,"gqb78":156,"gqb79":156,"gqb8":158,"gqb80":158,"gqb88":158,"gqb89":158,"gqb9":166,"gqb90":166,"gqb99":166,"gqba0":161,"gqba1":105,"gqba2":122,"gqba3":138,"gqba4":163,"gqba5":164,"gqba6":155,"gqba7":156,"gqba8":158,"gqba9":166,"gqbb0":161,"gqbb1":105,"gqbb2":122,"gqbb3":138,"gqbb4":163,"gqbb5":164,"gqbb6":155,"gqbb7":156,"gqbb8":158,"gqbb9":166,"gqbc0":161,"gqbc1":105,"gqbc2":122,"gqbc3":138,"gqbc4":163,"gqbc5":164,"gqbc6":155,"gqbc7":156,"gqbc8":158,"gqbc9":166,"gqbd0":161,"gqbd1":105,"gqbd2":122,"gqbd3":138,"gqbd4":170,"gqbd5":164,"gqbd6":155,"gqbd7":156,"gqbd8":158,"gqbd9":166,"gqbg0":161,"gqbg1":105,"gqbg2":122,"gqbg3":138,"gqbg4":163,"gqbg5":164,"gqbg6":155,"gqbg7":156,"gqbg8":158,"gqbg9":166,"gqbl0":161,"gqbl1":105,"gqbl2":122,"gqbl3":138,"gqbl4":163,"gqbl5":164,"gqbl6":155,"gqbl7":156,"gqbl8":158,"gqbl9":166,"gqbr0":161,"gqbr1":105,"gqbr2":122,"gqbr3":138,"gqbr4":163,"gqbr5":164,"gqbr6":155,"gqbr7":156,"gqbr8":158,"gqbr9":166,"gqbt0":161,"gqbt1":105,"gqbt2":122,"gqbt3":138,"gqbt4":163,"gqbt5":164,"gqbt6":155,"gqbt7":156,"gqbt8":158,"gqbt9":166,"gqbv0":161,"gqbv1":171,"gqbv2":122,"gqbv3":138,"gqbv4":163,"gqbv5":164,"gqbv6":155,"gqbv7":156,"gqbv8":158,"gqbv9":166,"gqbx0":161,"gqbx1":105,"gqbx2":122,"gqbx3":138,"gqbx4":163,"gqbx5":164,"gqbx6":155,"gqbx7":156,"gqbx8":158,"gqbx9":166,"gqby0":161,"gqby1":105,"gqby2":122,"gqby3":138,"gqby4":163,"gqby5":172,"gqby6":155,"gqby7":156,"gqby8":158,"gqby9":166,"gqbz0":161,"gqbz1":105,"gqbz2":122,"gqbz3":138,"gqbz4":173,"gqbz5":164,"gqbz6":155,"gqbz7":156,"gqbz8":158,"gqbz9":166,"gqc0":161,"gqc00":161,"gqc1":105,"gqc10":105,"gqc11":105,"gqc12":105,"gqc13":105,"gqc14":105,"gqc15":105,"gqc16":174,"gqc17":105,"gqc18":105,"gqc19":105,"gqc2":122,"gqc20":122,"gqc22":122,"gqc23":122,"gqc24":122,"gqc25":122,"gqc26":122,"gqc27":122,"gqc28":122,"gqc29":122,"gqc3":138,"gqc30":138,"gqc33":138,"gqc34":138,"gqc35":138,"gqc36":138,"gqc37":138,"gqc38":138,"gqc39":138,"gqc4":163,"gqc40":163,"gqc44":163,"gqc45":163,"gqc46":163,"gqc47":175,"gqc48":163,"gqc49":163,"gqc5":164,"gqc50":164,"gqc55":164,"gqc56":164,"gqc57":164,"gqc58":176,"gqc59":164,"gqc6":155,"gqc60":155,"gqc66":155,"gqc67":155,"gqc68":155,"gqc69":155,"gqc7":156,"gqc70":156,"gqc77":156,"gqc78":156,"gqc79":156,"gqc8":158,"gqc80":158,"gqc88":158,"gqc89":158,"gqc9":166,"gqc90":166,"gqc99":166,"gqd0":161,"gqd00":161,"gqd1":105,"gqd10":105,"gqd11":105,"gqd12":105,"gqd13":105,"gqd14":105,"gqd15":105,"gqd16":105,"gqd17":105,"gqd18":105,"gqd19":105,"gqd2":122,"gqd20":122,"gqd22":122,"gqd23":122,"gqd24":122,"gqd25":177,"gqd26":122,"gqd27":122,"gqd28":122,"gqd29":178,"gqd3":138,"gqd30":138,"gqd33":138,"gqd34":138,"gqd35":138,"gqd36":138,"gqd37":138,"gqd38":138,"gqd39":179,"gqd4":163,"gqd40":163,"gqd44":163,"gqd45":180,"gqd46":163,"gqd47":163,"gqd48":163,"gqd49":163,"gqd5":164,"gqd50":164,"gqd55":164,"gqd56":164,"gqd57":164,"gqd58":164,"gqd59":164,"gqd6":155,"gqd60":155,"gqd66":155,"gqd67":155,"gqd68":155,"gqd69":155,"gqd7":156,"gqd70":156,"gqd77":156,"gqd78":156,"gqd79":181,"gqd8":158,"gqd80":158,"gqd88":158,"gqd89":158,"gqd9":166,"gqd90":166,"gqd99":166,"gqda0":161,"gqda1":105,"gqda2":122,"gqda3":138,"gqda4":163,"gqda5":164,"gqda6":155,"gqda7":156,"gqda8":158,"gqda9":166,"gqdc0":161,"gqdc1":105,"gqdc2":122,"gqdc3":138,"gqdc4":163,"gqdc5":164,"gqdc6":155,"gqdc7":156,"gqdc8":158,"gqdc9":166,"gqdd0":161,"gqdd1":105,"gqdd2":122,"gqdd3":182,"gqdd4":163,"gqdd5":164,"gqdd6":155,"gqdd7":156,"gqdd8":158,"gqdd9":166,"gqdg0":161,"gqdg1":105,"gqdg2":122,"gqdg3":138,"gqdg4":163,"gqdg5":164,"gqdg6":155,"gqdg7":156,"gqdg8":158,"gqdg9":166,"gqdl0":161,"gqdl1":105,"gqdl2":122,"gqdl3":138,"gqdl4":163,"gqdl5":164,"gqdl6":155,"gqdl7":156,"gqdl8":158,"gqdl9":166,"gqdt0":161,"gqdt1":105,"gqdt2":122,"gqdt3":138,"gqdt4":163,"gqdt5":164,"gqdt6":155,"gqdt7":156,"gqdt8":183,"gqdt9":166,"gqdv0":161,"gqdv1":105,"gqdv2":122,"gqdv3":138,"gqdv4":163,"gqdv5":164,"gqdv6":155,"gqdv7":156,"gqdv8":158,"gqdv9":166,"gqdx0":161,"gqdx1":105,"gqdx2":122,"gqdx3":138,"gqdx4":163,"gqdx5":164,"gqdx6":155,"gqdx7":156,"gqdx8":158,"gqdx9":166,"gqdy0":161,"gqdy1":105,"gqdy2":122,"gqdy3":138,"gqdy4":163,"gqdy5":164,"gqdy6":155,"gqdy7":156,"gqdy8":158,"gqdy9":166,"gqdz0":161,"gqdz1":105,"gqdz2":122,"gqdz3":138,"gqdz4":163,"gqdz5":164,"gqdz6":155,"gqdz7":156,"gqdz8":158,"gqdz9":166,"gqf0":161,"gqf00":161,"gqf1":105,"gqf10":105,"gqf11":105,"gqf12":184,"gqf13":105,"gqf14":105,"gqf15":185,"gqf16":105,"gqf17":105,"gqf18":105,"gqf19":105,"gqf2":122,"gqf20":122,"gqf22":122,"gqf23":186,"gqf24":122,"gqf25":122,"gqf26":122,"gqf27":122,"gqf28":122,"gqf29":122,"gqf3":138,"gqf30":138,"gqf33":138,"gqf34":138,"gqf35":138,"gqf36":138,"gqf37":138,"gqf38":187,"gqf39":138,"gqf4":163,"gqf40":163,"gqf44":163,"gqf45":188,"gqf46":163,"gqf47":163,"gqf48":163,"gqf49":163,"gqf5":164,"gqf50":164,"gqf55":164,"gqf56":164,"gqf57":164,"gqf58":164,"gqf59":164,"gqf6":155,"gqf60":155,"gqf66":155,"gqf67":155,"gqf68":155,"gqf69":155,"gqf7":156,"gqf70":156,"gqf77":156,"gqf78":156,"gqf79":156,"gqf8":158,"gqf80":158,"gqf88":158,"gqf89":158,"gqf9":166,"gqf90":166,"gqf99":166,"gqfa0":161,"gqfa1":105,"gqfa2":122,"gqfa3":138,"gqfa4":163,"gqfa5":164,"gqfa6":155,"gqfa7":156,"gqfa8":158,"gqfa9":166,"gqfb0":161,"gqfb1":105,"gqfb2":122,"gqfb3":138,"gqfb4":163,"gqfb5":164,"gqfb6":155,"gqfb7":156,"gqfb8":158,"gqfb9":166,"gqfc0":161,"gqfc1":105,"gqfc2":189,"gqfc3":138,"gqfc4":163,"gqfc5":164,"gqfc6":155,"gqfc7":156,"gqfc8":158,"gqfc9":166,"gqfd0":161,"gqfd1":105,"gqfd2":122,"gqfd3":138,"gqfd4":163,"gqfd5":164,"gqfd6":155,"gqfd7":156,"gqfd8":158,"gqfd9":166,"gqff0":161,"gqff1":105,"gqff2":122,"gqff3":138,"gqff4":163,"gqff5":164,"gqff6":190,"gqff7":156,"gqff8":158,"gqff9":166,"gqfg0":161,"gqfg1":105,"gqfg2":122,"gqfg3":138,"gqfg4":163,"gqfg5":164,"gqfg6":155,"gqfg7":156,"gqfg8":158,"gqfg9":166,"gqfi0":161,"gqfi1":105,"gqfi2":122,"gqfi3":138,"gqfi4":163,"gqfi5":164,"gqfi6":155,"gqfi7":156,"gqfi8":158,"gqfi9":166,"gqfl0":161,"gqfl1":105,"gqfl2":122,"gqfl3":138,"gqfl4":163,"gqfl5":164,"gqfl6":155,"gqfl7":156,"gqfl8":158,"gqfl9":166,"gqfr0":161,"gqfr1":105,"gqfr2":122,"gqfr3":138,"gqfr4":163,"gqfr5":164,"gqfr6":155,"gqfr7":156,"gqfr8":158,"gqfr9":166,"gqft0":161,"gqft1":105,"gqft2":122,"gqft3":138,"gqft4":163,"gqft5":164,"gqft6":155,"gqft7":156,"gqft8":158,"gqft9":166,"gqfv0":161,"gqfv1":105,"gqfv2":122,"gqfv3":138,"gqfv4":163,"gqfv5":164,"gqfv6":155,"gqfv7":156,"gqfv8":158,"gqfv9":166,"gqfx0":161,"gqfx1":105,"gqfx2":122,"gqfx3":138,"gqfx4":163,"gqfx5":164,"gqfx6":155,"gqfx7":156,"gqfx8":158,"gqfx9":166,"gqfy0":161,"gqfy1":105,"gqfy2":122,"gqfy3":138,"gqfy4":163,"gqfy5":164,"gqfy6":155,"gqfy7":156,"gqfy8":158,"gqfy9":166,"gqfz0":161,"gqfz1":105,"gqfz2":122,"gqfz3":138,"gqfz4":163,"gqfz5":164,"gqfz6":155,"gqfz7":156,"gqfz8":158,"gqfz9":166,"gqg0":161,"gqg00":161,"gqg1":105,"gqg10":105,"gqg11":105,"gqg12":105,"gqg13":105,"gqg14":105,"gqg15":105,"gqg16":105,"gqg17":105,"gqg18":105,"gqg19":105,"gqg2":122,"gqg20":122,"gqg22":122,"gqg23":122,"gqg24":122,"gqg25":122,"gqg26":122,"gqg27":122,"gqg28":191,"gqg29":122,"gqg3":138,"gqg30":138,"gqg33":138,"gqg34":138,"gqg35":138,"gqg36":138,"gqg37":138,"gqg38":138,"gqg39":138,"gqg4":163,"gqg40":163,"gqg44":163,"gqg45":163,"gqg46":163,"gqg47":163,"gqg48":163,"gqg49":163,"gqg5":164,"gqg50":164,"gqg55":164,"gqg56":164,"gqg57":164,"gqg58":164,"gqg59":164,"gqg6":155,"gqg60":155,"gqg66":155,"gqg67":155,"gqg68":155,"gqg69":155,"gqg7":156,"gqg70":156,"gqg77":156,"gqg78":156,"gqg79":156,"gqg8":158,"gqg80":158,"gqg88":158,"gqg89":158,"gqg9":166,"gqg90":166,"gqg99":166,"gqi0":161,"gqi00":161,"gqi1":105,"gqi10":105,"gqi11":192,"gqi12":193,"gqi13":105,"gqi14":105,"gqi15":194,"gqi16":105,"gqi17":105,"gqi18":105,"gqi19":105,"gqi2":122,"gqi20":122,"gqi22":122,"gqi23":122,"gqi24":122,"gqi25":122,"gqi26":122,"gqi27":122,"gqi28":122,"gqi29":122,"gqi3":138,"gqi30":138,"gqi33":138,"gqi34":138,"gqi35":138,"gqi36":138,"gqi37":138,"gqi38":138,"gqi39":138,"gqi4":163,"gqi40":163,"gqi44":163,"gqi45":163,"gqi46":163,"gqi47":163,"gqi48":163,"gqi49":163,"gqi5":164,"gqi50":164,"gqi55":195,"gqi56":164,"gqi57":164,"gqi58":164,"gqi59":164,"gqi6":155,"gqi60":155,"gqi66":155,"gqi67":155,"gqi68":155,"gqi69":155,"gqi7":156,"gqi70":156,"gqi77":156,"gqi78":196,"gqi79":156,"gqi8":158,"gqi80":158,"gqi88":158,"gqi89":158,"gqi9":166,"gqi90":166,"gqi99":166,"gqia0":161,"gqia1":105,"gqia2":197,"gqia3":198,"gqia4":163,"gqia5":164,"gqia6":155,"gqia7":156,"gqia8":158,"gqia9":166,"gqib0":161,"gqib1":105,"gqib2":122,"gqib3":138,"gqib4":163,"gqib5":164,"gqib6":155,"gqib7":156,"gqib8":158,"gqib9":166,"gqic0":161,"gqic1":105,"gqic2":199,"gqic3":138,"gqic4":163,"gqic5":164,"gqic6":155,"gqic7":156,"gqic8":158,"gqic9":166,"gqid0":161,"gqid1":105,"gqid2":122,"gqid3":138,"gqid4":163,"gqid5":200,"gqid6":155,"gqid7":156,"gqid8":158,"gqid9":166,"gqig0":161,"gqig1":105,"gqig2":122,"gqig3":138,"gqig4":163,"gqig5":164,"gqig6":155,"gqig7":156,"gqig8":158,"gqig9":166,"gqii0":161,"gqii1":105,"gqii2":122,"gqii3":138,"gqii4":163,"gqii5":164,"gqii6":155,"gqii7":156,"gqii8":158,"gqii9":166,"gqil0":161,"gqil1":105,"gqil2":122,"gqil3":138,"gqil4":163,"gqil5":164,"gqil6":155,"gqil7":156,"gqil8":158,"gqil9":166,"gqir0":161,"gqir1":105,"gqir2":122,"gqir3":138,"gqir4":163,"gqir5":164,"gqir6":155,"gqir7":156,"gqir8":158,"gqir9":166,"gqit0":161,"gqit1":105,"gqit2":122,"gqit3":138,"gqit4":163,"gqit5":164,"gqit6":155,"gqit7":156,"gqit8":158,"gqit9":166,"gqiv0":161,"gqiv1":105,"gqiv2":122,"gqiv3":138,"gqiv4":163,"gqiv5":164,"gqiv6":155,"gqiv7":156,"gqiv8":158,"gqiv9":166,"gqix0":161,"gqix1":105,"gqix2":201,"gqix3":138,"gqix4":163,"gqix5":164,"gqix6":155,"gqix7":156,"gqix8":158,"gqix9":166,"gqiy0":161,"gqiy1":105,"gqiy2":122,"gqiy3":138,"gqiy4":163,"gqiy5":164,"gqiy6":155,"gqiy7":156,"gqiy8":158,"gqiy9":166,"gqiz0":161,"gqiz1":105,"gqiz2":122,"gqiz3":138,"gqiz4":163,"gqiz5":164,"gqiz6":155,"gqiz7":156,"gqiz8":158,"gqiz9":166,"gql0":161,"gql00":202,"gql1":105,"gql10":105,"gql11":105,"gql12":105,"gql13":105,"gql14":105,"gql15":105,"gql16":105,"gql17":105,"gql18":105,"gql19":105,"gql2":122,"gql20":122,"gql22":122,"gql23":122,"gql24":203,"gql25":122,"gql26":122,"gql27":204,"gql28":122,"gql29":122,"gql3":138,"gql30":138,"gql33":138,"gql34":138,"gql35":138,"gql36":138,"gql37":138,"gql38":138,"gql39":138,"gql4":163,"gql40":163,"gql44":163,"gql45":163,"gql46":163,"gql47":163,"gql48":163,"gql49":163,"gql5":164,"gql50":164,"gql55":164,"gql56":164,"gql57":164,"gql58":164,"gql59":164,"gql6":155,"gql60":155,"gql66":155,"gql67":155,"gql68":155,"gql69":155,"gql7":156,"gql70":156,"gql77":156,"gql78":156,"gql79":156,"gql8":158,"gql80":158,"gql88":158,"gql89":158,"gql9":166,"gql90":166,"gql99":166,"gqr0":161,"gqr00":161,"gqr1":105,"gqr10":105,"gqr11":105,"gqr12":105,"gqr13":105,"gqr14":105,"gqr15":105,"gqr16":105,"gqr17":105,"gqr18":105,"gqr19":105,"gqr2":122,"gqr20":122,"gqr22":122,"gqr23":122,"gqr24":122,"gqr25":122,"gqr26":122,"gqr27":122,"gqr28":122,"gqr29":122,"gqr3":138,"gqr30":138,"gqr33":138,"gqr34":138,"gqr35":205,"gqr36":138,"gqr37":138,"gqr38":138,"gqr39":138,"gqr4":163,"gqr40":163,"gqr44":163,"gqr45":163,"gqr46":163,"gqr47":163,"gqr48":163,"gqr49":163,"gqr5":164,"gqr50":164,"gqr55":164,"gqr56":164,"gqr57":164,"gqr58":164,"gqr59":164,"gqr6":155,"gqr60":155,"gqr66":155,"gqr67":155,"gqr68":155,"gqr69":155,"gqr7":156,"gqr70":156,"gqr77":156,"gqr78":156,"gqr79":156,"gqr8":158,"gqr80":206,"gqr88":158,"gqr89":158,"gqr9":166,"gqr90":166,"gqr99":166,"gqra0":161,"gqra1":105,"gqra2":122,"gqra3":138,"gqra4":163,"gqra5":164,"gqra6":155,"gqra7":156,"gqra8":158,"gqra9":166,"gqrc0":161,"gqrc1":105,"gqrc2":122,"gqrc3":138,"gqrc4":163,"gqrc5":164,"gqrc6":155,"gqrc7":156,"gqrc8":158,"gqrc9":166,"gqrd0":161,"gqrd1":105,"gqrd2":122,"gqrd3":138,"gqrd4":163,"gqrd5":164,"gqrd6":155,"gqrd7":156,"gqrd8":158,"gqrd9":166,"gqrg0":161,"gqrg1":105,"gqrg2":122,"gqrg3":138,"gqrg4":163,"gqrg5":164,"gqrg6":155,"gqrg7":156,"gqrg8":158,"gqrg9":166,"gqrl0":161,"gqrl1":105,"gqrl2":122,"gqrl3":138,"gqrl4":207,"gqrl5":164,"gqrl6":155,"gqrl7":156,"gqrl8":158,"gqrl9":166,"gqrr0":161,"gqrr1":105,"gqrr2":122,"gqrr3":138,"gqrr4":163,"gqrr5":164,"gqrr6":155,"gqrr7":156,"gqrr8":158,"gqrr9":166,"gqrt0":161,"gqrt1":105,"gqrt2":122,"gqrt3":138,"gqrt4":163,"gqrt5":164,"gqrt6":155,"gqrt7":156,"gqrt8":158,"gqrt9":166,"gqrv0":161,"gqrv1":105,"gqrv2":122,"gqrv3":138,"gqrv4":163,"gqrv5":164,"gqrv6":155,"gqrv7":156,"gqrv8":158,"gqrv9":166,"gqrx0":161,"gqrx1":105,"gqrx2":122,"gqrx3":138,"gqrx4":163,"gqrx5":164,"gqrx6":155,"gqrx7":156,"gqrx8":158,"gqrx9":166,"gqry0":161,"gqry1":105,"gqry2":122,"gqry3":138,"gqry4":163,"gqry5":164,"gqry6":155,"gqry7":156,"gqry8":158,"gqry9":166,"gqrz0":161,"gqrz1":208,"gqrz2":122,"gqrz3":138,"gqrz4":163,"gqrz5":164,"gqrz6":155,"gqrz7":156,"gqrz8":158,"gqrz9":166,"gqt0":161,"gqt00":161,"gqt1":105,"gqt10":105,"gqt11":105,"gqt12":105,"gqt13":105,"gqt14":105,"gqt15":105,"gqt16":105,"gqt17":105,"gqt18":105,"gqt19":209,"gqt2":122,"gqt20":122,"gqt22":122,"gqt23":122,"gqt24":122,"gqt25":122,"gqt26":122,"gqt27":122,"gqt28":122,"gqt29":122,"gqt3":138,"gqt30":138,"gqt33":138,"gqt34":138,"gqt35":138,"gqt36":138,"gqt37":138,"gqt38":138,"gqt39":138,"gqt4":163,"gqt40":163,"gqt44":163,"gqt45":163,"gqt46":163,"gqt47":163,"gqt48":163,"gqt49":163,"gqt5":164,"gqt50":164,"gqt55":164,"gqt56":164,"gqt57":164,"gqt58":164,"gqt59":164,"gqt6":155,"gqt60":155,"gqt66":155,"gqt67":155,"gqt68":155,"gqt69":155,"gqt7":156,"gqt70":156,"gqt77":156,"gqt78":156,"gqt79":156,"gqt8":158,"gqt80":158,"gqt88":158,"gqt89":158,"gqt9":166,"gqt90":166,"gqt99":166,"gqv0":161,"gqv00":161,"gqv1":105,"gqv10":105,"gqv11":105,"gqv12":105,"gqv13":105,"gqv14":105,"gqv15":105,"gqv16":105,"gqv17":105,"gqv18":105,"gqv19":105,"gqv2":122,"gqv20":122,"gqv22":122,"gqv23":122,"gqv24":210,"gqv25":122,"gqv26":122,"gqv27":122,"gqv28":122,"gqv29":122,"gqv3":138,"gqv30":138,"gqv33":138,"gqv34":138,"gqv35":138,"gqv36":138,"gqv37":138,"gqv38":138,"gqv39":138,"gqv4":163,"gqv40":163,"gqv44":163,"gqv45":163,"gqv46":163,"gqv47":163,"gqv48":163,"gqv49":163,"gqv5":164,"gqv50":164,"gqv55":164,"gqv56":164,"gqv57":164,"gqv58":164,"gqv59":164,"gqv6":155,"gqv60":155,"gqv66":155,"gqv67":155,"gqv68":155,"gqv69":211,"gqv69-5":211,"gqv69-6":211,"gqv7":156,"gqv70":156,"gqv77":156,"gqv78":156,"gqv79":156,"gqv8":158,"gqv80":158,"gqv88":158,"gqv89":158,"gqv9":166,"gqv90":166,"gqv99":166,"gqx0":161,"gqx00":161,"gqx1":105,"gqx10":105,"gqx11":105,"gqx12":105,"gqx13":105,"gqx14":105,"gqx15":105,"gqx16":105,"gqx17":105,"gqx18":105,"gqx19":105,"gqx2":122,"gqx20":122,"gqx22":122,"gqx23":122,"gqx24":122,"gqx25":122,"gqx26":122,"gqx27":122,"gqx28":122,"gqx29":122,"gqx3":138,"gqx30":138,"gqx33":138,"gqx34":212,"gqx35":138,"gqx36":138,"gqx37":138,"gqx38":138,"gqx39":138,"gqx4":163,"gqx40":163,"gqx44":163,"gqx45":163,"gqx46":163,"gqx47":163,"gqx48":163,"gqx49":213,"gqx49-5":213,"gqx49-6":213,"gqx5":164,"gqx50":164,"gqx55":164,"gqx56":164,"gqx57":164,"gqx58":164,"gqx59":164,"gqx6":155,"gqx60":155,"gqx66":155,"gqx67":155,"gqx68":155,"gqx69":155,"gqx7":156,"gqx70":156,"gqx77":156,"gqx78":156,"gqx79":156,"gqx8":158,"gqx80":158,"gqx88":158,"gqx89":158,"gqx9":166,"gqx90":166,"gqx99":166,"gqy0":161,"gqy00":161,"gqy1":105,"gqy10":105,"gqy11":105,"gqy12":105,"gqy13":105,"gqy14":105,"gqy15":105,"gqy16":105,"gqy17":105,"gqy18":105,"gqy19":214,"gqy19-5":214,"gqy19-6":214,"gqy2":122,"gqy20":122,"gqy22":122,"gqy23":122,"gqy24":215,"gqy25":122,"gqy26":122,"gqy27":122,"gqy28":122,"gqy29":122,"gqy3":138,"gqy30":138,"gqy33":138,"gqy34":138,"gqy35":138,"gqy36":138,"gqy37":138,"gqy38":138,"gqy39":138,"gqy4":163,"gqy40":163,"gqy44":163,"gqy45":163,"gqy46":163,"gqy47":163,"gqy48":163,"gqy49":163,"gqy5":164,"gqy50":164,"gqy55":164,"gqy56":164,"gqy57":164,"gqy58":164,"gqy59":164,"gqy6":155,"gqy60":155,"gqy66":155,"gqy67":155,"gqy68":155,"gqy69":155,"gqy7":156,"gqy70":156,"gqy77":156,"gqy78":156,"gqy79":156,"gqy8":158,"gqy80":158,"gqy88":158,"gqy89":158,"gqy9":166,"gqy90":166,"gqy99":166,"gqz0":161,"gqz00":161,"gqz1":105,"gqz10":105,"gqz11":105,"gqz12":105,"gqz13":105,"gqz14":105,"gqz15":105,"gqz16":105,"gqz17":105,"gqz18":105,"gqz19":105,"gqz2":122,"gqz20":216,"gqz22":122,"gqz23":122,"gqz24":122,"gqz25":122,"gqz26":122,"gqz27":122,"gqz28":122,"gqz29":122,"gqz3":138,"gqz30":138,"gqz33":138,"gqz34":138,"gqz35":138,"gqz36":138,"gqz37":138,"gqz38":138,"gqz39":138,"gqz4":163,"gqz40":163,"gqz44":163,"gqz45":163,"gqz46":163,"gqz47":163,"gqz48":163,"gqz49":163,"gqz5":164,"gqz50":164,"gqz55":164,"gqz56":164,"gqz57":164,"gqz58":164,"gqz59":164,"gqz6":155,"gqz60":155,"gqz66":155,"gqz67":155,"gqz68":155,"gqz69":155,"gqz7":156,"gqz70":156,"gqz77":156,"gqz78":156,"gqz79":156,"gqz8":217,"gqz80":158,"gqz88":158,"gqz89":158,"gqz9":166,"gqz90":166,"gqz99":166,"hm":218,"jm":219,"kh":220,"kl":37,"lw":221,"rk":222,"sh":223,"sh2":125,"sw":224,"sz":225,"th":226,"tlb":227,"tlbb":227,"tlbbb":227,"tlbbr":227,"tlbd":227,"tlbdd":227,"tlbr":227,"tlbrd":227,"tlbrr":227,"tld":227,"tldd":227,"tlddd":227,"tlf":227,"tlfbb":227,"tlfbd":227,"tlfd":227,"tlfdd":227,"tlff":227,"tlffb":227,"tlffd":227,"tlffr":227,"tlfi":227,"tlfib":227,"tlfid":227,"tlfir":227,"tlfrd":227,"tlfrr":227,"tli":227,"tlibb":227,"tlibd":227,"tlibr":227,"tlid":227,"tlidd":227,"tlii":227,"tliib":227,"tliid":227,"tliii":227,"tliir":227,"tlird":227,"tlr":227,"tlrd":227,"tlrdd":227,"tlrr":227,"tlrrr":227,"va":228,"zdn":229,"zes":230,"zfp":231,"zgk":232,"zsm":233,"xKA":234,"xMI":235,"xAN":236,"xNA":237,"xBA1":238,"xBA2":239,"xBA3":240,"xDE1":241,"xDE2":242,"xDE3":243,"xZW1":244,"xZW2":245,"xZW3":246,"xOR1":247,"xOR2":248,"xOR3":249,"xHE1":250,"xHE2":251,"xHE3":252,"xGR1":253,"xGR2":254,"xGR3":255,"xMB1":256,"xMB2":257,"xSW":258,"xCR":259,"xHO":260,"xQU":261,"xFE":262,"xKO":263,"xJA":264,"xLA":265,"xGA":266,"xEI":267,"xMA":268,"xKU":269,"xTE":270,"xSQ":271,"xOB":272} };
+   (alle kommerziell frei). Erzeugt mit tools/uikit/items2.py; Gegenstände ohne Eintrag behalten das gezeichnete Symbol.
+   Seit dem 10.12. stehen hier nur noch die Artefakte (x…); die Felder der entfernten alten Gegenstände bleiben im Sammelbild
+   ungenutzt liegen (claude/aufraeumen-code-stile.md). */
+const ISPR = { cols: 64, rows: 5, m: {"xKA":234,"xMI":235,"xAN":236,"xNA":237,"xBA1":238,"xBA2":239,"xBA3":240,"xDE1":241,"xDE2":242,"xDE3":243,"xZW1":244,"xZW2":245,"xZW3":246,"xOR1":247,"xOR2":248,"xOR3":249,"xHE1":250,"xHE2":251,"xHE3":252,"xGR1":253,"xGR2":254,"xGR3":255,"xMB1":256,"xMB2":257,"xSW":258,"xCR":259,"xHO":260,"xQU":261,"xFE":262,"xKO":263,"xJA":264,"xLA":265,"xGA":266,"xEI":267,"xMA":268,"xKU":269,"xTE":270,"xSQ":271,"xOB":272} };
 
 /* Autobattler · Bilder der Rohstoffe (je Güte 1 · 2 · 3+) und Element-Steine: Feld im Sammelbild css/ui/res.png
    (32 × 32, 16 Spalten). Zugeordnet im Zuordner „Bilder zuordnen“, eingebaut mit tools/uikit/apply.py;
@@ -46329,22 +45200,9 @@ const EIC = { f: '#4a1205', i: '#0c2a52', b: '#1d3340', r: '#2a1a0c', d: '#e6d8f
 MK.forEach(k => (EIC[k] = '#1c0e0a'));
 /* Eigene Symbole für Einheiten, die sich bisher ein Symbol teilten (Kombis erben sie als Grundsymbol) */
 const SYMX = {
-  bKX: 'u-cauldron',
   bSC: 'u-skull',
-  bFT: 'u-torch',
   ePE: 'u-javelin',
   eHO: 'u-shspear',
-  eKN: 'u-skull',
-  eSN: 'u-moon',
-  eOR: 'u-eye',
-  eGM: 'u-vial',
-  eSI: 'u-harp',
-  zJS: 'u-bolts',
-  zKB: 'u-ballista',
-  zKR: 'u-xcrown',
-  zFL: 'u-firelance',
-  zSN: 'u-medic',
-  hPL: 'u-arrows',
   hAK: 'u-musket'
 };
 Object.entries(SYMX).forEach(([t, s]) => U[t] && !U[t].par && (U[t].sym = s));
@@ -46811,29 +45669,15 @@ const UICO = {
   /* Barbaren */
   bAX: 'axe',
   bSH: 'shield',
-  bSW: 'x:spear',
   bRE: 'm:horse|spear',
   bHU: 'wolf',
   bBA: 'bear',
   bSB: 'k:bear',
   bSC: 'b:staff|skull',
-  bSS: 'engine',
-  bFT: 'fire',
   bGR: 'horn',
-  bHG: 'helm',
-  bRB: 'm:horse|bow',
-  bHR: 'm:horse|axe',
-  bMW: 'menhir',
-  bPB: 'gun',
-  bFW: 'flame',
-  bST: 'bolt',
-  bKX: 'cauldron',
-  bAP: 'mask',
   bWU: 'x:axe',
-  bPH: 'x:spear,sword',
   bHZ: 'm:wolf|spear',
   bBE: 'm:bear|axe',
-  bFR: 'm:horse|fire',
   bAR: 'horn+skull',
   bKH: 'b:shield|helm',
   bKW: 'k:r:shield',
@@ -46843,59 +45687,28 @@ const UICO = {
   ePE: 'x:spear',
   eTO: 'bow',
   eHI: 'm:horse|spear',
-  eHT: 'm:horse|sword',
-  eSW: 'chariot',
-  eOR: 'eye',
   eAK: 'b:staff|star',
-  eSP: 'scorpion',
-  eSI: 'harp',
-  eFS: 'gun',
-  eON: 'engine',
-  eSF: 'r:axe',
-  eTW: 'helm',
-  eKN: 'skull',
-  eSN: 'moon',
-  eGM: 'vial',
-  eAG: 'shield',
   eAR: 'b:shield|helm',
-  eHK: 'b:moon|staff',
   eKS: 'centaur',
   eKT: 't:dagger',
   ePG: 'pegasus',
-  eSC: 'scythe',
-  eSS: 'scorpion+bolt',
   eHA: 'harpy',
   eSV: 'k:hood',
-  eTR: 'titan',
   eUP: 'k:r:shield',
   /* Zwerge (Kaiserreich der Berge) */
-  zDA: 'sword',
   zHB: 'pole',
   zRA: 'xbow',
-  zFL: 'gun',
   zRW: 'rockets',
   zKA: 'cannon',
-  zTB: 'engine',
   zPR: 'm:horse|pole',
-  zLR: 'm:horse|spear',
   zMO: 'fist',
   zTK: 'golem',
   zGD: 'helm',
-  zGM: 'mountain',
-  zJS: 'bow',
-  zKB: 'ballista',
-  zAL: 'fire',
-  zGB: 'lantern',
-  zTI: 'tiger',
-  zSN: 'medic',
-  zKR: 'k:xbow',
   zDG: 'b:shield|helm',
-  zDR: 'm:horse|gun',
   zDW: 'dragon',
   zES: 'r:shield',
   zFB: 'rockets+flame',
   zPS: 'b:pavise|xbow',
-  zTM: 'b:tiger|fist',
   zJG: 'k:helm',
   zKK: 'k:cannon',
   zWF: 'gear',
@@ -46906,11 +45719,6 @@ const UICO = {
   oBG: 'pole',
   oHA: 'axe',
   oKP: 'staff',
-  oLB: 'bow',
-  oFT: 'fire',
-  oHX: 'book',
-  oGA: 'tower',
-  oTK: 'helm',
   oRF: 'b:helm|sword',
   oLS: 'x:spear',
   oPA: 'k:helm',
@@ -46926,9 +45734,6 @@ const UICO = {
   hLA: 'm:horse|spear',
   hKG: 'helm',
   hMA: 'b:staff|star',
-  hKS: 'xbow',
-  hMB: 'engine',
-  hSG: 'shovel',
   hFR: 't:gun',
   hHM: 'k:staff',
   hKA: 'x:pole,gun',
@@ -48117,10 +46922,10 @@ const GSW = {
   staff: 'magic',
   torch: 'magic'
 };
-/* Einheiten ohne Waffe (wp): Kürzel → Art; verbundene Einheiten (z. B. rMS_rSK) über ihren letzten Teil */
-const GSU = { bRB: 'arrow', ePE: 'jav', zMO: 'magic' };
-/* Farbe der Zaubergeschosse ohne eigene Zauberfarbe (magCol): Fackel Feuer, Kröte Schleim, sonst heller Schein */
-const GSF = { torch: '#ff8a2a', rSK: '#8fd14f', zMO: '#7fd8ff', '': '#f4e6a8' };
+/* Einheiten ohne Waffe (wp): Kürzel → Art; verbundene Einheiten (a_b) über ihren letzten Teil */
+const GSU = { ePE: 'jav', zMO: 'magic' };
+/* Farbe der Zaubergeschosse ohne eigene Zauberfarbe (magCol): Fackel Feuer, sonst heller Schein */
+const GSF = { torch: '#ff8a2a', zMO: '#7fd8ff', '': '#f4e6a8' };
 const gsKey = t => (GSU[t] ? t : String(t).split('_').pop());
 /* Geschossart für Einheit t, wenn die Kampfwerte „Pfeil“ ergeben hätten */
 function gsKind(t) {
@@ -51775,35 +50580,6 @@ function mxTex() {
     g.lineTo(28, 16);
     g.stroke();
   });
-  T.crescent = gxCanvas(32, 32, g => {
-    g.fillStyle = '#fff';
-    g.beginPath();
-    g.arc(16, 16, 13, 0, 7);
-    g.fill();
-    g.globalCompositeOperation = 'destination-out';
-    g.beginPath();
-    g.arc(22, 12, 11, 0, 7);
-    g.fill();
-  });
-  T.rune = gxCanvas(48, 48, g => {
-    g.strokeStyle = '#fff';
-    g.lineWidth = 3;
-    g.beginPath();
-    g.arc(24, 24, 20, 0, 7);
-    g.stroke();
-    g.lineWidth = 3.5;
-    g.lineCap = 'round';
-    g.beginPath();
-    g.moveTo(24, 10);
-    g.lineTo(24, 38);
-    g.moveTo(24, 16);
-    g.lineTo(33, 23);
-    g.moveTo(24, 24);
-    g.lineTo(15, 31);
-    g.moveTo(17, 14);
-    g.lineTo(24, 20);
-    g.stroke();
-  });
   T.skull = gxCanvas(32, 32, g => {
     g.fillStyle = '#fff';
     g.beginPath();
@@ -51947,15 +50723,6 @@ const MSFX = {
       gxSparks(x, y, 10, 0xfff4c0);
     }
   },
-  /* Mondpriesterin: silberne Mondsichel, sanft und ruhig */
-  moon: {
-    tex: 'crescent', r: 2.4, arc: 0.14, spd: [520, 2.2], spin: 2.5,
-    trail: (p, x, y, z) => zufallBild() < 0.5 && mx({ x, y, z, life: 0.7, s0: 0.8, s1: 0.2, a0: 0.8, tint: 0xeef2ff }),
-    hit: (x, y, c) => {
-      mxRing(x, y, 1, 5, 0.7, 0xdfe8ff, { add: true });
-      for (let i = 0; i < 6; i++) mx({ x: x + gxR(-1.5, 1.5), y: y + gxR(-1, 1), vz: gxR(2, 4), life: 0.9, s0: 0.8, s1: 0.2, a0: 0.9, tint: c });
-    }
-  },
   /* Schattenkonvent: dunkle Kugel, zieht schwarzen Rauch */
   shadow: {
     tex: 'puff', r: 2.2, arc: 0.12, spd: [460, 2.2], add: false, tint: 0x2a1838,
@@ -51972,29 +50739,6 @@ const MSFX = {
       mxSeg([a[0], a[1], 1.4], [b[0], b[1], 0.8], 0.35, 0xffffff, 0.3);
       gxDust(b[0], b[1], 2, 1.8, 0x9a9a92, 0.6);
       gxFlash(b[0], b[1], 3, c);
-    }
-  },
-  /* Schattenrufer: schwerer Felsbrocken im hohen Bogen */
-  boulder: {
-    tex: 'ball', r: 2.2, arc: 0.35, spd: [700, 3], add: false, tint: 0x8a6a48, spin: 4,
-    trail: (p, x, y) => zufallBild() < 0.3 && gxDust(x, y, 1, 1, 0xa08868, 0.25),
-    hit: (x, y) => {
-      gxDust(x, y, 6, 3, 0x9a8468, 0.6);
-      gfxRing(x, y, 3.5, '#d8c0a0');
-      for (let i = 0; i < 5; i++) {
-        const a = zufallBild() * 6.3;
-        mx({ tex: 'ball', add: false, x, y, z: 0.5, vx: Math.cos(a) * 5, vy: Math.sin(a) * 3.5, vz: gxR(5, 8), g: 28, life: 0.6, s0: 0.7, s1: 0.5, a0: 1, a1: 1, tint: 0x7a5a38 });
-      }
-      gxMark(x, y, 3, 0x2a2018);
-    }
-  },
-  /* Geisterbeschwörer (Zwerge): kreisende Rune, Runenring beim Einschlag */
-  rune: {
-    tex: 'rune', r: 2.4, arc: 0.06, spd: [460, 1.8], spin: 7,
-    trail: (p, x, y, z) => zufallBild() < 0.6 && mx({ x, y, z, life: 0.4, s0: 0.8, s1: 0.2, a0: 0.9, tint: p.col }),
-    hit: (x, y, c) => {
-      mx({ tex: 'rune', x, y, z: 0.5, rot: 1e-6, vr: 3, life: 0.7, s0: 2, s1: 6, a0: 1, tint: c });
-      gxFlash(x, y, 4, c);
     }
   },
   /* Totenbeschwörer (Orks): grüne Grabflamme mit schwarzem Rauch */
@@ -52050,8 +50794,8 @@ const MSFX = {
 /* Einheit → Geschoss-Stil */
 const MSTYU = {
   bGR: 'ghost', bAR: 'ancestor',
-  eAK: 'arcane', eHK: 'moon', eSV: 'shadow', eTR: 'boulder',
-  zGB: 'rune', hMA: 'starbolt', hHM: 'prism',
+  eAK: 'arcane', eSV: 'shadow',
+  hMA: 'starbolt', hHM: 'prism',
   SGE: 'lightning', BSH: 'wail'
 };
 const magSty = t => MSTYU[t] || '';
@@ -52578,8 +51322,6 @@ function repPage() {
           const L = [];
           if (sl === 'w' && g.w) L.push(`≈ ${g.w} Zusatzschaden`);
           if (sl === 'r' && g.r) L.push(`≈ ${g.r} Schaden abgewehrt`);
-          if (id === 'va' && g.l) L.push(`+${g.l} LP durch Lebensraub`);
-          if (id === 'th' && g.th) L.push(`≈ ${g.th} Dornenschaden`);
           if (sl === 'c') {
             const u = g.u;
             if (!u) L.push('nicht eingesetzt');
@@ -53817,7 +52559,7 @@ function enchPanel() {
     )
     .join('');
   return (
-    `<h3>Schmiede und Alchemie</h3><details class="alchelp"><summary>So geht’s</summary><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen oder ein Elementar-Charakter.</p></details><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
+    `<h3>Schmiede und Alchemie</h3><details class="alchelp"><summary>So geht’s</summary><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen.</p></details><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
     (el.length || S.alcOut
       ? /* die Steine liegen über der Fassung, damit man Lager und Schmiede zugleich sieht (Florens, 10.12.) */
         `${chips ? (typeof alcChipsHTML === 'function' ? `<div class="echoben">${alcChipsHTML(el, sel)}</div>` : `<div class="echips">${chips}</div>`) : ''}${typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`}${n ? `<div class="cbt">${refOk ? `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcRefine'}" data-wk="schleif">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcCombine'}"${typeof alcKind === 'function' ? ` data-wk="${alcKind(sel)}"` : ''}${cmbOk ? '' : ' disabled'}>${typeof alcVerb === 'function' ? alcVerb(sel) : fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>` : ''}${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}`
@@ -55736,7 +54478,7 @@ function rulesHTML() {
         `<b>Befehlskette:</b> Die Aura des Generals (+Angriff im Umkreis von 12, +1 auf Mutproben im Umkreis von 15) reicht weiter über Regimenter mit <b>Unteroffizier</b>: Jedes solche Regiment, das höchstens ${KETTE.r} Schritt neben dem General oder einem anderen Glied der Kette steht, gibt sie an seine Nachbarn weiter. Einen Unteroffizier hat jedes Regiment mit Charakter; fest eingebaut haben ihn schweres Fußvolk und die Fahnenkompanie (Einheitenkarte: „Unteroffizier“). Glieder der Kette zeigen den Aura-Ring.`,
         `<b>Feldhauptmann:</b> Jedes Heer hat von Anfang an einen kostenlosen, einfachen General (${FK.map(f => CHR[freeGenOf(f)].n + ' ' + (FAC[f].gn || 'der ' + FAC[f].n)).join(', ')}). Er führt wie ein General (Befehlsradius ${CMDR[3]}, Strategien), im Stab vom Lager aus oder in einem Regiment, gibt aber keine Werte, nur +1 auf Disziplin und Standhaftigkeit, hat keine Ausrüstungsplätze und wird nicht befördert. Als Held kämpft er wie ein Rang-1-Charakter. Wer einen General anwirbt, löst ihn ab; auch die KI-Heere führen so, bis sie einen General haben.`,
         `<b>Held im Regiment:</b> Der Charakter kämpft vorn mit – eigene LP (8 + 8 × Rang × ${CHLV}) und Angriff (1 + Rang × ${CHLV}), dazu die Werte seines Artefakts. Er fängt ein Viertel des Schadens seines Regiments ab. Fällt er, entfallen seine Boni (Kampflog: „Held gefallen“). In der Seitenleiste: ♛, auf dem Feld: goldener Ring.`,
-        `<b>Elementar-Charaktere</b> gibt es nur als Artefakt der Schmiede. Sie gleichen keinem anderen Charakter: Jeder wirkt aus seinem Regiment heraus einen starken Schlachtfeldzauber (Abklingzeit 8–15 s, Stärke × ${CHLV}).`,
+        `<b>Elementar-Charaktere</b> sind zurzeit nicht zu bekommen (sie kamen aus der alten Alchemie). Sie gleichen keinem anderen Charakter: Jeder wirkt aus seinem Regiment heraus einen starken Schlachtfeldzauber (Abklingzeit 8–15 s, Stärke × ${CHLV}).`,
         `Magische Regimenter (Zauberer, Beschwörer, Priesterinnen und alle Elementarwesen) verschießen leuchtende Zaubergeschosse in der Farbe ihrer Magie.`
       ]) +
         tbl(
@@ -62357,7 +61099,7 @@ function gfLight(g, r) {
   g.restore();
 }
 const GF_THRUST = { spear: 1, sspear: 1, pike: 1, lance: 1, halb: 1 },
-  GF_SWING = { sword: 1, shield: 1, axe: 1, hammer: 1, '': 1, torch: 1, banner: 0, taxe: 1 };
+  GF_SWING = { sword: 1, shield: 1, axe: 1, hammer: 1, '': 1, torch: 1, banner: 0 };
 /* Haltung je Bild: [Drehung um die Hand, Versatz nach vorn] */
 function gfPose(w, fr) {
   if (fr === 3) return GF_THRUST[w] ? [0, 0.35] : GF_SWING[w] ? [1.15, 0.05] : [0, 0];
@@ -62569,8 +61311,6 @@ function gfMan(g, r, s, fr) {
   gfEll(g, hx, hy, 0.15 * r, 0.15 * r, hand, 0, 1.2);
   if (w === 'gun' || w === 'xbow' || two) gfEll(g, hx - 0.05 * r, hy - 0.5 * r, 0.14 * r, 0.14 * r, hand, 0, 1.2);
   else if (w !== 'shield' && w !== 'sspear' && w !== 'bow') gfEll(g, -(F.sw - 0.28) * r, -0.28 * r - arm, 0.15 * r, 0.15 * r, hand, 0, 1.2);
-  /* Wurfäxte: zwei weitere am Gürtel */
-  if (w === 'taxe') for (const k of [-0.35, 0.05]) gfPoly(g, [[k * r, 0.42 * r], [(k + 0.22) * r, 0.36 * r], [(k + 0.24) * r, 0.58 * r], [k * r, 0.56 * r]], gfMix(P.mt, 1.1), 1);
   /* Kopf je Volk (48-gfx-folk) */
   gfFolkHead(g, r, fc, side, P, heavy);
   /* Helmbusch der Stufe 2 und 3 (48-gfx-look) */
@@ -62837,7 +61577,7 @@ function gfPaint(g, s, fr) {
     case 'beast': {
       /* Tierfigur: Löwe nach Namen, sonst fest im Profil (bk, z. B. Kriegskeiler) oder aus dem Symbol */
       const u = U[s.u] || {},
-        k = /löwe/i.test(u.n || '') ? 'lion' : u.bk || (/bear/.test(s.sym) ? (s.u === 'zTI' ? 'tiger' : 'bear') : 'hound'),
+        k = /löwe/i.test(u.n || '') ? 'lion' : u.bk || (/bear/.test(s.sym) ? 'bear' : 'hound'),
         m = GF_BIG.beast[k] || 1;
       g.scale(m, m);
       gfQuad(g, r, s, f, k);
@@ -63052,8 +61792,8 @@ const GF_FOLK = {
 /* neue Völker (19-volk-*.js): Gestalt; Rücken, Schultern und Kopf zeichnen sie selbst (gfx.back/shoulders/head) */
 for (const f in VOLK) if (VOLK[f].gfx && VOLK[f].gfx.folk) GF_FOLK[f] = VOLK[f].gfx.folk;
 const gfVX = fc => typeof VOLK !== 'undefined' && VOLK[fc] && VOLK[fc].gfx;
-/* Waffe je Einheit, wo die Rolle eine eigene Form verlangt (Hellebarden, Wurfäxte) */
-const GF_UW = { hHW: 'halb', hHG: 'halb', zSW: 'halb', oBU: 'halb', zHB: 'halb', zKH: 'halb', zAW: 'taxe' };
+/* Waffe je Einheit, wo die Rolle eine eigene Form verlangt (Hellebarden) */
+const GF_UW = { hHW: 'halb', hHG: 'halb', oBU: 'halb', zHB: 'halb', zKH: 'halb' };
 const gfWpn = t => GF_UW[t] || wpnOf(t);
 
 /* Rücken: Umhang, Fell, Mantel – hinter dem Rumpf */
@@ -63253,11 +61993,6 @@ function gfFolkWeapon(g, w, r, P) {
     gfPoly(g, [[-0.04 * r, -2.0 * r], [-0.26 * r, -1.98 * r], [-0.04 * r, -1.9 * r]], gfMix(P.mt, 1.0), 1);
     return true;
   }
-  if (w === 'taxe') {
-    gfStick(g, 0, 0.15 * r, 0, -0.75 * r, r * 0.08, P.wood);
-    gfPoly(g, [[0, -0.75 * r], [0.28 * r, -0.85 * r], [0.31 * r, -0.56 * r], [0, -0.6 * r]], gfMix(P.mt, 1.2), 1.2);
-    return true;
-  }
   return false;
 }
 
@@ -63335,9 +62070,9 @@ const LOOK = {
   /* Waffengröße je Art; _ = alle übrigen. 10.12. (Florens: „realistischer, aber gleichzeitig gut erkennbar … viel zu große
      waffen“): Klingen, Äxte, Hämmer, Stäbe in Lebensgröße; Bogen und Büchse bleiben etwas größer, damit Schützen erkennbar
      sind. Erkennbar machen jetzt Form und Haltung, nicht die Größe; die dünne Kontur der Waffen kommt aus gfWl/GF_OL_W. */
-  wsc: { bow: 1.15, gun: 1.1, xbow: 1.05, pike: 0.86, halb: 0.95, spear: 1.05, sspear: 1.02, lance: 1, sword: 1, axe: 1, hammer: 1, taxe: 1, staff: 1, jav: 1.05, banner: 1, _: 1 },
+  wsc: { bow: 1.15, gun: 1.1, xbow: 1.05, pike: 0.86, halb: 0.95, spear: 1.05, sspear: 1.02, lance: 1, sword: 1, axe: 1, hammer: 1, staff: 1, jav: 1.05, banner: 1, _: 1 },
   /* Haltung: Drehung der Waffe in der rechten Hand (Bogenmaß, + = Spitze nach außen); Stangen bleiben aufrecht */
-  wrot: { shield: 0.45, sword: 0.5, axe: 0.6, taxe: 0.5, gun: 0.22, xbow: 0.25, staff: 0.18, jav: 0.12, halb: 0.12, spear: 0.06 },
+  wrot: { shield: 0.45, sword: 0.5, axe: 0.6, gun: 0.22, xbow: 0.25, staff: 0.18, jav: 0.12, halb: 0.12, spear: 0.06 },
   /* Stufe: Größe der Figur, Busch (Länge in r), Umhang */
   tier: { 2: { sc: 1.03, pl: 0.55 }, 3: { sc: 1.08, pl: 0.75, cloak: 1, gold: '#e8c04a' } }
 };
@@ -64159,24 +62894,6 @@ RF('oSS', (g, r, s, fr) => {
 
 /* ── Neue Einheiten aus „Völker schärfen“ (Aufträge B–E, 9./10.12.) – Florens, 10.12.: „Für die neuen Einheiten neue Grafiken
    erstellen“ (claude/grafik-neu-12.md). Solange die Einheit im Spiel fehlt, bleibt der Eintrag ungenutzt. ── */
-/* Kapitelritter: Ordensritter mit weißer Schabracke und rotem Kreuz, Rauchfass des Kaplans */
-RF('oKO', (g, r, s, fr) =>
-  RKIT.mounted(g, r, { ...s, w: 'lance' }, fr, 'boar', {
-    onMount: (g, r) => {
-      gfEll(g, 0, 0.12 * r, 0.8 * r, 0.75 * r, '#ece6d6', 0, 1.2);
-      gfStick(g, 0, -0.4 * r, 0, 0.62 * r, r * 0.16, '#a82828');
-      gfStick(g, -0.5 * r, 0.05 * r, 0.5 * r, 0.05 * r, r * 0.16, '#a82828');
-    },
-    pre: (g, r) => RKIT.cloak(g, r, '#ece6d6', '#c9a24a', 0.9),
-    post: (g, r) => {
-      gfStick(g, -0.12 * r, 0.25 * r, 0.12 * r, 0.25 * r, r * 0.09, '#a82828');
-      gfStick(g, 0, 0.1 * r, 0, 0.42 * r, r * 0.09, '#a82828');
-      gfStick(g, -0.55 * r, -0.2 * r, -0.85 * r, 0.25 * r, r * 0.03, '#8a8a8a');
-      gfEll(g, -0.85 * r, 0.32 * r, 0.13 * r, 0.13 * r, '#c9a24a', 0, 1);
-      gfEll(g, -0.85 * r, 0.32 * r, 0.05 * r, 0.05 * r, '#ffd070', 0, 0);
-    }
-  })
-);
 /* Armbrustreiter: leichter Keilerreiter mit Armbrust, Bolzenköcher und Satteltaschen */
 RF('oAR', (g, r, s, fr) =>
   RKIT.mounted(g, r, { ...s, w: 'xbow' }, fr, 'boar', {
@@ -64539,15 +63256,6 @@ const grAufReiter = (g, r, fn) => {
   fn();
   g.restore();
 };
-/* Rabenreiter: Riesenrabe (größer als die Krähen), Totenjäger mit Speer obenauf */
-RF('gRR', (g, r, s, fr) => {
-  g.save();
-  g.scale(1.3, 1.3);
-  grVolk(g, r, s, fr, 'fly');
-  g.restore();
-  RKIT.rider(g, r, { ...s, w: 'spear' }, fr, 0.0, 0.55, { heavy: false, noLook: 1 });
-  return true;
-});
 /* Der Wilde Jäger: größerer Hirsch, Jäger im zerfetzten dunklen Umhang, mit mächtigem Geweih, grün glühenden Augen und Jagdhorn */
 RF('gWJ', (g, r, s, fr) => {
   g.save();
@@ -64720,43 +63428,6 @@ function rkCrane(g, r, s, fr) {
   return true;
 }
 RF('rKN', rkCrane);
-
-/* ── Neue Einheiten aus „Völker schärfen“ (Aufträge B–E, 9./10.12.) – Florens, 10.12.: „Für die neuen Einheiten neue Grafiken
-   erstellen“ (claude/grafik-neu-12.md). Solange die Einheit im Spiel fehlt, bleibt der Eintrag ungenutzt. ── */
-/* Spießschwarm: Ratte mit langem Spieß, dahinter eine kleinere, die schiebt (nur unter diesem Namen – vorher hieß die
-   Einheit rFK Fängerkolonne und behält dann ihre Grundfigur) */
-RF('rFK', (g, r, s, fr) => {
-  if (!/spieß/i.test((U[s.u] || {}).n || '')) return false;
-  g.save();
-  g.translate(0.45 * r, 0.6 * r);
-  g.scale(0.62, 0.62);
-  gfMan(g, r, { ...s, w: '', heavy: false, noLook: 1 }, fr);
-  g.restore();
-  return RKIT.man(g, r, s, fr, { w: 'pike', heavy: false });
-});
-/* Der Rattenkönig: drei Ratten, die Schwänze in der Mitte verknotet, die vorderste mit Krone */
-RF('rRX', (g, r, s, fr) => {
-  const P = [[-0.55, 0.45], [0.55, 0.45], [0, -0.35]];
-  g.strokeStyle = '#d8a0a0';
-  g.lineWidth = r * 0.08;
-  g.lineCap = 'round';
-  for (const [x, y] of P) {
-    g.beginPath();
-    g.moveTo(x * r, (y + 0.3) * r);
-    g.quadraticCurveTo(x * 0.2 * r + 0.25 * r, 0.75 * r, 0, 0.55 * r);
-    g.stroke();
-  }
-  gfEll(g, 0, 0.55 * r, 0.16 * r, 0.14 * r, '#c08888', 0, 1);
-  P.forEach(([x, y], i) => {
-    g.save();
-    g.translate(x * r, y * r);
-    g.scale(0.62, 0.62);
-    gfMan(g, r, { ...s, w: i === 2 ? 'hammer' : 'sword', heavy: false, noLook: 1 }, fr);
-    if (i === 2) RKIT.crown(g, r, -0.05, 1.05);
-    g.restore();
-  });
-  return true;
-});
 
 /* ── Eigene Figuren der drei Faulgeschütze, bisher gleiches Bild (Florens, 10.12., claude/figuren-eigen.md) ── */
 /* Rattenknecht als Bedienung neben dem Geschütz (x, y in r, k Größe) */
@@ -64966,7 +63637,6 @@ function srPavese(g, r, col, rim, breit) {
 }
 const srMann = (g, r, s, fr, o, post) => RKIT.man(g, r, s, fr, { heavy: false, ...o }, post);
 RF('sSP', (g, r, s, fr) => srMann(g, r, s, fr, {}, () => srKamm(g, r, SRL.bronze, 3)));
-RF('sSS', (g, r, s, fr) => srMann(g, r, s, fr, {}, () => (srKamm(g, r, SRL.bronze, 3), srPavese(g, r, SRL.bronze, SRL.gold))));
 RF('sPS', (g, r, s, fr) => {
   for (const x of [-0.7, 0.15]) gfStick(g, x * r, -0.55 * r, (x + 0.2) * r, -1.2 * r, r * 0.13, SRL.holz);
   return srMann(g, r, s, fr, { w: 'pike' }, () => srKamm(g, r, SRL.bronze, 3));
@@ -64985,12 +63655,6 @@ RF('sAS', (g, r, s, fr) =>
     gfStick(g, 0.12 * r, -0.2 * r, 0.24 * r, 0.05 * r, r * 0.04, '#8a3a2a');
   })
 );
-RF('sSV', (g, r, s, fr) =>
-  srMann(g, r, s, fr, {}, () => {
-    for (const k of [-0.12, 0, 0.12]) gfStick(g, (0.25 + k) * r, 0.65 * r, (0.45 + k) * r, -0.35 * r, r * 0.06, SRL.holz);
-    srKamm(g, r, SRL.sonne, 3);
-  })
-);
 RF('sSO', (g, r, s, fr) => {
   srSonne(g, r, 0, -0.05 * r, 0.58 * r);
   return srMann(g, r, s, fr, { heavy: true }, () => srKamm(g, r, SRL.gold, 4));
@@ -65007,10 +63671,6 @@ RF('sES', (g, r, s, fr) => {
     srKamm(g, r, SRL.gold, 4, 1.3);
     srPavese(g, r, SRL.gold, SRL.rot);
   });
-});
-RF('sSM', (g, r, s, fr) => {
-  RKIT.banner(g, r, 0.55, 0.5, SRL.rot, SRL.gold, (x, y) => srSonne(g, r, x, y, 0.12 * r, SRL.gold), 2.0);
-  return srMann(g, r, s, fr, { heavy: true }, () => (srKamm(g, r, SRL.gold, 4), srPavese(g, r, SRL.gold, SRL.rot, 1)));
 });
 /* Geschütze: das Gerät wie sonst, dazu eine Echse als Mannschaft und Sonnenzeichen */
 const srGeschuetz = (b, sonne, gross) => (g, r, s, fr) => {
@@ -65314,175 +63974,17 @@ for (const t in BOSSG) {
   });
 }
 
-/* Autobattler · Figuren der neuen Einheiten von Moorbrut und Welkendem Hain (Florens, 4.12., 05:16: „Neue Grafiken
-   für neue Einheiten“; die Einheiten selbst: claude/voelker-schaerfen.md, 19-volk-mb.js / 19-volk-gr.js).
+/* Autobattler · Figuren der Einheiten des Welkenden Hains (Florens, 4.12., 05:16: „Neue Grafiken für neue Einheiten“;
+   die Einheiten selbst: claude/voelker-schaerfen.md, 19-volk-gr.js).
    Jede Einheit bekommt eine eigene Gestalt über RFIG (48-gfx-rare.js) – das geht vor der Zeichnung des Volks.
-   Fehlt die Einheit im Spiel, bleibt der Eintrag ungenutzt.
-     Moorbrut: Fieberboten (Ratten mit Fieberbeulen, Giftphiolen, grüner Dunst), Speikröte (aufgeblähter Kehlsack,
-               Schleimstrahl beim Schuss), Netzreiter (Kröte mit Reiter und Wurfnetz), Moorhydra (Koloss, fünf Hälse,
-               Köpfe verschwinden mit den LP nicht im Bild – die Figur ist eine Textur je Einheit).
-     Hain:     Knorrlinge (Strunk mit Wurzelfüßen und Glutaugen), Wandelnde Eiche (Laubkrone mit Eicheln, Gesicht in der
-               Borke), Eichenwacht (Strunk mit Schild aus Rinde), Hainhüter (zwei verflochtene Stämme), Der Uralte
-               (riesige Krone mit Moos, Flechten und grünen Lichtern, Wurzeln nach allen Seiten).
+     Hain:     Knorrlinge (Strunk mit Wurzelfüßen und Glutaugen), Der Uralte (riesige Krone mit Moos, Flechten und
+               grünen Lichtern, Wurzeln nach allen Seiten).
+   Die Figuren der mit den sechs Bäumen gestrichenen Einheiten (Moorbrut: Fieberboten, Speikröte, Netzreiter, Moorhydra;
+   Hain: Eichenwacht, Wandelnde Eiche, Hainhüter) sind beim Aufräumen am 10.12. entfernt (claude/aufraeumen-code-stile.md).
    Bilder: 0 Stand, 1/2 Gehen, 3/4 Hieb, 5 Schuss, 6 gefallen (wird von gfPaint gedreht). Neue Einheit: eine Zeile RF. */
 const VNF = volkTeil('neufarben');
 const vnWalk = fr => (fr === 1 ? 1 : fr === 2 ? -1 : 0);
 const vnHit = fr => (fr === 3 ? -0.22 : fr === 4 ? 0.18 : 0);
-
-/* ── Moorbrut ── */
-/* Kröte von oben (Grundform wie 19-volk-mb, hier mit Kehlsack k = 0 … 1) */
-function vnToad(g, r, s, fr, sac, ride) {
-  const c = VNF.mb.toad,
-    hop = fr === 1 ? 0.12 : fr === 2 ? -0.08 : 0;
-  for (const k of [-1, 1]) {
-    gfPoly(g, [[k * 0.55 * r, 0.35 * r], [k * 1.15 * r, (0.55 + hop) * r], [k * 1.05 * r, (0.95 + hop) * r], [k * 0.45 * r, 0.7 * r]], gfMix(c, 0.8));
-    gfEll(g, k * 0.75 * r, -0.45 * r, 0.16 * r, 0.24 * r, gfMix(c, 0.8), k * 0.5, 1.2);
-  }
-  gfEll(g, 0, 0.1 * r, 0.85 * r, 0.8 * r, c);
-  for (const [x, y] of [[-0.4, 0.2], [0.35, 0.45], [0.1, -0.1], [-0.15, 0.55], [0.5, 0]]) gfEll(g, x * r, y * r, 0.09 * r, 0.08 * r, gfMix(c, 0.7), 0, 0);
-  /* Kehlsack vor dem Kopf: hell, gespannt */
-  if (sac) gfEll(g, 0, -0.95 * r, (0.3 + 0.18 * sac) * r, (0.2 + 0.14 * sac) * r, gfMix(VNF.mb.slime, 1.1), 0, 1.2);
-  gfEll(g, 0, -0.62 * r, 0.62 * r, 0.32 * r, gfMix(c, 1.08));
-  for (const k of [-1, 1]) {
-    gfEll(g, k * 0.36 * r, -0.72 * r, 0.16 * r, 0.16 * r, gfMix(c, 1.15));
-    gfEll(g, k * 0.38 * r, -0.76 * r, 0.07 * r, 0.07 * r, '#e8d040', 0, 0);
-  }
-  gfEll(g, 0, 0.12 * r, 0.55 * r, ride ? 0.38 * r : 0.22 * r, GF_SIDE[s.side].cl, 0, 1.2);
-}
-/* Schleimtropfen und -strahl */
-const vnDrops = (g, r, pts, c = VNF.mb.slime) => pts.forEach(([x, y, w]) => gfEll(g, x * r, y * r, w * r, w * 1.2 * r, c, 0, 0.8));
-
-RF('rFB', (g, r, s, fr) => {
-  /* grüner Fieberdunst hinter der Ratte */
-  g.save();
-  g.globalAlpha = 0.35;
-  for (const [x, y, w] of [[-0.5, 0.5, 0.42], [0.45, 0.3, 0.36], [0, 0.85, 0.3]]) gfEll(g, x * r, y * r, w * r, w * 0.8 * r, VNF.mb.sick, 0, 0);
-  g.restore();
-  gfMan(g, r, s, fr);
-  /* Fieberbeulen auf Schultern und Kopf, Phiole am Gürtel */
-  for (const [x, y, w] of [[-0.42, -0.05, 0.09], [0.4, 0.08, 0.075], [0.12, -0.3, 0.06]]) gfEll(g, x * r, y * r, w * r, w * r, VNF.mb.boil, 0, 0.8);
-  gfEll(g, -0.36 * r, 0.32 * r, 0.09 * r, 0.13 * r, VNF.mb.sick, 0, 1);
-  gfEll(g, -0.36 * r, 0.2 * r, 0.04 * r, 0.03 * r, '#5a4a30', 0, 0.6);
-  return true;
-});
-RF('rSK', (g, r, s, fr) => {
-  const spit = fr === 5,
-    sac = spit ? 0.3 : fr === 3 || fr === 4 ? 0.7 : 1;
-  g.save();
-  g.scale(1.12, 1.12);
-  vnToad(g, r, s, fr, sac, false);
-  /* Warzen voller Gift auf dem Rücken */
-  for (const [x, y] of [[-0.3, -0.05], [0.25, 0.15], [-0.05, 0.4], [0.45, 0.55], [-0.5, 0.5]]) gfEll(g, x * r, y * r, 0.07 * r, 0.07 * r, VNF.mb.boil, 0, 0.6);
-  /* Schuss: Schleimstrahl weit nach vorn; sonst tropft es aus dem Maul */
-  if (spit) {
-    g.lineCap = 'round';
-    g.strokeStyle = 'rgba(20,24,10,.8)';
-    g.lineWidth = r * 0.26;
-    g.beginPath();
-    g.moveTo(0, -1.05 * r);
-    g.quadraticCurveTo(0.15 * r, -1.55 * r, 0, -1.95 * r);
-    g.stroke();
-    g.strokeStyle = VNF.mb.slime;
-    g.lineWidth = r * 0.17;
-    g.stroke();
-    vnDrops(g, r, [[0.18, -1.7, 0.07], [-0.14, -1.85, 0.06], [0.05, -2.05, 0.09]]);
-  } else vnDrops(g, r, [[0.12, -1.18, 0.06], [-0.1, -1.12, 0.05]]);
-  g.restore();
-  return true;
-});
-RF('rNR', (g, r, s, fr) => {
-  g.save();
-  g.scale(GF_RIDE.m, GF_RIDE.m);
-  vnToad(g, r, s, fr, 0, true);
-  g.translate(0, 0.05 * r);
-  g.scale(GF_RIDE.r / GF_RIDE.m, GF_RIDE.r / GF_RIDE.m);
-  gfMan(g, r, s, fr === 1 || fr === 2 ? 0 : fr);
-  g.restore();
-  g.save();
-  g.scale(GF_RIDE.m, GF_RIDE.m);
-  /* Wurfnetz an der linken Flanke der Kröte: Kreis mit Maschen und Gewichten; beim Wurf (5) weit offen vorn */
-  const op = fr === 5,
-    cx = op ? 0 : -0.95 * r,
-    cy = op ? -1.25 * r : 0.05 * r,
-    R = op ? 0.6 * r : 0.4 * r;
-  g.beginPath();
-  g.arc(cx, cy, R, 0, Math.PI * 2);
-  g.fillStyle = 'rgba(200,184,144,.18)';
-  g.fill();
-  g.strokeStyle = VNF.mb.net;
-  g.lineWidth = r * 0.04;
-  for (let i = -2; i <= 2; i++) {
-    const d = (i / 2.5) * R,
-      h = Math.sqrt(Math.max(0, R * R - d * d));
-    g.beginPath();
-    g.moveTo(cx + d, cy - h);
-    g.lineTo(cx + d, cy + h);
-    g.moveTo(cx - h, cy + d);
-    g.lineTo(cx + h, cy + d);
-    g.stroke();
-  }
-  g.beginPath();
-  g.arc(cx, cy, R, 0, Math.PI * 2);
-  g.strokeStyle = '#111';
-  g.lineWidth = r * 0.07;
-  g.stroke();
-  g.strokeStyle = VNF.mb.net;
-  g.lineWidth = r * 0.045;
-  g.stroke();
-  for (let i = 0; i < 6; i++) gfEll(g, cx + Math.cos(i * 1.05) * R, cy + Math.sin(i * 1.05) * R, 0.045 * r, 0.045 * r, '#6a6a6a', 0, 0.6);
-  g.restore();
-  return true;
-});
-/* Moorhydra: Koloss mit massigem Leib, Rückenkamm, Schwanz und fünf Hälsen im Fächer; beißt abwechselnd */
-RF('rMH', (g, r, s, fr) => {
-  const c = VNF.mb.hyd,
-    walk = vnWalk(fr),
-    bite = fr === 3 ? 1 : fr === 4 ? -1 : 0;
-  g.save();
-  g.scale(1.06, 1.06);
-  g.translate(0, 0.25 * r);
-  /* Schwanz mit Kamm */
-  gfStick(g, 0, 0.6 * r, walk * 0.3 * r, 1.45 * r, r * 0.36, gfMix(c, 0.82));
-  for (const k of [-1, 1])
-    for (const [x, y, k2] of [[0.42, -0.25, 1], [0.48, 0.5, -1]]) gfStick(g, k * x * r, y * r, k * 1.0 * r, (y + 0.15 + k * k2 * walk * 0.15) * r, r * 0.2, gfMix(c, 0.72));
-  gfEll(g, 0, 0.1 * r, 0.66 * r, 0.82 * r, c);
-  /* Rückenkamm und Moor auf dem Rücken */
-  for (const y of [-0.45, -0.15, 0.15, 0.45, 0.72]) gfPoly(g, [[-0.09 * r, y * r], [0.09 * r, y * r], [0, (y - 0.2) * r]], VNF.mb.hydB, 1);
-  for (const [x, y] of [[-0.35, 0.3], [0.32, -0.1], [0.28, 0.55]]) gfEll(g, x * r, y * r, 0.12 * r, 0.08 * r, '#5a6a2a', 0.4, 0);
-  gfEll(g, 0, 0.15 * r, 0.36 * r, 0.22 * r, GF_SIDE[s.side].cl, 0, 1.2);
-  /* fünf Hälse, außen nach vorn gebogen; Köpfe mit Maul und Zähnen */
-  for (let i = 0; i < 5; i++) {
-    const a = (i - 2) * 0.46,
-      on = bite && (i % 2 === (bite > 0 ? 0 : 1)),
-      L = (i === 2 ? 1.15 : 1.0) + (on ? 0.22 : 0),
-      bx = Math.sin(a) * 0.32 * r,
-      by = -0.55 * r,
-      hx = Math.sin(a) * (L + 0.1) * r,
-      hy = by - Math.cos(a) * L * r;
-    g.lineCap = 'round';
-    g.strokeStyle = '#111';
-    g.lineWidth = r * 0.3;
-    g.beginPath();
-    g.moveTo(bx, by);
-    g.quadraticCurveTo(bx + Math.sin(a) * 0.45 * r, by - 0.5 * r, hx, hy);
-    g.stroke();
-    g.strokeStyle = gfMix(c, 1.05);
-    g.lineWidth = r * 0.2;
-    g.stroke();
-    g.save();
-    g.translate(hx, hy);
-    g.rotate(a);
-    gfEll(g, 0, 0, 0.17 * r, 0.22 * r, gfMix(c, 1.14));
-    if (on) {
-      gfEll(g, 0, -0.18 * r, 0.11 * r, 0.1 * r, '#5a1a1a', 0, 0.8);
-      for (const k of [-1, 1]) gfPoly(g, [[k * 0.08 * r, -0.12 * r], [k * 0.03 * r, -0.12 * r], [k * 0.055 * r, -0.24 * r]], '#e8e0c8', 0.5);
-    }
-    for (const k of [-1, 1]) gfEll(g, k * 0.08 * r, -0.02 * r, 0.035 * r, 0.035 * r, '#e8d040', 0, 0);
-    g.restore();
-  }
-  g.restore();
-  return true;
-});
 
 /* ── Welkender Hain ── */
 /* Moospolster und Laubbüschel */
@@ -65533,81 +64035,6 @@ RF('gKN', (g, r, s, fr) => {
   vnMoss(g, r, [[-0.2, -0.3, 0.24], [0.25, -0.22, 0.16, VNF.gr.mossL], [-0.8, -0.52, 0.12, VNF.gr.leaf], [0.8, -0.52, 0.11, VNF.gr.wilt]]);
   vnFace(g, r, -0.1, 1.3);
   gfEll(g, 0.36 * r, 0.3 * r, 0.11 * r, 0.08 * r, '#c8a878', 0, 0.6);
-  return true;
-});
-/* Eichenwacht: Knorrling mit großem Schild aus Rinde vorn und Wurzeldornen */
-RF('gEW', (g, r, s, fr) => {
-  const h = vnHit(fr);
-  vnRoots(g, r, fr, 3, 0.7, 0.13);
-  gfEll(g, 0, 0.05 * r, 0.58 * r, 0.52 * r, VNF.gr.bark);
-  gfEll(g, 0, 0.15 * r, 0.36 * r, 0.22 * r, GF_SIDE[s.side].cl, 0, 1);
-  gfStick(g, 0.42 * r, -0.05 * r, 0.82 * r, (-0.55 + h) * r, r * 0.12, VNF.gr.bark);
-  gfPoly(g, [[0.7 * r, (-0.62 + h) * r], [0.95 * r, (-0.66 + h) * r], [0.84 * r, (-0.9 + h) * r]], '#8a7a5a', 1);
-  /* Schild: dicke Rindenplatte mit Maserung und Moos */
-  g.save();
-  g.translate(-0.12 * r, -0.62 * r);
-  gfPoly(g, [[-0.62 * r, -0.1 * r], [0.42 * r, -0.16 * r], [0.48 * r, 0.12 * r], [-0.58 * r, 0.18 * r]], VNF.gr.barkL, 1.4);
-  g.strokeStyle = 'rgba(30,24,16,.7)';
-  g.lineWidth = r * 0.03;
-  for (const x of [-0.4, -0.1, 0.2]) {
-    g.beginPath();
-    g.moveTo(x * r, -0.12 * r);
-    g.quadraticCurveTo((x + 0.06) * r, 0.02 * r, x * r, 0.15 * r);
-    g.stroke();
-  }
-  vnMoss(g, r, [[-0.3, -0.12, 0.12], [0.3, 0.1, 0.1, VNF.gr.mossL]]);
-  g.restore();
-  vnMoss(g, r, [[-0.25, -0.15, 0.2], [0.2, 0.25, 0.14, VNF.gr.wilt]]);
-  vnFace(g, r, 0.02, 1.2);
-  return true;
-});
-/* Wandelnde Eiche: Stamm mit Gesicht, breite Laubkrone mit Eicheln, Wurzeln */
-RF('gWE', (g, r, s, fr) => {
-  const sway = vnWalk(fr) * 0.08 + vnHit(fr) * 0.4;
-  g.save();
-  g.scale(0.94, 0.94);
-  vnRoots(g, r, fr, 4, 1.0, 0.16);
-  vnCrown(g, r, 0, -0.1 * r, 1.25, 8, sway, [VNF.gr.leaf, VNF.gr.wilt, VNF.gr.moss, '#7a8a34']);
-  gfEll(g, 0, -0.1 * r, 0.62 * r, 0.56 * r, VNF.gr.bark);
-  vnMoss(g, r, [[-0.3, -0.35, 0.22], [0.32, 0.15, 0.18, VNF.gr.mossL]]);
-  gfEll(g, 0, 0.1 * r, 0.36 * r, 0.22 * r, GF_SIDE[s.side].cl, 0, 1);
-  vnFace(g, r, -0.45, 1.1);
-  /* Eicheln zwischen den Blättern */
-  for (const [x, y] of [[-1.05, 0.1], [0.95, -0.25], [0.3, 0.95], [-0.7, 0.7], [1.1, 0.45]]) {
-    gfEll(g, x * r, y * r, 0.08 * r, 0.1 * r, VNF.gr.acorn, 0, 0.7);
-    gfEll(g, x * r, (y - 0.07) * r, 0.085 * r, 0.05 * r, '#5a4a2a', 0, 0.6);
-  }
-  g.restore();
-  return true;
-});
-/* Hainhüter: zwei Stämme, umeinander verflochten, Krone aus kahlen Ästen mit welkem Laub */
-RF('gHT', (g, r, s, fr) => {
-  const sway = vnWalk(fr) * 0.1,
-    h = vnHit(fr);
-  g.save();
-  g.scale(1.02, 1.02);
-  vnRoots(g, r, fr, 5, 1.05, 0.15);
-  vnCrown(g, r, 0, -0.2 * r, 1.15, 7, sway + 0.3, [VNF.gr.wilt, '#7a6a2a', VNF.gr.leaf]);
-  for (const k of [-1, 1]) {
-    gfEll(g, k * 0.32 * r, 0, 0.42 * r, 0.5 * r, k < 0 ? VNF.gr.bark : VNF.gr.barkL);
-    gfStick(g, k * 0.55 * r, -0.1 * r, k * 1.15 * r, (-0.75 + (k > 0 ? h : -h)) * r, r * 0.16, VNF.gr.bark);
-  }
-  /* verflochtene Ranken über beiden Stämmen */
-  g.lineCap = 'round';
-  for (const [col, wd] of [['#111', 0.17], [VNF.gr.barkL, 0.1]]) {
-    g.strokeStyle = col;
-    g.lineWidth = r * wd;
-    g.beginPath();
-    g.moveTo(-0.6 * r, 0.35 * r);
-    g.bezierCurveTo(-0.1 * r, -0.4 * r, 0.1 * r, 0.4 * r, 0.6 * r, -0.35 * r);
-    g.moveTo(-0.6 * r, -0.35 * r);
-    g.bezierCurveTo(-0.1 * r, 0.4 * r, 0.1 * r, -0.4 * r, 0.6 * r, 0.35 * r);
-    g.stroke();
-  }
-  vnMoss(g, r, [[-0.35, -0.3, 0.2], [0.4, 0.25, 0.18, VNF.gr.mossL], [0, 0.45, 0.14]]);
-  gfEll(g, 0, 0.12 * r, 0.32 * r, 0.2 * r, GF_SIDE[s.side].cl, 0, 1);
-  vnFace(g, r, -0.32, 1);
-  g.restore();
   return true;
 });
 /* Der Uralte: riesige Krone mit Moos und Flechten, grüne Lichter darin, Wurzeln nach allen Seiten, Schädel im Wurzelwerk */
@@ -70182,11 +68609,10 @@ if (typeof document !== 'undefined' && typeof SERVER === 'undefined') {
     }).observe($('tree'));
 }
 
-/* Autobattler · Rezeptbuch der Alchemie (0.17)
-   Das Buch füllt sich mit jedem Versuch: alcCombine meldet das Ergebnis über den Hook 'alc', gemerkt wird je Gerät
-   (localStorage, Schlüssel ALCB_K) nur der Schlüssel der Mischung. Gezeigt wird Entdecktes mit Zutaten und Wirkung,
-   Unentdecktes nur als Zähler je Abschnitt. Mischungen ohne Rezept stehen unter „Ohne Rezept“.
-   Schlüssel: 'e' + Rezept eines Wesens/Charakters (ALC, seit 1.12. nur als Artefakt der Schmiede) oder 'g' + Ausrüstungs-Mischung mit Rohstoffen (GALC). */
+/* Autobattler · Rezeptbuch (Menü): Speicher und Fenster. Gezeigt werden nur noch die Artefakt-Rezepte der Schmiede
+   (49-secret-book.js) – je Gerät gemerkt im localStorage (Schlüssel ALCB_K): gehörte Gerüchte, getroffene und geschmiedete Rezepte.
+   Die alten Abschnitte (Wesen, Charaktere, Ausrüstung aus Werkstoffen, „Ohne Rezept“) sind am 10.12. entfernt
+   (claude/aufraeumen-code-stile.md). */
 const ALCB_K = 'kampagne.alcbook';
 const alcbGet = () => ls.get(ALCB_K, []);
 function alcbAdd(id) {
@@ -70196,78 +68622,13 @@ function alcbAdd(id) {
   ls.set(ALCB_K, L.slice(-600));
   return true;
 }
-/* Schlüssel einer Mischung aus den verwendeten Steinen */
-function alcbKey(stones) {
-  if (stones.some(isGearRes)) return 'g' + gearKey(stones.map(st => (RES[st.k].el ? RES[st.k].el : grSym(st))).join(''));
-  return 'e' + essKey(stones.map(st => RES[st.k].el || '').join(''));
-}
-/* Zutaten als Text: Elemente, Rohstoffe, edle Rohstoffe */
-const alcbIng = id =>
-  [...id.slice(1)]
-    .map(c => (EL[c] ? EL[c].n : GRD.indexOf(c) >= 5 ? 'edel: ' + RES[grRes(c)].n : RES[grRes(c)].n))
-    .join(' + ');
-/* Eintrag zu einem Schlüssel: Name, Abschnitt, Wirkung, ob es ein Rezept ist */
-function alcbEntry(id) {
-  const k = id.slice(1);
-  if (id[0] === 'g') {
-    const r = gearDef(k);
-    return { id, n: RELI[r].n, sec: GALC[k] ? SLN[slotOf(r)] : 'Ohne Rezept', d: relDescQ(r, 3), rec: !!GALC[k] };
-  }
-  const R = alcResult(k);
-  if (!R) return null;
-  if (R.type === 'u') {
-    const T = U[R.t];
-    return { id, n: T.n, sec: 'Wesen', d: `${T.hp} LP · Angriff ${T.atk} · Rüstung ${T.arm}`, rec: true };
-  }
-  if (R.type === 'ch') {
-    const C = CHR[R.c],
-      sp = C.fx && C.fx.spell && SPL[C.fx.spell];
-    return { id, n: C.n, sec: 'Charakter', d: sp ? `Zauber ${sp.n}: ${typeof sp.d === 'function' ? sp.d(CHLV) : sp.d}` : '', rec: true };
-  }
-  const rec = !!(ALC[k] && ALC[k].it);
-  return { id, n: RELI[R.r].n, sec: rec ? SLN[slotOf(R.r)] : 'Ohne Rezept', d: relDescQ(R.r, 3), rec };
-}
-/* Wie viele Rezepte es je Abschnitt gibt (für die Zähler) */
-function alcbTotals() {
-  const T = {};
-  const add = s => (T[s] = (T[s] || 0) + 1);
-  for (const k in ALC) if (ALC[k].u || ALC[k].ch) add(ALC[k].u ? 'Wesen' : 'Charakter'); /* Gegenstände nur noch aus der Schmiede */
-  /* Ausrüstung aus Werkstoffen ohne Element-Stein gibt es nicht mehr (Florens, 4.12.) – keine Zähler dafür */
-  return T;
-}
-function alcbHTML() {
-  /* nur Wesen und Charaktere: alte Einträge (Ausrüstung aus Werkstoffen, Element-Alchemie) stehen nicht mehr im Buch */
-  const E = alcbGet().map(alcbEntry).filter(e => e && (e.sec === 'Wesen' || e.sec === 'Charakter')),
-    T = alcbTotals(),
-    secs = ['Wesen', 'Charakter', ...Object.values(SLN)].filter((s, i, a) => T[s] && a.indexOf(s) === i),
-    found = E.filter(e => e.rec).length,
-    total = Object.values(T).reduce((a, b) => a + b, 0),
-    row = e => `<div class="abr"><b>${esc(e.n)}</b><span>${esc(alcbIng(e.id))}</span><small>${esc(e.d)}</small></div>`,
-    blk = s => {
-      const L = E.filter(e => e.sec === s).sort((a, b) => a.n.localeCompare(b.n, 'de')),
-        miss = (T[s] || 0) - L.length;
-      return `<div class="abs"><h4>${s} <small>${L.length}/${T[s]}</small></h4>${L.map(row).join('')}${miss > 0 ? `<p class="note">??? – noch ${miss} unentdeckt</p>` : ''}</div>`;
-    },
-    plain = E.filter(e => !e.rec).sort((a, b) => a.n.localeCompare(b.n, 'de'));
-  return (
-    `<p class="note">Entdeckt: <b>${found} von ${total}</b> Rezepten. Das Buch merkt sich auf diesem Gerät, was du in der Alchemie herstellst. Wirkungen bei Güte 3.</p>` +
-    secs.map(blk).join('') +
-    (plain.length ? `<div class="abs"><h4>Ohne Rezept <small>${plain.length}</small></h4>${plain.map(row).join('')}</div>` : '')
-  );
-}
+/* Inhalt des Buchs: die Artefakt-Rezepte hängt 49-secret-book.js an (secBookHTML) */
+let alcbHTML = () => '<p class="note">Das Buch merkt sich auf diesem Gerät, welche Artefakt-Rezepte du kennst.</p>';
 function alcbRender() {
   const box = $('alcb');
   if (box && $('alcbD').open) box.innerHTML = alcbHTML();
 }
 if (typeof document !== 'undefined' && typeof SERVER === 'undefined') {
-  /* jede Kombination landet im Buch; neu Entdecktes wird im Ergebnis vermerkt */
-  hookOn('alc', o => {
-    /* Schmiede (17-forge.js): nur Wesen und Charaktere als Artefakt kommen ins Buch, unter ihrem Rezept */
-    const R = o.o && o.o.R,
-      fk = R && forgeOk(o.stones) && Object.keys(ALC).find(k => (R.type === 'u' && ALC[k].u && CREC[ALC[k].u] === R.t) || (R.type === 'ch' && ALC[k].ch === R.c)),
-      id = forgeOk(o.stones) ? (fk ? 'e' + fk : null) : alcbKey(o.stones);
-    o.isNew = alcbAdd(id);
-  });
   $('alcbD').addEventListener('toggle', alcbRender);
   regAct({
     alcBook: () => {

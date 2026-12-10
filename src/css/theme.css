@@ -1,4 +1,4 @@
-/* Autobattler · Spieloberfläche im Pixel-Stil, dunkler Stein – liegt über style.css
+/* Autobattler · Spieloberfläche im Pixel-Stil, dunkler Stein – liegt über css/stil/
    Grafiken: „Free Basic Pixel Art UI for RPG“ von craftpix.net (freie Lizenz, Einsatz im Spiel erlaubt), zugeschnitten
    und umgefärbt nach css/ui/ (Skript tools/uikit/cut.py). Als 9-Slice-Rahmen gestreckt, 1 Grafikpixel = 3 CSS-Pixel:
      ui/s-panel.png     dunkle Steintafel mit ausgefranstem Rand · Tafeln, Fenster, Startseite
@@ -6,7 +6,7 @@
      ui/band.png        grüne Kopfleiste (band-r: rot)           · Titel der Fenster
      ui/btn-g|r(-h).png Knöpfe grün (weiter), rot (Kampf)        · ui/s-btn(-h).png: Stein für alle übrigen; -h = Maus darüber
      ui/close.png       Schließen-Kästchen
-   style.css ist für dunklen Grund gebaut – die Farben dort passen ohne Anpassung. */
+   die Grundstile (css/stil/) sind für dunklen Grund gebaut – die Farben dort passen ohne Anpassung. */
 
 :root {
   --pix: 'Pixelify Sans', 'Barlow Semi Condensed', sans-serif; /* nur große Überschriften – klein schwer lesbar */
@@ -98,7 +98,7 @@ body {
   color: var(--pink);
 }
 
-/* Hintergründe aus style.css nicht durch freie Eckpixel scheinen lassen */
+/* Hintergründe aus css/stil/ nicht durch freie Eckpixel scheinen lassen */
 .panel, .repin, .smin, .stbox, .stmid, .tutp, .pki, .facc, .opt, .btn, .gem, .reph, .steps button, .mapt, .scard, .rc, #menuP {
   background-clip: padding-box !important;
 }

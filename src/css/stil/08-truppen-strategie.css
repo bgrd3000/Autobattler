@@ -1,0 +1,521 @@
+/* ═══ Truppen nach Rolle, Lesezeichen, Strategie-Schaubild, Gewinn, Hain, Befehlsleiste, Tablet, Aufstellen ═══ */
+/* ── Rüsten, Truppen: „Jetzt möglich“ nach Rolle (Florens, 3.12.) – je Rolle ein Ausklapp-Abschnitt mit Zahl ── */
+body[data-bt='units'] #opts .ogr {
+  grid-column: 1 / -1;
+  min-width: 0;
+  border: 1px solid var(--ln, #5a5650);
+  border-radius: 9px;
+  background: #0002;
+}
+body[data-bt='units'] #opts .ogr.on {
+  border-color: #8a9aa0;
+}
+body[data-bt='units'] #opts .ogr.bm {
+  border-color: #f2c64c;
+}
+#opts .ogrh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  color: var(--ink, #ece3d2);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+#opts .ogrh .rty,
+#opts .ogrh .ogri {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  line-height: 1;
+}
+#opts .ogrh .rty {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#opts .ogrn {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#opts .ogrm {
+  flex: none;
+  font-size: 13px;
+  color: #f2c64c;
+}
+#opts .ogrc {
+  flex: none;
+  min-width: 24px;
+  padding: 1px 7px;
+  font-size: 14px;
+  text-align: center;
+  color: #1c1608;
+  background: #f2c64c;
+  border-radius: 11px;
+}
+#opts .ogrx {
+  flex: none;
+  width: 14px;
+  font-size: 13px;
+  color: var(--mut, #b4aa98);
+}
+#opts .ogrb {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  gap: 5px;
+  align-items: start;
+  padding: 0 5px 6px;
+}
+
+/* ── Lesezeichen wieder klarer (Florens, 3.12.) ── */
+/* Überblick: je Einheit eine Karte mit goldener Kante; „als Nächstes“ steht in einer eigenen, hellen Zeile */
+.marks {
+  gap: 5px;
+  font-size: 13px;
+}
+.marks .mk {
+  display: grid;
+  gap: 3px;
+  padding: 6px 8px 6px 10px;
+  line-height: 1.3;
+  background: #f2c64c12;
+  border: 1px solid #f2c64c66;
+  border-left: 4px solid #f2c64c;
+  border-radius: 7px;
+}
+.marks .mk.ok {
+  background: #9fd88a12;
+  border-color: #9fd88a66;
+  border-left-color: #9fd88a;
+}
+.marks .mkh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+}
+.marks .mkh b {
+  font-size: 14px;
+}
+.marks .mkh small {
+  color: var(--mut, #b4aa98);
+}
+.marks .mkp {
+  margin-left: auto;
+  padding: 0 7px;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 12.5px;
+  border: 1px solid currentColor;
+  border-radius: 9px;
+  opacity: 0.9;
+}
+.marks .mk.ok .mkp {
+  color: #9fd88a;
+}
+.marks .mkm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 5px;
+  color: var(--mut, #b4aa98);
+}
+.marks .mkr {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px 0 3px;
+  color: var(--ink, #ece3d2);
+  background: #0004;
+  border-radius: 8px;
+}
+.marks .mkn {
+  color: #f6dc8c;
+}
+.marks .mk0 {
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--mut, #b4aa98);
+}
+/* Bau-Kachel auf dem Weg zu einem Lesezeichen: goldener Rahmen und Band an der Ecke – wie die Steine im Draft */
+body[data-bt='units'] #opts .opt.bm {
+  border-color: #f2c64c;
+  box-shadow:
+    inset 3px 0 0 #f2c64c,
+    0 0 0 1px #f2c64c;
+  background-image: linear-gradient(#f2c64c14, #f2c64c00 60%);
+}
+body[data-bt='units'] #opts .opt.bm::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: 7px;
+  width: 12px;
+  height: 19px;
+  background: linear-gradient(#f8dc7c, #d9a431);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+  pointer-events: none;
+}
+
+/* Lesezeichen-Band als Zeichnung statt Emoji; Zähler je Lesezeichen im Einheitenbaum (Florens, 3.12., 20:39) */
+.bmi {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.88em;
+  vertical-align: -0.08em;
+  fill: #f2c64c;
+  flex: none;
+}
+.btn.bmbtn .bmi {
+  fill: #1a0a0d;
+}
+.pki .wantm {
+  top: -4px;
+  left: 6px;
+  font-size: 20px;
+  filter: drop-shadow(0 1px 1px #000a);
+}
+.tnode .tn .tnc {
+  color: #f2c64c;
+  font-weight: 800;
+}
+.bmcnt {
+  flex: none;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: stretch;
+  border: 2px solid #f2c64c;
+  border-radius: 10px;
+  background: #2a1216;
+  overflow: hidden;
+}
+.bmcnt .btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  color: #f2c64c;
+  background: #f2c64c1f;
+  border: 0;
+  border-radius: 0;
+}
+.bmcnt .btn:disabled {
+  opacity: 0.35;
+}
+.bmcnt .bmn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #f2c64c;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .tinh .bmcnt {
+    width: 100%;
+  }
+  .tinh .bmcnt .bmn {
+    flex: 1;
+  }
+}
+
+/* Befehlsleiste beim Aufstellen steht unten über den Aktionsknöpfen (Florens, 3.12., 22:41) – dort wieder in voller Größe */
+.cmdb.low {
+  margin: 8px 0;
+}
+:root body[data-st='deploy'] .cmdb.low {
+  order: 3; /* wie #acts: nach Karte und Heerliste, im Dokument direkt davor */
+  margin: 8px 0;
+}
+:root body[data-st='deploy'] .cmdb.low > .btn.cmd {
+  flex: 1 1 150px;
+}
+/* Schaubild der Strategie im Strategie-Fenster (42-strat-bild.js) */
+.scard .sbild {
+  display: block;
+  background: #0000002e;
+  border: 1px solid var(--ln);
+  border-radius: 6px;
+  padding: 2px;
+}
+.scard .sbild svg {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  margin: 0 auto;
+}
+.sbild .sbf {
+  fill: #8a857c;
+}
+.sbild .sbu {
+  fill: var(--br);
+}
+.sbild .sbc {
+  fill: #f3e2b0;
+}
+.sbild .sbs {
+  fill: #c9a24e;
+}
+.sbild .sba {
+  fill: none;
+  stroke: var(--br);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sbild .sba.sbb {
+  stroke-width: 2.4;
+}
+.sbild .sba.sbd {
+  stroke-dasharray: 2 2;
+  stroke-width: 1;
+}
+.sbild .sba.sbs2 {
+  opacity: 0.75;
+}
+.sbild .sbfa {
+  fill: none;
+  stroke: #8a857c;
+  stroke-width: 1.2;
+}
+/* Ende Schaubild der Strategie */
+/* Strategien der Völker: Name des Volkes an der Karte (22-strat-volk.js) */
+.scard .sh small.vks {
+  color: var(--gold, #c9a227);
+  border-color: currentColor;
+}
+/* Ende Strategien der Völker */
+
+/* Zweite Strategien der Völker (22-strat-volk-2.js): Funken im Schaubild */
+.sbild .sbk {
+  fill: #ff8a5c;
+}
+/* Ende Zweite Strategien der Völker */
+
+/* Gewinn der Schlacht (33-gewinn.js): Kasten oben im Schlachtbericht, Zeile in der Statusleiste (Florens, 4.12.) */
+.gwbox {
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border: 2px solid #f2c64c;
+  border-radius: 12px;
+  background: linear-gradient(#3a2c12, #241a0c);
+}
+.gwbox.none {
+  border: 1px solid #6b5a3a;
+  background: #1d1814;
+}
+.gwbox h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  color: #f2c64c;
+}
+.gwis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+}
+.gwi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: #0006;
+}
+.gwp {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+}
+.gwp > svg,
+.gwp > img,
+.gwp > span {
+  width: 100%;
+  height: 100%;
+}
+.gwp.gwt {
+  font-size: 24px;
+  color: #f2c64c;
+}
+.gwn {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #f4ead2;
+  overflow-wrap: anywhere;
+}
+.gwn b {
+  color: #f2c64c;
+}
+.gwn small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: #cbbd9a;
+}
+.gwh,
+.gwm {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: #cbbd9a;
+}
+.gwm {
+  color: #e0a070;
+}
+.gwbox.none .gwm {
+  margin-top: 0;
+}
+.gwnews {
+  margin: 8px 0 0;
+  padding: 0 0 0 18px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #e9dfc6;
+}
+.gwl b {
+  color: #f2c64c;
+}
+.gwl.miss {
+  color: #e0a070;
+}
+/* Ende Gewinn der Schlacht */
+/* Welkender Hain: Haine pflanzen und Moder beim Aufstellen (42-hain.js) */
+.hainb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0 0 4px;
+}
+.hainb .hainm {
+  font-size: 12px;
+  opacity: 0.85;
+}
+.hainb small {
+  flex-basis: 100%;
+  font-size: 11px;
+  opacity: 0.8;
+}
+.hainb .btn.on {
+  outline: 2px solid #9ab070;
+}
+/* Ende Haine pflanzen */
+
+/* Befehlsleiste klebt über den Knöpfen (42-cmd-fest.js; Florens, 4.12.: „General aufstellen ist unter anderen
+   Knöpfen versteckt“) – beim Aufstellen bleibt sie wie „Zurück · Kampf starten“ unten stehen, direkt darüber.
+   --navh = Höhe von #navb, vom Modul gemessen. */
+:root body[data-st='deploy'] .cmdb.low:not(:empty) {
+  position: sticky;
+  bottom: var(--navh, 85px);
+  z-index: 29; /* knapp unter #navb (30) */
+  margin: 4px -6px 0;
+  background: #0d1418ee;
+  border-radius: 10px;
+  box-shadow: 0 -6px 14px #0008;
+}
+body.typing[data-st='deploy'] .cmdb.low {
+  position: static;
+}
+/* Tablet (auch Querformat 1024 × 768): die Karte nur so groß, dass sie ganz über Befehlsleiste und Knöpfen steht –
+   Höhe der Karte = (Breite − 20) · 1,25 + 20, also Breite = verfügbare Höhe · 0,8 + 4. --dptop/--cmdh misst
+   42-cmd-fest.js. Auch mit .half (gilt erst unter 601 px). Niedrige Spezifität, damit die PC-Anordnung (--pcmap, ab 1200 px mit Maus) gewinnt. */
+@media (min-width: 601px) {
+  [data-st='deploy'] .flow .bwrap {
+    max-width: min(100%, 620px, max(300px, calc((100dvh - var(--dptop, 150px) - var(--navh, 85px) - var(--cmdh, 70px) - 8px) * 0.8 + 4px)));
+  }
+}
+/* Ende Befehlsleiste klebt */
+/* Aufstellen: kleine Feldzeichen (42-deploy-klar.js) – nicht gewählte Regimenter zeigen nur ein kleines Zeichen mit
+   Zahl, damit die Figuren frei bleiben; das gewählte und das gezogene zeigen die volle Fahne */
+.bwrap.dpk .tk.blk:not(.sel):not(.drg) .bi .tin {
+  transform: scale(0.62);
+  transform-origin: 50% 100%;
+}
+.bwrap.dpk .tk.blk:not(.sel):not(.drg) .tc {
+  top: 72%;
+  left: 78%;
+  font-size: 7px;
+  padding: 0 2px;
+}
+.bwrap.dpk .tk.blk:not(.sel):not(.drg) .btk,
+.bwrap.dpk .tk.blk:not(.sel):not(.drg) .bsx {
+  display: none;
+}
+/* Ende Aufstellen kleine Feldzeichen */
+/* Boss-Schlacht in der Kartenwahl (33-boss.js): blutrot statt golden */
+.hspec.bossrt {
+  border-color: #c0443a;
+  background: rgba(110, 22, 18, 0.42);
+  color: #f4dcd4;
+}
+.hspec.bossrt b {
+  color: #ffb4a0;
+}
+
+/* Aufstellen: Fußleiste kompakt (Florens, 6.12.: „Knöpfe unten zu groß“) – eine Zeile Zurück · Reserve · Kampf starten
+   (42-panels.js), Befehlsleiste darüber flacher. Antippfläche bleibt mindestens 44 px hoch. */
+:root body[data-st='deploy'] #navb {
+  gap: 6px;
+  padding: 4px 0 6px;
+}
+:root body[data-st='deploy'] #navb .btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 2px 10px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+:root body[data-st='deploy'] #navb .btn.main {
+  flex: 1 1 0;
+}
+:root body[data-st='deploy'] .cmdb.low:not(:empty) {
+  margin-top: 2px;
+  padding: 3px 6px;
+}
+:root body[data-st='deploy'] .cmdb.low > .btn.cmd {
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 14px;
+  line-height: 1.15;
+}
+/* schmaler Schirm: „Zurück“ nur als Pfeil (der Reiter „Rüsten“ steht oben), damit „Kampf starten“ Platz hat */
+@media (max-width: 520px) {
+  :root body[data-st='deploy'] #navb .btn .nvt {
+    display: none;
+  }
+  :root body[data-st='deploy'] #navb .btn {
+    padding: 2px 6px;
+  }
+  :root body[data-st='deploy'] #navb .btn:not(.main) .bico {
+    margin-right: 0;
+  }
+}
+@media (max-width: 379px) {
+  :root body[data-st='deploy'] #navb .btn .nvs {
+    display: none;
+  }
+}
+/* Ende Fußleiste kompakt */

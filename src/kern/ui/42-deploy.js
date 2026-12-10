@@ -255,7 +255,7 @@ function dpBar() {
 /* Heerliste neben der Karte: nur beim Aufstellen auf seitlichen Karten */
 const dpSide = () => dpOn() && !!S.map && isLat(S.map);
 /* Spalte #dpside links von der Karte (wird beim ersten Gebrauch in .bgrid vor .bwrap eingehängt); leer = weg.
-   Die Klasse dps an .bgrid schaltet das Nebeneinander in style.css. */
+   Die Klasse dps an .bgrid schaltet das Nebeneinander in css/stil/. */
 function dpSideFill(html) {
   if (typeof document === 'undefined' || !document.querySelector) return;
   const grid = document.querySelector('.bgrid'),

@@ -60,7 +60,7 @@ function drawLayer(list) {
     el.classList.toggle('ghost', !!o.ghost);
     el.classList.toggle('chg', !!o.cg);
     el.classList.toggle('flee', !!o.fl);
-    /* Leuchtrahmen nur für Verzauberungen (Element = Farbe und Bewegung, style.css). Banner und Ausrüstung
+    /* Leuchtrahmen nur für Verzauberungen (Element = Farbe und Bewegung, css/stil/). Banner und Ausrüstung
        zeigen sich selbst: leuchtendes Bannertuch und Ausrüstungs-Zeichen am Feldzeichen (geDeco). */
     const mg = o.en || '';
     el.classList.toggle('mag', !!mg);
@@ -212,7 +212,7 @@ function pulse(el, c) {
     t._pa = t.animate(kf, { duration: ms, easing: ease });
     return;
   }
-  /* ohne Web-Animationen: wie früher über die Klasse (style.css) */
+  /* ohne Web-Animationen: wie früher über die Klasse (css/stil/) */
   el.classList.remove(c);
   void el.offsetWidth;
   el.classList.add(c);

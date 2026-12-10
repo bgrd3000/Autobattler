@@ -4,7 +4,7 @@
    dem 3.12. unter Karte und Heerliste. Auf dem Handy lag sie dort beim Öffnen des Schritts unter den fest stehenden
    Knöpfen „Zurück · Kampf starten“ (#navb, sticky). Jetzt klebt sie selbst unten, direkt über diesen Knöpfen.
    Dieses Modul misst nur und reicht die Maße als CSS-Variablen an die Stile weiter (Block „Befehlsleiste klebt über
-   den Knöpfen“ in style.css); ohne das Modul gelten dort Ersatzwerte:
+   den Knöpfen“ in css/stil/); ohne das Modul gelten dort Ersatzwerte:
    --navh  Höhe von #navb
    --cmdh  Höhe der Befehlsleiste #cmdb (0, wenn sie leer ist)
    --dptop Oberkante der Karte im Dokument (nur beim Aufstellen gemessen)

@@ -6,7 +6,7 @@ Alle Werkzeuge laden das Spiel über `tools/lade.js` aus `src/` (Umgebung `RD=` 
 
 | Werkzeug | Wozu |
 |---|---|
-| `build.py` | baut `index.html` (Ein-Datei-Paket) aus `src/` |
+| `build.py` | baut `index.html` (Ein-Datei-Paket) aus `src/`; die Grundstile liegen seit 10.12. in `src/css/stil/` (Reihenfolge der Dateinamen = Kaskade, neue Blöcke als neue Datei mit nächster Nummer) |
 | `liste.py` | schreibt die Skript-Tags in `src/index.html` aus `src/module.json` und prüft die Liste |
 | `lade.js` | Ladehilfe für Tests und Werkzeuge (Liste, Quelltext ohne `hold`) |
 
@@ -22,6 +22,7 @@ Alle Werkzeuge laden das Spiel über `tools/lade.js` aus `src/` (Umgebung `RD=` 
 | `fuzz.js` | Zufallsprüfung: Feldzüge mit zufälligen Klicks (Auslieferungsstand, ohne `hold`); `RT=1` Spielstand-Probe |
 | `vergleich.js` | `npm run vergleich`: derselbe Messlauf auf Vergleichsstand und Arbeitsstand |
 | `bild.py` | `npm run bilder`: Bildschirmfotos in festen Spielständen (auch gescrollt, `gescrollt`) |
+| `stil-vergleich.py` | berechnete Stile aller Elemente in festen Spielständen ablegen und vergleichen (`aufnehmen`, `vergleichen`; `WEGLASSEN=` für bewusst entfernte Elemente) – zeigt, ob ein CSS-Umbau etwas Sichtbares ändert |
 | `ui-audit.py` | Knöpfe, deren Inhalt nicht hineinpasst (gebautes Paket) → `/tmp/au/` |
 | `ui-fit.py` | Platz der Schrift je Knopfart (gebautes Paket) → `/tmp/au/` |
 

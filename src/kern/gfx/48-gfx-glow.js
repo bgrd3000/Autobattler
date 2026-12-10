@@ -2,7 +2,7 @@
    2.12.: auch Waffenschein und Talisman-Aura). Drei Arten, jede als ein Sprite je Figur:
    1. Verzauberung (m.mg): weicher Saum aus der Silhouette der Figur, Farbe und Bewegung nach Element –
       Feuer flackert je Figur · Wasser wogt als Welle durch das Regiment · Luft weht seitlich · Erde steht still ·
-      Dunkelheit legt einen dunklen Hof · seltene Elemente pulsieren hell. Ersetzt den Rahmen am Block (style.css .tk.mag).
+      Dunkelheit legt einen dunklen Hof · seltene Elemente pulsieren hell. Ersetzt den Rahmen am Block (css/stil/ .tk.mag).
    2. Verzauberte Waffen (m.ewc): nur die Waffe jeder Figur leuchtet (Maske aus dem Figurenbild: einmal mit, einmal
       ohne Waffe gemalt, der Unterschied ist die Waffe) – holt die Figur aus, leuchtet die Klinge mit. Vordere Glieder
       heller. Ersetzt den Balken an der Front (48-gfx-gear).

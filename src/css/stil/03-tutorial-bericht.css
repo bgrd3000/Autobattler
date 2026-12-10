@@ -1,0 +1,1138 @@
+/* ═══ Tutorial, Rezeptbuch, Schlachtplan, Reserve, seltene Einheiten, Bestenliste, Helden, Ereignisse, Aufstellen ═══ */
+/* Tutorial (52-tutorial.js) */
+.tutp {
+  position: fixed;
+  right: 16px;
+  bottom: 84px;
+  z-index: 55; /* über den Fenstern (Strategie, Kartenwahl) */
+  width: min(380px, calc(100vw - 32px));
+  padding: 12px 14px 10px;
+  background: var(--pn);
+  border: 2px solid var(--br);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px #000c;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.tutp[hidden] {
+  display: none;
+}
+.tutp.min {
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.tutp p {
+  margin: 6px 0 10px;
+}
+.tuth {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.tuth b {
+  flex: 1;
+  color: var(--br);
+  font-size: 17px;
+}
+.tutn {
+  color: var(--mut);
+  font-size: 13px;
+}
+.tutx {
+  border: 0;
+  background: none;
+  color: var(--mut);
+  font-size: 20px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+}
+.tutf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.tutf .btn:first-child {
+  margin-right: auto;
+}
+.tutpill {
+  padding: 8px 14px;
+  border: 2px solid var(--br);
+  border-radius: 999px;
+  background: var(--pn);
+  box-shadow: 0 6px 18px #000c;
+  cursor: pointer;
+}
+.tut-hl {
+  outline: 3px solid var(--br) !important;
+  outline-offset: 3px;
+  border-radius: 8px;
+  box-shadow: 0 0 0 7px #d2a24f33;
+  scroll-margin: 120px;
+}
+.startP .stbig.tutnew {
+  border-color: var(--br);
+  box-shadow: 0 0 0 2px #d2a24f55;
+}
+@media (max-width: 700px) {
+  .tutp {
+    left: 8px;
+    right: 8px;
+    bottom: auto;
+    top: 8px;
+    width: auto;
+  }
+  .tutp.low {
+    top: auto;
+    bottom: 76px;
+  }
+  .tutp.min {
+    left: auto;
+  }
+}
+
+/* Tross beim Aufstellen: eine Zeile je Heeresvorteil */
+.tross {
+  width: 100%;
+  border: 1px solid var(--ln, #5a2a30);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 6px;
+}
+.tross p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--mut);
+}
+.tross p b {
+  color: var(--br);
+  font-size: 14px;
+}
+
+/* Rezeptbuch der Alchemie */
+.alcb .abs {
+  margin: 10px 0 0;
+}
+.alcb h4 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--br);
+}
+.alcb h4 small {
+  color: var(--mut);
+  font-weight: 400;
+}
+.abr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2px 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--ln, #5a2a30);
+  font-size: 13px;
+}
+.abr small {
+  grid-column: 1 / -1;
+  color: var(--mut);
+}
+.abr span {
+  text-align: right;
+}
+.enew {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1a0a0d;
+  background: var(--br);
+  border-radius: 999px;
+  padding: 2px 9px;
+  margin-bottom: 6px;
+}
+
+/* Schlachtplan: Vorschau beim Aufstellen, Aufgabenzeichen am Feldzeichen, Empfehlung im Strategie-Fenster */
+.plan .pla {
+  fill: none;
+  stroke: #f2c64c;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+.plan .pla.dot {
+  stroke-dasharray: 1.6 1.6;
+}
+.plan .pla.bar {
+  stroke-width: 1.6;
+}
+.plan .plh {
+  fill: #f2c64c;
+}
+.plan .plt {
+  font-size: 2.7px;
+  font-weight: 700;
+  fill: #ffe9a8;
+  paint-order: stroke;
+  stroke: #1a0a0d;
+  stroke-width: 0.7px;
+}
+.btk {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  min-width: 13px;
+  height: 13px;
+  line-height: 13px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #1a0a0d;
+  background: #f2c64c;
+  border-radius: 7px;
+}
+.btk:empty {
+  display: none;
+}
+.btk.self {
+  background: #8d8078;
+}
+.scard .sw {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: color-mix(in srgb, #35b04a 62%, var(--ink)); /* mischt sich zur Schriftfarbe des Themas: hell auf dunklen, dunkel auf hellen Karten */
+}
+.scard .sw.no {
+  color: color-mix(in srgb, #d8452f 62%, var(--ink));
+}
+.scard .sh small.rec {
+  background: #2f7d4f;
+  color: #fff !important; /* das Pixel-Thema färbt small sonst gedämpft */
+  font-size: 12px;
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-weight: 700;
+}
+.rplan {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+/* Namensnennung der Oberflächen-Grafik auf dem Startbildschirm */
+.stfoot .credit {
+  color: var(--mut);
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Reserve-Marken über der Karte (rsvStrip): aufstellen ohne Scrollen */
+.rsv {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.rsvh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+.rsvh b.todo {
+  color: #f2c64c;
+}
+.rsvh small {
+  color: var(--mut);
+  font-size: 11px;
+}
+.rsvl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+  gap: 4px;
+}
+.rsvc {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 3px 2px 2px;
+  border: 1px solid var(--ln);
+  border-radius: 8px;
+  background: #00000033;
+  color: inherit;
+  font: inherit;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.rsvc.sel {
+  border-color: var(--br);
+  background: #d2a24f33;
+  box-shadow: 0 0 0 1px var(--br);
+}
+.rsvc .ti svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+.rsvc small {
+  max-width: 100%;
+  font-size: 10px;
+  line-height: 1.15;
+  color: var(--mut);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rsvc.sel small {
+  color: var(--ink);
+}
+
+/* Aufstellen am Handy: nur die eigene Kartenhälfte (bwrap.half, gesetzt in render). Der obere Teil wird
+   abgeschnitten (clip-path nimmt ihm auch die Tipps) und die Karte um dasselbe Stück hochgezogen;
+   Höhe der Karte = (Breite − 20px Rahmen) · 150/120 + 20px. */
+.btn.cmd.mapb {
+  display: none;
+}
+@media (max-width: 600px) {
+  .btn.cmd.mapb {
+    display: inline-flex;
+  }
+  .bwrap.half {
+    --cut: 0.37;
+    clip-path: inset(calc(var(--cut) * 100%) 0 0 0 round 8px);
+    margin-top: calc(var(--cut) * -1 * ((100% - 20px) * 1.25 + 20px) + 4px);
+    box-shadow: none;
+  }
+}
+@media (max-width: 600px) {
+  /* Befehlsknöpfe teilen sich eine Zeile */
+  .cmdb > .btn.cmd {
+    flex: 1 1 130px;
+    min-width: 0;
+  }
+  .cmdb > .btn.cmd span {
+    min-width: 0;
+  }
+}
+
+/* Test-Build: Messzeile des Leistungswächters (39-gfx-perf.js) */
+#perfN {
+  position: absolute;
+  left: 4px;
+  bottom: 3px;
+  z-index: 6;
+  font-size: 10px;
+  color: #fff;
+  opacity: 0.75;
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
+}
+
+/* Schlachtbericht auf schmalen Schirmen: die Heerestabelle passt in das Fenster, statt rechts hinauszulaufen */
+@media (max-width: 480px) {
+  .rept {
+    font-size: 11.5px;
+    table-layout: fixed;
+  }
+  .rept th,
+  .rept td {
+    padding: 4px 2px;
+  }
+  .rept td {
+    overflow-wrap: anywhere;
+  }
+  .rept th {
+    white-space: nowrap;
+  }
+  .rept th:nth-child(2),
+  .rept td:nth-child(2) {
+    padding-right: 8px;
+  }
+  .rept th:first-child {
+    width: 43%;
+  }
+  .rept th:nth-child(4) {
+    width: 10%;
+  }
+  .rept .ti svg {
+    width: 24px;
+    height: 24px;
+  }
+  .rept .bar {
+    min-width: 0;
+  }
+}
+/* seltene Einheiten (18-rare.js): Marke auf der Karte, Meldung beim Bauen */
+.tag.rtag {
+  color: #c9a0ff;
+  border-color: #c9a0ff;
+}
+.rmsg {
+  color: #e2c9ff;
+}
+.rmsg b {
+  color: #c9a0ff;
+}
+/* Seltenheit der Alchemie-Ergebnisse (14-names.js): Schild in der Farbe der Stufe */
+em.rar {
+  font-style: normal;
+  font-size: 0.78em;
+  font-weight: 700;
+  color: var(--rc);
+  white-space: nowrap;
+}
+
+/* Spieloptionen in der Volkswahl: kurze Übersicht mit ⚙ (42-panels.js cfgHTML) */
+.cfg.cfgs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+/* Bauen: Rolle als Marke und Werte als Kästchen (Bau-Optionen und Vorschau unter den Knöpfen) */
+.rolt {
+  display: inline-block;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 0 6px;
+  margin: 1px 5px 1px 0;
+  border-radius: 9px;
+  background: #d2a24f33;
+  border: 1px solid #d2a24f;
+  color: var(--br);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.svs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  vertical-align: middle;
+}
+.svc {
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1.5;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #0003;
+  border: 1px solid var(--ln);
+  color: var(--mut);
+  white-space: nowrap;
+}
+.svc b {
+  color: var(--br);
+}
+.opt em.pv {
+  margin-top: 2px;
+  line-height: 1.7;
+}
+/* Hinweis: dieser General löst den bisherigen ab (31-actions.js genVorher; Bauliste und Held im Pack) */
+.opt em.pv.genw,
+body[data-bt='units'] #opts .opt em.pv.genw,
+.hpk .genw {
+  display: block;
+  margin-top: 4px;
+  color: #ffcf6a;
+  font-size: 13px;
+  line-height: 1.3;
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* Glückwunsch-Fenster für eine seltene Einheit (rareModal). Klasse .rwin – .rarem ist das Schild „✦ selten“ im Draft */
+.smin.rwin {
+  width: min(300px, 100%);
+  padding: 10px 12px;
+  text-align: center;
+  position: relative;
+  overflow: hidden auto;
+  border-color: #c9a0ff;
+  box-shadow: 0 0 0 2px #c9a0ff44, 0 0 34px #b07cffaa, 0 14px 40px #000c;
+  animation: rareIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.rwin .rkick {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ffd76a;
+}
+.rwin h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  color: #e2c9ff;
+  text-shadow: 0 0 12px #b07cff;
+}
+.rwin h3 {
+  margin: 4px 0 0;
+  font-size: 17px;
+  color: var(--br);
+}
+.rwin p {
+  margin: 3px 0;
+  font-size: 12.5px;
+}
+.rwin .rtok {
+  display: flex;
+  justify-content: center;
+}
+.rwin .rtok .ti {
+  width: 64px;
+  height: 64px;
+  display: block;
+  filter: drop-shadow(0 0 10px #c9a0ff) drop-shadow(0 0 22px #b07cff88);
+  animation: rarePulse 1.8s ease-in-out infinite;
+}
+.rwin .rtok .ti svg {
+  width: 100%;
+  height: 100%;
+}
+.rwin .svs {
+  justify-content: center;
+}
+.rwin .rab {
+  color: #e2c9ff;
+}
+.rwin .rab b {
+  color: #c9a0ff;
+}
+.rwin .rok {
+  width: 100%;
+  margin-top: 6px;
+  min-height: 0;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.rwin .rsp {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rwin .rsp i {
+  position: absolute;
+  top: -8%;
+  font-style: normal;
+  font-size: 18px;
+  color: #ffd76a;
+  opacity: 0;
+  animation: rareFall 2.6s linear infinite;
+}
+.rwin .rsp i:nth-child(1) { left: 8%; }
+.rwin .rsp i:nth-child(2) { left: 28%; animation-delay: 0.7s; color: #c9a0ff; }
+.rwin .rsp i:nth-child(3) { left: 50%; animation-delay: 1.4s; }
+.rwin .rsp i:nth-child(4) { left: 72%; animation-delay: 0.3s; color: #c9a0ff; }
+.rwin .rsp i:nth-child(5) { left: 90%; animation-delay: 1.9s; }
+@keyframes rareIn {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes rarePulse {
+  50% {
+    transform: scale(1.06);
+  }
+}
+@keyframes rareFall {
+  10% {
+    opacity: 0.9;
+  }
+  100% {
+    top: 105%;
+    opacity: 0;
+    transform: rotate(180deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .smin.rwin,
+  .rwin .rtok .ti,
+  .rwin .rsp i {
+    animation: none;
+  }
+}
+/* Bestenliste (44-scores.js): eigene Liste statt Berichtstabelle – größere Schrift, Rahmen um die besten Drei */
+.lbl {
+  list-style: none;
+  margin: 6px 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 16px;
+}
+.lbr {
+  display: grid;
+  grid-template-columns: 2.1em 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid #ffffff1a;
+  border-radius: 8px;
+  background: #00000024;
+}
+.lbp {
+  width: 1.9em;
+  height: 1.9em;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+  color: var(--mut);
+  border: 1px solid #ffffff2a;
+}
+.lbn {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.lbn b {
+  font-size: 17px;
+}
+.lbn small {
+  font-size: 13px;
+  color: var(--mut);
+}
+.lbn small b {
+  font-size: 13px;
+  color: inherit;
+}
+.lbs {
+  font-size: 21px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.lbr.top1,
+.lbr.top2,
+.lbr.top3 {
+  border-width: 2px;
+  padding: 10px 12px;
+}
+.lbr.top1 {
+  border-color: #f2c64c;
+  background: #f2c64c1c;
+  box-shadow: 0 0 10px #f2c64c40;
+}
+.lbr.top2 {
+  border-color: #cdd5e0;
+  background: #cdd5e014;
+}
+.lbr.top3 {
+  border-color: #c98a4a;
+  background: #c98a4a17;
+}
+.lbr.top1 .lbp {
+  background: #f2c64c;
+  border-color: #f2c64c;
+  color: #2a1a08;
+}
+.lbr.top2 .lbp {
+  background: #cdd5e0;
+  border-color: #cdd5e0;
+  color: #1e2430;
+}
+.lbr.top3 .lbp {
+  background: #c98a4a;
+  border-color: #c98a4a;
+  color: #24140a;
+}
+.lbr.top1 .lbs {
+  font-size: 24px;
+  color: #f2c64c;
+}
+.lbr.me {
+  outline: 2px dashed var(--br, #e6b04a);
+  outline-offset: 2px;
+}
+/* Statistik über der Liste */
+.lbst {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 6px;
+  margin: 6px 0 8px;
+}
+.lbk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 4px;
+  border-radius: 8px;
+  background: #00000024;
+  border: 1px solid #ffffff14;
+  text-align: center;
+}
+.lbk b {
+  font-size: 19px;
+}
+.lbk small {
+  font-size: 12px;
+  color: var(--mut);
+  line-height: 1.2;
+}
+.lbv {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.lbv th {
+  text-align: right;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mut);
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--ln);
+}
+.lbv td {
+  text-align: right;
+  padding: 4px;
+  border-bottom: 1px solid #ffffff10;
+  font-variant-numeric: tabular-nums;
+}
+.lbv th:first-child,
+.lbv td:first-child {
+  text-align: left;
+}
+/* Benannte Helden und besondere Schlachtfelder (33-heroes.js): Glückwunsch in Gold, Schild in der Kartenwahl, Pack */
+#heroM {
+  z-index: 60;
+}
+.smin.rwin.hwin {
+  border-color: #ffd34a;
+  box-shadow: 0 0 0 2px #ffd34a55, 0 0 34px #ffc23aaa, 0 14px 40px #000c;
+}
+.hwin h2 {
+  color: #ffe9a8;
+  text-shadow: 0 0 12px #ffb02e;
+}
+.hwin .rtok {
+  gap: 8px;
+}
+.hwin .rtok svg {
+  width: 64px;
+  height: 64px;
+  filter: drop-shadow(0 0 10px #ffd34a) drop-shadow(0 0 22px #ffb02e88);
+  animation: rarePulse 1.8s ease-in-out infinite;
+}
+.hwin .rab {
+  color: #fff0c4;
+  text-align: left;
+}
+.hwin .rab b {
+  color: #ffd34a;
+}
+.hwin .hlore {
+  font-style: italic;
+  color: var(--mu, #c9bca4);
+}
+.hspec {
+  display: block;
+  margin-top: 4px;
+  padding: 3px 6px;
+  border: 1px solid #ffd34a;
+  border-radius: 6px;
+  background: #ffd34a1f;
+  color: #ffe9a8;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.hpk {
+  display: block;
+  color: #ffe9a8;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.pki:has(.hpk) {
+  border-color: #ffd34a;
+  box-shadow: 0 0 0 1px #ffd34a66, 0 0 14px #ffc23a66;
+}
+/* Ereignisse zwischen den Schlachten (33-events.js) */
+.evw .evt {
+  margin: 6px 0 10px;
+  line-height: 1.4;
+}
+.evw .evos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.evw .evo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  white-space: normal;
+  gap: 2px;
+}
+.evw .evo small {
+  font-size: 12px;
+  line-height: 1.3;
+  opacity: 0.9;
+}
+.evw .evo[disabled] {
+  opacity: 0.45;
+}
+.tag.evtag {
+  border-color: #c8a24a;
+  color: #ffe9a8;
+}
+/* Verzauberung mit Einzelmodellen auf der Grafik-Engine: der Schein geht von den Figuren aus (48-gfx-glow.js),
+   der Block selbst leuchtet nicht mehr. Ohne Einzelmodelle bleibt der Rahmen (.tk.mag oben).
+   #layer liegt neben #board, nicht darin (4.12.: vorher griff die Regel nie, der Rahmen blieb). Einzelmodelle mit Figur
+   (gmon: Beschwörungen, 48-gfx-solo) tragen ebenfalls keinen Rahmen am Abzeichen. */
+#board.gu-on ~ #layer .tk.mag.blk .bk,
+#board.gu-on ~ #layer .tk.mag.gmon .tin {
+  outline: none;
+  box-shadow: none;
+  animation: none;
+}
+/* Kartenwahl: gewählte Karte sofort markieren, die anderen abblenden, bis die neue Runde steht (50-main.js) */
+.scard.pick {
+  outline: 3px solid var(--br);
+  outline-offset: 2px;
+}
+.scard.off {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Aufstellen mit Überblick (42-deploy.js): Heerliste unter der Karte, Auswahlzeile, Zoom-Knöpfe (42-deploy-zoom.js) */
+[data-st='deploy'] #status {
+  display: none; /* Meldungen stehen in der Kopfzeile der Heerliste (.dpm), direkt unter der Karte */
+}
+.dp {
+  width: 100%;
+  margin-top: 6px;
+}
+.dphd {
+  min-height: 52px; /* immer zwei Zeilen hoch: die Liste darunter springt beim Auswählen nicht */
+  margin-bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+.dp1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.dpm.msg {
+  color: var(--ink);
+}
+.dpn {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.dpn.todo {
+  color: #f2c64c;
+}
+.dpm {
+  flex: 1;
+  min-width: 0;
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  line-height: 1.25;
+  color: var(--mut);
+}
+.dphd .dpm {
+  margin: 0;
+}
+.dphd.sel > .dpm {
+  flex: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dphd .dpb .btn {
+  min-height: 0;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.dps {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  line-height: 1.2;
+}
+.dps b {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dps .rolt {
+  margin: 0;
+  flex: none;
+}
+.dpb {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.dpl {
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  align-content: start;
+  overflow-y: auto;
+  padding: 2px;
+  overscroll-behavior: contain;
+}
+.dpc {
+  position: relative;
+  min-height: 50px;
+  padding-top: 2px;
+}
+.dpc .ti svg {
+  width: 25px;
+  height: 25px;
+}
+/* steht auf dem Feld: goldener Rand und Haken; Reserve bleibt neutral */
+.dpc.on {
+  border-color: #d2a24f;
+  background: #d2a24f1f;
+}
+.dpc.sel {
+  box-shadow: 0 0 0 2px #f0c75e, 0 0 10px #f0c75e88;
+}
+.dpc small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-align: center;
+}
+.dpc .dpr,
+.dpc .dpk,
+.dpc .dph {
+  position: absolute;
+  font-style: normal;
+  line-height: 1;
+}
+.dpc .dpr {
+  left: 2px;
+  top: 2px;
+  width: 12px;
+  height: 12px;
+  color: var(--mut);
+}
+.dpc .dpr svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.dpc .dpk {
+  right: 3px;
+  top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #8fd18a;
+}
+.dpc .dph {
+  right: 3px;
+  top: 16px;
+  font-size: 10px;
+  color: #f2c64c;
+}
+/* gewählte Einheit auf der Karte deutlich: pulsierender Ring ums Feldzeichen */
+[data-st='deploy'] .tk.sel .tin {
+  animation: dpSel 1.1s ease-in-out infinite;
+}
+@keyframes dpSel {
+  50% {
+    filter: drop-shadow(0 0 5px #f0c75e) drop-shadow(0 0 2px #fff);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-st='deploy'] .tk.sel .tin {
+    animation: none;
+  }
+}
+/* Zoomen beim Aufstellen: Spielfeld, Feldzeichen und Effekte gemeinsam vergrößern und verschieben */
+.bwrap.dz {
+  overflow: hidden;
+}
+.bwrap.dz > #board,
+.bwrap.dz > #layer,
+.bwrap.dz > #fx {
+  transform: translate(var(--dzx, 0), var(--dzy, 0)) scale(var(--dzs, 1));
+  transform-origin: 0 0;
+}
+.dzui {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dzui[hidden] {
+  display: none;
+}
+.dzui button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #f2c64c88;
+  border-radius: 7px;
+  background: #1a2228e0;
+  color: #f3e6cf;
+  font: 700 18px/1 sans-serif;
+  cursor: pointer;
+}
+.dzui button:disabled {
+  opacity: 0.35;
+}
+@media (max-width: 600px) {
+  /* Befehlsknöpfe flacher, damit Karte und Heerliste zusammen auf den Schirm passen */
+  [data-st='deploy'] .cmdb > .btn.cmd {
+    min-height: 0;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+}
+.dzui button[hidden] {
+  display: none;
+}
+.dzui button[data-dz='map'] {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font: 700 9px/1 sans-serif;
+}
+.dzui button[data-dz='map'] svg {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 600px) {
+  /* Kopf beim Aufstellen knapper: der Spieltitel weicht, Stand und Menü bleiben */
+  [data-st='deploy'] .top h1 {
+    display: none;
+  }
+  [data-st='deploy'] .cmdb > .btn.cmd {
+    padding: 2px 8px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 600px) {
+  /* Aufstellen: alles oberhalb der Karte so flach wie möglich */
+  [data-st='deploy'] .top .stats {
+    padding-right: 46px; /* Platz für den Menüknopf, wenn der Titel fehlt */
+  }
+  [data-st='deploy'] .wrap {
+    padding-top: 4px;
+  }
+  [data-st='deploy'] .flow {
+    gap: 5px;
+  }
+  [data-st='deploy'] .cmdb {
+    margin: 0;
+  }
+  :root body[data-st='deploy'] .cmdb > .btn.cmd {
+    min-height: 0;
+    padding: 0 6px;
+  }
+  [data-st='deploy'] .dp {
+    margin-top: 0;
+  }
+  .dphd:not(.sel) .dpm {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 12px;
+  }
+  /* Zoom-Knöpfe als Reihe am oberen Rand des sichtbaren Ausschnitts: dort wird nicht aufgestellt */
+  .dzui {
+    flex-direction: row;
+    top: 5px;
+    bottom: auto;
+    right: 5px;
+  }
+  .bwrap.half .dzui {
+    top: calc(var(--cut) * 100% + 5px);
+  }
+  .dzui button {
+    width: 32px;
+    height: 32px;
+    background: #1a2228c4;
+  }
+}
+@media (max-width: 600px) {
+  /* seitliche Karten brauchen das ganze Feld: so weit verkleinern, dass darunter die Heerliste sichtbar bleibt
+     (genauer hinsehen: zoomen). 400 px = Kopf, Schritte, Befehle, Listenkopf, eine Listenreihe, Fußleiste. */
+  [data-st='deploy'] .bwrap:not(.half) {
+    max-width: max(230px, calc((100dvh - 400px) * 0.8 + 10px));
+  }
+}
+@media (max-width: 600px) {
+  /* Befehlsknöpfe zweizeilig halten (Oberzeile + ein Wortlaut ohne Umbruch), Schritt-Leiste ohne Symbole */
+  :root body[data-st='deploy'] .cmdb > .btn.cmd span {
+    font-size: 12px;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :root body[data-st='deploy'] .cmdb > .btn.cmd span small {
+    font-size: 11px;
+  }
+  :root body[data-st='deploy'] .steps:not(#x) button svg {
+    display: none;
+  }
+  :root body[data-st='deploy'] .steps:not(#x) button {
+    min-height: 0;
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+}
+@media (max-width: 600px) {
+  [data-st='deploy'] #mpB:empty {
+    display: none;
+  }
+  [data-st='deploy'] #fbar {
+    margin-top: 2px;
+  }
+}
+
+/* Besonderes Schlachtfeld: golden umrahmt – in der Kartenwahl, auf der Karten-Tafel im Draft und am Spielfeld */
+:root body .scard.spec,
+.mapt.spec {
+  /* Umriss statt Rand: die Oberflächen zeichnen den Rand als Bild und würden eine Randfarbe überdecken */
+  outline: 2px solid #ffd34a;
+  outline-offset: 1px;
+  box-shadow: 0 0 14px #ffd34a88, inset 0 0 18px #ffd34a1c;
+  animation: specGlow 2.4s ease-in-out infinite;
+}
+.mapt.spec .hspec {
+  margin: 0 0 6px;
+}
+.bwrap.spec {
+  box-shadow: 0 0 0 2px #ffd34a, 0 0 16px #ffd34a99, 0 14px 34px #000a;
+}
+@keyframes specGlow {
+  50% {
+    box-shadow: 0 0 22px #ffd34acc, inset 0 0 18px #ffd34a2e;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root body .scard.spec,
+  .mapt.spec {
+    animation: none;
+  }
+}

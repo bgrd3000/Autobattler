@@ -1,0 +1,718 @@
+/* ═══ Feldzug: Ereignisse, Reden, Rufe, Beute, Merkmale, Feedback, Stimmen, Schmiede des Volkes ═══ */
+/* Metagame (claude/metagame.md): Rückmeldung nach einem Ereignis (33-events.js) */
+.evres .evpick {
+  margin: 4px 0 2px;
+  color: #ffe9a8;
+}
+.evres .evfx {
+  text-align: left;
+  margin: 6px 0;
+  padding: 6px 8px;
+  border: 1px solid #c8a24a66;
+  border-radius: 6px;
+  background: #00000033;
+}
+.evres .evfx > b {
+  display: block;
+  color: #ffd34a;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.evres .evfx ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  line-height: 1.35;
+}
+.evres .evos {
+  margin-top: 10px;
+}
+/* Rede des feindlichen Generals (33-foe-rede.js) */
+.smin.rwin.foew {
+  border-color: #b8323a;
+  box-shadow: 0 0 0 2px #b8323a55, 0 0 26px #8a1a2299, 0 14px 40px #000c;
+}
+.foew h2 {
+  margin: 4px 0 0;
+  color: #ffd0c0;
+}
+.foew .foepic svg {
+  width: 72px;
+  height: 72px;
+  filter: drop-shadow(0 0 10px #b8323a);
+}
+.foew .foesp {
+  margin: 8px 0;
+  text-align: left;
+  font-style: italic;
+  line-height: 1.4;
+}
+.foew .foesp p {
+  margin: 0 0 6px;
+}
+.foew .foeinfo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 6px 0 10px;
+  text-align: left;
+}
+.foew .foeinfo > div > b {
+  display: block;
+  color: #ffd34a;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.foew .foeinfo ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.foew .foeinfo li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 6px;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.foew .foeinfo li .ti {
+  grid-row: span 2;
+  width: 30px;
+  height: 30px;
+}
+.foew .foeinfo li .ti svg {
+  width: 30px;
+  height: 30px;
+}
+.foew .foeinfo li small {
+  grid-column: 2;
+  opacity: 0.85;
+  font-size: 11px;
+}
+.foew .foeinfo li:not(:has(.ti)) small {
+  grid-column: 1 / -1;
+}
+#foeQ {
+  position: fixed;
+  left: 50%;
+  top: 72px;
+  z-index: 60;
+  max-width: min(92vw, 420px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#foeQ.on {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid #b8323a;
+  border-radius: 10px;
+  background: #1a0c0ee6;
+  color: #ffe0d6;
+  font-size: 14px;
+  line-height: 1.3;
+  box-shadow: 0 6px 18px #000a;
+  animation: foeQ 4s ease-out forwards;
+}
+#foeQ .foeqp {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 4px; /* Porträts eckig (Florens, 6.12./9.12.) */
+}
+#foeQ .foeqp svg,
+#foeQ .foeqp img {
+  display: block;
+  width: 38px;
+  height: 38px;
+}
+#foeQ .foeqt {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* Auftakt vor der Schlacht: die Generäle sprechen (inhalt/feldzug/42-auftakt.js) – nur Deckkraft und Verschiebung,
+   damit die Blasen auch weiterlaufen, während die Schlacht berechnet wird */
+#aufT {
+  position: fixed;
+  left: 50%;
+  top: 30%;
+  z-index: 61;
+  width: min(92vw, 440px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+}
+#aufT .aufz {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.3;
+  box-shadow: 0 6px 18px #000a;
+  opacity: 0;
+  animation: aufEin 0.35s ease-out forwards;
+}
+#aufT .feind {
+  align-self: flex-start;
+  border: 1px solid #b8323a;
+  background: #1a0c0ee6;
+  color: #ffe0d6;
+}
+#aufT .eigen {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+  text-align: right;
+  border: 1px solid #c9a24a;
+  background: #14120ce6;
+  color: #f6ecd0;
+  animation-delay: 0.9s;
+}
+#aufT .aufp {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+#aufT .aufp svg,
+#aufT .aufp img {
+  display: block;
+  width: 38px;
+  height: 38px;
+}
+@keyframes aufEin {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #aufT .aufz {
+    animation: none;
+    opacity: 1;
+  }
+}
+@keyframes foeQ {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  8%,
+  75% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -4px);
+  }
+}
+/* Glückwunsch der neuen besonderen Orte (33-sites2.js) */
+.hwin .s2ic {
+  font-size: 44px;
+  line-height: 1;
+}
+/* Das Spiel reagiert auf dich (claude/reaktionen.md): Taten, Chronik am Ende, Titel in der Bestenliste */
+.tag.tattag {
+  border-color: #c8a24a99;
+}
+.chron {
+  margin: 8px 0 10px;
+  padding: 6px 10px;
+  border: 1px solid #c8a24a66;
+  border-radius: 8px;
+  background: #00000033;
+  text-align: left;
+}
+.chron > summary {
+  cursor: pointer;
+  color: #ffe9a8;
+}
+.chron .chrl {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.chron .chrl li {
+  margin: 2px 0;
+}
+.chron .chrl .chr-r {
+  margin-top: 8px;
+  color: #c8a24a;
+  font-weight: 600;
+  font-size: 12px;
+}
+.chron .chri {
+  display: inline-block;
+  width: 1.2em;
+  color: #ffd34a;
+  text-align: center;
+}
+.chron .chr-schlacht {
+  color: #fff4d6;
+}
+.lbn .lbti {
+  font-style: italic;
+  color: #ffe9a8;
+}
+
+/* Rufe in der Schlacht (33-rufe.js): eigene Regimenter unten, Gegner oben */
+#rufQ {
+  position: fixed;
+  left: 50%;
+  z-index: 59;
+  max-width: min(88vw, 380px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#rufQ.on {
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.3;
+  box-shadow: 0 4px 14px #0009;
+  animation: rufQ 2.2s ease-out forwards;
+}
+#rufQ.me {
+  border: 1px solid #c9a55a;
+  background: #141a24e6;
+  color: #f3e6c4;
+}
+#rufQ.foe {
+  border: 1px solid #b8323a;
+  background: #1a0c0ee6;
+  color: #ffe0d6;
+}
+@keyframes rufQ {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  10%,
+  75% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Armeelager: Regiment entlassen (in der aufgeklappten Kachel, zweistufig) */
+.aldisb {
+  display: block;
+  margin: 8px 0 0 auto;
+  padding: 6px 10px;
+  min-height: 32px;
+  font-size: 12px;
+  color: var(--mut, #9aa3ad);
+  background: none;
+  border: 1px solid var(--br);
+  border-radius: 8px;
+}
+.aldis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 8px;
+  font-size: 12px;
+  line-height: 1.3;
+  border: 1px solid #a8473e;
+  border-radius: 8px;
+}
+.aldis span {
+  flex: 1 1 100%;
+}
+.aldis .btn {
+  flex: 1;
+  min-height: 36px;
+}
+.aldis .btn.warn {
+  border-color: #a8473e;
+  color: #ffb4a8;
+}
+/* Beute je Schlachtfeld in der Kartenwahl (33-belohnung.js) */
+.scard .rwd {
+  display: block;
+  margin-top: 4px;
+  padding: 2px 6px;
+  border: 1px solid #6fae6a;
+  border-radius: 6px;
+  background: #6fae6a1f;
+  color: #d8f0d0;
+  font-size: 12px;
+  line-height: 1.3;
+}
+/* Armeelager: höherer Bildstreifen, das Lager wächst (42-lager-waechst.js) */
+body[data-bt='gear'] .tabsc {
+  height: 64px;
+}
+/* Aufstieg eines Charakters: drei Merkmale zur Wahl (33-merkmale.js) */
+.mkup {
+  margin: 6px 0;
+  padding: 6px 8px;
+  border: 1px solid #ffd34a;
+  border-radius: 6px;
+  background: #ffd34a14;
+}
+.mkup p {
+  margin: 0 0 4px;
+}
+.mkch {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+.mkch .btn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  text-align: left;
+}
+.mkch .btn small {
+  font-weight: normal;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.alcn .mkln {
+  display: block;
+  color: #e6d6a8;
+}
+
+/* Feedback-Knopf (44-feedback.js): kleine Marke am rechten Rand, immer erreichbar; Fenster über allem */
+#fbBtn {
+  position: fixed;
+  right: 0;
+  top: 38%;
+  z-index: 9000;
+  width: 22px;
+  height: 46px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--ink, #ece3d2);
+  background: #262a2ecc;
+  border: 1px solid var(--br, #e8c46a);
+  border-right: 0;
+  border-radius: 9px 0 0 9px;
+  opacity: 0.62;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* größere Tippfläche, ohne mehr zu verdecken */
+#fbBtn::before {
+  content: '';
+  position: absolute;
+  inset: -8px 0 -8px -14px;
+}
+#fbBtn:hover,
+#fbBtn:focus-visible {
+  opacity: 1;
+}
+body.fbopen #fbBtn,
+body.typing #fbBtn {
+  display: none;
+}
+#fbOv {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: #0b0d0fcc;
+  overflow: auto;
+}
+#fbOv[hidden] {
+  display: none;
+}
+.fbbox {
+  width: min(100%, 440px);
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  color: var(--ink, #ece3d2);
+  background: var(--pn, #2a2d31);
+  border: 1px solid var(--br, #e8c46a);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px #000a;
+}
+.fbbox h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.fbbox .fbhint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--mut, #b4aa98);
+}
+.fbkinds {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.fbk {
+  min-height: 42px;
+  padding: 6px 4px;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  background: #0003;
+  border: 1px solid var(--ln, #5a5650);
+  border-radius: 9px;
+  cursor: pointer;
+}
+.fbk.on {
+  border-color: var(--br, #e8c46a);
+  background: #e8c46a26;
+  font-weight: 700;
+}
+.fbbox textarea,
+.fbbox input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  font: inherit;
+  font-size: 16px; /* ab 16px zoomt das iPhone beim Antippen nicht hinein */
+  color: var(--ink, #ece3d2);
+  background: #14171a;
+  border: 1px solid var(--ln, #5a5650);
+  border-radius: 9px;
+}
+.fbbox textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.fbbox textarea:focus,
+.fbbox input:focus {
+  outline: 2px solid var(--br, #e8c46a);
+  outline-offset: 1px;
+}
+.fbnote {
+  margin: 0;
+  min-height: 18px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.fbnote.ok {
+  color: #9fd89a;
+}
+.fbnote.err {
+  color: #ffb4a8;
+}
+.fbacts {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 8px;
+}
+.fbacts .btn {
+  min-height: 46px;
+}
+/* Neutrale Heere im Bild (42-neutral-bild.js): Wappen, Anführer-Porträt, Name – im Schild der Kartenwahl und in Ereignissen */
+.neuhead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+.neuhead .neuwap {
+  flex: none;
+  filter: drop-shadow(0 1px 1px #0008);
+}
+.neuhead .neupor {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  border: 1px solid #c9a23a88;
+  border-radius: 3px;
+}
+.neuhead .neutx {
+  font-size: 0.9em;
+  line-height: 1.2;
+}
+.neurt {
+  display: block;
+}
+/* Stimmen im Lager: Sprechblase über der Schritt-Leiste (42-stimmen.js) */
+#barkQ {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  max-width: min(78vw, 300px);
+  padding: 7px 12px;
+  border: 1px solid #c9a24a;
+  border-radius: 12px;
+  background: #1c1714f2;
+  color: #f2e6cc;
+  font-size: 13px;
+  line-height: 1.35;
+  box-shadow: 0 4px 14px #0008;
+  transform: translateY(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+}
+#barkQ.on {
+  opacity: 1;
+  transform: none;
+}
+/* Einheit nicht zu sehen: unten in der Mitte des Bildschirms */
+#barkQ.free {
+  position: fixed;
+  left: 50%;
+  top: auto;
+  bottom: 84px;
+  max-width: min(92vw, 420px);
+  transform: translate(-50%, 8px);
+}
+#barkQ.free.on {
+  transform: translate(-50%, 0);
+}
+#barkQ b {
+  display: block;
+  color: #e8c46a;
+  font-size: 12px;
+}
+#barkQ small {
+  display: block;
+  margin-top: 2px;
+  color: #c8b890;
+}
+/* Spitze zeigt auf die Einheit (--ax: ihr Abstand vom linken Rand der Blase, bkAt) */
+#barkQ::after {
+  content: '';
+  position: absolute;
+  left: var(--ax, 22px);
+  bottom: -7px;
+  margin-left: -7px;
+  border: 7px solid transparent;
+  border-bottom: 0;
+  border-top-color: #c9a24a;
+}
+#barkQ.below::after {
+  bottom: auto;
+  top: -7px;
+  border: 7px solid transparent;
+  border-top: 0;
+  border-bottom-color: #c9a24a;
+}
+#barkQ.free::after {
+  left: 22px;
+  margin-left: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  #barkQ {
+    transition: none;
+  }
+}
+/* Schmiede: Gütebalken (42-forge-volk.js) */
+/* seit 10.12. in der Fassung über der Werkbank: eine Glutrinne mit eisernem Rahmen (42-forge-volk.js) */
+.fgq {
+  position: relative;
+  z-index: 1;
+  margin: 8px 6px 18px;
+  padding: 3px 5px 5px;
+  border: 2px solid #4d4a4f;
+  border-radius: 4px;
+  background: #0d0a09cc;
+  box-shadow: inset 0 0 0 1px #000, 0 1px 0 #6b676c;
+}
+.fgbar {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #1a1614;
+  box-shadow: inset 0 0 0 1px #0008;
+}
+.fgz {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--zc);
+  opacity: 0.22;
+}
+.fgghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(45deg, #fff3, #fff3 3px, #0000 3px, #0000 6px);
+}
+.fgfill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(#fff4, #0000 60%), var(--rc);
+  box-shadow: 0 0 8px var(--rc);
+  transition: width 0.3s;
+}
+.fgtick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #0009;
+}
+.fgtxt {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+  font-size: 11px;
+  line-height: 1.2;
+  color: #d8ccb0;
+}
+.fgtxt small {
+  font-size: 10px;
+  color: #a89c84;
+  text-align: right;
+}
+.fgq .fgbar {
+  height: 9px;
+  border-radius: 2px;
+}
+.fgq .fgfill {
+  background: linear-gradient(#fff6, #0000 50%), var(--rc);
+}
+/* Schmiede: Werkstatt des Volkes */
+.fmount.fv {
+  border-top: 3px solid var(--fvc);
+}
+.fmbank .fmvolk {
+  gap: 6px;
+}
+.fmbank .fmvolk .ffp {
+  height: 22px;
+  width: auto;
+}
+body[data-bt='ench'] .tabsc {
+  height: 64px;
+}

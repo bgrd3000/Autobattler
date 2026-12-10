@@ -8,7 +8,7 @@
      2. Ziehen: die Figuren des gezogenen Regiments gehen mit dem Finger mit (vorher folgte nur das Feldzeichen, die
         Figuren liefen nach dem Loslassen hinterher). Aufruf aus dem Ziehen in 41-board.js.
      3. Feldzeichen: beim Aufstellen zeigt ein nicht gewähltes Regiment nur ein kleines Zeichen mit Zahl (Klasse dpk am
-        Rahmen, style.css); das gewählte und das gezogene zeigen die volle Fahne. */
+        Rahmen, css/stil/); das gewählte und das gezogene zeigen die volle Fahne. */
 const DK = { px: 4096, maxRes: 3, t: 0, on: false, drag: null };
 const dkOn = () => typeof S !== 'undefined' && S && S.phase === 'build' && S.step === 'deploy';
 /* Auflösung der Bühne: in der Aufstellung volle Gerätedichte mal Zoomstufe, begrenzt auf DK.px je Seite */

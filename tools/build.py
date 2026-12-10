@@ -2,7 +2,7 @@
 Aufruf im Repo-Ordner: python3 tools/build.py
 
 Was ins Paket kommt:
-  - css/style.css, css/theme.css und jedes weitere Stilblatt aus index.html eingebettet; die Bilder des Themas (css/ui/*.png) als data-URI
+  - css/stil/*.css (Grundstile), css/theme.css und jedes weitere Stilblatt aus index.html eingebettet; die Bilder des Themas (css/ui/*.png) als data-URI
   - alle Module aus src/module.json ("module") in Ladereihenfolge – außer denen unter "hold"
   - die Oberfläche „Schiefer & Gold“ (css/skin-mix.css) samt ihren Bildern (seit 0.19 das einzige Schema)
 Bilder, die Module zur Laufzeit laden (css/ui/items.png …), liefert server.js aus src/css/ aus."""
@@ -19,8 +19,11 @@ def flat(SRC):
     h = rd('index.html')
     tags = re.findall(r'<script src="((?:kern|inhalt)/[^"]+)"></script>', h)
     assert tags == order, 'Skript-Tags in src/index.html und src/module.json passen nicht zusammen – python3 tools/liste.py'
-    h, n = re.subn(r'<link[^>]*href="css/style.css"[^>]*>', lambda m: '<style>\n' + rd('css', 'style.css') + '\n</style>', h, count=1)
-    assert n == 1, 'style.css nicht eingebunden'
+    # Grundstile: css/stil/*.css (bis 10.12. eine Datei css/style.css), in src/index.html in der Reihenfolge ihrer Namen
+    # eingebunden – die Reihenfolge ist die Kaskade. Eingebettet werden sie unten mit den übrigen Stilblättern (emb).
+    stil = sorted(f for f in os.listdir(os.path.join(SRC, 'css', 'stil')) if f.endswith('.css'))
+    assert re.findall(r'<link[^>]*href="css/stil/([^"]+)"', h) == stil, \
+        'src/index.html bindet nicht genau die Dateien aus css/stil/ in der Reihenfolge ihrer Namen ein'
     if os.path.exists(os.path.join(SRC, 'css', 'theme.css')):
         uri = lambda m: 'url(data:image/png;base64,' + base64.b64encode(open(os.path.join(SRC, 'css', m.group(2)), 'rb').read()).decode() + ')'
         th = re.sub(r'url\((["\']?)(ui/[^)"\']+\.png)\1\)', uri, rd('css', 'theme.css'))
@@ -37,7 +40,7 @@ def flat(SRC):
     # weitere Stilblätter (z. B. css/start.css) einbetten; Bilder darin gibt es keine
     def emb(m):
         css = rd(*m.group(1).split('/'))
-        assert 'url(' not in css.replace('url(data:', ''), m.group(1) + ': verweist auf eine Datei, die das Paket nicht enthält'
+        assert not re.search(r'url\(\s*(?!["\']?data:)', css), m.group(1) + ': verweist auf eine Datei, die das Paket nicht enthält'
         return '<style>\n' + css + '\n</style>'
     h = re.sub(r'<link[^>]*href="(css/[^"]+\.css)"[^>]*>', emb, h)
     assert 'href="css/' not in h, 'index.html verweist noch auf eine CSS-Datei, die das Paket nicht enthält'

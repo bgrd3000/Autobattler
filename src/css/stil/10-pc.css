@@ -1,0 +1,284 @@
+/* ═══ PC: ganze Breite und Karte über die ganze Höhe ═══ */
+/* ═══ PC: ganze Bildschirmbreite (Florens, 7.12.: „Ist es möglich auf einem PC Bildschirm die gesamte Breite zu
+   nutzen?“ – „Alles, aber nur auf pc“). Gilt nur mit Maus und ab 1200 px Breite; Handy und Tablet bleiben wie sie sind.
+   Doc: claude/pc-breite.md. --pcmap = Breite der Karte, aus der Fensterhöhe (Karte ist 4 : 5). ═══ */
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+  :root {
+    --pcrand: 28px;
+    --pcmap: clamp(420px, calc((100vh - 165px) * 0.8), 1100px);
+  }
+  :root body .top {
+    max-width: none;
+    padding-left: var(--pcrand);
+    padding-right: calc(var(--pcrand) + 48px); /* Platz für den Menüknopf rechts */
+  }
+  :root body .wrap,
+  :root body[data-st='battle'] .wrap,
+  :root body[data-st='result'] .wrap,
+  :root body[data-st='deploy'] .wrap {
+    max-width: none;
+    padding-left: var(--pcrand);
+    padding-right: var(--pcrand);
+  }
+  /* Karte: so groß, wie die Fensterhöhe es erlaubt (--pckopf = was über ihr steht) */
+  :root body[data-st='battle'] .bwrap,
+  :root body[data-st='deploy'] .bwrap {
+    width: var(--pcmap);
+    max-width: none;
+    margin: 0;
+  }
+  /* ── Schlacht: links dein Heer und das Laufband, in der Mitte die Karte, rechts der Gegner und die Knöpfe ── */
+  :root body[data-st='battle'] .bgrid {
+    display: contents;
+  }
+  :root body[data-st='battle'] .flow,
+  :root body[data-st='deploy'] .flow {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) var(--pcmap) minmax(260px, 1fr);
+    grid-template-rows: auto auto auto auto auto auto 1fr;
+    column-gap: 20px;
+    row-gap: 10px;
+    align-items: start;
+    align-content: start;
+  }
+  :root body[data-st='battle'] .flow > .status {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: none;
+  }
+  :root body[data-st='battle'] #bs0 {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  :root body[data-st='battle'] .bwrap,
+  :root body[data-st='deploy'] .bwrap {
+    grid-column: 2;
+    grid-row: 1 / 8;
+  }
+  :root body[data-st='battle'] #bs1 {
+    grid-column: 3;
+    grid-row: 1 / 7;
+  }
+  :root body[data-st='battle'] .bside {
+    overflow-y: auto;
+  }
+  :root body[data-st='battle'] .flow > .navb {
+    grid-column: 3;
+    grid-row: 7; /* unten rechts, auf Höhe der Kartenunterkante – unabhängig davon, wie lang die Listen sind */
+    align-self: end;
+    position: static;
+  }
+  :root body[data-st='battle'] .flow > *:not(.status):not(.bgrid):not(.navb) {
+    grid-column: 1;
+    grid-row: 7;
+  }
+  /* ── Aufstellen: links die Heerliste, in der Mitte die Karte, rechts Befehle und „Kampf starten“ ── */
+  :root body[data-st='deploy'] .bgrid {
+    display: contents; /* seitliche Karten: die Regimenter-Spalte (.dpside) wandert mit in die linke Spalte */
+  }
+  :root body[data-st='deploy'] .dpside {
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
+    max-width: none;
+  }
+  :root body[data-st='deploy'] .flow > .bgrid.dps ~ .fbar {
+    grid-row: 2 / 8;
+  }
+  :root body[data-st='deploy'] .flow > .fbar {
+    grid-column: 1;
+    grid-row: 1 / 8;
+    max-width: none;
+    margin: 0;
+    overflow-y: auto;
+  }
+  :root body[data-st='deploy'] .flow > *:not(.fbar):not(.bgrid) {
+    grid-column: 3;
+    grid-row: 6;
+    max-width: none;
+  }
+  :root body[data-st='deploy'] .flow > #cmdb {
+    grid-row: 1;
+  }
+  :root body[data-st='deploy'] .flow > #selinfo {
+    grid-row: 2;
+  }
+  :root body[data-st='deploy'] .flow > #acts {
+    grid-row: 3;
+  }
+  :root body[data-st='deploy'] .flow > #navb {
+    grid-row: 4;
+  }
+  :root body[data-st='deploy'] .flow > #status {
+    grid-row: 5;
+  }
+  :root body[data-st='deploy'] .flow > .cmdb.low,
+  :root body[data-st='deploy'] .flow > .navb {
+    position: static;
+    margin: 0;
+    box-shadow: none;
+    background: none;
+    padding: 0;
+  }
+  /* ── Kaufen: Draft links in ganzer Breite (alle Karten eines Packs in einer Reihe), Rohstoffe als Spalte rechts ── */
+  :root body[data-st='draft'] .flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    column-gap: 20px;
+    row-gap: 10px;
+    align-items: start;
+  }
+  :root body[data-st='draft'] .flow > * {
+    grid-column: 1 / -1;
+  }
+  :root body[data-st='draft'] .flow > #draftP {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  :root body[data-st='draft'] .flow > #resP {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  :root body[data-st='draft'] .flow > #mpB {
+    grid-row: 1;
+  }
+  :root body[data-st='draft'] .flow > #status {
+    grid-row: 2;
+  }
+  :root body[data-st='draft'] #booster {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; /* sonst feste 4 Spalten */
+  }
+  /* „Weiter“ und Ähnliches: nicht über zwei Meter Bildschirm ziehen */
+  :root body:not([data-st='battle']):not([data-st='deploy']) .flow > .navb {
+    width: 100%;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+  }
+  /* ── Ergebnis: Karte bleibt in ihrer Spalte, die Seiten füllen sich ── */
+  :root body[data-st='result'] .bgrid {
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 620px) minmax(260px, 1fr);
+    gap: 18px;
+  }
+}
+/* Ende PC: ganze Bildschirmbreite */
+
+/* ═══ PC: Karte über die ganze Fensterhöhe (Florens, 10.12.: „auf dem pc hätte ich gerne einen größeren
+   kartenausschnitt“ – „Karte größer zeigen“, Schritte Aufstellen und Schlacht). Kopfzeile und Schrittleiste stehen
+   dort nicht mehr über der Karte, sondern in den Seitenspalten: Titel und Lage oben links, Schritte und Menü oben
+   rechts. Die Karte beginnt am oberen Fensterrand. Doc: claude/pc-karte.md.
+   --pckl / --pckr = Höhe, die Kopf (links) und Schritte (rechts) in ihrer Spalte belegen. ═══ */
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+  :root body[data-st='battle'],
+  :root body[data-st='deploy'] {
+    --pcmap: clamp(420px, calc((100vh - 20px) * 0.8), 1400px);
+    --pcsp: calc((100vw - var(--pcmap) - 2 * var(--pcrand) - 40px) / 2); /* Breite einer Seitenspalte */
+    --pckl: 106px;
+    --pckr: 62px;
+    position: relative;
+  }
+  /* Kopf: oben links, so breit wie die linke Spalte */
+  :root body[data-st='battle'] .top,
+  :root body[data-st='deploy'] .top {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 5;
+    box-sizing: border-box;
+    width: calc(var(--pcsp) + var(--pcrand));
+    min-width: calc(260px + var(--pcrand));
+    max-height: var(--pckl);
+    overflow: hidden;
+    padding: 8px 0 0 var(--pcrand);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 2px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  :root body[data-st='battle'] .top h1,
+  :root body[data-st='deploy'] .top h1 {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  :root body[data-st='battle'] .top .stats,
+  :root body[data-st='deploy'] .top .stats {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  :root body[data-st='battle'] .top .menub,
+  :root body[data-st='deploy'] .top .menub {
+    position: fixed;
+    top: 10px;
+    right: var(--pcrand);
+    z-index: 6;
+  }
+  /* Schritte: oben rechts neben dem Menüknopf, so breit wie die rechte Spalte */
+  :root body[data-st='battle'] #steps,
+  :root body[data-st='deploy'] #steps {
+    position: absolute;
+    top: 6px;
+    right: calc(var(--pcrand) + 44px);
+    z-index: 5;
+    box-sizing: border-box;
+    width: calc(var(--pcsp) - 44px);
+    min-width: 216px;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  :root body[data-st='battle'] #steps button,
+  :root body[data-st='deploy'] #steps button {
+    min-width: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  :root body[data-st='battle'] #steps button span,
+  :root body[data-st='deploy'] #steps button span {
+    overflow: visible;
+    text-overflow: clip;
+    font-size: clamp(10px, calc(var(--pcsp) / 30), 13px); /* schmale Spalte: kleinere Schrift statt „Ka…“ */
+    letter-spacing: -0.2px;
+  }
+  /* schmale Spalte: „Kampf starten“ bekommt eine eigene Zeile statt aus der Leiste zu ragen */
+  :root body[data-st='deploy'] .flow > #navb {
+    flex-wrap: wrap;
+  }
+  :root body[data-st='deploy'] .flow > #navb > .btn.main {
+    flex: 1 1 150px;
+  }
+  /* Seite: kein Kopf mehr darüber – die Karte beginnt oben */
+  :root body[data-st='battle'] .wrap,
+  :root body[data-st='deploy'] .wrap {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  /* was in den Seitenspalten ganz oben steht, lässt Kopf bzw. Schritten Platz */
+  :root body[data-st='battle'] .flow > .status,
+  :root body[data-st='deploy'] .flow > .fbar,
+  :root body[data-st='deploy'] .dpside {
+    margin-top: var(--pckl);
+  }
+  :root body[data-st='deploy'] .flow > .bgrid.dps ~ .fbar {
+    margin-top: 0; /* seitliche Karte: darüber steht schon die Regimenter-Spalte */
+  }
+  :root body[data-st='battle'] #bs1,
+  :root body[data-st='deploy'] .flow > #cmdb {
+    margin-top: var(--pckr);
+  }
+  :root body[data-st='deploy'] .flow > .fbar {
+    max-height: calc(100vh - var(--pckl) - 30px);
+  }
+  :root body[data-st='battle'] .bside {
+    max-height: calc(100vh - 260px);
+  }
+}
+/* Ende PC: Karte über die ganze Fensterhöhe */
