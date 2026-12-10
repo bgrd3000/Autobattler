@@ -160,3 +160,69 @@ RF('oKJ', (g, r, s, fr) => {
     }
   });
 });
+
+/* ── Eigene Figuren für Einheiten mit gleichem oder Grundbild – Florens, 10.12.: „haben alle einheiten aktuell ihre grafik
+   aktiviert?“, Multiple-Choice: alle 7 Doppelgruppen, neue Ork-Fußknechte, Adler/Baumschrate (claude/figuren-eigen.md) ── */
+/* Lanzenschar: leichter Keiler, rot-weiß gevierte Schabracke, Wimpel an der Lanze */
+RF('oLS', (g, r, s, fr) =>
+  RKIT.mounted(g, r, { ...s, w: 'lance' }, fr, 'boar', {
+    onMount: (g, r) => {
+      gfEll(g, 0, 0.12 * r, 0.78 * r, 0.62 * r, '#ece6d6', 0, 1.2);
+      gfPoly(g, [[0, -0.48 * r], [0.55 * r, -0.36 * r], [0.76 * r, 0.12 * r], [0, 0.12 * r]], '#b83020', 0);
+      gfPoly(g, [[0, 0.12 * r], [-0.76 * r, 0.12 * r], [-0.55 * r, 0.6 * r], [0, 0.72 * r]], '#b83020', 0);
+    },
+    man: { heavy: false },
+    post: (g, r) => gfPoly(g, [[0.32 * r, -1.95 * r], [0.95 * r, -1.82 * r], [0.62 * r, -1.74 * r], [0.95 * r, -1.62 * r], [0.32 * r, -1.55 * r]], '#b83020', 1)
+  })
+);
+/* Paladine: schwerer Keiler mit weißer Schabracke und goldener Sonne, blauer Mantel, Goldharnisch, Lorbeerkranz */
+RF('oPA', (g, r, s, fr) =>
+  RKIT.mounted(g, r, { ...s, w: 'lance' }, fr, 'boar', {
+    m: 1.04,
+    onMount: (g, r) => {
+      gfEll(g, 0, 0.12 * r, 0.82 * r, 0.7 * r, '#f2eee4', 0, 1.2);
+      gfEll(g, 0, 0.45 * r, 0.24 * r, 0.24 * r, RFEL.gold, 0, 1);
+    },
+    pre: (g, r) => RKIT.cloak(g, r, '#2a4a8a', RFEL.gold, 1.05),
+    post: (g, r) => {
+      RKIT.plate(g, r, RFEL.gold, 0.6, 0.34);
+      for (let i = 0; i < 9; i++) {
+        const a = -Math.PI * 0.95 + (i / 8) * Math.PI * 0.9;
+        gfEll(g, Math.cos(a) * 0.3 * r, -0.05 * r + Math.sin(a) * 0.3 * r, 0.09 * r, 0.05 * r, '#4a8a3a', a + 1.57, 0.6);
+      }
+    }
+  })
+);
+/* Axtknechte: gelb-roter Wappenrock, Lederkappe mit Nasal, zweite Axt am Gürtel */
+RF('oHA', (g, r, s, fr) =>
+  RKIT.man(g, r, s, fr, { w: 'axe', heavy: false }, () => {
+    gfPoly(g, [[-0.3 * r, -0.15 * r], [0.3 * r, -0.15 * r], [0.26 * r, 0.42 * r], [-0.26 * r, 0.42 * r]], '#d8b040', 1);
+    gfPoly(g, [[0, -0.15 * r], [0.3 * r, -0.15 * r], [0.28 * r, 0.14 * r], [0, 0.14 * r]], '#b83020', 0);
+    gfPoly(g, [[0, 0.14 * r], [-0.28 * r, 0.14 * r], [-0.26 * r, 0.42 * r], [0, 0.42 * r]], '#b83020', 0);
+    gfStick(g, -0.5 * r, 0.25 * r, -0.62 * r, 0.62 * r, r * 0.07, '#5a4028');
+    gfPoly(g, [[-0.72 * r, 0.5 * r], [-0.5 * r, 0.45 * r], [-0.55 * r, 0.7 * r]], '#9aa0a8', 1);
+    gfEll(g, 0, -0.05 * r, 0.33 * r, 0.33 * r, '#6a4a2c', 0, 1.2);
+    gfStick(g, 0, -0.38 * r, 0, -0.05 * r, r * 0.07, '#9aa0a8');
+  })
+);
+/* Ritter zu Fuß: Plattenharnisch, Topfhelm mit rotem Busch, Wappenrock, Zweihänder */
+RF('oRF', (g, r, s, fr) => {
+  RKIT.cloak(g, r, '#2a4a8a', RFEL.gold, 0.85);
+  return RKIT.man(g, r, s, fr, { w: 'sword', heavy: true }, () => {
+    RKIT.plate(g, r, '#c8ccd4', 0.6, 0.36);
+    gfPoly(g, [[-0.18 * r, -0.12 * r], [0.18 * r, -0.12 * r], [0.15 * r, 0.32 * r], [0, 0.42 * r], [-0.15 * r, 0.32 * r]], '#2a4a8a', 0.8);
+    RKIT.gem(g, r, 0, 0.1, RFEL.gold, 0.08);
+    RKIT.plume(g, r, '#b83020', 0.75, 0.2);
+  });
+});
+/* Langbogenschützen: grüne Kapuzen, Pfeilköcher auf dem Rücken, angespitzte Pfähle vor sich */
+RF('oBW', (g, r, s, fr) => {
+  for (const x of [-0.75, 0.55]) gfStick(g, x * r, -0.55 * r, (x + 0.15) * r, -1.15 * r, r * 0.11, '#7a5a34');
+  RKIT.cloak(g, r, '#3a5a2a', '', 0.8, 0.6);
+  return RKIT.man(g, r, s, fr, { w: 'bow', heavy: false }, () => {
+    gfPoly(g, [[0.15 * r, 0.1 * r], [0.38 * r, 0.05 * r], [0.48 * r, 0.65 * r], [0.25 * r, 0.7 * r]], '#5a3a22', 1);
+    for (const k of [0, 1, 2]) gfStick(g, (0.2 + k * 0.08) * r, 0.1 * r, (0.17 + k * 0.08) * r, -0.12 * r, r * 0.04, '#e8e0d0');
+    gfEll(g, 0, -0.02 * r, 0.38 * r, 0.38 * r, '#3a5a2a', 0, 1.2);
+    gfEll(g, 0, -0.2 * r, 0.2 * r, 0.1 * r, '#1e2a16', 0, 0);
+  });
+});

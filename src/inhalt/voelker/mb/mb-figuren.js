@@ -147,3 +147,69 @@ RF('rRX', (g, r, s, fr) => {
   });
   return true;
 });
+
+/* ── Eigene Figuren der drei Faulgeschütze, bisher gleiches Bild (Florens, 10.12., claude/figuren-eigen.md) ── */
+/* Rattenknecht als Bedienung neben dem Geschütz (x, y in r, k Größe) */
+const mbKnecht = (g, r, s, fr, x, y, k = 0.6) => {
+  g.save();
+  g.translate(x * r, y * r);
+  g.scale(k, k);
+  RKIT.man(g, r, { ...s, b: 'inf' }, fr === 5 ? 0 : fr, { w: '', heavy: false });
+  g.restore();
+};
+/* Faulgasmörser: kurzer, weiter Mörser auf Holzklotz, grüner Dunst aus der Mündung */
+RF('rFM', (g, r, s, fr) => {
+  const S = GF_SIDE[s.side];
+  g.save();
+  g.scale(0.8, 0.8);
+  gfPoly(g, [[-0.7 * r, -0.2 * r], [0.7 * r, -0.2 * r], [0.7 * r, 0.9 * r], [-0.7 * r, 0.9 * r]], '#4a3a28');
+  gfEll(g, 0, 0.1 * r, 0.55 * r, 0.55 * r, '#5a6a4a', 0, 1.4);
+  gfEll(g, 0, 0.1 * r, 0.36 * r, 0.36 * r, '#1a1e14', 0, 0);
+  gfEll(g, 0, 0.1 * r, 0.2 * r, 0.2 * r, fr === 5 ? RFEL.toxic : '#3a5a2a', 0, 0);
+  if (fr === 5) for (const [x, y] of [[-0.2, -0.5], [0.25, -0.65], [0, -0.95]]) gfEll(g, x * r, y * r, 0.24 * r, 0.2 * r, '#9ab84a', 0, 0.6);
+  gfPoly(g, [[-0.55 * r, 0.75 * r], [0.55 * r, 0.75 * r], [0.55 * r, 1.0 * r], [-0.55 * r, 1.0 * r]], S.cl);
+  mbKnecht(g, r, s, fr, -1.05, 0.55);
+  g.restore();
+  return true;
+});
+/* Glaskugeln voll Faulgas (grün, mit Lichtpunkt) */
+const mbKugel = (g, r, x, y, rad = 0.16) => {
+  gfEll(g, x * r, y * r, rad * r, rad * r, '#8ad04a', 0, 1);
+  gfEll(g, (x - rad * 0.35) * r, (y - rad * 0.35) * r, rad * 0.3 * r, rad * 0.3 * r, '#eaffd0', 0, 0);
+};
+/* Faulglaswerfer: Schleuder mit Korb voll Glaskugeln daneben, die Kugel im Wurfarm leuchtet */
+RF('rFG', (g, r, s, fr) => {
+  const S = GF_SIDE[s.side],
+    ay = fr === 5 ? -1.15 * r : 0.3 * r;
+  g.save();
+  g.scale(0.8, 0.8);
+  for (const k of [-1, 1]) gfStick(g, k * 0.65 * r, -0.8 * r, k * 0.65 * r, 0.95 * r, r * 0.18, '#4a3a28');
+  gfStick(g, -0.65 * r, 0.7 * r, 0.65 * r, 0.7 * r, r * 0.16, '#4a3a28');
+  gfStick(g, 0, 0.6 * r, 0, ay, r * 0.14, '#5a4630');
+  mbKugel(g, r, 0, ay / r, 0.22);
+  gfEll(g, 1.05 * r, 0.35 * r, 0.36 * r, 0.36 * r, '#6a5434', 0, 1.2);
+  for (const [x, y] of [[0.92, 0.25], [1.15, 0.28], [1.02, 0.48]]) mbKugel(g, r, x, y, 0.12);
+  gfPoly(g, [[-0.55 * r, 0.6 * r], [0.55 * r, 0.6 * r], [0.55 * r, 0.95 * r], [-0.55 * r, 0.95 * r]], S.cl);
+  mbKnecht(g, r, s, fr, -1.05, 0.5);
+  g.restore();
+  return true;
+});
+/* Die Faulwolke: zwei Schleudern in einem Gestell, darüber eine grüne Giftwolke mit Totenkopf */
+RF('rFW', (g, r, s, fr) => {
+  const S = GF_SIDE[s.side],
+    ay = fr === 5 ? -0.9 * r : 0.75 * r;
+  g.save();
+  g.scale(0.8, 0.8);
+  for (const [x, y, w] of [[-0.6, -1.35, 0.42], [0.55, -1.4, 0.4], [0, -1.65, 0.48], [-0.1, -1.1, 0.4]]) gfEll(g, x * r, y * r, w * r, w * 0.8 * r, '#7a9a3a', 0, 0.8);
+  gfEll(g, 0, -1.35 * r, 0.2 * r, 0.18 * r, RFEL.bone, 0, 0.8);
+  for (const k of [-1, 1]) gfEll(g, k * 0.07 * r, -1.38 * r, 0.05 * r, 0.05 * r, '#1a1e14', 0, 0);
+  for (const x of [-1.1, -0.2, 0.2, 1.1]) gfStick(g, x * r, -0.6 * r, x * r, 0.95 * r, r * 0.16, '#4a3a28');
+  gfStick(g, -1.1 * r, 0.7 * r, 1.1 * r, 0.7 * r, r * 0.16, '#4a3a28');
+  for (const x of [-0.65, 0.65]) {
+    gfStick(g, x * r, 0.2 * r, x * r, ay, r * 0.12, '#5a4630');
+    mbKugel(g, r, x, ay / r, 0.18);
+  }
+  gfPoly(g, [[-0.9 * r, 0.6 * r], [0.9 * r, 0.6 * r], [0.9 * r, 0.95 * r], [-0.9 * r, 0.95 * r]], S.cl);
+  g.restore();
+  return true;
+});

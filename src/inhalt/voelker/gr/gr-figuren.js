@@ -165,3 +165,26 @@ RF('gNS', (g, r, s, fr) => {
   });
   return true;
 });
+
+/* ── Eigene Figuren für Einheiten mit gleichem oder Grundbild (Florens, 10.12., claude/figuren-eigen.md) ── */
+/* Krähenwolke: drei Krähen im Pulk, die vordere mit fahlem Auge auf dem Rücken (sie sucht die Anführer) */
+RF('gKW', (g, r, s, fr) => {
+  for (const [x, y, k, d] of [[-0.75, 0.75, 0.55, 1], [0.8, 0.6, 0.55, 2], [0, -0.1, 0.85, 0]]) {
+    g.save();
+    g.translate(x * r, y * r);
+    g.scale(k, k);
+    grVolk(g, r, s, d ? (fr + d) % 3 : fr, 'fly');
+    g.restore();
+  }
+  gfEll(g, 0, -0.05 * r, 0.17 * r, 0.12 * r, '#e8ecd8', 0, 1);
+  gfEll(g, 0, -0.05 * r, 0.07 * r, 0.07 * r, '#5ac04a', 0, 0);
+  return true;
+});
+/* Baumschrate: Knorrlinge, die zu Bäumen gewachsen sind – kleiner Baumriese (VOLK.gr.gfx.tree) */
+RF('gBS', (g, r, s, fr) => {
+  g.save();
+  g.scale(0.82, 0.82);
+  VOLK.gr.gfx.tree(g, r, s, fr);
+  g.restore();
+  return true;
+});

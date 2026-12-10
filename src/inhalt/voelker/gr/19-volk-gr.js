@@ -198,6 +198,13 @@
         if (s.b === 'fly') return grCrow(g, r, s, f), true;
         if (s.b === 'giant') return grTree(g, r, s, f, /galgen|gehängt/i.test(u.n || ''), (u.tr || 6) >= 8), true;
         return false;
+      },
+      /* Baumriese ohne Strunk-Regel – für eigene Figuren (gr-figuren.js: Baumschrate) */
+      tree(g, r, s, f) {
+        g.save();
+        grTree(g, r, s, f, false, false);
+        g.restore();
+        return true;
       }
     },
     /* ── Schlacht ── */
