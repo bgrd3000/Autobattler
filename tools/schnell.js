@@ -52,7 +52,8 @@ const NAMEN = {},
     const tq = (TXT[t] = TXT[t] || fs.readFileSync(path.join(TESTS, t), 'utf8'));
     return namenVon(m).some(n => new RegExp(`\\b${n.replace(/\$/g, '\\$')}\\b`).test(tq)) || t.replace(/^t_|\.js$/g, '').length > 3 && path.basename(m).includes(t.replace(/^t_|\.js$/g, ''));
   };
-const add = (t, g) => (treffer[t] = treffer[t] || []).push(g);
+/* Tests, die es nicht mehr gibt (umbenannt, entfernt), stehen evtl. noch in abdeckung.json – nicht auswählen */
+const add = (t, g) => fs.existsSync(path.join(TESTS, t)) && (treffer[t] = treffer[t] || []).push(g);
 tests.forEach(t => add(t, 'Test geändert'));
 for (const m of mods) {
   const inKarte = Object.values(karte).some(e => e.module.includes(m));
