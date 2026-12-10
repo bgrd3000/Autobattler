@@ -387,6 +387,17 @@ function cpxAugen(b, K, M) {
     if (hoch === 2) {
       set(x, y + 1, cpxHex(iris, 0.7));
       set(x + 1, y + 1, cpxHex(iris, 0.55));
+    } else if (!b.kopf || !/Elf/.test(b.kopf)) {
+      /* neu gezeichnete Köpfe: Auge drei Zeilen hoch (Florens' Vorlagen 23:39) – Lidschlag außen, Iris zwei Zeilen,
+         unten Weiß außen und ein Schatten als Unterlid */
+      set(x + aussen + (links ? -1 : 1), y - 1, lid);
+      set(x + aussen, y + 1, cpxHex(weiss, 0.78));
+      set(x, y + 1, cpxHex(iris, 0.72));
+      set(x + 1, y + 1, cpxHex(iris, 0.72));
+      for (let u = -1; u <= 2; u++) {
+        const j = (y + 2) * M + x + u;
+        if (b[j] && R[j] && 'Ssz'.includes(R[j])) b[j] = cpxHex(b[j], 0.84);
+      }
     }
   }
 }
