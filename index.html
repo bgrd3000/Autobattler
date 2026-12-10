@@ -6559,6 +6559,102 @@ body[data-bt='units'] #opts .opt {
 .echoben .echips {
   display: contents; /* die Steine laufen in der Zeile der Überschrift weiter */
 }
+/* Regal (Florens, 10.12.: „die Steine oben liegen auf einem regal“): jede Gruppe ist ein Brett, die Steine stehen
+   darauf – Bild, darunter der Name, oben rechts die Zahl; ▲ = drei gleiche zum Veredeln (42-alc-list.js) */
+.echoben {
+  gap: 0 12px;
+  padding: 4px 8px 0;
+  border: 3px solid #4a3220;
+  border-radius: 6px;
+  background: linear-gradient(#0000004d, #00000026), #2a1d14;
+  box-shadow: inset 0 0 0 1px #6b4a2b, inset 0 6px 10px #0008;
+}
+.echoben .echg {
+  align-items: flex-end;
+  gap: 2px 4px;
+  padding: 2px 2px 9px;
+  background: linear-gradient(#8a5f36, #6b4524 3px, #4a2f19 6px, #0000 6px) 0 100% / 100% 9px no-repeat;
+}
+.echoben .echg h5 {
+  align-self: flex-start;
+  flex: none;
+  width: 46px;
+  margin-top: 4px;
+  font-size: 9.5px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  hyphens: manual;
+  color: #c9a37a;
+}
+.echw {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+}
+.echoben .echip,
+:root body.skin-mix .echoben .echip {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: 58px;
+  padding: 2px 1px 0;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  box-shadow: none;
+  font-size: 10.5px;
+  line-height: 1.15;
+}
+.echoben .echip:not(:disabled):hover {
+  background: #ffffff14;
+}
+.echoben .echip:disabled {
+  opacity: 0.4;
+}
+.echoben .echip .estone {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 2px 1px #000a);
+}
+.echn {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.echoben .echip .ecn {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  margin: 0;
+  padding: 0 3px;
+  font-size: 10px;
+  line-height: 14px;
+}
+/* Pfeil: drei gleiche – antippen legt sie zum Veredeln in die Fassung */
+.echup {
+  position: absolute;
+  top: 0;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid #1a1408;
+  border-radius: 50%;
+  background: #8fd8ff;
+  color: #10202a;
+  font-size: 10px;
+  line-height: 16px;
+  cursor: pointer;
+  box-shadow: 0 0 6px #8fd8ffaa;
+}
+@media (max-width: 700px) {
+  .echoben {
+    gap: 0;
+  }
+}
 /* Herstellen: kein Bild über der Fassung mehr (Florens, 10.12.) – leuchtender Rand in der Farbe des ersten Steins
    (--sc) und ein paar glitzernde Funken (42-forge-fx.js forgeFxHTML); das Ergebnis leuchtet kurz auf. */
 .fmount.busy {
@@ -7352,7 +7448,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   display: none;
 }
 
-/* Alchemie: Steine in Gruppen und Stapeln, „Jetzt möglich“ (42-alc-list.js) */
+/* Alchemie: Steine in Gruppen und Stapeln (42-alc-list.js) */
 .echg h5 {
   margin: 8px 0 0;
   font-size: 12.5px;
@@ -7372,75 +7468,6 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   font-size: 12px;
   font-weight: 700;
 }
-.alcp {
-  margin: 12px 0 4px;
-  display: grid;
-  gap: 5px;
-}
-.alcp h4 {
-  margin: 0;
-  font-size: 14px;
-}
-.alcp h4 small {
-  padding: 0 6px;
-  border-radius: 8px;
-  background: #f2c64c;
-  color: #1a1408;
-  font-weight: 700;
-}
-.alcpo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 5px 8px;
-  border: 1px solid var(--line, #6b4a3a);
-  border-radius: 9px;
-  background: #00000033;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.alcpo.v {
-  border-color: #8fd8ff88;
-}
-.alcpo.f {
-  border-color: #c9973a;
-}
-.alcpo.unk strong {
-  color: var(--mut);
-}
-.alcps {
-  flex: none;
-  display: flex;
-}
-.alcps .estone {
-  margin-right: -6px;
-}
-.alcps .estone svg,
-.alcps .estone img,
-.alcps .estone .gpx {
-  width: 26px;
-  height: 26px;
-  display: block;
-}
-.alcps .estone:last-child {
-  margin-right: 0;
-}
-.alcpt {
-  min-width: 0;
-  display: grid;
-  gap: 1px;
-}
-.alcpt strong {
-  font-size: 14px;
-}
-.alcpt small {
-  font-size: 12.5px;
-  color: var(--mut);
-}
-
 /* (Die gedrehte Aufstell-Ansicht seitlicher Karten ist wieder entfernt – Florens, 2.12.: „Die Karte drehen ist nicht gut“) */
 /* Bauen: das Feld „Armee“ unter den Reitern entfällt (Florens, 2.12.) – das Heer steht im Reiter Armeelager.
    Beim Aufstellen bleibt die Heerliste. */
@@ -9103,8 +9130,16 @@ body.typing #fbBtn {
   }
 }
 /* Schmiede: Gütebalken (42-forge-volk.js) */
+/* seit 10.12. in der Fassung über der Werkbank: eine Glutrinne mit eisernem Rahmen (42-forge-volk.js) */
 .fgq {
-  margin: 6px 0 4px;
+  position: relative;
+  z-index: 1;
+  margin: 8px 6px 10px;
+  padding: 3px 5px 5px;
+  border: 2px solid #4d4a4f;
+  border-radius: 4px;
+  background: #0d0a09cc;
+  box-shadow: inset 0 0 0 1px #000, 0 1px 0 #6b676c;
 }
 .fgbar {
   position: relative;
@@ -9145,10 +9180,25 @@ body.typing #fbBtn {
   background: #0009;
 }
 .fgtxt {
-  margin-top: 3px;
-  font-size: 12px;
-  line-height: 1.3;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+  font-size: 11px;
+  line-height: 1.2;
   color: #d8ccb0;
+}
+.fgtxt small {
+  font-size: 10px;
+  color: #a89c84;
+  text-align: right;
+}
+.fgq .fgbar {
+  height: 9px;
+  border-radius: 2px;
+}
+.fgq .fgfill {
+  background: linear-gradient(#fff6, #0000 50%), var(--rc);
 }
 /* Schmiede: Werkstatt des Volkes */
 .fmount.fv {
@@ -10182,10 +10232,6 @@ body[data-bt='gear'] #fbBtn {
   :root body[data-st='draft'] #booster {
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; /* sonst feste 4 Spalten */
   }
-  /* Alchemie: die Vorschläge „Jetzt möglich“ nebeneinander statt als eine lange Spalte */
-  :root body[data-st='build'] #offP > .alcp {
-    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-  }
   /* „Weiter“ und Ähnliches: nicht über zwei Meter Bildschirm ziehen */
   :root body:not([data-st='battle']):not([data-st='deploy']) .flow > .navb {
     width: 100%;
@@ -10328,14 +10374,39 @@ body[data-bt='gear'] #fbBtn {
 .fgwk {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
   margin: 4px 0;
 }
 .fgwk .btn {
-  flex: 1 1 auto;
-  min-height: 40px;
-  font-size: 0.9em;
-  white-space: nowrap;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 32px;
+  padding: 2px 3px;
+  font-size: 12px;
+  line-height: 1.15;
+  white-space: normal;
+}
+/* Schiefertafel im Holzrahmen für Vorschau und Ergebnis (Florens, 10.12.: „die werte erscheinen auf einer Tafel“) */
+.stafel,
+.eout.stafel {
+  margin: 8px 0;
+  padding: 7px 10px;
+  border: 5px solid #6b4a2b;
+  border-radius: 5px;
+  background: radial-gradient(ellipse at 30% 20%, #ffffff0d, #0000 60%), #263029;
+  box-shadow: inset 0 0 0 1px #2a1d14, inset 0 0 16px #000a, 0 0 0 1px #2a1d14, 0 2px 0 #0007;
+  color: #e9e6dc;
+}
+.stafel .note,
+.stafel p {
+  margin: 3px 0;
+  color: #e3dfd2;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.stafel b,
+.stafel strong {
+  color: #f6e7a8;
 }
 /* Ende Schmiede-Wahl */
 /* Steine überall (42-inv.js; Florens, 9.12.) ------------------------------------
@@ -18009,18 +18080,14 @@ function alcCap(sel) {
   const w = (sel || []).find(isForm);
   return w ? 1 + forgeSlots(w) : ALCMAX;
 }
-/* Hinweis unter den Fassungen, solange ein Werkstoff gewählt ist */
+/* Hinweis unter den Fassungen, solange ein Werkstoff gewählt ist – nur, wenn noch etwas fehlt. Plätze und Güte zeigt die
+   Fassung selbst (Überschrift, Gütebalken in 42-forge-volk.js; Florens, 10.12.: „etwas kompakter“) */
 function forgeHint(sel) {
   const w = sel.find(isForm);
-  if (!w) return '';
-  const F = FORGE.form[w.k],
-    n = sel.filter(isElSt).length,
-    k = forgeSlots(w),
-    ok = forgeOk(sel),
-    G = fgG(sel.filter(isElSt).map(st => [RES[st.k].el, stQ(st)]));
-  return `<p class="note">${stName(w)}: ${SLN[F.sl]}, ${k} ${k === 1 ? 'Platz' : 'Plätze'} für Element-Steine (${n}/${k})${n ? ` · Güte ${G} (${rarOf(fgRarQ(G)).n})` : ''}${
-    ok ? '' : sel.some(st => !isForm(st) && !isElSt(st)) || sel.filter(isForm).length > 1 ? ' · nur ein Werkstoff und Element-Steine' : n ? '' : ' · setze Element-Steine dazu'
-  }</p>`;
+  if (!w || forgeOk(sel)) return '';
+  const n = sel.filter(isElSt).length,
+    fehlt = sel.some(st => !isForm(st) && !isElSt(st)) || sel.filter(isForm).length > 1 ? 'Nur ein Werkstoff und Element-Steine passen zusammen.' : n ? '' : 'Setze Element-Steine dazu.';
+  return fehlt ? `<p class="note">${fehlt}</p>` : '';
 }
 
 /* Autobattler · Schmiede: Steinpaare ergeben eine Fähigkeit zur Wahl (Florens, 9.12., Auftrag A „Schmiede überarbeiten",
@@ -53117,13 +53184,14 @@ function enchPanel() {
     `<h3>Schmiede und Alchemie</h3><details class="alchelp"><summary>So geht’s</summary><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen oder ein Elementar-Charakter.</p></details><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
     (el.length || S.alcOut
       ? /* die Steine liegen über der Fassung, damit man Lager und Schmiede zugleich sieht (Florens, 10.12.) */
-        `${chips ? (typeof alcChipsHTML === 'function' ? `<div class="echoben">${alcChipsHTML(el, sel)}</div>` : `<div class="echips">${chips}</div>`) : ''}${typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`}<div class="cbt">${refOk ? `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcRefine'}" data-wk="schleif">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcCombine'}"${typeof alcKind === 'function' ? ` data-wk="${alcKind(sel)}"` : ''}${cmbOk ? '' : ' disabled'}>${typeof alcVerb === 'function' ? alcVerb(sel) : fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}${chips && typeof alcPossibleHTML === 'function' ? alcPossibleHTML() : ''}`
+        `${chips ? (typeof alcChipsHTML === 'function' ? `<div class="echoben">${alcChipsHTML(el, sel)}</div>` : `<div class="echips">${chips}</div>`) : ''}${typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`}${n ? `<div class="cbt">${refOk ? `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcRefine'}" data-wk="schleif">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcCombine'}"${typeof alcKind === 'function' ? ` data-wk="${alcKind(sel)}"` : ''}${cmbOk ? '' : ' disabled'}>${typeof alcVerb === 'function' ? alcVerb(sel) : fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>` : ''}${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}`
       : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (goldener Rand beim Kauf) etwa einmal je vier bis fünf Drafts.</p>') +
     `<h3>Ausgerüstet</h3>` +
     (its || '<p class="note">Noch kein Regiment trägt einen Gegenstand aus der Alchemie.</p>')
   );
 }
-/* Ergebnis der letzten Kombination: verwendete Steine → Wesen, Charakter oder Gegenstand mit seinen Werten */
+/* Ergebnis der letzten Kombination: verwendete Steine → Wesen, Charakter oder Gegenstand mit seinen Werten – auf einer
+   Schiefertafel (Florens, 10.12.: „die werte erscheinen auf einer Tafel“; Stil .stafel) */
 /* Bild, Name, Art und Text des Ergebnisses O (S.alcOut); null, wenn es nicht mehr da ist. Auch für die Fassung
    (forgeMountCore, 42-forge-ui.js: das Stück steht nach dem Schmieden im Platz des Grundsteins) */
 function alcOutTeile(O) {
@@ -53168,7 +53236,7 @@ function alcOutHTML() {
   if (!T) return '';
   const { ic, nm, kd, body } = T,
     src = O.st.map(k => `<span class="estone sm">${gemSVG(typeof k === 'string' ? { k } : k)}</span>`).join('<i>+</i>');
-  return `<div class="eout">${O.isNew ? '<span class="enew">Neu im Rezeptbuch</span>' : ''}<div class="eosrc">${src}<i>→</i></div><div class="eoh"><span class="ti">${ic}</span><div><strong>${nm}</strong><small>${kd}</small></div></div>${body}</div>`;
+  return `<div class="eout stafel">${O.isNew ? '<span class="enew">Neu im Rezeptbuch</span>' : ''}<div class="eosrc">${src}<i>→</i></div><div class="eoh"><span class="ti">${ic}</span><div><strong>${nm}</strong><small>${kd}</small></div></div>${body}</div>`;
 }
 
 /* Werte eines Gegenstands bei seiner Güte (wie stats() sie rechnet) */
@@ -53796,15 +53864,14 @@ function bpChars() {
 }
 regAct({ bpq: bpCycle });
 
-/* Autobattler · Alchemie-Reiter: Steine sortiert und gestapelt, dazu „Jetzt möglich“ (Florens, 2.12.)
-   1. alcChipsHTML: Die Steine unter der Fassung stehen in Gruppen (Werkstoffe · Element-Steine · zum Veredeln),
-      darin nach Rohstoff und Güte (beste zuerst); gleiche Steine bilden einen Stapel mit Zähler. Ein Tipp legt
-      einen Stein des Stapels in die Fassung.
-   2. alcPossibleHTML: was mit dem Lager gerade geht – Veredeln (drei gleiche), Schmieden/Brauen je Werkstoff
-      (seit 4.12. nichts mehr aus Werkstoffen ohne Element-Stein). Ein Tipp legt die Zutaten in die Fassung; hergestellt
-      wird dort wie bisher. Schon entdeckte Rezepte (Rezeptbuch, 49-alcbook.js) stehen mit Namen da, unentdeckte
-      nur mit ihren Zutaten – das Spiel verrät weiterhin nicht, was herauskommt.
-   Benutzt von enchPanel (42-panels.js); fehlt das Modul, bleibt dort die einfache Reihe. Aktion: alcSet. */
+/* Autobattler · Alchemie-Reiter: die Steine liegen auf einem Regal über der Fassung (Florens, 2.12.; 10.12.: „die Steine
+   oben liegen auf einem regal … Jetzt möglich erscheint oben durch die rohstoffsteine mit einem kleinen Pfeil drauf, wenn
+   man drei hat“)
+   alcChipsHTML: je Gruppe (Werkstoffe · Element-Steine · zum Veredeln) ein Regalbrett; darauf die Stapel nach Rohstoff
+   und Güte (beste zuerst) – Bild, darunter der Name, oben rechts die Anzahl. Ein Tipp legt einen Stein in die Fassung.
+   Liegen drei gleiche da, die sich veredeln lassen, sitzt auf dem Stein ein kleiner Pfeil (▲): er legt die drei in die
+   Fassung (alcSet), veredelt wird dort mit dem Knopf. Die frühere Liste „Jetzt möglich“ ist damit entfallen.
+   Benutzt von enchPanel (42-panels-listen.js); fehlt das Modul, bleibt dort die einfache Reihe. Aktion: alcSet. */
 const AL_GRP = [
   ['Werkstoffe', st => isForm(st)],
   ['Element-Steine', st => isElSt(st)],
@@ -53824,56 +53891,22 @@ function alcStacks(el) {
 function alcChipsHTML(el, sel) {
   const inM = new Set(S.alc || []),
     rest = alcStacks(el.filter(x => !inM.has(x.i))),
-    used = new Set(),
-    stone = st => `<span class="estone">${gemSVG(st)}</span>`;
+    used = new Set();
   return AL_GRP.map(([name, test]) => {
     const L = rest.filter(g => !used.has(g) && test(g.st));
     L.forEach(g => used.add(g));
-    return L.length
-      ? `<div class="echg"><h5>${name}</h5><div class="echips">${L.map(
-          g =>
-            `<button class="echip" data-a="alcPick" data-v="${g.idx[0]}"${alcAllow(sel, g.st) ? '' : ' disabled'}>${stone(g.st)}${alcNm(g.st)}${g.idx.length > 1 ? `<b class="ecn">×${g.idx.length}</b>` : ''}</button>`
-        ).join('')}</div></div>`
-      : '';
+    return L.length ? `<div class="echg"><h5>${name}</h5><div class="echips">${L.map(g => alcChipHTML(g, sel)).join('')}</div></div>` : '';
   }).join('');
 }
-function alcPossible() {
-  const el = S.stash.map((s, i) => ({ s, i })).filter(x => x.s.type === 'st' && (alcOk(x.s) || refinable(x.s))),
-    stacks = alcStacks(el),
-    nEl = el.filter(x => isElSt(x.s)).length,
-    out = [];
-  /* Veredeln: drei gleiche */
-  for (const g of stacks)
-    if (g.idx.length >= 3 && refinable(g.st) && canRefine3([g.st, g.st, g.st]))
-      out.push({ k: 'v', idx: g.idx.slice(0, 3), t: `Veredeln: 3× ${alcNm(g.st)}`, d: `→ ${alcNm(refineOut(g.st))}`, st: [g.st, g.st, g.st] });
-  /* Schmieden / Brauen: je Werkstoff-Stapel, wenn Element-Steine da sind */
-  if (nEl)
-    for (const g of stacks)
-      if (isForm(g.st)) {
-        const F = FORGE.form[g.st.k],
-          n = Math.min(forgeSlots(g.st), nEl);
-        out.push({
-          k: 'f',
-          idx: [g.idx[0]],
-          t: `${F.sl === 'c' ? 'Brauen' : 'Schmieden'}: ${SLN[F.sl]} aus ${alcNm(g.st)}`,
-          d: `bis ${n} ${n === 1 ? 'Element-Stein' : 'Element-Steine'} dazu – jeder gibt seine Wirkung`,
-          st: [g.st]
-        });
-      }
-  /* einfache Ausrüstung aus Werkstoffen gibt es nicht mehr (Florens, 4.12.) */
-  return out;
-}
-function alcPossibleHTML() {
-  const P = alcPossible();
-  if (!P.length) return '';
-  const show = S.alcAll ? P : P.slice(0, 5),
-    stone = st => `<span class="estone">${gemSVG(st)}</span>`;
-  return `<div class="alcp"><h4>Jetzt möglich <small>${P.length}</small></h4>${show
-    .map(
-      p =>
-        `<button class="alcpo ${p.k}${p.kn === false ? ' unk' : ''}" data-a="alcSet" data-v="${p.idx.join(',')}"><span class="alcps">${p.st.map(stone).join('')}</span><span class="alcpt"><strong>${p.t}</strong><small>${p.d}</small></span></button>`
-    )
-    .join('')}${P.length > show.length ? `<button class="fch more" data-a="alcAllT">… ${P.length - show.length} weitere zeigen</button>` : ''}</div>`;
+/* ein Stapel auf dem Regal; mit Pfeil, wenn drei gleiche zum Veredeln da sind */
+function alcChipHTML(g, sel) {
+  const st = g.st,
+    nm = alcNm(st),
+    drei = g.idx.length >= REFN && refinable(st) && canRefine3([st, st, st]),
+    pfeil = drei
+      ? `<button class="echup" data-a="alcSet" data-v="${g.idx.slice(0, REFN).join(',')}" title="Veredeln: ${REFN}× ${esc(nm)} → ${esc(alcNm(refineOut(st)))}" aria-label="Veredeln: ${REFN}× ${esc(nm)}">▲</button>`
+      : '';
+  return `<span class="echw"><button class="echip" data-a="alcPick" data-v="${g.idx[0]}" title="${esc(nm)}"${alcAllow(sel, st) ? '' : ' disabled'}><span class="estone">${gemSVG(st)}</span><span class="echn">${nm}</span>${g.idx.length > 1 ? `<b class="ecn">×${g.idx.length}</b>` : ''}</button>${pfeil}</span>`;
 }
 regAct({
   /* Zutaten eines Eintrags in die Fassung legen */
@@ -53885,9 +53918,6 @@ regAct({
       .filter(i => S.stash[i] && S.stash[i].type === 'st');
     S.alcOut = null;
     S.msg = '';
-  },
-  alcAllT: () => {
-    S.alcAll = true;
   }
 });
 
@@ -59066,13 +59096,13 @@ if (typeof TS_CAMP2 !== 'undefined') {
 
 /* Autobattler · Schmiede: Gütebalken und Werkstatt je Volk (Florens, 3.12., 21:56: „Gütebalken beim Erschaffen von
    Gegenständen. Noch mehr Grafik in der Schmiede/Alchemie. Volksspezifisch.“)
-   GÜTEBALKEN (unter der Fassung, sobald ein Werkstoff eingesetzt ist): die Gesamtgüte der Element-Steine (fgG,
+   GÜTEBALKEN (seit 10.12. als Glutrinne in der Fassung über der Werkbank, sobald ein Werkstoff eingesetzt ist): die Gesamtgüte der Element-Steine (fgG,
    17-forge.js) als Balken über die Seltenheitsstufen (Gewöhnlich … Legendär, Grenzen 6/10/15/20); dazu blass, wie weit
    es mit den besten freien Element-Steinen aus dem Lager noch gehen könnte (Artefakte gibt es seit 9.12. nur über Rezepte).
    WERKSTATT JE VOLK: auf der Werkbank der Fassung stehen zwei Stücke des eigenen Volkes (FFPV, Pixel wie 42-forge-fx.js),
    die Fassung trägt oben einen Streifen in der Farbe des Volkes, und der Bildstreifen „Schmiede“ (TABSC.ench) bekommt
    Dinge des Volkes dazu (Runen, Schädel, Kristalle, Wurzeln, Bottich …) und wird höher.
-   Hüllen um forgeHint, forgeDeco, forgeMountHTML und TABSC.ench.draw. Neues Volk: Teile werkfarbe, werkstuecke, werkszene (regVolkTeil). */
+   Hüllen um forgeDeco, forgeMountHTML und TABSC.ench.draw. Neues Volk: Teile werkfarbe, werkstuecke, werkszene (regVolkTeil). */
 
 /* ── Gütebalken ── */
 const FGQ = { max: 25, cut: [6, 10, 15, 20] };
@@ -59100,15 +59130,7 @@ function fgBarHTML(sel) {
       const b = i + 1 < A.length ? A[i + 1] : M;
       return `<i class="fgz" style="left:${pc(a)};width:calc(${pc(b)} - ${pc(a)});--zc:${RAR[i].c}"></i>`;
     });
-  return `<div class="fgq" title="Gesamtgüte der Element-Steine">
-    <div class="fgbar">${zones.join('')}${more ? `<i class="fgghost" style="width:${pc(Gp)}"></i>` : ''}<i class="fgfill" style="width:${pc(G)};--rc:${R.c}"></i>${FGQ.cut.map(c => `<i class="fgtick" style="left:${pc(c)}"></i>`).join('')}</div>
-    <div class="fgtxt"><b style="color:${R.c}">Güte ${G} · ${R.n}</b>${more ? ` · mit den besten Steinen im Lager bis ${Gp} (${rarOf(fgRarQ(Gp)).n})` : ''}</div>
-  </div>`;
-}
-{
-  forgeHint = huelle('forgeHint', forgeHint, function (weiter, sel) {
-    return weiter(sel) + (sel && sel.length ? fgBarHTML(sel) : '');
-  });
+  return `<div class="fgq" title="Gesamtgüte der Element-Steine${more ? ` – mit den besten Steinen im Lager bis ${Gp} (${rarOf(fgRarQ(Gp)).n})` : ''}"><div class="fgtxt"><b style="color:${R.c}">Güte ${G} · ${R.n}</b>${more ? `<small>mit Steinen im Lager bis ${Gp}</small>` : ''}</div><div class="fgbar">${zones.join('')}${more ? `<i class="fgghost" style="width:${pc(Gp)}"></i>` : ''}<i class="fgfill" style="width:${pc(G)};--rc:${R.c}"></i>${FGQ.cut.map(c => `<i class="fgtick" style="left:${pc(c)}"></i>`).join('')}</div></div>`;
 }
 
 /* ── Werkstatt je Volk ── */
@@ -59135,8 +59157,11 @@ if (typeof forgeDeco === 'function') {
 }
 if (typeof forgeMountHTML === 'function') {
   forgeMountHTML = huelle('forgeMountHTML', forgeMountHTML, function (weiter, idx, sel) {
-    const h = weiter(idx, sel),
-      f = fvFac();
+    const f = fvFac(),
+      /* Gütebalken als Glutrinne in der Fassung, über der Werkbank (Florens, 10.12.: „die güteleiste ist in das
+         schmiedenfenster eingearbeitet, als grafik“) */
+      bar = sel && sel.length ? fgBarHTML(sel) : '',
+      h = bar ? weiter(idx, sel).replace('<div class="fmbank">', bar + '<div class="fmbank">') : weiter(idx, sel);
     return f ? h.replace('class="fmount ', `style="--fvc:${FVC[f]}" class="fmount fv fv-${f} `) : h;
   });
 }
@@ -59164,7 +59189,7 @@ function forgeWahlHTML(sel) {
   if (!P) return '';
   if (P.wesen) {
     const t = P.wesen.t;
-    return `<div class="fgw"><p class="note">✦ <b>Wesen-Rezept:</b> ${esc(U[t] ? U[t].n : '')} schließt sich deinem Heer an.</p></div>`;
+    return `<div class="fgw stafel"><p class="note">✦ <b>Wesen-Rezept:</b> ${esc(U[t] ? U[t].n : '')} schließt sich deinem Heer an.</p></div>`;
   }
   const R = RELI[P.id],
     kopf = P.rez >= 0 ? `✦✦ <b>Artefakt-Rezept:</b> ${esc(R.n)}` : `<b>${esc(R.n)}</b>`,
@@ -59181,7 +59206,7 @@ function forgeWahlHTML(sel) {
       .filter(Boolean)
       .map(t => `<p class="note">${t}</p>`)
       .join('');
-  return `<div class="fgw">${paarTxt}${knoepfe}<p class="note">Entsteht: ${kopf} – ${esc(relDescQ(P.id, P.q))}</p>${warn}</div>`;
+  return `<div class="fgw stafel">${paarTxt}${knoepfe}<p class="note">Entsteht: ${kopf} – ${esc(relDescQ(P.id, P.q))}</p>${warn}</div>`;
 }
 /* Wahl der Paar-Fähigkeit merken (für das Paar der aktuellen Steine) */
 function alcPaar(v) {

@@ -1,12 +1,12 @@
 /* Autobattler · Schmiede: Gütebalken und Werkstatt je Volk (Florens, 3.12., 21:56: „Gütebalken beim Erschaffen von
    Gegenständen. Noch mehr Grafik in der Schmiede/Alchemie. Volksspezifisch.“)
-   GÜTEBALKEN (unter der Fassung, sobald ein Werkstoff eingesetzt ist): die Gesamtgüte der Element-Steine (fgG,
+   GÜTEBALKEN (seit 10.12. als Glutrinne in der Fassung über der Werkbank, sobald ein Werkstoff eingesetzt ist): die Gesamtgüte der Element-Steine (fgG,
    17-forge.js) als Balken über die Seltenheitsstufen (Gewöhnlich … Legendär, Grenzen 6/10/15/20); dazu blass, wie weit
    es mit den besten freien Element-Steinen aus dem Lager noch gehen könnte (Artefakte gibt es seit 9.12. nur über Rezepte).
    WERKSTATT JE VOLK: auf der Werkbank der Fassung stehen zwei Stücke des eigenen Volkes (FFPV, Pixel wie 42-forge-fx.js),
    die Fassung trägt oben einen Streifen in der Farbe des Volkes, und der Bildstreifen „Schmiede“ (TABSC.ench) bekommt
    Dinge des Volkes dazu (Runen, Schädel, Kristalle, Wurzeln, Bottich …) und wird höher.
-   Hüllen um forgeHint, forgeDeco, forgeMountHTML und TABSC.ench.draw. Neues Volk: Teile werkfarbe, werkstuecke, werkszene (regVolkTeil). */
+   Hüllen um forgeDeco, forgeMountHTML und TABSC.ench.draw. Neues Volk: Teile werkfarbe, werkstuecke, werkszene (regVolkTeil). */
 
 /* ── Gütebalken ── */
 const FGQ = { max: 25, cut: [6, 10, 15, 20] };
@@ -34,15 +34,7 @@ function fgBarHTML(sel) {
       const b = i + 1 < A.length ? A[i + 1] : M;
       return `<i class="fgz" style="left:${pc(a)};width:calc(${pc(b)} - ${pc(a)});--zc:${RAR[i].c}"></i>`;
     });
-  return `<div class="fgq" title="Gesamtgüte der Element-Steine">
-    <div class="fgbar">${zones.join('')}${more ? `<i class="fgghost" style="width:${pc(Gp)}"></i>` : ''}<i class="fgfill" style="width:${pc(G)};--rc:${R.c}"></i>${FGQ.cut.map(c => `<i class="fgtick" style="left:${pc(c)}"></i>`).join('')}</div>
-    <div class="fgtxt"><b style="color:${R.c}">Güte ${G} · ${R.n}</b>${more ? ` · mit den besten Steinen im Lager bis ${Gp} (${rarOf(fgRarQ(Gp)).n})` : ''}</div>
-  </div>`;
-}
-{
-  forgeHint = huelle('forgeHint', forgeHint, function (weiter, sel) {
-    return weiter(sel) + (sel && sel.length ? fgBarHTML(sel) : '');
-  });
+  return `<div class="fgq" title="Gesamtgüte der Element-Steine${more ? ` – mit den besten Steinen im Lager bis ${Gp} (${rarOf(fgRarQ(Gp)).n})` : ''}"><div class="fgtxt"><b style="color:${R.c}">Güte ${G} · ${R.n}</b>${more ? `<small>mit Steinen im Lager bis ${Gp}</small>` : ''}</div><div class="fgbar">${zones.join('')}${more ? `<i class="fgghost" style="width:${pc(Gp)}"></i>` : ''}<i class="fgfill" style="width:${pc(G)};--rc:${R.c}"></i>${FGQ.cut.map(c => `<i class="fgtick" style="left:${pc(c)}"></i>`).join('')}</div></div>`;
 }
 
 /* ── Werkstatt je Volk ── */
@@ -69,8 +61,11 @@ if (typeof forgeDeco === 'function') {
 }
 if (typeof forgeMountHTML === 'function') {
   forgeMountHTML = huelle('forgeMountHTML', forgeMountHTML, function (weiter, idx, sel) {
-    const h = weiter(idx, sel),
-      f = fvFac();
+    const f = fvFac(),
+      /* Gütebalken als Glutrinne in der Fassung, über der Werkbank (Florens, 10.12.: „die güteleiste ist in das
+         schmiedenfenster eingearbeitet, als grafik“) */
+      bar = sel && sel.length ? fgBarHTML(sel) : '',
+      h = bar ? weiter(idx, sel).replace('<div class="fmbank">', bar + '<div class="fmbank">') : weiter(idx, sel);
     return f ? h.replace('class="fmount ', `style="--fvc:${FVC[f]}" class="fmount fv fv-${f} `) : h;
   });
 }

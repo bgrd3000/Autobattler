@@ -267,16 +267,12 @@ function alcCap(sel) {
   const w = (sel || []).find(isForm);
   return w ? 1 + forgeSlots(w) : ALCMAX;
 }
-/* Hinweis unter den Fassungen, solange ein Werkstoff gewählt ist */
+/* Hinweis unter den Fassungen, solange ein Werkstoff gewählt ist – nur, wenn noch etwas fehlt. Plätze und Güte zeigt die
+   Fassung selbst (Überschrift, Gütebalken in 42-forge-volk.js; Florens, 10.12.: „etwas kompakter“) */
 function forgeHint(sel) {
   const w = sel.find(isForm);
-  if (!w) return '';
-  const F = FORGE.form[w.k],
-    n = sel.filter(isElSt).length,
-    k = forgeSlots(w),
-    ok = forgeOk(sel),
-    G = fgG(sel.filter(isElSt).map(st => [RES[st.k].el, stQ(st)]));
-  return `<p class="note">${stName(w)}: ${SLN[F.sl]}, ${k} ${k === 1 ? 'Platz' : 'Plätze'} für Element-Steine (${n}/${k})${n ? ` · Güte ${G} (${rarOf(fgRarQ(G)).n})` : ''}${
-    ok ? '' : sel.some(st => !isForm(st) && !isElSt(st)) || sel.filter(isForm).length > 1 ? ' · nur ein Werkstoff und Element-Steine' : n ? '' : ' · setze Element-Steine dazu'
-  }</p>`;
+  if (!w || forgeOk(sel)) return '';
+  const n = sel.filter(isElSt).length,
+    fehlt = sel.some(st => !isForm(st) && !isElSt(st)) || sel.filter(isForm).length > 1 ? 'Nur ein Werkstoff und Element-Steine passen zusammen.' : n ? '' : 'Setze Element-Steine dazu.';
+  return fehlt ? `<p class="note">${fehlt}</p>` : '';
 }
