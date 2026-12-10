@@ -51,6 +51,7 @@ SZENEN = {
   'regeln':     ("__start(window.__VOLK); const d = document.createElement('div'); d.id = '__regeln'; d.className = 'rules'; d.innerHTML = rulesHTML(); d.style.cssText = 'position:absolute;left:0;top:0;width:100%;min-height:100%;background:#1b2128;color:#ddd;padding:10px;box-sizing:border-box;z-index:9999'; document.body.appendChild(d); scrollTo(0, 0);", None, 600),
 }
 # Alchemie und Armeelager als eigene Szenen (lange Seiten, für die gescrollte Prüfung)
+SZENEN['strategie'] = ("__start(window.__VOLK); autoDraft(); __k('go', 'deploy'); autoPlace(); S.stratM = true; render(); __zu();", None, 1200)
 SZENEN['alchemie'] = ("__start(window.__VOLK); autoDraft(); S.btab = 'ench'; render(); __zu();", None, 800)
 SZENEN['armeelager'] = ("__start(window.__VOLK); autoDraft(); S.btab = 'gear'; render(); __zu();", None, 800)
 # nur der Bildstreifen beim Rüsten (Kulisse des Volkes, claude/kulissen-detail.md) – am PC mit BREITE=1920 DPR=1
