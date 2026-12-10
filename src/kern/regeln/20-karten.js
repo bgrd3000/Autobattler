@@ -4,9 +4,10 @@
    Feldzugs. Besondere Karten kommen nie in die normale Auswahl (mapPool). */
 const MAPS = [...KARTEN];
 for (const k in ORTE) MAPS.push(ORTE[k].karte, { ...JSON.parse(JSON.stringify(ORTE[k].karte)), big: 1 });
-/* natürlicher formen (20-karten-natur.js), dann Raster → Schritte */
+/* natürlicher formen (20-karten-natur.js), Brücken (20-bruecken.js), dann Raster → Schritte */
 MAPS.forEach(M => {
   if (typeof kartNatur === 'function') kartNatur(M);
+  if (typeof kartBruecken === 'function') kartBruecken(M);
   mapScale(M);
 });
 /* Raster 80 × 100 → Schritte; große Karten im selben Raster, nur weiter gespreizt (auch für Karten aus späteren Modulen,
@@ -133,7 +134,9 @@ function bakeBase(mi) {
           u = dx * co + dy * si,
           v = -dx * si + dy * co,
           rr = Math.hypot(dx, dy);
-        if (k === 'tempel' && Math.abs(u) < z * 0.8 && Math.abs(v) < z * 0.5) t = TC.ruins;
+        if (k === 'bruecke') {
+          if (brueckeTrocken(u, v, z)) d = 0;
+        } else if (k === 'tempel' && Math.abs(u) < z * 0.8 && Math.abs(v) < z * 0.5) t = TC.ruins;
         else if (k === 'obelisk' && rr < z * 0.45) t = TC.rubble;
         else if (k === 'steinkreis' && rr > z * 0.78 && rr < z * 1.12) t = TC.ruins;
         else if (k === 'turm' && rr < z * 0.62) t = TC.ruins;

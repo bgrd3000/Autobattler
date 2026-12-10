@@ -752,7 +752,7 @@ function actColumn(A, goal, dx, dy) {
           (MVX.ecol && u.edgeB && u.w > 8) ||
           (!clearLine(u.cls, u.x, u.y, goal.x, goal.y) && nearWater(u, 16, CL[u.cls].wd * 0.8))),
       /* festgefahren am Hindernis (21-bewegung.js) */
-      stuck = bewColHold(u) && !foesA.some(o => gapAB(u, o) <= 8),
+      stuck = bewColHold(u) && !foesA.some(o => gapAB(u, o) <= (BEWX.furtFest ? BEWX.kolFeind : 8)),
       /* blockiert (Freund, Turm, Engstelle): schmal werden und vorbeifließen – auch nahe am Feind,
          solange kein Feind direkt dran ist */
       jam = (u.blkT || 0) > CTX.t && !u.pin && !foesA.some(o => gapAB(u, o) <= 8) && !lineKeep(u),

@@ -292,6 +292,40 @@ function paintMarks(g, R, PX) {
       ),
     INK = 'rgba(30,22,14,.85)';
   const DRAW = {
+    /* Steinbrücke (20-bruecken.js): Länge 2z quer über den Fluss (x), Fahrbahn BRUECKE.breit (y); Pfeiler mit
+       Wellenbrechern, Brüstungen, Steinreihen quer zur Fahrtrichtung, Erdrampen an beiden Ufern */
+    bruecke(z) {
+      const b = BRUECKE.breit / 2,
+        st = ['#8f897d', '#9c9688', '#857f73', '#a39d8f'];
+      /* Erdrampen: laufen vom Brückenkopf breiter werdend ins Land */
+      for (const sg of [-1, 1])
+        poly([[sg * (z - 0.5), -b], [sg * (z + 3), -b - 1.4], [sg * (z + 3), b + 1.4], [sg * (z - 0.5), b]], 'rgba(120,98,66,.55)');
+      /* Pfeiler mit Wellenbrechern (stehen im Wasser, ragen seitlich heraus) */
+      for (const f of [-0.3, 0.3]) {
+        const x = f * z * 2;
+        for (const sg of [-1, 1]) {
+          shadow(() => poly([[x - 1.2, sg * b], [x + 1.2, sg * b], [x, sg * (b + 1.8)]], 'rgba(20,14,8,.4)'));
+          poly([[x - 1.2, sg * b], [x + 1.2, sg * b], [x, sg * (b + 1.8)]], '#6f695f', INK, 0.1);
+        }
+      }
+      shadow(() => rect(0, 0, z * 2, b * 2 + 1.4, 'rgba(20,14,8,.42)'), 0.6, 0.9);
+      /* Fahrbahn: Steinreihen quer zur Fahrtrichtung, je Reihe versetzte Fugen */
+      rect(0, 0, z * 2, b * 2, st[0], INK, 0.12);
+      const n = Math.max(4, Math.round(z * 2));
+      for (let r = 0; r < n; r++) {
+        const x = -z + (r + 0.5) * ((z * 2) / n);
+        rect(x, 0, (z * 2) / n - 0.12, b * 2 - 0.2, st[(r * 7 + 3) % 4]);
+        for (let y = -b + (r % 2 ? 1.1 : 2); y < b - 0.6; y += 2.2) rect(x, y, (z * 2) / n - 0.12, 0.12, 'rgba(50,42,32,.45)');
+      }
+      /* ausgefahrene Spur in der Mitte */
+      rect(0, 0, z * 2 - 0.4, b * 0.7, 'rgba(110,92,66,.22)');
+      /* Brüstungen mit Deckstein, Pfosten über den Pfeilern */
+      for (const sg of [-1, 1]) {
+        rect(0, sg * (b + 0.35), z * 2 + 0.4, 1, '#6f695f', INK, 0.12);
+        rect(0, sg * (b + 0.2), z * 2 - 0.2, 0.3, '#bdb5a5');
+        for (const f of [-1, -0.3, 0.3, 1]) rect(f * z * (Math.abs(f) === 1 ? 0.98 : 2), sg * (b + 0.35), 1.1, 1.5, '#7e786e', INK, 0.1);
+      }
+    },
     tempel(z) {
       const w = z * 1.6,
         h = z;

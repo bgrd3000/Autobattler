@@ -3,8 +3,8 @@
    kartNatur(M) formt jede Karte beim Zusammenstellen (20-karten.js, vor mapScale, Raster 80 × 100) – die Kartendaten in
    den Dateien bleiben, wie sie sind. Der Zufall ist je Kartenname fest gesät: jede Karte sieht immer gleich aus
    (Mehrspieler, Wiedergabe), die große Fassung eines Ortes wie die kleine.
-   - Flüsse: Ecken gerundet (Chaikin), dann Mäander quer zur Laufrichtung; Furten (Tiefe < 1), ihre Nachbarpunkte und
-     die Enden bleiben fest (sonst würden Furten schmaler – t_karten „Furt: alle Klassen kommen hinüber“).
+   - Flüsse: Ecken gerundet (Chaikin), Furten entlang des Flusses um NATUR.furt verbreitert, dann Mäander quer zur
+     Laufrichtung; Furten (Tiefe < 1), ihre Nachbarpunkte und die Enden bleiben fest (sonst würden Furten schmaler – t_karten „Furt: alle Klassen kommen hinüber“).
    - Symmetrie: Gegenstücke werden einzeln etwas verschoben und in der Größe verändert (Deckung bleibt im Mittel gleich).
    - Wälder und Hügel: runde Flecken werden gestreckt und gedreht (Waldstreifen, Höhenzüge), große Wälder bekommen
      einen Ausläufer.
@@ -23,7 +23,12 @@ const NATUR = {
   aus: 8 /* Wälder ab diesem Radius bekommen einen Ausläufer */,
   huegel: [1.2, 2.2] /* Streckung runder Hügel */,
   feld: [2, 0.15] /* Felder: Versatz, Größe ± Anteil */,
-  see: 0.2 /* Seen: Halbachsen ± Anteil */
+  see: 0.2 /* Seen: Halbachsen ± Anteil */,
+  /* Furten breiter (Florens, 10.12.: „furten breiter machen“, claude/furten.md): das Tiefenprofil um jede Furtmitte wird
+     entlang des Flusses um diesen Faktor gestreckt – die seichte Stelle wird so viel länger, die Tiefe in ihrer Mitte
+     bleibt. Gemessen (tools/furten.js, 25 Karten): Nahkampf im Mittel nach 25 s statt 31 s, Stau −⅓. 1 = wie bis 0.23. */
+  furt: 2,
+  furtTief: 10 /* zwischen zwei Furten bleibt so viel tiefes Wasser (Raster), höchstens so viel wie vorher */
 };
 /* fester Zufall je Name (FNV-1a + mulberry32) */
 function natRng(s) {
@@ -67,10 +72,66 @@ function natTeil(P) {
   }
   return Q;
 }
+/* Furten breiter: Mitte jeder Furt = Mitte der tiefsten Stelle eines zusammenhängenden Laufs mit Tiefe < 1, ihr Rand
+   links und rechts dort, wo die Tiefe nicht mehr steigt. Jeder Punkt nimmt die Tiefe, die das alte Profil im Abstand
+   (Lauflänge zur Mitte) / k hatte, wenn sie flacher ist. k ist NATUR.furt, aber zwischen zwei Furten bleibt tiefes Wasser
+   von mindestens NATUR.furtTief Raster (oder so viel wie vorher, wenn es weniger war) – sonst würden Inselringe und
+   Flüsse mit dicht liegenden Furten ganz seicht. */
+function natFurt(P) {
+  const K = NATUR.furt || 1;
+  if (K === 1) return P;
+  const n = P.length,
+    s = [0];
+  for (let i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const d0 = P.map(p => p[2]),
+    F = [];
+  for (let i = 0; i < n; i++) {
+    if (d0[i] >= 1) continue;
+    let j = i;
+    while (j + 1 < n && d0[j + 1] < 1) j++;
+    const mn = Math.min(...d0.slice(i, j + 1));
+    let a = i,
+      b = j;
+    while (d0[a] > mn) a++;
+    while (d0[b] > mn) b--;
+    /* Rand: so weit die Tiefe von der Furt weg noch steigt */
+    let l = i,
+      r = j;
+    while (l > 0 && d0[l - 1] > d0[l]) l--;
+    while (r < n - 1 && d0[r + 1] > d0[r]) r++;
+    F.push({ c: (s[a] + s[b]) / 2, l: s[l], r: s[r] });
+    i = j;
+  }
+  if (!F.length) return P;
+  /* Faktor je Furt: das tiefe Stück zu jedem Nachbarn schrumpft höchstens auf furtTief */
+  F.forEach(f => (f.k = K));
+  for (let q = 0; q + 1 < F.length; q++) {
+    const A = F[q],
+      B = F[q + 1],
+      D = B.l - A.r,
+      wachs = A.r - A.c + (B.c - B.l);
+    if (wachs <= 0) continue;
+    const k = 1 + Math.max(0, D - Math.min(D, NATUR.furtTief)) / wachs;
+    A.k = Math.min(A.k, k);
+    B.k = Math.min(B.k, k);
+  }
+  /* altes Profil an der Lauflänge q (linear zwischen den Punkten) */
+  const tiefe = q => {
+    if (q <= 0) return d0[0];
+    for (let i = 1; i < n; i++) if (s[i] >= q) return d0[i - 1] + (d0[i] - d0[i - 1]) * ((q - s[i - 1]) / (s[i] - s[i - 1] || 1));
+    return d0[n - 1];
+  };
+  /* nur innerhalb des eigenen Profils (l … r) – sonst griffe eine Furt auf die Nachbarfurt durch */
+  const furtT = (f, si) => {
+    const q = f.c + (si - f.c) / f.k;
+    return q >= f.l && q <= f.r ? tiefe(q) : 99;
+  };
+  return P.map((p, i) => [p[0], p[1], Math.min(p[2], ...F.map(f => furtT(f, s[i])))]);
+}
 function natFluss(R, rnd) {
   let P = R.p.map(p => [p[0], p[1], p[2] == null ? 2 : p[2]]);
   for (let k = 0; k < NATUR.glatt; k++) P = natRund(P);
-  P = natTeil(P);
+  P = natFurt(natTeil(P));
   /* Lauflänge und Stellen, an denen der Fluss ruhig bleiben muss (Enden, Furten) */
   const s = [0];
   for (let i = 1; i < P.length; i++) s.push(s[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
