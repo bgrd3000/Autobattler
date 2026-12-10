@@ -13,7 +13,7 @@ regEinheiten('zw', {
     zKA: { r: 'ep', role: 'artillerie', fm: 'line', n: 'Bronzekanone', fac: 'zw', tier: 1, hp: 10, atk: 4, arm: 0, ini: 1, val: 4, spd: 2.5, cls: 'siege', tr: 4, rk: 1, sym: 'u-cannon', meta: ['siege'], line: 5, thru: 1, crush: 1, lpm: 2.52, den: 1, dis: 4, vis: 5 },
     zMO: { r: 'tu', role: 'magier', fm: 'line', waffe: 'staff', n: 'Runenpriester', fac: 'zw', tier: 1, hp: 25, atk: 2, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 18, rk: 3, sym: 'u-fist', meta: ['morale'], heal: 3, lpm: 1.37, den: 2, dis: 5 },
     zTK: { r: 'tt', role: 'schwer', fm: 'line', n: 'Steinkrieger', fac: 'zw', tier: 1, hp: 43, atk: 2, arm: 3, ini: 1, val: 3, spd: 3, cls: 'heavy', tr: 36, rk: 4, sym: 'ic-cgolem', meta: ['drill'], rhalf: 1, lpm: 1.19, dx: 'belebte Krieger aus gemeißeltem Stein, unermüdlich', den: 6, dis: 8, wp: 'spear', bd: 'hvy' },
-    zGD: { r: 'es', role: 'linie', fm: 'line', n: 'Bergkönigsgarde', fac: 'zw', tier: 1, hp: 45, atk: 6, arm: 3, ini: 3, val: 4, spd: 4, cls: 'heavy', tr: 11, rk: 3, sym: 'ic-PA', meta: ['camp'], shield: 1, lpm: 4.08, dx: 'Leibwache des Bergkönigs in Plattenpanzer', den: 5, dis: 7, wp: 'pike', bd: 'hvy' }
+    zGD: { r: 'es', role: 'linie', fm: 'line', n: 'Bergkönigsgarde', fac: 'zw', tier: 1, hp: 45, atk: 5, arm: 3, ini: 3, val: 4, spd: 4, cls: 'heavy', tr: 11, rk: 3, sym: 'ic-PA', meta: ['camp'], shield: 1, lpm: 4.08, dx: 'Leibwache des Bergkönigs in Plattenpanzer', den: 5, dis: 7, wp: 'pike', bd: 'hvy' }
   },
   /* Kombinationen · Stufe 2: par = Eltern */
   stufe2: {

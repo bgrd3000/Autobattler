@@ -53,22 +53,22 @@
     dis: -1,
     all: { unbr: 1 },
     units: {
-      gTS: { n: 'Totholzspeere', r: 'eh', role: 'speere', hp: 34, atk: 3, arm: 2, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 44, rk: 4, meta: ['camp'], pike: 2, wp: 'spear', ic: 'spear+thorn', dx: 'Speere aus geschältem Totholz, die Spitzen im Feuer gehärtet' },
-      gGD: { n: 'Geisterdryaden', r: 'au', role: 'plaenkler', hp: 16, atk: 3, arm: 0, ini: 6, val: 3, spd: 6, cls: 'foot', tr: 24, rk: 3, meta: ['hunt'], skir: 1, rng: 1.6, vis: 3, stealth: 1, wp: 'jav', ic: 'ghost+leaf', dx: 'Geister der Bäume, die einst hier standen – im Totholz kaum zu sehen' },
-      gDB: { n: 'Dornbogner', r: 'hn', role: 'schuetzen', hp: 14, atk: 2, arm: 0, ini: 3, val: 2, spd: 4, cls: 'foot', tr: 36, rk: 3, meta: ['hunt'], rng: 2.2, wp: 'bow', ic: 'bow+thorn', dx: 'Bogenschützen mit Pfeilen aus Schwarzdorn' },
-      gKS: { n: 'Krähenschwarm', r: 'la', role: 'flieger', hp: 16, atk: 3, arm: 0, ini: 7, val: 3, spd: 9, cls: 'fly', fly: 1, tr: 16, rk: 2, meta: ['scent'], hunt: 2, wp: '', ic: 'crow', dx: 'Aaskrähen, die den Verwundeten die Augen aushacken' },
-      gGH: { n: 'Geisterhirsche', r: 'co', role: 'leicht', hp: 22, atk: 5, arm: 0, ini: 7, val: 3, spd: 9, cls: 'beast', tr: 14, rk: 2, meta: ['recon'], hunt: 1, wp: '', bk: 'stag', ic: 'stag', dx: 'Bleiche Hirsche aus Nebel und Knochen, schneller als jeder Reiter' },
-      gTJ: { n: 'Totenjäger', r: 'eo', role: 'reiter', hp: 29, atk: 7, arm: 2, ini: 4, val: 4, spd: 7, cls: 'cav', tr: 15, rk: 2, meta: ['morale'], charge: 1, wp: 'spear', mnt: 'stag', ic: 'm:stag|spear', dx: 'Jäger, die nach dem Tod nicht aufhören konnten – auf Hirschskeletten' },
-      gPH: { n: 'Pilzhexer', r: 'uk', role: 'magier', hp: 16, atk: 1, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 10, rk: 3, meta: ['weather'], rng: 3, plague: 1, wp: 'staff', ic: 'b:mushroom|staff', dx: 'Hexer, die Sporenwolken aus Totenpilzen werfen' },
+      gTS: { n: 'Totholzspeere', r: 'eh', role: 'speere', hp: 45, atk: 4, arm: 2, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 44, rk: 4, meta: ['camp'], pike: 2, wp: 'spear', ic: 'spear+thorn', dx: 'Speere aus geschältem Totholz, die Spitzen im Feuer gehärtet' },
+      gGD: { n: 'Geisterdryaden', r: 'au', role: 'plaenkler', hp: 20, atk: 3, arm: 0, ini: 6, val: 3, spd: 6, cls: 'foot', tr: 24, rk: 3, meta: ['hunt'], skir: 1, rng: 1.6, vis: 3, stealth: 1, wp: 'jav', ic: 'ghost+leaf', dx: 'Geister der Bäume, die einst hier standen – im Totholz kaum zu sehen' },
+      gDB: { n: 'Dornbogner', r: 'hn', role: 'schuetzen', hp: 16, atk: 2, arm: 0, ini: 3, val: 2, spd: 4, cls: 'foot', tr: 36, rk: 3, meta: ['hunt'], rng: 2.2, wp: 'bow', ic: 'bow+thorn', dx: 'Bogenschützen mit Pfeilen aus Schwarzdorn' },
+      gKS: { n: 'Krähenschwarm', r: 'la', role: 'flieger', hp: 20, atk: 3, arm: 0, ini: 7, val: 3, spd: 9, cls: 'fly', fly: 1, tr: 16, rk: 2, meta: ['scent'], hunt: 2, wp: '', ic: 'crow', dx: 'Aaskrähen, die den Verwundeten die Augen aushacken' },
+      gGH: { n: 'Geisterhirsche', r: 'co', role: 'leicht', hp: 26, atk: 5, arm: 0, ini: 7, val: 3, spd: 9, cls: 'beast', tr: 14, rk: 2, meta: ['recon'], hunt: 1, wp: '', bk: 'stag', ic: 'stag', dx: 'Bleiche Hirsche aus Nebel und Knochen, schneller als jeder Reiter' },
+      gTJ: { n: 'Totenjäger', r: 'eo', role: 'reiter', hp: 34, atk: 8, arm: 2, ini: 4, val: 4, spd: 7, cls: 'cav', tr: 15, rk: 2, meta: ['morale'], charge: 1, wp: 'spear', mnt: 'stag', ic: 'm:stag|spear', dx: 'Jäger, die nach dem Tod nicht aufhören konnten – auf Hirschskeletten' },
+      gPH: { n: 'Pilzhexer', r: 'uk', role: 'magier', hp: 20, atk: 1, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 10, rk: 3, meta: ['weather'], rng: 3, plague: 1, wp: 'staff', ic: 'b:mushroom|staff', dx: 'Hexer, die Sporenwolken aus Totenpilzen werfen' },
       /* Baumwesen (Florens, 4.12.: „mehr Wald Elemente … absetzen in Spielstil und Aussehen“): langsam, zäh, wachsen nach
          und pflanzen Totholz, wo sie stehen (tree, siehe battle.fx) */
-      gKN: { n: 'Knorrlinge', r: 'hl', role: 'schwer', hp: 32, atk: 4, arm: 2, ini: 2, val: 4, spd: 3, cls: 'heavy', tr: 18, rk: 3, meta: ['camp'], tree: 1, bd: 'giant', wp: '', ic: 'tree+root', dx: 'Knorrige Strünke, die sich auf ihren Wurzeln vorwärtsschieben' },
+      gKN: { n: 'Knorrlinge', r: 'hl', role: 'schwer', hp: 45, atk: 5, arm: 2, ini: 2, val: 4, spd: 3, cls: 'heavy', tr: 18, rk: 3, meta: ['camp'], tree: 1, bd: 'giant', wp: '', ic: 'tree+root', dx: 'Knorrige Strünke, die sich auf ihren Wurzeln vorwärtsschieben' },
       /* Stufe 2 */
       gDW: { n: 'Dornwall', par: ['gTS', 'gTS'], role: 'speere', pike: 3, icon: 'shspear', wp: 'spear', ic: 'pole+thorn', dx: 'Totholzspeere in einer Hecke aus Dornen' },
-      gFJ: { n: 'Fahle Jagd', par: ['gGH', 'gTJ'], role: 'reiter', impact: 1, charge: 1, icon: 'skull', mnt: 'stag', wp: 'spear', ic: 'm:stag|skull', dx: 'Die Jagd der Toten: Hörner, die keiner bläst, und Hirsche ohne Fleisch' },
+      gFJ: { n: 'Fahle Jagd', par: ['gGH', 'gTJ'], role: 'reiter', hp: 52, impact: 1, charge: 1, icon: 'skull', mnt: 'stag', wp: 'spear', ic: 'm:stag|skull', dx: 'Die Jagd der Toten: Hörner, die keiner bläst, und Hirsche ohne Fleisch' },
       gMH: { n: 'Moderhexen', par: ['gPH', 'gPH'], role: 'magier', mend: 3, icon: 'leafstaff', wp: 'staff', ic: 'b:mushroom|hood', dx: 'Pilzhexer, die Moder in neues Wachstum wenden' },
-      gBS: { n: 'Baumschrate', par: ['gKN', 'gKN'], role: 'linie', hp: 52, tree: 1, rg: 1, bd: 'giant', wp: '', icon: 'wall', ic: 'x:tree,root', dx: 'Knorrlinge, die zu Schraten gewachsen sind – wo sie stehen, wächst Totholz' },
-      gKW: { n: 'Krähenwolke', par: ['gKS', 'gKS'], role: 'flieger', snipe: 1, icon: 'eye', wp: '', ic: 't:crow', dx: 'Eine Wolke aus Krähen, die sich im Sturzflug auf die Anführer stürzt' },
+      gBS: { n: 'Baumschrate', par: ['gKN', 'gKN'], role: 'linie', hp: 58, tree: 1, rg: 1, bd: 'giant', wp: '', icon: 'wall', ic: 'x:tree,root', dx: 'Knorrlinge, die zu Schraten gewachsen sind – wo sie stehen, wächst Totholz' },
+      gKW: { n: 'Krähenwolke', par: ['gKS', 'gKS'], role: 'flieger', hp: 34, snipe: 1, icon: 'eye', wp: '', ic: 't:crow', dx: 'Eine Wolke aus Krähen, die sich im Sturzflug auf die Anführer stürzt' },
       /* Stufe 3: brauchen beim Kombinieren einen Dunkelheit- oder Wasser-Stein (needEl, 19-volk.js). Grundsteine statt
          Tod/Leben (Florens, 2.12., 19:30/20:20): die seltenen Steine kamen nur etwa einmal in 40 Drafts */
       gUR: { n: 'Der Uralte', par: ['gBS', 'gBS'], role: 'monster', needEl: 'D', spd: 3, tree: 1, rg: 2, dread: 1, cls: 'giant', tr: 1, bd: 'giant', wp: '', icon: 'world', ic: 'k:tree', dx: 'Der älteste Baum des Hains, ein Wald auf Wurzeln. Wo er steht, wächst der Wald mit' },

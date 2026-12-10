@@ -8,12 +8,12 @@ regEinheiten('ba', {
   volk: { n: 'Barbaren', d: 'Raubzüge, Bestien und Raserei. Wenig Rüstung, viel Wucht.', dis: -1 },
   /* Grundeinheiten: r = Rezept (zwei Rohstoffe) */
   grund: {
-    bAX: { r: 'ee', role: 'linie', fm: 'line', n: 'Axtkrieger', fac: 'ba', tier: 1, hp: 28, atk: 7, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 45, rk: 5, sym: 'u-axe', meta: ['drill'], br: 1, lpm: 0.63, den: 2, dis: 4, wp: 'axe', bd: 'inf' },
+    bAX: { r: 'ee', role: 'linie', fm: 'line', n: 'Axtkrieger', fac: 'ba', tier: 1, hp: 31, atk: 7, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 45, rk: 5, sym: 'u-axe', meta: ['drill'], br: 1, lpm: 0.69, den: 2, dis: 4, wp: 'axe', bd: 'inf' },
     bSH: { r: 'eh', role: 'schwer', fm: 'line', n: 'Schildträger', fac: 'ba', tier: 1, hp: 48, atk: 2, arm: 6, ini: 2, val: 3, spd: 3.5, cls: 'heavy', tr: 56, rk: 4, sym: 'ic-SI', meta: ['camp'], rhalf: 1, lpm: 0.85, den: 6, dis: 5, wp: 'shield', bd: 'hvy' },
-    bRE: { r: 'lo', role: 'leicht', fm: 'wedge', n: 'Steppenreiter', fac: 'ba', tier: 1, hp: 25, atk: 5, arm: 2, ini: 6, val: 2, spd: 7, cls: 'cav', tr: 30, rk: 2, sym: 'ic-LK', meta: ['recon'], charge: 1, vis: 4, lpm: 0.83, den: 5, dis: 5, wp: 'spear', bd: 'cav' },
-    bHU: { r: 'cl', role: 'leicht', fm: 'line', n: 'Kriegshunde', fac: 'ba', tier: 1, hp: 25, atk: 6, arm: 0, ini: 7, val: 3, spd: 9, cls: 'beast', tr: 27, rk: 3, sym: 'ic-HU', meta: ['scent'], hunt: 2, vis: 3, lpm: 0.92, den: 3, dis: 1 },
+    bRE: { r: 'lo', role: 'leicht', fm: 'wedge', n: 'Steppenreiter', fac: 'ba', tier: 1, hp: 28, atk: 5, arm: 2, ini: 6, val: 2, spd: 7, cls: 'cav', tr: 30, rk: 2, sym: 'ic-LK', meta: ['recon'], charge: 1, vis: 4, lpm: 0.93, den: 5, dis: 5, wp: 'spear', bd: 'cav' },
+    bHU: { r: 'cl', role: 'leicht', fm: 'line', n: 'Kriegshunde', fac: 'ba', tier: 1, hp: 28, atk: 6, arm: 0, ini: 7, val: 3, spd: 9, cls: 'beast', tr: 27, rk: 3, sym: 'ic-HU', meta: ['scent'], hunt: 2, vis: 3, lpm: 1.04, den: 3, dis: 1 },
     bSC: { r: 'cu', role: 'magier', fm: 'line', waffe: 'staff', n: 'Knochenschamane', fac: 'ba', tier: 1, hp: 17, atk: 2, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 18, rk: 3, sym: 'ic-KL', meta: ['morale'], heal: 5, lpm: 0.92, den: 2, dis: 3 },
-    bSP: { r: 'hl', role: 'speere', fm: 'line', bild: 'spear+shield', tier: 1, n: 'Speerträger', fac: 'ba', meta: ['camp'], hp: 36, atk: 3, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 48, rk: 4, sym: 'u-lance', pike: 2, wp: 'spear', dx: 'Krieger mit Eschenspeer und Rundschild', lpm: 0.76, den: 3, dis: 3 }
+    bSP: { r: 'hl', role: 'speere', fm: 'line', bild: 'spear+shield', tier: 1, n: 'Speerträger', fac: 'ba', meta: ['camp'], hp: 42, atk: 3, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 48, rk: 4, sym: 'u-lance', pike: 2, wp: 'spear', dx: 'Krieger mit Eschenspeer und Rundschild', lpm: 0.88, den: 3, dis: 3 }
   },
   /* Kombinationen · Stufe 2: par = Eltern */
   stufe2: {
@@ -21,7 +21,7 @@ regEinheiten('ba', {
     bHZ: { role: 'leicht', fm: 'line', krit: { crit: 0.2, drop: 'br' }, eigen: { br: 1 }, n: 'Hetzreiter', fac: 'ba', tier: 2, par: ['bRE', 'bHU'], icon: 'wolf', hp: 40, atk: 8, arm: 0, ini: 7, val: 5, meta: ['recon', 'scent'], vis: 4, spd: 8.6, cls: 'cav', tr: 26, rk: 2, lpm: 1.55, den: 3, dis: 5, crit: 0.2 },
     bAR: { role: 'magier', fm: 'line', eigen: { rg: 2 }, n: 'Ahnenrufer', fac: 'ba', tier: 2, par: ['bSC', 'bHU'], icon: 'leafstaff', hp: 50, atk: 3, arm: 0, ini: 3, val: 7, meta: ['morale', 'weather'], vis: 3, rng: 3, heal: 6, spd: 3.8, cls: 'foot', tr: 12, rk: 3, lpm: 4.19, den: 2, dis: 4 },
     bKH: { role: 'schwer', fm: 'tight', waffe: 'axe', eigen: { aura: 1, ward: 1 }, n: 'Eidgeschworene', fac: 'ba', tier: 2, par: ['bSH', 'bSH'], icon: 'laurel', hp: 47, atk: 6, arm: 3, ini: 3, val: 7, meta: ['morale', 'camp'], spd: 4.3, cls: 'heavy', tr: 27, rk: 4, lpm: 1.75, banner: 1, den: 6, dis: 6 },
-    bSD: { role: 'speere', fm: 'line', bild: 'r:spear', tier: 2, n: 'Speerhorde', fac: 'ba', hp: 57, atk: 5, arm: 1, ini: 5, val: 5, spd: 5, cls: 'foot', tr: 90, rk: 4, icon: 'spear', pike: 3, wp: 'spear', dx: 'Speerträger in einem dichten Haufen', meta: ['camp', 'loot'], lpm: 0.63, par: ['bSP', 'bSP'], den: 3, dis: 4 },
+    bSD: { role: 'speere', fm: 'line', bild: 'r:spear', tier: 2, n: 'Speerhorde', fac: 'ba', hp: 62, atk: 5, arm: 1, ini: 5, val: 5, spd: 5, cls: 'foot', tr: 90, rk: 4, icon: 'spear', pike: 3, wp: 'spear', dx: 'Speerträger in einem dichten Haufen', meta: ['camp', 'loot'], lpm: 0.69, par: ['bSP', 'bSP'], den: 3, dis: 4 },
     bBA: { role: 'monster', fm: 'line', n: 'Höhlenbären', fac: 'ba', tier: 2, par: ['bHU', 'bHU'], hp: 62, atk: 8, arm: 1, ini: 4, val: 6, spd: 6.5, cls: 'beast', tr: 11, rk: 3, icon: 'bear', meta: ['morale'], lpm: 5.64, fear: 1, den: 3, dis: 1, dx: 'Höhlenbären, von der Hundemeute aus dem Bau getrieben' }
   },
   /* Kombinationen · Stufe 3 */
