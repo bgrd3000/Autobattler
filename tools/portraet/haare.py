@@ -56,15 +56,18 @@ class Kopf:
         return best
 
 
-def kappe(k, g, fuelle, mitte, seite, unten=None, rnd=None, rand=0.0, kurve=2.0):
+def kappe(k, g, fuelle, mitte, seite, unten=None, rnd=None, rand=0.0, kurve=2.0, pony=None):
     """Haarkappe: Schädel plus Fülle; im Gesicht nur oberhalb des Haaransatzes (mitte über der Stirn, seite an der
-    Schläfe), außen bis Zeile unten. rand > 0: unruhiger Außenrand (Locken, wilde Mähne)."""
+    Schläfe), außen bis Zeile unten. rand > 0: unruhiger Außenrand (Locken, wilde Mähne).
+    pony = Zeile: Pony über die ganze Stirn (Florens, 10.12.), gerade bis an die Schläfen, unten Strähnenspitzen."""
     unten = seite if unten is None else unten
     for y in range(0, N):
         for x in range(N):
             dx = abs(x - MITTE)
             if k.drin(x, y):
                 ansatz = mitte + (seite - mitte) * min(1, dx / k.hmax) ** kurve
+                if pony is not None:
+                    ansatz = max(ansatz, pony + (1 if x % 3 == 1 else 0))
                 if y < ansatz:
                     g[(x, y)] = 'H'
             elif y < unten:
@@ -141,7 +144,7 @@ def straehnen(g, k, rnd, px=None, py=None, dichte=1.0, senkrecht_ab=None):
 def rand(g, k):
     """Umriss: Rand zum Grund o, Rand zum Gesicht j (weicher Übergang zur Haut)"""
     for (x, y), ch in list(g.items()):
-        if ch not in 'Hhj':
+        if ch not in 'HhjW':
             continue
         nb = [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]
         if any(p not in g for p in nb):
@@ -151,12 +154,12 @@ def rand(g, k):
 
 # ---------- die Frisuren (Maße für den Menschenkopf, Scheitel bei 7, Augen bei 19, Kinn bei 32) ----------
 def kurz(k, g, r):
-    kappe(k, g, 1.2, k.top + 6, 17, unten=17)
+    kappe(k, g, 1.2, k.top + 6, 17, unten=17, pony=15)
     straehnen(g, k, r)
 
 
 def seite(k, g, r):
-    kappe(k, g, 1.4, k.top + 5.5, 17, unten=17)
+    kappe(k, g, 1.4, k.top + 5.5, 17, unten=17, pony=14)
     for x in range(int(MITTE) - 7, int(MITTE) + 2):  # Seitenscheitel: Welle über der Stirn
         y = k.top + 4 + int(2 * math.sin((x - MITTE + 7) / 9 * math.pi))
         for yy in range(k.top, y + 1):
@@ -192,26 +195,26 @@ def geschoren(k, g, r):  # Stoppeln: dünne Kappe, viel Haut scheint durch
 
 def lang(k, g, r, bis=37, breite=4):
     """lang: schlanke Kappe, die seitlich die Ohren deckt; die Masse fällt hinter Kopf, Hals und Schultern gerade herab"""
-    kappe(k, g, 1.4, k.top + 6, 17, unten=21)
+    kappe(k, g, 1.4, k.top + 6, 17, unten=21, pony=15)
     nacken(k, 12, bis, breite, r)
     straehnen(g, k, r)
 
 
 def elf(k, g, r, bis=34):
-    kappe(k, g, 1.2, k.top + 5.5, 15, unten=19)
+    kappe(k, g, 1.2, k.top + 5.5, 15, unten=19, pony=14)
     nacken(k, 11, bis, 4.2, r, zipfel=1)
     straehnen(g, k, r, dichte=1.2)
 
 
 def locken(k, g, r):
-    kappe(k, g, 2.4, k.top + 5.5, 17, unten=19, rnd=r, rand=1.0)
+    kappe(k, g, 2.4, k.top + 5.5, 17, unten=19, rnd=r, rand=1.0, pony=14)
     for (x, y) in list(g):  # Locken: kleine Ringe
         if g[(x, y)] == 'H' and ((x // 3) + (y // 3)) % 2 == 0 and (x % 3, y % 3) in ((0, 0), (1, 0), (0, 1)):
             g[(x, y)] = 'h'
 
 
 def wild(k, g, r):
-    kappe(k, g, 2.0, k.top + 5.5, 18, unten=20, rnd=r, rand=0.8)
+    kappe(k, g, 2.0, k.top + 5.5, 18, unten=20, rnd=r, rand=0.8, pony=14)
     for i in range(7):  # abstehende Büschel als Keile
         a = math.pi * (0.08 + 0.84 * i / 6)
         lang_ = 4 + int(r() * 3)
@@ -256,26 +259,39 @@ def knoten(k, g, r, gross=False):
 
 
 def zoepfe(k, g, r, bis=40):
-    kappe(k, g, 1.2, k.top + 6, 15, unten=16)
+    """zwei geflochtene Zöpfe hinter den Ohren nach vorn über die Schultern: Glieder wechselnd links/rechts versetzt,
+    nach unten schmaler, mit Lederband und kleinem Pinsel am Ende"""
+    kappe(k, g, 1.2, k.top + 6, 15, unten=16, pony=15)
     w = k.hw(19) or k.hmax
-    for y in range(15, bis):
-        for s in (-1, 1):
-            cx = MITTE + s * (w + 2.6)
-            for x in range(int(cx - 3), int(cx + 4)):
-                if abs(x + 0.5 - cx) <= 2.4:
-                    # Flechtmuster: schräge Glieder
-                    g[(x, y)] = 'h' if (y + (x - int(cx)) * s) % 4 == 0 else 'H'
-    for s in (-1, 1):  # Band am Ende
-        cx = MITTE + s * (w + 2.6)
-        for x in range(int(cx - 3), int(cx + 4)):
-            if abs(x + 0.5 - cx) <= 2.4:
-                g[(x, bis)] = 'j'
+    for s_ in (-1, 1):
+        cx0 = MITTE + s_ * (w + 2.2)
+        y = 16
+        i = 0
+        while y < bis - 3:
+            t = (y - 16) / (bis - 16)
+            rad = 2.8 - 0.8 * t
+            cx = cx0 + (0.6 if i % 2 else -0.6) * s_
+            for yy in range(y - 1, y + 4):
+                for x in range(int(cx - 4), int(cx + 5)):
+                    e = ((x + 0.5 - cx) / rad) ** 2 + ((yy + 0.5 - (y + 1.5)) / 2.3) ** 2
+                    if e <= 1:
+                        g[(x, yy)] = 'h' if yy >= y + 3 or (x + 0.5 - cx) * s_ * (1 if i % 2 else -1) > rad * 0.45 else 'H'
+            y += 3
+            i += 1
+        for x in range(int(cx0 - 2), int(cx0 + 3)):  # Lederband, darunter Pinsel
+            if abs(x + 0.5 - cx0) <= 1.8:
+                g[(x, y + 1)] = 'W'
+                g[(x, y + 2)] = 'W'
+        for yy, b in ((y + 3, 1.8), (y + 4, 2.2), (y + 5, 2.0), (y + 6, 1.2)):
+            for x in range(int(cx0 - 3), int(cx0 + 4)):
+                if abs(x + 0.5 - cx0) <= b:
+                    g[(x, yy)] = 'h' if (x + yy) % 2 else 'H'
     nacken(k, 12, 22, 1.5, r)
     straehnen(g, k, r, senkrecht_ab=15)
 
 
 def dreads(k, g, r):
-    kappe(k, g, 1.4, k.top + 6, 16, unten=16)
+    kappe(k, g, 1.4, k.top + 6, 16, unten=16, pony=15)
     w = k.hmax
     for i in range(-4, 5):  # Filzlocken rundum, je 2 breit, mit Lücken
         if i in (-1, 0, 1):
@@ -355,7 +371,7 @@ def js():
 def vorschau(datei, s=6):
     from PIL import Image
     import koepfe
-    F = {'H': (176, 120, 60), 'h': (130, 84, 40), 'j': (70, 44, 24), 'o': (18, 12, 12),
+    F = {'W': (106, 74, 44), 'H': (176, 120, 60), 'h': (130, 84, 40), 'j': (70, 44, 24), 'o': (18, 12, 12),
          'S': (214, 170, 136), 's': (170, 128, 100), 'z': (120, 84, 66), 'e': (80, 140, 220), 'r': (120, 40, 40), 'w': (232, 224, 208)}
     im = Image.new('RGB', (len(FRISUREN) * (N + 2) * s, len(GRUPPEN) * (N + 2) * s), (60, 66, 80))
     for gi, kopf in enumerate(GRUPPEN.values()):

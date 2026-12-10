@@ -116,7 +116,7 @@ def male(m):
 
 # Maße: Scheitel bei 7–8, Augen bei 19, Mund bei 26, Kinn bei 31–32 (wie die groben Köpfe × 1,5)
 MANN = dict(
-    umriss=[(7, 3), (8, 7), (9, 9), (11, 11), (14, 12), (19, 12.5), (23, 12), (26, 11), (28, 9.5), (30, 7), (32, 4)],
+    umriss=[(7, 3), (8, 6), (9, 8), (11, 10), (14, 11.5), (19, 12), (23, 11.5), (25, 11), (27, 10), (29, 8), (31, 5.5), (32, 4)],
     hals=(30, 35, 5.5), kiefer=24, auge=(18, 19),
     braue=[(-1, -2), (0, -2), (1, -2), (2, -2), (-1, -3), (0, -3)],
     nase=(23, 1), mund=(26, 3), ohr=[(10, 17, 11, 23)],
@@ -124,7 +124,7 @@ MANN = dict(
 KOEPFE = {
     'headMan': MANN,
     'headWoman': dict(MANN,
-        umriss=[(7, 3), (8, 7), (9, 9), (11, 10.5), (14, 11.5), (19, 11.5), (23, 11), (26, 9.5), (28, 8), (30, 5.5), (31, 4)],
+        umriss=[(7, 3), (8, 6), (9, 8), (11, 9.5), (14, 11), (19, 11.5), (23, 10.5), (25, 9.5), (27, 8), (29, 6), (31, 3.5)],
         hals=(29, 35, 4.5), kiefer=25, braue=[(-1, -2), (0, -3), (1, -3), (2, -2)],
         nase=(23, 0), mund=(26, 2), lippen=True, zeichen=[(-1, 0, 'o')]),
     'headElf': dict(MANN,
@@ -159,7 +159,7 @@ KOEPFE['headElfW'] = dict(KOEPFE['headElf'],
 # Abwandlungen der Menschen: alt (Falten, Tränensäcke), jung (glatt), hager (hohle Wangen), breit
 KOEPFE['headOld'] = dict(MANN, kinn=True, zeichen=MANN['zeichen'] + [(-1, 2, 's'), (-1, -6, 's'), (0, -6, 's'), (1, -6, 's'), (2, -6, 's'),
     (0, -8, 's'), (1, -8, 's'), (-2, 5, 's'), (-2, 6, 's')])
-KOEPFE['headYoung'] = dict(MANN, umriss=[(7, 3), (8, 7), (9, 9), (11, 11), (14, 12), (19, 12), (23, 11.5), (26, 10), (28, 8.5), (30, 6), (31, 4)],
+KOEPFE['headYoung'] = dict(MANN, umriss=[(7, 3), (8, 6), (9, 8), (11, 10), (14, 11.5), (19, 11.5), (23, 11), (25, 10.5), (27, 9), (29, 7), (31, 4)],
     zeichen=[], mund=(26, 2), braue=MANN['braue'][:4])
 KOEPFE['headGaunt'] = dict(MANN, umriss=[(7, 3), (8, 6), (9, 8), (11, 10), (14, 11), (19, 11.5), (23, 10.5), (26, 9.5), (28, 8.5), (30, 6.5), (32, 4)],
     zeichen=MANN['zeichen'] + [(-3, 4, 'z'), (-3, 5, 'z'), (-2, 6, 's')])
