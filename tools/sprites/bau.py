@@ -27,7 +27,7 @@ from raster import dreh_z, bewege  # noqa: E402
 
 RICHTUNGEN = 8
 BILDER = 7
-LEIN = (176, 176, 88, 124)  # Malfläche B, H und Fußpunkt ax, ay
+LEIN = (240, 240, 120, 130)  # Malfläche B, H und Fußpunkt ax, ay
 # Gefallene liegen quer zum Bild (in Blickrichtung verkürzt wären sie kaum zu erkennen); je Richtung etwas anders gedreht
 GEFALLEN_DREH = (0, 20, -20, 160, 180, 200, -160, 10)
 

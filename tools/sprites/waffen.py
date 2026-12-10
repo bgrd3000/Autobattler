@@ -13,9 +13,12 @@ def _p(G, u, s, w=None, q=0.0):
     return p + np.asarray(w) * q if w is not None else p
 
 
+PIKE = 58  # Länge ohne Spitze: gut das 2,5-Fache der Mannshöhe (Florens 10.12.: „viel längere pieke“)
+
+
 def pike(G, u, w, bild, st):
-    return [kapsel(_p(G, u, -9), _p(G, u, 24), 0.42, 'holz'),
-            kapsel(_p(G, u, 24), _p(G, u, 27), 0.55, 'metall', 0.05)]
+    return [kapsel(_p(G, u, -9), _p(G, u, PIKE - 9), 0.42, 'holz'),
+            kapsel(_p(G, u, PIKE - 9), _p(G, u, PIKE - 6), 0.55, 'metall', 0.05)]
 
 
 def hellebarde(G, u, w, bild, st):
