@@ -12,7 +12,7 @@ from PIL import Image
 F = dict(s0='#0f1416', s1='#161d1f', s2='#1d2628', s3='#263133', s4='#33464a', s5='#5d7a7e', s6='#8fa9ab',
          gd2='#3a2c10', gd='#8a6a28', g='#e8c46a', gh='#f6e0a0', gw='#fff6dc',
          h0='#140c07', h1='#24170c', h2='#352212', h3='#4a2f19', h4='#61401f', h5='#7d5530', h6='#9c6e40',
-         rot='#c8463e', roth='#ff9d8f', eis='#8fb8d8', eish='#cdd8e2', gut='#7fc48c')
+         rotdd='#3a1210', rotd='#7a221e', rot='#c8463e', roth='#ff9d8f', eis='#8fb8d8', eish='#cdd8e2', gut='#7fc48c')
 C = {k: tuple(int(v[i:i + 2], 16) for i in (1, 3, 5)) + (255,) for k, v in F.items()}
 LEER = (0, 0, 0, 0)
 
@@ -131,11 +131,17 @@ def karte():
     return im
 
 
+KNOPF = {  # Licht, Fläche, Sockel, Umriss, Glanz (None = keiner)
+    'stein': ('s6', 's4', 's3', 's0', None), 'stein-h': ('eish', 's5', 's4', 's0', None),
+    'gold': ('gh', 'gd', 'gd2', 's0', 'g'), 'gold-h': ('gw', 'g', 'gd', 's0', 'gh'),
+    'rot': ('roth', 'rotd', 'rotdd', 's0', 'rot'), 'rot-h': ('gw', 'rot', 'rotd', 's0', 'roth'),
+}
+
+
 def knopf(art):
-    """Knöpfe 32×18, Rand 6: Stein (aus), Gold (an), Stein gedrückt"""
+    """Knöpfe 32×18, Rand 6/7: Stein (aus), Gold (an/weiter), Rot (Kampf); -h = Maus darüber; druck = gedrückt"""
     w, h = 32, 18
-    gold = art == 'gold'
-    hell, mitte, dunkel, tief = ('gh', 'gd', 'gd2', 's0') if gold else ('s6', 's4', 's3', 's0')
+    hell, mitte, dunkel, tief, glanz = KNOPF['stein' if art == 'druck' else art]
     im = bild(w, h)
     rechteck(im, 1, 0, w - 2, h - 1, tief); rechteck(im, 0, 1, w - 1, h - 2, tief)
     rechteck(im, 1, 1, w - 2, h - 3, mitte)
@@ -143,15 +149,44 @@ def knopf(art):
     for x in range(2, w - 2):
         px(im, x, 1, hell)
     for y in range(2, h - 4):
-        px(im, 1, y, hell if y < 6 else ('g' if gold else 's5'))
+        px(im, 1, y, hell if y < 6 else (glanz or 's5'))
     for y in range(2, h - 3):
         px(im, w - 2, y, dunkel)
-    if gold:  # Glanzlinie und kleine Funkel-Pixel
+    if glanz:  # Glanzlinie und Funkel-Pixel
         for x in range(3, w - 3):
-            px(im, x, 2, 'g')
+            px(im, x, 2, glanz)
         px(im, 3, 3, 'gw')
     if art == 'druck':
         im = im.transform(im.size, Image.AFFINE, (1, 0, 0, 0, 1, -1))
+    return im
+
+
+def karte_gold():
+    """Seltene Karten (.pki.rare): wie karte, Rand in Gold mit hellen Ecken"""
+    n = 24
+    im = bild(n, n, C['s1'])
+    fase(im, 0, 0, n - 1, n - 1, 's0', 's0')
+    fase(im, 1, 1, n - 2, n - 2, 'gh', 'gd')
+    fase(im, 2, 2, n - 3, n - 3, 'g', 'gd2')
+    for (x, y) in ((1, 1), (n - 2, 1), (1, n - 2), (n - 2, n - 2)):
+        px(im, x, y, 'gw')
+    return im
+
+
+def band(rot=False):
+    """Titelband der Fenster (.reph): 32×18, Rand 6 – Stoff mit Goldsaum, Schiefer (rot = Niederlage)"""
+    w, h = 32, 18
+    f, fd = ('rotd', 'rotdd') if rot else ('s4', 's3')
+    im = bild(w, h)
+    rechteck(im, 0, 0, w - 1, h - 1, 's0')
+    rechteck(im, 1, 1, w - 2, h - 2, f)
+    for x in range(1, w - 1):
+        px(im, x, 1, 'gh'); px(im, x, 2, 'gd'); px(im, x, h - 3, 'gd'); px(im, x, h - 2, 'g')
+    for y in range(3, h - 3):
+        if y % 2:
+            for x in range(1, w - 1):
+                if (x + y) % 4 == 0:
+                    px(im, x, y, fd)
     return im
 
 
@@ -294,6 +329,21 @@ def muenze():
     return im
 
 
+def schliessen():
+    """Schließen-Knopf der Fenster: 32×32 – Steinplatte mit Fase, Kreuz aus Eisen mit Licht"""
+    n = 32
+    im = bild(n, n)
+    rechteck(im, 1, 0, n - 2, n - 1, 's0'); rechteck(im, 0, 1, n - 1, n - 2, 's0')
+    rechteck(im, 1, 1, n - 2, n - 3, 's4'); rechteck(im, 1, n - 3, n - 2, n - 2, 's3')
+    fase(im, 1, 1, n - 2, n - 4, 's6', 's3')
+    for i in range(9, n - 9):
+        for d in (-1, 0, 1):
+            px(im, i + d, i, 's0'); px(im, n - 1 - i + d, i, 's0')
+    for i in range(10, n - 10):
+        px(im, i, i, 'gh'); px(im, i + 1, i, 'gd'); px(im, n - 1 - i, i, 'gh'); px(im, n - i, i, 'gd')
+    return im
+
+
 # Symbole 16×16 für die Hauptreiter: . leer, o Umriss (s0), Buchstaben = Farbschlüssel
 SYM_K = {'D': 'h2', 'H': 'h5', 'o': 's0', 'g': 'g', 'h': 'gh', 'd': 'gd', 'w': 'gw', 's': 's6', 'm': 's5', 'b': 's3', 'e': 'eis', 'r': 'rot', 'R': 'roth'}
 SYM = {
@@ -384,8 +434,11 @@ def symbol(name, tafel=SYM):
 
 TEILE = {'tafel.png': tafel, 'karte.png': karte, 'knopf.png': lambda: knopf('stein'),
          'knopf-an.png': lambda: knopf('gold'), 'knopf-druck.png': lambda: knopf('druck'),
+         'knopf-h.png': lambda: knopf('stein-h'), 'knopf-an-h.png': lambda: knopf('gold-h'),
+         'knopf-rot.png': lambda: knopf('rot'), 'knopf-rot-h.png': lambda: knopf('rot-h'),
+         'karte-gold.png': karte_gold, 'band.png': band, 'band-rot.png': lambda: band(True),
          'zier.png': zierleiste, 'kopfborte.png': kopfborte, 'platz.png': platz,
-         'regal.png': regalrahmen, 'rueckwand.png': rueckwand, 'brett.png': brett, 'regalzeile.png': regalzeile, 'muenze.png': muenze}
+         'regal.png': regalrahmen, 'rueckwand.png': rueckwand, 'brett.png': brett, 'regalzeile.png': regalzeile, 'muenze.png': muenze, 'schliessen.png': schliessen}
 TEILE.update({f'sym-{k}.png': (lambda k=k: symbol(k)) for k in SYM})
 TEILE.update({f'rol-{k}.png': (lambda k=k: symbol(k, ROL)) for k in ROL})
 

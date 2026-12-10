@@ -1,98 +1,97 @@
-/* Autobattler · Oberfläche „Schiefer & Gold“ – Alternative zu theme.css, aktiv mit <body class="skin-mix">.
-   ERZEUGT von tools/uikit-cc/mkskin.py aus theme.css (+ extra-mix.css) – nicht von Hand ändern, sondern neu erzeugen.
-   Grafiken: „Blue Stone UI“ und „Stone UI“ von Canvas Coven (canvas-coven.itch.io), Lizenz CC BY 4.0;
-   zugeschnitten und umgefärbt von tools/uikit-cc/cut_mix.py → css/ui-mix/. */
+/* Autobattler · Oberfläche „Schiefer & Gold“ – aktiv mit <body class="skin-mix">, liegt über theme.css.
+   Bilder seit 10.12. aus css/ui-px/ (fein, 1 Bildpunkt = 1 CSS-Pixel), erzeugt von tools/pixel-ui.py; dazu css/skin-pixel.css.
+   Früher: Canvas-Coven-Bilder in css/ui-mix/ (CC BY 4.0), werden nicht mehr benutzt. Von Hand pflegen (mkskin.py gibt es nicht mehr). */
 body.skin-mix .panel,
 body.skin-mix .startP .stbox,
 body.skin-mix .stt .stmid,
 body.skin-mix .tutp {
-  border-image: url(ui-mix/s-panel.png) 6 fill / 18px round !important;
+  border-image: url(ui-px/tafel.png) 12 fill / 12px round !important;
 }
 body.skin-mix .panel .panel,
 body.skin-mix .mapt,
 body.skin-mix .scard,
 body.skin-mix .rc,
 body.skin-mix .stbox .panel {
-  border-image: url(ui-mix/s-card.png) 4 fill / 8px stretch !important;
+  border-image: url(ui-px/karte.png) 4 fill / 4px stretch !important;
 }
 body.skin-mix .pki,
 body.skin-mix .facc,
 body.skin-mix .opt {
-  border-image: url(ui-mix/s-card.png) 4 fill / 8px stretch !important;
+  border-image: url(ui-px/karte.png) 4 fill / 4px stretch !important;
 }
 body.skin-mix .btn {
-  border-image: url(ui-mix/s-btn.png) 3 4 5 fill / 9px 12px 15px stretch !important;
+  border-image: url(ui-px/knopf.png) 6 6 7 fill / 6px 6px 7px stretch !important;
 }
 body.skin-mix .btn:not(:disabled):hover {
-  border-image-source: url(ui-mix/s-btn-h.png) !important;
+  border-image-source: url(ui-px/knopf-h.png) !important;
 }
 body.skin-mix .btn.main:not(:disabled):hover,
 body.skin-mix .btn.pri:not(:disabled):hover,
 body.skin-mix .btn.on:not(:disabled):hover {
-  border-image-source: url(ui-mix/btn-g-h.png) !important;
+  border-image-source: url(ui-px/knopf-an-h.png) !important;
 }
 body.skin-mix .btn[data-a='fight']:not(:disabled):hover,
 body.skin-mix .btn[data-a='skip']:not(:disabled):hover {
-  border-image-source: url(ui-mix/btn-r-h.png) !important;
+  border-image-source: url(ui-px/knopf-rot-h.png) !important;
 }
 body.skin-mix .steps button:not(:disabled):not(.on):not(.done):hover {
-  border-image-source: url(ui-mix/s-btn-h.png) !important;
+  border-image-source: url(ui-px/knopf-h.png) !important;
 }
 body.skin-mix .btn.on {
-  border-image-source: url(ui-mix/btn-g.png) !important;
+  border-image-source: url(ui-px/knopf-an.png) !important;
 }
 body.skin-mix .btn.main,
 body.skin-mix .btn.pri {
-  border-image-source: url(ui-mix/btn-g.png) !important;
+  border-image-source: url(ui-px/knopf-an.png) !important;
 }
 body.skin-mix .btn[data-a='fight'],
 body.skin-mix .btn[data-a='skip'] {
-  border-image-source: url(ui-mix/btn-r.png) !important;
+  border-image-source: url(ui-px/knopf-rot.png) !important;
 }
 body.skin-mix .btn:disabled,
 body.skin-mix .btn.pri:disabled {
-  border-image-source: url(ui-mix/s-btn.png) !important;
+  border-image-source: url(ui-px/knopf.png) !important;
 }
 body.skin-mix .repin,
 body.skin-mix .smin {
-  border-image: url(ui-mix/s-panel.png) 6 fill / 18px round !important;
+  border-image: url(ui-px/tafel.png) 12 fill / 12px round !important;
 }
 body.skin-mix .reph {
-  border-image: url(ui-mix/band.png) 3 4 5 fill / 9px 12px 15px stretch !important;
+  border-image: url(ui-px/band.png) 6 fill / 6px stretch !important;
 }
 body.skin-mix .repin.loss .reph {
-  border-image-source: url(ui-mix/band-r.png) !important;
+  border-image-source: url(ui-px/band-rot.png) !important;
 }
 body.skin-mix .steps button {
-  border-image: url(ui-mix/s-btn.png) 3 4 5 fill / 9px 12px 15px stretch !important;
+  border-image: url(ui-px/knopf.png) 6 6 7 fill / 6px 6px 7px stretch !important;
 }
 body.skin-mix .steps button.done {
-  border-image-source: url(ui-mix/s-btn.png) !important;
+  border-image-source: url(ui-px/knopf.png) !important;
 }
 body.skin-mix .steps button.on {
-  border-image-source: url(ui-mix/btn-g.png) !important;
+  border-image-source: url(ui-px/knopf-an.png) !important;
 }
 body.skin-mix .btn.cmd.todo {
-  border-image-source: url(ui-mix/btn-g.png) !important;
+  border-image-source: url(ui-px/knopf-an.png) !important;
 }
 body.skin-mix .btabs button,
 body.skin-mix .fch {
-  border-image: url(ui-mix/s-btn.png) 3 4 5 fill / 6px 8px 10px stretch !important;
+  border-image: url(ui-px/knopf.png) 6 6 7 fill / 6px 6px 7px stretch !important;
 }
 body.skin-mix .btabs button.on,
 body.skin-mix .fch.on {
-  border-image-source: url(ui-mix/btn-g.png) !important;
+  border-image-source: url(ui-px/knopf-an.png) !important;
 }
 body.skin-mix .btabs button:not(.on):hover,
 body.skin-mix .fch:not(.on):hover {
-  border-image-source: url(ui-mix/s-btn-h.png) !important;
+  border-image-source: url(ui-px/knopf-h.png) !important;
 }
 body.skin-mix .btabs button.on:hover,
 body.skin-mix .fch.on:hover {
-  border-image-source: url(ui-mix/btn-g-h.png) !important;
+  border-image-source: url(ui-px/knopf-an-h.png) !important;
 }
 body.skin-mix .pki.rare {
-  border-image-source: url(ui-mix/s-card-gold.png) !important;
+  border-image-source: url(ui-px/karte-gold.png) !important;
 }
 
 /* ── von Hand (extra-mix.css): Farben und Sonderfälle für „Schiefer & Gold“ ───────────────────────
@@ -184,7 +183,7 @@ body.skin-mix .btn.pri:disabled {
 }
 /* Schließen: Stein-Knopf mit rotem X aus Blue Stone */
 body.skin-mix .reph .btn.sm {
-  background: url(ui-mix/close.png) center / 32px 32px no-repeat !important;
+  background: url(ui-px/schliessen.png) center / 32px 32px no-repeat !important;
   width: 32px;
   height: 32px;
 }

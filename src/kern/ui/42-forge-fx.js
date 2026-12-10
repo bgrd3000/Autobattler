@@ -13,8 +13,52 @@
    Alle Bilder sind kleine Pixel-Zeichnungen als SVG (keine Bilddateien), bewegt wird nur mit CSS.
    Benutzt von forgeMountHTML (42-forge-ui.js) und enchPanel (42-panels.js); fehlt das Modul, bleibt alles wie vorher. */
 const FFX = { on: '', tm: 0, dauer: 700, c: '' }; /* on: glitzert gerade · c: Farbe des ersten Steins */
+/* Feinraster (Florens, 10.12.: „Einige der Grafiken dazwischen sind noch im alten lowfi Pixelstil“, claude/pixel-menues.md):
+   die Zeichnungen werden auf halbe Pixel verfeinert – jeder Pixel wird 2 × 2, die Form bekommt einen dunklen Umriss,
+   oben/links Licht und unten/rechts Schatten in halben Pixeln. Bewegte Teile (Klasse fl/bu) bleiben ohne Umriss und Schattierung.
+   Ergebnis je Zeichnung gemerkt (FFX_FEIN). */
+const FFX_FEIN = new Map();
+const ffxTon = (c, f) => {
+  const n = parseInt(c.slice(1), 16),
+    t = v => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f))));
+  return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => t(v).toString(16).padStart(2, '0')).join('');
+};
+function ffxFein(w, h, px) {
+  const key = JSON.stringify(px);
+  if (FFX_FEIN.has(key)) return FFX_FEIN.get(key);
+  const W = 2 * w + 2,
+    H = 2 * h + 2,
+    g = Array.from({ length: H }, () => Array(W).fill(null));
+  for (const [x, y, b, hh, c, k] of px)
+    for (let j = 0; j < 2 * hh; j++) for (let i = 0; i < 2 * b; i++) g[1 + 2 * y + j][1 + 2 * x + i] = { c, k: k || '' };
+  const voll = (x, y) => y >= 0 && y < H && x >= 0 && x < W && g[y][x] && !g[y][x].k;
+  const neu = g.map(r => r.slice());
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const z = g[y][x];
+      if (z && !z.k) {
+        if (!voll(x, y - 1) || !voll(x - 1, y)) neu[y][x] = { c: ffxTon(z.c, 0.28), k: '' };
+        else if (!voll(x, y + 1) || !voll(x + 1, y)) neu[y][x] = { c: ffxTon(z.c, -0.3), k: '' };
+      } else if (!z && (voll(x - 1, y) || voll(x + 1, y) || voll(x, y - 1) || voll(x, y + 1))) neu[y][x] = { c: '#0f1416', k: '' };
+    }
+  const r = [];
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; ) {
+      const z = neu[y][x];
+      if (!z) {
+        x++;
+        continue;
+      }
+      let e = x + 1;
+      while (e < W && neu[y][e] && neu[y][e].c === z.c && neu[y][e].k === z.k) e++;
+      r.push([x, y, e - x, 1, z.c, z.k]);
+      x = e;
+    }
+  FFX_FEIN.set(key, r);
+  return r;
+}
 const ffxSvg = (w, h, px, cls) =>
-  `<svg class="ffp ${cls || ''}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" shape-rendering="crispEdges" aria-hidden="true">${px
+  `<svg class="ffp ${cls || ''}" viewBox="0 0 ${2 * w + 2} ${2 * h + 2}" width="${w + 1}" height="${h + 1}" shape-rendering="crispEdges" aria-hidden="true">${ffxFein(w, h, px)
     .map(p => `<rect x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" fill="${p[4]}"${p[5] ? ` class="${p[5]}"` : ''}/>`)
     .join('')}</svg>`;
 const FFP = {
