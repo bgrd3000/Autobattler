@@ -34,3 +34,11 @@ const b={stash:[...Array(9)].map(()=>({type:'st',k,q:2}))};aiVeredeln(b);
 chk(b.stash.length===1&&b.stash[0].q===4,'neun gleiche Güte 2 → drei Güte 3 → eine Güte 4');
 chk(/aiVeredeln\(ai\)/.test(aiBuild.toString()),'aiBuild ruft das Veredeln auf');
 }
+// Draft-Kacheln in der Farbe ihres Steins (Florens, 10.12., claude/draft-steinfarben.md)
+{
+const chk=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
+const k=RK[0];
+chk(pkFarbe({type:'st',k,q:2})===` stf" style="--stc:${RES[k].c}`,'Stein-Kachel trägt Klasse stf und ihre Steinfarbe');
+chk(pkFarbe({type:'rel',r:0})===''&&pkFarbe({type:'hero',h:0})==='','Helden und Gegenstände bleiben ungefärbt');
+chk(Object.keys(RES).every(x=>/^#[0-9a-f]{6}$/i.test(RES[x].c)),'jeder Stein hat eine Farbe (#rrggbb)');
+}
