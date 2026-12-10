@@ -6216,6 +6216,14 @@ body[data-bt='units'] #opts .opt {
 .fmount.leer {
   border-style: dashed;
 }
+/* nach dem Schmieden: das Stück steht im Platz des Grundsteins (forgeFertigHTML, 42-forge-ui.js) */
+.fmount.fertig {
+  border-style: solid;
+}
+.fmount.fertig .eslot.main small {
+  max-width: 120px;
+  color: #f2c64c;
+}
 .fmr {
   display: flex;
   align-items: center;
@@ -53116,24 +53124,24 @@ function enchPanel() {
   );
 }
 /* Ergebnis der letzten Kombination: verwendete Steine → Wesen, Charakter oder Gegenstand mit seinen Werten */
-function alcOutHTML() {
-  const O = S.alcOut;
-  if (!O) return '';
-  const src = O.st.map(k => `<span class="estone sm">${gemSVG(typeof k === 'string' ? { k } : k)}</span>`).join('<i>+</i>');
+/* Bild, Name, Art und Text des Ergebnisses O (S.alcOut); null, wenn es nicht mehr da ist. Auch für die Fassung
+   (forgeMountCore, 42-forge-ui.js: das Stück steht nach dem Schmieden im Platz des Grundsteins) */
+function alcOutTeile(O) {
+  if (!O) return null;
   let ic = '',
     nm = '',
     kd = '',
     body = '';
   if (O.type === 'u') {
     const u = S.units.find(x => x.uid === O.uid);
-    if (!u) return '';
+    if (!u) return null;
     ic = tokSVG(u.t, 0, u.s, u.ench || u.el);
     nm = U[u.t].n;
     kd = rarTag(O.q) + ' Elementarwesen · steht jetzt in deinem Heer';
     body = statBlock(u, true) + abilH(U[u.t], u);
   } else if (O.type === 'ch') {
     const ch = allCh().find(x => x.id === O.cid);
-    if (!ch) return '';
+    if (!ch) return null;
     ic = chSVG(ch.c, 0, ch.id);
     nm = CHR[ch.c].n;
     kd = rarTag(O.q) + ' Charakter · im Reiter „Armeelager“ einem Regiment zuweisen';
@@ -53146,12 +53154,20 @@ function alcOutHTML() {
     body = `<p>${refineTxt(st)}</p>`;
   } else {
     const R = RELI[O.r];
-    if (!R) return '';
+    if (!R) return null;
     ic = relSVG(R.ic, R.c, O.r, O.q);
     nm = R.n;
     kd = `${rarTag(O.q)} ${SLI[slotOf(O.r)]} ${SLN[slotOf(O.r)]} · im Reiter „Armeelager“ anlegen`;
     body = `<p>${relDescQ(O.r, O.q)}</p>`;
   }
+  return { ic, nm, kd, body };
+}
+function alcOutHTML() {
+  const O = S.alcOut,
+    T = alcOutTeile(O);
+  if (!T) return '';
+  const { ic, nm, kd, body } = T,
+    src = O.st.map(k => `<span class="estone sm">${gemSVG(typeof k === 'string' ? { k } : k)}</span>`).join('<i>+</i>');
   return `<div class="eout">${O.isNew ? '<span class="enew">Neu im Rezeptbuch</span>' : ''}<div class="eosrc">${src}<i>→</i></div><div class="eoh"><span class="ti">${ic}</span><div><strong>${nm}</strong><small>${kd}</small></div></div>${body}</div>`;
 }
 
@@ -53389,6 +53405,7 @@ function forgeMountCore(idx, sel) {
   const m = alcMode(sel),
     n = sel.length,
     rest = (k, cls, txt) => [...Array(Math.max(0, k)).keys()].map(() => fmSock(null, 0, cls, txt)).join('');
+  if (m === 'leer' && forgeFertigHTML()) return forgeFertigHTML();
   if (m === 'leer')
     return `<div class="fmount leer"><div class="fmh">Setze den ersten Stein ein</div><div class="fmr">${fmSock(null, 0, 'main', 'erster Stein')}</div><p class="fmn"><b>Werkstoff</b> (Kristall, Stein, Silber, Arkan): schmieden – <b>Kräuter</b>: brauen. Die Güte öffnet Plätze für Element-Steine. <b>Drei gleiche Steine</b>: veredeln.</p></div>`;
   /* zwei oder drei gleiche Steine: Veredeln – drei Plätze, nur derselbe Stein passt */
@@ -53402,6 +53419,17 @@ function forgeMountCore(idx, sel) {
     return `<div class="fmount schmiede"><div class="fmh">${F.sl === 'c' ? '⚗' : '⚒'} ${SLN[F.sl]} · ${F.sl === 'c' ? 'Kessel' : 'Fassung'} für ${k} ${k === 1 ? 'Element-Stein' : 'Element-Steine'} (${el.length}/${k})</div><div class="fmr">${fmSock(w, idx[0], 'main', '')}<i class="fmbar" aria-hidden="true"></i><div class="fms">${el.map((st, j) => fmSock(st, idx[j + 1], 'sub', '')).join('')}${rest(k - el.length, 'sub', 'Element')}</div></div></div>`;
   }
   return `<div class="fmount element"><div class="fmh">Nur Element-Steine passen noch (${n}/${ALCMAX})</div><div class="fmr">${sel.map((st, j) => fmSock(st, idx[j], 'sub', '')).join('')}${rest(ALCMAX - n, 'sub', 'Element')}</div><p class="fmn">Zum Schmieden nimm den Stein heraus und setze zuerst einen <b>Werkstoff</b> ein.</p></div>`;
+}
+/* Nach dem Schmieden (Florens, 10.12.: „beim schmieden sollte der neue gegenstand nach dem schmieden im feld stehen, wo
+   vorher der grundstein drinlag“): Das Stück – Gegenstand, Wesen oder Charakter – steht im großen Platz des Grundsteins,
+   bis der nächste Stein eingesetzt wird (alcPick/alcSet löschen S.alcOut). Nur Anzeige; die Werte stehen in der Karte
+   darunter (alcOutHTML). Veredelte Steine nicht: die liegen wieder bei den Steinen über der Fassung. '' = nichts. */
+function forgeFertigHTML() {
+  const O = S.alcOut,
+    T = O && O.type !== 'st' && typeof alcOutTeile === 'function' ? alcOutTeile(O) : null;
+  if (!T) return '';
+  const wort = O.st && O.st[0] && O.st[0].k === 'u' ? 'Gebraut' : 'Geschmiedet';
+  return `<div class="fmount leer fertig"><div class="fmh">${wort}</div><div class="fmr"><span class="eslot on main" title="${esc(T.nm)}"><span class="esock"><span class="estone">${T.ic}</span></span><small>${T.nm}</small></span></div><p class="fmn">Setze einen Stein ein, um weiterzumachen.</p></div>`;
 }
 /* Fassung samt Werkstatt-Bild (42-forge-fx.js): Klasse wk-… färbt sie (Schmiede warm, Braustube grün, Schleifbank kühl) */
 function forgeMountHTML(idx, sel) {

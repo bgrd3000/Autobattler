@@ -6181,6 +6181,14 @@ body[data-bt='units'] #opts .opt {
 .fmount.leer {
   border-style: dashed;
 }
+/* nach dem Schmieden: das Stück steht im Platz des Grundsteins (forgeFertigHTML, 42-forge-ui.js) */
+.fmount.fertig {
+  border-style: solid;
+}
+.fmount.fertig .eslot.main small {
+  max-width: 120px;
+  color: #f2c64c;
+}
 .fmr {
   display: flex;
   align-items: center;
