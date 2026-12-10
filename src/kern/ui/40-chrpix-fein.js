@@ -86,6 +86,7 @@ function cpxKlein(b, n) {
     r = new Array(n * n).fill(null),
     t = new Array(n * n).fill(null),
     u = new Array(n * n).fill(null),
+    uh = new Array(n * n).fill(null),
     q = i => Math.min(M - 1, Math.floor(((i + 0.5) * M) / n));
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
@@ -94,11 +95,14 @@ function cpxKlein(b, n) {
       r[y * n + x] = b.rolle ? b.rolle[j] : null;
       if (b.teil) t[y * n + x] = b.teil[j];
       if (b.unter) u[y * n + x] = b.unter[j];
+      if (b.unterH) uh[y * n + x] = b.unterH[j];
     }
   o.rolle = r;
   if (b.teil) o.teil = t;
   if (b.unter) o.unter = u;
+  if (b.unterH) o.unterH = uh;
   o.kopf = b.kopf;
+  o.haar = b.haar;
   return o;
 }
 const cpxFeinAn = () => typeof CPX_FEIN !== 'undefined' && CPX_FEIN.an;
@@ -110,11 +114,15 @@ function cpxPutFein(a, k, K, f, v) {
   s.rolle = new Array(N * N).fill(null);
   cpxPut(s, k, K, f, v);
   const h = cpxHoch(s);
-  /* unter dem Kopf: was dort vorher lag (Haar, Kragen) – für neu gezeichnete Köpfe, die schmaler sind als der grobe */
-  const kopf = k === a.kopf && a.unter;
+  /* unter Kopf und Haar: was dort vorher lag (Haar, Kragen) – für neu gezeichnete Köpfe und Frisuren, die schmaler sind
+     als die groben; beim Haar zählt das erste Auflegen (Elfenhaar wird zweimal gelegt) */
+  const kopf = k === a.kopf && a.unter,
+    haar = k === a.haar && a.unterH;
   for (let i = 0; i < M * M; i++)
     if (h[i]) {
-      if (kopf && a[i]) a.unter[i] = [a[i], a.rolle[i]];
+      if (kopf && a[i]) a.unter[i] = [a[i], a.rolle[i], a.teil[i]];
+      if (haar && a[i] && a.unterH[i] === null) a.unterH[i] = [a[i], a.rolle[i], a.teil[i]];
+      if (haar && a.unterH[i] === null) a.unterH[i] = 0;
       a[i] = h[i];
       a.rolle[i] = h.rolle[i];
       if (a.teil) a.teil[i] = k;
@@ -122,8 +130,48 @@ function cpxPutFein(a, k, K, f, v) {
 }
 /* Kopf im 48er-Raster neu gezeichnet (f48, tools/portraet/koepfe.py): ersetzt den verkleinerten Kopf überall dort, wo er
    noch zu sehen ist – Haar, Helm, Bart und Kapuze bleiben darüber. Unter Helmen liegen die Augen wie bisher im Schatten. */
+/* Frisur im 48er-Raster neu gezeichnet (f48 je Kopfgruppe, tools/portraet/haare.py): ersetzt das verkleinerte Haar.
+   Ohne Helm darf sie über Grund, Kopf, Rumpf und Rücken liegen (Bart, Kopfputz, Gesichtszeichen und Gerät bleiben darüber);
+   unter Helm, Hut und Kapuze nur dort, wo vorher schon Haar zu sehen war, die Augenzeile im Schatten. Läuft vor cpxKopfFein. */
+const CPX_HAAR_GRUPPE = { headElf: 'elf', headElfW: 'elf', headDwarf: 'zw', headDwarfOld: 'zw', headOrc: 'or', headOrcOld: 'or', headGoblin: 'or' };
+function cpxHaarFein(b, p, K) {
+  const A = p && p.hair && CPX_ART[p.hair],
+    n = Math.round(Math.sqrt(b.length)),
+    F = A && A.f48 && A.f48[CPX_HAAR_GRUPPE[p.head] || 'mensch'];
+  if (!F || n !== 48 || !b.teil) return b;
+  const schwer = cpxDeckt(p.hat),
+    dim = { H: 'h', h: 'j' },
+    /* unter Helm/Hut erst ab der Stirn (darüber nur, wo schon Haar lag); nie über Kopfbedeckung, Bart, Zeichen, Gerät –
+       das Gesicht selbst spart die Frisur aus (haare.py) */
+    darf = (t, y) => t === p.hair || ((t == null || t === p.body || t === p.back || t === p.head) && (!schwer || y >= 15)),
+    neu = new Array(n * n).fill(undefined);
+  F.L.forEach((row, j) => {
+    for (let i = 0; i < row.length; i++) neu[(F.y + j) * n + i] = neu[(F.y + j) * n + n - 1 - i] = row[i];
+  });
+  b.haarNeu = true;
+  for (let i = 0; i < n * n; i++) {
+    let ch = neu[i];
+    const t = b.teil[i];
+    if (!ch || ch === '.') {
+      if (t !== p.hair) continue;
+      const u = b.unterH && b.unterH[i];
+      b[i] = u ? u[0] : null;
+      b.rolle[i] = u ? u[1] : null;
+      b.teil[i] = u ? u[2] : null;
+      continue;
+    }
+    if (!darf(t, (i / n) | 0)) continue;
+    const y32 = Math.floor(((i / n) | 0) * 32 / n);
+    if (schwer && p.shade && y32 >= 9 && y32 <= 14 && dim[ch]) ch = dim[ch];
+    const c = cpxCol(ch, K);
+    if (c) (b[i] = c), (b.rolle[i] = ch), (b.teil[i] = p.hair);
+  }
+  return b;
+}
 /* Kopfbedeckungen, unter denen die Ohren verschwinden */
 const CPX_OHR_DECKT = /^(helm|hat|hood|furHood|cowl|wimple|turban|cap)/;
+/* deckt die Kopfbedeckung Ohren und Haaransatz? (Kapuzen, Helme, Hüte; leicht: 1 = Reif trotz Helm-Namen) */
+const cpxDeckt = hat => !!hat && (hat === 'hood' || !!(CPX_ART[hat] && CPX_ART[hat].kap) || (CPX_OHR_DECKT.test(hat) && !(CPX_ART[hat] && CPX_ART[hat].leicht)));
 function cpxKopfFein(b, p, K) {
   const A = p && CPX_ART[p.head],
     n = Math.round(Math.sqrt(b.length));
@@ -142,7 +190,7 @@ function cpxKopfFein(b, p, K) {
   /* über den groben Umriss hinaus (hohe Elfenohren) auf freiem Grund, über dem Haar und über leichtem Kopfputz
      (Reif, Krone, Kopftuch) – nie über Helm, Hut, Kapuze oder Rumpf */
   const kapuze = p.hat === 'hood' || !!(CPX_ART[p.hat] && CPX_ART[p.hat].kap),
-    leicht = p.hat && !CPX_OHR_DECKT.test(p.hat),
+    leicht = p.hat && !cpxDeckt(p.hat),
     frei = t => !kapuze && (t == null || t === p.hair || (leicht && t === p.hat));
   for (let i = 0; i < n * n; i++) {
     if (b.teil[i] !== p.head) {
@@ -156,9 +204,11 @@ function cpxKopfFein(b, p, K) {
     }
     let ch = neu[i];
     if (!ch || ch === '.') {
-      const u = b.unter && b.unter[i];
+      let u = b.unter && b.unter[i];
+      if (u && b.haarNeu && u[2] === p.hair) u = null;
       b[i] = u ? u[0] : null;
       b.rolle[i] = u ? u[1] : null;
+      b.teil[i] = u ? u[2] : null;
       continue;
     }
     const y32 = Math.floor(((i / n) | 0) * 32 / n);

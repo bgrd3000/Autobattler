@@ -1,0 +1,353 @@
+"""Frisuren der Charakterbilder im 48er-Raster neu zeichnen – Florens, 10.12., 23:03: „Jetzt Haare überarbeiten.“
+
+Wie die Köpfe (koepfe.py) werden die Frisuren nicht mehr aus dem 32er-Raster gehoben, sondern für 48 Punkte gezeichnet,
+und zwar passend zum Kopf: jede Frisur wird aus dem Umriss eines Kopfes abgeleitet (Kappe = Schädel plus Haarfülle,
+Haaransatz als Kurve, Strähnen, Zöpfe, Knoten). Köpfe ähnlicher Breite teilen sich eine Fassung (GRUPPEN).
+Haar besteht aus Strähnen: Grundton H, Strähnenlinien h, tiefe Spalten j, Rand o. Licht und Wölbung gibt danach die
+Feinstufe (40-chrpix-fein.js, cpxModell), Einsetzen und Verdecken regelt cpxHaarFein.
+
+Ausgabe: linke Bildhälfte (24 Zeichen je Zeile, gespiegelt ohne Abdunkeln) nach src/kern/ui/40-chrpix-haare.js
+(ERZEUGT – dort nicht von Hand ändern).
+Aufruf:  python3 tools/portraet/haare.py            schreibt die JS-Datei
+         python3 tools/portraet/haare.py bild.png   dazu eine Vorschau (alle Frisuren je Kopfgruppe)
+Neue Frisur: Eintrag in FRISUREN (Name = Haar-Baustein aus CPX_ART)."""
+import math, os, sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+from koepfe import KOEPFE, lin, N, W, MITTE  # noqa: E402
+
+# Kopfgruppen: eine Fassung je Gruppe; im Spiel ordnet CPX_HAAR_GRUPPE jeden Kopf einer Gruppe zu
+GRUPPEN = {'mensch': 'headMan', 'elf': 'headElf', 'zw': 'headDwarf', 'or': 'headOrc'}
+
+
+def zufall(saat):
+    """fester Zufall je Frisur (gleiches Bild bei jedem Lauf)"""
+    s = [saat * 2654435761 % 4294967296 or 1]
+
+    def r():
+        s[0] = (s[0] * 1103515245 + 12345) % 2147483648
+        return s[0] / 2147483648
+    return r
+
+
+class Kopf:
+    def __init__(self, name):
+        m = KOEPFE[name]
+        self.name = name
+        self.u = m['umriss']
+        self.top = self.u[0][0]
+        self.hmax = max(w for _, w in self.u)
+
+    def hw(self, y):
+        w = lin(self.u, y)
+        return w
+
+    def drin(self, x, y):
+        w = self.hw(y)
+        return w is not None and abs(x - MITTE) <= w
+
+    def abstand(self, x, y):
+        """grober Abstand eines Punktes außerhalb zum Kopf (0 = auf/in dem Kopf)"""
+        best = 99
+        for yy in range(self.top, self.u[-1][0] + 1):
+            w = self.hw(yy)
+            d = max(0, abs(x - MITTE) - w)
+            best = min(best, math.hypot(d, yy - y) if d or yy != y else 0)
+        return best
+
+
+def kappe(k, g, fuelle, mitte, seite, unten=None, rnd=None, rand=0.0, kurve=2.0):
+    """Haarkappe: Schädel plus Fülle; im Gesicht nur oberhalb des Haaransatzes (mitte über der Stirn, seite an der
+    Schläfe), außen bis Zeile unten. rand > 0: unruhiger Außenrand (Locken, wilde Mähne)."""
+    unten = seite if unten is None else unten
+    for y in range(0, N):
+        for x in range(N):
+            dx = abs(x - MITTE)
+            if k.drin(x, y):
+                ansatz = mitte + (seite - mitte) * min(1, dx / k.hmax) ** kurve
+                if y < ansatz:
+                    g[(x, y)] = 'H'
+            elif y < unten:
+                d = k.abstand(x, y)
+                f = fuelle + (rand * (rnd() - 0.5) * 2 if rnd else 0)
+                if 0 < d <= f:
+                    g[(x, y)] = 'H'
+
+
+def vorhang(k, g, von, bis, breite, rnd, innen=0.0, zipfel=2):
+    """Strähnen seitlich des Gesichts: von Zeile von bis bis, außen am Kopf; sie fallen von der breitesten Stelle gerade
+    herab (Florens, 10.12.: nach unten nicht breiter, aber auch nicht dem Kinn nach innen folgend); unten ungleich
+    lange Spitzen. Gesicht und Hals bleiben frei."""
+    hals = KOEPFE[k.name]['hals']
+    ende = {x: bis + int(rnd() * (zipfel + 1)) - zipfel // 2 for x in range(N)}
+    w = 0
+    for y in range(von, max(ende.values()) + 1):
+        hw = k.hw(y)
+        w = max(w, hw or 0)
+        for x in range(N):
+            dx = abs(x - MITTE)
+            if y > ende[x] or k.drin(x, y) or (hals[0] <= y and dx <= hals[2] + 0.5):
+                continue
+            if w - innen - (0 if hw else 1.5) < dx <= w + breite:
+                g[(x, y)] = 'H'
+
+
+def kreis(g, cx, cy, r, ch='H'):
+    for y in range(int(cy - r - 1), int(cy + r + 2)):
+        for x in range(int(cx - r - 1), int(cx + r + 2)):
+            if (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r and 0 <= x < N and 0 <= y < N:
+                g[(x, y)] = ch
+
+
+def straehnen(g, k, rnd, px=None, py=None, dichte=1.0, senkrecht_ab=None):
+    """Strähnenlinien: auf dem Kopf strahlenförmig vom Scheitel, darunter senkrecht; ab und zu tiefe Spalten"""
+    px = MITTE if px is None else px
+    py = k.top + 1 if py is None else py
+    senk = k.top + 9 if senkrecht_ab is None else senkrecht_ab
+    zit = [rnd() for _ in range(64)]
+    for (x, y), ch in list(g.items()):
+        if ch != 'H':
+            continue
+        if y < senk:
+            a = math.atan2(y + 0.5 - py, x + 0.5 - px)
+            s = a * 6 * dichte + zit[int(math.hypot(x - px, y - py)) // 4 % 64] * 0.12
+        else:
+            s = (x + 0.6 * math.sin(y / 5.0)) / 3.0 * dichte
+        f = s - math.floor(s)
+        if f < 0.2:
+            g[(x, y)] = 'h'
+        elif 0.5 < f < 0.58 and zit[(x // 2 * 7 + y // 6) % 64] < 0.3:
+            g[(x, y)] = 'j'
+
+
+def rand(g, k):
+    """Umriss: Rand zum Grund o, Rand zum Gesicht j (weicher Übergang zur Haut)"""
+    for (x, y), ch in list(g.items()):
+        if ch not in 'Hhj':
+            continue
+        nb = [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]
+        if any(p not in g for p in nb):
+            haut = any(p not in g and k.drin(*p) for p in nb)
+            g[(x, y)] = 'j' if haut and y > k.top + 3 else 'o'
+
+
+# ---------- die Frisuren (Maße für den Menschenkopf, Scheitel bei 7, Augen bei 19, Kinn bei 32) ----------
+def kurz(k, g, r):
+    kappe(k, g, 1.8, k.top + 6, 17, unten=17)
+    straehnen(g, k, r)
+
+
+def seite(k, g, r):
+    kappe(k, g, 2.0, k.top + 5.5, 17, unten=17)
+    for x in range(int(MITTE) - 7, int(MITTE) + 2):  # Seitenscheitel: Welle über der Stirn
+        y = k.top + 4 + int(2 * math.sin((x - MITTE + 7) / 9 * math.pi))
+        for yy in range(k.top, y + 1):
+            if k.drin(x, yy):
+                g[(x, yy)] = 'H'
+    straehnen(g, k, r, px=MITTE - 5)
+
+
+def topf(k, g, r):  # Topfschnitt: gerader Pony, gerade Seiten
+    kappe(k, g, 2.2, k.top + 6.5, k.top + 6.5, unten=19, kurve=1)
+    for (x, y) in list(g):
+        if y > k.top + 6 and abs(x - MITTE) < k.hw(y) - 1.5 and k.drin(x, y):
+            del g[(x, y)]
+    straehnen(g, k, r, senkrecht_ab=k.top + 3)
+
+
+def zurueck(k, g, r):  # Geheimratsecken / Halbglatze: Haar nur seitlich und hinten
+    kappe(k, g, 2.0, k.top + 6, 18, unten=19)
+    for (x, y) in list(g):
+        if abs(x - MITTE) < k.hmax * 0.55 and y < k.top + 9:
+            del g[(x, y)]
+    straehnen(g, k, r, senkrecht_ab=k.top)
+
+
+def geschoren(k, g, r):  # Stoppeln: dünne Kappe, viel Haut scheint durch
+    kappe(k, g, 0.6, k.top + 6, 17, unten=16)
+    for (x, y) in list(g):
+        if (x + y * 2) % 3 and k.drin(x, y):
+            del g[(x, y)]
+        elif (x, y) in g:
+            g[(x, y)] = 'h'
+
+
+def lang(k, g, r, bis=37, breite=4):
+    kappe(k, g, 2.2, k.top + 6, 15, unten=16)
+    vorhang(k, g, 14, bis, breite, r, innen=0.5)
+    straehnen(g, k, r)
+
+
+def elf(k, g, r, bis=34):
+    kappe(k, g, 1.4, k.top + 5.5, 13, unten=14)
+    vorhang(k, g, 12, bis, 5.6, r, innen=0.5, zipfel=1)
+    straehnen(g, k, r, dichte=1.2)
+
+
+def locken(k, g, r):
+    kappe(k, g, 3.0, k.top + 5.5, 17, unten=19, rnd=r, rand=1.2)
+    for (x, y) in list(g):  # Locken: kleine Ringe
+        if g[(x, y)] == 'H' and ((x // 3) + (y // 3)) % 2 == 0 and (x % 3, y % 3) in ((0, 0), (1, 0), (0, 1)):
+            g[(x, y)] = 'h'
+
+
+def wild(k, g, r):
+    kappe(k, g, 2.6, k.top + 5.5, 18, unten=20, rnd=r, rand=0.8)
+    for i in range(7):  # abstehende Büschel als Keile
+        a = math.pi * (0.08 + 0.84 * i / 6)
+        lang_ = 4 + int(r() * 3)
+        for t in range(0, lang_):
+            b = 1.6 * (1 - t / lang_)
+            cx = MITTE - math.cos(a) * (k.hmax + 1 + t)
+            cy = k.top + 9 - math.sin(a) * (10 + t)
+            for x in range(int(cx - 2), int(cx + 3)):
+                for y in range(int(cy - 2), int(cy + 3)):
+                    if 0 <= x < N and 0 <= y < N and math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= b + 0.4:
+                        g[(x, y)] = 'H'
+    straehnen(g, k, r)
+
+
+def irokese(k, g, r):
+    """Streifen in der Mitte des Schädels, oben als Büschel aus Zacken aufgestellt; seitlich kahl"""
+    for y in range(k.top, k.top + 9):
+        for x in range(N):
+            if abs(x + 0.5 - (MITTE + 0.5)) <= 2.4 and (y < k.top + 2 or k.drin(x, y)):
+                g[(x, y)] = 'H'
+    for i, (ox, lang_) in enumerate(((-3, 5), (-1.2, 7), (1.2, 7), (3, 5))):
+        for t in range(lang_ + 1):
+            cx = MITTE + 0.5 + ox * (1 + t / 6)
+            b = 1.9 * (1 - t / (lang_ + 1)) + 0.6
+            y = k.top + 1 - t
+            for x in range(N):
+                if abs(x + 0.5 - cx) <= b and y >= 1:
+                    g[(x, y)] = 'H'
+    straehnen(g, k, r, py=k.top + 10, senkrecht_ab=0)
+
+
+def knoten(k, g, r, gross=False):
+    kappe(k, g, 1.2, k.top + 6, 16, unten=16)
+    if gross:
+        kreis(g, MITTE + 0.5, k.top - 3, 3.8)
+    else:
+        kreis(g, MITTE + 0.5, k.top - 2, 3.0)
+        for y in range(k.top - 7, k.top - 3):  # Schopf
+            g[(int(MITTE), y)] = 'H'
+            g[(int(MITTE) + 1, y)] = 'H'
+    straehnen(g, k, r, px=MITTE, py=k.top - 1)
+
+
+def zoepfe(k, g, r, bis=40):
+    kappe(k, g, 1.8, k.top + 6, 15, unten=16)
+    w = k.hw(19) or k.hmax
+    for y in range(15, bis):
+        for s in (-1, 1):
+            cx = MITTE + s * (w + 2.6)
+            for x in range(int(cx - 3), int(cx + 4)):
+                if abs(x + 0.5 - cx) <= 2.4:
+                    # Flechtmuster: schräge Glieder
+                    g[(x, y)] = 'h' if (y + (x - int(cx)) * s) % 4 == 0 else 'H'
+    for s in (-1, 1):  # Band am Ende
+        cx = MITTE + s * (w + 2.6)
+        for x in range(int(cx - 3), int(cx + 4)):
+            if abs(x + 0.5 - cx) <= 2.4:
+                g[(x, bis)] = 'j'
+    straehnen(g, k, r, senkrecht_ab=15)
+
+
+def dreads(k, g, r):
+    kappe(k, g, 2.0, k.top + 6, 16, unten=16)
+    w = k.hmax
+    for i in range(-4, 5):  # Filzlocken rundum, je 2 breit, mit Lücken
+        if i in (-1, 0, 1):
+            continue
+        x0 = int(MITTE + i * 3.2 * (1 if abs(i) < 3 else 1.05)) if abs(i) >= 2 else None
+        if x0 is None:
+            continue
+        for y in range(14, 30 + int(r() * 6)):
+            for x in (x0 - 1, x0, x0 + 1):
+                if not k.drin(x, y) and abs(x - MITTE) <= w + 5:
+                    g[(x, y)] = 'h' if y % 3 == 0 else 'H'
+    straehnen(g, k, r)
+
+
+FRISUREN = {
+    'hairShort': kurz,
+    'hairSide': seite,
+    'hairBowl': topf,
+    'hairReceding': zurueck,
+    'hairShaved': geschoren,
+    'hairLong': lambda k, g, r: lang(k, g, r, bis=36, breite=4.5),
+    'hairLongW': lambda k, g, r: lang(k, g, r, bis=41, breite=5),
+    'hairElf': elf,
+    'hairElfW': lambda k, g, r: elf(k, g, r, bis=41),
+    'hairCurly': locken,
+    'hairWild': wild,
+    'hairMohawk': irokese,
+    'hairTopknot': knoten,
+    'hairBun': lambda k, g, r: knoten(k, g, r, gross=True),
+    'hairBraids': zoepfe,
+    'hairDread': dreads,
+}
+
+
+def male(frisur, kopf):
+    k = Kopf(kopf)
+    g = {}
+    r = zufall(sum(map(ord, frisur + kopf)))
+    FRISUREN[frisur](k, g, r)
+    # nur die linke Hälfte zählt (gespiegelt); Rand danach
+    for (x, y) in list(g):
+        if x >= W:
+            g[(N - 1 - x, y)] = g.get((N - 1 - x, y), g[(x, y)])
+    sym = {}
+    for (x, y), ch in g.items():
+        if x < W:
+            sym[(x, y)] = ch
+            sym[(N - 1 - x, y)] = ch
+    rand(sym, k)
+    ys = sorted({y for (_, y) in sym})
+    return ys[0], [''.join(sym.get((x, y), '.') for x in range(W)) for y in range(ys[0], ys[-1] + 1)]
+
+
+def js():
+    out = ['/* Autobattler · Frisuren der Charakterbilder im 48er-Raster, ERZEUGT von tools/portraet/haare.py – nicht von Hand',
+           '   ändern. Je Frisur und Kopfgruppe die linke Hälfte (24 Zeichen, gespiegelt); ersetzt im feinen Bild das grobe',
+           '   Haar (40-chrpix-fein.js, cpxHaarFein). */']
+    for f in FRISUREN:
+        out.append(f'if (CPX_ART.{f}) CPX_ART.{f}.f48 = {{')
+        teile = []
+        for gname, kopf in GRUPPEN.items():
+            y0, L = male(f, kopf)
+            teile.append(f"  {gname}: {{ y: {y0}, L: [\n" + ',\n'.join(f"    '{r}'" for r in L) + '\n  ] }')
+        out.append(',\n'.join(teile))
+        out.append('};')
+    return '\n'.join(out) + '\n'
+
+
+def vorschau(datei, s=6):
+    from PIL import Image
+    import koepfe
+    F = {'H': (176, 120, 60), 'h': (130, 84, 40), 'j': (70, 44, 24), 'o': (18, 12, 12),
+         'S': (214, 170, 136), 's': (170, 128, 100), 'z': (120, 84, 66), 'e': (80, 140, 220), 'r': (120, 40, 40), 'w': (232, 224, 208)}
+    im = Image.new('RGB', (len(FRISUREN) * (N + 2) * s, len(GRUPPEN) * (N + 2) * s), (60, 66, 80))
+    for gi, kopf in enumerate(GRUPPEN.values()):
+        ky0, KL = koepfe.male(KOEPFE[kopf])
+        for fi, f in enumerate(FRISUREN):
+            y0, L = male(f, kopf)
+            ox, oy = fi * (N + 2) * s, gi * (N + 2) * s
+            for lay, (yy0, LL) in enumerate(((ky0, KL), (y0, L))):
+                for j, row in enumerate(LL):
+                    for x, ch in enumerate(row):
+                        if ch == '.':
+                            continue
+                        for xx in (x, N - 1 - x):
+                            im.paste(F.get(ch, (255, 0, 255)), (ox + xx * s, oy + (yy0 + j) * s, ox + xx * s + s, oy + (yy0 + j) * s + s))
+    im.save(datei)
+
+
+if __name__ == '__main__':
+    ziel = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'kern', 'ui', '40-chrpix-haare.js')
+    open(ziel, 'w').write(js())
+    if len(sys.argv) > 1:
+        vorschau(sys.argv[1])
+    print('Frisuren:', ', '.join(FRISUREN), '· Gruppen:', ', '.join(GRUPPEN))
