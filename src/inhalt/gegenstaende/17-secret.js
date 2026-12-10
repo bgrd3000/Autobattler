@@ -6,7 +6,7 @@
    Technisch ist ein Rezept-Artefakt ein geschmiedeter Gegenstand mit Artefakt-Nummer SECA + Index
    (Kennung fx…!1xx, 17-forge.js): Werte wie die Mischung × SECF, dazu die Fähigkeiten aus SECRET, Name aus SECRET.
    Neue Rezepte: unten anhängen (Reihenfolge nicht ändern – der Index steckt in Kennungen).
-   Gerüchte: Ereignis-Karten in 33-ev-geheim.js; Rezeptbuch: 49-secret-book.js. Doc claude/schmiede-rezepte.md. */
+   Rezeptbuch und Gerüchte sind am 10.12. entfernt (claude/aufraeumen-code-stile.md); Glückwunsch: 49-artefakt-glueck.js. Doc claude/schmiede-rezepte.md. */
 const SECQ = 2 /* Mindestgüte jedes Steins im Rezept */,
   SECA = 100,
   SECF = 1.5,
@@ -88,8 +88,3 @@ function secretCheck(w, es) {
 const isSecretArt = P => P && P.art >= SECA && SECRET[P.art - SECA];
 /* Zutaten als Text, z. B. „Kristall + Blitz + Blitz + Tod“ */
 const secretIng = s => [RES[s.w].n, ...[...s.e].map(e => EL[e].n)].join(' + ');
-/* Gerücht: Form, Zahl der Steine und ein Stein (der seltenste) – mehr nicht */
-function secretRumor(s) {
-  const rare = [...s.e].find(isRareEl) || s.e[0];
-  return `${SLN[FORGE.form[s.w].sl]} aus ${RES[s.w].n}, ${s.e.length} Element-Steine, darunter ${EL[rare].n}`;
-}

@@ -595,9 +595,8 @@ function alcCombine() {
   const o = forgeMake(stones, S.stash, S.units, S.chr, forgeWahlIdx(stones));
   S.alcPw = null;
   /* Ergebnis im Alchemie-Reiter zeigen (enchPanel): verwendete Steine → was entstanden ist */
-  /* Rezeptbuch (49-alcbook.js) merkt sich die Mischung und meldet, ob sie neu ist */
-  const bk = { stones, o, isNew: false };
-  if (o) hookEmit('alc', bk);
-  S.alcOut = o ? { st: used, type: o.R.type, uid: o.u && o.u.uid, cid: o.ch && o.ch.id, r: o.R.r, q: o.q || 3, isNew: bk.isNew } : null;
+  /* Rezept-Artefakt: Glückwunsch-Fenster (49-artefakt-glueck.js) */
+  if (o) hookEmit('alc', { stones, o });
+  S.alcOut = o ? { st: used, type: o.R.type, uid: o.u && o.u.uid, cid: o.ch && o.ch.id, r: o.R.r, q: o.q || 3 } : null;
   if (o) S.msg = `Alchemie: <b>${o.n}</b> – ${o.d}`;
 }

@@ -157,7 +157,6 @@
   "inhalt/ereignisse/33-ev-ausbilder.js",
   "inhalt/ereignisse/33-ev-selten.js",
   "inhalt/ereignisse/33-ev-lager.js",
-  "inhalt/ereignisse/33-ev-geheim.js",
   "kern/regeln/33-ev-voelker.js",
   "inhalt/feldzug/33-glory.js",
   "inhalt/feldzug/33-treasure.js",
@@ -328,8 +327,7 @@
   "kern/gfx/48-gfx-gear.js",
   "kern/gfx/48-gfx-zurueck.js",
   "kern/ui/49-tree.js",
-  "kern/ui/49-alcbook.js",
-  "kern/ui/49-secret-book.js",
+  "kern/ui/49-artefakt-glueck.js",
   "kern/ui/50-main.js",
   "kern/ui/52-tutorial.js",
   "kern/ui/60-baukasten.js"

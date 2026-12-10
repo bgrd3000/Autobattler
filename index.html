@@ -2223,22 +2223,6 @@ div.urow {
     animation: none !important;
   }
 }
-.tk .alcb {
-  position: absolute;
-  left: -7px;
-  top: -5px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--ec);
-  color: var(--s2);
-  font-size: 10px;
-  line-height: 14px;
-  text-align: center;
-  font-weight: 700;
-  box-shadow: 0 0 0 1px var(--s2), 0 0 6px var(--ec);
-  pointer-events: none;
-}
 .aring {
   fill: none;
   stroke-width: 0.35;
@@ -4782,45 +4766,6 @@ body.typing .navb, body.typing #acts {
 .tross p b {
   color: var(--br);
   font-size: 14px;
-}
-
-/* Rezeptbuch der Alchemie */
-.alcb .abs {
-  margin: 10px 0 0;
-}
-.alcb h4 {
-  margin: 0 0 4px;
-  font-size: 14px;
-  color: var(--br);
-}
-.alcb h4 small {
-  color: var(--mut);
-  font-weight: 400;
-}
-.abr {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 2px 10px;
-  padding: 6px 0;
-  border-top: 1px solid var(--ln, var(--rot));
-  font-size: 13px;
-}
-.abr small {
-  grid-column: 1 / -1;
-  color: var(--mut);
-}
-.abr span {
-  text-align: right;
-}
-.enew {
-  display: inline-block;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--s0);
-  background: var(--br);
-  border-radius: 0;
-  padding: 2px 9px;
-  margin-bottom: 6px;
 }
 
 /* Schlachtplan: Vorschau beim Aufstellen, Aufgabenzeichen am Feldzeichen, Empfehlung im Strategie-Fenster */
@@ -13313,10 +13258,6 @@ body.startOn #burgBg {
           <summary>Einheitenbaum</summary>
           <div id="tree"></div>
         </details>
-        <details class="panel" id="alcbD">
-          <summary>Rezeptbuch der Artefakte</summary>
-          <div id="alcb" class="alcb"></div>
-        </details>
         <details class="panel" id="lbD">
           <summary>Bestenliste</summary>
           <div id="lb"></div>
@@ -17760,7 +17701,7 @@ const kzWurfTxt = x => (x > 1 ? ` · ${x}-mal je Schlacht` : '');
    Technisch ist ein Rezept-Artefakt ein geschmiedeter Gegenstand mit Artefakt-Nummer SECA + Index
    (Kennung fx…!1xx, 17-forge.js): Werte wie die Mischung × SECF, dazu die Fähigkeiten aus SECRET, Name aus SECRET.
    Neue Rezepte: unten anhängen (Reihenfolge nicht ändern – der Index steckt in Kennungen).
-   Gerüchte: Ereignis-Karten in 33-ev-geheim.js; Rezeptbuch: 49-secret-book.js. Doc claude/schmiede-rezepte.md. */
+   Rezeptbuch und Gerüchte sind am 10.12. entfernt (claude/aufraeumen-code-stile.md); Glückwunsch: 49-artefakt-glueck.js. Doc claude/schmiede-rezepte.md. */
 const SECQ = 2 /* Mindestgüte jedes Steins im Rezept */,
   SECA = 100,
   SECF = 1.5,
@@ -17842,11 +17783,6 @@ function secretCheck(w, es) {
 const isSecretArt = P => P && P.art >= SECA && SECRET[P.art - SECA];
 /* Zutaten als Text, z. B. „Kristall + Blitz + Blitz + Tod“ */
 const secretIng = s => [RES[s.w].n, ...[...s.e].map(e => EL[e].n)].join(' + ');
-/* Gerücht: Form, Zahl der Steine und ein Stein (der seltenste) – mehr nicht */
-function secretRumor(s) {
-  const rare = [...s.e].find(isRareEl) || s.e[0];
-  return `${SLN[FORGE.form[s.w].sl]} aus ${RES[s.w].n}, ${s.e.length} Element-Steine, darunter ${EL[rare].n}`;
-}
 
 /* Autobattler · Seltene Einheiten (0.18)
    Wer eine Einheit aus Steinen hoher Güte baut, bekommt mit etwas Glück statt ihrer eine seltene Einheit ihres Volkes.
@@ -31563,10 +31499,9 @@ function alcCombine() {
   const o = forgeMake(stones, S.stash, S.units, S.chr, forgeWahlIdx(stones));
   S.alcPw = null;
   /* Ergebnis im Alchemie-Reiter zeigen (enchPanel): verwendete Steine → was entstanden ist */
-  /* Rezeptbuch (49-alcbook.js) merkt sich die Mischung und meldet, ob sie neu ist */
-  const bk = { stones, o, isNew: false };
-  if (o) hookEmit('alc', bk);
-  S.alcOut = o ? { st: used, type: o.R.type, uid: o.u && o.u.uid, cid: o.ch && o.ch.id, r: o.R.r, q: o.q || 3, isNew: bk.isNew } : null;
+  /* Rezept-Artefakt: Glückwunsch-Fenster (49-artefakt-glueck.js) */
+  if (o) hookEmit('alc', { stones, o });
+  S.alcOut = o ? { st: used, type: o.R.type, uid: o.u && o.u.uid, cid: o.ch && o.ch.id, r: o.R.r, q: o.q || 3 } : null;
   if (o) S.msg = `Alchemie: <b>${o.n}</b> – ${o.d}`;
 }
 
@@ -35112,39 +35047,6 @@ Object.assign(EVT, {
   }
 });
 
-/* Autobattler · Ereignis-Karten: Gerüchte über Artefakt-Rezepte der Schmiede (17-secret.js, Rezeptbuch 49-secret-book.js).
-   Ein Gerücht verrät Form, Zahl der Steine und einen Stein; es steht danach im Rezeptbuch. Aufbau einer Karte: 33-events.js. */
-const evSecOpen = () => typeof secBook === 'function' && secBook().some(o => !o.found && !o.known && !o.heard);
-const evSecTell = () => {
-  const s = secretHear();
-  return s ? `Gerücht: ${secretRumor(s)}. Es steht jetzt im Rezeptbuch.` : 'Er weiß nichts, was du nicht schon wüsstest.';
-};
-Object.assign(EVT, {
-  alchimist: {
-    n: 'Ein wandernder Alchemist',
-    when: 'any',
-    need: X => X.rawN >= 2 && evSecOpen(),
-    why: () => 'Artefakt-Rezepte noch unbekannt',
-    t: () => 'Ein Alter mit versengtem Bart setzt sich ans Feuer. „Ich kenne Mischungen, von denen eure Schmiede nur träumen …“',
-    o: [
-      { n: 'Bezahlen', d: () => '2 Rohstoffe (die häufigsten) für ein Gerücht über ein Artefakt-Rezept.', go: () => (evPayAny(2), evSecTell()) },
-      { n: 'Fortschicken', d: () => 'Nichts geschieht.', go: () => 'Er zuckt die Schultern und verschwindet im Nebel.' }
-    ]
-  },
-  notizbuch: {
-    n: 'Verkohltes Notizbuch',
-    when: 'win',
-    need: () => evSecOpen(),
-    why: () => 'Sieg, Artefakt-Rezepte noch unbekannt',
-    t: () => 'Im Gepäck eines gefallenen Feindes liegt ein halb verbranntes Büchlein voller Zeichnungen von Steinen.',
-    o: [
-      { n: 'Entziffern', d: () => 'Ein Gerücht über ein Artefakt-Rezept.', go: () => evSecTell() },
-      /* Wirkung aus 33-ev-wirkung.js (Metagame: keine ±1-Wirkungen mehr) */
-      { n: 'Ins Feuer werfen', d: () => `${ewD.calm(evRegs(), 'Alle Regimenter')} – keine fremden Zauber im Lager.`, go: () => (ew.calm(evRegs()), 'Die Flammen schlagen grün auf. Niemand weicht.') }
-    ]
-  }
-});
-
 /* Autobattler · Ereignis-Karten der neuen Völker: jedes Volk bringt seine Karten in seiner Datei mit (19-volk-*.js,
    Feld events). Aufbau einer Karte: siehe 33-events.js. */
 for (const f in VOLK) Object.assign(EVT, VOLK[f].events || {});
@@ -38020,8 +37922,6 @@ const GESW = {
   'pred2:Ablehnen': { gl: -1 },
   'friedhof:Gräber weihen': { gl: 1 },
   'friedhof:Die Toten befragen': { gl: -2 },
-  'notizbuch:Entziffern': { gl: -2 },
-  'notizbuch:Ins Feuer werfen': { gl: 1 },
   'fluestern:Zuhören': { gl: -1 },
   'fluestern:In Blei schlagen': { gl: 1 },
   'sMeister:Das Geheimnis lernen': { gl: -2 },
@@ -38029,7 +37929,6 @@ const GESW = {
   'volk_he:Den Zeichen folgen': { gl: 1 },
   'volk_he:Sternensplitter': { gl: -1 },
   'resonanz:Bündeln': { gl: -1 },
-  'alchimist:Bezahlen': { gl: -1 },
   'zauberstreit:Ausfechten lassen': { gl: -1 },
   'hexe1:Handeln': { gl: -1 },
   'hexe1:Ablehnen': { gl: 1 },
@@ -52891,7 +52790,7 @@ function enchPanel() {
     )
     .join('');
   return (
-    `<h3>Schmiede und Alchemie</h3><details class="alchelp"><summary>So geht’s</summary><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen.</p></details><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
+    `<h3>Schmiede und Alchemie</h3><details class="alchelp"><summary>So geht’s</summary><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen.</p></details>` +
     (el.length || S.alcOut
       ? /* die Steine liegen über der Fassung, damit man Lager und Schmiede zugleich sieht (Florens, 10.12.) */
         `${chips ? (typeof alcChipsHTML === 'function' ? `<div class="echoben">${alcChipsHTML(el, sel)}</div>` : `<div class="echips">${chips}</div>`) : ''}${typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`}${n ? `<div class="cbt">${refOk ? `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcRefine'}" data-wk="schleif">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcCombine'}"${typeof alcKind === 'function' ? ` data-wk="${alcKind(sel)}"` : ''}${cmbOk ? '' : ' disabled'}>${typeof alcVerb === 'function' ? alcVerb(sel) : fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>` : ''}${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}`
@@ -52947,7 +52846,7 @@ function alcOutHTML() {
   if (!T || (typeof forgeFertigHTML === 'function' && forgeFertigHTML())) return '';
   const { ic, nm, kd, body } = T,
     src = O.st.map(k => `<span class="estone sm">${gemSVG(typeof k === 'string' ? { k } : k)}</span>`).join('<i>+</i>');
-  return `<div class="eout stafel">${O.isNew ? '<span class="enew">Neu im Rezeptbuch</span>' : ''}<div class="eosrc">${src}<i>→</i></div><div class="eoh"><span class="ti">${ic}</span><div><strong>${nm}</strong><small>${kd}</small></div></div>${body}</div>`;
+  return `<div class="eout stafel"><div class="eosrc">${src}<i>→</i></div><div class="eoh"><span class="ti">${ic}</span><div><strong>${nm}</strong><small>${kd}</small></div></div>${body}</div>`;
 }
 
 /* Werte eines Gegenstands bei seiner Güte (wie stats() sie rechnet) */
@@ -53210,7 +53109,7 @@ function forgeFertigHTML() {
     T = O && O.type !== 'st' && !(S.alc || []).length && typeof alcOutTeile === 'function' ? alcOutTeile(O) : null;
   if (!T) return '';
   const wort = O.st && O.st[0] && O.st[0].k === 'u' ? 'Gebraut' : 'Geschmiedet';
-  return `<div class="fmount leer fertig"><div class="fmh">${wort}</div><div class="fmr"><span class="eslot on main" title="${esc(T.nm)}"><span class="esock"><span class="estone">${T.ic}</span></span></span><div class="fmwerte stafel">${O.isNew ? '<span class="enew">Neu im Rezeptbuch</span>' : ''}<strong>${T.nm}</strong><small>${T.kd}</small>${T.body}</div></div><p class="fmn">Setze einen Stein ein, um weiterzumachen.</p></div>`;
+  return `<div class="fmount leer fertig"><div class="fmh">${wort}</div><div class="fmr"><span class="eslot on main" title="${esc(T.nm)}"><span class="esock"><span class="estone">${T.ic}</span></span></span><div class="fmwerte stafel"><strong>${T.nm}</strong><small>${T.kd}</small>${T.body}</div></div><p class="fmn">Setze einen Stein ein, um weiterzumachen.</p></div>`;
 }
 /* Fassung samt Werkstatt-Bild (42-forge-fx.js): Klasse wk-… färbt sie (Schmiede warm, Braustube grün, Schleifbank kühl) */
 function forgeMountHTML(idx, sel) {
@@ -54780,10 +54679,9 @@ function rulesHTML() {
         `<b>Seltene Steine geben Fähigkeiten</b> und sind immer stärker als Grundsteine: Jeder zählt zusätzlich ${FORGE.qr.map(v => String(v).replace('.', ',')).join(' / ')} Basis (Güte 1–5) auf den Hauptwert der Form (Waffe Angriff, Rüstung LP, Banner Standhaftigkeit, Talisman Angriffs-Aura). Im Talisman wirkt ihre Fähigkeit auf das Regiment des Trägers. Die Fähigkeit wird stärker mit der Güte (gleiche zählen zusammen, höchstens Stufe 5): Licht Lichtschild, Blitz Blitzkette, Leben Regeneration, Tod Hetzjagd, Geist Grauen, Tiefe Tiefendruck, Leere Leerenschlund, Zeit Echo und Eile, Blut Lebensraub.`,
         `<b>Gesamtgüte</b> = Summe der Element-Steine (je höchstens 5, seltene doppelt), 1–25; je höher, desto größer der Aufschlag auf alle Werte (bis +${Math.round((25 / FORGE.gdiv) * 100)} %) und desto seltener das Ergebnis (bis 5 Gewöhnlich, 6–9 Ungewöhnlich, 10–14 Selten, 15–19 Episch, ab 20 Legendär). <b>Güte 6</b> eines Steins oder Werkstoffs gibt zusätzlich eine Sonderfähigkeit (z. B. Feuer: Brand, Kristall: Krit), zählt aber nur 5.`,
         `<b>Steinpaare:</b> Zwei verschiedene Grundsteine im selben Gegenstand ergeben eine Fähigkeit – beim Schmieden wählst du eine von drei (die Vorschau zeigt, was entsteht, bevor etwas verbraucht wird). Bei mehr Sorten zählen die zwei stärksten Grundsteine; die Stärke richtet sich nach dem schwächeren der beiden (höchstens Güte ${PAARQ}). ${typeof PAAR !== 'undefined' ? Object.entries(PAAR).map(([k, L]) => `${paarName(k)}: ${L.map(o => o.n).join(', ')}`).join(' · ') : ''}. Kräuter haben keine Paar-Fähigkeit.`,
-        `<b>Artefakte entstehen nur aus Rezepten</b> – ${SECRET.length} ganz bestimmte Mischungen: ein Werkstoff und genau diese Element-Steine, Reihenfolge egal. Ist jeder Stein mindestens Güte ${SECQ}, entsteht immer das Artefakt mit eigenem Namen, eigenen Fähigkeiten und ${Math.round((SECF - 1) * 100)} % stärkeren Werten (Talismane: Aura ×${String(SECAURA).replace('.', ',')}); sonst glühen die Steine nur auf und der Gegenstand wird wie gewohnt geschmiedet. Gerüchte (wandernde Alchemisten, Notizbücher gefallener Feinde) verraten Form, Zahl der Steine und einen Stein; das Rezeptbuch merkt sich Gerüchte, getroffene Rezepte und geschmiedete Artefakte. <b>Elementarwesen</b> entstehen aus Arkan und genau den Steinen ihres Rezepts (zwei oder drei), jeder mindestens Güte ${FORGE.wesenQ}. Werkstoff auf Güte 6: Kristall Krit, Stein halber Fernkampfschaden, Silber Standarte, Arkan doppelte Aura, Kräuter doppelt starker Trank.`,
+        `<b>Artefakte entstehen nur aus Rezepten</b> – ${SECRET.length} ganz bestimmte Mischungen: ein Werkstoff und genau diese Element-Steine, Reihenfolge egal. Ist jeder Stein mindestens Güte ${SECQ}, entsteht immer das Artefakt mit eigenem Namen, eigenen Fähigkeiten und ${Math.round((SECF - 1) * 100)} % stärkeren Werten (Talismane: Aura ×${String(SECAURA).replace('.', ',')}); sonst glühen die Steine nur auf und der Gegenstand wird wie gewohnt geschmiedet. Die Rezepte stehen nirgends – man findet sie durch Ausprobieren. <b>Elementarwesen</b> entstehen aus Arkan und genau den Steinen ihres Rezepts (zwei oder drei), jeder mindestens Güte ${FORGE.wesenQ}. Werkstoff auf Güte 6: Kristall Krit, Stein halber Fernkampfschaden, Silber Standarte, Arkan doppelte Aura, Kräuter doppelt starker Trank.`,
         `<b>Der erste Stein bestimmt die Fassung:</b> Ein Werkstoff sitzt groß darin und öffnet so viele Plätze für Element-Steine, wie seine Güte hergibt – mehr passen nicht hinein. Liegt zuerst ein Element-Stein darin, passen nur noch Element-Steine (zum Veredeln); zum Schmieden erst den Werkstoff einsetzen.`,
         `<b>Element-Steine allein</b> ergeben nichts – sie brauchen einen Werkstoff. <b>Verbinden lässt sich nur ein Werkstoff mit mindestens einem Element-Stein</b>; mehrere Werkstoffe zusammen ergeben nichts. Drei gleiche Steine lassen sich veredeln. Die Reihenfolge ist egal.`,
-        `Das <b>Rezeptbuch</b> (Knopf im Alchemie-Reiter oder im Menü ☰) merkt sich auf deinem Gerät die Wesen, die in der Schmiede entstanden sind, und die Artefakt-Rezepte – mit Zutaten. Unentdecktes zeigt es nur als Zähler.`,
         `<b>Edle Werkstoffe</b> (Güte 4–6): ${GQ6.map(k => `${RES[k].n}: ${GRN[k].slice(3, 6).join(', ')}`).join(' · ')}. Sie öffnen mehr Plätze in der Schmiede; Güte 6 gibt der Form eine Sonderfähigkeit.`,
         `<b>Veredeln:</b> Drei gleiche Steine (gleiche Sorte, gleiche Güte) in den Fassungen werden immer veredelt, nie kombiniert – heraus kommt ein Stein eine Güte besser. Erst auf der höchsten Güte lassen sie sich wieder kombinieren. Element-Steine bis Güte 3 mit eigenen Namen (${ESK.map(k => `${RES[k].n} → ${ELQN[k].join(' → ')}`).join(' · ')}); auch seltene. Ein veredelter Element-Stein zählt je Güte über 1 einen Punkt mehr für die Güte des Ergebnisses – gleiche Rezepte, stärkeres Ergebnis. Rohstoffe: siehe Rohstoffe und Güte.`,
         `<b>Eigene Namen:</b> Geschmiedetes heißt nach Form und Güte des Werkstoffs (${FORGE.form.s.fn.map(x => x[0]).join(', ')}); die zwei stärksten Element-Steine geben Beiwort und Beinamen: ${nameMod('Kettenhemden', 'pl', ['f', 'i'])}.`,
@@ -68948,77 +68846,9 @@ if (typeof document !== 'undefined' && typeof SERVER === 'undefined') {
     }).observe($('tree'));
 }
 
-/* Autobattler · Rezeptbuch (Menü): Speicher und Fenster. Gezeigt werden nur noch die Artefakt-Rezepte der Schmiede
-   (49-secret-book.js) – je Gerät gemerkt im localStorage (Schlüssel ALCB_K): gehörte Gerüchte, getroffene und geschmiedete Rezepte.
-   Die alten Abschnitte (Wesen, Charaktere, Ausrüstung aus Werkstoffen, „Ohne Rezept“) sind am 10.12. entfernt
-   (claude/aufraeumen-code-stile.md). */
-const ALCB_K = 'kampagne.alcbook';
-const alcbGet = () => ls.get(ALCB_K, []);
-function alcbAdd(id) {
-  const L = alcbGet();
-  if (!id || L.includes(id)) return false;
-  L.push(id);
-  ls.set(ALCB_K, L.slice(-600));
-  return true;
-}
-/* Inhalt des Buchs: die Artefakt-Rezepte hängt 49-secret-book.js an (secBookHTML) */
-let alcbHTML = () => '<p class="note">Das Buch merkt sich auf diesem Gerät, welche Artefakt-Rezepte du kennst.</p>';
-function alcbRender() {
-  const box = $('alcb');
-  if (box && $('alcbD').open) box.innerHTML = alcbHTML();
-}
-if (typeof document !== 'undefined' && typeof SERVER === 'undefined') {
-  $('alcbD').addEventListener('toggle', alcbRender);
-  regAct({
-    alcBook: () => {
-      document.body.classList.add('menuOn');
-      $('alcbD').open = true;
-      hookEmit('menu');
-      setTimeout(() => $('alcbD').scrollIntoView({ block: 'start' }), 30);
-    }
-  });
-  hookOn('menu', alcbRender);
-}
-
-/* Autobattler · Artefakt-Rezepte im Rezeptbuch (17-secret.js; bis 9.12. „Geheimrezepte“ mit Glück)
-   Im Buch (49-alcbook.js, gleicher Speicher ALCB_K) stehen je Geheimrezept bis zu drei Schlüssel:
-   'h<i>' Gerücht gehört (Ereignis, 33-ev-geheim.js) · 'k<i>' Rezept getroffen, aber Steine zu schwach · 's<i>' Artefakt geschmiedet.
-   Gezeigt wird ein eigener Abschnitt „Artefakt-Rezepte“ unter den übrigen. */
-const secBook = () => {
-  const L = alcbGet(),
-    has = (c, i) => L.includes(c + i);
-  return SECRET.map(s => ({ s, found: has('s', s.i), known: has('k', s.i), heard: has('h', s.i) }));
-};
-/* Gerücht merken (Ereignis): ein noch unbekanntes Geheimrezept, sonst null */
-function secretHear() {
-  const open = secBook().filter(o => !o.found && !o.known && !o.heard);
-  if (!open.length) return null;
-  const o = open[rnd(open.length)];
-  alcbAdd('h' + o.s.i);
-  return o.s;
-}
-function secBookHTML() {
-  const B = secBook(),
-    found = B.filter(o => o.found),
-    known = B.filter(o => !o.found && o.known),
-    heard = B.filter(o => !o.found && !o.known && o.heard),
-    miss = B.length - found.length - known.length - heard.length,
-    desc = s => {
-      const id = forgeDef(fgKey(s.w, Math.max(2, s.e.length), [...s.e].map(e => ({ type: 'st', k: e.toUpperCase(), q: 1 })), SECA + s.i));
-      return id ? relDescQ(id, 6) : '';
-    },
-    row = (n, ing, d) => `<div class="abr"><b>${esc(n)}</b><span>${esc(ing)}</span>${d ? `<small>${esc(d)}</small>` : ''}</div>`;
-  return (
-    `<div class="abs"><h4>Artefakt-Rezepte <small>${found.length}/${B.length}</small></h4>` +
-    `<p class="note">Ganz bestimmte Mischungen. Triffst du eine und ist jeder Stein mindestens Güte ${SECQ}, entsteht immer das Artefakt – sonst glühen die Steine nur auf.</p>` +
-    found.map(o => row('✦✦ ' + o.s.n, secretIng(o.s), desc(o.s))).join('') +
-    known.map(o => row(`Rezept bekannt – Steine ab Güte ${SECQ}`, secretIng(o.s), '')).join('') +
-    heard.map(o => row('Gerücht', secretRumor(o.s), '')).join('') +
-    (miss > 0 ? `<p class="note">??? – noch ${miss} ganz unbekannt</p>` : '') +
-    '</div>'
-  );
-}
-/* Glückwunsch-Fenster für ein geschmiedetes Rezept-Artefakt */
+/* Autobattler · Glückwunsch-Fenster für ein geschmiedetes Rezept-Artefakt (17-secret.js)
+   Das Rezeptbuch und die Gerücht-Ereignisse sind am 10.12. entfernt (Florens: „Alles weg, Gerücht-Ereignisse auch“,
+   claude/aufraeumen-code-stile.md) – Artefakt-Rezepte findet man nur durch Ausprobieren. */
 function secModal() {
   const id = S.rareNew.sec,
     R = RELI[id],
@@ -69028,16 +68858,11 @@ function secModal() {
 if (typeof document !== 'undefined' && typeof SERVER === 'undefined') {
   hookOn('alc', o => {
     const x = o.o && o.o.secret;
-    if (!x) return;
-    if (x.hit) o.isNew = alcbAdd('s' + x.i) || o.isNew;
-    else alcbAdd('k' + x.i);
     /* Glückwunsch-Fenster wie bei seltenen Einheiten (42-panels.js rareModal); es zeigt sich nur mit einem Regiment
        in uid, darum das erste des Heeres */
-    const u0 = x.hit && S.units.find(u => !isK(u));
+    const u0 = x && x.hit && S.units.find(u => !isK(u));
     if (u0) S.rareNew = { uid: u0.uid, sec: o.o.R.r, si: x.i };
   });
-  const base = alcbHTML;
-  alcbHTML = () => base() + secBookHTML();
   const rare0 = rareModal;
   rareModal = () => (S.rareNew && S.rareNew.sec && RELI[S.rareNew.sec] ? secModal() : rare0());
 }
