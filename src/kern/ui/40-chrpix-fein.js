@@ -73,6 +73,7 @@ function cpxDuenn(b) {
     }
   o.rolle = orl;
   o.teil = b.teil;
+  o.unter = b.unter;
   o.kopf = b.kopf;
   return o;
 }
@@ -84,6 +85,7 @@ function cpxKlein(b, n) {
   const o = new Array(n * n).fill(null),
     r = new Array(n * n).fill(null),
     t = new Array(n * n).fill(null),
+    u = new Array(n * n).fill(null),
     q = i => Math.min(M - 1, Math.floor(((i + 0.5) * M) / n));
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
@@ -91,9 +93,11 @@ function cpxKlein(b, n) {
       o[y * n + x] = b[j];
       r[y * n + x] = b.rolle ? b.rolle[j] : null;
       if (b.teil) t[y * n + x] = b.teil[j];
+      if (b.unter) u[y * n + x] = b.unter[j];
     }
   o.rolle = r;
   if (b.teil) o.teil = t;
+  if (b.unter) o.unter = u;
   o.kopf = b.kopf;
   return o;
 }
@@ -106,7 +110,15 @@ function cpxPutFein(a, k, K, f, v) {
   s.rolle = new Array(N * N).fill(null);
   cpxPut(s, k, K, f, v);
   const h = cpxHoch(s);
-  for (let i = 0; i < M * M; i++) if (h[i]) (a[i] = h[i]), (a.rolle[i] = h.rolle[i]), a.teil && (a.teil[i] = k);
+  /* unter dem Kopf: was dort vorher lag (Haar, Kragen) – für neu gezeichnete Köpfe, die schmaler sind als der grobe */
+  const kopf = k === a.kopf && a.unter;
+  for (let i = 0; i < M * M; i++)
+    if (h[i]) {
+      if (kopf && a[i]) a.unter[i] = [a[i], a.rolle[i]];
+      a[i] = h[i];
+      a.rolle[i] = h.rolle[i];
+      if (a.teil) a.teil[i] = k;
+    }
 }
 /* Kopf im 48er-Raster neu gezeichnet (f48, tools/portraet/koepfe.py): ersetzt den verkleinerten Kopf überall dort, wo er
    noch zu sehen ist – Haar, Helm, Bart und Kapuze bleiben darüber. Unter Helmen liegen die Augen wie bisher im Schatten. */
@@ -129,8 +141,9 @@ function cpxKopfFein(b, p, K) {
     if (b.teil[i] !== p.head) continue;
     let ch = neu[i];
     if (!ch || ch === '.') {
-      b[i] = null;
-      b.rolle[i] = null;
+      const u = b.unter && b.unter[i];
+      b[i] = u ? u[0] : null;
+      b.rolle[i] = u ? u[1] : null;
       continue;
     }
     const y32 = Math.floor(((i / n) | 0) * 32 / n);

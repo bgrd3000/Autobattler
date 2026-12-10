@@ -292,7 +292,7 @@ function cpxMale(p, K, fein) {
   const N = CPX.n * (fein ? 2 : 1),
     a = new Array(N * N).fill(null);
   a.rolle = new Array(N * N).fill(null);
-  if (fein) a.teil = new Array(N * N).fill(null);
+  if (fein) (a.teil = new Array(N * N).fill(null)), (a.unter = new Array(N * N).fill(null));
   a.kopf = p.head;
   const put = (k, f, v) => k && CPX_ART[k] && (fein ? cpxPutFein(a, k, K, f, v) : cpxPut(a, k, K, f, v));
   /* Augen unter Helm und Kapuze im Schatten – nur das Auge selbst bleibt hell */
