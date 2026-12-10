@@ -10097,6 +10097,125 @@ body[data-bt='gear'] #fbBtn {
 }
 /* Ende PC: ganze Bildschirmbreite */
 
+/* ═══ PC: Karte über die ganze Fensterhöhe (Florens, 10.12.: „auf dem pc hätte ich gerne einen größeren
+   kartenausschnitt“ – „Karte größer zeigen“, Schritte Aufstellen und Schlacht). Kopfzeile und Schrittleiste stehen
+   dort nicht mehr über der Karte, sondern in den Seitenspalten: Titel und Lage oben links, Schritte und Menü oben
+   rechts. Die Karte beginnt am oberen Fensterrand. Doc: claude/pc-karte.md.
+   --pckl / --pckr = Höhe, die Kopf (links) und Schritte (rechts) in ihrer Spalte belegen. ═══ */
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+  :root body[data-st='battle'],
+  :root body[data-st='deploy'] {
+    --pcmap: clamp(420px, calc((100vh - 20px) * 0.8), 1400px);
+    --pcsp: calc((100vw - var(--pcmap) - 2 * var(--pcrand) - 40px) / 2); /* Breite einer Seitenspalte */
+    --pckl: 106px;
+    --pckr: 62px;
+    position: relative;
+  }
+  /* Kopf: oben links, so breit wie die linke Spalte */
+  :root body[data-st='battle'] .top,
+  :root body[data-st='deploy'] .top {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 5;
+    box-sizing: border-box;
+    width: calc(var(--pcsp) + var(--pcrand));
+    min-width: calc(260px + var(--pcrand));
+    max-height: var(--pckl);
+    overflow: hidden;
+    padding: 8px 0 0 var(--pcrand);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 2px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  :root body[data-st='battle'] .top h1,
+  :root body[data-st='deploy'] .top h1 {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  :root body[data-st='battle'] .top .stats,
+  :root body[data-st='deploy'] .top .stats {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  :root body[data-st='battle'] .top .menub,
+  :root body[data-st='deploy'] .top .menub {
+    position: fixed;
+    top: 10px;
+    right: var(--pcrand);
+    z-index: 6;
+  }
+  /* Schritte: oben rechts neben dem Menüknopf, so breit wie die rechte Spalte */
+  :root body[data-st='battle'] #steps,
+  :root body[data-st='deploy'] #steps {
+    position: absolute;
+    top: 6px;
+    right: calc(var(--pcrand) + 44px);
+    z-index: 5;
+    box-sizing: border-box;
+    width: calc(var(--pcsp) - 44px);
+    min-width: 216px;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  :root body[data-st='battle'] #steps button,
+  :root body[data-st='deploy'] #steps button {
+    min-width: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  :root body[data-st='battle'] #steps button span,
+  :root body[data-st='deploy'] #steps button span {
+    overflow: visible;
+    text-overflow: clip;
+    font-size: clamp(10px, calc(var(--pcsp) / 30), 13px); /* schmale Spalte: kleinere Schrift statt „Ka…“ */
+    letter-spacing: -0.2px;
+  }
+  /* schmale Spalte: „Kampf starten“ bekommt eine eigene Zeile statt aus der Leiste zu ragen */
+  :root body[data-st='deploy'] .flow > #navb {
+    flex-wrap: wrap;
+  }
+  :root body[data-st='deploy'] .flow > #navb > .btn.main {
+    flex: 1 1 150px;
+  }
+  /* Seite: kein Kopf mehr darüber – die Karte beginnt oben */
+  :root body[data-st='battle'] .wrap,
+  :root body[data-st='deploy'] .wrap {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  /* was in den Seitenspalten ganz oben steht, lässt Kopf bzw. Schritten Platz */
+  :root body[data-st='battle'] .flow > .status,
+  :root body[data-st='deploy'] .flow > .fbar,
+  :root body[data-st='deploy'] .dpside {
+    margin-top: var(--pckl);
+  }
+  :root body[data-st='deploy'] .flow > .bgrid.dps ~ .fbar {
+    margin-top: 0; /* seitliche Karte: darüber steht schon die Regimenter-Spalte */
+  }
+  :root body[data-st='battle'] #bs1,
+  :root body[data-st='deploy'] .flow > #cmdb {
+    margin-top: var(--pckr);
+  }
+  :root body[data-st='deploy'] .flow > .fbar {
+    max-height: calc(100vh - var(--pckl) - 30px);
+  }
+  :root body[data-st='battle'] .bside {
+    max-height: calc(100vh - 260px);
+  }
+}
+/* Ende PC: Karte über die ganze Fensterhöhe */
+
 /* Schmiede: Vorschau und Wahl der Paar-Fähigkeit (42-forge-wahl.js) */
 .fgw {
   margin-top: 6px;
