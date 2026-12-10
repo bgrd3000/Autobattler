@@ -13,7 +13,7 @@ chk(NF.every(f=>/<svg/.test(campObjSVG(f,1))&&/<path/.test(neuWap(f))),'Lager au
 chk(NU.every(t=>/<svg/.test(tokSVG(t,1,2))&&/<svg/.test(bannerSVG(t,1,2))),'Plakette und Feldzeichen');
 // Anführer
 chk(NF.every(f=>(VOLK[f].nem||[]).every((n,i)=>NLEAD['nl:'+f+':'+i]&&NLEAD['nl:'+f+':'+i].n===n)),'Anführer je Heer ('+Object.keys(NLEAD).length+')');
-chk(Object.keys(NLEAD).every(k=>{const p=cpxPaint(k);return p&&p.length===CPX.n*CPX.n&&p.some(Boolean)&&!CHR[k];}),'Porträt jedes Anführers malbar, ohne Spur in CHR');
+chk(Object.keys(NLEAD).every(k=>{const p=cpxPaint(k);return p&&p.length===cpxN()*cpxN()&&p.some(Boolean)&&!CHR[k];}),'Porträt jedes Anführers malbar, ohne Spur in CHR');
 cfgStore({n:4,nb:0,lives:5,facs:FK.slice(),seat:[],army:'T'});newRun();click('fac','zw');click('autoD');click('go','deploy');
 const A=neuArmy('nk',neuRef());
 chk(A.units.filter(u=>u.lead).length===1&&A.lead===neuLeadN(A.lk)&&NLEAD[A.lk].f==='nk','genau ein Regiment trägt den Anführer: '+A.lead);

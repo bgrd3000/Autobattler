@@ -101,7 +101,7 @@
       p.head = 'headLizard';
       p.hair = null;
       p.beard = null;
-      if (p.hat !== 'crown' && p.hat !== 'helmGreat') p.hat = null;
+      if (!['crown', 'helmGreat', 'helmSrFeder'].includes(p.hat)) p.hat = null;
       p.top = null;
     },
     fsh: 'M24 2L44 12V30C44 38 36 44 24 47 12 44 4 38 4 30V12Z',

@@ -130,7 +130,7 @@
       p.head = 'headRat';
       p.hair = null;
       p.beard = null;
-      if (p.hat !== 'hood' && p.hat !== 'crown') p.hat = null;
+      if (!['hood', 'crown', 'helmMbRost'].includes(p.hat)) p.hat = null;
       p.top = null;
       if (p.body === 'bodyLands') p.body = 'bodyFur';
     },

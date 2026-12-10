@@ -48,7 +48,7 @@ chk(bauSuche('mal').includes('wMT') && bauSuche('MALTE').includes('wMT') && bauS
 let bkAnders = [];
 for (const c in HERO) {
   const B = cpxSpec(c), w = bauAusHeld(c);
-  if (JSON.stringify(cpxFinish(cpxMale(B.p, B.K))) !== JSON.stringify(bauRaster(w))) bkAnders.push(c);
+  if (JSON.stringify(cpxFinish(cpxMale(B.p, B.K, cpxFeinAn()), B.p, B.K)) !== JSON.stringify(bauRaster(w))) bkAnders.push(c);
 }
 chk(!bkAnders.length, 'alle Helden im Baukasten wie im Spiel ' + bkAnders.join(','));
 
