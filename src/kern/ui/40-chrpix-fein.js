@@ -139,7 +139,8 @@ function cpxHaarFein(b, p, K) {
     n = Math.round(Math.sqrt(b.length)),
     F = A && A.f48 && A.f48[CPX_HAAR_GRUPPE[p.head] || 'mensch'];
   if (!F || n !== 48 || !b.teil) return b;
-  const schwer = cpxDeckt(p.hat),
+  const kapuze = p.hat === 'hood' || !!(CPX_ART[p.hat] && CPX_ART[p.hat].kap),
+    schwer = cpxDeckt(p.hat),
     dim = { H: 'h', h: 'j' },
     /* unter Helm/Hut erst ab der Stirn (darüber nur, wo schon Haar lag); nie über Kopfbedeckung, Bart, Zeichen, Gerät –
        das Gesicht selbst spart die Frisur aus (haare.py) */
@@ -166,6 +167,22 @@ function cpxHaarFein(b, p, K) {
     const c = cpxCol(ch, K);
     if (c) (b[i] = c), (b.rolle[i] = ch), (b.teil[i] = p.hair);
   }
+  /* Haar hinter Kopf, Hals und Schultern (lange Frisuren): nur auf freiem Grund, Kopf und Rumpf liegen davor */
+  const Hn = F.hinten;
+  if (Hn && !kapuze)
+    Hn.L.forEach((row, j) => {
+      const y = Hn.y + j;
+      if (schwer && y < 15) return;
+      for (let x = 0; x < row.length; x++) {
+        const ch = row[x];
+        if (ch === '.') continue;
+        for (const i of [y * n + x, y * n + n - 1 - x]) {
+          if (b.teil[i] != null && b.teil[i] !== p.back) continue;
+          const c = cpxCol(ch, K);
+          if (c) (b[i] = c), (b.rolle[i] = ch), (b.teil[i] = p.hair);
+        }
+      }
+    });
   return b;
 }
 /* Kopfbedeckungen, unter denen die Ohren verschwinden */

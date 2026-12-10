@@ -22,7 +22,8 @@ chk(frisuren.every(k=>['mensch','elf','zw','or'].every(g=>CPX_ART[k].f48&&CPX_AR
 {const B=cpxSpec(Object.keys(CHR).find(c=>CHR[c].fac==='ba'),3);const p={...B.p,hat:null,top:null,shade:false,hair:'hairLong'};
  const a=cpxKlein(cpxMale(p,B.K,true),48);cpxHaarFein(a,p,B.K);const F=CPX_ART.hairLong.f48[CPX_HAAR_GRUPPE[p.head]||'mensch'];
  let gleich=0,alle=0;F.L.forEach((r,j)=>{for(let i=0;i<24;i++)if(r[i]!=='.'){alle++;if(a.teil[(F.y+j)*48+i]===p.hair)gleich++;}});
- chk(alle&&gleich/alle>0.9&&!a.teil.some((t,i)=>t===p.hair&&(F.L[((i/48)|0)-F.y]||'')[i%48<24?i%48:47-i%48]===undefined),'neue Frisur liegt im Bild ('+gleich+'/'+alle+')');}
+ const hinten=F.hinten&&a.teil.some((t,i)=>t===p.hair&&((i/48)|0)>F.y+F.L.length);
+ chk(alle&&gleich/alle>0.9&&hinten,'neue Frisur liegt im Bild ('+gleich+'/'+alle+'), langes Haar auch hinter Kopf und Schultern');}
 // Vorlagen 10.12.: Seegarde (Hochelfen-Krieger) und Magierrobe aus schwarzem Samt
 const roben=new Set(),see=new Set();
 for(const c in CHR){if(HERO[c]||CPX_OWN[c])continue;for(let id=0;id<40;id++){const B=cpxSpec(c,id);if(!B)continue;if(B.p.body==='bodyMagier'||B.p.hat==='hoodSamt')roben.add(B.p.body+'/'+B.p.hat);if(CHR[c].fac==='he')see.add(B.p.body);}}

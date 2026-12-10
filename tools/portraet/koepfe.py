@@ -117,7 +117,7 @@ def male(m):
 # Maße: Scheitel bei 7–8, Augen bei 19, Mund bei 26, Kinn bei 31–32 (wie die groben Köpfe × 1,5)
 MANN = dict(
     umriss=[(7, 3), (8, 7), (9, 9), (11, 11), (14, 12), (19, 12.5), (23, 12), (26, 11), (28, 9.5), (30, 7), (32, 4)],
-    hals=(30, 35, 5.5), kiefer=24, auge=(19, 19),
+    hals=(30, 35, 5.5), kiefer=24, auge=(18, 19),
     braue=[(-1, -2), (0, -2), (1, -2), (2, -2), (-1, -3), (0, -3)],
     nase=(23, 1), mund=(26, 3), ohr=[(10, 17, 11, 23)],
     zeichen=[(0, 2, 's'), (1, 2, 's')])
