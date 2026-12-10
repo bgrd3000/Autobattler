@@ -5,11 +5,14 @@
      2. Linien halbieren: innere Umrisslinien sind nur noch einen feinen Punkt breit.
      3. Feinteile (fein: [[x, y, Zeichen], …] an einem Baustein, im 64er-Raster) – Nieten, Grate, Glanzlichter.
      4. Kanten modellieren (cpxFinish): oben links ein feiner Lichtsaum, unten rechts ein feiner Schatten.
-   Abschalten: CPX_FEIN.an = false (dann wieder 32 × 32 wie vorher). */
-const CPX_FEIN = { an: true, f: 2, licht: 1.14, schatten: 0.8 };
+   Abschalten: CPX_FEIN.an = false (dann wieder 32 × 32 wie vorher). Feinheit: CPX_FEIN unten. */
+/* n: Kantenlänge des fertigen Bildes (64 = ganz fein, 48 = Mittelweg: im 64er-Raster gemalt, dann verkleinert);
+   duenn: innere Linien halbieren; dither: Körnung der Hautstufen; kanten: Lichtsaum und Schatten an den Kanten */
+/* Mittelweg (Florens, 10.12., 22:02: „mittelweg finden. die zu feine pixelgrafik funktioniert auch nicht.“): 48 */
+const CPX_FEIN = { an: true, f: 2, n: 48, duenn: false, dither: 0.1, kanten: true, licht: 1.14, schatten: 0.8 };
 const CPX_UMR = '#120c0c';
 /* Kantenlänge des fertigen Bildes */
-const cpxN = () => CPX.n * (CPX_FEIN.an ? CPX_FEIN.f : 1);
+const cpxN = () => (CPX_FEIN.an ? CPX_FEIN.n : CPX.n);
 
 /* 32er-Raster a (mit Farbrollen a.rolle) → 64er-Raster (Scale2x) */
 function cpxHoch(a) {
@@ -72,7 +75,24 @@ function cpxDuenn(b) {
   o.kopf = b.kopf;
   return o;
 }
-const cpxFein = a => cpxDuenn(cpxHoch(a));
+const cpxFein = a => (CPX_FEIN.duenn ? cpxDuenn(cpxHoch(a)) : cpxHoch(a));
+/* 64er-Raster b auf n × n verkleinern (nächster Punkt; Farbrollen gehen mit) */
+function cpxKlein(b, n) {
+  const M = Math.round(Math.sqrt(b.length));
+  if (n >= M) return b;
+  const o = new Array(n * n).fill(null),
+    r = new Array(n * n).fill(null),
+    q = i => Math.min(M - 1, Math.floor(((i + 0.5) * M) / n));
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const j = q(y) * M + q(x);
+      o[y * n + x] = b[j];
+      r[y * n + x] = b.rolle ? b.rolle[j] : null;
+    }
+  o.rolle = r;
+  o.kopf = b.kopf;
+  return o;
+}
 const cpxFeinAn = () => typeof CPX_FEIN !== 'undefined' && CPX_FEIN.an;
 /* Teil k im feinen Raster auf a (64 × 64) schichten: eigene Feinzeichnung f64 oder das grobe Teil verdoppelt */
 function cpxPutFein(a, k, K, f, v) {
@@ -182,7 +202,7 @@ function cpxModell(b, K) {
         h = Math.min(d[i], 7) / 7,
         licht = (-(gx * lx + gy * ly) / gl) * (1 - h),
         v = 0.56 + 0.3 * licht + 0.26 * h + G.rollen[R[i]],
-        stufe = Math.max(0, Math.min(n - 1, v * (n - 1) + (C.bayer[(y % 4) * 4 + (x % 4)] / 16 - 0.5) * 0.14));
+        stufe = Math.max(0, Math.min(n - 1, v * (n - 1) + (C.bayer[(y % 4) * 4 + (x % 4)] / 16 - 0.5) * CPX_FEIN.dither));
       b[i] = L[Math.round(stufe)];
     }
   }

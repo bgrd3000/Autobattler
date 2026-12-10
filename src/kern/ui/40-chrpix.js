@@ -325,10 +325,11 @@ function cpxMale(p, K, fein) {
    Fein (40-chrpix-fein.js): erst auf 64 × 64 verfeinern, dann Ton; Umriss nur einen feinen Punkt breit, Kanten modelliert */
 function cpxFinish(a0, p, K) {
   const fein = cpxFeinAn(),
-    src = !fein ? a0 : a0.length > CPX.n * CPX.n ? cpxDuenn(a0) : cpxFein(a0);
-  if (fein && K) cpxModell(src, K);
-  if (fein && p && K) cpxFeinTeile(src, p, K);
-  const N = Math.round(Math.sqrt(src.length)),
+    fertig = !fein ? a0 : a0.length > CPX.n * CPX.n ? (CPX_FEIN.duenn ? cpxDuenn(a0) : a0) : cpxFein(a0);
+  if (fein && K) cpxModell(fertig, K);
+  if (fein && p && K) cpxFeinTeile(fertig, p, K);
+  const src = fein ? cpxKlein(fertig, CPX_FEIN.n) : fertig,
+    N = Math.round(Math.sqrt(src.length)),
     a = src.map(c => c && cpxTone(c)),
     T = CPX_TONE,
     out = a.slice(),
@@ -341,7 +342,7 @@ function cpxFinish(a0, p, K) {
       const c = at(x, y);
       if (c) {
         let f = Math.min(1, 1 + T.fall * (0.35 - (x + y * 1.3) / (2.3 * N)));
-        if (fein && !rand(x, y)) {
+        if (fein && CPX_FEIN.kanten && !rand(x, y)) {
           if (rand(x - 1, y) || rand(x, y - 1)) f *= CPX_FEIN.licht;
           else if (rand(x + 1, y) || rand(x, y + 1)) f *= CPX_FEIN.schatten;
         }
