@@ -25220,7 +25220,8 @@ const BRUECKE = {
   mitte: 12 /* höchstens so weit von der Kartenmitte (Raster) */,
   furtAbst: 12 /* so weit (Lauflänge, Raster) muss die nächste Furt entfernt sein */,
   tief: 0.9 /* Mindesttiefe an der Stelle (tiefer, als Fußvolk waten kann) */,
-  rand: 2.5 /* über das Ufer hinaus (Raster) */
+  rand: 2.5 /* über das Ufer hinaus (Raster) */,
+  lauf: 12 /* Laufrichtung des Flusses aus den Punkten so weit links und rechts der Brücke (Raster) */
 };
 function kartBruecken(M) {
   if (!BRUECKE.on || !M || !M.rivers || M.brueckeFertig) return M;
@@ -25250,9 +25251,13 @@ function kartBruecken(M) {
       if (P[i][2] < 1 && s < BRUECKE.furtAbst) frei = false;
     }
     if (!frei) continue;
-    /* quer zum Fluss: Drehung = Richtung der Normalen */
-    const tx = P[b + 1][0] - P[b - 1][0],
-      ty = P[b + 1][1] - P[b - 1][1],
+    /* quer zum Fluss: Drehung = Richtung der Normalen, Laufrichtung über einige Punkte gemittelt (Mäander) */
+    let i0 = b,
+      i1 = b;
+    while (i0 > 0 && Math.hypot(P[i0][0] - P[b][0], P[i0][1] - P[b][1]) < BRUECKE.lauf) i0--;
+    while (i1 < n - 1 && Math.hypot(P[i1][0] - P[b][0], P[i1][1] - P[b][1]) < BRUECKE.lauf) i1++;
+    const tx = P[i1][0] - P[i0][0],
+      ty = P[i1][1] - P[i0][1],
       rot = (Math.atan2(tx, -ty) * 180) / Math.PI;
     (M.marks || (M.marks = [])).push(['bruecke', P[b][0], P[b][1], R.w * 0.6 + BRUECKE.rand, rot]);
   }
@@ -50129,6 +50134,22 @@ function paint(R, key) {
   /* drittes Argument: nur ein Ausschnitt wurde neu gemalt (Spuren, Gefallene, Brandflecken bleiben liegen) */
   hookEmit('paint', cv, R, !!part);
 }
+/* Brücken je Landschaft (DRAW.bruecke): st Fahrbahn-Farben, reihe Breite einer Stein-/Plankenreihe, pf Pfeiler (Anteil der
+   Wasserbreite), holz Planken auf Pfählen, luecke Anteil fehlender Planken, seil Seilgeländer, belag Schnee/Moos/Sand,
+   zier Knauf auf den Pfosten, ranke Ranken am Geländer */
+const BRUECKE_STIL = {
+  gras: { st: ['#8f897d', '#9c9688', '#857f73', '#a39d8f'], reihe: 1, pf: [-0.45, 0.45], pfahl: '#6f695f', kopf: '#7e786e', rand: '#6f695f', glanz: '#bdb5a5', pfosten: '#7e786e', spur: 'rgba(110,92,66,.22)' },
+  heide: { st: ['#86817a', '#928d84', '#7a756d', '#9a958b'], reihe: 1, pf: [-0.45, 0.45], pfahl: '#65605a', kopf: '#76716a', rand: '#65605a', glanz: '#b0aaa0', pfosten: '#76716a', belag: 'rgba(96,112,62,.7)', spur: 'rgba(100,84,60,.22)' },
+  herbst: { st: ['#94887a', '#a09484', '#887c6e', '#a89c8a'], reihe: 1, pf: [-0.45, 0.45], pfahl: '#716658', kopf: '#827666', rand: '#716658', glanz: '#c2b4a0', pfosten: '#827666', belag: 'rgba(176,96,40,.8)', spur: 'rgba(110,88,60,.22)' },
+  bluete: { st: ['#b8b2a8', '#c4beb2', '#aca69a', '#cdc7ba'], reihe: 1, pf: [-0.45, 0.45], pfahl: '#948e84', kopf: '#a49e94', rand: '#948e84', glanz: '#e4ddd0', pfosten: '#a49e94', zier: '#e8a0b4', ranke: 'rgba(96,140,70,.9)', spur: 'rgba(120,100,80,.15)' },
+  wueste: { st: ['#c8a46c', '#d4b07a', '#b89462', '#dcbc88'], reihe: 1.2, pf: [-0.45, 0.45], pfahl: '#a07e4e', kopf: '#b4905c', rand: '#a07e4e', glanz: '#ead2a2', pfosten: '#b4905c', belag: 'rgba(214,184,128,.8)' },
+  winter: { st: ['#8c9096', '#989ca2', '#80848a', '#a4a8ae'], reihe: 1, pf: [-0.45, 0.45], pfahl: '#6c7076', kopf: '#7c8086', rand: '#6c7076', glanz: '#f2f6fa', pfosten: '#7c8086', belag: 'rgba(240,246,250,.92)' },
+  asche: { st: ['#3e3a38', '#4a4542', '#34302e', '#55504c'], reihe: 1, pf: [-0.45, 0.45], pfahl: '#2a2624', kopf: '#36322f', rand: '#2a2624', glanz: '#6e5048', pfosten: '#36322f', zier: '#d0602c' },
+  totes: { st: ['#55524e', '#605c57', '#4a4744', '#6a6660'], reihe: 1, pf: [-0.45, 0.45], pfahl: '#3a3734', kopf: '#4a4744', rand: '#3a3734', glanz: '#8a8478', pfosten: '#4a4744', zier: '#e6dfcc', belag: 'rgba(90,110,80,.6)' },
+  steppe: { holz: 1, st: ['#a08458', '#ac9064', '#94784e', '#b49a6c'], reihe: 0.8, pf: [-0.6, -0.2, 0.2, 0.6], pfahl: '#5e4428', rand: '#6e5232', pfosten: '#5e4428' },
+  sumpf: { holz: 1, st: ['#6e5a3c', '#7a6644', '#624e34', '#84704c'], reihe: 0.8, pf: [-0.6, -0.2, 0.2, 0.6], pfahl: '#3e2e1c', rand: '#4e3c26', pfosten: '#3e2e1c', belag: 'rgba(84,110,52,.75)' },
+  dschungel: { holz: 1, st: ['#8a6a40', '#96764a', '#7c5e38', '#a07e52'], reihe: 0.7, pf: [-0.5, 0.5], pfahl: '#4a3420', pfosten: '#4a3420', luecke: 0.12, seil: '#c4a468', ranke: 'rgba(60,120,50,.95)' }
+};
 /* Wahrzeichen zeichnen (Draufsicht, Licht von oben links, Schatten nach unten rechts) */
 function paintMarks(g, R, PX) {
   const BI = BIO[R.bio] || BIO.gras,
@@ -50181,38 +50202,71 @@ function paintMarks(g, R, PX) {
       ),
     INK = 'rgba(30,22,14,.85)';
   const DRAW = {
-    /* Steinbrücke (20-bruecken.js): Länge 2z quer über den Fluss (x), Fahrbahn BRUECKE.breit (y); Pfeiler mit
-       Wellenbrechern, Brüstungen, Steinreihen quer zur Fahrtrichtung, Erdrampen an beiden Ufern */
-    bruecke(z) {
-      const b = BRUECKE.breit / 2,
-        st = ['#8f897d', '#9c9688', '#857f73', '#a39d8f'];
-      /* Erdrampen: laufen vom Brückenkopf breiter werdend ins Land */
-      for (const sg of [-1, 1])
-        poly([[sg * (z - 0.5), -b], [sg * (z + 3), -b - 1.4], [sg * (z + 3), b + 1.4], [sg * (z - 0.5), b]], 'rgba(120,98,66,.55)');
-      /* Pfeiler mit Wellenbrechern (stehen im Wasser, ragen seitlich heraus) */
-      for (const f of [-0.3, 0.3]) {
-        const x = f * z * 2;
-        for (const sg of [-1, 1]) {
-          shadow(() => poly([[x - 1.2, sg * b], [x + 1.2, sg * b], [x, sg * (b + 1.8)]], 'rgba(20,14,8,.4)'));
-          poly([[x - 1.2, sg * b], [x + 1.2, sg * b], [x, sg * (b + 1.8)]], '#6f695f', INK, 0.1);
-        }
+    /* Brücke (20-bruecken.js) je Landschaft (BRUECKE_STIL): Länge 2z quer über den Fluss (x), Fahrbahn BRUECKE.breit (y).
+       Schatten nur über dem Wasser (die Enden liegen auf dem Ufer), Richtung wie bei allen Wahrzeichen (oben links Licht). */
+    bruecke(z, rot) {
+      const S = BRUECKE_STIL[R.bio] || BRUECKE_STIL.gras,
+        b = BRUECKE.breit / 2,
+        L = z * 2,
+        /* Wasserbreite unter der Brücke: ohne den Uferanteil an beiden Enden */
+        wz = Math.max(z * 0.5, z - BRUECKE.rand * WS),
+        a = ((rot || 0) * Math.PI) / 180,
+        /* Weltrichtung des Schattens (0,5 | 0,7) in den gedrehten Rahmen der Brücke */
+        sx = 0.5 * Math.cos(a) + 0.7 * Math.sin(a),
+        sy = -0.5 * Math.sin(a) + 0.7 * Math.cos(a),
+        J = (k, n) => hsh(k * 13 + 7, n * 29 + 3);
+      /* Pfeiler bzw. Pfähle im Wasser */
+      for (const f of S.pf) {
+        const x = f * wz;
+        for (const sg of [-1, 1])
+          if (S.holz) circ(x, sg * (b + 0.2), 0.55, S.pfahl, INK, 0.08);
+          else poly([[x - 1.2, sg * b], [x + 1.2, sg * b], [x, sg * (b + 1.8)]], S.pfahl, INK, 0.1);
       }
-      shadow(() => rect(0, 0, z * 2, b * 2 + 1.4, 'rgba(20,14,8,.42)'), 0.6, 0.9);
-      /* Fahrbahn: Steinreihen quer zur Fahrtrichtung, je Reihe versetzte Fugen */
-      rect(0, 0, z * 2, b * 2, st[0], INK, 0.12);
-      const n = Math.max(4, Math.round(z * 2));
+      g.save();
+      g.translate(P(sx), P(sy));
+      rect(0, 0, wz * 2, b * 2 + 1.4, 'rgba(20,14,8,.4)');
+      g.restore();
+      /* Widerlager an den Ufern: kurze, etwas breitere Köpfe, eben mit dem Boden */
+      if (!S.holz) for (const sg of [-1, 1]) rect(sg * (z - 0.8), 0, 1.6, b * 2 + 1.6, S.kopf, INK, 0.1);
+      /* Fahrbahn: Steinreihen bzw. Planken quer zur Fahrtrichtung */
+      rect(0, 0, L - (S.holz ? 0 : 1.2), b * 2, S.st[0], INK, 0.12);
+      const n = Math.max(4, Math.round(L / S.reihe)),
+        lz = (L - (S.holz ? 0 : 1.2)) / 2;
       for (let r = 0; r < n; r++) {
-        const x = -z + (r + 0.5) * ((z * 2) / n);
-        rect(x, 0, (z * 2) / n - 0.12, b * 2 - 0.2, st[(r * 7 + 3) % 4]);
-        for (let y = -b + (r % 2 ? 1.1 : 2); y < b - 0.6; y += 2.2) rect(x, y, (z * 2) / n - 0.12, 0.12, 'rgba(50,42,32,.45)');
+        const x = -lz + (r + 0.5) * ((lz * 2) / n),
+          w = (lz * 2) / n - (S.holz ? 0.14 : 0.12);
+        /* Hängebrücke: einzelne Planken fehlen */
+        if (S.luecke && J(r, 1) < S.luecke) continue;
+        rect(x, 0, w, b * 2 - 0.2, S.st[Math.floor(J(r, 2) * S.st.length)]);
+        if (!S.holz) for (let y = -b + (r % 2 ? 1.1 : 2); y < b - 0.6; y += 2.2) rect(x, y, w, 0.12, 'rgba(50,42,32,.45)');
+        else if (J(r, 3) < 0.4) rect(x, -b + J(r, 4) * b * 2, 0.12, b * 0.6, 'rgba(40,28,16,.35)');
       }
-      /* ausgefahrene Spur in der Mitte */
-      rect(0, 0, z * 2 - 0.4, b * 0.7, 'rgba(110,92,66,.22)');
-      /* Brüstungen mit Deckstein, Pfosten über den Pfeilern */
+      if (S.spur) rect(0, 0, L - 2, b * 0.7, S.spur);
+      /* Belag am Rand: Schnee, Moos, Sand */
+      if (S.belag)
+        for (let k = 0; k < 14; k++) {
+          const x = -lz + J(k, 5) * lz * 2,
+            sg = J(k, 6) < 0.5 ? -1 : 1;
+          circ(x, sg * (b - 0.6 - J(k, 7) * 0.8), 0.35 + J(k, 8) * 0.45, S.belag);
+        }
+      /* Geländer: Steinbrüstung, Holzgeländer oder Seile */
       for (const sg of [-1, 1]) {
-        rect(0, sg * (b + 0.35), z * 2 + 0.4, 1, '#6f695f', INK, 0.12);
-        rect(0, sg * (b + 0.2), z * 2 - 0.2, 0.3, '#bdb5a5');
-        for (const f of [-1, -0.3, 0.3, 1]) rect(f * z * (Math.abs(f) === 1 ? 0.98 : 2), sg * (b + 0.35), 1.1, 1.5, '#7e786e', INK, 0.1);
+        if (S.seil) {
+          g.strokeStyle = S.seil;
+          g.lineWidth = P(0.22);
+          g.beginPath();
+          g.moveTo(P(-z), P(sg * (b + 0.3)));
+          g.quadraticCurveTo(P(0), P(sg * (b + 0.9)), P(z), P(sg * (b + 0.3)));
+          g.stroke();
+        } else rect(0, sg * (b + 0.35), L - (S.holz ? 0.4 : 0.8), S.holz ? 0.45 : 1, S.rand, INK, 0.12);
+        if (S.glanz) rect(0, sg * (b + 0.2), L - 1.4, 0.3, S.glanz);
+        for (const f of [-1, ...S.pf, 1]) {
+          const x = Math.abs(f) === 1 ? f * (z - 0.6) : f * wz;
+          rect(x, sg * (b + 0.35), S.holz ? 0.8 : 1.1, S.holz ? 0.8 : 1.5, S.pfosten, INK, 0.1);
+          if (S.zier) circ(x, sg * (b + 0.35), 0.32, S.zier);
+        }
+        /* Ranken (Dschungel, Blütenland) */
+        if (S.ranke) for (let k = 0; k < 5; k++) circ(-z + 1 + J(k + sg * 9, 9) * (L - 2), sg * (b + 0.4), 0.4 + J(k, 10) * 0.3, S.ranke);
       }
     },
     tempel(z) {
@@ -50571,7 +50625,7 @@ function paintMarks(g, R, PX) {
     g.translate(P(x), P(y));
     g.rotate(((rot || 0) * Math.PI) / 180);
     if (mf) g.scale(-1, 1);
-    DRAW[k](z);
+    DRAW[k](z, rot);
     g.restore();
   }
 }

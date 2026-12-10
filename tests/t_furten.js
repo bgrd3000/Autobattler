@@ -39,7 +39,7 @@ const seicht = R => {
   chk(mitB.length >= 12, mitB.length + ' Karten mit Brücke');
   let schlecht = [];
   for (const [i, B] of mitB) {
-    const M = MAPS[i], m = mkMap(i);
+    const M = MAPS[i], m = { i, v: 0 };
     mapDims(m);
     const R = baked(m), s = WS * (M.big ? MAPK : 1);
     for (const [, x, y, z] of B) {
@@ -50,7 +50,7 @@ const seicht = R => {
   }
   chk(!schlecht.length, 'Brücken in der Mitte, trocken, länger als der Fluss breit' + (schlecht.length ? ': ' + schlecht.join(', ') : ''));
   /* Weidenfurt: Fußvolk kommt über die Brücke von einem Ufer zum anderen (Wegfindung durch die Mitte statt Umweg) */
-  const wi = MAPS.findIndex(M => M.n === 'Die Weidenfurt am Slurr'), wm = mkMap(wi);
+  const wi = MAPS.findIndex(M => M.n === 'Die Weidenfurt am Slurr'), wm = { i: wi, v: 0 };
   mapDims(wm);
   const R = baked(wm), b = R.marks.find(m => m[0] === 'bruecke');
   chk(!!b, 'Weidenfurt hat eine Brücke');
@@ -59,8 +59,8 @@ const seicht = R => {
     let ok = true;
     for (let t = -z * 0.95; t <= z * 0.95; t += 0.5) ok = ok && standR(R, 'siege', x + ux * t, y + uy * t);
     chk(ok, 'auch Geschütze stehen überall auf der Fahrbahn');
-    const naß = [2, 3, 4].some(k => dR(R, x + ux * (z * 0.3) - uy * (BRUECKE.breit / 2 + k), y + uy * (z * 0.3) + ux * (BRUECKE.breit / 2 + k)) > 0.9);
-    chk(naß, 'neben der Fahrbahn bleibt der Fluss tief');
+    const naß = [-1, 1].every(sg => [-0.6, -0.3, 0, 0.3, 0.6].some(f => [2, 3, 4].some(k => dR(R, x + ux * z * f - uy * sg * (BRUECKE.breit / 2 + k), y + uy * z * f + ux * sg * (BRUECKE.breit / 2 + k)) > 0.9)));
+    chk(naß, 'beiderseits der Fahrbahn bleibt der Fluss tief');
   }
   /* abschaltbar */
   const M2 = { n: 'Probe', rivers: [{ w: 6, p: [[0, 50, 2], [20, 50, 0.3], [40, 50, 2], [60, 50, 0.3], [80, 50, 2]] }] };
