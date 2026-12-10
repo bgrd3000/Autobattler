@@ -14,7 +14,8 @@ const BRUECKE = {
   mitte: 12 /* höchstens so weit von der Kartenmitte (Raster) */,
   furtAbst: 12 /* so weit (Lauflänge, Raster) muss die nächste Furt entfernt sein */,
   tief: 0.9 /* Mindesttiefe an der Stelle (tiefer, als Fußvolk waten kann) */,
-  rand: 2.5 /* über das Ufer hinaus (Raster) */
+  rand: 2.5 /* über das Ufer hinaus (Raster) */,
+  lauf: 12 /* Laufrichtung des Flusses aus den Punkten so weit links und rechts der Brücke (Raster) */
 };
 function kartBruecken(M) {
   if (!BRUECKE.on || !M || !M.rivers || M.brueckeFertig) return M;
@@ -44,9 +45,13 @@ function kartBruecken(M) {
       if (P[i][2] < 1 && s < BRUECKE.furtAbst) frei = false;
     }
     if (!frei) continue;
-    /* quer zum Fluss: Drehung = Richtung der Normalen */
-    const tx = P[b + 1][0] - P[b - 1][0],
-      ty = P[b + 1][1] - P[b - 1][1],
+    /* quer zum Fluss: Drehung = Richtung der Normalen, Laufrichtung über einige Punkte gemittelt (Mäander) */
+    let i0 = b,
+      i1 = b;
+    while (i0 > 0 && Math.hypot(P[i0][0] - P[b][0], P[i0][1] - P[b][1]) < BRUECKE.lauf) i0--;
+    while (i1 < n - 1 && Math.hypot(P[i1][0] - P[b][0], P[i1][1] - P[b][1]) < BRUECKE.lauf) i1++;
+    const tx = P[i1][0] - P[i0][0],
+      ty = P[i1][1] - P[i0][1],
       rot = (Math.atan2(tx, -ty) * 180) / Math.PI;
     (M.marks || (M.marks = [])).push(['bruecke', P[b][0], P[b][1], R.w * 0.6 + BRUECKE.rand, rot]);
   }
