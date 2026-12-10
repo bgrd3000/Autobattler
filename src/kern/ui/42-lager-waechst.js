@@ -79,7 +79,8 @@ const TS_CAMP2 = {
     const tt = `${LGST[st].n} – ${R.length} Regimenter`;
     if (TSC.cv && TSC.cv.title !== tt) TSC.cv.title = tt;
     /* Nachthimmel, Sterne, Mond */
-    for (let y = 0; y < gy; y += 3) bpx(g, 0, y, W, 3, F.sky[Math.min(5, Math.floor((y / gy) * 6))]);
+    const kul = typeof kulZeichne === 'function' && kulZeichne('lager', g, W, H, t); /* der Ort des Volkes bei Nacht */
+    if (!kul) for (let y = 0; y < gy; y += 3) bpx(g, 0, y, W, 3, F.sky[Math.min(5, Math.floor((y / gy) * 6))]);
     for (let i = 0; i < 22; i++) {
       const sx = Math.floor(bhash(i, 3) * W),
         sy = Math.floor(bhash(i, 7) * gy * 0.45);
@@ -88,7 +89,7 @@ const TS_CAMP2 = {
     bpx(g, W - 16, 2, 4, 4, '#e8e2d0');
     bpx(g, W - 15, 2, 3, 3, F.sky[0]);
     /* ferne Hügel, Boden */
-    for (let x = 0; x < W; x += 2) bpx(g, x, gy - 3 - Math.round(2 + 2 * Math.sin(x * 0.07) + 1.5 * Math.sin(x * 0.19)), 2, 8, F.wood[0]);
+    if (!kul) for (let x = 0; x < W; x += 2) bpx(g, x, gy - 3 - Math.round(2 + 2 * Math.sin(x * 0.07) + 1.5 * Math.sin(x * 0.19)), 2, 8, F.wood[0]);
     bpx(g, 0, gy, W, 4, F.wood[0]);
     bpx(g, 0, gy, W, 1, F.wood[1]);
     const by = gy - 6; /* hintere Reihe */

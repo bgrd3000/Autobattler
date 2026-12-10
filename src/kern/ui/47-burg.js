@@ -333,7 +333,8 @@ function burgInit() {
   burgLayer({
     cv: () => ((cls('menuOn') || cls('lobbyOn')) && !cls('startOn') ? bg : null),
     px: w => Math.max(3, Math.min(5, Math.round(w / 130))),
-    draw: hallDraw,
+    /* im Feldzug der Ort des gespielten Volkes (inhalt/voelker/alle/42-kulissen.js), sonst der Burgsaal */
+    draw: (g, W, H, t, L) => (typeof kulZeichne === 'function' && kulZeichne('saal', g, W, H, t)) || hallDraw(g, W, H, t, L),
     ev: HALL_EV
   });
   burgLayer({

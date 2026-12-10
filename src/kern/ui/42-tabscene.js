@@ -12,6 +12,8 @@ const TSC = { cv: null, key: '' };
    Helme, Holz und Himmel; ohne das Modul oder ohne Volk bleibt die Grundfarbe */
 const tpx = (g, x, y, w, h, c) =>
   bpx(g, x, y, w, h, (typeof tsMap === 'function' && typeof S !== 'undefined' && S && S.fac && tsMap(S.fac)[c]) || c);
+/* Kulisse des gespielten Volkes (inhalt/voelker/alle/42-kulissen.js); false = keine, dann gilt die alte Zeichnung */
+const tsKulisse = (ort, g, W, H, t) => typeof kulZeichne === 'function' && kulZeichne(ort, g, W, H, t);
 const TS_SKIN = '#d9a67a',
   TS_DARK = '#1a1614';
 /* kleine Figur, 3 breit und 10 hoch; (x, y) = Fußpunkt links, c = Kleidung, f = Schritt 0/1, hat = Helm/Kapuze */
@@ -42,13 +44,15 @@ const TABSC = {
     n: 'Musterplatz',
     draw(g, W, H, t) {
       const gy = H - 4;
-      for (let y = 0; y < gy; y += 3) tpx(g, 0, y, W, 3, ['#1c2038', '#252845', '#33304f', '#4a3a52', '#6b4a4c', '#8a5a44'][Math.min(5, Math.floor(y / 4))]);
-      /* Palisade: spitze Pfähle */
-      for (let x = 0; x < W; x += 4) {
-        tpx(g, x, gy - 11, 3, 11, bhash(x, 5) < 0.5 ? '#3a2a1c' : '#44311f');
-        tpx(g, x + 1, gy - 12, 1, 1, '#44311f');
+      if (!tsKulisse('platz', g, W, H, t)) {
+        for (let y = 0; y < gy; y += 3) tpx(g, 0, y, W, 3, ['#1c2038', '#252845', '#33304f', '#4a3a52', '#6b4a4c', '#8a5a44'][Math.min(5, Math.floor(y / 4))]);
+        /* Palisade: spitze Pfähle */
+        for (let x = 0; x < W; x += 4) {
+          tpx(g, x, gy - 11, 3, 11, bhash(x, 5) < 0.5 ? '#3a2a1c' : '#44311f');
+          tpx(g, x + 1, gy - 12, 1, 1, '#44311f');
+        }
+        tsFloor(g, W, H, '#4a3b28', '#5c4a30');
       }
-      tsFloor(g, W, H, '#4a3b28', '#5c4a30');
       /* Fahne links, weht */
       tpx(g, 6, gy - 20, 1, 20, '#2a2018');
       for (let j = 0; j < 8; j++) tpx(g, 7 + j, gy - 20 + Math.round(Math.sin(t * 5 - j * 0.8) * (j / 5)), 1, 4, j % 4 === 1 ? '#d9a441' : '#9c2f2c');
@@ -185,8 +189,10 @@ const TABSC = {
     n: 'Schmiede',
     draw(g, W, H, t) {
       const gy = H - 4;
-      tsWall(g, W, H, '#141211', '#1d1a19', '#211d1b', 9, 5);
-      tsFloor(g, W, H, '#2a2421', '#3a322d');
+      if (!tsKulisse('werk', g, W, H, t)) {
+        tsWall(g, W, H, '#141211', '#1d1a19', '#211d1b', 9, 5);
+        tsFloor(g, W, H, '#2a2421', '#3a322d');
+      }
       /* Esse: gemauerter Ofen, die Öffnung glüht im Takt des Blasebalgs */
       const pulse = 0.65 + 0.35 * Math.sin(t * 2.6);
       bglow(g, 14, gy - 6, 26, pulse);
