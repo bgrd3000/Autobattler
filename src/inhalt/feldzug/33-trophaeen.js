@@ -188,6 +188,10 @@ function trLeiste(c) {
   const mehr = L.length - TROQ.leiste;
   return `<span class="tphl">${L.slice(0, TROQ.leiste).map(i).join('')}${mehr > 0 ? `<i class="tphk tphm" title="${L.slice(TROQ.leiste).map(k => TROPH[k].n).join(', ')}">+${mehr}</i>` : ''}</span>`;
 }
+/* Bild einer Trophäe im Saal: hier das Zeichen; 44-trophaeen-berg.js setzt ein Pixelbild ein (huelle) */
+function trIcon(k, s) {
+  return `<span class="tphk s${s}">${TROPH[k].ic}</span>`;
+}
 /* Trophäensaal am Ende des Feldzugs, nach Gruppen */
 function trSaalHTML() {
   if (!trOn()) return '';
@@ -200,7 +204,7 @@ function trSaalHTML() {
     const T = TROPH[k],
       v = T.v(),
       w = T.fix ? '' : `: ${T.x ? T.x(v) : v}`;
-    return `<li class="tphc s${H[k].s}"><span class="tphk s${H[k].s}">${T.ic}</span><span><b>${T.n}</b><small>${TRS[H[k].s]} · Schlacht ${H[k].r}</small><small>${T.d}${w}</small></span></li>`;
+    return `<li class="tphc s${H[k].s}">${trIcon(k, H[k].s)}<span><b>${T.n}</b><small>${TRS[H[k].s]} · Schlacht ${H[k].r}</small><small>${T.d}${w}</small></span></li>`;
   };
   return `<details class="chron trsaal" open>${kopf}${Object.keys(TRG)
       .map(g => {

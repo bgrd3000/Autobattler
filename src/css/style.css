@@ -5618,6 +5618,11 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   background: #00000024;
   text-align: left;
 }
+.tphc .tphe {
+  width: 80px;
+  height: 80px;
+  image-rendering: pixelated;
+}
 .tphc .tphk {
   font-size: 18px;
 }
