@@ -223,7 +223,7 @@ const UICO = {
   hKU: 'k:horse',
   hGK: 'r:pole',
   hKD: 'gun+crown',
-  hSS: 'k:m:horse|gun',
+  hSS: 'k:m:pegasus|gun',
   /* Wesen der Dunkelelfen */
   SAL: 'salamander',
   FEL: 'flame+orb',

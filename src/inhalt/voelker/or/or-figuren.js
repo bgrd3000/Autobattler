@@ -28,8 +28,11 @@ RF('oQR', (g, r, s, fr) =>
     man: { w: 'sword' },
     pre: (g, r) => RKIT.cloak(g, r, '#2e5a2a', '#c8b060', 1.05),
     post: (g, r) => {
-      gfStick(g, -0.55 * r, 0.5 * r, 0.55 * r, -1.0 * r, r * 0.16, '#d8dce2');
-      gfStick(g, -0.4 * r, 0.25 * r, -0.6 * r, 0.05 * r, r * 0.12, RFEL.gold);
+      /* Zweihänder über der Schulter: schlank, dünne Kontur (gfWl, 10.12.) */
+      gfWl(g, x => {
+        gfStick(x, -0.55 * r, 0.5 * r, 0.55 * r, -1.0 * r, r * 0.09, '#d8dce2');
+        gfStick(x, -0.4 * r, 0.25 * r, -0.6 * r, 0.05 * r, r * 0.08, RFEL.gold);
+      });
       for (const k of [-1, 1]) gfPoly(g, [[k * 0.25 * r, -0.05 * r], [k * 0.75 * r, -0.35 * r], [k * 0.55 * r, 0.1 * r]], '#1a1a1e', 1);
     }
   })

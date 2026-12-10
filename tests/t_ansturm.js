@@ -31,7 +31,8 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
   const hm = (t, fm, run) => { const u = mkB(t, 0, 60, 80), z = mkB('bAX', 1, 60, 74); if (fm) u.fm = fm; CTX.us = [u, z]; u.run = run; return hitMods(u, z, CTX.us, UB(u), UB(z), false, {}, 100).a; };
   const full = (t, fm) => Math.round((100 * hm(t, fm, 40)) / hm(t, fm, 0));
   const ss = full('hSS');
-  chk(U.hSS.den === 5 && ss === Math.round(100 * (1 + CHGB.cav + CHGB.wedge + 3 * CHGB.den)), 'Sturmschwadron im Keil gegen Fußvolk: ×' + ss / 100 + ' (vorher ×2,76)');
+  /* seit 10.12. Flieger mit Sturmangriff (charge wie die Adlerreiter, claude/modelle-echt.md): Zuschlag gedeckelt */
+  chk(U.hSS.den === 5 && U.hSS.cls === 'fly' && ss === Math.round(100 * (1 + Math.min(CHGB.max, CHGB.charge + CHGB.wedge + 3 * CHGB.den))), 'Sturmschwadron (Flieger) im Keil gegen Fußvolk: ×' + ss / 100 + ' (als Reiterei ×2,05)');
   const chT = Object.keys(U).find(k => U[k].charge && U[k].cls === 'cav' && U[k].den >= 5);
   const ch = chT ? full(chT, 'wedge') : 0;
   chk(!chT || Math.abs(ch - 100 * (1 + CHGB.max)) <= 1, 'Ansturm + Keil + Wucht gedeckelt: ' + (chT || '-') + ' ×' + ch / 100 + ' (höchstens ×' + (1 + CHGB.max) + ')');

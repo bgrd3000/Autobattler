@@ -9,8 +9,11 @@ RF('hDS', (g, r, s, fr) =>
       gfEll(g, k * 0.72 * r, -0.05 * r, 0.32 * r, 0.3 * r, S.cl, 0, 1.2);
       for (const d of [-0.12, 0.12]) gfStick(g, (k * 0.72 + d) * r, -0.25 * r, (k * 0.72 + d) * r, 0.15 * r, r * 0.06, '#f2c64c');
     }
-    gfStick(g, -0.7 * r, 0.75 * r, 0.75 * r, -1.45 * r, r * 0.17, '#d8dce2');
-    gfStick(g, -0.25 * r, 0.12 * r, 0.05 * r, 0.35 * r, r * 0.12, RFEL.gold);
+    /* Zweihänder: lang, aber schlank (10.12.; vorher r · 0.17 – wirkte wie ein Balken), dünne Kontur über gfWl */
+    gfWl(g, x => {
+      gfStick(x, -0.7 * r, 0.75 * r, 0.75 * r, -1.45 * r, r * 0.09, '#d8dce2');
+      gfStick(x, -0.25 * r, 0.12 * r, 0.05 * r, 0.35 * r, r * 0.08, RFEL.gold);
+    });
     gfEll(g, 0, -0.02 * r, 0.52 * r, 0.46 * r, '#3a2a2a', 0, 1.2);
     RKIT.plume(g, r, '#f2c64c', 0.75, 0.22, 0.3, -0.5);
     RKIT.plume(g, r, '#c03030', 0.6, 0.18, 0.1, -0.2);
@@ -99,3 +102,35 @@ RF('hAG', (g, r, s, fr) => {
   RKIT.plume(g, r * 0.76, '#4a7ad0', 0.8, 0.22, 0, 0.15);
   return true;
 });
+/* Sturmschwadron: seit 10.12. Flieger (Florens: „Sturmschwadron bei den Hochelfen sollten flieger sein. Inkl neuem Modell.“).
+   Geflügeltes Sturmross: Schimmel in blauer Panzerdecke mit Silberplatten, Stirnplatte mit Dorn, weite weiße Schwingen mit
+   blauen Spitzen; Kürassier in Silberharnisch mit Lanze und blauem Federbusch. Klein ins Bild gemalt wie der Pegasus (GF_PEG) –
+   auf dem Feld zieht der weite Abstand (abstand 3.6) es groß; darum dünnere Kontur (GF_OL_RIDE). */
+const HE_STURM = { m: 0.6, wing: 2.5, col: '#f4f1ea', tip: '#4a6ab0', bard: '#2e4a8a', plate: '#c8ccd4', plume: '#4a7ad0' };
+RF('hSS', (g, r, s, fr) => {
+  const H = HE_STURM,
+    up = RKIT.up(fr),
+    f = RKIT.still(fr);
+  g.save();
+  g.scale(H.m, H.m);
+  g.translate(0, GF_RIDE.dy * r);
+  /* Schwingen an den Schultern des Rosses */
+  for (const k of [-1, 1]) RKIT.wing(g, r, k, 0.35, -0.85, H.wing * up, H.col, H.tip, { n: 6 });
+  /* Ross mit Schabracke */
+  gfQuad(g, r, { ...s, ride: true, heavy: true, hc: H.col }, f, 'horse');
+  /* Panzerdecke: Halsplatten und Kruppe in Blau mit Silberrand */
+  gfEll(g, 0, 0.85 * r, 0.5 * r, 0.42 * r, H.bard);
+  gfStick(g, -0.42 * r, 0.85 * r, 0.42 * r, 0.85 * r, r * 0.06, H.plate);
+  for (const y of [-1.55, -1.8]) gfEll(g, 0, y * r, 0.24 * r, 0.12 * r, H.plate, 0, 1);
+  /* Stirnplatte mit Dorn */
+  const hy = -(1.4 + 0.6 + 0.3 * 0.8) * r;
+  gfPoly(g, [[-0.16 * r, hy + 0.14 * r], [0.16 * r, hy + 0.14 * r], [0.1 * r, hy - 0.18 * r], [-0.1 * r, hy - 0.18 * r]], H.plate, 1);
+  gfPoly(g, [[-0.05 * r, hy - 0.16 * r], [0.05 * r, hy - 0.16 * r], [0, hy - 0.42 * r]], gfMix(H.plate, 1.15), 1);
+  /* Kürassier wie bei der Reiterei: etwas zurück, Reitergröße (GF_PEG.r) */
+  g.translate(0, 0.28 * r);
+  g.scale(GF_PEG.r / H.m, GF_PEG.r / H.m);
+  gfMan(g, r, { ...s, heavy: true, w: 'lance', noLook: 1 }, f);
+  RKIT.plume(g, r, H.plume, 0.75, 0.2, 0, 0.15);
+  g.restore();
+  return true;
+}, { ol: GF_OL_RIDE });
