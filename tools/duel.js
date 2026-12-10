@@ -88,19 +88,13 @@ const ROLES = {
 };
 /* Ausdrückliche Zuordnung, wo die Regel danebenliegt (mit Grund) */
 const ROLEX = {
-  eSW: ['srt', 'Streitwagen: Wucht im Anlauf, aber kein Keil'],
   eSK: ['lrt', 'Fußjäger mit Jagd 2: Rolle Jäger, aber zu Fuß'],
   oSB: ['hor', 'Horde mit Spießen: zählt als Horde, könnte auch Speere sein'],
-  bFT: ['sch', 'Brandwerfer mit Reichweite 2 und Flächenschaden: Schützen oder Magier'],
   hGR: ['sch', 'Grenadiere: Wurfgeschosse mit Flächenschaden, Schützen oder Magier'],
-  zFL: ['sch', 'Feuerlanzen mit Reichweite 1,2: fast Nahkampf'],
   hPR: ['lrt', 'Pistolenreiter (Plänkler zu Pferd, Reichweite 1,2)'],
-  bRB: ['lrt', 'Reiterbogner (Plänkler zu Pferd)'],
   oKN: ['lrt', 'Knappen (Plänkler zu Pferd)'],
   hJI: ['lrt', 'Windreiter (Plänkler zu Pferd)'],
-  bPB: ['lin', 'Pulverbrecher: Nahkampf mit Flächenschaden und Rüstungsbruch'],
   hFK: ['mag', 'Fahnenkompanie: Banner, stärkt andere'],
-  bHG: ['shw', 'Häuptlingsgarde: Schildwall (ward, keine Piken)']
 };
 const MAGIC = u => (u.rng >= 3 && (u.splash || u.stun || u.pierce) && u.cls === 'foot') || u.heal || u.banner;
 /* Rollen aus dem Spiel (18-roles.js, ab Test-Build 1796070211-662f) → Kürzel dieses Skripts */

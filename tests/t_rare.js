@@ -11,7 +11,7 @@ chk(RK0.every(t => U[t] && U[t].rare && U[t].tier === 1 && !U[t].par), 'alle sel
 chk(FK.every(f => RK0.filter(t => U[t].fac === f).length === 6), 'je Volk sechs seltene Einheiten');
 chk(FK.every(f => ['fa', 'we', 'sl', 'ne'].every(k => RK0.some(t => U[t].fac === f && U[t].rkind === k))), 'je Volk alle vier Arten');
 chk(RK0.every(t => U[t].src.length && U[t].src.every(s => U[s] && U[s].fac === U[t].fac && U[s].tier === 1 && !U[s].rare)), 'Grundeinheiten gehören zum Volk (Stufe 1)');
-chk(Object.values(RSRC).flat().length === RK0.reduce((a, t) => a + U[t].src.length, 0) && FK.every(f => Object.keys(RSRC).filter(t => U[t].fac === f).length >= Math.min(12, Object.keys(RECF[f] || {}).length)), 'Grundeinheiten verteilt (je Volk mindestens 12 oder alle)');
+chk(Object.values(RSRC).flat().length === RK0.reduce((a, t) => a + U[t].src.length, 0) && FK.every(f => Object.keys(RSRC).filter(t => U[t].fac === f).length >= Math.min(6, Object.keys(RECF[f] || {}).length)), 'Grundeinheiten verteilt (je Volk mindestens 6 oder alle; geschärfte Völker haben nur 8 Grundeinheiten)');
 chk(RK0.every(t => !Object.values(RECF[U[t].fac]).includes(t) && Object.keys(COMBO).filter(k => k.split('+').includes(t)).every(k => U[COMBO[k]].rsec)), 'kein Rezept; Kombinationen nur geheim (19-rare-combo.js)');
 {
   const B = t => U[RARE[t].base];

@@ -7,7 +7,7 @@ chk(['d1','d2','d3','fd','id','bd','rd'].every(k=>CREC[k]),'Dunkel-Wesen vorhand
 for (const F of ['or','he','ba','de']){click('restart');click('fac',F);click('autoD');
  chk(!fromStones({type:'st',k:'F'},{type:'st',k:'t'},F).t&&typeof feedA==='undefined'&&typeof FEED==='undefined',F+': Element-Steine nur über die Alchemie');}
 // Werte stehen fest in den Einheiten (kein Volksstein-Zuschlag mehr, 0.19)
-chk(typeof FST==='undefined'&&Object.values(U).every(T=>!('fs' in T)&&!('atkB' in T))&&U.oKR.atk===7&&U.bHU.hp===30&&U.bHU.atk===6,'Werte stehen fest in den Einheiten (kein Volksstein-Zuschlag): Keilerreiter Ang '+U.oKR.atk+', Kriegshunde LP '+U.bHU.hp+' Ang '+U.bHU.atk);
+chk(typeof FST==='undefined'&&Object.values(U).every(T=>!('fs' in T)&&!('atkB' in T))&&U.oKR.atk===7&&U.bHU.hp===25&&U.bHU.atk===6,'Werte stehen fest in den Einheiten (kein Volksstein-Zuschlag): Keilerreiter Ang '+U.oKR.atk+', Kriegshunde LP '+U.bHU.hp+' Ang '+U.bHU.atk);
 chk(U.eAT.n==='Rabenschützinnen'&&!Object.values(U).some(T=>/Mondjäger/.test(T.n)),'Mondjägerinnen heißen Rabenschützinnen');
 const a1=mk('oKR'),a2=mk('eHI');chk(stats(a1).atk>stats(a2).atk,'Keilerreiter stärker als Schattenreiter');
 // Kombi-Bonus
@@ -29,7 +29,7 @@ for(const F of FK){click('restart');click('fac',F);click('autoD');chk(!/undefine
 // Spuren (38-gfx-tracks): Art je Einheit
 {const byN=n=>Object.keys(U).find(t=>U[t].n===n);
  chk(trkKind(byN('Pegasusreiter'))===null&&trkKind('MGO')===null&&trkKind('WYR')==='snake','Spuren: Flieger/Windhose keine, Seeschlange kriecht');
- chk(trkKind(byN('Steppenreiter'))==='hoof'&&trkKind(byN('Streitwagen'))==='chariot'&&trkKind(byN('Bronzekanone'))==='wheel','Spuren: Hufe, Streitwagen, Räder');
+ chk(trkKind(byN('Steppenreiter'))==='hoof'&&trkKind(byN('Sturmwagen'))==='chariot'&&trkKind(byN('Bronzekanone'))==='wheel','Spuren: Hufe, Streitwagen, Räder');
  chk(trkKind(byN('Kriegshunde'))==='paw'&&trkKind(byN('Berggigant'))==='giant'&&trkKind(byN('Plünderer'))==='foot'&&trkKind(byN('Schildträger'))==='boot','Spuren: Tatzen, Riesen, Füße, Stiefel');
  chk(trkKind(byN('Plünderer'),true)===null&&Object.keys(U).every(t=>{const k=trkKind(t);return k===null||k==='chariot'||TRK_STEP[k]}),'Spuren: Geister keine, alle Arten bekannt');}
 // Aufklärer dürfen ins Vorfeld (SCOUT_Y vor dem Streifen), alle anderen nicht

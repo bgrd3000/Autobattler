@@ -8,8 +8,8 @@ regVolkTeil('de', {
   namensformen: { n: 'die Dunkelelfen', g: 'der Dunkelelfen', d: 'den Dunkelelfen', a: 'die Dunkelelfen', pl: true },
   /* Stufe 3 (19-stufe3.js): Element-Stein je Stufe-3-Einheit (F Feuer, I Wasser, B Luft, R Erde, D Dunkelheit;
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
-  stufe3stein: { eGG: 'D', eHA: 'B', eSG: 'B', eSV: 'D', eTR: 'D', eUP: 'I' },
-  einzigartig: 'eTR',
+  stufe3stein: { eGG: 'D', eHA: 'B', eSG: 'B', eSV: 'D', eUP: 'I' },
+  einzigartig: 'eUP',
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
   charaktere: {
     eLO: { fac: 'de', n: 'Schattenwächterin', rk: 1, need: ['h', 't'], ic: 'ic-SI', fx: { arm: 1 } },
@@ -64,7 +64,7 @@ regVolkTeil('de', {
     SB.cav(12, 46) + SB.arc(12, 43, 2, 14, 16, 6) + SB.cav(88, 46) + SB.arc(88, 43, 98, 14, 84, 6)
   },
   /* Mischung des KI-Heers nach Truppenart (32-ai.js) */
-  kimix: { linie: 0.3, fern: 0.2, reiter: 0.2, spezial: 0.3 },
+  kimix: { linie: 0.25, fern: 0.3, reiter: 0.35, spezial: 0.1 } /* 9.12.: Plänkler + leichte Reiterei */,
   /* Namen für den Erzfeind dieses Volkes (33-glory.js) */
   erzfeindnamen: ['Vaelith', 'Morriss', 'Sythra', 'Kaelruh'],
   /* Stimme des gegnerischen Generals dieses Volkes (33-foe-stimmen.js) */

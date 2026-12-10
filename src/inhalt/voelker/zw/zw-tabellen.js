@@ -10,6 +10,8 @@ regVolkTeil('zw', {
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   stufe3stein: { zHD: 'F', zJG: 'R', zKK: 'F', zSR: 'B', zWF: 'R' },
   einzigartig: 'zJG',
+  /* Startheer (30-state.js startHeer): Hellebardiere und Repetierarmbrust */
+  startheer: ['zHB', 'zRA'],
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
   charaktere: {
     zZF: { fac: 'zw', n: 'Schildwart', rk: 1, need: ['t', 'h'], ic: 'u-lance', fx: { arm: 1 } },
@@ -71,7 +73,7 @@ regVolkTeil('zw', {
     SB.cav(50, 58) + SB.arr(46, 56, 40, 40, ' sbs2')
   },
   /* Mischung des KI-Heers nach Truppenart (32-ai.js) */
-  kimix: { linie: 0.4, fern: 0.35, reiter: 0.15, spezial: 0.1 },
+  kimix: { linie: 0.4, fern: 0.4, reiter: 0.1, spezial: 0.1 } /* 9.12.: Artillerie + schweres Fußvolk */,
   /* Namen für den Erzfeind dieses Volkes (33-glory.js) */
   erzfeindnamen: ['Bralgrim', 'Hurdok', 'Kazrik', 'Ogrum'],
   /* Stimme des gegnerischen Generals dieses Volkes (33-foe-stimmen.js) */

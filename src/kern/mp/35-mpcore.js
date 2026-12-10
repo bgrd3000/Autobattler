@@ -16,7 +16,7 @@ const MPX = {
       plan: '',
       king: { uid: S.uid++, t: 'KNG', s: 1, b: zero(), f: 0, pos: null, el: '', kr: 1 }
     };
-    [RECF[fac].el, RECF[fac].hn].filter(Boolean).forEach(t => a.units.push(mk(t, '')));
+    startHeer(fac).forEach(t => a.units.push(mk(t, '')));
     return a;
   },
   /* je Platz ein Pack mit DRS Steinen; jedes Pack bekommt eine Nummer, damit Picks eindeutig sind */

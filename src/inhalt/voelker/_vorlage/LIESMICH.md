@@ -50,6 +50,7 @@ Reihenfolge der Einheiten in Listen und Zufallsziehungen.
 | `bildstreifen` | `42-tabscene-volk.js` (`TS_FOLK`) | Bildstreifen unter den Reitern, Heerlager |
 | `werkfarbe`, `werkstuecke`, `werkszene` | `42-forge-volk.js` | Werkstatt des Volkes |
 | `stufe3stein`, `einzigartig` | `19-stufe3.js` (`S3EL`, `UNIK`) | Element-Stein je Stufe-3-Einheit; die einzigartige Einheit des Volkes |
+| `startheer` | `30-state.js` (`startHeer`) | zwei Grundeinheiten zu Beginn (sonst die aus Eisen + Leder und Holz + Hanf) |
 
 `volkTeil('name')` liefert `{ volk: wert }`, `volkTeilFlach('name')` die Einträge aller Völker in einer Tabelle.
 

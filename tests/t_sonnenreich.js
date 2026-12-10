@@ -17,7 +17,7 @@ for (let rep = 0; rep < 6; rep++) {
   newRun(); setFac('sr'); S.wx = 'klar'; S.map = mkMap(mi); S.map.v &= ~4;
   const me = ['sKS', 'sKS', 'sSS', 'sSS', 'sZD'].map(t => mk(t, ''));
   const K = S.units.find(isK); place([K, ...me], 0, S.map);
-  const fT = Object.keys(U).find(t => U[t].fac === 'ba' && isRanged(t) && U[t].tier === 1),
+  const fT = Object.keys(U).find(t => U[t].fac === 'zw' && isRanged(t) && U[t].cls !== 'siege' && U[t].tier === 1),
     mT = Object.keys(U).filter(t => U[t].fac === 'ba' && U[t].tier === 2 && !isRanged(t) && U[t].cls === 'foot' && !U[t].rare);
   const en = [mk(fT, ''), mk(fT, ''), mk(mT[0], ''), mk(mT[0], ''), mk(mT[1] || mT[0], '')];
   const EK = S.ai[0].king; place([EK, ...en], 1, S.map);

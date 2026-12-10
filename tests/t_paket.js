@@ -24,7 +24,8 @@
   fehlt(FK.flatMap(f => UF(f).filter(t => !RL[ROLE[t]])), 'jede Einheit hat eine Rolle');
   fehlt(FK.flatMap(f => UF(f).filter(t => !U[t].rare && U[t].tier === 1 && !Object.values(RECF[f]).includes(t))), 'jede Grundeinheit hat ein Rezept');
   fehlt(FK.flatMap(f => UF(f).filter(t => !U[t].rare && U[t].tier > 1 && COMBO[ckey(U[t].par[0], U[t].par[1])] !== t)), 'jede Kombination steht mit ihren Eltern in COMBO');
-  fehlt(FK.filter(f => new Set(UF(f).map(t => ROLE[t])).size < 8), 'jedes Volk deckt mindestens acht Rollen ab');
+  /* seit 9.12. (Völker schärfen, Florens: „Profil vor Rollen“) dürfen Völker bewusst Lücken haben */
+  fehlt(FK.filter(f => new Set(UF(f).map(t => ROLE[t])).size < 7), 'jedes Volk deckt mindestens sieben Rollen ab');
   /* seltene Einheiten: Tabelle, Beiname, Zeichen */
   const RF = f => UF(f).filter(t => U[t].rare);
   fehlt(FK.filter(f => RF(f).length < 6), 'jedes Volk hat sechs seltene Einheiten');
@@ -47,7 +48,7 @@
   fehlt(NK.filter(f => !NEUF[f].names || !NEUF[f].names.length || !Object.keys(NEUF[f].w).length || !Object.keys(NEUF[f].w).every(t => U[t] && U[t].fac === f)), 'jedes neutrale Heer hat Namen und Gewichte für seine Einheiten');
   fehlt(NK.filter(f => !VOLK[f].gfx || !VOLK[f].gfx.pal || !VOLK[f].nem), 'jedes neutrale Heer hat Figuren und Anführer-Namen');
   /* jeder angemeldete Teil gehört zu einem bekannten Paket und wird gelesen */
-  const BEKANNT = new Set([...ALLE, ...GRUND, ...NT, 'hilfe', 'neufarben', 'stufe3stein']);
+  const BEKANNT = new Set([...ALLE, ...GRUND, ...NT, 'hilfe', 'neufarben', 'stufe3stein', 'startheer']);
   fehlt(Object.keys(VTEIL).filter(t => !BEKANNT.has(t)), 'kein unbekannter Teil (Tippfehler im Namen?)');
   fehlt(Object.keys(VTEIL).flatMap(t => Object.keys(VTEIL[t]).filter(f => !FK.includes(f) && !NEUF[f]).map(f => f + '.' + t)), 'kein Teil für ein nicht angemeldetes Volk');
 }

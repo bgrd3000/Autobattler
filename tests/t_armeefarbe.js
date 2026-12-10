@@ -3,7 +3,7 @@ const click = (a, v) => CLICK({ target: { closest: () => ({ dataset: { a, v } })
 const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; } else console.log('ok', m); };
 chk(ARMF.length === 8 && new Set(ARMF.map(f => f.fl)).size === 8, '8 verschiedene Farben');
 click('restart');
-const t = Object.keys(U).find(k => ROLE[k] === 'linie' && U[k].fac === 'zw'), kng = Object.keys(U).find(k => U[k].king);
+const t = Object.keys(U).find(k => ROLE[k] === 'speere' && U[k].fac === 'zw'), kng = Object.keys(U).find(k => U[k].king);
 S.cfg.col = 'perg';
 chk(armF(0).fl === '#efe2c6' && armF(1).fl === '#8a2530' && bannerSVG(t, 0, 1, '').includes('#efe2c6') && bannerSVG(t, 1, 1, '').includes('#8a2530'), 'Pergament: Fahnen wie bisher (hell gegen rot)');
 chk(tokSVG(t, 0, 1, '').includes('url(#gS0)') && tokSVG(t, 1, 1, '').includes('url(#gS1)'), 'Plaketten nutzen die Verläufe der Seiten');

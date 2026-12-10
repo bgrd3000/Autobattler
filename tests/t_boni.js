@@ -91,9 +91,9 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
 {const L=Object.keys(U).filter(t=>U[t].lpm);chk(L.length>100&&L.every(t=>U[t].hp===Math.max(1,Math.round(U[t].tr*U[t].lpm))),'LP = Mann × LP je Mann ('+L.length+' Einheiten)');
  chk(Object.keys(HORDE).every(t=>U[t].tr===HORDE[t]&&U[t].tr>=80&&U[t].lpm<1),'Horden: viele schwache Mann');}
 // Formationen: fest im Profil, Plätze im Rahmen und ohne Doppelbelegung
-{chk(fmOf('oHR')==='wedge'&&fmOf('hLA')==='wedge'&&fmOf('eSW')!=='wedge','schwere Reiterei im Keil, Streitwagen nicht');
+{chk(fmOf('oHR')==='wedge'&&fmOf('hLA')==='wedge'&&fmOf('eSG')!=='wedge','schwere Reiterei im Keil, Sturmwagen nicht');
  chk(fmOf('hGK')==='square'&&fmOf('hKA')==='square','Karree');
- chk(fmOf('hPL')==='skirm'&&fmOf('bRB')==='skirm','Plänkler');
+ chk(fmOf('hPL')==='skirm'&&fmOf('eKS')==='skirm','Plänkler');
  chk(fmOf('oSB')==='horde'&&fmOf('bPL')==='horde','Horde');
  chk(fmOf('bSM')==='tight'&&fmOf('hBG')==='line','Schildwall, Linie');
  let bad=0;for(const t in U){const B=U[t];if(B.king||B.cre||isSingle(t))continue;for(const n of [1,3,7,10,23,45,100]){const F=formOf(t,n),seen=new Set();for(let i=0;i<n;i++){const [x,y]=fmSlot(F.fm,i,n,F.f,F.rk),k=x.toFixed(2)+','+y.toFixed(2);if(x<0||y<0||x>F.f||y>F.rk||seen.has(k))bad++;seen.add(k)}}}
@@ -102,12 +102,12 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
 // Befehlsführung: Rollen, Befehlsradius, Speere von vorn
 {chk(roleOf({t:'zHB'})==='pike'&&roleOf({t:Object.keys(U).find(t=>U[t].cls==='cav'&&!isRanged(t))})==='cav','Rollen erkannt');
  let tasks=0,self=0,spread=0,n=0;for(let rep=0;rep<6;rep++){click('restart');click('fac','zw');click('autoD');const gen=Object.keys(CHR).find(c=>CHR[c].fac==='zw'&&CHR[c].gen);S.chr.push({id:S.uid++,c:gen,lv:3,q:1});
-  for(let i=0;i<4;i++)S.units.push(mk(['zHB','zRA','zDA','zKA'][i],''));S.round=8;click('go','deploy');click('autoP');click('council');click('fight');n++;
+  for(let i=0;i<4;i++)S.units.push(mk(['zHB','zRA','zTK','zKA'][i],''));S.round=8;click('go','deploy');click('autoP');click('council');click('fight');n++;
   const fr=S.frames.slice(-1)[0];const L=S.frames.flatMap(F=>F.us.filter(o=>o.side===0&&o.tk));tasks+=L.filter(o=>o.tk!=='Eigenständig').length;}
  chk(tasks>0,'General verteilt Aufgaben ('+tasks+')');}
 // Strategie des Generals statt Einzelbefehlen
 {click('restart');click('fac','zw');click('autoD');const gen=Object.keys(CHR).find(c=>CHR[c].fac==='zw'&&CHR[c].gen);S.chr.push({id:S.uid++,c:gen,lv:3,q:1});
- for(let i=0;i<4;i++)S.units.push(mk(['zHB','zRA','zDA','zKA'][i],''));S.round=8;click('go','deploy');
+ for(let i=0;i<4;i++)S.units.push(mk(['zHB','zRA','zTK','zKA'][i],''));S.round=8;click('go','deploy');
  /* Strategien des eigenen Volkes: die allgemeinen und die eigene Volksstrategie (22-strat-volk.js) */const SK=()=>Object.keys(STRAT).filter(k=>!STRAT[k].fac||STRAT[k].fac===S.fac);let ok=0,fit=0;for(const k of SK()){const f=stratFit(k,onboard()).ok;fit+=f;click('form',k);if(S.form===k)ok++;}const fz=Object.keys(STRAT).find(k=>STRAT[k].fac&&STRAT[k].fac!==S.fac);click('form',fz);chk(ok===SK().length&&fit>=1&&fit<ok&&S.form!==fz,'Strategien: mit General alle des eigenen Volkes wählbar ('+ok+'), auch die '+(ok-fit)+' weniger passenden; fremde Volksstrategie nicht');
  {const pos=()=>JSON.stringify(S.units.map(u=>u.pos));click('autoP');const p0=pos();let same=1;for(const k of Object.keys(STRAT)){click('form',k);if(pos()!==p0)same=0;}chk(same,'Strategie wählen stellt die Regimenter nicht um (Florens, 4.12.)');
   const h=stratModal(),nb=(h.match(/class="sbild"/g)||[]).length;chk(nb===SK().length&&Object.keys(STRAT).every(k=>SBILD[k]),'jede Strategie hat ein Schaubild ('+nb+')');}
@@ -148,12 +148,12 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
 // Draft: Gegner-Einschätzung nach dem ersten Pack, Lesezeichen
 {click('restart');click('fac','zw');let g=0;while(S.picks>0&&S.dr.p<1&&g++<40)click('boost','0');
  const h=foesHTML();chk(/Könnte bauen/.test(h)&&!/undefined|NaN/.test(h),'Einschätzung der Gegner nach Pack 1');
- S.marks=['zHB'];const mn=markNeeds();chk(mn.length===1&&typeof mn[0].miss==='object','Lesezeichen: fehlende Steine '+JSON.stringify(mn[0].miss));
- render();chk(/zHB|Hellebard/.test($('marks').innerHTML)||$('marks').innerHTML.length>0,'Lesezeichen im Draft angezeigt');
+ S.marks=['zTK'];const mn=markNeeds();chk(mn.length===1&&typeof mn[0].miss==='object','Lesezeichen: fehlende Steine '+JSON.stringify(mn[0].miss));
+ render();chk(/zTK|Steinkrieg/.test($('marks').innerHTML)||$('marks').innerHTML.length>0,'Lesezeichen im Draft angezeigt');
  // Zähler: mehrere Regimenter einer Sorte vormerken, Steine werden je Regiment gebraucht
- const one=Object.values(markNeeds()[0].miss).reduce((a,b)=>a+b,0);S.stash=S.stash.filter(x=>x.type!=='st');const need=treeNeed('zHB').length;
- markSet('zHB',3);const p3=treeMarks('zw').plans[0],m3=Object.values(markNeeds()[0].miss).reduce((a,b)=>a+b,0);
- chk(markN('zHB')===3&&p3.n===3&&p3.steps.length===3&&m3===3*need,'Lesezeichen-Zähler: 3 vorgemerkt, '+m3+' Steine fehlen (je '+need+')');
+ const one=Object.values(markNeeds()[0].miss).reduce((a,b)=>a+b,0);S.stash=S.stash.filter(x=>x.type!=='st');const need=treeNeed('zTK').length;
+ markSet('zTK',3);const p3=treeMarks('zw').plans[0],m3=Object.values(markNeeds()[0].miss).reduce((a,b)=>a+b,0);
+ chk(markN('zTK')===3&&p3.n===3&&p3.steps.length===3&&m3===3*need,'Lesezeichen-Zähler: 3 vorgemerkt, '+m3+' Steine fehlen (je '+need+')');
  render();chk(/3× /.test($('marks').innerHTML)&&!/🔖/.test($('marks').innerHTML),'Zähler im Überblick, Band ohne Emoji');
  markSet('zHB',99);chk(markN('zHB')===MARKMAX,'Zähler hat eine Obergrenze');
  markSet('zHB',0);chk(!S.marks.includes('zHB')&&!S.markN.zHB&&markN('zHB')===0,'Zähler 0 entfernt das Lesezeichen');}

@@ -11,17 +11,18 @@
   /* „Alle Rollen auf Stufe 1“ gilt nicht mehr (Florens, 9.12., 23:01: „gilt nicht mehr, zugunsten von mehr Schärfe“);
      jedes Volk hat auf Stufe 1 aber noch eine breite Auswahl */
   const rl1 = f => new Set(Object.keys(U).filter(t => U[t].fac === f && U[t].tier === 1 && !U[t].king && !U[t].cre && !U[t].rare && !U[t].rsec).map(t => ROLE[t])).size;
-  chk(FK.every(f => rl1(f) >= 7), 'Stufe 1: mindestens sieben Rollen je Volk (' + FK.map(f => f + ' ' + rl1(f)).join(', ') + ')');
+  /* Zwerge (Auftrag B, „Profil vor Rollen“): Speere + fünf weitere Rollen genügen */
+  chk(FK.every(f => rl1(f) >= (f === 'zw' ? 6 : 7)), 'Stufe 1: mindestens sieben Rollen je Volk, Zwerge sechs (' + FK.map(f => f + ' ' + rl1(f)).join(', ') + ')');
   /* Rolle bestimmt das Verhalten, nicht die geerbte Reichweite */
-  chk(['hKU', 'hSS', 'zDR', 'zSR', 'eSG', 'bFR', 'bBS', 'eUP'].every(t => !isRanged(t) && fireMode(t) === 'approach'), 'Reiterei mit Feuerwaffe feuert im Anmarsch und ist kein Schütze');
+  chk(['hKU', 'hSS', 'zSR', 'eSG', 'bBS', 'eUP'].every(t => !isRanged(t) && fireMode(t) === 'approach'), 'Reiterei mit Feuerwaffe feuert im Anmarsch und ist kein Schütze');
   chk(['hKA', 'hGK', 'hKR'].every(t => fireMode(t) === 'stand' && kindOf({ t, side: 0 }) === 'wall'), 'Karree mit Feuerwaffe schießt aus der Stellung');
-  chk(['zTM', 'oPZ', 'oGS', 'eGG', 'zWF', 'hSW'].every(t => U[t].heal && !isRanged(t)), 'Kämpfer mit Heilung bleiben Kämpfer');
+  chk(['oPZ', 'oGS', 'eGG', 'zWF', 'hSW'].every(t => U[t].heal && !isRanged(t)), 'Kämpfer mit Heilung bleiben Kämpfer');
   chk(ammoOf('hKU') === APF.am && ammoOf('ePG') > APF.am, 'Anmarsch: wenige Schüsse, Flieger volle Munition');
   chk(kindOf({ t: 'eSK', side: 0 }) === 'jaeger' && kindOf({ t: 'eHA', side: 0 }) === 'flieger', 'Schattenklingen jagen, Harpyien fliegen');
   chk(U.oQR.cls === 'cav' && bodyOf('oQR') === 'cav' && U.bBK.cls === 'beast' && bodyOf('bBK') === 'beast', 'Körper: Questritter reiten, Bestienkönig ist ein Ungeheuer');
   chk(fmOf('ePH') === 'line' && fmOf('zES') === 'tight' && fmOf('zJG') === 'tight' && fmOf('oHH') === 'horde' && fmOf('hPI') === 'square', 'Formationen nach Rolle');
   chk(Object.keys(UBILD).every(c => U[c] && RL[ROLE[c]] && (U[c].par ? COMBO[ckey(...U[c].par)] === c : Object.values(RECF[U[c].fac]).includes(c))), 'neue Einheiten mit Rezept bzw. Eltern (' + Object.keys(UBILD).length + ')');
-  chk(U.eSF.n === 'Sklavenschar' && !U.eSF.rng && fmOf('eSF') === 'horde' && U.hKH.n === 'Büchsenmeister' && U.hKH.rng && !U.hKH.pike, 'Sklavenschar ist Horde, Büchsenmeister schießen');
+  chk(U.bPL.n === 'Plünderer' && !U.bPL.rng && fmOf('bPL') === 'horde' && U.hKH.n === 'Büchsenmeister' && U.hKH.rng && !U.hKH.pike, 'Plünderer sind Horde, Büchsenmeister schießen');
   /* Abilities: Rolle steht zuerst auf der Karte */
   chk(abilList(U.hKU)[0][0] === 'Rolle Schwere Reiterei', 'Einheitenkarte nennt die Rolle');
   /* Schlacht: Kürassiere reiten an statt hinten zu schießen */

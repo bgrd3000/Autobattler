@@ -10,6 +10,8 @@ regVolkTeil('ba', {
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   stufe3stein: { bAG: 'D', bBK: 'R', bBS: 'F', bGH: 'R', bKW: 'R' },
   einzigartig: 'bBK',
+  /* Startheer (30-state.js startHeer): Plünderer und Speerträger */
+  startheer: ['bPL', 'bSP'],
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
   charaktere: {
     bRF: { fac: 'ba', n: 'Sippenführer', rk: 1, need: ['l', 't'], ic: 'u-axe', fx: { atk: 1 } },
@@ -73,7 +75,7 @@ regVolkTeil('ba', {
     [32, 50, 68].map(x => SB.ft(x, 52) + SB.arr(x, 49, x, 42, ' sbs2')).join('')
   },
   /* Mischung des KI-Heers nach Truppenart (32-ai.js) */
-  kimix: { linie: 0.35, fern: 0.3, reiter: 0.15, spezial: 0.2 },
+  kimix: { linie: 0.45, fern: 0.05, reiter: 0.25, spezial: 0.25 } /* 9.12.: Bestien + Fußvolk, kaum Fernkampf */,
   /* Namen für den Erzfeind dieses Volkes (33-glory.js) */
   erzfeindnamen: ['Ulfgar', 'Hrothi', 'Skarde', 'Brannoc'],
   /* Stimme des gegnerischen Generals dieses Volkes (33-foe-stimmen.js) */

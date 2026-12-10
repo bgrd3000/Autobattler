@@ -328,14 +328,18 @@ function seatFacs(mine) {
   });
   return out;
 }
+/* Startheer eines Volkes: Teil „startheer“ im Volkspaket (seit 9.12., Völker schärfen – nicht jedes Volk hat noch
+   Grundeinheiten aus Eisen + Leder und Holz + Hanf), sonst je eine Grundeinheit aus Eisen + Leder und Holz + Hanf */
+const STARTH = volkTeil('startheer');
+const startHeer = k => (STARTH[k] || [RECF[k].el, RECF[k].hn]).filter(t => U[t]);
 /* Volkswahl: Die KI-Heere bekommen ihr Volk nach den Spieloptionen, du kämpfst reihum gegen jedes */
 function setFac(f) {
   if (!FAC[f] || S.step !== 'fac') return;
   if (S.cfg && !S.cfg.facs.includes(f)) return;
   S.fac = f;
   seatFacs(f).forEach((k, i) => (S.ai[i].fac = k));
-  /* Startheer: je eine Grundeinheit aus Eisen + Leder und Holz + Hanf */
-  const start = k => RECF[k].el && [RECF[k].el, RECF[k].hn];
+  /* Startheer (startHeer, oben) */
+  const start = startHeer;
   start(f).forEach(t => S.units.push(mk(t, '')));
   /* jedes Heer beginnt mit dem kostenlosen Feldhauptmann */
   ensureGen(S.chr, S.units, f, () => S.uid++);

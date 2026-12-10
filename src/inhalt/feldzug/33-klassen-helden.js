@@ -30,6 +30,10 @@ const HKL = {
   hMB1: ['Schilfkapitän', [['Nasse Füße', { tr: { tread: 1 } }, 1], ['Langfinger', { ini: 1 }, 1], ['Schilfboot', { spd: 0.5 }, 2], ['Überall zugleich', { tr: { dodge: 0.15 } }, 3], ['Beutezug', { tr: { hunt: 1 } }, 4]]],
   hMB2: ['Blutsaugerin', [['Egelkur', { heal: 1 }, 1], ['Fauler Saft', { tr: { plague: 1 } }, 1], ['Saugmund', { hpP: 10 }, 2], ['Faulseequell', { tr: { mend: 0.3 } }, 3], ['Der Preis', { tr: { drain: 1 } }, 4]]],
   hMB3: ['Rattenhirte', [['Die Glocke', { tr: { banner: 1 } }, 1], ['Rattenflut', { aura: 1 }, 1], ['Seuchenpredigt', { tr: { plague: 1 } }, 2], ['Moorweihe', { ald: 1 }, 3], ['Pestsegen', { tr: { sap: 1 } }, 4]]],
+  /* Sonnenreich (feature/echsen, Hauptthread 10.12. beim Zusammenführen ergänzt) */
+  hSR1: ['Gliedführer', [['Narbenschild', { arm: 1 }, 1], ['Gleichschritt', { ld: 1 }, 1], ['Glied um Glied', { tr: { steady: 1 } }, 2], ['Schildkröte', { tr: { guard: 0.1 } }, 3], ['Die Erste Schuppe', { tr: { unbr: 1 } }, 4]]],
+  hSR2: ['Glutpriesterin', [['Glutschale', { heal: 1 }, 1], ['Warme Hände', { hpP: 10 }, 1], ['Sonnensegen', { ald: 1 }, 2], ['Häutung', { tr: { mend: 0.3 } }, 3], ['Ewige Glut', { tr: { revive: 1 } }, 4]]],
+  hSR3: ['Sonnenfeldherr', [['Goldschuppe', { aura: 1 }, 1], ['Sonnenstandarte', { tr: { banner: 1 } }, 1], ['Mittagsglut', { ini: 1 }, 2], ['Thronruf', { ald: 1 }, 3], ['Blick der Sonne', { tr: { dread: 1 } }, 4]]],
   wMT: ['Vorreiter', [['Erster an der Furt', { ini: 1 }, 1], ['Wegbereiter', { tr: { tread: 1 } }, 1], ['Vorstoß', { spd: 0.5 }, 2], ['Bahnbrecher', { tr: { push: 1 } }, 3], ['Immer schon da', { tr: { blink: 1 } }, 4]]],
   wRE: ['Spieler', [['Glückswurf', { tr: { crit: 0.1 } }, 1], ['Doppelt oder nichts', { atk: 1 }, 1], ['Gezinkte Würfel', { tr: { dodge: 0.1 } }, 2], ['Hoher Einsatz', { tr: { echo: 0.15 } }, 3], ['Alles auf eine Karte', { tr: { bloodP: 1 } }, 4]]],
   wMH: ['Herausforderer', [['Fehdehandschuh', { atk: 1 }, 1], ['Komm nur her', { tr: { pull: 1 } }, 1], ['Ungeschlagen', { ld: 1 }, 2], ['Gegen alle', { tr: { echo: 0.15 } }, 3], ['Riesentöter', { tr: { pierceM: 1 } }, 4]]],
@@ -45,7 +49,7 @@ const HKL = {
   wGE: ['Chronist', [['Tinte und Feder', { ld: 1 }, 1], ['Steht in der Chronik', { ald: 1 }, 1], ['Kein Wort gebrochen', { tr: { banner: 1 } }, 2], ['Ewiges Andenken', { tr: { sap: 1 } }, 3], ['Letztes Kapitel', { tr: { revive: 1 } }, 4]]],
   wPL: ['Duellist', [['Halb so groß', { tr: { dodge: 0.1 } }, 1], ['Doppelt so schnell', { ini: 1 }, 1], ['Riposte', { tr: { echo: 0.15 } }, 2], ['Lach nur', { tr: { hunt: 1 } }, 3], ['Le Grand', { tr: { crit: 0.15 } }, 4]]],
   wLR: ['Dämonenbanner', [['Lichtwort', { bolt: 1 }, 1], ['Bannkreis', { tr: { dispel: 1 } }, 1], ['Man sagt viel', { ld: 1 }, 2], ['Dämonenbann', { tr: { guard: 0.15 } }, 3], ['Der große Bann', { tr: { storm: 0.5 } }, 4]]],
-  wRS: ['Schädelspalter', [['Spalthieb', { atk: 1 }, 1], ['Berufsehre', { tr: { hunt: 1 } }, 1], ['Durch Helm und Schädel', { tr: { pierceM: 1 } }, 2], ['Zweiter Spalt', { tr: { echo: 0.15 } }, 3], ['Meisterspalter', { tr: { stun: 1 } }, 4]]],
+  wRS: ['Helmspalter', [['Spalthieb', { atk: 1 }, 1], ['Berufsehre', { tr: { hunt: 1 } }, 1], ['Durch Helm und Schädel', { tr: { pierceM: 1 } }, 2], ['Zweiter Spalt', { tr: { echo: 0.15 } }, 3], ['Meisterspalter', { tr: { stun: 1 } }, 4]]],
   wGU: ['Wirrkopf', [['Bessere Idee', { bolt: 1 }, 1], ['Pilzrausch', { ini: 1 }, 1], ['Funkensprung', { tr: { jump: 0.3 } }, 2], ['Abkürzung', { tr: { blink: 1 } }, 3], ['Geniestreich', { tr: { chain: 0.4 } }, 4]]],
   wOC: ['Panzer', [['Eisenhaut', { arm: 1 }, 1], ['Rammstoß', { atk: 1 }, 1], ['Bollwerk', { tr: { guard: 0.15 } }, 2], ['Niemand hält sie', { hpP: 10 }, 3], ['Der Panzer', { tr: { gravity: 1 } }, 4]]],
   wIL: ['Ranger', [['Fährte', { vis: 1 }, 1], ['Hinter dem Feind', { tr: { shade: 1 } }, 1], ['Jägerpfeil', { atk: 1 }, 2], ['Wie vom Erdboden', { tr: { dodge: 0.15 } }, 3], ['Iltisbiss', { tr: { crit: 0.15 } }, 4]]]

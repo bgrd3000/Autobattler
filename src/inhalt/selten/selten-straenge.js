@@ -10,7 +10,7 @@
 const STRANG = {
   /* Barbaren */
   bBZ: ['Blutschwur-Rotte', 'bPL', { berserk: 1 }, 'Eidbrüder im Blutrausch, die keine Wunde mehr spüren',
-    'Die Rote Flut', 'bPH', { fear: 1 }, 'ein ganzer Stamm, der den Blutschwur geleistet hat'],
+    'Die Rote Flut', 'bSD', { fear: 1 }, 'ein ganzer Stamm, der den Blutschwur geleistet hat'],
   bKC: ['Hornjagd des Khans', 'bHU', { hunt: 2 }, 'Hornreiter mit Kriegshunden, die Fliehende hetzen',
     'Horde des Großkhans', 'bBE', { warcry: 1, impact: 1 }, 'die Leibhorde des Großkhans, Reiter und Bären zugleich'],
   bES: ['Eichenhain-Wall', 'bAX', { dig: 1 }, 'ein Schildwall, der sich eingräbt wie Wurzeln',
@@ -23,15 +23,15 @@ const STRANG = {
     'Hof des Hochjarls', 'bBE', { banner: 1, br: 1 }, 'der Hochjarl mit allen Reitern seines Hofes'],
   /* Dunkelelfen */
   eNM: ['Klingen der Neumondnacht', 'eSK', { stealth: 1 }, 'Klingentänzerinnen, die nur in mondlosen Nächten jagen',
-    'Schwesternschaft des Schwarzen Mondes', 'eHK', { ls: 1, fear: 1 }, 'Priesterinnen und Klingen eines dunklen Mondkults'],
+    'Schwesternschaft des Schwarzen Mondes', 'eSZ', { ls: 1, fear: 1 }, 'Pirscherinnen und Klingen eines dunklen Mondkults'],
   eHR: ['Hexenjagd', 'eTO', { snipe: 1 }, 'Hexenreiterinnen mit Bognerinnen auf der Kruppe',
-    'Wilde Hexenjagd', 'eSC', { impact: 1, fear: 1 }, 'ein Sturm aus Hexen, Klingen und Sichelrädern'],
+    'Wilde Hexenjagd', 'eKS', { impact: 1, fear: 1 }, 'ein Sturm aus Hexen und Kentauren'],
   eAT: ['Rabenreiterinnen', 'eHI', { snipe: 1 }, 'Schützinnen auf schwarzen Rössern, Raben über ihnen',
-    'Schwarm der Rabenkönigin', 'eSC', { volley: 1, crit: 0.15 }, 'die Leibschützinnen der Rabenkönigin'],
+    'Schwarm der Rabenkönigin', 'eAR', { volley: 1, crit: 0.15 }, 'die Leibschützinnen der Rabenkönigin'],
   eSA: ['Schwarze Garde des Turms', 'ePE', { shield: 1 }, 'die Wache des Schwarzen Turms',
     'Garde der Hexenkönigin', 'eAR', { unbr: 1, ward: 1 }, 'die Leibwache der Hexenkönigin – sie weicht nie'],
   eKE: ['Höllenschleuder', 'eTO', { splash: 1 }, 'ein Katapult, das brennendes Pech schleudert',
-    'Drachenfeuer-Batterie', 'eSC', { crit: 0.2 }, 'Katapulte, die Drachenfeuer in Tonkrügen werfen'],
+    'Drachenfeuer-Batterie', 'eKS', { crit: 0.2 }, 'Katapulte, die Drachenfeuer in Tonkrügen werfen'],
   eBS: ['Bronzestier-Herde', 'eHI', { charge: 1 }, 'eine Herde glühender Bronzestiere mit Treibern',
     'Der Glühende Koloss', 'eKT', { th: 2, impact: 1 }, 'ein Stier aus Bronze, groß wie ein Haus und heiß wie eine Esse'],
   /* Zwerge */
@@ -43,9 +43,9 @@ const STRANG = {
     'Die Unvergänglichen', 'zDG', { unbr: 1, rg: 2 }, 'Wächter, die der Stein selbst wieder zusammenfügt'],
   zAG: ['Ahnenklingen', 'zTK', { crit: 0.15 }, 'Krieger mit den Schwertern ihrer Ahnen',
     'Garde der Ahnenhallen', 'zES', { aura: 1, unbr: 1 }, 'die Hüter der Ahnenhallen'],
-  zKC: ['Greifen mit Sprengladungen', 'zFL', { splash: 1 }, 'Greifenreiter, die Pulverfässer über dem Feind abwerfen',
+  zKC: ['Greifen mit Raketen', 'zRW', { splash: 1 }, 'Greifenreiter, die Raketen auf den Feind abfeuern',
     'Greifenkönige der Gipfel', 'zER', { charge: 1, fear: 1 }, 'die ältesten Greifen und ihre Reiter'],
-  zBK: ['Bolzenbatterie', 'zFL', { thru: 1 }, 'Speerschleudern, deren Bolzen ganze Reihen durchschlagen',
+  zBK: ['Bolzenbatterie', 'zRA', { thru: 1 }, 'Speerschleudern, deren Bolzen ganze Reihen durchschlagen',
     'Belagerungs-Ballista', 'zFB', { crit: 0.2 }, 'eine Ballista, die Tore aus den Angeln schießt'],
   /* Orks */
   oGR: ['Gralsgefährten', 'oHR', { impact: 1 }, 'Gralsritter mit ihren Gefährten auf Keilern',
