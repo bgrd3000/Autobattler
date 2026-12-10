@@ -311,12 +311,89 @@ Object.assign(CPX_ART, {
     '........oMMMMMMM',
     '........onnnWnnn',
     '.........ooooooo'
+  ] },
+  /* ── nach Florens' Vorlagen (10.12., 22:30: Erzmagier der Hochelfen, Hexer der Dunkelelfen) ── */
+  /* Hochelfen: goldener Magierhelm mit hohem Dorn, Juwel auf der Stirn, lange Wangenschienen */
+  helmHeArkan: { sym: 1, sh: 1, y: 0, L: [
+    '..............oY',
+    '..............oY',
+    '..............oY',
+    '.............oYY',
+    '.............oYY',
+    '...........ooYYY',
+    '.........ooYYYYY',
+    '........oYYYYYYY',
+    '.......oYYYYYYoX',
+    '.......oYyyyyyoX',
+    '......oYYo......',
+    '......oYYo......',
+    '......oYYo......',
+    '......oYYYo.....',
+    '.......oYYo.....',
+    '.......oYYo.....',
+    '........oYo.....',
+    '.........o......'
+  ], fein: [[29, 2, 'w'], [28, 8, 'w'], [22, 14, 'w'], [14, 22, 'w']] },
+  /* Hochelfen: hohes Diadem mit Mittelspitze und Seitenzacken */
+  helmHeDiadem: { sym: 1, y: 2, L: [
+    '..............oY',
+    '..........o...oY',
+    '.........oYo.oYY',
+    '.........oYYoYYY',
+    '........oYYYYYYX',
+    '........oyyyyyyy',
+    '.........ooooooo'
+  ] },
+  /* Dunkelelfen: Hexerhelm, schwarz (feste Farben Q/q) mit Goldkante, hoher Mitteldorn, weit ausschwingende Klingen, gezackte Wangen */
+  helmDeHexer: { sym: 1, sh: 1, y: 0, L: [
+    '..o...........oY',
+    '..oQo.........oY',
+    '...oQo.......oQY',
+    '...oQQo......oQQ',
+    '....oQQo....oQQQ',
+    '.....oQYo..oQQQQ',
+    '......oQYooQQQQQ',
+    '.......oQQQQQQQQ',
+    '.......oYYYYYYYX',
+    '......oQQQqqqqqq',
+    '.....oQQQo......',
+    '....oQQQo.......',
+    '.....oQQo.......',
+    '....oQQo........',
+    '.....oQo........',
+    '......o.........'
+  ], feiq: [[6, 4, 'Y'], [9, 8, 'Y'], [29, 2, 'Y']] }
+});
+/* Schulterstücke nach denselben Vorlagen (Platz x) */
+Object.assign(CPX_ART, {
+  /* Hochelfen: geschwungene goldene Schulterplatten mit Juwel */
+  schulterGold: { sym: 1, y: 19, L: [
+    '..oooo..........',
+    '.oYYYYoo........',
+    'oYYyYYYYo.......',
+    'oYXYYyYYo.......',
+    '.oyyyyyo........',
+    '..ooooo.........'
+  ] },
+  /* Dunkelelfen: hoch aufragende, gezackte Schulterdornen mit Goldkante */
+  kragenDe: { sym: 1, y: 13, L: [
+    '.o..............',
+    '.oQo............',
+    '..oQo...........',
+    '..oQQo..........',
+    '...oQYo.........',
+    '...oQQYo........',
+    '..oQQQQYo.......',
+    '.oQQqQQQYo......',
+    'oQQQQQQQQo......',
+    '.oYYYYYYo.......',
+    '..oooooo........'
   ] }
 });
 /* Helme je Volk (für den Baukasten und die Prüfung) */
 const CPX_HELME = {
-  he: ['helmHeKamm', 'helmHeSchwan', 'helmHeLoewe'],
-  de: ['helmDeMaske', 'helmDeDrache'],
+  he: ['helmHeKamm', 'helmHeSchwan', 'helmHeLoewe', 'helmHeArkan', 'helmHeDiadem'],
+  de: ['helmDeMaske', 'helmDeDrache', 'helmDeHexer'],
   zw: ['helmZwHorn', 'helmZwEisen', 'helmZwRune', 'helmZwKrone'],
   or: ['helmOrHauer', 'helmOrKeiler'],
   ba: ['helmBaMaske', 'helmBaStier'],

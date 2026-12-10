@@ -47,14 +47,19 @@ const CPX_VIEL = {
     general: {
       '*': ['crown', 'crown', 'crownSpiked', 'laurel', 'helmCrest', 'helmWinged', 'helmFeder'],
       or: ['helmOr', 'helmSpiked', 'helmSkull', 'helmOrHauer'],
-      de: ['crown', 'crownSpiked', 'helmDe', 'helmDeDrache'],
+      de: ['helmDeHexer', 'helmDeHexer', 'crownSpiked', 'helmDe', 'helmDeDrache'],
       zw: ['crown', 'helmZwKrone', 'helmZwKrone', 'helmZwRune'],
-      he: ['crown', 'helmHeKamm', 'helmHeSchwan', 'laurel'],
+      he: ['helmHeArkan', 'helmHeArkan', 'helmHeArkan', 'helmHeKamm', 'helmHeSchwan'],
       ba: ['crown', 'helmBaStier', 'helmBaMaske'],
       sr: ['crown', 'helmSrFeder'],
       mb: ['crown', 'helmMbRost']
     },
     robe: { '*': ['hood', 'hood', 'turban', 'headband', 'circlet', null], w: ['hood', 'circlet', 'tiara', 'headband'], priest: ['hood', 'crownThorn', 'headband', 'circlet'] },
+    /* Magier und Priester der Elfen nach Florens' Vorlagen (10.12., 22:30): hohe Helme statt Kapuze */
+    volk: {
+      he: { m: ['helmHeArkan', 'helmHeArkan', 'helmHeArkan', 'circlet', 'hood'], w: ['helmHeDiadem', 'helmHeDiadem', 'helmHeArkan', 'circlet'] },
+      de: { m: ['helmDeHexer', 'helmDeHexer', 'helmDeHexer', 'hood', 'circlet'], w: ['helmDeHexer', 'helmHeDiadem', 'hood', 'circlet'] }
+    },
     scout: ['hood', 'hood', 'hatWide', 'bandana', 'capSoft'],
     gunner: ['hat', 'hatWide', 'hatTricorn', 'capSoft', 'helmMorion', 'helmKettle', 'helmFeder'],
     beast: ['furHood', 'furHood', 'helmHorned', 'bandana', null],
@@ -90,8 +95,8 @@ const CPX_VIEL = {
     ba: ['warpaint', 'woad', 'earring', 'necklace', 'skullPauldron', 'hairFeathers', 'scar', 'cheekScar'],
     or: ['warpaint', 'tusks', 'skullPauldron', 'chainNeck', 'eyepatch', 'scar', 'earring'],
     zw: ['pipe', 'necklace', 'goggles', 'eyepatch', 'scar'],
-    de: ['tattoo', 'earring', 'skullPauldron', 'halfMask', 'necklace'],
-    he: ['earring', 'amulet', 'necklace', 'hairFeathers', 'monocle'],
+    de: ['tattoo', 'earring', 'skullPauldron', 'halfMask', 'necklace', 'kragenDe', 'kragenDe'],
+    he: ['earring', 'amulet', 'necklace', 'hairFeathers', 'monocle', 'schulterGold', 'schulterGold'],
     gr: ['eyesGlow', 'skullPauldron', 'chainNeck'],
     mb: ['eyepatch', 'bandage', 'chainNeck', 'skullPauldron'],
     mage: ['eyesGlow', 'amulet', 'tattoo', 'blindfold']
@@ -129,6 +134,7 @@ function cpxVary(p, fc, role, sex, rnd) {
   /* Kopfbedeckung: nur tauschen, was zur Rolle gehört */
   const H = V.hat;
   if (role === 'general') set('hat', cpxFor(H.general, fc));
+  else if ((role === 'mage' || role === 'priest') && H.volk[fc]) set('hat', H.volk[fc][sex]);
   else if (role === 'mage' || role === 'priest') set('hat', role === 'priest' ? H.robe.priest : sex === 'w' ? H.robe.w : H.robe['*']);
   else if (role === 'scout') set('hat', H.scout);
   else if (role === 'gunner' || role === 'tinker') set('hat', H.gunner);

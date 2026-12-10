@@ -45404,12 +45404,89 @@ Object.assign(CPX_ART, {
     '........oMMMMMMM',
     '........onnnWnnn',
     '.........ooooooo'
+  ] },
+  /* ── nach Florens' Vorlagen (10.12., 22:30: Erzmagier der Hochelfen, Hexer der Dunkelelfen) ── */
+  /* Hochelfen: goldener Magierhelm mit hohem Dorn, Juwel auf der Stirn, lange Wangenschienen */
+  helmHeArkan: { sym: 1, sh: 1, y: 0, L: [
+    '..............oY',
+    '..............oY',
+    '..............oY',
+    '.............oYY',
+    '.............oYY',
+    '...........ooYYY',
+    '.........ooYYYYY',
+    '........oYYYYYYY',
+    '.......oYYYYYYoX',
+    '.......oYyyyyyoX',
+    '......oYYo......',
+    '......oYYo......',
+    '......oYYo......',
+    '......oYYYo.....',
+    '.......oYYo.....',
+    '.......oYYo.....',
+    '........oYo.....',
+    '.........o......'
+  ], fein: [[29, 2, 'w'], [28, 8, 'w'], [22, 14, 'w'], [14, 22, 'w']] },
+  /* Hochelfen: hohes Diadem mit Mittelspitze und Seitenzacken */
+  helmHeDiadem: { sym: 1, y: 2, L: [
+    '..............oY',
+    '..........o...oY',
+    '.........oYo.oYY',
+    '.........oYYoYYY',
+    '........oYYYYYYX',
+    '........oyyyyyyy',
+    '.........ooooooo'
+  ] },
+  /* Dunkelelfen: Hexerhelm, schwarz (feste Farben Q/q) mit Goldkante, hoher Mitteldorn, weit ausschwingende Klingen, gezackte Wangen */
+  helmDeHexer: { sym: 1, sh: 1, y: 0, L: [
+    '..o...........oY',
+    '..oQo.........oY',
+    '...oQo.......oQY',
+    '...oQQo......oQQ',
+    '....oQQo....oQQQ',
+    '.....oQYo..oQQQQ',
+    '......oQYooQQQQQ',
+    '.......oQQQQQQQQ',
+    '.......oYYYYYYYX',
+    '......oQQQqqqqqq',
+    '.....oQQQo......',
+    '....oQQQo.......',
+    '.....oQQo.......',
+    '....oQQo........',
+    '.....oQo........',
+    '......o.........'
+  ], feiq: [[6, 4, 'Y'], [9, 8, 'Y'], [29, 2, 'Y']] }
+});
+/* Schulterstücke nach denselben Vorlagen (Platz x) */
+Object.assign(CPX_ART, {
+  /* Hochelfen: geschwungene goldene Schulterplatten mit Juwel */
+  schulterGold: { sym: 1, y: 19, L: [
+    '..oooo..........',
+    '.oYYYYoo........',
+    'oYYyYYYYo.......',
+    'oYXYYyYYo.......',
+    '.oyyyyyo........',
+    '..ooooo.........'
+  ] },
+  /* Dunkelelfen: hoch aufragende, gezackte Schulterdornen mit Goldkante */
+  kragenDe: { sym: 1, y: 13, L: [
+    '.o..............',
+    '.oQo............',
+    '..oQo...........',
+    '..oQQo..........',
+    '...oQYo.........',
+    '...oQQYo........',
+    '..oQQQQYo.......',
+    '.oQQqQQQYo......',
+    'oQQQQQQQQo......',
+    '.oYYYYYYo.......',
+    '..oooooo........'
   ] }
 });
 /* Helme je Volk (für den Baukasten und die Prüfung) */
 const CPX_HELME = {
-  he: ['helmHeKamm', 'helmHeSchwan', 'helmHeLoewe'],
-  de: ['helmDeMaske', 'helmDeDrache'],
+  he: ['helmHeKamm', 'helmHeSchwan', 'helmHeLoewe', 'helmHeArkan', 'helmHeDiadem'],
+  de: ['helmDeMaske', 'helmDeDrache', 'helmDeHexer'],
   zw: ['helmZwHorn', 'helmZwEisen', 'helmZwRune', 'helmZwKrone'],
   or: ['helmOrHauer', 'helmOrKeiler'],
   ba: ['helmBaMaske', 'helmBaStier'],
@@ -46265,14 +46342,19 @@ const CPX_VIEL = {
     general: {
       '*': ['crown', 'crown', 'crownSpiked', 'laurel', 'helmCrest', 'helmWinged', 'helmFeder'],
       or: ['helmOr', 'helmSpiked', 'helmSkull', 'helmOrHauer'],
-      de: ['crown', 'crownSpiked', 'helmDe', 'helmDeDrache'],
+      de: ['helmDeHexer', 'helmDeHexer', 'crownSpiked', 'helmDe', 'helmDeDrache'],
       zw: ['crown', 'helmZwKrone', 'helmZwKrone', 'helmZwRune'],
-      he: ['crown', 'helmHeKamm', 'helmHeSchwan', 'laurel'],
+      he: ['helmHeArkan', 'helmHeArkan', 'helmHeArkan', 'helmHeKamm', 'helmHeSchwan'],
       ba: ['crown', 'helmBaStier', 'helmBaMaske'],
       sr: ['crown', 'helmSrFeder'],
       mb: ['crown', 'helmMbRost']
     },
     robe: { '*': ['hood', 'hood', 'turban', 'headband', 'circlet', null], w: ['hood', 'circlet', 'tiara', 'headband'], priest: ['hood', 'crownThorn', 'headband', 'circlet'] },
+    /* Magier und Priester der Elfen nach Florens' Vorlagen (10.12., 22:30): hohe Helme statt Kapuze */
+    volk: {
+      he: { m: ['helmHeArkan', 'helmHeArkan', 'helmHeArkan', 'circlet', 'hood'], w: ['helmHeDiadem', 'helmHeDiadem', 'helmHeArkan', 'circlet'] },
+      de: { m: ['helmDeHexer', 'helmDeHexer', 'helmDeHexer', 'hood', 'circlet'], w: ['helmDeHexer', 'helmHeDiadem', 'hood', 'circlet'] }
+    },
     scout: ['hood', 'hood', 'hatWide', 'bandana', 'capSoft'],
     gunner: ['hat', 'hatWide', 'hatTricorn', 'capSoft', 'helmMorion', 'helmKettle', 'helmFeder'],
     beast: ['furHood', 'furHood', 'helmHorned', 'bandana', null],
@@ -46308,8 +46390,8 @@ const CPX_VIEL = {
     ba: ['warpaint', 'woad', 'earring', 'necklace', 'skullPauldron', 'hairFeathers', 'scar', 'cheekScar'],
     or: ['warpaint', 'tusks', 'skullPauldron', 'chainNeck', 'eyepatch', 'scar', 'earring'],
     zw: ['pipe', 'necklace', 'goggles', 'eyepatch', 'scar'],
-    de: ['tattoo', 'earring', 'skullPauldron', 'halfMask', 'necklace'],
-    he: ['earring', 'amulet', 'necklace', 'hairFeathers', 'monocle'],
+    de: ['tattoo', 'earring', 'skullPauldron', 'halfMask', 'necklace', 'kragenDe', 'kragenDe'],
+    he: ['earring', 'amulet', 'necklace', 'hairFeathers', 'monocle', 'schulterGold', 'schulterGold'],
     gr: ['eyesGlow', 'skullPauldron', 'chainNeck'],
     mb: ['eyepatch', 'bandage', 'chainNeck', 'skullPauldron'],
     mage: ['eyesGlow', 'amulet', 'tattoo', 'blindfold']
@@ -46347,6 +46429,7 @@ function cpxVary(p, fc, role, sex, rnd) {
   /* Kopfbedeckung: nur tauschen, was zur Rolle gehört */
   const H = V.hat;
   if (role === 'general') set('hat', cpxFor(H.general, fc));
+  else if ((role === 'mage' || role === 'priest') && H.volk[fc]) set('hat', H.volk[fc][sex]);
   else if (role === 'mage' || role === 'priest') set('hat', role === 'priest' ? H.robe.priest : sex === 'w' ? H.robe.w : H.robe['*']);
   else if (role === 'scout') set('hat', H.scout);
   else if (role === 'gunner' || role === 'tinker') set('hat', H.gunner);

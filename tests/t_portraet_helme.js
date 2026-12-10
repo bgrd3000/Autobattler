@@ -3,10 +3,10 @@
 const chk=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
 const alle=Object.values(CPX_HELME).flat();
 chk(alle.length>=16&&alle.every(k=>CPX_ART[k]),'Helme je Volk gezeichnet ('+alle.length+')');
-chk(alle.every(k=>CPX_ART[k].L.every(r=>r.length===16)),'jede Zeile eine halbe Breite (16 Zeichen)');
+chk(alle.every(k=>CPX_ART[k].L.every(r=>r.length===16))&&['schulterGold','kragenDe'].every(k=>CPX_ART[k]&&CPX_VIEL.x[k==='kragenDe'?'de':'he'].includes(k)),'jede Zeile eine halbe Breite (16 Zeichen)');
 chk(alle.every(k=>(CPX_ART[k].fein||[]).every(([x,y,c])=>x>=0&&x<32&&y>=0&&y<64&&cpxCol(c,{...CPX_FAC['*'],orb:'#ffffff',gem:'#ff0000',lip:'#000000'}))),'Feinteile im linken halben 64er-Raster, mit bekannter Farbe');
 // jeder Helm kommt in der Zufallsmischung seines Volkes vor
-const H=CPX_VIEL.hat,liste=f=>[...(H.helm[f]||[]),...(H.general[f]||[])];
+const H=CPX_VIEL.hat,liste=f=>[...(H.helm[f]||[]),...(H.general[f]||[]),...Object.values(H.volk[f]||{}).flat()];
 chk(Object.entries(CPX_HELME).every(([f,L])=>L.every(k=>liste(f).includes(k))),'jeder neue Helm steht in der Liste seines Volkes');
 // und erscheint wirklich auf Charakteren dieses Volkes (Völker mit eigenen Köpfen: sr, mb behalten ihn)
 const gesehen=new Set();
