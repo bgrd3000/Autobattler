@@ -28,7 +28,7 @@ regEinheiten('he', {
   /* Kombinationen · Stufe 3 */
   stufe3: {
     hGK: { role: 'karree', fm: 'square', eigen: { ward: 2 }, n: 'Großes Karree', fac: 'he', tier: 3, par: ['hKA', 'hHG'], icon: 'wall', hp: 88, atk: 8, arm: 2, ini: 3, val: 12, meta: ['drill', 'camp'], pike: 3, ward: 2, spd: 3.6, cls: 'heavy', tr: 38, rk: 3, lpm: 2.32, dx: 'Pikenblock mit der Königsgarde im Kern – unbezwingbar', den: 5, dis: 10 },
-    hSS: { role: 'reiter', fm: 'wedge', eigen: { br: 1 }, n: 'Sturmschwadron', fac: 'he', tier: 3, par: ['hKU', 'hAG'], icon: 'lance', hp: 74, atk: 11, arm: 2, ini: 7, val: 11, meta: ['morale', 'recon', 'hunt'], vis: 4, rng: 2, br: 1, spd: 8.6, cls: 'cav', tr: 21, rk: 2, lpm: 3.52, impact: 1, dx: 'die schwere Reiterei der Königin', den: 5, dis: 9 },
+    hSS: { role: 'flieger', fm: 'wedge', eigen: { br: 1 }, abstand: [3.6, 3.6], n: 'Sturmschwadron', fac: 'he', tier: 3, par: ['hKU', 'hAG'], icon: 'lance', hp: 74, atk: 10, arm: 2, ini: 7, val: 11, meta: ['morale', 'recon', 'hunt'], vis: 4, rng: 2, br: 1, spd: 8.6, cls: 'fly', fly: 1, charge: 1, tr: 21, rk: 2, lpm: 3.52, impact: 1, dx: 'die schwere Reiterei der Königin auf geflügelten Sturmrössern', den: 5, dis: 9 },
     hKD: { role: 'schuetzen', fm: 'line', eigen: { rng: 4 }, n: 'Silberbüchsen', fac: 'he', tier: 3, par: ['hFR', 'hHM'], icon: 'cannon', hp: 47, atk: 7, arm: 0, ini: 3, val: 13, meta: ['siege', 'burn', 'hunt'], vis: 3, rng: 2.6, thru: 1, spd: 3.6, cls: 'foot', tr: 17, rk: 3, lpm: 2.76, fear: 1, dx: 'Schützen mit sternengeweihten Silberkugeln', den: 2, dis: 7, wp: 'gun' },
   },
   /* seltene Einheiten: gabe = Vorlage und was sie ihr voraushaben */

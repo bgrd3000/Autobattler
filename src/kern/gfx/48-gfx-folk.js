@@ -64,7 +64,7 @@ function gfFolkShoulders(g, r, s, P, S, F) {
   } else if (fc === 'or') {
     /* wuchtige runde Schulterstücke, auch bei leichten Orks */
     for (const k of [-1, 1]) {
-      gfEll(g, k * x, -0.02 * r, (heavy ? 0.36 : 0.3) * r, (heavy ? 0.34 : 0.28) * r, P.mt);
+      gfEll(g, k * x, -0.02 * r, (heavy ? 0.3 : 0.26) * r, (heavy ? 0.3 : 0.26) * r, P.mt);
       gfEll(g, k * x, -0.02 * r, 0.1 * r, 0.1 * r, gfMix(P.mt, 1.3), 0, 1);
     }
   } else if (fc === 'zw') {
@@ -196,15 +196,15 @@ function gfFolkSword(g, r, P, fc) {
     gfEll(g, 0, -0.06 * r, 0.2 * r, 0.14 * r, gfMix(mt, 1.1), 0, 1);
   } else if (fc === 'or') {
     /* breites Haumesser */
-    gfPoly(g, [[-0.1 * r, 0.05 * r], [0.12 * r, 0.05 * r], [0.2 * r, -1.1 * r], [-0.06 * r, -1.25 * r]], gfMix(mt, 1.15), 1.2);
-    gfStick(g, -0.26 * r, -0.02 * r, 0.26 * r, -0.02 * r, r * 0.12, gfMix(mt, 0.75));
+    gfPoly(g, [[-0.07 * r, 0.05 * r], [0.08 * r, 0.05 * r], [0.14 * r, -1.1 * r], [-0.04 * r, -1.22 * r]], gfMix(mt, 1.15), 1.2);
+    gfStick(g, -0.2 * r, -0.02 * r, 0.2 * r, -0.02 * r, r * 0.09, gfMix(mt, 0.75));
   } else if (fc === 'zw') {
     /* kurzes breites Schwert */
-    gfPoly(g, [[-0.1 * r, 0.05 * r], [0.1 * r, 0.05 * r], [0.11 * r, -0.85 * r], [0, -1.02 * r], [-0.11 * r, -0.85 * r]], gfMix(mt, 1.25), 1.2);
-    gfStick(g, -0.24 * r, -0.02 * r, 0.24 * r, -0.02 * r, r * 0.12, '#c9a24a');
+    gfPoly(g, [[-0.08 * r, 0.05 * r], [0.08 * r, 0.05 * r], [0.09 * r, -0.85 * r], [0, -1.0 * r], [-0.09 * r, -0.85 * r]], gfMix(mt, 1.25), 1.2);
+    gfStick(g, -0.2 * r, -0.02 * r, 0.2 * r, -0.02 * r, r * 0.09, '#c9a24a');
   } else {
-    gfStick(g, 0, 0.1 * r, 0, -1.25 * r, r * 0.14, gfMix(mt, 1.25));
-    gfStick(g, -0.22 * r, -0.05 * r, 0.22 * r, -0.05 * r, r * 0.1, gfMix(mt, 0.8));
+    gfStick(g, 0, 0.1 * r, 0, -1.3 * r, r * 0.09, gfMix(mt, 1.25));
+    gfStick(g, -0.2 * r, -0.05 * r, 0.2 * r, -0.05 * r, r * 0.08, gfMix(mt, 0.8));
   }
 }
 /* neue Waffen: Hellebarde (Axtblatt, Spitze, Haken) und Wurfäxte (kurz, eine in der Hand, zwei am Gürtel) */
@@ -212,13 +212,13 @@ function gfFolkWeapon(g, w, r, P) {
   if (w === 'halb') {
     gfStick(g, 0, 0.9 * r, 0, -2.1 * r, r * 0.09, P.wood);
     gfPoly(g, [[0, -2.42 * r], [0.08 * r, -2.1 * r], [-0.08 * r, -2.1 * r]], gfMix(P.mt, 1.3), 1.2);
-    gfPoly(g, [[0.04 * r, -2.08 * r], [0.48 * r, -2.2 * r], [0.52 * r, -1.72 * r], [0.04 * r, -1.82 * r]], gfMix(P.mt, 1.15), 1.2);
-    gfPoly(g, [[-0.04 * r, -2.0 * r], [-0.32 * r, -1.98 * r], [-0.04 * r, -1.88 * r]], gfMix(P.mt, 1.0), 1);
+    gfPoly(g, [[0.04 * r, -2.08 * r], [0.36 * r, -2.16 * r], [0.39 * r, -1.8 * r], [0.04 * r, -1.86 * r]], gfMix(P.mt, 1.15), 1.2);
+    gfPoly(g, [[-0.04 * r, -2.0 * r], [-0.26 * r, -1.98 * r], [-0.04 * r, -1.9 * r]], gfMix(P.mt, 1.0), 1);
     return true;
   }
   if (w === 'taxe') {
-    gfStick(g, 0, 0.15 * r, 0, -0.75 * r, r * 0.1, P.wood);
-    gfPoly(g, [[0, -0.75 * r], [0.36 * r, -0.88 * r], [0.4 * r, -0.5 * r], [0, -0.56 * r]], gfMix(P.mt, 1.2), 1.2);
+    gfStick(g, 0, 0.15 * r, 0, -0.75 * r, r * 0.08, P.wood);
+    gfPoly(g, [[0, -0.75 * r], [0.28 * r, -0.85 * r], [0.31 * r, -0.56 * r], [0, -0.6 * r]], gfMix(P.mt, 1.2), 1.2);
     return true;
   }
   return false;
@@ -244,8 +244,11 @@ function gfMinotaur(g, r, s, fr) {
   g.save();
   g.translate(0.72 * r, -0.36 * r + fwd * r);
   g.rotate(rot);
-  gfStick(g, 0, 0.4 * r, 0, -1.4 * r, r * 0.13, '#4a3020');
-  for (const k of [-1, 1]) gfPoly(g, [[0, -1.32 * r], [k * 0.58 * r, -1.55 * r], [k * 0.62 * r, -0.92 * r], [0, -1.04 * r]], '#b0b4ba', 1.4);
+  /* Blätter kleiner als vorher (0.58 r), dünne Kontur über gfWl (10.12.) */
+  gfWl(g, x => {
+    gfStick(x, 0, 0.4 * r, 0, -1.4 * r, r * 0.1, '#4a3020');
+    for (const k of [-1, 1]) gfPoly(x, [[0, -1.34 * r], [k * 0.42 * r, -1.5 * r], [k * 0.45 * r, -1.02 * r], [0, -1.1 * r]], '#b0b4ba', 1.2);
+  });
   g.restore();
   gfEll(g, 0.72 * r, -0.36 * r + fwd * r, 0.17 * r, 0.17 * r, gfMix(fur, 0.8), 0, 1.2);
   gfEll(g, -0.7 * r, -0.36 * r, 0.17 * r, 0.17 * r, gfMix(fur, 0.8), 0, 1.2);

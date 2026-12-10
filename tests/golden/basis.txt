@@ -161,7 +161,7 @@ tab U hPI 9be4a17c294e
 tab U hPX 40f955343f23
 tab U hPX_s2 09a50c67de2b
 tab U hPX_s3 2060e8907e31
-tab U hSS bed81383730a
+tab U hSS e0fdeedcef53
 tab U nAA d6318f8b7146
 tab U nBK 4e45bf5482f2
 tab U nBR 255b8a9ebdd5
@@ -455,7 +455,7 @@ tab ROLE hPI e4c21fbdff5b
 tab ROLE hPX 35a374b9a881
 tab ROLE hPX_s2 35a374b9a881
 tab ROLE hPX_s3 35a374b9a881
-tab ROLE hSS 0c7cf0049552
+tab ROLE hSS 35a374b9a881
 tab ROLE nAA 548a979add61
 tab ROLE nBK 757e245f5a2a
 tab ROLE nBR 9c35c586d6dd

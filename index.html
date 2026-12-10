@@ -15524,7 +15524,7 @@ regVolkTeil('or', {
   /* Farben der Figuren auf dem Feld (48-gfx-figures.js) */
   figurfarben: { sk: '#6f8f3c', hr: '#2e2a22', mt: '#7f868e', fur: '#4e3e2a', wood: '#5a4028', horse: '#4a3a2e' },
   /* Gestalt der Figuren auf dem Feld (48-gfx-folk.js): Größe sc, Schulterbreite sw, Rumpftiefe sd */
-  figurmass: { sc: 1.16, sw: 1.12, sd: 0.56 },
+  figurmass: { sc: 1.14, sw: 1.0, sd: 0.58 },
   /* Bildstreifen unter den Reitern und Heerlager (42-tabscene-volk.js): Gestalt, Farben, Zeltform */
   bildstreifen: {
     fig: 'orc',
@@ -15595,7 +15595,7 @@ regEinheiten('he', {
   /* Kombinationen · Stufe 3 */
   stufe3: {
     hGK: { role: 'karree', fm: 'square', eigen: { ward: 2 }, n: 'Großes Karree', fac: 'he', tier: 3, par: ['hKA', 'hHG'], icon: 'wall', hp: 88, atk: 8, arm: 2, ini: 3, val: 12, meta: ['drill', 'camp'], pike: 3, ward: 2, spd: 3.6, cls: 'heavy', tr: 38, rk: 3, lpm: 2.32, dx: 'Pikenblock mit der Königsgarde im Kern – unbezwingbar', den: 5, dis: 10 },
-    hSS: { role: 'reiter', fm: 'wedge', eigen: { br: 1 }, n: 'Sturmschwadron', fac: 'he', tier: 3, par: ['hKU', 'hAG'], icon: 'lance', hp: 74, atk: 11, arm: 2, ini: 7, val: 11, meta: ['morale', 'recon', 'hunt'], vis: 4, rng: 2, br: 1, spd: 8.6, cls: 'cav', tr: 21, rk: 2, lpm: 3.52, impact: 1, dx: 'die schwere Reiterei der Königin', den: 5, dis: 9 },
+    hSS: { role: 'flieger', fm: 'wedge', eigen: { br: 1 }, abstand: [3.6, 3.6], n: 'Sturmschwadron', fac: 'he', tier: 3, par: ['hKU', 'hAG'], icon: 'lance', hp: 74, atk: 10, arm: 2, ini: 7, val: 11, meta: ['morale', 'recon', 'hunt'], vis: 4, rng: 2, br: 1, spd: 8.6, cls: 'fly', fly: 1, charge: 1, tr: 21, rk: 2, lpm: 3.52, impact: 1, dx: 'die schwere Reiterei der Königin auf geflügelten Sturmrössern', den: 5, dis: 9 },
     hKD: { role: 'schuetzen', fm: 'line', eigen: { rng: 4 }, n: 'Silberbüchsen', fac: 'he', tier: 3, par: ['hFR', 'hHM'], icon: 'cannon', hp: 47, atk: 7, arm: 0, ini: 3, val: 13, meta: ['siege', 'burn', 'hunt'], vis: 3, rng: 2.6, thru: 1, spd: 3.6, cls: 'foot', tr: 17, rk: 3, lpm: 2.76, fear: 1, dx: 'Schützen mit sternengeweihten Silberkugeln', den: 2, dis: 7, wp: 'gun' },
   },
   /* seltene Einheiten: gabe = Vorlage und was sie ihr voraushaben */
@@ -46855,7 +46855,7 @@ const UICO = {
   hKU: 'k:horse',
   hGK: 'r:pole',
   hKD: 'gun+crown',
-  hSS: 'k:m:horse|gun',
+  hSS: 'k:m:pegasus|gun',
   /* Wesen der Dunkelelfen */
   SAL: 'salamander',
   FEL: 'flame+orb',
@@ -62225,6 +62225,18 @@ function gfStick(g, x0, y0, x1, y1, w, col) {
   g.lineWidth = w;
   g.stroke();
 }
+/* Waffenebene (Florens, 10.12.: „realistischer, aber gleichzeitig gut erkennbar … viel zu große waffen“): Waffen und Bögen
+   werden zusätzlich in GF.wl gemalt (gleiche Lage), damit gfFrames sie nur dünn umrandet – die dicke Kontur der Figur
+   (GF_OL) machte aus jedem Schaft einen Knüppel. fn bekommt die Zeichenfläche. */
+function gfWl(g, fn) {
+  fn(g);
+  const w = GF.wl;
+  if (!w) return;
+  w.save();
+  w.setTransform(g.getTransform());
+  fn(w);
+  w.restore();
+}
 /* Licht von oben links auf allem bisher Gemalten (nur wo Farbe ist) */
 function gfLight(g, r) {
   const lg = g.createRadialGradient(-r * 0.5, -r * 0.6, r * 0.1, 0, 0, r * 2.3);
@@ -62258,13 +62270,14 @@ function gfWeapon(g, w, r, P, fr, F, side) {
       /* Klinge je Volk (48-gfx-folk) */
       gfFolkSword(g, r, P, F);
       break;
+    /* Axt und Hammer: Kopf etwa handbreit (vorher so groß wie der Kopf des Trägers) */
     case 'axe':
-      gfStick(g, 0, 0.25 * r, 0, -1.15 * r, r * 0.11, wood);
-      gfPoly(g, [[0, -1.12 * r], [0.48 * r, -1.28 * r], [0.52 * r, -0.82 * r], [0, -0.86 * r]], gfMix(mt, 1.15));
+      gfStick(g, 0, 0.25 * r, 0, -1.2 * r, r * 0.08, wood);
+      gfPoly(g, [[0, -1.16 * r], [0.34 * r, -1.28 * r], [0.37 * r, -0.94 * r], [0, -0.98 * r]], gfMix(mt, 1.15), 1.2);
       break;
     case 'hammer':
-      gfStick(g, 0, 0.25 * r, 0, -1.1 * r, r * 0.11, wood);
-      gfPoly(g, [[-0.3 * r, -1.28 * r], [0.3 * r, -1.28 * r], [0.3 * r, -0.92 * r], [-0.3 * r, -0.92 * r]], gfMix(mt, 1.05));
+      gfStick(g, 0, 0.25 * r, 0, -1.12 * r, r * 0.08, wood);
+      gfPoly(g, [[-0.2 * r, -1.26 * r], [0.2 * r, -1.26 * r], [0.2 * r, -1.0 * r], [-0.2 * r, -1.0 * r]], gfMix(mt, 1.05), 1.2);
       break;
     case 'spear':
     case 'sspear':
@@ -62285,15 +62298,16 @@ function gfWeapon(g, w, r, P, fr, F, side) {
       gfPoly(g, [[0, -1.62 * r], [0.08 * r, -1.42 * r], [-0.08 * r, -1.42 * r]], gfMix(mt, 1.3));
       break;
     case 'staff':
-      gfStick(g, 0, 0.55 * r, 0, -1.4 * r, r * 0.1, wood);
+      gfStick(g, 0, 0.55 * r, 0, -1.4 * r, r * 0.08, wood);
       {
-        const gl = g.createRadialGradient(0, -1.5 * r, 0, 0, -1.5 * r, 0.42 * r);
+        /* Leuchten am Stabende: kleiner als ein Kopf (vorher 0.42 r) */
+        const gl = g.createRadialGradient(0, -1.5 * r, 0, 0, -1.5 * r, 0.28 * r);
         gl.addColorStop(0, 'rgba(230,250,255,1)');
         gl.addColorStop(0.4, 'rgba(140,210,255,.85)');
         gl.addColorStop(1, 'rgba(140,210,255,0)');
         g.fillStyle = gl;
         g.beginPath();
-        g.arc(0, -1.5 * r, 0.42 * r, 0, Math.PI * 2);
+        g.arc(0, -1.5 * r, 0.28 * r, 0, Math.PI * 2);
         g.fill();
       }
       break;
@@ -62316,11 +62330,11 @@ function gfWeapon(g, w, r, P, fr, F, side) {
       gfStick(g, 0.1 * r, -1.46 * r, 0.6 * r, -1.42 * r, r * 0.06, S.tr);
       break;
     case 'gun':
-      gfStick(g, 0, 0.35 * r, 0, -1.55 * r, r * 0.13, wood);
-      gfStick(g, 0, -0.4 * r, 0, -1.68 * r, r * 0.07, gfMix(mt, 0.7));
+      gfStick(g, 0, 0.35 * r, 0, -1.55 * r, r * 0.1, wood);
+      gfStick(g, 0, -0.4 * r, 0, -1.68 * r, r * 0.05, gfMix(mt, 0.7));
       break;
     case 'xbow':
-      gfStick(g, 0, 0.25 * r, 0, -1.05 * r, r * 0.14, wood);
+      gfStick(g, 0, 0.25 * r, 0, -1.05 * r, r * 0.1, wood);
       g.lineWidth = r * 0.1;
       g.strokeStyle = '#111';
       g.beginPath();
@@ -62429,7 +62443,7 @@ function gfMan(g, r, s, fr) {
     /* Bogen größer: Schützen an der Silhouette erkennbar (48-gfx-look) */
     g.save();
     g.scale(LOOK.wsc.bow, LOOK.wsc.bow);
-    gfBow(g, r, fr === 5, P.wood);
+    gfWl(g, x => gfBow(x, r, fr === 5, P.wood));
     g.restore();
   }
   /* rechte Hand mit Waffe, Haltung je Bild */
@@ -62443,7 +62457,7 @@ function gfMan(g, r, s, fr) {
     g.rotate(rot + (LOOK.wrot[w] || 0));
     /* Waffe größer, je Art (48-gfx-look) */
     g.scale(LOOK.wsc[w] || LOOK.wsc._, LOOK.wsc[w] || LOOK.wsc._);
-    gfWeapon(g, w, r, P, fr, fc, side);
+    gfWl(g, x => gfWeapon(x, w, r, P, fr, fc, side));
     g.restore();
   }
   gfEll(g, hx, hy, 0.15 * r, 0.15 * r, hand, 0, 1.2);
@@ -62792,20 +62806,35 @@ function gfFrames(t, side, v) {
     c = document.createElement('canvas');
   c.width = GF_PX * GF_N;
   c.height = GF_PX;
-  const g = c.getContext('2d');
-  for (let i = 0; i < GF_N; i++) {
-    g.save();
-    g.translate(i * GF_PX, 0);
-    g.beginPath();
-    g.rect(0, 0, GF_PX, GF_PX);
-    g.clip();
-    gfPaint(g, s, i);
-    g.restore();
+  const g = c.getContext('2d'),
+    /* Waffenebene (gfWl): dieselben Waffen noch einmal, für die dünne Kontur */
+    wc = document.createElement('canvas');
+  wc.width = c.width;
+  wc.height = c.height;
+  const wl = wc.getContext('2d');
+  GF.wl = wl;
+  try {
+    for (let i = 0; i < GF_N; i++) {
+      g.save();
+      wl.save();
+      wl.beginPath();
+      wl.rect(i * GF_PX, 0, GF_PX, GF_PX);
+      wl.clip();
+      g.translate(i * GF_PX, 0);
+      g.beginPath();
+      g.rect(0, 0, GF_PX, GF_PX);
+      g.clip();
+      gfPaint(g, s, i);
+      wl.restore();
+      g.restore();
+    }
+  } finally {
+    GF.wl = null;
   }
   /* Geschütze werden auf dem Feld viel größer gezogen: dünnere Kontur und knapperer Schatten im Bild, damit sie nicht klobig wirken */
   const eng = b === 'cannon' || b === 'cata' || b === 'balli',
-    ol = eng ? GF_OL_SIEGE : mount === 'pegasus' || mount === 'griffin' ? GF_OL_PEG : b === 'cav' ? GF_OL_RIDE : GF_OL,
-    oc = gfShade(c, gfOutline(c, GF_PX, GF_N, ol), GF_PX, GF_N, [6], eng ? 0.4 : 1),
+    ol = eng ? GF_OL_SIEGE : RFOL[t] || (mount === 'pegasus' || mount === 'griffin' ? GF_OL_PEG : b === 'cav' ? GF_OL_RIDE : GF_OL),
+    oc = gfShade(c, gfOutline(c, GF_PX, GF_N, ol, undefined, wc), GF_PX, GF_N, [6], eng ? 0.4 : 1),
     src = PIXI.Texture.from(oc).source;
   F = [];
   for (let i = 0; i < GF_N; i++) F.push(new PIXI.Texture({ source: src, frame: new PIXI.Rectangle(i * GF_PX, 0, GF_PX, GF_PX) }));
@@ -62818,25 +62847,42 @@ function gfFrames(t, side, v) {
 /* Deutliche dunkle Außenlinie um jede Figur (auch die Gefallenen): Umriss in 12 Richtungen versetzt, eingefärbt,
    die Figur darüber. Je Bild mit Ausschnitt, damit nichts ins Nachbarbild blutet. Stärke GF_OL in Bildpunkten der Textur. */
 const GF_OL = 5,
+  /* Waffen (Waffenebene aus gfWl): dünne Kontur, damit Schäfte und Klingen schlank bleiben (10.12.) */
+  GF_OL_W = 1.5,
   GF_OL_SIEGE = 1 /* Geschütze */,
   GF_OL_RIDE = 3 /* Reiterei: großes Bild, sonst wirkt die Kontur dick */,
   GF_OL_PEG = 2 /* Pegasus: noch größer gezogen */;
-function gfOutline(c, px, n, ol = GF_OL, col = 'rgba(16,10,6,.92)') {
+/* wc (Waffenebene): die Waffen bekommen nur GF_OL_W – der Rumpf wird ohne sie umrandet, die Waffen für sich dünn */
+function gfOutline(c, px, n, ol = GF_OL, col = 'rgba(16,10,6,.92)', wc = null) {
   const o = document.createElement('canvas');
   o.width = c.width;
   o.height = c.height;
   const g = o.getContext('2d');
-  for (let i = 0; i < n; i++) {
-    g.save();
-    g.beginPath();
-    g.rect(i * px, 0, px, c.height);
-    g.clip();
-    for (let k = 0; k < 12; k++) {
-      const a = (k / 12) * Math.PI * 2;
-      g.drawImage(c, i * px, 0, px, c.height, i * px + Math.cos(a) * ol, Math.sin(a) * ol, px, c.height);
-    }
-    g.restore();
+  let body = c;
+  if (wc) {
+    body = document.createElement('canvas');
+    body.width = c.width;
+    body.height = c.height;
+    const bg = body.getContext('2d');
+    bg.drawImage(c, 0, 0);
+    bg.globalCompositeOperation = 'destination-out';
+    bg.drawImage(wc, 0, 0);
   }
+  const stamp = (src, w) => {
+    for (let i = 0; i < n; i++) {
+      g.save();
+      g.beginPath();
+      g.rect(i * px, 0, px, c.height);
+      g.clip();
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * Math.PI * 2;
+        g.drawImage(src, i * px, 0, px, c.height, i * px + Math.cos(a) * w, Math.sin(a) * w, px, c.height);
+      }
+      g.restore();
+    }
+  };
+  stamp(body, ol);
+  if (wc) stamp(wc, Math.min(ol, GF_OL_W));
   g.globalCompositeOperation = 'source-in';
   g.fillStyle = col;
   g.fillRect(0, 0, o.width, o.height);
@@ -62949,7 +62995,7 @@ function gfFolkShoulders(g, r, s, P, S, F) {
   } else if (fc === 'or') {
     /* wuchtige runde Schulterstücke, auch bei leichten Orks */
     for (const k of [-1, 1]) {
-      gfEll(g, k * x, -0.02 * r, (heavy ? 0.36 : 0.3) * r, (heavy ? 0.34 : 0.28) * r, P.mt);
+      gfEll(g, k * x, -0.02 * r, (heavy ? 0.3 : 0.26) * r, (heavy ? 0.3 : 0.26) * r, P.mt);
       gfEll(g, k * x, -0.02 * r, 0.1 * r, 0.1 * r, gfMix(P.mt, 1.3), 0, 1);
     }
   } else if (fc === 'zw') {
@@ -63081,15 +63127,15 @@ function gfFolkSword(g, r, P, fc) {
     gfEll(g, 0, -0.06 * r, 0.2 * r, 0.14 * r, gfMix(mt, 1.1), 0, 1);
   } else if (fc === 'or') {
     /* breites Haumesser */
-    gfPoly(g, [[-0.1 * r, 0.05 * r], [0.12 * r, 0.05 * r], [0.2 * r, -1.1 * r], [-0.06 * r, -1.25 * r]], gfMix(mt, 1.15), 1.2);
-    gfStick(g, -0.26 * r, -0.02 * r, 0.26 * r, -0.02 * r, r * 0.12, gfMix(mt, 0.75));
+    gfPoly(g, [[-0.07 * r, 0.05 * r], [0.08 * r, 0.05 * r], [0.14 * r, -1.1 * r], [-0.04 * r, -1.22 * r]], gfMix(mt, 1.15), 1.2);
+    gfStick(g, -0.2 * r, -0.02 * r, 0.2 * r, -0.02 * r, r * 0.09, gfMix(mt, 0.75));
   } else if (fc === 'zw') {
     /* kurzes breites Schwert */
-    gfPoly(g, [[-0.1 * r, 0.05 * r], [0.1 * r, 0.05 * r], [0.11 * r, -0.85 * r], [0, -1.02 * r], [-0.11 * r, -0.85 * r]], gfMix(mt, 1.25), 1.2);
-    gfStick(g, -0.24 * r, -0.02 * r, 0.24 * r, -0.02 * r, r * 0.12, '#c9a24a');
+    gfPoly(g, [[-0.08 * r, 0.05 * r], [0.08 * r, 0.05 * r], [0.09 * r, -0.85 * r], [0, -1.0 * r], [-0.09 * r, -0.85 * r]], gfMix(mt, 1.25), 1.2);
+    gfStick(g, -0.2 * r, -0.02 * r, 0.2 * r, -0.02 * r, r * 0.09, '#c9a24a');
   } else {
-    gfStick(g, 0, 0.1 * r, 0, -1.25 * r, r * 0.14, gfMix(mt, 1.25));
-    gfStick(g, -0.22 * r, -0.05 * r, 0.22 * r, -0.05 * r, r * 0.1, gfMix(mt, 0.8));
+    gfStick(g, 0, 0.1 * r, 0, -1.3 * r, r * 0.09, gfMix(mt, 1.25));
+    gfStick(g, -0.2 * r, -0.05 * r, 0.2 * r, -0.05 * r, r * 0.08, gfMix(mt, 0.8));
   }
 }
 /* neue Waffen: Hellebarde (Axtblatt, Spitze, Haken) und Wurfäxte (kurz, eine in der Hand, zwei am Gürtel) */
@@ -63097,13 +63143,13 @@ function gfFolkWeapon(g, w, r, P) {
   if (w === 'halb') {
     gfStick(g, 0, 0.9 * r, 0, -2.1 * r, r * 0.09, P.wood);
     gfPoly(g, [[0, -2.42 * r], [0.08 * r, -2.1 * r], [-0.08 * r, -2.1 * r]], gfMix(P.mt, 1.3), 1.2);
-    gfPoly(g, [[0.04 * r, -2.08 * r], [0.48 * r, -2.2 * r], [0.52 * r, -1.72 * r], [0.04 * r, -1.82 * r]], gfMix(P.mt, 1.15), 1.2);
-    gfPoly(g, [[-0.04 * r, -2.0 * r], [-0.32 * r, -1.98 * r], [-0.04 * r, -1.88 * r]], gfMix(P.mt, 1.0), 1);
+    gfPoly(g, [[0.04 * r, -2.08 * r], [0.36 * r, -2.16 * r], [0.39 * r, -1.8 * r], [0.04 * r, -1.86 * r]], gfMix(P.mt, 1.15), 1.2);
+    gfPoly(g, [[-0.04 * r, -2.0 * r], [-0.26 * r, -1.98 * r], [-0.04 * r, -1.9 * r]], gfMix(P.mt, 1.0), 1);
     return true;
   }
   if (w === 'taxe') {
-    gfStick(g, 0, 0.15 * r, 0, -0.75 * r, r * 0.1, P.wood);
-    gfPoly(g, [[0, -0.75 * r], [0.36 * r, -0.88 * r], [0.4 * r, -0.5 * r], [0, -0.56 * r]], gfMix(P.mt, 1.2), 1.2);
+    gfStick(g, 0, 0.15 * r, 0, -0.75 * r, r * 0.08, P.wood);
+    gfPoly(g, [[0, -0.75 * r], [0.28 * r, -0.85 * r], [0.31 * r, -0.56 * r], [0, -0.6 * r]], gfMix(P.mt, 1.2), 1.2);
     return true;
   }
   return false;
@@ -63129,8 +63175,11 @@ function gfMinotaur(g, r, s, fr) {
   g.save();
   g.translate(0.72 * r, -0.36 * r + fwd * r);
   g.rotate(rot);
-  gfStick(g, 0, 0.4 * r, 0, -1.4 * r, r * 0.13, '#4a3020');
-  for (const k of [-1, 1]) gfPoly(g, [[0, -1.32 * r], [k * 0.58 * r, -1.55 * r], [k * 0.62 * r, -0.92 * r], [0, -1.04 * r]], '#b0b4ba', 1.4);
+  /* Blätter kleiner als vorher (0.58 r), dünne Kontur über gfWl (10.12.) */
+  gfWl(g, x => {
+    gfStick(x, 0, 0.4 * r, 0, -1.4 * r, r * 0.1, '#4a3020');
+    for (const k of [-1, 1]) gfPoly(x, [[0, -1.34 * r], [k * 0.42 * r, -1.5 * r], [k * 0.45 * r, -1.02 * r], [0, -1.1 * r]], '#b0b4ba', 1.2);
+  });
   g.restore();
   gfEll(g, 0.72 * r, -0.36 * r + fwd * r, 0.17 * r, 0.17 * r, gfMix(fur, 0.8), 0, 1.2);
   gfEll(g, -0.7 * r, -0.36 * r, 0.17 * r, 0.17 * r, gfMix(fur, 0.8), 0, 1.2);
@@ -63177,8 +63226,10 @@ function gfBarding(g, r, s, T, c) {
      Volk   – Gestalt stärker getrennt: Zwerge kleiner, Orks größer, Elfen schlanker (LOOK.folk, ersetzt Werte in GF_FOLK).
    Ohne DOM-Zugriff beim Laden. */
 const LOOK = {
-  /* Waffengröße je Art; _ = alle übrigen */
-  wsc: { bow: 1.3, gun: 1.2, xbow: 1.2, pike: 0.86, halb: 0.95, spear: 1.08, sspear: 1.05, lance: 1, sword: 1.2, axe: 1.3, taxe: 1.15, staff: 1.05, jav: 1.1, banner: 1, _: 1.1 },
+  /* Waffengröße je Art; _ = alle übrigen. 10.12. (Florens: „realistischer, aber gleichzeitig gut erkennbar … viel zu große
+     waffen“): Klingen, Äxte, Hämmer, Stäbe in Lebensgröße; Bogen und Büchse bleiben etwas größer, damit Schützen erkennbar
+     sind. Erkennbar machen jetzt Form und Haltung, nicht die Größe; die dünne Kontur der Waffen kommt aus gfWl/GF_OL_W. */
+  wsc: { bow: 1.15, gun: 1.1, xbow: 1.05, pike: 0.86, halb: 0.95, spear: 1.05, sspear: 1.02, lance: 1, sword: 1, axe: 1, hammer: 1, taxe: 1, staff: 1, jav: 1.05, banner: 1, _: 1 },
   /* Haltung: Drehung der Waffe in der rechten Hand (Bogenmaß, + = Spitze nach außen); Stangen bleiben aufrecht */
   wrot: { shield: 0.45, sword: 0.5, axe: 0.6, taxe: 0.5, gun: 0.22, xbow: 0.25, staff: 0.18, jav: 0.12, halb: 0.12, spear: 0.06 },
   /* Stufe: Größe der Figur, Busch (Länge in r), Umhang */
@@ -63384,7 +63435,7 @@ const RKIT = {
     g.translate(-0.55 * r, -0.3 * r);
     g.scale(-1, 1);
     g.rotate(-rot);
-    gfWeapon(g, w, r, P, fr, fc, side);
+    gfWl(g, x => gfWeapon(x, w, r, P, fr, fc, side));
     g.restore();
     gfEll(g, -0.55 * r, -0.3 * r, 0.15 * r, 0.15 * r, P.sk, 0, 1.2);
   },
@@ -63456,8 +63507,10 @@ function rkGriffin(g, r, s, fr, o = {}) {
 const RMOUNT = { griffin: rkGriffin };
 
 /* ---------- Figuren der seltenen Einheiten ---------- */
-const RFIG = {};
-const RF = (ids, fn) => ids.split(' ').forEach(t => (RFIG[t] = fn));
+const RFIG = {},
+  /* Kontur je eigener Figur, wo die Figur im Bild klein gemalt und auf dem Feld groß gezogen wird (o.ol, Bildpunkte) */
+  RFOL = {};
+const RF = (ids, fn, o) => ids.split(' ').forEach(t => ((RFIG[t] = fn), o && o.ol && (RFOL[t] = o.ol)));
 const RFEL = { fire: '#f07a20', blood: '#9a1a1a', gold: '#e8c04a', bronze: '#c0803a', rune: '#6ad0ff', moon: '#cfd8ff', bone: '#ece4cc', ghost: '#e8f4ff', toxic: '#9ae04a' };
 
 /* Die Zeichner der seltenen Einheiten stehen bei ihrem Volk: src/inhalt/voelker/<kürzel>/<kürzel>-figuren.js */
@@ -63919,8 +63972,11 @@ RF('oQR', (g, r, s, fr) =>
     man: { w: 'sword' },
     pre: (g, r) => RKIT.cloak(g, r, '#2e5a2a', '#c8b060', 1.05),
     post: (g, r) => {
-      gfStick(g, -0.55 * r, 0.5 * r, 0.55 * r, -1.0 * r, r * 0.16, '#d8dce2');
-      gfStick(g, -0.4 * r, 0.25 * r, -0.6 * r, 0.05 * r, r * 0.12, RFEL.gold);
+      /* Zweihänder über der Schulter: schlank, dünne Kontur (gfWl, 10.12.) */
+      gfWl(g, x => {
+        gfStick(x, -0.55 * r, 0.5 * r, 0.55 * r, -1.0 * r, r * 0.09, '#d8dce2');
+        gfStick(x, -0.4 * r, 0.25 * r, -0.6 * r, 0.05 * r, r * 0.08, RFEL.gold);
+      });
       for (const k of [-1, 1]) gfPoly(g, [[k * 0.25 * r, -0.05 * r], [k * 0.75 * r, -0.35 * r], [k * 0.55 * r, 0.1 * r]], '#1a1a1e', 1);
     }
   })
@@ -64129,8 +64185,11 @@ RF('hDS', (g, r, s, fr) =>
       gfEll(g, k * 0.72 * r, -0.05 * r, 0.32 * r, 0.3 * r, S.cl, 0, 1.2);
       for (const d of [-0.12, 0.12]) gfStick(g, (k * 0.72 + d) * r, -0.25 * r, (k * 0.72 + d) * r, 0.15 * r, r * 0.06, '#f2c64c');
     }
-    gfStick(g, -0.7 * r, 0.75 * r, 0.75 * r, -1.45 * r, r * 0.17, '#d8dce2');
-    gfStick(g, -0.25 * r, 0.12 * r, 0.05 * r, 0.35 * r, r * 0.12, RFEL.gold);
+    /* Zweihänder: lang, aber schlank (10.12.; vorher r · 0.17 – wirkte wie ein Balken), dünne Kontur über gfWl */
+    gfWl(g, x => {
+      gfStick(x, -0.7 * r, 0.75 * r, 0.75 * r, -1.45 * r, r * 0.09, '#d8dce2');
+      gfStick(x, -0.25 * r, 0.12 * r, 0.05 * r, 0.35 * r, r * 0.08, RFEL.gold);
+    });
     gfEll(g, 0, -0.02 * r, 0.52 * r, 0.46 * r, '#3a2a2a', 0, 1.2);
     RKIT.plume(g, r, '#f2c64c', 0.75, 0.22, 0.3, -0.5);
     RKIT.plume(g, r, '#c03030', 0.6, 0.18, 0.1, -0.2);
@@ -64219,6 +64278,38 @@ RF('hAG', (g, r, s, fr) => {
   RKIT.plume(g, r * 0.76, '#4a7ad0', 0.8, 0.22, 0, 0.15);
   return true;
 });
+/* Sturmschwadron: seit 10.12. Flieger (Florens: „Sturmschwadron bei den Hochelfen sollten flieger sein. Inkl neuem Modell.“).
+   Geflügeltes Sturmross: Schimmel in blauer Panzerdecke mit Silberplatten, Stirnplatte mit Dorn, weite weiße Schwingen mit
+   blauen Spitzen; Kürassier in Silberharnisch mit Lanze und blauem Federbusch. Klein ins Bild gemalt wie der Pegasus (GF_PEG) –
+   auf dem Feld zieht der weite Abstand (abstand 3.6) es groß; darum dünnere Kontur (GF_OL_RIDE). */
+const HE_STURM = { m: 0.6, wing: 2.5, col: '#f4f1ea', tip: '#4a6ab0', bard: '#2e4a8a', plate: '#c8ccd4', plume: '#4a7ad0' };
+RF('hSS', (g, r, s, fr) => {
+  const H = HE_STURM,
+    up = RKIT.up(fr),
+    f = RKIT.still(fr);
+  g.save();
+  g.scale(H.m, H.m);
+  g.translate(0, GF_RIDE.dy * r);
+  /* Schwingen an den Schultern des Rosses */
+  for (const k of [-1, 1]) RKIT.wing(g, r, k, 0.35, -0.85, H.wing * up, H.col, H.tip, { n: 6 });
+  /* Ross mit Schabracke */
+  gfQuad(g, r, { ...s, ride: true, heavy: true, hc: H.col }, f, 'horse');
+  /* Panzerdecke: Halsplatten und Kruppe in Blau mit Silberrand */
+  gfEll(g, 0, 0.85 * r, 0.5 * r, 0.42 * r, H.bard);
+  gfStick(g, -0.42 * r, 0.85 * r, 0.42 * r, 0.85 * r, r * 0.06, H.plate);
+  for (const y of [-1.55, -1.8]) gfEll(g, 0, y * r, 0.24 * r, 0.12 * r, H.plate, 0, 1);
+  /* Stirnplatte mit Dorn */
+  const hy = -(1.4 + 0.6 + 0.3 * 0.8) * r;
+  gfPoly(g, [[-0.16 * r, hy + 0.14 * r], [0.16 * r, hy + 0.14 * r], [0.1 * r, hy - 0.18 * r], [-0.1 * r, hy - 0.18 * r]], H.plate, 1);
+  gfPoly(g, [[-0.05 * r, hy - 0.16 * r], [0.05 * r, hy - 0.16 * r], [0, hy - 0.42 * r]], gfMix(H.plate, 1.15), 1);
+  /* Kürassier wie bei der Reiterei: etwas zurück, Reitergröße (GF_PEG.r) */
+  g.translate(0, 0.28 * r);
+  g.scale(GF_PEG.r / H.m, GF_PEG.r / H.m);
+  gfMan(g, r, { ...s, heavy: true, w: 'lance', noLook: 1 }, f);
+  RKIT.plume(g, r, H.plume, 0.75, 0.2, 0, 0.15);
+  g.restore();
+  return true;
+}, { ol: GF_OL_RIDE });
 
 /* Autobattler · Welkender Hain: Figuren der seltenen Einheiten (Umbau Stufe 4, claude/umbau-stufe-4.md).
    Je seltener Einheit ein Zeichner RF(Kürzel, (g, r, s, fr) => …) – Draufsicht, Blick nach −y, r = halber Körper.

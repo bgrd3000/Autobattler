@@ -66,6 +66,18 @@ function gfStick(g, x0, y0, x1, y1, w, col) {
   g.lineWidth = w;
   g.stroke();
 }
+/* Waffenebene (Florens, 10.12.: „realistischer, aber gleichzeitig gut erkennbar … viel zu große waffen“): Waffen und Bögen
+   werden zusätzlich in GF.wl gemalt (gleiche Lage), damit gfFrames sie nur dünn umrandet – die dicke Kontur der Figur
+   (GF_OL) machte aus jedem Schaft einen Knüppel. fn bekommt die Zeichenfläche. */
+function gfWl(g, fn) {
+  fn(g);
+  const w = GF.wl;
+  if (!w) return;
+  w.save();
+  w.setTransform(g.getTransform());
+  fn(w);
+  w.restore();
+}
 /* Licht von oben links auf allem bisher Gemalten (nur wo Farbe ist) */
 function gfLight(g, r) {
   const lg = g.createRadialGradient(-r * 0.5, -r * 0.6, r * 0.1, 0, 0, r * 2.3);
@@ -99,13 +111,14 @@ function gfWeapon(g, w, r, P, fr, F, side) {
       /* Klinge je Volk (48-gfx-folk) */
       gfFolkSword(g, r, P, F);
       break;
+    /* Axt und Hammer: Kopf etwa handbreit (vorher so groß wie der Kopf des Trägers) */
     case 'axe':
-      gfStick(g, 0, 0.25 * r, 0, -1.15 * r, r * 0.11, wood);
-      gfPoly(g, [[0, -1.12 * r], [0.48 * r, -1.28 * r], [0.52 * r, -0.82 * r], [0, -0.86 * r]], gfMix(mt, 1.15));
+      gfStick(g, 0, 0.25 * r, 0, -1.2 * r, r * 0.08, wood);
+      gfPoly(g, [[0, -1.16 * r], [0.34 * r, -1.28 * r], [0.37 * r, -0.94 * r], [0, -0.98 * r]], gfMix(mt, 1.15), 1.2);
       break;
     case 'hammer':
-      gfStick(g, 0, 0.25 * r, 0, -1.1 * r, r * 0.11, wood);
-      gfPoly(g, [[-0.3 * r, -1.28 * r], [0.3 * r, -1.28 * r], [0.3 * r, -0.92 * r], [-0.3 * r, -0.92 * r]], gfMix(mt, 1.05));
+      gfStick(g, 0, 0.25 * r, 0, -1.12 * r, r * 0.08, wood);
+      gfPoly(g, [[-0.2 * r, -1.26 * r], [0.2 * r, -1.26 * r], [0.2 * r, -1.0 * r], [-0.2 * r, -1.0 * r]], gfMix(mt, 1.05), 1.2);
       break;
     case 'spear':
     case 'sspear':
@@ -126,15 +139,16 @@ function gfWeapon(g, w, r, P, fr, F, side) {
       gfPoly(g, [[0, -1.62 * r], [0.08 * r, -1.42 * r], [-0.08 * r, -1.42 * r]], gfMix(mt, 1.3));
       break;
     case 'staff':
-      gfStick(g, 0, 0.55 * r, 0, -1.4 * r, r * 0.1, wood);
+      gfStick(g, 0, 0.55 * r, 0, -1.4 * r, r * 0.08, wood);
       {
-        const gl = g.createRadialGradient(0, -1.5 * r, 0, 0, -1.5 * r, 0.42 * r);
+        /* Leuchten am Stabende: kleiner als ein Kopf (vorher 0.42 r) */
+        const gl = g.createRadialGradient(0, -1.5 * r, 0, 0, -1.5 * r, 0.28 * r);
         gl.addColorStop(0, 'rgba(230,250,255,1)');
         gl.addColorStop(0.4, 'rgba(140,210,255,.85)');
         gl.addColorStop(1, 'rgba(140,210,255,0)');
         g.fillStyle = gl;
         g.beginPath();
-        g.arc(0, -1.5 * r, 0.42 * r, 0, Math.PI * 2);
+        g.arc(0, -1.5 * r, 0.28 * r, 0, Math.PI * 2);
         g.fill();
       }
       break;
@@ -157,11 +171,11 @@ function gfWeapon(g, w, r, P, fr, F, side) {
       gfStick(g, 0.1 * r, -1.46 * r, 0.6 * r, -1.42 * r, r * 0.06, S.tr);
       break;
     case 'gun':
-      gfStick(g, 0, 0.35 * r, 0, -1.55 * r, r * 0.13, wood);
-      gfStick(g, 0, -0.4 * r, 0, -1.68 * r, r * 0.07, gfMix(mt, 0.7));
+      gfStick(g, 0, 0.35 * r, 0, -1.55 * r, r * 0.1, wood);
+      gfStick(g, 0, -0.4 * r, 0, -1.68 * r, r * 0.05, gfMix(mt, 0.7));
       break;
     case 'xbow':
-      gfStick(g, 0, 0.25 * r, 0, -1.05 * r, r * 0.14, wood);
+      gfStick(g, 0, 0.25 * r, 0, -1.05 * r, r * 0.1, wood);
       g.lineWidth = r * 0.1;
       g.strokeStyle = '#111';
       g.beginPath();
@@ -270,7 +284,7 @@ function gfMan(g, r, s, fr) {
     /* Bogen größer: Schützen an der Silhouette erkennbar (48-gfx-look) */
     g.save();
     g.scale(LOOK.wsc.bow, LOOK.wsc.bow);
-    gfBow(g, r, fr === 5, P.wood);
+    gfWl(g, x => gfBow(x, r, fr === 5, P.wood));
     g.restore();
   }
   /* rechte Hand mit Waffe, Haltung je Bild */
@@ -284,7 +298,7 @@ function gfMan(g, r, s, fr) {
     g.rotate(rot + (LOOK.wrot[w] || 0));
     /* Waffe größer, je Art (48-gfx-look) */
     g.scale(LOOK.wsc[w] || LOOK.wsc._, LOOK.wsc[w] || LOOK.wsc._);
-    gfWeapon(g, w, r, P, fr, fc, side);
+    gfWl(g, x => gfWeapon(x, w, r, P, fr, fc, side));
     g.restore();
   }
   gfEll(g, hx, hy, 0.15 * r, 0.15 * r, hand, 0, 1.2);
@@ -633,20 +647,35 @@ function gfFrames(t, side, v) {
     c = document.createElement('canvas');
   c.width = GF_PX * GF_N;
   c.height = GF_PX;
-  const g = c.getContext('2d');
-  for (let i = 0; i < GF_N; i++) {
-    g.save();
-    g.translate(i * GF_PX, 0);
-    g.beginPath();
-    g.rect(0, 0, GF_PX, GF_PX);
-    g.clip();
-    gfPaint(g, s, i);
-    g.restore();
+  const g = c.getContext('2d'),
+    /* Waffenebene (gfWl): dieselben Waffen noch einmal, für die dünne Kontur */
+    wc = document.createElement('canvas');
+  wc.width = c.width;
+  wc.height = c.height;
+  const wl = wc.getContext('2d');
+  GF.wl = wl;
+  try {
+    for (let i = 0; i < GF_N; i++) {
+      g.save();
+      wl.save();
+      wl.beginPath();
+      wl.rect(i * GF_PX, 0, GF_PX, GF_PX);
+      wl.clip();
+      g.translate(i * GF_PX, 0);
+      g.beginPath();
+      g.rect(0, 0, GF_PX, GF_PX);
+      g.clip();
+      gfPaint(g, s, i);
+      wl.restore();
+      g.restore();
+    }
+  } finally {
+    GF.wl = null;
   }
   /* Geschütze werden auf dem Feld viel größer gezogen: dünnere Kontur und knapperer Schatten im Bild, damit sie nicht klobig wirken */
   const eng = b === 'cannon' || b === 'cata' || b === 'balli',
-    ol = eng ? GF_OL_SIEGE : mount === 'pegasus' || mount === 'griffin' ? GF_OL_PEG : b === 'cav' ? GF_OL_RIDE : GF_OL,
-    oc = gfShade(c, gfOutline(c, GF_PX, GF_N, ol), GF_PX, GF_N, [6], eng ? 0.4 : 1),
+    ol = eng ? GF_OL_SIEGE : RFOL[t] || (mount === 'pegasus' || mount === 'griffin' ? GF_OL_PEG : b === 'cav' ? GF_OL_RIDE : GF_OL),
+    oc = gfShade(c, gfOutline(c, GF_PX, GF_N, ol, undefined, wc), GF_PX, GF_N, [6], eng ? 0.4 : 1),
     src = PIXI.Texture.from(oc).source;
   F = [];
   for (let i = 0; i < GF_N; i++) F.push(new PIXI.Texture({ source: src, frame: new PIXI.Rectangle(i * GF_PX, 0, GF_PX, GF_PX) }));
@@ -659,25 +688,42 @@ function gfFrames(t, side, v) {
 /* Deutliche dunkle Außenlinie um jede Figur (auch die Gefallenen): Umriss in 12 Richtungen versetzt, eingefärbt,
    die Figur darüber. Je Bild mit Ausschnitt, damit nichts ins Nachbarbild blutet. Stärke GF_OL in Bildpunkten der Textur. */
 const GF_OL = 5,
+  /* Waffen (Waffenebene aus gfWl): dünne Kontur, damit Schäfte und Klingen schlank bleiben (10.12.) */
+  GF_OL_W = 1.5,
   GF_OL_SIEGE = 1 /* Geschütze */,
   GF_OL_RIDE = 3 /* Reiterei: großes Bild, sonst wirkt die Kontur dick */,
   GF_OL_PEG = 2 /* Pegasus: noch größer gezogen */;
-function gfOutline(c, px, n, ol = GF_OL, col = 'rgba(16,10,6,.92)') {
+/* wc (Waffenebene): die Waffen bekommen nur GF_OL_W – der Rumpf wird ohne sie umrandet, die Waffen für sich dünn */
+function gfOutline(c, px, n, ol = GF_OL, col = 'rgba(16,10,6,.92)', wc = null) {
   const o = document.createElement('canvas');
   o.width = c.width;
   o.height = c.height;
   const g = o.getContext('2d');
-  for (let i = 0; i < n; i++) {
-    g.save();
-    g.beginPath();
-    g.rect(i * px, 0, px, c.height);
-    g.clip();
-    for (let k = 0; k < 12; k++) {
-      const a = (k / 12) * Math.PI * 2;
-      g.drawImage(c, i * px, 0, px, c.height, i * px + Math.cos(a) * ol, Math.sin(a) * ol, px, c.height);
-    }
-    g.restore();
+  let body = c;
+  if (wc) {
+    body = document.createElement('canvas');
+    body.width = c.width;
+    body.height = c.height;
+    const bg = body.getContext('2d');
+    bg.drawImage(c, 0, 0);
+    bg.globalCompositeOperation = 'destination-out';
+    bg.drawImage(wc, 0, 0);
   }
+  const stamp = (src, w) => {
+    for (let i = 0; i < n; i++) {
+      g.save();
+      g.beginPath();
+      g.rect(i * px, 0, px, c.height);
+      g.clip();
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * Math.PI * 2;
+        g.drawImage(src, i * px, 0, px, c.height, i * px + Math.cos(a) * w, Math.sin(a) * w, px, c.height);
+      }
+      g.restore();
+    }
+  };
+  stamp(body, ol);
+  if (wc) stamp(wc, Math.min(ol, GF_OL_W));
   g.globalCompositeOperation = 'source-in';
   g.fillStyle = col;
   g.fillRect(0, 0, o.width, o.height);

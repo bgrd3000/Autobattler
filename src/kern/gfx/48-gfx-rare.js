@@ -153,7 +153,7 @@ const RKIT = {
     g.translate(-0.55 * r, -0.3 * r);
     g.scale(-1, 1);
     g.rotate(-rot);
-    gfWeapon(g, w, r, P, fr, fc, side);
+    gfWl(g, x => gfWeapon(x, w, r, P, fr, fc, side));
     g.restore();
     gfEll(g, -0.55 * r, -0.3 * r, 0.15 * r, 0.15 * r, P.sk, 0, 1.2);
   },
@@ -225,8 +225,10 @@ function rkGriffin(g, r, s, fr, o = {}) {
 const RMOUNT = { griffin: rkGriffin };
 
 /* ---------- Figuren der seltenen Einheiten ---------- */
-const RFIG = {};
-const RF = (ids, fn) => ids.split(' ').forEach(t => (RFIG[t] = fn));
+const RFIG = {},
+  /* Kontur je eigener Figur, wo die Figur im Bild klein gemalt und auf dem Feld groß gezogen wird (o.ol, Bildpunkte) */
+  RFOL = {};
+const RF = (ids, fn, o) => ids.split(' ').forEach(t => ((RFIG[t] = fn), o && o.ol && (RFOL[t] = o.ol)));
 const RFEL = { fire: '#f07a20', blood: '#9a1a1a', gold: '#e8c04a', bronze: '#c0803a', rune: '#6ad0ff', moon: '#cfd8ff', bone: '#ece4cc', ghost: '#e8f4ff', toxic: '#9ae04a' };
 
 /* Die Zeichner der seltenen Einheiten stehen bei ihrem Volk: src/inhalt/voelker/<kürzel>/<kürzel>-figuren.js */
