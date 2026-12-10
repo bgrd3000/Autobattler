@@ -46021,7 +46021,10 @@ const uIconSym = t => {
 /* Symbole einmalig in den Sprite-Container legen (dort liegen die übrigen Symbole) */
 function uIconsInit() {
   const host = document.getElementById('ic-LI');
-  if (!host || !host.parentNode || document.getElementById('ux-bPL')) return;
+  /* nur einmal: eigene Marke statt einer Einheiten-ID (bis 10.12. 'ux-bPL' – nach dem Wegfall der Plünderer lief das
+     Einfügen bei jedem render() erneut, die Seite wuchs auf Hunderttausende Elemente) */
+  if (!host || !host.parentNode || uIconsInit.done) return;
+  uIconsInit.done = 1;
   host.parentNode.insertAdjacentHTML(
     'beforeend',
     Object.keys(UICO)
