@@ -148,4 +148,4 @@ function gpArm() {
   if (typeof S !== 'undefined' && S.phase === 'battle') return gpStart();
   GPROBE.armed = true;
 }
-if (TESTB) hookOn('battle', () => GPROBE.armed && setTimeout(() => GPROBE.armed && S.phase === 'battle' && gpStart(), 1500));
+if (MESSEN) hookOn('battle', () => GPROBE.armed && setTimeout(() => GPROBE.armed && S.phase === 'battle' && gpStart(), 1500));

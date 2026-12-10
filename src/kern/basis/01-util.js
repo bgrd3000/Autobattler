@@ -3,6 +3,10 @@
    bündelt alles in eine index.html – dort ist das Skript eingebettet und TESTB falsch.
    Nur im Test-Build gibt es Abkürzungen wie „Rest automatisch wählen“ und „Automatisch aufstellen“. */
 const TESTB = typeof document !== 'undefined' && !!(document.currentScript && document.currentScript.src);
+/* Messzeile und Haker-Protokoll mit Gegenprobe (39-gfx-perf*.js): im Test-Build immer, sonst mit „?messen“ an der Adresse
+   (z. B. https://die-kampagne-test-production.up.railway.app/?messen) – Test-Builds werden inzwischen meist gebündelt
+   ausgeliefert, dann ist TESTB falsch (Leistung, Runde 3) */
+const MESSEN = TESTB || (typeof location !== 'undefined' && /[?&]messen\b/.test(location.search || ''));
 const $ = id => document.getElementById(id),
   rnd = n => Math.floor(Math.random() * n);
 /* Erweiterungspunkte: Module hängen sich an, ohne den Kern zu ändern.

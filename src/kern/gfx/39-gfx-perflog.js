@@ -101,7 +101,7 @@ function perfLogClose() {
   if (PLOG.el) PLOG.el.remove();
   PLOG.el = null;
 }
-if (TESTB)
+if (MESSEN)
   hookOn('gfxReady', () => {
     /* Teil-Abschnitte: stecken im „Schritt“ bzw. im Neuzeichnen und erklären dessen Spitzen */
     if (typeof gfFrames === 'function') gfFrames = perfWrap('Figurenbilder', gfFrames, true);

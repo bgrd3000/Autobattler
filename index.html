@@ -13172,6 +13172,10 @@ body.startOn #burgBg {
    bündelt alles in eine index.html – dort ist das Skript eingebettet und TESTB falsch.
    Nur im Test-Build gibt es Abkürzungen wie „Rest automatisch wählen“ und „Automatisch aufstellen“. */
 const TESTB = typeof document !== 'undefined' && !!(document.currentScript && document.currentScript.src);
+/* Messzeile und Haker-Protokoll mit Gegenprobe (39-gfx-perf*.js): im Test-Build immer, sonst mit „?messen“ an der Adresse
+   (z. B. https://die-kampagne-test-production.up.railway.app/?messen) – Test-Builds werden inzwischen meist gebündelt
+   ausgeliefert, dann ist TESTB falsch (Leistung, Runde 3) */
+const MESSEN = TESTB || (typeof location !== 'undefined' && /[?&]messen\b/.test(location.search || ''));
 const $ = id => document.getElementById(id),
   rnd = n => Math.floor(Math.random() * n);
 /* Erweiterungspunkte: Module hängen sich an, ohne den Kern zu ändern.
@@ -43990,7 +43994,7 @@ function perfTick() {
   const now = performance.now(),
     d = now - PERF.last;
   PERF.last = now;
-  if (TESTB && typeof perfLogFrame === 'function') perfLogFrame(d);
+  if (MESSEN && typeof perfLogFrame === 'function') perfLogFrame(d);
   /* nur die laufende Schlacht zählt; Lücken (Tab im Hintergrund, Schlachtberechnung) nicht */
   if (typeof S === 'undefined' || S.phase !== 'battle' || d <= 0 || d > 400) return void (PERF.slow = 0);
   PERF.ema += (d - PERF.ema) * 0.08;
@@ -44003,7 +44007,7 @@ function perfTick() {
       PERF.wait = PERF_HOLD; /* erst wirken lassen, dann weiter messen */
     }
   } else PERF.slow = 0;
-  if (TESTB && ++PERF.n % 30 === 0) perfShow();
+  if (MESSEN && ++PERF.n % 30 === 0) perfShow();
 }
 /* Test-Build: Bildzeit (Mittel / schlechtestes Bild) und Stufe als kleine Zeile am Spielfeld */
 function perfShow() {
@@ -44052,7 +44056,7 @@ function perfSecTxt() {
       .map(([k, P]) => `${k} ${(P.sum / P.n).toFixed(1)}/${P.max.toFixed(0)} ×${(P.n / Math.max(0.5, (now - P.t0) / 1000)).toFixed(0)}`);
   return (L.length ? ' · ' + L.join(' · ') : '') + (typeof perfLogTxt === 'function' ? perfLogTxt() : '');
 }
-if (TESTB)
+if (MESSEN)
   hookOn('gfxReady', () => {
     if (typeof renderTick === 'function') renderTick = perfWrap('Schritt', renderTick);
     if (typeof lifeFrame === 'function') lifeFrame = perfWrap('Umgebung', lifeFrame);
@@ -44169,7 +44173,7 @@ function perfLogClose() {
   if (PLOG.el) PLOG.el.remove();
   PLOG.el = null;
 }
-if (TESTB)
+if (MESSEN)
   hookOn('gfxReady', () => {
     /* Teil-Abschnitte: stecken im „Schritt“ bzw. im Neuzeichnen und erklären dessen Spitzen */
     if (typeof gfFrames === 'function') gfFrames = perfWrap('Figurenbilder', gfFrames, true);
@@ -44346,7 +44350,7 @@ function gpArm() {
   if (typeof S !== 'undefined' && S.phase === 'battle') return gpStart();
   GPROBE.armed = true;
 }
-if (TESTB) hookOn('battle', () => GPROBE.armed && setTimeout(() => GPROBE.armed && S.phase === 'battle' && gpStart(), 1500));
+if (MESSEN) hookOn('battle', () => GPROBE.armed && setTimeout(() => GPROBE.armed && S.phase === 'battle' && gpStart(), 1500));
 
 /* Autobattler · Bilder der Gegenstände: Kennung → Feld im Sammelbild css/ui/items.png (32 × 32, 64 Spalten).
    Gleiche Bilder liegen nur einmal im Sammelbild (compact_items.py). Quellen: „Fantasy RPG 32x32 Sprite Pack“, Pakete von jfranci_px, „RPG Mega Pack“

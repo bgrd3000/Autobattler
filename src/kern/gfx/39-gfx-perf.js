@@ -30,7 +30,7 @@ function perfTick() {
   const now = performance.now(),
     d = now - PERF.last;
   PERF.last = now;
-  if (TESTB && typeof perfLogFrame === 'function') perfLogFrame(d);
+  if (MESSEN && typeof perfLogFrame === 'function') perfLogFrame(d);
   /* nur die laufende Schlacht zählt; Lücken (Tab im Hintergrund, Schlachtberechnung) nicht */
   if (typeof S === 'undefined' || S.phase !== 'battle' || d <= 0 || d > 400) return void (PERF.slow = 0);
   PERF.ema += (d - PERF.ema) * 0.08;
@@ -43,7 +43,7 @@ function perfTick() {
       PERF.wait = PERF_HOLD; /* erst wirken lassen, dann weiter messen */
     }
   } else PERF.slow = 0;
-  if (TESTB && ++PERF.n % 30 === 0) perfShow();
+  if (MESSEN && ++PERF.n % 30 === 0) perfShow();
 }
 /* Test-Build: Bildzeit (Mittel / schlechtestes Bild) und Stufe als kleine Zeile am Spielfeld */
 function perfShow() {
@@ -92,7 +92,7 @@ function perfSecTxt() {
       .map(([k, P]) => `${k} ${(P.sum / P.n).toFixed(1)}/${P.max.toFixed(0)} ×${(P.n / Math.max(0.5, (now - P.t0) / 1000)).toFixed(0)}`);
   return (L.length ? ' · ' + L.join(' · ') : '') + (typeof perfLogTxt === 'function' ? perfLogTxt() : '');
 }
-if (TESTB)
+if (MESSEN)
   hookOn('gfxReady', () => {
     if (typeof renderTick === 'function') renderTick = perfWrap('Schritt', renderTick);
     if (typeof lifeFrame === 'function') lifeFrame = perfWrap('Umgebung', lifeFrame);
