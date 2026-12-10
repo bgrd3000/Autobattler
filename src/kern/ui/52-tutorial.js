@@ -74,7 +74,7 @@ const TUTC = [
         h: 'Runde ohne Draft',
         el: '#opts',
         t: () =>
-          `Gedraftet wird nur vor jeder zweiten Schlacht. Deine Regimenter sind wieder voll, und aufs Feld dürfen jetzt <b>${cap()}</b>. Bau weiter, was deine Steine hergeben.`
+          `Gedraftet wird nur vor jeder zweiten Schlacht. Deine Regimenter sind wieder voll. Bau weiter, was deine Steine hergeben.`
       },
       {
         h: 'Das Wichtigste kennst du',
@@ -175,7 +175,7 @@ const TUTC = [
         h: 'Aufstellen',
         el: '#fbar',
         t: () =>
-          `In dieser Schlacht dürfen <b>${cap()} Regimenter</b> aufs Feld, in jeder weiteren eines mehr (höchstens 10). Unter der Karte steht deine <b>Heerliste</b>: Tippe ein Regiment an und dann auf die Karte – es rückt an die nächste passende Stelle im hellen Streifen, und das nächste Regiment ist gleich gewählt. Du kannst es auch hineinziehen. <b>Aufklärer</b> dürfen ein Stück weiter vor, bis zur gepunkteten Linie.`
+          `Höchstens <b>${cap()} Regimenter</b> dürfen in jeder Schlacht aufs Feld. Unter der Karte steht deine <b>Heerliste</b>: Tippe ein Regiment an und dann auf die Karte – es rückt an die nächste passende Stelle im hellen Streifen, und das nächste Regiment ist gleich gewählt. Du kannst es auch hineinziehen. <b>Aufklärer</b> dürfen ein Stück weiter vor, bis zur gepunkteten Linie.`
       },
       {
         h: 'Rollen',

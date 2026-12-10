@@ -37,11 +37,11 @@ chk(w>=20,'Furt-Spalten für schweres Fußvolk passierbar: '+w);}
  chk(rows>=2&&mann>0&&mor>0,'Seitenleisten zeigen Regimenter, Mann, Moral ('+rows+' Zeilen)');
  chk(acs.size>=3&&acs.has('w'),'Zustände erkannt: '+[...acs].join(''));}
 // Paket 1: Feldlimit, unbegrenzte Armee, Karten, Pool
-chk(capN(1)===3&&capN(4)===6&&capN(8)===10&&capN(12)===10,'Feldlimit 3…10');
+chk(capN(1)===12&&capN(4)===12&&capN(12)===12,'Feldlimit fest 12');
 chk(BMAX===Infinity,'Armee unbegrenzt');
 {ABS=false;const d=abilH(U[Object.keys(U).find(t=>U[t].rng&&U[t].volley)]);ABS=true;const k=abilH(U[Object.keys(U).find(t=>U[t].rng&&U[t].volley)]);ABS=false;
  chk(/<b>Fernkampf<\/b> – /.test(d)&&/<b>Salve<\/b>/.test(k)&&!/ – /.test(k),'Fähigkeiten fett, Detail mit Erklärung, Kurz ohne');}
-{click('restart');click('fac','he');click('autoD');for(let i=0;i<6;i++)S.units.push(mk(Object.keys(U).find(t=>U[t].fac==='he'&&U[t].tier===1&&!U[t].cre&&!U[t].king),''));click('go','deploy');click('autoP');
+{click('restart');click('fac','he');click('autoD');for(let i=0;i<cap()+2;i++)S.units.push(mk(Object.keys(U).find(t=>U[t].fac==='he'&&U[t].tier===1&&!U[t].cre&&!U[t].king),''));click('go','deploy');click('autoP');
  const h=fieldBar();chk(onboard().length===cap()&&/Reserve/.test(h)&&/Auf dem Feld/.test(h)&&(h.match(/data-drag="/g)||[]).length===S.units.filter(u=>!isK(u)).length,'Pool: Reserve + Feld, alle ziehbar');}
 chk(rFall(5,30)>rFall(29,30)&&Math.abs(rFall(30,30)-RBASE*RFMIN)<1e-9,'Fernkampf-Abfall mit Entfernung');
 // Paket 2: Plaketten je Volk, eigenes Lager

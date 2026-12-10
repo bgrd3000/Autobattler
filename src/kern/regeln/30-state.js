@@ -235,10 +235,13 @@ function combine(a, b, pool) {
   a.f += b.f;
   if (!a.pos) a.pos = b.pos;
 }
-/* Feldlimit: Schlacht 1 → 3 Regimenter, danach +1 je Schlacht, höchstens 10. Die Armee selbst ist unbegrenzt. */
-const capN = b => Math.min(10, 2 + b);
+/* Feldlimit: fest FELD.max Regimenter in jeder Schlacht, für Spieler und KI (Florens, 10.12., 14:03: „einheitenlimit pro
+   schlacht aufheben“ – Multiple-Choice: „max limit 12 für alle“; vorher 3 in Schlacht 1, +1 je Schlacht, höchstens 10).
+   Die Armee selbst ist unbegrenzt. */
+const FELD = { max: 12 };
+const capN = () => FELD.max;
 const BMAX = Infinity;
-const cap = () => capN(S.round);
+const cap = () => capN();
 /* Lager als Inventar: gleiche Steine (Rohstoff + Güte) bzw. Gegenstände bilden einen Stapel mit Zähler */
 const stKey = st => (st.type === 'rel' ? 'r' + st.r + ':' + (st.q || 0) : st.k + ':' + stQ(st)),
   stGroups = () => {
