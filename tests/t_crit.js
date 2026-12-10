@@ -11,8 +11,13 @@ chk(CU.every(t => U[t].crit > 0 && !U[t][CRITU[t].drop]), 'Fähigkeit getauscht:
 chk(Object.keys(RARE).filter(t => U[RARE[t].base] && U[RARE[t].base].crit).every(t => U[t].crit === U[RARE[t].base].crit), 'seltene Einheiten erben Krit von ihrer Vorlage');
 chk(abilList(U.hAD).some(x => /Krit/.test(x[0]) && /20 %/.test(x[1])), 'Einheitenkarte zeigt Krit');
 /* Gegenstände */
+/* seit 10.12. (alte Rezept-Gegenstände entfernt, claude/aufraeumen-code-stile.md): Krit tragen die Artefakt-Klinge und
+   jede geschmiedete Waffe aus Kristall der Güte 6 (Güte-6-Fähigkeit der Waffe, gruppen.js) – mit jedem Element-Stein */
+const st = (k, q) => ({ type: 'st', k, q: q || 1 });
+for (const e of ESK) forgeDef(fgKey('k', 6, [st(e, 2)], -1));
 const it = Object.keys(RELI).filter(r => RELI[r].tr && RELI[r].tr.crit);
-chk(it.length >= 3 && it.every(r => slotOf(r) === 'w'), 'Krit-Gegenstände sind Waffen (' + it.map(r => RELI[r].n).join(', ') + ')');
+chk(it.length >= 3 && it.every(r => slotOf(r) === 'w') && it.includes('xSW'), 'Krit-Gegenstände sind Waffen (' + it.map(r => RELI[r].n).join(', ') + ')');
+chk(!forgeDef(fgKey('k', 5, [st('F', 2)], -1)) || !(RELI[forgeDef(fgKey('k', 5, [st('F', 2)], -1))].tr || {}).crit, 'Krit erst auf Güte 6 des Kristalls');
 chk(trQ({ crit: 0.2 }, 6).crit > trQ({ crit: 0.2 }, 2).crit && trQ({ crit: 0.2 }, 6).crit <= 0.6, 'Krit wächst mit der Güte (höchstens 60 %)');
 chk(TRC.crit && /Krit/.test(TRC.crit(0.2)), 'Fähigkeitstext');
 /* Kampf: Krit verdoppelt den Schaden nach Rüstung */

@@ -60514,6 +60514,9 @@ hookOn('render', () => {
   if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
   /* eigenes Element merken statt suchen (ohne Auftakt fasst der Haken die Seite nicht an) */
   let Q = AUF.el;
+  /* die Schlacht ist schon vorbei (übersprungen, Kartenwahl): der Auftakt endet, sonst liegt er über den Knöpfen
+     der nächsten Seite und fängt die Klicks ab (Tutorial-Prüfung, 10.12.) */
+  if (AUF.an && S.phase !== 'build' && S.phase !== 'battle') (AUF.an = false), (AUF.T = null);
   if (!AUF.an || !AUF.T) {
     if (Q) Q.remove();
     AUF.el = null;
