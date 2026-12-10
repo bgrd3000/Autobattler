@@ -27,13 +27,23 @@ regVolkTeil('he', {
     cannon: `<path ${UF} d="M2.6 15.4L19.6 6.6 20.8 9 3.8 17.8Z"/><circle cx="7" cy="18" r="3.8" ${US(1.6)}/><circle cx="15" cy="18" r="3.8" ${US(1.6)}/><path ${US(1.4)} d="M7 18H15"/>`,
     engine: `<path ${UF} d="M4.6 22.6L6.4 13.2C6.6 10.4 9 8.6 12 8.6S17.4 10.4 17.6 13.2L19.4 22.6Z"/><ellipse cx="12" cy="8.8" rx="5.8" ry="2" ${UF}/><circle cx="13.4" cy="3" r="2.2" ${UF}/><path ${UKS(0.9)} d="M6 17.6h12"/>`
   },
-  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument */
-  /* Hochelfen: sechseckige Pavillons in Weiß und Blau, Schanzkörbe, Feldgeschütz */
-  feldlager: ({ L, T, ring, fire, yurt, ridge, striped, poly, pagoda }) =>
-      ring(18, 17.2, (x, y) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#a8895a" ${T}/><path d="M${x - 0.8} ${y}h1.6M${x} ${y - 0.8}v1.6" stroke="#6b4a2a" stroke-width=".35"/>`, 0.42) +
-      poly(20, 22, 8.6, 6, '#eef1f4', '#cfd7e2', '#3c5d9c') +
-      poly(9.6, 30, 4.6, 6, '#eef1f4', '#cfd7e2', '#3c5d9c') +
-      poly(30.4, 30, 4.6, 6, '#eef1f4', '#cfd7e2', '#3c5d9c') +
-      `<rect x="9" y="7" width="2" height="8.4" rx=".6" fill="#3b3b40" ${T}/><circle cx="7.4" cy="13.4" r="1.7" fill="none" stroke="#5a3e22" stroke-width=".8"/><circle cx="12.6" cy="13.4" r="1.7" fill="none" stroke="#5a3e22" stroke-width=".8"/>` +
-      `<circle cx="29" cy="10" r="1.1" fill="#7a5530" ${T}/><circle cx="31.2" cy="11.2" r="1.1" fill="#7a5530" ${T}/><circle cx="29.2" cy="12.4" r="1.1" fill="#7a5530" ${T}/>`
+  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument.
+     Florens, 10.12.: „die Lager der einzelnen Völker noch detailreicher gestalten“ (claude/lager-detail.md) */
+  /* Hochelfen: Hecke statt Pfähle, weißer Sechseckpavillon mit blauem Saum und Sternmosaik, zwei kleine Pavillons,
+     Magierturm mit leuchtendem Kristall, Pikenständer in Reih und Glied, Kanone mit Pulverfässern, Brunnen, Rosenbeet */
+  feldlager: ({ L, T, ring, fire, poly, fass, staender, stein }) => {
+    let o = `<circle cx="20" cy="20" r="18" fill="none" stroke="#3a6a32" stroke-width="2.4" stroke-dasharray="20 3.2"/><circle cx="20" cy="20" r="18" fill="none" stroke="#5a8a4a" stroke-width="1" stroke-dasharray="1 1.4"/>`;
+    o += poly(20, 22, 7.4, 6, '#ece9e0', '#cfd8e6', '#2a5aa8') + poly(9.4, 28, 3.8, 6, '#ece9e0', '#cfd8e6', '#2a5aa8') + poly(30.6, 28, 3.8, 6, '#ece9e0', '#cfd8e6', '#2a5aa8');
+    for (let k = 0; k < 6; k++) {
+      const a = -Math.PI / 2 + (k * Math.PI) / 3;
+      o += `<circle cx="${20 + Math.cos(a) * 3.4}" cy="${22 + Math.sin(a) * 3.4}" r=".45" fill="#e8c04a"/>`;
+    }
+    o += `<circle cx="9" cy="11" r="2.6" fill="#d8d4c8" ${L}/><circle cx="9" cy="11" r="1.6" fill="#ece9e0" ${T}/><path d="M9 9.2l.9 1.8-.9 1.8-.9-1.8Z" fill="#8fd8ff" stroke="#fff" stroke-width=".2"/><circle cx="9" cy="11" r="3.4" fill="none" stroke="#8fd8ff" stroke-width=".3" opacity=".7" class="cfire"/>`;
+    o += staender(30, 12.8, 5, '#d8dce8') + staender(30, 16.2, 5, '#d8dce8');
+    o += `<rect x="12.6" y="33" width="2" height="1.2" fill="#3b3b40" ${T}/><path d="M12.6 33.6L6.6 33.6" stroke="#3b3b40" stroke-width="1.3" stroke-linecap="round"/><circle cx="13.6" cy="32.4" r=".9" fill="#6b4a2a" ${T}/><circle cx="13.6" cy="34.8" r=".9" fill="#6b4a2a" ${T}/>`;
+    o += fass(17, 33.2, 0.8) + fass(18.6, 34.4, 0.8);
+    o += `<circle cx="27" cy="33.4" r="1.8" fill="#a5a296" ${T}/><circle cx="27" cy="33.4" r="1.1" fill="#4a7ab0"/>`;
+    for (const [x, y] of [[31.6, 32.6], [32.8, 33.8], [31.4, 34.6]]) o += `<circle cx="${x}" cy="${y}" r=".6" fill="#c8324a" ${T}/>`;
+    return o;
+  }
 });

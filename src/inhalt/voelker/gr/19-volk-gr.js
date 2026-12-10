@@ -118,13 +118,24 @@
     flag: 'M7 7H37V30L33 36 30 31 26 37 22 31 18 37 14 31 11 36 7 30Z',
     campSym:
       '<path fill="currentColor" d="M11 23V13.4L7.2 10 4 10.6 6.2 8.2 3 5.6 6.8 6.4 8.8 3.2 9.6 7.4 11 9V1.6H13V8.6L14.8 6.6 15.2 2.8 16.8 5.8 20.6 4.2 18.2 7.6 20.8 9.4 16.6 9.4 13 12.8V23Z"/><circle cx="12" cy="17.4" r="2.6" fill="#0006"/>',
-    camp: () =>
-      `<circle cx="20" cy="21" r="10.5" fill="#4a4438" stroke="#000" stroke-width=".5"/>` +
-      [[11, 12], [29, 12], [9, 29], [31, 29], [20, 7], [20, 34]]
-        .map(([x, y]) => `<path d="M${x} ${y + 3}V${y - 2}M${x} ${y}L${x - 2.4} ${y - 2.4}M${x} ${y - 1}L${x + 2.2} ${y - 3}" stroke="#2e2822" stroke-width="1.6" stroke-linecap="round"/><path d="M${x} ${y + 3}V${y - 2}M${x} ${y}L${x - 2.4} ${y - 2.4}M${x} ${y - 1}L${x + 2.2} ${y - 3}" stroke="#7a6e5c" stroke-width=".8" stroke-linecap="round"/>`)
-        .join('') +
-      `<path d="M14 25C16 19 24 19 26 25Z" fill="#5a4a38" stroke="#000" stroke-width=".4"/><circle cx="20" cy="18" r="3" fill="#d8d0b8" stroke="#000" stroke-width=".4"/><circle cx="19" cy="17.6" r=".7" fill="#000"/><circle cx="21" cy="17.6" r=".7" fill="#000"/>` +
-      [[15, 14], [25, 15], [17, 28], [24, 27]].map(([x, y]) => `<path d="M${x - 1.6} ${y}A1.6 1.4 0 0 1 ${x + 1.6} ${y}Z" fill="#b8a080" stroke="#000" stroke-width=".3"/>`).join(''),
+    /* Lager auf dem Feld (41-board.js; Florens, 10.12.: „noch detailreicher“): Ring aus toten Bäumen, Pilzkreis mit
+       Leuchtpilzen, hohler Stumpf mit Schädel und Moos, Grabsteine, Knochenhaufen, Krähen, Wurzeln, Moorlichter */
+    camp: ({ T, ring, stein }) => {
+      const baum = (x, y, t) => `<path d="M${x} ${y}l${Math.cos(t + 2) * 2.6} ${Math.sin(t + 2) * 2.6}M${x} ${y}l${Math.cos(t - 2) * 2.6} ${Math.sin(t - 2) * 2.6}M${x} ${y}l${Math.cos(t) * 2.2} ${Math.sin(t) * 2.2}" stroke="#8a8070" stroke-width=".9" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="1.2" fill="#6a6050" ${T}/>`,
+        pilz = (x, y, c) => `<circle cx="${x}" cy="${y}" r=".9" fill="${c}" ${T}/><circle cx="${x - 0.25}" cy="${y - 0.25}" r=".25" fill="#fff" opacity=".6"/>`,
+        grab = (x, y, d) => `<rect transform="rotate(${d} ${x} ${y})" x="${x - 1}" y="${y - 1.4}" width="2" height="2.8" rx=".9" fill="#8d8a80" ${T}/>`,
+        kr = (x, y) => `<path d="M${x - 1.3} ${y}Q${x} ${y - 0.9} ${x + 1.3} ${y}L${x} ${y + 0.6}Z" fill="#1a1a20" ${T}/>`;
+      let o = ring(9, 17, baum);
+      o += ring(14, 11.4, (x, y, t) => pilz(x, y, Math.round(t * 3) % 2 ? '#c8e070' : '#9ae0c0'));
+      o += `<circle cx="20" cy="20" r="7.2" fill="#4a3a2a" ${T}/><circle cx="20" cy="20" r="5.4" fill="#2a2018"/><path d="M14 16.4Q12 13 9.6 13.4M26 16.4Q28 13 30.4 13.4M15 25Q13 28.6 10 28.6M25 25Q27 28.6 30 28.6" stroke="#5a4a38" stroke-width="1" fill="none" stroke-linecap="round"/>`;
+      o += `<circle cx="20" cy="20.6" r="2.4" fill="#e8e0c8" ${T}/><circle cx="19.1" cy="20.3" r=".6" fill="#222"/><circle cx="20.9" cy="20.3" r=".6" fill="#222"/><circle cx="19.1" cy="20.3" r=".25" fill="#8fe07a" class="cfire"/><circle cx="20.9" cy="20.3" r=".25" fill="#8fe07a" class="cfire"/>`;
+      o += `<path d="M14.6 18.4a6 6 0 0 1 3-3.6" stroke="#6a8a3a" stroke-width="1.2" fill="none"/>`;
+      o += grab(9, 24.4, -12) + grab(11.6, 25.6, 8) + grab(30.8, 24, 14);
+      o += stein(28.4, 31, 0.8, '#e8e0c8') + stein(29.6, 31.6, 0.7, '#d8d0b8') + stein(28.8, 32.4, 0.6, '#e8e0c8');
+      o += kr(12, 10.6) + kr(29.4, 11.6) + kr(14.2, 31.6);
+      o += `<circle cx="24.6" cy="32.4" r=".9" fill="#8fe07a" opacity=".55" class="cfire"/><circle cx="7.4" cy="18" r=".8" fill="#8fe07a" opacity=".5" class="cfire"/>`;
+      return o;
+    },
     /* Bildsprache der Einheiten-Icons (40-icons.js): neue Motive */
     icons: {
       crow: (F, K) => `<path ${F} d="M1.6 9.4C5 8.2 8 8.8 10.2 10.6 11.2 8.4 13.2 7 15.6 7L18.6 5.4 18 7.6C19.8 8.4 20.8 10 20.6 11.8L22.6 12.8 20.2 13.2C19 16.2 16 17.8 12.4 17.6L9 21.2 9.4 17.2C6.6 15.8 4.2 12.8 1.6 9.4Z"/><circle ${K} cx="17.2" cy="9.4" r="1"/>`,

@@ -96,6 +96,8 @@ const urad = u => CL[U[u.t].cls].r,
   fmt = v => String(Math.round(v * 10) / 10).replace('.', ',');
 /* Armeelager als Objekt auf dem Feld (statt runder Plakette): Draufsicht, je Volk eigenes Lager, ungefähr so groß
    wie seine Grundfläche. Fahne in Seitenfarbe (hell = eigenes, rot = Gegner); beim Gegner um 180° gedreht. */
+/* Hilfen der Lagerzeichner (unten gesetzt) – auch für die Lager der Völker mit eigenem Paket (VOLK[f].camp(K)) */
+let CAMPK = null;
 const CAMPO = (() => {
   const L = 'stroke="#000" stroke-width=".5"',
     T = 'stroke="#000" stroke-width=".35"',
@@ -147,15 +149,40 @@ const CAMPO = (() => {
         k = w * 0.12;
       return `<path d="M${x - h} ${y - h}Q${x} ${y - h + k} ${x + h} ${y - h}Q${x + h - k} ${y} ${x + h} ${y + h}Q${x} ${y + h - k} ${x - h} ${y + h}Q${x - h + k} ${y} ${x - h} ${y - h}Z" fill="${c}" ${L}/><path d="M${x - h} ${y - h}L${x + h} ${y + h}M${x + h} ${y - h}L${x - h} ${y + h}" stroke="${g}" stroke-width=".6"/><rect x="${x - w * 0.12}" y="${y - w * 0.12}" width="${w * 0.24}" height="${w * 0.24}" fill="${g}" ${T}/>`;
     };
+  /* Kleinteile fürs Lager (Florens, 10.12.: „die Lager der einzelnen Völker noch detailreicher gestalten“) – Draufsicht */
+  const fass = (x, y, s = 1, c = '#8a5a30') =>
+      `<circle cx="${x}" cy="${y}" r="${1.25 * s}" fill="${c}" ${T}/><circle cx="${x}" cy="${y}" r="${0.85 * s}" fill="none" stroke="#3a2614" stroke-width=".25"/><circle cx="${x}" cy="${y}" r="${0.3 * s}" fill="#3a2614"/>`,
+    kiste = (x, y, w = 2.6, h = 2.2, c = '#a07a48') =>
+      `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" fill="${c}" ${T}/><path d="M${x - w / 2} ${y - h / 2}L${x + w / 2} ${y + h / 2}M${x + w / 2} ${y - h / 2}L${x - w / 2} ${y + h / 2}" stroke="#5a3a1a" stroke-width=".25"/>`,
+    pfahl = (x, y, r = 0.8, c = '#6b4a2a') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${T}/><circle cx="${x}" cy="${y}" r="${r * 0.38}" fill="#c8a878"/>`,
+    /* Firstzelt mit Spannseilen und Heringen; d = Drehung in Grad */
+    zelt = (x, y, w, h, c, sh, d = 0, tr = '#000') =>
+      `<g transform="rotate(${d} ${x} ${y})"><path d="M${x - w / 2 - 1.2} ${y - h / 2 - 0.8}L${x - w / 2} ${y - h / 2}M${x + w / 2 + 1.2} ${y - h / 2 - 0.8}L${x + w / 2} ${y - h / 2}M${x - w / 2 - 1.2} ${y + h / 2 + 0.8}L${x - w / 2} ${y + h / 2}M${x + w / 2 + 1.2} ${y + h / 2 + 0.8}L${x + w / 2} ${y + h / 2}" stroke="#d8c8a0" stroke-width=".22"/>` +
+      ridge(x, y, w, h, c, sh, tr) +
+      `</g>`,
+    kessel = (x, y, c = '#6aa040') => fire(x, y, 1.15) + `<circle cx="${x}" cy="${y}" r="1.5" fill="#222" ${T}/><circle cx="${x}" cy="${y}" r="1.05" fill="${c}"/><circle cx="${x - 0.3}" cy="${y - 0.3}" r=".3" fill="#fff" opacity=".5"/>`,
+    staender = (x, y, n = 4, c = '#c8c8c8', d = 0) => {
+      let o = `<g transform="rotate(${d} ${x} ${y})"><rect x="${x - n * 0.7}" y="${y - 0.35}" width="${n * 1.4}" height=".7" fill="#5a3a1a" ${T}/>`;
+      for (let k = 0; k < n; k++) o += `<path d="M${x - n * 0.7 + 0.7 + k * 1.4} ${y}l0 -2.4" stroke="#5a3a1a" stroke-width=".35"/><path d="M${x - n * 0.7 + 0.7 + k * 1.4} ${y - 2.4}l-.45 .9h.9Z" fill="${c}" stroke="#000" stroke-width=".15"/>`;
+      return o + '</g>';
+    },
+    fahne = (x, y, c, s = 1) =>
+      `<path d="M${x} ${y}V${y - 3.4 * s}" stroke="#3b2a18" stroke-width=".45"/><path d="M${x} ${y - 3.4 * s}h${2.4 * s}l-.7 .8 .7 .8H${x}Z" fill="${c}" stroke="#000" stroke-width=".25"/>`,
+    rauch = (x, y, s = 1) =>
+      `<g opacity=".38"><circle cx="${x + 0.8 * s}" cy="${y - 1.4 * s}" r="${1.1 * s}" fill="#d8d4cc"/><circle cx="${x + 1.9 * s}" cy="${y - 2.8 * s}" r="${1.4 * s}" fill="#d8d4cc"/><circle cx="${x + 3.4 * s}" cy="${y - 3.8 * s}" r="${1.6 * s}" fill="#e8e4dc"/></g>`,
+    fell = (x, y, s = 1, c = '#8a6a48', d = 0) =>
+      `<path transform="rotate(${d} ${x} ${y})" d="M${x - 2 * s} ${y - 1.2 * s}l1 .4 1-.9 1 .9 1-.4 .3 1.1-.7 .6.8 1.1-1.2.3-.4 1-1.6.1-.4-1-1.2-.3.8-1.1-.7-.6Z" fill="${c}" ${T}/>`,
+    stein = (x, y, r = 1, c = '#8d8a80') => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.78}" fill="${c}" ${T}/><ellipse cx="${x - r * 0.25}" cy="${y - r * 0.25}" rx="${r * 0.4}" ry="${r * 0.28}" fill="#fff" opacity=".22"/>`;
   /* je Volk ein Zeichner aus seinem Paket (Teil feldlager); er bekommt die Hilfen dieser Funktion */
-  const K = { L, T, ring, fire, yurt, ridge, striped, poly, pagoda };
+  const K = { L, T, ring, fire, yurt, ridge, striped, poly, pagoda, fass, kiste, pfahl, zelt, kessel, staender, fahne, rauch, fell, stein };
+  CAMPK = K;
   return Object.fromEntries(Object.entries(volkTeil('feldlager')).map(([f, fn]) => [f, () => fn(K)]));
 })();
 function campObjSVG(fac, side) {
   const f = CAMPO[fac] ? fac : 'ba',
     fl = armF(side).fl /* Armee-Farbe, 40-armeefarbe.js */,
     /* Lager der neuen Völker (19-volk-*.js) */
-    body = !CAMPO[fac] && VOLK[fac] && VOLK[fac].camp ? VOLK[fac].camp : CAMPO[f];
+    body = !CAMPO[fac] && VOLK[fac] && VOLK[fac].camp ? () => VOLK[fac].camp(CAMPK) : CAMPO[f];
   return (
     `<svg viewBox="0 0 40 40" class="campo"${side ? ' style="transform:rotate(180deg)"' : ''}>` +
     `<circle cx="20" cy="20" r="19.4" fill="#5c4326" opacity=".3"/>` +

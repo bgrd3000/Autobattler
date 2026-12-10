@@ -28,15 +28,28 @@ regVolkTeil('zw', {
     cannon: `<path ${UF} d="M3 15.2L14.4 8.6 16.6 12.6 5.2 19.2Z"/><path ${UF} d="M14 7.4C16.6 4.6 20.4 4.4 22.4 6.4L20.4 8.2 22.6 10.4C21 12.6 18 13 16.4 12.4Z"/><circle cx="20" cy="6.6" r=".8" fill="none"/><circle cx="8.6" cy="17.6" r="4.2" ${US(1.8)}/><path ${US(1)} d="M8.6 13.4V21.8M4.4 17.6H12.8"/>`,
     engine: `<path ${US(1.8)} d="M5 22.6L12 9 19 22.6M7.8 17h8.4"/><path ${US(1.6)} d="M3 6.2L21 11.6"/><path ${US(0.8)} d="M3 6.2V12M21 11.6L21 14.6"/><circle cx="3" cy="13.2" r="1.8" ${UF}/>`
   },
-  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument */
-  /* Zwerge (Kaiserreich der Berge): Pagodenzelte in Lack-Rot und Gold, Lattenzaun, Laternen, Kriegstrommel */
-  feldlager: ({ L, T, ring, fire, yurt, ridge, striped, poly, pagoda }) =>
-      `<rect x="2.4" y="2.4" width="35.2" height="35.2" fill="none" stroke="#6b4a2a" stroke-width="1.1"/><rect x="2.4" y="2.4" width="35.2" height="35.2" fill="none" stroke="#a07a48" stroke-width=".5" stroke-dasharray=".6 1.4"/>` +
-      `<rect x="16" y="1" width="8" height="3" fill="#7f5a3a"/>` +
-      pagoda(20, 22, 15, '#a3302a', '#d9a63c') +
-      pagoda(9.6, 31, 7.4, '#8c2a24', '#d9a63c') +
-      pagoda(30.4, 31, 7.4, '#8c2a24', '#d9a63c') +
-      `<circle cx="15" cy="4.6" r="1.3" fill="#d8402c" ${T}/><circle cx="25" cy="4.6" r="1.3" fill="#d8402c" ${T}/><circle cx="15" cy="4.6" r=".5" fill="#ffd66a"/><circle cx="25" cy="4.6" r=".5" fill="#ffd66a"/>` +
-      `<circle cx="30" cy="11" r="2.8" fill="#7a3a22" ${L}/><circle cx="30" cy="11" r="2" fill="#d8c49a" ${T}/>` +
-      fire(10, 11, 0.8)
+  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument.
+     Florens, 10.12.: „die Lager der einzelnen Völker noch detailreicher gestalten“ (claude/lager-detail.md) */
+  /* Zwerge: Mauer aus Steinquadern mit Ecktürmen und Tor, Langhaus mit Grasdach und rauchendem Schornstein, Schmiede mit
+     Amboss und Glut, Kanone mit Kugelpyramide, Pulverfässer, Lorenschiene, Runenstein, Kisten */
+  feldlager: ({ L, T, ridge, fire, fass, kiste, rauch, stein }) => {
+    let o = '';
+    for (let i = 0; i < 4; i++) {
+      const [x, y, w, h] = [[4, 4, 32, 2.2], [4, 33.8, 32, 2.2], [4, 4, 2.2, 32], [33.8, 4, 2.2, 32]][i];
+      o += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#8d8a80" ${T}/>`;
+      const n = Math.round(Math.max(w, h) / 2.2);
+      for (let k = 1; k < n; k++) o += w > h ? `<path d="M${x + k * 2.2} ${y}v${h}" stroke="#55524a" stroke-width=".2"/>` : `<path d="M${x} ${y + k * 2.2}h${w}" stroke="#55524a" stroke-width=".2"/>`;
+    }
+    o += `<rect x="17.4" y="3.4" width="5.2" height="3.4" fill="#6b4a2a" ${T}/>`;
+    for (const [x, y] of [[5.1, 5.1], [34.9, 5.1], [5.1, 34.9], [34.9, 34.9]]) o += `<circle cx="${x}" cy="${y}" r="2.6" fill="#a5a296" ${L}/><circle cx="${x}" cy="${y}" r="1.6" fill="#6e6b62"/>`;
+    o += ridge(20, 23, 13, 7, '#5a7a3a', '#486630') + `<path d="M13.5 23H26.5" stroke="#3a2a1a" stroke-width=".5"/>`;
+    o += `<rect x="23.2" y="20" width="1.8" height="1.8" fill="#6e6b62" ${T}/>` + rauch(24.1, 20, 0.9);
+    o += `<rect x="8" y="9" width="6.4" height="5" fill="#4a3a2a" ${T}/><circle cx="10" cy="11.5" r="1.3" fill="#ff8a2a" class="cfire"/><rect x="11.6" y="10.6" width="2" height="1.4" rx=".3" fill="#55524a" ${T}/>`;
+    o += `<path d="M27 12.6L33.6 9.8" stroke="#3b3b40" stroke-width="1.6" stroke-linecap="round"/><circle cx="28.4" cy="13.2" r="1.1" fill="#6b4a2a" ${T}/>`;
+    for (const [x, y] of [[30.4, 14.4], [31.6, 14.4], [31, 15.4]]) o += `<circle cx="${x}" cy="${y}" r=".55" fill="#2a2a2e" ${T}/>`;
+    o += fass(9.4, 29.6, 0.95, '#6a4a2a') + fass(11.8, 30.6, 0.95, '#6a4a2a') + fass(9.8, 32, 0.95, '#6a4a2a') + `<circle cx="11.8" cy="30.6" r=".4" fill="#c03a2a"/>`;
+    o += `<path d="M27.6 31.6H33M27.6 33H33" stroke="#55524a" stroke-width=".35"/><rect x="28.4" y="31.3" width="2.4" height="2" fill="#7a5530" ${T}/>`;
+    o += stein(16.6, 31.4, 1.3, '#9a978c') + `<path d="M16.1 30.9l.9 .9M17 30.8l-.6 1.1" stroke="#e8c04a" stroke-width=".25"/>` + kiste(22.6, 31.6, 2.2, 2);
+    return o;
+  }
 });

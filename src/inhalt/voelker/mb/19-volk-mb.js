@@ -143,13 +143,28 @@
     flag: 'M7 7H37V27C33 31 31 35 32 40 27 36 25 31 22 27 19 31 17 36 12 40 13 35 11 31 7 27Z',
     campSym:
       '<path fill="currentColor" d="M2 14.6L8.6 10.6C10.6 8.6 13.8 7.8 16.8 8.8 20 10 21.8 12.8 21.4 15.8 21 18.8 18.2 20.6 14.8 20.4L9 18.4Z"/><circle fill="currentColor" cx="15.6" cy="7.4" r="3.2"/><path stroke="currentColor" stroke-width="1.2" stroke-linecap="round" d="M14.8 20.4C17 22.4 20 23 22.6 21.4M4 23V15M6.6 23V13"/>',
-    camp: () =>
-      `<ellipse cx="20" cy="21" rx="15" ry="12" fill="#3e4a2e" opacity=".85"/><ellipse cx="20" cy="21" rx="10" ry="7" fill="#2e4a44" stroke="#000" stroke-width=".4"/>` +
-      [[8, 12], [12, 9], [30, 10], [33, 14], [7, 30], [34, 30]]
-        .map(([x, y]) => `<path d="M${x} ${y + 4}V${y - 3}M${x + 1.4} ${y + 4}V${y - 1}" stroke="#6a7a3a" stroke-width=".8"/><rect x="${x - 0.6}" y="${y - 4.6}" width="1.2" height="2.6" rx=".6" fill="#5a3a22"/>`)
-        .join('') +
-      `<path d="M14 22C14 17 17 15 20 15S26 17 26 22Z" fill="#5a4a34" stroke="#000" stroke-width=".4"/><path d="M15.4 22V18M18 22V16.4M20.6 22V16.2M23.2 22V17.4" stroke="#2e2418" stroke-width=".5"/>` +
-      `<circle cx="11" cy="20" r="2" fill="#6a8a3a" stroke="#000" stroke-width=".3"/><circle cx="29" cy="23" r="2.4" fill="#6a8a3a" stroke="#000" stroke-width=".3"/><circle cx="10.4" cy="19.4" r=".5" fill="#e8d040"/><circle cx="28.4" cy="22.2" r=".5" fill="#e8d040"/>`,
+    /* Lager auf dem Feld (41-board.js; Florens, 10.12.: „noch detailreicher“): Tümpel mit Pfahlhütte, Stegen und
+       Schilf, Seuchenglocke im Gestell, grüner Kessel, Rattennester, Riesenkröten, Seerosen, Knochen */
+    camp: ({ T, fire, kessel, fass, stein }) => {
+      const schilf = (x, y) => `<path d="M${x} ${y}v-3M${x + 0.8} ${y}v-2.4M${x - 0.8} ${y}v-2" stroke="#6a8a3a" stroke-width=".5"/><ellipse cx="${x}" cy="${y - 3}" rx=".35" ry=".9" fill="#6a4a2a"/>`,
+        nest = (x, y) => `<circle cx="${x}" cy="${y}" r="2" fill="#6a5a3a" ${T}/><path d="M${x - 1.4} ${y - 0.4}l2.6 .9M${x - 1} ${y + 0.9}l2.2-1.6M${x - 0.3} ${y - 1.4}l.5 2.8" stroke="#a89060" stroke-width=".3"/><circle cx="${x + 0.4}" cy="${y + 0.1}" r=".55" fill="#5a4a3a"/><circle cx="${x - 0.5}" cy="${y - 0.3}" r=".5" fill="#4a3a2e"/>`,
+        kroete = (x, y, s) => `<ellipse cx="${x}" cy="${y}" rx="${2 * s}" ry="${1.7 * s}" fill="#6a8a3a" ${T}/><circle cx="${x - 0.7 * s}" cy="${y - 1.2 * s}" r="${0.5 * s}" fill="#e8d040" ${T}/><circle cx="${x + 0.7 * s}" cy="${y - 1.2 * s}" r="${0.5 * s}" fill="#e8d040" ${T}/>`;
+      let o = `<ellipse cx="20" cy="21" rx="15" ry="12.6" fill="#2e4a42" stroke="#000" stroke-width=".4"/><ellipse cx="20" cy="21" rx="12.6" ry="10.2" fill="#3a5a50" opacity=".7"/>`;
+      o += `<path d="M20 33.6V27M7 21H13M27 21H33" stroke="#7a5a38" stroke-width="1.6"/><path d="M19.2 33.6V27M20.8 33.6V27" stroke="#4a3420" stroke-width=".2"/>`;
+      for (const [x, y] of [[16, 18], [24, 18], [16, 25], [24, 25]]) o += `<circle cx="${x}" cy="${y}" r=".7" fill="#4a3420"/>`;
+      o += `<circle cx="20" cy="21.4" r="6.2" fill="#8a6a42" ${T}/>`;
+      for (let k = 0; k < 12; k++) {
+        const a = (k * Math.PI) / 6;
+        o += `<path d="M20 21.4L${20 + Math.cos(a) * 6.2} ${21.4 + Math.sin(a) * 6.2}" stroke="#5a4428" stroke-width=".3"/>`;
+      }
+      o += `<circle cx="20" cy="21.4" r="1.4" fill="#3a2a18" ${T}/>`;
+      o += `<rect x="9.6" y="9.4" width="4.6" height="1" fill="#4a3420" ${T}/><path d="M10 10.4v2.6M13.8 10.4v2.6" stroke="#4a3420" stroke-width=".5"/><circle cx="11.9" cy="11.6" r="1.4" fill="#3a3a30" ${T}/><circle cx="11.9" cy="11.6" r=".5" fill="#8a8a70"/>`;
+      o += kessel(29, 11.4, '#8fd14f') + nest(7.6, 29) + nest(32.6, 29.6) + kroete(30.6, 21, 1) + kroete(9.2, 20.2, 0.85);
+      for (const [x, y] of [[25.8, 30.6], [14, 30.2], [27.6, 14.6]]) o += `<circle cx="${x}" cy="${y}" r=".9" fill="#5a8a4a" ${T}/><path d="M${x} ${y}l.9-.4" stroke="#3a5a50" stroke-width=".3"/>`;
+      o += schilf(5.4, 15) + schilf(34.6, 15.6) + schilf(5.6, 26) + schilf(34.4, 25) + schilf(12, 35.6) + schilf(28.4, 35.4);
+      o += stein(16.2, 9.6, 0.6, '#e8e0c8') + stein(17.2, 10.2, 0.5, '#e8e0c8');
+      return o;
+    },
     icons: {
       toad: (F, K, S, KS) => `<path ${F} d="M12 5C16.6 5 19.6 8.4 19.6 12.6 19.6 16.8 16.4 19.6 12 19.6S4.4 16.8 4.4 12.6C4.4 8.4 7.4 5 12 5Z"/><circle ${F} cx="8.4" cy="5.6" r="2.4"/><circle ${F} cx="15.6" cy="5.6" r="2.4"/><circle ${K} cx="8.4" cy="5.4" r="1"/><circle ${K} cx="15.6" cy="5.4" r="1"/><path ${F} d="M5 15L1.2 19.4 3.6 19.6 2.4 22 6.6 18ZM19 15L22.8 19.4 20.4 19.6 21.6 22 17.4 18ZM5.4 9.4L1.6 7 2.2 10.4ZM18.6 9.4L22.4 7 21.8 10.4Z"/><path ${KS(1)} d="M8 14.4C10.4 16 13.6 16 16 14.4"/>`,
       rat: (F, K, S) => `<path ${F} d="M1.6 12.4L9 8.4C11 6.4 14.4 5.6 17.4 6.6 20.6 7.8 22.4 10.6 22 13.6 21.6 16.6 18.8 18.6 15.4 18.4L9.6 16.4Z"/><circle ${F} cx="16" cy="5.4" r="3.4"/><circle ${K} cx="16" cy="5.4" r="1.6"/><circle ${K} cx="11.4" cy="10.8" r="1"/><path ${S(0.8)} d="M2.4 12.4L.2 10.4M2.4 12.8L0 13.4M2.6 13.2L.8 15.6"/>`,
