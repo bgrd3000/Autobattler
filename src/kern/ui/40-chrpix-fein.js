@@ -280,7 +280,7 @@ function cpxKopfFein(b, p, K) {
 const CPX_MODELL = {
   /* Gruppen von Farbrollen, die als eine Fläche gewölbt werden; Stufe = Versatz für die dunkleren Zeichen */
   gruppen: [
-    { rollen: { S: 0, s: -0.1, z: -0.26, r: null }, farbe: 'sk', warm: '#6a2a1c', stufen: [0.5, 0.64, 0.78, 0.9, 1, 1.1] },
+    { rollen: { S: 0, s: -0.1, z: -0.26, r: null }, farbe: 'sk', warm: '#6a2a1c', stufen: [0.4, 0.56, 0.72, 0.87, 1, 1.12] },
     { rollen: { H: 0.08, h: -0.08, j: -0.26 }, farbe: 'hr', warm: '#201410', stufen: [0.42, 0.56, 0.7, 0.84, 0.98, 1.14] }
   ],
   licht: [-0.62, -0.78],
@@ -347,7 +347,7 @@ function cpxModell(b, K) {
         gl = Math.hypot(gx, gy) || 1,
         h = Math.min(d[i], 7) / 7,
         licht = (-(gx * lx + gy * ly) / gl) * (1 - h),
-        v = 0.56 + 0.3 * licht + 0.26 * h + G.rollen[R[i]],
+        v = 0.56 + 0.36 * licht + 0.26 * h + G.rollen[R[i]],
         stufe = Math.max(0, Math.min(n - 1, v * (n - 1) + (C.bayer[(y % 4) * 4 + (x % 4)] / 16 - 0.5) * CPX_FEIN.dither));
       b[i] = L[Math.round(stufe)];
     }
