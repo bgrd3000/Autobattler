@@ -48686,6 +48686,7 @@ function cpxFinish(a0, p, K) {
   if (fein && p && K) cpxBartFein(src, p, K);
   if (fein && p && K) cpxKopfFein(src, p, K);
   if (fein && K) cpxModell(src, K);
+  if (fein && p && K) cpxMuster(src, p);
   if (fein && p && K) cpxFeinTeile(src, p, K);
   const N = Math.round(Math.sqrt(src.length)),
     a = src.map(c => c && cpxTone(c)),
@@ -49196,6 +49197,55 @@ function cpxBartFein(b, p, K) {
   }
   return b;
 }
+/* Stoff und Rüstung mustern (nach cpxModell): Kettenringe, Schuppen, Plattenkanten mit Nieten, Fellstriche,
+   Stofffalten am Rumpf; Waffen bekommen an Klingen und Beschlägen eine helle Schneide links und eine dunkle rechts */
+const CPX_MUSTER = [
+  [/Chain|chainShoulder/, 'kette'],
+  [/Scale|See/, 'schuppe'],
+  [/Plate|Armor|Brigandine/, 'platte'],
+  [/Fur|Hide/, 'fell'],
+  [/Robe|Monk|Noble|Tabard|Lands|Mantle|Magier|Rags|Leather/, 'stoff']
+];
+function cpxMuster(b, p) {
+  const M = Math.round(Math.sqrt(b.length)),
+    R = b.rolle,
+    T = b.teil;
+  if (!R || !T || !p) return b;
+  const art = (CPX_MUSTER.find(([re]) => re.test(p.body || '')) || [])[1],
+    metall = ch => ch === 'M' || ch === 'm' || ch === 'n',
+    stoff = ch => ch === 'C' || ch === 'c' || ch === 'd',
+    fell = ch => ch === 'L' || ch === 'l' || ch === 'k',
+    ton = (i, f) => (b[i] = cpxHex(b[i], f));
+  for (let i = 0; i < M * M; i++) {
+    if (!b[i] || !R[i]) continue;
+    const x = i % M,
+      y = (i / M) | 0,
+      ch = R[i];
+    if (T[i] === p.body && art) {
+      if (art === 'kette' && metall(ch)) {
+        if ((y % 2 === 0 && (x + (y >> 1)) % 2 === 0) || (y % 2 === 1 && (x + (y >> 1)) % 2 === 1)) ton(i, 0.72);
+      } else if (art === 'schuppe' && (metall(ch) || stoff(ch))) {
+        const r = Math.floor(y / 3),
+          u = (x + (r % 2) * 2) % 4;
+        if (y % 3 === 2 && u !== 1) ton(i, 0.7);
+        else if (y % 3 === 0 && u === 1) ton(i, 1.22);
+      } else if (art === 'platte' && metall(ch)) {
+        if (y % 5 === 4) ton(i, 0.66);
+        else if (y % 5 === 0) ton(i, (x % 4 === 1 ? 1.4 : 1.16));
+      } else if (art === 'fell' && fell(ch)) {
+        if ((x * 7 + y * 3) % 5 === 0 || (x * 3 + y * 5) % 7 === 0) ton(i, 0.74);
+      } else if (art === 'stoff' && stoff(ch)) {
+        if ((x + Math.round(Math.sin(y / 4) * 1.2)) % 6 === 0) ton(i, 0.84);
+      }
+    } else if (T[i] === p.gear && metall(ch)) {
+      const l = R[i - 1],
+        r = R[i + 1];
+      if (!metall(l) && metall(r)) ton(i, 1.32);
+      else if (metall(l) && !metall(r)) ton(i, 0.7);
+    }
+  }
+  return b;
+}
 /* Kopfbedeckungen, unter denen die Ohren verschwinden */
 const CPX_OHR_DECKT = /^(helm|hat|hood|furHood|cowl|wimple|turban|cap)/;
 /* deckt die Kopfbedeckung Ohren und Haaransatz? (Kapuzen, Helme, Hüte; leicht: 1 = Reif trotz Helm-Namen) */
@@ -49254,7 +49304,12 @@ const CPX_MODELL = {
   /* Gruppen von Farbrollen, die als eine Fläche gewölbt werden; Stufe = Versatz für die dunkleren Zeichen */
   gruppen: [
     { rollen: { S: 0, s: -0.1, z: -0.26, r: null }, farbe: 'sk', warm: '#6a2a1c', stufen: [0.4, 0.56, 0.72, 0.87, 1, 1.12] },
-    { rollen: { H: 0.08, h: -0.08, j: -0.26 }, farbe: 'hr', warm: '#201410', stufen: [0.42, 0.56, 0.7, 0.84, 0.98, 1.14] }
+    { rollen: { H: 0.08, h: -0.08, j: -0.26 }, farbe: 'hr', warm: '#201410', stufen: [0.42, 0.56, 0.7, 0.84, 0.98, 1.14] },
+    /* Kleidung, Rüstung, Fell (Florens, 10.12., 23:45: „Kleidung, Rüstung und Waffen überarbeiten“): gewölbt wie Haut und
+       Haar; Metall mit größerem Tonumfang und hellem Glanz, Stoff weich, Fell warm */
+    { rollen: { C: 0.04, c: -0.1, d: -0.28 }, farbe: 'cl', warm: '#140c18', stufen: [0.42, 0.56, 0.7, 0.85, 1, 1.13], stoff: 1 },
+    { rollen: { M: 0.1, m: -0.08, n: -0.3 }, farbe: 'mt', warm: '#0c1018', stufen: [0.34, 0.5, 0.68, 0.86, 1.04, 1.32], stoff: 1 },
+    { rollen: { L: 0.06, l: -0.08, k: -0.28 }, farbe: 'fur', warm: '#1a100a', stufen: [0.42, 0.56, 0.7, 0.85, 1, 1.12], stoff: 1 }
   ],
   licht: [-0.62, -0.78],
   bayer: [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5],

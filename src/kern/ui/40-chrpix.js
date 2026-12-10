@@ -337,6 +337,7 @@ function cpxFinish(a0, p, K) {
   if (fein && p && K) cpxBartFein(src, p, K);
   if (fein && p && K) cpxKopfFein(src, p, K);
   if (fein && K) cpxModell(src, K);
+  if (fein && p && K) cpxMuster(src, p);
   if (fein && p && K) cpxFeinTeile(src, p, K);
   const N = Math.round(Math.sqrt(src.length)),
     a = src.map(c => c && cpxTone(c)),
