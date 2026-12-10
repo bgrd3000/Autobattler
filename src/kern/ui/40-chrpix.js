@@ -160,6 +160,8 @@ function cpxCol(ch, K) {
     case 'X': return K.gem;
     case 'Q': return '#4a4658';
     case 'q': return '#26222c';
+    case 'V': return '#2e2a33'; /* schwarzer Samt (Magierrobe) */
+    case 'v': return '#1a171e';
   }
   return null;
 }

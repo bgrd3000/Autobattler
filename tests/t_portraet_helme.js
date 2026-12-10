@@ -13,6 +13,10 @@ const gesehen=new Set();
 for(const c in CHR){const f=CHR[c].fac;if(!CPX_HELME[f]||HERO[c]||CPX_OWN[c])continue;for(let id=0;id<60;id++){const B=cpxSpec(c,id);if(B)gesehen.add(B.p.hat);}}
 const fehlt=alle.filter(k=>k!=='helmZwKrone'&&!gesehen.has(k));
 chk(!fehlt.length,'neue Helme tauchen bei Charakteren auf'+(fehlt.length?': fehlt '+fehlt:''));
+// Vorlagen 10.12.: Seegarde (Hochelfen-Krieger) und Magierrobe aus schwarzem Samt
+const roben=new Set(),see=new Set();
+for(const c in CHR){if(HERO[c]||CPX_OWN[c])continue;for(let id=0;id<40;id++){const B=cpxSpec(c,id);if(!B)continue;if(B.p.body==='bodyMagier'||B.p.hat==='hoodSamt')roben.add(B.p.body+'/'+B.p.hat);if(CHR[c].fac==='he')see.add(B.p.body);}}
+chk(['bodySee','bodyMagier','hoodSamt'].every(k=>CPX_ART[k]&&CPX_ART[k].L.every(r=>r.length===16))&&cpxCol('V',CPX_FAC['*'])&&roben.size&&see.has('bodySee'),'Seegarde und Magierrobe gezeichnet und vergeben ('+roben.size+' Robenmischungen)');
 // Augenschatten: offene Helme mit Krempe
 chk(['helmHeKamm','helmZwHorn','helmOrHauer'].every(cpxSchatten)&&!cpxSchatten('helmZwEisen'),'offene Helme werfen Schatten, Masken nicht');
 // fein: doppeltes Raster, dünner Umriss; abschaltbar
