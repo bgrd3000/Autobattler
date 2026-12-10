@@ -9,7 +9,8 @@
    zuerst, die Güte steht als kleine Marke vor ihrer Gruppe). Sie bleibt beim Scrollen stehen; mehr durch Wischen in der Spalte.
    Nur Anzeige – ausgewählt wird weiter über „Jetzt möglich“. Gegenstände stehen im Reiter „Armeelager“, nicht hier.
    Aufruf: invRender() am Ende von renderStash (42-panels.js); Platz: <div id="invbar"> vor #navb (index.html). */
-const INV_TABS = ['units', 'ench', 'gear']; /* der Reiter „Charaktere“ ist entfallen (2.12.) */
+/* nicht in der Alchemie: dort liegen die Steine antippbar über der Fassung (Florens, 10.12.) */
+const INV_TABS = ['units', 'gear']; /* der Reiter „Charaktere“ ist entfallen (2.12.) */
 /* Tafel, an der die Spalte hängt: in der Wahl die Wahl-Tafel, beim Rüsten die Tafel des Reiters. '' = keine Spalte. */
 function invAnker() {
   if (S.phase !== 'build') return '';

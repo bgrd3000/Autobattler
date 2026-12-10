@@ -1,6 +1,8 @@
 /* Autobattler · Erfahrung – Anzeige (Regel: kern/regeln/31-erfahrung.js; Florens, 10.12.: Sterne aus Erfahrung, ★ = bewährt).
    - bewMark(u): Sterne oder Erfahrung bis zum ersten Stern (Heerliste beim Aufstellen, Armeelager, Bau-Option)
    - xpZeile(u): Erfahrung in der Einheitenkarte
+   - xpBalken(u): Balken mit Zahl „Erfahrung bis zum nächsten Stern“ – am unteren Rand des Aufstell-Chips
+     (Florens, 10.12., 14:06: „erfahrung muss im aufstellungsbildschirm sichtbar sein.“)
    - bewOpt(p): gesperrte Kombination in der Bauliste → { cls, note }
    - bewPopup(): Erklär-Fenster
    42-panels.js, 42-deploy.js und 42-armeelager.js rufen sie nur auf. */
@@ -12,6 +14,15 @@ const bewSVG = () => '<svg class="bwi" viewBox="0 0 24 24" aria-hidden="true"><p
       : (u.s || 1) >= 2
         ? `<i class="bwm xpst" title="${sternN(u.s)} Stern${sternN(u.s) > 1 ? 'e' : ''} aus Erfahrung (${u.xp || 0} EP)">${sternTxt(u.s)}</i>`
         : `<i class="bwm xpneu" title="Erfahrung ${u.xp || 0} – erster Stern: ${BEW.ab[2]} EP">EP ${u.xp || 0}/${BEW.ab[2]}</i>`,
+  xpBalken = u => {
+    if (!u || isK(u)) return '';
+    const s = u.s || 1,
+      nx = xpNext(u),
+      von = BEW.ab[s] || 0,
+      xp = u.xp || 0,
+      p = nx == null ? 1 : Math.max(0, Math.min(1, (xp - von) / (nx - von)));
+    return `<i class="xpb${nx == null ? ' voll' : ''}" title="Erfahrung ${xp}${nx != null ? ` – nächster Stern: ${nx} EP` : ' – höchste Stufe'}"><u style="width:${Math.round(p * 100)}%"></u><b>EP ${xp}${nx != null ? '/' + nx : ''}</b></i>`;
+  },
   xpZeile = u => {
     if (!u || isK(u)) return '';
     const nx = xpNext(u);

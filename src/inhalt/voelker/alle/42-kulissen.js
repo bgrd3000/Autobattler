@@ -15,6 +15,11 @@
    Gezeichnet wird in Einheiten, nicht in Pixeln (o.P): im Streifen ist eine Einheit ein Pixel, im Saal mehrere –
    dieselbe Zeichnung trägt beide Größen. o.hh ist die Höhe der Kulisse über dem Boden (Streifen 28, Saal höher):
    alles Hohe (Türme, Säulen, Bäume) rechnet mit o.Y(h) = Bodenlinie minus h, gestreckt auf o.hh.
+   Tiefe (Florens, 10.12.: „es braucht mehr detail. gerne richtige prallax sprites“): jeder Ort ist in Ebenen
+   gezeichnet – Himmel (steht), Ferne, Mitte, Nähe. o.ebene(n) stellt die Ebene ein; je näher, desto weiter
+   verschiebt sie sich gegen den Blick (Maus am PC, sonst ein langsames Wiegen: KULP). Dafür ist die Zeichenfläche
+   links und rechts um o.R Einheiten breiter als das Bild. Ist das Bild hoch genug (o.hoch: PC-Streifen, Saal),
+   kommen Kleinteile dazu: Wolken, Vogelschwärme, Sterne, Glühwürmchen, Banner (kulWolken, kulVoegel, kulSterne).
    Lädt nach 47-burg.js (bpx, bhash, bflame, bglow, BSPR) und 42-tabscene-volk.js (tsManFolk, tsFolk). */
 const KULISSE = {};
 function regKulisse(f, k) {
@@ -24,39 +29,57 @@ function regKulisse(f, k) {
 function kulVolk() {
   return (typeof S !== 'undefined' && S && S.fac && KULISSE[S.fac]) || null;
 }
-/* Zeichen-Rahmen: u = Pixel je Einheit, gy = Bodenlinie, hh = Höhe der Kulisse (beides in Einheiten) */
-function kulO(g, W, H, t, u, gy, hh) {
-  const o = {
-    g,
-    t,
-    u,
-    W: Math.ceil(W / u),
-    H: Math.ceil(H / u),
-    gy,
-    hh,
-    P: (x, y, w, h, c) => bpx(g, x * u, y * u, w * u, h * u, c),
-    /* Höhe h (gedacht für hh = 28) über dem Boden → y */
-    Y: h => gy - Math.round((h * hh) / 28),
-    a: v => (g.globalAlpha = v),
-    /* Himmel: Farbbänder von oben bis zum Boden */
-    sky: cols => {
-      const n = cols.length,
-        bh = Math.ceil(gy / n);
-      for (let i = 0; i < n; i++) o.P(0, i * bh, o.W, bh + 1, cols[i]);
-    },
-    boden: (c, d) => {
-      o.P(0, gy, o.W, o.H - gy, c);
-      o.P(0, gy, o.W, 1, d);
-    },
-    flamme: (x, y, k) => bflame(g, Math.round(x * u), Math.round(y * u), t, k),
-    schein: (x, y, r, a) => bglow(g, Math.round(x * u), Math.round(y * u), Math.round(r * u), a)
-  };
+/* Blick für die Tiefe: x = -1 (links) … 1 (rechts), läuft dem Ziel weich nach */
+const KULP = { x: 0, ziel: 0, weit: [0, 2, 5, 9] }; /* weit: Verschiebung je Ebene in Einheiten bei vollem Ausschlag */
+if (typeof window !== 'undefined' && window.addEventListener)
+  window.addEventListener('mousemove', e => {
+    if (typeof innerWidth === 'number' && innerWidth) KULP.ziel = Math.max(-1, Math.min(1, (e.clientX / innerWidth) * 2 - 1));
+  });
+/* Zeichen-Rahmen: u = Pixel je Einheit, gy = Bodenlinie, hh = Höhe der Kulisse (beides in Einheiten),
+   rand = Überstand links und rechts für die Tiefe (0 = flaches Bild ohne Ebenen) */
+function kulO(g, W, H, t, u, gy, hh, rand) {
+  const R = rand || 0,
+    blick = Math.max(-1, Math.min(1, KULP.x + 0.3 * Math.sin(t * 0.13))),
+    o = {
+      g,
+      t,
+      u,
+      R,
+      dx: 0,
+      Wv: Math.ceil(W / u), /* sichtbare Breite */
+      W: Math.ceil(W / u) + 2 * R, /* Zeichenbreite: die Schleifen der Orte laufen über den Überstand hinaus */
+      H: Math.ceil(H / u),
+      gy,
+      hh,
+      hoch: hh >= 40,
+      /* Einheit x der Zeichnung → x im Bild (mit Ebene) */
+      sx: x => x - R + o.dx,
+      P: (x, y, w, h, c) => bpx(g, (x - R + o.dx) * u, y * u, w * u, h * u, c),
+      /* Ebene: 0 Himmel/Boden (steht) · 1 Ferne · 2 Mitte · 3 Nähe */
+      ebene: n => (o.dx = R ? Math.round(-blick * Math.min(R, KULP.weit[n] || 0)) : 0),
+      /* Höhe h (gedacht für hh = 28) über dem Boden → y */
+      Y: h => gy - Math.round((h * hh) / 28),
+      a: v => (g.globalAlpha = v),
+      /* Himmel: Farbbänder von oben bis zum Boden */
+      sky: cols => {
+        const n = cols.length,
+          bh = Math.ceil(gy / n);
+        for (let i = 0; i < n; i++) o.P(0, i * bh, o.W, bh + 1, cols[i]);
+      },
+      boden: (c, d) => {
+        o.P(0, gy, o.W, o.H - gy, c);
+        o.P(0, gy, o.W, 1, d);
+      },
+      flamme: (x, y, k) => bflame(g, Math.round(o.sx(x) * u), Math.round(y * u), t, k),
+      schein: (x, y, r, a) => bglow(g, Math.round(o.sx(x) * u), Math.round(y * u), Math.round(r * u), a)
+    };
   return o;
 }
 /* Kulisse zeichnen; true = gezeichnet (der Aufrufer lässt dann seine alte Kulisse weg) */
 function kulZeichne(ort, g, W, H, t) {
   const K = kulVolk();
   if (!K) return false;
+  KULP.x += (KULP.ziel - KULP.x) * 0.12;
   if (ort === 'werk') {
     if (!K.werk) return false;
     K.werk(kulO(g, W, H, t, 1, H - 4, H - 4));
@@ -68,8 +91,9 @@ function kulZeichne(ort, g, W, H, t) {
     const u = Math.max(1, Math.min(6, Math.round(W / 64))),
       UH = Math.ceil(H / u),
       gy = UH - Math.max(5, Math.round(UH * 0.08)),
-      o = kulO(g, W, H, t, u, gy, Math.min(gy - 6, Math.max(34, Math.round(UH * 0.42))));
+      o = kulO(g, W, H, t, u, gy, Math.min(gy - 6, Math.max(34, Math.round(UH * 0.42))), 10);
     K.platz(o);
+    o.ebene(0);
     kulWachen(o);
     /* abdunkeln, damit die Menüpunkte davor lesbar bleiben; unten dunkler */
     g.fillStyle = 'rgba(8,8,14,.5)';
@@ -81,7 +105,7 @@ function kulZeichne(ort, g, W, H, t) {
     g.fillRect(0, Math.round(H * 0.7), W, H);
     return true;
   }
-  const o = kulO(g, W, H, t, 1, H - 4, H - 4);
+  const o = kulO(g, W, H, t, 1, H - 4, H - 4, 10);
   K.platz(o);
   if (ort === 'lager') {
     /* Nacht über demselben Ort */
@@ -105,28 +129,78 @@ function kulWachen(o) {
       o.P(x + 4, o.gy - 16, 1, 2, '#c9ccd6');
     },
     ph = (o.t * 0.1) % 2,
-    wx = Math.round(o.W * 0.62 + (ph < 1 ? ph : 2 - ph) * o.W * 0.2);
-  tsManFolk(o.g, px, F, Math.round(o.W * 0.12), o.gy, F.cloth[0], 0, F.helm);
-  speer(Math.round(o.W * 0.12));
+    lx = o.R + Math.round(o.Wv * 0.12),
+    wx = o.R + Math.round(o.Wv * 0.62 + (ph < 1 ? ph : 2 - ph) * o.Wv * 0.2);
+  tsManFolk(o.g, px, F, lx, o.gy, F.cloth[0], 0, F.helm);
+  speer(lx);
   tsManFolk(o.g, px, F, wx, o.gy, F.cloth[1], Math.floor(o.t * 3) % 2, F.helm);
   speer(wx);
 }
 /* fester Zufall je Stelle (0..1) */
 const kulH = (a, b) => bhash(a, b + 11);
+/* ── Kleinteile für hohe Bilder (o.hoch) ── */
+/* Wolken ziehen langsam (Ebene 1) */
+function kulWolken(o, c, a) {
+  if (!o.hoch) return;
+  o.ebene(1);
+  for (let k = 0; k < Math.max(3, Math.round(o.W / 90)); k++) {
+    const x = ((k * 97 + o.t * (0.8 + k * 0.25)) % (o.W + 40)) - 20,
+      y = 3 + ((k * 7) % Math.max(4, Math.round(o.gy * 0.3)));
+    o.a(a);
+    o.P(x, y, 14, 2, c);
+    o.P(x + 3, y - 1, 7, 1, c);
+    o.P(x + 5, y + 2, 10, 1, c);
+  }
+  o.a(1);
+  o.ebene(0);
+}
+/* ein Schwarm zieht alle paar Sekunden durchs Bild, die Flügel schlagen (Ebene 2) */
+function kulVoegel(o, c) {
+  if (!o.hoch) return;
+  const p = (o.t * 0.035) % 1;
+  if (p > 0.6) return;
+  o.ebene(2);
+  for (let k = 0; k < 5; k++) {
+    const x = (p / 0.6) * (o.W + 30) - 15 - k * 4,
+      y = 5 + Math.round(o.gy * 0.12) + Math.abs(k - 2) * 2 + Math.round(Math.sin(o.t * 0.8 + k) * 1.5),
+      f = Math.floor(o.t * 6 + k) % 2;
+    o.P(x - 1, y - f, 1, 1, c);
+    o.P(x, y, 1, 1, c);
+    o.P(x + 1, y - f, 1, 1, c);
+  }
+  o.ebene(0);
+}
+/* funkelnde Punkte zwischen y0 und y1 (Anteil der Höhe bis zum Boden): Sterne oben, Glühwürmchen unten */
+function kulSterne(o, c, y0, y1) {
+  if (!o.hoch) return;
+  for (let i = 0; i < Math.round(o.W / 7); i++) {
+    const tw = Math.sin(o.t * (0.6 + kulH(i, 3) * 1.4) + i * 2.1);
+    if (tw < -0.2) continue;
+    o.a(0.35 + 0.65 * Math.max(0, tw));
+    o.P(Math.round(kulH(i, 1) * o.W), Math.round(o.gy * (y0 + kulH(i, 2) * (y1 - y0))), 1, 1, c);
+  }
+  o.a(1);
+}
 
 /* ══ Barbaren: Fellzelte vor verschneiten Bergen ══ */
 regKulisse('ba', {
   platz(o) {
     const { P, W, gy, t, Y } = o;
     o.sky(['#1c2038', '#252845', '#33304f', '#4a3a52', '#6b4a4c', '#8a5a44']);
+    kulSterne(o, '#e8e2f0', 0, 0.3);
+    kulWolken(o, '#4a4460', 0.55);
+    kulVoegel(o, '#14101c');
+    o.ebene(1);
     /* ferne Berge mit Schneekappen */
     for (let x = 0; x < W; x += 2) {
       const h = 13 + 6 * Math.sin(x * 0.09) + 4 * Math.sin(x * 0.23 + 1);
       P(x, Y(h), 2, gy - Y(h), '#3a3550');
       if (h > 15) P(x, Y(h), 2, 2, '#c9c4d6');
     }
+    o.ebene(2);
     /* ferne Zelte, klein und dunkel */
     for (let x = 5; x < W; x += 11) for (let r = 0; r < 5; r++) P(x + 4 - r, gy - 9 + r, r * 2 + 1, 1, '#2e2630');
+    o.ebene(3);
     /* große Fellzelte: Stangen kreuzen sich oben, Rauch steigt auf */
     for (let i = 0, x = 16; x < W + 10; i++, x += 34) {
       const w = 8,
@@ -154,6 +228,7 @@ regKulisse('ba', {
       P(tx - 2, Y(13) - 4, 1, 2, '#e8e2d0');
       P(tx + 2, Y(13) - 4, 1, 2, '#e8e2d0');
     }
+    o.ebene(0);
     o.boden('#4a3b28', '#5c4a30');
     for (let x = 3; x < W; x += 7) if (kulH(x, 2) < 0.4) P(x, gy + 1, 3, 1, '#b9b4c6'); /* Schneereste */
   },
@@ -176,15 +251,19 @@ regKulisse('de', {
   platz(o) {
     const { P, W, gy, t, Y } = o;
     o.sky(['#07060f', '#0d0a1a', '#150f26', '#1f1433', '#2b1a40', '#3a2050']);
+    kulSterne(o, '#d8cfe8', 0, 0.45);
     /* Sichelmond */
     P(9, 3, 4, 4, '#d8cfe8');
     P(10, 2, 4, 4, '#0d0a1a');
+    kulVoegel(o, '#05040a'); /* Fledermäuse */
+    o.ebene(1);
     /* ferne Nadeln */
     for (let x = 1; x < W; x += 5) {
       const h = 9 + kulH(x, 3) * 13;
       P(x, Y(h), 2, gy - Y(h), '#120e1e');
       P(x, Y(h) - 3, 1, 3, '#120e1e');
     }
+    o.ebene(3);
     /* nahe Türme: schlank, mit Dornen, Fenster glimmen violett und türkis */
     const xs = [];
     for (let i = 0, x = 7; x < W + 6; i++, x += 17) {
@@ -218,6 +297,7 @@ regKulisse('de', {
       P(lx, by + 2, 1, 1, '#4bd8c6');
       o.a(1);
     }
+    o.ebene(0);
     o.boden('#14101c', '#2c2244');
     for (let x = 1; x < W; x += 3) P(x, gy - 2, 1, 2, '#1a1428'); /* Geländer */
     P(0, gy - 3, W, 1, '#221a34');
@@ -259,6 +339,7 @@ regKulisse('zw', {
       [15, 3, '#2a2c35', '#383b46', 5, 23],
       [27, 6, '#444752', '#5c606c', 0, 28]
     ].forEach(([sp, cw, c, hi, fuss, kopf], d) => {
+      o.ebene(d + 1);
       for (let x = d === 2 ? 9 : d === 1 ? 4 : 1; x < W + cw; x += sp) {
         const y0 = Y(kopf),
           y1 = Y(fuss);
@@ -273,14 +354,23 @@ regKulisse('zw', {
           o.a(0.55 + 0.35 * Math.sin(t * 1.1 + x));
           for (let k = 1; k < cw; k += 2) P(x + k, Y(14), 1, 2, '#5fb4e8'); /* Runen */
           o.a(1);
+          /* hohe Halle: an jeder vorderen Säule hängt ein Banner mit Rune */
+          if (o.hoch) {
+            P(x, Y(24), cw, 1, '#c9a24a');
+            for (let j = 0; j < 8; j++) P(x + 1, Y(24) + 1 + j, cw - 2, 1, j === 3 || j === 4 ? '#c9a24a' : '#3a5f8a');
+            P(x + 1, Y(24) + 9, 1, 1, '#3a5f8a');
+            P(x + cw - 2, Y(24) + 9, 1, 1, '#3a5f8a');
+          }
         }
       }
     });
+    o.ebene(0);
     /* Deckenbalken vorn */
     P(0, 0, W, 2, '#30333c');
     P(0, 2, W, 1, '#444752');
     o.boden('#2e3038', '#444752');
     for (let x = 0; x < W; x += 8) P(x, gy + 1, 1, o.H - gy, '#24262e'); /* Bodenplatten */
+    o.ebene(3);
     /* Feuerschalen zwischen den vorderen Säulen */
     for (let i = 0, x = 22; x < W; i++, x += 54) {
       o.schein(x + 1, gy - 5, 12, 0.6 + 0.2 * Math.sin(t * 8 + i));
@@ -312,19 +402,24 @@ regKulisse('or', {
   platz(o) {
     const { P, W, gy, t, Y } = o;
     o.sky(['#1a1210', '#2a1a14', '#3d2218', '#55291a', '#6e3420', '#8a4426']);
+    kulWolken(o, '#1a1210', 0.6); /* Rauch */
+    kulVoegel(o, '#0e0a08');
+    o.ebene(1);
     for (let x = 0; x < W; x += 3) P(x, Y(6 + 3 * Math.sin(x * 0.07)), 3, 10, '#2a1a14'); /* ferne Hügel */
     const stein = (x, y, w, h, k) => {
       P(x, y, w, h, '#2c2925');
       for (let r = 0; r * 3 < h; r++) for (let c = 0; c * 5 < w; c++) P(x + c * 5 + (r % 2 ? 2 : 0), y + r * 3, Math.min(4, w - c * 5), 2, kulH(r + k, c + k * 7) < 0.5 ? '#35312c' : '#3d3933');
     };
+    o.ebene(2);
     /* Ringmauer mit schiefen Zinnen */
     const my = Y(13);
     stein(0, my, W, gy - my, 1);
     for (let x = 0; x < W; x += 3) if ((x / 3) % 2 === 0) P(x, my - 2 - (kulH(x, 6) < 0.3 ? 1 : 0), 2, 3, '#4a4640');
     for (let x = 6; x < W; x += 13) P(x, my + 3, 1, 3, '#14100c'); /* Schießscharten */
+    o.ebene(3);
     /* Türme */
     for (let i = 0, x = 8; x < W + 6; i++, x += 38) {
-      const ty = Y(24);
+      const ty = Y(19 + Math.round(kulH(i, 9) * 6)); /* ungleich hohe Türme */
       stein(x, ty, 13, gy - ty, i + 3);
       P(x - 1, ty + 2, 15, 2, '#3a2a1c'); /* hölzerner Wehrgang */
       for (let k = 0; k < 13; k += 4) P(x + k, ty - 2 - (kulH(i, k) < 0.4 ? 1 : 0), 3, 3, '#55504a');
@@ -345,6 +440,7 @@ regKulisse('or', {
         P(gx + 9, gy - 12, 1, 4, '#e8e2d0');
       }
     }
+    o.ebene(0);
     o.boden('#3a2e22', '#4a3b28');
   },
   werk(o) {
@@ -377,12 +473,16 @@ regKulisse('he', {
       for (let y = 0; y < gy; y++) P(i * 26 - 20 + y * 0.7, y, 7, 1, '#ffffff');
     }
     o.a(1);
+    kulWolken(o, '#ffffff', 0.8);
+    kulVoegel(o, '#ffffff');
+    o.ebene(1);
     /* ferne Türme im Dunst */
     for (let x = 3; x < W; x += 7) {
       const h = 10 + kulH(x, 2) * 12;
       P(x, Y(h), 2, gy - Y(h), '#c9d9e8');
       P(x, Y(h) - 2, 1, 2, '#c9d9e8');
     }
+    o.ebene(3);
     /* nahe Türme: schlank und weiß, Fenster blau, Kuppel und Nadel, oben funkelt ein Stern */
     const xs = [];
     for (let i = 0, x = 6; x < W + 6; i++, x += 21) {
@@ -420,6 +520,7 @@ regKulisse('he', {
       P(x - 2, gy - 8, 5, 4, '#6fae5a');
       P(x - 1, gy - 9, 3, 1, '#8fc878');
     }
+    o.ebene(0);
     o.boden('#e8e2d0', '#ffffff');
     for (let x = 0; x < W; x += 6) P(x, gy + 1, 1, o.H - gy, '#d6d2c4');
   },
@@ -447,14 +548,19 @@ regKulisse('gr', {
   platz(o) {
     const { P, W, gy, t, Y } = o;
     o.sky(['#1a2018', '#222a1e', '#2e3424', '#3c3c28', '#4c4228', '#5e4a2a']);
+    kulSterne(o, '#c8d4b0', 0, 0.3);
+    kulVoegel(o, '#0c0e0a'); /* Krähen */
+    o.ebene(1);
     for (let x = 2; x < W; x += 7) {
       const h = 14 + kulH(x, 1) * 12;
       P(x, Y(h), 1 + (kulH(x, 2) < 0.4 ? 1 : 0), gy - Y(h), '#161a12'); /* ferne Stämme */
     }
+    o.ebene(2);
     /* Nebel zieht */
     o.a(0.22);
     for (let x = 0; x < W; x += 2) P(x, Y(8) + Math.round(Math.sin(x * 0.11 + t * 0.4) * 1.5), 2, 3, '#9aa48a');
     o.a(1);
+    o.ebene(3);
     /* Ast: schräge Stufen nach links oder rechts oben */
     const ast = (x, y, d, n, c) => {
       for (let k = 0; k < n; k++) P(x + d * k, y - Math.round(k * 0.8), 1, 1, c);
@@ -486,6 +592,7 @@ regKulisse('gr', {
       P(x + 9, gy - 2, 1, 2, '#d8cfb8'); /* Pilz */
       P(x + 8, gy - 3, 3, 1, '#8fe0a0');
     }
+    o.ebene(2);
     /* Irrlichter treiben */
     for (let k = 0; k < Math.max(3, Math.round(W / 34)); k++) {
       const wx = ((k * 37 + 20 + Math.sin(t * 0.3 + k * 2) * 14 + W) % W) | 0,
@@ -496,6 +603,7 @@ regKulisse('gr', {
       P(wx, wy, 1, 1, '#e8fff0');
       o.a(1);
     }
+    o.ebene(0);
     o.boden('#2a2a1a', '#3a3a22');
     for (let x = 4; x < W; x += 9) if (kulH(x, 5) < 0.5) P(x, gy + 1, 1, 1, '#c96f2a');
   },
@@ -524,18 +632,22 @@ regKulisse('mb', {
     o.a(0.5);
     P(W - 18, 4, 5, 5, '#c8d4b8'); /* Mond im Dunst */
     o.a(1);
+    kulWolken(o, '#0c1414', 0.6);
+    o.ebene(1);
     /* tote Bäume fern */
     for (let x = 9; x < W; x += 23) {
       const h = 12 + kulH(x, 4) * 8;
       P(x, Y(h), 1, gy - Y(h), '#121a18');
       for (let k = 0; k < 5; k++) P(x + (kulH(x, 5) < 0.5 ? k : -k), Y(h * 0.7) - k, 1, 1, '#121a18');
     }
+    o.ebene(2);
     /* Nebelbänke */
     for (let b = 0; b < 2; b++) {
       o.a(0.2);
       for (let x = 0; x < W; x += 2) P(x, Y(6 + b * 5) + Math.round(Math.sin(x * 0.09 + t * (0.3 + b * 0.2) + b * 3) * 1.5), 2, 2, '#a8b8a0');
     }
     o.a(1);
+    o.ebene(3);
     /* Steg auf Pfosten verbindet die Hütten */
     P(0, gy - 4, W, 1, '#3a3420');
     for (let x = 3; x < W; x += 10) P(x, gy - 4, 1, 4, '#2e2a1a');
@@ -555,12 +667,14 @@ regKulisse('mb', {
       o.a(1);
       for (let k = 0; k < 5; k++) P(x + 7, py - 1 + k, 2, 1, k % 2 ? '#3a3420' : '#2e2a1a'); /* Leiter */
     }
+    o.ebene(0);
     /* Schlamm, Tümpel mit Lichtreflexen */
     o.boden('#2a2a1c', '#3a3a26');
     for (let i = 0, x = 4; x < W; i++, x += 19) {
       P(x, gy + 1, 9, 2, '#1e3a3a');
       if (Math.sin(t * 1.5 + i * 2) > 0) P(x + 2 + (i % 3), gy + 1, 2, 1, '#4a7a70');
     }
+    kulSterne(o, '#d8e060', 0.55, 0.95); /* Glühwürmchen */
     /* Rohrkolben wiegen sich */
     for (let x = 2; x < W; x += 5) {
       if (kulH(x, 7) > 0.3) continue;
@@ -585,7 +699,7 @@ regKulisse('mb', {
       if (p < 0.25 && typeof bspr === 'function') {
         const q = p / 0.25,
           rx = x + 12 + (q < 0.5 ? q * 2 : 2 - q * 2) * 16;
-        bspr(o.g, BSPR.mouse[Math.floor(t * 8) % 2], Math.round(rx * o.u), Math.round(gy * o.u) - 3, { x: '#4a4034', o: '#e8d060', l: '#2a241c', t: '#6a5a48' }, q >= 0.5);
+        bspr(o.g, BSPR.mouse[Math.floor(t * 8) % 2], Math.round(o.sx(rx) * o.u), Math.round(gy * o.u) - 3, { x: '#4a4034', o: '#e8d060', l: '#2a241c', t: '#6a5a48' }, q >= 0.5);
       }
     }
   },
@@ -626,7 +740,11 @@ regKulisse('sr', {
       const hw = Math.round(Math.sqrt(sr * sr - r * r));
       P(sx - hw, sy + r, hw * 2 + 1, 1, '#fffbe0');
     }
+    kulWolken(o, '#ffffff', 0.5);
+    kulVoegel(o, '#5a3a1e'); /* Geier */
+    o.ebene(1);
     for (let x = 0; x < W; x += 2) P(x, Y(4 + 2 * Math.sin(x * 0.05) + Math.sin(x * 0.13)), 2, 8, '#e8cc8c'); /* Dünen */
+    o.ebene(3);
     /* Stufentempel: fünf Stufen, Treppe in der Mitte, Schrein mit Golddach */
     for (let i = 0, x = 26; x < W + 24; i++, x += 54) {
       const n = 5,
@@ -660,6 +778,7 @@ regKulisse('sr', {
       P(px - 3 + sw, gy - ph + 1, 1, 1, '#4a8a3a');
       P(px + 5 + sw, gy - ph + 1, 1, 1, '#4a8a3a');
     }
+    o.ebene(0);
     o.boden('#e0c080', '#f0d890');
     for (let x = 5; x < W; x += 11) P(x, gy + 1 + (x % 2), 3, 1, '#c9a25a');
   },

@@ -63,6 +63,6 @@ function forgeMountHTML(idx, sel) {
   const h = forgeMountCore(idx, sel);
   if (typeof forgeDeco !== 'function') return h;
   return h
-    .replace('class="fmount ', `class="fmount wk-${alcKind(sel) || 'kalt'}${FFX.on ? ' busy' : ''} `)
+    .replace('class="fmount ', `class="fmount wk-${alcKind(sel) || 'kalt'}${FFX.on ? ` busy" style="--sc:${FFX.c || '#ffd27a'}` : ''} `)
     .replace(/<\/div>$/, forgeDeco(sel) + forgeFxHTML() + '</div>');
 }
