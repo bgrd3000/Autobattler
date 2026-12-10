@@ -52,3 +52,22 @@ chk(/Fähigkeiten aus Gegenständen, Steinen und Charakter/.test(KZS.leere.d(2))
   const h = rulesHTML();
   chk(/Rollen-Symbole/.test(h) && /Rückmeldung/.test(h) && /baukasten/.test(h), 'Regeln: Rollen-Symbole, Rückmeldung, Baukasten');
 }
+/* Erzfeind: stärker nur in Schlachten gegen dich, nicht in Duellen der KI-Heere (Florens, 10.12.) */
+{
+  click('restart');
+  click('fac', 'zw');
+  const ai = S.ai[0];
+  const t = Object.keys(U).find(x => U[x].fac === ai.fac && U[x].tier === 1 && !U[x].king && !U[x].cre);
+  const u = mk(t, '');
+  u.pos = { x: 40, y: 30 };
+  ai.units = [...(ai.units || []), u];
+  S.nem = { ai: ai.n, fac: ai.fac, n: 'Testfeind', lv: 3 };
+  const gegenDich = bu(u, 1).max;
+  GLQ.duell = 1;
+  const imDuell = bu(u, 1).max;
+  GLQ.duell = 0;
+  S.nem = null;
+  const ohne = bu(u, 1).max;
+  chk(gegenDich > ohne && imDuell === ohne, `Erzfeind: gegen dich ${gegenDich} LP, im Duell der KI-Heere ${imDuell}, ohne ${ohne}`);
+  chk(GLQ.duell === 0 && typeof duelOne === 'function', 'Duell-Hülle setzt den Zähler zurück');
+}

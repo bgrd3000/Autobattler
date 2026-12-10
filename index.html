@@ -35227,7 +35227,7 @@ for (const f in VOLK) Object.assign(EVT, VOLK[f].events || {});
    ab zwei Narben aber +1 Mut (gezeichnet, aber zäh).
    ERZFEIND: Schlägt dich ein KI-Heer, wird sein Anführer dein Erzfeind (S.nem) – mit Namen und Beinamen. Jeder weitere
    Sieg über dich macht ihn stärker (Stufe 1–5: +10 % LP je Stufe, +1 Angriff je zwei Stufen, +1 Mut ab Stufe 2 für sein
-   ganzes Heer). Besiegst du ihn, fällt er; seine Waffe ist deine Trophäe, und der nächste, der dich schlägt, wird
+   ganzes Heer – nur in Schlachten gegen dich). Besiegst du ihn, fällt er; seine Waffe ist deine Trophäe, und der nächste, der dich schlägt, wird
    der neue Erzfeind. Nur Einzelspiel. */
 const GLQ = { vet: 3, fame: 5, scar: 0.35, nemMax: 5 };
 const GLADJ = ['Eisernen', 'Unbeugsamen', 'Roten', 'Grauen', 'Schwarzen', 'Letzten', 'Treuen', 'Wilden', 'Stillen', 'Verschworenen'];
@@ -35304,10 +35304,21 @@ function nemAfter(r) {
     S.glNemMsg = `${n}, Anführer ${prName('von', S.opp.n)}, hat dich geschlagen. Er ist jetzt dein Erzfeind.`;
   }
 }
-/* Stärke des Erzfeinds: an allen Regimentern seines Heeres (auch in Schlachten gegen andere KI-Heere) */
+/* Stärke des Erzfeinds: nur in Schlachten gegen dich, nicht gegen andere KI-Heere (Florens, 10.12., Multiple-Choice
+   „Bonus nur gegen dich“ – vorher gewann KI-Heer 1, dein erster Gegner und darum oft Erzfeind, 66 % aller Schlachten).
+   Schlachten der KI-Heere untereinander laufen über duelOne (33-campaign.js); währenddessen ruht der Bonus. */
+GLQ.duell = 0;
+duelOne = huelle('duelOne', duelOne, function (weiter, ...a) {
+  GLQ.duell++;
+  try {
+    return weiter(...a);
+  } finally {
+    GLQ.duell--;
+  }
+});
 EVB.push((u, b) => {
   const A = nemAI();
-  if (!A || !S.nem) return;
+  if (!A || !S.nem || GLQ.duell) return;
   if (!(A.units || []).includes(u) && !(A.army || []).includes(u) && !(u.nemOf === S.nem.ai)) return;
   const lv = S.nem.lv;
   evBuf(b, { hpP: 10 * lv, atk: lv >> 1, ld: lv >= 2 ? 1 : 0 });
@@ -35360,7 +35371,7 @@ const glRules = ul =>
   ul([
     `<b>Ruhmreiche Regimenter:</b> Jedes Regiment, das einen Sieg auf dem Feld übersteht, zählt ihn. Ab ${GLQ.vet} Siegen sind es <b>Veteranen</b> (+1 Mut), ab ${GLQ.fame} bekommen sie einen <b>Namen</b> („Die Eisernen von …“) und dazu +1 Angriff.`,
     `<b>Narben:</b> Verliert ein Regiment in einer verlorenen Schlacht die Hälfte seiner Männer, trägt es manchmal eine Narbe davon: je Narbe −5 % LP, ab zwei Narben aber +1 Mut.`,
-    `<b>Erzfeind:</b> Wer dich schlägt, wird dein Erzfeind – mit Namen. Jeder weitere Sieg über dich macht ihn stärker (bis Stufe ${GLQ.nemMax}: +10 % LP je Stufe, +1 Angriff je zwei Stufen, +1 Mut ab Stufe 2). Besiegst du ihn, ist seine Waffe deine Trophäe; der Nächste, der dich schlägt, wird der neue Erzfeind.`
+    `<b>Erzfeind:</b> Wer dich schlägt, wird dein Erzfeind – mit Namen. Jeder weitere Sieg über dich macht ihn stärker (bis Stufe ${GLQ.nemMax}: +10 % LP je Stufe, +1 Angriff je zwei Stufen, +1 Mut ab Stufe 2 – nur in Schlachten gegen dich). Besiegst du ihn, ist seine Waffe deine Trophäe; der Nächste, der dich schlägt, wird der neue Erzfeind.`
   ]);
 
 /* Autobattler · Schatzkarte und Artefakt-Sätze (Florens, 2.12.)

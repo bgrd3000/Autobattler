@@ -8,9 +8,9 @@
    Aufruf: node tools/balance.js [feldzüge] [runden]     (Standard 14, 10)
    Umgebung: JOBS=k/n (Teilauftrag, k ab 0), SEED, OUT (JSON), RD (Spielstand), PATCH,
              FOCUS=gr,mb (nur Schlachten mit diesen Völkern), NEM=1 (Erzfeind mitmessen, siehe unten)
-   Erzfeind (33-glory.js) ist abgeschaltet: wer den Spieler-Ersatz schlägt, wird Erzfeind und ist danach mit +10 % LP
-   je Stufe in allen Schlachten stärker – in Runde 1 trifft das immer KI-Heer 1. Mit Erzfeind gewann Sitz 1 66 %,
-   ohne 58 % (Fehlerrunde 10.12., 648 Schlachten). Ergebnisse vor dem 10.12. enthalten den Erzfeind.
+   Erzfeind (33-glory.js) ist abgeschaltet: wer den Spieler-Ersatz schlägt, wird Erzfeind. Bis 10.12. war er dann in
+   allen Schlachten stärker (Sitz 1 gewann 66 %, ohne Erzfeind 58 %); seitdem nur gegen den Spieler – die Schlachten
+   hier zählen wie Duelle der KI-Heere (GLQ.duell). Ergebnisse vor dem 10.12. enthalten den Erzfeind.
              node tools/balance.js report a.json b.json …   (Teilergebnisse zusammenfassen)
    Jeder Feldzug läuft in einem frisch geladenen Spiel – Läufe mit einem und mit mehreren Prozessen (JOBS) sind
    gleich (Fehlerrunde 10.12.). (Übernommen aus feature/voelker-schaerfen-zbd2, Patch.) */
@@ -112,7 +112,9 @@ globalThis.A = {
     const A1 = { ...A0, abs: 0, us: a.army.map(u => ({ ...u, pos: u.pos ? flipP(u.pos) : u.pos })) };
     const m = { ...S.map, mods: (S.map.mods || []).slice() };
     delete m._c; delete m._cl;
-    return battle(A1, aiSide(b), m, S.wx);
+    /* KI gegen KI wie ein Duell im Spiel: der Erzfeind ist hier nicht stärker (33-glory.js, GLQ.duell) */
+    if (typeof GLQ !== 'undefined') GLQ.duell = (GLQ.duell || 0) + 1;
+    try { return battle(A1, aiSide(b), m, S.wx); } finally { if (typeof GLQ !== 'undefined') GLQ.duell--; }
   }
 };`;
 /* Jeder Feldzug in einem frisch geladenen Spiel: sonst erben spätere Feldzüge Zwischenspeicher der früheren (z. B.
