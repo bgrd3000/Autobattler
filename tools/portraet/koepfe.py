@@ -65,8 +65,9 @@ def male(m):
     # Augenhöhle: Schatten unter der Braue und um das Auge
     for (dx, dy) in m.get('hoehle', [(-1, -1), (0, -1), (1, -1), (2, -1), (-1, 1), (0, 1), (1, 1), (2, 1)]):
         setze(ex + dx, ey + dy, 'z' if dy < 0 else 's', True)
-    for (dx, dy) in m['braue']:
-        setze(ex + dx, ey + dy, m.get('braue_farbe', 'j'))
+    # Braue: (dx, dy) in braue_farbe, oder (dx, dy, Zeichen) mit eigener Farbe (buschige Zwergenbrauen mit Schattenkante)
+    for b in m['braue']:
+        setze(ex + b[0], ey + b[1], b[2] if len(b) > 2 else m.get('braue_farbe', 'j'))
     # Auge: Iris 2 × 1 (Weiß, Lid und Pupille malt die Feinstufe)
     setze(ex, ey, 'e')
     setze(ex + 1, ey, 'e')
@@ -137,7 +138,10 @@ KOEPFE = {
     'headDwarf': dict(MANN,
         umriss=[(7, 3), (8, 7), (9, 10), (11, 12), (14, 13), (19, 13.5), (23, 13.5), (26, 12), (28, 10.5), (30, 8), (32, 5)],
         hals=(30, 35, 7), kiefer=23, auge=(16, 20),
-        braue=[(-2, -2), (-1, -2), (0, -2), (1, -2), (2, -2), (-1, -3), (0, -3), (1, -3)],
+        # buschige, überhängende Brauen (Florens 10.12.: Zwerg mit großem Bart brauchte sichtbare Brauen)
+        braue=[(-4, -4), (-3, -4), (-4, -3), (-3, -3), (-2, -3), (-1, -3), (0, -3), (1, -3), (2, -3),
+               (-3, -2), (-2, -2), (-1, -2), (0, -2), (1, -2), (2, -2), (3, -2),
+               (-2, -1, 'h'), (-1, -1, 'h'), (0, -1, 'h'), (1, -1, 'h'), (2, -1, 'h'), (3, -1, 'h')],
         braue_farbe='H', nase=(24, 2), mund=(27, 3), ohr=[(8, 17, 10, 23)]),
     # Ork (Florens' Vorlagen 23:43, nur Anregung): schmale Stirn, breiter, vorspringender Unterkiefer, schwerer Brauenwulst mit
     # tief liegenden Augen, breite flache Nase, Hauer aus dem Unterkiefer, spitze Ohren schräg nach oben

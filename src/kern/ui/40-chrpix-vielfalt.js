@@ -101,7 +101,7 @@ const CPX_VIEL = {
     he: ['earring', 'amulet', 'necklace', 'hairFeathers', 'monocle', 'schulterGold', 'schulterGold'],
     gr: ['eyesGlow', 'skullPauldron', 'chainNeck'],
     mb: ['eyepatch', 'bandage', 'chainNeck', 'skullPauldron'],
-    mage: ['eyesGlow', 'amulet', 'tattoo', 'blindfold']
+    mage: ['eyesGlow', 'amulet', 'tattoo'] /* Augenbinde nur noch im Baukasten: im Bild ein Balken (Florens 10.12.) */
   }
 };
 /* fester Zufall aus einem Text (FNV-1a), Folge mit xorshift */
