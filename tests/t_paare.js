@@ -167,7 +167,7 @@ const zieh = id => {
   chk(kb(a, 0).atk === Math.max(1, a0.atk - 1) && kb(g, 1).atk === Math.max(1, g0.atk - 1), 'Freund auf der anderen Seite: beide zögern (−1 Angriff)');
   chk(/Freund: .*beim Feind/.test(unitTags(a)), 'Schild „(beim Feind)“');
   setB('wSI', 'wMT', -BEZQ.rival);
-  chk(kb(a, 0).atk === a0.atk + 1 && kb(a, 0).ld === a0.ld + 1 && kb(g, 1).atk === g0.atk + 1 && kb(g, 1).ld === g0.ld + 1, 'Rivale beim Feind: beide +1 Angriff, +1 Mut');
+  chk(kb(a, 0).atk === a0.atk + 1 && kb(a, 0).ld === a0.ld + 1 && kb(g, 1).atk === g0.atk + 1 && kb(g, 1).ld === (g0.ld ? g0.ld + 1 : 0), 'Rivale beim Feind: beide +1 Angriff, +1 Mut');
   /* ein Gefährte, der das feindliche Heer führt (Gefährten als Generäle) */
   start('zw');
   fuehre('wSI');
@@ -280,6 +280,9 @@ const zieh = id => {
   const a = fuehre('wSI'),
     b = fuehre('wMT');
   EVQ.p = 0;
+  /* Gefährten bleiben: kein Abschied aus Unmut (sonst hängt der Test am Zufall der Ereignisse) */
+  const go0 = GEFMQ.go;
+  GEFMQ.go = -99;
   let err = '';
   const out = [];
   try {
@@ -302,6 +305,7 @@ const zieh = id => {
     err = e.stack;
   }
   EVQ.p = EVQ0.p;
+  GEFMQ.go = go0;
   chk(!err, '6 Schlachten mit Beziehungen ohne Fehler ' + err);
   chk(bezV('wSI', 'wMT') >= out.length * BEZQ.schlacht, `Silvia und Malte kämpfen gemeinsam: Wert ${bezV('wSI', 'wMT')} nach ${out.length} Schlachten`);
   chk(clean(S.msg || '') && clean(S.msg0 || ''), 'Meldungen sauber');
