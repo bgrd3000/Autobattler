@@ -7,33 +7,90 @@
    Die Beute wird beim Anzeigen der Kartenwahl ausgewürfelt (S.rwd[Karte]) und gilt für das gewählte Feld (S.rwdCur);
    nur ein Sieg bringt sie. Nur Einzelspiel. Die KI-Heere bekommen nach jedem Sieg ebenso Beute (bxAi). */
 const BEUTE = {
-  /* Art: Name, Anzeige, Grundgewicht */
+  /* Arten (Register): n Name, ic Zeichen, w Grundgewicht, lager – auch für KI-Heere (landet im Lager);
+     ok(i) – nur, wenn erfüllt; roll(i, X) – Inhalt (X = { big, late, B: Beute der Landschaft });
+     txt(b) – Anzeige; give(b) – vergeben, gibt den Text zurück ('' = nichts bekommen).
+     Weitere Arten: 33-beute-arten.js (Florens, 9.12.: „vielfältigere Belohnungen“) */
   k: {
-    rek: { n: 'Rekruten', ic: '⚑', w: 0 },
-    roh: { n: 'Rohstoffe', ic: '⛏', w: 3 },
-    el: { n: 'Grundstein', ic: '◆', w: 2 },
-    rel: { n: 'Gegenstand', ic: '⚔', w: 2 },
-    sel: { n: 'seltener Stein', ic: '✦', w: 0 }
+    rek: {
+      n: 'Rekruten',
+      ic: '⚑',
+      w: 0,
+      ok: () => typeof rekOn === 'function' && rekOn(),
+      roll: (i, X) => ({ n: BEUTE.rek * (X.big ? 2 : 1) }),
+      txt: b => `${b.n} Rekruten`,
+      give: b => ((S.rek = (S.rek || 0) + b.n), bxTxt(b))
+    },
+    roh: {
+      n: 'Rohstoffe',
+      ic: '⛏',
+      w: 3,
+      lager: 1,
+      roll: (i, X) => ({ st: X.B.raw[rnd(X.B.raw.length)], n: X.big ? 3 : 2, q: (X.late ? 3 : 2) + (X.big ? 1 : 0) }),
+      txt: b => bxStTxt(b, ''),
+      give: b => bxStGive(b)
+    },
+    el: {
+      n: 'Grundstein',
+      ic: '◆',
+      w: 2,
+      lager: 1,
+      roll: (i, X) => ({ st: X.B.el, n: 1, q: X.big || X.late ? 3 : 2 }),
+      txt: b => bxStTxt(b, 'Grundstein '),
+      give: b => bxStGive(b)
+    },
+    rel: {
+      n: 'Gegenstand',
+      ic: '⚔',
+      w: 2,
+      lager: 1,
+      roll: (i, X) => {
+        const q = (X.late ? 4 : 3) + (X.big ? 1 : 0);
+        return { r: evRel('', q), q };
+      },
+      txt: b => `${RELI[b.r] ? RELI[b.r].n : 'Gegenstand'} (Güte ${b.q})`,
+      give: b => (b.r ? (S.stash.push({ type: 'rel', r: b.r, q: b.q }), bxTxt(b)) : '')
+    },
+    sel: {
+      n: 'seltener Stein',
+      ic: '✦',
+      w: 0,
+      lager: 1,
+      roll: (i, X) => ({ st: X.B.sel, n: 1, q: 1 }),
+      txt: b => bxStTxt(b, 'seltener Stein '),
+      give: b => bxStGive(b)
+    }
   },
   /* Gewicht dazu je Gelände der Karte (MAPS[i][Gelände] nicht leer) und je Landschaft */
   feat: { village: { rek: 4, roh: 1 }, fields: { rek: 3 }, hills: { roh: 2 }, rubble: { roh: 2 }, ruins: { rel: 4 }, swamp: { rel: 2, el: 1 }, lava: { el: 3, sel: 1 }, forest: { roh: 1 } },
+  /* Gewicht dazu auf großen Feldern (seltener Stein nur dort) */
+  big: { sel: 2 },
+  nurGross: ['sel'],
   bio: bioTeil('beute'),
   rek: 80 /* Rekruten; großes Feld ×2 */,
-  big: 2 /* großes Feld: seltener Stein möglich (Gewicht) */
+  /* Haken der Kartenwahl: vor(ropts) – vor dem Würfeln (darf Felder tauschen); nach() – danach */
+  vor: [],
+  nach: []
 };
+/* Steine: Text und Vergabe */
+const bxStTxt = (b, pre) => `${b.n > 1 ? b.n + '× ' : ''}${pre}${RES[b.st].n} (Güte ${b.q})`,
+  bxStGive = b => {
+    for (let j = 0; j < b.n; j++) S.stash.push({ type: 'st', k: b.st, q: b.q });
+    return bxTxt(b);
+  };
 const bxOn = () => !!S && !S.mp,
   bxBio = i => BEUTE.bio[bioOf(i)] || BEUTE.bio[''],
-  /* Gewichte der Arten für Karte i */
-  bxW = i => {
+  /* Gewichte der Arten für Karte i (ai: nur Arten, die ins Lager gehen) */
+  bxW = (i, ai) => {
     const M = MAPS[i],
       w = {};
     for (const k in BEUTE.k) w[k] = BEUTE.k[k].w;
-    const add = o => Object.entries(o || {}).forEach(([k, v]) => (w[k] += v));
+    const add = o => Object.entries(o || {}).forEach(([k, v]) => k in w && (w[k] += v));
     for (const f in BEUTE.feat) if (M[f] && M[f].length) add(BEUTE.feat[f]);
     add(bxBio(i).w);
-    if (M.big) w.sel += BEUTE.big;
-    else w.sel = 0;
-    if (!(typeof rekOn === 'function' && rekOn())) w.rek = 0;
+    if (M.big) add(BEUTE.big);
+    else BEUTE.nurGross.forEach(k => (w[k] = 0));
+    for (const k in w) if ((ai && !BEUTE.k[k].lager) || (BEUTE.k[k].ok && !BEUTE.k[k].ok(i))) w[k] = 0;
     return w;
   },
   bxPick = (w, not) => {
@@ -44,45 +101,18 @@ const bxOn = () => !!S && !S.mp,
     for (const k of L) if ((y -= w[k]) < 0) return k;
     return L[0];
   },
-  /* Beute würfeln: Art und Inhalt */
-  bxRoll = (i, not = []) => {
-    const k = bxPick(bxW(i), not),
-      B = bxBio(i),
-      big = !!MAPS[i].big,
-      late = S.round >= 10;
-    if (k === 'rek') return { k, n: BEUTE.rek * (big ? 2 : 1) };
-    if (k === 'roh') return { k, st: B.raw[rnd(B.raw.length)], n: big ? 3 : 2, q: (late ? 3 : 2) + (big ? 1 : 0) };
-    if (k === 'el') return { k, st: B.el, n: 1, q: big || late ? 3 : 2 };
-    if (k === 'sel') return { k, st: B.sel, n: 1, q: 1 };
-    const q = (late ? 4 : 3) + (big ? 1 : 0);
-    return { k: 'rel', r: evRel('', q), q };
+  /* Beute würfeln: Art und Inhalt (not: diese Arten möglichst nicht; ai: nur Lager-Arten) */
+  bxRoll = (i, not = [], ai = false) => {
+    const k = bxPick(bxW(i, ai), not);
+    return { k, ...BEUTE.k[k].roll(i, { big: !!MAPS[i].big, late: S.round >= 10, B: bxBio(i) }) };
   },
-  /* Text: „2× Eisen (Güte 2)“; b.plus = zweite Beute (neutrale Heere, 33-neutral.js) */
-  bxTxt = b =>
-    !b
-      ? ''
-      : b.plus
-        ? `${bxTxt({ ...b, plus: null })} + ${bxTxt(b.plus)}`
-        : b.k === 'rek'
-        ? `${b.n} Rekruten`
-        : b.k === 'rel'
-          ? `${RELI[b.r] ? RELI[b.r].n : 'Gegenstand'} (Güte ${b.q})`
-          : `${b.n > 1 ? b.n + '× ' : ''}${b.k === 'el' ? 'Grundstein ' : b.k === 'sel' ? 'seltener Stein ' : ''}${RES[b.st].n} (Güte ${b.q})`;
+  /* Text: „2× Eisen (Güte 2)“; b.plus = zweite Beute (neutrale Heere, Wagnis) */
+  bxTxt = b => (!b ? '' : b.plus ? `${bxTxt({ ...b, plus: null })} + ${bxTxt(b.plus)}` : BEUTE.k[b.k] ? BEUTE.k[b.k].txt(b) : '');
 /* Beute vergeben (nach einem Sieg) */
 function bxGive(b) {
   if (!b) return '';
   if (b.plus) return [bxGive({ ...b, plus: null }), bxGive(b.plus)].filter(Boolean).join(' + ');
-  if (b.k === 'rek') {
-    S.rek = (S.rek || 0) + b.n;
-    return bxTxt(b);
-  }
-  if (b.k === 'rel') {
-    if (!b.r) return '';
-    S.stash.push({ type: 'rel', r: b.r, q: b.q });
-    return bxTxt(b);
-  }
-  for (let j = 0; j < b.n; j++) S.stash.push({ type: 'st', k: b.st, q: b.q });
-  return bxTxt(b);
+  return BEUTE.k[b.k] ? BEUTE.k[b.k].give(b) || '' : '';
 }
 
 /* ── Anschlüsse ── */
@@ -92,6 +122,7 @@ function bxGive(b) {
     weiter();
     S.rwd = {};
     if (!bxOn() || S.phase !== 'route' || !S.ropts) return;
+    BEUTE.vor.forEach(f => f(S.ropts));
     const had = [];
     for (const i of S.ropts) {
       if ((S.rspec && S.rspec.i === i) || S.hort === i || MAPS[i].site) continue;
@@ -100,6 +131,7 @@ function bxGive(b) {
       S.rwd[i] = b;
       had.push(b.k);
     }
+    BEUTE.nach.forEach(f => f());
   });
   route = huelle('route', route, function (weiter, i) {
     S.rwdCur = bxOn() && S.rwd ? S.rwd[i] || null : null;
@@ -120,7 +152,7 @@ hookOn('battle', r => {
 /* KI-Heere: nach jedem Sieg dieselbe Art Beute vom Schlachtfeld (Florens, 3.12., 09:43) – in ihr Lager (Steine, Gegenstände) */
 function bxAi(h) {
   if (!bxOn() || !h || h === S || !S.map || MAPS[S.map.i].site) return;
-  const b = bxRoll(S.map.i);
+  const b = bxRoll(S.map.i, [], true);
   if (b.k === 'rek') h.rek = (h.rek || 0) + b.n;
   else if (b.k === 'rel') b.r && (h.rels = h.rels || []).push(b.r);
   else for (let j = 0; j < b.n; j++) (h.stash = h.stash || []).push({ type: 'st', k: b.st, q: b.q });
@@ -146,5 +178,7 @@ hookOn('newRun', () => {
 });
 const bxRules = ul =>
   ul([
-    `<b>Beute je Schlachtfeld:</b> In der Kartenwahl steht bei jedem Feld, was ein Sieg dort einbringt; verlierst du, gibt es nichts. Die Beute passt zum Gelände: ${typeof REKO !== 'undefined' ? `Dörfer und Felder geben ${BEUTE.rek} Rekruten (nur mit der Spieloption Rekruten), ` : ''}Berge und Geröll Rohstoffe, Ruinen und Sümpfe Gegenstände, Lava Grundsteine; welche Rohstoffe und welcher Grundstein, hängt an der Landschaft. Große Felder geben mehr und manchmal einen seltenen Stein. Ab Schlacht 10 steigt die Güte. Besondere Schlachtfelder und der Drachenhort haben ihre eigene Belohnung. Die KI-Heere bekommen nach ihren Siegen ebenso Beute.`
+    `<b>Beute je Schlachtfeld:</b> In der Kartenwahl steht bei jedem Feld, was ein Sieg dort einbringt; verlierst du, gibt es nichts. Die Beute passt zum Gelände: ${typeof REKO !== 'undefined' ? `Dörfer und Felder geben ${BEUTE.rek} Rekruten (nur mit der Spieloption Rekruten), ` : ''}Berge und Geröll Rohstoffe, Ruinen und Sümpfe Gegenstände, Lava Grundsteine; welche Rohstoffe und welcher Grundstein, hängt an der Landschaft. Große Felder geben mehr und manchmal einen seltenen Stein. Ab Schlacht 10 steigt die Güte. Besondere Schlachtfelder und der Drachenhort haben ihre eigene Belohnung. Die KI-Heere bekommen nach ihren Siegen ebenso Beute (nur Rohstoffe, Steine und Gegenstände).`,
+    ...(typeof bxRules2 === 'function' ? bxRules2(x => x) : []),
+    ...(typeof wagRules === 'function' ? wagRules(x => x) : [])
   ]);
