@@ -4,8 +4,9 @@
    - Fünf Orte (src/inhalt/orte/ort-el*.js), je Grund-Element einer: Feuer, Wasser, Luft, Erde, Dunkelheit. Sie kommen
      wie alle besonderen Orte selten in die Kartenwahl und sind einmalig je Feldzug (33-sites2.js).
    - Wer dort siegt, beschwört ein Elementar dieses Elements in die Reserve. Je Güte eines Element-Steins ein Elementar:
-     Güte 1 → Stufe 1 (z. B. Salamander), Güte 2 → Stufe 2 (Feuerelementar), Güte 3 → Stufe 3 (Phönix). Der beste
-     passende Stein im Lager wird verbraucht; ohne Stein ruft der Ort selbst ein Elementar der Stufe ELOQ.ohne.
+     Güte 1 → Stufe 1 (z. B. Salamander), Güte 2 → Stufe 2 (Feuerelementar), Güte 3 → Stufe 3 (Phönix). Verbraucht
+     wird der passende Stein, der die höchste Stufe erreicht – bei mehreren der kleinste (10.12.: vorher auch Güte 6);
+     ohne Stein ruft der Ort selbst ein Elementar der Stufe ELOQ.ohne.
    - Ein KI-Heer, das den Ort gewinnt, bekommt ein Elementar der Stufe ELOQ.ki. */
 
 const ELOQ = { ohne: 1, ki: 2 };
@@ -20,10 +21,14 @@ function elOrtWin(K, k, who) {
     if (t) who.units.push(mk(t, ''));
     return {};
   }
-  /* bester passender Stein im Lager */
+  /* passender Stein im Lager: die höchste erreichbare Stufe (Güte bis 3); reichen mehrere dafür, der kleinste –
+     ein Stein der Güte 4–6 wird nicht verbraucht, wenn einer der Güte 3 genügt */
+  const sq = s => Math.min(3, stQ(s));
   let i = -1;
   S.stash.forEach((s, j) => {
-    if (s && s.type === 'st' && s.k === K && (i < 0 || stQ(s) > stQ(S.stash[i]))) i = j;
+    if (!s || s.type !== 'st' || s.k !== K) return;
+    const b = i >= 0 && S.stash[i];
+    if (!b || sq(s) > sq(b) || (sq(s) === sq(b) && stQ(s) < stQ(b))) i = j;
   });
   const q = i >= 0 ? Math.min(3, stQ(S.stash[i])) : ELOQ.ohne,
     t = elOrtT(el, q);
