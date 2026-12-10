@@ -112,11 +112,17 @@ regVolkTeil('he', {
   /* Bildstreifen unter den Reitern und Heerlager (42-tabscene-volk.js): Gestalt, Farben, Zeltform */
   bildstreifen: {
     fig: 'elf',
+    /* feine Gestalt im PC-Streifen (42-tabscene-figuren.js): hoher Helm mit Kamm, lange Robe, Brustpanzer, Umhang
+       (Florens, 10.12.: „gerne warhammer stil übernehmen. hohe helme, roben“) */
+    gestalt: 'hochelf',
+    metal: '#d8dce6',
+    cloak: '#2a5aa8',
+    plume: '#e8e8f0',
     skin: '#ecd2b4',
     hair: '#f0d890',
     flag: ['#e8e8f0', '#2a5aa8'],
-    cloth: ['#e0e0ea', '#2a5aa8', '#4a8a7a', '#b8c0d0'],
-    helm: '#e0c060',
+    cloth: ['#8a2a34', '#e0e0ea', '#2a5aa8', '#6a1f28'],
+    helm: '#d8dce6',
     wood: ['#6a6a78', '#80808e'],
     sky: ['#14203c', '#1c2c50', '#2a3c66', '#3e5078', '#5a6888', '#7c8494'],
     tent: 'pav',

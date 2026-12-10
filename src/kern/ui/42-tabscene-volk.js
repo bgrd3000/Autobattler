@@ -58,13 +58,16 @@ function tsManFolk(g, px, F, x, y, c, f, hat) {
     px(g, x + 2, y - 7, 1, 1, '#e8e2d0');
     legs(2);
   } else if (F.fig === 'elf') {
-    /* schlank und einen Kopf größer, langes Haar */
+    /* schlank und einen Kopf größer, langes Haar oder hoher Helm, Robe bis zum Boden (Florens, 10.12.: „hohe helme, roben“) */
     px(g, x, y - 10, 3, 3, F.skin);
     px(g, x, y - 11, 3, 1, hat || F.hair);
     if (!hat) px(g, x - 1, y - 10, 1, 4, F.hair);
-    else px(g, x + 1, y - 12, 1, 1, hat);
-    px(g, x, y - 7, 3, 4, c);
-    legs(3);
+    else {
+      px(g, x + 1, y - 13, 1, 2, hat);
+      px(g, x - 1, y - 12, 1, 1, F.plume || hat);
+    }
+    px(g, x, y - 7, 3, 5, c);
+    px(g, x - (f ? 0 : 1), y - 2, 4 + (f ? 0 : 1), 2, c);
   } else if (F.fig === 'tree') {
     /* Rindenhaut, Geweih aus Ästen */
     px(g, x, y - 9, 3, 3, F.skin);
