@@ -40179,7 +40179,9 @@ function bossHerr(P, ref) {
       return u;
     }),
     V = Math.max(neuVal(ref && ref.army) || 0, neuVal(src)) * BOSSQ.herr;
-  for (let k = 0; k < 4 && us.length && neuVal(us) < V; k++) {
+  /* bis zu 8 Klone (vorher 4): seit den neuen Bäumen (10.12.) bestehen KI-Heere öfter aus billigen Stufe-1-Regimentern,
+     4 Klone reichten dann nicht bis zum BOSSQ.herr-fachen Wert (t_boss) */
+  for (let k = 0; k < 8 && us.length && neuVal(us) < V; k++) {
     const c = bossClone(us[rnd(us.length)]);
     c.uid = S.uid++;
     c.ch = null;
