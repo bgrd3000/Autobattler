@@ -27,3 +27,7 @@ const f={fly:true,ac:'h',cp:0,ph:0};let w=0,l=guFrame(f,true,0);for(let t=0;t<40
 chk(w>=2&&w<=4,'Flieger schlagen in 4 s 2–4-mal mit den Flügeln: '+w);
 // Einzelmodelle (Riesen, Bosse, Elementare): fester Maßstab des Fußvolks statt der Markengröße
 chk(Math.abs(pxSoloSz({px:true,bez:17.5})/17.5-0.89/6.5)<1e-9&&pxSoloSz(null)===0,'Einzelmodell: Pixel-Maßstab wie beim Fußvolk');
+// Armeefarbe: JS-Rampe wie farben.rampe() in Python (Stofftöne des eigenen Heeres) – sonst fände der Tausch nichts
+chk(JSON.stringify(pxRampe('#6c2230'))===JSON.stringify(PX_STOFF0),'Rampe der Seitenfarbe wie im Generator: '+JSON.stringify(pxRampe('#6c2230')));
+chk(JSON.stringify(pxRampe('#2f5fa8'))===JSON.stringify([[22,45,86],[35,69,124],[47,95,168],[85,148,201]]),'Rampe Königsblau wie im Generator');
+chk(typeof pxFarbe==='function'&&(typeof armK!=='function'||armK()!=='perg'||pxFarbe()===''),'Pergament: keine Umfärbung');

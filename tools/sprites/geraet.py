@@ -98,7 +98,10 @@ def kanone(bild, spec):
         x = (i - (n - 1) / 2) * (1.5 if n > 1 else 0)
         r = 1.05 if n == 1 else 0.62
         a = np.array([x, -3.4 + rueck, 6.4]); b = a + R @ np.array([0, 11.5 if n == 1 else 10.0, 0])
-        F += [kapsel(a, b, r * 1.25, lauf, r), kapsel(b - R @ np.array([0, 0.8, 0]), b, r * 1.25, lauf, r * 1.25)]
+        ax = R @ np.array([0, 1.0, 0])
+        # flache Mündung mit dunklem Loch (Florens 10.12.: „Die Kanone braucht ein Loch vorne“)
+        F += [kapsel(a, b - ax * r, r * 1.25, lauf, r), zyl(b - ax * 0.2, r * 1.38, 0.6, lauf, ax),
+              zyl(b + ax * 0.35, r * 0.88, 0.1, 'dunkel', ax)]
         if n == 1:
             F += [kapsel(a + R @ np.array([0, s, 0]), a + R @ np.array([0, s + 0.6, 0]), r * 1.45, lauf) for s in (1.0, 5.5)]
             F.append(kugel(a - R @ np.array([0, 1.0, 0]), 1.0, lauf))
@@ -272,6 +275,42 @@ def dampfwagen(bild, spec):
     return F
 
 
+def festungswagen(bild, spec):
+    """Wandelnde Festung der Zwerge (Florens 10.12.: „ein dampf Wagen voller schützen“): Dampfwagen mit Kessel und
+    Schornstein vorn, dahinter eine gepanzerte Kampfplattform mit Zinnenbrüstung, darauf drei Armbrustschützen."""
+    gang = bild in (1, 2)
+    F = []
+    for k in (-1, 1):
+        for y in (-5.0, 0.4, 5.6):
+            _rad((k * 5.6, y, 2.6), 2.6, F, 'eisen')
+    F += [kasten((0, 0.2, 4.4), (5.0, 8.2, 0.9), 'holz', rund=0.25),  # Fahrgestell
+          kasten((0, 7.4, 3.6), (4.2, 1.0, 1.2), 'eisen', rund=0.3),  # Rammsporn
+          zyl((0, 5.4, 7.6), 3.0, 3.6, 'bronze', (0, 1, 0)), zyl((0, 7.6, 7.6), 3.2, 0.35, 'gold', (0, 1, 0)),
+          zyl((0, 3.2, 7.6), 3.2, 0.35, 'gold', (0, 1, 0)),
+          zyl((0, 5.0, 12.2), 0.9, 2.4, 'eisen'), zyl((0, 5.0, 14.6), 1.25, 0.35, 'gold')]
+    if gang or bild == 5:
+        F += [kugel((0.3 * (bild - 1.5), 4.6 - i * 1.5, 16.0 + i * 1.6), 1.2 + i * 0.45, 'rauch') for i in range(3)]
+    # Kampfplattform: Boden, Brüstung mit Zinnen ringsum (vorn niedriger, damit die Schützen über den Kessel zielen)
+    F += [kasten((0, -2.4, 6.0), (5.2, 4.8, 0.6), 'holz', rund=0.2)]
+    for k in (-1, 1):
+        F.append(kasten((k * 5.0, -2.4, 8.4), (0.45, 4.8, 1.9), 'eisen', rund=0.15))
+    F.append(kasten((0, -7.0, 8.4), (5.2, 0.45, 1.9), 'eisen', rund=0.15))
+    for x in (-4.2, -1.4, 1.4, 4.2):
+        F.append(kasten((x, -7.0, 10.7), (0.6, 0.5, 0.5), 'eisen', rund=0.1))
+    for y in (-5.6, -2.4, 0.8):
+        for k in (-1, 1):
+            F.append(kasten((k * 5.0, y, 10.7), (0.5, 0.6, 0.5), 'eisen', rund=0.1))
+    F += [kasten((k * 5.05, -2.4, 9.2), (0.12, 4.0, 0.25), 'gold', rund=0.05) for k in (-1, 1)]
+    F = skaliere(F, spec.get('gross', 1.0))
+    # drei Schützen: Stehen beim Fahren, sonst Anlegen/Schuss/Nachladen wie Fußvolk
+    b = 0 if gang else bild
+    sch = spec['schuetzen']
+    g = spec.get('gross', 1.0)
+    for x, y in ((-2.6, -1.0), (2.6, -1.0), (0.0, -4.6)):
+        F += _mann(sch, (x * g, y * g, 6.3 * g), 0, b)
+    return F
+
+
 def festung(bild, spec):
     """Wandelnde Festung: Rundturm auf vier stampfenden Eisenbeinen, Kanone und Banner oben."""
     sw = {1: 1.0, 2: -1.0}.get(bild, 0.0)
@@ -340,5 +379,5 @@ def kessel(bild, spec):
 GERAETE = {
     'bolzenorgel': lambda bild, spec: bolzenorgel(bild, spec['bedienung']),
     'kanone': kanone, 'raketen': raketen, 'katapult': katapult, 'balliste': balliste, 'moerser': moerser,
-    'glocke': glocke, 'spiegel': spiegel, 'dampfwagen': dampfwagen, 'festung': festung, 'karren': karren, 'kessel': kessel,
+    'glocke': glocke, 'spiegel': spiegel, 'dampfwagen': dampfwagen, 'festung': festung, 'festungswagen': festungswagen, 'karren': karren, 'kessel': kessel,
 }

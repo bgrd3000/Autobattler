@@ -12,7 +12,15 @@ from raster import ell, kugel, kapsel, kasten, dreh_x, dreh_y
 
 
 def _busch(spec, a, b, r=0.75, r2=0.4):
-    return [kapsel(a, b, r, spec['busch'], r2)] if spec.get('busch') else []
+    if not spec.get('busch'):
+        return []
+    if spec.get('wehend'):  # langer, nach hinten wehender Helmbusch (Ork-Ritter Stufe 3, Florens 10.12.)
+        a = np.asarray(a, float)
+        P = [a, a + np.array([0, -1.6, 1.6]), a + np.array([0.3, -4.2, 1.2]), a + np.array([0.8, -6.8, -0.6]),
+             a + np.array([1.4, -8.8, -2.8])]
+        rs = (r * 1.1, r * 1.15, r * 0.95, r * 0.7, 0.2)
+        return [kapsel(P[i], P[i + 1], rs[i], spec['busch'], rs[i + 1]) for i in range(4)]
+    return [kapsel(a, b, r, spec['busch'], r2)]
 
 
 def elfenhelm(spec):

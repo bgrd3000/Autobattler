@@ -32,6 +32,90 @@ const pxEintrag = t => {
   return null;
 };
 
+/* Armeefarbe auf den Pixel-Figuren (Florens 10.12., Wahl „Ja, Stoff in Armeefarbe“): die vier Stofftöne des eigenen
+   Heeres (tools/sprites/farben.py: rampe(SEITE[0].stoff)) werden beim Laden gegen eine Rampe aus der Armeefarbe
+   (armF(0).fl, 40-armeefarbe.js) getauscht. Pergament = bisherige Farben, nichts zu tauschen. Der Gegner bleibt hell. */
+const PX_STOFF0 = [
+  [55, 16, 31],
+  [80, 25, 41],
+  [108, 34, 48],
+  [171, 60, 76]
+];
+/* farben.rampe() nachgebaut: 4 Stufen, Schatten ins Blau, Licht ins Warme (colorsys-HLS wie in Python) */
+function pxRampe(hex) {
+  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255),
+    mx = Math.max(...c),
+    mn = Math.min(...c),
+    l = (mx + mn) / 2;
+  let h = 0,
+    s = 0;
+  if (mx !== mn) {
+    s = l <= 0.5 ? (mx - mn) / (mx + mn) : (mx - mn) / (2 - mx - mn);
+    const [rc, gc, bc] = c.map(v => (mx - v) / (mx - mn));
+    h = (((c[0] === mx ? bc - gc : c[1] === mx ? 2 + rc - bc : 4 + gc - rc) / 6) % 1 + 1) % 1;
+  }
+  const schieb = (hue, ziel, f) => (hue + ((((ziel - hue + 0.5) % 1) + 1) % 1 - 0.5) * f + 1) % 1,
+    v = (m1, m2, x) => ((x = ((x % 1) + 1) % 1), x < 1 / 6 ? m1 + (m2 - m1) * x * 6 : x < 0.5 ? m2 : x < 2 / 3 ? m1 + (m2 - m1) * (2 / 3 - x) * 6 : m1),
+    rgb = (hh, ll, ss) => {
+      if (!ss) return [ll, ll, ll];
+      const m2 = ll <= 0.5 ? ll * (1 + ss) : ll + ss - ll * ss,
+        m1 = 2 * ll - m2;
+      return [v(m1, m2, hh + 1 / 3), v(m1, m2, hh), v(m1, m2, hh - 1 / 3)];
+    };
+  return [
+    [0.5, 0.1, 1.05],
+    [0.74, 0.05, 1.0],
+    [1.0, 0.0, 1.0],
+    [1.22, -0.05, 0.92]
+  ].map(([lf, hs, sf]) => {
+    const hh = hs > 0 ? schieb(h, 0.66, hs) : schieb(h, 0.12, -hs),
+      ll = lf <= 1 ? Math.min(0.95, l * lf) : Math.min(0.95, l + (1 - l) * (lf - 1) * 1.1);
+    return rgb(hh, ll, Math.min(1, s * sf)).map(x => Math.max(0, Math.min(255, Math.round(x * 255))));
+  });
+}
+/* gewählte Armeefarbe als Schlüssel ('' = Pergament: nichts tauschen) */
+const pxFarbe = () => (typeof armK === 'function' && armK() !== 'perg' && typeof armF === 'function' ? armF(0).fl : '');
+/* Bildseite mit getauschten Stofftönen als Canvas; ohne Tausch oder wenn es scheitert das Bild selbst */
+function pxUmfaerben(img, fl) {
+  if (!fl || typeof document === 'undefined') return img;
+  try {
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth || img.width;
+    c.height = img.naturalHeight || img.height;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    const D = g.getImageData(0, 0, c.width, c.height),
+      d = D.data,
+      Z = pxRampe(fl),
+      key = q => (q[0] << 16) | (q[1] << 8) | q[2],
+      M = new Map(PX_STOFF0.map((q, i) => [key(q), Z[i]]));
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] !== 255) continue;
+      const z = M.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
+      if (z) {
+        d[i] = z[0];
+        d[i + 1] = z[1];
+        d[i + 2] = z[2];
+      }
+    }
+    g.putImageData(D, 0, 0);
+    return c;
+  } catch (e) {
+    console.warn('Pixel-Sprites: Armeefarbe nicht anwendbar', e);
+    return img;
+  }
+}
+/* Armeefarbe geändert: geladene Bildseiten verwerfen, beim nächsten Zeichnen neu laden */
+function pxFarbePruefen() {
+  const f = pxFarbe();
+  if (PXS.farbe === undefined) PXS.farbe = f;
+  if (PXS.farbe === f) return;
+  PXS.farbe = f;
+  PXS.tex.clear();
+  PXS.laed.clear();
+  for (const v in PXS.V) delete PXS.V[v].src;
+}
+
 /* Bildseiten eines Volkes laden: scharfe Pixel beim Vergrößern, weich (Mipmaps) beim Verkleinern */
 function pxLaden(volk) {
   if (PXS.laed.has(volk) || typeof PIXI === 'undefined' || typeof Image === 'undefined') return;
@@ -43,7 +127,7 @@ function pxLaden(volk) {
     const img = new Image();
     img.onload = () => {
       try {
-        d.src[i] = new PIXI.ImageSource({ resource: img, autoGenerateMipmaps: true, scaleMode: 'nearest' });
+        d.src[i] = new PIXI.ImageSource({ resource: pxUmfaerben(img, PXS.farbe), autoGenerateMipmaps: true, scaleMode: 'nearest' });
         d.src[i].style.minFilter = 'linear';
         d.src[i].style.mipmapFilter = 'linear';
       } catch (e) {
@@ -65,6 +149,7 @@ function pxFrames(t, side) {
   if (!PXS.on) return null;
   const E = pxEintrag(t);
   if (!E || PXS.fehl.has(E.volk)) return null;
+  pxFarbePruefen();
   const key = t + '|' + side;
   let F = PXS.tex.get(key);
   if (F) return F;

@@ -16,8 +16,9 @@ spec (aus voelker/<kürzel>.py):
            Riesen und Wesen – Beinlänge, Größe, Breite, Kopfform, Schwanz
   bart     'kurz' | 'lang' | 'zopf' (Zwerge, Barbaren); schild: True | 'rund' | 'drachen' | 'turm'
 """
+import math
 import numpy as np
-from raster import ell, kugel, kapsel, kasten, dreh_x, dreh_z, norm, skaliere
+from raster import ell, kugel, kapsel, kasten, dreh_x, dreh_y, dreh_z, norm, skaliere
 from waffen import waffe
 from haltung import haltung
 import gestalt as gs
@@ -135,6 +136,13 @@ def _rumpf(spec, g, dz):
     if 'koecher' in spec.get('extra', ()):
         F += [kapsel((-1.6, -2.1, 13.5), (1.4, -2.3, 19.8), 0.9, 'leder', 1.0)]
         F += [kapsel((1.4 + i * 0.4, -2.3, 19.6), (1.9 + i * 0.5, -2.5, 21.6), 0.3, 'feder', 0.25) for i in range(3)]
+    if 'lumpen' in spec.get('extra', ()):  # abgewrackt (Moorbrut, Florens 10.12.): Fetzen, Flicken, Verband
+        for i, (x, y, l) in enumerate(((-1.9, 0.9, 3.4), (-0.7, 1.55, 2.4), (0.6, 1.6, 3.8), (1.8, 1.0, 2.0),
+                                       (2.1, -0.8, 3.0), (0.2, -1.6, 2.6), (-1.8, -1.1, 3.6))):
+            F.append(kasten((x, y, 11.6 - l / 2 - dz), (0.38, 0.12, l / 2), 'stoff' if i % 3 else 'leder',
+                            dreh_z(math.atan2(y, x) + math.pi / 2) @ dreh_x(0.12 * (1 if y > 0 else -1)), 0.05))
+        F += [kasten((0.9, 1.55, 15.4), (0.55, 0.15, 0.5), 'leder', dreh_z(0.3), 0.05),  # Flicken
+              kasten((-0.2, 1.45, 16.6), (2.6, 0.16, 0.3), 'verband', dreh_y(0.6), 0.1)]  # schräger Verband über der Brust
     if 'bemalt' in spec.get('extra', ()):  # Kriegsbemalung auf nackter Brust
         F += [kasten((k * 0.9, 1.75, 16.6), (0.3, 0.15, 1.6), 'farbe', rund=0.1) for k in (-1, 1)]
     return F
@@ -157,7 +165,12 @@ def _kopf(spec, g, bild):
     b = spec.get('bart', g.get('bart'))
     if b:
         F += gs.bart(b)
-    F += helme.helm(spec)
+    H = helme.helm(spec)
+    if spec.get('schief') and H:  # schief sitzender, verbeulter Helm
+        R = dreh_y(spec['schief'])
+        p = np.array([0, 0, 22.0])
+        H = [f.bewegt(R, p - R @ p) for f in H]
+    F += H
     if g['buckel']:
         F = [f.bewegt(np.eye(3), np.array([0, g['buckel'] * 0.8, -g['buckel'] * 0.55])) for f in F]
     return F
@@ -214,13 +227,23 @@ def mensch(spec, bild, sitz=None, ohne_beine=False):
         F += waffe('dolch', links, (0, 0.6, 1), (1, 0, 0), bild)
     if 'zweitwaffe' in spec:  # zweite Waffe in der linken Hand (Klingentänzer, Berserker)
         F += waffe(spec['zweitwaffe'], links, (0.3, 0.5, 1) if bild in (0, 1, 2, 6) else (-0.2, 1, 0.3), (-1, 0, 0), bild)
-    if spec.get('umhang'):
+    if spec.get('umhang') and spec.get('umhang_weht'):  # langer, nach hinten wehender Umhang (Dunkelelfen-Reiter, Florens 10.12.)
+        wel = (0.0, 0.25, -0.2, 0.1, 0.3, 0.3, 0.0, 0.15, -0.1)[bild % 9]
+        p = np.array([0, -2.0 * max(1, g['breit'] * 0.95), 18.6])
+        for i, (lang, kipp) in enumerate(((3.0, 0.55), (3.2, 0.95 + wel), (3.2, 1.25 - wel), (2.6, 1.45 + wel))):
+            R = dreh_x(kipp)
+            breite = 2.6 + i * 0.35
+            F.append(kasten(p + R @ np.array([0, 0, -lang / 2]), (breite, 0.22, lang / 2 + 0.15), spec['umhang'], R, 0.15))
+            p = p + R @ np.array([0, 0, -lang])
+    elif spec.get('umhang'):
         F.append(kasten((0, -2.05 * max(1, g['breit'] * 0.95), 13.6), (2.7 * max(1, g['breit'] * 0.9), 0.25, 5.0), spec['umhang'], dreh_x(-0.14), 0.2))
     if spec.get('fluegel_ruecken'):  # Flügel am Rücken (Harpyien)
         from reittiere import fluegel, _schlag
         a = _schlag(bild)
         for k in (-1, 1):
             F += fluegel(k, (k * 1.6, -1.4, 18.0), a, 5.0, 6.0, 3.4, spec['fluegel_ruecken'], spec['fluegel_ruecken'])
+    if spec.get('wuchs'):  # Äste, Laub und Moos (Baumriesen)
+        F += gs.wuchs(g, bild)
     if dz:
         F = _verschiebe(F, np.array([0, 0, -dz]))
     if g.get('schwanz'):

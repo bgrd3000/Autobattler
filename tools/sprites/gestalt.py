@@ -67,12 +67,17 @@ def _echse(spec, g):
 
 
 def _ratte(spec, g):
-    F = [ell((0, 0.6, 21.8), (1.6, 2.0, 1.75), 'haut'),
-         kapsel((0, 1.8, 21.6), (0, 4.0, 20.9), 1.05, 'haut', 0.4),  # Schnauze
-         kugel((0, 4.25, 20.9), 0.42, 'nase'),
-         kugel((-0.85, 1.9, 22.5), 0.34, 'rotauge'), kugel((0.85, 1.9, 22.5), 0.34, 'rotauge'),
-         kapsel((-0.3, 3.6, 20.5), (-0.25, 3.9, 20.0), 0.25, 'knochen'), kapsel((0.3, 3.6, 20.5), (0.25, 3.9, 20.0), 0.25, 'knochen')]
-    F += [ell((k * 1.4, -0.2, 23.4), (0.85, 0.3, 0.95), 'nase', dreh_x(-0.2)) for k in (-1, 1)]  # runde Ohren
+    """Rattenkopf (Florens 10.12.: „Moorbrut sind Ratten!“): lange spitze Schnauze mit rosa Nase und Nagezähnen,
+    rote Augen, große runde Ohren, die seitlich aus Kapuze und Helm ragen, Schnurrhaare."""
+    F = [ell((0, 0.6, 21.8), (1.9, 2.3, 2.0), 'haut'),
+         kapsel((0, 1.8, 21.6), (0, 5.8, 20.6), 1.3, 'haut', 0.4),  # lange Schnauze
+         kugel((0, 6.1, 20.6), 0.55, 'nase'),
+         kugel((-1.0, 2.2, 22.6), 0.42, 'rotauge'), kugel((1.0, 2.2, 22.6), 0.42, 'rotauge'),
+         kasten((0, 5.5, 19.8), (0.38, 0.14, 0.5), 'knochen', rund=0.05)]  # Nagezähne
+    for k in (-1, 1):
+        F += [ell((k * 2.6, -0.1, 23.9), (1.45, 0.45, 1.6), 'haut', dreh_x(-0.25)),  # große Ohren, außen Fell
+              ell((k * 2.6, 0.2, 23.9), (1.05, 0.3, 1.2), 'nase', dreh_x(-0.25)),  # innen rosa
+              kapsel((k * 0.6, 5.2, 20.8), (k * 2.4, 5.8, 21.1), 0.12, 'knochen', 0.05)]  # Schnurrhaare
     return F
 
 
@@ -119,6 +124,32 @@ def _baum(spec, g):
     return F
 
 
+def wuchs(g, bild):
+    """Baumwuchs für Baumriesen (Der Uralte, Florens 10.12.: „knorriger mit mehr grün“): Knorren und Astgabeln aus
+    Schultern und Rücken, Laubbüschel daran, Moos auf den Schultern und als hängender Bart. Laub wiegt mit dem Bild."""
+    b = g['breit']
+    wieg = (-0.3, 0.3, -0.3, 0.0, 0.2, 0.2, 0.0, 0.1, -0.1)[bild % 9]
+    F = []
+    for x, y, z, r in ((1.6, 1.4, 16.8, 0.9), (-1.2, 1.5, 14.6, 0.8), (0.4, 1.6, 12.6, 0.7), (-2.2, 0.9, 17.4, 0.7),
+                       (2.4, -1.0, 15.2, 0.8), (-0.6, -1.6, 17.6, 0.9)):
+        F.append(ell((x * b, y * b * 0.9, z), (r, r * 0.8, r * 1.1), 'holz'))  # Knorren
+    for k in (-1, 1):  # Moos auf den Schultern, hängende Moosfransen
+        F += [ell((k * 3.0 * b, -0.2, 19.0), (1.9, 1.7, 0.9), 'moos'),
+              kapsel((k * 3.4 * b, 0.6, 18.6), (k * 3.6 * b, 0.9, 15.8), 0.45, 'moos', 0.15)]
+    F += [kapsel((x, 1.9, 20.4), (x * 1.2, 2.3, 16.6 + abs(x)), 0.5, 'moos', 0.15) for x in (-0.8, 0.0, 0.8)]  # Moosbart
+    aeste = (((1, -1.2, 19.6), (2.6, -2.0, 25.0), (4.4, -1.6, 27.2)), ((-1, -1.4, 19.8), (-2.2, -2.4, 25.6), (-4.0, -2.0, 27.8)),
+             ((0.3, -2.0, 18.0), (0.8, -4.4, 23.6), (2.0, -5.0, 26.4)), ((-0.6, -1.9, 16.4), (-2.6, -4.6, 20.6), (-4.4, -4.8, 22.0)),
+             ((2.2, -1.2, 17.0), (4.8, -2.6, 20.4), (6.0, -2.0, 22.8)))
+    for i, (a, m, e) in enumerate(aeste):
+        a, m, e = (np.array([p[0] * b, p[1], p[2]]) for p in (a, m, e))
+        e = e + np.array([wieg * (1 if i % 2 else -1), 0, 0])
+        F += [kapsel(a, m, 0.75, 'haut', 0.5), kapsel(m, e, 0.5, 'haut', 0.22),
+              kapsel(m, m + np.array([0.8 * (1 if i % 2 else -1), 0.8, 1.8]), 0.3, 'haut', 0.12),
+              ell(e + np.array([0, 0, 0.7]), (1.9, 1.6, 1.3), 'blatt'), ell(e + np.array([-0.9, 0.5, 0.1]), (1.2, 1.0, 0.9), 'moos'),
+              ell(m + np.array([0.8 * (1 if i % 2 else -1), 0.8, 2.3]), (1.0, 0.9, 0.8), 'blatt')]
+    return F
+
+
 def _golem(spec, g):
     return [kasten((0, 0.4, 21.6), (1.7, 1.6, 1.6), 'haut', rund=0.5),
             kugel((-0.65, 1.9, 21.9), 0.38, spec.get('augen', 'glut')), kugel((0.65, 1.9, 21.9), 0.38, spec.get('augen', 'glut'))]
@@ -157,6 +188,6 @@ def schwanz(art, bild):
         return [kapsel((0, -1.6, 10.6), (s * 0.5, -5.2, 5.0), 1.7, 'haut', 1.0),
                 kapsel((s * 0.5, -5.2, 5.0), (s * 1.6, -9.0, 1.2), 1.0, 'haut', 0.3)]
     if art == 'ratte':
-        return [kapsel((0, -1.4, 10.4), (s * 0.4, -4.2, 4.0), 0.5, 'nase', 0.4),
+        return [kapsel((0, -1.4, 10.4), (s * 0.4, -4.2, 4.0), 0.62, 'nase', 0.45),
                 kapsel((s * 0.4, -4.2, 4.0), (2.0 + s, -8.0, 0.8), 0.4, 'nase', 0.2)]
     return []

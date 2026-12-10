@@ -5,19 +5,22 @@ gezähmte Sumpfbestien (Kröten, Molche, Kraniche). Eigene Zeichnung mit Anklang
 mit langer Schnauze, nacktem Schwanz und roten Augen, Lumpen in Moorfarben, rostiges Eisen, grünes Giftlicht.
 """
 FARBEN = {
-    'haut': '#6a6050', 'haar': '#4a4234', 'nase': '#c89088', 'metall': '#7a6e5e', 'eisen': '#6a5a4a', 'holz': '#3a3420',
-    'akzent': '#4a5a2a', 'leder': '#3e3424', 'beine': '#5a4a2a', 'weiss': '#4a4a3a', 'kroete': '#6a7a3a', 'bauch': '#c8c08a',
+    'haut': '#7a6656', 'haar': '#4a4234', 'nase': '#d89890', 'metall': '#76604a', 'eisen': '#6e5440',
+    'verband': '#b4a682', 'holz': '#3a3420',
+    'akzent': '#5a4632', 'leder': '#3e3424', 'beine': '#5a4a2a', 'weiss': '#4a4a3a', 'kroete': '#6a7a3a', 'bauch': '#c8c08a',
     'schuppe': '#3a5a4a', 'feder': '#d8c84a', 'stern': '#c8e870',
 }
-_R = dict(gestalt='ratte', beine='weiss')
+# abgewrackt (Florens 10.12.: „Moorbrut sollte abgewrackter aussehen“): Fetzen, Flicken, Verband, Rost, schiefe Helme
+_R = dict(gestalt='ratte', beine='weiss', extra=['lumpen'], schief=0.28)
 _MOENCH = dict(_R, art='fuss', waffe='flegel', ruestung='robe', helm='kapuze', kapuze='akzent', waffe_st={'kugel': 'eisen', 'rauch': 'gift'})
-_CREW = dict(_R, waffe='schwert', ruestung='stoff', helm='kapuze', kapuze='akzent')
+_CREW = dict(_R, waffe='schwert', ruestung='nackt', helm=None)
 
 EINHEITEN = {
     # Stufe 1
-    'rMR': dict(_R, art='fuss', n='Moorratten', waffe='schwert', schild='rund', ruestung='stoff', helm='spitzhelm'),
-    'rBR': dict(_R, art='fuss', n='Blasrohrratten', waffe='blasrohr', ruestung='stoff', helm='kapuze', kapuze='dunkel'),
-    'rKR': dict(_R, art='reiter', n='Krötenreiter', tier='kroete', waffe='speer', ruestung='stoff', helm='spitzhelm', bezug=9.0),
+    # Fell statt Kittel, damit die Ratte zu sehen ist (Florens 10.12.: „Moorbrut sind Ratten!“); Lendenschurz trägt die Seitenfarbe
+    'rMR': dict(_R, art='fuss', n='Moorratten', waffe='schwert', schild='rund', ruestung='nackt', helm='spitzhelm'),
+    'rBR': dict(_R, art='fuss', n='Blasrohrratten', waffe='blasrohr', ruestung='nackt', helm=None),
+    'rKR': dict(_R, art='reiter', n='Krötenreiter', tier='kroete', waffe='speer', ruestung='nackt', helm='spitzhelm', bezug=9.0),
     'rSM': dict(_MOENCH, n='Seuchenmönche'),
     'rRK': dict(art='tier', n='Riesenkröte', tier='kroete', tier_mass=dict(gross=1.35), liegt='flach'),
     'rSE': dict(_R, art='fuss', n='Sumpfseher', waffe='stab', ruestung='robe', helm='kapuze', kapuze='dunkel',
@@ -37,7 +40,7 @@ EINHEITEN = {
     'rGA': dict(_MOENCH, n='Der Große Ausbruch', waffe='keule', waffe_st={'stoff': 'knochen'}),
     'rFW': dict(art='geraet', n='Die Faulwolke', geraet='kessel', skala=2.0, bedienung=_CREW),
     # seltene
-    'rSL': dict(_R, art='fuss', n='Schilfschleicher', waffe='wurfspeer', ruestung='stoff', helm='kapuze', kapuze='moos',
+    'rSL': dict(_R, art='fuss', n='Schilfschleicher', waffe='wurfspeer', ruestung='nackt', helm=None,
                 umhang='moos'),
     'rAR': dict(_R, art='reiter', n='Aalreiter', tier='molch', waffe='speer', ruestung='stoff', helm='spitzhelm',
                 tier_mass=dict(gross=1.4)),
@@ -45,6 +48,6 @@ EINHEITEN = {
     'rSG': dict(art='geraet', n='Seuchenglocke', geraet='glocke', skala=2.0, bedienung=_CREW),
     'rSH': dict(_R, art='fuss', n='Sumpflicht-Hexe', waffe='stab', ruestung='robe', helm='magierhut', kapuze='akzent',
                 waffe_st={'kopf': 'laterne', 'licht': 'gift'}),
-    'rKN': dict(_R, art='flieger', n='Kranichreiter', tier='kranich', waffe='wurfspeer', ruestung='stoff', helm='kapuze',
+    'rKN': dict(_R, art='flieger', n='Kranichreiter', tier='kranich', waffe='wurfspeer', ruestung='nackt', helm=None,
                 kapuze='akzent'),
 }

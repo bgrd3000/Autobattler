@@ -42,17 +42,20 @@ EINHEITEN = {
                                                                    (3.0, 3.5, -0.5), (-5.0, 3.0, 3.5), (1.0, -8.0, 1.0),
                                                                    (6.0, 1.0, 5.0), (-6.5, -5.0, 1.5), (2.0, 7.0, 3.0)))),
     # Stufe 3
+    # Der Uralte (Florens 10.12.: „knorriger mit mehr grün“): Knorren, Astgabeln mit Laub, Moos
     'gUR': dict(art='riese', n='Der Uralte', gestalt='baum', mass=dict(gross=3.1), waffe='klauen', ruestung='nackt',
-                beine='haut'),
+                beine='haut', wuchs=True),
     'gWJ': dict(_H, art='flieger', n='Wilde Jäger', waffe='speer', ruestung='halb', helm='geweih', wappen=False,
-                tier='hirsch', tier_mass=dict(stoff='geist', auge='glut', geweih='knochen'), bezug=13.0),
+                tier='hirsch', tier_mass=dict(stoff='geist', auge='glut', geweih='knochen', flammen='glut'), bezug=13.0,
+                waffe_st={'licht': 'glut'}),  # Geisterfeuer an Hufen, Rücken und Geweih (Florens 10.12.)
     'gNS': dict(_H, art='reiter', n='Nebelschar', waffe='bogen', ruestung='stoff', helm='geweih', extra=['koecher'],
                 tier='hirsch', tier_mass=dict(stoff='geist', auge='glut', geweih='knochen')),
     # seltene
     'gPK': dict(_H, art='fuss', n='Pilzkönigin', waffe='stab', ruestung='robe', helm='krone', haar=True, umhang='pilz',
                 waffe_st={'kopf': 'pilz', 'licht': 'glut'}),
+    # Krähenfürst (Florens 10.12.: „eine große krähe“): ein einzelner großer Rabe mit Goldkrone
     'gKF': dict(art='tier', n='Krähenfürst', tier='schwarm', schwebe=6.0, bezug=10.0, liegt='flach',
-                tier_mass=dict(stoff='feder', augen='rotauge')),
+                tier_mass=dict(stoff='feder', augen='rotauge', gross=2.6, krone='gold'), farben={'gold': '#d9b040'}),
     'gWH': dict(art='tier', n='Weißer Geisterhirsch', tier='hirsch', tier_gross=1.3,
                 tier_mass=dict(stoff='weiss', auge='glut', geweih='knochen'), farben={'weiss': '#eef4ee'}),
     'gMR': dict(_H, **_HIRSCH, art='reiter', n='Moorleichen-Ritter', waffe='speer', ruestung='voll', helm='topfhelm',

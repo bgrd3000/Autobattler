@@ -11,8 +11,13 @@ FARBEN = {
 }
 _O = dict(gestalt='ork', beine='weiss')
 _KNECHT = dict(_O, art='fuss', ruestung='halb', helm='eisenhut', wappenrock=True, wappen=False)
-_RITTER = dict(_O, art='reiter', tier='keiler', waffe='lanze', ruestung='voll', helm='topfhelm', schild='drachen',
-               wappenrock=True, wappen=False, waffe_st={'wimpel': 'stoff'}, tier_mass=dict(schabracke=True, panzer=True))
+# Ork-Ritter nach Stufe deutlich verschieden (Florens 10.12.: „Stufe 1 wenige rüstung. Stufe zwei mehr, Stufe drei mit
+# Schabracke und wehendem Helmbusch“; Paladine gold)
+_RITTER1 = dict(_O, art='reiter', tier='keiler', waffe='lanze', ruestung='halb', helm='eisenhut', schild='rund',
+                wappen=False, tier_mass=dict(geschirr=True))
+_RITTER2 = dict(_O, art='reiter', tier='keiler', waffe='lanze', ruestung='voll', helm='topfhelm', schild='drachen',
+                wappenrock=True, wappen=False, waffe_st={'wimpel': 'stoff'}, tier_mass=dict(panzer=True, geschirr=True))
+_RITTER = dict(_RITTER2, busch='stoff', wehend=True, tier_mass=dict(schabracke=True, panzer=True))
 _KNAPPE = dict(_O, art='reiter', tier='keiler', ruestung='halb', helm='eisenhut', wappen=False, tier_mass=dict(geschirr=True))
 
 EINHEITEN = {
@@ -20,7 +25,7 @@ EINHEITEN = {
     'oBW': dict(_O, art='fuss', n='Langbogenschützen', waffe='bogen', ruestung='stoff', helm='eisenhut', extra=['koecher'],
                 waffe_st={'lang': 11.0}),
     'oKR': dict(_KNAPPE, n='Keilerknappen', waffe='speer'),
-    'oHR': dict(_RITTER, n='Hauerritter', hoerner=True),
+    'oHR': dict(_RITTER1, n='Hauerritter', hoerner=True),
     'oBG': dict(_KNECHT, n='Spießknechte', waffe='pike'),
     'oHA': dict(_O, art='fuss', n='Axtknechte', waffe='axt', schild='rund', ruestung='stoff', helm='kappe', hut='leder'),
     'oKP': dict(_O, art='fuss', n='Feldkaplan', waffe='stab', ruestung='robe', helm=None, kahl=True,
@@ -28,15 +33,15 @@ EINHEITEN = {
     # Stufe 2
     'oRF': dict(_O, art='fuss', n='Ritter zu Fuß', waffe='zweihaender', ruestung='voll', helm='topfhelm', busch='stoff',
                 wappenrock=True, wappen=False),
-    'oLS': dict(_RITTER, n='Lanzenschar', helmzier='fluegel'),
-    'oPA': dict(_RITTER, n='Paladine', busch='feder', umhang='stoff'),
+    'oLS': dict(_RITTER2, n='Lanzenschar', helmzier='fluegel'),
+    'oPA': dict(_RITTER2, n='Paladine', busch='feder', umhang='stoff', schild='turm',
+                farben={'metall': '#d8b04a', 'gold': '#f0d070'}),  # Paladine in Gold
     'oBU': dict(_KNECHT, n='Burggarde', waffe='hellebarde', ruestung='voll', helm='morion', busch='stoff'),
     'oAR': dict(_KNAPPE, n='Armbrustreiter', waffe='armbrust'),
     # Stufe 3
     'oRO': dict(_RITTER, n='Großer Ritterorden', helmzier='krone', umhang='stoff'),
     'oGS': dict(_RITTER, n='Glaubenssturm', waffe='hammer', busch='stoff', waffe_st={'lang': 9.0}),
-    'oKJ': dict(_RITTER, n='Königliche Jagd', ruestung='halb', helm='federhut', hut='akzent', busch='feder', schild=None,
-                tier_mass=dict(geschirr=True)),
+    'oKJ': dict(_RITTER, n='Königliche Jagd', ruestung='halb', helm='federhut', hut='akzent', busch='feder', schild=None),
     # seltene
     'oGR': dict(_RITTER, n='Gralsritter', helmzier='krone', busch='feder', farben={'metall': '#c8c0a0'}),
     'oQR': dict(_RITTER, n='Questritter', waffe='zweihaender', schild=None, hoerner=True, busch='stoff'),
