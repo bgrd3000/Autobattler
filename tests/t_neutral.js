@@ -43,7 +43,7 @@ chk(S&&S.opp&&S.opp.neu&&S.opp.n===nm,'Spielstand: neutraler Gegner bleibt nach 
 chk(EVT.neuZoll.o[1].go({})&&S.opp.fac==='nk','Wegzoll verweigern: Raubritter');
 // ganzer Feldzug mit vielen neutralen Feldern
 run('or');NEUQ.p=0.6;let k=0,nn=0,err='';
-try{while(S.phase!=='over'&&k<10){if(S.picks>0)click('autoD');click('go','deploy');click('autoP');click('fight');if(S.opp&&S.opp.neu)nn++;click('skip');click('next');if(S.evt&&typeof evPick==='function')try{evPick(0)}catch(e){};if(S.phase==='route')click('route'+(S.rneu?S.rneu.i:S.ropts[0]));k++;}}catch(e){err=e.message}
+try{while(S.phase!=='over'&&k<10){if(S.picks>0)click('autoD');click('go','deploy');click('autoP');click('fight');if(S.opp&&S.opp.neu)nn++;click('skip');if(S.tab&&S.tab[''])S.tab[''].l=0;/* nicht am Pech scheitern: geprüft werden die neutralen Felder */click('next');if(S.evt&&typeof evPick==='function')try{evPick(0)}catch(e){};if(S.phase==='route')click('route'+(S.rneu?S.rneu.i:S.ropts[0]));k++;}}catch(e){err=e.message}
 NEUQ.p=p0;
 chk(!err&&k>=4&&nn>=1,'Feldzug: '+k+' Schlachten, davon '+nn+' gegen neutrale Heere'+(err?' – '+err:''));
 chk(/Neutrale Heere/.test(rulesHTML()),'Regeln: Abschnitt Neutrale Heere');

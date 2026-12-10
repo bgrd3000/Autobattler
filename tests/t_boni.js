@@ -14,7 +14,7 @@ for (const F of ['zw','he','or','ba','de']) {
   click('restart');click('fac',F);click('autoD');
   const n0=S.units.length;S.stash=stOf(kU);S.alc=[];S.stash.forEach((_,i)=>click('alcPick',''+i));click('alcCombine');
   chk(S.units.length===n0&&S.stash.length===kU.length&&/Werkstoff/.test(S.msg),F+': Element-Steine allein ergeben nichts');
-  const r0=Math.random;Math.random=()=>0;S.stash=[{type:'st',k:'t',q:5},...stOf(kU,5)];S.alc=[];S.stash.forEach((_,i)=>click('alcPick',''+i));click('alcCombine');Math.random=r0;
+  const r0=Math.random;Math.random=()=>0;S.stash=[{type:'st',k:'a',q:5},...stOf(kU,5)]; /* Wesen: Arkan + Steine des Rezepts (feste Wesen-Rezepte, schmiede-rezepte 9.12.) */S.alc=[];S.stash.forEach((_,i)=>click('alcPick',''+i));click('alcCombine');Math.random=r0;
   chk(S.units.length===n0+1&&S.units[S.units.length-1].t===CREC[ALC[kU].u],F+': Wesen als Artefakt der Schmiede ('+kU+')');
   S.stash=[{type:'st',k:'k',q:2},{type:'st',k:'F',q:1},{type:'st',k:'I',q:1}];S.alc=[];S.stash.forEach((_,i)=>click('alcPick',''+i));click('alcCombine');
   const it=S.stash.find(st=>st.type==='rel');chk(it&&/^fx/.test(it.r),F+': geschmiedet '+(it&&RELI[it.r].n));
@@ -56,7 +56,7 @@ chk(MAPS.length>=12,'Kartenpool: '+MAPS.length+' Karten');
 {const mi=MAPS.findIndex(m=>m.n==='Aldwick am Kreuzweg'),Mk=mkMap(mi),R=baked(Mk,false);const vx=(Mk.village||MAPS[mi].village)[0];
  const sv=CTX;CTX={R,mods:[]};const o={x:vx[0],y:vx[1],cls:'cav',r:3};const f1=spF(o);o.cls='foot';const f2=spF(o);const op={x:60,y:20,cls:'cav',r:3};const f0=spF(op);
  chk(inVillage(o)&&f1<f2&&f0===1&&f1<=0.5,'Dorf bremst Reiterei stärker ('+f1+' / '+f2+')');
- /* Hecke aus der gebauten Karte (die natürliche Form verschiebt sie zufällig gegenüber MAPS) */const hz=(Mk.hedges||MAPS[mi].hedges)[0];chk(nearHedge({x:(hz[0]+hz[2])/2,y:hz[1]+1,r:2.5})&&!nearHedge({x:60,y:20,r:2.5}),'Hecke wird erkannt');CTX=sv;}
+ /* Hecke aus der gebauten Karte (die natürliche Form verschiebt sie zufällig gegenüber MAPS) */const hz=(Mk.hedges||MAPS[mi].hedges)[0];const hOn=[0,0.25,0.5,0.75,1].some(f=>[-1,0,1,2].some(d=>nearHedge({x:hz[0]+(hz[2]-hz[0])*f,y:hz[1]+d,r:2.5})));/* entlang der ganzen Hecke (die natürliche Form verschiebt einzelne Zellen) */chk(hOn&&!nearHedge({x:60,y:20,r:2.5}),'Hecke wird erkannt');CTX=sv;}
 for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('autoD');S.map=mkMap(i);click('go','deploy');click('autoP');click('council');click('fight');chk(S.res&&S.res.out,MAPS[i].n+': Schlacht läuft ('+S.res.out+')');}
 // Taktik: beschossene Leibwache bleibt nicht stehen
 // 12 Schlachten auf der nicht gedrehten Karte (seitliche Aufstellung bewegt sich quer – die Prüfung misst y); mit
@@ -135,7 +135,7 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
  chk(Object.keys(ALC).every(k=>[...k].filter(e=>!'fibrd'.includes(e)).length<=1),'höchstens ein seltener Stein je Rezept');
  chk(!['ff','ii','bb','rr','dd'].every(k=>ALC[k]&&ALC[k].u)&&!['ll','zz','yy'].every(k=>ALC[k]&&ALC[k].ch),'kein Muster (gleiche Steine ≠ immer Wesen)');
  {const kc=Object.keys(ALC).find(k=>ALC[k].ch&&k.length>=2);click('restart');click('fac','ba');click('autoD');const c0=S.chr.length;const r0=Math.random;Math.random=()=>0;S.stash=[{type:'st',k:'a',q:5},...[...kc].map(e=>({type:'st',k:e.toUpperCase(),q:5}))];S.alc=[];S.stash.forEach((_,i)=>click('alcPick',''+i));click('alcCombine');Math.random=r0;
- chk(S.chr.length===c0+1&&S.chr[S.chr.length-1].c===ALC[kc].ch,kc+' = Charakter als Artefakt der Schmiede (Arkan) '+S.msg);}
+ /* seit 9.12. (schmiede-rezepte): Charaktere entstehen nicht mehr in der Schmiede */chk(S.chr.length===c0,kc+': kein Charakter aus der Schmiede');}
  const a1=mk('zHB','');a1.rel='al'+Object.keys(ALC).find(k=>ALC[k].it&&ALC[k].it.tr&&ALC[k].it.tr.chain);a1.relq=3;a1.pos={x:50,y:120};const o=bu(a1,0,null);chk(o.B&&o.B.chain&&!U.zHB.chain,'Gegenstand gibt Fähigkeit nur dem Regiment');
  let ok=0,err='';for(let r=0;r<10;r++){try{const its=Object.keys(RELI).filter(k=>RELI[k].alc);const A=['zHB','hAK','oHA','bAX','eMY'].map((t,i)=>{const x=mk(t,'');x.rel=its[(r*37+i*91)%its.length];x.relq=3;x.pos={x:20+i*20,y:120};return x}),Bv=['zHB','hAK','oHA','bAX','eMY'].map((t,i)=>{const x=mk(t,'');x.rel=its[(r*53+i*17)%its.length];x.relq=3;x.pos={x:20+i*20,y:120};return x});const z=simulate(A,Bv,true,null,null,{map:mkMap(r%3),w:'klar'});if(z&&z.out)ok++}catch(e){err=e.message}}
  chk(ok===10,'Schlachten mit Alchemie-Gegenständen laufen ('+ok+'/10) '+err);
