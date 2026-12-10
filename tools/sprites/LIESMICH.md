@@ -1,21 +1,27 @@
 # Pixel-Sprites (Entwurf, claude/pixel-sprites.md)
 
-Erzeugt Pixel-Sprites der Einheiten Pixel für Pixel aus einfachen 3D-Formen: schräg von oben (3/4-Sicht, 38°),
-8 Blickrichtungen × 7 Bilder (0 Stehen, 1/2 Gehen, 3 Ausholen, 4 Schlagen, 5 Schießen, 6 Gefallen), je Seite eigene Farben.
+Erzeugt Pixel-Sprites der Einheiten Pixel für Pixel aus einfachen 3D-Formen: schräg von oben (65°),
+8 Blickrichtungen × 9 Bilder (0 Stehen, 1/2 Gehen, 3 Ausholen, 4 Schlagen, 5 Schießen, 6 Gefallen, 7 Nachschwung,
+8 Deckung), je Seite eigene Farben.
 
     python3 tools/sprites/bau.py he --uebersicht /tmp/he.png     # Blätter nach tools/sprites/aus/he/ (nicht im Repo)
+    python3 tools/sprites/bau.py zw --atlas                      # Atlas src/css/ui-sprites/zw-*.png + zw-sprites.js
 
 | Datei | Aufgabe |
 |---|---|
 | `raster.py` | Formen (Ellipsoid, Kapsel, Kasten, Zylinder) als Abstandsfelder, Kamera, Strahlen je Pixel (`SKALA` Pixel je Einheit) |
 | `farben.py` | Stoffe und Farbstufen (Schatten ins Blau, Licht ins Warme), Seitenfarben wie `GF_SIDE` |
 | `bild.py` | Stufen, Glätten, Innenlinien, Außenkontur, Bodenschatten → RGBA je Seite |
-| `koerper.py` | Menschengestalt mit Rüstung, Helm, Extras; Reiter über `sitz` |
+| `koerper.py` | Zweibeiner mit Rüstung, Robe, Schild, Extras; Reiter über `sitz` |
+| `gestalt.py` | Körperbau je Wesen (Elf, Mensch, Zwerg, Ork, Echse, Ratte, Baum, Golem …): Maße, Köpfe, Bärte, Schwänze |
+| `helme.py` | alle Helme und Kopfbedeckungen (`helm` in der Einheit) |
+| `tiere.py`, `wesen.py` | Vierbeiner-Tabelle, Kröte, Raptor, Schlange, Drache, Greif, Schwarm, Kentaur; Geister, Wirbel, Wolken |
 | `waffen.py`, `haltung.py` | Waffen in Lebensgröße; Haltung je Waffe und Bild |
-| `reittiere.py`, `geraet.py` | Pferd (Decke, Rossstirn, Schwingen), Adler, Phönix; Bolzenorgel |
-| `figur.py` | Arten `fuss`, `reiter`, `flieger`, `geraet`; Gefallene hinlegen |
+| `reittiere.py`, `geraet.py` | Pferd, Adler, Phönix; Geschütze und Geräte (`GERAETE`: Kanone, Katapult, Balliste, Mörser …) |
+| `figur.py` | Arten `fuss`, `reiter`, `flieger`, `geraet`, `tier`, `riese`, `kentaur`, `wesen`, `schwebend`; `BEZUG` je Art; Gefallene hinlegen |
+| `atlas.py` | Atlas (Palettenbild) und `<k>-sprites.js`; `ne` → inhalt/neutrale, `we` → inhalt/wesen |
 | `voelker/<kürzel>.py` | Farben des Volkes und eine Beschreibung je Einheit |
 | `uebersicht.py`, `feld.py` | Bilder zum Ansehen (Übersicht, Regimenter in Feldgröße) |
 
 Neues Volk: `voelker/<kürzel>.py` mit `FARBEN` und `EINHEITEN` anlegen. Neue Waffe: `waffen.py` + `haltung.py`.
-Braucht `numpy` und `Pillow`. Hochelfen: 22 Einheiten in ≈ 45 s (4 Prozesse).
+Braucht `numpy` und `Pillow`. Ein Volk mit ≈ 22 Einheiten braucht 1–2,5 Minuten (4 Prozesse).

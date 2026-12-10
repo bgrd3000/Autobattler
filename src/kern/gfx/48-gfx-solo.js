@@ -8,15 +8,18 @@
    Gefallene am Boden. Die Marke wird zum Abzeichen (Klasse gmon). Größe: Körper ≈ GSOLO.k × Halbmesser der Marke. */
 const GSOLO = { k: 0.8 };
 function gsoloModel(o, ms, seen) {
-  if (!gfxUnitsOn() || !U[o.t] || U[o.t].cre || U[o.t].king || !o.r) return false;
+  /* Beschwörungen (U[t].cre) nur, wenn ihre Pixel-Figur geladen ist – sonst malt sie gmonModel (48-gfx-monsters.js) */
+  if (!gfxUnitsOn() || !U[o.t] || U[o.t].king || !o.r || (U[o.t].cre && !gsoloPixel(o))) return false;
   try {
     /* Figurgröße sz = Zellbreite × 0,8 (große Klassen, gfxModels); der Körper misst sz/2 im Halbmesser */
     const s = (o.r * GSOLO.k * 2) / 0.8,
       deg = ((o.fa ?? (o.side ? Math.PI / 2 : -Math.PI / 2)) * 180) / Math.PI + 90;
-    gfxModels({ ...o, w: s, d: s, f: 1, rk: 1, n: 1, fm: 'line' }, deg, ms, seen);
+    gfxModels({ ...o, w: s, d: s, f: 1, rk: 1, n: 1, fm: 'line', solo: 1 }, deg, ms, seen);
     return true;
   } catch (e) {
     console.warn('Einzelfigur fehlgeschlagen', o.t, e);
     return false;
   }
 }
+/* Pixel-Figur eines Einzelmodells bereit? (Bildseite geladen; pxFrames stößt das Laden an) */
+const gsoloPixel = o => typeof pxFrames === 'function' && !!pxFrames(o.t, o.side === 1 ? 1 : 0);

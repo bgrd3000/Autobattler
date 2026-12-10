@@ -81,11 +81,17 @@ function pxFrames(t, side) {
   );
   F.px = true;
   F.anc = [fx / B, fy / H];
+  F.bez = bez;
   F.mass = 1 / (bez * (px || d.px)); /* Modellgröße sz → Maßstab je Bildpunkt (Geschütze feiner gezeichnet) */
   F.key = 'px|' + key;
   PXS.tex.set(key, F);
   return F;
 }
+/* Einzelmodelle (48-gfx-solo.js): ihre Modellgröße sz folgt der Marke und ist 4–6-mal so groß wie beim Fußvolk;
+   mit dem Bezug ihrer Klasse wurde Der Uralte damit fast zweieinhalbmal zu groß. Pixel-Figuren bekommen darum dort den
+   Maßstab des Fußvolks (sz ≈ 0,89 bei Bezug 6,5): ihre Größe kommt allein aus der Zeichnung (Riese ≈ 3 Mann hoch). */
+const PX_WELT = 0.89 / 6.5;
+const pxSoloSz = F => (F && F.px ? PX_WELT * F.bez : 0);
 /* Blickrichtung (Drehung im Spiel: 0 = nach oben, im Uhrzeigersinn) → Zeile 0…7 des Blatts */
 const pxRichtung = rot => ((Math.round(rot / (Math.PI / 4)) % 8) + 8) % 8;
 

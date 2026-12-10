@@ -45,7 +45,7 @@ def male_einheit(args):
     V = _volk(volk)
     spec = V.EINHEITEN[k]
     raster.setze_skala(spec.get('skala', SKALA_GRUND))
-    P = [farben.palette(V.FARBEN, s) for s in (0, 1)]
+    P = [farben.palette({**V.FARBEN, **spec.get('farben', {})}, s) for s in (0, 1)]
     B, H, ax, ay = LEIN
     roh = {}
     for b in range(BILDER):
@@ -81,7 +81,7 @@ def baue(volk, aus, nur=None, prozesse=None):
             for s, bl in enumerate(blaetter):
                 bl.save(os.path.join(aus, f'{k}-{s}.png'), optimize=True)
             sp = V.EINHEITEN[k]
-            meta[k] = {'b': zb, 'h': zh, 'fx': fx, 'fy': fy, 'bezug': BEZUG[sp['art']], 'px': sp.get('skala', SKALA_GRUND), 'n': sp['n']}
+            meta[k] = {'b': zb, 'h': zh, 'fx': fx, 'fy': fy, 'bezug': sp.get('bezug', BEZUG[sp['art']]), 'px': sp.get('skala', SKALA_GRUND), 'n': sp['n']}
             print(f'{k:4} {zb}×{zh}', flush=True)
     meta = {k: meta[k] for k in liste}
     with open(os.path.join(aus, f'{volk}.json'), 'w', encoding='utf-8') as f:

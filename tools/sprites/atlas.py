@@ -3,7 +3,7 @@ jedes Bildes als Spielmodul.
 
   python3 tools/sprites/atlas.py he [--ein tools/sprites/aus/he]
   → src/css/ui-sprites/<volk>-<n>.png    (liefert server.js zur Laufzeit aus, wie css/ui/items.png)
-  → src/inhalt/voelker/<volk>/<volk>-sprites.js   (regPixelSprites, 48-gfx-pixel.js)
+  → src/inhalt/voelker/<volk>/<volk>-sprites.js   (regPixelSprites, 48-gfx-pixel.js; ne/we: neutrale/, wesen/)
 
 Jedes Bild wird auf seinen Inhalt beschnitten (leere Ränder kosten keinen Platz); im Spiel stellt PixiJS es über
 orig/trim wieder in die gemeinsame Zelle der Einheit, damit der Fußpunkt für alle Bilder gleich bleibt.
@@ -14,6 +14,7 @@ import json
 import os
 import sys
 
+import numpy as np
 from PIL import Image
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -54,6 +55,23 @@ def packe(teile):
     return seiten, lage
 
 
+def _speichere(img, pfad):
+    """Als Palettenbild (verlustfrei, bis 256 Farben samt Deckkraft – Pixelgrafik hat meist gut 100): etwa halb so groß
+    wie RGBA, wichtig für die Ladezeit am Handy. Mehr Farben: RGBA."""
+    a = np.asarray(img)
+    farben, idx = np.unique(a.reshape(-1, 4), axis=0, return_inverse=True)
+    if len(farben) > 256:
+        img.save(pfad, optimize=True)
+        return
+    p = Image.fromarray(idx.reshape(a.shape[:2]).astype(np.uint8), 'P')
+    p.putpalette(farben[:, :3].astype(np.uint8).flatten().tolist())
+    p.save(pfad, optimize=True, transparency=bytes(farben[:, 3].astype(np.uint8).tolist()))
+
+
+# Gruppen ohne Volksordner: Neutrale und Elementarwesen
+ORDNER = {'ne': ('neutrale',), 'we': ('wesen',)}
+
+
 def atlas(volk, ein):
     meta = json.load(open(os.path.join(ein, f'{volk}.json'), encoding='utf-8'))
     teile = list(_bilder(ein, meta))
@@ -70,7 +88,7 @@ def atlas(volk, ein):
         for i in liste:
             img.paste(teile[i][4], lage[i][1:])
         name = f'{volk}-{n}.png'
-        img.save(os.path.join(aus_bild, name), optimize=True)
+        _speichere(img, os.path.join(aus_bild, name))
         dateien.append(f'css/ui-sprites/{name}')
     # Bilder je Einheit und Seite: [Richtung][Bild] = [Seite, x, y, b, h, Versatz x, Versatz y]
     E = {}
@@ -80,7 +98,7 @@ def atlas(volk, ein):
         e['zelle'] = [m['b'], m['h'], m['fx'], m['fy'], m['bezug'], m.get('px', meta['px'])]
         p, x, y = lage[i]
         e['f'][s][r][b] = [p, x, y, im.width, im.height, ox, oy]
-    js = os.path.join(REPO, 'src', 'inhalt', 'voelker', volk, f'{volk}-sprites.js')
+    js = os.path.join(REPO, 'src', 'inhalt', *ORDNER.get(volk, ('voelker', volk)), f'{volk}-sprites.js')
     with open(js, 'w', encoding='utf-8') as f:
         f.write(f'/* Autobattler · {volk}: Pixel-Sprites (ERZEUGT von tools/sprites/atlas.py – nicht von Hand ändern).\n'
                 '   zelle = [Breite, Höhe, Fußpunkt x, Fußpunkt y, Bezug (Einheiten der Figur je Modellgröße sz), Pixel je Einheit];\n'

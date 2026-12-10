@@ -134,7 +134,11 @@ function drawLayer(list) {
       el.style.transform = at;
       /* Einzelmodelle: gemaltes Wesen auf der Grafik-Bühne (48-gfx-monsters), sonst die Figur der Einheit (48-gfx-solo);
          die Marke wird zum Abzeichen */
-      const gm = gmonModel(o, null, ms, gseen) || (typeof gsoloModel === 'function' && gsoloModel(o, ms, mseen));
+      /* Beschwörungen mit geladener Pixel-Figur gehen an gsoloModel (Florens 10.12.: „pixel sprites für alle“) */
+      const gm =
+        (U[o.t].cre && typeof gsoloPixel === 'function' && gsoloPixel(o) && gsoloModel(o, ms, mseen)) ||
+        gmonModel(o, null, ms, gseen) ||
+        (typeof gsoloModel === 'function' && gsoloModel(o, ms, mseen));
       el.classList.toggle('gmon', !!gm);
       const hb = el.querySelector('.hp span');
       if (hb) hb.style.width = Math.max(0, Math.min(100, (o.hp / o.max) * 100)) + '%';

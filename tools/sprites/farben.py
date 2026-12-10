@@ -38,13 +38,43 @@ GRUND = {
     'rauch': '#9a9a9a',
     'phoenix': '#c8361a',
     'phoenixkopf': '#f08a20',
+    # weitere Völker, Tiere und Wesen (claude/pixel-sprites.md, „pixel sprites für alle“)
+    'bart': '#5a4030',
+    'fell': '#7a5a3a',
+    'fellhell': '#c8b48a',
+    'horn': '#d8ccae',
+    'knochen': '#e2d8bc',
+    'nase': '#d88a8a',
+    'bronze': '#b07a3a',
+    'eisen': '#5e6268',
+    'stein': '#8a8478',
+    'rinde': '#5a4632',
+    'moos': '#5f7f34',
+    'blatt': '#6a8a3a',
+    'pilz': '#b84a3a',
+    'schuppe': '#4f8a5a',
+    'bauch': '#d8c89a',
+    'kroete': '#6a7a3a',
+    'geist': '#bfe6d8',
+    'wasser': '#3a7ab8',
+    'schlamm': '#5a4a32',
+    'wolke': '#c8ccd8',
+    'schatten': '#3a3048',
+    'farbe': '#2a5aa8',
 }
-METALLE = {'metall', 'gold'}
+METALLE = {'metall', 'gold', 'bronze', 'eisen'}
 # leuchtend: feste Stufen (dunkel → hell), kein Licht
 LEUCHT = {
     'stern': ['#6aa8e8', '#a8d8ff', '#e0f4ff', '#ffffff'],
     'feuer': ['#a82a12', '#e0601a', '#ffb030', '#fff0a0'],
     'blitz': ['#e0a040', '#ffd060', '#fff0b0', '#ffffff'],
+    'glut': ['#2a8a3a', '#5ad06a', '#a8f0a0', '#e8ffe0'],  # grüne Augen und Geisterlicht (Hain)
+    'gift': ['#4a7a1a', '#7ab82a', '#b8e050', '#eaffa0'],  # Seuchengas, Giftlichter (Sumpf)
+    'rotauge': ['#8a1a1a', '#d02a2a', '#ff7050', '#ffd0b0'],
+    'lava': ['#7a1a0a', '#c8401a', '#f08a2a', '#ffd070'],
+    'mond': ['#6a5a9a', '#a898d8', '#dcd4ff', '#ffffff'],
+    'sonne': ['#c87a1a', '#f0b030', '#ffe070', '#fffbe0'],
+    'eis': ['#5a8ab8', '#9ac8e8', '#d8f0ff', '#ffffff'],
 }
 
 

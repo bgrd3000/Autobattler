@@ -12,14 +12,20 @@ spec (aus voelker/<kürzel>.py):
   busch    Stoff des Helmbuschs/der Feder; umhang: Stoff des Umhangs; schild: True
   extra    Liste: 'puff' (Puffärmel), 'bandelier', 'gabel' (Gabelstütze), 'dolch' (linke Hand), 'kronhut'
   ohren    spitze Ohren (Elfen); haar: langes Haar über den Rücken
+  gestalt  Körperbau aus GESTALT (gestalt.py): 'elf' (Vorgabe), 'mensch', 'zwerg', 'ork', 'echse', 'ratte', 'holz',
+           Riesen und Wesen – Beinlänge, Größe, Breite, Kopfform, Schwanz
+  bart     'kurz' | 'lang' | 'zopf' (Zwerge, Barbaren); schild: True | 'rund' | 'drachen' | 'turm'
 """
 import numpy as np
-from raster import ell, kugel, kapsel, kasten, dreh_x, dreh_z, norm
+from raster import ell, kugel, kapsel, kasten, dreh_x, dreh_z, norm, skaliere
 from waffen import waffe
 from haltung import haltung
+import gestalt as gs
+import helme
 
 SCHULTER = 2.75
 HUEFTE = 1.35
+HUEFT_Z = 11.2  # Hüfthöhe des Elfen; andere Gestalten: × bein
 
 
 def gelenk(a, ziel, l1, l2, pol):
@@ -36,157 +42,195 @@ def gelenk(a, ziel, l1, l2, pol):
     return a + r * x + senk * h, ende
 
 
-def _arm(schulter, ziel, k, stoff_ober, stoff_unter, hand, puff=False):
+def _arm(schulter, ziel, k, stoff_ober, stoff_unter, hand, puff=False, dick=1.0):
     pol = np.asarray(schulter) + np.array([k * 5.0, -3.0, -5.0])
     ell_, h = gelenk(schulter, ziel, 4.4, 4.2, pol)
-    F = [kapsel(schulter, ell_, 1.0, stoff_ober, 0.85), kapsel(ell_, h, 0.85, stoff_unter, 0.7), kugel(h, 0.72, hand)]
+    F = [kapsel(schulter, ell_, 1.0 * dick, stoff_ober, 0.85 * dick), kapsel(ell_, h, 0.85 * dick, stoff_unter, 0.7 * dick),
+         kugel(h, 0.72 * dick, hand)]
     if puff:
         m = (np.asarray(schulter) + ell_) / 2
         F += [ell(m, (1.55, 1.45, 1.7), 'stoff'), ell(m + np.array([k * 0.4, 0, 0]), (1.3, 1.5, 0.35), 'saum')]
     return F
 
 
-def _bein(huefte, fuss, k, stoff, stiefel):
-    knie, ende = gelenk(huefte, fuss, 5.6, 5.3, np.asarray(huefte) + np.array([k * 0.6, 8.0, -4.0]))
-    return [kapsel(huefte, knie, 1.3, stoff, 1.05), kapsel(knie, ende, 1.0, stiefel, 0.78),
-            ell(ende + np.array([0, 0.8, -0.35]), (0.85, 1.55, 0.6), stiefel)]
+def _bein(huefte, fuss, k, stoff, stiefel, f=1.0, dick=1.0):
+    knie, ende = gelenk(huefte, fuss, 5.6 * f, 5.3 * f, np.asarray(huefte) + np.array([k * 0.6, 8.0, -4.0]))
+    return [kapsel(huefte, knie, 1.3 * dick, stoff, 1.05 * dick), kapsel(knie, ende, 1.0 * dick, stiefel, 0.78 * dick),
+            ell(ende + np.array([0, 0.8, -0.35]), (0.85 * dick, 1.55, 0.6), stiefel)]
 
 
-def _beine(spec, schritt, sitz):
+def _beine(spec, schritt, sitz, g):
     voll = spec.get('ruestung') == 'voll'
     stoff = 'metall' if voll else spec.get('beine', 'weiss')
     stiefel = 'metall' if voll else spec.get('stiefel', 'leder')
+    f, dick = g['bein'], g.get('beindick', 1.0 if g['breit'] <= 1.1 else 1.15)
+    hz = HUEFT_Z * f
     F = []
     for k in (-1, 1):
-        h = np.array([k * HUEFTE, 0, 11.2])
+        h = np.array([k * HUEFTE * max(1.0, g['breit'] * 0.9), 0, hz])
         if sitz is not None:  # gespreizt über dem Reittier
-            knie = h + np.array([k * 2.3, 1.6, -3.4])
-            fuss = knie + np.array([k * 0.2, -1.2, -4.0])
-            F += [kapsel(h, knie, 1.3, stoff, 1.05), kapsel(knie, fuss, 1.0, stiefel, 0.8),
+            knie = h + np.array([k * 2.3, 1.6, -3.4 * f])
+            fuss = knie + np.array([k * 0.2, -1.2, -4.0 * f])
+            F += [kapsel(h, knie, 1.3 * dick, stoff, 1.05 * dick), kapsel(knie, fuss, 1.0 * dick, stiefel, 0.8 * dick),
                   ell(fuss + np.array([0, 0.7, -0.2]), (0.8, 1.4, 0.55), stiefel)]
             continue
         if schritt == 'ausfall':
             y = 4.2 if k > 0 else -3.2
-            fuss = np.array([k * 1.6, y, 0.75])
+            fuss = np.array([k * 1.6, y * f, 0.75])
         else:
-            y = 2.6 * schritt * (-k)  # +1: linkes Bein vorn
-            fuss = np.array([k * 1.5, y, 0.75 + (0.7 if y < -0.5 else 0)])
-        F += _bein(h, fuss, k, stoff, stiefel)
+            y = 2.6 * schritt * (-k) * f  # +1: linkes Bein vorn
+            fuss = np.array([k * 1.5 * max(1.0, g['breit'] * 0.9), y, 0.75 + (0.7 * f if y < -0.5 else 0)])
+        F += _bein(h, fuss, k, stoff, stiefel, f, dick)
     return F
 
 
-def _rumpf(spec):
+def _rumpf(spec, g, dz):
+    """Rumpf in Elfenmaßen; dz: so weit rückt er später nach unten (kurze Beine) – Robensäume gleichen das aus."""
     r = spec.get('ruestung', 'stoff')
-    F = [ell((0, 0, 11.9), (2.2, 1.5, 1.6), 'metall' if r == 'voll' else spec.get('beine', 'weiss'))]
+    br = g['breit']
+    F = [ell((0, 0, 11.9), (2.2 * br, 1.5 * br, 1.6), 'metall' if r == 'voll' else spec.get('beine', 'weiss'))]
     if r == 'robe':
         F += [ell((0, 0, 15.6), (2.6, 1.7, 3.9), 'stoff'),
-              kapsel((0, 0, 14.0), (0, 0, 2.2), 2.1, 'stoff', 3.3),
-              ell((0, 0, 1.6), (3.45, 3.45, 0.55), 'saum'),
-              kapsel((0, 1.7, 18.0), (0, 1.9, 4.0), 0.55, 'saum', 0.75)]
+              kapsel((0, 0, 14.0), (0, 0, 2.2 + dz), 2.1, 'stoff', 3.3),
+              ell((0, 0, 1.6 + dz), (3.45, 3.45, 0.55), 'saum'),
+              kapsel((0, 1.7, 18.0), (0, 1.9, 4.0 + dz), 0.55, 'saum', 0.75)]
+        if br > 1.0:
+            F.append(ell((0, 0.2, 15.4), (2.75 * br, 1.9 * br, 3.2), 'stoff'))
         return F
     F.append(ell((0, 0, 13.4), (2.75, 1.9, 3.0), 'stoff'))
     if spec.get('robe'):  # lange Robe bis zu den Knöcheln, Saum unten
-        F += [kapsel((0, 0, 12.6), (0, 0, 2.0), 2.35, 'stoff', 3.1),
-              ell((0, 0, 1.5), (3.2, 3.2, 0.5), 'saum'),
-              kapsel((0, 1.75, 12.0), (0, 2.4, 2.2), 0.5, 'saum', 0.7)]
+        F += [kapsel((0, 0, 12.6), (0, 0, 2.0 + dz), 2.35, 'stoff', 3.1),
+              ell((0, 0, 1.5 + dz), (3.2, 3.2, 0.5), 'saum'),
+              kapsel((0, 1.75, 12.0), (0, 2.4, 2.2 + dz), 0.5, 'saum', 0.7)]
     else:
-        F += [kapsel((0, 0, 12.6), (0, 0, 9.6), 2.35, 'stoff', 2.75),
-              ell((0, 0, 10.0), (2.85, 2.85, 0.45), 'saum')]
+        F += [kapsel((0, 0, 12.6), (0, 0, 9.6 + dz * 0.4), 2.35 * max(1, br * 0.95), 'stoff', 2.75 * max(1, br * 0.95)),
+              ell((0, 0, 10.0 + dz * 0.4), (2.85 * max(1, br * 0.95), 2.85 * max(1, br * 0.95), 0.45), 'saum')]
+    torso = 'metall' if r in ('halb', 'voll') else 'stoff'
+    if r == 'nackt':
+        torso = 'haut'
+    if br > 1.0:  # breiter Brustkorb (Zwerge, Orks, Riesen)
+        F.append(ell((0, 0.15, 16.0), (2.75 * br, 1.95 * br, 2.9), torso))
     if r in ('halb', 'voll'):
         F += [ell((0, 0.1, 16.5), (2.65, 1.85, 2.5), 'metall'),
-              ell((0, 0, 18.1), (3.0, 1.6, 1.0), 'metall')]  # Schulterstücke
+              ell((0, 0, 18.1), (3.0 * br, 1.6 * br, 1.0), 'metall')]  # Schulterstücke
         if spec.get('wappen', True):
-            F.append(ell((0, 1.85, 16.4), (0.7, 0.25, 0.9), 'gold'))
+            F.append(ell((0, 1.85 * max(1, br * 0.98), 16.4), (0.7, 0.25, 0.9), 'gold'))
+    if spec.get('zacken'):  # gezackte Schulterstücke mit Goldkante (Dunkelelfen)
+        for k in (-1, 1):
+            F += [ell((k * 2.7, 0, 18.4), (1.5, 1.4, 0.8), 'metall'), ell((k * 2.7, 0, 18.1), (1.6, 1.5, 0.3), 'gold')]
+            F += [kapsel((k * 3.0, -0.2 + d, 18.8), (k * 4.4, -0.4 + d * 1.2, 20.0), 0.35, 'metall', 0.06) for d in (-0.7, 0.7)]
+    elif r == 'nackt':
+        F.append(ell((0, 0, 16.4), (2.6, 1.7, 2.6), 'haut'))
     else:
         F.append(ell((0, 0, 16.4), (2.6, 1.7, 2.6), 'stoff'))
+    if spec.get('wappenrock'):  # Waffenrock über der Rüstung, vorn mit Saum (Orkritter)
+        F += [kasten((0, 1.9 * br, 13.0), (1.9 * br, 0.25, 4.2), 'stoff', rund=0.2),
+              kasten((0, 2.0 * br, 9.2), (1.95 * br, 0.22, 0.3), 'saum', rund=0.1),
+              ell((0, 2.15 * br, 14.6), (0.8, 0.2, 1.0), spec['wappenrock'] if isinstance(spec['wappenrock'], str) else 'saum')]
+    if spec.get('fellumhang'):
+        F.append(ell((0, -0.6, 18.4), (3.3 * br, 2.3 * br, 1.2), 'fell'))
     if 'bandelier' in spec.get('extra', ()):
         F.append(kapsel((-2.2, 0.9, 18.2), (2.3, 1.0, 12.8), 0.45, 'leder'))
         F += [kugel((-1.2 + i * 0.95, 1.65, 17.0 - i * 1.0), 0.38, 'gold') for i in range(4)]
+    if 'koecher' in spec.get('extra', ()):
+        F += [kapsel((-1.6, -2.1, 13.5), (1.4, -2.3, 19.8), 0.9, 'leder', 1.0)]
+        F += [kapsel((1.4 + i * 0.4, -2.3, 19.6), (1.9 + i * 0.5, -2.5, 21.6), 0.3, 'feder', 0.25) for i in range(3)]
+    if 'bemalt' in spec.get('extra', ()):  # Kriegsbemalung auf nackter Brust
+        F += [kasten((k * 0.9, 1.75, 16.6), (0.3, 0.15, 1.6), 'farbe', rund=0.1) for k in (-1, 1)]
     return F
 
 
-def _kopf(spec):
+def _kopf(spec, g, bild):
     helm = spec.get('helm')
-    F = [kapsel((0, 0, 18.9), (0, 0.1, 20.4), 0.8, 'haut'),
-         ell((0, 0.15, 21.9), (1.85, 1.95, 2.25), 'haut'),
-         kugel((-0.7, 1.88, 22.0), 0.36, 'auge'), kugel((0.7, 1.88, 22.0), 0.36, 'auge')]
-    if spec.get('ohren', True):
+    F = [kapsel((0, 0, 18.9), (0, 0.1, 20.4), 0.8 * max(1, g['breit'] * 0.9), 'haut')]
+    F += gs.KOEPFE[g['kopf']](spec, g)
+    ohren = spec.get('ohren', g['ohren'])
+    if ohren is True:
         F += [kapsel((k * 1.7, 0, 22.0), (k * 2.9, -0.7, 23.2), 0.42, 'haut', 0.1) for k in (-1, 1)]
-    offen = helm not in ('kapuze', 'magierhut')
-    if offen:
-        F.append(ell((0, -0.4, 22.5), (1.95, 1.8, 2.1), 'haar'))
-        if spec.get('haar', True):
+    elif ohren == 'ork':
+        F += [kapsel((k * 1.9, 0.2, 22.2), (k * 3.0, 0.0, 22.6), 0.45, 'haut', 0.12) for k in (-1, 1)]
+    if g['kopf'] in gs.OFFEN and helm not in helme.BEDECKT:
+        if spec.get('kahl') is not True:
+            F.append(ell((0, -0.4, 22.5), (1.95, 1.8, 2.1), 'haar'))
+        if spec.get('haar', g['kopf'] == 'mensch' and g is not None and g.get('bart') is None):
             F.append(kapsel((0, -1.5, 21.6), (0, -1.9, 17.8), 1.35, 'haar', 1.0))
-    busch = spec.get('busch')
-    if helm == 'elfenhelm':  # hoher, spitzer Helm mit Kamm und geschwungenen Wangenflügeln
-        F += [ell((0, -0.3, 22.7), (2.1, 2.2, 2.3), 'metall'),
-              kapsel((0, -0.4, 24.0), (0, -1.0, 28.8), 1.75, 'metall', 0.22),
-              kasten((0, -1.3, 26.0), (0.26, 1.3, 2.7), 'gold', dreh_x(0.3), 0.15)]
-        for k in (-1, 1):
-            F += [kasten((k * 2.0, 0.4, 22.3), (0.25, 0.9, 1.5), 'metall', rund=0.15),
-                  kapsel((k * 2.0, 0.0, 23.4), (k * 3.1, -1.4, 26.4), 0.5, 'gold', 0.12)]
-        if busch:
-            F.append(kapsel((0, -1.0, 28.4), (0, -4.0, 23.6), 0.75, busch, 0.4))
-    elif helm == 'hochhelm':
-        F += [ell((0, -0.55, 22.7), (2.1, 2.15, 2.3), 'metall'),
-              kasten((0, -0.5, 24.7), (0.32, 1.6, 0.8), 'metall', rund=0.3),
-              kapsel((-1.95, 0.6, 22.0), (-1.9, 1.3, 20.6), 0.4, 'metall'),
-              kapsel((1.95, 0.6, 22.0), (1.9, 1.3, 20.6), 0.4, 'metall')]
-        if busch:
-            F.append(kapsel((0, -0.6, 25.4), (0, -3.4, 22.6), 0.85, busch, 0.5))
-    elif helm == 'morion':
-        F += [ell((0, -0.15, 23.2), (2.05, 2.25, 1.6), 'metall'),
-              ell((0, 0, 22.7), (2.9, 3.3, 0.42), 'metall'),
-              kasten((0, -0.1, 24.5), (0.3, 1.8, 0.65), 'metall', rund=0.25)]
-        if busch:
-            F.append(kapsel((0, -1.5, 24.6), (0, -3.0, 23.4), 0.6, busch, 0.4))
-    elif helm == 'federhut':
-        F += [ell((0, 0, 23.4), (3.3, 3.3, 0.42), spec.get('hut', 'dunkel')),
-              ell((0, -0.2, 24.1), (1.75, 1.75, 1.1), spec.get('hut', 'dunkel'))]
-        F.append(kapsel((1.0, -0.4, 24.4), (3.4, -2.6, 25.8), 0.75, busch or 'weiss', 0.3))
-        if 'kronhut' in spec.get('extra', ()):
-            F += [ell((0, -0.2, 24.6), (1.8, 1.8, 0.5), 'gold')] + [kugel((x, 1.3, 25.3), 0.42, 'gold') for x in (-0.9, 0, 0.9)]
-    elif helm == 'kapuze':
-        F += [ell((0, -0.45, 22.2), (2.3, 2.35, 2.55), spec.get('kapuze', 'stoff')),
-              kapsel((0, -1.6, 23.6), (0, -3.0, 21.0), 0.9, spec.get('kapuze', 'stoff'), 0.4)]
-    elif helm == 'magierhut':
-        F += [ell((0, -0.3, 22.3), (2.15, 2.15, 2.3), spec.get('kapuze', 'akzent')),
-              ell((0, 0, 23.7), (2.7, 2.7, 0.4), 'gold'),
-              kapsel((0, -0.1, 24.0), (0, -1.0, 29.0), 1.75, spec.get('kapuze', 'akzent'), 0.25)]
-    elif helm == 'krone':
-        F += [ell((0, 0.05, 23.5), (1.95, 2.05, 0.55), 'gold')] + [kugel((x, y, 24.2), 0.45, 'gold') for x, y in ((0, 1.9), (-1.4, 1.2), (1.4, 1.2))]
-    elif helm == 'barett':
-        F += [ell((0.4, -0.2, 23.9), (2.55, 2.65, 0.8), spec.get('hut', 'dunkel'), dreh_x(0.15))]
-        F.append(kapsel((1.2, -0.5, 24.4), (3.0, -2.4, 25.2), 0.65, busch or 'weiss', 0.25))
+    b = spec.get('bart', g.get('bart'))
+    if b:
+        F += gs.bart(b)
+    F += helme.helm(spec)
+    if g['buckel']:
+        F = [f.bewegt(np.eye(3), np.array([0, g['buckel'] * 0.8, -g['buckel'] * 0.55])) for f in F]
     return F
 
 
-def mensch(spec, bild, sitz=None):
-    H = haltung(spec['waffe'], bild, spec.get('schild'))
+def _schild(art, links):
+    if art == 'rund':  # Rundschild mit Buckel (Barbaren, Zwerge)
+        c = links + np.array([0.3, 1.2, 0.4])
+        R = dreh_z(0.3)
+        return [ell(c, (3.1, 0.45, 3.1), 'holz', R), ell(c + R @ np.array([0, 0.22, 0]), (2.75, 0.4, 2.75), 'stoff', R),
+                ell(c + R @ np.array([0, 0.5, 0]), (0.85, 0.4, 0.85), 'metall', R)]
+    if art == 'drachen':  # Drachenschild der Ritter: oben breit, unten spitz
+        c = links + np.array([0.2, 1.1, -0.4])
+        R = dreh_z(0.3)
+        return [ell(c + R @ np.array([0, 0, 1.2]), (2.6, 0.45, 2.4), 'metall', R),
+                kapsel(c + R @ np.array([0, 0, 0.5]), c + R @ np.array([0, 0, -3.8]), 1.9, 'metall', 0.2),
+                ell(c + R @ np.array([0, 0.25, 1.2]), (2.25, 0.42, 2.05), 'stoff', R),
+                kapsel(c + R @ np.array([0, 0.25, 0.5]), c + R @ np.array([0, 0.25, -3.4]), 1.6, 'stoff', 0.15),
+                kasten(c + R @ np.array([0, 0.5, -0.4]), (0.3, 0.2, 2.6), 'saum', R, 0.1)]
+    if art == 'turm':  # Pavese / Turmschild: groß und eckig
+        c = links + np.array([0.2, 1.3, -1.2])
+        R = dreh_z(0.25)
+        return [kasten(c, (2.9, 0.4, 5.2), 'holz', R, 0.35), kasten(c + R @ np.array([0, 0.25, 0]), (2.5, 0.35, 4.8), 'stoff', R, 0.3),
+                kasten(c + R @ np.array([0, 0.5, 0]), (0.35, 0.25, 4.4), 'saum', R, 0.1)]
+    c = links + np.array([0.2, 1.0, 0.6])
+    R = dreh_z(0.35)
+    return [ell(c, (2.9, 0.45, 3.6), 'metall', R), ell(c + R @ np.array([0, 0.25, 0]), (2.45, 0.42, 3.15), 'stoff', R),
+            ell(c + R @ np.array([0, 0.55, 0.2]), (0.75, 0.35, 0.95), 'gold', R)]
+
+
+def mensch(spec, bild, sitz=None, ohne_beine=False):
+    g = gs.gestalt(spec)
+    hz = HUEFT_Z * g['bein']
+    dz = HUEFT_Z - hz  # Oberkörper rückt um so viel tiefer
+    H = haltung(spec.get('waffe', 'keine'), bild, spec.get('schild'))
     voll = spec.get('ruestung') == 'voll'
     hand = 'metall' if voll else 'haut'
-    arm_o = 'metall' if voll else spec.get('arm', 'stoff')
+    arm_o = 'metall' if voll else ('haut' if spec.get('ruestung') == 'nackt' else spec.get('arm', 'stoff'))
     puff = 'puff' in spec.get('extra', ())
-    F = _rumpf(spec) + _kopf(spec)
+    dick = 1.0 if g['breit'] <= 1.1 else 1.0 + (g['breit'] - 1.0) * 0.6
+    F = _rumpf(spec, g, dz) + _kopf(spec, g, bild)
     # rechter Arm und Waffe
     G = np.asarray(H['G'], float)
-    sr, sl = np.array([SCHULTER, 0, 18.4]), np.array([-SCHULTER, 0, 18.4])
-    F += _arm(sr, G, 1, arm_o, arm_o, hand, puff)
-    F += waffe(spec['waffe'], G, H['u'], H['w'], bild, spec.get('waffe_st'))
+    sw = SCHULTER * max(1.0, g['breit'] * 0.92)
+    sr, sl = np.array([sw, 0, 18.4]), np.array([-sw, 0, 18.4])
+    F += _arm(sr, G, 1, arm_o, arm_o, hand, puff, dick)
+    if spec.get('waffe'):
+        F += waffe(spec['waffe'], G, H['u'], H['w'], bild, spec.get('waffe_st'))
     links = G + norm(H['u']) * H['off'] if H['off'] is not None else np.asarray(H['links'], float)
-    F += _arm(sl, links, -1, arm_o, arm_o, hand, puff)
+    F += _arm(sl, links, -1, arm_o, arm_o, hand, puff, dick)
     if spec.get('schild'):
-        c = links + np.array([0.2, 1.0, 0.6])
-        R = dreh_z(0.35)
-        F += [ell(c, (2.9, 0.45, 3.6), 'metall', R), ell(c + R @ np.array([0, 0.25, 0]), (2.45, 0.42, 3.15), 'stoff', R),
-              ell(c + R @ np.array([0, 0.55, 0.2]), (0.75, 0.35, 0.95), 'gold', R)]
+        F += _schild(spec['schild'], links)
     if 'dolch' in spec.get('extra', ()):
         F += waffe('dolch', links, (0, 0.6, 1), (1, 0, 0), bild)
+    if 'zweitwaffe' in spec:  # zweite Waffe in der linken Hand (Klingentänzer, Berserker)
+        F += waffe(spec['zweitwaffe'], links, (0.3, 0.5, 1) if bild in (0, 1, 2, 6) else (-0.2, 1, 0.3), (-1, 0, 0), bild)
     if spec.get('umhang'):
-        F.append(kasten((0, -2.05, 13.6), (2.7, 0.25, 5.0), spec['umhang'], dreh_x(-0.14), 0.2))
+        F.append(kasten((0, -2.05 * max(1, g['breit'] * 0.95), 13.6), (2.7 * max(1, g['breit'] * 0.9), 0.25, 5.0), spec['umhang'], dreh_x(-0.14), 0.2))
+    if spec.get('fluegel_ruecken'):  # Flügel am Rücken (Harpyien)
+        from reittiere import fluegel, _schlag
+        a = _schlag(bild)
+        for k in (-1, 1):
+            F += fluegel(k, (k * 1.6, -1.4, 18.0), a, 5.0, 6.0, 3.4, spec['fluegel_ruecken'], spec['fluegel_ruecken'])
+    if dz:
+        F = _verschiebe(F, np.array([0, 0, -dz]))
+    if g.get('schwanz'):
+        F += gs.schwanz(g['schwanz'], bild)
+    beine = [] if ohne_beine else _beine(spec, H['schritt'] if sitz is None else 0, sitz, g)
     if sitz is not None:
-        F = _verschiebe(F, np.asarray(sitz, float) - np.array([0, 0, 11.2]))
-    F += _beine(spec, H['schritt'], sitz) if sitz is None else _verschiebe(_beine(spec, 0, sitz), np.asarray(sitz, float) - np.array([0, 0, 11.2]))
+        t = np.asarray(sitz, float) - np.array([0, 0, hz * g['gross']])
+        F = _verschiebe(skaliere(F + beine, g['gross']), t)
+    else:
+        F = skaliere(F + beine, g['gross']) if g['gross'] != 1.0 else F + beine
     if 'gabel' in spec.get('extra', ()):
         F += _gabel(bild)
     return F
