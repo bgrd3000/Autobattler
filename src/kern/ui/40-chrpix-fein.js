@@ -88,6 +88,7 @@ function cpxKlein(b, n) {
     u = new Array(n * n).fill(null),
     uh = new Array(n * n).fill(null),
     ub = new Array(n * n).fill(null),
+    ug = new Array(n * n).fill(null),
     q = i => Math.min(M - 1, Math.floor(((i + 0.5) * M) / n));
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
@@ -98,15 +99,18 @@ function cpxKlein(b, n) {
       if (b.unter) u[y * n + x] = b.unter[j];
       if (b.unterH) uh[y * n + x] = b.unterH[j];
       if (b.unterB) ub[y * n + x] = b.unterB[j];
+      if (b.unterG) ug[y * n + x] = b.unterG[j];
     }
   o.rolle = r;
   if (b.teil) o.teil = t;
   if (b.unter) o.unter = u;
   if (b.unterH) o.unterH = uh;
   if (b.unterB) o.unterB = ub;
+  if (b.unterG) o.unterG = ug;
   o.kopf = b.kopf;
   o.haar = b.haar;
   o.bart = b.bart;
+  o.waffe = b.waffe;
   return o;
 }
 const cpxFeinAn = () => typeof CPX_FEIN !== 'undefined' && CPX_FEIN.an;
@@ -121,8 +125,8 @@ function cpxPutFein(a, k, K, f, v) {
   /* unter Kopf und Haar: was dort vorher lag (Haar, Kragen) – für neu gezeichnete Köpfe und Frisuren, die schmaler sind
      als die groben; beim Haar zählt das erste Auflegen (Elfenhaar wird zweimal gelegt) */
   const kopf = k === a.kopf && a.unter,
-    haar = (k === a.haar && a.unterH) || (k === a.bart && a.unterB),
-    uh = k === a.haar ? a.unterH : a.unterB;
+    uh = (k === a.haar && a.unterH) || (k === a.bart && a.unterB) || (k === a.waffe && a.unterG) || null,
+    haar = !!uh;
   for (let i = 0; i < M * M; i++)
     if (h[i]) {
       if (kopf && a[i]) a.unter[i] = [a[i], a.rolle[i], a.teil[i]];
@@ -220,6 +224,34 @@ function cpxBartFein(b, p, K) {
     if (!darf(t)) continue;
     const c = cpxCol(ch, K);
     if (c) (b[i] = c), (b.rolle[i] = ch), (b.teil[i] = p.beard);
+  }
+  return b;
+}
+/* Waffe im 48er-Raster neu gezeichnet (f48, volle Zeilen, tools/portraet/waffen.py): ersetzt die verkleinerte Waffe;
+   liegt wie sie vor allem außer dem Edelstein. Wo die grobe Waffe breiter war, kommt zurück, was darunter lag. */
+function cpxWaffeFein(b, p, K) {
+  const A = p && p.gear && CPX_ART[p.gear],
+    n = Math.round(Math.sqrt(b.length)),
+    F = A && A.f48;
+  if (!F || n !== 48 || !b.teil) return b;
+  const neu = new Array(n * n).fill(undefined);
+  F.L.forEach((row, j) => {
+    for (let i = 0; i < row.length; i++) neu[(F.y + j) * n + i] = row[i];
+  });
+  for (let i = 0; i < n * n; i++) {
+    const ch = neu[i],
+      t = b.teil[i];
+    if (!ch || ch === '.') {
+      if (t !== p.gear) continue;
+      const u = b.unterG && b.unterG[i];
+      b[i] = u ? u[0] : null;
+      b.rolle[i] = u ? u[1] : null;
+      b.teil[i] = u ? u[2] : null;
+      continue;
+    }
+    if (t === 'gem') continue;
+    const c = cpxCol(ch, K);
+    if (c) (b[i] = c), (b.rolle[i] = ch), (b.teil[i] = p.gear);
   }
   return b;
 }
