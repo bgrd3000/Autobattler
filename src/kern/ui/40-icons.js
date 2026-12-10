@@ -410,8 +410,10 @@ const RTYP = {
   cav: ['Reiterei', '<path d="M7 20v-8a5 5 0 0 1 10 0v8M4.5 20h5M14.5 20h5"/>'],
   mon: ['Ungeheuer', '<path d="M6 4c2.5 6 2.5 11 0 16M12 3c2.5 6 2.5 12 0 18M18 4c2.5 6 2.5 11 0 16"/>']
 };
+/* Klasse r-<rolle>: Pixelbild der passenden Rolle in den Menüs (css/skin-pixel.css) */
+const RTYP_ROLLE = { line: 'linie', pike: 'speere', shoot: 'schuetzen', skir: 'plaenkler', siege: 'artillerie', cav: 'reiter', mon: 'monster' };
 const rtypSVG = r =>
-  `<svg class="rty" viewBox="0 0 24 24" aria-label="${RTYP[r][0]}"><title>${RTYP[r][0]}</title>${RTYP[r][1]}</svg>`;
+  `<svg class="rty r-${RTYP_ROLLE[r]}" viewBox="0 0 24 24" aria-label="${RTYP[r][0]}"><title>${RTYP[r][0]}</title>${RTYP[r][1]}</svg>`;
 const ico = id => `<svg class="bico" aria-hidden="true"><use href="#${id}"/></svg>`,
   oiT = t => `<span class="oi">${tokSVG(t, 0, 1, '')}</span>`,
   BI = {

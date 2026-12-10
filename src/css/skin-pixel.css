@@ -91,3 +91,106 @@ body.skin-mix .panel h3::after {
   margin: 4px 0 2px;
   background: url(ui-px/zier.png) left center no-repeat;
 }
+
+/* Holzregal (Alchemie-Steine 42-alc-list.js, Lager-Gegenstände 42-armeelager.js): Eichenrahmen mit Nägeln,
+   Rückwand aus senkrechten Brettern, je Reihe ein Brett mit Licht an der Kante und Schlagschatten */
+body.skin-mix .echoben,
+body.skin-mix .alrb {
+  border: 8px solid transparent;
+  border-image: url(ui-px/regal.png) 8 fill / 8px round;
+  image-rendering: pixelated;
+  box-shadow: inset 0 6px 10px #0008;
+}
+body.skin-mix .echoben {
+  column-gap: 0;
+}
+body.skin-mix .echoben .echg {
+  flex-grow: 1; /* das Brett läuft bis zur nächsten Gruppe bzw. zum Rahmen durch */
+  padding-right: 12px;
+  background: url(ui-px/brett.png) 0 100% / 32px 9px repeat-x;
+}
+body.skin-mix .alrb {
+  background: url(ui-px/regalzeile.png) 0 0 / 32px 62px repeat;
+  border-image-slice: 8;
+}
+
+/* Rollen-Symbole der Einheiten (40-rollen-symbole.js rolSym, 40-icons.js rtypSVG): Pixelbild statt Linien.
+   Die Fahnen auf dem Schlachtfeld zeichnen weiter die Linien aus RSYM. */
+body.skin-mix .rty[class*=' r-'] {
+  background: var(--rsym) center / 16px no-repeat;
+  stroke: none;
+  image-rendering: pixelated;
+}
+body.skin-mix .rty[class*=' r-'] > * {
+  display: none;
+}
+body.skin-mix .rolt .rty[class*=' r-'] {
+  width: 16px;
+  height: 16px;
+  vertical-align: -4px;
+}
+.rty.r-linie {
+  --rsym: url(ui-px/rol-linie.png);
+}
+.rty.r-schwer {
+  --rsym: url(ui-px/rol-schwer.png);
+}
+.rty.r-horde {
+  --rsym: url(ui-px/rol-horde.png);
+}
+.rty.r-speere {
+  --rsym: url(ui-px/rol-speere.png);
+}
+.rty.r-karree {
+  --rsym: url(ui-px/rol-karree.png);
+}
+.rty.r-schuetzen {
+  --rsym: url(ui-px/rol-schuetzen.png);
+}
+.rty.r-plaenkler {
+  --rsym: url(ui-px/rol-plaenkler.png);
+}
+.rty.r-leicht {
+  --rsym: url(ui-px/rol-leicht.png);
+}
+.rty.r-reiter {
+  --rsym: url(ui-px/rol-reiter.png);
+}
+.rty.r-flieger {
+  --rsym: url(ui-px/rol-flieger.png);
+}
+.rty.r-artillerie {
+  --rsym: url(ui-px/rol-artillerie.png);
+}
+.rty.r-monster {
+  --rsym: url(ui-px/rol-monster.png);
+}
+.rty.r-magier {
+  --rsym: url(ui-px/rol-magier.png);
+}
+
+/* Schrift in Gold-Knöpfen: auch Unterzeilen dunkel, sonst Gold auf Gold */
+body.skin-mix .btn.main :is(span, small, b, em, i),
+body.skin-mix .btn.pri :is(span, small, b, em, i),
+body.skin-mix .btn.on :is(span, small, b, em, i) {
+  color: var(--s0) !important;
+  text-shadow: none !important;
+}
+
+/* Fenster (Bericht, Menü): dieselbe Tafel wie die Seiten */
+body.skin-mix .repin,
+body.skin-mix .smin {
+  border-width: 12px !important;
+  border-image: url(ui-px/tafel.png) 12 fill / 12px round !important;
+  image-rendering: pixelated;
+}
+/* Zähler auf Reitern und Knöpfen: Goldplättchen */
+body.skin-mix .tbn {
+  border: 3px solid transparent;
+  border-image: url(ui-px/muenze.png) 3 fill / 3px stretch;
+  background: none;
+  padding: 0 3px;
+  line-height: 12px;
+  color: var(--s0);
+  image-rendering: pixelated;
+}

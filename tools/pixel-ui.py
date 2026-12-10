@@ -11,6 +11,7 @@ from PIL import Image
 # Farbsatz (wie :root in css/stil/00-grundlagen.css, dazu Zwischenstufen nur für die Pixelart)
 F = dict(s0='#0f1416', s1='#161d1f', s2='#1d2628', s3='#263133', s4='#33464a', s5='#5d7a7e', s6='#8fa9ab',
          gd2='#3a2c10', gd='#8a6a28', g='#e8c46a', gh='#f6e0a0', gw='#fff6dc',
+         h0='#140c07', h1='#24170c', h2='#352212', h3='#4a2f19', h4='#61401f', h5='#7d5530', h6='#9c6e40',
          rot='#c8463e', roth='#ff9d8f', eis='#8fb8d8', eish='#cdd8e2', gut='#7fc48c')
 C = {k: tuple(int(v[i:i + 2], 16) for i in (1, 3, 5)) + (255,) for k, v in F.items()}
 LEER = (0, 0, 0, 0)
@@ -205,8 +206,96 @@ def platz():
     return im
 
 
+def maserung(im, x0, y0, x1, y1, rnd, senkrecht=False, toene=('h2', 'h3', 'h4')):
+    """Holz mit Maserung: Fasern laufen längs, wellen sich leicht, ab und zu ein Ast"""
+    lang, quer = (y1 - y0 + 1, x1 - x0 + 1) if senkrecht else (x1 - x0 + 1, y1 - y0 + 1)
+    welle = [rnd.uniform(0, 6.28) for _ in range(quer)]
+    import math
+    for q in range(quer):
+        for l in range(lang):
+            v = math.sin(l / 7 + welle[q]) * .9 + math.sin(l / 2.3 + q) * .25 + rnd.uniform(-.3, .3)
+            k = toene[0] if v < -.6 else toene[2] if v > .75 else toene[1]
+            x, y = (x0 + q, y0 + l) if senkrecht else (x0 + l, y0 + q)
+            px(im, x, y, k)
+    if lang > 14 and rnd.random() < .7:  # Ast
+        l = rnd.randrange(4, lang - 4); q = rnd.randrange(1, max(2, quer - 1))
+        for dl, dq, k in ((0, 0, 'h1'), (1, 0, 'h2'), (-1, 0, 'h2'), (0, 1, 'h3')):
+            x, y = (x0 + q + dq, y0 + l + dl) if senkrecht else (x0 + l + dl, y0 + q + dq)
+            px(im, x, y, k)
+
+
+def nagel(im, x, y):
+    px(im, x, y, 's6'); px(im, x + 1, y, 's5'); px(im, x, y + 1, 's5'); px(im, x + 1, y + 1, 's0')
+
+
+def regalrahmen():
+    """Rahmen des Holzregals (Alchemie-Steine, Lager-Gegenstände): 48×48, Rand 8 – Eichenpfosten mit Nägeln, Rückwand"""
+    n, r = 48, 8
+    rnd = random.Random(11)
+    im = rueckwand(n, n)
+    rechteck(im, 0, 0, n - 1, r - 1, 'h0'); rechteck(im, 0, n - r, n - 1, n - 1, 'h0')
+    rechteck(im, 0, 0, r - 1, n - 1, 'h0'); rechteck(im, n - r, 0, n - 1, n - 1, 'h0')
+    maserung(im, 1, 1, n - 2, r - 3, rnd, toene=('h3', 'h4', 'h5'))        # oberes Brett
+    maserung(im, 1, n - r + 2, n - 2, n - 2, rnd, toene=('h3', 'h4', 'h5'))  # Boden
+    maserung(im, 1, r - 2, r - 3, n - r + 1, rnd, True, ('h3', 'h4', 'h5'))   # Pfosten
+    maserung(im, n - r + 2, r - 2, n - 2, n - r + 1, rnd, True, ('h3', 'h4', 'h5'))
+    for x in range(1, n - 1):
+        px(im, x, 1, 'h6'); px(im, x, r - 2, 'h1'); px(im, x, n - r + 2, 'h6'); px(im, x, n - 2, 'h1')
+    for y in range(r - 2, n - r + 2):
+        px(im, 1, y, 'h6'); px(im, r - 3, y, 'h2'); px(im, n - r + 2, y, 'h5'); px(im, n - 2, y, 'h1')
+    for y in range(r - 1, n - r + 1):  # Schatten der Pfosten auf der Rückwand
+        px(im, r - 1, y, 'h0'); px(im, r, y, 'h1')
+    for x in range(r - 1, n - r + 1):
+        px(im, x, r - 1, 'h0'); px(im, x, r, 'h1')
+    for (x, y) in ((2, 2), (n - 4, 2), (2, n - 4), (n - 4, n - 4)):
+        nagel(im, x, y)
+    return im
+
+
+def rueckwand(w=32, h=32):
+    """Rückwand: senkrechte dunkle Bretter mit Fugen (kachelbar)"""
+    rnd = random.Random(5)
+    im = bild(w, h)
+    for x0 in range(0, w, 8):
+        maserung(im, x0, 0, x0 + 6, h - 1, rnd, True, ('h1', 'h2', 'h2'))
+        for y in range(h):
+            px(im, x0 + 7, y, 'h0')
+    return im
+
+
+def brett():
+    """Regalbrett als Kachel (wiederholt in x): 32×9 – Kante mit Licht, Stirnseite mit Maserung, Schlagschatten"""
+    rnd = random.Random(9)
+    im = bild(32, 9)
+    rechteck(im, 0, 0, 31, 0, 'h6')
+    maserung(im, 0, 1, 31, 5, rnd, toene=('h3', 'h4', 'h5'))
+    rechteck(im, 0, 6, 31, 6, 'h1'); rechteck(im, 0, 7, 31, 7, 'h0')
+    for x in range(32):
+        if x % 2 == 0:
+            px(im, x, 8, 'h0')
+    return im
+
+
+def regalzeile():
+    """Lager-Regal: 32×62 – Rückwand mit Brett unten bei 54 px (Reihenhöhe 62 wie .alrb)"""
+    im = rueckwand(32, 62)
+    b = brett()
+    im.alpha_composite(b, (0, 53))
+    return im
+
+
+def muenze():
+    """Zähler-Marke (.tbn, Zahlen auf Reitern): 12×12, Rand 3 – Goldplättchen mit Fase und dunklem Umriss"""
+    im = bild(12, 12)
+    rechteck(im, 1, 0, 10, 11, 's0'); rechteck(im, 0, 1, 11, 10, 's0')
+    rechteck(im, 1, 1, 10, 10, 'g')
+    fase(im, 1, 1, 10, 10, 'gh', 'gd')
+    px(im, 2, 2, 'gw')
+    return im
+
+
 # Symbole 16×16 für die Hauptreiter: . leer, o Umriss (s0), Buchstaben = Farbschlüssel
-SYM_K = {'o': 's0', 'g': 'g', 'h': 'gh', 'd': 'gd', 'w': 'gw', 's': 's6', 'm': 's5', 'b': 's3', 'e': 'eis', 'r': 'rot', 'R': 'roth'}
+SYM_K = {'D': 'h2', 'H': 'h5', 'o': 's0', 'g': 'g', 'h': 'gh', 'd': 'gd', 'w': 'gw', 's': 's6', 'm': 's5', 'b': 's3', 'e': 'eis', 'r': 'rot', 'R': 'roth'}
 SYM = {
   'kaufen': [  # Münzstapel
     '................', '.....oooooo.....', '....ohhhhhgo....', '....oddddddo....', '...ooooooooooo..',
@@ -226,9 +315,65 @@ SYM = {
     '...oodooo.oodoo.', '..ogdo......odgo', '.ogdo........odg', 'ooo..........ooo', '................', '................'],
 }
 
+# Rollen-Symbole der Einheiten (je feste Rolle aus RL, 18-roles.js; Gruppen aus RTYP nutzen dieselben, 40-rollen-symbole.js)
+ROL = {
+ 'linie': [
+  '................','.oooooooooooooo.','.ohhhhhhwgggggo.','.ohmmmmmsbbbbdo.','.ohmmmmmsbbbbdo.','.ohmmmmmsbbbbdo.',
+  '.ogmmmmmsbbbbdo.','..ogmmmmsbbbdo..','..ogmmmmsbbbdo..','...ogmmmsbbdo...','...ogmmmsbbdo...','....ogmmsbdo....',
+  '.....ogmsdo.....','......oddo......','.......oo.......','................'],
+ 'schwer': [
+  '................','.oooooooooooooo.','.ohhhhhhhhhhhgo.','.ohmmmmmmmmmmdo.','.ohmmmmmmmmmmdo.','.ogggggoogggggo.',
+  '.oddddohwoddddo.','.ogggggoogggggo.','.ohmmmmmmmmmmdo.','.ohmmmmmmmmmmdo.','.ohmmmmmmmmmmdo.','..ohmmmmmmmmdo..',
+  '...ohmmmmmmdo...','....oggggggo....','.....oooooo.....','................'],
+ 'horde': [
+  '................','.......oo.......','......owso......','..oo..osmo..oo..','.owso.osmo.owso.','.osmo.osmo.osmo.',
+  '.osmooosmooosmo.','.oDHo.oDHo.oDHo.','.oDHo.oDHo.oDHo.','.oDHo.oDHo.oDHo.','.oDHo.oDHo.oDHo.','.oDHo.oDHo.oDHo.',
+  '.oDHo.oDHo.oDHo.','.oDHo.oDHo.oDHo.','.oooo.oooo.oooo.','................'],
+ 'speere': [
+  '....o......o....','...owo....owo...','...oso....oso...','..osmmo..osmmo..','..osmmo..osmmo..','...ogo....ogo...',
+  '...oHo....oHo...','...oHo....oHo...','...oHo....oHo...','...oHo....oHo...','...oHo....oHo...','...oHo....oHo...',
+  '...oHo....oHo...','...oHo....oHo...','...oDo....oDo...','...ooo....ooo...'],
+ 'karree': [
+  '.......oo.......','......owso......','.......oo.......','.......oo.......','...oooooooooo...','...ohhhhhhhgo...',
+  'oo.ogbbbbbbdo.oo','owsogbbbbbbdoswo','oo.ogbbbbbbdo.oo','...ogbbbbbbdo...','...ogddddddgo...','...oooooooooo...',
+  '.......oo.......','.......oo.......','......owso......','.......oo.......'],
+ 'schuetzen': [
+  '....ooo.........','....oHHo........','.....oHHo.......','.....omoHo......','......omoHo.....','..o...omoHo..o..',
+  '.owooooomoHoooso','..osssssssssssmo','.owooooomoHoooso','..o...omoHo..o..','......omoHo.....','.....omoHo......',
+  '.....oHHo.......','....oHHo........','....ooo.........','................'],
+ 'plaenkler': [
+  '..........ooooo.','..........owsmo.','...........osmo.','..oo......osHoo.','.ohgo....oHHo...','.oddo...oHHo....',
+  '..oo...oHHo.....','.......oHo......','......oHo.......','.....oHo........','....oHo...oo....','...oDo...ohgo...',
+  '..oDo....oddo...','..oo......oo....','................','................'],
+ 'leicht': [
+  '................','................','.......oooooo...','......ohhhhggo..','.....ohgoooogdo.','.oooooggo..ogdo.',
+  '.......ogo..ogo.','.ooooo.ogo..ogo.','.......ogo..ogo.','.oooooogdo..odo.','.......ogo..ogo.','......owgo.owgo.',
+  '......oddo.oddo.','......oooo.oooo.','................','................'],
+ 'reiter': [
+  'oo..............','owo.............','oswo............','.osmo...........','..osmo..........','...osmoooooo....',
+  '....osmhhhhggo..','.....oHgoooogdo.','.....oHoo..ogdo.','......oDo...ogo.','......ogo...ogo.','......odo...odo.',
+  '.....owgo..owgo.','.....oddo..oddo.','.....oooo..oooo.','................'],
+ 'flieger': [
+  '................','oo............oo','owoo........oowo','oswwoo....oowwso','.osswwo..owwsso.','.ommsswooowssmmo',
+  '..ommssohossmmo.','..oommsodsmmoo..','...ommsoosmmo...','....oommoommoo..','......oooooo....','.......oddo.....',
+  '........oo......','................','................','................'],
+ 'artillerie': [
+  '................','................','..........ooo...','........oommso..','......oommmsmo..','....oommmmsmo...',
+  '...ommmmmsmo....','..ommmmmsmoo....','..ommmmsmoHHo...','...oooooHHHHHo..','....oHHoHoDoHo..','...oHoDHooHHHo..',
+  '...oHDoHo.oHo...','....oHHo...o....','.....oo.........','................'],
+ 'monster': [
+  '................','..o....o....o...','..oRo..oRo..oRo.','..oRro.oRro.oRro','...oRro.oRro.oRo','...oRro.oRro.oRo',
+  '....oRo..oRo.oRo','....oRo..oRo.oRo','....oRo..oRo.oRo','...oRro.oRro.oRo','...oRro.oRro.oRo','..oRro.oRro.oRro',
+  '..oRo..oRo..oRo.','..oo...oo...oo..','................','................'],
+ 'magier': [
+  '...........oo...','..........ohgo..','.......ooohwhooo','.......ohwwwwgho','........oowhgoo.','.........ohgoo..',
+  '........oHoo....','.......oHo......','......oHo.......','.....oHo........','....oHo.........','...oHo..........',
+  '..oDo...........','..oo............','................','................'],
+}
 
-def symbol(name):
-    rows = SYM[name]
+
+def symbol(name, tafel=SYM):
+    rows = tafel[name]
     im = bild(16, 16)
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
@@ -239,8 +384,10 @@ def symbol(name):
 
 TEILE = {'tafel.png': tafel, 'karte.png': karte, 'knopf.png': lambda: knopf('stein'),
          'knopf-an.png': lambda: knopf('gold'), 'knopf-druck.png': lambda: knopf('druck'),
-         'zier.png': zierleiste, 'kopfborte.png': kopfborte, 'platz.png': platz}
+         'zier.png': zierleiste, 'kopfborte.png': kopfborte, 'platz.png': platz,
+         'regal.png': regalrahmen, 'rueckwand.png': rueckwand, 'brett.png': brett, 'regalzeile.png': regalzeile, 'muenze.png': muenze}
 TEILE.update({f'sym-{k}.png': (lambda k=k: symbol(k)) for k in SYM})
+TEILE.update({f'rol-{k}.png': (lambda k=k: symbol(k, ROL)) for k in ROL})
 
 if __name__ == '__main__':
     ziel = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'src', 'css', 'ui-px')
