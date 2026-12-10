@@ -44,6 +44,7 @@ function forgeMountCore(idx, sel) {
   const m = alcMode(sel),
     n = sel.length,
     rest = (k, cls, txt) => [...Array(Math.max(0, k)).keys()].map(() => fmSock(null, 0, cls, txt)).join('');
+  if (m === 'leer' && forgeFertigHTML()) return forgeFertigHTML();
   if (m === 'leer')
     return `<div class="fmount leer"><div class="fmh">Setze den ersten Stein ein</div><div class="fmr">${fmSock(null, 0, 'main', 'erster Stein')}</div><p class="fmn"><b>Werkstoff</b> (Kristall, Stein, Silber, Arkan): schmieden – <b>Kräuter</b>: brauen. Die Güte öffnet Plätze für Element-Steine. <b>Drei gleiche Steine</b>: veredeln.</p></div>`;
   /* zwei oder drei gleiche Steine: Veredeln – drei Plätze, nur derselbe Stein passt */
@@ -57,6 +58,17 @@ function forgeMountCore(idx, sel) {
     return `<div class="fmount schmiede"><div class="fmh">${F.sl === 'c' ? '⚗' : '⚒'} ${SLN[F.sl]} · ${F.sl === 'c' ? 'Kessel' : 'Fassung'} für ${k} ${k === 1 ? 'Element-Stein' : 'Element-Steine'} (${el.length}/${k})</div><div class="fmr">${fmSock(w, idx[0], 'main', '')}<i class="fmbar" aria-hidden="true"></i><div class="fms">${el.map((st, j) => fmSock(st, idx[j + 1], 'sub', '')).join('')}${rest(k - el.length, 'sub', 'Element')}</div></div></div>`;
   }
   return `<div class="fmount element"><div class="fmh">Nur Element-Steine passen noch (${n}/${ALCMAX})</div><div class="fmr">${sel.map((st, j) => fmSock(st, idx[j], 'sub', '')).join('')}${rest(ALCMAX - n, 'sub', 'Element')}</div><p class="fmn">Zum Schmieden nimm den Stein heraus und setze zuerst einen <b>Werkstoff</b> ein.</p></div>`;
+}
+/* Nach dem Schmieden (Florens, 10.12.: „beim schmieden sollte der neue gegenstand nach dem schmieden im feld stehen, wo
+   vorher der grundstein drinlag“): Das Stück – Gegenstand, Wesen oder Charakter – steht im großen Platz des Grundsteins,
+   bis der nächste Stein eingesetzt wird (alcPick/alcSet löschen S.alcOut). Nur Anzeige; die Werte stehen in der Karte
+   darunter (alcOutHTML). Veredelte Steine nicht: die liegen wieder bei den Steinen über der Fassung. '' = nichts. */
+function forgeFertigHTML() {
+  const O = S.alcOut,
+    T = O && O.type !== 'st' && typeof alcOutTeile === 'function' ? alcOutTeile(O) : null;
+  if (!T) return '';
+  const wort = O.st && O.st[0] && O.st[0].k === 'u' ? 'Gebraut' : 'Geschmiedet';
+  return `<div class="fmount leer fertig"><div class="fmh">${wort}</div><div class="fmr"><span class="eslot on main" title="${esc(T.nm)}"><span class="esock"><span class="estone">${T.ic}</span></span><small>${T.nm}</small></span></div><p class="fmn">Setze einen Stein ein, um weiterzumachen.</p></div>`;
 }
 /* Fassung samt Werkstatt-Bild (42-forge-fx.js): Klasse wk-… färbt sie (Schmiede warm, Braustube grün, Schleifbank kühl) */
 function forgeMountHTML(idx, sel) {

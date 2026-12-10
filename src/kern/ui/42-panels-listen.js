@@ -120,31 +120,32 @@ function enchPanel() {
     `<h3>Schmiede und Alchemie</h3><details class="alchelp"><summary>So geht’s</summary><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen oder ein Elementar-Charakter.</p></details><div class="cbt"><button class="btn sm" data-a="alcBook">📖 Rezeptbuch (${alcbGet().length})</button></div>` +
     (el.length || S.alcOut
       ? /* die Steine liegen über der Fassung, damit man Lager und Schmiede zugleich sieht (Florens, 10.12.) */
-        `${chips ? (typeof alcChipsHTML === 'function' ? `<div class="echoben">${alcChipsHTML(el, sel)}</div>` : `<div class="echips">${chips}</div>`) : ''}${typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`}<div class="cbt">${refOk ? `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcRefine'}" data-wk="schleif">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcCombine'}"${typeof alcKind === 'function' ? ` data-wk="${alcKind(sel)}"` : ''}${cmbOk ? '' : ' disabled'}>${typeof alcVerb === 'function' ? alcVerb(sel) : fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}${chips && typeof alcPossibleHTML === 'function' ? alcPossibleHTML() : ''}`
+        `${chips ? (typeof alcChipsHTML === 'function' ? `<div class="echoben">${alcChipsHTML(el, sel)}</div>` : `<div class="echips">${chips}</div>`) : ''}${typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`}${n ? `<div class="cbt">${refOk ? `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcRefine'}" data-wk="schleif">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcCombine'}"${typeof alcKind === 'function' ? ` data-wk="${alcKind(sel)}"` : ''}${cmbOk ? '' : ' disabled'}>${typeof alcVerb === 'function' ? alcVerb(sel) : fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>` : ''}${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}`
       : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (goldener Rand beim Kauf) etwa einmal je vier bis fünf Drafts.</p>') +
     `<h3>Ausgerüstet</h3>` +
     (its || '<p class="note">Noch kein Regiment trägt einen Gegenstand aus der Alchemie.</p>')
   );
 }
-/* Ergebnis der letzten Kombination: verwendete Steine → Wesen, Charakter oder Gegenstand mit seinen Werten */
-function alcOutHTML() {
-  const O = S.alcOut;
-  if (!O) return '';
-  const src = O.st.map(k => `<span class="estone sm">${gemSVG(typeof k === 'string' ? { k } : k)}</span>`).join('<i>+</i>');
+/* Ergebnis der letzten Kombination: verwendete Steine → Wesen, Charakter oder Gegenstand mit seinen Werten – auf einer
+   Schiefertafel (Florens, 10.12.: „die werte erscheinen auf einer Tafel“; Stil .stafel) */
+/* Bild, Name, Art und Text des Ergebnisses O (S.alcOut); null, wenn es nicht mehr da ist. Auch für die Fassung
+   (forgeMountCore, 42-forge-ui.js: das Stück steht nach dem Schmieden im Platz des Grundsteins) */
+function alcOutTeile(O) {
+  if (!O) return null;
   let ic = '',
     nm = '',
     kd = '',
     body = '';
   if (O.type === 'u') {
     const u = S.units.find(x => x.uid === O.uid);
-    if (!u) return '';
+    if (!u) return null;
     ic = tokSVG(u.t, 0, u.s, u.ench || u.el);
     nm = U[u.t].n;
     kd = rarTag(O.q) + ' Elementarwesen · steht jetzt in deinem Heer';
     body = statBlock(u, true) + abilH(U[u.t], u);
   } else if (O.type === 'ch') {
     const ch = allCh().find(x => x.id === O.cid);
-    if (!ch) return '';
+    if (!ch) return null;
     ic = chSVG(ch.c, 0, ch.id);
     nm = CHR[ch.c].n;
     kd = rarTag(O.q) + ' Charakter · im Reiter „Armeelager“ einem Regiment zuweisen';
@@ -157,13 +158,21 @@ function alcOutHTML() {
     body = `<p>${refineTxt(st)}</p>`;
   } else {
     const R = RELI[O.r];
-    if (!R) return '';
+    if (!R) return null;
     ic = relSVG(R.ic, R.c, O.r, O.q);
     nm = R.n;
     kd = `${rarTag(O.q)} ${SLI[slotOf(O.r)]} ${SLN[slotOf(O.r)]} · im Reiter „Armeelager“ anlegen`;
     body = `<p>${relDescQ(O.r, O.q)}</p>`;
   }
-  return `<div class="eout">${O.isNew ? '<span class="enew">Neu im Rezeptbuch</span>' : ''}<div class="eosrc">${src}<i>→</i></div><div class="eoh"><span class="ti">${ic}</span><div><strong>${nm}</strong><small>${kd}</small></div></div>${body}</div>`;
+  return { ic, nm, kd, body };
+}
+function alcOutHTML() {
+  const O = S.alcOut,
+    T = alcOutTeile(O);
+  if (!T) return '';
+  const { ic, nm, kd, body } = T,
+    src = O.st.map(k => `<span class="estone sm">${gemSVG(typeof k === 'string' ? { k } : k)}</span>`).join('<i>+</i>');
+  return `<div class="eout stafel">${O.isNew ? '<span class="enew">Neu im Rezeptbuch</span>' : ''}<div class="eosrc">${src}<i>→</i></div><div class="eoh"><span class="ti">${ic}</span><div><strong>${nm}</strong><small>${kd}</small></div></div>${body}</div>`;
 }
 
 /* Werte eines Gegenstands bei seiner Güte (wie stats() sie rechnet) */

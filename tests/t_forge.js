@@ -109,10 +109,35 @@
   S.alc = [0, 1];
   S.step = 'build';
   const h = enchPanel();
-  chk(/Schmieden/.test(h) && /2 Plätze/.test(h), 'Alchemie zeigt Schmieden und Plätze');
+  chk(/Schmieden/.test(h) && /für 2 Element-Steine/.test(h), 'Alchemie zeigt Schmieden und Plätze');
+  /* 10.12. kompakter: Steine auf dem Regal, Pfeil bei drei gleichen statt „Jetzt möglich“, Werte auf der Tafel */
+  {
+    const s0 = S.stash, a0 = S.alc;
+    S.stash = [st('k', 2), st('F', 1), st('I', 1), st('t', 1), st('t', 1), st('t', 1)];
+    S.alc = [];
+    const hr = enchPanel();
+    chk(!/Jetzt möglich/.test(hr) && /class="echup" data-a="alcSet" data-v="3,4,5"/.test(hr) && (hr.match(/class="echup"/g) || []).length === 1, 'Pfeil nur auf drei gleichen, keine Liste „Jetzt möglich“');
+    click('alcSet', '3,4,5');
+    chk(S.alc.join() === '3,4,5' && /Veredeln →/.test(enchPanel()), 'Pfeil legt die drei zum Veredeln in die Fassung');
+    S.stash = s0;
+    S.alc = a0;
+  }
   S.phase = 'build';
   click('alcCombine');
   chk(S.stash.some(x => x.type === 'rel' && /^fx/.test(x.r)) && S.alcOut && S.alcOut.r.startsWith('fx'), 'Schmieden über die Alchemie');
+  /* 10.12. (Florens: „der neue gegenstand … im feld, wo vorher der grundstein drinlag“): das Stück steht im Platz des
+     Grundsteins, bis der nächste Stein eingesetzt wird */
+  {
+    const nm = RELI[S.alcOut.r].n,
+      h2 = enchPanel(),
+      fm = h2.slice(h2.indexOf('class="fmount'));
+    chk(/fmount[^"]*fertig/.test(h2) && /Geschmiedet</.test(h2) && fm.slice(0, fm.indexOf('class="fmn"')).includes(nm) && !/erster Stein/.test(h2), 'geschmiedetes Stück steht im Platz des Grundsteins');
+    S.stash.push(st('k', 1));
+    click('alcPick', String(S.stash.length - 1));
+    const h3 = enchPanel();
+    chk(!/fmount[^"]*fertig/.test(h3) && !S.alcOut && S.alc.length === 1, 'nächster Stein ersetzt das Stück in der Fassung');
+    S.alc = [];
+  }
 
   /* KI: schmiedet für freie Plätze und legt an */
   {

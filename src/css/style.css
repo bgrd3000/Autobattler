@@ -6181,6 +6181,14 @@ body[data-bt='units'] #opts .opt {
 .fmount.leer {
   border-style: dashed;
 }
+/* nach dem Schmieden: das Stück steht im Platz des Grundsteins (forgeFertigHTML, 42-forge-ui.js) */
+.fmount.fertig {
+  border-style: solid;
+}
+.fmount.fertig .eslot.main small {
+  max-width: 120px;
+  color: #f2c64c;
+}
 .fmr {
   display: flex;
   align-items: center;
@@ -6515,6 +6523,102 @@ body[data-bt='units'] #opts .opt {
 }
 .echoben .echips {
   display: contents; /* die Steine laufen in der Zeile der Überschrift weiter */
+}
+/* Regal (Florens, 10.12.: „die Steine oben liegen auf einem regal“): jede Gruppe ist ein Brett, die Steine stehen
+   darauf – Bild, darunter der Name, oben rechts die Zahl; ▲ = drei gleiche zum Veredeln (42-alc-list.js) */
+.echoben {
+  gap: 0 12px;
+  padding: 4px 8px 0;
+  border: 3px solid #4a3220;
+  border-radius: 6px;
+  background: linear-gradient(#0000004d, #00000026), #2a1d14;
+  box-shadow: inset 0 0 0 1px #6b4a2b, inset 0 6px 10px #0008;
+}
+.echoben .echg {
+  align-items: flex-end;
+  gap: 2px 4px;
+  padding: 2px 2px 9px;
+  background: linear-gradient(#8a5f36, #6b4524 3px, #4a2f19 6px, #0000 6px) 0 100% / 100% 9px no-repeat;
+}
+.echoben .echg h5 {
+  align-self: flex-start;
+  flex: none;
+  width: 46px;
+  margin-top: 4px;
+  font-size: 9.5px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  hyphens: manual;
+  color: #c9a37a;
+}
+.echw {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+}
+.echoben .echip,
+:root body.skin-mix .echoben .echip {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: 58px;
+  padding: 2px 1px 0;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  box-shadow: none;
+  font-size: 10.5px;
+  line-height: 1.15;
+}
+.echoben .echip:not(:disabled):hover {
+  background: #ffffff14;
+}
+.echoben .echip:disabled {
+  opacity: 0.4;
+}
+.echoben .echip .estone {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 2px 1px #000a);
+}
+.echn {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.echoben .echip .ecn {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  margin: 0;
+  padding: 0 3px;
+  font-size: 10px;
+  line-height: 14px;
+}
+/* Pfeil: drei gleiche – antippen legt sie zum Veredeln in die Fassung */
+.echup {
+  position: absolute;
+  top: 0;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid #1a1408;
+  border-radius: 50%;
+  background: #8fd8ff;
+  color: #10202a;
+  font-size: 10px;
+  line-height: 16px;
+  cursor: pointer;
+  box-shadow: 0 0 6px #8fd8ffaa;
+}
+@media (max-width: 700px) {
+  .echoben {
+    gap: 0;
+  }
 }
 /* Herstellen: kein Bild über der Fassung mehr (Florens, 10.12.) – leuchtender Rand in der Farbe des ersten Steins
    (--sc) und ein paar glitzernde Funken (42-forge-fx.js forgeFxHTML); das Ergebnis leuchtet kurz auf. */
@@ -7309,7 +7413,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   display: none;
 }
 
-/* Alchemie: Steine in Gruppen und Stapeln, „Jetzt möglich“ (42-alc-list.js) */
+/* Alchemie: Steine in Gruppen und Stapeln (42-alc-list.js) */
 .echg h5 {
   margin: 8px 0 0;
   font-size: 12.5px;
@@ -7329,75 +7433,6 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   font-size: 12px;
   font-weight: 700;
 }
-.alcp {
-  margin: 12px 0 4px;
-  display: grid;
-  gap: 5px;
-}
-.alcp h4 {
-  margin: 0;
-  font-size: 14px;
-}
-.alcp h4 small {
-  padding: 0 6px;
-  border-radius: 8px;
-  background: #f2c64c;
-  color: #1a1408;
-  font-weight: 700;
-}
-.alcpo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 5px 8px;
-  border: 1px solid var(--line, #6b4a3a);
-  border-radius: 9px;
-  background: #00000033;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.alcpo.v {
-  border-color: #8fd8ff88;
-}
-.alcpo.f {
-  border-color: #c9973a;
-}
-.alcpo.unk strong {
-  color: var(--mut);
-}
-.alcps {
-  flex: none;
-  display: flex;
-}
-.alcps .estone {
-  margin-right: -6px;
-}
-.alcps .estone svg,
-.alcps .estone img,
-.alcps .estone .gpx {
-  width: 26px;
-  height: 26px;
-  display: block;
-}
-.alcps .estone:last-child {
-  margin-right: 0;
-}
-.alcpt {
-  min-width: 0;
-  display: grid;
-  gap: 1px;
-}
-.alcpt strong {
-  font-size: 14px;
-}
-.alcpt small {
-  font-size: 12.5px;
-  color: var(--mut);
-}
-
 /* (Die gedrehte Aufstell-Ansicht seitlicher Karten ist wieder entfernt – Florens, 2.12.: „Die Karte drehen ist nicht gut“) */
 /* Bauen: das Feld „Armee“ unter den Reitern entfällt (Florens, 2.12.) – das Heer steht im Reiter Armeelager.
    Beim Aufstellen bleibt die Heerliste. */
@@ -9060,8 +9095,16 @@ body.typing #fbBtn {
   }
 }
 /* Schmiede: Gütebalken (42-forge-volk.js) */
+/* seit 10.12. in der Fassung über der Werkbank: eine Glutrinne mit eisernem Rahmen (42-forge-volk.js) */
 .fgq {
-  margin: 6px 0 4px;
+  position: relative;
+  z-index: 1;
+  margin: 8px 6px 18px;
+  padding: 3px 5px 5px;
+  border: 2px solid #4d4a4f;
+  border-radius: 4px;
+  background: #0d0a09cc;
+  box-shadow: inset 0 0 0 1px #000, 0 1px 0 #6b676c;
 }
 .fgbar {
   position: relative;
@@ -9102,10 +9145,25 @@ body.typing #fbBtn {
   background: #0009;
 }
 .fgtxt {
-  margin-top: 3px;
-  font-size: 12px;
-  line-height: 1.3;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+  font-size: 11px;
+  line-height: 1.2;
   color: #d8ccb0;
+}
+.fgtxt small {
+  font-size: 10px;
+  color: #a89c84;
+  text-align: right;
+}
+.fgq .fgbar {
+  height: 9px;
+  border-radius: 2px;
+}
+.fgq .fgfill {
+  background: linear-gradient(#fff6, #0000 50%), var(--rc);
 }
 /* Schmiede: Werkstatt des Volkes */
 .fmount.fv {
@@ -10139,10 +10197,6 @@ body[data-bt='gear'] #fbBtn {
   :root body[data-st='draft'] #booster {
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; /* sonst feste 4 Spalten */
   }
-  /* Alchemie: die Vorschläge „Jetzt möglich“ nebeneinander statt als eine lange Spalte */
-  :root body[data-st='build'] #offP > .alcp {
-    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-  }
   /* „Weiter“ und Ähnliches: nicht über zwei Meter Bildschirm ziehen */
   :root body:not([data-st='battle']):not([data-st='deploy']) .flow > .navb {
     width: 100%;
@@ -10285,14 +10339,39 @@ body[data-bt='gear'] #fbBtn {
 .fgwk {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
   margin: 4px 0;
 }
 .fgwk .btn {
-  flex: 1 1 auto;
-  min-height: 40px;
-  font-size: 0.9em;
-  white-space: nowrap;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 32px;
+  padding: 2px 3px;
+  font-size: 12px;
+  line-height: 1.15;
+  white-space: normal;
+}
+/* Schiefertafel im Holzrahmen für Vorschau und Ergebnis (Florens, 10.12.: „die werte erscheinen auf einer Tafel“) */
+.stafel,
+.eout.stafel {
+  margin: 8px 0;
+  padding: 7px 10px;
+  border: 5px solid #6b4a2b;
+  border-radius: 5px;
+  background: radial-gradient(ellipse at 30% 20%, #ffffff0d, #0000 60%), #263029;
+  box-shadow: inset 0 0 0 1px #2a1d14, inset 0 0 16px #000a, 0 0 0 1px #2a1d14, 0 2px 0 #0007;
+  color: #e9e6dc;
+}
+.stafel .note,
+.stafel p {
+  margin: 3px 0;
+  color: #e3dfd2;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.stafel b,
+.stafel strong {
+  color: #f6e7a8;
 }
 /* Ende Schmiede-Wahl */
 /* Steine überall (42-inv.js; Florens, 9.12.) ------------------------------------

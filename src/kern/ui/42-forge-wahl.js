@@ -11,7 +11,7 @@ function forgeWahlHTML(sel) {
   if (!P) return '';
   if (P.wesen) {
     const t = P.wesen.t;
-    return `<div class="fgw"><p class="note">✦ <b>Wesen-Rezept:</b> ${esc(U[t] ? U[t].n : '')} schließt sich deinem Heer an.</p></div>`;
+    return `<div class="fgw stafel"><p class="note">✦ <b>Wesen-Rezept:</b> ${esc(U[t] ? U[t].n : '')} schließt sich deinem Heer an.</p></div>`;
   }
   const R = RELI[P.id],
     kopf = P.rez >= 0 ? `✦✦ <b>Artefakt-Rezept:</b> ${esc(R.n)}` : `<b>${esc(R.n)}</b>`,
@@ -28,7 +28,7 @@ function forgeWahlHTML(sel) {
       .filter(Boolean)
       .map(t => `<p class="note">${t}</p>`)
       .join('');
-  return `<div class="fgw">${paarTxt}${knoepfe}<p class="note">Entsteht: ${kopf} – ${esc(relDescQ(P.id, P.q))}</p>${warn}</div>`;
+  return `<div class="fgw stafel">${paarTxt}${knoepfe}<p class="note">Entsteht: ${kopf} – ${esc(relDescQ(P.id, P.q))}</p>${warn}</div>`;
 }
 /* Wahl der Paar-Fähigkeit merken (für das Paar der aktuellen Steine) */
 function alcPaar(v) {
