@@ -1,0 +1,54 @@
+"""Pixel-Sprites · Zwerge: Farben und eine Beschreibung je Einheit (Kürzel wie in zw-einheiten.js).
+
+Farben aus zw-tabellen.js (figurfarben): wettergegerbte Haut, kupferrote Bärte, Stahl und Gold, Königsblau.
+Stil nach Warhammer-Zwergen, eigene Zeichnung: kurze Beine, breite Brust, lange Bärte mit Zöpfen, runde Helme mit
+Nasenschutz und Wangenklappen, Gromril-Platte; Steinkrieger aus gemeißeltem Granit; viel Gerät (Kanonen, Orgel,
+Raketen, Bolzenkarren).
+"""
+FARBEN = {
+    'haut': '#d6a272', 'haar': '#7a4a24', 'bart': '#b8642a', 'metall': '#9aa1a8', 'gold': '#d9a441', 'fell': '#8a6a3a',
+    'holz': '#8a5a2a', 'akzent': '#2a4a7a', 'feder': '#d9a441', 'beine': '#4a3a2a', 'weiss': '#5a4a3a', 'pferd': '#b08a52',
+    'stein': '#8a8478', 'adler': '#b08a52',
+}
+_Z = dict(gestalt='zwerg', beine='weiss')
+_GARDE = dict(_Z, art='fuss', ruestung='voll', helm='zwergenhelm', kamm=True, umhang='stoff')
+_STEIN = dict(_Z, art='fuss', ruestung='halb', helm='zwergenhelm', augen='glut', wappen=False,
+              stoffe={'haut': 'stein', 'bart': 'stein', 'haar': 'stein', 'auge': 'glut'})
+_CREW = dict(_Z, waffe='hammer', ruestung='stoff', helm='zwergenhelm', waffe_st={'lang': 7.0})
+
+EINHEITEN = {
+    # Stufe 1
+    'zHB': dict(_Z, art='fuss', n='Hellebardiere', waffe='hellebarde', ruestung='halb', helm='zwergenhelm'),
+    'zRA': dict(_Z, art='fuss', n='Repetierarmbrust', waffe='armbrust', ruestung='stoff', helm='zwergenhelm',
+                waffe_st={'magazin': True}),
+    'zKA': dict(art='geraet', n='Bronzekanone', geraet='kanone', lauf='bronze', skala=2.0, bedienung=_CREW),
+    'zMO': dict(_Z, art='fuss', n='Runenpriester', waffe='stab', ruestung='robe', helm='zwergenhelm', hoerner=True,
+                bart='zopf', waffe_st={'kopf': 'rune', 'licht': 'blitz'}),
+    'zTK': dict(_STEIN, n='Steinkrieger', waffe='speer', schild='rund'),
+    'zGD': dict(_GARDE, n='Bergkönigsgarde', waffe='streitaxt', bart='zopf'),
+    # Stufe 2
+    'zPS': dict(_Z, art='fuss', n='Pavesenschützen', waffe='armbrust', schild='turm', ruestung='halb', helm='zwergenhelm'),
+    'zDW': dict(art='fuss', n='Dampfwagen', gestalt='zwergling', mass=dict(gross=0.95), waffe='hammer', ruestung='halb', wappen=False,
+                stoffe={'haut': 'bronze', 'auge': 'feuer'}, augen='feuer', waffe_st={'lang': 8.0}),
+    'zFB': dict(art='geraet', n='Orgelgeschütz', geraet='kanone', laeufe=7, lauf='eisen', skala=2.0, bedienung=_CREW),
+    'zES': dict(_Z, art='fuss', n='Eisenschildwall', waffe='speer', schild='turm', ruestung='voll', helm='zwergenhelm'),
+    'zDG': dict(_GARDE, n='Königliche Leibwache', waffe='hellebarde', hoerner=True),
+    'zRW': dict(art='geraet', n='Raketenwerfer', geraet='raketen', skala=2.0, bedienung=_CREW),
+    # Stufe 3
+    'zJG': dict(_STEIN, n='Granitgarde', waffe='speer', schild='turm', kamm=True),
+    'zKK': dict(_Z, art='fuss', n='Königliche Kanonade', waffe='buechse', schild='turm', ruestung='voll', helm='zwergenhelm',
+                kamm=True, waffe_st={'lauf': 'bronze'}),
+    'zWF': dict(_STEIN, n='Wandelnde Festung', waffe='hammer', schild='turm', ruestung='voll', kamm=True,
+                waffe_st={'lang': 9.0}),
+    # seltene
+    'zPR': dict(_Z, art='reiter', n='Panzerreiter', tier='bock', waffe='lanze', ruestung='voll', helm='zwergenhelm',
+                busch='stoff', tier_mass=dict(schabracke=True), waffe_st={'wimpel': 'stoff'}, tier_gross=1.2),
+    'zKH': dict(_Z, art='fuss', n='Runenhellebarden', waffe='hellebarde', ruestung='voll', helm='zwergenhelm', hoerner=True,
+                farben={'gold': '#7ad0ff'}),
+    'zPW': dict(art='geraet', n='Salvenkarren', geraet='karren', skala=2.0, bedienung=_CREW),
+    'zTA': dict(_STEIN, n='Ewige Wacht', waffe='speer', schild='rund', ruestung='voll', farben={'stein': '#6a6a70'}),
+    'zAG': dict(_GARDE, n='Ahnenschwertgarde', waffe='zweihaender', bart='zopf', farben={'metall': '#c8ccd4'}),
+    'zKC': dict(_Z, art='flieger', n='Greifenreiter', tier='greif', waffe='wurfspeer', ruestung='halb', helm='zwergenhelm',
+                hoerner=True),
+    'zBK': dict(art='geraet', n='Bolzenkarren', geraet='balliste', skala=2.0, bedienung=_CREW),
+}

@@ -27,17 +27,23 @@ def _stufen(R, formen):
 
 
 def _glaetten(stoffe, st):
-    """Ein Pixel, dessen Stufe keiner seiner vier Nachbarn gleichen Stoffs teilt, nimmt die häufigste Nachbarstufe."""
+    """Ein Pixel, dessen Stufe keiner seiner vier Nachbarn gleichen Stoffs teilt, nimmt die häufigste Nachbarstufe
+    (bei Gleichstand die dunklere). Rand bleibt, gerechnet wird mit der Stufe vor dem Glätten."""
     H, B = st.shape
     neu = st.copy()
-    for y in range(1, H - 1):
-        for x in range(1, B - 1):
-            if st[y, x] < 0:
-                continue
-            nb = [(y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)]
-            gl = [st[a, b] for a, b in nb if stoffe[a, b] == stoffe[y, x]]
-            if len(gl) >= 3 and st[y, x] not in gl:
-                neu[y, x] = max(set(gl), key=gl.count)
+    m = st[1:-1, 1:-1]
+    s0 = stoffe[1:-1, 1:-1]
+    zahl = np.zeros((5,) + m.shape, int)
+    gleich_n = np.zeros(m.shape, int)
+    for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        n = st[1 + dy:H - 1 + dy, 1 + dx:B - 1 + dx]
+        gl = stoffe[1 + dy:H - 1 + dy, 1 + dx:B - 1 + dx] == s0
+        gleich_n += gl
+        for v in range(5):
+            zahl[v] += gl & (n == v)
+    eigen = np.take_along_axis(zahl, np.clip(m, 0, 4)[None], 0)[0]
+    tausch = (m >= 0) & (gleich_n >= 3) & (eigen == 0)
+    neu[1:-1, 1:-1][tausch] = np.argmax(zahl, 0)[tausch]
     return neu
 
 

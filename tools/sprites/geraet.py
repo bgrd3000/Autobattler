@@ -2,8 +2,9 @@
 
 Jede Funktion bekommt bild und gibt Formen zurück; die Bedienung ist eine Menschengestalt aus koerper.mensch.
 """
+import math
 import numpy as np
-from raster import kasten, kapsel, kugel, zyl, dreh_x, dreh_z, skaliere
+from raster import ell, kasten, kapsel, kugel, zyl, dreh_x, dreh_z, skaliere
 from koerper import mensch
 
 
@@ -65,3 +66,279 @@ def bolzenorgel(bild, bedienung):
     F += mann((13.5, -4.0, 0), 0.6, {3: 3, 4: 4, 7: 7}.get(bild, 1 if bild == 1 else 2 if bild == 2 else 0))
     F += mann((-3.5, -12.0, 0), 0.0, {5: 8, 7: 7, 8: 8}.get(bild, 1 if bild == 1 else 2 if bild == 2 else 0))
     return F
+
+
+# ---------- weitere Geräte (alle Völker) ----------
+def _mann(bed, t, dreh, b):
+    return [f.bewegt(dreh_z(dreh), np.asarray(t, float)) for f in mensch(bed, b)]
+
+
+def _gang(bild):
+    return 1 if bild == 1 else 2 if bild == 2 else 0
+
+
+def _lafette(F, breit=6.4, rad=4.4, stoff='holz'):
+    for k in (-1, 1):
+        _rad((k * breit, -1.0, rad), rad, F, stoff)
+    F += [kapsel((-breit, -1.0, rad), (breit, -1.0, rad), 0.5, 'metall'),
+          kasten((0, -1.0, rad + 1.0), (breit - 1.4, 2.4, 0.9), stoff, rund=0.25),
+          kapsel((0, -3.4, rad + 0.6), (0, -12.0, 0.8), 0.9, stoff, 0.7),
+          kasten((0, -11.6, 0.8), (1.6, 0.8, 0.5), 'metall', rund=0.2)]
+
+
+def kanone(bild, spec):
+    """Kanone auf Lafette; mit laeufe > 1 Orgelgeschütz (mehrere Läufe nebeneinander). Schuss: Rückstoß, Feuer, Rauch."""
+    lauf = spec.get('lauf', 'bronze')
+    n = spec.get('laeufe', 1)
+    F = []
+    _lafette(F)
+    rueck = -1.2 if bild == 5 else 0.0
+    R = dreh_x(0.12)
+    for i in range(n):
+        x = (i - (n - 1) / 2) * (1.5 if n > 1 else 0)
+        r = 1.05 if n == 1 else 0.62
+        a = np.array([x, -3.4 + rueck, 6.4]); b = a + R @ np.array([0, 11.5 if n == 1 else 10.0, 0])
+        F += [kapsel(a, b, r * 1.25, lauf, r), kapsel(b - R @ np.array([0, 0.8, 0]), b, r * 1.25, lauf, r * 1.25)]
+        if n == 1:
+            F += [kapsel(a + R @ np.array([0, s, 0]), a + R @ np.array([0, s + 0.6, 0]), r * 1.45, lauf) for s in (1.0, 5.5)]
+            F.append(kugel(a - R @ np.array([0, 1.0, 0]), 1.0, lauf))
+        if bild == 5:
+            F += [kugel(b + R @ np.array([0, 1.6, 0]), 1.3 if n == 1 else 0.8, 'feuer'), kugel(b + R @ np.array([0, 3.6, 0.6]), 2.2 if n == 1 else 1.2, 'rauch')]
+    if n > 1:
+        F.append(kasten((0, 2.0 + rueck, 6.9), ((n - 1) * 0.75 + 0.9, 0.5, 0.8), 'metall', R, 0.2))
+    F = skaliere(F, GROESSE * spec.get('gross', 1.0))
+    bed = spec['bedienung']
+    lade = dict(bed, waffe=spec.get('ladestock', 'hammer'))
+    F += _mann(lade, (10.5, -2.0, 0), 0.4, {3: 3, 4: 4, 7: 7, 5: 8}.get(bild, _gang(bild)))
+    F += _mann(bed, (-9.5, -6.0, 0), -0.3, {5: 8, 7: 7}.get(bild, _gang(bild)))
+    return F
+
+
+def raketen(bild, spec):
+    """Raketenwerfer: Gestell auf zwei Rädern, sechs Rohre schräg nach oben; Schuss: Feuerschweif hinten, Rakete fliegt."""
+    F = []
+    _lafette(F, 5.4, 3.6)
+    R = dreh_x(0.65)
+    for i in range(6):
+        x, z = ((i % 3) - 1) * 1.5, 7.2 + (i // 3) * 1.5
+        a = np.array([x, -3.0, z]); b = a + R @ np.array([0, 8.0, 0])
+        F += [kapsel(a, b, 0.6, 'metall'), kugel(b, 0.62, 'dunkel')]
+        if bild == 5 and i == 1:
+            F += [kapsel(b + R @ np.array([0, 3, 0]), b + R @ np.array([0, 6, 0]), 0.5, 'eisen', 0.7), kugel(b + R @ np.array([0, 2.2, 0]), 0.9, 'feuer')]
+        if bild == 5:
+            F.append(kugel(a - R @ np.array([0, 1.0, 0]), 1.1, 'rauch'))
+    F += [kasten((0, -1.0, 6.4), (2.8, 1.0, 0.5), 'holz', R, 0.2)]
+    F = skaliere(F, GROESSE)
+    bed = spec['bedienung']
+    F += _mann(bed, (9.0, -3.0, 0), 0.5, {3: 3, 4: 4, 7: 7}.get(bild, _gang(bild)))
+    return F
+
+
+def katapult(bild, spec):
+    """Wurfmaschine: Rahmen auf vier Rädern, Wurfarm mit Schale; Ladung (stein, feuer, gift) in der Schale.
+    Arm: hinten gespannt (0, 8), aufgerichtet (3), geworfen (4, 5), zurück (7)."""
+    ladung = spec.get('ladung', 'stein')
+    holz = spec.get('holz', 'holz')
+    F = []
+    for k in (-1, 1):
+        for y in (-5.0, 4.0):
+            _rad((k * 4.6, y, 2.4), 2.4, F, holz)
+        F += [kasten((k * 3.8, -0.5, 3.4), (0.55, 6.4, 0.6), holz, rund=0.2),
+              kapsel((k * 3.6, 2.6, 3.8), (k * 2.0, 0.8, 10.0), 0.55, holz)]
+    F += [kapsel((-2.4, 0.8, 10.0), (2.4, 0.8, 10.0), 0.6, holz), kasten((0, -3.6, 3.6), (3.6, 0.6, 0.5), holz, rund=0.2),
+          zyl((0, -2.0, 4.4), 1.6, 3.2, 'leder', (1, 0, 0))]
+    w = {3: 1.3, 4: 2.2, 5: 2.2, 7: 1.0}.get(bild, 0.3)  # Winkel des Arms über der Waagrechten, nach hinten
+    dreh = np.array([0, -math.cos(w), math.sin(w)])
+    a = np.array([0, -2.0, 4.4])
+    b = a + dreh * 12.0
+    F += [kapsel(a, b, 0.7, holz, 0.5), ell(b, (1.4, 1.4, 0.6), 'leder')]
+    if bild not in (4, 5):
+        F.append(kugel(b + np.array([0, 0, 0.9]), 1.2, ladung))
+    else:
+        F.append(kugel((0, 6.0, 16.0), 1.4, ladung))
+        if ladung != 'stein':
+            F.append(kugel((0, 4.4, 15.0), 0.8, ladung))
+    F = skaliere(F, GROESSE * spec.get('gross', 1.5))
+    bed = spec['bedienung']
+    F += _mann(bed, (11.0, -5.0, 0), 0.5, {3: 3, 4: 4, 7: 7}.get(bild, _gang(bild)))
+    F += _mann(bed, (-11.0, -7.0, 0), -0.5, {3: 8, 4: 4, 7: 7}.get(bild, _gang(bild)))
+    return F
+
+
+def balliste(bild, spec):
+    """Speer-/Bolzenschleuder: großer Bogen quer auf einem Bock, Bolzen in der Rinne, Winde hinten."""
+    holz = spec.get('holz', 'holz')
+    F = []
+    if spec.get('raeder', True):
+        for k in (-1, 1):
+            _rad((k * 4.8, -2.0, 3.0), 3.0, F, holz)
+        F.append(kapsel((-4.8, -2.0, 3.0), (4.8, -2.0, 3.0), 0.45, 'metall'))
+    else:
+        F += [kasten((0, -1.0, 1.6), (4.0, 4.0, 1.6), spec.get('sockel', 'stein'), rund=0.6)]
+    F += [kasten((0, -1.0, 5.4), (1.4, 6.5, 0.8), holz, dreh_x(0.06), 0.25)]
+    sehne = 3.8 if bild == 5 else -4.8
+    for k in (-1, 1):
+        F += [kapsel((0, 5.0, 6.2), (k * 4.4, 4.0, 6.6), 0.7, holz, 0.6), kapsel((k * 4.4, 4.0, 6.6), (k * 7.6, 1.6, 7.0), 0.6, holz, 0.35),
+              kapsel((k * 7.6, 1.6, 7.0), (0, sehne, 6.4), 0.14, 'weiss')]
+    F.append(zyl((0, -6.6, 5.6), 1.0, 1.8, 'holz', (1, 0, 0)))
+    if bild != 5:
+        F += [kapsel((0, -4.6, 6.6), (0, 6.0, 6.8), 0.3, 'holz'), kapsel((0, 6.0, 6.8), (0, 7.6, 6.8), 0.5, 'metall', 0.05),
+              kasten((0, -4.2, 6.6), (0.8, 0.9, 0.08), spec.get('feder', 'weiss'), rund=0.05)]
+    else:
+        F += [kapsel((0, 12.0, 7.4), (0, 21.0, 7.6), 0.3, 'holz'), kapsel((0, 21.0, 7.6), (0, 22.6, 7.6), 0.5, 'metall', 0.05)]
+    if spec.get('zier'):
+        F.append(ell((0, 5.6, 7.6), (1.4, 0.4, 1.4), spec['zier']))
+    F = skaliere(F, GROESSE * spec.get('gross', 1.0))
+    bed = spec['bedienung']
+    F += _mann(bed, (7.5, -6.0, 0), 0.5, {3: 3, 4: 4, 7: 7}.get(bild, _gang(bild)))
+    F += _mann(bed, (-7.5, -7.0, 0), -0.4, {5: 8, 7: 7, 8: 8}.get(bild, _gang(bild)))
+    return F
+
+
+def moerser(bild, spec):
+    """Mörser: kurzes, dickes Rohr steil nach oben auf einem Block; Schuss: grüne Giftwolke."""
+    F = [kasten((0, 0, 1.6), (3.4, 3.4, 1.6), spec.get('holz', 'holz'), rund=0.4),
+         kasten((0, 0, 3.4), (3.6, 3.6, 0.3), 'eisen', rund=0.2)]
+    R = dreh_x(0.85)
+    a = np.array([0, -0.8, 4.4]); b = a + R @ np.array([0, 5.6, 0])
+    F += [kapsel(a, b, 2.0, spec.get('lauf', 'eisen'), 1.7), kapsel(b, b + R @ np.array([0, 0.6, 0]), 2.05, 'eisen'),
+          kugel(b + R @ np.array([0, 0.5, 0]), 1.2, 'dunkel')]
+    if bild == 5:
+        F += [kugel(b + R @ np.array([0, 2.6, 0]), 1.8, spec.get('ladung', 'gift')), kugel(b + R @ np.array([0, 5.2, 0.4]), 2.4, 'rauch')]
+    F += [kugel((x, y, 0.9), 0.9, spec.get('ladung', 'gift')) for x, y in ((3.6, -3.6), (4.6, -2.2))]
+    F = skaliere(F, GROESSE)
+    bed = spec['bedienung']
+    F += _mann(bed, (7.5, -3.0, 0), 0.6, {3: 3, 4: 4, 7: 7}.get(bild, _gang(bild)))
+    F += _mann(bed, (-6.5, -5.0, 0), -0.5, {5: 8, 7: 7}.get(bild, _gang(bild)))
+    return F
+
+
+def glocke(bild, spec):
+    """Seuchenglocke: Glocke in einem Holzgerüst auf Rädern; Läuten (3/4/5/7) schwingt sie, grüne Ringe breiten sich aus."""
+    F = []
+    for k in (-1, 1):
+        _rad((k * 5.4, -1.0, 3.2), 3.2, F)
+        F += [kapsel((k * 4.2, -1.0, 4.0), (k * 3.0, -1.0, 17.0), 0.7, 'holz')]
+    F += [kapsel((-3.6, -1.0, 17.0), (3.6, -1.0, 17.0), 0.7, 'holz'), kasten((0, -1.0, 4.6), (4.6, 3.0, 0.7), 'holz', rund=0.25),
+          kapsel((0, -4.0, 4.4), (0, -11.0, 1.0), 0.7, 'holz')]
+    s = {3: -0.5, 4: 0.6, 5: 0.6, 7: -0.25}.get(bild, 0.0)
+    R = dreh_x(s)
+    c = np.array([0, -1.0, 16.4])
+    F += [kapsel(c, c + R @ np.array([0, 0, -2.0]), 1.6, 'bronze', 2.4), ell(c + R @ np.array([0, 0, -5.2]), (3.6, 3.6, 2.6), 'bronze', R),
+          ell(c + R @ np.array([0, 0, -7.2]), (3.9, 3.9, 0.6), 'bronze', R), kugel(c + R @ np.array([0, 0, -8.0]), 0.8, 'eisen')]
+    if bild in (4, 5):
+        F += [ell((0, 0, 10.0), (7.0 + i * 3.0, 7.0 + i * 3.0, 0.25), 'gift') for i in range(1)]
+    F = skaliere(F, GROESSE)
+    bed = spec['bedienung']
+    F += _mann(bed, (0.0, -13.5, 0), 0.0, {3: 3, 4: 4, 7: 7}.get(bild, _gang(bild)))
+    F += _mann(bed, (7.5, -6.0, 0), 0.4, {3: 3, 4: 4, 5: 4, 7: 7}.get(bild, _gang(bild)))
+    return F
+
+
+def spiegel(bild, spec):
+    """Sonnenspiegel: große goldene Scheibe in einem Steinrahmen; Schuss: gebündelter Sonnenstrahl nach vorn."""
+    F = [kasten((0, -1.0, 1.4), (5.0, 3.6, 1.4), 'stein', rund=0.5)]
+    for k in (-1, 1):
+        F.append(kapsel((k * 5.0, -1.0, 2.6), (k * 5.0, -1.0, 13.0), 0.9, 'stein', 0.7))
+    R = dreh_x(0.35)
+    c = np.array([0, -1.0, 11.0])
+    F += [kapsel((-5.0, -1.0, 11.0), (5.0, -1.0, 11.0), 0.45, 'gold'), zyl(c, 4.4, 0.45, 'gold', R @ np.array([0, 1, 0])),
+          zyl(c + R @ np.array([0, 0.25, 0]), 3.6, 0.35, 'sonne', R @ np.array([0, 1, 0]))]
+    if bild in (4, 5):
+        F += [kapsel(c + np.array([0, 1.0, 0]), c + np.array([0, 26.0, -5.0]), 1.2, 'sonne', 0.6)]
+    F = skaliere(F, GROESSE)
+    bed = spec['bedienung']
+    F += _mann(bed, (8.5, -3.0, 0), 0.5, {3: 3, 4: 4, 5: 8, 7: 7}.get(bild, _gang(bild)))
+    F += _mann(bed, (-8.5, -3.0, 0), -0.5, {3: 3, 4: 4, 5: 8, 7: 7}.get(bild, _gang(bild)))
+    return F
+
+
+def dampfwagen(bild, spec):
+    """Dampfwagen der Zwerge: Kessel auf vier Rädern, Schornstein mit Rauch, Rammsporn, Fahrer obenauf."""
+    F = []
+    for k in (-1, 1):
+        for y in (-4.0, 4.2):
+            _rad((k * 5.0, y, 3.4), 3.4, F, 'eisen')
+    F += [zyl((0, 0.2, 7.6), 4.4, 6.6, 'bronze', (0, 1, 0)), zyl((0, 6.9, 7.6), 4.6, 0.4, 'gold', (0, 1, 0)),
+          zyl((0, -6.5, 7.6), 4.6, 0.4, 'gold', (0, 1, 0)), kugel((0, 7.4, 7.6), 2.4, 'eisen'),
+          kapsel((0, 7.6, 5.0), (0, 11.0, 3.0), 1.0, 'eisen', 0.2),
+          zyl((0, 4.4, 13.0), 1.1, 2.4, 'eisen'), zyl((0, 4.4, 15.6), 1.5, 0.4, 'gold')]
+    if bild in (1, 2, 5):
+        F += [kugel((0.4 * (bild - 1), 3.8 - i * 1.8, 17.4 + i * 1.8), 1.4 + i * 0.5, 'rauch') for i in range(3)]
+    if bild == 5:
+        F += [kugel((0, 12.6, 7.4), 1.6, 'weiss'), kugel((0, 14.8, 7.0), 2.0, 'rauch')]
+    F = skaliere(F, GROESSE)
+    F += [f.bewegt(np.eye(3), np.array([0, -5.0, 11.4])) for f in mensch(spec['bedienung'], {4: 4, 3: 3}.get(bild, 0))]
+    return F
+
+
+def festung(bild, spec):
+    """Wandelnde Festung: Rundturm auf vier stampfenden Eisenbeinen, Kanone und Banner oben."""
+    sw = {1: 1.0, 2: -1.0}.get(bild, 0.0)
+    F = []
+    for i, (x, y) in enumerate(((-4.0, 3.6), (4.0, 3.6), (-4.0, -3.6), (4.0, -3.6))):
+        heb = sw * (1 if (i in (0, 3)) else -1)
+        knie = np.array([x * 1.3, y * 1.1 + heb * 0.6, 5.6 + max(heb, 0)])
+        F += [kapsel((x * 0.8, y * 0.8, 9.0), knie, 1.2, 'eisen', 1.0), kapsel(knie, (x, y + heb, 0.8 + max(heb, 0) * 0.8), 1.0, 'eisen', 0.9),
+              zyl((x, y + heb, 0.6 + max(heb, 0) * 0.8), 1.5, 0.6, 'eisen')]
+    F += [zyl((0, 0, 13.0), 5.6, 4.4, 'stein'), zyl((0, 0, 17.8), 6.2, 0.6, 'stein')]
+    for a in range(8):
+        w = a * math.pi / 4
+        F.append(kasten((math.cos(w) * 5.6, math.sin(w) * 5.6, 19.0), (1.1, 1.1, 0.8), 'stein', dreh_z(w), 0.15))
+    rueck = -1.0 if bild == 5 else 0
+    F += [kapsel((0, 2.0 + rueck, 19.4), (0, 9.0 + rueck, 19.8), 1.2, 'bronze', 1.0), zyl((0, 0, 12.4), 5.7, 0.5, 'gold'),
+          kapsel((-3.4, -3.4, 18.6), (-3.4, -3.4, 27.0), 0.3, 'holz'), kasten((-1.8, -3.4, 25.6), (1.6, 0.15, 1.2), 'stoff', rund=0.05)]
+    if bild == 5:
+        F += [kugel((0, 10.8, 20.0), 1.3, 'feuer'), kugel((0, 13.0, 20.4), 2.0, 'rauch')]
+    F = skaliere(F, GROESSE)
+    return F
+
+
+def karren(bild, spec):
+    """Salvenkarren: zweirädriger Karren mit Orgelgeschütz obenauf, zwei Mann Bedienung."""
+    F = []
+    for k in (-1, 1):
+        _rad((k * 5.0, -1.0, 4.0), 4.0, F)
+    F += [kasten((0, -1.0, 6.0), (4.6, 4.4, 0.6), 'holz', rund=0.2), kapsel((-2.0, 3.4, 5.6), (-2.6, 10.4, 2.6), 0.5, 'holz'),
+          kapsel((2.0, 3.4, 5.6), (2.6, 10.4, 2.6), 0.5, 'holz')]
+    R = dreh_x(0.08)
+    rueck = -0.8 if bild == 5 else 0
+    for i in range(5):
+        x = (i - 2) * 1.4
+        a = np.array([x, -3.0 + rueck, 7.6]); b = a + R @ np.array([0, 8.6, 0])
+        F += [kapsel(a, b, 0.6, spec.get('lauf', 'eisen'), 0.55)]
+        if bild == 5:
+            F.append(kugel(b + R @ np.array([0, 1.2, 0]), 0.7, 'feuer'))
+    F += [kasten((0, -0.6, 7.6), (3.6, 0.6, 0.9), 'bronze', R, 0.2)]
+    if bild == 5:
+        F.append(kugel((0, 8.4, 8.4), 2.2, 'rauch'))
+    F = skaliere(F, GROESSE)
+    bed = spec['bedienung']
+    F += _mann(bed, (9.0, -3.0, 0), 0.5, {3: 3, 4: 4, 7: 7}.get(bild, _gang(bild)))
+    F += _mann(bed, (-9.0, -4.0, 0), -0.5, {5: 8, 7: 7}.get(bild, _gang(bild)))
+    return F
+
+
+def kessel(bild, spec):
+    """Faulwolke: großer Kessel auf einem Karren, aus dem grünes Gas quillt; Ratten schieben und rühren."""
+    F = []
+    for k in (-1, 1):
+        _rad((k * 5.6, -1.0, 3.4), 3.4, F)
+    F += [kasten((0, -1.0, 5.0), (5.0, 4.0, 0.6), 'holz', rund=0.2), ell((0, -1.0, 9.0), (4.4, 4.4, 3.6), 'eisen'),
+          ell((0, -1.0, 12.3), (4.0, 4.0, 0.6), spec.get('ladung', 'gift')), kapsel((0, -5.6, 5.0), (0, -12.0, 1.0), 0.6, 'holz')]
+    t = bild * 0.8
+    F += [kugel((math.cos(t + i) * 1.6, -1.0 + math.sin(t + i) * 1.6, 14.4 + i * 2.2), 1.8 + i * 0.6, spec.get('wolke', 'gift'))
+          for i in range(3 if bild not in (4, 5) else 5)]
+    F = skaliere(F, GROESSE)
+    bed = spec['bedienung']
+    F += _mann(bed, (0.0, -15.0, 0), 0.0, _gang(bild))
+    F += _mann(dict(bed, waffe='stab', waffe_st={'kopf': 'laterne', 'licht': 'gift'}), (8.5, -2.0, 0), 0.7,
+               {3: 3, 4: 4, 5: 4, 7: 7}.get(bild, _gang(bild)))
+    return F
+
+
+GERAETE = {
+    'bolzenorgel': lambda bild, spec: bolzenorgel(bild, spec['bedienung']),
+    'kanone': kanone, 'raketen': raketen, 'katapult': katapult, 'balliste': balliste, 'moerser': moerser,
+    'glocke': glocke, 'spiegel': spiegel, 'dampfwagen': dampfwagen, 'festung': festung, 'karren': karren, 'kessel': kessel,
+}

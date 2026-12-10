@@ -65,7 +65,31 @@ HALTUNG = {
                   4: ((2.4, 4.0, 18.5), (0, 1, -0.1), OBEN, None),
                   5: ((2.4, 4.0, 18.5), (0, 1, -0.1), OBEN, None),
                   7: ((2.4, 3.0, 14.0), (0, 1, -0.6), OBEN, None)},
+    'speer': {0: ((3.0, 1.2, 13.5), (0, 0.15, 1), VORN, None),
+              3: ((2.8, -1.0, 19.5), (0, 1, -0.1), OBEN, None),
+              4: ((2.2, 4.0, 17.5), (0, 1, -0.15), OBEN, None),
+              7: ((2.6, 2.0, 15.5), (0, 1, 0.05), OBEN, None),
+              8: ((2.6, 1.5, 13.0), (0, 1, 0.12), OBEN, None)},
+    'bogen': {0: ((3.0, 1.0, 13.0), (0, 0.1, 1), VORN, None),
+              3: ((1.2, 5.6, 18.0), (0, 0, 1), VORN, None),
+              4: ((2.0, 4.0, 15.0), (0, 0.3, 1), VORN, None),
+              5: ((1.2, 6.0, 18.6), (0.15, 0, 1), VORN, None),
+              7: ((1.2, 5.6, 18.0), (0, 0, 1), VORN, None),
+              8: ((1.2, 6.0, 18.6), (0.15, 0, 1), VORN, None)},
+    'blasrohr': {0: ((3.0, 1.0, 13.0), (0, 0.05, 1), SEIT, None),
+                 3: ((2.8, -2.0, 19.5), (0, 1, 0.15), OBEN, None),
+                 4: ((2.4, 4.0, 18.5), (0, 1, -0.1), OBEN, None),
+                 5: ((0.9, 3.5, 20.6), (0, 1, 0.02), OBEN, 3.0),
+                 7: ((2.4, 3.0, 14.0), (0, 1, -0.6), OBEN, None),
+                 8: ((0.9, 3.5, 20.6), (0, 1, 0.02), OBEN, 3.0)},
 }
+# Waffen mit der Haltung einer anderen
+GLEICH = {'axt': 'schwert', 'keule': 'schwert', 'flegel': 'schwert', 'sichel': 'schwert', 'keine': 'schwert',
+          'klauen': 'schwert', 'streitaxt': 'zweihaender', 'hammer': 'zweihaender', 'sense': 'hellebarde',
+          'armbrust': 'buechse'}
+# freie linke Hand je Waffe und Bild, wo sie etwas Eigenes tut (Sehne ziehen, Armbrust spannen)
+LINKS_WAFFE = {'bogen': {3: (0.4, 1.2, 19.0), 8: (1.0, -0.8, 18.8), 5: (-0.5, -1.6, 19.5), 7: (0.4, 1.2, 19.0)},
+               'armbrust': {7: (-0.6, 1.0, 12.5)}}
 # freie linke Hand je Bild (z. B. mit Schild vor dem Körper)
 LINKS_FREI = {0: (-3.1, 0.8, 11.2), 3: (-3.0, 1.6, 13.0), 4: (-2.8, -0.6, 12.0), 5: (-3.1, 0.8, 11.2), 7: (-3.0, -1.0, 12.5),
               8: (-3.0, 1.8, 13.5)}
@@ -74,7 +98,7 @@ LINKS_SCHILD = {0: (-3.0, 2.2, 13.4), 3: (-2.8, 2.6, 14.0), 4: (-2.4, 3.2, 14.6)
 
 
 def haltung(waffe, bild, schild=False):
-    T = HALTUNG.get(waffe) or HALTUNG['schwert']
+    T = HALTUNG.get(waffe) or HALTUNG.get(GLEICH.get(waffe)) or HALTUNG['schwert']
     b = 0 if bild in (1, 2, 6) else bild
     G, u, w, off = T.get(b) or T[0]
     links = (LINKS_SCHILD if schild else LINKS_FREI).get(b, LINKS_FREI[0])
@@ -83,6 +107,8 @@ def haltung(waffe, bild, schild=False):
         schritt = 'ausfall'
     if waffe == 'buechse' and bild == 7:  # Nachladen: linke Hand stößt den Ladestock oben in den Lauf
         links = (0.9, 2.3, 23.0)
+    if b in LINKS_WAFFE.get(waffe, {}):
+        links = LINKS_WAFFE[waffe][b]
     if not schild and off is None and bild in (1, 2):  # freier Arm schwingt beim Gehen
         links = (-3.1, -1.6 * schritt, 11.4)
     return dict(G=G, u=u, w=w, off=off, links=links, schritt=schritt)
