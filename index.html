@@ -13697,6 +13697,19 @@ const TESTB = typeof document !== 'undefined' && !!(document.currentScript && do
 const MESSEN = TESTB || (typeof location !== 'undefined' && /[?&]messen\b/.test(location.search || ''));
 const $ = id => document.getElementById(id),
   rnd = n => Math.floor(Math.random() * n);
+/* Zufall nur fürs Aussehen (Versatz der Figuren, Fahnentakt, Effekte, Zurufe): eigener Strom, nicht Math.random. Sonst
+   verschiebt das Zeichnen den Spielzufall – der Verlauf eines Feldzugs hinge davon ab, was vorher zu sehen war
+   (Neustart im selben Fenster; Werkzeuge und Tests mit fester Saat, die mehrere Feldzüge in einem Lauf spielen). */
+const zufallBild = (() => {
+    let s = 0x2f6b1d3;
+    return () => {
+      s = (s + 0x6d2b79f5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  })(),
+  rndBild = n => Math.floor(zufallBild() * n);
 /* Erweiterungspunkte: Module hängen sich an, ohne den Kern zu ändern.
    Ereignisse: 'render' (nach jedem Neuzeichnen), 'menu' (Menü geht auf), 'battle' (Ergebnis einer eigenen Schlacht),
    'newRun' (neuer Feldzug), 'round' (Rundenbeginn), 'paint' (Gelände fertig gemalt: Zeichenfläche, Karte), 'gfxReady' (Grafik-Engine bereit), 'fx' (Effekte eines Kampfbilds), 'duel' (Schlacht zweier KI-Heere: a, b, Ergebnis). */
@@ -42001,7 +42014,7 @@ function gxSpawn(o) {
   sp.anchor.set(0.5);
   if (o.tint != null) sp.tint = o.tint;
   if (o.add) sp.blendMode = 'add';
-  sp.rotation = o.rot || Math.random() * 6.3;
+  sp.rotation = o.rot || zufallBild() * 6.3;
   GFX.L.fx.addChild(sp);
   const p = Object.assign({ z: 0, vx: 0, vy: 0, vz: 0, g: 0, t: 0, s1: o.s0, a1: 0, vr: 0, drag: 0 }, o, { sp });
   GX.P.push(p);
@@ -42028,7 +42041,7 @@ function gxMark(x, y, s, col) {
   sp.y = y;
   sp.width = s * 1.3;
   sp.height = s * 0.8;
-  sp.rotation = Math.random() * 6.3;
+  sp.rotation = zufallBild() * 6.3;
   sp.tint = col;
   sp.alpha = 0.32;
   GFX.L.decals.addChild(sp);
@@ -42040,7 +42053,7 @@ function gxClearMarks() {
 }
 
 /* ---------- Bausteine ---------- */
-const gxR = (a, b) => a + Math.random() * (b - a);
+const gxR = (a, b) => a + zufallBild() * (b - a);
 function gxDust(x, y, n, s, col = 0xb8a888, a = 0.45) {
   for (let i = 0; i < n; i++)
     gxSpawn({ x: x + gxR(-s, s) * 0.4, y: y + gxR(-s, s) * 0.3, vx: gxR(-2, 2), vy: gxR(-2.5, 0.5), vz: gxR(0.5, 2.5), life: gxR(0.7, 1.4), s0: s * 0.5, s1: s * gxR(1.3, 2), a0: a, a1: 0, tint: col, drag: 1.5, vr: gxR(-1, 1) });
@@ -42051,7 +42064,7 @@ function gxSmoke(x, y, n, s, col = 0x8a8580) {
 }
 function gxSparks(x, y, n, col = 0xfff0b0) {
   for (let i = 0; i < n; i++) {
-    const a = Math.random() * 6.3,
+    const a = zufallBild() * 6.3,
       v = gxR(6, 16);
     gxSpawn({ tex: 'spark', add: true, x, y, z: gxR(0.3, 1), vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, vz: gxR(3, 8), g: 30, life: gxR(0.18, 0.4), s0: gxR(0.6, 1), s1: 0.2, a0: 1, a1: 0, tint: col, drag: 4 });
   }
@@ -42061,7 +42074,7 @@ function gxFlash(x, y, s, col = 0xfff0b0) {
 }
 function gxFire(x, y, n, s = 2.4) {
   for (let i = 0; i < n; i++)
-    gxSpawn({ tex: 'spark', add: true, x: x + gxR(-1.5, 1.5), y: y + gxR(-1.5, 1.5), vy: gxR(-2, -0.5), vz: gxR(2, 6), life: gxR(0.35, 0.8), s0: s * gxR(0.6, 1.1), s1: 0.3, a0: 0.9, a1: 0, tint: Math.random() < 0.5 ? 0xffa040 : 0xff6a20, drag: 1 });
+    gxSpawn({ tex: 'spark', add: true, x: x + gxR(-1.5, 1.5), y: y + gxR(-1.5, 1.5), vy: gxR(-2, -0.5), vz: gxR(2, 6), life: gxR(0.35, 0.8), s0: s * gxR(0.6, 1.1), s1: 0.3, a0: 0.9, a1: 0, tint: zufallBild() < 0.5 ? 0xffa040 : 0xff6a20, drag: 1 });
   gxSmoke(x, y, Math.ceil(n / 3), s * 0.9, 0x4a4440);
 }
 function gxMotes(x, y, n, col) {
@@ -42100,7 +42113,7 @@ function gxShot(a, b, kind, col, delay, ms) {
   if (GXARROW[kind]) p.sp.tint = p.col;
   if (kind === 'bolt' || kind === 'magic') p.sp.tint = M && M.tint != null ? M.tint : p.col;
   /* Rakete: glühender Kopf, eigene Schlingerbahn (p.wob) */
-  if (kind === 'rocket') (p.sp.tint = 0xffb050), (p.wob = (Math.random() - 0.5) * 3), (p.wf = 2 + Math.random() * 2);
+  if (kind === 'rocket') (p.sp.tint = 0xffb050), (p.wob = (zufallBild() - 0.5) * 3), (p.wf = 2 + zufallBild() * 2);
 }
 function gxProj(p) {
   const t = Math.max(0, Math.min(1, (p.t - p.delay) / p.dur)),
@@ -42147,10 +42160,10 @@ function gxProj(p) {
     /* Rakete: Funkenschweif und grauer Rauch hinter dem Kopf */
     if (p.kind === 'rocket' && t < 1) {
       gxSpawn({ tex: 'spark', add: true, x, y: y - z, life: 0.22, s0: 1.2, s1: 0.2, a0: 0.9, a1: 0, tint: 0xff7a20 });
-      if (Math.random() < 0.7) gxSmoke(x, y - z, 1, 0.9, 0xbcb8b0);
+      if (zufallBild() < 0.7) gxSmoke(x, y - z, 1, 0.9, 0xbcb8b0);
     }
     /* magische Geschosse ziehen eine leuchtende Spur */
-    if (p.kind === 'magic' && t < 1 && Math.random() < 0.6)
+    if (p.kind === 'magic' && t < 1 && zufallBild() < 0.6)
       gxSpawn({ tex: 'spark', add: true, x, y: y - z, life: 0.3, s0: 0.9, s1: 0.1, a0: 0.8, a1: 0, tint: p.col });
     sp.width = sp.height = r * k;
     p.sh.width = r * 1.2;
@@ -42164,7 +42177,7 @@ function gxProj(p) {
 }
 function gxImpact(kind, x, y, col) {
   if (GXARROW[kind]) {
-    if (Math.random() < 0.35) gxDust(x, y, 1, 1.2, 0xb8a888, 0.35);
+    if (zufallBild() < 0.35) gxDust(x, y, 1, 1.2, 0xb8a888, 0.35);
   } else if (kind === 'bullet') gxDust(x, y, 1, 1.2, 0xc8c0b0, 0.4);
   else if (kind === 'rocket') {
     /* Explosion: Feuerblitz, Funken, Rauch, Brandfleck */
@@ -42194,7 +42207,7 @@ function gfxVolley(ev, fr, col) {
   const c = gxCol(mc || col);
   for (let i = 0; i < cnt; i++) {
     const a = pt(src, ev.a),
-      d = Math.random() * (kind === 'bullet' ? 0.06 : 0.16);
+      d = zufallBild() * (kind === 'bullet' ? 0.06 : 0.16);
     gxShot(a, pt(dst, ev.b), kind, c, d, kind === 'magic' && typeof magSty !== 'undefined' ? magSty(ev.n) : '');
     /* Mündungsfeuer und Pulverdampf bei Musketen und Kanonen */
     if (kind === 'rocket') gxSmoke(a[0], a[1], 2, 2.2, 0xd8d4cc);
@@ -42242,13 +42255,13 @@ hookOn('fx', f => {
 
 /* Staub unter laufenden Reitern und Tieren, Staub (und ohne Figur: Bodenmarke) bei Gefallenen (aufgerufen aus 48-gfx-units) */
 function gfxStepDust(x, y, s) {
-  if (gfxFxOn() && Math.random() < 0.025) gxDust(x, y, 1, s, 0xb8a888, 0.3);
+  if (gfxFxOn() && zufallBild() < 0.025) gxDust(x, y, 1, s, 0xb8a888, 0.3);
 }
 function gfxFallen(x, y, s, side, body) {
   if (!gfxFxOn() || typeof S === 'undefined' || S.phase !== 'battle') return;
   /* body: die liegende Figur zeichnet 48-gfx-units, hier nur Staub */
   if (!body) gxMark(x, y, s, side ? 0x3a2a20 : 0x2a1416);
-  if (Math.random() < 0.5) gxDust(x, y, 1, s * 1.2, 0x9a8a70, 0.35);
+  if (zufallBild() < 0.5) gxDust(x, y, 1, s * 1.2, 0x9a8a70, 0.35);
 }
 
 /* ---------- Jedes Bild ---------- */
@@ -42584,7 +42597,7 @@ function gfxSky(R) {
     K = GFX_SKY[wx] || GFX_SKY.klar,
     ash = bio === 'asche',
     n = bio === 'wueste' && wx === 'klar' ? 1 : ash ? 5 : K.n,
-    sd = Math.floor(Math.random() * 1000);
+    sd = Math.floor(zufallBild() * 1000);
   GFX.cloudTex = GFX.cloudTex || [0, 1, 2].map(k => gfxCloudTex(k * 7 + 3));
   for (let i = 0; i < n; i++) {
     const tex = GFX.cloudTex[i % GFX.cloudTex.length],
@@ -42643,7 +42656,7 @@ function gfxTick(t) {
     /* ganz hinaus (samt Schatten), dann links neu herein */
     if (c.x - c.w / 2 > GW + 10) {
       c.x = -c.w / 2 - 10;
-      c.y = Math.random() * GH * 0.9 - 10;
+      c.y = zufallBild() * GH * 0.9 - 10;
     }
     if (c.y - c.w / 2 > GH + 14) c.y = -c.w / 2;
   });
@@ -42839,7 +42852,7 @@ function wxClear() {
   WXG.sp = [];
   WXG.ov = WXG.fl = null;
 }
-const wxR = (a, b) => a + Math.random() * (b - a);
+const wxR = (a, b) => a + zufallBild() * (b - a);
 
 function wxSetup(kind) {
   wxClear();
@@ -42865,7 +42878,7 @@ function wxSetup(kind) {
       s.x = wxR(-20, GW + 20);
       s.y = wxR(0, GH);
       L.addChild(s);
-      WXG.fog.push({ s, v: wxR(1, 3) * (Math.random() < 0.5 ? -1 : 1), w });
+      WXG.fog.push({ s, v: wxR(1, 3) * (zufallBild() < 0.5 ? -1 : 1), w });
     }
   if (calm) return;
   if (K.rain) {
@@ -42953,7 +42966,7 @@ function wxTick(t) {
     s.y += p.v * dt;
     s.x += p.v * Math.tan(p.ang) * dt;
     if (s.y >= p.gy) {
-      if (Math.random() < 0.35) wxSplash(s.x, s.y);
+      if (zufallBild() < 0.35) wxSplash(s.x, s.y);
       wxDrop(p, K.rain);
     }
   }
@@ -43137,7 +43150,7 @@ const AURA = {
   statue: [240, 240, 255]
 };
 const lifeCalm = () => (typeof GFX !== 'undefined' && GFX.calm) || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-const lr = (a, b) => a + Math.random() * (b - a);
+const lr = (a, b) => a + zufallBild() * (b - a);
 
 function lifeCanvas(id) {
   const c = document.createElement('canvas');
@@ -43215,7 +43228,7 @@ function lifeSetup(R) {
           const x = x1 + ux * s - uy * o,
             y = y1 + uy * s + ux * o,
             i = ci(x, y);
-          if (x > 0 && y > 0 && x < GW && y < GH && R.dep[i] > 0.15 && !R.ice[i]) st.river.push([x, y, ux, uy, Math.random()]);
+          if (x > 0 && y > 0 && x < GW && y < GH && R.dep[i] > 0.15 && !R.ice[i]) st.river.push([x, y, ux, uy, zufallBild()]);
         }
     }
   });
@@ -43238,43 +43251,43 @@ function lifeSetup(R) {
       const hs = R.town.houses.filter(([x, y]) => Math.hypot(x - p.x, y - p.y) < 18);
       for (let k = 0; k < Math.min(p.market ? 9 : 4, hs.length + 2); k++) {
         const h = hs[k % Math.max(1, hs.length)] || [p.x + 2, p.y];
-        st.folk.push({ p, h, f: Math.random(), dir: Math.random() < 0.5 ? 1 : -1, v: lr(0.05, 0.09), wait: lr(0, 3), c: ['#7a3a22', '#2c4a7a', '#5a6a2a', '#8a6a3a', '#6a2a4a'][k % 5] });
+        st.folk.push({ p, h, f: zufallBild(), dir: zufallBild() < 0.5 ? 1 : -1, v: lr(0.05, 0.09), wait: lr(0, 3), c: ['#7a3a22', '#2c4a7a', '#5a6a2a', '#8a6a3a', '#6a2a4a'][k % 5] });
       }
     });
   /* Wahrzeichen: Aura, Fahnen, Mühlen */
   (R.marks || []).forEach(([k, x, y, z, rot]) => {
-    st.marks.push({ k, x, y, z, ph: Math.random() * 6, motes: [] });
-    if (k === 'muehle') st.mills.push({ x, y, z, a: Math.random() * 6, v: lr(0.5, 0.9) });
-    if (k === 'turm') st.flags.push({ x, y: y - z * 0.1, h: z * 0.9, c: '#9a2c34', ph: Math.random() * 6 });
+    st.marks.push({ k, x, y, z, ph: zufallBild() * 6, motes: [] });
+    if (k === 'muehle') st.mills.push({ x, y, z, a: zufallBild() * 6, v: lr(0.5, 0.9) });
+    if (k === 'turm') st.flags.push({ x, y: y - z * 0.1, h: z * 0.9, c: '#9a2c34', ph: zufallBild() * 6 });
     if (k === 'tempel') {
       const a = ((rot || 0) * Math.PI) / 180,
         c = Math.cos(a),
         s = Math.sin(a);
-      [[-0.8, -0.5], [0.8, -0.5]].forEach(([u, v]) => st.flags.push({ x: x + (u * c - v * s) * z, y: y + (u * s + v * c) * z, h: z * 0.5, c: '#d9a63c', ph: Math.random() * 6 }));
+      [[-0.8, -0.5], [0.8, -0.5]].forEach(([u, v]) => st.flags.push({ x: x + (u * c - v * s) * z, y: y + (u * s + v * c) * z, h: z * 0.5, c: '#d9a63c', ph: zufallBild() * 6 }));
     }
-    if (k === 'schrein') st.flags.push({ x: x + z * 0.4, y: y - z * 0.4, h: z * 0.6, c: '#c0392b', ph: Math.random() * 6 });
-    if (k === 'brunnen') st.flags.push({ x: x + z * 0.7, y: y - z * 0.6, h: z * 0.6, c: '#3c5d9c', ph: Math.random() * 6 });
+    if (k === 'schrein') st.flags.push({ x: x + z * 0.4, y: y - z * 0.4, h: z * 0.6, c: '#c0392b', ph: zufallBild() * 6 });
+    if (k === 'brunnen') st.flags.push({ x: x + z * 0.7, y: y - z * 0.6, h: z * 0.6, c: '#3c5d9c', ph: zufallBild() * 6 });
   });
   /* Häuser im Dorf (gleiche Lagen wie paintDeco): jedes dritte bekommt einen Wimpel */
   const FC = ['#9a2c34', '#d9a63c', '#3c5d9c', '#5a7a3a'];
   lifeHouses(R).forEach(([jx, jy], k) => {
-    if (k % 3 === 0) st.flags.push({ x: jx + 0.8, y: jy - 0.4, h: 3, c: FC[(k + 1) % 4], ph: Math.random() * 6 });
+    if (k % 3 === 0) st.flags.push({ x: jx + 0.8, y: jy - 0.4, h: 3, c: FC[(k + 1) % 4], ph: zufallBild() * 6 });
   });
   /* Kleintiere: je Biom eine Art, auf freier Ebene */
   const kind = (BIOME[R.bio] && BIOME[R.bio].tier) || 'hase'; /* Feld tier im Landschaftspaket */
   st.crit = kind
     ? st.plain
-        .sort(() => Math.random() - 0.5)
+        .sort(() => zufallBild() - 0.5)
         .slice(0, kind === 'schaf' ? 9 : 7)
         .map(([x, y]) => ({ x, y, k: kind, a: lr(0, 6), t: lr(0, 3), hop: 0 }))
     : [];
   /* Vögel, Wolken, Laub, Niederschlag */
   st.birds = [];
   st.nextB = 2;
-  st.clouds = [...Array(R.bio === 'wueste' ? 2 : 4)].map(() => ({ x: lr(-40, GW), y: lr(-10, GH), w: lr(30, 55), v: lr(1.2, 2.4), ph: Math.random() * 6 }));
+  st.clouds = [...Array(R.bio === 'wueste' ? 2 : 4)].map(() => ({ x: lr(-40, GW), y: lr(-10, GH), w: lr(30, 55), v: lr(1.2, 2.4), ph: zufallBild() * 6 }));
   st.leaves = [];
   st.pre = [];
-  st.rays = [...Array(5)].map((_, k) => ({ o: k * 0.2 + lr(-0.05, 0.05), w: lr(4, 10), ph: Math.random() * 6 }));
+  st.rays = [...Array(5)].map((_, k) => ({ o: k * 0.2 + lr(-0.05, 0.05), w: lr(4, 10), ph: zufallBild() * 6 }));
   /* gleiche Karte neu gemalt (z. B. Brand in der Schlacht): Himmel und Wetter laufen ohne Sprung weiter */
   const old = LIFE.st;
   if (old && old.bio === R.bio) ['birds', 'clouds', 'leaves', 'pre', 'nextB'].forEach(k => (st[k] = old[k]));
@@ -43541,7 +43554,7 @@ function lifeAuras(lo, hi, st, t, dt) {
     lo.stroke();
     lo.setLineDash([]);
     lo.restore();
-    if (Math.random() < dt * 4 && m.motes.length < 14) m.motes.push({ x: m.x + lr(-rad, rad), y: m.y + lr(-rad, rad) * 0.7, a: 1, v: lr(1.5, 3) });
+    if (zufallBild() < dt * 4 && m.motes.length < 14) m.motes.push({ x: m.x + lr(-rad, rad), y: m.y + lr(-rad, rad) * 0.7, a: 1, v: lr(1.5, 3) });
     m.motes = m.motes.filter(q => (q.a -= dt * 0.6) > 0);
     m.motes.forEach(q => {
       q.y -= q.v * dt;
@@ -43563,8 +43576,8 @@ function lifeCritters(g, st, t, dt) {
       c.a += lr(-1.2, 1.2);
       c.t = K ? lr(K.t[0], K.t[1]) : c.k === 'schaf' ? lr(2, 5) : lr(0.6, 2.2);
       c.hop = K ? K.hop : c.k === 'schaf' ? 0.25 : c.k === 'echse' ? 4 : 1.6;
-      if (Math.random() < (K ? K.ruhe : 0.35)) c.hop = 0;
-      else if (K && K.flug && Math.random() < K.flug) c.hop = 5;
+      if (zufallBild() < (K ? K.ruhe : 0.35)) c.hop = 0;
+      else if (K && K.flug && zufallBild() < K.flug) c.hop = 5;
     }
     const nx = c.x + Math.cos(c.a) * c.hop * dt,
       ny = c.y + Math.sin(c.a) * c.hop * dt,
@@ -43687,9 +43700,9 @@ function lifeFlags(g, st, t, wind) {
 /* Herbstlaub weht aus den Wäldern */
 function lifeLeaves(g, st, R, dt, wind) {
   if (R.bio !== 'herbst' || !st.forest.length) return;
-  if (st.leaves.length < 70 && Math.random() < dt * 14) {
-    const [x, y] = st.forest[(Math.random() * st.forest.length) | 0];
-    st.leaves.push({ x, y, a: 1, r: Math.random() * 6, c: ['#d0622a', '#e0a030', '#a8401e', '#c8902a'][(Math.random() * 4) | 0], v: lr(3, 6) });
+  if (st.leaves.length < 70 && zufallBild() < dt * 14) {
+    const [x, y] = st.forest[(zufallBild() * st.forest.length) | 0];
+    st.leaves.push({ x, y, a: 1, r: zufallBild() * 6, c: ['#d0622a', '#e0a030', '#a8401e', '#c8902a'][(zufallBild() * 4) | 0], v: lr(3, 6) });
   }
   st.leaves = st.leaves.filter(l => (l.a -= dt * 0.18) > 0 && l.x < GW + 2);
   st.leaves.forEach(l => {
@@ -43713,11 +43726,11 @@ function lifeBirds(lo, hi, st, t, dt) {
   st.nextB -= dt;
   if (st.nextB <= 0 && st.birds.length < 2) {
     st.nextB = lr(6, 14);
-    const fromL = Math.random() < 0.5,
+    const fromL = zufallBild() < 0.5,
       y = lr(20, GH - 20),
       n = (lr(3, 7) | 0) + 1,
       ang = fromL ? lr(-0.3, 0.3) : Math.PI + lr(-0.3, 0.3);
-    st.birds.push({ x: fromL ? -8 : GW + 8, y, ang, v: lr(10, 15), n, ph: Math.random() * 6, dark: st && LIFE.R.bio === 'asche' });
+    st.birds.push({ x: fromL ? -8 : GW + 8, y, ang, v: lr(10, 15), n, ph: zufallBild() * 6, dark: st && LIFE.R.bio === 'asche' });
   }
   st.birds = st.birds.filter(b => b.x > -15 && b.x < GW + 15 && b.y > -15 && b.y < GH + 15);
   st.birds.forEach(b => {
@@ -43815,7 +43828,7 @@ function lifePrecip(g, st, R, wx, dt, wind) {
   if (!k) return;
   const max = { schnee: 90, hagel: 110, asche: 70, sand: 40 }[k];
   while (st.pre.length < max)
-    st.pre.push({ x: lr(-10, GW), y: lr(-10, GH), v: lr(0.7, 1.3), ph: Math.random() * 6, a: lr(0.5, 1), e: k === 'asche' && Math.random() < 0.18 });
+    st.pre.push({ x: lr(-10, GW), y: lr(-10, GH), v: lr(0.7, 1.3), ph: zufallBild() * 6, a: lr(0.5, 1), e: k === 'asche' && zufallBild() < 0.18 });
   st.pre.forEach(p => {
     if (k === 'schnee') {
       p.y += 5 * p.v * dt;
@@ -43833,7 +43846,7 @@ function lifePrecip(g, st, R, wx, dt, wind) {
       g.moveTo(p.x, p.y);
       g.lineTo(p.x - 0.3, p.y - 1.2);
       g.stroke();
-      if (Math.random() < 0.02) {
+      if (zufallBild() < 0.02) {
         g.fillStyle = 'rgba(240,248,255,.8)';
         g.fillRect(p.x - 0.3, p.y + 0.4, 0.6, 0.2);
       }
@@ -43898,7 +43911,7 @@ function lfxSetup(R) {
     L = LIFE.st || {};
   /* Schornsteine: Häuser wie in paintDeco, jedes zweite raucht */
   lifeHouses(R).forEach(([jx, jy], k) => {
-    if (k % 2 === 0) st.chim.push({ x: jx - 0.5, y: jy - 0.7, t: Math.random() * 2 });
+    if (k % 2 === 0) st.chim.push({ x: jx - 0.5, y: jy - 0.7, t: zufallBild() * 2 });
   });
   st.chim = st.chim.slice(0, 14);
   /* Lava: Stellen für Blasen */
@@ -43909,29 +43922,29 @@ function lfxSetup(R) {
   if (grassy)
     (L.plain || [])
       .slice()
-      .sort(() => Math.random() - 0.5)
+      .sort(() => zufallBild() - 0.5)
       .slice(0, 6)
       .forEach(([x, y]) =>
-        st.fly.push({ x, y, hx: x, hy: y, a: lr(0, 6), ph: lr(0, 6), c: ['#f4e3a1', '#f2f2f2', '#e7a64a', '#9fc2f0'][(Math.random() * 4) | 0] })
+        st.fly.push({ x, y, hx: x, hy: y, a: lr(0, 6), ph: lr(0, 6), c: ['#f4e3a1', '#f2f2f2', '#e7a64a', '#9fc2f0'][(zufallBild() * 4) | 0] })
       );
   /* Libellen über Seen */
   const lk = (L.lake || []).filter(p => p[2] < 1.2);
   if (R.bio !== 'winter')
-    lk.sort(() => Math.random() - 0.5)
+    lk.sort(() => zufallBild() - 0.5)
       .slice(0, 3)
       .forEach(([x, y]) => st.drag.push({ x, y, hx: x, hy: y, tx: x, ty: y, w: 0, ph: lr(0, 6) }));
   st.lakes = lk;
   /* Glühwürmchen im Wald */
   (L.forest || [])
     .slice()
-    .sort(() => Math.random() - 0.5)
+    .sort(() => zufallBild() - 0.5)
     .slice(0, 16)
     .forEach(([x, y]) => st.glow.push({ x: x + lr(-1, 1), y: y + lr(-1, 1), ph: lr(0, 6), v: lr(0.6, 1.4) }));
   /* Staub im Sonnenlicht */
   for (let k = 0; k < 26; k++) st.dust.push({ x: lr(0, GW), y: lr(0, GH), ph: lr(0, 6), v: lr(0.3, 0.9) });
   st.nextFish = lr(1, 4);
   /* ── Tiere, die vor Truppen fliehen ── */
-  const plain = (L.plain || []).slice().sort(() => Math.random() - 0.5),
+  const plain = (L.plain || []).slice().sort(() => zufallBild() - 0.5),
     shore = (L.lake || []).filter(p => p[2] < 0.45),
     deep = (L.lake || []).filter(p => p[2] >= 0.45),
     forest = L.forest || [],
@@ -43942,23 +43955,23 @@ function lfxSetup(R) {
   if (R.bio !== 'asche') {
     /* Krähen: kleine Trupps auf der Ebene */
     plain.slice(0, 3).forEach(([x, y]) => {
-      const n = 3 + ((Math.random() * 4) | 0);
+      const n = 3 + ((zufallBild() * 4) | 0);
       for (let k = 0; k < n; k++) st.fl.push(lfxFlyer('crow', x + lr(-1.5, 1.5), y + lr(-1.2, 1.2)));
     });
     /* Enten auf Seen, Reiher am Ufer */
     if (R.bio !== 'winter' && st.spots.duck.length)
       st.spots.duck
         .slice()
-        .sort(() => Math.random() - 0.5)
+        .sort(() => zufallBild() - 0.5)
         .slice(0, 2)
         .forEach(([x, y]) => {
           for (let k = 0; k < 3; k++) st.fl.push(lfxFlyer('duck', x + lr(-1, 1), y + lr(-0.8, 0.8)));
         });
-    if (shore.length) st.fl.push(lfxFlyer('heron', ...shore[(Math.random() * shore.length) | 0]));
+    if (shore.length) st.fl.push(lfxFlyer('heron', ...shore[(zufallBild() * shore.length) | 0]));
     /* Rehe am Waldrand */
     if (['gras', 'heide', 'winter'].includes(R.bio) || !R.bio)
       st.spots.deer.slice(0, 2).forEach(([x, y]) => {
-        for (let k = 0; k < 2 + (Math.random() < 0.5); k++)
+        for (let k = 0; k < 2 + (zufallBild() < 0.5); k++)
           st.deer.push({ x: x + lr(-1.5, 1.5), y: y + lr(-1.5, 1.5), a: lr(0, 6), v: 0, t: lr(0, 3), ph: lr(0, 6), fear: 0 });
       });
   }
@@ -43996,7 +44009,7 @@ function lfxNear(T, x, y) {
 function lfxSpot(k, T) {
   const L = LFX.st.spots[k] || [];
   for (let n = 0; n < 25 && L.length; n++) {
-    const [x, y] = L[(Math.random() * L.length) | 0];
+    const [x, y] = L[(zufallBild() * L.length) | 0];
     if (lfxNear(T, x, y)[0] > 22) return [x + lr(-1, 1), y + lr(-1, 1)];
   }
   return null;
@@ -44069,8 +44082,8 @@ function lfxFrame(dt) {
   /* Fische: ab und zu ein Sprung mit Ring */
   if (st.lakes.length && (st.nextFish -= dt) <= 0) {
     st.nextFish = lr(2, 6);
-    const [x, y] = st.lakes[(Math.random() * st.lakes.length) | 0];
-    st.fish.push({ x, y, t: 0, d: Math.random() < 0.5 ? -1 : 1 });
+    const [x, y] = st.lakes[(zufallBild() * st.lakes.length) | 0];
+    st.fish.push({ x, y, t: 0, d: zufallBild() < 0.5 ? -1 : 1 });
   }
   st.fish = st.fish.filter(f => (f.t += dt) < 1.6);
   st.fish.forEach(f => {
@@ -44106,8 +44119,8 @@ function lfxFrame(dt) {
     });
   }
   /* Lava: Blasen wachsen und platzen mit einem Funken */
-  if (st.lava.length && Math.random() < dt * 3) {
-    const [x, y] = st.lava[(Math.random() * st.lava.length) | 0];
+  if (st.lava.length && zufallBild() < dt * 3) {
+    const [x, y] = st.lava[(zufallBild() * st.lava.length) | 0];
     st.bub.push({ x: x + lr(-1, 1), y: y + lr(-1, 1), t: 0, m: lr(0.8, 1.6) });
   }
   st.bub = st.bub.filter(b => (b.t += dt) < b.m + 0.3);
@@ -44185,7 +44198,7 @@ function lfxDeer(g, st, T, dt, t) {
     } else if ((r.t -= dt) <= 0) {
       r.t = lr(2, 5);
       r.a += lr(-1, 1);
-      r.v = Math.random() < 0.5 ? 0.6 : 0;
+      r.v = zufallBild() < 0.5 ? 0.6 : 0;
     }
     const nx = r.x + Math.cos(r.a) * r.v * dt,
       ny = r.y + Math.sin(r.a) * r.v * dt,
@@ -44272,7 +44285,7 @@ function lfxFlyers(lo, hi, st, T, dt, t) {
           const tg = lfxSpot(b.k, T);
           if (tg) {
             b.s = 'f';
-            b.x = tg[0] + (Math.random() < 0.5 ? -40 : 40);
+            b.x = tg[0] + (zufallBild() < 0.5 ? -40 : 40);
             b.y = tg[1] - 10;
             b.tx = tg[0];
             b.ty = tg[1];
@@ -44370,7 +44383,7 @@ function lfxCamps(lo, hi, st, T, dt, t) {
   T.forEach(([x, y, r, u]) => {
     const king = u ? U[u.t] && U[u.t].king : false;
     if (!king) return;
-    if (Math.random() < dt * 3) st.smoke.push({ x: x + lr(-0.6, 0.6), y: y - r * 0.2, r: 0.4, a: 0.3, vx: 0.4, vy: -1.1 });
+    if (zufallBild() < dt * 3) st.smoke.push({ x: x + lr(-0.6, 0.6), y: y - r * 0.2, r: 0.4, a: 0.3, vx: 0.4, vy: -1.1 });
     const f = 0.35 + 0.25 * Math.sin(t * 17 + x) * Math.sin(t * 7.3 + y),
       gr = lo.createRadialGradient(x, y, 0, x, y, 2.2);
     gr.addColorStop(0, `rgba(255,170,70,${f.toFixed(2)})`);
@@ -44385,7 +44398,7 @@ function lfxCamps(lo, hi, st, T, dt, t) {
       .filter(u => U[u.t].king && u.pos)
       .forEach(u => {
         const [x, y] = lat ? toDisp(u.pos.x, u.pos.y) : [u.pos.x, u.pos.y];
-        if (Math.random() < dt * 3) st.smoke.push({ x: x + lr(-0.6, 0.6), y, r: 0.4, a: 0.3, vx: 0.4, vy: -1.1 });
+        if (zufallBild() < dt * 3) st.smoke.push({ x: x + lr(-0.6, 0.6), y, r: 0.4, a: 0.3, vx: 0.4, vy: -1.1 });
       });
   }
 }
@@ -44397,7 +44410,7 @@ function lfxWakes(lo, st, T, dt) {
     const last = (st.wk = st.wk || {})[k];
     st.wk[k] = [x, y];
     if (!last || Math.hypot(x - last[0], y - last[1]) < 0.05) return;
-    if (Math.random() < dt * 8) st.wake.push({ x, y, a: Math.atan2(y - last[1], x - last[0]), r: Math.max(1, r * 0.6), t: 0 });
+    if (zufallBild() < dt * 8) st.wake.push({ x, y, a: Math.atan2(y - last[1], x - last[0]), r: Math.max(1, r * 0.6), t: 0 });
   });
   st.wake = st.wake.filter(w => (w.t += dt) < 1.4).slice(-60);
   st.wake.forEach(w => {
@@ -47007,7 +47020,7 @@ function bannerSVG(t, side, st, el0) {
     E = T.el || (el0 && EL[el0] ? el0 : '');
   let h = `<svg viewBox="0 0 40 56"><rect x="4.2" y="3" width="2.4" height="52" rx="1" fill="#3a2414"/><rect x="4" y="5.2" width="34.5" height="2" rx="1" fill="#3a2414"/><circle cx="5.4" cy="3" r="2.6" fill="${rim}" stroke="#2a1216" stroke-width=".8"/>`;
   /* Fahnentuch in eigener Gruppe: weht auf dem Spielfeld (CSS .tk .flg), Takt je Fahne versetzt */
-  h += `<g class="flg" style="animation-delay:-${(Math.random() * 3).toFixed(2)}s">`;
+  h += `<g class="flg" style="animation-delay:-${(zufallBild() * 3).toFixed(2)}s">`;
   h += `<path d="${FLAG[fac] || 'M7 7H37V34H7Z'}" fill="${fl}" stroke="${rim}" stroke-width="1.7" stroke-linejoin="round"/>`;
   /* Rollen-Symbol (Florens 5.12., Prio 6 „Klarere Fahnen“: 40-rollen-symbole.js) – das Lager behält sein Zeichen */
   const rs = !T.king && typeof RSYM !== 'undefined' && RSYM[ROLE[t]];
@@ -47389,9 +47402,9 @@ function swarmModels(o, deg, ms, seen) {
       el = document.createElement('div');
       el.className = 'md' + (big ? ' big' : '');
       /* jedes Modell ein wenig eigen: Versatz im Glied, Schrittlänge */
-      el._jx = (Math.random() - 0.5) * 0.3;
-      el._jy = (Math.random() - 0.5) * 0.3;
-      el._df = 0.92 + Math.random() * 0.16;
+      el._jx = (zufallBild() - 0.5) * 0.3;
+      el._jy = (zufallBild() - 0.5) * 0.3;
+      el._df = 0.92 + zufallBild() * 0.16;
       mlay.appendChild(el);
       MD.set(key, el);
       el._new = true;
@@ -47833,9 +47846,9 @@ function volleyPlan(ev, fr) {
 }
 /* zufälliger Punkt im Block eines Regiments (Breite w, Tiefe d, gedreht nach Blickrichtung); ohne Block um fb */
 function blockPt(o, fb) {
-  if (!o || o.sg || !o.w) return [fb[0] + (Math.random() - 0.5) * 2, fb[1] + (Math.random() - 0.5) * 2];
-  const u = (Math.random() - 0.5) * o.w,
-    v = (Math.random() - 0.5) * o.d,
+  if (!o || o.sg || !o.w) return [fb[0] + (zufallBild() - 0.5) * 2, fb[1] + (zufallBild() - 0.5) * 2];
+  const u = (zufallBild() - 0.5) * o.w,
+    v = (zufallBild() - 0.5) * o.d,
     c = Math.cos(o.fa),
     s = Math.sin(o.fa);
   return [o.x + c * v - s * u, o.y + s * v + c * u];
@@ -47882,7 +47895,7 @@ function volley(ev, fr, col) {
       a,
       b,
       h: L * arc,
-      t0: Math.random() * (kind === 'bullet' ? 60 : 160),
+      t0: zufallBild() * (kind === 'bullet' ? 60 : 160),
       dur: { arrow: 380, quarrel: 260, jav: 480, rock: 620, bullet: 140, ball: 260, magic: 420, rocket: 560 }[kind] + L * (kind === 'bullet' ? 1 : kind === 'magic' ? 2 : 3),
       r: { rock: 0.8, ball: 0.45, bullet: 0.22, magic: 0.7, rocket: 0.5 }[kind] || 0,
       mc,
@@ -51492,7 +51505,7 @@ function paintCamps(g, R, PX) {
    Immer: Name des Zaubers über dem Ziel und Schaden über den Getroffenen.
    Neuer Zauber: Eintrag in MGX mit dem Schlüssel aus SPL (sonst gilt MGX.def). */
 const MG = { S: [] };
-const mgR = (a, b) => a + Math.random() * (b - a);
+const mgR = (a, b) => a + zufallBild() * (b - a);
 
 /* Vektorform (Blitz, Riss, Ranke) in der Effekt-Ebene, verblasst über life Sekunden */
 function mgShape(pts, col, life, a0, add) {
@@ -51790,8 +51803,8 @@ function mxTex() {
 const mxLater = (ms, f) => setTimeout(() => gfxFxOn() && f(), ms);
 const mx = o => (mxTex(), gxSpawn(Object.assign({ tex: 'spark', add: true, a1: 0 }, o)));
 const mxIn = (x, y, r) => {
-  const a = Math.random() * 6.3,
-    d = Math.sqrt(Math.random()) * r;
+  const a = zufallBild() * 6.3,
+    d = Math.sqrt(zufallBild()) * r;
   return [x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8];
 };
 /* Strich zwischen zwei Punkten [x, y, Höhe] */
@@ -51819,7 +51832,7 @@ function mxZap(a, b, col, o = {}) {
       p = [a[0] + (b[0] - a[0]) * t + (nx / nl) * off, a[1] + (b[1] - a[1]) * t + (ny / nl) * off, za + (zb - za) * t + (i < n ? gxR(-0.4, 0.4) : 0)];
     mxSeg(prev, p, th, col, life, o.add === false ? { add: false, a0: o.a0 || 0.85 } : {});
     if (o.add !== false) mxSeg(prev, p, th * 0.35, 0xffffff, life * 0.8);
-    if (o.fork && i < n && Math.random() < 0.4) mxSeg(p, [p[0] + gxR(-3, 3), p[1] + gxR(-3, 3), p[2] + gxR(-0.6, 0.6)], th * 0.5, col, life * 0.7);
+    if (o.fork && i < n && zufallBild() < 0.4) mxSeg(p, [p[0] + gxR(-3, 3), p[1] + gxR(-3, 3), p[2] + gxR(-0.6, 0.6)], th * 0.5, col, life * 0.7);
     prev = p;
   }
 }
@@ -51835,7 +51848,7 @@ const MSFX = {
   /* Geisterrufer: schlingernder Geisterschwaden, Schädel beim Einschlag */
   ghost: {
     tex: 'puff', r: 2.4, arc: 0.18, spd: [560, 2.6], wob: 1.4,
-    trail: (p, x, y, z) => Math.random() < 0.7 && mx({ tex: 'puff', x, y, z, vz: 0.6, life: 0.5, s0: 1.2, s1: 2.6, a0: 0.35, tint: p.col }),
+    trail: (p, x, y, z) => zufallBild() < 0.7 && mx({ tex: 'puff', x, y, z, vz: 0.6, life: 0.5, s0: 1.2, s1: 2.6, a0: 0.35, tint: p.col }),
     hit: (x, y, c) => {
       gxFlash(x, y, 4, c);
       mx({ tex: 'skull', x, y, z: 1, vz: 3, life: 0.9, s0: 1.4, s1: 2.6, a0: 0.9, tint: c });
@@ -51845,7 +51858,7 @@ const MSFX = {
   /* Ahnenrufer: schwerer, langsamer Ahnenschädel mit kalter Spur */
   ancestor: {
     tex: 'skull', r: 2.2, arc: 0.22, spd: [700, 2.8], add: true,
-    trail: (p, x, y, z) => Math.random() < 0.6 && mx({ x: x + gxR(-0.5, 0.5), y, z, vz: 0.8, life: 0.5, s0: 1, s1: 0.2, a0: 0.8, tint: p.col }),
+    trail: (p, x, y, z) => zufallBild() < 0.6 && mx({ x: x + gxR(-0.5, 0.5), y, z, vz: 0.8, life: 0.5, s0: 1, s1: 0.2, a0: 0.8, tint: p.col }),
     hit: (x, y, c) => {
       mxRing(x, y, 1, 6, 0.5, c, { add: true });
       gxMotes(x, y, 6, c);
@@ -51879,10 +51892,10 @@ const MSFX = {
   /* Wassertropfen im hohen Bogen, Spritzer beim Einschlag (früher Sirenen, derzeit ungenutzt) */
   wave: {
     tex: 'shard', r: 1.8, asp: 0.45, arc: 0.3, spd: [480, 2.4], orient: 1, tint: 0x6ac0ff,
-    trail: (p, x, y, z) => Math.random() < 0.5 && mx({ x, y, z, vz: -1, g: 10, life: 0.35, s0: 0.5, s1: 0.3, a0: 0.8, tint: 0xbfe6ff }),
+    trail: (p, x, y, z) => zufallBild() < 0.5 && mx({ x, y, z, vz: -1, g: 10, life: 0.35, s0: 0.5, s1: 0.3, a0: 0.8, tint: 0xbfe6ff }),
     hit: (x, y, c) => {
       for (let i = 0; i < 9; i++) {
-        const a = Math.random() * 6.3;
+        const a = zufallBild() * 6.3;
         mx({ x, y, z: 0.3, vx: Math.cos(a) * 4, vy: Math.sin(a) * 3, vz: gxR(5, 9), g: 30, life: 0.5, s0: 0.7, s1: 0.4, a0: 0.9, tint: i % 2 ? 0xffffff : c });
       }
       mxRing(x, y, 1, 5, 0.45, 0xbfe6ff, { add: true });
@@ -51891,7 +51904,7 @@ const MSFX = {
   /* Sternschnuppe fällt vom Himmel (früher Sternfeuer, derzeit ungenutzt) */
   star: {
     tex: 'star', r: 2.4, arc: 0, z0: 18, spd: [520, 1.2], spin: 6,
-    trail: (p, x, y, z) => mx({ x: x + gxR(-0.3, 0.3), y, z, life: 0.45, s0: 1.2, s1: 0.2, a0: 1, tint: Math.random() < 0.3 ? 0xffffff : p.col }),
+    trail: (p, x, y, z) => mx({ x: x + gxR(-0.3, 0.3), y, z, life: 0.45, s0: 1.2, s1: 0.2, a0: 1, tint: zufallBild() < 0.3 ? 0xffffff : p.col }),
     hit: (x, y, c) => {
       gxFlash(x, y, 8, c);
       mxRing(x, y, 1, 7, 0.5, c, { add: true });
@@ -51901,7 +51914,7 @@ const MSFX = {
   /* Mondpriesterin: silberne Mondsichel, sanft und ruhig */
   moon: {
     tex: 'crescent', r: 2.4, arc: 0.14, spd: [520, 2.2], spin: 2.5,
-    trail: (p, x, y, z) => Math.random() < 0.5 && mx({ x, y, z, life: 0.7, s0: 0.8, s1: 0.2, a0: 0.8, tint: 0xeef2ff }),
+    trail: (p, x, y, z) => zufallBild() < 0.5 && mx({ x, y, z, life: 0.7, s0: 0.8, s1: 0.2, a0: 0.8, tint: 0xeef2ff }),
     hit: (x, y, c) => {
       mxRing(x, y, 1, 5, 0.7, 0xdfe8ff, { add: true });
       for (let i = 0; i < 6; i++) mx({ x: x + gxR(-1.5, 1.5), y: y + gxR(-1, 1), vz: gxR(2, 4), life: 0.9, s0: 0.8, s1: 0.2, a0: 0.9, tint: c });
@@ -51928,12 +51941,12 @@ const MSFX = {
   /* Schattenrufer: schwerer Felsbrocken im hohen Bogen */
   boulder: {
     tex: 'ball', r: 2.2, arc: 0.35, spd: [700, 3], add: false, tint: 0x8a6a48, spin: 4,
-    trail: (p, x, y) => Math.random() < 0.3 && gxDust(x, y, 1, 1, 0xa08868, 0.25),
+    trail: (p, x, y) => zufallBild() < 0.3 && gxDust(x, y, 1, 1, 0xa08868, 0.25),
     hit: (x, y) => {
       gxDust(x, y, 6, 3, 0x9a8468, 0.6);
       gfxRing(x, y, 3.5, '#d8c0a0');
       for (let i = 0; i < 5; i++) {
-        const a = Math.random() * 6.3;
+        const a = zufallBild() * 6.3;
         mx({ tex: 'ball', add: false, x, y, z: 0.5, vx: Math.cos(a) * 5, vy: Math.sin(a) * 3.5, vz: gxR(5, 8), g: 28, life: 0.6, s0: 0.7, s1: 0.5, a0: 1, a1: 1, tint: 0x7a5a38 });
       }
       gxMark(x, y, 3, 0x2a2018);
@@ -51942,7 +51955,7 @@ const MSFX = {
   /* Geisterbeschwörer (Zwerge): kreisende Rune, Runenring beim Einschlag */
   rune: {
     tex: 'rune', r: 2.4, arc: 0.06, spd: [460, 1.8], spin: 7,
-    trail: (p, x, y, z) => Math.random() < 0.6 && mx({ x, y, z, life: 0.4, s0: 0.8, s1: 0.2, a0: 0.9, tint: p.col }),
+    trail: (p, x, y, z) => zufallBild() < 0.6 && mx({ x, y, z, life: 0.4, s0: 0.8, s1: 0.2, a0: 0.9, tint: p.col }),
     hit: (x, y, c) => {
       mx({ tex: 'rune', x, y, z: 0.5, rot: 1e-6, vr: 3, life: 0.7, s0: 2, s1: 6, a0: 1, tint: c });
       gxFlash(x, y, 4, c);
@@ -51952,8 +51965,8 @@ const MSFX = {
   necro: {
     tex: 'spark', r: 2.6, arc: 0.14, spd: [480, 2.2], tint: 0x7ae070,
     trail: (p, x, y, z) => {
-      mx({ x: x + gxR(-0.4, 0.4), y, z, vz: 2, life: gxR(0.3, 0.5), s0: 1.4, s1: 0.2, a0: 0.9, tint: Math.random() < 0.5 ? 0x7ae070 : 0x3a9a40 });
-      if (Math.random() < 0.3) mx({ tex: 'puff', add: false, x, y, z, vz: 1, life: 0.7, s0: 0.8, s1: 2, a0: 0.4, tint: 0x1a2418 });
+      mx({ x: x + gxR(-0.4, 0.4), y, z, vz: 2, life: gxR(0.3, 0.5), s0: 1.4, s1: 0.2, a0: 0.9, tint: zufallBild() < 0.5 ? 0x7ae070 : 0x3a9a40 });
+      if (zufallBild() < 0.3) mx({ tex: 'puff', add: false, x, y, z, vz: 1, life: 0.7, s0: 0.8, s1: 2, a0: 0.4, tint: 0x1a2418 });
     },
     hit: (x, y) => {
       for (let i = 0; i < 8; i++) mx({ x: x + gxR(-1.5, 1.5), y: y + gxR(-1, 1), vz: gxR(2, 5), life: gxR(0.4, 0.8), s0: 1.5, s1: 0.2, a0: 0.9, tint: i % 2 ? 0x7ae070 : 0x3a9a40 });
@@ -51963,7 +51976,7 @@ const MSFX = {
   /* Sternmagier: schneller goldener Sternbolzen, funkelnde Spur */
   starbolt: {
     tex: 'shard', r: 3, asp: 0.33, arc: 0.04, spd: [240, 1.1], orient: 1,
-    trail: (p, x, y, z) => Math.random() < 0.5 && mx({ tex: 'star', x, y, z, vr: 4, life: 0.5, s0: 1.1, s1: 0.2, a0: 1, tint: p.col }),
+    trail: (p, x, y, z) => zufallBild() < 0.5 && mx({ tex: 'star', x, y, z, vr: 4, life: 0.5, s0: 1.1, s1: 0.2, a0: 1, tint: p.col }),
     hit: (x, y, c) => {
       mx({ tex: 'star', x, y, z: 0.6, vr: 3, life: 0.4, s0: 2, s1: 6, a0: 1, tint: c });
       gxSparks(x, y, 6, 0xfff4c0);
@@ -52065,7 +52078,7 @@ const KZFX = {
       gxSpawn({ tex: 'puff', x, y, life: 1.2, s0: r * 1.2, s1: r * 3, a0: 0.7, a1: 0, tint: c, rot: 0 });
       gxSpawn({ tex: 'ring', x, y, life: 0.8, s0: r * 0.5, s1: r * 2.4, a0: 1, a1: 0, tint: 0xd8f0ff, rot: 0 });
       for (let i = 0; i < 24; i++) {
-        const a = Math.random() * 6.283, v = mgR(6, 12);
+        const a = zufallBild() * 6.283, v = mgR(6, 12);
         gxSpawn({ tex: 'spark', x, y, z: 1, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, vz: mgR(6, 12), g: 30, life: mgR(0.5, 0.8), s0: 1, s1: 0.4, a0: 1, a1: 0, tint: 0xd8f0ff, drag: 2 });
       }
     }
@@ -61597,7 +61610,7 @@ const BARK = {
   reply: [c => `${gross(prCh('für', c))}!`, c => `Wir folgen ${chFall(c, 'd')}!`, () => 'Jawohl!', () => 'Zu Befehl!']
 };
 const BK = { t: 0, tm: 0, ts: 0 },
-  bkPick = L => (L && L.length ? L[rnd(L.length)] : ''),
+  bkPick = L => (L && L.length ? L[rndBild(L.length)] : ''),
   bkOn = () => typeof document !== 'undefined' && !!document.body && typeof S !== 'undefined' && S && !S.mp;
 /* Wo die Einheit gerade zu sehen ist: beim Aufstellen ihr Regiment auf der Karte, sonst ihre Kachel im Armeelager bzw.
    in der Aufstell-Liste; ein Charakter spricht bei seinem Regiment oder an seinem Platz im Stab. null = nicht zu sehen */
@@ -61679,14 +61692,14 @@ hookOn('battle', bkHide);
 const bkPlace = u => {
   const f = U[u.t].fac,
     V = BARK.volk[f];
-  return V && Math.random() < BARKQ.volk ? bkPick(V) : bkPick(BARK.role[roleKey(u.t)] || BARK.role._);
+  return V && zufallBild() < BARKQ.volk ? bkPick(V) : bkPick(BARK.role[roleKey(u.t)] || BARK.role._);
 };
 /* was der Träger zu einem neuen Gegenstand sagt */
 const bkItem = (sl, q, r) => {
   const R = RELI[r] || {};
   if (R.leg) return 'Ein Artefakt! ' + bkPick(BARK.slot.a);
-  if ((q || 2) >= 5 && Math.random() < 0.6) return bkPick(BARK.q.hi);
-  if ((q || 2) <= 1 && Math.random() < 0.6) return bkPick(BARK.q.lo);
+  if ((q || 2) >= 5 && zufallBild() < 0.6) return bkPick(BARK.q.hi);
+  if ((q || 2) <= 1 && zufallBild() < 0.6) return bkPick(BARK.q.lo);
   return bkPick(BARK.slot[sl] || BARK.slot.t);
 };
 /* Art eines Charakters für seine Sätze */
@@ -61700,7 +61713,7 @@ if (typeof dpPut === 'function') {
   dpPut = huelle('dpPut', dpPut, function (weiter, u, x, y) {
     const was = !!(u && u.pos),
       ok = weiter(u, x, y);
-    if (ok && !was && Math.random() < BARKQ.place) bark(uname(u.t, u.el), bkPlace(u), '', u);
+    if (ok && !was && zufallBild() < BARKQ.place) bark(uname(u.t, u.el), bkPlace(u), '', u);
     return ok;
   });
 }
@@ -65657,13 +65670,13 @@ function guNew(key) {
     sp,
     F: null,
     fi: -1,
-    jx: (Math.random() - 0.5) * 0.3,
-    jy: (Math.random() - 0.5) * 0.3,
-    df: 0.92 + Math.random() * 0.16,
-    ph: Math.random() * 6.3,
+    jx: (zufallBild() - 0.5) * 0.3,
+    jy: (zufallBild() - 0.5) * 0.3,
+    df: 0.92 + zufallBild() * 0.16,
+    ph: zufallBild() * 6.3,
     /* eigener Takt im Kampf: Schlag- bzw. Schussrhythmus leicht verschieden */
-    cp: Math.random(),
-    cr: 0.8 + Math.random() * 0.5,
+    cp: zufallBild(),
+    cr: 0.8 + zufallBild() * 0.5,
     fx: 0, fy: 0, fr: 0, tx: 0, ty: 0, tr: 0, t0: 0, dl: 0, du: 1,
     x: 0, y: 0, r: 0, hd: null,
     gone: 0,
@@ -65737,7 +65750,7 @@ function gfxModels(o, deg, ms, seen) {
     m.hpf = o.max ? Math.max(0, Math.min(1, o.hp / o.max)) : 1;
     m.ghost = !!o.ghost;
     /* Spuren (38-gfx-tracks): nur ein Teil der Modelle, Feuerwesen hinterlassen Brandspuren */
-    if (m.tk === undefined) m.tk = Math.random() < TRK.per / n ? trkKind(o.t, o.ghost) : null;
+    if (m.tk === undefined) m.tk = zufallBild() < TRK.per / n ? trkKind(o.t, o.ghost) : null;
     m.tf = /f/.test(U[o.t].el || '');
     m.side = side;
     m.w = w;
@@ -65794,7 +65807,7 @@ function guCorpse(m) {
   sp.anchor.set(0.5);
   sp.x = m.x;
   sp.y = m.y;
-  sp.rotation = m.r + (Math.random() - 0.5) * 1.2;
+  sp.rotation = m.r + (zufallBild() - 0.5) * 1.2;
   sp.scale.set((m.sz * GF_SPAN) / GF_PX);
   sp.alpha = 0.95;
   GFX.L.decals.addChild(sp);
@@ -66177,7 +66190,7 @@ function animTick() {
     const sp = m.sp;
     if (!sp || sp.destroyed || m.gone) continue;
     const A = ANIM_ART[animArt(m)];
-    if (m.aph == null) m.aph = Math.random() * 6.28;
+    if (m.aph == null) m.aph = zufallBild() * 6.28;
     /* Treffer: der Lebensanteil des Regiments sank seit dem letzten Bild */
     if (m.hpL != null && m.hpf < m.hpL - 0.001) m.hit = now;
     m.hpL = m.hpf;
@@ -66263,7 +66276,7 @@ function animMonTick() {
   for (const m of GM.M.values()) {
     const sp = m.sp;
     if (!sp || sp.destroyed || m.gone) continue;
-    if (m.aph == null) m.aph = Math.random() * 6.28;
+    if (m.aph == null) m.aph = zufallBild() * 6.28;
     if (m.hpL != null && m.hp < m.hpL - 0.001) m.hit = now;
     m.hpL = m.hp;
     if (m.ac === 'm') {
@@ -66498,7 +66511,7 @@ function glwGet(M, k, L, n, blend) {
   if (!s) {
     s = new PIXI.Sprite(PIXI.Texture.EMPTY);
     s.anchor.set(0.5);
-    s.ph = Math.random() * 6.3;
+    s.ph = zufallBild() * 6.3;
     s.blendMode = blend;
     L.addChild(s);
     M.set(k, s);
@@ -69229,7 +69242,7 @@ function gmPart(m, now, dt) {
       m.acc[kind] = (m.acc[kind] || 0) + (r * dt) / 1000;
       while (m.acc[kind] >= 1 && m.P.length < 16) {
         m.acc[kind] -= 1;
-        const a = Math.random() * Math.PI * 2,
+        const a = zufallBild() * Math.PI * 2,
           sp = new PIXI.Sprite(GM.dot);
         sp.anchor.set(0.5);
         sp.tint = P.col;
@@ -69267,7 +69280,7 @@ function gmNew(k, o) {
   const L = GFX.L.units,
     own = gmHas(o.t),
     arch = own ? 'c' : gmArch(o.t),
-    m = { k, t: o.t, own, arch, fresh: true, ph: Math.random() * 6, t0: 0, du: 1, P: [], acc: {}, mv: 0, f: 0, al: 1, lift: 0 };
+    m = { k, t: o.t, own, arch, fresh: true, ph: zufallBild() * 6, t0: 0, du: 1, P: [], acc: {}, mv: 0, f: 0, al: 1, lift: 0 };
   /* Grundring in Seitenfarbe, Schatten, Leuchten (für Geister und Kerne), Figur */
   m.base = new PIXI.Graphics();
   m.sh = new PIXI.Sprite(GM.shadow);
@@ -69514,7 +69527,7 @@ function geModel(o, deg, ms, seen) {
     L = GFX.L.units;
   let m = GE.M.get(k);
   if (!m) {
-    m = { k, fresh: true, ph: Math.random() * 6 };
+    m = { k, fresh: true, ph: zufallBild() * 6 };
     m.aura = new PIXI.Graphics();
     m.ring = new PIXI.Graphics();
     m.glow = new PIXI.Graphics();
@@ -69586,7 +69599,7 @@ function geGlint(m, now) {
   if (GE.gl.length >= GE_GL) return;
   const n = GU.rn.get(m.ok) || 0,
     st = GW_ST.get(m.ok),
-    f = n && GU.M.get(guKey({ k: m.ok }, st && st.ids, Math.floor(Math.random() * n)));
+    f = n && GU.M.get(guKey({ k: m.ok }, st && st.ids, Math.floor(zufallBild() * n)));
   if (!f || f.gone) return;
   const g = new PIXI.Graphics(),
     r = Math.max(0.7, f.sz * 0.85),
@@ -69594,9 +69607,9 @@ function geGlint(m, now) {
   g.poly([0, -r, r * 0.18, -r * 0.18, r, 0, r * 0.18, r * 0.18, 0, r, -r * 0.18, r * 0.18, -r, 0, -r * 0.18, -r * 0.18]).fill({ color: c, alpha: 1 });
   g.circle(0, 0, r * 0.22).fill({ color: 0xffffff, alpha: 1 });
   g.blendMode = 'add';
-  g.x = f.x + (Math.random() - 0.5) * f.sz * 0.4;
-  g.y = f.y + (Math.random() - 0.5) * f.sz * 0.4;
-  g.rotation = Math.random() * 0.6;
+  g.x = f.x + (zufallBild() - 0.5) * f.sz * 0.4;
+  g.y = f.y + (zufallBild() - 0.5) * f.sz * 0.4;
+  g.rotation = zufallBild() * 0.6;
   GFX.L.units.addChild(g);
   GE.gl.push({ g, t: now });
 }
@@ -69633,7 +69646,7 @@ function geTick() {
     const mt = m.erm && MAT[m.erm];
     if (mt && mt.r && !calm && !m.gone) {
       const dt = Math.min(100, now - (m.lt || now));
-      if (Math.random() < (dt / 1000) * mt.r * (m.ac === 'h' ? 1 : 1.6)) geGlint(m, now);
+      if (zufallBild() < (dt / 1000) * mt.r * (m.ac === 'h' ? 1 : 1.6)) geGlint(m, now);
     }
     m.lt = now;
     const p = Math.max(0, Math.min(1, (now - m.t0) / m.du));

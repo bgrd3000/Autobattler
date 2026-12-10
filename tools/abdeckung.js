@@ -3,6 +3,7 @@
    laufen (nicht beim Laden), und ordnet sie über ihre Lage im Gesamttext den Modulen zu.
      node tools/abdeckung.js                alle Tests, schreibt tests/abdeckung.json
      node tools/abdeckung.js t_boss.js …    nur diese (die übrigen Einträge der Datei bleiben)
+     FEHLEND=1 node tools/abdeckung.js      nur Tests, die noch nicht in der Karte stehen (neue Tests, wenige Minuten)
    Dauert so lange wie ein voller Testlauf (in der Cloud-Sitzung rund 25–30 min); nach größeren Umbauten neu erzeugen.
    Zwei Prozesse nebeneinander: TEIL=1/2 und TEIL=2/2, danach ohne Angabe zusammenführen mit MISCH=1. */
 const fs = require('fs'),
@@ -15,6 +16,11 @@ const ZIEL = path.join(__dirname, '..', 'tests', 'abdeckung.json');
 const schreib = (f, d) =>
   fs.writeFileSync(f, '{\n' + (d.stand ? ` "stand": ${JSON.stringify(d.stand)},\n` : '') + ' "tests": {\n' + Object.keys(d.tests).sort().map(t => `  ${JSON.stringify(t)}: ${JSON.stringify(d.tests[t])}`).join(',\n') + '\n }\n}\n');
 const alt = fs.existsSync(ZIEL) ? JSON.parse(fs.readFileSync(ZIEL, 'utf8')) : { tests: {} };
+/* Tests, die es nicht mehr gibt (umbenannt, entfernt), fliegen beim Schreiben raus */
+for (const t of Object.keys(alt.tests)) if (!fs.existsSync(path.join(path.dirname(ZIEL), t))) {
+  delete alt.tests[t];
+  console.log(`${t} gibt es nicht mehr – aus der Karte genommen.`);
+}
 
 if (process.env.MISCH) {
   /* Teil-Dateien zusammenführen */
@@ -45,6 +51,7 @@ post('Profiler.startPreciseCoverage', { callCount: true, detailed: false });
 
 let files = process.argv.slice(2).map(f => (f.includes('/') ? f : path.join(__dirname, '..', 'tests', f)));
 if (!files.length) files = alleTests();
+if (process.env.FEHLEND) files = files.filter(f => !alt.tests[path.basename(f)]); /* nur Tests, die noch nicht in der Karte stehen */
 const teil = (process.env.TEIL || '').match(/^(\d+)\/(\d+)$/);
 if (teil) files = files.filter((_, i) => i % +teil[2] === +teil[1] - 1);
 

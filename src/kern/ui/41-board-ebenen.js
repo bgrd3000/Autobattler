@@ -287,9 +287,9 @@ function volleyPlan(ev, fr) {
 }
 /* zufälliger Punkt im Block eines Regiments (Breite w, Tiefe d, gedreht nach Blickrichtung); ohne Block um fb */
 function blockPt(o, fb) {
-  if (!o || o.sg || !o.w) return [fb[0] + (Math.random() - 0.5) * 2, fb[1] + (Math.random() - 0.5) * 2];
-  const u = (Math.random() - 0.5) * o.w,
-    v = (Math.random() - 0.5) * o.d,
+  if (!o || o.sg || !o.w) return [fb[0] + (zufallBild() - 0.5) * 2, fb[1] + (zufallBild() - 0.5) * 2];
+  const u = (zufallBild() - 0.5) * o.w,
+    v = (zufallBild() - 0.5) * o.d,
     c = Math.cos(o.fa),
     s = Math.sin(o.fa);
   return [o.x + c * v - s * u, o.y + s * v + c * u];
@@ -336,7 +336,7 @@ function volley(ev, fr, col) {
       a,
       b,
       h: L * arc,
-      t0: Math.random() * (kind === 'bullet' ? 60 : 160),
+      t0: zufallBild() * (kind === 'bullet' ? 60 : 160),
       dur: { arrow: 380, quarrel: 260, jav: 480, rock: 620, bullet: 140, ball: 260, magic: 420, rocket: 560 }[kind] + L * (kind === 'bullet' ? 1 : kind === 'magic' ? 2 : 3),
       r: { rock: 0.8, ball: 0.45, bullet: 0.22, magic: 0.7, rocket: 0.5 }[kind] || 0,
       mc,

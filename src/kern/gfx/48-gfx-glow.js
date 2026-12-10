@@ -186,7 +186,7 @@ function glwGet(M, k, L, n, blend) {
   if (!s) {
     s = new PIXI.Sprite(PIXI.Texture.EMPTY);
     s.anchor.set(0.5);
-    s.ph = Math.random() * 6.3;
+    s.ph = zufallBild() * 6.3;
     s.blendMode = blend;
     L.addChild(s);
     M.set(k, s);

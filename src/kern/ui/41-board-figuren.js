@@ -41,9 +41,9 @@ function swarmModels(o, deg, ms, seen) {
       el = document.createElement('div');
       el.className = 'md' + (big ? ' big' : '');
       /* jedes Modell ein wenig eigen: Versatz im Glied, Schrittlänge */
-      el._jx = (Math.random() - 0.5) * 0.3;
-      el._jy = (Math.random() - 0.5) * 0.3;
-      el._df = 0.92 + Math.random() * 0.16;
+      el._jx = (zufallBild() - 0.5) * 0.3;
+      el._jy = (zufallBild() - 0.5) * 0.3;
+      el._df = 0.92 + zufallBild() * 0.16;
       mlay.appendChild(el);
       MD.set(key, el);
       el._new = true;
