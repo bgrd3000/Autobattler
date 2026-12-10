@@ -132,6 +132,7 @@
       h2 = enchPanel(),
       fm = h2.slice(h2.indexOf('class="fmount'));
     chk(/fmount[^"]*fertig/.test(h2) && /Geschmiedet</.test(h2) && fm.slice(0, fm.indexOf('class="fmn"')).includes(nm) && !/erster Stein/.test(h2), 'geschmiedetes Stück steht im Platz des Grundsteins');
+    chk(/class="fmwerte stafel"/.test(h2) && !/class="eout/.test(h2) && h2.split('<strong>' + nm).length === 2, 'Stück nur einmal, Werte rechts daneben auf der Tafel');
     S.stash.push(st('k', 1));
     click('alcPick', String(S.stash.length - 1));
     const h3 = enchPanel();

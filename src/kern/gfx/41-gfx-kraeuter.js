@@ -56,7 +56,7 @@ const KZFX = {
       gxSpawn({ tex: 'puff', x, y, life: 1.2, s0: r * 1.2, s1: r * 3, a0: 0.7, a1: 0, tint: c, rot: 0 });
       gxSpawn({ tex: 'ring', x, y, life: 0.8, s0: r * 0.5, s1: r * 2.4, a0: 1, a1: 0, tint: 0xd8f0ff, rot: 0 });
       for (let i = 0; i < 24; i++) {
-        const a = Math.random() * 6.283, v = mgR(6, 12);
+        const a = zufallBild() * 6.283, v = mgR(6, 12);
         gxSpawn({ tex: 'spark', x, y, z: 1, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, vz: mgR(6, 12), g: 30, life: mgR(0.5, 0.8), s0: 1, s1: 0.4, a0: 1, a1: 0, tint: 0xd8f0ff, drag: 2 });
       }
     }

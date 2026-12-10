@@ -109,7 +109,7 @@ function gfxSky(R) {
     K = GFX_SKY[wx] || GFX_SKY.klar,
     ash = bio === 'asche',
     n = bio === 'wueste' && wx === 'klar' ? 1 : ash ? 5 : K.n,
-    sd = Math.floor(Math.random() * 1000);
+    sd = Math.floor(zufallBild() * 1000);
   GFX.cloudTex = GFX.cloudTex || [0, 1, 2].map(k => gfxCloudTex(k * 7 + 3));
   for (let i = 0; i < n; i++) {
     const tex = GFX.cloudTex[i % GFX.cloudTex.length],
@@ -168,7 +168,7 @@ function gfxTick(t) {
     /* ganz hinaus (samt Schatten), dann links neu herein */
     if (c.x - c.w / 2 > GW + 10) {
       c.x = -c.w / 2 - 10;
-      c.y = Math.random() * GH * 0.9 - 10;
+      c.y = zufallBild() * GH * 0.9 - 10;
     }
     if (c.y - c.w / 2 > GH + 14) c.y = -c.w / 2;
   });

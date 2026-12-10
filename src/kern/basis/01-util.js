@@ -9,6 +9,19 @@ const TESTB = typeof document !== 'undefined' && !!(document.currentScript && do
 const MESSEN = TESTB || (typeof location !== 'undefined' && /[?&]messen\b/.test(location.search || ''));
 const $ = id => document.getElementById(id),
   rnd = n => Math.floor(Math.random() * n);
+/* Zufall nur fürs Aussehen (Versatz der Figuren, Fahnentakt, Effekte, Zurufe): eigener Strom, nicht Math.random. Sonst
+   verschiebt das Zeichnen den Spielzufall – der Verlauf eines Feldzugs hinge davon ab, was vorher zu sehen war
+   (Neustart im selben Fenster; Werkzeuge und Tests mit fester Saat, die mehrere Feldzüge in einem Lauf spielen). */
+const zufallBild = (() => {
+    let s = 0x2f6b1d3;
+    return () => {
+      s = (s + 0x6d2b79f5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  })(),
+  rndBild = n => Math.floor(zufallBild() * n);
 /* Erweiterungspunkte: Module hängen sich an, ohne den Kern zu ändern.
    Ereignisse: 'render' (nach jedem Neuzeichnen), 'menu' (Menü geht auf), 'battle' (Ergebnis einer eigenen Schlacht),
    'newRun' (neuer Feldzug), 'round' (Rundenbeginn), 'paint' (Gelände fertig gemalt: Zeichenfläche, Karte), 'gfxReady' (Grafik-Engine bereit), 'fx' (Effekte eines Kampfbilds), 'duel' (Schlacht zweier KI-Heere: a, b, Ergebnis). */

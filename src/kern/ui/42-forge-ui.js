@@ -61,14 +61,16 @@ function forgeMountCore(idx, sel) {
 }
 /* Nach dem Schmieden (Florens, 10.12.: „beim schmieden sollte der neue gegenstand nach dem schmieden im feld stehen, wo
    vorher der grundstein drinlag“): Das Stück – Gegenstand, Wesen oder Charakter – steht im großen Platz des Grundsteins,
-   bis der nächste Stein eingesetzt wird (alcPick/alcSet löschen S.alcOut). Nur Anzeige; die Werte stehen in der Karte
-   darunter (alcOutHTML). Veredelte Steine nicht: die liegen wieder bei den Steinen über der Fassung. '' = nichts. */
+   bis der nächste Stein eingesetzt wird (alcPick/alcSet löschen S.alcOut). Rechts daneben stehen seine Werte auf einer
+   Tafel (Florens, 10.12., abends: „erscheint jetzt der Gegenstand doppelt … Ich hätte gerne die Werte rechts neben dem
+   Gegenstand“) – die Karte unter der Fassung (alcOutHTML) entfällt dann. Veredelte Steine nicht: die liegen wieder bei
+   den Steinen über der Fassung, ihr Ergebnis bleibt in der Karte. '' = nichts. */
 function forgeFertigHTML() {
   const O = S.alcOut,
-    T = O && O.type !== 'st' && typeof alcOutTeile === 'function' ? alcOutTeile(O) : null;
+    T = O && O.type !== 'st' && !(S.alc || []).length && typeof alcOutTeile === 'function' ? alcOutTeile(O) : null;
   if (!T) return '';
   const wort = O.st && O.st[0] && O.st[0].k === 'u' ? 'Gebraut' : 'Geschmiedet';
-  return `<div class="fmount leer fertig"><div class="fmh">${wort}</div><div class="fmr"><span class="eslot on main" title="${esc(T.nm)}"><span class="esock"><span class="estone">${T.ic}</span></span><small>${T.nm}</small></span></div><p class="fmn">Setze einen Stein ein, um weiterzumachen.</p></div>`;
+  return `<div class="fmount leer fertig"><div class="fmh">${wort}</div><div class="fmr"><span class="eslot on main" title="${esc(T.nm)}"><span class="esock"><span class="estone">${T.ic}</span></span></span><div class="fmwerte stafel">${O.isNew ? '<span class="enew">Neu im Rezeptbuch</span>' : ''}<strong>${T.nm}</strong><small>${T.kd}</small>${T.body}</div></div><p class="fmn">Setze einen Stein ein, um weiterzumachen.</p></div>`;
 }
 /* Fassung samt Werkstatt-Bild (42-forge-fx.js): Klasse wk-… färbt sie (Schmiede warm, Braustube grün, Schleifbank kühl) */
 function forgeMountHTML(idx, sel) {

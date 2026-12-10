@@ -14,8 +14,8 @@ Alle Werkzeuge laden das Spiel über `tools/lade.js` aus `src/` (Umgebung `RD=` 
 
 | Werkzeug | Wozu |
 |---|---|
-| `schnell.js` | `npm run schnell`: nur die Tests, die die geänderten Module benutzen, dazu Bauen, Prüfstand, Soll-Tabelle |
-| `abdeckung.js` | `npm run abdeckung`: welche Tests welche Module brauchen → `tests/abdeckung.json` (Grundlage für `schnell.js`) |
+| `schnell.js` | `npm run schnell`: nur die Tests, die die geänderten Module benutzen, dazu Bauen, Prüfstand, Soll-Tabelle. Basis ohne Angabe: `origin/zusammen2` oder `origin/main` (der nähere; fehlt er, wird er geholt – auch in flacher Kopie). Tests, die eine geänderte Funktion nennen (◆◆), zuerst |
+| `abdeckung.js` | `npm run abdeckung`: welche Tests welche Module brauchen → `tests/abdeckung.json` (Grundlage für `schnell.js`). `FEHLEND=1`: nur neue Tests (Sekunden); gelöschte Tests fliegen raus |
 | `golden.js` | Prüfstand: Kampagnen und Schlachten mit festem Zufall gehasht (`tests/golden/basis.txt`) |
 | `volk-export.js` | Soll-Tabelle der Einheiten je Volk; `pruef` vergleicht |
 | `sprache.js` | rohe Einsetzungen hinter Präposition/Artikel und rohe Verben hinter Einheitennamen |

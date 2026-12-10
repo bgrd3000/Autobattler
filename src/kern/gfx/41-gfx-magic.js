@@ -5,7 +5,7 @@
    Immer: Name des Zaubers über dem Ziel und Schaden über den Getroffenen.
    Neuer Zauber: Eintrag in MGX mit dem Schlüssel aus SPL (sonst gilt MGX.def). */
 const MG = { S: [] };
-const mgR = (a, b) => a + Math.random() * (b - a);
+const mgR = (a, b) => a + zufallBild() * (b - a);
 
 /* Vektorform (Blitz, Riss, Ranke) in der Effekt-Ebene, verblasst über life Sekunden */
 function mgShape(pts, col, life, a0, add) {
@@ -274,8 +274,8 @@ function mxTex() {
 const mxLater = (ms, f) => setTimeout(() => gfxFxOn() && f(), ms);
 const mx = o => (mxTex(), gxSpawn(Object.assign({ tex: 'spark', add: true, a1: 0 }, o)));
 const mxIn = (x, y, r) => {
-  const a = Math.random() * 6.3,
-    d = Math.sqrt(Math.random()) * r;
+  const a = zufallBild() * 6.3,
+    d = Math.sqrt(zufallBild()) * r;
   return [x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8];
 };
 /* Strich zwischen zwei Punkten [x, y, Höhe] */
@@ -303,7 +303,7 @@ function mxZap(a, b, col, o = {}) {
       p = [a[0] + (b[0] - a[0]) * t + (nx / nl) * off, a[1] + (b[1] - a[1]) * t + (ny / nl) * off, za + (zb - za) * t + (i < n ? gxR(-0.4, 0.4) : 0)];
     mxSeg(prev, p, th, col, life, o.add === false ? { add: false, a0: o.a0 || 0.85 } : {});
     if (o.add !== false) mxSeg(prev, p, th * 0.35, 0xffffff, life * 0.8);
-    if (o.fork && i < n && Math.random() < 0.4) mxSeg(p, [p[0] + gxR(-3, 3), p[1] + gxR(-3, 3), p[2] + gxR(-0.6, 0.6)], th * 0.5, col, life * 0.7);
+    if (o.fork && i < n && zufallBild() < 0.4) mxSeg(p, [p[0] + gxR(-3, 3), p[1] + gxR(-3, 3), p[2] + gxR(-0.6, 0.6)], th * 0.5, col, life * 0.7);
     prev = p;
   }
 }
@@ -319,7 +319,7 @@ const MSFX = {
   /* Geisterrufer: schlingernder Geisterschwaden, Schädel beim Einschlag */
   ghost: {
     tex: 'puff', r: 2.4, arc: 0.18, spd: [560, 2.6], wob: 1.4,
-    trail: (p, x, y, z) => Math.random() < 0.7 && mx({ tex: 'puff', x, y, z, vz: 0.6, life: 0.5, s0: 1.2, s1: 2.6, a0: 0.35, tint: p.col }),
+    trail: (p, x, y, z) => zufallBild() < 0.7 && mx({ tex: 'puff', x, y, z, vz: 0.6, life: 0.5, s0: 1.2, s1: 2.6, a0: 0.35, tint: p.col }),
     hit: (x, y, c) => {
       gxFlash(x, y, 4, c);
       mx({ tex: 'skull', x, y, z: 1, vz: 3, life: 0.9, s0: 1.4, s1: 2.6, a0: 0.9, tint: c });
@@ -329,7 +329,7 @@ const MSFX = {
   /* Ahnenrufer: schwerer, langsamer Ahnenschädel mit kalter Spur */
   ancestor: {
     tex: 'skull', r: 2.2, arc: 0.22, spd: [700, 2.8], add: true,
-    trail: (p, x, y, z) => Math.random() < 0.6 && mx({ x: x + gxR(-0.5, 0.5), y, z, vz: 0.8, life: 0.5, s0: 1, s1: 0.2, a0: 0.8, tint: p.col }),
+    trail: (p, x, y, z) => zufallBild() < 0.6 && mx({ x: x + gxR(-0.5, 0.5), y, z, vz: 0.8, life: 0.5, s0: 1, s1: 0.2, a0: 0.8, tint: p.col }),
     hit: (x, y, c) => {
       mxRing(x, y, 1, 6, 0.5, c, { add: true });
       gxMotes(x, y, 6, c);
@@ -363,10 +363,10 @@ const MSFX = {
   /* Wassertropfen im hohen Bogen, Spritzer beim Einschlag (früher Sirenen, derzeit ungenutzt) */
   wave: {
     tex: 'shard', r: 1.8, asp: 0.45, arc: 0.3, spd: [480, 2.4], orient: 1, tint: 0x6ac0ff,
-    trail: (p, x, y, z) => Math.random() < 0.5 && mx({ x, y, z, vz: -1, g: 10, life: 0.35, s0: 0.5, s1: 0.3, a0: 0.8, tint: 0xbfe6ff }),
+    trail: (p, x, y, z) => zufallBild() < 0.5 && mx({ x, y, z, vz: -1, g: 10, life: 0.35, s0: 0.5, s1: 0.3, a0: 0.8, tint: 0xbfe6ff }),
     hit: (x, y, c) => {
       for (let i = 0; i < 9; i++) {
-        const a = Math.random() * 6.3;
+        const a = zufallBild() * 6.3;
         mx({ x, y, z: 0.3, vx: Math.cos(a) * 4, vy: Math.sin(a) * 3, vz: gxR(5, 9), g: 30, life: 0.5, s0: 0.7, s1: 0.4, a0: 0.9, tint: i % 2 ? 0xffffff : c });
       }
       mxRing(x, y, 1, 5, 0.45, 0xbfe6ff, { add: true });
@@ -375,7 +375,7 @@ const MSFX = {
   /* Sternschnuppe fällt vom Himmel (früher Sternfeuer, derzeit ungenutzt) */
   star: {
     tex: 'star', r: 2.4, arc: 0, z0: 18, spd: [520, 1.2], spin: 6,
-    trail: (p, x, y, z) => mx({ x: x + gxR(-0.3, 0.3), y, z, life: 0.45, s0: 1.2, s1: 0.2, a0: 1, tint: Math.random() < 0.3 ? 0xffffff : p.col }),
+    trail: (p, x, y, z) => mx({ x: x + gxR(-0.3, 0.3), y, z, life: 0.45, s0: 1.2, s1: 0.2, a0: 1, tint: zufallBild() < 0.3 ? 0xffffff : p.col }),
     hit: (x, y, c) => {
       gxFlash(x, y, 8, c);
       mxRing(x, y, 1, 7, 0.5, c, { add: true });
@@ -404,8 +404,8 @@ const MSFX = {
   necro: {
     tex: 'spark', r: 2.6, arc: 0.14, spd: [480, 2.2], tint: 0x7ae070,
     trail: (p, x, y, z) => {
-      mx({ x: x + gxR(-0.4, 0.4), y, z, vz: 2, life: gxR(0.3, 0.5), s0: 1.4, s1: 0.2, a0: 0.9, tint: Math.random() < 0.5 ? 0x7ae070 : 0x3a9a40 });
-      if (Math.random() < 0.3) mx({ tex: 'puff', add: false, x, y, z, vz: 1, life: 0.7, s0: 0.8, s1: 2, a0: 0.4, tint: 0x1a2418 });
+      mx({ x: x + gxR(-0.4, 0.4), y, z, vz: 2, life: gxR(0.3, 0.5), s0: 1.4, s1: 0.2, a0: 0.9, tint: zufallBild() < 0.5 ? 0x7ae070 : 0x3a9a40 });
+      if (zufallBild() < 0.3) mx({ tex: 'puff', add: false, x, y, z, vz: 1, life: 0.7, s0: 0.8, s1: 2, a0: 0.4, tint: 0x1a2418 });
     },
     hit: (x, y) => {
       for (let i = 0; i < 8; i++) mx({ x: x + gxR(-1.5, 1.5), y: y + gxR(-1, 1), vz: gxR(2, 5), life: gxR(0.4, 0.8), s0: 1.5, s1: 0.2, a0: 0.9, tint: i % 2 ? 0x7ae070 : 0x3a9a40 });
@@ -415,7 +415,7 @@ const MSFX = {
   /* Sternmagier: schneller goldener Sternbolzen, funkelnde Spur */
   starbolt: {
     tex: 'shard', r: 3, asp: 0.33, arc: 0.04, spd: [240, 1.1], orient: 1,
-    trail: (p, x, y, z) => Math.random() < 0.5 && mx({ tex: 'star', x, y, z, vr: 4, life: 0.5, s0: 1.1, s1: 0.2, a0: 1, tint: p.col }),
+    trail: (p, x, y, z) => zufallBild() < 0.5 && mx({ tex: 'star', x, y, z, vr: 4, life: 0.5, s0: 1.1, s1: 0.2, a0: 1, tint: p.col }),
     hit: (x, y, c) => {
       mx({ tex: 'star', x, y, z: 0.6, vr: 3, life: 0.4, s0: 2, s1: 6, a0: 1, tint: c });
       gxSparks(x, y, 6, 0xfff4c0);
