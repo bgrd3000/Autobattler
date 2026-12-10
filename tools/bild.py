@@ -5,7 +5,8 @@
   python3 tools/bild.py figuren                  Figuren-Galerie (ohne Grafik-Engine, über gfFrames)
   BREITE=360 HOEHE=640 DPR=3 VOLK=zw AUS=/tmp/bilder python3 tools/bild.py …
 
-Szenen: start, draft, ruesten, aufstellen, schlacht, bericht, kartenwahl, regeln, figuren.
+Szenen: start, draft, ruesten, aufstellen, schlacht, bericht, kartenwahl, regeln, figuren;
+  streifen, streifen_alchemie, streifen_lager (nur der Bildstreifen beim Rüsten).
 Gescrollt (Fehlerrunde 10.12., claude/reiter-leiste.md): python3 tools/bild.py gescrollt ruesten aufstellen …
   scrollt jede Szene zur Mitte und ans Ende, macht dort je ein Bild (<szene>_mitte.png, <szene>_ende.png) und prüft,
   dass die stehenden Leisten (STEHEND) sichtbar und nicht verdeckt bleiben. Ohne Szenen: ruesten, alchemie,
@@ -52,6 +53,9 @@ SZENEN = {
 # Alchemie und Armeelager als eigene Szenen (lange Seiten, für die gescrollte Prüfung)
 SZENEN['alchemie'] = ("__start(window.__VOLK); autoDraft(); S.btab = 'ench'; render(); __zu();", None, 800)
 SZENEN['armeelager'] = ("__start(window.__VOLK); autoDraft(); S.btab = 'gear'; render(); __zu();", None, 800)
+# nur der Bildstreifen beim Rüsten (Kulisse des Volkes, claude/kulissen-detail.md) – am PC mit BREITE=1920 DPR=1
+for _n, _t in (('streifen', 'units'), ('streifen_alchemie', 'ench'), ('streifen_lager', 'gear')):
+    SZENEN[_n] = (f"__start(window.__VOLK); autoDraft(); S.btab = '{_t}'; render(); __zu(); scrollTo(0, 0);", '#tabScene', 900)
 # Leisten, die beim Scrollen stehen bleiben müssen (sticky/fest), wenn sie oben sichtbar sind
 STEHEND = ['#steps', '#btabs', '#navb']
 STEH_JS = """(sel) => sel.map(q => { const e = document.querySelector(q); if (!e) return [q, 'fehlt'];
