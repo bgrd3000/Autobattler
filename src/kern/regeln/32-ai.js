@@ -155,6 +155,24 @@ function aiChars(ai, r) {
     ai.chr.push({ id: S.uid++, c, lv: CHLV, q });
   }
 }
+/* Rohstoffe der KI: übrig gebliebene Dreiergruppen (gleiche Sorte und Güte) veredeln – läuft in aiBuild nach Bauen und
+   Schmiede, damit kein Regiment fehlt; der bessere Stein geht in die nächste Runde. Bis Draft 9 bringt der Draft höchstens
+   Güte 3 – Güte 4–6 entsteht bis dahin nur so (Florens, 10.12.: „Ja, KI veredelt auch“, claude/draft-guete.md) */
+function aiVeredeln(ai) {
+  for (let again = true; again; ) {
+    again = false;
+    const raw = ai.stash.filter(o => o && o.type === 'st' && !isElSt(o));
+    for (const st of raw.sort((a, b) => stQ(b) - stQ(a))) {
+      const g = raw.filter(o => o.k === st.k && stQ(o) === stQ(st)).slice(0, 3);
+      if (g.length === 3 && canRefine3(g)) {
+        ai.stash = ai.stash.filter(o => !g.includes(o));
+        ai.stash.push(refineOut(g[0]));
+        again = true;
+        break;
+      }
+    }
+  }
+}
 function aiBuild(ai, r) {
   const c = cap(),
     us = ai.units,
@@ -204,6 +222,7 @@ function aiBuild(ai, r) {
       }
     }
   }
+  aiVeredeln(ai);
   /* Ausrüstung entsteht nur noch in der Schmiede (aiForge): Werkstoff + Element-Steine (Florens, 4.12.) */
   const pass = (test, fn) => {
     for (let again = true; again; ) {
