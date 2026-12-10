@@ -286,12 +286,13 @@ function cpxSpec(c, id) {
 }
 /* Bauteile p mit den Farben K ins Raster legen (auch vom Baukasten gebraucht, 60-baukasten.js).
    Reihenfolge: Umhang hinten, Schild, Rumpf, Kopf, Gesichtszüge, Haar, Dornen, Bart, Maske, Kopfbedeckung, Zier, Zeichen, Waffe.
-   fein: jedes Teil einzeln ins 64er-Raster heben und dort schichten (40-chrpix-fein.js) – so können Teile mit eigener
-   Feinzeichnung (f64, z. B. die Köpfe) andere Teile sauber überdecken und von ihnen überdeckt werden */
+   fein: jedes Teil einzeln ins 64er-Raster heben und dort schichten (40-chrpix-fein.js); a.teil merkt, welches Teil
+   wo zu sehen ist – dort setzt cpxKopfFein später den neu gezeichneten Kopf ein */
 function cpxMale(p, K, fein) {
   const N = CPX.n * (fein ? 2 : 1),
     a = new Array(N * N).fill(null);
   a.rolle = new Array(N * N).fill(null);
+  if (fein) a.teil = new Array(N * N).fill(null);
   a.kopf = p.head;
   const put = (k, f, v) => k && CPX_ART[k] && (fein ? cpxPutFein(a, k, K, f, v) : cpxPut(a, k, K, f, v));
   /* Augen unter Helm und Kapuze im Schatten – nur das Auge selbst bleibt hell */
@@ -325,7 +326,10 @@ function cpxMale(p, K, fein) {
    Fein (40-chrpix-fein.js): erst auf 64 × 64 verfeinern, dann Ton; Umriss nur einen feinen Punkt breit, Kanten modelliert */
 function cpxFinish(a0, p, K) {
   const fein = cpxFeinAn(),
-    src = !fein ? a0 : a0.length > CPX.n * CPX.n ? cpxDuenn(a0) : cpxFein(a0);
+    fertig = !fein ? a0 : a0.length > CPX.n * CPX.n ? (CPX_FEIN.duenn ? cpxDuenn(a0) : a0) : cpxFein(a0);
+  /* fein: im 64er-Raster geschichtet, auf CPX_FEIN.n verkleinert, Kopf dort neu gezeichnet, dann modelliert */
+  const src = fein ? cpxKlein(fertig, CPX_FEIN.n) : fertig;
+  if (fein && p && K) cpxKopfFein(src, p, K);
   if (fein && K) cpxModell(src, K);
   if (fein && p && K) cpxFeinTeile(src, p, K);
   const N = Math.round(Math.sqrt(src.length)),
@@ -341,7 +345,7 @@ function cpxFinish(a0, p, K) {
       const c = at(x, y);
       if (c) {
         let f = Math.min(1, 1 + T.fall * (0.35 - (x + y * 1.3) / (2.3 * N)));
-        if (fein && !rand(x, y)) {
+        if (fein && CPX_FEIN.kanten && !rand(x, y)) {
           if (rand(x - 1, y) || rand(x, y - 1)) f *= CPX_FEIN.licht;
           else if (rand(x + 1, y) || rand(x, y + 1)) f *= CPX_FEIN.schatten;
         }

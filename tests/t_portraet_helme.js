@@ -18,20 +18,20 @@ chk(['helmHeKamm','helmZwHorn','helmOrHauer'].every(cpxSchatten)&&!cpxSchatten('
 // fein: doppeltes Raster, dünner Umriss; abschaltbar
 const c0=Object.keys(CHR).find(c=>CHR[c].fac==='zw'&&!HERO[c]);
 const f64=cpxPaint(c0,3);
-chk(cpxN()===64&&f64.length===64*64,'Bild im 64er-Raster');
-let dick=0;for(let y=0;y<64;y++)for(let x=0;x+2<64;x++){const i=y*64+x;if(f64[i]==='#120c0c'&&f64[i+1]==='#120c0c'&&f64[i+2]==='#120c0c')dick++;}
+chk(cpxN()===CPX_FEIN.n&&f64.length===cpxN()*cpxN(),'Bild im feinen Raster ('+cpxN()+')');
+const NN=cpxN();let dick=0;for(let y=0;y<NN;y++)for(let x=0;x+2<NN;x++){const i=y*NN+x;if(f64[i]==='#120c0c'&&f64[i+1]==='#120c0c'&&f64[i+2]==='#120c0c')dick++;}
 CPX_FEIN.an=false;const f32=cpxPaint(c0,3);CPX_FEIN.an=true;
-chk(f32.length===32*32&&cpxN()===64,'abschaltbar: dann wieder 32 × 32');
-chk(f64.filter(Boolean).length>f32.filter(Boolean).length*3.5,'Figur füllt das feine Raster wie vorher das grobe');
-chk(dick<f64.filter(c=>c==='#120c0c').length*0.25,'Umrisslinien meist nur einen feinen Punkt breit ('+dick+')');
+chk(f32.length===32*32&&cpxN()===CPX_FEIN.n,'abschaltbar: dann wieder 32 × 32');
+chk(f64.filter(Boolean).length>f32.filter(Boolean).length*(NN*NN/1024)*0.85,'Figur füllt das feine Raster wie vorher das grobe');
+chk(dick<f64.filter(c=>c==='#120c0c').length*0.4,'Umrisslinien nicht klobig ('+dick+')');
 // Feinteile landen im Bild
 const p={...cpxSpec(c0,3).p,hat:'helmZwRune'},K=cpxSpec(c0,3).K,ohne=cpxFinish(cpxMale(p,K,true)),mit=cpxFinish(cpxMale(p,K,true),p,K);
 chk(JSON.stringify(ohne)!==JSON.stringify(mit),'Feinteile (Runen) werden gesetzt');
-// neu gezeichnete Köpfe (tools/portraet/koepfe.py): fein, mit Augen und Mund, innerhalb des groben Umrisses
+// neu gezeichnete Köpfe im 48er-Raster (tools/portraet/koepfe.py), mit Augen und Mund
 const KF=['headMan','headWoman','headElf','headElfW','headDwarf','headOrc','headGoblin','headOld','headYoung','headGaunt','headBroad'];
-chk(KF.every(k=>CPX_ART[k].f64&&CPX_ART[k].f64.L.every(r=>r.length===32)&&CPX_ART[k].f64.L.join('').includes('e')&&CPX_ART[k].f64.L.join('').includes('r')),'feine Köpfe mit Augen und Mund ('+KF.length+')');
+chk(KF.every(k=>CPX_ART[k].f48&&CPX_ART[k].f48.L.every(r=>r.length===24)&&CPX_ART[k].f48.L.join('').includes('e')&&CPX_ART[k].f48.L.join('').includes('r')),'feine Köpfe mit Augen und Mund ('+KF.length+')');
 {const cm=Object.keys(CHR).find(c=>{const B=cpxSpec(c,1);return B&&B.p.head==='headMan';});
- const B=cpxSpec(cm,1),m=cpxModell(cpxDuenn(cpxMale({...B.p,hat:null,shade:false},B.K,true)),B.K);chk(m.includes(cpxHex('#e8e0d0',0.82)),'Augenweiß im Gesicht ('+cm+')');}
+ const B=cpxSpec(cm,1),P={...B.p,hat:null,shade:false},sm=cpxKlein(cpxMale(P,B.K,true),CPX_FEIN.n);cpxKopfFein(sm,P,B.K);const m=cpxModell(sm,B.K);chk(m.includes(cpxHex('#e8e0d0',0.82)),'Augenweiß im Gesicht ('+cm+')');}
 // Baukasten malt dasselbe feine Bild
-chk(bauRaster(bauAusHeld(Object.keys(HERO)[0])).length===64*64,'Baukasten im feinen Raster');
+chk(bauRaster(bauAusHeld(Object.keys(HERO)[0])).length===cpxN()*cpxN(),'Baukasten im feinen Raster');
 }

@@ -45430,446 +45430,347 @@ const CPX_HELME = {
   mb: ['helmMbRost']
 };
 
-/* Autobattler · Köpfe der Charakterbilder im feinen Raster (64 × 64), ERZEUGT von tools/portraet/koepfe.py –
-   nicht von Hand ändern. Vorbild: Wyrmsun-Porträts (Florens, 10.12.), eigene Zeichnung. Je Kopf die linke Hälfte
-   (32 Zeichen, gespiegelt); ersetzt im feinen Raster den groben Baustein gleichen Namens (40-chrpix-fein.js, f64). */
-if (CPX_ART.headMan) CPX_ART.headMan.f64 = { y: 10, L: [
-  '...........................ooooo',
-  '.......................ooooSSSSS',
-  '....................oooSSSSSSSSS',
-  '...................oSSSSSSSSSSSS',
-  '.................ooSSSSSSSSSSSSS',
-  '.................oSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '................oSSSSSjjjSSSSSSS',
-  '...............oSSSSjjjjjjSSSSSS',
-  '.............ooSSSSSSSSzzSSSSSSS',
-  '.............osSSSSSSzzzzzzSSSSS',
-  '.............osSSSSSssseesssSSSS',
-  '.............osSSSSSssseesssSsSS',
-  '.............ossSSSSSssssssSSsSS',
-  '.............ossSSSSSSsssSSSSsSS',
-  '.............ossSSSSSSSSSSSSSsSS',
-  '.............ossSSSSSSSSSSSSSsSS',
-  '.............ooooSSSSSSSSSSSsSSS',
-  '.................oSSSSSSSSSsSzos',
-  '.................oSSSSSSSSSsSsss',
-  '.................oSSSSSSSSsSSSSS',
-  '..................oSSSSSSSrrrrrr',
-  '...................oSSSSSSSSrrrr',
-  '...................oSSSSSSSSSSSS',
-  '....................oSSSSSSSssss',
-  '.....................oSSSSSSSSSS',
-  '......................ooSSSSSSSS',
-  '........................oSSSSSSS',
-  '........................ozSSSSSS',
-  '........................osssssss',
-  '........................osssssss',
-  '........................osssssss',
-  '........................osssssss',
-  '........................oooooooo'
+/* Autobattler · Köpfe der Charakterbilder im 48er-Raster, ERZEUGT von tools/portraet/koepfe.py – nicht von Hand
+   ändern. Vorbild: Wyrmsun-Porträts (Florens, 10.12.), eigene Zeichnung. Je Kopf die linke Hälfte (24 Zeichen,
+   gespiegelt); ersetzt im feinen Bild den groben Baustein gleichen Namens (40-chrpix-fein.js, cpxKopfFein). */
+if (CPX_ART.headMan) CPX_ART.headMan.f48 = { y: 7, L: [
+  '.....................ooo',
+  '.................ooooSSS',
+  '...............ooSSSSSSS',
+  '..............oSSSSSSSSS',
+  '.............oSSSSSSSSSS',
+  '.............oSSSSSSSSSS',
+  '............oSSSSSSSSSSS',
+  '............oSSSSSSSSSSS',
+  '............oSSSSSSSSSSS',
+  '............oSSSjjSSSSSS',
+  '..........ooSSSSjjjjSSSS',
+  '..........osSSSSzzzzSSSS',
+  '..........oSSSSSSeeSSSSS',
+  '..........osSSSSssssSSsS',
+  '..........osSSSSSssSSSsS',
+  '..........osSSSSSSSSSSsS',
+  '..........ooSSSSSSSSSsSS',
+  '............oSSSSSSSSsoz',
+  '.............oSSSSSSSSSS',
+  '.............oSSSSSSrrrr',
+  '..............oSSSSSSSrr',
+  '..............ooSSSSSSSS',
+  '................oSSSSSSS',
+  '.................oSSSSSS',
+  '..................oSSSSS',
+  '..................osSSSS',
+  '..................osssss',
+  '..................osssss',
+  '..................oooooo'
 ] };
-if (CPX_ART.headWoman) CPX_ART.headWoman.f64 = { y: 10, L: [
-  '...........................ooooo',
-  '.......................ooooSSSSS',
-  '....................oooSSSSSSSSS',
-  '...................oSSSSSSSSSSSS',
-  '..................oSSSSSSSSSSSSS',
-  '.................oSSSSSSSSSSSSSS',
-  '.................oSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '................oSSSSjjjjSSSSSSS',
-  '................oSSSjSSSSjSSSSSS',
-  '.............oooSSSSSSSzzSSSSSSS',
-  '.............ossSSSSSozzzozSSSSS',
-  '.............ossSSSSssseesssSSSS',
-  '.............ossoSSSssseesssSSsS',
-  '.............oso.oSSSssssssSSSsS',
-  '.............oso.oSSSSSSSSSSSSsS',
-  '.............oso.oSSSSSSSSSSSSsS',
-  '.............oso.oSSSSSSSSSSSSsS',
-  '.............ooo..oSSSSSSSSSSsSS',
-  '..................oSSSSSSSSSsSzo',
-  '...................oSSSSSSSSsSss',
-  '...................oSSSSSSSsrrrr',
-  '....................oSSSSSSrrrrr',
-  '.....................oSSSSSSSrrr',
-  '......................oSSSSSSSSS',
-  '.......................oSSSSssss',
-  '........................oSSSSSSS',
-  '.........................oSSSSSS',
-  '.........................ozSSSSS',
-  '.........................ossssss',
-  '.........................ossssss',
-  '.........................ossssss',
-  '.........................ossssss',
-  '.........................ossssss',
-  '.........................ooooooo'
+if (CPX_ART.headWoman) CPX_ART.headWoman.f48 = { y: 7, L: [
+  '.....................ooo',
+  '.................ooooSSS',
+  '...............ooSSSSSSS',
+  '..............oSSSSSSSSS',
+  '.............oSSSSSSSSSS',
+  '.............oSSSSSSSSSS',
+  '.............oSSSSSSSSSS',
+  '............oSSSSSSSSSSS',
+  '............oSSSSSSSSSSS',
+  '............oSSSSjjSSSSS',
+  '..........ooSSSSjSSjSSSS',
+  '..........osSSSSzzzzSSSS',
+  '..........osoSSSoeeSSSSS',
+  '..........os.oSSssssSSSs',
+  '..........os.oSSSSSSSSSs',
+  '..........os.oSSSSSSSSSs',
+  '..........oo.oSSSSSSSSsS',
+  '.............oSSSSSSSSso',
+  '..............oSSSSSSSSr',
+  '..............oSSSSSSrrr',
+  '...............oSSSSSSSr',
+  '................oSSSSSSS',
+  '.................oSSSSSS',
+  '..................oSSSSS',
+  '...................oSSSS',
+  '...................ossss',
+  '...................ossss',
+  '...................ossss',
+  '...................ooooo'
 ] };
-if (CPX_ART.headElf) CPX_ART.headElf.f64 = { y: 10, L: [
-  '...........................ooooo',
-  '........................oooSSSSS',
-  '.....................oooSSSSSSSS',
-  '....................oSSSSSSSSSSS',
-  '..................ooSSSSSSSSSSSS',
-  '..................oSSSSSSSSSSSSS',
-  '....ooooooooooooooSSSSSSSSSSSSSS',
-  '.....oSSSSSSSSSSSSSSSSSSSSSSSSSS',
-  '......oSSSSSSSSSSSSSSSSSSSSSSSSS',
-  '.......oSSSSSSSSSSSSSSSSSSSSSSSS',
-  '........oSSSSSSSSSSSSSSSSSSSSSSS',
-  '.........oSSSSSSSSSSSSSSSjjSSSSS',
-  '..........oSSSSSSSSSSSjjjSSSSSSS',
-  '...........oSSSSSSSSSjSSSSSSSSSS',
-  '............oSSSSSSSSSzzzzzzSSSS',
-  '.............oSSSSSSSssseesssSSS',
-  '..............oSSSSSSSsseessSSsS',
-  '...............ooSSSSSSssssSSSsS',
-  '.................oSSSSSsssSSSSsS',
-  '..................oSSSSSSSSSSSsS',
-  '..................oSSSSSSSSSSSsS',
-  '..................oSSSSSSSSSSsSS',
-  '...................oSSSSSSSSsSzo',
-  '...................oSSSSSSSSsSss',
-  '....................oSSSSSSsSSSS',
-  '.....................oSSSSSrrrrr',
-  '......................oSSSSSSrrr',
-  '......................oSSSSSSSSS',
-  '.......................oSSSSssss',
-  '........................oSSSSSSS',
-  '.........................oSSSSSS',
-  '.........................oSSSSSS',
-  '.........................ozSSSSS',
-  '.........................ossssss',
-  '.........................ossssss',
-  '.........................ossssss',
-  '.........................ossssss',
-  '.........................ooooooo'
+if (CPX_ART.headElf) CPX_ART.headElf.f48 = { y: 7, L: [
+  '.....................ooo',
+  '..................oooSSS',
+  '................ooSSSSSS',
+  '...............oSSSSSSSS',
+  '..............oSSSSSSSSS',
+  '..............oSSSSSSSSS',
+  '.............oSSSSSSSSSS',
+  '.............oSSSSSSSSSS',
+  '.ooooooooooooSSSSSSSSSSS',
+  '..oSSSSSSSSSSSSSSSSSjSSS',
+  '..oSSSSSSSSSSSSSSSjjSSSS',
+  '...oSSSSSSSSSSSSSjzzzSSS',
+  '....oSSSSSSSSSSSSSeeSSSS',
+  '.....oSSSSSSSSSSSssssSSs',
+  '......ooSSSSSSSSSSssSSSs',
+  '........oooooSSSSSSSSSSs',
+  '.............oSSSSSSSSsS',
+  '.............oSSSSSSSSso',
+  '..............oSSSSSSSSS',
+  '..............oSSSSSSrrr',
+  '...............oSSSSSSSr',
+  '................oSSSSSSS',
+  '.................oSSSSSS',
+  '..................oSSSSS',
+  '...................oSSSS',
+  '...................oSSSS',
+  '...................ossss',
+  '...................ossss',
+  '...................ooooo'
 ] };
-if (CPX_ART.headElfW) CPX_ART.headElfW.f64 = { y: 10, L: [
-  '...........................ooooo',
-  '........................oooSSSSS',
-  '.....................oooSSSSSSSS',
-  '....................oSSSSSSSSSSS',
-  '..................ooSSSSSSSSSSSS',
-  '..................oSSSSSSSSSSSSS',
-  '....ooooooooooooooSSSSSSSSSSSSSS',
-  '.....oSSSSSSSSSSSSSSSSSSSSSSSSSS',
-  '......oSSSSSSSSSSSSSSSSSSSSSSSSS',
-  '.......oSSSSSSSSSSSSSSSSSSSSSSSS',
-  '........oSSSSSSSSSSSSSSSSSSSSSSS',
-  '.........oSSSSSSSSSSSSjjjjSSSSSS',
-  '..........oSSSSSSSSSSjSSSSjSSSSS',
-  '...........oSSSSSSSSSSSSSSSSSSSS',
-  '............oSSSSSSSSSozzzozSSSS',
-  '.............oSSSSSSSssseesssSSS',
-  '..............oSSSSSSSsseessSSsS',
-  '...............oooSSSSSssssSSSsS',
-  '..................oSSSSSSSSSSSsS',
-  '..................oSSSSSSSSSSSsS',
-  '..................oSSSSSSSSSSSsS',
-  '...................oSSSSSSSSSsSS',
-  '...................oSSSSSSSSsSzo',
-  '....................oSSSSSSSsSss',
-  '....................oSSSSSSsrrrr',
-  '.....................oSSSSSrrrrr',
-  '......................oSSSSSSrrr',
-  '.......................oSSSSSSSS',
-  '........................oSSSssss',
-  '.........................oSSSSSS',
-  '.........................oSSSSSS',
-  '.........................ozSSSSS',
-  '.........................ozzzzzz',
-  '.........................ossssss',
-  '.........................ossssss',
-  '.........................ossssss',
-  '.........................ossssss',
-  '.........................ooooooo'
+if (CPX_ART.headDwarf) CPX_ART.headDwarf.f48 = { y: 7, L: [
+  '.....................ooo',
+  '.................ooooSSS',
+  '..............oooSSSSSSS',
+  '.............oSSSSSSSSSS',
+  '............oSSSSSSSSSSS',
+  '............oSSSSSSSSSSS',
+  '...........oSSSSSSSSSSSS',
+  '...........oSSSSSSSSSSSS',
+  '...........oSSSSSSSSSSSS',
+  '...........oSSSSSSSSSSSS',
+  '........oooSSSSHHHSSSSSS',
+  '........ossSSSHHHHHSSSSS',
+  '........osSSSSSzzzzSSSSS',
+  '........osSSSSSSeeSSSSSS',
+  '........osSSSSSssssSSsSS',
+  '........osSSSSSSssSSSsSS',
+  '........oooSSSSSSSSSSsSS',
+  '...........oSSSSSSSSsSSS',
+  '...........oSSSSSSSSsozz',
+  '............oSSSSSSSSSSS',
+  '.............oSSSSSSrrrr',
+  '.............ooSSSSSSSrr',
+  '...............oSSSSSSSS',
+  '................oSSSSSSS',
+  '.................oSSSSSS',
+  '.................osSSSSS',
+  '.................ossssss',
+  '.................ossssss',
+  '.................ooooooo'
 ] };
-if (CPX_ART.headDwarf) CPX_ART.headDwarf.f64 = { y: 10, L: [
-  '...........................ooooo',
-  '......................oooooSSSSS',
-  '...................oooSSSSSSSSSS',
-  '..................oSSSSSSSSSSSSS',
-  '................ooSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '...............oSSSSSSSSSSSSSSSS',
-  '...............oSSSSSSSSSSSSSSSS',
-  '...............oSSSSSSSSSSSSSSSS',
-  '...............oSSSSSSSSSSSSSSSS',
-  '..............oSSSSSSSSSSSSSSSSS',
-  '..............oSSSSSSSSSSSSSSSSS',
-  '..............oSSSSHHHHHSSSSSSSS',
-  '...........oooSSSSHHHHHHHHSSSSSS',
-  '...........ossSSSSSSSSSSSSSSSSSS',
-  '...........ossSSSSSSzzzzzzSSSSSS',
-  '...........ossSSSSSssseesssSSSSS',
-  '...........ossSSSSSSsseessSSsSSS',
-  '...........ossSSSSSSSssssSSSsSSS',
-  '...........ossSSSSSSSsssSSSSsSSS',
-  '...........ossoSSSSSSSSSSSSSsSSS',
-  '...........ooo.oSSSSSSSSSSSSsSSS',
-  '...............oSSSSSSSSSSSsSSSS',
-  '................oSSSSSSSSSsSzoss',
-  '................oSSSSSSSSSsSssss',
-  '.................oSSSSSSSsSSSSSS',
-  '.................oSSSSSSSSrrrrrr',
-  '..................oSSSSSSSSSrrrr',
-  '...................ooSSSSSSSSSSS',
-  '.....................oSSSSSSssss',
-  '......................oSSSSSSSSS',
-  '.......................oSSSSSSSS',
-  '.......................ozSSSSSSS',
-  '.......................ossssssss',
-  '.......................ossssssss',
-  '.......................ossssssss',
-  '.......................ossssssss',
-  '.......................ooooooooo'
+if (CPX_ART.headOrc) CPX_ART.headOrc.f48 = { y: 7, L: [
+  '.....................ooo',
+  '.................ooooSSS',
+  '..............oooSSSSSSS',
+  '.............oSSSSSSSSSS',
+  '............oSSSSSSSSSSS',
+  '............oSSSSSSSSSSS',
+  '...........oSSSSSSSSSSSS',
+  '...........oSSSSSSSSSSSS',
+  '...........oSSSSSSSSSSSS',
+  '.......ooo.oSSSSSSSSSSSS',
+  '.......ossoSSSSSSSSSSSSS',
+  '.......ossSSSSSzzzzSSSSS',
+  '.......ossSSSSzzzzzzSSSS',
+  '.......ossSSSSSSeeSSSSSS',
+  '.......oooSSSSSSSSsSSsSS',
+  '..........oSSSSSssSSSsSS',
+  '.........oSSSSSSSSSSsSSS',
+  '..........oSSSSSSSSSsozz',
+  '..........oSSSSSSSSSSSSS',
+  '..........oSSSSSSSwSSSSS',
+  '..........oSSSSSSSwwSSSS',
+  '...........oSSSSSrrrrwrw',
+  '............oSSSSSSrrrrr',
+  '.............ooSSSSSSSSS',
+  '...............oSSSSSSSS',
+  '...............osSSSSSSS',
+  '...............ossssssss',
+  '...............ossssssss',
+  '...............ooooooooo'
 ] };
-if (CPX_ART.headOrc) CPX_ART.headOrc.f64 = { y: 10, L: [
-  '...........................ooooo',
-  '......................oooooSSSSS',
-  '...................oooSSSSSSSSSS',
-  '.................ooSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '...............oSSSSSSSSSSSSSSSS',
-  '...............oSSSSSSSSSSSSSSSS',
-  '..............oSSSSSSSSSSSSSSSSS',
-  '..............oSSSSSSSSSSSSSSSSS',
-  '..............oSSSSSSSSSSSSSSSSS',
-  '..............oSSSSSSSSSSSSSSSSS',
-  '.........oooo.oSSSSSSSSSSSSSSSSS',
-  '.........osssoSSSSSSSSSSSSSSSSSS',
-  '.........osssSSSSSSzzzzzzSSSSSSS',
-  '.........osssSSSSSzzzzzzzSSSSSSS',
-  '.........osssSSSSSSSzzzzzzSSSSSS',
-  '.........osssSSSSSSSsseessSSSSSS',
-  '.........ooooSSSSSSSsseessSSsSSS',
-  '.............oSSSSSSSssssSSSsSSS',
-  '.............oSSSSSSSsssSSSSsSSS',
-  '.............oSSSSSSSSSSSSSSsSSS',
-  '.............oSSSSSSSSSSSSSsSSSS',
-  '.............oSSSSSSSSSSSSsSzoss',
-  '.............oSSSSSSSSSSSSsSssss',
-  '.............oSSSSSSSSSSSwSSSSSS',
-  '..............oSSSSSSSSSSwwSSSSS',
-  '..............oSSSSSSSSSSwwSwSwS',
-  '...............oSSSSSSSrrrrrrrrr',
-  '................oSSSSSSSSrrrrrrr',
-  '.................oSSSSSSSSSSSSSS',
-  '..................ooSSSSSSSSssss',
-  '....................oSSSSSSSSSSS',
-  '.....................oSSSSSSSSSS',
-  '.....................ossssssssss',
-  '.....................ossssssssss',
-  '.....................ossssssssss',
-  '.....................ossssssssss',
-  '.....................ooooooooooo'
+if (CPX_ART.headGoblin) CPX_ART.headGoblin.f48 = { y: 9, L: [
+  '.....................ooo',
+  '.................ooooSSS',
+  '...............ooSSSSSSS',
+  '..............oSSSSSSSSS',
+  '.............oSSSSSSSSSS',
+  '..oooooooooooSSSSSSSSSSS',
+  '...oSSSSSSSSSSSSSSSSSSSS',
+  '...oSSSSSSSSSSSSSSSSSSSS',
+  '....oSSSSSSSSSSSSSSSSSSS',
+  '.....oSSSSSSSSSSSzzSSSSS',
+  '......oSSSSSSSSSSzzzzSSS',
+  '.......ooSSSSSSSSSeeSSSS',
+  '.........ooooSSSSssssSsS',
+  '.............oSSSSssSSsS',
+  '.............oSSSSSSSSsS',
+  '..............oSSSSSSsSS',
+  '..............oSSSSSSsoz',
+  '...............oSSrwrwrr',
+  '................oSSSrrrr',
+  '.................oSSSSSS',
+  '..................oSSSSS',
+  '...................oSSSS',
+  '...................ossss',
+  '...................ossss',
+  '...................ossss',
+  '...................ossss',
+  '...................ooooo'
 ] };
-if (CPX_ART.headGoblin) CPX_ART.headGoblin.f64 = { y: 12, L: [
-  '...........................ooooo',
-  '.......................ooooSSSSS',
-  '....................oooSSSSSSSSS',
-  '...................oSSSSSSSSSSSS',
-  '..................oSSSSSSSSSSSSS',
-  '..................oSSSSSSSSSSSSS',
-  '.................oSSSSSSSSSSSSSS',
-  '.................oSSSSSSSSSSSSSS',
-  '.ooooooooooooooooSSSSSSSSSSSSSSS',
-  '..oSSSSSSSSSSSSSSSSSSSSSSSSSSSSS',
-  '...ooSSSSSSSSSSSSSSSSSSSSSSSSSSS',
-  '.....ooSSSSSSSSSSSSSSzzSSSSSSSSS',
-  '.......ooSSSSSSSSSSSSSSzzSSSSSSS',
-  '.........ooSSSSSSSSSSSzzzzzzSSSS',
-  '...........ooSSSSSSSSSsseessSSSS',
-  '.............oooooSSSSsseessSsSS',
-  '..................oSSSSssssSSsSS',
-  '..................oSSSSsssSSSsSS',
-  '..................oSSSSSSSSSSsSS',
-  '...................oSSSSSSSSSsSS',
-  '...................oSSSSSSSSsSSS',
-  '....................oSSSSSSsSzos',
-  '.....................oSSSSSsSsss',
-  '.....................oSSrrwrwrwr',
-  '......................oSSSrrrrrr',
-  '.......................oSSSSSSSS',
-  '........................oSSSssss',
-  '.........................oSSSSSS',
-  '..........................oSSSSS',
-  '..........................oSSSSS',
-  '..........................osssss',
-  '..........................osssss',
-  '..........................osssss',
-  '..........................osssss',
-  '..........................osssss',
-  '..........................oooooo'
+if (CPX_ART.headElfW) CPX_ART.headElfW.f48 = { y: 7, L: [
+  '.....................ooo',
+  '..................oooSSS',
+  '................ooSSSSSS',
+  '...............oSSSSSSSS',
+  '..............oSSSSSSSSS',
+  '..............oSSSSSSSSS',
+  '.............oSSSSSSSSSS',
+  '.............oSSSSSSSSSS',
+  '.ooooooooooooSSSSSSSSSSS',
+  '..oSSSSSSSSSSSSSSSjjSSSS',
+  '..oSSSSSSSSSSSSSSjSSjSSS',
+  '...oSSSSSSSSSSSSSzzzzSSS',
+  '....oSSSSSSSSSSSSoeeSSSS',
+  '.....oSSSSSSSSSSSssssSSs',
+  '......ooSSSSSSSSSSSSSSSs',
+  '........oooooSSSSSSSSSSs',
+  '.............oSSSSSSSSsS',
+  '..............oSSSSSSSso',
+  '..............oSSSSSSSSr',
+  '...............oSSSSSrrr',
+  '................oSSSSSSr',
+  '.................oSSSSSS',
+  '..................oSSSSS',
+  '...................oSSSS',
+  '...................oSSSS',
+  '...................ossss',
+  '...................ossss',
+  '...................ossss',
+  '...................ooooo'
 ] };
-if (CPX_ART.headOld) CPX_ART.headOld.f64 = { y: 10, L: [
-  '...........................ooooo',
-  '.......................ooooSSSSS',
-  '....................oooSSSSSSSSS',
-  '...................oSSSSSSSSSSSS',
-  '.................ooSSSSSSSSSSSSS',
-  '.................oSSSSSSSSSSSSSS',
-  '................oSSSsssssssssSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '................oSSSSSjjjSSSSSSS',
-  '...............oSSSSjjjjjjSSSSSS',
-  '.............ooSSSSSSSSzzSSSSSSS',
-  '.............osSSSSSSzzzzzzSSSSS',
-  '.............osSSSSSssseesssSSSS',
-  '.............osSSSSSssseesssSsSS',
-  '.............ossSSSSSssssssSSsSS',
-  '.............ossSSSSSSsssSSSSsSS',
-  '.............ossSSSSSssSSSSSSsSS',
-  '.............ossSSSSSSSSSSSSSsSS',
-  '.............ooooSSSSSSSSSSSsSSS',
-  '.................oSsSSSSSSSsSzos',
-  '.................oSsSSSSSSSsSsss',
-  '.................oSSsSSSSSsSSSSS',
-  '..................oSSSSSSSrrrrrr',
-  '...................oSSSSSSSSrrrr',
-  '...................oSSSSSSSSSSSS',
-  '....................oSSSSSSSssss',
-  '.....................oSSSSSSSSSS',
-  '......................ooSSSSSSSS',
-  '........................oSSSSSSS',
-  '........................ozSSSSSS',
-  '........................osssssss',
-  '........................osssssss',
-  '........................osssssss',
-  '........................osssssss',
-  '........................oooooooo'
+if (CPX_ART.headOld) CPX_ART.headOld.f48 = { y: 7, L: [
+  '.....................ooo',
+  '.................ooooSSS',
+  '...............ooSSSSSSS',
+  '..............oSSSSSSSSS',
+  '.............oSSSssSSSSS',
+  '.............oSSSSSSSSSS',
+  '............oSSSssssSSSS',
+  '............oSSSSSSSSSSS',
+  '............oSSSSSSSSSSS',
+  '............oSSSjjSSSSSS',
+  '..........ooSSSSjjjjSSSS',
+  '..........osSSSSzzzzSSSS',
+  '..........oSSSSSSeeSSSSS',
+  '..........osSSSSssssSSsS',
+  '..........osSSSSsssSSSsS',
+  '..........osSSSSSSSSSSsS',
+  '..........ooSSSSSSSSSsSS',
+  '............oSSsSSSSSsoz',
+  '.............oSsSSSSSSSS',
+  '.............oSSSSSSrrrr',
+  '..............oSSSSSSSrr',
+  '..............ooSSSSSSSS',
+  '................oSSSSSss',
+  '.................oSSSSSS',
+  '..................oSSSSS',
+  '..................osSSSS',
+  '..................osssss',
+  '..................osssss',
+  '..................oooooo'
 ] };
-if (CPX_ART.headYoung) CPX_ART.headYoung.f64 = { y: 10, L: [
-  '...........................ooooo',
-  '.......................ooooSSSSS',
-  '....................oooSSSSSSSSS',
-  '...................oSSSSSSSSSSSS',
-  '.................ooSSSSSSSSSSSSS',
-  '.................oSSSSSSSSSSSSSS',
-  '.................oSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '................oSSSjjjjjjSSSSSS',
-  '.............oooSSSSSSSzzSSSSSSS',
-  '.............ossSSSSSzzzzzzSSSSS',
-  '.............ossSSSSssseesssSSSS',
-  '.............ossSSSSssseesssSsSS',
-  '.............ossSSSSSssssssSSsSS',
-  '.............ossoSSSSSSSSSSSSsSS',
-  '.............oso.oSSSSSSSSSSSsSS',
-  '.............oso.oSSSSSSSSSSSsSS',
-  '.............ooo.oSSSSSSSSSSsSSS',
-  '..................oSSSSSSSSsSzos',
-  '..................oSSSSSSSSsSsss',
-  '...................oSSSSSSsSSSSS',
-  '....................oSSSSSSrrrrr',
-  '....................oSSSSSSSSrrr',
-  '.....................oSSSSSSSSSS',
-  '......................oSSSSSssss',
-  '.......................oSSSSSSSS',
-  '........................oSSSSSSS',
-  '........................ozzSSSSS',
-  '........................ozzzzzzz',
-  '........................osssssss',
-  '........................osssssss',
-  '........................osssssss',
-  '........................osssssss',
-  '........................oooooooo'
+if (CPX_ART.headYoung) CPX_ART.headYoung.f48 = { y: 7, L: [
+  '.....................ooo',
+  '.................ooooSSS',
+  '...............ooSSSSSSS',
+  '..............oSSSSSSSSS',
+  '.............oSSSSSSSSSS',
+  '.............oSSSSSSSSSS',
+  '............oSSSSSSSSSSS',
+  '............oSSSSSSSSSSS',
+  '............oSSSSSSSSSSS',
+  '............oSSSSSSSSSSS',
+  '..........ooSSSSjjjjSSSS',
+  '..........osSSSSzzzzSSSS',
+  '..........osSSSSSeeSSSSS',
+  '..........osSSSSssssSSsS',
+  '..........osSSSSSSSSSSsS',
+  '..........osSSSSSSSSSSsS',
+  '..........oooSSSSSSSSsSS',
+  '.............oSSSSSSSsoz',
+  '.............oSSSSSSSSSS',
+  '..............oSSSSSSrrr',
+  '...............oSSSSSSSr',
+  '...............ooSSSSSSS',
+  '.................oSSSSSS',
+  '..................oSSSSS',
+  '..................ozSSSS',
+  '..................osssss',
+  '..................osssss',
+  '..................osssss',
+  '..................oooooo'
 ] };
-if (CPX_ART.headGaunt) CPX_ART.headGaunt.f64 = { y: 10, L: [
-  '...........................ooooo',
-  '........................oooSSSSS',
-  '.....................oooSSSSSSSS',
-  '....................oSSSSSSSSSSS',
-  '..................ooSSSSSSSSSSSS',
-  '..................oSSSSSSSSSSSSS',
-  '.................oSSSSSSSSSSSSSS',
-  '.................oSSSSSSSSSSSSSS',
-  '.................oSSSSSSSSSSSSSS',
-  '.................oSSSSSSSSSSSSSS',
-  '.................oSSSSSSSSSSSSSS',
-  '.................oSSSSjjjSSSSSSS',
-  '.................oSSjjjjjjSSSSSS',
-  '.............ooo.oSSSSSzzSSSSSSS',
-  '.............oso.oSSSzzzzzzSSSSS',
-  '.............oso.oSSssseesssSSSS',
-  '.............oso.oSSssseesssSsSS',
-  '.............oso..oSSssssssSSsSS',
-  '.............oso..oSSSsssSSSSsSS',
-  '.............oso..oSSSSSSSSSSsSS',
-  '.............oso..oSSSSSSSSSSsSS',
-  '.............ooo...oSSSSSSSSsSSS',
-  '...................oSSSSSSSsSzos',
-  '....................oSSSSSSsSsss',
-  '....................oSSSSSsSSSSS',
-  '....................oSSSSSrrrrrr',
-  '.....................oSSSSSSrrrr',
-  '.....................oSSSSSSSSSS',
-  '......................oSSSSSssss',
-  '.......................oSSSSSSSS',
-  '........................oSSSSSSS',
-  '........................oSSSSSSS',
-  '........................ozzSSSSS',
-  '........................osssssss',
-  '........................osssssss',
-  '........................osssssss',
-  '........................osssssss',
-  '........................oooooooo'
+if (CPX_ART.headGaunt) CPX_ART.headGaunt.f48 = { y: 7, L: [
+  '.....................ooo',
+  '..................oooSSS',
+  '................ooSSSSSS',
+  '...............oSSSSSSSS',
+  '..............oSSSSSSSSS',
+  '..............oSSSSSSSSS',
+  '.............oSSSSSSSSSS',
+  '.............oSSSSSSSSSS',
+  '.............oSSSSSSSSSS',
+  '.............oSSjjSSSSSS',
+  '..........oo.oSSjjjjSSSS',
+  '..........os.oSSzzzzSSSS',
+  '..........osoSSSSeeSSSSS',
+  '..........os.oSSssssSSsS',
+  '..........os.oSSSssSSSsS',
+  '..........os.oSSSSSSSSsS',
+  '..........oo.ozSSSSSSsSS',
+  '..............oSSSSSSsoz',
+  '..............osSSSSSSSS',
+  '..............oSSSSSrrrr',
+  '...............oSSSSSSrr',
+  '...............oSSSSSSSS',
+  '................oSSSSSSS',
+  '.................oSSSSSS',
+  '..................oSSSSS',
+  '..................osSSSS',
+  '..................osssss',
+  '..................osssss',
+  '..................oooooo'
 ] };
-if (CPX_ART.headBroad) CPX_ART.headBroad.f64 = { y: 10, L: [
-  '..........................oooooo',
-  '......................ooooSSSSSS',
-  '...................oooSSSSSSSSSS',
-  '..................oSSSSSSSSSSSSS',
-  '................ooSSSSSSSSSSSSSS',
-  '................oSSSSSSSSSSSSSSS',
-  '...............oSSSSSSSSSSSSSSSS',
-  '...............oSSSSSSSSSSSSSSSS',
-  '...............oSSSSSSSSSSSSSSSS',
-  '...............oSSSSSSSSSSSSSSSS',
-  '..............oSSSSSSSSSSSSSSSSS',
-  '..............oSSSSSSjjjSSSSSSSS',
-  '..............oSSSSjjjjjjSSSSSSS',
-  '.............oSSSSSSSSzzSSSSSSSS',
-  '.............oSSSSSSzzzzzzSSSSSS',
-  '.............oSSSSSssseesssSSSSS',
-  '.............oSSSSSssseesssSsSSS',
-  '.............oSSSSSSssssssSSsSSS',
-  '.............oSSSSSSSsssSSSSsSSS',
-  '.............oSSSSSSSSSSSSSSsSSS',
-  '.............oSSSSSSSSSSSSSSsSSS',
-  '.............oSSSSSSSSSSSSSsSSSS',
-  '..............oSSSSSSSSSSSsSzoss',
-  '...............oSSSSSSSSSSsSssss',
-  '...............oSSSSSSSSSsSSSSSS',
-  '................oSSSSSSSSrrrrrrr',
-  '................oSSSSSSSSSSrrrrr',
-  '.................oSSSSSSSSSSSSSS',
-  '..................oSSSSSSSSSssss',
-  '...................oSSSSSSSSSSSS',
-  '....................ooSSSSSSSSSS',
-  '......................oSSSSSSSSS',
-  '......................ozSSSSSSSS',
-  '......................osssssssss',
-  '......................osssssssss',
-  '......................osssssssss',
-  '......................osssssssss',
-  '......................oooooooooo'
+if (CPX_ART.headBroad) CPX_ART.headBroad.f48 = { y: 7, L: [
+  '....................oooo',
+  '................ooooSSSS',
+  '..............ooSSSSSSSS',
+  '.............oSSSSSSSSSS',
+  '............oSSSSSSSSSSS',
+  '............oSSSSSSSSSSS',
+  '...........oSSSSSSSSSSSS',
+  '...........oSSSSSSSSSSSS',
+  '...........oSSSSSSSSSSSS',
+  '...........oSSSjjSSSSSSS',
+  '..........oSSSSjjjjSSSSS',
+  '..........oSSSSzzzzSSSSS',
+  '..........oSSSSSeeSSSSSS',
+  '..........oSSSSssssSSsSS',
+  '..........oSSSSSssSSSsSS',
+  '..........oSSSSSSSSSSsSS',
+  '..........oSSSSSSSSSsSSS',
+  '...........oSSSSSSSSsozz',
+  '...........oSSSSSSSSSSSS',
+  '...........oSSSSSSSrrrrr',
+  '............oSSSSSSSSrrr',
+  '............ooSSSSSSSSSS',
+  '..............oSSSSSSSSS',
+  '...............oSSSSSSSS',
+  '................oSSSSSSS',
+  '................osSSSSSS',
+  '................osssssss',
+  '................osssssss',
+  '................oooooooo'
 ] };
 
 /* Autobattler · Pixelbilder der Charaktere (32 × 32, Brustbild von vorn) für Menüs und Leisten.
@@ -46160,12 +46061,13 @@ function cpxSpec(c, id) {
 }
 /* Bauteile p mit den Farben K ins Raster legen (auch vom Baukasten gebraucht, 60-baukasten.js).
    Reihenfolge: Umhang hinten, Schild, Rumpf, Kopf, Gesichtszüge, Haar, Dornen, Bart, Maske, Kopfbedeckung, Zier, Zeichen, Waffe.
-   fein: jedes Teil einzeln ins 64er-Raster heben und dort schichten (40-chrpix-fein.js) – so können Teile mit eigener
-   Feinzeichnung (f64, z. B. die Köpfe) andere Teile sauber überdecken und von ihnen überdeckt werden */
+   fein: jedes Teil einzeln ins 64er-Raster heben und dort schichten (40-chrpix-fein.js); a.teil merkt, welches Teil
+   wo zu sehen ist – dort setzt cpxKopfFein später den neu gezeichneten Kopf ein */
 function cpxMale(p, K, fein) {
   const N = CPX.n * (fein ? 2 : 1),
     a = new Array(N * N).fill(null);
   a.rolle = new Array(N * N).fill(null);
+  if (fein) a.teil = new Array(N * N).fill(null);
   a.kopf = p.head;
   const put = (k, f, v) => k && CPX_ART[k] && (fein ? cpxPutFein(a, k, K, f, v) : cpxPut(a, k, K, f, v));
   /* Augen unter Helm und Kapuze im Schatten – nur das Auge selbst bleibt hell */
@@ -46199,7 +46101,10 @@ function cpxMale(p, K, fein) {
    Fein (40-chrpix-fein.js): erst auf 64 × 64 verfeinern, dann Ton; Umriss nur einen feinen Punkt breit, Kanten modelliert */
 function cpxFinish(a0, p, K) {
   const fein = cpxFeinAn(),
-    src = !fein ? a0 : a0.length > CPX.n * CPX.n ? cpxDuenn(a0) : cpxFein(a0);
+    fertig = !fein ? a0 : a0.length > CPX.n * CPX.n ? (CPX_FEIN.duenn ? cpxDuenn(a0) : a0) : cpxFein(a0);
+  /* fein: im 64er-Raster geschichtet, auf CPX_FEIN.n verkleinert, Kopf dort neu gezeichnet, dann modelliert */
+  const src = fein ? cpxKlein(fertig, CPX_FEIN.n) : fertig;
+  if (fein && p && K) cpxKopfFein(src, p, K);
   if (fein && K) cpxModell(src, K);
   if (fein && p && K) cpxFeinTeile(src, p, K);
   const N = Math.round(Math.sqrt(src.length)),
@@ -46215,7 +46120,7 @@ function cpxFinish(a0, p, K) {
       const c = at(x, y);
       if (c) {
         let f = Math.min(1, 1 + T.fall * (0.35 - (x + y * 1.3) / (2.3 * N)));
-        if (fein && !rand(x, y)) {
+        if (fein && CPX_FEIN.kanten && !rand(x, y)) {
           if (rand(x - 1, y) || rand(x, y - 1)) f *= CPX_FEIN.licht;
           else if (rand(x + 1, y) || rand(x, y + 1)) f *= CPX_FEIN.schatten;
         }
@@ -46484,11 +46389,14 @@ function cpxVary(p, fc, role, sex, rnd) {
      2. Linien halbieren: innere Umrisslinien sind nur noch einen feinen Punkt breit.
      3. Feinteile (fein: [[x, y, Zeichen], …] an einem Baustein, im 64er-Raster) – Nieten, Grate, Glanzlichter.
      4. Kanten modellieren (cpxFinish): oben links ein feiner Lichtsaum, unten rechts ein feiner Schatten.
-   Abschalten: CPX_FEIN.an = false (dann wieder 32 × 32 wie vorher). */
-const CPX_FEIN = { an: true, f: 2, licht: 1.14, schatten: 0.8 };
+   Abschalten: CPX_FEIN.an = false (dann wieder 32 × 32 wie vorher). Feinheit: CPX_FEIN unten. */
+/* n: Kantenlänge des fertigen Bildes (64 = ganz fein, 48 = Mittelweg: im 64er-Raster gemalt, dann verkleinert);
+   duenn: innere Linien halbieren; dither: Körnung der Hautstufen; kanten: Lichtsaum und Schatten an den Kanten */
+/* Mittelweg (Florens, 10.12., 22:02: „mittelweg finden. die zu feine pixelgrafik funktioniert auch nicht.“): 48 */
+const CPX_FEIN = { an: true, f: 2, n: 48, duenn: false, dither: 0.1, kanten: true, licht: 1.14, schatten: 0.8 };
 const CPX_UMR = '#120c0c';
 /* Kantenlänge des fertigen Bildes */
-const cpxN = () => CPX.n * (CPX_FEIN.an ? CPX_FEIN.f : 1);
+const cpxN = () => (CPX_FEIN.an ? CPX_FEIN.n : CPX.n);
 
 /* 32er-Raster a (mit Farbrollen a.rolle) → 64er-Raster (Scale2x) */
 function cpxHoch(a) {
@@ -46548,44 +46456,74 @@ function cpxDuenn(b) {
       else if (farbig(T) && U === CPX_UMR) (o[y * M + x] = T), (orl[y * M + x] = br[(y - 1) * M + x]);
     }
   o.rolle = orl;
+  o.teil = b.teil;
   o.kopf = b.kopf;
   return o;
 }
-const cpxFein = a => cpxDuenn(cpxHoch(a));
+const cpxFein = a => (CPX_FEIN.duenn ? cpxDuenn(cpxHoch(a)) : cpxHoch(a));
+/* 64er-Raster b auf n × n verkleinern (nächster Punkt; Farbrollen gehen mit) */
+function cpxKlein(b, n) {
+  const M = Math.round(Math.sqrt(b.length));
+  if (n >= M) return b;
+  const o = new Array(n * n).fill(null),
+    r = new Array(n * n).fill(null),
+    t = new Array(n * n).fill(null),
+    q = i => Math.min(M - 1, Math.floor(((i + 0.5) * M) / n));
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const j = q(y) * M + q(x);
+      o[y * n + x] = b[j];
+      r[y * n + x] = b.rolle ? b.rolle[j] : null;
+      if (b.teil) t[y * n + x] = b.teil[j];
+    }
+  o.rolle = r;
+  if (b.teil) o.teil = t;
+  o.kopf = b.kopf;
+  return o;
+}
 const cpxFeinAn = () => typeof CPX_FEIN !== 'undefined' && CPX_FEIN.an;
-/* Teil k im feinen Raster auf a (64 × 64) schichten: eigene Feinzeichnung f64 oder das grobe Teil verdoppelt */
+/* Teil k im feinen Raster auf a (64 × 64) schichten (das grobe Teil verdoppelt); a.teil merkt, welches Teil wo liegt */
 function cpxPutFein(a, k, K, f, v) {
-  const A = CPX_ART[k],
-    M = CPX.n * 2;
-  if (A.f64) {
-    /* Feinzeichnung nur innerhalb des groben Umrisses – so passen Kapuzen, Helme und Haare wie bisher */
-    const N = CPX.n,
-      grob = new Array(N * N).fill(null);
-    grob.rolle = new Array(N * N).fill(null);
-    cpxPut(grob, k, K, f, v);
-    const F = A.f64,
-      set = (x, y, ch) => {
-        if (ch === '.' || x < 0 || y < 0 || x >= M || y >= M || !grob[(y >> 1) * N + (x >> 1)]) return;
-        if (f) ch = f(ch, x >> 1, y >> 1);
-        const c = cpxCol(ch, K);
-        if (c) (a[y * M + x] = c), (a.rolle[y * M + x] = ch);
-      };
-    F.L.forEach((row, j) => {
-      for (let i = 0; i < row.length; i++) {
-        set(i, F.y + j, row[i]);
-        set(M - 1 - i, F.y + j, CPX_DARK[row[i]] || row[i]);
-      }
-    });
-    return;
-  }
-  const N = CPX.n,
+  const M = CPX.n * 2,
+    N = CPX.n,
     s = new Array(N * N).fill(null);
   s.rolle = new Array(N * N).fill(null);
   cpxPut(s, k, K, f, v);
   const h = cpxHoch(s);
-  for (let i = 0; i < M * M; i++) if (h[i]) (a[i] = h[i]), (a.rolle[i] = h.rolle[i]);
+  for (let i = 0; i < M * M; i++) if (h[i]) (a[i] = h[i]), (a.rolle[i] = h.rolle[i]), a.teil && (a.teil[i] = k);
 }
-
+/* Kopf im 48er-Raster neu gezeichnet (f48, tools/portraet/koepfe.py): ersetzt den verkleinerten Kopf überall dort, wo er
+   noch zu sehen ist – Haar, Helm, Bart und Kapuze bleiben darüber. Unter Helmen liegen die Augen wie bisher im Schatten. */
+function cpxKopfFein(b, p, K) {
+  const A = p && CPX_ART[p.head],
+    n = Math.round(Math.sqrt(b.length));
+  if (!A || !A.f48 || n !== 48 || !b.teil) return b;
+  const F = A.f48,
+    dim = { S: 's', s: 'z', w: 'z' },
+    schatten = p.shade && !p.mask,
+    neu = new Array(n * n).fill(undefined);
+  F.L.forEach((row, j) => {
+    for (let i = 0; i < row.length; i++) {
+      const y = F.y + j;
+      neu[y * n + i] = row[i];
+      neu[y * n + n - 1 - i] = CPX_DARK[row[i]] || row[i];
+    }
+  });
+  for (let i = 0; i < n * n; i++) {
+    if (b.teil[i] !== p.head) continue;
+    let ch = neu[i];
+    if (!ch || ch === '.') {
+      b[i] = null;
+      b.rolle[i] = null;
+      continue;
+    }
+    const y32 = Math.floor(((i / n) | 0) * 32 / n);
+    if (schatten && y32 >= 9 && y32 <= 14 && dim[ch]) ch = dim[ch];
+    const c = cpxCol(ch, K);
+    if (c) (b[i] = c), (b.rolle[i] = ch);
+  }
+  return b;
+}
 /* ---------- Gesichter modellieren (Florens, 10.12.: „die gesichter an den … paketen orientieren und neu zeichnen“) ----------
    Vorbild Wyrmsun-Porträts: Haut und Haar in vielen Tonstufen statt drei, weiche Übergänge im Raster (geordnetes Dithering),
    Licht von oben links mit warmem Schatten, Augen mit Weiß, Iris und dunklem Lid. Die Form kommt aus dem Umriss jeder
@@ -46661,7 +46599,7 @@ function cpxModell(b, K) {
         h = Math.min(d[i], 7) / 7,
         licht = (-(gx * lx + gy * ly) / gl) * (1 - h),
         v = 0.56 + 0.3 * licht + 0.26 * h + G.rollen[R[i]],
-        stufe = Math.max(0, Math.min(n - 1, v * (n - 1) + (C.bayer[(y % 4) * 4 + (x % 4)] / 16 - 0.5) * 0.14));
+        stufe = Math.max(0, Math.min(n - 1, v * (n - 1) + (C.bayer[(y % 4) * 4 + (x % 4)] / 16 - 0.5) * CPX_FEIN.dither));
       b[i] = L[Math.round(stufe)];
     }
   }
@@ -46685,8 +46623,9 @@ function cpxAugen(b, K, M) {
     if (R[i] !== 'e' || fertig.has(i)) continue;
     const x = i % M,
       y = (i / M) | 0;
-    /* Block des Auges (oben links = erster Fund) */
-    [0, 1].forEach(u => [0, 1].forEach(v => fertig.add((y + v) * M + x + u)));
+    /* Block des Auges (oben links = erster Fund): 2 × 2 (grob gehoben) oder 2 × 1 (neu gezeichnete Köpfe) */
+    const hoch = R[i + M] === 'e' ? 2 : 1;
+    for (let v = 0; v < hoch; v++) [0, 1].forEach(u => fertig.add((y + v) * M + x + u));
     /* links im Bild liegt das linke Auge: Weiß zur Schläfe hin breiter */
     const links = x < M / 2,
       aussen = links ? -1 : 2,
@@ -46696,8 +46635,10 @@ function cpxAugen(b, K, M) {
     set(x + innen, y, cpxHex(weiss, 0.8));
     set(x, y, links ? iris : pupille);
     set(x + 1, y, links ? pupille : iris);
-    set(x, y + 1, cpxHex(iris, 0.7));
-    set(x + 1, y + 1, cpxHex(iris, 0.55));
+    if (hoch === 2) {
+      set(x, y + 1, cpxHex(iris, 0.7));
+      set(x + 1, y + 1, cpxHex(iris, 0.55));
+    }
   }
 }
 /* Mund: aus dem groben Block (2 feine Zeilen) wird eine dunkle Lippenlinie über einer helleren Unterlippe */
@@ -46714,13 +46655,16 @@ function cpxMund(b, K, M) {
 const C_OHNE = b => !!b.kopf && CPX_MODELL.ohneWeiss.test(b.kopf);
 /* Feinteile der Bausteine p (fein: [[x, y, Zeichen]] im 64er-Raster; bei sym gespiegelt) aufs feine Raster setzen */
 function cpxFeinTeile(b, p, K) {
-  const M = CPX.n * 2,
+  const M = Math.round(Math.sqrt(b.length)),
+    sk = M / (CPX.n * 2),
     ks = [p.back, p.body, p.head, p.hair, p.beard, p.mask, p.hat, p.top, ...(p.x || []), p.gear];
   for (const k of ks) {
     const A = k && CPX_ART[k];
     if (!A || !A.fein) continue;
-    for (const [x, y, ch] of A.fein) {
-      const c = cpxCol(ch, K);
+    for (const [x0, y0, ch] of A.fein) {
+      const x = Math.floor(x0 * sk),
+        y = Math.floor(y0 * sk),
+        c = cpxCol(ch, K);
       if (!c) continue;
       const set = (xx, cc) => {
         if (xx >= 0 && xx < M && y >= 0 && y < M && b[y * M + xx]) b[y * M + xx] = cc;
