@@ -8,7 +8,7 @@ chk(T.every(t => rolSVG(t).includes('<title>' + RL[ROLE[t]].n + '</title>')), 'j
 const K = T.filter(t => ROLE[t] === 'karree');
 chk(K.length > 0 && K.every(t => rolSVG(t).includes(RSYM.karree) && !rolSVG(t).includes(RSYM.speere)), 'Karree zeigt Karree, nicht Speere (' + K.map(t => U[t].n).join(', ') + ')');
 const ohne = Object.keys(U).find(t => !ROLE[t] && !U[t].king);
-chk(!ohne || /<svg class="rty[ "]/.test(rolSVG(ohne)), 'ohne feste Rolle: grobe Gruppe wie bisher');
+chk(!ohne || /<svg class="rty"/.test(rolSVG(ohne)), 'ohne feste Rolle: grobe Gruppe wie bisher');
 chk((rolLeg().match(/<svg/g) || []).length === 13, 'Legende mit 13 Rollen');
 chk(/<i class="rolt"[^>]*><svg class="rty[ "]/.test(roleTag(K[0] || T[0])), 'Rollen-Marke (Einheitenkarte, Bauen) mit Symbol');
 // Fahne auf dem Schlachtfeld (bannerSVG): Rollen-Symbol, Lager behält sein Zeichen

@@ -28,8 +28,8 @@ body.skin-mix .steps button,
 body.skin-mix .btabs button {
   border-style: solid !important;
   border-color: transparent !important;
-  border-width: 6px 6px 7px !important;
-  border-image: url(ui-px/knopf.png) 6 6 7 fill / 6px 6px 7px stretch !important;
+  border-width: 7px !important;
+  border-image: url(ui-px/knopf.png) 7 fill / 7px round !important;
   image-rendering: pixelated;
 }
 body.skin-mix .btn.main,
@@ -114,65 +114,12 @@ body.skin-mix .alrb {
   border-image-slice: 8;
 }
 
-/* Rollen-Symbole der Einheiten (40-rollen-symbole.js rolSym, 40-icons.js rtypSVG): Pixelbild statt Linien.
-   Die Fahnen auf dem Schlachtfeld zeichnen weiter die Linien aus RSYM. */
-body.skin-mix .rty[class*=' r-'] {
-  background: var(--rsym) center / 16px no-repeat;
-  stroke: none;
-  image-rendering: pixelated;
-}
-body.skin-mix .rty[class*=' r-'] > * {
-  display: none;
-}
-body.skin-mix .rolt .rty[class*=' r-'] {
-  width: 16px;
-  height: 16px;
-  vertical-align: -4px;
-}
-.rty.r-linie {
-  --rsym: url(ui-px/rol-linie.png);
-}
-.rty.r-schwer {
-  --rsym: url(ui-px/rol-schwer.png);
-}
-.rty.r-horde {
-  --rsym: url(ui-px/rol-horde.png);
-}
-.rty.r-speere {
-  --rsym: url(ui-px/rol-speere.png);
-}
-.rty.r-karree {
-  --rsym: url(ui-px/rol-karree.png);
-}
-.rty.r-schuetzen {
-  --rsym: url(ui-px/rol-schuetzen.png);
-}
-.rty.r-plaenkler {
-  --rsym: url(ui-px/rol-plaenkler.png);
-}
-.rty.r-leicht {
-  --rsym: url(ui-px/rol-leicht.png);
-}
-.rty.r-reiter {
-  --rsym: url(ui-px/rol-reiter.png);
-}
-.rty.r-flieger {
-  --rsym: url(ui-px/rol-flieger.png);
-}
-.rty.r-artillerie {
-  --rsym: url(ui-px/rol-artillerie.png);
-}
-.rty.r-monster {
-  --rsym: url(ui-px/rol-monster.png);
-}
-.rty.r-magier {
-  --rsym: url(ui-px/rol-magier.png);
-}
-
 /* Schrift in Gold-Knöpfen: auch Unterzeilen dunkel, sonst Gold auf Gold */
 body.skin-mix .btn.main :is(span, small, b, em, i),
 body.skin-mix .btn.pri :is(span, small, b, em, i),
-body.skin-mix .btn.on :is(span, small, b, em, i) {
+body.skin-mix .btn.on :is(span, small, b, em, i),
+body.skin-mix .btn.cmd.todo,
+body.skin-mix .btn.cmd.todo :is(span, small, b, em, i) {
   color: var(--s0) !important;
   text-shadow: none !important;
 }

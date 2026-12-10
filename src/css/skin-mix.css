@@ -20,7 +20,7 @@ body.skin-mix .opt {
   border-image: url(ui-px/karte.png) 4 fill / 4px stretch !important;
 }
 body.skin-mix .btn {
-  border-image: url(ui-px/knopf.png) 6 6 7 fill / 6px 6px 7px stretch !important;
+  border-image: url(ui-px/knopf.png) 7 fill / 7px round !important;
 }
 body.skin-mix .btn:not(:disabled):hover {
   border-image-source: url(ui-px/knopf-h.png) !important;
@@ -63,7 +63,7 @@ body.skin-mix .repin.loss .reph {
   border-image-source: url(ui-px/band-rot.png) !important;
 }
 body.skin-mix .steps button {
-  border-image: url(ui-px/knopf.png) 6 6 7 fill / 6px 6px 7px stretch !important;
+  border-image: url(ui-px/knopf.png) 7 fill / 7px round !important;
 }
 body.skin-mix .steps button.done {
   border-image-source: url(ui-px/knopf.png) !important;
@@ -76,7 +76,7 @@ body.skin-mix .btn.cmd.todo {
 }
 body.skin-mix .btabs button,
 body.skin-mix .fch {
-  border-image: url(ui-px/knopf.png) 6 6 7 fill / 6px 6px 7px stretch !important;
+  border-image: url(ui-px/knopf.png) 7 fill / 7px round !important;
 }
 body.skin-mix .btabs button.on,
 body.skin-mix .fch.on {

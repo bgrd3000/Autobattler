@@ -3,9 +3,7 @@
    RTYP (7 grobe Gruppen) bleibt für die Schlacht-Logik und die Gruppen im Rüsten.
    rolSVG(t)  → Symbol der Rolle der Einheit t (ohne feste Rolle: grobe Gruppe wie bisher)
    rolLeg()   → Legende aller Rollen (Regeln)
-   Neue Rolle: Eintrag in RL und hier in RSYM (Pfade auf 24 × 24, nur Linien – Farbe/Strich kommen aus .rty).
-   In den Menüs zeigt css/skin-pixel.css statt der Linien das Pixelbild css/ui-px/rol-<rolle>.png (Klasse r-<rolle>,
-   erzeugt von tools/pixel-ui.py, Tafel ROL); die Fahnen auf dem Feld zeichnen weiter RSYM. */
+   Neue Rolle: Eintrag in RL und hier in RSYM (Pfade auf 24 × 24, nur Linien – Farbe/Strich kommen aus .rty). */
 const RSYM = {
   /* Schild mit Mittelgrat: hält die Linie */
   linie: '<path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="M12 6v12"/>',
@@ -34,7 +32,7 @@ const RSYM = {
   /* Stab mit Stern: Magier und Unterstützer */
   magier: '<path d="M6 22L15 8"/><path d="M17 2l1.2 2.8L21 6l-2.8 1.2L17 10l-1.2-2.8L13 6l2.8-1.2z"/>'
 };
-const rolSym = (r, n) => `<svg class="rty r-${r}" viewBox="0 0 24 24" aria-label="${n}"><title>${n}</title>${RSYM[r]}</svg>`;
+const rolSym = (r, n) => `<svg class="rty" viewBox="0 0 24 24" aria-label="${n}"><title>${n}</title>${RSYM[r]}</svg>`;
 function rolSVG(t) {
   const r = ROLE[t];
   if (RSYM[r] && RL[r]) return rolSym(r, RL[r].n);

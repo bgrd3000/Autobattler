@@ -139,23 +139,51 @@ KNOPF = {  # Licht, Fläche, Sockel, Umriss, Glanz (None = keiner)
 
 
 def knopf(art):
-    """Knöpfe 32×18, Rand 6/7: Stein (aus), Gold (an/weiter), Rot (Kampf); -h = Maus darüber; druck = gedrückt"""
-    w, h = 32, 18
+    """Knöpfe 48×22, Rand 7 (CSS: round, damit die Textur nicht verzerrt): roh behauener, abgegriffener Stein
+    (aus), angelaufenes Gold (an/weiter), Rot (Kampf); -h = Maus darüber; druck = gedrückt.
+    Florens, 10.12.: „die knöpfe im neuen stil sind zu clean“ – darum Körnung, Kratzer, Kerben und abgeschlagene Ecken."""
+    w, h = 48, 22
     hell, mitte, dunkel, tief, glanz = KNOPF['stein' if art == 'druck' else art]
+    rnd = random.Random({'stein': 1, 'stein-h': 2, 'gold': 3, 'gold-h': 4, 'rot': 5, 'rot-h': 6, 'druck': 1}[art])
     im = bild(w, h)
     rechteck(im, 1, 0, w - 2, h - 1, tief); rechteck(im, 0, 1, w - 1, h - 2, tief)
-    rechteck(im, 1, 1, w - 2, h - 3, mitte)
-    rechteck(im, 1, h - 3, w - 2, h - 2, dunkel)          # Sockel: zwei Reihen dunkel = Tiefe
+    rechteck(im, 1, 1, w - 2, h - 4, mitte)
+    rechteck(im, 1, h - 4, w - 2, h - 2, dunkel)                      # Sockel: drei Reihen dunkel = Tiefe
+    # Körnung: Flecken in Licht- und Schattenton, in kleinen Haufen
+    for _ in range(int(w * h * .09)):
+        x, y = rnd.randrange(2, w - 2), rnd.randrange(3, h - 5)
+        rand = min(x - 2, w - 3 - x, y - 3, h - 6 - y)                 # Abstand zum Rand
+        if rnd.random() < min(.85, rand / 5):                          # zur Mitte hin ruhiger: die Schrift bleibt lesbar
+            continue
+        k = rnd.choice([dunkel, dunkel, hell if glanz is None else glanz])
+        px(im, x, y, k)
+        if rnd.random() < .4:
+            px(im, x + 1, y, k)
+    # Kratzer: kurze schräge Linien mit Lichtkante
+    for _ in range(3):
+        x, y = rnd.randrange(4, w - 8), rnd.choice((3, 4, h - 8, h - 7))
+        for i in range(rnd.randrange(3, 6)):
+            px(im, x + i, y + i // 2, dunkel); px(im, x + i, y + i // 2 - 1, hell)
+    # Lichtkante oben/links, unregelmäßig abgegriffen; Schatten rechts
     for x in range(2, w - 2):
-        px(im, x, 1, hell)
-    for y in range(2, h - 4):
-        px(im, 1, y, hell if y < 6 else (glanz or 's5'))
-    for y in range(2, h - 3):
-        px(im, w - 2, y, dunkel)
-    if glanz:  # Glanzlinie und Funkel-Pixel
-        for x in range(3, w - 3):
+        px(im, x, 1, hell if rnd.random() > .12 else mitte)
+        if glanz and rnd.random() > .35:
             px(im, x, 2, glanz)
-        px(im, 3, 3, 'gw')
+    for y in range(2, h - 5):
+        px(im, 1, y, hell if rnd.random() > .2 else mitte)
+        px(im, w - 2, y, dunkel)
+    # Kerben in der Kante: kleine Ausbrüche bis in den Umriss
+    for _ in range(3):
+        x = rnd.randrange(8, w - 8)
+        px(im, x, 0, LEER); px(im, x, 1, tief); px(im, x + 1, 1, dunkel)
+    for _ in range(2):
+        x = rnd.randrange(8, w - 8)
+        px(im, x, h - 1, LEER); px(im, x, h - 2, tief)
+    # abgeschlagene Ecken (unterschiedlich stark)
+    for (cx, cy, dx, dy) in ((0, 0, 1, 1), (w - 1, 0, -1, 1), (0, h - 1, 1, -1), (w - 1, h - 1, -1, -1)):
+        px(im, cx + dx, cy, LEER); px(im, cx, cy + dy, LEER)
+        if rnd.random() < .5:
+            px(im, cx + 2 * dx, cy, LEER); px(im, cx + dx, cy + dy, tief)
     if art == 'druck':
         im = im.transform(im.size, Image.AFFINE, (1, 0, 0, 0, 1, -1))
     return im
@@ -365,65 +393,8 @@ SYM = {
     '...oodooo.oodoo.', '..ogdo......odgo', '.ogdo........odg', 'ooo..........ooo', '................', '................'],
 }
 
-# Rollen-Symbole der Einheiten (je feste Rolle aus RL, 18-roles.js; Gruppen aus RTYP nutzen dieselben, 40-rollen-symbole.js)
-ROL = {
- 'linie': [
-  '................','.oooooooooooooo.','.ohhhhhhwgggggo.','.ohmmmmmsbbbbdo.','.ohmmmmmsbbbbdo.','.ohmmmmmsbbbbdo.',
-  '.ogmmmmmsbbbbdo.','..ogmmmmsbbbdo..','..ogmmmmsbbbdo..','...ogmmmsbbdo...','...ogmmmsbbdo...','....ogmmsbdo....',
-  '.....ogmsdo.....','......oddo......','.......oo.......','................'],
- 'schwer': [
-  '................','.oooooooooooooo.','.ohhhhhhhhhhhgo.','.ohmmmmmmmmmmdo.','.ohmmmmmmmmmmdo.','.ogggggoogggggo.',
-  '.oddddohwoddddo.','.ogggggoogggggo.','.ohmmmmmmmmmmdo.','.ohmmmmmmmmmmdo.','.ohmmmmmmmmmmdo.','..ohmmmmmmmmdo..',
-  '...ohmmmmmmdo...','....oggggggo....','.....oooooo.....','................'],
- 'horde': [
-  '................','.......oo.......','......owso......','..oo..osmo..oo..','.owso.osmo.owso.','.osmo.osmo.osmo.',
-  '.osmooosmooosmo.','.oDHo.oDHo.oDHo.','.oDHo.oDHo.oDHo.','.oDHo.oDHo.oDHo.','.oDHo.oDHo.oDHo.','.oDHo.oDHo.oDHo.',
-  '.oDHo.oDHo.oDHo.','.oDHo.oDHo.oDHo.','.oooo.oooo.oooo.','................'],
- 'speere': [
-  '....o......o....','...owo....owo...','...oso....oso...','..osmmo..osmmo..','..osmmo..osmmo..','...ogo....ogo...',
-  '...oHo....oHo...','...oHo....oHo...','...oHo....oHo...','...oHo....oHo...','...oHo....oHo...','...oHo....oHo...',
-  '...oHo....oHo...','...oHo....oHo...','...oDo....oDo...','...ooo....ooo...'],
- 'karree': [
-  '.......oo.......','......owso......','.......oo.......','.......oo.......','...oooooooooo...','...ohhhhhhhgo...',
-  'oo.ogbbbbbbdo.oo','owsogbbbbbbdoswo','oo.ogbbbbbbdo.oo','...ogbbbbbbdo...','...ogddddddgo...','...oooooooooo...',
-  '.......oo.......','.......oo.......','......owso......','.......oo.......'],
- 'schuetzen': [
-  '....ooo.........','....oHHo........','.....oHHo.......','.....omoHo......','......omoHo.....','..o...omoHo..o..',
-  '.owooooomoHoooso','..osssssssssssmo','.owooooomoHoooso','..o...omoHo..o..','......omoHo.....','.....omoHo......',
-  '.....oHHo.......','....oHHo........','....ooo.........','................'],
- 'plaenkler': [
-  '..........ooooo.','..........owsmo.','...........osmo.','..oo......osHoo.','.ohgo....oHHo...','.oddo...oHHo....',
-  '..oo...oHHo.....','.......oHo......','......oHo.......','.....oHo........','....oHo...oo....','...oDo...ohgo...',
-  '..oDo....oddo...','..oo......oo....','................','................'],
- 'leicht': [
-  '................','................','.......oooooo...','......ohhhhggo..','.....ohgoooogdo.','.oooooggo..ogdo.',
-  '.......ogo..ogo.','.ooooo.ogo..ogo.','.......ogo..ogo.','.oooooogdo..odo.','.......ogo..ogo.','......owgo.owgo.',
-  '......oddo.oddo.','......oooo.oooo.','................','................'],
- 'reiter': [
-  'oo..............','owo.............','oswo............','.osmo...........','..osmo..........','...osmoooooo....',
-  '....osmhhhhggo..','.....oHgoooogdo.','.....oHoo..ogdo.','......oDo...ogo.','......ogo...ogo.','......odo...odo.',
-  '.....owgo..owgo.','.....oddo..oddo.','.....oooo..oooo.','................'],
- 'flieger': [
-  '................','oo............oo','owoo........oowo','oswwoo....oowwso','.osswwo..owwsso.','.ommsswooowssmmo',
-  '..ommssohossmmo.','..oommsodsmmoo..','...ommsoosmmo...','....oommoommoo..','......oooooo....','.......oddo.....',
-  '........oo......','................','................','................'],
- 'artillerie': [
-  '................','................','..........ooo...','........oommso..','......oommmsmo..','....oommmmsmo...',
-  '...ommmmmsmo....','..ommmmmsmoo....','..ommmmsmoHHo...','...oooooHHHHHo..','....oHHoHoDoHo..','...oHoDHooHHHo..',
-  '...oHDoHo.oHo...','....oHHo...o....','.....oo.........','................'],
- 'monster': [
-  '................','..o....o....o...','..oRo..oRo..oRo.','..oRro.oRro.oRro','...oRro.oRro.oRo','...oRro.oRro.oRo',
-  '....oRo..oRo.oRo','....oRo..oRo.oRo','....oRo..oRo.oRo','...oRro.oRro.oRo','...oRro.oRro.oRo','..oRro.oRro.oRro',
-  '..oRo..oRo..oRo.','..oo...oo...oo..','................','................'],
- 'magier': [
-  '...........oo...','..........ohgo..','.......ooohwhooo','.......ohwwwwgho','........oowhgoo.','.........ohgoo..',
-  '........oHoo....','.......oHo......','......oHo.......','.....oHo........','....oHo.........','...oHo..........',
-  '..oDo...........','..oo............','................','................'],
-}
-
-
-def symbol(name, tafel=SYM):
-    rows = tafel[name]
+def symbol(name):
+    rows = SYM[name]
     im = bild(16, 16)
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
@@ -440,7 +411,6 @@ TEILE = {'tafel.png': tafel, 'karte.png': karte, 'knopf.png': lambda: knopf('ste
          'zier.png': zierleiste, 'kopfborte.png': kopfborte, 'platz.png': platz,
          'regal.png': regalrahmen, 'rueckwand.png': rueckwand, 'brett.png': brett, 'regalzeile.png': regalzeile, 'muenze.png': muenze, 'schliessen.png': schliessen}
 TEILE.update({f'sym-{k}.png': (lambda k=k: symbol(k)) for k in SYM})
-TEILE.update({f'rol-{k}.png': (lambda k=k: symbol(k, ROL)) for k in ROL})
 
 if __name__ == '__main__':
     ziel = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'src', 'css', 'ui-px')
