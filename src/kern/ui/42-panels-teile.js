@@ -405,7 +405,8 @@ function cmbHint(u) {
     l = Object.entries(COMBO)
       .filter(([k]) => k.split('+').includes(b0))
       .map(([k, r]) => {
-        const o = k.split('+').find(x => x !== b0);
+        /* Paar gleicher Einheiten (b0+b0, seit Verschmelzen entfällt): Partner ist dieselbe Einheit */
+        const o = k.split('+').find(x => x !== b0) || b0;
         return { o, r };
       })
       .filter(({ o }) => !isRareU(o) || own.has(o));

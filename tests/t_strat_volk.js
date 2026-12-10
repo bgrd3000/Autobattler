@@ -15,7 +15,7 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
   const ARM = {
     ba: [['monster', 1], ['reiter', 1], ['linie', 2], ['schuetzen', 1]],
     de: [['reiter', 1], ['leicht', 2], ['linie', 2]],
-    zw: [['schuetzen', 2], ['artillerie', 1], ['schwer', 2], ['reiter', 1]],
+    zw: [['schuetzen', 2], ['artillerie', 1], ['schwer', 2], ['monster', 1]],
     or: [['reiter', 2], ['linie', 1], ['schwer', 2]],
     he: [['karree', 1], ['schuetzen', 2], ['linie', 2]],
     gr: [['reiter', 1], ['leicht', 2], ['speere', 1], ['flieger', 1]],
@@ -37,7 +37,7 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
   const P = Object.fromEntries(VS.map(k => [k, pv(k, STRAT[k].fac)]));
   chk(has(P.wildjagd, 'monster', 'brk') && has(P.wildjagd, 'reiter', 'brk') && has(P.wildjagd, 'linie', 'slow'), 'Wilde Jagd: Bestien und Reiter brechen durch, Fußvolk folgt langsam');
   chk(has(P.ueberfall, 'leicht', 'hunt') && has(P.ueberfall, 'linie', 'line'), 'Blitzüberfall: leichte Truppen jagen, Fußvolk greift an');
-  chk(has(P.eisenwall, 'schwer', 'hold') && has(P.eisenwall, 'reiter', 'welle') && has(P.eisenwall, 'schuetzen', 'fire'), 'Eisenwall: Fußvolk hält, Reiter warten auf den Einbruch, Schützen feuern');
+  chk(has(P.eisenwall, 'schwer', 'hold') && has(P.eisenwall, 'monster', 'welle') && has(P.eisenwall, 'schuetzen', 'fire'), 'Eisenwall: Fußvolk hält, Dampfwagen warten auf den Einbruch, Schützen feuern');
   chk(has(P.lanzenwelle, 'reiter', 'welle') && has(P.lanzenwelle, 'schwer', 'line'), 'Lanzenwelle: Ritter warten, Fußvolk bindet');
   chk(has(P.feuerpike, 'karree', 'slow') && has(P.feuerpike, 'schuetzen', 'kite'), 'Feuer und Pike: Piken rücken langsam vor, Schützen ziehen mit');
   chk(has(P.wuchern, 'reiter', 'brk') && has(P.wuchern, 'leicht', 'prey') && has(P.wuchern, 'speere', 'hold'), 'Fahle Hatz: Totenjäger brechen durch, Hirsche jagen, Speere halten');

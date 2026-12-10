@@ -64,20 +64,16 @@
          und pflanzen Totholz, wo sie stehen (tree, siehe battle.fx) */
       gKN: { n: 'Knorrlinge', r: 'hl', role: 'schwer', hp: 32, atk: 4, arm: 2, ini: 2, val: 4, spd: 3, cls: 'heavy', tr: 18, rk: 3, meta: ['camp'], tree: 1, bd: 'giant', wp: '', ic: 'tree+root', dx: 'Knorrige Strünke, die sich auf ihren Wurzeln vorwärtsschieben' },
       /* Stufe 2 */
-      gDW: { n: 'Dornwall', par: ['gTS', 'gKN'], role: 'speere', pike: 3, icon: 'shspear', wp: 'spear', ic: 'pole+thorn', dx: 'Totholzspeere und Knorrlinge in einer Hecke aus Dornen' },
+      gDW: { n: 'Dornwall', par: ['gTS', 'gTS'], role: 'speere', pike: 3, icon: 'shspear', wp: 'spear', ic: 'pole+thorn', dx: 'Totholzspeere in einer Hecke aus Dornen' },
       gFJ: { n: 'Fahle Jagd', par: ['gGH', 'gTJ'], role: 'reiter', impact: 1, charge: 1, icon: 'skull', mnt: 'stag', wp: 'spear', ic: 'm:stag|skull', dx: 'Die Jagd der Toten: Hörner, die keiner bläst, und Hirsche ohne Fleisch' },
-      gMH: { n: 'Moderhexen', par: ['gGD', 'gPH'], role: 'magier', mend: 3, icon: 'leafstaff', wp: 'staff', ic: 'b:mushroom|hood', dx: 'Dryaden und Pilzhexer, die Moder in neues Wachstum wenden' },
-      gRR: { n: 'Rabenreiter', par: ['gKS', 'gTJ'], role: 'flieger', fly: 1, cls: 'fly', charge: 1, wp: 'spear', icon: 'eye', ic: 'm:crow|spear', dx: 'Totenjäger auf Riesenraben, die aus dem Nebel herabstoßen' },
-      gEW: { n: 'Eichenwacht', par: ['gKN', 'gPH'], role: 'schwer', hp: 52, tree: 1, rg: 1, ward: 1, bd: 'giant', wp: '', icon: 'wall', ic: 'x:shield,tree', dx: 'Knorrlinge, von Pilzhexern zum Wachsen getrieben – eine Wand, die Wurzeln schlägt und Totholz pflanzt' },
-      gKW: { n: 'Krähenwolke', par: ['gKS', 'gDB'], role: 'flieger', snipe: 1, icon: 'eye', wp: '', ic: 't:crow', dx: 'Eine Wolke aus Krähen, die sich im Sturzflug auf die Anführer stürzt' },
-      gDH: { n: 'Dornhatz', par: ['gGH', 'gDB'], role: 'leicht', hunt: 2, mnt: 'stag', wp: 'bow', icon: 'bolts', ic: 'm:stag|bow', dx: 'Dornbogner auf Geisterhirschen, die Fliehende jagen' },
+      gMH: { n: 'Moderhexen', par: ['gPH', 'gPH'], role: 'magier', mend: 3, icon: 'leafstaff', wp: 'staff', ic: 'b:mushroom|hood', dx: 'Pilzhexer, die Moder in neues Wachstum wenden' },
+      gBS: { n: 'Baumschrate', par: ['gKN', 'gKN'], role: 'linie', hp: 52, tree: 1, rg: 1, bd: 'giant', wp: '', icon: 'wall', ic: 'x:tree,root', dx: 'Knorrlinge, die zu Schraten gewachsen sind – wo sie stehen, wächst Totholz' },
+      gKW: { n: 'Krähenwolke', par: ['gKS', 'gKS'], role: 'flieger', snipe: 1, icon: 'eye', wp: '', ic: 't:crow', dx: 'Eine Wolke aus Krähen, die sich im Sturzflug auf die Anführer stürzt' },
       /* Stufe 3: brauchen beim Kombinieren einen Dunkelheit- oder Wasser-Stein (needEl, 19-volk.js). Grundsteine statt
          Tod/Leben (Florens, 2.12., 19:30/20:20): die seltenen Steine kamen nur etwa einmal in 40 Drafts */
-      gWK: { n: 'Die Wiederkehr', par: ['gMH', 'gFJ'], role: 'reiter', needEl: 'I', revive: 1, mnt: 'stag', wp: 'staff', icon: 'moon', ic: 'k:stag', dx: 'Reiter, in deren Nähe die Gefallenen wieder aufstehen' },
-      gUR: { n: 'Der Uralte', par: ['gEW', 'gDW'], role: 'monster', needEl: 'D', spd: 3, tree: 1, rg: 2, dread: 1, cls: 'giant', tr: 1, bd: 'giant', wp: '', icon: 'world', ic: 'k:tree', dx: 'Der älteste Baum des Hains, ein Wald auf Wurzeln. Wo er steht, wächst der Wald mit' },
-      gWJ: { n: 'Der Wilde Jäger', par: ['gRR', 'gFJ'], role: 'reiter', needEl: 'D', fear: 1, charge: 1, impact: 1, hunt: 2, mnt: 'stag', wp: 'spear', icon: 'skull', ic: 'k:stag', dx: 'Der Herr der Jagd mit Geweih und Horn – wer ihn hört, ist schon Beute' },
-      gNS: { n: 'Nebelschar', par: ['gDH', 'gMH'], role: 'leicht', needEl: 'I', stealth: 1, hunt: 2, mend: 2, mnt: 'stag', wp: 'bow', icon: 'moon', ic: 'k:stag', dx: 'Dornhatz und Moderhexen im Nebel – man sieht nur die Geweihe' },
-      gEJ: { n: 'Die Ewige Jagd', par: ['gDH', 'gKW'], role: 'flieger', needEl: 'I', hunt: 3, wp: '', icon: 'eye', ic: 'k:crow', dx: 'Krähen und Geisterhirsche über dem Feld – keiner entkommt' }
+      gUR: { n: 'Der Uralte', par: ['gBS', 'gBS'], role: 'monster', needEl: 'D', spd: 3, tree: 1, rg: 2, dread: 1, cls: 'giant', tr: 1, bd: 'giant', wp: '', icon: 'world', ic: 'k:tree', dx: 'Der älteste Baum des Hains, ein Wald auf Wurzeln. Wo er steht, wächst der Wald mit' },
+      gWJ: { n: 'Wilde Jäger', par: ['gFJ', 'gKW'], role: 'reiter', needEl: 'D', fear: 1, charge: 1, impact: 1, hunt: 2, mnt: 'stag', wp: 'spear', icon: 'skull', ic: 'k:stag', dx: 'Die Fahle Jagd unter einem Himmel aus Krähen – wer das Horn hört, ist schon Beute' },
+      gNS: { n: 'Nebelschar', par: ['gFJ', 'gMH'], role: 'leicht', needEl: 'I', stealth: 1, hunt: 2, mend: 2, mnt: 'stag', wp: 'bow', icon: 'moon', ic: 'k:stag', dx: 'Fahle Jagd und Moderhexen im Nebel – man sieht nur die Geweihe' }
     },
     crit: { gDB: { crit: 0.2, drop: 'hunt' } },
     rare: {
@@ -378,7 +374,7 @@
         t: () => 'Die Krähen haben auf dem Schlachtfeld gefressen. Eine bringt etwas Glänzendes.',
         o: [
           { n: 'Annehmen', d: () => 'Ein zufälliger Stein (Güte 2).', go: () => `Im Schnabel: ${evGain(1, null, 2)}.` },
-          { n: 'Die Krähen füttern', d: () => 'Krähenschwärme +4 Angriff und verbreiten Furcht in der nächsten Schlacht.', go: () => { const L = evRegs().filter(u => ['gKS', 'gKW', 'gEJ', 'gKF'].includes(u.t)); ew.big(L, 'atk', 4); ew.fear(L); return 'Satte Krähen hacken härter.'; } }
+          { n: 'Die Krähen füttern', d: () => 'Krähenschwärme +4 Angriff und verbreiten Furcht in der nächsten Schlacht.', go: () => { const L = evRegs().filter(u => ['gKS', 'gKW', 'gWJ', 'gKF'].includes(u.t)); ew.big(L, 'atk', 4); ew.fear(L); return 'Satte Krähen hacken härter.'; } }
         ]
       }
     },

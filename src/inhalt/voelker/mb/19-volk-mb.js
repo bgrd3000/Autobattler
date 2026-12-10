@@ -80,7 +80,6 @@
     dis: 0,
     units: {
       rMR: { n: 'Moorratten', r: 'el', role: 'horde', hp: 36, atk: 3, arm: 0, ini: 5, val: 2, spd: 5.2, cls: 'foot', horde: 100, rk: 5, meta: ['loot'], swarm: 1, wp: 'sword', ic: 'r:rat', dx: 'Ein wimmelnder Haufen Ratten mit rostigen Klingen' },
-      rSS: { n: 'Schilfspeere', r: 'hn', role: 'speere', hp: 29, atk: 3, arm: 1, ini: 4, val: 3, spd: 4.4, cls: 'foot', tr: 44, rk: 4, meta: ['camp'], pike: 2, wp: 'spear', ic: 'spear+reed', dx: 'Lange Schilfrohre mit Knochenspitzen, im Moor geschnitten' },
       rBR: { n: 'Blasrohrratten', r: 'hu', role: 'plaenkler', hp: 14, atk: 3, arm: 0, ini: 6, val: 2, spd: 6, cls: 'foot', tr: 30, rk: 3, meta: ['hunt'], skir: 1, rng: 1.8, vis: 3, plague: 1, wp: 'jav', ic: 'rat+drop', dx: 'Flinke Ratten mit Blasrohren und Giftpfeilen' },
       rKR: { n: 'Krötenreiter', r: 'lu', role: 'leicht', hp: 23, atk: 4, arm: 1, ini: 6, val: 3, spd: 8, cls: 'cav', tr: 16, rk: 2, meta: ['recon'], hunt: 1, wp: 'spear', mnt: 'toad', ic: 'm:toad|spear', dx: 'Späher auf springenden Riesenkröten' },
       rSM: { n: 'Seuchenmönche', r: 'nu', role: 'linie', hp: 29, atk: 5, arm: 0, ini: 5, val: 3, spd: 5, cls: 'foot', tr: 36, rk: 4, meta: ['morale'], berserk: 1, wp: 'hammer', ic: 'flail+rat', dx: 'Kranke Eiferer mit Dreschflegeln, die das Fieber als Gabe sehen' },
@@ -89,21 +88,17 @@
       rFM: { n: 'Faulgasmörser', r: 'ck', role: 'artillerie', hp: 18, atk: 4, arm: 0, ini: 1, val: 3, spd: 2.4, cls: 'siege', tr: 4, rk: 1, meta: ['siege'], rng: 4, splash: 1, sym: 'u-sling', ic: 'engine+drop', dx: 'Wirft Blasen aus Faulgas, die im Ziel platzen' },
       /* Stufe 2 */
       rSF: { n: 'Seuchenflut', par: ['rMR', 'rSM'], role: 'horde', hp: 50, plague: 1, horde: 100, icon: 'cauldron', wp: 'hammer', ic: 'r:rat+drop', dx: 'Moorratten und Mönche, ein fiebernder Schwarm' },
-      rKK: { n: 'Krötenkavallerie', par: ['rKR', 'rRK'], role: 'reiter', hp: 49, impact: 1, charge: 1, mnt: 'toad', wp: 'spear', icon: 'lance', ic: 'm:toad|pole', dx: 'Gepanzerte Ratten auf Riesenkröten, die sich mitten in den Feind werfen' },
-      rFK: { n: 'Spießschwarm', par: ['rSS', 'rMR'], role: 'speere', hp: 38, swarm: 1, wp: 'spear', icon: 'shspear', ic: 'x:rat,spear', dx: 'Schilfspeere, von einem Rattenhaufen vorwärtsgedrängt – vorn Spitzen, dahinter Zähne' },
-      rBP: { n: 'Blutegelpriester', par: ['rSE', 'rSM'], role: 'magier', mend: 3, cls: 'foot', wp: 'staff', icon: 'vial', ic: 'b:leech|hood', dx: 'Priester, die mit Egeln das böse Blut ziehen – meist aus anderen' },
+      rKK: { n: 'Krötenkavallerie', par: ['rRK', 'rKR'], role: 'reiter', hp: 49, impact: 1, charge: 1, mnt: 'toad', wp: 'spear', icon: 'lance', ic: 'm:toad|pole', dx: 'Gepanzerte Ratten auf Riesenkröten, die sich mitten in den Feind werfen' },
+      rBP: { n: 'Blutegelpriester', par: ['rSE', 'rSE'], role: 'magier', mend: 3, cls: 'foot', wp: 'staff', icon: 'vial', ic: 'b:leech|hood', dx: 'Seher, die mit Egeln das böse Blut ziehen – meist aus anderen' },
       rGS: { n: 'Giftschwarm', par: ['rBR', 'rMR'], role: 'plaenkler', plague: 2, cls: 'foot', bd: 'inf', wp: 'jav', icon: 'vial', ic: 't:leech', dx: 'Blasrohre mit Egelgift – wer getroffen ist, blutet weiter' },
-      rFG: { n: 'Faulglaswerfer', par: ['rFM', 'rSE'], role: 'artillerie', plague: 2, cls: 'siege', tr: 4, sym: 'u-sling', icon: 'vial', ic: 'engine+vial', dx: 'Schleudern mit Glaskugeln voller Moorfieber' },
-      rFB: { n: 'Fieberboten', par: ['rBR', 'rSM'], role: 'plaenkler', skir: 1, plague: 2, deathB: 6, cls: 'foot', bd: 'inf', wp: 'jav', icon: 'vial', ic: 'rat+skull', dx: 'Kranke Läufer, die das Fieber zum Feind tragen – und im Tod an ihn weitergeben' },
+      rFG: { n: 'Faulglaswerfer', par: ['rFM', 'rFM'], role: 'artillerie', plague: 2, cls: 'siege', tr: 4, sym: 'u-sling', icon: 'vial', ic: 'engine+vial', dx: 'Schleudern mit Glaskugeln voller Moorfieber' },
       /* Stufe 3: die beiden Bestien brauchen beim Kombinieren einen Erde-Stein (needEl, 19-volk.js; Erde statt Tiefe, Florens 2.12.) */
       /* Krötenthron: der Plagenpapst ruft alle MBQ.sumT s eine Rattenflut (höchstens MBQ.sumN zugleich), Florens 4.12. */
       rKT: { n: 'Der Krötenthron', par: ['rKK', 'rSF'], role: 'monster', needEl: 'R', fear: 1, aura: 1, summon: 'rMR', cls: 'beast', tr: 4, bk: 'toad', big: 1.35, wp: '', icon: 'xcrown', ic: 'k:toad', dx: 'Eine uralte Kröte mit dem Thron des Plagenpapstes auf dem Rücken. Der Papst läutet – und aus dem Moor kommen die Ratten' },
       /* Moorhydra: ein einziges riesiges Tier (Koloss), mehrere Köpfe beißen je ein eigenes Ziel, Köpfe wachsen nach
          (Florens, 4.12.: „Die Hydra soll ein echtes großes Monster sein“) */
-      rMH: { n: 'Die Moorhydra', par: ['rKK', 'rBP'], role: 'monster', needEl: 'R', hp: 171, atk: 8, arm: 3, heads: 5, fear: 1, plague: 2, cls: 'giant', bd: 'giant', tr: 1, bk: 'hydra', wp: '', icon: 'dragon', ic: 't:newt', dx: 'Ein Riesenmolch mit fünf Köpfen, so groß wie ein Haus. Jeder Kopf beißt für sich – und was abgeschlagen wird, wächst nach' },
       rGA: { n: 'Der Große Ausbruch', par: ['rSF', 'rGS'], role: 'horde', plague: 3, horde: 120, cls: 'foot', rng: 0, wp: 'hammer', icon: 'cauldron', ic: 'k:rat', dx: 'Wenn die Brut ausbricht, wird das ganze Land krank' },
-      rRX: { n: 'Der Rattenkönig', par: ['rSF', 'rFK'], role: 'horde', horde: 130, swarm: 1, plague: 2, aura: 1, fear: 1, cls: 'foot', rng: 0, wp: 'hammer', icon: 'xcrown', ic: 'k:rat', dx: 'Hundert Ratten, an den Schwänzen verknotet – ein Wesen mit tausend Zähnen, und alle gehorchen ihm' },
-      rFW: { n: 'Die Faulwolke', par: ['rFG', 'rFB'], role: 'artillerie', splash: 1, plague: 2, cls: 'siege', tr: 4, sym: 'u-sling', icon: 'cauldron', ic: 'cloud+skull', dx: 'Eine Batterie, die eine grüne Wolke über das Feld legt' }
+      rFW: { n: 'Die Faulwolke', par: ['rFG', 'rBP'], role: 'artillerie', splash: 1, plague: 2, cls: 'siege', tr: 4, sym: 'u-sling', icon: 'cauldron', ic: 'cloud+skull', dx: 'Eine Batterie, die eine grüne Wolke über das Feld legt' }
     },
     crit: { rKR: { crit: 0.2, drop: 'hunt' } },
     rare: {
@@ -112,7 +107,7 @@
       rMS: { k: 'we', role: 'monster', beiname: 'der Moorschlange', n: 'Moorschlange', base: 'rRK', src: ['rRK', 'rKR'], st: { atk: 2 }, x: { bk: 'newt' }, ab: ['Würgegriff', '+2 Angriff'], ic: 'serpent+drop', dx: 'Eine Schlange aus dem tiefsten Moor, dick wie ein Baum' },
       rSG: { k: 'we', role: 'artillerie', beiname: 'der Seuchenglocke', n: 'Seuchenglocke', base: 'rFM', src: ['rFM', 'rSE', 'rSM', 'rMR'], hpF: 1.3, ab: ['Glockenturm', '+30 % LP'], ic: 'engine+skull', dx: 'Eine schwarze Glocke auf Rädern; wer sie hört, fiebert' },
       rSH: { k: 'sl', role: 'magier', beiname: 'des Sumpflichts', n: 'Sumpflicht-Hexe', base: 'rSE', src: ['rSE', 'rSM', 'rBR'], xs: ['a'], ab: ['Irrlicht', 'trägt zusätzlich ein ✦ Artefakt'], ic: 'lantern+drop', dx: 'Sie führt Wanderer mit einem Licht in den Sumpf – und behält, was sie tragen' },
-      rKN: { k: 'ne', role: 'flieger', beiname: 'auf Kranichen', n: 'Kranichreiter', base: 'ePG', src: ['rKR', 'rSS'], ab: ['Neu im Heer', 'Flieger – sonst fliegt keine Ratte'], ic: 'm:falcon|reed', dx: 'Leichte Ratten auf Moorkranichen' }
+      rKN: { k: 'ne', role: 'flieger', beiname: 'auf Kranichen', n: 'Kranichreiter', base: 'ePG', src: ['rKR'], ab: ['Neu im Heer', 'Flieger – sonst fliegt keine Ratte'], ic: 'm:falcon|reed', dx: 'Leichte Ratten auf Moorkranichen' }
     },
     chars: {
       rSC: { fac: 'mb', n: 'Schlammhauptmann', rk: 1, need: ['l', 't'], ic: 'ic-SI', fx: { arm: 1 } },

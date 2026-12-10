@@ -30,10 +30,10 @@
   chk(T.every(t => F(t).every(x => x && !/undefined|null|  /.test(x))), 'jede Einheit hat alle vier Fälle');
   const eins = n => T.find(t => U[t].n === n);
   [
-    ['Plünderer', 'zu Plünderern', 'gegen Plünderer', 'die Plünderer'],
+    ['Wüteriche', 'zu Wüterichen', 'gegen Wüteriche', 'die Wüteriche'],
     ['Burggarde', 'zur Burggarde', 'gegen die Burggarde', 'die Burggarde'],
     ['Der Uralte', 'zum Uralten', 'gegen den Uralten', 'der Uralte'],
-    ['Die Ewige Jagd', 'zur Ewigen Jagd', 'gegen die Ewige Jagd', 'die Ewige Jagd'],
+    ['Die Faulwolke', 'zur Faulwolke', 'gegen die Faulwolke', 'die Faulwolke'],
     ['Großes Karree', 'zum Großen Karree', 'gegen das Große Karree', 'das Große Karree'],
     ['Eidgeschworene', 'zu Eidgeschworenen', 'gegen Eidgeschworene', 'die Eidgeschworenen'],
     ['Krähenfürst', 'zum Krähenfürsten', 'gegen den Krähenfürsten', 'der Krähenfürst'],
@@ -77,16 +77,16 @@
   const vf = VB.filter(([e, m]) => sprVerb(e, 1) !== m || sprVerb(e, 0) !== e);
   chk(!vf.length, `Verbformen Einzahl → Mehrzahl (${VB.length})${vf.length ? ' – falsch: ' + vf.map(([e]) => `${e}→${sprVerb(e, 1)}`).join(', ') : ''}`);
   const tn = n => Object.keys(U).find(t => U[t].n === n),
-    pl = tn('Plünderer'),
+    pl = tn('Wüteriche'),
     sg = tn('Burggarde'),
     ms = tn('Großer Ritterorden');
-  gl(uSatz(pl, 'flieht'), 'Die Plünderer fliehen', 'Mehrzahl-Name: Verb in der Mehrzahl');
+  gl(uSatz(pl, 'flieht'), 'Die Wüteriche fliehen', 'Mehrzahl-Name: Verb in der Mehrzahl');
   gl(uSatz(sg, 'flieht'), 'Die Burggarde flieht', 'Einzahl-Name: Verb in der Einzahl');
   gl(uNSatz('Erntesichel-Schwestern', 'steht'), 'Die Erntesichel-Schwestern stehen', 'Mehrzahl auf -ern erkannt');
-  gl(evTxt({ k: 'flee', side: 0, n: pl }), 'Du: Die Plünderer verlieren den Mut und fliehen!', 'Kampfmeldung Flucht, Mehrzahl');
+  gl(evTxt({ k: 'flee', side: 0, n: pl }), 'Du: Die Wüteriche verlieren den Mut und fliehen!', 'Kampfmeldung Flucht, Mehrzahl');
   gl(evTxt({ k: 'hit', side: 0, n: sg, tn: ms, v: 7 }), 'Du: Die Burggarde schlägt den Großen Ritterorden (−7).', 'Kampfmeldung Treffer: Ziel im Akkusativ');
-  gl(evTxt({ k: 'shot', side: 1, n: pl, tn: sg, v: 4 }), 'Gegner: Die Plünderer beschießen die Burggarde (−4).', 'Kampfmeldung Beschuss, Mehrzahl');
-  gl(KBART.soul.f({ n: pl, tn: ms }), 'Seelenraub: Plünderer holen den Großen Ritterorden auf ihre Seite', 'Schlachtbericht: Verb und Fürwort');
+  gl(evTxt({ k: 'shot', side: 1, n: pl, tn: sg, v: 4 }), 'Gegner: Die Wüteriche beschießen die Burggarde (−4).', 'Kampfmeldung Beschuss, Mehrzahl');
+  gl(KBART.soul.f({ n: pl, tn: ms }), 'Seelenraub: Wüteriche holen den Großen Ritterorden auf ihre Seite', 'Schlachtbericht: Verb und Fürwort');
   /* jede Kampfmeldung für jede Einheit: Satz beginnt mit dem Namen, kein doppeltes Leerzeichen, kein „undefined“ */
   const arten = ['flee', 'rally', 'brk', 'rewind', 'use', 'revive', 'soul', 'terra', 'blink', 'boom', 'hit', 'shot', 'heal', ...Object.keys(VTXT)],
     schlecht = [];

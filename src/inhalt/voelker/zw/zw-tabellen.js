@@ -8,7 +8,7 @@ regVolkTeil('zw', {
   namensformen: { n: 'die Zwerge', g: 'der Zwerge', d: 'den Zwergen', a: 'die Zwerge', pl: true },
   /* Stufe 3 (19-stufe3.js): Element-Stein je Stufe-3-Einheit (F Feuer, I Wasser, B Luft, R Erde, D Dunkelheit;
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
-  stufe3stein: { zHD: 'F', zJG: 'R', zKK: 'F', zSR: 'B', zWF: 'R' },
+  stufe3stein: { zJG: 'R', zKK: 'F', zWF: 'R' },
   einzigartig: 'zJG',
   /* Startheer (30-state.js startHeer): Hellebardiere und Repetierarmbrust */
   startheer: ['zHB', 'zRA'],
@@ -46,7 +46,7 @@ regVolkTeil('zw', {
     ic: 'b-shield',
     place: 'igel',
     n: 'Eisenwall',
-    d: 'Das Fußvolk steht als Mauer vor Schützen und Geschützen, die Reiterei wartet, bis der Feind an der Mauer gebunden ist, und bricht dann ein. Schützen und Geschütze haben 25 % mehr Munition.',
+    d: 'Das Fußvolk steht als Mauer vor Schützen und Geschützen, Dampfwagen, Festungen und Reiterei warten, bis der Feind an der Mauer gebunden ist, und brechen dann ein. Schützen und Geschütze haben 25 % mehr Munition.',
     fit: R => svOk(R.rng >= 2 && R.foot >= 2, 2 + R.rng + R.foot / 2, `${R.foot} Regimenter Fußvolk decken ${R.rng} Schützen und Geschütze`, 'braucht 2 Schützen- oder Geschützregimenter und 2 Regimenter Fußvolk'),
     pk: u => {
       const r = roleOf(u);
@@ -108,7 +108,8 @@ regVolkTeil('zw', {
     zTA: ['#b0b4ba', 'anvil'],
     zAG: ['#e8c04a', 'crown'],
     zKC: ['#e0b030', 'wing'],
-    zBK: ['#e8c04a', 'gear']
+    zBK: ['#e8c04a', 'gear'],
+    zPR: ['#b0b4ba', 'anvil']
   },
   /* Farben der Helden-Bilder (40-chrpix.js): sk Haut, hr Haar, mt Metall, cl Stoff, ac Zier, ey Augen */
   heldfarben: { sk: '#e6b48c', hr: '#8e4420', mt: '#a4abb2', cl: '#3c5a8a', fur: '#8a6a3a', ac: '#d9b04a', ey: '#2a3a5a' },

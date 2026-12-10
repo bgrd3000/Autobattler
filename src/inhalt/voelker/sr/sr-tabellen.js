@@ -6,6 +6,8 @@ regVolkTeil('sr', {
   namensformen: { n: 'das Sonnenreich', g: 'des Sonnenreichs', d: 'dem Sonnenreich', a: 'das Sonnenreich', pl: false },
   /* Stufe 3: die Steine stehen an den Einheiten (needEl); einzigartig ist die Garde */
   einzigartig: 'sES',
+  /* Start-Armee (30-state.js: startHeer) */
+  startheer: ['sSP', 'sDW'],
   /* Fähigkeit je Helden-Artefakt (33-held-art.js) */
   heldenartefakte: {
     xSR1: { shield: 1 } /* Narbenschild */,

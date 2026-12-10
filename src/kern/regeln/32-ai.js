@@ -215,6 +215,7 @@ function aiBuild(ai, r) {
         for (let j = i + 1; j < us.length; j++)
           if (test(us[i], us[j]) && regelOk(us[i], us[j])) {
             fn(us[i], us[j]);
+            rareKombi(us[i], us);
             us.splice(j, 1);
             again = true;
             break outer;

@@ -8,10 +8,11 @@ regVolkTeil('ba', {
   namensformen: { n: 'die Barbaren', g: 'der Barbaren', d: 'den Barbaren', a: 'die Barbaren', pl: true },
   /* Stufe 3 (19-stufe3.js): Element-Stein je Stufe-3-Einheit (F Feuer, I Wasser, B Luft, R Erde, D Dunkelheit;
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
-  stufe3stein: { bAG: 'D', bBK: 'R', bBS: 'F', bGH: 'R', bKW: 'R' },
-  einzigartig: 'bBK',
+  stufe3stein: { bBE: 'F', bKW: 'R', bSB: 'R' },
+  /* keine einzigartige Einheit (Florens, 10.12.: „Keine“) */
+  einzigartig: '',
   /* Startheer (30-state.js startHeer): Plünderer und Speerträger */
-  startheer: ['bPL', 'bSP'],
+  startheer: ['bAX', 'bSP'],
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
   charaktere: {
     bRF: { fac: 'ba', n: 'Sippenführer', rk: 1, need: ['l', 't'], ic: 'u-axe', fx: { atk: 1 } },

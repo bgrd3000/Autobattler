@@ -8,7 +8,7 @@ regVolkTeil('de', {
   namensformen: { n: 'die Dunkelelfen', g: 'der Dunkelelfen', d: 'den Dunkelelfen', a: 'die Dunkelelfen', pl: true },
   /* Stufe 3 (19-stufe3.js): Element-Stein je Stufe-3-Einheit (F Feuer, I Wasser, B Luft, R Erde, D Dunkelheit;
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
-  stufe3stein: { eGG: 'D', eHA: 'B', eSG: 'B', eSV: 'D', eUP: 'I' },
+  stufe3stein: { eHA: 'B', eSV: 'D', eUP: 'I' },
   einzigartig: 'eUP',
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
   charaktere: {

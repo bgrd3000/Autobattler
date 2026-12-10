@@ -513,8 +513,8 @@ const MSFX = {
 };
 /* Einheit → Geschoss-Stil */
 const MSTYU = {
-  bGR: 'ghost', bAR: 'ancestor', bAG: 'spirit',
-  eAK: 'arcane', eHK: 'moon', eSV: 'shadow', eGG: 'gaze', eTR: 'boulder',
+  bGR: 'ghost', bAR: 'ancestor',
+  eAK: 'arcane', eHK: 'moon', eSV: 'shadow', eTR: 'boulder',
   zGB: 'rune', hMA: 'starbolt', hHM: 'prism',
   SGE: 'lightning', BSH: 'wail'
 };

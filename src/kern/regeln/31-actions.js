@@ -229,6 +229,11 @@ function combineA() {
   S.units = S.units.filter(u => u !== b);
   S.selU = [a.uid];
   S.msg = `Kombiniert: ${uname(a.t, a.el)} (Stufe ${U[a.t].tier}) – neu, ohne Stern; Erfahrung sammelt es in der Schlacht.${gearMsg(zur)}`;
+  /* Steine hoher Güte: auch beim Kombinieren Chance auf eine seltene Einheit (18-rare.js) */
+  if (rareKombi(a, S.units)) {
+    S.rareNew = { uid: a.uid, base: k };
+    S.msg = `<span class="rmsg">✦ <b>Seltene Einheit!</b> Statt ${U[k].n}: <b>${U[a.t].n}</b></span>`;
+  }
 }
 function reserve() {
   const u = gu(S.selU[0]);

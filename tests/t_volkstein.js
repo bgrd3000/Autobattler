@@ -7,7 +7,7 @@
   const LS = {};
   globalThis.localStorage = { getItem: k => (k in LS ? LS[k] : null), setItem: (k, v) => { LS[k] = String(v); }, removeItem: k => delete LS[k] };
   chk(U.gWJ.needEl === 'D' && U.gUR.needEl === 'D', 'Wilder Jäger und Uralter brauchen einen Dunkelheit-Stein');
-  chk(U.gWK.needEl === 'I' && U.gEJ.needEl === 'I' && U.rKT.needEl === 'R' && U.rMH.needEl === 'R', 'Wiederkehr und Ewige Jagd: Wasser; Krötenthron und Moorhydra: Erde');
+  chk(U.gNS.needEl === 'I' && U.rKT.needEl === 'R', 'Nebelschar: Wasser; Krötenthron: Erde');
   chk(Object.keys(U).every(k => !U[k].needEl || ESK.includes(U[k].needEl)), 'nur Grundsteine verlangt (kommen im Draft häufig)');
   chk(Object.keys(U).every(k => !U[k].needEl || RES[U[k].needEl]), 'jeder verlangte Stein existiert');
   cfgStore({ n: 2, nb: 4, facs: FK.slice(), seat: [], army: 'T' });
@@ -17,14 +17,14 @@
   S.phase = 'build';
   S.units = S.units.filter(isK);
   S.stash = [];
-  const a = mk('gRR', ''),
+  const a = mk('gKW', ''),
     b = mk('gFJ', '');
   a.s = b.s = 2; /* ★ aus Erfahrung (31-erfahrung.js) */
   S.units.push(a, b);
   const line = () => buildOpts({}, armyPairs()).find(x => /Wilde Jäger/.test(x)) || '';
   chk(/ disabled/.test(line()) && /Dunkelheit-Stein/.test(line()) && /fehlt/.test(line()), 'Paar-Liste ohne Stein: gesperrt, nennt den Stein');
   click('pku', 'c' + a.uid + ',' + b.uid);
-  chk(S.units.some(u => u.t === 'gRR'), 'ohne Stein wird nicht kombiniert');
+  chk(S.units.some(u => u.t === 'gKW'), 'ohne Stein wird nicht kombiniert');
   take({ type: 'st', k: 'D', q: 1 });
   chk(!/ disabled/.test(line()) && !/fehlt/.test(line()), 'Paar-Liste mit Stein: frei');
   click('pku', 'c' + a.uid + ',' + b.uid);

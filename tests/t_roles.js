@@ -7,22 +7,24 @@
   chk(!U.eSI && !Object.values(RECF.de).includes('eSI'), 'Sirenen entfallen, ihr Steinpaar baut nichts');
   /* Grundsätze für den Bestand: je Volk Speere auf Stufe 1 und 2; Stufe 1 alle Rollen außer Karree/Flieger (Hochelfen ohne Horde) */
   const has = (f, r, tier) => UL.some(t => U[t].fac === f && ROLE[t] === r && !U[t].rare && U[t].tier === tier);
-  chk(FK.every(f => has(f, 'speere', 1)) && FK.every(f => has(f, 'speere', 2)), 'Speere auf Stufe 1 und 2');
+  /* Moorbrut ohne Speere (Florens, 10.12.: „Ohne Speere ist gewollt“) */
+  const OHNE_SPEERE = ['mb'];
+  chk(FK.filter(f => !OHNE_SPEERE.includes(f)).every(f => has(f, 'speere', 1) && has(f, 'speere', 2)), 'Speere auf Stufe 1 und 2 (außer Moorbrut)');
   /* „Alle Rollen auf Stufe 1“ gilt nicht mehr (Florens, 9.12., 23:01: „gilt nicht mehr, zugunsten von mehr Schärfe“);
      jedes Volk hat auf Stufe 1 aber noch eine breite Auswahl */
   const rl1 = f => new Set(Object.keys(U).filter(t => U[t].fac === f && U[t].tier === 1 && !U[t].king && !U[t].cre && !U[t].rare && !U[t].rsec).map(t => ROLE[t])).size;
   /* Zwerge (Auftrag B, „Profil vor Rollen“): Speere + fünf weitere Rollen genügen */
-  chk(FK.every(f => rl1(f) >= 6), 'Stufe 1: mindestens sechs Rollen je Volk – alle Völker geschärft (D/E, 10.12.) (' + FK.map(f => f + ' ' + rl1(f)).join(', ') + ')');
+  chk(FK.every(f => rl1(f) >= 5), 'Stufe 1: mindestens fünf Rollen je Volk – Bäume nach Florens (10.12.) (' + FK.map(f => f + ' ' + rl1(f)).join(', ') + ')');
   /* Rolle bestimmt das Verhalten, nicht die geerbte Reichweite */
-  chk(['hKU', 'hSS', 'zSR', 'eSG', 'bBS', 'eUP'].every(t => !isRanged(t) && fireMode(t) === 'approach'), 'Reiterei mit Feuerwaffe feuert im Anmarsch und ist kein Schütze');
+  chk(['hKU', 'hSS', 'eUP'].every(t => !isRanged(t) && fireMode(t) === 'approach'), 'Reiterei mit Feuerwaffe feuert im Anmarsch und ist kein Schütze');
   chk(['hKA', 'hGK'].every(t => kindOf({ t, side: 0 }) === 'wall'), 'Stachelkarree und Großes Karree stehen als Wall');
-  chk(['oGS', 'eGG', 'zWF'].every(t => U[t].heal && !isRanged(t)), 'Kämpfer mit Heilung bleiben Kämpfer');
+  chk(['oGS', 'zWF'].every(t => U[t].heal && !isRanged(t)), 'Kämpfer mit Heilung bleiben Kämpfer');
   chk(ammoOf('hKU') === APF.am && ammoOf('ePG') > APF.am, 'Anmarsch: wenige Schüsse, Flieger volle Munition');
-  chk(kindOf({ t: 'eSK', side: 0 }) === 'jaeger' && kindOf({ t: 'eHA', side: 0 }) === 'flieger', 'Schattenklingen jagen, Harpyien fliegen');
-  chk(U.oQR.cls === 'cav' && bodyOf('oQR') === 'cav' && U.bBK.cls === 'beast' && bodyOf('bBK') === 'beast', 'Körper: Questritter reiten, Bestienkönig ist ein Ungeheuer');
-  chk(fmOf('ePH') === 'line' && fmOf('zES') === 'tight' && fmOf('zJG') === 'tight' && fmOf('hPI') === 'square', 'Formationen nach Rolle');
+  chk(kindOf({ t: 'bHU', side: 0 }) === 'jaeger' && kindOf({ t: 'eHA', side: 0 }) === 'flieger', 'Kriegshunde jagen, Harpyien fliegen');
+  chk(U.oQR.cls === 'cav' && bodyOf('oQR') === 'cav' && U.bSB.cls === 'beast' && bodyOf('bSB') === 'beast', 'Körper: Questritter reiten, Schreckensbär ist ein Tier');
+  chk(fmOf('eMY') === 'line' && fmOf('zES') === 'tight' && fmOf('zJG') === 'tight' && fmOf('hPI') === 'square', 'Formationen nach Rolle');
   chk(Object.keys(UBILD).every(c => U[c] && RL[ROLE[c]] && (U[c].par ? COMBO[ckey(...U[c].par)] === c : Object.values(RECF[U[c].fac]).includes(c))), 'neue Einheiten mit Rezept bzw. Eltern (' + Object.keys(UBILD).length + ')');
-  chk(U.bPL.n === 'Plünderer' && !U.bPL.rng && fmOf('bPL') === 'horde', 'Plünderer sind Horde');
+  chk(fmOf('rMR') === 'horde', 'Moorratten sind Horde');
   /* Abilities: Rolle steht zuerst auf der Karte */
   chk(abilList(U.hKU)[0][0] === 'Rolle Schwere Reiterei', 'Einheitenkarte nennt die Rolle');
   /* Schlacht: Kürassiere reiten an statt hinten zu schießen */

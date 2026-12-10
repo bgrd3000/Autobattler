@@ -35,11 +35,11 @@ click('restart');click('fac','zw');click('autoD');
 {const L=Object.keys(U).filter(t=>U[t].lpm);chk(L.length>100&&L.every(t=>U[t].hp===Math.max(1,Math.round(U[t].tr*U[t].lpm))),'LP = Mann × LP je Mann ('+L.length+' Einheiten)');
  chk(Object.keys(HORDE).every(t=>U[t].tr===HORDE[t]&&U[t].tr>=80&&U[t].lpm<1),'Horden: viele schwache Mann');}
 // Formationen: fest im Profil, Plätze im Rahmen und ohne Doppelbelegung
-{chk(fmOf('oHR')==='wedge'&&fmOf('hLA')==='wedge'&&fmOf('eSG')!=='wedge','schwere Reiterei im Keil, Sturmwagen nicht');
+{chk(fmOf('oHR')==='wedge'&&fmOf('hLA')==='wedge'&&fmOf('bBE')!=='wedge','schwere Reiterei im Keil, Bärenreiter nicht');
  chk(fmOf('hGK')==='square'&&fmOf('hKA')==='square','Karree');
  chk(fmOf('ePE')==='skirm'&&fmOf('eKS')==='skirm','Plänkler');
- chk(fmOf('bPL')==='horde','Horde');
- chk(fmOf('bSM')==='tight'&&fmOf('hAK')==='line','Schildwall, Linie');
+ chk(fmOf('rMR')==='horde','Horde');
+ chk(fmOf('bKH')==='tight'&&fmOf('hAK')==='line','Schildwall, Linie');
  let bad=0;for(const t in U){const B=U[t];if(B.king||B.cre||isSingle(t))continue;for(const n of [1,3,7,10,23,45,100]){const F=formOf(t,n),seen=new Set();for(let i=0;i<n;i++){const [x,y]=fmSlot(F.fm,i,n,F.f,F.rk),k=x.toFixed(2)+','+y.toFixed(2);if(x<0||y<0||x>F.f||y>F.rk||seen.has(k))bad++;seen.add(k)}}}
  chk(bad===0,'Formationsplätze gültig ('+bad+' Fehler)');
  chk(formOf('hGK',38,4).fm==='line','in der Marschkolonne (Furt) keine Sonderform');}

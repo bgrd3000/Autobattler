@@ -66,6 +66,16 @@ function rareMake(c, R) {
 const isRareU = t => !!(U[t] && U[t].rare);
 /* Chance auf eine seltene Einheit bei Güte q (◆) */
 const rareP = q => ((q || 0) < RAREMIN ? 0 : Math.min(RAREMAX, RAREQ * (q - RAREMIN + 1)));
+/* Würfelt beim Kombinieren (Florens, 10.12.: „Auch beim Kombinieren“): ist das neue Regiment Quelle einer seltenen
+   Einheit (src, auch Stufe 2), wird es mit derselben Chance wie beim Bauen – nach seiner Güte – zu ihr. Gibt sie zurück. */
+function rareKombi(u, units) {
+  const rt = rareOf(u.t, u.q, units);
+  if (rt) {
+    u.t = rt;
+    u.el = U[rt].el || '';
+  }
+  return rt;
+}
 /* Würfelt beim Bauen: seltene Einheit statt t – oder null. units = das Heer (je seltene Einheit höchstens eine) */
 function rareOf(t, q, units) {
   const L = (RSRC[t] || []).filter(c => U[c] && !(units || []).some(u => u.t === c)),

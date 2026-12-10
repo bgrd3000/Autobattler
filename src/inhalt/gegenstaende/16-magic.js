@@ -202,11 +202,9 @@ FXN.spell = k => (SPL[k] ? `Zauber ${SPL[k].n}: ${SPL[k].d(CHLV)}` : '');
 const MAGU = {
   bGR: '#a6f0ef',
   bAR: '#a6f0ef',
-  bAG: '#cdfaf8',
   eAK: '#c08aff',
   eHK: '#dfe8ff',
   eSV: '#8a6bb8',
-  eGG: '#6fdc7a',
   eTR: '#c08a4f',
   zGB: '#a6f0ef',
   hMA: '#ffe27a',

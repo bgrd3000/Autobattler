@@ -52,8 +52,6 @@
     dis: 1,
     units: {
       sSP: { n: 'Schuppenspeere', r: 'eh', role: 'speere', hp: 34, atk: 3, arm: 2, ini: 4, val: 3, spd: 4.4, cls: 'foot', tr: 40, rk: 4, meta: ['camp'], pike: 2, salve: 1, wp: 'spear', ic: 'spear+sun', dx: 'Junge Echsen mit langem Speer und zwei Wurfspeeren am Schild' },
-      sSS: { n: 'Schildschuppen', r: 'el', role: 'linie', hp: 36, atk: 4, arm: 3, ini: 4, val: 3, spd: 4.4, cls: 'foot', tr: 36, rk: 4, meta: ['drill'], salve: 1, wp: 'sword', ic: 'b:pavise|sword', dx: 'Der Kern jedes Glieds: großer Schild, kurze Klinge, zwei Wurfspeere' },
-      sSL: { n: 'Schleuderer', r: 'lt', role: 'plaenkler', hp: 16, atk: 3, arm: 0, ini: 6, val: 2, spd: 6, cls: 'foot', tr: 30, rk: 3, meta: ['hunt'], skir: 1, rng: 1.8, wp: 'jav', ic: 'r:rock', dx: 'Flinke Echsen mit Steinschleudern, die vor der Linie schwärmen' },
       sDW: { n: 'Dornwerfer', r: 'hn', role: 'schuetzen', hp: 20, atk: 4, arm: 1, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 24, rk: 3, meta: ['hunt'], rng: 2.6, wp: 'xbow', ic: 'xbow+sun', dx: 'Armbrüste, die eiserne Dornen durch Schild und Schuppe treiben' },
       sLA: { n: 'Läufer', r: 'lo', role: 'leicht', hp: 24, atk: 3, arm: 1, ini: 7, val: 3, spd: 8.5, cls: 'cav', tr: 16, rk: 2, meta: ['recon'], hunt: 1, wp: 'jav', mnt: 'raptor', ic: 'm:raptor|spear', dx: 'Späher auf schnellen Läufer-Echsen' },
       sAS: { n: 'Altschuppen', r: 'et', role: 'schwer', hp: 40, atk: 5, arm: 4, ini: 3, val: 4, spd: 3.6, cls: 'heavy', tr: 24, rk: 4, meta: ['drill'], steady: 1, wp: 'spear', ic: 'b:helm|spear', dx: 'Die Ältesten mit grauen Schuppen stehen im letzten Glied – und weichen nie' },
@@ -61,28 +59,26 @@
       sZD: { n: 'Zeichendeuter', r: 'ku', role: 'magier', hp: 18, atk: 1, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 10, rk: 3, meta: ['weather'], heal: 2, warm: 1, wp: 'staff', ic: 'b:sun|staff', dx: 'Liest Himmel und Wind – und hält mit Glutschalen die Kaltblüter warm' },
       sHE: { n: 'Hornechse', r: 'co', role: 'monster', hp: 40, atk: 6, arm: 3, ini: 3, val: 4, spd: 5.5, cls: 'beast', tr: 6, rk: 2, meta: ['scent'], impact: 1, charge: 1, bk: 'horn', wp: '', ic: 'hornbeast', dx: 'Eine gepanzerte Echse mit drei Hörnern, groß wie ein Ochsengespann' },
       /* Stufe 2 */
-      sPW: { n: 'Panzerwall', par: ['sSP', 'sSS'], role: 'karree', hp: 56, turtle: 1, wp: 'spear', icon: 'wall', ic: 'x:pavise', dx: 'Schilde oben, vorn und an den Seiten – ein Glied wie eine Schildkröte' },
+      sPW: { n: 'Panzerwall', par: ['sSP', 'sSP'], role: 'karree', hp: 56, turtle: 1, wp: 'spear', icon: 'wall', ic: 'x:pavise', dx: 'zwei Glieder Schuppenspeere – Schilde oben, vorn und an den Seiten, wie eine Schildkröte' },
       sPS: { n: 'Pfahlspeere', par: ['sSP', 'sDW'], role: 'speere', hp: 44, pike: 3, salve: 1, wp: 'spear', icon: 'shspear', ic: 'x:spear', dx: 'Speere hinter eingerammten Pfählen – Reiter laufen sich auf' },
-      sKS: { n: 'Kernschuppen', par: ['sSS', 'sAS'], role: 'linie', hp: 50, salve: 1, steady: 1, wp: 'sword', icon: 'shield', ic: 'b:pavise|helm', dx: 'Das Elite-Glied: Veteranen mit Schild und Wurfspeer' },
-      sSV: { n: 'Salvenreihe', par: ['sDW', 'sSS'], role: 'schuetzen', hp: 38, rng: 2.6, salve: 1, haste: 0.15, wp: 'xbow', icon: 'bolts', ic: 't:xbow', dx: 'Armbrust und Wurfspeer im Wechsel – die Reihe schießt, bis der Feind da ist, und wirft dann' },
-      sSW: { n: 'Steinwerfer', par: ['sBB', 'sSL'], role: 'artillerie', splash: 1, rng: 4.6, cls: 'siege', tr: 4, ic: 'engine+rock', dx: 'Ein Wurfarm, der Felsbrocken in dichte Blöcke schleudert' },
-      sRR: { n: 'Raptorenrudel', par: ['sLA', 'sHE'], role: 'leicht', hp: 40, hunt: 2, cls: 'beast', bk: 'raptor', tr: 10, wp: '', icon: 'claws', ic: 't:claws', dx: 'Ein Rudel ungezähmter Läufer, das Fliehende jagt' },
-      sPR: { n: 'Panzerreiter', par: ['sLA', 'sAS'], role: 'reiter', hp: 52, charge: 1, impact: 1, mnt: 'raptorH', wp: 'spear', icon: 'lance', ic: 'm:raptor|pole', dx: 'Schwere Echsen in Schuppenpanzern auf gepanzerten Läufern' },
+      sKS: { n: 'Kernschuppen', par: ['sAS', 'sAS'], role: 'linie', hp: 50, salve: 1, steady: 1, wp: 'sword', icon: 'shield', ic: 'b:pavise|helm', dx: 'Das Elite-Glied: Altschuppen mit Schild und Wurfspeer' },
+      sSW: { n: 'Steinwerfer', par: ['sBB', 'sBB'], role: 'artillerie', splash: 1, rng: 4.6, cls: 'siege', tr: 4, ic: 'engine+rock', dx: 'Ein Wurfarm, der Felsbrocken in dichte Blöcke schleudert' },
+      sRR: { n: 'Raptorenrudel', par: ['sHE', 'sHE'], role: 'leicht', hp: 40, hunt: 2, cls: 'beast', bk: 'raptor', tr: 10, wp: '', icon: 'claws', ic: 't:claws', dx: 'Ein Rudel ungezähmter Läufer, das Fliehende jagt' },
+      sPR: { n: 'Panzerreiter', par: ['sLA', 'sLA'], role: 'reiter', hp: 52, charge: 1, impact: 1, mnt: 'raptorH', wp: 'spear', icon: 'lance', ic: 'm:raptor|pole', dx: 'Schwere Echsen in Schuppenpanzern auf gepanzerten Läufern' },
       sSO: { n: 'Sonnenwächter', par: ['sZD', 'sAS'], role: 'schwer', warm: 1, holy: 1, cls: 'heavy', wp: 'pole', icon: 'sun', ic: 'b:sun|pole', dx: 'Tempelwachen mit Glutbecken an den Stangen – in ihrer Nähe ist es immer Mittag' },
       /* Stufe 3: brauchen beim Kombinieren einen Element-Stein (needEl, 19-volk.js) */
       sES: { n: 'Die Erste Schuppe', par: ['sKS', 'sPW'], role: 'linie', needEl: 'R', unbr: 1, salve: 1, steady: 1, wp: 'sword', icon: 'xcrown', ic: 'k:pavise', dx: 'Die Garde des Sonnenthrons. Kein Glied der Ersten Schuppe ist je gewichen' },
-      sSM: { n: 'Die Schuppenmauer', par: ['sPW', 'sPS'], role: 'karree', needEl: 'R', turtle: 1, steady: 1, push: 1, wp: 'spear', icon: 'wall', ic: 'k:pavise+spear', dx: 'Eine wandernde Mauer aus Schilden und Speeren, die jeden Angreifer zurückwirft' },
-      sGG: { n: 'Das Große Geschütz', par: ['sSW', 'sSV'], role: 'artillerie', needEl: 'F', splash: 1, stun: 1, rng: 5, cls: 'siege', tr: 4, icon: 'ballista', ic: 'k:ballista', dx: 'Ein Wurfgeschütz so groß wie ein Turm; wo es einschlägt, steht keiner mehr' },
+      sGG: { n: 'Das Große Geschütz', par: ['sSW', 'sSW'], role: 'artillerie', needEl: 'F', splash: 1, stun: 1, rng: 5, cls: 'siege', tr: 4, icon: 'ballista', ic: 'k:ballista', dx: 'Ein Wurfgeschütz so groß wie ein Turm; wo es einschlägt, steht keiner mehr' },
       sHK: { n: 'Der Hornkönig', par: ['sSO', 'sRR'], role: 'monster', needEl: 'F', fear: 1, warm: 1, impact: 1, cls: 'beast', bk: 'horn', big: 1.4, tr: 4, wp: '', icon: 'xcrown', ic: 'k:hornbeast', dx: 'Der Priesterkönig auf einer riesigen Hornechse, unter einem Sonnenschirm aus Gold' }
     },
     crit: { sAS: { crit: 0.15, drop: 'steady' } },
     rare: {
       sFE: { k: 'fa', role: 'leicht', beiname: 'auf Feuerechsen', n: 'Feuerechsenreiter', base: 'sLA', src: ['sLA', 'sHE', 'sZD'], x: { burn: 1 }, ab: ['Feuerspucker', 'Treffer setzen in Brand'], ic: 'm:raptor|flame', dx: 'Läufer, deren Reittiere Glut aus dem Maul spucken' },
-      sGS: { k: 'fa', role: 'plaenkler', beiname: 'aus dem Sand', n: 'Sandschleicher', base: 'sSL', src: ['sSL', 'sDW', 'sLA'], x: { blink: 1 }, ab: ['Aus dem Sand', 'taucht alle 7 s neben dem schwächsten Gegner auf'], ic: 'dagger+sun', dx: 'Echsen, die sich im Sand eingraben und hinter den Linien auftauchen' },
+      sGS: { k: 'fa', role: 'plaenkler', beiname: 'aus dem Sand', n: 'Sandschleicher', base: 'sDW', src: ['sDW', 'sLA'], x: { blink: 1 }, ab: ['Aus dem Sand', 'taucht alle 7 s neben dem schwächsten Gegner auf'], ic: 'dagger+sun', dx: 'Echsen, die sich im Sand eingraben und hinter den Linien auftauchen' },
       sTB: { k: 'we', role: 'monster', beiname: 'des Tempels', n: 'Tempelbulle', base: 'sHE', src: ['sHE', 'sAS', 'sSP'], st: { atk: 2 }, ab: ['Goldhorn', '+2 Angriff'], ic: 'hornbeast+sun', dx: 'Eine heilige Hornechse mit vergoldeten Hörnern' },
       sSG: { k: 'we', role: 'artillerie', beiname: 'des Sonnenspiegels', n: 'Sonnenspiegel', base: 'sBB', src: ['sBB', 'sZD', 'sDW'], hpF: 1.3, ab: ['Brennglas', '+30 % LP'], ic: 'engine+sun', dx: 'Ein Geschütz mit einem Spiegel aus poliertem Gold, der das Licht bündelt' },
-      sOR: { k: 'sl', role: 'magier', beiname: 'des Orakels', n: 'Sonnenorakel', base: 'sZD', src: ['sZD', 'sSS', 'sSL'], xs: ['a'], ab: ['Prophezeiung', 'trägt zusätzlich ein ✦ Artefakt'], ic: 'eye+sun', dx: 'Eine uralte Seherin, die das Ende jeder Schlacht schon kennt' },
-      sFL: { k: 'ne', role: 'flieger', beiname: 'auf Flugechsen', n: 'Flugechsenreiter', base: 'ePG', src: ['sLA', 'sSL', 'sDW'], ab: ['Neu im Heer', 'Flieger – sonst fliegt keine Echse'], ic: 'm:falcon|sun', dx: 'Leichte Echsen auf ledrigen Flugechsen' }
+      sOR: { k: 'sl', role: 'magier', beiname: 'des Orakels', n: 'Sonnenorakel', base: 'sZD', src: ['sZD'], xs: ['a'], ab: ['Prophezeiung', 'trägt zusätzlich ein ✦ Artefakt'], ic: 'eye+sun', dx: 'Eine uralte Seherin, die das Ende jeder Schlacht schon kennt' },
+      sFL: { k: 'ne', role: 'flieger', beiname: 'auf Flugechsen', n: 'Flugechsenreiter', base: 'ePG', src: ['sLA', 'sDW'], ab: ['Neu im Heer', 'Flieger – sonst fliegt keine Echse'], ic: 'm:falcon|sun', dx: 'Leichte Echsen auf ledrigen Flugechsen' }
     },
     chars: {
       sGF: { fac: 'sr', n: 'Gliedführer', rk: 1, need: ['t', 'l'], ic: 'ic-SI', fx: { arm: 1 } },

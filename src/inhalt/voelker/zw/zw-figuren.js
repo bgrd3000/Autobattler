@@ -47,6 +47,14 @@ RF('zAG', (g, r, s, fr) =>
 );
 /* Greifenreiter: Greif (oben) mit Zwerg in Gold */
 RF('zKC', (g, r, s, fr) => rkGriffin(g, r, { ...s, w: 'spear' }, fr, { man: { noLook: 1 } }));
+/* Panzerreiter: Zwerg in Vollplatte auf gepanzertem Bergross, Lanze */
+RF('zPR', (g, r, s, fr) =>
+  RKIT.mounted(g, r, s, fr, 'horse', {
+    hc: '#5a4a3a',
+    onMount: (g, r) => gfEll(g, 0, 0.25 * r, 0.62 * r, 0.9 * r, '#8a8e94', 0, 1),
+    post: (g, r) => RKIT.plate(g, r, '#9a9ea4', 0.6, 0.36)
+  })
+);
 /* Bolzenkarren: Skorpion auf Rädern mit Messingbeschlägen */
 RF('zBK', (g, r, s, fr) => {
   g.save();

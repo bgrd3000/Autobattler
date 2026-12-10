@@ -19,7 +19,7 @@ const k1=mk('KNG');k1.pos={x:40,y:75};k1.kr=1;k1.ins=[];const k2=mk('KNG');k2.po
 const res=simulate([...A,k1],[...E,k2],true,null,null,{ords:[['joust'],['volley']]});chk(res&&res.out,'Kampf mit Banner/Dunkel/Befehlen: '+res.out);
 // alle neuen Einheiten in Kämpfen
 let bad=0;for(const F of ['or','he']){const L=Object.keys(U).filter(t=>U[t].fac===F&&!U[t].cre);
- for(let i=0;i<L.length;i+=4){const p=L.slice(i,i+4).map(t=>mk(t)),q=['bAX','eHO','zHB','bPL'].map(t=>mk(t));
+ for(let i=0;i<L.length;i+=4){const p=L.slice(i,i+4).map(t=>mk(t)),q=['bAX','eHO','zHB','bSP'].map(t=>mk(t));
   p.forEach((x,j)=>x.pos={x:10+j*15,y:60});q.forEach((x,j)=>x.pos={x:10+j*15,y:30});
   const K1=mk('KNG');K1.pos={x:40,y:75};K1.kr=1;K1.ins=[];const K2=mk('KNG');K2.pos={x:40,y:10};K2.kr=1;K2.ins=[];
   try{const z=simulate([...p,K1],[...q,K2],true);if(!z.out)bad++}catch(e){bad++;console.log(e.message,L.slice(i,i+4))}}}
@@ -29,9 +29,9 @@ for(const F of FK){click('restart');click('fac',F);click('autoD');chk(!/undefine
 // Spuren (38-gfx-tracks): Art je Einheit
 {const byN=n=>Object.keys(U).find(t=>U[t].n===n);
  chk(trkKind(byN('Pegasusreiter'))===null&&trkKind('MGO')===null&&trkKind('WYR')==='snake','Spuren: Flieger/Windhose keine, Seeschlange kriecht');
- chk(trkKind(byN('Steppenreiter'))==='hoof'&&trkKind(byN('Sturmwagen'))==='chariot'&&trkKind(byN('Bronzekanone'))==='wheel','Spuren: Hufe, Streitwagen, Räder');
- chk(trkKind(byN('Kriegshunde'))==='paw'&&trkKind(byN('Berggigant'))==='giant'&&trkKind(byN('Plünderer'))==='foot'&&trkKind(byN('Schildträger'))==='boot','Spuren: Tatzen, Riesen, Füße, Stiefel');
- chk(trkKind(byN('Plünderer'),true)===null&&Object.keys(U).every(t=>{const k=trkKind(t);return k===null||k==='chariot'||TRK_STEP[k]}),'Spuren: Geister keine, alle Arten bekannt');}
+ chk(trkKind(byN('Steppenreiter'))==='hoof'&&trkKind(byN('Bronzekanone'))==='wheel','Spuren: Hufe, Räder');
+ chk(trkKind(byN('Kriegshunde'))==='paw'&&trkKind(byN('Berggigant'))==='giant'&&trkKind(byN('Axtkrieger'))==='foot'&&trkKind(byN('Schildträger'))==='boot','Spuren: Tatzen, Riesen, Füße, Stiefel');
+ chk(trkKind(byN('Axtkrieger'),true)===null&&Object.keys(U).every(t=>{const k=trkKind(t);return k===null||k==='chariot'||TRK_STEP[k]}),'Spuren: Geister keine, alle Arten bekannt');}
 // Aufklärer dürfen ins Vorfeld (SCOUT_Y vor dem Streifen), alle anderen nicht
 for (const lat of [0,4]) {click('restart');click('fac','zw');click('autoD');S.map.v=(S.map.v&3)|lat;S.units=S.units.filter(isK);
  const sc=mk(Object.keys(U).find(t=>U[t].fac==='zw'&&U[t].tier===1&&isScout(t)),''),nf=mk(Object.keys(U).find(t=>U[t].fac==='zw'&&U[t].tier===1&&!isScout(t)&&U[t].cls==='foot'),'');S.units.push(sc,nf);

@@ -10,6 +10,8 @@ regVolkTeil('mb', {
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   stufe3stein: { rFW: 'B', rGA: 'I' },
   einzigartig: 'rKT',
+  /* Start-Armee (30-state.js: startHeer) */
+  startheer: ['rMR', 'rBR'],
   /* Fähigkeit je Helden-Artefakt (33-held-art.js) */
   heldenartefakte: {
     /* Moorbrut */
@@ -80,8 +82,6 @@ regVolkTeil('mb', {
         'Bestien und Schwarm',
         [
           `Krötenthron: ruft alle ${q.sumT} s eine Rattenflut (halbe Horde Moorratten, höchstens ${q.sumN} zugleich)`,
-          `Moorhydra: ein riesiges Tier mit fünf Köpfen – jeder weitere Kopf beißt ein eigenes Ziel und vergiftet es; Köpfe gehen mit den LP verloren und wachsen außerhalb des Nahkampfs nach (${pctT(q.regen)} LP alle 2 s)`,
-          'Der Rattenkönig: hundert verknotete Ratten, eine Horde, die Feinde das Fürchten lehrt'
         ]
       ]
     ],
