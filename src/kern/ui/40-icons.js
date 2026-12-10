@@ -277,9 +277,20 @@ function uIconsInit() {
         .join('')
   );
 }
-/* Feldzeichen über einem Regiment: Fahne in Volksform, Symbol (bei Kombis das Wappen), Sterne */
+/* Feldzeichen über einem Regiment als Kriegsbanner (Florens, 10.12., Multiple-Choice „A Kriegsbanner“,
+   claude/pixel-menues.md): Stange mit Spitze, Querstange mit Goldknäufen, Tuch in der Armee-Farbe mit Falten,
+   Saum in der Randfarbe der Stufe, Schwalbenschwanz mit Fransen; darauf das Rollen-Symbol mit dunklem Umriss
+   (bei Kombis Wappen und Zusatz, beim Lager sein Zeichen), Sterne und Element-Punkte. FLAG (Fahnenform je Volk)
+   bleibt für andere Stellen erhalten. */
 const FLAG = volkTeil('fahne');
 for (const f in VOLK) if (VOLK[f].flag) FLAG[f] = VOLK[f].flag;
+/* Farbe heller (f > 0) oder dunkler (f < 0) – für Falten und Glanz im Tuch */
+const banTon = (c, f) => {
+  const n = parseInt(String(c).slice(1), 16);
+  if (!/^#[0-9a-f]{6}$/i.test(c)) return c;
+  const t = v => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f))));
+  return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => t(v).toString(16).padStart(2, '0')).join('');
+};
 function bannerSVG(t, side, st, el0) {
   const T = U[t],
     fac = tokFac(T, side),
@@ -289,22 +300,30 @@ function bannerSVG(t, side, st, el0) {
     bd = badgeOf(t),
     mi = T.icon ? 'u-' + T.icon : baseOf(t),
     E = T.el || (el0 && EL[el0] ? el0 : '');
-  let h = `<svg viewBox="0 0 40 56"><rect x="4.2" y="3" width="2.4" height="52" rx="1" fill="#3a2414"/><rect x="4" y="5.2" width="34.5" height="2" rx="1" fill="#3a2414"/><circle cx="5.4" cy="3" r="2.6" fill="${rim}" stroke="#161d1f" stroke-width=".8"/>`;
-  /* Fahnentuch in eigener Gruppe: weht auf dem Spielfeld (CSS .tk .flg), Takt je Fahne versetzt */
+  /* Stange mit Spitze, Querstange mit Knäufen */
+  let h =
+    `<svg viewBox="0 0 40 56"><rect x="18.8" y="2" width="2.4" height="53" fill="#4a2f19"/><rect x="18.8" y="2" width=".8" height="53" fill="#7d5530"/>` +
+    `<path d="M19 2l1-2 1 2z" fill="#cdd8e2" stroke="#0f1416" stroke-width=".4"/><rect x="5" y="5" width="30" height="2.6" fill="#4a2f19"/><rect x="5" y="5" width="30" height=".8" fill="#9c6e40"/>` +
+    `<circle cx="5" cy="6.3" r="2" fill="${rim}" stroke="#0f1416" stroke-width=".7"/><circle cx="35" cy="6.3" r="2" fill="${rim}" stroke="#0f1416" stroke-width=".7"/>`;
+  /* Tuch in eigener Gruppe: weht auf dem Spielfeld (CSS .tk .flg), Takt je Fahne versetzt */
   h += `<g class="flg" style="animation-delay:-${(zufallBild() * 3).toFixed(2)}s">`;
-  h += `<path d="${FLAG[fac] || 'M7 7H37V34H7Z'}" fill="${fl}" stroke="${rim}" stroke-width="1.7" stroke-linejoin="round"/>`;
+  h += `<path d="M7 7.6H33V38L20 31.5 7 38Z" fill="${fl}" stroke="#0f1416" stroke-width="1"/>`;
+  h += `<path d="M12 7.6V35.5M27.5 7.6V35" stroke="${banTon(fl, -0.38)}" stroke-width="2.4" opacity=".55"/><path d="M9.5 7.6V36.5M23 7.6V33" stroke="${banTon(fl, 0.3)}" stroke-width="1.1" opacity=".45"/>`;
+  h += `<path d="M8.2 9H31.8V36L20 30.2 8.2 36Z" fill="none" stroke="${rim}" stroke-width="1.2"/>`;
   /* Rollen-Symbol (Florens 5.12., Prio 6 „Klarere Fahnen“: 40-rollen-symbole.js) – das Lager behält sein Zeichen */
   const rs = !T.king && typeof RSYM !== 'undefined' && RSYM[ROLE[t]];
   h += rs
-    ? `<svg x="10" y="8" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${ic}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${rs}</svg>`
+    ? `<svg x="11" y="10.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#0f1416" stroke-width="5">${rs}</g><g stroke="${ic}" stroke-width="2.6">${rs}</g></svg>`
     : bd
-      ? `<path d="M10 33L35 9.5" stroke="${rim}" stroke-width="2.6" stroke-linecap="round"/><use href="#${mi}" x="8.5" y="9" width="14" height="14" style="color:${ic}"/><use href="#${bd}" x="22.5" y="19" width="13" height="13" style="color:${ic}"/>`
-      : `<use href="#${T.king && FSH[fac] ? 'camp-' + fac : baseOf(t)}" x="11" y="9.5" width="22" height="22" style="color:${ic};--kb:${fl}"/>`;
+      ? `<path d="M10 29L30 10" stroke="${rim}" stroke-width="2.2" stroke-linecap="round"/><use href="#${mi}" x="9" y="9.5" width="12" height="12" style="color:${ic}"/><use href="#${bd}" x="19.5" y="17" width="11" height="11" style="color:${ic}"/>`
+      : `<use href="#${T.king && FSH[fac] ? 'camp-' + fac : baseOf(t)}" x="11" y="10" width="18" height="18" style="color:${ic};--kb:${fl}"/>`;
+  /* Fransen am Schwalbenschwanz */
+  h += `<path d="M7 38v2.5M10 36.5v2.5M13 35v2.5M16 33.5v2.5M24 33.5v2.5M27 35v2.5M30 36.5v2.5M33 38v2.5" stroke="${rim}" stroke-width=".9"/>`;
   if (st > 1)
-    h += `<text x="22" y="${bd ? 37 : 36}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#e8c46a" stroke="#161d1f" stroke-width="1.5" paint-order="stroke">${sternTxt(st)}</text>`;
+    h += `<text x="20" y="${bd ? 33 : 31}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#e8c46a" stroke="#161d1f" stroke-width="1.5" paint-order="stroke">${sternTxt(st)}</text>`;
   if (E)
     [...new Set(E)].slice(0, 2).forEach((c, i) => {
-      h += `<circle cx="${34 - i * 7}" cy="10.5" r="3.4" fill="${EL[c].c}" stroke="#161d1f" stroke-width=".9"/>`;
+      h += `<circle cx="${30 - i * 7}" cy="12" r="3.2" fill="${EL[c].c}" stroke="#161d1f" stroke-width=".9"/>`;
     });
   return h + '</g></svg>';
 }

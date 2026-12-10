@@ -628,22 +628,23 @@
   0 1px 2px #000;
   white-space: nowrap;
 }
-/* Fahnen wehen auf dem Spielfeld (Tuch in bannerSVG: g.flg) */
+/* Fahnen wehen auf dem Spielfeld (Tuch in bannerSVG: g.flg) – das Kriegsbanner hängt an der Querstange und
+   schwingt unten leicht hin und her */
 .tk .flg {
   transform-box: fill-box;
-  transform-origin: 0 50%;
+  transform-origin: 50% 0;
   animation: flagWave 2.6s ease-in-out infinite;
 }
 @keyframes flagWave {
   0%,
   100% {
-    transform: skewY(0deg) scaleX(1);
+    transform: skewX(0deg) scaleY(1);
   }
   30% {
-    transform: skewY(-4deg) scaleX(0.97);
+    transform: skewX(-4deg) scaleY(0.98);
   }
   65% {
-    transform: skewY(3deg) scaleX(0.99);
+    transform: skewX(3deg) scaleY(0.99);
   }
 }
 @media (prefers-reduced-motion: reduce) {

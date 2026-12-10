@@ -139,51 +139,45 @@ KNOPF = {  # Licht, Fläche, Sockel, Umriss, Glanz (None = keiner)
 
 
 def knopf(art):
-    """Knöpfe 48×22, Rand 7 (CSS: round, damit die Textur nicht verzerrt): roh behauener, abgegriffener Stein
-    (aus), angelaufenes Gold (an/weiter), Rot (Kampf); -h = Maus darüber; druck = gedrückt.
-    Florens, 10.12.: „die knöpfe im neuen stil sind zu clean“ – darum Körnung, Kratzer, Kerben und abgeschlagene Ecken."""
+    """Knöpfe 48×22, Rand 7 (CSS: round): Platte mit Prägung – ein eingeprägter Rahmen innen (Rille mit Licht unten),
+    ruhige Fläche, zwei, drei feine Risse und abgestoßene Ecken. Stein (aus), Gold (an/weiter), Rot (Kampf);
+    -h = Maus darüber; druck = gedrückt.
+    Florens, 10.12.: „zu clean“, dann „weniger. evtl. eine prägung mit ein paar rissen“."""
     w, h = 48, 22
     hell, mitte, dunkel, tief, glanz = KNOPF['stein' if art == 'druck' else art]
-    rnd = random.Random({'stein': 1, 'stein-h': 2, 'gold': 3, 'gold-h': 4, 'rot': 5, 'rot-h': 6, 'druck': 1}[art])
     im = bild(w, h)
     rechteck(im, 1, 0, w - 2, h - 1, tief); rechteck(im, 0, 1, w - 1, h - 2, tief)
     rechteck(im, 1, 1, w - 2, h - 4, mitte)
-    rechteck(im, 1, h - 4, w - 2, h - 2, dunkel)                      # Sockel: drei Reihen dunkel = Tiefe
-    # Körnung: Flecken in Licht- und Schattenton, in kleinen Haufen
-    for _ in range(int(w * h * .09)):
-        x, y = rnd.randrange(2, w - 2), rnd.randrange(3, h - 5)
-        rand = min(x - 2, w - 3 - x, y - 3, h - 6 - y)                 # Abstand zum Rand
-        if rnd.random() < min(.85, rand / 5):                          # zur Mitte hin ruhiger: die Schrift bleibt lesbar
-            continue
-        k = rnd.choice([dunkel, dunkel, hell if glanz is None else glanz])
-        px(im, x, y, k)
-        if rnd.random() < .4:
-            px(im, x + 1, y, k)
-    # Kratzer: kurze schräge Linien mit Lichtkante
-    for _ in range(3):
-        x, y = rnd.randrange(4, w - 8), rnd.choice((3, 4, h - 8, h - 7))
-        for i in range(rnd.randrange(3, 6)):
-            px(im, x + i, y + i // 2, dunkel); px(im, x + i, y + i // 2 - 1, hell)
-    # Lichtkante oben/links, unregelmäßig abgegriffen; Schatten rechts
+    rechteck(im, 1, h - 4, w - 2, h - 2, dunkel)                      # Sockel: Tiefe
     for x in range(2, w - 2):
-        px(im, x, 1, hell if rnd.random() > .12 else mitte)
-        if glanz and rnd.random() > .35:
+        px(im, x, 1, hell)
+    if glanz:
+        for x in range(3, w - 3):
             px(im, x, 2, glanz)
     for y in range(2, h - 5):
-        px(im, 1, y, hell if rnd.random() > .2 else mitte)
-        px(im, w - 2, y, dunkel)
-    # Kerben in der Kante: kleine Ausbrüche bis in den Umriss
-    for _ in range(3):
-        x = rnd.randrange(8, w - 8)
-        px(im, x, 0, LEER); px(im, x, 1, tief); px(im, x + 1, 1, dunkel)
-    for _ in range(2):
-        x = rnd.randrange(8, w - 8)
-        px(im, x, h - 1, LEER); px(im, x, h - 2, tief)
-    # abgeschlagene Ecken (unterschiedlich stark)
+        px(im, 1, y, hell); px(im, w - 2, y, dunkel)
+    # Prägung: eingedrückte Rille 3 px vom Rand – oben/links Schatten, unten/rechts Licht
+    x0, y0, x1, y1 = 4, 4, w - 5, h - 7  # alles außerhalb der Mitte (Rand 7), damit beim Kacheln nichts doppelt
+    for x in range(x0, x1 + 1):
+        px(im, x, y0, dunkel); px(im, x, y1, hell if not glanz else glanz)
+    for y in range(y0, y1 + 1):
+        px(im, x0, y, dunkel); px(im, x1, y, hell if not glanz else glanz)
+    for (x, y) in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):         # Eckpunkte der Prägung
+        px(im, x, y, tief)
+    # Risse nur in den Ecken (die Ecken werden nicht gekachelt, sonst wiederholte sich der Riss auf breiten Knöpfen):
+    # oben links schräg durch die Prägung, unten rechts kurz, oben rechts ein Haarriss
+    rk, rh = (tief, hell) if not glanz else (dunkel, glanz)
+    for (x, y) in ((2, 2), (3, 3), (3, 4), (4, 5), (5, 6)):
+        px(im, x, y, rk)
+    px(im, 4, 3, rh); px(im, 5, 5, rh); px(im, 6, 6, rh)
+    for (x, y) in ((w - 3, h - 5), (w - 4, h - 6), (w - 5, h - 6), (w - 6, h - 7)):
+        px(im, x, y, rk)
+    px(im, w - 5, h - 5, rh); px(im, w - 6, h - 6, rh)
+    for (x, y) in ((w - 6, 1), (w - 6, 2), (w - 7, 3)):
+        px(im, x, y, rk)
+    # abgestoßene Ecken
     for (cx, cy, dx, dy) in ((0, 0, 1, 1), (w - 1, 0, -1, 1), (0, h - 1, 1, -1), (w - 1, h - 1, -1, -1)):
         px(im, cx + dx, cy, LEER); px(im, cx, cy + dy, LEER)
-        if rnd.random() < .5:
-            px(im, cx + 2 * dx, cy, LEER); px(im, cx + dx, cy + dy, tief)
     if art == 'druck':
         im = im.transform(im.size, Image.AFFINE, (1, 0, 0, 0, 1, -1))
     return im
