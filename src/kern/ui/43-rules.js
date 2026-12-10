@@ -36,7 +36,7 @@ const roleTag = t => (ROLE[t] ? `<i class="rolt" title="${RL[ROLE[t]].d}">${type
       t: k,
       s: 1,
       xp: 0,
-      q: Math.max(a.q || 0, c.q || 0),
+      q: s3Guete(Math.max(a.q || 0, c.q || 0), volkNeedSt(k, S.stash)),
       ch: a.ch || c.ch
     };
     return `${roleTag(k)}${sv(n, isSingle(k) ? 0 : troopsOf(n), true)} <span class="svo">vorher ${stats(a).hp} + ${stats(c).hp} LP in zwei Regimentern</span>`;

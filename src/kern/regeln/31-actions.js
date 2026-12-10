@@ -218,17 +218,20 @@ function combineA() {
     S.msg = hs;
     return;
   }
-  if (!volkNeedPay(k, S.stash)) {
+  if (!volkNeedOk(k, S.stash)) {
     S.msg = volkNeedWhy(k, S.stash);
     return;
   }
+  const st = volkNeedPay(k, S.stash);
   S.selS = [];
   const mit = gearTake(b);
   combine(a, b, S.chr);
+  /* Stufe 3: die Güte des Steins hebt die Güte (19-stufe3.js) */
+  a.q = s3Guete(a.q, st);
   const zur = gearPut(a, mit);
   S.units = S.units.filter(u => u !== b);
   S.selU = [a.uid];
-  S.msg = `Kombiniert: ${uname(a.t, a.el)} (Stufe ${U[a.t].tier}) – neu, ohne Stern; Erfahrung sammelt es in der Schlacht.${gearMsg(zur)}`;
+  S.msg = `Kombiniert: ${uname(a.t, a.el)} (Stufe ${U[a.t].tier}) – neu, ohne Stern; Erfahrung sammelt es in der Schlacht.${s3Bonus(st) ? ` Der ${RES[st.k].n}-Stein (Güte ${stQ(st)}) gibt +${s3Bonus(st)} ◆.` : ''}${gearMsg(zur)}`;
   /* Steine hoher Güte: auch beim Kombinieren Chance auf eine seltene Einheit (18-rare.js) */
   if (rareKombi(a, S.units)) {
     S.rareNew = { uid: a.uid, base: k };

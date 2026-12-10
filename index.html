@@ -19154,7 +19154,8 @@ function regVolk(f, V) {
   if (V.gn) FAC[f].gn = V.gn;
 }
 /* Stufe 3 mit seltenem Stein (Welkender Hain: Leben oder Tod, Moorbrut: Tiefe): Kombinationen mit needEl brauchen beim
-   Kombinieren einen solchen Element-Stein aus dem Lager (er wird verbraucht). volkNeedOk prüft, volkNeedPay nimmt ihn. */
+   Kombinieren einen solchen Element-Stein aus dem Lager (er wird verbraucht). volkNeedOk prüft, volkNeedPay nimmt ihn –
+   den besten passenden, denn seine Güte hebt die Güte der Einheit (s3Guete, 19-stufe3.js). */
 /* Sperren für Kombinationen (z. B. Einzigartige, 19-stufe3.js): je Modul eine Funktion (k, stash) → Grund oder ''.
    Das Lager zeigt, wem die Kombination gehört (S.stash: dir, ai.stash: einem KI-Heer). */
 const COMBOSPERRE = [],
@@ -19165,16 +19166,30 @@ const COMBOSPERRE = [],
     }
     return '';
   };
-const volkNeedIx = (k, stash) =>
-    volkSperre(k, stash) ? -1 : U[k] && U[k].needEl ? (stash || []).findIndex(s => s && s.type === 'st' && s.k === U[k].needEl) : -2,
+/* Index des Steins, den die Kombination verbraucht: der beste passende (seine Güte zählt für die Einheit, 19-stufe3.js);
+   -1 = gesperrt oder kein Stein, -2 = braucht keinen */
+const volkNeedIx = (k, stash) => {
+    if (volkSperre(k, stash)) return -1;
+    if (!U[k] || !U[k].needEl) return -2;
+    let b = -1;
+    (stash || []).forEach((s, i) => {
+      if (s && s.type === 'st' && s.k === U[k].needEl && (b < 0 || stQ(s) > stQ(stash[b]))) b = i;
+    });
+    return b;
+  },
+  /* der Stein, den volkNeedPay nehmen würde (oder null) */
+  volkNeedSt = (k, stash) => {
+    const i = volkNeedIx(k, stash);
+    return i >= 0 ? stash[i] : null;
+  },
   /* warum nicht: Sperre oder fehlender Stein */
   volkNeedWhy = (k, stash) => volkSperre(k, stash) || (U[k] && U[k].needEl && RES[U[k].needEl] ? `${uSatz(k, 'braucht')} einen ${RES[U[k].needEl].n}-Stein im Lager.` : ''),
   volkNeedOk = (k, stash) => volkNeedIx(k, stash) !== -1,
+  /* nimmt den Stein aus dem Lager; gibt ihn zurück (true, wenn keiner nötig ist, false, wenn es nicht geht) */
   volkNeedPay = (k, stash) => {
     const i = volkNeedIx(k, stash);
     if (i === -1) return false;
-    if (i >= 0) stash.splice(i, 1);
-    return true;
+    return i >= 0 ? stash.splice(i, 1)[0] : true;
   };
 /* Heer-Regel eines Volkes (Teil „heerregel“ im Volkspaket, z. B. Orks: Ritterstand): mass(units) → Verstoß (0 = erlaubt),
    grund(units) → Text. Bauen und Kombinieren sind gesperrt, wenn sie den Verstoß vergrößern – für Spieler und KI
@@ -20625,6 +20640,7 @@ const volkOfU = o => {
      auch gerne für Stufe 3“): Jede Stufe-3-Einheit eines Volkes ohne needEl bekommt einen Grund-Element-Stein, der beim
      Kombinieren verbraucht wird (19-volk.js). Wahl je Einheit im Volkspaket (Teil „stufe3stein“), sonst nach Rolle (S3ROLLE).
      Die KI bekommt ab S3Q.ab manchmal den Stein, den sie für ein Stufe-2-Paar braucht (S3Q.ki je Runde).
+     Die Güte des Steins hebt die Güte der neuen Einheit (S3G, s3Guete).
    - Einzigartig (Prio 22, „1 Unikat je Volk, stärker“): je Volk eine Stufe-3-Einheit (Teil „einzigartig“ im Volkspaket). Sie ist stärker
      (UNIKQ: LP, Angriff, Wert) und steht höchstens einmal im Heer – im Feld, in der Reserve oder als seltene Abart.
      Gilt auch für die KI. UNIKQ.feldzug = 1: nur einmal je Feldzug (auch nach Verlust nicht neu).
@@ -20632,6 +20648,14 @@ const volkOfU = o => {
    Sperre, KI-Hilfe, Schild und Regeltext: 33-stufe3.js. */
 
 const S3Q = { ab: 5, ki: 0.35 };
+/* Güte des Steins (Florens, 10.12.: „Der Elementarstein, der für lvl 3 Einheiten gebraucht wird, beeinflusst auch die
+   güte. Je nach Stufe“): die Einheit bekommt je Gütestufe des Steins über S3G.ab S3G.je Punkte Güte (◆) dazu, höchstens
+   S3G.max. Doc: claude/stein-guete-einheit.md */
+const S3G = { ab: 1, je: 1, max: 10 };
+const s3Bonus = st => (st && st.type === 'st' ? Math.max(0, stQ(st) - S3G.ab) * S3G.je : 0),
+  s3Guete = (q, st) => Math.min(S3G.max, Math.max(q || 0, (q || 0) + s3Bonus(st))),
+  /* kurzer Hinweis für Knöpfe und Einträge: „Güte 3: +2 ◆“ */
+  s3BonusTxt = st => (s3Bonus(st) ? `Güte ${stQ(st)}: +${s3Bonus(st)} ◆` : '');
 /* Stein je Einheit: aus den Volkspaketen (Teil „stufe3stein“ in <f>-tabellen.js) */
 const S3EL = volkTeilFlach('stufe3stein');
 /* künftige Stufe-3-Einheiten ohne Eintrag: nach Rolle */
@@ -32188,17 +32212,20 @@ function combineA() {
     S.msg = hs;
     return;
   }
-  if (!volkNeedPay(k, S.stash)) {
+  if (!volkNeedOk(k, S.stash)) {
     S.msg = volkNeedWhy(k, S.stash);
     return;
   }
+  const st = volkNeedPay(k, S.stash);
   S.selS = [];
   const mit = gearTake(b);
   combine(a, b, S.chr);
+  /* Stufe 3: die Güte des Steins hebt die Güte (19-stufe3.js) */
+  a.q = s3Guete(a.q, st);
   const zur = gearPut(a, mit);
   S.units = S.units.filter(u => u !== b);
   S.selU = [a.uid];
-  S.msg = `Kombiniert: ${uname(a.t, a.el)} (Stufe ${U[a.t].tier}) – neu, ohne Stern; Erfahrung sammelt es in der Schlacht.${gearMsg(zur)}`;
+  S.msg = `Kombiniert: ${uname(a.t, a.el)} (Stufe ${U[a.t].tier}) – neu, ohne Stern; Erfahrung sammelt es in der Schlacht.${s3Bonus(st) ? ` Der ${RES[st.k].n}-Stein (Güte ${stQ(st)}) gibt +${s3Bonus(st)} ◆.` : ''}${gearMsg(zur)}`;
   /* Steine hoher Güte: auch beim Kombinieren Chance auf eine seltene Einheit (18-rare.js) */
   if (rareKombi(a, S.units)) {
     S.rareNew = { uid: a.uid, base: k };
@@ -32908,7 +32935,11 @@ function aiBuild(ai, r) {
   if (r >= 5)
     pass(
       (a, b) => bewPair(a, b) && comboOf(a, b) && U[a.t].tier === 2 && volkNeedOk(comboOf(a, b), ai.stash) && Math.random() < aiComboP(ai, Math.min(0.6, 0.07 * r)),
-      (a, b) => (volkNeedPay(comboOf(a, b), ai.stash), combine(a, b))
+      (a, b) => {
+        const st = volkNeedPay(comboOf(a, b), ai.stash);
+        combine(a, b);
+        a.q = s3Guete(a.q, st);
+      }
     );
   const sv = u => {
     const q = stats(u);
@@ -38925,7 +38956,7 @@ hookOn('round', () => {
 UNITTAGS.push(u => (u && unikOf(u.t) ? ' <span class="tag unik">✦ einzigartig</span>' : ''));
 REAKX.push(
     () =>
-      `<b>Stufe 3 braucht einen Stein:</b> Jede Einheit der Stufe 3 braucht beim Kombinieren einen Element-Stein aus dem Lager (er wird verbraucht) – welcher, steht im Kombinieren-Knopf und im Stammbaum. <b>Einzigartig:</b> Jedes Volk hat eine besonders starke Einheit der Stufe 3 (${Object.values(UNIK)
+      `<b>Stufe 3 braucht einen Stein:</b> Jede Einheit der Stufe 3 braucht beim Kombinieren einen Element-Stein aus dem Lager (er wird verbraucht) – welcher, steht im Kombinieren-Knopf und im Stammbaum. Liegen mehrere im Lager, nimmt das Spiel den besten: <b>je Güte des Steins über ${S3G.ab} bekommt die neue Einheit ${S3G.je > 1 ? S3G.je + ' Punkte' : 'einen Punkt'} Güte (◆) mehr</b> (höchstens ${S3G.max}). <b>Einzigartig:</b> Jedes Volk hat eine besonders starke Einheit der Stufe 3 (${Object.values(UNIK)
         .filter(c => U[c])
         .map(c => U[c].n)
         .join(', ')}); sie steht höchstens einmal im Heer.`
@@ -52370,7 +52401,7 @@ function abilList(B) {
     r.push(`Reiterei: Sturmangriff ab 16 Schritt Anlauf, voll ab 32 (+${CHGB.cav * 100} %), im Wald −30 % Angriff und kein Sturmangriff`);
   /* Fähigkeiten der neuen Völker (19-volk-*.js) */
   if (typeof VABIL !== 'undefined') for (const k in VABIL) if (B[k]) r.push(VABIL[k][0] + ': ' + VABIL[k][1]);
-  if (B.needEl && RES[B.needEl]) r.push(`Seltener Stein: braucht beim Kombinieren einen ${RES[B.needEl].n}-Stein aus dem Lager`);
+  if (B.needEl && RES[B.needEl]) r.push(`Seltener Stein: braucht beim Kombinieren einen ${RES[B.needEl].n}-Stein aus dem Lager – je Güte des Steins über ${S3G.ab} ${S3G.je > 1 ? S3G.je + ' Punkte' : 'ein Punkt'} Güte mehr`);
   if (B.pike)
     r.push(
       `Lanzenwall: +${B.pike} Schaden gegen Reiterei; von vorn kein Sturmangriff gegen sie, anstürmende Reiterei erleidet ${B.pike * 3} Schaden`
@@ -53359,7 +53390,7 @@ function actButtons(B, su) {
         const hs = heerSperre(S.fac, S.units, [...S.units.filter(u => u !== a && u !== c), { t: k }]);
         if (hs) b.push(btn('x', `Kombinieren → ${U[k].n}`, true), `<p class="prev">${hs}</p>`);
         else b.push(
-          btn('combineA', `Kombinieren → ${U[k].n}${U[k].needEl ? ` + ${RES[U[k].needEl].n}-Stein` : ''}${volkSperre(k, S.stash) ? ' (einzigartig – schon im Heer)' : ''}`, !volkNeedOk(k, S.stash)),
+          btn('combineA', `Kombinieren → ${U[k].n}${U[k].needEl ? ` + ${RES[U[k].needEl].n}-Stein${s3BonusTxt(volkNeedSt(k, S.stash)) ? ` (${s3BonusTxt(volkNeedSt(k, S.stash))})` : ''}` : ''}${volkSperre(k, S.stash) ? ' (einzigartig – schon im Heer)' : ''}`, !volkNeedOk(k, S.stash)),
           `<p class="prev">→ ${prevComb(a, c, k)} Eigene Fähigkeit: ${ownAb(k)}</p>`
         );
       } else b.push(btn('x', 'Keine Kombination', true));
@@ -54484,9 +54515,11 @@ const bpNeedKey = k => (U[k] && U[k].needEl && RES[U[k].needEl] ? U[k].needEl : 
 function bpNeed(k, short) {
   const e = bpNeedKey(k);
   if (!e) return '';
-  const st = S.stash.find(s => s && s.type === 'st' && s.k === e) || { type: 'st', k: e, q: 1 },
-    ok = bpNeedHas(k);
-  return `<em class="bpn ${ok ? 'ok' : 'miss'}${short ? ' sh' : ''}" title="Braucht einen ${esc(RES[e].n)}-Stein aus dem Lager (wird verbraucht)">${gemSVG(st)}<b>${short ? '' : 'braucht '}${RES[e].n}-Stein</b><u>${ok ? '✓ im Lager' : '✕ fehlt'}</u></em>`;
+  /* der Stein, den das Kombinieren nimmt (der beste passende); seine Güte hebt die Güte (19-stufe3.js) */
+  const st = volkNeedSt(k, S.stash) || S.stash.find(s => s && s.type === 'st' && s.k === e) || { type: 'st', k: e, q: 1 },
+    ok = bpNeedHas(k),
+    bn = ok ? s3BonusTxt(st) : '';
+  return `<em class="bpn ${ok ? 'ok' : 'miss'}${short ? ' sh' : ''}" title="Braucht einen ${esc(RES[e].n)}-Stein aus dem Lager (wird verbraucht; je Güte über 1 ein Punkt Güte mehr)">${gemSVG(st)}<b>${short ? '' : 'braucht '}${RES[e].n}-Stein</b><u>${ok ? '✓ im Lager' : '✕ fehlt'}${bn ? ` · ${bn}` : ''}</u></em>`;
 }
 /* Güte eines Platzes weiterschalten */
 function bpCycle(v) {
@@ -55565,7 +55598,7 @@ const roleTag = t => (ROLE[t] ? `<i class="rolt" title="${RL[ROLE[t]].d}">${type
       t: k,
       s: 1,
       xp: 0,
-      q: Math.max(a.q || 0, c.q || 0),
+      q: s3Guete(Math.max(a.q || 0, c.q || 0), volkNeedSt(k, S.stash)),
       ch: a.ch || c.ch
     };
     return `${roleTag(k)}${sv(n, isSingle(k) ? 0 : troopsOf(n), true)} <span class="svo">vorher ${stats(a).hp} + ${stats(c).hp} LP in zwei Regimentern</span>`;

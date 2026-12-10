@@ -250,7 +250,11 @@ function aiBuild(ai, r) {
   if (r >= 5)
     pass(
       (a, b) => bewPair(a, b) && comboOf(a, b) && U[a.t].tier === 2 && volkNeedOk(comboOf(a, b), ai.stash) && Math.random() < aiComboP(ai, Math.min(0.6, 0.07 * r)),
-      (a, b) => (volkNeedPay(comboOf(a, b), ai.stash), combine(a, b))
+      (a, b) => {
+        const st = volkNeedPay(comboOf(a, b), ai.stash);
+        combine(a, b);
+        a.q = s3Guete(a.q, st);
+      }
     );
   const sv = u => {
     const q = stats(u);
