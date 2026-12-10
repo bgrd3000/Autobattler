@@ -56,7 +56,13 @@ class Kopf:
         return best
 
 
-def kappe(k, g, fuelle, mitte, seite, unten=None, rnd=None, rand=0.0, kurve=2.0, pony=None):
+def zacke(x, periode):
+    """Dreieckswelle 0…1: Strähnenbündel, die in Spitzen enden"""
+    f = (x / periode) % 1.0
+    return 1 - abs(2 * f - 1)
+
+
+def kappe(k, g, fuelle, mitte, seite, unten=None, rnd=None, rand=0.0, kurve=2.0, pony=None, schraeg=0.0, zahn=4):
     """Haarkappe: Schädel plus Fülle; im Gesicht nur oberhalb des Haaransatzes (mitte über der Stirn, seite an der
     Schläfe), außen bis Zeile unten. rand > 0: unruhiger Außenrand (Locken, wilde Mähne).
     pony = Zeile: Pony über die ganze Stirn (Florens, 10.12.), gerade bis an die Schläfen, unten Strähnenspitzen."""
@@ -67,7 +73,8 @@ def kappe(k, g, fuelle, mitte, seite, unten=None, rnd=None, rand=0.0, kurve=2.0,
             if k.drin(x, y):
                 ansatz = mitte + (seite - mitte) * min(1, dx / k.hmax) ** kurve
                 if pony is not None:
-                    ansatz = max(ansatz, pony + (1 if x % 3 == 1 else 0))
+                    # Bündel mit Spitzen (Vorlagen 23:34); schraeg > 0: Pony fällt von links oben nach rechts unten
+                    ansatz = max(ansatz, pony + schraeg * (x - MITTE) + 2 * zacke(x + schraeg * 3, zahn))
                 if y < ansatz:
                     g[(x, y)] = 'H'
             elif y < unten:
@@ -101,7 +108,7 @@ HINTEN = {}  # Haar hinter Kopf, Hals und Schultern (eigene Ebene, liegt im Spie
 def nacken(k, von, bis, breite, rnd, zipfel=3):
     """Haarmasse hinter dem Kopf (Florens, 10.12.: „Die Haare müssen auch hinterm Kopf weiter gehen“): von der breitesten
     Stelle des Kopfes gerade herab, im Schatten (h mit dunklen Spalten j, oben ein paar Lichter H)."""
-    ende = {x: bis + int(rnd() * (zipfel + 1)) - zipfel // 2 for x in range(N)}
+    ende = {x: bis - 2 * zipfel + int(round(zipfel * 2.4 * zacke(abs(x - MITTE) + 2, 6))) for x in range(N)}
     w = 0
     for y in range(von, max(ende.values()) + 1):
         w = max(w, k.hw(y) or 0)
@@ -111,6 +118,20 @@ def nacken(k, von, bis, breite, rnd, zipfel=3):
             s_ = (x + 0.5 * math.sin(y / 6.0)) / 2.4
             f = s_ - math.floor(s_)
             HINTEN[(x, y)] = 'j' if f < 0.25 else 'H' if f > 0.8 and y < von + 6 else 'h'
+
+
+def locke(k, g, von, bis, breite, aussen=0.0, schwung=1.0):
+    """Strähnen, die das Gesicht rahmen: oben breite Punkte neben dem Gesicht, nach unten spitz zulaufend und leicht nach
+    außen schwingend; Gesicht bleibt frei"""
+    for y in range(von, bis + 1):
+        t = (y - von) / max(1, bis - von)
+        b = breite * (1 - t) ** 0.8 + 0.4
+        hw = k.hw(min(y, k.u[-1][0])) or 0
+        rand_ = max(hw, k.hw(von) or 0 if t < 0.3 else hw) + aussen + schwung * math.sin(t * math.pi) * 1.2
+        for x in range(N):
+            d = abs(x + 0.5 - MITTE) - rand_
+            if 0 <= d <= b and not k.drin(x, y):
+                g[(x, y)] = 'H'
 
 
 def kreis(g, cx, cy, r, ch='H'):
@@ -149,22 +170,28 @@ def rand(g, k):
         nb = [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]
         if any(p not in g for p in nb):
             haut = any(p not in g and k.drin(*p) for p in nb)
-            g[(x, y)] = 'j' if haut and y > k.top + 3 else 'o'
+            # unterhalb der Kappe weiche dunkle Kante statt Umriss (den Umriss zum Grund zieht cpxFinish)
+            g[(x, y)] = 'j' if (haut and y > k.top + 3) or y > k.top + 10 else 'o'
 
 
 # ---------- die Frisuren (Maße für den Menschenkopf, Scheitel bei 7, Augen bei 19, Kinn bei 32) ----------
 def kurz(k, g, r):
-    kappe(k, g, 1.2, k.top + 6, 17, unten=17, pony=15)
+    kappe(k, g, 1.2, k.top + 6, 17, unten=17, pony=14)
     straehnen(g, k, r)
 
 
 def seite(k, g, r):
-    kappe(k, g, 1.4, k.top + 5.5, 17, unten=17, pony=14)
-    for x in range(int(MITTE) - 7, int(MITTE) + 2):  # Seitenscheitel: Welle über der Stirn
-        y = k.top + 4 + int(2 * math.sin((x - MITTE + 7) / 9 * math.pi))
-        for yy in range(k.top, y + 1):
-            if k.drin(x, yy):
-                g[(x, yy)] = 'H'
+    """Seitenscheitel (links), Tolle: auf der rechten Seite mehr Fülle, Pony schräg über die Stirn gestrichen"""
+    kappe(k, g, 1.4, k.top + 5.5, 17, unten=17, pony=12.5, schraeg=0.22, zahn=5)
+    for x in range(N):  # Tolle: zusätzliche Fülle rechts vom Scheitel
+        dx = x - (MITTE - 5)
+        if 0 < dx < 16:
+            hoch = 2.2 * math.sin(dx / 16 * math.pi)
+            for y in range(int(k.top - hoch), k.top + 2):
+                if k.abstand(x, y) <= 1.4 + hoch:
+                    g[(x, y)] = 'H'
+    for y in range(k.top, k.top + 4):  # Scheitellinie
+        g[(int(MITTE) - 5, y)] = 'j'
     straehnen(g, k, r, px=MITTE - 5)
 
 
@@ -194,15 +221,18 @@ def geschoren(k, g, r):  # Stoppeln: dünne Kappe, viel Haut scheint durch
 
 
 def lang(k, g, r, bis=37, breite=4):
-    """lang: schlanke Kappe, die seitlich die Ohren deckt; die Masse fällt hinter Kopf, Hals und Schultern gerade herab"""
-    kappe(k, g, 1.4, k.top + 6, 17, unten=21, pony=15)
+    """lang: schlanke Kappe mit Pony, schmal zulaufende Strähnen rahmen das Gesicht, die Masse fällt hinter Kopf,
+    Hals und Schultern und endet in Spitzen"""
+    kappe(k, g, 1.4, k.top + 6, 17, unten=19, pony=15)
+    locke(k, g, 15, bis - 6, 5.0, aussen=0.0)
     nacken(k, 12, bis, breite, r)
     straehnen(g, k, r)
 
 
 def elf(k, g, r, bis=34):
-    kappe(k, g, 1.2, k.top + 5.5, 15, unten=19, pony=14)
-    nacken(k, 11, bis, 4.2, r, zipfel=1)
+    kappe(k, g, 1.2, k.top + 5.5, 15, unten=17, pony=14)
+    locke(k, g, 14, bis - 4, 4.2, aussen=0.0, schwung=0.6)
+    nacken(k, 11, bis, 4.2, r, zipfel=2)
     straehnen(g, k, r, dichte=1.2)
 
 
@@ -326,10 +356,13 @@ FRISUREN = {
 }
 
 
-def halb(g, k, rand_=True):
+def halb(g, k, rand_=True, voll=False):
+    """Zeilen ab der ersten belegten: symmetrisch die linke Hälfte (24 Zeichen, gespiegelt), voll = 48 Zeichen"""
     sym = {}
     for (x, y), ch in g.items():
-        if x < W:
+        if voll:
+            sym[(x, y)] = ch
+        elif x < W:
             sym[(x, y)] = ch
             sym[(N - 1 - x, y)] = ch
     if rand_:
@@ -337,7 +370,11 @@ def halb(g, k, rand_=True):
     if not sym:
         return None
     ys = sorted({y for (_, y) in sym})
-    return ys[0], [''.join(sym.get((x, y), '.') for x in range(W)) for y in range(ys[0], ys[-1] + 1)]
+    b = N if voll else W
+    return ys[0], [''.join(sym.get((x, y), '.') for x in range(b)) for y in range(ys[0], ys[-1] + 1)]
+
+
+UNSYM = {'hairSide'}  # in voller Breite gezeichnet
 
 
 def male(frisur, kopf):
@@ -348,7 +385,8 @@ def male(frisur, kopf):
     r = zufall(sum(map(ord, frisur + kopf)))
     FRISUREN[frisur](k, g, r)
     hinten = {p: ch for p, ch in HINTEN.items() if p not in g}
-    return halb(g, k), halb(hinten, k)
+    v = frisur in UNSYM
+    return halb(g, k, voll=v), halb(hinten, k)
 
 
 def js():
@@ -384,7 +422,7 @@ def vorschau(datei, s=6):
                     for x, ch in enumerate(row):
                         if ch == '.':
                             continue
-                        for xx in (x, N - 1 - x):
+                        for xx in ((x,) if len(row) == N else (x, N - 1 - x)):
                             im.paste(F.get(ch, (255, 0, 255)), (ox + xx * s, oy + (yy0 + j) * s, ox + xx * s + s, oy + (yy0 + j) * s + s))
     im.save(datei)
 

@@ -18,11 +18,12 @@ const elfOhr=k=>{const F=CPX_ART[k].f48;return F.L.some((r,j)=>F.y+j<14&&/[Ss]/.
 chk(['headElf','headElfW'].every(elfOhr)&&CPX_ART.hairElfW&&!CPX_VIEL.hair.he.w.includes('hairLongW'),'Elfenohren hoch, Elfenhaar gerade statt nach unten breiter');
 // Frisuren im 48er-Raster neu (Florens, 10.12., 23:03), je Kopfgruppe; ohne Helm ersetzt die neue Frisur das grobe Haar
 const frisuren=Object.keys(CPX_ART).filter(k=>/^hair[A-Z]/.test(k)&&k!=='hairFeathers');
-chk(frisuren.every(k=>['mensch','elf','zw','or'].every(g=>CPX_ART[k].f48&&CPX_ART[k].f48[g]&&CPX_ART[k].f48[g].L.every(r=>r.length===24))),'jede Frisur im 48er-Raster für jede Kopfgruppe ('+frisuren.length+')');
+chk(frisuren.every(k=>['mensch','elf','zw','or'].every(g=>CPX_ART[k].f48&&CPX_ART[k].f48[g]&&CPX_ART[k].f48[g].L.every(r=>r.length===24||r.length===48))),'jede Frisur im 48er-Raster für jede Kopfgruppe ('+frisuren.length+')');
 {const B=cpxSpec(Object.keys(CHR).find(c=>CHR[c].fac==='ba'),3);const p={...B.p,hat:null,top:null,shade:false,hair:'hairLong'};
  const a=cpxKlein(cpxMale(p,B.K,true),48);cpxHaarFein(a,p,B.K);const F=CPX_ART.hairLong.f48[CPX_HAAR_GRUPPE[p.head]||'mensch'];
  let gleich=0,alle=0;F.L.forEach((r,j)=>{for(let i=0;i<24;i++)if(r[i]!=='.'){alle++;if(a.teil[(F.y+j)*48+i]===p.hair)gleich++;}});
- const hinten=F.hinten&&a.teil.some((t,i)=>t===p.hair&&((i/48)|0)>F.y+F.L.length);
+ const vorn=(x,y)=>{const r=F.L[y-F.y];return r&&r[x<24?x:47-x]!=='.'&&r[x<24?x:47-x]!==undefined;};
+ const hinten=F.hinten&&a.teil.some((t,i)=>t===p.hair&&!vorn(i%48,(i/48)|0));
  chk(alle&&gleich/alle>0.9&&hinten,'neue Frisur liegt im Bild ('+gleich+'/'+alle+'), langes Haar auch hinter Kopf und Schultern');}
 // Vorlagen 10.12.: Seegarde (Hochelfen-Krieger) und Magierrobe aus schwarzem Samt
 const roben=new Set(),see=new Set();

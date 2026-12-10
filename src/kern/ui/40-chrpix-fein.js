@@ -146,8 +146,12 @@ function cpxHaarFein(b, p, K) {
        das Gesicht selbst spart die Frisur aus (haare.py) */
     darf = (t, y) => t === p.hair || ((t == null || t === p.body || t === p.back || t === p.head) && (!schwer || y >= 15)),
     neu = new Array(n * n).fill(undefined);
+  /* 24 Zeichen = linke Hälfte (gespiegelt), 48 = volle Breite (Seitenscheitel) */
   F.L.forEach((row, j) => {
-    for (let i = 0; i < row.length; i++) neu[(F.y + j) * n + i] = neu[(F.y + j) * n + n - 1 - i] = row[i];
+    for (let i = 0; i < row.length; i++) {
+      neu[(F.y + j) * n + i] = row[i];
+      if (row.length < n) neu[(F.y + j) * n + n - 1 - i] = row[i];
+    }
   });
   b.haarNeu = true;
   for (let i = 0; i < n * n; i++) {
