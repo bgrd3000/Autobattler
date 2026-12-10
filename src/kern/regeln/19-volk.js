@@ -103,7 +103,8 @@ function regVolk(f, V) {
   if (V.gn) FAC[f].gn = V.gn;
 }
 /* Stufe 3 mit seltenem Stein (Welkender Hain: Leben oder Tod, Moorbrut: Tiefe): Kombinationen mit needEl brauchen beim
-   Kombinieren einen solchen Element-Stein aus dem Lager (er wird verbraucht). volkNeedOk prüft, volkNeedPay nimmt ihn. */
+   Kombinieren einen solchen Element-Stein aus dem Lager (er wird verbraucht). volkNeedOk prüft, volkNeedPay nimmt ihn –
+   den besten passenden, denn seine Güte hebt die Güte der Einheit (s3Guete, 19-stufe3.js). */
 /* Sperren für Kombinationen (z. B. Einzigartige, 19-stufe3.js): je Modul eine Funktion (k, stash) → Grund oder ''.
    Das Lager zeigt, wem die Kombination gehört (S.stash: dir, ai.stash: einem KI-Heer). */
 const COMBOSPERRE = [],
@@ -114,16 +115,30 @@ const COMBOSPERRE = [],
     }
     return '';
   };
-const volkNeedIx = (k, stash) =>
-    volkSperre(k, stash) ? -1 : U[k] && U[k].needEl ? (stash || []).findIndex(s => s && s.type === 'st' && s.k === U[k].needEl) : -2,
+/* Index des Steins, den die Kombination verbraucht: der beste passende (seine Güte zählt für die Einheit, 19-stufe3.js);
+   -1 = gesperrt oder kein Stein, -2 = braucht keinen */
+const volkNeedIx = (k, stash) => {
+    if (volkSperre(k, stash)) return -1;
+    if (!U[k] || !U[k].needEl) return -2;
+    let b = -1;
+    (stash || []).forEach((s, i) => {
+      if (s && s.type === 'st' && s.k === U[k].needEl && (b < 0 || stQ(s) > stQ(stash[b]))) b = i;
+    });
+    return b;
+  },
+  /* der Stein, den volkNeedPay nehmen würde (oder null) */
+  volkNeedSt = (k, stash) => {
+    const i = volkNeedIx(k, stash);
+    return i >= 0 ? stash[i] : null;
+  },
   /* warum nicht: Sperre oder fehlender Stein */
   volkNeedWhy = (k, stash) => volkSperre(k, stash) || (U[k] && U[k].needEl && RES[U[k].needEl] ? `${uSatz(k, 'braucht')} einen ${RES[U[k].needEl].n}-Stein im Lager.` : ''),
   volkNeedOk = (k, stash) => volkNeedIx(k, stash) !== -1,
+  /* nimmt den Stein aus dem Lager; gibt ihn zurück (true, wenn keiner nötig ist, false, wenn es nicht geht) */
   volkNeedPay = (k, stash) => {
     const i = volkNeedIx(k, stash);
     if (i === -1) return false;
-    if (i >= 0) stash.splice(i, 1);
-    return true;
+    return i >= 0 ? stash.splice(i, 1)[0] : true;
   };
 /* Heer-Regel eines Volkes (Teil „heerregel“ im Volkspaket, z. B. Orks: Ritterstand): mass(units) → Verstoß (0 = erlaubt),
    grund(units) → Text. Bauen und Kombinieren sind gesperrt, wenn sie den Verstoß vergrößern – für Spieler und KI

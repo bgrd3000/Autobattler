@@ -84,9 +84,11 @@ const bpNeedKey = k => (U[k] && U[k].needEl && RES[U[k].needEl] ? U[k].needEl : 
 function bpNeed(k, short) {
   const e = bpNeedKey(k);
   if (!e) return '';
-  const st = S.stash.find(s => s && s.type === 'st' && s.k === e) || { type: 'st', k: e, q: 1 },
-    ok = bpNeedHas(k);
-  return `<em class="bpn ${ok ? 'ok' : 'miss'}${short ? ' sh' : ''}" title="Braucht einen ${esc(RES[e].n)}-Stein aus dem Lager (wird verbraucht)">${gemSVG(st)}<b>${short ? '' : 'braucht '}${RES[e].n}-Stein</b><u>${ok ? '✓ im Lager' : '✕ fehlt'}</u></em>`;
+  /* der Stein, den das Kombinieren nimmt (der beste passende); seine Güte hebt die Güte (19-stufe3.js) */
+  const st = volkNeedSt(k, S.stash) || S.stash.find(s => s && s.type === 'st' && s.k === e) || { type: 'st', k: e, q: 1 },
+    ok = bpNeedHas(k),
+    bn = ok ? s3BonusTxt(st) : '';
+  return `<em class="bpn ${ok ? 'ok' : 'miss'}${short ? ' sh' : ''}" title="Braucht einen ${esc(RES[e].n)}-Stein aus dem Lager (wird verbraucht; je Güte über 1 ein Punkt Güte mehr)">${gemSVG(st)}<b>${short ? '' : 'braucht '}${RES[e].n}-Stein</b><u>${ok ? '✓ im Lager' : '✕ fehlt'}${bn ? ` · ${bn}` : ''}</u></em>`;
 }
 /* Güte eines Platzes weiterschalten */
 function bpCycle(v) {
