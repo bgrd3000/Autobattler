@@ -5,15 +5,17 @@ const NAMEMAX = 20; /* wie ARMYMAX (30-state.js) */
 const runRes = () => {
   const t = (S && S.tab && S.tab['']) || { w: 0, l: 0 },
     lv = endless() ? lives() : 1;
-  return { w: t.w, d: 0, l: t.l, won: !!S.won, sc: Math.round(runScore() / lv), tot: runScore(), lv, n: (S.cfg && S.cfg.n) || 5, bs: bestBattle(), ...(typeof chronTitle === 'function' && !S.mp ? { ti: chronTitle() } : {}) };
+  return { w: t.w, d: 0, l: t.l, won: !!S.won, sc: Math.round(runScore() / lv), tot: runScore(), lv, n: (S.cfg && S.cfg.n) || 5, bs: bestBattle(), ...(typeof chronTitle === 'function' && !S.mp ? { ti: chronTitle() } : {}), ...(typeof trCode === 'function' && !S.mp ? { tr: trCode() } : {}) };
 };
 /* Score einer Schlacht: Sieg, wie deutlich (Verluste, Schadenstausch), wie entschieden (Lager gefallen, Armee gebrochen,
    knapp), wie schnell, und gegen welche Übermacht. Absichtlich nicht ganz durchschaubar, aber nachvollziehbar gerechnet. */
 const SCW = { win: 100, loss: 12, dom: 60, ex: 22, camp: 20, brk: 12, close: -12, fast: 25, fastT: 150 };
+/* Stärke einer Seite zu Beginn der Schlacht (Bericht r.rep): Figuren × (Stufe + 1); auch für die Trophäen (33-trophaeen.js) */
+const repStr = (R, s) => R.filter(o => o.side === s).reduce((a, o) => a + o.n0 * (((U[o.t] && U[o.t].tier) || 1) + 1), 0) || 1;
 function battleScore(r) {
   const R = r.rep || [],
     side = s => R.filter(o => o.side === s),
-    str = s => side(s).reduce((a, o) => a + o.n0 * (((U[o.t] && U[o.t].tier) || 1) + 1), 0) || 1,
+    str = s => repStr(R, s),
     left = s => side(s).reduce((a, o) => a + o.n * (((U[o.t] && U[o.t].tier) || 1) + 1), 0),
     dd = s => side(s).reduce((a, o) => a + (o.dd || 0), 0),
     win = r.out === 'win',
@@ -130,7 +132,7 @@ function lbRows() {
           `Ø ${Math.round((sc * (x.lv || 3)) / (x.w + x.l || 1))} je Schlacht`,
           Number.isInteger(x.bs) && x.bs > 0 ? `beste ${x.bs}` : ''
         ].filter(Boolean);
-      return `<li class="lbr${i < 3 ? ' top' + (i + 1) : ''}${x.id === LB.mine ? ' me' : ''}"><span class="lbp">${i + 1}</span><span class="lbn"><b>${esc(x.name)}</b>${x.ti ? `<small class="lbti">„${esc(x.ti)}“</small>` : ''}<small>${info.join(' · ')}</small><small>${kz.join(' · ')}</small></span><span class="lbs">${sc}</span></li>`;
+      return `<li class="lbr${i < 3 ? ' top' + (i + 1) : ''}${x.id === LB.mine ? ' me' : ''}"><span class="lbp">${i + 1}</span><span class="lbn"><b>${esc(x.name)}</b>${x.ti ? `<small class="lbti">„${esc(x.ti)}“</small>` : ''}<small>${info.join(' · ')}</small><small>${kz.join(' · ')}</small>${x.tr && typeof trLeiste === 'function' ? trLeiste(x.tr) : ''}</span><span class="lbs">${sc}</span></li>`;
     })
     .join('')}</ol>`;
 }
@@ -157,8 +159,8 @@ const lbRule = () =>
 /* am Ende des Feldzugs: Ergebnis, Eintragen, Liste */
 function lbOver() {
   const r = runRes();
-  /* Chronik des Feldzugs (33-chronik.js) vor der Bestenliste */
-  return `${typeof chronHTML === 'function' ? chronHTML() : ''}<h3 class="sbh">Bestenliste</h3><p>${esc(S.army || 'Dein Heer')} – Score: <b>${r.sc}</b> (${r.tot} in ${r.w + r.l} Schlachten${r.lv > 1 ? ` ÷ ${r.lv} Leben` : ', ein Leben'}; ${r.w} Siege, ${r.l} Niederlagen${r.won ? ', Feldzug gewonnen' : ''}).</p>`;
+  /* Chronik des Feldzugs (33-chronik.js) und Trophäensaal (33-trophaeen.js) vor der Bestenliste */
+  return `${typeof chronHTML === 'function' ? chronHTML() : ''}${typeof trSaalHTML === 'function' ? trSaalHTML() : ''}<h3 class="sbh">Bestenliste</h3><p>${esc(S.army || 'Dein Heer')} – Score: <b>${r.sc}</b> (${r.tot} in ${r.w + r.l} Schlachten${r.lv > 1 ? ` ÷ ${r.lv} Leben` : ', ein Leben'}; ${r.w} Siege, ${r.l} Niederlagen${r.won ? ', Feldzug gewonnen' : ''}).</p>`;
 }
 /* Eingabefeld und Liste stehen außerhalb des neu gezeichneten Bereichs: Das Feld wird nie ersetzt,
    so bleibt die Handy-Tastatur offen, egal was gerade neu gezeichnet wird. */

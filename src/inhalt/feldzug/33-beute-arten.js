@@ -11,7 +11,7 @@
      kund   – Kundschafter: in der nächsten Runde nach dem Draft ein Bericht über das gegnerische Heer (Tafel: 42-beute-bild.js)
      merc   – Söldner: ein Regiment eines fremden Volks kämpft die nächste Schlacht mit (u.tmp, 33-ev-wirkung.js)
      pass   – ein Weg in eine ferne Landschaft: die nächste Kartenwahl bietet ein Feld dort
-     zier   – Trophäe: steht im Lager (42-beute-bild.js) und als Zeichen hinter dem Titel in der Bestenliste
+     zier   – Trophäe: steht im Lager (42-beute-bild.js) und zählt für die Trophäe „Beutestücke“ (33-trophaeen.js)
    Alles nur im Einzelspiel (bxOn). Die KI-Heere bekommen weiter nur Beute, die ins Lager geht. */
 const BXQ = {
   rang: 3 /* Drillmeister: unter den so vielen stärksten Regimentern */,
@@ -191,15 +191,7 @@ hookOn('newRun', () => {
   S.bxWeg = null;
   S.zier = [];
 });
-/* Bestenliste: Zeichen der Trophäen vor dem Titel (server.js kürzt den Titel auf 60 Zeichen) */
-{
-  chronTitle = huelle('chronTitle', chronTitle, function (weiter, ...a) {
-    const t = weiter(...a),
-      z = (S && !S.mp && S.zier) || [];
-    /* vorn, damit die Zeichen auch bei einem langen Titel stehen bleiben */
-    return z.length ? `${z.map(k => (ZIER[k] ? ZIER[k].ic : '')).join('')} ${t}` : t;
-  });
-}
+/* Bestenliste: die Trophäen zählen für „Beutestücke“ (33-trophaeen.js) – ihre Zeichen stehen nicht mehr im Titel */
 /* Regeln (Funktion: 43-rules.js baut die Regeln schon beim Laden) */
 function bxRules2(ul) {
   return ul([

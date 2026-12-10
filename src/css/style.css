@@ -5533,6 +5533,76 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   outline: 2px dashed var(--br, #e6b04a);
   outline-offset: 2px;
 }
+/* Trophäen (33-trophaeen.js): Leiste in der Bestenliste, Trophäensaal am Ende; Stufenfarben wie die besten Drei */
+.tphl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 2px;
+}
+.tphk {
+  display: inline-grid;
+  place-items: center;
+  width: 1.55em;
+  height: 1.55em;
+  font-size: 13px;
+  font-style: normal;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: #00000040;
+}
+.tphk.s1 {
+  color: #c98a4a;
+}
+.tphk.s2 {
+  color: #cdd5e0;
+}
+.tphk.s3 {
+  color: #f2c64c;
+  box-shadow: 0 0 6px #f2c64c55;
+}
+.tphk.tphm {
+  width: auto;
+  padding: 0 4px;
+  color: var(--mut);
+}
+.tphg {
+  margin: 8px 0 2px;
+  font-size: 13px;
+  color: var(--mut);
+  text-align: left;
+}
+.tphs {
+  list-style: none;
+  margin: 4px 0 8px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
+}
+.tphc {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 1px solid #ffffff1a;
+  border-radius: 6px;
+  background: #00000024;
+  text-align: left;
+}
+.tphc .tphk {
+  font-size: 18px;
+}
+.tphc > span:last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.tphc small {
+  font-size: 12px;
+  color: var(--mut);
+}
 /* Statistik über der Liste */
 .lbst {
   display: grid;
