@@ -4,22 +4,9 @@ const EIC = { f: '#4a1205', i: '#0c2a52', b: '#1d3340', r: '#2a1a0c', d: '#e6d8f
 MK.forEach(k => (EIC[k] = '#1c0e0a'));
 /* Eigene Symbole für Einheiten, die sich bisher ein Symbol teilten (Kombis erben sie als Grundsymbol) */
 const SYMX = {
-  bKX: 'u-cauldron',
   bSC: 'u-skull',
-  bFT: 'u-torch',
   ePE: 'u-javelin',
   eHO: 'u-shspear',
-  eKN: 'u-skull',
-  eSN: 'u-moon',
-  eOR: 'u-eye',
-  eGM: 'u-vial',
-  eSI: 'u-harp',
-  zJS: 'u-bolts',
-  zKB: 'u-ballista',
-  zKR: 'u-xcrown',
-  zFL: 'u-firelance',
-  zSN: 'u-medic',
-  hPL: 'u-arrows',
   hAK: 'u-musket'
 };
 Object.entries(SYMX).forEach(([t, s]) => U[t] && !U[t].par && (U[t].sym = s));

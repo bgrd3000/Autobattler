@@ -120,15 +120,6 @@ const grAufReiter = (g, r, fn) => {
   fn();
   g.restore();
 };
-/* Rabenreiter: Riesenrabe (größer als die Krähen), Totenjäger mit Speer obenauf */
-RF('gRR', (g, r, s, fr) => {
-  g.save();
-  g.scale(1.3, 1.3);
-  grVolk(g, r, s, fr, 'fly');
-  g.restore();
-  RKIT.rider(g, r, { ...s, w: 'spear' }, fr, 0.0, 0.55, { heavy: false, noLook: 1 });
-  return true;
-});
 /* Der Wilde Jäger: größerer Hirsch, Jäger im zerfetzten dunklen Umhang, mit mächtigem Geweih, grün glühenden Augen und Jagdhorn */
 RF('gWJ', (g, r, s, fr) => {
   g.save();

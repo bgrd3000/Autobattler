@@ -109,24 +109,6 @@ RF('oSS', (g, r, s, fr) => {
 
 /* ── Neue Einheiten aus „Völker schärfen“ (Aufträge B–E, 9./10.12.) – Florens, 10.12.: „Für die neuen Einheiten neue Grafiken
    erstellen“ (claude/grafik-neu-12.md). Solange die Einheit im Spiel fehlt, bleibt der Eintrag ungenutzt. ── */
-/* Kapitelritter: Ordensritter mit weißer Schabracke und rotem Kreuz, Rauchfass des Kaplans */
-RF('oKO', (g, r, s, fr) =>
-  RKIT.mounted(g, r, { ...s, w: 'lance' }, fr, 'boar', {
-    onMount: (g, r) => {
-      gfEll(g, 0, 0.12 * r, 0.8 * r, 0.75 * r, '#ece6d6', 0, 1.2);
-      gfStick(g, 0, -0.4 * r, 0, 0.62 * r, r * 0.16, '#a82828');
-      gfStick(g, -0.5 * r, 0.05 * r, 0.5 * r, 0.05 * r, r * 0.16, '#a82828');
-    },
-    pre: (g, r) => RKIT.cloak(g, r, '#ece6d6', '#c9a24a', 0.9),
-    post: (g, r) => {
-      gfStick(g, -0.12 * r, 0.25 * r, 0.12 * r, 0.25 * r, r * 0.09, '#a82828');
-      gfStick(g, 0, 0.1 * r, 0, 0.42 * r, r * 0.09, '#a82828');
-      gfStick(g, -0.55 * r, -0.2 * r, -0.85 * r, 0.25 * r, r * 0.03, '#8a8a8a');
-      gfEll(g, -0.85 * r, 0.32 * r, 0.13 * r, 0.13 * r, '#c9a24a', 0, 1);
-      gfEll(g, -0.85 * r, 0.32 * r, 0.05 * r, 0.05 * r, '#ffd070', 0, 0);
-    }
-  })
-);
 /* Armbrustreiter: leichter Keilerreiter mit Armbrust, Bolzenköcher und Satteltaschen */
 RF('oAR', (g, r, s, fr) =>
   RKIT.mounted(g, r, { ...s, w: 'xbow' }, fr, 'boar', {

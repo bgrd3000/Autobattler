@@ -92,7 +92,7 @@ function gfLight(g, r) {
   g.restore();
 }
 const GF_THRUST = { spear: 1, sspear: 1, pike: 1, lance: 1, halb: 1 },
-  GF_SWING = { sword: 1, shield: 1, axe: 1, hammer: 1, '': 1, torch: 1, banner: 0, taxe: 1 };
+  GF_SWING = { sword: 1, shield: 1, axe: 1, hammer: 1, '': 1, torch: 1, banner: 0 };
 /* Haltung je Bild: [Drehung um die Hand, Versatz nach vorn] */
 function gfPose(w, fr) {
   if (fr === 3) return GF_THRUST[w] ? [0, 0.35] : GF_SWING[w] ? [1.15, 0.05] : [0, 0];
@@ -304,8 +304,6 @@ function gfMan(g, r, s, fr) {
   gfEll(g, hx, hy, 0.15 * r, 0.15 * r, hand, 0, 1.2);
   if (w === 'gun' || w === 'xbow' || two) gfEll(g, hx - 0.05 * r, hy - 0.5 * r, 0.14 * r, 0.14 * r, hand, 0, 1.2);
   else if (w !== 'shield' && w !== 'sspear' && w !== 'bow') gfEll(g, -(F.sw - 0.28) * r, -0.28 * r - arm, 0.15 * r, 0.15 * r, hand, 0, 1.2);
-  /* Wurfäxte: zwei weitere am Gürtel */
-  if (w === 'taxe') for (const k of [-0.35, 0.05]) gfPoly(g, [[k * r, 0.42 * r], [(k + 0.22) * r, 0.36 * r], [(k + 0.24) * r, 0.58 * r], [k * r, 0.56 * r]], gfMix(P.mt, 1.1), 1);
   /* Kopf je Volk (48-gfx-folk) */
   gfFolkHead(g, r, fc, side, P, heavy);
   /* Helmbusch der Stufe 2 und 3 (48-gfx-look) */
@@ -572,7 +570,7 @@ function gfPaint(g, s, fr) {
     case 'beast': {
       /* Tierfigur: Löwe nach Namen, sonst fest im Profil (bk, z. B. Kriegskeiler) oder aus dem Symbol */
       const u = U[s.u] || {},
-        k = /löwe/i.test(u.n || '') ? 'lion' : u.bk || (/bear/.test(s.sym) ? (s.u === 'zTI' ? 'tiger' : 'bear') : 'hound'),
+        k = /löwe/i.test(u.n || '') ? 'lion' : u.bk || (/bear/.test(s.sym) ? 'bear' : 'hound'),
         m = GF_BIG.beast[k] || 1;
       g.scale(m, m);
       gfQuad(g, r, s, f, k);

@@ -9,9 +9,9 @@ const LOOK = {
   /* Waffengröße je Art; _ = alle übrigen. 10.12. (Florens: „realistischer, aber gleichzeitig gut erkennbar … viel zu große
      waffen“): Klingen, Äxte, Hämmer, Stäbe in Lebensgröße; Bogen und Büchse bleiben etwas größer, damit Schützen erkennbar
      sind. Erkennbar machen jetzt Form und Haltung, nicht die Größe; die dünne Kontur der Waffen kommt aus gfWl/GF_OL_W. */
-  wsc: { bow: 1.15, gun: 1.1, xbow: 1.05, pike: 0.86, halb: 0.95, spear: 1.05, sspear: 1.02, lance: 1, sword: 1, axe: 1, hammer: 1, taxe: 1, staff: 1, jav: 1.05, banner: 1, _: 1 },
+  wsc: { bow: 1.15, gun: 1.1, xbow: 1.05, pike: 0.86, halb: 0.95, spear: 1.05, sspear: 1.02, lance: 1, sword: 1, axe: 1, hammer: 1, staff: 1, jav: 1.05, banner: 1, _: 1 },
   /* Haltung: Drehung der Waffe in der rechten Hand (Bogenmaß, + = Spitze nach außen); Stangen bleiben aufrecht */
-  wrot: { shield: 0.45, sword: 0.5, axe: 0.6, taxe: 0.5, gun: 0.22, xbow: 0.25, staff: 0.18, jav: 0.12, halb: 0.12, spear: 0.06 },
+  wrot: { shield: 0.45, sword: 0.5, axe: 0.6, gun: 0.22, xbow: 0.25, staff: 0.18, jav: 0.12, halb: 0.12, spear: 0.06 },
   /* Stufe: Größe der Figur, Busch (Länge in r), Umhang */
   tier: { 2: { sc: 1.03, pl: 0.55 }, 3: { sc: 1.08, pl: 0.75, cloak: 1, gold: '#e8c04a' } }
 };

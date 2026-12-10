@@ -125,8 +125,6 @@ regVolkTeil('mb', {
     rSH: ['#c8f060', 'gem'],
     rKN: ['#f2f2ee', 'wing']
   },
-  /* Farben der eigenen Figurenteile (48-gfx-volk-neu.js) */
-  neufarben: { toad: '#6a7a3a', sick: '#9ac040', slime: '#b8d050', boil: '#c8b050', net: '#c8b890', hyd: '#3e5238', hydB: '#d8a040' },
   /* Bildstreifen unter den Reitern und Heerlager (42-tabscene-volk.js): Gestalt, Farben, Zeltform */
   bildstreifen: {
     fig: 'toad',

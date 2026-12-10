@@ -140,7 +140,6 @@ function srPavese(g, r, col, rim, breit) {
 }
 const srMann = (g, r, s, fr, o, post) => RKIT.man(g, r, s, fr, { heavy: false, ...o }, post);
 RF('sSP', (g, r, s, fr) => srMann(g, r, s, fr, {}, () => srKamm(g, r, SRL.bronze, 3)));
-RF('sSS', (g, r, s, fr) => srMann(g, r, s, fr, {}, () => (srKamm(g, r, SRL.bronze, 3), srPavese(g, r, SRL.bronze, SRL.gold))));
 RF('sPS', (g, r, s, fr) => {
   for (const x of [-0.7, 0.15]) gfStick(g, x * r, -0.55 * r, (x + 0.2) * r, -1.2 * r, r * 0.13, SRL.holz);
   return srMann(g, r, s, fr, { w: 'pike' }, () => srKamm(g, r, SRL.bronze, 3));
@@ -159,12 +158,6 @@ RF('sAS', (g, r, s, fr) =>
     gfStick(g, 0.12 * r, -0.2 * r, 0.24 * r, 0.05 * r, r * 0.04, '#8a3a2a');
   })
 );
-RF('sSV', (g, r, s, fr) =>
-  srMann(g, r, s, fr, {}, () => {
-    for (const k of [-0.12, 0, 0.12]) gfStick(g, (0.25 + k) * r, 0.65 * r, (0.45 + k) * r, -0.35 * r, r * 0.06, SRL.holz);
-    srKamm(g, r, SRL.sonne, 3);
-  })
-);
 RF('sSO', (g, r, s, fr) => {
   srSonne(g, r, 0, -0.05 * r, 0.58 * r);
   return srMann(g, r, s, fr, { heavy: true }, () => srKamm(g, r, SRL.gold, 4));
@@ -181,10 +174,6 @@ RF('sES', (g, r, s, fr) => {
     srKamm(g, r, SRL.gold, 4, 1.3);
     srPavese(g, r, SRL.gold, SRL.rot);
   });
-});
-RF('sSM', (g, r, s, fr) => {
-  RKIT.banner(g, r, 0.55, 0.5, SRL.rot, SRL.gold, (x, y) => srSonne(g, r, x, y, 0.12 * r, SRL.gold), 2.0);
-  return srMann(g, r, s, fr, { heavy: true }, () => (srKamm(g, r, SRL.gold, 4), srPavese(g, r, SRL.gold, SRL.rot, 1)));
 });
 /* Geschütze: das Gerät wie sonst, dazu eine Echse als Mannschaft und Sonnenzeichen */
 const srGeschuetz = (b, sonne, gross) => (g, r, s, fr) => {

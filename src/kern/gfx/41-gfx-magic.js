@@ -239,35 +239,6 @@ function mxTex() {
     g.lineTo(28, 16);
     g.stroke();
   });
-  T.crescent = gxCanvas(32, 32, g => {
-    g.fillStyle = '#fff';
-    g.beginPath();
-    g.arc(16, 16, 13, 0, 7);
-    g.fill();
-    g.globalCompositeOperation = 'destination-out';
-    g.beginPath();
-    g.arc(22, 12, 11, 0, 7);
-    g.fill();
-  });
-  T.rune = gxCanvas(48, 48, g => {
-    g.strokeStyle = '#fff';
-    g.lineWidth = 3;
-    g.beginPath();
-    g.arc(24, 24, 20, 0, 7);
-    g.stroke();
-    g.lineWidth = 3.5;
-    g.lineCap = 'round';
-    g.beginPath();
-    g.moveTo(24, 10);
-    g.lineTo(24, 38);
-    g.moveTo(24, 16);
-    g.lineTo(33, 23);
-    g.moveTo(24, 24);
-    g.lineTo(15, 31);
-    g.moveTo(17, 14);
-    g.lineTo(24, 20);
-    g.stroke();
-  });
   T.skull = gxCanvas(32, 32, g => {
     g.fillStyle = '#fff';
     g.beginPath();
@@ -411,15 +382,6 @@ const MSFX = {
       gxSparks(x, y, 10, 0xfff4c0);
     }
   },
-  /* Mondpriesterin: silberne Mondsichel, sanft und ruhig */
-  moon: {
-    tex: 'crescent', r: 2.4, arc: 0.14, spd: [520, 2.2], spin: 2.5,
-    trail: (p, x, y, z) => Math.random() < 0.5 && mx({ x, y, z, life: 0.7, s0: 0.8, s1: 0.2, a0: 0.8, tint: 0xeef2ff }),
-    hit: (x, y, c) => {
-      mxRing(x, y, 1, 5, 0.7, 0xdfe8ff, { add: true });
-      for (let i = 0; i < 6; i++) mx({ x: x + gxR(-1.5, 1.5), y: y + gxR(-1, 1), vz: gxR(2, 4), life: 0.9, s0: 0.8, s1: 0.2, a0: 0.9, tint: c });
-    }
-  },
   /* Schattenkonvent: dunkle Kugel, zieht schwarzen Rauch */
   shadow: {
     tex: 'puff', r: 2.2, arc: 0.12, spd: [460, 2.2], add: false, tint: 0x2a1838,
@@ -436,29 +398,6 @@ const MSFX = {
       mxSeg([a[0], a[1], 1.4], [b[0], b[1], 0.8], 0.35, 0xffffff, 0.3);
       gxDust(b[0], b[1], 2, 1.8, 0x9a9a92, 0.6);
       gxFlash(b[0], b[1], 3, c);
-    }
-  },
-  /* Schattenrufer: schwerer Felsbrocken im hohen Bogen */
-  boulder: {
-    tex: 'ball', r: 2.2, arc: 0.35, spd: [700, 3], add: false, tint: 0x8a6a48, spin: 4,
-    trail: (p, x, y) => Math.random() < 0.3 && gxDust(x, y, 1, 1, 0xa08868, 0.25),
-    hit: (x, y) => {
-      gxDust(x, y, 6, 3, 0x9a8468, 0.6);
-      gfxRing(x, y, 3.5, '#d8c0a0');
-      for (let i = 0; i < 5; i++) {
-        const a = Math.random() * 6.3;
-        mx({ tex: 'ball', add: false, x, y, z: 0.5, vx: Math.cos(a) * 5, vy: Math.sin(a) * 3.5, vz: gxR(5, 8), g: 28, life: 0.6, s0: 0.7, s1: 0.5, a0: 1, a1: 1, tint: 0x7a5a38 });
-      }
-      gxMark(x, y, 3, 0x2a2018);
-    }
-  },
-  /* Geisterbeschwörer (Zwerge): kreisende Rune, Runenring beim Einschlag */
-  rune: {
-    tex: 'rune', r: 2.4, arc: 0.06, spd: [460, 1.8], spin: 7,
-    trail: (p, x, y, z) => Math.random() < 0.6 && mx({ x, y, z, life: 0.4, s0: 0.8, s1: 0.2, a0: 0.9, tint: p.col }),
-    hit: (x, y, c) => {
-      mx({ tex: 'rune', x, y, z: 0.5, rot: 1e-6, vr: 3, life: 0.7, s0: 2, s1: 6, a0: 1, tint: c });
-      gxFlash(x, y, 4, c);
     }
   },
   /* Totenbeschwörer (Orks): grüne Grabflamme mit schwarzem Rauch */
@@ -514,8 +453,8 @@ const MSFX = {
 /* Einheit → Geschoss-Stil */
 const MSTYU = {
   bGR: 'ghost', bAR: 'ancestor',
-  eAK: 'arcane', eHK: 'moon', eSV: 'shadow', eTR: 'boulder',
-  zGB: 'rune', hMA: 'starbolt', hHM: 'prism',
+  eAK: 'arcane', eSV: 'shadow',
+  hMA: 'starbolt', hHM: 'prism',
   SGE: 'lightning', BSH: 'wail'
 };
 const magSty = t => MSTYU[t] || '';

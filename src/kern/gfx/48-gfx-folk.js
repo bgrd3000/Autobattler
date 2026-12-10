@@ -15,8 +15,8 @@ const GF_FOLK = {
 /* neue Völker (19-volk-*.js): Gestalt; Rücken, Schultern und Kopf zeichnen sie selbst (gfx.back/shoulders/head) */
 for (const f in VOLK) if (VOLK[f].gfx && VOLK[f].gfx.folk) GF_FOLK[f] = VOLK[f].gfx.folk;
 const gfVX = fc => typeof VOLK !== 'undefined' && VOLK[fc] && VOLK[fc].gfx;
-/* Waffe je Einheit, wo die Rolle eine eigene Form verlangt (Hellebarden, Wurfäxte) */
-const GF_UW = { hHW: 'halb', hHG: 'halb', zSW: 'halb', oBU: 'halb', zHB: 'halb', zKH: 'halb', zAW: 'taxe' };
+/* Waffe je Einheit, wo die Rolle eine eigene Form verlangt (Hellebarden) */
+const GF_UW = { hHW: 'halb', hHG: 'halb', oBU: 'halb', zHB: 'halb', zKH: 'halb' };
 const gfWpn = t => GF_UW[t] || wpnOf(t);
 
 /* Rücken: Umhang, Fell, Mantel – hinter dem Rumpf */
@@ -214,11 +214,6 @@ function gfFolkWeapon(g, w, r, P) {
     gfPoly(g, [[0, -2.42 * r], [0.08 * r, -2.1 * r], [-0.08 * r, -2.1 * r]], gfMix(P.mt, 1.3), 1.2);
     gfPoly(g, [[0.04 * r, -2.08 * r], [0.36 * r, -2.16 * r], [0.39 * r, -1.8 * r], [0.04 * r, -1.86 * r]], gfMix(P.mt, 1.15), 1.2);
     gfPoly(g, [[-0.04 * r, -2.0 * r], [-0.26 * r, -1.98 * r], [-0.04 * r, -1.9 * r]], gfMix(P.mt, 1.0), 1);
-    return true;
-  }
-  if (w === 'taxe') {
-    gfStick(g, 0, 0.15 * r, 0, -0.75 * r, r * 0.08, P.wood);
-    gfPoly(g, [[0, -0.75 * r], [0.28 * r, -0.85 * r], [0.31 * r, -0.56 * r], [0, -0.6 * r]], gfMix(P.mt, 1.2), 1.2);
     return true;
   }
   return false;

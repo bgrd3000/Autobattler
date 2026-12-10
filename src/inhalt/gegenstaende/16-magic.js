@@ -203,10 +203,7 @@ const MAGU = {
   bGR: '#a6f0ef',
   bAR: '#a6f0ef',
   eAK: '#c08aff',
-  eHK: '#dfe8ff',
   eSV: '#8a6bb8',
-  eTR: '#c08a4f',
-  zGB: '#a6f0ef',
   hMA: '#ffe27a',
   hHM: '#fff3a0'
 };

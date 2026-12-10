@@ -12,10 +12,10 @@ const GSW = {
   staff: 'magic',
   torch: 'magic'
 };
-/* Einheiten ohne Waffe (wp): Kürzel → Art; verbundene Einheiten (z. B. rMS_rSK) über ihren letzten Teil */
-const GSU = { bRB: 'arrow', ePE: 'jav', zMO: 'magic' };
-/* Farbe der Zaubergeschosse ohne eigene Zauberfarbe (magCol): Fackel Feuer, Kröte Schleim, sonst heller Schein */
-const GSF = { torch: '#ff8a2a', rSK: '#8fd14f', zMO: '#7fd8ff', '': '#f4e6a8' };
+/* Einheiten ohne Waffe (wp): Kürzel → Art; verbundene Einheiten (a_b) über ihren letzten Teil */
+const GSU = { ePE: 'jav', zMO: 'magic' };
+/* Farbe der Zaubergeschosse ohne eigene Zauberfarbe (magCol): Fackel Feuer, sonst heller Schein */
+const GSF = { torch: '#ff8a2a', zMO: '#7fd8ff', '': '#f4e6a8' };
 const gsKey = t => (GSU[t] ? t : String(t).split('_').pop());
 /* Geschossart für Einheit t, wenn die Kampfwerte „Pfeil“ ergeben hätten */
 function gsKind(t) {
