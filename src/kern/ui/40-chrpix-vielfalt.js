@@ -40,21 +40,27 @@ const CPX_VIEL = {
       zw: ['helmZw', 'helmZw', 'helmHorned', 'helmNasal', 'helmKettle', 'capLeather', 'helmZwHorn', 'helmZwHorn', 'helmZwEisen', 'helmZwRune'],
       de: ['helmDe', 'helmDe', 'helmSkull', 'helmCrest', null, 'helmDeMaske', 'helmDeDrache', 'helmDeDrache'],
       /* Hochelfen (Florens, 10.12.: „hohe helme“): hohe Helme vor dem Barett */
-      he: ['helmHeKamm', 'helmHeKamm', 'beret', 'helmHe', 'helmHeSchwan', 'helmHeSchwan', 'helmHeLoewe', 'helmWinged', 'helmCrest', 'headband'],
+      /* 22:32 Seegarde-Vorlage: der hohe Silberhelm ist der Standard der Krieger */
+      he: ['helmHeSee', 'helmHeSee', 'helmHeSee', 'helmHeSee', 'helmHeKamm', 'helmHeSchwan', 'helmHeLoewe', 'beret', 'helmWinged'],
       sr: [null, 'helmSrFeder'],
       mb: [null, 'helmMbRost', 'helmMbRost']
     },
     general: {
       '*': ['crown', 'crown', 'crownSpiked', 'laurel', 'helmCrest', 'helmWinged', 'helmFeder'],
       or: ['helmOr', 'helmSpiked', 'helmSkull', 'helmOrHauer'],
-      de: ['crown', 'crownSpiked', 'helmDe', 'helmDeDrache'],
+      de: ['helmDeHexer', 'helmDeHexer', 'crownSpiked', 'helmDe', 'helmDeDrache'],
       zw: ['crown', 'helmZwKrone', 'helmZwKrone', 'helmZwRune'],
-      he: ['crown', 'helmHeKamm', 'helmHeSchwan', 'laurel'],
+      he: ['helmHeArkan', 'helmHeArkan', 'helmHeArkan', 'helmHeKamm', 'helmHeSchwan'],
       ba: ['crown', 'helmBaStier', 'helmBaMaske'],
       sr: ['crown', 'helmSrFeder'],
       mb: ['crown', 'helmMbRost']
     },
-    robe: { '*': ['hood', 'hood', 'turban', 'headband', 'circlet', null], w: ['hood', 'circlet', 'tiara', 'headband'], priest: ['hood', 'crownThorn', 'headband', 'circlet'] },
+    robe: { '*': ['hoodSamt', 'hood', 'turban', 'headband', 'circlet', null], w: ['hoodSamt', 'circlet', 'tiara', 'headband'], priest: ['hood', 'crownThorn', 'headband', 'circlet'] },
+    /* Magier und Priester der Elfen nach Florens' Vorlagen (10.12., 22:30): hohe Helme statt Kapuze */
+    volk: {
+      he: { m: ['helmHeArkan', 'helmHeArkan', 'helmHeArkan', 'circlet', 'hoodSamt'], w: ['helmHeDiadem', 'helmHeDiadem', 'helmHeArkan', 'circlet'] },
+      de: { m: ['helmDeHexer', 'helmDeHexer', 'helmDeHexer', 'hoodSamt', 'circlet'], w: ['helmDeHexer', 'helmHeDiadem', 'hoodSamt', 'circlet'] }
+    },
     scout: ['hood', 'hood', 'hatWide', 'bandana', 'capSoft'],
     gunner: ['hat', 'hatWide', 'hatTricorn', 'capSoft', 'helmMorion', 'helmKettle', 'helmFeder'],
     beast: ['furHood', 'furHood', 'helmHorned', 'bandana', null],
@@ -69,7 +75,8 @@ const CPX_VIEL = {
     },
     bodyFur: { '*': ['bodyFur', 'bodyFur', 'bodyLeather', 'bodyFurCollar', 'bodyChain', 'bodyRags'] },
     bodyRobe: { '*': ['bodyRobe', 'bodyRobe', 'bodyMonk', 'bodyMantle', 'bodyNoble'] },
-    bodyLands: { '*': ['bodyLands', 'bodyLands', 'bodyNoble', 'bodyTabard', 'bodyPlate'] },
+    bodyLands: { '*': ['bodyLands', 'bodyLands', 'bodyNoble', 'bodyTabard', 'bodyPlate'], he: ['bodySee', 'bodySee', 'bodySee', 'bodyLands', 'bodyPlate'] },
+    mage: ['bodyMagier', 'bodyMagier', 'bodyMagier', 'bodyRobe'],
     captain: ['bodyNoble', 'bodyMantle', 'bodyLeather', 'bodyBrigandine']
   },
   gear: {
@@ -90,8 +97,8 @@ const CPX_VIEL = {
     ba: ['warpaint', 'woad', 'earring', 'necklace', 'skullPauldron', 'hairFeathers', 'scar', 'cheekScar'],
     or: ['warpaint', 'tusks', 'skullPauldron', 'chainNeck', 'eyepatch', 'scar', 'earring'],
     zw: ['pipe', 'necklace', 'goggles', 'eyepatch', 'scar'],
-    de: ['tattoo', 'earring', 'skullPauldron', 'halfMask', 'necklace'],
-    he: ['earring', 'amulet', 'necklace', 'hairFeathers', 'monocle'],
+    de: ['tattoo', 'earring', 'skullPauldron', 'halfMask', 'necklace', 'kragenDe', 'kragenDe'],
+    he: ['earring', 'amulet', 'necklace', 'hairFeathers', 'monocle', 'schulterGold', 'schulterGold'],
     gr: ['eyesGlow', 'skullPauldron', 'chainNeck'],
     mb: ['eyepatch', 'bandage', 'chainNeck', 'skullPauldron'],
     mage: ['eyesGlow', 'amulet', 'tattoo', 'blindfold']
@@ -129,6 +136,7 @@ function cpxVary(p, fc, role, sex, rnd) {
   /* Kopfbedeckung: nur tauschen, was zur Rolle gehört */
   const H = V.hat;
   if (role === 'general') set('hat', cpxFor(H.general, fc));
+  else if ((role === 'mage' || role === 'priest') && H.volk[fc]) set('hat', H.volk[fc][sex]);
   else if (role === 'mage' || role === 'priest') set('hat', role === 'priest' ? H.robe.priest : sex === 'w' ? H.robe.w : H.robe['*']);
   else if (role === 'scout') set('hat', H.scout);
   else if (role === 'gunner' || role === 'tinker') set('hat', H.gunner);
@@ -137,6 +145,7 @@ function cpxVary(p, fc, role, sex, rnd) {
   else set('hat', cpxFor(H.helm, fc));
   /* Rumpf: innerhalb seiner Art (Rüstung bleibt Rüstung, Robe bleibt Robe) */
   if (role === 'captain') set('body', V.body.captain);
+  else if (role === 'mage') set('body', V.body.mage);
   else if (V.body[p.body]) set('body', cpxFor(V.body[p.body], fc));
   /* Gerät: Banner bleibt Banner */
   const G = V.gear[role === 'banner' ? '' : role];

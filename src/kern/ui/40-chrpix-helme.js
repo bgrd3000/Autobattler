@@ -311,12 +311,170 @@ Object.assign(CPX_ART, {
     '........oMMMMMMM',
     '........onnnWnnn',
     '.........ooooooo'
+  ] },
+  /* Hochelfen-Krieger nach Florens' Vorlage (10.12., 22:32, Seegarde): hoher Silberkegel, goldener Gesichtsschutz mit
+     Stirnjuwel, Nasenschiene und Wangenplatten */
+  helmHeSee: { sym: 1, sh: 1, y: 0, L: [
+    '..............oM',
+    '..............oM',
+    '.............oMM',
+    '.............oMM',
+    '............oMMM',
+    '...........oMMMM',
+    '..........oMMMMM',
+    '.........oMMMMMM',
+    '........oYYYYYYY',
+    '.......oYYYYYYYX',
+    '.......oYYYyo.oY',
+    '.......oYYYo..oY',
+    '.......oYYYo..oY',
+    '.......oYYo....o',
+    '.......oYYo.....',
+    '.......oYYYo....',
+    '.......oYYYo....',
+    '........oYYo....',
+    '.........oo.....'
+  ], fein: [[29, 3, 'w'], [27, 8, 'w'], [24, 12, 'w'], [20, 18, 'w']] },
+  /* Hochelfen: weißes Gewand über Schuppen, goldene Schulterplatten, blaue Mittelbahn und Schärpe (Rumpf) */
+  bodySee: { sym: 1, y: 19, L: [
+    '............ozzz',
+    '..........oooMMM',
+    '....ooooooMmMmMM',
+    '..ooYYYYoMmMmMmM',
+    '.oYYYYYYoMmMmMmM',
+    'oYYyyyyyowwwwwCC',
+    'owwwwwwwwwwwwwCC',
+    'owwwwwwwwwwwwwCC',
+    'owwwwwwwwwwwwwCC',
+    'owwwwwwwwwwwwwCC',
+    'oCCCCCCCCCCCCCCC',
+    'owwwwwwwwwwwwwCC',
+    'owwwwwwwwwwwwwCC'
+  ] },
+  /* ── nach Florens' Vorlagen (10.12., 22:30: Erzmagier der Hochelfen, Hexer der Dunkelelfen) ── */
+  /* Hochelfen: goldener Magierhelm mit hohem Dorn, Juwel auf der Stirn, lange Wangenschienen */
+  helmHeArkan: { sym: 1, sh: 1, y: 0, L: [
+    '..............oY',
+    '..............oY',
+    '..............oY',
+    '.............oYY',
+    '.............oYY',
+    '...........ooYYY',
+    '.........ooYYYYY',
+    '........oYYYYYYY',
+    '.......oYYYYYYoX',
+    '.......oYyyyyyoX',
+    '......oYYo......',
+    '......oYYo......',
+    '......oYYo......',
+    '......oYYYo.....',
+    '.......oYYo.....',
+    '.......oYYo.....',
+    '........oYo.....',
+    '.........o......'
+  ], fein: [[29, 2, 'w'], [28, 8, 'w'], [22, 14, 'w'], [14, 22, 'w']] },
+  /* Hochelfen: hohes Diadem mit Mittelspitze und Seitenzacken */
+  helmHeDiadem: { sym: 1, y: 2, L: [
+    '..............oY',
+    '..........o...oY',
+    '.........oYo.oYY',
+    '.........oYYoYYY',
+    '........oYYYYYYX',
+    '........oyyyyyyy',
+    '.........ooooooo'
+  ] },
+  /* Dunkelelfen: Hexerhelm, schwarz (feste Farben Q/q) mit Goldkante, hoher Mitteldorn, weit ausschwingende Klingen, gezackte Wangen */
+  helmDeHexer: { sym: 1, sh: 1, y: 0, L: [
+    '..o...........oY',
+    '..oQo.........oY',
+    '...oQo.......oQY',
+    '...oQQo......oQQ',
+    '....oQQo....oQQQ',
+    '.....oQYo..oQQQQ',
+    '......oQYooQQQQQ',
+    '.......oQQQQQQQQ',
+    '.......oYYYYYYYX',
+    '......oQQQqqqqqq',
+    '.....oQQQo......',
+    '....oQQQo.......',
+    '.....oQQo.......',
+    '....oQQo........',
+    '.....oQo........',
+    '......o.........'
+  ], feiq: [[6, 4, 'Y'], [9, 8, 'Y'], [29, 2, 'Y']] }
+});
+/* Schulterstücke nach denselben Vorlagen (Platz x) */
+Object.assign(CPX_ART, {
+  /* Hochelfen: geschwungene goldene Schulterplatten mit Juwel */
+  schulterGold: { sym: 1, y: 19, L: [
+    '..oooo..........',
+    '.oYYYYoo........',
+    'oYYyYYYYo.......',
+    'oYXYYyYYo.......',
+    '.oyyyyyo........',
+    '..ooooo.........'
+  ] },
+  /* Dunkelelfen: hoch aufragende, gezackte Schulterdornen mit Goldkante */
+  kragenDe: { sym: 1, y: 13, L: [
+    '.o..............',
+    '.oQo............',
+    '..oQo...........',
+    '..oQQo..........',
+    '...oQYo.........',
+    '...oQQYo........',
+    '..oQQQQYo.......',
+    '.oQQqQQQYo......',
+    'oQQQQQQQQo......',
+    '.oYYYYYYo.......',
+    '..oooooo........'
+  ] },
+  /* ── nach Florens' Vorlage (10.12., 22:34: Magierrobe) ── */
+  /* offene Robe aus schwarzem Samt (V/v) mit Goldsaum, Untergewand in Volksfarbe, Ledergürtel mit Schnalle */
+  bodyMagier: { sym: 1, y: 19, L: [
+    '.........ooVYozz',
+    '.......ooVVvYCCC',
+    '.....ooVVVvYCCcC',
+    '...ooVVVVvYCCCcC',
+    '..oVVVVVvvYCCCcC',
+    '.oVVVVVVvvYCCCCc',
+    'oVVVVVVVvvYCCCCc',
+    'oyYYYYvVvvYCCCCc',
+    'oVvVvVVVVvYCCCCc',
+    'oVVVvVVVVvYWWWWW',
+    'oVVVvVVVVvYWWWYy',
+    'oVVVvVVVVvYCCCCc',
+    'oVVVvVVVVvYCCcCc'
+  ] },
+  /* passende Samtkapuze mit Goldpaspel am Gesichtsrand */
+  hoodSamt: { sym: 1, y: 3, L: [
+    '...........ooooo',
+    '.........ooVVVVV',
+    '........oVVVVVVV',
+    '.......oVVVVVVVv',
+    '.......oVVVvYYYY',
+    '......oVVvYo....',
+    '......oVVvY.....',
+    '.....oVVVvY.....',
+    '.....oVVvY......',
+    '.....oVVvY......',
+    '.....oVVvY......',
+    '.....oVVvY......',
+    '.....oVVvY......',
+    '.....oVVVvY.....',
+    '.....oVVVvY.....',
+    '.....oVVVvY.....',
+    '....oVVVVvY.....',
+    '....oVVVVVv.....',
+    '....oVVVVVV.....',
+    '....oVVVVV......',
+    '....oVVV........',
+    '....oV..........'
   ] }
 });
 /* Helme je Volk (für den Baukasten und die Prüfung) */
 const CPX_HELME = {
-  he: ['helmHeKamm', 'helmHeSchwan', 'helmHeLoewe'],
-  de: ['helmDeMaske', 'helmDeDrache'],
+  he: ['helmHeSee', 'helmHeKamm', 'helmHeSchwan', 'helmHeLoewe', 'helmHeArkan', 'helmHeDiadem'],
+  de: ['helmDeMaske', 'helmDeDrache', 'helmDeHexer'],
   zw: ['helmZwHorn', 'helmZwEisen', 'helmZwRune', 'helmZwKrone'],
   or: ['helmOrHauer', 'helmOrKeiler'],
   ba: ['helmBaMaske', 'helmBaStier'],

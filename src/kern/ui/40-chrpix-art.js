@@ -540,4 +540,4 @@ const CPX_ART = {
   gem: { x: 14, y: 24, L: ['.YY.', 'YXXY', 'YXXY', '.YY.'] }
 };
 /* Spiegeln: rechte Hälfte eine Stufe dunkler */
-const CPX_DARK = { S: 's', s: 'z', H: 'h', h: 'j', M: 'm', m: 'n', C: 'c', c: 'd', A: 'a', L: 'l', l: 'k', Y: 'y', B: 'b', G: 'g' };
+const CPX_DARK = { S: 's', s: 'z', H: 'h', h: 'j', M: 'm', m: 'n', C: 'c', c: 'd', A: 'a', L: 'l', l: 'k', Y: 'y', B: 'b', G: 'g', V: 'v' };

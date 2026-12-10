@@ -3,16 +3,20 @@
 const chk=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
 const alle=Object.values(CPX_HELME).flat();
 chk(alle.length>=16&&alle.every(k=>CPX_ART[k]),'Helme je Volk gezeichnet ('+alle.length+')');
-chk(alle.every(k=>CPX_ART[k].L.every(r=>r.length===16)),'jede Zeile eine halbe Breite (16 Zeichen)');
+chk(alle.every(k=>CPX_ART[k].L.every(r=>r.length===16))&&['schulterGold','kragenDe'].every(k=>CPX_ART[k]&&CPX_VIEL.x[k==='kragenDe'?'de':'he'].includes(k)),'jede Zeile eine halbe Breite (16 Zeichen)');
 chk(alle.every(k=>(CPX_ART[k].fein||[]).every(([x,y,c])=>x>=0&&x<32&&y>=0&&y<64&&cpxCol(c,{...CPX_FAC['*'],orb:'#ffffff',gem:'#ff0000',lip:'#000000'}))),'Feinteile im linken halben 64er-Raster, mit bekannter Farbe');
 // jeder Helm kommt in der Zufallsmischung seines Volkes vor
-const H=CPX_VIEL.hat,liste=f=>[...(H.helm[f]||[]),...(H.general[f]||[])];
+const H=CPX_VIEL.hat,liste=f=>[...(H.helm[f]||[]),...(H.general[f]||[]),...Object.values(H.volk[f]||{}).flat()];
 chk(Object.entries(CPX_HELME).every(([f,L])=>L.every(k=>liste(f).includes(k))),'jeder neue Helm steht in der Liste seines Volkes');
 // und erscheint wirklich auf Charakteren dieses Volkes (Völker mit eigenen Köpfen: sr, mb behalten ihn)
 const gesehen=new Set();
 for(const c in CHR){const f=CHR[c].fac;if(!CPX_HELME[f]||HERO[c]||CPX_OWN[c])continue;for(let id=0;id<60;id++){const B=cpxSpec(c,id);if(B)gesehen.add(B.p.hat);}}
 const fehlt=alle.filter(k=>k!=='helmZwKrone'&&!gesehen.has(k));
 chk(!fehlt.length,'neue Helme tauchen bei Charakteren auf'+(fehlt.length?': fehlt '+fehlt:''));
+// Vorlagen 10.12.: Seegarde (Hochelfen-Krieger) und Magierrobe aus schwarzem Samt
+const roben=new Set(),see=new Set();
+for(const c in CHR){if(HERO[c]||CPX_OWN[c])continue;for(let id=0;id<40;id++){const B=cpxSpec(c,id);if(!B)continue;if(B.p.body==='bodyMagier'||B.p.hat==='hoodSamt')roben.add(B.p.body+'/'+B.p.hat);if(CHR[c].fac==='he')see.add(B.p.body);}}
+chk(['bodySee','bodyMagier','hoodSamt'].every(k=>CPX_ART[k]&&CPX_ART[k].L.every(r=>r.length===16))&&cpxCol('V',CPX_FAC['*'])&&roben.size&&see.has('bodySee'),'Seegarde und Magierrobe gezeichnet und vergeben ('+roben.size+' Robenmischungen)');
 // Augenschatten: offene Helme mit Krempe
 chk(['helmHeKamm','helmZwHorn','helmOrHauer'].every(cpxSchatten)&&!cpxSchatten('helmZwEisen'),'offene Helme werfen Schatten, Masken nicht');
 // fein: doppeltes Raster, dünner Umriss; abschaltbar
