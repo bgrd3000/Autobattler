@@ -6,9 +6,12 @@
      (Florens, 3.12., 20:34: „seltene Steine müssen besser sein als wilde Verknüpfungen"). Gesamtgüte G = Summe der Steine
      (je höchstens 5, seltene doppelt), Aufschlag × (1 + G/FORGE.gdiv). Der Werkstoff gibt 1 Basis auf den Hauptwert seiner Form.
    · Güte 6: zusätzliche Sonderfähigkeit des Steins bzw. der Form (zählt nicht weiter zur Güte).
-   · Artefakte: ab G 8 mit (G − 7) % Chance; Name und ×1,3 auf alle Werte, manche nur mit bestimmtem seltenem Stein ab Güte 4.
+   · Steinpaare: zwei verschiedene Grundsteine geben eine Fähigkeit zur Wahl (17-paare.js; Wahl in der Kennung ~<0–2>).
+   · Artefakte nur über feste Rezepte (17-secret.js, kein Zufall mehr – Florens, 9.12., „40 Geheimrezepte + 9 neue");
+     Elementarwesen über feste Wesen-Rezepte: Arkan + genau die Steine des Rezepts, alle ab Güte FORGE.wesenQ
+     (Florens, 9.12., „Feste Wesen-Rezepte"). Doc claude/schmiede-rezepte.md.
    Gegenstände heißen fx…; ihre Einträge in RELI/RS entstehen bei Bedarf (forgeDef) und tragen exakte Werte (R.fx),
-   die 17-gear.js ohne Gütefaktor übernimmt. Kennung: fx<Werkstoff><Güte>_<Stein><Güte>…[!<Artefakt>] */
+   die 17-gear.js ohne Gütefaktor übernimmt. Kennung: fx<Werkstoff><Güte>_<Stein><Güte>…[~<Paar-Wahl>][!<Artefakt>] */
 
 const FORGE = {
   /* Werkstoff → Form: Platz, Hauptwert, Güte-6-Fähigkeit der Form.
@@ -31,20 +34,8 @@ const FORGE = {
   qb: [0.5, 1, 1.8, 2.5, 3.3],
   qr: [1, 1.5, 2.1, 2.8, 3.6],
   gdiv: 30,
-  /* Artefakte */
-  art: { g0: 8, p: 0.01, f: 1.3, being: 0.5 },
-  artN: ['Drachenzahn', 'Sternenfall', 'Morgenrot', 'Eisenwille', 'Nachtschwur', 'Ahnenruf', 'Königsstolz', 'Schicksalsband'],
-  artR: {
-    l: 'Sonnenkrone',
-    z: 'Donnerkeil der Alten',
-    y: 'Weltenbaumherz',
-    x: 'Sense des Fährmanns',
-    g: 'Geisterlaterne',
-    t: 'Abgrundanker',
-    v: 'Leerenauge',
-    c: 'Stundenglas der Ewigkeit',
-    a: 'Blutschwur'
-  }
+  /* Elementarwesen aus der Schmiede: Arkan + genau die Steine eines Wesen-Rezepts (ALC), alle ab dieser Güte */
+  wesenQ: 3
 };
 /* Wert einer Basis je Größe (für den Werkstoff, Talisman-Aura und Trank) */
 const FGU = { atk: 0.35, hp: 0.32, arm: 2.6, ini: 1.7, ld: 4, heal: 1 };
@@ -58,21 +49,21 @@ const FORMK = Object.keys(FORGE.form),
   /* Seltenheit (Anzeige, rarOf) nach Gesamtgüte: 1–5 Gewöhnlich … 20–25 Legendär */
   fgRarQ = G => (G >= 20 ? 6 : G >= 15 ? 5 : G >= 10 ? 4 : G >= 6 ? 3 : 2);
 
-/* Kennung lesen: fxk3_F2I1Z3!2 → { w: 'k', wq: 3, els: [['f',2],['i',1],['z',3]], art: 2 } */
+/* Kennung lesen: fxk3_F2I1Z3~1!102 → { w: 'k', wq: 3, els: [['f',2],['i',1],['z',3]], pw: 1, art: 102 } */
 function fgParse(id) {
-  const m = /^fx([a-z])(\d)_((?:[A-Z]\d)+)(?:!(\d+))?$/.exec(id);
+  const m = /^fx([a-z])(\d)_((?:[A-Z]\d)+)(?:~(\d))?(?:!(\d+))?$/.exec(id);
   if (!m || !FORGE.form[m[1]]) return null;
   const els = (m[3].match(/[A-Z]\d/g) || []).map(s => [RES[s[0]] && RES[s[0]].el, +s[1]]);
   if (els.some(([e]) => !e) || els.length > Math.min(FORGE.slots, +m[2])) return null;
-  return { w: m[1], wq: +m[2], els, art: m[4] != null ? +m[4] : -1 };
+  return { w: m[1], wq: +m[2], els, pw: m[4] != null ? +m[4] : 0, art: m[5] != null ? +m[5] : -1 };
 }
-/* Kennung bauen: Werkstoff + Element-Steine (sortiert), optional Artefakt */
-function fgKey(w, wq, stones, art) {
+/* Kennung bauen: Werkstoff + Element-Steine (sortiert), optional Artefakt und Wahl der Paar-Fähigkeit (0 steht nicht da) */
+function fgKey(w, wq, stones, art, pw) {
   const s = stones
     .map(st => st.k + Math.min(6, stQ(st)))
     .sort()
     .join('');
-  return `fx${w}${Math.min(9, wq)}_${s}${art != null && art >= 0 ? '!' + art : ''}`;
+  return `fx${w}${Math.min(9, wq)}_${s}${pw > 0 ? '~' + pw : ''}${art != null && art >= 0 ? '!' + art : ''}`;
 }
 
 /* Werte, Fähigkeiten, Name eines geschmiedeten Gegenstands */
@@ -80,7 +71,7 @@ function fgCalc(P) {
   const F = FORGE.form[P.w],
     G = fgG(P.els),
     sec = typeof isSecretArt === 'function' && isSecretArt(P) /* Geheimrezept (17-secret.js) */,
-    M = fgM(G) * (sec ? SECF : P.art >= 0 ? FORGE.art.f : 1),
+    M = fgM(G) * (sec ? SECF : 1),
     B = {}; /* Basis je Grundstein */
   let BR = 0; /* Basis der seltenen Steine auf den Hauptwert */
   for (const [e, q] of P.els) if (FORGE.base[e]) B[e] = (B[e] || 0) + fgB(q);
@@ -96,7 +87,10 @@ function fgCalc(P) {
     lv = {};
   for (const [e, q] of P.els) if (isRareEl(e)) lv[e] = Math.min(FORGE.qmax, (lv[e] || 0) + Math.min(FORGE.qmax, q));
   /* Artefakt: jede Fähigkeit eine Stufe höher (höchstens 5) */
-  for (const e in lv) Object.assign(tr, FORGE.rare[e].lv(Math.min(FORGE.qmax, lv[e] + (P.art >= 0 ? 1 : 0))));
+  for (const e in lv) Object.assign(tr, FORGE.rare[e].lv(Math.min(FORGE.qmax, lv[e] + (sec ? 1 : 0))));
+  /* Steinpaar: die gewählte Fähigkeit (17-paare.js) */
+  const paar = typeof paarTr === 'function' ? paarTr(P.w, P.els, P.pw) : null;
+  if (paar) Object.assign(tr, paar.tr);
   for (const [e, q] of P.els) if (q >= 6) Object.assign(tr, (FORGE.rare[e] || FORGE.base[e]).g6);
   if (P.wq >= 6) Object.assign(tr, F.g6);
   if (sec) Object.assign(tr, sec.tr);
@@ -108,14 +102,8 @@ function fgCalc(P) {
       .filter((e, i, A) => A.indexOf(e) === i)
       .slice(0, 2),
     [base, g] = F.fn[Math.min(F.fn.length, Math.max(1, P.wq)) - 1],
-    n = P.art >= 0 ? fgArtName(P) : nameMod(base, g, top);
-  return { F, G, val, tr, n, top, basis };
-}
-/* Artefakt-Name: mit seltenem Stein ab Güte 4 sein eigenes, sonst einer der allgemeinen (Index art) */
-function fgArtName(P) {
-  if (typeof isSecretArt === 'function' && isSecretArt(P)) return isSecretArt(P).n;
-  const r = P.els.find(([e, q]) => isRareEl(e) && q >= 4);
-  return r && P.art === 99 ? FORGE.artR[r[0]] : FORGE.artN[P.art % FORGE.artN.length];
+    n = sec ? sec.n : nameMod(base, g, top);
+  return { F, G, val, tr, n, top, basis, paar };
 }
 /* Eintrag in RELI/RS anlegen (einmal je Kennung) */
 function forgeDef(id) {
@@ -133,7 +121,7 @@ function forgeDef(id) {
       c: (EL[dom] && EL[dom].c) || '#c9b27a',
       tr: F.sl === 'c' ? {} : C.tr,
       alc: 1,
-      fx: { G: C.G, atkP: v.atk, hpP: v.hp, arm: v.arm, ini: v.ini, ld: v.ld, spdP: v.spd, art: P.art >= 0, top: C.top } /* top: stärkste Steine, fürs Bild (40-forgeicons.js) */
+      fx: { G: C.G, atkP: v.atk, hpP: v.hp, arm: v.arm, ini: v.ini, ld: v.ld, spdP: v.spd, art: P.art >= 0, top: C.top, paar: C.paar && C.paar.n } /* top: stärkste Steine, fürs Bild (40-forgeicons.js) */
     };
   /* Talisman: Aura in Punkten (je Basis FORGE.aura) */
   if (F.sl === 't')
@@ -187,57 +175,51 @@ function forgeOk(stones) {
   return w.length === 1 && e.length >= 1 && e.length + w.length === stones.length && e.length <= forgeSlots(w[0]);
 }
 const forgeSlots = w => Math.min(FORGE.slots, Math.max(1, stQ(w)));
-/* Artefakt würfeln: Index oder −1 */
-function forgeArt(G, els) {
-  if (G < FORGE.art.g0 || Math.random() >= (G - FORGE.art.g0 + 1) * FORGE.art.p) return -1;
-  const r = els.some(([e, q]) => isRareEl(e) && q >= 4);
-  return r && Math.random() < 0.5 ? 99 : Math.floor(Math.random() * FORGE.artN.length);
+/* Wesen-Rezept (ALC): Arkan + genau diese 2–3 Element-Steine, alle ab Güte FORGE.wesenQ → Schlüssel, sonst null.
+   Elementarwesen gibt es nur noch so (Florens, 9.12., „Feste Wesen-Rezepte"; vorher als Zufall eines Artefakts) */
+function forgeWesen(w, es) {
+  if (!w || w.k !== 'a' || es.length < 2 || es.length > 3) return null;
+  const k = essKey(es.map(st => RES[st.k].el).join('')),
+    R = k.length === es.length ? alcResult(k) : null;
+  return R && R.type === 'u' ? { k, ok: es.every(st => stQ(st) >= FORGE.wesenQ), t: R.t } : null;
 }
-/* Wesen und Charaktere gibt es nur noch als Artefakt der Schmiede (Florens, 1.12.): passt eine Auswahl von 2–3 der
-   Element-Steine zu einem alten Wesen- oder Charakter-Rezept (ALC), wird das Artefakt zur Hälfte dieses Wesen bzw.
-   dieser Charakter (Arkan bevorzugt Charaktere, sonst Wesen) */
-function forgeBeing(es, w) {
-  const L = es.map(st => RES[st.k].el),
-    keys = new Set();
-  for (let a = 0; a < L.length; a++)
-    for (let b = a + 1; b < L.length; b++) {
-      keys.add(essKey(L[a] + L[b]));
-      for (let c = b + 1; c < L.length; c++) keys.add(essKey(L[a] + L[b] + L[c]));
-    }
-  const hit = [...keys].map(k => [k, alcResult(k)]).filter(([, R]) => R && (R.type === 'u' || R.type === 'ch'));
-  if (!hit.length) return null;
-  const want = w.k === 'a' ? 'ch' : 'u';
-  hit.sort((x, y) => (y[1].type === want) - (x[1].type === want) || y[0].length - x[0].length);
-  return hit[0][0];
-}
-/* ab dieser Artefakt-Nummer: Geheimrezept (17-secret.js, SECA) */
-const SECA0 = 100;
-function forgeMake(stones, stash, units, chr) {
+/* Was beim Schmieden entsteht – ohne etwas zu verbrauchen (Vorschau in der Fassung, 42-forge-wahl.js; und forgeMake).
+   pw = Wahl der Paar-Fähigkeit. → { wesen } | { id, q, rez, rezSchwach, paar } */
+function forgePlan(stones, pw) {
   const w = stones.find(isForm),
-    es = stones.filter(isElSt),
-    els = es.map(st => [RES[st.k].el, Math.min(6, stQ(st))]),
+    es = stones.filter(isElSt);
+  if (!w || !es.length) return null;
+  const ws = forgeWesen(w, es);
+  if (ws && ws.ok) return { wesen: ws };
+  const els = es.map(st => [RES[st.k].el, Math.min(6, stQ(st))]),
     G = fgG(els),
-    /* Geheimrezept (17-secret.js): mit Glück das einmalige Artefakt, sonst glühen die Steine nur auf */
-    sx = typeof secretRoll === 'function' ? secretRoll(w, es) : null,
-    art = sx && sx.hit ? SECA + sx.i : forgeArt(G, els);
-  /* Artefakt als Wesen oder Charakter */
-  if (art >= 0 && art < SECA0 && units && chr) {
-    const k = forgeBeing(es, w);
-    if (k && Math.random() < FORGE.art.being) {
-      const o = alcMake(k, units, chr, stash, Math.min(6, fgRarQ(G) + 1));
-      if (o) return Object.assign(o, { art: true, d: '✦ Artefakt · ' + o.d });
-    }
+    /* Rezept-Artefakt (17-secret.js): gelingt immer, wenn alle Steine die Mindestgüte haben */
+    rz = typeof secretCheck === 'function' ? secretCheck(w, es) : null,
+    art = rz && rz.ok ? SECA + rz.i : -1,
+    pr = typeof paarVon === 'function' ? paarVon(w.k, els) : null,
+    id = forgeDef(fgKey(w.k, stQ(w), es, art, pr ? pw | 0 : 0));
+  return { id, G, q: Math.min(6, art >= 0 ? 6 : fgRarQ(G)), rez: rz && rz.ok ? rz.i : -1, rezSchwach: rz && !rz.ok ? rz.i : -1, paar: pr, wesenSchwach: ws };
+}
+function forgeMake(stones, stash, units, chr, pw) {
+  const P = forgePlan(stones, pw);
+  if (!P) return null;
+  /* Elementarwesen */
+  if (P.wesen && units && chr) {
+    const o = alcMake(P.wesen.k, units, chr, stash, Math.min(6, 2 + Math.round(stones.filter(isElSt).reduce((a, st) => a + stQ(st), 0) / 3)));
+    if (o) return Object.assign(o, { art: true, d: '✦ Wesen-Rezept · ' + o.d });
   }
-  const id = forgeDef(fgKey(w.k, stQ(w), es, art)),
-    q = art >= SECA0 ? 6 : fgRarQ(G) + (art >= 0 ? 1 : 0);
-  stash.push({ type: 'rel', r: id, q: Math.min(6, q) });
+  if (!P.id) return null;
+  const rz = P.rez >= 0 ? P.rez : P.rezSchwach;
+  stash.push({ type: 'rel', r: P.id, q: P.q });
   return {
-    R: { type: 'rel', r: id },
-    n: RELI[id].n,
-    d: `${art >= SECA0 ? '✦✦ Geheimrezept · ' : art >= 0 ? '✦ Artefakt · ' : ''}${SLN[slotOf(id)]} · Güte ${G} · ${relDescQ(id, q)}${sx && !sx.hit ? ' · Die Steine glühen seltsam auf – das Rezept stimmt, nur das Glück fehlte.' : ''}`,
-    q: Math.min(6, q),
-    art: art >= 0,
-    secret: sx ? { i: sx.i, hit: sx.hit } : null
+    R: { type: 'rel', r: P.id },
+    n: RELI[P.id].n,
+    d: `${P.rez >= 0 ? '✦✦ Artefakt · ' : ''}${SLN[slotOf(P.id)]} · Güte ${P.G} · ${relDescQ(P.id, P.q)}${
+      P.rezSchwach >= 0 ? ` · Die Steine glühen auf – das Rezept stimmt, aber jeder Stein braucht mindestens Güte ${SECQ}.` : ''
+    }${P.wesenSchwach && !P.wesenSchwach.ok ? ` · Ein Wesen regt sich – das Rezept stimmt, aber jeder Stein braucht mindestens Güte ${FORGE.wesenQ}.` : ''}`,
+    q: P.q,
+    art: P.rez >= 0,
+    secret: rz >= 0 ? { i: rz, hit: P.rez >= 0 } : null
   };
 }
 /* Beschreibung mit exakten Werten (relDescQ ruft dies für fx-Gegenstände) */

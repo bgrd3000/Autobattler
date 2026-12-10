@@ -1,14 +1,13 @@
-/* Autobattler · Geheimrezepte der Schmiede (Florens, 2.12., 23:22 – Multiple Choice: „Rezept + Chance“, „≈ 40“,
-   „Gerüchte + Rezeptbuch“, normale Artefakte bleiben wie sie sind)
-   Ein Geheimrezept ist eine ganz bestimmte Mischung: ein Werkstoff (Form) und genau diese Element-Steine, egal in
-   welcher Reihenfolge und Güte. Trifft man es, entsteht mit SECP Glück ein einmaliges Artefakt mit eigenem Namen und
-   eigenen Fähigkeiten; sonst glühen die Steine nur auf (das Rezept stimmt, das Glück fehlte) und der Gegenstand
-   wird wie gewohnt geschmiedet.
-   Technisch ist ein Geheim-Artefakt ein geschmiedeter Gegenstand mit Artefakt-Nummer SECA + Index
-   (Kennung fx…!1xx, 17-forge.js): Werte wie das Rezept × SECF, dazu die Fähigkeiten aus SECRET, Name aus SECRET.
-   Neue Rezepte: einfach unten anhängen (Reihenfolge nicht ändern – der Index steckt in gespeicherten Kennungen).
-   Gerüchte: Ereignis-Karten in 33-ev-geheim.js; Rezeptbuch: 49-secret-book.js. */
-const SECP = 0.25,
+/* Autobattler · Artefakt-Rezepte der Schmiede (früher „Geheimrezepte“; Florens, 2.12., 23:22: ≈ 40 Mischungen, Gerüchte +
+   Rezeptbuch – seit 9.12., Auftrag A „Schmiede überarbeiten“, Multiple-Choice „40 Geheimrezepte + 9 neue“: **ohne Glück**).
+   Ein Rezept ist eine ganz bestimmte Mischung: ein Werkstoff (Form) und genau diese Element-Steine, egal in welcher
+   Reihenfolge. Sind alle Steine mindestens Güte SECQ, entsteht immer das Artefakt mit eigenem Namen und eigenen Fähigkeiten;
+   sonst glühen die Steine nur auf und der Gegenstand wird wie gewohnt geschmiedet. Zufällige Artefakte gibt es nicht mehr.
+   Technisch ist ein Rezept-Artefakt ein geschmiedeter Gegenstand mit Artefakt-Nummer SECA + Index
+   (Kennung fx…!1xx, 17-forge.js): Werte wie die Mischung × SECF, dazu die Fähigkeiten aus SECRET, Name aus SECRET.
+   Neue Rezepte: unten anhängen (Reihenfolge nicht ändern – der Index steckt in Kennungen).
+   Gerüchte: Ereignis-Karten in 33-ev-geheim.js; Rezeptbuch: 49-secret-book.js. Doc claude/schmiede-rezepte.md. */
+const SECQ = 2 /* Mindestgüte jedes Steins im Rezept */,
   SECA = 100,
   SECF = 1.5,
   SECAURA = 2.5;
@@ -58,7 +57,17 @@ const SECRET = [
   ['a', 'rrtd', 'Stein der Ahnen', {}],
   ['a', 'bbzc', 'Feder des Sturmkönigs', {}],
   ['a', 'ddvg', 'Auge der Finsternis', {}],
-  ['a', 'lyzc', 'Weltenkristall', {}]
+  ['a', 'lyzc', 'Weltenkristall', {}],
+  /* 9.12.: die benannten Artefakte der seltenen Steine (vorher Zufall mit seltenem Stein ab Güte 4) als feste Rezepte */
+  ['a', 'lli', 'Sonnenkrone', { holy: 1, guard: 0.3 }],
+  ['k', 'zzb', 'Donnerkeil der Alten', { chain: 1, chF: 1, stun: 1 }],
+  ['t', 'yyr', 'Weltenbaumherz', { rg: 6, steady: 1, rebirth: 1 }],
+  ['k', 'xxr', 'Sense des Fährmanns', { hunt: 8, soul: 1 }],
+  ['s', 'ggd', 'Geisterlaterne', { dread: 1, dcd: 1.5, mist: 1 }],
+  ['a', 'ttr', 'Abgrundanker', { gravity: 1, crush: 4 }],
+  ['a', 'vvb', 'Leerenauge', { dispel: 1, drain: 1, drN: 3 }],
+  ['a', 'ccb', 'Stundenglas der Ewigkeit', { rewind: 5, haste: 0.2 }],
+  ['k', 'aai', 'Blutschwur', { ls: 1, lsF: 0.5, bloodP: 1 }]
 ].map(([w, e, n, tr], i) => ({ i, w, e: [...e].sort().join(''), n, tr }));
 
 /* Geheimrezept zu Werkstoff + Element-Steinen (Index oder -1) */
@@ -71,10 +80,10 @@ function secretFind(w, es) {
   const S0 = SECRET.find(s => s.w === w.k && s.e === key);
   return S0 ? S0.i : -1;
 }
-/* beim Schmieden: { i, hit } oder null (kein Geheimrezept) */
-function secretRoll(w, es) {
+/* beim Schmieden: { i, ok } oder null (kein Rezept); ok = alle Steine mindestens Güte SECQ */
+function secretCheck(w, es) {
   const i = secretFind(w, es);
-  return i < 0 ? null : { i, hit: Math.random() < SECP };
+  return i < 0 ? null : { i, ok: es.every(st => stQ(st) >= SECQ) };
 }
 const isSecretArt = P => P && P.art >= SECA && SECRET[P.art - SECA];
 /* Zutaten als Text, z. B. „Kristall + Blitz + Blitz + Tod“ */

@@ -56,7 +56,7 @@ const G=fgG(sel.filter(isElSt).map(st=>[RES[st.k].el,stQ(st)]));const h=forgeHin
 chk(/class="fgbar"/.test(h)&&h.includes('Güte '+G+' · '+rarOf(fgRarQ(G)).n),'Gütebalken mit Güte '+G);
 chk(/mit den besten Steinen im Lager bis \d+/.test(h),'Balken zeigt, was mit den Steinen im Lager geht');
 S.stash.push({type:'st',k:'Z',q:4});S.alc=[n-4,n-3,n-2,n-1,S.stash.length-1];const h2=forgeHint(S.alc.map(i=>S.stash[i]));
-chk(/Artefakt \d+ %/.test(h2),'ab Güte '+FORGE.art.g0+': Artefakt-Chance');
+chk(!/Artefakt \d+ %/.test(h2)&&h2.includes('Entsteht'),'9.12.: keine Artefakt-Chance mehr, dafür Vorschau');
 chk(forgeHint([])===''&&!/fgbar/.test(forgeHint([{type:'st',k:'F',q:2}])),'ohne Werkstoff kein Balken');
 // Werkstatt je Volk
 let ok=1;for(const f of FK){S.fac=f;const m=forgeMountHTML(S.alc,S.alc.map(i=>S.stash[i]));if(!m.includes('fv-'+f)||!m.includes('fmvolk'))ok=0;}

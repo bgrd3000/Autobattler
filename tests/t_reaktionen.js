@@ -95,6 +95,7 @@ const pickCard = (id, i, E0) => {
   chk(!S.evt || S.evt.id !== 'fol_frei', 'vorher nicht fällig');
   S.evt = null;
   S.round = S.fol[0].at;
+  S.story = { ende: 1 }; /* keine Große Geschichte dazwischen (zufällig, 33-ev-story.js) – geprüft wird die Folge */
   hookEmit('round');
   chk(S.evt && S.evt.id === 'fol_frei' && /Folge von: Gefangene – Freilassen/.test(S.evt.why) && !S.fol.length, `kommt sicher, wenn fällig: ${S.evt && S.evt.why}`);
   chk(/Orks|Gefangenen/.test(evtModal()), 'Text nennt die Freigelassenen');
@@ -134,6 +135,7 @@ const pickCard = (id, i, E0) => {
   S.opp.gn = null;
   S.fol = [{ k: 'bote', at: 6, r: 3, src: 'Fremder Bote – Ablehnen', fac: '', map: '' }];
   S.evt = null;
+  S.story = { ende: 1 }; /* keine Große Geschichte dazwischen */
   hookEmit('round');
   chk(S.evt && S.evt.id === 'fol_bote' && / der Abgewiesene$/.test(S.opp.gn) && S.foeTalk && S.foeTalk.gn === S.opp.gn, `Bote führt das nächste Heer: ${S.opp.gn}`);
   chk(Object.keys(FOLS).every(key => EVT[key.split(':')[0]] && EVT[key.split(':')[0]].o.some(o => o.n === key.split(':')[1])), 'jede Saat zeigt auf eine vorhandene Wahl');

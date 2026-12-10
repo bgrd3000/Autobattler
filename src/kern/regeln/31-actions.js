@@ -569,8 +569,9 @@ function alcCombine() {
   idx.sort((a, b) => b - a).forEach(i => S.stash.splice(i, 1));
   S.alc = [];
   S.selS = [];
-  /* Werkstoff + Element-Steine: Schmiede (17-forge.js) */
-  const o = forgeMake(stones, S.stash, S.units, S.chr);
+  /* Werkstoff + Element-Steine: Schmiede (17-forge.js); pw = gewählte Paar-Fähigkeit (42-forge-wahl.js) */
+  const o = forgeMake(stones, S.stash, S.units, S.chr, forgeWahlIdx(stones));
+  S.alcPw = null;
   /* Ergebnis im Alchemie-Reiter zeigen (enchPanel): verwendete Steine → was entstanden ist */
   /* Rezeptbuch (49-alcbook.js) merkt sich die Mischung und meldet, ob sie neu ist */
   const bk = { stones, o, isNew: false };
