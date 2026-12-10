@@ -32760,7 +32760,7 @@ function restart() {
      werden sie wie die übrigen Wanderer (Draft-Pack, Anwerben, Sieg, wartender Held) – und über ihre Begegnung
      (Ereignis-Karte in 33-ev-gefaehrten.js).
    - GEFN: die Vornamen für feindliche Generäle (33-foe-rede.js): Ein KI-Heer wird mit FOEQ.gef von einem der Gefährten
-     geführt, mit gewürfeltem Beinamen (NEMB, 33-glory.js) – jeder höchstens einmal je Feldzug und nie, solange er
+     geführt, unter seinem vollen Namen (kein gewürfelter Beiname) – jeder höchstens einmal je Feldzug und nie, solange er
      als Held in deinem Heer dient.
    Muss vor 33-heroes.js laden. */
 const GEFH = {
@@ -36379,8 +36379,9 @@ const foePick = L => L[rnd(L.length)],
       if (G.length && Math.random() < FOEQ.gef) {
         const n = foePick(G);
         used.push(n);
-        /* Silvia: „die Unbezwungene“ statt „der …“ */
-        ai.gn = `${n} ${n === 'Silvia' ? foePick(NEMB).replace(/^der /, 'die ') : foePick(NEMB)}`;
+        /* der Gefährte selbst, mit seinem vollen Namen – kein gewürfelter Beiname (Florens, 10.12.: ein fester Name
+           tauchte als „Florens …“ bei einem zufälligen Gegner auf; „gefährten selber können aber feindliche generäle sein.“) */
+        ai.gn = HERO[GEFN[n]] ? HERO[GEFN[n]].n : n;
         ai.gef = n;
       } else ai.gn = `${foePick(NEMN[ai.fac] || NEMN.or)} ${foePick(NEMB)}`;
     }

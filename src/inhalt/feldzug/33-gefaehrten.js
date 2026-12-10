@@ -6,7 +6,7 @@
      werden sie wie die übrigen Wanderer (Draft-Pack, Anwerben, Sieg, wartender Held) – und über ihre Begegnung
      (Ereignis-Karte in 33-ev-gefaehrten.js).
    - GEFN: die Vornamen für feindliche Generäle (33-foe-rede.js): Ein KI-Heer wird mit FOEQ.gef von einem der Gefährten
-     geführt, mit gewürfeltem Beinamen (NEMB, 33-glory.js) – jeder höchstens einmal je Feldzug und nie, solange er
+     geführt, unter seinem vollen Namen (kein gewürfelter Beiname) – jeder höchstens einmal je Feldzug und nie, solange er
      als Held in deinem Heer dient.
    Muss vor 33-heroes.js laden. */
 const GEFH = {

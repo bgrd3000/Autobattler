@@ -57,8 +57,9 @@ const foePick = L => L[rnd(L.length)],
       if (G.length && Math.random() < FOEQ.gef) {
         const n = foePick(G);
         used.push(n);
-        /* Silvia: „die Unbezwungene“ statt „der …“ */
-        ai.gn = `${n} ${n === 'Silvia' ? foePick(NEMB).replace(/^der /, 'die ') : foePick(NEMB)}`;
+        /* der Gefährte selbst, mit seinem vollen Namen – kein gewürfelter Beiname (Florens, 10.12.: ein fester Name
+           tauchte als „Florens …“ bei einem zufälligen Gegner auf; „gefährten selber können aber feindliche generäle sein.“) */
+        ai.gn = HERO[GEFN[n]] ? HERO[GEFN[n]].n : n;
         ai.gef = n;
       } else ai.gn = `${foePick(NEMN[ai.fac] || NEMN.or)} ${foePick(NEMB)}`;
     }

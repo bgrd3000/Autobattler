@@ -65,7 +65,7 @@ chk(Object.keys(GEFH).every(c => heroFree('zw', 1).includes(c)), 'frei für jede
   FOEQ.gef = save;
   const first = got.map(g => g.split(' ')[0]);
   chk(first.every(n => NAMES.includes(n)) && new Set(first).size === first.length, `KI-Heere von Gefährten geführt, jeder einmal: ${got.join(', ')}`);
-  chk(got.every(g => g.split(' ').length >= 2), 'mit Beinamen');
+  chk(got.every(g => Object.values(GEFH).some(H => H.n === g)), 'unter vollem Namen, ohne gewürfelten Beinamen');
   /* wer ein Heer führt, ist kein freier Held */
   const led = GEFN[S.ai[0].gef];
   chk(!heroFree('he', 1).includes(led) && !EVT['gef' + led.slice(1)].ok(), 'Gefährte als General: nicht anwerbbar, keine Begegnung');
