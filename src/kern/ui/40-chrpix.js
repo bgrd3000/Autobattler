@@ -294,9 +294,10 @@ function cpxMale(p, K, fein) {
   const N = CPX.n * (fein ? 2 : 1),
     a = new Array(N * N).fill(null);
   a.rolle = new Array(N * N).fill(null);
-  if (fein) (a.teil = new Array(N * N).fill(null)), (a.unter = new Array(N * N).fill(null)), (a.unterH = new Array(N * N).fill(null));
+  if (fein) (a.teil = new Array(N * N).fill(null)), (a.unter = new Array(N * N).fill(null)), (a.unterH = new Array(N * N).fill(null)), (a.unterB = new Array(N * N).fill(null));
   a.kopf = p.head;
   a.haar = p.hair;
+  a.bart = p.beard;
   const put = (k, f, v) => k && CPX_ART[k] && (fein ? cpxPutFein(a, k, K, f, v) : cpxPut(a, k, K, f, v));
   /* Augen unter Helm und Kapuze im Schatten – nur das Auge selbst bleibt hell */
   const dim = { S: 's', s: 'z', H: 'h', h: 'j', w: 'z' },
@@ -333,6 +334,7 @@ function cpxFinish(a0, p, K) {
   /* fein: im 64er-Raster geschichtet, auf CPX_FEIN.n verkleinert, Kopf dort neu gezeichnet, dann modelliert */
   const src = fein ? cpxKlein(fertig, CPX_FEIN.n) : fertig;
   if (fein && p && K) cpxHaarFein(src, p, K);
+  if (fein && p && K) cpxBartFein(src, p, K);
   if (fein && p && K) cpxKopfFein(src, p, K);
   if (fein && K) cpxModell(src, K);
   if (fein && p && K) cpxFeinTeile(src, p, K);
