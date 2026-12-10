@@ -274,6 +274,31 @@ function chAuto(c) {
   }
   return pick;
 }
+/* Der General des Spielers (auf einem Regiment oder frei) – oder null */
+const genJetzt = () => allCh().find(ch => CHR[ch.c] && CHR[ch.c].gen) || null;
+/* Ein neuer General löst den bisherigen ab (Florens, 10.12.: „klären, wenn der general ersetzt wird“).
+   Der alte tritt ab; seine Ausrüstung kommt ins Lager; sein Regiment führt der neue weiter (neu = der neue Charakter,
+   noch in keiner Liste). Ohne bisherigen General kommt der neue ins Lager der Charaktere.
+   Ergebnis: Satz für die Meldung ('' ohne Ablösung). Ein Weg für Anwerben und Helden (33-heroes.js). */
+function genAbloesen(neu) {
+  const old = genJetzt();
+  if (!old) {
+    S.chr.push(neu);
+    return '';
+  }
+  const host = chHost(old),
+    eq = Object.values(old.eq || {}).filter(e => e && e.r);
+  S.chr = S.chr.filter(x => x !== old);
+  eq.forEach(e => S.stash.push({ type: 'rel', r: e.r, q: e.q || 2 }));
+  if (host) host.ch = neu;
+  else S.chr.push(neu);
+  return ` ${gross(chFall(old.c, 'n'))} tritt als General ab${host ? ` – ${uname(host.t)}: das Regiment führt jetzt der neue General` : ''}.${eq.length ? ' Die Ausrüstung des alten Generals liegt im Lager.' : ''}`;
+}
+/* Satz für die Vorschau, bevor man einen General nimmt ('' = es gibt keinen, der abgelöst würde) */
+function genVorher() {
+  const old = genJetzt();
+  return old ? `löst ${chFall(old.c, 'a')} als General ab` : '';
+}
 /* v = Kürzel (Steine selbst wählen) oder „Kürzel|auto“ (die besten passenden Steine) */
 function recruit(v) {
   const [c, auto] = String(v).split('|');
@@ -284,24 +309,24 @@ function recruit(v) {
   }
   const k = chCheck(c, S.selS);
   if (!k) return;
-  const C = CHR[c];
-  let rep = '';
-  if (C.gen) {
-    const old = allCh().find(ch => CHR[ch.c].gen);
-    if (old) {
-      const h = chHost(old);
-      if (h) h.ch = null;
-      S.chr = S.chr.filter(x => x !== old);
-      rep = CHR[old.c].free
-        ? ` ${gross(chFall(old.c, 'n'))} tritt ab.`
-        : ` Der bisherige ${CHR[old.c].n} tritt ab.`;
-    }
+  const C = CHR[c],
+    old = C.gen ? genJetzt() : null;
+  /* einen angeworbenen General oder einen Helden gibt man nicht aus Versehen her: erst fragen, zweites Tippen wirbt an */
+  if (old && !CHR[old.c].free && S.genFrage !== c) {
+    S.genFrage = c;
+    S.selS = [];
+    S.msg = `${C.n} anwerben? Das ${genVorher()}. Noch einmal tippen zum Bestätigen.`;
+    return;
   }
-  const ch = { id: S.uid++, c, lv: k.lv, q: k.q };
-  S.chr.push(ch);
-  S.stash = S.stash.filter((_, i) => !S.selS.includes(i));
+  S.genFrage = null;
+  const ch = { id: S.uid++, c, lv: k.lv, q: k.q },
+    sel = S.selS;
+  S.stash = S.stash.filter((_, i) => !sel.includes(i)); /* erst die Steine, dann kommt die Ausrüstung des alten Generals dazu */
   S.selS = [];
-  S.msg = `${C.n} angeworben${k.q ? ` (Güte ${k.q})` : ''}.${rep} Zuweisen im Reiter Armeelager – oder beim Aufstellen: Charakter antippen, dann ein Regiment.`;
+  let rep = '';
+  if (C.gen) rep = genAbloesen(ch);
+  else S.chr.push(ch);
+  S.msg = `${C.n} angeworben${k.q ? ` (Güte ${k.q})` : ''}.${rep}${rep && chHost(ch) ? '' : ' Zuweisen im Reiter Armeelager – oder beim Aufstellen: Charakter antippen, dann ein Regiment.'}`;
 }
 function chSel(id) {
   if (S.selS.length === 1 && S.stash[S.selS[0]] && S.stash[S.selS[0]].type === 'rel') return equipC(id);

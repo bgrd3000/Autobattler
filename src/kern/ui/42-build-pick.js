@@ -95,8 +95,9 @@ function bpChars() {
     .map(([c, C]) => {
       const auto = chAuto(c);
       if (!auto) return '';
-      const aq = auto.reduce((a, i) => a + stQ(S.stash[i]), 0) - auto.length;
-      return `<div class="opt bopt bchr" data-ro="chr" role="button" tabindex="0" data-a="recruit" data-v="${c}|auto"><span class="oi">${chSVG(c)}</span><span>Anwerben: ${C.n} <span class="tag">${RKN[C.rk]}</span> <em class="bps">${auto.map((i, n) => (n ? bpPlus(bpSym(c, S.stash[i], -1)) : bpSym(c, S.stash[i], -1))).join('')}</em><em class="pv">→ Charakter · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (CHLV - 1)} · zuweisen im Armeelager${bpChQ(aq)}</em></span></div>`;
+      const aq = auto.reduce((a, i) => a + stQ(S.stash[i]), 0) - auto.length,
+        gw = C.gen && typeof genVorher === 'function' ? genVorher() : ''; /* ein neuer General löst den alten ab – vorher sagen */
+      return `<div class="opt bopt bchr" data-ro="chr" role="button" tabindex="0" data-a="recruit" data-v="${c}|auto"><span class="oi">${chSVG(c)}</span><span>Anwerben: ${C.n} <span class="tag">${RKN[C.rk]}</span> <em class="bps">${auto.map((i, n) => (n ? bpPlus(bpSym(c, S.stash[i], -1)) : bpSym(c, S.stash[i], -1))).join('')}</em><em class="pv">→ ${C.gen ? 'General' : 'Charakter'} · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (CHLV - 1)} · ${gw && chHost(genJetzt()) ? 'führt das Regiment des alten Generals weiter' : 'zuweisen im Armeelager'}${bpChQ(aq)}</em>${gw ? `<em class="pv genw">⚑ ${gw}</em>` : ''}</span></div>`;
     })
     .filter(Boolean);
 }

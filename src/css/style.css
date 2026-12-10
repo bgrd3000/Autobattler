@@ -5314,6 +5314,18 @@ em.rar {
   margin-top: 2px;
   line-height: 1.7;
 }
+/* Hinweis: dieser General löst den bisherigen ab (31-actions.js genVorher; Bauliste und Held im Pack) */
+.opt em.pv.genw,
+body[data-bt='units'] #opts .opt em.pv.genw,
+.hpk .genw {
+  display: block;
+  margin-top: 4px;
+  color: #ffcf6a;
+  font-size: 13px;
+  line-height: 1.3;
+  font-style: normal;
+  font-weight: 700;
+}
 
 /* Glückwunsch-Fenster für eine seltene Einheit (rareModal). Klasse .rwin – .rarem ist das Schild „✦ selten“ im Draft */
 .smin.rwin {

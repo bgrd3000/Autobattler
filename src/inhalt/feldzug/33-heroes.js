@@ -76,18 +76,10 @@ function heroGrant(c, who) {
   if (!heroFound().includes(c)) heroFound().push(c);
   const ch = heroMake(c);
   if (who === 'me') {
+    /* ein Held-General löst den bisherigen ab – derselbe Weg wie beim Anwerben (genAbloesen, 31-actions.js) */
     let rep = '';
-    if (HERO[c].gen) {
-      const old = allCh().find(o => CHR[o.c].gen);
-      if (old) {
-        const h = chHost(old);
-        if (h) h.ch = null;
-        S.chr = S.chr.filter(x => x !== old);
-        Object.values(old.eq || {}).forEach(e => e && e.r && S.stash.push({ type: 'rel', r: e.r, q: e.q || 2 }));
-        rep = ` Der bisherige ${CHR[old.c].n} tritt ab${Object.keys(old.eq || {}).length ? ', seine Ausrüstung liegt im Lager' : ''}.`;
-      }
-    }
-    S.chr.push(ch);
+    if (HERO[c].gen) rep = genAbloesen(ch);
+    else S.chr.push(ch);
     return { ch, rep };
   }
   if (HERO[c].gen) who.chr = who.chr.filter(o => !CHR[o.c].gen);
@@ -103,7 +95,8 @@ function heroPack(P) {
   heroFound().push(c); /* gilt als entdeckt, sobald er im Pack liegt – so kommt er nur einmal vor */
   P[P.length - 1] = { type: 'hero', h: c };
 }
-const heroShort = it => `<span class="hpk">✦ Held · ${HERO[it.h].ti}<br>${chTxt({ c: it.h, lv: 3, q: HEROQ.q })}</span>`;
+const heroShort = it =>
+  `<span class="hpk">✦ Held · ${HERO[it.h].ti}<br>${chTxt({ c: it.h, lv: 3, q: HEROQ.q })}${HERO[it.h].gen && typeof genVorher === 'function' && genVorher() ? `<br><b class="genw">⚑ ${genVorher()}</b>` : ''}</span>`;
 {
   take = huelle('take', take, function (weiter, it) {
     if (it && it.type === 'hero') {
@@ -129,7 +122,7 @@ const heroRecP = q => Math.min(HEROQ.recMax, HEROQ.rec * Math.max(0, q || 0));
   recruit = huelle('recruit', recruit, function (weiter, v) {
     const ids = new Set(allCh().map(ch => ch.id));
     weiter(v);
-    const ch = S.chr.find(o => !ids.has(o.id));
+    const ch = allCh().find(o => !ids.has(o.id)); /* ein neuer General kann gleich auf dem Regiment des alten stehen */
     if (!ch) return;
     const L = Object.keys(HERO).filter(c => HERO[c].base === ch.c && !heroFound().includes(c));
     if (!L.length || Math.random() >= heroRecP(ch.q)) return;
