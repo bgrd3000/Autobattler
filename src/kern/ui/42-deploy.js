@@ -199,7 +199,7 @@ const dpQT = q => (typeof qTier === 'function' ? qTier(q) : q >= 7 ? 3 : q >= 4 
   /* Sterne bzw. Erfahrung zeigt bewMark (42-bewaehrt.js) daneben */
   dpRank = u => (isK(u) ? '' : `<em class="dpq">${dpQ(u)}</em>`);
 function dpChipHTML(u) {
-  return `<button class="rsvc dpc${u.pos ? ' on' : ''}${S.selU.includes(u.uid) ? ' sel' : ''}" data-a="dpu" data-v="${u.uid}" data-drag="${u.uid}" title="${uname(u.t, u.el)} · ${RL[ROLE[u.t]] ? RL[ROLE[u.t]].n : ''}"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><i class="dpr">${rolSVG(u.t)}</i>${u.pos ? '<i class="dpk">✓</i>' : ''}${u.ch ? '<i class="dph" title="mit Charakter">♛</i>' : ''}${dpRank(u)}${typeof bewMark === 'function' ? bewMark(u) : ''}<small>${uname(u.t, u.el)}</small></button>`;
+  return `<button class="rsvc dpc${u.pos ? ' on' : ''}${S.selU.includes(u.uid) ? ' sel' : ''}" data-a="dpu" data-v="${u.uid}" data-drag="${u.uid}" title="${uname(u.t, u.el)} · ${RL[ROLE[u.t]] ? RL[ROLE[u.t]].n : ''}">${typeof xpBalken === 'function' ? xpBalken(u) : ''}<span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><i class="dpr">${rolSVG(u.t)}</i>${u.pos ? '<i class="dpk">✓</i>' : ''}${u.ch ? '<i class="dph" title="mit Charakter">♛</i>' : ''}${dpRank(u)}${typeof bewMark === 'function' ? bewMark(u) : ''}<small>${uname(u.t, u.el)}</small></button>`;
 }
 /* Kopf der Heerliste, immer zwei Zeilen hoch (sonst springt die Liste beim Auswählen):
    ohne Auswahl Feldbelegung und Hinweis; mit Auswahl Name, Rolle, Knöpfe und darunter Werte bzw. Meldung */

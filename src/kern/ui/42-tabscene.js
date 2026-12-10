@@ -387,8 +387,12 @@ const TABSC = {
    CSS: .flow > .btabs ist sticky mit top = --stepsh; hier wird die Höhe der Schritt-Leiste gemessen. */
 function tabFest() {
   if (typeof document === 'undefined' || !document.getElementById || !document.documentElement || !document.documentElement.style) return;
-  const st = document.getElementById('steps');
-  if (st && st.offsetHeight && document.documentElement.style.setProperty) document.documentElement.style.setProperty('--stepsh', st.offsetHeight + 'px');
+  const st = document.getElementById('steps'),
+    kopf = document.querySelector && document.querySelector('.top'),
+    set = (k, v) => document.documentElement.style.setProperty && document.documentElement.style.setProperty(k, v);
+  if (st && st.offsetHeight) set('--stepsh', st.offsetHeight + 'px');
+  /* Kopfzeile: klebt sie oben (überall außer PC-Aufstellen/-Schlacht), stehen Schritte und Reiter darunter */
+  if (kopf && typeof getComputedStyle === 'function') set('--toph', (getComputedStyle(kopf).position === 'sticky' ? kopf.offsetHeight : 0) + 'px');
 }
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', tabFest);
 /* nach jedem Zeichnen der Reiter (renderTabs): Reiter am body vermerken (Farben in style.css), Bild anstoßen */
@@ -413,7 +417,8 @@ function tabScene() {
       /* erst die billige Prüfung (nur beim Rüsten), dann offsetParent: das zwingt den Browser, die Seite zu vermessen –
          in der Schlacht lief das bei jedem Bild und malte den unsichtbaren Streifen weiter (Haker-Protokoll 3.12.) */
       cv: () => (TSC.cv && S.phase === 'build' && S.step === 'build' && TABSC[S.btab] && TSC.cv.offsetParent ? TSC.cv : null),
-      px: 2,
+      /* am PC ist der Streifen höher (style.css) und sehr breit: drei statt zwei Bildschirmpunkte je Pixel */
+      px: cw => (cw >= 1100 ? 3 : 2),
       draw(g, W, H, t, L) {
         /* Reiter gewechselt: andere Kleinigkeiten, laufende bricht ab */
         if (TSC.key !== S.btab) {

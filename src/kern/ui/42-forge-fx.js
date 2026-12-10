@@ -4,54 +4,15 @@
      anderer Werkstoff  → Schmiede: Amboss mit Hammer, Esse, Zange und Hufeisen             (Knopf „Schmieden“)
      drei gleiche       → Schleifbank: Schleifstein und funkelnder Stein                    (Knopf „Veredeln“)
      leer / nur Element → Amboss und Kessel, noch kalt
-   Tippt man den Knopf, wird knapp eine halbe Sekunde lang gehämmert oder gebraut – erst dann entsteht das Stück
-   (alcGo → alcCombine). Veredeln wartet gar nicht (Florens, 9.12.: „Alchemie sollte schneller gehen, vor allem beim
-   veredeln“): der Stein entsteht sofort, das Bild läuft kurz darüber und sperrt nichts; liegen noch drei gleiche im
-   Lager, sitzen sie gleich wieder in der Fassung – „Veredeln“ lässt sich also mehrmals hintereinander tippen.
-   Je Rohstoff ein eigenes Bild (Florens, 9.12.): beim Schmieden nach dem Werkstoff (FFW), beim Veredeln nach dem
-   Stein (FFR: eigene Bewegung, Farbe des Rohstoffs, eigener Satz).
-   Bei „Bewegung reduzieren“ entfällt das Bild, das Stück entsteht sofort.
+   Herstellen (alcGo): das Stück entsteht beim Tippen sofort. Kein Bild mehr darüber (Florens, 10.12.: „im Alchemie
+   menü sollte es keine animation sein wie aktuell, aber einfach eine leuchtende umrandung und etwas glitzern beim
+   verbinden“) – die Fassung bekommt für einen Moment einen leuchtenden Rand in der Farbe des ersten Steins, und
+   ein paar Funken glitzern (forgeFxHTML, CSS .fmglz). Nichts wird gesperrt. Nach dem Veredeln liegen drei gleiche
+   Steine gleich wieder in der Fassung, wenn noch welche da sind (alcNachlegen, Florens 9.12.).
+   Bei „Bewegung reduzieren“ entfällt auch das Glitzern.
    Alle Bilder sind kleine Pixel-Zeichnungen als SVG (keine Bilddateien), bewegt wird nur mit CSS.
    Benutzt von forgeMountHTML (42-forge-ui.js) und enchPanel (42-panels.js); fehlt das Modul, bleibt alles wie vorher. */
-const FFX = { on: '', tm: 0, ms: 950, dauer: { schmiede: 450, brau: 450, schleif: 320 }, st: null };
-/* Schmieden/Brauen: Bild und Satz je Werkstoff (erster Stein der Fassung) */
-const FFW = {
-  k: ['amboss', 'Der Kristall klingt …'],
-  t: ['block', 'Der Stein wird behauen …'],
-  s: ['tiegel', 'Das Silber fließt in die Form …'],
-  a: ['runen', 'Die Runen glühen auf …'],
-  u: ['kessel', 'Der Trank zieht …']
-};
-/* Veredeln: Bewegung und Satz je Rohstoff (CSS: .fmfx.schleif.m-<Bewegung>, Farbe über --sc) */
-const FFR = {
-  e: ['funken', 'Funken sprühen …'],
-  h: ['saege', 'Späne fliegen …'],
-  l: ['walken', 'Das Leder wird gewalkt …'],
-  o: ['trab', 'Die Pferde werden zugeritten …'],
-  n: ['zwirn', 'Der Hanf wird gezwirnt …'],
-  p: ['puff', 'Das Pulver wird gesiebt …'],
-  c: ['klappern', 'Die Knochen werden gebleicht …'],
-  s: ['glanz', 'Das Silber wird poliert …'],
-  t: ['beben', 'Der Stein wird behauen …'],
-  k: ['funkeln', 'Der Kristall wird geschliffen …'],
-  a: ['kreis', 'Das Arkane verdichtet sich …'],
-  u: ['wiegen', 'Die Kräuter werden getrocknet …'],
-  F: ['flackern', 'Die Glut wird angefacht …'],
-  I: ['welle', 'Das Wasser wird geläutert …'],
-  B: ['wirbel', 'Der Wind wird gebündelt …'],
-  R: ['stampf', 'Die Erde wird gepresst …'],
-  D: ['schatten', 'Die Schatten sammeln sich …'],
-  L: ['strahl', 'Das Licht bricht sich …'],
-  Z: ['zucken', 'Der Blitz wird gefangen …'],
-  Y: ['wachsen', 'Das Leben sprießt …'],
-  X: ['welken', 'Der Tod wird gebannt …'],
-  G: ['schweben', 'Der Geist wird gerufen …'],
-  T: ['sinken', 'Die Tiefe gibt nach …'],
-  V: ['sog', 'Die Leere zieht sich zusammen …'],
-  C: ['ticken', 'Die Zeit wird gedehnt …'],
-  A: ['pochen', 'Das Blut gerinnt …']
-};
-/* Pixel-Zeichnung: Liste aus [x, y, b, h, Farbe, Klasse?] */
+const FFX = { on: '', tm: 0, dauer: 700, c: '' }; /* on: glitzert gerade · c: Farbe des ersten Steins */
 const ffxSvg = (w, h, px, cls) =>
   `<svg class="ffp ${cls || ''}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" shape-rendering="crispEdges" aria-hidden="true">${px
     .map(p => `<rect x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" fill="${p[4]}"${p[5] ? ` class="${p[5]}"` : ''}/>`)
@@ -91,14 +52,6 @@ const FFP = {
   ],
   zange: [[2, 0, 1, 6, '#6a6e75'], [4, 0, 1, 6, '#6a6e75'], [3, 5, 1, 2, '#8d9198'], [2, 7, 1, 3, '#8d9198'], [4, 7, 1, 3, '#8d9198'], [3, 0, 1, 1, '#3a3634']],
   hufeisen: [[1, 1, 5, 1, '#8d9198'], [0, 2, 2, 5, '#8d9198'], [5, 2, 2, 5, '#8d9198'], [0, 2, 1, 4, '#c9cdd2'], [3, 0, 1, 1, '#3a3634']],
-  block: [
-    [2, 2, 12, 7, '#8a867f'], [2, 2, 12, 1, '#b4b0a9'], [2, 3, 1, 6, '#a39f98'], [13, 3, 1, 6, '#6a665f'], [6, 4, 3, 1, '#6a665f'],
-    [9, 6, 2, 1, '#6a665f'], [4, 7, 2, 1, '#b4b0a9'], [1, 9, 14, 2, '#5a3d22'], [1, 9, 14, 1, '#7a5632']
-  ],
-  tiegel: [
-    [3, 3, 9, 1, '#f1f4f8'], [2, 4, 11, 5, '#3a3634'], [3, 9, 9, 1, '#3a3634'], [2, 4, 1, 4, '#5a5552'], [4, 3, 3, 1, '#ffffff'],
-    [13, 5, 3, 1, '#8a5a2e'], [5, 10, 5, 1, '#b3401c'], [6, 11, 1, 1, '#ff8a2c', 'fl a'], [8, 11, 1, 1, '#ffb347', 'fl b']
-  ],
   kraut: [
     [3, 0, 1, 2, '#7a5632'], [2, 2, 3, 2, '#4f9a5c'], [1, 4, 5, 3, '#3f7f4b'], [2, 7, 3, 2, '#4f9a5c'], [3, 9, 1, 1, '#3f7f4b'],
     [2, 4, 1, 2, '#8fd89a'], [4, 6, 1, 1, '#c05a8a']
@@ -132,31 +85,14 @@ function forgeDeco(sel) {
   if (k === 'schleif') return bank(ffxP('stein'), ffxP('juwel'));
   return top('zange', 'kraut') + bank(ffxP('amboss', 'kalt'), ffxP('kessel', 'kalt'));
 }
-/* das große Bild, solange hergestellt wird */
+/* Glitzern über der Fassung, solange FFX.on gesetzt ist: zehn Funken, Ort und Takt fest verteilt (kein Zufall,
+   damit ein Neuzeichnen mitten im Glitzern nichts springen lässt). Der leuchtende Rand kommt aus dem Stil (.busy). */
 function forgeFxHTML() {
-  const k = FFX.on,
-    st = FFX.st;
-  if (!k) return '';
-  const rk = st && RES[st.k] ? st.k : '',
-    col = (rk && RES[rk].c) || '#ffd27a',
-    teil = n => Array.from({ length: n }, (_, i) => `<i class="ffq q${i + 1}"></i>`).join('');
-  /* Veredeln: der Stein selbst, groß, mit der Bewegung seines Rohstoffs */
-  if (k === 'schleif') {
-    const r = FFR[rk] || ['funkeln', 'Der Stein wird geschliffen …'];
-    return `<div class="fmfx schleif frei m-${r[0]}" style="--sc:${col}"><div class="fmfxp"><span class="ffg">${st ? gemSVG(st) : ffxP('stein')}</span>${teil(4)}</div><b>${r[1]}</b></div>`;
-  }
-  /* Schmieden und Brauen: Bild nach dem Werkstoff */
-  const w = k === 'brau' ? FFW.u : (rk !== 'u' && FFW[rk]) || ['amboss', 'Das Eisen singt …'],
-    funken = '<i class="spk s1"></i><i class="spk s2"></i><i class="spk s3"></i><i class="spk s4"></i>',
-    pic =
-      w[0] === 'kessel'
-        ? ffxP('kessel') + '<i class="stm s1"></i><i class="stm s2"></i><i class="stm s3"></i>'
-        : w[0] === 'tiegel'
-          ? `<span class="fmtg">${ffxP('tiegel')}</span><i class="fftr"></i>`
-          : w[0] === 'runen'
-            ? `<span class="ffrn"><i class="ffring"></i><span class="ffg">${st ? gemSVG(st) : ''}</span></span>${teil(4)}`
-            : `<span class="fmanv">${ffxP(w[0])}${ffxP('hammer')}${funken}</span>`;
-  return `<div class="fmfx ${k === 'brau' ? 'brau' : 'schmiede'} w-${w[0]}" style="--sc:${col}"><div class="fmfxp">${pic}</div><b>${w[1]}</b></div>`;
+  if (!FFX.on) return '';
+  const fk = [
+    [8, 18], [22, 62], [36, 12], [50, 40], [64, 20], [78, 58], [92, 26], [15, 84], [58, 82], [86, 86]
+  ];
+  return `<div class="fmglz" style="--sc:${FFX.c || '#ffd27a'}">${fk.map(([x, y], i) => `<i style="left:${x}%;top:${y}%;animation-delay:${(i % 5) * 0.07}s"></i>`).join('')}</div>`;
 }
 /* nach dem Veredeln: liegen noch drei gleiche Steine im Lager, kommen sie gleich wieder in die Fassung */
 function alcNachlegen(st) {
@@ -167,45 +103,30 @@ function alcNachlegen(st) {
   });
   if (idx.length === 3 && canRefine3(idx.map(i => S.stash[i]))) S.alc = idx;
 }
-/* Knopf. Schmieden/Brauen: erst das Bild, dann das Stück – der Auslöser (50-main.js) zeichnet nach dem Aufruf neu,
-   dann steht das Bild da. Veredeln: Stein sofort, Bild läuft darüber, ohne zu sperren. */
+/* Knopf: herstellen, dann Rand und Glitzern – der Auslöser (50-main.js) zeichnet nach dem Aufruf neu, dann stehen
+   sie da. Das Ende nimmt nur das Glitzern weg (kein Neuzeichnen: ein Tipp mittendrin geht nicht verloren). */
 function alcGo() {
   if (S.phase !== 'build') return;
   const sel = (S.alc || []).map(i => S.stash[i]).filter(Boolean),
-    ref = canRefine3(sel);
-  if (FFX.on && !(ref && FFX.on === 'schleif')) return;
-  const make = () => (ref ? alcRefine() : alcCombine()),
-    ruhig = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+    ref = canRefine3(sel),
     erster = sel[0] ? { type: sel[0].type, k: sel[0].k, q: sel[0].q } : null;
   if (ref) {
-    make();
+    alcRefine();
     alcNachlegen(erster);
-    if (ruhig) return;
-    FFX.on = 'schleif';
-    FFX.st = erster;
-    document.body.classList.add('ffx-neu');
-    clearTimeout(FFX.tm);
-    FFX.tm = setTimeout(() => {
-      FFX.on = '';
-      document.body.classList.remove('ffx-neu');
-      /* nur das Bild wegnehmen – kein Neuzeichnen, damit ein Tipp mitten in der Bewegung nicht verloren geht */
-      const el = document.querySelector && document.querySelector('.fmfx');
-      if (el && el.remove) el.remove();
-    }, FFX.dauer.schleif);
-    return;
-  }
-  if (ruhig) return make();
-  FFX.on = alcKind(sel) || 'schmiede';
-  FFX.st = erster;
-  document.body.classList.add('ffx');
+  } else alcCombine();
+  if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  FFX.on = 'glanz';
+  FFX.c = (erster && RES[erster.k] && RES[erster.k].c) || '';
+  document.body.classList.add('ffx-neu');
   clearTimeout(FFX.tm);
   FFX.tm = setTimeout(() => {
     FFX.on = '';
-    document.body.classList.remove('ffx');
-    document.body.classList.add('ffx-neu');
-    setTimeout(() => document.body.classList.remove('ffx-neu'), 500);
-    make();
-    render();
-  }, FFX.dauer[FFX.on] || FFX.dauer.schmiede);
+    document.body.classList.remove('ffx-neu');
+    const q = s => document.querySelector && document.querySelector(s),
+      gl = q('.fmglz'),
+      fm = q('.fmount.busy');
+    if (gl && gl.remove) gl.remove();
+    if (fm) fm.classList.remove('busy');
+  }, FFX.dauer);
 }
 regAct({ alcGo });
