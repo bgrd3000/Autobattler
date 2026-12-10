@@ -20649,12 +20649,14 @@ const volkOfU = o => {
 
 const S3Q = { ab: 5, ki: 0.35 };
 /* Güte des Steins (Florens, 10.12.: „Der Elementarstein, der für lvl 3 Einheiten gebraucht wird, beeinflusst auch die
-   güte. Je nach Stufe“): die Einheit bekommt je Gütestufe des Steins über S3G.ab S3G.je Punkte Güte (◆) dazu, höchstens
-   S3G.max. Doc: claude/stein-guete-einheit.md */
-const S3G = { ab: 1, je: 1, max: 10 };
+   güte. Je nach Stufe“; Multiple-Choice: „Bonus = Steingüte“): die Einheit bekommt je Gütestufe des Steins über S3G.ab
+   S3G.je Punkte Güte (◆) dazu, höchstens S3G.max – also Güte 1/2/3 → +1/+2/+3. Doc: claude/stein-guete-einheit.md */
+const S3G = { ab: 0, je: 1, max: 10 };
 const s3Bonus = st => (st && st.type === 'st' ? Math.max(0, stQ(st) - S3G.ab) * S3G.je : 0),
   s3Guete = (q, st) => Math.min(S3G.max, Math.max(q || 0, (q || 0) + s3Bonus(st))),
   /* kurzer Hinweis für Knöpfe und Einträge: „Güte 3: +2 ◆“ */
+  /* Regel in Worten: „je Gütestufe des Steins ein Punkt“ (bzw. „über 1“) */
+  s3RegelTxt = () => `je Gütestufe des Steins${S3G.ab ? ` über ${S3G.ab}` : ''} ${S3G.je > 1 ? S3G.je + ' Punkte' : 'einen Punkt'} Güte (◆) mehr`,
   s3BonusTxt = st => (s3Bonus(st) ? `Güte ${stQ(st)}: +${s3Bonus(st)} ◆` : '');
 /* Stein je Einheit: aus den Volkspaketen (Teil „stufe3stein“ in <f>-tabellen.js) */
 const S3EL = volkTeilFlach('stufe3stein');
@@ -38956,7 +38958,7 @@ hookOn('round', () => {
 UNITTAGS.push(u => (u && unikOf(u.t) ? ' <span class="tag unik">✦ einzigartig</span>' : ''));
 REAKX.push(
     () =>
-      `<b>Stufe 3 braucht einen Stein:</b> Jede Einheit der Stufe 3 braucht beim Kombinieren einen Element-Stein aus dem Lager (er wird verbraucht) – welcher, steht im Kombinieren-Knopf und im Stammbaum. Liegen mehrere im Lager, nimmt das Spiel den besten: <b>je Güte des Steins über ${S3G.ab} bekommt die neue Einheit ${S3G.je > 1 ? S3G.je + ' Punkte' : 'einen Punkt'} Güte (◆) mehr</b> (höchstens ${S3G.max}). <b>Einzigartig:</b> Jedes Volk hat eine besonders starke Einheit der Stufe 3 (${Object.values(UNIK)
+      `<b>Stufe 3 braucht einen Stein:</b> Jede Einheit der Stufe 3 braucht beim Kombinieren einen Element-Stein aus dem Lager (er wird verbraucht) – welcher, steht im Kombinieren-Knopf und im Stammbaum. Liegen mehrere im Lager, nimmt das Spiel den besten: <b>die neue Einheit bekommt ${s3RegelTxt()}</b> (höchstens ${S3G.max}). <b>Einzigartig:</b> Jedes Volk hat eine besonders starke Einheit der Stufe 3 (${Object.values(UNIK)
         .filter(c => U[c])
         .map(c => U[c].n)
         .join(', ')}); sie steht höchstens einmal im Heer.`
@@ -52401,7 +52403,7 @@ function abilList(B) {
     r.push(`Reiterei: Sturmangriff ab 16 Schritt Anlauf, voll ab 32 (+${CHGB.cav * 100} %), im Wald −30 % Angriff und kein Sturmangriff`);
   /* Fähigkeiten der neuen Völker (19-volk-*.js) */
   if (typeof VABIL !== 'undefined') for (const k in VABIL) if (B[k]) r.push(VABIL[k][0] + ': ' + VABIL[k][1]);
-  if (B.needEl && RES[B.needEl]) r.push(`Seltener Stein: braucht beim Kombinieren einen ${RES[B.needEl].n}-Stein aus dem Lager – je Güte des Steins über ${S3G.ab} ${S3G.je > 1 ? S3G.je + ' Punkte' : 'ein Punkt'} Güte mehr`);
+  if (B.needEl && RES[B.needEl]) r.push(`Seltener Stein: braucht beim Kombinieren einen ${RES[B.needEl].n}-Stein aus dem Lager – die neue Einheit bekommt ${s3RegelTxt()}`);
   if (B.pike)
     r.push(
       `Lanzenwall: +${B.pike} Schaden gegen Reiterei; von vorn kein Sturmangriff gegen sie, anstürmende Reiterei erleidet ${B.pike * 3} Schaden`
@@ -54519,7 +54521,7 @@ function bpNeed(k, short) {
   const st = volkNeedSt(k, S.stash) || S.stash.find(s => s && s.type === 'st' && s.k === e) || { type: 'st', k: e, q: 1 },
     ok = bpNeedHas(k),
     bn = ok ? s3BonusTxt(st) : '';
-  return `<em class="bpn ${ok ? 'ok' : 'miss'}${short ? ' sh' : ''}" title="Braucht einen ${esc(RES[e].n)}-Stein aus dem Lager (wird verbraucht; je Güte über 1 ein Punkt Güte mehr)">${gemSVG(st)}<b>${short ? '' : 'braucht '}${RES[e].n}-Stein</b><u>${ok ? '✓ im Lager' : '✕ fehlt'}${bn ? ` · ${bn}` : ''}</u></em>`;
+  return `<em class="bpn ${ok ? 'ok' : 'miss'}${short ? ' sh' : ''}" title="Braucht einen ${esc(RES[e].n)}-Stein aus dem Lager (wird verbraucht; die Einheit bekommt ${s3RegelTxt()})">${gemSVG(st)}<b>${short ? '' : 'braucht '}${RES[e].n}-Stein</b><u>${ok ? '✓ im Lager' : '✕ fehlt'}${bn ? ` · ${bn}` : ''}</u></em>`;
 }
 /* Güte eines Platzes weiterschalten */
 function bpCycle(v) {

@@ -52,7 +52,7 @@ hookOn('round', () => {
 UNITTAGS.push(u => (u && unikOf(u.t) ? ' <span class="tag unik">✦ einzigartig</span>' : ''));
 REAKX.push(
     () =>
-      `<b>Stufe 3 braucht einen Stein:</b> Jede Einheit der Stufe 3 braucht beim Kombinieren einen Element-Stein aus dem Lager (er wird verbraucht) – welcher, steht im Kombinieren-Knopf und im Stammbaum. Liegen mehrere im Lager, nimmt das Spiel den besten: <b>je Güte des Steins über ${S3G.ab} bekommt die neue Einheit ${S3G.je > 1 ? S3G.je + ' Punkte' : 'einen Punkt'} Güte (◆) mehr</b> (höchstens ${S3G.max}). <b>Einzigartig:</b> Jedes Volk hat eine besonders starke Einheit der Stufe 3 (${Object.values(UNIK)
+      `<b>Stufe 3 braucht einen Stein:</b> Jede Einheit der Stufe 3 braucht beim Kombinieren einen Element-Stein aus dem Lager (er wird verbraucht) – welcher, steht im Kombinieren-Knopf und im Stammbaum. Liegen mehrere im Lager, nimmt das Spiel den besten: <b>die neue Einheit bekommt ${s3RegelTxt()}</b> (höchstens ${S3G.max}). <b>Einzigartig:</b> Jedes Volk hat eine besonders starke Einheit der Stufe 3 (${Object.values(UNIK)
         .filter(c => U[c])
         .map(c => U[c].n)
         .join(', ')}); sie steht höchstens einmal im Heer.`
