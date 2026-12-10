@@ -26,14 +26,19 @@ regVolkTeil('or', {
     cannon: `<path ${UF} d="M2 13.2L15.6 6.6 18.8 13 5.2 19.6Z"/><path ${UKS(1)} d="M6.4 11.2L9.4 17.2M10.8 9L13.8 15"/><path ${UF} d="M2 20H20V22.6H2Z"/>`,
     engine: `<path ${US(1.8)} d="M3 22.6H21M6 22.6L12 10 18 22.6"/><path ${US(1.6)} d="M7.4 4.2L18.4 14.4"/><rect x="15.6" y="13.2" width="5" height="4.6" rx=".6" ${UF}/><circle cx="6.6" cy="3.4" r="2" ${UF}/>`
   },
-  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument */
-  /* Orks (Ritterheer): gestreifte Wappenzelte, Holzpalisade vorn, Pferdekoppel, Schildständer */
-  feldlager: ({ L, T, ring, fire, yurt, ridge, striped, poly, pagoda }) =>
-      ring(30, 17.6, (x, y) => `<circle cx="${x}" cy="${y}" r="1.05" fill="#6b4a2a" ${T}/>`, 0.36) +
-      striped(20, 22, 8, '#9a2a2a', '#ece4d2') +
-      striped(9.4, 30, 4.6, '#2c4a8a', '#ece4d2', 8) +
-      striped(30.6, 30, 4.6, '#2c4a8a', '#ece4d2', 8) +
-      `<path d="M25 9H35" stroke="#5a3e22" stroke-width=".8"/><ellipse cx="27.4" cy="11.6" rx="1.3" ry="2.6" fill="#7a5430" ${T}/><ellipse cx="32" cy="11.6" rx="1.3" ry="2.6" fill="#4a3220" ${T}/>` +
-      `<path d="M7 9h5.6v2.6C12.6 13.6 11 14.8 9.8 15.4 8.6 14.8 7 13.6 7 11.6Z" fill="#2c4a8a" ${L}/><path d="M9.8 9V15" stroke="#ece4d2" stroke-width=".9"/>` +
-      fire(31.6, 19.4, 0.7)
+  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument.
+     Florens, 10.12.: „die Lager der einzelnen Völker noch detailreicher gestalten“ (claude/lager-detail.md) */
+  /* Orks (Ritterheer): Palisade aus Stämmen, gestreifter Hauptpavillon mit Wimpeln, zwei Rundzelte, Turnierbahn mit
+     Planke, Wappenschilde am Ständer, Keilerpferch mit Tränke, Lanzenständer, Feuer mit Kessel */
+  feldlager: ({ L, T, ring, fire, striped, fass, pfahl, staender, fahne, kessel }) => {
+    let o = ring(30, 18, (x, y) => pfahl(x, y, 1.05, '#7a5530'), 0.3);
+    o += striped(20, 21, 7, '#b8322a', '#ece4d2') + striped(8.6, 27.6, 3.8, '#2c4a8a', '#ece4d2', 10) + striped(31.4, 27.6, 3.8, '#2c4a8a', '#ece4d2', 10);
+    for (const [x, y] of [[20, 14.6], [8.6, 24.4], [31.4, 24.4]]) o += fahne(x, y, '#e8c04a', 0.6);
+    o += `<rect x="23.6" y="9.4" width="10" height="2" fill="#c8a878" ${T}/><path d="M23.6 10.4H33.6" stroke="#b8322a" stroke-width=".5" stroke-dasharray="1 1"/>`;
+    for (const [x, c] of [[7, '#2c4a8a'], [10, '#b8322a'], [13, '#e8c04a']]) o += `<path d="M${x - 1.1} 9.6h2.2v1.4c0 1.1-.8 1.8-1.1 2-.3-.2-1.1-.9-1.1-2Z" fill="${c}" ${T}/>`;
+    o += `<path d="M5.8 8.6H14.2" stroke="#5a3a1a" stroke-width=".5"/>`;
+    o += `<rect x="13" y="30.4" width="6" height="4" fill="#8a6a40" opacity=".55" stroke="#5a3a1a" stroke-width=".45"/><ellipse cx="14.8" cy="32.2" rx="1.3" ry=".8" fill="#5a3a2a" ${T}/><ellipse cx="17.2" cy="32.6" rx="1.3" ry=".8" fill="#6a4632" ${T}/><rect x="19.6" y="31" width="1" height="2.8" fill="#4a7ab0" ${T}/>`;
+    o += staender(27, 33.2, 3, '#d8d0c0', -10) + kessel(10, 17.6, '#8a6a3a') + fass(30.4, 16.4, 0.9) + fass(32.4, 17.6, 0.9);
+    return o;
+  }
 });

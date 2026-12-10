@@ -108,11 +108,27 @@
     flag: 'M7 6H37V30L22 38 7 30Z',
     campSym:
       '<circle fill="currentColor" cx="12" cy="9" r="4.6"/><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M12 1.2V2.8M12 15.2V16.8M4.2 9H5.8M18.2 9H19.8M6.4 3.4L7.6 4.6M16.4 13.4L17.6 14.6M6.4 14.6L7.6 13.4M16.4 4.6L17.6 3.4"/><path fill="currentColor" d="M3 23L6 18H18L21 23Z"/>',
-    camp: () =>
-      `<rect x="5" y="7" width="30" height="27" rx="1.5" fill="#6a5a3a" opacity=".85"/><rect x="7.5" y="9.5" width="25" height="22" fill="#a08a58" stroke="#000" stroke-width=".4"/>` +
-      [9, 15, 21, 27].map(x => `<path d="M${x} 16L${x + 2.5} 12 ${x + 5} 16Z" fill="#c8a058" stroke="#000" stroke-width=".3"/>`).join('') +
-      [9, 15, 21, 27].map(x => `<path d="M${x} 26L${x + 2.5} 22 ${x + 5} 26Z" fill="#b89048" stroke="#000" stroke-width=".3"/>`).join('') +
-      `<circle cx="20" cy="20" r="2.6" fill="#e0b040" stroke="#000" stroke-width=".4"/><path d="M20 4V9" stroke="#3a2a1a" stroke-width=".8"/><path d="M20 4H25L23.6 5.6 25 7.2H20Z" fill="#c03a2a"/>`,
+    /* Lager auf dem Feld (41-board.js; Florens, 10.12.: „noch detailreicher“): Legionslager mit Wall und Toren, Zeltreihen,
+       Stufentempel mit Sonnenscheibe, Feuerbecken an den Ecken, Raptorenpferch, Schildstapel, Speerständer, Wasserkrüge */
+    camp: ({ T, zelt, staender, fass, kiste }) => {
+      const becken = (x, y) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#6a4a2a" ${T}/><circle cx="${x}" cy="${y}" r=".85" fill="#ff9a2a" class="cfire"/><circle cx="${x}" cy="${y}" r=".38" fill="#ffe08a"/>`;
+      let o = `<rect x="4" y="5" width="32" height="30" rx="1.5" fill="#6a5a3a" opacity=".9" stroke="#000" stroke-width=".4"/><rect x="6.4" y="7.4" width="27.2" height="25.2" fill="#b89a62" stroke="#000" stroke-width=".4"/>`;
+      o += `<rect x="18" y="4.6" width="4" height="3" fill="#b89a62"/><rect x="18" y="32.4" width="4" height="3" fill="#b89a62"/><path d="M20 7.4V32.6M6.4 20H33.6" stroke="#a08550" stroke-width="1.4"/>`;
+      for (const y of [10.6, 15]) for (const x of [9.4, 13.6, 26.4, 30.6]) o += zelt(x, y, 3.2, 2.6, '#c8a058', '#a88040');
+      for (const y of [25, 29.4]) for (const x of [9.4, 13.6]) o += zelt(x, y, 3.2, 2.6, '#c8a058', '#a88040');
+      o += `<rect x="15.2" y="15.2" width="9.6" height="9.6" fill="#c8b07a" ${T}/><rect x="16.6" y="16.6" width="6.8" height="6.8" fill="#d8c48a" ${T}/><rect x="18" y="18" width="4" height="4" fill="#e8d8a0" ${T}/>`;
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4;
+        o += `<path d="M${20 + Math.cos(a) * 1.6} ${20 + Math.sin(a) * 1.6}L${20 + Math.cos(a) * 2.6} ${20 + Math.sin(a) * 2.6}" stroke="#e0a020" stroke-width=".6"/>`;
+      }
+      o += `<circle cx="20" cy="20" r="1.4" fill="#f0b830" ${T}/>`;
+      o += becken(8.2, 9.2) + becken(31.8, 9.2) + becken(8.2, 30.8) + becken(31.8, 30.8);
+      o += `<rect x="24" y="24.2" width="8.4" height="7.2" fill="#9a8050" stroke="#5a3a1a" stroke-width=".45" stroke-dasharray=".8 .5"/>`;
+      for (const [x, y, d] of [[26.4, 26.6, 20], [29.8, 28.8, -30]]) o += `<ellipse transform="rotate(${d} ${x} ${y})" cx="${x}" cy="${y}" rx="1.6" ry=".8" fill="#7a9a4a" ${T}/><path transform="rotate(${d} ${x} ${y})" d="M${x - 1.5} ${y}l-1.4 .4" stroke="#7a9a4a" stroke-width=".5"/>`;
+      for (const [x, y] of [[16, 27.6], [17.4, 28.4], [16.4, 29.4]]) o += `<circle cx="${x}" cy="${y}" r=".9" fill="#a87838" ${T}/><circle cx="${x}" cy="${y}" r=".35" fill="#e8c04a"/>`;
+      o += staender(20, 30.6, 3, '#d8d0c0') + fass(22.6, 27.4, 0.7, '#b86a3a') + fass(23.6, 28.6, 0.7, '#b86a3a');
+      return o;
+    },
     icons: {
       raptor: (F, K) => `<path ${F} d="M3 21L6.6 14.6C5.4 12.4 6 9.6 8.4 8.4L13 6.4 15.6 2.6 21.4 3.6 19 5.4 21 6.4 16.4 7.4 15.4 10.6C15 13.6 13 15.8 10.4 16.4L11.6 21.4 9.6 21.4 8.6 17.4 7.2 18Z"/><circle ${K} cx="17.6" cy="4.4" r=".8"/>`,
       hornbeast: (F, K) => `<path ${F} d="M4 15C4 10.6 7.4 7.6 12 7.6S20 10.6 20 15 17 21.4 12 21.4 4 19.4 4 15Z"/><path ${F} d="M5.4 9.4C5.4 5.6 8.4 3 12 3S18.6 5.6 18.6 9.4L16.4 8.4C15.6 6.6 14 5.6 12 5.6S8.4 6.6 7.6 8.4Z"/><path ${F} d="M8.6 9L6.4 1.4 10 8ZM15.4 9L17.6 1.4 14 8ZM12 12L11 7.6H13Z"/><circle ${K} cx="9" cy="13" r="1"/><circle ${K} cx="15" cy="13" r="1"/>`

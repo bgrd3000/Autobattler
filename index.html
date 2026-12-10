@@ -18830,13 +18830,24 @@ const volkOfU = o => {
     flag: 'M7 7H37V30L33 36 30 31 26 37 22 31 18 37 14 31 11 36 7 30Z',
     campSym:
       '<path fill="currentColor" d="M11 23V13.4L7.2 10 4 10.6 6.2 8.2 3 5.6 6.8 6.4 8.8 3.2 9.6 7.4 11 9V1.6H13V8.6L14.8 6.6 15.2 2.8 16.8 5.8 20.6 4.2 18.2 7.6 20.8 9.4 16.6 9.4 13 12.8V23Z"/><circle cx="12" cy="17.4" r="2.6" fill="#0006"/>',
-    camp: () =>
-      `<circle cx="20" cy="21" r="10.5" fill="#4a4438" stroke="#000" stroke-width=".5"/>` +
-      [[11, 12], [29, 12], [9, 29], [31, 29], [20, 7], [20, 34]]
-        .map(([x, y]) => `<path d="M${x} ${y + 3}V${y - 2}M${x} ${y}L${x - 2.4} ${y - 2.4}M${x} ${y - 1}L${x + 2.2} ${y - 3}" stroke="#2e2822" stroke-width="1.6" stroke-linecap="round"/><path d="M${x} ${y + 3}V${y - 2}M${x} ${y}L${x - 2.4} ${y - 2.4}M${x} ${y - 1}L${x + 2.2} ${y - 3}" stroke="#7a6e5c" stroke-width=".8" stroke-linecap="round"/>`)
-        .join('') +
-      `<path d="M14 25C16 19 24 19 26 25Z" fill="#5a4a38" stroke="#000" stroke-width=".4"/><circle cx="20" cy="18" r="3" fill="#d8d0b8" stroke="#000" stroke-width=".4"/><circle cx="19" cy="17.6" r=".7" fill="#000"/><circle cx="21" cy="17.6" r=".7" fill="#000"/>` +
-      [[15, 14], [25, 15], [17, 28], [24, 27]].map(([x, y]) => `<path d="M${x - 1.6} ${y}A1.6 1.4 0 0 1 ${x + 1.6} ${y}Z" fill="#b8a080" stroke="#000" stroke-width=".3"/>`).join(''),
+    /* Lager auf dem Feld (41-board.js; Florens, 10.12.: „noch detailreicher“): Ring aus toten Bäumen, Pilzkreis mit
+       Leuchtpilzen, hohler Stumpf mit Schädel und Moos, Grabsteine, Knochenhaufen, Krähen, Wurzeln, Moorlichter */
+    camp: ({ T, ring, stein }) => {
+      const baum = (x, y, t) => `<path d="M${x} ${y}l${Math.cos(t + 2) * 2.6} ${Math.sin(t + 2) * 2.6}M${x} ${y}l${Math.cos(t - 2) * 2.6} ${Math.sin(t - 2) * 2.6}M${x} ${y}l${Math.cos(t) * 2.2} ${Math.sin(t) * 2.2}" stroke="#8a8070" stroke-width=".9" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="1.2" fill="#6a6050" ${T}/>`,
+        pilz = (x, y, c) => `<circle cx="${x}" cy="${y}" r=".9" fill="${c}" ${T}/><circle cx="${x - 0.25}" cy="${y - 0.25}" r=".25" fill="#fff" opacity=".6"/>`,
+        grab = (x, y, d) => `<rect transform="rotate(${d} ${x} ${y})" x="${x - 1}" y="${y - 1.4}" width="2" height="2.8" rx=".9" fill="#8d8a80" ${T}/>`,
+        kr = (x, y) => `<path d="M${x - 1.3} ${y}Q${x} ${y - 0.9} ${x + 1.3} ${y}L${x} ${y + 0.6}Z" fill="#1a1a20" ${T}/>`;
+      let o = ring(9, 17, baum);
+      o += ring(14, 11.4, (x, y, t) => pilz(x, y, Math.round(t * 3) % 2 ? '#c8e070' : '#9ae0c0'));
+      o += `<circle cx="20" cy="20" r="7.2" fill="#4a3a2a" ${T}/><circle cx="20" cy="20" r="5.4" fill="#2a2018"/><path d="M14 16.4Q12 13 9.6 13.4M26 16.4Q28 13 30.4 13.4M15 25Q13 28.6 10 28.6M25 25Q27 28.6 30 28.6" stroke="#5a4a38" stroke-width="1" fill="none" stroke-linecap="round"/>`;
+      o += `<circle cx="20" cy="20.6" r="2.4" fill="#e8e0c8" ${T}/><circle cx="19.1" cy="20.3" r=".6" fill="#222"/><circle cx="20.9" cy="20.3" r=".6" fill="#222"/><circle cx="19.1" cy="20.3" r=".25" fill="#8fe07a" class="cfire"/><circle cx="20.9" cy="20.3" r=".25" fill="#8fe07a" class="cfire"/>`;
+      o += `<path d="M14.6 18.4a6 6 0 0 1 3-3.6" stroke="#6a8a3a" stroke-width="1.2" fill="none"/>`;
+      o += grab(9, 24.4, -12) + grab(11.6, 25.6, 8) + grab(30.8, 24, 14);
+      o += stein(28.4, 31, 0.8, '#e8e0c8') + stein(29.6, 31.6, 0.7, '#d8d0b8') + stein(28.8, 32.4, 0.6, '#e8e0c8');
+      o += kr(12, 10.6) + kr(29.4, 11.6) + kr(14.2, 31.6);
+      o += `<circle cx="24.6" cy="32.4" r=".9" fill="#8fe07a" opacity=".55" class="cfire"/><circle cx="7.4" cy="18" r=".8" fill="#8fe07a" opacity=".5" class="cfire"/>`;
+      return o;
+    },
     /* Bildsprache der Einheiten-Icons (40-icons.js): neue Motive */
     icons: {
       crow: (F, K) => `<path ${F} d="M1.6 9.4C5 8.2 8 8.8 10.2 10.6 11.2 8.4 13.2 7 15.6 7L18.6 5.4 18 7.6C19.8 8.4 20.8 10 20.6 11.8L22.6 12.8 20.2 13.2C19 16.2 16 17.8 12.4 17.6L9 21.2 9.4 17.2C6.6 15.8 4.2 12.8 1.6 9.4Z"/><circle ${K} cx="17.2" cy="9.4" r="1"/>`,
@@ -19327,13 +19338,28 @@ const volkOfU = o => {
     flag: 'M7 7H37V27C33 31 31 35 32 40 27 36 25 31 22 27 19 31 17 36 12 40 13 35 11 31 7 27Z',
     campSym:
       '<path fill="currentColor" d="M2 14.6L8.6 10.6C10.6 8.6 13.8 7.8 16.8 8.8 20 10 21.8 12.8 21.4 15.8 21 18.8 18.2 20.6 14.8 20.4L9 18.4Z"/><circle fill="currentColor" cx="15.6" cy="7.4" r="3.2"/><path stroke="currentColor" stroke-width="1.2" stroke-linecap="round" d="M14.8 20.4C17 22.4 20 23 22.6 21.4M4 23V15M6.6 23V13"/>',
-    camp: () =>
-      `<ellipse cx="20" cy="21" rx="15" ry="12" fill="#3e4a2e" opacity=".85"/><ellipse cx="20" cy="21" rx="10" ry="7" fill="#2e4a44" stroke="#000" stroke-width=".4"/>` +
-      [[8, 12], [12, 9], [30, 10], [33, 14], [7, 30], [34, 30]]
-        .map(([x, y]) => `<path d="M${x} ${y + 4}V${y - 3}M${x + 1.4} ${y + 4}V${y - 1}" stroke="#6a7a3a" stroke-width=".8"/><rect x="${x - 0.6}" y="${y - 4.6}" width="1.2" height="2.6" rx=".6" fill="#5a3a22"/>`)
-        .join('') +
-      `<path d="M14 22C14 17 17 15 20 15S26 17 26 22Z" fill="#5a4a34" stroke="#000" stroke-width=".4"/><path d="M15.4 22V18M18 22V16.4M20.6 22V16.2M23.2 22V17.4" stroke="#2e2418" stroke-width=".5"/>` +
-      `<circle cx="11" cy="20" r="2" fill="#6a8a3a" stroke="#000" stroke-width=".3"/><circle cx="29" cy="23" r="2.4" fill="#6a8a3a" stroke="#000" stroke-width=".3"/><circle cx="10.4" cy="19.4" r=".5" fill="#e8d040"/><circle cx="28.4" cy="22.2" r=".5" fill="#e8d040"/>`,
+    /* Lager auf dem Feld (41-board.js; Florens, 10.12.: „noch detailreicher“): Tümpel mit Pfahlhütte, Stegen und
+       Schilf, Seuchenglocke im Gestell, grüner Kessel, Rattennester, Riesenkröten, Seerosen, Knochen */
+    camp: ({ T, fire, kessel, fass, stein }) => {
+      const schilf = (x, y) => `<path d="M${x} ${y}v-3M${x + 0.8} ${y}v-2.4M${x - 0.8} ${y}v-2" stroke="#6a8a3a" stroke-width=".5"/><ellipse cx="${x}" cy="${y - 3}" rx=".35" ry=".9" fill="#6a4a2a"/>`,
+        nest = (x, y) => `<circle cx="${x}" cy="${y}" r="2" fill="#6a5a3a" ${T}/><path d="M${x - 1.4} ${y - 0.4}l2.6 .9M${x - 1} ${y + 0.9}l2.2-1.6M${x - 0.3} ${y - 1.4}l.5 2.8" stroke="#a89060" stroke-width=".3"/><circle cx="${x + 0.4}" cy="${y + 0.1}" r=".55" fill="#5a4a3a"/><circle cx="${x - 0.5}" cy="${y - 0.3}" r=".5" fill="#4a3a2e"/>`,
+        kroete = (x, y, s) => `<ellipse cx="${x}" cy="${y}" rx="${2 * s}" ry="${1.7 * s}" fill="#6a8a3a" ${T}/><circle cx="${x - 0.7 * s}" cy="${y - 1.2 * s}" r="${0.5 * s}" fill="#e8d040" ${T}/><circle cx="${x + 0.7 * s}" cy="${y - 1.2 * s}" r="${0.5 * s}" fill="#e8d040" ${T}/>`;
+      let o = `<ellipse cx="20" cy="21" rx="15" ry="12.6" fill="#2e4a42" stroke="#000" stroke-width=".4"/><ellipse cx="20" cy="21" rx="12.6" ry="10.2" fill="#3a5a50" opacity=".7"/>`;
+      o += `<path d="M20 33.6V27M7 21H13M27 21H33" stroke="#7a5a38" stroke-width="1.6"/><path d="M19.2 33.6V27M20.8 33.6V27" stroke="#4a3420" stroke-width=".2"/>`;
+      for (const [x, y] of [[16, 18], [24, 18], [16, 25], [24, 25]]) o += `<circle cx="${x}" cy="${y}" r=".7" fill="#4a3420"/>`;
+      o += `<circle cx="20" cy="21.4" r="6.2" fill="#8a6a42" ${T}/>`;
+      for (let k = 0; k < 12; k++) {
+        const a = (k * Math.PI) / 6;
+        o += `<path d="M20 21.4L${20 + Math.cos(a) * 6.2} ${21.4 + Math.sin(a) * 6.2}" stroke="#5a4428" stroke-width=".3"/>`;
+      }
+      o += `<circle cx="20" cy="21.4" r="1.4" fill="#3a2a18" ${T}/>`;
+      o += `<rect x="9.6" y="9.4" width="4.6" height="1" fill="#4a3420" ${T}/><path d="M10 10.4v2.6M13.8 10.4v2.6" stroke="#4a3420" stroke-width=".5"/><circle cx="11.9" cy="11.6" r="1.4" fill="#3a3a30" ${T}/><circle cx="11.9" cy="11.6" r=".5" fill="#8a8a70"/>`;
+      o += kessel(29, 11.4, '#8fd14f') + nest(7.6, 29) + nest(32.6, 29.6) + kroete(30.6, 21, 1) + kroete(9.2, 20.2, 0.85);
+      for (const [x, y] of [[25.8, 30.6], [14, 30.2], [27.6, 14.6]]) o += `<circle cx="${x}" cy="${y}" r=".9" fill="#5a8a4a" ${T}/><path d="M${x} ${y}l.9-.4" stroke="#3a5a50" stroke-width=".3"/>`;
+      o += schilf(5.4, 15) + schilf(34.6, 15.6) + schilf(5.6, 26) + schilf(34.4, 25) + schilf(12, 35.6) + schilf(28.4, 35.4);
+      o += stein(16.2, 9.6, 0.6, '#e8e0c8') + stein(17.2, 10.2, 0.5, '#e8e0c8');
+      return o;
+    },
     icons: {
       toad: (F, K, S, KS) => `<path ${F} d="M12 5C16.6 5 19.6 8.4 19.6 12.6 19.6 16.8 16.4 19.6 12 19.6S4.4 16.8 4.4 12.6C4.4 8.4 7.4 5 12 5Z"/><circle ${F} cx="8.4" cy="5.6" r="2.4"/><circle ${F} cx="15.6" cy="5.6" r="2.4"/><circle ${K} cx="8.4" cy="5.4" r="1"/><circle ${K} cx="15.6" cy="5.4" r="1"/><path ${F} d="M5 15L1.2 19.4 3.6 19.6 2.4 22 6.6 18ZM19 15L22.8 19.4 20.4 19.6 21.6 22 17.4 18ZM5.4 9.4L1.6 7 2.2 10.4ZM18.6 9.4L22.4 7 21.8 10.4Z"/><path ${KS(1)} d="M8 14.4C10.4 16 13.6 16 16 14.4"/>`,
       rat: (F, K, S) => `<path ${F} d="M1.6 12.4L9 8.4C11 6.4 14.4 5.6 17.4 6.6 20.6 7.8 22.4 10.6 22 13.6 21.6 16.6 18.8 18.6 15.4 18.4L9.6 16.4Z"/><circle ${F} cx="16" cy="5.4" r="3.4"/><circle ${K} cx="16" cy="5.4" r="1.6"/><circle ${K} cx="11.4" cy="10.8" r="1"/><path ${S(0.8)} d="M2.4 12.4L.2 10.4M2.4 12.8L0 13.4M2.6 13.2L.8 15.6"/>`,
@@ -19804,11 +19830,27 @@ const volkOfU = o => {
     flag: 'M7 6H37V30L22 38 7 30Z',
     campSym:
       '<circle fill="currentColor" cx="12" cy="9" r="4.6"/><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M12 1.2V2.8M12 15.2V16.8M4.2 9H5.8M18.2 9H19.8M6.4 3.4L7.6 4.6M16.4 13.4L17.6 14.6M6.4 14.6L7.6 13.4M16.4 4.6L17.6 3.4"/><path fill="currentColor" d="M3 23L6 18H18L21 23Z"/>',
-    camp: () =>
-      `<rect x="5" y="7" width="30" height="27" rx="1.5" fill="#6a5a3a" opacity=".85"/><rect x="7.5" y="9.5" width="25" height="22" fill="#a08a58" stroke="#000" stroke-width=".4"/>` +
-      [9, 15, 21, 27].map(x => `<path d="M${x} 16L${x + 2.5} 12 ${x + 5} 16Z" fill="#c8a058" stroke="#000" stroke-width=".3"/>`).join('') +
-      [9, 15, 21, 27].map(x => `<path d="M${x} 26L${x + 2.5} 22 ${x + 5} 26Z" fill="#b89048" stroke="#000" stroke-width=".3"/>`).join('') +
-      `<circle cx="20" cy="20" r="2.6" fill="#e0b040" stroke="#000" stroke-width=".4"/><path d="M20 4V9" stroke="#3a2a1a" stroke-width=".8"/><path d="M20 4H25L23.6 5.6 25 7.2H20Z" fill="#c03a2a"/>`,
+    /* Lager auf dem Feld (41-board.js; Florens, 10.12.: „noch detailreicher“): Legionslager mit Wall und Toren, Zeltreihen,
+       Stufentempel mit Sonnenscheibe, Feuerbecken an den Ecken, Raptorenpferch, Schildstapel, Speerständer, Wasserkrüge */
+    camp: ({ T, zelt, staender, fass, kiste }) => {
+      const becken = (x, y) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#6a4a2a" ${T}/><circle cx="${x}" cy="${y}" r=".85" fill="#ff9a2a" class="cfire"/><circle cx="${x}" cy="${y}" r=".38" fill="#ffe08a"/>`;
+      let o = `<rect x="4" y="5" width="32" height="30" rx="1.5" fill="#6a5a3a" opacity=".9" stroke="#000" stroke-width=".4"/><rect x="6.4" y="7.4" width="27.2" height="25.2" fill="#b89a62" stroke="#000" stroke-width=".4"/>`;
+      o += `<rect x="18" y="4.6" width="4" height="3" fill="#b89a62"/><rect x="18" y="32.4" width="4" height="3" fill="#b89a62"/><path d="M20 7.4V32.6M6.4 20H33.6" stroke="#a08550" stroke-width="1.4"/>`;
+      for (const y of [10.6, 15]) for (const x of [9.4, 13.6, 26.4, 30.6]) o += zelt(x, y, 3.2, 2.6, '#c8a058', '#a88040');
+      for (const y of [25, 29.4]) for (const x of [9.4, 13.6]) o += zelt(x, y, 3.2, 2.6, '#c8a058', '#a88040');
+      o += `<rect x="15.2" y="15.2" width="9.6" height="9.6" fill="#c8b07a" ${T}/><rect x="16.6" y="16.6" width="6.8" height="6.8" fill="#d8c48a" ${T}/><rect x="18" y="18" width="4" height="4" fill="#e8d8a0" ${T}/>`;
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4;
+        o += `<path d="M${20 + Math.cos(a) * 1.6} ${20 + Math.sin(a) * 1.6}L${20 + Math.cos(a) * 2.6} ${20 + Math.sin(a) * 2.6}" stroke="#e0a020" stroke-width=".6"/>`;
+      }
+      o += `<circle cx="20" cy="20" r="1.4" fill="#f0b830" ${T}/>`;
+      o += becken(8.2, 9.2) + becken(31.8, 9.2) + becken(8.2, 30.8) + becken(31.8, 30.8);
+      o += `<rect x="24" y="24.2" width="8.4" height="7.2" fill="#9a8050" stroke="#5a3a1a" stroke-width=".45" stroke-dasharray=".8 .5"/>`;
+      for (const [x, y, d] of [[26.4, 26.6, 20], [29.8, 28.8, -30]]) o += `<ellipse transform="rotate(${d} ${x} ${y})" cx="${x}" cy="${y}" rx="1.6" ry=".8" fill="#7a9a4a" ${T}/><path transform="rotate(${d} ${x} ${y})" d="M${x - 1.5} ${y}l-1.4 .4" stroke="#7a9a4a" stroke-width=".5"/>`;
+      for (const [x, y] of [[16, 27.6], [17.4, 28.4], [16.4, 29.4]]) o += `<circle cx="${x}" cy="${y}" r=".9" fill="#a87838" ${T}/><circle cx="${x}" cy="${y}" r=".35" fill="#e8c04a"/>`;
+      o += staender(20, 30.6, 3, '#d8d0c0') + fass(22.6, 27.4, 0.7, '#b86a3a') + fass(23.6, 28.6, 0.7, '#b86a3a');
+      return o;
+    },
     icons: {
       raptor: (F, K) => `<path ${F} d="M3 21L6.6 14.6C5.4 12.4 6 9.6 8.4 8.4L13 6.4 15.6 2.6 21.4 3.6 19 5.4 21 6.4 16.4 7.4 15.4 10.6C15 13.6 13 15.8 10.4 16.4L11.6 21.4 9.6 21.4 8.6 17.4 7.2 18Z"/><circle ${K} cx="17.6" cy="4.4" r=".8"/>`,
       hornbeast: (F, K) => `<path ${F} d="M4 15C4 10.6 7.4 7.6 12 7.6S20 10.6 20 15 17 21.4 12 21.4 4 19.4 4 15Z"/><path ${F} d="M5.4 9.4C5.4 5.6 8.4 3 12 3S18.6 5.6 18.6 9.4L16.4 8.4C15.6 6.6 14 5.6 12 5.6S8.4 6.6 7.6 8.4Z"/><path ${F} d="M8.6 9L6.4 1.4 10 8ZM15.4 9L17.6 1.4 14 8ZM12 12L11 7.6H13Z"/><circle ${K} cx="9" cy="13" r="1"/><circle ${K} cx="15" cy="13" r="1"/>`
@@ -45533,15 +45575,23 @@ regVolkTeil('ba', {
     cannon: `<path ${UF} d="M2.6 14.6L16.8 6.4 19.2 10.8 5 19Z"/><circle cx="8.4" cy="17.4" r="4.4" ${US(1.8)}/><circle cx="8.4" cy="17.4" r="1.2" ${UF}/>`,
     engine: `<path ${US(2.2)} d="M12 23V12M12 12L6 3.4M12 12L18 3.4"/><path ${US(1)} d="M6 3.4C8 8 16 8 18 3.4"/><circle cx="12" cy="7.2" r="2.6" ${UF}/>`
   },
-  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument */
-  /* Barbaren: Jurten aus Häuten, Pfahlring mit Tor, Totem mit Schädel, Feuergrube */
-  feldlager: ({ L, T, ring, fire, yurt, ridge, striped, poly, pagoda }) =>
-      ring(26, 17.6, (x, y) => `<circle cx="${x}" cy="${y}" r="1.15" fill="#6b4a2a" ${T}/>`, 0.32) +
-      yurt(20, 22.5, 7, '#9a7650', '#7a5a38') +
-      yurt(9.6, 27.4, 4.3, '#8b6a45', '#6c5034') +
-      yurt(30.4, 27.4, 4.3, '#8b6a45', '#6c5034') +
-      fire(29, 12.4) +
-      `<circle cx="11" cy="12.4" r="1.4" fill="#5a3e22" ${T}/><path d="M9 10.8C8 9.4 8.4 8.2 9.2 7.8M13 10.8C14 9.4 13.6 8.2 12.8 7.8" stroke="#e8dcbf" stroke-width=".7" fill="none"/><circle cx="11" cy="11" r="1.1" fill="#e8dcbf" ${T}/>`
+  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument.
+     Florens, 10.12.: „die Lager der einzelnen Völker noch detailreicher gestalten“ (claude/lager-detail.md) */
+  /* Barbaren: Pfahlring mit Schädeln und Tor nach vorn, große Jurte mit Rauchloch und Fellen, zwei kleine Jurten,
+     Feuergrube mit Spieß und Braten, Knochentotem, Gerbrahmen mit Haut, Hackklotz mit Äxten, Felle und Fässer */
+  feldlager: ({ L, T, ring, fire, yurt, fass, pfahl, fell, rauch, stein }) => {
+    const sk = (x, y) => `<circle cx="${x}" cy="${y}" r=".85" fill="#e8dcbf" ${T}/><circle cx="${x - 0.3}" cy="${y - 0.1}" r=".2" fill="#222"/><circle cx="${x + 0.3}" cy="${y - 0.1}" r=".2" fill="#222"/>`;
+    let o = ring(30, 17.9, (x, y) => pfahl(x, y, 0.95), 0.3);
+    o += ring(30, 17.9, (x, y, t) => (Math.round(t * 10) % 4 === 0 ? sk(x, y) : ''), 0.3);
+    o += yurt(20, 23.4, 7.2, '#9a7650', '#7a5a38') + fell(14.6, 21.4, 0.8, '#6a4a30', 30) + fell(25.6, 25.8, 0.8, '#c8b490', -20);
+    o += yurt(9.2, 28, 4.4, '#8b6a45', '#6c5034') + yurt(30.8, 28, 4.4, '#8b6a45', '#6c5034') + rauch(20, 23.4, 0.9);
+    o += fire(28.6, 12.4) + `<path d="M25.8 12.4H31.4" stroke="#5a3a1a" stroke-width=".55"/><ellipse cx="28.6" cy="12.4" rx="1.5" ry=".8" fill="#8a4a2a" ${T}/>`;
+    o += `<circle cx="11" cy="12.6" r="1.4" fill="#5a3e22" ${T}/><path d="M9 11C8 9.6 8.4 8.4 9.2 8M13 11C14 9.6 13.6 8.4 12.8 8" stroke="#e8dcbf" stroke-width=".7" fill="none"/>` + sk(11, 11.2);
+    o += `<rect x="14.2" y="30.6" width="4.4" height="3.2" fill="none" stroke="#5a3a1a" stroke-width=".5"/><rect x="14.8" y="31.1" width="3.2" height="2.2" fill="#c8a878" stroke="#000" stroke-width=".2"/>`;
+    o += `<circle cx="24.6" cy="31.6" r="1.3" fill="#7a5530" ${T}/><path d="M24 30.4l-1.4-1.4M25.4 30.6l1.2-1.6" stroke="#5a3e22" stroke-width=".45"/><path d="M22.2 28.6l.9-.3-.3.9ZM26.8 28.8l-.9-.2.4.9Z" fill="#c9c2b4" stroke="#000" stroke-width=".15"/>`;
+    o += fell(6.4, 19.6, 0.75, '#5a3e2a', 70) + fass(33.4, 18.6, 0.9) + fass(32, 21, 0.9) + stein(7.6, 23.6, 0.7);
+    return o;
+  }
 });
 
 /* Autobattler · Dunkelelfen: gezeichnete Teile (Umbau Stufe 4, claude/umbau-stufe-4.md) – Plakette, Fahne, Wappenmotive, Feldlager.
@@ -45570,17 +45620,23 @@ regVolkTeil('de', {
     cannon: `<path ${UF} d="M2.6 14.6L16.8 6.4 19.2 10.8 5 19Z"/><circle cx="8.4" cy="17.4" r="4.4" ${US(1.8)}/><circle cx="8.4" cy="17.4" r="1.2" ${UF}/>`,
     engine: `<path ${UF} d="M5 23V11H8V8H10.4V11H13.6V8H16V11H19V23Z"/><path ${US(1.8)} d="M12 11L18.6 2.6"/><circle cx="19.6" cy="2.4" r="2" ${UF}/>`
   },
-  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument */
-  /* Dunkelelfen: Säulen-Pavillon in Purpur und Bronze, Feuerschale auf Dreifuß, Speerständer */
-  feldlager: ({ L, T, ring, fire, yurt, ridge, striped, poly, pagoda }) =>
-      `<rect x="2.6" y="2.6" width="34.8" height="34.8" rx="2" fill="none" stroke="#7a7064" stroke-width="1.4" stroke-dasharray="3 1.2"/>` +
-      ridge(20, 22, 17, 11, '#45304e', '#30203a', '#b8903f') +
-      [5.6, 9.6, 13.6, 17.6, 21.6, 25.6].map(i => `<circle cx="${11.5 + i * 0.97}" cy="16.5" r=".7" fill="#d8b866" ${T}/><circle cx="${11.5 + i * 0.97}" cy="27.5" r=".7" fill="#d8b866" ${T}/>`).join('') +
-      ridge(9.4, 32, 7.4, 4.6, '#45304e', '#30203a', '#b8903f') +
-      ridge(30.6, 32, 7.4, 4.6, '#45304e', '#30203a', '#b8903f') +
-      `<circle cx="29" cy="10.6" r="2.4" fill="#b8903f" ${L}/>` +
-      fire(29, 10.6, 0.7) +
-      `<path d="M8 8L13 13M10 7L15 12M6 10L11 15" stroke="#5a3e22" stroke-width=".7"/><path d="M8 8l-.9-.9M10 7l-.9-.9M6 10l-.9-.9" stroke="#c9c2b4" stroke-width="1.1" stroke-linecap="round"/>`
+  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument.
+     Florens, 10.12.: „die Lager der einzelnen Völker noch detailreicher gestalten“ (claude/lager-detail.md) */
+  /* Dunkelelfen: Obsidian-Palisade aus Dornen, schwarzer Seidenpavillon mit Spitztürmchen, zwei Zelte, violette
+     Feuerbecken, Ständer mit Wurfspeeren, Sklavenkäfig, Spinnen-Banner, Kisten */
+  feldlager: ({ L, T, ring, fire, poly, zelt, kiste, staender, fahne }) => {
+    const becken = (x, y) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#2a2430" ${T}/><circle cx="${x}" cy="${y}" r="1" fill="#b070ff" class="cfire"/><circle cx="${x}" cy="${y}" r=".45" fill="#f0d8ff"/>`,
+      dorn = (x, y, t) => `<path d="M${x} ${y}L${20 + Math.cos(t) * 19.6} ${20 + Math.sin(t) * 19.6}" stroke="#1a161e" stroke-width="1.1" stroke-linecap="round"/>`;
+    let o = `<circle cx="20" cy="20" r="17.2" fill="none" stroke="#2a2430" stroke-width="1.4"/>` + ring(24, 17.2, dorn, 0.28);
+    o += poly(20, 21.5, 7.4, 8, '#3a2a4a', '#2a1e36', '#b08ad8');
+    for (const [x, y] of [[13.6, 18], [26.4, 18], [15.8, 27.4], [24.2, 27.4]]) o += `<path d="M${x} ${y - 1.6}L${x + 1.1} ${y}L${x} ${y + 1.6}L${x - 1.1} ${y}Z" fill="#1a1420" stroke="#b08ad8" stroke-width=".3"/>`;
+    o += zelt(9.4, 13.2, 5, 3.6, '#4a3458', '#33243e', -30, '#8a6ab0') + zelt(30.6, 13.2, 5, 3.6, '#4a3458', '#33243e', 30, '#8a6ab0');
+    o += becken(8, 22) + becken(32, 22) + becken(14, 33) + becken(26, 33);
+    o += staender(9, 29.6, 4, '#c8c0d8', 40);
+    o += `<rect x="28.6" y="27.4" width="4.6" height="3.4" fill="none" stroke="#8a8a90" stroke-width=".45"/><path d="M29.7 27.4V30.8M30.9 27.4V30.8M32.1 27.4V30.8" stroke="#8a8a90" stroke-width=".3"/><circle cx="30.3" cy="29.1" r=".55" fill="#c8a080"/><circle cx="31.5" cy="29.4" r=".55" fill="#b89070"/>`;
+    o += fahne(33.6, 33.6, '#5a2a7a', 0.9) + kiste(20, 34.2, 2.4, 1.8, '#3a2a38');
+    return o;
+  }
 });
 
 /* Autobattler · Zwerge: gezeichnete Teile (Umbau Stufe 4, claude/umbau-stufe-4.md) – Plakette, Fahne, Wappenmotive, Feldlager.
@@ -45613,17 +45669,30 @@ regVolkTeil('zw', {
     cannon: `<path ${UF} d="M3 15.2L14.4 8.6 16.6 12.6 5.2 19.2Z"/><path ${UF} d="M14 7.4C16.6 4.6 20.4 4.4 22.4 6.4L20.4 8.2 22.6 10.4C21 12.6 18 13 16.4 12.4Z"/><circle cx="20" cy="6.6" r=".8" fill="none"/><circle cx="8.6" cy="17.6" r="4.2" ${US(1.8)}/><path ${US(1)} d="M8.6 13.4V21.8M4.4 17.6H12.8"/>`,
     engine: `<path ${US(1.8)} d="M5 22.6L12 9 19 22.6M7.8 17h8.4"/><path ${US(1.6)} d="M3 6.2L21 11.6"/><path ${US(0.8)} d="M3 6.2V12M21 11.6L21 14.6"/><circle cx="3" cy="13.2" r="1.8" ${UF}/>`
   },
-  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument */
-  /* Zwerge (Kaiserreich der Berge): Pagodenzelte in Lack-Rot und Gold, Lattenzaun, Laternen, Kriegstrommel */
-  feldlager: ({ L, T, ring, fire, yurt, ridge, striped, poly, pagoda }) =>
-      `<rect x="2.4" y="2.4" width="35.2" height="35.2" fill="none" stroke="#6b4a2a" stroke-width="1.1"/><rect x="2.4" y="2.4" width="35.2" height="35.2" fill="none" stroke="#a07a48" stroke-width=".5" stroke-dasharray=".6 1.4"/>` +
-      `<rect x="16" y="1" width="8" height="3" fill="#7f5a3a"/>` +
-      pagoda(20, 22, 15, '#a3302a', '#d9a63c') +
-      pagoda(9.6, 31, 7.4, '#8c2a24', '#d9a63c') +
-      pagoda(30.4, 31, 7.4, '#8c2a24', '#d9a63c') +
-      `<circle cx="15" cy="4.6" r="1.3" fill="#d8402c" ${T}/><circle cx="25" cy="4.6" r="1.3" fill="#d8402c" ${T}/><circle cx="15" cy="4.6" r=".5" fill="#ffd66a"/><circle cx="25" cy="4.6" r=".5" fill="#ffd66a"/>` +
-      `<circle cx="30" cy="11" r="2.8" fill="#7a3a22" ${L}/><circle cx="30" cy="11" r="2" fill="#d8c49a" ${T}/>` +
-      fire(10, 11, 0.8)
+  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument.
+     Florens, 10.12.: „die Lager der einzelnen Völker noch detailreicher gestalten“ (claude/lager-detail.md) */
+  /* Zwerge: Mauer aus Steinquadern mit Ecktürmen und Tor, Langhaus mit Grasdach und rauchendem Schornstein, Schmiede mit
+     Amboss und Glut, Kanone mit Kugelpyramide, Pulverfässer, Lorenschiene, Runenstein, Kisten */
+  feldlager: ({ L, T, ridge, fire, fass, kiste, rauch, stein }) => {
+    let o = '';
+    for (let i = 0; i < 4; i++) {
+      const [x, y, w, h] = [[4, 4, 32, 2.2], [4, 33.8, 32, 2.2], [4, 4, 2.2, 32], [33.8, 4, 2.2, 32]][i];
+      o += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#8d8a80" ${T}/>`;
+      const n = Math.round(Math.max(w, h) / 2.2);
+      for (let k = 1; k < n; k++) o += w > h ? `<path d="M${x + k * 2.2} ${y}v${h}" stroke="#55524a" stroke-width=".2"/>` : `<path d="M${x} ${y + k * 2.2}h${w}" stroke="#55524a" stroke-width=".2"/>`;
+    }
+    o += `<rect x="17.4" y="3.4" width="5.2" height="3.4" fill="#6b4a2a" ${T}/>`;
+    for (const [x, y] of [[5.1, 5.1], [34.9, 5.1], [5.1, 34.9], [34.9, 34.9]]) o += `<circle cx="${x}" cy="${y}" r="2.6" fill="#a5a296" ${L}/><circle cx="${x}" cy="${y}" r="1.6" fill="#6e6b62"/>`;
+    o += ridge(20, 23, 13, 7, '#5a7a3a', '#486630') + `<path d="M13.5 23H26.5" stroke="#3a2a1a" stroke-width=".5"/>`;
+    o += `<rect x="23.2" y="20" width="1.8" height="1.8" fill="#6e6b62" ${T}/>` + rauch(24.1, 20, 0.9);
+    o += `<rect x="8" y="9" width="6.4" height="5" fill="#4a3a2a" ${T}/><circle cx="10" cy="11.5" r="1.3" fill="#ff8a2a" class="cfire"/><rect x="11.6" y="10.6" width="2" height="1.4" rx=".3" fill="#55524a" ${T}/>`;
+    o += `<path d="M27 12.6L33.6 9.8" stroke="#3b3b40" stroke-width="1.6" stroke-linecap="round"/><circle cx="28.4" cy="13.2" r="1.1" fill="#6b4a2a" ${T}/>`;
+    for (const [x, y] of [[30.4, 14.4], [31.6, 14.4], [31, 15.4]]) o += `<circle cx="${x}" cy="${y}" r=".55" fill="#2a2a2e" ${T}/>`;
+    o += fass(9.4, 29.6, 0.95, '#6a4a2a') + fass(11.8, 30.6, 0.95, '#6a4a2a') + fass(9.8, 32, 0.95, '#6a4a2a') + `<circle cx="11.8" cy="30.6" r=".4" fill="#c03a2a"/>`;
+    o += `<path d="M27.6 31.6H33M27.6 33H33" stroke="#55524a" stroke-width=".35"/><rect x="28.4" y="31.3" width="2.4" height="2" fill="#7a5530" ${T}/>`;
+    o += stein(16.6, 31.4, 1.3, '#9a978c') + `<path d="M16.1 30.9l.9 .9M17 30.8l-.6 1.1" stroke="#e8c04a" stroke-width=".25"/>` + kiste(22.6, 31.6, 2.2, 2);
+    return o;
+  }
 });
 
 /* Autobattler · Orks: gezeichnete Teile (Umbau Stufe 4, claude/umbau-stufe-4.md) – Plakette, Fahne, Wappenmotive, Feldlager.
@@ -45654,16 +45723,21 @@ regVolkTeil('or', {
     cannon: `<path ${UF} d="M2 13.2L15.6 6.6 18.8 13 5.2 19.6Z"/><path ${UKS(1)} d="M6.4 11.2L9.4 17.2M10.8 9L13.8 15"/><path ${UF} d="M2 20H20V22.6H2Z"/>`,
     engine: `<path ${US(1.8)} d="M3 22.6H21M6 22.6L12 10 18 22.6"/><path ${US(1.6)} d="M7.4 4.2L18.4 14.4"/><rect x="15.6" y="13.2" width="5" height="4.6" rx=".6" ${UF}/><circle cx="6.6" cy="3.4" r="2" ${UF}/>`
   },
-  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument */
-  /* Orks (Ritterheer): gestreifte Wappenzelte, Holzpalisade vorn, Pferdekoppel, Schildständer */
-  feldlager: ({ L, T, ring, fire, yurt, ridge, striped, poly, pagoda }) =>
-      ring(30, 17.6, (x, y) => `<circle cx="${x}" cy="${y}" r="1.05" fill="#6b4a2a" ${T}/>`, 0.36) +
-      striped(20, 22, 8, '#9a2a2a', '#ece4d2') +
-      striped(9.4, 30, 4.6, '#2c4a8a', '#ece4d2', 8) +
-      striped(30.6, 30, 4.6, '#2c4a8a', '#ece4d2', 8) +
-      `<path d="M25 9H35" stroke="#5a3e22" stroke-width=".8"/><ellipse cx="27.4" cy="11.6" rx="1.3" ry="2.6" fill="#7a5430" ${T}/><ellipse cx="32" cy="11.6" rx="1.3" ry="2.6" fill="#4a3220" ${T}/>` +
-      `<path d="M7 9h5.6v2.6C12.6 13.6 11 14.8 9.8 15.4 8.6 14.8 7 13.6 7 11.6Z" fill="#2c4a8a" ${L}/><path d="M9.8 9V15" stroke="#ece4d2" stroke-width=".9"/>` +
-      fire(31.6, 19.4, 0.7)
+  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument.
+     Florens, 10.12.: „die Lager der einzelnen Völker noch detailreicher gestalten“ (claude/lager-detail.md) */
+  /* Orks (Ritterheer): Palisade aus Stämmen, gestreifter Hauptpavillon mit Wimpeln, zwei Rundzelte, Turnierbahn mit
+     Planke, Wappenschilde am Ständer, Keilerpferch mit Tränke, Lanzenständer, Feuer mit Kessel */
+  feldlager: ({ L, T, ring, fire, striped, fass, pfahl, staender, fahne, kessel }) => {
+    let o = ring(30, 18, (x, y) => pfahl(x, y, 1.05, '#7a5530'), 0.3);
+    o += striped(20, 21, 7, '#b8322a', '#ece4d2') + striped(8.6, 27.6, 3.8, '#2c4a8a', '#ece4d2', 10) + striped(31.4, 27.6, 3.8, '#2c4a8a', '#ece4d2', 10);
+    for (const [x, y] of [[20, 14.6], [8.6, 24.4], [31.4, 24.4]]) o += fahne(x, y, '#e8c04a', 0.6);
+    o += `<rect x="23.6" y="9.4" width="10" height="2" fill="#c8a878" ${T}/><path d="M23.6 10.4H33.6" stroke="#b8322a" stroke-width=".5" stroke-dasharray="1 1"/>`;
+    for (const [x, c] of [[7, '#2c4a8a'], [10, '#b8322a'], [13, '#e8c04a']]) o += `<path d="M${x - 1.1} 9.6h2.2v1.4c0 1.1-.8 1.8-1.1 2-.3-.2-1.1-.9-1.1-2Z" fill="${c}" ${T}/>`;
+    o += `<path d="M5.8 8.6H14.2" stroke="#5a3a1a" stroke-width=".5"/>`;
+    o += `<rect x="13" y="30.4" width="6" height="4" fill="#8a6a40" opacity=".55" stroke="#5a3a1a" stroke-width=".45"/><ellipse cx="14.8" cy="32.2" rx="1.3" ry=".8" fill="#5a3a2a" ${T}/><ellipse cx="17.2" cy="32.6" rx="1.3" ry=".8" fill="#6a4632" ${T}/><rect x="19.6" y="31" width="1" height="2.8" fill="#4a7ab0" ${T}/>`;
+    o += staender(27, 33.2, 3, '#d8d0c0', -10) + kessel(10, 17.6, '#8a6a3a') + fass(30.4, 16.4, 0.9) + fass(32.4, 17.6, 0.9);
+    return o;
+  }
 });
 
 /* Autobattler · Hochelfen: gezeichnete Teile (Umbau Stufe 4, claude/umbau-stufe-4.md) – Plakette, Fahne, Wappenmotive, Feldlager.
@@ -45695,15 +45769,25 @@ regVolkTeil('he', {
     cannon: `<path ${UF} d="M2.6 15.4L19.6 6.6 20.8 9 3.8 17.8Z"/><circle cx="7" cy="18" r="3.8" ${US(1.6)}/><circle cx="15" cy="18" r="3.8" ${US(1.6)}/><path ${US(1.4)} d="M7 18H15"/>`,
     engine: `<path ${UF} d="M4.6 22.6L6.4 13.2C6.6 10.4 9 8.6 12 8.6S17.4 10.4 17.6 13.2L19.4 22.6Z"/><ellipse cx="12" cy="8.8" rx="5.8" ry="2" ${UF}/><circle cx="13.4" cy="3" r="2.2" ${UF}/><path ${UKS(0.9)} d="M6 17.6h12"/>`
   },
-  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument */
-  /* Hochelfen: sechseckige Pavillons in Weiß und Blau, Schanzkörbe, Feldgeschütz */
-  feldlager: ({ L, T, ring, fire, yurt, ridge, striped, poly, pagoda }) =>
-      ring(18, 17.2, (x, y) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#a8895a" ${T}/><path d="M${x - 0.8} ${y}h1.6M${x} ${y - 0.8}v1.6" stroke="#6b4a2a" stroke-width=".35"/>`, 0.42) +
-      poly(20, 22, 8.6, 6, '#eef1f4', '#cfd7e2', '#3c5d9c') +
-      poly(9.6, 30, 4.6, 6, '#eef1f4', '#cfd7e2', '#3c5d9c') +
-      poly(30.4, 30, 4.6, 6, '#eef1f4', '#cfd7e2', '#3c5d9c') +
-      `<rect x="9" y="7" width="2" height="8.4" rx=".6" fill="#3b3b40" ${T}/><circle cx="7.4" cy="13.4" r="1.7" fill="none" stroke="#5a3e22" stroke-width=".8"/><circle cx="12.6" cy="13.4" r="1.7" fill="none" stroke="#5a3e22" stroke-width=".8"/>` +
-      `<circle cx="29" cy="10" r="1.1" fill="#7a5530" ${T}/><circle cx="31.2" cy="11.2" r="1.1" fill="#7a5530" ${T}/><circle cx="29.2" cy="12.4" r="1.1" fill="#7a5530" ${T}/>`
+  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument.
+     Florens, 10.12.: „die Lager der einzelnen Völker noch detailreicher gestalten“ (claude/lager-detail.md) */
+  /* Hochelfen: Hecke statt Pfähle, weißer Sechseckpavillon mit blauem Saum und Sternmosaik, zwei kleine Pavillons,
+     Magierturm mit leuchtendem Kristall, Pikenständer in Reih und Glied, Kanone mit Pulverfässern, Brunnen, Rosenbeet */
+  feldlager: ({ L, T, ring, fire, poly, fass, staender, stein }) => {
+    let o = `<circle cx="20" cy="20" r="18" fill="none" stroke="#3a6a32" stroke-width="2.4" stroke-dasharray="20 3.2"/><circle cx="20" cy="20" r="18" fill="none" stroke="#5a8a4a" stroke-width="1" stroke-dasharray="1 1.4"/>`;
+    o += poly(20, 22, 7.4, 6, '#ece9e0', '#cfd8e6', '#2a5aa8') + poly(9.4, 28, 3.8, 6, '#ece9e0', '#cfd8e6', '#2a5aa8') + poly(30.6, 28, 3.8, 6, '#ece9e0', '#cfd8e6', '#2a5aa8');
+    for (let k = 0; k < 6; k++) {
+      const a = -Math.PI / 2 + (k * Math.PI) / 3;
+      o += `<circle cx="${20 + Math.cos(a) * 3.4}" cy="${22 + Math.sin(a) * 3.4}" r=".45" fill="#e8c04a"/>`;
+    }
+    o += `<circle cx="9" cy="11" r="2.6" fill="#d8d4c8" ${L}/><circle cx="9" cy="11" r="1.6" fill="#ece9e0" ${T}/><path d="M9 9.2l.9 1.8-.9 1.8-.9-1.8Z" fill="#8fd8ff" stroke="#fff" stroke-width=".2"/><circle cx="9" cy="11" r="3.4" fill="none" stroke="#8fd8ff" stroke-width=".3" opacity=".7" class="cfire"/>`;
+    o += staender(30, 12.8, 5, '#d8dce8') + staender(30, 16.2, 5, '#d8dce8');
+    o += `<rect x="12.6" y="33" width="2" height="1.2" fill="#3b3b40" ${T}/><path d="M12.6 33.6L6.6 33.6" stroke="#3b3b40" stroke-width="1.3" stroke-linecap="round"/><circle cx="13.6" cy="32.4" r=".9" fill="#6b4a2a" ${T}/><circle cx="13.6" cy="34.8" r=".9" fill="#6b4a2a" ${T}/>`;
+    o += fass(17, 33.2, 0.8) + fass(18.6, 34.4, 0.8);
+    o += `<circle cx="27" cy="33.4" r="1.8" fill="#a5a296" ${T}/><circle cx="27" cy="33.4" r="1.1" fill="#4a7ab0"/>`;
+    for (const [x, y] of [[31.6, 32.6], [32.8, 33.8], [31.4, 34.6]]) o += `<circle cx="${x}" cy="${y}" r=".6" fill="#c8324a" ${T}/>`;
+    return o;
+  }
 });
 
 /* Autobattler · Wappenbilder der Einheiten, Fahnen, Gegenstands- und Steinbilder (zweiter Teil von 40-icons; die Werkzeuge
@@ -46489,6 +46573,8 @@ const urad = u => CL[U[u.t].cls].r,
   fmt = v => String(Math.round(v * 10) / 10).replace('.', ',');
 /* Armeelager als Objekt auf dem Feld (statt runder Plakette): Draufsicht, je Volk eigenes Lager, ungefähr so groß
    wie seine Grundfläche. Fahne in Seitenfarbe (hell = eigenes, rot = Gegner); beim Gegner um 180° gedreht. */
+/* Hilfen der Lagerzeichner (unten gesetzt) – auch für die Lager der Völker mit eigenem Paket (VOLK[f].camp(K)) */
+let CAMPK = null;
 const CAMPO = (() => {
   const L = 'stroke="#000" stroke-width=".5"',
     T = 'stroke="#000" stroke-width=".35"',
@@ -46540,15 +46626,40 @@ const CAMPO = (() => {
         k = w * 0.12;
       return `<path d="M${x - h} ${y - h}Q${x} ${y - h + k} ${x + h} ${y - h}Q${x + h - k} ${y} ${x + h} ${y + h}Q${x} ${y + h - k} ${x - h} ${y + h}Q${x - h + k} ${y} ${x - h} ${y - h}Z" fill="${c}" ${L}/><path d="M${x - h} ${y - h}L${x + h} ${y + h}M${x + h} ${y - h}L${x - h} ${y + h}" stroke="${g}" stroke-width=".6"/><rect x="${x - w * 0.12}" y="${y - w * 0.12}" width="${w * 0.24}" height="${w * 0.24}" fill="${g}" ${T}/>`;
     };
+  /* Kleinteile fürs Lager (Florens, 10.12.: „die Lager der einzelnen Völker noch detailreicher gestalten“) – Draufsicht */
+  const fass = (x, y, s = 1, c = '#8a5a30') =>
+      `<circle cx="${x}" cy="${y}" r="${1.25 * s}" fill="${c}" ${T}/><circle cx="${x}" cy="${y}" r="${0.85 * s}" fill="none" stroke="#3a2614" stroke-width=".25"/><circle cx="${x}" cy="${y}" r="${0.3 * s}" fill="#3a2614"/>`,
+    kiste = (x, y, w = 2.6, h = 2.2, c = '#a07a48') =>
+      `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" fill="${c}" ${T}/><path d="M${x - w / 2} ${y - h / 2}L${x + w / 2} ${y + h / 2}M${x + w / 2} ${y - h / 2}L${x - w / 2} ${y + h / 2}" stroke="#5a3a1a" stroke-width=".25"/>`,
+    pfahl = (x, y, r = 0.8, c = '#6b4a2a') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${T}/><circle cx="${x}" cy="${y}" r="${r * 0.38}" fill="#c8a878"/>`,
+    /* Firstzelt mit Spannseilen und Heringen; d = Drehung in Grad */
+    zelt = (x, y, w, h, c, sh, d = 0, tr = '#000') =>
+      `<g transform="rotate(${d} ${x} ${y})"><path d="M${x - w / 2 - 1.2} ${y - h / 2 - 0.8}L${x - w / 2} ${y - h / 2}M${x + w / 2 + 1.2} ${y - h / 2 - 0.8}L${x + w / 2} ${y - h / 2}M${x - w / 2 - 1.2} ${y + h / 2 + 0.8}L${x - w / 2} ${y + h / 2}M${x + w / 2 + 1.2} ${y + h / 2 + 0.8}L${x + w / 2} ${y + h / 2}" stroke="#d8c8a0" stroke-width=".22"/>` +
+      ridge(x, y, w, h, c, sh, tr) +
+      `</g>`,
+    kessel = (x, y, c = '#6aa040') => fire(x, y, 1.15) + `<circle cx="${x}" cy="${y}" r="1.5" fill="#222" ${T}/><circle cx="${x}" cy="${y}" r="1.05" fill="${c}"/><circle cx="${x - 0.3}" cy="${y - 0.3}" r=".3" fill="#fff" opacity=".5"/>`,
+    staender = (x, y, n = 4, c = '#c8c8c8', d = 0) => {
+      let o = `<g transform="rotate(${d} ${x} ${y})"><rect x="${x - n * 0.7}" y="${y - 0.35}" width="${n * 1.4}" height=".7" fill="#5a3a1a" ${T}/>`;
+      for (let k = 0; k < n; k++) o += `<path d="M${x - n * 0.7 + 0.7 + k * 1.4} ${y}l0 -2.4" stroke="#5a3a1a" stroke-width=".35"/><path d="M${x - n * 0.7 + 0.7 + k * 1.4} ${y - 2.4}l-.45 .9h.9Z" fill="${c}" stroke="#000" stroke-width=".15"/>`;
+      return o + '</g>';
+    },
+    fahne = (x, y, c, s = 1) =>
+      `<path d="M${x} ${y}V${y - 3.4 * s}" stroke="#3b2a18" stroke-width=".45"/><path d="M${x} ${y - 3.4 * s}h${2.4 * s}l-.7 .8 .7 .8H${x}Z" fill="${c}" stroke="#000" stroke-width=".25"/>`,
+    rauch = (x, y, s = 1) =>
+      `<g opacity=".38"><circle cx="${x + 0.8 * s}" cy="${y - 1.4 * s}" r="${1.1 * s}" fill="#d8d4cc"/><circle cx="${x + 1.9 * s}" cy="${y - 2.8 * s}" r="${1.4 * s}" fill="#d8d4cc"/><circle cx="${x + 3.4 * s}" cy="${y - 3.8 * s}" r="${1.6 * s}" fill="#e8e4dc"/></g>`,
+    fell = (x, y, s = 1, c = '#8a6a48', d = 0) =>
+      `<path transform="rotate(${d} ${x} ${y})" d="M${x - 2 * s} ${y - 1.2 * s}l1 .4 1-.9 1 .9 1-.4 .3 1.1-.7 .6.8 1.1-1.2.3-.4 1-1.6.1-.4-1-1.2-.3.8-1.1-.7-.6Z" fill="${c}" ${T}/>`,
+    stein = (x, y, r = 1, c = '#8d8a80') => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.78}" fill="${c}" ${T}/><ellipse cx="${x - r * 0.25}" cy="${y - r * 0.25}" rx="${r * 0.4}" ry="${r * 0.28}" fill="#fff" opacity=".22"/>`;
   /* je Volk ein Zeichner aus seinem Paket (Teil feldlager); er bekommt die Hilfen dieser Funktion */
-  const K = { L, T, ring, fire, yurt, ridge, striped, poly, pagoda };
+  const K = { L, T, ring, fire, yurt, ridge, striped, poly, pagoda, fass, kiste, pfahl, zelt, kessel, staender, fahne, rauch, fell, stein };
+  CAMPK = K;
   return Object.fromEntries(Object.entries(volkTeil('feldlager')).map(([f, fn]) => [f, () => fn(K)]));
 })();
 function campObjSVG(fac, side) {
   const f = CAMPO[fac] ? fac : 'ba',
     fl = armF(side).fl /* Armee-Farbe, 40-armeefarbe.js */,
     /* Lager der neuen Völker (19-volk-*.js) */
-    body = !CAMPO[fac] && VOLK[fac] && VOLK[fac].camp ? VOLK[fac].camp : CAMPO[f];
+    body = !CAMPO[fac] && VOLK[fac] && VOLK[fac].camp ? () => VOLK[fac].camp(CAMPK) : CAMPO[f];
   return (
     `<svg viewBox="0 0 40 40" class="campo"${side ? ' style="transform:rotate(180deg)"' : ''}>` +
     `<circle cx="20" cy="20" r="19.4" fill="#5c4326" opacity=".3"/>` +

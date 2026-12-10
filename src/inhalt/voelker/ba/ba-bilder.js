@@ -26,13 +26,21 @@ regVolkTeil('ba', {
     cannon: `<path ${UF} d="M2.6 14.6L16.8 6.4 19.2 10.8 5 19Z"/><circle cx="8.4" cy="17.4" r="4.4" ${US(1.8)}/><circle cx="8.4" cy="17.4" r="1.2" ${UF}/>`,
     engine: `<path ${US(2.2)} d="M12 23V12M12 12L6 3.4M12 12L18 3.4"/><path ${US(1)} d="M6 3.4C8 8 16 8 18 3.4"/><circle cx="12" cy="7.2" r="2.6" ${UF}/>`
   },
-  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument */
-  /* Barbaren: Jurten aus Häuten, Pfahlring mit Tor, Totem mit Schädel, Feuergrube */
-  feldlager: ({ L, T, ring, fire, yurt, ridge, striped, poly, pagoda }) =>
-      ring(26, 17.6, (x, y) => `<circle cx="${x}" cy="${y}" r="1.15" fill="#6b4a2a" ${T}/>`, 0.32) +
-      yurt(20, 22.5, 7, '#9a7650', '#7a5a38') +
-      yurt(9.6, 27.4, 4.3, '#8b6a45', '#6c5034') +
-      yurt(30.4, 27.4, 4.3, '#8b6a45', '#6c5034') +
-      fire(29, 12.4) +
-      `<circle cx="11" cy="12.4" r="1.4" fill="#5a3e22" ${T}/><path d="M9 10.8C8 9.4 8.4 8.2 9.2 7.8M13 10.8C14 9.4 13.6 8.2 12.8 7.8" stroke="#e8dcbf" stroke-width=".7" fill="none"/><circle cx="11" cy="11" r="1.1" fill="#e8dcbf" ${T}/>`
+  /* Armeelager auf dem Feld, Draufsicht 40 × 40 (41-board.js, CAMPO); die Hilfen kommen als Argument.
+     Florens, 10.12.: „die Lager der einzelnen Völker noch detailreicher gestalten“ (claude/lager-detail.md) */
+  /* Barbaren: Pfahlring mit Schädeln und Tor nach vorn, große Jurte mit Rauchloch und Fellen, zwei kleine Jurten,
+     Feuergrube mit Spieß und Braten, Knochentotem, Gerbrahmen mit Haut, Hackklotz mit Äxten, Felle und Fässer */
+  feldlager: ({ L, T, ring, fire, yurt, fass, pfahl, fell, rauch, stein }) => {
+    const sk = (x, y) => `<circle cx="${x}" cy="${y}" r=".85" fill="#e8dcbf" ${T}/><circle cx="${x - 0.3}" cy="${y - 0.1}" r=".2" fill="#222"/><circle cx="${x + 0.3}" cy="${y - 0.1}" r=".2" fill="#222"/>`;
+    let o = ring(30, 17.9, (x, y) => pfahl(x, y, 0.95), 0.3);
+    o += ring(30, 17.9, (x, y, t) => (Math.round(t * 10) % 4 === 0 ? sk(x, y) : ''), 0.3);
+    o += yurt(20, 23.4, 7.2, '#9a7650', '#7a5a38') + fell(14.6, 21.4, 0.8, '#6a4a30', 30) + fell(25.6, 25.8, 0.8, '#c8b490', -20);
+    o += yurt(9.2, 28, 4.4, '#8b6a45', '#6c5034') + yurt(30.8, 28, 4.4, '#8b6a45', '#6c5034') + rauch(20, 23.4, 0.9);
+    o += fire(28.6, 12.4) + `<path d="M25.8 12.4H31.4" stroke="#5a3a1a" stroke-width=".55"/><ellipse cx="28.6" cy="12.4" rx="1.5" ry=".8" fill="#8a4a2a" ${T}/>`;
+    o += `<circle cx="11" cy="12.6" r="1.4" fill="#5a3e22" ${T}/><path d="M9 11C8 9.6 8.4 8.4 9.2 8M13 11C14 9.6 13.6 8.4 12.8 8" stroke="#e8dcbf" stroke-width=".7" fill="none"/>` + sk(11, 11.2);
+    o += `<rect x="14.2" y="30.6" width="4.4" height="3.2" fill="none" stroke="#5a3a1a" stroke-width=".5"/><rect x="14.8" y="31.1" width="3.2" height="2.2" fill="#c8a878" stroke="#000" stroke-width=".2"/>`;
+    o += `<circle cx="24.6" cy="31.6" r="1.3" fill="#7a5530" ${T}/><path d="M24 30.4l-1.4-1.4M25.4 30.6l1.2-1.6" stroke="#5a3e22" stroke-width=".45"/><path d="M22.2 28.6l.9-.3-.3.9ZM26.8 28.8l-.9-.2.4.9Z" fill="#c9c2b4" stroke="#000" stroke-width=".15"/>`;
+    o += fell(6.4, 19.6, 0.75, '#5a3e2a', 70) + fass(33.4, 18.6, 0.9) + fass(32, 21, 0.9) + stein(7.6, 23.6, 0.7);
+    return o;
+  }
 });
