@@ -315,7 +315,7 @@ function recruit(v) {
   if (old && !CHR[old.c].free && S.genFrage !== c) {
     S.genFrage = c;
     S.selS = [];
-    S.msg = `${C.n} anwerben? Das ${genVorher()}. Noch einmal tippen zum Bestätigen.`;
+    S.msg = `Achtung: ${C.n} ${genVorher()}. Noch einmal tippen zum Bestätigen.`;
     return;
   }
   S.genFrage = null;
