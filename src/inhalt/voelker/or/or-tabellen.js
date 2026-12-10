@@ -31,7 +31,7 @@ regVolkTeil('or', {
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
   charaktere: {
     oKA: { fac: 'or', n: 'Eisenvogt', rk: 1, need: ['e', 't'], ic: 'ic-SI', fx: { arm: 1 } },
-    oBT: { fac: 'or', n: 'Bannerork', rk: 2, need: ['n', 's'], ic: 'u-banner2', fx: { rward: 1, hpP: 5 } },
+    oBT: { fac: 'or', n: 'Bannerork', rk: 2, need: ['p', 's'], ic: 'u-banner2', fx: { rward: 1, hpP: 5 } },
     oHM: {
       fac: 'or',
       n: 'Keilermeister',

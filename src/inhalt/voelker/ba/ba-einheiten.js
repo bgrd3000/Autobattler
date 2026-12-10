@@ -13,7 +13,7 @@ regEinheiten('ba', {
     bRE: { r: 'lo', role: 'leicht', fm: 'wedge', n: 'Steppenreiter', fac: 'ba', tier: 1, hp: 28, atk: 5, arm: 2, ini: 6, val: 2, spd: 7, cls: 'cav', tr: 30, rk: 2, sym: 'ic-LK', meta: ['recon'], charge: 1, vis: 4, lpm: 0.93, den: 5, dis: 5, wp: 'spear', bd: 'cav' },
     bHU: { r: 'cl', role: 'leicht', fm: 'line', n: 'Kriegshunde', fac: 'ba', tier: 1, hp: 28, atk: 6, arm: 0, ini: 7, val: 3, spd: 9, cls: 'beast', tr: 27, rk: 3, sym: 'ic-HU', meta: ['scent'], hunt: 2, vis: 3, lpm: 1.04, den: 3, dis: 1 },
     bSC: { r: 'cu', role: 'magier', fm: 'line', waffe: 'staff', n: 'Knochenschamane', fac: 'ba', tier: 1, hp: 17, atk: 2, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 18, rk: 3, sym: 'ic-KL', meta: ['morale'], heal: 5, lpm: 0.92, den: 2, dis: 3 },
-    bSP: { r: 'hl', role: 'speere', fm: 'line', bild: 'spear+shield', tier: 1, n: 'Speerträger', fac: 'ba', meta: ['camp'], hp: 42, atk: 3, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 48, rk: 4, sym: 'u-lance', pike: 2, wp: 'spear', dx: 'Krieger mit Eschenspeer und Rundschild', lpm: 0.88, den: 3, dis: 3 }
+    bSP: { r: 'hn', role: 'speere', fm: 'line', bild: 'spear+shield', tier: 1, n: 'Speerträger', fac: 'ba', meta: ['camp'], hp: 42, atk: 3, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 48, rk: 4, sym: 'u-lance', pike: 2, wp: 'spear', dx: 'Krieger mit Eschenspeer und Rundschild', lpm: 0.88, den: 3, dis: 3 }
   },
   /* Kombinationen · Stufe 2: par = Eltern */
   stufe2: {

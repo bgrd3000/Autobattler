@@ -8,7 +8,7 @@ regEinheiten('zw', {
   volk: { n: 'Zwerge', d: 'Pulver, Armbrust und Maschinen. Langsam, zäh, mit großer Reichweite.', dis: 1 },
   /* Grundeinheiten: r = Rezept (zwei Rohstoffe) */
   grund: {
-    zHB: { r: 'eh', role: 'speere', fm: 'line', n: 'Hellebardiere', fac: 'zw', tier: 1, hp: 49, atk: 5, arm: 1, ini: 3, val: 3, spd: 3.5, cls: 'heavy', tr: 45, rk: 5, sym: 'u-lance', meta: ['camp'], pike: 3, lpm: 1.08, den: 5, dis: 7, wp: 'pike', bd: 'hvy' },
+    zHB: { r: 'el', role: 'speere', fm: 'line', n: 'Hellebardiere', fac: 'zw', tier: 1, hp: 49, atk: 5, arm: 1, ini: 3, val: 3, spd: 3.5, cls: 'heavy', tr: 45, rk: 5, sym: 'u-lance', meta: ['camp'], pike: 3, lpm: 1.08, den: 5, dis: 7, wp: 'pike', bd: 'hvy' },
     zRA: { r: 'hn', role: 'schuetzen', fm: 'line', waffe: 'xbow', n: 'Repetierarmbrust', fac: 'zw', tier: 1, hp: 17, atk: 1, arm: 0, ini: 4, val: 2, spd: 4, cls: 'foot', tr: 45, rk: 4, sym: 'u-crossbow', meta: ['hunt'], rng: 2.2, volley: 1, vis: 3, lpm: 0.37, den: 2, dis: 5 },
     zKA: { r: 'ep', role: 'artillerie', fm: 'line', n: 'Bronzekanone', fac: 'zw', tier: 1, hp: 10, atk: 4, arm: 0, ini: 1, val: 4, spd: 2.5, cls: 'siege', tr: 4, rk: 1, sym: 'u-cannon', meta: ['siege'], line: 5, thru: 1, crush: 1, lpm: 2.52, den: 1, dis: 4, vis: 5 },
     zMO: { r: 'tu', role: 'magier', fm: 'line', waffe: 'staff', n: 'Runenpriester', fac: 'zw', tier: 1, hp: 25, atk: 2, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 18, rk: 3, sym: 'u-fist', meta: ['morale'], heal: 3, lpm: 1.37, den: 2, dis: 5 },

@@ -86,7 +86,7 @@
     },
     chars: {
       gGG: { fac: 'gr', n: 'Grabgärtner', rk: 1, need: ['h', 'u'], ic: 'u-leafstaff', fx: { arm: 1 } },
-      gSH: { fac: 'gr', n: 'Sporenhexe', rk: 2, need: ['u', 'k'], ic: 'ic-MA', fx: { bolt: 2 } },
+      gSH: { fac: 'gr', n: 'Sporenhexe', rk: 2, need: ['u', 'p'], ic: 'ic-MA', fx: { bolt: 2 } },
       gKU: { fac: 'gr', n: 'Krähenruferin', rk: 2, need: ['l', 'a'], ic: 'u-eye', fx: { vis: 2, ini: 1 } },
       gDR: { fac: 'gr', n: 'Dornritter', rk: 2, need: ['c', 't'], ic: 'ic-HE', fx: { atk: 2, hpP: 10 } },
       gHK: { fac: 'gr', n: 'Herbstkönig', rk: 3, gen: 1, need: ['a', 'h'], ic: 'ic-GE', fx: { aura: 1 } },
