@@ -175,7 +175,7 @@ const TUTC = [
         h: 'Aufstellen',
         el: '#fbar',
         t: () =>
-          `In jeder Schlacht dürfen bis zu <b>${cap()} Regimenter</b> aufs Feld. Unter der Karte steht deine <b>Heerliste</b>: Tippe ein Regiment an und dann auf die Karte – es rückt an die nächste passende Stelle im hellen Streifen, und das nächste Regiment ist gleich gewählt. Du kannst es auch hineinziehen. <b>Aufklärer</b> dürfen ein Stück weiter vor, bis zur gepunkteten Linie.`
+          `Höchstens <b>${cap()} Regimenter</b> dürfen in jeder Schlacht aufs Feld. Unter der Karte steht deine <b>Heerliste</b>: Tippe ein Regiment an und dann auf die Karte – es rückt an die nächste passende Stelle im hellen Streifen, und das nächste Regiment ist gleich gewählt. Du kannst es auch hineinziehen. <b>Aufklärer</b> dürfen ein Stück weiter vor, bis zur gepunkteten Linie.`
       },
       {
         h: 'Rollen',
