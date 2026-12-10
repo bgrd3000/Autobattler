@@ -57,6 +57,6 @@ const HKL = {
 for (const c in HKL) {
   if (!HERO[c]) continue;
   const [n, L] = HKL[c];
-  KLASSE[c] = { n, d: `eigene Klasse von ${HERO[c].n}`, held: 1 };
+  KLASSE[c] = { n, d: `eigene Klasse ${prName('von', HERO[c].n)}`, held: 1 };
   klAdd(c, L.map(([m, fx, ab], i) => [`m${i}`, m, fx, ab]));
 }

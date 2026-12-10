@@ -351,14 +351,20 @@ function buildOpts(B, prs) {
     /* Gegenstände anlegen und Charaktere zuweisen: im Reiter „Armeelager“ (42-armeelager.js) */
     /* Stufe 3 der neuen Völker braucht einen Element-Stein (19-volk.js): nennen, ohne ihn gesperrt */
     const pkNeed = p => p.k === 'c' && U[p.res].needEl && RES[U[p.res].needEl];
-    prs.forEach(p => {
-      const key = p.k + p.res + p.s + p.a.t + p.c.t;
-      if (seen.has(key)) return;
-      seen.add(key);
-      op.push(
-        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${typeof bewOpt === 'function' ? bewOpt(p).cls : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-ro="${roleOf({ t: p.res })}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>Kombinieren: ${U[p.res].n}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n}${typeof bewMark === 'function' ? bewMark(p.a) : ''} + ${U[p.c.t].n}${typeof bewMark === 'function' ? bewMark(p.c) : ''}</em>${typeof bewOpt === 'function' ? bewOpt(p).note : ''}${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : ''}<em class="pv">→ ${prevComb(p.a, p.c, p.res)}</em></span></button>`
-      );
-    });
+    /* dieselbe Kombination nur einmal (Fehlerrunde 10.12.: A + B und B + A standen doppelt) – freie Paare vor
+       gesperrten (Bewährt, 42-bewaehrt.js), damit die nutzbare Möglichkeit stehen bleibt */
+    const frei = p => (typeof bewOpt === 'function' && bewOpt(p).cls ? 1 : 0);
+    prs
+      .slice()
+      .sort((x, y) => frei(x) - frei(y))
+      .forEach(p => {
+        const key = p.k + p.res + p.s + [p.a.t, p.c.t].sort().join('+');
+        if (seen.has(key)) return;
+        seen.add(key);
+        op.push(
+          `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${typeof bewOpt === 'function' ? bewOpt(p).cls : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-ro="${roleOf({ t: p.res })}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>Kombinieren: ${U[p.res].n}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n}${typeof bewMark === 'function' ? bewMark(p.a) : ''} + ${U[p.c.t].n}${typeof bewMark === 'function' ? bewMark(p.c) : ''}</em>${typeof bewOpt === 'function' ? bewOpt(p).note : ''}${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : ''}<em class="pv">→ ${prevComb(p.a, p.c, p.res)}</em></span></button>`
+        );
+      });
   }
   return op;
 }

@@ -157,7 +157,7 @@ function goStep(st) {
   paintSoft();
   S.msg =
     st === 'deploy'
-      ? 'Wähle unten eine Einheit, dann tippe auf die Karte – oder ziehe sie hinein.'
+      ? 'Wähle in der Heerliste eine Einheit, dann tippe auf die Karte – oder ziehe sie hinein.'
       : '';
 }
 const leadRank = u => (u.ch ? (CHR[u.ch.c].gen ? 2 : 1) : 0);

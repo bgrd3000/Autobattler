@@ -90,7 +90,9 @@ function suche() {
 }
 /* Verben (Florens, 6.12.: „Auch Verben anpassen.“): Hinter einem roh eingesetzten Einheitennamen darf kein gebeugtes
    Verb stehen – die Zahl hängt vom Namen ab („Axtbrüder fliehen“, „Burgwache flieht“). Richtig: uSatz(t, 'flieht'),
-   uV(t, 'flieht'), uNSatz(name, …), evNeuSatz(t, …) (11-units.js, 33-events.js). */
+   uV(t, 'flieht'), uNSatz(name, …), evNeuSatz(t, …) (11-units.js, 33-events.js).
+   Erkannt werden U[…].n, uname(…), kbN(…), evNewU(…) und Variablen derselben Datei, denen ein solcher Wert
+   zugewiesen wird (Fehlerrunde 10.12.: rohe Verben in 42-bilanz.js liefen über eine Variable durch). */
 const EINHEIT = /^(U\[[^\]]+\]\.n|uname\(|kbN\(|evNewU\()/;
 const KEINVERB = new RegExp(`^(${PRAEP}|${ARTIKEL}|und|oder|als|wie|statt|bis|ab|pro|je|zurück|schon|noch|nur|auch|nicht|entlassen|samt|sowie)$`);
 function sucheVerb() {
@@ -99,8 +101,12 @@ function sucheVerb() {
     const p = path.join(d, e.name);
     if (e.isDirectory()) return walk(p);
     if (!e.name.endsWith('.js')) return;
-    const rel = path.relative(RD, p);
-    fs.readFileSync(p, 'utf8').split('\n').forEach((z, i) => {
+    const rel = path.relative(RD, p),
+      txt = fs.readFileSync(p, 'utf8'),
+      /* Variablen, die einen rohen Einheitennamen halten (const nm = U[t].n, uname(…)) – auch sie brauchen uSatz */
+      vars = new Set();
+    for (const v of txt.matchAll(/\b([a-zA-Z_$][\w$]*)\s*=\s*(?:U\[[^\]]+\]\.n\b|uname\(|kbN\(|evNewU\()/g)) vars.add(v[1]);
+    txt.split('\n').forEach((z, i) => {
       if (/^\s*(\/\*|\*|\/\/)/.test(z)) return;
       const re = /\$\{/g;
       let m;
@@ -109,7 +115,7 @@ function sucheVerb() {
         while (j < z.length && t) { if (z[j] === '{') t++; else if (z[j] === '}') t--; j++; }
         const ex = z.slice(re.lastIndex, j - 1).trim(),
           w = /^(?:<\/b>|<\/strong>)? ([a-zäöü]+)\b/.exec(z.slice(j));
-        if (!EINHEIT.test(ex) || !w || KEINVERB.test(w[1])) continue;
+        if (!(EINHEIT.test(ex) || vars.has(ex)) || !w || KEINVERB.test(w[1])) continue;
         L.push({ f: rel, z: i + 1, p: w[1], ex, ok: false, s: z.slice(Math.max(0, m.index - 40), Math.min(z.length, j + 40)).trim() });
       }
     });

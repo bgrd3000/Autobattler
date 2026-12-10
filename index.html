@@ -10439,6 +10439,19 @@ body.ffx-neu .eout {
 .dpc .bwm.xpneu {
   display: none;
 }
+/* Fehlerrunde 10.12.: Einheitenbaum bei 360 px – Steine-Punkte bleiben in einer Zeile im Knoten, der Element-Stein
+   sitzt unten rechts statt über dem ersten Buchstaben des Namens */
+.tnode .tdots {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.tnode .tel {
+  left: auto;
+  top: auto;
+  right: -6px;
+  bottom: -8px;
+}
+/* Ende Fehlerrunde Einheitenbaum */
 
 </style>
     <style>
@@ -16305,8 +16318,12 @@ function stratRoles(units) {
     const r = roleOf(u);
     R.n++;
     if (r === 'cav') R.cav++;
-    if (r === 'shoot' || r === 'siege' || r === 'skir') R.rng++;
-    else R.melee++;
+    /* Fernkampf zählt nur, wer wirklich schießt – Heiler und Seher (Rolle Schützen, ohne Reichweite) bleiben zwar
+       hinten, tragen eine Feste Stellung aber nicht (Fehlerrunde 10.12.: Stellung mit 1 Schützen und 2 Sehern gegen
+       eine Linie, die das Lager hütet – kein Treffer in 60 s) */
+    const B = U[u.t];
+    if ((r === 'shoot' || r === 'siege' || r === 'skir') && (B.rng || B.line || B.hail || r === 'siege')) R.rng++;
+    else if (r !== 'shoot') R.melee++;
     if (r === 'line' || r === 'pike' || r === 'mon') R.foot++;
   }
   return R;
@@ -16563,7 +16580,7 @@ const TRC = {
   steady: () => 'Standfest: lässt sich nicht wegstoßen',
   dread: () => 'Grauen: Getroffene müssen eine Mutprobe bestehen (höchstens alle 3 s)',
   dodge: v => `Wesenlos: weicht ${Math.round(v * 100)} % der Nahkampftreffer aus`,
-  dispel: () => 'Entzaubern: der erste Treffer nimmt dem Ziel die Kraft seines Gegenstands',
+  dispel: () => 'Entzaubern: der erste Treffer nimmt dem Ziel alle Fähigkeiten aus Gegenständen, Steinen und Charakter – angeborene Fähigkeiten und Werte bleiben',
   deathB: v => `Letzter Atem: beim Tod ${v} Schaden an allen Gegnern in Berührung`,
   haste: v => `Eile: greift ${Math.round(v * 100)} % schneller an`,
   mend: v => `Lebensquell: heilt jeden 2. Zug Verbündete im Umkreis von 12 um ${v}`,
@@ -18083,7 +18100,7 @@ const KZS = {
   tod: { art: 'z', n: 'Todesfluch', v: 1, max: 10, r: 1, d: v => `das erste Ziel in 30 Schritt verliert 6 s lang jeden Zug ${v} LP; der Fluch springt beim Tod über` },
   geist: { art: 'z', n: 'Geisterheulen', v: 0.6, max: 3, cap: 5, r: 1, d: v => `alle Feinde im Umkreis von 10 um das erste Ziel in 30 Schritt müssen eine Mutprobe bestehen (−${v})` },
   tiefe: { art: 'z', n: 'Flutwelle', v: 4, max: 40, d: v => `${v} Schaden an Feinden im Umkreis von 7 um das erste Ziel in 30 Schritt; sie stecken 3 s fest` },
-  leere: { art: 'z', n: 'Bannfluch', v: 0.5, max: 3, cap: 4, r: 1, d: v => `bis zu ${v === 1 ? 'ein Feind' : v + ' Feinde'} im Umkreis von 10 um das erste Ziel in 30 Schritt verlieren ihre Verzauberung (Fähigkeiten aus Gegenständen und Steinen) und machen 6 s lang 25 % weniger Schaden` },
+  leere: { art: 'z', n: 'Bannfluch', v: 0.5, max: 3, cap: 4, r: 1, d: v => `bis zu ${v === 1 ? 'ein Feind' : v + ' Feinde'} im Umkreis von 10 um das erste Ziel in 30 Schritt verlieren alle Fähigkeiten aus Gegenständen, Steinen und Charakter (angeborene Fähigkeiten und Werte bleiben) und machen 6 s lang 25 % weniger Schaden` },
   /* Tränke seltener Steine */
   leben: { art: 't', n: 'Lebenselixier', v: 8, max: 60, cap: 90, d: v => `heilt alle eigenen Regimenter im Umkreis von 15 um ${v} % ihrer LP, sobald eines unter die Hälfte fällt` },
   blut: { art: 't', n: 'Bluttrank', v: 1, max: 6, cap: 10, r: 1, d: v => `das Regiment opfert 10 % seiner LP: alle eigenen im Umkreis von 12 bekommen 8 s lang +${v} Angriff, sobald ein Feind auf 8 Schritt heran ist` },
@@ -31135,7 +31152,7 @@ function draftDone() {
     S.mp && !S.enemy
       ? S.mp.rest
         ? 'Draft abgeschlossen. Du setzt diese Runde aus – bau dein Heer für die nächste Schlacht.'
-        : `Draft abgeschlossen. ${S.ename} stellt selbst auf – sein Heer siehst du erst in der Schlacht.`
+        : `Draft abgeschlossen. ${S.ename} stellt selbst auf – das Heer siehst du erst in der Schlacht.`
       : `Draft abgeschlossen. ${S.ename} hat aufgestellt.`;
 }
 const canTake = it => true;
@@ -31334,7 +31351,7 @@ function goStep(st) {
   paintSoft();
   S.msg =
     st === 'deploy'
-      ? 'Wähle unten eine Einheit, dann tippe auf die Karte – oder ziehe sie hinein.'
+      ? 'Wähle in der Heerliste eine Einheit, dann tippe auf die Karte – oder ziehe sie hinein.'
       : '';
 }
 const leadRank = u => (u.ch ? (CHR[u.ch.c].gen ? 2 : 1) : 0);
@@ -35315,7 +35332,7 @@ for (const f in VOLK) Object.assign(EVT, VOLK[f].events || {});
    ab zwei Narben aber +1 Mut (gezeichnet, aber zäh).
    ERZFEIND: Schlägt dich ein KI-Heer, wird sein Anführer dein Erzfeind (S.nem) – mit Namen und Beinamen. Jeder weitere
    Sieg über dich macht ihn stärker (Stufe 1–5: +10 % LP je Stufe, +1 Angriff je zwei Stufen, +1 Mut ab Stufe 2 für sein
-   ganzes Heer). Besiegst du ihn, fällt er; seine Waffe ist deine Trophäe, und der nächste, der dich schlägt, wird
+   ganzes Heer – nur in Schlachten gegen dich). Besiegst du ihn, fällt er; seine Waffe ist deine Trophäe, und der nächste, der dich schlägt, wird
    der neue Erzfeind. Nur Einzelspiel. */
 const GLQ = { vet: 3, fame: 5, scar: 0.35, nemMax: 5 };
 const GLADJ = ['Eisernen', 'Unbeugsamen', 'Roten', 'Grauen', 'Schwarzen', 'Letzten', 'Treuen', 'Wilden', 'Stillen', 'Verschworenen'];
@@ -35392,10 +35409,21 @@ function nemAfter(r) {
     S.glNemMsg = `${n}, Anführer ${prName('von', S.opp.n)}, hat dich geschlagen. Er ist jetzt dein Erzfeind.`;
   }
 }
-/* Stärke des Erzfeinds: an allen Regimentern seines Heeres (auch in Schlachten gegen andere KI-Heere) */
+/* Stärke des Erzfeinds: nur in Schlachten gegen dich, nicht gegen andere KI-Heere (Florens, 10.12., Multiple-Choice
+   „Bonus nur gegen dich“ – vorher gewann KI-Heer 1, dein erster Gegner und darum oft Erzfeind, 66 % aller Schlachten).
+   Schlachten der KI-Heere untereinander laufen über duelOne (33-campaign.js); währenddessen ruht der Bonus. */
+GLQ.duell = 0;
+duelOne = huelle('duelOne', duelOne, function (weiter, ...a) {
+  GLQ.duell++;
+  try {
+    return weiter(...a);
+  } finally {
+    GLQ.duell--;
+  }
+});
 EVB.push((u, b) => {
   const A = nemAI();
-  if (!A || !S.nem) return;
+  if (!A || !S.nem || GLQ.duell) return;
   if (!(A.units || []).includes(u) && !(A.army || []).includes(u) && !(u.nemOf === S.nem.ai)) return;
   const lv = S.nem.lv;
   evBuf(b, { hpP: 10 * lv, atk: lv >> 1, ld: lv >= 2 ? 1 : 0 });
@@ -35448,7 +35476,7 @@ const glRules = ul =>
   ul([
     `<b>Ruhmreiche Regimenter:</b> Jedes Regiment, das einen Sieg auf dem Feld übersteht, zählt ihn. Ab ${GLQ.vet} Siegen sind es <b>Veteranen</b> (+1 Mut), ab ${GLQ.fame} bekommen sie einen <b>Namen</b> („Die Eisernen von …“) und dazu +1 Angriff.`,
     `<b>Narben:</b> Verliert ein Regiment in einer verlorenen Schlacht die Hälfte seiner Männer, trägt es manchmal eine Narbe davon: je Narbe −5 % LP, ab zwei Narben aber +1 Mut.`,
-    `<b>Erzfeind:</b> Wer dich schlägt, wird dein Erzfeind – mit Namen. Jeder weitere Sieg über dich macht ihn stärker (bis Stufe ${GLQ.nemMax}: +10 % LP je Stufe, +1 Angriff je zwei Stufen, +1 Mut ab Stufe 2). Besiegst du ihn, ist seine Waffe deine Trophäe; der Nächste, der dich schlägt, wird der neue Erzfeind.`
+    `<b>Erzfeind:</b> Wer dich schlägt, wird dein Erzfeind – mit Namen. Jeder weitere Sieg über dich macht ihn stärker (bis Stufe ${GLQ.nemMax}: +10 % LP je Stufe, +1 Angriff je zwei Stufen, +1 Mut ab Stufe 2 – nur in Schlachten gegen dich). Besiegst du ihn, ist seine Waffe deine Trophäe; der Nächste, der dich schlägt, wird der neue Erzfeind.`
   ]);
 
 /* Autobattler · Schatzkarte und Artefakt-Sätze (Florens, 2.12.)
@@ -36193,7 +36221,9 @@ function foeSpeech(ai) {
     .slice(0, 2)
     .forEach(([r, N]) => P.push(V.unit(`<b>${[...new Set(N)].join(' und ')}</b>`, FOERV[r] || 'kämpfen bis zum Letzten')));
   if (her.length) P.push(`<b>${CHR[her[0].c].n}</b> reitet an meiner Seite.`);
-  if (gear.length) P.push(V.it(`<b>${RELI[gear[0].r].n}</b>`));
+  /* Gegenstand als „das Artefakt <Name>“: sächlich, mit Artikel – passt hinter „Seht ihr …“ und zu „Es …“ in den
+     Sätzen der Völker (Fehlerrunde 10.12.: „Seht ihr Blutaxt?“) */
+  if (gear.length) P.push(gross(V.it(`das Artefakt <b>${RELI[gear[0].r].n}</b>`)));
   const n = foeRegs(ai).length;
   /* gegen einen Menschen (Mehrspieler) ist sein Heer bis zur Schlacht geheim */
   P.push(n ? `${n} ${n === 1 ? 'Regiment wartet' : 'Regimenter warten'} auf euch.` : ai.human ? 'Mein Heer seht ihr früh genug.' : '');
@@ -39643,7 +39673,7 @@ const HKL = {
 for (const c in HKL) {
   if (!HERO[c]) continue;
   const [n, L] = HKL[c];
-  KLASSE[c] = { n, d: `eigene Klasse von ${HERO[c].n}`, held: 1 };
+  KLASSE[c] = { n, d: `eigene Klasse ${prName('von', HERO[c].n)}`, held: 1 };
   klAdd(c, L.map(([m, fx, ab], i) => [`m${i}`, m, fx, ab]));
 }
 
@@ -52274,14 +52304,20 @@ function buildOpts(B, prs) {
     /* Gegenstände anlegen und Charaktere zuweisen: im Reiter „Armeelager“ (42-armeelager.js) */
     /* Stufe 3 der neuen Völker braucht einen Element-Stein (19-volk.js): nennen, ohne ihn gesperrt */
     const pkNeed = p => p.k === 'c' && U[p.res].needEl && RES[U[p.res].needEl];
-    prs.forEach(p => {
-      const key = p.k + p.res + p.s + p.a.t + p.c.t;
-      if (seen.has(key)) return;
-      seen.add(key);
-      op.push(
-        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${typeof bewOpt === 'function' ? bewOpt(p).cls : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-ro="${roleOf({ t: p.res })}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>Kombinieren: ${U[p.res].n}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n}${typeof bewMark === 'function' ? bewMark(p.a) : ''} + ${U[p.c.t].n}${typeof bewMark === 'function' ? bewMark(p.c) : ''}</em>${typeof bewOpt === 'function' ? bewOpt(p).note : ''}${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : ''}<em class="pv">→ ${prevComb(p.a, p.c, p.res)}</em></span></button>`
-      );
-    });
+    /* dieselbe Kombination nur einmal (Fehlerrunde 10.12.: A + B und B + A standen doppelt) – freie Paare vor
+       gesperrten (Bewährt, 42-bewaehrt.js), damit die nutzbare Möglichkeit stehen bleibt */
+    const frei = p => (typeof bewOpt === 'function' && bewOpt(p).cls ? 1 : 0);
+    prs
+      .slice()
+      .sort((x, y) => frei(x) - frei(y))
+      .forEach(p => {
+        const key = p.k + p.res + p.s + [p.a.t, p.c.t].sort().join('+');
+        if (seen.has(key)) return;
+        seen.add(key);
+        op.push(
+          `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${typeof bewOpt === 'function' ? bewOpt(p).cls : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-ro="${roleOf({ t: p.res })}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>Kombinieren: ${U[p.res].n}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n}${typeof bewMark === 'function' ? bewMark(p.a) : ''} + ${U[p.c.t].n}${typeof bewMark === 'function' ? bewMark(p.c) : ''}</em>${typeof bewOpt === 'function' ? bewOpt(p).note : ''}${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : ''}<em class="pv">→ ${prevComb(p.a, p.c, p.res)}</em></span></button>`
+        );
+      });
   }
   return op;
 }
@@ -53782,8 +53818,8 @@ function dpGround(x, y) {
     S.msg = S.selC
       ? 'Tippe das Regiment an, dem sich der Charakter anschließen soll.'
       : bench().length && !dpFull()
-        ? 'Wähle unten eine Einheit – dann tippe auf die Karte.'
-        : 'Wähle zuerst eine Einheit (auf der Karte oder unten in der Liste).';
+        ? 'Wähle in der Heerliste eine Einheit – dann tippe auf die Karte.'
+        : 'Wähle zuerst eine Einheit (auf der Karte oder in der Heerliste).';
     return;
   }
   dpPut(u, x, y);
@@ -54346,9 +54382,13 @@ function rulesHTML() {
         `<b>Einheitenbaum</b> (Knopf im Draft und beim Bauen, sonst im Menü): Zwei verschiedene Einheiten einer Stufe ergeben eine der nächsten Stufe – kombinieren kannst du nur <b>bewährte</b> Regimenter: solche mit mindestens einem Stern (★) aus Erfahrung. Ein frisch kombiniertes Regiment beginnt wieder ohne Stern. Eine Einheit antippen hebt ihre Linie hervor und zeigt Werte, Herkunft und was daraus wird. Unter jeder Einheit stehen die nötigen Steine: gefüllt = im Lager, hohl = fehlt, umrandet = steckt schon in einem Regiment.`,
         `<b>Armeeliste:</b> Im Einheitenbaum setzt du mit „Auf die Armeeliste“ eine Einheit auf deine Liste; mit − und + stellst du ein, wie viele Regimenter dieser Sorte du willst. Im Draft und beim Bauen steht dann, was noch fehlt und was als Nächstes zu bauen ist; passende Steine im Pack und passende Bau-Optionen sind markiert. Im Baum: gestrichelt = zu bauen, gold = jetzt baubar, grün = im Heer. Steht die Einheit schon im Heer, gilt der Eintrag einem weiteren Regiment.`,
         `<b>Bauen:</b> Eine Option unter „Jetzt möglich“ antippen baut sofort. In der Armee zwei bewährte Einheiten (★) antippen: kombinieren, wenn es ein Rezept gibt. Gegenstände kommen im Reiter „Armeelager“ auf den passenden Platz (ziehen oder erst Gegenstand, dann Platz antippen).`,
-        `<b>Aufstellen:</b> Unter der Karte steht die Heerliste mit allen Regimentern (nach Rolle geordnet, ✓ = steht auf dem Feld). Regiment antippen, dann auf die Karte tippen: Es rückt an die nächste passende Stelle im hellen Aufstellungsstreifen, und das nächste Regiment der Reserve ist gleich gewählt. Ziehen geht auch (am Handy in der Liste kurz halten). Umstellen: Regiment antippen und neue Stelle tippen; zwei aufeinander gezogen tauschen die Plätze. Ist das Feld voll, wechselt ein gewähltes Reserve-Regiment mit dem angetippten auf dem Feld. „↩ Reserve“ holt das gewählte Regiment vom Feld. Zoomen: zwei Finger, Mausrad oder die Knöpfe + − ⟲ in der Karte; gezoomt verschiebt ein Finger auf freiem Boden den Ausschnitt.`,
+        `<b>Aufstellen:</b> Unter der Karte (am PC links daneben) steht die Heerliste mit allen Regimentern (nach Rolle geordnet, ✓ = steht auf dem Feld). Regiment antippen, dann auf die Karte tippen: Es rückt an die nächste passende Stelle im hellen Aufstellungsstreifen, und das nächste Regiment der Reserve ist gleich gewählt. Ziehen geht auch (am Handy in der Liste kurz halten). Umstellen: Regiment antippen und neue Stelle tippen; zwei aufeinander gezogen tauschen die Plätze. Ist das Feld voll, wechselt ein gewähltes Reserve-Regiment mit dem angetippten auf dem Feld. „↩ Reserve“ holt das gewählte Regiment vom Feld. Zoomen: zwei Finger, Mausrad oder die Knöpfe + − ⟲ in der Karte; gezoomt verschiebt ein Finger auf freiem Boden den Ausschnitt.`,
         `<b>Seitliche Aufstellung:</b> Bei etwa jeder dritten Schlacht liegt dein Streifen links und der des Gegners rechts. Das Gelände bleibt gleich, deine Regimenter rücken dann nach rechts vor. Die Kartenzeile zeigt „Aufstellung seitlich“.`,
-        `<b>Strategie:</b> Nur mit General (Charaktere beim Bauen anwerben). Ohne ihn handelt jedes Regiment selbst, später und nur für sich; ohne gewählte Strategie kämpft der General in Schlachtreihe.`
+        `<b>Strategie:</b> Nur mit General (Charaktere beim Bauen anwerben). Ohne ihn handelt jedes Regiment selbst, später und nur für sich; ohne gewählte Strategie kämpft der General in Schlachtreihe.`,
+        /* Fehlerrunde 10.12.: Rollen-Symbole, Rückmeldung und Baukasten fehlten in den Regeln */
+        ...(typeof rolLeg === 'function' ? [`<b>Rollen-Symbole:</b> Jedes Regiment zeigt seine Rolle als Zeichen – in der Heerliste, im Draft und auf der Einheitenkarte: <span class="rleg">${rolLeg()}</span>`] : []),
+        `<b>Rückmeldung (✎):</b> Die kleine Marke am rechten Rand öffnet jederzeit ein Fenster für Fehler, Ideen und Sonstiges. Der Spielstand des Feldzugs wird mitgeschickt.`,
+        `<b>Charakter-Baukasten:</b> Unter <b>/baukasten</b> setzt du eigene Charaktere aus Bild-Bausteinen zusammen, gibst ihnen Namen, Volk und Geschichte und reichst sie ein. Angenommene Charaktere kommen mit einem späteren Update ins Spiel.`
       ])
     ) +
     sec(
@@ -60717,7 +60757,7 @@ RF('nBR', (g, r, s, fr) =>
 /* Umhang hinter dem Rumpf (gfLookBack) */
 function gfLeadBack(g, r, s) {
   /* Troll und Riese: kein Umhang – er läge als dunkle Fläche hinter dem ganzen Körper; die Standarte bleibt */
-  if (s.b === 'giant' || (U[s.u] || {}).bd === 'giant') return;
+  if (s.b === 'giant' || (U[s.u] && bodyOf(s.u) === 'giant')) return;
   const c = NGF.lead[s.fc] || '#3a3030',
     W = NBILD.wap[s.fc] || { s: '#ddd' };
   RKIT.cloak(g, r, c, W.s, 1.2, 0.78);
@@ -61622,7 +61662,7 @@ function animArt(m) {
     c = u.cls;
   m.artT = m.t;
   return (m.art =
-    c === 'siege' ? 'siege' : c === 'fly' || u.fly ? 'fly' : c === 'giant' || u.bd === 'giant' || m.solo ? 'giant' : m.big ? 'beast' : 'man');
+    c === 'siege' ? 'siege' : c === 'fly' || u.fly ? 'fly' : c === 'giant' || bodyOf(m.t) === 'giant' || m.solo ? 'giant' : m.big ? 'beast' : 'man');
 }
 function animTick() {
   if (!ANIM.on || GFX.calm || typeof GU === 'undefined') return;

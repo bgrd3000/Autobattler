@@ -444,7 +444,7 @@ function draftDone() {
     S.mp && !S.enemy
       ? S.mp.rest
         ? 'Draft abgeschlossen. Du setzt diese Runde aus – bau dein Heer für die nächste Schlacht.'
-        : `Draft abgeschlossen. ${S.ename} stellt selbst auf – sein Heer siehst du erst in der Schlacht.`
+        : `Draft abgeschlossen. ${S.ename} stellt selbst auf – das Heer siehst du erst in der Schlacht.`
       : `Draft abgeschlossen. ${S.ename} hat aufgestellt.`;
 }
 const canTake = it => true;

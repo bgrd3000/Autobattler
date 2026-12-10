@@ -63,10 +63,12 @@ function bezStell(id) {
     if (id === 'bezBund' || id === 'bezBruch') S.bezNeu = { a, b, art: id === 'bezBund' ? 'freund' : 'rival' };
   }
 }
+/* Geteilt (Fehlerrunde 10.12.): jede zweite Karte hier, die übrigen in t_events3.js; Auslöser, Ziehen, Wirkung, Runde in t_events2.js */
+const TEIL = 0;
 {
   const bad = [],
     skip = [];
-  for (const id of IDS)
+  for (const id of IDS.filter((_, k) => k % 2 === TEIL))
     for (let i = 0; i < EVT[id].o.length; i++) {
       rich(id.startsWith('volk_') ? id.slice(5) : 'zw');
       const T = EVT[id],
@@ -104,87 +106,3 @@ function bezStell(id) {
   chk(!bad.length, 'alle Karten und Wahlmöglichkeiten laufen: ' + bad.slice(0, 6).join('; '));
   chk(skip.filter(x => !/Karte/.test(x)).length <= 3, 'im reichen Lager fast alles wählbar (übersprungen: ' + skip.join(', ') + ')');
 }
-/* Auslöser: im reichen Lager sind viele erfüllt, im leeren Lager keine der Heer- und Lager-Karten */
-{
-  rich('zw');
-  const X = evCtx(),
-    on = IDS.filter(id => EVT[id].need && EVT[id].need(X));
-  chk(on.length >= 20, 'reiches Heer löst viele aus: ' + on.length);
-  click('restart');
-  click('fac', 'zw');
-  S.stash = [];
-  const Y = evCtx(),
-    heer = ['bestien', 'zauberstreit', 'flieger', 'fremde', 'selten', 'barde', 'anselm', 'klinge', 'krone', 'tross', 'funke', 'fluestern', 'traenke', 'soeldner', 'palisaden'];
-  chk(heer.every(id => !EVT[id].need(Y)), 'leeres Heer löst keine Heer- und Lager-Karten aus');
-  /* Schlachtfeld */
-  const at = n => { const i = MAPS.findIndex(m => m.n === n); S.map = { i, n, mods: [] }; return evCtx(); };
-  chk(EVT.friedhof.need(at('Der alte Friedhof von Haskel')) && !EVT.friedhof.need(at('Die Grasweite von Ostrel')), 'Friedhof nur auf dem Friedhof');
-  chk(EVT.irrlichter.need(at('Die Sümpfe von Morvel')) && EVT.dorf.need(at('Aldwick am Kreuzweg')) && EVT.glut.need(at('Der Schlund des Kharbrak')), 'Sumpf, Dorf, Lava');
-  S.wx = 'frost';
-  chk(EVT.frost.need(evCtx()), 'Frost-Wetter');
-}
-/* Ziehen: ausgelöste Karten kommen öfter */
-{
-  rich('zw');
-  const i = MAPS.findIndex(m => m.n === 'Der alte Friedhof von Haskel');
-  S.map = { i, n: MAPS[i].n, mods: [] };
-  S.evSeen = [];
-  let fr = 0,
-    se = 0;
-  for (let n = 0; n < 400; n++) {
-    const E = evDraw('win');
-    if (E && E.id === 'friedhof') fr++;
-    if (E && E.id === 'seuche') se++;
-  }
-  /* Gewicht statt Zählung: bei ~150 Karten fallen auf beide nur wenige Treffer – die Zählung hing an der Saat */
-  const X = evCtx(), wF = evWeight('friedhof', EVT.friedhof, X), wS = evWeight('seuche', EVT.seuche, X);
-  chk(wF >= 2 * wS, `Auslöser zieht öfter: Gewicht Friedhof ${wF}, Seuche ohne Auslöser ${wS} (gezogen ${fr} : ${se})`);
-  let w = true;
-  for (let n = 0; n < 100; n++) {
-    const E = evDraw('loss');
-    if (E && EVT[E.id].when === 'win') w = false;
-  }
-  chk(w, 'nach Niederlage keine Sieges-Karten');
-  S.evSeen = IDS.slice(0, 8);
-  let rep = false;
-  for (let n = 0; n < 100; n++) {
-    const E = evDraw('win');
-    if (E && S.evSeen.includes(E.id)) rep = true;
-  }
-  chk(!rep, 'zuletzt gesehene Karten kommen nicht gleich wieder');
-}
-/* Wirkung in der Schlacht und danach gelöscht */
-{
-  rich('zw');
-  const u = evRegs()[0];
-  u.pos = u.pos || { x: 40, y: 80 };
-  const b0 = bu(u, 0, {});
-  u.ev = { atk: 2, arm: 1, ini: -1, ld: 1, hpP: -20 };
-  const b1 = bu(u, 0, {});
-  chk(b1.atk === b0.atk + 2 && b1.arm === b0.arm + 1 && b1.ini === Math.max(1, b0.ini - 1) && (b0.ld ? b1.ld === b0.ld + 1 : true) && Math.abs(b1.hp - b0.hp * 0.8) <= 2, 'Angriff, Rüstung, Initiative, Mut, LP in der Schlacht');
-  chk(/\+2 Angriff/.test(evTag(u)) && /−|-1 Initiative/.test(evTag(u)), 'Anzeige am Regiment: ' + evTag(u));
-  const f = evFoe()[0];
-  f.ev = { atk: 1 };
-  hookEmit('battle', { out: 'loss' });
-  chk(!u.ev && !f.ev && S.evLast.out === 'loss' && S.evStreak === -1, 'nach der Schlacht gelöscht, Ausgang und Serie gemerkt');
-}
-/* Runde: Ereignis kommt, KI bekommt Ausgleich, Fenster mit Grund */
-{
-  rich('zw');
-  const p0 = EVQ.p,
-    q0 = EVQ.ai;
-  EVQ.p = EVQ.ai = 1;
-  S.evt = null;
-  S.round = 3;
-  const a0 = S.ai.map(a => a.stash.length);
-  hookEmit('round');
-  EVQ.p = p0;
-  EVQ.ai = q0;
-  chk(S.evt && EVT[S.evt.id], 'Ereignis zu Beginn der Runde: ' + (S.evt && EVT[S.evt.id].n));
-  chk(S.ai.every((a, i) => a.stash.length === a0[i] + 1), 'KI-Heere bekommen einen Rohstoff');
-  S.phase = 'build';
-  chk(evtShow() && /data-a="evtPick"/.test(evtModal()), 'Fenster mit Wahlmöglichkeiten');
-}
-chk(/Ereignisse zwischen den Schlachten/.test(rulesHTML()), 'Regeltext');
-click('restart');
-chk(!S.evt && !S.evLast && !S.evStreak, 'neuer Feldzug setzt zurück');

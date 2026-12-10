@@ -6,6 +6,10 @@
   BREITE=360 HOEHE=640 DPR=3 VOLK=zw AUS=/tmp/bilder python3 tools/bild.py …
 
 Szenen: start, draft, ruesten, aufstellen, schlacht, bericht, kartenwahl, regeln, figuren.
+Gescrollt (Fehlerrunde 10.12., claude/reiter-leiste.md): python3 tools/bild.py gescrollt ruesten aufstellen …
+  scrollt jede Szene zur Mitte und ans Ende, macht dort je ein Bild (<szene>_mitte.png, <szene>_ende.png) und prüft,
+  dass die stehenden Leisten (STEHEND) sichtbar und nicht verdeckt bleiben. Ohne Szenen: ruesten, alchemie,
+  armeelager, aufstellen. Verdeckte Leisten zählen als Fehler.
 Ausgabe: je Szene eine PNG unter AUS (Standard /tmp/bilder) und uebersicht.png (alle nebeneinander).
 Skriptfehler der Seite stehen am Ende. Gebaut wird vorher (tools/build.py), geöffnet wird das fertige index.html.
 
@@ -24,7 +28,7 @@ VOLK = os.environ.get('VOLK', 'zw')
 HILF = """
 window.__k = (a, v) => { const b = document.createElement('button'); b.dataset.a = a; if (v != null) b.dataset.v = v; document.body.appendChild(b); b.click(); b.remove(); };
 window.__start = (f) => { newRun(); START.v = ''; startRender(); render(); __k('fac', f); render(); };
-window.__zu = () => { ['evtM','foeM','heroM'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = 'none'; }); if (typeof S !== 'undefined' && S) { S.evt = null; S.evRes = null; } };
+window.__zu = () => { ['evtM','foeM','heroM'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = 'none'; }); const bw = document.getElementById('bewM'); if (bw) bw.remove(); try { localStorage.setItem(BEW.key, '1'); } catch (e) {} if (typeof S !== 'undefined' && S) { S.evt = null; S.evRes = null; } };
 """
 # Szene: (JavaScript für den Spielstand, CSS-Wähler für den Ausschnitt oder None für den ganzen Bildschirm, Wartezeit ms)
 SZENEN = {
@@ -45,6 +49,31 @@ SZENEN = {
   # Regeln stehen im Menü – hier als eigene Tafel über der Seite (gleicher Text und Stil wie im Spiel)
   'regeln':     ("__start(window.__VOLK); const d = document.createElement('div'); d.id = '__regeln'; d.className = 'rules'; d.innerHTML = rulesHTML(); d.style.cssText = 'position:absolute;left:0;top:0;width:100%;min-height:100%;background:#1b2128;color:#ddd;padding:10px;box-sizing:border-box;z-index:9999'; document.body.appendChild(d); scrollTo(0, 0);", None, 600),
 }
+# Alchemie und Armeelager als eigene Szenen (lange Seiten, für die gescrollte Prüfung)
+SZENEN['alchemie'] = ("__start(window.__VOLK); autoDraft(); S.btab = 'ench'; render(); __zu();", None, 800)
+SZENEN['armeelager'] = ("__start(window.__VOLK); autoDraft(); S.btab = 'gear'; render(); __zu();", None, 800)
+# Leisten, die beim Scrollen stehen bleiben müssen (sticky/fest), wenn sie oben sichtbar sind
+STEHEND = ['#steps', '#btabs', '#navb']
+STEH_JS = """(sel) => sel.map(q => { const e = document.querySelector(q); if (!e) return [q, 'fehlt'];
+  const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+  if (e.hidden || s.display === 'none' || r.height < 2) return [q, 'aus'];
+  if (r.bottom < 1 || r.top > innerHeight - 1) return [q, 'weggescrollt'];
+  const p = document.elementFromPoint(r.x + Math.min(r.width, innerWidth) / 2, Math.max(1, r.y + r.height / 2));
+  return [q, p && (p === e || e.contains(p)) ? 'ok' : 'verdeckt von ' + (p ? (p.id || p.className || p.tagName) : '–')]; })"""
+
+def gescrollt(pg, name, fehler, bilder):
+    oben = dict(pg.evaluate(STEH_JS, STEHEND))
+    for wo, f in (('mitte', 0.5), ('ende', 1.0)):
+        pg.evaluate(f"() => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * {f})")
+        pg.wait_for_timeout(250)
+        jetzt = dict(pg.evaluate(STEH_JS, STEHEND))
+        ziel = AUS / f'{name}_{wo}.png'
+        pg.screenshot(path=str(ziel)); bilder.append(ziel)
+        for q, z in oben.items():
+            if z == 'ok' and jetzt.get(q) != 'ok':
+                fehler.append(f'{name} gescrollt ({wo}): {q} {jetzt.get(q)}')
+        print(f'  {name} {wo}: ' + ', '.join(f'{q} {z}' for q, z in jetzt.items()))
+
 FIGUREN_JS = """(() => {
   window.PIXI = window.PIXI || { Texture: class { constructor(o) { Object.assign(this, o) } static from(c) { return { source: c } } }, Rectangle: class { constructor(...a) { this.a = a } } };
   const T = Object.keys(U).filter(t => !U[t].king && (window.__FIG || '').split(',').some(x => !x || t.startsWith(x) || U[t].fac === x));
@@ -58,6 +87,9 @@ FIGUREN_JS = """(() => {
 def main():
     from playwright.sync_api import sync_playwright
     wahl = [a for a in sys.argv[1:]] or list(SZENEN) + ['figuren']
+    scroll = 'gescrollt' in wahl
+    if scroll:
+        wahl = [a for a in wahl if a != 'gescrollt'] or ['ruesten', 'alchemie', 'armeelager', 'aufstellen']
     AUS.mkdir(parents=True, exist_ok=True)
     subprocess.run(['python3', 'tools/build.py'], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     url = 'file://' + str(ROOT / 'index.html')
@@ -85,6 +117,8 @@ def main():
                         pg.screenshot(path=str(ziel), clip={'x': max(0, r[0]), 'y': max(0, r[1]), 'width': min(B, r[2]), 'height': min(H, r[3])})
                     else:
                         pg.screenshot(path=str(ziel))
+                    if scroll:
+                        gescrollt(pg, name, fehler, bilder)
                 bilder.append(ziel)
                 print(f'✓ {name}: {ziel}')
             except Exception as e:
