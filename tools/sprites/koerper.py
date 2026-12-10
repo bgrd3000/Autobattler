@@ -7,7 +7,8 @@ Blick nach +y, rechte Hand bei +x. sitz = Sattelpunkt (x, y, z) eines Reittiers:
 spec (aus voelker/<kürzel>.py):
   waffe    Name aus waffen.WAFFEN; waffe_st: Zusätze (z. B. {'lauf': 'gold'})
   ruestung 'stoff' | 'halb' (Brustharnisch) | 'voll' (Plattenharnisch) | 'robe'
-  helm     None | 'hochhelm' | 'morion' | 'federhut' | 'kapuze' | 'magierhut' | 'krone' | 'barett'
+  helm     None | 'elfenhelm' | 'hochhelm' | 'morion' | 'federhut' | 'kapuze' | 'magierhut' | 'krone' | 'barett'
+  robe     lange Robe bis zu den Knöcheln unter der Rüstung (Warhammer-Hochelfen)
   busch    Stoff des Helmbuschs/der Feder; umhang: Stoff des Umhangs; schild: True
   extra    Liste: 'puff' (Puffärmel), 'bandelier', 'gabel' (Gabelstütze), 'dolch' (linke Hand), 'kronhut'
   ohren    spitze Ohren (Elfen); haar: langes Haar über den Rücken
@@ -83,9 +84,14 @@ def _rumpf(spec):
               ell((0, 0, 1.6), (3.45, 3.45, 0.55), 'saum'),
               kapsel((0, 1.7, 18.0), (0, 1.9, 4.0), 0.55, 'saum', 0.75)]
         return F
-    F += [ell((0, 0, 13.4), (2.75, 1.9, 3.0), 'stoff'),
-          kapsel((0, 0, 12.6), (0, 0, 9.6), 2.35, 'stoff', 2.75),
-          ell((0, 0, 10.0), (2.85, 2.85, 0.45), 'saum')]
+    F.append(ell((0, 0, 13.4), (2.75, 1.9, 3.0), 'stoff'))
+    if spec.get('robe'):  # lange Robe bis zu den Knöcheln, Saum unten
+        F += [kapsel((0, 0, 12.6), (0, 0, 2.0), 2.35, 'stoff', 3.1),
+              ell((0, 0, 1.5), (3.2, 3.2, 0.5), 'saum'),
+              kapsel((0, 1.75, 12.0), (0, 2.4, 2.2), 0.5, 'saum', 0.7)]
+    else:
+        F += [kapsel((0, 0, 12.6), (0, 0, 9.6), 2.35, 'stoff', 2.75),
+              ell((0, 0, 10.0), (2.85, 2.85, 0.45), 'saum')]
     if r in ('halb', 'voll'):
         F += [ell((0, 0.1, 16.5), (2.65, 1.85, 2.5), 'metall'),
               ell((0, 0, 18.1), (3.0, 1.6, 1.0), 'metall')]  # Schulterstücke
@@ -112,7 +118,16 @@ def _kopf(spec):
         if spec.get('haar', True):
             F.append(kapsel((0, -1.5, 21.6), (0, -1.9, 17.8), 1.35, 'haar', 1.0))
     busch = spec.get('busch')
-    if helm == 'hochhelm':
+    if helm == 'elfenhelm':  # hoher, spitzer Helm mit Kamm und geschwungenen Wangenflügeln
+        F += [ell((0, -0.3, 22.7), (2.1, 2.2, 2.3), 'metall'),
+              kapsel((0, -0.4, 24.0), (0, -1.0, 28.8), 1.75, 'metall', 0.22),
+              kasten((0, -1.3, 26.0), (0.26, 1.3, 2.7), 'gold', dreh_x(0.3), 0.15)]
+        for k in (-1, 1):
+            F += [kasten((k * 2.0, 0.4, 22.3), (0.25, 0.9, 1.5), 'metall', rund=0.15),
+                  kapsel((k * 2.0, 0.0, 23.4), (k * 3.1, -1.4, 26.4), 0.5, 'gold', 0.12)]
+        if busch:
+            F.append(kapsel((0, -1.0, 28.4), (0, -4.0, 23.6), 0.75, busch, 0.4))
+    elif helm == 'hochhelm':
         F += [ell((0, -0.55, 22.7), (2.1, 2.15, 2.3), 'metall'),
               kasten((0, -0.5, 24.7), (0.32, 1.6, 0.8), 'metall', rund=0.3),
               kapsel((-1.95, 0.6, 22.0), (-1.9, 1.3, 20.6), 0.4, 'metall'),
@@ -183,7 +198,7 @@ def _verschiebe(F, t):
 
 def _gabel(bild):
     """Gabelstütze der Hakenbüchsen: beim Schießen vor dem Schützen aufgestellt, sonst links getragen."""
-    if bild == 5:
+    if bild in (5, 8):  # Schießen und Anlegen
         fuss, kopf = np.array([0.4, 8.6, 0]), np.array([0.6, 8.0, 17.4])
     else:
         fuss, kopf = np.array([-3.3, 1.2, 2.0]), np.array([-3.3, 1.6, 19.5])

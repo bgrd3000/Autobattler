@@ -6,7 +6,8 @@ anderen liegt → einfärben (je Seite eigene Palette) → dunkle Außenkontur (
 import numpy as np
 from PIL import Image
 import farben
-from raster import render, OBEN, SKALA
+import raster
+from raster import render, OBEN
 
 SCHATTEN_A = 78  # Deckkraft des Bodenschattens (0–255)
 
@@ -73,7 +74,7 @@ def zeichne(formen, paletten, B, H, ax, ay, schatten=(4.0, 3.0), schwebe=0.0):
     kontur = nb & ~voll
     # Bodenschatten: Ellipse um den Fußpunkt (Flieger: Schatten bleibt am Boden)
     yy, xx = np.mgrid[0:H, 0:B]
-    rx, ry = schatten[0] * SKALA, schatten[1] * SKALA
+    rx, ry = schatten[0] * raster.SKALA, schatten[1] * raster.SKALA
     ryb = max(1.0, ry * OBEN[1])
     sch = (((xx + 0.5 - ax) / rx) ** 2 + ((yy + 0.5 - ay) / ryb) ** 2) <= 1.0
     bilder = []

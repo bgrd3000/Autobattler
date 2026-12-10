@@ -18,7 +18,9 @@ import geraet
 SCHWEBE = 7.0  # Flughöhe über dem Schatten
 # Bezug zum Spiel: so viele Einheiten der Figur entsprechen der Modellgröße sz (48-gfx-units.js; dort ist sz etwa die
 # Breite eines Mannes bzw. die halbe Länge eines Pferdes). Größer = Figur im Spiel kleiner.
-BEZUG = {'fuss': 6.5, 'reiter': 10.0, 'flieger': 14.0, 'geraet': 5.0}
+BEZUG = {'fuss': 6.5, 'reiter': 10.0, 'flieger': 17.0, 'geraet': 18.0}
+# Geschütze: im Spiel ist sz dort fast dreimal so groß wie beim Fußvolk (Abstand 3,6 statt 1,4), mit 18 hat die
+# Bedienung Menschengröße (Florens 10.12.: „bolzenorgeln sind viel zu groß“).
 
 
 def _fuss(spec, bild):
@@ -52,7 +54,7 @@ def _flieger(spec, bild):
 
 
 def _geraet(spec, bild):
-    return getattr(geraet, spec['geraet'])(bild, spec['bedienung']), (5.5, 6.0)
+    return getattr(geraet, spec['geraet'])(bild, spec['bedienung']), (9.0, 9.0)
 
 
 ARTEN = {'fuss': _fuss, 'reiter': _reiter, 'flieger': _flieger, 'geraet': _geraet}

@@ -3,7 +3,8 @@
   python3 tools/sprites/bau.py he [--aus DIR] [--nur hPI,hAK] [--uebersicht BILD.png]
 
 Je Einheit ein Blatt: Zeilen = 8 Blickrichtungen (0 Norden/vom Betrachter weg, im Uhrzeigersinn je 45°),
-Spalten = 7 Bilder (0 Stehen, 1/2 Gehen, 3 Ausholen, 4 Schlagen, 5 Schießen, 6 Gefallen); je Seite (Spieler, Gegner)
+Spalten = 9 Bilder (0 Stehen, 1/2 Gehen, 3 Ausholen, 4 Schlagen, 5 Schießen, 6 Gefallen, 7 Nachschwung/Nachladen,
+8 Deckung/Anlegen); je Seite (Spieler, Gegner)
 ein Blatt <kürzel>-<seite>.png. Alle Zellen einer Einheit gleich groß (gemeinsamer Ausschnitt), Fußpunkt in
 <volk>.json (Zelle b×h, Fußpunkt fx, fy).
 """
@@ -23,12 +24,13 @@ sys.path.insert(0, HIER)
 import farben  # noqa: E402
 from bild import zeichne  # noqa: E402
 from figur import figur, BEZUG  # noqa: E402
-from raster import SKALA  # noqa: E402
+import raster  # noqa: E402
 from raster import dreh_z, bewege  # noqa: E402
 
 RICHTUNGEN = 8
-BILDER = 7
-LEIN = (240, 240, 120, 130)  # Malfläche B, H und Fußpunkt ax, ay
+SKALA_GRUND = raster.SKALA
+BILDER = 9  # 0 Stehen, 1/2 Gehen, 3 Ausholen, 4 Schlagen, 5 Schießen, 6 Gefallen, 7 Nachschwung/Nachladen, 8 Deckung/Anlegen
+LEIN = (300, 300, 150, 170)  # Malfläche B, H und Fußpunkt ax, ay
 # Gefallene liegen quer zum Bild (in Blickrichtung verkürzt wären sie kaum zu erkennen); je Richtung etwas anders gedreht
 GEFALLEN_DREH = (0, 20, -20, 160, 180, 200, -160, 10)
 
@@ -42,6 +44,7 @@ def male_einheit(args):
     volk, k = args
     V = _volk(volk)
     spec = V.EINHEITEN[k]
+    raster.setze_skala(spec.get('skala', SKALA_GRUND))
     P = [farben.palette(V.FARBEN, s) for s in (0, 1)]
     B, H, ax, ay = LEIN
     roh = {}
@@ -77,11 +80,12 @@ def baue(volk, aus, nur=None, prozesse=None):
         for k, blaetter, (zb, zh), (fx, fy) in pool.imap_unordered(male_einheit, [(volk, k) for k in liste]):
             for s, bl in enumerate(blaetter):
                 bl.save(os.path.join(aus, f'{k}-{s}.png'), optimize=True)
-            meta[k] = {'b': zb, 'h': zh, 'fx': fx, 'fy': fy, 'bezug': BEZUG[V.EINHEITEN[k]['art']], 'n': V.EINHEITEN[k]['n']}
+            sp = V.EINHEITEN[k]
+            meta[k] = {'b': zb, 'h': zh, 'fx': fx, 'fy': fy, 'bezug': BEZUG[sp['art']], 'px': sp.get('skala', SKALA_GRUND), 'n': sp['n']}
             print(f'{k:4} {zb}×{zh}', flush=True)
     meta = {k: meta[k] for k in liste}
     with open(os.path.join(aus, f'{volk}.json'), 'w', encoding='utf-8') as f:
-        json.dump({'richtungen': RICHTUNGEN, 'bilder': BILDER, 'px': SKALA, 'einheiten': meta}, f, ensure_ascii=False, indent=1)
+        json.dump({'richtungen': RICHTUNGEN, 'bilder': BILDER, 'px': SKALA_GRUND, 'einheiten': meta}, f, ensure_ascii=False, indent=1)
     return meta
 
 
