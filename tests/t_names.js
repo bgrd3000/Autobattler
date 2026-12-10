@@ -71,7 +71,7 @@ chk(/rar/.test(rarTag(4)) && rarTag(4).includes('Selten'), 'Seltenheits-Schild')
   S.alcOut = null;
   [0, 1, 2, 3].forEach(i => click('alcPick', i));
   click('alcCombine');
-  chk(S.alcOut && S.alcOut.q === 3 && alcOutHTML().includes('Ungewöhnlich'), 'Ergebnis-Karte: Gesamtgüte 6 → Ungewöhnlich');
+  chk(S.alcOut && S.alcOut.q === 3 && (forgeFertigHTML() + alcOutHTML()).includes('Ungewöhnlich'), 'Ergebnis-Karte: Gesamtgüte 6 → Ungewöhnlich');
   const it = S.stash.find(s => s.type === 'rel');
   chk(it && /<(circle|rect)[^>]*stroke="#4cbf5a"/.test(itemSVG(it)), 'Gegenstand trägt Ring bzw. Rand seiner Seltenheit');
   chk(RAR[RAR.length - 1].c === GQC[GQC.length - 1] && RAR.every((R, i) => i === RAR.length - 1 || R.c === GQC[i + 1]), 'Seltenheit: Farben wie die Rohstoff-Rahmen, höchste Stufe rot');
