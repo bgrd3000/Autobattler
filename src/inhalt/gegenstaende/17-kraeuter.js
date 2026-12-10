@@ -52,7 +52,7 @@ const KZS = {
   tod: { art: 'z', n: 'Todesfluch', v: 1, max: 10, r: 1, d: v => `das erste Ziel in 30 Schritt verliert 6 s lang jeden Zug ${v} LP; der Fluch springt beim Tod über` },
   geist: { art: 'z', n: 'Geisterheulen', v: 0.6, max: 3, cap: 5, r: 1, d: v => `alle Feinde im Umkreis von 10 um das erste Ziel in 30 Schritt müssen eine Mutprobe bestehen (−${v})` },
   tiefe: { art: 'z', n: 'Flutwelle', v: 4, max: 40, d: v => `${v} Schaden an Feinden im Umkreis von 7 um das erste Ziel in 30 Schritt; sie stecken 3 s fest` },
-  leere: { art: 'z', n: 'Bannfluch', v: 0.5, max: 3, cap: 4, r: 1, d: v => `bis zu ${v === 1 ? 'ein Feind' : v + ' Feinde'} im Umkreis von 10 um das erste Ziel in 30 Schritt verlieren ihre Verzauberung (Fähigkeiten aus Gegenständen und Steinen) und machen 6 s lang 25 % weniger Schaden` },
+  leere: { art: 'z', n: 'Bannfluch', v: 0.5, max: 3, cap: 4, r: 1, d: v => `bis zu ${v === 1 ? 'ein Feind' : v + ' Feinde'} im Umkreis von 10 um das erste Ziel in 30 Schritt verlieren alle Fähigkeiten aus Gegenständen, Steinen und Charakter (angeborene Fähigkeiten und Werte bleiben) und machen 6 s lang 25 % weniger Schaden` },
   /* Tränke seltener Steine */
   leben: { art: 't', n: 'Lebenselixier', v: 8, max: 60, cap: 90, d: v => `heilt alle eigenen Regimenter im Umkreis von 15 um ${v} % ihrer LP, sobald eines unter die Hälfte fällt` },
   blut: { art: 't', n: 'Bluttrank', v: 1, max: 6, cap: 10, r: 1, d: v => `das Regiment opfert 10 % seiner LP: alle eigenen im Umkreis von 12 bekommen 8 s lang +${v} Angriff, sobald ein Feind auf 8 Schritt heran ist` },

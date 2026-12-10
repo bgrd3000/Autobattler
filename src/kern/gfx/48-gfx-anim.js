@@ -29,7 +29,7 @@ function animArt(m) {
     c = u.cls;
   m.artT = m.t;
   return (m.art =
-    c === 'siege' ? 'siege' : c === 'fly' || u.fly ? 'fly' : c === 'giant' || u.bd === 'giant' || m.solo ? 'giant' : m.big ? 'beast' : 'man');
+    c === 'siege' ? 'siege' : c === 'fly' || u.fly ? 'fly' : c === 'giant' || bodyOf(m.t) === 'giant' || m.solo ? 'giant' : m.big ? 'beast' : 'man');
 }
 function animTick() {
   if (!ANIM.on || GFX.calm || typeof GU === 'undefined') return;

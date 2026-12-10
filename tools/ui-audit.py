@@ -1,6 +1,11 @@
 """UI-Check: geht durch die Bildschirme des Spiels und meldet Knöpfe, deren Inhalt nicht hineinpasst
-(abgeschnitten, überlaufend, gekürzt mit …). Aufruf: python3 audit.py <skin> <breite>"""
-import asyncio, sys, json
+(abgeschnitten, überlaufend, gekürzt mit …). Aufruf: python3 tools/ui-audit.py <name> <breite> [--shots]
+Prüft das gebaute Paket im Repo (index.html; vorher python3 tools/build.py), Ergebnis unter /tmp/au/<name>_<breite>.json.
+Fehlerrunde 10.12.: vorher fest auf eine alte Kopie (/home/claude/tb5) und /home/claude/tools/au."""
+import asyncio, sys, json, os, pathlib
+PKG = pathlib.Path(__file__).resolve().parent.parent / 'index.html'
+OUT = '/tmp/au'
+os.makedirs(OUT, exist_ok=True)
 from playwright.async_api import async_playwright
 SK, W = sys.argv[1], int(sys.argv[2])
 AUD = r"""
@@ -59,7 +64,7 @@ async def main():
         pg = await b.new_page(viewport={'width':W,'height':850}); errs=[]
         pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
         await pg.route('**/*', lambda r: r.abort() if not r.request.url.startswith('file:') else r.continue_())
-        await pg.goto('file:///home/claude/tb5/index.html'); await pg.wait_for_timeout(1200)
+        await pg.goto(PKG.as_uri()); await pg.wait_for_timeout(1200)
         await pg.evaluate("(k) => { localStorage.setItem('kampagne.skin', k); skinApply() }", SK)
         res={}
         for name, js in STEPS:
@@ -68,9 +73,9 @@ async def main():
             except Exception as e:
                 res[name]=[{'t':'FEHLER '+str(e)[:160],'a':'','w':0,'h':0,'why':''}]; continue
             await pg.wait_for_timeout(350)
-            if '--shots' in sys.argv: await pg.screenshot(path=f'/home/claude/tools/au/{SK}_{W}_{len(res):02d}.png')
+            if '--shots' in sys.argv: await pg.screenshot(path=f'{OUT}/{SK}_{W}_{len(res):02d}.png')
             res[name]=await pg.evaluate(AUD)
-        json.dump(res, open(f'/home/claude/tools/au/{SK}_{W}.json','w'), ensure_ascii=False)
+        json.dump(res, open(f'{OUT}/{SK}_{W}.json','w'), ensure_ascii=False)
         n=0
         seen=set()
         for k,v in res.items():

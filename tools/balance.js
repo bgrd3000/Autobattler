@@ -7,10 +7,13 @@
 
    Aufruf: node tools/balance.js [feldzüge] [runden]     (Standard 14, 10)
    Umgebung: JOBS=k/n (Teilauftrag, k ab 0), SEED, OUT (JSON), RD (Spielstand), PATCH,
-             FOCUS=gr,mb (nur Schlachten mit diesen Völkern)
+             FOCUS=gr,mb (nur Schlachten mit diesen Völkern), NEM=1 (Erzfeind mitmessen, siehe unten)
+   Erzfeind (33-glory.js) ist abgeschaltet: wer den Spieler-Ersatz schlägt, wird Erzfeind und ist danach mit +10 % LP
+   je Stufe in allen Schlachten stärker – in Runde 1 trifft das immer KI-Heer 1. Mit Erzfeind gewann Sitz 1 66 %,
+   ohne 58 % (Fehlerrunde 10.12., 648 Schlachten). Ergebnisse vor dem 10.12. enthalten den Erzfeind.
              node tools/balance.js report a.json b.json …   (Teilergebnisse zusammenfassen)
-   Achtung (To-do 10.12.): in einem Prozess erben spätere Feldzüge das Vermächtnis der früheren – nur Läufe mit
-   derselben JOBS-Aufteilung vergleichen. (Übernommen aus feature/voelker-schaerfen-zbd2, Patch.) */
+   Jeder Feldzug läuft in einem frisch geladenen Spiel – Läufe mit einem und mit mehreren Prozessen (JOBS) sind
+   gleich (Fehlerrunde 10.12.). (Übernommen aus feature/voelker-schaerfen-zbd2, Patch.) */
 const fs = require('fs'),
   path = require('path'),
   vm = require('vm');
@@ -112,9 +115,16 @@ globalThis.A = {
     return battle(A1, aiSide(b), m, S.wx);
   }
 };`;
-const ctx = vm.createContext({ console: { log() {}, warn() {}, error() {} }, process: { exitCode: 0, env: {} }, URL });
-vm.runInContext(`${stub}\n${game}\n${patch}\n${bridge}`, ctx, { filename: 'balance' });
-const A = ctx.A;
+/* Jeder Feldzug in einem frisch geladenen Spiel: sonst erben spätere Feldzüge Zwischenspeicher der früheren (z. B.
+   geschmiedete Gegenstände in RELI, die beim ersten Zugriff mit Zufall entstehen) – Läufe mit einem und mit mehreren
+   Prozessen wichen deshalb voneinander ab (Fehlerrunde 10.12.). */
+const ohneNem = process.env.NEM === '1' ? '' : 'nemAfter = function () {};';
+const frisch = () => {
+  const ctx = vm.createContext({ console: { log() {}, warn() {}, error() {} }, process: { exitCode: 0, env: {} }, URL });
+  vm.runInContext(`${stub}\n${game}\n${ohneNem}\n${patch}\n${bridge}`, ctx, { filename: 'balance' });
+  return ctx.A;
+};
+let A = frisch();
 const camps = +(process.argv[2] || 14),
   rounds = +(process.argv[3] || 10);
 const [jk, jn] = (process.env.JOBS || '0/1').split('/').map(Number);
@@ -124,6 +134,7 @@ const FK = [...A.FK];
 const out = { b: [], names: Object.fromEntries(Object.entries(A.U).map(([t, u]) => [t, u.n])) };
 const t0 = Date.now();
 for (let c = jk; c < camps; c += jn) {
+  if (c !== jk) A = frisch();
   A.seed(seed0 + c * 131);
   A.click('restart');
   A.click('fac', FK[c % FK.length]);
@@ -142,6 +153,9 @@ for (let c = jk; c < camps; c += jn) {
         const res = A.fight(i, j);
         if (!res) continue;
         out.b.push({
+          c,
+          i,
+          j,
           r: S.round,
           a: S.ai[i].fac,
           d: S.ai[j].fac,

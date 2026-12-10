@@ -99,7 +99,9 @@ function foeSpeech(ai) {
     .slice(0, 2)
     .forEach(([r, N]) => P.push(V.unit(`<b>${[...new Set(N)].join(' und ')}</b>`, FOERV[r] || 'kämpfen bis zum Letzten')));
   if (her.length) P.push(`<b>${CHR[her[0].c].n}</b> reitet an meiner Seite.`);
-  if (gear.length) P.push(V.it(`<b>${RELI[gear[0].r].n}</b>`));
+  /* Gegenstand als „das Artefakt <Name>“: sächlich, mit Artikel – passt hinter „Seht ihr …“ und zu „Es …“ in den
+     Sätzen der Völker (Fehlerrunde 10.12.: „Seht ihr Blutaxt?“) */
+  if (gear.length) P.push(gross(V.it(`das Artefakt <b>${RELI[gear[0].r].n}</b>`)));
   const n = foeRegs(ai).length;
   /* gegen einen Menschen (Mehrspieler) ist sein Heer bis zur Schlacht geheim */
   P.push(n ? `${n} ${n === 1 ? 'Regiment wartet' : 'Regimenter warten'} auf euch.` : ai.human ? 'Mein Heer seht ihr früh genug.' : '');

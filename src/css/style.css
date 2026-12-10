@@ -10368,3 +10368,16 @@ body.ffx-neu .eout {
   }
 }
 /* Ende Alchemie-Tempo ------------------------------------------------------------------------------------------- */
+/* Fehlerrunde 10.12.: Einheitenbaum bei 360 px – Steine-Punkte bleiben in einer Zeile im Knoten, der Element-Stein
+   sitzt unten rechts statt über dem ersten Buchstaben des Namens */
+.tnode .tdots {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.tnode .tel {
+  left: auto;
+  top: auto;
+  right: -6px;
+  bottom: -8px;
+}
+/* Ende Fehlerrunde Einheitenbaum */

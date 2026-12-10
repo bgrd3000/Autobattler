@@ -100,8 +100,12 @@ function stratRoles(units) {
     const r = roleOf(u);
     R.n++;
     if (r === 'cav') R.cav++;
-    if (r === 'shoot' || r === 'siege' || r === 'skir') R.rng++;
-    else R.melee++;
+    /* Fernkampf zählt nur, wer wirklich schießt – Heiler und Seher (Rolle Schützen, ohne Reichweite) bleiben zwar
+       hinten, tragen eine Feste Stellung aber nicht (Fehlerrunde 10.12.: Stellung mit 1 Schützen und 2 Sehern gegen
+       eine Linie, die das Lager hütet – kein Treffer in 60 s) */
+    const B = U[u.t];
+    if ((r === 'shoot' || r === 'siege' || r === 'skir') && (B.rng || B.line || B.hail || r === 'siege')) R.rng++;
+    else if (r !== 'shoot') R.melee++;
     if (r === 'line' || r === 'pike' || r === 'mon') R.foot++;
   }
   return R;

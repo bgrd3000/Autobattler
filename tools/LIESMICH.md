@@ -1,0 +1,52 @@
+# Werkzeuge
+
+Alle Werkzeuge laden das Spiel über `tools/lade.js` aus `src/` (Umgebung `RD=` für einen anderen Ordner) und ändern keine Spielwerte, wenn nicht anders gesagt. Genaueres steht jeweils im Kopf der Datei.
+
+## Bauen und Liste
+
+| Werkzeug | Wozu |
+|---|---|
+| `build.py` | baut `index.html` (Ein-Datei-Paket) aus `src/` |
+| `liste.py` | schreibt die Skript-Tags in `src/index.html` aus `src/module.json` und prüft die Liste |
+| `lade.js` | Ladehilfe für Tests und Werkzeuge (Liste, Quelltext ohne `hold`) |
+
+## Prüfen
+
+| Werkzeug | Wozu |
+|---|---|
+| `schnell.js` | `npm run schnell`: nur die Tests, die die geänderten Module benutzen, dazu Bauen, Prüfstand, Soll-Tabelle |
+| `abdeckung.js` | `npm run abdeckung`: welche Tests welche Module brauchen → `tests/abdeckung.json` (Grundlage für `schnell.js`) |
+| `golden.js` | Prüfstand: Kampagnen und Schlachten mit festem Zufall gehasht (`tests/golden/basis.txt`) |
+| `volk-export.js` | Soll-Tabelle der Einheiten je Volk; `pruef` vergleicht |
+| `sprache.js` | rohe Einsetzungen hinter Präposition/Artikel und rohe Verben hinter Einheitennamen |
+| `fuzz.js` | Zufallsprüfung: Feldzüge mit zufälligen Klicks (Auslieferungsstand, ohne `hold`); `RT=1` Spielstand-Probe |
+| `vergleich.js` | `npm run vergleich`: derselbe Messlauf auf Vergleichsstand und Arbeitsstand |
+| `bild.py` | `npm run bilder`: Bildschirmfotos in festen Spielständen (auch gescrollt, `gescrollt`) |
+| `ui-audit.py` | Knöpfe, deren Inhalt nicht hineinpasst (gebautes Paket) → `/tmp/au/` |
+| `ui-fit.py` | Platz der Schrift je Knopfart (gebautes Paket) → `/tmp/au/` |
+
+## Messen
+
+| Werkzeug | Wozu |
+|---|---|
+| `balance.js` | Völker-Balance: KI gegen KI über ganze Feldzüge; jeder Feldzug frisch geladen (`JOBS=k/n` gleich wie ein Prozess) |
+| `duel.js` | Rolle gegen Rolle, Einheit gegen Einheit (`unit`, `pair`); `SINGLE=1` nimmt Einzelfiguren mit |
+| `armee.js`, `armee_bild.py` | Wie geschlossen bleiben die Heere? Bilder je Nebel-Modus |
+| `bewegung.js` | Drehen, Wasser, Reiterei |
+| `endlos.js` | Wird der Endlos-Feldzug zu leicht? |
+| `moral.js` | Wie oft entscheidet Moral eine Schlacht? |
+| `strategie.js` | Dieselbe Schlacht je Strategie |
+| `selten.js` | Welche Ereignisse und Mechaniken selten vorkommen |
+| `gear-army.js`, `gear-army-report.py`, `gear-tune.js`, `gear-fit.js` | Stärke von Gegenständen messen und Werte suchen |
+
+## Inhalt erzeugen
+
+| Werkzeug | Wozu |
+|---|---|
+| `baukasten.js` | angenommene Charaktere aus dem Baukasten übernehmen |
+| `karten.py` | alle Karten als Bilder (Review) |
+| `karten_neu.py` | neue Karten für Landschaften erzeugen (schreibt `src/inhalt/biome/`) |
+| `uikit/` | Bilder und Sammelbilder (Schmiede, Kräuter, Zuordner) |
+| `uikit-cc/` | Hilfsdateien für Bilder der Canvas-Coven-Sammlung |
+
+Fehlerrunde 10.12.: diese Liste neu; `e2e.py` gibt es im Repo nicht mehr – das Tutorial prüft `bild.py` bzw. das Skript der Hauptthread-Sitzung.

@@ -12,7 +12,7 @@
      node tools/duel.js pair <t1> <t2> [N]    Einheit gegen Einheit (frontal und beide Flanken)
    Umgebung: SEED (Startwert), JOBS (Teilaufträge „k/n“ für parallele Läufe), OUT (JSON-Datei für Rohdaten),
    RARE=1 / CRE=1 (seltene Einheiten / Wesen mitnehmen), ONLY=fli,mon (nur Paare mit diesen Rollen),
-   SAMEVAL=1 (nur Einheiten gleichen Werts gegeneinander)
+   SAMEVAL=1 (nur Einheiten gleichen Werts gegeneinander), SINGLE=1 (Einzelfiguren wie Riesen mitnehmen)
      node tools/duel.js report <json …>      Matrix, Abweichungen, Einheiten als Text */
 const fs = require('fs'),
   path = require('path'),
@@ -126,11 +126,15 @@ function roleGuess(t) {
   if (u.cls === 'heavy' || fm === 'tight') return { r: 'shw', why: 'schweres Fußvolk' };
   return { r: 'lin', why: 'Fußvolk im Nahkampf' };
 }
-/* Einheiten einer Stufe (ohne Könige, Einzelfiguren, seltene Einheiten; Wesen nur auf Wunsch) */
+/* Einheiten einer Stufe (ohne Könige, seltene Einheiten; Wesen nur auf Wunsch; Einzelfiguren mit SINGLE=1 –
+   Fehlerrunde 10.12.: ohne sie fiel die Wandelnde Eiche im Duell nicht auf) */
+const SINGLE = process.env.SINGLE === '1';
 function pool(tier, opt = {}) {
   return Object.keys(U).filter(t => {
     const u = U[t];
-    if (u.king || G.isSingle(t)) return opt.cre && u.cre && (u.tier || 1) === tier;
+    if (u.king) return false;
+    if (G.isSingle(t) && !u.cre) return (SINGLE || !!opt.single) && !(u.rare && !opt.rare) && (u.tier || 1) === tier;
+    if (G.isSingle(t)) return opt.cre && (u.tier || 1) === tier;
     if (u.cre) return !!opt.cre && (u.tier || 1) === tier;
     if (u.rare && !opt.rare) return false;
     return (u.tier || 1) === tier;

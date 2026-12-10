@@ -4,6 +4,10 @@ kleinster Spielraum (Faktor, um den die Schrift wachsen könnte), engster Text.
 Aufruf: python3 fit.py <skin> <breite> [--shots]
 Schriften: Barlow Semi Condensed ist hier nicht installiert -> Fira Sans als etwas breiterer Ersatz (vorsichtig)."""
 import asyncio, sys, json, re
+import os, pathlib
+PKG = pathlib.Path(__file__).resolve().parent.parent / 'index.html'  # gebautes Paket im Repo (Fehlerrunde 10.12.)
+OUT = '/tmp/au'
+os.makedirs(OUT, exist_ok=True)
 from playwright.async_api import async_playwright
 SK, W = sys.argv[1], int(sys.argv[2])
 src = open('audit.py').read()
@@ -41,16 +45,16 @@ async def main():
         pg = await b.new_page(viewport={'width':W,'height':850}); errs=[]
         pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
         await pg.route('**/*', lambda r: r.abort() if not r.request.url.startswith('file:') else r.continue_())
-        await pg.goto('file:///home/claude/tb5/index.html'); await pg.add_style_tag(content=FONT); await pg.wait_for_timeout(1200)
+        await pg.goto(PKG.as_uri()); await pg.add_style_tag(content=FONT); await pg.wait_for_timeout(1200)
         await pg.evaluate("(k) => { localStorage.setItem('kampagne.skin', k); skinApply() }", SK)
         res={}
         for i,(name, js) in enumerate(STEPS):
             try: await pg.evaluate(js)
             except Exception as e: print('FEHLER', name, str(e)[:160]); continue
             await pg.wait_for_timeout(350)
-            if '--shots' in sys.argv: await pg.screenshot(path=f'/home/claude/tools/au/fit_{SK}_{W}_{i:02d}.png')
+            if '--shots' in sys.argv: await pg.screenshot(path=f'{OUT}/fit_{SK}_{W}_{i:02d}.png')
             res[name]=await pg.evaluate(MEAS)
-        json.dump(res, open(f'/home/claude/tools/au/fit_{SK}_{W}.json','w'), ensure_ascii=False)
+        json.dump(res, open(f'{OUT}/fit_{SK}_{W}.json','w'), ensure_ascii=False)
         print('Elemente', sum(len(v) for v in res.values()), 'ERR', errs[:3])
         await b.close()
 asyncio.run(main())

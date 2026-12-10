@@ -134,8 +134,8 @@ function dpGround(x, y) {
     S.msg = S.selC
       ? 'Tippe das Regiment an, dem sich der Charakter anschließen soll.'
       : bench().length && !dpFull()
-        ? 'Wähle unten eine Einheit – dann tippe auf die Karte.'
-        : 'Wähle zuerst eine Einheit (auf der Karte oder unten in der Liste).';
+        ? 'Wähle in der Heerliste eine Einheit – dann tippe auf die Karte.'
+        : 'Wähle zuerst eine Einheit (auf der Karte oder in der Heerliste).';
     return;
   }
   dpPut(u, x, y);
