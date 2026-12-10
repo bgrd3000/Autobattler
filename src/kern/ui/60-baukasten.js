@@ -112,7 +112,7 @@ function bauRaster(w) {
   const t = bauTeile(w),
     K = { gem: '#c03040', ...w.K, lip: w.sex === 'w' ? '#7a2830' : '#4a1818' };
   /* alle Baukasten-Charaktere werden benannte Helden: mit dem Juwel ihres Artefakts auf der Brust (wie cpxSpec) */
-  return cpxFinish(cpxMale({ ...t, gem: true }, K));
+  return cpxFinish(cpxMale({ ...t, gem: true }, K, cpxFeinAn()), { ...t, gem: true }, K);
 }
 /* Einreichung (wie baukasten.js sie erwartet) */
 function bauEinreichung(w, f) {

@@ -1,0 +1,254 @@
+/* Autobattler · Feinere Porträts (Florens, 10.12.: „portraits etwas feiner“).
+   Die Bausteine bleiben im 32er-Raster (40-chrpix-art.js usw.); das zusammengesetzte Bild wird vor Ton und Umriss
+   auf das doppelte Raster (64 × 64) verfeinert – wie bei den Kulissen „Feinteile auf halben Einheiten“:
+     1. Treppen glätten (Scale2x): schräge Kanten laufen in halben Stufen statt in ganzen Blöcken.
+     2. Linien halbieren: innere Umrisslinien sind nur noch einen feinen Punkt breit.
+     3. Feinteile (fein: [[x, y, Zeichen], …] an einem Baustein, im 64er-Raster) – Nieten, Grate, Glanzlichter.
+     4. Kanten modellieren (cpxFinish): oben links ein feiner Lichtsaum, unten rechts ein feiner Schatten.
+   Abschalten: CPX_FEIN.an = false (dann wieder 32 × 32 wie vorher). */
+const CPX_FEIN = { an: true, f: 2, licht: 1.14, schatten: 0.8 };
+const CPX_UMR = '#120c0c';
+/* Kantenlänge des fertigen Bildes */
+const cpxN = () => CPX.n * (CPX_FEIN.an ? CPX_FEIN.f : 1);
+
+/* 32er-Raster a (mit Farbrollen a.rolle) → 64er-Raster (Scale2x) */
+function cpxHoch(a) {
+  const N = CPX.n,
+    M = N * 2,
+    R = a.rolle || [],
+    ix = (x, y) => (x < 0 || y < 0 || x >= N || y >= N ? -1 : y * N + x),
+    col = i => (i < 0 ? null : a[i]),
+    b = new Array(M * M).fill(null),
+    br = new Array(M * M).fill(null);
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const iP = ix(x, y),
+        iA = ix(x, y - 1),
+        iB = ix(x + 1, y),
+        iC = ix(x - 1, y),
+        iD = ix(x, y + 1),
+        P = col(iP),
+        A = col(iA),
+        B = col(iB),
+        C = col(iC),
+        D = col(iD);
+      /* Scale2x; nur Farben innerhalb der Figur glätten – die Kante nach außen bleibt (sonst frisst der Grund am Umriss) */
+      const q = [iP, iP, iP, iP];
+      if (P && C === A && C && C !== D && A !== B) q[0] = iA;
+      if (P && A === B && A && A !== C && B !== D) q[1] = iB;
+      if (P && D === C && D && D !== B && C !== A) q[2] = iC;
+      if (P && B === D && B && B !== A && D !== C) q[3] = iD;
+      const i = y * 2 * M + x * 2;
+      [i, i + 1, i + M, i + M + 1].forEach((j, k) => {
+        b[j] = a[q[k]];
+        br[j] = R[q[k]] || null;
+      });
+    }
+  b.rolle = br;
+  b.kopf = a.kopf;
+  return b;
+}
+/* Innere Umrisse halbieren (b im 64er-Raster, mit b.rolle) */
+function cpxDuenn(b) {
+  const M = Math.round(Math.sqrt(b.length)),
+    br = b.rolle || [];
+  /* doppelte Linien: ein Umrisspunkt, dessen eine Seite Farbe und die Gegenseite wieder Umriss ist, nimmt die Farbe an */
+  const o = b.slice(),
+    orl = br.slice(),
+    bt = (x, y) => (x < 0 || y < 0 || x >= M || y >= M ? undefined : b[y * M + x]),
+    farbig = c => !!c && c !== CPX_UMR;
+  for (let y = 0; y < M; y++)
+    for (let x = 0; x < M; x++) {
+      if (b[y * M + x] !== CPX_UMR) continue;
+      const L = bt(x - 1, y),
+        R2 = bt(x + 1, y),
+        T = bt(x, y - 1),
+        U = bt(x, y + 1);
+      /* Licht von oben links: die Linie rückt nach unten rechts */
+      if (farbig(L) && R2 === CPX_UMR) (o[y * M + x] = L), (orl[y * M + x] = br[y * M + x - 1]);
+      else if (farbig(T) && U === CPX_UMR) (o[y * M + x] = T), (orl[y * M + x] = br[(y - 1) * M + x]);
+    }
+  o.rolle = orl;
+  o.kopf = b.kopf;
+  return o;
+}
+const cpxFein = a => cpxDuenn(cpxHoch(a));
+const cpxFeinAn = () => typeof CPX_FEIN !== 'undefined' && CPX_FEIN.an;
+/* Teil k im feinen Raster auf a (64 × 64) schichten: eigene Feinzeichnung f64 oder das grobe Teil verdoppelt */
+function cpxPutFein(a, k, K, f, v) {
+  const A = CPX_ART[k],
+    M = CPX.n * 2;
+  if (A.f64) {
+    /* Feinzeichnung nur innerhalb des groben Umrisses – so passen Kapuzen, Helme und Haare wie bisher */
+    const N = CPX.n,
+      grob = new Array(N * N).fill(null);
+    grob.rolle = new Array(N * N).fill(null);
+    cpxPut(grob, k, K, f, v);
+    const F = A.f64,
+      set = (x, y, ch) => {
+        if (ch === '.' || x < 0 || y < 0 || x >= M || y >= M || !grob[(y >> 1) * N + (x >> 1)]) return;
+        if (f) ch = f(ch, x >> 1, y >> 1);
+        const c = cpxCol(ch, K);
+        if (c) (a[y * M + x] = c), (a.rolle[y * M + x] = ch);
+      };
+    F.L.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++) {
+        set(i, F.y + j, row[i]);
+        set(M - 1 - i, F.y + j, CPX_DARK[row[i]] || row[i]);
+      }
+    });
+    return;
+  }
+  const N = CPX.n,
+    s = new Array(N * N).fill(null);
+  s.rolle = new Array(N * N).fill(null);
+  cpxPut(s, k, K, f, v);
+  const h = cpxHoch(s);
+  for (let i = 0; i < M * M; i++) if (h[i]) (a[i] = h[i]), (a.rolle[i] = h.rolle[i]);
+}
+
+/* ---------- Gesichter modellieren (Florens, 10.12.: „die gesichter an den … paketen orientieren und neu zeichnen“) ----------
+   Vorbild Wyrmsun-Porträts: Haut und Haar in vielen Tonstufen statt drei, weiche Übergänge im Raster (geordnetes Dithering),
+   Licht von oben links mit warmem Schatten, Augen mit Weiß, Iris und dunklem Lid. Die Form kommt aus dem Umriss jeder
+   Fläche (Abstand zum Rand = Wölbung); die Zeichen s/z der Bausteine bleiben als Falten und Schatten erhalten. */
+const CPX_MODELL = {
+  /* Gruppen von Farbrollen, die als eine Fläche gewölbt werden; Stufe = Versatz für die dunkleren Zeichen */
+  gruppen: [
+    { rollen: { S: 0, s: -0.1, z: -0.26, r: null }, farbe: 'sk', warm: '#6a2a1c', stufen: [0.5, 0.64, 0.78, 0.9, 1, 1.1] },
+    { rollen: { H: 0.08, h: -0.08, j: -0.26 }, farbe: 'hr', warm: '#201410', stufen: [0.42, 0.56, 0.7, 0.84, 0.98, 1.14] }
+  ],
+  licht: [-0.62, -0.78],
+  bayer: [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5],
+  /* Köpfe ohne Augenweiß */
+  ohneWeiss: /Skull|Rat|Lizard/
+};
+const cpxMisch = (h1, h2, t) => {
+  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)),
+    a = p(h1),
+    b = p(h2);
+  return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join('');
+};
+/* Tonleiter einer Gruppe: dunkle Stufen laufen ins Warme (wie gemalte Haut), helle ins Licht */
+function cpxLeiter(G, K) {
+  const basis = K[G.farbe];
+  return G.stufen.map(f => (f < 1 ? cpxMisch(cpxHex(basis, f), G.warm, (1 - f) * 0.22) : cpxHex(basis, f)));
+}
+function cpxModell(b, K) {
+  const M = Math.round(Math.sqrt(b.length)),
+    R = b.rolle;
+  if (!R) return b;
+  const C = CPX_MODELL;
+  for (const G of C.gruppen) {
+    if (!K[G.farbe]) continue;
+    const drin = i => R[i] != null && G.rollen[R[i]] !== undefined && G.rollen[R[i]] !== null,
+      d = new Array(M * M).fill(0),
+      q = [];
+    /* Abstand zum Rand der Fläche (Breitensuche) */
+    for (let i = 0; i < M * M; i++)
+      if (drin(i)) {
+        const x = i % M,
+          y = (i / M) | 0,
+          rand = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([u, v]) => {
+            const xx = x + u,
+              yy = y + v;
+            return xx < 0 || yy < 0 || xx >= M || yy >= M || !drin(yy * M + xx);
+          });
+        if (rand) (d[i] = 1), q.push(i);
+      }
+    if (!q.length) continue;
+    for (let h = 0; h < q.length; h++) {
+      const i = q[h],
+        x = i % M,
+        y = (i / M) | 0;
+      for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const xx = x + u,
+          yy = y + v,
+          j = yy * M + xx;
+        if (xx >= 0 && yy >= 0 && xx < M && yy < M && drin(j) && !d[j]) (d[j] = d[i] + 1), q.push(j);
+      }
+    }
+    const L = cpxLeiter(G, K),
+      n = L.length,
+      dd = (x, y) => (x < 0 || y < 0 || x >= M || y >= M ? 0 : d[y * M + x]),
+      [lx, ly] = C.licht;
+    for (let i = 0; i < M * M; i++) {
+      if (!d[i]) continue;
+      const x = i % M,
+        y = (i / M) | 0,
+        /* Neigung der Fläche aus dem Abstandsfeld: am Rand nach außen, innen flach und hoch */
+        gx = dd(x + 1, y) - dd(x - 1, y),
+        gy = dd(x, y + 1) - dd(x, y - 1),
+        gl = Math.hypot(gx, gy) || 1,
+        h = Math.min(d[i], 7) / 7,
+        licht = (-(gx * lx + gy * ly) / gl) * (1 - h),
+        v = 0.56 + 0.3 * licht + 0.26 * h + G.rollen[R[i]],
+        stufe = Math.max(0, Math.min(n - 1, v * (n - 1) + (C.bayer[(y % 4) * 4 + (x % 4)] / 16 - 0.5) * 0.14));
+      b[i] = L[Math.round(stufe)];
+    }
+  }
+  cpxAugen(b, K, M);
+  cpxMund(b, K, M);
+  return b;
+}
+/* Augen: jedes Auge (Rolle e, im feinen Raster 2 × 2) bekommt dunkles Oberlid, Weiß zu beiden Seiten und eine Iris mit Pupille */
+function cpxAugen(b, K, M) {
+  const R = b.rolle;
+  if (C_OHNE(b)) return;
+  const weiss = cpxHex('#e8e0d0', 0.82),
+    lid = '#2a1810',
+    iris = K.ey,
+    pupille = cpxHex(K.ey, 0.4),
+    set = (x, y, c) => {
+      if (x >= 0 && y >= 0 && x < M && y < M && b[y * M + x]) b[y * M + x] = c;
+    };
+  const fertig = new Set();
+  for (let i = 0; i < M * M; i++) {
+    if (R[i] !== 'e' || fertig.has(i)) continue;
+    const x = i % M,
+      y = (i / M) | 0;
+    /* Block des Auges (oben links = erster Fund) */
+    [0, 1].forEach(u => [0, 1].forEach(v => fertig.add((y + v) * M + x + u)));
+    /* links im Bild liegt das linke Auge: Weiß zur Schläfe hin breiter */
+    const links = x < M / 2,
+      aussen = links ? -1 : 2,
+      innen = links ? 2 : -1;
+    for (let u = -1; u <= 2; u++) set(x + u, y - 1, lid);
+    set(x + aussen, y, weiss);
+    set(x + innen, y, cpxHex(weiss, 0.8));
+    set(x, y, links ? iris : pupille);
+    set(x + 1, y, links ? pupille : iris);
+    set(x, y + 1, cpxHex(iris, 0.7));
+    set(x + 1, y + 1, cpxHex(iris, 0.55));
+  }
+}
+/* Mund: aus dem groben Block (2 feine Zeilen) wird eine dunkle Lippenlinie über einer helleren Unterlippe */
+function cpxMund(b, K, M) {
+  const R = b.rolle,
+    linie = cpxMisch(K.lip || '#4a1818', '#1a0c0a', 0.4),
+    unter = cpxMisch(K.lip || '#4a1818', K.sk, 0.55);
+  for (let i = 0; i < M * M - M; i++) {
+    if (R[i] !== 'r' || !b[i]) continue;
+    if (R[i + M] === 'r') b[i] = linie;
+    else if (i >= M && R[i - M] === 'r') b[i] = unter;
+  }
+}
+const C_OHNE = b => !!b.kopf && CPX_MODELL.ohneWeiss.test(b.kopf);
+/* Feinteile der Bausteine p (fein: [[x, y, Zeichen]] im 64er-Raster; bei sym gespiegelt) aufs feine Raster setzen */
+function cpxFeinTeile(b, p, K) {
+  const M = CPX.n * 2,
+    ks = [p.back, p.body, p.head, p.hair, p.beard, p.mask, p.hat, p.top, ...(p.x || []), p.gear];
+  for (const k of ks) {
+    const A = k && CPX_ART[k];
+    if (!A || !A.fein) continue;
+    for (const [x, y, ch] of A.fein) {
+      const c = cpxCol(ch, K);
+      if (!c) continue;
+      const set = (xx, cc) => {
+        if (xx >= 0 && xx < M && y >= 0 && y < M && b[y * M + xx]) b[y * M + xx] = cc;
+      };
+      set(x, c);
+      if (A.sym) set(M - 1 - x, (CPX_DARK[ch] && cpxCol(CPX_DARK[ch], K)) || c);
+    }
+  }
+  return b;
+}

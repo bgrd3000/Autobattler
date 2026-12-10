@@ -173,7 +173,11 @@ function cpxPut(a, k, K, f, v) {
     if (ch === '.' || x < 0 || y < 0 || x >= N || y >= N) return;
     if (f) ch = f(ch, x, y);
     const c = cpxCol(ch, K);
-    if (c) a[y * N + x] = c;
+    if (c) {
+      a[y * N + x] = c;
+      /* Farbrolle merken: die Feinstufe (40-chrpix-fein.js) modelliert Haut und Haar danach */
+      if (a.rolle) a.rolle[y * N + x] = ch;
+    }
   };
   const dx = v ? v[0] : 0,
     dy = v ? v[1] : 0;
@@ -244,7 +248,7 @@ function cpxPaint(c, id) {
   const B = cpxSpec(c, id);
   if (!B) return null;
   CPX.bg = B.K.cl; /* Farbe des Hintergrunds (cpxURL) */
-  return cpxFinish(cpxMale(B.p, B.K));
+  return cpxFinish(cpxMale(B.p, B.K, cpxFeinAn()), B.p, B.K);
 }
 /* Bauteile p und Farben K eines Charakters (auch der Baukasten liest so die Züge bestehender Helden) */
 function cpxSpec(c, id) {
@@ -281,10 +285,15 @@ function cpxSpec(c, id) {
   return { p, K, fc, role, sex };
 }
 /* Bauteile p mit den Farben K ins Raster legen (auch vom Baukasten gebraucht, 60-baukasten.js).
-   Reihenfolge: Umhang hinten, Schild, Rumpf, Kopf, Gesichtszüge, Haar, Dornen, Bart, Maske, Kopfbedeckung, Zier, Zeichen, Waffe */
-function cpxMale(p, K) {
-  const a = new Array(CPX.n * CPX.n).fill(null),
-    put = (k, f, v) => k && CPX_ART[k] && cpxPut(a, k, K, f, v);
+   Reihenfolge: Umhang hinten, Schild, Rumpf, Kopf, Gesichtszüge, Haar, Dornen, Bart, Maske, Kopfbedeckung, Zier, Zeichen, Waffe.
+   fein: jedes Teil einzeln ins 64er-Raster heben und dort schichten (40-chrpix-fein.js) – so können Teile mit eigener
+   Feinzeichnung (f64, z. B. die Köpfe) andere Teile sauber überdecken und von ihnen überdeckt werden */
+function cpxMale(p, K, fein) {
+  const N = CPX.n * (fein ? 2 : 1),
+    a = new Array(N * N).fill(null);
+  a.rolle = new Array(N * N).fill(null);
+  a.kopf = p.head;
+  const put = (k, f, v) => k && CPX_ART[k] && (fein ? cpxPutFein(a, k, K, f, v) : cpxPut(a, k, K, f, v));
   /* Augen unter Helm und Kapuze im Schatten – nur das Auge selbst bleibt hell */
   const dim = { S: 's', s: 'z', H: 'h', h: 'j', w: 'z' },
     shade = p.shade && !p.mask ? (ch, x, y) => (y >= 9 && y <= 14 && dim[ch]) || ch : null,
@@ -312,18 +321,32 @@ function cpxMale(p, K) {
   if (p.gem) put('gem');
   return a;
 }
-/* Ton, Lichtabfall und Umriss nach außen */
-function cpxFinish(a0) {
-  const N = CPX.n,
-    a = a0.map(c => c && cpxTone(c)),
+/* Ton, Lichtabfall und Umriss nach außen; mit p und K (Bauteile, Farben) auch die Feinteile.
+   Fein (40-chrpix-fein.js): erst auf 64 × 64 verfeinern, dann Ton; Umriss nur einen feinen Punkt breit, Kanten modelliert */
+function cpxFinish(a0, p, K) {
+  const fein = cpxFeinAn(),
+    src = !fein ? a0 : a0.length > CPX.n * CPX.n ? cpxDuenn(a0) : cpxFein(a0);
+  if (fein && K) cpxModell(src, K);
+  if (fein && p && K) cpxFeinTeile(src, p, K);
+  const N = Math.round(Math.sqrt(src.length)),
+    a = src.map(c => c && cpxTone(c)),
     T = CPX_TONE,
     out = a.slice(),
-    at = (x, y) => (x < 0 || y < 0 || x >= N || y >= N ? null : a[y * N + x]);
+    at = (x, y) => (x < 0 || y < 0 || x >= N || y >= N ? null : a[y * N + x]),
+    /* fein: zählt als Figur nur, was nicht selbst Umriss ist (sonst wird der Umriss doppelt) */
+    rand = (x, y) => (x < 0 || y < 0 || x >= N || y >= N ? true : !src[y * N + x] || src[y * N + x] === CPX_UMR),
+    voll = (x, y) => !!at(x, y) && (!fein || !rand(x, y));
   for (let y = 0; y < N; y++)
     for (let x = 0; x < N; x++) {
       const c = at(x, y);
-      if (c) out[y * N + x] = cpxHex(c, Math.min(1, 1 + T.fall * (0.35 - (x + y * 1.3) / (2.3 * N))));
-      else if (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1)) out[y * N + x] = '#120c0c';
+      if (c) {
+        let f = Math.min(1, 1 + T.fall * (0.35 - (x + y * 1.3) / (2.3 * N)));
+        if (fein && !rand(x, y)) {
+          if (rand(x - 1, y) || rand(x, y - 1)) f *= CPX_FEIN.licht;
+          else if (rand(x + 1, y) || rand(x, y + 1)) f *= CPX_FEIN.schatten;
+        }
+        out[y * N + x] = cpxHex(c, f);
+      } else if (voll(x - 1, y) || voll(x + 1, y) || voll(x, y - 1) || voll(x, y + 1)) out[y * N + x] = CPX_UMR;
     }
   return out;
 }
@@ -332,8 +355,7 @@ function cpxURL(c, id) {
   const key = id == null ? c : c + '|' + id;
   if (CPX.cache.has(key)) return CPX.cache.get(key);
   if (typeof document === 'undefined' || !document.createElement) return null;
-  const N = CPX.n,
-    cv = document.createElement('canvas');
+  const cv = document.createElement('canvas');
   if (!cv || !cv.getContext) return null;
   const px = cpxPaint(c, id);
   if (!px) return null;
@@ -343,7 +365,7 @@ function cpxURL(c, id) {
 }
 /* Raster px als Bild (Daten-URL) auf dunklem Grund in der Farbe bg; cv = Leinwand (sonst neu) */
 function cpxBild(px, bg0, cv) {
-  const N = CPX.n;
+  const N = Math.round(Math.sqrt(px.length));
   cv = cv || (typeof document !== 'undefined' && document.createElement ? document.createElement('canvas') : null);
   if (!cv || !cv.getContext) return null;
   cv.width = cv.height = N;

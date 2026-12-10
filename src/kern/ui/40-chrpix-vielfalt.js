@@ -33,19 +33,32 @@ const CPX_VIEL = {
   /* Kopfbedeckung je Rolle; 'helm' = Helm des Volkes */
   hat: {
     helm: {
-      '*': ['helmZw', 'helmNasal', 'helmKettle', 'helmSallet', 'helmMorion', 'helmCoif', 'helmBarbute', 'helmCrest'],
-      ba: ['helmBa', 'helmBa', 'helmHorned', 'helmWinged', 'helmNasal', null, 'bandana', 'headband'],
-      or: ['helmOr', 'helmOr', 'helmSpiked', 'capLeather', 'helmSkull'],
-      zw: ['helmZw', 'helmZw', 'helmHorned', 'helmNasal', 'helmKettle', 'capLeather'],
-      de: ['helmDe', 'helmDe', 'helmSkull', 'helmCrest', null],
-      he: ['beret', 'beret', 'helmHe', 'helmWinged', 'helmCrest', 'headband']
+      /* Helme je Volk aus 40-chrpix-helme.js (Florens, 10.12.: „mehr helm optionen“) */
+      '*': ['helmZw', 'helmNasal', 'helmKettle', 'helmSallet', 'helmMorion', 'helmCoif', 'helmBarbute', 'helmCrest', 'helmFeder', 'helmFeder'],
+      ba: ['helmBa', 'helmBa', 'helmHorned', 'helmWinged', 'helmNasal', null, 'bandana', 'headband', 'helmBaMaske', 'helmBaStier', 'helmBaStier'],
+      or: ['helmOr', 'helmOr', 'helmSpiked', 'capLeather', 'helmSkull', 'helmOrHauer', 'helmOrHauer', 'helmOrKeiler'],
+      zw: ['helmZw', 'helmZw', 'helmHorned', 'helmNasal', 'helmKettle', 'capLeather', 'helmZwHorn', 'helmZwHorn', 'helmZwEisen', 'helmZwRune'],
+      de: ['helmDe', 'helmDe', 'helmSkull', 'helmCrest', null, 'helmDeMaske', 'helmDeDrache', 'helmDeDrache'],
+      /* Hochelfen (Florens, 10.12.: „hohe helme“): hohe Helme vor dem Barett */
+      he: ['helmHeKamm', 'helmHeKamm', 'beret', 'helmHe', 'helmHeSchwan', 'helmHeSchwan', 'helmHeLoewe', 'helmWinged', 'helmCrest', 'headband'],
+      sr: [null, 'helmSrFeder'],
+      mb: [null, 'helmMbRost', 'helmMbRost']
     },
-    general: { '*': ['crown', 'crown', 'crownSpiked', 'laurel', 'helmCrest', 'helmWinged'], or: ['helmOr', 'helmSpiked', 'helmSkull'], de: ['crown', 'crownSpiked', 'helmDe'] },
+    general: {
+      '*': ['crown', 'crown', 'crownSpiked', 'laurel', 'helmCrest', 'helmWinged', 'helmFeder'],
+      or: ['helmOr', 'helmSpiked', 'helmSkull', 'helmOrHauer'],
+      de: ['crown', 'crownSpiked', 'helmDe', 'helmDeDrache'],
+      zw: ['crown', 'helmZwKrone', 'helmZwKrone', 'helmZwRune'],
+      he: ['crown', 'helmHeKamm', 'helmHeSchwan', 'laurel'],
+      ba: ['crown', 'helmBaStier', 'helmBaMaske'],
+      sr: ['crown', 'helmSrFeder'],
+      mb: ['crown', 'helmMbRost']
+    },
     robe: { '*': ['hood', 'hood', 'turban', 'headband', 'circlet', null], w: ['hood', 'circlet', 'tiara', 'headband'], priest: ['hood', 'crownThorn', 'headband', 'circlet'] },
     scout: ['hood', 'hood', 'hatWide', 'bandana', 'capSoft'],
-    gunner: ['hat', 'hatWide', 'hatTricorn', 'capSoft', 'helmMorion', 'helmKettle'],
+    gunner: ['hat', 'hatWide', 'hatTricorn', 'capSoft', 'helmMorion', 'helmKettle', 'helmFeder'],
     beast: ['furHood', 'furHood', 'helmHorned', 'bandana', null],
-    captain: [null, 'capSoft', 'hatWide', 'helmKettle', 'helmNasal', 'headband']
+    captain: [null, 'capSoft', 'hatWide', 'helmKettle', 'helmNasal', 'headband', 'helmFeder']
   },
   body: {
     bodyArmor: {
@@ -136,5 +149,5 @@ function cpxVary(p, fc, role, sex, rnd) {
     const k = pick(xs);
     if (k && !p.x.includes(k)) p.x.push(k);
   }
-  p.shade = ['helmZw', 'helmBa', 'helmDe', 'helmHe', 'furHood', 'hat', 'helmKettle', 'helmNasal', 'helmHorned', 'helmWinged', 'helmCoif', 'helmSallet', 'helmMorion', 'helmSpiked', 'helmCrest', 'hatWide', 'hatTricorn', 'capLeather', 'helmBarbute'].includes(p.hat);
+  p.shade = cpxSchatten(p.hat) || ['helmZw', 'helmBa', 'helmDe', 'helmHe', 'furHood', 'hat', 'helmKettle', 'helmNasal', 'helmHorned', 'helmWinged', 'helmCoif', 'helmSallet', 'helmMorion', 'helmSpiked', 'helmCrest', 'hatWide', 'hatTricorn', 'capLeather', 'helmBarbute'].includes(p.hat);
 }
