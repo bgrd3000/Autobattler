@@ -113,6 +113,19 @@
   S.phase = 'build';
   click('alcCombine');
   chk(S.stash.some(x => x.type === 'rel' && /^fx/.test(x.r)) && S.alcOut && S.alcOut.r.startsWith('fx'), 'Schmieden über die Alchemie');
+  /* 10.12. (Florens: „der neue gegenstand … im feld, wo vorher der grundstein drinlag“): das Stück steht im Platz des
+     Grundsteins, bis der nächste Stein eingesetzt wird */
+  {
+    const nm = RELI[S.alcOut.r].n,
+      h2 = enchPanel(),
+      fm = h2.slice(h2.indexOf('class="fmount'));
+    chk(/fmount[^"]*fertig/.test(h2) && /Geschmiedet</.test(h2) && fm.slice(0, fm.indexOf('class="fmn"')).includes(nm) && !/erster Stein/.test(h2), 'geschmiedetes Stück steht im Platz des Grundsteins');
+    S.stash.push(st('k', 1));
+    click('alcPick', String(S.stash.length - 1));
+    const h3 = enchPanel();
+    chk(!/fmount[^"]*fertig/.test(h3) && !S.alcOut && S.alc.length === 1, 'nächster Stein ersetzt das Stück in der Fassung');
+    S.alc = [];
+  }
 
   /* KI: schmiedet für freie Plätze und legt an */
   {

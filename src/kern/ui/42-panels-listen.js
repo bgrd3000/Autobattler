@@ -127,24 +127,24 @@ function enchPanel() {
   );
 }
 /* Ergebnis der letzten Kombination: verwendete Steine → Wesen, Charakter oder Gegenstand mit seinen Werten */
-function alcOutHTML() {
-  const O = S.alcOut;
-  if (!O) return '';
-  const src = O.st.map(k => `<span class="estone sm">${gemSVG(typeof k === 'string' ? { k } : k)}</span>`).join('<i>+</i>');
+/* Bild, Name, Art und Text des Ergebnisses O (S.alcOut); null, wenn es nicht mehr da ist. Auch für die Fassung
+   (forgeMountCore, 42-forge-ui.js: das Stück steht nach dem Schmieden im Platz des Grundsteins) */
+function alcOutTeile(O) {
+  if (!O) return null;
   let ic = '',
     nm = '',
     kd = '',
     body = '';
   if (O.type === 'u') {
     const u = S.units.find(x => x.uid === O.uid);
-    if (!u) return '';
+    if (!u) return null;
     ic = tokSVG(u.t, 0, u.s, u.ench || u.el);
     nm = U[u.t].n;
     kd = rarTag(O.q) + ' Elementarwesen · steht jetzt in deinem Heer';
     body = statBlock(u, true) + abilH(U[u.t], u);
   } else if (O.type === 'ch') {
     const ch = allCh().find(x => x.id === O.cid);
-    if (!ch) return '';
+    if (!ch) return null;
     ic = chSVG(ch.c, 0, ch.id);
     nm = CHR[ch.c].n;
     kd = rarTag(O.q) + ' Charakter · im Reiter „Armeelager“ einem Regiment zuweisen';
@@ -157,12 +157,20 @@ function alcOutHTML() {
     body = `<p>${refineTxt(st)}</p>`;
   } else {
     const R = RELI[O.r];
-    if (!R) return '';
+    if (!R) return null;
     ic = relSVG(R.ic, R.c, O.r, O.q);
     nm = R.n;
     kd = `${rarTag(O.q)} ${SLI[slotOf(O.r)]} ${SLN[slotOf(O.r)]} · im Reiter „Armeelager“ anlegen`;
     body = `<p>${relDescQ(O.r, O.q)}</p>`;
   }
+  return { ic, nm, kd, body };
+}
+function alcOutHTML() {
+  const O = S.alcOut,
+    T = alcOutTeile(O);
+  if (!T) return '';
+  const { ic, nm, kd, body } = T,
+    src = O.st.map(k => `<span class="estone sm">${gemSVG(typeof k === 'string' ? { k } : k)}</span>`).join('<i>+</i>');
   return `<div class="eout">${O.isNew ? '<span class="enew">Neu im Rezeptbuch</span>' : ''}<div class="eosrc">${src}<i>→</i></div><div class="eoh"><span class="ti">${ic}</span><div><strong>${nm}</strong><small>${kd}</small></div></div>${body}</div>`;
 }
 
