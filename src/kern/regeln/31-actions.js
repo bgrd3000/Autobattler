@@ -112,6 +112,13 @@ function build() {
   if (S.stash[i].type !== 'st' || S.stash[j].type !== 'st') return;
   const r0 = fromStones(S.stash[i], S.stash[j]);
   if (!r0.t) return;
+  /* Heer-Regel des Volkes (19-volk.js, z. B. Ritterstand der Orks) */
+  const hs = heerSperre(S.fac, S.units, [...S.units, { t: r0.t }]);
+  if (hs) {
+    S.msg = hs;
+    S.selS = [];
+    return;
+  }
   const ex = sumExtra(S.stash, i, j);
   if (ex === -2) {
     S.msg = `${uSatz(r0.t, 'braucht')} einen dritten Stein: noch 1× ${RES[sumExtraKey(S.stash[i], S.stash[j])].n}.`;
@@ -206,6 +213,11 @@ function combineA() {
     k = comboOf(a, b);
   if (!k) return;
   /* neue Völker: Stufe 3 braucht einen seltenen Element-Stein (19-volk.js) */
+  const hs = heerSperre(S.fac, S.units, [...S.units.filter(u => u !== a && u !== b), { t: k }]);
+  if (hs) {
+    S.msg = hs;
+    return;
+  }
   if (!volkNeedPay(k, S.stash)) {
     S.msg = volkNeedWhy(k, S.stash);
     return;

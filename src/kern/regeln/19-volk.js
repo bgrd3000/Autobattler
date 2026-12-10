@@ -125,6 +125,28 @@ const volkNeedIx = (k, stash) =>
     if (i >= 0) stash.splice(i, 1);
     return true;
   };
+/* Heer-Regel eines Volkes (Teil „heerregel“ im Volkspaket, z. B. Orks: Ritterstand): mass(units) → Verstoß (0 = erlaubt),
+   grund(units) → Text. Bauen und Kombinieren sind gesperrt, wenn sie den Verstoß vergrößern – für Spieler und KI
+   (31-actions.js, 32-ai.js, 42-panels.js). Ein Heer, das schon verstößt (Verluste, Start), bleibt spielbar. */
+const heerSperre = (fac, vorher, nachher) => {
+    const H = (VTEIL.heerregel || {})[typeof facOf === 'function' ? facOf(fac) : fac];
+    return H && H.mass(nachher) > H.mass(vorher) ? H.grund(nachher) : '';
+  },
+  /* Stand eines Regiments (Feld stand: 'ritter' | 'knappe'); Strang-Einheiten seltener Einheiten erben ihn */
+  standOf = t => (U[t] && U[t].stand) || (typeof RCV !== 'undefined' && RCV[t] && U[RCV[t].r] && U[RCV[t].r].stand) || '',
+  /* Ritter, Knappen und Fußvolk eines Heeres (Fußvolk: zu Fuß, kein Magier, kein Ritter zu Fuß) */
+  standZahl = units => {
+    const z = { r: 0, k: 0, f: 0 };
+    for (const u of units) {
+      const T = u && U[u.t];
+      if (!T || T.king || T.cre) continue;
+      const st = standOf(u.t);
+      if (st === 'ritter') z.r++;
+      else if (st === 'knappe') z.k++;
+      else if ((T.cls === 'foot' || T.cls === 'heavy') && ROLE[u.t] !== 'magier') z.f++;
+    }
+    return z;
+  };
 /* Volk eines Regiments in der Schlacht (bei Lager und Wesen leer) */
 const volkOfU = o => {
   const T = U[o.t];

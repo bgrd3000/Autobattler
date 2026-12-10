@@ -27,8 +27,8 @@ click('restart');click('fac','zw');click('autoD');
 // Schützen als Lagerwache rücken bis in Schussweite vor
 /* gemessen rund 9 von 10 (52–55 von 60, vor und nach den neuen Völkern); 4 von 5 schlug darum gelegentlich fehl */
 {let ok=0;for(let rep=0;rep<20;rep++){newRun();setFac('zw');S.map=mkMap(2);const me=['zHB','zHB'].filter(t=>U[t]).map(t=>mk(t,''));const K=S.units.find(isK);me.forEach(u=>u.ord='halt');place([K,...me],0,S.map);
- const c=mk('oWB',''),g=mk(Object.keys(U).find(t=>U[t].fac==='he'&&U[t].tier===1&&!isRanged(t)&&!U[t].cre&&!U[t].king),'');c.ord='guard';g.ord='auto';const EK=S.ai[0].king;place([EK,c,g],1,S.map);
- const r=simulate([K,...me],[EK,c,g],false,null,null,{map:S.map,w:'klar'});const tr=r.frames.map(F=>F.us.find(o=>o.side===1&&o.t==='oWB')).filter(Boolean);
+ const c=mk('zKA',''),g=mk(Object.keys(U).find(t=>U[t].fac==='he'&&U[t].tier===1&&!isRanged(t)&&!U[t].cre&&!U[t].king),'');c.ord='guard';g.ord='auto';const EK=S.ai[0].king;place([EK,c,g],1,S.map);
+ const r=simulate([K,...me],[EK,c,g],false,null,null,{map:S.map,w:'klar'});const tr=r.frames.map(F=>F.us.find(o=>o.side===1&&o.t==='zKA')).filter(Boolean);
  if(tr.length&&Math.hypot(tr[tr.length-1].x-tr[0].x,tr[tr.length-1].y-tr[0].y)>5)ok++;}
  chk(ok>=14,'Geschütz als Lagerwache rückt vor ('+ok+'/20)');}
 // LP hängen an der Mannzahl

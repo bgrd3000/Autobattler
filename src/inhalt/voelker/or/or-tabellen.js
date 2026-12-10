@@ -8,8 +8,24 @@ regVolkTeil('or', {
   namensformen: { n: 'die Orks', g: 'der Orks', d: 'den Orks', a: 'die Orks', pl: true },
   /* Stufe 3 (19-stufe3.js): Element-Stein je Stufe-3-Einheit (F Feuer, I Wasser, B Luft, R Erde, D Dunkelheit;
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
-  stufe3stein: { oFW: 'R', oFZ: 'F', oGS: 'B', oKJ: 'B', oRO: 'F' },
+  stufe3stein: { oGS: 'B', oKJ: 'B', oRO: 'F' },
   einzigartig: 'oRO',
+  /* Heer-Regel (19-volk.js: heerSperre, standZahl; Florens, 10.12., Skizze: „Nur 1 Ritter / 2 Fußvolk, 1 Knappe / Ritter“,
+     Multiple-Choice: wirkt beim Bauen und Kombinieren; Ritter = alle Ritter samt Ritter zu Fuß, Knappen = leichte Reiter) */
+  heerregel: {
+    n: 'Ritterstand',
+    d: 'Höchstens ein Ritter je zwei Regimenter Fußvolk und höchstens ein Knappe je Ritter – Ritter und Knappen lassen sich sonst nicht bauen oder kombinieren.',
+    mass: us => {
+      const z = standZahl(us);
+      return Math.max(0, z.r - Math.floor(z.f / 2)) + Math.max(0, z.k - z.r);
+    },
+    grund: us => {
+      const z = standZahl(us);
+      return z.r > Math.floor(z.f / 2)
+        ? `Ritterstand: ${z.r} Ritter brauchen ${2 * z.r} Regimenter Fußvolk – im Heer wären es ${z.f}.`
+        : `Ritterstand: höchstens ein Knappe je Ritter – im Heer wären es ${z.k} Knappe${z.k === 1 ? '' : 'n'} und ${z.r} Ritter.`;
+    }
+  },
   /* Start-Armee (30-state.js: startHeer) */
   startheer: ['oBG', 'oBW'],
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */

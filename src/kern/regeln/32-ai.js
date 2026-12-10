@@ -172,6 +172,7 @@ function aiBuild(ai, r) {
         const r0 = fromStones(ai.stash[i], ai.stash[j], ai.fac),
           ex = r0.t ? sumExtra(ai.stash, i, j, ai.fac) : -1;
         if (!r0.t || ex === -2) continue;
+        if (heerSperre(ai.fac, us, [...us, { t: r0.t }])) continue;
         const v = U[r0.t].val * (1 + Math.max(-0.5, Math.min(1.5, nd[roleG(r0.t)] * 4)));
         if (!best || v > best.v) best = { i, j, r0, ex, v };
       }
@@ -205,12 +206,14 @@ function aiBuild(ai, r) {
     }
   }
   /* Ausrüstung entsteht nur noch in der Schmiede (aiForge): Werkstoff + Element-Steine (Florens, 4.12.) */
+  /* Heer-Regel des Volkes (19-volk.js): eine Kombination, die sie verletzt, lässt die KI aus */
+  const regelOk = (a, b) => !heerSperre(ai.fac, us, [...us.filter(u => u !== a && u !== b), { t: comboOf(a, b) }]);
   const pass = (test, fn) => {
     for (let again = true; again; ) {
       again = false;
       outer: for (let i = 0; i < us.length; i++)
         for (let j = i + 1; j < us.length; j++)
-          if (test(us[i], us[j])) {
+          if (test(us[i], us[j]) && regelOk(us[i], us[j])) {
             fn(us[i], us[j]);
             us.splice(j, 1);
             again = true;

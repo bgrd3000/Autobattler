@@ -149,7 +149,9 @@ function actButtons(B, su) {
       const [a, c] = S.selU.map(gu);
       const k = comboOf(a, c);
       if (k) {
-        b.push(
+        const hs = heerSperre(S.fac, S.units, [...S.units.filter(u => u !== a && u !== c), { t: k }]);
+        if (hs) b.push(btn('x', `Kombinieren → ${U[k].n}`, true), `<p class="prev">${hs}</p>`);
+        else b.push(
           btn('combineA', `Kombinieren → ${U[k].n}${U[k].needEl ? ` + ${RES[U[k].needEl].n}-Stein` : ''}${volkSperre(k, S.stash) ? ' (einzigartig – schon im Heer)' : ''}`, !volkNeedOk(k, S.stash)),
           `<p class="prev">→ ${prevComb(a, c, k)} Eigene Fähigkeit: ${ownAb(k)}</p>`
         );

@@ -16,7 +16,7 @@
   /* Rolle bestimmt das Verhalten, nicht die geerbte Reichweite */
   chk(['hKU', 'hSS', 'zSR', 'eSG', 'bBS', 'eUP'].every(t => !isRanged(t) && fireMode(t) === 'approach'), 'Reiterei mit Feuerwaffe feuert im Anmarsch und ist kein Schütze');
   chk(['hKA', 'hGK'].every(t => kindOf({ t, side: 0 }) === 'wall'), 'Stachelkarree und Großes Karree stehen als Wall');
-  chk(['oKO', 'oGS', 'eGG', 'zWF'].every(t => U[t].heal && !isRanged(t)), 'Kämpfer mit Heilung bleiben Kämpfer');
+  chk(['oGS', 'eGG', 'zWF'].every(t => U[t].heal && !isRanged(t)), 'Kämpfer mit Heilung bleiben Kämpfer');
   chk(ammoOf('hKU') === APF.am && ammoOf('ePG') > APF.am, 'Anmarsch: wenige Schüsse, Flieger volle Munition');
   chk(kindOf({ t: 'eSK', side: 0 }) === 'jaeger' && kindOf({ t: 'eHA', side: 0 }) === 'flieger', 'Schattenklingen jagen, Harpyien fliegen');
   chk(U.oQR.cls === 'cav' && bodyOf('oQR') === 'cav' && U.bBK.cls === 'beast' && bodyOf('bBK') === 'beast', 'Körper: Questritter reiten, Bestienkönig ist ein Ungeheuer');
@@ -32,7 +32,7 @@
     for (let n = 0; n < 4; n++) {
       const mkU = (t, x, y) => Object.assign(mk(t), { pos: { x, y } });
       const A = [mkU('hKU', 40, 62), mkU('hKG', 25, 60), mkU('hKG', 55, 60)],
-        E = ['oPK', 'oPK', 'oBW', 'oBG'].map((t, j) => mkU(t, 20 + j * 13, 30)),
+        E = ['oHA', 'oHA', 'oBW', 'oBG'].map((t, j) => mkU(t, 20 + j * 13, 30)),
         K1 = Object.assign(mk('KNG'), { pos: { x: 40, y: 78 }, kr: 1, ins: [] }),
         K2 = Object.assign(mk('KNG'), { pos: { x: 40, y: 8 }, kr: 1, ins: [] });
       const z = simulate([...A, K1], [...E, K2], false, null, null, {});

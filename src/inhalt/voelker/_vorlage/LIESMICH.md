@@ -51,6 +51,7 @@ Reihenfolge der Einheiten in Listen und Zufallsziehungen.
 | `werkfarbe`, `werkstuecke`, `werkszene` | `42-forge-volk.js` | Werkstatt des Volkes |
 | `stufe3stein`, `einzigartig` | `19-stufe3.js` (`S3EL`, `UNIK`) | Element-Stein je Stufe-3-Einheit; die einzigartige Einheit des Volkes |
 | `startheer` | `30-state.js` (`startHeer`) | zwei Grundeinheiten zu Beginn (sonst die aus Eisen + Leder und Holz + Hanf) |
+| `heerregel` | `19-volk.js` (`heerSperre`, `standZahl`) | Regel für die Zusammensetzung des Heeres: `{ n, d, mass(units), grund(units) }`; Bauen und Kombinieren sind gesperrt, wenn sie den Verstoß vergrößern (Beispiel: Ritterstand der Orks; Einheiten tragen dazu `stand: 'ritter'`/`'knappe'`) |
 
 `volkTeil('name')` liefert `{ volk: wert }`, `volkTeilFlach('name')` die Einträge aller Völker in einer Tabelle.
 
