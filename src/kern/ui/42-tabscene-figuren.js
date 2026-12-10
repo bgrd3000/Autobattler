@@ -2,7 +2,7 @@
    also Figuren etc. Gerne auch in zwei oder drei Schichten.“)
    Im Feinraster (hoher PC-Streifen, 47-burg.js L.k ≥ 2) zeichnet tsManFolk die Figuren nicht mehr aus groben Blöcken,
    sondern auf halbe Einheiten genau: dunkler Umriss, Gesicht mit Auge, Licht links und Schatten rechts an Kleidung und
-   Helm, Gürtel, Stiefel, Hände – je Gestalt (man, dwarf, orc, elf, tree, toad, lizard) eigene Teile.
+   Helm, Gürtel, Stiefel, Hände – je Gestalt (man, dwarf, orc, elf, tree, rat, lizard) eigene Teile.
    Ohne Feinraster (Handy, Saal) bleibt die alte Figur. Größe und Fußpunkt bleiben gleich (3 × 10 Einheiten).
 
    Schichten: tsFigurFern zeichnet eine Figur halb so groß und in die Ferne getönt (hintere Schicht, steht etwas höher);
@@ -255,20 +255,35 @@ const TS_GESTALT = {
     [1, -19, 1, 1, 'r'],
     [4, -19, 1, 1, 'r']
   ],
-  toad: (F, f, hat) => [
-    ...tsBeine(0, 4, 3, f),
-    [-1, -9, 8, 6, 'c'],
-    [-1, -9, 1, 6, 'u:L'],
-    [6, -9, 1, 6, 'u:C'],
-    [-2, -15, 10, 6, 's'],
-    [-2, -11, 10, 1, 'u:S'], /* Maul */
-    [-2, -16, 2, 2, 's'],
-    [6, -16, 2, 2, 's'],
-    [-1, -16, 1, 1, 'u:y'],
-    [7, -16, 1, 1, 'u:y'],
-    [2, -13, 1, 1, 'u:S'],
-    [4, -14, 1, 1, 'u:S'],
-    ...(hat ? [[0, -17, 6, 1, 'h'], [1, -18, 4, 1, 'h']] : [])
+  /* Moorbrut als Ratte (Florens, 10.12.: „im bildstreifen sehen die moorbrut mehr aus wie frösche, als wie ratten“):
+     gebückt, Kopf vorgestreckt mit spitzer Schnauze und rosa Nase, große runde Ohren, langer nackter Schwanz,
+     Lumpen mit ausgefranstem Saum, Kapuze (mit Helm: Kapuze in Helmfarbe, die Ohren stoßen hindurch) */
+  rat: (F, f, hat) => [
+    [-1, -6, 1, 1, '#c89088'], /* Schwanz */
+    [-2, -5, 1, 1, '#c89088'],
+    [-3, -4, 1, 1, '#c89088'],
+    [-5, -3, 2, 1, '#c89088'],
+    [-7, -2, 2, 1, '#c89088'],
+    [-8, -1, 1, 1, '#c89088'],
+    ...tsBeine(1, 4, 3, f),
+    [0, -11, 6, 8, 'c'],
+    [-1, -12, 5, 3, 'c'], /* Buckel */
+    [0, -11, 1, 7, 'u:L'],
+    [0, -4, 1, 1, 'u:C'], /* ausgefranster Saum */
+    [2, -3, 1, 1, 'C'],
+    [5, -4, 1, 1, 'u:C'],
+    [0, -7, 6, 1, 'u:b'], /* Strick als Gürtel */
+    [5, -9, 3, 1, 's'], /* Arm mit Klaue */
+    [8, -9, 1, 1, 'u:w'],
+    [3, -15, 4, 4, 's'], /* Kopf vorgestreckt */
+    [7, -14, 3, 2, 's'], /* Schnauze */
+    [7, -13, 3, 1, 'u:S'],
+    [10, -14, 1, 1, '#e8a0a8'], /* Nase */
+    [8, -12, 1, 1, 'u:w'], /* Nagezahn */
+    [6, -15, 1, 1, 'u:y'],
+    [2, -18, 3, 3, 's'], /* großes Ohr */
+    [3, -17, 1, 2, 'u:#d8a0a8'],
+    ...(hat ? [[1, -16, 4, 3, 'h'], [0, -14, 2, 4, 'h'], [1, -16, 2, 1, 'u:H']] : [[1, -16, 3, 3, 'K'], [0, -14, 2, 4, 'K']])
   ],
   lizard: (F, f, hat) => [
     [-4, -4, 4, 1, 's'], /* Schwanz */
