@@ -286,12 +286,13 @@ function cpxSpec(c, id) {
 }
 /* Bauteile p mit den Farben K ins Raster legen (auch vom Baukasten gebraucht, 60-baukasten.js).
    Reihenfolge: Umhang hinten, Schild, Rumpf, Kopf, Gesichtszüge, Haar, Dornen, Bart, Maske, Kopfbedeckung, Zier, Zeichen, Waffe.
-   fein: jedes Teil einzeln ins 64er-Raster heben und dort schichten (40-chrpix-fein.js) – so können Teile mit eigener
-   Feinzeichnung (f64, z. B. die Köpfe) andere Teile sauber überdecken und von ihnen überdeckt werden */
+   fein: jedes Teil einzeln ins 64er-Raster heben und dort schichten (40-chrpix-fein.js); a.teil merkt, welches Teil
+   wo zu sehen ist – dort setzt cpxKopfFein später den neu gezeichneten Kopf ein */
 function cpxMale(p, K, fein) {
   const N = CPX.n * (fein ? 2 : 1),
     a = new Array(N * N).fill(null);
   a.rolle = new Array(N * N).fill(null);
+  if (fein) a.teil = new Array(N * N).fill(null);
   a.kopf = p.head;
   const put = (k, f, v) => k && CPX_ART[k] && (fein ? cpxPutFein(a, k, K, f, v) : cpxPut(a, k, K, f, v));
   /* Augen unter Helm und Kapuze im Schatten – nur das Auge selbst bleibt hell */
@@ -326,10 +327,12 @@ function cpxMale(p, K, fein) {
 function cpxFinish(a0, p, K) {
   const fein = cpxFeinAn(),
     fertig = !fein ? a0 : a0.length > CPX.n * CPX.n ? (CPX_FEIN.duenn ? cpxDuenn(a0) : a0) : cpxFein(a0);
-  if (fein && K) cpxModell(fertig, K);
-  if (fein && p && K) cpxFeinTeile(fertig, p, K);
-  const src = fein ? cpxKlein(fertig, CPX_FEIN.n) : fertig,
-    N = Math.round(Math.sqrt(src.length)),
+  /* fein: im 64er-Raster geschichtet, auf CPX_FEIN.n verkleinert, Kopf dort neu gezeichnet, dann modelliert */
+  const src = fein ? cpxKlein(fertig, CPX_FEIN.n) : fertig;
+  if (fein && p && K) cpxKopfFein(src, p, K);
+  if (fein && K) cpxModell(src, K);
+  if (fein && p && K) cpxFeinTeile(src, p, K);
+  const N = Math.round(Math.sqrt(src.length)),
     a = src.map(c => c && cpxTone(c)),
     T = CPX_TONE,
     out = a.slice(),

@@ -1,18 +1,22 @@
-"""Köpfe der Charakterbilder im feinen Raster (64 × 64) erzeugen – Florens, 10.12.: „die gesichter an den von mir
-hochgeladenen paketen orientieren und neu zeichnen“ (Vorbild: Wyrmsun-Porträts, eigene Zeichnung).
+"""Köpfe der Charakterbilder im 48er-Raster neu zeichnen – Florens, 10.12.: „die gesichter an den von mir hochgeladenen
+paketen orientieren und neu zeichnen“ (Vorbild: Wyrmsun-Porträts, eigene Zeichnung), 22:05: „48, aber neu zeichnen.“
 
-Jeder Kopf entsteht aus wenigen Maßen (Umriss als Halbbreite je Zeile, Augen, Nase, Mund, Ohren, Zeichen des Volkes)
-und wird als linke Bildhälfte (32 Zeichen je Zeile, Farbrollen wie in 40-chrpix-art.js) nach
-src/kern/ui/40-chrpix-koepfe.js geschrieben (ERZEUGT – dort nicht von Hand ändern). Die Feinstufe (40-chrpix-fein.js)
-schattiert Haut und Haar danach in vielen Tonstufen und malt Augenweiß, Iris und Lippen.
+Die Bilder sind 48 × 48 (40-chrpix-fein.js, CPX_FEIN.n). Alle anderen Teile werden aus dem 32er-Raster gehoben; die
+Köpfe dagegen werden hier für 48 Punkte gezeichnet – aus wenigen Maßen (Umriss als Halbbreite je Zeile, Augen, Brauen,
+Nase, Mund, Ohren, Zeichen des Volkes). Ausgabe: linke Bildhälfte (24 Zeichen je Zeile, Farbrollen wie in
+40-chrpix-art.js) nach src/kern/ui/40-chrpix-koepfe.js (ERZEUGT – dort nicht von Hand ändern). Die Feinstufe schattiert
+Haut und Haar danach in Tonstufen und malt Augenweiß, Iris und Lippen.
 
 Aufruf:  python3 tools/portraet/koepfe.py            schreibt die JS-Datei
-         python3 tools/portraet/koepfe.py bild.png   dazu eine Vorschau aller Köpfe (8-fach)
-Neuer Kopf: Eintrag in KOEPFE (Name = Kopf-Baustein aus CPX_ART, der fein ersetzt wird)."""
+         python3 tools/portraet/koepfe.py bild.png   dazu eine Vorschau aller Köpfe (10-fach)
+Neuer Kopf: Eintrag in KOEPFE (Name = Kopf-Baustein aus CPX_ART, der im feinen Bild ersetzt wird)."""
 import sys, os
 
-W = 32  # halbe Breite
-MITTE = 31.5
+N = 48
+W = N // 2  # halbe Breite
+C = W - 1   # letzte Spalte vor der Mitte
+MITTE = W - 0.5
+HAUT = ('S', 's', 'z')
 
 
 def lin(knoten, y):
@@ -22,196 +26,164 @@ def lin(knoten, y):
     for (y0, w0), (y1, w1) in zip(knoten, knoten[1:]):
         if y0 <= y <= y1:
             return w0 + (w1 - w0) * (y - y0) / max(1, y1 - y0)
-    return None
-
-
-class Kopf:
-    def __init__(s):
-        s.g = {}
-
-    def setze(s, x, y, ch, nur_innen=False):
-        if 0 <= x < W and 0 <= y < 64:
-            if nur_innen and s.g.get((x, y)) not in ('S', 's', 'z'):
-                return
-            s.g[(x, y)] = ch
-
-    def innen(s, x, y):
-        return s.g.get((x, y)) is not None
-
-    def zeilen(s):
-        ys = sorted({y for (_, y) in s.g})
-        y0, y1 = ys[0], ys[-1]
-        return y0, [''.join(s.g.get((x, y), '.') for x in range(W)) for y in range(y0, y1 + 1)]
 
 
 def male(m):
-    k = Kopf()
-    # Umriss
-    for y in range(64):
+    g = {}
+
+    def setze(x, y, ch, nur_haut=False):
+        if 0 <= x < W and 0 <= y < N and (not nur_haut or g.get((x, y)) in HAUT):
+            g[(x, y)] = ch
+
+    for y in range(N):
         w = lin(m['umriss'], y)
-        if w is None:
-            continue
+        if w is not None:
+            for x in range(W):
+                if MITTE - x <= w:
+                    g[(x, y)] = 'S'
+    h0, h1, hw = m['hals']
+    for y in range(h0, h1 + 1):
         for x in range(W):
-            if MITTE - x <= w:
-                k.g[(x, y)] = 'S'
-    # Hals
-    for y in range(m['hals'][0], m['hals'][1] + 1):
-        for x in range(W):
-            if MITTE - x <= m['hals'][2] and (x, y) not in k.g:
-                k.g[(x, y)] = 'z' if y < m['hals'][0] + 3 else 's'
-    # Ohren: Liste von Punkten (Spalte, Zeile) als gefüllte Form
+            if MITTE - x <= hw and (x, y) not in g:
+                g[(x, y)] = 'z' if y < h0 + 2 else 's'
     for (x0, y0, x1, y1) in m.get('ohr', []):
         for y in range(y0, y1 + 1):
             for x in range(x0, x1 + 1):
-                if (x, y) not in k.g:
-                    k.g[(x, y)] = 's'
-    for (xs, y) in m.get('ohrspitze', []):  # Elfen-/Goblinohren: Zeile y von Spalte xs bis an den Kopf
+                g.setdefault((x, y), 's')
+    for (xs, y) in m.get('ohrspitze', []):  # spitze Ohren: Zeile y ab Spalte xs bis an den Kopf
         for x in range(xs, W):
-            if (x, y) in k.g and k.g[(x, y)] == 'S':
+            if g.get((x, y)) == 'S':
                 break
-            k.g[(x, y)] = 'S' if (x, y - 1) in k.g else 's'
+            g[(x, y)] = 'S' if (x, y - 1) in g else 's'
+    # Kiefer und Schläfen am Rand im Schatten
+    def am_rand(x, y):
+        return any((x + u, y + v) not in g for u, v in ((-1, 0), (0, 1)))
+    for (x, y), ch in list(g.items()):
+        if ch == 'S' and y > m['kiefer'] and am_rand(x, y):
+            g[(x, y)] = 's'
     ex, ey = m['auge']
-    # Schläfe und Kiefer im Schatten (Rand der Fläche)
-    rand = lambda x, y: any((x + u, y + v) not in k.g and x + u < W for u, v in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-    for (x, y), ch in list(k.g.items()):
-        if ch == 'S' and y > m['kiefer'] and rand(x, y):
-            k.g[(x, y)] = 's'
-    # Augenhöhle
-    rx, ry = m.get('hoehle', (3.6, 2.4))
-    for y in range(ey - 4, ey + 4):
-        for x in range(ex - 5, ex + 6):
-            d = ((x - ex - 0.5) / rx) ** 2 + ((y - ey - 0.3) / ry) ** 2
-            if d <= 1 and k.g.get((x, y)) == 'S':
-                k.g[(x, y)] = 'z' if y < ey else 's'
-    # Braue: Liste (dx, dy) relativ zum Auge
+    # Augenhöhle: Schatten unter der Braue und um das Auge
+    for (dx, dy) in m.get('hoehle', [(-1, -1), (0, -1), (1, -1), (2, -1), (-1, 1), (0, 1), (1, 1), (2, 1)]):
+        setze(ex + dx, ey + dy, 'z' if dy < 0 else 's', True)
     for (dx, dy) in m['braue']:
-        k.setze(ex + dx, ey + dy, m.get('braue_farbe', 'j'))
-    # Auge (2 × 2; Weiß, Lid, Iris malt die Feinstufe)
-    for u in (0, 1):
-        for v in (0, 1):
-            k.setze(ex + u, ey + v, 'e')
-    # Tränensack / Falten unter dem Auge
+        setze(ex + dx, ey + dy, m.get('braue_farbe', 'j'))
+    # Auge: Iris 2 × 1 (Weiß, Lid und Pupille malt die Feinstufe)
+    setze(ex, ey, 'e')
+    setze(ex + 1, ey, 'e')
     for (dx, dy, ch) in m.get('zeichen', []):
-        k.setze(ex + dx if dx is not None else 0, ey + dy, ch, nur_innen=True)
-    # Nase: Rücken hell, Flanke im Schatten, Spitze, Nasenloch, Schatten darunter
-    ny, nb = m['nase']  # Zeile der Spitze, halbe Breite
+        setze(ex + dx, ey + dy, ch, True)
+    # Nase: Flanke im Schatten, Spitze hell, Nasenflügel, Nasenloch, Schatten darunter
+    ny, nb = m['nase']
     for y in range(ey + 1, ny):
-        k.setze(31 - nb, y, 's', True)
-    for x in range(31 - nb - 1, 32):
-        k.setze(x, ny, 'S', True)
-    k.setze(31 - nb - 1, ny, 's', True)
-    k.setze(31 - nb, ny + 1, 'z', True)
-    k.setze(31 - nb + 1, ny + 1, 'o')
-    for x in range(31 - nb + 2, 32):
-        k.setze(x, ny + 1, 's', True)
-    for x in range(31 - nb, 32):
-        k.setze(x, ny + 2, 's', True)
+        setze(C - nb, y, 's', True)
+    setze(C - nb - 1, ny, 's', True)
+    for x in range(C - nb, W):
+        setze(x, ny, 'S', True)
+    setze(C - nb, ny + 1, 'o')
+    for x in range(C - nb + 1, W):
+        setze(x, ny + 1, 'z', True)
     # Falte Nase–Mund
     my, mb = m['mund']
-    for i, y in enumerate(range(ny + 1, my)):
-        k.setze(31 - nb - 2 - (1 if i > 1 else 0), y, 's', True)
-    # Mund: Lippenlinie und Unterlippe (die Feinstufe färbt)
-    for x in range(31 - mb, 32):
-        k.setze(x, my, 'r')
-    for x in range(31 - mb + 2, 32):
-        k.setze(x, my + 1, 'r')
+    if m.get('falte', True):
+        setze(C - nb - 1, ny + 1, 's', True)
+    # Mund: Lippenlinie, darunter die Unterlippe (die Feinstufe färbt beides)
+    for x in range(C - mb, W):
+        setze(x, my, 'r')
+    for x in range(C - mb + 2, W):
+        setze(x, my + 1, 'r')
     if m.get('lippen'):
-        for x in range(31 - mb + 1, 32):
-            k.setze(x, my - 1, 'r')
-    # Kinn
-    for x in range(28, 32):
-        k.setze(x, my + 3, 's', True)
-    # Eigenes des Volkes: Hauer, Zähne …
+        for x in range(C - mb + 2, W):
+            setze(x, my - 1, 'r')
+    if m.get('kinn'):
+        for x in range(C - 1, W):
+            setze(x, my + 3, 's', True)
     for (x, y, ch) in m.get('extra', []):
-        k.setze(x, y, ch)
-    # Umrisslinie (innen am Rand; zur Mitte hin nicht)
-    for (x, y) in list(k.g):
-        if any((x + u, y + v) not in k.g for u, v in ((-1, 0), (0, 1), (0, -1))) or (x + 1 < W and (x + 1, y) not in k.g):
-            if k.g[(x, y)] in ('S', 's', 'z'):
-                k.g[(x, y)] = 'o'
-    return k
+        setze(x, y, ch)
+    # Umrisslinie innen am Rand (zur Bildmitte hin nicht)
+    for (x, y) in list(g):
+        if g[(x, y)] in HAUT and any((x + u, y + v) not in g for u, v in ((-1, 0), (0, 1), (0, -1))):
+            g[(x, y)] = 'o'
+    ys = sorted({y for (_, y) in g})
+    return ys[0], [''.join(g.get((x, y), '.') for x in range(W)) for y in range(ys[0], ys[-1] + 1)]
 
 
-# Maße der Köpfe. umriss: (Zeile, Halbbreite) – Scheitel oben bei 10, Kinn bei 41–43 (wie die groben Köpfe ×2)
+# Maße: Scheitel bei 7–8, Augen bei 19, Mund bei 26, Kinn bei 31–32 (wie die groben Köpfe × 1,5)
 MANN = dict(
-    umriss=[(10, 5), (11, 9), (12, 12), (14, 14.5), (17, 16), (22, 16.5), (26, 16.5), (30, 16), (34, 14.5), (37, 12.5), (40, 9.5), (42, 6)],
-    hals=(40, 47, 7.5), kiefer=33, auge=(23, 25), hoehle=(3.8, 2.4),
-    braue=[(-3, -3), (-2, -3), (-1, -3), (0, -3), (1, -3), (2, -3), (-1, -4), (0, -4), (1, -4)],
-    nase=(31, 2), mund=(35, 5),
-    ohr=[(13, 23, 15, 31)],
-    zeichen=[(-1, 3, 's'), (0, 3, 's'), (1, 3, 's')])
+    umriss=[(7, 3), (8, 7), (9, 9), (11, 11), (14, 12), (19, 12.5), (23, 12), (26, 11), (28, 9.5), (30, 7), (32, 4)],
+    hals=(30, 35, 5.5), kiefer=24, auge=(17, 19),
+    braue=[(-1, -2), (0, -2), (1, -2), (2, -2), (-1, -3), (0, -3)],
+    nase=(23, 1), mund=(26, 3), ohr=[(10, 17, 11, 23)],
+    zeichen=[(0, 2, 's'), (1, 2, 's')])
 KOEPFE = {
     'headMan': MANN,
     'headWoman': dict(MANN,
-        umriss=[(10, 5), (11, 9), (12, 12), (14, 14), (17, 15.5), (22, 15.5), (26, 15.5), (30, 14.5), (34, 12.5), (37, 10), (40, 7), (41, 5)],
-        hals=(39, 47, 6.5), kiefer=34, braue=[(-3, -3), (-2, -4), (-1, -4), (0, -4), (1, -4), (2, -3)],
-        nase=(31, 1), mund=(35, 4), lippen=True, zeichen=[(-2, -1, 'o'), (2, -1, 'o')]),
+        umriss=[(7, 3), (8, 7), (9, 9), (11, 10.5), (14, 11.5), (19, 11.5), (23, 11), (26, 9.5), (28, 8), (30, 5.5), (31, 4)],
+        hals=(29, 35, 4.5), kiefer=25, braue=[(-1, -2), (0, -3), (1, -3), (2, -2)],
+        nase=(23, 0), mund=(26, 2), lippen=True, zeichen=[(-1, 0, 'o')]),
     'headElf': dict(MANN,
-        umriss=[(10, 5), (11, 8), (12, 11), (14, 13.5), (17, 14.5), (22, 15), (26, 15), (30, 14), (34, 12), (37, 9.5), (40, 7), (42, 5)],
-        hals=(40, 47, 6.5), kiefer=32, auge=(24, 25), hoehle=(3.6, 2),
-        braue=[(-3, -2), (-2, -3), (-1, -3), (0, -3), (1, -4), (2, -4)],
-        nase=(31, 1), mund=(35, 4), ohr=[],
-        ohrspitze=[(2, 20), (2, 21), (3, 22), (4, 23), (5, 24), (6, 25), (7, 26), (8, 27), (10, 28), (12, 29)]),
-    'headElfW': None,  # unten aus headElf
+        umriss=[(7, 3), (8, 6), (9, 8), (11, 10), (14, 11), (19, 11.5), (23, 11), (26, 9.5), (28, 8), (30, 5.5), (32, 4)],
+        hals=(30, 35, 4.5), kiefer=24, auge=(18, 19),
+        braue=[(-1, -1), (0, -2), (1, -2), (2, -3)],
+        nase=(23, 0), mund=(26, 2), ohr=[],
+        ohrspitze=[(1, 15), (2, 16), (2, 17), (3, 18), (4, 19), (5, 20), (6, 21), (8, 22)]),
     'headDwarf': dict(MANN,
-        umriss=[(10, 5), (11, 10), (12, 13), (14, 15.5), (17, 17), (22, 18), (26, 18), (30, 17.5), (34, 16), (37, 14), (40, 10), (42, 7)],
-        hals=(40, 47, 9), kiefer=31, auge=(22, 26), hoehle=(3.6, 2.2),
-        braue=[(-4, -3), (-3, -4), (-2, -4), (-1, -4), (0, -4), (1, -4), (2, -3), (3, -3), (-3, -3), (-2, -3), (-1, -3), (0, -3), (1, -3)],
-        braue_farbe='H', nase=(32, 3), mund=(36, 5), ohr=[(11, 23, 13, 31)]),
+        umriss=[(7, 3), (8, 7), (9, 10), (11, 12), (14, 13), (19, 13.5), (23, 13.5), (26, 12), (28, 10.5), (30, 8), (32, 5)],
+        hals=(30, 35, 7), kiefer=23, auge=(16, 20),
+        braue=[(-2, -2), (-1, -2), (0, -2), (1, -2), (2, -2), (-1, -3), (0, -3), (1, -3)],
+        braue_farbe='H', nase=(24, 2), mund=(27, 3), ohr=[(8, 17, 10, 23)]),
     'headOrc': dict(MANN,
-        umriss=[(10, 5), (11, 10), (12, 13), (14, 16), (17, 17.5), (22, 18.5), (26, 19), (30, 19), (34, 18.5), (37, 17), (40, 14), (42, 10)],
-        hals=(40, 47, 11), kiefer=30, auge=(22, 26), hoehle=(3.4, 2),
-        braue=[(-4, -2), (-3, -2), (-2, -2), (-1, -2), (0, -2), (1, -2), (2, -2), (-3, -3), (-2, -3), (-1, -3), (0, -3), (1, -3), (2, -3)],
-        braue_farbe='z', nase=(31, 3), mund=(37, 8), ohr=[(9, 21, 12, 27)],
-        extra=[(25, 34, 'w'), (25, 35, 'w'), (26, 35, 'w'), (25, 36, 'w'), (26, 36, 'w'), (28, 36, 'w'), (30, 36, 'w')]),
+        umriss=[(7, 3), (8, 7), (9, 10), (11, 12), (14, 13), (19, 14), (23, 14.5), (26, 14), (28, 13), (30, 10.5), (32, 7)],
+        hals=(30, 35, 8.5), kiefer=22, auge=(16, 20), hoehle=[(-1, -1), (0, -1), (1, -1), (2, -1), (2, 1)],
+        braue=[(-2, -1), (-1, -2), (0, -2), (1, -2), (2, -2), (3, -1), (-1, -1)],
+        braue_farbe='z', nase=(23, 2), mund=(28, 6), ohr=[(7, 16, 9, 21)],
+        extra=[(18, 26, 'w'), (18, 27, 'w'), (19, 27, 'w'), (21, 28, 'w'), (23, 28, 'w')]),
     'headGoblin': dict(MANN,
-        umriss=[(12, 5), (13, 9), (14, 12), (16, 14), (20, 15), (25, 15), (29, 14), (33, 12), (36, 10), (39, 7), (41, 5)],
-        hals=(39, 47, 6), kiefer=31, auge=(24, 26), hoehle=(3.4, 2),
-        braue=[(-3, -3), (-2, -3), (-1, -2), (0, -2), (1, -1)], braue_farbe='z',
-        nase=(32, 2), mund=(35, 7), ohr=[],
-        ohrspitze=[(4, 18), (4, 19), (5, 20), (6, 21), (7, 22), (8, 23), (9, 24), (10, 25), (12, 26), (14, 27)],
-        extra=[(26, 35, 'w'), (28, 35, 'w'), (30, 35, 'w')]),
+        umriss=[(9, 3), (10, 7), (11, 9), (13, 10.5), (16, 11.5), (20, 11.5), (23, 10.5), (26, 9), (28, 7), (30, 4)],
+        hals=(29, 35, 4.5), kiefer=23, auge=(18, 20),
+        braue=[(-1, -2), (0, -2), (1, -1), (2, -1)], braue_farbe='z',
+        nase=(24, 1), mund=(26, 5), ohr=[],
+        ohrspitze=[(2, 14), (3, 15), (3, 16), (4, 17), (5, 18), (6, 19), (7, 20), (9, 21)],
+        extra=[(19, 26, 'w'), (21, 26, 'w')]),
 }
 KOEPFE['headElfW'] = dict(KOEPFE['headElf'],
-    umriss=[(10, 5), (11, 8), (12, 11), (14, 13.5), (17, 14.5), (22, 14.5), (26, 14.5), (30, 13.5), (34, 11.5), (37, 9), (40, 6.5), (41, 5)],
-    braue=[(-3, -3), (-2, -4), (-1, -4), (0, -4), (1, -4), (2, -3)], lippen=True, zeichen=[(-2, -1, 'o'), (2, -1, 'o')])
-# Abwandlungen der Menschen: alt (Falten, hohle Wangen), jung (glatt), hager, breit
-KOEPFE['headOld'] = dict(MANN, zeichen=MANN['zeichen'] + [(-2, 4, 's'), (-1, 4, 's'), (None, -8, 's'), (None, -10, 's')] +
-    [(x, -9, 's') for x in range(-3, 6)] + [(-4, 7, 's'), (-4, 8, 's'), (-3, 9, 's')])
-KOEPFE['headYoung'] = dict(MANN, umriss=[(10, 5), (11, 9), (12, 12), (14, 14.5), (17, 15.5), (22, 16), (26, 16), (30, 15), (34, 13), (37, 11), (40, 8), (41, 5)],
-    zeichen=[], mund=(35, 4), braue=MANN['braue'][:6])
-KOEPFE['headGaunt'] = dict(MANN, umriss=[(10, 5), (11, 8), (12, 11), (14, 13.5), (17, 15), (22, 15), (26, 14.5), (30, 13.5), (34, 12), (37, 10.5), (40, 8), (42, 5)],
-    zeichen=MANN['zeichen'] + [(-4, 6, 'z'), (-4, 7, 'z'), (-3, 8, 'z'), (-3, 9, 's')])
-KOEPFE['headBroad'] = dict(MANN, umriss=[(10, 6), (11, 10), (12, 13), (14, 15.5), (17, 17), (22, 18), (26, 18), (30, 18), (34, 17), (37, 15), (40, 12), (42, 8)],
-    hals=(40, 47, 10), nase=(31, 3), mund=(35, 6), auge=(22, 25))
+    umriss=[(7, 3), (8, 6), (9, 8), (11, 10), (14, 11), (19, 11), (23, 10.5), (26, 9), (28, 7), (30, 5), (31, 4)],
+    braue=[(-1, -2), (0, -3), (1, -3), (2, -2)], lippen=True, zeichen=[(-1, 0, 'o')])
+# Abwandlungen der Menschen: alt (Falten, Tränensäcke), jung (glatt), hager (hohle Wangen), breit
+KOEPFE['headOld'] = dict(MANN, kinn=True, zeichen=MANN['zeichen'] + [(-1, 2, 's'), (-1, -6, 's'), (0, -6, 's'), (1, -6, 's'), (2, -6, 's'),
+    (0, -8, 's'), (1, -8, 's'), (-2, 5, 's'), (-2, 6, 's')])
+KOEPFE['headYoung'] = dict(MANN, umriss=[(7, 3), (8, 7), (9, 9), (11, 11), (14, 12), (19, 12), (23, 11.5), (26, 10), (28, 8.5), (30, 6), (31, 4)],
+    zeichen=[], mund=(26, 2), braue=MANN['braue'][:4])
+KOEPFE['headGaunt'] = dict(MANN, umriss=[(7, 3), (8, 6), (9, 8), (11, 10), (14, 11), (19, 11.5), (23, 10.5), (26, 9.5), (28, 8.5), (30, 6.5), (32, 4)],
+    zeichen=MANN['zeichen'] + [(-3, 4, 'z'), (-3, 5, 'z'), (-2, 6, 's')])
+KOEPFE['headBroad'] = dict(MANN, umriss=[(7, 4), (8, 8), (9, 10), (11, 12), (14, 13), (19, 13.5), (23, 13.5), (26, 13), (28, 11.5), (30, 9), (32, 6)],
+    hals=(30, 35, 7.5), nase=(23, 2), mund=(26, 4), auge=(16, 19))
 
 
 def js(koepfe):
-    out = ['/* Autobattler · Köpfe der Charakterbilder im feinen Raster (64 × 64), ERZEUGT von tools/portraet/koepfe.py –',
-           '   nicht von Hand ändern. Vorbild: Wyrmsun-Porträts (Florens, 10.12.), eigene Zeichnung. Je Kopf die linke Hälfte',
-           '   (32 Zeichen, gespiegelt); ersetzt im feinen Raster den groben Baustein gleichen Namens (40-chrpix-fein.js, f64). */']
+    out = ['/* Autobattler · Köpfe der Charakterbilder im 48er-Raster, ERZEUGT von tools/portraet/koepfe.py – nicht von Hand',
+           '   ändern. Vorbild: Wyrmsun-Porträts (Florens, 10.12.), eigene Zeichnung. Je Kopf die linke Hälfte (24 Zeichen,',
+           '   gespiegelt); ersetzt im feinen Bild den groben Baustein gleichen Namens (40-chrpix-fein.js, cpxKopfFein). */']
     for name, m in koepfe.items():
-        y0, L = male(m).zeilen()
-        out.append(f"if (CPX_ART.{name}) CPX_ART.{name}.f64 = {{ y: {y0}, L: [")
+        y0, L = male(m)
+        out.append(f"if (CPX_ART.{name}) CPX_ART.{name}.f48 = {{ y: {y0}, L: [")
         out.append(',\n'.join(f"  '{r}'" for r in L))
         out.append('] };')
     return '\n'.join(out) + '\n'
 
 
-def vorschau(koepfe, datei):
+def vorschau(koepfe, datei, s=10):
     from PIL import Image
     F = {'S': (214, 170, 136), 's': (170, 128, 100), 'z': (120, 84, 66), 'o': (18, 12, 12), 'e': (80, 140, 220), 'r': (120, 40, 40),
          'j': (60, 40, 30), 'H': (150, 90, 40), 'w': (232, 224, 208)}
-    n = len(koepfe)
-    im = Image.new('RGB', (n * 66 * 8, 64 * 8), (30, 34, 40))
-    for i, (name, m) in enumerate(koepfe.items()):
-        k = male(m)
-        for (x, y), ch in k.g.items():
-            for xx in (x, 63 - x):
-                c = F.get(ch, (255, 0, 255))
-                for u in range(8):
-                    for v in range(8):
-                        im.putpixel((i * 66 * 8 + xx * 8 + u, y * 8 + v), c)
+    im = Image.new('RGB', (len(koepfe) * (N + 2) * s, N * s), (30, 34, 40))
+    for i, m in enumerate(koepfe.values()):
+        y0, L = male(m)
+        for j, row in enumerate(L):
+            for x, ch in enumerate(row):
+                if ch == '.':
+                    continue
+                for xx in (x, N - 1 - x):
+                    im.paste(F.get(ch, (255, 0, 255)), (i * (N + 2) * s + xx * s, (y0 + j) * s, i * (N + 2) * s + xx * s + s, (y0 + j) * s + s))
     im.save(datei)
 
 

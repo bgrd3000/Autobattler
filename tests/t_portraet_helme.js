@@ -27,11 +27,11 @@ chk(dick<f64.filter(c=>c==='#120c0c').length*0.4,'Umrisslinien nicht klobig ('+d
 // Feinteile landen im Bild
 const p={...cpxSpec(c0,3).p,hat:'helmZwRune'},K=cpxSpec(c0,3).K,ohne=cpxFinish(cpxMale(p,K,true)),mit=cpxFinish(cpxMale(p,K,true),p,K);
 chk(JSON.stringify(ohne)!==JSON.stringify(mit),'Feinteile (Runen) werden gesetzt');
-// neu gezeichnete Köpfe (tools/portraet/koepfe.py): fein, mit Augen und Mund, innerhalb des groben Umrisses
+// neu gezeichnete Köpfe im 48er-Raster (tools/portraet/koepfe.py), mit Augen und Mund
 const KF=['headMan','headWoman','headElf','headElfW','headDwarf','headOrc','headGoblin','headOld','headYoung','headGaunt','headBroad'];
-chk(KF.every(k=>CPX_ART[k].f64&&CPX_ART[k].f64.L.every(r=>r.length===32)&&CPX_ART[k].f64.L.join('').includes('e')&&CPX_ART[k].f64.L.join('').includes('r')),'feine Köpfe mit Augen und Mund ('+KF.length+')');
+chk(KF.every(k=>CPX_ART[k].f48&&CPX_ART[k].f48.L.every(r=>r.length===24)&&CPX_ART[k].f48.L.join('').includes('e')&&CPX_ART[k].f48.L.join('').includes('r')),'feine Köpfe mit Augen und Mund ('+KF.length+')');
 {const cm=Object.keys(CHR).find(c=>{const B=cpxSpec(c,1);return B&&B.p.head==='headMan';});
- const B=cpxSpec(cm,1),m=cpxModell(cpxDuenn(cpxMale({...B.p,hat:null,shade:false},B.K,true)),B.K);chk(m.includes(cpxHex('#e8e0d0',0.82)),'Augenweiß im Gesicht ('+cm+')');}
+ const B=cpxSpec(cm,1),P={...B.p,hat:null,shade:false},sm=cpxKlein(cpxMale(P,B.K,true),CPX_FEIN.n);cpxKopfFein(sm,P,B.K);const m=cpxModell(sm,B.K);chk(m.includes(cpxHex('#e8e0d0',0.82)),'Augenweiß im Gesicht ('+cm+')');}
 // Baukasten malt dasselbe feine Bild
 chk(bauRaster(bauAusHeld(Object.keys(HERO)[0])).length===cpxN()*cpxN(),'Baukasten im feinen Raster');
 }

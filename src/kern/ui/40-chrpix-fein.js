@@ -72,6 +72,7 @@ function cpxDuenn(b) {
       else if (farbig(T) && U === CPX_UMR) (o[y * M + x] = T), (orl[y * M + x] = br[(y - 1) * M + x]);
     }
   o.rolle = orl;
+  o.teil = b.teil;
   o.kopf = b.kopf;
   return o;
 }
@@ -82,51 +83,63 @@ function cpxKlein(b, n) {
   if (n >= M) return b;
   const o = new Array(n * n).fill(null),
     r = new Array(n * n).fill(null),
+    t = new Array(n * n).fill(null),
     q = i => Math.min(M - 1, Math.floor(((i + 0.5) * M) / n));
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
       const j = q(y) * M + q(x);
       o[y * n + x] = b[j];
       r[y * n + x] = b.rolle ? b.rolle[j] : null;
+      if (b.teil) t[y * n + x] = b.teil[j];
     }
   o.rolle = r;
+  if (b.teil) o.teil = t;
   o.kopf = b.kopf;
   return o;
 }
 const cpxFeinAn = () => typeof CPX_FEIN !== 'undefined' && CPX_FEIN.an;
-/* Teil k im feinen Raster auf a (64 × 64) schichten: eigene Feinzeichnung f64 oder das grobe Teil verdoppelt */
+/* Teil k im feinen Raster auf a (64 × 64) schichten (das grobe Teil verdoppelt); a.teil merkt, welches Teil wo liegt */
 function cpxPutFein(a, k, K, f, v) {
-  const A = CPX_ART[k],
-    M = CPX.n * 2;
-  if (A.f64) {
-    /* Feinzeichnung nur innerhalb des groben Umrisses – so passen Kapuzen, Helme und Haare wie bisher */
-    const N = CPX.n,
-      grob = new Array(N * N).fill(null);
-    grob.rolle = new Array(N * N).fill(null);
-    cpxPut(grob, k, K, f, v);
-    const F = A.f64,
-      set = (x, y, ch) => {
-        if (ch === '.' || x < 0 || y < 0 || x >= M || y >= M || !grob[(y >> 1) * N + (x >> 1)]) return;
-        if (f) ch = f(ch, x >> 1, y >> 1);
-        const c = cpxCol(ch, K);
-        if (c) (a[y * M + x] = c), (a.rolle[y * M + x] = ch);
-      };
-    F.L.forEach((row, j) => {
-      for (let i = 0; i < row.length; i++) {
-        set(i, F.y + j, row[i]);
-        set(M - 1 - i, F.y + j, CPX_DARK[row[i]] || row[i]);
-      }
-    });
-    return;
-  }
-  const N = CPX.n,
+  const M = CPX.n * 2,
+    N = CPX.n,
     s = new Array(N * N).fill(null);
   s.rolle = new Array(N * N).fill(null);
   cpxPut(s, k, K, f, v);
   const h = cpxHoch(s);
-  for (let i = 0; i < M * M; i++) if (h[i]) (a[i] = h[i]), (a.rolle[i] = h.rolle[i]);
+  for (let i = 0; i < M * M; i++) if (h[i]) (a[i] = h[i]), (a.rolle[i] = h.rolle[i]), a.teil && (a.teil[i] = k);
 }
-
+/* Kopf im 48er-Raster neu gezeichnet (f48, tools/portraet/koepfe.py): ersetzt den verkleinerten Kopf überall dort, wo er
+   noch zu sehen ist – Haar, Helm, Bart und Kapuze bleiben darüber. Unter Helmen liegen die Augen wie bisher im Schatten. */
+function cpxKopfFein(b, p, K) {
+  const A = p && CPX_ART[p.head],
+    n = Math.round(Math.sqrt(b.length));
+  if (!A || !A.f48 || n !== 48 || !b.teil) return b;
+  const F = A.f48,
+    dim = { S: 's', s: 'z', w: 'z' },
+    schatten = p.shade && !p.mask,
+    neu = new Array(n * n).fill(undefined);
+  F.L.forEach((row, j) => {
+    for (let i = 0; i < row.length; i++) {
+      const y = F.y + j;
+      neu[y * n + i] = row[i];
+      neu[y * n + n - 1 - i] = CPX_DARK[row[i]] || row[i];
+    }
+  });
+  for (let i = 0; i < n * n; i++) {
+    if (b.teil[i] !== p.head) continue;
+    let ch = neu[i];
+    if (!ch || ch === '.') {
+      b[i] = null;
+      b.rolle[i] = null;
+      continue;
+    }
+    const y32 = Math.floor(((i / n) | 0) * 32 / n);
+    if (schatten && y32 >= 9 && y32 <= 14 && dim[ch]) ch = dim[ch];
+    const c = cpxCol(ch, K);
+    if (c) (b[i] = c), (b.rolle[i] = ch);
+  }
+  return b;
+}
 /* ---------- Gesichter modellieren (Florens, 10.12.: „die gesichter an den … paketen orientieren und neu zeichnen“) ----------
    Vorbild Wyrmsun-Porträts: Haut und Haar in vielen Tonstufen statt drei, weiche Übergänge im Raster (geordnetes Dithering),
    Licht von oben links mit warmem Schatten, Augen mit Weiß, Iris und dunklem Lid. Die Form kommt aus dem Umriss jeder
@@ -226,8 +239,9 @@ function cpxAugen(b, K, M) {
     if (R[i] !== 'e' || fertig.has(i)) continue;
     const x = i % M,
       y = (i / M) | 0;
-    /* Block des Auges (oben links = erster Fund) */
-    [0, 1].forEach(u => [0, 1].forEach(v => fertig.add((y + v) * M + x + u)));
+    /* Block des Auges (oben links = erster Fund): 2 × 2 (grob gehoben) oder 2 × 1 (neu gezeichnete Köpfe) */
+    const hoch = R[i + M] === 'e' ? 2 : 1;
+    for (let v = 0; v < hoch; v++) [0, 1].forEach(u => fertig.add((y + v) * M + x + u));
     /* links im Bild liegt das linke Auge: Weiß zur Schläfe hin breiter */
     const links = x < M / 2,
       aussen = links ? -1 : 2,
@@ -237,8 +251,10 @@ function cpxAugen(b, K, M) {
     set(x + innen, y, cpxHex(weiss, 0.8));
     set(x, y, links ? iris : pupille);
     set(x + 1, y, links ? pupille : iris);
-    set(x, y + 1, cpxHex(iris, 0.7));
-    set(x + 1, y + 1, cpxHex(iris, 0.55));
+    if (hoch === 2) {
+      set(x, y + 1, cpxHex(iris, 0.7));
+      set(x + 1, y + 1, cpxHex(iris, 0.55));
+    }
   }
 }
 /* Mund: aus dem groben Block (2 feine Zeilen) wird eine dunkle Lippenlinie über einer helleren Unterlippe */
@@ -255,13 +271,16 @@ function cpxMund(b, K, M) {
 const C_OHNE = b => !!b.kopf && CPX_MODELL.ohneWeiss.test(b.kopf);
 /* Feinteile der Bausteine p (fein: [[x, y, Zeichen]] im 64er-Raster; bei sym gespiegelt) aufs feine Raster setzen */
 function cpxFeinTeile(b, p, K) {
-  const M = CPX.n * 2,
+  const M = Math.round(Math.sqrt(b.length)),
+    sk = M / (CPX.n * 2),
     ks = [p.back, p.body, p.head, p.hair, p.beard, p.mask, p.hat, p.top, ...(p.x || []), p.gear];
   for (const k of ks) {
     const A = k && CPX_ART[k];
     if (!A || !A.fein) continue;
-    for (const [x, y, ch] of A.fein) {
-      const c = cpxCol(ch, K);
+    for (const [x0, y0, ch] of A.fein) {
+      const x = Math.floor(x0 * sk),
+        y = Math.floor(y0 * sk),
+        c = cpxCol(ch, K);
       if (!c) continue;
       const set = (xx, cc) => {
         if (xx >= 0 && xx < M && y >= 0 && y < M && b[y * M + xx]) b[y * M + xx] = cc;
