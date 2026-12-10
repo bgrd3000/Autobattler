@@ -24,21 +24,21 @@
   margin: 8px 0;
   padding: 7px 10px;
   border: 5px solid #6b4a2b;
-  border-radius: 5px;
+  border-radius: 0;
   background: radial-gradient(ellipse at 30% 20%, #ffffff0d, #0000 60%), #263029;
   box-shadow: inset 0 0 0 1px #2a1d14, inset 0 0 16px #000a, 0 0 0 1px #2a1d14, 0 2px 0 #0007;
-  color: #e9e6dc;
+  color: var(--ink);
 }
 .stafel .note,
 .stafel p {
   margin: 3px 0;
-  color: #e3dfd2;
+  color: var(--gold-h);
   font-size: 12.5px;
   line-height: 1.35;
 }
 .stafel b,
 .stafel strong {
-  color: #f6e7a8;
+  color: var(--gold-h);
 }
 /* Ende Schmiede-Wahl */
 /* Steine überall (42-inv.js; Florens, 9.12.) ------------------------------------
@@ -146,7 +146,7 @@ body[data-inv] #fbBtn {
   right: 4px;
   bottom: 2px;
   height: 10px;
-  border-radius: 3px;
+  border-radius: 0;
   background: #000a;
   box-shadow: 0 0 0 1px #ffffff1f;
   overflow: hidden;
@@ -154,7 +154,7 @@ body[data-inv] #fbBtn {
 .dpc .xpb u {
   display: block;
   height: 100%;
-  background: #2f7fb8;
+  background: var(--eis);
 }
 .dpc .xpb b {
   position: absolute;
@@ -166,7 +166,7 @@ body[data-inv] #fbBtn {
   text-shadow: 0 1px 0 #000;
 }
 .dpc .xpb.voll u {
-  background: #a8801c;
+  background: var(--gold-d);
 }
 /* im kleinen Aufstell-Chip nur Sterne, keine EP-Zahl (zu eng) */
 .dpc .bwm.xpneu {
@@ -187,12 +187,12 @@ body[data-inv] #fbBtn {
 /* Ende Fehlerrunde Einheitenbaum */
 /* Beute-Vielfalt (33-beute-arten.js, 33-beute-wagnis.js): Wagnis-Feld, Weg in eine ferne Landschaft, Kundschafterbericht */
 .scard .rwd.wag {
-  color: #ffb08a;
-  border-left: 3px solid #d0542a;
+  color: var(--gold-h);
+  border-left: 3px solid var(--rot);
   padding-left: 6px;
 }
 .scard .rwd.weg {
-  color: #9fd4ff;
+  color: var(--eis-h);
 }
 .kund {
   display: block;
@@ -200,7 +200,7 @@ body[data-inv] #fbBtn {
   padding: 4px 8px;
   font-size: 14px;
   line-height: 1.4;
-  border-left: 3px solid #6aa6d8;
+  border-left: 3px solid var(--eis);
   background: rgba(106, 166, 216, 0.12);
 }
 /* Ende Beute-Vielfalt */
@@ -246,24 +246,24 @@ body[data-bt='units'] #opts .opt .bpz .bps {
 .bpg {
   flex: none;
   padding: 1px 4px;
-  border-radius: 4px;
+  border-radius: 0;
   font: 700 11px/14px system-ui, sans-serif;
   font-style: normal;
   background: #5a4a32;
-  color: #eadcb8;
+  color: var(--gold-h);
   box-shadow: 0 0 0 1px #00000066;
 }
 .bpg.t2 {
   background: #aab3bf;
-  color: #161a20;
+  color: var(--s1);
 }
 .bpg.t3,
 .bpg.t4 {
-  background: #d9a441;
+  background: var(--gold);
   color: #1a1408;
 }
 .bpg.t4 {
-  box-shadow: 0 0 0 1px #00000066, 0 0 6px #ffcf5c;
+  box-shadow: 0 0 0 1px #00000066, 0 0 6px var(--gold-h);
 }
 .bpi {
   flex: none;
@@ -282,8 +282,8 @@ body[data-bt='units'] #opts .opt .bpz .bps {
   touch-action: manipulation;
 }
 .bpi.on {
-  border-color: #f2c64c;
-  color: #f2c64c;
+  border-color: var(--gold);
+  color: var(--gold);
 }
 body[data-bt='units'] #opts .opt.bpo em.pv {
   max-width: 420px;
@@ -303,13 +303,13 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   font-size: 12.5px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #d8c49a;
+  color: var(--gold-h);
 }
 .al.alk .alsec > h4::after {
   content: '';
   flex: 1 1 auto;
   height: 1px;
-  background: linear-gradient(90deg, #d8c49a66, #0000);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--gold-h) 40%, transparent), #0000);
 }
 .al.alk .alsec > h4 small {
   overflow: hidden;
@@ -330,11 +330,11 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
   grid-auto-rows: 62px;
   padding: 0 4px;
-  border-radius: 6px;
+  border-radius: 0;
   background:
-    repeating-linear-gradient(180deg, #0000 0 54px, #7a5634 54px 57px, #4a321d 57px 60px, #0000 60px 62px),
+    repeating-linear-gradient(180deg, #0000 0 54px, var(--gold-d) 54px 57px, #4a321d 57px 60px, #0000 60px 62px),
     linear-gradient(180deg, #2a1f17cc, #1f1711cc);
-  box-shadow: inset 0 0 0 1px #6b543355;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold-d) 33%, transparent);
 }
 .alrf {
   position: relative;
@@ -346,7 +346,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   min-width: 0;
   padding: 2px 1px 1px;
   border: 0;
-  border-radius: 6px 6px 0 0;
+  border-radius: 0;
   background: none;
   color: var(--ink);
   font: inherit;
@@ -367,7 +367,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   white-space: nowrap;
   font-size: 10px;
   line-height: 1.2;
-  color: #e6dcc6;
+  color: var(--gold-h);
 }
 .alrf .alrs {
   position: absolute;
@@ -378,8 +378,8 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   opacity: 0.6;
 }
 .alrf.sel {
-  background: #f2c64c2e;
-  box-shadow: inset 0 0 0 2px #f2c64c;
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  box-shadow: inset 0 0 0 2px var(--gold);
 }
 /* Stab: schmale Zeile – Porträt, Name, „wählen“; Wirkung als kleiner Aufklapper darunter */
 .al.alk .alr.als {
@@ -388,8 +388,8 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   align-items: center;
   gap: 3px 6px;
   padding: 3px 5px;
-  border-color: #c9973a55;
-  background: #c9973a0d;
+  border-color: color-mix(in srgb, var(--gold) 33%, transparent);
+  background: color-mix(in srgb, var(--gold) 5%, transparent);
 }
 .al.alk .alr.als .alch,
 .al.alk .alr.als .alch.pick {
@@ -486,7 +486,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   color: var(--mut);
 }
 .al.alk .almore.kopf.on {
-  color: #f2c64c;
+  color: var(--gold);
 }
 .al.alk .altiles {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
@@ -512,7 +512,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   gap: 0;
   padding: 2px 2px 1px;
   border: 2px solid #6b4a2a;
-  border-radius: 4px;
+  border-radius: 0;
   background: linear-gradient(180deg, #2b3330, #222a27);
   box-shadow: inset 0 1px 3px #0008, 0 1px 0 #ffffff14;
 }
@@ -534,12 +534,12 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 .al.alk .alv.altf .alvc b {
   font-size: 14px;
   line-height: 1.1;
-  color: #f1ece0;
+  color: var(--ink);
 }
 .al.alk .alv.altf .alvc.up b {
-  color: #a6e6a0;
+  color: var(--gut-h);
 }
 .al.alk .alv.altf .alvc.dn b {
-  color: #ff9d8f;
+  color: var(--rot-h);
 }
 /* Ende Rüsten kompakt */

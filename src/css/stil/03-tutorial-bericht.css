@@ -9,7 +9,7 @@
   padding: 12px 14px 10px;
   background: var(--pn);
   border: 2px solid var(--br);
-  border-radius: 12px;
+  border-radius: 0;
   box-shadow: 0 10px 30px #000c;
   font-size: 15px;
   line-height: 1.4;
@@ -62,7 +62,7 @@
 .tutpill {
   padding: 8px 14px;
   border: 2px solid var(--br);
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--pn);
   box-shadow: 0 6px 18px #000c;
   cursor: pointer;
@@ -70,13 +70,13 @@
 .tut-hl {
   outline: 3px solid var(--br) !important;
   outline-offset: 3px;
-  border-radius: 8px;
-  box-shadow: 0 0 0 7px #d2a24f33;
+  border-radius: 0;
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--gold) 20%, transparent);
   scroll-margin: 120px;
 }
 .startP .stbig.tutnew {
   border-color: var(--br);
-  box-shadow: 0 0 0 2px #d2a24f55;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 33%, transparent);
 }
 @media (max-width: 700px) {
   .tutp {
@@ -98,8 +98,8 @@
 /* Tross beim Aufstellen: eine Zeile je Heeresvorteil */
 .tross {
   width: 100%;
-  border: 1px solid var(--ln, #5a2a30);
-  border-radius: 10px;
+  border: 1px solid var(--ln, var(--rot));
+  border-radius: 0;
   padding: 8px 10px;
   display: grid;
   gap: 6px;
@@ -132,7 +132,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 2px 10px;
   padding: 6px 0;
-  border-top: 1px solid var(--ln, #5a2a30);
+  border-top: 1px solid var(--ln, var(--rot));
   font-size: 13px;
 }
 .abr small {
@@ -146,9 +146,9 @@
   display: inline-block;
   font-size: 12px;
   font-weight: 700;
-  color: #1a0a0d;
+  color: var(--s0);
   background: var(--br);
-  border-radius: 999px;
+  border-radius: 0;
   padding: 2px 9px;
   margin-bottom: 6px;
 }
@@ -156,7 +156,7 @@
 /* Schlachtplan: Vorschau beim Aufstellen, Aufgabenzeichen am Feldzeichen, Empfehlung im Strategie-Fenster */
 .plan .pla {
   fill: none;
-  stroke: #f2c64c;
+  stroke: var(--gold);
   stroke-width: 0.9;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -169,14 +169,14 @@
   stroke-width: 1.6;
 }
 .plan .plh {
-  fill: #f2c64c;
+  fill: var(--gold);
 }
 .plan .plt {
   font-size: 2.7px;
   font-weight: 700;
-  fill: #ffe9a8;
+  fill: var(--gold-h);
   paint-order: stroke;
-  stroke: #1a0a0d;
+  stroke: var(--s0);
   stroke-width: 0.7px;
 }
 .btk {
@@ -189,9 +189,9 @@
   text-align: center;
   font-size: 10px;
   font-weight: 700;
-  color: #1a0a0d;
-  background: #f2c64c;
-  border-radius: 7px;
+  color: var(--s0);
+  background: var(--gold);
+  border-radius: 0;
 }
 .btk:empty {
   display: none;
@@ -202,16 +202,16 @@
 .scard .sw {
   font-size: 12.5px;
   font-weight: 600;
-  color: color-mix(in srgb, #35b04a 62%, var(--ink)); /* mischt sich zur Schriftfarbe des Themas: hell auf dunklen, dunkel auf hellen Karten */
+  color: color-mix(in srgb, var(--gut) 62%, var(--ink)); /* mischt sich zur Schriftfarbe des Themas: hell auf dunklen, dunkel auf hellen Karten */
 }
 .scard .sw.no {
-  color: color-mix(in srgb, #d8452f 62%, var(--ink));
+  color: color-mix(in srgb, var(--rot) 62%, var(--ink));
 }
 .scard .sh small.rec {
-  background: #2f7d4f;
+  background: var(--gut);
   color: #fff !important; /* das Pixel-Thema färbt small sonst gedämpft */
   font-size: 12px;
-  border-radius: 999px;
+  border-radius: 0;
   padding: 1px 7px;
   font-weight: 700;
 }
@@ -242,7 +242,7 @@
   font-size: 13px;
 }
 .rsvh b.todo {
-  color: #f2c64c;
+  color: var(--gold);
 }
 .rsvh small {
   color: var(--mut);
@@ -261,7 +261,7 @@
   gap: 1px;
   padding: 3px 2px 2px;
   border: 1px solid var(--ln);
-  border-radius: 8px;
+  border-radius: 0;
   background: #00000033;
   color: inherit;
   font: inherit;
@@ -272,7 +272,7 @@
 }
 .rsvc.sel {
   border-color: var(--br);
-  background: #d2a24f33;
+  background: color-mix(in srgb, var(--gold) 20%, transparent);
   box-shadow: 0 0 0 1px var(--br);
 }
 .rsvc .ti svg {
@@ -369,14 +369,14 @@
 }
 /* seltene Einheiten (18-rare.js): Marke auf der Karte, Meldung beim Bauen */
 .tag.rtag {
-  color: #c9a0ff;
-  border-color: #c9a0ff;
+  color: var(--magie-h);
+  border-color: var(--magie-h);
 }
 .rmsg {
-  color: #e2c9ff;
+  color: var(--magie-h);
 }
 .rmsg b {
-  color: #c9a0ff;
+  color: var(--magie-h);
 }
 /* Seltenheit der Alchemie-Ergebnisse (14-names.js): Schild in der Farbe der Stufe */
 em.rar {
@@ -405,9 +405,9 @@ em.rar {
   line-height: 1.5;
   padding: 0 6px;
   margin: 1px 5px 1px 0;
-  border-radius: 9px;
-  background: #d2a24f33;
-  border: 1px solid #d2a24f;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--gold) 20%, transparent);
+  border: 1px solid var(--gold);
   color: var(--br);
   white-space: nowrap;
   vertical-align: middle;
@@ -423,7 +423,7 @@ em.rar {
   font-style: normal;
   line-height: 1.5;
   padding: 0 4px;
-  border-radius: 4px;
+  border-radius: 0;
   background: #0003;
   border: 1px solid var(--ln);
   color: var(--mut);
@@ -442,7 +442,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 .hpk .genw {
   display: block;
   margin-top: 4px;
-  color: #ffcf6a;
+  color: var(--gold-h);
   font-size: 13px;
   line-height: 1.3;
   font-style: normal;
@@ -456,8 +456,8 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   text-align: center;
   position: relative;
   overflow: hidden auto;
-  border-color: #c9a0ff;
-  box-shadow: 0 0 0 2px #c9a0ff44, 0 0 34px #b07cffaa, 0 14px 40px #000c;
+  border-color: var(--magie-h);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--magie-h) 27%, transparent), 0 0 34px color-mix(in srgb, var(--magie) 67%, transparent), 0 14px 40px #000c;
   animation: rareIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 .rwin .rkick {
@@ -465,13 +465,13 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #ffd76a;
+  color: var(--gold-h);
 }
 .rwin h2 {
   margin: 0 0 4px;
   font-size: 18px;
-  color: #e2c9ff;
-  text-shadow: 0 0 12px #b07cff;
+  color: var(--magie-h);
+  text-shadow: 0 0 12px var(--magie);
 }
 .rwin h3 {
   margin: 4px 0 0;
@@ -490,7 +490,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   width: 64px;
   height: 64px;
   display: block;
-  filter: drop-shadow(0 0 10px #c9a0ff) drop-shadow(0 0 22px #b07cff88);
+  filter: drop-shadow(0 0 10px var(--magie-h)) drop-shadow(0 0 22px color-mix(in srgb, var(--magie) 53%, transparent));
   animation: rarePulse 1.8s ease-in-out infinite;
 }
 .rwin .rtok .ti svg {
@@ -501,10 +501,10 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   justify-content: center;
 }
 .rwin .rab {
-  color: #e2c9ff;
+  color: var(--magie-h);
 }
 .rwin .rab b {
-  color: #c9a0ff;
+  color: var(--magie-h);
 }
 .rwin .rok {
   width: 100%;
@@ -523,14 +523,14 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   top: -8%;
   font-style: normal;
   font-size: 18px;
-  color: #ffd76a;
+  color: var(--gold-h);
   opacity: 0;
   animation: rareFall 2.6s linear infinite;
 }
 .rwin .rsp i:nth-child(1) { left: 8%; }
-.rwin .rsp i:nth-child(2) { left: 28%; animation-delay: 0.7s; color: #c9a0ff; }
+.rwin .rsp i:nth-child(2) { left: 28%; animation-delay: 0.7s; color: var(--magie-h); }
 .rwin .rsp i:nth-child(3) { left: 50%; animation-delay: 1.4s; }
-.rwin .rsp i:nth-child(4) { left: 72%; animation-delay: 0.3s; color: #c9a0ff; }
+.rwin .rsp i:nth-child(4) { left: 72%; animation-delay: 0.3s; color: var(--magie-h); }
 .rwin .rsp i:nth-child(5) { left: 90%; animation-delay: 1.9s; }
 @keyframes rareIn {
   from {
@@ -577,7 +577,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   gap: 10px;
   padding: 8px 10px;
   border: 1px solid #ffffff1a;
-  border-radius: 8px;
+  border-radius: 0;
   background: #00000024;
 }
 .lbp {
@@ -620,39 +620,39 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   padding: 10px 12px;
 }
 .lbr.top1 {
-  border-color: #f2c64c;
-  background: #f2c64c1c;
-  box-shadow: 0 0 10px #f2c64c40;
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 11%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 25%, transparent);
 }
 .lbr.top2 {
-  border-color: #cdd5e0;
-  background: #cdd5e014;
+  border-color: var(--eis-h);
+  background: color-mix(in srgb, var(--eis-h) 8%, transparent);
 }
 .lbr.top3 {
-  border-color: #c98a4a;
-  background: #c98a4a17;
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 9%, transparent);
 }
 .lbr.top1 .lbp {
-  background: #f2c64c;
-  border-color: #f2c64c;
+  background: var(--gold);
+  border-color: var(--gold);
   color: #2a1a08;
 }
 .lbr.top2 .lbp {
-  background: #cdd5e0;
-  border-color: #cdd5e0;
-  color: #1e2430;
+  background: var(--eis-h);
+  border-color: var(--eis-h);
+  color: var(--s2);
 }
 .lbr.top3 .lbp {
-  background: #c98a4a;
-  border-color: #c98a4a;
+  background: var(--gold);
+  border-color: var(--gold);
   color: #24140a;
 }
 .lbr.top1 .lbs {
   font-size: 24px;
-  color: #f2c64c;
+  color: var(--gold);
 }
 .lbr.me {
-  outline: 2px dashed var(--br, #e6b04a);
+  outline: 2px dashed var(--br, var(--gold));
   outline-offset: 2px;
 }
 /* Trophäen (33-trophaeen.js): Leiste in der Bestenliste, Trophäensaal am Ende; Stufenfarben wie die besten Drei */
@@ -670,18 +670,18 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   font-size: 13px;
   font-style: normal;
   border: 1px solid currentColor;
-  border-radius: 3px;
+  border-radius: 0;
   background: #00000040;
 }
 .tphk.s1 {
-  color: #c98a4a;
+  color: var(--gold);
 }
 .tphk.s2 {
-  color: #cdd5e0;
+  color: var(--eis-h);
 }
 .tphk.s3 {
-  color: #f2c64c;
-  box-shadow: 0 0 6px #f2c64c55;
+  color: var(--gold);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--gold) 33%, transparent);
 }
 .tphk.tphm {
   width: auto;
@@ -709,7 +709,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   gap: 8px;
   padding: 4px 8px;
   border: 1px solid #ffffff1a;
-  border-radius: 6px;
+  border-radius: 0;
   background: #00000024;
   text-align: left;
 }
@@ -737,7 +737,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   flex-direction: column;
   align-items: center;
   padding: 6px 4px;
-  border-radius: 8px;
+  border-radius: 0;
   background: #00000024;
   border: 1px solid #ffffff14;
   text-align: center;
@@ -779,12 +779,12 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   z-index: 60;
 }
 .smin.rwin.hwin {
-  border-color: #ffd34a;
-  box-shadow: 0 0 0 2px #ffd34a55, 0 0 34px #ffc23aaa, 0 14px 40px #000c;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 33%, transparent), 0 0 34px color-mix(in srgb, var(--gold) 67%, transparent), 0 14px 40px #000c;
 }
 .hwin h2 {
-  color: #ffe9a8;
-  text-shadow: 0 0 12px #ffb02e;
+  color: var(--gold-h);
+  text-shadow: 0 0 12px var(--gold);
 }
 .hwin .rtok {
   gap: 8px;
@@ -792,40 +792,40 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 .hwin .rtok svg {
   width: 64px;
   height: 64px;
-  filter: drop-shadow(0 0 10px #ffd34a) drop-shadow(0 0 22px #ffb02e88);
+  filter: drop-shadow(0 0 10px var(--gold)) drop-shadow(0 0 22px color-mix(in srgb, var(--gold) 53%, transparent));
   animation: rarePulse 1.8s ease-in-out infinite;
 }
 .hwin .rab {
-  color: #fff0c4;
+  color: var(--ink);
   text-align: left;
 }
 .hwin .rab b {
-  color: #ffd34a;
+  color: var(--gold);
 }
 .hwin .hlore {
   font-style: italic;
-  color: var(--mu, #c9bca4);
+  color: var(--mu, var(--gold-h));
 }
 .hspec {
   display: block;
   margin-top: 4px;
   padding: 3px 6px;
-  border: 1px solid #ffd34a;
-  border-radius: 6px;
-  background: #ffd34a1f;
-  color: #ffe9a8;
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  color: var(--gold-h);
   font-size: 12px;
   line-height: 1.3;
 }
 .hpk {
   display: block;
-  color: #ffe9a8;
+  color: var(--gold-h);
   font-size: 11px;
   line-height: 1.3;
 }
 .pki:has(.hpk) {
-  border-color: #ffd34a;
-  box-shadow: 0 0 0 1px #ffd34a66, 0 0 14px #ffc23a66;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent), 0 0 14px color-mix(in srgb, var(--gold) 40%, transparent);
 }
 /* Ereignisse zwischen den Schlachten (33-events.js) */
 .evw .evt {
@@ -854,8 +854,8 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   opacity: 0.45;
 }
 .tag.evtag {
-  border-color: #c8a24a;
-  color: #ffe9a8;
+  border-color: var(--gold);
+  color: var(--gold-h);
 }
 /* Verzauberung mit Einzelmodellen auf der Grafik-Engine: der Schein geht von den Figuren aus (48-gfx-glow.js),
    der Block selbst leuchtet nicht mehr. Ohne Einzelmodelle bleibt der Rahmen (.tk.mag oben).
@@ -907,7 +907,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   font-size: 13px;
 }
 .dpn.todo {
-  color: #f2c64c;
+  color: var(--gold);
 }
 .dpm {
   flex: 1;
@@ -973,11 +973,11 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 }
 /* steht auf dem Feld: goldener Rand und Haken; Reserve bleibt neutral */
 .dpc.on {
-  border-color: #d2a24f;
-  background: #d2a24f1f;
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
 }
 .dpc.sel {
-  box-shadow: 0 0 0 2px #f0c75e, 0 0 10px #f0c75e88;
+  box-shadow: 0 0 0 2px var(--gold), 0 0 10px color-mix(in srgb, var(--gold) 53%, transparent);
 }
 .dpc small {
   white-space: normal;
@@ -1011,13 +1011,13 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   top: 2px;
   font-size: 11px;
   font-weight: 700;
-  color: #8fd18a;
+  color: var(--gut);
 }
 .dpc .dph {
   right: 3px;
   top: 16px;
   font-size: 10px;
-  color: #f2c64c;
+  color: var(--gold);
 }
 /* gewählte Einheit auf der Karte deutlich: pulsierender Ring ums Feldzeichen */
 [data-st='deploy'] .tk.sel .tin {
@@ -1025,7 +1025,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 }
 @keyframes dpSel {
   50% {
-    filter: drop-shadow(0 0 5px #f0c75e) drop-shadow(0 0 2px #fff);
+    filter: drop-shadow(0 0 5px var(--gold)) drop-shadow(0 0 2px #fff);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1058,10 +1058,10 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 .dzui button {
   width: 36px;
   height: 36px;
-  border: 1px solid #f2c64c88;
-  border-radius: 7px;
-  background: #1a2228e0;
-  color: #f3e6cf;
+  border: 1px solid color-mix(in srgb, var(--gold) 53%, transparent);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--s2) 88%, transparent);
+  color: var(--ink);
   font: 700 18px/1 sans-serif;
   cursor: pointer;
 }
@@ -1140,7 +1140,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   .dzui button {
     width: 32px;
     height: 32px;
-    background: #1a2228c4;
+    background: color-mix(in srgb, var(--s2) 77%, transparent);
   }
 }
 @media (max-width: 600px) {
@@ -1184,20 +1184,20 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 :root body .scard.spec,
 .mapt.spec {
   /* Umriss statt Rand: die Oberflächen zeichnen den Rand als Bild und würden eine Randfarbe überdecken */
-  outline: 2px solid #ffd34a;
+  outline: 2px solid var(--gold);
   outline-offset: 1px;
-  box-shadow: 0 0 14px #ffd34a88, inset 0 0 18px #ffd34a1c;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 53%, transparent), inset 0 0 18px color-mix(in srgb, var(--gold) 11%, transparent);
   animation: specGlow 2.4s ease-in-out infinite;
 }
 .mapt.spec .hspec {
   margin: 0 0 6px;
 }
 .bwrap.spec {
-  box-shadow: 0 0 0 2px #ffd34a, 0 0 16px #ffd34a99, 0 14px 34px #000a;
+  box-shadow: 0 0 0 2px var(--gold), 0 0 16px color-mix(in srgb, var(--gold) 60%, transparent), 0 14px 34px #000a;
 }
 @keyframes specGlow {
   50% {
-    box-shadow: 0 0 22px #ffd34acc, inset 0 0 18px #ffd34a2e;
+    box-shadow: 0 0 22px color-mix(in srgb, var(--gold) 80%, transparent), inset 0 0 18px color-mix(in srgb, var(--gold) 18%, transparent);
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,7 @@
 /* Startbildschirm (47-start.js, 47-start-bg.js): gezeichnete Burg als Hintergrund, Titel, Hauptmenü, Völker.
    Nach den Oberflächen geladen; Knöpfe behalten .btn, damit jede Oberfläche sie wie gewohnt zeichnet. */
 body.startOn .startP {
-  background: #0d1022;
+  background: var(--s1);
 }
 .startP .stbg {
   position: fixed;
@@ -19,7 +19,7 @@ body.startOn .startP {
 /* Unterseiten (Was ist neu, Bestenliste, Beenden) auf dunkler Tafel über dem Bild */
 .startP .stc > .stbox {
   background: rgba(14, 11, 12, 0.82);
-  border-radius: 10px;
+  border-radius: 0;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
   margin: 4vh auto;
   max-width: 640px;
@@ -42,13 +42,13 @@ body.startOn .startP {
   animation: sthIn 0.9s ease-out both;
 }
 .startP .sth-title h1 {
-  font-family: 'Grenze Gotisch', 'Pixelify Sans', Georgia, serif;
+  font-family: var(--pix);
   font-weight: 600;
   font-size: clamp(48px, 11vw, 112px) !important;
   line-height: 1;
   margin: 0 !important;
   letter-spacing: 0.02em;
-  background: linear-gradient(180deg, #fff2c8 0%, #f2c64c 45%, #a86a1e 100%);
+  background: linear-gradient(180deg, var(--ink) 0%, var(--gold) 45%, var(--gold-d) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent !important;
@@ -58,7 +58,7 @@ body.startOn .startP {
 }
 .sth-title p {
   margin: 6px 0 0;
-  color: #e8d8b8;
+  color: var(--gold-h);
   font-size: clamp(13px, 2.2vw, 17px);
   letter-spacing: 0.32em;
   text-transform: uppercase;
@@ -70,7 +70,7 @@ body.startOn .startP {
   flex-direction: column;
   gap: 10px;
   padding: 14px;
-  border-radius: 10px;
+  border-radius: 0;
   background: rgba(12, 9, 10, 0.62);
   box-shadow:
     0 0 0 1px rgba(242, 198, 76, 0.25),
@@ -96,7 +96,7 @@ body.startOn .startP {
 }
 .sth .stfoot .ver,
 .sth .stfoot .credit {
-  color: #cbbfa8;
+  color: var(--gold-h);
   text-shadow: 0 1px 2px #000;
 }
 
@@ -275,7 +275,7 @@ body.startOn #burgBg {
 .startP .sth-title h1 {
   background:
     linear-gradient(105deg, transparent 42%, #ffffffd9 50%, transparent 58%) 220% 0 / 220% 100% no-repeat,
-    linear-gradient(180deg, #fff2c8 0%, #f2c64c 45%, #a86a1e 100%);
+    linear-gradient(180deg, var(--ink) 0%, var(--gold) 45%, var(--gold-d) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   animation: sthShine 7s 1.4s ease-in-out infinite;
@@ -306,12 +306,12 @@ body.startOn #burgBg {
   animation-delay: 0.49s;
 }
 :root body .startP .stbig.tutnew {
-  box-shadow: 0 0 0 1px #f2c64c66, 0 0 14px #f2c64c55;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent), 0 0 14px color-mix(in srgb, var(--gold) 33%, transparent);
   animation: sthIn 0.5s 0.33s ease-out both, sthNew 2.6s 1s ease-in-out infinite;
 }
 @keyframes sthNew {
   50% {
-    box-shadow: 0 0 0 1px #f2c64caa, 0 0 22px #f2c64c99;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 67%, transparent), 0 0 22px color-mix(in srgb, var(--gold) 60%, transparent);
   }
 }
 @media (prefers-reduced-motion: reduce) {

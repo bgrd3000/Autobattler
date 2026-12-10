@@ -283,13 +283,13 @@ for (const f in VOLK) if (VOLK[f].flag) FLAG[f] = VOLK[f].flag;
 function bannerSVG(t, side, st, el0) {
   const T = U[t],
     fac = tokFac(T, side),
-    rim = T.king ? '#f2c64c' : T.rare ? RIMR : RIM[T.tier] || '#b07a3a',
+    rim = T.king ? '#e8c46a' : T.rare ? RIMR : RIM[T.tier] || '#b07a3a',
     ic = armF(side).ic /* Armee-Farbe, 40-armeefarbe.js */,
     fl = armF(side).fl,
     bd = badgeOf(t),
     mi = T.icon ? 'u-' + T.icon : baseOf(t),
     E = T.el || (el0 && EL[el0] ? el0 : '');
-  let h = `<svg viewBox="0 0 40 56"><rect x="4.2" y="3" width="2.4" height="52" rx="1" fill="#3a2414"/><rect x="4" y="5.2" width="34.5" height="2" rx="1" fill="#3a2414"/><circle cx="5.4" cy="3" r="2.6" fill="${rim}" stroke="#2a1216" stroke-width=".8"/>`;
+  let h = `<svg viewBox="0 0 40 56"><rect x="4.2" y="3" width="2.4" height="52" rx="1" fill="#3a2414"/><rect x="4" y="5.2" width="34.5" height="2" rx="1" fill="#3a2414"/><circle cx="5.4" cy="3" r="2.6" fill="${rim}" stroke="#161d1f" stroke-width=".8"/>`;
   /* Fahnentuch in eigener Gruppe: weht auf dem Spielfeld (CSS .tk .flg), Takt je Fahne versetzt */
   h += `<g class="flg" style="animation-delay:-${(zufallBild() * 3).toFixed(2)}s">`;
   h += `<path d="${FLAG[fac] || 'M7 7H37V34H7Z'}" fill="${fl}" stroke="${rim}" stroke-width="1.7" stroke-linejoin="round"/>`;
@@ -301,10 +301,10 @@ function bannerSVG(t, side, st, el0) {
       ? `<path d="M10 33L35 9.5" stroke="${rim}" stroke-width="2.6" stroke-linecap="round"/><use href="#${mi}" x="8.5" y="9" width="14" height="14" style="color:${ic}"/><use href="#${bd}" x="22.5" y="19" width="13" height="13" style="color:${ic}"/>`
       : `<use href="#${T.king && FSH[fac] ? 'camp-' + fac : baseOf(t)}" x="11" y="9.5" width="22" height="22" style="color:${ic};--kb:${fl}"/>`;
   if (st > 1)
-    h += `<text x="22" y="${bd ? 37 : 36}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#f2c64c" stroke="#2a1216" stroke-width="1.5" paint-order="stroke">${sternTxt(st)}</text>`;
+    h += `<text x="22" y="${bd ? 37 : 36}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#e8c46a" stroke="#161d1f" stroke-width="1.5" paint-order="stroke">${sternTxt(st)}</text>`;
   if (E)
     [...new Set(E)].slice(0, 2).forEach((c, i) => {
-      h += `<circle cx="${34 - i * 7}" cy="10.5" r="3.4" fill="${EL[c].c}" stroke="#2a1216" stroke-width=".9"/>`;
+      h += `<circle cx="${34 - i * 7}" cy="10.5" r="3.4" fill="${EL[c].c}" stroke="#161d1f" stroke-width=".9"/>`;
     });
   return h + '</g></svg>';
 }
@@ -323,10 +323,10 @@ const relSVG = (ic, c, id, q) => {
   }
   const sx = (k % ISPR.cols) * 32,
     sy = ((k / ISPR.cols) | 0) * 32;
-  return `<svg viewBox="0 0 40 40" class="isp"><rect x="2" y="2" width="36" height="36" rx="6" fill="#1e1a18" stroke="${q ? rarOf(q).c : c}" stroke-width="${q ? 2.2 : 1.6}" stroke-opacity="${q ? 1 : 0.8}"/><svg x="4" y="4" width="32" height="32" style="width:32px;height:32px;overflow:hidden;filter:none" viewBox="${sx} ${sy} 32 32"><image href="css/ui/items.png" width="${ISPR.cols * 32}" height="${ISPR.rows * 32}" style="image-rendering:pixelated"/></svg></svg>`;
+  return `<svg viewBox="0 0 40 40" class="isp"><rect x="2" y="2" width="36" height="36" fill="#1d2628" stroke="${q ? rarOf(q).c : c}" stroke-width="${q ? 2.2 : 1.6}" stroke-opacity="${q ? 1 : 0.8}"/><svg x="4" y="4" width="32" height="32" style="width:32px;height:32px;overflow:hidden;filter:none" viewBox="${sx} ${sy} 32 32"><image href="css/ui/items.png" width="${ISPR.cols * 32}" height="${ISPR.rows * 32}" style="image-rendering:pixelated"/></svg></svg>`;
 };
 const relSym = (ic, c, q) =>
-    `<svg viewBox="0 0 40 40">${q ? `<circle cx="20" cy="20" r="18.6" fill="none" stroke="${rarOf(q).c}" stroke-width="2.6"/>` : ''}<rect x="5" y="5" width="30" height="30" rx="7" transform="rotate(45 20 20)" fill="#2a1216" stroke="${c}" stroke-width="2.2"/><use href="#${icRef(ic)}" x="10" y="10" width="20" height="20" style="color:${c}"/></svg>`;
+    `<svg viewBox="0 0 40 40">${q ? `<circle cx="20" cy="20" r="18.6" fill="none" stroke="${rarOf(q).c}" stroke-width="2.6"/>` : ''}<rect x="5" y="5" width="30" height="30" transform="rotate(45 20 20)" fill="#161d1f" stroke="${c}" stroke-width="2.2"/><use href="#${icRef(ic)}" x="10" y="10" width="20" height="20" style="color:${c}"/></svg>`;
 const itemSVG = it =>
     it.type === 'st'
       ? gemSVG(it)
@@ -350,7 +350,7 @@ const stoneBody = (q, c) => {
   if (q === 3)
     return `${hex}<polygon points="20,4 34,12.5 20,18 6,12.5" fill="#fff" opacity=".45"/><polygon points="6,27.5 20,36 34,27.5 20,22" fill="#000" opacity=".2"/><path d="M20 4V18M6 12.5l14 5.5 14-5.5M6 27.5L20 22l14 5.5M20 22v14" fill="none" stroke="#fff" stroke-width=".7" opacity=".55"/><polygon points="20,4 34,12.5 34,27.5 20,36 6,27.5 6,12.5" fill="none" stroke="#e8edf2" stroke-width="1.2"/>`;
   const oct = '13,4 27,4 36,13 36,27 27,36 13,36 4,27 4,13';
-  return `${q > 6 ? `<circle cx="20" cy="20" r="19.5" fill="${c}" opacity=".35"/><circle cx="20" cy="20" r="19.5" fill="none" stroke="#fff3c4" stroke-width=".8" stroke-dasharray="1.5 2.5"/>` : ''}<polygon points="${oct}" fill="${c}"/><polygon points="13,4 27,4 36,13 29,15 11,15 4,13" fill="#fff" opacity=".5"/><polygon points="4,27 13,36 27,36 36,27 29,25 11,25" fill="#000" opacity=".22"/><path d="M11 15h18v10H11zM13 4l-2 11M27 4l2 11M4 13l7 2M36 13l-7 2M4 27l7-2M36 27l-7-2M13 36l-2-11M27 36l2-11" fill="none" stroke="#fff" stroke-width=".6" opacity=".6"/><polygon points="${oct}" fill="none" stroke="#f2c64c" stroke-width="${q > 6 ? 2.4 : 1.8}"/>`;
+  return `${q > 6 ? `<circle cx="20" cy="20" r="19.5" fill="${c}" opacity=".35"/><circle cx="20" cy="20" r="19.5" fill="none" stroke="#fff3c4" stroke-width=".8" stroke-dasharray="1.5 2.5"/>` : ''}<polygon points="${oct}" fill="${c}"/><polygon points="13,4 27,4 36,13 29,15 11,15 4,13" fill="#fff" opacity=".5"/><polygon points="4,27 13,36 27,36 36,27 29,25 11,25" fill="#000" opacity=".22"/><path d="M11 15h18v10H11zM13 4l-2 11M27 4l2 11M4 13l7 2M36 13l-7 2M4 27l7-2M36 27l-7-2M13 36l-2-11M27 36l2-11" fill="none" stroke="#fff" stroke-width=".6" opacity=".6"/><polygon points="${oct}" fill="none" stroke="#e8c46a" stroke-width="${q > 6 ? 2.4 : 1.8}"/>`;
 };
 /* Pixelbild eines Steins aus css/ui/res.png (40-resspr.js); k = 'e1' … oder Element-Kennung */
 const resImg = (k, x, y, w) => {
@@ -371,12 +371,12 @@ const GQC = ['#8a8580', '#8a8580', '#4cbf5a', '#3d8bff', '#b05cff', '#ff9a1f', '
 const gemPix = (st, k) => {
   const q = stQ(st),
     ring = GQC[Math.min(q, GQC.length - 1)];
-  return `<svg viewBox="0 0 40 40">${st.el ? `<circle cx="20" cy="19" r="19.5" fill="${EL[st.el].c}" opacity=".45"/>` : ''}${q > 3 ? `<rect x="1.5" y=".5" width="37" height="37" rx="7" fill="${ring}" opacity="${q > 6 ? 0.45 : 0.28}"/>` : ''}<rect x="4" y="3" width="32" height="32" rx="${q > 3 ? 4 : 7}" fill="#1e1a18" stroke="${ring}" stroke-width="${q > 3 ? 3 : 2.4}"/>${resImg(k, 6, 4, 28)}${q > 3 ? `<text x="20" y="38.5" text-anchor="middle" font-size="9" font-weight="800" font-family="sans-serif" fill="#ffe9a8" stroke="#2a1216" stroke-width="2.2" paint-order="stroke">${q}</text>` : [...Array(q)].map((_, i) => `<circle cx="${20 + (i - (q - 1) / 2) * 6}" cy="36" r="2.2" fill="#ffe9a8" stroke="#2a1216" stroke-width=".8"/>`).join('')}</svg>`;
+  return `<svg viewBox="0 0 40 40">${st.el ? `<circle cx="20" cy="19" r="19.5" fill="${EL[st.el].c}" opacity=".45"/>` : ''}${q > 3 ? `<rect x="1.5" y=".5" width="37" height="37" fill="${ring}" opacity="${q > 6 ? 0.45 : 0.28}"/>` : ''}<rect x="4" y="3" width="32" height="32" fill="#1d2628" stroke="${ring}" stroke-width="${q > 3 ? 3 : 2.4}"/>${resImg(k, 6, 4, 28)}${q > 3 ? `<text x="20" y="38.5" text-anchor="middle" font-size="9" font-weight="800" font-family="sans-serif" fill="#ffe9a8" stroke="#161d1f" stroke-width="2.2" paint-order="stroke">${q}</text>` : [...Array(q)].map((_, i) => `<circle cx="${20 + (i - (q - 1) / 2) * 6}" cy="36" r="2.2" fill="#ffe9a8" stroke="#161d1f" stroke-width=".8"/>`).join('')}</svg>`;
 };
 /* veredelte Element-Steine (19-refine.js): ein Punkt je Güte unter dem Stein */
 const elPips = st =>
   stQ(st) > 1
-    ? [...Array(stQ(st))].map((_, i) => `<circle cx="${20 + (i - (stQ(st) - 1) / 2) * 6}" cy="35" r="2.2" fill="#ffe9a8" stroke="#2a1216" stroke-width=".8"/>`).join('')
+    ? [...Array(stQ(st))].map((_, i) => `<circle cx="${20 + (i - (stQ(st) - 1) / 2) * 6}" cy="35" r="2.2" fill="#ffe9a8" stroke="#161d1f" stroke-width=".8"/>`).join('')
     : '';
 const gemSVG = st => {
   const c = RES[st.k].c,
@@ -386,15 +386,15 @@ const gemSVG = st => {
     return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15.5" fill="${c}" opacity=".35"/><circle cx="20" cy="20" r="15.5" fill="none" stroke="${c}" stroke-width="1.6"/>${resImg(pk, 7, 7, 26)}${elPips(st)}</svg>`;
   if (pk) return gemPix(st, pk);
   if (E)
-    return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="${c}"/><circle cx="15" cy="14" r="5" fill="#fff" opacity=".35"/><use href="#ic-${E}" x="11" y="11" width="18" height="18" style="color:${['t', 'v', 'a'].includes(E) ? '#f4ead2' : '#2a1216'}"/>${elPips(st)}</svg>`;
-  return `<svg viewBox="0 0 40 40">${st.el ? `<polygon points="20,1 37,11 37,29 20,39 3,29 3,11" fill="${EL[st.el].c}" opacity=".55"/>` : ''}${stoneBody(stQ(st), c)}<text x="20" y="25" text-anchor="middle" font-size="11" font-weight="800" font-family="sans-serif" fill="#1a0a0dcc">${stName(st).slice(0, 2)}</text>${RES[st.k].el ? '' : stQ(st) > 3 ? `<text x="20" y="36.5" text-anchor="middle" font-size="9" font-weight="800" font-family="sans-serif" fill="#ffe9a8" stroke="#2a1216" stroke-width="2.2" paint-order="stroke">${stQ(st)}</text>` : [...Array(stQ(st))].map((_, i) => `<circle cx="${20 + (i - (stQ(st) - 1) / 2) * 6}" cy="33" r="2.2" fill="#ffe9a8" stroke="#2a1216" stroke-width=".8"/>`).join('')}${(st.n || 1) > 1 ? `<text x="35" y="12" text-anchor="end" font-size="10" font-weight="800" font-family="sans-serif" fill="#fff" stroke="#2a1216" stroke-width="2.5" paint-order="stroke">×${st.n}</text>` : ''}${st.el ? `<circle cx="30" cy="30" r="8" fill="#2a1216" stroke="${EL[st.el].c}" stroke-width="1.5"/><use href="#ic-${st.el}" x="25" y="25" width="10" height="10" style="color:${EL[st.el].c}"/>` : ''}</svg>`;
+    return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="${c}"/><circle cx="15" cy="14" r="5" fill="#fff" opacity=".35"/><use href="#ic-${E}" x="11" y="11" width="18" height="18" style="color:${['t', 'v', 'a'].includes(E) ? '#f4ead2' : '#161d1f'}"/>${elPips(st)}</svg>`;
+  return `<svg viewBox="0 0 40 40">${st.el ? `<polygon points="20,1 37,11 37,29 20,39 3,29 3,11" fill="${EL[st.el].c}" opacity=".55"/>` : ''}${stoneBody(stQ(st), c)}<text x="20" y="25" text-anchor="middle" font-size="11" font-weight="800" font-family="sans-serif" fill="#0f1416cc">${stName(st).slice(0, 2)}</text>${RES[st.k].el ? '' : stQ(st) > 3 ? `<text x="20" y="36.5" text-anchor="middle" font-size="9" font-weight="800" font-family="sans-serif" fill="#ffe9a8" stroke="#161d1f" stroke-width="2.2" paint-order="stroke">${stQ(st)}</text>` : [...Array(stQ(st))].map((_, i) => `<circle cx="${20 + (i - (stQ(st) - 1) / 2) * 6}" cy="33" r="2.2" fill="#ffe9a8" stroke="#161d1f" stroke-width=".8"/>`).join('')}${(st.n || 1) > 1 ? `<text x="35" y="12" text-anchor="end" font-size="10" font-weight="800" font-family="sans-serif" fill="#fff" stroke="#161d1f" stroke-width="2.5" paint-order="stroke">×${st.n}</text>` : ''}${st.el ? `<circle cx="30" cy="30" r="8" fill="#161d1f" stroke="${EL[st.el].c}" stroke-width="1.5"/><use href="#ic-${st.el}" x="25" y="25" width="10" height="10" style="color:${EL[st.el].c}"/>` : ''}</svg>`;
 };
 const gem = (st, a, i, sel, off, n, ns) =>
   `<button class="gem${sel ? ' sel' : ''}${off ? ' off' : ''}${isRare(st) ? ' rare' : ''}" data-a="${a}" data-v="${i}" aria-label="${itName(st)}">${itemSVG(st)}${n > 1 || ns > 1 ? `<b class="gct">${ns ? ns + '/' : '×'}${n}</b>` : ''}<small>${st.type === 'rel' ? RELI[st.r].n : stName(st)}</small></button>`;
 /* Charakter-Plakette: Rang-Farbe am Rand */
 /* id: Kennung des Charakters im Heer – eigenes Porträt je Charakter (40-chrpix-vielfalt.js) */
 const chSVG = (c, noPic, id) =>
-  `<svg viewBox="0 0 40 40"><rect x="1.5" y="1.5" width="37" height="37" rx="3" fill="#2a1216" stroke="${['', '#b07a3a', '#d3d9e1', '#f2c64c'][CHR[c].rk]}" stroke-width="3"/>${(!noPic && (crePic(c, 4, 4, 32) || chPix(c, 3, 3, 34, id))) || `<use href="#${CHR[c].ic}" x="9" y="9" width="22" height="22" style="color:#f3e6cf"/>`}</svg>`;
+  `<svg viewBox="0 0 40 40"><rect x="1.5" y="1.5" width="37" height="37" fill="#161d1f" stroke="${['', '#b07a3a', '#d3d9e1', '#e8c46a'][CHR[c].rk]}" stroke-width="3"/>${(!noPic && (crePic(c, 4, 4, 32) || chPix(c, 3, 3, 34, id))) || `<use href="#${CHR[c].ic}" x="9" y="9" width="22" height="22" style="color:#f3e6cf"/>`}</svg>`;
 /* Knopf-Symbole: Aktion → Symbol im Sprite (index.html) */
 
 /* Einheitentyp = Rolle im Kampf (roleOf): kleines Symbol */

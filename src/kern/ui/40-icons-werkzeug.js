@@ -1,5 +1,5 @@
 /* Autobattler · Grafiken: Plaketten, Steine, Symbole */
-const RIM = ['', '#b07a3a', '#d3d9e1', '#f2c64c'];
+const RIM = ['', '#b07a3a', '#d3d9e1', '#e8c46a'];
 const EIC = { f: '#4a1205', i: '#0c2a52', b: '#1d3340', r: '#2a1a0c', d: '#e6d8ff' };
 MK.forEach(k => (EIC[k] = '#1c0e0a'));
 /* Eigene Symbole für Einheiten, die sich bisher ein Symbol teilten (Kombis erben sie als Grundsymbol) */
@@ -37,7 +37,7 @@ const FSH = {};
 for (const f in VOLK) if (VOLK[f].fsh) FSH[f] = VOLK[f].fsh;
 /* Wappen eines Volkes: Plakettenform des Volkes mit seinem Lager-Zeichen (Startbildschirm u. a.) */
 const facEmblem = f =>
-  `<svg class="emb" viewBox="0 0 48 48" aria-hidden="true"><path d="${FSH[f]}" fill="#3a1b20" stroke="#f2c64c" stroke-width="2"/><use href="#camp-${f}" x="12" y="11" width="24" height="24" style="color:#f2c64c;--kb:#eadcc3"/></svg>`;
+  `<svg class="emb" viewBox="0 0 48 48" aria-hidden="true"><path d="${FSH[f]}" fill="#263133" stroke="#e8c46a" stroke-width="2"/><use href="#camp-${f}" x="12" y="11" width="24" height="24" style="color:#e8c46a;--kb:#eadcc3"/></svg>`;
 /* Volk einer Plakette: Einheiten tragen es selbst, das Lager gehört der jeweiligen Seite */
 const tokFac = (T, side) =>
   T.king ? (typeof S !== 'undefined' && S ? (side ? S.opp && S.opp.fac : S.fac) : '') : T.fac;
@@ -54,7 +54,7 @@ const crePic = (k, x, y, w) => {
 function tokSVG(t, side, st, el0, noPic) {
   const T = U[t],
     el = T.el || '',
-    rim = T.king ? '#f2c64c' : T.rare ? RIMR : RIM[T.tier],
+    rim = T.king ? '#e8c46a' : T.rare ? RIMR : RIM[T.tier],
     ic = el ? EIC[el] : armF(side).ic /* Armee-Farbe, 40-armeefarbe.js */,
     bd = badgeOf(t);
   const fac = tokFac(T, side),
@@ -74,28 +74,28 @@ function tokSVG(t, side, st, el0, noPic) {
   if (T.tier === 2) h += inner(0.85, 'stroke-width=".7" opacity=".7"');
   /* seltene Einheit: Funkelstern oben rechts */
   if (T.rare)
-    h += `<path d="M39 3.4l1.5 4.1 4.1 1.5-4.1 1.5-1.5 4.1-1.5-4.1-4.1-1.5 4.1-1.5z" fill="${RIMR}" stroke="#2a1216" stroke-width=".9" stroke-linejoin="round"/>`;
+    h += `<path d="M39 3.4l1.5 4.1 4.1 1.5-4.1 1.5-1.5 4.1-1.5-4.1-4.1-1.5 4.1-1.5z" fill="${RIMR}" stroke="#161d1f" stroke-width=".9" stroke-linejoin="round"/>`;
   const mi = T.icon ? 'u-' + T.icon : baseOf(t);
   /* Kombi-Wappen: schräg geteilt (Schrägbalken in Stufenfarbe), oben links die erste, unten rechts die zweite Herkunft;
      Stufe 3 trägt zusätzlich eine Krone */
   h += bd
-    ? `<path d="M11.5 39.5L39.5 11.5" stroke="#2a1216" stroke-width="5.6" stroke-linecap="round" opacity=".55"/><path d="M11.5 39.5L39.5 11.5" stroke="${rim}" stroke-width="3.4" stroke-linecap="round"/><use href="#${mi}" x="7.2" y="7.2" width="17.5" height="17.5" style="color:${ic}"/><use href="#${bd}" x="24.4" y="24.4" width="16" height="16" style="color:${ic}"/>` +
+    ? `<path d="M11.5 39.5L39.5 11.5" stroke="#161d1f" stroke-width="5.6" stroke-linecap="round" opacity=".55"/><path d="M11.5 39.5L39.5 11.5" stroke="${rim}" stroke-width="3.4" stroke-linecap="round"/><use href="#${mi}" x="7.2" y="7.2" width="17.5" height="17.5" style="color:${ic}"/><use href="#${bd}" x="24.4" y="24.4" width="16" height="16" style="color:${ic}"/>` +
       (T.tier === 3
-        ? `<path d="M16.5 8.2l1.4-6.6 3.6 3.2 2.5-4.2 2.5 4.2 3.6-3.2 1.4 6.6z" fill="#f2c64c" stroke="#2a1216" stroke-width="1" stroke-linejoin="round"/>`
+        ? `<path d="M16.5 8.2l1.4-6.6 3.6 3.2 2.5-4.2 2.5 4.2 3.6-3.2 1.4 6.6z" fill="#e8c46a" stroke="#161d1f" stroke-width="1" stroke-linejoin="round"/>`
         : '')
     : (!noPic && T.cre && crePic(t, 8, 8, 32)) ||
       `<use href="#${T.king && fac && FSH[fac] ? 'camp-' + fac : baseOf(t)}" x="12" y="11" width="24" height="24" style="color:${ic};--kb:${el ? EL[el[0]].c : side ? '#7d1d25' : '#eadcc3'}"/>`;
   if (el)
     [...new Set(el)].slice(0, 2).forEach((c, i) => {
       const cx = i ? 37.5 : 10.5;
-      h += `<circle cx="${cx}" cy="10.5" r="7.6" fill="#2a1216" stroke="${EL[c].c}" stroke-width="1.6"/><use href="#ic-${c}" x="${cx - 5}" y="5.5" width="10" height="10" style="color:${EL[c].c}"/>`;
+      h += `<circle cx="${cx}" cy="10.5" r="7.6" fill="#161d1f" stroke="${EL[c].c}" stroke-width="1.6"/><use href="#ic-${c}" x="${cx - 5}" y="5.5" width="10" height="10" style="color:${EL[c].c}"/>`;
     });
   if (st > 1)
-    h += `<text x="${bd ? 15 : 24}" y="${bd ? 42 : 43.5}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#f2c64c" stroke="#2a1216" stroke-width="1.6" paint-order="stroke">${sternTxt(st)}</text>`;
+    h += `<text x="${bd ? 15 : 24}" y="${bd ? 42 : 43.5}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#e8c46a" stroke="#161d1f" stroke-width="1.6" paint-order="stroke">${sternTxt(st)}</text>`;
   if (el0 && !T.el && EL[el0] && el0.length === 1 && bd)
-    h += `<circle cx="39" cy="9" r="7.4" fill="#2a1216" stroke="${EL[el0].c}" stroke-width="1.8"/><use href="#ic-${el0}" x="34.8" y="4.8" width="8.4" height="8.4" style="color:${EL[el0].c}"/>`;
+    h += `<circle cx="39" cy="9" r="7.4" fill="#161d1f" stroke="${EL[el0].c}" stroke-width="1.8"/><use href="#ic-${el0}" x="34.8" y="4.8" width="8.4" height="8.4" style="color:${EL[el0].c}"/>`;
   else if (el0 && !T.el && EL[el0] && el0.length === 1)
-    h += `<circle cx="9" cy="39" r="8" fill="#2a1216" stroke="${EL[el0].c}" stroke-width="1.8"/><use href="#ic-${el0}" x="4.5" y="34.5" width="9" height="9" style="color:${EL[el0].c}"/>`;
+    h += `<circle cx="9" cy="39" r="8" fill="#161d1f" stroke="${EL[el0].c}" stroke-width="1.8"/><use href="#ic-${el0}" x="4.5" y="34.5" width="9" height="9" style="color:${EL[el0].c}"/>`;
   return h + '</svg>';
 }
 /* Autobattler · Einheiten-Icons: jede Einheit ein eigenes Wappenbild (Symbol #ux-<Kürzel>, 24×24, currentColor).
