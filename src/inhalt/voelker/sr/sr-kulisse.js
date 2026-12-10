@@ -6,6 +6,18 @@
 const SR_K = { sand: ['#b08a48', '#c9a25a', '#d8b46a', '#e0be78', '#f0d890'], gold: '#e8b030' };
 regKulisse('sr', {
   platz: {
+    /* vordere Schicht: Wüstengras, Agaven, Steine im Sand */
+    vorn(o) {
+      const { P, W, H } = o;
+      for (let x = 4; x < W; x += 10 + kulH(x, 1) * 22) {
+        const v = kulH(x, 2);
+        if (v < 0.35) {
+          /* Agave: spitze Blätter fächern auf */
+          for (let k = -3; k <= 3; k++) for (let y = 0; y < 4 - Math.abs(k) * 0.6; y += o.s) P(x + k * (0.4 + y * 0.25), H - o.s - y, o.s, o.s, '#4a6a3a');
+        } else if (v < 0.6) kulStein(o, x, 5 + v * 6, 2 + v * 3, '#8a6a3a', '#c9a25a');
+        kulGras(o, x + 5, 2 + kulH(x, 3) * 3, ['#7a6a3a', '#a89050'], 4);
+      }
+    },
     plan(o) {
       return { tempel: kulReihe(o, 26, 50, 16, 81) };
     },

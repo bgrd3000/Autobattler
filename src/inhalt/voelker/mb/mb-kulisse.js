@@ -6,6 +6,36 @@
 const MB_K = { schilf: ['#4a4424', '#6b6234', '#8a8044', '#a89850'], holz: ['#2e2a1a', '#3a3420', '#4a4228'], wasser: ['#1e3a3a', '#2a4a48', '#4a7a70'] };
 regKulisse('mb', {
   platz: {
+    /* vordere Schicht: dichtes Schilf mit Rohrkolben, Seerosenblätter */
+    vorn(o) {
+      const { P, W, H } = o;
+      for (let x = 1; x < W; x += 5 + kulH(x, 1) * 14) {
+        kulGras(o, x, 4 + kulH(x, 2) * 5, ['#141a10', '#26301c'], 6);
+        if (kulH(x, 3) < 0.4) {
+          const h = 6 + kulH(x, 4) * 3;
+          P(x + 1, H - h, o.s, h, '#1a2214');
+          P(x + 0.75, H - h - 2, 1, 2, '#2a1a0e');
+        }
+        if (kulH(x, 5) < 0.25) {
+          P(x + 5, H - 1, 4, 1, '#1e3a24');
+          o.d(x + 5.5, H - 1, 1, 0.5, '#3a6a3a');
+        }
+      }
+    },
+    /* Rohrkolben vorn wiegen sich leicht */
+    vornLeben(o) {
+      const { W, H, t } = o;
+      if (!o.fein) return;
+      for (let x = 1; x < W; x += 5 + kulH(x, 1) * 14)
+        if (kulH(x, 3) < 0.4) {
+          const h = 6 + kulH(x, 4) * 3,
+            s = Math.round(Math.sin(t * 1.1 + x) * 0.6 / 0.5) * 0.5;
+          if (s) {
+            o.P(x + 0.75, H - h - 2, 1, 2, '#141a10');
+            o.P(x + 0.75 + s, H - h - 2, 1, 2, '#2a1a0e');
+          }
+        }
+    },
     plan(o) {
       return { huetten: kulReihe(o, 18, 30, 20, 61), waelle: kulReihe(o, 34, 60, 30, 62), tuempel: kulReihe(o, 4, 16, 10, 63) };
     },

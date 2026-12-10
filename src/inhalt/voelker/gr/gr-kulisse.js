@@ -10,6 +10,33 @@ function grAst(o, x, y, d, n, c) {
 }
 regKulisse('gr', {
   platz: {
+    /* vordere Schicht: Farne, Wurzeln, leuchtende Pilze */
+    vorn(o) {
+      const { P, d, W, H } = o;
+      for (let x = 3; x < W; x += 8 + kulH(x, 1) * 18) {
+        const v = kulH(x, 2);
+        if (v < 0.5) {
+          /* Farn: geschwungener Wedel mit Fiedern */
+          const h = 4 + v * 6,
+            dir = kulH(x, 3) < 0.5 ? 1 : -1;
+          for (let y = 0; y < h; y += o.s) {
+            const xx = x + dir * (y * y) / (h * 2);
+            P(xx, H - o.s - y, o.s, o.s, '#141a10');
+            if (Math.floor(y * 2) % 2) {
+              P(xx - 1, H - y, 1, o.s, '#1a2214');
+              P(xx + 0.5, H - y, 1, o.s, '#1a2214');
+            }
+          }
+        } else if (v < 0.7)
+          for (let k = 0; k < 8; k++) P(x + k, H - 1 - Math.round(Math.sin(k * 0.6) * 1.5), 1.5, 1, '#1a140c'); /* Wurzel */
+        else {
+          P(x, H - 2, o.s, 2, '#5a5440');
+          P(x - 1, H - 2.5, 2.5, 0.5, '#4a8a5a');
+          d(x - 0.5, H - 3, 1.5, 0.5, GR_K.glimm);
+        }
+        kulGras(o, x + 5, 2 + kulH(x, 4) * 2, ['#141a10', '#22281a'], 3);
+      }
+    },
     plan(o) {
       return { baeume: kulReihe(o, 12, 26, 14, 51).map(p => ({ ...p, h: 19 + p.r * 6 })) };
     },

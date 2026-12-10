@@ -6,6 +6,25 @@
 const DE_K = { st: ['#120e1e', '#1a1428', '#2c2244', '#3e3060'], licht: ['#c64bd8', '#4bd8c6'] };
 regKulisse('de', {
   platz: {
+    /* vordere Schicht: schwarze Dornenranken mit violettem Glanz, Spitzen eines Eisenzauns */
+    vorn(o) {
+      const { P, d, W, H } = o;
+      for (let x = 2; x < W; x += 8 + kulH(x, 1) * 20) {
+        const h = 3 + kulH(x, 2) * 5;
+        for (let y = 0; y < h; y += o.s) {
+          const xx = x + Math.sin(y * 1.3 + x) * 1.5;
+          P(xx, H - o.s - y, 1, o.s, '#0a0810');
+          if (kulH(Math.floor(y * 2), x) < 0.25) P(xx + (y % 2 ? 1 : -0.5), H - o.s - y, 0.5, 0.5, '#0a0810'); /* Dorn */
+        }
+        d(x, H - h, 0.5, 0.5, '#7a3a9a');
+        if (kulH(x, 3) < 0.35)
+          for (let k = 0; k < 4; k++) {
+            P(x + 6 + k * 2, H - 5, 0.5, 5, '#120e1a');
+            P(x + 5.5 + k * 2, H - 6, 1.5, 1, '#120e1a');
+            d(x + 6 + k * 2, H - 6.5, 0.5, 0.5, '#2c2244');
+          }
+      }
+    },
     plan(o) {
       const tuerme = kulReihe(o, 7, 18, 12, 21).map(p => ({ ...p, w: 4 + Math.round(p.r * 3), h: 15 + p.q * 11 }));
       return { tuerme };

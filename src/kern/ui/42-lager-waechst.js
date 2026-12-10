@@ -102,6 +102,13 @@ const TS_CAMP2 = {
     for (let i = 0; i < back; i++) tsTent(g, F, Math.round(W * (0.08 + ((i + 0.5) / Math.max(back, 1)) * 0.6)), by, 0, t);
     g.globalAlpha = 1;
     fame.slice(0, 6).forEach((u, i) => lgFlag(g, Math.round(W * (0.12 + i * 0.1)), by, 11, F.flag, t));
+    /* hintere Schicht (Feinraster): kleine Gestalten zwischen den hinteren Zelten, eine geht Streife */
+    if (typeof tsFigurFern === 'function')
+      for (let i = 0; i < Math.min(4, 1 + back); i++) {
+        const x = Math.round(W * (0.1 + bhash(i, 21) * 0.7)),
+          geht = i === 0;
+        tsFigurFern(g, F, geht ? ((x + t * 1.5) % W) : x, by - 0.5, F.cloth[i % 4], geht ? Math.floor(t * 4) % 2 : 0, i % 2 ? F.helm : null, '#0c0e1c');
+      }
     /* Wachturm (ab Feldlager) */
     if (st >= 3) lgTower(g, Math.round(W * 0.02), gy, F, t);
     /* vordere Reihe: bis zu drei Zelte, das große des Feldherrn ab Zeltlager */
@@ -122,6 +129,7 @@ const TS_CAMP2 = {
       bpx(g, fx - 3, gy - 1, 7, 1, '#2a2018');
       bflame(g, fx, gy - 1, t, 1);
       bflame(g, fx - 2, gy - 1, t, 2);
+      if (typeof tsFeuerFein === 'function') tsFeuerFein(g, fx, gy, t);
       for (let i = 0; i < 3; i++) {
         const p = (t * 0.6 + i / 3) % 1;
         bpx(g, fx + Math.sin(p * 9 + i * 2) * 3, gy - 8 - p * 12, 1, 1, p < 0.6 ? '#ffb347' : '#b8431c');

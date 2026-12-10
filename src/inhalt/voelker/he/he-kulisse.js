@@ -6,6 +6,15 @@
 const HE_K = { weiss: ['#f4f1e6', '#e8e4d6', '#d6d2c4', '#bcb8aa'], gold: ['#d9a441', '#f0c860'], blau: ['#3f6fb0', '#6fa8dc'] };
 regKulisse('he', {
   platz: {
+    /* vordere Schicht: blühende Büsche, Gräser, eine Steinbank-Kante */
+    vorn(o) {
+      const { W } = o;
+      for (let x = 4; x < W; x += 10 + kulH(x, 1) * 24) {
+        const v = kulH(x, 2);
+        if (v < 0.55) kulBusch(o, x, 7 + v * 6, 3 + v * 4, '#2e5a34', '#4a8a4a', v < 0.3 ? '#ffffff' : '#9cc8f0');
+        else kulGras(o, x, 3 + v * 3, ['#3a6a3a', '#6aa05a'], 5);
+      }
+    },
     plan(o) {
       return {
         tuerme: kulReihe(o, 6, 22, 10, 41).map(p => ({ ...p, w: p.i % 2 ? 7 : 5, h: 15 + p.q * 10, kup: p.r < 0.5 ? HE_K.blau[0] : HE_K.gold[0] })),
