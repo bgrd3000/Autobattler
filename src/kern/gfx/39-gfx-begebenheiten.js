@@ -16,7 +16,7 @@
      });
    Zum Ansehen: ?beg=einhorn in der Adresse oder begZeigen('einhorn') in der Konsole (Landschaft egal). */
 /* k: Figuren etwas größer als ganz echt (wie die Fundstücke, FIND_K) – sonst gehen sie auf dem Handy unter */
-const BEG = { arten: [], max: 2, akt: [], karte: null, zwang: null, k: 1.8 };
+const BEG = { arten: [], max: 2, akt: [], karte: null, zwang: null, k: 2.5 };
 function regBeg(k, d) {
   BEG.arten.push(Object.assign({ k, n: k, b: '*', p: 0.1 }, d));
 }
