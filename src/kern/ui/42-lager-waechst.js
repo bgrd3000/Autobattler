@@ -103,7 +103,9 @@ const TS_CAMP2 = {
     g.globalAlpha = 1;
     fame.slice(0, 6).forEach((u, i) => lgFlag(g, Math.round(W * (0.12 + i * 0.1)), by, 11, F.flag, t));
     /* hintere Schicht (Feinraster): kleine Gestalten zwischen den hinteren Zelten, eine geht Streife */
-    if (typeof tsFigurFern === 'function')
+    /* hat das Volk eine Rotte in Seitenansicht (Sprites), marschiert sie hinten entlang, sonst stehen kleine Gestalten */
+    const rotte = typeof tsRotte === 'function' && tsRotte(g, S.fac, W, by + 4, t, 8); /* auf dem Weg vor den hinteren Zelten */
+    if (!rotte && typeof tsFigurFern === 'function')
       for (let i = 0; i < Math.min(4, 1 + back); i++) {
         const x = Math.round(W * (0.1 + bhash(i, 21) * 0.7)),
           geht = i === 0;

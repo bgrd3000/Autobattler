@@ -372,3 +372,63 @@ function tsFeuerFein(g, fx, gy, t) {
     g.globalAlpha = 1;
   }
 }
+
+/* ── Marschierende Rotte aus Sprites in Seitenansicht (Florens, 10.12.: „beim lager der hochelfen marschieren hinten
+   hochelfen entlang. pikeniermodelle in seitenansicht nutzen“) ──
+   Ein Volk meldet seine Rotte mit regRotte(volk, { einheit, b, h, fx, fy, n, src }) an (erzeugt von
+   tools/sprites/seite.py, z. B. inhalt/voelker/he/he-rotte.js). Gezeichnet wird nur im Feinraster: eine Reihe zieht
+   langsam von links nach rechts über die hintere Linie, Bild für Bild im Gehen, leicht in die Nacht getönt.
+   Ohne Rotte bleiben die kleinen gemalten Gestalten (tsFigurFern). */
+const TS_ROTTE = {};
+function regRotte(volk, d) {
+  TS_ROTTE[volk] = d;
+}
+/* Bild laden und einmal getönt ablegen (tint = Farbe, a = Anteil) */
+function tsRotteBild(d, tint, a) {
+  const key = tint + a;
+  if (d.fertig && d.fertig.key === key) return d.fertig.c;
+  if (typeof Image === 'undefined' || typeof document === 'undefined' || !document.createElement) return null;
+  if (!d.img) {
+    d.img = new Image();
+    d.img.src = d.src;
+  }
+  if (!d.img.complete || !d.img.naturalWidth) return null;
+  const c = document.createElement('canvas');
+  c.width = d.img.naturalWidth;
+  c.height = d.img.naturalHeight;
+  const g = c.getContext && c.getContext('2d');
+  if (!g) return null;
+  g.drawImage(d.img, 0, 0);
+  if (tint) {
+    g.globalCompositeOperation = 'source-atop';
+    g.globalAlpha = a;
+    g.fillStyle = tint;
+    g.fillRect(0, 0, c.width, c.height);
+  }
+  d.fertig = { key, c };
+  return c;
+}
+/* Rotte zeichnen: y = Bodenlinie der hinteren Reihe (Einheiten), n Mann; true = gezeichnet */
+function tsRotte(g, volk, W, y, t, n, tint) {
+  const d = TS_ROTTE[volk],
+    k = (g && g.getTransform && g.getTransform().a) || 1;
+  if (!d || k < 2) return false;
+  const bild = tsRotteBild(d, tint || '#0c0e1c', 0.3);
+  if (!bild) return false;
+  const ab = d.b + 3, /* Abstand von Mann zu Mann in Pixeln */
+    Wp = W * k,
+    span = Wp + ab * n + 40,
+    x0 = ((t * 7) % span) - ab * n - 20,
+    Y = Math.round(y * k);
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  for (let i = 0; i < n; i++) {
+    const x = Math.round(x0 + i * ab),
+      schritt = Math.floor(t * 4 + i * 0.5) % 4,
+      b = schritt === 1 ? 1 : schritt === 3 ? 2 : 0;
+    if (x < -d.b || x > Wp) continue;
+    g.drawImage(bild, b * d.b, 0, d.b, d.h, x - d.fx, Y - d.fy - (schritt % 2 ? 1 : 0), d.b, d.h);
+  }
+  g.restore();
+  return true;
+}
