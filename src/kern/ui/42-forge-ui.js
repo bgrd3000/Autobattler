@@ -70,7 +70,7 @@ function forgeFertigHTML() {
     T = O && O.type !== 'st' && !(S.alc || []).length && typeof alcOutTeile === 'function' ? alcOutTeile(O) : null;
   if (!T) return '';
   const wort = O.st && O.st[0] && O.st[0].k === 'u' ? 'Gebraut' : 'Geschmiedet';
-  return `<div class="fmount leer fertig"><div class="fmh">${wort}</div><div class="fmr"><span class="eslot on main" title="${esc(T.nm)}"><span class="esock"><span class="estone">${T.ic}</span></span></span><div class="fmwerte stafel">${O.isNew ? '<span class="enew">Neu im Rezeptbuch</span>' : ''}<strong>${T.nm}</strong><small>${T.kd}</small>${T.body}</div></div><p class="fmn">Setze einen Stein ein, um weiterzumachen.</p></div>`;
+  return `<div class="fmount leer fertig"><div class="fmh">${wort}</div><div class="fmr"><span class="eslot on main" title="${esc(T.nm)}"><span class="esock"><span class="estone">${T.ic}</span></span></span><div class="fmwerte stafel"><strong>${T.nm}</strong><small>${T.kd}</small>${T.body}</div></div><p class="fmn">Setze einen Stein ein, um weiterzumachen.</p></div>`;
 }
 /* Fassung samt Werkstatt-Bild (42-forge-fx.js): Klasse wk-… färbt sie (Schmiede warm, Braustube grün, Schleifbank kühl) */
 function forgeMountHTML(idx, sel) {

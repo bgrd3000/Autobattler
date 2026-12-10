@@ -1,4 +1,4 @@
-/* Artefakt-Rezepte der Schmiede (9.12.: ohne Glück, 40 + 9 für seltene Steine) (17-secret.js), Rezeptbuch (49-secret-book.js), Gerüchte (33-ev-geheim.js) */
+/* Artefakt-Rezepte der Schmiede (9.12.: ohne Glück, 40 + 9 für seltene Steine) (17-secret.js), Glückwunsch (49-artefakt-glueck.js) – Rezeptbuch und Gerüchte (33-ev-geheim.js) sind am 10.12. entfernt */
 {
   const chk = (c, m) => {
     if (!c) process.exitCode = 1;
@@ -53,24 +53,20 @@
     k = Object.keys(ta.fx.aura).find(x => tb.fx.aura[x] > 0);
   chk(k && ta.fx.aura[k] > tb.fx.aura[k] * 3, 'Talisman: Aura viel stärker (' + T0.n + ')');
 
-  /* über die Alchemie: Rezeptbuch merkt Treffer und Fast-Treffer */
-  ls.set(ALCB_K, []);
+  /* über die Alchemie: Fast-Treffer gibt einen Gegenstand, Treffer das Artefakt mit Glückwunsch
+     (Rezeptbuch und Gerüchte seit 10.12. entfernt: Florens, „Alles weg, Gerücht-Ereignisse auch“) */
   const run = (q, s) => {
     S.stash = [st(s.w, 4), ...[...s.e].map(e => st(e.toUpperCase(), q))];
     S.alc = [];
+    S.rareNew = null;
     S.stash.forEach((_, i) => click('alcPick', '' + i));
     click('alcCombine');
   };
   run(SECQ - 1, S0);
-  chk(alcbGet().includes('k' + S0.i) && /Rezept bekannt/.test(alcbHTML()), 'Fast-Treffer steht im Rezeptbuch („Rezept bekannt“)');
+  chk(!S.rareNew && S.stash.some(x => x.type === 'rel' && RELI[x.r].n !== S0.n), 'Fast-Treffer: Gegenstand, kein Artefakt');
   run(SECQ, S0);
   chk(S.rareNew && S.rareNew.sec && /Artefakt!/.test(rareModal()) && rareModal().includes(S0.n), 'Glückwunsch-Fenster zum Artefakt');
   click('rareOk');
-  chk(alcbGet().includes('s' + S0.i) && alcbHTML().includes(S0.n) && S.stash.some(x => x.type === 'rel' && RELI[x.r].n === S0.n), 'Treffer im Lager und im Rezeptbuch');
-
-  /* Gerüchte */
-  const h = secretHear();
-  chk(h && alcbGet().includes('h' + h.i) && alcbHTML().includes(secretRumor(h)) && !secretRumor(h).includes(h.n), 'Gerücht: steht im Buch, verrät den Namen nicht');
-  chk(EVT.alchimist && EVT.notizbuch && /Gerücht/.test(EVT.notizbuch.o[0].go()), 'Ereignis-Karten liefern ein Gerücht');
-  chk(!/undefined|NaN/.test(alcbHTML()), 'Rezeptbuch ohne Fehler');
+  chk(S.stash.some(x => x.type === 'rel' && RELI[x.r].n === S0.n), 'Treffer im Lager');
+  chk(!EVT.alchimist && !EVT.notizbuch && typeof alcbGet === 'undefined' && !document.getElementById('alcbD').innerHTML, 'kein Rezeptbuch, keine Gerücht-Ereignisse');
 }

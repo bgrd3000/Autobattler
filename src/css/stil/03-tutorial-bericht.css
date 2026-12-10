@@ -114,45 +114,6 @@
   font-size: 14px;
 }
 
-/* Rezeptbuch der Alchemie */
-.alcb .abs {
-  margin: 10px 0 0;
-}
-.alcb h4 {
-  margin: 0 0 4px;
-  font-size: 14px;
-  color: var(--br);
-}
-.alcb h4 small {
-  color: var(--mut);
-  font-weight: 400;
-}
-.abr {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 2px 10px;
-  padding: 6px 0;
-  border-top: 1px solid var(--ln, var(--rot));
-  font-size: 13px;
-}
-.abr small {
-  grid-column: 1 / -1;
-  color: var(--mut);
-}
-.abr span {
-  text-align: right;
-}
-.enew {
-  display: inline-block;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--s0);
-  background: var(--br);
-  border-radius: 0;
-  padding: 2px 9px;
-  margin-bottom: 6px;
-}
-
 /* Schlachtplan: Vorschau beim Aufstellen, Aufgabenzeichen am Feldzeichen, Empfehlung im Strategie-Fenster */
 .plan .pla {
   fill: none;
