@@ -57,13 +57,10 @@ chk(S.stash.length === 1 && S.stash[0].k === 'F' && S.stash[0].q === 2, '3× Feu
 chk(/<svg/.test(gemSVG(S.stash[0])) && (elPips(S.stash[0]).match(/<circle/g) || []).length === 2 && gemSVG(S.stash[0]).includes(elPips(S.stash[0])), 'Stein zeigt seine Güte');
 /* Wirkung: höhere Güte des Alchemie-Ergebnisses, gleiches Rezept */
 chk(alcVal(st('F', 2)) === 2 && alcVal(st('F', 3)) === 3 && alcVal(st('L', 2)) === 3, 'Wert in der Alchemie');
-chk(alcQ([st('F', 3), st('I', 1)]) === alcQ([st('F', 1), st('I', 1)]) + 2, 'Güte des Ergebnisses steigt');
 pick([['F', 2], ['I', 1]]);
 click('alcPick', 0);
 click('alcPick', 1);
-const k0 = alcResult('fi');
 click('alcCombine');
-void k0;
 chk(!S.alcOut && S.stash.length === 2, 'Element-Steine allein ergeben nichts mehr (Schmiede braucht Werkstoff)');
 /* Glutstein → Flammenherz, dann Schluss */
 pick([['F', 2], ['F', 2], ['F', 2]]);
@@ -81,7 +78,8 @@ chk(!/data-a="refine"/.test(document.getElementById('acts').innerHTML + document
 /* Regeln */
 chk(/Veredeln/.test(rulesHTML()) && /Glutstein/.test(rulesHTML()) && !/undefined|NaN/.test(rulesHTML()), 'Regeln erklären das Veredeln');
 /* drei gleiche werden immer veredelt */
-chk(ALC.fff && ALC.fff.u && ALC.iii && ALC.rrr, 'Rezepte auf drei gleichen Elementen bleiben (0.17)');
+/* seit 10.12. nur noch die Wesen-Rezepte (WESENREZ); drei gleiche Feuer bleiben eines */
+chk(WESENREZ.fff && wesenVon('fff'), 'Wesen-Rezept auf drei gleichen Elementen bleibt (0.17)');
 pick([['F', 1], ['F', 1], ['F', 2]]);
 [0, 1, 2].forEach(i => click('alcPick', i));
 click('alcCombine');
@@ -105,6 +103,6 @@ chk(!isRefBtn(enchPanel()) && /data-a="alc(Combine|Go)"[^>]* disabled/.test(ench
   chk(ai2.stash.filter(s => s.k === 'B' && s.q === 1).length === 3, 'mit wenigen Steinen veredelt die KI nicht (Veredeln kostet Gesamtgüte)');
 }
 {
-  const names = new Set([...Object.values(RELI).map(r => r.n), ...Object.values(U).map(u => u.n), ...Object.values(CHR).map(c => c.n), ...Object.values(GRN).flat(), ...Object.values(RES).map(r => r.n), ...GEARR.map(r => r.n || '')]);
+  const names = new Set([...Object.values(RELI).map(r => r.n), ...Object.values(U).map(u => u.n), ...Object.values(CHR).map(c => c.n), ...Object.values(GRN).flat(), ...Object.values(RES).map(r => r.n)]);
   chk(!Object.values(ELQN).flat().some(n => names.has(n)), 'Namen veredelter Steine kollidieren mit nichts im Spiel');
 }

@@ -10,13 +10,13 @@ S.col={s:9,t:9,a:9,e:9,k:9};click('go','deploy');click('autoP');
 click('fight');chk(S.res&&S.res.out,'Schlacht endet: '+S.res.out);
 chk(!/Sammelbon|Silberschatz|Wachturm|Elementarbund/.test($('rules').innerHTML),'Regeln ohne Sammelboni');
 // Alchemie: Element-Steine allein ergeben nichts mehr (Schmiede, 1.12.); Wesen nur als Artefakt der Schmiede, für alle Völker gleich
-{const kU=Object.keys(ALC).find(k=>ALC[k].u&&k.length>=2),stOf=(k,q)=>[...k].map(e=>({type:'st',k:e.toUpperCase(),q:q||1}));
+{const kU=Object.keys(WESENREZ).find(k=>k.length>=2),stOf=(k,q)=>[...k].map(e=>({type:'st',k:e.toUpperCase(),q:q||1}));
 for (const F of ['zw','he','or','ba','de']) {
   click('restart');click('fac',F);click('autoD');
   const n0=S.units.length;S.stash=stOf(kU);S.alc=[];S.stash.forEach((_,i)=>click('alcPick',''+i));click('alcCombine');
   chk(S.units.length===n0&&S.stash.length===kU.length&&/Werkstoff/.test(S.msg),F+': Element-Steine allein ergeben nichts');
   const r0=Math.random;Math.random=()=>0;S.stash=[{type:'st',k:'a',q:5},...stOf(kU,5)]; /* Wesen: Arkan + Steine des Rezepts (feste Wesen-Rezepte, schmiede-rezepte 9.12.) */S.alc=[];S.stash.forEach((_,i)=>click('alcPick',''+i));click('alcCombine');Math.random=r0;
-  chk(S.units.length===n0+1&&S.units[S.units.length-1].t===CREC[ALC[kU].u],F+': Wesen als Artefakt der Schmiede ('+kU+')');
+  chk(S.units.length===n0+1&&S.units[S.units.length-1].t===wesenVon(kU),F+': Wesen als Artefakt der Schmiede ('+kU+')');
   S.stash=[{type:'st',k:'k',q:2},{type:'st',k:'F',q:1},{type:'st',k:'I',q:1}];S.alc=[];S.stash.forEach((_,i)=>click('alcPick',''+i));click('alcCombine');
   const it=S.stash.find(st=>st.type==='rel');chk(it&&/^fx/.test(it.r),F+': geschmiedet '+(it&&RELI[it.r].n));
   const u=S.units.find(x=>!isK(x));S.selS=[S.stash.indexOf(it)];S.selU=[u.uid];click('equipA');chk(eqOf(u).w&&eqOf(u).w.r===it.r,'Waffe angelegt');

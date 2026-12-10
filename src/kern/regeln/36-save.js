@@ -77,6 +77,10 @@ function loadRun() {
     /* gemeinsame Verweise wiederherstellen – JSON macht daraus Kopien (Fehler 7.12.: Draft hing nach dem Laden,
        „ai.army is not iterable“ beim Kampf): der offene Pack ist S.dr.packs[0], das KI-Heer besteht aus ihren Einheiten */
     if (S.dr && S.dr.packs && S.dr.packs.length) S.booster = S.dr.packs[0];
+    /* die alten Rezept-Gegenstände gibt es seit 10.12. nicht mehr (claude/aufraeumen-code-stile.md): aus Lager und Ausrüstung nehmen */
+    S.stash = (S.stash || []).filter(x => x.type !== 'rel' || RELI[x.r]);
+    for (const u of [...(S.units || []), ...(S.chr || []), ...(S.ai || []).flatMap(ai => ai.units || [])])
+      for (const o of [u, u.ch].filter(Boolean)) for (const k in o.eq || {}) if (o.eq[k] && !RELI[o.eq[k].r]) delete o.eq[k];
     for (const ai of S.ai || []) {
       if (!Array.isArray(ai.army)) continue;
       const by = {};

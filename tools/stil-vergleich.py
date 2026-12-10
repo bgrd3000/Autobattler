@@ -11,7 +11,7 @@ werden alle berechneten Eigenschaften abgelegt. „vergleichen“ meldet jede Ab
 zusätzlich pixelweise verglichen. Gleiche Stile in allen Szenen = das Aufräumen ändert nichts Sichtbares
 (Hover- und Fokus-Zustände prüft es nicht).
 """
-import os, sys, json, pathlib, subprocess, importlib.util
+import os, sys, json, re, pathlib, subprocess, importlib.util
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location('bild', ROOT / 'tools' / 'bild.py')
@@ -75,10 +75,15 @@ def aufnehmen(ziel):
         br.close()
     print(f'Fehler: {len(fehler)}'); [print('  ' + f) for f in fehler]
 
+# Elemente mit id sind eindeutig: ihre Stelle unter den Geschwistern zählt nicht (sonst verschiebt ein entferntes
+# Sprite-Symbol alle späteren Pfade). WEGLASSEN = Regex für Pfade, die bewusst entfernt wurden (z. B. 'symbol#u-rune').
+WEGLASSEN = re.compile(os.environ['WEGLASSEN']) if os.environ.get('WEGLASSEN') else None
+
 def lies(f):
     stile, el = json.loads(f.read_text())
     st = [dict(p.split(':', 1) for p in t.split(';') if ':' in p) for t in stile]
-    return {k: (st[n] if n >= 0 else {'display': 'none'}) for k, n in el}
+    return {re.sub(r'(#[^:>]+):\d+', r'\1', k): (st[n] if n >= 0 else {'display': 'none'}) for k, n in el
+            if not (WEGLASSEN and WEGLASSEN.search(k))}
 
 def vergleichen(a, b):
     from PIL import Image, ImageChops

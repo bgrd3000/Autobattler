@@ -565,27 +565,13 @@ function alcPick(v) {
   S.alcOut = null; /* neues Rezept beginnt: altes Ergebnis ausblenden */
   S.msg = '';
 }
-/* Ergebnis anwenden (auch für die KI): legt Wesen ins Heer, Charakter in den Stab, Gegenstand ins Lager */
-/* q = Güte der Mischung (alcQ: je mehr und seltener die Steine, desto höher, 2–6) */
-function alcMake(key, units, chr, stash, q) {
-  const R = alcResult(key),
-    Q = q || 3,
-    lv = Math.max(1, Q - 3); /* Wesen und Charaktere: ab Güte 5 stärker */
-  if (!R) return null;
-  if (R.type === 'u') {
-    const u = mk(R.t, U[R.t].el || '', lv);
-    units.push(u);
-    return { R, n: U[R.t].n, d: 'Elementarwesen – steht jetzt in deinem Heer.', u, q: Q };
-  }
-  if (R.type === 'ch') {
-    const ch = { id: S.uid++, c: R.c, lv: CHLV, q: lv };
-    chr.push(ch);
-    return { R, n: CHR[R.c].n, d: 'Charakter – schließt sich einem Regiment an (Fenster „Charaktere“).', ch, q: Q };
-  }
-  /* schlichter Talisman ohne Rezept: eine Güte niedriger */
-  const QR = RELI[R.r].tal ? plainQ(Q) : Q;
-  stash.push({ type: 'rel', r: R.r, q: QR });
-  return { R, n: RELI[R.r].n, d: relDescQ(R.r, QR), q: QR };
+/* Elementarwesen aus einem Wesen-Rezept der Schmiede (auch für die KI) ins Heer legen.
+   q = Güte der Mischung (2–6); ab Güte 5 ist das Wesen stärker */
+function wesenMake(t, units, q) {
+  const Q = q || 3,
+    u = mk(t, U[t].el || '', Math.max(1, Q - 3));
+  units.push(u);
+  return { R: { type: 'u', t }, n: U[t].n, d: 'Elementarwesen – steht jetzt in deinem Heer.', u, q: Q };
 }
 function alcCombine() {
   const idx = (S.alc || []).filter(i => alcOk(S.stash[i]));

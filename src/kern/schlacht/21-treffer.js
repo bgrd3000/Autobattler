@@ -221,11 +221,7 @@ function hitDamage(u, t, us, T, pierce, ranged, ev, a, ward, crush) {
 function hitEffects(u, t, us, B, T, ranged, ev, v, chg) {
   const foe = o => o.hp > 0 && o.side !== u.side;
   if (B.melt && t.hp > 0) t.arm = Math.max(0, t.arm - 1);
-  if (B.ls || u.rls) {
-    const h0 = u.hp;
-    u.hp = Math.min(u.max, u.hp + Math.ceil(v * (B.lsF || 1 / 3))); /* lsF: Anteil aus der Schmiede */
-    if (u.giLs && !B.ls) u.gxL = (u.gxL || 0) + (u.hp - h0);
-  }
+  if (B.ls || u.rls) u.hp = Math.min(u.max, u.hp + Math.ceil(v * (B.lsF || 1 / 3))); /* lsF: Anteil aus der Schmiede */
   const imm = !!T.imm,
     now = CTX ? CTX.t : 0;
   /* Leerenschlund: stiehlt dem Ziel Angriff (höchstens 3 je Ziel) */

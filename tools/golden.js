@@ -21,8 +21,8 @@ const fnless=o=>JSON.parse(JSON.stringify(o,(k,v)=>typeof v==='function'?'ƒ'+v.
 tab('U',()=>fnless(U));tab('ROLE',()=>ROLE);tab('RELI',()=>fnless(RELI));tab('RES',()=>fnless(RES));tab('EL',()=>fnless(EL));
 tab('STRAT',()=>fnless(STRAT));tab('CHR',()=>fnless(CHR));tab('FAC',()=>fnless(FAC));tab('RARE',()=>fnless(RARE));
 tab('MAPS',()=>Object.fromEntries(MAPS.map((m,i)=>[String(i).padStart(3,'0')+' '+m.n,fnless(m)])));
-tab('STEINLISTEN',()=>({RK,ESK,ESR}));tab('GRN',()=>GRN);tab('FAMN',()=>FAMN);tab('ELQN',()=>ELQN);tab('STONE',()=>STONE);tab('RAREF',()=>fnless(RAREF));tab('ARKSL',()=>ARKSL);tab('ELADJ',()=>ELADJ);tab('ELGEN',()=>ELGEN);tab('GLW_K',()=>GLW_K);tab('RKW',()=>RKW);tab('FORGEFN',()=>Object.fromEntries(Object.entries(FORGE.rare).map(([k,v])=>[k,[1,2,3,4,5].map(n=>v.lv(n))])));
-tab('GRUPPEN',()=>({SLU,SLC,SLN,SLI,TRSL,GRK,GRKH,RARENM,RAREG,RARESL,FGIC,FGRSL,slot:BARK.slot,form:fnless(FORGE.form)}));
+tab('STEINLISTEN',()=>({RK,ESK,ESR}));tab('GRN',()=>GRN);tab('FAMN',()=>FAMN);tab('ELQN',()=>ELQN);tab('ELADJ',()=>ELADJ);tab('ELGEN',()=>ELGEN);tab('GLW_K',()=>GLW_K);tab('RKW',()=>RKW);tab('FORGEFN',()=>Object.fromEntries(Object.entries(FORGE.rare).map(([k,v])=>[k,[1,2,3,4,5].map(n=>v.lv(n))])));
+tab('GRUPPEN',()=>({SLU,SLC,SLN,SLI,TRSL,GRK,FGIC,FGRSL,slot:BARK.slot,form:fnless(FORGE.form)}));
 tab('SITE2',()=>fnless(SITE2));tab('MOOD2',()=>MOOD2);
 tab('BIOM',()=>fnless(BIOM));tab('BIOWX',()=>BIOWX);tab('BIO',()=>BIO);tab('BION',()=>BION);tab('TREES',()=>TREES);tab('CAMPG',()=>CAMPG);tab('FOEBIO',()=>FOEBIO);tab('NEUBIO',()=>NEUBIO);tab('BEUTEBIO',()=>BEUTE.bio);
 tab('HERO',()=>fnless(HERO));tab('FORGE',()=>fnless(FORGE));tab('VOLK',()=>fnless(VOLK));
@@ -48,7 +48,8 @@ for(const F of FK){
 for(const lat of [0,4]){
   __s=4242+lat; click('restart');click('fac','zw');click('autoD');
   S.map.v=(S.map.v&3)|lat;
-  const byS=s=>gearAll().map(gearDef).filter(id=>slotOf(id)===s);
+  /* seit 10.12. nur noch Artefakte in RELI (die alten Rezept-Gegenstände sind entfernt) */
+  const byS=s=>Object.keys(RELI).filter(id=>slotOf(id)===s);
   const u=S.units.find(x=>!isK(x));
   if(u){u.eq={b:{r:byS('b')[2],q:5},r:{r:byS('r')[3],q:4},w:{r:byS('w')[1],q:6}};u.ch={id:'g1',c:Object.keys(CHR).find(c=>CHR[c].fac==='zw')||Object.keys(CHR)[0],lv:2,eq:{t:{r:byS('t')[1],q:4},c:{r:byS('c')[2],q:5},a:{r:byS('a')[0],q:3}}};}
   click('go','deploy');click('autoP');

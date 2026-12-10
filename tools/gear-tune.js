@@ -51,7 +51,14 @@ ${process.env.NOTR ? 'eqTr = () => ({});' : ''}
 ${process.env.NOFLAT ? '{ const e0 = eqStats; eqStats = o => { const s = e0(o); for (const k of process_NOFLAT) delete s[k]; return s; }; }'.replace('process_NOFLAT', JSON.stringify(process.env.NOFLAT.split(','))) : ''}
 globalThis.G = {
   U, RELI, RS, slotOf, zero, END, ESK, ESR, GQ6,
-  craft: stones => { const st = []; const r = gearMake(stones, st); return { id: r.R.r, q: r.q }; },
+  /* alte Stände: gearMake (Rezept-Gegenstände, bis 10.12.); sonst die Schmiede (17-forge.js) */
+  craft: stones => {
+    const st = [];
+    if (typeof gearMake === 'function') { const r = gearMake(stones, st); return { id: r.R.r, q: r.q }; }
+    if (!forgeOk(stones)) throw new Error('keine Schmiede-Auswahl');
+    const r = forgeMake(stones, st, [], []);
+    return { id: r.R.r, q: r.q };
+  },
   GEARP: typeof GEARP !== 'undefined' ? GEARP : null,
   stats: u => stats(u),
   isRare: t => typeof isRareU !== 'undefined' && isRareU(t),
@@ -86,7 +93,8 @@ if (NU && NU < units.length) {
   while (pick.length < NU) pick.push(pool.splice(rnd(pool.length), 1)[0]);
   units = pick;
 }
-/* Gegenstände je Platz – so, wie sie im Spiel entstehen (gearMake): 1–3 Steine, mindestens ein Ausrüstungs-Rohstoff.
+/* Gegenstände je Platz – so, wie sie im Spiel entstehen (Schmiede, auf alten Ständen gearMake): 1–3 Steine, mindestens ein
+   Ausrüstungs-Rohstoff; Auswahlen, die die Schmiede nicht annimmt, werden übersprungen.
    „gewöhnlich“: Rohstoffe Güte 1–3 und einfache Element-Steine (gemessen bei Güte 3);
    „edel“: dazu ein edler Rohstoff (Güte 4–6) oder ein seltener Element-Stein (gemessen bei Güte 6). */
 function craftPool(noble, want = 400) {

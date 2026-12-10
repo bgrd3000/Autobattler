@@ -5,7 +5,7 @@
      GRUPPEN[platz]          das ganze Paket
      grpTeil(feld)           { Platz: Paket[feld] }
      grpTeil(feld, 'stoff')  { Werkstoff: Paket[feld] } – nur Gruppen, die aus einem Werkstoff geschmiedet werden
-     grpTeil(pfad, nach)     pfad darf 'a.b' sein (z. B. 'selten.name')
+     grpTeil(pfad, nach)     pfad darf 'a.b' sein (z. B. 'schmiede.main')
      grpListe(f)             Plätze, für die f(Paket) gilt, in der Reihenfolge der Anmeldung */
 const GRUPPEN = {};
 function regGruppe(platz, P) {

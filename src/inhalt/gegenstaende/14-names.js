@@ -1,24 +1,7 @@
-/* Autobattler · Namen und Seltenheit der Alchemie-Ergebnisse (0.18)
-   Jedes Ergebnis hat einen eigenen Namen – keine Sammelnamen wie „Talisman: Feuer · Wasser“ mehr.
-   · TALN: von Hand benannte Mischungen aus einfachen Element-Steinen ohne Rezept (Werte bleiben die Summe der Stein-Boni).
-   · Reliquien seltener Steine und Ausrüstung ohne Rezept: Grundname + Beiwort und Beiname aus den übrigen Element-Steinen,
-     z. B. Donnerwaffen + Feuer, Wasser → „Glühende Donnerwaffen der Gezeiten“ (nameMod).
+/* Autobattler · Namen und Seltenheit der Ergebnisse der Schmiede (0.18)
+   · Geschmiedetes: Grundname + Beiwort und Beiname aus den stärksten Element-Steinen,
+     z. B. Donnerwaffen + Feuer, Wasser → „Glühende Donnerwaffen der Gezeiten“ (nameMod, 17-forge.js).
    · Seltenheit: folgt allein der Güte des Ergebnisses (2 Gewöhnlich … 6 Legendär), nur Anzeige – ändert keine Werte. */
-
-/* Seit 0.17 hat jede dieser Mischungen ein eigenes Rezept (ALCS in 17-gear.js); die Talismane (tl…) entstehen nicht mehr
-   neu und leben nur in alten Spielständen weiter. Ihre Namen dürfen keinem Rezept-Gegenstand gleichen. */
-/* ── Mischungen aus einfachen Element-Steinen ohne Rezept (Schlüssel wie essKey) ──────────────────── */
-const TALN = {
-  f: 'Glutfunke', ff: 'Zornesglut', ffb: 'Funkenregen', ffr: 'Schmiedeglut', ffd: 'Rachefeuer',
-  fi: 'Nebelkessel', fib: 'Dampfwolke', fir: 'Schwefelquelle', fid: 'Irrlichtkerze', fbb: 'Glutwind', fbd: 'Rauchzeichen',
-  frr: 'Lavafaust', frd: 'Aschekrug', fd: 'Schwelbrand', fdd: 'Nachtfackel',
-  i: 'Tautropfen', ii: 'Brunnenschale', iii: 'Meeresmuschel', iib: 'Gischtkranz', iir: 'Lehmkrug', iid: 'Sumpfkelch',
-  ibb: 'Wellenreiter', ibr: 'Frühlingsregen', ibd: 'Nebelhorn', ird: 'Moorwurzel', id: 'Schwarzwasser', idd: 'Mondsee',
-  b: 'Federkiel', bb: 'Windspiel', bbb: 'Wirbelwind', bbr: 'Falkenauge', br: 'Wüstenwind', brr: 'Gipfelwind',
-  brd: 'Krähenfeder', bd: 'Nachtfalter', bdd: 'Eulenruf',
-  r: 'Ackerscholle', rr: 'Felsschild', rrr: 'Bergwall', rd: 'Hügelgrab', rdd: 'Gruftsiegel',
-  d: 'Schattenfaden', dd: 'Dunkelschleier', ddd: 'Mitternachtsglocke'
-};
 
 /* ── Beiwort (Adjektiv-Stamm) und Beiname (Genitiv) je Element ─────────────────────────────────────── */
 const ELADJ = steinTeil('beiwort', 'el');

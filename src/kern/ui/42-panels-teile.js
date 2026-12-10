@@ -290,8 +290,6 @@ function repPage() {
           const L = [];
           if (sl === 'w' && g.w) L.push(`≈ ${g.w} Zusatzschaden`);
           if (sl === 'r' && g.r) L.push(`≈ ${g.r} Schaden abgewehrt`);
-          if (id === 'va' && g.l) L.push(`+${g.l} LP durch Lebensraub`);
-          if (id === 'th' && g.th) L.push(`≈ ${g.th} Dornenschaden`);
           if (sl === 'c') {
             const u = g.u;
             if (!u) L.push('nicht eingesetzt');

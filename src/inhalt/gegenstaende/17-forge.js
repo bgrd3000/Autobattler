@@ -34,7 +34,7 @@ const FORGE = {
   qb: [0.5, 1, 1.8, 2.5, 3.3],
   qr: [1, 1.5, 2.1, 2.8, 3.6],
   gdiv: 30,
-  /* Elementarwesen aus der Schmiede: Arkan + genau die Steine eines Wesen-Rezepts (ALC), alle ab dieser Güte */
+  /* Elementarwesen aus der Schmiede: Arkan + genau die Steine eines Wesen-Rezepts (WESENREZ, 15-alchemy.js), alle ab dieser Güte */
   wesenQ: 3
 };
 /* Wert einer Basis je Größe (für den Werkstoff, Talisman-Aura und Trank) */
@@ -175,13 +175,13 @@ function forgeOk(stones) {
   return w.length === 1 && e.length >= 1 && e.length + w.length === stones.length && e.length <= forgeSlots(w[0]);
 }
 const forgeSlots = w => Math.min(FORGE.slots, Math.max(1, stQ(w)));
-/* Wesen-Rezept (ALC): Arkan + genau diese 2–3 Element-Steine, alle ab Güte FORGE.wesenQ → Schlüssel, sonst null.
+/* Wesen-Rezept (WESENREZ, 15-alchemy.js): Arkan + genau diese 2–3 Element-Steine, alle ab Güte FORGE.wesenQ → Schlüssel, sonst null.
    Elementarwesen gibt es nur noch so (Florens, 9.12., „Feste Wesen-Rezepte"; vorher als Zufall eines Artefakts) */
 function forgeWesen(w, es) {
   if (!w || w.k !== 'a' || es.length < 2 || es.length > 3) return null;
   const k = essKey(es.map(st => RES[st.k].el).join('')),
-    R = k.length === es.length ? alcResult(k) : null;
-  return R && R.type === 'u' ? { k, ok: es.every(st => stQ(st) >= FORGE.wesenQ), t: R.t } : null;
+    t = k.length === es.length ? wesenVon(k) : null;
+  return t ? { k, ok: es.every(st => stQ(st) >= FORGE.wesenQ), t } : null;
 }
 /* Was beim Schmieden entsteht – ohne etwas zu verbrauchen (Vorschau in der Fassung, 42-forge-wahl.js; und forgeMake).
    pw = Wahl der Paar-Fähigkeit. → { wesen } | { id, q, rez, rezSchwach, paar } */
@@ -205,7 +205,7 @@ function forgeMake(stones, stash, units, chr, pw) {
   if (!P) return null;
   /* Elementarwesen */
   if (P.wesen && units && chr) {
-    const o = alcMake(P.wesen.k, units, chr, stash, Math.min(6, 2 + Math.round(stones.filter(isElSt).reduce((a, st) => a + stQ(st), 0) / 3)));
+    const o = wesenMake(P.wesen.t, units, Math.min(6, 2 + Math.round(stones.filter(isElSt).reduce((a, st) => a + stQ(st), 0) / 3)));
     if (o) return Object.assign(o, { art: true, d: '✦ Wesen-Rezept · ' + o.d });
   }
   if (!P.id) return null;

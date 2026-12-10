@@ -210,7 +210,7 @@ function simResult(us, frames, o) {
           /* Gegenstände: Ausrüstung des Regiments und seines Charakters, dazu gemessene/geschätzte Wirkung */
           gi: eqList(o.src || {}).map(([sl, r, q]) => [sl, r, q]),
           cgi: o.src && o.src.ch ? eqList(o.src.ch).map(([sl, r, q]) => [sl, r, q]) : [],
-          gx: { w: Math.round(o.gxW || 0), r: Math.round(o.gxR || 0), l: Math.round(o.gxL || 0), th: Math.round(o.gxT || 0), u: o.gu || null },
+          gx: { w: Math.round(o.gxW || 0), r: Math.round(o.gxR || 0), u: o.gu || null },
           n0: o.n1 || o.n || 0,
           n: o.hp > 0 ? Math.ceil(o.hp / (o.hpp || 1)) : 0,
           sg: !!o.sg,

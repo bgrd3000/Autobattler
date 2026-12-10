@@ -479,7 +479,6 @@ function actMelee(A) {
         e.v = hit(u, tg, us, 0, e, 0);
         const th = (UB(tg).th || 0) + (tg.rth || 0);
         if (th) hurt(u, th, us, tg);
-        if (th && tg.giTh) tg.gxT = (tg.gxT || 0) + Math.min(th, tg.giTh);
         e.kill = tg.hp <= 0;
         fire();
         if (e.kill && B.br) breakThrough(u, ev);

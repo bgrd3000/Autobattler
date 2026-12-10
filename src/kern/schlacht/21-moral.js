@@ -130,14 +130,12 @@ function bu(u, side, bn) {
     tac: u.ch ? eqCol(u.ch, 't') : '',
     ald: C.ald || 0,
     use: u.ch ? eqUse(u.ch) : null,
-    rls: eqHas(u, 'va') || !!C.ls,
-    /* Schlachtbericht (Gegenstände): Zuschläge aus Waffe/Rüstung, Lebensraub und Dornen aus Gegenständen */
+    rls: !!C.ls,
+    /* Schlachtbericht (Gegenstände): Zuschläge aus Waffe/Rüstung */
     giA: RR.atk || 0,
     giR: RR.arm || 0,
-    giLs: eqHas(u, 'va') ? 1 : 0,
-    giTh: eqHas(u, 'th') ? 2 : 0,
-    rth: (eqHas(u, 'th') ? 2 : 0) + (C.th || 0),
-    raura: (eqHas(u, 'ba') ? 1 : 0) + (C.aura || 0),
+    rth: C.th || 0,
+    raura: C.aura || 0,
     /* Held im Regiment (0.15): eigene LP und eigener Angriff; fällt er, gehen seine Boni verloren */
     ...(u.ch && champOf(u.ch)
       ? (H => ({

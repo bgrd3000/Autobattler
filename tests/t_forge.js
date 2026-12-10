@@ -163,10 +163,10 @@
   }
   /* 9.12.: Wesen-Rezept – Arkan + genau die Steine des Rezepts, alle ab Güte FORGE.wesenQ */
   {
-    const kU = Object.keys(ALC).find(k => ALC[k].u && k.length === 2);
+    const kU = Object.keys(WESENREZ).find(k => k.length === 2);
     const mk = q => [st('a', 5), ...[...kU].map(e => st(e.toUpperCase(), q))];
     const us = [], o = forgeMake(mk(FORGE.wesenQ), [], us, []);
-    chk(o && o.art && /Wesen-Rezept/.test(o.d) && us.length === 1 && us[0].t === CREC[ALC[kU].u], 'Wesen-Rezept gibt das Wesen (' + (o && o.n) + ')');
+    chk(o && o.art && /Wesen-Rezept/.test(o.d) && us.length === 1 && us[0].t === wesenVon(kU), 'Wesen-Rezept gibt das Wesen (' + (o && o.n) + ')');
     const L2 = [], o2 = forgeMake(mk(FORGE.wesenQ - 1), L2, [], []);
     chk(o2 && !o2.art && o2.R.type === 'rel' && /Ein Wesen regt sich/.test(o2.d), 'Steine zu schwach: Gegenstand mit Hinweis');
     chk(forgeWesen(st('a', 3), [st('F', 3)]) === null && forgeWesen(st('k', 3), mk(3).slice(1)) === null, 'ein Stein oder andere Form: kein Wesen');

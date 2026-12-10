@@ -70,6 +70,12 @@ const TEIL = 1;
         X = evCtx(),
         E = { id };
       try {
+        /* „Das Artefakt erwacht“ braucht ein nicht legendäres Artefakt – das gab es nur bei den alten Gegenständen
+           (seit 10.12. entfernt, claude/aufraeumen-code-stile.md); offen in claude/in-arbeit.md */
+        if (id === 'artefakt' && !T.need(X)) {
+          skip.push(id + ' (Karte, kein nicht legendäres Artefakt mehr)');
+          continue;
+        }
         if (T.ok && !T.ok(X)) {
           skip.push(id + ' (Karte)');
           continue;

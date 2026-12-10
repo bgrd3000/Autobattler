@@ -1,10 +1,10 @@
-/* Autobattler · Alchemie: Element-Steine kombinieren – für alle Völker gleich
-   1–3 Element-Steine werden im Lager zusammengeführt. Heraus kommt
-   · nach einem Rezept (ALC) ein Gegenstand mit genau einer Fähigkeit, ein Elementarwesen oder ein Charakter,
-   · sonst ein Talisman mit eigenem Namen (TALN in 14-names.js): die kleinen Boni der Steine addiert (Feuer +1 Angriff, Wasser +6 LP …).
-   Im Spiel steht nirgends, was ein Rezept ergibt – Spieler sollen es ausprobieren.
-   Gegenstände sind Einträge in RELI/RS (12-items.js) und werden wie andere Gegenstände angelegt;
-   ihre Fähigkeit (tr) liest der Kampf über UB(o) wie eine angeborene. */
+/* Autobattler · Alchemie: gemeinsame Bausteine der Schmiede – für alle Völker gleich
+   · ELS/essKey: Reihenfolge und Schlüssel von Element-Steinen; ALCMAX: höchstens so viele Element-Steine in einer Fassung
+   · TRC/STN: Texte der Fähigkeiten und Werte (auch für Charaktere, Wesen und Gegenstände der Schmiede)
+   · ESS1: Einzelstein als Fähigkeit (Charakter-Verzauberung, Pulverkammer III)
+   · WESENREZ: feste Wesen-Rezepte – Arkan + genau diese Element-Steine ergeben ein Elementarwesen (17-forge.js forgeWesen)
+   Die alten Rezept-Gegenstände, Talismane und Reliquien (ALCR, ALC, al…/ar…/tl…) sind am 10.12. entfernt; die Wesen-Rezepte
+   stehen seitdem als feste Tabelle hier, genau so, wie die alte Verteilung sie ergab (claude/aufraeumen-code-stile.md). */
 
 /* Reihenfolge der Elemente in einem Rezept-Schlüssel (sortiert) */
 const ELS = ['f', 'i', 'b', 'r', 'd', 'l', 'z', 'y', 'x', 'g', 't', 'v', 'c', 'a'];
@@ -63,8 +63,6 @@ const TRC = {
 };
 const STN = { atk: 'Angriff', arm: 'Rüstung', hp: 'LP', ini: 'Initiative', spd: 'Tempo', ld: 'Standhaftigkeit', vis: 'Sicht' };
 
-/* ── kleine Boni der einzelnen Steine (Talisman = Summe) ──────────────────────────────────────── */
-const STONE = steinTeil('bonus', 'el');
 /* Einzelstein als Fähigkeit (Charakter-Verzauberung, Pulverkammer III) */
 const ESS1 = {
   f: { burn: 1 },
@@ -74,75 +72,21 @@ const ESS1 = {
   d: { shade: 1, fear: 1 }
 };
 
-/* ── Rezepte ──────────────────────────────────────────────────────────────────────────────────── */
-/* Ergebnisse mit ihrem Thema (Elemente, an die sie gebunden sind). Welche Mischung was ergibt, wird beim Laden
-   mit fester Saat verteilt: thematisch (mindestens ein Stein des Themas steckt drin), aber ohne Muster –
-   zwei gleiche Steine sind nicht immer ein Wesen, zwei seltene nicht immer ein Charakter.
-   Höchstens ein seltener Stein je Rezept, damit jedes Rezept auch wirklich erreichbar ist.
-   it: Gegenstand {n, ic, st, tr} · u: Elementarwesen (CREC-Schlüssel) · ch: Charakter (CHR-Schlüssel) */
-const ALCR = [
-  /* pw: 1 = einfach (nur aus einfachen Steinen), 2 = stark (braucht einen seltenen Stein) */
-  ...['f2', 'i2', 'b2', 'r2', 'd2'].map(u => ({ th: u[0], u })),
-  ...['f3', 'i3', 'b3', 'r3', 'd3'].map(u => ({ th: u[0], u, pw: 2 })),
-  ...['fi', 'fb', 'fr', 'fd', 'ib', 'ir', 'id', 'br', 'bd', 'rd'].map(u => ({ th: u, u, pw: 2 })),
-  { th: 'fi', it: { n: 'Dampfhelm', ic: 'cwisp', tr: { rhalf: 1 } } },
-  { th: 'fr', pw: 2, it: { n: 'Magmahammer', ic: 'cgolem', tr: { pierceM: 1 } } },
-  { th: 'fd', it: { n: 'Höllenbrand', ic: 'f', st: { atk: 1 }, tr: { burn: 1 } } },
-  { th: 'fb', pw: 2, it: { n: 'Glutfächer', ic: 'f', tr: { splash: 1 } } },
-  { th: 'ib', pw: 2, it: { n: 'Sturmglocke', ic: 'b', tr: { jump: 1 } } },
-  { th: 'ir', it: { n: 'Quellstein', ic: 'i', tr: { rg: 2 } } },
-  { th: 'id', it: { n: 'Moorlaterne', ic: 'd', tr: { root: 1 } } },
-  { th: 'br', it: { n: 'Sandschleier', ic: 'ccloud', tr: { shade: 1 } } },
-  { th: 'bd', pw: 2, it: { n: 'Nachtschwinge', ic: 'cwing', tr: { blink: 1 } } },
-  { th: 'ir', it: { n: 'Wellenbrecher', ic: 'SI', tr: { shield: 1 } } },
-  { th: 'rd', pw: 2, it: { n: 'Grabstein', ic: 'r', tr: { rebirth: 1 } } },
-  { th: 'fd', pw: 2, it: { n: 'Schreckensmaske', ic: 'd', tr: { fear: 1 } } },
-  { th: 'l', it: { n: 'Sonnenschwert', ic: 'LI', st: { atk: 1 }, tr: { crit: 0.2 } } },
-  { th: 'l', it: { n: 'Heiliger Kelch', ic: 'KL', tr: { mend: 2 } } },
-  { th: 'l', it: { n: 'Lichtschild', ic: 'SI', tr: { glare: 1 } } },
-  { th: 'l', it: { n: 'Zwielichtmantel', ic: 'cwisp', tr: { dodge: 0.25 } } },
-  { th: 'z', it: { n: 'Donnerklinge', ic: 'LI', tr: { chain: 1 } } },
-  { th: 'z', it: { n: 'Gewitterhorn', ic: 'b', tr: { stun: 1 } } },
-  { th: 'z', it: { n: 'Windläuferstiefel', ic: 'cwing', tr: { haste: 0.25 } } },
-  { th: 'y', it: { n: 'Lebensquelle', ic: 'KL', tr: { rg: 4 } } },
-  { th: 'y', it: { n: 'Wurzelharnisch', ic: 'ctree', st: { arm: 3, hp: 15 } } },
-  { th: 'x', it: { n: 'Aschensense', ic: 'LI', tr: { hunt: 4 } } },
-  { th: 'x', it: { n: 'Seelenkrug', ic: 'cserpent', tr: { sap: 1 } } },
-  { th: 'x', it: { n: 'Totenkrone', ic: 'r', tr: { deathB: 8 } } },
-  { th: 'g', it: { n: 'Geistermantel', ic: 'ccloud', tr: { mist: 1 } } },
-  { th: 'g', it: { n: 'Spukmaske', ic: 'd', tr: { dread: 1 } } },
-  { th: 't', it: { n: 'Ankerkette', ic: 'cgolem', tr: { gravity: 1 } } },
-  { th: 't', it: { n: 'Mahlstromhorn', ic: 'i', tr: { pull: 1 } } },
-  { th: 'v', it: { n: 'Leerenamulett', ic: 'KL', tr: { imm: 1 } } },
-  { th: 'v', it: { n: 'Bannkreis', ic: 'MA', tr: { dispel: 1 } } },
-  { th: 'c', it: { n: 'Zeitglas', ic: 'cwisp', tr: { echo: 0.3 } } },
-  { th: 'c', it: { n: 'Uhrwerk', ic: 'cgolem', st: { ini: 3, spd: 1 } } },
-  { th: 'a', it: { n: 'Blutklinge', ic: 'LI', tr: { ls: 1 } } },
-  { th: 'a', it: { n: 'Berserkerhalsband', ic: 'cserpent', tr: { berserk: 1 } } },
-  /* Meisterstücke: je seltenem Stein eine Fähigkeit, die es sonst nirgends gibt */
-  { th: 'l', it: { n: 'Sonnenbanner', ic: 'LI', tr: { holy: 1 } } },
-  { th: 'z', it: { n: 'Gewitterkrone', ic: 'b', tr: { storm: 5 } } },
-  { th: 'y', it: { n: 'Saat des Lebensbaums', ic: 'ctree', tr: { revive: 1 } } },
-  { th: 'x', it: { n: 'Pestbanner', ic: 'd', tr: { plague: 2 } } },
-  { th: 'g', it: { n: 'Seelenfänger', ic: 'ccloud', tr: { soul: 1 } } },
-  { th: 't', it: { n: 'Abgrundstein', ic: 'cgolem', tr: { crush: 2 } } },
-  { th: 'v', it: { n: 'Leerenschlund', ic: 'MA', tr: { drain: 1 } } },
-  { th: 'c', it: { n: 'Zeitschleife', ic: 'cwisp', tr: { rewind: 6 } } },
-  { th: 'a', it: { n: 'Blutpakt', ic: 'cserpent', tr: { bloodP: 1 } } },
-  ...[
-    ['l', 'aLB'],
-    ['z', 'aSR'],
-    ['y', 'aDR'],
-    ['x', 'aTB'],
-    ['g', 'aGS'],
-    ['t', 'aTW'],
-    ['v', 'aLW'],
-    ['c', 'aCH'],
-    ['a', 'aBF']
-  ].map(([th, ch]) => ({ th, ch }))
-];
-/* Elementar-Charaktere: für jedes Volk, nur über die Alchemie zu bekommen. Keiner gleicht einem Volks-Charakter oder
-   einer Einheit: jeder wirkt einen eigenen Schlachtfeldzauber (SPL in 16-magic.js) aus seinem Regiment heraus. */
+/* ── Wesen-Rezepte ──────────────────────────────────────────────────────────────────────────────────
+   Schlüssel (essKey) → Elementarwesen (CREC-Schlüssel). Nur Rezepte aus 2–3 Element-Steinen zählen (forgeWesen). */
+const WESENREZ = {
+  ib: 'b2', ir: 'i2', ia: 'fi', dc: 'fd', dv: 'bd', bt: 'br',
+  fff: 'f2', ffy: 'f3', fba: 'b3', fbg: 'fr', frg: 'r3', iby: 'ib', irr: 'r2', irv: 'i3', idc: 'rd', idv: 'ir',
+  bby: 'fb', bdg: 'id', rrd: 'd2', ddx: 'd3'
+};
+/* Elementarwesen zu einer Mischung (Schlüssel aus Element-Steinen) oder null */
+const wesenVon = key => {
+  const k = essKey(key);
+  return k && WESENREZ[k] ? CREC[WESENREZ[k]] : null;
+};
+/* Elementar-Charaktere: für jedes Volk. Keiner gleicht einem Volks-Charakter oder einer Einheit: jeder wirkt einen eigenen
+   Schlachtfeldzauber (SPL in 16-magic.js) aus seinem Regiment heraus. Früher aus der alten Alchemie (ALC); die Schmiede gibt
+   sie nicht – zurzeit kommt kein Weg im Spiel zu ihnen (offen, claude/aufraeumen-code-stile.md). */
 Object.assign(CHR, {
   aLB: { fac: '*', n: 'Sonnenorakel', rk: 2, need: [], ic: 'ic-KL', fx: { spell: 'sun' } },
   aSR: { fac: '*', n: 'Gewitterhexe', rk: 2, need: [], ic: 'ic-MA', fx: { spell: 'storm' } },
@@ -154,124 +98,9 @@ Object.assign(CHR, {
   aCH: { fac: '*', n: 'Stundenweber', rk: 2, need: [], ic: 'u-star', fx: { spell: 'stop' } },
   aBF: { fac: '*', n: 'Blutgräfin', rk: 2, need: [], ic: 'ic-HE', fx: { spell: 'blood' } }
 });
-/* Gegenstände der Rezepte und alle Talismane als RELI/RS-Einträge anlegen */
-/* jede Mischung hat einen eigenen Namen (14-names.js); der Sammelname bleibt nur als Notnagel */
-const talName = k => TALN[k] || 'Talisman: ' + [...k].map(e => EL[e].n).join(' · ');
-const sumStones = k => {
-  const st = {};
-  for (const e of k) for (const s in STONE[e]) st[s] = +((st[s] || 0) + STONE[e][s]).toFixed(1);
-  return st;
-};
-/* Ohne Rezept bleibt es schlicht: jeder gewöhnliche Element-Stein zählt je Sorte nur einmal (seltene voll),
-   und das Ergebnis ist eine Güte niedriger (plainQ) – so schlägt keine Zufallsmischung ein Rezept */
-const plainStones = els => {
-    const k = [...els];
-    return k.filter((e, i) => ESR.includes(e.toUpperCase()) || k.indexOf(e) === i);
-  },
-  plainQ = q => Math.max(2, (q || 3) - 1);
+/* Werte als Text: „+2 Angriff, −1 Initiative“ */
 const stTxt = st =>
   Object.entries(st || {})
     .filter(([, v]) => v)
     .map(([k, v]) => `${v < 0 ? '−' : '+'}${String(Math.abs(v)).replace('.', ',')} ${STN[k]}`)
     .join(', ');
-const itemTxt = (st, tr) =>
-  [stTxt(st), ...Object.entries(tr || {}).map(([t, v]) => (typeof TRC[t] === 'function' ? TRC[t](v) : ''))].filter(Boolean).join('; ');
-function alcAll() {
-  const out = [];
-  for (let i = 0; i < ELS.length; i++) {
-    out.push(ELS[i]);
-    for (let j = i; j < ELS.length; j++) {
-      out.push(ELS[i] + ELS[j]);
-      for (let m = j; m < ELS.length; m++) out.push(ELS[i] + ELS[j] + ELS[m]);
-    }
-  }
-  return out;
-}
-/* Verteilung der Ergebnisse auf Mischungen (feste Saat – für alle Spieler und den Server gleich) */
-const ALC = {};
-(function () {
-  let seed = 20261127;
-  const RNG = () => (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296,
-    rare = e => !'fibrd'.includes(e),
-    keys = alcAll().filter(k => k.length >= 2 && [...k].filter(rare).length <= 1),
-    used = new Set(),
-    order = ALCR.map(r => ({ r, o: RNG() }))
-      .sort((x, y) => x.o - y.o)
-      .map(x => x.r);
-  for (const R of order) {
-    const th = [...R.th],
-      rt = th.find(rare),
-      fit = k => !used.has(k) && (rt ? k.includes(rt) : th.some(e => k.includes(e))),
-      base = keys.filter(k => fit(k) && ![...k].some(rare)),
-      withR = keys.filter(k => fit(k) && [...k].some(rare)),
-      pool = rt || R.pw === 2 ? withR : base;
-    if (!pool.length) continue;
-    const k = pool[Math.floor(RNG() * pool.length)];
-    used.add(k);
-    ALC[k] = R.u ? { u: R.u } : R.ch ? { ch: R.ch } : { it: R.it };
-  }
-})();
-/* Seltene Steine ergeben (fast) immer etwas Besonderes: Mischungen mit einem seltenen Stein ohne eigenes Rezept
-   werden zu Reliquien des Elements – eine Kraft aus RAREF (je Mischung fest gewählt) plus die kleinen Boni der Steine.
-   Der Platz folgt der Kraft: Waffen- und Rüstungskräfte für Regimenter, Bannerkräfte als Banner, sonst Artefakt. */
-const RAREF = steinTeil('kraft', 'el');
-/* Platz und Name je Kraft (Waffen und Rüstungen der Regimenter in der Mehrzahl) */
-const RARESL = grpTeil('selten.kraefte');
-const RARENM = grpTeil('selten.name'),
-  RAREG = grpTeil('selten.g');
-/* fester Wert je Schlüssel (für die Wahl der Kraft) */
-const keyHash = k => [...k].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
-function rareRelic(k) {
-  const e = [...k].find(x => RAREF[x]);
-  if (!e) return null;
-  const F = RAREF[e],
-    tr = F.tr[keyHash(k) % F.tr.length],
-    t = Object.keys(tr)[0],
-    sl = Object.keys(RARESL).find(s => RARESL[s].includes(t)) || 'a';
-  return { e, tr, sl, n: F.p + RARENM[sl], g: RAREG[sl] };
-}
-(function () {
-  for (const k of alcAll()) {
-    const R = ALC[k];
-    const RR = !R && rareRelic(k);
-    if (RR) {
-      const id = 'ar' + k,
-        st = sumStones(k),
-        /* übrige Steine: alle außer einem Stein des Reliquien-Elements (ein zweiter gleicher zählt mit) */
-        rest = [...k];
-      rest.splice(rest.indexOf(RR.e), 1);
-      RELI[id] = {
-        /* die übrigen Steine geben Beiwort und Beinamen: „Glühende Donnerwaffen der Gezeiten“ */
-        n: nameMod(RR.n, RR.g, rest),
-        ic: RR.e,
-        c: EL[RR.e].c,
-        d: itemTxt(st, RR.tr),
-        tr: RR.tr,
-        sl: RR.sl,
-        alc: 1,
-        rare: 1
-      };
-      RS[id] = st;
-      continue;
-    }
-    if (R && R.it) {
-      const id = 'al' + k;
-      RELI[id] = { n: R.it.n, ic: R.it.ic, c: EL[k[0]].c, d: itemTxt(R.it.st, R.it.tr), tr: R.it.tr || {}, alc: 1 };
-      RS[id] = { ...(R.it.st || {}) };
-    } else if (!R) {
-      const id = 'tl' + k,
-        st = sumStones(plainStones(k));
-      RELI[id] = { n: talName(k), ic: k[0], c: EL[k[0]].c, d: stTxt(st), tr: {}, alc: 1, tal: 1 };
-      RS[id] = st;
-    }
-  }
-})();
-/* Ergebnis einer Kombination (Schlüssel aus 1–3 Elementen) */
-function alcResult(key) {
-  const k = essKey(key);
-  if (!k || k.length > ALCMAX) return null;
-  const R = ALC[k];
-  if (R && R.u) return { type: 'u', t: CREC[R.u], k };
-  if (R && R.ch) return { type: 'ch', c: R.ch, k };
-  return { type: 'rel', r: (R && R.it ? 'al' : RELI['ar' + k] ? 'ar' : 'tl') + k, k };
-}
