@@ -630,7 +630,7 @@ function werkFest(o, L, st) {
 
 /* Aufruf aus TABSC.ench nach der Wand der Kulisse; W, H in Einheiten des Streifens */
 function werkstatt(g, W, H, t) {
-  if (typeof kulO !== 'function' || typeof kulPuffer !== 'function') return;
+  if (typeof kulO !== 'function' || typeof kulPuffer !== 'function' || !g.save || !g.setTransform) return; /* Prüfstand: Zeichenfläche ohne Zustand */
   const k = (g.getTransform && g.getTransform().a) || 1,
     Wp = W * k,
     Hp = H * k,

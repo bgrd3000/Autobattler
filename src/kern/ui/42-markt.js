@@ -198,6 +198,7 @@ function marktKarren(g, L, gy, t, F) {
 
 /* Bild des Draft-Streifens; W, H in Einheiten (Transform k aus burgLayer) */
 function marktZeichne(g, W, H, t) {
+  if (!g.save || !g.setTransform || typeof kulO !== 'function') return;
   const k = (g.getTransform && g.getTransform().a) || 1,
     Wp = W * k,
     Hp = H * k,
