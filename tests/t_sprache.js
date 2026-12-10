@@ -82,7 +82,7 @@
     ms = tn('Großer Ritterorden');
   gl(uSatz(pl, 'flieht'), 'Die Plünderer fliehen', 'Mehrzahl-Name: Verb in der Mehrzahl');
   gl(uSatz(sg, 'flieht'), 'Die Burgwache flieht', 'Einzahl-Name: Verb in der Einzahl');
-  gl(uNSatz('Spießbauern', 'steht'), 'Die Spießbauern stehen', 'Mehrzahl auf -ern erkannt');
+  gl(uNSatz('Erntesichel-Schwestern', 'steht'), 'Die Erntesichel-Schwestern stehen', 'Mehrzahl auf -ern erkannt');
   gl(evTxt({ k: 'flee', side: 0, n: pl }), 'Du: Die Plünderer verlieren den Mut und fliehen!', 'Kampfmeldung Flucht, Mehrzahl');
   gl(evTxt({ k: 'hit', side: 0, n: sg, tn: ms, v: 7 }), 'Du: Die Burgwache schlägt den Großen Ritterorden (−7).', 'Kampfmeldung Treffer: Ziel im Akkusativ');
   gl(evTxt({ k: 'shot', side: 1, n: pl, tn: sg, v: 4 }), 'Gegner: Die Plünderer beschießen die Burgwache (−4).', 'Kampfmeldung Beschuss, Mehrzahl');

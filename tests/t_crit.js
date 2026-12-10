@@ -8,8 +8,8 @@ const chk = (c, m) => {
 const CU = Object.keys(CRITU);
 chk(CU.length === FK.length && FK.every(f => CU.some(t => U[t].fac === f)), 'je Volk eine Krit-Einheit');
 chk(CU.every(t => U[t].crit > 0 && !U[t][CRITU[t].drop]), 'Fähigkeit getauscht: Krit statt der alten');
-chk(U.hDU && U.hDU.crit === U.hSI.crit, 'seltene Duellanten erben Krit von den Silberklingen');
-chk(abilList(U.hSI).some(x => /Krit/.test(x[0]) && /20 %/.test(x[1])), 'Einheitenkarte zeigt Krit');
+chk(U.hDU && U.hDU.crit === U.hKG.crit, 'seltene Duellanten erben Krit von der Königsgarde');
+chk(abilList(U.hKG).some(x => /Krit/.test(x[0]) && /20 %/.test(x[1])), 'Einheitenkarte zeigt Krit');
 /* Gegenstände */
 const it = Object.keys(RELI).filter(r => RELI[r].tr && RELI[r].tr.crit);
 chk(it.length >= 3 && it.every(r => slotOf(r) === 'w'), 'Krit-Gegenstände sind Waffen (' + it.map(r => RELI[r].n).join(', ') + ')');
@@ -23,8 +23,8 @@ chk(TRC.crit && /Krit/.test(TRC.crit(0.2)), 'Fähigkeitstext');
   };
   const r = Math.random,
     us = [],
-    A = mkU('hSI', 0),
-    D = mkU('hRO', 1);
+    A = mkU('hKG', 0),
+    D = mkU('hPI', 1);
   const run = rnd => {
     Math.random = () => rnd;
     const a = bu(A, 0),
@@ -46,7 +46,7 @@ chk(TRC.crit && /Krit/.test(TRC.crit(0.2)), 'Fähigkeitstext');
   }
 }
 /* Anzeige */
-chk(/kritisch/.test(evTxt({ k: 'hit', side: 0, n: 'hSI', tn: 'hRO', v: 8, crit: 1 })), 'Kampflog nennt kritische Treffer');
+chk(/kritisch/.test(evTxt({ k: 'hit', side: 0, n: 'hKG', tn: 'hPI', v: 8, crit: 1 })), 'Kampflog nennt kritische Treffer');
 chk(/Kritische Treffer/.test(rulesHTML()) && !/undefined|NaN/.test(rulesHTML()), 'Regeln erklären Krit');
 /* Schlachten laufen mit Krit-Einheiten fehlerfrei */
 {

@@ -18,8 +18,8 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
     zw: [['schuetzen', 2], ['artillerie', 1], ['schwer', 2], ['reiter', 1]],
     or: [['reiter', 2], ['linie', 1], ['schwer', 2]],
     he: [['karree', 1], ['schuetzen', 2], ['linie', 2]],
-    gr: [['linie', 2], ['horde', 1], ['speere', 1], ['monster', 1]],
-    mb: [['horde', 2], ['schwer', 1], ['linie', 1]],
+    gr: [['reiter', 1], ['leicht', 2], ['speere', 1], ['flieger', 1]],
+    mb: [['horde', 2], ['linie', 1], ['monster', 1]],
     sr: [['linie', 2], ['schwer', 1], ['speere', 1], ['leicht', 1]]
   };
   let own = 0, foreign = 0, nf = 0;
@@ -40,8 +40,8 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
   chk(has(P.eisenwall, 'schwer', 'hold') && has(P.eisenwall, 'reiter', 'welle') && has(P.eisenwall, 'schuetzen', 'fire'), 'Eisenwall: Fußvolk hält, Reiter warten auf den Einbruch, Schützen feuern');
   chk(has(P.lanzenwelle, 'reiter', 'welle') && has(P.lanzenwelle, 'schwer', 'line'), 'Lanzenwelle: Ritter warten, Fußvolk bindet');
   chk(has(P.feuerpike, 'karree', 'slow') && has(P.feuerpike, 'schuetzen', 'kite'), 'Feuer und Pike: Piken rücken langsam vor, Schützen ziehen mit');
-  chk(has(P.wuchern, 'linie', 'slow') && has(P.wuchern, 'monster', 'brk'), 'Wuchern: Fußvolk wächst langsam vor, Ungetüme brechen durch');
-  chk(has(P.rattenflut, 'horde', 'line') && has(P.rattenflut, 'schwer', 'welle'), 'Rattenflut: Horden stürmen, Kerntruppen warten');
+  chk(has(P.wuchern, 'reiter', 'brk') && has(P.wuchern, 'leicht', 'prey') && has(P.wuchern, 'speere', 'hold'), 'Fahle Hatz: Totenjäger brechen durch, Hirsche jagen, Speere halten');
+  chk(has(P.rattenflut, 'horde', 'line') && has(P.rattenflut, 'linie', 'welle'), 'Rattenflut: Horden stürmen, Kerntruppen warten');
   chk(has(P.gleichschritt, 'linie', 'line') && has(P.gleichschritt, 'schwer', 'line') && has(P.gleichschritt, 'speere', 'line'), 'Gleichschritt: alle Glieder rücken gemeinsam vor ' + JSON.stringify(P.gleichschritt));
   chk(TASKG.welle && TASKN.welle, 'Aufgabe „Welle“ hat Zeichen und Namen');
   /* Schlacht: Welle wartet, bis die Front gebunden ist; Zuschläge der Strategie wirken */

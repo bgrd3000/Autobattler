@@ -124,7 +124,7 @@ chk(/Seltene Einheiten/.test(rulesHTML()) && !/undefined|NaN/.test(rulesHTML()),
   S.units.push(u);
   S.stash.push({ type: 'rel', r: a, q: 3 });
   chk(equipSlot(u, S.stash.length - 1) && eqOf(u).a && eqOf(u).a.r === a, 'Artefakt auf dem Zusatzplatz');
-  const v = mk('oHA', '');
+  const v = mk('oBG', '');
   S.units.push(v);
   S.stash.push({ type: 'rel', r: a, q: 3 });
   chk(!equipSlot(v, S.stash.length - 1), 'normale Regimenter haben keinen Artefakt-Platz');

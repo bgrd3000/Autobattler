@@ -83,8 +83,8 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
 // Schützen als Lagerwache rücken bis in Schussweite vor
 /* gemessen rund 9 von 10 (52–55 von 60, vor und nach den neuen Völkern); 4 von 5 schlug darum gelegentlich fehl */
 {let ok=0;for(let rep=0;rep<20;rep++){newRun();setFac('zw');S.map=mkMap(2);const me=['zHB','zHB'].filter(t=>U[t]).map(t=>mk(t,''));const K=S.units.find(isK);me.forEach(u=>u.ord='halt');place([K,...me],0,S.map);
- const c=mk('hFA',''),g=mk(Object.keys(U).find(t=>U[t].fac==='he'&&U[t].tier===1&&!isRanged(t)&&!U[t].cre&&!U[t].king),'');c.ord='guard';g.ord='auto';const EK=S.ai[0].king;place([EK,c,g],1,S.map);
- const r=simulate([K,...me],[EK,c,g],false,null,null,{map:S.map,w:'klar'});const tr=r.frames.map(F=>F.us.find(o=>o.side===1&&o.t==='hFA')).filter(Boolean);
+ const c=mk('oWB',''),g=mk(Object.keys(U).find(t=>U[t].fac==='he'&&U[t].tier===1&&!isRanged(t)&&!U[t].cre&&!U[t].king),'');c.ord='guard';g.ord='auto';const EK=S.ai[0].king;place([EK,c,g],1,S.map);
+ const r=simulate([K,...me],[EK,c,g],false,null,null,{map:S.map,w:'klar'});const tr=r.frames.map(F=>F.us.find(o=>o.side===1&&o.t==='oWB')).filter(Boolean);
  if(tr.length&&Math.hypot(tr[tr.length-1].x-tr[0].x,tr[tr.length-1].y-tr[0].y)>5)ok++;}
  chk(ok>=14,'Geschütz als Lagerwache rückt vor ('+ok+'/20)');}
 // LP hängen an der Mannzahl
@@ -93,9 +93,9 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
 // Formationen: fest im Profil, Plätze im Rahmen und ohne Doppelbelegung
 {chk(fmOf('oHR')==='wedge'&&fmOf('hLA')==='wedge'&&fmOf('eSG')!=='wedge','schwere Reiterei im Keil, Sturmwagen nicht');
  chk(fmOf('hGK')==='square'&&fmOf('hKA')==='square','Karree');
- chk(fmOf('hPL')==='skirm'&&fmOf('eKS')==='skirm','Plänkler');
- chk(fmOf('oSB')==='horde'&&fmOf('bPL')==='horde','Horde');
- chk(fmOf('bSM')==='tight'&&fmOf('hBG')==='line','Schildwall, Linie');
+ chk(fmOf('ePE')==='skirm'&&fmOf('eKS')==='skirm','Plänkler');
+ chk(fmOf('bPL')==='horde','Horde');
+ chk(fmOf('bSM')==='tight'&&fmOf('hAK')==='line','Schildwall, Linie');
  let bad=0;for(const t in U){const B=U[t];if(B.king||B.cre||isSingle(t))continue;for(const n of [1,3,7,10,23,45,100]){const F=formOf(t,n),seen=new Set();for(let i=0;i<n;i++){const [x,y]=fmSlot(F.fm,i,n,F.f,F.rk),k=x.toFixed(2)+','+y.toFixed(2);if(x<0||y<0||x>F.f||y>F.rk||seen.has(k))bad++;seen.add(k)}}}
  chk(bad===0,'Formationsplätze gültig ('+bad+' Fehler)');
  chk(formOf('hGK',38,4).fm==='line','in der Marschkolonne (Furt) keine Sonderform');}
@@ -117,7 +117,7 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
  const tk=new Set(S.frames.flatMap(F=>F.us.filter(o=>o.side===0).map(o=>o.tk)));chk(tk.has('Hält Stellung')||tk.has('Feuerstellung'),'Feste Stellung: Regimenter halten ('+[...tk].join(',')+')');}
 // Munition, Gegenstände aus, Strategie sichtbar
 {chk(ammoOf('zRA')===28&&ammoOf(Object.keys(U).find(t=>U[t].cls==='siege'&&U[t].line))===18,'Munition je Gattung');
- newRun();setFac('zw');S.map=mkMap(MAPS.findIndex(m=>m.n==='Die Grasweite von Ostrel'));const K=S.units.find(isK);const a=mk('zRA','');a.ord='auto';place([K,a],0,S.map);const EK=S.ai[0].king;const e=mk(Object.keys(U).find(t=>U[t].fac==='or'&&U[t].tier===1&&U[t].cls==='foot'&&!isRanged(t)&&!U[t].cre&&!U[t].king),'');place([EK,e],1,S.map);
+ newRun();setFac('zw');S.map=mkMap(MAPS.findIndex(m=>m.n==='Die Grasweite von Ostrel'));const K=S.units.find(isK);const a=mk('zRA','');a.ord='auto';place([K,a],0,S.map);const EK=S.ai[0].king;const e=mk(Object.keys(U).find(t=>U[t].fac==='or'&&U[t].tier===1&&['foot','heavy'].includes(U[t].cls)&&!isRanged(t)&&!U[t].cre&&!U[t].king),'');place([EK,e],1,S.map);
  let am=[28];for(let k=0;k<20&&Math.min(...am)>=28;k++){place([K,a],0,S.map);place([EK,e],1,S.map);const r=simulate([K,a],[EK,e],false,null,null,{map:S.map,w:'klar'});am=r.frames.map(F=>F.us.find(o=>o.t==='zRA')).filter(Boolean).map(o=>o.am);}
  chk(am[0]===28&&Math.min(...am)<28&&Math.min(...am)>=0,'Munition wird verbraucht ('+am[0]+'→'+Math.min(...am)+')');
  click('restart');click('fac','zw');click('autoD');click('go','deploy');click('autoP');click('council');click('fight');chk(Array.isArray(S.bf)&&/Strategie|Ohne General/.test($('bs0').innerHTML),'Strategie in der Seitenleiste');}
@@ -137,11 +137,11 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
  {const kc=Object.keys(ALC).find(k=>ALC[k].ch&&k.length>=2);click('restart');click('fac','ba');click('autoD');const c0=S.chr.length;const r0=Math.random;Math.random=()=>0;S.stash=[{type:'st',k:'a',q:5},...[...kc].map(e=>({type:'st',k:e.toUpperCase(),q:5}))];S.alc=[];S.stash.forEach((_,i)=>click('alcPick',''+i));click('alcCombine');Math.random=r0;
  /* seit 9.12. (schmiede-rezepte): Charaktere entstehen nicht mehr in der Schmiede */chk(S.chr.length===c0,kc+': kein Charakter aus der Schmiede');}
  const a1=mk('zHB','');a1.rel='al'+Object.keys(ALC).find(k=>ALC[k].it&&ALC[k].it.tr&&ALC[k].it.tr.chain);a1.relq=3;a1.pos={x:50,y:120};const o=bu(a1,0,null);chk(o.B&&o.B.chain&&!U.zHB.chain,'Gegenstand gibt Fähigkeit nur dem Regiment');
- let ok=0,err='';for(let r=0;r<10;r++){try{const its=Object.keys(RELI).filter(k=>RELI[k].alc);const A=['zHB','hAK','oHA','bAX','eMY'].map((t,i)=>{const x=mk(t,'');x.rel=its[(r*37+i*91)%its.length];x.relq=3;x.pos={x:20+i*20,y:120};return x}),Bv=['zHB','hAK','oHA','bAX','eMY'].map((t,i)=>{const x=mk(t,'');x.rel=its[(r*53+i*17)%its.length];x.relq=3;x.pos={x:20+i*20,y:120};return x});const z=simulate(A,Bv,true,null,null,{map:mkMap(r%3),w:'klar'});if(z&&z.out)ok++}catch(e){err=e.message}}
+ let ok=0,err='';for(let r=0;r<10;r++){try{const its=Object.keys(RELI).filter(k=>RELI[k].alc);const A=['zHB','hAK','oBG','bAX','eMY'].map((t,i)=>{const x=mk(t,'');x.rel=its[(r*37+i*91)%its.length];x.relq=3;x.pos={x:20+i*20,y:120};return x}),Bv=['zHB','hAK','oBG','bAX','eMY'].map((t,i)=>{const x=mk(t,'');x.rel=its[(r*53+i*17)%its.length];x.relq=3;x.pos={x:20+i*20,y:120};return x});const z=simulate(A,Bv,true,null,null,{map:mkMap(r%3),w:'klar'});if(z&&z.out)ok++}catch(e){err=e.message}}
  chk(ok===10,'Schlachten mit Alchemie-Gegenständen laufen ('+ok+'/10) '+err);
  {const MS=['holy','storm','revive','plague','soul','crush','drain','rewind','bloodP'],ks=MS.map(m=>Object.keys(ALC).find(k=>ALC[k].it&&ALC[k].it.tr&&ALC[k].it.tr[m]));
   chk(ks.every(k=>k&&[...k].some(e=>!'fibrd'.includes(e))),'Meisterstücke nur mit seltenem Stein: '+ks.join(' '));
-  let n=0,e2='',kinds=new Set();for(let rep=0;rep<4&&!(kinds.has('soul')||kinds.has('revive')||kinds.has('rewind'));rep++)for(const k of ks){try{const A=['zHB','hAK','oHA','bAX','eMY'].map((t,i)=>{const x=mk(t,'');x.ch={id:900+i,c:'bRK',lv:1,eq:{a:{r:'al'+k,q:3}}};x.pos={x:20+i*20,y:120};return x}),Bv=['zHB','hAK','oHA','bAX','eMY'].map((t,i)=>{const x=mk(t,'');x.pos={x:20+i*20,y:120};return x});const z=simulate(A,Bv,false,null,null,{map:mkMap(1),w:'klar'});if(z&&z.out)n++;(z.frames||[]).forEach(f=>(f.ev||[]).forEach(e=>kinds.add(e.k)))}catch(x){e2=x.message}}
+  let n=0,e2='',kinds=new Set();for(let rep=0;rep<4&&!(kinds.has('soul')||kinds.has('revive')||kinds.has('rewind'));rep++)for(const k of ks){try{const A=['zHB','hAK','oBG','bAX','eMY'].map((t,i)=>{const x=mk(t,'');x.ch={id:900+i,c:'bRK',lv:1,eq:{a:{r:'al'+k,q:3}}};x.pos={x:20+i*20,y:120};return x}),Bv=['zHB','hAK','oBG','bAX','eMY'].map((t,i)=>{const x=mk(t,'');x.pos={x:20+i*20,y:120};return x});const z=simulate(A,Bv,false,null,null,{map:mkMap(1),w:'klar'});if(z&&z.out)n++;(z.frames||[]).forEach(f=>(f.ev||[]).forEach(e=>kinds.add(e.k)))}catch(x){e2=x.message}}
   chk(n>=9&&n%9===0,'Schlachten mit allen Meisterstücken ('+n+') '+e2);
   chk(kinds.has('soul')||kinds.has('revive')||kinds.has('rewind'),'Meisterstücke wirken sichtbar: '+[...kinds].filter(k=>['soul','revive','rewind'].includes(k)).join(','));}
 }
@@ -167,7 +167,7 @@ for(let i=6;i<MAPS.length;i++){click('restart');click('fac',FK[i%5]);click('auto
 {const m={...mkMap(3),v:4,mods:[]};chk(isLat(m)&&!isLat({...m,v:3}),'Kartenbit seitlich');
  const Rd=baked(m),Rf=withFrame(m,()=>baked(m));let ok=0,n=0;for(let i=0;i<400;i++){const x=1+Math.random()*118,y=1+Math.random()*148,[a,b]=toFrame(x,y);n++;if(Rd.ter[Math.floor(y)*120+Math.floor(x)]===Rf.ter[Math.floor(b)*150+Math.floor(a)])ok++}
  chk(ok>=n*0.97&&GW===120&&GH===150,'Gelände im gedrehten Rahmen gleich ('+ok+'/'+n+'), Maße zurückgesetzt');
- const A=['zHB','hAK','oHA'].map(t=>mk(t,'')),B=['zHB','hAK','oHA'].map(t=>mk(t,''));place(A,0,m);place(B,1,m);
+ const A=['zHB','hAK','oBG'].map(t=>mk(t,'')),B=['zHB','hAK','oBG'].map(t=>mk(t,''));place(A,0,m);place(B,1,m);
  chk(A.every(u=>u.pos.y>81&&u.pos.x<=150)&&B.every(u=>u.pos.y<39),'Aufstellen im Rahmen: eigene Zone unten');
  const z=simulate(A,B,false,null,null,{map:m,w:'klar'}),f0=z.frames[0].us.filter(u=>!U[u.t].king),ax=s=>f0.filter(u=>u.side===s).reduce((a,u)=>a+u.x,0)/f0.filter(u=>u.side===s).length;
  chk(z.out&&ax(0)<45&&ax(1)>75&&GW===120,'Schlacht seitlich: eigene links ('+ax(0).toFixed(0)+'), Gegner rechts ('+ax(1).toFixed(0)+')');

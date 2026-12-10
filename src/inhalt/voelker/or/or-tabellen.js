@@ -8,8 +8,10 @@ regVolkTeil('or', {
   namensformen: { n: 'die Orks', g: 'der Orks', d: 'den Orks', a: 'die Orks', pl: true },
   /* Stufe 3 (19-stufe3.js): Element-Stein je Stufe-3-Einheit (F Feuer, I Wasser, B Luft, R Erde, D Dunkelheit;
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
-  stufe3stein: { oFW: 'R', oFZ: 'F', oGS: 'B', oHB: 'R', oRO: 'F' },
+  stufe3stein: { oFW: 'R', oFZ: 'F', oGS: 'B', oKJ: 'B', oRO: 'F' },
   einzigartig: 'oRO',
+  /* Start-Armee (30-state.js: startHeer) */
+  startheer: ['oBG', 'oBW'],
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
   charaktere: {
     oKA: { fac: 'or', n: 'Eisenvogt', rk: 1, need: ['e', 't'], ic: 'ic-SI', fx: { arm: 1 } },

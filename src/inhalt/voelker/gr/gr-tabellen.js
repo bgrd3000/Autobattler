@@ -9,6 +9,8 @@ regVolkTeil('gr', {
   /* Stufe 3 (19-stufe3.js): Element-Stein je Stufe-3-Einheit (F Feuer, I Wasser, B Luft, R Erde, D Dunkelheit;
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   einzigartig: 'gUR',
+  /* Start-Armee (30-state.js: startHeer) */
+  startheer: ['gTS', 'gDB'],
   /* Fähigkeit je Helden-Artefakt (33-held-art.js) */
   heldenartefakte: {
     /* Welkender Hain */
@@ -28,14 +30,14 @@ regVolkTeil('gr', {
     fac: 'gr',
     ic: 'u-leafstaff',
     place: 'linie',
-    n: 'Unaufhaltsames Wuchern',
-    d: 'Das Fußvolk rückt ohne Halt langsam vor, Ungetüme brechen durch, Flieger fallen hinter die feindliche Linie. Das Fußvolk ist standhafter (+1).',
-    fit: R => svOk(R.foot >= 3, 1.5 + R.foot / 2 + R.mon, `${R.foot} Regimenter Fußvolk wachsen auf den Feind zu`, 'braucht 3 Regimenter Fußvolk'),
+    n: 'Die Fahle Hatz',
+    d: 'Hirsche und leichte Geisterreiter jagen die Verwundeten, die Totenjäger brechen durch, Flieger fallen hinter die feindliche Linie. Das Fußvolk hält das Totholz und ist standhafter (+1).',
+    fit: R => svOk(R.cav + R.fly >= 2, 1.5 + R.cav + R.fly / 2, `${R.cav + R.fly} Regimenter Geisterreiter und Flieger hetzen den Feind`, 'braucht 2 Regimenter Reiterei oder Flieger'),
     pk: u => {
       const r = roleOf(u);
-      if (r === 'line' || r === 'pike') return 'slow';
-      if (r === 'mon') return 'brk';
       if (U[u.t].cls === 'fly') return 'deep';
+      if (r === 'cav') return ROLE[u.t] === 'leicht' ? 'hunt' : 'brk';
+      if (r === 'line' || r === 'pike') return 'hold';
       return null;
     },
     setup: (us, s) =>
@@ -46,10 +48,10 @@ regVolkTeil('gr', {
   },
   /* Schaubild der Volksstrategie für das Strategie-Fenster (22-strat-volk.js, 42-strat-bild.js) */
   strategiebilder: {
-    /* breite Front wächst langsam vor, Ungetüm bricht durch, Flieger hinter die Linie */
+    /* Geisterreiter jagen vorn, Fußvolk hält dahinter das Totholz, Flieger hinter die Linie */
     wuchern: () =>
-    [20, 35, 50, 65, 80].map(x => SB.ft(x, 46) + SB.arr(x, 43, x, 35, ' sbs2')).join('') +
-    SB.cav(50, 30) + SB.arr(50, 27, 50, 15) + SB.arc(88, 56, 104, 24, 70, 3)
+    [25, 50, 75].map(x => SB.cav(x, 36) + SB.arr(x, 33, x, 15)).join('') +
+    [38, 62].map(x => SB.ft(x, 56) + SB.bar(x, 51)).join('') + SB.arc(88, 56, 104, 24, 70, 3)
   },
   /* Hilfe zur Volksregel im Spiel (19-volk-hilfe.js) */
   hilfe: q => ({
@@ -60,7 +62,6 @@ regVolkTeil('gr', {
         [
           'wo du beim Aufstellen deine Haine pflanzt (Knopf „Haine“) – setzt du keinen, unter dem eigenen Heer und vor beiden Flügeln',
           'wo ein Regiment fällt – eigenes wie feindliches',
-          'wo eine Sporenschleuder einschlägt (höchstens alle 6 s)',
           'wo das Regiment mit dem Grabgärtner steht (alle 8 s)',
           `wo ein Baumwesen steht (alle ${q.treeT} s) und wo anderes Fußvolk ${q.holdT} s die Stellung hält`,
           `höchstens ${q.cap} Flecken je Schlacht; im Blütenland wächst nichts nach; Feuer brennt Totholz nieder`
@@ -85,7 +86,7 @@ regVolkTeil('gr', {
       [
         'Baumwesen',
         [
-          'Knorrlinge, Wandelnde Eiche, Fauler Schrat, Galgenbaum, Wurzelgarde, Eichenwacht, Hainhüter, Der Gehängte Hain, Der Uralte',
+          'Knorrlinge, Eichenwacht, Der Uralte',
           'langsam und zäh, wachsen nach – und schlagen Wurzeln: der Wald wächst mit ihnen'
         ]
       ],

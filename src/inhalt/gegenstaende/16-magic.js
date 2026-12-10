@@ -209,7 +209,6 @@ const MAGU = {
   eGG: '#6fdc7a',
   eTR: '#c08a4f',
   zGB: '#a6f0ef',
-  oTB: '#9be38f',
   hMA: '#ffe27a',
   hHM: '#fff3a0'
 };

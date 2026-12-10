@@ -166,7 +166,7 @@ const KETTE = {
   r: 8
 };
 /* fest eingebauter Unteroffizier: schweres Fußvolk, dazu Ausnahmen (add) und Streichungen (drop) */
-const NCOX = { add: ['hFK'], drop: [] };
+const NCOX = { add: [], drop: [] };
 const hasNCO = t =>
   !!U[t] && !U[t].king && !U[t].cre && !NCOX.drop.includes(t) && (U[t].cls === 'heavy' || NCOX.add.includes(t));
 /* Glied der Kette: Regiment mit Unteroffizier (eingebaut oder ein Charakter, solange er lebt) */

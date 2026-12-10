@@ -13,7 +13,7 @@ const GSW = {
   torch: 'magic'
 };
 /* Einheiten ohne Waffe (wp): Kürzel → Art; verbundene Einheiten (z. B. rMS_rSK) über ihren letzten Teil */
-const GSU = { bRB: 'arrow', hBG: 'arrow', ePE: 'jav', oKN: 'jav', zMO: 'magic', hGR: 'ball', rSK: 'magic' };
+const GSU = { bRB: 'arrow', ePE: 'jav', zMO: 'magic' };
 /* Farbe der Zaubergeschosse ohne eigene Zauberfarbe (magCol): Fackel Feuer, Kröte Schleim, sonst heller Schein */
 const GSF = { torch: '#ff8a2a', rSK: '#8fd14f', zMO: '#7fd8ff', '': '#f4e6a8' };
 const gsKey = t => (GSU[t] ? t : String(t).split('_').pop());

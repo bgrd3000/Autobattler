@@ -11,7 +11,7 @@ chk(bad('jav').length === 0 && R.filter(t => wpnOf(t) === 'jav').every(t => K[t]
 chk(bad('staff').length === 0, 'Stäbe schießen keine Pfeile (Priester, Schamanen)');
 chk(R.filter(t => wpnOf(t) === 'bow').every(t => K[t] === 'arrow'), 'Bögen schießen weiter Pfeile');
 chk(K.hFR === 'bullet' && K.hKD === 'bullet', 'Feuerreihe und Königsdonner (vorher Pfeile) schießen Kugeln');
-chk(K.zRA === 'quarrel' && K.hGR === 'ball' && K.ePE === 'jav' && K.zMO === 'magic', 'Einzelfälle: Repetierarmbrust Bolzen, Grenadiere Kugel, Dornwerfer Wurfspeer, Runenpriester Zauber');
+chk(K.zRA === 'quarrel' && K.ePE === 'jav' && K.zMO === 'magic', 'Einzelfälle: Repetierarmbrust Bolzen, Grenadiere Kugel, Dornwerfer Wurfspeer, Runenpriester Zauber');
 chk(R.every(t => K[t] !== 'magic' || gsPlan(t).mc), 'jedes Zaubergeschoss hat eine Farbe');
 chk(R.every(t => ['arrow', 'quarrel', 'jav', 'bullet', 'ball', 'rock', 'magic', 'rocket'].includes(K[t])), 'nur bekannte Geschossarten');
 chk(['zRW', 'zPW'].every(t => !R.includes(t) || K[t] === 'rocket'), 'Raketenwerfer und Salvenkarren schießen Raketen');

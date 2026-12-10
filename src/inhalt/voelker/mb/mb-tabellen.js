@@ -77,11 +77,11 @@ regVolkTeil('mb', {
         ]
       ],
       [
-        'Bestien',
+        'Bestien und Schwarm',
         [
           `Krötenthron: ruft alle ${q.sumT} s eine Rattenflut (halbe Horde Moorratten, höchstens ${q.sumN} zugleich)`,
           `Moorhydra: ein riesiges Tier mit fünf Köpfen – jeder weitere Kopf beißt ein eigenes Ziel und vergiftet es; Köpfe gehen mit den LP verloren und wachsen außerhalb des Nahkampfs nach (${pctT(q.regen)} LP alle 2 s)`,
-          'Fieberboten, Speikröte und Netzreiter sind Endstufen: sie kombinieren nicht weiter'
+          'Der Rattenkönig: hundert verknotete Ratten, eine Horde, die Feinde das Fürchten lehrt'
         ]
       ]
     ],

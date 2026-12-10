@@ -515,7 +515,7 @@ const MSFX = {
 const MSTYU = {
   bGR: 'ghost', bAR: 'ancestor', bAG: 'spirit',
   eAK: 'arcane', eHK: 'moon', eSV: 'shadow', eGG: 'gaze', eTR: 'boulder',
-  zGB: 'rune', oTB: 'necro', hMA: 'starbolt', hHM: 'prism',
+  zGB: 'rune', hMA: 'starbolt', hHM: 'prism',
   SGE: 'lightning', BSH: 'wail'
 };
 const magSty = t => MSTYU[t] || '';

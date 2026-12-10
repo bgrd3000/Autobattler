@@ -10,6 +10,8 @@ regVolkTeil('he', {
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   stufe3stein: { hGK: 'R', hKD: 'F', hKR: 'R', hSS: 'B', hSW: 'I' },
   einzigartig: 'hKR',
+  /* Start-Armee (30-state.js: startHeer) */
+  startheer: ['hHW', 'hAK'],
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
   charaktere: {
     hRM: { fac: 'he', n: 'Pikenmeisterin', rk: 1, need: ['h', 's'], ic: 'u-lance', fx: { arm: 1 } },

@@ -13,7 +13,7 @@ const a1=mk('oKR'),a2=mk('eHI');chk(stats(a1).atk>stats(a2).atk,'Keilerreiter st
 // Kombi-Bonus
 const c=mk('bWU');chk(Math.abs(stats(c).hp-Math.round(U.bWU.hp*(1+CMBB[U.bWU.tier])))<=1,'Kombi-Zuschlag LP '+stats(c).hp);
 // Kampf: Banner & Dunkel
-const A=[mk('oHA'),mk('oPK')],E=[mk('eMY'),mk('eHO')];A[0].ban='i';A[1].ban='d';E[0].ench='d';
+const A=[mk('oBG'),mk('oPK')],E=[mk('eMY'),mk('eHO')];A[0].ban='i';A[1].ban='d';E[0].ench='d';
 [...A,...E].forEach((x,i)=>x.pos={x:20+i*10,y:i<2?60:30});
 const k1=mk('KNG');k1.pos={x:40,y:75};k1.kr=1;k1.ins=[];const k2=mk('KNG');k2.pos={x:40,y:10};k2.kr=1;k2.ins=[];
 const res=simulate([...A,k1],[...E,k2],true,null,null,{ords:[['joust'],['volley']]});chk(res&&res.out,'Kampf mit Banner/Dunkel/Befehlen: '+res.out);
