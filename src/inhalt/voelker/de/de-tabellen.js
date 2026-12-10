@@ -110,6 +110,11 @@ regVolkTeil('de', {
   /* Bildstreifen unter den Reitern und Heerlager (42-tabscene-volk.js): Gestalt, Farben, Zeltform */
   bildstreifen: {
     fig: 'elf',
+    /* feine Gestalt im PC-Streifen (42-tabscene-figuren.js): Klingenhelm mit Flossen, Kapuze, lange dunkle Robe */
+    gestalt: 'dunkelelf',
+    metal: '#4a4a5e',
+    cloak: '#1a1426',
+    plume: '#8a3aa8',
     skin: '#cbb8d8',
     hair: '#e8e2f0',
     flag: ['#4a2a6a', '#c8ccd8'],

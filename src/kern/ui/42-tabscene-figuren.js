@@ -8,6 +8,7 @@
    Schichten: tsFigurFern zeichnet eine Figur halb so groß und in die Ferne getönt (hintere Schicht, steht etwas höher);
    die vordere Schicht (Gras, Steine, Schilf … vor allem anderen) kommt aus den Kulissen (kulVorn, 42-kulissen.js).
 
+   Welche Gestalt: F.gestalt (Teil bildstreifen des Volkes, z. B. hochelf, dunkelelf), sonst F.fig.
    Neue Gestalt: Eintrag in TS_GESTALT – Funktion (F, f, hat) → Teile [x, y, w, h, Farbe] in feinen Pixeln,
    x ab dem linken Fußpunkt, y nach oben negativ (Fuß = 0). Farben: Zeichen aus TS_FARBE oder eine Farbe.
    Teile mit Farbe 'u' bekommen keinen Umriss (Gesichtszüge, Glanzlichter).
@@ -43,7 +44,15 @@ function tsFarben(F, c, hat) {
     e: '#1a1210', /* Auge */
     w: '#e8e2d0', /* Hauer, Zähne */
     y: F.eye || '#ffe08a',
-    r: F.horn || '#c8b890'
+    r: F.horn || '#c8b890',
+    /* Elfen: Metall (Helm, Panzer), Umhang, Helmbusch */
+    m: F.metal || '#c8ccd6',
+    M: tsMisch(F.metal || '#c8ccd6', '#ffffff', 0.45),
+    n: tsMisch(F.metal || '#c8ccd6', '#000000', 0.35),
+    k: F.cloak || '#2a3f7d',
+    K: tsMisch(F.cloak || '#2a3f7d', '#000000', 0.35),
+    p: F.plume || '#e8e8f0',
+    o: '#d9a441' /* Goldbesatz */
   };
 }
 /* Beine im Schritt f: zwei Beine, Stiefel unten */
@@ -68,7 +77,98 @@ const tsKopf = (x, y, w, hat) =>
         [x - 1, y, 1, 3, 'a'],
         [x, y - 1, 2, 1, 'u:A']
       ];
+/* Elfen im Feinraster (Florens, 10.12., 20:21: „im lager der elfen sehen die elfen nicht aus wie elfen. gerne
+   warhammer stil übernehmen. hohe helme, roben“): schlank und groß, Robe bis zum Boden, die im Schritt schwingt,
+   Panzer über der Brust, Umhang hinten, schmales Gesicht mit spitzem Ohr. Mit Helm: hoch und spitz. */
+const tsElfRobe = (f, borte) => [
+  [-2, -13, 2, 12, 'k'], /* Umhang hinten */
+  [-2, -13, 1, 12, 'u:K'],
+  [1, -13, 4, 9, 'c'],
+  [0, -5, 6, 3, 'c'],
+  [-1 + (f ? 1 : 0), -2, 7, 2, 'c'], /* Saum schwingt im Schritt */
+  [1, -13, 1, 11, 'u:L'],
+  [5, -6, 1, 4, 'u:C'],
+  [0, -1, 7, 1, 'u:C'],
+  [2, -5, 2, 4, 'u:' + borte] /* Borte vorn: Gold oder die Farbe des Busches */
+];
+const tsElfKopf = (hat, hoch) => [
+  [2, -20, 3, 6, 's'],
+  [4, -20, 1, 6, 'u:S'],
+  [4, -18, 1, 1, 'u:e'],
+  [1, -18, 1, 1, 's'], /* spitzes Ohr nach hinten oben */
+  [0, -19, 1, 1, 's'],
+  ...(hat
+    ? hoch
+      ? [
+          /* Hochelf: hoher Helm mit Wangenklappen, steilem Kamm, Goldreif und Busch */
+          [1, -22, 5, 3, 'm'],
+          [2, -24, 3, 2, 'm'],
+          [3, -28, 1, 4, 'm'],
+          [2, -22, 1, 2, 'u:M'],
+          [3, -27, 1, 3, 'u:M'],
+          [1, -20, 1, 3, 'm'],
+          [1, -20, 5, 1, 'u:o'],
+          [0, -26, 2, 1, 'p'],
+          [-1, -25, 2, 1, 'p'],
+          [-2, -24, 2, 2, 'p']
+        ]
+      : [
+          /* Dunkelelf: Klingenhelm mit zwei Flossen nach hinten und Gesichtsschutz */
+          [1, -22, 5, 3, 'm'],
+          [2, -23, 3, 1, 'm'],
+          [3, -25, 1, 2, 'm'],
+          [0, -24, 1, 3, 'm'],
+          [-1, -25, 1, 2, 'm'],
+          [4, -20, 2, 2, 'm'],
+          [2, -22, 1, 1, 'u:M'],
+          [3, -21, 2, 1, 'u:p']
+        ]
+    : hoch
+      ? [
+          /* langes helles Haar mit Goldreif */
+          [1, -21, 4, 2, 'a'],
+          [0, -20, 2, 7, 'a'],
+          [1, -21, 4, 1, 'u:o'],
+          [0, -15, 1, 2, 'u:A']
+        ]
+      : [
+          /* Kapuze, spitz nach hinten, das Gesicht im Schatten */
+          [1, -21, 5, 3, 'k'],
+          [0, -20, 2, 7, 'k'],
+          [-1, -22, 3, 2, 'k'],
+          [-2, -23, 2, 1, 'k'],
+          [4, -19, 1, 2, 'u:S'],
+          [1, -21, 4, 1, 'u:K']
+        ])
+];
 const TS_GESTALT = {
+  hochelf: (F, f, hat) => [
+    ...tsElfRobe(f, 'o'),
+    [1, -14, 4, 5, 'm'], /* Brustpanzer */
+    [1, -14, 1, 4, 'u:M'],
+    [4, -13, 1, 4, 'u:n'],
+    [0, -14, 6, 2, 'm'], /* Schulterstücke */
+    [0, -14, 6, 1, 'u:M'],
+    [1, -9, 4, 1, 'u:o'],
+    [-1, -13, 1, 5, 'c'],
+    [6, -13, 1, 5, 'C'],
+    [6, -8, 1, 1, 's'],
+    ...tsElfKopf(hat, true)
+  ],
+  dunkelelf: (F, f, hat) => [
+    ...tsElfRobe(f, 'p'),
+    [1, -14, 4, 5, 'm'],
+    [4, -13, 1, 4, 'u:n'],
+    [0, -14, 6, 2, 'm'],
+    [-1, -15, 1, 2, 'm'], /* Dornen an den Schultern */
+    [6, -15, 1, 2, 'm'],
+    [1, -14, 1, 1, 'u:M'],
+    [2, -11, 2, 1, 'u:p'],
+    [-1, -13, 1, 5, 'c'],
+    [6, -13, 1, 5, 'C'],
+    [6, -8, 1, 1, 's'],
+    ...tsElfKopf(hat, false)
+  ],
   man: (F, f, hat) => [
     ...tsBeine(0, 4, 5, f),
     [0, -12, 6, 7, 'c'],
@@ -211,7 +311,7 @@ function tsTeile(g, teile, P, X0, Y0, p, tint, ta) {
 }
 /* feine Figur; (x, y) = Fußpunkt links in Einheiten der Ebene, k = Pixel je Einheit */
 function tsFigurFein(g, F, x, y, c, f, hat, k) {
-  const G = TS_GESTALT[F.fig] || TS_GESTALT.man;
+  const G = TS_GESTALT[F.gestalt] || TS_GESTALT[F.fig] || TS_GESTALT.man;
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
   tsTeile(g, G(F, f, hat), tsFarben(F, c, hat), Math.round(x * k), Math.round(y * k), k / 2);
@@ -221,7 +321,7 @@ function tsFigurFein(g, F, x, y, c, f, hat, k) {
 function tsFigurFern(g, F, x, y, c, f, hat, tint) {
   const k = (g.getTransform && g.getTransform().a) || 1;
   if (k < 2) return;
-  const G = TS_GESTALT[F.fig] || TS_GESTALT.man;
+  const G = TS_GESTALT[F.gestalt] || TS_GESTALT[F.fig] || TS_GESTALT.man;
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
   tsTeile(g, G(F, f, hat), tsFarben(F, c, hat), Math.round(x * k), Math.round(y * k), k / 4, tint || '#202434', 0.45);
