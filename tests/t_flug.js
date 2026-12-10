@@ -44,6 +44,8 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
   ts.sort((a, b) => a - b);
   /* gemessen (Hauptthread, 2.12.): etwa jede zweite Schlacht 6 s, die übrigen 10–13 s – auch auf fix/flieger allein.
      Median ≤ 8 s schlug darum in etwa jedem zweiten Lauf fehl; geprüft wird jetzt nur der Abstand zum alten Verhalten.
-     Warum der Phönix oft doppelt so lange braucht, steht als offener Punkt in der To-do-Liste. */
-  chk(ts[2] <= 16, 'Phönix hinter der eigenen Linie: über die Front nach ' + ts.join(' / ') + ' s (alle ≤ 16 s; bis 0.19 etwa 20–28 s)');
+     Warum der Phönix oft doppelt so lange braucht, steht als offener Punkt in der To-do-Liste.
+     Balance 10.12. (claude/balance-10.12.md): Axtkrieger LP 28 → 31 halten die Linie länger, ein Lauf 17 s → Grenze 18 s,
+     weiterhin klar unter dem alten Verhalten. */
+  chk(ts[2] <= 18, 'Phönix hinter der eigenen Linie: über die Front nach ' + ts.join(' / ') + ' s (alle ≤ 18 s; bis 0.19 etwa 20–28 s)');
 }
