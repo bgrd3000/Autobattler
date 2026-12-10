@@ -169,7 +169,8 @@ function alcOutTeile(O) {
 function alcOutHTML() {
   const O = S.alcOut,
     T = alcOutTeile(O);
-  if (!T) return '';
+  /* steht das Stück schon samt Werten in der Fassung (forgeFertigHTML, 42-forge-ui.js), nicht noch einmal zeigen */
+  if (!T || (typeof forgeFertigHTML === 'function' && forgeFertigHTML())) return '';
   const { ic, nm, kd, body } = T,
     src = O.st.map(k => `<span class="estone sm">${gemSVG(typeof k === 'string' ? { k } : k)}</span>`).join('<i>+</i>');
   return `<div class="eout stafel">${O.isNew ? '<span class="enew">Neu im Rezeptbuch</span>' : ''}<div class="eosrc">${src}<i>→</i></div><div class="eoh"><span class="ti">${ic}</span><div><strong>${nm}</strong><small>${kd}</small></div></div>${body}</div>`;

@@ -20,7 +20,7 @@ click('restart');click('fac','zw');click('autoD');
  chk(!S.alcOut&&S.stash.length===2&&!S.stash.some(x=>x.type==='rel')&&/Werkstoff.*Element-Stein/.test(S.msg),'4.12.: zwei Werkstoffe ohne Element-Stein ergeben nichts (Hinweis)');
  S.stash=[{type:'st',k:'k',q:2},{type:'st',k:'F',q:1}];S.alc=[];S.alcOut=null;click('alcPick','0');click('alcPick','1');click('alcCombine');
  chk(S.alcOut&&S.stash.length===1&&S.stash[0].r.startsWith('fx'),'Werkstoff + Element-Stein wird geschmiedet');
- chk(/Ausrüsten|Armeelager/.test(alcOutHTML()),'Ergebnis-Anzeige für Ausrüstung');}
+ chk(/Ausrüsten|Armeelager/.test(forgeFertigHTML()+alcOutHTML()),'Ergebnis-Anzeige für Ausrüstung (seit 10.12. in der Fassung)');}
 // Plätze
 {const byS=s=>gearAll().map(gearDef).find(id=>slotOf(id)===s);
  const u=S.units.find(x=>!isK(x)&&!U[x.t].cre)||S.units.find(x=>!isK(x));
