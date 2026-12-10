@@ -147,6 +147,22 @@ RF('nBR', (g, r, s, fr) =>
   })
 );
 
+/* Messerstecher: tiefe Kapuze, kurzer Umhang, in jeder Hand ein Dolch (Florens, 10.12.: bisher Bild der Wegelagerer, claude/figuren-eigen.md) */
+RF('nMS', (g, r, s, fr) => {
+  RKIT.cloak(g, r, '#2e2a26', '#6a2a22', 0.75, 0.62);
+  return RKIT.man(g, r, s, fr, { w: '', heavy: false }, P => {
+    const st = fr === 4 || fr === 5 ? -0.25 : 0;
+    for (const k of [-1, 1]) {
+      const y = (k > 0 ? st : -st * 0.5) * r;
+      gfStick(g, k * 0.55 * r, -0.3 * r + y, k * 0.6 * r, -0.85 * r + y, r * 0.07, '#d8dce2');
+      gfStick(g, k * 0.45 * r, -0.35 * r + y, k * 0.65 * r, -0.35 * r + y, r * 0.05, '#5a4028');
+      gfEll(g, k * 0.55 * r, -0.3 * r + y, 0.14 * r, 0.14 * r, P.sk, 0, 1);
+    }
+    gfEll(g, 0, -0.02 * r, 0.4 * r, 0.4 * r, '#3a342e', 0, 1.2);
+    gfEll(g, 0, -0.22 * r, 0.2 * r, 0.1 * r, '#141210', 0, 0);
+  });
+});
+
 /* ── Anführerfigur (gfFrames(t, side, 'L')) ── */
 /* Umhang hinter dem Rumpf (gfLookBack) */
 function gfLeadBack(g, r, s) {

@@ -83,3 +83,18 @@ RF('bJR', (g, r, s, fr) =>
     }
   })
 );
+
+/* ── Eigene Figur statt des Höhlenbären-Bildes (Florens, 10.12., claude/figuren-eigen.md) ── */
+/* Schreckensbär: größer, fast schwarz, Knochendornen den Rücken entlang, Narben, glühende Augen, Schädel an der Kette */
+RF('bSB', (g, r, s, fr) => {
+  g.save();
+  g.scale(1.18, 1.18);
+  gfQuad(g, r, s, fr, 'bear');
+  gfEll(g, 0, 0.05 * r, 0.62 * r, 0.9 * r, '#2a1e18', 0, 0);
+  for (let i = 0; i < 5; i++) gfPoly(g, [[-0.12 * r, (-0.6 + i * 0.32) * r], [0.12 * r, (-0.6 + i * 0.32) * r], [0, (-0.86 + i * 0.32) * r]], RFEL.bone, 0.8);
+  for (const [x, y] of [[-0.4, -0.3], [0.35, 0.2]]) gfStick(g, x * r, y * r, (x + 0.2) * r, (y + 0.28) * r, r * 0.05, '#8a2a22');
+  gfEll(g, 0, -1.02 * r, 0.16 * r, 0.14 * r, RFEL.bone, 0, 1);
+  for (const k of [-1, 1]) gfEll(g, k * 0.13 * r, -1.42 * r, 0.06 * r, 0.05 * r, '#ff5a2a', 0, 0);
+  g.restore();
+  return true;
+});

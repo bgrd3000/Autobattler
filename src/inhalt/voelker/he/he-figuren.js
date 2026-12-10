@@ -89,9 +89,9 @@ RF('hBO', (g, r, s, fr) => {
 
 /* ── Neue Einheiten aus „Völker schärfen“ (Aufträge B–E, 9./10.12.) – Florens, 10.12.: „Für die neuen Einheiten neue Grafiken
    erstellen“ (claude/grafik-neu-12.md). Solange die Einheit im Spiel fehlt, bleibt der Eintrag ungenutzt. ── */
-/* Adlerreiter: weißgoldener Riesenadler, Elfenritter mit Lanze */
+/* Adler: seit „Völker schärfen“ ohne Reiter (Florens, 10.12., claude/figuren-eigen.md) – Riesenadler, nur das Geschirr in Seitenfarbe */
 RF('hAD', (g, r, s, fr) =>
-  rkEagle(g, r, { ...s, w: 'lance' }, fr, { span: 2.3, col: '#e8dcc0', tip: '#8a7a5a', head: '#fbf8f0', tail: '#fbf8f0', beak: '#e8b030', man: { heavy: false } })
+  rkEagle(g, r, s, fr, { span: 2.3, col: '#e8dcc0', tip: '#8a7a5a', head: '#fbf8f0', tail: '#fbf8f0', beak: '#e8b030', rider: 0 })
 );
 /* Himmelsreiter: größerer Adler mit goldenen Schwungfedern, Ritter in Silberharnisch mit blauem Federbusch */
 RF('hAG', (g, r, s, fr) => {
