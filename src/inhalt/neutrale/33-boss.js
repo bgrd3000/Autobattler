@@ -46,6 +46,7 @@ const BOSSA = {
   xBhe: ['Sternenklinge des Phönixkönigs', { atk: 6, ini: 3 }, { echo: 0.25 }, 'LI', '#fff0a0'],
   xBgr: ['Herzholz des Ersten Baumes', { hp: 26, arm: 2 }, { root: 1 }, 'GE', '#6a8a3a'],
   xBmb: ['Schleimkrone des Moorkönigs', { hp: 22, atk: 3 }, { sap: 1 }, 'MA', '#6a9a8a'],
+  xBsr: ['Sonnenschirm des Sonnenkönigs', { hp: 20, arm: 3 }, { banner: 1 }, 'GE', '#e0b040'],
   'xB*': ['Siegel des Kriegsherrn', { hp: 16, atk: 4, ini: 2 }, { fear: 1 }, 'GE', '#d0b060']
 };
 for (const id in BOSSA) {

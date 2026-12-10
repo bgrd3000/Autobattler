@@ -92,6 +92,8 @@ const STORY = {
 /* Runde: Geschichte beginnen oder das nächste Kapitel zeigen (ersetzt die gewöhnliche Karte) */
 hookOn('round', () => {
   if (!S || S.mp || mpOff('events') || !S.fac) return;
+  /* eine fällige Folge (33-folgen.js) geht vor – Geschichte und Kapitel warten eine Runde */
+  if (S.evt && /^fol_/.test(S.evt.id)) return;
   if (!S.story) {
     if (S.round < STORYQ.ab || Math.random() >= STORYQ.p) return;
     const K = Object.keys(STORY).filter(k => !STORY[k].ok || STORY[k].ok());

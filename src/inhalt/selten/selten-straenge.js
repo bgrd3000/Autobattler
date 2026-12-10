@@ -98,5 +98,18 @@ const STRANG = {
   rSH: ['Irrlichtzirkel', 'rES', { stealth: 1 }, 'Hexen, die Feinde mit Irrlichtern ins Moor locken',
     'Mutter der Irrlichter', 'rGT', { stun: 1, ward: 1 }, 'die Hexe, aus der alle Irrlichter kommen'],
   rKN: ['Kranichschwarm', 'rRK', { hunt: 2 }, 'Kranichreiter, die über dem Moor kreisen',
-    'Reiher-Könige', 'rSR', { charge: 1, fear: 1 }, 'riesige Reiher, die Kröten und Krieger gleich verschlingen']
+    'Reiher-Könige', 'rSR', { charge: 1, fear: 1 }, 'riesige Reiher, die Kröten und Krieger gleich verschlingen'],
+  /* Das Sonnenreich (feature/echsen, Hauptthread 10.12. beim Zusammenführen ergänzt – Vorschlag, Florens prüft) */
+  sFE: ['Glutläufer', 'sSL', { hunt: 2 }, 'Feuerechsenreiter mit Schleuderern, die Brennende hetzen',
+    'Der Flammenzug', 'sRR', { charge: 1, fear: 1 }, 'ein Rudel Feuerechsen, das eine Spur aus Glut hinterlässt'],
+  sGS: ['Dünengeister', 'sDW', { snipe: 1 }, 'Sandschleicher, die zuerst die Anführer treffen',
+    'Die Verschluckten', 'sSV', { stealth: 1, crit: 0.15 }, 'niemand sieht sie, bis der Sand sich öffnet'],
+  sTB: ['Tempelherde', 'sAS', { impact: 1 }, 'heilige Hornechsen mit ihren Hütern',
+    'Der Goldene Stier', 'sSO', { fear: 1, ward: 1 }, 'der heiligste Bulle des Sonnenthrons, ganz in Gold'],
+  sSG: ['Spiegelbatterie', 'sZD', { splash: 1 }, 'mehrere Sonnenspiegel, die ihr Licht bündeln',
+    'Das Auge der Sonne', 'sSW', { crit: 0.2 }, 'ein Spiegel so groß wie ein Tempeltor'],
+  sOR: ['Orakelkreis', 'sSS', { aura: 1 }, 'das Orakel inmitten seiner Schildwachen',
+    'Die Stimme des Sonnenthrons', 'sKS', { banner: 1, ward: 1 }, 'das Orakel, durch das der Thron selbst spricht'],
+  sFL: ['Himmelsschwarm', 'sSL', { volley: 1 }, 'Flugechsenreiter, die Steine aus der Höhe werfen',
+    'Schwingen der Mittagssonne', 'sPR', { charge: 1, fear: 1 }, 'riesige Flugechsen, die aus der Sonne stoßen']
 };

@@ -8,9 +8,10 @@
   /* Grundsätze für den Bestand: je Volk Speere auf Stufe 1 und 2; Stufe 1 alle Rollen außer Karree/Flieger (Hochelfen ohne Horde) */
   const has = (f, r, tier) => UL.some(t => U[t].fac === f && ROLE[t] === r && !U[t].rare && U[t].tier === tier);
   chk(FK.every(f => has(f, 'speere', 1) || (f === 'or' && has(f, 'horde', 1))) && FK.every(f => has(f, 'speere', 2)), 'Speere auf Stufe 1 (Orks: Spießbauern als Horde) und Stufe 2');
-  const need = ['linie', 'schwer', 'schuetzen', 'plaenkler', 'leicht', 'reiter', 'artillerie', 'monster', 'magier'];
-  const miss = FK.flatMap(f => need.filter(r => !has(f, r, 1)).map(r => f + ':' + r));
-  chk(!miss.length, 'Stufe 1 hat alle Rollen' + (miss.length ? ' – fehlt ' + miss.join(', ') : ''));
+  /* „Alle Rollen auf Stufe 1“ gilt nicht mehr (Florens, 9.12., 23:01: „gilt nicht mehr, zugunsten von mehr Schärfe“);
+     jedes Volk hat auf Stufe 1 aber noch eine breite Auswahl */
+  const rl1 = f => new Set(Object.keys(U).filter(t => U[t].fac === f && U[t].tier === 1 && !U[t].king && !U[t].cre && !U[t].rare && !U[t].rsec).map(t => ROLE[t])).size;
+  chk(FK.every(f => rl1(f) >= 7), 'Stufe 1: mindestens sieben Rollen je Volk (' + FK.map(f => f + ' ' + rl1(f)).join(', ') + ')');
   /* Rolle bestimmt das Verhalten, nicht die geerbte Reichweite */
   chk(['hKU', 'hSS', 'zDR', 'zSR', 'eSG', 'bFR', 'bBS', 'eUP'].every(t => !isRanged(t) && fireMode(t) === 'approach'), 'Reiterei mit Feuerwaffe feuert im Anmarsch und ist kein Schütze');
   chk(['hKA', 'hGK', 'hKR'].every(t => fireMode(t) === 'stand' && kindOf({ t, side: 0 }) === 'wall'), 'Karree mit Feuerwaffe schießt aus der Stellung');

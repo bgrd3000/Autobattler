@@ -3,7 +3,7 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
 const V2 = ['blutrausch', 'sklavenschild', 'grollschwur', 'tercio'];
 {
   const VS = Object.keys(STRAT).filter(k => STRAT[k].fac);
-  chk(VS.length === 11 && V2.every(k => VS.includes(k)), 'elf Strategien der Völker (' + VS.join(', ') + ')');
+  chk(VS.length === FK.length + V2.length && V2.every(k => VS.includes(k)), 'je Volk eine Strategie plus die zweiten (' + VS.length + ': ' + VS.join(', ') + ')');
   chk(Object.keys(STRAT).every(k => SBILD[k]), 'jede Strategie hat ein Schaubild');
   chk(Object.keys(STRAT).every(k => !STRAT[k].hist), 'keine historischen Vorbilder');
   const by = {};
