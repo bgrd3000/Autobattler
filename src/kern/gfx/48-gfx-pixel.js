@@ -71,7 +71,7 @@ function pxFrames(t, side) {
   const d = PXS.V[E.volk];
   pxLaden(E.volk);
   if (!d.src || d.src.length < d.seiten.length || d.src.some(s => !s)) return null;
-  const [B, H, fx, fy, bez] = E.zelle,
+  const [B, H, fx, fy, bez, px] = E.zelle,
     orig = new PIXI.Rectangle(0, 0, B, H);
   F = E.f[side].map(R =>
     R.map(
@@ -81,7 +81,7 @@ function pxFrames(t, side) {
   );
   F.px = true;
   F.anc = [fx / B, fy / H];
-  F.mass = 1 / (bez * d.px); /* Modellgröße sz → Maßstab je Bildpunkt */
+  F.mass = 1 / (bez * (px || d.px)); /* Modellgröße sz → Maßstab je Bildpunkt (Geschütze feiner gezeichnet) */
   F.key = 'px|' + key;
   PXS.tex.set(key, F);
   return F;

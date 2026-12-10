@@ -21,12 +21,18 @@ def pike(G, u, w, bild, st):
             kapsel(_p(G, u, PIKE - 9), _p(G, u, PIKE - 6), 0.55, 'metall', 0.05)]
 
 
+HELLEBARDE = 30  # Schaft über dem Griff: Waffe ≈ 1,5 × Mannshöhe (Florens 10.12.: „hellebarden gerne lang und deutlich“)
+
+
 def hellebarde(G, u, w, bild, st):
     R = rahmen(u, w)
-    return [kapsel(_p(G, u, -7), _p(G, u, 17), 0.42, 'holz'),
-            kasten(_p(G, u, 15.3, w, 1.25), (1.2, 0.22, 1.5), 'metall', R, 0.15),
-            kapsel(_p(G, u, 16.8), _p(G, u, 19.6), 0.42, 'metall', 0.05),
-            kapsel(_p(G, u, 15.3), _p(G, u, 15.9, w, -1.6), 0.32, 'metall', 0.08)]
+    L = HELLEBARDE
+    return [kapsel(_p(G, u, -8), _p(G, u, L), 0.42, 'holz'),
+            kasten(_p(G, u, L - 2.4, w, 1.7), (1.65, 0.24, 2.1), 'metall', R, 0.2),  # breites Beil
+            kasten(_p(G, u, L - 2.4, w, 3.2), (0.3, 0.26, 2.4), 'metall', R, 0.15),  # Schneide
+            kapsel(_p(G, u, L - 0.5), _p(G, u, L + 4.0), 0.5, 'metall', 0.05),  # Stoßklinge
+            kapsel(_p(G, u, L - 2.6), _p(G, u, L - 1.6, w, -2.4), 0.36, 'metall', 0.08),  # Haken
+            kapsel(_p(G, u, L - 4.6), _p(G, u, L - 4.2), 0.55, 'gold')]
 
 
 def schwert(G, u, w, bild, st):

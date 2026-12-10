@@ -19,8 +19,14 @@ LICHT = np.array([-0.55, -0.4, 0.75])
 LICHT = LICHT / np.linalg.norm(LICHT)
 _H = LICHT - BLICK
 GLANZ_H = _H / np.linalg.norm(_H)
-SKALA = 1.25  # Pixel je Einheit der Figur (Mensch 25 Einheiten → gut 30 Pixel)
+SKALA = 1.25  # Pixel je Einheit der Figur (Mensch 25 Einheiten → gut 30 Pixel); je Einheit änderbar (spec 'skala')
 DUENN = 0.56 / SKALA  # kleinster Radius einer Kapsel: gut ein Pixel breit
+
+
+def setze_skala(s):
+    """Feinere Zeichnung für einzelne Einheiten (z. B. Geschütze): mehr Pixel je Einheit der Figur."""
+    global SKALA, DUENN
+    SKALA, DUENN = s, 0.56 / s
 
 
 def dreh_x(a):
@@ -130,6 +136,21 @@ def kasten(c, h, stoff, R=None, rund=0.0):
 
 def zyl(c, r, h, stoff, achse=(0, 0, 1)):
     return Form('zyl', stoff, c, rahmen(achse), r=float(r), h=float(h))
+
+
+def skaliere(formen, f):
+    """Formen gleichmäßig um den Ursprung vergrößern (z. B. ein Geschütz größer als seine Bedienung)."""
+    neu = []
+    for x in formen:
+        k = dict(x.k)
+        for n in ('a', 'b', 'r', 'h'):
+            if n in k:
+                k[n] = k[n] * f
+        for n in ('ra', 'rb', 'rund'):
+            if n in k:
+                k[n] = k[n] * f
+        neu.append(Form(x.art, x.stoff, x.c * f, x.R, **k))
+    return neu
 
 
 def bewege(formen, R=None, t=(0, 0, 0)):
