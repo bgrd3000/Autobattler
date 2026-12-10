@@ -37,7 +37,11 @@ function guRatio() {
 }
 
 function guLayers() {
-  if (!GFX.L.models) GFX.L.models = GFX.L.units.addChild(new PIXI.Container());
+  if (!GFX.L.models) {
+    GFX.L.models = GFX.L.units.addChild(new PIXI.Container());
+    /* Pixel-Sprites (48-gfx-pixel.js) sind schräg von oben gesehen: weiter unten Stehende verdecken die hinteren */
+    GFX.L.models.sortableChildren = true;
+  }
   if (!GFX.L.decals) GFX.L.decals = GFX.L.units.addChildAt(new PIXI.Container(), 0);
 }
 function guNew(key) {
@@ -67,9 +71,10 @@ function guNew(key) {
 /* Ersatz für swarmModels(): gleiche Geometrie, gezeichnet auf der Bühne */
 function gfxModels(o, deg, ms, seen) {
   if (MD.size) gfxDomClear();
-  let F;
+  /* Pixel-Sprites, wenn das Volk einen Atlas hat und er geladen ist (48-gfx-pixel.js); sonst die gemalte Figur */
+  let F = pxFrames(o.t, o.side === 1 ? 1 : 0);
   try {
-    F = gfFrames(o.t, o.side === 1 ? 1 : 0);
+    if (!F) F = gfFrames(o.t, o.side === 1 ? 1 : 0);
   } catch (e) {
     /* Figur nicht malbar: zurück zu den DOM-Modellen */
     console.warn('Figur fehlgeschlagen, alte Einheiten bleiben', e);
@@ -108,10 +113,13 @@ function gfxModels(o, deg, ms, seen) {
     if (!m) m = guNew(key);
     seen.add(key);
     /* vorderste Figur des Regiments mit dem Anführer eines neutralen Heeres (42-neutral-bild.js) */
-    const FF = i === 0 && o.nld ? gfFrames(o.t, side, 'L') : F;
+    const FF = i === 0 && o.nld && !F.px ? gfFrames(o.t, side, 'L') : F;
     if (m.F !== FF) {
       m.F = FF;
       m.fi = -1;
+      m.px = !!FF.px;
+      m.sp.anchor.set(...(m.px ? FF.anc : [0.5, 0.5]));
+      if (!m.px) m.sp.zIndex = 0;
     }
     const [cx, cy] = guSlot(o.fm, GP.P ? GP.P[i] : i, n, f, rk),
       jit = o.fm === 'skirm' ? (big ? 1.2 : 2.2) : o.fm === 'horde' ? 1.4 : 1,
@@ -182,12 +190,13 @@ function guCorpse(m) {
   if (typeof S === 'undefined' || S.phase !== 'battle' || !m.F) return;
   guLayers();
   if (GU.dead.length >= GU_DEAD) GU.dead.shift().sp.destroy();
-  const sp = new PIXI.Sprite(m.F[6]);
-  sp.anchor.set(0.5);
+  const sp = new PIXI.Sprite(m.px ? m.F[pxRichtung(m.r)][6] : m.F[6]);
+  sp.anchor.set(...(m.px ? m.F.anc : [0.5, 0.5]));
   sp.x = m.x;
   sp.y = m.y;
-  sp.rotation = m.r + (zufallBild() - 0.5) * 1.2;
-  sp.scale.set((m.sz * GF_SPAN) / GF_PX);
+  /* Pixel-Sprites liegen schon fertig gedreht im Blatt (je Richtung etwas anders) */
+  sp.rotation = m.px ? 0 : m.r + (zufallBild() - 0.5) * 1.2;
+  sp.scale.set(m.px ? m.sz * m.F.mass : (m.sz * GF_SPAN) / GF_PX);
   sp.alpha = 0.95;
   GFX.L.decals.addChild(sp);
   GU.dead.push({ sp, t: performance.now(), m });
@@ -256,7 +265,15 @@ function guTick() {
     else m.hd = null;
     const fi = calm || !m.F ? 0 : guFrame(m, moving, now),
       sp = m.sp;
-    if (m.F && fi !== m.fi) {
+    if (m.F && m.px) {
+      /* Pixel-Sprite: Bild nach Blickrichtung statt Drehen */
+      const dir = pxRichtung(rot);
+      if (fi !== m.fi || dir !== m.dir) {
+        m.fi = fi;
+        m.dir = dir;
+        sp.texture = m.F[dir][fi];
+      }
+    } else if (m.F && fi !== m.fi) {
       m.fi = fi;
       sp.texture = m.F[fi];
     }
@@ -264,8 +281,15 @@ function guTick() {
     const lunge = fi === 4 && !moving ? m.sz * 0.22 : fi === 3 && !moving ? -m.sz * 0.08 : 0;
     sp.x = m.x + Math.sin(rot) * lunge;
     sp.y = m.y - Math.cos(rot) * lunge;
-    sp.rotation = rot;
-    sp.scale.set((m.sz * GF_SPAN) / GF_PX);
+    if (m.px) {
+      sp.rotation = 0;
+      sp.scale.set(m.sz * m.F.mass);
+      const z = Math.round(sp.y * 8);
+      if (sp.zIndex !== z) sp.zIndex = z;
+    } else {
+      sp.rotation = rot;
+      sp.scale.set((m.sz * GF_SPAN) / GF_PX);
+    }
     let al = m.ghost ? 0.55 : 1;
     if (m.gone) {
       al *= Math.max(0, 1 - (now - m.gone) / 300);

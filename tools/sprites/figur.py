@@ -16,6 +16,9 @@ import reittiere
 import geraet
 
 SCHWEBE = 7.0  # Flughöhe über dem Schatten
+# Bezug zum Spiel: so viele Einheiten der Figur entsprechen der Modellgröße sz (48-gfx-units.js; dort ist sz etwa die
+# Breite eines Mannes bzw. die halbe Länge eines Pferdes). Größer = Figur im Spiel kleiner.
+BEZUG = {'fuss': 6.5, 'reiter': 10.0, 'flieger': 14.0, 'geraet': 5.0}
 
 
 def _fuss(spec, bild):

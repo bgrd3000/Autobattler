@@ -1,0 +1,102 @@
+/* Autobattler · Pixel-Sprites der Einheiten (Florens, 10.12.: „hochqualitative pixelart Sprites für die Einheiten“;
+   Probe an den Hochelfen, claude/pixel-sprites.md).
+   Statt die Figur von oben zu malen und zu drehen (48-gfx-figures.js), zeigt die Bühne für Völker mit Sprite-Atlas
+   fertige Pixelbilder: schräg von oben (65°), 8 Blickrichtungen × 7 Bilder (0 Stehen · 1/2 Gehen · 3 Ausholen ·
+   4 Schlagen · 5 Schießen · 6 Gefallen), je Seite eigene Farben. Erzeugt von tools/sprites/ (bau.py --atlas), die
+   Lage jedes Bildes meldet <volk>-sprites.js über regPixelSprites an; die Bildseiten (css/ui-sprites/*.png) lädt
+   das Spiel erst, wenn eine Einheit des Volkes auf der Bühne steht. Bis dahin (oder wenn das Laden scheitert) bleiben
+   die gemalten Figuren.
+   Genutzt von 48-gfx-units.js (pxFrames, pxRichtung, pxMass) und 48-gfx-anim.js (m.px: nicht drehen, nicht stauchen).
+   Schalter in der Konsole: pixelToggle() (gemerkt im Browser). */
+const PXS = { V: {}, tex: new Map(), laed: new Set(), fehl: new Set() };
+PXS.on = (() => {
+  try {
+    return localStorage.getItem('pixelSprites') !== '0';
+  } catch (e) {
+    return true;
+  }
+})();
+
+/* Anmeldung aus <volk>-sprites.js (ERZEUGT): Bildseiten und je Einheit Zelle und Lage der Bilder */
+function regPixelSprites(volk, d) {
+  PXS.V[volk] = d;
+  for (const k in d.einheiten) d.einheiten[k].volk = volk;
+}
+/* Eintrag einer Einheit; seltene Einheiten höherer Stufe (…_s2, …_s3) zeigen die Figur ihrer Grundform */
+const pxEintrag = t => {
+  const g = String(t).replace(/_s\d+$/, '');
+  for (const v in PXS.V) {
+    const E = PXS.V[v].einheiten;
+    if (E[t] || E[g]) return E[t] || E[g];
+  }
+  return null;
+};
+
+/* Bildseiten eines Volkes laden: scharfe Pixel beim Vergrößern, weich (Mipmaps) beim Verkleinern */
+function pxLaden(volk) {
+  if (PXS.laed.has(volk) || typeof PIXI === 'undefined' || typeof Image === 'undefined') return;
+  PXS.laed.add(volk);
+  const d = PXS.V[volk];
+  d.src = [];
+  let offen = d.seiten.length;
+  d.seiten.forEach((url, i) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        d.src[i] = new PIXI.ImageSource({ resource: img, autoGenerateMipmaps: true, scaleMode: 'nearest' });
+        d.src[i].style.minFilter = 'linear';
+        d.src[i].style.mipmapFilter = 'linear';
+      } catch (e) {
+        console.warn('Pixel-Sprites: Bildseite nicht nutzbar', url, e);
+        PXS.fehl.add(volk);
+      }
+      if (!--offen && typeof render === 'function') render();
+    };
+    img.onerror = () => {
+      console.warn('Pixel-Sprites: Bildseite fehlt', url);
+      PXS.fehl.add(volk);
+    };
+    img.src = url;
+  });
+}
+
+/* Bilder einer Einheit für eine Seite: F[Richtung][Bild] (PIXI.Texture), F.px, F.anc (Fußpunkt), F.bez; sonst null */
+function pxFrames(t, side) {
+  if (!PXS.on) return null;
+  const E = pxEintrag(t);
+  if (!E || PXS.fehl.has(E.volk)) return null;
+  const key = t + '|' + side;
+  let F = PXS.tex.get(key);
+  if (F) return F;
+  const d = PXS.V[E.volk];
+  pxLaden(E.volk);
+  if (!d.src || d.src.length < d.seiten.length || d.src.some(s => !s)) return null;
+  const [B, H, fx, fy, bez] = E.zelle,
+    orig = new PIXI.Rectangle(0, 0, B, H);
+  F = E.f[side].map(R =>
+    R.map(
+      ([p, x, y, w, h, ox, oy]) =>
+        new PIXI.Texture({ source: d.src[p], frame: new PIXI.Rectangle(x, y, w, h), orig, trim: new PIXI.Rectangle(ox, oy, w, h) })
+    )
+  );
+  F.px = true;
+  F.anc = [fx / B, fy / H];
+  F.mass = 1 / (bez * d.px); /* Modellgröße sz → Maßstab je Bildpunkt */
+  F.key = 'px|' + key;
+  PXS.tex.set(key, F);
+  return F;
+}
+/* Blickrichtung (Drehung im Spiel: 0 = nach oben, im Uhrzeigersinn) → Zeile 0…7 des Blatts */
+const pxRichtung = rot => ((Math.round(rot / (Math.PI / 4)) % 8) + 8) % 8;
+
+/* Schalter (Konsole): Pixel-Sprites ⇄ gemalte Figuren */
+function pixelToggle() {
+  PXS.on = !PXS.on;
+  try {
+    localStorage.setItem('pixelSprites', PXS.on ? '1' : '0');
+  } catch (e) {
+    /* ohne Speicher gilt der Schalter nur bis zum Neuladen */
+  }
+  if (typeof render === 'function') render();
+  return PXS.on;
+}

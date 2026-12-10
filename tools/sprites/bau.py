@@ -22,7 +22,8 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
 import farben  # noqa: E402
 from bild import zeichne  # noqa: E402
-from figur import figur  # noqa: E402
+from figur import figur, BEZUG  # noqa: E402
+from raster import SKALA  # noqa: E402
 from raster import dreh_z, bewege  # noqa: E402
 
 RICHTUNGEN = 8
@@ -76,11 +77,11 @@ def baue(volk, aus, nur=None, prozesse=None):
         for k, blaetter, (zb, zh), (fx, fy) in pool.imap_unordered(male_einheit, [(volk, k) for k in liste]):
             for s, bl in enumerate(blaetter):
                 bl.save(os.path.join(aus, f'{k}-{s}.png'), optimize=True)
-            meta[k] = {'b': zb, 'h': zh, 'fx': fx, 'fy': fy, 'n': V.EINHEITEN[k]['n']}
+            meta[k] = {'b': zb, 'h': zh, 'fx': fx, 'fy': fy, 'bezug': BEZUG[V.EINHEITEN[k]['art']], 'n': V.EINHEITEN[k]['n']}
             print(f'{k:4} {zb}×{zh}', flush=True)
     meta = {k: meta[k] for k in liste}
     with open(os.path.join(aus, f'{volk}.json'), 'w', encoding='utf-8') as f:
-        json.dump({'richtungen': RICHTUNGEN, 'bilder': BILDER, 'einheiten': meta}, f, ensure_ascii=False, indent=1)
+        json.dump({'richtungen': RICHTUNGEN, 'bilder': BILDER, 'px': SKALA, 'einheiten': meta}, f, ensure_ascii=False, indent=1)
     return meta
 
 
@@ -90,9 +91,13 @@ if __name__ == '__main__':
     a.add_argument('--aus', default=None)
     a.add_argument('--nur', default='')
     a.add_argument('--uebersicht', default='')
+    a.add_argument('--atlas', action='store_true', help='danach Atlas und Spielmodul schreiben (atlas.py)')
     o = a.parse_args()
     aus = o.aus or os.path.join(HIER, 'aus', o.volk)
     meta = baue(o.volk, aus, set(filter(None, o.nur.split(','))))
     if o.uebersicht:
         from uebersicht import uebersicht
         uebersicht(o.volk, aus, meta, o.uebersicht)
+    if o.atlas:
+        from atlas import atlas
+        atlas(o.volk, aus)

@@ -10,7 +10,8 @@ const VORRAT = { warte: [], laeuft: false, sig: '' };
 const vorratRegiment = u => u && U[u.t] && !isK(u) && !isSingle(u.t);
 function vorratListe() {
   const L = [];
-  const add = (u, side) => vorratRegiment(u) && L.push([u.t, side]);
+  /* Völker mit Pixel-Sprites (48-gfx-pixel.js): nichts malen, nur den Atlas schon beim Aufstellen laden */
+  const add = (u, side) => vorratRegiment(u) && !(typeof pxFrames === 'function' && PXS.on && pxEintrag(u.t) && (pxFrames(u.t, side), 1)) && L.push([u.t, side]);
   (typeof fielded === 'function' ? fielded() : []).forEach(u => add(u, 0));
   if (S.opp && S.opp.army) S.opp.army.forEach(u => add(u, 1));
   return L;

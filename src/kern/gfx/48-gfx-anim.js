@@ -87,17 +87,20 @@ function animTick() {
       rot += Math.sin(hd / 22) * 0.12 * k;
       sp.tint = animRed(sp.tint, k);
     }
-    const r = sp.rotation;
-    sp.rotation = r + rot;
+    /* Pixel-Sprites (48-gfx-pixel.js): nicht drehen und nicht stauchen – Pixel blieben sonst nicht scharf; Richtung aus m.r */
+    const r = m.px ? m.r : sp.rotation;
+    if (!m.px) {
+      sp.rotation = r + rot;
+      sp.scale.set(base * sx, base * sy);
+    }
     sp.x += Math.sin(r) * fwd;
     sp.y += -Math.cos(r) * fwd - lift;
-    sp.scale.set(base * sx, base * sy);
   }
   /* große Gefallene kippen um: in 0,5 s vom Stand zur Lage, dabei etwas kleiner */
   for (const d of GU.dead) {
     if (!d.m || d.done) continue;
     const A = animArt(d.m);
-    if (A === 'man') {
+    if (A === 'man' || d.m.px) {
       d.done = true;
       continue;
     }
