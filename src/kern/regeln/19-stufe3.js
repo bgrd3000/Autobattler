@@ -4,6 +4,7 @@
      auch gerne für Stufe 3“): Jede Stufe-3-Einheit eines Volkes ohne needEl bekommt einen Grund-Element-Stein, der beim
      Kombinieren verbraucht wird (19-volk.js). Wahl je Einheit im Volkspaket (Teil „stufe3stein“), sonst nach Rolle (S3ROLLE).
      Die KI bekommt ab S3Q.ab manchmal den Stein, den sie für ein Stufe-2-Paar braucht (S3Q.ki je Runde).
+     Die Güte des Steins hebt die Güte der neuen Einheit (S3G, s3Guete).
    - Einzigartig (Prio 22, „1 Unikat je Volk, stärker“): je Volk eine Stufe-3-Einheit (Teil „einzigartig“ im Volkspaket). Sie ist stärker
      (UNIKQ: LP, Angriff, Wert) und steht höchstens einmal im Heer – im Feld, in der Reserve oder als seltene Abart.
      Gilt auch für die KI. UNIKQ.feldzug = 1: nur einmal je Feldzug (auch nach Verlust nicht neu).
@@ -11,6 +12,14 @@
    Sperre, KI-Hilfe, Schild und Regeltext: 33-stufe3.js. */
 
 const S3Q = { ab: 5, ki: 0.35 };
+/* Güte des Steins (Florens, 10.12.: „Der Elementarstein, der für lvl 3 Einheiten gebraucht wird, beeinflusst auch die
+   güte. Je nach Stufe“): die Einheit bekommt je Gütestufe des Steins über S3G.ab S3G.je Punkte Güte (◆) dazu, höchstens
+   S3G.max. Doc: claude/stein-guete-einheit.md */
+const S3G = { ab: 1, je: 1, max: 10 };
+const s3Bonus = st => (st && st.type === 'st' ? Math.max(0, stQ(st) - S3G.ab) * S3G.je : 0),
+  s3Guete = (q, st) => Math.min(S3G.max, Math.max(q || 0, (q || 0) + s3Bonus(st))),
+  /* kurzer Hinweis für Knöpfe und Einträge: „Güte 3: +2 ◆“ */
+  s3BonusTxt = st => (s3Bonus(st) ? `Güte ${stQ(st)}: +${s3Bonus(st)} ◆` : '');
 /* Stein je Einheit: aus den Volkspaketen (Teil „stufe3stein“ in <f>-tabellen.js) */
 const S3EL = volkTeilFlach('stufe3stein');
 /* künftige Stufe-3-Einheiten ohne Eintrag: nach Rolle */

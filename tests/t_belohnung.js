@@ -74,8 +74,8 @@ S.tab[''].l=0;chk(!BEUTE.k.leben.ok()&&bxGive({k:'leben'})===''&&S.tab[''].l===0
 {const t=ewMercT(),r=S.round;bxGive({k:'merc',t});const u=S.units[S.units.length-1];chk(u.t===t&&u.tmp===r+1&&U[t].fac!==S.fac,'Söldner: kämpft die nächste Schlacht ('+U[t].n+')');
  S.round=r+1;hookEmit('round');chk(S.units.includes(u),'Söldner bleibt für die nächste Schlacht');S.round=r+2;hookEmit('round');chk(!S.units.includes(u),'Söldner geht danach');S.round=r;}
 // Trophäe
-{S.zier=[];const t=bxGive({k:'zier',z:'stein'});chk(S.zier[0]==='stein'&&/Runenstein/.test(t)&&chronTitle().startsWith(ZIER.stein.ic),'Trophäe: im Lager und vor dem Titel ('+chronTitle()+')');
- chk(chronTitle().slice(0,60).startsWith(ZIER.stein.ic),'Trophäe bleibt auch bei langem Titel in der Bestenliste');
+{S.zier=[];const t=bxGive({k:'zier',z:'stein'});chk(S.zier[0]==='stein'&&/Runenstein/.test(t)&&!chronTitle().startsWith(ZIER.stein.ic)&&TROPH.beute.v()===1,'Trophäe: im Lager, zählt für „Beutestücke“, nicht mehr im Titel ('+chronTitle()+')');
+ chk(/(^|,)beute[1-3]?/.test(trCode())||TROPH.beute.v()>=1,'Trophäe zählt für die Bestenliste (Beutestücke)');
  S.zier=Object.keys(ZIER);chk(!BEUTE.k.zier.ok(),'keine Trophäe doppelt');S.zier=[];}
 // Wagnis und Weg und Kundschafter in einem Feldzug
 run();WAGQ.p=1;WAGQ.ab=1;
