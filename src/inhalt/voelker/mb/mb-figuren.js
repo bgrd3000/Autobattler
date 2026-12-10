@@ -110,3 +110,40 @@ function rkCrane(g, r, s, fr) {
   return true;
 }
 RF('rKN', rkCrane);
+
+/* ── Neue Einheiten aus „Völker schärfen“ (Aufträge B–E, 9./10.12.) – Florens, 10.12.: „Für die neuen Einheiten neue Grafiken
+   erstellen“ (claude/grafik-neu-12.md). Solange die Einheit im Spiel fehlt, bleibt der Eintrag ungenutzt. ── */
+/* Spießschwarm: Ratte mit langem Spieß, dahinter eine kleinere, die schiebt (nur unter diesem Namen – vorher hieß die
+   Einheit rFK Fängerkolonne und behält dann ihre Grundfigur) */
+RF('rFK', (g, r, s, fr) => {
+  if (!/spieß/i.test((U[s.u] || {}).n || '')) return false;
+  g.save();
+  g.translate(0.45 * r, 0.6 * r);
+  g.scale(0.62, 0.62);
+  gfMan(g, r, { ...s, w: '', heavy: false, noLook: 1 }, fr);
+  g.restore();
+  return RKIT.man(g, r, s, fr, { w: 'pike', heavy: false });
+});
+/* Der Rattenkönig: drei Ratten, die Schwänze in der Mitte verknotet, die vorderste mit Krone */
+RF('rRX', (g, r, s, fr) => {
+  const P = [[-0.55, 0.45], [0.55, 0.45], [0, -0.35]];
+  g.strokeStyle = '#d8a0a0';
+  g.lineWidth = r * 0.08;
+  g.lineCap = 'round';
+  for (const [x, y] of P) {
+    g.beginPath();
+    g.moveTo(x * r, (y + 0.3) * r);
+    g.quadraticCurveTo(x * 0.2 * r + 0.25 * r, 0.75 * r, 0, 0.55 * r);
+    g.stroke();
+  }
+  gfEll(g, 0, 0.55 * r, 0.16 * r, 0.14 * r, '#c08888', 0, 1);
+  P.forEach(([x, y], i) => {
+    g.save();
+    g.translate(x * r, y * r);
+    g.scale(0.62, 0.62);
+    gfMan(g, r, { ...s, w: i === 2 ? 'hammer' : 'sword', heavy: false, noLook: 1 }, fr);
+    if (i === 2) RKIT.crown(g, r, -0.05, 1.05);
+    g.restore();
+  });
+  return true;
+});

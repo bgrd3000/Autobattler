@@ -103,3 +103,60 @@ RF('oSS', (g, r, s, fr) => {
   g.restore();
   return true;
 });
+
+/* ── Neue Einheiten aus „Völker schärfen“ (Aufträge B–E, 9./10.12.) – Florens, 10.12.: „Für die neuen Einheiten neue Grafiken
+   erstellen“ (claude/grafik-neu-12.md). Solange die Einheit im Spiel fehlt, bleibt der Eintrag ungenutzt. ── */
+/* Kapitelritter: Ordensritter mit weißer Schabracke und rotem Kreuz, Rauchfass des Kaplans */
+RF('oKO', (g, r, s, fr) =>
+  RKIT.mounted(g, r, { ...s, w: 'lance' }, fr, 'boar', {
+    onMount: (g, r) => {
+      gfEll(g, 0, 0.12 * r, 0.8 * r, 0.75 * r, '#ece6d6', 0, 1.2);
+      gfStick(g, 0, -0.4 * r, 0, 0.62 * r, r * 0.16, '#a82828');
+      gfStick(g, -0.5 * r, 0.05 * r, 0.5 * r, 0.05 * r, r * 0.16, '#a82828');
+    },
+    pre: (g, r) => RKIT.cloak(g, r, '#ece6d6', '#c9a24a', 0.9),
+    post: (g, r) => {
+      gfStick(g, -0.12 * r, 0.25 * r, 0.12 * r, 0.25 * r, r * 0.09, '#a82828');
+      gfStick(g, 0, 0.1 * r, 0, 0.42 * r, r * 0.09, '#a82828');
+      gfStick(g, -0.55 * r, -0.2 * r, -0.85 * r, 0.25 * r, r * 0.03, '#8a8a8a');
+      gfEll(g, -0.85 * r, 0.32 * r, 0.13 * r, 0.13 * r, '#c9a24a', 0, 1);
+      gfEll(g, -0.85 * r, 0.32 * r, 0.05 * r, 0.05 * r, '#ffd070', 0, 0);
+    }
+  })
+);
+/* Armbrustreiter: leichter Keilerreiter mit Armbrust, Bolzenköcher und Satteltaschen */
+RF('oAR', (g, r, s, fr) =>
+  RKIT.mounted(g, r, { ...s, w: 'xbow' }, fr, 'boar', {
+    onMount: (g, r) => {
+      for (const k of [-1, 1]) gfPoly(g, [[k * 0.55 * r, 0.25 * r], [k * 0.9 * r, 0.2 * r], [k * 0.88 * r, 0.62 * r], [k * 0.55 * r, 0.65 * r]], '#6a4a2c', 1);
+    },
+    man: { heavy: false },
+    post: (g, r) => {
+      gfPoly(g, [[0.3 * r, 0.15 * r], [0.52 * r, 0.1 * r], [0.6 * r, 0.62 * r], [0.38 * r, 0.66 * r]], '#5a3a22', 1);
+      for (const k of [0, 1, 2]) gfStick(g, (0.36 + k * 0.07) * r, 0.14 * r, (0.38 + k * 0.07) * r, -0.08 * r, r * 0.035, '#d8d0c0');
+    }
+  })
+);
+/* Königliche Jagd: großer Keiler, grüner Jagdmantel mit Goldsaum, Jagdhorn, Federbusch, ein Hund läuft neben her */
+RF('oKJ', (g, r, s, fr) => {
+  g.save();
+  g.translate(-1.05 * r, -0.35 * r);
+  g.scale(0.42, 0.42);
+  gfQuad(g, r, { ...s, ride: false }, fr, 'hound');
+  g.restore();
+  return RKIT.mounted(g, r, { ...s, w: 'lance' }, fr, 'boar', {
+    m: 1.08,
+    onMount: (g, r) => gfEll(g, 0, 0.12 * r, 0.78 * r, 0.62 * r, '#2f5a2a', 0, 1.2),
+    pre: (g, r) => RKIT.cloak(g, r, '#2f5a2a', '#c9a24a', 1),
+    post: (g, r) => {
+      g.strokeStyle = '#c9a24a';
+      g.lineWidth = r * 0.12;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.arc(-0.55 * r, 0.2 * r, 0.28 * r, -0.4, 2.2);
+      g.stroke();
+      gfEll(g, -0.42 * r, 0.47 * r, 0.1 * r, 0.1 * r, '#e8c04a', 0, 1);
+      RKIT.plume(g, r, '#e8e0c8', 0.7, 0.2, 0.08, 0.2);
+    }
+  });
+});

@@ -608,6 +608,8 @@ function gfPaint(g, s, fr) {
 function gfMount(t, u, fc, sym) {
   if (/wheel/.test(sym) || /wagen/i.test(u.n || '')) return 'chariot';
   if (/kentaur/i.test(u.n || '')) return 'centaur';
+  /* Orks reiten immer Keiler – auch mit Wolfs- oder Bärensymbol (Königliche Jagd, 10.12.) */
+  if (fc === 'or') return 'boar';
   if (/wolf/.test(sym)) return 'wolf';
   if (/bear/.test(sym) || /bär/i.test(u.n || '')) return 'bear';
   if (fc === 'or') return 'boar';

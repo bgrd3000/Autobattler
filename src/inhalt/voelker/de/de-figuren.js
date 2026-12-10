@@ -104,3 +104,21 @@ RF('eBS', (g, r, s, fr) => {
   g.restore();
   return true;
 });
+
+/* ── Neue Einheiten aus „Völker schärfen“ (Aufträge B–E, 9./10.12.) – Florens, 10.12.: „Für die neuen Einheiten neue Grafiken
+   erstellen“ (claude/grafik-neu-12.md). Solange die Einheit im Spiel fehlt, bleibt der Eintrag ungenutzt. ── */
+/* Schattenpirscher: Kapuze, dunkler Umhang mit violettem Saum, Wurfdornen in der Hand, Köcher, Schattenschleier */
+RF('eSZ', (g, r, s, fr) => {
+  g.save();
+  g.globalAlpha = 0.45;
+  for (const [x, y, a] of [[-0.5, 0.75, 0.5], [0.45, 0.95, 0.42], [0, 1.15, 0.36]]) gfEll(g, x * r, y * r, a * r, a * 0.7 * r, '#4a3a6a', 0, 0);
+  g.restore();
+  RKIT.cloak(g, r, '#1e1a26', '#7a5aa0', 1.05, 0.7);
+  return RKIT.man(g, r, s, fr, { w: 'jav', heavy: false }, () => {
+    gfStick(g, -0.2 * r, 0.15 * r, -0.5 * r, 0.75 * r, r * 0.16, '#3a2a20');
+    for (const k of [0, 1, 2]) gfStick(g, (-0.22 - k * 0.06) * r, 0.1 * r, (-0.12 - k * 0.06) * r, -0.1 * r, r * 0.04, '#c8c0b0');
+    gfEll(g, 0, -0.04 * r, 0.42 * r, 0.42 * r, '#2a2434', 0, 1.2);
+    gfEll(g, 0, -0.2 * r, 0.2 * r, 0.12 * r, '#0e0c12', 0, 0);
+    for (const k of [-1, 1]) gfEll(g, k * 0.08 * r, -0.22 * r, 0.035 * r, 0.03 * r, '#c9a0ff', 0, 0);
+  });
+});
