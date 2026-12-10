@@ -5566,6 +5566,33 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   padding: 0 4px;
   color: var(--mut);
 }
+/* Trophäenberg (44-trophaeen-berg.js): Pixelbild unter dem Eintrag, ganze Pixel (2×, am PC 3×) */
+.lbr > .tphb {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 336px;
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+/* am PC steht der Berg rechts neben dem Namen, vor dem Score */
+@media (min-width: 900px) {
+  .lbr {
+    grid-template-columns: 2.1em 1fr auto auto;
+  }
+  .lbr > .tphb {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: end;
+  }
+  .lbr > .lbs {
+    grid-column: 4;
+    grid-row: 1;
+  }
+}
+.lbr > .tphl {
+  grid-column: 2 / -1;
+}
 .tphg {
   margin: 8px 0 2px;
   font-size: 13px;

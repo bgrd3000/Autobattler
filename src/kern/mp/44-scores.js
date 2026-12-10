@@ -114,6 +114,9 @@ const lbDate = t => {
   const d = new Date(t || 0);
   return t ? `${d.getDate()}.${d.getMonth() + 1}.` : '';
 };
+/* Trophäen eines Eintrags (33-trophaeen.js): als Trophäenberg (44-trophaeen-berg.js), sonst als Zeichen-Leiste */
+const lbTroph = x =>
+  !x.tr ? '' : typeof trBerg === 'function' ? trBerg(x.tr, x.id) : typeof trLeiste === 'function' ? trLeiste(x.tr) : '';
 /* Liste: Platz, Name mit Volk und Kennzahlen, Score; die besten Drei mit Rahmen (Gold, Silber, Bronze) */
 function lbRows() {
   if (!LB.list) return '<p class="note">Lädt …</p>';
@@ -132,7 +135,7 @@ function lbRows() {
           `Ø ${Math.round((sc * (x.lv || 3)) / (x.w + x.l || 1))} je Schlacht`,
           Number.isInteger(x.bs) && x.bs > 0 ? `beste ${x.bs}` : ''
         ].filter(Boolean);
-      return `<li class="lbr${i < 3 ? ' top' + (i + 1) : ''}${x.id === LB.mine ? ' me' : ''}"><span class="lbp">${i + 1}</span><span class="lbn"><b>${esc(x.name)}</b>${x.ti ? `<small class="lbti">„${esc(x.ti)}“</small>` : ''}<small>${info.join(' · ')}</small><small>${kz.join(' · ')}</small>${x.tr && typeof trLeiste === 'function' ? trLeiste(x.tr) : ''}</span><span class="lbs">${sc}</span></li>`;
+      return `<li class="lbr${i < 3 ? ' top' + (i + 1) : ''}${x.id === LB.mine ? ' me' : ''}"><span class="lbp">${i + 1}</span><span class="lbn"><b>${esc(x.name)}</b>${x.ti ? `<small class="lbti">„${esc(x.ti)}“</small>` : ''}<small>${info.join(' · ')}</small><small>${kz.join(' · ')}</small></span><span class="lbs">${sc}</span>${lbTroph(x)}</li>`;
     })
     .join('')}</ol>`;
 }

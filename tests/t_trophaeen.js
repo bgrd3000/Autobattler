@@ -63,6 +63,12 @@ const viel=Object.keys(TROPH).map(k=>k+'1').join(',');chk((trLeiste(viel).match(
 chk(trLeiste('')===''&&trLeiste(undefined)==='','alter Eintrag ohne Trophäen: keine Leiste');
 lbTake({list:[{id:'a',name:'A',fac:'zw',nb:0,lv:1,n:5,w:4,l:0,sc:900,tr:c,t:Date.now()},{id:'b',name:'B',fac:'zw',nb:0,lv:1,n:5,w:4,l:0,sc:800,t:Date.now()}],stats:null});
 const h=lbTable();chk((h.match(/class="tphl"/g)||[]).length===1,'Bestenliste zeigt die Leiste nur bei Einträgen mit Trophäen');
+// Trophäenberg (44-trophaeen-berg.js): jedes Sprite rechteckig, nur bekannte Farben, jede Trophäe hat ein Sprite
+chk(Object.entries(BERGSPR).every(([n,R])=>R.every(r=>r.length===R[0].length)&&R.join('').split('').every(ch=>ch==='.'||BERGPAL[ch]||'dmlcCgG'.includes(ch))),'Sprites des Trophäenbergs sauber');
+chk(Object.keys(TROPH).every(k=>BERGSPR[bergWas(k)[0]]),'jede Trophäe hat ein Sprite auf dem Berg');
+chk(bergMass(0).hoch<bergMass(30).hoch&&bergMass(30).hoch<=bergMass(200).hoch&&bergMass(200).halb<=BERG.w/2,'Berg wächst mit den Trophäen und bleibt im Bild');
+{const B={cx:84,halb:60,boden:40,ober:x=>Math.abs(x-84)>60?41:20};const P=bergPlaetze(30,B);chk(P.length>=10&&P.every(p=>p.x>=0&&p.x<=BERG.w&&p.by<=41),'Plätze auf dem Berg ('+P.length+')');}
+chk(trBerg(c,'a')===trLeiste(c)&&trBerg('','a')==='','ohne Leinwand (Testlauf): Zeichen-Leiste statt Bild');
 // Saal
 const sa=trSaalHTML();
 chk(/Trophäensaal/.test(sa)&&(sa.match(/class="tphc /g)||[]).length===Object.keys(S.troph).length&&/class="tphg">Beute aus besonderen Schlachten/.test(sa)&&/2,2-fach/.test(sa)&&!/undefined|NaN/.test(sa),'Trophäensaal am Ende');
