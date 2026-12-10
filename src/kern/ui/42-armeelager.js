@@ -9,6 +9,9 @@
    Gegenstände haben keinen eigenen Regeltext: sie ändern die Werte direkt; Auren und Fähigkeiten stehen bei den
    Regeln der Einheit. Wer einen Charakter oder Gegenstand wählt, sieht je Regiment die Vorschau (alPrev).
    Angeworben werden Charaktere im Reiter Truppen (bpChars in 42-build-pick.js).
+   Kompakt (Florens, 10.12.: „das armeelager sollte ähnlich kompakter sein, und die menügegenstände sich organischer
+   einpassen“): Gegenstände liegen als Bilder auf einem Regal (.alregal), die Werte stehen auf einer Tafel (.altf),
+   „mehr“ ist ein kleiner Knopf im Kopf der Kachel, der Stab eine schmale Zeile. Stil: Block „Rüsten kompakt“ in style.css.
    Der Reiter-Schlüssel bleibt 'gear' (Farben, Zieh-Ziele hängen daran).
    Aufruf: campPanel() aus renderTabs (42-panels.js).
    Aktionen: alSel (Charakter wählen), alCh (zuweisen), alDet (lösen), alMore (aufklappen), alMs (Symbol-Platz), alDis/alDisNo (entlassen, zweistufig). */
@@ -37,7 +40,7 @@ function alVals(u) {
     b = typeof bareStats === 'function' ? bareStats(u) : s,
     rng = T.rng || T.line,
     c = (k, v, d) => `<span class="alvc${d > 0 ? ' up' : d < 0 ? ' dn' : ''}"><small>${k}</small><b>${v}</b></span>`;
-  return `<div class="alv">${isSingle(u.t) ? '' : c('Mann', typeof menTxt === 'function' ? menTxt(u) : troopsOf(u), 0)}${c('LP', s.hp, s.hp - b.hp)}${c('Angr.', s.atk, s.atk - b.atk)}${c('Rüst.', s.arm, s.arm - b.arm)}${c('Init.', s.ini, s.ini - b.ini)}${T.spd ? c('Tempo', String(T.spd).replace('.', ','), 0) : ''}${rng ? c('Reichw.', rng * 10, 0) : ''}</div>`;
+  return `<div class="alv altf">${isSingle(u.t) ? '' : c('Mann', typeof menTxt === 'function' ? menTxt(u) : troopsOf(u), 0)}${c('LP', s.hp, s.hp - b.hp)}${c('Angr.', s.atk, s.atk - b.atk)}${c('Rüst.', s.arm, s.arm - b.arm)}${c('Init.', s.ini, s.ini - b.ini)}${T.spd ? c('Tempo', String(T.spd).replace('.', ','), 0) : ''}${rng ? c('Reichw.', rng * 10, 0) : ''}</div>`;
 }
 /* Regeln der Einheit, danach (golden) alles, was Ausrüstung und Charakter dazugeben */
 function alRules(u) {
@@ -109,13 +112,12 @@ function alUnit(u, selSl, selCh, selIt, freeN) {
     lead = canLead(u),
     open = AL.open.has(u.uid),
     rank = typeof dpRank === 'function' ? dpRank(u) : `<em class="dpq"><b>${sternTxt(u.s)}</b></em>`,
-    head = `<div class="alh"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><span class="aln"><strong>${uname(u.t, u.el)}</strong>${rank}${typeof bewMark === 'function' ? bewMark(u) : ''}</span>${typeof roleTag === 'function' ? roleTag(u.t) : ''}${u.pos ? '<span class="alf">Feld</span>' : ''}${open ? `<button class="almore on" data-a="alMore" data-v="${u.uid}" aria-expanded="true">weniger ▴</button>` : ''}</div>`,
-    more = `<button class="almore bar" data-a="alMore" data-v="${u.uid}" aria-expanded="false">mehr ▾</button>`,
+    head = `<div class="alh"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><span class="aln"><strong>${uname(u.t, u.el)}</strong>${rank}${typeof bewMark === 'function' ? bewMark(u) : ''}</span>${typeof roleTag === 'function' ? roleTag(u.t) : ''}${u.pos ? '<span class="alf">Feld</span>' : ''}<button class="almore kopf${open ? ' on' : ''}" data-a="alMore" data-v="${u.uid}" aria-expanded="${open}" title="${open ? 'weniger' : 'mehr: Regeln, Charakter, Plätze'}" aria-label="${open ? 'weniger' : 'mehr'}">${open ? '▴' : '▾'}</button></div>`,
     /* „Charakter zuweisen“: groß, wenn einer gewählt ist; klein, solange einer im Stab wartet */
     addCh = !ch && lead && (selCh || freeN) ? `<button class="almc add${selCh ? ' ctgt' : ''}" data-a="alCh" data-v="${u.uid}" title="Charakter zuweisen" aria-label="Charakter zuweisen"><span class="alplus">＋♛</span><span class="alt">${selCh ? 'zuweisen' : 'Charakter'}</span></button>` : '',
     mini = `<div class="almr">${ch ? `<button class="almc" data-a="alMore" data-v="${u.uid}" title="${esc(CHR[ch.c].n)}"><span class="ti">${chSVG(ch.c, 0, ch.id)}</span>${CHR[ch.c].free ? `<b>${CHR[ch.c].n}</b>` : ''}</button>${CHR[ch.c].free ? '' : SLC.map(sl => alMini(ch, sl, selSl)).join('')}<i class="alsep"></i>` : addCh}${slotsOf(u).map(sl => alMini(u, sl, selSl)).join('')}</div>`,
     full = `<div class="alx">${alRules(u)}${ch ? `<div class="alch on">${alChHead(ch)}<button class="gx" data-a="alDet" data-v="${ch.id}" aria-label="zurück in den Stab" title="zurück in den Stab">✕</button></div>${CHR[ch.c].free ? '' : `<div class="gslots alcs">${SLC.map(sl => alSlot(ch, sl, selSl)).join('')}</div>`}` : addCh}<div class="gslots">${slotsOf(u).map(sl => alSlot(u, sl, selSl)).join('')}</div>${alDisBtn(u)}</div>`;
-  return `<div data-u="${u.uid}" class="alr${u.pos ? ' onf' : ''}${open ? ' open' : ''} ro-${typeof roleOf === 'function' ? roleOf(u) || 'x' : 'x'} st${u.s || 1}">${head}${alVals(u)}${alPrev(u, selCh, selIt, selSl)}${open ? full : mini + more}</div>`;
+  return `<div data-u="${u.uid}" class="alr${u.pos ? ' onf' : ''}${open ? ' open' : ''} ro-${typeof roleOf === 'function' ? roleOf(u) || 'x' : 'x'} st${u.s || 1}">${head}${alVals(u)}${alPrev(u, selCh, selIt, selSl)}${open ? full : mini}</div>`;
 }
 function campPanel() {
   const its = S.stash.map((st, i) => [st, i]).filter(([st]) => st.type === 'rel' && RELI[st.r]),
@@ -128,14 +130,10 @@ function campPanel() {
     grp = [...SLU, ...SLC]
       .map(sl => {
         const L = its.filter(([st]) => slotOf(st.r) === sl);
-        return L.length
-          ? `<h5>${SLI[sl]} ${SLN[sl]}</h5><div class="alits">` +
-              L.map(
-                ([st, i]) =>
-                  `<button class="gitem alit${selIt && S.selS[0] === i ? ' sel' : ''}" data-a="fitem" data-v="${i}" data-dragi="${i}"><span class="ti">${itemSVG(st)}</span><span class="gm"><strong>${RELI[st.r].n}</strong>${rarTag(st.q)}</span></button>`
-              ).join('') +
-              '</div>'
-          : '';
+        return L.map(
+          ([st, i]) =>
+            `<button class="alrf${selIt && S.selS[0] === i ? ' sel' : ''}" data-a="fitem" data-v="${i}" data-dragi="${i}" title="${esc(RELI[st.r].n)} · ${SLN[sl]}" aria-label="${esc(RELI[st.r].n)}, ${SLN[sl]}"><i class="alrs">${SLI[sl]}</i><span class="ti">${itemSVG(st)}</span><small>${RELI[st.r].n}</small></button>`
+        ).join('');
       })
       .join(''),
     /* Stab: Charaktere ohne Regiment – antippen, dann beim Regiment zuweisen */
@@ -162,8 +160,8 @@ function campPanel() {
       : selIt
         ? `<p class="alhint">${RELI[selIt.r].n} gewählt – bei jedem Regiment steht, was sich ändert. Passendes Symbol (${SLI[selSl]} ${SLN[selSl]}) antippen.</p>`
         : '') +
-    `<div class="al">` +
-    (grp || its.length ? `<div class="alsec gstash" data-gt="stash"><h4>Gegenstände im Lager</h4>${grp}</div>` : '') +
+    `<div class="al alk">` +
+    (grp || its.length ? `<div class="alsec gstash alregal" data-gt="stash"><h4>Gegenstände im Lager</h4><div class="alrb">${grp}</div></div>` : '') +
     (stab ? `<div class="alsec"><h4>Stab <small>ohne Regiment</small></h4><div class="altiles">${stab}</div></div>` : '') +
     `<div class="alsec"><h4>Regimenter</h4>${us.length ? `<div class="altiles">${us.map(u => alUnit(u, selSl, S.selC ? gch(S.selC) : null, selIt, free.length)).join('')}</div>` : '<p class="note">Noch keine Regimenter – im Reiter Truppen bauen.</p>'}</div>` +
     `</div>`
