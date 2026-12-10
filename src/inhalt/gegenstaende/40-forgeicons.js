@@ -37,7 +37,7 @@ function fgPips(els) {
       const x = x0 + i * 6,
         rare = isRareEl(e),
         c = (EL[e] && EL[e].c) || '#ccc';
-      return `<rect x="${x - 0.8}" y="31.2" width="5.6" height="5.6" fill="${rare ? '#f2c64c' : '#1e1a18'}"/><rect x="${x}" y="32" width="4" height="4" fill="${c}"/>${q >= 6 ? `<rect x="${x}" y="32" width="1.4" height="1.4" fill="#fff"/>` : ''}`;
+      return `<rect x="${x - 0.8}" y="31.2" width="5.6" height="5.6" fill="${rare ? '#e8c46a' : '#1d2628'}"/><rect x="${x}" y="32" width="4" height="4" fill="${c}"/>${q >= 6 ? `<rect x="${x}" y="32" width="1.4" height="1.4" fill="#fff"/>` : ''}`;
     })
     .join('');
 }
@@ -76,7 +76,7 @@ function forgeSVG(id, q) {
     fk = fgFund(P, R),
     tint = fk == null && FGFX.tint[P.w] ? fgTint(c) : null,
     glow = R.fx.G >= FGFX.glow || R.fx.art;
-  return `<svg viewBox="0 0 40 40" class="isp fgi">${tint ? `<defs>${tint.def}</defs>` : ''}<rect x="2" y="2" width="36" height="36" rx="6" fill="#1e1a18" stroke="${q ? rarOf(q).c : c}" stroke-width="${q ? 2.2 : 1.6}"/>${
+  return `<svg viewBox="0 0 40 40" class="isp fgi">${tint ? `<defs>${tint.def}</defs>` : ''}<rect x="2" y="2" width="36" height="36" rx="6" fill="#1d2628" stroke="${q ? rarOf(q).c : c}" stroke-width="${q ? 2.2 : 1.6}"/>${
     glow ? `<circle cx="20" cy="18" r="13" fill="${c}" opacity=".28"/>` : ''
   }${(P.w === 'u' && kzBild(R, 5, 2, 30)) || (fk != null ? fgFundImg(fk, 5, 2, 30) : fgSprite(fgBase(P, R), 5, 2, 30, tint && tint.id))}${fgPips(P.els)}${R.fx.art ? '<g transform="translate(-1 1)">' + FGSTAR + '</g>' : ''}</svg>`;
 }
@@ -125,5 +125,5 @@ function relFundSVG(id, R, q) {
   const k = relFundKey(id, R);
   if (k == null) return null;
   const c = R.c || '#ccc';
-  return `<svg viewBox="0 0 40 40" class="isp fgi"><rect x="2" y="2" width="36" height="36" rx="6" fill="#1e1a18" stroke="${q ? rarOf(q).c : c}" stroke-width="${q ? 2.2 : 1.6}"/>${fgFundImg(k, 5, 5, 30)}</svg>`;
+  return `<svg viewBox="0 0 40 40" class="isp fgi"><rect x="2" y="2" width="36" height="36" rx="6" fill="#1d2628" stroke="${q ? rarOf(q).c : c}" stroke-width="${q ? 2.2 : 1.6}"/>${fgFundImg(k, 5, 5, 30)}</svg>`;
 }

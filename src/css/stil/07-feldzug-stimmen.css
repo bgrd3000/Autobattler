@@ -2,19 +2,19 @@
 /* Metagame (claude/metagame.md): Rückmeldung nach einem Ereignis (33-events.js) */
 .evres .evpick {
   margin: 4px 0 2px;
-  color: #ffe9a8;
+  color: var(--gold-h);
 }
 .evres .evfx {
   text-align: left;
   margin: 6px 0;
   padding: 6px 8px;
-  border: 1px solid #c8a24a66;
-  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+  border-radius: 0;
   background: #00000033;
 }
 .evres .evfx > b {
   display: block;
-  color: #ffd34a;
+  color: var(--gold);
   font-size: 12px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -29,17 +29,17 @@
 }
 /* Rede des feindlichen Generals (33-foe-rede.js) */
 .smin.rwin.foew {
-  border-color: #b8323a;
-  box-shadow: 0 0 0 2px #b8323a55, 0 0 26px #8a1a2299, 0 14px 40px #000c;
+  border-color: var(--rot);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rot) 33%, transparent), 0 0 26px color-mix(in srgb, var(--rot) 60%, transparent), 0 14px 40px #000c;
 }
 .foew h2 {
   margin: 4px 0 0;
-  color: #ffd0c0;
+  color: var(--ink);
 }
 .foew .foepic svg {
   width: 72px;
   height: 72px;
-  filter: drop-shadow(0 0 10px #b8323a);
+  filter: drop-shadow(0 0 10px var(--rot));
 }
 .foew .foesp {
   margin: 8px 0;
@@ -59,7 +59,7 @@
 }
 .foew .foeinfo > div > b {
   display: block;
-  color: #ffd34a;
+  color: var(--gold);
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -109,10 +109,10 @@
   align-items: center;
   gap: 8px;
   padding: 6px 10px;
-  border: 1px solid #b8323a;
-  border-radius: 10px;
-  background: #1a0c0ee6;
-  color: #ffe0d6;
+  border: 1px solid var(--rot);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--s0) 90%, transparent);
+  color: var(--ink);
   font-size: 14px;
   line-height: 1.3;
   box-shadow: 0 6px 18px #000a;
@@ -123,7 +123,7 @@
   width: 38px;
   height: 38px;
   overflow: hidden;
-  border-radius: 4px; /* Porträts eckig (Florens, 6.12./9.12.) */
+  border-radius: 0; /* Porträts eckig (Florens, 6.12./9.12.) */
 }
 #foeQ .foeqp svg,
 #foeQ .foeqp img {
@@ -154,7 +154,7 @@
   align-items: center;
   gap: 8px;
   padding: 7px 10px;
-  border-radius: 10px;
+  border-radius: 0;
   font-size: 15px;
   line-height: 1.3;
   box-shadow: 0 6px 18px #000a;
@@ -163,17 +163,17 @@
 }
 #aufT .feind {
   align-self: flex-start;
-  border: 1px solid #b8323a;
-  background: #1a0c0ee6;
-  color: #ffe0d6;
+  border: 1px solid var(--rot);
+  background: color-mix(in srgb, var(--s0) 90%, transparent);
+  color: var(--ink);
 }
 #aufT .eigen {
   align-self: flex-end;
   flex-direction: row-reverse;
   text-align: right;
-  border: 1px solid #c9a24a;
+  border: 1px solid var(--gold);
   background: #14120ce6;
-  color: #f6ecd0;
+  color: var(--ink);
   animation-delay: 0.9s;
 }
 #aufT .aufp {
@@ -181,7 +181,7 @@
   width: 38px;
   height: 38px;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 0;
 }
 #aufT .aufp svg,
 #aufT .aufp img {
@@ -227,19 +227,19 @@
 }
 /* Das Spiel reagiert auf dich (claude/reaktionen.md): Taten, Chronik am Ende, Titel in der Bestenliste */
 .tag.tattag {
-  border-color: #c8a24a99;
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
 }
 .chron {
   margin: 8px 0 10px;
   padding: 6px 10px;
-  border: 1px solid #c8a24a66;
-  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+  border-radius: 0;
   background: #00000033;
   text-align: left;
 }
 .chron > summary {
   cursor: pointer;
-  color: #ffe9a8;
+  color: var(--gold-h);
 }
 .chron .chrl {
   margin: 6px 0 0;
@@ -253,22 +253,22 @@
 }
 .chron .chrl .chr-r {
   margin-top: 8px;
-  color: #c8a24a;
+  color: var(--gold);
   font-weight: 600;
   font-size: 12px;
 }
 .chron .chri {
   display: inline-block;
   width: 1.2em;
-  color: #ffd34a;
+  color: var(--gold);
   text-align: center;
 }
 .chron .chr-schlacht {
-  color: #fff4d6;
+  color: var(--ink);
 }
 .lbn .lbti {
   font-style: italic;
-  color: #ffe9a8;
+  color: var(--gold-h);
 }
 
 /* Rufe in der Schlacht (33-rufe.js): eigene Regimenter unten, Gegner oben */
@@ -282,21 +282,21 @@
 }
 #rufQ.on {
   padding: 5px 10px;
-  border-radius: 10px;
+  border-radius: 0;
   font-size: 13px;
   line-height: 1.3;
   box-shadow: 0 4px 14px #0009;
   animation: rufQ 2.2s ease-out forwards;
 }
 #rufQ.me {
-  border: 1px solid #c9a55a;
-  background: #141a24e6;
-  color: #f3e6c4;
+  border: 1px solid var(--gold);
+  background: color-mix(in srgb, var(--s1) 90%, transparent);
+  color: var(--ink);
 }
 #rufQ.foe {
-  border: 1px solid #b8323a;
-  background: #1a0c0ee6;
-  color: #ffe0d6;
+  border: 1px solid var(--rot);
+  background: color-mix(in srgb, var(--s0) 90%, transparent);
+  color: var(--ink);
 }
 @keyframes rufQ {
   0% {
@@ -323,7 +323,7 @@
   color: var(--mut, #9aa3ad);
   background: none;
   border: 1px solid var(--br);
-  border-radius: 8px;
+  border-radius: 0;
 }
 .aldis {
   display: flex;
@@ -334,8 +334,8 @@
   padding: 8px;
   font-size: 12px;
   line-height: 1.3;
-  border: 1px solid #a8473e;
-  border-radius: 8px;
+  border: 1px solid var(--rot);
+  border-radius: 0;
 }
 .aldis span {
   flex: 1 1 100%;
@@ -345,18 +345,18 @@
   min-height: 36px;
 }
 .aldis .btn.warn {
-  border-color: #a8473e;
-  color: #ffb4a8;
+  border-color: var(--rot);
+  color: var(--ink);
 }
 /* Beute je Schlachtfeld in der Kartenwahl (33-belohnung.js) */
 .scard .rwd {
   display: block;
   margin-top: 4px;
   padding: 2px 6px;
-  border: 1px solid #6fae6a;
-  border-radius: 6px;
-  background: #6fae6a1f;
-  color: #d8f0d0;
+  border: 1px solid var(--gut);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--gut) 12%, transparent);
+  color: var(--gut-h);
   font-size: 12px;
   line-height: 1.3;
 }
@@ -368,9 +368,9 @@ body[data-bt='gear'] .tabsc {
 .mkup {
   margin: 6px 0;
   padding: 6px 8px;
-  border: 1px solid #ffd34a;
-  border-radius: 6px;
-  background: #ffd34a14;
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
 }
 .mkup p {
   margin: 0 0 4px;
@@ -397,7 +397,7 @@ body[data-bt='gear'] .tabsc {
 }
 .alcn .mkln {
   display: block;
-  color: #e6d6a8;
+  color: var(--gold-h);
 }
 
 /* Feedback-Knopf (44-feedback.js): kleine Marke am rechten Rand, immer erreichbar; Fenster über allem */
@@ -413,11 +413,11 @@ body[data-bt='gear'] .tabsc {
   place-items: center;
   font-size: 15px;
   line-height: 1;
-  color: var(--ink, #ece3d2);
+  color: var(--ink, var(--ink));
   background: #262a2ecc;
-  border: 1px solid var(--br, #e8c46a);
+  border: 1px solid var(--br, var(--gold));
   border-right: 0;
-  border-radius: 9px 0 0 9px;
+  border-radius: 0;
   opacity: 0.62;
   cursor: pointer;
   touch-action: manipulation;
@@ -454,10 +454,10 @@ body.typing #fbBtn {
   padding: 14px;
   display: grid;
   gap: 10px;
-  color: var(--ink, #ece3d2);
+  color: var(--ink, var(--ink));
   background: var(--pn, #2a2d31);
-  border: 1px solid var(--br, #e8c46a);
-  border-radius: 12px;
+  border: 1px solid var(--br, var(--gold));
+  border-radius: 0;
   box-shadow: 0 10px 40px #000a;
 }
 .fbbox h3 {
@@ -483,12 +483,12 @@ body.typing #fbBtn {
   color: inherit;
   background: #0003;
   border: 1px solid var(--ln, #5a5650);
-  border-radius: 9px;
+  border-radius: 0;
   cursor: pointer;
 }
 .fbk.on {
-  border-color: var(--br, #e8c46a);
-  background: #e8c46a26;
+  border-color: var(--br, var(--gold));
+  background: color-mix(in srgb, var(--gold) 15%, transparent);
   font-weight: 700;
 }
 .fbbox textarea,
@@ -498,10 +498,10 @@ body.typing #fbBtn {
   padding: 9px 10px;
   font: inherit;
   font-size: 16px; /* ab 16px zoomt das iPhone beim Antippen nicht hinein */
-  color: var(--ink, #ece3d2);
+  color: var(--ink, var(--ink));
   background: #14171a;
   border: 1px solid var(--ln, #5a5650);
-  border-radius: 9px;
+  border-radius: 0;
 }
 .fbbox textarea {
   min-height: 120px;
@@ -509,7 +509,7 @@ body.typing #fbBtn {
 }
 .fbbox textarea:focus,
 .fbbox input:focus {
-  outline: 2px solid var(--br, #e8c46a);
+  outline: 2px solid var(--br, var(--gold));
   outline-offset: 1px;
 }
 .fbnote {
@@ -519,10 +519,10 @@ body.typing #fbBtn {
   line-height: 1.35;
 }
 .fbnote.ok {
-  color: #9fd89a;
+  color: var(--gut-h);
 }
 .fbnote.err {
-  color: #ffb4a8;
+  color: var(--ink);
 }
 .fbacts {
   display: grid;
@@ -548,8 +548,8 @@ body.typing #fbBtn {
   width: 40px;
   height: 40px;
   image-rendering: pixelated;
-  border: 1px solid #c9a23a88;
-  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--gold) 53%, transparent);
+  border-radius: 0;
 }
 .neuhead .neutx {
   font-size: 0.9em;
@@ -566,10 +566,10 @@ body.typing #fbBtn {
   z-index: 60;
   max-width: min(78vw, 300px);
   padding: 7px 12px;
-  border: 1px solid #c9a24a;
-  border-radius: 12px;
+  border: 1px solid var(--gold);
+  border-radius: 0;
   background: #1c1714f2;
-  color: #f2e6cc;
+  color: var(--ink);
   font-size: 13px;
   line-height: 1.35;
   box-shadow: 0 4px 14px #0008;
@@ -596,13 +596,13 @@ body.typing #fbBtn {
 }
 #barkQ b {
   display: block;
-  color: #e8c46a;
+  color: var(--gold);
   font-size: 12px;
 }
 #barkQ small {
   display: block;
   margin-top: 2px;
-  color: #c8b890;
+  color: var(--gold);
 }
 /* Spitze zeigt auf die Einheit (--ax: ihr Abstand vom linken Rand der Blase, bkAt) */
 #barkQ::after {
@@ -613,14 +613,14 @@ body.typing #fbBtn {
   margin-left: -7px;
   border: 7px solid transparent;
   border-bottom: 0;
-  border-top-color: #c9a24a;
+  border-top-color: var(--gold);
 }
 #barkQ.below::after {
   bottom: auto;
   top: -7px;
   border: 7px solid transparent;
   border-top: 0;
-  border-bottom-color: #c9a24a;
+  border-bottom-color: var(--gold);
 }
 #barkQ.free::after {
   left: 22px;
@@ -639,14 +639,14 @@ body.typing #fbBtn {
   margin: 8px 6px 18px;
   padding: 3px 5px 5px;
   border: 2px solid #4d4a4f;
-  border-radius: 4px;
+  border-radius: 0;
   background: #0d0a09cc;
   box-shadow: inset 0 0 0 1px #000, 0 1px 0 #6b676c;
 }
 .fgbar {
   position: relative;
   height: 12px;
-  border-radius: 6px;
+  border-radius: 0;
   overflow: hidden;
   background: #1a1614;
   box-shadow: inset 0 0 0 1px #0008;
@@ -688,7 +688,7 @@ body.typing #fbBtn {
   margin-bottom: 3px;
   font-size: 11px;
   line-height: 1.2;
-  color: #d8ccb0;
+  color: var(--gold-h);
 }
 .fgtxt small {
   font-size: 10px;
@@ -697,7 +697,7 @@ body.typing #fbBtn {
 }
 .fgq .fgbar {
   height: 9px;
-  border-radius: 2px;
+  border-radius: 0;
 }
 .fgq .fgfill {
   background: linear-gradient(#fff6, #0000 50%), var(--rc);

@@ -99,60 +99,60 @@ body.skin-mix .pki.rare {
    Eine Palette für alles: dunkler Schiefer als Grund, Gold für das, was zählt (Hauptaktion, Titel, Seltenes),
    Rot nur für den Kampf. Schrift bleibt Pergament – höchster Kontrast auf Schiefer. */
 body.skin-mix {
-  --bg: #0d1317;
-  --pn: #1a262c;
+  --bg: var(--s0);
+  --pn: var(--s2);
   --ln: #40595c;
   --pln: #40595c;
   --mut: #a8b3ad;
   --pmut: #a8b3ad;
-  --br: #f0c75e;
-  --rubric: #f0c75e;
+  --br: var(--gold);
+  --rubric: var(--gold);
   background:
-    radial-gradient(ellipse at 50% 0, #3b565a55, transparent 60%),
+    radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--s4) 33%, transparent), transparent 60%),
     var(--grain),
-    linear-gradient(90deg, #0d1317, #141d22 30%, #10181c 55%, #151f24 80%, #0c1216);
+    linear-gradient(90deg, var(--s0), var(--s1) 30%, var(--s1) 55%, var(--s1) 80%, var(--s0));
   background-size: auto, 512px 256px, auto;
 }
 html:has(body.skin-mix) {
-  background: #0d1317;
+  background: var(--s0);
 }
 body.skin-mix .top {
   border-bottom-color: #070b0e;
   box-shadow: 0 3px 0 #40595c, 0 8px 14px #0008;
   background:
     var(--grain),
-    linear-gradient(#22323a, #131c21);
+    linear-gradient(var(--s3), var(--s1));
   background-size: 512px 256px, auto;
 }
 body.skin-mix .steps {
   background:
     var(--grain),
-    linear-gradient(#18242a, #10181c) !important;
+    linear-gradient(var(--s2), var(--s1)) !important;
   background-size: 512px 256px, auto !important;
 }
 body.skin-mix .menu#menuP {
-  background: radial-gradient(ellipse at 50% 30%, #24353c, #0f171b 70%);
+  background: radial-gradient(ellipse at 50% 30%, var(--s3), var(--s1) 70%);
   border-color: #070b0e !important;
   box-shadow: inset 0 0 0 3px #40595c;
 }
 body.skin-mix.startOn .startP,
 body.skin-mix .startP {
   background:
-    radial-gradient(ellipse at 50% 40%, #3b565a66, transparent 65%),
+    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--s4) 40%, transparent), transparent 65%),
     var(--grain),
-    linear-gradient(90deg, #0b1014, #141d22 40%, #10181c 70%, #0a0f12);
+    linear-gradient(90deg, var(--s0), var(--s1) 40%, var(--s1) 70%, #0a0f12);
   background-size: auto, 512px 256px, auto;
 }
 body.skin-mix .navb {
   background: linear-gradient(transparent, #0a0f12d9 40%);
 }
 body.skin-mix .gem {
-  background: #141d22 !important;
+  background: var(--s1) !important;
 }
 body.skin-mix .panel input,
 body.skin-mix .panel select,
 body.skin-mix .repin input {
-  background: #10181c;
+  background: var(--s1);
 }
 body.skin-mix #booster.pack {
   background: #0a0f12;
@@ -164,18 +164,18 @@ body.skin-mix .btn.pri,
 body.skin-mix .reph h2,
 body.skin-mix .repin .reph h2,
 body.skin-mix .smin .reph h2 {
-  color: #fff6dc;
+  color: var(--ink);
   text-shadow: 0 2px 0 #3d2706;
 }
 body.skin-mix .btn.main small,
 body.skin-mix .btn.pri small {
-  color: #fff6dccc;
+  color: color-mix(in srgb, var(--ink) 80%, transparent);
 }
 body.skin-mix .repin.loss .reph h2,
 body.skin-mix .btn[data-a='fight'],
 body.skin-mix .btn[data-a='skip'] {
-  color: #fff0e0;
-  text-shadow: 0 2px 0 #3e0d0a;
+  color: var(--ink);
+  text-shadow: 0 2px 0 var(--s2);
 }
 body.skin-mix .btn:disabled,
 body.skin-mix .btn.pri:disabled {
@@ -192,7 +192,7 @@ body.skin-mix .reph .btn.sm {
 body.skin-mix .pki.sel,
 body.skin-mix .facc.sel,
 body.skin-mix .opt.sel {
-  box-shadow: 0 0 0 3px #f0c75e, 0 0 14px #f0c75e88;
+  box-shadow: 0 0 0 3px var(--gold), 0 0 14px color-mix(in srgb, var(--gold) 53%, transparent);
 }
 
 /* Schrift-Check (Florens, 1.12.): Schrift je Knopf-Art so groß, wie der längste Text mit Rand noch passt.

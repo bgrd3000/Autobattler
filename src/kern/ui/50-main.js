@@ -382,7 +382,7 @@ function bootDone() {
   if (typeof document === 'undefined' || !document.body || !document.body.classList) return;
   const show = () => requestAnimationFrame(() => document.body.classList.remove('boot'));
   if (typeof requestAnimationFrame !== 'function') return document.body.classList.remove('boot');
-  const fonts = document.fonts && document.fonts.load ? document.fonts.load("600 48px 'Grenze Gotisch'").catch(() => 0) : Promise.resolve();
+  const fonts = document.fonts && document.fonts.load ? document.fonts.load("600 48px 'Pixelify Sans'").catch(() => 0) : Promise.resolve();
   Promise.race([fonts, new Promise(r => setTimeout(r, 800))]).then(show, show);
 }
 bootDone();
