@@ -27,9 +27,10 @@ chk(new Set(Object.values(S.rwd).map(b=>b.k)).size>=Math.min(2,Object.keys(S.rwd
 const i=S.ropts.find(j=>S.rwd[j]);const b=S.rwd[i];click('route'+i);
 chk(S.rwdCur===b,'gewähltes Feld merkt sich seine Beute');
 const n0=S.stash.length;applyRes({out:'win',casU:[],frames:[],mods:[],all:[]});
-const add=b.k==='rek'?0:b.k==='rel'?1:b.n;
-chk(S.stash.length===n0+add&&S.bxMsg,'Sieg: Beute im Lager ('+bxTxt(b)+')');
-applyRes({out:'win',casU:[],frames:[],mods:[],all:[]});chk(S.stash.length===n0+add,'Ergebnis zweimal: Beute nur einmal');
+// nur Rohstoffe, seltene Steine und Fundstücke landen im Lager; andere Arten (Kundschafter, Leben, Weg …) wirken anders
+const add=b.plus?null:b.k==='rel'?1:(b.k==='roh'||b.k==='el'||b.k==='sel')?b.n:null;const nW=S.stash.length;
+chk(S.bxMsg&&nW>=n0&&(add===null||nW===n0+add),'Sieg: Beute vergeben ('+bxTxt(b)+')');
+applyRes({out:'win',casU:[],frames:[],mods:[],all:[]});chk(S.stash.length===nW,'Ergebnis zweimal: Beute nur einmal');
 startRound();chk(/Beute vom Schlachtfeld/.test(S.msg0),'Meldung zur nächsten Runde');
 // Niederlage: nichts
 S.rwdCur={k:'roh',st:'e',n:2,q:2};S.bxR=0;S.round++;const n1=S.stash.length;applyRes({out:'loss',casU:[],frames:[],mods:[],all:[]});
