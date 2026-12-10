@@ -79,7 +79,8 @@ function lifeSetup(R) {
   /* Wiesen- und Feldmaske (1 Bildpunkt je Schritt): Ebene halb, Felder voll */
   const mg = LIFE.mask.getContext('2d'),
     im = mg.createImageData(GW, GH);
-  const st = { lake: [], river: [], forest: [], plain: [], marks: [], flags: [], mills: [] };
+  const st = { lake: [], river: [], forest: [], plain: [], marks: [], flags: [], mills: [] },
+    brk = typeof aufBruecke === 'function' && (R.marks || []).some(m => m[0] === 'bruecke');
   for (let y = 0; y < GH; y++)
     for (let x = 0; x < GW; x++) {
       const i = y * GW + x,
@@ -88,6 +89,8 @@ function lifeSetup(R) {
       let a = 0;
       if (d < 0.1 && t === TC.plain) a = 120;
       if (d < 0.1 && t === TC.field) a = 255;
+      /* Brücke (20-bruecken.js): keine wogende Wiese auf der Fahrbahn */
+      if (a && d < 0.1 && brk && aufBruecke(R, x + 0.5, y + 0.5)) a = 0;
       im.data[i * 4 + 3] = a;
       if (d > 0.2 && !R.ice[i] && (x + y * 3) % 5 === 0) st.lake.push([x + 0.5, y + 0.5, d]);
       if (t === TC.forest && x % 3 === 0 && y % 3 === 0) st.forest.push([x + 0.5, y + 0.5]);
@@ -107,7 +110,8 @@ function lifeSetup(R) {
           const x = x1 + ux * s - uy * o,
             y = y1 + uy * s + ux * o,
             i = ci(x, y);
-          if (x > 0 && y > 0 && x < GW && y < GH && R.dep[i] > 0.15 && !R.ice[i]) st.river.push([x, y, ux, uy, zufallBild()]);
+          if (x > 0 && y > 0 && x < GW && y < GH && R.dep[i] > 0.15 && !R.ice[i] && !(brk && aufBruecke(R, x, y)))
+            st.river.push([x, y, ux, uy, zufallBild()]);
         }
     }
   });
@@ -135,6 +139,8 @@ function lifeSetup(R) {
     });
   /* Wahrzeichen: Aura, Fahnen, Mühlen */
   (R.marks || []).forEach(([k, x, y, z, rot]) => {
+    /* Brücken (20-bruecken.js) sind Bauwerke, keine Wahrzeichen mit Aura */
+    if (k === 'bruecke') return;
     st.marks.push({ k, x, y, z, ph: zufallBild() * 6, motes: [] });
     if (k === 'muehle') st.mills.push({ x, y, z, a: zufallBild() * 6, v: lr(0.5, 0.9) });
     if (k === 'turm') st.flags.push({ x, y: y - z * 0.1, h: z * 0.9, c: '#9a2c34', ph: zufallBild() * 6 });

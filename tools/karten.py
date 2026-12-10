@@ -1,7 +1,7 @@
 """Alle Karten als Bilder (Karten-Review, Ideenliste Punkt 4): je Karte das Spielfeld beim Aufstellen, dazu Kontaktbögen.
 
   python3 tools/karten.py                 alle Karten → AUS/karten/NNN.png und AUS/karten-bogen-K.png (je 20 Karten)
-  NUR=0-19 python3 tools/karten.py        nur diese Nummern (MAPS-Index)
+  NUR=0-19 python3 tools/karten.py        nur diese Nummern (MAPS-Index), auch Liste: NUR=38,120-122
   AUS=/tmp/bilder (Standard)
 
 Bild = die gemalte Geländefläche #terr (ganze Karte, Spieler unten), unabhängig von PixiJS.
@@ -34,8 +34,10 @@ def main():
         nur = os.environ.get('NUR')
         idx = range(n)
         if nur:
-            a, b = nur.split('-')
-            idx = range(int(a), min(n, int(b) + 1))
+            idx = []
+            for t in nur.split(','):
+                a, _, b = t.partition('-')
+                idx += range(int(a), min(n, int(b or a) + 1))
         info = []
         for i in idx:
             name = pg.evaluate(f"() => {{ S.map = mkMap({i}); render(); __zu(); return [MAPS[{i}].n, (typeof bioOf === 'function' ? bioOf({i}) : '') || 'gras']; }}")

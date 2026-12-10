@@ -55,7 +55,13 @@ const BEWX = {
   looseT: 2,
   looseD: 1.5,
   backT: 3.5,
-  backD: 7
+  backD: 7,
+  /* Festfahren an Furten (10.12., claude/furten.md): das Umformen zur Kolonne zählt nicht als „frei“ – die Zeit bis
+     zum nassen Rand und zum Ausweichen läuft weiter, und die Kolonne hält colH s ab dem Ende des Umformens. Vorher
+     lief am Furtrand eine Schleife Linie → Kolonne → Linie (je ~4,5 s Umformen), ohne dass looseT je erreicht wurde:
+     bewHang machte eine Kolonne, actPin (21-handeln.js) löste sie bei Feind ≤ kolFeind Schritt wieder auf. */
+  furtFest: 1,
+  kolFeind: 18
 };
 
 /* ── Drehen ───────────────────────────────────────────────────────────────────────────────────── */
@@ -207,6 +213,9 @@ function bewHang(A, goal, ox, oy) {
   const moved = Math.hypot(u.x - ox, u.y - oy),
     far = Math.hypot(goal.x - u.x, goal.y - u.y) > 3,
     foeNear = foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= 10);
+  /* Umformen, das das Festfahren selbst ausgelöst hat: Zähler anhalten statt abbauen */
+  if (BEWX.furtFest && u.rfT && u.hgUm && far && !foeNear && !u.pin) return;
+  u.hgUm = 0;
   if (!far || foeNear || u.pin || u.rfT || moved >= Math.max(0.15, u.spd * DT * 0.12)) {
     u.hgT = Math.max(0, (u.hgT || 0) - DT * 2);
     return;
@@ -220,7 +229,9 @@ function bewHang(A, goal, ox, oy) {
   }
   u.hgT = (u.hgT || 0) + DT;
   /* 1) schmal werden */
-  if (u.hgT >= BEWX.colT && !u.col && !u.qcol && u.w > 6 && !bewHorde(u)) {
+  /* nicht, wenn der Feind so nah ist, dass actPin die Kolonne gleich wieder auflöst (sonst Schleife Kolonne ↔ Linie) */
+  const kolOk = !BEWX.furtFest || !foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= BEWX.kolFeind);
+  if (u.hgT >= BEWX.colT && kolOk && !u.col && !u.qcol && u.w > 6 && !bewHorde(u)) {
     const w0 = u.w,
       d0 = u.d;
     u.col = true;
@@ -229,6 +240,10 @@ function bewHang(A, goal, ox, oy) {
     u.colH = CTX.t + BEWX.colH;
     updForm(u);
     bewUmform(u, w0, d0);
+    if (BEWX.furtFest && u.rfT) {
+      u.hgUm = 1;
+      u.colH = u.rfT + BEWX.colH;
+    }
   }
   /* 2) Rand darf kurz nass werden */
   if (u.hgT >= BEWX.looseT && !bewLoose(u)) u.looseT = CTX.t + BEWX.looseD;

@@ -24978,8 +24978,8 @@ regOrt('eldunkel', {
    kartNatur(M) formt jede Karte beim Zusammenstellen (20-karten.js, vor mapScale, Raster 80 × 100) – die Kartendaten in
    den Dateien bleiben, wie sie sind. Der Zufall ist je Kartenname fest gesät: jede Karte sieht immer gleich aus
    (Mehrspieler, Wiedergabe), die große Fassung eines Ortes wie die kleine.
-   - Flüsse: Ecken gerundet (Chaikin), dann Mäander quer zur Laufrichtung; Furten (Tiefe < 1), ihre Nachbarpunkte und
-     die Enden bleiben fest (sonst würden Furten schmaler – t_karten „Furt: alle Klassen kommen hinüber“).
+   - Flüsse: Ecken gerundet (Chaikin), Furten entlang des Flusses um NATUR.furt verbreitert, dann Mäander quer zur
+     Laufrichtung; Furten (Tiefe < 1), ihre Nachbarpunkte und die Enden bleiben fest (sonst würden Furten schmaler – t_karten „Furt: alle Klassen kommen hinüber“).
    - Symmetrie: Gegenstücke werden einzeln etwas verschoben und in der Größe verändert (Deckung bleibt im Mittel gleich).
    - Wälder und Hügel: runde Flecken werden gestreckt und gedreht (Waldstreifen, Höhenzüge), große Wälder bekommen
      einen Ausläufer.
@@ -24998,7 +24998,12 @@ const NATUR = {
   aus: 8 /* Wälder ab diesem Radius bekommen einen Ausläufer */,
   huegel: [1.2, 2.2] /* Streckung runder Hügel */,
   feld: [2, 0.15] /* Felder: Versatz, Größe ± Anteil */,
-  see: 0.2 /* Seen: Halbachsen ± Anteil */
+  see: 0.2 /* Seen: Halbachsen ± Anteil */,
+  /* Furten breiter (Florens, 10.12.: „furten breiter machen“, claude/furten.md): das Tiefenprofil um jede Furtmitte wird
+     entlang des Flusses um diesen Faktor gestreckt – die seichte Stelle wird so viel länger, die Tiefe in ihrer Mitte
+     bleibt. Gemessen (tools/furten.js, 25 Karten): Nahkampf im Mittel nach 25 s statt 31 s, Stau −⅓. 1 = wie bis 0.23. */
+  furt: 2,
+  furtTief: 10 /* zwischen zwei Furten bleibt so viel tiefes Wasser (Raster), höchstens so viel wie vorher */
 };
 /* fester Zufall je Name (FNV-1a + mulberry32) */
 function natRng(s) {
@@ -25042,10 +25047,66 @@ function natTeil(P) {
   }
   return Q;
 }
+/* Furten breiter: Mitte jeder Furt = Mitte der tiefsten Stelle eines zusammenhängenden Laufs mit Tiefe < 1, ihr Rand
+   links und rechts dort, wo die Tiefe nicht mehr steigt. Jeder Punkt nimmt die Tiefe, die das alte Profil im Abstand
+   (Lauflänge zur Mitte) / k hatte, wenn sie flacher ist. k ist NATUR.furt, aber zwischen zwei Furten bleibt tiefes Wasser
+   von mindestens NATUR.furtTief Raster (oder so viel wie vorher, wenn es weniger war) – sonst würden Inselringe und
+   Flüsse mit dicht liegenden Furten ganz seicht. */
+function natFurt(P) {
+  const K = NATUR.furt || 1;
+  if (K === 1) return P;
+  const n = P.length,
+    s = [0];
+  for (let i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const d0 = P.map(p => p[2]),
+    F = [];
+  for (let i = 0; i < n; i++) {
+    if (d0[i] >= 1) continue;
+    let j = i;
+    while (j + 1 < n && d0[j + 1] < 1) j++;
+    const mn = Math.min(...d0.slice(i, j + 1));
+    let a = i,
+      b = j;
+    while (d0[a] > mn) a++;
+    while (d0[b] > mn) b--;
+    /* Rand: so weit die Tiefe von der Furt weg noch steigt */
+    let l = i,
+      r = j;
+    while (l > 0 && d0[l - 1] > d0[l]) l--;
+    while (r < n - 1 && d0[r + 1] > d0[r]) r++;
+    F.push({ c: (s[a] + s[b]) / 2, l: s[l], r: s[r] });
+    i = j;
+  }
+  if (!F.length) return P;
+  /* Faktor je Furt: das tiefe Stück zu jedem Nachbarn schrumpft höchstens auf furtTief */
+  F.forEach(f => (f.k = K));
+  for (let q = 0; q + 1 < F.length; q++) {
+    const A = F[q],
+      B = F[q + 1],
+      D = B.l - A.r,
+      wachs = A.r - A.c + (B.c - B.l);
+    if (wachs <= 0) continue;
+    const k = 1 + Math.max(0, D - Math.min(D, NATUR.furtTief)) / wachs;
+    A.k = Math.min(A.k, k);
+    B.k = Math.min(B.k, k);
+  }
+  /* altes Profil an der Lauflänge q (linear zwischen den Punkten) */
+  const tiefe = q => {
+    if (q <= 0) return d0[0];
+    for (let i = 1; i < n; i++) if (s[i] >= q) return d0[i - 1] + (d0[i] - d0[i - 1]) * ((q - s[i - 1]) / (s[i] - s[i - 1] || 1));
+    return d0[n - 1];
+  };
+  /* nur innerhalb des eigenen Profils (l … r) – sonst griffe eine Furt auf die Nachbarfurt durch */
+  const furtT = (f, si) => {
+    const q = f.c + (si - f.c) / f.k;
+    return q >= f.l && q <= f.r ? tiefe(q) : 99;
+  };
+  return P.map((p, i) => [p[0], p[1], Math.min(p[2], ...F.map(f => furtT(f, s[i])))]);
+}
 function natFluss(R, rnd) {
   let P = R.p.map(p => [p[0], p[1], p[2] == null ? 2 : p[2]]);
   for (let k = 0; k < NATUR.glatt; k++) P = natRund(P);
-  P = natTeil(P);
+  P = natFurt(natTeil(P));
   /* Lauflänge und Stellen, an denen der Fluss ruhig bleiben muss (Enden, Furten) */
   const s = [0];
   for (let i = 1; i < P.length; i++) s.push(s[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
@@ -25143,15 +25204,85 @@ function kartNatur(M) {
   return M;
 }
 
+/* Autobattler · Brücken über Flüsse mit Furten (Florens, 10.12.: „furten breiter machen, oder … Brücken?“ – Wahl „Breitere
+   Furten plus Brücke“, claude/furten.md).
+   kartBruecken(M) legt beim Zusammenstellen (20-karten.js, nach kartNatur, vor mapScale, Raster 80 × 100) je Fluss mit Furt
+   eine Steinbrücke an die Stelle des Flusses, die der Kartenmitte am nächsten liegt – als dritter Übergang zwischen den
+   beiden Furten, für beide Seiten gleich weit. Die Brücke ist ein Wahrzeichen ['bruecke', x, y, z, Drehung°] (z = halbe
+   Länge quer über den Fluss): so dreht und spiegelt sie sich mit der Karte. Wirkung: unter der Fahrbahn ist kein Wasser
+   (brueckeTrocken, aus bakeBase); Gelände bleibt offen, also volles Tempo. Bild: paintMarks (41-board-gelaende.js);
+   fließendes Wasser und Wiesenwogen lassen die Fahrbahn aus (39-gfx-life.js, aufBruecke).
+   Keine Brücke: Ringflüsse (Anfang = Ende), Flüsse ohne Furt oder ohne tiefes Wasser nahe der Mitte, und wenn eine Furt
+   näher als BRUECKE.furtAbst an der Stelle liegt (dann bringt sie nichts). on: 0 schaltet alles ab. */
+const BRUECKE = {
+  on: 1,
+  breit: 14 /* Breite der Fahrbahn (Schritte) – gemessen mit tools/furten.js: 9 Schritte halfen kaum */,
+  mitte: 12 /* höchstens so weit von der Kartenmitte (Raster) */,
+  furtAbst: 12 /* so weit (Lauflänge, Raster) muss die nächste Furt entfernt sein */,
+  tief: 0.9 /* Mindesttiefe an der Stelle (tiefer, als Fußvolk waten kann) */,
+  rand: 2.5 /* über das Ufer hinaus (Raster) */
+};
+function kartBruecken(M) {
+  if (!BRUECKE.on || !M || !M.rivers || M.brueckeFertig) return M;
+  M.brueckeFertig = 1;
+  for (const R of M.rivers) {
+    const P = R.p,
+      n = P.length;
+    if (n < 3 || Math.hypot(P[0][0] - P[n - 1][0], P[0][1] - P[n - 1][1]) < 1) continue;
+    if (!P.some(p => p[2] < 1)) continue;
+    let b = -1,
+      bd = 1e9;
+    P.forEach(([x, y], i) => {
+      const d = Math.hypot(x - 40, y - 50);
+      if (d < bd) (bd = d), (b = i);
+    });
+    if (bd > BRUECKE.mitte || b <= 0 || b >= n - 1 || P[b][2] < BRUECKE.tief) continue;
+    /* Abstand zur nächsten Furt entlang des Flusses */
+    let s = 0,
+      frei = true;
+    for (let i = b + 1; i < n && frei && s < BRUECKE.furtAbst; i++) {
+      s += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+      if (P[i][2] < 1 && s < BRUECKE.furtAbst) frei = false;
+    }
+    s = 0;
+    for (let i = b - 1; i >= 0 && frei && s < BRUECKE.furtAbst; i--) {
+      s += Math.hypot(P[i][0] - P[i + 1][0], P[i][1] - P[i + 1][1]);
+      if (P[i][2] < 1 && s < BRUECKE.furtAbst) frei = false;
+    }
+    if (!frei) continue;
+    /* quer zum Fluss: Drehung = Richtung der Normalen */
+    const tx = P[b + 1][0] - P[b - 1][0],
+      ty = P[b + 1][1] - P[b - 1][1],
+      rot = (Math.atan2(tx, -ty) * 180) / Math.PI;
+    (M.marks || (M.marks = [])).push(['bruecke', P[b][0], P[b][1], R.w * 0.6 + BRUECKE.rand, rot]);
+  }
+  return M;
+}
+/* liegt (u, v) – Lage im gedrehten Rahmen der Brücke, Schritte – auf der Fahrbahn? z = halbe Länge */
+const brueckeTrocken = (u, v, z) => Math.abs(u) < z && Math.abs(v) < BRUECKE.breit / 2;
+/* Punkt (Schritte) auf einer Brücke der gebackenen Karte R? (für Bild-Ebenen, die Wasser oder Wiese bewegen) */
+function aufBruecke(R, x, y) {
+  for (const [k, a, b, z, rot] of R.marks || []) {
+    if (k !== 'bruecke') continue;
+    const dx = x - a,
+      dy = y - b,
+      co = Math.cos((rot * Math.PI) / 180),
+      si = Math.sin((rot * Math.PI) / 180);
+    if (brueckeTrocken(dx * co + dy * si, -dx * si + dy * co, z + 0.5)) return true;
+  }
+  return false;
+}
+
 /* Autobattler · Karten zusammenstellen und Gelände berechnen (aus 20-world.js gelöst, Umbau Stufe 5).
    MAPS = die angemeldeten Karten (regKarte, 20-world.js) in der Folge der Anmeldung, danach je besonderem Ort (regOrt,
    20-ort-register.js) seine Karte und ihre große Fassung (gleiches Raster, weiter gespreizt) für das letzte Drittel des
    Feldzugs. Besondere Karten kommen nie in die normale Auswahl (mapPool). */
 const MAPS = [...KARTEN];
 for (const k in ORTE) MAPS.push(ORTE[k].karte, { ...JSON.parse(JSON.stringify(ORTE[k].karte)), big: 1 });
-/* natürlicher formen (20-karten-natur.js), dann Raster → Schritte */
+/* natürlicher formen (20-karten-natur.js), Brücken (20-bruecken.js), dann Raster → Schritte */
 MAPS.forEach(M => {
   if (typeof kartNatur === 'function') kartNatur(M);
+  if (typeof kartBruecken === 'function') kartBruecken(M);
   mapScale(M);
 });
 /* Raster 80 × 100 → Schritte; große Karten im selben Raster, nur weiter gespreizt (auch für Karten aus späteren Modulen,
@@ -25278,7 +25409,9 @@ function bakeBase(mi) {
           u = dx * co + dy * si,
           v = -dx * si + dy * co,
           rr = Math.hypot(dx, dy);
-        if (k === 'tempel' && Math.abs(u) < z * 0.8 && Math.abs(v) < z * 0.5) t = TC.ruins;
+        if (k === 'bruecke') {
+          if (brueckeTrocken(u, v, z)) d = 0;
+        } else if (k === 'tempel' && Math.abs(u) < z * 0.8 && Math.abs(v) < z * 0.5) t = TC.ruins;
         else if (k === 'obelisk' && rr < z * 0.45) t = TC.rubble;
         else if (k === 'steinkreis' && rr > z * 0.78 && rr < z * 1.12) t = TC.ruins;
         else if (k === 'turm' && rr < z * 0.62) t = TC.ruins;
@@ -27942,7 +28075,7 @@ function actColumn(A, goal, dx, dy) {
           (MVX.ecol && u.edgeB && u.w > 8) ||
           (!clearLine(u.cls, u.x, u.y, goal.x, goal.y) && nearWater(u, 16, CL[u.cls].wd * 0.8))),
       /* festgefahren am Hindernis (21-bewegung.js) */
-      stuck = bewColHold(u) && !foesA.some(o => gapAB(u, o) <= 8),
+      stuck = bewColHold(u) && !foesA.some(o => gapAB(u, o) <= (BEWX.furtFest ? BEWX.kolFeind : 8)),
       /* blockiert (Freund, Turm, Engstelle): schmal werden und vorbeifließen – auch nahe am Feind,
          solange kein Feind direkt dran ist */
       jam = (u.blkT || 0) > CTX.t && !u.pin && !foesA.some(o => gapAB(u, o) <= 8) && !lineKeep(u),
@@ -28704,7 +28837,13 @@ const BEWX = {
   looseT: 2,
   looseD: 1.5,
   backT: 3.5,
-  backD: 7
+  backD: 7,
+  /* Festfahren an Furten (10.12., claude/furten.md): das Umformen zur Kolonne zählt nicht als „frei“ – die Zeit bis
+     zum nassen Rand und zum Ausweichen läuft weiter, und die Kolonne hält colH s ab dem Ende des Umformens. Vorher
+     lief am Furtrand eine Schleife Linie → Kolonne → Linie (je ~4,5 s Umformen), ohne dass looseT je erreicht wurde:
+     bewHang machte eine Kolonne, actPin (21-handeln.js) löste sie bei Feind ≤ kolFeind Schritt wieder auf. */
+  furtFest: 1,
+  kolFeind: 18
 };
 
 /* ── Drehen ───────────────────────────────────────────────────────────────────────────────────── */
@@ -28856,6 +28995,9 @@ function bewHang(A, goal, ox, oy) {
   const moved = Math.hypot(u.x - ox, u.y - oy),
     far = Math.hypot(goal.x - u.x, goal.y - u.y) > 3,
     foeNear = foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= 10);
+  /* Umformen, das das Festfahren selbst ausgelöst hat: Zähler anhalten statt abbauen */
+  if (BEWX.furtFest && u.rfT && u.hgUm && far && !foeNear && !u.pin) return;
+  u.hgUm = 0;
   if (!far || foeNear || u.pin || u.rfT || moved >= Math.max(0.15, u.spd * DT * 0.12)) {
     u.hgT = Math.max(0, (u.hgT || 0) - DT * 2);
     return;
@@ -28869,7 +29011,9 @@ function bewHang(A, goal, ox, oy) {
   }
   u.hgT = (u.hgT || 0) + DT;
   /* 1) schmal werden */
-  if (u.hgT >= BEWX.colT && !u.col && !u.qcol && u.w > 6 && !bewHorde(u)) {
+  /* nicht, wenn der Feind so nah ist, dass actPin die Kolonne gleich wieder auflöst (sonst Schleife Kolonne ↔ Linie) */
+  const kolOk = !BEWX.furtFest || !foesA.some(o => o.hp > 0 && !UB(o).king && gapAB(u, o) <= BEWX.kolFeind);
+  if (u.hgT >= BEWX.colT && kolOk && !u.col && !u.qcol && u.w > 6 && !bewHorde(u)) {
     const w0 = u.w,
       d0 = u.d;
     u.col = true;
@@ -28878,6 +29022,10 @@ function bewHang(A, goal, ox, oy) {
     u.colH = CTX.t + BEWX.colH;
     updForm(u);
     bewUmform(u, w0, d0);
+    if (BEWX.furtFest && u.rfT) {
+      u.hgUm = 1;
+      u.colH = u.rfT + BEWX.colH;
+    }
   }
   /* 2) Rand darf kurz nass werden */
   if (u.hgT >= BEWX.looseT && !bewLoose(u)) u.looseT = CTX.t + BEWX.looseD;
@@ -42608,7 +42756,8 @@ function lifeSetup(R) {
   /* Wiesen- und Feldmaske (1 Bildpunkt je Schritt): Ebene halb, Felder voll */
   const mg = LIFE.mask.getContext('2d'),
     im = mg.createImageData(GW, GH);
-  const st = { lake: [], river: [], forest: [], plain: [], marks: [], flags: [], mills: [] };
+  const st = { lake: [], river: [], forest: [], plain: [], marks: [], flags: [], mills: [] },
+    brk = typeof aufBruecke === 'function' && (R.marks || []).some(m => m[0] === 'bruecke');
   for (let y = 0; y < GH; y++)
     for (let x = 0; x < GW; x++) {
       const i = y * GW + x,
@@ -42617,6 +42766,8 @@ function lifeSetup(R) {
       let a = 0;
       if (d < 0.1 && t === TC.plain) a = 120;
       if (d < 0.1 && t === TC.field) a = 255;
+      /* Brücke (20-bruecken.js): keine wogende Wiese auf der Fahrbahn */
+      if (a && d < 0.1 && brk && aufBruecke(R, x + 0.5, y + 0.5)) a = 0;
       im.data[i * 4 + 3] = a;
       if (d > 0.2 && !R.ice[i] && (x + y * 3) % 5 === 0) st.lake.push([x + 0.5, y + 0.5, d]);
       if (t === TC.forest && x % 3 === 0 && y % 3 === 0) st.forest.push([x + 0.5, y + 0.5]);
@@ -42636,7 +42787,8 @@ function lifeSetup(R) {
           const x = x1 + ux * s - uy * o,
             y = y1 + uy * s + ux * o,
             i = ci(x, y);
-          if (x > 0 && y > 0 && x < GW && y < GH && R.dep[i] > 0.15 && !R.ice[i]) st.river.push([x, y, ux, uy, zufallBild()]);
+          if (x > 0 && y > 0 && x < GW && y < GH && R.dep[i] > 0.15 && !R.ice[i] && !(brk && aufBruecke(R, x, y)))
+            st.river.push([x, y, ux, uy, zufallBild()]);
         }
     }
   });
@@ -42664,6 +42816,8 @@ function lifeSetup(R) {
     });
   /* Wahrzeichen: Aura, Fahnen, Mühlen */
   (R.marks || []).forEach(([k, x, y, z, rot]) => {
+    /* Brücken (20-bruecken.js) sind Bauwerke, keine Wahrzeichen mit Aura */
+    if (k === 'bruecke') return;
     st.marks.push({ k, x, y, z, ph: zufallBild() * 6, motes: [] });
     if (k === 'muehle') st.mills.push({ x, y, z, a: zufallBild() * 6, v: lr(0.5, 0.9) });
     if (k === 'turm') st.flags.push({ x, y: y - z * 0.1, h: z * 0.9, c: '#9a2c34', ph: zufallBild() * 6 });
@@ -49842,6 +49996,40 @@ function paintMarks(g, R, PX) {
       ),
     INK = 'rgba(30,22,14,.85)';
   const DRAW = {
+    /* Steinbrücke (20-bruecken.js): Länge 2z quer über den Fluss (x), Fahrbahn BRUECKE.breit (y); Pfeiler mit
+       Wellenbrechern, Brüstungen, Steinreihen quer zur Fahrtrichtung, Erdrampen an beiden Ufern */
+    bruecke(z) {
+      const b = BRUECKE.breit / 2,
+        st = ['#8f897d', '#9c9688', '#857f73', '#a39d8f'];
+      /* Erdrampen: laufen vom Brückenkopf breiter werdend ins Land */
+      for (const sg of [-1, 1])
+        poly([[sg * (z - 0.5), -b], [sg * (z + 3), -b - 1.4], [sg * (z + 3), b + 1.4], [sg * (z - 0.5), b]], 'rgba(120,98,66,.55)');
+      /* Pfeiler mit Wellenbrechern (stehen im Wasser, ragen seitlich heraus) */
+      for (const f of [-0.3, 0.3]) {
+        const x = f * z * 2;
+        for (const sg of [-1, 1]) {
+          shadow(() => poly([[x - 1.2, sg * b], [x + 1.2, sg * b], [x, sg * (b + 1.8)]], 'rgba(20,14,8,.4)'));
+          poly([[x - 1.2, sg * b], [x + 1.2, sg * b], [x, sg * (b + 1.8)]], '#6f695f', INK, 0.1);
+        }
+      }
+      shadow(() => rect(0, 0, z * 2, b * 2 + 1.4, 'rgba(20,14,8,.42)'), 0.6, 0.9);
+      /* Fahrbahn: Steinreihen quer zur Fahrtrichtung, je Reihe versetzte Fugen */
+      rect(0, 0, z * 2, b * 2, st[0], INK, 0.12);
+      const n = Math.max(4, Math.round(z * 2));
+      for (let r = 0; r < n; r++) {
+        const x = -z + (r + 0.5) * ((z * 2) / n);
+        rect(x, 0, (z * 2) / n - 0.12, b * 2 - 0.2, st[(r * 7 + 3) % 4]);
+        for (let y = -b + (r % 2 ? 1.1 : 2); y < b - 0.6; y += 2.2) rect(x, y, (z * 2) / n - 0.12, 0.12, 'rgba(50,42,32,.45)');
+      }
+      /* ausgefahrene Spur in der Mitte */
+      rect(0, 0, z * 2 - 0.4, b * 0.7, 'rgba(110,92,66,.22)');
+      /* Brüstungen mit Deckstein, Pfosten über den Pfeilern */
+      for (const sg of [-1, 1]) {
+        rect(0, sg * (b + 0.35), z * 2 + 0.4, 1, '#6f695f', INK, 0.12);
+        rect(0, sg * (b + 0.2), z * 2 - 0.2, 0.3, '#bdb5a5');
+        for (const f of [-1, -0.3, 0.3, 1]) rect(f * z * (Math.abs(f) === 1 ? 0.98 : 2), sg * (b + 0.35), 1.1, 1.5, '#7e786e', INK, 0.1);
+      }
+    },
     tempel(z) {
       const w = z * 1.6,
         h = z;
@@ -57445,7 +57633,7 @@ function rulesHTML() {
       'Schlacht',
       ul([
         `<b>Ablauf:</b> Echtzeit, höchstens 300 s (oder bis 25 s lang niemand mehr Schaden nimmt). Die Schlacht endet, wenn eine Armee gebrochen oder vernichtet ist; fällt ein Lager, verliert seine Armee ${LAGERFALL.mor} Moral, gekämpft wird weiter – die Lage ihrer Regimenter ist damit verraten, und die Gegner jagen die Überlebenden (außer Geschützen und Regimentern mit „Halten“); sonst entscheidet die verbliebene Kampfkraft. Unentschieden gibt es nicht: Bei Gleichstand zählt der angerichtete Schaden, dann die Moral. Ohne eigene Einheiten ergibt sich das Lager.`,
-        `<b>Bewegung:</b> Regimenter laufen auf den nächsten Feind zu, den ihre Seite sieht; das feindliche Lager kennen sie erst, wenn jemand es gesehen hat (sonst rücken sie vor). Zu tiefes Wasser umgehen sie über Furten; im Wasser und auf Umwegen ziehen sie sich zur Marschkolonne zusammen. Auf dem Weg halten sie Abstand vom Ufer und von Hindernissen und planen den Umweg für die ganze Breite des Blocks. Kommt ein Regiment am Wasser oder an einem Hindernis nicht weiter, wird es schmal (Kolonne), nach 2 s darf sein Rand kurz nass werden, nach ${BEWX.backT} s weicht es ein paar Schritte zurück und sucht einen neuen Weg.`,
+        `<b>Bewegung:</b> Regimenter laufen auf den nächsten Feind zu, den ihre Seite sieht; das feindliche Lager kennen sie erst, wenn jemand es gesehen hat (sonst rücken sie vor). Zu tiefes Wasser umgehen sie über Furten oder Brücken (Flüsse mit Furten haben meist eine Steinbrücke nahe der Kartenmitte, so breit wie ein Regiment); im Wasser und auf Umwegen ziehen sie sich zur Marschkolonne zusammen. Auf dem Weg halten sie Abstand vom Ufer und von Hindernissen und planen den Umweg für die ganze Breite des Blocks. Kommt ein Regiment am Wasser oder an einem Hindernis nicht weiter, wird es schmal (Kolonne; nicht, wenn ein Feind näher als ${BEWX.kolFeind} Schritt ist), nach 2 s darf sein Rand kurz nass werden, nach ${BEWX.backT} s weicht es ein paar Schritte zurück und sucht einen neuen Weg.`,
         `<b>Schlachtlinie:</b> Fußvolk der Linie (auch Schildwall und Speere) marschiert geradeaus in seiner Spur aus der Aufstellung und schwenkt erst ${LANE.near} Schritt vor dem Feind auf sein Ziel ein. Dann greift es den Gegner auf seiner Höhe an – Block auf Block. Wer vorn liegt, wartet; wer zurückliegt, holt auf. Flankenbefehle gehen vor. <b>Front halten:</b> Liegt das Ziel schräg vorn, schwenkt der Block nicht, sondern rückt ausgerichtet vor und zieht seitwärts nach; steht er, richtet er sich wieder zum Feind aus. Ragt ein Regiment über den Flügel des Gegners hinaus, umfasst es erst, wenn der äußere Gegner im Nahkampf gebunden ist. <b>Gemeinsamer Vormarsch:</b> Marschiert die Hälfte der Linie, gehen auch Regimenter mit Haltebefehl mit (nicht bei Fester Stellung und Schiefer Schlachtordnung). Die KI stellt immer als Schlachtreihe auf: Fußvolk vorn, Reiterei an den Flügeln, Schützen dahinter.`,
         `<b>Drehen:</b> Ein Regiment schwenkt um seine vordere Ecke; die äußere Ecke läuft dabei je nach <b>Disziplin</b> (1–10) mit 22 bis 80 % des Höchsttempos – undisziplinierte Blöcke schwenken sehr träge. Auf der Stelle dreht es noch langsamer. Eine Wende um 90° oder 180° geht schneller (1–2,5 s, je nach Disziplin): Bei 180° bleibt die Front, bei 90° wird die Flanke zur Front und das Regiment steht als schmale, tiefe Kolonne. Zurück in die Linie formt es im Stand um (etwa 2–6 s), sobald ein Feind näher als ${TURN.near} Schritt ist oder keine Kolonne mehr gebraucht wird. Eine 90°-Wende macht nur ein stehendes Regiment, im Marsch schwenkt es; nahe am Feind gibt es sie nur im Nahkampf. Gewendet wird erst, wenn die neue Richtung ${BEWX.drehHalt} s lang gefragt ist, und eine 90°-Wende nur bei einem Ziel weiter als ${BEWX.qZiel} Schritt; eine Kolonne aus einer Wende bleibt mindestens ${BEWX.qHalt} s stehen, bevor sie zurück in die Linie formt. Beim Wenden um 180° dreht sich der Block sichtbar über die ganze Zeit; bei einer 90°-Wende bleiben die Männer an ihrem Platz und drehen sich auf der Stelle. Formt ein Regiment um (mehr oder weniger Glieder, andere Formation), laufen die Männer in ihrem Marschtempo an die neue Stelle; der Wechsel zwischen Linie und Marschkolonne dauert darum so lange, wie die äußeren Männer laufen müssen (höchstens ${BEWX.umMax} s), und das Regiment ist so lange wehrlos wie bei einer Wende. <i>Horden</i> und <i>leichte Reiterei</i> bilden keine Marschkolonne und brauchen keine Umformzeit – sie quetschen sich als Masse durch Engstellen und Furten. <i>Karrees</i> marschieren in jede Richtung, ohne sich zu drehen; sie drehen sich nur im Nahkampf, und dann in Vierteldrehungen zum Gegner, und lösen sich nur auf, um durch enges Gelände (Wasser, Hindernisse) zu kommen. Im Nahkampf schwenkt ein Regiment erst zu einem Gegner an Flanke oder Rücken um, wenn vorn eine knappe Sekunde lang niemand mehr steht, und frühestens ${BEWX.nahCd} s nach dem letzten Umschwenken; große Drehungen dauern länger (höchstens etwa 57° je Sekunde). Soll ein Regiment der Linie zurück in die Reihe, wartet es, bis die Linie herankommt (außer ein Feind ist nah); andere kurze Wege nach hinten (bis ${BEWX.rueckMax} Schritt, nicht zu einem Feind) gehen Regimenter rückwärts, mit Blick nach vorn, statt kehrtzumachen. Reiterei, Tiere und Flieger wenden und formen viermal so schnell um.`,
         `<b>Sicht:</b> ein Kegel nach vorn (90°) mit der Sichtweite des Regiments, dazu 8 Schritt rundum; das Lager sieht rundum. Artillerie sieht mindestens so weit, wie sie schießt. Wald verbirgt (Schattenläufer bis auf 3 Schritt), Dunkelheit verbirgt bis auf 15 Schritt, Hügel verdecken, was dahinter liegt, und erhöhen die eigene Sicht.`,
