@@ -31,22 +31,12 @@ button {
   font: inherit;
   color: inherit;
 }
-.top {
-  padding: 14px max(4vw, 16px) 6px;
-}
 h1 {
   font: 600 clamp(30px, 5vw, 44px)/1.05 'Grenze Gotisch',
   serif;
 }
-.stats {
-  gap: 6px 16px;
-}
 .stats b {
   color: var(--ink);
-  font-size: 18px;
-}
-.wrap {
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
 }
 @media (max-width: 800px) {
   .wrap {
@@ -95,7 +85,6 @@ h1 {
 .gems.xs .gem small {
   font-size: 10px;
   line-height: 1.1;
-  overflow-wrap: anywhere;
 }
 .side .opts {
   display: flex;
@@ -104,7 +93,6 @@ h1 {
   margin: 0;
 }
 .side .opt {
-  font-size: 12px;
   padding: 5px 6px;
   text-align: left;
   min-height: 32px;
@@ -117,25 +105,11 @@ h1 {
   font-size: 11px;
   color: var(--mut);
 }
-.side .chips {
-  display: grid;
-  gap: 4px;
-}
-.side .chip {
-  padding: 3px 2px;
-}
 .side .chip small {
-  font-size: 10px;
   line-height: 1.1;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  overflow-wrap: anywhere;
-}
-.side .chip .ti svg {
-  width: 30px;
-  height: 30px;
 }
 .chip[data-drag] {
   touch-action: pan-y;
@@ -386,11 +360,6 @@ h1 {
   font-size: 13px;
   color: var(--mut);
 }
-.btn.sm {
-  min-height: 36px;
-  padding: 4px 10px;
-  font-size: 14px;
-}
 
 .mor {
   display: flex;
@@ -513,16 +482,9 @@ h1 {
 .gems.sm .gem small {
   font-size: 12px;
 }
-.pack {
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-}
 @media (max-width: 440px) {
-  .pack {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 .pki {
-  grid-template-columns: 44px minmax(0, 1fr);
   border: 1px solid var(--ln);
   border-radius: 9px;
   background: #ffffff08;
@@ -535,12 +497,7 @@ h1 {
   opacity: 0.5;
 }
 .pki .pic svg {
-  width: 44px;
-  height: 44px;
   display: block;
-}
-.pki strong {
-  font-size: 15px;
 }
 .pki small {
   display: block;
@@ -588,20 +545,11 @@ h1 {
   font-weight: 600;
 }
 .scard {
-  display: flex;
   flex-wrap: wrap;
-  gap: 10px 14px;
   align-items: flex-start;
-  background: linear-gradient(#3e1d22, #36181d);
-  border: 1px solid var(--ln);
-  border-radius: 10px;
-  padding: 12px;
 }
 .scard > div:first-child {
   flex: none;
-}
-.scard > .txt {
-  flex: 1 1 160px;
 }
 .scard > .full {
   flex-basis: 100%;
@@ -800,10 +748,6 @@ h1 {
   .lunge .tin, .hurt .tin, .healed .tin, .burn .tin, .shot, .boom, .num {
     animation: none;
   }
-}
-.status {
-  margin: 12px auto 0;
-  min-height: 48px;
 }
 .status b {
   color: var(--ink);
@@ -1108,7 +1052,6 @@ div.urow {
 }
 .steps button {
   flex: 1 1 0;
-  padding: 7px 4px;
   border-radius: 8px;
   border: 1px solid var(--ln);
   background: #ffffff08;
@@ -1153,9 +1096,6 @@ div.urow {
 }
 .facc strong {
   font-size: 19px;
-}
-.facc p {
-  margin: 4px 0 0;
 }
 .facc small {
   display: block;
@@ -1387,9 +1327,6 @@ div.urow {
   font-weight: 700;
   color: #f0c04a;
   margin-left: 4px;
-}
-[data-st='build'] body {
-
 }
 /* Knopf-Symbole */
 .bico {
@@ -2659,10 +2596,6 @@ div.urow {
   box-shadow: 0 1px 3px #0008;
 }
 /* Routenwahl: lange Knöpfe untereinander,mit Geländeangabe */
-#navb.stack .btn {
-  min-height: 52px;
-  padding: 8px 14px;
-}
 /* Sturmangriff: Staubfahne hinter dem Regiment,Leuchten am Feldzeichen */
 .tk.chg .bk {
   box-shadow:
@@ -2718,7 +2651,6 @@ div.urow {
   justify-content: space-between;
   max-width: 1240px;
   margin: 0 auto;
-  position: relative;
   align-items: center;
   gap: 2px 12px;
   padding: 8px 52px 4px max(3vw, 12px);
@@ -2747,7 +2679,6 @@ h1 {
   max-width: 760px;
   margin: 0 auto;
   position: sticky;
-  top: 0;
   z-index: 30;
   background: linear-gradient(#2a1216f2, #2a1216e6);
   backdrop-filter: blur(4px);
@@ -2794,7 +2725,6 @@ body.menuOn {
 }
 .menuh {
   position: sticky;
-  top: -10px;
   z-index: 2;
   display: flex;
   flex-wrap: wrap;
@@ -3933,10 +3863,8 @@ body.typing .navb, body.typing #acts {
 .marks {
   display: flex;
   flex-direction: column;
-  gap: 3px;
   flex: 1 1 200px;
   min-width: 0;
-  font-size: 12.5px;
 }
 .marks .mk i {
   display: inline-block;
@@ -3965,9 +3893,6 @@ body.typing .navb, body.typing #acts {
 }
 .pki .wantm {
   position: absolute;
-  top: -8px;
-  left: -5px;
-  font-size: 12px;
   line-height: 1;
   pointer-events: none;
 }
@@ -4203,10 +4128,7 @@ body.typing .navb, body.typing #acts {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 76px;
   border-radius: 12px;
-  border: 2px dashed #8a6a50;
-  background: #00000033;
   color: inherit;
   font: inherit;
   padding: 6px 4px;
@@ -4647,9 +4569,6 @@ body.typing .navb, body.typing #acts {
   flex-direction: column;
   min-width: 0;
 }
-.gslot b {
-  overflow-wrap: anywhere;
-}
 .gslot small {
   color: var(--mut);
 }
@@ -5001,11 +4920,9 @@ body.typing .navb, body.typing #acts {
   bottom: 3px;
   z-index: 6;
   font-size: 10px;
-  line-height: 1;
   color: #fff;
   opacity: 0.75;
   text-shadow: 0 0 2px #000, 0 0 2px #000;
-  pointer-events: none;
 }
 
 /* Schlachtbericht auf schmalen Schirmen: die Heerestabelle passt in das Fenster, statt rechts hinauszulaufen */
@@ -5989,7 +5906,6 @@ body[data-bt='units'] #opts .opt {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 4px;
   padding: 5px 4px 3px;
   border-radius: 10px;
   border: 2px solid #5d5754;
@@ -6013,7 +5929,6 @@ body[data-bt='units'] #opts .opt {
   box-shadow: inset 0 2px 6px #000, 0 1px 0 #6b676c;
 }
 .fmount .eslot.on .esock {
-  border-color: #c9772e;
   background: radial-gradient(circle at 50% 60%, #ffb34733, #3a1408 70%);
   box-shadow: inset 0 0 10px #ff9a3c88, 0 0 12px #ff9a3c77;
 }
@@ -6031,7 +5946,6 @@ body[data-bt='units'] #opts .opt {
   height: 28px;
 }
 .fmount .eslot.sub small {
-  font-size: 10px;
   max-width: 48px;
 }
 .fmount .eslot:not(.on) .esock {
@@ -6052,10 +5966,6 @@ body[data-bt='units'] #opts .opt {
   flex: 1 1 auto;
   min-width: 0;
   gap: 3px;
-}
-.fmount .eslot.sub small {
-  overflow-wrap: anywhere;
-  line-height: 1.1;
 }
 
 /* Messzeile im Test-Build: mit den Abschnitten (Schritt, Umgebung, Bühne) umbrechen statt aus dem Feld zu laufen */
@@ -6269,20 +6179,15 @@ body[data-bt='units'] #opts .opt {
 .echoben {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
   margin: 4px 0 8px;
 }
 .echoben .echg {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
   margin: 0;
 }
 .echoben .echg h5 {
   margin: 0;
-  font-size: 11.5px;
-  color: var(--mut);
 }
 /* schmal: in der Alchemie weicht der Bildstreifen, und jede Stein-Gruppe ist eine Zeile zum seitlichen Wischen –
    so bleiben Steine, Fassung und der Knopf „Schmieden“ zusammen im Bild */
@@ -6292,7 +6197,6 @@ body[data-bt='units'] #opts .opt {
   }
   .echoben {
     flex-direction: column;
-    gap: 4px;
     max-width: 100%;
     min-width: 0;
   }
@@ -6637,14 +6541,8 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
 
 /* Inventar-Leiste beim Bauen (42-inv.js): schwebt über der unteren Knopfleiste, höchstens zwei Zeilen (mehr: darin wischen) */
 .invbar {
-  order: 98;
-  position: sticky;
   z-index: 29;
-  margin: 0 -2px;
   pointer-events: none; /* nur die Leiste selbst fängt Berührungen, nicht der Rand daneben */
-}
-.invbar[hidden] {
-  display: none;
 }
 .invin {
   pointer-events: auto;
@@ -6850,7 +6748,6 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
   margin-top: 1px;
   font-style: normal;
   line-height: 1;
@@ -7149,9 +7046,6 @@ button.alch {
   line-height: 30px;
   cursor: pointer;
 }
-.alcs {
-  margin-left: 14px;
-}
 .al .gstash h5 {
   margin: 6px 0 3px;
 }
@@ -7261,8 +7155,6 @@ body[data-bt='gear'] #resP [data-a='tree'] {
 /* Einheitenbaum: Marke am Kästchen, wenn die Einheit einen Element-Stein braucht */
 .tnode .tel {
   position: absolute;
-  left: -7px;
-  top: -9px;
   width: 22px;
   height: 22px;
   border-radius: 50%;
@@ -7474,7 +7366,6 @@ body[data-bt='gear'] #resP [data-a='tree'] {
 }
 .almr {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
 }
@@ -7689,9 +7580,6 @@ body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac'])
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2px;
 }
-.altiles .alr:not(.open) .alvc small {
-  font-size: 9.5px;
-}
 .altiles .alr:not(.open) .alvc b {
   font-size: 14px;
 }
@@ -7700,16 +7588,8 @@ body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac'])
   gap: 3px;
 }
 .altiles .almr .alms {
-  flex: 0 0 29px;
-  width: 29px;
-  height: 29px;
   min-width: 0;
   padding: 1px;
-}
-.altiles .almr .alms svg,
-.altiles .almr .alms img {
-  width: 25px;
-  height: 25px;
 }
 .altiles .almc {
   height: 29px;
@@ -7788,9 +7668,6 @@ body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac'])
 }
 /* Kachel: „Charakter zuweisen“ als kleines Feld in der Reihe der Plätze; ist ein Charakter gewählt, breit und golden */
 .altiles .almc.add:not(.ctgt) {
-  flex: 0 0 auto;
-  height: 29px;
-  padding: 0 5px;
   border-radius: 8px;
 }
 .altiles .almc.add:not(.ctgt) .alt {
@@ -7854,7 +7731,6 @@ body[data-bt='units'] #opts .opt {
   position: relative;
   min-width: 0;
   margin: 0;
-  padding: 5px;
   font-size: 13.5px;
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -7883,25 +7759,14 @@ body[data-bt='units'] #opts .opt .bps {
   gap: 2px;
   margin: 3px 0 2px;
 }
-body[data-bt='units'] #opts .opt .bpb {
-  min-height: 26px;
-  padding: 1px 3px 1px 1px;
-  gap: 2px;
-}
 body[data-bt='units'] #opts .opt .bpb b {
   display: none;
-}
-body[data-bt='units'] #opts .opt .bpb svg,
-body[data-bt='units'] #opts .opt .bpb img {
-  width: 22px;
-  height: 22px;
 }
 body[data-bt='units'] #opts .opt .bpw {
   gap: 2px;
 }
 body[data-bt='units'] #opts .opt .svs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2px;
   margin: 2px 0;
 }
@@ -7923,9 +7788,6 @@ body[data-bt='units'] #opts .opt .svc.up b {
 }
 body[data-bt='units'] #opts .opt .svc.up s {
   font-size: 9.5px;
-}
-body[data-bt='units'] #opts .opt .svc.up {
-  grid-column: span 3;
 }
 body[data-bt='units'] #opts .opt .gqm {
   display: block;
@@ -7955,18 +7817,8 @@ body[data-bt='units'] #opts .opt .svo {
   font-size: 10.5px;
 }
 /* Kachel: Zutaten in einer Reihe; Werte als Kästchen (Name klein oben, Zahl darunter), vier je Reihe; Güte nur Zahl und Leiste */
-body[data-bt='units'] #opts .opt .bps {
-  flex-wrap: nowrap;
-}
-body[data-bt='units'] #opts .opt .bpb.multi i {
-  font-size: 11px;
-  margin-left: -1px;
-}
 body[data-bt='units'] #opts .opt .bpp {
   font-size: 11px;
-}
-body[data-bt='units'] #opts .opt .svs {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 body[data-bt='units'] #opts .opt .svc:not(.up) {
   display: grid;
@@ -7984,7 +7836,6 @@ body[data-bt='units'] #opts .opt .svc.big b {
   letter-spacing: 0;
 }
 body[data-bt='units'] #opts .opt .svc.up {
-  grid-column: span 4;
   text-align: left;
   padding: 0 4px;
 }
@@ -9240,9 +9091,6 @@ body[data-bt='units'] #opts .opt.bm::after {
 }
 :root body[data-st='deploy'] .cmdb.low > .btn.cmd {
   flex: 1 1 150px;
-  min-height: 44px;
-  padding: 6px 10px;
-  font-size: 15px;
 }
 /* Schaubild der Strategie im Strategie-Fenster (42-strat-bild.js) */
 .scard .sbild {
@@ -9429,14 +9277,9 @@ body[data-bt='units'] #opts .opt.bm::after {
   bottom: var(--navh, 85px);
   z-index: 29; /* knapp unter #navb (30) */
   margin: 4px -6px 0;
-  padding: 4px 6px;
   background: #0d1418ee;
   border-radius: 10px;
   box-shadow: 0 -6px 14px #0008;
-}
-:root body[data-st='deploy'] .cmdb.low > .btn.cmd {
-  min-height: 44px;
-  padding: 2px 8px;
 }
 body.typing[data-st='deploy'] .cmdb.low {
   position: static;
@@ -9687,7 +9530,6 @@ body:has(#bewM) #fbBtn {
    Alchemie, Heerlager etc.“): Die Reiter stehen über den Tafeln und bleiben beim Scrollen unter der Schritt-Leiste. */
 .flow > .btabs {
   position: sticky;
-  top: calc(var(--stepsh, 62px) - 1px);
   z-index: 29;
   margin: 0 -10px;
   padding: 6px 10px 7px;
@@ -9951,7 +9793,6 @@ body[data-bt='gear'] #fbBtn {
     grid-row: 1 / 7;
   }
   :root body[data-st='battle'] .bside {
-    max-height: calc(100vh - 300px);
     overflow-y: auto;
   }
   :root body[data-st='battle'] .flow > .navb {
@@ -9982,7 +9823,6 @@ body[data-bt='gear'] #fbBtn {
     grid-row: 1 / 8;
     max-width: none;
     margin: 0;
-    max-height: calc(100vh - 150px);
     overflow-y: auto;
   }
   :root body[data-st='deploy'] .flow > *:not(.fbar):not(.bgrid) {
