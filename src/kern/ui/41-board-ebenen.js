@@ -6,6 +6,15 @@ function layerSize() {
   }
   return [LSZ.w, LSZ.h];
 }
+/* Teile eines Regiments-Feldzeichens einmal suchen statt in jedem Schritt sieben Mal (Leistung, Runde 3);
+   el._q wird beim Neuaufbau des Inhalts (neue Signatur) verworfen */
+function feldTeile(el) {
+  if (!el._q) {
+    const q = s => el.querySelector(s);
+    el._q = { bk: q('.bk'), bi: q('.bi'), tc: q('.tc'), hb: q('.bhp'), hs: q('.bhp span'), sx: q('.bsx'), tkE: q('.btk') };
+  }
+  return el._q;
+}
 function drawLayer(list) {
   const mseen = new Set(),
     gseen = new Set();
@@ -39,6 +48,7 @@ function drawLayer(list) {
         tokSVG(o.t, o.side, o.st, o.el, 1) +
         (o.ob ? `<span class="ob">${o.ob}</span>` : '') +
         (o.ch && CHR[o.ch] ? `<span class="chb">${chSVG(o.ch, 1)}</span>` : '');
+      el._q = null; /* Teile neu suchen (feldTeile) */
       el.innerHTML = blk
         ? `<div class="bk"></div><div class="bi"><div class="tin">${bannerSVG(o.t, o.side, o.st, o.el)}${o.ob ? `<span class="ob">${o.ob}</span>` : ''}${o.ch && CHR[o.ch] ? `<span class="chb">${chSVG(o.ch, 1)}</span>` : ''}</div><span class="tc"></span><span class="bhp"><span></span></span><span class="bsx"></span><span class="btk"></span></div>`
         : U[o.t].king
@@ -80,25 +90,26 @@ function drawLayer(list) {
       el.style.height = (o.d / GH) * 100 + '%';
       el.style.transform = `${at || 'translate(-50%,-50%)'} rotate(${deg}deg)`;
       if (SWARM) swarmModels(o, deg, blk ? (S.phase === 'battle' ? S.spd : 180) : 180, mseen);
-      const bk = el.querySelector('.bk'),
+      const Q = feldTeile(el),
+        bk = Q.bk,
         mk = [o.n, o.f, o.rk, o.w, o.d, o.fm].join('|');
       if (!SWARM && el._mk !== mk) {
         el._mk = mk;
         bk.innerHTML = modelsSVG(o);
       }
-      const bi = el.querySelector('.bi');
+      const bi = Q.bi;
       bi.style.width = (FZ.w(o) / o.w) * 100 + '%';
       /* Feldzeichen bleibt aufrecht und steht über dem Regiment (Florens, 2.12.: die Figuren sollen frei bleiben);
          --camk (37-gfx-cam): beim Zoomen bleibt das Feldzeichen bildschirmgroß */
       bi.style.transform = FZ.tf(o, deg);
-      const tc = el.querySelector('.tc'),
+      const tc = Q.tc,
         tn = '' + (o.n || '');
       if (tc.textContent !== tn) tc.textContent = tn;
       /* Lebensbalken und Zustände direkt am Feldzeichen (nur in der Schlacht) */
-      const hb = el.querySelector('.bhp'),
-        hs = el.querySelector('.bhp span'),
-        sx = el.querySelector('.bsx'),
-        tkE = el.querySelector('.btk');
+      const hb = Q.hb,
+        hs = Q.hs,
+        sx = Q.sx,
+        tkE = Q.tkE;
       /* Aufgabe aus dem Schlachtplan als Zeichen am Feldzeichen; „?“ = ohne Befehl */
       if (tkE) {
         const g = o.tkk && TASKG[o.tkk] ? TASKG[o.tkk][0] : '';
