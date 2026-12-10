@@ -16,6 +16,17 @@ body[data-bt='ench'] .tabsc,
 body[data-bt='gear'] .tabsc {
   display: block;
 }
+/* Draft: Steinbruch und Markt (42-markt.js), oben in der Draft-Tafel; am PC hoch wie die Reiter-Streifen */
+.tabsc.dsc {
+  display: block;
+  height: 48px;
+  margin-bottom: 8px;
+}
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+  .tabsc.dsc {
+    height: 120px;
+  }
+}
 
 /* Farben und Schmuck der Tafeln je Reiter (body[data-bt] setzt 42-tabscene.js) */
 /* ── Schmiede und Alchemie: Eisen, Ruß und Glut ── */

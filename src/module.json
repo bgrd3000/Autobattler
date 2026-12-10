@@ -291,6 +291,7 @@
   "inhalt/voelker/mb/mb-kulisse.js",
   "inhalt/voelker/sr/sr-kulisse.js",
   "kern/ui/42-werkstatt.js",
+  "kern/ui/42-markt.js",
   "inhalt/neutrale/42-neutral-bild.js",
   "kern/ui/42-lager-waechst.js",
   "inhalt/feldzug/42-beute-bild.js",

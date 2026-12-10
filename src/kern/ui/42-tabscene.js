@@ -521,6 +521,8 @@ function tabScene() {
   const on = S.phase === 'build' && S.step === 'build' && TABSC[S.btab];
   document.body.dataset.bt = on ? S.btab : '';
   tabFest();
+  /* Draft: eigener Streifen „Steinbruch und Markt“ (42-markt.js) */
+  if (typeof draftScene === 'function') draftScene();
   if (typeof burgLayer !== 'function' || typeof document.createElement !== 'function') return;
   if (!TSC.cv) {
     /* Bildstreifen als erstes Kind der Tafel (die Reiter stehen seit 0.22.1 als eigene Leiste darüber) */
