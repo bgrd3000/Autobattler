@@ -16,6 +16,15 @@ const bpx = (g, x, y, w, h, c) => {
   g.fillStyle = c;
   g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 };
+/* Pixel auf halbe Einheiten genau: im Feinraster (Ebene mit k > 1) ein echter Bildpunkt, sonst wie bpx gerundet */
+function bfein(g, x, y, w, h, c) {
+  const k = (g.getTransform && g.getTransform().a) || 1;
+  if (k <= 1) return bpx(g, x, y, w, h, c);
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  bpx(g, x * k, y * k, w * k, h * k, c);
+  g.restore();
+}
 /* Sprite aus Textzeilen; pal ordnet Zeichen Farben zu, '.' bleibt leer; flip spiegelt waagerecht */
 function bspr(g, rows, x, y, pal, flip) {
   x = Math.round(x);
@@ -134,9 +143,16 @@ function burgFrame(now) {
     const g = cv.getContext('2d');
     g.imageSmoothingEnabled = false;
     if (L.clear) g.clearRect(0, 0, cv.width, cv.height);
-    L.draw(g, cv.width, cv.height, BURG.t, L);
-    burgEvents(L, g, cv.width, cv.height, BURG.t);
-    if (L.after) L.after(g, cv.width, cv.height, BURG.t, L);
+    /* Feinraster (L.k, Bildstreifen am PC): gezeichnet wird in Einheiten zu k Pixeln – alte Zeichnungen behalten
+       ihre Größe, feine Teile setzen mit bfein einzelne Pixel (halbe Einheiten) */
+    const k = typeof L.k === 'function' ? L.k(cv.width, cv.height) : 1,
+      W = Math.ceil(cv.width / k),
+      H = Math.ceil(cv.height / k);
+    if (k > 1 && g.setTransform) g.setTransform(k, 0, 0, k, 0, 0);
+    L.draw(g, W, H, BURG.t, L);
+    burgEvents(L, g, W, H, BURG.t);
+    if (L.after) L.after(g, W, H, BURG.t, L);
+    if (k > 1 && g.setTransform) g.setTransform(1, 0, 0, 1, 0, 0);
   }
   if (due) {
     if (!BURG.calm) BURG.t += Math.min(0.25, (now - BURG.last) / 1000);

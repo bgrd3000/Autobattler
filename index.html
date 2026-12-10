@@ -57083,6 +57083,15 @@ const bpx = (g, x, y, w, h, c) => {
   g.fillStyle = c;
   g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 };
+/* Pixel auf halbe Einheiten genau: im Feinraster (Ebene mit k > 1) ein echter Bildpunkt, sonst wie bpx gerundet */
+function bfein(g, x, y, w, h, c) {
+  const k = (g.getTransform && g.getTransform().a) || 1;
+  if (k <= 1) return bpx(g, x, y, w, h, c);
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  bpx(g, x * k, y * k, w * k, h * k, c);
+  g.restore();
+}
 /* Sprite aus Textzeilen; pal ordnet Zeichen Farben zu, '.' bleibt leer; flip spiegelt waagerecht */
 function bspr(g, rows, x, y, pal, flip) {
   x = Math.round(x);
@@ -57201,9 +57210,16 @@ function burgFrame(now) {
     const g = cv.getContext('2d');
     g.imageSmoothingEnabled = false;
     if (L.clear) g.clearRect(0, 0, cv.width, cv.height);
-    L.draw(g, cv.width, cv.height, BURG.t, L);
-    burgEvents(L, g, cv.width, cv.height, BURG.t);
-    if (L.after) L.after(g, cv.width, cv.height, BURG.t, L);
+    /* Feinraster (L.k, Bildstreifen am PC): gezeichnet wird in Einheiten zu k Pixeln – alte Zeichnungen behalten
+       ihre Größe, feine Teile setzen mit bfein einzelne Pixel (halbe Einheiten) */
+    const k = typeof L.k === 'function' ? L.k(cv.width, cv.height) : 1,
+      W = Math.ceil(cv.width / k),
+      H = Math.ceil(cv.height / k);
+    if (k > 1 && g.setTransform) g.setTransform(k, 0, 0, k, 0, 0);
+    L.draw(g, W, H, BURG.t, L);
+    burgEvents(L, g, W, H, BURG.t);
+    if (L.after) L.after(g, W, H, BURG.t, L);
+    if (k > 1 && g.setTransform) g.setTransform(1, 0, 0, 1, 0, 0);
   }
   if (due) {
     if (!BURG.calm) BURG.t += Math.min(0.25, (now - BURG.last) / 1000);
@@ -58096,8 +58112,11 @@ function tabScene() {
       /* erst die billige Prüfung (nur beim Rüsten), dann offsetParent: das zwingt den Browser, die Seite zu vermessen –
          in der Schlacht lief das bei jedem Bild und malte den unsichtbaren Streifen weiter (Haker-Protokoll 3.12.) */
       cv: () => (TSC.cv && S.phase === 'build' && S.step === 'build' && TABSC[S.btab] && TSC.cv.offsetParent ? TSC.cv : null),
-      /* am PC ist der Streifen höher (style.css) und sehr breit: drei statt zwei Bildschirmpunkte je Pixel */
-      px: cw => (cw >= 1100 ? 3 : 2),
+      /* zwei Bildschirmpunkte je Pixel; am PC ist der Streifen höher (style.css) – dort Feinraster: die Szenen zeichnen
+         in Einheiten zu 2 × 2 Pixeln, die Kulissen (42-kulissen.js) mit Einzelpixeln dazwischen (Florens, 10.12.:
+         „etwas detailreicher, etwas hochauflösender. trotzdem pixel grafik“) */
+      px: 2,
+      k: (W, H) => (H >= 60 ? 2 : 1),
       draw(g, W, H, t, L) {
         /* Reiter gewechselt: andere Kleinigkeiten, laufende bricht ab */
         if (TSC.key !== S.btab) {
@@ -58387,23 +58406,35 @@ if (typeof TABSC !== 'undefined') {
    filigranen stadt voller licht. […] Moorvolk im Moor in hütten etc. zwerge in blockigen hallen aus stein mit hohen
    säulen, die bis weit in die ferne reichen. barbaren in Fellzelten etc.“)
 
-   Bisher wechselten je Volk nur Farben, Figuren und Zelte – die Kulisse (Palisade, Quaderwand, Burgsaal) war für alle
-   gleich. Hier bekommt jedes Volk seinen Ort, an vier Stellen:
+   Jedes Volk hat seinen Ort, an vier Stellen:
      platz   Bildstreifen „Truppen“      – der Ort unter freiem Himmel (statt der Palisade)
      werk    Bildstreifen „Alchemie“     – die Wand der Werkstatt (statt der Quaderwand)
      lager   Bildstreifen „Armeelager“   – derselbe Ort bei Nacht, hinter Zelten und Feuer
      saal    Hintergrund der Menüs       – derselbe Ort groß, abgedunkelt, mit zwei Wachen des Volkes
+   Die Orte stehen je Volk in einer eigenen Datei: inhalt/voelker/<kürzel>/<kürzel>-kulisse.js.
 
-   Neues Volk: regKulisse('xy', { platz(o), werk(o), ev: [...] }). Fehlt die Kulisse, zeichnen 42-tabscene.js,
-   42-tabscene-volk.js und 47-burg.js wie bisher (Palisade, Quaderwand, Hügel, Burgsaal).
-   Gezeichnet wird in Einheiten, nicht in Pixeln (o.P): im Streifen ist eine Einheit ein Pixel, im Saal mehrere –
-   dieselbe Zeichnung trägt beide Größen. o.hh ist die Höhe der Kulisse über dem Boden (Streifen 28, Saal höher):
-   alles Hohe (Türme, Säulen, Bäume) rechnet mit o.Y(h) = Bodenlinie minus h, gestreckt auf o.hh.
-   Tiefe (Florens, 10.12.: „es braucht mehr detail. gerne richtige prallax sprites“): jeder Ort ist in Ebenen
-   gezeichnet – Himmel (steht), Ferne, Mitte, Nähe. o.ebene(n) stellt die Ebene ein; je näher, desto weiter
-   verschiebt sie sich gegen den Blick (Maus am PC, sonst ein langsames Wiegen: KULP). Dafür ist die Zeichenfläche
-   links und rechts um o.R Einheiten breiter als das Bild. Ist das Bild hoch genug (o.hoch: PC-Streifen, Saal),
-   kommen Kleinteile dazu: Wolken, Vogelschwärme, Sterne, Glühwürmchen, Banner (kulWolken, kulVoegel, kulSterne).
+   Neues Volk: regKulisse('xy', {
+     plan(o)      Lage der Dinge einmal auswürfeln (Türme, Zelte …), Ergebnis kommt als L in jede Ebene
+     himmel(o, L) Himmel, Sonne, Mond                    – steht still, gleitet leicht mit der Maus
+     luft(o, L)   Wolken, Rauch, Vögel (bewegt)          – zwischen Himmel und Ferne
+     ferne(o, L)  Berge, ferne Türme                     – steht still, gleitet leicht mit der Maus
+     nah(o, L)    Mauern, Häuser, Bäume, Boden          – steht fest
+     leben(o, L)  Feuer, Fahnen, Lichter, Wasser (bewegt) – steht fest
+     werk: { plan, wand(o, L), leben(o, L) }             – Wand der Werkstatt
+   }). Jede Ebene ist frei; fehlt die ganze Kulisse, zeichnen 42-tabscene.js, 42-tabscene-volk.js und 47-burg.js
+   wie bisher (Palisade, Quaderwand, Hügel, Burgsaal).
+
+   Tiefe (Florens, 10.12., Multiple-Choice: „Nur Himmel und Ferne gleiten leicht“ – „die parallax grafiken machen
+   keinen sinn. die Mauer der stadt bewegt sich“): Bauten und alles Nahe stehen fest. Nur Himmel und Ferne gleiten
+   ein wenig mit der Maus (KULP); ohne Maus (Handy) steht das Bild.
+   Auflösung (Florens, 10.12.: „etwas detailreicher, etwas hochaufösender. trotzdem pixel grafik“): gezeichnet wird in
+   Einheiten (o.P), eine Einheit ist u Pixel. Im hohen PC-Streifen ist u = 2 (Feinraster, 47-burg.js L.k): halbe
+   Einheiten sind dann echte Pixel – Kanten, Fugen, Glanzlichter, Raster (o.d, o.raster, o.kante, o.quader).
+   Am Handy ist u = 1 und die feinen Teile entfallen von selbst.
+   Die stehenden Ebenen werden einmal in einen Puffer gemalt (KULC) und je Bild nur hineinkopiert; bewegt gemalt
+   werden nur luft und leben.
+   o.hh ist die Höhe der Kulisse über dem Boden: alles Hohe rechnet mit o.Y(h) = Bodenlinie minus h, gestreckt auf o.hh
+   (gedacht für hh = 28). o.hoch: Bild hoch oder fein genug für Kleinteile (Wolken, Vögel, Sterne).
    Lädt nach 47-burg.js (bpx, bhash, bflame, bglow, BSPR) und 42-tabscene-volk.js (tsManFolk, tsFolk). */
 const KULISSE = {};
 function regKulisse(f, k) {
@@ -58413,90 +58444,186 @@ function regKulisse(f, k) {
 function kulVolk() {
   return (typeof S !== 'undefined' && S && S.fac && KULISSE[S.fac]) || null;
 }
-/* Blick für die Tiefe: x = -1 (links) … 1 (rechts), läuft dem Ziel weich nach */
-const KULP = { x: 0, ziel: 0, weit: [0, 2, 5, 9] }; /* weit: Verschiebung je Ebene in Einheiten bei vollem Ausschlag */
+/* Blick: x = -1 (links) … 1 (rechts), folgt der Maus weich. weit: Verschiebung je Ebene in Einheiten bei vollem
+   Ausschlag – der Himmel ist am weitesten weg und gleitet am meisten; nah und leben stehen (0). R: Überstand links
+   und rechts, damit beim Gleiten kein Rand frei wird. */
+const KULP = { x: 0, ziel: 0, weit: { himmel: 3, ferne: 1.5 }, R: 4 };
 if (typeof window !== 'undefined' && window.addEventListener)
   window.addEventListener('mousemove', e => {
     if (typeof innerWidth === 'number' && innerWidth) KULP.ziel = Math.max(-1, Math.min(1, (e.clientX / innerWidth) * 2 - 1));
   });
-/* Zeichen-Rahmen: u = Pixel je Einheit, gy = Bodenlinie, hh = Höhe der Kulisse (beides in Einheiten),
-   rand = Überstand links und rechts für die Tiefe (0 = flaches Bild ohne Ebenen) */
-function kulO(g, W, H, t, u, gy, hh, rand) {
-  const R = rand || 0,
-    blick = Math.max(-1, Math.min(1, KULP.x + 0.3 * Math.sin(t * 0.13))),
+/* Zeichen-Rahmen. Wp, Hp = Bildgröße in Pixeln; u = Pixel je Einheit; gy = Bodenlinie, hh = Höhe der Kulisse (in
+   Einheiten); R = Überstand; puffer = true: Zeichnung in einen Puffer, der den Überstand mit enthält */
+function kulO(g, Wp, Hp, t, u, gy, hh, R, puffer) {
+  const s = u >= 2 ? 0.5 : 1,
     o = {
       g,
       t,
       u,
       R,
-      dx: 0,
-      Wv: Math.ceil(W / u), /* sichtbare Breite */
-      W: Math.ceil(W / u) + 2 * R, /* Zeichenbreite: die Schleifen der Orte laufen über den Überstand hinaus */
-      H: Math.ceil(H / u),
+      ox: puffer ? 0 : -R, /* Versatz der Zeichnung in Einheiten (Überstand und Gleiten) */
+      Wv: Math.ceil(Wp / u), /* sichtbare Breite */
+      W: Math.ceil(Wp / u) + 2 * R, /* Zeichenbreite: die Schleifen der Orte laufen über den Überstand */
+      H: Math.ceil(Hp / u),
       gy,
       hh,
-      hoch: hh >= 40,
-      /* Einheit x der Zeichnung → x im Bild (mit Ebene) */
-      sx: x => x - R + o.dx,
-      P: (x, y, w, h, c) => bpx(g, (x - R + o.dx) * u, y * u, w * u, h * u, c),
-      /* Ebene: 0 Himmel/Boden (steht) · 1 Ferne · 2 Mitte · 3 Nähe */
-      ebene: n => (o.dx = R ? Math.round(-blick * Math.min(R, KULP.weit[n] || 0)) : 0),
-      /* Höhe h (gedacht für hh = 28) über dem Boden → y */
+      fein: u >= 2,
+      s, /* kleinster Schritt: halbe Einheit im Feinraster, sonst eine */
+      hoch: u >= 2 || hh >= 40,
+      L: null,
+      /* Einheit x der Zeichnung → x im Bild */
+      sx: x => x + o.ox,
+      P: (x, y, w, h, c) => bpx(g, (x + o.ox) * u, y * u, w * u, h * u, c),
+      /* feines Detail: nur im Feinraster (sonst würde es zu grob) */
+      d: (x, y, w, h, c) => s < 1 && o.P(x, y, w, h, c),
+      /* Ebene wählen: setzt das Gleiten; im Puffer gleitet erst das fertige Bild */
+      ebene: n => (o.ox = puffer ? 0 : -R + kulGleit(n, s)),
       Y: h => gy - Math.round((h * hh) / 28),
       a: v => (g.globalAlpha = v),
-      /* Himmel: Farbbänder von oben bis zum Boden */
+      /* Schachbrett-Raster in kleinsten Schritten: weiche Übergänge ohne Mischfarben */
+      raster: (x, y, w, h, c, ph) => {
+        for (let j = 0, yy = y; yy < y + h; j++, yy += s)
+          for (let i = (j + (ph || 0)) & 1, xx = x + i * s; xx < x + w; xx += 2 * s) o.P(xx, yy, s, s, c);
+      },
+      /* Lichtkante links/oben, Schattenkante rechts – je einen kleinsten Schritt breit */
+      kante: (x, y, w, h, hell, dunkel) => {
+        if (hell) o.P(x, y, s, h, hell);
+        if (dunkel) o.P(x + w - s, y, s, h, dunkel);
+      },
+      /* Quadermauer: Fuge, zwei Steintöne, oben je Stein ein heller Rand (fein) – k = fester Zufall */
+      quader: (x, y, w, h, bw, bh, fuge, a, b, licht, k) => {
+        o.P(x, y, w, h, fuge);
+        for (let r = 0; r * bh < h; r++)
+          for (let c = -1; c * bw < w; c++) {
+            const x0 = Math.max(x, x + c * bw + (r % 2 ? bw / 2 : 0)),
+              x1 = Math.min(x + w, x + c * bw + (r % 2 ? bw / 2 : 0) + bw - s),
+              y0 = y + r * bh,
+              hh2 = Math.min(bh - s, y + h - y0);
+            if (x1 <= x0 || hh2 <= 0) continue;
+            o.P(x0, y0, x1 - x0, hh2, kulH(r + (k || 0), c + 40) < 0.5 ? a : b);
+            if (licht) o.d(x0, y0, x1 - x0, s, licht);
+          }
+      },
+      /* Himmel: Farbbänder von oben bis zum Boden, die Übergänge gerastert */
       sky: cols => {
         const n = cols.length,
           bh = Math.ceil(gy / n);
         for (let i = 0; i < n; i++) o.P(0, i * bh, o.W, bh + 1, cols[i]);
+        for (let i = 1; i < n; i++) o.raster(0, i * bh - 2 * s, o.W, 2 * s, cols[i], i);
       },
       boden: (c, d) => {
         o.P(0, gy, o.W, o.H - gy, c);
-        o.P(0, gy, o.W, 1, d);
+        o.P(0, gy, o.W, s, d);
       },
       flamme: (x, y, k) => bflame(g, Math.round(o.sx(x) * u), Math.round(y * u), t, k),
       schein: (x, y, r, a) => bglow(g, Math.round(o.sx(x) * u), Math.round(y * u), Math.round(r * u), a)
     };
   return o;
 }
-/* Kulisse zeichnen; true = gezeichnet (der Aufrufer lässt dann seine alte Kulisse weg) */
+/* Verschiebung einer Ebene in Einheiten (auf kleinste Schritte gerundet) */
+const kulGleit = (n, s) => Math.round((-KULP.x * (KULP.weit[n] || 0)) / s) * s;
+
+/* ── Puffer der stehenden Ebenen ── */
+const KULC = { m: new Map() };
+/* Eintrag je Volk, Ort und Größe: Plan und gemalte Ebenen; höchstens acht Größen merken */
+function kulPuffer(f, ort, o) {
+  const key = [f, ort, o.Wv, o.H, o.u, o.gy, o.hh].join('|');
+  let e = KULC.m.get(key);
+  if (!e) {
+    if (KULC.m.size >= 8) KULC.m.delete(KULC.m.keys().next().value);
+    e = { key, L: null, c: {} };
+    KULC.m.set(key, e);
+  }
+  return e;
+}
+/* eine stehende Ebene: einmal in den Puffer malen, dann nur hineinkopieren (mit dem Gleiten der Ebene) */
+function kulStehend(e, fn, name, eb, o, Wp, Hp) {
+  if (!fn) return;
+  o.ebene(eb);
+  const mk = typeof document !== 'undefined' && document.createElement;
+  if (!mk || !o.g.drawImage) return fn(o, o.L); /* ohne Puffer: direkt */
+  let c = e.c[name];
+  if (!c) {
+    c = e.c[name] = document.createElement('canvas');
+    c.width = (o.Wv + 2 * o.R) * o.u;
+    c.height = Hp;
+    const pg = c.getContext && c.getContext('2d');
+    if (!pg) return fn(o, o.L);
+    pg.imageSmoothingEnabled = false;
+    const po = kulO(pg, Wp, Hp, o.t, o.u, o.gy, o.hh, o.R, true);
+    po.L = o.L;
+    fn(po, o.L);
+    pg.globalAlpha = 1;
+  }
+  o.g.drawImage(c, Math.round(o.ox * o.u), 0);
+}
+/* ein Ort in seinen Ebenen; f = Volk, Sz = Szene (K.platz oder K.werk), ort = Name für den Puffer */
+function kulBuehne(f, Sz, ort, o, Wp, Hp) {
+  const e = kulPuffer(f, ort, o);
+  if (!e.L) e.L = (Sz.plan && Sz.plan(o)) || {};
+  o.L = e.L;
+  if (Sz.wand) {
+    kulStehend(e, Sz.wand, 'wand', 'nah', o, Wp, Hp);
+  } else {
+    kulStehend(e, Sz.himmel, 'himmel', 'himmel', o, Wp, Hp);
+    if (Sz.luft) {
+      o.ebene('himmel');
+      Sz.luft(o, o.L);
+    }
+    kulStehend(e, Sz.ferne, 'ferne', 'ferne', o, Wp, Hp);
+    kulStehend(e, Sz.nah, 'nah', 'nah', o, Wp, Hp);
+  }
+  o.ebene('nah');
+  if (Sz.leben) Sz.leben(o, o.L);
+  o.g.globalAlpha = 1;
+}
+/* Kulisse zeichnen; true = gezeichnet (der Aufrufer lässt dann seine alte Kulisse weg).
+   W, H kommen in Einheiten der Ebene; im Feinraster (Transform k > 1) zeichnet die Kulisse selbst in Pixeln. */
 function kulZeichne(ort, g, W, H, t) {
   const K = kulVolk();
   if (!K) return false;
+  const Sz = ort === 'werk' ? K.werk : K.platz;
+  if (!Sz) return false;
   KULP.x += (KULP.ziel - KULP.x) * 0.12;
-  if (ort === 'werk') {
-    if (!K.werk) return false;
-    K.werk(kulO(g, W, H, t, 1, H - 4, H - 4));
+  const k = (g.getTransform && g.getTransform().a) || 1;
+  if (k > 1) {
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  const Wp = W * k,
+    Hp = H * k;
+  try {
+    if (ort === 'saal') {
+      /* groß: Einheit so wählen, dass rund 64 Einheiten in die Breite passen (Handy 2, PC 4–6 Pixel) */
+      const u = Math.max(1, Math.min(6, Math.round(Wp / 64))),
+        UH = Math.ceil(Hp / u),
+        gy = UH - Math.max(5, Math.round(UH * 0.08)),
+        o = kulO(g, Wp, Hp, t, u, gy, Math.min(gy - 6, Math.max(34, Math.round(UH * 0.42))), KULP.R);
+      kulBuehne(S.fac, Sz, ort, o, Wp, Hp);
+      kulWachen(o);
+      /* abdunkeln, damit die Menüpunkte davor lesbar bleiben; unten dunkler */
+      g.fillStyle = 'rgba(8,8,14,.5)';
+      g.fillRect(0, 0, Wp, Hp);
+      const gr = g.createLinearGradient(0, Hp * 0.7, 0, Hp);
+      gr.addColorStop(0, 'rgba(0,0,0,0)');
+      gr.addColorStop(1, 'rgba(0,0,0,.5)');
+      g.fillStyle = gr;
+      g.fillRect(0, Math.round(Hp * 0.7), Wp, Hp);
+      return true;
+    }
+    /* Streifen: u = Feinraster der Ebene, Boden 4 Einheiten hoch */
+    const UH = Math.ceil(Hp / k),
+      o = kulO(g, Wp, Hp, t, k, UH - 4, UH - 4, KULP.R);
+    kulBuehne(S.fac, Sz, ort === 'werk' ? 'werk' : 'platz', o, Wp, Hp);
+    if (ort === 'lager') {
+      /* Nacht über demselben Ort */
+      g.fillStyle = 'rgba(8,10,30,.62)';
+      g.fillRect(0, 0, Wp, Hp);
+    }
     return true;
+  } finally {
+    if (k > 1) g.restore();
   }
-  if (!K.platz) return false;
-  if (ort === 'saal') {
-    /* groß: Einheit so wählen, dass rund 64 Einheiten in die Breite passen (Handy 2, PC 4–6 Pixel) */
-    const u = Math.max(1, Math.min(6, Math.round(W / 64))),
-      UH = Math.ceil(H / u),
-      gy = UH - Math.max(5, Math.round(UH * 0.08)),
-      o = kulO(g, W, H, t, u, gy, Math.min(gy - 6, Math.max(34, Math.round(UH * 0.42))), 10);
-    K.platz(o);
-    o.ebene(0);
-    kulWachen(o);
-    /* abdunkeln, damit die Menüpunkte davor lesbar bleiben; unten dunkler */
-    g.fillStyle = 'rgba(8,8,14,.5)';
-    g.fillRect(0, 0, W, H);
-    const gr = g.createLinearGradient(0, H * 0.7, 0, H);
-    gr.addColorStop(0, 'rgba(0,0,0,0)');
-    gr.addColorStop(1, 'rgba(0,0,0,.5)');
-    g.fillStyle = gr;
-    g.fillRect(0, Math.round(H * 0.7), W, H);
-    return true;
-  }
-  const o = kulO(g, W, H, t, 1, H - 4, H - 4, 10);
-  K.platz(o);
-  if (ort === 'lager') {
-    /* Nacht über demselben Ort */
-    g.fillStyle = 'rgba(8,10,30,.62)';
-    g.fillRect(0, 0, W, H);
-  }
-  return true;
 }
 /* Kleinigkeiten der Kulisse (Liste wie in 47-burg.js) – für den Saal */
 function kulEv() {
@@ -58506,6 +58633,7 @@ function kulEv() {
 /* zwei Wachen des Volkes im Saal: stehen links und rechts, eine geht auf und ab */
 function kulWachen(o) {
   if (typeof tsManFolk !== 'function' || typeof tsFolk !== 'function') return;
+  o.ebene('nah');
   const F = tsFolk(),
     px = (g, x, y, w, h, c) => o.P(x, y, w, h, c),
     speer = x => {
@@ -58522,37 +58650,59 @@ function kulWachen(o) {
 }
 /* fester Zufall je Stelle (0..1) */
 const kulH = (a, b) => bhash(a, b + 11);
-/* ── Kleinteile für hohe Bilder (o.hoch) ── */
-/* Wolken ziehen langsam (Ebene 1) */
-function kulWolken(o, c, a) {
+/* Stellen über die ganze Breite verteilen, ohne dass sich das Bild sichtbar wiederholt: ab x0 je Abstand ab … ab+streu,
+   jede Stelle mit eigenem Zufall r (0..1) und laufender Nummer i */
+function kulReihe(o, x0, ab, streu, k) {
+  const r = [];
+  for (let i = 0, x = x0; x < o.W + 10; i++) {
+    r.push({ x: Math.round(x), i, r: kulH(i, k), q: kulH(i + 50, k) });
+    x += ab + kulH(i, k + 1) * streu;
+  }
+  return r;
+}
+
+/* ── Kleinteile für hohe Bilder (o.hoch) – in luft oder leben ── */
+/* Wolken ziehen langsam; im Feinraster mit hellem Rand oben und Raster unten */
+function kulWolken(o, c, a, hell) {
   if (!o.hoch) return;
-  o.ebene(1);
   for (let k = 0; k < Math.max(3, Math.round(o.W / 90)); k++) {
     const x = ((k * 97 + o.t * (0.8 + k * 0.25)) % (o.W + 40)) - 20,
-      y = 3 + ((k * 7) % Math.max(4, Math.round(o.gy * 0.3)));
+      y = 3 + ((k * 7) % Math.max(4, Math.round(o.gy * 0.3))),
+      w = 12 + (k % 3) * 4;
     o.a(a);
-    o.P(x, y, 14, 2, c);
-    o.P(x + 3, y - 1, 7, 1, c);
-    o.P(x + 5, y + 2, 10, 1, c);
+    o.P(x, y, w, 2, c);
+    o.P(x + 3, y - 1, w * 0.5, 1, c);
+    o.P(x + 5, y + 2, w - 4, 1, c);
+    if (hell) {
+      o.d(x + 3, y - 1, w * 0.5, 0.5, hell);
+      o.d(x + 1, y, 2, 0.5, hell);
+    }
+    o.raster(x + 6, y + 3, w - 8, 0.5, c);
   }
   o.a(1);
-  o.ebene(0);
 }
-/* ein Schwarm zieht alle paar Sekunden durchs Bild, die Flügel schlagen (Ebene 2) */
+/* ein Schwarm zieht alle paar Sekunden durchs Bild, die Flügel schlagen */
 function kulVoegel(o, c) {
   if (!o.hoch) return;
   const p = (o.t * 0.035) % 1;
   if (p > 0.6) return;
-  o.ebene(2);
   for (let k = 0; k < 5; k++) {
     const x = (p / 0.6) * (o.W + 30) - 15 - k * 4,
       y = 5 + Math.round(o.gy * 0.12) + Math.abs(k - 2) * 2 + Math.round(Math.sin(o.t * 0.8 + k) * 1.5),
       f = Math.floor(o.t * 6 + k) % 2;
-    o.P(x - 1, y - f, 1, 1, c);
-    o.P(x, y, 1, 1, c);
-    o.P(x + 1, y - f, 1, 1, c);
+    if (o.fein) {
+      /* feiner Vogel: Körper ein Pixel, Flügel zwei schräge Pixel je Seite */
+      o.P(x, y, 0.5, 0.5, c);
+      o.P(x - 0.5, y - (f ? 0.5 : 0), 0.5, 0.5, c);
+      o.P(x + 0.5, y - (f ? 0.5 : 0), 0.5, 0.5, c);
+      o.P(x - 1, y - (f ? 1 : 0), 0.5, 0.5, c);
+      o.P(x + 1, y - (f ? 1 : 0), 0.5, 0.5, c);
+    } else {
+      o.P(x - 1, y - f, 1, 1, c);
+      o.P(x, y, 1, 1, c);
+      o.P(x + 1, y - f, 1, 1, c);
+    }
   }
-  o.ebene(0);
 }
 /* funkelnde Punkte zwischen y0 und y1 (Anteil der Höhe bis zum Boden): Sterne oben, Glühwürmchen unten */
 function kulSterne(o, c, y0, y1) {
@@ -58561,627 +58711,1433 @@ function kulSterne(o, c, y0, y1) {
     const tw = Math.sin(o.t * (0.6 + kulH(i, 3) * 1.4) + i * 2.1);
     if (tw < -0.2) continue;
     o.a(0.35 + 0.65 * Math.max(0, tw));
-    o.P(Math.round(kulH(i, 1) * o.W), Math.round(o.gy * (y0 + kulH(i, 2) * (y1 - y0))), 1, 1, c);
+    o.P(Math.round(kulH(i, 1) * o.W), Math.round(o.gy * (y0 + kulH(i, 2) * (y1 - y0))), o.s, o.s, c);
+    if (o.fein && tw > 0.85) {
+      /* heller Stern: kleines Kreuz */
+      const x = Math.round(kulH(i, 1) * o.W),
+        y = Math.round(o.gy * (y0 + kulH(i, 2) * (y1 - y0)));
+      o.P(x - 0.5, y, 0.5, 0.5, c);
+      o.P(x + 0.5, y, 0.5, 0.5, c);
+      o.P(x, y - 0.5, 0.5, 0.5, c);
+      o.P(x, y + 0.5, 0.5, 0.5, c);
+    }
   }
   o.a(1);
 }
-
-/* ══ Barbaren: Fellzelte vor verschneiten Bergen ══ */
-regKulisse('ba', {
-  platz(o) {
-    const { P, W, gy, t, Y } = o;
-    o.sky(['#1c2038', '#252845', '#33304f', '#4a3a52', '#6b4a4c', '#8a5a44']);
-    kulSterne(o, '#e8e2f0', 0, 0.3);
-    kulWolken(o, '#4a4460', 0.55);
-    kulVoegel(o, '#14101c');
-    o.ebene(1);
-    /* ferne Berge mit Schneekappen */
-    for (let x = 0; x < W; x += 2) {
-      const h = 13 + 6 * Math.sin(x * 0.09) + 4 * Math.sin(x * 0.23 + 1);
-      P(x, Y(h), 2, gy - Y(h), '#3a3550');
-      if (h > 15) P(x, Y(h), 2, 2, '#c9c4d6');
-    }
-    o.ebene(2);
-    /* ferne Zelte, klein und dunkel */
-    for (let x = 5; x < W; x += 11) for (let r = 0; r < 5; r++) P(x + 4 - r, gy - 9 + r, r * 2 + 1, 1, '#2e2630');
-    o.ebene(3);
-    /* große Fellzelte: Stangen kreuzen sich oben, Rauch steigt auf */
-    for (let i = 0, x = 16; x < W + 10; i++, x += 34) {
-      const w = 8,
-        zh = gy - Y(15);
-      for (let r = 0; r < zh; r++) {
-        const hw = Math.max(1, Math.round(((zh - r) / zh) * w));
-        P(x - hw, gy - 1 - r, hw * 2, 1, r % 4 === 1 ? '#8a6a44' : '#6b5238');
-      }
-      P(x - w, gy - 2, w * 2, 2, '#c9b28a'); /* Fellsaum */
-      P(x - 3, Y(15) - 3, 1, 4, '#2a2018');
-      P(x + 2, Y(15) - 3, 1, 4, '#2a2018');
-      P(x - 2, gy - 7, 4, 7, '#1a1210');
-      for (let k = 0; k < 3; k++) {
-        const p = (t * 0.35 + k / 3 + i * 0.2) % 1;
-        o.a(0.45 * (1 - p));
-        P(x + Math.sin(p * 5 + k) * 2, Y(15) - 3 - p * 9, 2, 2, '#9a94a0');
-      }
-      o.a(1);
-      /* Schädelpfahl zwischen den Zelten */
-      const tx = x + 17;
-      P(tx, Y(13), 1, gy - Y(13), '#4a3520');
-      P(tx - 1, Y(13) - 3, 3, 3, '#e8e2d0');
-      P(tx - 1, Y(13) - 2, 1, 1, '#1a1210');
-      P(tx + 1, Y(13) - 2, 1, 1, '#1a1210');
-      P(tx - 2, Y(13) - 4, 1, 2, '#e8e2d0');
-      P(tx + 2, Y(13) - 4, 1, 2, '#e8e2d0');
-    }
-    o.ebene(0);
-    o.boden('#4a3b28', '#5c4a30');
-    for (let x = 3; x < W; x += 7) if (kulH(x, 2) < 0.4) P(x, gy + 1, 3, 1, '#b9b4c6'); /* Schneereste */
-  },
-  werk(o) {
-    const { P, W, H, gy } = o;
-    /* im Fellzelt: Häute in Bahnen, Nähte, Stangen */
-    P(0, 0, W, H, '#5a4430');
-    for (let x = 0; x < W; x += 9) {
-      P(x + 1, 0, 8, gy, kulH(x, 1) < 0.5 ? '#6b5238' : '#735a3e');
-      for (let y = 2; y < gy; y += 3) P(x, y, 1, 1, '#c9b28a');
-    }
-    for (let x = 22; x < W; x += 44) P(x, 0, 2, gy, '#2a2018');
-    o.boden('#3a2a1c', '#8a6a44');
-    for (let x = 30; x < W; x += 37) P(x, gy, 12, 1, '#c9b28a'); /* Felle am Boden */
+/* Fahne an einer Stange (leben): x, y = Stangenspitze, n = Länge, c = [Tuch, Zeichen] */
+function kulFahne(o, x, y, n, h, c, ph) {
+  o.P(x, y, o.s, h + 6, '#2a2018');
+  for (let j = 0; j < n; j++) {
+    const yy = y + 0.5 + Math.round(Math.sin(o.t * 3 + (ph || 0) - j * 0.6) * (j / n) * 2) / 2;
+    o.P(x + o.s + j * o.s * 2, yy, o.s * 2, h, j % 5 === 2 && c[1] ? c[1] : c[0]);
+    o.d(x + 0.5 + j, yy + h - 0.5, 1, 0.5, '#00000040');
   }
-});
-
-/* ══ Dunkelelfen: filigrane, dunkle Stadt – Nadeltürme, schmale Brücken, kalte Lichter ══ */
-regKulisse('de', {
-  platz(o) {
-    const { P, W, gy, t, Y } = o;
-    o.sky(['#07060f', '#0d0a1a', '#150f26', '#1f1433', '#2b1a40', '#3a2050']);
-    kulSterne(o, '#d8cfe8', 0, 0.45);
-    /* Sichelmond */
-    P(9, 3, 4, 4, '#d8cfe8');
-    P(10, 2, 4, 4, '#0d0a1a');
-    kulVoegel(o, '#05040a'); /* Fledermäuse */
-    o.ebene(1);
-    /* ferne Nadeln */
-    for (let x = 1; x < W; x += 5) {
-      const h = 9 + kulH(x, 3) * 13;
-      P(x, Y(h), 2, gy - Y(h), '#120e1e');
-      P(x, Y(h) - 3, 1, 3, '#120e1e');
-    }
-    o.ebene(3);
-    /* nahe Türme: schlank, mit Dornen, Fenster glimmen violett und türkis */
-    const xs = [];
-    for (let i = 0, x = 7; x < W + 6; i++, x += 17) {
-      const h = 15 + kulH(i, 5) * 10,
-        y0 = Y(h);
-      xs.push([x, h]);
-      P(x, y0, 5, gy - y0, '#1a1428');
-      P(x, y0, 1, gy - y0, '#2c2244');
-      P(x + 1, y0 - 3, 3, 3, '#1a1428');
-      P(x + 2, y0 - 8, 1, 5, '#1a1428');
-      for (let y = y0 + 3; y < gy - 3; y += 6) {
-        P(x - 1, y, 1, 1, '#1a1428'); /* Dornen */
-        P(x + 5, y + 2, 1, 1, '#1a1428');
-      }
-      for (let k = 0, y = y0 + 2; y < gy - 4; k++, y += 5) {
-        o.a(0.55 + 0.45 * Math.sin(t * (0.7 + kulH(i, k) * 1.3) + i * 3 + k));
-        P(x + 2, y, 1, 2, kulH(i, k + 9) < 0.5 ? '#c64bd8' : '#4bd8c6');
-      }
-      o.a(1);
-    }
-    /* Brücken von Turm zu Turm: eine dünne Linie mit Bogen, darunter hängt eine Laterne */
-    for (let i = 0; i + 1 < xs.length; i++) {
-      const [xa, ha] = xs[i],
-        hb = xs[i + 1][1],
-        by = Y(Math.min(ha, hb) * (0.45 + kulH(i, 8) * 0.3)),
-        n = xs[i + 1][0] - xa - 5;
-      for (let k = 0; k < n; k++) P(xa + 5 + k, by - Math.round(Math.sin((k / (n - 1)) * Math.PI) * 2), 1, 1, '#2c2244');
-      const lx = xa + 5 + Math.round(n / 2);
-      P(lx, by - 1, 1, 3, '#2c2244');
-      o.a(0.7 + 0.3 * Math.sin(t * 2 + i));
-      P(lx, by + 2, 1, 1, '#4bd8c6');
-      o.a(1);
-    }
-    o.ebene(0);
-    o.boden('#14101c', '#2c2244');
-    for (let x = 1; x < W; x += 3) P(x, gy - 2, 1, 2, '#1a1428'); /* Geländer */
-    P(0, gy - 3, W, 1, '#221a34');
-  },
-  werk(o) {
-    const { P, W, H, gy, t } = o;
-    /* glatte dunkle Wand mit Spitzbogen-Nischen, darin kaltes Licht */
-    P(0, 0, W, H, '#120e1e');
-    for (let x = 0; x < W; x += 12) P(x, 0, 1, gy, '#1a1428');
-    for (let i = 0, x = 6; x < W; i++, x += 24) {
-      P(x, 6, 5, gy - 10, '#0a0812');
-      P(x + 1, 4, 3, 2, '#0a0812');
-      P(x + 2, 2, 1, 2, '#0a0812');
-      o.a(0.5 + 0.3 * Math.sin(t * 1.4 + i));
-      P(x + 2, 8, 1, 4, i % 2 ? '#c64bd8' : '#4bd8c6');
-      o.a(1);
-    }
-    P(0, 0, W, 1, '#2c2244');
-    o.boden('#0d0a16', '#2c2244');
+}
+/* hängendes Banner (leben): x, y = Mitte der Querstange, w × h, c = [Tuch, Zeichen, Saum]; unten Schwalbenschwanz,
+   das Tuch schwingt unten mehr als oben */
+function kulBanner(o, x, y, w, h, c, ph) {
+  const { P, d, s, t } = o,
+    x0 = x - w / 2;
+  P(x0 - 1, y, w + 2, s, '#2a2018');
+  for (let yy = 0; yy < h; yy += s) {
+    const sw = Math.round(Math.sin(t * 1.6 + (ph || 0) - yy * 0.25) * (yy / h) * 1.2 / s) * s,
+      cut = yy > h - 2 ? Math.min(w / 2, (yy - (h - 2)) * 1.5) : 0;
+    P(x0 + sw, y + s + yy, w / 2 - cut, s, c[0]);
+    P(x0 + sw + w / 2 + cut, y + s + yy, w / 2 - cut, s, c[0]);
+    d(x0 + sw + w - s, y + s + yy, s, s, '#00000030');
+    if (c[2]) d(x0 + sw, y + s + yy, s, s, c[2]);
   }
-});
-
-/* ══ Zwerge: blockige Steinhalle, hohe Säulen in drei Tiefen bis weit in die Ferne ══ */
-regKulisse('zw', {
-  platz(o) {
-    const { P, W, gy, t, Y } = o;
-    P(0, 0, W, gy, '#101116');
-    /* Glut am fernen Ende der Halle */
-    o.schein(W / 2, Y(6), W * 0.3, 0.55 + 0.1 * Math.sin(t * 1.3));
-    /* Boden steigt nach hinten an (Fluchtpunkt): drei Bänder */
-    P(0, Y(8), W, gy - Y(8), '#17181e');
-    P(0, Y(5), W, gy - Y(5), '#1d1f26');
-    P(0, Y(2), W, gy - Y(2), '#24262e');
-    /* Decke senkt sich nach hinten */
-    P(0, 0, W, Y(21) < 2 ? 2 : Y(21), '#1a1b22');
-    /* Säulen: hinten klein, dicht und dunkel – vorn breit, hell, mit Kapitell, Sockel und Runenband */
-    [
-      [8, 2, '#1c1d25', '#24262f', 8, 20],
-      [15, 3, '#2a2c35', '#383b46', 5, 23],
-      [27, 6, '#444752', '#5c606c', 0, 28]
-    ].forEach(([sp, cw, c, hi, fuss, kopf], d) => {
-      o.ebene(d + 1);
-      for (let x = d === 2 ? 9 : d === 1 ? 4 : 1; x < W + cw; x += sp) {
-        const y0 = Y(kopf),
-          y1 = Y(fuss);
-        P(x, y0, cw, y1 - y0, c);
-        P(x, y0, 1, y1 - y0, hi);
-        if (d) {
-          P(x - 1, y0, cw + 2, d + 1, hi); /* Kapitell */
-          P(x - 1, y1 - d - 1, cw + 2, d + 1, c); /* Sockel */
-          P(x - 1, y1 - d - 1, cw + 2, 1, hi);
-        }
-        if (d === 2) {
-          o.a(0.55 + 0.35 * Math.sin(t * 1.1 + x));
-          for (let k = 1; k < cw; k += 2) P(x + k, Y(14), 1, 2, '#5fb4e8'); /* Runen */
-          o.a(1);
-          /* hohe Halle: an jeder vorderen Säule hängt ein Banner mit Rune */
-          if (o.hoch) {
-            P(x, Y(24), cw, 1, '#c9a24a');
-            for (let j = 0; j < 8; j++) P(x + 1, Y(24) + 1 + j, cw - 2, 1, j === 3 || j === 4 ? '#c9a24a' : '#3a5f8a');
-            P(x + 1, Y(24) + 9, 1, 1, '#3a5f8a');
-            P(x + cw - 2, Y(24) + 9, 1, 1, '#3a5f8a');
-          }
-        }
-      }
-    });
-    o.ebene(0);
-    /* Deckenbalken vorn */
-    P(0, 0, W, 2, '#30333c');
-    P(0, 2, W, 1, '#444752');
-    o.boden('#2e3038', '#444752');
-    for (let x = 0; x < W; x += 8) P(x, gy + 1, 1, o.H - gy, '#24262e'); /* Bodenplatten */
-    o.ebene(3);
-    /* Feuerschalen zwischen den vorderen Säulen */
-    for (let i = 0, x = 22; x < W; i++, x += 54) {
-      o.schein(x + 1, gy - 5, 12, 0.6 + 0.2 * Math.sin(t * 8 + i));
-      P(x - 1, gy - 3, 5, 1, '#5c606c');
-      P(x, gy - 2, 3, 2, '#30333c');
-      o.flamme(x + 1, gy - 3, i);
-    }
-  },
-  werk(o) {
-    const { P, W, H, gy, t } = o;
-    /* große Quader, Wandpfeiler, ein Band aus Runen */
-    P(0, 0, W, H, '#1a1b22');
-    for (let r = 0; r * 8 < gy; r++) for (let k = -1; k * 16 < W; k++) P(k * 16 + (r % 2 ? 8 : 0) + 1, r * 8 + 1, 15, 7, kulH(r, k) < 0.5 ? '#24262e' : '#2a2c35');
-    for (let x = 18; x < W; x += 36) {
-      P(x, 0, 5, gy, '#383b46');
-      P(x, 0, 1, gy, '#5c606c');
-      P(x - 1, 0, 7, 2, '#444752');
-      P(x - 1, gy - 2, 7, 2, '#444752');
-    }
-    o.a(0.5 + 0.3 * Math.sin(t * 1.2));
-    for (let x = 2; x < W; x += 4) P(x, 4, kulH(x, 4) < 0.5 ? 2 : 1, 1, '#5fb4e8');
-    o.a(1);
-    o.boden('#24262e', '#444752');
+  /* Zeichen: Raute in der Mitte */
+  if (c[1]) {
+    const sw = Math.round(Math.sin(t * 1.6 + (ph || 0) - h * 0.1) * 0.5 / s) * s,
+      cy = y + s + Math.round(h * 0.4);
+    P(x - 0.5 + sw, cy - 1, 1, 2, c[1]);
+    P(x - 1 + sw, cy - 0.5, 2, 1, c[1]);
   }
-});
+}
 
-/* ══ Orks: grobe Burg – dicke Mauern, schiefe Zinnen, Türme mit Feuer und roten Bannern ══ */
+/* Autobattler · Kulisse der Orks (Ebenen und Werkzeug: inhalt/voelker/alle/42-kulissen.js)
+   Platz: grobe Burg vor rauchigem Abendhimmel – fern ein Vulkan und gezackte Berge, davor die Ringmauer aus
+   ungleichen Blöcken, ungleiche Türme mit Wehrgängen aus Holz, Tore mit Fallgitter und Hauern, Schädelpfähle,
+   Schlamm mit Pfützen und Knochen. Feuer auf den Türmen, rote Banner, glimmende Schießscharten.
+   Werk: rohe Burgmauer der Schmiede – Blöcke, Stützbalken, Ketten, Trophäen-Schilde, Fackeln, ein Banner. */
+const OR_K = {
+  st: ['#2c2925', '#35312c', '#3d3933', '#47423a'], /* Fuge, Stein dunkel, Stein hell, Glanz */
+  holz: ['#2a1c12', '#3a2a1c', '#4e3824'],
+  rot: ['#7a1f1c', '#9c2f2c', '#b8423a'],
+  knochen: '#e8e2d0'
+};
+/* grober Block-Verband: Reihen ungleicher Blöcke, oben heller Rand, unten Schatten (fein) */
+function orBloecke(o, x, y, w, h, k, rh) {
+  const { P } = o,
+    [fu, a, b, gl] = OR_K.st;
+  rh = rh || 3;
+  P(x, y, w, h, fu);
+  for (let r = 0; r * rh < h; r++) {
+    let xx = x - (r % 2) * 2 - kulH(r, k) * 2;
+    for (let c = 0; xx < x + w; c++) {
+      const bw = 3 + Math.floor(kulH(r + k * 3, c) * 4),
+        x0 = Math.max(x, xx),
+        x1 = Math.min(x + w, xx + bw - o.s),
+        y0 = y + r * rh,
+        bh = Math.min(rh - o.s, y + h - y0);
+      if (x1 > x0 && bh > 0) {
+        const v = kulH(c + k, r * 7);
+        P(x0, y0, x1 - x0, bh, v < 0.45 ? a : v < 0.96 ? b : '#33382a'); /* selten bemoost */
+        o.d(x0, y0, x1 - x0, 0.5, gl);
+        if (v > 0.7) o.d(x0 + 1, y0 + 1, 0.5, 0.5, fu); /* Narbe im Stein */
+      }
+      xx += bw;
+    }
+  }
+}
+/* Schädel auf einem Pfahl */
+function orSchaedel(o, x, y) {
+  const { P, d } = o;
+  P(x - 1, y, 3, 2.5, OR_K.knochen);
+  d(x - 1, y + 2, 3, 0.5, '#b8b0a0');
+  P(x - 0.5, y + 1, 1, 1, '#1a1210');
+  d(x + 1, y + 1, 0.5, 0.5, '#1a1210');
+  P(x, y + 2.5, o.s, 6, OR_K.holz[1]);
+}
 regKulisse('or', {
-  platz(o) {
-    const { P, W, gy, t, Y } = o;
-    o.sky(['#1a1210', '#2a1a14', '#3d2218', '#55291a', '#6e3420', '#8a4426']);
-    kulWolken(o, '#1a1210', 0.6); /* Rauch */
-    kulVoegel(o, '#0e0a08');
-    o.ebene(1);
-    for (let x = 0; x < W; x += 3) P(x, Y(6 + 3 * Math.sin(x * 0.07)), 3, 10, '#2a1a14'); /* ferne Hügel */
-    const stein = (x, y, w, h, k) => {
-      P(x, y, w, h, '#2c2925');
-      for (let r = 0; r * 3 < h; r++) for (let c = 0; c * 5 < w; c++) P(x + c * 5 + (r % 2 ? 2 : 0), y + r * 3, Math.min(4, w - c * 5), 2, kulH(r + k, c + k * 7) < 0.5 ? '#35312c' : '#3d3933');
-    };
-    o.ebene(2);
-    /* Ringmauer mit schiefen Zinnen */
-    const my = Y(13);
-    stein(0, my, W, gy - my, 1);
-    for (let x = 0; x < W; x += 3) if ((x / 3) % 2 === 0) P(x, my - 2 - (kulH(x, 6) < 0.3 ? 1 : 0), 2, 3, '#4a4640');
-    for (let x = 6; x < W; x += 13) P(x, my + 3, 1, 3, '#14100c'); /* Schießscharten */
-    o.ebene(3);
-    /* Türme */
-    for (let i = 0, x = 8; x < W + 6; i++, x += 38) {
-      const ty = Y(19 + Math.round(kulH(i, 9) * 6)); /* ungleich hohe Türme */
-      stein(x, ty, 13, gy - ty, i + 3);
-      P(x - 1, ty + 2, 15, 2, '#3a2a1c'); /* hölzerner Wehrgang */
-      for (let k = 0; k < 13; k += 4) P(x + k, ty - 2 - (kulH(i, k) < 0.4 ? 1 : 0), 3, 3, '#55504a');
-      P(x + 12, ty - 7, 1, 6, '#2a2018'); /* Pfahl mit Schädel */
-      P(x + 11, ty - 9, 3, 2, '#e8e2d0');
-      /* Banner, hängt und schwingt */
-      for (let j = 0; j < 9; j++) P(x + 4 + Math.round(Math.sin(t * 2 + j * 0.5 + i) * (j / 8)), ty + 5 + j, 5, 1, j === 3 || j === 4 ? '#1a1210' : '#9c2f2c');
-      /* Feuer auf dem Turm */
-      o.schein(x + 3, ty - 4, 10, 0.6 + 0.2 * Math.sin(t * 9 + i));
-      o.flamme(x + 3, ty - 2, i);
-      /* Tor zwischen den Türmen: Fallgitter und zwei Hauer */
-      const gx = x + 21;
-      if (gx + 9 < W + 9) {
-        P(gx, gy - 10, 9, 10, '#14100c');
-        P(gx + 1, gy - 12, 7, 2, '#14100c');
-        for (let k = 1; k < 9; k += 2) P(gx + k, gy - 11, 1, 11, '#3a3632');
-        P(gx - 1, gy - 12, 1, 4, '#e8e2d0');
-        P(gx + 9, gy - 12, 1, 4, '#e8e2d0');
+  platz: {
+    plan(o) {
+      /* Türme in ungleichen Abständen; jeder dritte Zwischenraum bekommt ein Tor */
+      const tuerme = kulReihe(o, 6 + kulH(1, 2) * 10, 44, 34, 71).map(p => ({
+        ...p,
+        w: 11 + Math.round(p.r * 6),
+        h: 18 + Math.round(p.q * 8),
+        dach: p.r > 0.62
+      }));
+      return { tuerme, tore: tuerme.filter((p, i) => i % 3 === 1) };
+    },
+    himmel(o) {
+      const { P } = o;
+      o.sky(['#1a1214', '#261a1a', '#382220', '#4c2a22', '#663424', '#804222']);
+      /* trübe Sonne tief im Rauch */
+      const sx = Math.round(o.W * 0.7),
+        sy = o.Y(24);
+      for (let r = -5; r <= 5; r += o.s) {
+        const hw = Math.sqrt(25 - r * r);
+        P(sx - hw, sy + r, hw * 2, o.s, '#b8562a');
       }
-    }
-    o.ebene(0);
-    o.boden('#3a2e22', '#4a3b28');
-  },
-  werk(o) {
-    const { P, W, H, gy, t } = o;
-    /* rohe Burgmauer aus ungleichen Blöcken, Ketten, ein rotes Banner */
-    P(0, 0, W, H, '#2a2622');
-    for (let r = 0; r * 6 < gy; r++) {
-      let x = -(r % 2) * 4;
-      for (let k = 0; x < W; k++) {
-        const w = 7 + Math.floor(kulH(r, k) * 7);
-        P(x + 1, r * 6 + 1, w - 1, 5, kulH(k, r) < 0.5 ? '#3e3a34' : '#4a4640');
-        x += w;
+      o.raster(sx - 6, sy - 6, 12, 12, '#c8663a');
+    },
+    luft(o) {
+      kulWolken(o, '#1a1210', 0.55, '#3a2a24'); /* Rauch */
+      kulVoegel(o, '#0e0a08');
+    },
+    ferne(o) {
+      const { P, W, gy, Y } = o;
+      /* zwei Bergketten: hinten heller (Dunst), vorn dunkler, gezackt */
+      for (let x = 0; x < W; x += o.s) {
+        const h1 = 13 + 5 * Math.sin(x * 0.045) + 3 * Math.sin(x * 0.17 + 2) + (kulH(Math.floor(x), 3) < 0.2 ? 1 : 0);
+        P(x, Y(h1), o.s, gy - Y(h1), '#4a2a26');
       }
-    }
-    for (let x = 30; x < W; x += 50) for (let y = 0; y < 11; y += 2) P(x + (y % 4 ? 1 : 0), y, 1, 1, '#8f949e'); /* Kette */
-    const bx = Math.round(W * 0.47);
-    for (let j = 0; j < 12; j++) P(bx + Math.round(Math.sin(t * 1.5 + j * 0.4) * (j / 11)), 1 + j, 7, 1, j === 4 || j === 5 ? '#1a1210' : '#9c2f2c');
-    o.boden('#2a2018', '#4a3b28');
-  }
-});
-
-/* ══ Hochelfen: helle, filigrane Stadt voller Licht – weiße Türme, goldene und blaue Kuppeln, Bogengänge ══ */
-regKulisse('he', {
-  platz(o) {
-    const { P, W, gy, t, Y } = o;
-    o.sky(['#6fa8dc', '#8fbfe6', '#b4d6ef', '#d6e8f4', '#f0f0e4', '#fbe9c0']);
-    /* Lichtbahnen fallen schräg durch die Stadt */
-    for (let i = 0; i * 26 < W + 40; i++) {
-      o.a(0.1 + 0.05 * Math.sin(t * 0.6 + i * 2));
-      for (let y = 0; y < gy; y++) P(i * 26 - 20 + y * 0.7, y, 7, 1, '#ffffff');
-    }
-    o.a(1);
-    kulWolken(o, '#ffffff', 0.8);
-    kulVoegel(o, '#ffffff');
-    o.ebene(1);
-    /* ferne Türme im Dunst */
-    for (let x = 3; x < W; x += 7) {
-      const h = 10 + kulH(x, 2) * 12;
-      P(x, Y(h), 2, gy - Y(h), '#c9d9e8');
-      P(x, Y(h) - 2, 1, 2, '#c9d9e8');
-    }
-    o.ebene(3);
-    /* nahe Türme: schlank und weiß, Fenster blau, Kuppel und Nadel, oben funkelt ein Stern */
-    const xs = [];
-    for (let i = 0, x = 6; x < W + 6; i++, x += 21) {
-      const w = i % 2 ? 7 : 5,
-        h = 15 + kulH(i, 4) * 10,
-        y0 = Y(h),
-        kup = i % 2 ? '#3f6fb0' : '#d9a441';
-      xs.push([x, w, h]);
-      P(x, y0, w, gy - y0, '#f4f1e6');
-      P(x + w - 1, y0, 1, gy - y0, '#d6d2c4');
-      P(x - 1, y0 + 4, w + 2, 1, '#d9a441'); /* Balkonring */
-      for (let y = y0 + 6; y < gy - 4; y += 6) for (let k = 1; k < w - 1; k += 2) P(x + k, y, 1, 3, '#6fa8dc');
-      for (let r = 0; r < 3; r++) P(x + r, y0 - 1 - r, w - r * 2, 1, kup);
-      P(x + (w >> 1), y0 - 8, 1, 5, '#d9a441');
-      if (Math.sin(t * 2.2 + i * 1.9) > 0.3) {
-        P(x + (w >> 1) - 1, y0 - 9, 3, 1, '#ffffff');
-        P(x + (w >> 1), y0 - 10, 1, 3, '#ffffff');
+      /* Vulkan mit glühender Spur */
+      const vx = Math.round(W * 0.28);
+      for (let r = 0; r < 18; r += o.s) {
+        const hw = 4 + r * 1.6;
+        P(vx - hw, Y(22) + r, hw * 2, o.s, '#3a2220');
       }
-    }
-    /* Bogengang von Turm zu Turm */
-    const ay = Y(8);
-    for (let i = 0; i + 1 < xs.length; i++) {
-      const a = xs[i][0] + xs[i][1],
-        b = xs[i + 1][0];
-      P(a, ay, b - a, 1, '#f4f1e6');
-      P(a, ay + 1, b - a, 1, '#d6d2c4');
-      for (let x = a + 2; x < b - 1; x += 4) {
-        P(x, ay + 2, 1, gy - ay - 2, '#e8e4d6');
-        P(x - 1, ay + 2, 3, 1, '#e8e4d6');
+      P(vx - 4, Y(22), 8, 1, '#5a2a1c');
+      for (let k = 0; k < 10; k++) o.P(vx - 1 + Math.round(Math.sin(k * 0.9) * 1.5), Y(22) + 1 + k * 1.5, 1, 1.5, k < 4 ? '#e8742c' : '#a0401c');
+      for (let x = 0; x < W; x += o.s) {
+        const h2 = 7 + 3 * Math.sin(x * 0.07 + 1) + 2 * Math.sin(x * 0.23) + (kulH(Math.floor(x * 2), 4) < 0.15 ? 1 : 0);
+        P(x, Y(h2), o.s, gy - Y(h2), '#2a1a16');
+        o.d(x, Y(h2), 0.5, 0.5, '#4a2a22');
       }
-    }
-    /* Bäume im Hof */
-    for (let x = 16; x < W; x += 21) {
-      P(x, gy - 4, 1, 4, '#8a6a44');
-      P(x - 2, gy - 8, 5, 4, '#6fae5a');
-      P(x - 1, gy - 9, 3, 1, '#8fc878');
-    }
-    o.ebene(0);
-    o.boden('#e8e2d0', '#ffffff');
-    for (let x = 0; x < W; x += 6) P(x, gy + 1, 1, o.H - gy, '#d6d2c4');
-  },
-  werk(o) {
-    const { P, W, H, gy, t } = o;
-    /* weißer Marmor mit Goldleiste, Bogenfenster ins Licht */
-    P(0, 0, W, H, '#e8e4d6');
-    for (let x = 0; x < W; x += 14) P(x, 0, 1, gy, '#d6d2c4');
-    P(0, 2, W, 1, '#d9a441');
-    for (let i = 0, x = 8; x < W; i++, x += 28) {
-      P(x, 8, 7, gy - 12, '#b4d6ef');
-      P(x + 1, 6, 5, 2, '#b4d6ef');
-      P(x + 2, 5, 3, 1, '#b4d6ef');
-      P(x + 3, 6, 1, gy - 10, '#f4f1e6');
-      o.a(0.25 + 0.1 * Math.sin(t * 0.8 + i));
-      for (let y = 0; y < 10; y++) P(x + 7 + y * 0.6, gy - 10 + y, 4, 1, '#ffffff'); /* Licht fällt herein */
-      o.a(1);
-    }
-    o.boden('#d6d2c4', '#ffffff');
-  }
-});
-
-/* ══ Welkender Hain: sterbender Wald – kahle Bäume, Wurzelhöhlen, Irrlichter, Nebel ══ */
-regKulisse('gr', {
-  platz(o) {
-    const { P, W, gy, t, Y } = o;
-    o.sky(['#1a2018', '#222a1e', '#2e3424', '#3c3c28', '#4c4228', '#5e4a2a']);
-    kulSterne(o, '#c8d4b0', 0, 0.3);
-    kulVoegel(o, '#0c0e0a'); /* Krähen */
-    o.ebene(1);
-    for (let x = 2; x < W; x += 7) {
-      const h = 14 + kulH(x, 1) * 12;
-      P(x, Y(h), 1 + (kulH(x, 2) < 0.4 ? 1 : 0), gy - Y(h), '#161a12'); /* ferne Stämme */
-    }
-    o.ebene(2);
-    /* Nebel zieht */
-    o.a(0.22);
-    for (let x = 0; x < W; x += 2) P(x, Y(8) + Math.round(Math.sin(x * 0.11 + t * 0.4) * 1.5), 2, 3, '#9aa48a');
-    o.a(1);
-    o.ebene(3);
-    /* Ast: schräge Stufen nach links oder rechts oben */
-    const ast = (x, y, d, n, c) => {
-      for (let k = 0; k < n; k++) P(x + d * k, y - Math.round(k * 0.8), 1, 1, c);
-    };
-    for (let i = 0, x = 12; x < W + 8; i++, x += 29) {
-      const h = 19 + kulH(i, 3) * 6,
-        y0 = Y(h);
-      P(x, y0, 4, gy - y0, '#2e2418');
-      P(x, y0, 1, gy - y0, '#44341f');
-      ast(x, y0 + 2, -1, 9, '#2e2418');
-      ast(x + 3, y0 + 1, 1, 10, '#2e2418');
-      ast(x - 4, y0 - 1, -1, 4, '#2e2418');
-      ast(x + 3, Y(h * 0.6), 1, 7, '#2e2418');
-      ast(x, Y(h * 0.5), -1, 6, '#2e2418');
-      P(x + 1, y0 - 3, 1, 3, '#2e2418');
-      /* letzte Blätter; eines fällt */
-      P(x - 7, y0 - 3, 1, 1, '#c96f2a');
-      P(x + 11, y0 - 5, 1, 1, '#d9a441');
-      P(x + 8, Y(h * 0.6) - 5, 1, 1, '#c96f2a');
-      const p = (t * 0.12 + i * 0.37) % 1;
-      P(x + 9 + Math.sin(p * 9) * 3, y0 + p * (gy - y0), 1, 1, '#c96f2a');
-      /* Wurzeln und Höhle, darin Glimmen */
-      P(x - 4, gy - 2, 12, 2, '#2e2418');
-      P(x - 6, gy - 1, 16, 1, '#2e2418');
-      P(x, gy - 5, 4, 5, '#0e0c08');
-      o.a(0.4 + 0.3 * Math.sin(t * 1.3 + i * 2));
-      P(x + 1, gy - 3, 2, 2, '#8fe0a0');
-      o.a(1);
-      P(x + 9, gy - 2, 1, 2, '#d8cfb8'); /* Pilz */
-      P(x + 8, gy - 3, 3, 1, '#8fe0a0');
-    }
-    o.ebene(2);
-    /* Irrlichter treiben */
-    for (let k = 0; k < Math.max(3, Math.round(W / 34)); k++) {
-      const wx = ((k * 37 + 20 + Math.sin(t * 0.3 + k * 2) * 14 + W) % W) | 0,
-        wy = Y(9 + 5 * Math.sin(t * 0.5 + k * 1.7));
-      o.a(0.18 + 0.1 * Math.sin(t * 3 + k));
-      P(wx - 1, wy - 1, 3, 3, '#aef0c8');
-      o.a(0.7 + 0.3 * Math.sin(t * 3 + k));
-      P(wx, wy, 1, 1, '#e8fff0');
-      o.a(1);
-    }
-    o.ebene(0);
-    o.boden('#2a2a1a', '#3a3a22');
-    for (let x = 4; x < W; x += 9) if (kulH(x, 5) < 0.5) P(x, gy + 1, 1, 1, '#c96f2a');
-  },
-  werk(o) {
-    const { P, W, H, gy, t } = o;
-    /* im hohlen Stamm: Rinde in Fasern, Wurzeln, leuchtende Pilze */
-    P(0, 0, W, H, '#221a10');
-    for (let x = 0; x < W; x += 2) P(x, 0, 1, gy, kulH(x, 1) < 0.5 ? '#2e2418' : '#261e12');
-    for (let x = 14; x < W; x += 31) {
-      for (let k = 0; k < 9; k++) P(x + k, gy - 9 + k, 2, 9 - k, '#3a2c1a'); /* Wurzel */
-      o.a(0.6 + 0.4 * Math.sin(t * 1.6 + x));
-      P(x + 12, 9, 3, 1, '#8fe0a0');
-      P(x + 13, 10, 1, 2, '#d8cfb8');
-      P(x - 4, 16, 2, 1, '#8fe0a0');
-      o.a(1);
-    }
-    o.boden('#1e180e', '#3a3a22');
-  }
-});
-
-/* ══ Moorbrut: Moor im Nebel – Schilfhütten auf Pfählen, Stege, Tümpel, Rattenlöcher im Schlamm ══ */
-regKulisse('mb', {
-  platz(o) {
-    const { P, W, gy, t, Y } = o;
-    o.sky(['#0f1a1a', '#152424', '#1c2e2c', '#263a34', '#33463a', '#465240']);
-    o.a(0.5);
-    P(W - 18, 4, 5, 5, '#c8d4b8'); /* Mond im Dunst */
-    o.a(1);
-    kulWolken(o, '#0c1414', 0.6);
-    o.ebene(1);
-    /* tote Bäume fern */
-    for (let x = 9; x < W; x += 23) {
-      const h = 12 + kulH(x, 4) * 8;
-      P(x, Y(h), 1, gy - Y(h), '#121a18');
-      for (let k = 0; k < 5; k++) P(x + (kulH(x, 5) < 0.5 ? k : -k), Y(h * 0.7) - k, 1, 1, '#121a18');
-    }
-    o.ebene(2);
-    /* Nebelbänke */
-    for (let b = 0; b < 2; b++) {
-      o.a(0.2);
-      for (let x = 0; x < W; x += 2) P(x, Y(6 + b * 5) + Math.round(Math.sin(x * 0.09 + t * (0.3 + b * 0.2) + b * 3) * 1.5), 2, 2, '#a8b8a0');
-    }
-    o.a(1);
-    o.ebene(3);
-    /* Steg auf Pfosten verbindet die Hütten */
-    P(0, gy - 4, W, 1, '#3a3420');
-    for (let x = 3; x < W; x += 10) P(x, gy - 4, 1, 4, '#2e2a1a');
-    /* Schilfhütten auf Pfählen, im Eingang warmes Licht */
-    for (let i = 0, x = 18; x < W + 8; i++, x += 36) {
-      const py = gy - 5,
-        hh = gy - Y(9) - 2;
-      P(x - 6, py, 1, 5, '#2e2a1a');
-      P(x + 5, py, 1, 5, '#2e2a1a');
-      P(x - 7, py - 1, 14, 1, '#3a3420');
-      P(x - 6, py - 1 - hh, 12, hh, '#6b6234');
-      for (let k = -5; k < 6; k += 2) P(x + k, py - 1 - hh, 1, hh, '#8a8044');
-      for (let r = 0; r < 5; r++) P(x - 8 + r * 2, py - 2 - hh - r, 16 - r * 4, 1, r % 2 ? '#5a5228' : '#4a4424');
-      P(x - 1, py - 6, 3, 5, '#14100c');
-      o.a(0.6 + 0.3 * Math.sin(t * 5 + i));
-      P(x, py - 4, 1, 2, '#e8a040');
-      o.a(1);
-      for (let k = 0; k < 5; k++) P(x + 7, py - 1 + k, 2, 1, k % 2 ? '#3a3420' : '#2e2a1a'); /* Leiter */
-    }
-    o.ebene(0);
-    /* Schlamm, Tümpel mit Lichtreflexen */
-    o.boden('#2a2a1c', '#3a3a26');
-    for (let i = 0, x = 4; x < W; i++, x += 19) {
-      P(x, gy + 1, 9, 2, '#1e3a3a');
-      if (Math.sin(t * 1.5 + i * 2) > 0) P(x + 2 + (i % 3), gy + 1, 2, 1, '#4a7a70');
-    }
-    kulSterne(o, '#d8e060', 0.55, 0.95); /* Glühwürmchen */
-    /* Rohrkolben wiegen sich */
-    for (let x = 2; x < W; x += 5) {
-      if (kulH(x, 7) > 0.3) continue;
-      const s = Math.round(Math.sin(t * 1.2 + x) * 0.7),
-        h = 5 + Math.floor(kulH(x, 8) * 4);
-      P(x, gy - h + 2, 1, h, '#4a5a2a');
-      P(x + s, gy - h, 1, 2, '#5a3a1e');
-    }
-    /* Schlammwall mit Rattenlöchern: Augen blinzeln, ab und zu huscht eine Ratte heraus */
-    for (let i = 0, x = 34; x < W; i++, x += 72) {
-      P(x - 1, gy - 2, 14, 2, '#3a3424');
-      P(x + 1, gy - 4, 10, 2, '#3a3424');
-      P(x + 3, gy - 5, 6, 1, '#463e2a');
-      [2, 7].forEach((dx, k) => {
-        P(x + dx, gy - 3, 3, 3, '#0a0806');
-        if (Math.sin(t * 0.9 + i * 3 + k * 2) > 0.2 && Math.floor(t * 3 + k) % 9) {
-          P(x + dx, gy - 2, 1, 1, '#e8d060');
-          P(x + dx + 2, gy - 2, 1, 1, '#e8d060');
+      /* ferne Wachtürme */
+      for (let x = 30; x < W; x += 70 + Math.floor(kulH(x, 5) * 50)) {
+        const h = Y(9 + kulH(x, 6) * 3);
+        P(x, h, 3, gy - h, '#22141a');
+        P(x - 1, h - 1, 5, 1, '#22141a');
+        o.d(x - 1, h - 1.5, 0.5, 0.5, '#22141a');
+        o.d(x + 3.5, h - 1.5, 0.5, 0.5, '#22141a');
+      }
+    },
+    nah(o, L) {
+      const { P, W, gy, Y, d } = o;
+      /* Ringmauer mit schiefen Zinnen, Wehrgang-Brüstung aus Holz, Schießscharten */
+      const my = Y(12);
+      orBloecke(o, 0, my, W, gy - my, 1);
+      for (let x = 0; x < W; x += 4) {
+        const sch = kulH(x, 6) < 0.3 ? 1 : 0;
+        P(x, my - 2 - sch, 2.5, 2 + sch, OR_K.st[2]);
+        d(x, my - 2 - sch, 2.5, 0.5, OR_K.st[3]);
+        d(x + 2, my - 2 - sch, 0.5, 2 + sch, OR_K.st[0]);
+      }
+      P(0, my, W, 1, OR_K.st[0]);
+      for (let x = 9; x < W; x += 15 + Math.floor(kulH(x, 2) * 9)) {
+        P(x, my + 3, 1, 3, '#100c0a');
+        d(x - 0.5, my + 2.5, 2, 0.5, OR_K.st[3]);
+      }
+      /* Stützbalken schräg an der Mauer */
+      for (let x = 20; x < W; x += 57 + Math.floor(kulH(x, 8) * 30))
+        for (let k = 0; k < gy - my - 2; k++) P(x + k * 0.5, my + 2 + k, 1.5, 1, k % 3 ? OR_K.holz[1] : OR_K.holz[2]);
+      /* Türme */
+      L.tuerme.forEach(T => {
+        const { x, w, h } = T,
+          ty = Y(h);
+        orBloecke(o, x, ty, w, gy - ty, T.i + 3);
+        d(x, ty, 0.5, gy - ty, OR_K.st[3]);
+        P(x + w - 1, ty, 1, gy - ty, '#00000033');
+        /* Wehrgang aus Holz, auskragend */
+        P(x - 1.5, ty + 2, w + 3, 2, OR_K.holz[1]);
+        for (let k = 0; k < w + 3; k += 1.5) d(x - 1.5 + k, ty + 2, 0.5, 2, OR_K.holz[0]);
+        d(x - 1.5, ty + 2, w + 3, 0.5, OR_K.holz[2]);
+        for (let k = 0; k < 3; k++) P(x - 1 + k * (w / 2 + 0.5), ty + 4, 0.5, 2.5 - k * 0.5, OR_K.holz[0]); /* Streben */
+        if (T.dach) {
+          /* spitzes Holzdach mit Brettern */
+          for (let r = 0; r < 7; r++) P(x - 1 + r * 0.8, ty - 1 - r, w + 2 - r * 1.6, 1, r % 2 ? OR_K.holz[1] : OR_K.holz[2]);
+          P(x + w / 2 - 0.5, ty - 10, 1, 3, OR_K.holz[0]);
+        } else
+          for (let k = 0; k < w; k += 3.5) {
+            const z = kulH(T.i, k) < 0.4 ? 1 : 0;
+            P(x + k, ty - 2 - z, 2.5, 2 + z, OR_K.st[2]);
+            d(x + k, ty - 2 - z, 2.5, 0.5, OR_K.st[3]);
+          }
+        /* zwei Fensterschlitze mit hellem Sturz und ein Spieß mit Schädel */
+        [ty + 8, ty + Math.round((gy - ty) * 0.6)].forEach(yy => {
+          P(x + w / 2 - 0.5, yy, 1, 2.5, '#100c0a');
+          d(x + w / 2 - 1, yy - 0.5, 2, 0.5, OR_K.st[3]);
+        });
+        orSchaedel(o, x + w + 1, ty - 6);
+        /* Spieße an der Mauerkrone */
+        for (let k = 0; k < 3; k++) P(x - 2 + k * 0.5, ty + 4 + k * 0.5, 1, 0.5, '#8f949e');
+      });
+      /* Tore mit Fallgitter und zwei Hauern */
+      L.tore.forEach(T => {
+        const gx = T.x + T.w + 8,
+          gw = 10;
+        P(gx - 1, gy - 12, gw + 2, 12, OR_K.st[0]);
+        P(gx, gy - 11, gw, 11, '#120c0a');
+        P(gx + 1, gy - 12.5, gw - 2, 1.5, '#120c0a');
+        for (let k = 1; k < gw; k += 2) P(gx + k, gy - 11, o.s, 10, '#4a4640');
+        for (let yy = gy - 9; yy < gy - 1; yy += 2.5) P(gx, yy, gw, o.s, '#4a4640');
+        for (let k = 0; k < 5; k++) {
+          P(gx - 2 + k * 0.3, gy - 13 + k, 1, 1, OR_K.knochen); /* Hauer */
+          P(gx + gw + 1 - k * 0.3, gy - 13 + k, 1, 1, OR_K.knochen);
         }
       });
-      const p = (t * 0.09 + i * 0.41) % 1;
-      if (p < 0.25 && typeof bspr === 'function') {
-        const q = p / 0.25,
-          rx = x + 12 + (q < 0.5 ? q * 2 : 2 - q * 2) * 16;
-        bspr(o.g, BSPR.mouse[Math.floor(t * 8) % 2], Math.round(o.sx(rx) * o.u), Math.round(gy * o.u) - 3, { x: '#4a4034', o: '#e8d060', l: '#2a241c', t: '#6a5a48' }, q >= 0.5);
+      /* Schlamm mit Pfützen, Steinen und Knochen */
+      o.boden('#3a2e22', '#4a3b28');
+      o.raster(0, gy + 1, W, 0.5, '#2e241a');
+      for (let x = 2; x < W; x += 5 + Math.floor(kulH(x, 9) * 9)) {
+        const v = kulH(x, 10);
+        if (v < 0.25) {
+          P(x, gy + 1.5, 6, 1, '#2a2a2e');
+          d(x + 1, gy + 1.5, 3, 0.5, '#5a4a4a');
+        } else if (v < 0.45) {
+          P(x, gy + 2, 2, 1, '#55504a');
+          d(x, gy + 2, 1, 0.5, '#6a645c');
+        } else if (v < 0.5) {
+          d(x, gy + 1.5, 2, 0.5, '#a8a090'); /* Knochen */
+          d(x - 0.5, gy + 1.5, 0.5, 0.5, '#a8a090');
+        }
       }
+      /* Pfähle mit Schädeln zwischen den Türmen */
+      for (let x = 14; x < W; x += 41 + Math.floor(kulH(x, 12) * 40)) orSchaedel(o, x, gy - 10);
+    },
+    leben(o, L) {
+      const { P, gy, Y, t } = o;
+      L.tuerme.forEach(T => {
+        const ty = Y(T.h),
+          cx = T.x + T.w / 2;
+        /* Feuerkorb oder Banner, je Turm anders */
+        if (!T.dach) {
+          o.schein(cx, ty - 4, 11, 0.55 + 0.2 * Math.sin(t * 9 + T.i));
+          P(cx - 1.5, ty - 2.5, 3, 1, '#3a3632');
+          o.flamme(cx, ty - 2.5, T.i);
+        }
+        /* Banner unter dem Wehrgang, links oder rechts vom Fenster */
+        kulBanner(o, T.x + (T.r < 0.5 ? 3 : T.w - 3), ty + 4, 3, 9, [OR_K.rot[1], '#1a1210', OR_K.rot[2]], T.i);
+        /* Schießscharten glimmen */
+        [ty + 8, ty + Math.round((gy - ty) * 0.6)].forEach((yy, k) => {
+          if (Math.sin(t * 0.7 + T.i * 2 + k) > 0.3) {
+            o.a(0.7);
+            P(T.x + T.w / 2 - 0.5, yy + 0.5, 1, 1.5, '#e8742c');
+            o.a(1);
+          }
+        });
+      });
+      /* Fackeln an den Toren */
+      L.tore.forEach((T, i) => {
+        const gx = T.x + T.w + 8;
+        [gx - 3, gx + 12].forEach((x, k) => {
+          o.schein(x, gy - 9, 7, 0.5 + 0.2 * Math.sin(t * 8 + i + k));
+          P(x - 0.5, gy - 8, 1, 3, OR_K.holz[2]);
+          o.flamme(x, gy - 8, i + k);
+        });
+      });
     }
   },
-  werk(o) {
-    const { P, W, H, gy, t } = o;
-    /* Flechtwand aus Schilf, Lehmboden, unten ein Rattenloch */
-    P(0, 0, W, H, '#4a4424');
-    for (let y = 0; y < gy; y += 2) for (let x = (y % 4 ? 0 : 2) - 2; x < W; x += 4) P(x, y, 3, 1, kulH(x, y) < 0.5 ? '#6b6234' : '#8a8044');
-    for (let x = 16; x < W; x += 32) P(x, 0, 2, gy, '#2e2a1a');
-    o.boden('#2a2a1c', '#3a3a26');
-    for (let i = 0, x = Math.round(W * 0.27); x < W; i++, x += Math.round(W * 0.31)) {
-      P(x, gy - 4, 5, 4, '#0a0806');
-      P(x + 1, gy - 5, 3, 1, '#0a0806');
-      if (Math.sin(t * 0.8 + i * 2.5) > 0 && Math.floor(t * 3) % 8) {
-        P(x + 1, gy - 3, 1, 1, '#e8d060');
-        P(x + 3, gy - 3, 1, 1, '#e8d060');
+  werk: {
+    plan(o) {
+      return { balken: kulReihe(o, 14, 46, 24, 33) };
+    },
+    wand(o, L) {
+      const { P, W, gy, d } = o;
+      orBloecke(o, 0, 0, W, gy, 7, 4);
+      /* Stützbalken mit Querholz und Nägeln */
+      L.balken.forEach(B => {
+        P(B.x, 0, 3, gy, OR_K.holz[1]);
+        d(B.x, 0, 0.5, gy, OR_K.holz[2]);
+        d(B.x + 2.5, 0, 0.5, gy, OR_K.holz[0]);
+        P(B.x - 3, 3, 9, 2, OR_K.holz[1]);
+        d(B.x - 3, 3, 9, 0.5, OR_K.holz[2]);
+        for (let y = 6; y < gy; y += 5) d(B.x + 1, y, 1, 0.5, '#8f949e');
+        /* daran: Kette, Schild oder gekreuzte Äxte */
+        const v = B.r;
+        if (v < 0.35) for (let y = 5; y < 14; y += 1) P(B.x + 4 + (y % 2 ? 0.5 : 0), y, 1, 0.5, y % 2 ? '#6b6e78' : '#8f949e');
+        else if (v < 0.7) {
+          const sx = B.x + 6;
+          P(sx, 7, 7, 8, OR_K.rot[0]);
+          P(sx + 1, 15, 5, 1, OR_K.rot[0]);
+          P(sx + 2, 16, 3, 1, OR_K.rot[0]);
+          d(sx, 7, 7, 0.5, OR_K.rot[2]);
+          P(sx + 2.5, 9, 2, 3, OR_K.knochen); /* Schädelzeichen */
+          d(sx + 2.5, 10, 0.5, 0.5, '#1a1210');
+          d(sx + 4, 10, 0.5, 0.5, '#1a1210');
+        } else
+          for (let k = 0; k < 9; k++) {
+            P(B.x + 5 + k, 7 + k, 1, 1, OR_K.holz[2]);
+            P(B.x + 13 - k, 7 + k, 1, 1, OR_K.holz[2]);
+            if (k < 3) {
+              P(B.x + 4 + k, 6, 1, 2.5, '#8f949e');
+              P(B.x + 12 + k, 6, 1, 2.5, '#8f949e');
+            }
+          }
+      });
+      o.boden('#2a2018', '#4a3b28');
+      o.raster(0, gy + 1, W, 0.5, '#1e1810');
+    },
+    leben(o, L) {
+      const { P, t } = o;
+      /* Fackeln an jedem zweiten Balken */
+      L.balken.forEach((B, i) => {
+        if (i % 2) return;
+        const x = B.x - 2;
+        o.schein(x, 12, 9, 0.5 + 0.2 * Math.sin(t * 8 + i));
+        P(x - 0.5, 12, 1, 4, OR_K.holz[2]);
+        P(x - 1, 14, 2, 1, '#55504a');
+        o.flamme(x, 12, i);
+      });
+      /* ein langes Banner in der Mitte */
+      const bx = Math.round(o.W * 0.47);
+      for (let j = 0; j < 12; j++) P(bx + Math.round(Math.sin(t * 1.5 + j * 0.4) * (j / 11) * 2) / 2, 1 + j, 7, 1, j === 4 || j === 5 ? '#1a1210' : OR_K.rot[1]);
+    }
+  }
+});
+
+/* Autobattler · Kulisse der Barbaren (Ebenen und Werkzeug: inhalt/voelker/alle/42-kulissen.js)
+   Platz: Fellzelte vor verschneiten Bergen in der Abenddämmerung – fern Gipfel mit Schneekappen, davor Tannenwald,
+   vorn große Zelte aus Häuten mit Nähten und Fellsaum, Schädelpfähle, Holzstapel, Schneereste.
+   Rauch steigt aus den Zelten, über den Bergen Sterne und Vögel.
+   Werk: im Fellzelt – Häute in Bahnen mit Nähten, Stangen, Felle am Boden, ein Geweih an der Stange. */
+const BA_K = { fell: ['#5a4430', '#6b5238', '#7a5e40', '#8a6a44'], saum: '#c9b28a', holz: ['#2a2018', '#3a2a1c', '#4e3a24'], schnee: ['#9a96b0', '#c9c4d6', '#e8e4f0'] };
+/* Fellzelt: Kegel aus Hautbahnen mit Nähten, Stangen ragen oben heraus; (x, gy) = Mitte am Boden */
+function baZelt(o, x, gy, w, zh, k) {
+  const { P, d } = o,
+    [f0, f1, f2, f3] = BA_K.fell;
+  for (let r = 0; r < zh; r += o.s) {
+    const hw = Math.max(0.5, Math.round((((zh - r) / zh) * w) / o.s) * o.s);
+    P(x - hw, gy - o.s - r, hw * 2, o.s, f1);
+    /* Bahnen: senkrechte Nähte, links Licht, rechts Schatten */
+    for (let b = -2; b <= 2; b++) d(x + b * hw * 0.4, gy - o.s - r, 0.5, 0.5, b === 0 ? f0 : f2);
+    d(x - hw, gy - o.s - r, 0.5, 0.5, f3);
+    P(x + hw - 1, gy - o.s - r, 1, o.s, f0);
+  }
+  /* Flicken aus anderem Fell */
+  for (let i = 0; i < 3; i++) {
+    const py = gy - 3 - kulH(k, i) * zh * 0.6,
+      px = x + (kulH(i, k) - 0.5) * w * 0.8 * ((gy - py) / zh < 0.5 ? 1 : 0.5);
+    P(px - 1, py, 2.5, 2, i % 2 ? f2 : f0);
+    d(px - 1, py, 2.5, 0.5, f3);
+  }
+  P(x - w, gy - 2, w * 2, 2, BA_K.saum); /* Fellsaum */
+  for (let i = -w; i < w; i += 1) d(i % 2 ? x + i : x + i + 0.5, gy - 0.5, 0.5, 0.5, '#a08a68');
+  /* Stangen oben */
+  const ty = gy - zh;
+  for (let k2 = 0; k2 < 4; k2++) {
+    P(x - 1.5 + k2 * 0.5, ty - 3 + k2 * 0.5, 0.5, 1, BA_K.holz[2]);
+    P(x + 1 - k2 * 0.5, ty - 3 + k2 * 0.5, 0.5, 1, BA_K.holz[2]);
+  }
+  /* Eingang, halb zurückgeschlagen */
+  P(x - 2, gy - 7, 4, 7, '#1a1210');
+  for (let r = 0; r < 6; r++) P(x + 0.5 + r * 0.3, gy - 7 + r, 2 - r * 0.3, 1, f2);
+}
+regKulisse('ba', {
+  platz: {
+    plan(o) {
+      return {
+        zelte: kulReihe(o, 18, 46, 26, 91).map(p => ({ ...p, w: 7 + Math.round(p.r * 3), zh: 13 + Math.round(p.q * 4) })),
+        pfahl: kulReihe(o, 40, 60, 50, 92)
+      };
+    },
+    himmel(o) {
+      o.sky(['#1c2038', '#252845', '#33304f', '#4a3a52', '#6b4a4c', '#8a5a44']);
+    },
+    luft(o) {
+      kulSterne(o, '#e8e2f0', 0, 0.3);
+      kulWolken(o, '#4a4460', 0.5, '#6a6080');
+      kulVoegel(o, '#14101c');
+    },
+    ferne(o) {
+      const { P, W, gy, Y } = o;
+      /* Gipfel mit Schneekappen, Licht von links */
+      for (let x = 0; x < W; x += o.s) {
+        const h = 14 + 6 * Math.sin(x * 0.07) + 4 * Math.sin(x * 0.19 + 1) + 2 * Math.sin(x * 0.5),
+          hl = 14 + 6 * Math.sin((x - 1) * 0.07) + 4 * Math.sin((x - 1) * 0.19 + 1) + 2 * Math.sin((x - 1) * 0.5),
+          y = Y(h);
+        P(x, y, o.s, gy - y, h > hl ? '#423c5a' : '#353048');
+        if (h > 16) {
+          const sn = Math.min(4, (h - 16) * 1.2 + 1);
+          P(x, y, o.s, sn, h > hl ? BA_K.schnee[2] : BA_K.schnee[1]);
+          if (kulH(Math.floor(x * 2), 4) < 0.4) o.d(x, y + sn, 0.5, 0.5, BA_K.schnee[0]);
+        }
+      }
+      /* Tannenwald */
+      for (let x = -2; x < W; x += 2.5 + kulH(Math.floor(x), 7) * 2) {
+        const h = 6 + kulH(Math.floor(x * 3), 8) * 5,
+          y0 = Y(h);
+        for (let r = 0; r < gy - y0; r += o.s) {
+          const hw = Math.min(2.5, 0.5 + r * 0.35 - (Math.floor(r) % 2) * 0.3);
+          P(x - hw, y0 + r, hw * 2, o.s, '#1e2228');
+        }
+        o.d(x - 0.5, y0, 0.5, 1, '#2e3440');
+      }
+    },
+    nah(o, L) {
+      const { P, W, gy, Y, d } = o;
+      /* Holzstapel und Schädelpfähle */
+      L.pfahl.forEach(p => {
+        const tx = p.x,
+          h = Y(11 + p.r * 4);
+        P(tx, h, 1, gy - h, '#4a3520');
+        d(tx, h, 0.5, gy - h, '#5e4428');
+        P(tx - 1, h - 3, 3, 3, '#e8e2d0');
+        d(tx - 1, h - 1, 3, 0.5, '#b8b0a0');
+        P(tx - 0.5, h - 2, 0.5, 1, '#1a1210');
+        P(tx + 1, h - 2, 0.5, 1, '#1a1210');
+        P(tx - 2, h - 5, 1, 2, '#e8e2d0'); /* Hörner */
+        P(tx + 2, h - 5, 1, 2, '#e8e2d0');
+        d(tx - 2.5, h - 5.5, 0.5, 1, '#e8e2d0');
+        d(tx + 3, h - 5.5, 0.5, 1, '#e8e2d0');
+        if (p.q < 0.5)
+          for (let k = 0; k < 3; k++) {
+            P(tx + 4, gy - 1.5 - k * 1.5, 7 - k, 1.5, k % 2 ? BA_K.holz[1] : BA_K.holz[2]);
+            d(tx + 4, gy - 1.5 - k * 1.5, 0.5, 1.5, '#8a6a44');
+          }
+      });
+      L.zelte.forEach(Z => baZelt(o, Z.x, gy, Z.w, gy - Y(Z.zh), Z.i));
+      o.boden('#4a3b28', '#5c4a30');
+      o.raster(0, gy + 1, W, 0.5, '#3e3020');
+      for (let x = 3; x < W; x += 4 + Math.floor(kulH(x, 2) * 8)) {
+        const v = kulH(x, 3);
+        if (v < 0.45) {
+          P(x, gy + 0.5, 3 + v * 4, 1, BA_K.schnee[1]); /* Schneereste */
+          d(x + 0.5, gy + 0.5, 2, 0.5, BA_K.schnee[2]);
+        } else if (v < 0.6) d(x, gy + 2, 1.5, 0.5, '#2a2018');
+      }
+    },
+    leben(o, L) {
+      const { P, t, gy, Y } = o;
+      /* Rauch steigt aus jeder Zeltspitze */
+      L.zelte.forEach(Z => {
+        const ty = Y(Z.zh) - 3;
+        for (let k = 0; k < 4; k++) {
+          const p = (t * 0.3 + k / 4 + Z.i * 0.2) % 1;
+          o.a(0.4 * (1 - p));
+          P(Z.x + Math.sin(p * 5 + k) * 2, ty - p * 10, 2, 2, '#9a94a0');
+          o.d(Z.x + Math.sin(p * 5 + k) * 2, ty - p * 10, 1, 0.5, '#c0bac8');
+        }
+        o.a(1);
+        /* Glut im Eingang */
+        o.a(0.5 + 0.3 * Math.sin(t * 6 + Z.i));
+        P(Z.x - 1, gy - 2, 2, 1.5, '#e8742c');
+        o.a(1);
+      });
+    }
+  },
+  werk: {
+    plan(o) {
+      return { stangen: kulReihe(o, 22, 40, 14, 93) };
+    },
+    wand(o, L) {
+      const { P, W, gy, d } = o;
+      /* im Fellzelt: Häute in Bahnen, Nähte aus Leder */
+      P(0, 0, W, gy, BA_K.fell[0]);
+      for (let x = 0; x < W; x += 9) {
+        const c = kulH(x, 1) < 0.5 ? BA_K.fell[1] : BA_K.fell[2];
+        P(x + 1, 0, 8, gy, c);
+        d(x + 1, 0, 0.5, gy, BA_K.fell[3]);
+        /* Fellstruktur: kurze Striche */
+        for (let y = 1; y < gy; y += 1.5) if (kulH(x + y * 3, 5) < 0.35) d(x + 2 + kulH(y, x) * 6, y, 1, 0.5, BA_K.fell[0]);
+        for (let y = 2; y < gy; y += 3) {
+          P(x, y, 1, 1, BA_K.saum);
+          d(x + 0.5, y + 1, 0.5, 0.5, BA_K.fell[0]);
+        }
+      }
+      L.stangen.forEach(p => {
+        P(p.x, 0, 2, gy, BA_K.holz[1]);
+        d(p.x, 0, 0.5, gy, BA_K.holz[2]);
+        if (p.r < 0.4) {
+          /* Geweih */
+          P(p.x - 4, 5, 10, 1, '#d8cfb8');
+          for (let k = 0; k < 3; k++) {
+            P(p.x - 4 + k * 1.5, 3 - k, 1, 2, '#d8cfb8');
+            P(p.x + 5 - k * 1.5, 3 - k, 1, 2, '#d8cfb8');
+          }
+        } else if (p.r < 0.7) {
+          /* Rundschild */
+          P(p.x - 3, 6, 8, 6, '#7a2e2c');
+          P(p.x - 2, 5, 6, 8, '#7a2e2c');
+          P(p.x, 8, 2, 2, '#8f949e');
+          d(p.x - 2, 5, 6, 0.5, '#9c3f3a');
+        }
+      });
+      o.boden('#3a2a1c', '#8a6a44');
+      for (let x = 30; x < W; x += 37) {
+        P(x, gy, 12, 1, BA_K.saum); /* Felle am Boden */
+        d(x + 1, gy, 10, 0.5, '#e0d0b0');
       }
     }
   }
 });
 
-/* ══ Sonnenreich: Stufentempel aus Sandstein im grellen Mittagslicht ══ */
-regKulisse('sr', {
-  platz(o) {
-    const { P, W, gy, t, Y } = o;
-    o.sky(['#58b0e4', '#7cc4ec', '#a8d8f0', '#d4e8e4', '#f4ecc0', '#fbe08a']);
-    /* Sonne mit pulsierendem Strahlenkranz */
-    const sx = Math.round(W * 0.5),
-      sr = 4,
-      sy = Math.max(sr + 3, Y(24));
-    o.a(0.25 + 0.1 * Math.sin(t * 1.5));
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * Math.PI * 2 + t * 0.1;
-      for (let d = sr + 2; d < sr + 7; d++) P(sx + Math.cos(a) * d, sy + Math.sin(a) * d, 1, 1, '#fff6c0');
-    }
-    o.a(1);
-    for (let r = -sr; r <= sr; r++) {
-      const hw = Math.round(Math.sqrt(sr * sr - r * r));
-      P(sx - hw, sy + r, hw * 2 + 1, 1, '#fffbe0');
-    }
-    kulWolken(o, '#ffffff', 0.5);
-    kulVoegel(o, '#5a3a1e'); /* Geier */
-    o.ebene(1);
-    for (let x = 0; x < W; x += 2) P(x, Y(4 + 2 * Math.sin(x * 0.05) + Math.sin(x * 0.13)), 2, 8, '#e8cc8c'); /* Dünen */
-    o.ebene(3);
-    /* Stufentempel: fünf Stufen, Treppe in der Mitte, Schrein mit Golddach */
-    for (let i = 0, x = 26; x < W + 24; i++, x += 54) {
-      const n = 5,
-        sh = Math.max(2, Math.round((gy - Y(17)) / n));
-      for (let s = 0; s < n; s++) {
-        const hw = 21 - s * 4,
-          y = gy - (s + 1) * sh;
-        P(x - hw, y, hw * 2, sh, '#d8b46a');
-        P(x - hw, y, hw * 2, 1, '#f0d890');
-        P(x + hw - 2, y + 1, 2, sh - 1, '#b08a48');
-        for (let k = -hw + 2; k < hw - 3; k += 4) if (Math.abs(k) > 2) P(x + k, y + 1 + (sh > 2 ? 1 : 0), 1, 1, '#b08a48');
+/* Autobattler · Kulisse der Dunkelelfen (Ebenen und Werkzeug: inhalt/voelker/alle/42-kulissen.js)
+   Platz: filigrane, dunkle Stadt bei Nacht – fern ein Wald aus Nadeltürmen, vorn schlanke Türme mit Dornen,
+   Spitzbogenfenstern und Zinnen wie Klingen, schmale Brücken mit Laternen, ein Geländer am Rand des Platzes.
+   Fenster und Laternen glimmen violett und türkis, über allem der Sichelmond.
+   Werk: glatte dunkle Wand mit Spitzbogen-Nischen, darin kaltes Licht, feine Ranken als Ritzung. */
+const DE_K = { st: ['#120e1e', '#1a1428', '#2c2244', '#3e3060'], licht: ['#c64bd8', '#4bd8c6'] };
+regKulisse('de', {
+  platz: {
+    plan(o) {
+      const tuerme = kulReihe(o, 7, 18, 12, 21).map(p => ({ ...p, w: 4 + Math.round(p.r * 3), h: 15 + p.q * 11 }));
+      return { tuerme };
+    },
+    himmel(o) {
+      const { P } = o;
+      o.sky(['#07060f', '#0d0a1a', '#150f26', '#1f1433', '#2b1a40', '#3a2050']);
+      /* Sichelmond mit Hof */
+      const mx = Math.round(o.W * 0.18);
+      o.a(0.15);
+      for (let r = -7; r <= 7; r += o.s) P(mx - Math.sqrt(49 - r * r), 7 + r, 2 * Math.sqrt(49 - r * r), o.s, '#8a70b0');
+      o.a(1);
+      for (let r = -4; r <= 4; r += o.s) {
+        const hw = Math.sqrt(16 - r * r);
+        P(mx - hw, 7 + r, hw * 2, o.s, '#d8cfe8');
       }
-      const ty = gy - n * sh;
-      P(x - 1, ty, 3, gy - ty, '#f0d890');
-      for (let y = ty + 1; y < gy; y += 2) P(x - 1, y, 3, 1, '#c9a25a');
-      P(x - 3, ty - 4, 7, 4, '#d8b46a');
-      P(x - 1, ty - 3, 3, 3, '#3a2a14');
-      P(x - 4, ty - 5, 9, 1, '#e8b030');
-      P(x - 2, ty - 6, 5, 1, '#e8b030');
-      /* Obelisk mit Goldspitze und Palme daneben */
-      const ox = x + 27;
-      P(ox, Y(13), 2, gy - Y(13), '#d8b46a');
-      P(ox + 1, Y(13), 1, gy - Y(13), '#b08a48');
-      P(ox, Y(13) - 2, 2, 2, '#e8b030');
-      const px = ox - 7,
-        ph = gy - Y(9),
-        sw = Math.round(Math.sin(t * 0.9 + i) * 0.6);
-      for (let k = 0; k < ph; k++) P(px + (k > ph / 2 ? 1 : 0), gy - 1 - k, 1, 1, '#8a6a3a');
-      [-3, -2, 2, 3].forEach(d => P(px + 1 + d + sw, gy - ph - (Math.abs(d) === 3 ? 0 : 1), 1, 1, '#4a8a3a'));
-      P(px + sw, gy - ph - 2, 3, 1, '#5aa04a');
-      P(px - 3 + sw, gy - ph + 1, 1, 1, '#4a8a3a');
-      P(px + 5 + sw, gy - ph + 1, 1, 1, '#4a8a3a');
+      for (let r = -4; r <= 4; r += o.s) {
+        const hw = Math.sqrt(16 - r * r);
+        P(mx - hw + 2, 6 + r, hw * 2, o.s, '#0d0a1a');
+      }
+    },
+    luft(o) {
+      kulSterne(o, '#d8cfe8', 0, 0.45);
+      kulVoegel(o, '#05040a'); /* Fledermäuse */
+    },
+    ferne(o) {
+      const { P, W, gy, Y } = o;
+      for (let x = 1; x < W; x += 3 + kulH(x, 2) * 4) {
+        const h = 9 + kulH(Math.floor(x), 3) * 14,
+          y = Y(h);
+        P(x, y, 2, gy - y, '#120e1e');
+        P(x + 0.5, y - 3, 1, 3, '#120e1e');
+        o.d(x + 0.5, y - 5, 0.5, 2, '#120e1e');
+        if (kulH(Math.floor(x), 4) < 0.5) o.d(x + 0.5, y + 3, 0.5, 0.5, '#5a3a7a');
+      }
+    },
+    nah(o, L) {
+      const { P, W, gy, Y, d } = o,
+        [s0, s1, s2, s3] = DE_K.st;
+      const xs = L.tuerme;
+      /* Brücken zuerst (hinter den Türmen): feiner Bogen, Geländer */
+      for (let i = 0; i + 1 < xs.length; i++) {
+        const A = xs[i],
+          B = xs[i + 1],
+          by = Y(Math.min(A.h, B.h) * (0.45 + kulH(i, 8) * 0.3)),
+          x0 = A.x + A.w,
+          n = B.x - x0;
+        for (let k = 0; k < n; k += o.s) {
+          const yy = by - Math.round(Math.sin((k / n) * Math.PI) * 2 / o.s) * o.s;
+          P(x0 + k, yy, o.s, 1, s2);
+          d(x0 + k, yy - 1, 0.5, 0.5, s2); /* Geländer */
+          if (Math.floor(k * 2) % 4 === 0) d(x0 + k, yy - 1, 0.5, 1, s2);
+        }
+        A.bruecke = { x: x0 + Math.round(n / 2), y: by };
+      }
+      xs.forEach(T => {
+        const { x, w, h } = T,
+          y0 = Y(h);
+        P(x, y0, w, gy - y0, s1);
+        d(x, y0, 0.5, gy - y0, s3);
+        d(x + w - 0.5, y0, 0.5, gy - y0, s0);
+        /* Zinnen wie Klingen, dann Dach mit Nadel */
+        for (let k = 0; k < w; k += 1.5) P(x + k, y0 - 1.5, 0.5, 1.5, s1);
+        for (let r = 0; r < 4; r += o.s) P(x + r * w * 0.12, y0 - 2 - r, w - r * w * 0.24, o.s, s1);
+        P(x + w / 2 - 0.5, y0 - 10, 1, 5, s1);
+        d(x + w / 2 - 0.5, y0 - 12, 0.5, 2, s2);
+        /* Gesimse und Dornen */
+        for (let y = y0 + 5; y < gy - 3; y += 7) {
+          P(x - 0.5, y, w + 1, 0.5, s2);
+          P(x - 1, y + 1, 1, 0.5, s1);
+          P(x + w, y + 2, 1, 0.5, s1);
+          d(x - 1.5, y + 1.5, 0.5, 0.5, s1);
+          d(x + w + 1, y + 2.5, 0.5, 0.5, s1);
+        }
+        /* Spitzbogenfenster */
+        for (let k = 0, y = y0 + 2; y < gy - 5; k++, y += 5) {
+          P(x + w / 2 - 0.5, y, 1, 2.5, s0);
+          d(x + w / 2 - 0.5, y - 0.5, 0.5, 0.5, s0);
+        }
+      });
+      o.boden('#14101c', s2);
+      /* Platten mit feinen Fugen, Geländer am Rand des Platzes */
+      for (let x = 0; x < W; x += 5) d(x, gy + 1, 0.5, o.H - gy, '#1a1428');
+      P(0, gy - 3, W, 0.5, s2);
+      for (let x = 1; x < W; x += 3) {
+        P(x, gy - 3, 0.5, 3, s1);
+        d(x + 0.5, gy - 2.5, 1, 0.5, s1);
+        d(x + 1, gy - 2, 0.5, 0.5, s1);
+      }
+    },
+    leben(o, L) {
+      const { P, gy, Y, t } = o;
+      L.tuerme.forEach(T => {
+        const y0 = Y(T.h);
+        for (let k = 0, y = y0 + 2; y < gy - 5; k++, y += 5) {
+          const v = 0.55 + 0.45 * Math.sin(t * (0.7 + kulH(T.i, k) * 1.3) + T.i * 3 + k);
+          o.a(v);
+          P(T.x + T.w / 2 - 0.5, y + 0.5, 1, 2, kulH(T.i, k + 9) < 0.5 ? DE_K.licht[0] : DE_K.licht[1]);
+          o.a(1);
+        }
+        if (T.bruecke) {
+          const { x, y } = T.bruecke;
+          P(x, y + 1, 0.5, 1.5, DE_K.st[2]);
+          o.a(0.7 + 0.3 * Math.sin(t * 2 + T.i));
+          P(x - 0.5, y + 2.5, 1.5, 1, DE_K.licht[1]);
+          o.a(0.15);
+          P(x - 2, y + 1.5, 4, 3, DE_K.licht[1]);
+          o.a(1);
+        }
+      });
     }
-    o.ebene(0);
-    o.boden('#e0c080', '#f0d890');
-    for (let x = 5; x < W; x += 11) P(x, gy + 1 + (x % 2), 3, 1, '#c9a25a');
   },
-  werk(o) {
-    const { P, W, H, gy, t } = o;
-    /* Sandsteinquader, ein Band aus Zeichen, Sonnenscheibe als Relief */
-    P(0, 0, W, H, '#c9a25a');
-    for (let r = 0; r * 7 < gy; r++) for (let k = -1; k * 13 < W; k++) P(k * 13 + (r % 2 ? 6 : 0) + 1, r * 7 + 1, 12, 6, kulH(r, k) < 0.5 ? '#d8b46a' : '#e0be78');
-    P(0, 3, W, 5, '#b08a48');
-    for (let x = 2; x < W; x += 4) P(x, 4 + Math.floor(kulH(x, 3) * 2), 1 + Math.floor(kulH(x, 6) * 2), 2, '#3a2a14');
-    for (let x = Math.round(W * 0.48); x < W; x += W) {
+  werk: {
+    wand(o) {
+      const { P, W, gy, d } = o,
+        [s0, s1, s2] = DE_K.st;
+      P(0, 0, W, gy, s0);
+      for (let x = 0; x < W; x += 12) {
+        P(x, 0, 1, gy, s1);
+        d(x + 1, 0, 0.5, gy, '#0a0812');
+      }
+      /* Spitzbogen-Nischen */
+      for (let i = 0, x = 6; x < W; i++, x += 24) {
+        P(x, 6, 5, gy - 10, '#0a0812');
+        P(x + 1, 4, 3, 2, '#0a0812');
+        P(x + 2, 2, 1, 2, '#0a0812');
+        d(x - 0.5, 6, 0.5, gy - 10, s2);
+        d(x + 0.5, 4, 0.5, 2, s2);
+        d(x + 1.5, 2, 0.5, 2, s2);
+        /* Ranken als Ritzung zwischen den Nischen */
+        for (let k = 0; k < 10; k++) d(x + 12 + Math.sin(k * 0.8) * 2, 4 + k * 1.5, 0.5, 0.5, s2);
+      }
+      P(0, 0, W, 1, s2);
+      o.boden('#0d0a16', s2);
+    },
+    leben(o) {
+      const { P, W, gy, t } = o;
+      for (let i = 0, x = 6; x < W; i++, x += 24) {
+        o.a(0.5 + 0.3 * Math.sin(t * 1.4 + i));
+        P(x + 2, 8, 1, 4, i % 2 ? DE_K.licht[0] : DE_K.licht[1]);
+        o.a(0.12);
+        P(x, 6, 5, gy - 10, i % 2 ? DE_K.licht[0] : DE_K.licht[1]);
+        o.a(1);
+      }
+    }
+  }
+});
+
+/* Autobattler · Kulisse der Zwerge (Ebenen und Werkzeug: inhalt/voelker/alle/42-kulissen.js)
+   Platz: blockige Steinhalle, hohe Säulen in drei Tiefen bis weit in die Ferne. Hinten Glut am Ende der Halle und
+   kleine dunkle Säulen (gleiten leicht), vorn breite Säulen aus Quadern mit Kapitell, Sockel, Runenband und Banner,
+   Deckenbalken, Bodenplatten. Feuerschalen brennen, die Runen glimmen.
+   Werk: große Quader, Wandpfeiler, ein Band aus Runen, Werkzeug an Haken. */
+const ZW_K = { st: ['#1a1b22', '#24262e', '#2a2c35', '#383b46', '#444752', '#5c606c'], rune: '#5fb4e8', gold: '#c9a24a', blau: '#3a5f8a' };
+regKulisse('zw', {
+  platz: {
+    plan(o) {
+      return { saeulen: kulReihe(o, 9, 27, 0, 31), schalen: kulReihe(o, 22, 54, 0, 32) };
+    },
+    /* Hintergrund der Halle: dunkle Rückwand, Glut am fernen Ende */
+    himmel(o) {
+      const { P, W, gy, Y } = o;
+      P(0, 0, W, gy, '#101116');
+      o.raster(0, Y(14), W, 4, '#181a22');
+      /* Treppe im Fernen */
+      for (let k = 0; k < 6; k++) P(W / 2 - 14 + k * 2, Y(6) + k, 28 - k * 4, 1, k % 2 ? '#1d1f26' : '#24262e');
+    },
+    luft(o) {
+      o.schein(o.W / 2, o.Y(6), Math.min(90, o.W * 0.3), 0.45 + 0.1 * Math.sin(o.t * 1.3));
+    },
+    /* ferne Säulen in zwei Reihen, Boden steigt an */
+    ferne(o) {
+      const { P, W, gy, Y } = o;
+      P(0, Y(8), W, gy - Y(8), '#17181e');
+      P(0, Y(5), W, gy - Y(5), '#1d1f26');
+      o.raster(0, Y(5) - 0.5, W, 1, '#1d1f26');
+      P(0, 0, W, Y(21) < 2 ? 2 : Y(21), '#1a1b22');
+      [
+        [8, 2, '#1c1d25', '#24262f', 8, 20, 1],
+        [15, 3, '#2a2c35', '#383b46', 5, 23, 4]
+      ].forEach(([sp, cw, c, hi, fuss, kopf, x0], dd) => {
+        for (let x = x0; x < W + cw; x += sp) {
+          const y0 = Y(kopf),
+            y1 = Y(fuss);
+          P(x, y0, cw, y1 - y0, c);
+          P(x, y0, o.s, y1 - y0, hi);
+          if (dd) {
+            P(x - 1, y0, cw + 2, 2, hi);
+            P(x - 1, y1 - 2, cw + 2, 2, c);
+            o.d(x - 1, y1 - 2, cw + 2, 0.5, hi);
+            for (let y = y0 + 3; y < y1 - 2; y += 3) o.d(x, y, cw, 0.5, '#24262e'); /* Fugen */
+          }
+        }
+      });
+    },
+    nah(o, L) {
+      const { P, W, gy, Y, d } = o,
+        S = ZW_K.st;
+      /* vordere Säulen aus Quadern */
+      L.saeulen.forEach(p => {
+        const x = p.x,
+          cw = 6,
+          y0 = Y(28),
+          y1 = gy;
+        for (let y = y0; y < y1; y += 3) {
+          const v = kulH(p.i, Math.floor(y));
+          P(x, y, cw, 3, v < 0.5 ? S[4] : S[3]);
+          d(x, y, cw, 0.5, S[5]);
+          d(x + cw - 0.5, y, 0.5, 3, S[2]);
+          if (v > 0.85) d(x + 1 + v * 3, y + 1.5, 1, 0.5, S[2]); /* Riss */
+        }
+        P(x, y0, o.s, y1 - y0, S[5]);
+        /* Kapitell und Sockel, gestuft */
+        P(x - 1, y0, cw + 2, 1.5, S[5]);
+        P(x - 1.5, y0 + 1.5, cw + 3, 1, S[4]);
+        d(x - 1.5, y0 + 2.5, cw + 3, 0.5, S[1]);
+        P(x - 1.5, y1 - 2, cw + 3, 2, S[3]);
+        d(x - 1.5, y1 - 2, cw + 3, 0.5, S[5]);
+        P(x - 1, y1 - 3, cw + 2, 1, S[4]);
+        /* Runenband (die Zeichen glimmen in leben) */
+        P(x, Y(14) - 0.5, cw, 3, S[2]);
+        if (o.hoch) {
+          /* Banner mit Rune */
+          P(x, Y(24), cw, 1, ZW_K.gold);
+          for (let j = 0; j < 8; j++) P(x + 1, Y(24) + 1 + j, cw - 2, 1, j === 3 || j === 4 ? ZW_K.gold : ZW_K.blau);
+          d(x + 1, Y(24) + 1, 0.5, 8, '#4a75a8');
+          P(x + 1, Y(24) + 9, 1, 1, ZW_K.blau);
+          P(x + cw - 2, Y(24) + 9, 1, 1, ZW_K.blau);
+        }
+      });
+      /* Deckenbalken vorn mit Nieten */
+      P(0, 0, W, 2, '#30333c');
+      P(0, 2, W, 1, S[4]);
+      for (let x = 2; x < W; x += 6) d(x, 0.5, 0.5, 0.5, S[5]);
+      /* Bodenplatten */
+      o.boden('#2e3038', S[4]);
+      for (let x = 0; x < W; x += 8) {
+        P(x, gy + 1, o.s, o.H - gy, S[1]);
+        d(x + 0.5, gy + 1, 7, 0.5, '#3a3c44');
+      }
+      /* Feuerschalen auf Dreifuß */
+      L.schalen.forEach(p => {
+        const x = p.x;
+        P(x - 1, gy - 3, 5, 1, S[5]);
+        P(x, gy - 2, 3, 1, '#30333c');
+        P(x - 0.5, gy - 1, 0.5, 1, '#30333c');
+        P(x + 3, gy - 1, 0.5, 1, '#30333c');
+        P(x + 1.25, gy - 1, 0.5, 1, '#30333c');
+      });
+    },
+    leben(o, L) {
+      const { P, gy, Y, t } = o;
+      L.saeulen.forEach(p => {
+        o.a(0.55 + 0.35 * Math.sin(t * 1.1 + p.x));
+        for (let k = 1; k < 6; k += 1.5) P(p.x + k, Y(14), o.s, 2, ZW_K.rune);
+        o.a(1);
+      });
+      L.schalen.forEach(p => {
+        o.schein(p.x + 1, gy - 5, 12, 0.6 + 0.2 * Math.sin(t * 8 + p.i));
+        o.flamme(p.x + 1, gy - 3, p.i);
+      });
+    }
+  },
+  werk: {
+    plan(o) {
+      return { pfeiler: kulReihe(o, 18, 36, 0, 34) };
+    },
+    wand(o, L) {
+      const { P, W, gy, d } = o,
+        S = ZW_K.st;
+      o.quader(0, 0, W, gy, 16, 8, S[0], S[1], S[2], S[3], 3);
+      L.pfeiler.forEach(p => {
+        const x = p.x;
+        P(x, 0, 5, gy, S[3]);
+        P(x, 0, 1, gy, S[5]);
+        d(x + 4.5, 0, 0.5, gy, S[1]);
+        P(x - 1, 0, 7, 2, S[4]);
+        P(x - 1, gy - 2, 7, 2, S[4]);
+        d(x - 1, gy - 2, 7, 0.5, S[5]);
+        /* Werkzeug an Haken: Hammer oder Zange */
+        if (p.r < 0.5) {
+          P(x + 8, 6, 1, 8, '#6b5433');
+          P(x + 6.5, 5, 4, 2, '#8f949e');
+          d(x + 6.5, 5, 4, 0.5, '#c9ccd6');
+        } else {
+          for (let k = 0; k < 8; k++) {
+            P(x + 7 + k * 0.25, 5 + k, 0.5, 1, '#8f949e');
+            P(x + 10 - k * 0.25, 5 + k, 0.5, 1, '#6b6e78');
+          }
+        }
+      });
+      P(0, 3.5, W, 2, S[2]); /* Runenband */
+      d(0, 3.5, W, 0.5, S[4]);
+      o.boden('#24262e', S[4]);
+    },
+    leben(o) {
+      const { P, W, t } = o;
+      o.a(0.5 + 0.3 * Math.sin(t * 1.2));
+      for (let x = 2; x < W; x += 4) P(x, 4, kulH(x, 4) < 0.5 ? 2 : 1, 1, ZW_K.rune);
+      o.a(1);
+    }
+  }
+});
+
+/* Autobattler · Kulisse der Hochelfen (Ebenen und Werkzeug: inhalt/voelker/alle/42-kulissen.js)
+   Platz: helle, filigrane Stadt voller Licht – fern Türme im Dunst und Berge mit Schnee, vorn schlanke weiße Türme
+   mit goldenen und blauen Kuppeln, Balkonringen und Bogenfenstern, Bogengänge dazwischen, Bäume im Hof.
+   Lichtbahnen fallen schräg, Sterne funkeln auf den Nadeln, Wolken ziehen, Möwen fliegen.
+   Werk: weißer Marmor mit Goldleiste und Bogenfenstern ins Licht. */
+const HE_K = { weiss: ['#f4f1e6', '#e8e4d6', '#d6d2c4', '#bcb8aa'], gold: ['#d9a441', '#f0c860'], blau: ['#3f6fb0', '#6fa8dc'] };
+regKulisse('he', {
+  platz: {
+    plan(o) {
+      return {
+        tuerme: kulReihe(o, 6, 22, 10, 41).map(p => ({ ...p, w: p.i % 2 ? 7 : 5, h: 15 + p.q * 10, kup: p.r < 0.5 ? HE_K.blau[0] : HE_K.gold[0] })),
+        baeume: kulReihe(o, 14, 19, 8, 42)
+      };
+    },
+    himmel(o) {
+      o.sky(['#6fa8dc', '#8fbfe6', '#b4d6ef', '#d6e8f4', '#f0f0e4', '#fbe9c0']);
+    },
+    luft(o) {
+      kulWolken(o, '#ffffff', 0.8, '#ffffff');
+      kulVoegel(o, '#f8f8f8');
+    },
+    ferne(o) {
+      const { P, W, gy, Y } = o;
+      /* Berge mit Schnee im Dunst */
+      for (let x = 0; x < W; x += o.s) {
+        const h = 10 + 5 * Math.sin(x * 0.05 + 2) + 3 * Math.sin(x * 0.16);
+        P(x, Y(h), o.s, gy - Y(h), '#b8cce0');
+        if (h > 14) P(x, Y(h), o.s, 1, '#eef4fa');
+      }
+      /* ferne Türme */
+      for (let x = 3; x < W; x += 5 + kulH(x, 1) * 5) {
+        const h = 10 + kulH(Math.floor(x), 2) * 12;
+        P(x, Y(h), 2, gy - Y(h), '#c9d9e8');
+        P(x + 0.5, Y(h) - 2, 1, 2, '#c9d9e8');
+        o.d(x + 0.5, Y(h) - 3.5, 0.5, 1.5, '#d9e4ee');
+        o.d(x + 1.5, Y(h), 0.5, gy - Y(h), '#b8cce0');
+      }
+    },
+    nah(o, L) {
+      const { P, W, gy, Y, d } = o,
+        [w0, w1, w2, w3] = HE_K.weiss;
+      const xs = L.tuerme;
+      /* Bogengang von Turm zu Turm */
+      const ay = Y(8);
+      for (let i = 0; i + 1 < xs.length; i++) {
+        const a = xs[i].x + xs[i].w,
+          b = xs[i + 1].x;
+        P(a, ay, b - a, 1, w0);
+        P(a, ay + 1, b - a, 0.5, w2);
+        d(a, ay, b - a, 0.5, '#ffffff');
+        for (let x = a + 2; x < b - 1; x += 4) {
+          P(x, ay + 2, 1, gy - ay - 2, w1);
+          d(x + 0.5, ay + 2, 0.5, gy - ay - 2, w3);
+          P(x - 1, ay + 1.5, 3, 0.5, w1);
+          /* Bogen zwischen den Säulen */
+          d(x + 1, ay + 2, 0.5, 0.5, w1);
+          d(x + 3, ay + 2, 0.5, 0.5, w1);
+        }
+      }
+      xs.forEach(T => {
+        const { x, w, h, kup } = T,
+          y0 = Y(h);
+        P(x, y0, w, gy - y0, w0);
+        P(x + w - 1, y0, 1, gy - y0, w2);
+        d(x + w - 1.5, y0, 0.5, gy - y0, w1);
+        d(x, y0, 0.5, gy - y0, '#ffffff');
+        /* Balkonringe mit Schatten darunter */
+        [y0 + 4, y0 + Math.round((gy - y0) * 0.55)].forEach(yy => {
+          P(x - 1, yy, w + 2, 1, HE_K.gold[0]);
+          d(x - 1, yy, w + 2, 0.5, HE_K.gold[1]);
+          d(x, yy + 1, w, 0.5, w2);
+        });
+        /* Bogenfenster */
+        for (let y = y0 + 6; y < gy - 4; y += 6)
+          for (let k = 1; k < w - 1; k += 2) {
+            P(x + k, y, 1, 3, HE_K.blau[1]);
+            d(x + k, y, 0.5, 0.5, w0);
+            d(x + k + 0.5, y, 0.5, 0.5, w0);
+            d(x + k, y + 1, 1, 0.5, '#9ccaf0');
+          }
+        /* Kuppel und Nadel */
+        for (let r = 0; r < 3; r += o.s) P(x + r, y0 - o.s - r, w - r * 2, o.s, kup);
+        d(x + 0.5, y0 - 1, 1, 0.5, '#ffffff');
+        P(x + (w >> 1), y0 - 8, 1, 5, HE_K.gold[0]);
+        d(x + (w >> 1), y0 - 8, 0.5, 5, HE_K.gold[1]);
+      });
+      /* Bäume im Hof */
+      L.baeume.forEach(p => {
+        const x = p.x;
+        P(x, gy - 4, 1, 4, '#8a6a44');
+        P(x - 2, gy - 8, 5, 4, '#6fae5a');
+        P(x - 1, gy - 9, 3, 1, '#8fc878');
+        d(x - 2, gy - 8, 2, 0.5, '#8fc878');
+        d(x + 2, gy - 6, 1, 2, '#4a8a3e');
+        d(x - 0.5, gy - 5, 0.5, 0.5, '#e8f0a0'); /* Blüte */
+      });
+      o.boden('#e8e2d0', '#ffffff');
+      for (let x = 0; x < W; x += 6) {
+        P(x, gy + 1, o.s, o.H - gy, w2);
+        d(x + 3, gy + 2, 0.5, 0.5, w2);
+      }
+    },
+    leben(o, L) {
+      const { P, gy, Y, t } = o;
+      /* Lichtbahnen fallen schräg durch die Stadt */
+      for (let i = 0; i * 26 < o.W + 40; i++) {
+        o.a(0.08 + 0.05 * Math.sin(t * 0.6 + i * 2));
+        for (let y = 0; y < gy; y += 1) P(i * 26 - 20 + y * 0.7, y, 6, 1, '#ffffff');
+      }
+      o.a(1);
+      /* ein Stern funkelt auf den Nadeln */
+      L.tuerme.forEach(T => {
+        if (Math.sin(t * 2.2 + T.i * 1.9) > 0.3) {
+          const x = T.x + (T.w >> 1),
+            y0 = Y(T.h);
+          P(x - 1, y0 - 9, 3, o.s, '#ffffff');
+          P(x, y0 - 10, o.s, 3, '#ffffff');
+        }
+      });
+    }
+  },
+  werk: {
+    wand(o) {
+      const { P, W, gy, d } = o,
+        [w0, w1, w2] = HE_K.weiss;
+      P(0, 0, W, gy, w1);
+      for (let x = 0; x < W; x += 14) {
+        P(x, 0, 1, gy, w2);
+        d(x + 1, 0, 0.5, gy, w0);
+        /* Marmoradern */
+        for (let k = 0; k < 6; k++) d(x + 4 + Math.sin(k + x) * 3, 3 + k * 4, 1, 0.5, '#dcd8ca');
+      }
+      P(0, 2, W, 1, HE_K.gold[0]);
+      d(0, 2, W, 0.5, HE_K.gold[1]);
+      for (let i = 0, x = 8; x < W; i++, x += 28) {
+        P(x, 8, 7, gy - 12, '#b4d6ef');
+        P(x + 1, 6, 5, 2, '#b4d6ef');
+        P(x + 2, 5, 3, 1, '#b4d6ef');
+        P(x + 3, 6, 1, gy - 10, w0);
+        d(x - 0.5, 8, 0.5, gy - 12, HE_K.gold[0]);
+        d(x + 7, 8, 0.5, gy - 12, HE_K.gold[0]);
+        o.raster(x, gy - 8, 7, 4, '#d6e8f4');
+      }
+      o.boden(w2, '#ffffff');
+    },
+    leben(o) {
+      const { W, gy, t } = o;
+      for (let i = 0, x = 8; x < W; i++, x += 28) {
+        o.a(0.25 + 0.1 * Math.sin(t * 0.8 + i));
+        for (let y = 0; y < 10; y++) o.P(x + 7 + y * 0.6, gy - 10 + y, 4, 1, '#ffffff'); /* Licht fällt herein */
+        o.a(1);
+      }
+    }
+  }
+});
+
+/* Autobattler · Kulisse des Welkenden Hains (Ebenen und Werkzeug: inhalt/voelker/alle/42-kulissen.js)
+   Platz: sterbender Wald – fern dunkle Stämme und ein Kamm aus Baumkronen, vorn knorrige kahle Bäume mit
+   Rinde, Astgabeln, Wurzelhöhlen und leuchtenden Pilzen, Laub am Boden. Nebel zieht, Irrlichter treiben,
+   ein letztes Blatt fällt, Krähen.
+   Werk: im hohlen Stamm – Rinde in Fasern, Wurzeln, Astlöcher, leuchtende Pilze. */
+const GR_K = { rinde: ['#1e1810', '#2e2418', '#3a2c1a', '#44341f'], glimm: '#8fe0a0', laub: ['#c96f2a', '#d9a441', '#8a4a20'] };
+/* Ast: schräge Stufen nach links oder rechts oben, im Feinraster dünner werdend */
+function grAst(o, x, y, d, n, c) {
+  for (let k = 0; k < n; k += o.s) o.P(x + d * k, y - Math.round(k * 0.8 / o.s) * o.s, k < n * 0.5 ? 1 : o.s, o.s, c);
+}
+regKulisse('gr', {
+  platz: {
+    plan(o) {
+      return { baeume: kulReihe(o, 12, 26, 14, 51).map(p => ({ ...p, h: 19 + p.r * 6 })) };
+    },
+    himmel(o) {
+      o.sky(['#1a2018', '#222a1e', '#2e3424', '#3c3c28', '#4c4228', '#5e4a2a']);
+    },
+    luft(o) {
+      kulSterne(o, '#c8d4b0', 0, 0.3);
+      kulVoegel(o, '#0c0e0a'); /* Krähen */
+    },
+    ferne(o) {
+      const { P, W, gy, Y } = o;
+      /* Kamm aus Baumkronen, dann ferne Stämme */
+      for (let x = 0; x < W; x += o.s) {
+        const h = 12 + 2 * Math.sin(x * 0.3) + 1.5 * Math.sin(x * 0.11 + 1) + (kulH(Math.floor(x * 2), 1) < 0.3 ? 1 : 0);
+        P(x, Y(h), o.s, gy - Y(h), '#1c2216');
+      }
+      for (let x = 2; x < W; x += 5 + kulH(x, 1) * 5) {
+        const h = 14 + kulH(Math.floor(x), 1) * 12;
+        P(x, Y(h), 1 + (kulH(Math.floor(x), 2) < 0.4 ? 1 : 0), gy - Y(h), '#161a12');
+        o.d(x + 1, Y(h * 0.7), 2, 0.5, '#161a12');
+        o.d(x - 1, Y(h * 0.8), 1.5, 0.5, '#161a12');
+      }
+    },
+    nah(o, L) {
+      const { P, W, gy, Y, d } = o,
+        [r0, r1, r2, r3] = GR_K.rinde;
+      L.baeume.forEach(B => {
+        const x = B.x,
+          h = B.h,
+          y0 = Y(h);
+        /* Stamm mit Rindenfurchen, unten breiter */
+        P(x, y0, 4, gy - y0, r1);
+        P(x - 0.5, Y(h * 0.25), 5, gy - Y(h * 0.25), r1);
+        P(x, y0, 1, gy - y0, r3);
+        for (let y = y0; y < gy; y += 1) if (kulH(B.i, Math.floor(y)) < 0.4) d(x + 1 + kulH(Math.floor(y), B.i) * 2, y, 0.5, 1.5, r0);
+        d(x + 3.5, y0, 0.5, gy - y0, r0);
+        /* Astloch */
+        P(x + 1.5, Y(h * 0.55), 1, 1.5, r0);
+        grAst(o, x, y0 + 2, -1, 9, r1);
+        grAst(o, x + 3, y0 + 1, 1, 10, r1);
+        grAst(o, x - 4, y0 - 1, -1, 4, r1);
+        grAst(o, x + 3, Y(h * 0.6), 1, 7, r1);
+        grAst(o, x, Y(h * 0.5), -1, 6, r1);
+        grAst(o, x + 7, y0 - 3, 1, 3, r1);
+        P(x + 1, y0 - 3, 1, 3, r1);
+        /* letzte Blätter */
+        d(x - 7, y0 - 3, 0.5, 0.5, GR_K.laub[0]);
+        d(x + 11, y0 - 5, 0.5, 0.5, GR_K.laub[1]);
+        d(x + 8, Y(h * 0.6) - 5, 0.5, 0.5, GR_K.laub[0]);
+        P(x - 7, y0 - 3.5, o.s, o.s, GR_K.laub[0]);
+        /* Wurzeln und Höhle */
+        P(x - 4, gy - 2, 12, 2, r1);
+        P(x - 6, gy - 1, 16, 1, r1);
+        d(x - 4, gy - 2, 12, 0.5, r2);
+        for (let k = 0; k < 3; k++) d(x - 6 - k, gy - 0.5, 0.5, 0.5, r1);
+        P(x, gy - 5, 4, 5, '#0e0c08');
+        d(x + 0.5, gy - 5.5, 3, 0.5, '#0e0c08');
+        /* Pilze */
+        P(x + 9, gy - 2, o.s, 2, '#d8cfb8');
+        P(x + 8, gy - 3, 2.5, 1, '#8fe0a0');
+        d(x + 8.5, gy - 3, 1, 0.5, '#c8ffd8');
+      });
+      o.boden('#2a2a1a', '#3a3a22');
+      o.raster(0, gy + 1, W, 0.5, '#22221a');
+      for (let x = 2; x < W; x += 2 + Math.floor(kulH(x, 5) * 5)) {
+        const v = kulH(x, 6);
+        if (v < 0.4) d(x, gy + 1 + v * 2, 1, 0.5, GR_K.laub[Math.floor(v * 7) % 3]);
+      }
+    },
+    leben(o, L) {
+      const { P, W, gy, Y, t } = o;
+      /* Nebel zieht */
+      o.a(0.2);
+      for (let x = 0; x < W; x += 2) P(x, Y(8) + Math.round(Math.sin(x * 0.11 + t * 0.4) * 1.5), 2, 3, '#9aa48a');
+      o.a(1);
+      L.baeume.forEach(B => {
+        const y0 = Y(B.h);
+        /* ein Blatt fällt */
+        const p = (t * 0.12 + B.i * 0.37) % 1;
+        P(B.x + 9 + Math.sin(p * 9) * 3, y0 + p * (gy - y0), o.s, o.s, GR_K.laub[0]);
+        /* Glimmen in der Wurzelhöhle */
+        o.a(0.4 + 0.3 * Math.sin(t * 1.3 + B.i * 2));
+        P(B.x + 1, gy - 3, 2, 2, GR_K.glimm);
+        o.a(1);
+      });
+      /* Irrlichter treiben */
+      for (let k = 0; k < Math.max(3, Math.round(W / 34)); k++) {
+        const wx = ((k * 37 + 20 + Math.sin(t * 0.3 + k * 2) * 14 + W) % W) | 0,
+          wy = Y(9 + 5 * Math.sin(t * 0.5 + k * 1.7));
+        o.a(0.25 + 0.1 * Math.sin(t * 3 + k));
+        o.raster(wx - 1, wy - 1, 2.5, 2.5, '#aef0c8');
+        o.a(0.7 + 0.3 * Math.sin(t * 3 + k));
+        P(wx, wy, o.s, o.s, '#e8fff0');
+        o.a(1);
+      }
+    }
+  },
+  werk: {
+    wand(o) {
+      const { P, W, gy, d } = o,
+        [r0, r1, r2] = GR_K.rinde;
+      P(0, 0, W, gy, '#221a10');
+      for (let x = 0; x < W; x += 2) {
+        P(x, 0, 1, gy, kulH(x, 1) < 0.5 ? r1 : '#261e12');
+        for (let y = 0; y < gy; y += 3) if (kulH(x, y) < 0.2) d(x + 0.5, y, 0.5, 2, r0);
+      }
+      for (let x = 14; x < W; x += 31) {
+        for (let k = 0; k < 9; k++) {
+          P(x + k, gy - 9 + k, 2, 9 - k, r2); /* Wurzel */
+          d(x + k, gy - 9 + k, 1, 0.5, '#4a3a22');
+        }
+        P(x + 20, 8, 3, 4, r0); /* Astloch */
+        d(x + 20, 8, 3, 0.5, r2);
+      }
+      o.boden('#1e180e', '#3a3a22');
+    },
+    leben(o) {
+      const { P, W, t } = o;
+      for (let x = 14; x < W; x += 31) {
+        o.a(0.6 + 0.4 * Math.sin(t * 1.6 + x));
+        P(x + 12, 9, 3, 1, GR_K.glimm);
+        P(x + 13, 10, 1, 2, '#d8cfb8');
+        P(x - 4, 16, 2, 1, GR_K.glimm);
+        o.a(1);
+      }
+    }
+  }
+});
+
+/* Autobattler · Kulisse der Moorbrut (Ebenen und Werkzeug: inhalt/voelker/alle/42-kulissen.js)
+   Platz: Moor im Nebel – fern tote Bäume und Schilfinseln, vorn Schilfhütten auf Pfählen mit gebündeltem Dach,
+   ein Steg aus Bohlen, Tümpel, Rohrkolben, ein Schlammwall mit Rattenlöchern. Licht in den Hütten, Glühwürmchen,
+   Nebelbänke ziehen, Ratten huschen.
+   Werk: Flechtwand aus Schilf, Lehmboden, unten Rattenlöcher. */
+const MB_K = { schilf: ['#4a4424', '#6b6234', '#8a8044', '#a89850'], holz: ['#2e2a1a', '#3a3420', '#4a4228'], wasser: ['#1e3a3a', '#2a4a48', '#4a7a70'] };
+regKulisse('mb', {
+  platz: {
+    plan(o) {
+      return { huetten: kulReihe(o, 18, 30, 20, 61), waelle: kulReihe(o, 34, 60, 30, 62), tuempel: kulReihe(o, 4, 16, 10, 63) };
+    },
+    himmel(o) {
+      o.sky(['#0f1a1a', '#152424', '#1c2e2c', '#263a34', '#33463a', '#465240']);
+      /* Mond im Dunst: runde Scheibe, darüber ein Nebelschleier */
+      const mx = o.W - 20;
+      o.a(0.55);
+      for (let r = -3; r <= 3; r += o.s) {
+        const hw = Math.sqrt(9 - r * r);
+        o.P(mx - hw, 6 + r, hw * 2, o.s, '#c8d4b8');
+      }
+      o.a(0.35);
+      o.raster(mx - 5, 6, 10, 1, '#465240');
+      o.a(1);
+    },
+    luft(o) {
+      kulWolken(o, '#0c1414', 0.6);
+    },
+    ferne(o) {
+      const { P, W, gy, Y } = o;
+      /* Schilfinseln */
+      for (let x = 0; x < W; x += o.s) {
+        const h = 3 + 1.5 * Math.sin(x * 0.13) + (kulH(Math.floor(x * 2), 2) < 0.35 ? 1 : 0);
+        P(x, Y(h), o.s, gy - Y(h), '#1a2620');
+      }
+      /* tote Bäume */
+      for (let x = 9; x < W; x += 18 + kulH(x, 3) * 14) {
+        const h = 12 + kulH(Math.floor(x), 4) * 8,
+          dir = kulH(Math.floor(x), 5) < 0.5 ? 1 : -1;
+        P(x, Y(h), 1, gy - Y(h), '#121a18');
+        for (let k = 0; k < 5; k += o.s) P(x + dir * k, Y(h * 0.7) - k, o.s, o.s, '#121a18');
+        for (let k = 0; k < 3; k += o.s) P(x - dir * k, Y(h * 0.5) - k, o.s, o.s, '#121a18');
+      }
+    },
+    nah(o, L) {
+      const { P, W, gy, Y, d } = o,
+        [s0, s1, s2, s3] = MB_K.schilf,
+        [h0, h1, h2] = MB_K.holz;
+      /* Steg aus Bohlen auf Pfosten */
+      P(0, gy - 4, W, 1, h1);
+      for (let x = 0; x < W; x += 2) d(x, gy - 4, 0.5, 1, h0);
+      d(0, gy - 4, W, 0.5, h2);
+      for (let x = 3; x < W; x += 10) P(x, gy - 4, 1, 4, h0);
+      /* Schilfhütten auf Pfählen */
+      L.huetten.forEach(Hu => {
+        const x = Hu.x,
+          py = gy - 5,
+          hh = gy - Y(9) - 2 + Math.round(Hu.r * 2),
+          bw = 12 + Math.round(Hu.q * 4);
+        P(x - 6, py, 1, 5, h0);
+        P(x + bw - 7, py, 1, 5, h0);
+        P(x - 7, py - 1, bw + 2, 1, h1);
+        d(x - 7, py - 1, bw + 2, 0.5, h2);
+        /* Wand aus Schilfbündeln */
+        P(x - 6, py - 1 - hh, bw, hh, s1);
+        for (let k = 0; k < bw; k += 2) {
+          P(x - 6 + k, py - 1 - hh, 1, hh, s2);
+          d(x - 6 + k + 1, py - 1 - hh, 0.5, hh, s0);
+        }
+        for (let y = py - hh; y < py - 1; y += 3) P(x - 6, y, bw, o.s, h1); /* Schnüre */
+        /* gebündeltes Dach, Halme stehen heraus */
+        for (let r = 0; r < 5; r += o.s) {
+          P(x - 8 + r * 2, py - 2 - hh - r, bw + 4 - r * 4, o.s, Math.floor(r * 2) % 2 ? '#5a5228' : '#4a4424');
+          d(x - 8 + r * 2, py - 2 - hh - r, 0.5, 0.5, s3);
+        }
+        for (let k = 0; k < 4; k++) d(x - 8.5 - k * 0.5, py - 1.5 - hh + k * 0.5, 0.5, 0.5, s0);
+        P(x - 1, py - 6, 3, 5, '#14100c');
+        for (let k = 0; k < 5; k++) P(x + bw - 5, py - 1 + k, 2, 1, k % 2 ? h1 : h0); /* Leiter */
+      });
+      /* Schlamm, Tümpel */
+      o.boden('#2a2a1c', '#3a3a26');
+      o.raster(0, gy + 1, W, 0.5, '#222216');
+      L.tuempel.forEach(T => {
+        P(T.x, gy + 1, 7 + T.r * 4, 2, MB_K.wasser[0]);
+        d(T.x + 0.5, gy + 1, 6 + T.r * 4, 0.5, MB_K.wasser[1]);
+      });
+      /* Rohrkolben */
+      for (let x = 2; x < W; x += 3) {
+        if (kulH(x, 7) > 0.35) continue;
+        const h = 5 + Math.floor(kulH(x, 8) * 4);
+        P(x, gy - h + 2, o.s, h, '#4a5a2a');
+        d(x + 0.5, gy - h + 3, 1, 0.5, '#5a6a32'); /* Blatt */
+      }
+      /* Schlammwall mit Rattenlöchern */
+      L.waelle.forEach(Wa => {
+        const x = Wa.x;
+        P(x - 1, gy - 2, 14, 2, '#3a3424');
+        P(x + 1, gy - 4, 10, 2, '#3a3424');
+        P(x + 3, gy - 5, 6, 1, '#463e2a');
+        d(x + 3, gy - 5, 6, 0.5, '#564c34');
+        [2, 7].forEach(dx => {
+          P(x + dx, gy - 3, 3, 3, '#0a0806');
+          d(x + dx + 0.5, gy - 3.5, 2, 0.5, '#0a0806');
+        });
+      });
+    },
+    leben(o, L) {
+      const { P, W, gy, Y, t } = o;
+      /* Nebelbänke */
+      for (let b = 0; b < 2; b++) {
+        o.a(0.18);
+        for (let x = 0; x < W; x += 2) P(x, Y(6 + b * 5) + Math.round(Math.sin(x * 0.09 + t * (0.3 + b * 0.2) + b * 3) * 1.5), 2, 2, '#a8b8a0');
+      }
+      o.a(1);
+      L.huetten.forEach(Hu => {
+        o.a(0.6 + 0.3 * Math.sin(t * 5 + Hu.i));
+        P(Hu.x, gy - 9, 1, 2, '#e8a040');
+        o.a(1);
+      });
+      L.tuempel.forEach(T => {
+        if (Math.sin(t * 1.5 + T.i * 2) > 0) P(T.x + 2 + (T.i % 3), gy + 1, 1.5, o.s, MB_K.wasser[2]);
+      });
+      /* Rohrkolben wiegen sich */
+      for (let x = 2; x < W; x += 3) {
+        if (kulH(x, 7) > 0.35) continue;
+        const s = Math.round(Math.sin(t * 1.2 + x) * 0.7 / o.s) * o.s,
+          h = 5 + Math.floor(kulH(x, 8) * 4);
+        P(x + s, gy - h, 1, 2, '#5a3a1e');
+      }
+      kulSterne(o, '#d8e060', 0.55, 0.95); /* Glühwürmchen */
+      /* Augen in den Rattenlöchern, ab und zu huscht eine Ratte */
+      L.waelle.forEach(Wa => {
+        const x = Wa.x;
+        [2, 7].forEach((dx, k) => {
+          if (Math.sin(t * 0.9 + Wa.i * 3 + k * 2) > 0.2 && Math.floor(t * 3 + k) % 9) {
+            P(x + dx + 0.5, gy - 2, o.s, o.s, '#e8d060');
+            P(x + dx + 2, gy - 2, o.s, o.s, '#e8d060');
+          }
+        });
+        const p = (t * 0.09 + Wa.i * 0.41) % 1;
+        if (p < 0.25 && typeof bspr === 'function') {
+          const q = p / 0.25,
+            rx = x + 12 + (q < 0.5 ? q * 2 : 2 - q * 2) * 16;
+          bspr(o.g, BSPR.mouse[Math.floor(t * 8) % 2], Math.round(o.sx(rx) * o.u), Math.round(gy * o.u) - 3, { x: '#4a4034', o: '#e8d060', l: '#2a241c', t: '#6a5a48' }, q >= 0.5);
+        }
+      });
+    }
+  },
+  werk: {
+    wand(o) {
+      const { P, W, gy, d } = o,
+        [s0, s1, s2] = MB_K.schilf;
+      P(0, 0, W, gy, s0);
+      for (let y = 0; y < gy; y += 2)
+        for (let x = (y % 4 ? 0 : 2) - 2; x < W; x += 4) {
+          P(x, y, 3, 1, kulH(x, y) < 0.5 ? s1 : s2);
+          d(x, y, 3, 0.5, kulH(x, y) < 0.5 ? s2 : MB_K.schilf[3]);
+        }
+      for (let x = 16; x < W; x += 32) {
+        P(x, 0, 2, gy, MB_K.holz[0]);
+        d(x, 0, 0.5, gy, MB_K.holz[2]);
+      }
+      o.boden('#2a2a1c', '#3a3a26');
+      for (let x = Math.round(W * 0.27); x < W; x += Math.round(W * 0.31)) {
+        P(x, gy - 4, 5, 4, '#0a0806');
+        P(x + 1, gy - 5, 3, 1, '#0a0806');
+      }
+    },
+    leben(o) {
+      const { P, W, gy, t } = o;
+      for (let i = 0, x = Math.round(W * 0.27); x < W; i++, x += Math.round(W * 0.31)) {
+        if (Math.sin(t * 0.8 + i * 2.5) > 0 && Math.floor(t * 3) % 8) {
+          P(x + 1, gy - 3, o.s, o.s, '#e8d060');
+          P(x + 3, gy - 3, o.s, o.s, '#e8d060');
+        }
+      }
+    }
+  }
+});
+
+/* Autobattler · Kulisse des Sonnenreichs (Ebenen und Werkzeug: inhalt/voelker/alle/42-kulissen.js)
+   Platz: Stufentempel aus Sandstein im grellen Mittagslicht – am Himmel die Sonne mit Strahlenkranz, fern Dünen
+   und eine Pyramide, vorn Tempel mit fünf Stufen, Treppe, Schrein mit Golddach, Obelisken und Palmen.
+   Geier kreisen, Wolken ziehen, die Palmwedel wiegen sich, Hitze flimmert über dem Sand.
+   Werk: Sandsteinquader, ein Band aus Zeichen, Sonnenscheibe als Relief. */
+const SR_K = { sand: ['#b08a48', '#c9a25a', '#d8b46a', '#e0be78', '#f0d890'], gold: '#e8b030' };
+regKulisse('sr', {
+  platz: {
+    plan(o) {
+      return { tempel: kulReihe(o, 26, 50, 16, 81) };
+    },
+    himmel(o) {
+      const { P, W, Y } = o;
+      o.sky(['#58b0e4', '#7cc4ec', '#a8d8f0', '#d4e8e4', '#f4ecc0', '#fbe08a']);
+      /* Sonne */
+      const sx = Math.round(W * 0.5),
+        sr = 4,
+        sy = Math.max(sr + 3, Y(24));
+      for (let r = -sr; r <= sr; r += o.s) {
+        const hw = Math.sqrt(sr * sr - r * r);
+        P(sx - hw, sy + r, hw * 2 + 1, o.s, '#fffbe0');
+      }
+      o.raster(sx - sr - 1, sy - sr - 1, sr * 2 + 3, sr * 2 + 3, '#fff6c0');
+    },
+    luft(o) {
+      const { P, W, Y, t } = o,
+        sx = Math.round(W * 0.5),
+        sr = 4,
+        sy = Math.max(sr + 3, Y(24));
+      /* pulsierender Strahlenkranz */
+      o.a(0.25 + 0.1 * Math.sin(t * 1.5));
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * Math.PI * 2 + t * 0.1;
+        for (let dd = sr + 2; dd < sr + 7; dd += o.s) P(sx + Math.cos(a) * dd, sy + Math.sin(a) * dd, o.s, o.s, '#fff6c0');
+      }
+      o.a(1);
+      kulWolken(o, '#ffffff', 0.5, '#ffffff');
+      kulVoegel(o, '#5a3a1e'); /* Geier */
+    },
+    ferne(o) {
+      const { P, W, gy, Y } = o;
+      /* Pyramide fern im Dunst */
+      const px = Math.round(W * 0.22);
+      for (let r = 0; r < gy - Y(14); r += o.s) {
+        P(px - r, Y(14) + r, r, o.s, '#e8d0a0');
+        P(px, Y(14) + r, r, o.s, '#d8bc88');
+      }
+      for (let x = 0; x < W; x += o.s) {
+        const h = 4 + 2 * Math.sin(x * 0.05) + Math.sin(x * 0.13),
+          hl = 4 + 2 * Math.sin((x - 1) * 0.05) + Math.sin((x - 1) * 0.13);
+        P(x, Y(h), o.s, gy - Y(h), h > hl ? '#ecd49a' : '#e0c488'); /* Dünen mit Licht und Schatten */
+      }
+    },
+    nah(o, L) {
+      const { P, W, gy, Y, d } = o,
+        [s0, s1, s2, s3, s4] = SR_K.sand;
+      L.tempel.forEach(Te => {
+        const x = Te.x,
+          n = Te.r < 0.4 ? 4 : 5,
+          sh = Math.max(2, Math.round((gy - Y(n === 4 ? 14 : 17)) / n)),
+          b = n === 4 ? 17 : 21;
+        for (let s = 0; s < n; s++) {
+          const hw = b - s * 4,
+            y = gy - (s + 1) * sh;
+          P(x - hw, y, hw * 2, sh, s2);
+          P(x - hw, y, hw * 2, 1, s4);
+          P(x + hw - 2, y + 1, 2, sh - 1, s0);
+          d(x - hw, y + sh - 0.5, hw * 2, 0.5, s1);
+          for (let k = -hw + 2; k < hw - 3; k += 4) if (Math.abs(k) > 2) P(x + k, y + 1 + (sh > 2 ? 1 : 0), 1, 1, s0);
+          for (let k = -hw + 1; k < hw - 2; k += 2.5) if (kulH(k * 2, s + Te.i) < 0.3) d(x + k, y + 1.5, 0.5, 0.5, s3); /* Kerben */
+        }
+        const ty = gy - n * sh;
+        P(x - 1, ty, 3, gy - ty, s4);
+        for (let y = ty + 1; y < gy; y += 2) P(x - 1, y, 3, o.s, s1);
+        P(x - 3, ty - 4, 7, 4, s2);
+        d(x - 3, ty - 4, 0.5, 4, s4);
+        P(x - 1, ty - 3, 3, 3, '#3a2a14');
+        P(x - 4, ty - 5, 9, 1, SR_K.gold);
+        P(x - 2, ty - 6, 5, 1, SR_K.gold);
+        d(x - 4, ty - 5, 9, 0.5, '#ffd860');
+        /* Obelisk mit Goldspitze und Zeichen */
+        const ox = x + 27;
+        P(ox, Y(13), 2, gy - Y(13), s2);
+        P(ox + 1, Y(13), 1, gy - Y(13), s0);
+        P(ox, Y(13) - 2, 2, 2, SR_K.gold);
+        for (let y = Y(13) + 2; y < gy - 2; y += 2) d(ox + 0.5, y, 0.5, 1, '#8a6a3a');
+        /* Palme */
+        const ppx = ox - 7,
+          ph = gy - Y(9);
+        for (let k = 0; k < ph; k++) {
+          P(ppx + (k > ph / 2 ? 1 : 0), gy - 1 - k, 1, 1, '#8a6a3a');
+          if (k % 2) d(ppx + (k > ph / 2 ? 1 : 0), gy - 1 - k, 1, 0.5, '#6a4a2a');
+        }
+      });
+      o.boden('#e0c080', s4);
+      for (let x = 5; x < W; x += 3 + Math.floor(kulH(x, 1) * 7)) {
+        P(x, gy + 1 + (x % 2), 3, o.s, s1);
+        d(x + 0.5, gy + 0.5 + (x % 2), 2, 0.5, '#f8e8b0');
+      }
+    },
+    leben(o, L) {
+      const { P, gy, Y, t } = o;
+      /* Palmwedel wiegen sich */
+      L.tempel.forEach(Te => {
+        const ppx = Te.x + 20,
+          ph = gy - Y(9),
+          sw = Math.round((Math.sin(t * 0.9 + Te.i) * 0.6) / o.s) * o.s;
+        [-3, -2, 2, 3].forEach(dd => P(ppx + 1 + dd + sw, gy - ph - (Math.abs(dd) === 3 ? 0 : 1), 1, 1, '#4a8a3a'));
+        P(ppx + sw, gy - ph - 2, 3, 1, '#5aa04a');
+        P(ppx - 3 + sw, gy - ph + 1, 1, 1, '#4a8a3a');
+        P(ppx + 5 + sw, gy - ph + 1, 1, 1, '#4a8a3a');
+        o.d(ppx - 4 + sw, gy - ph + 2, 0.5, 0.5, '#4a8a3a');
+        o.d(ppx + 6 + sw, gy - ph + 2, 0.5, 0.5, '#4a8a3a');
+      });
+      /* Hitze flimmert über dem Sand */
+      if (o.fein) {
+        o.a(0.12);
+        for (let x = 0; x < o.W; x += 3) P(x + Math.sin(t * 3 + x * 0.3), gy - 1 + Math.sin(t * 2 + x) * 0.5, 2, 0.5, '#ffffff');
+        o.a(1);
+      }
+    }
+  },
+  werk: {
+    wand(o) {
+      const { P, W, gy, d } = o,
+        [s0, s1, s2, s3, s4] = SR_K.sand;
+      o.quader(0, 0, W, gy, 13, 7, s1, s2, s3, s4, 5);
+      P(0, 3, W, 5, s0);
+      d(0, 3, W, 0.5, s3);
+      for (let x = 2; x < W; x += 4) P(x, 4 + Math.floor(kulH(x, 3) * 2), 1 + Math.floor(kulH(x, 6) * 2), 2, '#3a2a14');
+      o.boden(s0, s4);
+    },
+    leben(o) {
+      const { P, W, t } = o,
+        x = Math.round(W * 0.48);
       o.a(0.7 + 0.3 * Math.sin(t * 1.2));
-      for (let r = -3; r <= 3; r++) {
-        const hw = Math.round(Math.sqrt(9 - r * r));
-        P(x - hw, 14 + r, hw * 2 + 1, 1, '#e8b030');
+      for (let r = -3; r <= 3; r += o.s) {
+        const hw = Math.sqrt(9 - r * r);
+        P(x - hw, 14 + r, hw * 2 + 1, o.s, SR_K.gold);
       }
       o.a(1);
     }
-    o.boden('#b08a48', '#f0d890');
   }
 });
 

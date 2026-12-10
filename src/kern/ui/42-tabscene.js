@@ -417,8 +417,11 @@ function tabScene() {
       /* erst die billige Prüfung (nur beim Rüsten), dann offsetParent: das zwingt den Browser, die Seite zu vermessen –
          in der Schlacht lief das bei jedem Bild und malte den unsichtbaren Streifen weiter (Haker-Protokoll 3.12.) */
       cv: () => (TSC.cv && S.phase === 'build' && S.step === 'build' && TABSC[S.btab] && TSC.cv.offsetParent ? TSC.cv : null),
-      /* am PC ist der Streifen höher (style.css) und sehr breit: drei statt zwei Bildschirmpunkte je Pixel */
-      px: cw => (cw >= 1100 ? 3 : 2),
+      /* zwei Bildschirmpunkte je Pixel; am PC ist der Streifen höher (style.css) – dort Feinraster: die Szenen zeichnen
+         in Einheiten zu 2 × 2 Pixeln, die Kulissen (42-kulissen.js) mit Einzelpixeln dazwischen (Florens, 10.12.:
+         „etwas detailreicher, etwas hochauflösender. trotzdem pixel grafik“) */
+      px: 2,
+      k: (W, H) => (H >= 60 ? 2 : 1),
       draw(g, W, H, t, L) {
         /* Reiter gewechselt: andere Kleinigkeiten, laufende bricht ab */
         if (TSC.key !== S.btab) {
