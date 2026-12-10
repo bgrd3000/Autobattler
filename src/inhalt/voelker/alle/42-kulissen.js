@@ -134,7 +134,7 @@ function kulPuffer(f, ort, o) {
   return e;
 }
 /* eine stehende Ebene: einmal in den Puffer malen, dann nur hineinkopieren (mit dem Gleiten der Ebene) */
-function kulStehend(e, fn, name, eb, o, Wp, Hp) {
+function kulStehend(e, fn, name, eb, o, Wp, Hp, nacht) {
   if (!fn) return;
   o.ebene(eb);
   const mk = typeof document !== 'undefined' && document.createElement;
@@ -151,6 +151,13 @@ function kulStehend(e, fn, name, eb, o, Wp, Hp) {
     po.L = o.L;
     fn(po, o.L);
     pg.globalAlpha = 1;
+    if (nacht) {
+      /* nur über dem Gezeichneten abdunkeln (Nacht im Armeelager) */
+      pg.globalCompositeOperation = 'source-atop';
+      pg.fillStyle = nacht;
+      pg.fillRect(0, 0, c.width, c.height);
+      pg.globalCompositeOperation = 'source-over';
+    }
   }
   o.g.drawImage(c, Math.round(o.ox * o.u), 0);
 }
@@ -350,5 +357,102 @@ function kulBanner(o, x, y, w, h, c, ph) {
       cy = y + s + Math.round(h * 0.4);
     P(x - 0.5 + sw, cy - 1, 1, 2, c[1]);
     P(x - 1 + sw, cy - 0.5, 2, 1, c[1]);
+  }
+}
+
+/* ══ Vordere Schicht (Florens, 10.12.: „Gerne auch in zwei oder drei Schichten“) ══
+   Vor Figuren und Requisiten steht eine dunkle Schicht am unteren Rand – Gras, Steine, Schilf, Gerümpel –, die Füße
+   und Sockel teilweise verdeckt und dem Bild Tiefe gibt. Eine Kulisse liefert dafür vorn(o, L) (steht fest, im
+   Puffer) und auf Wunsch vornLeben(o, L) (bewegt, z. B. wiegendes Gras), in platz und werk. Fehlt vorn in werk,
+   gilt KUL_WERK_VORN (Säcke, Fässer, Kohle). Bei Nacht (Armeelager) wird die Schicht mit abgedunkelt.
+   Nur im Feinraster (PC); am Handy ist der Streifen zu flach dafür.
+   Aufruf: kulVorn(ort, …) nach den Figuren (42-tabscene.js, Ebene after). */
+function kulVorn(ort, g, W, H, t) {
+  const K = kulVolk();
+  if (!K) return false;
+  const Sz = ort === 'werk' ? K.werk : K.platz,
+    vorn = (Sz && Sz.vorn) || (ort === 'werk' && KUL_WERK_VORN);
+  if (!vorn) return false;
+  const k = (g.getTransform && g.getTransform().a) || 1;
+  if (k < 2) return false; /* nur im Feinraster: im flachen Handy-Streifen würde sie die Figuren verdecken */
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  try {
+    const Wp = W * k,
+      Hp = H * k,
+      UH = Math.ceil(Hp / k),
+      o = kulO(g, Wp, Hp, t, k, UH - 4, UH - 4, KULP.R),
+      e = kulPuffer(S.fac, 'vorn-' + ort, o);
+    if (!e.L) e.L = (Sz && Sz.plan && Sz.plan(o)) || {};
+    o.L = e.L;
+    kulStehend(e, vorn, 'vorn', 'nah', o, Wp, Hp, ort === 'lager' ? 'rgba(8,10,30,.62)' : null);
+    o.ebene('nah');
+    if (Sz && Sz.vornLeben) {
+      Sz.vornLeben(o, o.L);
+      if (ort === 'lager') g.globalAlpha = 1;
+    }
+    g.globalAlpha = 1;
+    return true;
+  } finally {
+    g.restore();
+  }
+}
+/* Grasbüschel: n Halme bis Höhe h, Fuß am unteren Bildrand (o.H); c = [dunkel, hell] */
+function kulGras(o, x, h, c, n) {
+  const { P, s, H } = o;
+  n = n || 5;
+  for (let i = 0; i < n; i++) {
+    const hh = h * (0.5 + kulH(x * 7 + i, 3) * 0.5),
+      dx = (i - n / 2) * s * 1.5,
+      lean = (kulH(i, x) - 0.5) * 2;
+    for (let y = 0; y < hh; y += s) P(x + dx + Math.round((lean * y * y) / hh / 2 / s) * s, H - s - y, s, s, y > hh * 0.6 && c[1] ? c[1] : c[0]);
+  }
+}
+/* Stein am unteren Rand: w × h, mit heller Kante oben links */
+function kulStein(o, x, w, h, c, hell) {
+  const { P, d, H } = o;
+  for (let y = 0; y < h; y += o.s) {
+    const hw = w * Math.sqrt(1 - Math.pow(y / h, 2)) * 0.5;
+    P(x - hw, H - o.s - y, hw * 2, o.s, c);
+  }
+  if (hell) {
+    d(x - w * 0.3, H - h + 0.5, w * 0.35, 0.5, hell);
+    d(x - w * 0.4, H - h * 0.7, 0.5, 1, hell);
+  }
+}
+/* Busch: runde Ballen mit Blättern, oben heller; bl = Blütenfarbe oder null */
+function kulBusch(o, x, w, h, c, hell, bl) {
+  const { P, d, H } = o;
+  for (let y = 0; y < h; y += o.s) {
+    const hw = (w / 2) * Math.sqrt(1 - Math.pow(y / h, 2)) * (0.85 + 0.15 * Math.sin(y * 3 + x));
+    P(x - hw, H - o.s - y, hw * 2, o.s, c);
+    if (y > h * 0.55 && kulH(Math.floor(x + y * 4), 5) < 0.5) d(x - hw + 0.5, H - o.s - y, Math.max(0.5, hw * 0.6), 0.5, hell);
+  }
+  if (bl) for (let i = 0; i < 4; i++) d(x - w * 0.35 + kulH(i, x) * w * 0.7, H - h * (0.35 + kulH(x, i) * 0.55), 0.5, 0.5, bl);
+}
+/* Werkstatt ohne eigene vordere Schicht: Säcke, Fässer, ein Kohlehaufen, Werkzeug am Boden */
+function KUL_WERK_VORN(o) {
+  const { P, d, W, H } = o;
+  for (let x = 6; x < W; x += 40 + kulH(x, 1) * 50) {
+    const v = kulH(x, 2);
+    if (v < 0.35) {
+      /* Sack */
+      P(x, H - 5, 5, 5, '#2a2218');
+      P(x + 1, H - 6, 3, 1, '#2a2218');
+      d(x + 0.5, H - 5, 2, 0.5, '#4a3a28');
+      d(x + 2, H - 6.5, 1, 0.5, '#1a140e');
+    } else if (v < 0.65) {
+      /* Fass mit Reifen */
+      P(x, H - 7, 6, 7, '#2a1c12');
+      P(x - 0.5, H - 5, 7, 3, '#2a1c12');
+      d(x, H - 6, 6, 0.5, '#4a4640');
+      d(x - 0.5, H - 2, 7, 0.5, '#4a4640');
+      d(x + 1, H - 7, 0.5, 7, '#3a2a1c');
+    } else {
+      /* Kohlehaufen mit Glanz */
+      for (let y = 0; y < 3; y += o.s) P(x - 4 + y, H - o.s - y, 8 - y * 2, o.s, '#121214');
+      d(x - 1, H - 2.5, 0.5, 0.5, '#4a4a50');
+      d(x + 1, H - 1.5, 0.5, 0.5, '#4a4a50');
+    }
   }
 }

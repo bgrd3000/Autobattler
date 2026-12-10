@@ -44,6 +44,22 @@ function orSchaedel(o, x, y) {
 }
 regKulisse('or', {
   platz: {
+    /* vordere Schicht: schiefe Pfähle, Felsbrocken, Knochen, totes Gras */
+    vorn(o) {
+      const { P, d, W, H } = o;
+      for (let x = 3; x < W; x += 9 + kulH(x, 1) * 22) {
+        const v = kulH(x, 2);
+        if (v < 0.3) kulStein(o, x, 6 + v * 8, 3 + v * 4, '#1c1612', '#3a3028');
+        else if (v < 0.5)
+          for (let y = 0; y < 7; y += o.s) P(x + y * 0.3, H - o.s - y, 1, o.s, y > 5.5 ? '#8f949e' : '#1e140c'); /* Pfahl */
+        else if (v < 0.6) {
+          d(x, H - 1.5, 3, 0.5, '#8a8270'); /* Knochen */
+          d(x - 0.5, H - 2, 0.5, 1, '#8a8270');
+          d(x + 3, H - 2, 0.5, 1, '#8a8270');
+        }
+        kulGras(o, x + 4, 3 + kulH(x, 3) * 3, ['#1a1410', '#2e2418'], 4);
+      }
+    },
     plan(o) {
       /* Türme in ungleichen Abständen; jeder dritte Zwischenraum bekommt ein Tor */
       const tuerme = kulReihe(o, 6 + kulH(1, 2) * 10, 44, 34, 71).map(p => ({

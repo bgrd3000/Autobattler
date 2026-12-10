@@ -37,6 +37,19 @@ function baZelt(o, x, gy, w, zh, k) {
 }
 regKulisse('ba', {
   platz: {
+    /* vordere Schicht: Gras mit Schnee, Felsen mit Schneekappe, ein Tannenzweig am Rand */
+    vorn(o) {
+      const { W } = o;
+      for (let x = 2; x < W; x += 7 + kulH(x, 1) * 18) {
+        const v = kulH(x, 2);
+        if (v < 0.3) {
+          kulStein(o, x, 7 + v * 8, 3 + v * 5, '#1e1c24', '#3a3848');
+          o.P(x - 2.5, o.H - 3 - v * 5, 5, 1, BA_K.schnee[1]);
+        }
+        kulGras(o, x + 3, 3 + kulH(x, 4) * 4, ['#161a14', '#2a3024'], 5);
+        if (kulH(x, 5) < 0.3) o.P(x + 2, o.H - 1, 3, 1, BA_K.schnee[0]);
+      }
+    },
     plan(o) {
       return {
         zelte: kulReihe(o, 18, 46, 26, 91).map(p => ({ ...p, w: 7 + Math.round(p.r * 3), zh: 13 + Math.round(p.q * 4) })),

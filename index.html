@@ -57707,6 +57707,10 @@ const TSC = { cv: null, key: '' };
    Helme, Holz und Himmel; ohne das Modul oder ohne Volk bleibt die Grundfarbe */
 const tpx = (g, x, y, w, h, c) =>
   bpx(g, x, y, w, h, (typeof tsMap === 'function' && typeof S !== 'undefined' && S && S.fac && tsMap(S.fac)[c]) || c);
+/* feines Detail (halbe Einheiten) nur im Feinraster des PC-Streifens; ohne Feinraster entfällt es */
+const tsFein = g => ((g && g.getTransform && g.getTransform().a) || 1) >= 2;
+const tfd = (g, x, y, w, h, c) =>
+  tsFein(g) && bfein(g, x, y, w, h, (typeof tsMap === 'function' && typeof S !== 'undefined' && S && S.fac && tsMap(S.fac)[c]) || c);
 /* Kulisse des gespielten Volkes (inhalt/voelker/alle/42-kulissen.js); false = keine, dann gilt die alte Zeichnung */
 const tsKulisse = (ort, g, W, H, t) => typeof kulZeichne === 'function' && kulZeichne(ort, g, W, H, t);
 const TS_SKIN = '#d9a67a',
@@ -57748,24 +57752,76 @@ const TABSC = {
         }
         tsFloor(g, W, H, '#4a3b28', '#5c4a30');
       }
+      /* hintere Schicht (nur im Feinraster): eine Rotte marschiert klein und in die Ferne getönt über den Platz */
+      if (tsFein(g) && typeof tsFigurFern === 'function') {
+        const F = tsFolk(),
+          span = W + 60,
+          x0 = ((t * 2.2) % span) - 30;
+        for (let i = 0; i < 6; i++) {
+          const x = x0 - i * 4.5;
+          if (x < -4 || x > W + 2) continue;
+          tsFigurFern(g, F, x, gy - 1.5, F.cloth[i % 2], Math.floor(t * 4 + i) % 2, F.helm);
+          bfein(g, x + 2, gy - 9, 0.5, 7, '#3a3428'); /* Speer */
+          bfein(g, x + 2, gy - 9.5, 0.5, 0.5, '#8a8e98');
+        }
+      }
       /* Fahne links, weht */
       tpx(g, 6, gy - 20, 1, 20, '#2a2018');
-      for (let j = 0; j < 8; j++) tpx(g, 7 + j, gy - 20 + Math.round(Math.sin(t * 5 - j * 0.8) * (j / 5)), 1, 4, j % 4 === 1 ? '#d9a441' : '#9c2f2c');
+      tfd(g, 6, gy - 20, 0.5, 20, '#4a3a28');
+      tfd(g, 5.5, gy - 21, 2, 1, '#d9a441'); /* Knauf */
+      for (let j = 0; j < 8; j++) {
+        const yy = gy - 20 + Math.round(Math.sin(t * 5 - j * 0.8) * (j / 5));
+        tpx(g, 7 + j, yy, 1, 4, j % 4 === 1 ? '#d9a441' : '#9c2f2c');
+        tfd(g, 7 + j, yy, 1, 0.5, j % 4 === 1 ? '#f0c860' : '#c0443a'); /* Licht am oberen Saum */
+        tfd(g, 7 + j, yy + 3.5, 1, 0.5, '#5a1a18'); /* Schatten am unteren Saum */
+      }
       /* Waffenständer: Querbalken mit Speeren */
       const rx = 20;
       tpx(g, rx, gy - 6, 12, 1, '#2a2018');
       tpx(g, rx, gy - 6, 1, 6, '#2a2018');
       tpx(g, rx + 11, gy - 6, 1, 6, '#2a2018');
+      tfd(g, rx, gy - 6, 12, 0.5, '#5a4428');
       for (let i = 0; i < 4; i++) {
         tpx(g, rx + 2 + i * 3, gy - 13, 1, 13, '#6b5433');
         tpx(g, rx + 2 + i * 3, gy - 15, 1, 2, '#c9ccd6');
+        if (tsFein(g)) {
+          /* blattförmige Spitze, Lederwicklung, Holzmaserung */
+          tfd(g, rx + 2.5 + i * 3, gy - 13, 0.5, 13, '#4a3a22');
+          tfd(g, rx + 2 + i * 3, gy - 16, 0.5, 1, '#c9ccd6');
+          tfd(g, rx + 2.5 + i * 3, gy - 15, 0.5, 2, '#8f949e');
+          tfd(g, rx + 1.5 + i * 3, gy - 14, 2, 0.5, '#6b6e78');
+          tfd(g, rx + 2 + i * 3, gy - 10, 1, 1.5, '#3a2a1c');
+        }
+      }
+      if (tsFein(g)) {
+        /* Rundschild lehnt am Ständer */
+        tfd(g, rx + 8, gy - 4.5, 4, 4.5, '#2a3f7d');
+        tfd(g, rx + 7.5, gy - 3.5, 5, 2.5, '#2a3f7d');
+        tfd(g, rx + 9.5, gy - 3, 1, 1, '#d9a441');
+        tfd(g, rx + 8, gy - 4.5, 4, 0.5, '#4a6aa8');
+        tfd(g, rx + 11.5, gy - 3.5, 0.5, 2.5, '#18264a');
       }
       /* zwei Soldaten üben: Schwerter kreuzen sich im Takt, beim Treffen ein Funke */
       const cx = Math.round(W * 0.46),
         f = Math.floor(t * 2.6) % 2;
       tsMan(g, cx - 6, gy, '#7a2e2c', f, '#8f949e');
       tsMan(g, cx + 4, gy, '#2e4a7a', 1 - f, '#8f949e');
-      if (f) {
+      if (tsFein(g)) {
+        /* feine Klingen: schmal, mit Parierstange und Griff; beim Treffen kreuzen sie sich, ein Funke springt */
+        const klinge = (x, y, dx, dy, n) => {
+          for (let i = 0; i < n; i++) tfd(g, x + dx * i * 0.5, y + dy * i * 0.5, 0.5, 0.5, i < 2 ? '#6b5433' : i === 2 ? '#d9a441' : i === n - 1 ? '#ffffff' : '#d8dbe4');
+        };
+        if (f) {
+          klinge(cx - 2.5, gy - 7, 1, -0.6, 9);
+          klinge(cx + 3, gy - 7, -1, -0.6, 9);
+          tfd(g, cx + 0.5, gy - 10, 0.5, 0.5, '#ffe08a');
+          tfd(g, cx, gy - 10.5, 0.5, 0.5, '#ffffff');
+          tfd(g, cx + 1, gy - 9.5, 0.5, 0.5, '#ff9a3c');
+        } else {
+          klinge(cx - 2.5, gy - 6.5, 0.15, -1, 10);
+          klinge(cx + 3, gy - 6.5, -0.15, -1, 10);
+        }
+      } else if (f) {
         tpx(g, cx - 3, gy - 8, 3, 1, '#d8dbe4');
         tpx(g, cx + 1, gy - 8, 3, 1, '#d8dbe4');
         tpx(g, cx, gy - 9, 1, 1, '#ffe08a');
@@ -57778,13 +57834,40 @@ const TABSC = {
         tx = W - 9,
         p = (t % 4) / 4;
       tsMan(g, ax, gy, '#35603a', 0, '#4a3520');
-      tpx(g, ax + 4, gy - 9, 1, 6, '#6b5433'); /* Bogen */
-      tpx(g, tx, gy - 10, 1, 10, '#2a2018');
-      tpx(g, tx - 2, gy - 12, 5, 5, '#e8e2d0');
-      tpx(g, tx - 1, gy - 11, 3, 3, '#9c2f2c');
-      tpx(g, tx, gy - 10, 1, 1, '#e8e2d0');
-      if (p < 0.12) tpx(g, ax + 5 + (p / 0.12) * (tx - ax - 8), gy - 8 - Math.sin((p / 0.12) * Math.PI) * 2, 3, 1, '#e8e2d0');
-      else tpx(g, tx - 4, gy - 10, 3, 1, '#c9b28a'); /* steckt */
+      if (tsFein(g)) {
+        /* Bogen als Bogen: gekrümmtes Holz, straffe Sehne; Scheibe aus Stroh mit Ringen auf einem Dreibein */
+        for (let i = 0; i < 13; i++) tfd(g, ax + 4 + Math.round(Math.sin((i / 12) * Math.PI) * 2.5) / 2 + 0.5, gy - 10 + i * 0.5, 0.5, 0.5, '#6b5433');
+        tfd(g, ax + 4.5, gy - 10, 0.5, 6.5, '#e8e2d0');
+        tfd(g, tx - 2.5, gy - 7, 0.5, 7, '#2a2018');
+        tfd(g, tx + 2.5, gy - 7, 0.5, 7, '#2a2018');
+        tfd(g, tx, gy - 7, 0.5, 7, '#2a2018');
+        tfd(g, tx - 3, gy - 13, 6, 6, '#c9b07a');
+        tfd(g, tx - 3.5, gy - 12, 7, 4, '#c9b07a');
+        tfd(g, tx - 2.5, gy - 12.5, 5, 5, '#e8e2d0');
+        tfd(g, tx - 1.5, gy - 11.5, 3, 3, '#9c2f2c');
+        tfd(g, tx - 1, gy - 11, 2, 2, '#e8e2d0');
+        tfd(g, tx - 0.5, gy - 10.5, 1, 1, '#d9a441');
+        tfd(g, tx - 3.5, gy - 9, 7, 0.5, '#8a7040'); /* Strohband */
+        if (p < 0.12) {
+          const q = p / 0.12,
+            x = ax + 5 + q * (tx - ax - 8),
+            y = gy - 8 - Math.sin(q * Math.PI) * 2;
+          tfd(g, x, y, 2.5, 0.5, '#c9b28a');
+          tfd(g, x + 2.5, y, 0.5, 0.5, '#d8dbe4');
+          tfd(g, x - 0.5, y - 0.5, 0.5, 1.5, '#e8e2d0');
+        } else {
+          tfd(g, tx - 4, gy - 10.5, 3, 0.5, '#c9b28a'); /* steckt */
+          tfd(g, tx - 4.5, gy - 11, 0.5, 1.5, '#e8e2d0');
+        }
+      } else {
+        tpx(g, ax + 4, gy - 9, 1, 6, '#6b5433'); /* Bogen */
+        tpx(g, tx, gy - 10, 1, 10, '#2a2018');
+        tpx(g, tx - 2, gy - 12, 5, 5, '#e8e2d0');
+        tpx(g, tx - 1, gy - 11, 3, 3, '#9c2f2c');
+        tpx(g, tx, gy - 10, 1, 1, '#e8e2d0');
+        if (p < 0.12) tpx(g, ax + 5 + (p / 0.12) * (tx - ax - 8), gy - 8 - Math.sin((p / 0.12) * Math.PI) * 2, 3, 1, '#e8e2d0');
+        else tpx(g, tx - 4, gy - 10, 3, 1, '#c9b28a'); /* steckt */
+      }
     },
     ev: [
       {
@@ -57897,8 +57980,18 @@ const TABSC = {
       tpx(g, 8, gy - 10, 12, 8, '#3a1408');
       tpx(g, 9, gy - 8, 10, 6, pulse > 0.8 ? '#ffb347' : '#e8742c');
       tpx(g, 11, gy - 6, 6, 3, pulse > 0.8 ? '#ffe08a' : '#ffb347');
+      if (tsFein(g)) {
+        /* Ziegel der Esse und des Kamins, Kohlen in der Glut */
+        for (let r = 0; r < 15; r += 2)
+          for (let c = (r / 2) % 2 ? 1 : 0; c < 20; c += 3) if (!(r >= 5 && r < 14 && c >= 4 && c < 16)) tfd(g, 4 + c, gy - 15 + r, 2.5, 0.5, '#2e2a28');
+        for (let r = 0; r < 11; r += 2) tfd(g, 9 + ((r / 2) % 2 ? 1.5 : 0), gy - 26 + r, 6, 0.5, '#2a2624');
+        tfd(g, 3, gy - 16, 22, 0.5, '#5c5652');
+        tfd(g, 8, gy - 10, 12, 0.5, '#5a2410');
+        for (let i = 0; i < 6; i++) tfd(g, 10 + i * 1.5, gy - 3 + (i % 2) * 0.5, 1, 0.5, i % 2 ? '#3a1408' : '#8a2a0c');
+      }
       /* Blasebalg */
       tpx(g, 26, gy - 5 - Math.round(pulse * 2), 7, 3 + Math.round(pulse * 2), '#5a3d22');
+      if (tsFein(g)) for (let i = 0; i < 3; i++) tfd(g, 26.5 + i * 2, gy - 4.5 - Math.round(pulse * 2), 0.5, 2 + Math.round(pulse * 2), '#3a2a18'); /* Falten */
       tpx(g, 25, gy - 2, 3, 1, '#2a2018');
       /* Amboss auf dem Stamm, Schmied mit Hammer: hebt, schlägt – beim Schlag stieben Funken */
       const ax = Math.round(W * 0.36),
@@ -57908,6 +58001,16 @@ const TABSC = {
       tpx(g, ax - 2, gy - 7, 10, 2, '#5d626e');
       tpx(g, ax, gy - 5, 6, 1, '#474b55');
       tpx(g, ax + 2, gy - 8, 4, 1, hit ? '#ffe08a' : '#e8742c'); /* Werkstück */
+      if (tsFein(g)) {
+        /* Amboss mit Horn, Taille und Fuß; Stamm mit Jahresringen */
+        tfd(g, ax - 4, gy - 7, 2, 1, '#5d626e');
+        tfd(g, ax - 5, gy - 7, 1, 0.5, '#5d626e');
+        tfd(g, ax - 2, gy - 7, 10, 0.5, '#9aa0ac');
+        tfd(g, ax + 1, gy - 5, 4, 1, '#474b55');
+        tfd(g, ax, gy - 4.5, 6, 0.5, '#3a3d46');
+        tfd(g, ax + 0.5, gy - 3, 0.5, 3, '#6b5433');
+        tfd(g, ax + 3, gy - 2, 1.5, 0.5, '#2a1c12');
+      }
       tsMan(g, ax - 7, gy, '#4a3a2a', 0, null);
       tpx(g, ax - 7, gy - 5, 3, 3, '#6b4a2a'); /* Schürze */
       if (hit) {
@@ -57926,6 +58029,8 @@ const TABSC = {
       /* Löschtrog */
       tpx(g, ax + 13, gy - 4, 8, 4, '#3d2a18');
       tpx(g, ax + 14, gy - 4, 6, 1, '#3f6a8a');
+      tfd(g, ax + 15, gy - 4, 2, 0.5, '#8ab8d8'); /* Glanz auf dem Wasser */
+      tfd(g, ax + 13, gy - 2.5, 8, 0.5, '#2a1c10'); /* Reif um den Trog */
       /* Labor: Tisch mit drei Kolben, in denen Blasen steigen; Regal mit Gläsern; Kräuterbund */
       const lx = Math.round(W * 0.72);
       tpx(g, lx - 6, gy - 6, W - lx + 2, 2, '#5a3d22');
@@ -57941,13 +58046,26 @@ const TABSC = {
         tpx(g, x + 1, gy - 11, 1, 2, '#c8d4d8'); /* Hals */
         tpx(g, x, gy - 9, 3, 3, c);
         tpx(g, x - 1, gy - 8, 5, 2, c);
+        if (tsFein(g)) {
+          /* Glas: oben leer und hell, Spiegelung links, Korken */
+          tfd(g, x, gy - 9, 3, 1, '#c8d4d8');
+          tfd(g, x - 0.5, gy - 8, 0.5, 1.5, '#ffffff');
+          tfd(g, x + 1, gy - 11.5, 1, 0.5, '#8a6a44');
+          tfd(g, x + 3.5, gy - 8, 0.5, 2, '#00000040');
+        }
         const b = (t * 0.9 + i * 0.37) % 1;
         g.globalAlpha = 1 - b;
         tpx(g, x + 1 + Math.round(Math.sin(b * 6 + i)), gy - 12 - b * 7, 1, 1, c);
         g.globalAlpha = 1;
       });
       tpx(g, lx - 2, 5, W - lx - 2, 1, '#4a3520'); /* Regal */
-      for (let i = 0; lx + i * 5 < W - 6; i++) tpx(g, lx + i * 5, 2, 3, 3, ['#8a5a44', '#4a7a5a', '#7a6a2a', '#5a4a7a'][i % 4]);
+      tfd(g, lx - 2, 5, W - lx - 2, 0.5, '#6b5433');
+      tfd(g, lx - 6, gy - 6, W - lx + 2, 0.5, '#7a5632'); /* Tischkante */
+      for (let i = 0; lx + i * 5 < W - 6; i++) {
+        tpx(g, lx + i * 5, 2, 3, 3, ['#8a5a44', '#4a7a5a', '#7a6a2a', '#5a4a7a'][i % 4]);
+        tfd(g, lx + i * 5 + 0.5, 1.5, 2, 0.5, '#c8b890'); /* Deckel */
+        tfd(g, lx + i * 5, 2.5, 0.5, 1.5, '#ffffff60');
+      }
       for (let i = 0; i < 3; i++) tpx(g, Math.round(W * 0.6) + i * 2, 1, 1, 4 + (i % 2), '#4f7a3a'); /* Kräuter */
     },
     ev: [
@@ -58126,6 +58244,11 @@ function tabScene() {
           L.next = 0;
         }
         TABSC[S.btab].draw(g, W, H, t);
+      },
+      /* vordere Schicht der Kulisse vor Figuren und Kleinigkeiten (42-kulissen.js kulVorn) */
+      after(g, W, H, t) {
+        const ort = { units: 'platz', ench: 'werk', gear: 'lager' }[S.btab];
+        if (ort && typeof kulVorn === 'function') kulVorn(ort, g, W, H, t);
       },
       ev: []
     });
@@ -58401,6 +58524,281 @@ if (typeof TABSC !== 'undefined') {
   TABSC.gear = TS_CAMP;
 }
 
+/* Autobattler · Feine Figuren im Bildstreifen (Florens, 10.12.: „Den Vordergrund der Grafiken oben, auch detailreicher,
+   also Figuren etc. Gerne auch in zwei oder drei Schichten.“)
+   Im Feinraster (hoher PC-Streifen, 47-burg.js L.k ≥ 2) zeichnet tsManFolk die Figuren nicht mehr aus groben Blöcken,
+   sondern auf halbe Einheiten genau: dunkler Umriss, Gesicht mit Auge, Licht links und Schatten rechts an Kleidung und
+   Helm, Gürtel, Stiefel, Hände – je Gestalt (man, dwarf, orc, elf, tree, toad, lizard) eigene Teile.
+   Ohne Feinraster (Handy, Saal) bleibt die alte Figur. Größe und Fußpunkt bleiben gleich (3 × 10 Einheiten).
+
+   Schichten: tsFigurFern zeichnet eine Figur halb so groß und in die Ferne getönt (hintere Schicht, steht etwas höher);
+   die vordere Schicht (Gras, Steine, Schilf … vor allem anderen) kommt aus den Kulissen (kulVorn, 42-kulissen.js).
+
+   Neue Gestalt: Eintrag in TS_GESTALT – Funktion (F, f, hat) → Teile [x, y, w, h, Farbe] in feinen Pixeln,
+   x ab dem linken Fußpunkt, y nach oben negativ (Fuß = 0). Farben: Zeichen aus TS_FARBE oder eine Farbe.
+   Teile mit Farbe 'u' bekommen keinen Umriss (Gesichtszüge, Glanzlichter).
+   Lädt nach 42-tabscene-volk.js (tsManFolk, TS_FOLK, tsMap). */
+/* Farbe mischen: a = Anteil von c2 (0..1) */
+function tsMisch(c1, c2, a) {
+  const p = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  if (!/^#[0-9a-f]{6}$/i.test(c1) || !/^#[0-9a-f]{6}$/i.test(c2)) return c1;
+  const A = p(c1),
+    B = p(c2);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * a).toString(16).padStart(2, '0')).join('');
+}
+const TS_UMRISS = '#14100e';
+/* Farben einer Figur: Kleidung c, Helm h, Haut s – je mit Licht (groß) und Schatten (Zusatz 2) */
+function tsFarben(F, c, hat) {
+  const m = (typeof tsMap === 'function' && typeof S !== 'undefined' && S && S.fac && tsMap(S.fac)) || {},
+    cc = m[c] || c,
+    hh = (hat && (m[hat] || hat)) || null,
+    sk = F.skin || '#d9a67a';
+  return {
+    c: cc,
+    C: tsMisch(cc, '#000000', 0.35),
+    L: tsMisch(cc, '#ffffff', 0.2),
+    h: hh,
+    H: hh && tsMisch(hh, '#ffffff', 0.35),
+    h2: hh && tsMisch(hh, '#000000', 0.35),
+    s: sk,
+    S: tsMisch(sk, '#000000', 0.25),
+    a: F.hair || F.beard || '#3a2a1c',
+    A: tsMisch(F.hair || F.beard || '#3a2a1c', '#000000', 0.3),
+    b: '#3a2a1c', /* Gürtel, Stiefel */
+    g: '#c9a24a', /* Schnalle */
+    e: '#1a1210', /* Auge */
+    w: '#e8e2d0', /* Hauer, Zähne */
+    y: F.eye || '#ffe08a',
+    r: F.horn || '#c8b890'
+  };
+}
+/* Beine im Schritt f: zwei Beine, Stiefel unten */
+const tsBeine = (x0, x1, n, f) => [
+  [x0, -n, 2, f ? n - 1 : n, 'C'],
+  [x1, -n, 2, f ? n : n - 1, 'C'],
+  [x0, -1 - (f ? 1 : 0), 2, 1, 'b'],
+  [x1, -1, 2, 1, 'b']
+];
+/* Kopfbedeckung: Helm mit Glanz und Nasenschutz oder Haar */
+const tsKopf = (x, y, w, hat) =>
+  hat
+    ? [
+        [x - 1, y - 1, w + 2, 3, 'h'],
+        [x, y - 2, w, 1, 'h'],
+        [x, y - 1, 2, 1, 'u:H'],
+        [x + w - 1, y + 1, 1, 1, 'u:h2'],
+        [x + w - 2, y + 2, 1, 2, 'h']
+      ]
+    : [
+        [x, y - 1, w, 2, 'a'],
+        [x - 1, y, 1, 3, 'a'],
+        [x, y - 1, 2, 1, 'u:A']
+      ];
+const TS_GESTALT = {
+  man: (F, f, hat) => [
+    ...tsBeine(0, 4, 5, f),
+    [0, -12, 6, 7, 'c'],
+    [0, -12, 1, 7, 'u:L'],
+    [5, -12, 1, 7, 'u:C'],
+    [0, -6, 6, 1, 'b'],
+    [2, -6, 1, 1, 'u:g'],
+    [-1, -11, 1, 5, 'c'],
+    [6, -11, 1, 5, 'C'],
+    [-1, -6, 1, 1, 's'],
+    [6, -6, 1, 1, 'S'],
+    [1, -18, 4, 6, 's'],
+    [4, -18, 1, 6, 'u:S'],
+    [3, -16, 1, 1, 'u:e'],
+    ...tsKopf(1, -18, 4, hat)
+  ],
+  dwarf: (F, f, hat) => [
+    ...tsBeine(0, 4, 3, f),
+    [-1, -10, 8, 7, 'c'],
+    [-1, -10, 1, 7, 'u:L'],
+    [6, -10, 1, 7, 'u:C'],
+    [-1, -4, 8, 1, 'b'],
+    [-2, -9, 1, 5, 'c'],
+    [7, -9, 1, 5, 'C'],
+    [0, -15, 6, 5, 's'],
+    [4, -13, 1, 1, 'u:e'],
+    /* Bart über der Brust, geflochten */
+    [0, -12, 6, 6, 'a'],
+    [1, -6, 4, 2, 'a'],
+    [2, -4, 2, 1, 'a'],
+    [1, -11, 1, 4, 'u:A'],
+    [3, -10, 1, 1, 'u:g'],
+    ...tsKopf(0, -15, 6, hat)
+  ],
+  orc: (F, f, hat) => [
+    ...tsBeine(0, 4, 4, f),
+    [-1, -13, 8, 4, 'c'],
+    [0, -9, 6, 5, 'c'],
+    [-1, -13, 1, 4, 'u:L'],
+    [6, -13, 1, 4, 'u:C'],
+    [0, -5, 6, 1, 'b'],
+    [-2, -12, 1, 6, 's'],
+    [7, -12, 1, 6, 'S'],
+    [0, -19, 6, 6, 's'],
+    [5, -19, 1, 6, 'u:S'],
+    [3, -17, 2, 1, 'u:e'],
+    [0, -15, 6, 2, 'S'],
+    [1, -15, 1, 1, 'u:w'], /* Hauer */
+    [4, -15, 1, 1, 'u:w'],
+    ...(hat ? tsKopf(0, -19, 6, hat) : [[0, -20, 6, 1, 'S']])
+  ],
+  elf: (F, f, hat) => [
+    ...tsBeine(1, 4, 6, f),
+    [1, -14, 4, 8, 'c'],
+    [1, -14, 1, 8, 'u:L'],
+    [4, -14, 1, 8, 'u:C'],
+    [0, -7, 6, 2, 'c'], /* Rocksaum */
+    [1, -8, 4, 1, 'b'],
+    [0, -13, 1, 5, 'c'],
+    [5, -13, 1, 5, 'C'],
+    [1, -20, 4, 6, 's'],
+    [4, -20, 1, 6, 'u:S'],
+    [3, -18, 1, 1, 'u:e'],
+    [5, -19, 1, 1, 's'], /* spitzes Ohr */
+    ...(hat
+      ? [[0, -21, 6, 3, 'h'], [1, -22, 3, 1, 'h'], [1, -21, 2, 1, 'u:H'], [2, -24, 1, 2, 'h']]
+      : [[1, -21, 4, 2, 'a'], [0, -21, 1, 9, 'a'], [1, -21, 2, 1, 'u:A']])
+  ],
+  tree: (F, f, hat) => [
+    ...tsBeine(0, 4, 5, f),
+    [0, -12, 6, 7, 'c'],
+    [0, -12, 1, 7, 'u:L'],
+    [5, -12, 1, 7, 'u:C'],
+    [-1, -11, 1, 6, 's'],
+    [6, -11, 1, 6, 'S'],
+    [1, -18, 4, 6, 's'],
+    [1, -16, 1, 3, 'u:S'], /* Rinde */
+    [3, -16, 1, 1, 'u:y'],
+    /* Geweih aus Ästen */
+    [0, -21, 1, 3, 'r'],
+    [-1, -22, 1, 1, 'r'],
+    [5, -21, 1, 3, 'r'],
+    [6, -22, 1, 1, 'r'],
+    [1, -19, 1, 1, 'r'],
+    [4, -19, 1, 1, 'r']
+  ],
+  toad: (F, f, hat) => [
+    ...tsBeine(0, 4, 3, f),
+    [-1, -9, 8, 6, 'c'],
+    [-1, -9, 1, 6, 'u:L'],
+    [6, -9, 1, 6, 'u:C'],
+    [-2, -15, 10, 6, 's'],
+    [-2, -11, 10, 1, 'u:S'], /* Maul */
+    [-2, -16, 2, 2, 's'],
+    [6, -16, 2, 2, 's'],
+    [-1, -16, 1, 1, 'u:y'],
+    [7, -16, 1, 1, 'u:y'],
+    [2, -13, 1, 1, 'u:S'],
+    [4, -14, 1, 1, 'u:S'],
+    ...(hat ? [[0, -17, 6, 1, 'h'], [1, -18, 4, 1, 'h']] : [])
+  ],
+  lizard: (F, f, hat) => [
+    [-4, -4, 4, 1, 's'], /* Schwanz */
+    [-5, -3, 2, 1, 's'],
+    ...tsBeine(0, 4, 5, f),
+    [0, -12, 6, 7, 'c'],
+    [0, -12, 1, 7, 'u:L'],
+    [5, -12, 1, 7, 'u:C'],
+    [0, -6, 6, 1, 'b'],
+    [-1, -11, 1, 5, 's'],
+    [6, -11, 1, 5, 'S'],
+    [1, -18, 4, 6, 's'],
+    [5, -16, 3, 3, 's'], /* Schnauze */
+    [5, -14, 3, 1, 'u:S'],
+    [3, -17, 1, 1, 'u:y'],
+    ...(hat ? [[0, -19, 6, 2, 'h'], [0, -19, 2, 1, 'u:H'], [2, -21, 2, 2, 'h']] : [[1, -19, 1, 1, 'S'], [3, -20, 1, 2, 'S'], [5, -19, 1, 1, 'S']])
+  ]
+};
+/* Teile zeichnen: erst der Umriss (jedes Teil um einen Pixel größer), dann die Füllung. X0, Y0 = Fußpunkt in Pixeln,
+   p = Pixel je feinem Pixel, tint = Farbe, in die getönt wird (Ferne), ta = Anteil */
+function tsTeile(g, teile, P, X0, Y0, p, tint, ta) {
+  const farbe = k => {
+    const c = P[k] || k;
+    return tint ? tsMisch(c, tint, ta) : c;
+  };
+  g.fillStyle = tint ? tsMisch(TS_UMRISS, tint, ta * 0.6) : TS_UMRISS;
+  /* auf ganze Pixel: auch die halb so großen Figuren der Ferne bleiben scharf */
+  const R = (x, y, w, h) => {
+    const x0 = Math.round(X0 + x * p),
+      y0 = Math.round(Y0 + y * p);
+    g.fillRect(x0, y0, Math.max(1, Math.round(X0 + (x + w) * p) - x0), Math.max(1, Math.round(Y0 + (y + h) * p) - y0));
+  };
+  for (const [x, y, w, h, k] of teile) if (k.slice(0, 2) !== 'u:') R(x - 1, y - 1, w + 2, h + 2);
+  for (const [x, y, w, h, k] of teile) {
+    const c = farbe(k.slice(0, 2) === 'u:' ? k.slice(2) : k);
+    if (!c) continue;
+    g.fillStyle = c;
+    R(x, y, w, h);
+  }
+}
+/* feine Figur; (x, y) = Fußpunkt links in Einheiten der Ebene, k = Pixel je Einheit */
+function tsFigurFein(g, F, x, y, c, f, hat, k) {
+  const G = TS_GESTALT[F.fig] || TS_GESTALT.man;
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  tsTeile(g, G(F, f, hat), tsFarben(F, c, hat), Math.round(x * k), Math.round(y * k), k / 2);
+  g.restore();
+}
+/* hintere Schicht: Figur halb so groß, in die Farbe der Ferne getönt; steht hy Einheiten über dem Boden */
+function tsFigurFern(g, F, x, y, c, f, hat, tint) {
+  const k = (g.getTransform && g.getTransform().a) || 1;
+  if (k < 2) return;
+  const G = TS_GESTALT[F.fig] || TS_GESTALT.man;
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  tsTeile(g, G(F, f, hat), tsFarben(F, c, hat), Math.round(x * k), Math.round(y * k), k / 4, tint || '#202434', 0.45);
+  g.restore();
+}
+if (typeof tsManFolk === 'function' && typeof huelle === 'function')
+  tsManFolk = huelle('tsManFolk', tsManFolk, function (weiter, g, px, F, x, y, c, f, hat) {
+    const k = (g && g.getTransform && g.getTransform().a) || 1;
+    if (k < 2) return weiter(g, px, F, x, y, c, f, hat);
+    tsFigurFein(g, F, x, y, c, f, hat, k);
+  });
+
+/* ── Lager im Feinraster: Zelte mit Spannseilen und Heringen, Schatten am Boden; Feuer mit Steinring ── */
+if (typeof tsTent === 'function' && typeof huelle === 'function')
+  tsTent = huelle('tsTent', tsTent, function (weiter, g, F, x, gy, s, t) {
+    if (typeof tsFein !== 'function' || !tsFein(g)) return weiter(g, F, x, gy, s, t);
+    const w = s ? 8 : 6;
+    bfein(g, x - w - 1, gy - 0.5, w * 2 + 2, 0.5, '#00000050'); /* Schatten */
+    weiter(g, F, x, gy, s, t);
+    const [a, b, d] = F.tc;
+    if (['hut', 'root', 'reed'].includes(F.tent)) {
+      bfein(g, x - w, gy - 6, 0.5, 6, tsMisch(a, '#ffffff', 0.25));
+      return;
+    }
+    /* Spannseile von der Schulter des Zeltes zu Heringen im Boden */
+    const top = F.tent === 'pav' ? gy - 7 : gy - Math.round(w * 0.6);
+    for (const sg of [-1, 1])
+      for (let i = 0; i < 8; i++) bfein(g, x + sg * (w - 1 + i * 0.5), top + i * ((gy - top) / 8), 0.5, 0.5, '#8a7a5a');
+    bfein(g, x - w - 3, gy - 1, 0.5, 1, '#6b5433');
+    bfein(g, x + w + 2.5, gy - 1, 0.5, 1, '#6b5433');
+    /* Licht links, Schatten rechts, warmer Schein im Eingang */
+    bfein(g, x - w + 0.5, gy - 3, 0.5, 2.5, tsMisch(a, '#ffffff', 0.25));
+    bfein(g, x + w - 1, gy - 4, 0.5, 4, tsMisch(a, '#000000', 0.35));
+    bfein(g, x - 0.5, gy - 2, 1, 1, tsMisch(d, '#e8742c', 0.35));
+  });
+/* Steinring und gekreuzte Scheite unter einem Lagerfeuer (fx = Mitte, gy = Boden) */
+function tsFeuerFein(g, fx, gy, t) {
+  if (typeof tsFein !== 'function' || !tsFein(g)) return;
+  for (let i = -4; i <= 4; i += 1.5) bfein(g, fx + i - 0.5, gy - 1 + (Math.abs(i) > 3 ? 0.5 : 0), 1, 1, i % 3 ? '#4a4640' : '#5c5852');
+  for (let i = 0; i < 6; i++) {
+    bfein(g, fx - 3 + i, gy - 1 - i * 0.25, 0.5, 0.5, '#4a2a16');
+    bfein(g, fx + 3 - i, gy - 1 - i * 0.25, 0.5, 0.5, '#3a2010');
+  }
+  for (let i = 0; i < 4; i++) {
+    const p = (t * 0.9 + i / 4) % 1;
+    g.globalAlpha = 1 - p;
+    bfein(g, fx - 1 + Math.sin(p * 7 + i) * 2, gy - 4 - p * 9, 0.5, 0.5, p < 0.5 ? '#ffe08a' : '#ff9a3c');
+    g.globalAlpha = 1;
+  }
+}
+
 /* Autobattler · Kulissen je Volk (Florens, 10.12.: „die grafiken in den Menüs noch völkerspezifischer. hintergründe
    und figuren. orks in einer Burg, dunkelelfen in einer filigranen aber dunklen stadt. Hochelfen in einer hellen
    filigranen stadt voller licht. […] Moorvolk im Moor in hütten etc. zwerge in blockigen hallen aus stein mit hohen
@@ -58537,7 +58935,7 @@ function kulPuffer(f, ort, o) {
   return e;
 }
 /* eine stehende Ebene: einmal in den Puffer malen, dann nur hineinkopieren (mit dem Gleiten der Ebene) */
-function kulStehend(e, fn, name, eb, o, Wp, Hp) {
+function kulStehend(e, fn, name, eb, o, Wp, Hp, nacht) {
   if (!fn) return;
   o.ebene(eb);
   const mk = typeof document !== 'undefined' && document.createElement;
@@ -58554,6 +58952,13 @@ function kulStehend(e, fn, name, eb, o, Wp, Hp) {
     po.L = o.L;
     fn(po, o.L);
     pg.globalAlpha = 1;
+    if (nacht) {
+      /* nur über dem Gezeichneten abdunkeln (Nacht im Armeelager) */
+      pg.globalCompositeOperation = 'source-atop';
+      pg.fillStyle = nacht;
+      pg.fillRect(0, 0, c.width, c.height);
+      pg.globalCompositeOperation = 'source-over';
+    }
   }
   o.g.drawImage(c, Math.round(o.ox * o.u), 0);
 }
@@ -58756,6 +59161,103 @@ function kulBanner(o, x, y, w, h, c, ph) {
   }
 }
 
+/* ══ Vordere Schicht (Florens, 10.12.: „Gerne auch in zwei oder drei Schichten“) ══
+   Vor Figuren und Requisiten steht eine dunkle Schicht am unteren Rand – Gras, Steine, Schilf, Gerümpel –, die Füße
+   und Sockel teilweise verdeckt und dem Bild Tiefe gibt. Eine Kulisse liefert dafür vorn(o, L) (steht fest, im
+   Puffer) und auf Wunsch vornLeben(o, L) (bewegt, z. B. wiegendes Gras), in platz und werk. Fehlt vorn in werk,
+   gilt KUL_WERK_VORN (Säcke, Fässer, Kohle). Bei Nacht (Armeelager) wird die Schicht mit abgedunkelt.
+   Nur im Feinraster (PC); am Handy ist der Streifen zu flach dafür.
+   Aufruf: kulVorn(ort, …) nach den Figuren (42-tabscene.js, Ebene after). */
+function kulVorn(ort, g, W, H, t) {
+  const K = kulVolk();
+  if (!K) return false;
+  const Sz = ort === 'werk' ? K.werk : K.platz,
+    vorn = (Sz && Sz.vorn) || (ort === 'werk' && KUL_WERK_VORN);
+  if (!vorn) return false;
+  const k = (g.getTransform && g.getTransform().a) || 1;
+  if (k < 2) return false; /* nur im Feinraster: im flachen Handy-Streifen würde sie die Figuren verdecken */
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  try {
+    const Wp = W * k,
+      Hp = H * k,
+      UH = Math.ceil(Hp / k),
+      o = kulO(g, Wp, Hp, t, k, UH - 4, UH - 4, KULP.R),
+      e = kulPuffer(S.fac, 'vorn-' + ort, o);
+    if (!e.L) e.L = (Sz && Sz.plan && Sz.plan(o)) || {};
+    o.L = e.L;
+    kulStehend(e, vorn, 'vorn', 'nah', o, Wp, Hp, ort === 'lager' ? 'rgba(8,10,30,.62)' : null);
+    o.ebene('nah');
+    if (Sz && Sz.vornLeben) {
+      Sz.vornLeben(o, o.L);
+      if (ort === 'lager') g.globalAlpha = 1;
+    }
+    g.globalAlpha = 1;
+    return true;
+  } finally {
+    g.restore();
+  }
+}
+/* Grasbüschel: n Halme bis Höhe h, Fuß am unteren Bildrand (o.H); c = [dunkel, hell] */
+function kulGras(o, x, h, c, n) {
+  const { P, s, H } = o;
+  n = n || 5;
+  for (let i = 0; i < n; i++) {
+    const hh = h * (0.5 + kulH(x * 7 + i, 3) * 0.5),
+      dx = (i - n / 2) * s * 1.5,
+      lean = (kulH(i, x) - 0.5) * 2;
+    for (let y = 0; y < hh; y += s) P(x + dx + Math.round((lean * y * y) / hh / 2 / s) * s, H - s - y, s, s, y > hh * 0.6 && c[1] ? c[1] : c[0]);
+  }
+}
+/* Stein am unteren Rand: w × h, mit heller Kante oben links */
+function kulStein(o, x, w, h, c, hell) {
+  const { P, d, H } = o;
+  for (let y = 0; y < h; y += o.s) {
+    const hw = w * Math.sqrt(1 - Math.pow(y / h, 2)) * 0.5;
+    P(x - hw, H - o.s - y, hw * 2, o.s, c);
+  }
+  if (hell) {
+    d(x - w * 0.3, H - h + 0.5, w * 0.35, 0.5, hell);
+    d(x - w * 0.4, H - h * 0.7, 0.5, 1, hell);
+  }
+}
+/* Busch: runde Ballen mit Blättern, oben heller; bl = Blütenfarbe oder null */
+function kulBusch(o, x, w, h, c, hell, bl) {
+  const { P, d, H } = o;
+  for (let y = 0; y < h; y += o.s) {
+    const hw = (w / 2) * Math.sqrt(1 - Math.pow(y / h, 2)) * (0.85 + 0.15 * Math.sin(y * 3 + x));
+    P(x - hw, H - o.s - y, hw * 2, o.s, c);
+    if (y > h * 0.55 && kulH(Math.floor(x + y * 4), 5) < 0.5) d(x - hw + 0.5, H - o.s - y, Math.max(0.5, hw * 0.6), 0.5, hell);
+  }
+  if (bl) for (let i = 0; i < 4; i++) d(x - w * 0.35 + kulH(i, x) * w * 0.7, H - h * (0.35 + kulH(x, i) * 0.55), 0.5, 0.5, bl);
+}
+/* Werkstatt ohne eigene vordere Schicht: Säcke, Fässer, ein Kohlehaufen, Werkzeug am Boden */
+function KUL_WERK_VORN(o) {
+  const { P, d, W, H } = o;
+  for (let x = 6; x < W; x += 40 + kulH(x, 1) * 50) {
+    const v = kulH(x, 2);
+    if (v < 0.35) {
+      /* Sack */
+      P(x, H - 5, 5, 5, '#2a2218');
+      P(x + 1, H - 6, 3, 1, '#2a2218');
+      d(x + 0.5, H - 5, 2, 0.5, '#4a3a28');
+      d(x + 2, H - 6.5, 1, 0.5, '#1a140e');
+    } else if (v < 0.65) {
+      /* Fass mit Reifen */
+      P(x, H - 7, 6, 7, '#2a1c12');
+      P(x - 0.5, H - 5, 7, 3, '#2a1c12');
+      d(x, H - 6, 6, 0.5, '#4a4640');
+      d(x - 0.5, H - 2, 7, 0.5, '#4a4640');
+      d(x + 1, H - 7, 0.5, 7, '#3a2a1c');
+    } else {
+      /* Kohlehaufen mit Glanz */
+      for (let y = 0; y < 3; y += o.s) P(x - 4 + y, H - o.s - y, 8 - y * 2, o.s, '#121214');
+      d(x - 1, H - 2.5, 0.5, 0.5, '#4a4a50');
+      d(x + 1, H - 1.5, 0.5, 0.5, '#4a4a50');
+    }
+  }
+}
+
 /* Autobattler · Kulisse der Orks (Ebenen und Werkzeug: inhalt/voelker/alle/42-kulissen.js)
    Platz: grobe Burg vor rauchigem Abendhimmel – fern ein Vulkan und gezackte Berge, davor die Ringmauer aus
    ungleichen Blöcken, ungleiche Türme mit Wehrgängen aus Holz, Tore mit Fallgitter und Hauern, Schädelpfähle,
@@ -58802,6 +59304,22 @@ function orSchaedel(o, x, y) {
 }
 regKulisse('or', {
   platz: {
+    /* vordere Schicht: schiefe Pfähle, Felsbrocken, Knochen, totes Gras */
+    vorn(o) {
+      const { P, d, W, H } = o;
+      for (let x = 3; x < W; x += 9 + kulH(x, 1) * 22) {
+        const v = kulH(x, 2);
+        if (v < 0.3) kulStein(o, x, 6 + v * 8, 3 + v * 4, '#1c1612', '#3a3028');
+        else if (v < 0.5)
+          for (let y = 0; y < 7; y += o.s) P(x + y * 0.3, H - o.s - y, 1, o.s, y > 5.5 ? '#8f949e' : '#1e140c'); /* Pfahl */
+        else if (v < 0.6) {
+          d(x, H - 1.5, 3, 0.5, '#8a8270'); /* Knochen */
+          d(x - 0.5, H - 2, 0.5, 1, '#8a8270');
+          d(x + 3, H - 2, 0.5, 1, '#8a8270');
+        }
+        kulGras(o, x + 4, 3 + kulH(x, 3) * 3, ['#1a1410', '#2e2418'], 4);
+      }
+    },
     plan(o) {
       /* Türme in ungleichen Abständen; jeder dritte Zwischenraum bekommt ein Tor */
       const tuerme = kulReihe(o, 6 + kulH(1, 2) * 10, 44, 34, 71).map(p => ({
@@ -59070,6 +59588,19 @@ function baZelt(o, x, gy, w, zh, k) {
 }
 regKulisse('ba', {
   platz: {
+    /* vordere Schicht: Gras mit Schnee, Felsen mit Schneekappe, ein Tannenzweig am Rand */
+    vorn(o) {
+      const { W } = o;
+      for (let x = 2; x < W; x += 7 + kulH(x, 1) * 18) {
+        const v = kulH(x, 2);
+        if (v < 0.3) {
+          kulStein(o, x, 7 + v * 8, 3 + v * 5, '#1e1c24', '#3a3848');
+          o.P(x - 2.5, o.H - 3 - v * 5, 5, 1, BA_K.schnee[1]);
+        }
+        kulGras(o, x + 3, 3 + kulH(x, 4) * 4, ['#161a14', '#2a3024'], 5);
+        if (kulH(x, 5) < 0.3) o.P(x + 2, o.H - 1, 3, 1, BA_K.schnee[0]);
+      }
+    },
     plan(o) {
       return {
         zelte: kulReihe(o, 18, 46, 26, 91).map(p => ({ ...p, w: 7 + Math.round(p.r * 3), zh: 13 + Math.round(p.q * 4) })),
@@ -59215,6 +59746,25 @@ regKulisse('ba', {
 const DE_K = { st: ['#120e1e', '#1a1428', '#2c2244', '#3e3060'], licht: ['#c64bd8', '#4bd8c6'] };
 regKulisse('de', {
   platz: {
+    /* vordere Schicht: schwarze Dornenranken mit violettem Glanz, Spitzen eines Eisenzauns */
+    vorn(o) {
+      const { P, d, W, H } = o;
+      for (let x = 2; x < W; x += 8 + kulH(x, 1) * 20) {
+        const h = 3 + kulH(x, 2) * 5;
+        for (let y = 0; y < h; y += o.s) {
+          const xx = x + Math.sin(y * 1.3 + x) * 1.5;
+          P(xx, H - o.s - y, 1, o.s, '#0a0810');
+          if (kulH(Math.floor(y * 2), x) < 0.25) P(xx + (y % 2 ? 1 : -0.5), H - o.s - y, 0.5, 0.5, '#0a0810'); /* Dorn */
+        }
+        d(x, H - h, 0.5, 0.5, '#7a3a9a');
+        if (kulH(x, 3) < 0.35)
+          for (let k = 0; k < 4; k++) {
+            P(x + 6 + k * 2, H - 5, 0.5, 5, '#120e1a');
+            P(x + 5.5 + k * 2, H - 6, 1.5, 1, '#120e1a');
+            d(x + 6 + k * 2, H - 6.5, 0.5, 0.5, '#2c2244');
+          }
+      }
+    },
     plan(o) {
       const tuerme = kulReihe(o, 7, 18, 12, 21).map(p => ({ ...p, w: 4 + Math.round(p.r * 3), h: 15 + p.q * 11 }));
       return { tuerme };
@@ -59371,6 +59921,20 @@ regKulisse('de', {
 const ZW_K = { st: ['#1a1b22', '#24262e', '#2a2c35', '#383b46', '#444752', '#5c606c'], rune: '#5fb4e8', gold: '#c9a24a', blau: '#3a5f8a' };
 regKulisse('zw', {
   platz: {
+    /* vordere Schicht: Geröll, Erzbrocken mit Glanz, ein Lorengleis */
+    vorn(o) {
+      const { P, d, W, H } = o;
+      P(0, H - 1, W, 0.5, '#2a2420');
+      for (let x = 0; x < W; x += 3) d(x, H - 0.5, 1.5, 0.5, '#1a1612'); /* Schwellen */
+      for (let x = 4; x < W; x += 10 + kulH(x, 1) * 24) {
+        const v = kulH(x, 2);
+        kulStein(o, x, 5 + v * 7, 2 + v * 4, '#16171c', '#33353e');
+        if (v < 0.4) {
+          d(x - 1, H - 2, 0.5, 0.5, '#5fb4e8'); /* Erz */
+          d(x + 1, H - 3, 0.5, 0.5, '#c9a24a');
+        }
+      }
+    },
     plan(o) {
       return { saeulen: kulReihe(o, 9, 27, 0, 31), schalen: kulReihe(o, 22, 54, 0, 32) };
     },
@@ -59527,6 +60091,15 @@ regKulisse('zw', {
 const HE_K = { weiss: ['#f4f1e6', '#e8e4d6', '#d6d2c4', '#bcb8aa'], gold: ['#d9a441', '#f0c860'], blau: ['#3f6fb0', '#6fa8dc'] };
 regKulisse('he', {
   platz: {
+    /* vordere Schicht: blühende Büsche, Gräser, eine Steinbank-Kante */
+    vorn(o) {
+      const { W } = o;
+      for (let x = 4; x < W; x += 10 + kulH(x, 1) * 24) {
+        const v = kulH(x, 2);
+        if (v < 0.55) kulBusch(o, x, 7 + v * 6, 3 + v * 4, '#2e5a34', '#4a8a4a', v < 0.3 ? '#ffffff' : '#9cc8f0');
+        else kulGras(o, x, 3 + v * 3, ['#3a6a3a', '#6aa05a'], 5);
+      }
+    },
     plan(o) {
       return {
         tuerme: kulReihe(o, 6, 22, 10, 41).map(p => ({ ...p, w: p.i % 2 ? 7 : 5, h: 15 + p.q * 10, kup: p.r < 0.5 ? HE_K.blau[0] : HE_K.gold[0] })),
@@ -59687,6 +60260,33 @@ function grAst(o, x, y, d, n, c) {
 }
 regKulisse('gr', {
   platz: {
+    /* vordere Schicht: Farne, Wurzeln, leuchtende Pilze */
+    vorn(o) {
+      const { P, d, W, H } = o;
+      for (let x = 3; x < W; x += 8 + kulH(x, 1) * 18) {
+        const v = kulH(x, 2);
+        if (v < 0.5) {
+          /* Farn: geschwungener Wedel mit Fiedern */
+          const h = 4 + v * 6,
+            dir = kulH(x, 3) < 0.5 ? 1 : -1;
+          for (let y = 0; y < h; y += o.s) {
+            const xx = x + dir * (y * y) / (h * 2);
+            P(xx, H - o.s - y, o.s, o.s, '#141a10');
+            if (Math.floor(y * 2) % 2) {
+              P(xx - 1, H - y, 1, o.s, '#1a2214');
+              P(xx + 0.5, H - y, 1, o.s, '#1a2214');
+            }
+          }
+        } else if (v < 0.7)
+          for (let k = 0; k < 8; k++) P(x + k, H - 1 - Math.round(Math.sin(k * 0.6) * 1.5), 1.5, 1, '#1a140c'); /* Wurzel */
+        else {
+          P(x, H - 2, o.s, 2, '#5a5440');
+          P(x - 1, H - 2.5, 2.5, 0.5, '#4a8a5a');
+          d(x - 0.5, H - 3, 1.5, 0.5, GR_K.glimm);
+        }
+        kulGras(o, x + 5, 2 + kulH(x, 4) * 2, ['#141a10', '#22281a'], 3);
+      }
+    },
     plan(o) {
       return { baeume: kulReihe(o, 12, 26, 14, 51).map(p => ({ ...p, h: 19 + p.r * 6 })) };
     },
@@ -59825,6 +60425,36 @@ regKulisse('gr', {
 const MB_K = { schilf: ['#4a4424', '#6b6234', '#8a8044', '#a89850'], holz: ['#2e2a1a', '#3a3420', '#4a4228'], wasser: ['#1e3a3a', '#2a4a48', '#4a7a70'] };
 regKulisse('mb', {
   platz: {
+    /* vordere Schicht: dichtes Schilf mit Rohrkolben, Seerosenblätter */
+    vorn(o) {
+      const { P, W, H } = o;
+      for (let x = 1; x < W; x += 5 + kulH(x, 1) * 14) {
+        kulGras(o, x, 4 + kulH(x, 2) * 5, ['#141a10', '#26301c'], 6);
+        if (kulH(x, 3) < 0.4) {
+          const h = 6 + kulH(x, 4) * 3;
+          P(x + 1, H - h, o.s, h, '#1a2214');
+          P(x + 0.75, H - h - 2, 1, 2, '#2a1a0e');
+        }
+        if (kulH(x, 5) < 0.25) {
+          P(x + 5, H - 1, 4, 1, '#1e3a24');
+          o.d(x + 5.5, H - 1, 1, 0.5, '#3a6a3a');
+        }
+      }
+    },
+    /* Rohrkolben vorn wiegen sich leicht */
+    vornLeben(o) {
+      const { W, H, t } = o;
+      if (!o.fein) return;
+      for (let x = 1; x < W; x += 5 + kulH(x, 1) * 14)
+        if (kulH(x, 3) < 0.4) {
+          const h = 6 + kulH(x, 4) * 3,
+            s = Math.round(Math.sin(t * 1.1 + x) * 0.6 / 0.5) * 0.5;
+          if (s) {
+            o.P(x + 0.75, H - h - 2, 1, 2, '#141a10');
+            o.P(x + 0.75 + s, H - h - 2, 1, 2, '#2a1a0e');
+          }
+        }
+    },
     plan(o) {
       return { huetten: kulReihe(o, 18, 30, 20, 61), waelle: kulReihe(o, 34, 60, 30, 62), tuempel: kulReihe(o, 4, 16, 10, 63) };
     },
@@ -60004,6 +60634,18 @@ regKulisse('mb', {
 const SR_K = { sand: ['#b08a48', '#c9a25a', '#d8b46a', '#e0be78', '#f0d890'], gold: '#e8b030' };
 regKulisse('sr', {
   platz: {
+    /* vordere Schicht: Wüstengras, Agaven, Steine im Sand */
+    vorn(o) {
+      const { P, W, H } = o;
+      for (let x = 4; x < W; x += 10 + kulH(x, 1) * 22) {
+        const v = kulH(x, 2);
+        if (v < 0.35) {
+          /* Agave: spitze Blätter fächern auf */
+          for (let k = -3; k <= 3; k++) for (let y = 0; y < 4 - Math.abs(k) * 0.6; y += o.s) P(x + k * (0.4 + y * 0.25), H - o.s - y, o.s, o.s, '#4a6a3a');
+        } else if (v < 0.6) kulStein(o, x, 5 + v * 6, 2 + v * 3, '#8a6a3a', '#c9a25a');
+        kulGras(o, x + 5, 2 + kulH(x, 3) * 3, ['#7a6a3a', '#a89050'], 4);
+      }
+    },
     plan(o) {
       return { tempel: kulReihe(o, 26, 50, 16, 81) };
     },
@@ -60361,6 +61003,13 @@ const TS_CAMP2 = {
     for (let i = 0; i < back; i++) tsTent(g, F, Math.round(W * (0.08 + ((i + 0.5) / Math.max(back, 1)) * 0.6)), by, 0, t);
     g.globalAlpha = 1;
     fame.slice(0, 6).forEach((u, i) => lgFlag(g, Math.round(W * (0.12 + i * 0.1)), by, 11, F.flag, t));
+    /* hintere Schicht (Feinraster): kleine Gestalten zwischen den hinteren Zelten, eine geht Streife */
+    if (typeof tsFigurFern === 'function')
+      for (let i = 0; i < Math.min(4, 1 + back); i++) {
+        const x = Math.round(W * (0.1 + bhash(i, 21) * 0.7)),
+          geht = i === 0;
+        tsFigurFern(g, F, geht ? ((x + t * 1.5) % W) : x, by - 0.5, F.cloth[i % 4], geht ? Math.floor(t * 4) % 2 : 0, i % 2 ? F.helm : null, '#0c0e1c');
+      }
     /* Wachturm (ab Feldlager) */
     if (st >= 3) lgTower(g, Math.round(W * 0.02), gy, F, t);
     /* vordere Reihe: bis zu drei Zelte, das große des Feldherrn ab Zeltlager */
@@ -60381,6 +61030,7 @@ const TS_CAMP2 = {
       bpx(g, fx - 3, gy - 1, 7, 1, '#2a2018');
       bflame(g, fx, gy - 1, t, 1);
       bflame(g, fx - 2, gy - 1, t, 2);
+      if (typeof tsFeuerFein === 'function') tsFeuerFein(g, fx, gy, t);
       for (let i = 0; i < 3; i++) {
         const p = (t * 0.6 + i / 3) % 1;
         bpx(g, fx + Math.sin(p * 9 + i * 2) * 3, gy - 8 - p * 12, 1, 1, p < 0.6 ? '#ffb347' : '#b8431c');

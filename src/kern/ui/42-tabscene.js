@@ -12,6 +12,10 @@ const TSC = { cv: null, key: '' };
    Helme, Holz und Himmel; ohne das Modul oder ohne Volk bleibt die Grundfarbe */
 const tpx = (g, x, y, w, h, c) =>
   bpx(g, x, y, w, h, (typeof tsMap === 'function' && typeof S !== 'undefined' && S && S.fac && tsMap(S.fac)[c]) || c);
+/* feines Detail (halbe Einheiten) nur im Feinraster des PC-Streifens; ohne Feinraster entfällt es */
+const tsFein = g => ((g && g.getTransform && g.getTransform().a) || 1) >= 2;
+const tfd = (g, x, y, w, h, c) =>
+  tsFein(g) && bfein(g, x, y, w, h, (typeof tsMap === 'function' && typeof S !== 'undefined' && S && S.fac && tsMap(S.fac)[c]) || c);
 /* Kulisse des gespielten Volkes (inhalt/voelker/alle/42-kulissen.js); false = keine, dann gilt die alte Zeichnung */
 const tsKulisse = (ort, g, W, H, t) => typeof kulZeichne === 'function' && kulZeichne(ort, g, W, H, t);
 const TS_SKIN = '#d9a67a',
@@ -53,24 +57,76 @@ const TABSC = {
         }
         tsFloor(g, W, H, '#4a3b28', '#5c4a30');
       }
+      /* hintere Schicht (nur im Feinraster): eine Rotte marschiert klein und in die Ferne getönt über den Platz */
+      if (tsFein(g) && typeof tsFigurFern === 'function') {
+        const F = tsFolk(),
+          span = W + 60,
+          x0 = ((t * 2.2) % span) - 30;
+        for (let i = 0; i < 6; i++) {
+          const x = x0 - i * 4.5;
+          if (x < -4 || x > W + 2) continue;
+          tsFigurFern(g, F, x, gy - 1.5, F.cloth[i % 2], Math.floor(t * 4 + i) % 2, F.helm);
+          bfein(g, x + 2, gy - 9, 0.5, 7, '#3a3428'); /* Speer */
+          bfein(g, x + 2, gy - 9.5, 0.5, 0.5, '#8a8e98');
+        }
+      }
       /* Fahne links, weht */
       tpx(g, 6, gy - 20, 1, 20, '#2a2018');
-      for (let j = 0; j < 8; j++) tpx(g, 7 + j, gy - 20 + Math.round(Math.sin(t * 5 - j * 0.8) * (j / 5)), 1, 4, j % 4 === 1 ? '#d9a441' : '#9c2f2c');
+      tfd(g, 6, gy - 20, 0.5, 20, '#4a3a28');
+      tfd(g, 5.5, gy - 21, 2, 1, '#d9a441'); /* Knauf */
+      for (let j = 0; j < 8; j++) {
+        const yy = gy - 20 + Math.round(Math.sin(t * 5 - j * 0.8) * (j / 5));
+        tpx(g, 7 + j, yy, 1, 4, j % 4 === 1 ? '#d9a441' : '#9c2f2c');
+        tfd(g, 7 + j, yy, 1, 0.5, j % 4 === 1 ? '#f0c860' : '#c0443a'); /* Licht am oberen Saum */
+        tfd(g, 7 + j, yy + 3.5, 1, 0.5, '#5a1a18'); /* Schatten am unteren Saum */
+      }
       /* Waffenständer: Querbalken mit Speeren */
       const rx = 20;
       tpx(g, rx, gy - 6, 12, 1, '#2a2018');
       tpx(g, rx, gy - 6, 1, 6, '#2a2018');
       tpx(g, rx + 11, gy - 6, 1, 6, '#2a2018');
+      tfd(g, rx, gy - 6, 12, 0.5, '#5a4428');
       for (let i = 0; i < 4; i++) {
         tpx(g, rx + 2 + i * 3, gy - 13, 1, 13, '#6b5433');
         tpx(g, rx + 2 + i * 3, gy - 15, 1, 2, '#c9ccd6');
+        if (tsFein(g)) {
+          /* blattförmige Spitze, Lederwicklung, Holzmaserung */
+          tfd(g, rx + 2.5 + i * 3, gy - 13, 0.5, 13, '#4a3a22');
+          tfd(g, rx + 2 + i * 3, gy - 16, 0.5, 1, '#c9ccd6');
+          tfd(g, rx + 2.5 + i * 3, gy - 15, 0.5, 2, '#8f949e');
+          tfd(g, rx + 1.5 + i * 3, gy - 14, 2, 0.5, '#6b6e78');
+          tfd(g, rx + 2 + i * 3, gy - 10, 1, 1.5, '#3a2a1c');
+        }
+      }
+      if (tsFein(g)) {
+        /* Rundschild lehnt am Ständer */
+        tfd(g, rx + 8, gy - 4.5, 4, 4.5, '#2a3f7d');
+        tfd(g, rx + 7.5, gy - 3.5, 5, 2.5, '#2a3f7d');
+        tfd(g, rx + 9.5, gy - 3, 1, 1, '#d9a441');
+        tfd(g, rx + 8, gy - 4.5, 4, 0.5, '#4a6aa8');
+        tfd(g, rx + 11.5, gy - 3.5, 0.5, 2.5, '#18264a');
       }
       /* zwei Soldaten üben: Schwerter kreuzen sich im Takt, beim Treffen ein Funke */
       const cx = Math.round(W * 0.46),
         f = Math.floor(t * 2.6) % 2;
       tsMan(g, cx - 6, gy, '#7a2e2c', f, '#8f949e');
       tsMan(g, cx + 4, gy, '#2e4a7a', 1 - f, '#8f949e');
-      if (f) {
+      if (tsFein(g)) {
+        /* feine Klingen: schmal, mit Parierstange und Griff; beim Treffen kreuzen sie sich, ein Funke springt */
+        const klinge = (x, y, dx, dy, n) => {
+          for (let i = 0; i < n; i++) tfd(g, x + dx * i * 0.5, y + dy * i * 0.5, 0.5, 0.5, i < 2 ? '#6b5433' : i === 2 ? '#d9a441' : i === n - 1 ? '#ffffff' : '#d8dbe4');
+        };
+        if (f) {
+          klinge(cx - 2.5, gy - 7, 1, -0.6, 9);
+          klinge(cx + 3, gy - 7, -1, -0.6, 9);
+          tfd(g, cx + 0.5, gy - 10, 0.5, 0.5, '#ffe08a');
+          tfd(g, cx, gy - 10.5, 0.5, 0.5, '#ffffff');
+          tfd(g, cx + 1, gy - 9.5, 0.5, 0.5, '#ff9a3c');
+        } else {
+          klinge(cx - 2.5, gy - 6.5, 0.15, -1, 10);
+          klinge(cx + 3, gy - 6.5, -0.15, -1, 10);
+        }
+      } else if (f) {
         tpx(g, cx - 3, gy - 8, 3, 1, '#d8dbe4');
         tpx(g, cx + 1, gy - 8, 3, 1, '#d8dbe4');
         tpx(g, cx, gy - 9, 1, 1, '#ffe08a');
@@ -83,13 +139,40 @@ const TABSC = {
         tx = W - 9,
         p = (t % 4) / 4;
       tsMan(g, ax, gy, '#35603a', 0, '#4a3520');
-      tpx(g, ax + 4, gy - 9, 1, 6, '#6b5433'); /* Bogen */
-      tpx(g, tx, gy - 10, 1, 10, '#2a2018');
-      tpx(g, tx - 2, gy - 12, 5, 5, '#e8e2d0');
-      tpx(g, tx - 1, gy - 11, 3, 3, '#9c2f2c');
-      tpx(g, tx, gy - 10, 1, 1, '#e8e2d0');
-      if (p < 0.12) tpx(g, ax + 5 + (p / 0.12) * (tx - ax - 8), gy - 8 - Math.sin((p / 0.12) * Math.PI) * 2, 3, 1, '#e8e2d0');
-      else tpx(g, tx - 4, gy - 10, 3, 1, '#c9b28a'); /* steckt */
+      if (tsFein(g)) {
+        /* Bogen als Bogen: gekrümmtes Holz, straffe Sehne; Scheibe aus Stroh mit Ringen auf einem Dreibein */
+        for (let i = 0; i < 13; i++) tfd(g, ax + 4 + Math.round(Math.sin((i / 12) * Math.PI) * 2.5) / 2 + 0.5, gy - 10 + i * 0.5, 0.5, 0.5, '#6b5433');
+        tfd(g, ax + 4.5, gy - 10, 0.5, 6.5, '#e8e2d0');
+        tfd(g, tx - 2.5, gy - 7, 0.5, 7, '#2a2018');
+        tfd(g, tx + 2.5, gy - 7, 0.5, 7, '#2a2018');
+        tfd(g, tx, gy - 7, 0.5, 7, '#2a2018');
+        tfd(g, tx - 3, gy - 13, 6, 6, '#c9b07a');
+        tfd(g, tx - 3.5, gy - 12, 7, 4, '#c9b07a');
+        tfd(g, tx - 2.5, gy - 12.5, 5, 5, '#e8e2d0');
+        tfd(g, tx - 1.5, gy - 11.5, 3, 3, '#9c2f2c');
+        tfd(g, tx - 1, gy - 11, 2, 2, '#e8e2d0');
+        tfd(g, tx - 0.5, gy - 10.5, 1, 1, '#d9a441');
+        tfd(g, tx - 3.5, gy - 9, 7, 0.5, '#8a7040'); /* Strohband */
+        if (p < 0.12) {
+          const q = p / 0.12,
+            x = ax + 5 + q * (tx - ax - 8),
+            y = gy - 8 - Math.sin(q * Math.PI) * 2;
+          tfd(g, x, y, 2.5, 0.5, '#c9b28a');
+          tfd(g, x + 2.5, y, 0.5, 0.5, '#d8dbe4');
+          tfd(g, x - 0.5, y - 0.5, 0.5, 1.5, '#e8e2d0');
+        } else {
+          tfd(g, tx - 4, gy - 10.5, 3, 0.5, '#c9b28a'); /* steckt */
+          tfd(g, tx - 4.5, gy - 11, 0.5, 1.5, '#e8e2d0');
+        }
+      } else {
+        tpx(g, ax + 4, gy - 9, 1, 6, '#6b5433'); /* Bogen */
+        tpx(g, tx, gy - 10, 1, 10, '#2a2018');
+        tpx(g, tx - 2, gy - 12, 5, 5, '#e8e2d0');
+        tpx(g, tx - 1, gy - 11, 3, 3, '#9c2f2c');
+        tpx(g, tx, gy - 10, 1, 1, '#e8e2d0');
+        if (p < 0.12) tpx(g, ax + 5 + (p / 0.12) * (tx - ax - 8), gy - 8 - Math.sin((p / 0.12) * Math.PI) * 2, 3, 1, '#e8e2d0');
+        else tpx(g, tx - 4, gy - 10, 3, 1, '#c9b28a'); /* steckt */
+      }
     },
     ev: [
       {
@@ -202,8 +285,18 @@ const TABSC = {
       tpx(g, 8, gy - 10, 12, 8, '#3a1408');
       tpx(g, 9, gy - 8, 10, 6, pulse > 0.8 ? '#ffb347' : '#e8742c');
       tpx(g, 11, gy - 6, 6, 3, pulse > 0.8 ? '#ffe08a' : '#ffb347');
+      if (tsFein(g)) {
+        /* Ziegel der Esse und des Kamins, Kohlen in der Glut */
+        for (let r = 0; r < 15; r += 2)
+          for (let c = (r / 2) % 2 ? 1 : 0; c < 20; c += 3) if (!(r >= 5 && r < 14 && c >= 4 && c < 16)) tfd(g, 4 + c, gy - 15 + r, 2.5, 0.5, '#2e2a28');
+        for (let r = 0; r < 11; r += 2) tfd(g, 9 + ((r / 2) % 2 ? 1.5 : 0), gy - 26 + r, 6, 0.5, '#2a2624');
+        tfd(g, 3, gy - 16, 22, 0.5, '#5c5652');
+        tfd(g, 8, gy - 10, 12, 0.5, '#5a2410');
+        for (let i = 0; i < 6; i++) tfd(g, 10 + i * 1.5, gy - 3 + (i % 2) * 0.5, 1, 0.5, i % 2 ? '#3a1408' : '#8a2a0c');
+      }
       /* Blasebalg */
       tpx(g, 26, gy - 5 - Math.round(pulse * 2), 7, 3 + Math.round(pulse * 2), '#5a3d22');
+      if (tsFein(g)) for (let i = 0; i < 3; i++) tfd(g, 26.5 + i * 2, gy - 4.5 - Math.round(pulse * 2), 0.5, 2 + Math.round(pulse * 2), '#3a2a18'); /* Falten */
       tpx(g, 25, gy - 2, 3, 1, '#2a2018');
       /* Amboss auf dem Stamm, Schmied mit Hammer: hebt, schlägt – beim Schlag stieben Funken */
       const ax = Math.round(W * 0.36),
@@ -213,6 +306,16 @@ const TABSC = {
       tpx(g, ax - 2, gy - 7, 10, 2, '#5d626e');
       tpx(g, ax, gy - 5, 6, 1, '#474b55');
       tpx(g, ax + 2, gy - 8, 4, 1, hit ? '#ffe08a' : '#e8742c'); /* Werkstück */
+      if (tsFein(g)) {
+        /* Amboss mit Horn, Taille und Fuß; Stamm mit Jahresringen */
+        tfd(g, ax - 4, gy - 7, 2, 1, '#5d626e');
+        tfd(g, ax - 5, gy - 7, 1, 0.5, '#5d626e');
+        tfd(g, ax - 2, gy - 7, 10, 0.5, '#9aa0ac');
+        tfd(g, ax + 1, gy - 5, 4, 1, '#474b55');
+        tfd(g, ax, gy - 4.5, 6, 0.5, '#3a3d46');
+        tfd(g, ax + 0.5, gy - 3, 0.5, 3, '#6b5433');
+        tfd(g, ax + 3, gy - 2, 1.5, 0.5, '#2a1c12');
+      }
       tsMan(g, ax - 7, gy, '#4a3a2a', 0, null);
       tpx(g, ax - 7, gy - 5, 3, 3, '#6b4a2a'); /* Schürze */
       if (hit) {
@@ -231,6 +334,8 @@ const TABSC = {
       /* Löschtrog */
       tpx(g, ax + 13, gy - 4, 8, 4, '#3d2a18');
       tpx(g, ax + 14, gy - 4, 6, 1, '#3f6a8a');
+      tfd(g, ax + 15, gy - 4, 2, 0.5, '#8ab8d8'); /* Glanz auf dem Wasser */
+      tfd(g, ax + 13, gy - 2.5, 8, 0.5, '#2a1c10'); /* Reif um den Trog */
       /* Labor: Tisch mit drei Kolben, in denen Blasen steigen; Regal mit Gläsern; Kräuterbund */
       const lx = Math.round(W * 0.72);
       tpx(g, lx - 6, gy - 6, W - lx + 2, 2, '#5a3d22');
@@ -246,13 +351,26 @@ const TABSC = {
         tpx(g, x + 1, gy - 11, 1, 2, '#c8d4d8'); /* Hals */
         tpx(g, x, gy - 9, 3, 3, c);
         tpx(g, x - 1, gy - 8, 5, 2, c);
+        if (tsFein(g)) {
+          /* Glas: oben leer und hell, Spiegelung links, Korken */
+          tfd(g, x, gy - 9, 3, 1, '#c8d4d8');
+          tfd(g, x - 0.5, gy - 8, 0.5, 1.5, '#ffffff');
+          tfd(g, x + 1, gy - 11.5, 1, 0.5, '#8a6a44');
+          tfd(g, x + 3.5, gy - 8, 0.5, 2, '#00000040');
+        }
         const b = (t * 0.9 + i * 0.37) % 1;
         g.globalAlpha = 1 - b;
         tpx(g, x + 1 + Math.round(Math.sin(b * 6 + i)), gy - 12 - b * 7, 1, 1, c);
         g.globalAlpha = 1;
       });
       tpx(g, lx - 2, 5, W - lx - 2, 1, '#4a3520'); /* Regal */
-      for (let i = 0; lx + i * 5 < W - 6; i++) tpx(g, lx + i * 5, 2, 3, 3, ['#8a5a44', '#4a7a5a', '#7a6a2a', '#5a4a7a'][i % 4]);
+      tfd(g, lx - 2, 5, W - lx - 2, 0.5, '#6b5433');
+      tfd(g, lx - 6, gy - 6, W - lx + 2, 0.5, '#7a5632'); /* Tischkante */
+      for (let i = 0; lx + i * 5 < W - 6; i++) {
+        tpx(g, lx + i * 5, 2, 3, 3, ['#8a5a44', '#4a7a5a', '#7a6a2a', '#5a4a7a'][i % 4]);
+        tfd(g, lx + i * 5 + 0.5, 1.5, 2, 0.5, '#c8b890'); /* Deckel */
+        tfd(g, lx + i * 5, 2.5, 0.5, 1.5, '#ffffff60');
+      }
       for (let i = 0; i < 3; i++) tpx(g, Math.round(W * 0.6) + i * 2, 1, 1, 4 + (i % 2), '#4f7a3a'); /* Kräuter */
     },
     ev: [
@@ -431,6 +549,11 @@ function tabScene() {
           L.next = 0;
         }
         TABSC[S.btab].draw(g, W, H, t);
+      },
+      /* vordere Schicht der Kulisse vor Figuren und Kleinigkeiten (42-kulissen.js kulVorn) */
+      after(g, W, H, t) {
+        const ort = { units: 'platz', ench: 'werk', gear: 'lager' }[S.btab];
+        if (ort && typeof kulVorn === 'function') kulVorn(ort, g, W, H, t);
       },
       ev: []
     });

@@ -6,6 +6,20 @@
 const ZW_K = { st: ['#1a1b22', '#24262e', '#2a2c35', '#383b46', '#444752', '#5c606c'], rune: '#5fb4e8', gold: '#c9a24a', blau: '#3a5f8a' };
 regKulisse('zw', {
   platz: {
+    /* vordere Schicht: Geröll, Erzbrocken mit Glanz, ein Lorengleis */
+    vorn(o) {
+      const { P, d, W, H } = o;
+      P(0, H - 1, W, 0.5, '#2a2420');
+      for (let x = 0; x < W; x += 3) d(x, H - 0.5, 1.5, 0.5, '#1a1612'); /* Schwellen */
+      for (let x = 4; x < W; x += 10 + kulH(x, 1) * 24) {
+        const v = kulH(x, 2);
+        kulStein(o, x, 5 + v * 7, 2 + v * 4, '#16171c', '#33353e');
+        if (v < 0.4) {
+          d(x - 1, H - 2, 0.5, 0.5, '#5fb4e8'); /* Erz */
+          d(x + 1, H - 3, 0.5, 0.5, '#c9a24a');
+        }
+      }
+    },
     plan(o) {
       return { saeulen: kulReihe(o, 9, 27, 0, 31), schalen: kulReihe(o, 22, 54, 0, 32) };
     },

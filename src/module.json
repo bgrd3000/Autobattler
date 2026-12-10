@@ -278,6 +278,7 @@
   "kern/ui/47-start-bg.js",
   "kern/ui/42-tabscene.js",
   "kern/ui/42-tabscene-volk.js",
+  "kern/ui/42-tabscene-figuren.js",
   "inhalt/voelker/alle/42-kulissen.js",
   "inhalt/voelker/or/or-kulisse.js",
   "inhalt/voelker/ba/ba-kulisse.js",
