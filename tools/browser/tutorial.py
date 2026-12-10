@@ -125,6 +125,13 @@ async def main():
             await click('next', muss=True); await zustand("S.phase==='route'", schritt); await drain('route')
             rsel = '#routeM [data-a^="route"], #navb [data-a^="route"]'
             await pg.wait_for_selector(rsel, state='visible', timeout=ZEIT)
+            # nach einem Sieg kann zufällig ein Held/Fund-Fenster (#heroM) über der Kartenwahl liegen: erst bestätigen
+            for _ in range(5):
+                if not await pg.is_visible('#heroM.on [data-a="heroOk"], #heroM.on'):
+                    break
+                log.append('Held/Fund-Fenster bestätigt')
+                await pg.evaluate("()=>{const e=document.querySelector('#heroM [data-a=\"heroOk\"]');if(e)e.click()}")
+                await pg.wait_for_timeout(300)
             await pg.click(rsel, timeout=ZEIT)
             schritt = 'Runde 2'
             await zustand("S.round===2&&S.phase!=='route'", schritt); await drain('runde 2')
