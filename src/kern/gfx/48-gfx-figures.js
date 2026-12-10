@@ -624,7 +624,9 @@ function gfFrames(t, side, v) {
     fc = u.cre ? '' : u.fac || '',
     sym = String(u.sym || u.icon || ''),
     mount = b === 'cav' ? gfMount(t, u, fc, sym) : b === 'fly' && /pegasus/i.test(u.n || '') ? 'pegasus' : b === 'fly' && /greif/i.test(u.n || '') ? 'griffin' : '',
-    key = [b, w, fc, side, b === 'beast' || b === 'cata' || b === 'giant' || u.rare || (typeof VOLK !== 'undefined' && VOLK[fc]) ? t : '', mount, gfLookKey(t), v || ''].join('|');
+    /* eigene Figur (RFIG) → eigener Eintrag im Speicher; sonst bekam z. B. die Königliche Jagd das Bild des Großen
+       Ritterordens, wenn der zuerst gezeichnet wurde (10.12.) */
+    key = [b, w, fc, side, b === 'beast' || b === 'cata' || b === 'giant' || u.rare || RFIG[t] || (typeof VOLK !== 'undefined' && VOLK[fc]) ? t : '', mount, gfLookKey(t), v || ''].join('|');
   let F = GF.tex.get(key);
   if (F) return F;
   const s = { b, w, fc, side, sym, u: t, mount, heavy: b === 'hvy' || (b === 'cav' && (u.arm || 0) >= 2), lead: v === 'L' ? 1 : 0 },
