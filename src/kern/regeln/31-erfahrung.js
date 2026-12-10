@@ -5,7 +5,8 @@
    Kombinieren → Erfahrung zurück auf 0; Ausbilder über Ereignis-Karten. claude/erfahrung.md).
 
    - u.xp: Erfahrung des Regiments. Je eigener Schlacht +1, wer aufgestellt war, und +1, wer nicht ganz aufgerieben wurde.
-   - Sterne aus der Erfahrung: ★ ab 4 (≈ 2 Schlachten), ★★ ab 8 (≈ 4), ★★★ ab 16 (≈ 8). Intern u.s = 1 + Sterne
+   - Sterne aus der Erfahrung: ★ ab 2 (≈ 1 Schlacht; Florens, 10.12., 21:49: „erster stern in zukunft ab 2xp“), ★★ ab 8 (≈ 4),
+     ★★★ ab 16 (≈ 8). Intern u.s = 1 + Sterne
      (u.s = 1: noch ohne Stern) – Stärke je Stufe: MULT in kern/basis/02-tune.js.
    - ★ heißt „bewährt“ (ersetzt die Regel vom 6.12.): Kombinieren zur nächsten Stufe nur mit zwei Regimentern mit ★.
      Das kombinierte Regiment beginnt wieder ohne Stern und ohne Erfahrung.
@@ -13,7 +14,7 @@
    - KI-Heere sammeln Erfahrung nach denselben Regeln (Schlacht gegen den Spieler, KI-Duelle).
    - Ereignis-Karten mit Ausbilder-Wirkung: ew.xp (inhalt/ereignisse/33-ev-ausbilder.js).
    Abschalten der Sperre beim Kombinieren: BEW.on = false. Anzeige: kern/ui/42-bewaehrt.js. */
-const BEW = { on: true, key: 'bewSeen', teil: 1, ueber: 1, ab: [0, 0, 4, 8, 16] };
+const BEW = { on: true, key: 'bewSeen', teil: 1, ueber: 1, ab: [0, 0, 2, 8, 16] };
 const xpLv = xp => {
     let s = 1;
     while (s + 1 < BEW.ab.length && (xp || 0) >= BEW.ab[s + 1]) s++;

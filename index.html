@@ -31744,7 +31744,8 @@ function alcCombine() {
    Kombinieren → Erfahrung zurück auf 0; Ausbilder über Ereignis-Karten. claude/erfahrung.md).
 
    - u.xp: Erfahrung des Regiments. Je eigener Schlacht +1, wer aufgestellt war, und +1, wer nicht ganz aufgerieben wurde.
-   - Sterne aus der Erfahrung: ★ ab 4 (≈ 2 Schlachten), ★★ ab 8 (≈ 4), ★★★ ab 16 (≈ 8). Intern u.s = 1 + Sterne
+   - Sterne aus der Erfahrung: ★ ab 2 (≈ 1 Schlacht; Florens, 10.12., 21:49: „erster stern in zukunft ab 2xp“), ★★ ab 8 (≈ 4),
+     ★★★ ab 16 (≈ 8). Intern u.s = 1 + Sterne
      (u.s = 1: noch ohne Stern) – Stärke je Stufe: MULT in kern/basis/02-tune.js.
    - ★ heißt „bewährt“ (ersetzt die Regel vom 6.12.): Kombinieren zur nächsten Stufe nur mit zwei Regimentern mit ★.
      Das kombinierte Regiment beginnt wieder ohne Stern und ohne Erfahrung.
@@ -31752,7 +31753,7 @@ function alcCombine() {
    - KI-Heere sammeln Erfahrung nach denselben Regeln (Schlacht gegen den Spieler, KI-Duelle).
    - Ereignis-Karten mit Ausbilder-Wirkung: ew.xp (inhalt/ereignisse/33-ev-ausbilder.js).
    Abschalten der Sperre beim Kombinieren: BEW.on = false. Anzeige: kern/ui/42-bewaehrt.js. */
-const BEW = { on: true, key: 'bewSeen', teil: 1, ueber: 1, ab: [0, 0, 4, 8, 16] };
+const BEW = { on: true, key: 'bewSeen', teil: 1, ueber: 1, ab: [0, 0, 2, 8, 16] };
 const xpLv = xp => {
     let s = 1;
     while (s + 1 < BEW.ab.length && (xp || 0) >= BEW.ab[s + 1]) s++;
@@ -51459,7 +51460,7 @@ function bdFrac(b, cx, cy) {
    - bewPopup(): Erklär-Fenster
    42-panels.js, 42-deploy.js und 42-armeelager.js rufen sie nur auf. */
 const bewSVG = () => '<svg class="bwi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-6 7 6M5 19l7-6 7 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  /* Abzeichen: Sterne, solange es welche hat; sonst „EP x/4“ bis zum ersten Stern */
+  /* Abzeichen: Sterne, solange es welche hat; sonst „EP x/BEW.ab[2]“ bis zum ersten Stern */
   bewMark = u =>
     !u || isK(u)
       ? ''
@@ -51495,7 +51496,7 @@ function bewPopup() {
   d.className = 'rep on';
   d.setAttribute('role', 'dialog');
   d.setAttribute('aria-label', 'Erfahrung und Sterne');
-  d.innerHTML = `<div class="smin bwin"><h2><span class="bwm big">★</span> Erfahrung</h2><p>Regimenter sammeln <b>Erfahrung</b>: je Schlacht, in der sie aufgestellt sind, +${BEW.teil}, und +${BEW.ueber}, wenn sie nicht aufgerieben werden.</p><p>Erfahrung bringt Sterne: <b>★ = ${BEW.ab[2]} EP</b> (etwa nach der 2. Schlacht), <b>★★ = ${BEW.ab[3]} EP</b> (4.), <b>★★★ = ${BEW.ab[4]} EP</b> (8.). Jeder Stern macht das Regiment stärker.</p><p>Zur nächsten Stufe <b>kombinieren</b> kannst du nur Regimenter mit Stern. Das neue Regiment beginnt wieder ohne Stern und ohne Erfahrung.</p><button class="btn pri rok" data-bw="ok">Verstanden</button></div>`;
+  d.innerHTML = `<div class="smin bwin"><h2><span class="bwm big">★</span> Erfahrung</h2><p>Regimenter sammeln <b>Erfahrung</b>: je Schlacht, in der sie aufgestellt sind, +${BEW.teil}, und +${BEW.ueber}, wenn sie nicht aufgerieben werden.</p><p>Erfahrung bringt Sterne: <b>★ = ${BEW.ab[2]} EP</b> (etwa nach der 1. Schlacht), <b>★★ = ${BEW.ab[3]} EP</b> (4.), <b>★★★ = ${BEW.ab[4]} EP</b> (8.). Jeder Stern macht das Regiment stärker.</p><p>Zur nächsten Stufe <b>kombinieren</b> kannst du nur Regimenter mit Stern. Das neue Regiment beginnt wieder ohne Stern und ohne Erfahrung.</p><button class="btn pri rok" data-bw="ok">Verstanden</button></div>`;
   d.addEventListener('click', e => {
     if (e.target === d || e.target.closest('[data-bw]')) d.remove();
   });
@@ -54955,7 +54956,7 @@ function rulesHTML() {
       'Bauen, Erfahrung, Kombinieren',
       ul([
         `<b>Bauen:</b> Jede Einheit hat ein Rezept aus zwei Rohstoffen (Einheitenbaum: Steine unter jeder Einheit). Die Mannzahl steht auf der Karte; nach jeder Schlacht ist das Regiment wieder voll${typeof REKO !== 'undefined' ? ' (mit der Spieloption Rekruten nur, soweit Rekruten da sind)' : ''}. Die Lebenspunkte hängen an der Mannzahl: LP = Mann × LP je Mann (schwere Truppen und Monster haben mehr LP je Mann).`,
-        `<b>Erfahrung und Sterne:</b> Ein Regiment sammelt Erfahrung – je Schlacht, in der es aufgestellt ist, +${BEW.teil}, und +${BEW.ueber}, wenn es nicht aufgerieben wird; manche Ereignisse bringen mehr (Ausbilder). Sterne: <b>★ = ${BEW.ab[2]} EP</b> (etwa nach der 2. Schlacht): ${starFx(1)}; <b>★★ = ${BEW.ab[3]} EP</b> (4.): ${starFx(2)}; <b>★★★ = ${BEW.ab[4]} EP</b> (8.): ${starFx(3)}. Sterne gehen nicht verloren. Regimenter mit ★ heißen <b>bewährt</b>.`,
+        `<b>Erfahrung und Sterne:</b> Ein Regiment sammelt Erfahrung – je Schlacht, in der es aufgestellt ist, +${BEW.teil}, und +${BEW.ueber}, wenn es nicht aufgerieben wird; manche Ereignisse bringen mehr (Ausbilder). Sterne: <b>★ = ${BEW.ab[2]} EP</b> (etwa nach der 1. Schlacht): ${starFx(1)}; <b>★★ = ${BEW.ab[3]} EP</b> (4.): ${starFx(2)}; <b>★★★ = ${BEW.ab[4]} EP</b> (8.): ${starFx(3)}. Sterne gehen nicht verloren. Regimenter mit ★ heißen <b>bewährt</b>.`,
         `<b>Kombinieren</b> (2 verschiedene Einheiten mit Rezept → neue Einheit, Stufe 1 + 1 → 2, 2 + 2 → 3): Die neue Einheit hat eigene Werte, eine eigene Fähigkeit und den Kombi-Bonus: Stufe 2 +${CMBB[2] * 100} % LP, Stufe 3 +${CMBB[3] * 100} % LP, je +1 Angriff. Sie erbt nur Grundarten (Fernkampf, Heilung, Flug, Sicht, Lanzenwall), keine weiteren Fähigkeiten. <b>Nur mit zwei bewährten Regimentern (★)</b>; das neue Regiment beginnt ohne Stern und ohne Erfahrung.`
       ])
     ) +
@@ -70286,7 +70287,7 @@ const TUTC = [
         h: 'Erfahrung und Kombinieren',
         el: '#opts',
         t: () =>
-          'Regimenter sammeln in jeder Schlacht <b>Erfahrung</b> und bekommen damit Sterne: ★ etwa nach der 2. Schlacht, ★★ nach der 4., ★★★ nach der 8. Zwei <b>verschiedene</b> Regimenter mit Stern ergeben – wenn es ein Rezept gibt – eine stärkere Einheit der nächsten Stufe, die nur einen Platz auf dem Feld braucht; sie beginnt wieder ohne Stern. Auch das steht unter „Jetzt möglich“.'
+          'Regimenter sammeln in jeder Schlacht <b>Erfahrung</b> und bekommen damit Sterne: ★ meist schon nach der 1. Schlacht, ★★ nach der 4., ★★★ nach der 8. Zwei <b>verschiedene</b> Regimenter mit Stern ergeben – wenn es ein Rezept gibt – eine stärkere Einheit der nächsten Stufe, die nur einen Platz auf dem Feld braucht; sie beginnt wieder ohne Stern. Auch das steht unter „Jetzt möglich“.'
       },
       {
         h: 'Weitere Reiter',

@@ -7,7 +7,7 @@
    - bewPopup(): Erklär-Fenster
    42-panels.js, 42-deploy.js und 42-armeelager.js rufen sie nur auf. */
 const bewSVG = () => '<svg class="bwi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-6 7 6M5 19l7-6 7 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  /* Abzeichen: Sterne, solange es welche hat; sonst „EP x/4“ bis zum ersten Stern */
+  /* Abzeichen: Sterne, solange es welche hat; sonst „EP x/BEW.ab[2]“ bis zum ersten Stern */
   bewMark = u =>
     !u || isK(u)
       ? ''
@@ -43,7 +43,7 @@ function bewPopup() {
   d.className = 'rep on';
   d.setAttribute('role', 'dialog');
   d.setAttribute('aria-label', 'Erfahrung und Sterne');
-  d.innerHTML = `<div class="smin bwin"><h2><span class="bwm big">★</span> Erfahrung</h2><p>Regimenter sammeln <b>Erfahrung</b>: je Schlacht, in der sie aufgestellt sind, +${BEW.teil}, und +${BEW.ueber}, wenn sie nicht aufgerieben werden.</p><p>Erfahrung bringt Sterne: <b>★ = ${BEW.ab[2]} EP</b> (etwa nach der 2. Schlacht), <b>★★ = ${BEW.ab[3]} EP</b> (4.), <b>★★★ = ${BEW.ab[4]} EP</b> (8.). Jeder Stern macht das Regiment stärker.</p><p>Zur nächsten Stufe <b>kombinieren</b> kannst du nur Regimenter mit Stern. Das neue Regiment beginnt wieder ohne Stern und ohne Erfahrung.</p><button class="btn pri rok" data-bw="ok">Verstanden</button></div>`;
+  d.innerHTML = `<div class="smin bwin"><h2><span class="bwm big">★</span> Erfahrung</h2><p>Regimenter sammeln <b>Erfahrung</b>: je Schlacht, in der sie aufgestellt sind, +${BEW.teil}, und +${BEW.ueber}, wenn sie nicht aufgerieben werden.</p><p>Erfahrung bringt Sterne: <b>★ = ${BEW.ab[2]} EP</b> (etwa nach der 1. Schlacht), <b>★★ = ${BEW.ab[3]} EP</b> (4.), <b>★★★ = ${BEW.ab[4]} EP</b> (8.). Jeder Stern macht das Regiment stärker.</p><p>Zur nächsten Stufe <b>kombinieren</b> kannst du nur Regimenter mit Stern. Das neue Regiment beginnt wieder ohne Stern und ohne Erfahrung.</p><button class="btn pri rok" data-bw="ok">Verstanden</button></div>`;
   d.addEventListener('click', e => {
     if (e.target === d || e.target.closest('[data-bw]')) d.remove();
   });

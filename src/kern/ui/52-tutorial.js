@@ -97,7 +97,7 @@ const TUTC = [
         h: 'Erfahrung und Kombinieren',
         el: '#opts',
         t: () =>
-          'Regimenter sammeln in jeder Schlacht <b>Erfahrung</b> und bekommen damit Sterne: ★ etwa nach der 2. Schlacht, ★★ nach der 4., ★★★ nach der 8. Zwei <b>verschiedene</b> Regimenter mit Stern ergeben – wenn es ein Rezept gibt – eine stärkere Einheit der nächsten Stufe, die nur einen Platz auf dem Feld braucht; sie beginnt wieder ohne Stern. Auch das steht unter „Jetzt möglich“.'
+          'Regimenter sammeln in jeder Schlacht <b>Erfahrung</b> und bekommen damit Sterne: ★ meist schon nach der 1. Schlacht, ★★ nach der 4., ★★★ nach der 8. Zwei <b>verschiedene</b> Regimenter mit Stern ergeben – wenn es ein Rezept gibt – eine stärkere Einheit der nächsten Stufe, die nur einen Platz auf dem Feld braucht; sie beginnt wieder ohne Stern. Auch das steht unter „Jetzt möglich“.'
       },
       {
         h: 'Weitere Reiter',
