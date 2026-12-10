@@ -142,6 +142,8 @@ regKulisse('ba', {
     }
   },
   werk: {
+    /* Farben und besonderes Stück der Werkstatt (kern/ui/42-werkstatt.js) */
+    stil: { trank: ['#8ad84a', '#4a7a2a'], besonder: 'geweih' },
     plan(o) {
       return { stangen: kulReihe(o, 22, 40, 14, 93) };
     },

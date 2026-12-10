@@ -232,6 +232,8 @@ regKulisse('or', {
     }
   },
   werk: {
+    /* Farben und besonderes Stück der Werkstatt (kern/ui/42-werkstatt.js) */
+    stil: { trank: ['#9ad83a', '#4a6a1a'], kessel: ['#3a2a20', '#5a4a3a'], besonder: 'schaedel' },
     plan(o) {
       return { balken: kulReihe(o, 14, 46, 24, 33) };
     },

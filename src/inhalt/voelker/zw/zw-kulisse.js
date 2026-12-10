@@ -128,6 +128,8 @@ regKulisse('zw', {
     }
   },
   werk: {
+    /* Farben und besonderes Stück der Werkstatt (kern/ui/42-werkstatt.js) */
+    stil: { trank: ['#ff9a3c', '#a84a1a'], dampf: '#c8c0b8', besonder: 'zahnrad' },
     plan(o) {
       return { pfeiler: kulReihe(o, 18, 36, 0, 34) };
     },
