@@ -52747,26 +52747,48 @@ FINDS.push(
       bauDach(g, x, y - 0.15, 1.6, 2.1, P, { c: ['#b4623e', '#8e4630', '#6a3222'], art: 'ziegel', moos: C.bio !== 'bluete', r });
       bauWand(g, x - 0.8, y + 0.9, 1.6, 0.5, P, { c: '#c8bfae', art: 'stein', tuer: 0.66, r });
       fdC(g, x + 0.06, y + 0.98, 0.06, '#3a4a6a', P);
-      /* Glockenturm: Mauer, Schallöffnungen mit Glocke, Spitzdach, Kreuz */
-      bauSchatten(g, x - 0.42, y - 1.75, 0.84, 0.8, P);
-      bauRect(g, x - 0.42, y - 1.75, 0.84, 0.8, '#b0a898', P);
-      bauRect(g, x - 0.42, y - 1.75, 0.84, 0.08, '#d0c8b8', P);
-      [[-0.3, -1.6], [0.1, -1.6]].forEach(([u, v]) => bauRect(g, x + u, y + v, 0.2, 0.28, '#2a2a30', P));
-      fdC(g, x - 0.2, y - 1.45, 0.06, '#c8a040', P);
-      g.fillStyle = '#7a3a28';
-      g.beginPath();
-      g.moveTo((x - 0.5) * P, (y - 1.75) * P);
-      g.lineTo(x * P, (y - 2.45) * P);
-      g.lineTo((x + 0.5) * P, (y - 1.75) * P);
-      g.fill();
-      g.fillStyle = '#9a4a32';
-      g.beginPath();
-      g.moveTo((x - 0.5) * P, (y - 1.75) * P);
-      g.lineTo(x * P, (y - 2.45) * P);
-      g.lineTo(x * P, (y - 1.75) * P);
-      g.fill();
-      fdL(g, x, y - 2.45, x, y - 2.95, 0.06, '#e0c878', P);
-      fdL(g, x - 0.15, y - 2.78, x + 0.15, y - 2.78, 0.06, '#e0c878', P);
+      /* Glockenturm in der Mitte auf dem First: Vorderwand mit Schallöffnungen und Glocke, Zeltdach von oben
+         (vier Flächen in Licht und Schatten), Knauf auf der Spitze – ohne Kreuz */
+      const tx = x - 0.4,
+        ty = y - 0.75,
+        tw = 0.8;
+      bauSchatten(g, tx, ty, tw, tw + 0.45, P);
+      bauWand(g, tx, ty + tw, tw, 0.45, P, { c: '#b8b0a0', art: 'stein', r });
+      [0.12, 0.48].forEach(u => {
+        bauRect(g, tx + u, ty + tw + 0.1, 0.2, 0.3, '#1e1e24', P);
+        for (let k = 0; k < 3; k++) bauRect(g, tx + u, ty + tw + 0.14 + k * 0.09, 0.2, 0.03, '#6a5a48', P);
+      });
+      fdC(g, tx + 0.22, ty + tw + 0.36, 0.05, '#c8a040', P);
+      const sp = (a, b, c, col) => {
+        g.fillStyle = col;
+        g.beginPath();
+        g.moveTo(a[0] * P, a[1] * P);
+        g.lineTo(b[0] * P, b[1] * P);
+        g.lineTo(c[0] * P, c[1] * P);
+        g.fill();
+      };
+      const m = [tx + tw / 2, ty + tw / 2],
+        e = [[tx - 0.06, ty - 0.06], [tx + tw + 0.06, ty - 0.06], [tx + tw + 0.06, ty + tw + 0.06], [tx - 0.06, ty + tw + 0.06]];
+      sp(e[0], e[1], m, '#b4623e');
+      sp(e[3], e[0], m, '#a4583a');
+      sp(e[1], e[2], m, '#7a3a28');
+      sp(e[2], e[3], m, '#8e4630');
+      /* Ziegelreihen parallel zu den Traufen */
+      g.strokeStyle = 'rgba(60,24,14,.45)';
+      g.lineWidth = 0.025 * P;
+      for (let k = 1; k < 4; k++) {
+        const q = k / 4,
+          L = e.map(([a, b]) => [a + (m[0] - a) * q, b + (m[1] - b) * q]);
+        g.beginPath();
+        g.moveTo(L[0][0] * P, L[0][1] * P);
+        L.slice(1).forEach(([a, b]) => g.lineTo(a * P, b * P));
+        g.closePath();
+        g.stroke();
+      }
+      /* Grate */
+      e.forEach(([a, b]) => fdL(g, a, b, m[0], m[1], 0.035, 'rgba(255,230,200,.3)', P));
+      fdC(g, m[0], m[1], 0.08, '#c8a040', P);
+      fdC(g, m[0] - 0.025, m[1] - 0.025, 0.035, '#f0d890', P);
       /* Bank, Blumen, Busch, Laterne */
       bauRect(g, x + 0.95, y + 0.9, 0.7, 0.14, '#7a5a3a', P);
       bauRect(g, x + 0.95, y + 0.9, 0.7, 0.04, '#9a7a54', P);
