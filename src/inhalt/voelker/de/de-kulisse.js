@@ -138,6 +138,8 @@ regKulisse('de', {
     }
   },
   werk: {
+    /* Farben und besonderes Stück der Werkstatt (kern/ui/42-werkstatt.js) */
+    stil: { trank: ['#b07cff', '#5a2a8a'], dampf: '#c8b8e8', besonder: 'spinne' },
     wand(o) {
       const { P, W, gy, d } = o,
         [s0, s1, s2] = DE_K.st;

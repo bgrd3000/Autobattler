@@ -276,6 +276,8 @@ const TABSC = {
         tsWall(g, W, H, '#141211', '#1d1a19', '#211d1b', 9, 5);
         tsFloor(g, W, H, '#2a2421', '#3a322d');
       }
+      /* Kessel, Destille, Werkbank, Regale, Kräuter, Gehilfen (42-werkstatt.js) */
+      if (typeof werkstatt === 'function') werkstatt(g, W, H, t);
       /* Esse: gemauerter Ofen, die Öffnung glüht im Takt des Blasebalgs */
       const pulse = 0.65 + 0.35 * Math.sin(t * 2.6);
       bglow(g, 14, gy - 6, 26, pulse);
@@ -519,6 +521,8 @@ function tabScene() {
   const on = S.phase === 'build' && S.step === 'build' && TABSC[S.btab];
   document.body.dataset.bt = on ? S.btab : '';
   tabFest();
+  /* Draft: eigener Streifen „Steinbruch und Markt“ (42-markt.js) */
+  if (typeof draftScene === 'function') draftScene();
   if (typeof burgLayer !== 'function' || typeof document.createElement !== 'function') return;
   if (!TSC.cv) {
     /* Bildstreifen als erstes Kind der Tafel (die Reiter stehen seit 0.22.1 als eigene Leiste darüber) */

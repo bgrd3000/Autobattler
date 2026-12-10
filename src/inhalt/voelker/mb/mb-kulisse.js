@@ -176,6 +176,8 @@ regKulisse('mb', {
     }
   },
   werk: {
+    /* Farben und besonderes Stück der Werkstatt (kern/ui/42-werkstatt.js) */
+    stil: { trank: ['#a8c83a', '#4a5a1a'], dampf: '#b8c8a0', besonder: 'glas' },
     wand(o) {
       const { P, W, gy, d } = o,
         [s0, s1, s2] = MB_K.schilf;

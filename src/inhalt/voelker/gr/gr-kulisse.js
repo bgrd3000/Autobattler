@@ -136,6 +136,8 @@ regKulisse('gr', {
     }
   },
   werk: {
+    /* Farben und besonderes Stück der Werkstatt (kern/ui/42-werkstatt.js) */
+    stil: { trank: ['#6ae8a8', '#2a6a4a'], dampf: '#c8e8d8', besonder: 'pilze' },
     wand(o) {
       const { P, W, gy, d } = o,
         [r0, r1, r2] = GR_K.rinde;

@@ -6,7 +6,7 @@
    Lagerfeuer, Wache und Banner (TABSC.gear wird hier ersetzt; die alte Rüstkammer bleibt als TABSC.gear0 erhalten).
 
    Neues Volk: Teil bildstreifen in seiner Tabellen-Datei (regVolkTeil) – fehlt er, gilt TS_FOLK.ba.
-     skin   Haut            fig    Gestalt: man | dwarf | orc | elf | tree | toad
+     skin   Haut            fig    Gestalt: man | dwarf | orc | elf | tree | rat | lizard
      flag   [Tuch, Zeichen] cloth  [vier Kleiderfarben]      helm  Helmfarbe
      wood   [dunkel, hell]  sky    [oben … unten, 6 Töne]    tent  Zeltform: hide | pav | dark | hut | root | reed
      tc     [Zelt, Streifen/Dach, Eingang]                   extra Zusatzfarben (Bart, Geweih, Augen)
@@ -77,13 +77,14 @@ function tsManFolk(g, px, F, x, y, c, f, hat) {
     px(g, x + 2, y - 10, 1, 1, F.horn);
     px(g, x, y - 6, 3, 4, c);
     legs(2);
-  } else if (F.fig === 'toad') {
-    /* gedrungen, breiter Kopf mit gelben Augen */
-    px(g, x - 1, y - 7, 5, 3, F.skin);
-    px(g, x - 1, y - 7, 1, 1, F.eye);
-    px(g, x + 3, y - 7, 1, 1, F.eye);
-    if (hat) px(g, x, y - 8, 3, 1, hat);
-    px(g, x, y - 4, 3, 2, c);
+  } else if (F.fig === 'rat') {
+    /* gebückte Ratte: Kopf vorgestreckt mit Schnauze, rundes Ohr, Kapuze, nackter Schwanz */
+    px(g, x - 2, y - 2, 2, 1, '#c89088');
+    px(g, x, y - 6, 3, 4, c);
+    px(g, x + 1, y - 8, 3, 2, F.skin);
+    px(g, x + 4, y - 7, 1, 1, F.skin);
+    px(g, x + 1, y - 9, 1, 1, hat || F.skin);
+    px(g, x + 3, y - 8, 1, 1, F.eye);
     legs(2);
   } else {
     px(g, x, y - 9, 3, 3, F.skin);

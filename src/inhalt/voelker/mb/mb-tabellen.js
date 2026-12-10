@@ -127,9 +127,9 @@ regVolkTeil('mb', {
   },
   /* Bildstreifen unter den Reitern und Heerlager (42-tabscene-volk.js): Gestalt, Farben, Zeltform */
   bildstreifen: {
-    fig: 'toad',
-    skin: '#7fa05a',
-    eye: '#ffe08a',
+    fig: 'rat', /* Rattenvolk (bis 10.12. 'toad': sah im Streifen aus wie Frösche) */
+    skin: '#6e6458', /* Fell */
+    eye: '#e8543a',
     flag: ['#4a5a2a', '#d8c84a'],
     cloth: ['#5a4a2a', '#3a4a3a', '#4a5a2a', '#6a5a3a'],
     helm: '#6a5a3a',

@@ -133,6 +133,8 @@ regKulisse('sr', {
     }
   },
   werk: {
+    /* Farben und besonderes Stück der Werkstatt (kern/ui/42-werkstatt.js) */
+    stil: { trank: ['#e8b83a', '#a86a1a'], dampf: '#f0e0c0', besonder: 'sonne' },
     wand(o) {
       const { P, W, gy, d } = o,
         [s0, s1, s2, s3, s4] = SR_K.sand;

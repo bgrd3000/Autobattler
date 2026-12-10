@@ -129,6 +129,8 @@ regKulisse('he', {
     }
   },
   werk: {
+    /* Farben und besonderes Stück der Werkstatt (kern/ui/42-werkstatt.js) */
+    stil: { trank: ['#8ad8ff', '#3a7ab8'], dampf: '#e8f4ff', kessel: ['#6a6e7a', '#b8bcc8'], besonder: 'kristall' },
     wand(o) {
       const { P, W, gy, d } = o,
         [w0, w1, w2] = HE_K.weiss;
