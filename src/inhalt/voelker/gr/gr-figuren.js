@@ -100,3 +100,68 @@ RF('gDK', (g, r, s, fr) =>
     for (let i = 0; i < 4; i++) gfPoly(g, [[0.32 * r, (-0.6 - i * 0.35) * r], [0.5 * r, (-0.7 - i * 0.35) * r], [0.35 * r, (-0.75 - i * 0.35) * r]], '#3a5a24', 0.6);
   })
 );
+
+/* ── Neue Einheiten aus „Völker schärfen“ (Aufträge B–E, 9./10.12.) – Florens, 10.12.: „Für die neuen Einheiten neue Grafiken
+   erstellen“ (claude/grafik-neu-12.md). Solange die Einheit im Spiel fehlt, bleibt der Eintrag ungenutzt. ── */
+/* Gestalten des Hains aus 19-volk-gr.js (Hirsch, Krähe) über VOLK.gr.gfx.paint */
+/* (paint verschiebt die Zeichenfläche ohne save/restore – darum hier eingeklammert) */
+const grVolk = (g, r, s, fr, b) => {
+  g.save();
+  const ok = VOLK.gr && VOLK.gr.gfx && VOLK.gr.gfx.paint(g, r, { ...s, b }, fr);
+  g.restore();
+  return ok;
+};
+/* Reiter auf dem Hirsch: dieselben Maße wie VOLK.gr.gfx.paint (Kopf des Reiters bei y ≈ 0) */
+const grAufReiter = (g, r, fn) => {
+  g.save();
+  g.scale(GF_RIDE.m, GF_RIDE.m);
+  g.translate(0, (GF_RIDE.dy + 0.28) * r);
+  g.scale(GF_RIDE.r / GF_RIDE.m, GF_RIDE.r / GF_RIDE.m);
+  fn();
+  g.restore();
+};
+/* Rabenreiter: Riesenrabe (größer als die Krähen), Totenjäger mit Speer obenauf */
+RF('gRR', (g, r, s, fr) => {
+  g.save();
+  g.scale(1.3, 1.3);
+  grVolk(g, r, s, fr, 'fly');
+  g.restore();
+  RKIT.rider(g, r, { ...s, w: 'spear' }, fr, 0.0, 0.55, { heavy: false, noLook: 1 });
+  return true;
+});
+/* Der Wilde Jäger: größerer Hirsch, Jäger im zerfetzten dunklen Umhang, mit mächtigem Geweih, grün glühenden Augen und Jagdhorn */
+RF('gWJ', (g, r, s, fr) => {
+  g.save();
+  g.scale(1.12, 1.12);
+  grVolk(g, r, { ...s, w: 'spear', heavy: true }, fr, 'cav');
+  grAufReiter(g, r, () => {
+    for (let i = -3; i <= 3; i++) gfPoly(g, [[i * 0.24 * r, 0.1 * r], [(i * 0.24 + 0.18) * r, 0.1 * r], [(i * 0.27 + 0.09) * r, (1.25 + (i % 2) * 0.25) * r]], i % 2 ? '#2a3428' : '#1e2a20', 1);
+    gfEll(g, 0, 0.15 * r, 0.62 * r, 0.3 * r, '#1e2a20', 0, 1.2);
+    for (const k of [-1, 1]) {
+      gfStick(g, k * 0.2 * r, -0.15 * r, k * 1.6 * r, -1.35 * r, r * 0.18, '#ece4cc');
+      gfStick(g, k * 0.75 * r, -0.62 * r, k * 0.55 * r, -1.65 * r, r * 0.15, '#ece4cc');
+      gfStick(g, k * 1.2 * r, -1.0 * r, k * 2.0 * r, -1.1 * r, r * 0.14, '#ece4cc');
+      gfStick(g, k * 1.45 * r, -1.25 * r, k * 1.5 * r, -1.9 * r, r * 0.12, '#ece4cc');
+    }
+    gfEll(g, 0, -0.02 * r, 0.4 * r, 0.4 * r, '#2a3428', 0, 1.2);
+    for (const k of [-1, 1]) gfEll(g, k * 0.13 * r, -0.2 * r, 0.08 * r, 0.06 * r, '#9af07a', 0, 0);
+    g.strokeStyle = '#c8b48a';
+    g.lineWidth = r * 0.16;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.arc(-0.75 * r, 0.3 * r, 0.32 * r, -0.3, 2.3);
+    g.stroke();
+  });
+  g.restore();
+  return true;
+});
+/* Nebelschar: Dornbogner auf Geisterhirschen in nebelgrauen Kapuzenmänteln */
+RF('gNS', (g, r, s, fr) => {
+  grVolk(g, r, { ...s, w: 'bow' }, fr, 'cav');
+  grAufReiter(g, r, () => {
+    RKIT.cloak(g, r, '#8a9a90', '#cfe0d8', 1.25, 0.85);
+    gfEll(g, 0, -0.03 * r, 0.44 * r, 0.44 * r, '#9aaaa0', 0, 1.2);
+    gfEll(g, 0, -0.2 * r, 0.22 * r, 0.12 * r, '#1e2620', 0, 0);
+  });
+  return true;
+});
