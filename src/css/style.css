@@ -10548,3 +10548,22 @@ body.ffx-neu .eout {
   bottom: -8px;
 }
 /* Ende Fehlerrunde Einheitenbaum */
+/* Beute-Vielfalt (33-beute-arten.js, 33-beute-wagnis.js): Wagnis-Feld, Weg in eine ferne Landschaft, Kundschafterbericht */
+.scard .rwd.wag {
+  color: #ffb08a;
+  border-left: 3px solid #d0542a;
+  padding-left: 6px;
+}
+.scard .rwd.weg {
+  color: #9fd4ff;
+}
+.kund {
+  display: block;
+  margin: 4px 0;
+  padding: 4px 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  border-left: 3px solid #6aa6d8;
+  background: rgba(106, 166, 216, 0.12);
+}
+/* Ende Beute-Vielfalt */

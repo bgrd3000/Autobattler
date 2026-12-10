@@ -49,3 +49,58 @@ S.mp={};chk(!routeTag(S.map.i).includes('rwd')&&!bxOn(),'Mehrspieler: keine Beut
 run(1);let k=0;try{while(S.phase!=="over"&&k<8){fight();click('skip');click('next');if(S.evt&&typeof evPick==='function')try{evPick(0)}catch(e){};if(S.phase==='route')click('route'+S.ropts[0]);k++;}}catch(e){console.log("FAIL loop",k,S.phase,S.step,e.stack.split("\n").slice(0,8).join("|"))}
 chk(k>=4,'Feldzug mit Beute: '+k+' Schlachten ohne Fehler');
 }
+// Weitere Arten (33-beute-arten.js) und Wagnis-Felder (33-beute-wagnis.js)
+{
+const click=(a,v)=>CLICK({target:{closest:()=>({dataset:{a,v}})}});
+const chk=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
+const run=()=>{cfgStore({n:4,nb:0,lives:5,rek:0,facs:FK.slice(),seat:[],army:'T'});newRun();click('fac','zw');};
+const fight=()=>{click('autoD');click('go','deploy');click('autoP');click('fight');};
+run();fight();click('skip');click('next');
+S.tab[''].l=1;S.round=6;
+const neu=['leben','ved','strang','kund','merc','pass','zier'],seen={};let bad='';
+const big=MAPS.findIndex(M=>M.big&&!M.site),vil=MAPS.findIndex(M=>!M.site&&M.ruins&&M.ruins.length);
+for(let n=0;n<1500;n++){const i=[big,vil,n%MAPS.length].find(j=>j>=0&&!MAPS[j].site&&n%3===[big,vil,n%MAPS.length].indexOf(j))??vil;const b=bxRoll(i);seen[b.k]=(seen[b.k]||0)+1;const t=bxTxt(b);if(!t||/undefined|NaN|\[object/.test(t))bad+=' '+b.k+':'+t;}
+chk(!bad&&neu.every(k=>seen[k]),'neue Arten kommen vor, Texte sauber '+JSON.stringify(seen)+bad);
+{let a=0;for(let n=0;n<300;n++)if(!BEUTE.k[bxRoll(n%MAPS.length,[],true).k].lager)a++;chk(a===0,'KI-Heere: nur Beute fürs Lager');}
+// Leben
+S.tab[''].l=2;chk(bxGive({k:'leben'})&&S.tab[''].l===1,'Leben: ein verlorenes Leben zurück');
+S.tab[''].l=0;chk(!BEUTE.k.leben.ok()&&bxGive({k:'leben'})===''&&S.tab[''].l===0,'Leben: nur, wenn eines fehlt');
+// Drillmeister
+{const q0=S.units.map(u=>u.q||0).reduce((a,b)=>a+b,0);const t=bxGive({k:'ved',n:2});const q1=S.units.map(u=>u.q||0).reduce((a,b)=>a+b,0);chk(q1===q0+2&&/\+1 Güte/.test(t),'Drillmeister: zwei Regimenter +1 Güte ('+t+')');}
+// seltene Einheit
+{const L=bxStrL();if(L.length){const n0=S.units.length,t=bxGive(bxRoll.call(null,0)&&{k:'strang',t:L[0]});const u=S.units[S.units.length-1];chk(S.units.length===n0+1&&U[u.t].rare&&U[u.t].fac===S.fac&&!bxStrL().includes(u.t)&&/Strang/.test(t),'Neuer Strang: seltene Einheit des eigenen Volks ('+U[u.t].n+')');}else chk(false,'Zwerge haben seltene Einheiten');}
+// Söldner
+{const t=ewMercT(),r=S.round;bxGive({k:'merc',t});const u=S.units[S.units.length-1];chk(u.t===t&&u.tmp===r+1&&U[t].fac!==S.fac,'Söldner: kämpft die nächste Schlacht ('+U[t].n+')');
+ S.round=r+1;hookEmit('round');chk(S.units.includes(u),'Söldner bleibt für die nächste Schlacht');S.round=r+2;hookEmit('round');chk(!S.units.includes(u),'Söldner geht danach');S.round=r;}
+// Trophäe
+{S.zier=[];const t=bxGive({k:'zier',z:'stein'});chk(S.zier[0]==='stein'&&/Runenstein/.test(t)&&chronTitle().startsWith(ZIER.stein.ic),'Trophäe: im Lager und vor dem Titel ('+chronTitle()+')');
+ chk(chronTitle().slice(0,60).startsWith(ZIER.stein.ic),'Trophäe bleibt auch bei langem Titel in der Bestenliste');
+ S.zier=Object.keys(ZIER);chk(!BEUTE.k.zier.ok(),'keine Trophäe doppelt');S.zier=[];}
+// Wagnis und Weg und Kundschafter in einem Feldzug
+run();WAGQ.p=1;WAGQ.ab=1;
+fight();click('skip');
+S.kund=0;S.bxPass=null;
+const far=bxPassL(S.map.i)[0];S.bxPass=far;
+click('next');
+chk(S.phase==='route'&&S.ropts.some(i=>bioOf(i)===far)&&S.bxWeg!=null,'Weg: die Kartenwahl bietet ein Feld '+prBio('in',far,'d'));
+const h=routeModal();
+chk(/Weg vom letzten Sieg/.test(h),'Kartenwahl nennt den Weg');
+const w=S.ropts.find(i=>S.rwd[i]&&S.rwd[i].wag);
+chk(w!=null&&S.rwd[w].plus&&S.rwd[w].plus.k!==S.rwd[w].k&&/Wagnis/.test(h),'Wagnis-Feld: zwei verschiedene Beuten und Schild');
+chk(Object.values(S.rwd).filter(b=>b.wag).length===1,'höchstens ein Wagnis je Wahl');
+// Gegner stärker auf dem Wagnis-Feld
+{S.rwdCur=null;const e=S.ai[0].army.find(u=>!isK(u))||S.ai[0].army[0];const a=bu(e,1,{}),pl=S.units.find(u=>!isK(u));const c=bu(pl,0,{});
+ S.rwdCur={k:'roh',wag:1};const b=bu(e,1,{}),d=bu(pl,0,{});S.rwdCur=null;
+ chk(b.max>a.max&&b.atk===a.atk+WAGQ.atk&&d.max===c.max,'Wagnis: nur der Gegner +LP und +Angriff ('+a.max+'→'+b.max+')');}
+// Kundschafter: Bericht nach dem Draft der nächsten Runde
+S.kund=0;bxGive({k:'kund'});click('route'+S.ropts[0]);
+click('autoD');
+chk(/Kundschafter melden/.test(S.kundTxt)&&/Regimenter/.test(S.kundTxt)&&!/undefined|NaN/.test(S.kundTxt),'Kundschafter: Bericht über den Gegner nach dem Draft');
+WAGQ.p=0.35;WAGQ.ab=3;
+// Regeltext
+chk(/Drillmeister/.test(bxRules(a=>a.join('')))&&/Wagnis/.test(bxRules(a=>a.join(''))),'Regeln nennen die neuen Arten und das Wagnis');
+// langer Feldzug mit allem
+run();WAGQ.p=1;let k=0,err='';try{while(S.phase!=='over'&&k<12){fight();click('skip');click('next');if(S.evt&&typeof evPick==='function')try{evPick(0)}catch(e){};if(S.phase==='route'){const L=S.ropts;const j=L.find(i=>S.rwd[i]&&S.rwd[i].wag);click('route'+(j!=null?j:L[0]));}k++;}}catch(e){err=e.stack.split('\n').slice(0,6).join('|')}
+WAGQ.p=0.35;
+chk(!err&&(k>=6||S.phase==='over'),'Feldzug mit Wagnis-Feldern: '+k+' Schlachten ohne Fehler '+err);
+}
