@@ -109,6 +109,9 @@ function enchPanel() {
     elOnly = n > 0 && sel.every(isElSt) /* Element-Steine allein: nur veredeln, sonst Werkstoff nötig */,
     /* Verbinden nur: ein Werkstoff + mindestens ein Element-Stein (Florens, 4.12.); drei gleiche werden immer veredelt */
     cmbOk = n > 0 && !refOk && forgeOk(sel);
+  /* Knopf zum Herstellen: steht in der Schmiede über der Werkbank (Florens, 10.12., abends: „der schmieden knopf kommt
+     auch ins obere feld“), ohne Werkbank (Modul fehlt) wie früher darunter */
+  const knopf = n ? `<div class="cbt">${refOk ? `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcRefine'}" data-wk="schleif">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcCombine'}"${typeof alcKind === 'function' ? ` data-wk="${alcKind(sel)}"` : ''}${cmbOk ? '' : ' disabled'}>${typeof alcVerb === 'function' ? alcVerb(sel) : fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>` : '';
   const its = S.units
     .filter(u => eqList(u).length)
     .map(
@@ -120,11 +123,17 @@ function enchPanel() {
     `<h3>Schmiede und Alchemie</h3><details class="alchelp"><summary>So geht’s</summary><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen.</p></details>` +
     (el.length || S.alcOut
       ? /* die Steine liegen über der Fassung, damit man Lager und Schmiede zugleich sieht (Florens, 10.12.) */
-        `${chips ? (typeof alcChipsHTML === 'function' ? `<div class="echoben">${alcChipsHTML(el, sel)}</div>` : `<div class="echips">${chips}</div>`) : ''}${typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`}${n ? `<div class="cbt">${refOk ? `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcRefine'}" data-wk="schleif">Veredeln → ${alcNm(refineOut(sel[0]))}</button>` : `<button class="btn pri" data-a="${typeof alcGo === 'function' ? 'alcGo' : 'alcCombine'}"${typeof alcKind === 'function' ? ` data-wk="${alcKind(sel)}"` : ''}${cmbOk ? '' : ' disabled'}>${typeof alcVerb === 'function' ? alcVerb(sel) : fw ? 'Schmieden' : 'Kombinieren'}</button>`}</div>` : ''}${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}`
+        `${chips ? (typeof alcChipsHTML === 'function' ? `<div class="echoben">${alcChipsHTML(el, sel)}</div>` : `<div class="echips">${chips}</div>`) : ''}${alcSchmiedeHTML(typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`, knopf)}${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}`
       : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (goldener Rand beim Kauf) etwa einmal je vier bis fünf Drafts.</p>') +
     `<h3>Ausgerüstet</h3>` +
     (its || '<p class="note">Noch kein Regiment trägt einen Gegenstand aus der Alchemie.</p>')
   );
+}
+/* Fassung samt Knopf: der Knopf kommt vor die Werkbank (.fmbank) in die Fassung, sonst darunter */
+function alcSchmiedeHTML(mount, knopf) {
+  if (!knopf) return mount;
+  const bank = '<div class="fmbank">';
+  return mount.includes(bank) ? mount.replace(bank, knopf.replace('class="cbt"', 'class="cbt fmknopf"') + bank) : mount + knopf;
 }
 /* Ergebnis der letzten Kombination: verwendete Steine → Wesen, Charakter oder Gegenstand mit seinen Werten – auf einer
    Schiefertafel (Florens, 10.12.: „die werte erscheinen auf einer Tafel“; Stil .stafel) */

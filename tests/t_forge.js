@@ -110,6 +110,10 @@
   S.step = 'build';
   const h = enchPanel();
   chk(/Schmieden/.test(h) && /für 2 Element-Steine/.test(h), 'Alchemie zeigt Schmieden und Plätze');
+  {
+    const k = h.indexOf('class="cbt fmknopf"');
+    chk(k > h.indexOf('class="fmount') && k < h.indexOf('class="fmbank"') && /fmknopf"><button class="btn pri" data-a="alc(Go|Combine)"/.test(h), '10.12.: Knopf steht in der Schmiede über der Werkbank');
+  }
   /* 10.12. kompakter: Steine auf dem Regal, Pfeil bei drei gleichen statt „Jetzt möglich“, Werte auf der Tafel */
   {
     const s0 = S.stash, a0 = S.alc;

@@ -191,6 +191,13 @@ body[data-bt='units'] #opts .opt {
   color: #b9b4a6;
   font-size: 11px;
 }
+/* Knopf zum Herstellen in der Fassung, über der Werkbank (42-panels-listen.js alcSchmiedeHTML) – nur die Lage */
+.fmount .fmknopf {
+  position: relative;
+  z-index: 1;
+  justify-content: center;
+  margin: 6px 0 2px;
+}
 .fmr {
   display: flex;
   align-items: center;
