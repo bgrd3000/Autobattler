@@ -8668,6 +8668,76 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   flex: 1 1 auto;
   min-width: 0;
 }
+/* Auftakt vor der Schlacht: die Generäle sprechen (inhalt/feldzug/42-auftakt.js) – nur Deckkraft und Verschiebung,
+   damit die Blasen auch weiterlaufen, während die Schlacht berechnet wird */
+#aufT {
+  position: fixed;
+  left: 50%;
+  top: 30%;
+  z-index: 61;
+  width: min(92vw, 440px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+}
+#aufT .aufz {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.3;
+  box-shadow: 0 6px 18px #000a;
+  opacity: 0;
+  animation: aufEin 0.35s ease-out forwards;
+}
+#aufT .feind {
+  align-self: flex-start;
+  border: 1px solid #b8323a;
+  background: #1a0c0ee6;
+  color: #ffe0d6;
+}
+#aufT .eigen {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+  text-align: right;
+  border: 1px solid #c9a24a;
+  background: #14120ce6;
+  color: #f6ecd0;
+  animation-delay: 0.9s;
+}
+#aufT .aufp {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+#aufT .aufp svg,
+#aufT .aufp img {
+  display: block;
+  width: 38px;
+  height: 38px;
+}
+@keyframes aufEin {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #aufT .aufz {
+    animation: none;
+    opacity: 1;
+  }
+}
 @keyframes foeQ {
   0% {
     opacity: 0;
