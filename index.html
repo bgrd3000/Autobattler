@@ -10574,6 +10574,345 @@ body[data-inv] #fbBtn {
 }
 /* Ende Beute-Vielfalt */
 
+/* ── Rüsten kompakt (Florens, 10.12.; claude/ruesten-kompakt.md) ──
+   Truppen: Kachel = Bild und Name, darunter Zutaten · Güte-Marke · ⓘ; Rolle, Werte und Güte-Leiste erst aufgeklappt
+   (42-build-pick.js bpZeile/bpMehr). Armeelager: Regal für Gegenstände, Werte auf einer Tafel, „mehr“ im Kopf,
+   Stab als schmale Zeile, Abschnitte ohne eigene Rahmen (42-armeelager.js). */
+body[data-bt='units'] #opts .ogrb {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 4px;
+}
+body[data-bt='units'] #opts .opt {
+  padding: 4px 5px;
+}
+@media (min-width: 601px) {
+  body[data-bt='units'] #opts .ogrb {
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  }
+  .al.alk .alrb {
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  }
+}
+body[data-bt='units'] #opts .opt.bpo {
+  grid-column: 1 / -1;
+}
+body[data-bt='units'] #opts .opt > .oi {
+  margin-bottom: 0;
+}
+body[data-bt='units'] #opts .opt em.bpz {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+  clear: both;
+}
+body[data-bt='units'] #opts .opt .bpz .bps {
+  display: flex;
+  flex: 0 1 auto;
+  margin: 0;
+}
+.bpg {
+  flex: none;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font: 700 11px/14px system-ui, sans-serif;
+  font-style: normal;
+  background: #5a4a32;
+  color: #eadcb8;
+  box-shadow: 0 0 0 1px #00000066;
+}
+.bpg.t2 {
+  background: #aab3bf;
+  color: #161a20;
+}
+.bpg.t3,
+.bpg.t4 {
+  background: #d9a441;
+  color: #1a1408;
+}
+.bpg.t4 {
+  box-shadow: 0 0 0 1px #00000066, 0 0 6px #ffcf5c;
+}
+.bpi {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  border: 1px solid #ffffff40;
+  border-radius: 50%;
+  background: #00000040;
+  font: 600 13px/1 system-ui, sans-serif;
+  font-style: normal;
+  color: var(--mut);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.bpi.on {
+  border-color: #f2c64c;
+  color: #f2c64c;
+}
+body[data-bt='units'] #opts .opt.bpo em.pv {
+  max-width: 420px;
+  margin-top: 3px;
+}
+
+/* Armeelager: Abschnitte ohne Kasten, Überschrift als feine Linie */
+.al.alk {
+  gap: 8px;
+}
+.al.alk .alsec > h4 {
+  display: flex;
+  white-space: nowrap;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #d8c49a;
+}
+.al.alk .alsec > h4::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(90deg, #d8c49a66, #0000);
+}
+.al.alk .alsec > h4 small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 11.5px;
+}
+/* Gegenstände im Lager: Bilder auf Regalbrettern (je Reihe ein Brett) */
+.al.alk .gstash.alregal {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.alrb {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+  grid-auto-rows: 62px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(180deg, #0000 0 54px, #7a5634 54px 57px, #4a321d 57px 60px, #0000 60px 62px),
+    linear-gradient(180deg, #2a1f17cc, #1f1711cc);
+  box-shadow: inset 0 0 0 1px #6b543355;
+}
+.alrf {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 0;
+  height: 54px;
+  min-width: 0;
+  padding: 2px 1px 1px;
+  border: 0;
+  border-radius: 6px 6px 0 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.alrf .ti svg,
+.alrf .ti img {
+  display: block;
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 2px 1px #000a);
+}
+.alrf small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  line-height: 1.2;
+  color: #e6dcc6;
+}
+.alrf .alrs {
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  font-size: 10px;
+  font-style: normal;
+  opacity: 0.6;
+}
+.alrf.sel {
+  background: #f2c64c2e;
+  box-shadow: inset 0 0 0 2px #f2c64c;
+}
+/* Stab: schmale Zeile – Porträt, Name, „wählen“; Wirkung als kleiner Aufklapper darunter */
+.al.alk .alr.als {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  padding: 3px 5px;
+  border-color: #c9973a55;
+  background: #c9973a0d;
+}
+.al.alk .alr.als .alch,
+.al.alk .alr.als .alch.pick {
+  flex: 1 1 100%;
+  flex-wrap: nowrap;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.al.alk .alr.als .alcn {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 5px;
+}
+.al.alk .alr.als .alcn strong {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  hyphens: none;
+}
+.al.alk .alr.als .alcn .tag {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  font-size: 11px;
+}
+.al.alk .alr.als .alpk {
+  flex: none;
+  padding: 1px 8px;
+}
+.al.alk .alr.als .alch .ti svg,
+.al.alk .alr.als .alch .ti img {
+  width: 26px;
+  height: 26px;
+}
+.al.alk .alr.als .alcn small {
+  font-size: 11px;
+}
+.al.alk .alr.als .chd {
+  flex: 1 1 100%;
+}
+.al.alk .alr.als .chd > summary {
+  padding: 0 2px;
+  font-size: 12px;
+}
+.al.alk .alr.als .chd:not([open]) {
+  flex: 0 0 auto;
+}
+.al.alk .alr.als .almr {
+  flex: 0 1 auto;
+  gap: 2px;
+}
+.al.alk .alr.als .almr .alms {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+}
+/* Plätze etwas enger, damit Charakter und Plätze meist in eine Reihe passen */
+.al.alk .altiles .almr {
+  gap: 2px;
+}
+.al.alk .altiles .almr .alms {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+}
+.al.alk .altiles .almr .alms svg,
+.al.alk .altiles .almr .alms img {
+  width: 22px;
+  height: 22px;
+}
+.al.alk .altiles .almc:not(.add),
+.al.alk .altiles .almc.add:not(.ctgt) {
+  height: 26px;
+}
+/* Regiment: „mehr“ als kleiner Knopf rechts im Kopf */
+.al.alk .almore.kopf {
+  flex: none;
+  width: 26px;
+  min-height: 26px;
+  height: 26px;
+  margin-left: auto;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--mut);
+}
+.al.alk .almore.kopf.on {
+  color: #f2c64c;
+}
+.al.alk .altiles {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+}
+.al.alk .altiles > .alr {
+  gap: 4px;
+  padding: 5px 6px;
+  contain-intrinsic-size: auto 110px;
+}
+.al.alk .altiles .alh {
+  align-items: center;
+}
+.al.alk .altiles .aln strong {
+  font-size: 14px;
+}
+/* Werte auf einer Tafel: eine Reihe, dunkler Schiefer mit Holzrahmen, Zahlen wie Kreide */
+.al.alk .alv.altf,
+.al.alk .altiles .alr:not(.open) .alv.altf {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: none;
+  gap: 0;
+  padding: 2px 2px 1px;
+  border: 2px solid #6b4a2a;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #2b3330, #222a27);
+  box-shadow: inset 0 1px 3px #0008, 0 1px 0 #ffffff14;
+}
+.al.alk .alv.altf .alvc {
+  padding: 0;
+  border: 0;
+  border-left: 1px solid #ffffff14;
+  border-radius: 0;
+  background: none;
+}
+.al.alk .alv.altf .alvc:first-child {
+  border-left: 0;
+}
+.al.alk .alv.altf .alvc small {
+  font-size: 9px;
+  letter-spacing: -0.2px;
+  color: #b9c2bc;
+}
+.al.alk .alv.altf .alvc b {
+  font-size: 14px;
+  line-height: 1.1;
+  color: #f1ece0;
+}
+.al.alk .alv.altf .alvc.up b {
+  color: #a6e6a0;
+}
+.al.alk .alv.altf .alvc.dn b {
+  color: #ff9d8f;
+}
+/* Ende Rüsten kompakt */
+
 </style>
     <style>
 /* Autobattler · Spieloberfläche im Pixel-Stil, dunkler Stein – liegt über style.css
@@ -53067,8 +53406,11 @@ function buildOpts(B, prs) {
         const key = p.k + p.res + p.s + [p.a.t, p.c.t].sort().join('+');
         if (seen.has(key)) return;
         seen.add(key);
+        /* kompakt (42-build-pick.js): Werte erst auf ⓘ */
+        const kz = typeof bpZeile === 'function',
+          kk = 'k:' + key;
         op.push(
-          `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${typeof bewOpt === 'function' ? bewOpt(p).cls : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-ro="${roleOf({ t: p.res })}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>Kombinieren: ${U[p.res].n}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n}${typeof bewMark === 'function' ? bewMark(p.a) : ''} + ${U[p.c.t].n}${typeof bewMark === 'function' ? bewMark(p.c) : ''}</em>${typeof bewOpt === 'function' ? bewOpt(p).note : ''}${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : ''}<em class="pv">→ ${prevComb(p.a, p.c, p.res)}</em></span></button>`
+          `<button class="opt${kz ? bpOffen(kk) : ''}${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${typeof bewOpt === 'function' ? bewOpt(p).cls : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-ro="${roleOf({ t: p.res })}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>Kombinieren: ${U[p.res].n}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n}${typeof bewMark === 'function' ? bewMark(p.a) : ''} + ${U[p.c.t].n}${typeof bewMark === 'function' ? bewMark(p.c) : ''}</em>${typeof bewOpt === 'function' ? bewOpt(p).note : ''}${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : ''}${kz ? bpZeile(kk, '', 0) + bpMehr(kk, prevComb(p.a, p.c, p.res)) : `<em class="pv">→ ${prevComb(p.a, p.c, p.res)}</em>`}</span></button>`
         );
       });
   }
@@ -53893,8 +54235,23 @@ if (typeof window !== 'undefined' && window.addEventListener) {
    nächstniedrigeren vorhandenen Güte (am Ende wieder zur besten). Vorschau und Bau rechnen mit der Wahl.
    Die Wahl gilt je Einheitentyp und nur für die Anzeige (BP.pick) – am Spielstand ändert sie nichts.
    Benutzt von buildOpts (42-panels.js): bpEntry(t, i, j, mark) baut den Eintrag; Aktion bpq wechselt die Güte.
-   Charaktere stehen ebenfalls in der Liste (bpChars): anwerben wie Einheiten, bezahlt wird mit den besten Steinen. */
-const BP = { pick: {} };
+   Charaktere stehen ebenfalls in der Liste (bpChars): anwerben wie Einheiten, bezahlt wird mit den besten Steinen.
+   Kompakt (Florens, 10.12.: „die Kacheln der zu bauenden Einheiten [sind] riesig, weil sie alle werte sofort zeigen“):
+   eine Kachel zeigt nur Bild, Name, Zutaten und die Güte als kleine Marke; ⓘ klappt Rolle, Werte und Güte-Leiste
+   auf (bpAuf, gemerkt in BP.auf je Eintrag). Auch Kombinieren (42-panels.js) nutzt bpZeile/bpMehr. */
+const BP = { pick: {}, auf: new Set() };
+/* ── kompakte Kachel ── */
+const bpAuf = key => BP.auf.has(key),
+  /* ⓘ: eigener Knopf in der Kachel – der Tipp darauf baut nicht (Klick-Ziel ist das nächste data-a) */
+  bpInfo = key =>
+    `<i class="bpi${bpAuf(key) ? ' on' : ''}" role="button" tabindex="0" data-a="bpAuf" data-v="${esc(key)}" title="${bpAuf(key) ? 'Werte ausblenden' : 'Werte zeigen'}" aria-label="${bpAuf(key) ? 'Werte ausblenden' : 'Werte zeigen'}" aria-expanded="${bpAuf(key)}">${bpAuf(key) ? '▴' : 'ⓘ'}</i>`,
+  /* Güte als kleine Marke in der Farbe ihrer Stufe (qTier, 43-rules.js); die Wirkung steht im Tooltip */
+  bpGq = q => (q > 0 && typeof qTier === 'function' ? `<i class="bpg t${qTier(q)}" title="Güte ${q}: ${typeof qFx === 'function' ? qFx(q) : ''}">G${q}</i>` : ''),
+  /* untere Zeile der Kachel: Zutaten, Güte, ⓘ */
+  bpZeile = (key, zutaten, q) => `<em class="bpz">${zutaten}${bpGq(q)}${bpInfo(key)}</em>`,
+  /* aufgeklappt: die volle Vorschau wie bisher */
+  bpMehr = (key, html) => (bpAuf(key) ? `<em class="pv">→ ${html}</em>` : ''),
+  bpOffen = key => (bpAuf(key) ? ' bpo' : '');
 /* Lager-Stellen eines Rohstoffs, beste Güte zuerst */
 const bpIdx = k =>
   S.stash
@@ -53940,7 +54297,8 @@ function bpEntry(t, i0, j0, mark) {
   }
   const q = qOf(S.stash[i], S.stash[j]),
     multi = [bpQs(ka, j).length > 1, bpQs(kb, i).length > 1];
-  return `<div class="opt bopt${mark ? ' bm' : ''}" data-ro="${roleOf({ t })}" role="button" tabindex="0" data-a="pkb" data-v="${i},${j}">${oiT(t)}<span>${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} <em class="bps">${bpSym(t, S.stash[i], 0, multi[0])}${bpPlus(bpSym(t, S.stash[j], 1, multi[1]))}${ex >= 0 ? bpPlus(bpSym(t, S.stash[ex], -1)) : ''}</em><em class="pv">→ ${prevBuild(t, q)}</em></span></div>`;
+  const key = 'b:' + t;
+  return `<div class="opt bopt${mark ? ' bm' : ''}${bpOffen(key)}" data-ro="${roleOf({ t })}" role="button" tabindex="0" data-a="pkb" data-v="${i},${j}">${oiT(t)}<span>${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} ${bpZeile(key, `<em class="bps">${bpSym(t, S.stash[i], 0, multi[0])}${bpPlus(bpSym(t, S.stash[j], 1, multi[1]))}${ex >= 0 ? bpPlus(bpSym(t, S.stash[ex], -1)) : ''}</em>`, q)}${bpMehr(key, prevBuild(t, q))}</span></div>`;
 }
 /* Seltener Element-Stein, den eine Kombination verbraucht (needEl, 19-volk.js) – deutlich im Eintrag:
    Symbol, Name und ob er im Lager liegt (Florens, 2.12.). Ohne needEl leer. */
@@ -53986,11 +54344,19 @@ function bpChars() {
       if (!auto) return '';
       const aq = auto.reduce((a, i) => a + stQ(S.stash[i]), 0) - auto.length,
         gw = C.gen && typeof genVorher === 'function' ? genVorher() : ''; /* ein neuer General löst den alten ab – vorher sagen */
-      return `<div class="opt bopt bchr" data-ro="chr" role="button" tabindex="0" data-a="recruit" data-v="${c}|auto"><span class="oi">${chSVG(c)}</span><span>Anwerben: ${C.n} <span class="tag">${RKN[C.rk]}</span> <em class="bps">${auto.map((i, n) => (n ? bpPlus(bpSym(c, S.stash[i], -1)) : bpSym(c, S.stash[i], -1))).join('')}</em><em class="pv">→ ${C.gen ? 'General' : 'Charakter'} · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (CHLV - 1)} · ${gw && chHost(genJetzt()) ? 'führt das Regiment des alten Generals weiter' : 'zuweisen im Armeelager'}${bpChQ(aq)}</em>${gw ? `<em class="pv genw">⚑ ${gw}</em>` : ''}</span></div>`;
+      const key = 'c:' + c;
+      return `<div class="opt bopt bchr${bpOffen(key)}" data-ro="chr" role="button" tabindex="0" data-a="recruit" data-v="${c}|auto"><span class="oi">${chSVG(c)}</span><span>Anwerben: ${C.n} <span class="tag">${RKN[C.rk]}</span> ${bpZeile(key, `<em class="bps">${auto.map((i, n) => (n ? bpPlus(bpSym(c, S.stash[i], -1)) : bpSym(c, S.stash[i], -1))).join('')}</em>`, aq)}${bpMehr(key, `${C.gen ? 'General' : 'Charakter'} · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (CHLV - 1)} · ${gw && chHost(genJetzt()) ? 'führt das Regiment des alten Generals weiter' : 'zuweisen im Armeelager'}${bpChQ(aq)}`)}${gw ? `<em class="pv genw">⚑ ${gw}</em>` : ''}</span></div>`;
     })
     .filter(Boolean);
 }
-regAct({ bpq: bpCycle });
+regAct({
+  bpq: bpCycle,
+  /* Werte einer Kachel auf- und zuklappen */
+  bpAuf: v => {
+    BP.auf.has(v) ? BP.auf.delete(v) : BP.auf.add(v);
+    S.msg = '';
+  }
+});
 
 /* Autobattler · Alchemie-Reiter: die Steine liegen auf einem Regal über der Fassung (Florens, 2.12.; 10.12.: „die Steine
    oben liegen auf einem regal … Jetzt möglich erscheint oben durch die rohstoffsteine mit einem kleinen Pfeil drauf, wenn
@@ -54126,6 +54492,9 @@ function bareStats(u) {
    Gegenstände haben keinen eigenen Regeltext: sie ändern die Werte direkt; Auren und Fähigkeiten stehen bei den
    Regeln der Einheit. Wer einen Charakter oder Gegenstand wählt, sieht je Regiment die Vorschau (alPrev).
    Angeworben werden Charaktere im Reiter Truppen (bpChars in 42-build-pick.js).
+   Kompakt (Florens, 10.12.: „das armeelager sollte ähnlich kompakter sein, und die menügegenstände sich organischer
+   einpassen“): Gegenstände liegen als Bilder auf einem Regal (.alregal), die Werte stehen auf einer Tafel (.altf),
+   „mehr“ ist ein kleiner Knopf im Kopf der Kachel, der Stab eine schmale Zeile. Stil: Block „Rüsten kompakt“ in style.css.
    Der Reiter-Schlüssel bleibt 'gear' (Farben, Zieh-Ziele hängen daran).
    Aufruf: campPanel() aus renderTabs (42-panels.js).
    Aktionen: alSel (Charakter wählen), alCh (zuweisen), alDet (lösen), alMore (aufklappen), alMs (Symbol-Platz), alDis/alDisNo (entlassen, zweistufig). */
@@ -54154,7 +54523,7 @@ function alVals(u) {
     b = typeof bareStats === 'function' ? bareStats(u) : s,
     rng = T.rng || T.line,
     c = (k, v, d) => `<span class="alvc${d > 0 ? ' up' : d < 0 ? ' dn' : ''}"><small>${k}</small><b>${v}</b></span>`;
-  return `<div class="alv">${isSingle(u.t) ? '' : c('Mann', typeof menTxt === 'function' ? menTxt(u) : troopsOf(u), 0)}${c('LP', s.hp, s.hp - b.hp)}${c('Angr.', s.atk, s.atk - b.atk)}${c('Rüst.', s.arm, s.arm - b.arm)}${c('Init.', s.ini, s.ini - b.ini)}${T.spd ? c('Tempo', String(T.spd).replace('.', ','), 0) : ''}${rng ? c('Reichw.', rng * 10, 0) : ''}</div>`;
+  return `<div class="alv altf">${isSingle(u.t) ? '' : c('Mann', typeof menTxt === 'function' ? menTxt(u) : troopsOf(u), 0)}${c('LP', s.hp, s.hp - b.hp)}${c('Angr.', s.atk, s.atk - b.atk)}${c('Rüst.', s.arm, s.arm - b.arm)}${c('Init.', s.ini, s.ini - b.ini)}${T.spd ? c('Tempo', String(T.spd).replace('.', ','), 0) : ''}${rng ? c('Reichw.', rng * 10, 0) : ''}</div>`;
 }
 /* Regeln der Einheit, danach (golden) alles, was Ausrüstung und Charakter dazugeben */
 function alRules(u) {
@@ -54226,13 +54595,12 @@ function alUnit(u, selSl, selCh, selIt, freeN) {
     lead = canLead(u),
     open = AL.open.has(u.uid),
     rank = typeof dpRank === 'function' ? dpRank(u) : `<em class="dpq"><b>${sternTxt(u.s)}</b></em>`,
-    head = `<div class="alh"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><span class="aln"><strong>${uname(u.t, u.el)}</strong>${rank}${typeof bewMark === 'function' ? bewMark(u) : ''}</span>${typeof roleTag === 'function' ? roleTag(u.t) : ''}${u.pos ? '<span class="alf">Feld</span>' : ''}${open ? `<button class="almore on" data-a="alMore" data-v="${u.uid}" aria-expanded="true">weniger ▴</button>` : ''}</div>`,
-    more = `<button class="almore bar" data-a="alMore" data-v="${u.uid}" aria-expanded="false">mehr ▾</button>`,
+    head = `<div class="alh"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><span class="aln"><strong>${uname(u.t, u.el)}</strong>${rank}${typeof bewMark === 'function' ? bewMark(u) : ''}</span>${typeof roleTag === 'function' ? roleTag(u.t) : ''}${u.pos ? '<span class="alf">Feld</span>' : ''}<button class="almore kopf${open ? ' on' : ''}" data-a="alMore" data-v="${u.uid}" aria-expanded="${open}" title="${open ? 'weniger' : 'mehr: Regeln, Charakter, Plätze'}" aria-label="${open ? 'weniger' : 'mehr'}">${open ? '▴' : '▾'}</button></div>`,
     /* „Charakter zuweisen“: groß, wenn einer gewählt ist; klein, solange einer im Stab wartet */
     addCh = !ch && lead && (selCh || freeN) ? `<button class="almc add${selCh ? ' ctgt' : ''}" data-a="alCh" data-v="${u.uid}" title="Charakter zuweisen" aria-label="Charakter zuweisen"><span class="alplus">＋♛</span><span class="alt">${selCh ? 'zuweisen' : 'Charakter'}</span></button>` : '',
     mini = `<div class="almr">${ch ? `<button class="almc" data-a="alMore" data-v="${u.uid}" title="${esc(CHR[ch.c].n)}"><span class="ti">${chSVG(ch.c, 0, ch.id)}</span>${CHR[ch.c].free ? `<b>${CHR[ch.c].n}</b>` : ''}</button>${CHR[ch.c].free ? '' : SLC.map(sl => alMini(ch, sl, selSl)).join('')}<i class="alsep"></i>` : addCh}${slotsOf(u).map(sl => alMini(u, sl, selSl)).join('')}</div>`,
     full = `<div class="alx">${alRules(u)}${ch ? `<div class="alch on">${alChHead(ch)}<button class="gx" data-a="alDet" data-v="${ch.id}" aria-label="zurück in den Stab" title="zurück in den Stab">✕</button></div>${CHR[ch.c].free ? '' : `<div class="gslots alcs">${SLC.map(sl => alSlot(ch, sl, selSl)).join('')}</div>`}` : addCh}<div class="gslots">${slotsOf(u).map(sl => alSlot(u, sl, selSl)).join('')}</div>${alDisBtn(u)}</div>`;
-  return `<div data-u="${u.uid}" class="alr${u.pos ? ' onf' : ''}${open ? ' open' : ''} ro-${typeof roleOf === 'function' ? roleOf(u) || 'x' : 'x'} st${u.s || 1}">${head}${alVals(u)}${alPrev(u, selCh, selIt, selSl)}${open ? full : mini + more}</div>`;
+  return `<div data-u="${u.uid}" class="alr${u.pos ? ' onf' : ''}${open ? ' open' : ''} ro-${typeof roleOf === 'function' ? roleOf(u) || 'x' : 'x'} st${u.s || 1}">${head}${alVals(u)}${alPrev(u, selCh, selIt, selSl)}${open ? full : mini}</div>`;
 }
 function campPanel() {
   const its = S.stash.map((st, i) => [st, i]).filter(([st]) => st.type === 'rel' && RELI[st.r]),
@@ -54245,14 +54613,10 @@ function campPanel() {
     grp = [...SLU, ...SLC]
       .map(sl => {
         const L = its.filter(([st]) => slotOf(st.r) === sl);
-        return L.length
-          ? `<h5>${SLI[sl]} ${SLN[sl]}</h5><div class="alits">` +
-              L.map(
-                ([st, i]) =>
-                  `<button class="gitem alit${selIt && S.selS[0] === i ? ' sel' : ''}" data-a="fitem" data-v="${i}" data-dragi="${i}"><span class="ti">${itemSVG(st)}</span><span class="gm"><strong>${RELI[st.r].n}</strong>${rarTag(st.q)}</span></button>`
-              ).join('') +
-              '</div>'
-          : '';
+        return L.map(
+          ([st, i]) =>
+            `<button class="alrf${selIt && S.selS[0] === i ? ' sel' : ''}" data-a="fitem" data-v="${i}" data-dragi="${i}" title="${esc(RELI[st.r].n)} · ${SLN[sl]}" aria-label="${esc(RELI[st.r].n)}, ${SLN[sl]}"><i class="alrs">${SLI[sl]}</i><span class="ti">${itemSVG(st)}</span><small>${RELI[st.r].n}</small></button>`
+        ).join('');
       })
       .join(''),
     /* Stab: Charaktere ohne Regiment – antippen, dann beim Regiment zuweisen */
@@ -54279,8 +54643,8 @@ function campPanel() {
       : selIt
         ? `<p class="alhint">${RELI[selIt.r].n} gewählt – bei jedem Regiment steht, was sich ändert. Passendes Symbol (${SLI[selSl]} ${SLN[selSl]}) antippen.</p>`
         : '') +
-    `<div class="al">` +
-    (grp || its.length ? `<div class="alsec gstash" data-gt="stash"><h4>Gegenstände im Lager</h4>${grp}</div>` : '') +
+    `<div class="al alk">` +
+    (grp || its.length ? `<div class="alsec gstash alregal" data-gt="stash"><h4>Gegenstände im Lager</h4><div class="alrb">${grp}</div></div>` : '') +
     (stab ? `<div class="alsec"><h4>Stab <small>ohne Regiment</small></h4><div class="altiles">${stab}</div></div>` : '') +
     `<div class="alsec"><h4>Regimenter</h4>${us.length ? `<div class="altiles">${us.map(u => alUnit(u, selSl, S.selC ? gch(S.selC) : null, selIt, free.length)).join('')}</div>` : '<p class="note">Noch keine Regimenter – im Reiter Truppen bauen.</p>'}</div>` +
     `</div>`

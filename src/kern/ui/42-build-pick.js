@@ -4,8 +4,23 @@
    nächstniedrigeren vorhandenen Güte (am Ende wieder zur besten). Vorschau und Bau rechnen mit der Wahl.
    Die Wahl gilt je Einheitentyp und nur für die Anzeige (BP.pick) – am Spielstand ändert sie nichts.
    Benutzt von buildOpts (42-panels.js): bpEntry(t, i, j, mark) baut den Eintrag; Aktion bpq wechselt die Güte.
-   Charaktere stehen ebenfalls in der Liste (bpChars): anwerben wie Einheiten, bezahlt wird mit den besten Steinen. */
-const BP = { pick: {} };
+   Charaktere stehen ebenfalls in der Liste (bpChars): anwerben wie Einheiten, bezahlt wird mit den besten Steinen.
+   Kompakt (Florens, 10.12.: „die Kacheln der zu bauenden Einheiten [sind] riesig, weil sie alle werte sofort zeigen“):
+   eine Kachel zeigt nur Bild, Name, Zutaten und die Güte als kleine Marke; ⓘ klappt Rolle, Werte und Güte-Leiste
+   auf (bpAuf, gemerkt in BP.auf je Eintrag). Auch Kombinieren (42-panels.js) nutzt bpZeile/bpMehr. */
+const BP = { pick: {}, auf: new Set() };
+/* ── kompakte Kachel ── */
+const bpAuf = key => BP.auf.has(key),
+  /* ⓘ: eigener Knopf in der Kachel – der Tipp darauf baut nicht (Klick-Ziel ist das nächste data-a) */
+  bpInfo = key =>
+    `<i class="bpi${bpAuf(key) ? ' on' : ''}" role="button" tabindex="0" data-a="bpAuf" data-v="${esc(key)}" title="${bpAuf(key) ? 'Werte ausblenden' : 'Werte zeigen'}" aria-label="${bpAuf(key) ? 'Werte ausblenden' : 'Werte zeigen'}" aria-expanded="${bpAuf(key)}">${bpAuf(key) ? '▴' : 'ⓘ'}</i>`,
+  /* Güte als kleine Marke in der Farbe ihrer Stufe (qTier, 43-rules.js); die Wirkung steht im Tooltip */
+  bpGq = q => (q > 0 && typeof qTier === 'function' ? `<i class="bpg t${qTier(q)}" title="Güte ${q}: ${typeof qFx === 'function' ? qFx(q) : ''}">G${q}</i>` : ''),
+  /* untere Zeile der Kachel: Zutaten, Güte, ⓘ */
+  bpZeile = (key, zutaten, q) => `<em class="bpz">${zutaten}${bpGq(q)}${bpInfo(key)}</em>`,
+  /* aufgeklappt: die volle Vorschau wie bisher */
+  bpMehr = (key, html) => (bpAuf(key) ? `<em class="pv">→ ${html}</em>` : ''),
+  bpOffen = key => (bpAuf(key) ? ' bpo' : '');
 /* Lager-Stellen eines Rohstoffs, beste Güte zuerst */
 const bpIdx = k =>
   S.stash
@@ -51,7 +66,8 @@ function bpEntry(t, i0, j0, mark) {
   }
   const q = qOf(S.stash[i], S.stash[j]),
     multi = [bpQs(ka, j).length > 1, bpQs(kb, i).length > 1];
-  return `<div class="opt bopt${mark ? ' bm' : ''}" data-ro="${roleOf({ t })}" role="button" tabindex="0" data-a="pkb" data-v="${i},${j}">${oiT(t)}<span>${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} <em class="bps">${bpSym(t, S.stash[i], 0, multi[0])}${bpPlus(bpSym(t, S.stash[j], 1, multi[1]))}${ex >= 0 ? bpPlus(bpSym(t, S.stash[ex], -1)) : ''}</em><em class="pv">→ ${prevBuild(t, q)}</em></span></div>`;
+  const key = 'b:' + t;
+  return `<div class="opt bopt${mark ? ' bm' : ''}${bpOffen(key)}" data-ro="${roleOf({ t })}" role="button" tabindex="0" data-a="pkb" data-v="${i},${j}">${oiT(t)}<span>${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} ${bpZeile(key, `<em class="bps">${bpSym(t, S.stash[i], 0, multi[0])}${bpPlus(bpSym(t, S.stash[j], 1, multi[1]))}${ex >= 0 ? bpPlus(bpSym(t, S.stash[ex], -1)) : ''}</em>`, q)}${bpMehr(key, prevBuild(t, q))}</span></div>`;
 }
 /* Seltener Element-Stein, den eine Kombination verbraucht (needEl, 19-volk.js) – deutlich im Eintrag:
    Symbol, Name und ob er im Lager liegt (Florens, 2.12.). Ohne needEl leer. */
@@ -97,8 +113,16 @@ function bpChars() {
       if (!auto) return '';
       const aq = auto.reduce((a, i) => a + stQ(S.stash[i]), 0) - auto.length,
         gw = C.gen && typeof genVorher === 'function' ? genVorher() : ''; /* ein neuer General löst den alten ab – vorher sagen */
-      return `<div class="opt bopt bchr" data-ro="chr" role="button" tabindex="0" data-a="recruit" data-v="${c}|auto"><span class="oi">${chSVG(c)}</span><span>Anwerben: ${C.n} <span class="tag">${RKN[C.rk]}</span> <em class="bps">${auto.map((i, n) => (n ? bpPlus(bpSym(c, S.stash[i], -1)) : bpSym(c, S.stash[i], -1))).join('')}</em><em class="pv">→ ${C.gen ? 'General' : 'Charakter'} · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (CHLV - 1)} · ${gw && chHost(genJetzt()) ? 'führt das Regiment des alten Generals weiter' : 'zuweisen im Armeelager'}${bpChQ(aq)}</em>${gw ? `<em class="pv genw">⚑ ${gw}</em>` : ''}</span></div>`;
+      const key = 'c:' + c;
+      return `<div class="opt bopt bchr${bpOffen(key)}" data-ro="chr" role="button" tabindex="0" data-a="recruit" data-v="${c}|auto"><span class="oi">${chSVG(c)}</span><span>Anwerben: ${C.n} <span class="tag">${RKN[C.rk]}</span> ${bpZeile(key, `<em class="bps">${auto.map((i, n) => (n ? bpPlus(bpSym(c, S.stash[i], -1)) : bpSym(c, S.stash[i], -1))).join('')}</em>`, aq)}${bpMehr(key, `${C.gen ? 'General' : 'Charakter'} · Befehlsradius ${(CMDR[C.rk] || 15) + 5 * (CHLV - 1)} · ${gw && chHost(genJetzt()) ? 'führt das Regiment des alten Generals weiter' : 'zuweisen im Armeelager'}${bpChQ(aq)}`)}${gw ? `<em class="pv genw">⚑ ${gw}</em>` : ''}</span></div>`;
     })
     .filter(Boolean);
 }
-regAct({ bpq: bpCycle });
+regAct({
+  bpq: bpCycle,
+  /* Werte einer Kachel auf- und zuklappen */
+  bpAuf: v => {
+    BP.auf.has(v) ? BP.auf.delete(v) : BP.auf.add(v);
+    S.msg = '';
+  }
+});
