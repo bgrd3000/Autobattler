@@ -11,31 +11,30 @@ const rollRK = () => {
   for (const k of RK) if ((y -= RKW[k]) < 0) return k;
   return RK[0];
 };
-/* Güte 3 und besser ist zu Beginn wirklich selten (Florens, 2.12., 23:02 – Multiple Choice: „≈ 1 %“, „bis Draft 10,
-   Deckel niedriger“, „alle Steine“): Anteil je Stein im 1. Draft QHI.p0, steigt gleichmäßig bis Draft QHI.d auf QHI.p1
-   und bleibt dort. Gilt für Rohstoffe (Güte 3–6) und Element-Steine (Güte 3). Vorher schon im 1. Draft ≈ 20 % bzw. 5 %.
-   Innerhalb von „Güte 3+“ verteilen sich Rohstoffe wie bisher: QHI.mix = Anteile von Güte 3 / 4 / 5 / 6. */
-const QHI = { p0: 0.01, p1: 0.12, d: 10, mix: [0.65, 0.25, 0.07, 0.03] };
+/* Güte im Draft (Florens, 2.12., 23:02 und 10.12., 11:33 – Multiple Choice):
+   · Güte 3 ist zu Beginn wirklich selten: Anteil je Stein im 1. Draft QHI.p0, steigt gleichmäßig bis Draft QHI.d auf
+     QHI.p1 und bleibt dort. Gilt für Rohstoffe und Element-Steine gleich.
+   · Güte 4–6 kommt nicht mehr aus dem Draft („Steine der Güte 4–6“ kamen zu früh): man stellt Güte 3 her und veredelt
+     mit Güte-3-Steinen weiter („dass ich Stufe-3-Steine herstelle und mit Stufe-3-Steinen weiter veredle“, 19-refine.js).
+   · Ab Draft QHI.mitte nur noch mittlere Steine: keine Güte 1 mehr, meist Güte 2, ab und zu 3 („Güte 2–3 ab Draft 5“).
+   Davor: Güte 2 zu QHI.p2 (Element-Steine mit den Runden etwas öfter), sonst Güte 1. */
+const QHI = { p0: 0.01, p1: 0.12, d: 10, mitte: 5, p2: 0.38 };
 /* Draft-Nummer aus der Rundenskala r (rEq: Draft vor Schlacht 1, 3, 5 … → r = 1, 5, 9 …) */
 const drN = r => Math.max(1, (r + 3) / 4),
-  qHiP = r => QHI.p0 + (QHI.p1 - QHI.p0) * Math.min(1, (drN(r) - 1) / (QHI.d - 1));
-/* Güte eines Element-Steins im Draft: Güte 3 nach qHiP, sonst meist 1, mit den Runden öfter 2 */
+  qHiP = r => QHI.p0 + (QHI.p1 - QHI.p0) * Math.min(1, (drN(r) - 1) / (QHI.d - 1)),
+  qMitte = r => drN(r) >= QHI.mitte;
+/* Güte eines Element-Steins im Draft: Güte 3 nach qHiP, sonst meist 1, mit den Runden öfter 2; ab der Mitte nie 1 */
 const rollElQ = (k, r) => {
   const y = Math.random(),
     h = qHiP(r),
     b = Math.min(0.08, r * 0.01);
-  return { type: 'st', k, q: y < h ? 3 : y < h + 0.16 + b ? 2 : 1 };
+  return { type: 'st', k, q: y < h ? 3 : qMitte(r) || y < h + 0.16 + b ? 2 : 1 };
 };
-/* Güte eines Rohstoffs im Draft: Güte 3–6 zusammen nach qHiP (Verteilung QHI.mix), sonst 2 (38 %) oder 1 */
+/* Güte eines Rohstoffs im Draft: Güte 3 nach qHiP, sonst 2 (QHI.p2) oder 1; ab der Mitte nie 1 – nie über 3 */
 function rollRawQ(r) {
-  let y = Math.random();
-  const h = qHiP(r);
-  if (y < h) {
-    y = Math.random();
-    for (let i = 0; i < QHI.mix.length; i++) if ((y -= QHI.mix[i]) < 0) return 3 + i;
-    return 3;
-  }
-  return y < h + 0.38 ? 2 : 1;
+  const y = Math.random(),
+    h = qHiP(r);
+  return y < h ? 3 : qMitte(r) || y < h + QHI.p2 ? 2 : 1;
 }
 /* Ein Stein für ein Pack: Rohstoffe gewichtet (RKW); Element-Steine ab der ersten Runde, dort seltener */
 function roll(r) {

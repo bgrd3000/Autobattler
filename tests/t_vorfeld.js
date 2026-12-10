@@ -44,8 +44,9 @@ chk(!foot, 'übrige Regimenter bleiben, wo sie stehen');
 // ganzer Feldzug-Schritt: aiBuild legt die Aufklärer der KI vor
 {
   let n = 0, v = 0;
-  for (let r = 0; r < 4; r++) {
-    vfClick('restart'); vfClick('fac', ['zw', 'ba', 'he', 'or'][r]); vfClick('autoD');
+  /* so viele Feldzüge, bis genug Aufklärer aufgestellt sind (hängt sonst am Zufall der Steine) */
+  for (let r = 0; r < 12 && (r < 4 || n < 6); r++) {
+    vfClick('restart'); vfClick('fac', ['zw', 'ba', 'he', 'or'][r % 4]); vfClick('autoD');
     const ai = S.ai[r % S.ai.length], st = Object.keys(U).find(t => U[t].fac === ai.fac && (U[t].tier || 1) === 1 && isScout(t));
     S.round = 6;
     ai.units.unshift(mk(st, ''), mk(st, ''));
