@@ -10,7 +10,7 @@ Die Kamera schaut aus Süden (−y) mit HOEHE Grad Neigung auf die Szene; Bildsc
 import math
 import numpy as np
 
-HOEHE = 38.0  # Neigung der Kamera in Grad (0 = von der Seite, 90 = senkrecht von oben)
+HOEHE = 58.0  # Neigung der Kamera in Grad (0 = von der Seite, 90 = senkrecht von oben); Florens 10.12.: „steiler von oben“
 _e = math.radians(HOEHE)
 BLICK = np.array([0.0, math.cos(_e), -math.sin(_e)])  # Blickrichtung der Kamera
 OBEN = np.array([0.0, math.sin(_e), math.cos(_e)])  # Bildschirm-oben in der Welt
