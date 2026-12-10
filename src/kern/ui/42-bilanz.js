@@ -30,8 +30,8 @@ function bilDiff(A, B) {
       b = B.u[id];
     if (!b) Z.push(['minus', `${uSatz(a.t, 'hat')} das Heer verlassen`]);
     else if (b.t !== a.t) Z.push(['plus', `${uSubj(a.t)} ${uPl(a.t) ? 'wurden' : 'wurde'} zu ${uFall(b.t, 'd', 0)}`]);
-    else if (b.s > a.s) Z.push(['plus', `${uSatz(b.t, 'ist')} jetzt ${'★'.repeat(b.s)}`]);
-    else if (b.s < a.s) Z.push(['minus', `${uSatz(b.t, 'ist')} nur noch ${'★'.repeat(b.s)}`]);
+    else if (b.s > a.s) Z.push(['plus', `${uSatz(b.t, 'ist')} jetzt ${sternTxt(b.s)}`]);
+    else if (b.s < a.s) Z.push(['minus', `${uSatz(b.t, 'ist')} nur noch ${sternTxt(b.s)}`]);
   }
   for (const id in B.u) if (!A.u[id]) Z.push(['plus', `${uSatz(B.u[id].t, 'schließt')} sich an`]);
   for (const id in A.c) if (!B.c[id]) Z.push(['minus', `${CHR[A.c[id]].n} ist fort`]);

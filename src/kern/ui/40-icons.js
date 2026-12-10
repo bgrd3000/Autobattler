@@ -373,7 +373,7 @@ function bannerSVG(t, side, st, el0) {
       ? `<path d="M10 33L35 9.5" stroke="${rim}" stroke-width="2.6" stroke-linecap="round"/><use href="#${mi}" x="8.5" y="9" width="14" height="14" style="color:${ic}"/><use href="#${bd}" x="22.5" y="19" width="13" height="13" style="color:${ic}"/>`
       : `<use href="#${T.king && FSH[fac] ? 'camp-' + fac : baseOf(t)}" x="11" y="9.5" width="22" height="22" style="color:${ic};--kb:${fl}"/>`;
   if (st > 1)
-    h += `<text x="22" y="${bd ? 37 : 36}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#f2c64c" stroke="#2a1216" stroke-width="1.5" paint-order="stroke">${'★'.repeat(st)}</text>`;
+    h += `<text x="22" y="${bd ? 37 : 36}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#f2c64c" stroke="#2a1216" stroke-width="1.5" paint-order="stroke">${sternTxt(st)}</text>`;
   if (E)
     [...new Set(E)].slice(0, 2).forEach((c, i) => {
       h += `<circle cx="${34 - i * 7}" cy="10.5" r="3.4" fill="${EL[c].c}" stroke="#2a1216" stroke-width=".9"/>`;
@@ -490,7 +490,6 @@ const ico = id => `<svg class="bico" aria-hidden="true"><use href="#${id}"/></sv
     build: 'b-hammer',
     enchA: 'b-spark',
     equipA: 'b-shield',
-    mergeA: 'b-star',
     combineA: 'b-link',
     alcRefine: 'b-gem',
     reserve: 'b-down',

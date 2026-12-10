@@ -108,7 +108,7 @@ function alUnit(u, selSl, selCh, selIt, freeN) {
   const ch = u.ch,
     lead = canLead(u),
     open = AL.open.has(u.uid),
-    rank = typeof dpRank === 'function' ? dpRank(u) : `<em class="dpq"><b>${'★'.repeat(u.s || 1)}</b></em>`,
+    rank = typeof dpRank === 'function' ? dpRank(u) : `<em class="dpq"><b>${sternTxt(u.s)}</b></em>`,
     head = `<div class="alh"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><span class="aln"><strong>${uname(u.t, u.el)}</strong>${rank}${typeof bewMark === 'function' ? bewMark(u) : ''}</span>${typeof roleTag === 'function' ? roleTag(u.t) : ''}${u.pos ? '<span class="alf">Feld</span>' : ''}${open ? `<button class="almore on" data-a="alMore" data-v="${u.uid}" aria-expanded="true">weniger ▴</button>` : ''}</div>`,
     more = `<button class="almore bar" data-a="alMore" data-v="${u.uid}" aria-expanded="false">mehr ▾</button>`,
     /* „Charakter zuweisen“: groß, wenn einer gewählt ist; klein, solange einer im Stab wartet */

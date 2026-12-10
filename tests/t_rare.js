@@ -55,14 +55,7 @@ chk(rareP(0) === 0 && rareP(4) === 0 && rareP(RAREMIN - 1) === 0 && rareP(RAREMI
   Math.random = r;
   const u = S.units[S.units.length - 1];
   chk(u.t === 'bBZ' && u.q === 8 && /Seltene Einheit/.test(S.msg) && S.selU[0] === u.uid, 'Bauen ergibt seltene Einheit mit Güte');
-  /* Verschmelzen mit Grundeinheit: seltene bleibt, ein Stern mehr */
-  const g = mk('bPL', '');
-  S.units.push(g);
-  chk(canMerge(g, u) && canMerge(u, g) && !canMerge(u, mk('bSC', '')), 'verschmilzt nur mit Grundeinheiten');
-  S.selU = [g.uid, u.uid];
-  mergeA();
-  const m = S.units.find(x => x.uid === g.uid);
-  chk(m && m.t === 'bBZ' && m.s === 2 && !S.units.includes(u), 'nach dem Verschmelzen selten mit ★★');
+  const m = u;
   chk(!/undefined|NaN/.test(selCard(m)) && /Selten/.test(selCard(m)) && /Grauen/.test(selCard(m)), 'Einheitenkarte zeigt Seltenheit und Fähigkeit');
   chk(armyPairs().length >= 0, 'Paare der Armee ohne Fehler');
 }

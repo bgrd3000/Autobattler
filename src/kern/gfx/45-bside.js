@@ -37,7 +37,7 @@ function bsRow(o, sel, byId) {
       (o.chp > 0 ? ` <i class="hmk" title="Held kämpft mit (${o.chp} %)">♛</i>` : o.chp === 0 ? ' <i class="hmk off" title="Held gefallen">♛</i>' : ''),
     sx = [...(o.sx || '')].map(k => BSX[k]).join(', '),
     mt = o.mt ? ` <em class="${o.mt > 0 ? 'mok' : 'af'}">${o.mt > 0 ? 'Mutprobe bestanden' : 'Mutprobe verpatzt'}${MTW[o.mw] ? ' (' + MTW[o.mw] + ')' : ''}</em>` : '';
-  let h = `<button class="bsr${sel ? ' on' : ''}${o.ac === 'f' ? ' fl' : ''}" data-a="selB" data-v="${o.id}"><span class="bsi">${tokSVG(o.t, o.side, o.st, o.el)}</span><span class="bsm"><span class="bsn">${P.n}${o.st > 1 ? ' ' + '★'.repeat(o.st) : ''}${dots}</span><span class="bsl">${bBar(p)}<small>${men}${o.am >= 0 ? ` · <span class="${o.am ? '' : 'af'}">${o.am ? '➶' + o.am : 'leer'}</span>` : ''}</small></span><span class="bst"><b class="${ac}">${an}</b>${o.tk && o.ac !== 'f' ? ` · ${o.tk}` : ''}${sx ? ` <em>${sx}</em>` : ''}${mt}</span></span></button>`;
+  let h = `<button class="bsr${sel ? ' on' : ''}${o.ac === 'f' ? ' fl' : ''}" data-a="selB" data-v="${o.id}"><span class="bsi">${tokSVG(o.t, o.side, o.st, o.el)}</span><span class="bsm"><span class="bsn">${P.n}${o.st > 1 ? ' ' + sternTxt(o.st) : ''}${dots}</span><span class="bsl">${bBar(p)}<small>${men}${o.am >= 0 ? ` · <span class="${o.am ? '' : 'af'}">${o.am ? '➶' + o.am : 'leer'}</span>` : ''}</small></span><span class="bst"><b class="${ac}">${an}</b>${o.tk && o.ac !== 'f' ? ` · ${o.tk}` : ''}${sx ? ` <em>${sx}</em>` : ''}${mt}</span></span></button>`;
   if (sel) {
     const it = o.rl && RELI[o.rl],
       ch = o.ch && CHR[o.ch],

@@ -180,7 +180,7 @@ function allRes() {
   S.selU = [];
   S.msg = 'Alle Einheiten in der Reserve.';
 }
-/* Ausrüstung beim Verschmelzen und Kombinieren (Florens, 9.12.: „Gegenstände verschwinden beim Kombinieren"):
+/* Ausrüstung beim Kombinieren (Florens, 9.12.: „Gegenstände verschwinden beim Kombinieren"):
    Gegenstände der zweiten Zutat gehen auf freie, passende Plätze des Ergebnisses, der Rest ins Lager; was das
    Ergebnis nicht mehr tragen kann (Zusatzplatz entfällt), ebenfalls ins Lager. Liefert die Namen der zurückgelegten. */
 function gearTake(b) {
@@ -201,15 +201,6 @@ function gearPut(a, L) {
   return zur;
 }
 const gearMsg = L => (L.length ? ` ${L.join(', ')} ${L.length > 1 ? 'liegen' : 'liegt'} wieder im Lager.` : '');
-function mergeA() {
-  const [a, b] = S.selU.map(gu);
-  const mit = gearTake(b);
-  merge(a, b, S.chr);
-  const zur = gearPut(a, mit);
-  S.units = S.units.filter(u => u !== b);
-  S.selU = [a.uid];
-  S.msg = `${uSatz(a.t, 'ist')} jetzt ${'★'.repeat(a.s)}.${gearMsg(zur)}`;
-}
 function combineA() {
   const [a, b] = S.selU.map(gu),
     k = comboOf(a, b);
@@ -225,7 +216,7 @@ function combineA() {
   const zur = gearPut(a, mit);
   S.units = S.units.filter(u => u !== b);
   S.selU = [a.uid];
-  S.msg = `Kombiniert: ${uname(a.t, a.el)} ${'★'.repeat(a.s)} (Stufe ${U[a.t].tier}).${gearMsg(zur)}`;
+  S.msg = `Kombiniert: ${uname(a.t, a.el)} (Stufe ${U[a.t].tier}) – neu, ohne Stern; Erfahrung sammelt es in der Schlacht.${gearMsg(zur)}`;
 }
 function reserve() {
   const u = gu(S.selU[0]);

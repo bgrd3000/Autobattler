@@ -147,18 +147,13 @@ function actButtons(B, su) {
     }
     if (S.selU.length === 2 && !S.selS.length) {
       const [a, c] = S.selU.map(gu);
-      if (canMerge(a, c))
-        b.push(
-          btn('mergeA', `Verschmelzen → ${a.t !== c.t ? U[mergeT(a, c)].n + ' ' : ''}${'★'.repeat(a.s + 1)}`),
-          `<p class="prev">→ ${prevMerge(isRareU(c.t) ? c : a)}</p>`
-        );
       const k = comboOf(a, c);
       if (k) {
         b.push(
-          btn('combineA', `Kombinieren → ${U[k].n} ${'★'.repeat(Math.min(a.s, c.s))}${U[k].needEl ? ` + ${RES[U[k].needEl].n}-Stein` : ''}${volkSperre(k, S.stash) ? ' (einzigartig – schon im Heer)' : ''}`, !volkNeedOk(k, S.stash)),
+          btn('combineA', `Kombinieren → ${U[k].n}${U[k].needEl ? ` + ${RES[U[k].needEl].n}-Stein` : ''}${volkSperre(k, S.stash) ? ' (einzigartig – schon im Heer)' : ''}`, !volkNeedOk(k, S.stash)),
           `<p class="prev">→ ${prevComb(a, c, k)} Eigene Fähigkeit: ${ownAb(k)}</p>`
         );
-      } else if (a.t !== c.t && !canMerge(a, c)) b.push(btn('x', 'Keine Kombination', true));
+      } else b.push(btn('x', 'Keine Kombination', true));
     }
     if (S.selU.length === 1 && !S.selS.length && S.step !== 'deploy') {
       const u = gu(S.selU[0]);
@@ -223,7 +218,7 @@ function renderActs(b, su) {
     ot = b
       .filter(x => !nv.includes(x))
       .map(x =>
-        /data-a="(build|enchA|equipA|mergeA|combineA|recruit|equipC)"/.test(x)
+        /data-a="(build|enchA|equipA|combineA|recruit|equipC)"/.test(x)
           ? x.replace('class="btn ', 'class="btn pri ')
           : x
       );
@@ -309,7 +304,7 @@ function renderStash(B) {
     : '<p class="note" style="grid-column:1/-1;margin:0">Leer</p>';
   if (typeof invRender === 'function') invRender(); /* schwebende Inventar-Leiste (42-inv.js) */
 }
-/* Paare in der Armee: Verschmelzen (gleiche) und Kombinieren (Rezept) */
+/* Paare in der Armee zum Kombinieren (Rezept) */
 function armyPairs() {
   const prs = [],
     us = S.units;
@@ -318,13 +313,12 @@ function armyPairs() {
       const a = us[i],
         c = us[j];
       if (isK(a) || isK(c)) continue;
-      if (canMerge(a, c)) prs.push({ k: 'm', a, c, res: mergeT(a, c), s: a.s + 1 });
       const r = comboOf(a, c);
-      if (r) prs.push({ k: 'c', a, c, res: r, s: Math.min(a.s, c.s) });
+      if (r) prs.push({ k: 'c', a, c, res: r, s: 1 });
     }
   return prs;
 }
-/* „Jetzt möglich“: bauen aus zwei Lagersteinen, verschmelzen, kombinieren */
+/* „Jetzt möglich“: bauen aus zwei Lagersteinen, kombinieren */
 function buildOpts(B, prs) {
   const seen = new Set();
   let op = [];
@@ -362,7 +356,7 @@ function buildOpts(B, prs) {
       if (seen.has(key)) return;
       seen.add(key);
       op.push(
-        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${typeof bewOpt === 'function' ? bewOpt(p).cls : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-ro="${roleOf({ t: p.res })}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>${p.k === 'm' ? 'Verschmelzen' : 'Kombinieren'}: ${U[p.res].n} ${'★'.repeat(p.s)}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n}${typeof bewMark === 'function' ? bewMark(p.a) : ''} + ${U[p.c.t].n}${typeof bewMark === 'function' ? bewMark(p.c) : ''}</em>${typeof bewOpt === 'function' ? bewOpt(p).note : ''}${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : typeof mergeIn === 'function' ? mergeIn(p.a, p.c) : ''}<em class="pv">→ ${p.k === 'm' ? prevMerge(isRareU(p.c.t) ? p.c : p.a) : prevComb(p.a, p.c, p.res)}</em></span></button>`
+        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${typeof bewOpt === 'function' ? bewOpt(p).cls : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-ro="${roleOf({ t: p.res })}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>Kombinieren: ${U[p.res].n}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n}${typeof bewMark === 'function' ? bewMark(p.a) : ''} + ${U[p.c.t].n}${typeof bewMark === 'function' ? bewMark(p.c) : ''}</em>${typeof bewOpt === 'function' ? bewOpt(p).note : ''}${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : ''}<em class="pv">→ ${prevComb(p.a, p.c, p.res)}</em></span></button>`
       );
     });
   }
@@ -410,8 +404,8 @@ function renderTabs(B, op) {
   /* Bildstreifen und Farben des Reiters (42-tabscene.js) */
   if (typeof tabScene === 'function') tabScene();
   if ((S.btab === 'ench' || S.btab === 'gear') && S.step === 'build') op = [];
-  /* Filter über der Liste: Bauen / Verschmelzen / Kombinieren – kurze Liste statt langer Seite */
-  const OK = { b: /<span>(Bauen|Beschwören|Anwerben)/, v: /<span>Verschmelzen/, k: /<span>Kombinieren/ },
+  /* Filter über der Liste: Bauen / Kombinieren – kurze Liste statt langer Seite */
+  const OK = { b: /<span>(Bauen|Beschwören|Anwerben)/, k: /<span>Kombinieren/ },
     ocnt = k => op.filter(x => OK[k].test(x)).length,
     of = OK[S.ofl] && ocnt(S.ofl) ? S.ofl : 'all',
     shown = of === 'all' ? op : op.filter(x => OK[of].test(x));
@@ -419,7 +413,6 @@ function renderTabs(B, op) {
     ? `<div class="ofl"><span class="lbl">Jetzt möglich</span>${[
         ['all', 'Alle', op.length],
         ['b', 'Bauen', ocnt('b')],
-        ['v', 'Verschmelzen', ocnt('v')],
         ['k', 'Kombinieren', ocnt('k')]
       ]
         .filter(([, , n]) => n)

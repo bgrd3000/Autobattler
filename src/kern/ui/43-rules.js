@@ -4,7 +4,7 @@ const qFx = q =>
   q > 0
     ? `+${8 * q} % LP${q >= 2 ? `, +${Math.floor(q / 2)} Angriff` : ''}${q >= 4 ? ', +1 Rüstung' : ''}`
     : 'keine Verbesserung';
-/* Verschmelzen: was ein Stern mehr bewirkt */
+/* Erfahrung: was ein Stern bewirkt (MULT je Stufe u.s; 31-erfahrung.js) */
 const starFx = s =>
   `Mann und LP ×${String(+(MULT[s + 1] / MULT[s]).toFixed(2)).replace('.', ',')}, Angriff ×${String(+(MULT[s + 1] / MULT[s]).toFixed(2)).replace('.', ',')}, Rüstung bleibt`;
 /* Vorschauen für Entscheidungen: was genau herauskommt.
@@ -29,30 +29,13 @@ const roleTag = t => (ROLE[t] ? `<i class="rolt" title="${RL[ROLE[t]].d}">${type
     const u = mk(t, U[t].el || '', q);
     return `${roleTag(t)}${sv(u, isSingle(t) ? 0 : troopsOf(u))}${qBadge(q)}`;
   },
-  /* Verschmelzen: was hineingeht. Bei zwei gleichen genügt „2× Name“; verschmilzt ein seltenes Regiment mit einer
-     seiner Grundeinheiten, stehen beide da – die Grundeinheit geht im seltenen Regiment auf (mergeT, 18-rare.js). */
-  mergeOne = u => `${U[u.t].n} ${'★'.repeat(u.s)}${u.q ? ` · Güte ${u.q}` : ''}`,
-  mergeIn = (a, c) => {
-    if (a.t === c.t)
-      return ` <em>aus 2× ${U[a.t].n} ${'★'.repeat(a.s)}${a.q !== c.q ? ` (Güte ${a.q || 0} und ${c.q || 0})` : ''}</em>`;
-    const r = isRareU(a.t) ? a : c,
-      b = r === a ? c : a;
-    return ` <em class="min"><i class="minr">✦ ${mergeOne(r)} <u>selten, bleibt</u></i><i>+ ${mergeOne(b)} <u>geht darin auf</u></i></em>`;
-  },
-  prevMerge = a => {
-    const b = { ...a, b: { ...a.b }, s: a.s + 1 },
-      s0 = stats(a),
-      s1 = stats(b),
-      /* verbesserter Wert groß und grün, der alte klein davor */
-      ch = (k, x, y) => (x === y ? svc(k, y) : `<span class="svc up">${k} <s>${x}</s> → <b>${y}</b></span>`);
-    return `<span class="svs">${isSingle(a.t) ? '' : ch('Mann', troopsOf(a), troopsOf(b))}${ch('LP', s0.hp, s1.hp)}${ch('Angr.', s0.atk, s1.atk)}${svc('Rüst.', s1.arm)}</span>`;
-  },
   prevComb = (a, c, k) => {
     const n = {
       ...a,
       b: { ...a.b },
       t: k,
-      s: Math.min(a.s, c.s),
+      s: 1,
+      xp: 0,
       q: Math.max(a.q || 0, c.q || 0),
       ch: a.ch || c.ch
     };
@@ -78,9 +61,9 @@ function rulesHTML() {
       'Bedienung',
       ul([
         `<b>Draft:</b> Einen Stein antippen = nehmen. ⓘ zeigt, was daraus wird; ✓ = der Partner liegt schon in deinem Lager.`,
-        `<b>Einheitenbaum</b> (Knopf im Draft und beim Bauen, sonst im Menü): Zwei verschiedene Einheiten einer Stufe ergeben eine der nächsten Stufe – kombinieren kannst du nur <b>bewährte</b> Regimenter: solche, die schon eine Schlacht mitgemacht haben (Winkel am Regiment). Ein frisch kombiniertes Regiment muss sich erst wieder bewähren; Verschmelzen (★) geht jederzeit. Eine Einheit antippen hebt ihre Linie hervor und zeigt Werte, Herkunft und was daraus wird. Unter jeder Einheit stehen die nötigen Steine: gefüllt = im Lager, hohl = fehlt, umrandet = steckt schon in einem Regiment.`,
+        `<b>Einheitenbaum</b> (Knopf im Draft und beim Bauen, sonst im Menü): Zwei verschiedene Einheiten einer Stufe ergeben eine der nächsten Stufe – kombinieren kannst du nur <b>bewährte</b> Regimenter: solche mit mindestens einem Stern (★) aus Erfahrung. Ein frisch kombiniertes Regiment beginnt wieder ohne Stern. Eine Einheit antippen hebt ihre Linie hervor und zeigt Werte, Herkunft und was daraus wird. Unter jeder Einheit stehen die nötigen Steine: gefüllt = im Lager, hohl = fehlt, umrandet = steckt schon in einem Regiment.`,
         `<b>Armeeliste:</b> Im Einheitenbaum setzt du mit „Auf die Armeeliste“ eine Einheit auf deine Liste; mit − und + stellst du ein, wie viele Regimenter dieser Sorte du willst. Im Draft und beim Bauen steht dann, was noch fehlt und was als Nächstes zu bauen ist; passende Steine im Pack und passende Bau-Optionen sind markiert. Im Baum: gestrichelt = zu bauen, gold = jetzt baubar, grün = im Heer. Steht die Einheit schon im Heer, gilt der Eintrag einem weiteren Regiment.`,
-        `<b>Bauen:</b> Eine Option unter „Jetzt möglich“ antippen baut sofort. In der Armee zwei Einheiten antippen: verschmelzen (gleiche) oder kombinieren (verschiedene). Gegenstände kommen im Reiter „Armeelager“ auf den passenden Platz (ziehen oder erst Gegenstand, dann Platz antippen).`,
+        `<b>Bauen:</b> Eine Option unter „Jetzt möglich“ antippen baut sofort. In der Armee zwei bewährte Einheiten (★) antippen: kombinieren, wenn es ein Rezept gibt. Gegenstände kommen im Reiter „Armeelager“ auf den passenden Platz (ziehen oder erst Gegenstand, dann Platz antippen).`,
         `<b>Aufstellen:</b> Unter der Karte steht die Heerliste mit allen Regimentern (nach Rolle geordnet, ✓ = steht auf dem Feld). Regiment antippen, dann auf die Karte tippen: Es rückt an die nächste passende Stelle im hellen Aufstellungsstreifen, und das nächste Regiment der Reserve ist gleich gewählt. Ziehen geht auch (am Handy in der Liste kurz halten). Umstellen: Regiment antippen und neue Stelle tippen; zwei aufeinander gezogen tauschen die Plätze. Ist das Feld voll, wechselt ein gewähltes Reserve-Regiment mit dem angetippten auf dem Feld. „↩ Reserve“ holt das gewählte Regiment vom Feld. Zoomen: zwei Finger, Mausrad oder die Knöpfe + − ⟲ in der Karte; gezoomt verschiebt ein Finger auf freiem Boden den Ausschnitt.`,
         `<b>Seitliche Aufstellung:</b> Bei etwa jeder dritten Schlacht liegt dein Streifen links und der des Gegners rechts. Das Gelände bleibt gleich, deine Regimenter rücken dann nach rechts vor. Die Kartenzeile zeigt „Aufstellung seitlich“.`,
         `<b>Strategie:</b> Nur mit General (Charaktere beim Bauen anwerben). Ohne ihn handelt jedes Regiment selbst, später und nur für sich; ohne gewählte Strategie kämpft der General in Schlachtreihe.`
@@ -153,11 +136,11 @@ function rulesHTML() {
     ) +
     sec(
       'bauen',
-      'Bauen, Verschmelzen, Kombinieren',
+      'Bauen, Erfahrung, Kombinieren',
       ul([
         `<b>Bauen:</b> Jede Einheit hat ein Rezept aus zwei Rohstoffen (Einheitenbaum: Steine unter jeder Einheit). Die Mannzahl steht auf der Karte; nach jeder Schlacht ist das Regiment wieder voll${typeof REKO !== 'undefined' ? ' (mit der Spieloption Rekruten nur, soweit Rekruten da sind)' : ''}. Die Lebenspunkte hängen an der Mannzahl: LP = Mann × LP je Mann (schwere Truppen und Monster haben mehr LP je Mann).`,
-        `<b>Verschmelzen</b> (2 gleiche Einheiten mit gleich vielen Sternen → ein Stern mehr, bis ★★★): ★ → ★★: ${starFx(1)}; ★★ → ★★★: ${starFx(2)}. Das Regiment belegt nur noch einen Platz auf dem Feld. Die bessere Güte bleibt. Eine <b>seltene Einheit</b> verschmilzt mit einer ihrer Grundeinheiten (gleiche Sterne) und bleibt dabei selten; kombinieren lässt sie sich nicht.`,
-        `<b>Kombinieren</b> (2 verschiedene Einheiten mit Rezept → neue Einheit, Stufe 1 + 1 → 2, 2 + 2 → 3): Die neue Einheit hat eigene Werte, eine eigene Fähigkeit und den Kombi-Bonus: Stufe 2 +${CMBB[2] * 100} % LP, Stufe 3 +${CMBB[3] * 100} % LP, je +1 Angriff. Sie erbt nur Grundarten (Fernkampf, Heilung, Flug, Sicht, Lanzenwall), keine weiteren Fähigkeiten. Sterne: die wenigeren der Eltern.`
+        `<b>Erfahrung und Sterne:</b> Ein Regiment sammelt Erfahrung – je Schlacht, in der es aufgestellt ist, +${BEW.teil}, und +${BEW.ueber}, wenn es nicht aufgerieben wird; manche Ereignisse bringen mehr (Ausbilder). Sterne: <b>★ = ${BEW.ab[2]} EP</b> (etwa nach der 2. Schlacht): ${starFx(1)}; <b>★★ = ${BEW.ab[3]} EP</b> (4.): ${starFx(2)}; <b>★★★ = ${BEW.ab[4]} EP</b> (8.): ${starFx(3)}. Sterne gehen nicht verloren. Regimenter mit ★ heißen <b>bewährt</b>.`,
+        `<b>Kombinieren</b> (2 verschiedene Einheiten mit Rezept → neue Einheit, Stufe 1 + 1 → 2, 2 + 2 → 3): Die neue Einheit hat eigene Werte, eine eigene Fähigkeit und den Kombi-Bonus: Stufe 2 +${CMBB[2] * 100} % LP, Stufe 3 +${CMBB[3] * 100} % LP, je +1 Angriff. Sie erbt nur Grundarten (Fernkampf, Heilung, Flug, Sicht, Lanzenwall), keine weiteren Fähigkeiten. <b>Nur mit zwei bewährten Regimentern (★)</b>; das neue Regiment beginnt ohne Stern und ohne Erfahrung.`
       ])
     ) +
     sec(

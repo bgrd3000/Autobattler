@@ -228,6 +228,10 @@ function setDens(T) {
   T.dis = T.cre ? 8 : Math.max(1, Math.min(10, ds));
 }
 const isSingle = t => U[t].tr <= 2 && !U[t].king,
+  /* Sterne aus der Erfahrungsstufe u.s (1 = noch ohne Stern; 31-erfahrung.js) */
+  STMAX = 4 /* höchste Stufe u.s = ★★★ */,
+  sternN = s => Math.max(0, (s || 1) - 1),
+  sternTxt = s => '★'.repeat(sternN(s)),
   troopsOf = u => (U[u.t].king || isSingle(u.t) ? 1 : Math.max(1, Math.round(U[u.t].tr * MULT[u.s])));
 /* fmax = höchstens so viele Mann nebeneinander (Marschkolonne: 4) */
 /* Feste Formation aus dem Profil: FMX legt sie ausdrücklich fest, sonst folgt sie aus den Fähigkeiten */

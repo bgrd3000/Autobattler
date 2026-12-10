@@ -105,7 +105,7 @@ function tokSVG(t, side, st, el0, noPic) {
       h += `<circle cx="${cx}" cy="10.5" r="7.6" fill="#2a1216" stroke="${EL[c].c}" stroke-width="1.6"/><use href="#ic-${c}" x="${cx - 5}" y="5.5" width="10" height="10" style="color:${EL[c].c}"/>`;
     });
   if (st > 1)
-    h += `<text x="${bd ? 15 : 24}" y="${bd ? 42 : 43.5}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#f2c64c" stroke="#2a1216" stroke-width="1.6" paint-order="stroke">${'★'.repeat(st)}</text>`;
+    h += `<text x="${bd ? 15 : 24}" y="${bd ? 42 : 43.5}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#f2c64c" stroke="#2a1216" stroke-width="1.6" paint-order="stroke">${sternTxt(st)}</text>`;
   if (el0 && !T.el && EL[el0] && el0.length === 1 && bd)
     h += `<circle cx="39" cy="9" r="7.4" fill="#2a1216" stroke="${EL[el0].c}" stroke-width="1.8"/><use href="#ic-${el0}" x="34.8" y="4.8" width="8.4" height="8.4" style="color:${EL[el0].c}"/>`;
   else if (el0 && !T.el && EL[el0] && el0.length === 1)

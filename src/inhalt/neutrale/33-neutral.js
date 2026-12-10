@@ -37,9 +37,9 @@ function neuArmy(f, ref) {
     q = Math.min(6, Math.floor(S.round / 3)),
     us = [];
   for (let i = 0; i < n; i++) us.push({ uid: S.uid++, t: wPick(W), s: 1, b: zero(), f: 0, pos: null, el: '', q, kip: 1 });
-  /* Sterne verteilen, bis der Wert reicht (höchstens 3 Sterne) */
+  /* Sterne verteilen, bis der Wert reicht (höchstens ★★★, Stufe STMAX) */
   for (let k = 0; k < 40 && neuVal(us) < V; k++) {
-    const L = us.filter(u => u.s < 3);
+    const L = us.filter(u => u.s < STMAX);
     if (!L.length) break;
     L[rnd(L.length)].s++;
   }

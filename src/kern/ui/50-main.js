@@ -237,7 +237,6 @@ document.addEventListener('click', e => {
       tapBoard(x, y);
     },
     build,
-    mergeA,
     combineA,
     reserve,
     dismiss,
@@ -262,7 +261,7 @@ document.addEventListener('click', e => {
           : 'Tippe das Regiment (auf dem Feld) oder den Charakter, der es tragen soll.'
         : '';
     },
-    /* Vorschlag antippen = sofort bauen bzw. verschmelzen/kombinieren */
+    /* Vorschlag antippen = sofort bauen bzw. kombinieren */
     pkb: () => {
       if (S.phase !== 'build') return;
       S.selS = v.split(',').map(Number);
@@ -276,8 +275,7 @@ document.addEventListener('click', e => {
       if (S.phase !== 'build') return;
       S.selU = v.slice(1).split(',').map(Number);
       S.selS = [];
-      if (v[0] === 'm') mergeA();
-      else combineA();
+      combineA();
       if (S.step !== 'deploy') S.selU = [];
     },
     pk: () => {

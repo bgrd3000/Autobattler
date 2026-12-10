@@ -113,7 +113,7 @@ function enchPanel() {
     .filter(u => eqList(u).length)
     .map(
       u =>
-        `<div class="offc"><div class="offh"><span class="mdot" style="--eb:${RELI[eqList(u)[0][1]].c}"></span><div><strong>${U[u.t].n} ${'★'.repeat(u.s)}</strong><p>${elTxt(u)}</p></div></div></div>`
+        `<div class="offc"><div class="offh"><span class="mdot" style="--eb:${RELI[eqList(u)[0][1]].c}"></span><div><strong>${U[u.t].n} ${sternTxt(u.s)}</strong><p>${elTxt(u)}</p></div></div></div>`
     )
     .join('');
   return (

@@ -205,29 +205,21 @@ function stats(u) {
   };
 }
 /* Füttern gibt es seit 0.19 nicht mehr. u.b (Dauerboni) und u.f (Zähler) bleiben am Regiment, damit alte Spielstände ihre Boni behalten. */
-/* Beim Verschmelzen/Kombinieren bleibt ein Charakter, ein zweiter kehrt in den Stab zurück */
+/* Beim Kombinieren bleibt ein Charakter, ein zweiter kehrt in den Stab zurück */
 function keepCh(a, b, pool) {
   if (!b.ch) return;
   if (!a.ch) a.ch = b.ch;
   else if (pool) pool.push(b.ch);
   b.ch = null;
 }
-function merge(a, b, pool) {
-  keepCh(a, b, pool);
-  a.t = mergeT(a, b); /* seltene Einheit + Grundeinheit: die seltene bleibt */
-  a.q = Math.max(a.q || 0, b.q || 0);
-  a.s++;
-  for (const p in b.b) a.b[p] = (a.b[p] || 0) + b.b[p];
-  a.ench = a.ench || b.ench;
-  a.f += b.f;
-  if (!a.pos) a.pos = b.pos;
-}
 function combine(a, b, pool) {
   keepCh(a, b, pool);
   a.q = Math.max(a.q || 0, b.q || 0);
   a.t = comboOf(a, b);
   a.el = U[a.t].el || '';
-  a.s = Math.min(a.s, b.s);
+  /* Erfahrung (31-erfahrung.js, Florens 10.12.): das neue Regiment beginnt ohne Stern und ohne Erfahrung */
+  a.s = 1;
+  a.xp = 0;
   for (const p in b.b) a.b[p] = (a.b[p] || 0) + b.b[p];
   a.ench = a.ench || b.ench;
   a.f += b.f;

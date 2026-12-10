@@ -1,17 +1,27 @@
-/* Autobattler · Bewährt – Anzeige (Regel: kern/regeln/31-bewaehrt.js; Florens, 6.12.: „Einen klaren bewährt Marker
-   zeigen. Regel klarmachen mit einem Pop-up?“).
-   - bewMark(u): Winkel-Abzeichen an einem bewährten Regiment (Heerliste beim Aufstellen, Armeelager, Bau-Option)
+/* Autobattler · Erfahrung – Anzeige (Regel: kern/regeln/31-erfahrung.js; Florens, 10.12.: Sterne aus Erfahrung, ★ = bewährt).
+   - bewMark(u): Sterne oder Erfahrung bis zum ersten Stern (Heerliste beim Aufstellen, Armeelager, Bau-Option)
+   - xpZeile(u): Erfahrung in der Einheitenkarte
    - bewOpt(p): gesperrte Kombination in der Bauliste → { cls, note }
    - bewPopup(): Erklär-Fenster
    42-panels.js, 42-deploy.js und 42-armeelager.js rufen sie nur auf. */
 const bewSVG = () => '<svg class="bwi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-6 7 6M5 19l7-6 7 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  /* Abzeichen an einem Regiment: Winkel = bewährt; nichts, solange es neu ist */
-  bewMark = u => (BEW.on && u && u.bw ? `<i class="bwm" title="Bewährt: hat eine Schlacht geschlagen">${bewSVG()}</i>` : ''),
-  /* Bau-Option „Kombinieren“: gesperrt, solange ein Regiment nicht bewährt ist → { cls, note } */
+  /* Abzeichen: Sterne, solange es welche hat; sonst „EP x/4“ bis zum ersten Stern */
+  bewMark = u =>
+    !u || isK(u)
+      ? ''
+      : (u.s || 1) >= 2
+        ? `<i class="bwm xpst" title="${sternN(u.s)} Stern${sternN(u.s) > 1 ? 'e' : ''} aus Erfahrung (${u.xp || 0} EP)">${sternTxt(u.s)}</i>`
+        : `<i class="bwm xpneu" title="Erfahrung ${u.xp || 0} – erster Stern: ${BEW.ab[2]} EP">EP ${u.xp || 0}/${BEW.ab[2]}</i>`,
+  xpZeile = u => {
+    if (!u || isK(u)) return '';
+    const nx = xpNext(u);
+    return `<p class="xpl"><b>Erfahrung ${u.xp || 0}</b>${sternN(u.s) ? ' · ' + sternTxt(u.s) : ' · noch ohne Stern'}${nx != null ? ` · nächster Stern: ${nx} EP` : ' · höchste Stufe'} <small>(je Schlacht +${BEW.teil}, wer sie übersteht +${BEW.ueber})</small></p>`;
+  },
+  /* Bau-Option „Kombinieren“: gesperrt, solange ein Regiment keinen Stern hat → { cls, note } */
   bewOpt = p => {
     if (!BEW.on || p.k !== 'c' || bewPair(p.a, p.c)) return { cls: '', note: '' };
     const neu = [p.a, p.c].filter(u => !bewOk(u)).map(u => U[u.t].n);
-    return { cls: ' bwlock', note: `<em class="bwl">Erst nach einer Schlacht – noch nicht bewährt: ${[...new Set(neu)].join(', ')}</em>` };
+    return { cls: ' bwlock', note: `<em class="bwl">Erst mit Stern (★) – noch ohne: ${[...new Set(neu)].join(', ')}</em>` };
   };
 /* Erklär-Fenster: einmal je Gerät von selbst, wenn zum ersten Mal eine gesperrte Kombination in der Bauliste steht
    (nicht im Tutorial), und jedes Mal, wenn der Spieler eine gesperrte Kombination antippt */
@@ -21,8 +31,8 @@ function bewPopup() {
   d.id = 'bewM';
   d.className = 'rep on';
   d.setAttribute('role', 'dialog');
-  d.setAttribute('aria-label', 'Bewährte Regimenter');
-  d.innerHTML = `<div class="smin bwin"><h2><span class="bwm big">${bewSVG()}</span> Bewährt</h2><p>Zur nächsten Stufe <b>kombinieren</b> kannst du nur Regimenter, die schon <b>eine Schlacht mitgemacht</b> haben.</p><p>Stell sie auf: Nach der Schlacht tragen sie den Winkel <span class="bwm">${bewSVG()}</span> und sind bewährt. Ein frisch kombiniertes Regiment ist neu und muss sich erst wieder bewähren.</p><p class="note">Verschmelzen gleicher Regimenter (★) geht jederzeit.</p><button class="btn pri rok" data-bw="ok">Verstanden</button></div>`;
+  d.setAttribute('aria-label', 'Erfahrung und Sterne');
+  d.innerHTML = `<div class="smin bwin"><h2><span class="bwm big">★</span> Erfahrung</h2><p>Regimenter sammeln <b>Erfahrung</b>: je Schlacht, in der sie aufgestellt sind, +${BEW.teil}, und +${BEW.ueber}, wenn sie nicht aufgerieben werden.</p><p>Erfahrung bringt Sterne: <b>★ = ${BEW.ab[2]} EP</b> (etwa nach der 2. Schlacht), <b>★★ = ${BEW.ab[3]} EP</b> (4.), <b>★★★ = ${BEW.ab[4]} EP</b> (8.). Jeder Stern macht das Regiment stärker.</p><p>Zur nächsten Stufe <b>kombinieren</b> kannst du nur Regimenter mit Stern. Das neue Regiment beginnt wieder ohne Stern und ohne Erfahrung.</p><button class="btn pri rok" data-bw="ok">Verstanden</button></div>`;
   d.addEventListener('click', e => {
     if (e.target === d || e.target.closest('[data-bw]')) d.remove();
   });

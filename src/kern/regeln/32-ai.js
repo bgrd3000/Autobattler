@@ -218,15 +218,15 @@ function aiBuild(ai, r) {
           }
     }
   };
-  pass(canMerge, merge);
+  /* Verschmelzen gibt es nicht mehr; Sterne kommen aus Erfahrung (31-erfahrung.js) – kombiniert wird nur mit ★ wie beim Spieler */
   if (r >= 3)
     pass(
-      (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 1 && Math.random() < aiComboP(ai, Math.min(0.7, 0.12 * r)),
+      (a, b) => bewPair(a, b) && comboOf(a, b) && U[a.t].tier === 1 && Math.random() < aiComboP(ai, Math.min(0.7, 0.12 * r)),
       combine
     );
   if (r >= 5)
     pass(
-      (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 2 && volkNeedOk(comboOf(a, b), ai.stash) && Math.random() < aiComboP(ai, Math.min(0.6, 0.07 * r)),
+      (a, b) => bewPair(a, b) && comboOf(a, b) && U[a.t].tier === 2 && volkNeedOk(comboOf(a, b), ai.stash) && Math.random() < aiComboP(ai, Math.min(0.6, 0.07 * r)),
       (a, b) => (volkNeedPay(comboOf(a, b), ai.stash), combine(a, b))
     );
   const sv = u => {

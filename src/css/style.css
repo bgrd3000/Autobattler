@@ -9734,7 +9734,7 @@ body[data-bt='units'] #fbBtn {
   height: 22px;
 }
 
-/* Bewährt (31-bewaehrt.js): Winkel am Regiment, gesperrte Kombination in der Bauliste, Erklär-Fenster */
+/* Erfahrung (31-erfahrung.js, 42-bewaehrt.js): Sterne bzw. EP am Regiment, gesperrte Kombination in der Bauliste, Erklär-Fenster */
 .bwm {
   display: inline-flex;
   align-items: center;
@@ -10368,3 +10368,39 @@ body.ffx-neu .eout {
   }
 }
 /* Ende Alchemie-Tempo ------------------------------------------------------------------------------------------- */
+
+/* Erfahrung (31-erfahrung.js): Sterne oder „EP x/4“ am Regiment – breite Abzeichen statt fester Kästchen, damit
+   nichts über den Namen läuft; in Aufstell-Chips (.dpc) klein und ohne festen Platz */
+.bwm.xpst,
+.bwm.xpneu {
+  width: auto;
+  min-width: 16px;
+  padding: 0 3px;
+  font-size: 11px;
+  line-height: 16px;
+  font-style: normal;
+  white-space: nowrap;
+}
+.bwm.xpneu {
+  background: transparent;
+  color: inherit;
+  opacity: 0.75;
+  box-shadow: 0 0 0 1px currentColor inset;
+}
+.dpc .bwm.xpst,
+.dpc .bwm.xpneu {
+  width: auto;
+  height: 12px;
+  padding: 0 2px;
+  font-size: 9px;
+  line-height: 12px;
+}
+.xpl {
+  margin: 4px 0;
+  font-size: 12px;
+  opacity: 0.85;
+}
+/* im kleinen Aufstell-Chip nur Sterne, keine EP-Zahl (zu eng) */
+.dpc .bwm.xpneu {
+  display: none;
+}

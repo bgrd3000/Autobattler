@@ -15,7 +15,7 @@
 /* ret + retR × Schlacht: Wert des Monster-Gefolges gegenüber dem KI-Heer (wächst, weil der Fürst selbst nicht mitwächst);
    herr: Wert der Kriegsherren-Elite, hs/hq: Sterne/Güte mehr je Regiment. Gemessen (4.12., stärkstes KI-Heer als
    „starke Armee“): gegen ein gewöhnliches Heer ~75 % Siege, gegen einen Boss rund ein Drittel bis zur Hälfte davon. */
-const BOSSQ = { on: 1, streak: 3, from: 4, ret: 1.25, retR: 0.05, herr: 1.55, hs: 0, hq: 2, ally: 2, aq: 4 };
+const BOSSQ = { on: 1, streak: 3, from: 4, ret: 1.25, retR: 0.05, herr: 1.55, hs: 0, hq: 2, ally: 3 /* ★★ (Stufe u.s, 31-erfahrung.js) */, aq: 4 };
 
 /* ── Fürsten der Wildnis: eigene, riesige Einheiten (Volk Monster, nicht baubar) ── */
 const BOSSU = {
@@ -115,7 +115,7 @@ function bossHerr(P, ref) {
     src = (ai.army && ai.army.length ? ai.army : ai.units).filter(u => !isK(u)),
     us = bossClone(src).map(u => {
       u.uid = S.uid++;
-      u.s = Math.min(3, (u.s || 1) + BOSSQ.hs);
+      u.s = Math.min(STMAX, (u.s || 1) + BOSSQ.hs);
       u.q = Math.min(10, (u.q || 0) + BOSSQ.hq);
       u.pos = null;
       u.lead = 0;
@@ -186,7 +186,7 @@ function bossWin(P) {
     u.s = BOSSQ.ally;
     u.gn = `Gefolge ${prName('von', P.n)}`;
     S.units.push(u);
-    out.push(`<b>${U[at].n}</b> (${'★'.repeat(u.s)}) aus dem Gefolge schließen sich dir an`);
+    out.push(`<b>${U[at].n}</b> (${sternTxt(u.s)}) aus dem Gefolge schließen sich dir an`);
   }
   return out.join(' · ');
 }
@@ -280,6 +280,6 @@ function bossRules(ul) {
   return ul([
     `<b>Boss-Schlachten:</b> Nach ${BOSSQ.streak} Siegen in Folge (ab Schlacht ${BOSSQ.from}) hält ein Boss eines der Felder in der Kartenwahl. Du kannst ausweichen – das Angebot bleibt, solange deine Siegesserie hält.`,
     `Im Wechsel: <b>Monsterfürsten</b> (${BOSSM.map(B => U[B.u].n).join(', ')}) mit ihrem Gefolge und <b>Kriegsherren</b>, die die Elite des stärksten fremden KI-Heeres führen (jedes Regiment ${BOSSQ.hs ? `${BOSSQ.hs} Stern und ` : ''}${BOSSQ.hq} Güte mehr, dazu Verstärkung). Ein Boss ist weit stärker als ein gewöhnliches Heer – nur ein gut ausgerüstetes Heer hat eine Chance.`,
-    `<b>Sieg:</b> ein einzigartiges Boss-Artefakt (✦, für einen Charakter) und ein Verbündeter aus dem Gefolge (${'★'.repeat(BOSSQ.ally)}). <b>Niederlage:</b> wie jede Niederlage ein Leben – und dein Regiment mit den schwersten Verlusten ist verloren (Charakter und Ausrüstung kommen ins Lager). Danach beginnt die Serie von vorn.`
+    `<b>Sieg:</b> ein einzigartiges Boss-Artefakt (✦, für einen Charakter) und ein Verbündeter aus dem Gefolge (${sternTxt(BOSSQ.ally)}). <b>Niederlage:</b> wie jede Niederlage ein Leben – und dein Regiment mit den schwersten Verlusten ist verloren (Charakter und Ausrüstung kommen ins Lager). Danach beginnt die Serie von vorn.`
   ]);
 }

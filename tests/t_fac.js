@@ -19,7 +19,7 @@ for(const F of FK){
  {const bt=S.btab;S.step='build';S.btab='gear';render();chk(/Armeelager/.test($('offP').innerHTML)&&$('offP').innerHTML.includes(CHR[gc].n)&&!/undefined|NaN/.test($('offP').innerHTML),'Armeelager zeigt den Charakter am Regiment');S.btab=bt;render();}
  const oc=Object.keys(CHR).find(c=>CHR[c].fac===F&&CHR[c].rk===1);S.stash=CHR[oc].need.map(k=>({type:'st',k,q:1}));S.selS=[0,1];click('recruit',oc);const o1=S.chr.find(c=>c.c===oc);const v2=S.units.find(u=>u!==u0&&canLead(u));click('chsel',''+o1.id);click('unit',''+v2.uid);chk(v2.ch===o1,'Unteroffizier an '+U[v2.t].n);click('btab','units');
  // combo
- const [a,b,c]=HYB.find(h=>U[h[0]].fac===F);const x=mk(a,'',0),y=mk(b,'',0);x.bw=y.bw=1;S.units.push(x,y);S.selU=[x.uid,y.uid];click('combineA');chk(x.t===c,'Kombi '+U[c].n);
+ const [a,b,c]=HYB.find(h=>U[h[0]].fac===F);const x=mk(a,'',0),y=mk(b,'',0);x.s=y.s=2;S.units.push(x,y);S.selU=[x.uid,y.uid];click('combineA');chk(x.t===c,'Kombi '+U[c].n);
  click('go','deploy');click('autoP');
  chk(!/undefined|NaN/.test($('book').innerHTML+$('opts').innerHTML+$('acts').innerHTML+$('bench').innerHTML),'kein undefined');
  S.forts=0;click('fight');chk(S.phase==='battle','Schlacht '+S.ename);click('skip');click('next');chk(S.phase==='build'||S.phase==='route','weiter');

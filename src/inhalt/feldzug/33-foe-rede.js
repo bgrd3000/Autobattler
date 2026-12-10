@@ -163,7 +163,7 @@ function foeModal() {
   if (!T) return '';
   const pic = T.c && CHR[T.c] ? `<div class="rtok foepic">${chSVG(T.c)}</div>` : '',
     core = T.core
-      .map(x => `<li><span class="ti">${tokSVG(x.t, 1, x.s)}</span><b>${U[x.t].n}</b>${x.s > 1 ? ' ' + '★'.repeat(x.s) : ''}<small>${RL[roleKey(x.t)] ? RL[roleKey(x.t)].n : ''}${x.eq.length ? ' · ' + x.eq.map(r => RELI[r].n).join(', ') : ''}</small></li>`)
+      .map(x => `<li><span class="ti">${tokSVG(x.t, 1, x.s)}</span><b>${U[x.t].n}</b>${x.s > 1 ? ' ' + sternTxt(x.s) : ''}<small>${RL[roleKey(x.t)] ? RL[roleKey(x.t)].n : ''}${x.eq.length ? ' · ' + x.eq.map(r => RELI[r].n).join(', ') : ''}</small></li>`)
       .join(''),
     gear = T.gear.map(g => `<li><b>${RELI[g.r].n}</b><small>${g.on ? g.on : 'im Gepäck'}</small></li>`).join(''),
     her = T.her.map(c => `<li><b>${CHR[c].n}</b><small>Held</small></li>`).join('');

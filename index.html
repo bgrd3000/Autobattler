@@ -9769,7 +9769,7 @@ body[data-bt='units'] #fbBtn {
   height: 22px;
 }
 
-/* Bewährt (31-bewaehrt.js): Winkel am Regiment, gesperrte Kombination in der Bauliste, Erklär-Fenster */
+/* Erfahrung (31-erfahrung.js, 42-bewaehrt.js): Sterne bzw. EP am Regiment, gesperrte Kombination in der Bauliste, Erklär-Fenster */
 .bwm {
   display: inline-flex;
   align-items: center;
@@ -10403,6 +10403,42 @@ body.ffx-neu .eout {
   }
 }
 /* Ende Alchemie-Tempo ------------------------------------------------------------------------------------------- */
+
+/* Erfahrung (31-erfahrung.js): Sterne oder „EP x/4“ am Regiment – breite Abzeichen statt fester Kästchen, damit
+   nichts über den Namen läuft; in Aufstell-Chips (.dpc) klein und ohne festen Platz */
+.bwm.xpst,
+.bwm.xpneu {
+  width: auto;
+  min-width: 16px;
+  padding: 0 3px;
+  font-size: 11px;
+  line-height: 16px;
+  font-style: normal;
+  white-space: nowrap;
+}
+.bwm.xpneu {
+  background: transparent;
+  color: inherit;
+  opacity: 0.75;
+  box-shadow: 0 0 0 1px currentColor inset;
+}
+.dpc .bwm.xpst,
+.dpc .bwm.xpneu {
+  width: auto;
+  height: 12px;
+  padding: 0 2px;
+  font-size: 9px;
+  line-height: 12px;
+}
+.xpl {
+  margin: 4px 0;
+  font-size: 12px;
+  opacity: 0.85;
+}
+/* im kleinen Aufstell-Chip nur Sterne, keine EP-Zahl (zu eng) */
+.dpc .bwm.xpneu {
+  display: none;
+}
 
 </style>
     <style>
@@ -13323,9 +13359,9 @@ const sprGeschl = name => {
   return G ? G[0] : '';
 };
 
-/* Autobattler · MULT: Stärke je Stern (★ ×1, ★★ ×1,748, ★★★ ×2,795). Die Kampfwerte je Einheit stehen seit dem Umbau
+/* Autobattler · MULT: Stärke je Erfahrungsstufe u.s (1 ohne Stern ×1, ★ ×1,1, ★★ ×1,748, ★★★ ×2,795; Erfahrung: 31-erfahrung.js). Die Kampfwerte je Einheit stehen seit dem Umbau
    als fertige Werte in den Volkspaketen (src/inhalt/voelker/<kürzel>/<kürzel>-einheiten.js). */
-/*TUNE*/const EFT={},MULT=[0,1,1.748,2.795];/*END*/
+/*TUNE*/const EFT={},MULT=[0,1,1.1,1.748,2.795];/*END*/
 
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
 const VERSION = '0.22.1';
@@ -15930,6 +15966,10 @@ function setDens(T) {
   T.dis = T.cre ? 8 : Math.max(1, Math.min(10, ds));
 }
 const isSingle = t => U[t].tr <= 2 && !U[t].king,
+  /* Sterne aus der Erfahrungsstufe u.s (1 = noch ohne Stern; 31-erfahrung.js) */
+  STMAX = 4 /* höchste Stufe u.s = ★★★ */,
+  sternN = s => Math.max(0, (s || 1) - 1),
+  sternTxt = s => '★'.repeat(sternN(s)),
   troopsOf = u => (U[u.t].king || isSingle(u.t) ? 1 : Math.max(1, Math.round(U[u.t].tr * MULT[u.s])));
 /* fmax = höchstens so viele Mann nebeneinander (Marschkolonne: 4) */
 /* Feste Formation aus dem Profil: FMX legt sie ausdrücklich fest, sonst folgt sie aus den Fähigkeiten */
@@ -18271,13 +18311,6 @@ function rareOf(t, q, units) {
   if (!L.length || !(p > 0) || Math.random() >= p) return null;
   return L[Math.floor(Math.random() * L.length)];
 }
-/* Verschmelzen: gleiche Einheit – oder seltene Einheit mit einer ihrer Grundeinheiten; gleiche Sterne, höchstens ★★★ */
-const mergeKin = (a, b) =>
-  a.t === b.t || (isRareU(a.t) && U[a.t].src.includes(b.t)) || (isRareU(b.t) && U[b.t].src.includes(a.t));
-const canMerge = (a, b) =>
-  !!a && !!b && a !== b && !U[a.t].king && !U[b.t].king && mergeKin(a, b) && a.s === b.s && a.s < 3;
-/* Ergebnis des Verschmelzens: die seltene Einheit bleibt */
-const mergeT = (a, b) => (isRareU(b.t) && !isRareU(a.t) ? b.t : a.t);
 
 /* Autobattler · Rollen der Einheiten (30.11.2026, claude/einheiten-rollen.md)
    Jede Einheit hat eine feste Rolle nach ihrem heutigen Namen – nicht nach den Eigenschaften, die sie von ihren
@@ -24320,7 +24353,7 @@ regOrt('eisheer', {
         t = site2Best(f);
       if (!t) return null;
       const x = who === 'me' ? mk(t) : mk(t, '');
-      if (x.s != null) x.s = Math.max(x.s || 1, 2);
+      if (x.s != null) x.s = Math.max(x.s || 1, 3); /* ★★ */
       (who === 'me' ? S.units : who.units).push(x);
       return { gen: 1, kick: 'Eine Entdeckung', h: SITE2.eisheer.n, ic: unitIcon(t), t3: `${U[t].n} ★★`, note: `${roleName(t)}, zwei Sterne. Steht in deiner Reserve.` };
     },
@@ -30863,29 +30896,21 @@ function stats(u) {
   };
 }
 /* Füttern gibt es seit 0.19 nicht mehr. u.b (Dauerboni) und u.f (Zähler) bleiben am Regiment, damit alte Spielstände ihre Boni behalten. */
-/* Beim Verschmelzen/Kombinieren bleibt ein Charakter, ein zweiter kehrt in den Stab zurück */
+/* Beim Kombinieren bleibt ein Charakter, ein zweiter kehrt in den Stab zurück */
 function keepCh(a, b, pool) {
   if (!b.ch) return;
   if (!a.ch) a.ch = b.ch;
   else if (pool) pool.push(b.ch);
   b.ch = null;
 }
-function merge(a, b, pool) {
-  keepCh(a, b, pool);
-  a.t = mergeT(a, b); /* seltene Einheit + Grundeinheit: die seltene bleibt */
-  a.q = Math.max(a.q || 0, b.q || 0);
-  a.s++;
-  for (const p in b.b) a.b[p] = (a.b[p] || 0) + b.b[p];
-  a.ench = a.ench || b.ench;
-  a.f += b.f;
-  if (!a.pos) a.pos = b.pos;
-}
 function combine(a, b, pool) {
   keepCh(a, b, pool);
   a.q = Math.max(a.q || 0, b.q || 0);
   a.t = comboOf(a, b);
   a.el = U[a.t].el || '';
-  a.s = Math.min(a.s, b.s);
+  /* Erfahrung (31-erfahrung.js, Florens 10.12.): das neue Regiment beginnt ohne Stern und ohne Erfahrung */
+  a.s = 1;
+  a.xp = 0;
   for (const p in b.b) a.b[p] = (a.b[p] || 0) + b.b[p];
   a.ench = a.ench || b.ench;
   a.f += b.f;
@@ -31332,7 +31357,7 @@ function allRes() {
   S.selU = [];
   S.msg = 'Alle Einheiten in der Reserve.';
 }
-/* Ausrüstung beim Verschmelzen und Kombinieren (Florens, 9.12.: „Gegenstände verschwinden beim Kombinieren"):
+/* Ausrüstung beim Kombinieren (Florens, 9.12.: „Gegenstände verschwinden beim Kombinieren"):
    Gegenstände der zweiten Zutat gehen auf freie, passende Plätze des Ergebnisses, der Rest ins Lager; was das
    Ergebnis nicht mehr tragen kann (Zusatzplatz entfällt), ebenfalls ins Lager. Liefert die Namen der zurückgelegten. */
 function gearTake(b) {
@@ -31353,15 +31378,6 @@ function gearPut(a, L) {
   return zur;
 }
 const gearMsg = L => (L.length ? ` ${L.join(', ')} ${L.length > 1 ? 'liegen' : 'liegt'} wieder im Lager.` : '');
-function mergeA() {
-  const [a, b] = S.selU.map(gu);
-  const mit = gearTake(b);
-  merge(a, b, S.chr);
-  const zur = gearPut(a, mit);
-  S.units = S.units.filter(u => u !== b);
-  S.selU = [a.uid];
-  S.msg = `${uSatz(a.t, 'ist')} jetzt ${'★'.repeat(a.s)}.${gearMsg(zur)}`;
-}
 function combineA() {
   const [a, b] = S.selU.map(gu),
     k = comboOf(a, b);
@@ -31377,7 +31393,7 @@ function combineA() {
   const zur = gearPut(a, mit);
   S.units = S.units.filter(u => u !== b);
   S.selU = [a.uid];
-  S.msg = `Kombiniert: ${uname(a.t, a.el)} ${'★'.repeat(a.s)} (Stufe ${U[a.t].tier}).${gearMsg(zur)}`;
+  S.msg = `Kombiniert: ${uname(a.t, a.el)} (Stufe ${U[a.t].tier}) – neu, ohne Stern; Erfahrung sammelt es in der Schlacht.${gearMsg(zur)}`;
 }
 function reserve() {
   const u = gu(S.selU[0]);
@@ -31732,42 +31748,77 @@ function alcCombine() {
   if (o) S.msg = `Alchemie: <b>${o.n}</b> – ${o.d}`;
 }
 
-/* Autobattler · Bewährt (Florens, 6.12.): Kombinieren zur nächsten Stufe geht nur mit Regimentern, die schon eine
-   Schlacht mitgemacht haben.
-   - Bewährt (u.bw) wird ein Regiment, sobald es in einer eigenen Schlacht aufgestellt war (Haken „battle“).
-   - Ein frisch kombiniertes Regiment ist neu und muss sich erst wieder bewähren.
-   - Verschmelzen (★) bleibt frei; das Ergebnis ist bewährt, wenn eines der beiden es war.
-   - Gilt für den Spieler. Die KI kombiniert weiter nach Runde (32-ai.js: Stufe 2 ab Runde 3, Stufe 3 ab Runde 5).
-   Abschalten: BEW.on = false. Hier steht nur die Regel; Marker, gesperrte Bau-Option und Erklär-Fenster:
-   kern/ui/42-bewaehrt.js. */
-const BEW = { on: true, key: 'bewSeen' };
-const bewOk = u => !BEW.on || !!(u && u.bw),
+/* Autobattler · Erfahrung statt Verschmelzen (Florens, 10.12., 08:44: „Ich würde gerne das Aufwerten durch Verschmelzen
+   überarbeiten. Zum Aufwerten nutze ich zukünftig Erfahrung.“ – Multiple-Choice: Verschmelzen ganz entfernen; Erfahrung
+   für Teilnahme an der Schlacht, Überleben, Ereignisse; 08:58: „1* nach der zweiten Schlacht, 2* nach der 4. Und 3* nach
+   der 8. Ein Stern ersetzt das aktuelle ‚an Schlacht teilgenommen‘, gibt aber auch einen kleinen Wertanstieg.“;
+   Kombinieren → Erfahrung zurück auf 0; Ausbilder über Ereignis-Karten. claude/erfahrung.md).
+
+   - u.xp: Erfahrung des Regiments. Je eigener Schlacht +1, wer aufgestellt war, und +1, wer nicht ganz aufgerieben wurde.
+   - Sterne aus der Erfahrung: ★ ab 4 (≈ 2 Schlachten), ★★ ab 8 (≈ 4), ★★★ ab 16 (≈ 8). Intern u.s = 1 + Sterne
+     (u.s = 1: noch ohne Stern) – Stärke je Stufe: MULT in kern/basis/02-tune.js.
+   - ★ heißt „bewährt“ (ersetzt die Regel vom 6.12.): Kombinieren zur nächsten Stufe nur mit zwei Regimentern mit ★.
+     Das kombinierte Regiment beginnt wieder ohne Stern und ohne Erfahrung.
+   - Sterne gehen nie verloren; was Ereignisse oder Boss-Schlachten an Sternen geben, bleibt.
+   - KI-Heere sammeln Erfahrung nach denselben Regeln (Schlacht gegen den Spieler, KI-Duelle).
+   - Ereignis-Karten mit Ausbilder-Wirkung: ew.xp (inhalt/ereignisse/33-ev-ausbilder.js).
+   Abschalten der Sperre beim Kombinieren: BEW.on = false. Anzeige: kern/ui/42-bewaehrt.js. */
+const BEW = { on: true, key: 'bewSeen', teil: 1, ueber: 1, ab: [0, 0, 4, 8, 16] };
+const xpLv = xp => {
+    let s = 1;
+    while (s + 1 < BEW.ab.length && (xp || 0) >= BEW.ab[s + 1]) s++;
+    return s;
+  },
+  /* Erfahrung bis zum nächsten Stern (null: höchste Stufe) */
+  xpNext = u => (u && (u.s || 1) + 1 < BEW.ab.length ? BEW.ab[(u.s || 1) + 1] : null),
+  bewOk = u => !BEW.on || !!(u && (u.s || 1) >= 2),
   bewPair = (a, b) => bewOk(a) && bewOk(b);
-/* Nach der eigenen Schlacht: alle aufgestellten Regimenter sind bewährt */
-hookOn('battle', () => {
-  if (typeof S === 'undefined' || !S || !S.units) return;
-  S.units.forEach(u => {
-    if (u.pos && !isK(u)) u.bw = 1;
-  });
+/* Erfahrung gutschreiben; gibt die Zahl der neuen Sterne zurück */
+function xpAdd(u, n) {
+  if (!u || !U[u.t] || U[u.t].king || !(n > 0)) return 0;
+  const s0 = u.s || 1;
+  u.xp = (u.xp || 0) + n;
+  u.s = Math.max(s0, xpLv(u.xp));
+  return u.s - s0;
+}
+/* Nach einer Schlacht: Erfahrung für die Regimenter einer Seite. cas = casU der Schlacht ([Seite, uid, Gefallene]);
+   wer aufgestellt war, steht darin. Gibt die Regimenter mit neuen Sternen zurück. */
+function xpSchlacht(us, side, cas) {
+  const dead = {};
+  (cas || []).forEach(([s, id, d]) => s === side && (dead[id] = (dead[id] || 0) + d));
+  const neu = [];
+  for (const u of us || []) {
+    if (!u || isK(u) || !(u.uid in dead)) continue;
+    const voll = typeof troopsOf === 'function' ? troopsOf(u) : 1,
+      n = BEW.teil + (dead[u.uid] < voll ? BEW.ueber : 0);
+    if (xpAdd(u, n)) neu.push(u);
+  }
+  return neu;
+}
+/* eigene Schlacht: das eigene Heer und das Heer des Gegners (KI) */
+hookOn('battle', r => {
+  if (typeof S === 'undefined' || !S || !S.units || !r) return;
+  if (S.xpR === S.fid) return; /* ein Ergebnis zählt nur einmal */
+  S.xpR = S.fid;
+  const neu = xpSchlacht(S.units, 0, r.casU);
+  if (neu.length) S.xpNeu = neu.map(u => u.uid);
+  if (!S.mp && S.opp && S.opp.army) xpSchlacht(S.opp.units || S.opp.army, 1, r.casU);
 });
+/* KI-Duelle: beide Heere */
+hookOn('duel', (a, b, z) => {
+  if (!z || !z.cas) return;
+  xpSchlacht(a.units || a.army, 0, z.cas);
+  xpSchlacht(b.units || b.army, 1, z.cas);
+});
+/* Kombinieren: nur mit zwei Regimentern mit Stern; das neue Regiment beginnt ohne Stern und ohne Erfahrung */
 combineA = huelle('combineA', combineA, function (weiter) {
   const [a, b] = S.selU.map(gu);
   if (BEW.on && a && b && comboOf(a, b) && !bewPair(a, b)) {
-    S.msg = 'Kombinieren geht erst, wenn beide Regimenter eine Schlacht mitgemacht haben.';
+    S.msg = 'Kombinieren geht erst, wenn beide Regimenter einen Stern (★) haben – den bringt Erfahrung aus zwei Schlachten.';
     if (typeof bewPopup === 'function') bewPopup();
     return;
   }
-  const n = S.units.length,
-    r = weiter();
-  if (a && S.units.length < n) a.bw = 0; /* das neue Regiment muss sich erst bewähren */
-  return r;
-});
-mergeA = huelle('mergeA', mergeA, function (weiter) {
-  const [a, b] = S.selU.map(gu),
-    bw = a && b && (a.bw || b.bw);
-  const r = weiter();
-  if (a && bw) a.bw = 1;
-  return r;
+  return weiter();
 });
 
 /* Autobattler · KI-Gegner (AIN: Namen der KI-Heere, zufällig gezogen, nie doppelt in einem Feldzug) */
@@ -31990,15 +32041,15 @@ function aiBuild(ai, r) {
           }
     }
   };
-  pass(canMerge, merge);
+  /* Verschmelzen gibt es nicht mehr; Sterne kommen aus Erfahrung (31-erfahrung.js) – kombiniert wird nur mit ★ wie beim Spieler */
   if (r >= 3)
     pass(
-      (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 1 && Math.random() < aiComboP(ai, Math.min(0.7, 0.12 * r)),
+      (a, b) => bewPair(a, b) && comboOf(a, b) && U[a.t].tier === 1 && Math.random() < aiComboP(ai, Math.min(0.7, 0.12 * r)),
       combine
     );
   if (r >= 5)
     pass(
-      (a, b) => a.s === b.s && comboOf(a, b) && U[a.t].tier === 2 && volkNeedOk(comboOf(a, b), ai.stash) && Math.random() < aiComboP(ai, Math.min(0.6, 0.07 * r)),
+      (a, b) => bewPair(a, b) && comboOf(a, b) && U[a.t].tier === 2 && volkNeedOk(comboOf(a, b), ai.stash) && Math.random() < aiComboP(ai, Math.min(0.6, 0.07 * r)),
       (a, b) => (volkNeedPay(comboOf(a, b), ai.stash), combine(a, b))
     );
   const sv = u => {
@@ -34854,6 +34905,60 @@ Object.assign(EVT, {
   }
 });
 
+/* Autobattler · Ereignis-Karten: Ausbilder (Florens, 10.12.: Erfahrung statt Verschmelzen – Erfahrung auch aus
+   „Ereignis-Karten“; Regel: kern/regeln/31-erfahrung.js, claude/erfahrung.md).
+   Neue Wirkung ew.xp(Regimenter, n): Erfahrung gutschreiben – wirkt sofort und bleibt (anders als die übrigen
+   Wirkungen, die nur für die nächste Schlacht gelten). Aufbau einer Karte: siehe 33-events.js. */
+EW.xp = {
+  k: 'heer',
+  t: (L, n, who) => `${who || ewNames(L)}: <b>+${n} Erfahrung</b>`,
+  go: (L, n) => {
+    L = [...new Set(L)].filter(Boolean);
+    const neu = L.filter(u => xpAdd(u, n) > 0);
+    return `${ewNames(L)}: <b>+${n} Erfahrung</b>${neu.length ? ` – neuer Stern: ${neu.map(u => `${U[u.t].n} ${sternTxt(u.s)}`).join(', ')}` : ''}`;
+  }
+};
+ewD.xp = (...a) => EW.xp.t(...a);
+ew.xp = (...a) => ewLog('heer', EW.xp.go(...a));
+/* Regimenter, die noch Erfahrung brauchen (ohne höchste Stufe) */
+const ausbNeu = () => evRegs().filter(u => xpNext(u) != null),
+  ausbJung = n => ausbNeu().sort((a, b) => (a.xp || 0) - (b.xp || 0) || evVal(b) - evVal(a)).slice(0, n);
+Object.assign(EVT, {
+  drillmeister: {
+    n: 'Ein Drillmeister',
+    when: 'any',
+    need: () => ausbNeu().length >= 2,
+    why: () => 'Junge Regimenter im Heer',
+    t: () => 'Ein alter Feldwebel steht am Lagerfeuer. Für ein paar Münzen schleift er eure Neulinge, bis sie im Gleichschritt fluchen.',
+    o: [
+      { n: 'Anheuern', d: () => `Gib 1 Silber ab: ${ewD.xp(ausbJung(3), 2)}.`, ok: () => evStone('s').length > 0, go: () => (evPay('s'), ew.xp(ausbJung(3), 2), 'Drei Tage Drill. Keiner kann mehr gehen, alle können marschieren.') },
+      { n: 'Fortschicken', d: () => 'Nichts geschieht.', go: () => 'Er zieht weiter, schimpfend.' }
+    ]
+  },
+  manoever: {
+    n: 'Manöver im Morgengrauen',
+    when: 'win',
+    need: () => ausbNeu().length >= 3,
+    why: () => 'Nach dem Sieg',
+    t: () => 'Der Sieg macht übermütig. Die Hauptleute wollen die Gunst der Stunde nutzen und üben den Angriff auf die nächste Höhe.',
+    o: [
+      { n: 'Üben lassen', d: () => `${ewD.xp(ausbNeu(), 1, 'Alle Regimenter ohne höchste Stufe')}; ${ewD.wnd(ewTop(ausbNeu(), 1), 20)}.`, go: () => (ew.xp(ausbNeu(), 1), ew.wnd(ewTop(ausbNeu(), 1), 20), 'Schweiß, Staub, ein verstauchter Knöchel – und Übung.') },
+      { n: 'Ruhen lassen', d: () => 'Nichts geschieht.', go: () => 'Die Männer schlafen den Sieg aus.' }
+    ]
+  },
+  haudegen: {
+    n: 'Ein alter Haudegen',
+    when: 'any',
+    need: () => evRegs().some(u => sternN(u.s) >= 2) && ausbNeu().some(u => !sternN(u.s)),
+    why: () => 'Erfahrene und junge Regimenter',
+    t: () => 'Ein Veteran mit drei Narben erzählt den Neuen, wie man eine Linie hält. Sie hängen an seinen Lippen.',
+    o: [
+      { n: 'Zuhören lassen', d: () => ewD.xp(ausbJung(1), 3), go: () => (ew.xp(ausbJung(1), 3), 'Die Geschichten wirken.') },
+      { n: 'Ins Bett schicken', d: () => `${ewD.calm(ausbJung(1))}.`, go: () => (ew.calm(ausbJung(1)), 'Ausgeschlafen und ruhig.') }
+    ]
+  }
+});
+
 /* Autobattler · Ereignisse für seltene Einheiten (Florens 5.12., Ideenliste Prio 13 – MC: „Seltene Einheiten“).
    Messung (tools/selten.js, claude/selten-messung.md): in 14 Feldzügen kein einziges seltenes Regiment – sie entstehen
    nur beim Bau ab Güte 7 mit 5–20 % (18-rare.js). Zwei Karten rücken sie in den Blick:
@@ -36152,7 +36257,7 @@ function foeModal() {
   if (!T) return '';
   const pic = T.c && CHR[T.c] ? `<div class="rtok foepic">${chSVG(T.c)}</div>` : '',
     core = T.core
-      .map(x => `<li><span class="ti">${tokSVG(x.t, 1, x.s)}</span><b>${U[x.t].n}</b>${x.s > 1 ? ' ' + '★'.repeat(x.s) : ''}<small>${RL[roleKey(x.t)] ? RL[roleKey(x.t)].n : ''}${x.eq.length ? ' · ' + x.eq.map(r => RELI[r].n).join(', ') : ''}</small></li>`)
+      .map(x => `<li><span class="ti">${tokSVG(x.t, 1, x.s)}</span><b>${U[x.t].n}</b>${x.s > 1 ? ' ' + sternTxt(x.s) : ''}<small>${RL[roleKey(x.t)] ? RL[roleKey(x.t)].n : ''}${x.eq.length ? ' · ' + x.eq.map(r => RELI[r].n).join(', ') : ''}</small></li>`)
       .join(''),
     gear = T.gear.map(g => `<li><b>${RELI[g.r].n}</b><small>${g.on ? g.on : 'im Gepäck'}</small></li>`).join(''),
     her = T.her.map(c => `<li><b>${CHR[c].n}</b><small>Held</small></li>`).join('');
@@ -39581,9 +39686,9 @@ function neuArmy(f, ref) {
     q = Math.min(6, Math.floor(S.round / 3)),
     us = [];
   for (let i = 0; i < n; i++) us.push({ uid: S.uid++, t: wPick(W), s: 1, b: zero(), f: 0, pos: null, el: '', q, kip: 1 });
-  /* Sterne verteilen, bis der Wert reicht (höchstens 3 Sterne) */
+  /* Sterne verteilen, bis der Wert reicht (höchstens ★★★, Stufe STMAX) */
   for (let k = 0; k < 40 && neuVal(us) < V; k++) {
-    const L = us.filter(u => u.s < 3);
+    const L = us.filter(u => u.s < STMAX);
     if (!L.length) break;
     L[rnd(L.length)].s++;
   }
@@ -39751,7 +39856,7 @@ function neuRules(ul) {
 /* ret + retR × Schlacht: Wert des Monster-Gefolges gegenüber dem KI-Heer (wächst, weil der Fürst selbst nicht mitwächst);
    herr: Wert der Kriegsherren-Elite, hs/hq: Sterne/Güte mehr je Regiment. Gemessen (4.12., stärkstes KI-Heer als
    „starke Armee“): gegen ein gewöhnliches Heer ~75 % Siege, gegen einen Boss rund ein Drittel bis zur Hälfte davon. */
-const BOSSQ = { on: 1, streak: 3, from: 4, ret: 1.25, retR: 0.05, herr: 1.55, hs: 0, hq: 2, ally: 2, aq: 4 };
+const BOSSQ = { on: 1, streak: 3, from: 4, ret: 1.25, retR: 0.05, herr: 1.55, hs: 0, hq: 2, ally: 3 /* ★★ (Stufe u.s, 31-erfahrung.js) */, aq: 4 };
 
 /* ── Fürsten der Wildnis: eigene, riesige Einheiten (Volk Monster, nicht baubar) ── */
 const BOSSU = {
@@ -39851,7 +39956,7 @@ function bossHerr(P, ref) {
     src = (ai.army && ai.army.length ? ai.army : ai.units).filter(u => !isK(u)),
     us = bossClone(src).map(u => {
       u.uid = S.uid++;
-      u.s = Math.min(3, (u.s || 1) + BOSSQ.hs);
+      u.s = Math.min(STMAX, (u.s || 1) + BOSSQ.hs);
       u.q = Math.min(10, (u.q || 0) + BOSSQ.hq);
       u.pos = null;
       u.lead = 0;
@@ -39922,7 +40027,7 @@ function bossWin(P) {
     u.s = BOSSQ.ally;
     u.gn = `Gefolge ${prName('von', P.n)}`;
     S.units.push(u);
-    out.push(`<b>${U[at].n}</b> (${'★'.repeat(u.s)}) aus dem Gefolge schließen sich dir an`);
+    out.push(`<b>${U[at].n}</b> (${sternTxt(u.s)}) aus dem Gefolge schließen sich dir an`);
   }
   return out.join(' · ');
 }
@@ -40016,7 +40121,7 @@ function bossRules(ul) {
   return ul([
     `<b>Boss-Schlachten:</b> Nach ${BOSSQ.streak} Siegen in Folge (ab Schlacht ${BOSSQ.from}) hält ein Boss eines der Felder in der Kartenwahl. Du kannst ausweichen – das Angebot bleibt, solange deine Siegesserie hält.`,
     `Im Wechsel: <b>Monsterfürsten</b> (${BOSSM.map(B => U[B.u].n).join(', ')}) mit ihrem Gefolge und <b>Kriegsherren</b>, die die Elite des stärksten fremden KI-Heeres führen (jedes Regiment ${BOSSQ.hs ? `${BOSSQ.hs} Stern und ` : ''}${BOSSQ.hq} Güte mehr, dazu Verstärkung). Ein Boss ist weit stärker als ein gewöhnliches Heer – nur ein gut ausgerüstetes Heer hat eine Chance.`,
-    `<b>Sieg:</b> ein einzigartiges Boss-Artefakt (✦, für einen Charakter) und ein Verbündeter aus dem Gefolge (${'★'.repeat(BOSSQ.ally)}). <b>Niederlage:</b> wie jede Niederlage ein Leben – und dein Regiment mit den schwersten Verlusten ist verloren (Charakter und Ausrüstung kommen ins Lager). Danach beginnt die Serie von vorn.`
+    `<b>Sieg:</b> ein einzigartiges Boss-Artefakt (✦, für einen Charakter) und ein Verbündeter aus dem Gefolge (${sternTxt(BOSSQ.ally)}). <b>Niederlage:</b> wie jede Niederlage ein Leben – und dein Regiment mit den schwersten Verlusten ist verloren (Charakter und Ausrüstung kommen ins Lager). Danach beginnt die Serie von vorn.`
   ]);
 }
 
@@ -45116,7 +45221,7 @@ function tokSVG(t, side, st, el0, noPic) {
       h += `<circle cx="${cx}" cy="10.5" r="7.6" fill="#2a1216" stroke="${EL[c].c}" stroke-width="1.6"/><use href="#ic-${c}" x="${cx - 5}" y="5.5" width="10" height="10" style="color:${EL[c].c}"/>`;
     });
   if (st > 1)
-    h += `<text x="${bd ? 15 : 24}" y="${bd ? 42 : 43.5}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#f2c64c" stroke="#2a1216" stroke-width="1.6" paint-order="stroke">${'★'.repeat(st)}</text>`;
+    h += `<text x="${bd ? 15 : 24}" y="${bd ? 42 : 43.5}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#f2c64c" stroke="#2a1216" stroke-width="1.6" paint-order="stroke">${sternTxt(st)}</text>`;
   if (el0 && !T.el && EL[el0] && el0.length === 1 && bd)
     h += `<circle cx="39" cy="9" r="7.4" fill="#2a1216" stroke="${EL[el0].c}" stroke-width="1.8"/><use href="#ic-${el0}" x="34.8" y="4.8" width="8.4" height="8.4" style="color:${EL[el0].c}"/>`;
   else if (el0 && !T.el && EL[el0] && el0.length === 1)
@@ -45730,7 +45835,7 @@ function bannerSVG(t, side, st, el0) {
       ? `<path d="M10 33L35 9.5" stroke="${rim}" stroke-width="2.6" stroke-linecap="round"/><use href="#${mi}" x="8.5" y="9" width="14" height="14" style="color:${ic}"/><use href="#${bd}" x="22.5" y="19" width="13" height="13" style="color:${ic}"/>`
       : `<use href="#${T.king && FSH[fac] ? 'camp-' + fac : baseOf(t)}" x="11" y="9.5" width="22" height="22" style="color:${ic};--kb:${fl}"/>`;
   if (st > 1)
-    h += `<text x="22" y="${bd ? 37 : 36}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#f2c64c" stroke="#2a1216" stroke-width="1.5" paint-order="stroke">${'★'.repeat(st)}</text>`;
+    h += `<text x="22" y="${bd ? 37 : 36}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#f2c64c" stroke="#2a1216" stroke-width="1.5" paint-order="stroke">${sternTxt(st)}</text>`;
   if (E)
     [...new Set(E)].slice(0, 2).forEach((c, i) => {
       h += `<circle cx="${34 - i * 7}" cy="10.5" r="3.4" fill="${EL[c].c}" stroke="#2a1216" stroke-width=".9"/>`;
@@ -45847,7 +45952,6 @@ const ico = id => `<svg class="bico" aria-hidden="true"><use href="#${id}"/></sv
     build: 'b-hammer',
     enchA: 'b-spark',
     equipA: 'b-shield',
-    mergeA: 'b-star',
     combineA: 'b-link',
     alcRefine: 'b-gem',
     reserve: 'b-down',
@@ -50847,20 +50951,30 @@ function bdFrac(b, cx, cy) {
   return [(cx - b.left) / b.width, (cy - b.top) / b.height];
 }
 
-/* Autobattler · Bewährt – Anzeige (Regel: kern/regeln/31-bewaehrt.js; Florens, 6.12.: „Einen klaren bewährt Marker
-   zeigen. Regel klarmachen mit einem Pop-up?“).
-   - bewMark(u): Winkel-Abzeichen an einem bewährten Regiment (Heerliste beim Aufstellen, Armeelager, Bau-Option)
+/* Autobattler · Erfahrung – Anzeige (Regel: kern/regeln/31-erfahrung.js; Florens, 10.12.: Sterne aus Erfahrung, ★ = bewährt).
+   - bewMark(u): Sterne oder Erfahrung bis zum ersten Stern (Heerliste beim Aufstellen, Armeelager, Bau-Option)
+   - xpZeile(u): Erfahrung in der Einheitenkarte
    - bewOpt(p): gesperrte Kombination in der Bauliste → { cls, note }
    - bewPopup(): Erklär-Fenster
    42-panels.js, 42-deploy.js und 42-armeelager.js rufen sie nur auf. */
 const bewSVG = () => '<svg class="bwi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-6 7 6M5 19l7-6 7 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  /* Abzeichen an einem Regiment: Winkel = bewährt; nichts, solange es neu ist */
-  bewMark = u => (BEW.on && u && u.bw ? `<i class="bwm" title="Bewährt: hat eine Schlacht geschlagen">${bewSVG()}</i>` : ''),
-  /* Bau-Option „Kombinieren“: gesperrt, solange ein Regiment nicht bewährt ist → { cls, note } */
+  /* Abzeichen: Sterne, solange es welche hat; sonst „EP x/4“ bis zum ersten Stern */
+  bewMark = u =>
+    !u || isK(u)
+      ? ''
+      : (u.s || 1) >= 2
+        ? `<i class="bwm xpst" title="${sternN(u.s)} Stern${sternN(u.s) > 1 ? 'e' : ''} aus Erfahrung (${u.xp || 0} EP)">${sternTxt(u.s)}</i>`
+        : `<i class="bwm xpneu" title="Erfahrung ${u.xp || 0} – erster Stern: ${BEW.ab[2]} EP">EP ${u.xp || 0}/${BEW.ab[2]}</i>`,
+  xpZeile = u => {
+    if (!u || isK(u)) return '';
+    const nx = xpNext(u);
+    return `<p class="xpl"><b>Erfahrung ${u.xp || 0}</b>${sternN(u.s) ? ' · ' + sternTxt(u.s) : ' · noch ohne Stern'}${nx != null ? ` · nächster Stern: ${nx} EP` : ' · höchste Stufe'} <small>(je Schlacht +${BEW.teil}, wer sie übersteht +${BEW.ueber})</small></p>`;
+  },
+  /* Bau-Option „Kombinieren“: gesperrt, solange ein Regiment keinen Stern hat → { cls, note } */
   bewOpt = p => {
     if (!BEW.on || p.k !== 'c' || bewPair(p.a, p.c)) return { cls: '', note: '' };
     const neu = [p.a, p.c].filter(u => !bewOk(u)).map(u => U[u.t].n);
-    return { cls: ' bwlock', note: `<em class="bwl">Erst nach einer Schlacht – noch nicht bewährt: ${[...new Set(neu)].join(', ')}</em>` };
+    return { cls: ' bwlock', note: `<em class="bwl">Erst mit Stern (★) – noch ohne: ${[...new Set(neu)].join(', ')}</em>` };
   };
 /* Erklär-Fenster: einmal je Gerät von selbst, wenn zum ersten Mal eine gesperrte Kombination in der Bauliste steht
    (nicht im Tutorial), und jedes Mal, wenn der Spieler eine gesperrte Kombination antippt */
@@ -50870,8 +50984,8 @@ function bewPopup() {
   d.id = 'bewM';
   d.className = 'rep on';
   d.setAttribute('role', 'dialog');
-  d.setAttribute('aria-label', 'Bewährte Regimenter');
-  d.innerHTML = `<div class="smin bwin"><h2><span class="bwm big">${bewSVG()}</span> Bewährt</h2><p>Zur nächsten Stufe <b>kombinieren</b> kannst du nur Regimenter, die schon <b>eine Schlacht mitgemacht</b> haben.</p><p>Stell sie auf: Nach der Schlacht tragen sie den Winkel <span class="bwm">${bewSVG()}</span> und sind bewährt. Ein frisch kombiniertes Regiment ist neu und muss sich erst wieder bewähren.</p><p class="note">Verschmelzen gleicher Regimenter (★) geht jederzeit.</p><button class="btn pri rok" data-bw="ok">Verstanden</button></div>`;
+  d.setAttribute('aria-label', 'Erfahrung und Sterne');
+  d.innerHTML = `<div class="smin bwin"><h2><span class="bwm big">★</span> Erfahrung</h2><p>Regimenter sammeln <b>Erfahrung</b>: je Schlacht, in der sie aufgestellt sind, +${BEW.teil}, und +${BEW.ueber}, wenn sie nicht aufgerieben werden.</p><p>Erfahrung bringt Sterne: <b>★ = ${BEW.ab[2]} EP</b> (etwa nach der 2. Schlacht), <b>★★ = ${BEW.ab[3]} EP</b> (4.), <b>★★★ = ${BEW.ab[4]} EP</b> (8.). Jeder Stern macht das Regiment stärker.</p><p>Zur nächsten Stufe <b>kombinieren</b> kannst du nur Regimenter mit Stern. Das neue Regiment beginnt wieder ohne Stern und ohne Erfahrung.</p><button class="btn pri rok" data-bw="ok">Verstanden</button></div>`;
   d.addEventListener('click', e => {
     if (e.target === d || e.target.closest('[data-bw]')) d.remove();
   });
@@ -51081,7 +51195,7 @@ function fieldBar(noUnits) {
     chs = allCh(),
     its = S.stash.map((st, i) => [st, i]).filter(([st]) => st.type === 'rel');
   const ux = (u, f) =>
-      `<button class="fchip${f ? ' onf' : ''}${S.selU.includes(u.uid) ? ' sel' : ''}" data-a="unit" data-v="${u.uid}" data-drag="${u.uid}"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><small>${uname(u.t, u.el)}${u.s > 1 ? ' ' + '★'.repeat(u.s) : ''}<em>${isSingle(u.t) ? 'Einzelkämpfer' : curTroops(u) + ' Mann'}${u.ch ? ' · ' + CHR[u.ch.c].n : ''}</em></small></button>`,
+      `<button class="fchip${f ? ' onf' : ''}${S.selU.includes(u.uid) ? ' sel' : ''}" data-a="unit" data-v="${u.uid}" data-drag="${u.uid}"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><small>${uname(u.t, u.el)}${u.s > 1 ? ' ' + sternTxt(u.s) : ''}<em>${isSingle(u.t) ? 'Einzelkämpfer' : curTroops(u) + ' Mann'}${u.ch ? ' · ' + CHR[u.ch.c].n : ''}</em></small></button>`,
     cx = ch => {
       const h = chHost(ch);
       return `<button class="fchip ch${S.selC === ch.id ? ' sel' : ''}" data-a="chsel" data-v="${ch.id}" data-dragc="${ch.id}"><span class="ti">${chSVG(ch.c, 0, ch.id)}</span><small>${CHR[ch.c].n}<em>${h ? U[h.t].n : 'frei'}${eqList(ch).length ? ' · ' + eqList(ch).map(([sl]) => SLI[sl]).join('') : ''}</em></small></button>`;
@@ -51302,12 +51416,11 @@ function cmbHint(u) {
         const o = k.split('+').find(x => x !== b0);
         return { o, r };
       })
-      .filter(({ o }) => !isRareU(o) || own.has(o)),
-    rmg = isRareU(u.t) && U[u.t].src.length ? ` Mehr Sterne durch Verschmelzen mit ${U[u.t].src.map(t => uFall(t, 'd')).join(', ')} (gleiche Sterne).` : '';
+      .filter(({ o }) => !isRareU(o) || own.has(o));
   if (!l.length)
-    return `<p class="cmb">${isRareU(u.t) ? 'Seltene Einheit: keine Kombination.' + rmg : U[u.t].tier >= 3 ? 'Höchste Stufe: keine weitere Kombination.' : 'Keine Kombination für diese Einheit.'}</p>`;
+    return `<p class="cmb">${isRareU(u.t) ? 'Seltene Einheit: keine Kombination.' : U[u.t].tier >= 3 ? 'Höchste Stufe: keine weitere Kombination.' : 'Keine Kombination für diese Einheit.'}</p>`;
   l.sort((a, b) => own.has(b.o) - own.has(a.o));
-  return `<p class="cmb">${isRareU(u.t) ? '✦ Eigener Strang – die nächste Stufe gibt es nur über diese seltene Einheit.' + rmg + ' ' : ''}Kombinierbar mit (blau = vorhanden):</p><div>${l.map(({ o, r }) => `<span class="ci${own.has(o) ? ' own' : ''}">+ ${U[o].n} → <b>${uname(r, u.el)}</b></span>`).join('')}</div>`;
+  return `<p class="cmb">${isRareU(u.t) ? '✦ Eigener Strang – die nächste Stufe gibt es nur über diese seltene Einheit. ' : ''}Kombinierbar mit (blau = vorhanden):</p><div>${l.map(({ o, r }) => `<span class="ci${own.has(o) ? ' own' : ''}">+ ${U[o].n} → <b>${uname(r, u.el)}</b></span>`).join('')}</div>`;
 }
 function selCard(u, side) {
   const T = U[u.t],
@@ -51315,7 +51428,7 @@ function selCard(u, side) {
       !side && !isK(u) && S.phase === 'build'
         ? `<div class="uos">${ordUI(u).h}<small>${ordUI(u).d}</small></div>`
         : '';
-  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? (T.rsec ? '✦ Selten · Stufe ' + T.tier : '✦ Selten') : 'Stufe ' + T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${statBlock(u)}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}
+  return `<div class="scard"><div class="txt">${abT()}<strong>${uname(u.t, u.el)}${qStr(u)}</strong> <span class="tag${T.rare ? ' rtag' : ''}">${T.rare ? (T.rsec ? '✦ Selten · Stufe ' + T.tier : '✦ Selten') : 'Stufe ' + T.tier}</span>${side ? ' <span class="tag">Gegner</span>' : ''}${typeof unitTags === 'function' ? unitTags(u) : ''}${statBlock(u)}${!side && typeof xpZeile === 'function' ? xpZeile(u) : ''}${magicTags(u).length ? `<p class="mtags">${tagsHTML(magicTags(u))}</p>` : ''}${abilH(T, u)}${u.ch ? `<p><b>${CHR[u.ch.c].n}</b> (${RKN[CHR[u.ch.c].rk]}): ${chTxt(u.ch)}</p>` : ''}${ABS ? '' : propBox(u.t, u, true)}
 </div><div class="full">${ob}${side ? '' : cmbHint(u)}${ABS ? '' : `<p>${isK(u) ? 'Steht still.' : 'Bewegt sich frei mit seinem Tempo, sucht Furten, wenn das Wasser zu tief ist, und greift an, was in Reichweite kommt.'}${T.rng ? ' Weicht Nahkämpfern aus, solange er nachlädt.' : ''}${T.heal ? ` Heilt Verbündete im Umkreis von ${(T.hr || 2) * 10}.` : ''}</p>`}</div></div>`;
 }
 /* Pick-Erklärung: alle Einheiten, Wesen, Charaktere und Gegenstände, die dieser Stein ermöglicht – ✓ = Partner liegt schon im Lager */
@@ -51613,8 +51726,8 @@ function bilDiff(A, B) {
       b = B.u[id];
     if (!b) Z.push(['minus', `${uSatz(a.t, 'hat')} das Heer verlassen`]);
     else if (b.t !== a.t) Z.push(['plus', `${uSubj(a.t)} ${uPl(a.t) ? 'wurden' : 'wurde'} zu ${uFall(b.t, 'd', 0)}`]);
-    else if (b.s > a.s) Z.push(['plus', `${uSatz(b.t, 'ist')} jetzt ${'★'.repeat(b.s)}`]);
-    else if (b.s < a.s) Z.push(['minus', `${uSatz(b.t, 'ist')} nur noch ${'★'.repeat(b.s)}`]);
+    else if (b.s > a.s) Z.push(['plus', `${uSatz(b.t, 'ist')} jetzt ${sternTxt(b.s)}`]);
+    else if (b.s < a.s) Z.push(['minus', `${uSatz(b.t, 'ist')} nur noch ${sternTxt(b.s)}`]);
   }
   for (const id in B.u) if (!A.u[id]) Z.push(['plus', `${uSatz(B.u[id].t, 'schließt')} sich an`]);
   for (const id in A.c) if (!B.c[id]) Z.push(['minus', `${CHR[A.c[id]].n} ist fort`]);
@@ -51957,18 +52070,13 @@ function actButtons(B, su) {
     }
     if (S.selU.length === 2 && !S.selS.length) {
       const [a, c] = S.selU.map(gu);
-      if (canMerge(a, c))
-        b.push(
-          btn('mergeA', `Verschmelzen → ${a.t !== c.t ? U[mergeT(a, c)].n + ' ' : ''}${'★'.repeat(a.s + 1)}`),
-          `<p class="prev">→ ${prevMerge(isRareU(c.t) ? c : a)}</p>`
-        );
       const k = comboOf(a, c);
       if (k) {
         b.push(
-          btn('combineA', `Kombinieren → ${U[k].n} ${'★'.repeat(Math.min(a.s, c.s))}${U[k].needEl ? ` + ${RES[U[k].needEl].n}-Stein` : ''}${volkSperre(k, S.stash) ? ' (einzigartig – schon im Heer)' : ''}`, !volkNeedOk(k, S.stash)),
+          btn('combineA', `Kombinieren → ${U[k].n}${U[k].needEl ? ` + ${RES[U[k].needEl].n}-Stein` : ''}${volkSperre(k, S.stash) ? ' (einzigartig – schon im Heer)' : ''}`, !volkNeedOk(k, S.stash)),
           `<p class="prev">→ ${prevComb(a, c, k)} Eigene Fähigkeit: ${ownAb(k)}</p>`
         );
-      } else if (a.t !== c.t && !canMerge(a, c)) b.push(btn('x', 'Keine Kombination', true));
+      } else b.push(btn('x', 'Keine Kombination', true));
     }
     if (S.selU.length === 1 && !S.selS.length && S.step !== 'deploy') {
       const u = gu(S.selU[0]);
@@ -52033,7 +52141,7 @@ function renderActs(b, su) {
     ot = b
       .filter(x => !nv.includes(x))
       .map(x =>
-        /data-a="(build|enchA|equipA|mergeA|combineA|recruit|equipC)"/.test(x)
+        /data-a="(build|enchA|equipA|combineA|recruit|equipC)"/.test(x)
           ? x.replace('class="btn ', 'class="btn pri ')
           : x
       );
@@ -52119,7 +52227,7 @@ function renderStash(B) {
     : '<p class="note" style="grid-column:1/-1;margin:0">Leer</p>';
   if (typeof invRender === 'function') invRender(); /* schwebende Inventar-Leiste (42-inv.js) */
 }
-/* Paare in der Armee: Verschmelzen (gleiche) und Kombinieren (Rezept) */
+/* Paare in der Armee zum Kombinieren (Rezept) */
 function armyPairs() {
   const prs = [],
     us = S.units;
@@ -52128,13 +52236,12 @@ function armyPairs() {
       const a = us[i],
         c = us[j];
       if (isK(a) || isK(c)) continue;
-      if (canMerge(a, c)) prs.push({ k: 'm', a, c, res: mergeT(a, c), s: a.s + 1 });
       const r = comboOf(a, c);
-      if (r) prs.push({ k: 'c', a, c, res: r, s: Math.min(a.s, c.s) });
+      if (r) prs.push({ k: 'c', a, c, res: r, s: 1 });
     }
   return prs;
 }
-/* „Jetzt möglich“: bauen aus zwei Lagersteinen, verschmelzen, kombinieren */
+/* „Jetzt möglich“: bauen aus zwei Lagersteinen, kombinieren */
 function buildOpts(B, prs) {
   const seen = new Set();
   let op = [];
@@ -52172,7 +52279,7 @@ function buildOpts(B, prs) {
       if (seen.has(key)) return;
       seen.add(key);
       op.push(
-        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${typeof bewOpt === 'function' ? bewOpt(p).cls : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-ro="${roleOf({ t: p.res })}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>${p.k === 'm' ? 'Verschmelzen' : 'Kombinieren'}: ${U[p.res].n} ${'★'.repeat(p.s)}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n}${typeof bewMark === 'function' ? bewMark(p.a) : ''} + ${U[p.c.t].n}${typeof bewMark === 'function' ? bewMark(p.c) : ''}</em>${typeof bewOpt === 'function' ? bewOpt(p).note : ''}${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : typeof mergeIn === 'function' ? mergeIn(p.a, p.c) : ''}<em class="pv">→ ${p.k === 'm' ? prevMerge(isRareU(p.c.t) ? p.c : p.a) : prevComb(p.a, p.c, p.res)}</em></span></button>`
+        `<button class="opt${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${typeof bewOpt === 'function' ? bewOpt(p).cls : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-ro="${roleOf({ t: p.res })}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>Kombinieren: ${U[p.res].n}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n}${typeof bewMark === 'function' ? bewMark(p.a) : ''} + ${U[p.c.t].n}${typeof bewMark === 'function' ? bewMark(p.c) : ''}</em>${typeof bewOpt === 'function' ? bewOpt(p).note : ''}${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : ''}<em class="pv">→ ${prevComb(p.a, p.c, p.res)}</em></span></button>`
       );
     });
   }
@@ -52220,8 +52327,8 @@ function renderTabs(B, op) {
   /* Bildstreifen und Farben des Reiters (42-tabscene.js) */
   if (typeof tabScene === 'function') tabScene();
   if ((S.btab === 'ench' || S.btab === 'gear') && S.step === 'build') op = [];
-  /* Filter über der Liste: Bauen / Verschmelzen / Kombinieren – kurze Liste statt langer Seite */
-  const OK = { b: /<span>(Bauen|Beschwören|Anwerben)/, v: /<span>Verschmelzen/, k: /<span>Kombinieren/ },
+  /* Filter über der Liste: Bauen / Kombinieren – kurze Liste statt langer Seite */
+  const OK = { b: /<span>(Bauen|Beschwören|Anwerben)/, k: /<span>Kombinieren/ },
     ocnt = k => op.filter(x => OK[k].test(x)).length,
     of = OK[S.ofl] && ocnt(S.ofl) ? S.ofl : 'all',
     shown = of === 'all' ? op : op.filter(x => OK[of].test(x));
@@ -52229,7 +52336,6 @@ function renderTabs(B, op) {
     ? `<div class="ofl"><span class="lbl">Jetzt möglich</span>${[
         ['all', 'Alle', op.length],
         ['b', 'Bauen', ocnt('b')],
-        ['v', 'Verschmelzen', ocnt('v')],
         ['k', 'Kombinieren', ocnt('k')]
       ]
         .filter(([, , n]) => n)
@@ -52410,7 +52516,7 @@ function enchPanel() {
     .filter(u => eqList(u).length)
     .map(
       u =>
-        `<div class="offc"><div class="offh"><span class="mdot" style="--eb:${RELI[eqList(u)[0][1]].c}"></span><div><strong>${U[u.t].n} ${'★'.repeat(u.s)}</strong><p>${elTxt(u)}</p></div></div></div>`
+        `<div class="offc"><div class="offh"><span class="mdot" style="--eb:${RELI[eqList(u)[0][1]].c}"></span><div><strong>${U[u.t].n} ${sternTxt(u.s)}</strong><p>${elTxt(u)}</p></div></div></div>`
     )
     .join('');
   return (
@@ -53423,7 +53529,7 @@ function alUnit(u, selSl, selCh, selIt, freeN) {
   const ch = u.ch,
     lead = canLead(u),
     open = AL.open.has(u.uid),
-    rank = typeof dpRank === 'function' ? dpRank(u) : `<em class="dpq"><b>${'★'.repeat(u.s || 1)}</b></em>`,
+    rank = typeof dpRank === 'function' ? dpRank(u) : `<em class="dpq"><b>${sternTxt(u.s)}</b></em>`,
     head = `<div class="alh"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><span class="aln"><strong>${uname(u.t, u.el)}</strong>${rank}${typeof bewMark === 'function' ? bewMark(u) : ''}</span>${typeof roleTag === 'function' ? roleTag(u.t) : ''}${u.pos ? '<span class="alf">Feld</span>' : ''}${open ? `<button class="almore on" data-a="alMore" data-v="${u.uid}" aria-expanded="true">weniger ▴</button>` : ''}</div>`,
     more = `<button class="almore bar" data-a="alMore" data-v="${u.uid}" aria-expanded="false">mehr ▾</button>`,
     /* „Charakter zuweisen“: groß, wenn einer gewählt ist; klein, solange einer im Stab wartet */
@@ -53738,7 +53844,8 @@ const DPA = {
    (1–3 Bronze, 4–6 Silber, 7–9 Gold, 10 Gold mit Schein – wie beim Bauen, qTier in 43-rules.js) */
 const dpQT = q => (typeof qTier === 'function' ? qTier(q) : q >= 7 ? 3 : q >= 4 ? 2 : 1),
   dpQ = (u, long) => (u.q > 0 ? `<i class="dpg t${dpQT(u.q)}" title="Güte ${u.q}">${long ? 'Güte ' : ''}${u.q}</i>` : ''),
-  dpRank = u => (isK(u) ? '' : `<em class="dpq"><b>${'★'.repeat(u.s || 1)}</b>${dpQ(u)}</em>`);
+  /* Sterne bzw. Erfahrung zeigt bewMark (42-bewaehrt.js) daneben */
+  dpRank = u => (isK(u) ? '' : `<em class="dpq">${dpQ(u)}</em>`);
 function dpChipHTML(u) {
   return `<button class="rsvc dpc${u.pos ? ' on' : ''}${S.selU.includes(u.uid) ? ' sel' : ''}" data-a="dpu" data-v="${u.uid}" data-drag="${u.uid}" title="${uname(u.t, u.el)} · ${RL[ROLE[u.t]] ? RL[ROLE[u.t]].n : ''}"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><i class="dpr">${rolSVG(u.t)}</i>${u.pos ? '<i class="dpk">✓</i>' : ''}${u.ch ? '<i class="dph" title="mit Charakter">♛</i>' : ''}${dpRank(u)}${typeof bewMark === 'function' ? bewMark(u) : ''}<small>${uname(u.t, u.el)}</small></button>`;
 }
@@ -53762,7 +53869,7 @@ function dpHead() {
       ]
         .filter(Boolean)
         .join(' · ');
-    return `<div class="dphd sel"><div class="dp1">${cnt}<span class="dps"><b>${uname(u.t, u.el)} <span class="dpst">${'★'.repeat(u.s || 1)}</span></b>${dpQ(u, 1)}${typeof roleTag === 'function' ? roleTag(u.t) : ''}</span><span class="dpb">${u.pos ? '<button class="btn sm" data-a="dpBack">↩ Reserve</button>' : ''}<button class="btn sm" data-a="dpNone" aria-label="Auswahl aufheben">✕</button></span></div><p class="dpm${S.msg ? ' msg' : ''}">${S.msg || vals}</p></div>`;
+    return `<div class="dphd sel"><div class="dp1">${cnt}<span class="dps"><b>${uname(u.t, u.el)} <span class="dpst">${sternTxt(u.s || 1)}</span></b>${dpQ(u, 1)}${typeof roleTag === 'function' ? roleTag(u.t) : ''}</span><span class="dpb">${u.pos ? '<button class="btn sm" data-a="dpBack">↩ Reserve</button>' : ''}<button class="btn sm" data-a="dpNone" aria-label="Auswahl aufheben">✕</button></span></div><p class="dpm${S.msg ? ' msg' : ''}">${S.msg || vals}</p></div>`;
   }
   const hint =
     S.msg ||
@@ -54179,7 +54286,7 @@ const qFx = q =>
   q > 0
     ? `+${8 * q} % LP${q >= 2 ? `, +${Math.floor(q / 2)} Angriff` : ''}${q >= 4 ? ', +1 Rüstung' : ''}`
     : 'keine Verbesserung';
-/* Verschmelzen: was ein Stern mehr bewirkt */
+/* Erfahrung: was ein Stern bewirkt (MULT je Stufe u.s; 31-erfahrung.js) */
 const starFx = s =>
   `Mann und LP ×${String(+(MULT[s + 1] / MULT[s]).toFixed(2)).replace('.', ',')}, Angriff ×${String(+(MULT[s + 1] / MULT[s]).toFixed(2)).replace('.', ',')}, Rüstung bleibt`;
 /* Vorschauen für Entscheidungen: was genau herauskommt.
@@ -54204,30 +54311,13 @@ const roleTag = t => (ROLE[t] ? `<i class="rolt" title="${RL[ROLE[t]].d}">${type
     const u = mk(t, U[t].el || '', q);
     return `${roleTag(t)}${sv(u, isSingle(t) ? 0 : troopsOf(u))}${qBadge(q)}`;
   },
-  /* Verschmelzen: was hineingeht. Bei zwei gleichen genügt „2× Name“; verschmilzt ein seltenes Regiment mit einer
-     seiner Grundeinheiten, stehen beide da – die Grundeinheit geht im seltenen Regiment auf (mergeT, 18-rare.js). */
-  mergeOne = u => `${U[u.t].n} ${'★'.repeat(u.s)}${u.q ? ` · Güte ${u.q}` : ''}`,
-  mergeIn = (a, c) => {
-    if (a.t === c.t)
-      return ` <em>aus 2× ${U[a.t].n} ${'★'.repeat(a.s)}${a.q !== c.q ? ` (Güte ${a.q || 0} und ${c.q || 0})` : ''}</em>`;
-    const r = isRareU(a.t) ? a : c,
-      b = r === a ? c : a;
-    return ` <em class="min"><i class="minr">✦ ${mergeOne(r)} <u>selten, bleibt</u></i><i>+ ${mergeOne(b)} <u>geht darin auf</u></i></em>`;
-  },
-  prevMerge = a => {
-    const b = { ...a, b: { ...a.b }, s: a.s + 1 },
-      s0 = stats(a),
-      s1 = stats(b),
-      /* verbesserter Wert groß und grün, der alte klein davor */
-      ch = (k, x, y) => (x === y ? svc(k, y) : `<span class="svc up">${k} <s>${x}</s> → <b>${y}</b></span>`);
-    return `<span class="svs">${isSingle(a.t) ? '' : ch('Mann', troopsOf(a), troopsOf(b))}${ch('LP', s0.hp, s1.hp)}${ch('Angr.', s0.atk, s1.atk)}${svc('Rüst.', s1.arm)}</span>`;
-  },
   prevComb = (a, c, k) => {
     const n = {
       ...a,
       b: { ...a.b },
       t: k,
-      s: Math.min(a.s, c.s),
+      s: 1,
+      xp: 0,
       q: Math.max(a.q || 0, c.q || 0),
       ch: a.ch || c.ch
     };
@@ -54253,9 +54343,9 @@ function rulesHTML() {
       'Bedienung',
       ul([
         `<b>Draft:</b> Einen Stein antippen = nehmen. ⓘ zeigt, was daraus wird; ✓ = der Partner liegt schon in deinem Lager.`,
-        `<b>Einheitenbaum</b> (Knopf im Draft und beim Bauen, sonst im Menü): Zwei verschiedene Einheiten einer Stufe ergeben eine der nächsten Stufe – kombinieren kannst du nur <b>bewährte</b> Regimenter: solche, die schon eine Schlacht mitgemacht haben (Winkel am Regiment). Ein frisch kombiniertes Regiment muss sich erst wieder bewähren; Verschmelzen (★) geht jederzeit. Eine Einheit antippen hebt ihre Linie hervor und zeigt Werte, Herkunft und was daraus wird. Unter jeder Einheit stehen die nötigen Steine: gefüllt = im Lager, hohl = fehlt, umrandet = steckt schon in einem Regiment.`,
+        `<b>Einheitenbaum</b> (Knopf im Draft und beim Bauen, sonst im Menü): Zwei verschiedene Einheiten einer Stufe ergeben eine der nächsten Stufe – kombinieren kannst du nur <b>bewährte</b> Regimenter: solche mit mindestens einem Stern (★) aus Erfahrung. Ein frisch kombiniertes Regiment beginnt wieder ohne Stern. Eine Einheit antippen hebt ihre Linie hervor und zeigt Werte, Herkunft und was daraus wird. Unter jeder Einheit stehen die nötigen Steine: gefüllt = im Lager, hohl = fehlt, umrandet = steckt schon in einem Regiment.`,
         `<b>Armeeliste:</b> Im Einheitenbaum setzt du mit „Auf die Armeeliste“ eine Einheit auf deine Liste; mit − und + stellst du ein, wie viele Regimenter dieser Sorte du willst. Im Draft und beim Bauen steht dann, was noch fehlt und was als Nächstes zu bauen ist; passende Steine im Pack und passende Bau-Optionen sind markiert. Im Baum: gestrichelt = zu bauen, gold = jetzt baubar, grün = im Heer. Steht die Einheit schon im Heer, gilt der Eintrag einem weiteren Regiment.`,
-        `<b>Bauen:</b> Eine Option unter „Jetzt möglich“ antippen baut sofort. In der Armee zwei Einheiten antippen: verschmelzen (gleiche) oder kombinieren (verschiedene). Gegenstände kommen im Reiter „Armeelager“ auf den passenden Platz (ziehen oder erst Gegenstand, dann Platz antippen).`,
+        `<b>Bauen:</b> Eine Option unter „Jetzt möglich“ antippen baut sofort. In der Armee zwei bewährte Einheiten (★) antippen: kombinieren, wenn es ein Rezept gibt. Gegenstände kommen im Reiter „Armeelager“ auf den passenden Platz (ziehen oder erst Gegenstand, dann Platz antippen).`,
         `<b>Aufstellen:</b> Unter der Karte steht die Heerliste mit allen Regimentern (nach Rolle geordnet, ✓ = steht auf dem Feld). Regiment antippen, dann auf die Karte tippen: Es rückt an die nächste passende Stelle im hellen Aufstellungsstreifen, und das nächste Regiment der Reserve ist gleich gewählt. Ziehen geht auch (am Handy in der Liste kurz halten). Umstellen: Regiment antippen und neue Stelle tippen; zwei aufeinander gezogen tauschen die Plätze. Ist das Feld voll, wechselt ein gewähltes Reserve-Regiment mit dem angetippten auf dem Feld. „↩ Reserve“ holt das gewählte Regiment vom Feld. Zoomen: zwei Finger, Mausrad oder die Knöpfe + − ⟲ in der Karte; gezoomt verschiebt ein Finger auf freiem Boden den Ausschnitt.`,
         `<b>Seitliche Aufstellung:</b> Bei etwa jeder dritten Schlacht liegt dein Streifen links und der des Gegners rechts. Das Gelände bleibt gleich, deine Regimenter rücken dann nach rechts vor. Die Kartenzeile zeigt „Aufstellung seitlich“.`,
         `<b>Strategie:</b> Nur mit General (Charaktere beim Bauen anwerben). Ohne ihn handelt jedes Regiment selbst, später und nur für sich; ohne gewählte Strategie kämpft der General in Schlachtreihe.`
@@ -54328,11 +54418,11 @@ function rulesHTML() {
     ) +
     sec(
       'bauen',
-      'Bauen, Verschmelzen, Kombinieren',
+      'Bauen, Erfahrung, Kombinieren',
       ul([
         `<b>Bauen:</b> Jede Einheit hat ein Rezept aus zwei Rohstoffen (Einheitenbaum: Steine unter jeder Einheit). Die Mannzahl steht auf der Karte; nach jeder Schlacht ist das Regiment wieder voll${typeof REKO !== 'undefined' ? ' (mit der Spieloption Rekruten nur, soweit Rekruten da sind)' : ''}. Die Lebenspunkte hängen an der Mannzahl: LP = Mann × LP je Mann (schwere Truppen und Monster haben mehr LP je Mann).`,
-        `<b>Verschmelzen</b> (2 gleiche Einheiten mit gleich vielen Sternen → ein Stern mehr, bis ★★★): ★ → ★★: ${starFx(1)}; ★★ → ★★★: ${starFx(2)}. Das Regiment belegt nur noch einen Platz auf dem Feld. Die bessere Güte bleibt. Eine <b>seltene Einheit</b> verschmilzt mit einer ihrer Grundeinheiten (gleiche Sterne) und bleibt dabei selten; kombinieren lässt sie sich nicht.`,
-        `<b>Kombinieren</b> (2 verschiedene Einheiten mit Rezept → neue Einheit, Stufe 1 + 1 → 2, 2 + 2 → 3): Die neue Einheit hat eigene Werte, eine eigene Fähigkeit und den Kombi-Bonus: Stufe 2 +${CMBB[2] * 100} % LP, Stufe 3 +${CMBB[3] * 100} % LP, je +1 Angriff. Sie erbt nur Grundarten (Fernkampf, Heilung, Flug, Sicht, Lanzenwall), keine weiteren Fähigkeiten. Sterne: die wenigeren der Eltern.`
+        `<b>Erfahrung und Sterne:</b> Ein Regiment sammelt Erfahrung – je Schlacht, in der es aufgestellt ist, +${BEW.teil}, und +${BEW.ueber}, wenn es nicht aufgerieben wird; manche Ereignisse bringen mehr (Ausbilder). Sterne: <b>★ = ${BEW.ab[2]} EP</b> (etwa nach der 2. Schlacht): ${starFx(1)}; <b>★★ = ${BEW.ab[3]} EP</b> (4.): ${starFx(2)}; <b>★★★ = ${BEW.ab[4]} EP</b> (8.): ${starFx(3)}. Sterne gehen nicht verloren. Regimenter mit ★ heißen <b>bewährt</b>.`,
+        `<b>Kombinieren</b> (2 verschiedene Einheiten mit Rezept → neue Einheit, Stufe 1 + 1 → 2, 2 + 2 → 3): Die neue Einheit hat eigene Werte, eine eigene Fähigkeit und den Kombi-Bonus: Stufe 2 +${CMBB[2] * 100} % LP, Stufe 3 +${CMBB[3] * 100} % LP, je +1 Angriff. Sie erbt nur Grundarten (Fernkampf, Heilung, Flug, Sicht, Lanzenwall), keine weiteren Fähigkeiten. <b>Nur mit zwei bewährten Regimentern (★)</b>; das neue Regiment beginnt ohne Stern und ohne Erfahrung.`
       ])
     ) +
     sec(
@@ -54946,7 +55036,7 @@ function bsRow(o, sel, byId) {
       (o.chp > 0 ? ` <i class="hmk" title="Held kämpft mit (${o.chp} %)">♛</i>` : o.chp === 0 ? ' <i class="hmk off" title="Held gefallen">♛</i>' : ''),
     sx = [...(o.sx || '')].map(k => BSX[k]).join(', '),
     mt = o.mt ? ` <em class="${o.mt > 0 ? 'mok' : 'af'}">${o.mt > 0 ? 'Mutprobe bestanden' : 'Mutprobe verpatzt'}${MTW[o.mw] ? ' (' + MTW[o.mw] + ')' : ''}</em>` : '';
-  let h = `<button class="bsr${sel ? ' on' : ''}${o.ac === 'f' ? ' fl' : ''}" data-a="selB" data-v="${o.id}"><span class="bsi">${tokSVG(o.t, o.side, o.st, o.el)}</span><span class="bsm"><span class="bsn">${P.n}${o.st > 1 ? ' ' + '★'.repeat(o.st) : ''}${dots}</span><span class="bsl">${bBar(p)}<small>${men}${o.am >= 0 ? ` · <span class="${o.am ? '' : 'af'}">${o.am ? '➶' + o.am : 'leer'}</span>` : ''}</small></span><span class="bst"><b class="${ac}">${an}</b>${o.tk && o.ac !== 'f' ? ` · ${o.tk}` : ''}${sx ? ` <em>${sx}</em>` : ''}${mt}</span></span></button>`;
+  let h = `<button class="bsr${sel ? ' on' : ''}${o.ac === 'f' ? ' fl' : ''}" data-a="selB" data-v="${o.id}"><span class="bsi">${tokSVG(o.t, o.side, o.st, o.el)}</span><span class="bsm"><span class="bsn">${P.n}${o.st > 1 ? ' ' + sternTxt(o.st) : ''}${dots}</span><span class="bsl">${bBar(p)}<small>${men}${o.am >= 0 ? ` · <span class="${o.am ? '' : 'af'}">${o.am ? '➶' + o.am : 'leer'}</span>` : ''}</small></span><span class="bst"><b class="${ac}">${an}</b>${o.tk && o.ac !== 'f' ? ` · ${o.tk}` : ''}${sx ? ` <em>${sx}</em>` : ''}${mt}</span></span></button>`;
   if (sel) {
     const it = o.rl && RELI[o.rl],
       ch = o.ch && CHR[o.ch],
@@ -65894,7 +65984,6 @@ document.addEventListener('click', e => {
       tapBoard(x, y);
     },
     build,
-    mergeA,
     combineA,
     reserve,
     dismiss,
@@ -65919,7 +66008,7 @@ document.addEventListener('click', e => {
           : 'Tippe das Regiment (auf dem Feld) oder den Charakter, der es tragen soll.'
         : '';
     },
-    /* Vorschlag antippen = sofort bauen bzw. verschmelzen/kombinieren */
+    /* Vorschlag antippen = sofort bauen bzw. kombinieren */
     pkb: () => {
       if (S.phase !== 'build') return;
       S.selS = v.split(',').map(Number);
@@ -65933,8 +66022,7 @@ document.addEventListener('click', e => {
       if (S.phase !== 'build') return;
       S.selU = v.slice(1).split(',').map(Number);
       S.selS = [];
-      if (v[0] === 'm') mergeA();
-      else combineA();
+      combineA();
       if (S.step !== 'deploy') S.selU = [];
     },
     pk: () => {
@@ -66142,10 +66230,10 @@ const TUTC = [
           'Unter <b>„Jetzt möglich“</b> stehen alle Einheiten, die du aus deinen Steinen bauen kannst. Antippen baut sofort. Bessere Steine machen bessere Einheiten – und mit Glück entsteht eine <b>seltene Einheit</b> mit eigener Fähigkeit (violetter Rahmen, ✦).'
       },
       {
-        h: 'Verschmelzen und Kombinieren',
+        h: 'Erfahrung und Kombinieren',
         el: '#opts',
         t: () =>
-          'Zwei <b>gleiche</b> Einheiten verschmelzen zu einer mit einem Stern mehr. Zwei <b>verschiedene</b> ergeben – wenn es ein Rezept gibt – eine stärkere Einheit der nächsten Stufe, die nur einen Platz auf dem Feld braucht. Kombinieren kannst du nur <b>bewährte</b> Regimenter – solche, die schon eine Schlacht mitgemacht haben (Winkel am Regiment). Auch das steht unter „Jetzt möglich“.'
+          'Regimenter sammeln in jeder Schlacht <b>Erfahrung</b> und bekommen damit Sterne: ★ etwa nach der 2. Schlacht, ★★ nach der 4., ★★★ nach der 8. Zwei <b>verschiedene</b> Regimenter mit Stern ergeben – wenn es ein Rezept gibt – eine stärkere Einheit der nächsten Stufe, die nur einen Platz auf dem Feld braucht; sie beginnt wieder ohne Stern. Auch das steht unter „Jetzt möglich“.'
       },
       {
         h: 'Weitere Reiter',

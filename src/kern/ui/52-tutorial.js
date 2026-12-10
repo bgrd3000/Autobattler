@@ -94,10 +94,10 @@ const TUTC = [
           'Unter <b>„Jetzt möglich“</b> stehen alle Einheiten, die du aus deinen Steinen bauen kannst. Antippen baut sofort. Bessere Steine machen bessere Einheiten – und mit Glück entsteht eine <b>seltene Einheit</b> mit eigener Fähigkeit (violetter Rahmen, ✦).'
       },
       {
-        h: 'Verschmelzen und Kombinieren',
+        h: 'Erfahrung und Kombinieren',
         el: '#opts',
         t: () =>
-          'Zwei <b>gleiche</b> Einheiten verschmelzen zu einer mit einem Stern mehr. Zwei <b>verschiedene</b> ergeben – wenn es ein Rezept gibt – eine stärkere Einheit der nächsten Stufe, die nur einen Platz auf dem Feld braucht. Kombinieren kannst du nur <b>bewährte</b> Regimenter – solche, die schon eine Schlacht mitgemacht haben (Winkel am Regiment). Auch das steht unter „Jetzt möglich“.'
+          'Regimenter sammeln in jeder Schlacht <b>Erfahrung</b> und bekommen damit Sterne: ★ etwa nach der 2. Schlacht, ★★ nach der 4., ★★★ nach der 8. Zwei <b>verschiedene</b> Regimenter mit Stern ergeben – wenn es ein Rezept gibt – eine stärkere Einheit der nächsten Stufe, die nur einen Platz auf dem Feld braucht; sie beginnt wieder ohne Stern. Auch das steht unter „Jetzt möglich“.'
       },
       {
         h: 'Weitere Reiter',

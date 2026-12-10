@@ -196,7 +196,8 @@ const DPA = {
    (1–3 Bronze, 4–6 Silber, 7–9 Gold, 10 Gold mit Schein – wie beim Bauen, qTier in 43-rules.js) */
 const dpQT = q => (typeof qTier === 'function' ? qTier(q) : q >= 7 ? 3 : q >= 4 ? 2 : 1),
   dpQ = (u, long) => (u.q > 0 ? `<i class="dpg t${dpQT(u.q)}" title="Güte ${u.q}">${long ? 'Güte ' : ''}${u.q}</i>` : ''),
-  dpRank = u => (isK(u) ? '' : `<em class="dpq"><b>${'★'.repeat(u.s || 1)}</b>${dpQ(u)}</em>`);
+  /* Sterne bzw. Erfahrung zeigt bewMark (42-bewaehrt.js) daneben */
+  dpRank = u => (isK(u) ? '' : `<em class="dpq">${dpQ(u)}</em>`);
 function dpChipHTML(u) {
   return `<button class="rsvc dpc${u.pos ? ' on' : ''}${S.selU.includes(u.uid) ? ' sel' : ''}" data-a="dpu" data-v="${u.uid}" data-drag="${u.uid}" title="${uname(u.t, u.el)} · ${RL[ROLE[u.t]] ? RL[ROLE[u.t]].n : ''}"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><i class="dpr">${rolSVG(u.t)}</i>${u.pos ? '<i class="dpk">✓</i>' : ''}${u.ch ? '<i class="dph" title="mit Charakter">♛</i>' : ''}${dpRank(u)}${typeof bewMark === 'function' ? bewMark(u) : ''}<small>${uname(u.t, u.el)}</small></button>`;
 }
@@ -220,7 +221,7 @@ function dpHead() {
       ]
         .filter(Boolean)
         .join(' · ');
-    return `<div class="dphd sel"><div class="dp1">${cnt}<span class="dps"><b>${uname(u.t, u.el)} <span class="dpst">${'★'.repeat(u.s || 1)}</span></b>${dpQ(u, 1)}${typeof roleTag === 'function' ? roleTag(u.t) : ''}</span><span class="dpb">${u.pos ? '<button class="btn sm" data-a="dpBack">↩ Reserve</button>' : ''}<button class="btn sm" data-a="dpNone" aria-label="Auswahl aufheben">✕</button></span></div><p class="dpm${S.msg ? ' msg' : ''}">${S.msg || vals}</p></div>`;
+    return `<div class="dphd sel"><div class="dp1">${cnt}<span class="dps"><b>${uname(u.t, u.el)} <span class="dpst">${sternTxt(u.s || 1)}</span></b>${dpQ(u, 1)}${typeof roleTag === 'function' ? roleTag(u.t) : ''}</span><span class="dpb">${u.pos ? '<button class="btn sm" data-a="dpBack">↩ Reserve</button>' : ''}<button class="btn sm" data-a="dpNone" aria-label="Auswahl aufheben">✕</button></span></div><p class="dpm${S.msg ? ' msg' : ''}">${S.msg || vals}</p></div>`;
   }
   const hint =
     S.msg ||

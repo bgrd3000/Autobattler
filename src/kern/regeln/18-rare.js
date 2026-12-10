@@ -73,10 +73,3 @@ function rareOf(t, q, units) {
   if (!L.length || !(p > 0) || Math.random() >= p) return null;
   return L[Math.floor(Math.random() * L.length)];
 }
-/* Verschmelzen: gleiche Einheit – oder seltene Einheit mit einer ihrer Grundeinheiten; gleiche Sterne, höchstens ★★★ */
-const mergeKin = (a, b) =>
-  a.t === b.t || (isRareU(a.t) && U[a.t].src.includes(b.t)) || (isRareU(b.t) && U[b.t].src.includes(a.t));
-const canMerge = (a, b) =>
-  !!a && !!b && a !== b && !U[a.t].king && !U[b.t].king && mergeKin(a, b) && a.s === b.s && a.s < 3;
-/* Ergebnis des Verschmelzens: die seltene Einheit bleibt */
-const mergeT = (a, b) => (isRareU(b.t) && !isRareU(a.t) ? b.t : a.t);

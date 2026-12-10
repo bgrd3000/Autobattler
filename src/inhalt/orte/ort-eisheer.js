@@ -22,7 +22,7 @@ regOrt('eisheer', {
         t = site2Best(f);
       if (!t) return null;
       const x = who === 'me' ? mk(t) : mk(t, '');
-      if (x.s != null) x.s = Math.max(x.s || 1, 2);
+      if (x.s != null) x.s = Math.max(x.s || 1, 3); /* ★★ */
       (who === 'me' ? S.units : who.units).push(x);
       return { gen: 1, kick: 'Eine Entdeckung', h: SITE2.eisheer.n, ic: unitIcon(t), t3: `${U[t].n} ★★`, note: `${roleName(t)}, zwei Sterne. Steht in deiner Reserve.` };
     },

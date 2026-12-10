@@ -39,7 +39,7 @@ chk(FK.every(f => treeCols(f).cols.flat().every(t => !U[t].rsec)), 'nicht im Ein
   S.units.push(bz);
   chk(new RegExp(Z[0]).test(cmbHint(pl)) && /Eigener Strang/.test(cmbHint(bz)) && !/undefined/.test(cmbHint(bz)), 'mit der seltenen Einheit sichtbar');
   /* Kombinieren im Spiel */
-  pl.bw = bz.bw = 1; /* bewährt (31-bewaehrt.js) */
+  pl.s = bz.s = 2; /* ★ aus Erfahrung (31-erfahrung.js) */
   S.selU = [bz.uid, pl.uid];
   combineA();
   const a = S.units.find(u => u.uid === bz.uid);

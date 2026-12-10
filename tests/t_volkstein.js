@@ -19,7 +19,7 @@
   S.stash = [];
   const a = mk('gRR', ''),
     b = mk('gFJ', '');
-  a.bw = b.bw = 1; /* bewährt (31-bewaehrt.js) */
+  a.s = b.s = 2; /* ★ aus Erfahrung (31-erfahrung.js) */
   S.units.push(a, b);
   const line = () => buildOpts({}, armyPairs()).find(x => /Wilde Jäger/.test(x)) || '';
   chk(/ disabled/.test(line()) && /Dunkelheit-Stein/.test(line()) && /fehlt/.test(line()), 'Paar-Liste ohne Stein: gesperrt, nennt den Stein');
