@@ -238,6 +238,9 @@ const isSingle = t => U[t].tr <= 2 && !U[t].king,
 function fmOf(t) {
   const T = U[t];
   if (!T || T.king || T.cre || isSingle(t)) return '';
+  /* Leichte Reiterei bewegt sich wie eine Horde – lockere Masse, ohne Marschkolonne und Umformen (Florens, 10.12.:
+     „leichte reiter verhalten sich ab jetzt wie horden“ – nur Formation/Bewegung, Taktik bleibt; alle mit dieser Rolle) */
+  if (typeof ROLE !== 'undefined' && ROLE[t] === 'leicht') return 'horde';
   if (FMX[t]) return FMX[t];
   if (HORDE[t] || T.swarm) return 'horde';
   if (T.skir) return 'skirm';
