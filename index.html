@@ -43858,6 +43858,1054 @@ if (typeof lifeSetup === 'function' && typeof lifeFrame === 'function') {
   });
 }
 
+/* Autobattler · Seltene Begebenheiten auf dem Schlachtfeld (Florens, 10.12.2026: „besonderes, was nicht bei jeder
+   schlacht zu sehen ist (fliehendes einhorn, tanzende feen etc im Grünen land z.b.)“, claude/karten-details.md).
+   Nur Bild: gewürfelt wird mit zufallBild (eigener Strom, 01-util.js) – der Spielzufall und der Prüfstand bleiben
+   unberührt. Je Schlacht höchstens BEG.max Begebenheiten; jede Art hat ihre Chance je Schlacht (p), passt nur in
+   bestimmte Landschaften (b) und ggf. nur zu bestimmtem Wetter (wx).
+   Gezeichnet wird auf die Leinwände der lebendigen Karte (39-gfx-life.js): LO unter den Truppen (Tiere am Boden,
+   Schatten), HI darüber (Flieger, Lichter) – kein eigener Upload, kein eigener Takt. Bei „Bewegung reduzieren“ nichts.
+   Neue Art (Inhalt unter src/inhalt/begebenheiten/):
+     regBeg('schluessel', {
+       n:  'Name' (Übersicht, Test),
+       b:  ['gras', …] oder '*',          Landschaften (Grünland = 'gras')
+       p:  0.12 oder { gras: 0.12, … },   Chance je Schlacht
+       wx: ['klar', 'nebel'] (optional),  nur bei diesem Wetter
+       start(O) → Zustand e oder null,    Platz suchen (O = Ortshilfen, siehe begOrte)
+       schritt(e, Z) → false = fertig     ein Bild (Z = { lo, hi, dt, t, T, wx, R })
+     });
+   Zum Ansehen: ?beg=einhorn in der Adresse oder begZeigen('einhorn') in der Konsole (Landschaft egal). */
+/* k: Figuren etwas größer als ganz echt (wie die Fundstücke, FIND_K) – sonst gehen sie auf dem Handy unter */
+const BEG = { arten: [], max: 2, akt: [], karte: null, zwang: null, k: 1.8 };
+function regBeg(k, d) {
+  BEG.arten.push(Object.assign({ k, n: k, b: '*', p: 0.1 }, d));
+}
+const begBio = R => (R && R.bio) || 'gras',
+  begR = (a, b) => a + zufallBild() * (b - a),
+  begChance = (a, bio) => (typeof a.p === 'number' ? a.p : a.p[bio] || a.p['*'] || 0),
+  begPasst = (a, bio, wx) => (a.b === '*' || a.b.includes(bio)) && (!a.wx || a.wx.includes(wx));
+try {
+  const q = typeof location !== 'undefined' && new URLSearchParams(location.search).get('beg');
+  if (q) BEG.zwang = q;
+} catch (e) {}
+
+/* Ortshilfen für start(): Punkte aus der lebendigen Karte (Ebene, Wald, Seen) und Wege über die Karte */
+function begOrte(R) {
+  const L = LIFE.st || {},
+    plain = L.plain || [],
+    forest = L.forest || [],
+    misch = A => A.slice().sort(() => zufallBild() - 0.5),
+    T = lfxTroops();
+  return {
+    R,
+    bio: begBio(R),
+    plain: misch(plain),
+    forest: misch(forest),
+    lake: misch(L.lake || []),
+    /* Ebene am Waldrand (Einhorn, Hirsch, Feen) */
+    rand: misch(plain.filter(([x, y]) => forest.some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) < 7))),
+    /* erster Punkt der Liste, der weiter als d Schritte von allen Truppen weg ist (sonst flieht es sofort) */
+    weit: (A, d = 24) => A.find(([x, y]) => lfxNear(T, x, y)[0] > d) || A[0],
+    /* Weg quer über die Karte: von einer Seite zur anderen, in der Mitte (zwischen den Aufstellzonen) */
+    quer(rand = 6) {
+      const l = zufallBild() < 0.5,
+        y = begR(GH * 0.3, GH * 0.7),
+        y2 = y + begR(-GH * 0.15, GH * 0.15);
+      return l ? { x: -rand, y, tx: GW + rand, ty: y2 } : { x: GW + rand, y, tx: -rand, ty: y2 };
+    },
+    /* Flugbahn: irgendwo über die ganze Karte, schräg */
+    flug(rand = 12) {
+      const l = zufallBild() < 0.5;
+      return { x: l ? -rand : GW + rand, y: begR(0, GH), tx: l ? GW + rand : -rand, ty: begR(0, GH) };
+    }
+  };
+}
+
+/* je neue Karte (nicht beim Neumalen derselben Karte mitten in der Schlacht) würfeln */
+function begSetup(R) {
+  const karte = (typeof S !== 'undefined' && S && S.map) || R;
+  if (BEG.karte === karte && BEG.bio === begBio(R)) return;
+  BEG.karte = karte;
+  BEG.bio = begBio(R);
+  BEG.akt = [];
+  const wx = (typeof S !== 'undefined' && S && S.wx) || 'klar',
+    O = begOrte(R);
+  if (BEG.zwang) {
+    const a = BEG.arten.find(a => a.k === BEG.zwang);
+    if (a) begNeu(a, O, 0);
+    return;
+  }
+  const L = BEG.arten.filter(a => begPasst(a, O.bio, wx)).sort(() => zufallBild() - 0.5);
+  for (const a of L) {
+    if (BEG.akt.length >= BEG.max) break;
+    if (zufallBild() < begChance(a, O.bio)) begNeu(a, O, begR(2, a.spaet || 40));
+  }
+}
+/* Begebenheit anlegen; warte = Sekunden sichtbares Feld, bis sie beginnt */
+function begNeu(a, O, warte) {
+  const e = a.start(O);
+  if (!e) return null;
+  e.art = a;
+  e.warte = warte || 0;
+  e.t = 0;
+  BEG.akt.push(e);
+  return e;
+}
+/* Konsole/Bildwerkzeug: eine Art sofort zeigen */
+function begZeigen(k) {
+  const a = BEG.arten.find(a => a.k === k);
+  if (!a || !LIFE.R) return false;
+  return !!begNeu(a, begOrte(LIFE.R), 0);
+}
+
+function begFrame(dt) {
+  if (!BEG.akt.length || !LIFE.lo) return;
+  const Z = {
+    lo: LIFE.lo.getContext('2d'),
+    hi: LIFE.hi.getContext('2d'),
+    dt,
+    t: LIFE.t,
+    T: lfxTroops(),
+    wx: (typeof S !== 'undefined' && S && S.wx) || 'klar',
+    R: LIFE.R
+  };
+  BEG.akt = BEG.akt.filter(e => {
+    if ((e.warte -= dt) > 0) return true;
+    e.t += dt;
+    return e.art.schritt(e, Z) !== false && e.t < (e.art.dauer || 240);
+  });
+}
+
+/* ── Zeichenhilfen (Maße in Schritten; g ist schon auf Schritte skaliert) ── */
+const bgE = (g, x, y, rx, ry, a, col) => {
+    g.fillStyle = col;
+    g.beginPath();
+    g.ellipse(x, y, rx, ry, a, 0, 7);
+    g.fill();
+  },
+  bgC = (g, x, y, r, col) => bgE(g, x, y, r, r, 0, col),
+  bgL = (g, x1, y1, x2, y2, w, col) => {
+    g.strokeStyle = col;
+    g.lineWidth = w;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(x1, y1);
+    g.lineTo(x2, y2);
+    g.stroke();
+  },
+  BG_SHD = 'rgba(20,14,8,.28)',
+  /* Schlagschatten am Boden, im Maßstab BEG.k */
+  bgSchatten = (g, x, y, rx, ry, a) => bgE(g, x + 0.2 * BEG.k, y + 0.3 * BEG.k, rx * BEG.k, ry * BEG.k, a, BG_SHD);
+/* weicher Lichtpunkt (Feen, Irrlichter, Funken) */
+function bgGlanz(g, x, y, r, rgb, a) {
+  const G = g.createRadialGradient(x, y, 0, x, y, r);
+  G.addColorStop(0, `rgba(${rgb},${a.toFixed(3)})`);
+  G.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = G;
+  g.beginPath();
+  g.arc(x, y, r, 0, 7);
+  g.fill();
+}
+/* im eigenen Bezug zeichnen: Ursprung (x, y), Blick in Richtung a, Maßstab k (Standard BEG.k) */
+function bgBei(g, x, y, a, fn, k) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(a);
+  g.scale(k || BEG.k, k || BEG.k);
+  fn(g);
+  g.restore();
+}
+
+/* ── Bewegung ── */
+/* Trupp (Herde, Karawane, Rudel) zieht von (x, y) nach (tx, ty); m = Mitglieder mit Versatz { u längs, v quer }.
+   Kommt eine Truppe näher als o.angst, eilt der Trupp (Tempo o.flucht) und weicht seitlich aus. Fertig, wenn alle
+   außerhalb der Karte sind. */
+function begZiehen(e, Z, o) {
+  const [d, dx, dy] = lfxNear(Z.T, e.x, e.y),
+    eile = d < (o.angst || 14);
+  e.eile = eile ? 1.5 : Math.max(0, (e.eile || 0) - Z.dt);
+  const v = e.eile > 0 ? o.flucht || o.v * 2.5 : o.v,
+    zx = e.tx - e.x,
+    zy = e.ty - e.y,
+    L = Math.hypot(zx, zy) || 1;
+  let ax = zx / L,
+    ay = zy / L;
+  /* seitlich weg von der Truppe, aber weiter Richtung Ziel */
+  if (eile) {
+    const q = Math.hypot(dx, dy) || 1;
+    ax += (dx / q) * 0.7;
+    ay += (dy / q) * 0.7;
+    const n = Math.hypot(ax, ay) || 1;
+    ax /= n;
+    ay /= n;
+  }
+  e.a = Math.atan2(ay, ax);
+  e.x += ax * v * Z.dt;
+  e.y += ay * v * Z.dt;
+  e.ph = (e.ph || 0) + Z.dt * v * (o.schritt || 2.2);
+  /* fertig: am Ziel oder (nach dem Hereinkommen) ganz hinaus – o.rand = halbe Länge des Trupps */
+  return L > 2 && (e.t < 3 || begDrin(e.x, e.y, o.rand || 10));
+}
+/* Steht (äst, tanzt, lauert) an seinem Platz, bis eine Truppe näher als o.angst kommt oder die Schlacht e.bis Sekunden
+   läuft; dann flieht es von der Truppe weg zum Kartenrand (Tempo o.v). false, wenn es die Karte verlassen hat. */
+function begStehen(e, Z, o) {
+  if (!e.flieht) {
+    const [d, dx] = lfxNear(Z.T, e.x, e.y);
+    if (typeof S !== 'undefined' && S && S.phase === 'battle') e.kz = (e.kz || 0) + Z.dt;
+    if (d < (o.angst || 16) || e.kz > (e.bis || 20)) {
+      e.flieht = true;
+      e.tx = d < 1e8 ? (dx > 0 ? GW + 12 : -12) : e.x < GW / 2 ? -12 : GW + 12;
+      e.ty = e.y + begR(-GH * 0.2, GH * 0.2);
+      e.a = Math.atan2(e.ty - e.y, e.tx - e.x);
+    } else {
+      /* langsam umhergehen, meist stehen */
+      if ((e.wt = (e.wt || 0) - Z.dt) <= 0) {
+        e.wt = begR(1.5, 4);
+        e.wa = (e.a || 0) + begR(-1.2, 1.2);
+        e.wv = zufallBild() < 0.5 ? o.weide || 0.4 : 0;
+      }
+      e.a = e.wa || 0;
+      e.x += Math.cos(e.a) * (e.wv || 0) * Z.dt;
+      e.y += Math.sin(e.a) * (e.wv || 0) * Z.dt;
+      e.ph = (e.ph || 0) + Z.dt;
+      return true;
+    }
+  }
+  begFliegen(e, Z, o.v || 10, 0);
+  e.ph = (e.ph || 0) + Z.dt * (o.v || 10) * 0.9;
+  return begDrin(e.x, e.y, 6);
+}
+const begDrin = (x, y, r) => x > -r && y > -r && x < GW + r && y < GH + r;
+/* Flieger: gerade Bahn mit leichter Welle; Schatten auf LO, versetzt um die Höhe */
+function begFliegen(e, Z, v, welle) {
+  const zx = e.tx - e.x,
+    zy = e.ty - e.y,
+    L = Math.hypot(zx, zy) || 1;
+  e.a = Math.atan2(zy, zx) + Math.sin(e.t * 0.8) * (welle || 0);
+  e.x += Math.cos(e.a) * v * Z.dt;
+  e.y += Math.sin(e.a) * v * Z.dt;
+  return L > 3;
+}
+
+/* an die lebendige Karte anhängen: Würfeln nach lifeSetup, Zeichnen in lfxFrame (vor dem einen Upload je Bild) */
+if (typeof lifeSetup === 'function' && typeof lfxFrame === 'function') {
+  lifeSetup = huelle('lifeSetup', lifeSetup, function (weiter, R) {
+    weiter(R);
+    try {
+      begSetup(R);
+    } catch (e) {
+      BEG.akt = [];
+      console.warn('Begebenheiten aus', e);
+    }
+  });
+  lfxFrame = huelle('lfxFrame', lfxFrame, function (weiter, dt) {
+    weiter(dt);
+    try {
+      begFrame(dt);
+    } catch (e) {
+      BEG.akt = [];
+      console.warn('Begebenheiten aus', e);
+    }
+  });
+}
+
+/* Autobattler · Seltene Begebenheiten im Grünland, Blütenland und Herbstwald (39-gfx-begebenheiten.js, regBeg).
+   Einhorn, Feenreigen, Schäfer mit Herde, Händlerwagen, fahrender Ritter. Nur Bild. */
+
+/* Einhorn: äst am Waldrand, flieht vor den Truppen – mit einer Spur aus Glitzern */
+regBeg('einhorn', {
+  n: 'Fliehendes Einhorn',
+  b: ['gras', 'bluete'],
+  p: { gras: 0.1, bluete: 0.14 },
+  wx: ['klar', 'nebel', 'regen'],
+  start: O => {
+    const p = O.weit(O.rand.length ? O.rand : O.plain);
+    return p && { x: p[0], y: p[1], a: begR(0, 6), bis: begR(4, 18), fk: [] };
+  },
+  schritt(e, Z) {
+    const auf = begStehen(e, Z, { angst: 20, v: 13, weide: 0.35 }),
+      lauf = e.flieht;
+    /* Glitzerspur auf HI */
+    if (lauf && zufallBild() < Z.dt * 40) e.fk.push({ x: e.x - Math.cos(e.a) * 1.2 + begR(-0.3, 0.3), y: e.y - Math.sin(e.a) * 1.2 + begR(-0.3, 0.3), a: 1, c: ['255,240,200', '230,200,255', '200,240,255', '255,210,230'][rndBild(4)] });
+    e.fk = e.fk.filter(f => (f.a -= Z.dt * 0.9) > 0);
+    e.fk.forEach(f => bgGlanz(Z.hi, f.x, f.y, 0.35, f.c, f.a * 0.9));
+    const hop = lauf ? Math.abs(Math.sin(e.ph)) * 0.35 : 0,
+      kopf = lauf || Math.sin(Z.t * 0.6 + e.x) > 0.2;
+    bgSchatten(Z.lo, e.x, e.y, 0.95, 0.4, e.a);
+    bgBei(Z.lo, e.x, e.y - hop, e.a, g => {
+      /* Beine im Galopp */
+      if (lauf) {
+        const s = Math.sin(e.ph * 2) * 0.35;
+        bgL(g, 0.45, -0.18, 0.45 + s, -0.38, 0.09, '#d8d4dc');
+        bgL(g, 0.45, 0.18, 0.45 - s, 0.38, 0.09, '#d8d4dc');
+        bgL(g, -0.45, -0.18, -0.45 - s, -0.38, 0.09, '#d8d4dc');
+        bgL(g, -0.45, 0.18, -0.45 + s, 0.38, 0.09, '#d8d4dc');
+      }
+      /* Schweif: wallend, in Pastell */
+      const w = Math.sin(Z.t * (lauf ? 14 : 3)) * 0.15;
+      bgL(g, -0.7, 0, -1.15, w, 0.2, '#e8d8f4');
+      bgL(g, -0.75, 0.05, -1.1, w + 0.15, 0.1, '#f4e0ea');
+      bgE(g, 0, 0, 0.78, 0.32, 0, '#f6f4f8');
+      bgE(g, -0.1, -0.1, 0.55, 0.14, 0, '#ffffff');
+      /* Hals, Kopf, Mähne, Horn */
+      const hx = kopf ? 0.95 : 0.8;
+      bgE(g, hx, 0, 0.26, 0.17, 0, '#eeeaf2');
+      bgL(g, 0.45, 0, hx - 0.05, 0, 0.12, '#c8b8e4');
+      bgL(g, hx + 0.15, 0, hx + 0.6, 0, 0.07, '#e8c060');
+      bgL(g, hx + 0.25, -0.03, hx + 0.45, 0.03, 0.03, '#b08830');
+      bgC(g, hx + 0.05, -0.1, 0.035, '#3a3048');
+      bgC(g, hx + 0.05, 0.1, 0.035, '#3a3048');
+    });
+    if (!lauf) bgGlanz(Z.hi, e.x + 1.8 * Math.cos(e.a), e.y + 1.8 * Math.sin(e.a), 0.8, '255,236,180', 0.25 + 0.2 * Math.sin(Z.t * 3));
+    return auf || e.fk.length > 0;
+  }
+});
+
+/* Feenreigen: kleine Lichter tanzen im Kreis über der Wiese; kommen Truppen, stieben sie auseinander und verlöschen */
+regBeg('feen', {
+  n: 'Tanzende Feen',
+  b: ['gras', 'bluete', 'heide', 'herbst'],
+  p: { gras: 0.12, bluete: 0.16, heide: 0.08, herbst: 0.06 },
+  wx: ['klar', 'nebel', 'frost'],
+  dauer: 150,
+  start: O => {
+    const p = O.weit(O.rand.length ? O.rand : O.plain);
+    if (!p) return null;
+    const n = 5 + rndBild(3),
+      F = ['255,230,150', '200,255,220', '230,200,255', '190,225,255'];
+    return { x: p[0], y: p[1], n, f: [...Array(n)].map((_, k) => ({ w: (k / n) * 6.283, c: F[k % 4], x: 0, y: 0, vx: 0, vy: 0, a: 1 })), aus: begR(60, 120) };
+  },
+  schritt(e, Z) {
+    const [d] = lfxNear(Z.T, e.x, e.y);
+    if (!e.weg && (d < 10 || e.t > e.aus)) {
+      e.weg = true;
+      e.f.forEach(f => {
+        const w = f.w + begR(-0.4, 0.4);
+        f.vx = Math.cos(w) * begR(4, 8);
+        f.vy = Math.sin(w) * begR(4, 8);
+      });
+    }
+    const ein = Math.min(1, e.t / 2);
+    /* Feenring am Boden, schwach leuchtend */
+    if (!e.weg) {
+      Z.lo.strokeStyle = `rgba(220,255,200,${(0.18 * ein * (0.7 + 0.3 * Math.sin(Z.t * 2))).toFixed(3)})`;
+      Z.lo.lineWidth = 0.18;
+      Z.lo.beginPath();
+      Z.lo.ellipse(e.x, e.y, 2.6, 2.1, 0, 0, 7);
+      Z.lo.stroke();
+    }
+    let da = 0;
+    e.f.forEach((f, k) => {
+      if (e.weg) {
+        f.x += f.vx * Z.dt;
+        f.y += f.vy * Z.dt;
+        f.a -= Z.dt * 0.6;
+      } else {
+        const w = f.w + Z.t * 1.1;
+        f.x = Math.cos(w) * 2.4 + Math.sin(Z.t * 3 + k) * 0.2;
+        f.y = Math.sin(w) * 1.9 - 0.4 - Math.abs(Math.sin(Z.t * 4 + k * 1.7)) * 0.5;
+      }
+      if (f.a <= 0) return;
+      da++;
+      const x = e.x + f.x,
+        y = e.y + f.y,
+        a = f.a * ein,
+        fl = 0.16 + Math.abs(Math.sin(Z.t * 30 + k)) * 0.2;
+      bgC(Z.lo, x + 0.3, y + 0.9, 0.12, `rgba(20,14,8,${(0.15 * a).toFixed(3)})`);
+      bgGlanz(Z.hi, x, y, 0.7, f.c, 0.6 * a);
+      bgE(Z.hi, x - 0.13, y - 0.05, fl, 0.07, -0.5, `rgba(255,255,255,${(0.75 * a).toFixed(3)})`);
+      bgE(Z.hi, x + 0.13, y - 0.05, fl, 0.07, 0.5, `rgba(255,255,255,${(0.75 * a).toFixed(3)})`);
+      bgC(Z.hi, x, y, 0.07, `rgba(255,255,240,${a.toFixed(3)})`);
+    });
+    return da > 0;
+  }
+});
+
+/* Schäfer mit Herde und Hund zieht über die Wiese; eilt, wenn Truppen kommen */
+regBeg('schaefer', {
+  n: 'Schäfer mit Herde',
+  b: ['gras', 'heide', 'bluete', 'herbst'],
+  p: 0.1,
+  spaet: 20,
+  start: O => {
+    const e = O.quer(8),
+      m = [...Array(7 + rndBild(4))].map(() => ({ u: begR(-4.5, 0), v: begR(-1.6, 1.6), ph: begR(0, 6), s: begR(0.85, 1.1) }));
+    return Object.assign(e, { m });
+  },
+  schritt(e, Z) {
+    const auf = begZiehen(e, Z, { v: 1.1, flucht: 3.2, angst: 14, rand: 12 }),
+      g = Z.lo,
+      ca = Math.cos(e.a),
+      sa = Math.sin(e.a),
+      at = (u, v) => [e.x + (u * ca - v * sa) * BEG.k, e.y + (u * sa + v * ca) * BEG.k];
+    e.m.forEach(m => {
+      const [x, y] = at(m.u + Math.sin(Z.t * 0.7 + m.ph) * 0.2, m.v),
+        hop = e.eile > 0 ? Math.abs(Math.sin(e.ph + m.ph)) * 0.12 : 0;
+      bgSchatten(g, x, y, 0.42 * m.s, 0.3 * m.s, e.a);
+      bgBei(g, x, y - hop, e.a, h => {
+        bgE(h, 0, 0, 0.4 * m.s, 0.28 * m.s, 0, '#e4e0d4');
+        bgC(h, -0.12, -0.08, 0.16 * m.s, '#f2efe6');
+        bgC(h, 0.1, 0.08, 0.14 * m.s, '#f4f1e8');
+        bgE(h, 0.42 * m.s, 0, 0.13, 0.1, 0, '#3a3430');
+      });
+    });
+    /* Hund kreist um die Herde */
+    const hw = Z.t * 1.6,
+      [hx, hy] = at(-2.2 + Math.cos(hw) * 3, Math.sin(hw) * 2.4);
+    bgBei(g, hx, hy, e.a + Math.PI / 2 + hw, h => {
+      bgE(h, 0, 0, 0.3, 0.12, 0, '#6a4a2a');
+      bgC(h, 0.3, 0, 0.1, '#4a3420');
+      bgL(h, -0.28, 0, -0.45, Math.sin(Z.t * 12) * 0.1, 0.05, '#6a4a2a');
+    });
+    /* Schäfer mit Stab hinten */
+    const [sx, sy] = at(-5.6, 0.4);
+    bgSchatten(g, sx, sy, 0.32, 0.22, 0);
+    bgBei(g, sx, sy, e.a, h => {
+      bgE(h, 0, 0, 0.2, 0.3, 0, '#6a5034');
+      bgC(h, 0.02, 0, 0.13, '#d8b088');
+      bgE(h, 0.02, 0, 0.16, 0.18, 0, '#7a6a3a');
+      bgL(h, 0.1, 0.3, 0.65, 0.42, 0.05, '#5a4028');
+    });
+    return auf;
+  }
+});
+
+/* Händlerwagen: Ochse zieht einen Planwagen über die Karte, ein Knecht geht nebenher */
+regBeg('wagen', {
+  n: 'Händlerwagen',
+  b: ['gras', 'herbst', 'bluete', 'steppe'],
+  p: { gras: 0.1, herbst: 0.1, bluete: 0.08, steppe: 0.06 },
+  spaet: 25,
+  start: O => O.quer(8),
+  schritt(e, Z) {
+    const auf = begZiehen(e, Z, { v: 1, flucht: 2.4, angst: 12, rand: 10 }),
+      g = Z.lo,
+      w = Math.sin(e.ph) * 0.04;
+    bgSchatten(g, e.x - Math.cos(e.a) * 1.2 * BEG.k, e.y - Math.sin(e.a) * 1.2 * BEG.k, 2.2, 0.8, e.a);
+    bgBei(g, e.x, e.y, e.a, h => {
+      /* Ochse vorn */
+      bgE(h, 0.9, 0, 0.55, 0.3, 0, '#7a5a3a');
+      bgC(h, 1.45, 0, 0.18, '#6a4a2e');
+      bgL(h, 1.45, -0.2, 1.6, -0.35, 0.06, '#e0d6c0');
+      bgL(h, 1.45, 0.2, 1.6, 0.35, 0.06, '#e0d6c0');
+      bgL(h, 0.35, 0, -0.35, 0, 0.06, '#4a3420');
+      /* Räder */
+      [[-0.6, -0.55], [-0.6, 0.55], [-2, -0.55], [-2, 0.55]].forEach(([u, v]) => {
+        h.fillStyle = '#3a2a1a';
+        h.fillRect(u - 0.25, v - 0.06 + w, 0.5, 0.12);
+      });
+      /* Wagen mit Plane und Spriegeln */
+      h.fillStyle = '#6a4a2a';
+      h.fillRect(-2.4, -0.5, 2.1, 1);
+      bgE(h, -1.35, 0, 1.05, 0.55, 0, '#e8dcc0');
+      bgE(h, -1.45, -0.15, 0.85, 0.25, 0, '#f6eed8');
+      [-2, -1.35, -0.7].forEach(u => bgL(h, u, -0.5, u, 0.5, 0.04, '#b8a888'));
+      /* Kutscher */
+      bgC(h, -0.25, 0.15, 0.15, '#2c4a7a');
+      bgC(h, -0.22, 0.15, 0.09, '#d8b088');
+    });
+    /* Knecht nebenher */
+    const ux = Math.cos(e.a),
+      uy = Math.sin(e.a),
+      kx = e.x + (-0.5 * ux + uy) * BEG.k,
+      ky = e.y + (-0.5 * uy - ux) * BEG.k;
+    bgC(g, kx, ky, 0.18 * BEG.k, '#5a6a2a');
+    bgC(g, kx, ky, 0.1 * BEG.k, '#d8b088');
+    return auf;
+  }
+});
+
+/* Fahrender Ritter auf Questfahrt: Wappenrock, Lanze mit Wimpel, trabt über das Feld */
+regBeg('ritter', {
+  n: 'Fahrender Ritter',
+  b: ['gras', 'bluete', 'herbst'],
+  p: 0.07,
+  spaet: 30,
+  start: O => Object.assign(O.quer(6), { c: [['#2c4a9a', '#e8d070'], ['#9a2c34', '#f0ece0'], ['#2c6a3a', '#e8d070']][rndBild(3)] }),
+  schritt(e, Z) {
+    const auf = begZiehen(e, Z, { v: 3.2, flucht: 7, angst: 10, rand: 6, schritt: 3 }),
+      [c1, c2] = e.c,
+      hop = Math.abs(Math.sin(e.ph)) * 0.08;
+    bgSchatten(Z.lo, e.x, e.y, 1, 0.42, e.a);
+    bgBei(Z.lo, e.x, e.y - hop, e.a, h => {
+      const s = Math.sin(e.ph * 2) * 0.25;
+      [[0.45, -0.2, s], [0.45, 0.2, -s], [-0.45, -0.2, -s], [-0.45, 0.2, s]].forEach(([u, v, q]) => bgL(h, u, v, u + q, v * 1.8, 0.08, '#4a3424'));
+      bgL(h, -0.7, 0, -1, Math.sin(Z.t * 9) * 0.12, 0.12, '#3a2a1a');
+      bgE(h, 0, 0, 0.8, 0.34, 0, '#8a6a4a');
+      /* Schabracke in den Wappenfarben */
+      bgE(h, -0.1, 0, 0.6, 0.4, 0, c1);
+      h.fillStyle = c2;
+      h.fillRect(-0.45, -0.06, 0.7, 0.12);
+      bgE(h, 0.85, 0, 0.25, 0.14, 0, '#7a5a3a');
+      /* Reiter mit Helm und Federbusch */
+      bgE(h, -0.05, 0, 0.22, 0.3, 0, '#9aa0a8');
+      bgC(h, 0.02, 0, 0.15, '#c4c8d0');
+      bgL(h, 0, 0, -0.35, Math.sin(Z.t * 6) * 0.05, 0.08, c2);
+      /* Lanze mit Wimpel */
+      bgL(h, -0.4, 0.3, 1.9, 0.18, 0.06, '#7a5a34');
+      h.fillStyle = c1;
+      h.beginPath();
+      h.moveTo(1.5, 0.2);
+      h.lineTo(1.05, 0.2 + 0.08 + Math.sin(Z.t * 10) * 0.06);
+      h.lineTo(1.5, 0.36);
+      h.fill();
+    });
+    return auf;
+  }
+});
+
+/* Autobattler · Seltene Begebenheiten: Tiere der Wildnis (39-gfx-begebenheiten.js, regBeg).
+   Wildschweinrotte, Weißer Hirsch, Wolfsrudel, Wildpferde, Rentiere, Tiger, Papageien, Greif, Drache. Nur Bild. */
+
+/* Trupp aus gleichen Tieren: Mitglieder in lockerer Reihe (u längs, v quer) */
+const begTrupp = (n, lang, breit) => [...Array(n)].map((_, k) => ({ u: -k * lang + begR(-0.4, 0.4), v: begR(-breit, breit), ph: begR(0, 6), s: begR(0.85, 1.1) }));
+/* Trupp zeichnen: je Mitglied Schatten und Zeichner fn(h, m, lauf) im eigenen Bezug */
+function begTruppMalen(e, Z, fn, sh) {
+  const ca = Math.cos(e.a),
+    sa = Math.sin(e.a);
+  e.m.forEach(m => {
+    const x = e.x + (m.u * ca - m.v * sa) * BEG.k,
+      y = e.y + (m.u * sa + m.v * ca) * BEG.k,
+      hop = Math.abs(Math.sin(e.ph + m.ph)) * (e.eile > 0 ? 0.25 : 0.08);
+    bgSchatten(Z.lo, x, y, (sh || 0.7) * m.s, 0.3 * m.s, e.a);
+    bgBei(Z.lo, x, y - hop, e.a, h => {
+      h.scale(m.s, m.s);
+      fn(h, m);
+    });
+  });
+}
+/* Beine eines Vierbeiners im Lauf (Blick nach +x) */
+function begBeine(h, ph, l, b, col, w) {
+  const s = Math.sin(ph * 2) * l * 0.45;
+  bgL(h, l * 0.55, -b, l * 0.55 + s, -b * 1.9, w, col);
+  bgL(h, l * 0.55, b, l * 0.55 - s, b * 1.9, w, col);
+  bgL(h, -l * 0.55, -b, -l * 0.55 - s, -b * 1.9, w, col);
+  bgL(h, -l * 0.55, b, -l * 0.55 + s, b * 1.9, w, col);
+}
+
+/* Wildschweinrotte: Bache mit gestreiften Frischlingen jagt quer übers Feld */
+regBeg('wildschwein', {
+  n: 'Wildschweinrotte',
+  b: ['herbst', 'gras', 'dschungel'],
+  p: { herbst: 0.12, gras: 0.05, dschungel: 0.06 },
+  start: O => Object.assign(O.quer(6), { m: [{ u: 0, v: 0, ph: 0, s: 1.2, alt: 1 }, ...begTrupp(4, 0.9, 0.9).map(m => ((m.u -= 1.2), (m.s *= 0.55), m))] }),
+  schritt(e, Z) {
+    const auf = begZiehen(e, Z, { v: 4.5, flucht: 8, angst: 12, rand: 6, schritt: 3 });
+    begTruppMalen(e, Z, (h, m) => {
+      begBeine(h, e.ph + m.ph, 0.6, 0.18, '#2a2018', 0.09);
+      bgE(h, 0, 0, 0.6, 0.3, 0, m.alt ? '#4a3a2c' : '#8a6a44');
+      if (m.alt) bgL(h, -0.4, 0, 0.35, 0, 0.12, '#33281e');
+      else [-0.12, 0.12].forEach(v => bgL(h, -0.45, v, 0.4, v, 0.06, '#d4b888'));
+      bgE(h, 0.62, 0, 0.2, 0.15, 0, m.alt ? '#3a2e22' : '#7a5a38');
+      bgC(h, 0.82, 0, 0.07, '#c89a8a');
+      if (m.alt) {
+        bgL(h, 0.72, -0.1, 0.84, -0.18, 0.04, '#f0ead8');
+        bgL(h, 0.72, 0.1, 0.84, 0.18, 0.04, '#f0ead8');
+      }
+    });
+    return auf;
+  }
+});
+
+/* Weißer Hirsch: steht still am Waldrand, leuchtet schwach, verschwindet mit großen Sätzen */
+regBeg('hirsch', {
+  n: 'Weißer Hirsch',
+  b: ['heide', 'herbst', 'winter', 'gras'],
+  p: { heide: 0.08, herbst: 0.08, winter: 0.07, gras: 0.03 },
+  start: O => {
+    const p = O.weit(O.rand.length ? O.rand : O.plain);
+    return p && { x: p[0], y: p[1], a: begR(0, 6), bis: begR(6, 20) };
+  },
+  schritt(e, Z) {
+    const auf = begStehen(e, Z, { angst: 22, v: 11, weide: 0.25 }),
+      lauf = e.flieht,
+      hop = lauf ? Math.abs(Math.sin(e.ph)) * 0.6 : 0;
+    bgGlanz(Z.lo, e.x, e.y, 2.2, '235,245,255', 0.18 + 0.06 * Math.sin(Z.t * 2));
+    bgSchatten(Z.lo, e.x, e.y, 1, 0.4, e.a);
+    bgBei(Z.lo, e.x, e.y - hop, e.a, h => {
+      if (lauf) begBeine(h, e.ph, 0.9, 0.18, '#d8dce0', 0.09);
+      bgE(h, 0, 0, 0.82, 0.32, 0, '#eef0f2');
+      bgE(h, -0.1, -0.1, 0.6, 0.13, 0, '#ffffff');
+      bgC(h, -0.8, 0, 0.12, '#ffffff');
+      bgE(h, 0.95, 0, 0.24, 0.16, 0, '#e4e6ea');
+      /* Geweih: Stangen mit Enden */
+      [-1, 1].forEach(s => {
+        bgL(h, 0.9, 0.1 * s, 0.7, 0.62 * s, 0.06, '#d8c8a0');
+        bgL(h, 0.78, 0.35 * s, 1.05, 0.5 * s, 0.045, '#d8c8a0');
+        bgL(h, 0.72, 0.52 * s, 0.95, 0.75 * s, 0.045, '#d8c8a0');
+        bgL(h, 0.7, 0.62 * s, 0.5, 0.8 * s, 0.045, '#d8c8a0');
+      });
+    });
+    return auf;
+  }
+});
+
+/* Wolfsrudel: graue Wölfe traben in einer Reihe über die Karte */
+regBeg('wolf', {
+  n: 'Wolfsrudel',
+  b: ['winter', 'heide', 'totes'],
+  p: { winter: 0.14, heide: 0.07, totes: 0.1 },
+  start: O => Object.assign(O.quer(8), { m: begTrupp(4 + rndBild(3), 1.4, 0.6) }),
+  schritt(e, Z) {
+    const auf = begZiehen(e, Z, { v: 3, flucht: 7, angst: 10, rand: 10, schritt: 3 }),
+      dunkel = Z.R && Z.R.bio === 'totes';
+    begTruppMalen(e, Z, (h, m) => {
+      begBeine(h, e.ph + m.ph, 0.55, 0.14, '#4a4c50', 0.07);
+      bgL(h, -0.5, 0, -0.95, Math.sin(Z.t * 5 + m.ph) * 0.1, 0.14, dunkel ? '#3a3a40' : '#7a7c80');
+      bgE(h, 0, 0, 0.55, 0.22, 0, dunkel ? '#44444c' : '#8a8c90');
+      bgE(h, -0.05, -0.06, 0.4, 0.1, 0, dunkel ? '#56565e' : '#a4a6aa');
+      bgE(h, 0.62, 0, 0.2, 0.14, 0, dunkel ? '#3e3e46' : '#7c7e82');
+      bgL(h, 0.7, 0, 0.92, 0, 0.1, dunkel ? '#3e3e46' : '#7c7e82');
+      bgC(h, 0.58, -0.12, 0.05, '#2a2a2e');
+      bgC(h, 0.58, 0.12, 0.05, '#2a2a2e');
+      if (dunkel) {
+        bgC(h, 0.74, -0.06, 0.03, '#e8d050');
+        bgC(h, 0.74, 0.06, 0.03, '#e8d050');
+      }
+    }, 0.6);
+    return auf;
+  }
+});
+
+/* Wildpferde: eine Herde galoppiert über die Steppe */
+regBeg('wildpferde', {
+  n: 'Wildpferde',
+  b: ['steppe', 'gras', 'heide'],
+  p: { steppe: 0.16, gras: 0.04, heide: 0.04 },
+  start: O => Object.assign(O.quer(10), { m: begTrupp(6 + rndBild(4), 0.9, 2).map(m => ((m.c = ['#8a5a32', '#6a4428', '#b08a5a', '#3a2a20', '#d8c8a8'][rndBild(5)]), m)) }),
+  schritt(e, Z) {
+    const auf = begZiehen(e, Z, { v: 7, flucht: 11, angst: 14, rand: 12, schritt: 2 });
+    begTruppMalen(e, Z, (h, m) => {
+      begBeine(h, e.ph + m.ph, 0.85, 0.16, '#2a2018', 0.08);
+      bgL(h, -0.7, 0, -1.05, Math.sin(Z.t * 12 + m.ph) * 0.12, 0.12, '#2a2018');
+      bgE(h, 0, 0, 0.75, 0.28, 0, m.c);
+      bgL(h, 0.45, 0, 0.9, 0, 0.18, m.c);
+      bgE(h, 1, 0, 0.22, 0.13, 0, m.c);
+      bgL(h, 0.35, 0, 0.85, 0, 0.06, '#2a2018');
+    }, 0.85);
+    return auf;
+  }
+});
+
+/* Rentiere ziehen durch den Schnee */
+regBeg('rentiere', {
+  n: 'Rentierherde',
+  b: ['winter'],
+  p: 0.14,
+  start: O => Object.assign(O.quer(8), { m: begTrupp(5 + rndBild(3), 1.1, 1.5) }),
+  schritt(e, Z) {
+    const auf = begZiehen(e, Z, { v: 1.8, flucht: 6, angst: 14, rand: 10 });
+    begTruppMalen(e, Z, h => {
+      begBeine(h, e.ph, 0.6, 0.15, '#3a2e24', 0.07);
+      bgE(h, 0, 0, 0.62, 0.26, 0, '#7a6450');
+      bgE(h, 0.3, 0, 0.25, 0.24, 0, '#e8e2d6');
+      bgE(h, 0.75, 0, 0.2, 0.13, 0, '#6a5442');
+      [-1, 1].forEach(s => {
+        bgL(h, 0.7, 0.08 * s, 0.5, 0.45 * s, 0.045, '#c8b898');
+        bgL(h, 0.58, 0.3 * s, 0.8, 0.4 * s, 0.035, '#c8b898');
+      });
+    }, 0.65);
+    return auf;
+  }
+});
+
+/* Tiger: lauert am Dschungelrand, springt dann in großen Sätzen davon */
+regBeg('tiger', {
+  n: 'Tiger',
+  b: ['dschungel'],
+  p: 0.1,
+  start: O => {
+    const p = O.weit(O.rand.length ? O.rand : O.plain);
+    return p && { x: p[0], y: p[1], a: begR(0, 6), bis: begR(4, 16) };
+  },
+  schritt(e, Z) {
+    const auf = begStehen(e, Z, { angst: 16, v: 10, weide: 0.3 }),
+      lauf = e.flieht,
+      hop = lauf ? Math.abs(Math.sin(e.ph)) * 0.4 : 0;
+    bgSchatten(Z.lo, e.x, e.y, 0.95, 0.35, e.a);
+    bgBei(Z.lo, e.x, e.y - hop, e.a, h => {
+      if (lauf) begBeine(h, e.ph, 0.75, 0.16, '#c06a20', 0.09);
+      bgL(h, -0.7, 0, -1.2, Math.sin(Z.t * 3) * 0.25, 0.09, '#c06a20');
+      bgE(h, 0, 0, 0.75, 0.27, 0, '#d8802a');
+      [-0.45, -0.2, 0.05, 0.3].forEach(u => bgL(h, u, -0.24, u + 0.08, 0.24, 0.06, '#2a1a10'));
+      bgE(h, 0.82, 0, 0.24, 0.2, 0, '#d8802a');
+      bgC(h, 0.96, 0, 0.09, '#f0e6d4');
+      bgC(h, 0.72, -0.17, 0.06, '#d8802a');
+      bgC(h, 0.72, 0.17, 0.06, '#d8802a');
+    });
+    return auf;
+  }
+});
+
+/* Papageien: ein bunter Schwarm flattert hoch über die Karte */
+regBeg('papageien', {
+  n: 'Papageienschwarm',
+  b: ['dschungel'],
+  p: 0.16,
+  start: O => Object.assign(O.flug(10), { m: [...Array(6 + rndBild(5))].map(() => ({ u: begR(-4, 0), v: begR(-2, 2), ph: begR(0, 6), c: [['#d83a2a', '#2a7ad8'], ['#2aa84a', '#e8d040'], ['#2a6ad8', '#e8c040'], ['#e8c040', '#2aa84a']][rndBild(4)] })) }),
+  schritt(e, Z) {
+    const auf = begFliegen(e, Z, 9, 0.25),
+      ca = Math.cos(e.a),
+      sa = Math.sin(e.a);
+    e.m.forEach(m => {
+      const x = e.x + m.u * ca - m.v * sa + Math.sin(Z.t * 2 + m.ph) * 0.4,
+        y = e.y + m.u * sa + m.v * ca + Math.cos(Z.t * 2.3 + m.ph) * 0.4,
+        w = Math.sin(Z.t * 20 + m.ph) * 0.25;
+      bgE(Z.lo, x + 2, y + 3, 0.3, 0.12, e.a, 'rgba(20,14,8,.14)');
+      bgBei(Z.hi, x, y, e.a, h => {
+        h.fillStyle = m.c[1];
+        h.beginPath();
+        h.moveTo(0.1, 0);
+        h.lineTo(-0.1, -0.5 - w);
+        h.lineTo(-0.25, 0);
+        h.lineTo(-0.1, 0.5 + w);
+        h.fill();
+        bgE(h, 0, 0, 0.3, 0.1, 0, m.c[0]);
+        bgL(h, -0.25, 0, -0.6, 0, 0.08, m.c[0]);
+        bgC(h, 0.3, 0, 0.07, '#e8e0c8');
+      });
+    });
+    return auf || begDrin(e.x, e.y, 8);
+  }
+});
+
+/* großer Flieger (Greif, Drache): Schatten weit versetzt auf LO, Körper auf HI */
+function begGrossflug(e, Z, v, schatten, fn, k = 1.4) {
+  const auf = begFliegen(e, Z, v, 0.08);
+  bgBei(Z.lo, e.x + schatten, e.y + schatten * 1.4, e.a, h => {
+    h.globalAlpha = 0.5;
+    fn(h, true);
+    h.globalAlpha = 1;
+  }, k);
+  bgBei(Z.hi, e.x, e.y, e.a, h => fn(h, false), k);
+  return auf || begDrin(e.x, e.y, 10);
+}
+/* Schwinge eines Großfliegers: von der Schulter (0, 0) nach außen (Seite s), Spannweite w, Schlag k */
+function begSchwinge(h, s, w, k, col, rand) {
+  h.fillStyle = col;
+  h.beginPath();
+  h.moveTo(0.3, 0);
+  h.lineTo(-0.1, s * w * 0.55 * k);
+  h.lineTo(-0.5, s * w * k);
+  h.lineTo(-0.9, s * w * 0.75 * k);
+  h.lineTo(-0.8, s * w * 0.35 * k);
+  h.lineTo(-0.5, 0);
+  h.fill();
+  if (rand) bgL(h, -0.1, s * w * 0.55 * k, -0.5, s * w * k, 0.08, rand);
+}
+
+/* Greif: hoch über dem Feld, Adlerkopf und Löwenleib */
+regBeg('greif', {
+  n: 'Greif',
+  b: ['heide', 'winter', 'steppe', 'gras'],
+  p: { heide: 0.07, winter: 0.06, steppe: 0.07, gras: 0.02 },
+  start: O => O.flug(14),
+  schritt(e, Z) {
+    const k = 0.75 + Math.sin(Z.t * 5) * 0.25;
+    return begGrossflug(e, Z, 8, 3.5, (h, sch) => {
+      const S2 = sch ? 'rgba(20,14,8,.5)' : null;
+      [-1, 1].forEach(s => begSchwinge(h, s, 2.4, k, S2 || '#8a6a3a', S2 ? null : '#e8dcc0'));
+      bgL(h, -0.8, 0, -1.6, Math.sin(Z.t * 3) * 0.2, 0.12, S2 || '#b8904a');
+      bgC(h, -1.65, Math.sin(Z.t * 3) * 0.2, 0.14, S2 || '#5a3a1a');
+      bgE(h, -0.2, 0, 0.8, 0.32, 0, S2 || '#c8a060');
+      bgC(h, 0.65, 0, 0.26, S2 || '#f0ece4');
+      if (!S2) {
+        bgL(h, 0.85, 0, 1.05, 0, 0.12, '#e8b830');
+        bgC(h, 0.72, -0.1, 0.04, '#1a1410');
+        bgC(h, 0.72, 0.1, 0.04, '#1a1410');
+      }
+    });
+  }
+});
+
+/* Drache: riesiger Schatten zieht über die Schlacht, oben der Leib mit Hautschwingen */
+regBeg('drache', {
+  n: 'Drache',
+  b: ['asche', 'totes', 'winter'],
+  p: { asche: 0.12, totes: 0.05, winter: 0.03 },
+  spaet: 60,
+  start: O => Object.assign(O.flug(20), { c: O.bio === 'winter' ? ['#8aa0b8', '#c8d8e8'] : O.bio === 'totes' ? ['#3a4a3a', '#7a8a6a'] : ['#7a2a1e', '#c8602a'] }),
+  schritt(e, Z) {
+    const k = 0.7 + Math.sin(Z.t * 2.6) * 0.3,
+      [c1, c2] = e.c;
+    return begGrossflug(e, Z, 10, 6, (h, sch) => {
+      const S2 = sch ? 'rgba(20,14,8,.55)' : null;
+      [-1, 1].forEach(s => {
+        h.save();
+        h.scale(1.6, 1.6);
+        begSchwinge(h, s, 2.6, k, S2 || c1, S2 ? null : c2);
+        h.restore();
+      });
+      /* Schwanz mit Spitze, Leib, Hals, Kopf */
+      h.strokeStyle = S2 || c1;
+      h.lineWidth = 0.35;
+      h.lineCap = 'round';
+      h.beginPath();
+      h.moveTo(-1, 0);
+      h.quadraticCurveTo(-2.4, Math.sin(Z.t * 2) * 0.8, -3.6, Math.sin(Z.t * 2 + 1) * 0.5);
+      h.stroke();
+      bgE(h, -0.3, 0, 1.2, 0.5, 0, S2 || c1);
+      bgL(h, 0.6, 0, 1.6, 0, 0.32, S2 || c1);
+      bgE(h, 1.85, 0, 0.42, 0.26, 0, S2 || c1);
+      if (!S2) {
+        bgL(h, -1.2, 0, 1.4, 0, 0.08, c2);
+        bgL(h, 1.7, -0.2, 1.4, -0.45, 0.07, '#d8d0b8');
+        bgL(h, 1.7, 0.2, 1.4, 0.45, 0.07, '#d8d0b8');
+        bgC(h, 1.95, -0.12, 0.05, '#f0d040');
+        bgC(h, 1.95, 0.12, 0.05, '#f0d040');
+      }
+    });
+  }
+});
+
+/* Autobattler · Seltene Begebenheiten in Wüste, Steppe, Sumpf, Totem Land und Aschland (39-gfx-begebenheiten.js).
+   Karawane, Sandhose, Geier, Irrlichter, Hexe auf dem Besen, Geisterzug, Fledermäuse, Phönix. Nur Bild. */
+
+/* Karawane: Kamele mit Lasten und Treibern ziehen langsam über die Karte */
+regBeg('karawane', {
+  n: 'Karawane',
+  b: ['wueste', 'steppe'],
+  p: { wueste: 0.16, steppe: 0.06 },
+  spaet: 20,
+  start: O => Object.assign(O.quer(10), { m: [...Array(4 + rndBild(3))].map((_, k) => ({ u: -k * 1.7, v: Math.sin(k) * 0.2, ph: k * 1.3, s: 1, c: ['#9a2c34', '#2c4a7a', '#d9a63c', '#5a7a3a'][k % 4], t: k === 0 || k === 3 })) }),
+  schritt(e, Z) {
+    const auf = begZiehen(e, Z, { v: 1, flucht: 2.6, angst: 12, rand: 12, schritt: 1.6 });
+    begTruppMalen(e, Z, (h, m) => {
+      begBeine(h, e.ph + m.ph, 0.55, 0.15, '#8a6a44', 0.07);
+      bgE(h, 0, 0, 0.6, 0.25, 0, '#c49a64');
+      bgL(h, 0.45, 0, 0.95, 0, 0.12, '#c49a64');
+      bgE(h, 1.02, 0, 0.17, 0.1, 0, '#b08a58');
+      /* Packen mit Decke */
+      h.fillStyle = m.c;
+      h.fillRect(-0.35, -0.32, 0.5, 0.64);
+      bgC(h, -0.1, 0, 0.17, '#e4d4b0');
+      bgL(h, -0.6, 0, 0.6, 0, 0.03, '#5a4028');
+      /* Treiber nebenher */
+      if (m.t) {
+        bgC(h, 0.6, 0.55, 0.17, '#e8e0cc');
+        bgC(h, 0.6, 0.55, 0.09, '#7a5434');
+      }
+    }, 0.7);
+    return auf;
+  }
+});
+
+/* Sandhose: ein Staubwirbel wandert über das Feld */
+regBeg('sandhose', {
+  n: 'Sandhose',
+  b: ['wueste', 'steppe', 'asche'],
+  p: { wueste: 0.14, steppe: 0.08, asche: 0.06 },
+  wx: ['klar', 'sturm'],
+  start: O => Object.assign(O.quer(6), { k: [...Array(40)].map(() => ({ w: begR(0, 6.3), r: begR(0.2, 1.6), h: begR(0, 4), v: begR(4, 8) })) }),
+  schritt(e, Z) {
+    const auf = begFliegen(e, Z, 2.4, 0.6),
+      bio = Z.R && Z.R.bio,
+      rgb = bio === 'asche' ? '90,84,80' : bio === 'steppe' ? '170,150,110' : '214,180,120';
+    bgGlanz(Z.lo, e.x, e.y, 2.2, rgb, 0.35);
+    e.k.forEach(p => {
+      p.w += p.v * Z.dt;
+      p.h = (p.h + Z.dt * 1.2) % 4;
+      const r = p.r * (0.5 + p.h * 0.35),
+        x = e.x + Math.cos(p.w) * r,
+        y = e.y + Math.sin(p.w) * r * 0.45 - p.h * 1.1;
+      bgC(Z.hi, x, y, 0.12 + p.h * 0.05, `rgba(${rgb},${(0.55 - p.h * 0.11).toFixed(3)})`);
+    });
+    return auf || begDrin(e.x, e.y, 3);
+  }
+});
+
+/* Geier kreisen über einer Stelle und ziehen später weiter */
+regBeg('geier', {
+  n: 'Kreisende Geier',
+  b: ['wueste', 'totes', 'steppe', 'asche'],
+  p: { wueste: 0.12, totes: 0.12, steppe: 0.08, asche: 0.08 },
+  start: O => {
+    const p = O.weit(O.plain);
+    return p && { x: p[0], y: p[1], m: [...Array(3 + rndBild(2))].map((_, k) => ({ w: k * 2.1, r: begR(2.5, 4.5), v: begR(0.4, 0.6) })), weg: begR(40, 80) };
+  },
+  dauer: 160,
+  schritt(e, Z) {
+    if (e.t > e.weg) e.y -= Z.dt * 6;
+    const ein = Math.min(1, e.t / 3);
+    e.m.forEach(m => {
+      m.w += m.v * Z.dt;
+      const x = e.x + Math.cos(m.w) * m.r,
+        y = e.y + Math.sin(m.w) * m.r * 0.8,
+        a = m.w + Math.PI / 2;
+      bgBei(Z.lo, x + 3, y + 4.2, a, h => {
+        h.fillStyle = `rgba(20,14,8,${(0.18 * ein).toFixed(3)})`;
+        h.fillRect(-0.15, -0.8, 0.3, 1.6);
+      });
+      bgBei(Z.hi, x, y, a, h => {
+        h.globalAlpha = ein;
+        h.fillStyle = '#2a2420';
+        h.beginPath();
+        h.moveTo(0.25, 0);
+        h.lineTo(0, -0.85);
+        h.lineTo(-0.2, -0.75);
+        h.lineTo(-0.3, 0);
+        h.lineTo(-0.2, 0.75);
+        h.lineTo(0, 0.85);
+        h.fill();
+        bgC(h, 0.18, 0, 0.11, '#d8ccb8');
+        bgC(h, 0.32, 0, 0.07, '#c88878');
+        h.globalAlpha = 1;
+      });
+    });
+    return begDrin(e.x, e.y, 8);
+  }
+});
+
+/* Irrlichter: blasse Lichter schweben, blinken und locken – im Nebel öfter */
+regBeg('irrlichter', {
+  n: 'Irrlichter',
+  b: ['sumpf', 'heide', 'totes'],
+  p: { sumpf: 0.16, heide: 0.06, totes: 0.1 },
+  dauer: 120,
+  start: O => {
+    const p = O.weit(O.lake.length ? O.lake : O.plain);
+    return p && { x: p[0], y: p[1], hx: p[0], hy: p[1], m: [...Array(4 + rndBild(3))].map(() => ({ x: begR(-2, 2), y: begR(-2, 2), ph: begR(0, 6), v: begR(0.6, 1.4) })), aus: begR(60, 110) };
+  },
+  schritt(e, Z) {
+    const ein = Math.min(1, e.t / 3) * Math.max(0, Math.min(1, (e.aus - e.t) / 4)),
+      [d, dx, dy] = lfxNear(Z.T, e.x, e.y);
+    /* weichen Truppen sacht aus, treiben sonst um ihren Platz */
+    if (d < 8) {
+      const q = Math.hypot(dx, dy) || 1;
+      e.x += (dx / q) * 2 * Z.dt;
+      e.y += (dy / q) * 2 * Z.dt;
+    } else {
+      e.x += Math.sin(Z.t * 0.3) * 0.4 * Z.dt;
+      e.y += Math.cos(Z.t * 0.23) * 0.4 * Z.dt;
+    }
+    e.m.forEach(m => {
+      const bl = Math.max(0, Math.sin(Z.t * m.v + m.ph)),
+        x = e.x + m.x + Math.sin(Z.t * 0.7 + m.ph) * 0.8,
+        y = e.y + m.y + Math.cos(Z.t * 0.5 + m.ph) * 0.6 - 0.6,
+        a = bl * ein;
+      if (a < 0.02) return;
+      bgGlanz(Z.hi, x, y, 1.2, '150,230,210', 0.4 * a);
+      bgC(Z.hi, x, y, 0.1, `rgba(230,255,245,${a.toFixed(3)})`);
+      bgGlanz(Z.lo, x + 0.2, y + 1, 0.8, '150,230,210', 0.12 * a);
+    });
+    return e.t < e.aus;
+  }
+});
+
+/* Hexe auf dem Besen: saust über die Karte, grüne Funken hinter sich */
+regBeg('hexe', {
+  n: 'Hexe auf dem Besen',
+  b: ['heide', 'sumpf', 'totes'],
+  p: { heide: 0.06, sumpf: 0.08, totes: 0.08 },
+  start: O => Object.assign(O.flug(8), { fk: [] }),
+  schritt(e, Z) {
+    const auf = begFliegen(e, Z, 11, 0.3),
+      bob = Math.sin(Z.t * 4) * 0.15;
+    if (zufallBild() < Z.dt * 30) e.fk.push({ x: e.x - Math.cos(e.a) * 1.2, y: e.y - Math.sin(e.a) * 1.2 + bob, a: 1 });
+    e.fk = e.fk.filter(f => (f.a -= Z.dt * 1.2) > 0);
+    e.fk.forEach(f => bgGlanz(Z.hi, f.x, (f.y += Z.dt * 0.4), 0.3, '140,255,120', f.a * 0.8));
+    bgE(Z.lo, e.x + 2.5, e.y + 3.5, 0.9, 0.3, e.a, 'rgba(20,14,8,.18)');
+    bgBei(Z.hi, e.x, e.y + bob, e.a, h => {
+      bgL(h, -1, 0, 0.9, 0, 0.08, '#7a5a34');
+      h.fillStyle = '#c8a860';
+      h.beginPath();
+      h.moveTo(-0.9, 0);
+      h.lineTo(-1.5, -0.3);
+      h.lineTo(-1.45, 0.3);
+      h.fill();
+      bgE(h, -0.1, 0, 0.35, 0.3, 0, '#2a1e34');
+      bgL(h, -0.3, 0.2, -0.7, 0.35 + Math.sin(Z.t * 12) * 0.1, 0.18, '#2a1e34');
+      bgC(h, 0.15, 0, 0.32, '#1e1626');
+      bgC(h, 0.15, 0, 0.13, '#3a2a48');
+      bgC(h, 0.32, 0.05, 0.05, '#8ab868');
+    });
+    return auf || e.fk.length > 0;
+  }
+});
+
+/* Geisterzug: blasse Gestalten mit Laterne wandern langsam durch alles hindurch */
+regBeg('geisterzug', {
+  n: 'Geisterzug',
+  b: ['totes', 'sumpf'],
+  p: { totes: 0.1, sumpf: 0.05 },
+  wx: ['nebel', 'klar', 'regen', 'frost'],
+  start: O => Object.assign(O.quer(10), { m: [...Array(5 + rndBild(3))].map((_, k) => ({ u: -k * 1.3, v: Math.sin(k * 1.7) * 0.4, ph: k })) }),
+  schritt(e, Z) {
+    const auf = begFliegen(e, Z, 0.9, 0.05),
+      ca = Math.cos(e.a),
+      sa = Math.sin(e.a),
+      ein = Math.min(1, e.t / 4);
+    e.m.forEach((m, k) => {
+      const x = e.x + m.u * ca - m.v * sa,
+        y = e.y + m.u * sa + m.v * ca + Math.sin(Z.t * 1.5 + m.ph) * 0.12,
+        a = ein * (0.45 + 0.15 * Math.sin(Z.t * 2 + m.ph));
+      Z.hi.globalAlpha = a;
+      bgE(Z.hi, x, y, 0.32, 0.42, 0, '#d8e4ec');
+      bgL(Z.hi, x, y + 0.3, x - ca * 0.5, y + 0.55 - sa * 0.5, 0.3, '#c0ccd8');
+      bgC(Z.hi, x + ca * 0.08, y - 0.12, 0.2, '#e8f0f4');
+      bgC(Z.hi, x + ca * 0.12, y - 0.12, 0.11, '#5a6a7a');
+      Z.hi.globalAlpha = 1;
+      if (k === 0) bgGlanz(Z.hi, x + ca * 0.45, y + sa * 0.45, 1.3, '200,255,200', 0.4 * ein);
+    });
+    return auf || begDrin(e.x, e.y, 10);
+  }
+});
+
+/* Fledermäuse: ein flatternder Schwarm quer über die Karte */
+regBeg('fledermaeuse', {
+  n: 'Fledermausschwarm',
+  b: ['totes', 'sumpf', 'dschungel'],
+  p: { totes: 0.1, sumpf: 0.08, dschungel: 0.06 },
+  start: O => Object.assign(O.flug(10), { m: [...Array(12 + rndBild(8))].map(() => ({ u: begR(-5, 1), v: begR(-2.5, 2.5), ph: begR(0, 6), f: begR(14, 22) })) }),
+  schritt(e, Z) {
+    const auf = begFliegen(e, Z, 7, 0.4),
+      ca = Math.cos(e.a),
+      sa = Math.sin(e.a);
+    e.m.forEach(m => {
+      const x = e.x + m.u * ca - m.v * sa + Math.sin(Z.t * 5 + m.ph) * 0.5,
+        y = e.y + m.u * sa + m.v * ca + Math.cos(Z.t * 6 + m.ph) * 0.5,
+        w = Math.sin(Z.t * m.f + m.ph);
+      bgBei(Z.hi, x, y, e.a, h => {
+        h.fillStyle = '#1a1418';
+        h.beginPath();
+        h.moveTo(0.1, 0);
+        h.lineTo(-0.05, -0.45 * w);
+        h.lineTo(-0.15, -0.2 * w);
+        h.lineTo(-0.15, 0.2 * w);
+        h.lineTo(-0.05, 0.45 * w);
+        h.fill();
+        bgE(h, 0, 0, 0.14, 0.07, 0, '#2a2028');
+      });
+    });
+    return auf || begDrin(e.x, e.y, 8);
+  }
+});
+
+/* Phönix: Feuervogel zieht hoch über die Karte, Funken regnen hinter ihm */
+regBeg('phoenix', {
+  n: 'Phönix',
+  b: ['asche', 'wueste'],
+  p: { asche: 0.08, wueste: 0.04 },
+  start: O => Object.assign(O.flug(10), { fk: [] }),
+  schritt(e, Z) {
+    const auf = begFliegen(e, Z, 9, 0.15),
+      k = 0.7 + Math.sin(Z.t * 4) * 0.3;
+    if (zufallBild() < Z.dt * 50) e.fk.push({ x: e.x - Math.cos(e.a) * 1 + begR(-0.6, 0.6), y: e.y - Math.sin(e.a) * 1 + begR(-0.6, 0.6), a: 1, c: ['255,200,80', '255,140,40', '255,90,30'][rndBild(3)] });
+    e.fk = e.fk.filter(f => (f.a -= Z.dt * 0.8) > 0);
+    e.fk.forEach(f => bgGlanz(Z.hi, f.x, (f.y += Z.dt * 0.8), 0.45, f.c, f.a * 0.8));
+    bgGlanz(Z.hi, e.x, e.y, 3.2, '255,170,60', 0.35);
+    bgE(Z.lo, e.x + 3, e.y + 4.2, 1.6, 0.4, e.a, 'rgba(20,14,8,.16)');
+    bgBei(Z.hi, e.x, e.y, e.a, h => {
+      [-1, 1].forEach(s => begSchwinge(h, s, 1.9, k, '#e8602a', '#ffd060'));
+      [-0.3, 0, 0.3].forEach(v => bgL(h, -0.5, 0, -1.8, v + Math.sin(Z.t * 6 + v) * 0.15, 0.1, '#ffb040'));
+      bgE(h, 0, 0, 0.55, 0.22, 0, '#f08a30');
+      bgC(h, 0.55, 0, 0.18, '#ffd060');
+      bgL(h, 0.65, 0, 0.85, 0, 0.08, '#e8b830');
+    });
+    return auf || begDrin(e.x, e.y, 10) || e.fk.length > 0;
+  }
+});
+
 /* Autobattler · Ruhe, solange das Spielfeld nicht zu sehen ist (Leistung, Runde 3 – claude/leistung.md)
    Beim Kaufen, Rüsten, in Menüs oder wenn das Feld aus dem Bild gescrollt ist, liefen bisher Grafik-Engine (Takt mit
    bis zu 60 Bildern je Sekunde) und lebendige Karte (30 Bilder, je Bild zwei Leinwände zur Grafikkarte) unsichtbar weiter –
@@ -51421,6 +52469,271 @@ function gfxFinds(R) {
     L.addChild(s);
   }
 }
+
+/* Autobattler · Kleine Gebäude im Gelände je Landschaft (Florens, 10.12.2026: „auch gebäude“, claude/karten-details.md).
+   Ergänzt die Fundstücke (41-terrain-finds.js, FINDS): gleiche Form { k, b, w, ok, d }, gleiche feste Lage je Karte,
+   nur Bild. Gebäude stehen nicht mitten auf der freien Ebene, sondern an Wald, Feld, Dorf oder Wasser (Grasland bleibt
+   ruhig, Details nahe Geländestücken). Maße in Schritten, Licht von oben links. Neue Bauten: Eintrag unten anhängen. */
+
+/* Dach von oben: zwei Hälften (Licht/Schatten), Schlagschatten, optional Schnee */
+function bauDach(g, x, y, w, h, c1, c2, P, schnee) {
+  g.fillStyle = 'rgba(30,20,12,.4)';
+  g.fillRect((x - w / 2 + 0.3) * P, (y - h / 2 + 0.4) * P, w * P, h * P);
+  g.fillStyle = c1;
+  g.fillRect((x - w / 2) * P, (y - h / 2) * P, w * P, (h / 2) * P);
+  g.fillStyle = c2;
+  g.fillRect((x - w / 2) * P, y * P, w * P, (h / 2) * P);
+  g.fillStyle = 'rgba(255,255,255,.18)';
+  g.fillRect((x - w / 2) * P, (y - 0.04) * P, w * P, 0.08 * P);
+  if (schnee) {
+    g.fillStyle = 'rgba(246,250,252,.9)';
+    g.fillRect((x - w / 2) * P, (y - h / 2) * P, w * P, h * 0.4 * P);
+  }
+}
+const bauRect = (g, x, y, w, h, c, P) => {
+  g.fillStyle = c;
+  g.fillRect(x * P, y * P, w * P, h * P);
+};
+
+FINDS.push(
+  {
+    k: 'Wegkapelle',
+    b: ['gras', 'bluete', 'herbst', 'heide'],
+    w: 0.8,
+    ok: C => C.open && (C.nearF || C.nearField),
+    d: (g, x, y, r, P, C) => {
+      bauDach(g, x, y, 1.5, 2.2, '#a85a3a', '#8a4430', P);
+      /* Glockenturm vorn mit Spitzdach und Kreuz */
+      bauRect(g, x - 0.45, y - 1.75, 0.9, 0.8, '#a49c8c', P);
+      fdC(g, x, y - 1.35, 0.32, '#6a5a4a', P);
+      fdC(g, x - 0.08, y - 1.43, 0.15, '#8a7a68', P);
+      fdL(g, x, y - 1.75, x, y - 2.25, 0.07, '#d8c890', P);
+      fdL(g, x - 0.15, y - 2.08, x + 0.15, y - 2.08, 0.07, '#d8c890', P);
+      fdC(g, x + 1.1, y + 0.9, 0.18, '#b0aa9c', P);
+    }
+  },
+  {
+    k: 'Bauernkate mit Garten',
+    b: ['gras', 'bluete', 'herbst'],
+    w: 1,
+    ok: C => C.open && C.nearField,
+    d: (g, x, y, r, P) => {
+      /* Garten mit Beeten und Zaun */
+      bauRect(g, x - 0.2, y - 1.1, 2.2, 2.2, '#6a5a34', P);
+      for (let k = 0; k < 4; k++) bauRect(g, x + 0.05, y - 0.95 + k * 0.52, 1.75, 0.26, ['#4a7a34', '#5a8a3a', '#8a7a3a', '#4a7a34'][(k + ((r * 4) | 0)) % 4], P);
+      g.strokeStyle = '#8a6a44';
+      g.lineWidth = 0.07 * P;
+      g.strokeRect((x - 0.2) * P, (y - 1.1) * P, 2.2 * P, 2.2 * P);
+      /* Kate mit Strohdach */
+      bauDach(g, x - 1.2, y, 1.6, 1.7, '#c8a860', '#a8884a', P);
+      fdC(g, x - 1.6, y - 0.45, 0.14, '#6a6058', P);
+    }
+  },
+  {
+    k: 'Ziehbrunnen',
+    b: ['gras', 'bluete', 'herbst', 'steppe', 'wueste', 'heide'],
+    w: 0.8,
+    ok: C => C.open && (C.nearV || C.nearField || C.sand),
+    d: (g, x, y, r, P, C) => {
+      fdC(g, x + 0.2, y + 0.25, 0.65, SHD, P);
+      fdC(g, x, y, 0.6, C.sand ? '#b89a6a' : '#8c8476', P);
+      fdC(g, x, y, 0.38, '#1e2a30', P);
+      fdC(g, x - 0.08, y - 0.08, 0.12, 'rgba(140,190,220,.5)', P);
+      fdL(g, x - 0.7, y, x + 0.7, y, 0.1, '#6a5034', P);
+      fdL(g, x + 0.7, y, x + 1.4, y - 1.1, 0.08, '#7a5a3a', P);
+      fdC(g, x + 0.25, y + 0.05, 0.12, '#5a4028', P);
+    }
+  },
+  {
+    k: 'Turmruine',
+    b: ['gras', 'herbst', 'heide', 'winter', 'steppe', 'totes', 'asche', 'sumpf'],
+    w: 0.6,
+    ok: C => C.open && C.h > 0.25,
+    d: (g, x, y, r, P, C) => {
+      fdC(g, x + 0.35, y + 0.45, 1.3, SHD, P);
+      const st = C.bio === 'asche' ? ['#4a4440', '#5e5650'] : ['#8c8476', '#a49c8c'];
+      /* Mauerring, an einer Seite eingestürzt */
+      g.strokeStyle = st[0];
+      g.lineWidth = 0.5 * P;
+      g.beginPath();
+      g.arc(x * P, y * P, 0.95 * P, r * 6, r * 6 + 4.6);
+      g.stroke();
+      g.strokeStyle = st[1];
+      g.lineWidth = 0.2 * P;
+      g.beginPath();
+      g.arc((x - 0.05) * P, (y - 0.07) * P, 1.05 * P, r * 6 + 0.3, r * 6 + 4.2);
+      g.stroke();
+      fdC(g, x, y, 0.65, C.snow ? '#e8eef2' : '#5a5a3a', P);
+      /* Trümmer, wo die Mauer fehlt */
+      const a = r * 6 + 5.4;
+      for (let k = 0; k < 5; k++) fdC(g, x + Math.cos(a + k * 0.2) * (1.2 + k * 0.25), y + Math.sin(a + k * 0.2) * (1.2 + k * 0.25), 0.22 - k * 0.02, st[k % 2], P);
+      if (C.snow) fdE(g, x - 0.3, y - 0.5, 0.5, 0.2, 0.6, 'rgba(246,250,252,.9)', P);
+    }
+  },
+  {
+    k: 'Köhlermeiler',
+    b: ['herbst', 'gras', 'heide', 'winter'],
+    w: 0.7,
+    ok: C => C.open && C.nearF,
+    d: (g, x, y, r, P, C) => {
+      fdC(g, x + 0.25, y + 0.3, 1.1, SHD, P);
+      fdC(g, x, y, 1.05, '#3a3430', P);
+      fdC(g, x - 0.2, y - 0.2, 0.7, '#4a443e', P);
+      fdC(g, x, y, 0.18, '#d8602a', P);
+      fdC(g, x, y, 0.08, '#ffc060', P);
+      /* Holzstoß und Hütte */
+      for (let k = 0; k < 4; k++) fdL(g, x + 1.3, y + 0.5 + k * 0.18, x + 2.1, y + 0.5 + k * 0.18, 0.15, k % 2 ? '#8a6a44' : '#7a5a3a', P);
+      bauDach(g, x - 1.7, y + 0.5, 1, 1.1, '#6a5a3a', '#5a4a2e', P, C.snow);
+    }
+  },
+  {
+    k: 'Jurte',
+    b: ['steppe'],
+    w: 1.4,
+    ok: C => C.open,
+    d: (g, x, y, r, P) => {
+      fdC(g, x + 0.25, y + 0.35, 1.15, SHD, P);
+      fdC(g, x, y, 1.1, '#d8ccb0', P);
+      fdC(g, x - 0.15, y - 0.15, 0.75, '#e8dec6', P);
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * 6.283;
+        fdL(g, x + Math.cos(a) * 0.25, y + Math.sin(a) * 0.25, x + Math.cos(a) * 1.05, y + Math.sin(a) * 1.05, 0.05, '#9a2c34', P);
+      }
+      fdC(g, x, y, 0.25, '#5a4a3a', P);
+      /* Pfosten mit Pferd */
+      fdC(g, x + 1.6, y - 0.6, 0.08, '#5a4028', P);
+      fdE(g, x + 1.9, y - 0.2, 0.45, 0.17, 1.2, '#8a5a32', P);
+      fdC(g, x + 2.05, y + 0.22, 0.12, '#7a4a28', P);
+    }
+  },
+  {
+    k: 'Verschneite Blockhütte',
+    b: ['winter'],
+    w: 1.2,
+    ok: C => C.open && (C.nearF || C.nearV),
+    d: (g, x, y, r, P) => {
+      bauDach(g, x, y, 2, 1.6, '#6a4a2e', '#5a3e26', P, true);
+      g.fillStyle = 'rgba(246,250,252,.85)';
+      g.fillRect((x - 1) * P, (y + 0.1) * P, 2 * P, 0.5 * P);
+      fdC(g, x + 0.6, y - 0.5, 0.15, '#4a4440', P);
+      for (let k = 0; k < 3; k++) fdL(g, x - 1.4, y - 0.6 + k * 0.2, x - 1.4, y + 0.6 + k * 0.2, 0.17, '#7a5a3a', P);
+      fdE(g, x - 1.4, y - 0.7, 0.22, 0.1, 0, '#f4f8fa', P);
+      /* Spuren im Schnee */
+      for (let k = 0; k < 4; k++) fdC(g, x + 0.2 + k * 0.4, y + 1.1 + (k % 2) * 0.15, 0.07, 'rgba(120,140,160,.4)', P);
+    }
+  },
+  {
+    k: 'Lehmhaus',
+    b: ['wueste'],
+    w: 1.2,
+    ok: C => C.open,
+    d: (g, x, y, r, P) => {
+      bauRect(g, x - 0.9 + 0.3, y - 0.8 + 0.4, 1.8, 1.6, 'rgba(60,40,20,.35)', P);
+      bauRect(g, x - 0.9, y - 0.8, 1.8, 1.6, '#c89a64', P);
+      bauRect(g, x - 0.75, y - 0.65, 1.5, 1.3, '#d8ac74', P);
+      bauRect(g, x - 0.9, y - 0.8, 1.8, 0.12, '#e8c08a', P);
+      /* Treppe aufs Dach, Krüge, Sonnensegel */
+      for (let k = 0; k < 3; k++) bauRect(g, x + 0.9, y + 0.2 + k * 0.2, 0.4 - k * 0.1, 0.16, '#b08854', P);
+      fdC(g, x - 1.15, y + 0.5, 0.17, '#a85a34', P);
+      fdC(g, x - 1.2, y + 0.85, 0.14, '#b86a3c', P);
+      g.fillStyle = 'rgba(176,52,48,.85)';
+      g.fillRect((x - 0.6) * P, (y - 0.5) * P, 0.7 * P, 0.6 * P);
+    }
+  },
+  {
+    k: 'Pfahlhaus',
+    b: ['sumpf', 'dschungel'],
+    w: 1.4,
+    ok: C => C.shore || (C.water && C.d < 0.8),
+    d: (g, x, y, r, P) => {
+      fdE(g, x + 0.3, y + 0.4, 1.2, 0.9, 0, 'rgba(10,20,20,.35)', P);
+      for (const [a, b] of [[-0.8, -0.6], [0.8, -0.6], [-0.8, 0.6], [0.8, 0.6]]) fdC(g, x + a, y + b, 0.1, '#3a2a1a', P);
+      /* Steg und Schilfdach */
+      fdL(g, x, y + 0.6, x + Math.cos(r * 6) * 2.2, y + 0.6 + Math.abs(Math.sin(r * 6)) * 1.5, 0.3, '#6a5034', P);
+      fdE(g, x, y, 1.05, 0.85, 0, '#8a7a44', P);
+      fdE(g, x - 0.15, y - 0.15, 0.7, 0.55, 0, '#a8985a', P);
+      fdC(g, x, y, 0.15, '#5a4a2a', P);
+      fdE(g, x + 1.2, y + 1.3, 0.55, 0.18, 0.4, '#4a3a24', P);
+    }
+  },
+  {
+    k: 'Gruft',
+    b: ['totes', 'heide', 'sumpf'],
+    w: 0.9,
+    ok: C => C.open,
+    d: (g, x, y, r, P) => {
+      bauDach(g, x, y, 1.6, 2, '#6a6a70', '#55555c', P);
+      bauRect(g, x - 0.35, y + 1, 0.7, 0.3, '#2a2a2e', P);
+      fdL(g, x, y - 0.95, x, y - 0.55, 0.08, '#8a8a90', P);
+      /* Grabsteine ringsum, schief */
+      for (let k = 0; k < 6; k++) {
+        const a = k * 1.05 + r * 2,
+          gx = x + Math.cos(a) * 1.9,
+          gy = y + Math.sin(a) * 1.7;
+        fdE(g, gx + 0.08, gy + 0.12, 0.2, 0.1, 0, SHD, P);
+        fdE(g, gx, gy, 0.18, 0.1, a * 0.3, k % 2 ? '#8a8a8e' : '#9a9a9e', P);
+      }
+    }
+  },
+  {
+    k: 'Galgen',
+    b: ['totes', 'heide', 'asche'],
+    w: 0.6,
+    ok: C => C.open && C.h > 0.15,
+    d: (g, x, y, r, P) => {
+      fdE(g, x + 0.1, y + 0.6, 0.75, 0.14, 0.2, SHD, P);
+      fdL(g, x - 0.6, y + 0.5, x - 0.6, y - 1, 0.14, '#4a3828', P);
+      fdL(g, x - 0.7, y - 0.95, x + 0.6, y - 0.95, 0.12, '#4a3828', P);
+      fdL(g, x - 0.6, y - 0.4, x - 0.15, y - 0.95, 0.07, '#4a3828', P);
+      fdL(g, x + 0.45, y - 0.95, x + 0.45, y - 0.45, 0.04, '#b8a070', P);
+      fdC(g, x + 0.45, y - 0.42, 0.07, '#b8a070', P);
+      fdC(g, x + 1.1, y - 0.3, 0.14, '#1c1a1e', P);
+    }
+  },
+  {
+    k: 'Götzenstatue',
+    b: ['dschungel'],
+    w: 1.2,
+    ok: C => C.open || C.nearF,
+    d: (g, x, y, r, P) => {
+      /* gestufter Sockel, bemoost */
+      bauRect(g, x - 1.3 + 0.3, y - 1.1 + 0.4, 2.6, 2.2, 'rgba(20,30,10,.35)', P);
+      bauRect(g, x - 1.3, y - 1.1, 2.6, 2.2, '#7a7a64', P);
+      bauRect(g, x - 0.95, y - 0.8, 1.9, 1.6, '#8e8e74', P);
+      bauRect(g, x - 0.6, y - 0.5, 1.2, 1, '#a0a084', P);
+      fdC(g, x - 1, y + 0.8, 0.35, 'rgba(70,120,40,.75)', P);
+      fdC(g, x + 0.9, y - 0.7, 0.28, 'rgba(70,120,40,.7)', P);
+      /* Kopf des Götzen mit Augen */
+      fdC(g, x, y, 0.42, '#6a6a56', P);
+      fdC(g, x - 0.06, y - 0.06, 0.32, '#82826a', P);
+      fdC(g, x - 0.13, y - 0.05, 0.06, '#2ad0a0', P);
+      fdC(g, x + 0.13, y - 0.05, 0.06, '#2ad0a0', P);
+    }
+  },
+  {
+    k: 'Verkohlte Hütte',
+    b: ['asche', 'totes'],
+    w: 1,
+    ok: C => C.open,
+    d: (g, x, y, r, P) => {
+      bauRect(g, x - 1 + 0.25, y - 0.8 + 0.35, 2, 1.6, 'rgba(10,8,6,.35)', P);
+      bauRect(g, x - 1, y - 0.8, 2, 1.6, '#2a2624', P);
+      g.strokeStyle = '#4a4440';
+      g.lineWidth = 0.18 * P;
+      g.beginPath();
+      g.moveTo((x - 1) * P, (y + 0.4) * P);
+      g.lineTo((x - 1) * P, (y - 0.8) * P);
+      g.lineTo((x + 0.6) * P, (y - 0.8) * P);
+      g.moveTo((x + 1) * P, (y - 0.3) * P);
+      g.lineTo((x + 1) * P, (y + 0.8) * P);
+      g.lineTo((x - 0.2) * P, (y + 0.8) * P);
+      g.stroke();
+      fdL(g, x - 0.7, y - 0.5, x + 0.6, y + 0.4, 0.14, '#1a1614', P);
+      fdL(g, x - 0.4, y + 0.5, x + 0.5, y - 0.4, 0.12, '#1e1a18', P);
+      fdC(g, x + 0.2, y + 0.1, 0.1, '#c8502a', P);
+    }
+  }
+);
 
 /* Autobattler · Besondere Schlachtfelder: Ort und Stimmung ins Bild bringen.
    Der Ort (S.map.hsite, 33-heroes) kommt als eigenes Bild in die Fundstück-Ebene. Liegt er auf seiner eigenen Karte
