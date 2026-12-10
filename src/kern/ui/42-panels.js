@@ -270,7 +270,7 @@ function renderDraft(B) {
       ? S.booster
           .map(
             (it, i) =>
-              `<button class="pki${S.pend === i ? ' sel' : ''}${S.dinf === i ? ' open' : ''}${!B || !canTake(it) ? ' dim' : ''}${it.type === 'st' && want.has(it.k) ? ' want' : ''}${it.type === 'st' && isRare(it) ? ' rare' : ''}" data-a="boost" data-v="${i}">${it.type === 'st' && want.has(it.k) ? `<span class="wantm" title="fehlt einer gemerkten Einheit">${bmSVG()}</span>` : ''}<span class="pic">${itemSVG(it)}</span><span><strong>${itName(it)}</strong>${pkShort(it)}<span class="pinf" data-a="dinf" data-v="${i}">${S.dinf === i ? '× weniger' : 'ⓘ mehr'}</span>${S.dinf === i ? hint(it) : ''}</span></button>`
+              `<button class="pki${S.pend === i ? ' sel' : ''}${S.dinf === i ? ' open' : ''}${!B || !canTake(it) ? ' dim' : ''}${it.type === 'st' && want.has(it.k) ? ' want' : ''}${it.type === 'st' && isRare(it) ? ' rare' : ''}${pkFarbe(it)}" data-a="boost" data-v="${i}">${it.type === 'st' && want.has(it.k) ? `<span class="wantm" title="fehlt einer gemerkten Einheit">${bmSVG()}</span>` : ''}<span class="pic">${itemSVG(it)}</span><span><strong>${itName(it)}</strong>${pkShort(it)}<span class="pinf" data-a="dinf" data-v="${i}">${S.dinf === i ? '× weniger' : 'ⓘ mehr'}</span>${S.dinf === i ? hint(it) : ''}</span></button>`
           )
           .join('')
       : S.mp && S.picks > 0
@@ -279,6 +279,9 @@ function renderDraft(B) {
     (S.picks > 0 && S.ai && S.ai.length ? foesHTML() : '');
   pkEven();
 }
+/* Draft-Kacheln in der Farbe ihres Steins (Florens, 10.12.): Klasse stf und --stc = Farbe aus RES (Stein-Paket).
+   Die Tönung selbst steht in css/stil/09-steine-erfahrung.css. Nur Steine – Helden und Gegenstände bleiben schieferfarben. */
+const pkFarbe = it => (it.type === 'st' && RES[it.k] ? ` stf" style="--stc:${RES[it.k].c}` : '');
 /* Draft-Kacheln gleich groß (Florens, 3.12.): Die vollste Kachel gibt die Höhe aller Reihen vor (--pkh); nur eine
    aufgeklappte Kachel („mehr“) darf höher sein. Gemessen wird einmal vor dem nächsten Bild. */
 function pkEven() {

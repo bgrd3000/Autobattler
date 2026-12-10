@@ -9916,6 +9916,30 @@ body[data-bt='gear'] #fbBtn {
   color: var(--gut-h);
   margin: 0 0 12px;
 }
+/* Draft-Kacheln in der Farbe ihres Steins (Florens, 10.12., claude/draft-steinfarben.md): --stc setzt pkFarbe
+   (42-panels.js). Die Tönung liegt als eigene Schicht über dem Kartenbild (border-image … fill) und unter der Schrift:
+   isolation macht die Kachel zur Stapel-Ebene, z-index -1 legt ::before zwischen Rahmenbild und Inhalt. Dezent, damit
+   die Pergament-Schrift lesbar bleibt; ein Farbsaum links macht auch dunkle Steine (Pulver, Leere) erkennbar.
+   Die Größe der Kachel ändert sich nicht (absolut, inset 0). */
+.pki.stf {
+  isolation: isolate;
+}
+.pki.stf::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--stc) 26%, transparent),
+    color-mix(in srgb, var(--stc) 12%, transparent) 70%
+  );
+  box-shadow:
+    inset 3px 0 0 color-mix(in srgb, var(--stc) 85%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--stc) 40%, transparent);
+}
+
 </style>
     <style>
 /* ═══ PC: ganze Breite und Karte über die ganze Höhe ═══ */
@@ -53773,7 +53797,7 @@ function renderDraft(B) {
       ? S.booster
           .map(
             (it, i) =>
-              `<button class="pki${S.pend === i ? ' sel' : ''}${S.dinf === i ? ' open' : ''}${!B || !canTake(it) ? ' dim' : ''}${it.type === 'st' && want.has(it.k) ? ' want' : ''}${it.type === 'st' && isRare(it) ? ' rare' : ''}" data-a="boost" data-v="${i}">${it.type === 'st' && want.has(it.k) ? `<span class="wantm" title="fehlt einer gemerkten Einheit">${bmSVG()}</span>` : ''}<span class="pic">${itemSVG(it)}</span><span><strong>${itName(it)}</strong>${pkShort(it)}<span class="pinf" data-a="dinf" data-v="${i}">${S.dinf === i ? '× weniger' : 'ⓘ mehr'}</span>${S.dinf === i ? hint(it) : ''}</span></button>`
+              `<button class="pki${S.pend === i ? ' sel' : ''}${S.dinf === i ? ' open' : ''}${!B || !canTake(it) ? ' dim' : ''}${it.type === 'st' && want.has(it.k) ? ' want' : ''}${it.type === 'st' && isRare(it) ? ' rare' : ''}${pkFarbe(it)}" data-a="boost" data-v="${i}">${it.type === 'st' && want.has(it.k) ? `<span class="wantm" title="fehlt einer gemerkten Einheit">${bmSVG()}</span>` : ''}<span class="pic">${itemSVG(it)}</span><span><strong>${itName(it)}</strong>${pkShort(it)}<span class="pinf" data-a="dinf" data-v="${i}">${S.dinf === i ? '× weniger' : 'ⓘ mehr'}</span>${S.dinf === i ? hint(it) : ''}</span></button>`
           )
           .join('')
       : S.mp && S.picks > 0
@@ -53782,6 +53806,9 @@ function renderDraft(B) {
     (S.picks > 0 && S.ai && S.ai.length ? foesHTML() : '');
   pkEven();
 }
+/* Draft-Kacheln in der Farbe ihres Steins (Florens, 10.12.): Klasse stf und --stc = Farbe aus RES (Stein-Paket).
+   Die Tönung selbst steht in css/stil/09-steine-erfahrung.css. Nur Steine – Helden und Gegenstände bleiben schieferfarben. */
+const pkFarbe = it => (it.type === 'st' && RES[it.k] ? ` stf" style="--stc:${RES[it.k].c}` : '');
 /* Draft-Kacheln gleich groß (Florens, 3.12.): Die vollste Kachel gibt die Höhe aller Reihen vor (--pkh); nur eine
    aufgeklappte Kachel („mehr“) darf höher sein. Gemessen wird einmal vor dem nächsten Bild. */
 function pkEven() {
