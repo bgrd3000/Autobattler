@@ -16,9 +16,9 @@ regVolkTeil('zw', {
   charaktere: {
     zZF: { fac: 'zw', n: 'Schildwart', rk: 1, need: ['t', 'h'], ic: 'u-lance', fx: { arm: 1 } },
     zPM: { fac: 'zw', n: 'Donnermeister', rk: 2, need: ['p', 'k'], ic: 'u-cannon', fx: { atk: 1, ench: 'f' } },
-    zIN: { fac: 'zw', n: 'Maschinenmeister', rk: 2, need: ['t', 'p'], ic: 'u-gear', fx: { rward: 1, th: 1 } },
+    zIN: { fac: 'zw', n: 'Maschinenmeister', rk: 2, need: ['t', 'o'], ic: 'u-gear', fx: { rward: 1, th: 1 } },
     zKP: { fac: 'zw', n: 'Eisenbrecher', rk: 2, need: ['e', 't'], ic: 'ic-HE', fx: { atk: 2, hpP: 10 } },
-    zFH: { fac: 'zw', n: 'Thain', rk: 3, gen: 1, need: ['s', 't'], ic: 'ic-GE', fx: { aura: 1 } }
+    zFH: { fac: 'zw', n: 'Thain', rk: 3, gen: 1, need: ['s', 'c'], ic: 'ic-GE', fx: { aura: 1 } }
   },
   /* Helden (33-heroes.js): hf Volk, base Charakter als Vorlage, fx Wirkung, art eigenes Artefakt */
   helden: {

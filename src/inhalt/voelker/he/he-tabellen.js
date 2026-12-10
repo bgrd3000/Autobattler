@@ -16,8 +16,8 @@ regVolkTeil('he', {
   charaktere: {
     hRM: { fac: 'he', n: 'Pikenmeisterin', rk: 1, need: ['h', 's'], ic: 'u-lance', fx: { arm: 1 } },
     hBM: { fac: 'he', n: 'Sonnenbüchsner', rk: 2, need: ['p', 'k'], ic: 'u-cannon', fx: { atk: 1, vis: 1 } },
-    hFC: { fac: 'he', n: 'Klingentänzerin', rk: 2, need: ['l', 's'], ic: 'u-hood', fx: { atk: 2, ini: 2 } },
-    hLM: { fac: 'he', n: 'Lichtmagierin', rk: 2, need: ['a', 'k'], ic: 'ic-MA', fx: { bolt: 2 } },
+    hFC: { fac: 'he', n: 'Klingentänzerin', rk: 2, need: ['n', 's'], ic: 'u-hood', fx: { atk: 2, ini: 2 } },
+    hLM: { fac: 'he', n: 'Lichtmagierin', rk: 2, need: ['a', 'c'], ic: 'ic-MA', fx: { bolt: 2 } },
     hMS: { fac: 'he', n: 'Hochprinz', rk: 3, gen: 1, need: ['s', 'k'], ic: 'ic-GE', fx: { aura: 1 } }
   },
   /* Helden (33-heroes.js): hf Volk, base Charakter als Vorlage, fx Wirkung, art eigenes Artefakt */

@@ -13,7 +13,7 @@ regVolkTeil('de', {
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
   charaktere: {
     eLO: { fac: 'de', n: 'Schattenwächterin', rk: 1, need: ['h', 't'], ic: 'ic-SI', fx: { arm: 1 } },
-    eZA: { fac: 'de', n: 'Hexenzauberin', rk: 2, need: ['a', 'k'], ic: 'ic-MA', fx: { bolt: 2 } },
+    eZA: { fac: 'de', n: 'Hexenzauberin', rk: 2, need: ['a', 'p'], ic: 'ic-MA', fx: { bolt: 2 } },
     eHR: { fac: 'de', n: 'Klingenschwester', rk: 2, need: ['l', 's'], ic: 'ic-HE', fx: { atk: 2, hpP: 10 } },
     eSE: { fac: 'de', n: 'Blutseherin', rk: 2, need: ['s', 'u'], ic: 'u-star', fx: { rward: 1, vis: 1 } },
     eST: { fac: 'de', n: 'Schattenfürstin', rk: 3, gen: 1, need: ['s', 'a'], ic: 'ic-GE', fx: { aura: 1 } }

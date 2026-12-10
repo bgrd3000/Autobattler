@@ -14603,7 +14603,7 @@ regEinheiten('ba', {
     bRE: { r: 'lo', role: 'leicht', fm: 'wedge', n: 'Steppenreiter', fac: 'ba', tier: 1, hp: 28, atk: 5, arm: 2, ini: 6, val: 2, spd: 7, cls: 'cav', tr: 30, rk: 2, sym: 'ic-LK', meta: ['recon'], charge: 1, vis: 4, lpm: 0.93, den: 5, dis: 5, wp: 'spear', bd: 'cav' },
     bHU: { r: 'cl', role: 'leicht', fm: 'line', n: 'Kriegshunde', fac: 'ba', tier: 1, hp: 28, atk: 6, arm: 0, ini: 7, val: 3, spd: 9, cls: 'beast', tr: 27, rk: 3, sym: 'ic-HU', meta: ['scent'], hunt: 2, vis: 3, lpm: 1.04, den: 3, dis: 1 },
     bSC: { r: 'cu', role: 'magier', fm: 'line', waffe: 'staff', n: 'Knochenschamane', fac: 'ba', tier: 1, hp: 17, atk: 2, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 18, rk: 3, sym: 'ic-KL', meta: ['morale'], heal: 5, lpm: 0.92, den: 2, dis: 3 },
-    bSP: { r: 'hl', role: 'speere', fm: 'line', bild: 'spear+shield', tier: 1, n: 'Speerträger', fac: 'ba', meta: ['camp'], hp: 42, atk: 3, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 48, rk: 4, sym: 'u-lance', pike: 2, wp: 'spear', dx: 'Krieger mit Eschenspeer und Rundschild', lpm: 0.88, den: 3, dis: 3 }
+    bSP: { r: 'hn', role: 'speere', fm: 'line', bild: 'spear+shield', tier: 1, n: 'Speerträger', fac: 'ba', meta: ['camp'], hp: 42, atk: 3, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 48, rk: 4, sym: 'u-lance', pike: 2, wp: 'spear', dx: 'Krieger mit Eschenspeer und Rundschild', lpm: 0.88, den: 3, dis: 3 }
   },
   /* Kombinationen · Stufe 2: par = Eltern */
   stufe2: {
@@ -14649,7 +14649,7 @@ regVolkTeil('ba', {
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
   charaktere: {
     bRF: { fac: 'ba', n: 'Sippenführer', rk: 1, need: ['l', 't'], ic: 'u-axe', fx: { atk: 1 } },
-    bSA: { fac: 'ba', n: 'Geisterschamane', rk: 2, need: ['u', 'c'], ic: 'ic-KL', fx: { heal: 2 } },
+    bSA: { fac: 'ba', n: 'Geisterschamane', rk: 2, need: ['u', 'p'], ic: 'ic-KL', fx: { heal: 2 } },
     bRK: { fac: 'ba', n: 'Blutrecke', rk: 2, need: ['c', 'a'], ic: 'ic-HE', fx: { atk: 2, hpP: 10, ls: true } },
     bTM: {
       fac: 'ba',
@@ -14854,7 +14854,7 @@ regVolkTeil('de', {
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
   charaktere: {
     eLO: { fac: 'de', n: 'Schattenwächterin', rk: 1, need: ['h', 't'], ic: 'ic-SI', fx: { arm: 1 } },
-    eZA: { fac: 'de', n: 'Hexenzauberin', rk: 2, need: ['a', 'k'], ic: 'ic-MA', fx: { bolt: 2 } },
+    eZA: { fac: 'de', n: 'Hexenzauberin', rk: 2, need: ['a', 'p'], ic: 'ic-MA', fx: { bolt: 2 } },
     eHR: { fac: 'de', n: 'Klingenschwester', rk: 2, need: ['l', 's'], ic: 'ic-HE', fx: { atk: 2, hpP: 10 } },
     eSE: { fac: 'de', n: 'Blutseherin', rk: 2, need: ['s', 'u'], ic: 'u-star', fx: { rward: 1, vis: 1 } },
     eST: { fac: 'de', n: 'Schattenfürstin', rk: 3, gen: 1, need: ['s', 'a'], ic: 'ic-GE', fx: { aura: 1 } }
@@ -15004,7 +15004,7 @@ regEinheiten('zw', {
   volk: { n: 'Zwerge', d: 'Pulver, Armbrust und Maschinen. Langsam, zäh, mit großer Reichweite.', dis: 1 },
   /* Grundeinheiten: r = Rezept (zwei Rohstoffe) */
   grund: {
-    zHB: { r: 'eh', role: 'speere', fm: 'line', n: 'Hellebardiere', fac: 'zw', tier: 1, hp: 49, atk: 5, arm: 1, ini: 3, val: 3, spd: 3.5, cls: 'heavy', tr: 45, rk: 5, sym: 'u-lance', meta: ['camp'], pike: 3, lpm: 1.08, den: 5, dis: 7, wp: 'pike', bd: 'hvy' },
+    zHB: { r: 'el', role: 'speere', fm: 'line', n: 'Hellebardiere', fac: 'zw', tier: 1, hp: 49, atk: 5, arm: 1, ini: 3, val: 3, spd: 3.5, cls: 'heavy', tr: 45, rk: 5, sym: 'u-lance', meta: ['camp'], pike: 3, lpm: 1.08, den: 5, dis: 7, wp: 'pike', bd: 'hvy' },
     zRA: { r: 'hn', role: 'schuetzen', fm: 'line', waffe: 'xbow', n: 'Repetierarmbrust', fac: 'zw', tier: 1, hp: 17, atk: 1, arm: 0, ini: 4, val: 2, spd: 4, cls: 'foot', tr: 45, rk: 4, sym: 'u-crossbow', meta: ['hunt'], rng: 2.2, volley: 1, vis: 3, lpm: 0.37, den: 2, dis: 5 },
     zKA: { r: 'ep', role: 'artillerie', fm: 'line', n: 'Bronzekanone', fac: 'zw', tier: 1, hp: 10, atk: 4, arm: 0, ini: 1, val: 4, spd: 2.5, cls: 'siege', tr: 4, rk: 1, sym: 'u-cannon', meta: ['siege'], line: 5, thru: 1, crush: 1, lpm: 2.52, den: 1, dis: 4, vis: 5 },
     zMO: { r: 'tu', role: 'magier', fm: 'line', waffe: 'staff', n: 'Runenpriester', fac: 'zw', tier: 1, hp: 25, atk: 2, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 18, rk: 3, sym: 'u-fist', meta: ['morale'], heal: 3, lpm: 1.37, den: 2, dis: 5 },
@@ -15056,9 +15056,9 @@ regVolkTeil('zw', {
   charaktere: {
     zZF: { fac: 'zw', n: 'Schildwart', rk: 1, need: ['t', 'h'], ic: 'u-lance', fx: { arm: 1 } },
     zPM: { fac: 'zw', n: 'Donnermeister', rk: 2, need: ['p', 'k'], ic: 'u-cannon', fx: { atk: 1, ench: 'f' } },
-    zIN: { fac: 'zw', n: 'Maschinenmeister', rk: 2, need: ['t', 'p'], ic: 'u-gear', fx: { rward: 1, th: 1 } },
+    zIN: { fac: 'zw', n: 'Maschinenmeister', rk: 2, need: ['t', 'o'], ic: 'u-gear', fx: { rward: 1, th: 1 } },
     zKP: { fac: 'zw', n: 'Eisenbrecher', rk: 2, need: ['e', 't'], ic: 'ic-HE', fx: { atk: 2, hpP: 10 } },
-    zFH: { fac: 'zw', n: 'Thain', rk: 3, gen: 1, need: ['s', 't'], ic: 'ic-GE', fx: { aura: 1 } }
+    zFH: { fac: 'zw', n: 'Thain', rk: 3, gen: 1, need: ['s', 'c'], ic: 'ic-GE', fx: { aura: 1 } }
   },
   /* Helden (33-heroes.js): hf Volk, base Charakter als Vorlage, fx Wirkung, art eigenes Artefakt */
   helden: {
@@ -15278,7 +15278,7 @@ regVolkTeil('or', {
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
   charaktere: {
     oKA: { fac: 'or', n: 'Eisenvogt', rk: 1, need: ['e', 't'], ic: 'ic-SI', fx: { arm: 1 } },
-    oBT: { fac: 'or', n: 'Bannerork', rk: 2, need: ['n', 's'], ic: 'u-banner2', fx: { rward: 1, hpP: 5 } },
+    oBT: { fac: 'or', n: 'Bannerork', rk: 2, need: ['p', 's'], ic: 'u-banner2', fx: { rward: 1, hpP: 5 } },
     oHM: {
       fac: 'or',
       n: 'Keilermeister',
@@ -15481,8 +15481,8 @@ regVolkTeil('he', {
   charaktere: {
     hRM: { fac: 'he', n: 'Pikenmeisterin', rk: 1, need: ['h', 's'], ic: 'u-lance', fx: { arm: 1 } },
     hBM: { fac: 'he', n: 'Sonnenbüchsner', rk: 2, need: ['p', 'k'], ic: 'u-cannon', fx: { atk: 1, vis: 1 } },
-    hFC: { fac: 'he', n: 'Klingentänzerin', rk: 2, need: ['l', 's'], ic: 'u-hood', fx: { atk: 2, ini: 2 } },
-    hLM: { fac: 'he', n: 'Lichtmagierin', rk: 2, need: ['a', 'k'], ic: 'ic-MA', fx: { bolt: 2 } },
+    hFC: { fac: 'he', n: 'Klingentänzerin', rk: 2, need: ['n', 's'], ic: 'u-hood', fx: { atk: 2, ini: 2 } },
+    hLM: { fac: 'he', n: 'Lichtmagierin', rk: 2, need: ['a', 'c'], ic: 'ic-MA', fx: { bolt: 2 } },
     hMS: { fac: 'he', n: 'Hochprinz', rk: 3, gen: 1, need: ['s', 'k'], ic: 'ic-GE', fx: { aura: 1 } }
   },
   /* Helden (33-heroes.js): hf Volk, base Charakter als Vorlage, fx Wirkung, art eigenes Artefakt */
@@ -18489,7 +18489,7 @@ const volkOfU = o => {
     },
     chars: {
       gGG: { fac: 'gr', n: 'Grabgärtner', rk: 1, need: ['h', 'u'], ic: 'u-leafstaff', fx: { arm: 1 } },
-      gSH: { fac: 'gr', n: 'Sporenhexe', rk: 2, need: ['u', 'k'], ic: 'ic-MA', fx: { bolt: 2 } },
+      gSH: { fac: 'gr', n: 'Sporenhexe', rk: 2, need: ['u', 'p'], ic: 'ic-MA', fx: { bolt: 2 } },
       gKU: { fac: 'gr', n: 'Krähenruferin', rk: 2, need: ['l', 'a'], ic: 'u-eye', fx: { vis: 2, ini: 1 } },
       gDR: { fac: 'gr', n: 'Dornritter', rk: 2, need: ['c', 't'], ic: 'ic-HE', fx: { atk: 2, hpP: 10 } },
       gHK: { fac: 'gr', n: 'Herbstkönig', rk: 3, gen: 1, need: ['a', 'h'], ic: 'ic-GE', fx: { aura: 1 } },
@@ -18979,7 +18979,7 @@ const volkOfU = o => {
       rSM: { n: 'Seuchenmönche', r: 'nu', role: 'linie', hp: 26, atk: 5, arm: 0, ini: 5, val: 3, spd: 5, cls: 'foot', tr: 36, rk: 4, meta: ['morale'], berserk: 1, wp: 'hammer', ic: 'flail+rat', dx: 'Kranke Eiferer mit Dreschflegeln, die das Fieber als Gabe sehen' },
       rRK: { n: 'Riesenkröte', r: 'll', role: 'monster', hp: 33, atk: 6, arm: 2, ini: 4, val: 4, spd: 6, cls: 'beast', tr: 6, rk: 2, meta: ['scent'], pull: 1, wp: '', bk: 'toad', ic: 'toad', dx: 'Kröten so groß wie ein Ochse; die Zunge holt sich, was sie will' },
       rSE: { n: 'Sumpfseher', r: 'uk', role: 'magier', hp: 16, atk: 1, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 10, rk: 3, meta: ['weather'], heal: 3, wp: 'staff', ic: 'b:drop|staff', dx: 'Alte Ratten, die aus Moorwasser lesen und Wunden mit Schlamm schließen' },
-      rFM: { n: 'Faulgasmörser', r: 'ck', role: 'artillerie', hp: 18, atk: 4, arm: 0, ini: 1, val: 3, spd: 2.4, cls: 'siege', tr: 4, rk: 1, meta: ['siege'], rng: 4, splash: 1, sym: 'u-sling', ic: 'engine+drop', dx: 'Wirft Blasen aus Faulgas, die im Ziel platzen' },
+      rFM: { n: 'Faulgasmörser', r: 'cp', role: 'artillerie', hp: 18, atk: 4, arm: 0, ini: 1, val: 3, spd: 2.4, cls: 'siege', tr: 4, rk: 1, meta: ['siege'], rng: 4, splash: 1, sym: 'u-sling', ic: 'engine+drop', dx: 'Wirft Blasen aus Faulgas, die im Ziel platzen' },
       /* Stufe 2 */
       rSF: { n: 'Seuchenflut', par: ['rMR', 'rSM'], role: 'horde', hp: 50, plague: 1, horde: 100, icon: 'cauldron', wp: 'hammer', ic: 'r:rat+drop', dx: 'Moorratten und Mönche, ein fiebernder Schwarm' },
       rKK: { n: 'Krötenkavallerie', par: ['rRK', 'rKR'], role: 'reiter', hp: 49, impact: 1, charge: 1, mnt: 'toad', wp: 'spear', icon: 'lance', ic: 'm:toad|pole', dx: 'Gepanzerte Ratten auf Riesenkröten, die sich mitten in den Feind werfen' },
@@ -19471,7 +19471,7 @@ const volkOfU = o => {
       sDW: { n: 'Dornwerfer', r: 'hn', role: 'schuetzen', hp: 20, atk: 4, arm: 1, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 24, rk: 3, meta: ['hunt'], rng: 2.6, wp: 'xbow', ic: 'xbow+sun', dx: 'Armbrüste, die eiserne Dornen durch Schild und Schuppe treiben' },
       sLA: { n: 'Läufer', r: 'lo', role: 'leicht', hp: 24, atk: 3, arm: 1, ini: 7, val: 3, spd: 8.5, cls: 'cav', tr: 16, rk: 2, meta: ['recon'], hunt: 1, wp: 'jav', mnt: 'raptor', ic: 'm:raptor|spear', dx: 'Späher auf schnellen Läufer-Echsen' },
       sAS: { n: 'Altschuppen', r: 'et', role: 'schwer', hp: 43, atk: 5, arm: 4, ini: 3, val: 4, spd: 3.6, cls: 'heavy', tr: 24, rk: 4, meta: ['drill'], steady: 1, wp: 'spear', ic: 'b:helm|spear', dx: 'Die Ältesten mit grauen Schuppen stehen im letzten Glied – und weichen nie' },
-      sBB: { n: 'Bolzenbock', r: 'hc', role: 'artillerie', hp: 20, atk: 5, arm: 0, ini: 2, val: 3, spd: 2.4, cls: 'siege', tr: 4, rk: 1, meta: ['siege'], rng: 4.4, ic: 'ballista', dx: 'Ein gespanntes Geschütz, das Bolzen so lang wie ein Speer verschießt' },
+      sBB: { n: 'Bolzenbock', r: 'hp', role: 'artillerie', hp: 20, atk: 5, arm: 0, ini: 2, val: 3, spd: 2.4, cls: 'siege', tr: 4, rk: 1, meta: ['siege'], rng: 4.4, ic: 'ballista', dx: 'Ein gespanntes Geschütz, das Bolzen so lang wie ein Speer verschießt' },
       sZD: { n: 'Zeichendeuter', r: 'ku', role: 'magier', hp: 18, atk: 1, arm: 0, ini: 3, val: 3, spd: 4, cls: 'foot', tr: 10, rk: 3, meta: ['weather'], heal: 2, warm: 1, wp: 'staff', ic: 'b:sun|staff', dx: 'Liest Himmel und Wind – und hält mit Glutschalen die Kaltblüter warm' },
       sHE: { n: 'Hornechse', r: 'co', role: 'monster', hp: 43, atk: 6, arm: 3, ini: 3, val: 4, spd: 5.5, cls: 'beast', tr: 6, rk: 2, meta: ['scent'], impact: 1, charge: 1, bk: 'horn', wp: '', ic: 'hornbeast', dx: 'Eine gepanzerte Echse mit drei Hörnern, groß wie ein Ochsengespann' },
       /* Stufe 2 */
