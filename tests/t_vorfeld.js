@@ -30,7 +30,8 @@ for (const f of ['ba', 'de', 'zw', 'or', 'he']) {
     if (JSON.stringify(A.map(u => !isScout(u.t) && u.pos)) !== before) foot++;
   }
 }
-chk(tot >= 40 && moved >= tot * 0.6, `KI-Aufklärer stehen im Vorfeld (${moved} von ${tot})`);
+/* geschärfte Völker haben weniger Aufklärer (10.12.) – mindestens 20 Stichproben */
+chk(tot >= 20 && moved >= tot * 0.6, `KI-Aufklärer stehen im Vorfeld (${moved} von ${tot})`);
 chk(!bad, 'nicht vor der Aufklärer-Linie, keine Überlappung (' + bad + ')');
 chk(!foot, 'übrige Regimenter bleiben, wo sie stehen');
 {
