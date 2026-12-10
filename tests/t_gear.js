@@ -108,9 +108,10 @@ click('restart');click('fac','zw');click('autoD');
  chk(e2.n==='Arkanauge'&&!e2.rec&&e2.sec==='Ohne Rezept'&&e3.sec==='Wesen','Rezeptbuch: ohne Rezept und Wesen eingeordnet');
  chk(Object.values(T).reduce((a,b)=>a+b,0)===Object.keys(ALC).filter(k=>ALC[k].u||ALC[k].ch).length,'Rezeptbuch: Zähler = Wesen und Charaktere (4.12.: keine Ausrüstung aus Werkstoffen mehr)');}
 
-/* Güte 3+ zu Beginn selten (Florens, 2.12.): ≈ 1 % im 1. Draft, bis Draft 10 auf ≈ 12 %, danach gleich; Rohstoffe und Element-Steine */
+/* Güte 3+ zu Beginn selten (Florens, 2.12.): ≈ 1 % im 1. Draft, bis Draft 9 auf ≈ 11 %; ab Draft 10 nur noch hohe Steine
+   (Florens, 10.12.: „ab draft 10 nur noch steine stufe 4+“, t_draftguete); Rohstoffe und Element-Steine */
 {const hi=(r,el)=>{let n=0,h=0;for(let i=0;i<30000;i++){const it=roll(r);if(!!RES[it.k].el!==el)continue;n++;if(it.q>=3)h++;}return h/n;};
- const a=hi(1,false),b=hi(37,false),c=hi(61,false),e1=hi(1,true),e10=hi(37,true);
+ const a=hi(1,false),b=hi(33,false),c=hi(37,false),d=hi(61,false),e1=hi(1,true),e9=hi(33,true);
  chk(a<0.02,'Draft 1: Rohstoffe Güte 3+ selten ('+(a*100).toFixed(1)+' %)');
- chk(b>0.09&&b<0.15&&Math.abs(c-b)<0.03,'Draft 10 ≈ 12 %, danach gleich ('+(b*100).toFixed(1)+' / '+(c*100).toFixed(1)+' %)');
- chk(e1<0.025&&e10>0.08,'Element-Steine Güte 3 ebenso ('+(e1*100).toFixed(1)+' → '+(e10*100).toFixed(1)+' %)');}
+ chk(b>0.08&&b<0.14&&c===1&&d===1,'Draft 9 ≈ 11 %, ab Draft 10 nur hohe Steine ('+(b*100).toFixed(1)+' / '+(c*100).toFixed(1)+' / '+(d*100).toFixed(1)+' %)');
+ chk(e1<0.025&&e9>0.07,'Element-Steine Güte 3 ebenso ('+(e1*100).toFixed(1)+' → '+(e9*100).toFixed(1)+' %)');}

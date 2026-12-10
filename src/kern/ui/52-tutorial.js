@@ -49,7 +49,7 @@ const TUTC = [
         h: 'Seltene Steine',
         el: '#booster',
         t: () =>
-          'Steine ab <b>Güte 3</b> sind am Anfang sehr selten und werden erst mit den Drafts häufiger, <b>edle Rohstoffe</b> (Güte 4–6) noch seltener; sehr selten ein <b>seltener Element-Stein</b> (Licht, Blitz, Leben …). Greif zu: Ein guter Werkstoff öffnet in der Schmiede mehr Plätze, seltene Steine geben Fähigkeiten.'
+          'Steine der <b>Güte 3</b> sind am Anfang sehr selten und werden erst mit den Drafts häufiger; <b>edle Rohstoffe</b> (Güte 4–6) stellst du durch <b>Veredeln</b> selbst her (drei gleiche Steine werden einer, eine Güte besser), erst ab dem 10. Draft liegen sie im Draft; sehr selten ein <b>seltener Element-Stein</b> (Licht, Blitz, Leben …). Greif zu: Ein guter Werkstoff öffnet in der Schmiede mehr Plätze, seltene Steine geben Fähigkeiten.'
       },
       {
         h: 'Einheitenbaum',

@@ -14,24 +14,35 @@ const rollRK = () => {
 /* Güte im Draft (Florens, 2.12., 23:02 und 10.12., 11:33 – Multiple Choice):
    · Güte 3 ist zu Beginn wirklich selten: Anteil je Stein im 1. Draft QHI.p0, steigt gleichmäßig bis Draft QHI.d auf
      QHI.p1 und bleibt dort. Gilt für Rohstoffe und Element-Steine gleich.
-   · Güte 4–6 kommt nicht mehr aus dem Draft („Steine der Güte 4–6“ kamen zu früh): man stellt Güte 3 her und veredelt
+   · Güte 4–6 kommt vor Draft QHI.spaet nicht aus dem Draft („Steine der Güte 4–6“ kamen zu früh): man stellt Güte 3 her und veredelt
      mit Güte-3-Steinen weiter („dass ich Stufe-3-Steine herstelle und mit Stufe-3-Steinen weiter veredle“, 19-refine.js).
    · Ab Draft QHI.mitte nur noch mittlere Steine: keine Güte 1 mehr, meist Güte 2, ab und zu 3 („Güte 2–3 ab Draft 5“).
+   · Ab Draft QHI.spaet nur noch hohe Steine (Florens, 10.12., 12:31: „ab draft 10 nur noch steine stufe 4+“): Rohstoffe
+     Güte 4–6 (Anteile QHI.hoch), Element-Steine ihre höchste Güte 3.
    Davor: Güte 2 zu QHI.p2 (Element-Steine mit den Runden etwas öfter), sonst Güte 1. */
-const QHI = { p0: 0.01, p1: 0.12, d: 10, mitte: 5, p2: 0.38 };
+const QHI = { p0: 0.01, p1: 0.12, d: 10, mitte: 5, p2: 0.38, spaet: 10, hoch: [0.75, 0.2, 0.05] };
 /* Draft-Nummer aus der Rundenskala r (rEq: Draft vor Schlacht 1, 3, 5 … → r = 1, 5, 9 …) */
 const drN = r => Math.max(1, (r + 3) / 4),
   qHiP = r => QHI.p0 + (QHI.p1 - QHI.p0) * Math.min(1, (drN(r) - 1) / (QHI.d - 1)),
-  qMitte = r => drN(r) >= QHI.mitte;
-/* Güte eines Element-Steins im Draft: Güte 3 nach qHiP, sonst meist 1, mit den Runden öfter 2; ab der Mitte nie 1 */
+  qMitte = r => drN(r) >= QHI.mitte,
+  qSpaet = r => drN(r) >= QHI.spaet;
+/* Güte eines Element-Steins im Draft: Güte 3 nach qHiP, sonst meist 1, mit den Runden öfter 2; ab der Mitte nie 1;
+   spät immer 3 */
 const rollElQ = (k, r) => {
+  if (qSpaet(r)) return { type: 'st', k, q: 3 };
   const y = Math.random(),
     h = qHiP(r),
     b = Math.min(0.08, r * 0.01);
   return { type: 'st', k, q: y < h ? 3 : qMitte(r) || y < h + 0.16 + b ? 2 : 1 };
 };
-/* Güte eines Rohstoffs im Draft: Güte 3 nach qHiP, sonst 2 (QHI.p2) oder 1; ab der Mitte nie 1 – nie über 3 */
+/* Güte eines Rohstoffs im Draft: Güte 3 nach qHiP, sonst 2 (QHI.p2) oder 1; ab der Mitte nie 1, bis dahin nie über 3;
+   spät nur Güte 4–6 */
 function rollRawQ(r) {
+  if (qSpaet(r)) {
+    let z = Math.random();
+    for (let i = 0; i < QHI.hoch.length; i++) if ((z -= QHI.hoch[i]) < 0) return 4 + i;
+    return 4;
+  }
   const y = Math.random(),
     h = qHiP(r);
   return y < h ? 3 : qMitte(r) || y < h + QHI.p2 ? 2 : 1;

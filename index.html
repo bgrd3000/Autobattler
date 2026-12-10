@@ -30869,24 +30869,35 @@ const rollRK = () => {
 /* Güte im Draft (Florens, 2.12., 23:02 und 10.12., 11:33 – Multiple Choice):
    · Güte 3 ist zu Beginn wirklich selten: Anteil je Stein im 1. Draft QHI.p0, steigt gleichmäßig bis Draft QHI.d auf
      QHI.p1 und bleibt dort. Gilt für Rohstoffe und Element-Steine gleich.
-   · Güte 4–6 kommt nicht mehr aus dem Draft („Steine der Güte 4–6“ kamen zu früh): man stellt Güte 3 her und veredelt
+   · Güte 4–6 kommt vor Draft QHI.spaet nicht aus dem Draft („Steine der Güte 4–6“ kamen zu früh): man stellt Güte 3 her und veredelt
      mit Güte-3-Steinen weiter („dass ich Stufe-3-Steine herstelle und mit Stufe-3-Steinen weiter veredle“, 19-refine.js).
    · Ab Draft QHI.mitte nur noch mittlere Steine: keine Güte 1 mehr, meist Güte 2, ab und zu 3 („Güte 2–3 ab Draft 5“).
+   · Ab Draft QHI.spaet nur noch hohe Steine (Florens, 10.12., 12:31: „ab draft 10 nur noch steine stufe 4+“): Rohstoffe
+     Güte 4–6 (Anteile QHI.hoch), Element-Steine ihre höchste Güte 3.
    Davor: Güte 2 zu QHI.p2 (Element-Steine mit den Runden etwas öfter), sonst Güte 1. */
-const QHI = { p0: 0.01, p1: 0.12, d: 10, mitte: 5, p2: 0.38 };
+const QHI = { p0: 0.01, p1: 0.12, d: 10, mitte: 5, p2: 0.38, spaet: 10, hoch: [0.75, 0.2, 0.05] };
 /* Draft-Nummer aus der Rundenskala r (rEq: Draft vor Schlacht 1, 3, 5 … → r = 1, 5, 9 …) */
 const drN = r => Math.max(1, (r + 3) / 4),
   qHiP = r => QHI.p0 + (QHI.p1 - QHI.p0) * Math.min(1, (drN(r) - 1) / (QHI.d - 1)),
-  qMitte = r => drN(r) >= QHI.mitte;
-/* Güte eines Element-Steins im Draft: Güte 3 nach qHiP, sonst meist 1, mit den Runden öfter 2; ab der Mitte nie 1 */
+  qMitte = r => drN(r) >= QHI.mitte,
+  qSpaet = r => drN(r) >= QHI.spaet;
+/* Güte eines Element-Steins im Draft: Güte 3 nach qHiP, sonst meist 1, mit den Runden öfter 2; ab der Mitte nie 1;
+   spät immer 3 */
 const rollElQ = (k, r) => {
+  if (qSpaet(r)) return { type: 'st', k, q: 3 };
   const y = Math.random(),
     h = qHiP(r),
     b = Math.min(0.08, r * 0.01);
   return { type: 'st', k, q: y < h ? 3 : qMitte(r) || y < h + 0.16 + b ? 2 : 1 };
 };
-/* Güte eines Rohstoffs im Draft: Güte 3 nach qHiP, sonst 2 (QHI.p2) oder 1; ab der Mitte nie 1 – nie über 3 */
+/* Güte eines Rohstoffs im Draft: Güte 3 nach qHiP, sonst 2 (QHI.p2) oder 1; ab der Mitte nie 1, bis dahin nie über 3;
+   spät nur Güte 4–6 */
 function rollRawQ(r) {
+  if (qSpaet(r)) {
+    let z = Math.random();
+    for (let i = 0; i < QHI.hoch.length; i++) if ((z -= QHI.hoch[i]) < 0) return 4 + i;
+    return 4;
+  }
   const y = Math.random(),
     h = qHiP(r);
   return y < h ? 3 : qMitte(r) || y < h + QHI.p2 ? 2 : 1;
@@ -32183,6 +32194,24 @@ function aiChars(ai, r) {
     ai.chr.push({ id: S.uid++, c, lv: CHLV, q });
   }
 }
+/* Rohstoffe der KI: übrig gebliebene Dreiergruppen (gleiche Sorte und Güte) veredeln – läuft in aiBuild nach Bauen und
+   Schmiede, damit kein Regiment fehlt; der bessere Stein geht in die nächste Runde. Bis Draft 9 bringt der Draft höchstens
+   Güte 3 – Güte 4–6 entsteht bis dahin nur so (Florens, 10.12.: „Ja, KI veredelt auch“, claude/draft-guete.md) */
+function aiVeredeln(ai) {
+  for (let again = true; again; ) {
+    again = false;
+    const raw = ai.stash.filter(o => o && o.type === 'st' && !isElSt(o));
+    for (const st of raw.sort((a, b) => stQ(b) - stQ(a))) {
+      const g = raw.filter(o => o.k === st.k && stQ(o) === stQ(st)).slice(0, 3);
+      if (g.length === 3 && canRefine3(g)) {
+        ai.stash = ai.stash.filter(o => !g.includes(o));
+        ai.stash.push(refineOut(g[0]));
+        again = true;
+        break;
+      }
+    }
+  }
+}
 function aiBuild(ai, r) {
   const c = cap(),
     us = ai.units,
@@ -32233,6 +32262,7 @@ function aiBuild(ai, r) {
       }
     }
   }
+  aiVeredeln(ai);
   /* Ausrüstung entsteht nur noch in der Schmiede (aiForge): Werkstoff + Element-Steine (Florens, 4.12.) */
   /* Heer-Regel des Volkes (19-volk.js): eine Kombination, die sie verletzt, lässt die KI aus */
   const regelOk = (a, b) => !heerSperre(ai.fac, us, [...us.filter(u => u !== a && u !== b), { t: comboOf(a, b) }]);
@@ -54606,7 +54636,7 @@ function rulesHTML() {
       'guete',
       'Rohstoffe und Güte',
       ul([
-        `Jeder Rohstoff hat sechs Güteklassen mit eigenen Namen (z. B. Bronze – Eisen – Stahl – Damaszener – Meteoreisen – Götterstahl); Element-Steine haben drei. Die Güte einer Einheit ergibt sich aus ihren Steinen und reicht bis 10. Güte 4–6 hat eigene Namen (z. B. Silber: Mithril, Adamant, Orichalkum). <b>Der Draft bringt höchstens Güte 3</b> – Güte 4–6 entsteht nur durch Veredeln (drei gleiche Steine werden einer, eine Güte besser). Güte 3 ist zu Beginn sehr selten: im ersten Draft etwa ${Math.round(QHI.p0 * 100)} von 100, bis zum ${QHI.d}. Draft steigt es gleichmäßig auf etwa ${Math.round(QHI.p1 * 100)} von 100. Ab dem ${QHI.mitte}. Draft gibt es keine Steine der Güte 1 mehr, nur noch Güte 2 und ab und zu 3.`,
+        `Jeder Rohstoff hat sechs Güteklassen mit eigenen Namen (z. B. Bronze – Eisen – Stahl – Damaszener – Meteoreisen – Götterstahl); Element-Steine haben drei. Die Güte einer Einheit ergibt sich aus ihren Steinen und reicht bis 10. Güte 4–6 hat eigene Namen (z. B. Silber: Mithril, Adamant, Orichalkum). <b>Bis zum ${QHI.spaet - 1}. Draft bringt der Draft höchstens Güte 3</b> – Güte 4–6 entsteht bis dahin nur durch Veredeln (drei gleiche Steine werden einer, eine Güte besser). Güte 3 ist zu Beginn sehr selten: im ersten Draft etwa ${Math.round(QHI.p0 * 100)} von 100, bis zum ${QHI.d}. Draft steigt es gleichmäßig auf etwa ${Math.round(QHI.p1 * 100)} von 100. Ab dem ${QHI.mitte}. Draft gibt es keine Steine der Güte 1 mehr, nur noch Güte 2 und ab und zu 3. <b>Ab dem ${QHI.spaet}. Draft</b> kommen nur noch hohe Steine: Rohstoffe der Güte 4–6, Element-Steine der Güte 3.`,
         `<b>Wie oft welcher Rohstoff kommt:</b> nach Bedarf in den Rezepten – ${['e', 'h', 'l'].map(k => RES[k].n).join(', ')} am häufigsten, ${['t', 'u', 'a', 'k'].map(k => RES[k].n).join(', ')} am seltensten (je etwa halb so oft).`,
         `<b>Was bessere Steine bewirken:</b> Eine gebaute Einheit bekommt die Güte <b>Stein A + Stein B − 2</b> (höchstens 10). Jeder Gütepunkt: +8 % LP; je 2 Punkte +1 Angriff; ab 4 Punkten +1 Rüstung.`,
         `<b>Seltene Einheiten:</b> Baust oder kombinierst du eine Einheit mit Güte ${RAREMIN} oder mehr, kann statt ihrer eine <b>seltene Einheit</b> ihres Volkes entstehen: bei Güte ${RAREMIN} mit ${Math.round(rareP(RAREMIN) * 100)} %, je weiterem Gütepunkt ${Math.round(RAREQ * 100)} % mehr, höchstens ${Math.round(RAREMAX * 100)} %. Darunter nie. Jedes Volk hat sechs oder sieben seltene Einheiten, jede kann nur aus bestimmten Einheiten hervorgehen (auch aus Kombinationen) und steht höchstens einmal im Heer; kommen mehrere in Frage, entscheidet der Zufall. Gelingt es, meldet ein Glückwunsch-Fenster die neue Einheit mit Werten und Fähigkeit. Es gibt vier Arten: mit <b>eigener Fähigkeit</b> (dazu +${Math.round((RUF.hp - 1) * 100)} % LP, +${RUF.atk} Angriff), mit einem <b>besseren Wert</b> (z. B. Rüstung, Angriff, LP, Tempo), mit einem <b>zusätzlichen Ausrüstungsplatz</b> (✦ Artefakt, sonst nur für Charaktere) und <b>ganz neue Einheiten</b>, die das Volk sonst nicht hat (z. B. Flieger). Man erkennt sie am violetten Rahmen mit Funkelstern. Was aus welcher Einheit werden kann, zeigt erst das Glück. <b>Eigener Strang:</b> Jede seltene Einheit öffnet einen Strang, den es nur über sie gibt: mit einer bestimmten gewöhnlichen Einheit ihres Volkes kombiniert, wird sie zu einer seltenen Einheit der Stufe 2, diese mit einer Einheit der Stufe 2 zu einer seltenen Einheit der Stufe 3 (mit Stein wie jede Stufe 3). Jede Stufe behält Gestalt und Gabe der seltenen Einheit und bekommt neue Fähigkeiten dazu. Welche Einheiten der Strang braucht, zeigt die seltene Einheit selbst; im Einheitenbaum steht er, sobald du sie einmal hattest.`,
@@ -67447,7 +67477,7 @@ const TUTC = [
         h: 'Seltene Steine',
         el: '#booster',
         t: () =>
-          'Steine ab <b>Güte 3</b> sind am Anfang sehr selten und werden erst mit den Drafts häufiger, <b>edle Rohstoffe</b> (Güte 4–6) noch seltener; sehr selten ein <b>seltener Element-Stein</b> (Licht, Blitz, Leben …). Greif zu: Ein guter Werkstoff öffnet in der Schmiede mehr Plätze, seltene Steine geben Fähigkeiten.'
+          'Steine der <b>Güte 3</b> sind am Anfang sehr selten und werden erst mit den Drafts häufiger; <b>edle Rohstoffe</b> (Güte 4–6) stellst du durch <b>Veredeln</b> selbst her (drei gleiche Steine werden einer, eine Güte besser), erst ab dem 10. Draft liegen sie im Draft; sehr selten ein <b>seltener Element-Stein</b> (Licht, Blitz, Leben …). Greif zu: Ein guter Werkstoff öffnet in der Schmiede mehr Plätze, seltene Steine geben Fähigkeiten.'
       },
       {
         h: 'Einheitenbaum',
