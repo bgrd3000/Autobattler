@@ -141,3 +141,39 @@ body.skin-mix .tbn {
   color: var(--s0);
   image-rendering: pixelated;
 }
+
+/* ═══ PC (Florens, 10.12.: „auf dem pc sollten die reiter oben höher sein. die knöpfe sind etwas zu schmal“):
+   Schritte und Reiter höher, Schrift größer, Symbole doppelt (2 Bildschirmpunkte je Pixel); Knöpfe mit mehr
+   Innenraum. Schlacht/Aufstellen behalten ihre kompakte Schrittleiste (10-pc.css, #steps schlägt diese Regeln). ═══ */
+@media (min-width: 900px) {
+  :root body.skin-mix:not([data-st='battle']):not([data-st='deploy']) .steps button {
+    min-height: 66px;
+    padding: 2px 6px;
+    font-size: 15px;
+  }
+  :root body.skin-mix:not([data-st='battle']):not([data-st='deploy']) .steps button::before {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 2px;
+    background-size: 32px;
+  }
+  :root body.skin-mix .btabs button {
+    min-height: 42px;
+    padding: 4px 10px;
+    font-size: 15px;
+  }
+  :root body.skin-mix .btn {
+    min-height: 38px;
+  }
+  :root body.skin-mix .fch {
+    min-height: 34px;
+    padding-left: 12px;
+    padding-right: 12px;
+    font-size: 15px;
+  }
+  :root body.skin-mix .btn.sm {
+    min-height: 34px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
