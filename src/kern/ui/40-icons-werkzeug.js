@@ -20,8 +20,7 @@ const SYMX = {
   zFL: 'u-firelance',
   zSN: 'u-medic',
   hPL: 'u-arrows',
-  hAK: 'u-musket',
-  hMU: 'u-blunder'
+  hAK: 'u-musket'
 };
 Object.entries(SYMX).forEach(([t, s]) => U[t] && !U[t].par && (U[t].sym = s));
 /* Plaketten-Form je Volk: Zwerge Achteck, Hochelfen Tropfen, Dunkelelfen Raute, Orks Wappenschild, Barbaren gezackt.

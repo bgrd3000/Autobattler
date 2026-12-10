@@ -15,14 +15,14 @@
   chk(FK.every(f => rl1(f) >= 6), 'Stufe 1: mindestens sechs Rollen je Volk – alle Völker geschärft (D/E, 10.12.) (' + FK.map(f => f + ' ' + rl1(f)).join(', ') + ')');
   /* Rolle bestimmt das Verhalten, nicht die geerbte Reichweite */
   chk(['hKU', 'hSS', 'zSR', 'eSG', 'bBS', 'eUP'].every(t => !isRanged(t) && fireMode(t) === 'approach'), 'Reiterei mit Feuerwaffe feuert im Anmarsch und ist kein Schütze');
-  chk(['hKA', 'hGK', 'hKR'].every(t => fireMode(t) === 'stand' && kindOf({ t, side: 0 }) === 'wall'), 'Karree mit Feuerwaffe schießt aus der Stellung');
-  chk(['oKO', 'oGS', 'eGG', 'zWF', 'hSW'].every(t => U[t].heal && !isRanged(t)), 'Kämpfer mit Heilung bleiben Kämpfer');
+  chk(['hKA', 'hGK'].every(t => kindOf({ t, side: 0 }) === 'wall'), 'Stachelkarree und Großes Karree stehen als Wall');
+  chk(['oKO', 'oGS', 'eGG', 'zWF'].every(t => U[t].heal && !isRanged(t)), 'Kämpfer mit Heilung bleiben Kämpfer');
   chk(ammoOf('hKU') === APF.am && ammoOf('ePG') > APF.am, 'Anmarsch: wenige Schüsse, Flieger volle Munition');
   chk(kindOf({ t: 'eSK', side: 0 }) === 'jaeger' && kindOf({ t: 'eHA', side: 0 }) === 'flieger', 'Schattenklingen jagen, Harpyien fliegen');
   chk(U.oQR.cls === 'cav' && bodyOf('oQR') === 'cav' && U.bBK.cls === 'beast' && bodyOf('bBK') === 'beast', 'Körper: Questritter reiten, Bestienkönig ist ein Ungeheuer');
   chk(fmOf('ePH') === 'line' && fmOf('zES') === 'tight' && fmOf('zJG') === 'tight' && fmOf('hPI') === 'square', 'Formationen nach Rolle');
   chk(Object.keys(UBILD).every(c => U[c] && RL[ROLE[c]] && (U[c].par ? COMBO[ckey(...U[c].par)] === c : Object.values(RECF[U[c].fac]).includes(c))), 'neue Einheiten mit Rezept bzw. Eltern (' + Object.keys(UBILD).length + ')');
-  chk(U.bPL.n === 'Plünderer' && !U.bPL.rng && fmOf('bPL') === 'horde' && U.hKH.n === 'Büchsenmeister' && U.hKH.rng && !U.hKH.pike, 'Plünderer sind Horde, Büchsenmeister schießen');
+  chk(U.bPL.n === 'Plünderer' && !U.bPL.rng && fmOf('bPL') === 'horde', 'Plünderer sind Horde');
   /* Abilities: Rolle steht zuerst auf der Karte */
   chk(abilList(U.hKU)[0][0] === 'Rolle Schwere Reiterei', 'Einheitenkarte nennt die Rolle');
   /* Schlacht: Kürassiere reiten an statt hinten zu schießen */

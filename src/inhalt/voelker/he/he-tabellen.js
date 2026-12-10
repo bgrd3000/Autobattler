@@ -8,8 +8,8 @@ regVolkTeil('he', {
   namensformen: { n: 'die Hochelfen', g: 'der Hochelfen', d: 'den Hochelfen', a: 'die Hochelfen', pl: true },
   /* Stufe 3 (19-stufe3.js): Element-Stein je Stufe-3-Einheit (F Feuer, I Wasser, B Luft, R Erde, D Dunkelheit;
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
-  stufe3stein: { hGK: 'R', hKD: 'F', hKR: 'R', hSS: 'B', hSW: 'I' },
-  einzigartig: 'hKR',
+  stufe3stein: { hGK: 'R', hKD: 'F', hSS: 'B' },
+  einzigartig: 'hGK',
   /* Start-Armee (30-state.js: startHeer) */
   startheer: ['hHW', 'hAK'],
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
