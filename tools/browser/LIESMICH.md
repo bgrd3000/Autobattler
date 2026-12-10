@@ -9,3 +9,5 @@ Beide Skripte kopieren einen `src/`-Ordner nach /tmp und laden ihn als Datei.
   Die Bilder/s in der Schlacht schwanken zwischen Läufen stark (11–24); die DOM-Zahl ist verlässlich (~5 000–6 000 normal).
 
 Chrome liegt unter `/usr/bin/google-chrome`. Ohne echtes PixiJS: Figuren und Karte werden nicht gezeichnet.
+
+- `leistung.py <pfad zu src> <name>`: Leistung mit **echtem PixiJS** (Leistung, Runde 3, `claude/leistung.md`): Bildzeiten, Abschnitte (PSEC), Rechenzeit je Datei, CPU-Profil nach `/tmp/prof_<name>.json`; Schalter im Kopf der Datei (SEED, THR, PHASE, MOB, BIG, STARTM, TRACE, GLC, PROBE). Auswerten mit `profil-summe.py`.

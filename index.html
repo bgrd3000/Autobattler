@@ -25689,8 +25689,10 @@ function baked(m, frost) {
     });
   return m._c.R;
 }
-const ci = (x, y) =>
-  Math.max(0, Math.min(GH - 1, Math.floor(y))) * GW + Math.max(0, Math.min(GW - 1, Math.floor(x)));
+/* Zellindex, auf die Karte begrenzt. Wird in der Schlacht millionenfach gerufen (Leistung, Runde 3): Vergleiche statt
+   Math.max/min/floor – gleiches Ergebnis, auch für NaN und ±Infinity */
+const ciK = (v, n) => (v >= 0 ? (v < n - 1 ? Math.floor(v) : n - 1) : v < 0 ? 0 : NaN);
+const ci = (x, y) => ciK(y, GH) * GW + ciK(x, GW);
 const dR = (R, x, y) => {
   const i = ci(x, y);
   return R.ice[i] ? 0 : R.dep[i];
@@ -25749,9 +25751,7 @@ function flow(cls, g) {
   const N = NX * NY,
     f = new Float32Array(N).fill(1e9),
     P = passArr(cls),
-    W = wetArr(),
-    /* Abstand vom Rand: nahe an Ufer und Hindernis teurer (21-bewegung.js) */
-    EC = bewEdgeCost(cls),
+    [CS, CD] = flowKosten(cls),
     B = [];
   f[g] = 0;
   B[0] = [g];
@@ -25771,7 +25771,7 @@ function flow(cls, g) {
           const j = r * NX + c;
           if (!P[j]) continue;
           if (dx && dy && (!P[y * NX + c] || !P[r * NX + x])) continue;
-          const nd = d + Math.round((10 + W[j] + (EC ? EC[j] : 0)) * (dx && dy ? 1.4 : 1));
+          const nd = d + (dx && dy ? CD[j] : CS[j]);
           if (nd >= f[j]) continue;
           f[j] = nd;
           (B[nd] || (B[nd] = [])).push(j);
@@ -25782,6 +25782,26 @@ function flow(cls, g) {
   if (CTX.ff.size > 300) CTX.ff.clear();
   CTX.ff.set(k, f);
   return f;
+}
+/* Schrittkosten je Zelle für flow, einmal je Klasse und Schlacht gerechnet statt bei jedem Strömungsfeld neu
+   (Leistung, Runde 3): CS gerade, CD schräg – dieselben Zahlen wie vorher in der inneren Schleife */
+function flowKosten(cls) {
+  const k = 'k' + cls;
+  if (CTX.ff.has(k)) return CTX.ff.get(k);
+  const N = NX * NY,
+    W = wetArr(),
+    /* Abstand vom Rand: nahe an Ufer und Hindernis teurer (21-bewegung.js) */
+    EC = bewEdgeCost(cls),
+    CS = new Int32Array(N),
+    CD = new Int32Array(N);
+  for (let j = 0; j < N; j++) {
+    const v = 10 + W[j] + (EC ? EC[j] : 0);
+    CS[j] = Math.round(v);
+    CD[j] = Math.round(v * 1.4);
+  }
+  const r = [CS, CD];
+  CTX.ff.set(k, r);
+  return r;
 }
 /* Zusatzkosten Wasser je Navigationszelle (0 trocken … 30 tief): seichte Furten kosten wenig, sonst laufen Regimenter weite Umwege */
 let WCOST = 14;
@@ -25954,20 +25974,33 @@ const setFa = (o, a) => {
     (o.d / 2) * Math.abs((o.ca ?? Math.cos(o.fa)) * nx + (o.sa ?? Math.sin(o.fa)) * ny) +
     (o.w / 2) * Math.abs(-(o.sa ?? Math.sin(o.fa)) * nx + (o.ca ?? Math.cos(o.fa)) * ny);
 function sat(a, b) {
+  /* Leistung (Runde 3): Richtung und halbe Maße beider Blöcke einmal lesen statt in jedem ext() neu (dieselbe Rechnung
+     wie ext, in derselben Reihenfolge – gleiche Zahlen) */
   const dx = b.x - a.x,
-    dy = b.y - a.y;
+    dy = b.y - a.y,
+    ac = a.ca ?? Math.cos(a.fa),
+    as = a.sa ?? Math.sin(a.fa),
+    bc = b.ca ?? Math.cos(b.fa),
+    bs = b.sa ?? Math.sin(b.fa),
+    ad = a.d / 2,
+    aw = a.w / 2,
+    bd = b.d / 2,
+    bw = b.w / 2;
   let gap = -1e9,
     ov = 1e9,
     mx = 0,
     my = 0;
-  for (const o of [a, b]) {
-    const c = o.ca ?? Math.cos(o.fa),
-      s = o.sa ?? Math.sin(o.fa);
+  for (let q = 0; q < 2; q++) {
+    const c = q ? bc : ac,
+      s = q ? bs : as;
     for (let k = 0; k < 2; k++) {
       const nx = k ? -s : c,
         ny = k ? c : s,
         p = dx * nx + dy * ny,
-        sep = Math.abs(p) - ext(a, nx, ny) - ext(b, nx, ny);
+        sep =
+          Math.abs(p) -
+          (ad * Math.abs(ac * nx + as * ny) + aw * Math.abs(-as * nx + ac * ny)) -
+          (bd * Math.abs(bc * nx + bs * ny) + bw * Math.abs(-bs * nx + bc * ny));
       if (sep > gap) gap = sep;
       if (-sep < ov) {
         ov = -sep;
@@ -25979,10 +26012,39 @@ function sat(a, b) {
   }
   return { gap, ov, mx, my };
 }
+/* nur der Abstand aus sat() – ohne Überlappungsrichtung und ohne neues Objekt; gapAB läuft in jeder Schlacht
+   hunderttausendfach (Leistung, Runde 3). Gleiche Rechnung wie sat, gleiches Ergebnis. */
+function satGap(a, b) {
+  const dx = b.x - a.x,
+    dy = b.y - a.y,
+    ac = a.ca ?? Math.cos(a.fa),
+    as = a.sa ?? Math.sin(a.fa),
+    bc = b.ca ?? Math.cos(b.fa),
+    bs = b.sa ?? Math.sin(b.fa),
+    ad = a.d / 2,
+    aw = a.w / 2,
+    bd = b.d / 2,
+    bw = b.w / 2;
+  let gap = -1e9;
+  for (let q = 0; q < 2; q++) {
+    const c = q ? bc : ac,
+      s = q ? bs : as;
+    for (let k = 0; k < 2; k++) {
+      const nx = k ? -s : c,
+        ny = k ? c : s,
+        sep =
+          Math.abs(dx * nx + dy * ny) -
+          (ad * Math.abs(ac * nx + as * ny) + aw * Math.abs(-as * nx + ac * ny)) -
+          (bd * Math.abs(bc * nx + bs * ny) + bw * Math.abs(-bs * nx + bc * ny));
+      if (sep > gap) gap = sep;
+    }
+  }
+  return gap;
+}
 /* Fähigkeiten eines Regiments im Kampf: angeboren (U) plus Essenz (o.B, aus bu) */
 const UB = o => o.B || U[o.t];
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
-  gapAB = (a, b) => (a.w ? sat(a, b).gap : dist(a, b) - a.r - b.r),
+  gapAB = (a, b) => (a.w ? satGap(a, b) : dist(a, b) - a.r - b.r),
   angD = (a, b) => {
     let d = Math.abs(a - b) % (2 * Math.PI);
     return d > Math.PI ? 2 * Math.PI - d : d;
@@ -26201,7 +26263,7 @@ function friendOv(u) {
   for (const o of CTX.us) {
     if (o === u || o.side !== u.side || o.hp <= 0 || UB(o).king || flyPast(u, o)) continue;
     if (Math.abs(o.x - u.x) > o.r + u.r || Math.abs(o.y - u.y) > o.r + u.r) continue;
-    const g = sat(u, o).gap;
+    const g = satGap(u, o);
     if (g < -0.05) s += -g;
   }
   return s;
@@ -28487,16 +28549,32 @@ function campSpot(m, side) {
   const Y = y => (side ? GH - y : y),
     y0 = ZC + F.d / 2 + 0.3,
     y1 = GH - 0.8 - F.d / 2,
-    yc = (y0 + y1) / 2,
-    T = (x, y) => (R ? R.ter[ci(x, y)] : 0),
-    D = (x, y) => (R ? dR(R, x, y) : 0);
+    yc = (y0 + y1) / 2;
+  /* Leistung (Runde 3): beide Prüfungen hängen nur an der Zelle – einmal je Zelle rechnen (0 = offen, 1 = ja) statt
+     für jeden der vielen Prüfpunkte neu; Reihenfolge und Ergebnis wie vorher */
+  const N = GW * GH,
+    zuB = new Int8Array(N).fill(-1),
+    anB = new Int8Array(N).fill(-1),
+    belegt = i => {
+      if (zuB[i] < 0) {
+        const t = R ? R.ter[i] : 0;
+        zuB[i] = (R ? (R.ice[i] ? 0 : R.dep[i]) : 0) > 0.05 || (t && t !== TC.field) ? 1 : 0;
+      }
+      return zuB[i];
+    },
+    anlehnung = i => {
+      if (anB[i] < 0) {
+        const t = R ? R.ter[i] : 0;
+        anB[i] = t === TC.forest || t === TC.village || t === TC.ruins || t === TC.hedge || (R && R.hgt[i] > 0.3) ? 1 : 0;
+      }
+      return anB[i];
+    };
   /* frei: Grundfläche samt Rand von 2 Schritt trocken und ohne Geländestück */
   const free = (x, y) => {
-    for (let yy = y - F.d / 2 - 2; yy <= y + F.d / 2 + 2; yy += 1)
-      for (let xx = x - F.w / 2 - 2; xx <= x + F.w / 2 + 2; xx += 1) {
-        const t = T(xx, Y(yy));
-        if (D(xx, Y(yy)) > 0.05 || (t && t !== TC.field)) return false;
-      }
+    for (let yy = y - F.d / 2 - 2; yy <= y + F.d / 2 + 2; yy += 1) {
+      const zeile = ciK(Y(yy), GH) * GW; /* = ci(xx, Y(yy)) ohne den Spaltenteil */
+      for (let xx = x - F.w / 2 - 2; xx <= x + F.w / 2 + 2; xx += 1) if (belegt(zeile + ciK(xx, GW))) return false;
+    }
     return spotRect(R, 'camp', x, Y(y), F.w, F.d);
   };
   /* angelehnt: Wald, Dorf, Ruinen, Hecken oder Anhöhe im Ring 3–9 Schritt um die Grundfläche */
@@ -28505,9 +28583,8 @@ function campSpot(m, side) {
     for (let a = 0; a < 16; a++)
       for (const r of [3, 6, 9]) {
         const xx = x + Math.cos((a / 16) * 6.283) * (F.w / 2 + r),
-          yy = y + Math.sin((a / 16) * 6.283) * (F.d / 2 + r),
-          t = T(xx, Y(yy));
-        if (t === TC.forest || t === TC.village || t === TC.ruins || t === TC.hedge || (R && R.hgt[ci(xx, Y(yy))] > 0.3)) n++;
+          yy = y + Math.sin((a / 16) * 6.283) * (F.d / 2 + r);
+        if (anlehnung(ci(xx, Y(yy)))) n++;
       }
     return n;
   };
@@ -42722,7 +42799,8 @@ function lifeAttach() {
 
 function lifeLoop(ts) {
   requestAnimationFrame(lifeLoop);
-  if (!LIFE.st || document.hidden) return;
+  /* Feld verborgen (Menü, Rüsten, weggescrollt): nichts zeichnen und nichts hochladen (39-gfx-ruhe.js) */
+  if (!LIFE.st || document.hidden || (typeof feldZu === 'function' && feldZu())) return;
   const dt = (ts - LIFE.last) / 1000,
     fps = typeof S !== 'undefined' && S && S.phase === 'battle' ? LIFE.fps.battle : LIFE.fps.idle;
   /* kleine Toleranz, damit ein Bildschirm mit 60 Hz nicht jedes dritte statt jedes zweite Bild trifft */
@@ -42882,35 +42960,41 @@ function lifeFolk(g, st, t, dt) {
 
 /* Wasser: Glitzern und Kreise auf Seen, Strömungsstriche in Flüssen */
 function lifeWater(g, st, t, dt) {
+  /* Leistung (Runde 3): Farbe einmal setzen, Deckkraft je Strich über globalAlpha – dasselbe Bild, aber ohne für jeden
+     der oft Hunderte Striche eine neue Farbangabe zu lesen (das kostete am meisten) */
   g.lineCap = 'round';
+  g.fillStyle = 'rgb(235,248,255)';
+  g.strokeStyle = 'rgb(220,240,250)';
+  g.lineWidth = 0.08;
   st.lake.forEach(([x, y, d], k) => {
     const ph = Math.sin(t * 1.6 + k * 1.7 + x * 0.3);
     if (ph > 0.55) {
-      g.fillStyle = `rgba(235,248,255,${(ph - 0.55) * 1.2})`;
+      g.globalAlpha = Math.min(1, (ph - 0.55) * 1.2);
       g.fillRect(x - 0.35 + Math.sin(t + k) * 0.3, y, 0.7, 0.12);
     }
     if (k % 23 === 0) {
       const r = ((t * 0.6 + k * 0.37) % 1) * 2.4;
-      g.strokeStyle = `rgba(220,240,250,${0.35 * (1 - r / 2.4)})`;
-      g.lineWidth = 0.08;
+      g.globalAlpha = 0.35 * (1 - r / 2.4);
       g.beginPath();
       g.ellipse(x, y, r, r * 0.55, 0, 0, 7);
       g.stroke();
     }
   });
+  g.strokeStyle = 'rgb(225,242,250)';
+  g.lineWidth = 0.12;
   st.river.forEach(p => {
     p[4] = (p[4] + dt * 0.55) % 1;
     const [x, y, ux, uy, f] = p,
       a = Math.sin(f * Math.PI) * 0.5,
       ox = ux * (f - 0.5) * 2.2,
       oy = uy * (f - 0.5) * 2.2;
-    g.strokeStyle = `rgba(225,242,250,${a})`;
-    g.lineWidth = 0.12;
+    g.globalAlpha = a;
     g.beginPath();
     g.moveTo(x + ox - ux * 0.5, y + oy - uy * 0.5);
     g.lineTo(x + ox + ux * 0.5, y + oy + uy * 0.5);
     g.stroke();
   });
+  g.globalAlpha = 1;
 }
 
 /* Auren: weicher Schein, kreisender Runenring, aufsteigende Lichtpunkte – unten der Schein, oben die Lichtpunkte */
@@ -43831,6 +43915,46 @@ if (typeof lifeSetup === 'function' && typeof lifeFrame === 'function') {
       LIFE.hold = false;
       lifeFlush();
     }
+  });
+}
+
+/* Autobattler · Ruhe, solange das Spielfeld nicht zu sehen ist (Leistung, Runde 3 – claude/leistung.md)
+   Beim Kaufen, Rüsten, in Menüs oder wenn das Feld aus dem Bild gescrollt ist, liefen bisher Grafik-Engine (Takt mit
+   bis zu 60 Bildern je Sekunde) und lebendige Karte (30 Bilder, je Bild zwei Leinwände zur Grafikkarte) unsichtbar weiter –
+   beim Rüsten gingen dafür gemessen drei Viertel der Rechenzeit drauf. Jetzt stehen beide still, bis das Feld wieder
+   sichtbar wird. Zu sehen ist dabei nichts anderes: Was hinter dem Menü liegt, sieht ohnehin niemand.
+   Geprüft wird (1) nach jedem render() – Schrittwechsel, Fenster auf und zu – sofort, damit das Feld im selben Bild
+   wieder läuft, in dem es erscheint, und (2) über einen IntersectionObserver, wenn das Feld aus dem Bild gescrollt wird.
+   Andere Teile fragen feldZu(); die lebendige Karte (39-gfx-life.js) tut das schon. */
+const FELDRUHE = { zu: false, imBild: true, io: null };
+const feldZu = () => FELDRUHE.zu;
+function feldRuhePruefen() {
+  const bd = typeof $ === 'function' && $('board');
+  /* offsetParent ist null, wenn das Feld (oder ein Vorfahr) verborgen ist; die Seite wird nach render() ohnehin vermessen */
+  const zu = !bd || !bd.offsetParent || !FELDRUHE.imBild;
+  if (zu === FELDRUHE.zu) return;
+  FELDRUHE.zu = zu;
+  const tk = typeof GFX !== 'undefined' && GFX.app && GFX.app.ticker;
+  if (!tk) return;
+  if (zu) tk.stop();
+  else if (!tk.started) tk.start();
+}
+function feldRuheAn() {
+  const bd = typeof $ === 'function' && $('board');
+  if (!bd || FELDRUHE.io || typeof IntersectionObserver === 'undefined') return;
+  FELDRUHE.io = new IntersectionObserver(L => {
+    const e = L[L.length - 1];
+    FELDRUHE.imBild = !!(e && e.isIntersecting);
+    feldRuhePruefen();
+  });
+  FELDRUHE.io.observe(bd);
+}
+if (typeof document !== 'undefined' && typeof hookOn === 'function') {
+  hookOn('render', feldRuhePruefen);
+  hookOn('gfxReady', () => {
+    feldRuheAn();
+    FELDRUHE.zu = false; /* Takt läuft nach dem Anlegen: Zustand neu bestimmen */
+    feldRuhePruefen();
   });
 }
 
@@ -63433,6 +63557,61 @@ hookOn('gfxReady', () => {
 });
 /* neues Gelände (neue Schlacht): Gefallene weg */
 hookOn('paint', (cv, R, part) => part || guClearDead());
+
+/* Autobattler · Figurenbilder vorab malen (Leistung, Runde 3 – claude/leistung.md)
+   Die Bilder einer Figur (gfFrames, 48-gfx-figures.js: sieben Bilder mit Kontur und Schatten) werden beim ersten Auftritt
+   gemalt. Die gegnerischen Regimenter treten erst in der Schlacht auf – alle im ersten Bild zugleich. Das ergab beim
+   Start der Schlacht ein Standbild (am Handy deutlich, Haker-Protokoll 3.12.: „1,8 s Standbild zu Schlachtbeginn“).
+   Jetzt malt das Spiel beim Aufstellen in freien Augenblicken (requestIdleCallback) vorab: zuerst das eigene Heer, dann
+   das gegnerische – je Augenblick höchstens eine Figur. Gezeichnet wird dadurch nichts anders; die Bilder liegen nur
+   früher im Speicher. Neue Art von Figur ohne gfFrames: hier nichts zu tun. */
+const VORRAT = { warte: [], laeuft: false, sig: '' };
+/* Regimenter (keine Einzelmodelle, Könige, Monster): nur sie werden aus gfFrames gezeichnet (41-board.js, `fo`) */
+const vorratRegiment = u => u && U[u.t] && !isK(u) && !isSingle(u.t);
+function vorratListe() {
+  const L = [];
+  const add = (u, side) => vorratRegiment(u) && L.push([u.t, side]);
+  (typeof fielded === 'function' ? fielded() : []).forEach(u => add(u, 0));
+  if (S.opp && S.opp.army) S.opp.army.forEach(u => add(u, 1));
+  return L;
+}
+function vorratSchritt(dl) {
+  VORRAT.laeuft = false;
+  if (!(typeof gfxUnitsOn === 'function' && gfxUnitsOn())) return (VORRAT.warte = []);
+  /* nur malen, wenn der Augenblick reicht oder lange genug gewartet wurde */
+  while (VORRAT.warte.length) {
+    const [t, side] = VORRAT.warte.shift();
+    try {
+      gfFrames(t, side);
+    } catch (e) {
+      /* malt die Figur hier nicht, versucht es die Schlacht selbst noch einmal (mit Ersatz) */
+    }
+    if (!dl || dl.didTimeout || dl.timeRemaining() < 8) break;
+  }
+  vorratPlanen();
+}
+function vorratPlanen() {
+  if (VORRAT.laeuft || !VORRAT.warte.length) return;
+  VORRAT.laeuft = true;
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(vorratSchritt, { timeout: 500 });
+  else setTimeout(vorratSchritt, 60);
+}
+/* nach jedem render() beim Aufstellen: fehlende Figuren vormerken (doppelte Schlüssel kosten in gfFrames nichts) */
+function vorratPruefen() {
+  if (typeof S === 'undefined' || !S || S.phase !== 'build' || S.step !== 'deploy') return;
+  if (!(typeof gfxUnitsOn === 'function' && gfxUnitsOn())) return;
+  const L = vorratListe(),
+    sig = L.map(x => x.join(':')).join(',');
+  if (sig === VORRAT.sig) return;
+  VORRAT.sig = sig;
+  const seen = new Set();
+  VORRAT.warte = L.filter(x => {
+    const k = x.join(':');
+    return !seen.has(k) && seen.add(k);
+  });
+  vorratPlanen();
+}
+if (typeof document !== 'undefined' && typeof hookOn === 'function') hookOn('render', vorratPruefen);
 
 /* Autobattler · Figuren bei einer Wende: auf der Stelle drehen statt durch den Block laufen
    (Florens, 3.12.2026, 05:08: „Einige Einheiten flackern noch, weil sie sehr schnell die Richtung wechseln. Vor allem

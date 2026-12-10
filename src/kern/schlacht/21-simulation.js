@@ -285,16 +285,32 @@ function campSpot(m, side) {
   const Y = y => (side ? GH - y : y),
     y0 = ZC + F.d / 2 + 0.3,
     y1 = GH - 0.8 - F.d / 2,
-    yc = (y0 + y1) / 2,
-    T = (x, y) => (R ? R.ter[ci(x, y)] : 0),
-    D = (x, y) => (R ? dR(R, x, y) : 0);
+    yc = (y0 + y1) / 2;
+  /* Leistung (Runde 3): beide Prüfungen hängen nur an der Zelle – einmal je Zelle rechnen (0 = offen, 1 = ja) statt
+     für jeden der vielen Prüfpunkte neu; Reihenfolge und Ergebnis wie vorher */
+  const N = GW * GH,
+    zuB = new Int8Array(N).fill(-1),
+    anB = new Int8Array(N).fill(-1),
+    belegt = i => {
+      if (zuB[i] < 0) {
+        const t = R ? R.ter[i] : 0;
+        zuB[i] = (R ? (R.ice[i] ? 0 : R.dep[i]) : 0) > 0.05 || (t && t !== TC.field) ? 1 : 0;
+      }
+      return zuB[i];
+    },
+    anlehnung = i => {
+      if (anB[i] < 0) {
+        const t = R ? R.ter[i] : 0;
+        anB[i] = t === TC.forest || t === TC.village || t === TC.ruins || t === TC.hedge || (R && R.hgt[i] > 0.3) ? 1 : 0;
+      }
+      return anB[i];
+    };
   /* frei: Grundfläche samt Rand von 2 Schritt trocken und ohne Geländestück */
   const free = (x, y) => {
-    for (let yy = y - F.d / 2 - 2; yy <= y + F.d / 2 + 2; yy += 1)
-      for (let xx = x - F.w / 2 - 2; xx <= x + F.w / 2 + 2; xx += 1) {
-        const t = T(xx, Y(yy));
-        if (D(xx, Y(yy)) > 0.05 || (t && t !== TC.field)) return false;
-      }
+    for (let yy = y - F.d / 2 - 2; yy <= y + F.d / 2 + 2; yy += 1) {
+      const zeile = ciK(Y(yy), GH) * GW; /* = ci(xx, Y(yy)) ohne den Spaltenteil */
+      for (let xx = x - F.w / 2 - 2; xx <= x + F.w / 2 + 2; xx += 1) if (belegt(zeile + ciK(xx, GW))) return false;
+    }
     return spotRect(R, 'camp', x, Y(y), F.w, F.d);
   };
   /* angelehnt: Wald, Dorf, Ruinen, Hecken oder Anhöhe im Ring 3–9 Schritt um die Grundfläche */
@@ -303,9 +319,8 @@ function campSpot(m, side) {
     for (let a = 0; a < 16; a++)
       for (const r of [3, 6, 9]) {
         const xx = x + Math.cos((a / 16) * 6.283) * (F.w / 2 + r),
-          yy = y + Math.sin((a / 16) * 6.283) * (F.d / 2 + r),
-          t = T(xx, Y(yy));
-        if (t === TC.forest || t === TC.village || t === TC.ruins || t === TC.hedge || (R && R.hgt[ci(xx, Y(yy))] > 0.3)) n++;
+          yy = y + Math.sin((a / 16) * 6.283) * (F.d / 2 + r);
+        if (anlehnung(ci(xx, Y(yy)))) n++;
       }
     return n;
   };

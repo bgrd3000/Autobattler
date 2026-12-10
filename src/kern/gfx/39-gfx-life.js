@@ -210,7 +210,8 @@ function lifeAttach() {
 
 function lifeLoop(ts) {
   requestAnimationFrame(lifeLoop);
-  if (!LIFE.st || document.hidden) return;
+  /* Feld verborgen (Menü, Rüsten, weggescrollt): nichts zeichnen und nichts hochladen (39-gfx-ruhe.js) */
+  if (!LIFE.st || document.hidden || (typeof feldZu === 'function' && feldZu())) return;
   const dt = (ts - LIFE.last) / 1000,
     fps = typeof S !== 'undefined' && S && S.phase === 'battle' ? LIFE.fps.battle : LIFE.fps.idle;
   /* kleine Toleranz, damit ein Bildschirm mit 60 Hz nicht jedes dritte statt jedes zweite Bild trifft */
@@ -370,35 +371,41 @@ function lifeFolk(g, st, t, dt) {
 
 /* Wasser: Glitzern und Kreise auf Seen, Strömungsstriche in Flüssen */
 function lifeWater(g, st, t, dt) {
+  /* Leistung (Runde 3): Farbe einmal setzen, Deckkraft je Strich über globalAlpha – dasselbe Bild, aber ohne für jeden
+     der oft Hunderte Striche eine neue Farbangabe zu lesen (das kostete am meisten) */
   g.lineCap = 'round';
+  g.fillStyle = 'rgb(235,248,255)';
+  g.strokeStyle = 'rgb(220,240,250)';
+  g.lineWidth = 0.08;
   st.lake.forEach(([x, y, d], k) => {
     const ph = Math.sin(t * 1.6 + k * 1.7 + x * 0.3);
     if (ph > 0.55) {
-      g.fillStyle = `rgba(235,248,255,${(ph - 0.55) * 1.2})`;
+      g.globalAlpha = Math.min(1, (ph - 0.55) * 1.2);
       g.fillRect(x - 0.35 + Math.sin(t + k) * 0.3, y, 0.7, 0.12);
     }
     if (k % 23 === 0) {
       const r = ((t * 0.6 + k * 0.37) % 1) * 2.4;
-      g.strokeStyle = `rgba(220,240,250,${0.35 * (1 - r / 2.4)})`;
-      g.lineWidth = 0.08;
+      g.globalAlpha = 0.35 * (1 - r / 2.4);
       g.beginPath();
       g.ellipse(x, y, r, r * 0.55, 0, 0, 7);
       g.stroke();
     }
   });
+  g.strokeStyle = 'rgb(225,242,250)';
+  g.lineWidth = 0.12;
   st.river.forEach(p => {
     p[4] = (p[4] + dt * 0.55) % 1;
     const [x, y, ux, uy, f] = p,
       a = Math.sin(f * Math.PI) * 0.5,
       ox = ux * (f - 0.5) * 2.2,
       oy = uy * (f - 0.5) * 2.2;
-    g.strokeStyle = `rgba(225,242,250,${a})`;
-    g.lineWidth = 0.12;
+    g.globalAlpha = a;
     g.beginPath();
     g.moveTo(x + ox - ux * 0.5, y + oy - uy * 0.5);
     g.lineTo(x + ox + ux * 0.5, y + oy + uy * 0.5);
     g.stroke();
   });
+  g.globalAlpha = 1;
 }
 
 /* Auren: weicher Schein, kreisender Runenring, aufsteigende Lichtpunkte – unten der Schein, oben die Lichtpunkte */

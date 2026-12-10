@@ -309,8 +309,10 @@ function baked(m, frost) {
     });
   return m._c.R;
 }
-const ci = (x, y) =>
-  Math.max(0, Math.min(GH - 1, Math.floor(y))) * GW + Math.max(0, Math.min(GW - 1, Math.floor(x)));
+/* Zellindex, auf die Karte begrenzt. Wird in der Schlacht millionenfach gerufen (Leistung, Runde 3): Vergleiche statt
+   Math.max/min/floor – gleiches Ergebnis, auch für NaN und ±Infinity */
+const ciK = (v, n) => (v >= 0 ? (v < n - 1 ? Math.floor(v) : n - 1) : v < 0 ? 0 : NaN);
+const ci = (x, y) => ciK(y, GH) * GW + ciK(x, GW);
 const dR = (R, x, y) => {
   const i = ci(x, y);
   return R.ice[i] ? 0 : R.dep[i];
@@ -369,9 +371,7 @@ function flow(cls, g) {
   const N = NX * NY,
     f = new Float32Array(N).fill(1e9),
     P = passArr(cls),
-    W = wetArr(),
-    /* Abstand vom Rand: nahe an Ufer und Hindernis teurer (21-bewegung.js) */
-    EC = bewEdgeCost(cls),
+    [CS, CD] = flowKosten(cls),
     B = [];
   f[g] = 0;
   B[0] = [g];
@@ -391,7 +391,7 @@ function flow(cls, g) {
           const j = r * NX + c;
           if (!P[j]) continue;
           if (dx && dy && (!P[y * NX + c] || !P[r * NX + x])) continue;
-          const nd = d + Math.round((10 + W[j] + (EC ? EC[j] : 0)) * (dx && dy ? 1.4 : 1));
+          const nd = d + (dx && dy ? CD[j] : CS[j]);
           if (nd >= f[j]) continue;
           f[j] = nd;
           (B[nd] || (B[nd] = [])).push(j);
@@ -402,6 +402,26 @@ function flow(cls, g) {
   if (CTX.ff.size > 300) CTX.ff.clear();
   CTX.ff.set(k, f);
   return f;
+}
+/* Schrittkosten je Zelle für flow, einmal je Klasse und Schlacht gerechnet statt bei jedem Strömungsfeld neu
+   (Leistung, Runde 3): CS gerade, CD schräg – dieselben Zahlen wie vorher in der inneren Schleife */
+function flowKosten(cls) {
+  const k = 'k' + cls;
+  if (CTX.ff.has(k)) return CTX.ff.get(k);
+  const N = NX * NY,
+    W = wetArr(),
+    /* Abstand vom Rand: nahe an Ufer und Hindernis teurer (21-bewegung.js) */
+    EC = bewEdgeCost(cls),
+    CS = new Int32Array(N),
+    CD = new Int32Array(N);
+  for (let j = 0; j < N; j++) {
+    const v = 10 + W[j] + (EC ? EC[j] : 0);
+    CS[j] = Math.round(v);
+    CD[j] = Math.round(v * 1.4);
+  }
+  const r = [CS, CD];
+  CTX.ff.set(k, r);
+  return r;
 }
 /* Zusatzkosten Wasser je Navigationszelle (0 trocken … 30 tief): seichte Furten kosten wenig, sonst laufen Regimenter weite Umwege */
 let WCOST = 14;

@@ -29,6 +29,7 @@ Alle Werkzeuge laden das Spiel über `tools/lade.js` aus `src/` (Umgebung `RD=` 
 
 | Werkzeug | Wozu |
 |---|---|
+| `browser/leistung.py`, `browser/profil-summe.py` | Bildzeit und Rechenzeit im Browser mit echtem PixiJS, auch gedrosselt wie ein Handy (Leistung, Runde 3) |
 | `balance.js` | Völker-Balance: KI gegen KI über ganze Feldzüge; jeder Feldzug frisch geladen (`JOBS=k/n` gleich wie ein Prozess) |
 | `duel.js` | Rolle gegen Rolle, Einheit gegen Einheit (`unit`, `pair`); `SINGLE=1` nimmt Einzelfiguren mit |
 | `armee.js`, `armee_bild.py` | Wie geschlossen bleiben die Heere? Bilder je Nebel-Modus |

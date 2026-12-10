@@ -24,20 +24,33 @@ const setFa = (o, a) => {
     (o.d / 2) * Math.abs((o.ca ?? Math.cos(o.fa)) * nx + (o.sa ?? Math.sin(o.fa)) * ny) +
     (o.w / 2) * Math.abs(-(o.sa ?? Math.sin(o.fa)) * nx + (o.ca ?? Math.cos(o.fa)) * ny);
 function sat(a, b) {
+  /* Leistung (Runde 3): Richtung und halbe Maße beider Blöcke einmal lesen statt in jedem ext() neu (dieselbe Rechnung
+     wie ext, in derselben Reihenfolge – gleiche Zahlen) */
   const dx = b.x - a.x,
-    dy = b.y - a.y;
+    dy = b.y - a.y,
+    ac = a.ca ?? Math.cos(a.fa),
+    as = a.sa ?? Math.sin(a.fa),
+    bc = b.ca ?? Math.cos(b.fa),
+    bs = b.sa ?? Math.sin(b.fa),
+    ad = a.d / 2,
+    aw = a.w / 2,
+    bd = b.d / 2,
+    bw = b.w / 2;
   let gap = -1e9,
     ov = 1e9,
     mx = 0,
     my = 0;
-  for (const o of [a, b]) {
-    const c = o.ca ?? Math.cos(o.fa),
-      s = o.sa ?? Math.sin(o.fa);
+  for (let q = 0; q < 2; q++) {
+    const c = q ? bc : ac,
+      s = q ? bs : as;
     for (let k = 0; k < 2; k++) {
       const nx = k ? -s : c,
         ny = k ? c : s,
         p = dx * nx + dy * ny,
-        sep = Math.abs(p) - ext(a, nx, ny) - ext(b, nx, ny);
+        sep =
+          Math.abs(p) -
+          (ad * Math.abs(ac * nx + as * ny) + aw * Math.abs(-as * nx + ac * ny)) -
+          (bd * Math.abs(bc * nx + bs * ny) + bw * Math.abs(-bs * nx + bc * ny));
       if (sep > gap) gap = sep;
       if (-sep < ov) {
         ov = -sep;
@@ -49,10 +62,39 @@ function sat(a, b) {
   }
   return { gap, ov, mx, my };
 }
+/* nur der Abstand aus sat() – ohne Überlappungsrichtung und ohne neues Objekt; gapAB läuft in jeder Schlacht
+   hunderttausendfach (Leistung, Runde 3). Gleiche Rechnung wie sat, gleiches Ergebnis. */
+function satGap(a, b) {
+  const dx = b.x - a.x,
+    dy = b.y - a.y,
+    ac = a.ca ?? Math.cos(a.fa),
+    as = a.sa ?? Math.sin(a.fa),
+    bc = b.ca ?? Math.cos(b.fa),
+    bs = b.sa ?? Math.sin(b.fa),
+    ad = a.d / 2,
+    aw = a.w / 2,
+    bd = b.d / 2,
+    bw = b.w / 2;
+  let gap = -1e9;
+  for (let q = 0; q < 2; q++) {
+    const c = q ? bc : ac,
+      s = q ? bs : as;
+    for (let k = 0; k < 2; k++) {
+      const nx = k ? -s : c,
+        ny = k ? c : s,
+        sep =
+          Math.abs(dx * nx + dy * ny) -
+          (ad * Math.abs(ac * nx + as * ny) + aw * Math.abs(-as * nx + ac * ny)) -
+          (bd * Math.abs(bc * nx + bs * ny) + bw * Math.abs(-bs * nx + bc * ny));
+      if (sep > gap) gap = sep;
+    }
+  }
+  return gap;
+}
 /* Fähigkeiten eines Regiments im Kampf: angeboren (U) plus Essenz (o.B, aus bu) */
 const UB = o => o.B || U[o.t];
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
-  gapAB = (a, b) => (a.w ? sat(a, b).gap : dist(a, b) - a.r - b.r),
+  gapAB = (a, b) => (a.w ? satGap(a, b) : dist(a, b) - a.r - b.r),
   angD = (a, b) => {
     let d = Math.abs(a - b) % (2 * Math.PI);
     return d > Math.PI ? 2 * Math.PI - d : d;
@@ -271,7 +313,7 @@ function friendOv(u) {
   for (const o of CTX.us) {
     if (o === u || o.side !== u.side || o.hp <= 0 || UB(o).king || flyPast(u, o)) continue;
     if (Math.abs(o.x - u.x) > o.r + u.r || Math.abs(o.y - u.y) > o.r + u.r) continue;
-    const g = sat(u, o).gap;
+    const g = satGap(u, o);
     if (g < -0.05) s += -g;
   }
   return s;
