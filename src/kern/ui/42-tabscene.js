@@ -12,7 +12,7 @@ const TSC = { cv: null, key: '' };
    Helme, Holz und Himmel; ohne das Modul oder ohne Volk bleibt die Grundfarbe */
 const tpx = (g, x, y, w, h, c) =>
   bpx(g, x, y, w, h, (typeof tsMap === 'function' && typeof S !== 'undefined' && S && S.fac && tsMap(S.fac)[c]) || c);
-/* feines Detail (halbe Einheiten) nur im Feinraster des PC-Streifens; ohne Feinraster entfällt es */
+/* feines Detail (halbe Einheiten) im Feinraster (seit 10.12. auch am Handy); ohne Feinraster entfällt es */
 const tsFein = g => ((g && g.getTransform && g.getTransform().a) || 1) >= 2;
 const tfd = (g, x, y, w, h, c) =>
   tsFein(g) && bfein(g, x, y, w, h, (typeof tsMap === 'function' && typeof S !== 'undefined' && S && S.fac && tsMap(S.fac)[c]) || c);
@@ -538,8 +538,11 @@ function tabScene() {
       /* zwei Bildschirmpunkte je Pixel; am PC ist der Streifen höher (css/stil/) – dort Feinraster: die Szenen zeichnen
          in Einheiten zu 2 × 2 Pixeln, die Kulissen (42-kulissen.js) mit Einzelpixeln dazwischen (Florens, 10.12.:
          „etwas detailreicher, etwas hochauflösender. trotzdem pixel grafik“) */
-      px: 2,
-      k: (W, H) => (H >= 60 ? 2 : 1),
+      /* Handy (Streifen unter 120 CSS-Pixel hoch): 1 Bildschirmpunkt je Pixel, Einheiten zu 2 – gleich groß wie vorher,
+         aber mit den feinen Teilen wie am PC (Florens, 10.12.: „Einige der Grafiken dazwischen sind noch im alten lowfi
+         Pixelstil“, claude/pixel-menues.md) */
+      px: () => (TSC.cv && TSC.cv.clientHeight >= 120 ? 2 : 1),
+      k: () => 2,
       draw(g, W, H, t, L) {
         /* Reiter gewechselt: andere Kleinigkeiten, laufende bricht ab */
         if (TSC.key !== S.btab) {
