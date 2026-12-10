@@ -103,6 +103,13 @@ def male(m):
     for (x, y) in list(g):
         if g[(x, y)] in HAUT and any((x + u, y + v) not in g for u, v in ((-1, 0), (0, 1), (0, -1))):
             g[(x, y)] = 'o'
+    # hohe Elfenohren (Florens, 10.12.: „die elfenohren sollten nach oben gehen“): Zeile y von x0 bis x1, x1=None bis an den Kopf;
+    # nach der Umrisslinie gemalt, damit das schmale Ohr Haut bleibt (den Umriss außen zieht cpxFinish); außen Schatten, innen Falte
+    for (y, x0, x1) in m.get('ohr_hoch', []):
+        x = x0
+        while x < W and (x1 is None or x <= x1) and (x, y) not in g:
+            g[(x, y)] = 's' if x == x0 else 'z' if x == x0 + 1 and 13 <= y <= 20 else 'S'
+            x += 1
     ys = sorted({y for (_, y) in g})
     return ys[0], [''.join(g.get((x, y), '.') for x in range(W)) for y in range(ys[0], ys[-1] + 1)]
 
@@ -121,11 +128,12 @@ KOEPFE = {
         hals=(29, 35, 4.5), kiefer=25, braue=[(-1, -2), (0, -3), (1, -3), (2, -2)],
         nase=(23, 0), mund=(26, 2), lippen=True, zeichen=[(-1, 0, 'o')]),
     'headElf': dict(MANN,
-        umriss=[(7, 3), (8, 5), (9, 6.5), (11, 7.5), (14, 8.5), (18, 9), (21, 8.5), (24, 7), (27, 5.5), (29, 4), (31, 2.5)],
+        umriss=[(7, 3), (8, 5), (9, 6), (11, 7), (14, 7.5), (18, 8), (21, 7.5), (24, 6.5), (27, 5), (29, 3.5), (31, 2.5)],
         hals=(29, 35, 3.5), kiefer=21, auge=(19, 19),
         braue=[(-1, -1), (0, -2), (1, -2), (2, -3)],
-        nase=(22, 0), mund=(25, 2), ohr=[],
-        ohrspitze=[(1, 15), (2, 16), (2, 17), (3, 18), (4, 19), (5, 20), (7, 21), (9, 22), (11, 23), (13, 24)]),
+        nase=(22, 0), mund=(25, 2), ohr=[], ohrspitze=[],
+        ohr_hoch=[(7, 11, 11), (8, 11, 12), (9, 11, 12), (10, 11, 13), (11, 11, 13), (12, 11, 14), (13, 12, 14), (14, 12, 15),
+                  (15, 12, 15), (16, 13, None), (17, 13, None), (18, 13, None), (19, 14, None), (20, 14, None), (21, 15, None)]),
     'headDwarf': dict(MANN,
         umriss=[(7, 3), (8, 7), (9, 10), (11, 12), (14, 13), (19, 13.5), (23, 13.5), (26, 12), (28, 10.5), (30, 8), (32, 5)],
         hals=(30, 35, 7), kiefer=23, auge=(16, 20),
@@ -146,7 +154,7 @@ KOEPFE = {
         extra=[(19, 26, 'w'), (21, 26, 'w')]),
 }
 KOEPFE['headElfW'] = dict(KOEPFE['headElf'],
-    umriss=[(7, 3), (8, 5), (9, 6.5), (11, 7.5), (14, 8.5), (18, 8.5), (21, 8), (24, 6.5), (27, 5), (29, 3.5), (30, 2.5)],
+    umriss=[(7, 3), (8, 5), (9, 6), (11, 7), (14, 7.5), (18, 7.5), (21, 7), (24, 6), (27, 4.5), (29, 3.5), (30, 2.5)],
     braue=[(-1, -2), (0, -3), (1, -3), (2, -2)], lippen=True, zeichen=[(-1, 0, 'o')])
 # Abwandlungen der Menschen: alt (Falten, Tränensäcke), jung (glatt), hager (hohle Wangen), breit
 KOEPFE['headOld'] = dict(MANN, kinn=True, zeichen=MANN['zeichen'] + [(-1, 2, 's'), (-1, -6, 's'), (0, -6, 's'), (1, -6, 's'), (2, -6, 's'),

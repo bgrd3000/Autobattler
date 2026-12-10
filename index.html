@@ -44417,26 +44417,25 @@ const CPX_ART = {
     '......oHHo......',
     '.......oo.......'
   ] },
-  /* Elfenhaar: glatt, Scheitel in der Mitte, fällt hinter den Ohren auf die Schultern */
+  /* Elfenhaar: glatt, Scheitel in der Mitte, fällt gerade und schmal hinter den Ohren herab (Florens, 10.12.: nach unten nicht breiter) */
   hairElf: { sym: 1, y: 5, L: [
     '..........oooooo',
     '........ooHHHHHH',
     '.......oHHHHHHHH',
-    '......oHHHHHHHHh',
-    '......oHHhHHHHo.',
-    '......oHHhHHo...',
-    '......oHHho.....',
-    '......oHHh......',
-    '......oHhh......',
-    '......oHHh......',
-    '......oHhh......',
-    '......oHHh......',
-    '......oHhh......',
-    '......oHHh......',
-    '......oHhho.....',
-    '......oHHhho....',
-    '......oHhHho....',
-    '.......oHhho....',
+    '.......oHHHHHHHh',
+    '.......oHhHHHHo.',
+    '.......oHhHHo...',
+    '.......oHHho....',
+    '.......oHHh.....',
+    '.......oHhh.....',
+    '.......oHHh.....',
+    '.......oHhh.....',
+    '.......oHHh.....',
+    '.......oHhh.....',
+    '.......oHHh.....',
+    '.......oHhh.....',
+    '.......oHHh.....',
+    '.......oHhh.....',
     '........ooo.....'
   ] },
   hairShort: { sym: 1, y: 5, L: [
@@ -44837,6 +44836,8 @@ Object.assign(CPX_ART, {
   hairWild: { sym: 1, y: 3, L: ['......o...o.....', '......oHo.oHo.oo', '.......oHooHHoHH', '.....ooHHHHHHHHH', '....oHHHHhHHHHHH', '.....oHHhHHHhHHh', '.....oHHHo......', '....oHHho.......', '.....oHo........', '.....oHo........', '......o.........'] },
   hairShaved: { sym: 1, y: 5, L: ['..........oooooo', '........ooSjSjSj', '.......oSjSjSjSj', '.......ojSjSjSjS', '.......oSSSSSSSS'] },
   hairSide: { sym: 1, y: 5, L: ['..........oooooo', '........ooHHHHHH', '.......oHHHHHHHH', '.......oHHHHHhhh', '.......oHHHhh...', '.......oHho.....', '.......oHo......'] },
+  /* lang, gerade und schmal für Elfinnen (statt des nach unten breiter werdenden hairLongW) */
+  hairElfW: { sym: 1, y: 5, L: ['..........oooooo', '........ooHHHHHH', '.......oHHHHHHHH', '.......oHHHHHHHh', '.......oHhHHHHo.', '.......oHhHHo...', '.......oHHho....', '.......oHHh.....', '.......oHhh.....', '.......oHHh.....', '.......oHhh.....', '.......oHHh.....', '.......oHhh.....', '.......oHHh.....', '.......oHhh.....', '.......oHHh.....', '.......oHhh.....', '.......oHHh.....', '.......oHhh.....', '.......oHHh.....', '.......oHhh.....', '........oo......'] },
   hairLongW: { sym: 1, y: 5, L: ['..........oooooo', '........ooHHHHHH', '.......oHHHHHHHH', '......oHHHhHHHHH', '......oHHhHHhhHh', '......oHHho.....', '.....oHHho......', '.....oHHh.......', '.....oHhh.......', '.....oHHh.......', '.....oHhh.......', '.....oHHh.......', '.....oHhh.......', '....oHHhh.......', '....oHhHh.......', '....oHHhho......', '....oHhHHo......', '....oHHhHo......', '....oHhHho......', '....oHHhHo......', '....oHhHHo......', '.....oHhho......', '.....oHHo.......', '......oo........'] },
   hairBowl: { sym: 1, y: 5, L: ['..........oooooo', '........ooHHHHHH', '.......oHHHHHHHH', '.......oHHHHHHHH', '.......oHHHHHHHH', '.......ohhhhhhhh', '.......oHo......'] },
   hairReceding: { sym: 1, y: 5, L: ['..........oooooo', '........ooSSSSSS', '.......oHSSSSSSS', '.......oHhSSSSSS', '.......oHho.....', '.......oHho.....', '........oh......'] },
@@ -45539,7 +45540,7 @@ Object.assign(CPX_ART, {
     'oVVVvVVVVvYCCcCc'
   ] },
   /* passende Samtkapuze mit Goldpaspel am Gesichtsrand */
-  hoodSamt: { sym: 1, y: 3, L: [
+  hoodSamt: { sym: 1, kap: 1, y: 3, L: [
     '...........ooooo',
     '.........ooVVVVV',
     '........oVVVVVVV',
@@ -45642,28 +45643,28 @@ if (CPX_ART.headWoman) CPX_ART.headWoman.f48 = { y: 7, L: [
   '...................ooooo'
 ] };
 if (CPX_ART.headElf) CPX_ART.headElf.f48 = { y: 7, L: [
-  '.....................ooo',
-  '...................ooSSS',
-  '.................ooSSSSS',
+  '...........s.........ooo',
+  '...........sS......ooSSS',
+  '...........sS.....oSSSSS',
+  '...........sSS...oSSSSSS',
+  '...........sSS...oSSSSSS',
+  '...........sSSS..oSSSSSS',
+  '............szS..oSSSSSS',
+  '............szSSoSSSSSSS',
+  '............szSSoSSSSSSS',
+  '.............szSoSSSSjSS',
+  '.............szSoSSjjSSS',
+  '.............szSoSjzzzSS',
+  '..............szoSSeeSSS',
+  '..............szoSssssSs',
+  '...............soSSssSSs',
+  '.................oSSSSsS',
+  '.................oSSSSso',
   '.................oSSSSSS',
-  '................oSSSSSSS',
-  '................oSSSSSSS',
-  '................oSSSSSSS',
-  '...............oSSSSSSSS',
-  '.ooooooooooooooSSSSSSSSS',
-  '..oSSSSSSSSSSSSSSSSSSjSS',
-  '..oSSSSSSSSSSSSSSSSjjSSS',
-  '...oSSSSSSSSSSSSSSjzzzSS',
-  '....oSSSSSSSSSSSSSSeeSSS',
-  '.....ooSSSSSSSSSSSssssSs',
-  '.......ooSSSSSSSSSSssSSs',
-  '.........ooSSSSSSSSSSSsS',
-  '...........ooSSSSSSSSSso',
-  '.............ooooSSSSSSS',
-  '.................oSSSrrr',
+  '..................oSSrrr',
   '..................oSSSSr',
-  '..................oSSSSS',
   '...................oSSSS',
+  '....................oSSS',
   '....................oSSS',
   '....................oSSS',
   '....................oSSS',
@@ -45764,26 +45765,26 @@ if (CPX_ART.headGoblin) CPX_ART.headGoblin.f48 = { y: 9, L: [
   '...................ooooo'
 ] };
 if (CPX_ART.headElfW) CPX_ART.headElfW.f48 = { y: 7, L: [
-  '.....................ooo',
-  '...................ooSSS',
-  '.................ooSSSSS',
-  '.................oSSSSSS',
-  '................oSSSSSSS',
-  '................oSSSSSSS',
-  '................oSSSSSSS',
-  '...............oSSSSSSSS',
-  '.ooooooooooooooSSSSSSSSS',
-  '..oSSSSSSSSSSSSSSSSjjSSS',
-  '..oSSSSSSSSSSSSSSSjSSjSS',
-  '...oSSSSSSSSSSSSSSzzzzSS',
-  '....oSSSSSSSSSSSSSoeeSSS',
-  '.....ooSSSSSSSSSSSssssSs',
-  '.......ooSSSSSSSSSSSSSSs',
-  '.........ooSSSSSSSSSSSsS',
-  '...........ooSSSSSSSSSso',
-  '.............oooooSSSSSr',
-  '..................oSSrrr',
+  '...........s.........ooo',
+  '...........sS......ooSSS',
+  '...........sS.....oSSSSS',
+  '...........sSS...oSSSSSS',
+  '...........sSS...oSSSSSS',
+  '...........sSSS..oSSSSSS',
+  '............szS..oSSSSSS',
+  '............szSSoSSSSSSS',
+  '............szSSoSSSSSSS',
+  '.............szSoSSjjSSS',
+  '.............szSoSjSSjSS',
+  '.............szSoSzzzzSS',
+  '..............szSooeeSSS',
+  '..............szSossssSs',
+  '...............sSoSSSSSs',
+  '.................oSSSSsS',
+  '..................oSSSso',
   '..................oSSSSr',
+  '..................oSSrrr',
+  '...................oSSSr',
   '...................oSSSS',
   '....................oSSS',
   '....................oSSS',
@@ -46398,8 +46399,8 @@ const CPX_VIEL = {
     ba: { m: ['hairLong', 'hairLong', 'hairBraids', 'hairWild', 'hairMohawk', 'hairTopknot', 'hairDread', 'hairShaved'], w: ['hairLong', 'hairLongW', 'hairBraids', 'hairWild'] },
     or: { m: [null, null, 'hairMohawk', 'hairTopknot'], w: ['hairMohawk', 'hairBraids', 'hairTopknot'] },
     zw: { m: [null, 'hairReceding', 'hairShaved'], w: ['hairBraids', 'hairBun', 'hairLong'] },
-    he: { m: ['hairElf'], w: ['hairElf', 'hairLongW', 'hairBun'] },
-    de: { m: ['hairElf', 'hairElf', 'hairTopknot'], w: ['hairElf', 'hairLongW', 'hairTopknot'] }
+    he: { m: ['hairElf'], w: ['hairElfW', 'hairElfW', 'hairElf', 'hairBun'] },
+    de: { m: ['hairElf', 'hairElf', 'hairTopknot'], w: ['hairElfW', 'hairElf', 'hairTopknot'] }
   },
   /* Bärte nur für Männer, nicht für Elfen und Orks */
   beard: {
@@ -46663,6 +46664,8 @@ function cpxPutFein(a, k, K, f, v) {
 }
 /* Kopf im 48er-Raster neu gezeichnet (f48, tools/portraet/koepfe.py): ersetzt den verkleinerten Kopf überall dort, wo er
    noch zu sehen ist – Haar, Helm, Bart und Kapuze bleiben darüber. Unter Helmen liegen die Augen wie bisher im Schatten. */
+/* Kopfbedeckungen, unter denen die Ohren verschwinden */
+const CPX_OHR_DECKT = /^(helm|hat|hood|furHood|cowl|wimple|turban|cap)/;
 function cpxKopfFein(b, p, K) {
   const A = p && CPX_ART[p.head],
     n = Math.round(Math.sqrt(b.length));
@@ -46678,8 +46681,21 @@ function cpxKopfFein(b, p, K) {
       neu[y * n + n - 1 - i] = CPX_DARK[row[i]] || row[i];
     }
   });
+  /* über den groben Umriss hinaus (hohe Elfenohren) auf freiem Grund, über dem Haar und über leichtem Kopfputz
+     (Reif, Krone, Kopftuch) – nie über Helm, Hut, Kapuze oder Rumpf */
+  const kapuze = p.hat === 'hood' || !!(CPX_ART[p.hat] && CPX_ART[p.hat].kap),
+    leicht = p.hat && !CPX_OHR_DECKT.test(p.hat),
+    frei = t => !kapuze && (t == null || t === p.hair || (leicht && t === p.hat));
   for (let i = 0; i < n * n; i++) {
-    if (b.teil[i] !== p.head) continue;
+    if (b.teil[i] !== p.head) {
+      const ch = neu[i];
+      const x = i % n;
+      if (ch && ch !== '.' && (x < n / 3 || x >= n - n / 3) && frei(b.teil[i]) && (i / n | 0) < 24) {
+        const c = cpxCol(ch, K);
+        if (c) (b[i] = c), (b.rolle[i] = ch), (b.teil[i] = p.head);
+      }
+      continue;
+    }
     let ch = neu[i];
     if (!ch || ch === '.') {
       const u = b.unter && b.unter[i];

@@ -13,6 +13,9 @@ const gesehen=new Set();
 for(const c in CHR){const f=CHR[c].fac;if(!CPX_HELME[f]||HERO[c]||CPX_OWN[c])continue;for(let id=0;id<60;id++){const B=cpxSpec(c,id);if(B)gesehen.add(B.p.hat);}}
 const fehlt=alle.filter(k=>k!=='helmZwKrone'&&!gesehen.has(k));
 chk(!fehlt.length,'neue Helme tauchen bei Charakteren auf'+(fehlt.length?': fehlt '+fehlt:''));
+// Elfenohren zeigen nach oben (Florens, 10.12., 22:40): Ohrspitze über Augenhöhe, außerhalb des Schädels
+const elfOhr=k=>{const F=CPX_ART[k].f48;return F.L.some((r,j)=>F.y+j<14&&/[Ss]/.test(r.slice(0,14)));};
+chk(['headElf','headElfW'].every(elfOhr)&&CPX_ART.hairElfW&&!CPX_VIEL.hair.he.w.includes('hairLongW'),'Elfenohren hoch, Elfenhaar gerade statt nach unten breiter');
 // Vorlagen 10.12.: Seegarde (Hochelfen-Krieger) und Magierrobe aus schwarzem Samt
 const roben=new Set(),see=new Set();
 for(const c in CHR){if(HERO[c]||CPX_OWN[c])continue;for(let id=0;id<40;id++){const B=cpxSpec(c,id);if(!B)continue;if(B.p.body==='bodyMagier'||B.p.hat==='hoodSamt')roben.add(B.p.body+'/'+B.p.hat);if(CHR[c].fac==='he')see.add(B.p.body);}}

@@ -20,8 +20,8 @@ const CPX_VIEL = {
     ba: { m: ['hairLong', 'hairLong', 'hairBraids', 'hairWild', 'hairMohawk', 'hairTopknot', 'hairDread', 'hairShaved'], w: ['hairLong', 'hairLongW', 'hairBraids', 'hairWild'] },
     or: { m: [null, null, 'hairMohawk', 'hairTopknot'], w: ['hairMohawk', 'hairBraids', 'hairTopknot'] },
     zw: { m: [null, 'hairReceding', 'hairShaved'], w: ['hairBraids', 'hairBun', 'hairLong'] },
-    he: { m: ['hairElf'], w: ['hairElf', 'hairLongW', 'hairBun'] },
-    de: { m: ['hairElf', 'hairElf', 'hairTopknot'], w: ['hairElf', 'hairLongW', 'hairTopknot'] }
+    he: { m: ['hairElf'], w: ['hairElfW', 'hairElfW', 'hairElf', 'hairBun'] },
+    de: { m: ['hairElf', 'hairElf', 'hairTopknot'], w: ['hairElfW', 'hairElf', 'hairTopknot'] }
   },
   /* Bärte nur für Männer, nicht für Elfen und Orks */
   beard: {

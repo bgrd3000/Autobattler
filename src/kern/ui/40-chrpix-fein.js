@@ -122,6 +122,8 @@ function cpxPutFein(a, k, K, f, v) {
 }
 /* Kopf im 48er-Raster neu gezeichnet (f48, tools/portraet/koepfe.py): ersetzt den verkleinerten Kopf überall dort, wo er
    noch zu sehen ist – Haar, Helm, Bart und Kapuze bleiben darüber. Unter Helmen liegen die Augen wie bisher im Schatten. */
+/* Kopfbedeckungen, unter denen die Ohren verschwinden */
+const CPX_OHR_DECKT = /^(helm|hat|hood|furHood|cowl|wimple|turban|cap)/;
 function cpxKopfFein(b, p, K) {
   const A = p && CPX_ART[p.head],
     n = Math.round(Math.sqrt(b.length));
@@ -137,8 +139,21 @@ function cpxKopfFein(b, p, K) {
       neu[y * n + n - 1 - i] = CPX_DARK[row[i]] || row[i];
     }
   });
+  /* über den groben Umriss hinaus (hohe Elfenohren) auf freiem Grund, über dem Haar und über leichtem Kopfputz
+     (Reif, Krone, Kopftuch) – nie über Helm, Hut, Kapuze oder Rumpf */
+  const kapuze = p.hat === 'hood' || !!(CPX_ART[p.hat] && CPX_ART[p.hat].kap),
+    leicht = p.hat && !CPX_OHR_DECKT.test(p.hat),
+    frei = t => !kapuze && (t == null || t === p.hair || (leicht && t === p.hat));
   for (let i = 0; i < n * n; i++) {
-    if (b.teil[i] !== p.head) continue;
+    if (b.teil[i] !== p.head) {
+      const ch = neu[i];
+      const x = i % n;
+      if (ch && ch !== '.' && (x < n / 3 || x >= n - n / 3) && frei(b.teil[i]) && (i / n | 0) < 24) {
+        const c = cpxCol(ch, K);
+        if (c) (b[i] = c), (b.rolle[i] = ch), (b.teil[i] = p.head);
+      }
+      continue;
+    }
     let ch = neu[i];
     if (!ch || ch === '.') {
       const u = b.unter && b.unter[i];

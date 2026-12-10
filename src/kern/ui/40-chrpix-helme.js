@@ -446,7 +446,7 @@ Object.assign(CPX_ART, {
     'oVVVvVVVVvYCCcCc'
   ] },
   /* passende Samtkapuze mit Goldpaspel am Gesichtsrand */
-  hoodSamt: { sym: 1, y: 3, L: [
+  hoodSamt: { sym: 1, kap: 1, y: 3, L: [
     '...........ooooo',
     '.........ooVVVVV',
     '........oVVVVVVV',
