@@ -9,7 +9,7 @@ function lfxSetup(R) {
     L = LIFE.st || {};
   /* Schornsteine: Häuser wie in paintDeco, jedes zweite raucht */
   lifeHouses(R).forEach(([jx, jy], k) => {
-    if (k % 2 === 0) st.chim.push({ x: jx - 0.5, y: jy - 0.7, t: Math.random() * 2 });
+    if (k % 2 === 0) st.chim.push({ x: jx - 0.5, y: jy - 0.7, t: zufallBild() * 2 });
   });
   st.chim = st.chim.slice(0, 14);
   /* Lava: Stellen für Blasen */
@@ -20,29 +20,29 @@ function lfxSetup(R) {
   if (grassy)
     (L.plain || [])
       .slice()
-      .sort(() => Math.random() - 0.5)
+      .sort(() => zufallBild() - 0.5)
       .slice(0, 6)
       .forEach(([x, y]) =>
-        st.fly.push({ x, y, hx: x, hy: y, a: lr(0, 6), ph: lr(0, 6), c: ['#f4e3a1', '#f2f2f2', '#e7a64a', '#9fc2f0'][(Math.random() * 4) | 0] })
+        st.fly.push({ x, y, hx: x, hy: y, a: lr(0, 6), ph: lr(0, 6), c: ['#f4e3a1', '#f2f2f2', '#e7a64a', '#9fc2f0'][(zufallBild() * 4) | 0] })
       );
   /* Libellen über Seen */
   const lk = (L.lake || []).filter(p => p[2] < 1.2);
   if (R.bio !== 'winter')
-    lk.sort(() => Math.random() - 0.5)
+    lk.sort(() => zufallBild() - 0.5)
       .slice(0, 3)
       .forEach(([x, y]) => st.drag.push({ x, y, hx: x, hy: y, tx: x, ty: y, w: 0, ph: lr(0, 6) }));
   st.lakes = lk;
   /* Glühwürmchen im Wald */
   (L.forest || [])
     .slice()
-    .sort(() => Math.random() - 0.5)
+    .sort(() => zufallBild() - 0.5)
     .slice(0, 16)
     .forEach(([x, y]) => st.glow.push({ x: x + lr(-1, 1), y: y + lr(-1, 1), ph: lr(0, 6), v: lr(0.6, 1.4) }));
   /* Staub im Sonnenlicht */
   for (let k = 0; k < 26; k++) st.dust.push({ x: lr(0, GW), y: lr(0, GH), ph: lr(0, 6), v: lr(0.3, 0.9) });
   st.nextFish = lr(1, 4);
   /* ── Tiere, die vor Truppen fliehen ── */
-  const plain = (L.plain || []).slice().sort(() => Math.random() - 0.5),
+  const plain = (L.plain || []).slice().sort(() => zufallBild() - 0.5),
     shore = (L.lake || []).filter(p => p[2] < 0.45),
     deep = (L.lake || []).filter(p => p[2] >= 0.45),
     forest = L.forest || [],
@@ -53,23 +53,23 @@ function lfxSetup(R) {
   if (R.bio !== 'asche') {
     /* Krähen: kleine Trupps auf der Ebene */
     plain.slice(0, 3).forEach(([x, y]) => {
-      const n = 3 + ((Math.random() * 4) | 0);
+      const n = 3 + ((zufallBild() * 4) | 0);
       for (let k = 0; k < n; k++) st.fl.push(lfxFlyer('crow', x + lr(-1.5, 1.5), y + lr(-1.2, 1.2)));
     });
     /* Enten auf Seen, Reiher am Ufer */
     if (R.bio !== 'winter' && st.spots.duck.length)
       st.spots.duck
         .slice()
-        .sort(() => Math.random() - 0.5)
+        .sort(() => zufallBild() - 0.5)
         .slice(0, 2)
         .forEach(([x, y]) => {
           for (let k = 0; k < 3; k++) st.fl.push(lfxFlyer('duck', x + lr(-1, 1), y + lr(-0.8, 0.8)));
         });
-    if (shore.length) st.fl.push(lfxFlyer('heron', ...shore[(Math.random() * shore.length) | 0]));
+    if (shore.length) st.fl.push(lfxFlyer('heron', ...shore[(zufallBild() * shore.length) | 0]));
     /* Rehe am Waldrand */
     if (['gras', 'heide', 'winter'].includes(R.bio) || !R.bio)
       st.spots.deer.slice(0, 2).forEach(([x, y]) => {
-        for (let k = 0; k < 2 + (Math.random() < 0.5); k++)
+        for (let k = 0; k < 2 + (zufallBild() < 0.5); k++)
           st.deer.push({ x: x + lr(-1.5, 1.5), y: y + lr(-1.5, 1.5), a: lr(0, 6), v: 0, t: lr(0, 3), ph: lr(0, 6), fear: 0 });
       });
   }
@@ -107,7 +107,7 @@ function lfxNear(T, x, y) {
 function lfxSpot(k, T) {
   const L = LFX.st.spots[k] || [];
   for (let n = 0; n < 25 && L.length; n++) {
-    const [x, y] = L[(Math.random() * L.length) | 0];
+    const [x, y] = L[(zufallBild() * L.length) | 0];
     if (lfxNear(T, x, y)[0] > 22) return [x + lr(-1, 1), y + lr(-1, 1)];
   }
   return null;
@@ -180,8 +180,8 @@ function lfxFrame(dt) {
   /* Fische: ab und zu ein Sprung mit Ring */
   if (st.lakes.length && (st.nextFish -= dt) <= 0) {
     st.nextFish = lr(2, 6);
-    const [x, y] = st.lakes[(Math.random() * st.lakes.length) | 0];
-    st.fish.push({ x, y, t: 0, d: Math.random() < 0.5 ? -1 : 1 });
+    const [x, y] = st.lakes[(zufallBild() * st.lakes.length) | 0];
+    st.fish.push({ x, y, t: 0, d: zufallBild() < 0.5 ? -1 : 1 });
   }
   st.fish = st.fish.filter(f => (f.t += dt) < 1.6);
   st.fish.forEach(f => {
@@ -217,8 +217,8 @@ function lfxFrame(dt) {
     });
   }
   /* Lava: Blasen wachsen und platzen mit einem Funken */
-  if (st.lava.length && Math.random() < dt * 3) {
-    const [x, y] = st.lava[(Math.random() * st.lava.length) | 0];
+  if (st.lava.length && zufallBild() < dt * 3) {
+    const [x, y] = st.lava[(zufallBild() * st.lava.length) | 0];
     st.bub.push({ x: x + lr(-1, 1), y: y + lr(-1, 1), t: 0, m: lr(0.8, 1.6) });
   }
   st.bub = st.bub.filter(b => (b.t += dt) < b.m + 0.3);
@@ -296,7 +296,7 @@ function lfxDeer(g, st, T, dt, t) {
     } else if ((r.t -= dt) <= 0) {
       r.t = lr(2, 5);
       r.a += lr(-1, 1);
-      r.v = Math.random() < 0.5 ? 0.6 : 0;
+      r.v = zufallBild() < 0.5 ? 0.6 : 0;
     }
     const nx = r.x + Math.cos(r.a) * r.v * dt,
       ny = r.y + Math.sin(r.a) * r.v * dt,
@@ -383,7 +383,7 @@ function lfxFlyers(lo, hi, st, T, dt, t) {
           const tg = lfxSpot(b.k, T);
           if (tg) {
             b.s = 'f';
-            b.x = tg[0] + (Math.random() < 0.5 ? -40 : 40);
+            b.x = tg[0] + (zufallBild() < 0.5 ? -40 : 40);
             b.y = tg[1] - 10;
             b.tx = tg[0];
             b.ty = tg[1];
@@ -481,7 +481,7 @@ function lfxCamps(lo, hi, st, T, dt, t) {
   T.forEach(([x, y, r, u]) => {
     const king = u ? U[u.t] && U[u.t].king : false;
     if (!king) return;
-    if (Math.random() < dt * 3) st.smoke.push({ x: x + lr(-0.6, 0.6), y: y - r * 0.2, r: 0.4, a: 0.3, vx: 0.4, vy: -1.1 });
+    if (zufallBild() < dt * 3) st.smoke.push({ x: x + lr(-0.6, 0.6), y: y - r * 0.2, r: 0.4, a: 0.3, vx: 0.4, vy: -1.1 });
     const f = 0.35 + 0.25 * Math.sin(t * 17 + x) * Math.sin(t * 7.3 + y),
       gr = lo.createRadialGradient(x, y, 0, x, y, 2.2);
     gr.addColorStop(0, `rgba(255,170,70,${f.toFixed(2)})`);
@@ -496,7 +496,7 @@ function lfxCamps(lo, hi, st, T, dt, t) {
       .filter(u => U[u.t].king && u.pos)
       .forEach(u => {
         const [x, y] = lat ? toDisp(u.pos.x, u.pos.y) : [u.pos.x, u.pos.y];
-        if (Math.random() < dt * 3) st.smoke.push({ x: x + lr(-0.6, 0.6), y, r: 0.4, a: 0.3, vx: 0.4, vy: -1.1 });
+        if (zufallBild() < dt * 3) st.smoke.push({ x: x + lr(-0.6, 0.6), y, r: 0.4, a: 0.3, vx: 0.4, vy: -1.1 });
       });
   }
 }
@@ -508,7 +508,7 @@ function lfxWakes(lo, st, T, dt) {
     const last = (st.wk = st.wk || {})[k];
     st.wk[k] = [x, y];
     if (!last || Math.hypot(x - last[0], y - last[1]) < 0.05) return;
-    if (Math.random() < dt * 8) st.wake.push({ x, y, a: Math.atan2(y - last[1], x - last[0]), r: Math.max(1, r * 0.6), t: 0 });
+    if (zufallBild() < dt * 8) st.wake.push({ x, y, a: Math.atan2(y - last[1], x - last[0]), r: Math.max(1, r * 0.6), t: 0 });
   });
   st.wake = st.wake.filter(w => (w.t += dt) < 1.4).slice(-60);
   st.wake.forEach(w => {

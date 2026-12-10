@@ -78,7 +78,7 @@ function gxSpawn(o) {
   sp.anchor.set(0.5);
   if (o.tint != null) sp.tint = o.tint;
   if (o.add) sp.blendMode = 'add';
-  sp.rotation = o.rot || Math.random() * 6.3;
+  sp.rotation = o.rot || zufallBild() * 6.3;
   GFX.L.fx.addChild(sp);
   const p = Object.assign({ z: 0, vx: 0, vy: 0, vz: 0, g: 0, t: 0, s1: o.s0, a1: 0, vr: 0, drag: 0 }, o, { sp });
   GX.P.push(p);
@@ -105,7 +105,7 @@ function gxMark(x, y, s, col) {
   sp.y = y;
   sp.width = s * 1.3;
   sp.height = s * 0.8;
-  sp.rotation = Math.random() * 6.3;
+  sp.rotation = zufallBild() * 6.3;
   sp.tint = col;
   sp.alpha = 0.32;
   GFX.L.decals.addChild(sp);
@@ -117,7 +117,7 @@ function gxClearMarks() {
 }
 
 /* ---------- Bausteine ---------- */
-const gxR = (a, b) => a + Math.random() * (b - a);
+const gxR = (a, b) => a + zufallBild() * (b - a);
 function gxDust(x, y, n, s, col = 0xb8a888, a = 0.45) {
   for (let i = 0; i < n; i++)
     gxSpawn({ x: x + gxR(-s, s) * 0.4, y: y + gxR(-s, s) * 0.3, vx: gxR(-2, 2), vy: gxR(-2.5, 0.5), vz: gxR(0.5, 2.5), life: gxR(0.7, 1.4), s0: s * 0.5, s1: s * gxR(1.3, 2), a0: a, a1: 0, tint: col, drag: 1.5, vr: gxR(-1, 1) });
@@ -128,7 +128,7 @@ function gxSmoke(x, y, n, s, col = 0x8a8580) {
 }
 function gxSparks(x, y, n, col = 0xfff0b0) {
   for (let i = 0; i < n; i++) {
-    const a = Math.random() * 6.3,
+    const a = zufallBild() * 6.3,
       v = gxR(6, 16);
     gxSpawn({ tex: 'spark', add: true, x, y, z: gxR(0.3, 1), vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, vz: gxR(3, 8), g: 30, life: gxR(0.18, 0.4), s0: gxR(0.6, 1), s1: 0.2, a0: 1, a1: 0, tint: col, drag: 4 });
   }
@@ -138,7 +138,7 @@ function gxFlash(x, y, s, col = 0xfff0b0) {
 }
 function gxFire(x, y, n, s = 2.4) {
   for (let i = 0; i < n; i++)
-    gxSpawn({ tex: 'spark', add: true, x: x + gxR(-1.5, 1.5), y: y + gxR(-1.5, 1.5), vy: gxR(-2, -0.5), vz: gxR(2, 6), life: gxR(0.35, 0.8), s0: s * gxR(0.6, 1.1), s1: 0.3, a0: 0.9, a1: 0, tint: Math.random() < 0.5 ? 0xffa040 : 0xff6a20, drag: 1 });
+    gxSpawn({ tex: 'spark', add: true, x: x + gxR(-1.5, 1.5), y: y + gxR(-1.5, 1.5), vy: gxR(-2, -0.5), vz: gxR(2, 6), life: gxR(0.35, 0.8), s0: s * gxR(0.6, 1.1), s1: 0.3, a0: 0.9, a1: 0, tint: zufallBild() < 0.5 ? 0xffa040 : 0xff6a20, drag: 1 });
   gxSmoke(x, y, Math.ceil(n / 3), s * 0.9, 0x4a4440);
 }
 function gxMotes(x, y, n, col) {
@@ -177,7 +177,7 @@ function gxShot(a, b, kind, col, delay, ms) {
   if (GXARROW[kind]) p.sp.tint = p.col;
   if (kind === 'bolt' || kind === 'magic') p.sp.tint = M && M.tint != null ? M.tint : p.col;
   /* Rakete: glühender Kopf, eigene Schlingerbahn (p.wob) */
-  if (kind === 'rocket') (p.sp.tint = 0xffb050), (p.wob = (Math.random() - 0.5) * 3), (p.wf = 2 + Math.random() * 2);
+  if (kind === 'rocket') (p.sp.tint = 0xffb050), (p.wob = (zufallBild() - 0.5) * 3), (p.wf = 2 + zufallBild() * 2);
 }
 function gxProj(p) {
   const t = Math.max(0, Math.min(1, (p.t - p.delay) / p.dur)),
@@ -224,10 +224,10 @@ function gxProj(p) {
     /* Rakete: Funkenschweif und grauer Rauch hinter dem Kopf */
     if (p.kind === 'rocket' && t < 1) {
       gxSpawn({ tex: 'spark', add: true, x, y: y - z, life: 0.22, s0: 1.2, s1: 0.2, a0: 0.9, a1: 0, tint: 0xff7a20 });
-      if (Math.random() < 0.7) gxSmoke(x, y - z, 1, 0.9, 0xbcb8b0);
+      if (zufallBild() < 0.7) gxSmoke(x, y - z, 1, 0.9, 0xbcb8b0);
     }
     /* magische Geschosse ziehen eine leuchtende Spur */
-    if (p.kind === 'magic' && t < 1 && Math.random() < 0.6)
+    if (p.kind === 'magic' && t < 1 && zufallBild() < 0.6)
       gxSpawn({ tex: 'spark', add: true, x, y: y - z, life: 0.3, s0: 0.9, s1: 0.1, a0: 0.8, a1: 0, tint: p.col });
     sp.width = sp.height = r * k;
     p.sh.width = r * 1.2;
@@ -241,7 +241,7 @@ function gxProj(p) {
 }
 function gxImpact(kind, x, y, col) {
   if (GXARROW[kind]) {
-    if (Math.random() < 0.35) gxDust(x, y, 1, 1.2, 0xb8a888, 0.35);
+    if (zufallBild() < 0.35) gxDust(x, y, 1, 1.2, 0xb8a888, 0.35);
   } else if (kind === 'bullet') gxDust(x, y, 1, 1.2, 0xc8c0b0, 0.4);
   else if (kind === 'rocket') {
     /* Explosion: Feuerblitz, Funken, Rauch, Brandfleck */
@@ -271,7 +271,7 @@ function gfxVolley(ev, fr, col) {
   const c = gxCol(mc || col);
   for (let i = 0; i < cnt; i++) {
     const a = pt(src, ev.a),
-      d = Math.random() * (kind === 'bullet' ? 0.06 : 0.16);
+      d = zufallBild() * (kind === 'bullet' ? 0.06 : 0.16);
     gxShot(a, pt(dst, ev.b), kind, c, d, kind === 'magic' && typeof magSty !== 'undefined' ? magSty(ev.n) : '');
     /* Mündungsfeuer und Pulverdampf bei Musketen und Kanonen */
     if (kind === 'rocket') gxSmoke(a[0], a[1], 2, 2.2, 0xd8d4cc);
@@ -319,13 +319,13 @@ hookOn('fx', f => {
 
 /* Staub unter laufenden Reitern und Tieren, Staub (und ohne Figur: Bodenmarke) bei Gefallenen (aufgerufen aus 48-gfx-units) */
 function gfxStepDust(x, y, s) {
-  if (gfxFxOn() && Math.random() < 0.025) gxDust(x, y, 1, s, 0xb8a888, 0.3);
+  if (gfxFxOn() && zufallBild() < 0.025) gxDust(x, y, 1, s, 0xb8a888, 0.3);
 }
 function gfxFallen(x, y, s, side, body) {
   if (!gfxFxOn() || typeof S === 'undefined' || S.phase !== 'battle') return;
   /* body: die liegende Figur zeichnet 48-gfx-units, hier nur Staub */
   if (!body) gxMark(x, y, s, side ? 0x3a2a20 : 0x2a1416);
-  if (Math.random() < 0.5) gxDust(x, y, 1, s * 1.2, 0x9a8a70, 0.35);
+  if (zufallBild() < 0.5) gxDust(x, y, 1, s * 1.2, 0x9a8a70, 0.35);
 }
 
 /* ---------- Jedes Bild ---------- */

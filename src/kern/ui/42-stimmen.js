@@ -39,7 +39,7 @@ const BARK = {
   reply: [c => `${gross(prCh('für', c))}!`, c => `Wir folgen ${chFall(c, 'd')}!`, () => 'Jawohl!', () => 'Zu Befehl!']
 };
 const BK = { t: 0, tm: 0, ts: 0 },
-  bkPick = L => (L && L.length ? L[rnd(L.length)] : ''),
+  bkPick = L => (L && L.length ? L[rndBild(L.length)] : ''),
   bkOn = () => typeof document !== 'undefined' && !!document.body && typeof S !== 'undefined' && S && !S.mp;
 /* Wo die Einheit gerade zu sehen ist: beim Aufstellen ihr Regiment auf der Karte, sonst ihre Kachel im Armeelager bzw.
    in der Aufstell-Liste; ein Charakter spricht bei seinem Regiment oder an seinem Platz im Stab. null = nicht zu sehen */
@@ -121,14 +121,14 @@ hookOn('battle', bkHide);
 const bkPlace = u => {
   const f = U[u.t].fac,
     V = BARK.volk[f];
-  return V && Math.random() < BARKQ.volk ? bkPick(V) : bkPick(BARK.role[roleKey(u.t)] || BARK.role._);
+  return V && zufallBild() < BARKQ.volk ? bkPick(V) : bkPick(BARK.role[roleKey(u.t)] || BARK.role._);
 };
 /* was der Träger zu einem neuen Gegenstand sagt */
 const bkItem = (sl, q, r) => {
   const R = RELI[r] || {};
   if (R.leg) return 'Ein Artefakt! ' + bkPick(BARK.slot.a);
-  if ((q || 2) >= 5 && Math.random() < 0.6) return bkPick(BARK.q.hi);
-  if ((q || 2) <= 1 && Math.random() < 0.6) return bkPick(BARK.q.lo);
+  if ((q || 2) >= 5 && zufallBild() < 0.6) return bkPick(BARK.q.hi);
+  if ((q || 2) <= 1 && zufallBild() < 0.6) return bkPick(BARK.q.lo);
   return bkPick(BARK.slot[sl] || BARK.slot.t);
 };
 /* Art eines Charakters für seine Sätze */
@@ -142,7 +142,7 @@ if (typeof dpPut === 'function') {
   dpPut = huelle('dpPut', dpPut, function (weiter, u, x, y) {
     const was = !!(u && u.pos),
       ok = weiter(u, x, y);
-    if (ok && !was && Math.random() < BARKQ.place) bark(uname(u.t, u.el), bkPlace(u), '', u);
+    if (ok && !was && zufallBild() < BARKQ.place) bark(uname(u.t, u.el), bkPlace(u), '', u);
     return ok;
   });
 }

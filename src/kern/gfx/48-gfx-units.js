@@ -49,13 +49,13 @@ function guNew(key) {
     sp,
     F: null,
     fi: -1,
-    jx: (Math.random() - 0.5) * 0.3,
-    jy: (Math.random() - 0.5) * 0.3,
-    df: 0.92 + Math.random() * 0.16,
-    ph: Math.random() * 6.3,
+    jx: (zufallBild() - 0.5) * 0.3,
+    jy: (zufallBild() - 0.5) * 0.3,
+    df: 0.92 + zufallBild() * 0.16,
+    ph: zufallBild() * 6.3,
     /* eigener Takt im Kampf: Schlag- bzw. Schussrhythmus leicht verschieden */
-    cp: Math.random(),
-    cr: 0.8 + Math.random() * 0.5,
+    cp: zufallBild(),
+    cr: 0.8 + zufallBild() * 0.5,
     fx: 0, fy: 0, fr: 0, tx: 0, ty: 0, tr: 0, t0: 0, dl: 0, du: 1,
     x: 0, y: 0, r: 0, hd: null,
     gone: 0,
@@ -129,7 +129,7 @@ function gfxModels(o, deg, ms, seen) {
     m.hpf = o.max ? Math.max(0, Math.min(1, o.hp / o.max)) : 1;
     m.ghost = !!o.ghost;
     /* Spuren (38-gfx-tracks): nur ein Teil der Modelle, Feuerwesen hinterlassen Brandspuren */
-    if (m.tk === undefined) m.tk = Math.random() < TRK.per / n ? trkKind(o.t, o.ghost) : null;
+    if (m.tk === undefined) m.tk = zufallBild() < TRK.per / n ? trkKind(o.t, o.ghost) : null;
     m.tf = /f/.test(U[o.t].el || '');
     m.side = side;
     m.w = w;
@@ -186,7 +186,7 @@ function guCorpse(m) {
   sp.anchor.set(0.5);
   sp.x = m.x;
   sp.y = m.y;
-  sp.rotation = m.r + (Math.random() - 0.5) * 1.2;
+  sp.rotation = m.r + (zufallBild() - 0.5) * 1.2;
   sp.scale.set((m.sz * GF_SPAN) / GF_PX);
   sp.alpha = 0.95;
   GFX.L.decals.addChild(sp);

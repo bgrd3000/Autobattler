@@ -29,7 +29,7 @@ const AURA = {
   statue: [240, 240, 255]
 };
 const lifeCalm = () => (typeof GFX !== 'undefined' && GFX.calm) || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-const lr = (a, b) => a + Math.random() * (b - a);
+const lr = (a, b) => a + zufallBild() * (b - a);
 
 function lifeCanvas(id) {
   const c = document.createElement('canvas');
@@ -107,7 +107,7 @@ function lifeSetup(R) {
           const x = x1 + ux * s - uy * o,
             y = y1 + uy * s + ux * o,
             i = ci(x, y);
-          if (x > 0 && y > 0 && x < GW && y < GH && R.dep[i] > 0.15 && !R.ice[i]) st.river.push([x, y, ux, uy, Math.random()]);
+          if (x > 0 && y > 0 && x < GW && y < GH && R.dep[i] > 0.15 && !R.ice[i]) st.river.push([x, y, ux, uy, zufallBild()]);
         }
     }
   });
@@ -130,43 +130,43 @@ function lifeSetup(R) {
       const hs = R.town.houses.filter(([x, y]) => Math.hypot(x - p.x, y - p.y) < 18);
       for (let k = 0; k < Math.min(p.market ? 9 : 4, hs.length + 2); k++) {
         const h = hs[k % Math.max(1, hs.length)] || [p.x + 2, p.y];
-        st.folk.push({ p, h, f: Math.random(), dir: Math.random() < 0.5 ? 1 : -1, v: lr(0.05, 0.09), wait: lr(0, 3), c: ['#7a3a22', '#2c4a7a', '#5a6a2a', '#8a6a3a', '#6a2a4a'][k % 5] });
+        st.folk.push({ p, h, f: zufallBild(), dir: zufallBild() < 0.5 ? 1 : -1, v: lr(0.05, 0.09), wait: lr(0, 3), c: ['#7a3a22', '#2c4a7a', '#5a6a2a', '#8a6a3a', '#6a2a4a'][k % 5] });
       }
     });
   /* Wahrzeichen: Aura, Fahnen, Mühlen */
   (R.marks || []).forEach(([k, x, y, z, rot]) => {
-    st.marks.push({ k, x, y, z, ph: Math.random() * 6, motes: [] });
-    if (k === 'muehle') st.mills.push({ x, y, z, a: Math.random() * 6, v: lr(0.5, 0.9) });
-    if (k === 'turm') st.flags.push({ x, y: y - z * 0.1, h: z * 0.9, c: '#9a2c34', ph: Math.random() * 6 });
+    st.marks.push({ k, x, y, z, ph: zufallBild() * 6, motes: [] });
+    if (k === 'muehle') st.mills.push({ x, y, z, a: zufallBild() * 6, v: lr(0.5, 0.9) });
+    if (k === 'turm') st.flags.push({ x, y: y - z * 0.1, h: z * 0.9, c: '#9a2c34', ph: zufallBild() * 6 });
     if (k === 'tempel') {
       const a = ((rot || 0) * Math.PI) / 180,
         c = Math.cos(a),
         s = Math.sin(a);
-      [[-0.8, -0.5], [0.8, -0.5]].forEach(([u, v]) => st.flags.push({ x: x + (u * c - v * s) * z, y: y + (u * s + v * c) * z, h: z * 0.5, c: '#d9a63c', ph: Math.random() * 6 }));
+      [[-0.8, -0.5], [0.8, -0.5]].forEach(([u, v]) => st.flags.push({ x: x + (u * c - v * s) * z, y: y + (u * s + v * c) * z, h: z * 0.5, c: '#d9a63c', ph: zufallBild() * 6 }));
     }
-    if (k === 'schrein') st.flags.push({ x: x + z * 0.4, y: y - z * 0.4, h: z * 0.6, c: '#c0392b', ph: Math.random() * 6 });
-    if (k === 'brunnen') st.flags.push({ x: x + z * 0.7, y: y - z * 0.6, h: z * 0.6, c: '#3c5d9c', ph: Math.random() * 6 });
+    if (k === 'schrein') st.flags.push({ x: x + z * 0.4, y: y - z * 0.4, h: z * 0.6, c: '#c0392b', ph: zufallBild() * 6 });
+    if (k === 'brunnen') st.flags.push({ x: x + z * 0.7, y: y - z * 0.6, h: z * 0.6, c: '#3c5d9c', ph: zufallBild() * 6 });
   });
   /* Häuser im Dorf (gleiche Lagen wie paintDeco): jedes dritte bekommt einen Wimpel */
   const FC = ['#9a2c34', '#d9a63c', '#3c5d9c', '#5a7a3a'];
   lifeHouses(R).forEach(([jx, jy], k) => {
-    if (k % 3 === 0) st.flags.push({ x: jx + 0.8, y: jy - 0.4, h: 3, c: FC[(k + 1) % 4], ph: Math.random() * 6 });
+    if (k % 3 === 0) st.flags.push({ x: jx + 0.8, y: jy - 0.4, h: 3, c: FC[(k + 1) % 4], ph: zufallBild() * 6 });
   });
   /* Kleintiere: je Biom eine Art, auf freier Ebene */
   const kind = (BIOME[R.bio] && BIOME[R.bio].tier) || 'hase'; /* Feld tier im Landschaftspaket */
   st.crit = kind
     ? st.plain
-        .sort(() => Math.random() - 0.5)
+        .sort(() => zufallBild() - 0.5)
         .slice(0, kind === 'schaf' ? 9 : 7)
         .map(([x, y]) => ({ x, y, k: kind, a: lr(0, 6), t: lr(0, 3), hop: 0 }))
     : [];
   /* Vögel, Wolken, Laub, Niederschlag */
   st.birds = [];
   st.nextB = 2;
-  st.clouds = [...Array(R.bio === 'wueste' ? 2 : 4)].map(() => ({ x: lr(-40, GW), y: lr(-10, GH), w: lr(30, 55), v: lr(1.2, 2.4), ph: Math.random() * 6 }));
+  st.clouds = [...Array(R.bio === 'wueste' ? 2 : 4)].map(() => ({ x: lr(-40, GW), y: lr(-10, GH), w: lr(30, 55), v: lr(1.2, 2.4), ph: zufallBild() * 6 }));
   st.leaves = [];
   st.pre = [];
-  st.rays = [...Array(5)].map((_, k) => ({ o: k * 0.2 + lr(-0.05, 0.05), w: lr(4, 10), ph: Math.random() * 6 }));
+  st.rays = [...Array(5)].map((_, k) => ({ o: k * 0.2 + lr(-0.05, 0.05), w: lr(4, 10), ph: zufallBild() * 6 }));
   /* gleiche Karte neu gemalt (z. B. Brand in der Schlacht): Himmel und Wetter laufen ohne Sprung weiter */
   const old = LIFE.st;
   if (old && old.bio === R.bio) ['birds', 'clouds', 'leaves', 'pre', 'nextB'].forEach(k => (st[k] = old[k]));
@@ -433,7 +433,7 @@ function lifeAuras(lo, hi, st, t, dt) {
     lo.stroke();
     lo.setLineDash([]);
     lo.restore();
-    if (Math.random() < dt * 4 && m.motes.length < 14) m.motes.push({ x: m.x + lr(-rad, rad), y: m.y + lr(-rad, rad) * 0.7, a: 1, v: lr(1.5, 3) });
+    if (zufallBild() < dt * 4 && m.motes.length < 14) m.motes.push({ x: m.x + lr(-rad, rad), y: m.y + lr(-rad, rad) * 0.7, a: 1, v: lr(1.5, 3) });
     m.motes = m.motes.filter(q => (q.a -= dt * 0.6) > 0);
     m.motes.forEach(q => {
       q.y -= q.v * dt;
@@ -455,8 +455,8 @@ function lifeCritters(g, st, t, dt) {
       c.a += lr(-1.2, 1.2);
       c.t = K ? lr(K.t[0], K.t[1]) : c.k === 'schaf' ? lr(2, 5) : lr(0.6, 2.2);
       c.hop = K ? K.hop : c.k === 'schaf' ? 0.25 : c.k === 'echse' ? 4 : 1.6;
-      if (Math.random() < (K ? K.ruhe : 0.35)) c.hop = 0;
-      else if (K && K.flug && Math.random() < K.flug) c.hop = 5;
+      if (zufallBild() < (K ? K.ruhe : 0.35)) c.hop = 0;
+      else if (K && K.flug && zufallBild() < K.flug) c.hop = 5;
     }
     const nx = c.x + Math.cos(c.a) * c.hop * dt,
       ny = c.y + Math.sin(c.a) * c.hop * dt,
@@ -579,9 +579,9 @@ function lifeFlags(g, st, t, wind) {
 /* Herbstlaub weht aus den Wäldern */
 function lifeLeaves(g, st, R, dt, wind) {
   if (R.bio !== 'herbst' || !st.forest.length) return;
-  if (st.leaves.length < 70 && Math.random() < dt * 14) {
-    const [x, y] = st.forest[(Math.random() * st.forest.length) | 0];
-    st.leaves.push({ x, y, a: 1, r: Math.random() * 6, c: ['#d0622a', '#e0a030', '#a8401e', '#c8902a'][(Math.random() * 4) | 0], v: lr(3, 6) });
+  if (st.leaves.length < 70 && zufallBild() < dt * 14) {
+    const [x, y] = st.forest[(zufallBild() * st.forest.length) | 0];
+    st.leaves.push({ x, y, a: 1, r: zufallBild() * 6, c: ['#d0622a', '#e0a030', '#a8401e', '#c8902a'][(zufallBild() * 4) | 0], v: lr(3, 6) });
   }
   st.leaves = st.leaves.filter(l => (l.a -= dt * 0.18) > 0 && l.x < GW + 2);
   st.leaves.forEach(l => {
@@ -605,11 +605,11 @@ function lifeBirds(lo, hi, st, t, dt) {
   st.nextB -= dt;
   if (st.nextB <= 0 && st.birds.length < 2) {
     st.nextB = lr(6, 14);
-    const fromL = Math.random() < 0.5,
+    const fromL = zufallBild() < 0.5,
       y = lr(20, GH - 20),
       n = (lr(3, 7) | 0) + 1,
       ang = fromL ? lr(-0.3, 0.3) : Math.PI + lr(-0.3, 0.3);
-    st.birds.push({ x: fromL ? -8 : GW + 8, y, ang, v: lr(10, 15), n, ph: Math.random() * 6, dark: st && LIFE.R.bio === 'asche' });
+    st.birds.push({ x: fromL ? -8 : GW + 8, y, ang, v: lr(10, 15), n, ph: zufallBild() * 6, dark: st && LIFE.R.bio === 'asche' });
   }
   st.birds = st.birds.filter(b => b.x > -15 && b.x < GW + 15 && b.y > -15 && b.y < GH + 15);
   st.birds.forEach(b => {
@@ -707,7 +707,7 @@ function lifePrecip(g, st, R, wx, dt, wind) {
   if (!k) return;
   const max = { schnee: 90, hagel: 110, asche: 70, sand: 40 }[k];
   while (st.pre.length < max)
-    st.pre.push({ x: lr(-10, GW), y: lr(-10, GH), v: lr(0.7, 1.3), ph: Math.random() * 6, a: lr(0.5, 1), e: k === 'asche' && Math.random() < 0.18 });
+    st.pre.push({ x: lr(-10, GW), y: lr(-10, GH), v: lr(0.7, 1.3), ph: zufallBild() * 6, a: lr(0.5, 1), e: k === 'asche' && zufallBild() < 0.18 });
   st.pre.forEach(p => {
     if (k === 'schnee') {
       p.y += 5 * p.v * dt;
@@ -725,7 +725,7 @@ function lifePrecip(g, st, R, wx, dt, wind) {
       g.moveTo(p.x, p.y);
       g.lineTo(p.x - 0.3, p.y - 1.2);
       g.stroke();
-      if (Math.random() < 0.02) {
+      if (zufallBild() < 0.02) {
         g.fillStyle = 'rgba(240,248,255,.8)';
         g.fillRect(p.x - 0.3, p.y + 0.4, 0.6, 0.2);
       }

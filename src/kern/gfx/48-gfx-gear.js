@@ -60,7 +60,7 @@ function geModel(o, deg, ms, seen) {
     L = GFX.L.units;
   let m = GE.M.get(k);
   if (!m) {
-    m = { k, fresh: true, ph: Math.random() * 6 };
+    m = { k, fresh: true, ph: zufallBild() * 6 };
     m.aura = new PIXI.Graphics();
     m.ring = new PIXI.Graphics();
     m.glow = new PIXI.Graphics();
@@ -132,7 +132,7 @@ function geGlint(m, now) {
   if (GE.gl.length >= GE_GL) return;
   const n = GU.rn.get(m.ok) || 0,
     st = GW_ST.get(m.ok),
-    f = n && GU.M.get(guKey({ k: m.ok }, st && st.ids, Math.floor(Math.random() * n)));
+    f = n && GU.M.get(guKey({ k: m.ok }, st && st.ids, Math.floor(zufallBild() * n)));
   if (!f || f.gone) return;
   const g = new PIXI.Graphics(),
     r = Math.max(0.7, f.sz * 0.85),
@@ -140,9 +140,9 @@ function geGlint(m, now) {
   g.poly([0, -r, r * 0.18, -r * 0.18, r, 0, r * 0.18, r * 0.18, 0, r, -r * 0.18, r * 0.18, -r, 0, -r * 0.18, -r * 0.18]).fill({ color: c, alpha: 1 });
   g.circle(0, 0, r * 0.22).fill({ color: 0xffffff, alpha: 1 });
   g.blendMode = 'add';
-  g.x = f.x + (Math.random() - 0.5) * f.sz * 0.4;
-  g.y = f.y + (Math.random() - 0.5) * f.sz * 0.4;
-  g.rotation = Math.random() * 0.6;
+  g.x = f.x + (zufallBild() - 0.5) * f.sz * 0.4;
+  g.y = f.y + (zufallBild() - 0.5) * f.sz * 0.4;
+  g.rotation = zufallBild() * 0.6;
   GFX.L.units.addChild(g);
   GE.gl.push({ g, t: now });
 }
@@ -179,7 +179,7 @@ function geTick() {
     const mt = m.erm && MAT[m.erm];
     if (mt && mt.r && !calm && !m.gone) {
       const dt = Math.min(100, now - (m.lt || now));
-      if (Math.random() < (dt / 1000) * mt.r * (m.ac === 'h' ? 1 : 1.6)) geGlint(m, now);
+      if (zufallBild() < (dt / 1000) * mt.r * (m.ac === 'h' ? 1 : 1.6)) geGlint(m, now);
     }
     m.lt = now;
     const p = Math.max(0, Math.min(1, (now - m.t0) / m.du));

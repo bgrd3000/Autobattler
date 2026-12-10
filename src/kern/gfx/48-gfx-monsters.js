@@ -440,7 +440,7 @@ function gmPart(m, now, dt) {
       m.acc[kind] = (m.acc[kind] || 0) + (r * dt) / 1000;
       while (m.acc[kind] >= 1 && m.P.length < 16) {
         m.acc[kind] -= 1;
-        const a = Math.random() * Math.PI * 2,
+        const a = zufallBild() * Math.PI * 2,
           sp = new PIXI.Sprite(GM.dot);
         sp.anchor.set(0.5);
         sp.tint = P.col;
@@ -478,7 +478,7 @@ function gmNew(k, o) {
   const L = GFX.L.units,
     own = gmHas(o.t),
     arch = own ? 'c' : gmArch(o.t),
-    m = { k, t: o.t, own, arch, fresh: true, ph: Math.random() * 6, t0: 0, du: 1, P: [], acc: {}, mv: 0, f: 0, al: 1, lift: 0 };
+    m = { k, t: o.t, own, arch, fresh: true, ph: zufallBild() * 6, t0: 0, du: 1, P: [], acc: {}, mv: 0, f: 0, al: 1, lift: 0 };
   /* Grundring in Seitenfarbe, Schatten, Leuchten (für Geister und Kerne), Figur */
   m.base = new PIXI.Graphics();
   m.sh = new PIXI.Sprite(GM.shadow);

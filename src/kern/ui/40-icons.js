@@ -344,7 +344,7 @@ function bannerSVG(t, side, st, el0) {
     E = T.el || (el0 && EL[el0] ? el0 : '');
   let h = `<svg viewBox="0 0 40 56"><rect x="4.2" y="3" width="2.4" height="52" rx="1" fill="#3a2414"/><rect x="4" y="5.2" width="34.5" height="2" rx="1" fill="#3a2414"/><circle cx="5.4" cy="3" r="2.6" fill="${rim}" stroke="#2a1216" stroke-width=".8"/>`;
   /* Fahnentuch in eigener Gruppe: weht auf dem Spielfeld (CSS .tk .flg), Takt je Fahne versetzt */
-  h += `<g class="flg" style="animation-delay:-${(Math.random() * 3).toFixed(2)}s">`;
+  h += `<g class="flg" style="animation-delay:-${(zufallBild() * 3).toFixed(2)}s">`;
   h += `<path d="${FLAG[fac] || 'M7 7H37V34H7Z'}" fill="${fl}" stroke="${rim}" stroke-width="1.7" stroke-linejoin="round"/>`;
   /* Rollen-Symbol (Florens 5.12., Prio 6 „Klarere Fahnen“: 40-rollen-symbole.js) – das Lager behält sein Zeichen */
   const rs = !T.king && typeof RSYM !== 'undefined' && RSYM[ROLE[t]];

@@ -47,7 +47,7 @@ function wxClear() {
   WXG.sp = [];
   WXG.ov = WXG.fl = null;
 }
-const wxR = (a, b) => a + Math.random() * (b - a);
+const wxR = (a, b) => a + zufallBild() * (b - a);
 
 function wxSetup(kind) {
   wxClear();
@@ -73,7 +73,7 @@ function wxSetup(kind) {
       s.x = wxR(-20, GW + 20);
       s.y = wxR(0, GH);
       L.addChild(s);
-      WXG.fog.push({ s, v: wxR(1, 3) * (Math.random() < 0.5 ? -1 : 1), w });
+      WXG.fog.push({ s, v: wxR(1, 3) * (zufallBild() < 0.5 ? -1 : 1), w });
     }
   if (calm) return;
   if (K.rain) {
@@ -161,7 +161,7 @@ function wxTick(t) {
     s.y += p.v * dt;
     s.x += p.v * Math.tan(p.ang) * dt;
     if (s.y >= p.gy) {
-      if (Math.random() < 0.35) wxSplash(s.x, s.y);
+      if (zufallBild() < 0.35) wxSplash(s.x, s.y);
       wxDrop(p, K.rain);
     }
   }

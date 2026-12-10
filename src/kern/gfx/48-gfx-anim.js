@@ -39,7 +39,7 @@ function animTick() {
     const sp = m.sp;
     if (!sp || sp.destroyed || m.gone) continue;
     const A = ANIM_ART[animArt(m)];
-    if (m.aph == null) m.aph = Math.random() * 6.28;
+    if (m.aph == null) m.aph = zufallBild() * 6.28;
     /* Treffer: der Lebensanteil des Regiments sank seit dem letzten Bild */
     if (m.hpL != null && m.hpf < m.hpL - 0.001) m.hit = now;
     m.hpL = m.hpf;
@@ -125,7 +125,7 @@ function animMonTick() {
   for (const m of GM.M.values()) {
     const sp = m.sp;
     if (!sp || sp.destroyed || m.gone) continue;
-    if (m.aph == null) m.aph = Math.random() * 6.28;
+    if (m.aph == null) m.aph = zufallBild() * 6.28;
     if (m.hpL != null && m.hp < m.hpL - 0.001) m.hit = now;
     m.hpL = m.hp;
     if (m.ac === 'm') {
