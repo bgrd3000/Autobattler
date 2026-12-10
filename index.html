@@ -38801,8 +38801,9 @@ const chronRules = () =>
    - Fünf Orte (src/inhalt/orte/ort-el*.js), je Grund-Element einer: Feuer, Wasser, Luft, Erde, Dunkelheit. Sie kommen
      wie alle besonderen Orte selten in die Kartenwahl und sind einmalig je Feldzug (33-sites2.js).
    - Wer dort siegt, beschwört ein Elementar dieses Elements in die Reserve. Je Güte eines Element-Steins ein Elementar:
-     Güte 1 → Stufe 1 (z. B. Salamander), Güte 2 → Stufe 2 (Feuerelementar), Güte 3 → Stufe 3 (Phönix). Der beste
-     passende Stein im Lager wird verbraucht; ohne Stein ruft der Ort selbst ein Elementar der Stufe ELOQ.ohne.
+     Güte 1 → Stufe 1 (z. B. Salamander), Güte 2 → Stufe 2 (Feuerelementar), Güte 3 → Stufe 3 (Phönix). Verbraucht
+     wird der passende Stein, der die höchste Stufe erreicht – bei mehreren der kleinste (10.12.: vorher auch Güte 6);
+     ohne Stein ruft der Ort selbst ein Elementar der Stufe ELOQ.ohne.
    - Ein KI-Heer, das den Ort gewinnt, bekommt ein Elementar der Stufe ELOQ.ki. */
 
 const ELOQ = { ohne: 1, ki: 2 };
@@ -38817,10 +38818,14 @@ function elOrtWin(K, k, who) {
     if (t) who.units.push(mk(t, ''));
     return {};
   }
-  /* bester passender Stein im Lager */
+  /* passender Stein im Lager: die höchste erreichbare Stufe (Güte bis 3); reichen mehrere dafür, der kleinste –
+     ein Stein der Güte 4–6 wird nicht verbraucht, wenn einer der Güte 3 genügt */
+  const sq = s => Math.min(3, stQ(s));
   let i = -1;
   S.stash.forEach((s, j) => {
-    if (s && s.type === 'st' && s.k === K && (i < 0 || stQ(s) > stQ(S.stash[i]))) i = j;
+    if (!s || s.type !== 'st' || s.k !== K) return;
+    const b = i >= 0 && S.stash[i];
+    if (!b || sq(s) > sq(b) || (sq(s) === sq(b) && stQ(s) < stQ(b))) i = j;
   });
   const q = i >= 0 ? Math.min(3, stQ(S.stash[i])) : ELOQ.ohne,
     t = elOrtT(el, q);
@@ -39262,9 +39267,15 @@ const bezVor = c => (HERO[c] ? (HERO[c].n.startsWith('Der ') ? HERO[c].n : HERO[
       .map(x => ({ ...x, wo: bezWo(x.o) }))
       .filter(x => x.wo === 'me' || x.wo === 'feind'),
   bezU = c => (S.units || []).find(u => u.ch && u.ch.c === c),
-  /* Treue eines Gefährten ändern (Wanderer und Volkshelden haben keine) */
+  /* Treue eines Gefährten ändern (Wanderer und Volkshelden haben keine). Die Karte nennt die Treue ausdrücklich –
+     die Gesinnung derselben Wahl bewegt sie nicht noch einmal (GEFEIN, 33-gef-meinung.js: „Nicht doppelt“) */
   paarTreu = (c, d) => {
     if (typeof GEFM === 'undefined' || !GEFM[c] || !d) return '';
+    if (typeof GEFEIN !== 'undefined') {
+      if (!GEFEIN.on) GEFEIN.c.clear();
+      GEFEIN.on = true;
+      GEFEIN.c.add(c);
+    }
     const T = (S.gefT = S.gefT || {});
     T[c] = Math.max(GEFMQ.min, Math.min(GEFMQ.max, (T[c] || 0) + d));
     if (T[c] <= GEFMQ.go && GEFM[c].h) (S.gefGo = S.gefGo || []).includes(c) || S.gefGo.push(c);
@@ -39793,7 +39804,7 @@ Object.assign(EVT, {
     t: () => `Eure Späher kommen bleich zurück: Ein Heer ${stGen(stD().f)}, dreimal so groß wie eures, folgt euren Spuren.`,
     o: [
       { n: 'Fliehen', d: () => `${ewD.route('four')}; alle Regimenter beginnen erschöpft (−10 % LP). Die Jagd geht weiter.`, go: () => (ew.route('four'), ew.wnd(evRegs(), 10), stWeiter(), 'Ihr marschiert die Nacht durch.') },
-      { n: 'Sie stellen', d: () => 'Die Entscheidungsschlacht kommt sofort (nächstes Kapitel überspringen). Ehre +2.', go: () => ((S.story.st = 2), (S.story.r = S.round), stG('eh', 2), 'Ihr dreht um. Der Jäger wird zum Gejagten – oder ihr fallt.') }
+      { n: 'Sie stellen', d: () => 'Das nächste Kapitel ist schon die Entscheidungsschlacht. Ehre +2.', go: () => ((S.story.st = 2), (S.story.r = S.round), stG('eh', 2), 'Ihr dreht um. Der Jäger wird zum Gejagten – oder ihr fallt.') }
     ]
   }),
   stJagd2: stKarte({

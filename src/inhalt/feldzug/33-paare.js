@@ -71,9 +71,15 @@ const bezVor = c => (HERO[c] ? (HERO[c].n.startsWith('Der ') ? HERO[c].n : HERO[
       .map(x => ({ ...x, wo: bezWo(x.o) }))
       .filter(x => x.wo === 'me' || x.wo === 'feind'),
   bezU = c => (S.units || []).find(u => u.ch && u.ch.c === c),
-  /* Treue eines Gefährten ändern (Wanderer und Volkshelden haben keine) */
+  /* Treue eines Gefährten ändern (Wanderer und Volkshelden haben keine). Die Karte nennt die Treue ausdrücklich –
+     die Gesinnung derselben Wahl bewegt sie nicht noch einmal (GEFEIN, 33-gef-meinung.js: „Nicht doppelt“) */
   paarTreu = (c, d) => {
     if (typeof GEFM === 'undefined' || !GEFM[c] || !d) return '';
+    if (typeof GEFEIN !== 'undefined') {
+      if (!GEFEIN.on) GEFEIN.c.clear();
+      GEFEIN.on = true;
+      GEFEIN.c.add(c);
+    }
     const T = (S.gefT = S.gefT || {});
     T[c] = Math.max(GEFMQ.min, Math.min(GEFMQ.max, (T[c] || 0) + d));
     if (T[c] <= GEFMQ.go && GEFM[c].h) (S.gefGo = S.gefGo || []).includes(c) || S.gefGo.push(c);

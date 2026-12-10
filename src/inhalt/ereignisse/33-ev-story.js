@@ -180,7 +180,7 @@ Object.assign(EVT, {
     t: () => `Eure Späher kommen bleich zurück: Ein Heer ${stGen(stD().f)}, dreimal so groß wie eures, folgt euren Spuren.`,
     o: [
       { n: 'Fliehen', d: () => `${ewD.route('four')}; alle Regimenter beginnen erschöpft (−10 % LP). Die Jagd geht weiter.`, go: () => (ew.route('four'), ew.wnd(evRegs(), 10), stWeiter(), 'Ihr marschiert die Nacht durch.') },
-      { n: 'Sie stellen', d: () => 'Die Entscheidungsschlacht kommt sofort (nächstes Kapitel überspringen). Ehre +2.', go: () => ((S.story.st = 2), (S.story.r = S.round), stG('eh', 2), 'Ihr dreht um. Der Jäger wird zum Gejagten – oder ihr fallt.') }
+      { n: 'Sie stellen', d: () => 'Das nächste Kapitel ist schon die Entscheidungsschlacht. Ehre +2.', go: () => ((S.story.st = 2), (S.story.r = S.round), stG('eh', 2), 'Ihr dreht um. Der Jäger wird zum Gejagten – oder ihr fallt.') }
     ]
   }),
   stJagd2: stKarte({
