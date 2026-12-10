@@ -52507,8 +52507,115 @@ const bauRect = (g, x, y, w, h, c, P) => {
   g.fillStyle = c;
   g.fillRect(x * P, y * P, w * P, h * P);
 };
-/* Schlagschatten eines Rechtecks nach unten rechts */
-const bauSchatten = (g, x, y, w, h, P) => bauRect(g, x + 0.3, y + 0.35, w, h, 'rgba(30,20,12,.38)', P);
+/* ── Verankern (Florens, 10.12.: „Die Gebäude sehen aus als würden sie schweben“) ──
+   Schlagschatten beginnen an der Gebäudekante (kein Spalt), dazu ein dunkler Saum am Fuß, zertretener Boden,
+   Grasbüschel, Steinchen bzw. Schneewehen und Asche je Landschaft. */
+const BAU_SCH = { dx: 0.32, dy: 0.42 };
+/* Boden je Landschaft: [Erde, Grasbüschel oder null, Steinchen] */
+const BAU_BODEN = {
+  gras: ['#6e5a3a', '#4e7a34', '#9a9284'],
+  bluete: ['#76603e', '#5a8a3a', '#a49c8c'],
+  herbst: ['#6a5232', '#7a6a30', '#9a9284'],
+  heide: ['#5e5034', '#7a7040', '#8c8476'],
+  steppe: ['#8a7448', '#a8984a', '#a49c8c'],
+  wueste: ['#b8945e', '#9a8a4a', '#c8ac7c'],
+  winter: ['#b4c0c8', null, '#8a9298'],
+  asche: ['#2e2a28', null, '#5e5650'],
+  sumpf: ['#3e3a28', '#4a6a34', '#6a6458'],
+  totes: ['#4a4640', '#6a6a50', '#7e7c74'],
+  dschungel: ['#4e4228', '#3e7a2a', '#8a8a72']
+};
+/* Punkt auf dem Umriss (t ∈ [0,1)), um off nach außen versetzt: Rechteck { x, y, w, h } oder Kreis { x, y, rad } */
+function bauUm(F, t, off) {
+  if (F.rad != null) {
+    const a = t * 6.283;
+    return [F.x + Math.cos(a) * (F.rad + off), F.y + Math.sin(a) * (F.rad + off) * 0.95];
+  }
+  const w = F.w + 2 * off,
+    h = F.h + 2 * off,
+    u = t * 2 * (w + h),
+    x0 = F.x - off,
+    y0 = F.y - off;
+  if (u < w) return [x0 + u, y0];
+  if (u < w + h) return [x0 + w, y0 + u - w];
+  if (u < 2 * w + h) return [x0 + w - (u - w - h), y0 + h];
+  return [x0, y0 + h - (u - 2 * w - h)];
+}
+/* Boden rund um den Fuß: zertretene Erde, Steinchen, Grasbüschel oder Schneewehen/Asche */
+function bauGrund(g, F, P, C, r) {
+  const [erde, gras, stein] = BAU_BODEN[(C && C.bio) || 'gras'] || BAU_BODEN.gras,
+    n = 30;
+  g.globalAlpha = 0.5;
+  for (let k = 0; k < n; k++) {
+    const [px, py] = bauUm(F, (k + bauZ(r, k + 600) * 0.6) / n, 0.08 + bauZ(r, k + 610) * 0.25);
+    fdE(g, px, py, 0.2 + bauZ(r, k + 620) * 0.25, 0.14 + bauZ(r, k + 630) * 0.16, bauZ(r, k + 640) * 3, erde, P);
+  }
+  g.globalAlpha = 1;
+  /* Steinchen am Fuß */
+  for (let k = 0; k < 7; k++) {
+    const [px, py] = bauUm(F, bauZ(r, k + 650), 0.15 + bauZ(r, k + 660) * 0.3);
+    fdE(g, px + 0.03, py + 0.04, 0.07, 0.05, 0, 'rgba(20,14,8,.35)', P);
+    fdE(g, px, py, 0.065, 0.05, k, stein, P);
+  }
+  if (gras)
+    /* Grasbüschel: drei bis vier Halme, am Fuß der Wände dichter */
+    for (let k = 0; k < 16; k++) {
+      const [px, py] = bauUm(F, bauZ(r, k + 700), 0.04 + bauZ(r, k + 710) * 0.35),
+        hh = 0.13 + bauZ(r, k + 720) * 0.1;
+      for (const q of [-0.07, -0.02, 0.03, 0.07]) fdL(g, px, py, px + q, py - hh * (1 - Math.abs(q) * 3), 0.035, gras, P);
+    }
+  else if (C && C.snow)
+    /* Schneewehen an der Wetterseite (oben links) */
+    for (let k = 0; k < 6; k++) {
+      const [px, py] = bauUm(F, 0.55 + bauZ(r, k + 730) * 0.45, 0.05);
+      fdE(g, px, py, 0.35, 0.18, -0.6, 'rgba(250,252,255,.95)', P);
+    }
+  else
+    for (let k = 0; k < 8; k++) {
+      const [px, py] = bauUm(F, bauZ(r, k + 740), 0.1 + bauZ(r, k + 750) * 0.3);
+      fdC(g, px, py, 0.08, 'rgba(120,114,110,.55)', P);
+    }
+}
+/* Schlagschatten nach unten rechts, an der Kante angesetzt (Rechteck x, y, w, h); mit C: vorher Boden */
+function bauSchatten(g, x, y, w, h, P, C, r) {
+  if (C) bauGrund(g, { x, y, w, h }, P, C, r || 0);
+  const { dx, dy } = BAU_SCH;
+  [[1.3, 0.1], [1, 0.3]].forEach(([s, a]) => {
+    g.fillStyle = `rgba(25,18,10,${a})`;
+    g.beginPath();
+    g.moveTo((x + w) * P, y * P);
+    g.lineTo((x + w + dx * s) * P, (y + dy * s) * P);
+    g.lineTo((x + w + dx * s) * P, (y + h + dy * s) * P);
+    g.lineTo((x + dx * s) * P, (y + h + dy * s) * P);
+    g.lineTo(x * P, (y + h) * P);
+    g.lineTo(x * P, y * P);
+    g.closePath();
+    g.fill();
+  });
+  /* dunkler Saum direkt am Fuß (wo Wand und Boden sich treffen) */
+  g.strokeStyle = 'rgba(20,14,8,.3)';
+  g.lineWidth = 0.1 * P;
+  g.strokeRect((x - 0.02) * P, (y - 0.02) * P, (w + 0.04) * P, (h + 0.04) * P);
+}
+/* dasselbe für runde Bauten (Mittelpunkt, Radius): Schatten als Kapsel vom Fuß nach unten rechts */
+function bauSchattenRund(g, x, y, rad, P, C, r) {
+  if (C) bauGrund(g, { x, y, rad }, P, C, r || 0);
+  const { dx, dy } = BAU_SCH;
+  [[1.3, 0.1], [1, 0.3]].forEach(([s, a]) => {
+    g.strokeStyle = `rgba(25,18,10,${a})`;
+    g.lineCap = 'round';
+    g.lineWidth = 2 * rad * P;
+    g.beginPath();
+    g.moveTo(x * P, y * P);
+    g.lineTo((x + dx * s) * P, (y + dy * s) * P);
+    g.stroke();
+  });
+  g.strokeStyle = 'rgba(20,14,8,.3)';
+  g.lineWidth = 0.1 * P;
+  g.beginPath();
+  g.arc(x * P, y * P, (rad + 0.02) * P, 0, 7);
+  g.stroke();
+}
 
 /* Satteldach von oben: Hälften in Licht und Schatten, Ziegel- oder Schindelreihen, First, Traufkante.
    o: { c: [hell, dunkel, Fuge], art: 'ziegel' | 'stroh' | 'schindel', schnee, moos, r } */
@@ -52636,7 +52743,7 @@ FINDS.push(
     d: (g, x, y, r, P, C) => {
       /* Trittsteine zur Tür */
       for (let k = 0; k < 4; k++) fdE(g, x + (bauZ(r, k) - 0.5) * 0.2, y + 1.65 + k * 0.38, 0.17, 0.11, 0, k % 2 ? '#a49c8c' : '#b4ac9c', P);
-      bauSchatten(g, x - 0.8, y - 1.2, 1.6, 2.6, P);
+      bauSchatten(g, x - 0.8, y - 1.2, 1.6, 2.6, P, C, r);
       bauDach(g, x, y - 0.15, 1.6, 2.1, P, { c: ['#b4623e', '#8e4630', '#6a3222'], art: 'ziegel', moos: C.bio !== 'bluete', r });
       bauWand(g, x - 0.8, y + 0.9, 1.6, 0.5, P, { c: '#c8bfae', art: 'stein', tuer: 0.66, r });
       fdC(g, x + 0.06, y + 0.98, 0.06, '#3a4a6a', P);
@@ -52674,10 +52781,11 @@ FINDS.push(
     b: ['gras', 'bluete', 'herbst'],
     w: 1,
     ok: C => C.open && C.nearField,
-    d: (g, x, y, r, P) => {
+    d: (g, x, y, r, P, C) => {
       /* Garten: Beete mit einzelnen Pflanzen, Zaun aus Pfosten und Latten */
       const gx = x + 0.1,
         gy = y - 1.3;
+      bauGrund(g, { x: gx, y: gy, w: 2.3, h: 2.6 }, P, C, r + 1);
       bauRect(g, gx, gy, 2.3, 2.6, '#6a5434', P);
       for (let k = 0; k < 5; k++) {
         const by = gy + 0.15 + k * 0.5,
@@ -52702,7 +52810,7 @@ FINDS.push(
       [gy, gy + 2.6].forEach(v => bauRect(g, gx, v - 0.02, 2.3, 0.04, '#8a6a44', P));
       bauRect(g, gx + 2.28, gy, 0.04, 2.6, '#8a6a44', P);
       /* Kate mit Strohdach, Fachwerkwand, Schornstein */
-      bauSchatten(g, x - 2.15, y - 1.1, 1.9, 2.1, P);
+      bauSchatten(g, x - 2.15, y - 1.1, 1.9, 2.1, P, C, r);
       bauDach(g, x - 1.2, y - 0.25, 1.9, 1.7, P, { c: ['#cdae66', '#a88a4a', '#806a34'], art: 'stroh', r });
       bauWand(g, x - 2.15, y + 0.6, 1.9, 0.45, P, { c: '#e8e0cc', art: 'fachwerk', tuer: 0.8, fenster: [0.25, 1.4], r });
       bauSchlot(g, x - 1.75, y - 0.85, P);
@@ -52721,12 +52829,13 @@ FINDS.push(
     ok: C => C.open && (C.nearV || C.nearField || C.sand),
     d: (g, x, y, r, P, C) => {
       const st = C.sand ? ['#b89a6a', '#d4b888', '#8a7048'] : ['#8c8476', '#aca494', '#5e584e'];
+      bauGrund(g, { x, y, rad: 1.15 }, P, C, r);
       /* gepflasterter Platz */
       for (let k = 0; k < 14; k++) {
         const a = (k / 14) * 6.283;
         fdE(g, x + Math.cos(a) * 1.05, y + Math.sin(a) * 0.95, 0.17, 0.12, a, k % 2 ? st[0] : st[1], P);
       }
-      fdC(g, x + 0.2, y + 0.28, 0.78, SHD, P);
+      bauSchattenRund(g, x, y, 0.72, P);
       /* Brunnenrand aus Steinen, Wasser mit Spiegelung */
       fdC(g, x, y, 0.72, st[2], P);
       for (let k = 0; k < 12; k++) {
@@ -52762,7 +52871,7 @@ FINDS.push(
       const st = C.bio === 'asche' ? ['#4a4440', '#5e5650', '#363230'] : C.bio === 'totes' ? ['#6a6862', '#7e7c74', '#4a4844'] : ['#8c8476', '#a49c8c', '#6a6458'],
         a0 = r * 6,
         bruch = 1.4;
-      fdC(g, x + 0.35, y + 0.45, 1.5, SHD, P);
+      bauSchattenRund(g, x, y, 1.3, P, C, r);
       /* Boden innen: Steinplatten, Gras dringt durch */
       fdC(g, x, y, 1, C.snow ? '#e8eef2' : '#5e5a48', P);
       for (let k = 0; k < 9; k++) bauRect(g, x - 0.72 + (k % 3) * 0.49, y - 0.72 + ((k / 3) | 0) * 0.49, 0.45, 0.45, bauZ(r, k) < 0.6 ? st[1] : 'rgba(80,110,50,.7)', P);
@@ -52795,6 +52904,8 @@ FINDS.push(
         g.save();
         g.translate((x + Math.cos(a) * d) * P, (y + Math.sin(a) * d) * P);
         g.rotate(bauZ(r, k + 95) * 3);
+        g.fillStyle = 'rgba(25,18,10,.35)';
+        g.fillRect((-s + 0.05) * P, (-s * 0.7 + 0.07) * P, s * 2 * P, s * 1.4 * P);
         g.fillStyle = k % 3 ? st[0] : st[1];
         g.fillRect(-s * P, -s * 0.7 * P, s * 2 * P, s * 1.4 * P);
         g.restore();
@@ -52810,7 +52921,7 @@ FINDS.push(
     ok: C => C.open && C.nearF,
     d: (g, x, y, r, P, C) => {
       /* Meiler: Kuppel aus Erde und Grassoden, Rauchlöcher mit Glut */
-      fdC(g, x + 0.3, y + 0.35, 1.2, SHD, P);
+      bauSchattenRund(g, x, y, 1.15, P, C, r);
       fdC(g, x, y, 1.15, '#3a322c', P);
       fdC(g, x - 0.15, y - 0.15, 0.85, '#4a4038', P);
       fdC(g, x - 0.3, y - 0.3, 0.45, '#5a5044', P);
@@ -52831,10 +52942,11 @@ FINDS.push(
       fdL(g, x + 0.4, y + 0.38, x + 1.2, y + 0.92, 0.05, '#8a6a44', P);
       for (let k = 1; k < 5; k++) fdL(g, x + 0.3 + k * 0.2, y + 0.2 + k * 0.11, x + 0.4 + k * 0.2, y + 0.38 + k * 0.11, 0.04, '#6a4a2a', P);
       /* Holzstapel mit Stirnseiten */
+      bauSchatten(g, x + 1.3, y - 0.9, 1.1, 0.75, P);
       bauRect(g, x + 1.3, y - 0.9, 1.1, 0.75, '#5a4028', P);
       for (let q = 0; q < 4; q++) for (let s = 0; s < 3; s++) bauScheit(g, x + 1.42 + q * 0.25 + (s % 2) * 0.1, y - 0.78 + s * 0.24, 0.11, P);
       /* Rindenhütte des Köhlers */
-      bauSchatten(g, x - 2.3, y + 0.35, 1.1, 1.1, P);
+      bauSchatten(g, x - 2.3, y + 0.35, 1.1, 1.1, P, C, r);
       bauDach(g, x - 1.75, y + 0.8, 1.1, 0.9, P, { c: ['#6a5a3a', '#54462c', '#3a3020'], art: 'schindel', schnee: C.snow, r });
       bauWand(g, x - 2.3, y + 1.25, 1.1, 0.3, P, { c: '#5a4430', art: 'holz', tuer: 0.4, r });
       /* Axt im Hackklotz */
@@ -52849,14 +52961,14 @@ FINDS.push(
     b: ['steppe'],
     w: 1.4,
     ok: C => C.open,
-    d: (g, x, y, r, P) => {
+    d: (g, x, y, r, P, C) => {
       /* Teppich vor dem Eingang */
       bauRect(g, x - 0.45, y + 1.15, 0.9, 0.7, '#8a2a2a', P);
       bauRect(g, x - 0.38, y + 1.22, 0.76, 0.56, '#c8a040', P);
       bauRect(g, x - 0.3, y + 1.3, 0.6, 0.4, '#6a2020', P);
       for (let k = 0; k < 3; k++) bauRect(g, x - 0.22 + k * 0.17, y + 1.42, 0.1, 0.16, '#e8d8a8', P);
       /* Filzkuppel mit Schmuckband und Seilen */
-      fdC(g, x + 0.3, y + 0.38, 1.25, SHD, P);
+      bauSchattenRund(g, x, y, 1.2, P, C, r);
       fdC(g, x, y, 1.2, '#cfc2a4', P);
       fdC(g, x - 0.12, y - 0.12, 0.95, '#e2d8bc', P);
       g.strokeStyle = '#2c4a7a';
@@ -52890,6 +53002,10 @@ FINDS.push(
       g.save();
       g.translate((x + 2.15) * P, (y - 0.3) * P);
       g.rotate(1.25);
+      g.fillStyle = 'rgba(25,18,10,.3)';
+      g.beginPath();
+      g.ellipse(0.2 * P, -0.25 * P, 0.7 * P, 0.28 * P, 0, 0, 7);
+      g.fill();
       [[0.35, -0.24], [0.35, 0.2], [-0.35, -0.24], [-0.35, 0.2]].forEach(([u, v]) => {
         g.fillStyle = '#3a2418';
         g.fillRect((u - 0.04) * P, v * P, 0.08 * P, 0.08 * P);
@@ -52922,20 +53038,22 @@ FINDS.push(
     b: ['winter'],
     w: 1.2,
     ok: C => C.open && (C.nearF || C.nearV),
-    d: (g, x, y, r, P) => {
-      bauSchatten(g, x - 1.05, y - 1, 2.1, 2.1, P);
+    d: (g, x, y, r, P, C) => {
+      bauSchatten(g, x - 1.05, y - 1, 2.1, 2.1, P, C, r);
       bauDach(g, x, y - 0.25, 2.1, 1.6, P, { c: ['#6a4a2e', '#5a3e26', '#3a2818'], art: 'schindel', schnee: true, r });
       bauWand(g, x - 1.05, y + 0.55, 2.1, 0.5, P, { c: '#7a5434', art: 'holz', tuer: 1.25, fenster: [0.35], laden: '#8a2a2a', r });
       /* Eiszapfen an der Traufe */
       for (let k = 0; k < 9; k++) fdL(g, x - 0.95 + k * 0.23, y + 0.55, x - 0.95 + k * 0.23, y + 0.62 + bauZ(r, k + 500) * 0.14, 0.035, 'rgba(210,235,250,.95)', P);
       bauSchlot(g, x + 0.45, y - 0.75, P, true);
       /* Holzstoß mit Schneehaube */
+      bauSchatten(g, x - 2, y - 0.6, 0.7, 1.3, P);
       bauRect(g, x - 2, y - 0.6, 0.7, 1.3, '#5a4028', P);
       for (let s = 0; s < 5; s++) for (let q = 0; q < 2; q++) bauScheit(g, x - 1.83 + q * 0.32 + (s % 2) * 0.08, y - 0.45 + s * 0.25, 0.12, P);
       bauRect(g, x - 2.05, y - 0.68, 0.8, 0.16, '#f4f8fa', P);
       /* Schlitten, Spuren, Laterne */
       fdL(g, x + 1.3, y + 1.4, x + 2.2, y + 1.4, 0.05, '#5a4028', P);
       fdL(g, x + 1.3, y + 1.75, x + 2.2, y + 1.75, 0.05, '#5a4028', P);
+      bauSchatten(g, x + 1.4, y + 1.35, 0.7, 0.45, P);
       bauRect(g, x + 1.4, y + 1.35, 0.7, 0.45, '#8a5a32', P);
       for (let k = 0; k < 3; k++) bauRect(g, x + 1.45 + k * 0.23, y + 1.37, 0.18, 0.41, '#9a6a3e', P);
       fdL(g, x + 2.2, y + 1.4, x + 2.35, y + 1.28, 0.05, '#5a4028', P);
@@ -52949,9 +53067,9 @@ FINDS.push(
     b: ['wueste'],
     w: 1.2,
     ok: C => C.open,
-    d: (g, x, y, r, P) => {
+    d: (g, x, y, r, P, C) => {
       /* Flachdach mit Brüstung, Flecken, Matte mit Datteln */
-      bauSchatten(g, x - 1.1, y - 1, 2.2, 2.1, P);
+      bauSchatten(g, x - 1.1, y - 1, 2.2, 2.1, P, C, r);
       bauRect(g, x - 1.1, y - 1, 2.2, 1.6, '#c89a64', P);
       bauRect(g, x - 0.95, y - 0.85, 1.9, 1.3, '#d8ae78', P);
       bauRect(g, x - 1.1, y - 1, 2.2, 0.1, '#e8c890', P);
@@ -52986,7 +53104,7 @@ FINDS.push(
     b: ['sumpf', 'dschungel'],
     w: 1.4,
     ok: C => C.shore || (C.water && C.d < 0.8),
-    d: (g, x, y, r, P) => {
+    d: (g, x, y, r, P, C) => {
       /* Steg aus Bohlen zum Ufer */
       g.save();
       g.translate(x * P, y * P);
@@ -53038,14 +53156,14 @@ FINDS.push(
     b: ['totes', 'heide', 'sumpf'],
     w: 0.9,
     ok: C => C.open,
-    d: (g, x, y, r, P) => {
+    d: (g, x, y, r, P, C) => {
       /* Grabsteine ringsum: gerundet oder Kreuz, Moos */
       for (let k = 0; k < 7; k++) {
         const a = k * 0.9 + r * 2,
           gx = x + Math.cos(a) * 2.1,
           gy = y + 0.2 + Math.sin(a) * 1.8;
         if (gy > y + 0.8 && Math.abs(gx - x) < 0.7) continue;
-        fdE(g, gx + 0.1, gy + 0.15, 0.24, 0.12, 0, SHD, P);
+        fdE(g, gx + 0.06, gy + 0.16, 0.18, 0.08, 0, 'rgba(25,18,10,.3)', P);
         if (k % 3 === 0) {
           fdL(g, gx, gy + 0.2, gx, gy - 0.25, 0.08, '#8a8a8e', P);
           fdL(g, gx - 0.13, gy - 0.1, gx + 0.13, gy - 0.1, 0.07, '#8a8a8e', P);
@@ -53057,7 +53175,7 @@ FINDS.push(
         if (bauZ(r, k) < 0.4) fdC(g, gx - 0.1, gy + 0.08, 0.06, 'rgba(80,110,50,.7)', P);
       }
       /* Mausoleum: Plattendach, Front mit Säulen, Gittertür, Schädel */
-      bauSchatten(g, x - 0.85, y - 1.1, 1.7, 2.3, P);
+      bauSchatten(g, x - 0.85, y - 1.1, 1.7, 2.3, P, C, r);
       bauDach(g, x, y - 0.2, 1.7, 1.8, P, { c: ['#7a7a80', '#606066', '#46464c'], art: 'schindel', moos: true, r });
       bauWand(g, x - 0.85, y + 0.7, 1.7, 0.5, P, { c: '#9a9aa0', art: 'stein', r });
       [0.08, 0.3, 1.3, 1.52].forEach(u => {
@@ -53086,9 +53204,9 @@ FINDS.push(
     b: ['totes', 'heide', 'asche'],
     w: 0.6,
     ok: C => C.open && C.h > 0.15,
-    d: (g, x, y, r, P) => {
+    d: (g, x, y, r, P, C) => {
       /* Podest aus Bohlen mit Treppe und Falltür */
-      bauSchatten(g, x - 1, y - 0.3, 2, 1.2, P);
+      bauSchatten(g, x - 1, y - 0.3, 2, 1.2, P, C, r);
       for (let k = 0; k < 8; k++) bauRect(g, x - 1 + k * 0.25, y - 0.3, 0.23, 1.2, k % 2 ? '#6a5038' : '#5e4630', P);
       for (let k = 0; k < 4; k++) bauRect(g, x + 1, y + 0.1 + k * 0.18, 0.4 - k * 0.08, 0.15, '#4a3828', P);
       bauRect(g, x - 0.05, y + 0.05, 0.5, 0.5, '#3a2a1c', P);
@@ -53118,9 +53236,9 @@ FINDS.push(
     b: ['dschungel'],
     w: 1.2,
     ok: C => C.open || C.nearF,
-    d: (g, x, y, r, P) => {
+    d: (g, x, y, r, P, C) => {
       /* Stufenpyramide aus Quadern mit Fugen, Treppe nach Süden */
-      bauSchatten(g, x - 1.5, y - 1.3, 3, 2.6, P);
+      bauSchatten(g, x - 1.5, y - 1.3, 3, 2.6, P, C, r);
       [[1.5, 1.3, '#6e6e5a'], [1.15, 1, '#82826c'], [0.8, 0.7, '#96967e']].forEach(([w, h, c], s) => {
         bauRect(g, x - w, y - h, w * 2, h * 2, c, P);
         bauRect(g, x - w, y - h, w * 2, 0.06, 'rgba(255,255,255,.15)', P);
@@ -53161,9 +53279,9 @@ FINDS.push(
     b: ['asche', 'totes'],
     w: 1,
     ok: C => C.open,
-    d: (g, x, y, r, P) => {
+    d: (g, x, y, r, P, C) => {
       /* Grundriss mit Asche, verkohlte Wände, eingestürzte Sparren */
-      bauSchatten(g, x - 1.1, y - 0.9, 2.2, 1.8, P);
+      bauSchatten(g, x - 1.1, y - 0.9, 2.2, 1.8, P, C, r);
       bauRect(g, x - 1.1, y - 0.9, 2.2, 1.8, '#2a2624', P);
       for (let k = 0; k < 7; k++) fdC(g, x - 0.9 + bauZ(r, k) * 1.8, y - 0.7 + bauZ(r, k + 7) * 1.4, 0.15 + bauZ(r, k + 14) * 0.15, '#4a4440', P);
       g.strokeStyle = '#1a1614';
