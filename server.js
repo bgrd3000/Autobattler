@@ -30,6 +30,9 @@ const TYPES = {
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const FILE = path.join(DATA_DIR, 'scores.json');
 const TIMAX = 60; /* Länge des Chronik-Titels */
+/* Trophäen (js/33-trophaeen.js): "serie3,erz1" – Kürzel + Stufe 1–3, höchstens 80, jedes Kürzel einmal */
+const TRRE = /^[a-z]{2,10}[1-3](,[a-z]{2,10}[1-3]){0,79}$/;
+const trOk = c => typeof c === 'string' && TRRE.test(c) && new Set(c.split(',').map(x => x.slice(0, -1))).size === c.split(',').length;
 const SCORE = { win: 3, draw: 1, loss: 0, camp: 10 }; /* gleich wie im Spiel (js/44-scores.js) */
 const FACS = ['ba', 'de', 'zw', 'or', 'he'];
 const KEEP = 200,
@@ -114,6 +117,7 @@ function entry(b) {
       typeof b.ti === 'string' && b.ti.trim()
         ? b.ti.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, TIMAX) || undefined
         : undefined /* Titel aus der Chronik (js/33-chronik.js) */,
+    tr: trOk(b.tr) ? b.tr : undefined /* Trophäen, sonst verworfen */,
     sc: b.sc,
     w: b.w,
     d: b.d,

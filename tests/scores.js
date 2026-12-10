@@ -79,6 +79,17 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     chk(ct.code === 200 && te && te.ti.startsWith('Die Schlächter von bGlasmeer/b') && te.ti.length === 60, 'Chronik-Titel gespeichert, bereinigt und gekürzt');
     const cn = await req('POST', '/api/scores', { name: 'OhneTitel', fac: 'he', nb: 0, lv: 3, w: 4, d: 0, l: 1, won: false, sc: 400, n: 5, ti: 42 }, '10.0.3.5');
     chk(cn.code === 200 && cn.j.list.find(x => x.name === 'OhneTitel').ti === undefined, 'kein Titel bei falschem Typ');
+    /* Trophäen (js/33-trophaeen.js): Kürzel + Stufe, sonst verworfen */
+    const tr = await req('POST', '/api/scores', { name: 'Trophäen', fac: 'he', nb: 0, lv: 3, w: 4, d: 0, l: 1, won: false, sc: 450, n: 5, tr: 'serie3,stdor2,beute1' }, '10.0.3.6');
+    chk(tr.code === 200 && tr.j.list.find(x => x.name === 'Trophäen').tr === 'serie3,stdor2,beute1', 'Trophäen gespeichert');
+    const bt = ['serie4', 'serie3,serie2', '<b>x1', 'Serie3', 42, Array(90).fill('ab1').map((x, i) => 'a' + String.fromCharCode(97 + (i % 26)) + String.fromCharCode(97 + ((i / 26) | 0)) + '1').join(',')];
+    let btOk = true;
+    for (let i = 0; i < bt.length; i++) {
+      const r = await req('POST', '/api/scores', { name: 'Kaputt' + i, fac: 'he', nb: 0, lv: 3, w: 4, d: 0, l: 1, won: false, sc: 300 + i, n: 5, tr: bt[i] }, '10.0.4.' + i);
+      const e = r.j && r.j.list.find(x => x.name === 'Kaputt' + i);
+      if (r.code !== 200 || !e || e.tr !== undefined) btOk = false;
+    }
+    chk(btOk, 'kaputte Trophäen verworfen (Stufe 4, doppelt, HTML, Großbuchstaben, falscher Typ, über 80)');
     const d0 = await req('GET', '/api/scores?stats=1');
     chk(d0.j.list.some(x => x.name === 'Einmal') && d0.j.list.find(x => x.name === 'Alt').sc === 300, 'ohne ?nb Endlos-Liste; alter Eintrag aus 0.19 zählt je Leben (900 ÷ 3)');
   } catch (e) {
