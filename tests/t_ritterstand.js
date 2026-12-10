@@ -25,3 +25,23 @@ S.selS = [0, 1];
 const n0 = S.units.length;
 build();
 chk(S.units.length === n0 && /Ritterstand/.test(S.msg), 'Bauen eines zweiten Ritters abgelehnt: ' + S.msg);
+/* Bauliste „Jetzt möglich“: gesperrte Vorschläge stehen ausgegraut mit Grund (bpHeer, 42-build-pick.js) */
+S.selS = [];
+S.msg = '';
+const bo = () => buildOpts(true, armyPairs()),
+  ritterEintrag = () => bo().find(h => /data-a="pkb"/.test(h) && /Hauerritter/.test(h)) || '';
+chk(/hslock/.test(ritterEintrag()) && /class="hsl"[^>]*>⚔ Ritterstand/.test(ritterEintrag()), 'Bauliste: zweiter Ritter ausgegraut mit Grund');
+S.units = [mk('oBG', ''), mk('oBW', '')];
+chk(ritterEintrag() && !/hslock/.test(ritterEintrag()), 'Bauliste: erster Ritter frei');
+/* Kombinieren: Fußvolk zu einem Ritter zu Fuß vereinen, obwohl dann Fußvolk fehlt → ausgegraut */
+S.units = [mk('oBG', ''), mk('oHR', ''), mk('oBW', '')];
+const kombi = bo().filter(h => /data-a="pku"/.test(h) && /hslock/.test(h));
+chk(kombi.length && kombi.every(h => /⚔ Ritterstand/.test(h)), 'Bauliste: gesperrte Kombination ausgegraut (' + kombi.length + ')');
+const L = bo();
+chk(
+  armyPairs().every(p => {
+    const h = L.find(x => x.includes(`data-v="c${p.a.uid},${p.c.uid}"`));
+    return !h || /hslock/.test(h) === !!heerSperre('or', S.units, [...S.units.filter(u => u !== p.a && u !== p.c), { t: p.res }]);
+  }),
+  'Bauliste: Markierung deckt sich mit heerSperre'
+);

@@ -123,7 +123,10 @@ function actButtons(B, su) {
       const s0 = S.stash[S.selS[0]],
         s1 = S.stash[S.selS[1]],
         r0 = fromStones(s0, s1);
-      if (r0.t) {
+      /* Heer-Regel (Ritterstand): Knopf aus, Grund darunter – wie beim Kombinieren */
+      const hs0 = r0.t ? heerSperre(S.fac, S.units, [...S.units, { t: r0.t }]) : '';
+      if (r0.t && hs0) b.push(btn('x', `${U[r0.t].cre ? 'Beschwören' : 'Bauen'}: ${U[r0.t].n}`, true), `<p class="prev">${hs0}</p>`);
+      else if (r0.t) {
         b.push(
           btn(
             'build',
@@ -365,9 +368,11 @@ function buildOpts(B, prs) {
         seen.add(key);
         /* kompakt (42-build-pick.js): Werte erst auf ⓘ */
         const kz = typeof bpZeile === 'function',
-          kk = 'k:' + key;
+          kk = 'k:' + key,
+          /* Heer-Regel (Ritterstand): ausgegraut mit Grund (42-build-pick.js) */
+          hs = typeof bpHeer === 'function' ? bpHeer(p.res, [p.a, p.c]) : { cls: '', note: '' };
         op.push(
-          `<button class="opt${kz ? bpOffen(kk) : ''}${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${typeof bewOpt === 'function' ? bewOpt(p).cls : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-ro="${roleOf({ t: p.res })}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>Kombinieren: ${U[p.res].n}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n}${typeof bewMark === 'function' ? bewMark(p.a) : ''} + ${U[p.c.t].n}${typeof bewMark === 'function' ? bewMark(p.c) : ''}</em>${typeof bewOpt === 'function' ? bewOpt(p).note : ''}${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : ''}${kz ? bpZeile(kk, '', 0) + bpMehr(kk, prevComb(p.a, p.c, p.res)) : `<em class="pv">→ ${prevComb(p.a, p.c, p.res)}</em>`}</span></button>`
+          `<button class="opt${kz ? bpOffen(kk) : ''}${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${typeof bewOpt === 'function' ? bewOpt(p).cls : ''}${hs.cls}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-ro="${roleOf({ t: p.res })}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>Kombinieren: ${U[p.res].n}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n}${typeof bewMark === 'function' ? bewMark(p.a) : ''} + ${U[p.c.t].n}${typeof bewMark === 'function' ? bewMark(p.c) : ''}</em>${typeof bewOpt === 'function' ? bewOpt(p).note : ''}${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : ''}${hs.note}${kz ? bpZeile(kk, '', 0) + bpMehr(kk, prevComb(p.a, p.c, p.res)) : `<em class="pv">→ ${prevComb(p.a, p.c, p.res)}</em>`}</span></button>`
         );
       });
   }

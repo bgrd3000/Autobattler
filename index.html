@@ -9732,6 +9732,14 @@ body[data-bt='units'] #opts .opt.bm::after {
 body.typing[data-st='deploy'] .cmdb.low {
   position: static;
 }
+/* Tablet (auch Querformat 1024 × 768): die Karte nur so groß, dass sie ganz über Befehlsleiste und Knöpfen steht –
+   Höhe der Karte = (Breite − 20) · 1,25 + 20, also Breite = verfügbare Höhe · 0,8 + 4. --dptop/--cmdh misst
+   42-cmd-fest.js. Auch mit .half (gilt erst unter 601 px). Niedrige Spezifität, damit die PC-Anordnung (--pcmap, ab 1200 px mit Maus) gewinnt. */
+@media (min-width: 601px) {
+  [data-st='deploy'] .flow .bwrap {
+    max-width: min(100%, 620px, max(300px, calc((100dvh - var(--dptop, 150px) - var(--navh, 85px) - var(--cmdh, 70px) - 8px) * 0.8 + 4px)));
+  }
+}
 /* Ende Befehlsleiste klebt */
 /* Aufstellen: kleine Feldzeichen (42-deploy-klar.js) – nicht gewählte Regimenter zeigen nur ein kleines Zeichen mit
    Zahl, damit die Figuren frei bleiben; das gewählte und das gezogene zeigen die volle Fahne */
@@ -9935,14 +9943,20 @@ body[data-bt='units'] #fbBtn {
   width: 10px;
   height: 10px;
 }
-.opt.bwlock {
+/* auch: von der Heer-Regel gesperrt (Ritterstand, bpHeer in 42-build-pick.js) */
+.opt.bwlock,
+.opt.hslock {
   opacity: 0.6;
   border-style: dashed;
 }
-.opt .bwl {
+.opt .bwl,
+.opt .hsl {
   display: block;
   color: #e9b872;
   font-style: normal;
+}
+.opt .hsl {
+  white-space: normal;
 }
 .smin.bwin {
   width: min(420px, 100%);
@@ -10048,6 +10062,23 @@ body[data-bt='units'] #fbBtn,
 body[data-bt='ench'] #fbBtn,
 body[data-bt='gear'] #fbBtn {
   top: 56%;
+}
+/* Feedback-Marke links statt rechts (To-do 3.12./10.12.: lag beim Rüsten am Rand der Steine-Spalte und im Einheitenbaum
+   über den Knoten der Stufe 3): beim Rüsten mit Steine-Spalte (Truppen, Armeelager) und im Menü (Einheitenbaum) ist
+   der linke Rand frei – dort liegt nur der Rahmen der Tafel. :root, damit body[data-inv] (später) nicht gewinnt. */
+:root body[data-bt='units'] #fbBtn,
+:root body[data-bt='gear'] #fbBtn,
+:root body.menuOn #fbBtn {
+  right: auto;
+  left: 0;
+  border-right: 1px solid var(--br, #e8c46a);
+  border-left: 0;
+  border-radius: 0 9px 9px 0;
+}
+:root body[data-bt='units'] #fbBtn::before,
+:root body[data-bt='gear'] #fbBtn::before,
+:root body.menuOn #fbBtn::before {
+  inset: -8px -14px -8px 0;
 }
 /* Ende Reiter-Leiste */
 
@@ -53247,7 +53278,10 @@ function actButtons(B, su) {
       const s0 = S.stash[S.selS[0]],
         s1 = S.stash[S.selS[1]],
         r0 = fromStones(s0, s1);
-      if (r0.t) {
+      /* Heer-Regel (Ritterstand): Knopf aus, Grund darunter – wie beim Kombinieren */
+      const hs0 = r0.t ? heerSperre(S.fac, S.units, [...S.units, { t: r0.t }]) : '';
+      if (r0.t && hs0) b.push(btn('x', `${U[r0.t].cre ? 'Beschwören' : 'Bauen'}: ${U[r0.t].n}`, true), `<p class="prev">${hs0}</p>`);
+      else if (r0.t) {
         b.push(
           btn(
             'build',
@@ -53489,9 +53523,11 @@ function buildOpts(B, prs) {
         seen.add(key);
         /* kompakt (42-build-pick.js): Werte erst auf ⓘ */
         const kz = typeof bpZeile === 'function',
-          kk = 'k:' + key;
+          kk = 'k:' + key,
+          /* Heer-Regel (Ritterstand): ausgegraut mit Grund (42-build-pick.js) */
+          hs = typeof bpHeer === 'function' ? bpHeer(p.res, [p.a, p.c]) : { cls: '', note: '' };
         op.push(
-          `<button class="opt${kz ? bpOffen(kk) : ''}${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${typeof bewOpt === 'function' ? bewOpt(p).cls : ''}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-ro="${roleOf({ t: p.res })}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>Kombinieren: ${U[p.res].n}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n}${typeof bewMark === 'function' ? bewMark(p.a) : ''} + ${U[p.c.t].n}${typeof bewMark === 'function' ? bewMark(p.c) : ''}</em>${typeof bewOpt === 'function' ? bewOpt(p).note : ''}${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : ''}${kz ? bpZeile(kk, '', 0) + bpMehr(kk, prevComb(p.a, p.c, p.res)) : `<em class="pv">→ ${prevComb(p.a, p.c, p.res)}</em>`}</span></button>`
+          `<button class="opt${kz ? bpOffen(kk) : ''}${p.k === 'c' && MP.has(p.res) ? ' bm' : ''}${typeof bewOpt === 'function' ? bewOpt(p).cls : ''}${hs.cls}${p.k === 'c' && typeof bpNeedHas === 'function' && !bpNeedHas(p.res) ? ' nostone' : ''}" data-ro="${roleOf({ t: p.res })}" data-a="pku" data-v="${p.k}${p.a.uid},${p.c.uid}"${pkNeed(p) && !volkNeedOk(p.res, S.stash) ? ' disabled' : ''}>${oiT(p.res)}<span>Kombinieren: ${U[p.res].n}${p.k === 'c' ? ` <em>${U[p.res].cre ? 'Mischwesen' : 'Stufe ' + U[p.res].tier} · ${U[p.a.t].n}${typeof bewMark === 'function' ? bewMark(p.a) : ''} + ${U[p.c.t].n}${typeof bewMark === 'function' ? bewMark(p.c) : ''}</em>${typeof bewOpt === 'function' ? bewOpt(p).note : ''}${typeof bpNeed === 'function' ? bpNeed(p.res) : ''}` : ''}${hs.note}${kz ? bpZeile(kk, '', 0) + bpMehr(kk, prevComb(p.a, p.c, p.res)) : `<em class="pv">→ ${prevComb(p.a, p.c, p.res)}</em>`}</span></button>`
         );
       });
   }
@@ -54321,6 +54357,13 @@ if (typeof window !== 'undefined' && window.addEventListener) {
    eine Kachel zeigt nur Bild, Name, Zutaten und die Güte als kleine Marke; ⓘ klappt Rolle, Werte und Güte-Leiste
    auf (bpAuf, gemerkt in BP.auf je Eintrag). Auch Kombinieren (42-panels.js) nutzt bpZeile/bpMehr. */
 const BP = { pick: {}, auf: new Set() };
+/* Heer-Regel des Volkes (heerSperre, 19-volk.js; z. B. Ritterstand der Orks): ein Vorschlag, den sie sperrt, bleibt in der
+   Liste, ist aber ausgegraut und nennt den Grund (Antippen meldet ihn wie bisher, 31-actions.js). weg = Regimenter, die
+   dabei aufgehen (Kombinieren). Liefert { cls, note } wie bewOpt (42-bewaehrt.js). */
+const bpHeer = (t, weg = []) => {
+  const hs = typeof heerSperre === 'function' ? heerSperre(S.fac, S.units, [...S.units.filter(u => !weg.includes(u)), { t }]) : '';
+  return hs ? { cls: ' hslock', note: `<em class="hsl">⚔ ${hs}</em>` } : { cls: '', note: '' };
+};
 /* ── kompakte Kachel ── */
 const bpAuf = key => BP.auf.has(key),
   /* ⓘ: eigener Knopf in der Kachel – der Tipp darauf baut nicht (Klick-Ziel ist das nächste data-a) */
@@ -54378,8 +54421,9 @@ function bpEntry(t, i0, j0, mark) {
   }
   const q = qOf(S.stash[i], S.stash[j]),
     multi = [bpQs(ka, j).length > 1, bpQs(kb, i).length > 1];
-  const key = 'b:' + t;
-  return `<div class="opt bopt${mark ? ' bm' : ''}${bpOffen(key)}" data-ro="${roleOf({ t })}" role="button" tabindex="0" data-a="pkb" data-v="${i},${j}">${oiT(t)}<span>${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} ${bpZeile(key, `<em class="bps">${bpSym(t, S.stash[i], 0, multi[0])}${bpPlus(bpSym(t, S.stash[j], 1, multi[1]))}${ex >= 0 ? bpPlus(bpSym(t, S.stash[ex], -1)) : ''}</em>`, q)}${bpMehr(key, prevBuild(t, q))}</span></div>`;
+  const key = 'b:' + t,
+    hs = bpHeer(t);
+  return `<div class="opt bopt${mark ? ' bm' : ''}${hs.cls}${bpOffen(key)}" data-ro="${roleOf({ t })}" role="button" tabindex="0" data-a="pkb" data-v="${i},${j}"${hs.cls ? ' aria-disabled="true"' : ''}>${oiT(t)}<span>${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} ${hs.note}${bpZeile(key, `<em class="bps">${bpSym(t, S.stash[i], 0, multi[0])}${bpPlus(bpSym(t, S.stash[j], 1, multi[1]))}${ex >= 0 ? bpPlus(bpSym(t, S.stash[ex], -1)) : ''}</em>`, q)}${bpMehr(key, prevBuild(t, q))}</span></div>`;
 }
 /* Seltener Element-Stein, den eine Kombination verbraucht (needEl, 19-volk.js) – deutlich im Eintrag:
    Symbol, Name und ob er im Lager liegt (Florens, 2.12.). Ohne needEl leer. */
@@ -55408,13 +55452,23 @@ hookOn('battle', () => {
    Die Leiste #cmdb (Strategie bzw. General aufstellen, Charaktere ohne Regiment; cmdBar in 42-panels.js) steht seit
    dem 3.12. unter Karte und Heerliste. Auf dem Handy lag sie dort beim Öffnen des Schritts unter den fest stehenden
    Knöpfen „Zurück · Kampf starten“ (#navb, sticky). Jetzt klebt sie selbst unten, direkt über diesen Knöpfen.
-   Dieses Modul misst nur die Höhe von #navb und reicht sie als --navh an die Stile weiter (Block „Befehlsleiste
-   klebt über den Knöpfen“ in style.css); ohne das Modul gilt dort der Ersatzwert. */
+   Dieses Modul misst nur und reicht die Maße als CSS-Variablen an die Stile weiter (Block „Befehlsleiste klebt über
+   den Knöpfen“ in style.css); ohne das Modul gelten dort Ersatzwerte:
+   --navh  Höhe von #navb
+   --cmdh  Höhe der Befehlsleiste #cmdb (0, wenn sie leer ist)
+   --dptop Oberkante der Karte im Dokument (nur beim Aufstellen gemessen)
+   Mit --cmdh und --dptop wird die Karte auf Tablets so klein, dass sie ganz über die beiden Leisten passt
+   (To-do 10.12.: Querformat-Tablet 1024 × 768 – die Befehlsleiste lag über dem unteren Rand der Aufstellungszone). */
 function cmdFest() {
   const nv = document.getElementById('navb'),
     de = document.documentElement;
   if (!nv || !de || !de.style) return; /* im Testlauf ohne Browser gibt es kein documentElement */
+  const cb = document.getElementById('cmdb'),
+    bw = document.querySelector('.flow .bwrap');
   de.style.setProperty('--navh', (nv.offsetHeight || 0) + 'px');
+  de.style.setProperty('--cmdh', (cb && cb.childElementCount ? cb.offsetHeight || 0 : 0) + 'px');
+  if (bw && document.body && document.body.dataset.st === 'deploy')
+    de.style.setProperty('--dptop', Math.round(bw.getBoundingClientRect().top + (window.scrollY || 0)) + 'px');
 }
 if (typeof document !== 'undefined' && typeof SERVER === 'undefined') {
   hookOn('render', cmdFest);

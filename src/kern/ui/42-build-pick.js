@@ -9,6 +9,13 @@
    eine Kachel zeigt nur Bild, Name, Zutaten und die Güte als kleine Marke; ⓘ klappt Rolle, Werte und Güte-Leiste
    auf (bpAuf, gemerkt in BP.auf je Eintrag). Auch Kombinieren (42-panels.js) nutzt bpZeile/bpMehr. */
 const BP = { pick: {}, auf: new Set() };
+/* Heer-Regel des Volkes (heerSperre, 19-volk.js; z. B. Ritterstand der Orks): ein Vorschlag, den sie sperrt, bleibt in der
+   Liste, ist aber ausgegraut und nennt den Grund (Antippen meldet ihn wie bisher, 31-actions.js). weg = Regimenter, die
+   dabei aufgehen (Kombinieren). Liefert { cls, note } wie bewOpt (42-bewaehrt.js). */
+const bpHeer = (t, weg = []) => {
+  const hs = typeof heerSperre === 'function' ? heerSperre(S.fac, S.units, [...S.units.filter(u => !weg.includes(u)), { t }]) : '';
+  return hs ? { cls: ' hslock', note: `<em class="hsl">⚔ ${hs}</em>` } : { cls: '', note: '' };
+};
 /* ── kompakte Kachel ── */
 const bpAuf = key => BP.auf.has(key),
   /* ⓘ: eigener Knopf in der Kachel – der Tipp darauf baut nicht (Klick-Ziel ist das nächste data-a) */
@@ -66,8 +73,9 @@ function bpEntry(t, i0, j0, mark) {
   }
   const q = qOf(S.stash[i], S.stash[j]),
     multi = [bpQs(ka, j).length > 1, bpQs(kb, i).length > 1];
-  const key = 'b:' + t;
-  return `<div class="opt bopt${mark ? ' bm' : ''}${bpOffen(key)}" data-ro="${roleOf({ t })}" role="button" tabindex="0" data-a="pkb" data-v="${i},${j}">${oiT(t)}<span>${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} ${bpZeile(key, `<em class="bps">${bpSym(t, S.stash[i], 0, multi[0])}${bpPlus(bpSym(t, S.stash[j], 1, multi[1]))}${ex >= 0 ? bpPlus(bpSym(t, S.stash[ex], -1)) : ''}</em>`, q)}${bpMehr(key, prevBuild(t, q))}</span></div>`;
+  const key = 'b:' + t,
+    hs = bpHeer(t);
+  return `<div class="opt bopt${mark ? ' bm' : ''}${hs.cls}${bpOffen(key)}" data-ro="${roleOf({ t })}" role="button" tabindex="0" data-a="pkb" data-v="${i},${j}"${hs.cls ? ' aria-disabled="true"' : ''}>${oiT(t)}<span>${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} ${hs.note}${bpZeile(key, `<em class="bps">${bpSym(t, S.stash[i], 0, multi[0])}${bpPlus(bpSym(t, S.stash[j], 1, multi[1]))}${ex >= 0 ? bpPlus(bpSym(t, S.stash[ex], -1)) : ''}</em>`, q)}${bpMehr(key, prevBuild(t, q))}</span></div>`;
 }
 /* Seltener Element-Stein, den eine Kombination verbraucht (needEl, 19-volk.js) – deutlich im Eintrag:
    Symbol, Name und ob er im Lager liegt (Florens, 2.12.). Ohne needEl leer. */

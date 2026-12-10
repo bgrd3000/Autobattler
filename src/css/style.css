@@ -9697,6 +9697,14 @@ body[data-bt='units'] #opts .opt.bm::after {
 body.typing[data-st='deploy'] .cmdb.low {
   position: static;
 }
+/* Tablet (auch Querformat 1024 × 768): die Karte nur so groß, dass sie ganz über Befehlsleiste und Knöpfen steht –
+   Höhe der Karte = (Breite − 20) · 1,25 + 20, also Breite = verfügbare Höhe · 0,8 + 4. --dptop/--cmdh misst
+   42-cmd-fest.js. Auch mit .half (gilt erst unter 601 px). Niedrige Spezifität, damit die PC-Anordnung (--pcmap, ab 1200 px mit Maus) gewinnt. */
+@media (min-width: 601px) {
+  [data-st='deploy'] .flow .bwrap {
+    max-width: min(100%, 620px, max(300px, calc((100dvh - var(--dptop, 150px) - var(--navh, 85px) - var(--cmdh, 70px) - 8px) * 0.8 + 4px)));
+  }
+}
 /* Ende Befehlsleiste klebt */
 /* Aufstellen: kleine Feldzeichen (42-deploy-klar.js) – nicht gewählte Regimenter zeigen nur ein kleines Zeichen mit
    Zahl, damit die Figuren frei bleiben; das gewählte und das gezogene zeigen die volle Fahne */
@@ -9900,14 +9908,20 @@ body[data-bt='units'] #fbBtn {
   width: 10px;
   height: 10px;
 }
-.opt.bwlock {
+/* auch: von der Heer-Regel gesperrt (Ritterstand, bpHeer in 42-build-pick.js) */
+.opt.bwlock,
+.opt.hslock {
   opacity: 0.6;
   border-style: dashed;
 }
-.opt .bwl {
+.opt .bwl,
+.opt .hsl {
   display: block;
   color: #e9b872;
   font-style: normal;
+}
+.opt .hsl {
+  white-space: normal;
 }
 .smin.bwin {
   width: min(420px, 100%);
@@ -10013,6 +10027,23 @@ body[data-bt='units'] #fbBtn,
 body[data-bt='ench'] #fbBtn,
 body[data-bt='gear'] #fbBtn {
   top: 56%;
+}
+/* Feedback-Marke links statt rechts (To-do 3.12./10.12.: lag beim Rüsten am Rand der Steine-Spalte und im Einheitenbaum
+   über den Knoten der Stufe 3): beim Rüsten mit Steine-Spalte (Truppen, Armeelager) und im Menü (Einheitenbaum) ist
+   der linke Rand frei – dort liegt nur der Rahmen der Tafel. :root, damit body[data-inv] (später) nicht gewinnt. */
+:root body[data-bt='units'] #fbBtn,
+:root body[data-bt='gear'] #fbBtn,
+:root body.menuOn #fbBtn {
+  right: auto;
+  left: 0;
+  border-right: 1px solid var(--br, #e8c46a);
+  border-left: 0;
+  border-radius: 0 9px 9px 0;
+}
+:root body[data-bt='units'] #fbBtn::before,
+:root body[data-bt='gear'] #fbBtn::before,
+:root body.menuOn #fbBtn::before {
+  inset: -8px -14px -8px 0;
 }
 /* Ende Reiter-Leiste */
 
