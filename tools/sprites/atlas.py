@@ -77,13 +77,13 @@ def atlas(volk, ein):
     for i, (k, s, r, b, im, ox, oy) in enumerate(teile):
         e = E.setdefault(k, {'zelle': None, 'f': [[[None] * meta['bilder'] for _ in range(meta['richtungen'])] for _ in (0, 1)]})
         m = meta['einheiten'][k]
-        e['zelle'] = [m['b'], m['h'], m['fx'], m['fy'], m['bezug']]
+        e['zelle'] = [m['b'], m['h'], m['fx'], m['fy'], m['bezug'], m.get('px', meta['px'])]
         p, x, y = lage[i]
         e['f'][s][r][b] = [p, x, y, im.width, im.height, ox, oy]
     js = os.path.join(REPO, 'src', 'inhalt', 'voelker', volk, f'{volk}-sprites.js')
     with open(js, 'w', encoding='utf-8') as f:
         f.write(f'/* Autobattler · {volk}: Pixel-Sprites (ERZEUGT von tools/sprites/atlas.py – nicht von Hand ändern).\n'
-                '   zelle = [Breite, Höhe, Fußpunkt x, Fußpunkt y, Bezug (Einheiten der Figur je Modellgröße sz)];\n'
+                '   zelle = [Breite, Höhe, Fußpunkt x, Fußpunkt y, Bezug (Einheiten der Figur je Modellgröße sz), Pixel je Einheit];\n'
                 '   f[Seite][Richtung][Bild] = [Bildseite, x, y, Breite, Höhe, Versatz x, Versatz y] (48-gfx-pixel.js). */\n')
         f.write(f'regPixelSprites({json.dumps(volk)}, {{ px: {meta["px"]}, seiten: {json.dumps(dateien)}, einheiten: {{\n')
         for k, e in E.items():

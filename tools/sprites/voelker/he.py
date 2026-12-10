@@ -2,42 +2,47 @@
 
 Farben aus he-tabellen.js (figurfarben): helle Haut, blondes Haar, Silber; Akzent Königsblau, Federbusch Gold.
 Felder einer Beschreibung: siehe figur.py (art) und koerper.py (Rüstung, Helm, Waffe, Extras).
+Stil nach Warhammer-Hochelfen (Florens 10.12.: „warhammer stil übernehmen. hohe helme, roben. hellebarden gerne lang
+und deutlich“): hohe Elfenhelme mit Kamm und Wangenflügeln, lange Roben unter Schuppen- und Plattenharnisch.
 """
 FARBEN = {
     'haut': '#f0d4b4', 'haar': '#e6cc84', 'metall': '#c9ced6', 'akzent': '#2f4f9a', 'feder': '#f2c64c',
     'pferd': '#e4e0d8', 'maehne': '#d8d2c4', 'weiss': '#ece6d6', 'adler': '#8a6440',
 }
 
-_PIKE = dict(art='fuss', waffe='pike', ruestung='halb', helm='hochhelm', busch='feder')
-_BUECHSE = dict(art='fuss', waffe='buechse', ruestung='stoff', helm='federhut', busch='weiss', extra=['bandelier'])
+_PIKE = dict(art='fuss', waffe='pike', ruestung='halb', helm='elfenhelm', busch='feder', robe=True)
+_BUECHSE = dict(art='fuss', waffe='buechse', ruestung='stoff', helm='federhut', busch='weiss', extra=['bandelier'], robe=True)
 
 EINHEITEN = {
     # Grundeinheiten
     'hPI': dict(_PIKE, n='Langpikeniere'),
     'hAK': dict(_BUECHSE, n='Hakenbüchsen', extra=['bandelier', 'gabel']),
-    'hLA': dict(art='reiter', n='Lanzenreiter', waffe='lanze', ruestung='halb', helm='hochhelm', busch='feder',
+    'hLA': dict(art='reiter', n='Lanzenreiter', waffe='lanze', ruestung='halb', helm='elfenhelm', busch='feder',
                 ross=dict(decke='stoff')),
-    'hKG': dict(art='fuss', n='Schildwache', waffe='schwert', schild=True, ruestung='voll', helm='hochhelm', busch='akzent'),
+    'hKG': dict(art='fuss', n='Schildwache', waffe='schwert', schild=True, ruestung='voll', helm='elfenhelm', busch='akzent',
+                robe=True),
     'hMA': dict(art='fuss', n='Sternmagier', waffe='stab', ruestung='robe', helm='kapuze', kapuze='akzent',
                 waffe_st={'schaft': 'weiss'}),
-    'hHW': dict(art='fuss', n='Hellebardenwache', waffe='hellebarde', ruestung='halb', helm='morion', busch='akzent'),
+    'hHW': dict(art='fuss', n='Hellebardenwache', waffe='hellebarde', ruestung='halb', helm='elfenhelm', busch='akzent',
+                robe=True),
     'hAD': dict(art='flieger', n='Adler', tier='adler'),
     # Stufe 2
     'hKA': dict(_PIKE, n='Stachelkarree', ruestung='voll', umhang='akzent'),
-    'hFR': dict(art='fuss', n='Feuerreihe', waffe='buechse', ruestung='halb', helm='morion', busch='feder', extra=['bandelier']),
-    'hKU': dict(art='reiter', n='Kürassiere', waffe='lanze', ruestung='voll', helm='hochhelm', busch='akzent',
+    'hFR': dict(art='fuss', n='Feuerreihe', waffe='buechse', ruestung='halb', helm='elfenhelm', busch='feder', extra=['bandelier'],
+                robe=True),
+    'hKU': dict(art='reiter', n='Kürassiere', waffe='lanze', ruestung='voll', helm='elfenhelm', busch='akzent',
                 ross=dict(decke='stoff', rossstirn=True)),
     'hHM': dict(art='fuss', n='Hochmagier', waffe='stab', ruestung='robe', helm='magierhut', kapuze='akzent',
                 umhang='weiss', waffe_st={'schaft': 'gold'}),
-    'hHG': dict(art='fuss', n='Königsgarde', waffe='hellebarde', ruestung='voll', helm='hochhelm', busch='feder',
-                umhang='akzent'),
-    'hAG': dict(art='flieger', n='Adlerreiter', tier='adler', waffe='lanze', ruestung='halb', helm='hochhelm', busch='feder'),
+    'hHG': dict(art='fuss', n='Königsgarde', waffe='hellebarde', ruestung='voll', helm='elfenhelm', busch='feder',
+                umhang='akzent', robe=True),
+    'hAG': dict(art='flieger', n='Adlerreiter', tier='adler', waffe='lanze', ruestung='halb', helm='elfenhelm', busch='feder'),
     # Stufe 3
     'hGK': dict(_PIKE, n='Großes Karree', ruestung='voll', umhang='stoff', busch='akzent'),
-    'hSS': dict(art='flieger', n='Sturmschwadron', tier='pferd', waffe='lanze', ruestung='voll', helm='hochhelm',
+    'hSS': dict(art='flieger', n='Sturmschwadron', tier='pferd', waffe='lanze', ruestung='voll', helm='elfenhelm',
                 busch='akzent', ross=dict(decke='akzent', rossstirn=True, schwingen='akzent')),
     'hKD': dict(art='fuss', n='Silberbüchsen', waffe='buechse', ruestung='halb', helm='kapuze', kapuze='akzent',
-                umhang='akzent', extra=['bandelier'], waffe_st={'baender': True}),
+                umhang='akzent', extra=['bandelier'], waffe_st={'baender': True}, robe=True),
     # seltene
     'hDS': dict(art='fuss', n='Doppelsöldner', waffe='zweihaender', ruestung='stoff', helm='federhut', busch='feder',
                 extra=['puff']),
@@ -45,9 +50,9 @@ EINHEITEN = {
                 busch='weiss', extra=['bandelier', 'kronhut']),
     'hDU': dict(art='fuss', n='Duellanten', waffe='degen', ruestung='stoff', helm='barett', busch='weiss',
                 umhang='akzent', extra=['dolch']),
-    'hKO': dict(art='fuss', n='Kronstandarte', waffe='fahne', ruestung='voll', helm='krone', waffe_st={'krone': True}),
-    'hPX': dict(art='flieger', n='Phönixreiter', tier='phoenix', waffe='wurfspeer', ruestung='halb', helm='hochhelm',
+    'hKO': dict(art='fuss', n='Kronstandarte', waffe='fahne', ruestung='voll', helm='krone', waffe_st={'krone': True}, robe=True),
+    'hPX': dict(art='flieger', n='Phönixreiter', tier='phoenix', waffe='wurfspeer', ruestung='halb', helm='elfenhelm',
                 busch='feuer'),
-    'hBO': dict(art='geraet', n='Bolzenorgel', geraet='bolzenorgel',
-                bedienung=dict(waffe='schwert', ruestung='stoff', helm='federhut', busch='weiss')),
+    'hBO': dict(art='geraet', n='Bolzenorgel', geraet='bolzenorgel', skala=2.0,
+                bedienung=dict(waffe='schwert', ruestung='halb', helm='elfenhelm', busch='akzent', robe=True)),
 }

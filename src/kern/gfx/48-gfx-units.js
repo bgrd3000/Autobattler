@@ -156,6 +156,7 @@ function gfxModels(o, deg, ms, seen) {
     /* vorne steht, wer im ersten oder zweiten Glied ist; lockere Ordnungen kämpfen alle */
     m.front = loose || cy < 2 || big;
     m.ranged = !!GU_RANGED[w] || cls === 'siege';
+    m.fly = cls === 'fly' || !!U[o.t].fly;
     if (gfxGlide(m, gx, gy, a)) m.du = 1;
     else {
       m.t0 = now;
@@ -217,9 +218,17 @@ function gfxUnitsClear() {
   guClearDead();
 }
 
-/* Bild je Zustand: 0 Stehen, 1/2 Gehen, 3 Ausholen, 4 Schlagen, 5 Schießen */
+/* Bild je Zustand: 0 Stehen, 1/2 Gehen, 3 Ausholen, 4 Schlagen, 5 Schießen; Pixel-Sprites (m.px) dazu
+   7 Nachschwung/Nachladen und 8 Deckung/Anlegen (Florens 10.12.: „wenn es geht, kampf animationen“) */
+const GU_FLUG = 0.75; /* Flügelschläge je Sekunde (Florens 10.12.: „adler schlagen zu schnell mit den flügeln“) */
 function guFrame(m, moving, now) {
   const tsec = now / 1000;
+  /* Flieger: Flügelschlag nach der Zeit statt nach dem Weg (sonst flattern schnelle Flieger hektisch), dazwischen Gleiten */
+  if (m.fly && !(m.ac === 'm' && m.front)) {
+    const p = (tsec * GU_FLUG + m.cp) % 1;
+    return p < 0.3 ? 1 : p < 0.55 ? 2 : 0;
+  }
+  if (m.px) return guFramePx(m, moving, tsec);
   if (moving) {
     if (m.cg && !m.ranged && (m.w === 'spear' || m.w === 'sspear' || m.w === 'pike' || m.w === 'lance')) return 4;
     return Math.sin(m.ph) > 0 ? 1 : 2;
@@ -235,6 +244,27 @@ function guFrame(m, moving, now) {
   if (m.ac === 's' && m.ranged) {
     const p = (tsec * m.cr * 0.55 + m.cp) % 1;
     return p < 0.4 ? 5 : 0;
+  }
+  return 0;
+}
+
+/* Pixel-Sprites: längere Kampffolgen (Deckung → Ausholen → Schlag → Nachschwung; Anlegen → Schuss → Nachladen) */
+function guFramePx(m, moving, tsec) {
+  if (moving) {
+    if (m.cg && !m.ranged && (m.w === 'spear' || m.w === 'sspear' || m.w === 'pike' || m.w === 'lance')) return 4;
+    return Math.sin(m.ph) > 0 ? 1 : 2;
+  }
+  if (m.ac === 'm' && m.front && !m.ranged) {
+    const p = (tsec * m.cr + m.cp) % 1;
+    return p < 0.3 ? 8 : p < 0.5 ? 3 : p < 0.64 ? 4 : p < 0.8 ? 7 : 8;
+  }
+  if (m.ac === 'm' && m.front && m.ranged) {
+    const p = (tsec * m.cr + m.cp) % 1;
+    return p < 0.5 ? 0 : p < 0.75 ? 3 : 4;
+  }
+  if (m.ac === 's' && m.ranged) {
+    const p = (tsec * m.cr * 0.55 + m.cp) % 1;
+    return p < 0.12 ? 5 : p < 0.6 ? 7 : p < 0.9 ? 8 : 0;
   }
   return 0;
 }
