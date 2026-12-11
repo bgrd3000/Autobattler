@@ -6,17 +6,15 @@
         dann weich auf TERRHD.s-fache Größe gezogen.
      2. Alles Gezeichnete (Bäume, Büsche, Gras, Steine, Wege, Lager, Wahrzeichen) direkt in der großen Auflösung,
         dazu eine feine Körnung über dem Boden (Erde, Halme), damit die Fläche nicht glatt wirkt.
-   Grafik „Flüssig“ (47-grafik.js) malt wie früher einfach (s = 1).
    Werte ändern: TERRHD. */
 const TERRHD = {
   base: 4 /* Bildpunkte je Schritt für die Grundfarben */,
-  s: 2 /* Vergrößerung bei „Scharf“ */,
+  s: 2 /* Vergrößerung */,
   max: 2048 /* längste Seite des Bildes in Bildpunkten (große Karten, Grafikspeicher) */,
   grain: { n: 384, a: 0.55, op: 'overlay' } /* Körnung: Kachelgröße, Stärke, Mischart */
 };
 /* Vergrößerung für das nächste Malen */
 function terrScale() {
-  if (typeof grafNow === 'function' && grafNow() === 'fluessig') return 1;
   const s = TERRHD.s,
     m = Math.max(GW, GH) * TERRHD.base;
   return Math.max(1, Math.min(s, Math.floor(TERRHD.max / m)));
