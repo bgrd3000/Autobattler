@@ -366,23 +366,28 @@ def hs_schwan():
     return h
 
 def kegel(h, spitze=0, ch='M'):
-    """konischer Elfenhelm: hoher, schlanker Kegel mit nach innen geschwungenen Flanken und scharfer Spitze, Mittelgrat,
-    Goldband mit Stein, lange Wangenklappen mit Goldrand"""
-    for y in range(spitze, 13):
-        t = (y - spitze + 1) / (13 - spitze)
-        h.zeile(y, max(0.5, 11.2 * t ** 1.7), ch)
-    for y in range(spitze + 1, 13):
+    """konischer Elfenhelm nach Florens' Vorlage (Lothern-Seegarde, 11.12.: „sehen aus wie Pyramiden … vergleiche mit
+    dem Referenzbild“): schmaler, hoher Silberkegel – an der Basis schmaler als der Kopf, fast gerade Flanken bis zur
+    Nadelspitze –, darunter ein goldener Stirnschutz, der vorn in einer Spitze mit rotem Stein zwischen die Brauen
+    reicht, und eng anliegende goldene Wangenklappen bis zum Kiefer"""
+    for y in range(spitze, 11):  # Nadelkegel: zur Spitze hin schlank (Flanken leicht eingezogen)
+        t = (y - spitze + 1) / (11 - spitze)
+        h.zeile(y, 0.3 + 8.6 * t ** 1.25, ch)
+    for y in range(spitze + 2, 11):
         h.p(23, y, 'm')
-        t = (y - spitze + 1) / (13 - spitze)
-        if y > spitze + 3:
-            h.p(int(MITTE - 11.2 * t ** 1.7 * 0.55), y, 'w')
-    h.zeile(12, 11.8, 'Y')
-    h.zeile(13, 12.3, 'Y')
-    h.zeile(14, 12.3, 'y')
-    h.juwel(22, 13, 'X')
-    h.wange(15, 25, 10, 3)
-    for y in range(15, 25):
-        h.p(10 + round((y - 15) / 10 * 1.5), y, 'Y')
+        t = (y - spitze + 1) / (11 - spitze)
+        h.p(int(MITTE - (0.3 + 8.6 * t ** 1.25) * 0.5), y, 'w')
+    for y in range(10, 15):  # goldener Stirnschutz um den Fuß des Kegels, oben gerundet
+        hw = 10.8 * (1 - ((14 - y) / 5.2) ** 2) ** 0.5
+        h.zeile(y, hw, 'Y' if y < 14 else 'y')
+    for y in range(14, 17):  # Spitze zwischen den Brauen
+        h.zeile(y, 2.6 - (y - 14) * 0.9, 'Y')
+    h.juwel(22, 13, 'X', True)
+    for (x, y) in ((17, 12), (18, 13), (16, 11)):  # geschwungene Zier
+        h.p(x, y, 'y')
+    h.wange(15, 27, 11, 3, 'Y')
+    for y in range(15, 27):
+        h.p(11 + round((y - 15) / 12 * 1.5), y, 'y')
 
 
 def hs_kegel():
@@ -395,7 +400,7 @@ def hs_kegel():
 def hs_kegelbusch():
     """Kegelhelm mit Rosshaarbusch aus der Spitze, der über die linke Seite bis auf die Schulter fällt"""
     h = Hut()
-    kegel(h, 1)
+    kegel(h, 0)
     for i in range(20):
         x = 22 - i * 0.7
         y = 0 + i * 1.3
@@ -408,7 +413,7 @@ def hs_kegelbusch():
 def hs_kegelfluegel():
     """Kegelhelm mit weißen Schwingen an den Seiten (Hauptmann)"""
     h = Hut()
-    for pts, d in (([(12, 10), (8, 6), (6, 1)], 3.0), ([(12, 11), (7, 8), (4, 4)], 2.6), ([(12, 12), (6, 11), (3, 8)], 2.2)):
+    for pts, d in (([(13, 11), (9, 7), (7, 2)], 3.0), ([(13, 12), (8, 9), (5, 5)], 2.6), ([(13, 13), (7, 12), (4, 9)], 2.2)):
         h.strich(pts, d, 1.0, 'w', dunkel='B')
     kegel(h)
     return h
