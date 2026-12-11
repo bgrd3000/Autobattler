@@ -68,8 +68,14 @@ def _speichere(img, pfad):
     p.save(pfad, optimize=True, transparency=bytes(farben[:, 3].astype(np.uint8).tolist()))
 
 
-# Gruppen ohne Volksordner: Neutrale und Elementarwesen
-ORDNER = {'ne': ('neutrale',), 'we': ('wesen',)}
+# Gruppen ohne Volksordner: Neutrale und Elementarwesen; Helden 'held-<volk>' zum Volk, Wanderer (wa) nach helden/
+ORDNER = {'ne': ('neutrale',), 'we': ('wesen',), 'held-wa': ('helden',)}
+
+
+def _ordner(gruppe):
+    if gruppe in ORDNER:
+        return ORDNER[gruppe]
+    return ('voelker', gruppe.removeprefix('held-'))
 
 
 def atlas(volk, ein):
@@ -96,14 +102,18 @@ def atlas(volk, ein):
         e = E.setdefault(k, {'zelle': None, 'f': [[[None] * meta['bilder'] for _ in range(meta['richtungen'])] for _ in (0, 1)]})
         m = meta['einheiten'][k]
         e['zelle'] = [m['b'], m['h'], m['fx'], m['fy'], m['bezug'], m.get('px', meta['px'])]
+        if m.get('fk'):
+            e['fk'] = 1
         p, x, y = lage[i]
         e['f'][s][r][b] = [p, x, y, im.width, im.height, ox, oy]
-    js = os.path.join(REPO, 'src', 'inhalt', *ORDNER.get(volk, ('voelker', volk)), f'{volk}-sprites.js')
+    js = os.path.join(REPO, 'src', 'inhalt', *_ordner(volk), f'{volk}-sprites.js')
+    os.makedirs(os.path.dirname(js), exist_ok=True)
+    anmeldung = 'regPixelHelden' if volk.startswith('held-') else 'regPixelSprites'
     with open(js, 'w', encoding='utf-8') as f:
         f.write(f'/* Autobattler · {volk}: Pixel-Sprites (ERZEUGT von tools/sprites/atlas.py – nicht von Hand ändern).\n'
                 '   zelle = [Breite, Höhe, Fußpunkt x, Fußpunkt y, Bezug (Einheiten der Figur je Modellgröße sz), Pixel je Einheit];\n'
                 '   f[Seite][Richtung][Bild] = [Bildseite, x, y, Breite, Höhe, Versatz x, Versatz y] (48-gfx-pixel.js). */\n')
-        f.write(f'regPixelSprites({json.dumps(volk)}, {{ px: {meta["px"]}, seiten: {json.dumps(dateien)}, einheiten: {{\n')
+        f.write(f'{anmeldung}({json.dumps(volk)}, {{ px: {meta["px"]}, seiten: {json.dumps(dateien)}, einheiten: {{\n')
         for k, e in E.items():
             f.write(f'  {k}: {json.dumps(e, separators=(",", ":"))},\n')
         f.write('} });\n')
