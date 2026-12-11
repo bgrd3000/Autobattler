@@ -34,12 +34,29 @@ def top_breit(x):
 
 
 def top_robe(x):
-    """hängende Schultern (Roben, Kutten)"""
+    """Roben und Kutten: weiche, etwas hängende Schultern – gerundet, nicht als Schräge (Florens, 11.12.: schmale Robe
+    „ist nur ein Dreieck“)"""
     if x >= HALS:
         return 3
-    if x >= 15:
+    if x >= 14:
         return 2
-    return int(round(3 + (15 - x) * 0.8))
+    if x >= 8:  # fast waagrechte Schulterlinie, erst außen über den Oberarm gerundet
+        return 3
+    return {7: 4, 6: 4, 5: 4, 4: 5, 3: 6, 2: 7, 1: 9, 0: 12}[x]
+
+
+def aermel(r, x0=13):
+    """Ärmelnaht und Faltenwurf am Oberarm (Roben haben keine Armtrennung)"""
+    for y in range(5, H):
+        x = x0 + (y - 5) // 6
+        if r.innen(x, y):
+            r.g[(x, y)] = 'd'
+            if r.innen(x + 1, y):
+                r.g[(x + 1, y)] = 'C'
+    for y in range(7, H, 4):  # Falten am Arm
+        for x in range(2, x0 - 2):
+            if r.innen(x, y) and (x + y) % 5 == 0:
+                r.g[(x, y)] = 'c'
 
 
 def trennung(y):
@@ -357,6 +374,7 @@ def r_kutte():
     """Mönchskutte: weiter Kragen in Falten, Strick als Gürtel mit Knoten"""
     r = Rumpf(top_robe, arm=False)
     r.fuelle(stoff([4, 9, 15], 15))
+    aermel(r)
     # Kapuzenkragen: Falten um den Hals
     for y in range(2, 8):
         for x in range(12, N):
@@ -402,9 +420,18 @@ def r_mantel():
 def r_robe():
     """Robe: hängende Schultern, lange Falten, vorn eine Borte in Wappenfarbe"""
     r = Rumpf(top_robe, arm=False)
-    r.fuelle(stoff([5, 10, 15], 13))
+    r.fuelle(stoff([5, 10, 17], 13))
+    aermel(r)
+    # Kragen: Schalkragen um den Hals, darunter Schatten
+    for y in range(3, 7):
+        for x in range(15, 21):
+            if r.innen(x, y) and x - 15 >= y - 4:
+                r.g[(x, y)] = 'C' if y < 5 else 'c'
+    r.zeile(7, 'd', 16, 20)
     r.fuelle(lambda x, y: 'A' if x == 23 else 'a' if x == 22 else 'd' if x == 21 else None)
-    r.zeile(3, 'd', 15, 20)
+    r.zeile(12, 'W', 0, 20)  # Gürtel(schnur)
+    r.setze(20, 13, 'W')
+    r.setze(20, 14, 'k')
     r.rand()
     return r
 
