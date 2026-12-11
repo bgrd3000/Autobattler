@@ -41354,6 +41354,8 @@ const WKN = {
   kontorG: 'Kontors der Fülle',
   waageG: 'Hauses der Waage'
 };
+/* feindliche Generäle dürfen diese Namen nicht tragen (33-feldherren.js) */
+if (typeof namenFest === 'function') namenFest(...Object.values(WKN));
 const WKAKT = ['Die Stadt der Gilden', 'Die Nachbarn', 'Risse im Gold', 'Der Flüchtling aus dem Goldkreis', 'Die verbotene Geschichte', 'Die Söhne', 'Unterwanderung', 'Die Gegenreaktion', 'Die Belagerung', 'Die Flamme'];
 EWK.welt = 'Die Welt';
 const wkF = (f, v) => sagaF(WK, f, v),
