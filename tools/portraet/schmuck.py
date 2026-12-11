@@ -114,9 +114,32 @@ def s_kragen_de():
     return h
 
 
+def s_brille():
+    """Schutzbrille auf die Stirn geschoben (Florens, 11.12.: Bild 12 und 13 „merkwürdige Augen“ – die grobe Brille lag
+    als Band mit Glasstreifen über den Augen): zwei runde Gläser mit Metallfassung und Glanz, Steg, Lederriemen um den
+    Kopf; die Augen bleiben frei."""
+    h = Hut()
+    for x in range(10, 16):  # Riemen (nicht über den Kopf hinaus)
+        h.p(x, 12, 'W')
+        h.p(x, 13, 'k')
+    cx, cy = 18.5, 12.5
+    for y in range(9, 17):
+        for x in range(14, 24):
+            d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
+            if d <= 3.6:
+                h.p(x, y, ('M' if y < cy else 'n') if d > 2.4 else 'G')
+    h.p(17, 11, 'w')  # Glanz
+    h.p(18, 11, 'w')
+    for x in range(22, 24):  # Steg
+        h.p(x, 12, 'M')
+        h.p(x, 13, 'n')
+    return h
+
+
 SCHMUCK = {
     'necklace': s_halskette, 'chainNeck': s_eisenkette, 'amulet': s_amulett, 'earring': s_ohrring,
     'schulterGold': s_schultergold, 'skullPauldron': s_schaedelschulter, 'kragenDe': s_kragen_de,
+    'goggles': s_brille,
 }
 
 

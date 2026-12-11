@@ -92,3 +92,14 @@ if (CPX_ART.kragenDe) CPX_ART.kragenDe.f48 = { y: 18, L: [
   'oyyyyyyyyyyyyo....................oyyyyyyyyyyyyo',
   '.oooooooooooo......................oooooooooooo.'
 ] };
+if (CPX_ART.goggles) CPX_ART.goggles.f48 = { y: 8, L: [
+  '.................ooo........ooo.................',
+  '................oMMMo......oMMMo................',
+  '...............oMGGGMo....oMGGGMo...............',
+  '..........oooooMGwwGGMooooMGGBBGMooooo..........',
+  '.........oWWWWWMGGGGGMMMMMMGGGGGMWWWWWo.........',
+  '.........okkkkknGGGGGnnnnnnGGGGGnkkkkko.........',
+  '..........oooooonGGGnoooooonGGGnoooooo..........',
+  '................onnno......onnno................',
+  '.................ooo........ooo.................'
+] };
