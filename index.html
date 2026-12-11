@@ -40387,7 +40387,17 @@ Object.assign(EVT, {
     o: [
       { n: 'Für die Verbannten einstehen', d: () => `2 Rohstoffe für Brot und Decken. Der Zweifel wächst (+1). Ehre +1.`, ok: () => evRawN() >= 2, go: () => (evPayAny(2), wkF('register', 0), wkZw(1), wkG('eh', 1), wkWeiter('Ihr steht jetzt mit ihnen in keinem Register. Es fühlt sich leichter an, als ihr dachtet.')) },
       { n: 'Sich heraushalten', d: () => `${WKN.gott} wird satter (+1). Ordnung +1.`, go: () => (wkGl(1), wkG('or', 1), wkWeiter('Ihr schaut weg. Der Beamte nickt anerkennend und stempelt.')) },
-      { n: 'Caelis herausgeben', d: () => `3 Rohstoffe (Sold aus Wrack). ${WKN.gott} wird satter (+2). Ehre −1.`, ok: () => !!wkF('caelis'), go: () => (wkF('caelis', 0), wkGl(2), wkG('eh', -1), wkWeiter(`Die Ordinalisten zahlen sofort: ${wkSold(3)}. Caelis sagt zum Abschied nur: „Ihr wart wenigstens ehrlich.“`)) }
+      {
+        n: 'Den Verbannten herausgeben',
+        d: () => `${wkF('caelis') ? 'Caelis Vorr' : 'Die Gläserne'} geht an die Ordinalisten. 3 Rohstoffe (Sold aus Wrack). ${WKN.gott} wird satter (+2). Ehre −1.`,
+        go: () => {
+          const c = wkF('caelis');
+          wkF('caelis', 0);
+          wkGl(2);
+          wkG('eh', -1);
+          return wkWeiter(`Die Ordinalisten zahlen sofort: ${wkSold(3)}. ${c ? 'Caelis sagt zum Abschied nur: „Ihr wart wenigstens ehrlich.“' : 'Die Gläserne sieht sich nicht um.'}`);
+        }
+      }
     ]
   }),
   wk33: wkK({

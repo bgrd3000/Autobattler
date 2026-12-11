@@ -137,7 +137,7 @@
     newRun();
     Object.assign(S, { fac: keep.fac, units: keep.units, stash: keep.stash, sagaId: keep.id, sagaL: keep.L });
     chk(runde(3) === 'wk32' && sagaM('wrack').st === 10, 'Spielstand geladen: Akt IV geht im selben Feldzug weiter');
-    chk(EVT.wk32.o.find(o => /Caelis/.test(o.n)).ok(S.evt), 'wer Caelis aufnahm, kann ihn herausgeben');
+    chk(/Caelis Vorr/.test(EVT.wk32.o.find(o => /herausgeben/.test(o.n)).d(S.evt)), 'wer Caelis aufnahm, kann ihn herausgeben');
     start('he');
     chk(sagaM('wrack').st === 10, 'neuer Feldzug: erst beim ersten Sagen-Kapitel wird abgeschlossen');
     chk(runde(2) === 'wk41', 'Feldzug ohne Entscheidung: Akt IV ist trotzdem vorbei, Akt V beginnt');
