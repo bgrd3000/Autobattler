@@ -18,7 +18,9 @@
   /* Rolle bestimmt das Verhalten, nicht die geerbte Reichweite */
   chk(['hKU', 'hSS', 'eUP'].every(t => !isRanged(t) && fireMode(t) === 'approach'), 'Reiterei mit Feuerwaffe feuert im Anmarsch und ist kein Schütze');
   chk(['hKA', 'hGK'].every(t => kindOf({ t, side: 0 }) === 'wall'), 'Stachelkarree und Großes Karree stehen als Wall');
-  chk(['oGS', 'zWF'].every(t => U[t].heal && !isRanged(t)), 'Kämpfer mit Heilung bleiben Kämpfer');
+  chk(['oGS', 'sHK'].every(t => U[t].heal && !isRanged(t)), 'Kämpfer mit Heilung bleiben Kämpfer');
+  /* Wandelnde Festung (11.12.): Einzelmodell, Wehrgang statt Heilung – bleibt Kämpfer, der nebenbei schießt */
+  chk(isSingle('zWF') && U.zWF.wehr > 0 && !isRanged('zWF') && fireMode('zWF') === '', 'Wandelnde Festung: Einzelmodell mit Wehrgang, kein Schütze');
   chk(ammoOf('hKU') === APF.am && ammoOf('ePG') > APF.am, 'Anmarsch: wenige Schüsse, Flieger volle Munition');
   chk(kindOf({ t: 'bHU', side: 0 }) === 'jaeger' && kindOf({ t: 'eHA', side: 0 }) === 'flieger', 'Kriegshunde jagen, Harpyien fliegen');
   chk(U.oQR.cls === 'cav' && bodyOf('oQR') === 'cav' && U.bSB.cls === 'beast' && bodyOf('bSB') === 'beast', 'Körper: Questritter reiten, Schreckensbär ist ein Tier');

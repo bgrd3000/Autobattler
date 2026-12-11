@@ -125,6 +125,7 @@
   "kern/schlacht/21-moral.js",
   "kern/schlacht/21-treffer.js",
   "kern/schlacht/21-handeln.js",
+  "kern/schlacht/21-wehrgang.js",
   "kern/schlacht/21-simulation.js",
   "inhalt/gegenstaende/21-zauber.js",
   "kern/schlacht/21-lager.js",

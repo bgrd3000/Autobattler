@@ -18,7 +18,10 @@ regEinheiten('zw', {
   /* Kombinationen · Stufe 2: par = Eltern */
   stufe2: {
     zPS: { role: 'schuetzen', fm: 'square', krit: { crit: 0.2, drop: 'pike' }, eigen: { ward: 1 }, n: 'Pavesenschützen', fac: 'zw', tier: 2, par: ['zRA', 'zRA'], icon: 'crossbow', hp: 39, atk: 4, arm: 1, ini: 4, val: 5, meta: ['camp', 'hunt'], vis: 3, rng: 2.2, spd: 3.8, cls: 'heavy', tr: 41, rk: 3, lpm: 0.95, den: 5, dis: 8, crit: 0.2 },
-    zDW: { role: 'monster', fm: 'line', eigen: { burnF: 1 }, n: 'Dampfwagen', fac: 'zw', tier: 2, par: ['zMO', 'zTK'], icon: 'cannon', hp: 20, atk: 4, arm: 0, ini: 3, val: 7, meta: ['siege', 'burn'], vis: 4, rng: 1.2, line: 5, burnF: 1, crush: 1, spd: 3.8, cls: 'foot', tr: 13, rk: 3, lpm: 1.55, fear: 1, den: 2, dis: 6, dx: 'ein Dampfkoloss aus Stein, von Runenpriestern angetrieben' },
+    /* Dampfwagen und Wandelnde Festung sind Einzelmodelle (Florens, 11.12.: Werte passend zu den Pixel-Sprites): der Dampfwagen
+       ein Kessel auf Rädern mit Rammsporn – Rammfahrzeug mit Ansturm, Wucht und Stoß; die Festung ein Dampfwagen mit
+       Zinnenplattform und drei Armbrustschützen – schwer gepanzert, schießt nebenbei (wehr, kern/schlacht/21-wehrgang.js) */
+    zDW: { role: 'monster', waffe: '', eigen: { charge: 1, impact: 1, push: 1 }, n: 'Dampfwagen', fac: 'zw', tier: 2, par: ['zMO', 'zTK'], icon: 'cannon', hp: 32, atk: 4, arm: 3, ini: 3, val: 7, meta: ['siege', 'burn'], vis: 4, burnF: 1, crush: 1, charge: 1, impact: 1, push: 1, spd: 4.2, cls: 'heavy', tr: 1, rk: 1, lpm: 32, fear: 1, den: 5, dis: 6, dx: 'ein Dampfkessel auf eisernen Rädern mit Rammsporn, von Runenpriestern angetrieben' },
     zFB: { role: 'artillerie', fm: 'line', eigen: { splash: 1 }, n: 'Orgelgeschütz', fac: 'zw', tier: 2, par: ['zKA', 'zKA'], icon: 'cannon', hp: 25, atk: 6, arm: 0, ini: 2, val: 7, meta: ['siege'], vis: 4, rng: 4, line: 5, spd: 2.9, cls: 'siege', tr: 5, rk: 1, lpm: 4.93, fear: 1, den: 1, dis: 5 },
     zES: { role: 'speere', fm: 'tight', waffe: 'sspear', eigen: { ward: 1 }, n: 'Eisenschildwall', fac: 'zw', tier: 2, par: ['zTK', 'zHB'], icon: 'wall', hp: 72, atk: 5, arm: 3, ini: 3, val: 6, meta: ['drill', 'camp'], pike: 3, spd: 3.3, cls: 'heavy', tr: 36, rk: 4, lpm: 1.99, den: 6, dis: 9 },
     zDG: { role: 'schwer', fm: 'tight', eigen: { aura: 1, ward: 1 }, n: 'Königliche Leibwache', fac: 'zw', tier: 2, par: ['zGD', 'zTK'], icon: 'laurel', hp: 62, atk: 7, arm: 3, ini: 3, val: 7, meta: ['camp', 'drill'], spd: 3.8, cls: 'heavy', tr: 22, rk: 4, lpm: 2.8, banner: 1, dx: 'Bergkönigsgarde und Steinkrieger vereint', den: 6, dis: 9 },
@@ -28,7 +31,7 @@ regEinheiten('zw', {
   stufe3: {
     zJG: { role: 'schwer', fm: 'tight', waffe: 'sspear', eigen: { ward: 2 }, n: 'Granitgarde', fac: 'zw', tier: 3, par: ['zES', 'zDG'], icon: 'tower', hp: 103, atk: 12, arm: 3, ini: 3, val: 13, meta: ['drill', 'camp'], pike: 3, ward: 2, spd: 3.6, cls: 'heavy', tr: 26, rk: 4, lpm: 3.96, den: 6, dis: 10 },
     zKK: { role: 'artillerie', fm: 'line', eigen: { rng: 4 }, n: 'Königliche Kanonade', fac: 'zw', tier: 3, par: ['zRW', 'zFB'], icon: 'cannon', hp: 40, atk: 6, arm: 1, ini: 4, val: 12, meta: ['camp', 'hunt', 'siege', 'burn'], vis: 4, rng: 4, line: 5, pike: 3, spd: 3.6, cls: 'heavy', tr: 24, rk: 3, lpm: 1.68, snipe: 1, dx: 'Pavesenschützen und Dampfwagen in einer Feuerlinie', den: 5, dis: 9 },
-    zWF: { role: 'monster', fm: 'line', waffe: '', eigen: { fortB: 1, th: 2 }, n: 'Wandelnde Festung', fac: 'zw', tier: 3, par: ['zPS', 'zDW'], icon: 'gear', hp: 111, atk: 6, arm: 3, ini: 4, val: 11, meta: ['drill', 'camp', 'morale', 'fort1'], heal: 3, pike: 3, fortB: 1, spd: 4.1, cls: 'heavy', tr: 31, rk: 4, lpm: 3.57, den: 6, dis: 10 }
+    zWF: { role: 'monster', waffe: '', eigen: { wehr: 3, th: 2 }, n: 'Wandelnde Festung', fac: 'zw', tier: 3, par: ['zPS', 'zDW'], icon: 'gear', hp: 80, atk: 4, arm: 4, ini: 4, val: 11, meta: ['drill', 'camp', 'morale', 'fort1'], wehr: 3, th: 2, fortB: 1, spd: 3.6, cls: 'giant', bd: 'hvy', tr: 1, rk: 1, lpm: 80, den: 6, dis: 10, dx: 'ein Dampfwagen mit Zinnenplattform, auf der drei Armbrustschützen stehen' }
   },
   /* seltene Einheiten: gabe = Vorlage und was sie ihr voraushaben */
   selten: {

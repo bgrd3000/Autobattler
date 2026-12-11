@@ -15014,7 +15014,10 @@ regEinheiten('zw', {
   /* Kombinationen · Stufe 2: par = Eltern */
   stufe2: {
     zPS: { role: 'schuetzen', fm: 'square', krit: { crit: 0.2, drop: 'pike' }, eigen: { ward: 1 }, n: 'Pavesenschützen', fac: 'zw', tier: 2, par: ['zRA', 'zRA'], icon: 'crossbow', hp: 39, atk: 4, arm: 1, ini: 4, val: 5, meta: ['camp', 'hunt'], vis: 3, rng: 2.2, spd: 3.8, cls: 'heavy', tr: 41, rk: 3, lpm: 0.95, den: 5, dis: 8, crit: 0.2 },
-    zDW: { role: 'monster', fm: 'line', eigen: { burnF: 1 }, n: 'Dampfwagen', fac: 'zw', tier: 2, par: ['zMO', 'zTK'], icon: 'cannon', hp: 20, atk: 4, arm: 0, ini: 3, val: 7, meta: ['siege', 'burn'], vis: 4, rng: 1.2, line: 5, burnF: 1, crush: 1, spd: 3.8, cls: 'foot', tr: 13, rk: 3, lpm: 1.55, fear: 1, den: 2, dis: 6, dx: 'ein Dampfkoloss aus Stein, von Runenpriestern angetrieben' },
+    /* Dampfwagen und Wandelnde Festung sind Einzelmodelle (Florens, 11.12.: Werte passend zu den Pixel-Sprites): der Dampfwagen
+       ein Kessel auf Rädern mit Rammsporn – Rammfahrzeug mit Ansturm, Wucht und Stoß; die Festung ein Dampfwagen mit
+       Zinnenplattform und drei Armbrustschützen – schwer gepanzert, schießt nebenbei (wehr, kern/schlacht/21-wehrgang.js) */
+    zDW: { role: 'monster', waffe: '', eigen: { charge: 1, impact: 1, push: 1 }, n: 'Dampfwagen', fac: 'zw', tier: 2, par: ['zMO', 'zTK'], icon: 'cannon', hp: 32, atk: 4, arm: 3, ini: 3, val: 7, meta: ['siege', 'burn'], vis: 4, burnF: 1, crush: 1, charge: 1, impact: 1, push: 1, spd: 4.2, cls: 'heavy', tr: 1, rk: 1, lpm: 32, fear: 1, den: 5, dis: 6, dx: 'ein Dampfkessel auf eisernen Rädern mit Rammsporn, von Runenpriestern angetrieben' },
     zFB: { role: 'artillerie', fm: 'line', eigen: { splash: 1 }, n: 'Orgelgeschütz', fac: 'zw', tier: 2, par: ['zKA', 'zKA'], icon: 'cannon', hp: 25, atk: 6, arm: 0, ini: 2, val: 7, meta: ['siege'], vis: 4, rng: 4, line: 5, spd: 2.9, cls: 'siege', tr: 5, rk: 1, lpm: 4.93, fear: 1, den: 1, dis: 5 },
     zES: { role: 'speere', fm: 'tight', waffe: 'sspear', eigen: { ward: 1 }, n: 'Eisenschildwall', fac: 'zw', tier: 2, par: ['zTK', 'zHB'], icon: 'wall', hp: 72, atk: 5, arm: 3, ini: 3, val: 6, meta: ['drill', 'camp'], pike: 3, spd: 3.3, cls: 'heavy', tr: 36, rk: 4, lpm: 1.99, den: 6, dis: 9 },
     zDG: { role: 'schwer', fm: 'tight', eigen: { aura: 1, ward: 1 }, n: 'Königliche Leibwache', fac: 'zw', tier: 2, par: ['zGD', 'zTK'], icon: 'laurel', hp: 62, atk: 7, arm: 3, ini: 3, val: 7, meta: ['camp', 'drill'], spd: 3.8, cls: 'heavy', tr: 22, rk: 4, lpm: 2.8, banner: 1, dx: 'Bergkönigsgarde und Steinkrieger vereint', den: 6, dis: 9 },
@@ -15024,7 +15027,7 @@ regEinheiten('zw', {
   stufe3: {
     zJG: { role: 'schwer', fm: 'tight', waffe: 'sspear', eigen: { ward: 2 }, n: 'Granitgarde', fac: 'zw', tier: 3, par: ['zES', 'zDG'], icon: 'tower', hp: 103, atk: 12, arm: 3, ini: 3, val: 13, meta: ['drill', 'camp'], pike: 3, ward: 2, spd: 3.6, cls: 'heavy', tr: 26, rk: 4, lpm: 3.96, den: 6, dis: 10 },
     zKK: { role: 'artillerie', fm: 'line', eigen: { rng: 4 }, n: 'Königliche Kanonade', fac: 'zw', tier: 3, par: ['zRW', 'zFB'], icon: 'cannon', hp: 40, atk: 6, arm: 1, ini: 4, val: 12, meta: ['camp', 'hunt', 'siege', 'burn'], vis: 4, rng: 4, line: 5, pike: 3, spd: 3.6, cls: 'heavy', tr: 24, rk: 3, lpm: 1.68, snipe: 1, dx: 'Pavesenschützen und Dampfwagen in einer Feuerlinie', den: 5, dis: 9 },
-    zWF: { role: 'monster', fm: 'line', waffe: '', eigen: { fortB: 1, th: 2 }, n: 'Wandelnde Festung', fac: 'zw', tier: 3, par: ['zPS', 'zDW'], icon: 'gear', hp: 111, atk: 6, arm: 3, ini: 4, val: 11, meta: ['drill', 'camp', 'morale', 'fort1'], heal: 3, pike: 3, fortB: 1, spd: 4.1, cls: 'heavy', tr: 31, rk: 4, lpm: 3.57, den: 6, dis: 10 }
+    zWF: { role: 'monster', waffe: '', eigen: { wehr: 3, th: 2 }, n: 'Wandelnde Festung', fac: 'zw', tier: 3, par: ['zPS', 'zDW'], icon: 'gear', hp: 80, atk: 4, arm: 4, ini: 4, val: 11, meta: ['drill', 'camp', 'morale', 'fort1'], wehr: 3, th: 2, fortB: 1, spd: 3.6, cls: 'giant', bd: 'hvy', tr: 1, rk: 1, lpm: 80, den: 6, dis: 10, dx: 'ein Dampfwagen mit Zinnenplattform, auf der drei Armbrustschützen stehen' }
   },
   /* seltene Einheiten: gabe = Vorlage und was sie ihr voraushaben */
   selten: {
@@ -18481,7 +18484,8 @@ const volkOfU = o => {
     crit: { gDB: { crit: 0.2, drop: 'hunt' } },
     rare: {
       gPK: { k: 'fa', role: 'magier', beiname: 'der Pilzkönigin', n: 'Pilzkönigin', base: 'gPH', src: ['gPH', 'gGD'], x: { mend: 3 }, ab: ['Sporenteppich', 'heilt jeden 2. Zug Verbündete im Umkreis von 12 um 3 LP'], ic: 'x:mushroom,mushroom', dx: 'Eine Hexe, aus deren Schritten Pilzringe wachsen' },
-      gKF: { k: 'fa', role: 'flieger', beiname: 'des Krähenfürsten', n: 'Krähenfürst', base: 'gKS', src: ['gKS', 'gDB', 'gGD'], x: { dread: 1 }, ab: ['Grauen', 'Getroffene müssen eine Mutprobe bestehen (höchstens alle 3 s)'], ic: 'crow+crown', dx: 'Der älteste Rabe des Hains und sein Gefolge' },
+      /* Krähenfürst: Einzelmodell in Monstergröße (Florens, 11.12.: „Rabenfürst auch Monstergröße“) – die Pixel-Figur ist ein großer Rabe mit Krone */
+      gKF: { k: 'fa', role: 'flieger', beiname: 'des Krähenfürsten', n: 'Krähenfürst', base: 'gKS', src: ['gKS', 'gDB', 'gGD'], x: { dread: 1, tr: 1, rk: 1, hp: 30, lpm: 30, atk: 4, val: 4 }, ab: ['Grauen', 'Getroffene müssen eine Mutprobe bestehen (höchstens alle 3 s)'], ic: 'crow+crown', dx: 'Der älteste Rabe des Hains, groß wie ein Ochse, mit einer Krone aus Gold' },
       gWH: { k: 'we', role: 'leicht', beiname: 'des Geisterhirschs', n: 'Weißer Geisterhirsch', base: 'gGH', src: ['gGH', 'gTJ'], st: { ini: 2 }, ab: ['Geisterlauf', '+2 Initiative'], ic: 'stag+star', dx: 'Wer den weißen Hirsch sieht, stirbt vor dem Winter' },
       gMR: { k: 'we', role: 'reiter', beiname: 'aus dem Moor', n: 'Moorleichen-Ritter', base: 'gTJ', src: ['gTJ', 'gKN'], hpF: 1.3, ab: ['Moorpanzer', '+30 % LP'], ic: 'm:stag|shield', dx: 'Ritter, die im Moor versanken und in Torf gepanzert zurückkamen' },
       gES: { k: 'sl', role: 'plaenkler', beiname: 'der Erntesichel', n: 'Erntesichel-Schwestern', base: 'gGD', src: ['gGD', 'gTS'], xs: ['a'], ab: ['Sichelweihe', 'trägt zusätzlich ein ✦ Artefakt'], ic: 'x:sickle,sickle', dx: 'Dryaden mit Sicheln, die die letzte Ernte einbringen' },
@@ -27623,6 +27627,8 @@ function actAbilities(A) {
       ev.push(e);
     }
   }
+  /* Wehrgang: Schützen auf der Plattform schießen nebenbei (21-wehrgang.js) */
+  actWehr(A);
   if (u.spell) castSpell(u, us, ev, foesA, foes, al);
   /* Heiler heilen statt anzugreifen; Kämpfer mit Heilung (Rolle, 18-roles.js) heilen nebenbei alle HEALSIDE.t s */
   const healSide = !isRanged(u.t);
@@ -28157,6 +28163,28 @@ function act(u, us, ev) {
   const goal = actGoal(A);
   if (goal) actMove(A, goal);
 }
+
+/* Autobattler · Wehrgang: Schützen auf einem Einzelmodell (Florens, 11.12.: „Werte der wandelnden Festung … anpassen“ –
+   die Figur ist seit den Pixel-Sprites ein Dampfwagen mit Zinnenplattform und drei Armbrustschützen).
+   Fähigkeit wehr = Zahl der Schützen auf der Plattform. Sie schießen alle WEHR.t s gemeinsam auf den nächsten sichtbaren
+   Feind bis WEHR.rng weit – unabhängig vom Zug des Trägers, also auch im Marsch und mitten im Nahkampf.
+   Schaden je Salve: wehr × WEHR.a + Stern-Stufe − Rüstung des Ziels (mindestens 1). Keine Munitionsgrenze.
+   Aufruf aus actAbilities (21-handeln.js); Text der Einheitenkarte über wehrTxt (42-panels-teile.js, abilList). */
+const WEHR = { t: 2, rng: 22, a: 1 };
+function actWehr(A) {
+  const { u, us, ev, B, t, foes, gap, E } = A;
+  if (!B.wehr || t < (u.whT || 0)) return;
+  const tt = foes.filter(o => gap(o) <= WEHR.rng).sort((p, q) => gap(p) - gap(q))[0];
+  if (!tt) return;
+  u.whT = t + WEHR.t;
+  const v = Math.max(1, B.wehr * WEHR.a + (u.st || 0) - Math.max(0, tt.arm || 0));
+  hurt(tt, v, us, u);
+  const e = E('shot', tt, { v });
+  e.kill = tt.hp <= 0;
+  ev.push(e);
+}
+const wehrTxt = B =>
+  `Wehrgang: ${B.wehr} Armbrustschützen schießen alle ${WEHR.t} s auf den nächsten Feind bis ${WEHR.rng} weit (${B.wehr * WEHR.a} Schaden + Stern − Rüstung), auch im Marsch und im Nahkampf`;
 
 /* Autobattler · Teil von 21-combat.js (Umbau Stufe 6, claude/umbau-stufe-6.md) */
 /* Lagebeurteilung je Seite (alle 2 s): Feuerkraft der Schützen beider Seiten vergleichen.
@@ -49857,7 +49885,7 @@ const GSW = {
   torch: 'magic'
 };
 /* Einheiten ohne Waffe (wp): Kürzel → Art; verbundene Einheiten (a_b) über ihren letzten Teil */
-const GSU = { ePE: 'jav', zMO: 'magic' };
+const GSU = { ePE: 'jav', zMO: 'magic', zWF: 'quarrel' /* Wehrgang: Armbrustschützen auf der Plattform */ };
 /* Farbe der Zaubergeschosse ohne eigene Zauberfarbe (magCol): Fackel Feuer, sonst heller Schein */
 const GSF = { torch: '#ff8a2a', zMO: '#7fd8ff', '': '#f4e6a8' };
 const gsKey = t => (GSU[t] ? t : String(t).split('_').pop());
@@ -55107,6 +55135,7 @@ function abilList(B) {
   else if (B.rng) r.push(`Fernkampf: schießt bis ${B.rng * 10} weit, ${ammoB(B)} Schuss je Schlacht`);
   if (B.line)
     r.push(`Schuss: Kugel bis ${B.line * 10} weit, ignoriert Rüstung, ${ammoB(B)} Schuss je Schlacht`);
+  if (B.wehr) r.push(wehrTxt(B));
   if (B.pierce) r.push('Panzerbrechend: ignoriert Rüstung');
   if (B.crit) r.push(`Kritischer Treffer: ${Math.round(B.crit * 100)} % Chance auf ${CRIT.x}-fachen Schaden (Nah- und Fernkampf)`);
   if (B.heal)

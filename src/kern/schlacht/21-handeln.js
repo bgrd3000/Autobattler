@@ -295,6 +295,8 @@ function actAbilities(A) {
       ev.push(e);
     }
   }
+  /* Wehrgang: Schützen auf der Plattform schießen nebenbei (21-wehrgang.js) */
+  actWehr(A);
   if (u.spell) castSpell(u, us, ev, foesA, foes, al);
   /* Heiler heilen statt anzugreifen; Kämpfer mit Heilung (Rolle, 18-roles.js) heilen nebenbei alle HEALSIDE.t s */
   const healSide = !isRanged(u.t);

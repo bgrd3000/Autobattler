@@ -13,7 +13,7 @@ const GSW = {
   torch: 'magic'
 };
 /* Einheiten ohne Waffe (wp): Kürzel → Art; verbundene Einheiten (a_b) über ihren letzten Teil */
-const GSU = { ePE: 'jav', zMO: 'magic' };
+const GSU = { ePE: 'jav', zMO: 'magic', zWF: 'quarrel' /* Wehrgang: Armbrustschützen auf der Plattform */ };
 /* Farbe der Zaubergeschosse ohne eigene Zauberfarbe (magCol): Fackel Feuer, sonst heller Schein */
 const GSF = { torch: '#ff8a2a', zMO: '#7fd8ff', '': '#f4e6a8' };
 const gsKey = t => (GSU[t] ? t : String(t).split('_').pop());

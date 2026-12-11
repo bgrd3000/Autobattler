@@ -10,6 +10,7 @@
    Anderer Spielstand: RD=<Ordner mit module.json oder, bei alten Ständen, order.json und js/> (z. B. ein aus dem Test-Build geladener Stand).
    Rollen: aus ROLE (18-roles.js), wenn der Stand sie hat; sonst abgeleitet (roleGuess).
      node tools/duel.js pair <t1> <t2> [N]    Einheit gegen Einheit (frontal und beide Flanken)
+     node tools/duel.js feld <t> [N] [stufe]  Einheit gegen alle Einheiten ihrer Stufe aus anderen Völkern (je N × 3 Duelle)
    Umgebung: SEED (Startwert), JOBS (Teilaufträge „k/n“ für parallele Läufe), OUT (JSON-Datei für Rohdaten),
    RARE=1 / CRE=1 (seltene Einheiten / Wesen mitnehmen), ONLY=fli,mon (nur Paare mit diesen Rollen),
    SAMEVAL=1 (nur Einheiten gleichen Werts gegeneinander), SINGLE=1 (Einzelfiguren wie Riesen mitnehmen)
@@ -246,6 +247,30 @@ if (cmd === 'roles') {
     }
     console.log(s, U[a].n, 'gegen', U[b].n, ((w / n) * 100).toFixed(0) + ' %');
   }
+} else if (cmd === 'feld') {
+  /* Einheit gegen das ganze Feld ihrer Stufe (alle Völker, ohne das eigene; Einzelfiguren eingeschlossen): Siegquote frontal
+     und in beiden Flanken – zum Einordnen einer einzelnen Einheit (11.12.: Festung, Dampfwagen, Krähenfürst) */
+  const a = process.argv[3],
+    n = +(process.argv[4] || 4),
+    tier = +(process.argv[5] || U[a].tier || 1),
+    L = pool(tier, { single: true }).filter(t => U[t].fac !== U[a].fac && !U[t].cre);
+  let w = 0,
+    k = 0;
+  const per = [];
+  for (const b of L) {
+    let wb = 0;
+    for (let i = 0; i < n; i++)
+      for (const s of ['f', 'a', 'b']) {
+        const dir = i % 4 < 2 ? 1 : -1;
+        wb += i % 2 ? 1 - duel(b, a, s === 'f' ? 'f' : s === 'a' ? 'b' : 'a', 99 + i * 7919, dir) : duel(a, b, s, 99 + i * 7919, dir);
+      }
+    per.push([b, wb / (3 * n)]);
+    w += wb;
+    k += 3 * n;
+  }
+  per.sort((p, q) => p[1] - q[1]);
+  console.log(U[a].n, 'gegen', L.length, 'Einheiten der Stufe', tier + ':', ((w / k) * 100).toFixed(0) + ' %');
+  console.log('  schwerste:', per.slice(0, 5).map(([b, v]) => U[b].n + ' ' + Math.round(v * 100) + ' %').join(', '));
 } else if (cmd === 'run') {
   const n = +(process.argv[3] || 400),
     tier = +(process.argv[4] || 1),

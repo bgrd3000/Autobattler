@@ -32,6 +32,7 @@ function abilList(B) {
   else if (B.rng) r.push(`Fernkampf: schießt bis ${B.rng * 10} weit, ${ammoB(B)} Schuss je Schlacht`);
   if (B.line)
     r.push(`Schuss: Kugel bis ${B.line * 10} weit, ignoriert Rüstung, ${ammoB(B)} Schuss je Schlacht`);
+  if (B.wehr) r.push(wehrTxt(B));
   if (B.pierce) r.push('Panzerbrechend: ignoriert Rüstung');
   if (B.crit) r.push(`Kritischer Treffer: ${Math.round(B.crit * 100)} % Chance auf ${CRIT.x}-fachen Schaden (Nah- und Fernkampf)`);
   if (B.heal)
