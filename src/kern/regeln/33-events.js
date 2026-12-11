@@ -2,7 +2,7 @@
    Zu Beginn einer Runde (ab Runde 2; im Mehrspieler nach dem Draft, 46-mp-feld.js) zieht der Feldzug mit EVQ.p ein Ereignis: eine Karte mit zwei
    oder drei Wahlmöglichkeiten. Viele Karten haben einen Auslöser (need): das Schlachtfeld, auf dem das Heer lagert
    (Gelände, Landschaft, Wetter, Name), Regimenter und Rollen im Heer, angelegte Gegenstände, Steine im Lager oder die
-   letzten Schlachten. Ausgelöste Karten werden bevorzugt gezogen (Gewicht EVQ.wt statt 1) – so erzählt das Lager,
+   letzten Schlachten (Schlachtbild X.bat und Draft-Picks X.pk: 33-ev-schlachtbild.js). Ausgelöste Karten werden bevorzugt gezogen (Gewicht EVQ.wt statt 1) – so erzählt das Lager,
    was das Heer gerade erlebt. Im Fenster steht, woher die Karte kommt (why).
    Wirkungen „für die nächste Schlacht“ stehen am Regiment (u.ev = { atk, arm, ini, ld, hpP }) – auch an den Regimentern
    des nächsten Gegners – und gelten nur dort (bu wird umhüllt, nach der Schlacht gelöscht).
@@ -24,6 +24,8 @@ const EVQ = { p: 0.6, ai: 0.5, wt: 8, keep: 8, base: 3, cap: 8 };
 const EVT = {};
 /* Gewicht einer Karte anpassen: f(id, T, X, w) → neues Gewicht (oder undefined = unverändert) */
 const EVWF = [];
+/* Lage des Heeres erweitern: f(X) hängt weitere Felder an X (Schlachtbild, Picks: 33-ev-schlachtbild.js) */
+const EVX = [];
 /* Protokoll der gewählten Möglichkeit (Florens, 2.12.: „Feedback über die Auswirkungen – ein zweites Dialogfeld mit
    meiner Entscheidung“). Während go() läuft, schreibt jede Wirkung eine Zeile hinein: { k: Bereich, t: Text }.
    Bereiche: feld (Schlachtfeld), feind (Gegner), heer (dein Heer), karte (Kartenwahl), lager (Steine, Gegenstände). */
@@ -58,7 +60,7 @@ function evCtx() {
   regs.forEach(u => gear.push(...eqOfAny(u)));
   const chars = allCh();
   chars.forEach(ch => gear.push(...eqOfAny(ch)));
-  return {
+  const X = {
     M,
     n: (S.map && S.map.n) || M.n || '',
     has: k => !!(M[k] && (!Array.isArray(M[k]) || M[k].length)),
@@ -81,6 +83,8 @@ function evCtx() {
     last: S.evLast || { out: 'any' },
     streak: S.evStreak || 0
   };
+  for (const f of EVX) f(X);
+  return X;
 }
 
 /* ── Helfer für die Karten ── */
@@ -398,7 +402,7 @@ hookOn('render', () => {
 /* Regeltext (43-rules, über evRules) */
 const evRules = ul =>
   ul([
-    `<b>Ereignisse:</b> Zu Beginn einer Runde (ab der zweiten) kommt mit ${Math.round(EVQ.p * 100)} % ein Ereignis – eine Karte mit zwei oder drei Wahlmöglichkeiten. Es gibt ${Object.keys(EVT).length} Karten. Die meisten haben einen <b>Auslöser</b>: das Schlachtfeld, auf dem ihr lagert (Sumpf, Ruinen, Dorf, Friedhof, Wüste, Frost …), Regimenter im Heer (Ungeheuer, Magier, Reiterei, Schützen, fremde oder seltene Einheiten, Helden), angelegte Gegenstände, Steine im Lager oder eure letzten Schlachten. Passt ein Auslöser, kommt die Karte ${EVQ.wt}-mal so oft. Oben im Fenster steht, was sie ausgelöst hat.`,
+    `<b>Ereignisse:</b> Zu Beginn einer Runde (ab der zweiten) kommt mit ${Math.round(EVQ.p * 100)} % ein Ereignis – eine Karte mit zwei oder drei Wahlmöglichkeiten. Es gibt ${Object.keys(EVT).length} Karten. Die meisten haben einen <b>Auslöser</b>: das Schlachtfeld, auf dem ihr lagert (Sumpf, Ruinen, Dorf, Friedhof, Wüste, Frost …), Regimenter im Heer (Ungeheuer, Magier, Reiterei, Schützen, fremde oder seltene Einheiten, Helden), angelegte Gegenstände, Steine im Lager, eure Picks im Draft oder was in der letzten Schlacht geschah (Gefallene, Geflohene, Heldentaten, erschlagene Ungeheuer, teure oder makellose Siege). Passt ein Auslöser, kommt die Karte ${EVQ.wt}-mal so oft. Oben im Fenster steht, was sie ausgelöst hat.`,
     `<b>Was eine Wahl bewirkt</b>, ist in der nächsten Schlacht oder der nächsten Kartenwahl zu sehen: das <b>Wetter</b>, <b>Gelände</b> (Palisaden, Wald, ein Hügel, Sumpf vor einer Front), Regimenter des Gegners, die <b>fehlen</b> oder <b>angeschlagen</b> beginnen, eigene Regimenter, die <b>nicht fliehen</b> oder <b>Furcht verbreiten</b>, große Zuschläge (±3 Angriff, ±2 Rüstung, ±3 Initiative, +20 % LP), <b>Söldner</b> für eine Schlacht, und in der Kartenwahl ein <b>besonderer Ort</b>, <b>vier Felder</b> statt drei oder ein Weg in eine bestimmte Landschaft. Nach der Wahl zeigt ein zweites Fenster deine Entscheidung und alle Folgen.`,
     `Wirkungen „in der nächsten Schlacht“ gelten nur für diese eine Schlacht – auch, wenn sie den Gegner treffen; in der Heeresliste stehen sie am Regiment. Dieselbe Karte kommt erst nach ${EVQ.keep} anderen wieder. Zum Ausgleich bekommen die KI-Heere ab und zu einen Rohstoff. Im Mehrspieler gibt es keine Ereignisse.`
   ]);
