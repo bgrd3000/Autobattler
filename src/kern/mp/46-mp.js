@@ -437,6 +437,8 @@ async function mpEnter(id, t) {
       mpPoll(true);
       return;
     }
+    /* Test „Karten 4×“ gilt nur im Einzelspiel: beide Seiten müssen dieselben Karten rechnen */
+    if (KGR.an) kgrSet(false, false);
     let sv = null;
     try {
       sv = await mpApi(`g/${id}/sav?t=${t}`);

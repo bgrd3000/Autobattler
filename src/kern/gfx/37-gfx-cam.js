@@ -7,19 +7,21 @@
    Wird vor 39-gfx geladen; nutzt GFX erst zur Laufzeit. */
 const CAM = { s: 1, x: 0, y: 0, ts: 1, tx: 0, ty: 0, max: 3.5, P: new Map(), pan: null, pinch: null, last: '', tap: 0 };
 
+/* größter Zoom; auf den Testkarten „Karten 4×“ (KGR, 20-karten-gross.js) weiter */
+const camMax = () => (kgrAn() && GWD > 200 ? KGR.cam : CAM.max);
 const camOn = () =>
   typeof GFX !== 'undefined' && GFX.ok && typeof S !== 'undefined' && (S.phase === 'battle' || S.phase === 'result') && !!S.frames;
 
 /* Ziel in die Grenzen bringen: das Feld füllt immer die ganze Fläche */
 function camClamp() {
-  CAM.ts = Math.max(1, Math.min(CAM.max, CAM.ts));
+  CAM.ts = Math.max(1, Math.min(camMax(), CAM.ts));
   CAM.tx = Math.max(0, Math.min(GW - GW / CAM.ts, CAM.tx));
   CAM.ty = Math.max(0, Math.min(GH - GH / CAM.ts, CAM.ty));
 }
 /* Zoom um einen Punkt (Spielkoordinaten): der Punkt bleibt unter Finger bzw. Maus */
 function camZoomAt(f, wx, wy) {
   const s0 = CAM.ts,
-    s1 = Math.max(1, Math.min(CAM.max, s0 * f));
+    s1 = Math.max(1, Math.min(camMax(), s0 * f));
   CAM.tx = wx - (wx - CAM.tx) * (s0 / s1);
   CAM.ty = wy - (wy - CAM.ty) * (s0 / s1);
   CAM.ts = s1;

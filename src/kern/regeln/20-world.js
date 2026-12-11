@@ -33,7 +33,13 @@ let GWD = 120,
   GHD = 150;
 const MAPK = Math.SQRT2,
   mapBig = m => !!(m && typeof MAPS !== 'undefined' && MAPS[m.i] && MAPS[m.i].big),
-  mapWH = big => (big ? [Math.round(120 * MAPK), Math.round(150 * MAPK)] : [120, 150]);
+  /* Test „Karten 4×“ (20-karten-gross.js, KGR): große Karten mit vierfacher Fläche statt doppelter */
+  kgrAn = () => typeof KGR !== 'undefined' && KGR.an,
+  mapK = () => (kgrAn() ? KGR.k : MAPK),
+  mapWH = big => (big ? [Math.round(120 * mapK()), Math.round(150 * mapK())] : [120, 150]),
+  /* Spreizung des Rasters [Lage, Größe]: normal 1, große Karten MAPK; im Test liegt das Gelände weiter auseinander,
+     bleibt aber so groß wie auf den bisherigen großen Karten */
+  mapSpread = M => (!M.big ? [1, 1] : kgrAn() ? [KGR.k, MAPK] : [MAPK, MAPK]);
 /* Maße der Karte m übernehmen (Bildschirm und, falls gerade aktiv, gedrehter Rahmen) */
 function mapDims(m) {
   if (!m) return;
@@ -46,7 +52,7 @@ function mapDims(m) {
 /* Große Karten in späten Schlachten: das letzte Drittel des Feldzugs (Schlacht r von nb) wird auf großen Feldern
    geschlagen, alle anderen auf normalen. mapPool liefert die Kartennummern, die für Schlacht r infrage kommen
    (ohne die besonderen Schlachtfelder, MAPS[i].site – die setzt nur 33-heroes in die Auswahl). */
-const lateBattle = (r, nb) => r > nb - Math.ceil(nb / 3),
+const lateBattle = (r, nb) => kgrAn() || r > nb - Math.ceil(nb / 3),
   mapPool = (r, nb) =>
     MAPS.map((_, i) => i).filter(i => !MAPS[i].site && !!MAPS[i].big === lateBattle(r, nb));
 /* ── Seitliche Aufstellung (0.14) ────────────────────────────────────────────────────────────────
@@ -68,6 +74,11 @@ function frameDims(on) {
      Nicht durch GHD teilen – auf großen Karten (GHD 212) stünde die Zone sonst bei 102, also in der Feldmitte. */
   ZY = (GH * 102) / 150;
   ZC = (GH * 129) / 150;
+  /* Test „Karten 4×“: Aufstellung und Lager bleiben so tief wie auf normalen Karten (Florens: „Startzone bleibt ähnlich“) */
+  if (kgrAn() && GH > 200) {
+    ZY = GH - KGR.zone;
+    ZC = GH - KGR.lager;
+  }
   NX = Math.round(GW / NC);
   NY = Math.round(GH / NC);
 }
