@@ -176,6 +176,21 @@
     chk(forgeWesen(st('a', 3), [st('F', 3)]) === null && forgeWesen(st('k', 3), mk(3).slice(1)) === null, 'ein Stein oder andere Form: kein Wesen');
     chk(forgeWesen(st('a', 3), [...mk(3).slice(1), st('F', 3), st('F', 3)].slice(0, 4)) === null, 'mehr Steine als das Rezept: kein Wesen');
   }
+  /* 11.12.: einfache Beschwörung – Arkan + zwei gleiche Grundsteine jeder Güte → Stufe-2-Wesen ihres Elements (WESENGLEICH) */
+  {
+    const soll = { F: 'Feuerelementar', I: 'Flutgolem', B: 'Sturmgeist', R: 'Waldhüter', D: 'Nachtmahr' };
+    for (const [K, n] of Object.entries(soll)) {
+      const us = [], o = forgeMake([st('a', 2), st(K, 1), st(K, 1)], [], us, []);
+      chk(o && us.length === 1 && U[us[0].t].n === n && U[us[0].t].tier === 2, 'Arkanum + 2× ' + RES[K].n + ' (Güte 1) → ' + n + ' (' + (o && o.n) + ')');
+    }
+    chk(!wesenGleich('ll') && !wesenGleich('fi') && !wesenGleich('fff') && wesenVon('fff') === CREC.f2, 'seltene Steine, gemischte und drei gleiche: keine einfache Beschwörung (drei Feuer bleibt Rezept)');
+    chk(forgeWesen(st('k', 3), [st('F', 1), st('F', 1)]) === null, 'nur mit Arkan');
+    const u1 = [], u5 = [];
+    forgeMake([st('a', 2), st('F', 1), st('F', 1)], [], u1, []);
+    forgeMake([st('a', 2), st('F', 5), st('F', 5)], [], u5, []);
+    chk(u5[0].q > u1[0].q, 'höhere Steingüte gibt dem Wesen mehr Güte (' + u1[0].q + ' → ' + u5[0].q + ')');
+    chk(FORGE.wesenQ === 2 && forgePlan([st('a', 2), st('I', 2), st('B', 2)]).wesen, 'feste Rezepte ab Güte 2 (Wasser + Luft = Sturmgeist)');
+  }
 
   /* 9.12.: Steinpaare – zwei verschiedene Grundsteine, Fähigkeit nach Wahl; Stärke nach dem schwächeren */
   {

@@ -16915,6 +16915,7 @@ const rarTag = q => {
    · TRC/STN: Texte der Fähigkeiten und Werte (auch für Charaktere, Wesen und Gegenstände der Schmiede)
    · ESS1: Einzelstein als Fähigkeit (Charakter-Verzauberung, Pulverkammer III)
    · WESENREZ: feste Wesen-Rezepte – Arkan + genau diese Element-Steine ergeben ein Elementarwesen (17-forge.js forgeWesen)
+   · WESENGLEICH: einfache Beschwörung – Arkan + zwei gleiche Grundsteine ergeben das Stufe-2-Wesen ihres Elements
    Die alten Rezept-Gegenstände, Talismane und Reliquien (ALCR, ALC, al…/ar…/tl…) sind am 10.12. entfernt; die Wesen-Rezepte
    stehen seitdem als feste Tabelle hier, genau so, wie die alte Verteilung sie ergab (claude/aufraeumen-code-stile.md). */
 
@@ -16991,11 +16992,19 @@ const WESENREZ = {
   fff: 'f2', ffy: 'f3', fba: 'b3', fbg: 'fr', frg: 'r3', iby: 'ib', irr: 'r2', irv: 'i3', idc: 'rd', idv: 'ir',
   bby: 'fb', bdg: 'id', rrd: 'd2', ddx: 'd3'
 };
+/* Einfache Beschwörung (Florens, 11.12., claude/wesen-einfach.md): Arkan + n gleiche Grundsteine → das Wesen der Stufe
+   `stufe` ihres Elements (2× Feuer = Feuerelementar, 2× Wasser = Flutgolem …), jeder Stein ab Güte minQ. Die festen
+   Rezepte oben gehen vor; Elemente ohne Wesen dieser Stufe (seltene Steine) ergeben nichts. */
+const WESENGLEICH = { n: 2, stufe: 2, minQ: 1 };
+const wesenGleich = k =>
+  k && k.length === WESENGLEICH.n && [...k].every(e => e === k[0]) && !WESENREZ[k] ? CREC[k[0] + WESENGLEICH.stufe] || null : null;
 /* Elementarwesen zu einer Mischung (Schlüssel aus Element-Steinen) oder null */
 const wesenVon = key => {
   const k = essKey(key);
-  return k && WESENREZ[k] ? CREC[WESENREZ[k]] : null;
+  return k && WESENREZ[k] ? CREC[WESENREZ[k]] : wesenGleich(k);
 };
+/* Mindestgüte je Stein für eine Mischung: einfache Beschwörung WESENGLEICH.minQ, feste Rezepte FORGE.wesenQ (17-forge.js) */
+const wesenMinQ = key => (wesenGleich(essKey(key)) ? WESENGLEICH.minQ : FORGE.wesenQ);
 /* Elementar-Charaktere: für jedes Volk. Keiner gleicht einem Volks-Charakter oder einer Einheit: jeder wirkt einen eigenen
    Schlachtfeldzauber (SPL in 16-magic.js) aus seinem Regiment heraus. Früher aus der alten Alchemie (ALC); die Schmiede gibt
    sie nicht – zurzeit kommt kein Weg im Spiel zu ihnen (offen, claude/aufraeumen-code-stile.md). */
@@ -17540,8 +17549,9 @@ const FORGE = {
   qb: [0.5, 1, 1.8, 2.5, 3.3],
   qr: [1, 1.5, 2.1, 2.8, 3.6],
   gdiv: 30,
-  /* Elementarwesen aus der Schmiede: Arkan + genau die Steine eines Wesen-Rezepts (WESENREZ, 15-alchemy.js), alle ab dieser Güte */
-  wesenQ: 3
+  /* Elementarwesen aus der Schmiede: Arkan + genau die Steine eines Wesen-Rezepts (WESENREZ, 15-alchemy.js), alle ab dieser Güte
+     (11.12. von 3 auf 2 – Florens: „Beides“, claude/wesen-einfach.md) */
+  wesenQ: 2
 };
 /* Wert einer Basis je Größe (für den Werkstoff, Talisman-Aura und Trank) */
 const FGU = { atk: 0.35, hp: 0.32, arm: 2.6, ini: 1.7, ld: 4, heal: 1 };
@@ -17682,12 +17692,15 @@ function forgeOk(stones) {
 }
 const forgeSlots = w => Math.min(FORGE.slots, Math.max(1, stQ(w)));
 /* Wesen-Rezept (WESENREZ, 15-alchemy.js): Arkan + genau diese 2–3 Element-Steine, alle ab Güte FORGE.wesenQ → Schlüssel, sonst null.
+   Dazu die einfache Beschwörung (WESENGLEICH): Arkan + zwei gleiche Grundsteine, jede Güte ab WESENGLEICH.minQ.
    Elementarwesen gibt es nur noch so (Florens, 9.12., „Feste Wesen-Rezepte"; vorher als Zufall eines Artefakts) */
 function forgeWesen(w, es) {
   if (!w || w.k !== 'a' || es.length < 2 || es.length > 3) return null;
   const k = essKey(es.map(st => RES[st.k].el).join('')),
     t = k.length === es.length ? wesenVon(k) : null;
-  return t ? { k, ok: es.every(st => stQ(st) >= FORGE.wesenQ), t } : null;
+  if (!t) return null;
+  const minQ = wesenMinQ(k);
+  return { k, ok: es.every(st => stQ(st) >= minQ), t, minQ };
 }
 /* Was beim Schmieden entsteht – ohne etwas zu verbrauchen (Vorschau in der Fassung, 42-forge-wahl.js; und forgeMake).
    pw = Wahl der Paar-Fähigkeit. → { wesen } | { id, q, rez, rezSchwach, paar } */
@@ -17722,7 +17735,7 @@ function forgeMake(stones, stash, units, chr, pw) {
     n: RELI[P.id].n,
     d: `${P.rez >= 0 ? '✦✦ Artefakt · ' : ''}${SLN[slotOf(P.id)]} · Güte ${P.G} · ${relDescQ(P.id, P.q)}${
       P.rezSchwach >= 0 ? ` · Die Steine glühen auf – das Rezept stimmt, aber jeder Stein braucht mindestens Güte ${SECQ}.` : ''
-    }${P.wesenSchwach && !P.wesenSchwach.ok ? ` · Ein Wesen regt sich – das Rezept stimmt, aber jeder Stein braucht mindestens Güte ${FORGE.wesenQ}.` : ''}`,
+    }${P.wesenSchwach && !P.wesenSchwach.ok ? ` · Ein Wesen regt sich – das Rezept stimmt, aber jeder Stein braucht mindestens Güte ${P.wesenSchwach.minQ}.` : ''}`,
     q: P.q,
     art: P.rez >= 0,
     secret: rz >= 0 ? { i: rz, hit: P.rez >= 0 } : null
@@ -65133,7 +65146,7 @@ function rulesHTML() {
         `<b>Seltene Steine geben Fähigkeiten</b> und sind immer stärker als Grundsteine: Jeder zählt zusätzlich ${FORGE.qr.map(v => String(v).replace('.', ',')).join(' / ')} Basis (Güte 1–5) auf den Hauptwert der Form (Waffe Angriff, Rüstung LP, Banner Standhaftigkeit, Talisman Angriffs-Aura). Im Talisman wirkt ihre Fähigkeit auf das Regiment des Trägers. Die Fähigkeit wird stärker mit der Güte (gleiche zählen zusammen, höchstens Stufe 5): Licht Lichtschild, Blitz Blitzkette, Leben Regeneration, Tod Hetzjagd, Geist Grauen, Tiefe Tiefendruck, Leere Leerenschlund, Zeit Echo und Eile, Blut Lebensraub.`,
         `<b>Gesamtgüte</b> = Summe der Element-Steine (je höchstens 5, seltene doppelt), 1–25; je höher, desto größer der Aufschlag auf alle Werte (bis +${Math.round((25 / FORGE.gdiv) * 100)} %) und desto seltener das Ergebnis (bis 5 Gewöhnlich, 6–9 Ungewöhnlich, 10–14 Selten, 15–19 Episch, ab 20 Legendär). <b>Güte 6</b> eines Steins oder Werkstoffs gibt zusätzlich eine Sonderfähigkeit (z. B. Feuer: Brand, Kristall: Krit), zählt aber nur 5.`,
         `<b>Steinpaare:</b> Zwei verschiedene Grundsteine im selben Gegenstand ergeben eine Fähigkeit – beim Schmieden wählst du eine von drei (die Vorschau zeigt, was entsteht, bevor etwas verbraucht wird). Bei mehr Sorten zählen die zwei stärksten Grundsteine; die Stärke richtet sich nach dem schwächeren der beiden (höchstens Güte ${PAARQ}). ${typeof PAAR !== 'undefined' ? Object.entries(PAAR).map(([k, L]) => `${paarName(k)}: ${L.map(o => o.n).join(', ')}`).join(' · ') : ''}. Kräuter haben keine Paar-Fähigkeit.`,
-        `<b>Artefakte entstehen nur aus Rezepten</b> – ${SECRET.length} ganz bestimmte Mischungen: ein Werkstoff und genau diese Element-Steine, Reihenfolge egal. Ist jeder Stein mindestens Güte ${SECQ}, entsteht immer das Artefakt mit eigenem Namen, eigenen Fähigkeiten und ${Math.round((SECF - 1) * 100)} % stärkeren Werten (Talismane: Aura ×${String(SECAURA).replace('.', ',')}); sonst glühen die Steine nur auf und der Gegenstand wird wie gewohnt geschmiedet. Die Rezepte stehen nirgends – man findet sie durch Ausprobieren. <b>Elementarwesen</b> entstehen aus Arkan und genau den Steinen ihres Rezepts (zwei oder drei), jeder mindestens Güte ${FORGE.wesenQ}. Werkstoff auf Güte 6: Kristall Krit, Stein halber Fernkampfschaden, Silber Standarte, Arkan doppelte Aura, Kräuter doppelt starker Trank.`,
+        `<b>Artefakte entstehen nur aus Rezepten</b> – ${SECRET.length} ganz bestimmte Mischungen: ein Werkstoff und genau diese Element-Steine, Reihenfolge egal. Ist jeder Stein mindestens Güte ${SECQ}, entsteht immer das Artefakt mit eigenem Namen, eigenen Fähigkeiten und ${Math.round((SECF - 1) * 100)} % stärkeren Werten (Talismane: Aura ×${String(SECAURA).replace('.', ',')}); sonst glühen die Steine nur auf und der Gegenstand wird wie gewohnt geschmiedet. Die Rezepte stehen nirgends – man findet sie durch Ausprobieren. <b>Elementarwesen</b> beschwört Arkan: mit zwei gleichen Grundsteinen jeder Güte das Wesen ihres Elements (2× Feuer Feuerelementar, 2× Wasser Flutgolem, 2× Luft Sturmgeist, 2× Erde Waldhüter, 2× Dunkelheit Nachtmahr); die stärkeren Wesen nur aus genau den Steinen ihres Rezepts (zwei oder drei), jeder mindestens Güte ${FORGE.wesenQ}. Höhere Steingüte macht das Wesen stärker. Werkstoff auf Güte 6: Kristall Krit, Stein halber Fernkampfschaden, Silber Standarte, Arkan doppelte Aura, Kräuter doppelt starker Trank.`,
         `<b>Der erste Stein bestimmt die Fassung:</b> Ein Werkstoff sitzt groß darin und öffnet so viele Plätze für Element-Steine, wie seine Güte hergibt – mehr passen nicht hinein. Liegt zuerst ein Element-Stein darin, passen nur noch Element-Steine (zum Veredeln); zum Schmieden erst den Werkstoff einsetzen.`,
         `<b>Element-Steine allein</b> ergeben nichts – sie brauchen einen Werkstoff. <b>Verbinden lässt sich nur ein Werkstoff mit mindestens einem Element-Stein</b>; mehrere Werkstoffe zusammen ergeben nichts. Drei gleiche Steine lassen sich veredeln. Die Reihenfolge ist egal.`,
         `<b>Edle Werkstoffe</b> (Güte 4–6): ${GQ6.map(k => `${RES[k].n}: ${GRN[k].slice(3, 6).join(', ')}`).join(' · ')}. Sie öffnen mehr Plätze in der Schmiede; Güte 6 gibt der Form eine Sonderfähigkeit.`,
@@ -72537,7 +72550,7 @@ function forgeWahlHTML(sel) {
     paarTxt = P.paar ? `<p class="note">${esc(paarName(P.paar.k))}: wähle eine Fähigkeit.</p>` : '',
     warn = [
       P.rezSchwach >= 0 ? `Die Mischung ist ein Artefakt-Rezept (${esc(SECRET[P.rezSchwach].n)}) – jeder Stein braucht mindestens Güte ${SECQ}.` : '',
-      P.wesenSchwach && !P.wesenSchwach.ok ? `Die Mischung ist ein Wesen-Rezept – jeder Stein braucht mindestens Güte ${FORGE.wesenQ}.` : ''
+      P.wesenSchwach && !P.wesenSchwach.ok ? `Die Mischung ist ein Wesen-Rezept – jeder Stein braucht mindestens Güte ${P.wesenSchwach.minQ}.` : ''
     ]
       .filter(Boolean)
       .map(t => `<p class="note">${t}</p>`)
