@@ -446,7 +446,7 @@ const CPX_MODELL = {
   /* Gruppen von Farbrollen, die als eine Fläche gewölbt werden; Stufe = Versatz für die dunkleren Zeichen */
   gruppen: [
     { rollen: { S: 0, s: -0.1, z: -0.26, I: 0.2, u: 0.02, r: null }, farbe: 'sk', warm: '#6a2a1c', stufen: [0.4, 0.56, 0.72, 0.87, 1, 1.12] },
-    { rollen: { H: 0.08, h: -0.08, j: -0.26 }, farbe: 'hr', warm: '#201410', stufen: [0.42, 0.56, 0.7, 0.84, 0.98, 1.14] },
+    { rollen: { H: 0.16, h: -0.06, j: -0.36 }, farbe: 'hr', warm: '#201410', stufen: [0.42, 0.56, 0.7, 0.84, 0.98, 1.14] },
     /* Kleidung, Rüstung, Fell (Florens, 10.12., 23:45: „Kleidung, Rüstung und Waffen überarbeiten“): gewölbt wie Haut und
        Haar; Metall mit größerem Tonumfang und hellem Glanz, Stoff weich, Fell warm */
     { rollen: { C: 0.04, c: -0.1, d: -0.28 }, farbe: 'cl', warm: '#140c18', stufen: [0.42, 0.56, 0.7, 0.85, 1, 1.13], stoff: 1 },

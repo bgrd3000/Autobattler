@@ -375,6 +375,37 @@ def halb(g, k, rand_=True, voll=False):
 
 
 UNSYM = {'hairSide'}  # in voller Breite gezeichnet
+# Bündel (Florens' Vorlage Pixel-Portraits, 11.12. – nur das Prinzip): Haar fällt in Strähnenbündeln, jedes Bündel auf der
+# Lichtseite hell, dazwischen dunkle Spalten, unten in Spitzen auslaufend; über dem Scheitel ein Glanzband.
+# Nicht für Frisuren mit eigener Struktur (Locken, Zöpfe, Dreads, Stoppeln).
+OHNE_BUENDEL = {'hairShaved', 'hairCurly', 'hairBraids', 'hairDread'}
+
+
+def buendel(g, k, breite=4.6):
+    px, py = MITTE, k.top + 1
+    senk = k.top + 9
+    for (x, y), ch in list(g.items()):
+        if ch not in ('H', 'h'):
+            continue
+        if y < senk:
+            a = math.atan2(y + 0.5 - py, x + 0.5 - px)
+            s = a * 22 / breite
+        else:
+            s = (x + 0.6 * math.sin(y / 5.0)) / breite
+        f = s - math.floor(s)
+        r = math.hypot(x + 0.5 - px, (y + 0.5 - py) * 1.3)
+        if f < 0.16:
+            g[(x, y)] = 'j'
+        elif f < 0.42 or 5.5 < r < 7.5:
+            g[(x, y)] = 'H'
+        else:
+            g[(x, y)] = 'h'
+    # Spitzen: unten an den Spalten eine Kerbe
+    for (x, y), ch in list(g.items()):
+        if ch == 'j' and y > k.top + 8 and (x, y + 1) not in g:
+            g.pop((x, y), None)
+            if (x, y - 1) in g and g[(x, y - 1)] == 'j':
+                g.pop((x, y - 1), None)
 
 
 def male(frisur, kopf):
@@ -384,6 +415,9 @@ def male(frisur, kopf):
     HINTEN.clear()
     r = zufall(sum(map(ord, frisur + kopf)))
     FRISUREN[frisur](k, g, r)
+    if frisur not in OHNE_BUENDEL:
+        buendel(g, k)
+        buendel(HINTEN, k)
     hinten = {p: ch for p, ch in HINTEN.items() if p not in g}
     v = frisur in UNSYM
     return halb(g, k, voll=v), halb(hinten, k)
