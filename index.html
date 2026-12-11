@@ -40043,7 +40043,7 @@ REAKX.push(
    ausgeliefert (GKGERUECHT). In Wahrheit war es Boltozar. Fordoroch sinnt auf Rache an Urgunde, die ihn wirklich liebt.
    Das Heer kann die Wahrheit aufdecken (Merker wahrheit) und die beiden versöhnen (Ende frei + versoehnt).
    Namen in GKN. Dein Heer ist eines von vielen: es hilft, verkauft sich, bleibt fern – der Krieg geht auch ohne es weiter.
-   Merker (sagaF('gott', …)): frei / joch = Waage des Krieges, urgunde / varek = Gunst der beiden, weg = 'frei' | 'rache'
+   Merker (sagaF('gott', …)): frei / joch = Waage des Krieges, urgunde / fordoroch = Gunst der beiden, weg = 'frei' | 'rache'
    (wem das Heer am Ende folgt), dazu einzelne Taten (fluecht, verrat, pakt …).
    Entscheidungsschlacht: „In die Schlacht“ → Ausgang der Schlacht dieser Runde; „Fernbleiben“ → die Waage entscheidet.
    Endet ein Feldzug mitten im Akt, entscheidet ebenfalls die Waage (verpasst), und der nächste Feldzug erzählt den
@@ -40053,7 +40053,7 @@ const GK = 'gott';
 const GKQ = { lohnQ: 3, lohnQ5: 5 };
 const GKAKT = ['Die Asche von Valdrun', 'Die Kettenbrecher', 'Der Preis der Rache', 'Der Marsch auf Sarnoth', 'Der Ungestorbene'];
 EWK.welt = 'Der Krieg';
-/* Namen (Florens: Urgunde, Fordoroch; Ungarak und Boltozar sind Platzhalter) */
+/* Namen (Florens, 18:37–19:00) */
 const GKN = { frei: 'Urgunde', rache: 'Fordoroch', zwilling: 'Ungarak', stief: 'Boltozar', gott: 'Azhur-Nem' };
 /* das Gerücht (was Fordoroch glaubt) und die Wahrheit (was das Heer aufdecken kann) */
 const GKGERUECHT = {
@@ -40124,7 +40124,7 @@ const GKFIN = {
     schlecht: () => (gkAdd('joch', 1), gkWeiter('Die Aschenen Priester nahmen ihren Tribut. Valdrun ist leer.'))
   },
   gk23: {
-    sieg: () => (gkAdd('frei', 2), gkF('urgunde_lebt', 1), gkWeiter(`Die Salzmauer ist gefallen. Urgunde führt tausend Befreite aus den Gruben – und schickt euch ${gkLohn()}. Nur ${GKN.zwilling}, Vareks Zwillingsbruder, kehrt nicht zurück.`)),
+    sieg: () => (gkAdd('frei', 2), gkF('urgunde_lebt', 1), gkWeiter(`Die Salzmauer ist gefallen. Urgunde führt tausend Befreite aus den Gruben – und schickt euch ${gkLohn()}. Nur ${GKN.zwilling}, ${GKN.rache}s Zwillingsbruder, kehrt nicht zurück.`)),
     niederlage: () => (gkAdd('joch', 1), gkF('urgunde_lebt', 1), gkWeiter(`Die Salzmauer hält. Urgunde entkommt mit einer Handvoll Getreuer in die Berge. ${GKN.zwilling} bleibt verschollen.`)),
     gut: () => (gkAdd('frei', 1), gkF('urgunde_lebt', 1), gkWeiter(`Die Gruben sind frei – Urgunde hat es ohne fremde Heere geschafft. ${GKN.zwilling} gilt als vermisst.`)),
     schlecht: () => (gkAdd('joch', 2), gkF('urgunde_lebt', 1), gkWeiter(`Der Aufstand in den Salzgruben ist niedergeschlagen. Urgunde ist auf der Flucht, ${GKN.zwilling} verschollen.`))
@@ -40180,7 +40180,7 @@ Object.assign(EVT, {
   gk11: gkK({
     n: 'Rauch über Valdrun',
     t: () =>
-      'Seit Tagen ziehen Flüchtlinge an eurem Lager vorbei. Valdrun, die Stadt der hundert Brücken, ist verbrannt – auf Befehl von Azhur-Nem, dem Ungestorbenen, der sich in Sarnoth zum Gott erhoben hat. Wer nicht kniet, brennt. Die Flüchtlinge erzählen von einem Grafen, der den Brand überlebt hat und Rache schwört.',
+      'Seit Tagen ziehen Flüchtlinge an eurem Lager vorbei. Valdrun, die Stadt der hundert Brücken, ist verbrannt – auf Befehl von Azhur-Nem, dem Ungestorbenen, der sich in Sarnoth zum Gott erhoben hat. Wer nicht kniet, brennt. Die Flüchtlinge erzählen von zwei Prinzen in schwarzem Stahl, die gegen ihren eigenen Vater reiten.',
     o: [
       { n: 'Die Flüchtlinge aufnehmen', d: () => '1 Rohstoff für Brot. Freiheitskampf +1. Großzügigkeit +1.', ok: () => evRawN() >= 1, go: () => (evPayAny(1), gkF('fluecht', 1), gkFrei(1), gkG('gi', 1), sagaWeiter(GK), 'Sie teilen euer Feuer – und erzählen allen, wer ihnen half.') },
       { n: 'Ihr Gepäck durchsuchen', d: () => '2 Rohstoffe. Der Gottkönig hört davon gern (+1). Gier +1.', go: () => (gkF('pluender', 1), gkJoch(1), gkG('gi', -1), sagaWeiter(GK), `Was die Flüchtlinge retten konnten, gehört jetzt euch: ${evGain(2)}.`) },
