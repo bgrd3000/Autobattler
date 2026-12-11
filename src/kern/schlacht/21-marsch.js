@@ -438,14 +438,18 @@ function moveU(u, dx, dy, mult, back) {
 }
 function separate(us) {
   const a = us.filter(o => o.hp > 0);
+  /* Einbruch: eingebrochene Reiterei reitet bis zur erlaubten Tiefe hinein (21-kollision.js) */
+  kollVorstoss(a);
   for (let it = 0; it < 3; it++)
     for (let i = 0; i < a.length; i++)
       for (let j = i + 1; j < a.length; j++) {
         const p = a[i],
           q = a[j];
         if (dist(p, q) > p.r + q.r || flyPast(p, q)) continue;
-        const S2 = sat(p, q);
-        if (S2.gap >= (p.side === q.side ? -0.05 : -0.15)) continue;
+        const S2 = sat(p, q),
+          /* Feinde: Einbruch, Gedränge und Pikenabstand verschieben die Grenze (21-kollision.js); null = wie bisher */
+          lim = p.side === q.side ? null : kollLim(p, q, S2);
+        if (S2.gap >= (lim ?? (p.side === q.side ? -0.05 : -0.15))) continue;
         /* eigene Regimenter überlappen nicht: wer marschiert, weicht dem Stehenden aus (sanft, damit niemand festklemmt) */
         const fr = p.side === q.side,
           pm = p.stl === 0,
@@ -464,7 +468,7 @@ function separate(us) {
                       : 0.15
                     : 0.5,
           kq = 1 - kp,
-          o = S2.ov + 0.05,
+          o = lim == null ? S2.ov + 0.05 : lim - S2.gap,
           mv = (w, s) => {
             if (!s) return false;
             const nx = Math.max(w.r, Math.min(GW - w.r, w.x + S2.mx * o * s)),

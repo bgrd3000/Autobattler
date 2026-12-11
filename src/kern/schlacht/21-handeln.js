@@ -217,7 +217,7 @@ function actCtx(u, us, ev, B, t) {
       u.acc = u.stl > 1.5 ? 0 : (u.acc || 0) * 0.5;
       if (u.stl > 3) u.run = 0;
     };
-  const inC = B.nomelee || B.king ? [] : foesA.filter(o => gap(o) <= 1.2 && flyEngage(u, o));
+  const inC = B.nomelee || B.king ? [] : foesA.filter(o => gap(o) <= nahR(u, o) && flyEngage(u, o));
   return { u, us, ev, B, t, foesA, foes, al, intv, ready, rb, gap, E, fire, pickT, pickS, aim, shoot, still, inC };
 }
 
@@ -424,8 +424,9 @@ function actRanged(A) {
       if (ready) {
         u.am--;
         const tt = pickS(inR),
-          e = shoot(tt, 1, rFall(gap(tt), LR));
-        if (B.thru) {
+          /* Kugelbahn (21-kollision.js): Ziel und alles dahinter, Schaden nach der Strecke durch jeden Block */
+          e = B.thru && KOLL.kugel ? kugelSchuss(u, us, tt, foes, LR, rFall(gap(tt), LR), shoot) : shoot(tt, 1, rFall(gap(tt), LR));
+        if (B.thru && !KOLL.kugel) {
           const an = Math.atan2(tt.y - u.y, tt.x - u.x),
             cs = Math.cos(an),
             sn = Math.sin(an);
@@ -452,7 +453,8 @@ function actRanged(A) {
 function actMelee(A) {
   const { u, us, ev, B, foes, ready, gap, E, fire, pickT, still } = A;
   if (!B.nomelee) {
-    const reach = foes.filter(o => gap(o) <= 1.2 && flyEngage(u, o));
+    /* Reichweite 1,2 Schritt, Piken nach vorn weiter (nahR, 21-kollision.js) */
+    const reach = foes.filter(o => gap(o) <= nahR(u, o) && flyEngage(u, o));
     if (reach.length) {
       /* Regimenter kämpfen nur nach vorn; steht kein Feind mehr vorn, schwenken sie in 3 s um (wehrlos) */
       const fr = o => angD(Math.atan2(o.y - u.y, o.x - u.x), u.fa) <= bewNahKegel(u),
