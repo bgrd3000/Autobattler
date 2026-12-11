@@ -158,7 +158,9 @@ function gfxModels(o, deg, ms, seen) {
     m.front = loose || cy < 2 || big;
     m.ranged = !!GU_RANGED[w] || cls === 'siege';
     m.fly = cls === 'fly' || !!U[o.t].fly;
-    if (gfxGlide(m, gx, gy, a)) m.du = 1;
+    /* Gedränge (48-gfx-gedraenge.js): Figuren weichen eingebrochener Reiterei, Fußvolk steht zwischeneinander */
+    const gd = GD.n > 0 && gdSchieb(o, gx, gy);
+    if (gfxGlide(m, gd ? GD.x : gx, gd ? GD.y : gy, a)) m.du = 1;
     else {
       m.t0 = now;
       m.dl = dl;

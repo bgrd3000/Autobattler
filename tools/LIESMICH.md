@@ -20,6 +20,7 @@ Alle Werkzeuge laden das Spiel über `tools/lade.js` aus `src/` (Umgebung `RD=` 
 | `volk-export.js` | Soll-Tabelle der Einheiten je Volk; `pruef` vergleicht |
 | `sprache.js` | rohe Einsetzungen hinter Präposition/Artikel und rohe Verben hinter Einheitennamen |
 | `anlauf.js` | Stillstand am Schlachtanfang messen: `node tools/anlauf.js [runden] [saaten]` – je Schlacht (Spieler-Ersatz und KI gegen KI) Zeit bis zur ersten Bewegung, bis das halbe Heer läuft, und „Totzeit“ (niemand geht sichtbar, schießt oder kämpft). `VERB=1` jede Schlacht, `DBG=1` mit Befehl/Grund der Späten, `FACS=…`, `KI=0` ohne KI-Duelle, `MV` Schwelle für sichtbares Gehen |
+| `kollision.js` | Kollision der Regimenter messen (21-kollision.js): `node tools/kollision.js [N] [a b]` – feste Paarungen (Reiter gegen Fußvolk, Piken, Gedränge, Kanone gegen Blöcke) je N Saaten, KOLL an gegen aus: Siegquote, Dauer, tiefste Überlappung, Einbrüche, Blöcke je Kugel. `TEIL=kugel,piken` nur diese Teile an |
 | `fuzz.js` | Zufallsprüfung: Feldzüge mit zufälligen Klicks (Auslieferungsstand, ohne `hold`); `RT=1` Spielstand-Probe |
 | `vergleich.js` | `npm run vergleich`: derselbe Messlauf auf Vergleichsstand und Arbeitsstand |
 | `bild.py` | `npm run bilder`: Bildschirmfotos in festen Spielständen (auch gescrollt, `gescrollt`) |
@@ -32,6 +33,7 @@ Alle Werkzeuge laden das Spiel über `tools/lade.js` aus `src/` (Umgebung `RD=` 
 | Werkzeug | Wozu |
 |---|---|
 | `browser/leistung.py`, `browser/profil-summe.py` | Bildzeit und Rechenzeit im Browser mit echtem PixiJS, auch gedrosselt wie ein Handy (Leistung, Runde 3) |
+| `browser/kollision_bild.py` | Bilder der Kollision: `python3 tools/browser/kollision_bild.py src aus.png reiter|piken|misch|kugel [aus]` – feste Schlacht mit echtem PixiJS (ohne Server, page.route), drei Kampfbilder um die Stelle, Kamera dreifach; `aus` = alle Teile von KOLL aus |
 | `balance.js` | Völker-Balance: KI gegen KI über ganze Feldzüge; jeder Feldzug frisch geladen (`JOBS=k/n` gleich wie ein Prozess) |
 | `duel.js` | Rolle gegen Rolle, Einheit gegen Einheit (`unit`, `pair`); `SINGLE=1` nimmt Einzelfiguren mit |
 | `armee.js`, `armee_bild.py` | Wie geschlossen bleiben die Heere? Bilder je Nebel-Modus |
