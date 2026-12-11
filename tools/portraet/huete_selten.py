@@ -120,11 +120,17 @@ def hs_demaske():
     """Dunkelelfen-Maskenhelm wie ein geschlossener Visierhelm: runde Glocke mit Grat, Visier mit schmalem Sehschlitz
     und Luftlöchern, Kinnreff, darunter die Halsberge"""
     h = Hut()
+    h.kragen(27, 6, 9.5, 14.5)
     h.kalotte(4, 12, 12.5)
     for y in range(3, 12):
         h.p(23, y, 'm')
-    for y in range(12, 27):
-        h.zeile(y, 12.5 - max(0, y - 21) * 0.9, 'M')
+    for y in range(12, 33):  # Kinnreff spitz auslaufend (Florens, 11.12., 7:56)
+        hw = max(0.6, 12.5 * (1 - max(0.0, (y - 21) / 12) ** 1.5))
+        h.zeile(y, hw, 'M')
+        if y >= 25:
+            h.p(int(round(MITTE - hw)), y, 'o')
+    for y in range(24, 32):
+        h.p(23, y, 'm')
     h.zeile(12, 12.5, 'n')
     for y in (16, 17):
         for x in range(13, 24):
@@ -133,7 +139,6 @@ def hs_demaske():
     for (x, y) in ((16, 20), (18, 20), (16, 22), (18, 22)):
         h.p(x, y, 'q')
     h.zeile(23, 10.5, 'n')
-    h.kragen(27, 6, 9.5, 14.5)
     return h
 
 
@@ -424,13 +429,16 @@ def hs_mandel():
     die Seiten gewölbt bis zur runden Spitze, Wangen bis zum Kinn geschlossen; Gesichtsöffnung als T – gewölbte
     Augenöffnungen mit Nasensteg, darunter ein Schlitz vor dem Mund; Halsberge darunter"""
     h = Hut()
-    for y in range(0, 28):
+    h.kragen(28, 5, 9.5, 14)  # zuerst: das spitze Kinn liegt davor
+    for y in range(0, 33):  # unten länger, spitz auslaufendes Kinn (Florens, 11.12., 7:56)
         if y < 14:
             t = (y + 1) / 14
             hw = 1.3 + 10.9 * (1 - (1 - t) ** 1.9)
         else:
-            hw = 12.2 - max(0, y - 21) * 0.9
-        h.zeile(y, hw, 'M')
+            hw = 12.2 * (1 - max(0.0, (y - 21) / 13) ** 1.5)
+        h.zeile(y, max(0.6, hw), 'M')
+        if y >= 26:  # Kante des Kinns vor der Halsberge
+            h.p(int(round(MITTE - max(0.6, hw))), y, 'o')
     for y in range(2, 15):  # Grat; Glanz nur auf der Lichtseite
         h.p(23, y, 'm')
         hw = 1.3 + 10.9 * (1 - max(0.0, 1 - (y + 1) / 14) ** 1.9)
@@ -441,14 +449,14 @@ def hs_mandel():
                 h.p(x, y, 'q')
     for (x, y) in ((17, 17), (18, 17)):  # Augen im Dunkel
         h.p(x, y, 'e')
-    for y in range(21, 27):  # Schlitz vor dem Mund
+    for y in range(21, 28):  # Schlitz vor dem Mund
         h.p(23, y, 'q')
+    for y in range(24, 33):  # Kinngrat
+        h.p(23, y, 'q' if y < 28 else 'm')
     for y in range(15, 20):  # Nasensteg
         h.p(23, y, 'M')
     h.p(23, 20, 'Y')  # kleiner Goldring am Steg
     h.p(22, 20, 'Y')
-    h.zeile(27, 9.5, 'n')
-    h.kragen(28, 5, 9.5, 14)
     return h
 
 
