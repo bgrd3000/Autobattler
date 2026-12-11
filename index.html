@@ -11373,6 +11373,151 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 
 </style>
     <style>
+/* Draft-Formen (Test): Rochester-Tischreihe und Stapel (kern/ui/42-draft-formen.js). Schiefer & Gold, eckig, mobil zuerst. */
+#booster .drfT {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.drfT .note {
+  margin: 0 0 6px;
+}
+/* Rochester: je Heer eine Spalte, oben hin, darunter zurück */
+.drfT.roch .dfk,
+.drfT.roch .dfg {
+  display: grid;
+  grid-template-columns: repeat(var(--dfn), minmax(0, 1fr));
+  gap: 3px;
+}
+.drfT.roch .dfk b {
+  font-size: 11px;
+  color: var(--mut);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+.drfT.roch .dfk b.du {
+  color: var(--gold-h);
+}
+.drfT.roch .dfg {
+  margin-top: 3px;
+}
+.dfz {
+  min-height: 40px;
+  background: var(--s1);
+  box-shadow: inset 0 0 0 1px var(--ln);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  min-width: 0;
+}
+.dfz.du {
+  background: var(--s2);
+}
+.dfz.jetzt {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.dfw {
+  font-size: 11px;
+  color: var(--mut);
+}
+.dfz.jetzt .dfw {
+  color: var(--gold-h);
+}
+/* ein Stein klein: Bild und Name */
+.dfst {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 10px;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.dfst .pic svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+.dfst .dfn {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Stapel: drei Spalten */
+.dfst3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.dfp {
+  display: flex;
+  flex-direction: column;
+  background: var(--s1);
+  box-shadow: inset 0 0 0 1px var(--ln);
+  padding: 4px;
+  min-width: 0;
+}
+.dfp.leer {
+  opacity: 0.55;
+}
+.dfph {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  font-size: 12px;
+}
+.dfph span {
+  color: var(--mut);
+  font-size: 11px;
+}
+.dfpl {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  margin: 4px 0;
+  align-content: start;
+}
+.dfpl .dfst {
+  padding: 2px 0;
+}
+.dfp .btn,
+.drfT .dfbl {
+  width: 100%;
+  margin: 0;
+}
+.dfp .btn small,
+.drfT .dfbl small {
+  display: block;
+  font-size: 10px;
+  opacity: 0.8;
+}
+.drfT .dfbl {
+  margin-top: 6px;
+}
+.dflog {
+  margin-top: 6px;
+  font-size: 12px;
+}
+.dflog p {
+  margin: 2px 0;
+}
+.dflog span {
+  color: var(--gold-h);
+}
+/* breite Bildschirme: Stapel-Inhalt in drei Spalten */
+@media (min-width: 900px) {
+  .dfpl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+</style>
+    <style>
 /* Autobattler · Spieloberfläche im Pixel-Stil, dunkler Stein – liegt über css/stil/
    Grafiken: „Free Basic Pixel Art UI for RPG“ von craftpix.net (freie Lizenz, Einsatz im Spiel erlaubt), zugeschnitten
    und umgefärbt nach css/ui/ (Skript tools/uikit/cut.py). Als 9-Slice-Rahmen gestreckt, 1 Grafikpixel = 3 CSS-Pixel:
@@ -32985,6 +33130,231 @@ function alcCombine() {
   S.alcOut = o ? { st: used, type: o.R.type, uid: o.u && o.u.uid, cid: o.ch && o.ch.id, r: o.R.r, q: o.q || 3 } : null;
   if (o) S.msg = `Alchemie: <b>${o.n}</b> – ${o.d}`;
 }
+
+/* Autobattler · Test „Draft-Form“ (Florens, 11.12., Karte im Hauptthread): zwei andere Arten zu draften, nur im
+   Einzelspiel. Doc: claude/draft-formen.md. Schalter in den Spieloptionen (42-draft-formen.js) oder ?draft=roch /
+   ?draft=pile / ?draft=0 in der Adresse; gemerkt in localStorage (DRF.mem).
+   · Rochester ('roch'): ein offenes Pack liegt für alle sichtbar in der Mitte. Alle Heere wählen reihum, wer es
+     geöffnet hat zuerst; nach der Runde dreht die Richtung (Schlange: 0 1 2 3 4 4 3 2 1 0). Jedes Pack hat
+     DRF.roch.je Steine je Heer, es gibt DRF.roch.packs Packs – zusammen so viele Picks wie im normalen Draft.
+   · Stapel ('pile', Winston-Art): DRF.pile.n Stapel liegen offen aus, dahinter ein verdeckter Vorrat. Wer dran ist,
+     nimmt einen ganzen Stapel; jeder Stapel davor, den er liegen lässt, wächst um einen Stein aus dem Vorrat. Lässt er
+     alle liegen, wachsen alle, und er zieht einen verdeckten Stein. Der genommene Stapel beginnt neu mit einem Stein.
+     Der Vorrat hat so viele Steine wie alle Packs eines normalen Drafts; der Draft endet, wenn Vorrat und Stapel leer sind.
+   Die Form gilt für einen ganzen Draft (S.dr.f, beim Öffnen gesetzt). Ist der Schalter aus, läuft alles wie vorher
+   (die Hüllen reichen nur durch, kein zusätzlicher Zufall). */
+const DRF = {
+  art: '',
+  arten: ['', 'roch', 'pile'],
+  mem: 'kampagne.draftform',
+  roch: { packs: DRS, je: 2 },
+  /* KI im Stapel-Draft: nimmt einen Stapel, wenn er mindestens ki × so viel wert ist wie ein durchschnittlicher Stein
+     der ausliegenden Stapel; ist der Vorrat leer, nimmt sie den besten */
+  pile: { n: 3, ki: 1.8 }
+};
+/* aktive Form für einen neuen Draft: nur im Einzelspiel */
+const drfArt = () => (typeof S !== 'undefined' && S && !S.mp && DRF.arten.includes(DRF.art) ? DRF.art : ''),
+  drfAn = () => !!(typeof S !== 'undefined' && S && S.dr && S.dr.f);
+function drfSet(a, merken = true) {
+  DRF.art = DRF.arten.includes(a) ? a : '';
+  if (merken)
+    try {
+      localStorage.setItem(DRF.mem, DRF.art);
+    } catch (e) {
+      /* privater Modus */
+    }
+}
+/* beim Laden: Adresse vor gemerktem Wert */
+(function drfLaden() {
+  try {
+    const q = typeof location !== 'undefined' && location.search ? new URLSearchParams(location.search).get('draft') : null;
+    if (q != null) drfSet(q === '0' ? '' : q);
+    else DRF.art = DRF.arten.includes(localStorage.getItem(DRF.mem)) ? localStorage.getItem(DRF.mem) : '';
+  } catch (e) {
+    DRF.art = '';
+  }
+})();
+
+/* ── gemeinsam ── */
+/* Platz s nimmt einen Stein: 0 = du (take), sonst das KI-Heer */
+function drfNimm(s, it) {
+  if (s) aiTake(S.ai[s - 1], it);
+  else take(it);
+}
+/* Tischprotokoll: wer hat was genommen (sichtbar für alle) */
+const drfLog = (s, L, wie) => {
+  S.dr.log.push({ s, it: L.slice(), wie: wie || '' });
+  if (S.dr.log.length > 40) S.dr.log.shift();
+};
+function drfEnde() {
+  S.picks = 0;
+  S.booster = [];
+  return draftDone();
+}
+
+/* ── Rochester ── */
+/* Reihenfolge eines Packs: vom Öffner an einmal herum, dann zurück */
+const rochOrd = o => {
+  const n = SEATS(),
+    hin = Array.from({ length: n }, (_, i) => (o + i) % n),
+    L = [];
+  for (let r = 0; r < DRF.roch.je; r++) L.push(...(r % 2 ? hin.slice().reverse() : hin));
+  return L;
+};
+function rochOeffnen() {
+  const n = SEATS(),
+    o = S.dr.p % n,
+    /* zwei Packs halber Größe statt einem großen: im großen wiederholt sich keine Sorte, dafür gibt es nicht genug */
+    P = [];
+  for (let r = 0; r < DRF.roch.je; r++) P.push(...mkPack(n));
+  S.dr.packs = [Object.assign(P, { o })];
+  S.dr.ord = rochOrd(o);
+  S.dr.pk = 0;
+  S.booster = S.dr.packs[0];
+  S.dr.vor = null;
+}
+/* KI-Heere wählen, bis du dran bist; leeres Pack → nächstes; nach dem letzten Pack Ende */
+function rochWeiter() {
+  for (let g = 0; g < 400; g++) {
+    const P = S.dr.packs[0];
+    if (!P.length || S.dr.pk >= S.dr.ord.length) {
+      S.dr.p++;
+      if (S.dr.p >= DRF.roch.packs) return drfEnde();
+      rochOeffnen();
+      continue;
+    }
+    const s = S.dr.ord[S.dr.pk];
+    if (!s) {
+      S.booster = P;
+      S.dr.vor = P.slice();
+      return;
+    }
+    const n0 = S.ai[s - 1].rp.length;
+    aiPick(S.ai[s - 1], P);
+    drfLog(s, S.ai[s - 1].rp.slice(n0));
+    S.dr.pk++;
+  }
+}
+function rochStart() {
+  S.dr = { f: 'roch', p: 0, pk: 0, packs: [], ord: [], log: [] };
+  rochOeffnen();
+  /* vor der Volkswahl (Runde 1) haben die KI-Heere noch kein Volk – sie wählen erst nach setFac */
+  if (S.fac) rochWeiter();
+}
+/* dein Pick ist gemacht (pickB oder Tausch mit dem Lager): ins Protokoll, dann die anderen */
+function rochNach() {
+  S.picks = Math.max(0, S.picks - 1);
+  const P = S.dr.packs[0],
+    /* Vergleich über den Inhalt: nach dem Laden eines Spielstands sind es neue Objekte */
+    rest = P.map(x => JSON.stringify(x)),
+    weg = (S.dr.vor || []).filter(x => {
+      const j = rest.indexOf(JSON.stringify(x));
+      if (j < 0) return true;
+      rest.splice(j, 1);
+      return false;
+    });
+  drfLog(0, weg);
+  S.dr.pk++;
+  rochWeiter();
+}
+
+/* ── Stapel (Winston) ── */
+const pileZiehe = () => S.dr.deck.pop();
+function pileStart() {
+  const D = [];
+  /* gleich viele Steine wie ein normaler Draft: SEATS × DRP Packs zu DRS */
+  for (let i = 0; i < SEATS() * DRP; i++) D.push(...mkPack(DRS));
+  S.dr = { f: 'pile', p: 0, pk: 0, packs: [], deck: D, st: [], zug: 0, log: [], n: {} };
+  for (let i = 0; i < DRF.pile.n; i++) S.dr.st.push(D.length ? [pileZiehe()] : []);
+  S.booster = [];
+  /* solange der Draft läuft, zählt S.picks als „noch offen“ (Knöpfe, Schritte, Rest automatisch) */
+  S.picks = 1;
+  if (S.fac) pileWeiter();
+}
+const pileLeer = () => !S.dr.deck.length && S.dr.st.every(x => !x.length);
+/* Platz s nimmt Stapel i (die Stapel davor wachsen) oder, mit i = -1, lässt alle liegen und zieht verdeckt */
+function pileZug(s, i) {
+  const ST = S.dr.st,
+    bis = i < 0 ? ST.length : i;
+  for (let j = 0; j < bis; j++) if (S.dr.deck.length) ST[j].push(pileZiehe());
+  let L;
+  if (i < 0) L = S.dr.deck.length ? [pileZiehe()] : [];
+  else {
+    L = ST[i];
+    ST[i] = S.dr.deck.length ? [pileZiehe()] : [];
+  }
+  L.forEach(it => drfNimm(s, it));
+  S.dr.n[s] = (S.dr.n[s] || 0) + L.length;
+  drfLog(s, L, i < 0 ? 'blind' : 'st' + (i + 1));
+  S.dr.pk++;
+}
+/* Wahl eines Heeres (KI oder „Rest automatisch“): Stapel der Reihe nach ansehen, den ersten nehmen, der genug wert ist */
+function pileWahl(wert) {
+  const ST = S.dr.st,
+    alle = ST.flat(),
+    m = alle.length ? alle.reduce((a, it) => a + Math.max(0, wert(it)), 0) / alle.length : 0,
+    v = ST.map(x => x.reduce((a, it) => a + Math.max(0, wert(it)), 0));
+  if (!S.dr.deck.length) {
+    /* Vorrat leer: liegen lassen bringt nichts mehr – den besten Stapel */
+    let bi = -1;
+    v.forEach((x, i) => ST[i].length && (bi < 0 || x > v[bi]) && (bi = i));
+    return bi;
+  }
+  for (let i = 0; i < ST.length; i++) if (ST[i].length && v[i] >= DRF.pile.ki * m) return i;
+  return -1;
+}
+/* KI-Heere ziehen, bis du dran bist oder alles leer ist */
+function pileWeiter() {
+  const n = SEATS();
+  for (let g = 0; g < 2000; g++) {
+    if (pileLeer()) return drfEnde();
+    if (!S.dr.zug) return;
+    const ai = S.ai[S.dr.zug - 1];
+    pileZug(S.dr.zug, pileWahl(it => aiScore(ai, it)));
+    S.dr.zug = (S.dr.zug + 1) % n;
+  }
+}
+/* dein Zug: Stapel i nehmen (i = -1: alle liegen lassen, verdeckt ziehen) */
+function pileNimm(i) {
+  if (!S.dr || S.dr.f !== 'pile' || S.dr.zug || S.phase !== 'build' || S.picks <= 0) return;
+  if (i >= 0 && !(S.dr.st[i] && S.dr.st[i].length)) return;
+  if (i < 0 && !S.dr.deck.length) return;
+  const L = i < 0 ? [] : S.dr.st[i].slice();
+  S.pend = -1;
+  pileZug(0, i);
+  const neu = i < 0 ? S.dr.log[S.dr.log.length - 1].it : L;
+  S.msg = neu.length
+    ? `Genommen: ${neu.map(itName).join(', ')}${i < 0 ? ' (verdeckt gezogen)' : ''}.`
+    : 'Nichts mehr im Vorrat.';
+  S.dr.zug = 1 % SEATS();
+  pileWeiter();
+}
+/* „Rest automatisch“ für dich: wie die KI, mit deinem Wert der Steine */
+function pileAuto() {
+  for (let g = 0; g < 500 && drfAn() && S.dr.f === 'pile' && S.picks > 0; g++) {
+    const need = cap() - (bench().length + onboard().length + S.stash.filter(x => x.type === 'st').length / 2) > 0;
+    pileNimm(pileWahl(it => itemVal(it, S.col, S.stash, S.fac) + (need ? (it.type === 'st' ? 1.5 : -1) : 0)));
+  }
+}
+
+/* ── Hüllen: ohne Form (S.dr.f leer) reichen sie nur durch ── */
+openPacks = huelle('openPacks', openPacks, function (weiter, ...a) {
+  /* Runden ohne Draft öffnen auch (S.picks = 0) – dort bleibt alles beim Alten */
+  const f = S.picks > 0 ? drfArt() : '';
+  if (f === 'roch') return rochStart();
+  if (f === 'pile') return pileStart();
+  if (S.dr) delete S.dr.f;
+  return weiter(...a);
+});
+advance = huelle('advance', advance, function (weiter, ...a) {
+  if (drfAn() && S.dr.f === 'roch') return rochNach();
+  if (drfAn() && S.dr.f === 'pile') return;
+  return weiter(...a);
+});
+autoDraft = huelle('autoDraft', autoDraft, function (weiter, ...a) {
+  if (drfAn() && S.dr.f === 'pile') return pileAuto();
+  return weiter(...a);
+});
 
 /* Autobattler · Erfahrung statt Verschmelzen (Florens, 10.12., 08:44: „Ich würde gerne das Aufwerten durch Verschmelzen
    überarbeiten. Zum Aufwerten nutze ich zukünftig Erfahrung.“ – Multiple-Choice: Verschmelzen ganz entfernen; Erfahrung
@@ -64966,6 +65336,98 @@ function statBlock(u, compact) {
   return `<div class="sblk${compact ? ' c' : ''}">${rows.join('')}</div>`;
 }
 
+/* Autobattler · Oberfläche der Draft-Formen (Test; Regeln in kern/regeln/31-draft-formen.js, Doc claude/draft-formen.md):
+   · Rochester: über dem offenen Pack die Tischreihe – je Heer eine Spalte, oben der Pick hin, darunter der Pick zurück;
+     was die anderen genommen haben, steht darin, wer gerade wählt, ist golden umrahmt.
+   · Stapel: drei offene Stapel nebeneinander mit „Nehmen“, darunter „Alle liegen lassen“ und was die anderen zuletzt
+     genommen haben.
+   · Spieloptionen: Zeile „Draft (Test)“ (drfRow, eingebunden in 47-setup.js). */
+const DRFN = { '': 'normal', roch: 'Rochester', pile: 'Stapel' },
+  DRFD = {
+    '': '',
+    roch: 'Test: ein offenes Pack für alle in der Mitte. Alle Heere wählen reihum sichtbar, danach dreht die Richtung. Nur im Einzelspiel.',
+    pile: 'Test: drei offene Stapel. Nimm einen ganzen Stapel – jeder Stapel davor, den du liegen lässt, wächst um einen Stein. Nur im Einzelspiel.'
+  };
+/* kurzer Name eines Platzes für enge Spalten */
+const drfWer = s => (s ? S.ai[s - 1].n : 'Du');
+const drfStein = (it, cls) =>
+  it ? `<span class="dfst${cls || ''}${pkFarbe(it)}" title="${esc(itName(it))}"><span class="pic">${itemSVG(it)}</span><span class="dfn">${esc(itName(it))}</span></span>` : '';
+
+/* Rochester: Tischreihe für das offene Pack */
+function rochTischHTML() {
+  const n = SEATS(),
+    o = S.dr.packs[0].o,
+    hin = Array.from({ length: n }, (_, i) => (o + i) % n),
+    /* Picks dieses Packs aus dem Protokoll: die letzten pk Einträge */
+    L = S.dr.log.slice(Math.max(0, S.dr.log.length - S.dr.pk)),
+    zellen = [];
+  for (let r = 0; r < DRF.roch.je; r++)
+    hin.forEach(s => {
+      /* Position dieses Picks in der Reihenfolge */
+      const pos = r % 2 ? r * n + (n - 1 - hin.indexOf(s)) : r * n + hin.indexOf(s),
+        e = pos < S.dr.pk ? L[pos] : null,
+        jetzt = pos === S.dr.pk;
+      zellen.push(
+        `<div class="dfz${s ? '' : ' du'}${jetzt ? ' jetzt' : ''}${e ? ' fertig' : ''}">${e ? drfStein(e.it[0]) : jetzt ? '<span class="dfw">wählt</span>' : `<span class="dfw">${pos + 1}.</span>`}</div>`
+      );
+    });
+  return `<div class="drfT roch" style="--dfn:${n}"><p class="note">Offenes Pack ${S.dr.p + 1}/${DRF.roch.packs}, geöffnet ${esc(prName('von', seatN(o)))}. Alle sehen, wer was nimmt. Oben der Weg hin →, darunter zurück ←.</p><div class="dfk">${hin
+    .map(s => `<b class="${s ? '' : 'du'}">${esc(drfWer(s))}</b>`)
+    .join('')}</div><div class="dfg">${zellen.join('')}</div></div>`;
+}
+/* Stapel: drei offene Stapel, „liegen lassen“, zuletzt genommen */
+function pileHTML(B) {
+  const ST = S.dr.st,
+    n = SEATS(),
+    dran = B && !S.dr.zug && S.picks > 0,
+    zuletzt = S.dr.log.slice(-(n - 1)).filter(e => e.s);
+  return `<div class="drfT pile" style="grid-column:1/-1"><p class="note">Nimm einen ganzen Stapel. Jeder Stapel <b>davor</b>, den du liegen lässt, wächst um einen Stein aus dem Vorrat. Vorrat: <b>${S.dr.deck.length}</b> Steine.</p><div class="dfst3">${ST.map(
+    (x, i) =>
+      `<div class="dfp${x.length ? '' : ' leer'}"><div class="dfph"><b>Stapel ${i + 1}</b><span>${x.length} ${x.length === 1 ? 'Stein' : 'Steine'}</span></div><div class="dfpl">${x.map(it => drfStein(it)).join('') || '<span class="dfw">leer</span>'}</div><button class="btn${dran && x.length ? ' main' : ''}" data-a="drfSt" data-v="${i}"${dran && x.length ? '' : ' disabled'}>Nehmen<small>${i ? `Stapel ${Array.from({ length: i }, (_, j) => j + 1).join(' und ')} +1` : 'keiner wächst'}</small></button></div>`
+  ).join('')}</div><button class="btn dfbl" data-a="drfBl"${dran && S.dr.deck.length ? '' : ' disabled'}>Alle liegen lassen<small>jeder Stapel +1 · du ziehst einen verdeckten Stein</small></button>${
+    zuletzt.length
+      ? `<div class="dflog"><b>Zuletzt am Tisch</b>${zuletzt
+          .map(e => `<p><span>${esc(drfWer(e.s))}</span> ${e.wie === 'blind' ? 'zog verdeckt' : `nahm ${e.wie.replace('st', 'Stapel ')}`}${e.wie === 'blind' ? '' : `: ${e.it.map(itName).map(esc).join(', ')}`}</p>`)
+          .join('')}</div>`
+      : ''
+  }<p class="note">Bisher: ${Array.from({ length: n }, (_, s) => `${esc(drfWer(s))} ${S.dr.n[s] || 0}`).join(' · ')} Steine.</p></div>`;
+}
+renderDraft = huelle('renderDraft', renderDraft, function (weiter, B) {
+  weiter(B);
+  if (!drfAn() || !(S.picks > 0)) return;
+  const bx = $('booster');
+  if (S.dr.f === 'roch') {
+    $('picks').textContent = `Rochester · Pack ${S.dr.p + 1}/${DRF.roch.packs} · Pick ${S.dr.pk + 1}/${S.dr.ord.length}`;
+    bx.innerHTML = rochTischHTML() + bx.innerHTML;
+  } else if (S.dr.f === 'pile') {
+    $('picks').textContent = `Stapel · Vorrat ${S.dr.deck.length}`;
+    bx.innerHTML = pileHTML(B) + (S.ai && S.ai.length ? foesHTML() : '');
+  }
+});
+/* „Gegner im Überblick“: der Satz über das Weitergeben passt nicht zu offenen Packs */
+foesHTML = huelle('foesHTML', foesHTML, function (weiter, ...a) {
+  const h = weiter(...a);
+  if (!drfAn()) return h;
+  return h.replace(
+    /<p class="note">Nach deinem Pick gibst du[^]*?<\/p>/,
+    `<p class="note">${S.dr.f === 'roch' ? 'Rochester: Alle wählen offen aus demselben Pack.' : 'Stapel: Alle nehmen offen von denselben Stapeln.'}</p>`
+  );
+});
+/* Spieloptionen: Zeile „Draft (Test)“ */
+function drfRow() {
+  return `<div class="cfgr"><span class="lbl">Draft (Test)</span>${DRF.arten
+    .map(v => `<button class="fch${DRF.art === v ? ' on' : ''}" data-a="suDrf" data-v="${v}">${DRFN[v]}</button>`)
+    .join('')}</div>${DRF.art ? `<p class="note">${DRFD[DRF.art]}</p>` : ''}`;
+}
+regAct({
+  suDrf: v => {
+    drfSet(v || '');
+    startRender();
+  },
+  drfSt: v => pileNimm(+v),
+  drfBl: () => pileNimm(-1)
+});
+
 /* Autobattler · Gegner scheiden aus, Endschlacht (Florens, 9.12.: „Ende der Kampagne, Gegner rausschmeißen" –
    Multiple-Choice: „KI-Heere haben auch Leben" und „Letztes Heer = Endkampf", dazu: „aber KI verliert nur Leben
    gegen den Spieler").
@@ -74851,6 +75313,7 @@ function setupPage() {
       ${typeof armRow === 'function' ? armRow(c) : ''}
       ${row('Heere', chips('suN', SETN, v => v === c.n))}
       ${row('Leben', chips('suL', LIVESOPT, v => v === c.lives))}
+      ${typeof drfRow === 'function' ? drfRow() : ''}
       ${typeof REKO !== 'undefined' ? `${row('Rekruten', chips('suR', REKOPT, v => v === (c.rek || 0), v => REKO.lv[v].n))}<p class="note">${REKO.lv[c.rek || 0].d}</p>` : ''}
       ${row('Völker', chips('suF', FK, v => c.facs.includes(v), v => FAC[v].n))}
       <div class="suseats">${seats}</div>
