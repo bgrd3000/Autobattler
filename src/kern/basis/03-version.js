@@ -1,6 +1,20 @@
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.25.0';
+const VERSION = '0.25.1';
 const CHANGES = [
+  {
+    v: '0.25.1',
+    t: [
+      'Neuer Reiter Magie: Aus Arkan und Element-Steinen entstehen Spruchrollen und Bannsteine. Die genaue Mischung zählt, über 11.000 sind möglich, und manche Steine verpuffen zusammen',
+      'Spruchrollen und Bannsteine tragen nur Magier (Charaktere der Klasse Magier und Regimenter mit der Rolle Magier). Ein Bannstein ruft ein Elementarwesen in die Schlacht',
+      'Talismane werden jetzt aus Knochen geschmiedet. Kräuter ergeben nur noch Tränke, Zauber wie Kettenblitz oder Feuersturm kommen aus der Magie',
+      'Stufe-2-Kombinationen brauchen einen Nebenstein, also einen Rohstoff, den das Volk sonst wenig nutzt. Welcher, zeigen der Kombinieren-Knopf, der Einheitenbaum und die Volks-Erklärung',
+      'Elementarwesen: Die Rezepte passen jetzt zu den Namen. Jedes Mischwesen braucht seine beiden Elemente und einen passenden seltenen Stein (z. B. Feuerwirbel = Arkan + Feuer + Luft + Blitz)',
+      'Leichte Reiterei reitet als lockerer Pulk statt in zwei langen Gliedern',
+      'Feindliche Generäle tragen keine Namen fester Charaktere mehr, Gefährten als Feldherren sind erkennbar',
+      'Test in den Spieloptionen: zwei neue Draft-Formen (nur Einzelspiel), Rochester mit einem offenen Pack für alle und Stapel, bei dem man ganze Stapel nimmt',
+      'Test in den Spieloptionen: Karten 4×, jede Schlacht auf einer großen Karte mit vierfacher Fläche'
+    ]
+  },
   {
     v: '0.25.0',
     t: [
