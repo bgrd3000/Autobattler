@@ -182,6 +182,10 @@ function pxFrames(t, side, held) {
   F.key = 'px|' + key;
   F.held = !!held;
   F.fk = !!E.fk; /* Held mit Fernwaffe oder Zauberstab: Schussbilder (48-gfx-held.js) */
+  /* Lage im Atlas für den Zauberschein (48-gfx-zauberschein.js: Maskenseiten in gleicher Lage) */
+  F.volk = E.volk;
+  F.roh = E.f[side];
+  F.zelle = E.zelle;
   PXS.tex.set(key, F);
   return F;
 }

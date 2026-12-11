@@ -64,8 +64,24 @@ def _innenlinien(R, st, sprung=2.2):
     return neu
 
 
-def zeichne(formen, paletten, B, H, ax, ay, schatten=(4.0, 3.0), schwebe=0.0):
-    """Formen → Liste von RGBA-Bildern (eins je Palette/Seite)."""
+# Maske (für den Schein verzauberter Waffen und Rüstungen im Spiel, 48-gfx-zauber.js): Wert je Pixel
+MASKE = {'leer': 0, 'koerper': 1, 'metall': 2, 'waffe': 3}
+
+
+def maske(R, formen, stoffe):
+    """Graubild (H,B) uint8 nach MASKE: Waffe vor Metall (Rüstung, Helm, Beschläge) vor übrigem Körper."""
+    form = R['form']
+    m = np.zeros(form.shape, np.uint8)
+    voll = form >= 0
+    m[voll] = MASKE['koerper']
+    m[voll & np.isin(stoffe, list(farben.METALLE))] = MASKE['metall']
+    teile = np.array([f.teil == 'waffe' for f in formen] + [False])
+    m[voll & teile[form]] = MASKE['waffe']
+    return m
+
+
+def zeichne(formen, paletten, B, H, ax, ay, schatten=(4.0, 3.0), schwebe=0.0, mit_maske=False):
+    """Formen → Liste von RGBA-Bildern (eins je Palette/Seite); mit_maske: dazu als letztes die Maske (Graubild 'L')."""
     R = render(formen, B, H, ax, ay)
     stoffe, st = _stufen(R, formen)
     st = _glaetten(stoffe, st)
@@ -94,4 +110,6 @@ def zeichne(formen, paletten, B, H, ax, ay, schatten=(4.0, 3.0), schwebe=0.0):
             img[m, 3] = 255
         img[kontur] = (*farben.KONTUR, 255)
         bilder.append(Image.fromarray(img, 'RGBA'))
+    if mit_maske:
+        bilder.append(Image.fromarray(maske(R, formen, stoffe), 'L'))
     return bilder

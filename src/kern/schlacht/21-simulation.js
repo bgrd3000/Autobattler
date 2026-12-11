@@ -93,8 +93,11 @@ function simSnap(us, ev) {
         ebc: o.ebc || '',
         ewc: o.ewc || '',
         erm: o.erm || '',
+        ere: o.ere || undefined /* nur wenn gesetzt (Prüfstand) */,
         nld: o.nld || 0,
         tac: o.chHP > 0 ? o.tac || '' : '',
+        /* nur wenn gesetzt: hält die Bilder der Schlacht ohne Helden-Element unverändert (Prüfstand) */
+        che: o.chHP > 0 && o.che ? o.che : undefined,
         chp: o.chMax ? Math.round((100 * Math.max(0, o.chHP)) / o.chMax) : -1,
         bn: o.ban || '',
         au: UB(o).aura || o.raura || o.ban || (inChain(o, us) && chainOf(us, o.side).aura) ? 1 : 0,
