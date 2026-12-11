@@ -238,6 +238,64 @@ def glocke(bild, spec):
     return F
 
 
+def moorglocke(bild, spec):
+    """Seuchenglocke der Moorbrut als großes Einzelmodell (Florens 11.12.: „noch größer … Einzelmodell … mit Moor
+    Thema“; Vorlage nur als Anregung): langer Karren aus Moorholz mit drei schlammigen Rädern je Seite und Eisenstacheln,
+    zwei bemooste, kettenumwickelte Steinpfeiler mit Bogen, daran eine schiefe Kupferglocke mit Grünspan, aus der
+    Sumpfgas quillt; vorn ein Rattenpriester, hinten schiebt eine große Ratte. Läuten (3/4/5/7) schwingt die Glocke."""
+    F = []
+    for k in (-1, 1):
+        for y in (-10.0, 0.0, 10.0):
+            _rad((k * 7.0, y, 5.0), 5.0, F)
+            F.append(ell((k * 7.2, y, 1.4), (0.9, 3.0, 1.2), 'schlamm'))  # Schlamm an den Rädern
+        F += [kasten((k * 5.8, 0.0, 9.6), (0.5, 15.5, 1.3), 'holz', rund=0.2)]  # Längsholme
+        F += [kapsel((k * 6.3, y, 9.0), (k * 7.6, y + 0.6, 11.4), 0.35, 'eisen', 0.05) for y in (-13.0, -6.0, 6.0, 13.0)]
+    F += [kasten((0, 0.0, 9.0), (5.4, 15.0, 0.8), 'holz', rund=0.2),  # Deck
+          kasten((0, 15.6, 9.6), (6.0, 0.6, 1.6), 'eisen', rund=0.2)]
+    F += [kapsel((x, 16.2, 9.6), (x * 1.1, 19.4, 9.0), 0.45, 'eisen', 0.06) for x in (-4.5, -1.5, 1.5, 4.5)]  # Rammstacheln
+    for y in (-14.0, -7.0, 7.0, 14.0):
+        F.append(kasten((0, y, 9.9), (5.6, 0.35, 0.3), 'eisen', rund=0.05))  # Eisenbänder
+    # Pfeiler aus Stein, bemoost und mit Ketten umwickelt, oben ein Bogen mit Stacheln
+    for k in (-1, 1):
+        x = k * 3.4
+        F += [kapsel((x, -2.0, 9.6), (x * 0.9, -2.0, 47.0), 2.2, 'stein', 1.6)]
+        F += [ell((x * 1.05, -1.4, z), (2.2, 2.2, 1.3), 'moos') for z in (15.0, 33.0)]
+        F += [ell((x * 0.95, -2.0, z), (2.25, 2.25, 0.35), 'eisen', dreh_x(0.25 * k)) for z in (20.0, 24.0, 38.0, 41.0)]
+        F += [kapsel((x * 1.05, -2.6, 32.0), (x * 1.2, -2.8, 25.5), 0.35, 'moos', 0.12)]  # hängendes Moos
+    bogen = [np.array([-3.1, -2.0, 47.0]), np.array([-2.4, -2.0, 51.4]), np.array([0.0, -2.0, 53.2]),
+             np.array([2.4, -2.0, 51.4]), np.array([3.1, -2.0, 47.0])]
+    for a, b in zip(bogen, bogen[1:]):
+        F.append(kapsel(a, b, 1.3, 'holz', 1.3))
+    F += [kapsel(p, p + (p - np.array([0, -2.0, 47.0])) * 0.35 + np.array([0, -0.6, 0]), 0.35, 'eisen', 0.05) for p in bogen[1:4]]
+    F += [kugel((k * 3.1, -2.0, 47.4), 1.2, 'knochen') for k in (-1, 1)]  # Schädel auf den Pfeilern
+    # Glocke: schief nach vorn geneigt, schwingt beim Läuten um den Bogen
+    sw = {3: -0.35, 4: 0.45, 5: 0.45, 7: -0.15}.get(bild, 0.0)
+    R = dreh_x(0.7 + sw)
+    c = np.array([0, -2.0, 51.6])
+    F += [kapsel(c, c + R @ np.array([0, 0, -3.2]), 2.0, 'bronze', 3.3),
+          ell(c + R @ np.array([0, 0, -8.4]), (6.0, 6.0, 5.2), 'bronze', R),
+          ell(c + R @ np.array([0, 0, -12.8]), (7.2, 7.2, 1.0), 'bronze', R),
+          ell(c + R @ np.array([0, 0, -12.6]), (6.0, 6.0, 0.7), 'dunkel', R),
+          kugel(c + R @ np.array([0, 0, -13.4]), 1.3, 'eisen')]
+    F += [ell(c + R @ np.array([k * 4.4, 2.4, -9.0]), (1.2, 0.6, 1.5), 'gruenspan', R) for k in (-1, 1)]
+    # Sumpfgas aus der Glocke, beim Läuten in Wellen
+    mund = c + R @ np.array([0, 0, -14.0])
+    n = 4 if bild in (4, 5) else 2
+    F += [kugel(mund + R @ np.array([0.6 * ((i % 2) * 2 - 1), 0, -1.6 - i * 2.0]) + np.array([0, i * 1.2, 0]), 1.5 + i * 0.7, 'gift')
+          for i in range(n)]
+    # Laternen mit Sumpflicht an den Ecken
+    for k in (-1, 1):
+        F += [kapsel((k * 5.6, 13.0, 10.0), (k * 5.6, 13.0, 15.0), 0.3, 'holz'), kugel((k * 5.6, 13.0, 15.8), 0.9, 'gift')]
+    # Gerät größer als die Ratten (Monstergröße), die Bedienung bleibt in Rattengröße
+    g = spec.get('gross', 1.0)
+    F = skaliere(F, g)
+    # Rattenpriester vorn auf dem Deck, große Ratte schiebt hinten
+    F += _mann(spec['priester'], (0.0, 8.0 * g, 9.6 * g), 0.0, {3: 3, 4: 4, 5: 4, 7: 7}.get(bild, 0))
+    gang = 1 if bild == 1 else 2 if bild == 2 else 0
+    F += [f.bewegt(dreh_x(0.55), np.array([0, -15.0 * g - 1.5, 0])) for f in mensch(spec['schieber'], gang)]
+    return F
+
+
 def spiegel(bild, spec):
     """Sonnenspiegel: große goldene Scheibe in einem Steinrahmen; Schuss: gebündelter Sonnenstrahl nach vorn."""
     F = [kasten((0, -1.0, 1.4), (5.0, 3.6, 1.4), 'stein', rund=0.5)]
@@ -379,5 +437,5 @@ def kessel(bild, spec):
 GERAETE = {
     'bolzenorgel': lambda bild, spec: bolzenorgel(bild, spec['bedienung']),
     'kanone': kanone, 'raketen': raketen, 'katapult': katapult, 'balliste': balliste, 'moerser': moerser,
-    'glocke': glocke, 'spiegel': spiegel, 'dampfwagen': dampfwagen, 'festung': festung, 'festungswagen': festungswagen, 'karren': karren, 'kessel': kessel,
+    'glocke': glocke, 'moorglocke': moorglocke, 'spiegel': spiegel, 'dampfwagen': dampfwagen, 'festung': festung, 'festungswagen': festungswagen, 'karren': karren, 'kessel': kessel,
 }

@@ -45,7 +45,12 @@ EINHEITEN = {
     'rAR': dict(_R, art='reiter', n='Aalreiter', tier='molch', waffe='speer', ruestung='stoff', helm='spitzhelm',
                 tier_mass=dict(gross=1.4)),
     'rMS': dict(art='tier', n='Moorschlange', tier='schlange', liegt='flach', tier_mass=dict(stoff='kroete', kamm='gift', dicke=1.8)),
-    'rSG': dict(art='geraet', n='Seuchenglocke', geraet='glocke', skala=2.0, bedienung=_CREW),
+    # Seuchenglocke als großes Einzelmodell (Florens 11.12.: „Wie die Skaven doombell, aber mit Moor Thema“)
+    'rSG': dict(art='geraet', n='Seuchenglocke', geraet='moorglocke', skala=1.25, gross=1.5,
+                farben={'bronze': '#b0643a', 'gruenspan': '#5e9a7e', 'stein': '#6e6a5e'},
+                priester=dict(_R, waffe='stab', ruestung='robe', helm='kapuze', kapuze='akzent',
+                              waffe_st={'kopf': 'laterne', 'licht': 'gift'}),
+                schieber=dict(_R, ruestung='nackt', helm=None, mass=dict(gross=1.2), waffe='keine')),
     'rSH': dict(_R, art='fuss', n='Sumpflicht-Hexe', waffe='stab', ruestung='robe', helm='magierhut', kapuze='akzent',
                 waffe_st={'kopf': 'laterne', 'licht': 'gift'}),
     'rKN': dict(_R, art='flieger', n='Kranichreiter', tier='kranich', waffe='wurfspeer', ruestung='nackt', helm=None,

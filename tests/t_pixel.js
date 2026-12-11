@@ -31,3 +31,5 @@ chk(Math.abs(pxSoloSz({px:true,bez:17.5})/17.5-0.89/6.5)<1e-9&&pxSoloSz(null)===
 chk(JSON.stringify(pxRampe('#6c2230'))===JSON.stringify(PX_STOFF0),'Rampe der Seitenfarbe wie im Generator: '+JSON.stringify(pxRampe('#6c2230')));
 chk(JSON.stringify(pxRampe('#2f5fa8'))===JSON.stringify([[22,45,86],[35,69,124],[47,95,168],[85,148,201]]),'Rampe Königsblau wie im Generator');
 chk(typeof pxFarbe==='function'&&(typeof armK!=='function'||armK()!=='perg'||pxFarbe()===''),'Pergament: keine Umfärbung');
+// Seuchenglocke als großes Einzelmodell (Florens 11.12.), LP wie zuvor (4 × LP je Mann × 1,3)
+chk(isSingle('rSG')&&U.rSG.hp===Math.round(U.rFM.tr*Math.round(U.rFM.lpm*1.3*100)/100),'Seuchenglocke: Einzelmodell mit gleichen LP');

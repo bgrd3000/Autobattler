@@ -57,6 +57,8 @@ function rareMake(c, R) {
     for (const k in R.st || {}) u[k] = (u[k] || 0) + R.st[k];
     if (R.xs) u.xs = [...R.xs];
     Object.assign(u, R.x || {});
+    /* andere Mannstärke (z. B. Einzelmodell tr: 1): LP bleiben, LP je Mann neu */
+    if (R.x && R.x.tr && u.lpm) u.lpm = Math.round((u.hp / u.tr) * 100) / 100;
     u.val += 1;
     U[c] = u;
     if (FMX[R.base]) FMX[c] = FMX[R.base];
