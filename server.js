@@ -118,6 +118,7 @@ function entry(b) {
         ? b.ti.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, TIMAX) || undefined
         : undefined /* Titel aus der Chronik (js/33-chronik.js) */,
     tr: trOk(b.tr) ? b.tr : undefined /* Trophäen, sonst verworfen */,
+    ko: Number.isInteger(b.ko) && b.ko >= 1 && b.ko <= 99 ? b.ko : undefined /* Stufe der Kompanie (33-kompanie.js) */,
     sc: b.sc,
     w: b.w,
     d: b.d,

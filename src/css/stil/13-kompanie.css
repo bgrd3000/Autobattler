@@ -1,0 +1,142 @@
+/* Die Kompanie: Hauptquartier und Abrechnung (kern/ui/44-kompanie.js, claude/kompanie.md) */
+.komp {
+  margin: 8px 0 12px;
+  text-align: left;
+}
+.komp .khq-k {
+  width: 100%;
+  text-align: left;
+  border-color: var(--gold-d);
+  color: var(--gold-h);
+}
+.komp.on {
+  padding: 0 0 8px;
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+  background: #00000033;
+}
+.komp.on > .note,
+.komp.on > h4,
+.komp.on > .kms,
+.komp.on > .kreset,
+.komp.on > .kzws {
+  margin-left: 10px;
+  margin-right: 10px;
+}
+.komp h4 {
+  margin: 10px 0 4px;
+  color: var(--gold);
+  font-family: var(--pix);
+  font-weight: 400;
+}
+.kzws {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.kzw ul,
+.kms {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ktal {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-top: 1px solid var(--ln);
+}
+.ktal > div {
+  min-width: 0;
+  flex: 1;
+}
+.ktal small {
+  display: block;
+  color: var(--mut);
+  font-size: 13px;
+  line-height: 1.3;
+}
+.ktal.an b {
+  color: var(--gold-h);
+}
+.ktal .knext {
+  color: var(--ink);
+  opacity: 0.8;
+}
+.kpip {
+  color: var(--gold);
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.kkauf {
+  flex: none;
+  min-height: 40px;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+.kvoll {
+  flex: none;
+  color: var(--gut);
+  font-size: 13px;
+}
+.kms li {
+  margin: 4px 0;
+  font-size: 14px;
+  color: var(--mut);
+}
+.kms li.ok {
+  color: var(--gut-h);
+}
+.kms li small {
+  display: block;
+  margin-left: 1.6em;
+  font-size: 12px;
+  opacity: 0.85;
+}
+.kreset {
+  margin-top: 10px;
+  min-height: 36px;
+  font-size: 13px;
+  color: var(--mut);
+}
+.kreset.ja {
+  color: var(--rot-h);
+  border-color: var(--rot);
+}
+.facc .kzu {
+  display: block;
+  margin-top: 4px;
+  color: var(--gold);
+  font-size: 12px;
+}
+/* Abrechnung am Ende */
+.kab ul {
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.kab li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: 14px;
+}
+.kab li b {
+  color: var(--gold-h);
+}
+.kab li.kges {
+  border-top: 1px solid var(--gold-d);
+  margin-top: 4px;
+  padding-top: 4px;
+  font-weight: 600;
+}
+.kab .kauf {
+  color: var(--gut-h);
+  margin: 4px 0;
+}
+.kab {
+  padding: 0 4px;
+}
