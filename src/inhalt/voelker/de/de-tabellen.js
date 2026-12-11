@@ -10,6 +10,10 @@ regVolkTeil('de', {
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   stufe3stein: { eHA: 'B', eSV: 'D', eUP: 'I' },
   einzigartig: 'eUP',
+  /* Nebenstein je Stufe-2-Kombination (19-nebenstein.js): ein Rohstoff, den das Volk sonst wenig nutzt; er wird beim
+     Kombinieren verbraucht (e Eisen, h Holz, l Leder, o Pferde, n Hanf, t Stein, p Pulver, k Kristall, a Arkan,
+     u Kräuter, c Knochen, s Silber) */
+  nebenstein: { eKS: 'n', eKT: 'u', eSZ: 'p', ePG: 'k', eAR: 'c', eSL: 't' },
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
   charaktere: {
     eLO: { fac: 'de', n: 'Schattenwächterin', rk: 1, need: ['h', 't'], ic: 'ic-SI', fx: { arm: 1 } },

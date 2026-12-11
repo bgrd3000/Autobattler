@@ -83,6 +83,7 @@ function abilList(B) {
     r.push(`Reiterei: Sturmangriff ab 16 Schritt Anlauf, voll ab 32 (+${CHGB.cav * 100} %), im Wald −30 % Angriff und kein Sturmangriff`);
   /* Fähigkeiten der neuen Völker (19-volk-*.js) */
   if (typeof VABIL !== 'undefined') for (const k in VABIL) if (B[k]) r.push(VABIL[k][0] + ': ' + VABIL[k][1]);
+  if (B.neben && !B.needEl && RES[B.neben]) r.push(`Nebenstein: braucht beim Kombinieren ${RES[B.neben].n} aus dem Lager (wird verbraucht, die Güte zählt nicht)`);
   if (B.needEl && RES[B.needEl]) r.push(`Seltener Stein: braucht beim Kombinieren einen ${RES[B.needEl].n}-Stein aus dem Lager – die neue Einheit bekommt ${s3RegelTxt()}`);
   if (B.pike)
     r.push(

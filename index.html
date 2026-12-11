@@ -15276,6 +15276,10 @@ regVolkTeil('ba', {
   stufe3stein: { bBE: 'F', bKW: 'R', bSB: 'R' },
   /* keine einzigartige Einheit (Florens, 10.12.: „Keine“) */
   einzigartig: '',
+  /* Nebenstein je Stufe-2-Kombination (19-nebenstein.js): ein Rohstoff, den das Volk sonst wenig nutzt; er wird beim
+     Kombinieren verbraucht (e Eisen, h Holz, l Leder, o Pferde, n Hanf, t Stein, p Pulver, k Kristall, a Arkan,
+     u Kräuter, c Knochen, s Silber) */
+  nebenstein: { bWU: 'a', bHZ: 'o', bAR: 'k', bKH: 's', bSD: 'n', bBA: 't' },
   /* Startheer (30-state.js startHeer): Plünderer und Speerträger */
   startheer: ['bAX', 'bSP'],
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
@@ -15483,6 +15487,10 @@ regVolkTeil('de', {
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   stufe3stein: { eHA: 'B', eSV: 'D', eUP: 'I' },
   einzigartig: 'eUP',
+  /* Nebenstein je Stufe-2-Kombination (19-nebenstein.js): ein Rohstoff, den das Volk sonst wenig nutzt; er wird beim
+     Kombinieren verbraucht (e Eisen, h Holz, l Leder, o Pferde, n Hanf, t Stein, p Pulver, k Kristall, a Arkan,
+     u Kräuter, c Knochen, s Silber) */
+  nebenstein: { eKS: 'n', eKT: 'u', eSZ: 'p', ePG: 'k', eAR: 'c', eSL: 't' },
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
   charaktere: {
     eLO: { fac: 'de', n: 'Schattenwächterin', rk: 1, need: ['h', 't'], ic: 'ic-SI', fx: { arm: 1 } },
@@ -15685,6 +15693,10 @@ regVolkTeil('zw', {
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   stufe3stein: { zJG: 'R', zKK: 'F', zWF: 'R' },
   einzigartig: 'zJG',
+  /* Nebenstein je Stufe-2-Kombination (19-nebenstein.js): ein Rohstoff, den das Volk sonst wenig nutzt; er wird beim
+     Kombinieren verbraucht (e Eisen, h Holz, l Leder, o Pferde, n Hanf, t Stein, p Pulver, k Kristall, a Arkan,
+     u Kräuter, c Knochen, s Silber) */
+  nebenstein: { zPS: 'l', zDW: 'a', zFB: 'o', zES: 'c', zDG: 'k', zRW: 'n' },
   /* Startheer (30-state.js startHeer): Hellebardiere und Repetierarmbrust */
   startheer: ['zHB', 'zRA'],
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
@@ -15892,6 +15904,10 @@ regVolkTeil('or', {
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   stufe3stein: { oGS: 'B', oKJ: 'B', oRO: 'F' },
   einzigartig: 'oRO',
+  /* Nebenstein je Stufe-2-Kombination (19-nebenstein.js): ein Rohstoff, den das Volk sonst wenig nutzt; er wird beim
+     Kombinieren verbraucht (e Eisen, h Holz, l Leder, o Pferde, n Hanf, t Stein, p Pulver, k Kristall, a Arkan,
+     u Kräuter, c Knochen, s Silber) */
+  nebenstein: { oRF: 'c', oLS: 'h', oPA: 'a', oBU: 't', oAR: 'n' },
   /* Heer-Regel (19-volk.js: heerSperre, standZahl; Florens, 10.12., Skizze: „Nur 1 Ritter / 2 Fußvolk, 1 Knappe / Ritter“,
      Multiple-Choice: wirkt beim Bauen und Kombinieren; Ritter = alle Ritter samt Ritter zu Fuß, Knappen = leichte Reiter) */
   heerregel: {
@@ -16110,6 +16126,10 @@ regVolkTeil('he', {
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   stufe3stein: { hGK: 'R', hKD: 'F', hSS: 'B' },
   einzigartig: 'hGK',
+  /* Nebenstein je Stufe-2-Kombination (19-nebenstein.js): ein Rohstoff, den das Volk sonst wenig nutzt; er wird beim
+     Kombinieren verbraucht (e Eisen, h Holz, l Leder, o Pferde, n Hanf, t Stein, p Pulver, k Kristall, a Arkan,
+     u Kräuter, c Knochen, s Silber) */
+  nebenstein: { hKA: 'l', hFR: 'n', hKU: 't', hHM: 'u', hHG: 't', hAG: 'c' },
   /* Start-Armee (30-state.js: startHeer) */
   startheer: ['hHW', 'hAK'],
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */
@@ -16267,6 +16287,10 @@ regVolkTeil('gr', {
   /* Stufe 3 (19-stufe3.js): Element-Stein je Stufe-3-Einheit (F Feuer, I Wasser, B Luft, R Erde, D Dunkelheit;
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   einzigartig: 'gUR',
+  /* Nebenstein je Stufe-2-Kombination (19-nebenstein.js): ein Rohstoff, den das Volk sonst wenig nutzt; er wird beim
+     Kombinieren verbraucht (e Eisen, h Holz, l Leder, o Pferde, n Hanf, t Stein, p Pulver, k Kristall, a Arkan,
+     u Kräuter, c Knochen, s Silber) */
+  nebenstein: { gDW: 'n', gFJ: 's', gMH: 'p', gBS: 't', gKW: 'k' },
   /* Start-Armee (30-state.js: startHeer) */
   startheer: ['gTS', 'gDB'],
   /* Fähigkeit je Helden-Artefakt (33-held-art.js) */
@@ -16455,6 +16479,10 @@ regVolkTeil('mb', {
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   stufe3stein: { rFW: 'B', rGA: 'I' },
   einzigartig: 'rKT',
+  /* Nebenstein je Stufe-2-Kombination (19-nebenstein.js): ein Rohstoff, den das Volk sonst wenig nutzt; er wird beim
+     Kombinieren verbraucht (e Eisen, h Holz, l Leder, o Pferde, n Hanf, t Stein, p Pulver, k Kristall, a Arkan,
+     u Kräuter, c Knochen, s Silber) */
+  nebenstein: { rSF: 'a', rKK: 'o', rBP: 's', rGS: 'h', rFG: 't' },
   /* Start-Armee (30-state.js: startHeer) */
   startheer: ['rMR', 'rBR'],
   /* Fähigkeit je Helden-Artefakt (33-held-art.js) */
@@ -16623,6 +16651,10 @@ regVolkTeil('sr', {
   namensformen: { n: 'das Sonnenreich', g: 'des Sonnenreichs', d: 'dem Sonnenreich', a: 'das Sonnenreich', pl: false },
   /* Stufe 3: die Steine stehen an den Einheiten (needEl); einzigartig ist die Garde */
   einzigartig: 'sES',
+  /* Nebenstein je Stufe-2-Kombination (19-nebenstein.js): ein Rohstoff, den das Volk sonst wenig nutzt; er wird beim
+     Kombinieren verbraucht (e Eisen, h Holz, l Leder, o Pferde, n Hanf, t Stein, p Pulver, k Kristall, a Arkan,
+     u Kräuter, c Knochen, s Silber) */
+  nebenstein: { sPW: 'e', sPS: 'n', sKS: 's', sSW: 't', sRR: 'c', sPR: 'e', sSO: 'a' },
   /* Start-Armee (30-state.js: startHeer) */
   startheer: ['sSP', 'sDW'],
   /* Fähigkeit je Helden-Artefakt (33-held-art.js) */
@@ -19105,12 +19137,23 @@ const COMBOSPERRE = [],
   };
 /* Index des Steins, den die Kombination verbraucht: der beste passende (seine Güte zählt für die Einheit, 19-stufe3.js);
    -1 = gesperrt oder kein Stein, -2 = braucht keinen */
+/* Stein, den eine Kombination verbraucht: Element-Stein (needEl, Stufe 3) oder Nebenstein (neben, Stufe 2,
+   19-nebenstein.js); dazu sein Name im Satz („Erde-Stein“ bzw. „Hanf als Nebenstein“) */
+const kombiStein = k => (U[k] && (U[k].needEl || U[k].neben)) || '',
+  kombiNeben = k => !!(U[k] && !U[k].needEl && U[k].neben),
+  kombiSteinTxt = k => {
+    const e = kombiStein(k);
+    return !RES[e] ? '' : kombiNeben(k) ? `${RES[e].n} als Nebenstein` : `einen ${RES[e].n}-Stein`;
+  };
+/* Element-Stein: der beste (seine Güte hebt die Einheit); Nebenstein: der schwächste (seine Güte zählt nicht) */
 const volkNeedIx = (k, stash) => {
     if (volkSperre(k, stash)) return -1;
-    if (!U[k] || !U[k].needEl) return -2;
+    const e = kombiStein(k);
+    if (!e) return -2;
+    const besser = kombiNeben(k) ? (a, b) => stQ(a) < stQ(b) : (a, b) => stQ(a) > stQ(b);
     let b = -1;
     (stash || []).forEach((s, i) => {
-      if (s && s.type === 'st' && s.k === U[k].needEl && (b < 0 || stQ(s) > stQ(stash[b]))) b = i;
+      if (s && s.type === 'st' && s.k === e && (b < 0 || besser(s, stash[b]))) b = i;
     });
     return b;
   },
@@ -19120,7 +19163,7 @@ const volkNeedIx = (k, stash) => {
     return i >= 0 ? stash[i] : null;
   },
   /* warum nicht: Sperre oder fehlender Stein */
-  volkNeedWhy = (k, stash) => volkSperre(k, stash) || (U[k] && U[k].needEl && RES[U[k].needEl] ? `${uSatz(k, 'braucht')} einen ${RES[U[k].needEl].n}-Stein im Lager.` : ''),
+  volkNeedWhy = (k, stash) => volkSperre(k, stash) || (kombiSteinTxt(k) ? `${uSatz(k, 'braucht')} ${kombiSteinTxt(k)} im Lager.` : ''),
   volkNeedOk = (k, stash) => volkNeedIx(k, stash) !== -1,
   /* nimmt den Stein aus dem Lager; gibt ihn zurück (true, wenn keiner nötig ist, false, wenn es nicht geht) */
   volkNeedPay = (k, stash) => {
@@ -20591,7 +20634,7 @@ const S3Q = { ab: 5, ki: 0.35 };
    güte. Je nach Stufe“; Multiple-Choice: „Bonus = Steingüte“): die Einheit bekommt je Gütestufe des Steins über S3G.ab
    S3G.je Punkte Güte (◆) dazu, höchstens S3G.max – also Güte 1/2/3 → +1/+2/+3. Doc: claude/stein-guete-einheit.md */
 const S3G = { ab: 0, je: 1, max: 10 };
-const s3Bonus = st => (st && st.type === 'st' ? Math.max(0, stQ(st) - S3G.ab) * S3G.je : 0),
+const s3Bonus = st => (st && st.type === 'st' && RES[st.k] && RES[st.k].el ? Math.max(0, stQ(st) - S3G.ab) * S3G.je : 0),
   s3Guete = (q, st) => Math.min(S3G.max, Math.max(q || 0, (q || 0) + s3Bonus(st))),
   /* kurzer Hinweis für Knöpfe und Einträge: „Güte 3: +2 ◆“ */
   /* Regel in Worten: „je Gütestufe des Steins ein Punkt“ (bzw. „über 1“) */
@@ -20628,6 +20671,26 @@ for (const c in U) {
   }
 }
 
+
+/* Autobattler · Nebensteine für Stufe 2 (Florens, 12.12., Karte im Hauptthread: „Jede Stufe-2-Kombination braucht
+   zusätzlich einen Nebenstein“). Doc: claude/nebensteine.md
+   Jede Stufe-2-Kombination eines Volkes braucht beim Kombinieren einen Rohstoff aus dem Lager, den das Volk sonst wenig
+   nutzt und der zur Einheit passt – Teil „nebenstein“ in <f>-tabellen.js ({ Kürzel der Stufe-2-Einheit: Rohstoff }).
+   Er wird verbraucht (der schwächste passende), seine Güte zählt nicht. Stufe 3 bleibt beim Element-Stein (needEl,
+   19-stufe3.js); seltene Stränge brauchen keinen (Florens: „Nein, nur normale Kombis“).
+   Prüfen, Bezahlen und Anzeigen laufen über dieselben Wege wie beim Element-Stein (kombiStein, volkNeed* in 19-volk.js).
+   KI (aufheben, im Draft nehmen, Hilfe): 32-ai-neben.js. Regeltext: 33-nebenstein.js. */
+const NEBEN = volkTeilFlach('nebenstein');
+for (const c in NEBEN) {
+  const T = U[c],
+    k = NEBEN[c];
+  if (T && T.tier === 2 && !T.rsec && !T.cre && RES[k] && !RES[k].el) T.neben = k;
+}
+/* alle Stufe-2-Kombinationen eines Volkes mit ihrem Nebenstein: [Kürzel, Rohstoff] */
+const nebenListe = f =>
+  Object.keys(U)
+    .filter(c => U[c].fac === f && U[c].neben && !U[c].rsec)
+    .map(c => [c, U[c].neben]);
 
 /* Autobattler · Neutrale Heere: Banditen, Renegaten, Raubritter, Monster (Florens, 3.12.2026, 09:43).
    Multiple-Choice: tauchen als Feld in der Kartenwahl und über Ereignisse auf; vier Heere zu je 4–5 Einheiten;
@@ -21117,17 +21180,21 @@ const volkNeedList = f =>
   Object.keys(U)
     .filter(c => U[c].fac === f && U[c].needEl && RES[U[c].needEl] && !U[c].rsec)
     .map(c => `${U[c].n}: ${RES[U[c].needEl].n}-Stein`);
+/* Stufe-2-Kombinationen mit Nebenstein (19-nebenstein.js) */
+const volkNebenList = f => nebenListe(f).map(([c, k]) => `${U[c].n}: ${RES[k].n}`);
 /* ganze Erklärung als HTML; kurz = nur Kern und Abschnitte (Volkswahl) */
 function volkHelpHTML(f, kurz) {
   const V = VOLK[f];
   if (!V || !VHELP[f]) return '';
   const H = VHELP[f](V.q || {}),
     st = volkNeedList(f),
+    nb = volkNebenList(f),
     tk = Object.values(V.tasks || {});
   const ul = L => `<ul>${L.map(x => `<li>${x}</li>`).join('')}</ul>`;
   return (
     `<div class="vhelp"><p class="vkern">${H.kern}</p>` +
     H.teile.map(([h, L]) => `<h4>${h}</h4>${ul(L)}`).join('') +
+    (nb.length ? `<h4>Stufe 2 braucht einen Nebenstein</h4>${ul(['ein Rohstoff, den das Volk sonst wenig nutzt; er wird beim Kombinieren verbraucht', ...nb])}` : '') +
     (st.length ? `<h4>Stufe 3 braucht einen Stein</h4>${ul(['beim Kombinieren wird er aus dem Lager verbraucht', ...st])}` : '') +
     (kurz
       ? ''
@@ -21341,7 +21408,7 @@ function strMake(r, s, a, p, n, x, dx) {
     src: [],
     ab: U[r].ab
   });
-  for (const k of ['d', 'cre', 'unik', 'needEl', 'beiname', 'gabe']) delete u[k];
+  for (const k of ['d', 'cre', 'unik', 'needEl', 'neben', 'beiname', 'gabe']) delete u[k];
   /* Stufe 3 braucht einen Stein wie jede Stufe-3-Einheit (19-stufe3.js: nach Rolle) */
   if (s === 3) {
     const k = S3ROLLE[roleKey(r)] || 'R';
@@ -32616,7 +32683,7 @@ function combineA() {
   const zur = gearPut(a, mit);
   S.units = S.units.filter(u => u !== b);
   S.selU = [a.uid];
-  S.msg = `Kombiniert: ${uname(a.t, a.el)} (Stufe ${U[a.t].tier}) – neu, ohne Stern; Erfahrung sammelt es in der Schlacht.${s3Bonus(st) ? ` Der ${RES[st.k].n}-Stein (Güte ${stQ(st)}) gibt +${s3Bonus(st)} ◆.` : ''}${gearMsg(zur)}`;
+  S.msg = `Kombiniert: ${uname(a.t, a.el)} (Stufe ${U[a.t].tier}) – neu, ohne Stern; Erfahrung sammelt es in der Schlacht.${s3Bonus(st) ? ` Der ${RES[st.k].n}-Stein (Güte ${stQ(st)}) gibt +${s3Bonus(st)} ◆.` : ''}${st && st.type === 'st' && kombiNeben(k) ? ` ${RES[st.k].n} als Nebenstein verbraucht.` : ''}${gearMsg(zur)}`;
   /* Steine hoher Güte: auch beim Kombinieren Chance auf eine seltene Einheit (18-rare.js) */
   if (rareKombi(a, S.units)) {
     S.rareNew = { uid: a.uid, base: k };
@@ -33128,6 +33195,8 @@ const aiGenMiss = ai => {
 };
 /* Wie viele Rezepte eines Volkes einen Rohstoff brauchen (Draft der KI: wenig gebrauchte Steine nur mit Partner) */
 const recUse = (f, k) => Object.entries(RECF[facOf(f)] || {}).filter(([r, t]) => U[t] && r.includes(k)).length;
+/* Zusatzwerte für den Draft der KI aus späteren Modulen: f(ai, it) → Punkte (z. B. Nebensteine, 32-ai-neben.js) */
+const AIWERT = [];
 const aiScore = (ai, it) => {
   const need = cap() - (ai.units.length + ai.stash.length / 2) > 0;
   /* Rohstoff ohne Partner im Lager: nach seinem Bedarf in den Rezepten des Volkes werten (3 Rezepte = neutral) */
@@ -33150,6 +33219,7 @@ const aiScore = (ai, it) => {
     (AIPAY.on && it.type === 'st' && aiGenMiss(ai).includes(it.k) ? 3 : 0) +
     (need ? (it.type === 'st' ? 1.5 : -1) : 0) +
     use +
+    AIWERT.reduce((a, f) => a + f(ai, it), 0) +
     Math.random() * 0.6
   );
 };
@@ -33169,7 +33239,7 @@ const AIPAY = { on: false };
 /* Rohstoffe aus dem Lager der KI nehmen: need = geforderte Sorten, extra = beliebige weitere (billigste zuerst).
    Liefert die Güte-Punkte der Steine oder -1, wenn es nicht reicht (dann bleibt das Lager unberührt). */
 function aiPay(ai, need, extra) {
-  const free = i => ai.stash[i].type === 'st' && !RES[ai.stash[i].k].el,
+  const free = i => ai.stash[i].type === 'st' && !RES[ai.stash[i].k].el && !ai.stash[i].nb,
     idx = [];
   for (const k of need) {
     const i = ai.stash.findIndex((st, i) => free(i) && st.k === k && !idx.includes(i));
@@ -33252,6 +33322,8 @@ function aiBuild(ai, r) {
         const r0 = fromStones(ai.stash[i], ai.stash[j], ai.fac),
           ex = r0.t ? sumExtra(ai.stash, i, j, ai.fac) : -1;
         if (!r0.t || ex === -2) continue;
+        /* aufgehobene Steine (nb: Nebenstein für eine Kombination, 32-ai-neben.js) baut die KI nicht ein */
+        if (ai.stash[i].nb || ai.stash[j].nb || (ex >= 0 && ai.stash[ex].nb)) continue;
         if (heerSperre(ai.fac, us, [...us, { t: r0.t }])) continue;
         const v = U[r0.t].val * (1 + Math.max(-0.5, Math.min(1.5, nd[roleG(r0.t)] * 4)));
         if (!best || v > best.v) best = { i, j, r0, ex, v };
@@ -33306,8 +33378,12 @@ function aiBuild(ai, r) {
   /* Verschmelzen gibt es nicht mehr; Sterne kommen aus Erfahrung (31-erfahrung.js) – kombiniert wird nur mit ★ wie beim Spieler */
   if (r >= 3)
     pass(
-      (a, b) => bewPair(a, b) && comboOf(a, b) && U[a.t].tier === 1 && Math.random() < aiComboP(ai, Math.min(0.7, 0.12 * r)),
-      combine
+      (a, b) => bewPair(a, b) && comboOf(a, b) && U[a.t].tier === 1 && volkNeedOk(comboOf(a, b), ai.stash) && Math.random() < aiComboP(ai, Math.min(0.7, 0.12 * r)),
+      (a, b) => {
+        /* Stufe 2: Nebenstein aus dem Lager (19-nebenstein.js) */
+        volkNeedPay(comboOf(a, b), ai.stash);
+        combine(a, b);
+      }
     );
   if (r >= 5)
     pass(
@@ -33434,7 +33510,7 @@ function aiForge(ai, us, r) {
   for (let guard = 0; guard < 12; guard++) {
     const el = ai.stash.filter(isElSt).sort((a, b) => stV(b) - stV(a));
     if (!el.length) return;
-    const ws = ai.stash.filter(isForm).sort((a, b) => forgeSlots(b) - forgeSlots(a) || stQ(b) - stQ(a));
+    const ws = ai.stash.filter(st => isForm(st) && !st.nb).sort((a, b) => forgeSlots(b) - forgeSlots(a) || stQ(b) - stQ(a));
     let pick = null;
     for (const w of ws) {
       const sl = FORGE.form[w.k].sl,
@@ -33467,6 +33543,63 @@ function aiForge(ai, us, r) {
     }
   }
 }
+
+/* Autobattler · KI und Nebensteine (19-nebenstein.js). Doc: claude/nebensteine.md
+   Die KI braucht für jede Stufe-2-Kombination einen Nebenstein. Damit sie kombinieren kann:
+   · Aufheben: Während aiBuild sind die Steine, die sie für mögliche Kombinationen ihrer Stufe-1-Regimenter braucht,
+     markiert (nb) – Bauen, Schmiede und Anwerben (32-ai.js) lassen sie liegen; nur das Kombinieren nimmt sie.
+   · Draft: Ein noch fehlender Nebenstein ist im Draft NEBQ.wert Punkte mehr wert (AIWERT in 32-ai.js).
+   · Hilfe: ab Runde NEBQ.ab bekommt sie mit Chance NEBQ.ki je Runde einen fehlenden Nebenstein (Güte 1) – wie die
+     Stein-Hilfe für Stufe 3 (S3Q, 33-stufe3.js). */
+const NEBQ = { wert: 2, ab: 3, ki: 0.35 };
+/* Nebensteine, die die KI für mögliche Stufe-2-Kombinationen braucht: Rohstoff → Zahl (je Kombination einer) */
+function aiNebenBedarf(ai) {
+  const us = (ai.units || []).filter(u => u && U[u.t] && U[u.t].tier === 1),
+    ks = new Set();
+  for (let i = 0; i < us.length; i++)
+    for (let j = i + 1; j < us.length; j++) {
+      const k = comboOf(us[i], us[j]);
+      if (k && kombiNeben(k) && !volkSperre(k, ai.stash)) ks.add(k);
+    }
+  const n = {};
+  ks.forEach(k => (n[U[k].neben] = (n[U[k].neben] || 0) + 1));
+  return n;
+}
+/* fehlende Nebensteine: Rohstoff → Zahl */
+function aiNebenFehlt(ai) {
+  const n = aiNebenBedarf(ai);
+  for (const st of ai.stash || []) if (st && st.type === 'st' && n[st.k]) n[st.k]--;
+  for (const k in n) if (n[k] <= 0) delete n[k];
+  return n;
+}
+/* Aufheben: die schwächsten passenden Steine markieren, solange aiBuild läuft */
+aiBuild = huelle('aiBuild', aiBuild, function (weiter, ai, r) {
+  const n = aiNebenBedarf(ai),
+    nb = [];
+  const roh = (ai.stash || []).filter(st => st && st.type === 'st' && n[st.k]).sort((a, b) => stQ(a) - stQ(b));
+  for (const st of roh)
+    if (n[st.k] > 0) {
+      n[st.k]--;
+      st.nb = 1;
+      nb.push(st);
+    }
+  try {
+    return weiter(ai, r);
+  } finally {
+    nb.forEach(st => delete st.nb);
+  }
+});
+/* Draft: fehlender Nebenstein ist mehr wert */
+AIWERT.push((ai, it) => (it.type === 'st' && aiNebenFehlt(ai)[it.k] ? NEBQ.wert : 0));
+/* Hilfe je Runde */
+hookOn('round', () => {
+  if (!S || S.mp || !S.fac || S.round < NEBQ.ab) return;
+  (S.ai || []).forEach(ai => {
+    if (Math.random() >= NEBQ.ki) return;
+    const k = Object.keys(aiNebenFehlt(ai))[0];
+    if (k) ai.stash.push({ type: 'st', k, q: 1 });
+  });
+});
 
 /* Autobattler · KI-Aufklärer ins Vorfeld (Florens, 4.12., 22:48: „Gibt es noch Aufklärer, die weiter vorne stehen
    können?“ – Multiple-Choice „KI nutzt Vorfeld“; claude/aufstellzone-vorfeld.md).
@@ -63410,6 +63543,7 @@ function abilList(B) {
     r.push(`Reiterei: Sturmangriff ab 16 Schritt Anlauf, voll ab 32 (+${CHGB.cav * 100} %), im Wald −30 % Angriff und kein Sturmangriff`);
   /* Fähigkeiten der neuen Völker (19-volk-*.js) */
   if (typeof VABIL !== 'undefined') for (const k in VABIL) if (B[k]) r.push(VABIL[k][0] + ': ' + VABIL[k][1]);
+  if (B.neben && !B.needEl && RES[B.neben]) r.push(`Nebenstein: braucht beim Kombinieren ${RES[B.neben].n} aus dem Lager (wird verbraucht, die Güte zählt nicht)`);
   if (B.needEl && RES[B.needEl]) r.push(`Seltener Stein: braucht beim Kombinieren einen ${RES[B.needEl].n}-Stein aus dem Lager – die neue Einheit bekommt ${s3RegelTxt()}`);
   if (B.pike)
     r.push(
@@ -64398,7 +64532,7 @@ function actButtons(B, su) {
         const hs = heerSperre(S.fac, S.units, [...S.units.filter(u => u !== a && u !== c), { t: k }]);
         if (hs) b.push(btn('x', `Kombinieren → ${U[k].n}`, true), `<p class="prev">${hs}</p>`);
         else b.push(
-          btn('combineA', `Kombinieren → ${U[k].n}${U[k].needEl ? ` + ${RES[U[k].needEl].n}-Stein${s3BonusTxt(volkNeedSt(k, S.stash)) ? ` (${s3BonusTxt(volkNeedSt(k, S.stash))})` : ''}` : ''}${volkSperre(k, S.stash) ? ' (einzigartig – schon im Heer)' : ''}`, !volkNeedOk(k, S.stash)),
+          btn('combineA', `Kombinieren → ${U[k].n}${U[k].needEl ? ` + ${RES[U[k].needEl].n}-Stein${s3BonusTxt(volkNeedSt(k, S.stash)) ? ` (${s3BonusTxt(volkNeedSt(k, S.stash))})` : ''}` : ''}${kombiNeben(k) ? ` + ${RES[U[k].neben].n} (Nebenstein)` : ''}${volkSperre(k, S.stash) ? ' (einzigartig – schon im Heer)' : ''}`, !volkNeedOk(k, S.stash)),
           `<p class="prev">→ ${prevComb(a, c, k)} Eigene Fähigkeit: ${ownAb(k)}</p>`
         );
       } else b.push(btn('x', 'Keine Kombination', true));
@@ -64600,8 +64734,8 @@ function buildOpts(B, prs) {
       ...op
     ];
     /* Gegenstände anlegen und Charaktere zuweisen: im Reiter „Armeelager“ (42-armeelager.js) */
-    /* Stufe 3 der neuen Völker braucht einen Element-Stein (19-volk.js): nennen, ohne ihn gesperrt */
-    const pkNeed = p => p.k === 'c' && U[p.res].needEl && RES[U[p.res].needEl];
+    /* Stufe 3 braucht einen Element-Stein, Stufe 2 einen Nebenstein (19-volk.js, 19-nebenstein.js): nennen, ohne ihn gesperrt */
+    const pkNeed = p => p.k === 'c' && RES[kombiStein(p.res)];
     /* dieselbe Kombination nur einmal (Fehlerrunde 10.12.: A + B und B + A standen doppelt) – freie Paare vor
        gesperrten (Bewährt, 42-bewaehrt.js), damit die nutzbare Möglichkeit stehen bleibt */
     const frei = p => (typeof bewOpt === 'function' && bewOpt(p).cls ? 1 : 0);
@@ -65572,9 +65706,9 @@ function bpEntry(t, i0, j0, mark) {
     hs = bpHeer(t);
   return `<div class="opt bopt${mark ? ' bm' : ''}${hs.cls}${bpOffen(key)}" data-ro="${roleOf({ t })}" role="button" tabindex="0" data-a="pkb" data-v="${i},${j}"${hs.cls ? ' aria-disabled="true"' : ''}>${oiT(t)}<span>${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} ${hs.note}${bpZeile(key, `<em class="bps">${bpSym(t, S.stash[i], 0, multi[0])}${bpPlus(bpSym(t, S.stash[j], 1, multi[1]))}${ex >= 0 ? bpPlus(bpSym(t, S.stash[ex], -1)) : ''}</em>`, q)}${bpMehr(key, prevBuild(t, q))}</span></div>`;
 }
-/* Seltener Element-Stein, den eine Kombination verbraucht (needEl, 19-volk.js) – deutlich im Eintrag:
-   Symbol, Name und ob er im Lager liegt (Florens, 2.12.). Ohne needEl leer. */
-const bpNeedKey = k => (U[k] && U[k].needEl && RES[U[k].needEl] ? U[k].needEl : ''),
+/* Stein, den eine Kombination verbraucht – Element-Stein (needEl, Stufe 3) oder Nebenstein (neben, Stufe 2,
+   19-nebenstein.js) – deutlich im Eintrag: Symbol, Name und ob er im Lager liegt (Florens, 2.12.). Ohne Stein leer. */
+const bpNeedKey = k => (RES[kombiStein(k)] ? kombiStein(k) : ''),
   bpNeedHas = k => !bpNeedKey(k) || S.stash.some(s => s && s.type === 'st' && s.k === bpNeedKey(k));
 function bpNeed(k, short) {
   const e = bpNeedKey(k);
@@ -65583,7 +65717,9 @@ function bpNeed(k, short) {
   const st = volkNeedSt(k, S.stash) || S.stash.find(s => s && s.type === 'st' && s.k === e) || { type: 'st', k: e, q: 1 },
     ok = bpNeedHas(k),
     bn = ok ? s3BonusTxt(st) : '';
-  return `<em class="bpn ${ok ? 'ok' : 'miss'}${short ? ' sh' : ''}" title="Braucht einen ${esc(RES[e].n)}-Stein aus dem Lager (wird verbraucht; die Einheit bekommt ${s3RegelTxt()})">${gemSVG(st)}<b>${short ? '' : 'braucht '}${RES[e].n}-Stein</b><u>${ok ? '✓ im Lager' : '✕ fehlt'}${bn ? ` · ${bn}` : ''}</u></em>`;
+  const nb = kombiNeben(k),
+    tt = nb ? `Braucht ${esc(RES[e].n)} als Nebenstein aus dem Lager (wird verbraucht, die Güte zählt nicht)` : `Braucht einen ${esc(RES[e].n)}-Stein aus dem Lager (wird verbraucht; die Einheit bekommt ${s3RegelTxt()})`;
+  return `<em class="bpn ${ok ? 'ok' : 'miss'}${short ? ' sh' : ''}" title="${tt}">${gemSVG(st)}<b>${nb ? `${short ? '' : 'Nebenstein '}${RES[e].n}` : `${short ? '' : 'braucht '}${RES[e].n}-Stein`}</b><u>${ok ? '✓ im Lager' : '✕ fehlt'}${bn ? ` · ${bn}` : ''}</u></em>`;
 }
 /* Güte eines Platzes weiterschalten */
 function bpCycle(v) {
@@ -66770,7 +66906,7 @@ function rulesHTML() {
       ul([
         `<b>Bauen:</b> Jede Einheit hat ein Rezept aus zwei Rohstoffen (Einheitenbaum: Steine unter jeder Einheit). Die Mannzahl steht auf der Karte; nach jeder Schlacht ist das Regiment wieder voll${typeof REKO !== 'undefined' ? ' (mit der Spieloption Rekruten nur, soweit Rekruten da sind)' : ''}. Die Lebenspunkte hängen an der Mannzahl: LP = Mann × LP je Mann (schwere Truppen und Monster haben mehr LP je Mann).`,
         `<b>Erfahrung und Sterne:</b> Ein Regiment sammelt Erfahrung – je Schlacht, in der es aufgestellt ist, +${BEW.teil}, und +${BEW.ueber}, wenn es nicht aufgerieben wird; manche Ereignisse bringen mehr (Ausbilder). Sterne: <b>★ = ${BEW.ab[2]} EP</b> (etwa nach der 1. Schlacht): ${starFx(1)}; <b>★★ = ${BEW.ab[3]} EP</b> (4.): ${starFx(2)}; <b>★★★ = ${BEW.ab[4]} EP</b> (8.): ${starFx(3)}. Sterne gehen nicht verloren. Regimenter mit ★ heißen <b>bewährt</b>.`,
-        `<b>Kombinieren</b> (2 verschiedene Einheiten mit Rezept → neue Einheit, Stufe 1 + 1 → 2, 2 + 2 → 3): Die neue Einheit hat eigene Werte, eine eigene Fähigkeit und den Kombi-Bonus: Stufe 2 +${CMBB[2] * 100} % LP, Stufe 3 +${CMBB[3] * 100} % LP, je +1 Angriff. Sie erbt nur Grundarten (Fernkampf, Heilung, Flug, Sicht, Lanzenwall), keine weiteren Fähigkeiten. <b>Nur mit zwei bewährten Regimentern (★)</b>; das neue Regiment beginnt ohne Stern und ohne Erfahrung.`
+        `<b>Kombinieren</b> (2 verschiedene Einheiten mit Rezept → neue Einheit, Stufe 1 + 1 → 2, 2 + 2 → 3): Die neue Einheit hat eigene Werte, eine eigene Fähigkeit und den Kombi-Bonus: Stufe 2 +${CMBB[2] * 100} % LP, Stufe 3 +${CMBB[3] * 100} % LP, je +1 Angriff. Sie erbt nur Grundarten (Fernkampf, Heilung, Flug, Sicht, Lanzenwall), keine weiteren Fähigkeiten. <b>Nur mit zwei bewährten Regimentern (★)</b>; das neue Regiment beginnt ohne Stern und ohne Erfahrung. <b>Stufe 2 braucht einen Nebenstein:</b> dazu einen Rohstoff aus dem Lager, den das Volk sonst wenig nutzt (welchen, zeigen Kombinieren-Knopf, Einheitenbaum und Volks-Erklärung); er wird verbraucht, seine Güte zählt nicht. Stufe 3 braucht stattdessen einen Element-Stein.`
       ])
     ) +
     sec(
@@ -83900,8 +84036,13 @@ function treeStock(f) {
 function treePlan(t, A, L) {
   if (A[t] > 0) return A[t]--, [{ t, s: 'army' }];
   if (U[t].par) {
-    const ch = U[t].par.map(p => treePlan(p, A, L));
-    return [...ch.flat(), { t, s: ch.every(c => c[c.length - 1].s === 'army') ? 'ready' : 'todo' }];
+    const ch = U[t].par.map(p => treePlan(p, A, L)),
+      /* Stufe 2: der Nebenstein (19-nebenstein.js) gehört zum Kombinieren */
+      nb = kombiNeben(t) ? U[t].neben : '',
+      miss = {};
+    if (nb && L[nb] > 0) L[nb]--;
+    else if (nb) miss[nb] = 1;
+    return [...ch.flat(), { t, s: ch.every(c => c[c.length - 1].s === 'army') && !miss[nb] ? 'ready' : 'todo', miss }];
   }
   const miss = {};
   treeNeed(t).forEach(k => (L[k] > 0 ? L[k]-- : (miss[k] = (miss[k] || 0) + 1)));
@@ -83914,12 +84055,12 @@ function treeStones(t) {
     A[x] > 0
       ? (A[x]--, treeNeed(x).map(k => ({ k, s: 'army' })))
       : U[x].par
-        ? U[x].par.flatMap(walk)
+        ? [...U[x].par.flatMap(walk), ...(kombiNeben(x) ? [{ k: U[x].neben, s: mine && L[U[x].neben] > 0 && L[U[x].neben]-- ? 'have' : mine ? 'miss' : '' }] : [])]
         : treeNeed(x).map(k => ({ k, s: mine && L[k] > 0 && L[k]-- ? 'have' : mine ? 'miss' : '' }));
   return walk(t);
 }
-/* Eigene Fähigkeiten einer Einheit (ohne Grundarten wie Fernkampf, Reiterei, Disziplin, Kombi-Bonus) */
-const TRSKIP = /^(Kombi-Bonus|Fernkampf|Schuss|Disziplin|Plänkler|Reiterei)/;
+/* Eigene Fähigkeiten einer Einheit (ohne Grundarten wie Fernkampf, Reiterei, Disziplin, Kombi-Bonus, Nebenstein) */
+const TRSKIP = /^(Kombi-Bonus|Fernkampf|Schuss|Disziplin|Plänkler|Reiterei|Nebenstein)/;
 /* Im Knoten ist wenig Platz: von „Rolle Schützen“ bleibt nur „Schützen“ (das Wort „Rolle“ steht in der Einheitenkarte) */
 const treeAb = t =>
   abilList(U[t])
@@ -84050,7 +84191,7 @@ const treeNode = (t, x, y, w, on, st, inl) => {
   const mk = markN(t),
     ab = treeAb(t),
     cls = `tnode${inl ? ' inl' : ''}${TREE.sel === t ? ' sel' : on && !on.has(t) ? ' dim' : ''}${mk ? ' mk' : ''}${st[t] ? ' s-' + st[t] : ''}`;
-  return `<button class="${cls}" data-tu="${t}"${inl ? '' : ` style="left:${x}px;top:${y}px;width:${w}px"`}><span class="ti">${tokSVG(t, 0, 1, '')}</span><span class="tt"><span class="tn">${mk ? bmSVG() + (mk > 1 ? `<b class="tnc">${mk}×</b> ` : ' ') : ''}${U[t].n}</span>${ab.length ? `<span class="tab">${ab.join(' · ')}</span>` : ''}${treeDots(t)}</span>${TRBADGE[st[t]] ? `<span class="tbg">${TRBADGE[st[t]]}</span>` : ''}${U[t].needEl && RES[U[t].needEl] ? `<span class="tel" title="braucht einen ${RES[U[t].needEl].n}-Stein">${gemSVG({ type: 'st', k: U[t].needEl, q: 1 })}</span>` : ''}</button>`;
+  return `<button class="${cls}" data-tu="${t}"${inl ? '' : ` style="left:${x}px;top:${y}px;width:${w}px"`}><span class="ti">${tokSVG(t, 0, 1, '')}</span><span class="tt"><span class="tn">${mk ? bmSVG() + (mk > 1 ? `<b class="tnc">${mk}×</b> ` : ' ') : ''}${U[t].n}</span>${ab.length ? `<span class="tab">${ab.join(' · ')}</span>` : ''}${treeDots(t)}</span>${TRBADGE[st[t]] ? `<span class="tbg">${TRBADGE[st[t]]}</span>` : ''}${RES[kombiStein(t)] ? `<span class="tel" title="braucht ${kombiSteinTxt(t)}">${gemSVG({ type: 'st', k: kombiStein(t), q: 1 })}</span>` : ''}</button>`;
 };
 function treeMain(f, W) {
   const { cols, used, y } = treeLayout(f),
@@ -84132,7 +84273,7 @@ function treeInfo(f) {
     : '';
   const mk = markN(t),
     lv = TREE.lv;
-  return `<div class="tinf"><div class="tinh"><span class="ti">${tokSVG(t, 0, 1, '')}</span><div><strong>${T.n}</strong> <span class="tag">Stufe ${T.tier}</span><p>${from}${to}</p><p>${treeStoneTxt(t)}</p>${typeof bpNeed === 'function' && S && S.fac === f ? bpNeed(t) : T.needEl && RES[T.needEl] ? `<em class="bpn">braucht ${RES[T.needEl].n}-Stein</em>` : ''}</div>${
+  return `<div class="tinf"><div class="tinh"><span class="ti">${tokSVG(t, 0, 1, '')}</span><div><strong>${T.n}</strong> <span class="tag">Stufe ${T.tier}</span><p>${from}${to}</p><p>${treeStoneTxt(t)}</p>${typeof bpNeed === 'function' && S && S.fac === f ? bpNeed(t) : RES[kombiStein(t)] ? `<em class="bpn">braucht ${kombiSteinTxt(t)}</em>` : ''}</div>${
     mk
       ? `<span class="bmcnt" role="group" aria-label="Armeeliste: ${mk} vorgemerkt"><button class="btn" data-tc="${t}:${mk - 1}" aria-label="eins weniger">−</button><span class="bmn">${bmSVG()} <b>${mk}×</b> auf der Liste</span><button class="btn" data-tc="${t}:${mk + 1}"${mk >= MARKMAX ? ' disabled' : ''} aria-label="eins mehr">+</button></span>`
       : `<button class="btn bmbtn" data-tb="${t}">${bmSVG()} ${S && S.fac === f && armyCount(t) ? 'Noch eins auf die Armeeliste' : 'Auf die Armeeliste'}</button>`
@@ -84723,7 +84864,7 @@ const TUTC = [
         h: 'Erfahrung und Kombinieren',
         el: '#opts',
         t: () =>
-          'Regimenter sammeln in jeder Schlacht <b>Erfahrung</b> und bekommen damit Sterne: ★ meist schon nach der 1. Schlacht, ★★ nach der 4., ★★★ nach der 8. Zwei <b>verschiedene</b> Regimenter mit Stern ergeben – wenn es ein Rezept gibt – eine stärkere Einheit der nächsten Stufe, die nur einen Platz auf dem Feld braucht; sie beginnt wieder ohne Stern. Auch das steht unter „Jetzt möglich“.'
+          'Regimenter sammeln in jeder Schlacht <b>Erfahrung</b> und bekommen damit Sterne: ★ meist schon nach der 1. Schlacht, ★★ nach der 4., ★★★ nach der 8. Zwei <b>verschiedene</b> Regimenter mit Stern ergeben – wenn es ein Rezept gibt – eine stärkere Einheit der nächsten Stufe, die nur einen Platz auf dem Feld braucht; sie beginnt wieder ohne Stern. Für Stufe 2 brauchst du dazu einen <b>Nebenstein</b> aus dem Lager – einen Rohstoff, den dein Volk sonst selten braucht; welchen, steht am Knopf. Auch das steht unter „Jetzt möglich“.'
       },
       {
         h: 'Weitere Reiter',

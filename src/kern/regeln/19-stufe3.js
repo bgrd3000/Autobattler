@@ -16,7 +16,7 @@ const S3Q = { ab: 5, ki: 0.35 };
    güte. Je nach Stufe“; Multiple-Choice: „Bonus = Steingüte“): die Einheit bekommt je Gütestufe des Steins über S3G.ab
    S3G.je Punkte Güte (◆) dazu, höchstens S3G.max – also Güte 1/2/3 → +1/+2/+3. Doc: claude/stein-guete-einheit.md */
 const S3G = { ab: 0, je: 1, max: 10 };
-const s3Bonus = st => (st && st.type === 'st' ? Math.max(0, stQ(st) - S3G.ab) * S3G.je : 0),
+const s3Bonus = st => (st && st.type === 'st' && RES[st.k] && RES[st.k].el ? Math.max(0, stQ(st) - S3G.ab) * S3G.je : 0),
   s3Guete = (q, st) => Math.min(S3G.max, Math.max(q || 0, (q || 0) + s3Bonus(st))),
   /* kurzer Hinweis für Knöpfe und Einträge: „Güte 3: +2 ◆“ */
   /* Regel in Worten: „je Gütestufe des Steins ein Punkt“ (bzw. „über 1“) */

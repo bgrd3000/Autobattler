@@ -63,8 +63,13 @@ function treeStock(f) {
 function treePlan(t, A, L) {
   if (A[t] > 0) return A[t]--, [{ t, s: 'army' }];
   if (U[t].par) {
-    const ch = U[t].par.map(p => treePlan(p, A, L));
-    return [...ch.flat(), { t, s: ch.every(c => c[c.length - 1].s === 'army') ? 'ready' : 'todo' }];
+    const ch = U[t].par.map(p => treePlan(p, A, L)),
+      /* Stufe 2: der Nebenstein (19-nebenstein.js) gehört zum Kombinieren */
+      nb = kombiNeben(t) ? U[t].neben : '',
+      miss = {};
+    if (nb && L[nb] > 0) L[nb]--;
+    else if (nb) miss[nb] = 1;
+    return [...ch.flat(), { t, s: ch.every(c => c[c.length - 1].s === 'army') && !miss[nb] ? 'ready' : 'todo', miss }];
   }
   const miss = {};
   treeNeed(t).forEach(k => (L[k] > 0 ? L[k]-- : (miss[k] = (miss[k] || 0) + 1)));
@@ -77,12 +82,12 @@ function treeStones(t) {
     A[x] > 0
       ? (A[x]--, treeNeed(x).map(k => ({ k, s: 'army' })))
       : U[x].par
-        ? U[x].par.flatMap(walk)
+        ? [...U[x].par.flatMap(walk), ...(kombiNeben(x) ? [{ k: U[x].neben, s: mine && L[U[x].neben] > 0 && L[U[x].neben]-- ? 'have' : mine ? 'miss' : '' }] : [])]
         : treeNeed(x).map(k => ({ k, s: mine && L[k] > 0 && L[k]-- ? 'have' : mine ? 'miss' : '' }));
   return walk(t);
 }
-/* Eigene Fähigkeiten einer Einheit (ohne Grundarten wie Fernkampf, Reiterei, Disziplin, Kombi-Bonus) */
-const TRSKIP = /^(Kombi-Bonus|Fernkampf|Schuss|Disziplin|Plänkler|Reiterei)/;
+/* Eigene Fähigkeiten einer Einheit (ohne Grundarten wie Fernkampf, Reiterei, Disziplin, Kombi-Bonus, Nebenstein) */
+const TRSKIP = /^(Kombi-Bonus|Fernkampf|Schuss|Disziplin|Plänkler|Reiterei|Nebenstein)/;
 /* Im Knoten ist wenig Platz: von „Rolle Schützen“ bleibt nur „Schützen“ (das Wort „Rolle“ steht in der Einheitenkarte) */
 const treeAb = t =>
   abilList(U[t])
@@ -213,7 +218,7 @@ const treeNode = (t, x, y, w, on, st, inl) => {
   const mk = markN(t),
     ab = treeAb(t),
     cls = `tnode${inl ? ' inl' : ''}${TREE.sel === t ? ' sel' : on && !on.has(t) ? ' dim' : ''}${mk ? ' mk' : ''}${st[t] ? ' s-' + st[t] : ''}`;
-  return `<button class="${cls}" data-tu="${t}"${inl ? '' : ` style="left:${x}px;top:${y}px;width:${w}px"`}><span class="ti">${tokSVG(t, 0, 1, '')}</span><span class="tt"><span class="tn">${mk ? bmSVG() + (mk > 1 ? `<b class="tnc">${mk}×</b> ` : ' ') : ''}${U[t].n}</span>${ab.length ? `<span class="tab">${ab.join(' · ')}</span>` : ''}${treeDots(t)}</span>${TRBADGE[st[t]] ? `<span class="tbg">${TRBADGE[st[t]]}</span>` : ''}${U[t].needEl && RES[U[t].needEl] ? `<span class="tel" title="braucht einen ${RES[U[t].needEl].n}-Stein">${gemSVG({ type: 'st', k: U[t].needEl, q: 1 })}</span>` : ''}</button>`;
+  return `<button class="${cls}" data-tu="${t}"${inl ? '' : ` style="left:${x}px;top:${y}px;width:${w}px"`}><span class="ti">${tokSVG(t, 0, 1, '')}</span><span class="tt"><span class="tn">${mk ? bmSVG() + (mk > 1 ? `<b class="tnc">${mk}×</b> ` : ' ') : ''}${U[t].n}</span>${ab.length ? `<span class="tab">${ab.join(' · ')}</span>` : ''}${treeDots(t)}</span>${TRBADGE[st[t]] ? `<span class="tbg">${TRBADGE[st[t]]}</span>` : ''}${RES[kombiStein(t)] ? `<span class="tel" title="braucht ${kombiSteinTxt(t)}">${gemSVG({ type: 'st', k: kombiStein(t), q: 1 })}</span>` : ''}</button>`;
 };
 function treeMain(f, W) {
   const { cols, used, y } = treeLayout(f),
@@ -295,7 +300,7 @@ function treeInfo(f) {
     : '';
   const mk = markN(t),
     lv = TREE.lv;
-  return `<div class="tinf"><div class="tinh"><span class="ti">${tokSVG(t, 0, 1, '')}</span><div><strong>${T.n}</strong> <span class="tag">Stufe ${T.tier}</span><p>${from}${to}</p><p>${treeStoneTxt(t)}</p>${typeof bpNeed === 'function' && S && S.fac === f ? bpNeed(t) : T.needEl && RES[T.needEl] ? `<em class="bpn">braucht ${RES[T.needEl].n}-Stein</em>` : ''}</div>${
+  return `<div class="tinf"><div class="tinh"><span class="ti">${tokSVG(t, 0, 1, '')}</span><div><strong>${T.n}</strong> <span class="tag">Stufe ${T.tier}</span><p>${from}${to}</p><p>${treeStoneTxt(t)}</p>${typeof bpNeed === 'function' && S && S.fac === f ? bpNeed(t) : RES[kombiStein(t)] ? `<em class="bpn">braucht ${kombiSteinTxt(t)}</em>` : ''}</div>${
     mk
       ? `<span class="bmcnt" role="group" aria-label="Armeeliste: ${mk} vorgemerkt"><button class="btn" data-tc="${t}:${mk - 1}" aria-label="eins weniger">−</button><span class="bmn">${bmSVG()} <b>${mk}×</b> auf der Liste</span><button class="btn" data-tc="${t}:${mk + 1}"${mk >= MARKMAX ? ' disabled' : ''} aria-label="eins mehr">+</button></span>`
       : `<button class="btn bmbtn" data-tb="${t}">${bmSVG()} ${S && S.fac === f && armyCount(t) ? 'Noch eins auf die Armeeliste' : 'Auf die Armeeliste'}</button>`

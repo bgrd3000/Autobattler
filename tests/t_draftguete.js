@@ -32,7 +32,7 @@ chk(q==='2,2,4','KI veredelt drei Rohstoffe der Güte 3 zu Güte 4, Paare bleibe
 chk(ai.stash.filter(o=>o.k===RK[1]).length===2,'andere Sorte unverändert');
 const b={stash:[...Array(9)].map(()=>({type:'st',k,q:2}))};aiVeredeln(b);
 chk(b.stash.length===1&&b.stash[0].q===4,'neun gleiche Güte 2 → drei Güte 3 → eine Güte 4');
-chk(/aiVeredeln\(ai\)/.test(aiBuild.toString()),'aiBuild ruft das Veredeln auf');
+chk(/aiVeredeln\(ai\)/.test((HUELLEN.aiBuild ? HUELLEN.aiBuild.kern : aiBuild).toString()),'aiBuild ruft das Veredeln auf');
 }
 // Draft-Kacheln in der Farbe ihres Steins (Florens, 10.12., claude/draft-steinfarben.md)
 {

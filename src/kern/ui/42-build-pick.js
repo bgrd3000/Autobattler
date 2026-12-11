@@ -77,9 +77,9 @@ function bpEntry(t, i0, j0, mark) {
     hs = bpHeer(t);
   return `<div class="opt bopt${mark ? ' bm' : ''}${hs.cls}${bpOffen(key)}" data-ro="${roleOf({ t })}" role="button" tabindex="0" data-a="pkb" data-v="${i},${j}"${hs.cls ? ' aria-disabled="true"' : ''}>${oiT(t)}<span>${U[t].cre ? 'Beschwören' : 'Bauen'}: ${U[t].n} ${hs.note}${bpZeile(key, `<em class="bps">${bpSym(t, S.stash[i], 0, multi[0])}${bpPlus(bpSym(t, S.stash[j], 1, multi[1]))}${ex >= 0 ? bpPlus(bpSym(t, S.stash[ex], -1)) : ''}</em>`, q)}${bpMehr(key, prevBuild(t, q))}</span></div>`;
 }
-/* Seltener Element-Stein, den eine Kombination verbraucht (needEl, 19-volk.js) – deutlich im Eintrag:
-   Symbol, Name und ob er im Lager liegt (Florens, 2.12.). Ohne needEl leer. */
-const bpNeedKey = k => (U[k] && U[k].needEl && RES[U[k].needEl] ? U[k].needEl : ''),
+/* Stein, den eine Kombination verbraucht – Element-Stein (needEl, Stufe 3) oder Nebenstein (neben, Stufe 2,
+   19-nebenstein.js) – deutlich im Eintrag: Symbol, Name und ob er im Lager liegt (Florens, 2.12.). Ohne Stein leer. */
+const bpNeedKey = k => (RES[kombiStein(k)] ? kombiStein(k) : ''),
   bpNeedHas = k => !bpNeedKey(k) || S.stash.some(s => s && s.type === 'st' && s.k === bpNeedKey(k));
 function bpNeed(k, short) {
   const e = bpNeedKey(k);
@@ -88,7 +88,9 @@ function bpNeed(k, short) {
   const st = volkNeedSt(k, S.stash) || S.stash.find(s => s && s.type === 'st' && s.k === e) || { type: 'st', k: e, q: 1 },
     ok = bpNeedHas(k),
     bn = ok ? s3BonusTxt(st) : '';
-  return `<em class="bpn ${ok ? 'ok' : 'miss'}${short ? ' sh' : ''}" title="Braucht einen ${esc(RES[e].n)}-Stein aus dem Lager (wird verbraucht; die Einheit bekommt ${s3RegelTxt()})">${gemSVG(st)}<b>${short ? '' : 'braucht '}${RES[e].n}-Stein</b><u>${ok ? '✓ im Lager' : '✕ fehlt'}${bn ? ` · ${bn}` : ''}</u></em>`;
+  const nb = kombiNeben(k),
+    tt = nb ? `Braucht ${esc(RES[e].n)} als Nebenstein aus dem Lager (wird verbraucht, die Güte zählt nicht)` : `Braucht einen ${esc(RES[e].n)}-Stein aus dem Lager (wird verbraucht; die Einheit bekommt ${s3RegelTxt()})`;
+  return `<em class="bpn ${ok ? 'ok' : 'miss'}${short ? ' sh' : ''}" title="${tt}">${gemSVG(st)}<b>${nb ? `${short ? '' : 'Nebenstein '}${RES[e].n}` : `${short ? '' : 'braucht '}${RES[e].n}-Stein`}</b><u>${ok ? '✓ im Lager' : '✕ fehlt'}${bn ? ` · ${bn}` : ''}</u></em>`;
 }
 /* Güte eines Platzes weiterschalten */
 function bpCycle(v) {

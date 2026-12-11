@@ -10,6 +10,10 @@ regVolkTeil('or', {
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   stufe3stein: { oGS: 'B', oKJ: 'B', oRO: 'F' },
   einzigartig: 'oRO',
+  /* Nebenstein je Stufe-2-Kombination (19-nebenstein.js): ein Rohstoff, den das Volk sonst wenig nutzt; er wird beim
+     Kombinieren verbraucht (e Eisen, h Holz, l Leder, o Pferde, n Hanf, t Stein, p Pulver, k Kristall, a Arkan,
+     u Kräuter, c Knochen, s Silber) */
+  nebenstein: { oRF: 'c', oLS: 'h', oPA: 'a', oBU: 't', oAR: 'n' },
   /* Heer-Regel (19-volk.js: heerSperre, standZahl; Florens, 10.12., Skizze: „Nur 1 Ritter / 2 Fußvolk, 1 Knappe / Ritter“,
      Multiple-Choice: wirkt beim Bauen und Kombinieren; Ritter = alle Ritter samt Ritter zu Fuß, Knappen = leichte Reiter) */
   heerregel: {

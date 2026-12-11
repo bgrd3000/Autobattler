@@ -43,6 +43,8 @@
   /* Kombinieren mit ★: das neue Regiment beginnt bei 0 */
   b.xp = 2;
   b.s = 2;
+  /* Stufe 2 braucht einen Nebenstein (19-nebenstein.js) */
+  if (U[tc].neben) S.stash.push({ type: 'st', k: U[tc].neben, q: 1 });
   S.selU = [a.uid, b.uid];
   combineA();
   chk(a.t === tc && !S.units.includes(b) && a.s === 1 && !a.xp, 'beide mit ★: Kombinieren geht, Ergebnis ohne Stern und Erfahrung');

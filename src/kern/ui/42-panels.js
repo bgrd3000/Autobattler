@@ -156,7 +156,7 @@ function actButtons(B, su) {
         const hs = heerSperre(S.fac, S.units, [...S.units.filter(u => u !== a && u !== c), { t: k }]);
         if (hs) b.push(btn('x', `Kombinieren → ${U[k].n}`, true), `<p class="prev">${hs}</p>`);
         else b.push(
-          btn('combineA', `Kombinieren → ${U[k].n}${U[k].needEl ? ` + ${RES[U[k].needEl].n}-Stein${s3BonusTxt(volkNeedSt(k, S.stash)) ? ` (${s3BonusTxt(volkNeedSt(k, S.stash))})` : ''}` : ''}${volkSperre(k, S.stash) ? ' (einzigartig – schon im Heer)' : ''}`, !volkNeedOk(k, S.stash)),
+          btn('combineA', `Kombinieren → ${U[k].n}${U[k].needEl ? ` + ${RES[U[k].needEl].n}-Stein${s3BonusTxt(volkNeedSt(k, S.stash)) ? ` (${s3BonusTxt(volkNeedSt(k, S.stash))})` : ''}` : ''}${kombiNeben(k) ? ` + ${RES[U[k].neben].n} (Nebenstein)` : ''}${volkSperre(k, S.stash) ? ' (einzigartig – schon im Heer)' : ''}`, !volkNeedOk(k, S.stash)),
           `<p class="prev">→ ${prevComb(a, c, k)} Eigene Fähigkeit: ${ownAb(k)}</p>`
         );
       } else b.push(btn('x', 'Keine Kombination', true));
@@ -358,8 +358,8 @@ function buildOpts(B, prs) {
       ...op
     ];
     /* Gegenstände anlegen und Charaktere zuweisen: im Reiter „Armeelager“ (42-armeelager.js) */
-    /* Stufe 3 der neuen Völker braucht einen Element-Stein (19-volk.js): nennen, ohne ihn gesperrt */
-    const pkNeed = p => p.k === 'c' && U[p.res].needEl && RES[U[p.res].needEl];
+    /* Stufe 3 braucht einen Element-Stein, Stufe 2 einen Nebenstein (19-volk.js, 19-nebenstein.js): nennen, ohne ihn gesperrt */
+    const pkNeed = p => p.k === 'c' && RES[kombiStein(p.res)];
     /* dieselbe Kombination nur einmal (Fehlerrunde 10.12.: A + B und B + A standen doppelt) – freie Paare vor
        gesperrten (Bewährt, 42-bewaehrt.js), damit die nutzbare Möglichkeit stehen bleibt */
     const frei = p => (typeof bewOpt === 'function' && bewOpt(p).cls ? 1 : 0);
