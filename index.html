@@ -17436,7 +17436,7 @@ const USEN = {
   ward: v => `Steinhaut: beim ersten Treffer +${v} Rüstung für 8 s`,
   haste: v => `Eiltrank: zu Beginn ${v} % schneller für 10 s`,
   rally: () => 'Mutelixier: die erste verpatzte Mutprobe gilt als bestanden',
-  fire: v => `Feuerrolle: einmal ein Feuerball auf den ersten Gegner in 30 Schritt (${v} Schaden im Umkreis von 5)`,
+  fire: v => `Feuerbuch: einmal ein Feuerball auf den ersten Gegner in 30 Schritt (${v} Schaden im Umkreis von 5)`,
   frost: v => `Frostrolle: einmal ein Eisstoß auf den ersten Gegner in 30 Schritt (${v} Schaden, erstarren 2 s)`
 };
 
@@ -17875,10 +17875,10 @@ const paarName = k => [...k].sort((a, b) => 'fibrd'.indexOf(a) - 'fibrd'.indexOf
    Welche Wirkung ein Trank aus Kräutern hat (forgeDef, 17-forge.js → kzWahl):
      1. ein seltener Stein dabei → sein Zauber (der stärkste seltene Stein geht vor),
      2. sonst zwei verschiedene Grundsteine → der Zauber des Paars (die zwei stärksten),
-     3. sonst wie bisher der Trank des Grundsteins (FORGE.potion: Heil-, Eil-, Wut-, Steinhauttrank, Feuerrolle).
+     3. sonst wie bisher der Trank des Grundsteins (FORGE.potion: Heil-, Eil-, Wut-, Steinhauttrank, Feuerbuch).
    Würfe je Schlacht nach Güte des Werkstoffs (KZ.wurf): 1, ab Güte 4 zwei, bei Güte 6 drei; zwischen zwei Würfen KZ.cd Sekunden.
    Etwa je zur Hälfte Zauber und Tränke (Florens, 4.12., 22:24: „Es sollten etwa hälfte Zauber, hälfte Tränke entstehen.
-   Evtl. Noch weitere tränke entwerfen."): 12 Zauber (6 seltene Steine, 5 Paare, Feuerrolle), 12 Tränke (3 seltene Steine,
+   Evtl. Noch weitere tränke entwerfen."): 12 Zauber (6 seltene Steine, 5 Paare, Feuerbuch), 12 Tränke (3 seltene Steine,
    5 neue aus Paaren, 4 alte aus einem Grundstein).
    Wirkung in der Schlacht: 21-zauber.js (zbCast, zbTick). Daten je Wirkung (KZS): art, n Name, v Stärke je Basis, max, d Text. */
 
@@ -17972,7 +17972,7 @@ function kzWahl(P, basis) {
 for (const k in KZS) USEN[k] = v => `${KZS[k].n}: ${KZS[k].d(v)}`;
 Object.assign(USEN, {
   heal: v => `Heiltrank: wenn das Regiment unter 40 % fällt, heilt er ${v} % der LP`,
-  fire: v => `Feuerrolle: ein Feuerball auf den ersten Gegner in 30 Schritt (${v} Schaden im Umkreis von 5)`,
+  fire: v => `Feuerbuch: ein Feuerball auf den ersten Gegner in 30 Schritt (${v} Schaden im Umkreis von 5)`,
   frost: v => `Frostrolle: ein Eisstoß auf den ersten Gegner in 30 Schritt (${v} Schaden, erstarren 2 s)`,
   rage: v => `Wuttrank: im Nahkampf +${v} Angriff für 8 s`,
   ward: v => `Steinhaut: wird das Regiment getroffen, +${v} Rüstung für 8 s`,
@@ -17980,6 +17980,102 @@ Object.assign(USEN, {
 });
 /* Würfe je Schlacht als Zusatz zur Beschreibung */
 const kzWurfTxt = x => (x > 1 ? ` · ${x}-mal je Schlacht` : '');
+
+/* Autobattler · Gestalt der Tränke und Zauber aus Kräutern: Name und Sprüche passen zum Bild (Florens, 11.12., 16:36:
+   „die tränke und Sprüche müssen ja nach art des gegenstandes anders heißen. ein buch, das einen zauber wirkt, und so
+   aussieht, muss ein buch sein. die kommentare der charaktere entsprechend anpassen.“)
+   Jede Wirkung (KZS bzw. FORGE.potion, 17-kraeuter.js) hat ein Bild in css/ui/kraeuter.png (KZSPR, 40-kraeuterspr.js) –
+   KZART sagt, welche Gestalt dieses Bild zeigt (Buch, Schriftrolle, Runenstein, Trank, Gift, Krug). Die Gestalt gibt:
+     fn      Grundname je Güte des Werkstoffs 1–6 mit Geschlecht (wie GRUPPEN.c.schmiede.fn) – daraus nameMod wie bisher,
+             z. B. „Glühender Foliant der Gezeiten“ statt „Glühendes Elixier der Gezeiten“
+     stimmen Sätze des Trägers beim Ausrüsten (42-stimmen.js, kzStimmen)
+   Neue Wirkung: Bild im Zuordner, dann hier eine Zeile in KZART (t_kraeuter_form prüft, dass keine fehlt).
+   Neue Gestalt: Block in KZFORM. Der Name wird nach forgeDef gesetzt (Hülle) – Rezept-Artefakte behalten ihren Namen. */
+const KZFORM = {
+  trank: {
+    n: 'Trank',
+    fn: GRUPPEN.c.schmiede.fn,
+    stimmen: [...GRUPPEN.c.stimmen, 'Ein Schluck im richtigen Moment.']
+  },
+  gift: {
+    n: 'Gift',
+    fn: [['Giftfläschchen', 'n'], ['Giftphiole', 'f'], ['Schlangengift', 'n'], ['Basiliskengift', 'n'], ['Drachengift', 'n'], ['Mantikorgift', 'n']],
+    stimmen: ['Auf die Klinge damit – nicht in den Becher!', 'Vorsicht, das frisst sich durch Leder.', 'Ein Tropfen, und sie spüren es lange.']
+  },
+  krug: {
+    n: 'Krug',
+    fn: [['Krug', 'm'], ['Steinkrug', 'm'], ['Kriegskrug', 'm'], ['Ahnenkrug', 'm'], ['Heldenkrug', 'm'], ['Götterkrug', 'm']],
+    stimmen: ['Ein kräftiger Schluck vor dem Sturm.', 'Wer daraus trinkt, weicht nicht.', 'Schwer – aber was drin ist, wärmt.']
+  },
+  buch: {
+    n: 'Buch',
+    fn: [['Büchlein', 'n'], ['Zauberbuch', 'n'], ['Foliant', 'm'], ['Grimoire', 'n'], ['Kodex', 'm'], ['Weltenbuch', 'n']],
+    stimmen: ['Ein Buch voller Macht – heute Nacht lese ich darin.', 'Die Seiten sind warm. Seltsam.', 'Wer hat das geschrieben? Und mit welcher Tinte?']
+  },
+  rolle: {
+    n: 'Schriftrolle',
+    fn: [['Schriftrolle', 'f'], ['Zauberrolle', 'f'], ['Runenrolle', 'f'], ['Bannrolle', 'f'], ['Siegelrolle', 'f'], ['Himmelsrolle', 'f']],
+    stimmen: ['Einmal laut verlesen – mehr braucht es nicht.', 'Vorsichtig entrollen, das Siegel ist alt.', 'Die Worte glühen fast auf dem Pergament.']
+  },
+  rune: {
+    n: 'Runenstein',
+    fn: [['Runenstein', 'm'], ['Zauberrune', 'f'], ['Bannrune', 'f'], ['Meisterrune', 'f'], ['Ahnenrune', 'f'], ['Urrune', 'f']],
+    stimmen: ['Ein Runenstein. Er summt in der Hand.', 'Zerbrich ihn, und der Sturm bricht los.', 'Die Zeichen glühen schon.']
+  }
+};
+/* Gestalt je Wirkung – so, wie ihr Bild in css/ui/kraeuter.png aussieht */
+const KZART = {
+  /* Zauber */
+  sturmfeuer: 'rune',
+  lava: 'rolle',
+  tiefe: 'rolle',
+  eissturm: 'rolle',
+  blitz: 'rolle',
+  fire: 'buch',
+  hoellenfeuer: 'buch',
+  licht: 'buch',
+  steinhagel: 'buch',
+  leere: 'buch',
+  geist: 'buch',
+  tod: 'buch',
+  /* Tränke */
+  klingengift: 'gift',
+  standhaft: 'krug',
+  rage: 'trank',
+  blut: 'trank',
+  heal: 'trank',
+  haste: 'trank',
+  regen: 'trank',
+  zaeh: 'trank',
+  leben: 'trank',
+  zeit: 'trank',
+  sturmlauf: 'trank',
+  ward: 'trank'
+};
+/* Gestalt eines Gegenstands (Kennung) bzw. einer Wirkung; ohne Eintrag: Trank */
+const kzFormK = k => KZART[k] || 'trank';
+const kzFormVon = r => {
+  const R = RELI[r];
+  return R && R.use ? KZFORM[kzFormK(R.use.k)] : null;
+};
+/* Sätze beim Ausrüsten (42-stimmen.js): null = keine eigenen, dann die der Gruppe */
+const kzStimmen = r => {
+  const F = kzFormVon(r);
+  return F ? F.stimmen : null;
+};
+/* Name nach Gestalt: nach dem Anlegen in forgeDef (17-forge.js) den Grundnamen tauschen */
+forgeDef = huelle('forgeDef', forgeDef, function (weiter, id) {
+  const neu = !Object.prototype.hasOwnProperty.call(RELI, id),
+    r = weiter(id),
+    R = r && RELI[r];
+  if (!neu || !R || R.sl !== 'c' || !R.use || R.fx.art) return r;
+  const P = fgParse(r),
+    F = KZFORM[kzFormK(R.use.k)],
+    [base, g] = F.fn[Math.min(F.fn.length, Math.max(1, P.wq)) - 1];
+  R.n = nameMod(base, g, R.fx.top);
+  R.form = kzFormK(R.use.k);
+  return r;
+});
 
 /* Autobattler · Artefakt-Rezepte der Schmiede (früher „Geheimrezepte“; Florens, 2.12., 23:22: ≈ 40 Mischungen, Gerüchte +
    Rezeptbuch – seit 9.12., Auftrag A „Schmiede überarbeiten“, Multiple-Choice „40 Geheimrezepte + 9 neue“: **ohne Glück**).
@@ -65115,9 +65211,9 @@ function rulesHTML() {
         `<b>Kritische Treffer:</b> Einheiten und Waffen mit „Krit“ richten mit der angegebenen Chance doppelten Schaden an (nach Abzug der Rüstung). Auf dem Feld steht dann „Kritisch!“, im Kampflog „kritisch“. Krit haben z. B. ${CRITL()}, dazu Waffen wie das Sonnenschwert und die Diamantklingen.`,
         `<b>Talisman:</b> wirkt als Aura auf alle eigenen Regimenter im Umkreis von 12 (Angriff, Rüstung, Standhaftigkeit, Initiative; LP werden zu Heilung je Zug). Ring in der Farbe des Talismans.`,
         `<b>Artefakt:</b> Werte gehen an den Charakter selbst (Held), Fähigkeiten an sein Regiment.`,
-        `<b>Trank oder Zauber:</b> wirkt im passenden Moment von selbst – Heiltrank unter 40 % LP, Wut- und Steinhauttrank im Nahkampf bzw. beim Treffer, Eiltrank zu Beginn, Mutelixier bei einer verpatzten Mutprobe, Feuer- und Frostrolle und die meisten Zauber auf den ersten Gegner in 30 Schritt. <b>Wie oft:</b> nach Güte der Kräuter – Güte 1–3 einmal je Schlacht, 4–5 zweimal, 6 dreimal (mit ${typeof KZ !== 'undefined' ? KZ.cd : 6} s Pause dazwischen). Der Kampflog meldet jeden Einsatz.`,
+        `<b>Trank oder Zauber:</b> wirkt im passenden Moment von selbst – Heiltrank unter 40 % LP, Wut- und Steinhauttrank im Nahkampf bzw. beim Treffer, Eiltrank zu Beginn, Mutelixier bei einer verpatzten Mutprobe, Feuerbuch, Frostrolle und die meisten Zauber auf den ersten Gegner in 30 Schritt. <b>Wie oft:</b> nach Güte der Kräuter – Güte 1–3 einmal je Schlacht, 4–5 zweimal, 6 dreimal (mit ${typeof KZ !== 'undefined' ? KZ.cd : 6} s Pause dazwischen). Der Kampflog meldet jeden Einsatz.`,
         typeof KZS !== 'undefined'
-          ? `<b>Zauber und Tränke der Kräuter:</b> Was aus den Kräutern wird, bestimmen die Element-Steine – etwa je zur Hälfte ein <b>Zauber</b> (trifft den Feind) oder ein <b>Trank</b> (stärkt die eigenen). <b>Ein seltener Stein</b> gibt seine Wirkung (der stärkste zählt): ${Object.entries(KZ.rare).map(([e, k]) => `${EL[e].n} – ${KZS[k].n}`).join(', ')}. <b>Sonst ein Paar</b> verschiedener Grundsteine (die zwei stärksten): ${Object.entries(KZ.pair).map(([p, k]) => `${EL[p[0]].n} + ${EL[p[1]].n} – ${KZS[k].n}`).join(', ')}. <b>Nur ein Grundstein:</b> wie oben (Wasser Heiltrank, Luft Eiltrank, Feuer Wuttrank, Erde Steinhaut, Dunkelheit Feuerrolle). Die genaue Wirkung steht am Gegenstand.`
+          ? `<b>Zauber und Tränke der Kräuter:</b> Was aus den Kräutern wird, bestimmen die Element-Steine – etwa je zur Hälfte ein <b>Zauber</b> (trifft den Feind) oder ein <b>Trank</b> (stärkt die eigenen). <b>Ein seltener Stein</b> gibt seine Wirkung (der stärkste zählt): ${Object.entries(KZ.rare).map(([e, k]) => `${EL[e].n} – ${KZS[k].n}`).join(', ')}. <b>Sonst ein Paar</b> verschiedener Grundsteine (die zwei stärksten): ${Object.entries(KZ.pair).map(([p, k]) => `${EL[p[0]].n} + ${EL[p[1]].n} – ${KZS[k].n}`).join(', ')}. <b>Nur ein Grundstein:</b> wie oben (Wasser Heiltrank, Luft Eiltrank, Feuer Wuttrank, Erde Steinhaut, Dunkelheit Feuerbuch). Die genaue Wirkung steht am Gegenstand. Das Bild zeigt die Gestalt – Buch, Schriftrolle, Runenstein, Trank, Gift oder Krug –, und danach heißt der Gegenstand auch.`
           : ''
       ])
     ) +
@@ -72684,7 +72780,9 @@ const bkItem = (sl, q, r) => {
   if (R.leg) return 'Ein Artefakt! ' + bkPick(BARK.slot.a);
   if ((q || 2) >= 5 && zufallBild() < 0.6) return bkPick(BARK.q.hi);
   if ((q || 2) <= 1 && zufallBild() < 0.6) return bkPick(BARK.q.lo);
-  return bkPick(BARK.slot[sl] || BARK.slot.t);
+  /* Trank oder Zauber: Sätze nach Gestalt – Buch, Schriftrolle, Gift … (17-kraeuter-form.js) */
+  const G = sl === 'c' && typeof kzStimmen === 'function' ? kzStimmen(r) : null;
+  return bkPick(G || BARK.slot[sl] || BARK.slot.t);
 };
 /* Art eines Charakters für seine Sätze */
 const bkLead = ch => {
