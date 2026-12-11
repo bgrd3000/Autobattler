@@ -1170,8 +1170,8 @@ tab MAPS 243 Der Schattenbrunnen 88536c5309d1
 tab MAPS 244 Der Schattenbrunnen 795f59a24254
 tab MAPS 245 Das Tor von Wrack 3974da89e029
 tab MAPS 246 Das Tor von Wrack f7ac8ae8bcbf
-tab MAPS 247 Die Unterstadt von Wrack 69862f156d03
-tab MAPS 248 Die Unterstadt von Wrack b72a7e09306b
+tab MAPS 247 Die Unterstadt von Wrack 697f3cbaee20
+tab MAPS 248 Die Unterstadt von Wrack 6cc9efd3c7ac
 tab MAPS 249 Die Mauern von Wrack bbe9254fab83
 tab MAPS 250 Die Mauern von Wrack cb57278584c8
 tab MAPS 251 Der Prismatische Turm 8f8585cd16ac

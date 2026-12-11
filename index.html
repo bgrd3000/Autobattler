@@ -25786,28 +25786,30 @@ regSchauplatz({
   schau: 'wrack-unterstadt',
   n: 'Die Unterstadt von Wrack',
   nd: 'der Unterstadt von Wrack',
-  d: 'Hier stehen die Häuser dicht an dicht, dahinter Höfe mit Schuppen und Wäscheleinen. Zwei gepflasterte Straßen kreuzen sich auf dem Marktplatz, sonst gibt es nur Gassen. Reiterei hat es hier schwer.',
+  d: 'Hier stehen die Häuser dicht an dicht, dahinter Höfe mit Schuppen und Wäscheleinen. Zwei breite Straßen kreuzen sich auf dem Marktplatz, dazu gibt es zwei kleine Plätze und viele Gassen. Reiterei hat es hier schwer.',
   marks: [
     ['pflaster_arm', 40, 50, 40, 0, 50],
-    ['pflaster_buerger', 40, 50, 5, 0, 50],
-    ['pflaster_buerger', 40, 50, 40, 0, 4],
-    ['pflaster_buerger', 40, 50, 11, 0, 9],
+    ['pflaster_buerger', 40, 50, 7, 0, 50],
+    ['pflaster_buerger', 40, 50, 40, 0, 5],
+    ['pflaster_buerger', 40, 50, 12, 0, 10],
     ['brunnen', 40, 50, 2.2],
     ...mirM(
-      ['block_arm', 9, 7, 8, 0, 6],
-      ['block_arm', 27, 7, 7, 0, 6],
-      ['block_arm', 9, 25, 8, 0, 6],
-      ['block_arm', 27, 26.5, 7, 0, 4.5],
-      ['block_arm', 11.5, 39, 10.5, 0, 5],
-      ['block_arm', 29.5, 40, 4.5, 0, 4],
-      ['block_arm', 53, 8, 7, 0, 7],
-      ['block_arm', 71, 6, 8, 0, 5],
-      ['block_arm', 71, 21, 8, 0, 7],
-      ['block_arm', 52.5, 25, 6.5, 0, 6],
-      ['block_arm', 63.5, 39, 15.5, 0, 5],
-      ['markt', 33, 45, 4, 0, 2.2],
-      ['karren', 27, 18.5, 1],
-      ['stadtbaum', 27, 20.5, 1]
+      /* zweiter, kleinerer Platz mit Markt und Brunnen zwischen den Gassen */
+      ['pflaster_buerger', 25.5, 26, 7, 0, 7],
+      ['markt', 25.5, 24.5, 5, 0, 3.5],
+      ['brunnen', 25.5, 30.5, 1.6],
+      ['block_arm', 8, 6.5, 7, 0, 5.5],
+      ['block_arm', 25.5, 6.5, 6.5, 0, 5.5],
+      ['block_arm', 8, 24.5, 7, 0, 5.5],
+      ['block_arm', 11.5, 39.5, 10.5, 0, 4.5],
+      ['block_arm', 54.5, 7, 6.5, 0, 6],
+      ['block_arm', 72, 6, 7, 0, 5],
+      ['block_arm', 72, 22, 7, 0, 6],
+      ['block_arm', 54, 24, 6, 0, 6],
+      ['block_arm', 65.5, 39.5, 13.5, 0, 4.5],
+      ['markt', 31, 43.5, 4, 0, 2.2],
+      ['karren', 17, 15.5, 1],
+      ['stadtbaum', 17, 19.5, 1]
     )
   ]
 });

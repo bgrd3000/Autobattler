@@ -14,7 +14,7 @@
   const i = schauIndex('wrack-unterstadt'),
     M = MAPS[i],
     blk = M.marks.find(m => m[0] === 'block_arm');
-  chk(blk && blk.length === 6 && Math.abs(blk[5] / blk[3] - 6 / 8) < 1e-9, 'Unterstadt: Block hat zy, im gleichen Maß skaliert wie z');
+  chk(blk && blk.length === 6 && Math.abs(blk[5] / blk[3] - 5.5 / 7) < 1e-9, 'Unterstadt: Block hat zy, im gleichen Maß skaliert wie z');
   const gb = MAPS[schauIndex('wrack-unterstadt', true)].marks.find(m => m[0] === 'block_arm');
   chk(gb && Math.abs(gb[5] - blk[5] * MAPK) < 1e-9, 'große Fassung: zy mit gespreizt');
   const m = mkMap(i);
@@ -39,5 +39,5 @@
   let dorf = 0;
   for (let k = 0; k < GW * GH; k++) if (R.ter[k] === TC.village) dorf++;
   const q = dorf / (GW * GH);
-  chk(q > 0.45 && q < 0.75, 'Unterstadt zu ' + Math.round(q * 100) + ' % bebaut (45–75 %)');
+  chk(q > 0.25 && q < 0.4, 'Unterstadt zu ' + Math.round(q * 100) + ' % bebaut (25–40 %, Florens 11.12.: „Etwas lockerer“)');
 }
