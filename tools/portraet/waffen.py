@@ -11,7 +11,7 @@ Aufruf:  python3 tools/portraet/waffen.py [bild.png]"""
 import math, os, sys
 
 N = 48
-CX = 38.0  # Schaftmitte
+CX = 37.5  # Schaftmitte
 
 
 def vieleck(g, pts, ch='M'):
@@ -42,11 +42,12 @@ def kreis(g, cx, cy, r, ch):
                 g[(x, y)] = ch
 
 
-def schaft(g, y0, y1, breite=2, ch='W'):
-    x0 = int(CX - breite / 2)
+def schaft(g, y0, y1, breite=3, ch='W'):
+    x0 = int(round(CX - breite / 2))
     rechteck(g, x0, y0, x0 + breite - 1, y1, ch)
-    for y in range(y0, y1 + 1, 7):  # Maserung/Wicklung
+    for y in range(y0 + 3, y1 + 1, 6):  # Maserung/Wicklung
         g[(x0, y)] = 'k'
+        g[(x0 + breite - 1, y + 1)] = 'k'
 
 
 def grat(g, wahl=None):
@@ -54,7 +55,7 @@ def grat(g, wahl=None):
     for (x, y), ch in list(g.items()):
         if ch != 'M' or (wahl and (x, y) not in wahl):
             continue
-        reihe = sorted(xx for (xx, yy), c in g.items() if yy == y and c in 'Mmn' and abs(xx - x) < 8)
+        reihe = sorted(xx for (xx, yy), c in g.items() if yy == y and c in 'Mmn' and abs(xx - x) < 10)
         if not reihe:
             continue
         mitte = (reihe[0] + reihe[-1]) / 2
@@ -72,15 +73,21 @@ def umriss(g):
                 g[p] = 'o'
 
 
-def schwert(g, oben=8, unten=31, b=3):
-    x0 = int(CX - b / 2)
-    vieleck(g, [(CX, oben - 2), (x0 + b, oben + 1), (x0 + b, unten + 1), (x0, unten + 1), (x0, oben + 1)])
+# Größen (Florens, 11.12.: „nochmal Waffen (alle zu klein)“): Klingen 5–6 breit, Köpfe bis an den Bildrand, Schaft 3
+def schwert(g, oben=6, unten=30, b=5):
+    x0 = CX - b / 2
+    vieleck(g, [(CX, oben - 3), (x0 + b, oben + 1), (x0 + b, unten + 1), (x0, unten + 1), (x0, oben + 1)])
     grat(g)
-    rechteck(g, int(CX) - 4, unten + 1, int(CX) + 3, unten + 2, 'Y')
-    for x in (int(CX) - 4, int(CX) + 3):
+    for y in range(oben + 2, unten - 1):  # Hohlkehle
+        g[(int(CX), y)] = 'm'
+    rechteck(g, int(CX) - 6, unten + 1, int(CX) + 6, unten + 2, 'Y')
+    for x in (int(CX) - 6, int(CX) + 6):
         g[(x, unten + 2)] = 'y'
-    rechteck(g, int(CX) - 1, unten + 3, int(CX), unten + 7, 'k')
-    kreis(g, CX, unten + 9, 1.6, 'Y')
+        g[(x, unten)] = 'Y'
+    rechteck(g, int(CX) - 1, unten + 3, int(CX) + 1, unten + 8, 'k')
+    for y in range(unten + 4, unten + 9, 2):
+        g[(int(CX) + 1, y)] = 'W'
+    kreis(g, CX + 0.5, unten + 10.5, 2.2, 'Y')
 
 
 def w_schwert(g):
@@ -88,134 +95,140 @@ def w_schwert(g):
 
 
 def w_zweihaender(g):
-    schwert(g, oben=3, unten=31, b=4)
-    rechteck(g, int(CX) - 1, 34, int(CX), 41, 'k')
-    kreis(g, CX, 42.5, 1.8, 'Y')
+    schwert(g, oben=2, unten=30, b=6)
+    rechteck(g, int(CX) - 1, 33, int(CX) + 1, 42, 'k')
+    kreis(g, CX + 0.5, 44, 2.4, 'Y')
 
 
 def w_dolch(g):
-    schwert(g, oben=19, unten=30, b=3)
+    schwert(g, oben=15, unten=30, b=4)
 
 
 def w_axt(g):
-    schaft(g, 8, 46)
-    vieleck(g, [(39, 9), (43, 6), (46, 9), (46.5, 15), (44, 20), (39, 16)])
-    vieleck(g, [(37, 10), (34, 12), (37, 14)], 'm')
+    schaft(g, 6, 47)
+    vieleck(g, [(39, 7), (44, 2), (47.9, 6), (47.9, 19), (44, 24), (39, 18)])
+    vieleck(g, [(36, 9), (31, 12), (36, 15)], 'm')
     grat(g)
 
 
 def w_grossaxt(g):
-    schaft(g, 6, 46)
-    vieleck(g, [(39, 7), (43, 3), (46.5, 8), (46.5, 16), (43, 21), (39, 17)])
-    vieleck(g, [(37, 7), (33, 3), (29.5, 8), (29.5, 16), (33, 21), (37, 17)])
+    schaft(g, 4, 47)
+    vieleck(g, [(39, 6), (44, 1), (47.9, 6), (47.9, 19), (44, 24), (39, 18)])
+    vieleck(g, [(36, 6), (31, 1), (27.5, 6), (27.5, 19), (31, 24), (36, 18)])
     grat(g)
 
 
 def w_hammer(g):
-    schaft(g, 12, 46)
-    rechteck(g, 32, 6, 44, 12, 'M')
-    rechteck(g, 32, 8, 44, 8, 'Y')
-    rechteck(g, 32, 11, 44, 11, 'm')
+    schaft(g, 13, 47)
+    rechteck(g, 29, 4, 46, 13, 'M')
+    rechteck(g, 29, 7, 46, 7, 'Y')
+    rechteck(g, 29, 12, 46, 13, 'm')
     grat(g)
 
 
 def w_kriegshammer(g):
-    schaft(g, 8, 46)
-    rechteck(g, 34, 9, 41, 13, 'M')
-    vieleck(g, [(34, 10), (29, 11.5), (34, 13)], 'm')
-    vieleck(g, [(CX - 1, 9), (CX, 3), (CX + 1, 9)], 'M')
+    schaft(g, 6, 47)
+    rechteck(g, 33, 8, 43, 15, 'M')
+    vieleck(g, [(33, 9), (26, 11.5), (33, 14)], 'm')
+    vieleck(g, [(CX - 1.5, 8), (CX, 0), (CX + 1.5, 8)], 'M')
     grat(g)
 
 
 def w_streitkolben(g):
-    schaft(g, 15, 44)
-    kreis(g, CX, 11, 4, 'M')
-    for (x, y) in ((CX - 5, 11), (CX + 4, 11), (CX, 6), (CX - 3.5, 7.5), (CX + 3, 7.5)):
-        g[(int(x), int(y))] = 'm'
+    schaft(g, 16, 46)
+    kreis(g, CX, 10, 5.6, 'M')
+    for w in range(8):
+        a = w * math.pi / 4
+        for r in (5.6, 6.6):
+            g[(int(CX + math.cos(a) * r), int(10 + math.sin(a) * r))] = 'n'
     grat(g)
-    rechteck(g, int(CX) - 2, 15, int(CX) + 1, 16, 'Y')
+    rechteck(g, int(CX) - 2, 16, int(CX) + 2, 17, 'Y')
 
 
 def w_morgenstern(g):
-    schaft(g, 15, 44)
-    kreis(g, CX, 10, 4, 'M')
-    for a in range(8):
-        w = a * math.pi / 4
-        g[(int(CX + math.cos(w) * 5.6), int(10 + math.sin(w) * 5.6))] = 'n'
+    schaft(g, 16, 46)
+    kreis(g, CX, 9.5, 5, 'M')
+    for a in range(10):
+        w = a * math.pi / 5
+        for r in (6, 7.2):
+            g[(int(CX + math.cos(w) * r), int(9.5 + math.sin(w) * r))] = 'n' if r < 7 else 'M'
     grat(g)
 
 
 def w_speer(g):
-    schaft(g, 10, 47)
-    vieleck(g, [(CX, 0), (CX + 2.8, 5), (CX + 1.6, 10), (CX - 1.6, 10), (CX - 2.8, 5)])
+    schaft(g, 13, 47)
+    vieleck(g, [(CX, 0), (CX + 4, 7), (CX + 2, 13), (CX - 2, 13), (CX - 4, 7)])
     grat(g)
-    rechteck(g, int(CX) - 1, 10, int(CX), 11, 'Y')
+    rechteck(g, int(CX) - 2, 13, int(CX) + 1, 14, 'Y')
 
 
 def w_hellebarde(g):
-    schaft(g, 6, 47)
-    vieleck(g, [(CX, 0), (CX + 1.6, 4), (CX + 1, 8), (CX - 1, 8), (CX - 1.6, 4)])
-    vieleck(g, [(37, 7), (32, 5), (30, 9), (31, 15), (37, 13)])
-    vieleck(g, [(39, 9), (43, 10), (39, 12)], 'm')
+    schaft(g, 7, 47)
+    vieleck(g, [(CX, 0), (CX + 2, 4), (CX + 1.5, 9), (CX - 1.5, 9), (CX - 2, 4)])
+    vieleck(g, [(36, 8), (29, 5), (26.5, 11), (28, 19), (36, 16)])
+    vieleck(g, [(39, 10), (45, 11.5), (39, 14)], 'm')
     grat(g)
 
 
 def w_dreizack(g):
-    schaft(g, 10, 47)
-    rechteck(g, 33, 9, 43, 10, 'M')
-    for x in (33, int(CX) - 1, 42):
-        rechteck(g, x, 2 if x == int(CX) - 1 else 4, x + 1, 9, 'M')
-        vieleck(g, [(x - 0.5, 4 if x != int(CX) - 1 else 2), (x + 1, 0 if x == int(CX) - 1 else 2), (x + 2.5, 4 if x != int(CX) - 1 else 2)])
+    schaft(g, 12, 47)
+    rechteck(g, 30, 11, 45, 12, 'M')
+    for x in (30, int(CX) - 1, 44):
+        top = 3 if x == int(CX) - 1 else 5
+        rechteck(g, x, top, x + 1, 11, 'M')
+        vieleck(g, [(x - 1, top + 1), (x + 1, top - 3), (x + 3, top + 1)])
     grat(g)
 
 
 def w_stab(g):
-    schaft(g, 8, 47)
-    for y in (16, 27):  # Knoten
-        rechteck(g, int(CX) - 2, y, int(CX) + 1, y, 'W')
-    kreis(g, CX, 5, 3.4, 'G')
-    kreis(g, CX - 1, 4, 1.2, 'w')
-    for (x, y) in ((CX - 2.5, 8), (CX + 1.5, 8)):  # Fassung
+    schaft(g, 9, 47)
+    for y in (18, 30):  # Knoten
+        rechteck(g, int(CX) - 2, y, int(CX) + 2, y, 'W')
+    kreis(g, CX, 5, 4.6, 'G')
+    kreis(g, CX - 1.5, 3.5, 1.5, 'w')
+    for (x, y) in ((CX - 3.5, 9), (CX + 2.5, 9), (CX - 4.5, 7), (CX + 3.5, 7)):  # Fassung
         g[(int(x), int(y))] = 'Y'
 
 
 def w_bogen(g):
-    for y in range(4, 45):
-        t = (y - 24) / 20
-        x = CX + 4.5 * (1 - t * t) - 1
-        for xx in (int(x), int(x) + 1):
-            g[(xx, y)] = 'W'
-    for y in range(5, 44):  # Sehne
-        g[(int(CX) - 2, y)] = 'w'
-    rechteck(g, int(CX) + 2, 21, int(CX) + 4, 27, 'k')
+    for y in range(2, 47):
+        t = (y - 24.5) / 22.5
+        x = CX + 6.5 * (1 - t * t) - 1.5
+        for xx in (int(x), int(x) + 1, int(x) + 2):
+            g[(xx, y)] = 'W' if xx < int(x) + 2 else 'k'
+    for y in range(3, 46):  # Sehne
+        g[(int(CX) - 3, y)] = 'w'
+    rechteck(g, int(CX) + 3, 20, int(CX) + 6, 28, 'k')
 
 
 def w_gewehr(g):
-    rechteck(g, int(CX) - 1, 4, int(CX), 30, 'M')
-    rechteck(g, int(CX) - 1, 4, int(CX) - 1, 4, 'n')
-    vieleck(g, [(CX - 2, 28), (CX + 2, 28), (CX + 3.5, 46), (CX - 2.5, 46)], 'W')
-    rechteck(g, int(CX) - 2, 30, int(CX) + 1, 31, 'Y')
+    rechteck(g, int(CX) - 1, 2, int(CX) + 1, 29, 'M')
+    rechteck(g, int(CX) - 1, 2, int(CX) + 1, 2, 'n')
+    vieleck(g, [(CX - 3, 27), (CX + 3, 27), (CX + 5.5, 47), (CX - 3.5, 47)], 'W')
+    rechteck(g, int(CX) - 3, 29, int(CX) + 2, 30, 'Y')
+    rechteck(g, int(CX) + 2, 31, int(CX) + 3, 33, 'n')
     grat(g)
 
 
 def w_hackbeil(g):
-    rechteck(g, int(CX) - 1, 26, int(CX), 40, 'k')
-    vieleck(g, [(CX - 2, 26), (CX - 2, 8), (CX + 6, 6), (CX + 7, 22), (CX + 2, 26)])
-    g[(int(CX) + 3, 10)] = 'o'
+    rechteck(g, int(CX) - 1, 25, int(CX) + 1, 42, 'k')
+    vieleck(g, [(CX - 3, 25), (CX - 3, 5), (CX + 9, 3), (CX + 10, 21), (CX + 3, 25)])
+    g[(int(CX) + 5, 8)] = 'o'
     grat(g)
 
 
 def w_spitzhacke(g):
-    schaft(g, 9, 46)
-    vieleck(g, [(29, 13), (34, 8), (CX, 7), (42, 8), (47, 13), (42, 11), (CX, 11), (34, 11)])
+    schaft(g, 9, 47)
+    vieleck(g, [(25, 15), (32, 8), (CX, 6), (43, 8), (47.9, 15), (43, 11.5), (CX, 11), (32, 11.5)])
     grat(g)
 
 
 def w_zauberstab(g):
-    rechteck(g, int(CX) - 1, 24, int(CX), 38, 'W')
-    kreis(g, CX, 22, 1.8, 'G')
-    for (u, v) in ((0, -3), (0, 3), (-3, 0), (3, 0)):
-        g[(int(CX + u), int(22 + v))] = 'G'
+    rechteck(g, int(CX) - 1, 20, int(CX) + 1, 40, 'W')
+    kreis(g, CX, 17, 2.8, 'G')
+    for (u, v) in ((0, -4.5), (0, 4.5), (-4.5, 0), (4.5, 0)):
+        g[(int(CX + u), int(17 + v))] = 'G'
+    g[(int(CX) - 1, 16)] = 'w'
 
 
 WAFFEN = {
