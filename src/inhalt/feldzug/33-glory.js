@@ -76,9 +76,8 @@ function nemAfter(r) {
     S.nem.lv = Math.min(GLQ.nemMax, S.nem.lv + 1);
     S.glNemMsg = `${S.nem.n} hat dich erneut geschlagen – dein Erzfeind wird stärker (Stufe ${S.nem.lv}).`;
   } else if (!S.nem) {
-    const L = NEMN[S.opp.fac] || NEMN.or,
-      /* der General des Heeres behält seinen Namen (33-foe-rede.js) */
-      n = S.opp.gn || `${L[rnd(L.length)]} ${NEMB[rnd(NEMB.length)]}`;
+    /* der General des Heeres behält seinen Namen (33-foe-rede.js); sonst ein freier Name (33-feldherren.js) */
+    const n = S.opp.gn || feindName(S.opp.fac);
     S.nem = { ai: S.opp.n, fac: S.opp.fac, n, lv: 1 };
     S.glNemMsg = `${n}, Anführer ${prName('von', S.opp.n)}, hat dich geschlagen. Er ist jetzt dein Erzfeind.`;
   }

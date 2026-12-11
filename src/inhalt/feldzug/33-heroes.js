@@ -59,7 +59,7 @@ const isHero = c => !!(CHR[c] && CHR[c].hero),
   /* noch nicht entdeckte Helden, die Volk f nutzen kann (Wanderer immer); wa = nur Wanderer */
   /* ein Gefährte, der gerade ein feindliches Heer führt (33-foe-rede.js), ist nicht frei; Meilensteine der Kompanie
      (33-kompanie.js heroOffen) sperren Wanderer bis zu ihrer Freischaltung */
-  heroLeads = c => !!(S.ai || []).some(a => a.gef && typeof GEFN !== 'undefined' && GEFN[a.gef] === c),
+  heroLeads = c => !!(typeof feldherrVon === 'function' && feldherrVon(c)),
   heroFree = (f, wa) => Object.keys(HERO).filter(c => !heroFound().includes(c) && !heroLeads(c) && (typeof heroOffen !== 'function' || heroOffen(c)) && (HERO[c].hf === '*' || (!wa && HERO[c].hf === f))),
   heroPick = (f, wa) => {
     const L = heroFree(f, wa);
