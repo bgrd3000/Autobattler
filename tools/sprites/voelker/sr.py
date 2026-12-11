@@ -52,3 +52,26 @@ EINHEITEN = {
     'sFL': dict(_K, art='flieger', n='Flugechsenreiter', tier='drache', waffe='wurfspeer', ruestung='stoff', helm=None,
                 tier_mass=dict(schnabel=True, stoff='schuppe', haut='akzent', gross=1.2)),
 }
+
+# Charaktere (CHR) und Helden des Volkes (HERO mit hf) als eigene Figur neben dem Regiment (Florens 11.12.: „ein eigenes
+# modell“; claude/helden-pixel.md). Größe wie die Männer, Waffen in Lebensgröße. Bau: bau.py held-<volk> --atlas
+HELDEN = {
+    'sGF': dict(_S, art='fuss', n='Gliedführer', waffe='speer', schild='rund', ruestung='halb', helm='federkrone', wappen=False,
+                umhang='akzent'),
+    'sFC': dict(_K, art='fuss', n='Feldscherin', waffe='stab', ruestung='robe', helm=None, umhang='akzent',
+                waffe_st={'kopf': 'kelch', 'licht': 'gift'}),
+    'sBO': dict(_K, art='fuss', n='Bolzenmeister', waffe='armbrust', ruestung='halb', helm='federkrone', wappen=False,
+                waffe_st={'magazin': True}),
+    'sRA': dict(_K, art='reiter', n='Läuferführer', tier='raptor', waffe='speer', schild='rund', ruestung='halb', helm='federkrone',
+                wappen=False),
+    'sEP': dict(_S, art='fuss', n='Erster Speer', waffe='speer', schild='turm', ruestung='voll', helm='federkrone', umhang='akzent',
+                farben={'metall': '#e0b040'}),
+    'sFH': dict(_S, art='fuss', n='Feldmeister', waffe='fahne', ruestung='halb', helm='federkrone', wappen=False,
+                waffe_st={'krone': True}),
+    'hSR1': dict(_S, art='fuss', n='Vessk Schildnarbe', waffe='keule', schild='turm', ruestung='voll', helm=None,
+                 waffe_st={'stoff': 'stein'}),
+    'hSR2': dict(_K, art='fuss', n='Mutter Ishka', waffe='stab', ruestung='robe', helm='federkrone', umhang='gold',
+                 waffe_st={'kopf': 'kelch', 'licht': 'sonne', 'schaft': 'gold'}),
+    'hSR3': dict(_S, art='fuss', n='Kaltar Goldschuppe', waffe='hellebarde', ruestung='voll', helm='federkrone', umhang='akzent',
+                 farben={'metall': '#e8c048', 'schuppe': '#b89a3a'}),
+}

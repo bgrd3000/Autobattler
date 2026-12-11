@@ -56,3 +56,25 @@ EINHEITEN = {
     'rKN': dict(_R, art='flieger', n='Kranichreiter', tier='kranich', waffe='wurfspeer', ruestung='nackt', helm=None,
                 kapuze='akzent'),
 }
+
+# Charaktere (CHR) und Helden des Volkes (HERO mit hf) als eigene Figur neben dem Regiment (Florens 11.12.: „ein eigenes
+# modell“; claude/helden-pixel.md). Größe wie die Männer, Waffen in Lebensgröße. Bau: bau.py held-<volk> --atlas
+HELDEN = {
+    'rSC': dict(_R, art='fuss', n='Schlammhauptmann', waffe='schwert', schild='rund', ruestung='halb', helm='spitzhelm',
+                umhang='akzent', wappen=False),
+    'rPP': dict(_MOENCH, n='Seuchenpriester', waffe='stab', waffe_st={'kopf': 'laterne', 'licht': 'gift'}, umhang='dunkel'),
+    'rKB': dict(_R, art='reiter', n='Krötenbändiger', tier='kroete', waffe='speer', ruestung='stoff', helm='spitzhelm',
+                tier_mass=dict(gross=1.2), bezug=9.5),
+    'rEM': dict(_R, art='fuss', n='Egelmeisterin', waffe='stab', ruestung='robe', helm='kapuze', kapuze='dunkel', umhang='akzent',
+                waffe_st={'kopf': 'schaedel', 'licht': 'rotauge'}),
+    'rMF': dict(_R, art='fuss', n='Moorfürst', waffe='hellebarde', ruestung='halb', helm='krone', umhang='akzent', wappen=False,
+                farben={'metall': '#a8844a'}),
+    'rFH': dict(_R, art='fuss', n='Schlammvogt', waffe='fahne', ruestung='halb', helm='spitzhelm', wappen=False,
+                waffe_st={'totem': True}),
+    'hMB1': dict(_R, art='fuss', n='Skritch Nassfell', waffe='schwert', ruestung='stoff', helm='kapuze', kapuze='moos',
+                 umhang='moos', extra=['lumpen', 'dolch']),
+    'hMB2': dict(_R, art='fuss', n='Mutter Egel', waffe='stab', ruestung='robe', helm='kapuze', kapuze='akzent', umhang='dunkel',
+                 farben={'akzent': '#6a2a2a'}, waffe_st={'kopf': 'laterne', 'licht': 'rotauge'}),
+    'hMB3': dict(_MOENCH, n='Der Plagenpapst', helm='krone', umhang='akzent', farben={'metall': '#b08a40'},
+                 waffe_st={'kugel': 'eisen', 'rauch': 'gift'}),
+}

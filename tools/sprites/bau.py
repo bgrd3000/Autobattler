@@ -36,14 +36,25 @@ GEFALLEN_DREH = (0, 20, -20, 160, 180, 200, -160, 10)
 
 
 def _volk(kuerzel):
-    return importlib.import_module('voelker.' + kuerzel)
+    """Beschreibungsdatei eines Volkes; Helden-Gruppe 'held-<volk>' liest dieselbe Datei (Farben, HELDEN)."""
+    return importlib.import_module('voelker.' + kuerzel.removeprefix('held-'))
+
+
+def _liste(gruppe):
+    """Beschreibungen der Gruppe: EINHEITEN eines Volkes oder, für 'held-<volk>', seine HELDEN (Charaktere, CHR)."""
+    V = _volk(gruppe)
+    return V.HELDEN if gruppe.startswith('held-') else V.EINHEITEN
+
+
+# Waffen, mit denen ein Held die Schussbilder zeigt (Spiel: F.fk, 48-gfx-held.js)
+FERN = {'buechse', 'bogen', 'armbrust', 'blasrohr', 'wurfspeer', 'stab'}
 
 
 def male_einheit(args):
     """Alle Bilder einer Einheit → (kürzel, [Blatt Seite 0, Blatt Seite 1], Zelle, Fußpunkt)."""
     volk, k = args
     V = _volk(volk)
-    spec = V.EINHEITEN[k]
+    spec = _liste(volk)[k]
     raster.setze_skala(spec.get('skala', SKALA_GRUND))
     P = [farben.palette({**V.FARBEN, **spec.get('farben', {})}, s) for s in (0, 1)]
     B, H, ax, ay = LEIN
@@ -72,16 +83,18 @@ def male_einheit(args):
 
 
 def baue(volk, aus, nur=None, prozesse=None):
-    V = _volk(volk)
-    liste = [k for k in V.EINHEITEN if not nur or k in nur]
+    E = _liste(volk)
+    liste = [k for k in E if not nur or k in nur]
     os.makedirs(aus, exist_ok=True)
     meta = {}
     with Pool(prozesse or os.cpu_count()) as pool:
         for k, blaetter, (zb, zh), (fx, fy) in pool.imap_unordered(male_einheit, [(volk, k) for k in liste]):
             for s, bl in enumerate(blaetter):
                 bl.save(os.path.join(aus, f'{k}-{s}.png'), optimize=True)
-            sp = V.EINHEITEN[k]
+            sp = E[k]
             meta[k] = {'b': zb, 'h': zh, 'fx': fx, 'fy': fy, 'bezug': sp.get('bezug', BEZUG[sp['art']]), 'px': sp.get('skala', SKALA_GRUND), 'n': sp['n']}
+            if sp.get('waffe') in FERN:
+                meta[k]['fk'] = 1
             print(f'{k:4} {zb}×{zh}', flush=True)
     meta = {k: meta[k] for k in liste}
     with open(os.path.join(aus, f'{volk}.json'), 'w', encoding='utf-8') as f:

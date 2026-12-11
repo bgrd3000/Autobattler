@@ -61,3 +61,26 @@ EINHEITEN = {
     'eBS': dict(art='tier', n='Bronzestiere', tier='stier', stoffe={'fell': 'bronze', 'auge': 'feuer', 'dunkel': 'feuer'},
                 tier_mass=dict(geschirr=True)),
 }
+
+# Charaktere (CHR) und Helden des Volkes (HERO mit hf) als eigene Figur neben dem Regiment (Florens 11.12.: „ein eigenes
+# modell“; claude/helden-pixel.md). Größe wie die Männer, Waffen in Lebensgröße. Bau: bau.py held-<volk> --atlas
+HELDEN = {
+    'eLO': dict(_FRAU, art='fuss', n='Schattenwächterin', waffe='speer', schild='rund', ruestung='halb', helm='dunkelhelm',
+                umhang='akzent', zacken=True),
+    'eZA': dict(_FRAU, art='fuss', n='Hexenzauberin', waffe='stab', ruestung='robe', helm='magierhut', kapuze='akzent',
+                umhang='dunkel', waffe_st={'kopf': 'mond', 'licht': 'mond', 'schaft': 'dunkel'}),
+    'eHR': dict(_FRAU, art='fuss', n='Klingenschwester', waffe='schwert', zweitwaffe='schwert', ruestung='halb', helm=None,
+                umhang='akzent', zacken=True),
+    'eSE': dict(_FRAU, art='fuss', n='Blutseherin', waffe='stab', ruestung='robe', helm='kapuze', kapuze='dunkel', umhang='akzent',
+                farben={'akzent': '#7a1a2a'}, waffe_st={'kopf': 'schaedel', 'licht': 'rotauge', 'schaft': 'dunkel'}),
+    'eST': dict(_E, art='fuss', n='Schattenfürstin', waffe='schwert', schild='rund', ruestung='voll', helm='dunkelhelm',
+                busch='haar', haar=True, umhang='akzent'),
+    'eFH': dict(_FRAU, art='fuss', n='Strategin', waffe='fahne', ruestung='halb', helm='dunkelhelm', umhang='akzent',
+                zacken=True),
+    'hDE1': dict(_FRAU, art='fuss', n='Syreth Nachtdorn', waffe='schwert', ruestung='stoff', helm='kapuze', kapuze='dunkel',
+                 umhang='dunkel', extra=['dolch'], robe=False),
+    'hDE2': dict(_FRAU, art='fuss', n='Malvessa die Kalte', waffe='stab', ruestung='robe', helm='krone', umhang='weiss',
+                 farben={'weiss': '#c8d8ec', 'akzent': '#5a7aa8'}, waffe_st={'kopf': 'stern', 'licht': 'stern', 'schaft': 'weiss'}),
+    'hDE3': dict(_FRAU, art='fuss', n='Ilvaris Blutmond', waffe='sichel', ruestung='robe', helm='dunkelhelm', umhang='akzent',
+                 zacken=True, farben={'akzent': '#8a1a2a'}),
+}

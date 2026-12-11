@@ -9,11 +9,11 @@ chk(he.every(t=>pxEintrag(t)),'jede Hochelfen-Einheit hat Sprites (seltene höhe
 const alle=Object.keys(U).filter(t=>!U[t].king),ohne=alle.filter(t=>!pxEintrag(t));
 chk(!ohne.length,'jede Einheit aller Völker, Neutralen und Wesen hat Sprites: '+ohne.join(','));
 chk(['ba','de','zw','or','he','gr','mb','sr','ne','we'].every(v=>PXS.V[v]),'Atlas je Volk, Neutrale und Wesen angemeldet');
-const AE=Object.values(PXS.V).flatMap(v=>Object.entries(v.einheiten));
+const AE=Object.values(PXS.V).filter(v=>!v.held).flatMap(v=>Object.entries(v.einheiten));
 chk(AE.every(([t])=>U[t]),'kein Sprite ohne Einheit: '+AE.filter(([t])=>!U[t]).map(([t])=>t).join(','));
 chk(AE.every(([,e])=>e.f.length===2&&e.f.every(s=>s.length===8&&s.every(r=>r.length===9&&r.every(b=>b&&b.length===7)))),'je Seite 8 Richtungen × 9 Bilder');
 chk(Object.values(PXS.V).every(v=>v.seiten.every(s=>/^css\/ui-sprites\/[a-z0-9-]+\.png$/.test(s))),'Bildseiten unter css/ui-sprites/ (server.js ASSET)');
-const dop=Object.keys(U).filter(t=>Object.values(PXS.V).filter(v=>v.einheiten[t]).length>1);
+const dop=Object.keys(U).filter(t=>Object.values(PXS.V).filter(v=>!v.held&&v.einheiten[t]).length>1);
 chk(!dop.length,'keine Einheit in zwei Atlanten: '+dop.join(','));
 chk(pxRichtung(0)===0&&pxRichtung(Math.PI/2)===2&&pxRichtung(Math.PI)===4&&pxRichtung(-Math.PI/2)===6&&pxRichtung(-0.2)===0&&pxRichtung(7*Math.PI/4+0.1)===7,'Richtung aus der Drehung (0 oben, im Uhrzeigersinn)');
 chk(pxFrames('hPI',0)===null,'ohne geladenen Atlas: keine Pixel-Bilder (gemalte Figur bleibt)');

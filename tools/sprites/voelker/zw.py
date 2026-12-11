@@ -63,3 +63,25 @@ EINHEITEN = {
                 hoerner=True),
     'zBK': dict(art='geraet', n='Bolzenkarren', geraet='balliste', skala=2.0, bedienung=_CREW),
 }
+
+# Charaktere (CHR) und Helden des Volkes (HERO mit hf) als eigene Figur neben dem Regiment (Florens 11.12.: „ein eigenes
+# modell“; claude/helden-pixel.md). Größe wie die Männer, Waffen in Lebensgröße. Bau: bau.py held-<volk> --atlas
+HELDEN = {
+    'zZF': dict(_Z, art='fuss', n='Schildwart', waffe='speer', schild='turm', ruestung='voll', helm='zwergenhelm', kamm=True,
+                umhang='stoff', bart='lang'),
+    'zPM': dict(_Z, art='fuss', n='Donnermeister', waffe='buechse', ruestung='halb', helm='zwergenhelm', bart='zopf',
+                extra=['bandelier'], waffe_st={'lauf': 'bronze', 'baender': True}),
+    'zIN': dict(_Z, art='fuss', n='Maschinenmeister', waffe='hammer', ruestung='stoff', helm='zwergenhelm', bart='lang',
+                extra=['bandelier'], waffe_st={'lang': 9.0}),
+    'zKP': dict(_Z, art='fuss', n='Eisenbrecher', waffe='zweihaender', ruestung='voll', helm='zwergenhelm', hoerner=True,
+                bart='zopf', farben={'metall': '#6e747c'}),
+    'zFH': dict(_Z, art='fuss', n='Thain', waffe='hammer', schild='rund', ruestung='voll', helm='krone', bart='zopf',
+                umhang='stoff', waffe_st={'lang': 10.0}),
+    'zFW': dict(_Z, art='fuss', n='Kommandant', waffe='fahne', ruestung='voll', helm='zwergenhelm', kamm=True, bart='lang'),
+    'hZW1': dict(_Z, art='fuss', n='Borin Steinbart', waffe='hammer', schild='turm', ruestung='voll', helm='zwergenhelm',
+                 kamm=True, bart='lang', umhang='stoff', farben={'bart': '#9a9488'}),
+    'hZW2': dict(_Z, art='fuss', n='Durgrim Funkenbart', waffe='buechse', ruestung='halb', helm='zwergenhelm', hoerner=True,
+                 bart='zopf', extra=['bandelier'], farben={'bart': '#d8642a'}, waffe_st={'lauf': 'gold', 'baender': True}),
+    'hZW3': dict(_Z, art='fuss', n='Grimnir Eisenkrone', waffe='streitaxt', schild='rund', ruestung='voll', helm='krone',
+                 bart='zopf', umhang='akzent', farben={'metall': '#e0bc5a', 'bart': '#e8e0d0'}),
+}
