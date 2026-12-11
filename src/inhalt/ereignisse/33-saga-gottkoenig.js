@@ -8,8 +8,8 @@
    18:39: „er heißt Fordoroch. er glaubt nur sie habe ihn hintergangen, aber sie liebt ihn wirklich. ihr stiefvater aber,
    hat das gerücht verbreitet.“
    Urgunde führt den Freiheitskampf. Ihr Geliebter Fordoroch, abtrünniger Sohn des Gottkönigs, kämpft an ihrer Seite –
-   bis ihr Stiefvater Odric das Gerücht streut, Urgunde habe Fordorochs Zwillingsbruder Kaedor dem Gottkönig
-   ausgeliefert (GKGERUECHT). In Wahrheit war es Odric. Fordoroch sinnt auf Rache an Urgunde, die ihn wirklich liebt.
+   bis ihr Stiefvater Boltozar das Gerücht streut, Urgunde habe Fordorochs Zwillingsbruder Ungarak dem Gottkönig
+   ausgeliefert (GKGERUECHT). In Wahrheit war es Boltozar. Fordoroch sinnt auf Rache an Urgunde, die ihn wirklich liebt.
    Das Heer kann die Wahrheit aufdecken (Merker wahrheit) und die beiden versöhnen (Ende frei + versoehnt).
    Namen in GKN. Dein Heer ist eines von vielen: es hilft, verkauft sich, bleibt fern – der Krieg geht auch ohne es weiter.
    Merker (sagaF('gott', …)): frei / joch = Waage des Krieges, urgunde / varek = Gunst der beiden, weg = 'frei' | 'rache'
@@ -22,8 +22,8 @@ const GK = 'gott';
 const GKQ = { lohnQ: 3, lohnQ5: 5 };
 const GKAKT = ['Die Asche von Valdrun', 'Die Kettenbrecher', 'Der Preis der Rache', 'Der Marsch auf Sarnoth', 'Der Ungestorbene'];
 EWK.welt = 'Der Krieg';
-/* Namen (Florens: Urgunde, Fordoroch; Kaedor und Odric sind Platzhalter) */
-const GKN = { frei: 'Urgunde', rache: 'Fordoroch', zwilling: 'Kaedor', stief: 'Odric', gott: 'Azhur-Nem' };
+/* Namen (Florens: Urgunde, Fordoroch; Ungarak und Boltozar sind Platzhalter) */
+const GKN = { frei: 'Urgunde', rache: 'Fordoroch', zwilling: 'Ungarak', stief: 'Boltozar', gott: 'Azhur-Nem' };
 /* das Gerücht (was Fordoroch glaubt) und die Wahrheit (was das Heer aufdecken kann) */
 const GKGERUECHT = {
   tat: `${GKN.frei} lieferte ${GKN.zwilling} heimlich dem Gottkönig aus – sein Leben gegen das der tausend Gebundenen in den Salzgruben`,
@@ -206,7 +206,7 @@ Object.assign(EVT, {
   gk31: gkK({
     n: 'Der verschwundene Bruder',
     t: () =>
-      `Seit der Schlacht an der Salzmauer sucht ${GKN.rache} seinen Zwillingsbruder ${GKN.zwilling}. Er lässt Gefangene ${stGen(gkV())} verhören, Tag und Nacht. Urgunde bittet ihn aufzuhören; sie hat Kaedor geliebt wie einen Bruder. ${GKN.rache} bittet euch um Hilfe bei der Suche.`,
+      `Seit der Schlacht an der Salzmauer sucht ${GKN.rache} seinen Zwillingsbruder ${GKN.zwilling}. Er lässt Gefangene ${stGen(gkV())} verhören, Tag und Nacht. Urgunde bittet ihn aufzuhören; sie hat Ungarak geliebt wie einen Bruder. ${GKN.rache} bittet euch um Hilfe bei der Suche.`,
     o: [
       { n: `${GKN.rache} bei der Suche helfen`, d: () => `${ewD.route('four')}. ${GKN.rache} vertraut euch. Ehre +1.`, go: () => (ew.route('four'), gkGunst('fordoroch', 2), gkG('eh', 1), sagaWeiter(GK), 'Eure Späher reiten in alle Richtungen.') },
       { n: 'Urgunde beistehen', d: () => `${ewD.calm(evRegs(), 'Alle Regimenter')}. Freiheitskampf +1, Urgunde vertraut euch.`, go: () => (ew.calm(evRegs()), gkGunst('urgunde', 2), gkFrei(1), sagaWeiter(GK), 'Urgunde dankt euch. Später, als sie glaubt, dass niemand hinsieht, weint sie.') },
@@ -237,7 +237,7 @@ Object.assign(EVT, {
     o: [
       { n: 'Das Banner einreihen', d: () => `${ewD.merc(ewMercT('linie'))} – Waffenbrüder aus eurem Lager. Freiheitskampf +1.`, go: () => (ew.merc(ewMercT('linie')), gkFrei(1), sagaWeiter(GK), 'Euer Banner weht zwischen hundert anderen.') },
       { n: 'Zwischen den Lagern vermitteln', d: () => `1 Rohstoff als Geschenk an jedes Lager. Urgunde und ${GKN.rache} vertrauen euch beide ein wenig.`, ok: () => evRawN() >= 2, go: () => (evPayAny(2), gkGunst('urgunde', 1), gkGunst('fordoroch', 1), sagaWeiter(GK), 'Sie reden nicht miteinander. Aber sie reden mit euch.') },
-      { n: 'Dem Gerücht nachgehen', d: () => '1 Arkan (oder 2 Rohstoffe) für Spitzel und Bestechung. Ihr erfahrt, wer das Gerücht gestreut hat.', ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), gkF('wahrheit', 1), ewLog('welt', 'Ihr kennt die Wahrheit über Kaedor'), sagaWeiter(GK), GKGERUECHT.wahr) },
+      { n: 'Dem Gerücht nachgehen', d: () => '1 Arkan (oder 2 Rohstoffe) für Spitzel und Bestechung. Ihr erfahrt, wer das Gerücht gestreut hat.', ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), gkF('wahrheit', 1), ewLog('welt', 'Ihr kennt die Wahrheit über Ungarak'), sagaWeiter(GK), GKGERUECHT.wahr) },
       /* nur, wer sich schon mit dem Herold eingelassen hat */
       { n: 'Dem Herold Bericht erstatten', d: () => '3 Rohstoffe. Der Gottkönig +2. Ihr seid nicht der Einzige im Lager, der das tut.', ok: () => !!(gkF('pakt') || gkF('verrat') || gkF('herold')), go: () => (gkJoch(2), sagaWeiter(GK), `Der Herold zahlt: ${evGain(3)}.`) }
     ]

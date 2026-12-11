@@ -126,7 +126,7 @@
     chk(hb.ok(S.evt) && !(sagaF('gott', 'pakt', 0), hb.ok(S.evt)), 'wer den Pakt schloss, kann dem Herold berichten');
     sagaF('gott', 'pakt', 1);
     wahl(EVT.gk41.o.findIndex(o => /Gerücht/.test(o.n)));
-    chk(sagaF('gott', 'wahrheit') === 1 && /Odric/.test(S.msg), 'dem Gerücht nachgegangen: die Wahrheit über den Stiefvater');
+    chk(sagaF('gott', 'wahrheit') === 1 && /Boltozar/.test(S.msg), 'dem Gerücht nachgegangen: die Wahrheit über den Stiefvater');
     sagaF('gott', 'wahrheit', 0);
     runde(4);
     wahl(0);
