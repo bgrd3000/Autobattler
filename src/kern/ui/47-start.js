@@ -58,7 +58,9 @@ function startRender() {
     el.innerHTML = '<div class="stc"></div>';
     c = el.firstChild;
   }
-  c.innerHTML = f ? f() : '';
+  /* Nur bei geändertem Inhalt neu setzen: sonst laufen die Einblend-Animationen (sthIn) ein zweites Mal */
+  const h = f ? f() : '';
+  if (c._html !== h) c.innerHTML = c._html = h;
   if (typeof sbgStart === 'function') f ? sbgStart(el) : sbgStop();
 }
 const startShow = v => {
@@ -125,5 +127,5 @@ const STARTA = {
   }
 };
 regAct(STARTA);
-/* Später geladene Teile (Tutorial-Knopf) erscheinen erst nach dem Laden: dann das Menü einmal neu zeichnen */
+/* Später geladene Teile (Tutorial-Knopf) erscheinen erst nach dem Laden: dann das Menü einmal neu zeichnen (startRender lässt es stehen, wenn sich nichts geändert hat) */
 if (typeof addEventListener === 'function') addEventListener('load', () => (START.v === 'title' || START.v === 'mode') && startRender());
