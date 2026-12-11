@@ -1,0 +1,142 @@
+/* Draft-Formen (Test): Rochester-Tischreihe und Stapel (kern/ui/42-draft-formen.js). Schiefer & Gold, eckig, mobil zuerst. */
+#booster .drfT {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.drfT .note {
+  margin: 0 0 6px;
+}
+/* Rochester: je Heer eine Spalte, oben hin, darunter zurück */
+.drfT.roch .dfk,
+.drfT.roch .dfg {
+  display: grid;
+  grid-template-columns: repeat(var(--dfn), minmax(0, 1fr));
+  gap: 3px;
+}
+.drfT.roch .dfk b {
+  font-size: 11px;
+  color: var(--mut);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+.drfT.roch .dfk b.du {
+  color: var(--gold-h);
+}
+.drfT.roch .dfg {
+  margin-top: 3px;
+}
+.dfz {
+  min-height: 40px;
+  background: var(--s1);
+  box-shadow: inset 0 0 0 1px var(--ln);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  min-width: 0;
+}
+.dfz.du {
+  background: var(--s2);
+}
+.dfz.jetzt {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.dfw {
+  font-size: 11px;
+  color: var(--mut);
+}
+.dfz.jetzt .dfw {
+  color: var(--gold-h);
+}
+/* ein Stein klein: Bild und Name */
+.dfst {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 10px;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.dfst .pic svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+.dfst .dfn {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Stapel: drei Spalten */
+.dfst3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.dfp {
+  display: flex;
+  flex-direction: column;
+  background: var(--s1);
+  box-shadow: inset 0 0 0 1px var(--ln);
+  padding: 4px;
+  min-width: 0;
+}
+.dfp.leer {
+  opacity: 0.55;
+}
+.dfph {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  font-size: 12px;
+}
+.dfph span {
+  color: var(--mut);
+  font-size: 11px;
+}
+.dfpl {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  margin: 4px 0;
+  align-content: start;
+}
+.dfpl .dfst {
+  padding: 2px 0;
+}
+.dfp .btn,
+.drfT .dfbl {
+  width: 100%;
+  margin: 0;
+}
+.dfp .btn small,
+.drfT .dfbl small {
+  display: block;
+  font-size: 10px;
+  opacity: 0.8;
+}
+.drfT .dfbl {
+  margin-top: 6px;
+}
+.dflog {
+  margin-top: 6px;
+  font-size: 12px;
+}
+.dflog p {
+  margin: 2px 0;
+}
+.dflog span {
+  color: var(--gold-h);
+}
+/* breite Bildschirme: Stapel-Inhalt in drei Spalten */
+@media (min-width: 900px) {
+  .dfpl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

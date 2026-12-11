@@ -11373,169 +11373,147 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 
 </style>
     <style>
-/* ═══ Reiter „Magie“ (42-magie.js, 12.12.): Turmstube, Bannkreis, Wahl Spruch/Wesen ═══
-   Schiefer & Gold wie die übrigen Tafeln, dazu das Violett der Magie (--magie). Handy zuerst (360 px). */
-body[data-bt='magie'] .tabsc {
-  display: block;
-  height: 64px;
+/* Draft-Formen (Test): Rochester-Tischreihe und Stapel (kern/ui/42-draft-formen.js). Schiefer & Gold, eckig, mobil zuerst. */
+#booster .drfT {
+  grid-column: 1 / -1;
+  min-width: 0;
 }
-/* wie in Alchemie und Armeelager: Einheitenbaum und Lesezeichen gehören zu den Truppen */
-body[data-bt='magie'] #resP .dtools {
-  display: none;
+.drfT .note {
+  margin: 0 0 6px;
 }
-body[data-bt='magie'] #fbBtn {
-  top: 56%;
+/* Rochester: je Heer eine Spalte, oben hin, darunter zurück */
+.drfT.roch .dfk,
+.drfT.roch .dfg {
+  display: grid;
+  grid-template-columns: repeat(var(--dfn), minmax(0, 1fr));
+  gap: 3px;
 }
-@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
-  body[data-bt='magie'] .tabsc {
-    height: 150px;
-  }
-}
-body[data-bt='magie'] #offP {
-  box-shadow: inset 0 -70px 90px -60px color-mix(in srgb, var(--magie) 22%, transparent);
-}
-body[data-bt='magie'] #offP h3 {
-  color: var(--magie-h);
-  text-shadow: 0 0 8px color-mix(in srgb, var(--magie) 50%, transparent);
-}
-/* Wahl: Spruch schreiben / Wesen rufen – zwei gleich breite Knöpfe */
-.mgart {
-  display: flex;
-  gap: 6px;
-  margin: 6px 0 8px;
-}
-.mgart button {
-  flex: 1 1 0;
-  min-height: 40px;
-  padding: 4px 6px;
-  border: 2px solid var(--s4);
-  border-radius: 0;
-  background: var(--s2);
+.drfT.roch .dfk b {
+  font-size: 11px;
   color: var(--mut);
-  font: 600 14px var(--pix, inherit);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+.drfT.roch .dfk b.du {
+  color: var(--gold-h);
+}
+.drfT.roch .dfg {
+  margin-top: 3px;
+}
+.dfz {
+  min-height: 40px;
+  background: var(--s1);
+  box-shadow: inset 0 0 0 1px var(--ln);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  min-width: 0;
+}
+.dfz.du {
+  background: var(--s2);
+}
+.dfz.jetzt {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.dfw {
+  font-size: 11px;
+  color: var(--mut);
+}
+.dfz.jetzt .dfw {
+  color: var(--gold-h);
+}
+/* ein Stein klein: Bild und Name */
+.dfst {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 10px;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.dfst .pic svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+.dfst .dfn {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
-.mgart button.on {
-  border-color: var(--magie);
-  background: color-mix(in srgb, var(--magie) 18%, var(--s2));
-  color: var(--magie-h);
-}
-/* Bannkreis: quadratisch, Plätze liegen auf dem Kreis (left/top in %, Mitte des Platzes) */
-.mgkreis {
-  position: relative;
-  width: min(230px, 70vw);
-  aspect-ratio: 1;
-  margin: 10px auto 4px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, #0000 52%, color-mix(in srgb, var(--magie) 40%, transparent) 53% 55%, #0000 56% 68%, color-mix(in srgb, var(--magie) 25%, transparent) 69% 70%, #0000 71%),
-    radial-gradient(circle, #1d1a26, var(--s1) 72%);
-  box-shadow: inset 0 0 18px #000c;
-}
-.mgkreis.bereit {
-  animation: mgPuls 2s ease-in-out infinite;
-}
-@keyframes mgPuls {
-  50% {
-    box-shadow: inset 0 0 18px #000c, 0 0 18px color-mix(in srgb, var(--magie) 45%, transparent);
-  }
-}
-.mgplatz {
-  position: absolute;
-  width: 46px;
-  height: 46px;
-  margin: -23px 0 0 -23px;
-  padding: 0;
+/* Stapel: drei Spalten */
+.dfst3 {
   display: grid;
-  place-items: center;
-  border: 3px solid #4d4a4f;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 60%, var(--s1), #0d0a12 70%);
-  box-shadow: inset 0 2px 6px #000;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
 }
-.mgplatz.mitte {
-  width: 58px;
-  height: 58px;
-  margin: -29px 0 0 -29px;
+.dfp {
+  display: flex;
+  flex-direction: column;
+  background: var(--s1);
+  box-shadow: inset 0 0 0 1px var(--ln);
+  padding: 4px;
+  min-width: 0;
 }
-.mgplatz.on {
-  border-color: var(--magie);
-  box-shadow: inset 0 0 10px color-mix(in srgb, var(--magie) 50%, transparent), 0 0 10px color-mix(in srgb, var(--magie) 45%, transparent);
-  cursor: pointer;
+.dfp.leer {
+  opacity: 0.55;
 }
-.mgplatz:disabled {
-  opacity: 1;
-  cursor: default;
+.dfph {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  font-size: 12px;
 }
-.mgplatz .estone {
-  width: 34px;
-  height: 34px;
-}
-.mgplatz.mitte .estone {
-  width: 44px;
-  height: 44px;
-}
-.mgleer {
+.dfph span {
   color: var(--mut);
   font-size: 11px;
 }
-.mgvor {
-  min-height: 2.6em;
+.dfpl {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
   margin: 4px 0;
-  color: var(--mut);
-  font-size: 13.5px;
-  line-height: 1.3;
-  text-align: center;
+  align-content: start;
 }
-.mgvor b {
-  color: var(--magie-h);
+.dfpl .dfst {
+  padding: 2px 0;
 }
-body[data-bt='magie'] #offP .cbt .btn.pri:not(:disabled) {
-  box-shadow: 0 0 12px color-mix(in srgb, var(--magie) 50%, transparent);
+.dfp .btn,
+.drfT .dfbl {
+  width: 100%;
+  margin: 0;
 }
-body[data-bt='magie'] #offP .cbt .btn.pri::before {
-  content: '✶ ';
+.dfp .btn small,
+.drfT .dfbl small {
+  display: block;
+  font-size: 10px;
+  opacity: 0.8;
 }
-.mgfehl strong {
-  color: #e07a6a;
+.drfT .dfbl {
+  margin-top: 6px;
 }
-/* gefundene Mischungen: kurze Liste mit Steinfarben */
-.mgfund {
-  margin: 8px 0;
+.dflog {
+  margin-top: 6px;
+  font-size: 12px;
 }
-.mgfund > summary {
-  cursor: pointer;
+.dflog p {
+  margin: 2px 0;
+}
+.dflog span {
   color: var(--gold-h);
-  font-size: 14px;
 }
-.mgfund ul {
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.mgfund li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 0;
-  border-bottom: 1px solid var(--ln);
-  font-size: 13px;
-  color: var(--ink);
-}
-.mgfund li.weg {
-  color: var(--mut);
-  text-decoration: line-through;
-}
-.mgpips {
-  display: inline-flex;
-  flex: none;
-  gap: 2px;
-}
-.mgpip {
-  width: 8px;
-  height: 8px;
-  background: var(--eb);
-  box-shadow: 0 0 0 1px #000;
+/* breite Bildschirme: Stapel-Inhalt in drei Spalten */
+@media (min-width: 900px) {
+  .dfpl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 </style>
@@ -15147,8 +15125,7 @@ regStein('D', {
   veredelt: ['Schattenstein', 'Nachtherz'],
   beiwort: 'Finster', beiname: 'der Nacht',
   schmiede: { v: { ld: 4, atk: 0.15, hp: 0.12 }, g6: { fear: 1 } },
-  /* bis 11.12. Schattenfeuer (ein Zauber, jetzt Meisterspruch der Magie, 18-magie.js) */
-  trank: { k: 'standhaft', v: 2, max: 12 }
+  trank: { k: 'fire', v: 6, max: 60 }
 });
 regStein('L', {
   n: 'Licht', c: '#ffe27a', v: 3, el: 'l', selten: 1,
@@ -15238,7 +15215,6 @@ const grpListe = f => Object.keys(GRUPPEN).filter(k => f(GRUPPEN[k]));
      bilder = Bild je Element im Sammelbild der Schmiede (_ = Grundbild)
    kraefte = Fähigkeiten, an denen man den Platz eines Gegenstands ohne festen Platz erkennt (slotOf)
    bildform = Werkstoff, dessen Bilder die Gruppe zeigt, wenn sie keinen eigenen hat
-   traeger 'magier' (Zauber, 18-magie.js): nur Magier-Charaktere und Magier-Regimenter haben diesen Platz (magSlot)
    Neue Gruppe: Block anhängen – die Reihenfolge hier ist die Reihenfolge der Plätze im Spiel. */
 regGruppe('b', {
   n: 'Banner', zeichen: '⚑', traeger: 'regiment',
@@ -15275,8 +15251,7 @@ regGruppe('w', {
 });
 regGruppe('t', {
   n: 'Talisman', zeichen: '✧', traeger: 'charakter',
-  /* aus Knochen seit 12.12. (Florens, Karte: „Nein, Talisman aus Knochen“) – Arkan gehört dem Reiter Magie (18-magie.js) */
-  werkstoff: 'c', ziffer: ['2', '7'],
+  werkstoff: 'a', ziffer: ['2', '7'],
   schmiede: {
     main: 'atk', ic: 'u-star', g6: {  }, x2: 'aura',
     fn: [['Glücksbringer', 'm'], ['Amulett', 'n'], ['Talisman', 'm'], ['Zauberreif', 'm'], ['Seherauge', 'n'], ['Weisenkrone', 'f']]
@@ -15299,10 +15274,6 @@ regGruppe('c', {
   },
   bilder: { _: 0 },
   stimmen: ['Hoffentlich schmeckt es nicht so, wie es riecht.', 'Für den Notfall.']
-});
-regGruppe('m', {
-  n: 'Zauber', zeichen: '✶', traeger: 'magier',
-  stimmen: ['Die Worte sitzen. Jetzt brauche ich nur noch einen Feind.', 'Ich habe die Zeichen dreimal geprüft.', 'Wehe dem, der als Erster vor mir steht.']
 });
 
 /* Autobattler · Rohstoffe, Güteklassen, Elemente */
@@ -15517,7 +15488,7 @@ regVolkTeil('ba', {
   /* Mischung des KI-Heers nach Truppenart (32-ai.js) */
   kimix: { linie: 0.45, fern: 0.05, reiter: 0.25, spezial: 0.25 } /* 9.12.: Bestien + Fußvolk, kaum Fernkampf */,
   /* Namen für den Erzfeind dieses Volkes (33-glory.js) */
-  erzfeindnamen: ['Ragnulf', 'Hrothi', 'Skarde', 'Hjalmund'],
+  erzfeindnamen: ['Ulfgar', 'Hrothi', 'Skarde', 'Brannoc'],
   /* Stimme des gegnerischen Generals dieses Volkes (33-foe-stimmen.js) */
   erzfeindstimmen: {
     hi: ['Ich rieche euch seit drei Tagen. Ihr stinkt nach Angst und Stadt.', 'Meine Krieger haben gewettet, wie lange ihr steht. Keiner hat mehr als bis Mittag gesetzt.'],
@@ -15540,7 +15511,7 @@ regVolkTeil('ba', {
     taunt: ['Blut für die Ahnen!', 'Zerschmettert sie!', 'Kein Schritt zurück!']
   },
   /* Endgegner dieses Volkes: Namen und Artefakt (33-boss.js) */
-  boss: { n: ['Khagan Brannok', 'Ragnar Schädelthron'], a: 'xBba' },
+  boss: { n: ['Khagan Brannok', 'Ulfgar Schädelthron'], a: 'xBba' },
   /* Rufe der eigenen Truppen (42-stimmen.js) */
   stimmen: ['Für die Ahnen!', 'Heute fließt Blut!', 'Wer zuletzt steht, trinkt zuerst!'],
   /* Erkennungszeichen der seltenen Einheiten und ihrer Abarten: [Farbe, Zeichen] (48-gfx-rare.js) */
@@ -15713,7 +15684,7 @@ regVolkTeil('de', {
   /* Mischung des KI-Heers nach Truppenart (32-ai.js) */
   kimix: { linie: 0.25, fern: 0.3, reiter: 0.35, spezial: 0.1 } /* 9.12.: Plänkler + leichte Reiterei */,
   /* Namen für den Erzfeind dieses Volkes (33-glory.js) */
-  erzfeindnamen: ['Nyssara', 'Morriss', 'Sythra', 'Kaelruh'],
+  erzfeindnamen: ['Vaelith', 'Morriss', 'Sythra', 'Kaelruh'],
   /* Stimme des gegnerischen Generals dieses Volkes (33-foe-stimmen.js) */
   erzfeindstimmen: {
     hi: ['Ah. Frisches Fleisch für die Sklavenmärkte.', 'Ich habe Gift in eure Brunnen geben lassen. Scherz. Vielleicht.'],
@@ -16342,7 +16313,7 @@ regVolkTeil('he', {
   /* Mischung des KI-Heers nach Truppenart (32-ai.js) */
   kimix: { linie: 0.4, fern: 0.3, reiter: 0.2, spezial: 0.1 },
   /* Namen für den Erzfeind dieses Volkes (33-glory.js) */
-  erzfeindnamen: ['Ilsarion', 'Taurendil', 'Ceredwen', 'Lothrin'],
+  erzfeindnamen: ['Ilsarion', 'Faelar', 'Ceredwen', 'Lothrin'],
   /* Stimme des gegnerischen Generals dieses Volkes (33-foe-stimmen.js) */
   erzfeindstimmen: {
     hi: ['Eure Fahnen sind schief, eure Reihen krumm. Wir werden das ordnen.', 'Die Sterne haben euren Fall vorhergesagt. Wir sind nur ihr Werkzeug.'],
@@ -17253,11 +17224,6 @@ const SKSP = 1.5; /* Abstand der Plänkler */
 /* Abstandsfaktor einer Formation: Plänkler locker, Reiter-Plänkler nur wenig (sonst nehmen sie zu viel Raum ein) */
 const skSp = (t, fm) => (fm === 'skirm' ? (U[t].cls === 'cav' || U[t].cls === 'beast' ? 1.2 : SKSP) : 1);
 const WDSP = 0.6; /* Keil: Reiter versetzt, dicht hintereinander */
-/* Leichte Reiterei als Pulk statt in zwei langen Gliedern (Florens, 11.12., 22:29: „Leichte Reiterei nicht als Reihe,
-   sondern als pulk“): Front so breit, dass der Haufen etwa so breit wie tief ist (× PULK.breit), Figuren versetzt
-   und stark gestreut (48-gfx-units.js, pulkVon). PULK.on = 0 → zwei Glieder wie bisher. */
-const PULK = { on: 1, breit: 1.2, jit: 2.6 };
-const pulkVon = t => PULK.on && typeof ROLE !== 'undefined' && ROLE[t] === 'leicht' && fmOf(t) === 'horde';
 function formOf(t, n, fmax) {
   const T = U[t];
   if (T.king) return { w: 12, d: 8, f: 1, rk: 1, fm: '' };
@@ -17280,10 +17246,6 @@ function formOf(t, n, fmax) {
   const sp = skSp(t, fm);
   let rk = Math.min(T.rk + (fm === 'skirm' ? 1 : 0), n),
     f = Math.ceil(n / rk);
-  if (!col && pulkVon(t)) {
-    f = Math.max(1, Math.ceil(Math.sqrt((n * sy * PULK.breit) / sx)));
-    rk = Math.ceil(n / f);
-  }
   const fx = fmax || 16;
   while (f > fx) {
     rk++;
@@ -17708,10 +17670,10 @@ const rarTag = q => {
    · ELS/essKey: Reihenfolge und Schlüssel von Element-Steinen; ALCMAX: höchstens so viele Element-Steine in einer Fassung
    · TRC/STN: Texte der Fähigkeiten und Werte (auch für Charaktere, Wesen und Gegenstände der Schmiede)
    · ESS1: Einzelstein als Fähigkeit (Charakter-Verzauberung, Pulverkammer III)
-   · WESENREZ: feste Wesen-Rezepte – genau diese Element-Steine rufen im Reiter Magie ein Elementarwesen (18-magie.js)
-   · WESENGLEICH: einfache Beschwörung – zwei gleiche Grundsteine rufen das Stufe-2-Wesen ihres Elements
+   · WESENREZ: feste Wesen-Rezepte – Arkan + genau diese Element-Steine ergeben ein Elementarwesen (17-forge.js forgeWesen)
+   · WESENGLEICH: einfache Beschwörung – Arkan + zwei gleiche Grundsteine ergeben das Stufe-2-Wesen ihres Elements
    Die alten Rezept-Gegenstände, Talismane und Reliquien (ALCR, ALC, al…/ar…/tl…) sind am 10.12. entfernt; die Wesen-Rezepte
-   stehen seitdem als feste Tabelle hier (claude/aufraeumen-code-stile.md); am 11.12. so neu geordnet, dass Steine und Name zusammenpassen. */
+   stehen seitdem als feste Tabelle hier, genau so, wie die alte Verteilung sie ergab (claude/aufraeumen-code-stile.md). */
 
 /* Reihenfolge der Elemente in einem Rezept-Schlüssel (sortiert) */
 const ELS = ['f', 'i', 'b', 'r', 'd', 'l', 'z', 'y', 'x', 'g', 't', 'v', 'c', 'a'];
@@ -17780,34 +17742,16 @@ const ESS1 = {
 };
 
 /* ── Wesen-Rezepte ──────────────────────────────────────────────────────────────────────────────────
-   Schlüssel (essKey) → Elementarwesen (CREC-Schlüssel). Seit 12.12. ein Bannstein im Reiter Magie (18-magie.js, magWesen).
-   11.12. (Florens: „unpassende Wesennamen bereinigen“, claude/wesen-namen.md): die Steine passen zum Wesen – jedes Mischwesen
-   enthält seine beiden Grundelemente (CREC-Schlüssel) und einen passenden seltenen Stein, Stufe 3 zwei gleiche + einen seltenen. */
+   Schlüssel (essKey) → Elementarwesen (CREC-Schlüssel). Nur Rezepte aus 2–3 Element-Steinen zählen (forgeWesen). */
 const WESENREZ = {
-  /* Stufe 2 (dazu die einfache Beschwörung WESENGLEICH) */
-  ib: 'b2', ir: 'i2', fff: 'f2', irr: 'r2', ddg: 'd2' /* Nachtmahr: Dunkelheit + Dunkelheit + Geist */,
-  /* Mischwesen: zwei Grundelemente + seltener Stein */
-  fig: 'fi' /* Nebelgeist: Feuer + Wasser + Geist */,
-  fbz: 'fb' /* Feuerwirbel: Feuer + Luft + Blitz */,
-  fry: 'fr' /* Lavagolem: Feuer + Erde + Leben */,
-  fda: 'fd' /* Höllenhund: Feuer + Dunkelheit + Blut */,
-  iby: 'ib' /* Sturmwolke: Wasser + Luft + Leben */,
-  irt: 'ir' /* Schlammkoloss: Wasser + Erde + Tiefe */,
-  idx: 'id' /* Moorgeist: Wasser + Dunkelheit + Tod */,
-  brv: 'br' /* Windhose: Luft + Erde + Leere */,
-  bdg: 'bd' /* Klagegeist: Luft + Dunkelheit + Geist */,
-  rdx: 'rd' /* Gruftkoloss: Erde + Dunkelheit + Tod */,
-  /* Stufe 3: zwei gleiche Grundsteine + seltener Stein */
-  ffy: 'f3' /* Phönix */,
-  bbz: 'b3' /* Sturmvogel */,
-  iit: 'i3' /* Seeschlange */,
-  rrc: 'r3' /* Berggigant */,
-  ddx: 'd3' /* Schattendrache */
+  ib: 'b2', ir: 'i2', ia: 'fi', dc: 'fd', dv: 'bd', bt: 'br',
+  fff: 'f2', ffy: 'f3', fba: 'b3', fbg: 'fr', frg: 'r3', iby: 'ib', irr: 'r2', irv: 'i3', idc: 'rd', idv: 'ir',
+  bby: 'fb', bdg: 'id', rrd: 'd2', ddx: 'd3'
 };
-/* Einfache Beschwörung (Florens, 11.12., claude/wesen-einfach.md): n gleiche Grundsteine → das Wesen der Stufe
-   `stufe` ihres Elements (2× Feuer = Feuerelementar, 2× Wasser = Flutgolem …). Die festen Rezepte oben gehen vor;
-   Elemente ohne Wesen dieser Stufe (seltene Steine) ergeben nichts. */
-const WESENGLEICH = { n: 2, stufe: 2 };
+/* Einfache Beschwörung (Florens, 11.12., claude/wesen-einfach.md): Arkan + n gleiche Grundsteine → das Wesen der Stufe
+   `stufe` ihres Elements (2× Feuer = Feuerelementar, 2× Wasser = Flutgolem …), jeder Stein ab Güte minQ. Die festen
+   Rezepte oben gehen vor; Elemente ohne Wesen dieser Stufe (seltene Steine) ergeben nichts. */
+const WESENGLEICH = { n: 2, stufe: 2, minQ: 1 };
 const wesenGleich = k =>
   k && k.length === WESENGLEICH.n && [...k].every(e => e === k[0]) && !WESENREZ[k] ? CREC[k[0] + WESENGLEICH.stufe] || null : null;
 /* Elementarwesen zu einer Mischung (Schlüssel aus Element-Steinen) oder null */
@@ -17815,6 +17759,8 @@ const wesenVon = key => {
   const k = essKey(key);
   return k && WESENREZ[k] ? CREC[WESENREZ[k]] : wesenGleich(k);
 };
+/* Mindestgüte je Stein für eine Mischung: einfache Beschwörung WESENGLEICH.minQ, feste Rezepte FORGE.wesenQ (17-forge.js) */
+const wesenMinQ = key => (wesenGleich(essKey(key)) ? WESENGLEICH.minQ : FORGE.wesenQ);
 /* Elementar-Charaktere: für jedes Volk. Keiner gleicht einem Volks-Charakter oder einer Einheit: jeder wirkt einen eigenen
    Schlachtfeldzauber (SPL in 16-magic.js) aus seinem Regiment heraus. Früher aus der alten Alchemie (ALC); die Schmiede gibt
    sie nicht – zurzeit kommt kein Weg im Spiel zu ihnen (offen, claude/aufraeumen-code-stile.md). */
@@ -18064,11 +18010,7 @@ const SLU = grpListe(g => g.traeger === 'regiment'),
 const isChr = o => !!(o && o.c && CHR[o.c] && o.uid == null);
 /* der Feldhauptmann (CHR.free) hat keine Plätze */
 /* seltene Einheiten (18-rare.js) können einen Platz mehr haben (U[t].xs, z. B. ✦ Artefakt) */
-/* Magier (Charakter oder Regiment) haben dazu den Platz „Zauber“ (magSlot, 18-magie.js) */
-const slotsOf = o => {
-  const L = isChr(o) ? (CHR[o.c].free ? [] : SLC) : U[o.t] && U[o.t].xs ? [...SLU, ...U[o.t].xs] : SLU;
-  return typeof magSlot === 'function' && magSlot(o) ? [...L, 'm'] : L;
-};
+const slotsOf = o => (isChr(o) ? (CHR[o.c].free ? [] : SLC) : U[o.t] && U[o.t].xs ? [...SLU, ...U[o.t].xs] : SLU);
 /* fehlende Merkmal-Texte (Fähigkeiten, die es bisher nur angeboren gab) */
 Object.assign(TRC, {
   aura: v => `Kriegsbanner: +${v} Angriff für Verbündete im Umkreis von 12`,
@@ -18245,7 +18187,6 @@ const eqMat = o => {
 function relDescQ(r, q) {
   const R = RELI[r];
   if (!R) return '';
-  if (R.mag) return magDesc(r);
   if (R.fx) return forgeDesc(r);
   if (R.use) {
     const v = Math.round(R.use.v * rqF(q));
@@ -18272,19 +18213,19 @@ const USEN = {
   ward: v => `Steinhaut: beim ersten Treffer +${v} Rüstung für 8 s`,
   haste: v => `Eiltrank: zu Beginn ${v} % schneller für 10 s`,
   rally: () => 'Mutelixier: die erste verpatzte Mutprobe gilt als bestanden',
-  fire: v => `Schattenfeuer: einmal eine Kugel aus schwarzem Feuer auf den ersten Gegner in 30 Schritt (${v} Schaden im Umkreis von 5)`,
+  fire: v => `Feuerbuch: einmal ein Feuerball auf den ersten Gegner in 30 Schritt (${v} Schaden im Umkreis von 5)`,
   frost: v => `Frostrolle: einmal ein Eisstoß auf den ersten Gegner in 30 Schritt (${v} Schaden, erstarren 2 s)`
 };
 
-/* ── Güte 4–6 für Kristall, Knochen (seit 12.12., vorher Arkan), Kräuter, Silber, Stein ───────────────────────────────────────── */
-const GQ6 = ['k', 'c', 'u', 's', 't'];
+/* ── Güte 4–6 für Kristall, Arkan, Kräuter, Silber, Stein ───────────────────────────────────────── */
+const GQ6 = ['k', 'a', 'u', 's', 't'];
 /* Die Namen für Güte 4–6 aller Rohstoffe stehen im Paket des Rohstoffs (guete, steine-rohstoffe.js). Als edle Zutat der
    Ausrüstungs-Alchemie zählen weiter nur die Steine aus GQ6. */
 /* Name je Güte (stName in 10-resources kennt nur 1–3) */
 const stNameQ = st => (!RES[st.k].el && GRN[st.k] && GRN[st.k][stQ(st) - 1]) || stName(st);
 
 /* ── Werkstoffe ──────────────────────────────────────────────────────────────────────────────── */
-/* Werkstoffe (Rohstoffe mit eigener Ziffer in den Gruppen): Kristall, Knochen, Kräuter, Silber, Stein */
+/* Werkstoffe (Rohstoffe mit eigener Ziffer in den Gruppen): Kristall, Arkan, Kräuter, Silber, Stein */
 const GRK = Object.fromEntries(Object.entries(grpTeil('ziffer', 'stoff')).map(([w, z]) => [w, z[0]]));
 const isGearRes = st => !!(st && st.type === 'st' && GRK[st.k]);
 /* ── Seltenheit einer Zutat (Anzeige beim Veredeln, 19-refine.js) ───────────────────────────────────
@@ -18347,8 +18288,8 @@ function champOf(ch) {
    · Güte 6: zusätzliche Sonderfähigkeit des Steins bzw. der Form (zählt nicht weiter zur Güte).
    · Steinpaare: zwei verschiedene Grundsteine geben eine Fähigkeit zur Wahl (17-paare.js; Wahl in der Kennung ~<0–2>).
    · Artefakte nur über feste Rezepte (17-secret.js, kein Zufall mehr – Florens, 9.12., „40 Geheimrezepte + 9 neue");
-     Doc claude/schmiede-rezepte.md. Arkan ist seit 12.12. kein Werkstoff mehr: Wesen und Sprüche entstehen im Reiter Magie
-     (18-magie.js, claude/magie-reiter.md), Talismane aus Knochen.
+     Elementarwesen über feste Wesen-Rezepte: Arkan + genau die Steine des Rezepts, alle ab Güte FORGE.wesenQ
+     (Florens, 9.12., „Feste Wesen-Rezepte"). Doc claude/schmiede-rezepte.md.
    Gegenstände heißen fx…; ihre Einträge in RELI/RS entstehen bei Bedarf (forgeDef) und tragen exakte Werte (R.fx),
    die 17-gear.js ohne Gütefaktor übernimmt. Kennung: fx<Werkstoff><Güte>_<Stein><Güte>…[~<Paar-Wahl>][!<Artefakt>] */
 
@@ -18372,7 +18313,10 @@ const FORGE = {
   /* Basis je Stein nach Güte 1–5 (3.12., vorher 1 + 0,5 je Stufe): Grundsteine, seltene Steine (Hauptwert der Form) */
   qb: [0.5, 1, 1.8, 2.5, 3.3],
   qr: [1, 1.5, 2.1, 2.8, 3.6],
-  gdiv: 30
+  gdiv: 30,
+  /* Elementarwesen aus der Schmiede: Arkan + genau die Steine eines Wesen-Rezepts (WESENREZ, 15-alchemy.js), alle ab dieser Güte
+     (11.12. von 3 auf 2 – Florens: „Beides“, claude/wesen-einfach.md) */
+  wesenQ: 2
 };
 /* Wert einer Basis je Größe (für den Werkstoff, Talisman-Aura und Trank) */
 const FGU = { atk: 0.35, hp: 0.32, arm: 2.6, ini: 1.7, ld: 4, heal: 1 };
@@ -18484,23 +18428,20 @@ function forgeDef(id) {
   RS[id] = {};
   return id;
 }
-/* Kennungen entstehen beim ersten Zugriff (gespeicherte Spielstände, Mehrspieler, Kampf): je Vorsilbe (zwei Buchstaben)
-   eine Funktion, die den Eintrag anlegt und die Kennung (oder null) zurückgibt – fx Schmiede, mg Magie (18-magie.js) */
-const RELIDEF = { fx: id => forgeDef(id) };
+/* Kennungen fx… entstehen beim ersten Zugriff (gespeicherte Spielstände, Mehrspieler, Kampf) */
 {
-  const def = k => typeof k === 'string' && RELIDEF[k.slice(0, 2)],
-    lazy = (obj, mk) =>
-      Object.setPrototypeOf(
-        obj,
-        new Proxy(
-          {},
-          {
-            /* andere Schlüssel wie bei einem gewöhnlichen Objekt (hasOwnProperty, toString …) */
-            get: (t, k) => (def(k) ? (def(k)(k) ? mk(k) : undefined) : Reflect.get(Object.prototype, k)),
-            has: (t, k) => (def(k) ? !!def(k)(k) : k in Object.prototype)
-          }
-        )
-      );
+  const lazy = (obj, mk) =>
+    Object.setPrototypeOf(
+      obj,
+      new Proxy(
+        {},
+        {
+          /* andere Schlüssel wie bei einem gewöhnlichen Objekt (hasOwnProperty, toString …) */
+          get: (t, k) => (typeof k === 'string' && k.startsWith('fx') ? (forgeDef(k) ? mk(k) : undefined) : Reflect.get(Object.prototype, k)),
+          has: (t, k) => (typeof k === 'string' && k.startsWith('fx') ? !!forgeDef(k) : k in Object.prototype)
+        }
+      )
+    );
   lazy(RELI, k => RELI[k]);
   lazy(RS, k => RS[k]);
 }
@@ -18515,12 +18456,25 @@ function forgeOk(stones) {
   return w.length === 1 && e.length >= 1 && e.length + w.length === stones.length && e.length <= forgeSlots(w[0]);
 }
 const forgeSlots = w => Math.min(FORGE.slots, Math.max(1, stQ(w)));
+/* Wesen-Rezept (WESENREZ, 15-alchemy.js): Arkan + genau diese 2–3 Element-Steine, alle ab Güte FORGE.wesenQ → Schlüssel, sonst null.
+   Dazu die einfache Beschwörung (WESENGLEICH): Arkan + zwei gleiche Grundsteine, jede Güte ab WESENGLEICH.minQ.
+   Elementarwesen gibt es nur noch so (Florens, 9.12., „Feste Wesen-Rezepte"; vorher als Zufall eines Artefakts) */
+function forgeWesen(w, es) {
+  if (!w || w.k !== 'a' || es.length < 2 || es.length > 3) return null;
+  const k = essKey(es.map(st => RES[st.k].el).join('')),
+    t = k.length === es.length ? wesenVon(k) : null;
+  if (!t) return null;
+  const minQ = wesenMinQ(k);
+  return { k, ok: es.every(st => stQ(st) >= minQ), t, minQ };
+}
 /* Was beim Schmieden entsteht – ohne etwas zu verbrauchen (Vorschau in der Fassung, 42-forge-wahl.js; und forgeMake).
-   pw = Wahl der Paar-Fähigkeit. → { id, q, rez, rezSchwach, paar }. Elementarwesen entstehen seit 12.12. im Reiter Magie (18-magie.js). */
+   pw = Wahl der Paar-Fähigkeit. → { wesen } | { id, q, rez, rezSchwach, paar } */
 function forgePlan(stones, pw) {
   const w = stones.find(isForm),
     es = stones.filter(isElSt);
   if (!w || !es.length) return null;
+  const ws = forgeWesen(w, es);
+  if (ws && ws.ok) return { wesen: ws };
   const els = es.map(st => [RES[st.k].el, Math.min(6, stQ(st))]),
     G = fgG(els),
     /* Rezept-Artefakt (17-secret.js): gelingt immer, wenn alle Steine die Mindestgüte haben */
@@ -18528,11 +18482,16 @@ function forgePlan(stones, pw) {
     art = rz && rz.ok ? SECA + rz.i : -1,
     pr = typeof paarVon === 'function' ? paarVon(w.k, els) : null,
     id = forgeDef(fgKey(w.k, stQ(w), es, art, pr ? pw | 0 : 0));
-  return { id, G, q: Math.min(6, art >= 0 ? 6 : fgRarQ(G)), rez: rz && rz.ok ? rz.i : -1, rezSchwach: rz && !rz.ok ? rz.i : -1, paar: pr };
+  return { id, G, q: Math.min(6, art >= 0 ? 6 : fgRarQ(G)), rez: rz && rz.ok ? rz.i : -1, rezSchwach: rz && !rz.ok ? rz.i : -1, paar: pr, wesenSchwach: ws };
 }
 function forgeMake(stones, stash, units, chr, pw) {
   const P = forgePlan(stones, pw);
   if (!P) return null;
+  /* Elementarwesen */
+  if (P.wesen && units && chr) {
+    const o = wesenMake(P.wesen.t, units, Math.min(6, 2 + Math.round(stones.filter(isElSt).reduce((a, st) => a + stQ(st), 0) / 3)));
+    if (o) return Object.assign(o, { art: true, d: '✦ Wesen-Rezept · ' + o.d });
+  }
   if (!P.id) return null;
   const rz = P.rez >= 0 ? P.rez : P.rezSchwach;
   stash.push({ type: 'rel', r: P.id, q: P.q });
@@ -18541,7 +18500,7 @@ function forgeMake(stones, stash, units, chr, pw) {
     n: RELI[P.id].n,
     d: `${P.rez >= 0 ? '✦✦ Artefakt · ' : ''}${SLN[slotOf(P.id)]} · Güte ${P.G} · ${relDescQ(P.id, P.q)}${
       P.rezSchwach >= 0 ? ` · Die Steine glühen auf – das Rezept stimmt, aber jeder Stein braucht mindestens Güte ${SECQ}.` : ''
-    }`,
+    }${P.wesenSchwach && !P.wesenSchwach.ok ? ` · Ein Wesen regt sich – das Rezept stimmt, aber jeder Stein braucht mindestens Güte ${P.wesenSchwach.minQ}.` : ''}`,
     q: P.q,
     art: P.rez >= 0,
     secret: rz >= 0 ? { i: rz, hit: P.rez >= 0 } : null
@@ -18692,15 +18651,16 @@ function forgeWahlIdx(stones) {
 /* Anzeigename des Paars in fester Reihenfolge (Feuer, Wasser, Luft, Erde, Dunkelheit), z. B. „Feuer + Luft" */
 const paarName = k => [...k].sort((a, b) => 'fibrd'.indexOf(a) - 'fibrd'.indexOf(b)).map(e => EL[e].n).join(' + ');
 
-/* Autobattler · Kräuter-Rezepte: Tränke (Florens, 4.12.: Wirkungen aus seltenen Steinen und Paaren von Grundsteinen).
-   Seit 12.12. (Florens: „Tränke bleiben bei Alchemie“, Zauber kommen aus dem Reiter Magie, claude/magie-reiter.md) geben
-   Kräuter nur noch Tränke. Die zwölf früheren Kräuter-Zauber (KZS mit art 'z', dazu Schattenfeuer) stehen weiter hier als
-   Daten und Texte – im Spiel entstehen sie als Meistersprüche in der Magie (18-magie.js, MEISTER).
+/* Autobattler · Kräuter-Rezepte: mehr Zaubersprüche (Florens, 4.12., 21:56: „Ich hätte gerne bei den Kräuter Rezepten mehr
+   Zaubersprüche"; Multiple-Choice: Sprüche aus seltenen Steinen UND aus Paaren von Grundsteinen; Würfe nach Güte).
    Welche Wirkung ein Trank aus Kräutern hat (forgeDef, 17-forge.js → kzWahl):
-     1. ein seltener Stein mit Trank dabei (Leben, Blut, Zeit) → sein Trank (der stärkste geht vor),
-     2. sonst zwei verschiedene Grundsteine mit Trank-Paar → der Trank des Paars (die zwei stärksten),
-     3. sonst der Trank des stärksten Grundsteins (FORGE.potion: Heil-, Eil-, Wut-, Steinhauttrank, Trank der Unerschütterlichen).
+     1. ein seltener Stein dabei → sein Zauber (der stärkste seltene Stein geht vor),
+     2. sonst zwei verschiedene Grundsteine → der Zauber des Paars (die zwei stärksten),
+     3. sonst wie bisher der Trank des Grundsteins (FORGE.potion: Heil-, Eil-, Wut-, Steinhauttrank, Feuerbuch).
    Würfe je Schlacht nach Güte des Werkstoffs (KZ.wurf): 1, ab Güte 4 zwei, bei Güte 6 drei; zwischen zwei Würfen KZ.cd Sekunden.
+   Etwa je zur Hälfte Zauber und Tränke (Florens, 4.12., 22:24: „Es sollten etwa hälfte Zauber, hälfte Tränke entstehen.
+   Evtl. Noch weitere tränke entwerfen."): 12 Zauber (6 seltene Steine, 5 Paare, Feuerbuch), 12 Tränke (3 seltene Steine,
+   5 neue aus Paaren, 4 alte aus einem Grundstein).
    Wirkung in der Schlacht: 21-zauber.js (zbCast, zbTick). Daten je Wirkung (KZS): art, n Name, v Stärke je Basis, max, d Text. */
 
 /* Zahl im Text: deutsches Komma */
@@ -18709,14 +18669,25 @@ const kzZ = v => String(v).replace('.', ',');
 const KZ = {
   wurf: wq => (wq >= 6 ? 3 : wq >= 4 ? 2 : 1),
   cd: 6,
-  /* seltene Steine mit Trank (die übrigen seltenen Steine geben ihre Zauber nur noch in der Magie) */
+  /* seltene Steine: sechs Zauber, drei Tränke */
   rare: {
+    l: 'licht',
+    z: 'blitz',
+    x: 'tod',
+    g: 'geist',
+    t: 'tiefe',
+    v: 'leere',
     y: 'leben',
     a: 'blut',
     c: 'zeit'
   },
-  /* Paare von Grundsteinen mit Trank (Schlüssel alphabetisch sortiert) */
+  /* Paare von Grundsteinen (Schlüssel alphabetisch sortiert): fünf Zauber, fünf Tränke */
   pair: {
+    bf: 'sturmfeuer',
+    fr: 'lava',
+    df: 'hoellenfeuer',
+    bi: 'eissturm',
+    br: 'steinhagel',
     fi: 'regen',
     bd: 'sturmlauf',
     ir: 'zaeh',
@@ -18771,7 +18742,7 @@ function kzWahl(P, basis) {
       .sort(stark)
       .map(([e]) => e)
       .filter((e, i, A) => A.indexOf(e) === i),
-    k = rare ? KZ.rare[rare[0]] : grund.length >= 2 ? KZ.pair[grund.slice(0, 2).sort().join('')] || null : null;
+    k = rare ? KZ.rare[rare[0]] : grund.length >= 2 ? KZ.pair[grund.slice(0, 2).sort().join('')] : null;
   /* Obergrenze max, bei Güte 6 doppelt – aber nie über cap (z. B. Dampfwolke höchstens 60 % weniger Schaden) */
   if (k && KZS[k]) return { k, v: kzRund(k, Math.max(KZS[k].r || 1, Math.min(KZS[k].cap || Infinity, KZS[k].max * x, KZS[k].v * basis * x))) };
   const Pt = FORGE.potion[grund[0] || 'i'];
@@ -18782,7 +18753,7 @@ function kzWahl(P, basis) {
 for (const k in KZS) USEN[k] = v => `${KZS[k].n}: ${KZS[k].d(v)}`;
 Object.assign(USEN, {
   heal: v => `Heiltrank: wenn das Regiment unter 40 % fällt, heilt er ${v} % der LP`,
-  fire: v => `Schattenfeuer: eine Kugel aus schwarzem Feuer auf den ersten Gegner in 30 Schritt (${v} Schaden im Umkreis von 5)`,
+  fire: v => `Feuerbuch: ein Feuerball auf den ersten Gegner in 30 Schritt (${v} Schaden im Umkreis von 5)`,
   frost: v => `Frostrolle: ein Eisstoß auf den ersten Gegner in 30 Schritt (${v} Schaden, erstarren 2 s)`,
   rage: v => `Wuttrank: im Nahkampf +${v} Angriff für 8 s`,
   ward: v => `Steinhaut: wird das Regiment getroffen, +${v} Rüstung für 8 s`,
@@ -18900,7 +18871,7 @@ const SECQ = 2 /* Mindestgüte jedes Steins im Rezept */,
   SECA = 100,
   SECF = 1.5,
   SECAURA = 2.5;
-/* [Form, Steine (Element-Kürzel), Name, Fähigkeiten]. Formen: k Waffe, t Rüstung, s Banner, c Talisman (Knochen, seit 12.12.; Aura ×SECAURA).
+/* [Form, Steine (Element-Kürzel), Name, Fähigkeiten]. Formen: k Waffe, t Rüstung, s Banner, a Talisman (Aura ×SECAURA).
    Keine drei gleichen Steine (die würden in der Fassung veredelt). */
 const SECRET = [
   /* Waffen (Kristall) */
@@ -18940,22 +18911,22 @@ const SECRET = [
   ['s', 'ccv', 'Banner der stillstehenden Zeit', { echo: 0.3, haste: 0.25, rewind: 5 }],
   ['s', 'rrl', 'Wappen des ewigen Walls', { steady: 1, shield: 1, holy: 1 }],
   ['s', 'ggx', 'Totenwimpel', { soul: 1, sap: 1 }],
-  /* Talismane (Knochen, bis 11.12. Arkan): Aura ×SECAURA */
-  ['c', 'ffdb', 'Herz des Vulkans', {}],
-  ['c', 'iiyl', 'Träne der Mondgöttin', {}],
-  ['c', 'rrtd', 'Stein der Ahnen', {}],
-  ['c', 'bbzc', 'Feder des Sturmkönigs', {}],
-  ['c', 'ddvg', 'Auge der Finsternis', {}],
-  ['c', 'lyzc', 'Weltenkristall', {}],
+  /* Talismane (Arkan): Aura ×SECAURA */
+  ['a', 'ffdb', 'Herz des Vulkans', {}],
+  ['a', 'iiyl', 'Träne der Mondgöttin', {}],
+  ['a', 'rrtd', 'Stein der Ahnen', {}],
+  ['a', 'bbzc', 'Feder des Sturmkönigs', {}],
+  ['a', 'ddvg', 'Auge der Finsternis', {}],
+  ['a', 'lyzc', 'Weltenkristall', {}],
   /* 9.12.: die benannten Artefakte der seltenen Steine (vorher Zufall mit seltenem Stein ab Güte 4) als feste Rezepte */
-  ['c', 'lli', 'Sonnenkrone', { holy: 1, guard: 0.3 }],
+  ['a', 'lli', 'Sonnenkrone', { holy: 1, guard: 0.3 }],
   ['k', 'zzb', 'Donnerkeil der Alten', { chain: 1, chF: 1, stun: 1 }],
   ['t', 'yyr', 'Weltenbaumherz', { rg: 6, steady: 1, rebirth: 1 }],
   ['k', 'xxr', 'Sense des Fährmanns', { hunt: 8, soul: 1 }],
   ['s', 'ggd', 'Geisterlaterne', { dread: 1, dcd: 1.5, mist: 1 }],
-  ['c', 'ttr', 'Abgrundanker', { gravity: 1, crush: 4 }],
-  ['c', 'vvb', 'Leerenauge', { dispel: 1, drain: 1, drN: 3 }],
-  ['c', 'ccb', 'Stundenglas der Ewigkeit', { rewind: 5, haste: 0.2 }],
+  ['a', 'ttr', 'Abgrundanker', { gravity: 1, crush: 4 }],
+  ['a', 'vvb', 'Leerenauge', { dispel: 1, drain: 1, drN: 3 }],
+  ['a', 'ccb', 'Stundenglas der Ewigkeit', { rewind: 5, haste: 0.2 }],
   ['k', 'aai', 'Blutschwur', { ls: 1, lsF: 0.5, bloodP: 1 }]
 ].map(([w, e, n, tr], i) => ({ i, w, e: [...e].sort().join(''), n, tr }));
 
@@ -18977,278 +18948,6 @@ function secretCheck(w, es) {
 const isSecretArt = P => P && P.art >= SECA && SECRET[P.art - SECA];
 /* Zutaten als Text, z. B. „Kristall + Blitz + Blitz + Tod“ */
 const secretIng = s => [RES[s.w].n, ...[...s.e].map(e => EL[e].n)].join(' + ');
-
-/* Autobattler · Magie: eigener Reiter neben der Alchemie (Florens, 12.12., 00:07: „Ich hätte gerne, dass Magie ein eigener
-   Reiter ist, neben schmieden/Alchemie. Dabei werden aus arkanum Wesen oder Schriftrollen. Tränke bleiben bei Alchemie.
-   Dafür mehr Wesen und sprüche. Hier zählt die Exakte Kombi der Steine. Auch fehlschlag möglich. Viele viele kombis“;
-   00:08: „Gegenstände, die nur Magier anlegen können“). Karten 00:12: Magier = Charaktere der Klasse Magier und
-   Regimenter mit Rolle Magier; Fehlschlag verpufft; Talismane aus Knochen. Doc claude/magie-reiter.md.
-
-   Arkan (Güte = Plätze, wie ein Werkstoff der Schmiede) + 1–5 Element-Steine. Zwei Arten:
-   · Schreiben → Spruchrolle. Kern = häufigster Stein (bei Gleichstand der seltenere), Beiwirkung = zweithäufigster,
-     Größe = Zahl der Steine. Gegensätze (MAGIE.gegen) im selben Spruch → Fehlschlag. Feste Kombis = Meistersprüche (MEISTER),
-     sie gehen vor und dürfen Gegensätze enthalten.
-   · Rufen → Bannstein. Ein Grundstein ruft das Stufe-1-Wesen seines Elements, sonst gelten die Wesen-Rezepte
-     (WESENREZ, WESENGLEICH in 15-alchemy.js). Ohne Rezept: Fehlruf.
-   Jede Steinfolge hat genau ein Ergebnis; die Güte der Steine bestimmt nur die Stärke. Ein Fehlschlag verbraucht alles.
-   Der Kreis merkt sich, was schon versucht wurde (S.mgFund) – nur eigene Funde, kein Rezeptbuch.
-   Gegenstände heißen mg…: mg<s|r><Güte Arkan>_<Stein><Güte>… (wie fx… der Schmiede; RELIDEF in 17-forge.js).
-   Wirkung in der Schlacht: 21-magie-wirken.js. Reiter: 42-magie.js.
-   Neuer Kern oder neue Beiwirkung: Zeile in MKERN. Neuer Meisterspruch: Zeile in MEISTER (+ Wirkung in MZB, 21-magie-wirken.js). */
-
-const MAGIE = {
-  /* Gegensätze: beide im selben Spruch → Fehlschlag (außer Meistersprüche) */
-  gegen: ['ld', 'yx', 'cv', 'fi'],
-  slots: 5,
-  /* Sprüche je Schlacht nach Güte des Arkans (1, ab Güte 4 zwei, Güte 6 drei); Pause dazwischen, frühester Einsatz */
-  wurf: wq => (wq >= 6 ? 3 : wq >= 4 ? 2 : 1),
-  cd: 8,
-  start: 3,
-  reich: 32,
-  /* Umkreis je Zahl der Steine (1 = ein Ziel) */
-  radius: [0, 4, 6, 8, 11],
-  /* Stärke: v = sch × (1 + Basis der Steine) × … ; Pfeil (ein Stein) trifft härter, reine Sprüche (alle gleich) stärker */
-  sch: 4,
-  pfeil: 1.6,
-  rein: 1.25,
-  bei: 0.5,
-  max: 70,
-  /* Bannstein: das Wesen erscheint nach ruf Sekunden neben dem Magier */
-  ruf: 4
-};
-const MGART = { s: 'Spruchrolle', r: 'Bannstein' };
-
-/* Kern je Element: ziel 'feind' oder 'eigen', dmg Schaden je Stärke, Namen je Größe (1–5 Steine) mit Geschlecht,
-   fx = Wirkung auf ein Ziel (21-magie-wirken.js MGFX), t = Text der Wirkung (v = Stärke) */
-const MKERN = {
-  f: { ziel: 'feind', dmg: 1, fx: 'brand', t: v => `sie brennen 3 Züge (${Math.max(1, Math.round(v / 3))} je Zug)`,
-    namen: [['Feuerpfeil', 'm'], ['Flammenstoß', 'm'], ['Feuerkreis', 'm'], ['Feuersturm', 'm'], ['Feuerwalze', 'f']] },
-  i: { ziel: 'feind', dmg: 0.7, fx: 'frost', t: () => 'sie erstarren 2 s',
-    namen: [['Frostdorn', 'm'], ['Kältestoß', 'm'], ['Frostkreis', 'm'], ['Wintersturm', 'm'], ['Ewiges Eis', 'n']] },
-  b: { ziel: 'feind', dmg: 0.6, fx: 'weit', t: () => 'der Wind trägt den Spruch weiter (Umkreis +40 %)',
-    namen: [['Windklinge', 'f'], ['Böe', 'f'], ['Wirbel', 'm'], ['Orkan', 'm'], ['Himmelssturm', 'm']] },
-  r: { ziel: 'feind', dmg: 0.8, fx: 'fessel', t: () => 'sie können 3 s nicht laufen',
-    namen: [['Steinsplitter', 'm'], ['Erdstoß', 'm'], ['Felsenring', 'm'], ['Erdbeben', 'n'], ['Bergsturz', 'm']] },
-  d: { ziel: 'feind', dmg: 0.5, fx: 'furcht', t: () => 'sie müssen eine Mutprobe bestehen',
-    namen: [['Schattenpfeil', 'm'], ['Schattenstoß', 'm'], ['Schattenkreis', 'm'], ['Finsternis', 'f'], ['Ewige Nacht', 'f']] },
-  l: { ziel: 'feind', dmg: 0.7, fx: 'blend', t: () => 'sie machen 4 s lang 30 % weniger Schaden',
-    namen: [['Lichtstrahl', 'm'], ['Blendstoß', 'm'], ['Lichtkreis', 'm'], ['Sonnensturm', 'm'], ['Zweite Sonne', 'f']] },
-  z: { ziel: 'feind', dmg: 1, fx: 'kette', t: () => 'der Blitz springt auf zwei weitere Feinde über',
-    namen: [['Blitzschlag', 'm'], ['Donnerstoß', 'm'], ['Blitzkreis', 'm'], ['Gewitter', 'n'], ['Himmelszorn', 'm']] },
-  y: { ziel: 'eigen', dmg: 0, fx: 'heil', t: v => `sie heilen um ${mgHeil(v)} % ihrer LP`,
-    namen: [['Heilhauch', 'm'], ['Lebensstoß', 'm'], ['Lebenskreis', 'm'], ['Frühlingssturm', 'm'], ['Quell des Lebens', 'm']] },
-  x: { ziel: 'feind', dmg: 0, fx: 'fluch', t: v => `sie verlieren 6 s lang jeden Zug ${Math.max(1, Math.round(v / 4))} LP`,
-    namen: [['Todeshauch', 'm'], ['Siechtum', 'n'], ['Todeskreis', 'm'], ['Seuchensturm', 'm'], ['Großes Sterben', 'n']] },
-  g: { ziel: 'feind', dmg: 0, fx: 'spuk', t: v => `sie müssen eine Mutprobe bestehen, um ${1 + Math.round(v / 10)} erschwert`,
-    namen: [['Geisterruf', 'm'], ['Spukstoß', 'm'], ['Geisterkreis', 'm'], ['Geistersturm', 'm'], ['Wilde Jagd', 'f']] },
-  t: { ziel: 'feind', dmg: 0.9, fx: 'sog', t: () => 'sie stecken 2 s fest',
-    namen: [['Tiefensog', 'm'], ['Sogstoß', 'm'], ['Strudel', 'm'], ['Mahlstrom', 'm'], ['Schlund', 'm']] },
-  v: { ziel: 'feind', dmg: 0.3, fx: 'bann', t: () => 'sie verlieren alle Fähigkeiten aus Gegenständen und Steinen und machen 6 s lang 25 % weniger Schaden',
-    namen: [['Bannwort', 'n'], ['Leerenstoß', 'm'], ['Bannkreis', 'm'], ['Leerensturm', 'm'], ['Großes Nichts', 'n']] },
-  c: { ziel: 'eigen', dmg: 0, fx: 'eile', t: () => 'sie sind 6 s lang 30 % schneller',
-    namen: [['Eilwort', 'n'], ['Stundenhauch', 'm'], ['Stundenkreis', 'm'], ['Zeitsturm', 'm'], ['Zeitenwende', 'f']] },
-  a: { ziel: 'eigen', dmg: 0, fx: 'rausch', t: v => `sie bekommen 8 s lang +${Math.max(1, Math.round(v / 5))} Angriff; der Zauberer zahlt 5 % seiner LP`,
-    namen: [['Blutwort', 'n'], ['Blutstoß', 'm'], ['Blutkreis', 'm'], ['Blutrausch', 'm'], ['Blutmond', 'm']] }
-};
-/* Heilung in Prozent aus der Stärke */
-const mgHeil = v => Math.min(45, Math.round(v * 0.8));
-
-/* Meistersprüche: feste Kombis (essKey der Element-Steine) mit eigenem Namen und eigener Wirkung.
-   kz = Wirkung eines früheren Kräuter-Zaubers (KZS/ZB, 17-kraeuter.js, 21-zauber.js) – Stärke wie dort;
-   sonst eigene Wirkung in MZB (21-magie-wirken.js) mit Text d(v). Florens' Ideen (11.12.): Umkehr, Bluteid, Wurzelgriff,
-   Vergessen, Totenglocke. */
-const MEISTER = {
-  /* die zwölf Zauber, die bis 11.12. aus Kräutern kamen */
-  ll: { kz: 'licht' },
-  bzz: { kz: 'blitz' },
-  xx: { kz: 'tod' },
-  bgg: { kz: 'geist' },
-  iit: { kz: 'tiefe' },
-  vv: { kz: 'leere' },
-  ffb: { kz: 'sturmfeuer' },
-  frr: { kz: 'lava' },
-  ffd: { kz: 'hoellenfeuer' },
-  iib: { kz: 'eissturm' },
-  brr: { kz: 'steinhagel' },
-  fdd: { kz: 'fire', n: 'Schattenfeuer' },
-  /* neue */
-  rry: { n: 'Wurzelgriff', v: 1, d: () => 'Wurzeln brechen um das erste Ziel in 32 Schritt aus dem Boden und halten 4 s lang alles im Umkreis von 10 fest – Freund und Feind' },
-  bvc: { n: 'Umkehr', v: 1, d: () => 'das feindliche Regiment, das dem Zauberer am nächsten steht, tauscht den Platz mit dem fernsten Regiment seines eigenen Heeres' },
-  gv: { n: 'Vergessen', v: 1, d: v => `das stärkste feindliche Regiment in 40 Schritt vergisst, wofür es kämpft, und steht ${Math.min(8, 3 + Math.round(v / 10))} s still` },
-  xca: { n: 'Totenglocke', v: 1, d: v => `ein eigenes Regiment in 15 Schritt ist dem Tod geweiht: ${Math.min(20, 8 + Math.round(v / 3))} s lang doppelter Angriff, danach fällt es` },
-  yaa: { n: 'Bluteid', v: 1, d: () => 'das Regiment des Zauberers und das am schwersten verwundete eigene in 20 Schritt teilen sich 15 s lang jeden Schaden' }
-};
-/* Name eines Meisterspruchs */
-const mgMeisterN = k => MEISTER[k].n || (MEISTER[k].kz && KZS[MEISTER[k].kz] ? KZS[MEISTER[k].kz].n : k);
-
-/* ── Kombi lesen ────────────────────────────────────────────────────────────────────────────────── */
-/* Element-Steine → [[e, q], …] (Güte höchstens 6) */
-const mgEls = es => es.map(st => [RES[st.k].el, Math.min(6, stQ(st))]);
-/* Schlüssel einer Kombi ohne Güte (Reihenfolge egal) */
-const mgKey = els => essKey(els.map(([e]) => e).join(''));
-/* Gegensatz in der Kombi? → das Paar, sonst '' */
-const mgGegen = key => MAGIE.gegen.find(p => key.includes(p[0]) && key.includes(p[1])) || '';
-/* Kern, Beiwirkung, Größe, rein: häufigster Stein, bei Gleichstand der seltenere, dann Reihenfolge ELS */
-function mgTeile(key) {
-  const n = {};
-  for (const e of key) n[e] = (n[e] || 0) + 1;
-  const ord = Object.keys(n).sort((a, b) => n[b] - n[a] || isRareEl(b) - isRareEl(a) || ELS.indexOf(a) - ELS.indexOf(b));
-  return { kern: ord[0], bei: ord[1] || '', gr: key.length, rein: ord.length === 1 && key.length > 1 };
-}
-/* Wesen zu einer Ruf-Kombi (CREC-Einheit) oder null: ein Grundstein → Stufe 1, sonst die Wesen-Rezepte */
-const mgWesen = key => (key.length === 1 ? (EK.includes(key) && CREC[key + '1']) || null : wesenVon(key) || null);
-
-/* ── Ergebnis ──────────────────────────────────────────────────────────────────────────────────── */
-/* Was eine Kombi ergibt – ohne Güte: { ok, art: 'meister' | 'spruch' | 'wesen', … } oder { ok: false, warum } */
-function mgWas(mode, key) {
-  if (!key) return null;
-  if (mode === 'r') {
-    const t = mgWesen(key);
-    return t ? { ok: true, art: 'wesen', t } : { ok: false, warum: 'Kein Wesen antwortet auf diese Steine.' };
-  }
-  if (MEISTER[key]) return { ok: true, art: 'meister', k: key };
-  const g = mgGegen(key);
-  if (g) return { ok: false, warum: `${EL[g[0]].n} und ${EL[g[1]].n} stoßen sich ab.` };
-  return { ok: true, art: 'spruch', ...mgTeile(key) };
-}
-/* Stärke aus der Güte der Steine (Basis wie in der Schmiede) und des Arkans */
-const mgBasis = els => 1 + els.reduce((s, [, q]) => s + fgB(q), 0);
-function mgStaerke(W, els, wq) {
-  const x = wq >= 6 ? 2 : 1,
-    b = mgBasis(els);
-  if (W.art === 'meister') {
-    const M = MEISTER[W.k],
-      K = M.kz && KZS[M.kz];
-    /* Schattenfeuer: wie früher der Trank der Dunkelheit (6 je Basis, höchstens 60) */
-    if (M.kz === 'fire') return Math.min(60 * x, Math.round(6 * b * x));
-    if (K) return kzRund(M.kz, Math.max(K.r || 1, Math.min(K.cap || Infinity, K.max * x, K.v * b * x)));
-    return Math.round(MAGIE.sch * b * x);
-  }
-  /* Wesen: Güte ◆ 1–3 nach der mittleren Güte der Steine (wie Einheiten-Güte, 30-state.js qStr) */
-  if (W.art === 'wesen') return Math.min(3, Math.max(1, Math.round(els.reduce((s, [, q]) => s + q, 0) / els.length) - 1));
-  return Math.round(Math.min(MAGIE.max * x, MAGIE.sch * b * x * (W.rein ? MAGIE.rein : 1)));
-}
-
-/* Kennung lesen/bauen: mgs3_F2Z1 → { m: 's', wq: 3, els: [['f',2],['z',1]] } */
-function mgParse(id) {
-  const m = /^mg([sr])(\d)_((?:[A-Z]\d)+)$/.exec(id);
-  if (!m) return null;
-  const els = (m[3].match(/[A-Z]\d/g) || []).map(s => [RES[s[0]] && RES[s[0]].el, +s[1]]);
-  if (!els.length || els.some(([e]) => !e) || els.length > Math.min(MAGIE.slots, +m[2])) return null;
-  return { m: m[1], wq: +m[2], els };
-}
-const mgId = (mode, wq, es) =>
-  `mg${mode}${Math.min(9, wq)}_${es
-    .map(st => st.k + Math.min(6, stQ(st)))
-    .sort()
-    .join('')}`;
-
-/* Name eines Spruchs: Kern nach Größe, Beiwort des zweiten Steins (Mehrwort-Namen: Beiname) */
-function mgName(W) {
-  if (W.art === 'meister') return mgMeisterN(W.k);
-  if (W.art === 'wesen') return `Bannstein: ${U[W.t].n}`;
-  const [base, g] = MKERN[W.kern].namen[Math.min(5, W.gr) - 1];
-  return W.bei ? (base.includes(' ') ? nameMod(base, g, [undefined, W.bei]) : nameMod(base, g, [W.bei])) : base;
-}
-
-/* Eintrag in RELI/RS (einmal je Kennung; Fehlschläge haben keinen) */
-function magDef(id) {
-  if (Object.prototype.hasOwnProperty.call(RELI, id)) return id;
-  const P = mgParse(id);
-  if (!P) return null;
-  const W = mgWas(P.m, mgKey(P.els));
-  if (!W || !W.ok) return null;
-  const v = mgStaerke(W, P.els, P.wq),
-    farbe = W.art === 'wesen' ? (EL[U[W.t].el] || EL[U[W.t].el[0]] || { c: '#9a62d1' }).c : W.art === 'spruch' ? EL[W.kern].c : EL[mgKey(P.els)[0]].c;
-  RELI[id] = {
-    n: mgName(W),
-    sl: 'm',
-    ic: W.art === 'wesen' ? 'u-star' : 'KL',
-    c: farbe,
-    mag: Object.assign({ k: W.art === 'meister' ? W.k : W.art, v, x: W.art === 'wesen' ? (P.wq >= 6 ? 2 : 1) : MAGIE.wurf(P.wq), m: P.m, G: fgG(P.els) }, W)
-  };
-  RS[id] = {};
-  return id;
-}
-RELIDEF.mg = magDef;
-
-/* Text eines Magie-Gegenstands */
-function magDesc(id) {
-  const R = RELI[id],
-    M = R && R.mag;
-  if (!M) return '';
-  const wie = M.x > 1 ? ` · ${M.x}-mal je Schlacht` : '';
-  if (M.art === 'wesen') {
-    const T = U[M.t];
-    return `Bannstein · ${T.n} ${'◆'.repeat(M.v)} erscheint nach ${MAGIE.ruf} s neben dem Magier und kämpft bis zum Ende der Schlacht${wie} · ${T.d || ''}`;
-  }
-  if (M.art === 'meister') {
-    const Mm = MEISTER[M.k];
-    return `✦ Meisterspruch · ${Mm.kz ? USEN[Mm.kz](M.v) : `${Mm.n}: ${Mm.d(M.v)}`}${wie}`;
-  }
-  const K = MKERN[M.kern],
-    r = MAGIE.radius[Math.min(5, M.gr) - 1],
-    ziel =
-      K.ziel === 'eigen'
-        ? M.gr === 1
-          ? 'das am schwersten verwundete eigene Regiment in 32 Schritt'
-          : `eigene im Umkreis von ${r} um den Zauberer`
-        : M.gr === 1
-          ? 'das erste Ziel in 32 Schritt'
-          : `Feinde im Umkreis von ${r} um das erste Ziel in 32 Schritt`,
-    schaden = K.dmg ? `: ${Math.round(M.v * K.dmg * (M.gr === 1 ? MAGIE.pfeil : 1))} Schaden, ` : ': ',
-    bei = M.bei ? ` · ${EL[M.bei].n}: ${MKERN[M.bei].t(Math.round(M.v * MAGIE.bei))}${MKERN[M.bei].ziel !== K.ziel ? (MKERN[M.bei].ziel === 'eigen' ? ' (eigene beim Zauberer)' : ' (Feinde beim Zauberer)') : ''}` : '';
-  return `Spruch · ${ziel}${schaden}${K.t(M.v)}${bei}${M.rein ? ' · rein: stärker' : ''}${wie}`;
-}
-
-/* ── Wer trägt Magie ───────────────────────────────────────────────────────────────────────────── */
-/* Magier: Charaktere der Klasse Magier (33-klassen.js) oder mit Zauber (bolt, spell), Regimenter mit Rolle Magier */
-function isMagier(o) {
-  if (!o) return false;
-  if (isChr(o)) {
-    const C = CHR[o.c];
-    return !!C && !C.free && ((typeof klOf === 'function' && klOf(o.c) === 'ma') || !!(C.fx && (C.fx.bolt || C.fx.spell)));
-  }
-  return !!(o.t && ROLE[o.t] === 'magier');
-}
-const magSlot = o => isMagier(o);
-
-/* ── Wirken im Reiter ──────────────────────────────────────────────────────────────────────────── */
-/* passt die Auswahl? genau ein Arkan und 1 bis (Güte des Arkans, höchstens 5) Element-Steine */
-const isArkan = st => !!(st && st.type === 'st' && st.k === 'a');
-const mgPlaetze = w => Math.min(MAGIE.slots, Math.max(1, stQ(w)));
-function mgOk(stones) {
-  const w = stones.filter(isArkan),
-    e = stones.filter(isElSt);
-  return w.length === 1 && e.length >= 1 && e.length + 1 === stones.length && e.length <= mgPlaetze(w[0]);
-}
-/* Schlüssel für das Gedächtnis des Kreises */
-const mgFundK = (mode, key) => mode + ':' + key;
-/* bekannt? → { ok, n } oder null */
-function mgBekannt(mode, stones) {
-  const es = stones.filter(isElSt);
-  if (!es.length) return null;
-  const k = mgFundK(mode, mgKey(mgEls(es)));
-  return S.mgFund && k in S.mgFund ? S.mgFund[k] : null;
-}
-/* Wirken: verbraucht Arkan und Steine; → { ok, id, n, d } bzw. { ok: false, warum } */
-function mgMake(mode, stones, stash) {
-  if (!mgOk(stones)) return null;
-  const w = stones.find(isArkan),
-    es = stones.filter(isElSt),
-    key = mgKey(mgEls(es)),
-    W = mgWas(mode, key);
-  S.mgFund = S.mgFund || {};
-  if (!W.ok) {
-    S.mgFund[mgFundK(mode, key)] = { ok: false, n: W.warum };
-    return { ok: false, warum: W.warum };
-  }
-  const id = magDef(mgId(mode, stQ(w), es)),
-    q = Math.min(6, fgRarQ(RELI[id].mag.G) + (W.art === 'meister' ? 1 : 0));
-  stash.push({ type: 'rel', r: id, q });
-  S.mgFund[mgFundK(mode, key)] = { ok: true, n: RELI[id].n };
-  return { ok: true, id, n: RELI[id].n, d: magDesc(id), q };
-}
 
 /* Autobattler · Seltene Einheiten (0.18)
    Wer eine Einheit aus Steinen hoher Güte baut, bekommt mit etwas Glück statt ihrer eine seltene Einheit ihres Volkes.
@@ -19703,7 +19402,7 @@ const volkOfU = o => {
       hGR3: { hf: 'gr', base: 'gHK', rk: 3, gen: 1, n: 'Rabenmutter Kra', ti: 'Herrin der Krähen', fx: { aura: 2, tr: { dread: 1 } }, art: ['xGR3', 'Federkrone der Raben', { atk: 2, ini: 2 }, null, 'GE', '#3a3a44'], lore: 'Tausend Augen über dem Feld, und alle gehören ihr.' }
     },
     cpxOwn: { hGR1: { skull: 1, cl: '#5a4a38' }, hGR2: { sex: 'w', hr: '#9ab070', cl: '#4a5a34', antler: 1 }, hGR3: { sex: 'w', hr: '#1a1a20', cl: '#2a2a34' } },
-    nem: ['Morwen', 'Hollmar', 'Vergil', 'Hagdorn'],
+    nem: ['Morwen', 'Aldric', 'Vergil', 'Hagdorn'],
     ai: { linie: 0.2, fern: 0.2, reiter: 0.45, spezial: 0.15 },
     cpx: { sk: '#cfc8b0', hr: '#5a6a3a', mt: '#6e6658', cl: '#4a4434', fur: '#5a5040', ac: '#9ab070', ey: '#8fe07a' },
     cpxParts(p, role) {
@@ -20220,7 +19919,7 @@ const volkOfU = o => {
       hMB3: { hf: 'mb', base: 'rMF', rk: 3, gen: 1, n: 'Der Plagenpapst', ti: 'Hirte der Ratten', fx: { aura: 2, tr: { dread: 1 } }, art: ['xMB3', 'Pestmitra', { atk: 2, hp: 6 }, null, 'GE', '#8a7a50'], lore: 'Er predigt die Seuche wie ein Gebet. Wo seine Glocke läutet, kommen die Ratten aus dem Moor.' } /* Florens, 4.12., 23:03: „Der Plagenpapst für die Ratten“ – ersetzt den Rattenkönig */
     },
     cpxOwn: { hMB1: { cl: '#4a5a3a' }, hMB2: { sex: 'w', cl: '#6a2030' }, hMB3: { cl: '#5a4a2a' } },
-    nem: ['Kratzbalg', 'Quiek', 'Nagzahn', 'Brakk'],
+    nem: ['Skritt', 'Quiek', 'Nagzahn', 'Brakk'],
     ai: { linie: 0.45, fern: 0.25, reiter: 0.15, spezial: 0.15 },
     cpx: { sk: '#9a8a78', hr: '#5a4a3c', mt: '#6a6a58', cl: '#4a5634', fur: '#6a5a48', ac: '#a8c060', ey: '#e8d040' },
     cpxParts(p, role) {
@@ -30213,267 +29912,6 @@ function zbCast(u, us, ev) {
 /* Text im Schlachtbericht und in der Wiedergabe (VTXT, 19-volk.js) */
 if (typeof VTXT !== 'undefined') VTXT.zaub = (e, who, n) => `${who}: ${uNSatz(n, 'wirkt')} ${e.nm || 'einen Zauber'}${e.v ? ` (−${e.v})` : ''}.`;
 
-/* Autobattler · Magie in der Schlacht (Regeln und Gegenstände: 18-magie.js, Doc claude/magie-reiter.md).
-   Ein Magier (Charakter der Klasse Magier oder Regiment mit Rolle Magier) trägt Spruchrolle oder Bannstein auf dem Platz
-   „Zauber“. In der Schlacht (Hülle um turnFx):
-   · Spruch: frühestens nach MAGIE.start s, sobald ein Ziel da ist; so oft wie die Güte des Arkans erlaubt, mit MAGIE.cd s Pause.
-   · Bannstein: nach MAGIE.ruf s erscheint das Wesen neben dem Magier und kämpft bis zum Ende der Schlacht.
-   Trägt ein Charakter den Gegenstand, wirkt er nur, solange der Charakter lebt (chHP), wie die Tränke.
-   Wirkungen je Element: MGFX; Meistersprüche: frühere Kräuter-Zauber über ZB (21-zauber.js), neue in MZB.
-   Bild auf dem Feld: Ereignis „zaub“ mit z = Effekt aus KZFX (41-gfx-kraeuter.js, ergänzt in 42-magie.js). */
-
-/* Magie-Gegenstände eines Regiments aus der Armee (Regiment selbst, dann sein Charakter) → Liste für die Schlacht */
-function mgVon(u) {
-  const L = [];
-  const add = (e, ch) => {
-    const R = e && RELI[e.r];
-    if (R && R.mag) L.push(Object.assign({}, R.mag, { n: R.n, ch, left: R.mag.x, cdT: 0 }));
-  };
-  add(u && u.eq && u.eq.m, false);
-  add(u && u.ch && u.ch.eq && u.ch.eq.m, true);
-  return L.length ? L : null;
-}
-
-/* Effekt auf dem Feld je Kern (KZFX-Schlüssel) */
-const MGBILD = { f: 'sturmfeuer', i: 'eissturm', b: 'geist', r: 'steinhagel', d: 'leere', l: 'licht', z: 'blitz', y: 'mgHeil', x: 'tod', g: 'geist', t: 'tiefe', v: 'leere', c: 'mgEile', a: 'mgBlut' };
-
-/* Wirkung je Element auf ein Ziel o (v = Stärke, u = Zauberer, us = alle) */
-const MGFX = {
-  brand: (o, v) => ((o.burnT = Math.max(o.burnT || 0, 3)), (o.burnV = Math.max(o.burnV || 0, Math.max(1, Math.round(v / 3))))),
-  frost: o => (o.frz = Math.max(o.frz || 0, CTX.t + 2)),
-  weit: () => {},
-  fessel: o => (o.root = Math.max(o.root || 0, CTX.t + 3)),
-  furcht: (o, v, u, us) => morTest(o, us, 'fear', 0),
-  blend: o => ((o.feV = Math.max(o.feT > CTX.t ? o.feV || 0 : 0, 0.3)), (o.feT = CTX.t + 4)),
-  kette: () => {},
-  heil: (o, v, u, us, ev) => {
-    const h = Math.min(o.max - o.hp, (o.max * mgHeil(v)) / 100);
-    if (h <= 0) return;
-    o.hp += h;
-    ev.push({ k: 'heal', a: [u.x, u.y], b: [o.x, o.y], id: u.id, tid: o.id, side: u.side, n: u.t, v: Math.round(h) });
-  },
-  fluch: (o, v, u) => ((o.plT = CTX.t + 6), (o.plV = Math.max(1, Math.round(v / 4))), (o.plS = u)),
-  spuk: (o, v, u, us) => morTest(o, us, 'fear', 1 + Math.round(v / 10)),
-  sog: o => (o.root = Math.max(o.root || 0, CTX.t + 2)),
-  bann: o => {
-    if (o.B) (o.B = undefined), (o.ess = '');
-    o.feV = Math.max(o.feT > CTX.t ? o.feV || 0 : 0, 0.25);
-    o.feT = CTX.t + 6;
-  },
-  eile: o => {
-    if (!o.spd || o.hasteT > CTX.t) return;
-    o.hasteT = CTX.t + 6;
-    o.spd0 = o.spd;
-    o.spd *= 1.3;
-  },
-  rausch: (o, v) => ((o.rageV = Math.max(o.rageT > CTX.t ? o.rageV || 0 : 0, Math.max(1, Math.round(v / 5)))), (o.rageT = CTX.t + 8))
-};
-
-/* Helfer: Feinde/Eigene (ohne Lager) im Umkreis r um p */
-const mgFeinde = (u, us, p, r) => us.filter(o => o.hp > 0 && o.side !== u.side && !UB(o).king && dist(o, p) <= r);
-const mgEigene = (u, us, p, r) => us.filter(o => o.hp > 0 && o.side === u.side && !UB(o).king && dist(o, p) <= r);
-const mgNah = (u, L) => L.sort((p, q) => dist(p, u) - dist(q, u))[0];
-/* Blitz: von Getroffenem zu Getroffenem auf n weitere Feinde */
-function mgKette(u, us, hl, n) {
-  let last = hl[hl.length - 1];
-  for (let k = 0; k < n && last; k++) {
-    const o = mgNah(last, mgFeinde(u, us, last, 15).filter(o => !hl.includes(o)));
-    if (!o) break;
-    hl.push(o);
-    last = o;
-  }
-}
-/* Ereignis für Wiedergabe und Bericht */
-function mgEv(u, ev, M, tg, hl, v, z) {
-  ev.push({ k: 'zaub', a: [tg.x, tg.y], b: [tg.x, tg.y], id: u.id, tid: tg.id, side: u.side, n: u.t, nm: M.n, z, v, area: hl.map(o => [o.x, o.y, v]) });
-}
-
-/* Gewöhnlicher Spruch: Kern, Beiwirkung, Größe (18-magie.js mgTeile) → gewirkt? */
-function mgSpruch(u, us, ev, M) {
-  const K = MKERN[M.kern],
-    Bw = M.bei ? MKERN[M.bei] : null,
-    weit = (M.kern === 'b' ? 1.4 : 1) * (M.bei === 'b' ? 1.4 : 1),
-    r = MAGIE.radius[Math.min(5, M.gr) - 1] * weit,
-    v = M.v,
-    vb = v * MAGIE.bei;
-  let tg, hl;
-  if (K.ziel === 'feind') {
-    tg = mgNah(u, mgFeinde(u, us, u, MAGIE.reich * (M.kern === 'b' ? 1.2 : 1)));
-    if (!tg) return false;
-    hl = M.gr === 1 ? [tg] : mgFeinde(u, us, tg, r);
-    if (M.kern === 'z') mgKette(u, us, hl, 2);
-    if (M.bei === 'z') mgKette(u, us, hl, 1);
-  } else {
-    const L = mgEigene(u, us, u, M.gr === 1 ? MAGIE.reich : Math.max(6, r));
-    /* Heilen erst, wenn jemand verwundet ist; Eile und Blut erst, wenn ein Feind nahe ist */
-    if (M.kern === 'y') {
-      const w = L.filter(o => o.hp < o.max * 0.7).sort((p, q) => p.hp / p.max - q.hp / q.max);
-      if (!w.length) return false;
-      hl = M.gr === 1 ? [w[0]] : L;
-    } else {
-      if (!mgFeinde(u, us, u, 40).length) return false;
-      hl = M.gr === 1 ? [mgNah(u, L) || u] : L;
-    }
-    tg = hl[0] || u;
-  }
-  const dmg = Math.round(v * K.dmg * (M.gr === 1 ? MAGIE.pfeil : 1));
-  hl.forEach(o => {
-    if (dmg) hurt(o, dmg, us, u);
-    if (o.hp > 0 && !(K.ziel === 'feind' && UB(o).imm)) MGFX[K.fx](o, v, u, us, ev);
-  });
-  if (K.fx === 'rausch') u.hp = Math.max(1, u.hp - u.max * 0.05);
-  /* Beiwirkung: gleiche Seite → dieselben Ziele; andere Seite → beim Zauberer */
-  if (Bw && Bw.fx !== 'weit' && Bw.fx !== 'kette') {
-    const gl = Bw.ziel === K.ziel ? hl : Bw.ziel === 'eigen' ? mgEigene(u, us, u, 6) : mgFeinde(u, us, u, 8);
-    const bd = Math.round(vb * Bw.dmg);
-    gl.forEach(o => {
-      if (bd && Bw.ziel === 'feind') hurt(o, bd, us, u);
-      if (o.hp > 0 && !(Bw.ziel === 'feind' && UB(o).imm)) MGFX[Bw.fx](o, vb, u, us, ev);
-    });
-    if (Bw.fx === 'rausch') u.hp = Math.max(1, u.hp - u.max * 0.05);
-  }
-  mgEv(u, ev, M, tg, hl, dmg, MGBILD[M.kern]);
-  return true;
-}
-
-/* Meistersprüche mit eigener Wirkung (Schlüssel wie MEISTER, 18-magie.js) */
-const MZB = {
-  /* Schattenfeuer (bis 11.12. Trank der Dunkelheit): Kugel aus schwarzem Feuer, Umkreis 5 */
-  fdd: (u, us, ev, M) => {
-    const tg = mgNah(u, mgFeinde(u, us, u, 30));
-    if (!tg) return false;
-    const hl = mgFeinde(u, us, tg, 5);
-    hl.forEach(o => hurt(o, M.v, us, u));
-    mgEv(u, ev, M, tg, hl, M.v, 'hoellenfeuer');
-    return true;
-  },
-  /* Wurzelgriff: alles im Umkreis 10 um das erste Ziel steckt 4 s fest, auch eigene */
-  rry: (u, us, ev, M) => {
-    const tg = mgNah(u, mgFeinde(u, us, u, MAGIE.reich));
-    if (!tg) return false;
-    const hl = us.filter(o => o.hp > 0 && !UB(o).king && dist(o, tg) <= 10 && !UB(o).fly);
-    hl.forEach(o => (o.root = Math.max(o.root || 0, CTX.t + 4)));
-    mgEv(u, ev, M, tg, hl, 0, 'lava');
-    return true;
-  },
-  /* Umkehr: der nächste Feind tauscht den Platz mit dem fernsten Regiment seiner Seite */
-  bvc: (u, us, ev, M) => {
-    const F = mgFeinde(u, us, u, 200),
-      a = mgNah(u, F.filter(o => dist(o, u) <= 40));
-    if (!a) return false;
-    const b = F.filter(o => o !== a).sort((p, q) => dist(q, u) - dist(p, u))[0];
-    if (!b) return false;
-    const [ax, ay] = [a.x, a.y];
-    Object.assign(a, { x: b.x, y: b.y, tx: undefined, ty: undefined });
-    Object.assign(b, { x: ax, y: ay, tx: undefined, ty: undefined });
-    mgEv(u, ev, M, a, [a, b], 0, 'leere');
-    return true;
-  },
-  /* Vergessen: das stärkste Feindregiment in 40 Schritt steht still */
-  gv: (u, us, ev, M) => {
-    const tg = mgFeinde(u, us, u, 40).sort((p, q) => q.hp - p.hp)[0];
-    if (!tg) return false;
-    tg.frz = Math.max(tg.frz || 0, CTX.t + Math.min(8, 3 + Math.round(M.v / 10)));
-    mgEv(u, ev, M, tg, [tg], 0, 'geist');
-    return true;
-  },
-  /* Totenglocke: ein eigenes Regiment in 15 Schritt kämpft doppelt und fällt danach (nicht der Zauberer selbst, kein Lager) */
-  xca: (u, us, ev, M) => {
-    if (!mgFeinde(u, us, u, 25).length) return false;
-    const o = mgNah(u, mgEigene(u, us, u, 15).filter(o => o !== u && !o.mgTod && o.atk > 0));
-    if (!o) return false;
-    const d = Math.min(20, 8 + Math.round(M.v / 3));
-    o.rageV = Math.max(o.rageT > CTX.t ? o.rageV || 0 : 0, Math.round(o.atk));
-    o.rageT = CTX.t + d;
-    o.mgTod = CTX.t + d;
-    mgEv(u, ev, M, o, [o], 0, 'tod');
-    return true;
-  },
-  /* Bluteid: Zauberer und das am schwersten verwundete eigene Regiment in 20 Schritt teilen 15 s jeden Schaden */
-  yaa: (u, us, ev, M) => {
-    const o = mgEigene(u, us, u, 20)
-      .filter(o => o !== u && o.hp < o.max * 0.8)
-      .sort((p, q) => p.hp / p.max - q.hp / q.max)[0];
-    if (!o) return false;
-    u.mgEid = o;
-    o.mgEid = u;
-    u.mgEidT = o.mgEidT = CTX.t + 15;
-    mgEv(u, ev, M, o, [u, o], 0, 'mgBlut');
-    return true;
-  }
-};
-
-/* Früherer Kräuter-Zauber (ZB, 21-zauber.js): dort zählen u.use und die Würfe des Tranks – kurz die eigenen einsetzen */
-function mgKz(u, us, ev, M) {
-  const k = MEISTER[M.k].kz,
-    keep = { use: u.use, useN: u.useN, useU: u.useU, useCd: u.useCd, gu: u.gu };
-  Object.assign(u, { use: { use: k, v: M.v, n: M.n, x: 99 }, useN: 99, useU: 0, useCd: 0, gu: u.mgGu });
-  let ok = false;
-  try {
-    ok = !!(ZB[k] && ZB[k](u, us, ev, M.v));
-  } finally {
-    u.mgGu = u.gu;
-    Object.assign(u, keep);
-  }
-  return ok;
-}
-
-/* Bannstein: das Wesen erscheint neben dem Magier (eine Schlacht lang) */
-function mgRuf(u, us, ev, M) {
-  if (CTX.t < MAGIE.ruf || !U[M.t]) return false;
-  /* wie mk (30-state.js), aber ohne S.uid zu verbrauchen: das Wesen gehört nur zu dieser Schlacht */
-  const a = { uid: null, t: M.t, s: 1, b: zero(), f: 0, el: U[M.t].el || '', q: M.v, pos: { x: u.x + (u.side ? -1 : 1) * 4, y: u.y + (u.side ? -3 : 3) } };
-  const o = bu(a, u.side);
-  Object.assign(o, { x: a.pos.x, y: a.pos.y, mgRuf: 1, ord: 'auto' });
-  us.push(o);
-  ev.push({ k: 'zaub', a: [o.x, o.y], b: [o.x, o.y], id: u.id, tid: o.id, side: u.side, n: u.t, nm: M.n.replace(/^Bannstein: /, ''), z: 'mgRuf', v: 0, area: [] });
-  return true;
-}
-
-/* einen Magie-Gegenstand wirken, wenn er dran ist */
-function mgWirk(u, us, ev, M) {
-  if (M.left <= 0 || CTX.t < Math.max(MAGIE.start, M.cdT) || (M.ch && !(u.chHP > 0))) return;
-  const ok = M.art === 'wesen' ? mgRuf(u, us, ev, M) : M.art === 'meister' ? (MZB[M.k] ? MZB[M.k](u, us, ev, M) : mgKz(u, us, ev, M)) : mgSpruch(u, us, ev, M);
-  if (!ok) return;
-  M.left--;
-  M.cdT = CTX.t + MAGIE.cd;
-  /* Schlachtbericht: wie oft gewirkt */
-  u.mgN = (u.mgN || 0) + 1;
-}
-
-{
-  /* Magie-Gegenstände mit in die Schlacht nehmen */
-  bu = huelle('bu', bu, function (weiter, u, side, bn) {
-    const b = weiter(u, side, bn),
-      L = u && mgVon(u);
-    if (L) b.mags = L;
-    return b;
-  });
-  /* je Zug: Totenglocke läuft ab, dann wirken */
-  turnFx = huelle('turnFx', turnFx, function (weiter, u, us, ev) {
-    weiter(u, us, ev);
-    if (!CTX || u.hp <= 0) return;
-    if (u.mgTod && CTX.t >= u.mgTod) {
-      u.mgTod = 0;
-      hurt(u, u.hp + 1, us);
-      return;
-    }
-    if (u.mags) for (const M of u.mags) mgWirk(u, us, ev, M);
-  });
-  /* Bluteid: Schaden je zur Hälfte auf beide */
-  hurt = huelle('hurt', hurt, function (weiter, t, v, us, src) {
-    const p = CTX && v > 0 && t.mgEid && t.mgEidT > CTX.t && t.mgEid.hp > 0 && !t.mgEidIn ? t.mgEid : null;
-    if (!p) return weiter(t, v, us, src);
-    t.mgEidIn = p.mgEidIn = 1;
-    try {
-      weiter(p, v / 2, us, src);
-      return weiter(t, v / 2, us, src);
-    } finally {
-      t.mgEidIn = p.mgEidIn = 0;
-    }
-  });
-}
-
 /* ── Fall des Lagers (Florens, 2.12.2026, 23:33: „Wenn das Lager vernichtet wird, gibt es nur noch einen Moral-Malus.
    Die Schlacht endet nicht sofort.“) ──────────────────────────────────────────────────────────────────────────
    Fällt ein Lager, verliert seine Armee einmalig LAGERFALL.mor Punkte Moral (Wahl: −30). Die Schlacht läuft weiter;
@@ -32964,7 +32402,6 @@ function startRound() {
   S.picks = dr ? DRP * DRS : 0;
   S.dr = { p: 0, packs: [], pk: 0 };
   S.alcOut = null;
-  S.mgOut = null;
   S.wx = S.mp ? S.mpWx || 'klar' : rollWx();
   S.phase = 'build';
   S.step = 'draft';
@@ -33135,9 +32572,7 @@ function equipSlot(o, i) {
     who = isChr(o) ? CHR[o.c].n : uSubj(o.t),
     tr = isChr(o) ? 'trägt' : uV(o.t, 'trägt');
   if (!slotsOf(o).includes(sl)) {
-    S.msg = sl === 'm'
-      ? `${SLN[sl]} tragen nur Magier – Charaktere der Klasse Magier und Regimenter mit der Rolle Magier.`
-      : isChr(o)
+    S.msg = isChr(o)
       ? CHR[o.c].free
         ? `${who} ${tr} keine Ausrüstung – erst ein angeworbener General hat Plätze.`
         : `${SLN[sl]} tragen nur Regimenter – Charaktere tragen Talisman, Artefakt und Trank/Zauber.`
@@ -33650,7 +33085,7 @@ function clear() {
   S.msg = '';
 }
 
-/* Alchemie: Werkstoff und Element-Steine wählen und schmieden bzw. brauen – heraus kommt ein Gegenstand */
+/* Alchemie: 1–3 Element-Steine wählen und kombinieren – heraus kommt ein Wesen, ein Charakter oder ein Gegenstand */
 function alcPick(v) {
   const i = +v,
     st = S.stash[i];
@@ -33663,6 +33098,14 @@ function alcPick(v) {
   S.alcOut = null; /* neues Rezept beginnt: altes Ergebnis ausblenden */
   S.msg = '';
 }
+/* Elementarwesen aus einem Wesen-Rezept der Schmiede (auch für die KI) ins Heer legen.
+   q = Güte der Mischung (2–6); ab Güte 5 ist das Wesen stärker */
+function wesenMake(t, units, q) {
+  const Q = q || 3,
+    u = mk(t, U[t].el || '', Math.max(1, Q - 3));
+  units.push(u);
+  return { R: { type: 'u', t }, n: U[t].n, d: 'Elementarwesen – steht jetzt in deinem Heer.', u, q: Q };
+}
 function alcCombine() {
   const idx = (S.alc || []).filter(i => alcOk(S.stash[i]));
   if (!idx.length || idx.length !== S.alc.length || S.phase !== 'build') return;
@@ -33671,7 +33114,7 @@ function alcCombine() {
   /* Verbinden lässt sich nur ein Werkstoff mit mindestens einem Element-Stein (Florens, 4.12.) – Element-Steine allein
      und Werkstoffe ohne Element-Stein ergeben nichts (die alte einfache Ausrüstung aus Werkstoffen, gearMake, ist raus) */
   if (!forgeOk(stones)) {
-    S.msg = 'Verbinden lässt sich nur ein Werkstoff (Kristall, Stein, Silber, Knochen, Kräuter) mit mindestens einem Element-Stein.';
+    S.msg = 'Verbinden lässt sich nur ein Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter) mit mindestens einem Element-Stein.';
     return;
   }
   const used = stones.map(st => ({ k: st.k, q: st.q }));
@@ -33687,6 +33130,231 @@ function alcCombine() {
   S.alcOut = o ? { st: used, type: o.R.type, uid: o.u && o.u.uid, cid: o.ch && o.ch.id, r: o.R.r, q: o.q || 3 } : null;
   if (o) S.msg = `Alchemie: <b>${o.n}</b> – ${o.d}`;
 }
+
+/* Autobattler · Test „Draft-Form“ (Florens, 11.12., Karte im Hauptthread): zwei andere Arten zu draften, nur im
+   Einzelspiel. Doc: claude/draft-formen.md. Schalter in den Spieloptionen (42-draft-formen.js) oder ?draft=roch /
+   ?draft=pile / ?draft=0 in der Adresse; gemerkt in localStorage (DRF.mem).
+   · Rochester ('roch'): ein offenes Pack liegt für alle sichtbar in der Mitte. Alle Heere wählen reihum, wer es
+     geöffnet hat zuerst; nach der Runde dreht die Richtung (Schlange: 0 1 2 3 4 4 3 2 1 0). Jedes Pack hat
+     DRF.roch.je Steine je Heer, es gibt DRF.roch.packs Packs – zusammen so viele Picks wie im normalen Draft.
+   · Stapel ('pile', Winston-Art): DRF.pile.n Stapel liegen offen aus, dahinter ein verdeckter Vorrat. Wer dran ist,
+     nimmt einen ganzen Stapel; jeder Stapel davor, den er liegen lässt, wächst um einen Stein aus dem Vorrat. Lässt er
+     alle liegen, wachsen alle, und er zieht einen verdeckten Stein. Der genommene Stapel beginnt neu mit einem Stein.
+     Der Vorrat hat so viele Steine wie alle Packs eines normalen Drafts; der Draft endet, wenn Vorrat und Stapel leer sind.
+   Die Form gilt für einen ganzen Draft (S.dr.f, beim Öffnen gesetzt). Ist der Schalter aus, läuft alles wie vorher
+   (die Hüllen reichen nur durch, kein zusätzlicher Zufall). */
+const DRF = {
+  art: '',
+  arten: ['', 'roch', 'pile'],
+  mem: 'kampagne.draftform',
+  roch: { packs: DRS, je: 2 },
+  /* KI im Stapel-Draft: nimmt einen Stapel, wenn er mindestens ki × so viel wert ist wie ein durchschnittlicher Stein
+     der ausliegenden Stapel; ist der Vorrat leer, nimmt sie den besten */
+  pile: { n: 3, ki: 1.8 }
+};
+/* aktive Form für einen neuen Draft: nur im Einzelspiel */
+const drfArt = () => (typeof S !== 'undefined' && S && !S.mp && DRF.arten.includes(DRF.art) ? DRF.art : ''),
+  drfAn = () => !!(typeof S !== 'undefined' && S && S.dr && S.dr.f);
+function drfSet(a, merken = true) {
+  DRF.art = DRF.arten.includes(a) ? a : '';
+  if (merken)
+    try {
+      localStorage.setItem(DRF.mem, DRF.art);
+    } catch (e) {
+      /* privater Modus */
+    }
+}
+/* beim Laden: Adresse vor gemerktem Wert */
+(function drfLaden() {
+  try {
+    const q = typeof location !== 'undefined' && location.search ? new URLSearchParams(location.search).get('draft') : null;
+    if (q != null) drfSet(q === '0' ? '' : q);
+    else DRF.art = DRF.arten.includes(localStorage.getItem(DRF.mem)) ? localStorage.getItem(DRF.mem) : '';
+  } catch (e) {
+    DRF.art = '';
+  }
+})();
+
+/* ── gemeinsam ── */
+/* Platz s nimmt einen Stein: 0 = du (take), sonst das KI-Heer */
+function drfNimm(s, it) {
+  if (s) aiTake(S.ai[s - 1], it);
+  else take(it);
+}
+/* Tischprotokoll: wer hat was genommen (sichtbar für alle) */
+const drfLog = (s, L, wie) => {
+  S.dr.log.push({ s, it: L.slice(), wie: wie || '' });
+  if (S.dr.log.length > 40) S.dr.log.shift();
+};
+function drfEnde() {
+  S.picks = 0;
+  S.booster = [];
+  return draftDone();
+}
+
+/* ── Rochester ── */
+/* Reihenfolge eines Packs: vom Öffner an einmal herum, dann zurück */
+const rochOrd = o => {
+  const n = SEATS(),
+    hin = Array.from({ length: n }, (_, i) => (o + i) % n),
+    L = [];
+  for (let r = 0; r < DRF.roch.je; r++) L.push(...(r % 2 ? hin.slice().reverse() : hin));
+  return L;
+};
+function rochOeffnen() {
+  const n = SEATS(),
+    o = S.dr.p % n,
+    /* zwei Packs halber Größe statt einem großen: im großen wiederholt sich keine Sorte, dafür gibt es nicht genug */
+    P = [];
+  for (let r = 0; r < DRF.roch.je; r++) P.push(...mkPack(n));
+  S.dr.packs = [Object.assign(P, { o })];
+  S.dr.ord = rochOrd(o);
+  S.dr.pk = 0;
+  S.booster = S.dr.packs[0];
+  S.dr.vor = null;
+}
+/* KI-Heere wählen, bis du dran bist; leeres Pack → nächstes; nach dem letzten Pack Ende */
+function rochWeiter() {
+  for (let g = 0; g < 400; g++) {
+    const P = S.dr.packs[0];
+    if (!P.length || S.dr.pk >= S.dr.ord.length) {
+      S.dr.p++;
+      if (S.dr.p >= DRF.roch.packs) return drfEnde();
+      rochOeffnen();
+      continue;
+    }
+    const s = S.dr.ord[S.dr.pk];
+    if (!s) {
+      S.booster = P;
+      S.dr.vor = P.slice();
+      return;
+    }
+    const n0 = S.ai[s - 1].rp.length;
+    aiPick(S.ai[s - 1], P);
+    drfLog(s, S.ai[s - 1].rp.slice(n0));
+    S.dr.pk++;
+  }
+}
+function rochStart() {
+  S.dr = { f: 'roch', p: 0, pk: 0, packs: [], ord: [], log: [] };
+  rochOeffnen();
+  /* vor der Volkswahl (Runde 1) haben die KI-Heere noch kein Volk – sie wählen erst nach setFac */
+  if (S.fac) rochWeiter();
+}
+/* dein Pick ist gemacht (pickB oder Tausch mit dem Lager): ins Protokoll, dann die anderen */
+function rochNach() {
+  S.picks = Math.max(0, S.picks - 1);
+  const P = S.dr.packs[0],
+    /* Vergleich über den Inhalt: nach dem Laden eines Spielstands sind es neue Objekte */
+    rest = P.map(x => JSON.stringify(x)),
+    weg = (S.dr.vor || []).filter(x => {
+      const j = rest.indexOf(JSON.stringify(x));
+      if (j < 0) return true;
+      rest.splice(j, 1);
+      return false;
+    });
+  drfLog(0, weg);
+  S.dr.pk++;
+  rochWeiter();
+}
+
+/* ── Stapel (Winston) ── */
+const pileZiehe = () => S.dr.deck.pop();
+function pileStart() {
+  const D = [];
+  /* gleich viele Steine wie ein normaler Draft: SEATS × DRP Packs zu DRS */
+  for (let i = 0; i < SEATS() * DRP; i++) D.push(...mkPack(DRS));
+  S.dr = { f: 'pile', p: 0, pk: 0, packs: [], deck: D, st: [], zug: 0, log: [], n: {} };
+  for (let i = 0; i < DRF.pile.n; i++) S.dr.st.push(D.length ? [pileZiehe()] : []);
+  S.booster = [];
+  /* solange der Draft läuft, zählt S.picks als „noch offen“ (Knöpfe, Schritte, Rest automatisch) */
+  S.picks = 1;
+  if (S.fac) pileWeiter();
+}
+const pileLeer = () => !S.dr.deck.length && S.dr.st.every(x => !x.length);
+/* Platz s nimmt Stapel i (die Stapel davor wachsen) oder, mit i = -1, lässt alle liegen und zieht verdeckt */
+function pileZug(s, i) {
+  const ST = S.dr.st,
+    bis = i < 0 ? ST.length : i;
+  for (let j = 0; j < bis; j++) if (S.dr.deck.length) ST[j].push(pileZiehe());
+  let L;
+  if (i < 0) L = S.dr.deck.length ? [pileZiehe()] : [];
+  else {
+    L = ST[i];
+    ST[i] = S.dr.deck.length ? [pileZiehe()] : [];
+  }
+  L.forEach(it => drfNimm(s, it));
+  S.dr.n[s] = (S.dr.n[s] || 0) + L.length;
+  drfLog(s, L, i < 0 ? 'blind' : 'st' + (i + 1));
+  S.dr.pk++;
+}
+/* Wahl eines Heeres (KI oder „Rest automatisch“): Stapel der Reihe nach ansehen, den ersten nehmen, der genug wert ist */
+function pileWahl(wert) {
+  const ST = S.dr.st,
+    alle = ST.flat(),
+    m = alle.length ? alle.reduce((a, it) => a + Math.max(0, wert(it)), 0) / alle.length : 0,
+    v = ST.map(x => x.reduce((a, it) => a + Math.max(0, wert(it)), 0));
+  if (!S.dr.deck.length) {
+    /* Vorrat leer: liegen lassen bringt nichts mehr – den besten Stapel */
+    let bi = -1;
+    v.forEach((x, i) => ST[i].length && (bi < 0 || x > v[bi]) && (bi = i));
+    return bi;
+  }
+  for (let i = 0; i < ST.length; i++) if (ST[i].length && v[i] >= DRF.pile.ki * m) return i;
+  return -1;
+}
+/* KI-Heere ziehen, bis du dran bist oder alles leer ist */
+function pileWeiter() {
+  const n = SEATS();
+  for (let g = 0; g < 2000; g++) {
+    if (pileLeer()) return drfEnde();
+    if (!S.dr.zug) return;
+    const ai = S.ai[S.dr.zug - 1];
+    pileZug(S.dr.zug, pileWahl(it => aiScore(ai, it)));
+    S.dr.zug = (S.dr.zug + 1) % n;
+  }
+}
+/* dein Zug: Stapel i nehmen (i = -1: alle liegen lassen, verdeckt ziehen) */
+function pileNimm(i) {
+  if (!S.dr || S.dr.f !== 'pile' || S.dr.zug || S.phase !== 'build' || S.picks <= 0) return;
+  if (i >= 0 && !(S.dr.st[i] && S.dr.st[i].length)) return;
+  if (i < 0 && !S.dr.deck.length) return;
+  const L = i < 0 ? [] : S.dr.st[i].slice();
+  S.pend = -1;
+  pileZug(0, i);
+  const neu = i < 0 ? S.dr.log[S.dr.log.length - 1].it : L;
+  S.msg = neu.length
+    ? `Genommen: ${neu.map(itName).join(', ')}${i < 0 ? ' (verdeckt gezogen)' : ''}.`
+    : 'Nichts mehr im Vorrat.';
+  S.dr.zug = 1 % SEATS();
+  pileWeiter();
+}
+/* „Rest automatisch“ für dich: wie die KI, mit deinem Wert der Steine */
+function pileAuto() {
+  for (let g = 0; g < 500 && drfAn() && S.dr.f === 'pile' && S.picks > 0; g++) {
+    const need = cap() - (bench().length + onboard().length + S.stash.filter(x => x.type === 'st').length / 2) > 0;
+    pileNimm(pileWahl(it => itemVal(it, S.col, S.stash, S.fac) + (need ? (it.type === 'st' ? 1.5 : -1) : 0)));
+  }
+}
+
+/* ── Hüllen: ohne Form (S.dr.f leer) reichen sie nur durch ── */
+openPacks = huelle('openPacks', openPacks, function (weiter, ...a) {
+  /* Runden ohne Draft öffnen auch (S.picks = 0) – dort bleibt alles beim Alten */
+  const f = S.picks > 0 ? drfArt() : '';
+  if (f === 'roch') return rochStart();
+  if (f === 'pile') return pileStart();
+  if (S.dr) delete S.dr.f;
+  return weiter(...a);
+});
+advance = huelle('advance', advance, function (weiter, ...a) {
+  if (drfAn() && S.dr.f === 'roch') return rochNach();
+  if (drfAn() && S.dr.f === 'pile') return;
+  return weiter(...a);
+});
+autoDraft = huelle('autoDraft', autoDraft, function (weiter, ...a) {
+  if (drfAn() && S.dr.f === 'pile') return pileAuto();
+  return weiter(...a);
+});
 
 /* Autobattler · Erfahrung statt Verschmelzen (Florens, 10.12., 08:44: „Ich würde gerne das Aufwerten durch Verschmelzen
    überarbeiten. Zum Aufwerten nutze ich zukünftig Erfahrung.“ – Multiple-Choice: Verschmelzen ganz entfernen; Erfahrung
@@ -34735,7 +34403,7 @@ const isHero = c => !!(CHR[c] && CHR[c].hero),
   /* noch nicht entdeckte Helden, die Volk f nutzen kann (Wanderer immer); wa = nur Wanderer */
   /* ein Gefährte, der gerade ein feindliches Heer führt (33-foe-rede.js), ist nicht frei; Meilensteine der Kompanie
      (33-kompanie.js heroOffen) sperren Wanderer bis zu ihrer Freischaltung */
-  heroLeads = c => !!(typeof feldherrVon === 'function' && feldherrVon(c)),
+  heroLeads = c => !!(S.ai || []).some(a => a.gef && typeof GEFN !== 'undefined' && GEFN[a.gef] === c),
   heroFree = (f, wa) => Object.keys(HERO).filter(c => !heroFound().includes(c) && !heroLeads(c) && (typeof heroOffen !== 'function' || heroOffen(c)) && (HERO[c].hf === '*' || (!wa && HERO[c].hf === f))),
   heroPick = (f, wa) => {
     const L = heroFree(f, wa);
@@ -37320,8 +36988,9 @@ function nemAfter(r) {
     S.nem.lv = Math.min(GLQ.nemMax, S.nem.lv + 1);
     S.glNemMsg = `${S.nem.n} hat dich erneut geschlagen – dein Erzfeind wird stärker (Stufe ${S.nem.lv}).`;
   } else if (!S.nem) {
-    /* der General des Heeres behält seinen Namen (33-foe-rede.js); sonst ein freier Name (33-feldherren.js) */
-    const n = S.opp.gn || feindName(S.opp.fac);
+    const L = NEMN[S.opp.fac] || NEMN.or,
+      /* der General des Heeres behält seinen Namen (33-foe-rede.js) */
+      n = S.opp.gn || `${L[rnd(L.length)]} ${NEMB[rnd(NEMB.length)]}`;
     S.nem = { ai: S.opp.n, fac: S.opp.fac, n, lv: 1 };
     S.glNemMsg = `${n}, Anführer ${prName('von', S.opp.n)}, hat dich geschlagen. Er ist jetzt dein Erzfeind.`;
   }
@@ -37395,137 +37064,6 @@ const glRules = ul =>
     `<b>Narben:</b> Verliert ein Regiment in einer verlorenen Schlacht die Hälfte seiner Männer, trägt es manchmal eine Narbe davon: je Narbe −5 % LP, ab zwei Narben aber +1 Mut.`,
     `<b>Erzfeind:</b> Wer dich schlägt, wird dein Erzfeind – mit Namen. Jeder weitere Sieg über dich macht ihn stärker (bis Stufe ${GLQ.nemMax}: +10 % LP je Stufe, +1 Angriff je zwei Stufen, +1 Mut ab Stufe 2 – nur in Schlachten gegen dich). Besiegst du ihn, ist seine Waffe deine Trophäe; der Nächste, der dich schlägt, wird der neue Erzfeind.`
   ]);
-
-/* Autobattler · Feldherren der KI-Heere: gewürfelte Namen und feste Charaktere (Florens, 11.12., 23:32: „Feindliche
-   Generäle sollen die Namen von festen Charakteren nicht haben, aber gerade Charaktere können feindliche Generäle
-   sein“). Doc: claude/general-namen.md
-   1. Namenssperre: Ein gewürfelter Generalsname (Vorname je Volk aus NEMN, Beiname aus NEMB, 33-glory.js) gleicht und
-      ähnelt keinem festen Charakter (Ulfgar ~ Wulfgar). Feste Namen: NAMEN_FEST (33-helden-wanderer.js), alle Helden
-      (HERO) und was andere Module mit namenFest(…) anmelden (etwa Figuren einer Sage). Die Listen sind sauber
-      (t_feldherren); nameFrei filtert zur Laufzeit trotzdem – auch gegen später angemeldete Namen.
-   2. Ein fester Charakter als Feldherr: Mit FOEQ.gef führt ein fester Charakter ein KI-Heer – als er selbst: mit vollem
-      Namen, eigenem Bild in Rede und Sprechblase, und er kämpft als Held in diesem Heer (heroGrant). In Frage kommen
-      nur die 13 Gefährten (GEFN; Florens, Karte „Nur die 13 Gefährten“); FHQ.volk = 1 nähme die Helden des Volkes
-      des Heeres dazu. Jeder höchstens einmal je Feldzug,
-      nie, solange er bei dir dient. ai.held = sein Kürzel; ai.gef = Vorname, wenn er ein Gefährte ist (dafür lesen
-      Anschluss nach Sieg, Beziehungen und Mehrspieler ai.gef). Besiegt schließt er sich manchmal an (FOEQ.join,
-      33-foe-rede.js; Wanderer und Helden deines Volkes).
-      Im Mehrspieler gibt es keine festen Feldherren (Heere entstehen dort auf jedem Gerät, Helden laufen über den
-      Server) – nur gewürfelte Namen. */
-
-/* volk: auch Helden des eigenen Volkes dürfen ihr Heer führen – aus (Florens, 11.12., Karte: „Nur die 13 Gefährten“) */
-const FHQ = { volk: 0 };
-/* Wörter, die viele Namen teilen (Artikel, Titel, Farben) – sie machen zwei Namen nicht gleich */
-const NAMSTOP = ['der', 'die', 'das', 'den', 'von', 'vom', 'zum', 'mutter', 'bruder', 'ritter', 'hauptmann', 'graue', 'kalte', 'schwarze', 'schwarzer', 'grand', 'namenlose', 'gehängte', 'verwelkte', 'alte'];
-const NAMEXTRA = [];
-let NAMW = null;
-/* weitere feste Namen anmelden (z. B. Figuren einer Sage) */
-const namenFest = (...L) => {
-    NAMEXTRA.push(...L.filter(Boolean));
-    NAMW = null;
-  },
-  namWorte = n =>
-    String(n || '')
-      .toLowerCase()
-      .split(/[^a-zäöüßàáâçèéêëìíîïñòóôùúû]+/)
-      .filter(w => w.length >= 4 && !NAMSTOP.includes(w)),
-  festNamen = () => [...(typeof NAMEN_FEST !== 'undefined' ? NAMEN_FEST : []), ...Object.values(typeof HERO !== 'undefined' ? HERO : {}).map(H => H.n), ...NAMEXTRA],
-  festWorte = () => NAMW || (NAMW = [...new Set(festNamen().flatMap(namWorte))]),
-  /* Abstand: Zahl der Zeichen, die man ändern, einfügen oder streichen muss */
-  namAbst = (a, b) => {
-    let p = Array.from({ length: b.length + 1 }, (_, j) => j);
-    for (let i = 1; i <= a.length; i++) {
-      const q = [i];
-      for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1] ? 1 : 0));
-      p = q;
-    }
-    return p[b.length];
-  },
-  /* gleich oder zum Verwechseln ähnlich: ein Zeichen Abstand ab 5 Buchstaben, zwei bei 6–7 (Skritt ~ Skritch);
-     längere Wörter mit zwei Änderungen klingen verschieden genug (Bluthand – Blutmond) */
-  namNah = (a, b) => {
-    if (a === b) return true;
-    const m = Math.min(a.length, b.length),
-      d = namAbst(a, b);
-    return m >= 5 && (d <= 1 || (d <= 2 && m >= 6 && Math.max(a.length, b.length) <= 7));
-  },
-  /* der feste Name, dem n gleicht oder ähnelt ('' = frei) */
-  nameWie = n => {
-    const F = festWorte();
-    for (const w of namWorte(n)) {
-      const f = F.find(x => namNah(w, x));
-      if (f) return f;
-    }
-    return '';
-  },
-  nameFrei = n => !nameWie(n);
-
-/* ── gewürfelte Namen ── */
-const feindVornamen = f => {
-    const L = (NEMN[f] || NEMN.or).filter(nameFrei);
-    return L.length ? L : NEMN[f] || NEMN.or;
-  },
-  feindVorname = f => foePick(feindVornamen(f)),
-  /* Vorname und Beiname; kein Name, den ein anderes Heer schon trägt */
-  feindName = f => {
-    const V = feindVornamen(f),
-      B = NEMB.filter(nameFrei),
-      belegt = (S && S.ai ? S.ai : []).map(a => a.gn).filter(Boolean);
-    let n = '';
-    for (let i = 0; i < 6 && (!n || belegt.includes(n)); i++) n = `${foePick(V)} ${foePick(B.length ? B : NEMB)}`;
-    return n;
-  };
-
-/* ── feste Charaktere als Feldherren ── */
-const gefVorname = c => (typeof GEFN === 'undefined' ? '' : Object.keys(GEFN).find(n => GEFN[n] === c) || ''),
-  /* führt c gerade ein KI-Heer? */
-  feldherrVon = c => (S && S.ai ? S.ai.find(a => a.held === c || (a.gef && typeof GEFN !== 'undefined' && GEFN[a.gef] === c)) : null),
-  /* wer ein Heer führen kann: Gefährten, dazu die Helden seines Volkes; noch nicht entdeckt (sonst dient er schon
-     einem Heer) und noch nicht Feldherr in diesem Feldzug */
-  feldherrWahl = ai => {
-    const G = typeof GEFN !== 'undefined' ? Object.values(GEFN) : [],
-      V = FHQ.volk ? Object.keys(HERO).filter(c => HERO[c].hf === ai.fac) : [],
-      used = S.foeGef || [];
-    return [...G, ...V].filter(c => HERO[c] && !heroFound().includes(c) && !feldherrVon(c) && !used.includes(gefVorname(c) || c));
-  },
-  /* c führt ai: voller Name, Held im Heer (ein Held-General löst den bisherigen General ab) */
-  feldherrSetzen = (ai, c, gn) => {
-    ai.held = c;
-    ai.gef = gefVorname(c) || null;
-    ai.gn = gn || HERO[c].n;
-    (S.foeGef = S.foeGef || []).push(ai.gef || c);
-    ai.chr = ai.chr || [];
-    if (!feldherrCh(ai)) heroGrant(c, ai);
-    return ai.gn;
-  },
-  /* sein Charakter im Heer (frei oder in einem Regiment) */
-  feldherrCh = ai => (ai && ai.held ? [...(ai.chr || []), ...(ai.units || []).map(u => u && u.ch)].find(ch => ch && ch.c === ai.held) || null : null),
-  /* er verlässt das Heer (schließt sich dir an); das Heer bekommt einen neuen Namen, wenn es ihn braucht */
-  feldherrWeg = ai => {
-    const c = ai.held;
-    ai.chr = (ai.chr || []).filter(ch => ch.c !== c);
-    (ai.units || []).forEach(u => u && u.ch && u.ch.c === c && (u.ch = null));
-    ai.held = null;
-    ai.gef = null;
-    ai.gn = null;
-  },
-  /* ein neuer Name ohne den festen Charakter (Bote, Erbe): er bleibt im Heer, führt aber nicht mehr */
-  feldherrAbloesen = (ai, gn) => {
-    ai.held = null;
-    ai.gef = null;
-    ai.gn = gn;
-  },
-  /* Name des Generals eines KI-Heeres würfeln (33-foe-rede.js foeGen) */
-  feldherrWuerfeln = ai => {
-    const L = S.mp ? [] : feldherrWahl(ai);
-    if (L.length && Math.random() < FOEQ.gef) return feldherrSetzen(ai, foePick(L));
-    return (ai.gn = feindName(ai.fac));
-  },
-  /* schließt sich ein besiegter Feldherr dir an? Wanderer und Helden deines Volkes */
-  feldherrKommt = ai => {
-    const c = ai && ai.held;
-    return !!(c && HERO[c] && (HERO[c].hf === '*' || HERO[c].hf === S.fac) && !(typeof allCh === 'function' ? allCh() : []).some(ch => ch.c === c));
-  };
 
 /* Autobattler · Schatzkarte und Artefakt-Sätze (Florens, 2.12.)
    SCHATZKARTE: drei Teile (S.tmap). Teile gibt es nach Siegen (TMQ.win) und aus Ereignissen (Ketten in 33-ev-ketten.js).
@@ -38176,16 +37714,15 @@ const heldArts = () => Object.keys(RELI).filter(id => /^x/.test(id) && RELI[id].
    einer Rede über seine Armee, wo er preisgibt, auf welche Einheiten er baut, oder welche Gegenstände er hat.“
    Entschieden: Rede vor dem Bauen, dazu ein kurzer Spott vor der Schlacht).
    - Jedes KI-Heer hat einen General mit Namen (ai.gn, je Volk aus NEMN/NEMB in 33-glory.js; wird er dein Erzfeind,
-     behält er diesen Namen) und Bild (sein General-Charakter). Führt ein fester Charakter das Heer (ai.held,
-     33-feldherren.js), zeigen Rede und Sprechblase ihn selbst.
+     behält er diesen Namen) und Bild (sein General-Charakter).
    - Zu Beginn jeder Runde (Einzelspiel) hält der nächste Gegner eine Rede – nach Ereignis und Rückmeldung. Er verrät
      seine Kerneinheiten (die drei wertvollsten Regimenter, mit Rolle), seine Gegenstände und Helden und erinnert an
      eure letzten Begegnungen. Das Fenster zeigt die Kerneinheiten und Gegenstände zusätzlich als Liste.
    - Vor der Schlacht: ein Satz Spott als Sprechblase über dem Feld (verblasst nach einigen Sekunden).
    Stimme je Volk in FOEV (neues Volk: Teil erzfeindrede, sonst spricht es mit der allgemeinen Stimme '_'). */
 
-/* gef: Anteil der KI-Heere, die ein fester Charakter führt (Gefährte oder Held seines Volkes, 33-feldherren.js) */
-/* join: Chance, dass ein besiegter Feldherr sich dir anschließt (Wanderer und Helden deines Volkes) */
+/* gef: Anteil der KI-Heere, die einer der acht Gefährten führt */
+/* join: Chance, dass ein besiegter Gefährte sich dir anschließt */
 const FOEQ = { core: 3, gef: 0.4, join: 0.35 };
 /* Stimmen: Anrede (hi), Prahlen mit Truppen (unit: n = Namen, v = was sie tun), mit Gegenständen (it), Rückblick nach
    seinem Sieg (won) und deinem (lost), Spott vor der Schlacht (taunt) */
@@ -38224,12 +37761,23 @@ const foePick = L => L[rnd(L.length)],
     /* Mehrspieler: ein Mensch führt sein Heer selbst */
     if (ai.human) return (ai.gn = ai.n);
     if (S.nem && S.nem.ai === ai.n) ai.gn = S.nem.n;
-    /* gewürfelter Name ohne Anklang an feste Charaktere, oder ein fester Charakter selbst (33-feldherren.js) */
-    if (!ai.gn) feldherrWuerfeln(ai);
+    if (!ai.gn) {
+      /* einer der acht Gefährten (33-gefaehrten.js) – je Feldzug höchstens einmal, nie, wenn er bei dir dient */
+      const used = (S.foeGef = S.foeGef || []),
+        G = typeof GEFN === 'undefined' ? [] : Object.keys(GEFN).filter(n => !used.includes(n) && !heroFound().includes(GEFN[n]));
+      if (G.length && Math.random() < FOEQ.gef) {
+        const n = foePick(G);
+        used.push(n);
+        /* der Gefährte selbst, mit seinem vollen Namen – kein gewürfelter Beiname (Florens, 10.12.: ein fester Name
+           tauchte als „Florens …“ bei einem zufälligen Gegner auf; „gefährten selber können aber feindliche generäle sein.“) */
+        ai.gn = HERO[GEFN[n]] ? HERO[GEFN[n]].n : n;
+        ai.gef = n;
+      } else ai.gn = `${foePick(NEMN[ai.fac] || NEMN.or)} ${foePick(NEMB)}`;
+    }
     return ai.gn;
   },
-  /* sein General-Charakter (für das Bild): der feste Feldherr selbst, sonst der General frei oder in einem Regiment */
-  foeGenCh = ai => feldherrCh(ai) || (ai.chr || []).find(ch => CHR[ch.c] && CHR[ch.c].gen) || (ai.units || []).map(u => u.ch).find(ch => ch && CHR[ch.c] && CHR[ch.c].gen) || null,
+  /* sein General-Charakter (für das Bild): frei oder in einem Regiment */
+  foeGenCh = ai => (ai.chr || []).find(ch => CHR[ch.c] && CHR[ch.c].gen) || (ai.units || []).map(u => u.ch).find(ch => ch && CHR[ch.c] && CHR[ch.c].gen) || null,
   /* Regimenter, auf die er baut: aufgestellt, sonst alle */
   foeRegs = ai => ((ai.army && ai.army.length ? ai.army : ai.units) || []).filter(u => U[u.t] && !U[u.t].king),
   foeCore = ai => foeRegs(ai).slice().sort((a, b) => evVal(b) - evVal(a)).slice(0, FOEQ.core),
@@ -38241,8 +37789,7 @@ const foePick = L => L[rnd(L.length)],
     (ai.rels || []).forEach(r => RELI[r] && L.push({ r, q: 4, on: '' }));
     return L.sort((a, b) => (RELI[b.r].leg ? 1 : 0) - (RELI[a.r].leg ? 1 : 0) || (b.q || 2) - (a.q || 2));
   },
-  /* Helden an seiner Seite – ohne den Feldherrn selbst */
-  foeHeroes = ai => [...(ai.chr || []), ...(ai.units || []).map(u => u.ch).filter(Boolean)].filter(ch => CHR[ch.c] && CHR[ch.c].hero && ch.c !== ai.held);
+  foeHeroes = ai => [...(ai.chr || []), ...(ai.units || []).map(u => u.ch).filter(Boolean)].filter(ch => CHR[ch.c] && CHR[ch.c].hero);
 /* die Rede: Absätze und die Liste der Kerneinheiten und Gegenstände */
 function foeSpeech(ai) {
   const V = foeVoice(ai.fac),
@@ -38252,8 +37799,8 @@ function foeSpeech(ai) {
     H = (S.foeH || {})[ai.n],
     P = [foePick(V.hi)];
   if (S.nem && S.nem.ai === ai.n) P[0] = `Wir kennen uns. ${P[0]}`;
-  /* ein fester Charakter stellt sich mit Namen vor */
-  if (ai.held) P[0] = `Ich bin ${foeGen(ai)}. ${P[0]}`;
+  /* ein Gefährte stellt sich mit Namen vor */
+  if (ai.gef) P[0] = `Ich bin ${foeGen(ai)}. ${P[0]}`;
   if (H && H.last) P.push(H.last === 'win' ? V.won : V.lost);
   /* Prahlen: zwei Gruppen nach Rolle */
   const byR = {};
@@ -38270,7 +37817,7 @@ function foeSpeech(ai) {
   const n = foeRegs(ai).length;
   /* gegen einen Menschen (Mehrspieler) ist sein Heer bis zur Schlacht geheim */
   P.push(n ? `${n} ${n === 1 ? 'Regiment wartet' : 'Regimenter warten'} auf euch.` : ai.human ? 'Mein Heer seht ihr früh genug.' : '');
-  return { ai: ai.n, gn: foeGen(ai), held: ai.held || '', fac: ai.fac, P: P.filter(Boolean), core: core.map(u => ({ t: u.t, s: u.s || 1, eq: eqList(u).map(([, r]) => r) })), gear: gear.slice(0, 4), her: her.map(ch => ch.c), c: (foeGenCh(ai) || {}).c || '' };
+  return { ai: ai.n, gn: foeGen(ai), fac: ai.fac, P: P.filter(Boolean), core: core.map(u => ({ t: u.t, s: u.s || 1, eq: eqList(u).map(([, r]) => r) })), gear: gear.slice(0, 4), her: her.map(ch => ch.c), c: (foeGenCh(ai) || {}).c || '' };
 }
 
 /* Rede zu Beginn der Runde (nach Ereignis und Rückmeldung); im Mehrspieler nach dem Draft (46-mp-feld.js) */
@@ -38290,13 +37837,14 @@ hookOn('battle', r => {
   H.last = r.out === 'win' ? 'loss' : 'win';
   H[H.last === 'win' ? 'w' : 'l']++;
   S.foeTalk = null;
-  /* besiegter Feldherr (fester Charakter): schließt sich manchmal dir an; sein Heer bekommt einen neuen General */
+  /* besiegter Gefährte: schließt sich manchmal dir an; sein Heer bekommt einen neuen General */
   const ai = S.opp,
-    c = feldherrKommt(ai) ? ai.held : '';
-  if (r.out === 'win' && c && !S.heroNew && !(S.nem && S.nem.ai === ai.n) && Math.random() < FOEQ.join) {
-    feldherrWeg(ai);
+    c = ai.gef && typeof GEFN !== 'undefined' ? GEFN[ai.gef] : '';
+  if (r.out === 'win' && c && HERO[c] && !heroFound().includes(c) && !S.heroNew && !(S.nem && S.nem.ai === ai.n) && Math.random() < FOEQ.join) {
     const g = heroGrant(c, 'me');
     S.heroNew = { c, src: 'foe', rep: g ? g.rep : '' };
+    ai.gn = null;
+    ai.gef = null;
   }
 });
 hookOn('newRun', () => {
@@ -38333,7 +37881,7 @@ function foeModal() {
       .join(''),
     gear = T.gear.map(g => `<li><b>${RELI[g.r].n}</b><small>${g.on ? g.on : 'im Gepäck'}</small></li>`).join(''),
     her = T.her.map(c => `<li><b>${CHR[c].n}</b><small>Held</small></li>`).join('');
-  return `<div class="smin rwin foew"><p class="rkick">Der nächste Gegner · ${FAC[T.fac] ? FAC[T.fac].n : ''}</p>${pic}<h2>${T.gn}</h2><p class="note">${T.held && HERO[T.held] ? `${gross(HERO[T.held].ti)} · ` : ''}Heerführer ${prName('von', T.ai)}</p><div class="foesp">${T.P.map(p => `<p>${p}</p>`).join('')}</div><div class="foeinfo"><div><b>Er baut auf</b><ul>${core}</ul></div>${gear || her ? `<div><b>Er trägt</b><ul>${her}${gear}</ul></div>` : ''}</div><button class="btn pri rok" data-a="foeOk">Das werden wir sehen!</button></div>`;
+  return `<div class="smin rwin foew"><p class="rkick">Der nächste Gegner · ${FAC[T.fac] ? FAC[T.fac].n : ''}</p>${pic}<h2>${T.gn}</h2><p class="note">Heerführer ${prName('von', T.ai)}</p><div class="foesp">${T.P.map(p => `<p>${p}</p>`).join('')}</div><div class="foeinfo"><div><b>Er baut auf</b><ul>${core}</ul></div>${gear || her ? `<div><b>Er trägt</b><ul>${her}${gear}</ul></div>` : ''}</div><button class="btn pri rok" data-a="foeOk">Das werden wir sehen!</button></div>`;
 }
 const foeShow = () =>
   !!(S && S.foeTalk && S.phase === 'build' && !(typeof heroShow === 'function' && heroShow()) && !(typeof evtShow === 'function' && evtShow()));
@@ -38650,9 +38198,12 @@ const FOLC = {
     n: 'Der abgewiesene Bote',
     ok: () => !!(S.opp && S.opp.fac) && !(S.nem && S.nem.ai === S.opp.n),
     prep: E => {
-      E.gn = `${feindVorname(S.opp.fac)} der Abgewiesene`;
-      /* ein Gefährte als Feldherr bleibt im Heer, führt aber nicht mehr (33-feldherren.js) */
-      if (S.opp) feldherrAbloesen(S.opp, E.gn);
+      const L = NEMN[S.opp.fac] || NEMN.or;
+      E.gn = `${L[rnd(L.length)]} der Abgewiesene`;
+      if (S.opp) {
+        S.opp.gn = E.gn;
+        S.opp.gef = null;
+      }
     },
     t: E => `Der Bote, dem ihr den Tribut verweigert habt, ist zurück – an der Spitze ${S.opp ? prName('von', S.opp.n) : 'von einem Heer'}. ${E.gn} hat geschworen, euch für die Schmach zahlen zu lassen.`,
     o: [
@@ -39902,11 +39453,13 @@ function gefLeave(c) {
   /* übrige Ausrüstung bleibt im Lager, das Artefakt nimmt er mit */
   Object.entries(ch.eq || {}).forEach(([sl, e]) => e && e.r && e.r !== HERO[c].art[0] && S.stash.push({ type: 'rel', r: e.r, q: e.q || 2 }));
   const n = gefFirst(c),
-    ai = (S.ai || []).find(a => !a.gef && !a.held && !(S.nem && S.nem.ai === a.n) && a !== S.opp) || (S.ai || []).find(a => !a.gef && !a.held && !(S.nem && S.nem.ai === a.n));
+    ai = (S.ai || []).find(a => !a.gef && !(S.nem && S.nem.ai === a.n) && a !== S.opp) || (S.ai || []).find(a => !a.gef && !(S.nem && S.nem.ai === a.n));
   let to = '';
   if (ai) {
-    /* als er selbst erkennbar: Bild, Held im Heer (33-feldherren.js) */
-    feldherrSetzen(ai, c, `${n} ${GEFM[c].f ? 'die' : 'der'} Abtrünnige`);
+    ai.gn = `${n} ${GEFM[c].f ? 'die' : 'der'} Abtrünnige`;
+    ai.gef = n;
+    (S.foeGef = S.foeGef || []).push(n);
+    heroGrant(c, ai);
     to = ` ${gefEr(c)} führt jetzt das Heer ${ai.n}.`;
   }
   if (typeof chronAdd === 'function') chronAdd('held', `${HERO[c].n} verließ das Heer.${ai ? ` ${gefEr(c)} lief ${prName('zu', ai.n)} über.` : ''}`);
@@ -40156,8 +39709,6 @@ function erbSave() {
     n: S.round,
     map: (S.map && S.map.n) || '',
     gn: beat ? beat.gn : '',
-    /* ein Gefährte als Feldherr (33-feldherren.js): im nächsten Feldzug wieder er selbst */
-    held: beat && beat.held ? beat.held : '',
     gfac: beat ? beat.fac : '',
     her: (typeof allCh === 'function' ? allCh() : []).filter(ch => HERO[ch.c]).map(ch => ch.c),
     rel: rels[0] || null,
@@ -40238,9 +39789,8 @@ EVT.erbe = {
       go: () => {
         erbUsed();
         const ai = erbAI();
-        const h = S.erb.held;
-        if (h && HERO[h] && !heroFound().includes(h) && !heroLeads(h)) feldherrSetzen(ai, h, S.erb.gn);
-        else feldherrAbloesen(ai, S.erb.gn);
+        ai.gn = S.erb.gn;
+        ai.gef = null;
         S.nem = { ai: ai.n, fac: ai.fac, n: S.erb.gn, lv: 1 };
         S.erbFoe = S.erb.gn;
         ewLog('feind', `${S.erb.gn} führt ${ai.n} – dein Erzfeind (Stufe 1)`);
@@ -42720,8 +42270,6 @@ const BOSSH = {
   ...volkTeil('boss'),
   '*': { n: ['Der Kriegsherr'], a: 'xB*' }
 };
-/* Kriegsherren sind feste Charaktere: kein gewürfelter General trägt ihren Namen (33-feldherren.js) */
-if (typeof namenFest === 'function') namenFest(...Object.values(BOSSH).flatMap(B => B.n));
 const bossOn = () => !!BOSSQ.on && !!S && !S.mp && !!S.fac,
   bossKind = () => ((S.bossN || 0) % 2 ? 'herr' : 'monster'),
   bossH = f => BOSSH[f] || BOSSH['*'],
@@ -43437,7 +42985,7 @@ hookOn('round', () => {
   if (!S || S.mp || !S.fac || !S.opp || !S.opp.neu) return;
   /* Anführer neutraler Heere: Name ohne Beinamen (VOLK[f].nem) */
   const N = VOLK[S.opp.fac] && VOLK[S.opp.fac].nem;
-  if (N && !N.includes(S.opp.gn)) S.opp.gn = foePick(N.filter(nameFrei).length ? N.filter(nameFrei) : N);
+  if (N && !N.includes(S.opp.gn)) S.opp.gn = foePick(N);
   if (typeof foeRound === 'function') foeRound();
 });
 
@@ -57882,8 +57430,6 @@ const icRef = ic => (ic.startsWith('u-') ? ic : 'ic-' + ic);
 const relSVG = (ic, c, id, q) => {
   /* geschmiedete Gegenstände: Bild aus Form und Steinen (40-forgeicons.js) */
   if (typeof id === 'string' && id.startsWith('fx') && typeof forgeSVG === 'function') return forgeSVG(id, q);
-  /* Magie: Spruchrolle oder Bannstein (42-magie.js) */
-  if (typeof id === 'string' && id.startsWith('mg') && typeof magSVG === 'function') return magSVG(id, q);
   const k = id != null && typeof ISPR !== 'undefined' ? ISPR.m[id] : null;
   if (k == null) {
     /* ohne Bild im Sammelbild: Bild aus dem Fundus nach Art und Farbe (40-forgeicons.js), sonst Zeichen */
@@ -58120,12 +57666,8 @@ function fgBase(P, R) {
   return T[dom] != null ? T[dom] : T._;
 }
 /* Bild aus dem Fundus-Sammelbild (40-forgespr.js): [Feld, Spalten] oder null */
-/* Die Bildtafeln (40-forgespr.js, erzeugt) tragen die alten Werkstoff-Kennungen: Talismane stehen unter 'a' (Arkan),
-   werden seit 12.12. aber aus Knochen ('c') geschmiedet – Arkan gehört der Magie */
-const FGSPRW = { c: 'a' };
 function fgFund(P, R) {
-  const T = typeof FGSPR !== 'undefined' && FGSPR.m[FGSPRW[P.w] || P.w],
-    L = T && T[R.fx.top && R.fx.top[0]];
+  const L = typeof FGSPR !== 'undefined' && FGSPR.m[P.w] && FGSPR.m[P.w][R.fx.top && R.fx.top[0]];
   return L && L.length ? L[Math.min(L.length - 1, Math.max(1, Math.min(6, P.wq)) - 1)] : null;
 }
 function fgFundImg(k, x, y, w) {
@@ -65452,7 +64994,7 @@ function buildOpts(B, prs) {
   }
   return op;
 }
-/* Reiter des Bauens (Truppen, Alchemie, Magie, Armeelager) und die Liste „Jetzt möglich“ mit Filter.
+/* Reiter des Bauens (Truppen, Alchemie, Armeelager) und die Liste „Jetzt möglich“ mit Filter.
    Charaktere werden seit 2.12. im Reiter Truppen angeworben; der Reiter „Armeelager“ heißt Armeelager und zeigt das
    ganze Heer (Schlüssel bleibt 'gear'). Ein alter Stand mit btab 'off' landet bei den Truppen. */
 function renderTabs(B, op) {
@@ -65471,14 +65013,10 @@ function renderTabs(B, op) {
   const enH = B && S.step === 'build' ? tafel('Alchemie', enchPanel) : '',
     nReady = h => (h.match(/class="offc ready/g) || []).length,
     grH = B && S.step === 'build' && S.btab === 'gear' ? (typeof campPanel === 'function' ? tafel('Armeelager', campPanel) : '') : '',
-    /* Reiter „Magie“ (42-magie.js, seit 12.12.): Arkan + Element-Steine → Spruchrolle oder Bannstein */
-    mgH = B && S.step === 'build' && S.btab === 'magie' && typeof magiePanel === 'function' ? tafel('Magie', magiePanel) : '',
     /* gelbe Zahl am Armeelager: Gegenstände im Lager und Charaktere ohne Regiment */
     TN = {
       units: op.length,
       ench: nReady(enH),
-      /* gelbe Zahl an Magie: Arkan im Lager */
-      magie: typeof isArkan === 'function' ? S.stash.filter(isArkan).length : 0,
       gear: S.stash.filter(x => x.type === 'rel').length + allCh().filter(ch => !CHR[ch.c].free && !chHost(ch)).length
     };
   $('btabs').innerHTML =
@@ -65486,20 +65024,18 @@ function renderTabs(B, op) {
       ? [
           ['units', 'Truppen'],
           ['ench', 'Alchemie'],
-          ['magie', 'Magie'],
           ['gear', 'Armeelager']
         ]
-          .filter(([k]) => k !== 'magie' || typeof magiePanel === 'function')
           .map(
             ([k, n]) =>
               `<button class="${S.btab === k ? 'on' : ''}" data-a="btab" data-v="${k}">${n}${TN[k] ? `<b class="tbn">${TN[k]}</b>` : ''}</button>`
           )
           .join('')
       : '';
-  $('offP').innerHTML = B && S.step === 'build' && S.btab === 'ench' ? enH : S.btab === 'magie' ? mgH : grH;
+  $('offP').innerHTML = B && S.step === 'build' && S.btab === 'ench' ? enH : grH;
   /* Bildstreifen und Farben des Reiters (42-tabscene.js) */
   if (typeof tabScene === 'function') tabScene();
-  if ((S.btab === 'ench' || S.btab === 'gear' || S.btab === 'magie') && S.step === 'build') op = [];
+  if ((S.btab === 'ench' || S.btab === 'gear') && S.step === 'build') op = [];
   /* Filter über der Liste: Bauen / Kombinieren – kurze Liste statt langer Seite */
   const OK = { b: /<span>(Bauen|Beschwören|Anwerben)/, k: /<span>Kombinieren/ },
     ocnt = k => op.filter(x => OK[k].test(x)).length,
@@ -65653,7 +65189,7 @@ const tagsHTML = tags => tags.map(x => `<span class="mtag" style="--eb:${elBg(x.
 /* Reiter „Alchemie“ (für alle Völker gleich): 1–3 Element-Steine wählen und kombinieren.
    Was entsteht – Wesen, Charakter oder Gegenstand –, zeigt sich erst danach. */
 function enchPanel() {
-  /* Element-Steine und (seit 0.15) Kristall, Knochen, Kräuter, Silber, Stein; andere Rohstoffe nur, wenn drei gleiche
+  /* Element-Steine und (seit 0.15) Kristall, Arkan, Kräuter, Silber, Stein; andere Rohstoffe nur, wenn drei gleiche
      zum Veredeln da sind (0.18, 19-refine.js) */
   const okA = st => alcOk(st) || refinable(st),
     el = S.stash.map((s, i) => ({ s, i })).filter(x => okA(x.s));
@@ -65696,10 +65232,10 @@ function enchPanel() {
     )
     .join('');
   return (
-    `<h3>Schmiede und Alchemie</h3><details class="alchelp"><summary>So geht’s</summary><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Knochen → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt. Arkan gehört in den Reiter Magie.</p></details>` +
+    `<h3>Schmiede und Alchemie</h3><details class="alchelp"><summary>So geht’s</summary><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen.</p></details>` +
     (el.length || S.alcOut
       ? /* die Steine liegen über der Fassung, damit man Lager und Schmiede zugleich sieht (Florens, 10.12.) */
-        `${chips ? (typeof alcChipsHTML === 'function' ? `<div class="echoben">${alcChipsHTML(el, sel)}</div>` : `<div class="echips">${chips}</div>`) : ''}${alcSchmiedeHTML(typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`, knopf)}${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Knochen, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}`
+        `${chips ? (typeof alcChipsHTML === 'function' ? `<div class="echoben">${alcChipsHTML(el, sel)}</div>` : `<div class="echips">${chips}</div>`) : ''}${alcSchmiedeHTML(typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`, knopf)}${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}`
       : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (goldener Rand beim Kauf) etwa einmal je vier bis fünf Drafts.</p>') +
     `<h3>Ausgerüstet</h3>` +
     (its || '<p class="note">Noch kein Regiment trägt einen Gegenstand aus der Alchemie.</p>')
@@ -65799,6 +65335,98 @@ function statBlock(u, compact) {
     ];
   return `<div class="sblk${compact ? ' c' : ''}">${rows.join('')}</div>`;
 }
+
+/* Autobattler · Oberfläche der Draft-Formen (Test; Regeln in kern/regeln/31-draft-formen.js, Doc claude/draft-formen.md):
+   · Rochester: über dem offenen Pack die Tischreihe – je Heer eine Spalte, oben der Pick hin, darunter der Pick zurück;
+     was die anderen genommen haben, steht darin, wer gerade wählt, ist golden umrahmt.
+   · Stapel: drei offene Stapel nebeneinander mit „Nehmen“, darunter „Alle liegen lassen“ und was die anderen zuletzt
+     genommen haben.
+   · Spieloptionen: Zeile „Draft (Test)“ (drfRow, eingebunden in 47-setup.js). */
+const DRFN = { '': 'normal', roch: 'Rochester', pile: 'Stapel' },
+  DRFD = {
+    '': '',
+    roch: 'Test: ein offenes Pack für alle in der Mitte. Alle Heere wählen reihum sichtbar, danach dreht die Richtung. Nur im Einzelspiel.',
+    pile: 'Test: drei offene Stapel. Nimm einen ganzen Stapel – jeder Stapel davor, den du liegen lässt, wächst um einen Stein. Nur im Einzelspiel.'
+  };
+/* kurzer Name eines Platzes für enge Spalten */
+const drfWer = s => (s ? S.ai[s - 1].n : 'Du');
+const drfStein = (it, cls) =>
+  it ? `<span class="dfst${cls || ''}${pkFarbe(it)}" title="${esc(itName(it))}"><span class="pic">${itemSVG(it)}</span><span class="dfn">${esc(itName(it))}</span></span>` : '';
+
+/* Rochester: Tischreihe für das offene Pack */
+function rochTischHTML() {
+  const n = SEATS(),
+    o = S.dr.packs[0].o,
+    hin = Array.from({ length: n }, (_, i) => (o + i) % n),
+    /* Picks dieses Packs aus dem Protokoll: die letzten pk Einträge */
+    L = S.dr.log.slice(Math.max(0, S.dr.log.length - S.dr.pk)),
+    zellen = [];
+  for (let r = 0; r < DRF.roch.je; r++)
+    hin.forEach(s => {
+      /* Position dieses Picks in der Reihenfolge */
+      const pos = r % 2 ? r * n + (n - 1 - hin.indexOf(s)) : r * n + hin.indexOf(s),
+        e = pos < S.dr.pk ? L[pos] : null,
+        jetzt = pos === S.dr.pk;
+      zellen.push(
+        `<div class="dfz${s ? '' : ' du'}${jetzt ? ' jetzt' : ''}${e ? ' fertig' : ''}">${e ? drfStein(e.it[0]) : jetzt ? '<span class="dfw">wählt</span>' : `<span class="dfw">${pos + 1}.</span>`}</div>`
+      );
+    });
+  return `<div class="drfT roch" style="--dfn:${n}"><p class="note">Offenes Pack ${S.dr.p + 1}/${DRF.roch.packs}, geöffnet ${esc(prName('von', seatN(o)))}. Alle sehen, wer was nimmt. Oben der Weg hin →, darunter zurück ←.</p><div class="dfk">${hin
+    .map(s => `<b class="${s ? '' : 'du'}">${esc(drfWer(s))}</b>`)
+    .join('')}</div><div class="dfg">${zellen.join('')}</div></div>`;
+}
+/* Stapel: drei offene Stapel, „liegen lassen“, zuletzt genommen */
+function pileHTML(B) {
+  const ST = S.dr.st,
+    n = SEATS(),
+    dran = B && !S.dr.zug && S.picks > 0,
+    zuletzt = S.dr.log.slice(-(n - 1)).filter(e => e.s);
+  return `<div class="drfT pile" style="grid-column:1/-1"><p class="note">Nimm einen ganzen Stapel. Jeder Stapel <b>davor</b>, den du liegen lässt, wächst um einen Stein aus dem Vorrat. Vorrat: <b>${S.dr.deck.length}</b> Steine.</p><div class="dfst3">${ST.map(
+    (x, i) =>
+      `<div class="dfp${x.length ? '' : ' leer'}"><div class="dfph"><b>Stapel ${i + 1}</b><span>${x.length} ${x.length === 1 ? 'Stein' : 'Steine'}</span></div><div class="dfpl">${x.map(it => drfStein(it)).join('') || '<span class="dfw">leer</span>'}</div><button class="btn${dran && x.length ? ' main' : ''}" data-a="drfSt" data-v="${i}"${dran && x.length ? '' : ' disabled'}>Nehmen<small>${i ? `Stapel ${Array.from({ length: i }, (_, j) => j + 1).join(' und ')} +1` : 'keiner wächst'}</small></button></div>`
+  ).join('')}</div><button class="btn dfbl" data-a="drfBl"${dran && S.dr.deck.length ? '' : ' disabled'}>Alle liegen lassen<small>jeder Stapel +1 · du ziehst einen verdeckten Stein</small></button>${
+    zuletzt.length
+      ? `<div class="dflog"><b>Zuletzt am Tisch</b>${zuletzt
+          .map(e => `<p><span>${esc(drfWer(e.s))}</span> ${e.wie === 'blind' ? 'zog verdeckt' : `nahm ${e.wie.replace('st', 'Stapel ')}`}${e.wie === 'blind' ? '' : `: ${e.it.map(itName).map(esc).join(', ')}`}</p>`)
+          .join('')}</div>`
+      : ''
+  }<p class="note">Bisher: ${Array.from({ length: n }, (_, s) => `${esc(drfWer(s))} ${S.dr.n[s] || 0}`).join(' · ')} Steine.</p></div>`;
+}
+renderDraft = huelle('renderDraft', renderDraft, function (weiter, B) {
+  weiter(B);
+  if (!drfAn() || !(S.picks > 0)) return;
+  const bx = $('booster');
+  if (S.dr.f === 'roch') {
+    $('picks').textContent = `Rochester · Pack ${S.dr.p + 1}/${DRF.roch.packs} · Pick ${S.dr.pk + 1}/${S.dr.ord.length}`;
+    bx.innerHTML = rochTischHTML() + bx.innerHTML;
+  } else if (S.dr.f === 'pile') {
+    $('picks').textContent = `Stapel · Vorrat ${S.dr.deck.length}`;
+    bx.innerHTML = pileHTML(B) + (S.ai && S.ai.length ? foesHTML() : '');
+  }
+});
+/* „Gegner im Überblick“: der Satz über das Weitergeben passt nicht zu offenen Packs */
+foesHTML = huelle('foesHTML', foesHTML, function (weiter, ...a) {
+  const h = weiter(...a);
+  if (!drfAn()) return h;
+  return h.replace(
+    /<p class="note">Nach deinem Pick gibst du[^]*?<\/p>/,
+    `<p class="note">${S.dr.f === 'roch' ? 'Rochester: Alle wählen offen aus demselben Pack.' : 'Stapel: Alle nehmen offen von denselben Stapeln.'}</p>`
+  );
+});
+/* Spieloptionen: Zeile „Draft (Test)“ */
+function drfRow() {
+  return `<div class="cfgr"><span class="lbl">Draft (Test)</span>${DRF.arten
+    .map(v => `<button class="fch${DRF.art === v ? ' on' : ''}" data-a="suDrf" data-v="${v}">${DRFN[v]}</button>`)
+    .join('')}</div>${DRF.art ? `<p class="note">${DRFD[DRF.art]}</p>` : ''}`;
+}
+regAct({
+  suDrf: v => {
+    drfSet(v || '');
+    startRender();
+  },
+  drfSt: v => pileNimm(+v),
+  drfBl: () => pileNimm(-1)
+});
 
 /* Autobattler · Gegner scheiden aus, Endschlacht (Florens, 9.12.: „Ende der Kampagne, Gegner rausschmeißen" –
    Multiple-Choice: „KI-Heere haben auch Leben" und „Letztes Heer = Endkampf", dazu: „aber KI verliert nur Leben
@@ -65997,7 +65625,7 @@ function forgeMountCore(idx, sel) {
     rest = (k, cls, txt) => [...Array(Math.max(0, k)).keys()].map(() => fmSock(null, 0, cls, txt)).join('');
   if (m === 'leer' && forgeFertigHTML()) return forgeFertigHTML();
   if (m === 'leer')
-    return `<div class="fmount leer"><div class="fmh">Setze den ersten Stein ein</div><div class="fmr">${fmSock(null, 0, 'main', 'erster Stein')}</div><p class="fmn"><b>Werkstoff</b> (Kristall, Stein, Silber, Knochen): schmieden – <b>Kräuter</b>: brauen. Die Güte öffnet Plätze für Element-Steine. <b>Drei gleiche Steine</b>: veredeln.</p></div>`;
+    return `<div class="fmount leer"><div class="fmh">Setze den ersten Stein ein</div><div class="fmr">${fmSock(null, 0, 'main', 'erster Stein')}</div><p class="fmn"><b>Werkstoff</b> (Kristall, Stein, Silber, Arkan): schmieden – <b>Kräuter</b>: brauen. Die Güte öffnet Plätze für Element-Steine. <b>Drei gleiche Steine</b>: veredeln.</p></div>`;
   /* zwei oder drei gleiche Steine: Veredeln – drei Plätze, nur derselbe Stein passt */
   if (n > 1 && alcSame(sel) && refinable(sel[0]) || m === 'roh')
     return `<div class="fmount roh"><div class="fmh">Veredeln · nur ${alcNm(sel[0])} passt noch (${n}/${REFN})</div><div class="fmr">${sel.map((st, j) => fmSock(st, idx[j], 'sub', '')).join('')}${rest(REFN - n, 'sub', 'gleicher')}</div></div>`;
@@ -67620,9 +67248,9 @@ function rulesHTML() {
         `<b>Kritische Treffer:</b> Einheiten und Waffen mit „Krit“ richten mit der angegebenen Chance doppelten Schaden an (nach Abzug der Rüstung). Auf dem Feld steht dann „Kritisch!“, im Kampflog „kritisch“. Krit haben z. B. ${CRITL()}, dazu Waffen wie das Sonnenschwert und die Diamantklingen.`,
         `<b>Talisman:</b> wirkt als Aura auf alle eigenen Regimenter im Umkreis von 12 (Angriff, Rüstung, Standhaftigkeit, Initiative; LP werden zu Heilung je Zug). Ring in der Farbe des Talismans.`,
         `<b>Artefakt:</b> Werte gehen an den Charakter selbst (Held), Fähigkeiten an sein Regiment.`,
-        `<b>Trank:</b> wirkt im passenden Moment von selbst – Heiltrank unter 40 % LP, Wut- und Steinhauttrank im Nahkampf bzw. beim Treffer, Eiltrank zu Beginn, Mutelixier bei einer verpatzten Mutprobe. Zauber kommen aus dem Reiter Magie (siehe Magie). <b>Wie oft:</b> nach Güte der Kräuter – Güte 1–3 einmal je Schlacht, 4–5 zweimal, 6 dreimal (mit ${typeof KZ !== 'undefined' ? KZ.cd : 6} s Pause dazwischen). Der Kampflog meldet jeden Einsatz.`,
+        `<b>Trank oder Zauber:</b> wirkt im passenden Moment von selbst – Heiltrank unter 40 % LP, Wut- und Steinhauttrank im Nahkampf bzw. beim Treffer, Eiltrank zu Beginn, Mutelixier bei einer verpatzten Mutprobe, Feuerbuch, Frostrolle und die meisten Zauber auf den ersten Gegner in 30 Schritt. <b>Wie oft:</b> nach Güte der Kräuter – Güte 1–3 einmal je Schlacht, 4–5 zweimal, 6 dreimal (mit ${typeof KZ !== 'undefined' ? KZ.cd : 6} s Pause dazwischen). Der Kampflog meldet jeden Einsatz.`,
         typeof KZS !== 'undefined'
-          ? `<b>Tränke der Kräuter:</b> Welcher Trank aus den Kräutern wird, bestimmen die Element-Steine. <b>Ein seltener Stein</b> mit eigenem Trank gibt seine Wirkung (der stärkste zählt): ${Object.entries(KZ.rare).map(([e, k]) => `${EL[e].n} – ${KZS[k].n}`).join(', ')}. <b>Sonst ein Paar</b> verschiedener Grundsteine (die zwei stärksten): ${Object.entries(KZ.pair).map(([p, k]) => `${EL[p[0]].n} + ${EL[p[1]].n} – ${KZS[k].n}`).join(', ')}. <b>Sonst</b> der Trank des stärksten Grundsteins (Wasser Heiltrank, Luft Eiltrank, Feuer Wuttrank, Erde Steinhaut, Dunkelheit ${KZS.standhaft.n}). Die genaue Wirkung steht am Gegenstand. Das Bild zeigt die Gestalt – Trank, Gift oder Krug –, und danach heißt der Gegenstand auch.`
+          ? `<b>Zauber und Tränke der Kräuter:</b> Was aus den Kräutern wird, bestimmen die Element-Steine – etwa je zur Hälfte ein <b>Zauber</b> (trifft den Feind) oder ein <b>Trank</b> (stärkt die eigenen). <b>Ein seltener Stein</b> gibt seine Wirkung (der stärkste zählt): ${Object.entries(KZ.rare).map(([e, k]) => `${EL[e].n} – ${KZS[k].n}`).join(', ')}. <b>Sonst ein Paar</b> verschiedener Grundsteine (die zwei stärksten): ${Object.entries(KZ.pair).map(([p, k]) => `${EL[p[0]].n} + ${EL[p[1]].n} – ${KZS[k].n}`).join(', ')}. <b>Nur ein Grundstein:</b> wie oben (Wasser Heiltrank, Luft Eiltrank, Feuer Wuttrank, Erde Steinhaut, Dunkelheit Feuerbuch). Die genaue Wirkung steht am Gegenstand. Das Bild zeigt die Gestalt – Buch, Schriftrolle, Runenstein, Trank, Gift oder Krug –, und danach heißt der Gegenstand auch.`
           : ''
       ])
     ) +
@@ -67635,7 +67263,7 @@ function rulesHTML() {
         `<b>Seltene Steine geben Fähigkeiten</b> und sind immer stärker als Grundsteine: Jeder zählt zusätzlich ${FORGE.qr.map(v => String(v).replace('.', ',')).join(' / ')} Basis (Güte 1–5) auf den Hauptwert der Form (Waffe Angriff, Rüstung LP, Banner Standhaftigkeit, Talisman Angriffs-Aura). Im Talisman wirkt ihre Fähigkeit auf das Regiment des Trägers. Die Fähigkeit wird stärker mit der Güte (gleiche zählen zusammen, höchstens Stufe 5): Licht Lichtschild, Blitz Blitzkette, Leben Regeneration, Tod Hetzjagd, Geist Grauen, Tiefe Tiefendruck, Leere Leerenschlund, Zeit Echo und Eile, Blut Lebensraub.`,
         `<b>Gesamtgüte</b> = Summe der Element-Steine (je höchstens 5, seltene doppelt), 1–25; je höher, desto größer der Aufschlag auf alle Werte (bis +${Math.round((25 / FORGE.gdiv) * 100)} %) und desto seltener das Ergebnis (bis 5 Gewöhnlich, 6–9 Ungewöhnlich, 10–14 Selten, 15–19 Episch, ab 20 Legendär). <b>Güte 6</b> eines Steins oder Werkstoffs gibt zusätzlich eine Sonderfähigkeit (z. B. Feuer: Brand, Kristall: Krit), zählt aber nur 5.`,
         `<b>Steinpaare:</b> Zwei verschiedene Grundsteine im selben Gegenstand ergeben eine Fähigkeit – beim Schmieden wählst du eine von drei (die Vorschau zeigt, was entsteht, bevor etwas verbraucht wird). Bei mehr Sorten zählen die zwei stärksten Grundsteine; die Stärke richtet sich nach dem schwächeren der beiden (höchstens Güte ${PAARQ}). ${typeof PAAR !== 'undefined' ? Object.entries(PAAR).map(([k, L]) => `${paarName(k)}: ${L.map(o => o.n).join(', ')}`).join(' · ') : ''}. Kräuter haben keine Paar-Fähigkeit.`,
-        `<b>Artefakte entstehen nur aus Rezepten</b> – ${SECRET.length} ganz bestimmte Mischungen: ein Werkstoff und genau diese Element-Steine, Reihenfolge egal. Ist jeder Stein mindestens Güte ${SECQ}, entsteht immer das Artefakt mit eigenem Namen, eigenen Fähigkeiten und ${Math.round((SECF - 1) * 100)} % stärkeren Werten (Talismane: Aura ×${String(SECAURA).replace('.', ',')}); sonst glühen die Steine nur auf und der Gegenstand wird wie gewohnt geschmiedet. Die Rezepte stehen nirgends – man findet sie durch Ausprobieren. Arkan ist kein Werkstoff der Schmiede: Er gehört der Magie (Elementarwesen ruft dort ein Bannstein). Werkstoff auf Güte 6: Kristall Krit, Stein halber Fernkampfschaden, Silber Standarte, Knochen doppelte Aura, Kräuter doppelt starker Trank.`,
+        `<b>Artefakte entstehen nur aus Rezepten</b> – ${SECRET.length} ganz bestimmte Mischungen: ein Werkstoff und genau diese Element-Steine, Reihenfolge egal. Ist jeder Stein mindestens Güte ${SECQ}, entsteht immer das Artefakt mit eigenem Namen, eigenen Fähigkeiten und ${Math.round((SECF - 1) * 100)} % stärkeren Werten (Talismane: Aura ×${String(SECAURA).replace('.', ',')}); sonst glühen die Steine nur auf und der Gegenstand wird wie gewohnt geschmiedet. Die Rezepte stehen nirgends – man findet sie durch Ausprobieren. <b>Elementarwesen</b> beschwört Arkan: mit zwei gleichen Grundsteinen jeder Güte das Wesen ihres Elements (2× Feuer Feuerelementar, 2× Wasser Flutgolem, 2× Luft Sturmgeist, 2× Erde Waldhüter, 2× Dunkelheit Nachtmahr); die stärkeren Wesen nur aus genau den Steinen ihres Rezepts (zwei oder drei), jeder mindestens Güte ${FORGE.wesenQ}. Höhere Steingüte macht das Wesen stärker. Werkstoff auf Güte 6: Kristall Krit, Stein halber Fernkampfschaden, Silber Standarte, Arkan doppelte Aura, Kräuter doppelt starker Trank.`,
         `<b>Der erste Stein bestimmt die Fassung:</b> Ein Werkstoff sitzt groß darin und öffnet so viele Plätze für Element-Steine, wie seine Güte hergibt – mehr passen nicht hinein. Liegt zuerst ein Element-Stein darin, passen nur noch Element-Steine (zum Veredeln); zum Schmieden erst den Werkstoff einsetzen.`,
         `<b>Element-Steine allein</b> ergeben nichts – sie brauchen einen Werkstoff. <b>Verbinden lässt sich nur ein Werkstoff mit mindestens einem Element-Stein</b>; mehrere Werkstoffe zusammen ergeben nichts. Drei gleiche Steine lassen sich veredeln. Die Reihenfolge ist egal.`,
         `<b>Edle Werkstoffe</b> (Güte 4–6): ${GQ6.map(k => `${RES[k].n}: ${GRN[k].slice(3, 6).join(', ')}`).join(' · ')}. Sie öffnen mehr Plätze in der Schmiede; Güte 6 gibt der Form eine Sonderfähigkeit.`,
@@ -67645,21 +67273,6 @@ function rulesHTML() {
         `Waffen und Rüstungen der Regimenter heißen in der Mehrzahl (ein ganzes Regiment trägt sie): Kurzschwerter, Kettenhemden, Drachenharnische …`
       ])
     ) +
-    /* Reiter Magie (18-magie.js, 42-magie.js, seit 12.12.) */
-    (typeof MAGIE !== 'undefined'
-      ? sec(
-          'magie',
-          'Magie',
-          ul([
-            `<b>Bannkreis:</b> Ein Arkan liegt in der Mitte, Element-Steine im Kreis darum. Die Güte des Arkans gibt die Plätze (Güte 1 = ein Platz … höchstens ${MAGIE.slots}). <b>Spruch schreiben</b> ergibt eine ${MGART.s}, <b>Wesen rufen</b> einen ${MGART.r}. Steine und Arkan sind danach verbraucht.`,
-            `<b>Die genaue Mischung zählt:</b> welche Steine liegen und wie viele von jeder Sorte, nicht die Reihenfolge. Der häufigste Stein bestimmt die Wirkung, der zweite gibt eine Beiwirkung dazu, die Zahl der Steine die Größe – ein Stein trifft ein Ziel, mehr Steine einen größeren Kreis. Bei Gleichstand führt der seltene Stein. Bessere Steine machen den Spruch stärker.`,
-            `<b>Meistersprüche:</b> ${Object.keys(MEISTER).length} ganz bestimmte Mischungen ergeben Sprüche mit eigenem Namen und eigener Wirkung, eine Seltenheit höher. Sie stehen nirgends.`,
-            `<b>Fehlschlag:</b> ${MAGIE.gegen.map(p => `${EL[p[0]].n} und ${EL[p[1]].n}`).join(', ')} stoßen sich ab. Liegen beide im Kreis, verpufft alles – nur Meistersprüche halten solche Steine zusammen. Beim Rufen antwortet ein Wesen nur auf einen einzelnen Grundstein (das Wesen seines Elements) oder auf die Steine seines Rezepts; sonst verpufft der Ruf. Der Kreis merkt sich jede Mischung, ob gelungen oder nicht, und nennt sie beim nächsten Mal vorher.`,
-            `<b>In der Schlacht:</b> Eine ${MGART.s} wirkt ab Sekunde ${MAGIE.start} von selbst auf Feinde in ${MAGIE.reich} Schritt – einmal, ab Arkan-Güte 4 zweimal, bei Güte 6 dreimal, mit ${MAGIE.cd} s Pause dazwischen. Ein ${MGART.r} ruft ab Sekunde ${MAGIE.ruf} sein Wesen neben den Magier; es kämpft diese Schlacht mit und geht danach wieder.`,
-            `<b>Nur Magier</b> tragen Spruchrollen und Bannsteine: Charaktere der Klasse Magier und Regimenter mit der Rolle Magier. Sie haben dafür den Platz ✶ Zauber.`
-          ])
-        )
-      : '') +
     sec(
       'voelker',
       'Völker und Element-Steine',
@@ -69709,7 +69322,7 @@ function mpGenSave() {
   const G = (S.mpGen = S.mpGen || {});
   (S.ai || []).forEach(a => {
     if (a.human) return;
-    if (a.gn) G[a.seat] = { gn: a.gn, ...(a.gef ? { gef: a.gef } : {}), ...(a.held ? { held: a.held } : {}) };
+    if (a.gn) G[a.seat] = { gn: a.gn, ...(a.gef ? { gef: a.gef } : {}) };
     else delete G[a.seat];
   });
 }
@@ -71013,264 +70626,6 @@ function tabScene() {
   }
   TSC.cv.title = on ? TABSC[S.btab].n : '';
   if (on && typeof burgKick === 'function') burgKick();
-}
-
-/* Autobattler · Reiter „Magie“ (Florens, 12.12.: „Magie ein eigener Reiter … neben Schmieden/Alchemie. Aus Arkanum
-   werden Wesen oder Schriftrollen … die exakte Kombi der Steine zählt. Auch Fehlschlag möglich.“)
-   Oben das Regal mit Arkan und Element-Steinen, darunter der Bannkreis: Arkan in der Mitte, rundherum so viele
-   Plätze, wie seine Güte öffnet (bis 5). Zwei Arten: Spruch schreiben (Spruchrolle) oder Wesen rufen (Bannstein).
-   Bekannte Mischungen verrät der Kreis vorher (auch bekannte Fehlschläge), neue zeigen sich erst beim Wirken.
-   Regeln und Namen: inhalt/gegenstaende/18-magie.js (mgOk, mgMake, mgBekannt, MAGIE); Wirkung in der Schlacht:
-   21-magie-wirken.js. Hier: magiePanel (aus renderTabs, 42-panels.js), Aktionen mgPick/mgModus/mgGo, Bild magSVG,
-   Effekte KZFX.mg… für die neuen Kerne und Bildstreifen TABSC.magie (Turmstube). Stil: css/stil/14-magie.css. */
-
-/* Steine, die in den Bannkreis dürfen: Arkan und Element-Steine */
-const mgStein = st => isArkan(st) || isElSt(st);
-const mgWahl = () => (S.mg || []).filter(i => mgStein(S.stash[i]));
-/* passt Stein st noch zu den gewählten? genau ein Arkan; Element-Steine bis zu seinen Plätzen (ohne Arkan bis 5) */
-function mgPasst(sel, st) {
-  const w = sel.find(isArkan),
-    n = sel.filter(isElSt).length;
-  return isArkan(st) ? !w && n <= mgPlaetze(st) : n < (w ? mgPlaetze(w) : MAGIE.slots);
-}
-
-/* ── Bild: Spruchrolle (Pergament mit Band in der Farbe des Kerns) oder Bannstein (Rune glüht) ── */
-function magSVG(id, q) {
-  const R = RELI[id],
-    P = typeof mgParse === 'function' ? mgParse(id) : null;
-  if (!R || !P) return relSym('KL', '#b48cff', q);
-  const c = R.c,
-    ring = q ? `<rect x="1.5" y="1.5" width="37" height="37" fill="none" stroke="${rarOf(q).c}" stroke-width="2.2"/>` : '',
-    pips = P.els
-      .slice(0, 5)
-      .map(([e], i, L) => `<rect x="${20 - L.length * 2.5 + i * 5}" y="34" width="4" height="3" fill="${EL[e].c}" stroke="#0f1416" stroke-width=".6"/>`)
-      .join('');
-  let h;
-  if (P.m === 'r') {
-    /* Bannstein: grauer Findling, eingeritzte Rune leuchtet */
-    h =
-      `<path d="M9 31L7 19 11 9 20 6 29 9 33 18 31 31Z" fill="#5d5a62" stroke="#0f1416" stroke-width="1.4"/>` +
-      `<path d="M11 9L20 6 29 9 24 12 15 12Z" fill="#8a8690"/><path d="M7 19L11 9 15 12 12 22Z" fill="#6f6b75"/><path d="M12 31L12 22 28 23 31 31Z" fill="#3e3b43"/>` +
-      `<path d="M20 12V28M14 17L26 23M26 17L14 23" stroke="${c}" stroke-width="2.4" stroke-linecap="square" opacity=".35"/>` +
-      `<path d="M20 12V28M14 17L26 23M26 17L14 23" stroke="${c}" stroke-width="1.2" stroke-linecap="square"/>`;
-  } else {
-    /* Spruchrolle: zwei Stäbe, Pergament, Siegelband */
-    h =
-      `<rect x="9" y="8" width="22" height="22" fill="#e6d3a3" stroke="#0f1416" stroke-width="1.2"/>` +
-      `<rect x="9" y="8" width="22" height="2" fill="#f4e6c0"/><rect x="9" y="27" width="22" height="3" fill="#c4ac78"/>` +
-      `<path d="M12 13h12M12 16h15M12 19h9M12 22h13" stroke="#6b5433" stroke-width="1"/>` +
-      `<rect x="7" y="5" width="26" height="4" fill="#6b4a2a" stroke="#0f1416" stroke-width="1"/><rect x="7" y="29" width="26" height="4" fill="#6b4a2a" stroke="#0f1416" stroke-width="1"/>` +
-      `<rect x="25" y="15" width="6" height="11" fill="${c}" stroke="#0f1416" stroke-width=".8"/><rect x="26" y="23" width="4" height="4" fill="#9c2f2c" stroke="#0f1416" stroke-width=".6"/>`;
-  }
-  return `<svg viewBox="0 0 40 40" shape-rendering="crispEdges"><rect x="2" y="2" width="36" height="36" fill="#1d1a26"/>${h}${pips}${ring}</svg>`;
-}
-
-/* ── Effekte der neuen Kerne (Leben, Zeit, Blut) und des Rufens auf dem Feld (41-gfx-kraeuter.js liest KZFX) ── */
-if (typeof KZFX !== 'undefined') {
-  Object.assign(KZFX, {
-    /* Lebenshauch: grüne Lichter steigen von den Geheilten auf */
-    mgHeil: {
-      c: 0x7fe08a, r: 6,
-      fx([x, y], q, H, c, r) {
-        gxSpawn({ tex: 'ring', x, y, life: 0.9, s0: r * 0.4, s1: r * 1.8, a0: 0.7, a1: 0, tint: c, rot: 0 });
-        H.forEach(([hx, hy]) => mgUp(hx, hy, 5, c, 1.5, 8));
-      }
-    },
-    /* Zeit: goldener Ring dreht sich zusammen, die Getroffenen flackern */
-    mgEile: {
-      c: 0xe8c46a, r: 6,
-      fx([x, y], q, H, c, r) {
-        gxSpawn({ tex: 'ring', x, y, life: 1, s0: r * 2, s1: r * 0.5, a0: 0.8, a1: 0.1, tint: c, rot: 3 });
-        H.forEach(([hx, hy]) => gxMotes(hx, hy, 3, c));
-      }
-    },
-    /* Blut: roter Dunst, Tropfen fallen */
-    mgBlut: {
-      c: 0xc0302a, r: 5,
-      fx([x, y], q, H, c, r) {
-        gxSmoke(x, y, 5, 2.2, 0x3a0a0a);
-        H.forEach(([hx, hy]) => gxSparks(hx, hy, 6, c));
-      }
-    },
-    /* Bannstein: ein Lichtriss öffnet sich, das Wesen tritt heraus */
-    mgRuf: {
-      c: 0xb48cff, r: 4,
-      fx([x, y], q, H, c, r) {
-        gxFlash(x, y, r * 2.5, 0xffffff);
-        gxSpawn({ tex: 'ring', x, y, life: 1.1, s0: r * 0.3, s1: r * 2.6, a0: 1, a1: 0, tint: c, rot: 0 });
-        mgUp(x, y, 16, c, r, 12);
-      }
-    }
-  });
-}
-
-/* ── Tafel ── */
-function magiePanel() {
-  S.mgModus = S.mgModus === 'r' ? 'r' : 's';
-  S.mg = mgWahl();
-  const mode = S.mgModus,
-    sel = S.mg.map(i => S.stash[i]),
-    w = sel.find(isArkan),
-    es = sel.filter(isElSt),
-    frei = S.stash.map((s, i) => ({ s, i })).filter(x => mgStein(x.s) && !S.mg.includes(x.i)),
-    ok = mgOk(sel),
-    stone = st => `<span class="estone">${gemSVG(st)}</span>`;
-  /* Regal: Arkan und Element-Steine, gleiche gestapelt */
-  const brett = (name, L) =>
-    L.length
-      ? `<div class="echg"><h5>${name}</h5><div class="echips">${alcStacks(L)
-          .map(
-            g =>
-              `<span class="echw"><button class="echip" data-a="mgPick" data-v="${g.idx[0]}" title="${esc(alcNm(g.st))}"${mgPasst(sel, g.st) ? '' : ' disabled'}>${stone(g.st)}<span class="echn">${alcNm(g.st)}</span>${g.idx.length > 1 ? `<b class="ecn">×${g.idx.length}</b>` : ''}</button></span>`
-          )
-          .join('')}</div></div>`
-      : '';
-  const regal = brett('Arkan', frei.filter(x => isArkan(x.s))) + brett('Element-Steine', frei.filter(x => isElSt(x.s)));
-  /* Bannkreis: Arkan in der Mitte, Plätze im Kreis */
-  const k = w ? mgPlaetze(w) : MAGIE.slots,
-    platz = (st, i, x, y, mitte) =>
-      `<button class="mgplatz${st ? ' on' : ''}${mitte ? ' mitte' : ''}" style="left:${x}%;top:${y}%"${st ? ` data-a="mgPick" data-v="${i}" title="herausnehmen"` : ' disabled'}>${st ? stone(st) : `<span class="mgleer">${mitte ? 'Arkan' : ''}</span>`}</button>`,
-    rund = [...Array(k).keys()]
-      .map(j => {
-        const a = -Math.PI / 2 + (j / k) * 2 * Math.PI,
-          st = es[j];
-        return platz(st, st ? S.mg[sel.indexOf(st)] : null, 50 + Math.cos(a) * 36, 50 + Math.sin(a) * 36);
-      })
-      .join(''),
-    kreis = `<div class="mgkreis${ok ? ' bereit' : ''}">${platz(w, w ? S.mg[sel.indexOf(w)] : null, 50, 50, true)}${rund}</div>`;
-  /* Vorschau: bekannt, bekannt gescheitert oder unbekannt */
-  const B = ok ? mgBekannt(mode, sel) : null,
-    vor = !sel.length
-      ? 'Leg einen Arkan in die Mitte und Element-Steine in den Kreis.'
-      : !w
-        ? 'Ohne Arkan wirkt nichts.'
-        : !es.length
-          ? `Dieser Arkan trägt ${k} ${k > 1 ? 'Steine' : 'Stein'}.`
-          : B
-            ? B.ok
-              ? `Bekannt: <b>${esc(B.n)}</b>`
-              : `Bekannt: scheitert – ${esc(B.n)}`
-            : 'Diese Mischung hat noch niemand versucht.',
-    knopf = `<div class="cbt"><button class="btn pri" data-a="mgGo"${ok ? '' : ' disabled'}>${mode === 'r' ? 'Rufen' : 'Schreiben'}</button></div>`;
-  const art = [
-    ['s', 'Spruch schreiben'],
-    ['r', 'Wesen rufen']
-  ]
-    .map(([m, n]) => `<button class="${mode === m ? 'on' : ''}" data-a="mgModus" data-v="${m}">${n}</button>`)
-    .join('');
-  return (
-    `<h3>Magie</h3><details class="alchelp"><summary>So geht’s</summary><p class="note">Ein Arkan in die Mitte, Element-Steine in den Kreis – so viele, wie die Güte des Arkans erlaubt (bis 5). Es zählt genau, welche Steine liegen und wie viele von jeder Sorte. „Spruch schreiben“ ergibt eine Spruchrolle, „Wesen rufen“ einen Bannstein. Manche Steine vertragen sich nicht: Dann verpufft alles, und der Kreis merkt sich die Mischung. Spruchrollen und Bannsteine tragen nur Magier.</p></details>` +
-    `<div class="mgart">${art}</div>` +
-    (regal ? `<div class="echoben">${regal}</div>` : '<p class="note">Kein Arkan und keine Element-Steine im Lager – sie kommen im Draft.</p>') +
-    kreis +
-    `<p class="mgvor">${vor}</p>` +
-    knopf +
-    mgOutHTML() +
-    mgFundHTML()
-  );
-}
-/* Ergebnis des letzten Wirkens auf der Schiefertafel */
-function mgOutHTML() {
-  const O = S.mgOut;
-  if (!O) return '';
-  const src = O.st.map(st => `<span class="estone sm">${gemSVG(st)}</span>`).join('<i>+</i>');
-  if (!O.ok) return `<div class="eout stafel mgfehl"><div class="eosrc">${src}<i>→</i></div><div class="eoh"><div><strong>Verpufft</strong><small>${esc(O.warum)} Die Steine sind fort.</small></div></div></div>`;
-  const R = RELI[O.id];
-  if (!R) return '';
-  return `<div class="eout stafel"><div class="eosrc">${src}<i>→</i></div><div class="eoh"><span class="ti">${magSVG(O.id, O.q)}</span><div><strong>${esc(R.n)}</strong><small>${rarTag(O.q)} ${MGART[R.mag.m]} · im Reiter „Armeelager“ einem Magier geben</small></div></div><p>${magDesc(O.id)}</p></div>`;
-}
-/* gefundene Mischungen: Gelungenes mit Namen, Gescheitertes durchgestrichen */
-function mgFundHTML() {
-  const F = Object.entries(S.mgFund || {});
-  if (!F.length) return '';
-  const zeile = ([key, f]) => {
-    const [m, k] = key.split(':'),
-      steine = [...k].map(e => `<i class="mgpip" style="--eb:${EL[e].c}"></i>`).join('');
-    return `<li class="${f.ok ? '' : 'weg'}"><span class="mgpips">${steine}</span>${m === 'r' ? '◈' : '✶'} ${esc(f.ok ? f.n : 'gescheitert')}</li>`;
-  };
-  return `<details class="mgfund"><summary>Gefundene Mischungen (${F.length})</summary><ul>${F.map(zeile).join('')}</ul></details>`;
-}
-
-regAct({
-  mgModus: v => {
-    S.mgModus = v === 'r' ? 'r' : 's';
-    S.mgOut = null;
-  },
-  /* Stein in den Kreis legen oder herausnehmen */
-  mgPick: v => {
-    if (S.phase !== 'build') return;
-    const i = +v,
-      st = S.stash[i];
-    if (!mgStein(st)) return;
-    S.mg = mgWahl();
-    if (S.mg.includes(i)) S.mg = S.mg.filter(x => x !== i);
-    else if (mgPasst(S.mg.map(j => S.stash[j]), st)) S.mg.push(i);
-    S.mgOut = null;
-    S.msg = '';
-  },
-  /* wirken: Steine sind in jedem Fall verbraucht (Fehlschlag verpufft, Florens 12.12.) */
-  mgGo: () => {
-    if (S.phase !== 'build') return;
-    const idx = mgWahl(),
-      stones = idx.map(i => S.stash[i]);
-    if (!mgOk(stones)) return;
-    const r = mgMake(S.mgModus === 'r' ? 'r' : 's', stones, S.stash);
-    if (!r) return;
-    /* mgMake hängt das Stück hinten an; die Steine liegen davor – von hinten herausnehmen */
-    idx.sort((a, b) => b - a).forEach(i => S.stash.splice(i, 1));
-    S.mg = [];
-    S.mgOut = { ...r, st: stones.map(({ k, q }) => ({ type: 'st', k, q })) };
-    S.msg = r.ok ? `${r.n} – gelungen.` : 'Die Steine verpuffen.';
-  }
-});
-
-/* ── Bildstreifen: Turmstube mit Bannkreis am Boden, Kerzen, ein Magier liest ── */
-if (typeof TABSC !== 'undefined') {
-  TABSC.magie = {
-    n: 'Turmstube',
-    draw(g, W, H, t) {
-      const gy = H - 4;
-      tsWall(g, W, H, '#1c1826', '#262033', '#2c2540', 6, 4);
-      tsFloor(g, W, H, '#2a2433', '#3a3248');
-      /* Fenster mit Sternen */
-      const fx = Math.round(W * 0.15);
-      tpx(g, fx, 6, 8, 12, '#0c0f24');
-      tpx(g, fx + 3, 6, 1, 12, '#3a3248');
-      tpx(g, fx, 11, 8, 1, '#3a3248');
-      if (Math.floor(t * 1.3) % 3) tpx(g, fx + 1, 8, 1, 1, '#e8e2ff');
-      tpx(g, fx + 6, 14, 1, 1, '#b8b0e0');
-      /* Bücherregal rechts */
-      const rx = W - 22;
-      tpx(g, rx, gy - 18, 16, 18, '#3a2a1c');
-      for (let r = 0; r < 3; r++)
-        for (let b = 0; b < 7; b++) tpx(g, rx + 1 + b * 2, gy - 17 + r * 6, 2, 5, ['#6b2a2a', '#2a4a6b', '#4a6b2a', '#6b5a2a', '#4a2a6b'][(b + r * 2) % 5]);
-      /* Bannkreis am Boden: pulsierende Runen */
-      const cx = Math.round(W * 0.5),
-        p = 0.5 + 0.5 * Math.sin(t * 2.2);
-      bglow(g, cx, gy - 1, 14, 0.25 + 0.25 * p);
-      for (let i = 0; i < 9; i++) {
-        const a = (i / 9) * 6.283 + t * 0.4;
-        tpx(g, Math.round(cx + Math.cos(a) * 12), Math.round(gy - 1 + Math.sin(a) * 2), 1, 1, i % 2 ? '#b48cff' : '#e0ccff');
-      }
-      /* schwebender Stein über dem Kreis */
-      const sy = Math.round(gy - 12 + Math.sin(t * 1.7) * 1.5);
-      tpx(g, cx - 1, sy, 3, 3, '#9a62d1');
-      tfd(g, cx - 0.5, sy, 1, 1, '#e0ccff');
-      /* Pult mit Buch, Magier daneben */
-      const mx = Math.round(W * 0.32);
-      tpx(g, mx + 4, gy - 6, 6, 1, '#5a4030');
-      tpx(g, mx + 6, gy - 5, 2, 5, '#3a2a1c');
-      tpx(g, mx + 4, gy - 7, 6, 1, '#e6d3a3');
-      tsMan(g, mx, gy, '#4a2a6b', Math.floor(t * 0.8) % 2, '#2a1a40');
-      /* Kerzen */
-      [cx - 18, cx + 18].forEach((x, k) => {
-        tpx(g, x, gy - 4, 1, 4, '#e8e2d0');
-        bflame(g, x, gy - 5, t, k);
-        bglow(g, x, gy - 6, 6, 0.4);
-      });
-    },
-    ev: []
-  };
 }
 
 /* Autobattler · Bildstreifen je Volk und das Heerlager (Florens, 2.12.)
@@ -75576,7 +74931,7 @@ if (typeof TABSC !== 'undefined' && TABSC.ench) {
 
 /* Autobattler · Schmiede: Vorschau und Wahl der Paar-Fähigkeit in der Fassung (Florens, 9.12., Auftrag A: „der Spieler wählt
    beim Schmieden eine davon, Vorschau vor dem Verbrauch"; Doc claude/schmiede-rezepte.md).
-   Unter dem Knopf „Schmieden": was entstehen wird (forgePlan, 17-forge.js) – Rezept-Artefakt oder Gegenstand mit
+   Unter dem Knopf „Schmieden": was entstehen wird (forgePlan, 17-forge.js) – Wesen, Rezept-Artefakt oder Gegenstand mit
    Werten und Fähigkeiten; bei einem Steinpaar drei Knöpfe zur Wahl (S.alcPw = { k: Paar, i: Wahl }, gilt für dieses Paar).
    Hülle um forgeHint; Aktion alcPaar. */
 
@@ -75585,6 +74940,10 @@ function forgeWahlHTML(sel) {
   const pw = forgeWahlIdx(sel),
     P = forgePlan(sel, pw);
   if (!P) return '';
+  if (P.wesen) {
+    const t = P.wesen.t;
+    return `<div class="fgw stafel"><p class="note">✦ <b>Wesen-Rezept:</b> ${esc(U[t] ? U[t].n : '')} schließt sich deinem Heer an.</p></div>`;
+  }
   const R = RELI[P.id],
     kopf = P.rez >= 0 ? `✦✦ <b>Artefakt-Rezept:</b> ${esc(R.n)}` : `<b>${esc(R.n)}</b>`,
     knoepfe = P.paar
@@ -75594,7 +74953,8 @@ function forgeWahlHTML(sel) {
       : '',
     paarTxt = P.paar ? `<p class="note">${esc(paarName(P.paar.k))}: wähle eine Fähigkeit.</p>` : '',
     warn = [
-      P.rezSchwach >= 0 ? `Die Mischung ist ein Artefakt-Rezept (${esc(SECRET[P.rezSchwach].n)}) – jeder Stein braucht mindestens Güte ${SECQ}.` : ''
+      P.rezSchwach >= 0 ? `Die Mischung ist ein Artefakt-Rezept (${esc(SECRET[P.rezSchwach].n)}) – jeder Stein braucht mindestens Güte ${SECQ}.` : '',
+      P.wesenSchwach && !P.wesenSchwach.ok ? `Die Mischung ist ein Wesen-Rezept – jeder Stein braucht mindestens Güte ${P.wesenSchwach.minQ}.` : ''
     ]
       .filter(Boolean)
       .map(t => `<p class="note">${t}</p>`)
@@ -75953,6 +75313,7 @@ function setupPage() {
       ${typeof armRow === 'function' ? armRow(c) : ''}
       ${row('Heere', chips('suN', SETN, v => v === c.n))}
       ${row('Leben', chips('suL', LIVESOPT, v => v === c.lives))}
+      ${typeof drfRow === 'function' ? drfRow() : ''}
       ${typeof REKO !== 'undefined' ? `${row('Rekruten', chips('suR', REKOPT, v => v === (c.rek || 0), v => REKO.lv[v].n))}<p class="note">${REKO.lv[c.rek || 0].d}</p>` : ''}
       ${row('Völker', chips('suF', FK, v => c.facs.includes(v), v => FAC[v].n))}
       <div class="suseats">${seats}</div>
@@ -80220,10 +79581,8 @@ function gfxModels(o, deg, ms, seen) {
       if (!m.px) m.sp.zIndex = 0;
     }
     const [cx, cy] = guSlot(o.fm, GP.P ? GP.P[i] : i, n, f, rk),
-      pk = o.fm === 'horde' && pulkVon(o.t),
-      jit = o.fm === 'skirm' ? (big ? 1.2 : 2.2) : pk ? PULK.jit : o.fm === 'horde' ? 1.4 : 1,
-      /* Pulk (11-units.js): jede zweite Reihe um eine halbe Zelle versetzt – keine geraden Glieder */
-      lx = (cx + m.jx * jit + (pk && Math.floor(cy) % 2 ? 0.5 : 0)) * cw - o.w / 2,
+      jit = o.fm === 'skirm' ? (big ? 1.2 : 2.2) : o.fm === 'horde' ? 1.4 : 1,
+      lx = (cx + m.jx * jit) * cw - o.w / 2,
       ly = (cy + m.jy * jit) * chh - o.d / 2,
       gx = o.x + lx * ca - ly * sa,
       gy = o.y + lx * sa + ly * ca,
@@ -85851,7 +85210,7 @@ const TUTC = [
         h: 'Alchemie',
         el: '#offP',
         t: () =>
-          'Zum <b>Schmieden</b> legst du einen Werkstoff und Element-Steine in die Fassungen: <b>Kristall</b> wird eine Waffe, <b>Stein</b> eine Rüstung, <b>Silber</b> ein Banner, <b>Knochen</b> ein Talisman, <b>Kräuter</b> ein Trank. Die Güte des Werkstoffs öffnet die Plätze (bis 5). Feuer, Wasser, Erde, Luft und Dunkelheit geben Werte, seltene Steine mehr Werte und dazu Fähigkeiten – einfache Steine der Güte 1 geben wenig, gute Steine viel. Verbinden lässt sich nur ein Werkstoff mit mindestens einem Element-Stein; Element-Steine allein oder mehrere Werkstoffe ergeben nichts. Zwei verschiedene Grundsteine ergeben eine <b>Fähigkeit nach Wahl</b> – du wählst beim Schmieden eine von drei und siehst vorher, was entsteht. <b>Artefakte</b> gibt es nur aus Rezepten: ganz bestimmte Mischungen ergeben immer ein einmaliges Artefakt. <b>Arkan</b> gehört in den Reiter <b>Magie</b>: Mit Element-Steinen im Bannkreis wird daraus eine Spruchrolle oder ein Bannstein, der ein Wesen ruft. Dort zählt die genaue Mischung, und manche Steine verpuffen zusammen. Beides tragen nur Magier.'
+          'Zum <b>Schmieden</b> legst du einen Werkstoff und Element-Steine in die Fassungen: <b>Kristall</b> wird eine Waffe, <b>Stein</b> eine Rüstung, <b>Silber</b> ein Banner, <b>Arkan</b> ein Talisman, <b>Kräuter</b> ein Trank. Die Güte des Werkstoffs öffnet die Plätze (bis 5). Feuer, Wasser, Erde, Luft und Dunkelheit geben Werte, seltene Steine mehr Werte und dazu Fähigkeiten – einfache Steine der Güte 1 geben wenig, gute Steine viel. Verbinden lässt sich nur ein Werkstoff mit mindestens einem Element-Stein; Element-Steine allein oder mehrere Werkstoffe ergeben nichts. Zwei verschiedene Grundsteine ergeben eine <b>Fähigkeit nach Wahl</b> – du wählst beim Schmieden eine von drei und siehst vorher, was entsteht. <b>Artefakte</b> gibt es nur aus Rezepten: ganz bestimmte Mischungen ergeben immer ein einmaliges Artefakt, Elementarwesen entstehen aus Arkan und den Steinen ihres Rezepts. Das <b>Rezeptbuch</b> merkt sich alles.'
       },
       {
         h: 'Je seltener, desto besser',
@@ -85893,7 +85252,7 @@ const TUTC = [
         h: 'Was die Plätze tun',
         el: '#offP',
         t: () =>
-          'Banner, Rüstung und Waffe stärken ihr Regiment – und man sieht sie in der Schlacht. Angriff und LP geben sie in Prozent, sie lohnen sich also auch bei großen Regimentern. Ein <b>Talisman</b> wirkt als Aura auf alle Regimenter in der Nähe. Ein <b>Trank</b> wirkt im passenden Moment von selbst – gute Kräuter auch zwei- oder dreimal je Schlacht. Seltene Steine und Paare von Grundsteinen geben eigene Tränke wie Klingengift oder den Zeittrank. Zauber wie Kettenblitz oder Feuersturm schreiben Magier im Reiter Magie.'
+          'Banner, Rüstung und Waffe stärken ihr Regiment – und man sieht sie in der Schlacht. Angriff und LP geben sie in Prozent, sie lohnen sich also auch bei großen Regimentern. Ein <b>Talisman</b> wirkt als Aura auf alle Regimenter in der Nähe. Ein <b>Trank oder Zauber</b> wirkt im passenden Moment von selbst – gute Kräuter auch zwei- oder dreimal je Schlacht. Seltene Steine und Paare von Grundsteinen geben eigene Zauber wie Kettenblitz oder Feuersturm und eigene Tränke wie Klingengift oder den Zeittrank.'
       }
     ]
   },
