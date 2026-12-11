@@ -54,3 +54,22 @@ EINHEITEN = {
     'oSS': dict(art='geraet', n='Speerschleuder', geraet='balliste', skala=2.0,
                 bedienung=dict(_O, waffe='schwert', ruestung='stoff', helm='eisenhut')),
 }
+
+# Charaktere (CHR) und Helden des Volkes (HERO mit hf) als eigene Figur neben dem Regiment (Florens 11.12.: „ein eigenes
+# modell“; claude/helden-pixel.md). Größe wie die Männer, Waffen in Lebensgröße. Bau: bau.py held-<volk> --atlas
+HELDEN = {
+    'oKA': dict(_O, art='fuss', n='Eisenvogt', waffe='flegel', schild='drachen', ruestung='voll', helm='topfhelm', wappenrock=True,
+                wappen=False, umhang='stoff'),
+    'oBT': dict(_KNECHT, n='Bannerork', waffe='fahne', ruestung='voll', helm='topfhelm', busch='stoff'),
+    'oHM': dict(_KNAPPE, n='Keilermeister', waffe='speer', helm='kappe', hut='leder', umhang='stoff', tier_mass=dict(geschirr=True)),
+    'oCH': dict(_RITTER, n='Schwarzritter', farben={'metall': '#5e626c'}, busch='stoff'),
+    'oBF': dict(_RITTER, n='Hauerfürst', helmzier='krone', umhang='stoff', busch='feder'),
+    'oFH': dict(_O, art='fuss', n='Hauerhauptmann', waffe='zweihaender', ruestung='voll', helm='morion', busch='stoff',
+                wappenrock=True, wappen=False, umhang='stoff'),
+    'hOR1': dict(_O, art='fuss', n='Gorbag Eisenkiefer', waffe='flegel', ruestung='halb', helm='eisenhut', wappen=False,
+                 fellumhang=True, extra=['bandelier']),
+    'hOR2': dict(_RITTER, n='Skarnak der Schwarze', waffe='lanze', helmzier='fluegel', busch='akzent',
+                 farben={'metall': '#2e2e36', 'gold': '#8a1a1a'}),
+    'hOR3': dict(_RITTER, n='Grimzag Hauerkönig', helmzier='krone', umhang='stoff', tier_gross=1.2,
+                 farben={'metall': '#d8b04a', 'gold': '#f0d070'}),
+}

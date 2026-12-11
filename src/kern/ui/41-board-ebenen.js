@@ -128,6 +128,8 @@ function drawLayer(list) {
       }
       /* Ausrüstung sichtbar (48-gfx-gear): Banner am Feldzeichen, Held vorn, Waffenschein, Talisman-Aura */
       geDeco(o, el, deg, S.phase === 'battle' ? S.spd : 180, mseen);
+      /* Held als eigene Figur vorne rechts neben dem Regiment (48-gfx-held.js) */
+      if (typeof heldFigur === 'function') heldFigur(o, deg, S.phase === 'battle' ? S.spd : 180, mseen);
     } else {
       el.style.width = ((o.r * (U[o.t].king ? 2.3 : 3.4)) / GW) * 100 + '%';
       el.style.height = '';
@@ -146,6 +148,7 @@ function drawLayer(list) {
   }
   swarmSweep(mseen);
   geSweep(mseen);
+  if (typeof heldSweep === 'function') heldSweep(mseen);
   gmonSweep(gseen);
   for (const [k, el] of TK)
     if (!seen.has(k) && !el.classList.contains('gone')) {

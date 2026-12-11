@@ -8,7 +8,7 @@
    die gemalten Figuren.
    Genutzt von 48-gfx-units.js (pxFrames, pxRichtung, pxMass) und 48-gfx-anim.js (m.px: nicht drehen, nicht stauchen).
    Schalter in der Konsole: pixelToggle() (gemerkt im Browser). */
-const PXS = { V: {}, tex: new Map(), laed: new Set(), fehl: new Set() };
+const PXS = { V: {}, tex: new Map(), laed: new Set(), fehl: new Set(), seit: {} };
 PXS.on = (() => {
   try {
     return localStorage.getItem('pixelSprites') !== '0';
@@ -22,10 +22,18 @@ function regPixelSprites(volk, d) {
   PXS.V[volk] = d;
   for (const k in d.einheiten) d.einheiten[k].volk = volk;
 }
-/* Eintrag einer Einheit; seltene Einheiten höherer Stufe (…_s2, …_s3) zeigen die Figur ihrer Grundform */
-const pxEintrag = t => {
-  const g = String(t).replace(/_s\d+$/, '');
+/* Anmeldung der Helden-Figuren (ERZEUGT, held-<volk>-sprites.js; 48-gfx-held.js): eigene Gruppe je Volk, Schlüssel
+   = Charakter (CHR). Getrennt von den Einheiten, weil Charakter- und Einheitenkürzel gleich sein können (eHR). */
+function regPixelHelden(gruppe, d) {
+  regPixelSprites(gruppe, d);
+  d.held = true;
+}
+/* Eintrag einer Einheit; seltene Einheiten höherer Stufe (…_s2, …_s3) zeigen die Figur ihrer Grundform.
+   held: Eintrag eines Charakters (Helden-Gruppen) statt einer Einheit */
+const pxEintrag = (t, held) => {
+  const g = held ? t : String(t).replace(/_s\d+$/, '');
   for (const v in PXS.V) {
+    if (!PXS.V[v].held !== !held) continue;
     const E = PXS.V[v].einheiten;
     if (E[t] || E[g]) return E[t] || E[g];
   }
@@ -120,6 +128,7 @@ function pxFarbePruefen() {
 function pxLaden(volk) {
   if (PXS.laed.has(volk) || typeof PIXI === 'undefined' || typeof Image === 'undefined') return;
   PXS.laed.add(volk);
+  PXS.seit[volk] = performance.now();
   const d = PXS.V[volk];
   d.src = [];
   let offen = d.seiten.length;
@@ -139,18 +148,20 @@ function pxLaden(volk) {
     img.onerror = () => {
       console.warn('Pixel-Sprites: Bildseite fehlt', url);
       PXS.fehl.add(volk);
+      /* wer auf die Seite gewartet hat (pxWartet), zeigt jetzt die gemalte Figur */
+      if (typeof render === 'function') render();
     };
     img.src = url;
   });
 }
 
 /* Bilder einer Einheit für eine Seite: F[Richtung][Bild] (PIXI.Texture), F.px, F.anc (Fußpunkt), F.bez; sonst null */
-function pxFrames(t, side) {
+function pxFrames(t, side, held) {
   if (!PXS.on) return null;
-  const E = pxEintrag(t);
+  const E = pxEintrag(t, held);
   if (!E || PXS.fehl.has(E.volk)) return null;
   pxFarbePruefen();
-  const key = t + '|' + side;
+  const key = (held ? 'held:' : '') + t + '|' + side;
   let F = PXS.tex.get(key);
   if (F) return F;
   const d = PXS.V[E.volk];
@@ -169,8 +180,40 @@ function pxFrames(t, side) {
   F.bez = bez;
   F.mass = 1 / (bez * (px || d.px)); /* Modellgröße sz → Maßstab je Bildpunkt (Geschütze feiner gezeichnet) */
   F.key = 'px|' + key;
+  F.held = !!held;
+  F.fk = !!E.fk; /* Held mit Fernwaffe oder Zauberstab: Schussbilder (48-gfx-held.js) */
   PXS.tex.set(key, F);
   return F;
+}
+/* Bildseite noch unterwegs? Dann zeichnet die Bühne die Figur kurz gar nicht statt erst die gemalte und dann die
+   Pixel-Figur darüber (Florens 11.12.: „beim aufstellen erscheint kurz die alte einheitengrafik, bevor die neue darüber
+   gelegt wird. nur bei der ersten einheit“). Höchstens PX_WARTE ms, dann doch die gemalte Figur (langsames Netz). */
+const PX_WARTE = 2500;
+function pxWartet(t, held) {
+  if (!PXS.on) return false;
+  const E = pxEintrag(t, held);
+  if (!E || PXS.fehl.has(E.volk)) return false;
+  const d = PXS.V[E.volk];
+  if (d.src && d.src.length === d.seiten.length && d.src.every(Boolean)) return false;
+  return !PXS.laed.has(E.volk) || performance.now() - PXS.seit[E.volk] < PX_WARTE;
+}
+/* Bildseiten früh laden: alle Völker und Helden des eigenen Heeres (auch der Reserve) und des Gegners, sobald die
+   Bühne steht – nicht erst, wenn das erste Regiment aufs Feld gestellt wird */
+function pxVorladen() {
+  if (!PXS.on || typeof PIXI === 'undefined' || typeof S === 'undefined' || !S || !S.units) return;
+  const L = [...S.units, ...((S.opp && S.opp.army) || [])];
+  for (const u of L) {
+    if (!u || !U[u.t]) continue;
+    const E = pxEintrag(u.t);
+    if (E && !PXS.laed.has(E.volk)) pxLaden(E.volk);
+    const c = u.ch && u.ch.c,
+      H = c && pxEintrag(c, true);
+    if (H && !PXS.laed.has(H.volk)) pxLaden(H.volk);
+  }
+}
+if (typeof document !== 'undefined' && typeof hookOn === 'function') {
+  hookOn('gfxReady', pxVorladen);
+  hookOn('render', pxVorladen);
 }
 /* Einzelmodelle (48-gfx-solo.js): ihre Modellgröße sz folgt der Marke und ist 4–6-mal so groß wie beim Fußvolk;
    mit dem Bezug ihrer Klasse wurde Der Uralte damit fast zweieinhalbmal zu groß. Pixel-Figuren bekommen darum dort den

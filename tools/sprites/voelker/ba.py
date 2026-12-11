@@ -48,3 +48,25 @@ EINHEITEN = {
     'bJR': dict(_M, art='reiter', n='Jarlsreiter', waffe='lanze', ruestung='voll', helm='hoernerhelm', schild='rund',
                 waffe_st={'wimpel': 'stoff'}, ross=dict(stoff='pferd', decke='stoff', rossstirn=True)),
 }
+
+# Charaktere (CHR) und Helden des Volkes (HERO mit hf) als eigene Figur neben dem Regiment (Florens 11.12.: „ein eigenes
+# modell“; claude/helden-pixel.md). Größe wie die Männer, Waffen in Lebensgröße. Bau: bau.py held-<volk> --atlas
+HELDEN = {
+    'bRF': dict(_AXT, n='Sippenführer', ruestung='halb', wappen=False, umhang='akzent'),
+    'bSA': dict(_M, art='fuss', n='Geisterschamane', waffe='stab', ruestung='robe', helm='geweih', bart='lang', umhang='fell',
+                waffe_st={'kopf': 'schaedel', 'licht': 'eis'}),
+    'bRK': dict(_NACKT, n='Blutrecke', waffe='zweihaender', helm='hoernerhelm', fellumhang=True, farben={'farbe': '#8a1a1a'}),
+    'bTM': dict(_M, art='reiter', n='Bestienmeister', waffe='speer', ruestung='stoff', helm='fell', tier='wolf', fellumhang=True,
+                bezug=10.0),
+    'bHT': dict(_M, art='fuss', n='Kriegshäuptling', waffe='streitaxt', schild='rund', ruestung='voll', helm='hoernerhelm',
+                bart='zopf', umhang='fell', wappen=False, farben={'metall': '#b8a070'}),
+    'bFH': dict(_M, art='fuss', n='Bandenführer', waffe='fahne', ruestung='halb', helm='hoernerhelm', fellumhang=True,
+                wappen=False, waffe_st={'totem': True}),
+    'hBA1': dict(_NACKT, n='Hrodgar Blutaxt', waffe='axt', zweitwaffe='axt', helm='hoernerhelm', bart='zopf', fellumhang=True,
+                 farben={'farbe': '#8a1a1a'}),
+    'hBA2': dict(_M, art='fuss', n='Vala Aschenseherin', waffe='stab', ruestung='robe', helm='kapuze', kapuze='weiss', bart=None,
+                 haar=True, umhang='fell', farben={'weiss': '#9a948c'}, waffe_st={'kopf': 'schaedel', 'licht': 'glut'}),
+    'hBA3': dict(_M, art='reiter', n='Wulfgar Sturmbringer', waffe='streitaxt', schild='rund', ruestung='voll', helm='hoernerhelm',
+                 bart='zopf', umhang='stoff', wappen=False, farben={'metall': '#b8a070'},
+                 ross=dict(stoff='pferd', decke='stoff', rossstirn=True)),
+}

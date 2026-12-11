@@ -64,3 +64,25 @@ EINHEITEN = {
     'gDK': dict(_H, art='fuss', n='Dornenkarree', waffe='pike', ruestung='halb', helm='dornenkrone', wappen=False,
                 waffe_st={}),
 }
+
+# Charaktere (CHR) und Helden des Volkes (HERO mit hf) als eigene Figur neben dem Regiment (Florens 11.12.: „ein eigenes
+# modell“; claude/helden-pixel.md). Größe wie die Männer, Waffen in Lebensgröße. Bau: bau.py held-<volk> --atlas
+HELDEN = {
+    'gGG': dict(_H, art='fuss', n='Grabgärtner', waffe='sense', ruestung='stoff', helm='kapuze', kapuze='moos', umhang='akzent'),
+    'gSH': dict(_H, art='fuss', n='Sporenhexe', waffe='stab', ruestung='robe', helm='kapuze', kapuze='pilz', haar=True,
+                waffe_st={'kopf': 'pilz', 'licht': 'gift'}),
+    'gKU': dict(_H, art='fuss', n='Krähenruferin', waffe='stab', ruestung='robe', helm='geweih', haar=True, umhang='feder',
+                waffe_st={'kopf': 'schaedel', 'licht': 'glut'}),
+    'gDR': dict(_H, **_HIRSCH, art='reiter', n='Dornritter', waffe='speer', schild='rund', ruestung='halb', helm='dornenkrone',
+                wappen=False, umhang='akzent'),
+    'gHK': dict(_H, art='fuss', n='Herbstkönig', waffe='streitaxt', ruestung='halb', helm='dornenkrone', umhang='akzent',
+                wappen=False, farben={'akzent': '#8a4a1a', 'haar': '#b86a2a'}),
+    'gFH': dict(_H, art='fuss', n='Totenvogt', waffe='fahne', ruestung='halb', helm='geweih', wappen=False, umhang='stoff',
+                waffe_st={'totem': True}),
+    'hGR1': dict(_H, art='fuss', n='Der Gehängte', waffe='sense', ruestung='stoff', helm=None, umhang='dunkel', augen='glut',
+                 extra=['lumpen'], farben={'haut': '#4e4234', 'verband': '#8a8064'}),
+    'hGR2': dict(_GEIST, art='fuss', n='Ylra die Verwelkte', waffe='stab', umhang='akzent',
+                 waffe_st={'kopf': 'pilz', 'licht': 'gift'}),
+    'hGR3': dict(_H, art='fuss', n='Rabenmutter Kra', waffe='stab', ruestung='robe', helm='kapuze', kapuze='feder', haar=True,
+                 umhang='feder', waffe_st={'kopf': 'schaedel', 'licht': 'glut', 'schaft': 'dunkel'}),
+}

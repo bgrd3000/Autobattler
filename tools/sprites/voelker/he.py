@@ -56,3 +56,28 @@ EINHEITEN = {
     'hBO': dict(art='geraet', n='Bolzenorgel', geraet='bolzenorgel', skala=2.0,
                 bedienung=dict(waffe='schwert', ruestung='halb', helm='elfenhelm', busch='akzent', robe=True)),
 }
+
+# Charaktere (CHR, he-tabellen.js) und Helden des Volkes (HERO mit hf 'he') als eigene Figur neben dem Regiment
+# (Florens 11.12.: „ein eigenes modell“; claude/helden-pixel.md). Kenntlich an Umhang, Gold und eigener Waffe,
+# Größe wie die Männer (realistisch), Waffen in Lebensgröße. Bau: bau.py held-he --atlas
+_HELD = dict(art='fuss', helm='elfenhelm', robe=True)
+HELDEN = {
+    'hRM': dict(_HELD, n='Pikenmeisterin', waffe='pike', ruestung='voll', busch='feder', umhang='akzent', haar=True),
+    'hBM': dict(_HELD, n='Sonnenbüchsner', waffe='buechse', ruestung='halb', helm='federhut', busch='feder', umhang='weiss',
+                extra=['bandelier'], waffe_st={'lauf': 'gold', 'baender': True}),
+    'hFC': dict(_HELD, n='Klingentänzerin', waffe='schwert', zweitwaffe='schwert', ruestung='stoff', helm=None, robe=False,
+                haar=True, umhang='akzent'),
+    'hLM': dict(_HELD, n='Lichtmagierin', waffe='stab', ruestung='robe', helm='krone', haar=True, umhang='weiss',
+                waffe_st={'schaft': 'weiss', 'kopf': 'stern', 'licht': 'stern'}),
+    'hMS': dict(_HELD, n='Hochprinz', waffe='schwert', schild=True, ruestung='voll', busch='feder', umhang='akzent',
+                farben={'metall': '#d8b04a'}),
+    'hFH': dict(_HELD, n='Hauptmann', waffe='fahne', ruestung='halb', busch='akzent', umhang='akzent'),
+    # Helden
+    'hHE1': dict(_HELD, n='Aelith Morgentau', waffe='speer', schild=True, ruestung='voll', busch='feder', umhang='weiss',
+                 haar=True, farben={'metall': '#e6e0c8'}, waffe_st={'spitze': 'gold'}),
+    'hHE2': dict(_HELD, n='Ithriel Sonnenweber', waffe='stab', ruestung='robe', helm='elfenhelm', haar=True, umhang='weiss',
+                 farben={'metall': '#d8b04a'}, waffe_st={'schaft': 'gold', 'kopf': 'sonne', 'licht': 'stern'}),
+    'hHE3': dict(_HELD, art='reiter', n='Caelan Weißflamme', waffe='schwert', schild=True, ruestung='voll', busch='weiss',
+                 umhang='weiss', robe=False, farben={'metall': '#e8ecf4'},
+                 ross=dict(decke='akzent', rossstirn=True)),
+}

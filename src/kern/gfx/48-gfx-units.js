@@ -8,7 +8,7 @@
    Menge: bis GU_REG Modelle je Regiment; übersteigt die Schlacht das Gesamtbudget (Handy kleiner), stellt jedes Modell
    mehrere Männer dar – das Verhältnis gilt für die ganze Schlacht.
    Schalter für Vergleiche: gfxUnitsToggle() in der Konsole (neu ⇄ alt), gemerkt im Browser. */
-const GU = { M: new Map(), rn: new Map(), regs: new Set(), dead: [], ratio: 1, fr: null },
+const GU = { M: new Map(), rn: new Map(), wpe: new Map(), regs: new Set(), dead: [], ratio: 1, fr: null },
   GU_REG = 400,
   GU_DEAD = 500;
 
@@ -73,6 +73,11 @@ function gfxModels(o, deg, ms, seen) {
   if (MD.size) gfxDomClear();
   /* Pixel-Sprites, wenn das Volk einen Atlas hat und er geladen ist (48-gfx-pixel.js); sonst die gemalte Figur */
   let F = pxFrames(o.t, o.side === 1 ? 1 : 0);
+  /* Bildseite lädt noch: Figuren kurz weglassen statt die gemalten aufblitzen zu lassen (pxWartet); stehende behalten */
+  if (!F && pxWartet(o.t)) {
+    for (const k of GU.M.keys()) if (k.startsWith(o.k + '|')) seen.add(k);
+    return;
+  }
   try {
     if (!F) F = gfFrames(o.t, o.side === 1 ? 1 : 0);
   } catch (e) {
@@ -108,6 +113,8 @@ function gfxModels(o, deg, ms, seen) {
   /* Mannstärke je Regiment merken: wer über dieser Zahl verschwindet, ist gefallen (nicht bloß außer Sicht) */
   GU.rn.set(o.k, n);
   GU.regs.add(o.k);
+  /* Maßstab der Pixel-Figuren (Feld je Figureinheit): der Held daneben steht im selben Maßstab (48-gfx-held.js) */
+  if (F.px) GU.wpe.set(o.k, sz / F.bez);
   for (let i = 0; i < n; i++) {
     const key = guKey(o, GP.ids, i);
     let m = GU.M.get(key);

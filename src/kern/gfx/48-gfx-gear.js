@@ -1,8 +1,9 @@
-/* Autobattler · Ausrüstung auf dem Schlachtfeld (0.15): Bannertuch am Feldzeichen, der Held vorn im Regiment,
+/* Autobattler · Ausrüstung auf dem Schlachtfeld (0.15): Bannertuch am Feldzeichen,
    Schein der verzauberten Waffen an der Front, Aura-Ring des Talismans, Glanz der Rüstung (Blitzer auf den Figuren;
    die Färbung der Figuren selbst macht 48-gfx-units.js nach MAT).
    Angebunden aus drawLayer() (41-board.js): geDeco(o, el, deg, ms, seen) je Regiment, geSweep(seen) danach.
-   Das Bannertuch ist DOM (immer), der Rest läuft auf der Grafik-Engine (ohne sie nur das Abzeichen am Feldzeichen). */
+   Das Bannertuch ist DOM (immer), der Rest läuft auf der Grafik-Engine (ohne sie nur das Abzeichen am Feldzeichen).
+   Den Helden neben dem Regiment zeichnet 48-gfx-held.js. */
 const GE = { M: new Map(), gl: [] };
 const GE_GL = 80; /* höchstens so viele Blitzer gleichzeitig */
 const geHex = c => parseInt(String(c || '#ffffff').slice(1, 7), 16) || 0xffffff;
@@ -46,7 +47,7 @@ function geDeco(o, el, deg, ms, seen) {
     }
   }
   if (typeof GFX === 'undefined' || !GFX.ok || GFX.gearFail || !GFX.L || !GFX.L.units) return;
-  if (!(o.chp >= 0) && !o.ewc && !o.tac && !(o.erm && MAT[o.erm] && MAT[o.erm].r)) return;
+  if (!o.ewc && !o.tac && !(o.erm && MAT[o.erm] && MAT[o.erm].r)) return;
   try {
     geModel(o, deg, ms, seen);
   } catch (e) {
@@ -62,13 +63,10 @@ function geModel(o, deg, ms, seen) {
   if (!m) {
     m = { k, fresh: true, ph: zufallBild() * 6 };
     m.aura = new PIXI.Graphics();
-    m.ring = new PIXI.Graphics();
     m.glow = new PIXI.Graphics();
     m.glow.blendMode = 'add';
-    m.sp = new PIXI.Sprite();
-    m.sp.anchor.set(0.5);
     L.addChildAt(m.aura, 0);
-    L.addChild(m.ring, m.glow, m.sp);
+    L.addChild(m.glow);
     GE.M.set(k, m);
   }
   seen.add(k);
@@ -82,20 +80,9 @@ function geModel(o, deg, ms, seen) {
   m.w = o.w || 4;
   m.d = o.d || 3;
   m.ac = o.ac || 'h';
-  m.chp = o.chp;
   m.ok = o.k;
   m.erm = o.erm || '';
   m.side = side;
-  /* Held: Figur seiner Truppe, größer, mit Goldring */
-  if (o.chp >= 0) {
-    const F = gfFrames(o.t, side),
-      n = Math.max(1, o.n || 1),
-      f = Math.max(1, Math.min(o.f || 1, n)),
-      rk = Math.max(1, o.rk || Math.ceil(n / f)),
-      sz = Math.min(m.w / f, m.d / rk) * 0.74;
-    m.F = F;
-    m.csz = Math.max(2.4, sz * 1.6);
-  } else m.F = null;
   /* Waffenschein an der Front */
   if (o.ewc !== m.ewc || m.gw !== m.w) {
     m.ewc = o.ewc;
@@ -122,7 +109,7 @@ function geSweep(seen) {
   for (const [k, m] of GE.M) if (!seen.has(k) && !m.gone) m.gone = now;
 }
 function geClear() {
-  for (const m of GE.M.values()) [m.aura, m.ring, m.glow, m.sp].forEach(s => s.destroy());
+  for (const m of GE.M.values()) [m.aura, m.glow].forEach(s => s.destroy());
   GE.M.clear();
   GE.gl.forEach(g => g.g.destroy());
   GE.gl = [];
@@ -170,7 +157,7 @@ function geTick() {
     if (m.gone) {
       al = Math.max(0, 1 - (now - m.gone) / 300);
       if (al <= 0) {
-        [m.aura, m.ring, m.glow, m.sp].forEach(s => s.destroy());
+        [m.aura, m.glow].forEach(s => s.destroy());
         GE.M.delete(k);
         continue;
       }
@@ -204,28 +191,6 @@ function geTick() {
     m.glow.rotation = m.r;
     m.glow.alpha = al * (0.18 + 0.22 * pulse);
     m.glow.visible = !!m.ewc && !fig;
-    /* Held vor der Mitte der ersten Reihe */
-    if (m.F) {
-      const [hx, hy] = at(0, -m.d / 2 + m.csz * 0.25),
-        fall = m.chp === 0,
-        t = now / 300 + m.ph,
-        fi = fall ? 6 : m.ac === 'm' ? 3 + (Math.floor(t) % 2) : m.ac === 'w' || m.ac === 'f' ? 1 + (Math.floor(t * 1.5) % 2) : m.ac === 's' ? 5 : 0;
-      m.sp.texture = m.F[calm && !fall ? 0 : fi];
-      m.sp.x = hx;
-      m.sp.y = hy;
-      m.sp.rotation = m.r;
-      m.sp.width = m.sp.height = m.csz;
-      m.sp.alpha = al * (fall ? 0.55 : 1);
-      m.sp.visible = true;
-      m.ring.clear();
-      if (!fall)
-        m.ring
-          .circle(hx, hy, m.csz * 0.36)
-          .stroke({ width: Math.max(0.2, m.csz * 0.07), color: 0xf2c64c, alpha: 0.9 * al });
-    } else {
-      m.sp.visible = false;
-      m.ring.clear();
-    }
   }
 }
 hookOn('gfxReady', () =>

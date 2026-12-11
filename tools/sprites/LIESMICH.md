@@ -23,5 +23,8 @@ Erzeugt Pixel-Sprites der Einheiten Pixel für Pixel aus einfachen 3D-Formen: sc
 | `voelker/<kürzel>.py` | Farben des Volkes und eine Beschreibung je Einheit |
 | `uebersicht.py`, `feld.py` | Bilder zum Ansehen (Übersicht, Regimenter in Feldgröße) |
 
-Neues Volk: `voelker/<kürzel>.py` mit `FARBEN` und `EINHEITEN` anlegen. Neue Waffe: `waffen.py` + `haltung.py`.
+Neues Volk: `voelker/<kürzel>.py` mit `FARBEN` und `EINHEITEN` anlegen.
+
+Helden (Charaktere, `CHR`): `HELDEN` in `voelker/<kürzel>.py` (Wanderer und freie Charaktere: `voelker/wa.py`), Bau als Gruppe `held-<kürzel>`:
+`python3 tools/sprites/bau.py held-he --atlas` → `src/css/ui-sprites/held-he-0.png` + `held-he-sprites.js` (`regPixelHelden`). Neuer Charakter: Eintrag in `HELDEN`, Gruppe neu bauen; `tests/t_helden_pixel.js` prüft, dass jeder Charakter eine Figur hat. Neue Waffe: `waffen.py` + `haltung.py`.
 Braucht `numpy` und `Pillow`. Ein Volk mit ≈ 22 Einheiten braucht 1–2,5 Minuten (4 Prozesse).
