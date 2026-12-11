@@ -217,7 +217,7 @@ const USEN = {
   ward: v => `Steinhaut: beim ersten Treffer +${v} Rüstung für 8 s`,
   haste: v => `Eiltrank: zu Beginn ${v} % schneller für 10 s`,
   rally: () => 'Mutelixier: die erste verpatzte Mutprobe gilt als bestanden',
-  fire: v => `Feuerrolle: einmal ein Feuerball auf den ersten Gegner in 30 Schritt (${v} Schaden im Umkreis von 5)`,
+  fire: v => `Feuerbuch: einmal ein Feuerball auf den ersten Gegner in 30 Schritt (${v} Schaden im Umkreis von 5)`,
   frost: v => `Frostrolle: einmal ein Eisstoß auf den ersten Gegner in 30 Schritt (${v} Schaden, erstarren 2 s)`
 };
 

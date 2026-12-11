@@ -129,7 +129,9 @@ const bkItem = (sl, q, r) => {
   if (R.leg) return 'Ein Artefakt! ' + bkPick(BARK.slot.a);
   if ((q || 2) >= 5 && zufallBild() < 0.6) return bkPick(BARK.q.hi);
   if ((q || 2) <= 1 && zufallBild() < 0.6) return bkPick(BARK.q.lo);
-  return bkPick(BARK.slot[sl] || BARK.slot.t);
+  /* Trank oder Zauber: Sätze nach Gestalt – Buch, Schriftrolle, Gift … (17-kraeuter-form.js) */
+  const G = sl === 'c' && typeof kzStimmen === 'function' ? kzStimmen(r) : null;
+  return bkPick(G || BARK.slot[sl] || BARK.slot.t);
 };
 /* Art eines Charakters für seine Sätze */
 const bkLead = ch => {
