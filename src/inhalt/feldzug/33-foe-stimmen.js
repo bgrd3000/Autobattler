@@ -93,6 +93,6 @@ hookOn('round', () => {
   if (!S || S.mp || !S.fac || !S.opp || !S.opp.neu) return;
   /* Anführer neutraler Heere: Name ohne Beinamen (VOLK[f].nem) */
   const N = VOLK[S.opp.fac] && VOLK[S.opp.fac].nem;
-  if (N && !N.includes(S.opp.gn)) S.opp.gn = foePick(N);
+  if (N && !N.includes(S.opp.gn)) S.opp.gn = foePick(N.filter(nameFrei).length ? N.filter(nameFrei) : N);
   if (typeof foeRound === 'function') foeRound();
 });

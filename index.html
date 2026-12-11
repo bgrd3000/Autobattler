@@ -15344,7 +15344,7 @@ regVolkTeil('ba', {
   /* Mischung des KI-Heers nach Truppenart (32-ai.js) */
   kimix: { linie: 0.45, fern: 0.05, reiter: 0.25, spezial: 0.25 } /* 9.12.: Bestien + Fußvolk, kaum Fernkampf */,
   /* Namen für den Erzfeind dieses Volkes (33-glory.js) */
-  erzfeindnamen: ['Ulfgar', 'Hrothi', 'Skarde', 'Brannoc'],
+  erzfeindnamen: ['Ragnulf', 'Hrothi', 'Skarde', 'Hjalmund'],
   /* Stimme des gegnerischen Generals dieses Volkes (33-foe-stimmen.js) */
   erzfeindstimmen: {
     hi: ['Ich rieche euch seit drei Tagen. Ihr stinkt nach Angst und Stadt.', 'Meine Krieger haben gewettet, wie lange ihr steht. Keiner hat mehr als bis Mittag gesetzt.'],
@@ -15367,7 +15367,7 @@ regVolkTeil('ba', {
     taunt: ['Blut für die Ahnen!', 'Zerschmettert sie!', 'Kein Schritt zurück!']
   },
   /* Endgegner dieses Volkes: Namen und Artefakt (33-boss.js) */
-  boss: { n: ['Khagan Brannok', 'Ulfgar Schädelthron'], a: 'xBba' },
+  boss: { n: ['Khagan Brannok', 'Ragnar Schädelthron'], a: 'xBba' },
   /* Rufe der eigenen Truppen (42-stimmen.js) */
   stimmen: ['Für die Ahnen!', 'Heute fließt Blut!', 'Wer zuletzt steht, trinkt zuerst!'],
   /* Erkennungszeichen der seltenen Einheiten und ihrer Abarten: [Farbe, Zeichen] (48-gfx-rare.js) */
@@ -15540,7 +15540,7 @@ regVolkTeil('de', {
   /* Mischung des KI-Heers nach Truppenart (32-ai.js) */
   kimix: { linie: 0.25, fern: 0.3, reiter: 0.35, spezial: 0.1 } /* 9.12.: Plänkler + leichte Reiterei */,
   /* Namen für den Erzfeind dieses Volkes (33-glory.js) */
-  erzfeindnamen: ['Vaelith', 'Morriss', 'Sythra', 'Kaelruh'],
+  erzfeindnamen: ['Nyssara', 'Morriss', 'Sythra', 'Kaelruh'],
   /* Stimme des gegnerischen Generals dieses Volkes (33-foe-stimmen.js) */
   erzfeindstimmen: {
     hi: ['Ah. Frisches Fleisch für die Sklavenmärkte.', 'Ich habe Gift in eure Brunnen geben lassen. Scherz. Vielleicht.'],
@@ -16169,7 +16169,7 @@ regVolkTeil('he', {
   /* Mischung des KI-Heers nach Truppenart (32-ai.js) */
   kimix: { linie: 0.4, fern: 0.3, reiter: 0.2, spezial: 0.1 },
   /* Namen für den Erzfeind dieses Volkes (33-glory.js) */
-  erzfeindnamen: ['Ilsarion', 'Faelar', 'Ceredwen', 'Lothrin'],
+  erzfeindnamen: ['Ilsarion', 'Taurendil', 'Ceredwen', 'Lothrin'],
   /* Stimme des gegnerischen Generals dieses Volkes (33-foe-stimmen.js) */
   erzfeindstimmen: {
     hi: ['Eure Fahnen sind schief, eure Reihen krumm. Wir werden das ordnen.', 'Die Sterne haben euren Fall vorhergesagt. Wir sind nur ihr Werkzeug.'],
@@ -19258,7 +19258,7 @@ const volkOfU = o => {
       hGR3: { hf: 'gr', base: 'gHK', rk: 3, gen: 1, n: 'Rabenmutter Kra', ti: 'Herrin der Krähen', fx: { aura: 2, tr: { dread: 1 } }, art: ['xGR3', 'Federkrone der Raben', { atk: 2, ini: 2 }, null, 'GE', '#3a3a44'], lore: 'Tausend Augen über dem Feld, und alle gehören ihr.' }
     },
     cpxOwn: { hGR1: { skull: 1, cl: '#5a4a38' }, hGR2: { sex: 'w', hr: '#9ab070', cl: '#4a5a34', antler: 1 }, hGR3: { sex: 'w', hr: '#1a1a20', cl: '#2a2a34' } },
-    nem: ['Morwen', 'Aldric', 'Vergil', 'Hagdorn'],
+    nem: ['Morwen', 'Hollmar', 'Vergil', 'Hagdorn'],
     ai: { linie: 0.2, fern: 0.2, reiter: 0.45, spezial: 0.15 },
     cpx: { sk: '#cfc8b0', hr: '#5a6a3a', mt: '#6e6658', cl: '#4a4434', fur: '#5a5040', ac: '#9ab070', ey: '#8fe07a' },
     cpxParts(p, role) {
@@ -19775,7 +19775,7 @@ const volkOfU = o => {
       hMB3: { hf: 'mb', base: 'rMF', rk: 3, gen: 1, n: 'Der Plagenpapst', ti: 'Hirte der Ratten', fx: { aura: 2, tr: { dread: 1 } }, art: ['xMB3', 'Pestmitra', { atk: 2, hp: 6 }, null, 'GE', '#8a7a50'], lore: 'Er predigt die Seuche wie ein Gebet. Wo seine Glocke läutet, kommen die Ratten aus dem Moor.' } /* Florens, 4.12., 23:03: „Der Plagenpapst für die Ratten“ – ersetzt den Rattenkönig */
     },
     cpxOwn: { hMB1: { cl: '#4a5a3a' }, hMB2: { sex: 'w', cl: '#6a2030' }, hMB3: { cl: '#5a4a2a' } },
-    nem: ['Skritt', 'Quiek', 'Nagzahn', 'Brakk'],
+    nem: ['Kratzbalg', 'Quiek', 'Nagzahn', 'Brakk'],
     ai: { linie: 0.45, fern: 0.25, reiter: 0.15, spezial: 0.15 },
     cpx: { sk: '#9a8a78', hr: '#5a4a3c', mt: '#6a6a58', cl: '#4a5634', fur: '#6a5a48', ac: '#a8c060', ey: '#e8d040' },
     cpxParts(p, role) {
@@ -34034,7 +34034,7 @@ const isHero = c => !!(CHR[c] && CHR[c].hero),
   /* noch nicht entdeckte Helden, die Volk f nutzen kann (Wanderer immer); wa = nur Wanderer */
   /* ein Gefährte, der gerade ein feindliches Heer führt (33-foe-rede.js), ist nicht frei; Meilensteine der Kompanie
      (33-kompanie.js heroOffen) sperren Wanderer bis zu ihrer Freischaltung */
-  heroLeads = c => !!(S.ai || []).some(a => a.gef && typeof GEFN !== 'undefined' && GEFN[a.gef] === c),
+  heroLeads = c => !!(typeof feldherrVon === 'function' && feldherrVon(c)),
   heroFree = (f, wa) => Object.keys(HERO).filter(c => !heroFound().includes(c) && !heroLeads(c) && (typeof heroOffen !== 'function' || heroOffen(c)) && (HERO[c].hf === '*' || (!wa && HERO[c].hf === f))),
   heroPick = (f, wa) => {
     const L = heroFree(f, wa);
@@ -36619,9 +36619,8 @@ function nemAfter(r) {
     S.nem.lv = Math.min(GLQ.nemMax, S.nem.lv + 1);
     S.glNemMsg = `${S.nem.n} hat dich erneut geschlagen – dein Erzfeind wird stärker (Stufe ${S.nem.lv}).`;
   } else if (!S.nem) {
-    const L = NEMN[S.opp.fac] || NEMN.or,
-      /* der General des Heeres behält seinen Namen (33-foe-rede.js) */
-      n = S.opp.gn || `${L[rnd(L.length)]} ${NEMB[rnd(NEMB.length)]}`;
+    /* der General des Heeres behält seinen Namen (33-foe-rede.js); sonst ein freier Name (33-feldherren.js) */
+    const n = S.opp.gn || feindName(S.opp.fac);
     S.nem = { ai: S.opp.n, fac: S.opp.fac, n, lv: 1 };
     S.glNemMsg = `${n}, Anführer ${prName('von', S.opp.n)}, hat dich geschlagen. Er ist jetzt dein Erzfeind.`;
   }
@@ -36695,6 +36694,137 @@ const glRules = ul =>
     `<b>Narben:</b> Verliert ein Regiment in einer verlorenen Schlacht die Hälfte seiner Männer, trägt es manchmal eine Narbe davon: je Narbe −5 % LP, ab zwei Narben aber +1 Mut.`,
     `<b>Erzfeind:</b> Wer dich schlägt, wird dein Erzfeind – mit Namen. Jeder weitere Sieg über dich macht ihn stärker (bis Stufe ${GLQ.nemMax}: +10 % LP je Stufe, +1 Angriff je zwei Stufen, +1 Mut ab Stufe 2 – nur in Schlachten gegen dich). Besiegst du ihn, ist seine Waffe deine Trophäe; der Nächste, der dich schlägt, wird der neue Erzfeind.`
   ]);
+
+/* Autobattler · Feldherren der KI-Heere: gewürfelte Namen und feste Charaktere (Florens, 11.12., 23:32: „Feindliche
+   Generäle sollen die Namen von festen Charakteren nicht haben, aber gerade Charaktere können feindliche Generäle
+   sein“). Doc: claude/general-namen.md
+   1. Namenssperre: Ein gewürfelter Generalsname (Vorname je Volk aus NEMN, Beiname aus NEMB, 33-glory.js) gleicht und
+      ähnelt keinem festen Charakter (Ulfgar ~ Wulfgar). Feste Namen: NAMEN_FEST (33-helden-wanderer.js), alle Helden
+      (HERO) und was andere Module mit namenFest(…) anmelden (etwa Figuren einer Sage). Die Listen sind sauber
+      (t_feldherren); nameFrei filtert zur Laufzeit trotzdem – auch gegen später angemeldete Namen.
+   2. Ein fester Charakter als Feldherr: Mit FOEQ.gef führt ein fester Charakter ein KI-Heer – als er selbst: mit vollem
+      Namen, eigenem Bild in Rede und Sprechblase, und er kämpft als Held in diesem Heer (heroGrant). In Frage kommen
+      nur die 13 Gefährten (GEFN; Florens, Karte „Nur die 13 Gefährten“); FHQ.volk = 1 nähme die Helden des Volkes
+      des Heeres dazu. Jeder höchstens einmal je Feldzug,
+      nie, solange er bei dir dient. ai.held = sein Kürzel; ai.gef = Vorname, wenn er ein Gefährte ist (dafür lesen
+      Anschluss nach Sieg, Beziehungen und Mehrspieler ai.gef). Besiegt schließt er sich manchmal an (FOEQ.join,
+      33-foe-rede.js; Wanderer und Helden deines Volkes).
+      Im Mehrspieler gibt es keine festen Feldherren (Heere entstehen dort auf jedem Gerät, Helden laufen über den
+      Server) – nur gewürfelte Namen. */
+
+/* volk: auch Helden des eigenen Volkes dürfen ihr Heer führen – aus (Florens, 11.12., Karte: „Nur die 13 Gefährten“) */
+const FHQ = { volk: 0 };
+/* Wörter, die viele Namen teilen (Artikel, Titel, Farben) – sie machen zwei Namen nicht gleich */
+const NAMSTOP = ['der', 'die', 'das', 'den', 'von', 'vom', 'zum', 'mutter', 'bruder', 'ritter', 'hauptmann', 'graue', 'kalte', 'schwarze', 'schwarzer', 'grand', 'namenlose', 'gehängte', 'verwelkte', 'alte'];
+const NAMEXTRA = [];
+let NAMW = null;
+/* weitere feste Namen anmelden (z. B. Figuren einer Sage) */
+const namenFest = (...L) => {
+    NAMEXTRA.push(...L.filter(Boolean));
+    NAMW = null;
+  },
+  namWorte = n =>
+    String(n || '')
+      .toLowerCase()
+      .split(/[^a-zäöüßàáâçèéêëìíîïñòóôùúû]+/)
+      .filter(w => w.length >= 4 && !NAMSTOP.includes(w)),
+  festNamen = () => [...(typeof NAMEN_FEST !== 'undefined' ? NAMEN_FEST : []), ...Object.values(typeof HERO !== 'undefined' ? HERO : {}).map(H => H.n), ...NAMEXTRA],
+  festWorte = () => NAMW || (NAMW = [...new Set(festNamen().flatMap(namWorte))]),
+  /* Abstand: Zahl der Zeichen, die man ändern, einfügen oder streichen muss */
+  namAbst = (a, b) => {
+    let p = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const q = [i];
+      for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1] ? 1 : 0));
+      p = q;
+    }
+    return p[b.length];
+  },
+  /* gleich oder zum Verwechseln ähnlich: ein Zeichen Abstand ab 5 Buchstaben, zwei bei 6–7 (Skritt ~ Skritch);
+     längere Wörter mit zwei Änderungen klingen verschieden genug (Bluthand – Blutmond) */
+  namNah = (a, b) => {
+    if (a === b) return true;
+    const m = Math.min(a.length, b.length),
+      d = namAbst(a, b);
+    return m >= 5 && (d <= 1 || (d <= 2 && m >= 6 && Math.max(a.length, b.length) <= 7));
+  },
+  /* der feste Name, dem n gleicht oder ähnelt ('' = frei) */
+  nameWie = n => {
+    const F = festWorte();
+    for (const w of namWorte(n)) {
+      const f = F.find(x => namNah(w, x));
+      if (f) return f;
+    }
+    return '';
+  },
+  nameFrei = n => !nameWie(n);
+
+/* ── gewürfelte Namen ── */
+const feindVornamen = f => {
+    const L = (NEMN[f] || NEMN.or).filter(nameFrei);
+    return L.length ? L : NEMN[f] || NEMN.or;
+  },
+  feindVorname = f => foePick(feindVornamen(f)),
+  /* Vorname und Beiname; kein Name, den ein anderes Heer schon trägt */
+  feindName = f => {
+    const V = feindVornamen(f),
+      B = NEMB.filter(nameFrei),
+      belegt = (S && S.ai ? S.ai : []).map(a => a.gn).filter(Boolean);
+    let n = '';
+    for (let i = 0; i < 6 && (!n || belegt.includes(n)); i++) n = `${foePick(V)} ${foePick(B.length ? B : NEMB)}`;
+    return n;
+  };
+
+/* ── feste Charaktere als Feldherren ── */
+const gefVorname = c => (typeof GEFN === 'undefined' ? '' : Object.keys(GEFN).find(n => GEFN[n] === c) || ''),
+  /* führt c gerade ein KI-Heer? */
+  feldherrVon = c => (S && S.ai ? S.ai.find(a => a.held === c || (a.gef && typeof GEFN !== 'undefined' && GEFN[a.gef] === c)) : null),
+  /* wer ein Heer führen kann: Gefährten, dazu die Helden seines Volkes; noch nicht entdeckt (sonst dient er schon
+     einem Heer) und noch nicht Feldherr in diesem Feldzug */
+  feldherrWahl = ai => {
+    const G = typeof GEFN !== 'undefined' ? Object.values(GEFN) : [],
+      V = FHQ.volk ? Object.keys(HERO).filter(c => HERO[c].hf === ai.fac) : [],
+      used = S.foeGef || [];
+    return [...G, ...V].filter(c => HERO[c] && !heroFound().includes(c) && !feldherrVon(c) && !used.includes(gefVorname(c) || c));
+  },
+  /* c führt ai: voller Name, Held im Heer (ein Held-General löst den bisherigen General ab) */
+  feldherrSetzen = (ai, c, gn) => {
+    ai.held = c;
+    ai.gef = gefVorname(c) || null;
+    ai.gn = gn || HERO[c].n;
+    (S.foeGef = S.foeGef || []).push(ai.gef || c);
+    ai.chr = ai.chr || [];
+    if (!feldherrCh(ai)) heroGrant(c, ai);
+    return ai.gn;
+  },
+  /* sein Charakter im Heer (frei oder in einem Regiment) */
+  feldherrCh = ai => (ai && ai.held ? [...(ai.chr || []), ...(ai.units || []).map(u => u && u.ch)].find(ch => ch && ch.c === ai.held) || null : null),
+  /* er verlässt das Heer (schließt sich dir an); das Heer bekommt einen neuen Namen, wenn es ihn braucht */
+  feldherrWeg = ai => {
+    const c = ai.held;
+    ai.chr = (ai.chr || []).filter(ch => ch.c !== c);
+    (ai.units || []).forEach(u => u && u.ch && u.ch.c === c && (u.ch = null));
+    ai.held = null;
+    ai.gef = null;
+    ai.gn = null;
+  },
+  /* ein neuer Name ohne den festen Charakter (Bote, Erbe): er bleibt im Heer, führt aber nicht mehr */
+  feldherrAbloesen = (ai, gn) => {
+    ai.held = null;
+    ai.gef = null;
+    ai.gn = gn;
+  },
+  /* Name des Generals eines KI-Heeres würfeln (33-foe-rede.js foeGen) */
+  feldherrWuerfeln = ai => {
+    const L = S.mp ? [] : feldherrWahl(ai);
+    if (L.length && Math.random() < FOEQ.gef) return feldherrSetzen(ai, foePick(L));
+    return (ai.gn = feindName(ai.fac));
+  },
+  /* schließt sich ein besiegter Feldherr dir an? Wanderer und Helden deines Volkes */
+  feldherrKommt = ai => {
+    const c = ai && ai.held;
+    return !!(c && HERO[c] && (HERO[c].hf === '*' || HERO[c].hf === S.fac) && !(typeof allCh === 'function' ? allCh() : []).some(ch => ch.c === c));
+  };
 
 /* Autobattler · Schatzkarte und Artefakt-Sätze (Florens, 2.12.)
    SCHATZKARTE: drei Teile (S.tmap). Teile gibt es nach Siegen (TMQ.win) und aus Ereignissen (Ketten in 33-ev-ketten.js).
@@ -37345,15 +37475,16 @@ const heldArts = () => Object.keys(RELI).filter(id => /^x/.test(id) && RELI[id].
    einer Rede über seine Armee, wo er preisgibt, auf welche Einheiten er baut, oder welche Gegenstände er hat.“
    Entschieden: Rede vor dem Bauen, dazu ein kurzer Spott vor der Schlacht).
    - Jedes KI-Heer hat einen General mit Namen (ai.gn, je Volk aus NEMN/NEMB in 33-glory.js; wird er dein Erzfeind,
-     behält er diesen Namen) und Bild (sein General-Charakter).
+     behält er diesen Namen) und Bild (sein General-Charakter). Führt ein fester Charakter das Heer (ai.held,
+     33-feldherren.js), zeigen Rede und Sprechblase ihn selbst.
    - Zu Beginn jeder Runde (Einzelspiel) hält der nächste Gegner eine Rede – nach Ereignis und Rückmeldung. Er verrät
      seine Kerneinheiten (die drei wertvollsten Regimenter, mit Rolle), seine Gegenstände und Helden und erinnert an
      eure letzten Begegnungen. Das Fenster zeigt die Kerneinheiten und Gegenstände zusätzlich als Liste.
    - Vor der Schlacht: ein Satz Spott als Sprechblase über dem Feld (verblasst nach einigen Sekunden).
    Stimme je Volk in FOEV (neues Volk: Teil erzfeindrede, sonst spricht es mit der allgemeinen Stimme '_'). */
 
-/* gef: Anteil der KI-Heere, die einer der acht Gefährten führt */
-/* join: Chance, dass ein besiegter Gefährte sich dir anschließt */
+/* gef: Anteil der KI-Heere, die ein fester Charakter führt (Gefährte oder Held seines Volkes, 33-feldherren.js) */
+/* join: Chance, dass ein besiegter Feldherr sich dir anschließt (Wanderer und Helden deines Volkes) */
 const FOEQ = { core: 3, gef: 0.4, join: 0.35 };
 /* Stimmen: Anrede (hi), Prahlen mit Truppen (unit: n = Namen, v = was sie tun), mit Gegenständen (it), Rückblick nach
    seinem Sieg (won) und deinem (lost), Spott vor der Schlacht (taunt) */
@@ -37392,23 +37523,12 @@ const foePick = L => L[rnd(L.length)],
     /* Mehrspieler: ein Mensch führt sein Heer selbst */
     if (ai.human) return (ai.gn = ai.n);
     if (S.nem && S.nem.ai === ai.n) ai.gn = S.nem.n;
-    if (!ai.gn) {
-      /* einer der acht Gefährten (33-gefaehrten.js) – je Feldzug höchstens einmal, nie, wenn er bei dir dient */
-      const used = (S.foeGef = S.foeGef || []),
-        G = typeof GEFN === 'undefined' ? [] : Object.keys(GEFN).filter(n => !used.includes(n) && !heroFound().includes(GEFN[n]));
-      if (G.length && Math.random() < FOEQ.gef) {
-        const n = foePick(G);
-        used.push(n);
-        /* der Gefährte selbst, mit seinem vollen Namen – kein gewürfelter Beiname (Florens, 10.12.: ein fester Name
-           tauchte als „Florens …“ bei einem zufälligen Gegner auf; „gefährten selber können aber feindliche generäle sein.“) */
-        ai.gn = HERO[GEFN[n]] ? HERO[GEFN[n]].n : n;
-        ai.gef = n;
-      } else ai.gn = `${foePick(NEMN[ai.fac] || NEMN.or)} ${foePick(NEMB)}`;
-    }
+    /* gewürfelter Name ohne Anklang an feste Charaktere, oder ein fester Charakter selbst (33-feldherren.js) */
+    if (!ai.gn) feldherrWuerfeln(ai);
     return ai.gn;
   },
-  /* sein General-Charakter (für das Bild): frei oder in einem Regiment */
-  foeGenCh = ai => (ai.chr || []).find(ch => CHR[ch.c] && CHR[ch.c].gen) || (ai.units || []).map(u => u.ch).find(ch => ch && CHR[ch.c] && CHR[ch.c].gen) || null,
+  /* sein General-Charakter (für das Bild): der feste Feldherr selbst, sonst der General frei oder in einem Regiment */
+  foeGenCh = ai => feldherrCh(ai) || (ai.chr || []).find(ch => CHR[ch.c] && CHR[ch.c].gen) || (ai.units || []).map(u => u.ch).find(ch => ch && CHR[ch.c] && CHR[ch.c].gen) || null,
   /* Regimenter, auf die er baut: aufgestellt, sonst alle */
   foeRegs = ai => ((ai.army && ai.army.length ? ai.army : ai.units) || []).filter(u => U[u.t] && !U[u.t].king),
   foeCore = ai => foeRegs(ai).slice().sort((a, b) => evVal(b) - evVal(a)).slice(0, FOEQ.core),
@@ -37420,7 +37540,8 @@ const foePick = L => L[rnd(L.length)],
     (ai.rels || []).forEach(r => RELI[r] && L.push({ r, q: 4, on: '' }));
     return L.sort((a, b) => (RELI[b.r].leg ? 1 : 0) - (RELI[a.r].leg ? 1 : 0) || (b.q || 2) - (a.q || 2));
   },
-  foeHeroes = ai => [...(ai.chr || []), ...(ai.units || []).map(u => u.ch).filter(Boolean)].filter(ch => CHR[ch.c] && CHR[ch.c].hero);
+  /* Helden an seiner Seite – ohne den Feldherrn selbst */
+  foeHeroes = ai => [...(ai.chr || []), ...(ai.units || []).map(u => u.ch).filter(Boolean)].filter(ch => CHR[ch.c] && CHR[ch.c].hero && ch.c !== ai.held);
 /* die Rede: Absätze und die Liste der Kerneinheiten und Gegenstände */
 function foeSpeech(ai) {
   const V = foeVoice(ai.fac),
@@ -37430,8 +37551,8 @@ function foeSpeech(ai) {
     H = (S.foeH || {})[ai.n],
     P = [foePick(V.hi)];
   if (S.nem && S.nem.ai === ai.n) P[0] = `Wir kennen uns. ${P[0]}`;
-  /* ein Gefährte stellt sich mit Namen vor */
-  if (ai.gef) P[0] = `Ich bin ${foeGen(ai)}. ${P[0]}`;
+  /* ein fester Charakter stellt sich mit Namen vor */
+  if (ai.held) P[0] = `Ich bin ${foeGen(ai)}. ${P[0]}`;
   if (H && H.last) P.push(H.last === 'win' ? V.won : V.lost);
   /* Prahlen: zwei Gruppen nach Rolle */
   const byR = {};
@@ -37448,7 +37569,7 @@ function foeSpeech(ai) {
   const n = foeRegs(ai).length;
   /* gegen einen Menschen (Mehrspieler) ist sein Heer bis zur Schlacht geheim */
   P.push(n ? `${n} ${n === 1 ? 'Regiment wartet' : 'Regimenter warten'} auf euch.` : ai.human ? 'Mein Heer seht ihr früh genug.' : '');
-  return { ai: ai.n, gn: foeGen(ai), fac: ai.fac, P: P.filter(Boolean), core: core.map(u => ({ t: u.t, s: u.s || 1, eq: eqList(u).map(([, r]) => r) })), gear: gear.slice(0, 4), her: her.map(ch => ch.c), c: (foeGenCh(ai) || {}).c || '' };
+  return { ai: ai.n, gn: foeGen(ai), held: ai.held || '', fac: ai.fac, P: P.filter(Boolean), core: core.map(u => ({ t: u.t, s: u.s || 1, eq: eqList(u).map(([, r]) => r) })), gear: gear.slice(0, 4), her: her.map(ch => ch.c), c: (foeGenCh(ai) || {}).c || '' };
 }
 
 /* Rede zu Beginn der Runde (nach Ereignis und Rückmeldung); im Mehrspieler nach dem Draft (46-mp-feld.js) */
@@ -37468,14 +37589,13 @@ hookOn('battle', r => {
   H.last = r.out === 'win' ? 'loss' : 'win';
   H[H.last === 'win' ? 'w' : 'l']++;
   S.foeTalk = null;
-  /* besiegter Gefährte: schließt sich manchmal dir an; sein Heer bekommt einen neuen General */
+  /* besiegter Feldherr (fester Charakter): schließt sich manchmal dir an; sein Heer bekommt einen neuen General */
   const ai = S.opp,
-    c = ai.gef && typeof GEFN !== 'undefined' ? GEFN[ai.gef] : '';
-  if (r.out === 'win' && c && HERO[c] && !heroFound().includes(c) && !S.heroNew && !(S.nem && S.nem.ai === ai.n) && Math.random() < FOEQ.join) {
+    c = feldherrKommt(ai) ? ai.held : '';
+  if (r.out === 'win' && c && !S.heroNew && !(S.nem && S.nem.ai === ai.n) && Math.random() < FOEQ.join) {
+    feldherrWeg(ai);
     const g = heroGrant(c, 'me');
     S.heroNew = { c, src: 'foe', rep: g ? g.rep : '' };
-    ai.gn = null;
-    ai.gef = null;
   }
 });
 hookOn('newRun', () => {
@@ -37512,7 +37632,7 @@ function foeModal() {
       .join(''),
     gear = T.gear.map(g => `<li><b>${RELI[g.r].n}</b><small>${g.on ? g.on : 'im Gepäck'}</small></li>`).join(''),
     her = T.her.map(c => `<li><b>${CHR[c].n}</b><small>Held</small></li>`).join('');
-  return `<div class="smin rwin foew"><p class="rkick">Der nächste Gegner · ${FAC[T.fac] ? FAC[T.fac].n : ''}</p>${pic}<h2>${T.gn}</h2><p class="note">Heerführer ${prName('von', T.ai)}</p><div class="foesp">${T.P.map(p => `<p>${p}</p>`).join('')}</div><div class="foeinfo"><div><b>Er baut auf</b><ul>${core}</ul></div>${gear || her ? `<div><b>Er trägt</b><ul>${her}${gear}</ul></div>` : ''}</div><button class="btn pri rok" data-a="foeOk">Das werden wir sehen!</button></div>`;
+  return `<div class="smin rwin foew"><p class="rkick">Der nächste Gegner · ${FAC[T.fac] ? FAC[T.fac].n : ''}</p>${pic}<h2>${T.gn}</h2><p class="note">${T.held && HERO[T.held] ? `${gross(HERO[T.held].ti)} · ` : ''}Heerführer ${prName('von', T.ai)}</p><div class="foesp">${T.P.map(p => `<p>${p}</p>`).join('')}</div><div class="foeinfo"><div><b>Er baut auf</b><ul>${core}</ul></div>${gear || her ? `<div><b>Er trägt</b><ul>${her}${gear}</ul></div>` : ''}</div><button class="btn pri rok" data-a="foeOk">Das werden wir sehen!</button></div>`;
 }
 const foeShow = () =>
   !!(S && S.foeTalk && S.phase === 'build' && !(typeof heroShow === 'function' && heroShow()) && !(typeof evtShow === 'function' && evtShow()));
@@ -37829,12 +37949,9 @@ const FOLC = {
     n: 'Der abgewiesene Bote',
     ok: () => !!(S.opp && S.opp.fac) && !(S.nem && S.nem.ai === S.opp.n),
     prep: E => {
-      const L = NEMN[S.opp.fac] || NEMN.or;
-      E.gn = `${L[rnd(L.length)]} der Abgewiesene`;
-      if (S.opp) {
-        S.opp.gn = E.gn;
-        S.opp.gef = null;
-      }
+      E.gn = `${feindVorname(S.opp.fac)} der Abgewiesene`;
+      /* ein Gefährte als Feldherr bleibt im Heer, führt aber nicht mehr (33-feldherren.js) */
+      if (S.opp) feldherrAbloesen(S.opp, E.gn);
     },
     t: E => `Der Bote, dem ihr den Tribut verweigert habt, ist zurück – an der Spitze ${S.opp ? prName('von', S.opp.n) : 'von einem Heer'}. ${E.gn} hat geschworen, euch für die Schmach zahlen zu lassen.`,
     o: [
@@ -39084,13 +39201,11 @@ function gefLeave(c) {
   /* übrige Ausrüstung bleibt im Lager, das Artefakt nimmt er mit */
   Object.entries(ch.eq || {}).forEach(([sl, e]) => e && e.r && e.r !== HERO[c].art[0] && S.stash.push({ type: 'rel', r: e.r, q: e.q || 2 }));
   const n = gefFirst(c),
-    ai = (S.ai || []).find(a => !a.gef && !(S.nem && S.nem.ai === a.n) && a !== S.opp) || (S.ai || []).find(a => !a.gef && !(S.nem && S.nem.ai === a.n));
+    ai = (S.ai || []).find(a => !a.gef && !a.held && !(S.nem && S.nem.ai === a.n) && a !== S.opp) || (S.ai || []).find(a => !a.gef && !a.held && !(S.nem && S.nem.ai === a.n));
   let to = '';
   if (ai) {
-    ai.gn = `${n} ${GEFM[c].f ? 'die' : 'der'} Abtrünnige`;
-    ai.gef = n;
-    (S.foeGef = S.foeGef || []).push(n);
-    heroGrant(c, ai);
+    /* als er selbst erkennbar: Bild, Held im Heer (33-feldherren.js) */
+    feldherrSetzen(ai, c, `${n} ${GEFM[c].f ? 'die' : 'der'} Abtrünnige`);
     to = ` ${gefEr(c)} führt jetzt das Heer ${ai.n}.`;
   }
   if (typeof chronAdd === 'function') chronAdd('held', `${HERO[c].n} verließ das Heer.${ai ? ` ${gefEr(c)} lief ${prName('zu', ai.n)} über.` : ''}`);
@@ -39340,6 +39455,8 @@ function erbSave() {
     n: S.round,
     map: (S.map && S.map.n) || '',
     gn: beat ? beat.gn : '',
+    /* ein Gefährte als Feldherr (33-feldherren.js): im nächsten Feldzug wieder er selbst */
+    held: beat && beat.held ? beat.held : '',
     gfac: beat ? beat.fac : '',
     her: (typeof allCh === 'function' ? allCh() : []).filter(ch => HERO[ch.c]).map(ch => ch.c),
     rel: rels[0] || null,
@@ -39420,8 +39537,9 @@ EVT.erbe = {
       go: () => {
         erbUsed();
         const ai = erbAI();
-        ai.gn = S.erb.gn;
-        ai.gef = null;
+        const h = S.erb.held;
+        if (h && HERO[h] && !heroFound().includes(h) && !heroLeads(h)) feldherrSetzen(ai, h, S.erb.gn);
+        else feldherrAbloesen(ai, S.erb.gn);
         S.nem = { ai: ai.n, fac: ai.fac, n: S.erb.gn, lv: 1 };
         S.erbFoe = S.erb.gn;
         ewLog('feind', `${S.erb.gn} führt ${ai.n} – dein Erzfeind (Stufe 1)`);
@@ -41901,6 +42019,8 @@ const BOSSH = {
   ...volkTeil('boss'),
   '*': { n: ['Der Kriegsherr'], a: 'xB*' }
 };
+/* Kriegsherren sind feste Charaktere: kein gewürfelter General trägt ihren Namen (33-feldherren.js) */
+if (typeof namenFest === 'function') namenFest(...Object.values(BOSSH).flatMap(B => B.n));
 const bossOn = () => !!BOSSQ.on && !!S && !S.mp && !!S.fac,
   bossKind = () => ((S.bossN || 0) % 2 ? 'herr' : 'monster'),
   bossH = f => BOSSH[f] || BOSSH['*'],
@@ -42881,7 +43001,7 @@ hookOn('round', () => {
   if (!S || S.mp || !S.fac || !S.opp || !S.opp.neu) return;
   /* Anführer neutraler Heere: Name ohne Beinamen (VOLK[f].nem) */
   const N = VOLK[S.opp.fac] && VOLK[S.opp.fac].nem;
-  if (N && !N.includes(S.opp.gn)) S.opp.gn = foePick(N);
+  if (N && !N.includes(S.opp.gn)) S.opp.gn = foePick(N.filter(nameFrei).length ? N.filter(nameFrei) : N);
   if (typeof foeRound === 'function') foeRound();
 });
 
@@ -69215,7 +69335,7 @@ function mpGenSave() {
   const G = (S.mpGen = S.mpGen || {});
   (S.ai || []).forEach(a => {
     if (a.human) return;
-    if (a.gn) G[a.seat] = { gn: a.gn, ...(a.gef ? { gef: a.gef } : {}) };
+    if (a.gn) G[a.seat] = { gn: a.gn, ...(a.gef ? { gef: a.gef } : {}), ...(a.held ? { held: a.held } : {}) };
     else delete G[a.seat];
   });
 }

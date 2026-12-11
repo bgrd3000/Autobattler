@@ -120,12 +120,9 @@ const FOLC = {
     n: 'Der abgewiesene Bote',
     ok: () => !!(S.opp && S.opp.fac) && !(S.nem && S.nem.ai === S.opp.n),
     prep: E => {
-      const L = NEMN[S.opp.fac] || NEMN.or;
-      E.gn = `${L[rnd(L.length)]} der Abgewiesene`;
-      if (S.opp) {
-        S.opp.gn = E.gn;
-        S.opp.gef = null;
-      }
+      E.gn = `${feindVorname(S.opp.fac)} der Abgewiesene`;
+      /* ein Gefährte als Feldherr bleibt im Heer, führt aber nicht mehr (33-feldherren.js) */
+      if (S.opp) feldherrAbloesen(S.opp, E.gn);
     },
     t: E => `Der Bote, dem ihr den Tribut verweigert habt, ist zurück – an der Spitze ${S.opp ? prName('von', S.opp.n) : 'von einem Heer'}. ${E.gn} hat geschworen, euch für die Schmach zahlen zu lassen.`,
     o: [

@@ -25,7 +25,7 @@ function mpGenSave() {
   const G = (S.mpGen = S.mpGen || {});
   (S.ai || []).forEach(a => {
     if (a.human) return;
-    if (a.gn) G[a.seat] = { gn: a.gn, ...(a.gef ? { gef: a.gef } : {}) };
+    if (a.gn) G[a.seat] = { gn: a.gn, ...(a.gef ? { gef: a.gef } : {}), ...(a.held ? { held: a.held } : {}) };
     else delete G[a.seat];
   });
 }

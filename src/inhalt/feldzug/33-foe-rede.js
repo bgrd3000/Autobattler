@@ -3,15 +3,16 @@
    einer Rede über seine Armee, wo er preisgibt, auf welche Einheiten er baut, oder welche Gegenstände er hat.“
    Entschieden: Rede vor dem Bauen, dazu ein kurzer Spott vor der Schlacht).
    - Jedes KI-Heer hat einen General mit Namen (ai.gn, je Volk aus NEMN/NEMB in 33-glory.js; wird er dein Erzfeind,
-     behält er diesen Namen) und Bild (sein General-Charakter).
+     behält er diesen Namen) und Bild (sein General-Charakter). Führt ein fester Charakter das Heer (ai.held,
+     33-feldherren.js), zeigen Rede und Sprechblase ihn selbst.
    - Zu Beginn jeder Runde (Einzelspiel) hält der nächste Gegner eine Rede – nach Ereignis und Rückmeldung. Er verrät
      seine Kerneinheiten (die drei wertvollsten Regimenter, mit Rolle), seine Gegenstände und Helden und erinnert an
      eure letzten Begegnungen. Das Fenster zeigt die Kerneinheiten und Gegenstände zusätzlich als Liste.
    - Vor der Schlacht: ein Satz Spott als Sprechblase über dem Feld (verblasst nach einigen Sekunden).
    Stimme je Volk in FOEV (neues Volk: Teil erzfeindrede, sonst spricht es mit der allgemeinen Stimme '_'). */
 
-/* gef: Anteil der KI-Heere, die einer der acht Gefährten führt */
-/* join: Chance, dass ein besiegter Gefährte sich dir anschließt */
+/* gef: Anteil der KI-Heere, die ein fester Charakter führt (Gefährte oder Held seines Volkes, 33-feldherren.js) */
+/* join: Chance, dass ein besiegter Feldherr sich dir anschließt (Wanderer und Helden deines Volkes) */
 const FOEQ = { core: 3, gef: 0.4, join: 0.35 };
 /* Stimmen: Anrede (hi), Prahlen mit Truppen (unit: n = Namen, v = was sie tun), mit Gegenständen (it), Rückblick nach
    seinem Sieg (won) und deinem (lost), Spott vor der Schlacht (taunt) */
@@ -50,23 +51,12 @@ const foePick = L => L[rnd(L.length)],
     /* Mehrspieler: ein Mensch führt sein Heer selbst */
     if (ai.human) return (ai.gn = ai.n);
     if (S.nem && S.nem.ai === ai.n) ai.gn = S.nem.n;
-    if (!ai.gn) {
-      /* einer der acht Gefährten (33-gefaehrten.js) – je Feldzug höchstens einmal, nie, wenn er bei dir dient */
-      const used = (S.foeGef = S.foeGef || []),
-        G = typeof GEFN === 'undefined' ? [] : Object.keys(GEFN).filter(n => !used.includes(n) && !heroFound().includes(GEFN[n]));
-      if (G.length && Math.random() < FOEQ.gef) {
-        const n = foePick(G);
-        used.push(n);
-        /* der Gefährte selbst, mit seinem vollen Namen – kein gewürfelter Beiname (Florens, 10.12.: ein fester Name
-           tauchte als „Florens …“ bei einem zufälligen Gegner auf; „gefährten selber können aber feindliche generäle sein.“) */
-        ai.gn = HERO[GEFN[n]] ? HERO[GEFN[n]].n : n;
-        ai.gef = n;
-      } else ai.gn = `${foePick(NEMN[ai.fac] || NEMN.or)} ${foePick(NEMB)}`;
-    }
+    /* gewürfelter Name ohne Anklang an feste Charaktere, oder ein fester Charakter selbst (33-feldherren.js) */
+    if (!ai.gn) feldherrWuerfeln(ai);
     return ai.gn;
   },
-  /* sein General-Charakter (für das Bild): frei oder in einem Regiment */
-  foeGenCh = ai => (ai.chr || []).find(ch => CHR[ch.c] && CHR[ch.c].gen) || (ai.units || []).map(u => u.ch).find(ch => ch && CHR[ch.c] && CHR[ch.c].gen) || null,
+  /* sein General-Charakter (für das Bild): der feste Feldherr selbst, sonst der General frei oder in einem Regiment */
+  foeGenCh = ai => feldherrCh(ai) || (ai.chr || []).find(ch => CHR[ch.c] && CHR[ch.c].gen) || (ai.units || []).map(u => u.ch).find(ch => ch && CHR[ch.c] && CHR[ch.c].gen) || null,
   /* Regimenter, auf die er baut: aufgestellt, sonst alle */
   foeRegs = ai => ((ai.army && ai.army.length ? ai.army : ai.units) || []).filter(u => U[u.t] && !U[u.t].king),
   foeCore = ai => foeRegs(ai).slice().sort((a, b) => evVal(b) - evVal(a)).slice(0, FOEQ.core),
@@ -78,7 +68,8 @@ const foePick = L => L[rnd(L.length)],
     (ai.rels || []).forEach(r => RELI[r] && L.push({ r, q: 4, on: '' }));
     return L.sort((a, b) => (RELI[b.r].leg ? 1 : 0) - (RELI[a.r].leg ? 1 : 0) || (b.q || 2) - (a.q || 2));
   },
-  foeHeroes = ai => [...(ai.chr || []), ...(ai.units || []).map(u => u.ch).filter(Boolean)].filter(ch => CHR[ch.c] && CHR[ch.c].hero);
+  /* Helden an seiner Seite – ohne den Feldherrn selbst */
+  foeHeroes = ai => [...(ai.chr || []), ...(ai.units || []).map(u => u.ch).filter(Boolean)].filter(ch => CHR[ch.c] && CHR[ch.c].hero && ch.c !== ai.held);
 /* die Rede: Absätze und die Liste der Kerneinheiten und Gegenstände */
 function foeSpeech(ai) {
   const V = foeVoice(ai.fac),
@@ -88,8 +79,8 @@ function foeSpeech(ai) {
     H = (S.foeH || {})[ai.n],
     P = [foePick(V.hi)];
   if (S.nem && S.nem.ai === ai.n) P[0] = `Wir kennen uns. ${P[0]}`;
-  /* ein Gefährte stellt sich mit Namen vor */
-  if (ai.gef) P[0] = `Ich bin ${foeGen(ai)}. ${P[0]}`;
+  /* ein fester Charakter stellt sich mit Namen vor */
+  if (ai.held) P[0] = `Ich bin ${foeGen(ai)}. ${P[0]}`;
   if (H && H.last) P.push(H.last === 'win' ? V.won : V.lost);
   /* Prahlen: zwei Gruppen nach Rolle */
   const byR = {};
@@ -106,7 +97,7 @@ function foeSpeech(ai) {
   const n = foeRegs(ai).length;
   /* gegen einen Menschen (Mehrspieler) ist sein Heer bis zur Schlacht geheim */
   P.push(n ? `${n} ${n === 1 ? 'Regiment wartet' : 'Regimenter warten'} auf euch.` : ai.human ? 'Mein Heer seht ihr früh genug.' : '');
-  return { ai: ai.n, gn: foeGen(ai), fac: ai.fac, P: P.filter(Boolean), core: core.map(u => ({ t: u.t, s: u.s || 1, eq: eqList(u).map(([, r]) => r) })), gear: gear.slice(0, 4), her: her.map(ch => ch.c), c: (foeGenCh(ai) || {}).c || '' };
+  return { ai: ai.n, gn: foeGen(ai), held: ai.held || '', fac: ai.fac, P: P.filter(Boolean), core: core.map(u => ({ t: u.t, s: u.s || 1, eq: eqList(u).map(([, r]) => r) })), gear: gear.slice(0, 4), her: her.map(ch => ch.c), c: (foeGenCh(ai) || {}).c || '' };
 }
 
 /* Rede zu Beginn der Runde (nach Ereignis und Rückmeldung); im Mehrspieler nach dem Draft (46-mp-feld.js) */
@@ -126,14 +117,13 @@ hookOn('battle', r => {
   H.last = r.out === 'win' ? 'loss' : 'win';
   H[H.last === 'win' ? 'w' : 'l']++;
   S.foeTalk = null;
-  /* besiegter Gefährte: schließt sich manchmal dir an; sein Heer bekommt einen neuen General */
+  /* besiegter Feldherr (fester Charakter): schließt sich manchmal dir an; sein Heer bekommt einen neuen General */
   const ai = S.opp,
-    c = ai.gef && typeof GEFN !== 'undefined' ? GEFN[ai.gef] : '';
-  if (r.out === 'win' && c && HERO[c] && !heroFound().includes(c) && !S.heroNew && !(S.nem && S.nem.ai === ai.n) && Math.random() < FOEQ.join) {
+    c = feldherrKommt(ai) ? ai.held : '';
+  if (r.out === 'win' && c && !S.heroNew && !(S.nem && S.nem.ai === ai.n) && Math.random() < FOEQ.join) {
+    feldherrWeg(ai);
     const g = heroGrant(c, 'me');
     S.heroNew = { c, src: 'foe', rep: g ? g.rep : '' };
-    ai.gn = null;
-    ai.gef = null;
   }
 });
 hookOn('newRun', () => {
@@ -170,7 +160,7 @@ function foeModal() {
       .join(''),
     gear = T.gear.map(g => `<li><b>${RELI[g.r].n}</b><small>${g.on ? g.on : 'im Gepäck'}</small></li>`).join(''),
     her = T.her.map(c => `<li><b>${CHR[c].n}</b><small>Held</small></li>`).join('');
-  return `<div class="smin rwin foew"><p class="rkick">Der nächste Gegner · ${FAC[T.fac] ? FAC[T.fac].n : ''}</p>${pic}<h2>${T.gn}</h2><p class="note">Heerführer ${prName('von', T.ai)}</p><div class="foesp">${T.P.map(p => `<p>${p}</p>`).join('')}</div><div class="foeinfo"><div><b>Er baut auf</b><ul>${core}</ul></div>${gear || her ? `<div><b>Er trägt</b><ul>${her}${gear}</ul></div>` : ''}</div><button class="btn pri rok" data-a="foeOk">Das werden wir sehen!</button></div>`;
+  return `<div class="smin rwin foew"><p class="rkick">Der nächste Gegner · ${FAC[T.fac] ? FAC[T.fac].n : ''}</p>${pic}<h2>${T.gn}</h2><p class="note">${T.held && HERO[T.held] ? `${gross(HERO[T.held].ti)} · ` : ''}Heerführer ${prName('von', T.ai)}</p><div class="foesp">${T.P.map(p => `<p>${p}</p>`).join('')}</div><div class="foeinfo"><div><b>Er baut auf</b><ul>${core}</ul></div>${gear || her ? `<div><b>Er trägt</b><ul>${her}${gear}</ul></div>` : ''}</div><button class="btn pri rok" data-a="foeOk">Das werden wir sehen!</button></div>`;
 }
 const foeShow = () =>
   !!(S && S.foeTalk && S.phase === 'build' && !(typeof heroShow === 'function' && heroShow()) && !(typeof evtShow === 'function' && evtShow()));

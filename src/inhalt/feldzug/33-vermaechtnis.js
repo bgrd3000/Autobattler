@@ -47,6 +47,8 @@ function erbSave() {
     n: S.round,
     map: (S.map && S.map.n) || '',
     gn: beat ? beat.gn : '',
+    /* ein Gefährte als Feldherr (33-feldherren.js): im nächsten Feldzug wieder er selbst */
+    held: beat && beat.held ? beat.held : '',
     gfac: beat ? beat.fac : '',
     her: (typeof allCh === 'function' ? allCh() : []).filter(ch => HERO[ch.c]).map(ch => ch.c),
     rel: rels[0] || null,
@@ -127,8 +129,9 @@ EVT.erbe = {
       go: () => {
         erbUsed();
         const ai = erbAI();
-        ai.gn = S.erb.gn;
-        ai.gef = null;
+        const h = S.erb.held;
+        if (h && HERO[h] && !heroFound().includes(h) && !heroLeads(h)) feldherrSetzen(ai, h, S.erb.gn);
+        else feldherrAbloesen(ai, S.erb.gn);
         S.nem = { ai: ai.n, fac: ai.fac, n: S.erb.gn, lv: 1 };
         S.erbFoe = S.erb.gn;
         ewLog('feind', `${S.erb.gn} führt ${ai.n} – dein Erzfeind (Stufe 1)`);

@@ -68,7 +68,7 @@ regVolkTeil('he', {
   /* Mischung des KI-Heers nach Truppenart (32-ai.js) */
   kimix: { linie: 0.4, fern: 0.3, reiter: 0.2, spezial: 0.1 },
   /* Namen für den Erzfeind dieses Volkes (33-glory.js) */
-  erzfeindnamen: ['Ilsarion', 'Faelar', 'Ceredwen', 'Lothrin'],
+  erzfeindnamen: ['Ilsarion', 'Taurendil', 'Ceredwen', 'Lothrin'],
   /* Stimme des gegnerischen Generals dieses Volkes (33-foe-stimmen.js) */
   erzfeindstimmen: {
     hi: ['Eure Fahnen sind schief, eure Reihen krumm. Wir werden das ordnen.', 'Die Sterne haben euren Fall vorhergesagt. Wir sind nur ihr Werkzeug.'],
