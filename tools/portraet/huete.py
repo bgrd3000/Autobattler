@@ -131,12 +131,28 @@ class Hut:
                 if (int(x), y) in self.g and self.g[(int(x), y)] not in ('o',):
                     self.p(x + ((y // 6) % 2 if x % 2 else 0), y, tief if y > (y0 + y1) / 2 else ch)
 
+    def kragen(self, y0, hoehe=6, oben=9.5, unten=14.5, ch='M'):
+        """Halsberge unter geschlossenen Helmen (Florens, 11.12.: „Die Helme, die den ganzen Kopf bedecken brauchen eine
+        Rüstung mit Kragen unten“): überlappende Metallschienen vom Hals auf die Schultern, Nieten an den Kanten"""
+        for i in range(hoehe):
+            hw = oben + (unten - oben) * i / max(1, hoehe - 1)
+            self.zeile(y0 + i, hw, 'n' if i % 2 == 1 else ch)
+        for i in range(0, hoehe, 2):
+            hw = oben + (unten - oben) * i / max(1, hoehe - 1)
+            self.p(int(MITTE - hw) + 1, y0 + i, 'w')
+
+    def links(self, x, y, ch):
+        """nur auf der linken Seite (nicht gespiegelt): Knoten, Bandenden"""
+        self.nur_links = getattr(self, 'nur_links', {})
+        self.nur_links[(int(x), int(y))] = ch
+
     # --- Ausgabe ---
     def fertig(self):
         g = {}
         for (x, y), ch in self.g.items():
             g[(x, y)] = ch
             g[(N - 1 - x, y)] = RECHTS.get(ch, ch)
+        g.update(getattr(self, 'nur_links', {}))
         # Umriss außen (einen Punkt), Löcher (z. B. Gesichtsöffnung) bekommen eine dunkle Kante
         rand = {}
         for (x, y), ch in g.items():
@@ -359,6 +375,7 @@ def h_orkhelm():
     for (x, y) in ((16, 23), (14, 25), (17, 26), (15, 28), (18, 24), (13, 27)):
         h.p(x, y, 'q')
     h.zeile(30, 11, 'n')
+    h.kragen(31, 5, 10.5, 14.5)
     return h
 
 
@@ -511,12 +528,28 @@ def alle():
     return {**HUETE, **SELTEN}
 
 
+def grob(k, y0, L):
+    """grober Baustein (32er-Raster, linke Hälfte, gespiegelt) aus dem feinen Bild für Hüte, die es grob noch nicht gab:
+    je grober Punkt der feine Punkt an seiner Mitte, Umriss bleibt Umriss"""
+    zeilen = {}
+    for y in range(32):
+        fy = int(y * 1.5 + 0.75) - y0
+        if 0 <= fy < len(L):
+            zeilen[y] = ''.join(L[fy][int(x * 1.5 + 0.75)] for x in range(16))
+    ys = [y for y, r in zeilen.items() if r.strip('.')]
+    rows = ',\n'.join(f"    '{zeilen[y]}'" for y in range(ys[0], ys[-1] + 1))
+    return f'CPX_ART.{k} = CPX_ART.{k} || {{ sym: 1, sh: 1, y: {ys[0]}, L: [\n{rows}\n] }};'
+
+
 def js():
     out = ['/* Autobattler · Helme und Hüte der Charakterbilder im 48er-Raster, ERZEUGT von tools/portraet/huete.py – nicht',
            '   von Hand ändern. Volle Zeilen (48 Zeichen); ersetzt im feinen Bild die grobe Kopfbedeckung (40-chrpix-fein.js,',
            '   cpxHutFein). */']
+    from huete_selten import NEU
     for k, fn in alle().items():
         y0, L = fn().fertig()
+        if k in NEU:
+            out.append(grob(k, y0, L))
         out.append(f'if (CPX_ART.{k}) CPX_ART.{k}.f48 = {{ y: {y0}, L: [\n' + ',\n'.join(f"  '{r}'" for r in L) + '\n] };')
     return '\n'.join(out) + '\n'
 

@@ -45,15 +45,20 @@ def hs_stier():
 
 
 def hs_bandana():
-    """Kopftuch: Stoff über dem Schädel, Saum über der Stirn, Knoten mit zwei Zipfeln an der Seite"""
+    """Kopftuch: liegt eng am Schädel, Saum knapp über den Brauen, Stoff zieht schräg zum Knoten an der linken Seite;
+    zwei Zipfel hängen hinter dem Ohr herab (nur links)"""
     h = Hut()
-    h.form([(6, 5), (7, 8), (9, 10.5), (12, 12), (13, 12.3)], 'C')
-    for (x, y) in ((15, 8), (16, 9), (19, 7), (20, 8), (13, 10), (12, 11)):
-        h.p(x, y, 'c')
-    h.zeile(13, 12.3, 'c')
-    for (x, y, ch) in ((10, 14, 'C'), (11, 14, 'c'), (9, 15, 'C'), (10, 15, 'c'), (9, 16, 'C'), (8, 17, 'C'),
-                       (9, 17, 'c'), (8, 18, 'c'), (11, 15, 'C'), (11, 16, 'C'), (12, 17, 'c')):
-        h.p(x, y, ch)
+    h.form([(6, 5), (7, 8), (9, 10.5), (11, 11.8), (14, 12.3)], 'C')
+    for (x0, y0) in ((20, 7), (16, 8), (13, 10)):  # Zugfalten zum Knoten
+        for i in range(4):
+            h.p(x0 - i, y0 + i // 2, 'c')
+    h.zeile(14, 12.3, 'c')
+    for (x, y, ch) in ((10, 13, 'C'), (11, 13, 'C'), (10, 14, 'c'), (9, 14, 'C'), (11, 14, 'C')):
+        h.links(x, y, ch)  # Knoten
+    for i in range(6):  # Zipfel
+        h.links(9 - i // 3, 15 + i, 'C' if i < 4 else 'c')
+        h.links(10 - i // 2, 15 + i, 'c')
+        h.links(11 - i // 3, 15 + i // 2, 'C')
     return h
 
 
@@ -70,12 +75,13 @@ def hs_fluegel():
 
 
 def hs_stirnband():
-    """Stirnband: Stoffband über der Stirn, Knoten an der Seite mit hängenden Enden"""
+    """Stirnband: schmales Stoffband um die Stirn, links verknotet, zwei kurze Enden hinter dem Ohr"""
     h = Hut()
-    h.zeile(13, 12, 'C')
-    h.zeile(14, 12, 'c')
-    for (x, y, ch) in ((11, 15, 'C'), (10, 16, 'C'), (11, 16, 'c'), (9, 17, 'C'), (10, 18, 'c'), (12, 16, 'c')):
-        h.p(x, y, ch)
+    h.zeile(13, 12.2, 'C')
+    h.zeile(14, 12.2, 'c')
+    for (x, y, ch) in ((11, 13, 'C'), (10, 13, 'C'), (10, 14, 'c'), (9, 15, 'C'), (9, 16, 'c'), (10, 16, 'C'),
+                       (10, 17, 'c'), (8, 17, 'c')):
+        h.links(x, y, ch)
     return h
 
 
@@ -91,40 +97,43 @@ def hs_bamaske():
     for x in range(12, 24, 4):
         h.p(x, 13, 'w')
         h.p(x, 25, 'n')
+    h.kragen(28, 6, 9.5, 14.5)
     return h
 
 
 def hs_dornenkrone():
-    """Dornenkrone: geflochtene Ranken mit Dornen nach oben und außen"""
+    """Dornenkrone: ein unregelmäßig gewundener Zweig, locker um den Kopf gelegt, Dornen einzeln nach außen"""
     h = Hut()
     for x in range(W):
-        if MITTE - x <= 12:
-            h.p(x, 12, 'W' if (x // 2) % 2 else 'k')
-            h.p(x, 13, 'k' if (x // 2) % 2 else 'W')
-    for (x, hoehe) in ((12, 3), (16, 4), (20, 3), (23, 4)):
-        h.zacke(x, 11, hoehe, 2, 'W', 'k')
-    h.p(10, 11, 'W')
-    h.p(9, 10, 'k')
+        if MITTE - x > 12.5:
+            continue
+        y = 11 + (1 if (x // 3) % 3 == 1 else 0) - (1 if x in (14, 15) else 0)
+        h.p(x, y, 'W')
+        if x % 4 == 1:
+            h.p(x, y + 1, 'k')  # zweite, dünnere Ranke kreuzt
+    for (x, y) in ((12, 10), (16, 9), (19, 10), (22, 9), (13, 13), (18, 13), (11, 11)):
+        h.p(x, y, 'k')
     return h
 
 
 def hs_demaske():
-    """Dunkelelfen-Maskenhelm: spitze Haube, Gesichtsmaske mit schrägen Sehschlitzen, Seitenklingen"""
+    """Dunkelelfen-Maskenhelm wie ein geschlossener Visierhelm: runde Glocke mit Grat, Visier mit schmalem Sehschlitz
+    und Luftlöchern, Kinnreff, darunter die Halsberge"""
     h = Hut()
-    h.strich([(12, 14), (7, 12), (3, 9), (1, 6)], 2.6, 1.0, 'M', dunkel='m')
-    h.form([(0, 1), (3, 4), (6, 8), (9, 11), (12, 12.5)], 'M')
+    h.kalotte(4, 12, 12.5)
+    for y in range(3, 12):
+        h.p(23, y, 'm')
     for y in range(12, 27):
-        h.zeile(y, 12.5 - max(0, y - 21) * 1.0, 'M')
-    for x in range(13, 22):  # schräger Sehschlitz: außen höher
-        y = 17 - (21 - x) // 4
-        h.p(x, y, 'q')
-        h.p(x, y + 1, 'q')
-    h.p(22, 18, 'q')
-    for y in range(2, 26):
-        h.p(23, y, 'm' if y < 17 else 'n')
-    for (x, y) in ((17, 22), (19, 23), (21, 24)):
-        h.p(x, y, 'n')
+        h.zeile(y, 12.5 - max(0, y - 21) * 0.9, 'M')
     h.zeile(12, 12.5, 'n')
+    for y in (16, 17):
+        for x in range(13, 24):
+            h.p(x, y, 'q')
+    h.zeile(18, 11.5, 'n')
+    for (x, y) in ((16, 20), (18, 20), (16, 22), (18, 22)):
+        h.p(x, y, 'q')
+    h.zeile(23, 10.5, 'n')
+    h.kragen(27, 6, 9.5, 14.5)
     return h
 
 
@@ -167,6 +176,7 @@ def hs_zweisen():
     for x in range(12, 24, 3):
         h.p(x, 14, 'w')
         h.p(x, 20, 'w')
+    h.kragen(28, 6, 10, 15)
     return h
 
 
@@ -184,28 +194,34 @@ def hs_zwhorn():
 
 
 def hs_zw():
-    """Zwergenhelm: Kalotte mit Grat, breiter Wangenschutz bis zum Bart"""
+    """Zwergen-Spangenhelm: Glocke aus Spangen mit Nieten, Stirnreif, Nasal, Kettenbrünne über Ohren und Nacken"""
     h = Hut()
     h.kalotte(6, 13, 12.5)
-    for y in range(6, 13):
-        h.p(23, y, 'n')
-    h.rand(13, 14, 12.5, 'n', 5)
-    h.nasal(15, 19)
-    h.wange(15, 24, 10, 3)
+    for x in (23, 17):
+        for y in range(6, 13):
+            h.p(x, y, 'n')
+            if y % 2 == 0:
+                h.p(x, y, 'w')
+    h.rand(13, 14, 12.5, 'n', 4)
+    h.nasal(15, 20)
+    for y in range(15, 27):  # Kettenbrünne seitlich
+        for x in range(9, 13):
+            h.p(x, y, 'm' if (x + y) % 2 else 'n')
     return h
 
 
 def hs_zwrune():
-    """Runenhelm: Mittelplatte mit goldener Rune, Wangenschutz"""
+    """Runenhelm: Spangenhelm mit goldenem Stirnreif und eingeschlagener Rune über der Nase, kurze Wangenklappen"""
     h = Hut()
     h.kalotte(5, 13, 12.5)
-    for y in range(6, 14):
-        for x in range(19, 24):
-            h.p(x, y, 'B' if x > 19 else 'b')
-    for (x, y) in ((22, 7), (21, 8), (20, 9), (21, 10), (22, 11), (23, 9), (23, 12)):
+    for y in range(5, 12):
+        h.p(23, y, 'n')
+    h.zeile(12, 12.5, 'Y')
+    h.zeile(13, 12.5, 'y')
+    for (x, y) in ((22, 8), (21, 9), (22, 10), (23, 8), (23, 10)):  # Rune
         h.p(x, y, 'Y')
-    h.rand(13, 14, 12.5, 'n', 4)
-    h.wange(15, 23, 10, 3)
+    h.nasal(14, 20)
+    h.wange(14, 19, 10, 3)
     return h
 
 
@@ -261,61 +277,80 @@ def hs_keiler():
 
 
 def hs_hekamm():
-    """Hochelfen-Kammhelm: hoher Grat mit rotem Busch, lange Wangenklappen"""
+    """Hochelfen-Kammhelm (attisch): hoher Rosshaarbusch auf einem Halter, Stirnschirm, Wangenklappen"""
     h = Hut()
-    for y in range(-1, 4):
-        h.zeile(y, 2.5 - abs(y - 1.5) * 0.6, 'C')
-    h.p(22, 0, 'c')
-    for y in range(3, 8):
-        h.p(23, y, 'M')
-        h.p(22, y, 'M')
-    h.kalotte(6, 13, 11.5)
-    h.rand(13, 13, 11.5, 'n')
-    h.wange(14, 24, 10, 3)
+    for y in range(0, 8):  # Busch: breit und voll, Strähnen
+        hw = 2.5 + 2.5 * (1 - abs(y - 2.5) / 5)
+        h.zeile(y, hw, 'C')
+    for (x, y0) in ((22, 1), (20, 2), (23, 0)):
+        for y in range(y0, 7):
+            h.p(x, y, 'c')
+    h.zeile(7, 1.2, 'Y')
+    h.kalotte(7, 13, 11.5)
+    h.zeile(12, 12, 'Y')
+    h.zeile(13, 12, 'y')
+    h.wange(14, 23, 10, 3)
     return h
 
 
 def hs_see():
-    """Seegarde-Helm der Hochelfen: Gold, spitz, Wangenplatten, Wellenzier, Stein"""
+    """Seegarde-Helm der Hochelfen: runde Silberglocke mit Goldkamm in Wellenform, Stirnschirm, Wangenklappen mit Goldrand,
+    Stein über der Stirn"""
     h = Hut()
-    h.form([(1, 1), (4, 4.5), (7, 8.5), (10, 11), (13, 12)], 'Y')
-    for (x, y) in ((14, 9), (15, 10), (16, 9), (17, 10), (18, 9)):
-        h.p(x, y, 'y')
-    h.juwel(22, 10, 'X', True)
-    h.zeile(13, 12, 'y')
-    h.wange(14, 26, 9, 4, 'Y')
-    for y in range(2, 9):
-        h.p(23, y, 'y')
+    for y in range(2, 9):  # flacher Kamm (Flosse)
+        for x in range(21, 24):
+            h.p(x, y, 'Y' if x < 23 else 'y')
+    h.kalotte(6, 13, 12)
+    h.zeile(12, 12.5, 'Y')
+    h.zeile(13, 12.5, 'y')
+    for x in range(12, 24):  # Welle auf der Glocke
+        h.p(x, 10 - (1 if (x // 2) % 2 else 0), 'Y')
+    h.juwel(22, 11, 'X')
+    h.wange(14, 24, 10, 3)
+    for y in range(14, 24):
+        h.p(10 + round((y - 14) / 10 * 1.5), y, 'Y')
     return h
 
 
 def hs_loewe():
-    """Löwenhelm: Löwenfell über dem Kopf, Mähne fällt seitlich herab, Löwengesicht über der Stirn"""
+    """Löwenfell (wie die Weißen Löwen): Oberkopf des Löwen mit Fang über der Stirn, Ohren, Mähne fällt neben dem
+    Gesicht herab, die Vorderbeine liegen über den Schultern und enden in Pranken mit Krallen"""
     h = Hut()
-    aussen = [(2, 7), (4, 11), (7, 13.5), (12, 15), (18, 16), (26, 16)]
-    innen = [(13, 0), (14, 8), (16, 10), (26, 10)]
+    aussen = [(3, 8), (5, 11.5), (8, 13.5), (12, 14.5), (18, 15), (24, 14.5), (28, 13)]
+    innen = [(13, 0), (14, 8.5), (16, 10), (26, 10), (28, 11)]
     h.form(aussen, 'B')
-    for y in range(13, 27):
+    for y in range(13, 29):
         w = lin(innen, y)
         for x in range(W):
             dx = MITTE - x
             if dx < w:
                 h.weg(x, y)
-            elif dx < w + 1.5:
+            elif dx < w + 1.2:
                 h.p(x, y, 'b')
-    for (x, y) in ((9, 9), (7, 14), (8, 18), (9, 22), (7, 24), (11, 13)):  # Mähne
+    for (x, y) in ((8, 12), (6, 16), (7, 20), (8, 24), (6, 27), (10, 15), (9, 19)):  # Mähnenzotteln
         for (xx, yy) in ((x, y), (x, y + 1), (x + 1, y + 2)):
-            if (xx, yy) in h.g and h.g[(xx, yy)] == 'B':
+            if h.g.get((xx, yy)) == 'B':
                 h.p(xx, yy, 'b')
-    h.vieleck([(10, 5), (11, 1), (14, 4)], 'B')  # Ohren
-    h.p(11, 3, 'b')
-    for y in range(7, 13):  # Schnauze
-        for x in range(20, 24):
-            h.p(x, y, 'B')
-    h.p(22, 11, 'o')
-    h.p(23, 11, 'o')
+    h.vieleck([(9, 6), (10, 2), (14, 5)], 'B')  # Ohren
+    h.p(11, 4, 'b')
+    for y in range(6, 13):  # Nasenrücken und Oberkiefer über der Stirn
+        for x in range(19, 24):
+            h.p(x, y, 'B' if x > 19 else 'b')
+    h.p(22, 10, 'o')
+    h.p(23, 10, 'o')
+    h.zeile(13, 4.5, 'b')
+    for x in (19, 21):  # Fangzähne
+        h.p(x, 14, 'w')
+    h.p(15, 8, 'o')
     h.p(16, 8, 'e')
-    h.p(17, 8, 'o')
+    # Vorderbeine (Florens, 11.12.: „Pranken an den Enden, die über die Schulter fallen“): vom Hals schräg über die
+    # Schulter nach außen, am Ende die Pranke mit Krallen
+    h.strich([(12, 27), (8, 31), (4, 35)], 4.6, 4.0, 'B', dunkel='b')
+    for (x, y) in ((2, 36), (3, 37), (4, 37), (5, 37), (2, 37), (3, 38), (5, 38)):
+        h.p(x, y, 'B')
+    for x in (2, 4, 6):  # Krallen
+        h.p(x, 39, 'k')
+    h.p(1, 38, 'k')
     return h
 
 
@@ -330,6 +365,57 @@ def hs_schwan():
     h.wange(15, 21, 10, 3)
     return h
 
+def kegel(h, spitze=0, ch='M'):
+    """konischer Elfenhelm: hoher, schlanker Kegel mit nach innen geschwungenen Flanken und scharfer Spitze, Mittelgrat,
+    Goldband mit Stein, lange Wangenklappen mit Goldrand"""
+    for y in range(spitze, 13):
+        t = (y - spitze + 1) / (13 - spitze)
+        h.zeile(y, max(0.5, 11.2 * t ** 1.7), ch)
+    for y in range(spitze + 1, 13):
+        h.p(23, y, 'm')
+        t = (y - spitze + 1) / (13 - spitze)
+        if y > spitze + 3:
+            h.p(int(MITTE - 11.2 * t ** 1.7 * 0.55), y, 'w')
+    h.zeile(12, 11.8, 'Y')
+    h.zeile(13, 12.3, 'Y')
+    h.zeile(14, 12.3, 'y')
+    h.juwel(22, 13, 'X')
+    h.wange(15, 25, 10, 3)
+    for y in range(15, 25):
+        h.p(10 + round((y - 15) / 10 * 1.5), y, 'Y')
+
+
+def hs_kegel():
+    """der typische hohe Kegelhelm der Hochelfen-Speerträger"""
+    h = Hut()
+    kegel(h)
+    return h
+
+
+def hs_kegelbusch():
+    """Kegelhelm mit Rosshaarbusch aus der Spitze, der über die linke Seite bis auf die Schulter fällt"""
+    h = Hut()
+    kegel(h, 1)
+    for i in range(20):
+        x = 22 - i * 0.7
+        y = 0 + i * 1.3
+        for d in range(4 if i < 14 else 3):
+            ch = 'C' if d < 2 else 'c'
+            h.links(round(x - d * 0.6), round(y) + d // 2, ch)
+    return h
+
+
+def hs_kegelfluegel():
+    """Kegelhelm mit weißen Schwingen an den Seiten (Hauptmann)"""
+    h = Hut()
+    for pts, d in (([(12, 10), (8, 6), (6, 1)], 3.0), ([(12, 11), (7, 8), (4, 4)], 2.6), ([(12, 12), (6, 11), (3, 8)], 2.2)):
+        h.strich(pts, d, 1.0, 'w', dunkel='B')
+    kegel(h)
+    return h
+
+
+# NEU: Hüte, die es im groben Raster noch nicht gab – js() schreibt dafür einen groben Baustein aus dem feinen
+NEU = {'helmHeKegel', 'helmHeKegelBusch', 'helmHeKegelFluegel'}
 
 SELTEN = {
     'helmBa': hs_ba, 'helmBaStier': hs_stier, 'bandana': hs_bandana, 'helmWinged': hs_fluegel,
@@ -337,4 +423,5 @@ SELTEN = {
     'helmCrest': hs_kamm, 'crownSpiked': hs_zackenkrone, 'helmZwEisen': hs_zweisen, 'helmZwHorn': hs_zwhorn,
     'helmZw': hs_zw, 'helmZwRune': hs_zwrune, 'helmMorion': hs_morion, 'hat': hs_hut, 'helmOrKeiler': hs_keiler,
     'helmHeKamm': hs_hekamm, 'helmHeSee': hs_see, 'helmHeLoewe': hs_loewe, 'helmHeSchwan': hs_schwan,
+    'helmHeKegel': hs_kegel, 'helmHeKegelBusch': hs_kegelbusch, 'helmHeKegelFluegel': hs_kegelfluegel,
 }

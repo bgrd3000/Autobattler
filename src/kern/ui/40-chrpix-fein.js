@@ -212,7 +212,30 @@ function cpxHaarFein(b, p, K) {
         }
       }
     });
+  if (schwer) cpxHaarUnterHut(b, p, n);
   return b;
+}
+/* Haar, das über oder seitlich aus Helm und Hut ragt (Florens, 11.12.: „Bei vielen gucken die Haare oben raus“): oberhalb
+   der Stirn fällt Haar weg, über dem in derselben Spalte noch Kopfbedeckung liegt oder das in seiner Zeile weiter
+   außen liegt als die Kopfbedeckung; darunter kommt zum Vorschein, was vorher dort lag. */
+function cpxHaarUnterHut(b, p, n) {
+  const hut = i => b.teil[i] === p.hat;
+  for (let y = 0; y < 15; y++)
+    for (let x = 0; x < n; x++) {
+      const i = y * n + x;
+      if (b.teil[i] !== p.hair) continue;
+      let weg = false;
+      for (let yy = y + 1; yy < 15 && !weg; yy++) weg = hut(yy * n + x);
+      if (!weg) {
+        const r = x < n / 2 ? [x + 1, n / 2] : [n / 2, x];
+        for (let xx = r[0]; xx < r[1] && !weg; xx++) weg = hut(y * n + xx);
+      }
+      if (!weg) continue;
+      const u = b.unterH && b.unterH[i];
+      b[i] = u && u[2] !== p.hair ? u[0] : null;
+      b.rolle[i] = u && u[2] !== p.hair ? u[1] : null;
+      b.teil[i] = u && u[2] !== p.hair ? u[2] : null;
+    }
 }
 /* Bart im 48er-Raster neu gezeichnet (f48 je Kopfgruppe, tools/portraet/baerte.py): ersetzt den verkleinerten Bart;
    liegt über Kopf, Haar, Rumpf und Grund, unter Maske, Kopfbedeckung, Zeichen und Gerät. Läuft vor cpxKopfFein. */
