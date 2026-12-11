@@ -370,13 +370,13 @@ def kegel(h, spitze=0, ch='M'):
     dem Referenzbild“): schmaler, hoher Silberkegel – an der Basis schmaler als der Kopf, fast gerade Flanken bis zur
     Nadelspitze –, darunter ein goldener Stirnschutz, der vorn in einer Spitze mit rotem Stein zwischen die Brauen
     reicht, und eng anliegende goldene Wangenklappen bis zum Kiefer"""
-    for y in range(spitze, 11):  # Nadelkegel: zur Spitze hin schlank (Flanken leicht eingezogen)
+    for y in range(spitze, 11):  # Spitzbogen: Flanken nach außen gerundet, Spitze stumpf (Florens, 11.12., 7:15)
         t = (y - spitze + 1) / (11 - spitze)
-        h.zeile(y, 0.3 + 8.6 * t ** 1.25, ch)
+        h.zeile(y, 1.3 + 7.6 * (1 - (1 - t) ** 1.9), ch)
     for y in range(spitze + 2, 11):
         h.p(23, y, 'm')
         t = (y - spitze + 1) / (11 - spitze)
-        h.p(int(MITTE - (0.3 + 8.6 * t ** 1.25) * 0.5), y, 'w')
+        h.p(int(MITTE - (1.3 + 7.6 * (1 - (1 - t) ** 1.9)) * 0.5), y, 'w')
     for y in range(10, 15):  # goldener Stirnschutz um den Fuß des Kegels, oben gerundet
         hw = 10.8 * (1 - ((14 - y) / 5.2) ** 2) ** 0.5
         h.zeile(y, hw, 'Y' if y < 14 else 'y')
