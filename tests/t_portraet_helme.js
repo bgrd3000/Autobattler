@@ -57,6 +57,12 @@ chk(KF.every(k=>CPX_ART[k].f48&&CPX_ART[k].f48.L.every(r=>r.length===24)&&CPX_AR
  else chk(false,'Charakter mit Kettenhemd gefunden');}
 // Tierköpfe (tools/portraet/tierkoepfe.py): Ratte mit rosa Nase und Ohren durch die Kapuze, Echse mit Kamm
 chk(CPX_ART.headRat.f48&&CPX_ART.headRat.f48.durch&&CPX_ART.headRat.f48.L.join('').includes('p')&&CPX_ART.headLizard.f48&&CPX_ART.headLizard.f48.L.join('').includes('F')&&cpxCol('p',CPX_FAC['*'])&&cpxCol('F',CPX_FAC['*']),'Ratten- und Echsenkopf im 48er-Raster');
+// Helme und Hüte (tools/portraet/huete.py): volle Zeilen, im Bild eingesetzt
+{const HU=Object.keys(CPX_ART).filter(k=>CPX_ART[k].f48&&/^(helm|hood|crown|cap|hat|circlet|furHood)/.test(k));
+ chk(HU.length>=25&&HU.every(k=>CPX_ART[k].f48.L.every(r=>r.length===48)),'feine Helme und Hüte ('+HU.length+')');
+ const B=cpxSpec(Object.keys(CHR).find(c=>!HERO[c]),1),P={...B.p,hat:'helmNasal',top:null,x:[],gear:null},sm=cpxKlein(cpxMale(P,B.K,true),CPX_FEIN.n);cpxHutFein(sm,P,B.K);
+ const F=CPX_ART.helmNasal.f48,j=F.L.findIndex(r=>r[23]==='M'),i=(F.y+j)*48+23;
+ chk(sm.hutNeu&&sm.teil[i]==='helmNasal'&&sm.rolle[i]==='M','feiner Helm eingesetzt');}
 // Baukasten malt dasselbe feine Bild
 chk(bauRaster(bauAusHeld(Object.keys(HERO)[0])).length===cpxN()*cpxN(),'Baukasten im feinen Raster');
 }
