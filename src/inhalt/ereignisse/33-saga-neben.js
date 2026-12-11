@@ -1,7 +1,7 @@
 /* Autobattler · Nebensagen über mehrere Feldzüge (Florens, 11.12., 17:43: „ereignisse, die längere geschichten
    erzählen. Über mehrere runs hinweg“). Doc: claude/hauptstory.md
    Je Feldzug ein Kapitel jeder Sage (kern/regeln/33-saga.js); was das Heer entschied, prägt das nächste Kapitel im
-   nächsten Feldzug. Sie spielen in der Welt der Hauptstory (der Gottkönig, Valdrun), hängen aber nicht von ihr ab.
+   nächsten Feldzug. Sie spielen in der Welt der Hauptstory (Wrack und seine Nachbarn), hängen aber nicht von ihr ab.
    Neue Nebensage: Eintrag in SAGA (kap mit neu: 1 → ein Kapitel je Feldzug) und die Karten in EVT (sagaKarte). */
 
 const NEBQ = { ab: 3, kindQ: 4, klingeQ: 4, schuld: 4, zins: 6 };
@@ -38,7 +38,7 @@ Object.assign(EVT, {
         allein: 'Man erzählt von einem Mädchen mit Silberaugen, das mit den Wölfen zieht. Wo sie war, wächst kein Gras.'
       })[kindF('weg')] || 'Man erzählt von einem Mädchen mit Silberaugen.',
     o: [
-      { n: 'Einen Lehrmeister suchen', d: () => '1 Arkan (oder 2 Rohstoffe). Ihre Gabe soll ihr dienen, nicht sie beherrschen. Wissen +1.', ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), kindF('lehre', 1), sagaG('kind', 'gl', -1), sagaWeiter('kind'), 'Ein alter Magier willigt ein. Er sagt, er habe so etwas zuletzt in Sarnoth gesehen.') },
+      { n: 'Einen Lehrmeister suchen', d: () => '1 Arkan (oder 2 Rohstoffe). Ihre Gabe soll ihr dienen, nicht sie beherrschen. Wissen +1.', ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), kindF('lehre', 1), sagaG('kind', 'gl', -1), sagaWeiter('kind'), 'Ein alter Magier willigt ein. Er sagt, er habe so etwas zuletzt in Korsval gesehen.') },
       { n: 'Ihre Gabe nutzen', d: () => `${ewD.big(evRegs(), 'ini', 3, 'Alle Regimenter')} – sie sagt, woher der Feind kommt.`, go: () => (ew.big(evRegs(), 'ini', 3), kindF('nutz', 1), sagaWeiter('kind'), 'Sie zeigt auf die Karte. Sie hat recht.') },
       { n: 'Sich fernhalten', d: () => 'Manche Gaben sind Flüche.', go: () => (kindF('furcht', 1), sagaWeiter('kind'), 'Ihr lasst sie ziehen. Ihre Augen folgen euch lange.') }
     ]
@@ -48,7 +48,7 @@ Object.assign(EVT, {
     t: () =>
       kindF('lehre') || (kindF('weg') === 'auf' && !kindF('furcht'))
         ? 'Eine junge Frau mit Silberaugen tritt in euer Lager. „Ihr habt mich aus der Asche geholt“, sagt sie. „Jetzt hole ich euch aus eurer.“'
-        : 'Ein feindliches Heer zieht heran, und an seiner Spitze reitet eine Frau mit Silberaugen. Der Bleiche Herold hat sie gefunden, bevor ihr es tatet.',
+        : 'Ein feindliches Heer zieht heran, und an seiner Spitze reitet eine Frau mit Silberaugen. Die Bruderschaft des Lächelns hat sie gefunden, bevor ihr es tatet.',
     o: [
       {
         n: 'Sie willkommen heißen',
@@ -79,7 +79,7 @@ Object.assign(EVT, {
   /* ── Der Schuldschein ── */
   schuld1: nebK({
     n: 'Der Wechsler Ossric',
-    t: () => 'Ein dicker Mann in Samt lädt eure Hauptleute zu Wein. Ossric, Wechsler aus Valdrun – „vor dem Brand“, sagt er. Er bietet Kredit an. Zurückzuzahlen „wann immer euer Banner wieder durchs Land zieht. Mit bescheidenem Zins.“',
+    t: () => 'Ein dicker Mann in Samt lädt eure Hauptleute zu Wein. Ossric, Wechsler aus Azurell – „das sicherste Gold der Welt“, sagt er. Er bietet Kredit an. Zurückzuzahlen „wann immer euer Banner wieder durchs Land zieht. Mit bescheidenem Zins.“',
     o: [
       { n: 'Den Schuldschein unterschreiben', d: () => `${NEBQ.schuld} Rohstoffe – jetzt. Zurück im nächsten Feldzug: ${NEBQ.zins}. Gier +1.`, go: () => (schuldF('offen', 1), sagaG('schuld', 'gi', -1), sagaWeiter('schuld'), `Ossric zählt euch vor: ${evGain(NEBQ.schuld)}.`) },
       { n: 'Ablehnen', d: () => 'Kein Gold, keine Schuld.', go: () => (sagaEnde('schuld', 'Das Heer lehnte Ossrics Kredit ab.'), 'Ossric zuckt mit den Schultern. „Andere sind weniger stolz.“') }
@@ -120,7 +120,7 @@ Object.assign(EVT, {
   }),
   /* ── Die namenlose Klinge ── */
   klinge1: nebK({
-    n: 'Der letzte Schmied von Valdrun',
+    n: 'Der letzte Schmied',
     t: () => 'Ein alter Schmied liegt im Sterben, vor ihm eine zerbrochene Klinge ohne Griff. „Sie wurde nie zu Ende geschmiedet“, flüstert er. „Wer sie trägt, dem erzählt sie von seinen Schlachten.“',
     o: [
       { n: 'Die Klinge annehmen', d: () => 'Ihr tragt die Bruchstücke mit euch. Ehre +1.', go: () => (klingeF('hat', 1), sagaG('klinge', 'eh', 1), sagaWeiter('klinge'), 'Der Schmied schließt die Augen. Die Klinge ist warm.') },
@@ -138,13 +138,13 @@ Object.assign(EVT, {
   klinge3: nebK({
     n: 'Die Klinge erwacht',
     t: () =>
-      `Nach der Schlacht leuchtet die Klinge. Wer sie hält, hört das Klirren vergangener Kämpfe – auch jener aus früheren Feldzügen eures Banners.${sagaF('gott', 'herold_tot') ? ' Sie erinnert sich an den Bleichen Herold – und dürstet nach mehr.' : ''}`,
+      `Nach der Schlacht leuchtet die Klinge. Wer sie hält, hört das Klirren vergangener Kämpfe – auch jener aus früheren Feldzügen eures Banners.${sagaF('wrack', 'ende') ? ' Sie erinnert sich an den Prismatischen Turm – und dürstet nach mehr.' : ''}`,
     o: [
       {
         n: 'Ihr einen Namen geben',
-        d: () => `Eine Waffe der Güte ${NEBQ.klingeQ + (sagaF('gott', 'herold_tot') ? 1 : 0)} kommt ins Lager.`,
+        d: () => `Eine Waffe der Güte ${NEBQ.klingeQ + (sagaF('wrack', 'ende') ? 1 : 0)} kommt ins Lager.`,
         go: () => {
-          const q = NEBQ.klingeQ + (sagaF('gott', 'herold_tot') ? 1 : 0);
+          const q = NEBQ.klingeQ + (sagaF('wrack', 'ende') ? 1 : 0);
           sagaEnde('klinge', 'Die namenlose Klinge bekam einen Namen.');
           return `Die Klinge ist vollendet: ${stRel(q, 'w')}.`;
         }
