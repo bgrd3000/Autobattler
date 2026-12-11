@@ -162,6 +162,8 @@ function cpxCol(ch, K) {
     case 'q': return '#26222c';
     case 'V': return '#2e2a33'; /* schwarzer Samt (Magierrobe) */
     case 'v': return '#1a171e';
+    case 'I': return x(K.sk, 1.12); /* Glanzlicht auf Stirn, Nase, Wangenknochen (tools/portraet/koepfe.py) */
+    case 'u': return K.sk; /* warme Wange: cpxModell färbt sie rötlich */
     case 'p': return '#c8847c'; /* Rosa: Rattennase, Innenohr (tools/portraet/tierkoepfe.py) */
     case 'F': return '#d8602c'; /* Echsenkamm */
     case 'f': return '#8a3418';

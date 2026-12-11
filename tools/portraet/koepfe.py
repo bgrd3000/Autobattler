@@ -16,7 +16,7 @@ N = 48
 W = N // 2  # halbe Breite
 C = W - 1   # letzte Spalte vor der Mitte
 MITTE = W - 0.5
-HAUT = ('S', 's', 'z')
+HAUT = ('S', 's', 'z', 'I', 'u')  # I Glanzlicht, u warme Wange (Feinstufe: Hautgruppe)
 
 
 def lin(knoten, y):
@@ -26,6 +26,39 @@ def lin(knoten, y):
     for (y0, w0), (y1, w1) in zip(knoten, knoten[1:]):
         if y0 <= y <= y1:
             return w0 + (w1 - w0) * (y - y0) / max(1, y1 - y0)
+
+
+def plastik(g, m, setze):
+    """Flächen des Gesichts (Florens' Vorlagen 11.12., Pixel-Portraits – nur das Prinzip): Licht von vorn oben, die
+    Seitenflächen (Schläfen, Wangen, Kiefer) als breites Schattenband, die Schläfe eingezogen; Stirnmitte, Nasenrücken und
+    Wangenknochen im Glanzlicht (I), darunter warme Wangen (u); Falte von der Nase zum Mundwinkel, Schatten unter der
+    Unterlippe."""
+    ex, ey = m['auge']
+    ny, nb = m['nase']
+    my, mb = m['mund']
+    for y in range(ey - 6, m['kiefer'] + 8):
+        rand = next((x for x in range(W) if g.get((x, y)) in HAUT), None)
+        if rand is None:
+            continue
+        for x in range(rand, min(W, rand + 3)):
+            if g.get((x, y)) == 'S':
+                g[(x, y)] = 'z' if (x == rand + 1 and ey - 3 <= y <= ey + 1) or (x == rand and y > ey) else 's'
+    for y in range(ey - 9, ey - 3):  # Stirn
+        for x in range(C - 2 + (1 if y in (ey - 9, ey - 4) else 0), W):
+            setze(x, y, 'I', True)
+    for y in range(ey + 1, ny):  # Nasenrücken
+        setze(C, y, 'I', True)
+    for (dx, dy, ch) in ((-1, 2, 'I'), (0, 2, 'I'), (1, 3, 'I'), (-1, 3, 'u'), (0, 3, 'u'), (0, 4, 'u'), (1, 4, 'u'),
+                         (2, 4, 'u')):  # Wangenknochen, Wange
+        if ch == 'u' and not m.get('roete', True):
+            continue
+        setze(ex + dx, ey + dy, ch, True)
+    if m.get('falte', True):  # Nase–Mund
+        x0, x1 = C - nb - 1, C - mb - 1
+        for i, y in enumerate(range(ny + 1, my)):
+            setze(round(x0 + (x1 - x0) * (i + 1) / max(1, my - ny - 1)), y, 's', True)
+    for x in range(C - mb + 2, W):  # unter der Unterlippe
+        setze(x, my + 2, 's', True)
 
 
 def male(m):
@@ -62,6 +95,8 @@ def male(m):
         if ch == 'S' and y > m['kiefer'] and am_rand(x, y):
             g[(x, y)] = 's'
     ex, ey = m['auge']
+    if m.get('plastik', True):
+        plastik(g, m, setze)
     # Augenhöhle: Schatten unter der Braue und um das Auge
     for (dx, dy) in m.get('hoehle', [(-1, -1), (0, -1), (1, -1), (2, -1), (-1, 1), (0, 1), (1, 1), (2, 1)]):
         setze(ex + dx, ey + dy, 'z' if dy < 0 else 's', True)
@@ -145,7 +180,7 @@ KOEPFE = {
         braue_farbe='H', nase=(24, 2), mund=(27, 3), ohr=[(8, 17, 10, 23)]),
     # Ork (Florens' Vorlagen 23:43, nur Anregung): schmale Stirn, breiter, vorspringender Unterkiefer, schwerer Brauenwulst mit
     # tief liegenden Augen, breite flache Nase, Hauer aus dem Unterkiefer, spitze Ohren schräg nach oben
-    'headOrc': dict(MANN,
+    'headOrc': dict(MANN, roete=False,
         umriss=[(7, 3), (8, 6), (9, 8.5), (11, 10.5), (14, 12), (17, 13), (20, 13.5), (23, 14.5), (26, 15), (28, 14.5),
                 (30, 12.5), (32, 9), (33, 6)],
         hals=(31, 36, 9), kiefer=22, auge=(17, 20),
@@ -157,7 +192,7 @@ KOEPFE = {
                   (20, 9, None), (21, 10, None), (22, 11, None)],
         extra=[(16, 25, 'w'), (16, 26, 'w'), (16, 27, 'w'), (17, 24, 'w'), (17, 25, 'w'), (17, 26, 'w'), (17, 27, 'w'),
                (20, 27, 'w'), (22, 27, 'w')]),
-    'headGoblin': dict(MANN,
+    'headGoblin': dict(MANN, roete=False,
         umriss=[(9, 3), (10, 7), (11, 9), (13, 10.5), (16, 11.5), (20, 11.5), (23, 10.5), (26, 9), (28, 7), (30, 4)],
         hals=(29, 35, 4.5), kiefer=23, auge=(18, 20),
         braue=[(-1, -2), (0, -2), (1, -1), (2, -1)], braue_farbe='z',

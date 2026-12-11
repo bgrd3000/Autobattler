@@ -350,7 +350,7 @@ function cpxKopfFein(b, p, K) {
     n = Math.round(Math.sqrt(b.length));
   if (!A || !A.f48 || n !== 48 || !b.teil) return b;
   const F = A.f48,
-    dim = { S: 's', s: 'z', w: 'z' },
+    dim = { S: 's', s: 'z', w: 'z', I: 's', u: 's' },
     schatten = p.shade && !p.mask,
     neu = new Array(n * n).fill(undefined);
   F.L.forEach((row, j) => {
@@ -400,7 +400,7 @@ function cpxKopfFein(b, p, K) {
 const CPX_MODELL = {
   /* Gruppen von Farbrollen, die als eine Fläche gewölbt werden; Stufe = Versatz für die dunkleren Zeichen */
   gruppen: [
-    { rollen: { S: 0, s: -0.1, z: -0.26, r: null }, farbe: 'sk', warm: '#6a2a1c', stufen: [0.4, 0.56, 0.72, 0.87, 1, 1.12] },
+    { rollen: { S: 0, s: -0.1, z: -0.26, I: 0.2, u: 0.02, r: null }, farbe: 'sk', warm: '#6a2a1c', stufen: [0.4, 0.56, 0.72, 0.87, 1, 1.12] },
     { rollen: { H: 0.08, h: -0.08, j: -0.26 }, farbe: 'hr', warm: '#201410', stufen: [0.42, 0.56, 0.7, 0.84, 0.98, 1.14] },
     /* Kleidung, Rüstung, Fell (Florens, 10.12., 23:45: „Kleidung, Rüstung und Waffen überarbeiten“): gewölbt wie Haut und
        Haar; Metall mit größerem Tonumfang und hellem Glanz, Stoff weich, Fell warm */
@@ -475,6 +475,7 @@ function cpxModell(b, K) {
         v = 0.56 + 0.36 * licht + 0.26 * h + G.rollen[R[i]],
         stufe = Math.max(0, Math.min(n - 1, v * (n - 1) + (C.bayer[(y % 4) * 4 + (x % 4)] / 16 - 0.5) * CPX_FEIN.dither));
       b[i] = L[Math.round(stufe)];
+      if (R[i] === 'u') b[i] = cpxMisch(b[i], '#c0503c', 0.28); /* warme Wange */
     }
   }
   cpxAugen(b, K, M);
