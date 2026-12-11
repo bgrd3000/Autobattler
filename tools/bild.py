@@ -28,7 +28,7 @@ VOLK = os.environ.get('VOLK', 'zw')
 # Hilfen im Browser: Knopf-Klick wie im Spiel (data-a/data-v), Feldzug starten, Fenster schließen
 HILF = """
 window.__k = (a, v) => { const b = document.createElement('button'); b.dataset.a = a; if (v != null) b.dataset.v = v; document.body.appendChild(b); b.click(); b.remove(); };
-window.__start = (f) => { newRun(); START.v = ''; startRender(); render(); __k('fac', f); render(); };
+window.__start = (f) => { if (typeof kompAllesFrei === 'function') kompAllesFrei(); newRun(); START.v = ''; startRender(); render(); __k('fac', f); render(); };
 window.__zu = () => { ['evtM','foeM','heroM'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = 'none'; }); const bw = document.getElementById('bewM'); if (bw) bw.remove(); try { localStorage.setItem(BEW.key, '1'); } catch (e) {} if (typeof S !== 'undefined' && S) { S.evt = null; S.evRes = null; } };
 """
 # Szene: (JavaScript für den Spielstand, CSS-Wähler für den Ausschnitt oder None für den ganzen Bildschirm, Wartezeit ms)

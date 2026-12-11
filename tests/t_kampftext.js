@@ -8,6 +8,8 @@
   globalThis.clearTimeout = () => 0;
   const LS = {};
   globalThis.localStorage = { getItem: k => (k in LS ? LS[k] : null), setItem: (k, v) => { LS[k] = String(v); }, removeItem: k => delete LS[k] };
+  /* Kompanie (33-kompanie.js): alle Völker freigeschaltet, sonst sind Hain und Dunkelelfen gesperrt */
+  if (typeof kompAllesFrei === 'function') kompAllesFrei();
   let n = 0,
     bad = [];
   for (const fac of ['gr', 'de']) {

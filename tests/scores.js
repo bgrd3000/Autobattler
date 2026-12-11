@@ -90,6 +90,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       if (r.code !== 200 || !e || e.tr !== undefined) btOk = false;
     }
     chk(btOk, 'kaputte Trophäen verworfen (Stufe 4, doppelt, HTML, Großbuchstaben, falscher Typ, über 80)');
+    /* Stufe der Kompanie (33-kompanie.js): ganze Zahl 1–99, sonst verworfen */
+    const ko = await req('POST', '/api/scores', { name: 'Kompanie', fac: 'he', nb: 0, lv: 3, w: 4, d: 0, l: 1, won: false, sc: 410, n: 5, ko: 7 }, '10.0.3.7');
+    const kx = await req('POST', '/api/scores', { name: 'KompanieX', fac: 'he', nb: 0, lv: 3, w: 4, d: 0, l: 1, won: false, sc: 411, n: 5, ko: 'x' }, '10.0.3.8');
+    chk(ko.j.list.find(x => x.name === 'Kompanie').ko === 7 && kx.j.list.find(x => x.name === 'KompanieX').ko === undefined, 'Stufe der Kompanie gespeichert, falscher Typ verworfen');
     const d0 = await req('GET', '/api/scores?stats=1');
     chk(d0.j.list.some(x => x.name === 'Einmal') && d0.j.list.find(x => x.name === 'Alt').sc === 300, 'ohne ?nb Endlos-Liste; alter Eintrag aus 0.19 zählt je Leben (900 ÷ 3)');
   } catch (e) {
