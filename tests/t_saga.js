@@ -315,11 +315,25 @@
   let o = ort(11);
   chk(o.length === 3 && o.every(i => ['herbst'].includes(bioOf(i))), 'Akt IV im Splitterwald: alle Felder im Herbstland');
   o = ort(2);
-  chk(S.sagaZiel && S.sagaZiel.i === o[0] && /wald|hain|lichtung/i.test(MAPS[o[0]].n) && /Hauptstory/.test(routeTag(o[0])), 'vor der Entscheidung: der Ort selbst zuerst, mit Schild');
+  chk(S.sagaZiel && S.sagaZiel.i === o[0] && MAPS[o[0]].schau === 'wrack-splitter' && /Hauptstory/.test(routeTag(o[0])), 'vor der Entscheidung: der eigene Schauplatz zuerst, mit Schild');
   o = ort(5);
-  chk(MAPS[o[0]].marks.some(m => m[0] === 'muehle') && new Set(o).size === 3, 'Grenzmühle: ein Feld mit Mühle, drei verschiedene Felder');
+  chk(MAPS[o[0]].schau === 'wrack-muehle' && MAPS[o[0]].marks.some(m => m[0] === 'muehle') && new Set(o).size === 3, 'Grenzmühle: ihr Schauplatz, drei verschiedene Felder');
   o = ort(26);
-  chk(/mauer|feste|burg/i.test(MAPS[o[0]].n), 'Belagerung: ein Feld mit Mauer oder Feste');
+  chk(MAPS[o[0]].schau === 'wrack-mauern' && !MAPS[o[0]].big, 'Belagerung: die Mauern von Wrack');
+  o = mapRoute(S.map.i, 11, 12);
+  chk(MAPS[o[0]].schau === 'wrack-mauern' && MAPS[o[0]].big, 'spät im Feldzug: die große Fassung des Schauplatzes');
+  /* jede Entscheidung hat ihren Schauplatz; die Schauplätze kommen nie in die gewöhnliche Auswahl */
+  chk(SAGA.wrack.kap.every((C, i) => i % 3 !== 2 || schauIndex(SAGA.wrack.ort(i).schau) >= 0), 'jede Entscheidung: eigener Schauplatz vorhanden');
+  chk([2, 11, 12].every(r => !mapPool(r, 12).some(i => MAPS[i].schau)), 'Schauplätze nie in der gewöhnlichen Auswahl');
+  /* Gelände der neuen Bausteine: Tor offen, Mauer Deckung, Gildenhaus Dorf */
+  {
+    const i = schauIndex('wrack-mauern'),
+      R = bakeBase(i),
+      M = MAPS[i],
+      at = (x, y) => R.ter[Math.floor(y * WS) * Math.round(80 * WS) + Math.floor(x * WS)];
+    chk(at(40, 50) === TC.plain && at(34, 50) !== TC.plain && at(10, 50) === TC.ruins && at(16, 50) === TC.rubble, 'Mauern: Tor frei, Mauer Deckung, Bresche Geröll');
+    chk(M.marks.length && bakeBase(schauIndex('wrack-turm')).ter.some(t => t === TC.village), 'Gildenviertel: Häuser zählen als Dorf');
+  }
   SAGAQ.mem = null;
   S.sagaL = {};
   o = mapRoute(S.map.i, 4, 12);

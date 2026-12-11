@@ -725,6 +725,9 @@ function paintMarks(g, R, PX) {
       for (let k = 0; k < 10; k++) circ(-s / 2 + (k * s) / 9, s / 2 - 0.2 + (k % 2) * 0.3, 0.45, 'rgba(70,104,52,.85)');
     }
   };
+  /* eigene Wahrzeichen (regWahrzeichen, 20-schauplatz-register.js) bekommen dieselben Zeichenhilfen */
+  const H = { g, P, PX, BI, shadow, poly, circ, rect, INK };
+  for (const k in WAHRZ) if (WAHRZ[k].draw && !DRAW[k]) DRAW[k] = z => WAHRZ[k].draw(z, H);
   for (const [k, x, y, z, rot, mf] of R.marks || []) {
     if (!DRAW[k]) continue;
     g.save();

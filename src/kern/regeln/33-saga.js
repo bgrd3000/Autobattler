@@ -221,7 +221,7 @@ hookOn('battle', r => {
    passen.“) ── Eine Sage kann je Kapitel einen Ort nennen: SAGA[k].ort(i) → { bio: [Landschaften], ziel: M => bool, n }.
    Steht das Kapitel i in der nächsten Schlacht an (Abschnitt läuft oder beginnt jetzt), kommen alle Felder der
    Kartenwahl aus diesen Landschaften (die Geschichte darf weiter springen als die Nachbarschaft), und vor einer
-   Entscheidung ist das erste Feld der Ort selbst (ziel), mit Schild. Nur die Hauptstory lenkt die Kartenwahl. */
+   Entscheidung ist das erste Feld der Ort selbst (eigener Schauplatz schau, sonst ziel), mit Schild. Nur die Hauptstory lenkt die Kartenwahl. */
 function sagaOrt(r) {
   if (!sagaOn()) return null;
   const k = Object.keys(SAGA).find(x => SAGA[x].haupt && SAGA[x].ort && !sagaZu(x));
@@ -256,8 +256,10 @@ const SAGAORT = { pool: (r, nb) => MAPS.map((_, i) => i).filter(i => !MAPS[i].si
       neu.push(j ?? i);
     }
     out = neu;
-    if (O.ziel) {
-      const z = out.find(i => O.ziel(MAPS[i])) ?? such(i => bioIn(i) && O.ziel(MAPS[i]))[0] ?? such(i => O.ziel(MAPS[i]))[0];
+    /* eigener Schauplatz der Geschichte (regSchauplatz) in passender Größe, sonst eine gewöhnliche Karte nach ziel */
+    const sp = O.schau && typeof schauIndex === 'function' ? schauIndex(O.schau, lateBattle(r, nb)) : -1;
+    if (sp >= 0 || O.ziel) {
+      const z = sp >= 0 ? sp : out.find(i => O.ziel(MAPS[i])) ?? such(i => bioIn(i) && O.ziel(MAPS[i]))[0] ?? such(i => O.ziel(MAPS[i]))[0];
       if (z !== undefined) {
         const n = out.length;
         out = [z, ...out.filter(i => i !== z)].slice(0, n);
@@ -285,5 +287,5 @@ const sagaVergessen = () => sagaStore.save({ z: sagaAlle().z || 0 });
 if (typeof regAct === 'function') regAct({ sagaReset: () => sagaVergessen() });
 REAKX.push(
   () =>
-    `<b>Sagen:</b> Manche Geschichten reichen über einen Feldzug hinaus. Jeder Feldzug erzählt höchstens einen Abschnitt jeder Sage; was dein Heer darin entscheidet, merkt sich das Spiel (in diesem Browser) und greift es im nächsten Feldzug wieder auf. Endet ein Feldzug mitten in einem Abschnitt, beginnt der nächste ihn von vorn. Es gibt ${Object.keys(SAGA).length} Sagen${Object.keys(SAGA).some(k => SAGA[k].haupt) ? ', eine davon ist die Hauptstory' : ''}.${sagaBuchHTML() ? `<br><b>Sagenbuch:</b>${sagaBuchHTML()}<button class="btn" data-a="sagaReset">Alle Sagen vergessen und neu beginnen</button>` : ''}`
+    `<b>Sagen:</b> Manche Geschichten reichen über einen Feldzug hinaus. Jeder Feldzug erzählt höchstens einen Abschnitt jeder Sage; was dein Heer darin entscheidet, merkt sich das Spiel (in diesem Browser) und greift es im nächsten Feldzug wieder auf. Endet ein Feldzug mitten in einem Abschnitt, beginnt der nächste ihn von vorn. Es gibt ${Object.keys(SAGA).length} Sagen${Object.keys(SAGA).some(k => SAGA[k].haupt) ? ', eine davon ist die Hauptstory. Ihre Entscheidungsschlachten haben eigene Schlachtfelder, die nur dort vorkommen, und in der Kartenwahl steht dann ein ★' : ''}.${sagaBuchHTML() ? `<br><b>Sagenbuch:</b>${sagaBuchHTML()}<button class="btn" data-a="sagaReset">Alle Sagen vergessen und neu beginnen</button>` : ''}`
 );

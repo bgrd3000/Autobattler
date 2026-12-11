@@ -3,7 +3,8 @@
   const chk = (c, m) => console.log((c ? 'ok ' : 'FAIL ') + m);
   const fehlt = (L, was) => chk(!L.length, was + (L.length ? ' – betrifft: ' + L.join(', ') : ''));
   chk(KARTEN.length >= 114, 'Karten angemeldet (' + KARTEN.length + ')');
-  chk(KARTEN.every((M, i) => MAPS[i] === M) && MAPS.length === KARTEN.length + 2 * Object.keys(ORTE).length, 'MAPS = angemeldete Karten, danach je Ort zwei');
+  chk(KARTEN.every((M, i) => MAPS[i] === M) && MAPS.length === KARTEN.length + 2 * Object.keys(ORTE).length + 2 * SCHAUPLATZ.length, 'MAPS = angemeldete Karten, danach je Ort zwei, dann je Schauplatz einer Geschichte zwei');
+  fehlt(SCHAUPLATZ.filter(M => !M.n || !M.d || !M.schau || !BIOME[M.bio || '']).map(M => M.n || '?'), 'jeder Schauplatz hat Name, Beschreibung, Schlüssel und Landschaft');
   fehlt(KARTEN.filter(M => !M.n || !M.d).map(M => M.n || '?'), 'jede Karte hat Name und Kurzbeschreibung');
   fehlt(KARTEN.filter(M => !BIOME[M.bio || '']).map(M => M.n), 'jede Karte liegt in einer angemeldeten Landschaft');
   fehlt(KARTEN.filter(M => M.site).map(M => M.n), 'besondere Karten stehen in ihrem Ort-Paket, nicht bei der Landschaft');

@@ -78,44 +78,45 @@ SAGA[WK] = {
 };
 /* Orte je Kapitel (Florens, 21:29: „Die Auswahl der Schlachtfelder muss zur Geschichte passen.“): Landschaften der
    Gegend und für die Entscheidung der Ort selbst. Wrack und sein Umland: Grünland und Blütenland; Korsval im Norden:
-   Winterland; Splitterwald im Westen: Herbstland; Kaalth im Osten: Steppe. Kartenmerkmale: village, ruins, marks. */
+   Winterland; Splitterwald im Westen: Herbstland; Kaalth im Osten: Steppe. schau = eigener Schauplatz der Entscheidung
+   (inhalt/schauplaetze/schauplatz-wrack.js), ziel = Ersatz aus den gewöhnlichen Karten (village, ruins, marks). */
 const wkMk = (M, k) => !!(M.marks && M.marks.some(m => m[0] === k)),
   WKGEGEND = { wrack: ['', 'bluete'], korsval: ['winter'], splitter: ['herbst'], kaalth: ['steppe', ''] },
   WKORT = {
     wk01: { g: 'wrack' },
     wk02: { g: 'wrack' },
-    wk03: { g: 'splitter', n: 'Die Karawane aus Azurell im Splitterwald', ziel: M => /wald|hain|lichtung/i.test(M.n) },
+    wk03: { g: 'splitter', schau: 'wrack-splitter', n: 'Die Karawane aus Azurell im Splitterwald', ziel: M => /wald|hain|lichtung/i.test(M.n) },
     wk11: { g: 'korsval' },
     wk12: { g: 'splitter' },
-    wk13: { g: 'kaalth', n: 'Die Grenzmühle', ziel: M => wkMk(M, 'muehle') },
+    wk13: { g: 'kaalth', schau: 'wrack-muehle', n: 'Die Grenzmühle', ziel: M => wkMk(M, 'muehle') },
     wk21: { g: 'wrack' },
     wk22: { g: 'wrack' },
     wk23: { g: 'wrack', n: 'Die Eintreiber in Wracks Umland', ziel: M => !!M.village },
     wk31: { g: 'wrack' },
     wk32: { g: 'wrack' },
-    wk33: { g: 'splitter', n: 'Die Häscher des Lichts', ziel: M => /wald|hain|lichtung/i.test(M.n) },
+    wk33: { g: 'splitter', schau: 'wrack-splitter', n: 'Die Häscher des Lichts', ziel: M => /wald|hain|lichtung/i.test(M.n) },
     wk41: { g: 'wrack' },
     wk42: { g: 'wrack' },
-    wk43: { g: 'wrack', n: 'Die Kodexwache vor dem Archiv', ziel: M => wkMk(M, 'turm') },
+    wk43: { g: 'wrack', schau: 'wrack-turm', n: 'Die Kodexwache vor dem Archiv', ziel: M => wkMk(M, 'turm') },
     wk51: { g: 'wrack' },
     wk52: { g: 'wrack' },
-    wk53: { g: 'wrack', n: 'Der Krieg der Häuser', ziel: M => wkMk(M, 'muehle') || wkMk(M, 'brunnen') },
+    wk53: { g: 'wrack', schau: 'wrack-unterstadt', n: 'Der Krieg der Häuser', ziel: M => wkMk(M, 'muehle') || wkMk(M, 'brunnen') },
     wk61: { g: 'wrack' },
     wk62: { g: 'wrack' },
-    wk63: { g: 'wrack', n: 'Die Nacht der Fälligkeit', ziel: M => !!M.village },
+    wk63: { g: 'wrack', schau: 'wrack-tor', n: 'Die Nacht der Fälligkeit', ziel: M => !!M.village },
     wk71: { g: 'wrack' },
     wk72: { g: 'wrack' },
-    wk73: { g: 'wrack', n: 'Die Lichtgarde in der Unterstadt', ziel: M => !!M.village },
+    wk73: { g: 'wrack', schau: 'wrack-unterstadt', n: 'Die Lichtgarde in der Unterstadt', ziel: M => !!M.village },
     wk81: { g: 'wrack' },
     wk82: { g: 'wrack' },
-    wk83: { g: 'wrack', n: 'Die Mauern von Wrack', ziel: M => /mauer|feste|burg/i.test(M.n) },
+    wk83: { g: 'wrack', schau: 'wrack-mauern', n: 'Die Mauern von Wrack', ziel: M => /mauer|feste|burg/i.test(M.n) },
     wk91: { g: 'wrack' },
     wk92: { g: 'wrack' },
-    wk93: { g: 'wrack', n: 'Der Prismatische Turm', ziel: M => wkMk(M, 'turm') }
+    wk93: { g: 'wrack', schau: 'wrack-turm', n: 'Der Prismatische Turm', ziel: M => wkMk(M, 'turm') }
   };
 SAGA[WK].ort = i => {
   const O = WKORT[SAGA[WK].kap[i].id];
-  return O && { bio: WKGEGEND[O.g], ziel: O.ziel, n: O.n };
+  return O && { bio: WKGEGEND[O.g], schau: O.schau, ziel: O.ziel, n: O.n };
 };
 /* Entscheidungsschlacht oder Fernbleiben (letztes Kapitel jedes Akts) */
 const wkSchlacht = (id, d) => ({

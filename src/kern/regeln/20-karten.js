@@ -4,6 +4,8 @@
    Feldzugs. Besondere Karten kommen nie in die normale Auswahl (mapPool). */
 const MAPS = [...KARTEN];
 for (const k in ORTE) MAPS.push(ORTE[k].karte, { ...JSON.parse(JSON.stringify(ORTE[k].karte)), big: 1 });
+/* Schauplätze der Geschichten (20-schauplatz-register.js) ganz hinten, mit großer Fassung */
+for (const M of SCHAUPLATZ) MAPS.push(M, { ...JSON.parse(JSON.stringify(M)), big: 1 });
 /* natürlicher formen (20-karten-natur.js), Brücken (20-bruecken.js), dann Raster → Schritte */
 MAPS.forEach(M => {
   if (typeof kartNatur === 'function') kartNatur(M);
@@ -151,6 +153,7 @@ function bakeBase(mi) {
         else if (k === 'wrack' && Math.abs(u) < z * 1.1 && Math.abs(v) < z * 0.4) t = TC.ruins;
         else if (k === 'brunnen' && rr < z * 0.6) t = TC.ruins;
         else if (k === 'statue' && rr < z * 0.45) t = TC.rubble;
+        else if (WAHRZ[k] && WAHRZ[k].ter) t = WAHRZ[k].ter(u, v, rr, z) ?? t;
         else if (k === 'pyramide') {
           /* Stufenpyramide: Terrassen als Anhöhe (fünf Stufen) */
           const m = Math.max(Math.abs(dx), Math.abs(dy)) / (z * 0.8);

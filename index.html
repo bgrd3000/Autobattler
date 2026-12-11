@@ -24998,6 +24998,459 @@ regOrt('eldunkel', {
   stimmung: { d: ['10,6,16', 0.6, 3, 14], l: [['138,107,184', 0.45, 5]], p: ['fog', ['90,70,120'], 35] }
 });
 
+/* Autobattler · Schauplätze der Geschichten und eigene Wahrzeichen (Hauptstory, Florens 11.12.: „Die Auswahl der
+   Schlachtfelder muss zur Geschichte passen.“ / „Eventuell neue Schlachtfelder bauen, die passen“).
+     regSchauplatz(M)        Schlachtfeld einer Geschichte (Felder wie regKarte, dazu schau: Schlüssel). Es kommt nie in die
+                             gewöhnliche Auswahl (site: 'saga'); die Geschichte ruft es über seinen Schlüssel auf
+                             (schauIndex). 20-karten.js hängt die Schauplätze samt großer Fassung hinter alle anderen Karten,
+                             damit die Plätze der bisherigen Karten gleich bleiben.
+     regWahrzeichen(k, W)    neues Wahrzeichen für marks: [k, x, y, z, Drehung°]
+                               ter(u, v, rr, z)  Geländeart an dieser Stelle (TC.*) oder undefined; u/v in der Drehung
+                               draw(z, H)        Bild in Draufsicht, H = Zeichenhilfen aus paintMarks (41-board-gelaende.js)
+   Inhalt: src/inhalt/schauplaetze/. */
+const SCHAUPLATZ = [],
+  WAHRZ = {};
+function regSchauplatz(M) {
+  SCHAUPLATZ.push({ site: 'saga', ...M });
+}
+function regWahrzeichen(k, W) {
+  WAHRZ[k] = W;
+}
+/* MAPS-Platz eines Schauplatzes; big = große Fassung fürs letzte Drittel des Feldzugs */
+const schauIndex = (k, big) => MAPS.findIndex(M => M.schau === k && !!M.big === !!big);
+
+/* Autobattler · Bausteine der Gildenstadt Wrack (Hauptstory „Das Gold von Wrack“, Florens 11.12.: neue Bausteine für die
+   Stadt statt Ruinen). Wahrzeichen über regWahrzeichen (20-schauplatz-register.js), Draufsicht wie alle Wahrzeichen:
+   Licht von oben links, Schatten nach unten rechts. Maße in Schritten, z = halbe Länge (Mauer, Tor) oder Radius.
+     stadtmauer   gerade Mauer mit Zinnen und Wehrgang, Länge 2z (Drehung für schräge Stücke), Deckung wie Ruinen
+     bresche      eingestürzte Stelle: Schutt über der Mauer, man kommt durch (Geröll)
+     stadttor     Torhaus mit zwei Türmen und offenem Tor; der Durchgang ist frei
+     mauerturm    runder Mauerturm mit Kegeldach
+     prismaturm   der Prismatische Turm: weißer Achteckturm, oben das Prisma mit der Flamme
+     halle_*      Gildenhäuser: ordinal (Schiefer, Siegel), kontor (Ziegel, Kisten), formarch (Säulen), glas (Glasdach)
+     haeuser      Häuserblock, zwei Reihen Rücken an Rücken (Fachwerk, verschiedene Dächer)
+     strasse      gepflasterte Straße, Länge 2z; macht das Gelände frei
+     platz        gepflasterter Platz; macht das Gelände darunter frei */
+{
+  const STEIN = '#d6cfbd',
+    STEIN_D = '#bdb4a0',
+    STEIN_H = '#e8e2d3',
+    /* Walmdach in Draufsicht: vier Flächen, oben hell, unten dunkel */
+    walm = (H, w, h, C, first) => {
+      const a = w / 2,
+        b = h / 2,
+        f = Math.min(a, b) * 0.9,
+        { poly } = H;
+      poly([[-a, -b], [a, -b], [a - f, -b + f], [-a + f, -b + f]], C[0], H.INK, 0.06);
+      poly([[a, -b], [a, b], [a - f, b - f], [a - f, -b + f]], C[1], H.INK, 0.06);
+      poly([[-a, b], [a, b], [a - f, b - f], [-a + f, b - f]], C[2], H.INK, 0.06);
+      poly([[-a, -b], [-a, b], [-a + f, b - f], [-a + f, -b + f]], C[3], H.INK, 0.06);
+      if (a !== b) {
+        H.g.strokeStyle = 'rgba(30,22,14,.7)';
+        H.g.lineWidth = H.P(0.08);
+        H.g.beginPath();
+        a > b ? (H.g.moveTo(H.P(-a + f), 0), H.g.lineTo(H.P(a - f), 0)) : (H.g.moveTo(0, H.P(-b + f)), H.g.lineTo(0, H.P(b - f)));
+        H.g.stroke();
+      }
+      if (first) for (let k = 0; k < 2 * a - 0.6; k += 0.9) H.rect(-a + 0.45 + k, -b + 0.18, 0.5, 0.08, 'rgba(255,255,255,.18)');
+    },
+    DACH = {
+      schiefer: ['#7d8996', '#5f6a76', '#4b545e', '#6d7884'],
+      ziegel: ['#b4593e', '#97462f', '#7c3824', '#a65036'],
+      sand: ['#d9c49a', '#c2ab80', '#a99268', '#cdb78e'],
+      glas: ['rgba(170,214,224,.9)', 'rgba(126,178,192,.9)', 'rgba(96,146,162,.9)', 'rgba(150,198,210,.9)'],
+      braun: ['#8a6a4a', '#71543a', '#5c432e', '#7d6044'],
+      gruen: ['#6f8a6a', '#5a7356', '#485d45', '#647e60']
+    };
+
+  regWahrzeichen('stadtmauer', {
+    ter: (u, v, rr, z) => (Math.abs(u) < z && Math.abs(v) < 1.3 ? TC.ruins : undefined),
+    draw(z, H) {
+      const { rect, shadow } = H,
+        T = 2.2;
+      shadow(() => rect(0, 0, 2 * z, T, 'rgba(20,14,8,.4)'), 0.6, 0.9);
+      rect(0, 0, 2 * z, T, STEIN, H.INK, 0.12);
+      rect(0, 0.1, 2 * z - 0.3, T * 0.42, STEIN_D);
+      /* Fugen im Wehrgang */
+      for (let x = -z + 0.6; x < z - 0.3; x += 1.2) rect(x, 0.1, 0.06, T * 0.42, 'rgba(90,76,56,.35)');
+      /* Zinnen außen (Feindseite oben), Brüstung innen */
+      for (let x = -z + 0.45; x < z - 0.2; x += 0.9) rect(x, -T / 2 + 0.3, 0.55, 0.45, STEIN_H, H.INK, 0.05);
+      rect(0, T / 2 - 0.2, 2 * z - 0.2, 0.25, STEIN_H, 'rgba(30,22,14,.5)', 0.04);
+    }
+  });
+
+  regWahrzeichen('bresche', {
+    ter: (u, v, rr, z) => (rr < z ? TC.rubble : undefined),
+    draw(z, H) {
+      const { circ, rect } = H;
+      /* die Lücke in der Mauer: Erde und Mauerstümpfe an beiden Seiten */
+      H.poly([[-z * 0.7, -1.3], [z * 0.75, -1.3], [z * 0.9, 1.3], [-z * 0.85, 1.3]], '#8c7c60', H.INK, 0.06);
+      circ(0, 0.4, z * 0.95, 'rgba(110,96,74,.55)');
+      for (let k = 0; k < 16; k++) {
+        const a = k * 2.4,
+          d = z * (0.15 + ((k * 37) % 10) / 13);
+        rect(Math.cos(a) * d, Math.sin(a) * d * 0.8 + 0.3, 0.5 + (k % 3) * 0.2, 0.4 + (k % 2) * 0.2, k % 3 ? STEIN : STEIN_D, H.INK, 0.05);
+      }
+    }
+  });
+
+  regWahrzeichen('mauerturm', {
+    ter: (u, v, rr, z) => (rr < z * 0.9 ? TC.ruins : undefined),
+    draw(z, H) {
+      const { circ, poly, shadow } = H,
+        r = z * 0.85;
+      shadow(() => circ(0, 0, r, 'rgba(20,14,8,.42)'), 0.9, 1.2);
+      circ(0, 0, r, STEIN, H.INK, 0.12);
+      /* Kegeldach aus acht Flächen, Spitze mit Fahnenstange */
+      const C = DACH.schiefer;
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4,
+          b = a + Math.PI / 4,
+          q = r * 0.86;
+        poly([[0, 0], [Math.cos(a) * q, Math.sin(a) * q], [Math.cos(b) * q, Math.sin(b) * q]], C[[0, 1, 1, 2, 2, 3, 3, 0][k]], H.INK, 0.05);
+      }
+      circ(0, 0, 0.22, '#c8a040', H.INK, 0.05);
+    }
+  });
+
+  regWahrzeichen('stadttor', {
+    /* Türme seitlich, Durchgang in der Mitte frei (auch wenn eine Mauer darunter liegt) */
+    ter: (u, v, rr, z) => {
+      const s = z * 0.36;
+      if (Math.abs(v) > s + 0.4) return undefined;
+      if (Math.abs(u) < z * 0.22) return TC.plain;
+      return Math.abs(u) < z ? TC.ruins : undefined;
+    },
+    draw(z, H) {
+      const { rect, poly, circ, shadow, g, P } = H,
+        s = z * 0.36,
+        tx = z * 0.62;
+      /* Straße durchs Tor */
+      rect(0, 0, z * 0.42, 2 * s + 3, '#a8977a', 'rgba(90,70,40,.4)', 0.06);
+      for (let y = -s - 1.2; y < s + 1.4; y += 0.7) rect(((y * 7) % 3) * 0.1, y, z * 0.4, 0.05, 'rgba(80,64,44,.3)');
+      /* offene Torflügel */
+      poly([[-z * 0.2, -s * 0.2], [-z * 0.2, -s * 0.2 + 0.25], [-z * 0.05, s * 0.35], [-z * 0.02, s * 0.3]], '#5a3a20', H.INK, 0.05);
+      poly([[z * 0.2, -s * 0.2], [z * 0.2, -s * 0.2 + 0.25], [z * 0.05, s * 0.35], [z * 0.02, s * 0.3]], '#5a3a20', H.INK, 0.05);
+      /* Wehrgang über dem Tor */
+      shadow(() => rect(0, -s * 0.55, z * 0.5, 1, 'rgba(20,14,8,.4)'), 0.4, 0.6);
+      rect(0, -s * 0.55, z * 0.5, 1, STEIN_D, H.INK, 0.08);
+      for (let x = -z * 0.2; x <= z * 0.21; x += 0.8) rect(x, -s * 0.55 - 0.32, 0.45, 0.35, STEIN_H, H.INK, 0.04);
+      /* zwei Tortürme mit Walmdach */
+      for (const sx of [-1, 1]) {
+        const x = sx * tx;
+        g.save();
+        g.translate(P(x), 0);
+        shadow(() => rect(0, 0, z * 0.76, 2 * s, 'rgba(20,14,8,.42)'), 0.9, 1.3);
+        rect(0, 0, z * 0.76, 2 * s, STEIN, H.INK, 0.12);
+        walm(H, z * 0.64, 2 * s - 0.8, DACH.schiefer, 1);
+        circ(0, 0, 0.18, '#c8a040', H.INK, 0.04);
+        g.restore();
+      }
+    }
+  });
+
+  regWahrzeichen('prismaturm', {
+    ter: (u, v, rr, z) => (rr < z * 0.78 ? TC.ruins : undefined),
+    draw(z, H) {
+      const { circ, poly, shadow } = H,
+        oct = (r, ph = Math.PI / 8) => [...Array(8)].map((_, k) => [Math.cos(ph + (k * Math.PI) / 4) * r, Math.sin(ph + (k * Math.PI) / 4) * r]);
+      /* Lichtschein auf dem Boden */
+      circ(0, 0, z * 1.25, 'rgba(255,236,190,.18)');
+      shadow(() => poly(oct(z * 0.78), 'rgba(20,14,8,.45)'), 1.6, 2.2);
+      poly(oct(z * 0.78), STEIN_D, H.INK, 0.12);
+      poly(oct(z * 0.68), STEIN, H.INK, 0.08);
+      poly(oct(z * 0.52), STEIN_H, H.INK, 0.08);
+      /* sechs Feuerschalen der Flammenhüterinnen auf dem Umgang */
+      for (let k = 0; k < 6; k++) {
+        const a = -Math.PI / 2 + (k * Math.PI) / 3;
+        circ(Math.cos(a) * z * 0.6, Math.sin(a) * z * 0.6, 0.38, '#5a4a3a', H.INK, 0.05);
+        circ(Math.cos(a) * z * 0.6, Math.sin(a) * z * 0.6, 0.22, k === 5 ? '#b89a7a' : '#ffb040');
+      }
+      /* das Prisma: sechs Facetten in den Farben des Lichts */
+      const F = ['rgba(255,110,110,.9)', 'rgba(255,190,90,.9)', 'rgba(250,240,120,.9)', 'rgba(130,220,140,.9)', 'rgba(120,170,255,.9)', 'rgba(190,130,240,.9)'],
+        r = z * 0.32;
+      for (let k = 0; k < 6; k++) {
+        const a = -Math.PI / 2 + (k * Math.PI) / 3,
+          b = a + Math.PI / 3;
+        poly([[0, 0], [Math.cos(a) * r, Math.sin(a) * r], [Math.cos(b) * r, Math.sin(b) * r]], F[k], 'rgba(255,255,255,.7)', 0.05);
+      }
+      circ(0, 0, r * 0.32, '#fffbe8', '#ffe08a', 0.06);
+    }
+  });
+
+  /* Gildenhäuser: Haus mit Walmdach, je Gilde Dach und Beiwerk */
+  const halle = (dach, extra) => ({
+    ter: (u, v, rr, z) => (Math.abs(u) < z - 1 && Math.abs(v) < z * 0.6 - 1 ? TC.village : undefined),
+    draw(z, H) {
+      const w = 2 * z,
+        h = z * 1.2;
+      H.shadow(() => H.rect(0, 0, w, h, 'rgba(20,14,8,.42)'), 0.9, 1.2);
+      H.rect(0, 0, w + 0.3, h + 0.3, STEIN_D, H.INK, 0.1);
+      walm(H, w, h, DACH[dach], 1);
+      extra(z, H, w, h);
+    }
+  });
+  regWahrzeichen(
+    'halle_ordinal',
+    halle('schiefer', (z, H, w, h) => {
+      /* Siegel der Ordinalisten auf dem First, Schreibstuben als Anbau */
+      H.circ(0, 0, z * 0.2, '#c8a040', H.INK, 0.06);
+      H.rect(0, 0, z * 0.22, 0.08, '#6a5020');
+      H.rect(0, 0, 0.08, z * 0.22, '#6a5020');
+      H.rect(-w / 2 - 0.9, h * 0.15, 1.6, h * 0.5, STEIN, H.INK, 0.08);
+      H.rect(-w / 2 - 0.9, h * 0.15, 1.2, h * 0.36, DACH.schiefer[0], H.INK, 0.04);
+    })
+  );
+  regWahrzeichen(
+    'halle_kontor',
+    halle('ziegel', (z, H, w, h) => {
+      /* Lagerhof mit Kisten und Säcken vor dem Haus */
+      for (let k = 0; k < 5; k++) {
+        const x = -w / 2 + 1 + k * 1.1;
+        H.rect(x, h / 2 + 1, 0.8, 0.8, '#9a7244', H.INK, 0.05);
+        H.rect(x, h / 2 + 1, 0.8, 0.12, '#6e4e2c');
+      }
+      for (let k = 0; k < 3; k++) H.circ(w / 2 - 1 - k * 0.8, h / 2 + 1.1, 0.38, '#d8c8a0', H.INK, 0.05);
+      H.rect(w / 2 - 0.9, -h / 2 + 0.7, 0.6, 0.6, '#6a5a4a', H.INK, 0.04);
+    })
+  );
+  regWahrzeichen(
+    'halle_formarch',
+    halle('sand', (z, H, w, h) => {
+      /* Säulenreihe vorn, Zirkel als Zeichen der Baumeister */
+      for (let x = -w / 2 + 0.6; x < w / 2 - 0.3; x += 1.1) H.circ(x, h / 2 + 0.55, 0.3, STEIN_H, H.INK, 0.05);
+      H.circ(0, -h * 0.12, z * 0.16, null, '#5a4630', 0.1);
+      H.poly([[0, -h * 0.3], [-z * 0.16, h * 0.08], [z * 0.16, h * 0.08]], null, '#5a4630', 0.08);
+    })
+  );
+  regWahrzeichen(
+    'halle_glas',
+    halle('glas', (z, H, w, h) => {
+      /* Glasdach in Feldern, Lichtpunkte, Ofen der Glasmacher */
+      for (let x = -w / 2 + 1; x < w / 2 - 0.5; x += 1) H.rect(x, 0, 0.05, h - 0.6, 'rgba(60,90,100,.5)');
+      for (let k = 0; k < 5; k++) H.circ(-w / 3 + k * (w / 6), -h / 4 + (k % 2) * (h / 2), 0.14, '#ffffff');
+      H.circ(w / 2 + 0.9, 0, 0.8, '#8a7a6a', H.INK, 0.08);
+      H.circ(w / 2 + 0.9, 0, 0.4, '#ff9a30');
+    })
+  );
+
+  /* Häuserblock: zwei Reihen eng gebauter Häuser Rücken an Rücken, verschieden breit, verschiedene Dächer, Schornsteine.
+     Das Gelände (Dorf) liegt nur unter den Dächern, damit die gewöhnlichen Dorfhäuser darunter verdeckt bleiben. */
+  const BLOCK = 2.8;
+  regWahrzeichen('haeuser', {
+    ter: (u, v, rr, z) => (Math.abs(u) < z - 1 && Math.abs(v) < BLOCK - 1 ? TC.village : undefined),
+    draw(z, H) {
+      const F = [DACH.ziegel, DACH.braun, DACH.schiefer, DACH.ziegel, DACH.gruen, DACH.braun, DACH.ziegel];
+      H.shadow(() => H.rect(0, 0, 2 * z, 2 * BLOCK, 'rgba(20,14,8,.4)'), 0.8, 1.1);
+      for (const sy of [-1, 1]) {
+        let x = -z,
+          k = sy > 0 ? 3 : 0;
+        while (x < z - 0.5) {
+          const bw = Math.min(z - x, 1.8 + ((k * 7 + Math.round(z * 3)) % 5) * 0.35),
+            tief = BLOCK - (k % 3) * 0.25,
+            cx = x + bw / 2,
+            cy = (sy * tief) / 2;
+          H.g.save();
+          H.g.translate(H.P(cx), H.P(cy));
+          H.rect(0, 0, bw, tief, '#cbbfa6', H.INK, 0.08);
+          walm(H, bw - 0.12, tief - 0.12, F[(k * 3 + 1) % F.length]);
+          if (k % 3 !== 1) H.rect(bw * 0.22, -tief * 0.22, 0.34, 0.34, '#7a6a5a', H.INK, 0.04);
+          H.g.restore();
+          x += bw;
+          k++;
+        }
+      }
+    }
+  });
+
+  /* gepflasterte Straße, Länge 2z, Breite 2,6 Schritt; macht das Gelände darunter frei */
+  regWahrzeichen('strasse', {
+    ter: (u, v, rr, z) => (Math.abs(u) < z && Math.abs(v) < 1.3 ? TC.plain : undefined),
+    draw(z, H) {
+      H.rect(0, 0, 2 * z, 2.6, '#b3a68c', 'rgba(90,76,56,.45)', 0.08);
+      for (let x = -z + 0.5; x < z; x += 0.7) H.rect(x, ((x * 13) % 2 > 1 ? 0.35 : -0.35), 0.05, 1.2, 'rgba(100,84,62,.3)');
+      H.rect(0, 0, 2 * z - 0.1, 0.05, 'rgba(100,84,62,.3)');
+    }
+  });
+
+  regWahrzeichen('platz', {
+    ter: (u, v, rr, z) => (Math.abs(u) < z && Math.abs(v) < z ? TC.plain : undefined),
+    draw(z, H) {
+      H.rect(0, 0, 2 * z, 2 * z, '#bfb39a', 'rgba(90,76,56,.5)', 0.1);
+      for (let x = -z + 0.8; x < z; x += 0.8) H.rect(x, 0, 0.04, 2 * z - 0.1, 'rgba(110,94,70,.28)');
+      for (let y = -z + 0.8; y < z; y += 0.8) H.rect(0, y, 2 * z - 0.1, 0.04, 'rgba(110,94,70,.28)');
+    }
+  });
+}
+
+/* Autobattler · Schauplätze der Hauptstory „Das Gold von Wrack“ (Florens 11.12.: Schlachtfelder passend zur Geschichte,
+   neue Bausteine für die Stadt). regSchauplatz (20-schauplatz-register.js): nie in der gewöhnlichen Auswahl, die
+   Geschichte setzt sie über schau (WKORT in inhalt/ereignisse/33-saga-wrack.js). Bausteine: wahrzeichen-stadt.js.
+   Raster 80 × 100, Gegner oben, eigenes Heer unten. Die Marken werden in ihrer Reihenfolge gemalt und ins Gelände
+   gelegt: erst Mauern und Plätze, dann Tore, Breschen und Häuser darüber. */
+
+/* Vor dem Haupttor: Stadtmauer hinter dem Gegner, Vorstadt mit Zollhaus, davor Felder (Akt I, Eintreiber im Umland) */
+regSchauplatz({
+  schau: 'wrack-tor',
+  n: 'Das Tor von Wrack',
+  nd: 'dem Tor von Wrack',
+  d: 'Vor dem Haupttor der Gildenstadt. Hinter dem Gegner steht die weiße Mauer mit ihren Türmen, davor liegen Zollhaus, Vorstadt und ein Marktplatz. Weiter unten Felder und Hecken.',
+  marks: [
+    ['haeuser', 11, 1, 10],
+    ['haeuser', 69, 1, 10],
+    ['strasse', 40, 13, 6, 90],
+    ['strasse', 40, 33, 9, 90],
+    ['strasse', 52, 22, 9],
+    ['stadtmauer', 16.5, 6, 16.5],
+    ['stadtmauer', 63.5, 6, 16.5],
+    ['stadttor', 40, 6, 8],
+    ['mauerturm', 4, 6.5, 2.4],
+    ['mauerturm', 22, 6.5, 2.4],
+    ['mauerturm', 58, 6.5, 2.4],
+    ['mauerturm', 76, 6.5, 2.4],
+    ['platz', 40, 22, 4.5],
+    ['brunnen', 40, 22, 2.2],
+    ['halle_kontor', 24, 21, 5],
+    ['haeuser', 58, 16, 6],
+    ['haeuser', 58, 28, 6],
+    ['haeuser', 33, 34, 4, 90],
+    ['haeuser', 14, 33, 5]
+  ],
+  fields: [
+    [12, 64, 11, 8],
+    [62, 66, 11, 8]
+  ],
+  hedges: [
+    [6, 52, 30, 52],
+    [50, 52, 74, 52]
+  ],
+  forest: [
+    [6, 88, 5],
+    [74, 86, 4]
+  ]
+});
+
+/* Die Unterstadt: enge Häuserzeilen um einen Platz, Gassen dazwischen (Akt VII Lichtgarde, Nacht der Fälligkeit) */
+regSchauplatz({
+  schau: 'wrack-unterstadt',
+  n: 'Die Unterstadt von Wrack',
+  nd: 'der Unterstadt von Wrack',
+  d: 'Fachwerkhäuser stehen dicht an dicht, dazwischen Gassen, Höfe und Gärten. In der Mitte liegt ein Platz mit Brunnen. Reiterei hat es hier schwer.',
+  marks: [
+    ['strasse', 40, 50, 40],
+    ['strasse', 40, 50, 30, 90],
+    ['platz', 40, 50, 7],
+    ['brunnen', 40, 50, 2.2],
+    ...mirM(
+      ['haeuser', 14, 28, 9],
+      ['haeuser', 14, 39, 9],
+      ['haeuser', 30, 34, 4, 90],
+      ['haeuser', 58, 24, 9],
+      ['haeuser', 70, 38, 6],
+      ['halle_kontor', 56, 38, 4]
+    )
+  ],
+  fields: [
+    [8, 86, 8, 5],
+    [64, 9, 8, 5]
+  ],
+  forest: [
+    [72, 84, 3],
+    [8, 16, 3]
+  ]
+});
+
+/* Die Mauern: die Stadtmauer quer übers Feld, ein Tor und zwei Breschen (Akt IX, die Belagerung) */
+regSchauplatz({
+  schau: 'wrack-mauern',
+  n: 'Die Mauern von Wrack',
+  nd: 'den Mauern von Wrack',
+  d: 'Die Stadtmauer läuft quer über das Feld. Durch das Tor in der Mitte und zwei frische Breschen kommt man auf die andere Seite. Hinter der Mauer stehen Häuser, davor das Lager der Belagerer.',
+  marks: [
+    ['stadtmauer', 20, 50, 20],
+    ['stadtmauer', 60, 50, 20],
+    ['stadttor', 40, 50, 7],
+    ['bresche', 16, 50, 3],
+    ['bresche', 64, 50, 3],
+    ['mauerturm', 4, 50.5, 2.6],
+    ['mauerturm', 28, 50.5, 2.6],
+    ['mauerturm', 52, 50.5, 2.6],
+    ['mauerturm', 76, 50.5, 2.6],
+    ['haeuser', 14, 38, 7],
+    ['haeuser', 64, 36, 6],
+    ['halle_ordinal', 40, 32, 5],
+    ['haeuser', 30, 24, 5],
+    ['statue', 30, 60, 1.5],
+    ['statue', 50, 60, 1.5]
+  ],
+  rubble: [
+    [14, 56, 3],
+    [66, 56, 3]
+  ],
+  village: [[20, 80, 4]],
+  fields: [[56, 74, 12, 8]],
+  hedges: [[48, 66, 76, 66]],
+  forest: [[8, 92, 4]]
+});
+
+/* Der Prismatische Turm im Gildenviertel: der Turm auf dem großen Platz, um ihn die Häuser der Gilden
+   (Akt IV Archiv, Akt VI Krieg der Häuser, Akt X die Flamme) */
+regSchauplatz({
+  schau: 'wrack-turm',
+  n: 'Der Prismatische Turm',
+  nd: 'dem Prismatischen Turm',
+  d: 'Der weiße Turm der Luminarchen steht auf dem großen Platz von Wrack. Ringsum liegen die Häuser der Gilden: Ordinalisten, Formarchen, Gläserne und das Kontor.',
+  marks: [
+    ['strasse', 40, 50, 40],
+    ['strasse', 40, 50, 50, 90],
+    ['platz', 40, 50, 12],
+    ['prismaturm', 40, 50, 6.5],
+    ['statue', 30, 50, 1.4],
+    ['statue', 50, 50, 1.4],
+    ['halle_ordinal', 20, 32, 6],
+    ['halle_glas', 60, 32, 5.5],
+    ['halle_formarch', 20, 68, 5.5],
+    ['halle_kontor', 60, 68, 6],
+    ...mirM(['haeuser', 16, 14, 9], ['haeuser', 64, 16, 9], ['haeuser', 33, 17, 4, 90])
+  ],
+  forest: mir([6, 42, 3])
+});
+
+/* Die Grenzmühle zwischen Wrack und Kaalth: Steppe, die Mühle auf einem flachen Hügel, Grenzsteine (Akt II) */
+regSchauplatz({
+  schau: 'wrack-muehle',
+  n: 'Die Grenzmühle',
+  nd: 'der Grenzmühle',
+  bio: 'steppe',
+  d: 'Die Mühle steht auf einem flachen Hügel an der Grenze zwischen Wrack und Kaalth. Eine Reihe alter Grenzsteine zieht sich quer durch die Felder.',
+  hills: [[40, 50, 7, 0.7, 1.5, 10]],
+  marks: [
+    ['muehle', 40, 49, 5],
+    ['obelisk', 12, 50, 1.4],
+    ['obelisk', 26, 51, 1.4],
+    ['obelisk', 56, 49, 1.4],
+    ['obelisk', 70, 50, 1.4]
+  ],
+  fields: mir([10, 30, 12, 9], [56, 26, 10, 8]),
+  village: mir([26, 22, 4]),
+  hedges: mirL([4, 38, 24, 38]),
+  forest: [[8, 88, 4]]
+});
+
+/* Der Splitterwald: dichter Wald zwischen den Trümmern einer älteren Stadt, Kristallsplitter im Boden
+   (Akt I Karawane, Akt III Häscher des Lichts) */
+regSchauplatz({
+  schau: 'wrack-splitter',
+  n: 'Der Splitterwald',
+  nd: 'dem Splitterwald',
+  bio: 'herbst',
+  d: 'Ein alter Wald westlich von Wrack. Zwischen den Bäumen liegen die Trümmer einer Stadt, die älter ist als Wrack, und aus dem Boden ragen Kristallsplitter. Hier leben die Verbannten.',
+  forest: mir([12, 24, 9], [44, 30, 7], [70, 16, 6], [8, 52, 5]),
+  ruins: mir([30, 42, 4], [58, 40, 3.5], [20, 12, 3]),
+  marks: [['tempel', 40, 50, 4, 12], ...mirM(['kristall', 26, 50, 2], ['kristall', 60, 24, 1.8], ['statue', 50, 40, 1.4])],
+  rubble: mir([66, 46, 3])
+});
+
 /* Autobattler · Natürlicher Kartenaufbau (Florens 5.12., Ideenliste Prio 10 „Karten-Review“ – MC: Flüsse, Symmetrie
    lockern, Wälder und Hügel, Felder und Dörfer; „Regel für alle Karten“).
    kartNatur(M) formt jede Karte beim Zusammenstellen (20-karten.js, vor mapScale, Raster 80 × 100) – die Kartendaten in
@@ -25309,6 +25762,8 @@ function aufBruecke(R, x, y) {
    Feldzugs. Besondere Karten kommen nie in die normale Auswahl (mapPool). */
 const MAPS = [...KARTEN];
 for (const k in ORTE) MAPS.push(ORTE[k].karte, { ...JSON.parse(JSON.stringify(ORTE[k].karte)), big: 1 });
+/* Schauplätze der Geschichten (20-schauplatz-register.js) ganz hinten, mit großer Fassung */
+for (const M of SCHAUPLATZ) MAPS.push(M, { ...JSON.parse(JSON.stringify(M)), big: 1 });
 /* natürlicher formen (20-karten-natur.js), Brücken (20-bruecken.js), dann Raster → Schritte */
 MAPS.forEach(M => {
   if (typeof kartNatur === 'function') kartNatur(M);
@@ -25456,6 +25911,7 @@ function bakeBase(mi) {
         else if (k === 'wrack' && Math.abs(u) < z * 1.1 && Math.abs(v) < z * 0.4) t = TC.ruins;
         else if (k === 'brunnen' && rr < z * 0.6) t = TC.ruins;
         else if (k === 'statue' && rr < z * 0.45) t = TC.rubble;
+        else if (WAHRZ[k] && WAHRZ[k].ter) t = WAHRZ[k].ter(u, v, rr, z) ?? t;
         else if (k === 'pyramide') {
           /* Stufenpyramide: Terrassen als Anhöhe (fünf Stufen) */
           const m = Math.max(Math.abs(dx), Math.abs(dy)) / (z * 0.8);
@@ -40016,7 +40472,7 @@ hookOn('battle', r => {
    passen.“) ── Eine Sage kann je Kapitel einen Ort nennen: SAGA[k].ort(i) → { bio: [Landschaften], ziel: M => bool, n }.
    Steht das Kapitel i in der nächsten Schlacht an (Abschnitt läuft oder beginnt jetzt), kommen alle Felder der
    Kartenwahl aus diesen Landschaften (die Geschichte darf weiter springen als die Nachbarschaft), und vor einer
-   Entscheidung ist das erste Feld der Ort selbst (ziel), mit Schild. Nur die Hauptstory lenkt die Kartenwahl. */
+   Entscheidung ist das erste Feld der Ort selbst (eigener Schauplatz schau, sonst ziel), mit Schild. Nur die Hauptstory lenkt die Kartenwahl. */
 function sagaOrt(r) {
   if (!sagaOn()) return null;
   const k = Object.keys(SAGA).find(x => SAGA[x].haupt && SAGA[x].ort && !sagaZu(x));
@@ -40051,8 +40507,10 @@ const SAGAORT = { pool: (r, nb) => MAPS.map((_, i) => i).filter(i => !MAPS[i].si
       neu.push(j ?? i);
     }
     out = neu;
-    if (O.ziel) {
-      const z = out.find(i => O.ziel(MAPS[i])) ?? such(i => bioIn(i) && O.ziel(MAPS[i]))[0] ?? such(i => O.ziel(MAPS[i]))[0];
+    /* eigener Schauplatz der Geschichte (regSchauplatz) in passender Größe, sonst eine gewöhnliche Karte nach ziel */
+    const sp = O.schau && typeof schauIndex === 'function' ? schauIndex(O.schau, lateBattle(r, nb)) : -1;
+    if (sp >= 0 || O.ziel) {
+      const z = sp >= 0 ? sp : out.find(i => O.ziel(MAPS[i])) ?? such(i => bioIn(i) && O.ziel(MAPS[i]))[0] ?? such(i => O.ziel(MAPS[i]))[0];
       if (z !== undefined) {
         const n = out.length;
         out = [z, ...out.filter(i => i !== z)].slice(0, n);
@@ -40080,7 +40538,7 @@ const sagaVergessen = () => sagaStore.save({ z: sagaAlle().z || 0 });
 if (typeof regAct === 'function') regAct({ sagaReset: () => sagaVergessen() });
 REAKX.push(
   () =>
-    `<b>Sagen:</b> Manche Geschichten reichen über einen Feldzug hinaus. Jeder Feldzug erzählt höchstens einen Abschnitt jeder Sage; was dein Heer darin entscheidet, merkt sich das Spiel (in diesem Browser) und greift es im nächsten Feldzug wieder auf. Endet ein Feldzug mitten in einem Abschnitt, beginnt der nächste ihn von vorn. Es gibt ${Object.keys(SAGA).length} Sagen${Object.keys(SAGA).some(k => SAGA[k].haupt) ? ', eine davon ist die Hauptstory' : ''}.${sagaBuchHTML() ? `<br><b>Sagenbuch:</b>${sagaBuchHTML()}<button class="btn" data-a="sagaReset">Alle Sagen vergessen und neu beginnen</button>` : ''}`
+    `<b>Sagen:</b> Manche Geschichten reichen über einen Feldzug hinaus. Jeder Feldzug erzählt höchstens einen Abschnitt jeder Sage; was dein Heer darin entscheidet, merkt sich das Spiel (in diesem Browser) und greift es im nächsten Feldzug wieder auf. Endet ein Feldzug mitten in einem Abschnitt, beginnt der nächste ihn von vorn. Es gibt ${Object.keys(SAGA).length} Sagen${Object.keys(SAGA).some(k => SAGA[k].haupt) ? ', eine davon ist die Hauptstory. Ihre Entscheidungsschlachten haben eigene Schlachtfelder, die nur dort vorkommen, und in der Kartenwahl steht dann ein ★' : ''}.${sagaBuchHTML() ? `<br><b>Sagenbuch:</b>${sagaBuchHTML()}<button class="btn" data-a="sagaReset">Alle Sagen vergessen und neu beginnen</button>` : ''}`
 );
 
 /* Autobattler · Hauptstory „Das Gold von Wrack“ (Florens, 11.12.: 19:07 „es geht um den aufstieg eines chaosgottes
@@ -40163,44 +40621,45 @@ SAGA[WK] = {
 };
 /* Orte je Kapitel (Florens, 21:29: „Die Auswahl der Schlachtfelder muss zur Geschichte passen.“): Landschaften der
    Gegend und für die Entscheidung der Ort selbst. Wrack und sein Umland: Grünland und Blütenland; Korsval im Norden:
-   Winterland; Splitterwald im Westen: Herbstland; Kaalth im Osten: Steppe. Kartenmerkmale: village, ruins, marks. */
+   Winterland; Splitterwald im Westen: Herbstland; Kaalth im Osten: Steppe. schau = eigener Schauplatz der Entscheidung
+   (inhalt/schauplaetze/schauplatz-wrack.js), ziel = Ersatz aus den gewöhnlichen Karten (village, ruins, marks). */
 const wkMk = (M, k) => !!(M.marks && M.marks.some(m => m[0] === k)),
   WKGEGEND = { wrack: ['', 'bluete'], korsval: ['winter'], splitter: ['herbst'], kaalth: ['steppe', ''] },
   WKORT = {
     wk01: { g: 'wrack' },
     wk02: { g: 'wrack' },
-    wk03: { g: 'splitter', n: 'Die Karawane aus Azurell im Splitterwald', ziel: M => /wald|hain|lichtung/i.test(M.n) },
+    wk03: { g: 'splitter', schau: 'wrack-splitter', n: 'Die Karawane aus Azurell im Splitterwald', ziel: M => /wald|hain|lichtung/i.test(M.n) },
     wk11: { g: 'korsval' },
     wk12: { g: 'splitter' },
-    wk13: { g: 'kaalth', n: 'Die Grenzmühle', ziel: M => wkMk(M, 'muehle') },
+    wk13: { g: 'kaalth', schau: 'wrack-muehle', n: 'Die Grenzmühle', ziel: M => wkMk(M, 'muehle') },
     wk21: { g: 'wrack' },
     wk22: { g: 'wrack' },
     wk23: { g: 'wrack', n: 'Die Eintreiber in Wracks Umland', ziel: M => !!M.village },
     wk31: { g: 'wrack' },
     wk32: { g: 'wrack' },
-    wk33: { g: 'splitter', n: 'Die Häscher des Lichts', ziel: M => /wald|hain|lichtung/i.test(M.n) },
+    wk33: { g: 'splitter', schau: 'wrack-splitter', n: 'Die Häscher des Lichts', ziel: M => /wald|hain|lichtung/i.test(M.n) },
     wk41: { g: 'wrack' },
     wk42: { g: 'wrack' },
-    wk43: { g: 'wrack', n: 'Die Kodexwache vor dem Archiv', ziel: M => wkMk(M, 'turm') },
+    wk43: { g: 'wrack', schau: 'wrack-turm', n: 'Die Kodexwache vor dem Archiv', ziel: M => wkMk(M, 'turm') },
     wk51: { g: 'wrack' },
     wk52: { g: 'wrack' },
-    wk53: { g: 'wrack', n: 'Der Krieg der Häuser', ziel: M => wkMk(M, 'muehle') || wkMk(M, 'brunnen') },
+    wk53: { g: 'wrack', schau: 'wrack-unterstadt', n: 'Der Krieg der Häuser', ziel: M => wkMk(M, 'muehle') || wkMk(M, 'brunnen') },
     wk61: { g: 'wrack' },
     wk62: { g: 'wrack' },
-    wk63: { g: 'wrack', n: 'Die Nacht der Fälligkeit', ziel: M => !!M.village },
+    wk63: { g: 'wrack', schau: 'wrack-tor', n: 'Die Nacht der Fälligkeit', ziel: M => !!M.village },
     wk71: { g: 'wrack' },
     wk72: { g: 'wrack' },
-    wk73: { g: 'wrack', n: 'Die Lichtgarde in der Unterstadt', ziel: M => !!M.village },
+    wk73: { g: 'wrack', schau: 'wrack-unterstadt', n: 'Die Lichtgarde in der Unterstadt', ziel: M => !!M.village },
     wk81: { g: 'wrack' },
     wk82: { g: 'wrack' },
-    wk83: { g: 'wrack', n: 'Die Mauern von Wrack', ziel: M => /mauer|feste|burg/i.test(M.n) },
+    wk83: { g: 'wrack', schau: 'wrack-mauern', n: 'Die Mauern von Wrack', ziel: M => /mauer|feste|burg/i.test(M.n) },
     wk91: { g: 'wrack' },
     wk92: { g: 'wrack' },
-    wk93: { g: 'wrack', n: 'Der Prismatische Turm', ziel: M => wkMk(M, 'turm') }
+    wk93: { g: 'wrack', schau: 'wrack-turm', n: 'Der Prismatische Turm', ziel: M => wkMk(M, 'turm') }
   };
 SAGA[WK].ort = i => {
   const O = WKORT[SAGA[WK].kap[i].id];
-  return O && { bio: WKGEGEND[O.g], ziel: O.ziel, n: O.n };
+  return O && { bio: WKGEGEND[O.g], schau: O.schau, ziel: O.ziel, n: O.n };
 };
 /* Entscheidungsschlacht oder Fernbleiben (letztes Kapitel jedes Akts) */
 const wkSchlacht = (id, d) => ({
@@ -58754,6 +59213,9 @@ function paintMarks(g, R, PX) {
       for (let k = 0; k < 10; k++) circ(-s / 2 + (k * s) / 9, s / 2 - 0.2 + (k % 2) * 0.3, 0.45, 'rgba(70,104,52,.85)');
     }
   };
+  /* eigene Wahrzeichen (regWahrzeichen, 20-schauplatz-register.js) bekommen dieselben Zeichenhilfen */
+  const H = { g, P, PX, BI, shadow, poly, circ, rect, INK };
+  for (const k in WAHRZ) if (WAHRZ[k].draw && !DRAW[k]) DRAW[k] = z => WAHRZ[k].draw(z, H);
   for (const [k, x, y, z, rot, mf] of R.marks || []) {
     if (!DRAW[k]) continue;
     g.save();
