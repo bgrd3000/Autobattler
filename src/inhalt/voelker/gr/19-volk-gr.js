@@ -99,7 +99,7 @@
       hGR3: { hf: 'gr', base: 'gHK', rk: 3, gen: 1, n: 'Rabenmutter Kra', ti: 'Herrin der Krähen', fx: { aura: 2, tr: { dread: 1 } }, art: ['xGR3', 'Federkrone der Raben', { atk: 2, ini: 2 }, null, 'GE', '#3a3a44'], lore: 'Tausend Augen über dem Feld, und alle gehören ihr.' }
     },
     cpxOwn: { hGR1: { skull: 1, cl: '#5a4a38' }, hGR2: { sex: 'w', hr: '#9ab070', cl: '#4a5a34', antler: 1 }, hGR3: { sex: 'w', hr: '#1a1a20', cl: '#2a2a34' } },
-    nem: ['Morwen', 'Aldric', 'Vergil', 'Hagdorn'],
+    nem: ['Morwen', 'Hollmar', 'Vergil', 'Hagdorn'],
     ai: { linie: 0.2, fern: 0.2, reiter: 0.45, spezial: 0.15 },
     cpx: { sk: '#cfc8b0', hr: '#5a6a3a', mt: '#6e6658', cl: '#4a4434', fur: '#5a5040', ac: '#9ab070', ey: '#8fe07a' },
     cpxParts(p, role) {

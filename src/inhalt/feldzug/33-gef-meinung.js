@@ -100,13 +100,11 @@ function gefLeave(c) {
   /* übrige Ausrüstung bleibt im Lager, das Artefakt nimmt er mit */
   Object.entries(ch.eq || {}).forEach(([sl, e]) => e && e.r && e.r !== HERO[c].art[0] && S.stash.push({ type: 'rel', r: e.r, q: e.q || 2 }));
   const n = gefFirst(c),
-    ai = (S.ai || []).find(a => !a.gef && !(S.nem && S.nem.ai === a.n) && a !== S.opp) || (S.ai || []).find(a => !a.gef && !(S.nem && S.nem.ai === a.n));
+    ai = (S.ai || []).find(a => !a.gef && !a.held && !(S.nem && S.nem.ai === a.n) && a !== S.opp) || (S.ai || []).find(a => !a.gef && !a.held && !(S.nem && S.nem.ai === a.n));
   let to = '';
   if (ai) {
-    ai.gn = `${n} ${GEFM[c].f ? 'die' : 'der'} Abtrünnige`;
-    ai.gef = n;
-    (S.foeGef = S.foeGef || []).push(n);
-    heroGrant(c, ai);
+    /* als er selbst erkennbar: Bild, Held im Heer (33-feldherren.js) */
+    feldherrSetzen(ai, c, `${n} ${GEFM[c].f ? 'die' : 'der'} Abtrünnige`);
     to = ` ${gefEr(c)} führt jetzt das Heer ${ai.n}.`;
   }
   if (typeof chronAdd === 'function') chronAdd('held', `${HERO[c].n} verließ das Heer.${ai ? ` ${gefEr(c)} lief ${prName('zu', ai.n)} über.` : ''}`);

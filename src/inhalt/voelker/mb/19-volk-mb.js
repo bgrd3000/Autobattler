@@ -124,7 +124,7 @@
       hMB3: { hf: 'mb', base: 'rMF', rk: 3, gen: 1, n: 'Der Plagenpapst', ti: 'Hirte der Ratten', fx: { aura: 2, tr: { dread: 1 } }, art: ['xMB3', 'Pestmitra', { atk: 2, hp: 6 }, null, 'GE', '#8a7a50'], lore: 'Er predigt die Seuche wie ein Gebet. Wo seine Glocke läutet, kommen die Ratten aus dem Moor.' } /* Florens, 4.12., 23:03: „Der Plagenpapst für die Ratten“ – ersetzt den Rattenkönig */
     },
     cpxOwn: { hMB1: { cl: '#4a5a3a' }, hMB2: { sex: 'w', cl: '#6a2030' }, hMB3: { cl: '#5a4a2a' } },
-    nem: ['Skritt', 'Quiek', 'Nagzahn', 'Brakk'],
+    nem: ['Kratzbalg', 'Quiek', 'Nagzahn', 'Brakk'],
     ai: { linie: 0.45, fern: 0.25, reiter: 0.15, spezial: 0.15 },
     cpx: { sk: '#9a8a78', hr: '#5a4a3c', mt: '#6a6a58', cl: '#4a5634', fur: '#6a5a48', ac: '#a8c060', ey: '#e8d040' },
     cpxParts(p, role) {

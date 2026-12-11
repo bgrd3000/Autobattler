@@ -66,7 +66,7 @@ regVolkTeil('de', {
   /* Mischung des KI-Heers nach Truppenart (32-ai.js) */
   kimix: { linie: 0.25, fern: 0.3, reiter: 0.35, spezial: 0.1 } /* 9.12.: Plänkler + leichte Reiterei */,
   /* Namen für den Erzfeind dieses Volkes (33-glory.js) */
-  erzfeindnamen: ['Vaelith', 'Morriss', 'Sythra', 'Kaelruh'],
+  erzfeindnamen: ['Nyssara', 'Morriss', 'Sythra', 'Kaelruh'],
   /* Stimme des gegnerischen Generals dieses Volkes (33-foe-stimmen.js) */
   erzfeindstimmen: {
     hi: ['Ah. Frisches Fleisch für die Sklavenmärkte.', 'Ich habe Gift in eure Brunnen geben lassen. Scherz. Vielleicht.'],

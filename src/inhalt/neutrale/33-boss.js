@@ -66,6 +66,8 @@ const BOSSH = {
   ...volkTeil('boss'),
   '*': { n: ['Der Kriegsherr'], a: 'xB*' }
 };
+/* Kriegsherren sind feste Charaktere: kein gewürfelter General trägt ihren Namen (33-feldherren.js) */
+if (typeof namenFest === 'function') namenFest(...Object.values(BOSSH).flatMap(B => B.n));
 const bossOn = () => !!BOSSQ.on && !!S && !S.mp && !!S.fac,
   bossKind = () => ((S.bossN || 0) % 2 ? 'herr' : 'monster'),
   bossH = f => BOSSH[f] || BOSSH['*'],

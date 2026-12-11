@@ -78,7 +78,7 @@ regVolkTeil('ba', {
   /* Mischung des KI-Heers nach Truppenart (32-ai.js) */
   kimix: { linie: 0.45, fern: 0.05, reiter: 0.25, spezial: 0.25 } /* 9.12.: Bestien + Fußvolk, kaum Fernkampf */,
   /* Namen für den Erzfeind dieses Volkes (33-glory.js) */
-  erzfeindnamen: ['Ulfgar', 'Hrothi', 'Skarde', 'Brannoc'],
+  erzfeindnamen: ['Ragnulf', 'Hrothi', 'Skarde', 'Hjalmund'],
   /* Stimme des gegnerischen Generals dieses Volkes (33-foe-stimmen.js) */
   erzfeindstimmen: {
     hi: ['Ich rieche euch seit drei Tagen. Ihr stinkt nach Angst und Stadt.', 'Meine Krieger haben gewettet, wie lange ihr steht. Keiner hat mehr als bis Mittag gesetzt.'],
@@ -101,7 +101,7 @@ regVolkTeil('ba', {
     taunt: ['Blut für die Ahnen!', 'Zerschmettert sie!', 'Kein Schritt zurück!']
   },
   /* Endgegner dieses Volkes: Namen und Artefakt (33-boss.js) */
-  boss: { n: ['Khagan Brannok', 'Ulfgar Schädelthron'], a: 'xBba' },
+  boss: { n: ['Khagan Brannok', 'Ragnar Schädelthron'], a: 'xBba' },
   /* Rufe der eigenen Truppen (42-stimmen.js) */
   stimmen: ['Für die Ahnen!', 'Heute fließt Blut!', 'Wer zuletzt steht, trinkt zuerst!'],
   /* Erkennungszeichen der seltenen Einheiten und ihrer Abarten: [Farbe, Zeichen] (48-gfx-rare.js) */
