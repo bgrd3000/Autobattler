@@ -101,7 +101,7 @@ const sagaKarte = K => Object.assign({ when: 'any', need: () => false }, K);
 /* ── fälliges Kapitel ── */
 /* S.sagaL: in diesem Feldzug gezeigte Abschnitte { k: Index, mit dem der Abschnitt begann }, S.sagaR: Runde des letzten Kapitels */
 function sagaFaellig() {
-  if (!sagaOn() || S.round < SAGAQ.ab || S.round - (S.sagaR || -9) < SAGAQ.gap) return null;
+  if (!sagaOn() || S.round < SAGAQ.ab) return null;
   sagaAufraeumen();
   const L = S.sagaL || {},
     K = Object.keys(SAGA).sort((a, b) => (SAGA[b].haupt || 0) - (SAGA[a].haupt || 0));
@@ -109,6 +109,8 @@ function sagaFaellig() {
     const G = SAGA[k],
       M = sagaM(k);
     if (M.ende || !G.kap[M.st]) continue;
+    /* Abstand zum letzten Sagen-Kapitel: je Sage einstellbar (G.gap), sonst SAGAQ.gap */
+    if (S.round - (S.sagaR || -9) < (G.gap || SAGAQ.gap)) continue;
     if (M.st === 0 && G.ok && !G.ok()) continue;
     const C = G.kap[M.st],
       neu = sagaNeu(k, M.st);

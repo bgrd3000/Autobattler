@@ -52,7 +52,7 @@
 
   /* ── Daten ── */
   {
-    chk(SAGA.wrack && SAGA.wrack.haupt && SAGA.wrack.kap.length === 15, 'Hauptstory: fünf Akte zu drei Kapiteln');
+    chk(SAGA.wrack && SAGA.wrack.haupt && SAGA.wrack.kap.length === 18, 'Hauptstory: sechs Akte zu drei Kapiteln');
     chk(IDS.every(id => EVT[id]), `alle ${IDS.length} Kapitel als Karte angemeldet`);
     chk(new Set(IDS).size === IDS.length, 'keine Karte in zwei Sagen');
     start('zw');
@@ -72,22 +72,34 @@
     neben(false);
     start('zw');
     chk(runde(1) === '', 'Runde 1: keine Sage (dort kommt das Vermächtnis)');
-    chk(runde(2) === 'wk11', 'Runde 2: Akt I beginnt (Ein Vertrag aus Wrack)');
+    chk(runde(2) === 'wk01', 'Runde 2: Akt I beginnt (Vor den Toren von Wrack)');
     chk(/Hauptstory · Das Gold von Wrack/.test(S.evt.why), 'Fenster nennt die Hauptstory');
+    chk(/Gilden/.test(EVT.wk01.t(S.evt)) && /Ordinalisten/.test(EVT.wk01.t(S.evt)), 'Akt I stellt Wrack und seine Gilden vor');
+    wahl(0);
+    chk(sagaF('wrack', 'register') === 1, 'ins Register eingetragen');
+    chk(runde(3) === 'wk02' && /Flammenhüterinnen/.test(EVT.wk02.t(S.evt)), 'Runde 3: die Prozession des Lichts');
+    wahl(2);
+    chk(runde(4) === 'wk03' && /im Register/.test(EVT.wk03.t(S.evt)), 'Runde 4: die Karawane aus Azurell');
+    wahl(0);
+    schlacht('win');
+    chk(sagaM('wrack').st === 3 && sagaF('wrack', 'sold') === 2 && sagaF('wrack', 'r0') === 'sieg', 'Sieg: Lohn der Gilden in Münzen, Akt II steht an');
+    start('zw');
+    chk(runde(2) === 'wk11', 'nächster Feldzug: Akt II (Ein Vertrag aus Wrack)');
+    chk(/Was bisher geschah/.test(EVT.wk11.t(S.evt)) && /Karawane/.test(EVT.wk11.t(S.evt)), 'Akt II beginnt mit einem Rückblick');
     const r0 = evRawN();
     wahl(0);
-    chk(sagaF('wrack', 'sold') === 3 && sagaF('wrack', 'glaube') === 1 && evRawN() === r0 + 3, 'Sold in Münzen: 3 Rohstoffe, gezählt; Glaube +1');
-    chk(runde(3) === '', 'Runde 3: Pause (SAGAQ.gap)');
-    chk(runde(4) === 'wk12', 'Runde 4: Yema Sol');
+    chk(sagaF('wrack', 'sold') === 5 && sagaF('wrack', 'glaube') === 2 && evRawN() === r0 + 3, 'Sold in Münzen: 3 Rohstoffe, gezählt; Glaube +1');
+    chk(S.sagaR === 2, 'Kapitel gemerkt (Runde 2)');
+    chk(runde(3) === 'wk12', 'Runde 3: Yema Sol');
     chk(/Soldtruhe/.test(EVT.wk12.t(S.evt)), 'Yema starrt auf eure Soldtruhe');
     wahl(0);
     chk(sagaF('wrack', 'yema') === 1 && sagaF('wrack', 'zweifel') === 1, 'Yema misst: erster Weg zur Wahrheit, Zweifel +1');
-    chk(runde(6) === 'wk13', 'Runde 6: Entscheidung (Die Eintreiber)');
+    chk(runde(4) === 'wk13', 'Runde 4: Entscheidung (Die Eintreiber)');
     wahl(0);
     chk(S.sagaFin && S.sagaFin.k === 'wrack', 'In die Schlacht: Entscheidungsschlacht in dieser Runde');
     const rel0 = S.stash.filter(s => s.type === 'rel').length;
     schlacht('win');
-    chk(sagaM('wrack').st === 3 && sagaF('wrack', 'zweifel') === 2, 'Sieg: Akt II steht an, Zweifel +1');
+    chk(sagaM('wrack').st === 6 && sagaF('wrack', 'zweifel') === 2, 'Sieg: Akt III steht an, Zweifel +1');
     chk(S.stash.filter(s => s.type === 'rel').length > rel0 && /Wrack/.test(S.msg), 'Sieg: Lohn und Meldung');
     chk(runde(8) === '', 'derselbe Feldzug erzählt keinen zweiten Akt');
     chk(/Wrack/.test(sagaBuchHTML()) && clean(sagaBuchHTML()), 'Sagenbuch zeigt die Hauptstory');
@@ -103,9 +115,9 @@
     const keep = { id: S.sagaId, L: { ...S.sagaL }, fac: S.fac, units: S.units, stash: S.stash };
     newRun();
     Object.assign(S, { fac: keep.fac, units: keep.units, stash: keep.stash, sagaId: keep.id, sagaL: keep.L });
-    chk(runde(4) === 'wk22' && sagaM('wrack').st === 4, 'Spielstand geladen: Akt II geht im selben Feldzug weiter');
+    chk(runde(3) === 'wk22' && sagaM('wrack').st === 7, 'Spielstand geladen: Akt II geht im selben Feldzug weiter');
     start('he');
-    chk(sagaM('wrack').st === 4, 'neuer Feldzug: erst beim ersten Sagen-Kapitel wird abgeschlossen');
+    chk(sagaM('wrack').st === 7, 'neuer Feldzug: erst beim ersten Sagen-Kapitel wird abgeschlossen');
     chk(runde(2) === 'wk31', 'Feldzug ohne Entscheidung: Akt II ist trotzdem vorbei, Akt III beginnt (Hintergrund)');
     const M = sagaM('wrack');
     chk(/Ohne euch/.test(M.log.map(l => l.t).join(' ')), 'Sagenbuch: „Ohne euch …“');
@@ -115,33 +127,33 @@
   /* ── Fernbleiben, Belagerung, Ende ── */
   {
     wahl(1);
-    runde(4);
+    runde(3);
     chk(S.evt.id === 'wk32', 'Das Lächeln im Lager');
     wahl(0);
     chk(sagaF('wrack', 'saria') === 1, 'Saria Velm lügt für die Wahrheit');
-    runde(6);
+    runde(4);
     wahl(1);
-    chk(sagaM('wrack').st === 9, 'Fernbleiben: die Waage entscheidet, Akt IV steht an');
+    chk(sagaM('wrack').st === 12, 'Fernbleiben: die Waage entscheidet, Akt IV steht an');
     start('or');
     chk(runde(2) === 'wk41', 'Akt IV: Gesandte aus Kaalth');
     wahl(0);
     chk(sagaF('wrack', 'seite') === 'kommune', 'mit der Kommune');
-    runde(4);
+    runde(3);
     wahl(0);
-    runde(6);
+    runde(4);
     chk(/Mauer fällt/.test(EVT.wk43.o[0].d(S.evt)) && /auf der Mauer/i.test(EVT.wk43.t(S.evt)), 'Belagerung: Text und Lohn nach der Seite');
     wahl(0);
     schlacht('win');
-    chk(sagaM('wrack').st === 12 && sagaF('wrack', 'bresche') === 1, 'Sieg mit der Kommune: Bresche, Akt V steht an');
+    chk(sagaM('wrack').st === 15 && sagaF('wrack', 'bresche') === 1, 'Sieg mit der Kommune: Bresche, Akt V steht an');
     start('or');
     chk(runde(2) === 'wk51', 'Akt V: Die sechste Hüterin');
     chk(/einen Weg zur Wahrheit/.test(EVT.wk51.t(S.evt)), 'die Hüterin kennt eure Wege (einen)');
     wahl(0);
-    runde(4);
+    runde(3);
     chk(S.evt.id === 'wk52', 'Wer darf es wissen?');
     wahl(0);
     chk(sagaF('wrack', 'weg') === 'alle', 'allen, sofort');
-    runde(6);
+    runde(4);
     wahl(0);
     const r0 = evRawN();
     schlacht('win');
@@ -153,7 +165,7 @@
     chk(runde(2) === '', 'nach dem Ende: keine Hauptstory mehr');
     /* die anderen Enden */
     const ende = (f, sieg) => {
-      SAGAQ.mem = { s: { wrack: { st: 14, seg: 12, f, vers: 1, log: [] } } };
+      SAGAQ.mem = { s: { wrack: { st: 17, seg: 15, f, vers: 1, log: [] } } };
       return wkEnde(sieg);
     };
     chk(ende({ weg: 'gilden' }, true) === 'wandel', 'Den Gilden zuerst + Sieg: Wandel');
