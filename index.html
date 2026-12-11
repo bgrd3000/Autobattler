@@ -72397,6 +72397,21 @@ const EVB_ZEICHEN = {
     bpx(g, x + 1, y + 1, 3, 3, '#f08a2c');
     bpx(g, x + 2, y + 2, 1, 2, '#ffe08a');
     bpx(g, x, y + 4, 5, 2, '#d9a441');
+  },
+  fuelle(g, x, y) {
+    bpx(g, x, y + 1, 2, 2, '#6a9a3a');
+    bpx(g, x + 1, y + 3, 3, 2, '#d9a441');
+    bpx(g, x + 3, y + 1, 2, 2, '#c0443a');
+    bpx(g, x + 2, y + 5, 2, 1, '#d9a441');
+  },
+  laecheln(g, x, y) {
+    bpx(g, x, y + 2, 1, 1, '#e8e0d0');
+    bpx(g, x + 4, y + 2, 1, 1, '#e8e0d0');
+    bpx(g, x + 1, y + 3, 3, 1, '#e8e0d0');
+  },
+  liste(g, x, y) {
+    bpx(g, x, y, 5, 6, '#e8dcc0');
+    for (let r = 1; r < 6; r += 2) bpx(g, x + 1, y + r, 3, 1, '#7a2430');
   }
 };
 /* Figur, etwa 18 hoch: (x, y) = links am Kopf, Fußpunkt; o = { haut, haar, rock, schatten, saum, hut, dir, lang, beine,
@@ -72478,14 +72493,170 @@ function evbFern(g, x, y, o = {}) {
   bpx(g, x + (o.dir < 0 ? 0 : 2), y - 7, 1, 1, o.haut || '#d9a67a');
 }
 /* Krieger des eigenen Heeres: Helm, Speer, Schild in den Farben des Volkes */
-function evbKrieger(g, x, y, t, dir, k = 0) {
-  const f = Math.floor(t * 4 + k) % 2;
-  evbFig(g, x, y, { p: evbP, dir, rock: '#9c2f2c', schatten: '#6e2420', saum: '#d9a441', hut: 'helm', f: 0 });
+function evbKrieger(g, x, y, t, dir, k = 0, o = {}) {
+  const P = o.rock ? bpx : evbP,
+    rock = o.rock || '#9c2f2c',
+    sch = o.schatten || '#6e2420',
+    saum = o.saum || '#d9a441',
+    f = o.geht ? Math.floor(t * 4 + k) % 2 : 0;
+  evbFig(g, x, y, { p: P, dir, rock, schatten: sch, saum, hut: o.hut || 'helm', f, kc: o.kc });
   const sx = dir > 0 ? x + 5 : x - 2;
-  bpx(g, sx, y - 27 + f * 0, 1, 25, '#4a3a28');
-  bpx(g, sx, y - 29, 1, 2, '#c8ccd4');
-  evbP(g, dir > 0 ? x - 3 : x + 4, y - 12, 3, 6, '#9c2f2c');
-  evbP(g, dir > 0 ? x - 3 : x + 4, y - 10, 3, 1, '#d9a441');
+  if (o.waffe !== 'keine') {
+    bpx(g, sx, y - 27, 1, 25, '#4a3a28');
+    bpx(g, sx, y - 29, 1, 2, '#c8ccd4');
+  }
+  P(g, dir > 0 ? x - 3 : x + 4, y - 12, 3, 6, rock);
+  P(g, dir > 0 ? x - 3 : x + 4, y - 10, 3, 1, saum);
+}
+/* Reihe von Kriegern (Heer): n Mann ab x, Abstand d, zwei Glieder versetzt */
+function evbReihe(g, x, y, n, d, t, dir, o = {}) {
+  for (let i = 0; i < n; i++) evbKrieger(g, x + i * d + (i % 2) * 2, y + (i % 2) * 5, t, dir, i, o);
+}
+/* Fahne an Stange; c Grund, z Zeichen (EVB_ZEICHEN), eigene = Farben des Volkes */
+function evbFahne(g, x, y, h, t, c, eigene, z) {
+  bpx(g, x, y, 1, h, '#2a2018');
+  const P = eigene ? evbP : bpx;
+  for (let j = 0; j < 10; j++) {
+    const yy = y + 1 + Math.round(Math.sin(t * 4 - j * 0.7) * (j / 6));
+    P(g, x + 1 + j, yy, 1, 7, j % 4 === 2 && eigene ? '#d9a441' : c);
+  }
+  if (z) z(g, x + 3, y + 1 + Math.round(Math.sin(t * 4 - 2) * 0.4));
+}
+/* Boden mit Grasbüscheln; y = Oberkante */
+function evbBoden(g, W, H, y, c = '#3a3a2a', d = '#4a4a32', gras = '#55603a') {
+  bpx(g, 0, y, W, H - y, c);
+  for (let x = 0; x < W; x += 2) bpx(g, x, y + (x % 4 ? 0 : 1), 1, 1, d);
+  for (let i = 0; i < 30; i++) bpx(g, Math.floor(bhash(i, 31) * W), y + 2 + Math.floor(bhash(i, 33) * (H - y - 3)), 1, 2, gras);
+}
+/* Hügelkette am Horizont */
+function evbHuegel(g, W, y, c, a = 3, f = 0.05) {
+  for (let x = 0; x < W; x++) bpx(g, x, y + Math.round(Math.sin(x * f + a) * a + Math.sin(x * f * 2.6) * 1.5), 1, 30, c);
+}
+/* Baum: Stamm, Krone aus Klecksen; kahl = Winter */
+function evbBaum(g, x, base, h, t, o = {}) {
+  bpx(g, x, base - h, 2, h, o.stamm || '#3a2a1c');
+  if (o.kahl) {
+    bpx(g, x - 3, base - h + 2, 3, 1, o.stamm || '#3a2a1c');
+    bpx(g, x + 2, base - h + 4, 3, 1, o.stamm || '#3a2a1c');
+    return;
+  }
+  const c = o.c || '#2e4a2a',
+    l = o.l || '#3e5e34';
+  for (let i = 0; i < 7; i++) {
+    const dx = Math.round((bhash(x, i) - 0.5) * 10),
+      dy = Math.round(bhash(i, x) * 8),
+      w = Math.round(Math.sin(t * 1.3 + x + i) * 0.6);
+    bpx(g, x - 3 + dx + w, base - h - 5 + dy, 7, 5, c);
+    bpx(g, x - 2 + dx + w, base - h - 5 + dy, 4, 1, l);
+  }
+}
+/* zerbrochene Säule (Ruinen im Splitterwald) */
+function evbRuine(g, x, base, h, o = {}) {
+  const c = o.c || '#6a6a78',
+    d = o.d || '#4a4a58';
+  bpx(g, x - 1, base - 2, 7, 2, d);
+  bpx(g, x, base - h, 5, h - 2, c);
+  bpx(g, x + 3, base - h, 2, h - 2, d);
+  bpx(g, x, base - h - 1, 2, 1, c);
+  bpx(g, x + 2, base - h + 1, 1, 2, d);
+}
+/* Säulenhalle von vorn: Giebel, Säulen, Stufen; x, Breite w, Fuß base, Höhe h */
+function evbHalle(g, x, w, base, h, o = {}) {
+  const c = o.c || '#8a8494',
+    d = o.d || '#5e5a6a',
+    l = o.l || '#b0a8b8';
+  bpx(g, x, base - h, w, h, o.innen || '#2a2634');
+  const n = Math.max(3, Math.floor(w / 9));
+  for (let i = 0; i <= n; i++) {
+    const sx = x + Math.round((i * (w - 4)) / n);
+    bpx(g, sx, base - h + 4, 4, h - 6, c);
+    bpx(g, sx + 3, base - h + 4, 1, h - 6, d);
+    bpx(g, sx - 1, base - h + 4, 6, 1, l);
+  }
+  bpx(g, x - 2, base - h, w + 4, 4, c);
+  bpx(g, x - 2, base - h + 3, w + 4, 1, d);
+  const gh = Math.round(w / 6);
+  for (let r = 0; r < gh; r++) bpx(g, x - 2 + Math.round((r * (w / 2 + 2)) / gh), base - h - gh + r, w + 4 - 2 * Math.round((r * (w / 2 + 2)) / gh), 1, r === gh - 1 ? d : c);
+  bpx(g, x - 4, base - 2, w + 8, 2, d);
+  bpx(g, x - 3, base - 3, w + 6, 1, c);
+  if (o.zeichen) o.zeichen(g, x + Math.round(w / 2) - 2, base - h - gh + 1);
+}
+/* verschleierte Flammenhüterin (lang, weiß-gold, Schleier) */
+function evbHueterin(g, x, y, t, dir = 1, o = {}) {
+  evbFig(g, x, y, { dir, lang: 1, rock: o.rock || '#ece4d0', schatten: '#bfb294', saum: '#d9a441', hut: 'schleier', kc: o.kc || '#f4efe2', arm: o.arm || 'hoch', haut: '#d9b090' });
+  if (o.flamme !== false) {
+    const hx = dir > 0 ? x + 4 : x - 1;
+    bglow(g, hx, y - 19, 8, 0.7);
+    bflame(g, hx, y - 17, t, x);
+  }
+}
+/* großes Feuerbecken mit heiliger Flamme */
+function evbBecken(g, x, y, t, k = 1) {
+  bglow(g, x, y - 8, 26 * k, 0.9);
+  bpx(g, x - 6, y - 4, 13, 3, '#8a6238');
+  bpx(g, x - 5, y - 1, 11, 1, '#5a3a22');
+  bpx(g, x - 1, y, 3, 4, '#5a3a22');
+  for (let i = -2; i <= 2; i++) bflame(g, x + i * 2, y - 4, t, i + 5);
+  bflame(g, x, y - 7, t, 9);
+  bpx(g, x, y - 10 - (Math.floor(t * 8) % 2), 1, 2, '#ffe08a');
+}
+/* Fernkampf-Hilfen: fliegende Münze im Bogen (p 0..1) */
+function evbWurf(g, x0, y0, x1, y1, p, a = 1) {
+  const x = x0 + (x1 - x0) * p,
+    y = y0 + (y1 - y0) * p - Math.sin(p * Math.PI) * 14;
+  evbMuenze(g, x, y, a);
+}
+/* Innenraum: Wand aus Quadern, Boden aus Dielen */
+function evbRaum(g, W, H, boden, o = {}) {
+  bpx(g, 0, 0, W, boden, o.wand || '#2a2a36');
+  for (let r = 0; r * 6 < boden; r++)
+    for (let k = -1; k * 12 < W; k++) bpx(g, k * 12 + (r % 2 ? 6 : 0) + 1, r * 6 + 1, 11, 5, bhash(r, k + 3) < 0.5 ? o.a || '#32323f' : o.b || '#2e2e3a');
+  bpx(g, 0, boden, W, H - boden, o.boden || '#3a2a1c');
+  for (let x = 0; x < W; x += 9) bpx(g, x, boden, 1, H - boden, '#2a1e14');
+  bpx(g, 0, boden, W, 1, '#4a3622');
+}
+/* Bücherregal */
+function evbRegal(g, x, y, w, h) {
+  bpx(g, x, y, w, h, '#3a2614');
+  for (let r = y + 2; r < y + h - 2; r += 7) {
+    for (let bx = x + 2; bx < x + w - 2; bx += 2) {
+      const c = ['#7a2430', '#2a4a5a', '#5a4a2a', '#3a5a3a', '#6a5a7a'][Math.floor(bhash(bx, r) * 5)];
+      bpx(g, bx, r + Math.floor(bhash(r, bx) * 2), 2, 5 - Math.floor(bhash(r, bx) * 2), c);
+    }
+    bpx(g, x + 1, r + 5, w - 2, 1, '#5a3a20');
+  }
+}
+/* Kerze mit Schein */
+function evbKerze(g, x, y, t, k = 0) {
+  bglow(g, x, y - 3, 10, 0.55);
+  bpx(g, x - 1, y - 2, 2, 3, '#efe6d0');
+  bflame(g, x, y - 2, t, k);
+}
+/* Schriftrolle/Liste, die bis zum Boden hängt */
+function evbListe(g, x, y, len) {
+  bpx(g, x, y, 6, len, '#e8dcc0');
+  bpx(g, x + 5, y, 1, len, '#c0b090');
+  for (let r = y + 2; r < y + len - 1; r += 2) bpx(g, x + 1, r, 2 + Math.floor(bhash(r, x) * 3), 1, '#5a5048');
+  bpx(g, x - 1, y - 1, 8, 2, '#c0a070');
+}
+/* Wagen mit Plane und Ochse (Karawane); c = Farbe der Plane */
+function evbWagen(g, x, base, t, c = '#c8b48a', dir = 1) {
+  bpx(g, x, base - 8, 18, 4, '#5a3a22');
+  for (let r = 0; r < 6; r++) bpx(g, x + 1 + (r < 2 ? 1 : 0), base - 14 + r, 16 - (r < 2 ? 2 : 0), 1, c);
+  bpx(g, x + 2, base - 14, 1, 6, '#00000033');
+  for (const wx of [x + 2, x + 13]) {
+    bpx(g, wx, base - 5, 4, 4, '#3a2614');
+    bpx(g, wx + 1, base - 4, 2, 2, '#6a4a2a');
+  }
+  /* Ochse */
+  const ox = dir > 0 ? x + 20 : x - 12;
+  bpx(g, ox, base - 8, 9, 5, '#6a4a32');
+  bpx(g, ox + (dir > 0 ? 8 : -2), base - 9, 3, 4, '#5a3c28');
+  bpx(g, ox + (dir > 0 ? 9 : -2), base - 10, 1, 1, '#d8d0c0');
+  const f = Math.floor(t * 3) % 2;
+  bpx(g, ox + 1, base - 3, 1, 3 - f, '#3a2818');
+  bpx(g, ox + 7, base - 3, 1, 2 + f, '#3a2818');
+  bpx(g, dir > 0 ? x + 18 : x - 3, base - 7, 3, 1, '#4a3a28');
 }
 /* Münze 3 × 3; a = Deckkraft (flackernde Münzen) */
 function evbMuenze(g, x, y, a = 1) {
@@ -72651,6 +72822,795 @@ EVBILD.wk22 = {
     bpx(g, ox - 1, oy - 3, 1, 1, '#ffffff');
     bpx(g, ox, oy - 1 + pz, 1, 1, EVB_PRISMA[2 + pz]);
     bglow(g, ox, oy - 1, 6, 0.35);
+  }
+};
+
+/* ── gemeinsame Hintergründe der Wrack-Bilder ── */
+/* Lager vor Wrack: Tag (Dämmerung) oder Nacht; Stadt am Horizont, Zelte des Heeres */
+function wkbLager(g, W, H, t, nacht) {
+  evbHimmel(g, W, 52, nacht ? ['#0e1020', '#141830', '#1c2140', '#262a4a'] : ['#2a3a5a', '#3a4e6e', '#5a6a80', '#8a8a8a', '#b09878']);
+  if (nacht) evbSterne(g, W, 36, t, 28);
+  evbHuegel(g, W, 50, nacht ? '#1a1c30' : '#4a5468', 2);
+  evbWrack(g, 110, 196, 54, t, { c: nacht ? '#20203a' : '#4a4a62', l: nacht ? '#2c2c48' : '#62627a', tx: 160, top: 18, k: 0.7 });
+  evbBoden(g, W, H, 58, nacht ? '#22261e' : '#4a4a30', nacht ? '#2c3226' : '#5a5a3a', nacht ? '#2a3424' : '#6a7040');
+  evbZelt(g, 6, 62, 20, 13, '#9c2f2c', '#6e2420');
+  evbZelt(g, 30, 60, 16, 11, '#9c2f2c', '#6e2420');
+}
+const WKB_FEIND = { rock: '#5a5e6a', schatten: '#3a3e48', saum: '#8a8e98' };
+const WKB_FUELLE = { rock: '#3e6a3a', schatten: '#2a4a28', saum: '#d9a441' };
+const WKB_WAAGE = { rock: '#7a2430', schatten: '#561a22', saum: '#d9a441' };
+const WKB_LICHT = { rock: '#e8e0c8', schatten: '#b8ac90', saum: '#d9a441', hut: 'kapuze', kc: '#d8cfb4' };
+
+/* wk02 – Die Prozession des Lichts: Säulenhallen, sechs verschleierte Hüterinnen tragen die Flamme, Gold fliegt hinein */
+EVBILD.wk02 = {
+  n: 'Die Prozession des Lichts',
+  draw(g, W, H, t) {
+    evbHimmel(g, W, 50, ['#4a5a8a', '#6a78a0', '#9a98b0', '#c8b498', '#e0c088']);
+    evbWrack(g, 0, W, 40, t, { c: '#7a7690', l: '#9a96ae', tx: 100, top: 0 });
+    evbHalle(g, 6, 50, 66, 30, {});
+    evbHalle(g, 144, 50, 66, 30, {});
+    bpx(g, 0, 66, W, H - 66, '#8a7a5a');
+    for (let x = 0; x < W; x += 8) for (let y = 67; y < H; y += 4) bpx(g, x + ((y / 4) % 2) * 4, y, 7, 3, '#9a8a68');
+    /* Prozession zieht nach rechts: Luminarchen vorn und hinten, in der Mitte die Trage mit der Flamme */
+    const v = 0;
+    for (let i = 0; i < 2; i++) evbFig(g, 40 + i * 8 + v, 78, { dir: 1, lang: 1, ...WKB_LICHT, arm: 'vor' });
+    const tx = 64 + v;
+    bpx(g, tx, 64, 40, 2, '#8a6238');
+    for (let i = 0; i < 3; i++) {
+      evbHueterin(g, tx + 2 + i * 13, 80, t, 1, { arm: 'hoch', flamme: false });
+      evbHueterin(g, tx + 7 + i * 13, 83, t, 1, { arm: 'hoch', flamme: false });
+    }
+    evbBecken(g, tx + 20, 62, t, 1.1);
+    for (let i = 0; i < 2; i++) evbFig(g, 112 + i * 8 + v, 78, { dir: 1, lang: 1, ...WKB_LICHT, arm: 'vor' });
+    /* Gläserne notieren am Rand */
+    evbFig(g, 8, 88, { dir: 1, lang: 1, rock: '#2f5e66', schatten: '#1f4048', saum: '#9fe0e8', arm: 'vor' });
+    bpx(g, 14, 77, 3, 4, '#efe6d0');
+    evbFig(g, 186, 88, { dir: -1, lang: 1, rock: '#2f5e66', schatten: '#1f4048', saum: '#9fe0e8', arm: 'vor' });
+    bpx(g, 181, 77, 3, 4, '#efe6d0');
+    /* die Menge wirft Gold */
+    for (let i = 0; i < 4; i++) {
+      const p = ((t * 0.7 + i * 0.27) % 1);
+      evbWurf(g, 24 + i * 44, 86, tx + 18, 58, p);
+    }
+  }
+};
+
+/* wk03 – Die Karawane aus Azurell: Wagen im Splitterwald, aus den Ruinen lauert ein fremdes Heer */
+EVBILD.wk03 = {
+  n: 'Die Karawane aus Azurell',
+  draw(g, W, H, t) {
+    evbHimmel(g, W, 50, ['#3a4a5a', '#4a5a66', '#6a7070', '#8a8270']);
+    for (let i = 0; i < 9; i++) evbBaum(g, 4 + i * 23, 56, 22 + (i % 3) * 5, t, { c: '#1e3020', l: '#2a4028' });
+    evbRuine(g, 30, 60, 16);
+    evbRuine(g, 150, 60, 22);
+    evbRuine(g, 172, 60, 10);
+    evbBoden(g, W, H, 58, '#2e3424', '#3a4230', '#4a5a34');
+    bpx(g, 0, 70, W, 8, '#5a4a32');
+    evbWagen(g, 40, 76, t, '#c8b48a', 1);
+    evbWagen(g, 84, 76, t, '#7a4a8a', 1);
+    bpx(g, 45, 64, 6, 2, '#2a4a5a');
+    /* Händler duckt sich */
+    evbFig(g, 74, 86, { dir: -1, rock: '#8a6a3a', schatten: '#6a4a2a', hut: 'kapuze', arm: 'hoch' });
+    /* Feinde zwischen den Bäumen, Pfeile fliegen */
+    evbReihe(g, 142, 68, 4, 12, t, -1, WKB_FEIND);
+    for (let i = 0; i < 3; i++) {
+      const p = (t * 1.2 + i * 0.33) % 1,
+        x = 140 - p * 60,
+        y = 54 + i * 4 + p * 10;
+      bpx(g, x, y, 4, 1, '#3a2a1c');
+      bpx(g, x, y, 1, 1, '#c8ccd4');
+    }
+  }
+};
+
+/* wk11 – Gesandte aus Korsval: drei Magister in Grau mit Spitzhüten und Stäben mustern euer Heer */
+EVBILD.wk11 = {
+  n: 'Gesandte aus Korsval',
+  draw(g, W, H, t) {
+    wkbLager(g, W, H, t, false);
+    evbReihe(g, 18, 80, 5, 11, t, 1, {});
+    evbFahne(g, 12, 50, 30, t, '#9c2f2c', true);
+    for (let i = 0; i < 3; i++) {
+      const x = 120 + i * 18,
+        y = 84 - (i % 2) * 3;
+      evbFig(g, x, y, { dir: -1, lang: 1, rock: '#5a6478', schatten: '#3e4658', saum: '#8ab0e0', haar: '#8a8a90' });
+      /* Spitzhut */
+      for (let r = 0; r < 6; r++) bpx(g, x + Math.floor(r / 2) - 1 + (r > 3 ? 1 : 0), y - 23 + r, 6 - r, 1, '#3e4658');
+      bpx(g, x - 2, y - 18, 8, 1, '#3e4658');
+      /* Stab mit blauer Kugel */
+      bpx(g, x - 3, y - 24, 1, 23, '#4a3a28');
+      bglow(g, x - 3, y - 26, 6, 0.4);
+      bpx(g, x - 4, y - 27, 3, 3, ['#8ab0e0', '#b8d8f8'][Math.floor(t * 3 + i) % 2]);
+    }
+  }
+};
+
+/* wk12 – Im Splitterwald: Ruinen im Winterwald, Musikanten und eine Tänzerin am Feuer, ein Schattenmagier */
+EVBILD.wk12 = {
+  n: 'Im Splitterwald',
+  draw(g, W, H, t) {
+    evbHimmel(g, W, 50, ['#1a1e30', '#262a40', '#3a3a50', '#4e4a5a']);
+    for (let i = 0; i < 10; i++) evbBaum(g, 2 + i * 21, 58, 24 + (i % 3) * 4, t, { kahl: 1, stamm: '#2a2430' });
+    evbRuine(g, 20, 62, 20);
+    evbRuine(g, 64, 60, 12);
+    evbRuine(g, 170, 62, 18);
+    evbBoden(g, W, H, 58, '#c8ccd8', '#dde0ea', '#a8acb8');
+    evbFeuer(g, 100, 80, t);
+    /* Lautenspieler, Trommler, Tänzerin */
+    evbFig(g, 78, 84, { dir: 1, rock: '#8a3a5a', schatten: '#5a2a3a', hut: 'kapuze', kc: '#6a2a4a', arm: 'vor' });
+    bpx(g, 82, 73, 5, 3, '#a87a3a');
+    bpx(g, 86, 72, 4, 1, '#5a3a22');
+    evbFig(g, 120, 84, { dir: -1, rock: '#3a6a5a', schatten: '#2a4a40', arm: 'vor', ah: Math.floor(t * 6) % 2 ? -1 : 0 });
+    bpx(g, 113, 76, 5, 5, '#8a5a32');
+    bpx(g, 113, 76, 5, 1, '#e8dcc0');
+    const d = Math.floor(t * 4) % 2;
+    evbFig(g, 98 + (d ? 1 : -1), 72, { dir: d ? 1 : -1, lang: 1, rock: '#c0443a', schatten: '#8a2a2a', saum: '#f0c860', arm: 'hoch', haar: '#2a1a14' });
+    /* Schattenmagier: dunkle Gestalt, um ihn kriechen Schatten */
+    evbFig(g, 150, 82, { dir: -1, lang: 1, rock: '#2a2238', schatten: '#1a1424', saum: '#6a4a9a', hut: 'kapuze', kc: '#1a1424', arm: 'vor' });
+    for (let i = 0; i < 5; i++) evbA(g, 138 + i * 4 + Math.round(Math.sin(t * 2 + i) * 2), 82 - Math.floor(bhash(i, 5) * 14), 3, 2, '#3a2a5a', 0.5);
+    /* Schnee */
+    for (let i = 0; i < 30; i++) bpx(g, Math.floor((bhash(i, 1) * W + t * 3) % W), Math.floor((bhash(i, 2) * H + t * (6 + (i % 3) * 2)) % H), 1, 1, '#e8ecf4');
+  }
+};
+
+/* wk13 – Die Grenzmühle: Windmühle auf dem Hügel, Kaalth hält sie, ein Ordinalist bringt euch den Vertrag */
+EVBILD.wk13 = {
+  n: 'Die Grenzmühle',
+  draw(g, W, H, t) {
+    evbHimmel(g, W, 54, ['#3a5070', '#5a7090', '#8a98a8', '#b8b0a0']);
+    evbHuegel(g, W, 56, '#4a6040', 3, 0.03);
+    for (let y = 40; y < 62; y++) bpx(g, 110 - (y - 40) * 2, y, 40 + (y - 40) * 4, 1, '#5a7048');
+    /* Mühle */
+    const mx = 130,
+      my = 40;
+    bpx(g, mx - 6, my - 4, 12, 22, '#b8a888');
+    bpx(g, mx + 3, my - 4, 3, 22, '#8a7a60');
+    for (let r = 0; r < 6; r++) bpx(g, mx - 6 + r, my - 10 + r, 12 - 2 * r, 1, '#6a3a2a');
+    bpx(g, mx - 1, my + 10, 3, 8, '#3a2614');
+    const a = t * 1.2;
+    for (let k = 0; k < 4; k++) {
+      const w = a + (k * Math.PI) / 2;
+      for (let s = 2; s < 18; s++) bpx(g, mx + Math.round(Math.cos(w) * s), my - 2 + Math.round(Math.sin(w) * s), 2, 2, s > 6 ? '#e8dcc0' : '#4a3a28');
+    }
+    bpx(g, mx - 1, my - 3, 2, 2, '#3a2614');
+    /* Kaalths Wache an der Mühle: rot mit Liste */
+    evbReihe(g, 150, 66, 4, 10, t, -1, { rock: '#8a2a2a', schatten: '#5a1a1a', saum: '#e8dcc0', hut: 'kapuze', kc: '#5a1a1a' });
+    evbFahne(g, 186, 40, 30, t, '#8a2a2a', false, EVB_ZEICHEN.liste);
+    evbBoden(g, W, H, 66, '#4a5a34', '#5a6a3c', '#6a7a44');
+    /* euer Hauptmann, ein Ordinalist reicht den Vertrag */
+    evbFig(g, 40, 84, { p: evbP, dir: 1, rock: '#9c2f2c', schatten: '#6e2420', saum: '#d9a441', hut: 'helm' });
+    evbFig(g, 56, 84, { dir: -1, lang: 1, rock: '#33384e', schatten: '#232636', saum: '#d9a441', hut: 'hoch', arm: 'vor' });
+    bpx(g, 50, 72, 4, 5, '#efe6d0');
+    bpx(g, 51, 76, 2, 2, '#9c2f2c');
+    evbReihe(g, 6, 80, 3, 10, t, 1, {});
+  }
+};
+
+/* wk21 – Ein Vertrag aus Wrack: Beamter mit Vertrag und Siegel, eine Kiste glänzender Münzen */
+EVBILD.wk21 = {
+  n: 'Ein Vertrag aus Wrack',
+  draw(g, W, H, t) {
+    wkbLager(g, W, H, t, false);
+    evbFig(g, 100, 84, { dir: -1, lang: 1, rock: '#33384e', schatten: '#232636', saum: '#d9a441', hut: 'hoch', arm: 'vor', haar: '#6a6a70' });
+    /* Vertrag mit Siegeln, hängt herab */
+    evbListe(g, 92, 72, 12);
+    bpx(g, 94, 80, 2, 2, '#9c2f2c');
+    bpx(g, 94, 83, 2, 2, '#9c2f2c');
+    /* Kiste mit Gold, funkelt */
+    bpx(g, 112, 78, 20, 8, '#5a3a20');
+    bpx(g, 112, 78, 20, 1, '#8a6238');
+    bpx(g, 113, 75, 18, 3, '#d9a441');
+    for (let i = 0; i < 4; i++) if (bhash(i, Math.floor(t * 4)) > 0.5) bpx(g, 114 + i * 5, 74, 1, 1, '#ffffff');
+    bglow(g, 122, 76, 12, 0.3);
+    /* zwei Träger der Gilde */
+    evbFig(g, 140, 84, { dir: -1, rock: '#5a5060', schatten: '#3a3440' });
+    evbFig(g, 150, 85, { dir: -1, rock: '#5a5060', schatten: '#3a3440' });
+    evbFig(g, 74, 84, { p: evbP, dir: 1, rock: '#9c2f2c', schatten: '#6e2420', saum: '#d9a441', hut: 'helm' });
+    evbReihe(g, 46, 80, 2, 11, t, 1, {});
+  }
+};
+
+/* wk23 – Die Eintreiber: ein fremdes Heer nimmt den Bauern das Korn, der Hauptmann trägt den Ring mit dem Mund ohne Augen */
+EVBILD.wk23 = {
+  n: 'Die Eintreiber',
+  draw(g, W, H, t) {
+    evbHimmel(g, W, 54, ['#5a4a3a', '#7a5a40', '#9a7048', '#c08a50']);
+    evbHuegel(g, W, 52, '#5a5030', 2, 0.04);
+    /* Bauernhof */
+    bpx(g, 20, 44, 30, 18, '#8a7050');
+    for (let r = 0; r < 10; r++) bpx(g, 18 + r, 34 + r, 34 - 2 * r, 1, '#a08a50');
+    bpx(g, 30, 52, 6, 10, '#3a2614');
+    bpx(g, 22, 48, 4, 4, '#e8b04a');
+    evbBoden(g, W, H, 62, '#6a5a34', '#7a6a3c', '#8a7a44');
+    /* Kornsäcke werden fortgetragen */
+    for (let i = 0; i < 4; i++) {
+      bpx(g, 58 + i * 8, 76, 6, 6, '#c8b080');
+      bpx(g, 60 + i * 8, 75, 2, 1, '#8a7050');
+    }
+    evbFig(g, 70, 74, { dir: 1, rock: '#6a5a3a', schatten: '#4a3a28', hut: 'kapuze', arm: 'hoch' });
+    evbFig(g, 50, 86, { dir: 1, rock: '#6a5a3a', schatten: '#4a3a28', arm: 'vor' });
+    /* Eintreiber im Grün der Fülle; Hauptmann mit funkelndem Ring */
+    evbReihe(g, 120, 80, 5, 13, t, -1, WKB_FUELLE);
+    evbFig(g, 104, 84, { dir: -1, rock: '#2e4a2a', schatten: '#1e3a1c', saum: '#d9a441', hut: 'helm', arm: 'vor' });
+    const fu = Math.floor(t * 2) % 3 === 0;
+    bpx(g, 96, 73, 2, 2, fu ? '#ffffff' : '#d9a441');
+    if (fu) bglow(g, 97, 74, 6, 0.5);
+    evbFahne(g, 180, 40, 34, t, '#3e6a3a', false, EVB_ZEICHEN.fuelle);
+  }
+};
+
+/* Autobattler · Bilder zur Hauptstory „Das Gold von Wrack“, Akt IV–VI (Fortsetzung von evb-wrack.js; Hintergründe
+   wkbLager und Farben WKB_* dort). Doc: claude/story-bilder.md */
+
+/* wk31 – Der Flüchtling aus dem Goldkreis: Caelis Vorr in verbrannter Priesterrobe am Lagerfeuer, der Turm flackert */
+EVBILD.wk31 = {
+  n: 'Der Flüchtling aus dem Goldkreis',
+  draw(g, W, H, t) {
+    wkbLager(g, W, H, t, true);
+    evbFeuer(g, 90, 80, t);
+    /* Caelis: weiß-goldene Robe mit Brandflecken */
+    evbFig(g, 104, 84, { dir: -1, lang: 1, rock: '#d8d0b8', schatten: '#a89c80', saum: '#8a6a3a', haar: '#5a4a3a', arm: 'vor' });
+    for (let i = 0; i < 5; i++) bpx(g, 102 + Math.floor(bhash(i, 8) * 7), 72 + Math.floor(bhash(i, 9) * 11), 2, 1, '#2a2018');
+    /* Wache und Hauptmann hören zu */
+    evbFig(g, 70, 84, { p: evbP, dir: 1, rock: '#9c2f2c', schatten: '#6e2420', saum: '#d9a441', hut: 'helm' });
+    evbKrieger(g, 58, 82, t, 1, 0);
+    /* das Prisma auf dem fernen Turm setzt ab und zu aus */
+    if (Math.floor(t * 5) % 7 === 0) evbA(g, 155, 14, 10, 12, '#141830', 0.85);
+  }
+};
+
+/* wk32 – Das Kodexexil: ein Beamter liest eine Liste, die bis zum Boden hängt; gestrichene Namen */
+EVBILD.wk32 = {
+  n: 'Das Kodexexil',
+  draw(g, W, H, t) {
+    wkbLager(g, W, H, t, false);
+    /* Lagerzaun */
+    for (let x = 0; x < W; x += 5) bpx(g, x, 62, 2, 8, '#5a3a22');
+    bpx(g, 0, 64, W, 1, '#6a4a2a');
+    evbFig(g, 96, 84, { dir: -1, lang: 1, rock: '#33384e', schatten: '#232636', saum: '#d9a441', hut: 'hoch', arm: 'vor', haar: '#6a6a70' });
+    evbListe(g, 86, 70, 18);
+    /* Namen werden gestrichen: ein roter Strich wandert die Liste hinab */
+    const z = Math.floor(t * 2) % 8;
+    for (let i = 0; i <= z; i++) bpx(g, 86, 72 + i * 2, 5, 1, '#c0443a');
+    /* Ausrufer mit Glocke */
+    evbFig(g, 118, 84, { dir: -1, rock: '#5a5060', schatten: '#3a3440', arm: 'hoch', ah: Math.floor(t * 4) % 2 ? -1 : 0 });
+    bpx(g, 121, 66, 3, 3, '#d9a441');
+    /* eine Gläserne am Zaun, eure Leute */
+    evbFig(g, 150, 80, { dir: -1, lang: 1, rock: '#2f5e66', schatten: '#1f4048', saum: '#9fe0e8', haar: '#3a2a1c' });
+    evbReihe(g, 40, 82, 3, 12, t, 1, {});
+  }
+};
+
+/* wk33 – Die Häscher des Lichts: Priester reiten mit Laternen vorneweg – ihr Licht wirft keinen Schatten */
+EVBILD.wk33 = {
+  n: 'Die Häscher des Lichts',
+  draw(g, W, H, t) {
+    evbHimmel(g, W, 54, ['#10121e', '#181c2c', '#22263a', '#2e3044']);
+    evbSterne(g, W, 30, t, 16);
+    for (let i = 0; i < 9; i++) evbBaum(g, 3 + i * 23, 58, 24 + (i % 3) * 3, t, { c: '#141e18', l: '#1c2a20' });
+    evbBoden(g, W, H, 58, '#1e2218', '#262a1e', '#2a3422');
+    /* Reiter mit Laternen: weißes Pferd, Priester */
+    for (let i = 0; i < 3; i++) {
+      const x = 40 + i * 40 + Math.round(Math.sin(t + i) * 1),
+        y = 82 - (i % 2) * 4,
+        f = Math.floor(t * 5 + i) % 2;
+      bpx(g, x, y - 10, 16, 6, '#d8d4c8');
+      bpx(g, x + 14, y - 14, 4, 6, '#d8d4c8');
+      bpx(g, x + 16, y - 15, 3, 2, '#c8c4b8');
+      bpx(g, x - 1, y - 9, 2, 4, '#b8b4a8');
+      for (const [lx, ph] of [[x + 1, f], [x + 4, 1 - f], [x + 11, f], [x + 14, 1 - f]]) bpx(g, lx, y - 4, 1, 4 - ph, '#b8b4a8');
+      evbFig(g, x + 5, y - 9, { dir: 1, lang: 1, ...WKB_LICHT, arm: 'vor' });
+      bglow(g, x + 13, y - 22, 16, 0.85);
+      bpx(g, x + 12, y - 23, 2, 3, '#fff4c8');
+    }
+    /* Fußvolk dahinter */
+    evbReihe(g, 6, 72, 4, 9, t, 1, WKB_FEIND);
+  }
+};
+
+/* wk41 – Die Chronistin: Velra Kalt schleppt Bücher aus dem Archiv, eine Seite mit dem Plan der Ruinenstadt fällt */
+EVBILD.wk41 = {
+  n: 'Die Chronistin',
+  draw(g, W, H, t) {
+    evbRaum(g, W, H, 70);
+    evbRegal(g, 8, 14, 40, 56);
+    evbRegal(g, 152, 14, 40, 56);
+    evbRegal(g, 56, 30, 24, 40);
+    /* hohes Fenster mit Mondlicht */
+    bpx(g, 100, 10, 16, 34, '#1a2040');
+    bpx(g, 107, 10, 2, 34, '#2a2a36');
+    bpx(g, 100, 26, 16, 1, '#2a2a36');
+    for (let y = 44; y < 70; y++) evbA(g, 100 - (y - 44) * 0.4, y, 16 + (y - 44) * 0.8, 1, '#8aa0d0', 0.1);
+    evbKerze(g, 140, 68, t, 1);
+    /* Velra mit Bücherstapel */
+    evbFig(g, 120, 86, { dir: -1, lang: 1, rock: '#4a3a5a', schatten: '#2e2440', saum: '#c8b48a', haar: '#d8d0c0', arm: 'vor' });
+    for (let i = 0; i < 4; i++) bpx(g, 112 - (i % 2), 70 - i * 2, 7, 2, ['#7a2430', '#2a4a5a', '#5a4a2a', '#3a5a3a'][i]);
+    /* fallende Seite mit dem Plan einer Ruine */
+    const p = (t * 0.4) % 1,
+      sx = 108 - p * 30 + Math.sin(p * 12) * 3,
+      sy = 66 + p * 18;
+    bpx(g, sx, sy, 8, 6, '#e8dcc0');
+    bpx(g, sx + 1, sy + 1, 6, 1, '#7a6a50');
+    bpx(g, sx + 2, sy + 2, 1, 3, '#7a6a50');
+    bpx(g, sx + 5, sy + 3, 1, 2, '#7a6a50');
+  }
+};
+
+/* wk42 – Der Name der Stadt: die älteste Chronik, die erste Seite herausgerissen, Kerze daneben */
+EVBILD.wk42 = {
+  n: 'Der Name der Stadt',
+  draw(g, W, H, t) {
+    bpx(g, 0, 0, W, H, '#1a1410');
+    bpx(g, 0, 56, W, H - 56, '#3a2614');
+    for (let x = 0; x < W; x += 13) bpx(g, x, 56, 1, H - 56, '#2a1c10');
+    bglow(g, 150, 40, 60, 0.6);
+    /* aufgeschlagenes Buch */
+    const bx = 50,
+      by = 44;
+    bpx(g, bx - 2, by + 2, 104, 30, '#5a2a20');
+    bpx(g, bx, by, 48, 30, '#e8dcc0');
+    bpx(g, bx + 52, by, 48, 30, '#e8dcc0');
+    bpx(g, bx + 48, by, 4, 30, '#b8a888');
+    /* linke Seite: nur Reste einer herausgerissenen Seite am Falz */
+    for (let y = by; y < by + 30; y += 2) bpx(g, bx + 44 + Math.floor(bhash(y, 3) * 3), y, 4, 2, '#d8ccb0');
+    bpx(g, bx, by, 44, 30, '#3a2a1c');
+    /* rechte Seite: Schrift, oben eine Zeile in Rot */
+    bpx(g, bx + 56, by + 3, 30, 2, '#7a2430');
+    for (let y = by + 8; y < by + 28; y += 3) bpx(g, bx + 56, y, 20 + Math.floor(bhash(y, 1) * 18), 1, '#5a5048');
+    evbKerze(g, 162, 44, t, 0);
+    bpx(g, 158, 44, 9, 2, '#8a6238');
+    /* Feder und Staub im Licht */
+    bpx(g, 30, 60, 10, 1, '#e8e0d0');
+    for (let i = 0; i < 6; i++) evbA(g, Math.floor((bhash(i, 4) * 120 + t * 2) % 200), Math.floor(bhash(i, 6) * 50), 1, 1, '#ffe9a8', 0.5);
+  }
+};
+
+/* wk43 – Die Kodexwache: vor dem Archiv steht Velra Kalt, die Kodexwache marschiert mit dem Zeichen der Fülle */
+EVBILD.wk43 = {
+  n: 'Die Kodexwache',
+  draw(g, W, H, t) {
+    evbHimmel(g, W, 54, ['#2a3048', '#3a4058', '#5a5a6a', '#7a6e6a']);
+    evbHalle(g, 14, 56, 70, 34, { zeichen: EVB_ZEICHEN.liste });
+    bpx(g, 36, 50, 12, 20, '#2a1e14');
+    bpx(g, 0, 70, W, H - 70, '#6a6070');
+    for (let x = 0; x < W; x += 8) for (let y = 71; y < H; y += 4) bpx(g, x + ((y / 4) % 2) * 4, y, 7, 3, '#7a7080');
+    /* Velra vor der Tür */
+    evbFig(g, 40, 84, { dir: 1, lang: 1, rock: '#4a3a5a', schatten: '#2e2440', saum: '#c8b48a', haar: '#d8d0c0', arm: 'vor' });
+    /* Kodexwache in Grau, dahinter das Heer im Grün der Fülle */
+    evbReihe(g, 96, 82, 3, 12, t, -1, { rock: '#4a4a58', schatten: '#2e2e3a', saum: '#d9a441', hut: 'hoch', geht: 1 });
+    evbReihe(g, 136, 78, 5, 11, t, -1, { ...WKB_FUELLE, geht: 1 });
+    evbFahne(g, 186, 40, 36, t, '#3e6a3a', false, EVB_ZEICHEN.fuelle);
+  }
+};
+
+/* wk51 – Die Illusionskammer: Grinhilda in einem Raum, dessen Wände euer Lager von oben zeigen */
+EVBILD.wk51 = {
+  n: 'Die Illusionskammer',
+  draw(g, W, H, t) {
+    evbRaum(g, W, H, 68, { wand: '#1e1a2a', a: '#24203a', b: '#201c30', boden: '#2a1e2a' });
+    /* drei Wandbilder: Lager von oben, leicht schimmernd */
+    for (let k = 0; k < 3; k++) {
+      const x = 14 + k * 62,
+        y = 10;
+      bpx(g, x - 2, y - 2, 48, 38, '#6a4a9a');
+      bpx(g, x, y, 44, 34, '#3a4a2a');
+      for (let i = 0; i < 6; i++) evbP(g, x + 4 + (i % 3) * 13, y + 5 + Math.floor(i / 3) * 14, 6, 6, '#9c2f2c');
+      for (let i = 0; i < 8; i++) bpx(g, x + Math.floor(bhash(i, k) * 40 + t * 3 * (i % 2 ? 1 : -1) + 44) % 44, y + Math.floor(bhash(k, i) * 32), 1, 1, '#d8c8a8');
+      bpx(g, x + 20, y + 15, 3, 3, '#f08a2c');
+      evbA(g, x, y + Math.floor(t * 10 + k * 7) % 34, 44, 1, '#c9a8f0', 0.35);
+    }
+    /* Grinhilda auf einem Stuhl, Schleier, Kerzen */
+    bpx(g, 92, 68, 16, 4, '#5a2a4a');
+    bpx(g, 92, 56, 3, 16, '#5a2a4a');
+    evbFig(g, 98, 84, { dir: -1, lang: 1, rock: '#6a2a6a', schatten: '#4a1a4a', saum: '#d9a441', hut: 'schleier', kc: '#9a6aa8', arm: 'vor' });
+    evbKerze(g, 70, 84, t, 1);
+    evbKerze(g, 130, 84, t, 2);
+    evbFig(g, 150, 86, { p: evbP, dir: -1, rock: '#9c2f2c', schatten: '#6e2420', saum: '#d9a441', hut: 'helm' });
+  }
+};
+
+/* wk52 – Der Spiegelprinz: Solipsar betrachtet nur sein Bild im polierten Schild eures Hauptmanns */
+EVBILD.wk52 = {
+  n: 'Der Spiegelprinz',
+  draw(g, W, H, t) {
+    wkbLager(g, W, H, t, false);
+    /* euer Hauptmann hält den Schild hoch */
+    evbFig(g, 70, 86, { p: evbP, dir: 1, rock: '#9c2f2c', schatten: '#6e2420', saum: '#d9a441', hut: 'helm', arm: 'vor' });
+    bpx(g, 78, 62, 12, 16, '#b0b4be');
+    bpx(g, 79, 63, 10, 14, '#d8dce4');
+    /* im Schild: das Gesicht des Prinzen, schimmert */
+    bpx(g, 82, 66, 4, 4, '#e8d0b8');
+    bpx(g, 82, 65, 4, 1, '#f0f0f8');
+    evbA(g, 79, 63 + (Math.floor(t * 6) % 14), 10, 1, '#ffffff', 0.6);
+    /* Solipsar: silberweiß, Krone, ein Hand-Spiegel, Gefolge mit Lächeln-Zeichen */
+    evbFig(g, 98, 86, { dir: -1, lang: 1, rock: '#d8dce8', schatten: '#a8acc0', saum: '#c9a8f0', haar: '#f0f0f8', arm: 'vor' });
+    bpx(g, 98, 68, 4, 1, '#d9a441');
+    bpx(g, 98, 67, 1, 1, '#f0c860');
+    bpx(g, 101, 67, 1, 1, '#f0c860');
+    for (let i = 0; i < 3; i++) {
+      const x = 120 + i * 12;
+      evbFig(g, x, 84, { dir: -1, lang: 1, rock: '#e8e0d8', schatten: '#b8b0a8', saum: '#c9a8f0', hut: 'kapuze', kc: '#c8c0b8' });
+      EVB_ZEICHEN.laecheln(g, x - 1, 70);
+    }
+    if (Math.floor(t * 2) % 4 === 0) bglow(g, 84, 70, 10, 0.4);
+  }
+};
+
+/* wk53 – Der Krieg der Häuser: euer Lager zwischen den Speichern der Waage und der Fülle, ein fremdes Heer rückt an */
+EVBILD.wk53 = {
+  n: 'Der Krieg der Häuser',
+  draw(g, W, H, t) {
+    evbHimmel(g, W, 50, ['#3a2a3a', '#5a3a40', '#7a4a40', '#9a5a3a']);
+    evbWrack(g, 40, 160, 46, t, { c: '#3a2a38', l: '#4a3a48', tx: 100, top: 6 });
+    evbBoden(g, W, H, 50, '#4a4030', '#5a5038', '#5a6034');
+    /* zwei Speicher */
+    for (const [x, z, c] of [[4, EVB_ZEICHEN.waage, '#7a2430'], [150, EVB_ZEICHEN.fuelle, '#3e6a3a']]) {
+      bpx(g, x, 36, 46, 30, '#6a5040');
+      for (let r = 0; r < 10; r++) bpx(g, x - 2 + r, 26 + r, 50 - 2 * r, 1, '#4a3020');
+      for (let k = 0; k < 4; k++) bpx(g, x + 4 + k * 11, 44, 6, 8, '#2a1e14');
+      evbBanner(g, x + 19, 32, t, c, z, x);
+    }
+    evbZelt(g, 78, 72, 18, 12, '#9c2f2c', '#6e2420');
+    evbZelt(g, 98, 74, 18, 12, '#9c2f2c', '#6e2420');
+    evbReihe(g, 64, 88, 4, 12, t, 1, {});
+    /* das gekaufte Heer drängt von rechts */
+    evbReihe(g, 150, 86, 4, 11, t, -1, { ...WKB_FUELLE, geht: 1 });
+    /* Funken / Feuerpfeile über den Speichern */
+    for (let i = 0; i < 3; i++) {
+      const p = (t * 0.8 + i * 0.33) % 1;
+      bflame(g, 150 - p * 100, 30 + Math.sin(p * Math.PI) * -12 + 14, t, i);
+    }
+  }
+};
+
+/* Autobattler · Bilder zur Hauptstory „Das Gold von Wrack“, Akt VII–X (Fortsetzung von evb-wrack.js; Hintergründe
+   wkbLager und Farben WKB_* dort). Doc: claude/story-bilder.md */
+
+/* Gasse der Unterstadt: Fachwerk links und rechts, Pflaster; nacht = dunkler */
+function wkbGasse(g, W, H, t, nacht) {
+  evbHimmel(g, W, 70, nacht ? ['#0e1020', '#161a2e', '#1e2238', '#262a40'] : ['#4a4a5a', '#6a6470', '#8a7a70', '#a08a70']);
+  evbWrack(g, 30, 170, 52, t, { c: nacht ? '#1c1c32' : '#4a4658', l: nacht ? '#2a2a44' : '#5e5a6e', tx: 100, top: 2 });
+  /* Häuser der Gasse in der Tiefe */
+  for (let x = 40; x < 160; x += 12) {
+    const h = 14 + Math.floor(bhash(x, 2) * 8);
+    bpx(g, x, 70 - h, 11, h, nacht ? '#2a2430' : '#6a5a50');
+    for (let r = 0; r < 5; r++) bpx(g, x + r, 70 - h - 5 + r, 11 - 2 * r, 1, nacht ? '#3a2228' : '#5a3a2a');
+    if (bhash(x, Math.floor(t * 0.3)) > 0.35) bpx(g, x + 4, 70 - h + 4, 3, 3, '#e8b04a');
+  }
+  for (const [x0, dir] of [[0, 1], [W - 44, -1]]) {
+    bpx(g, x0, 18, 44, 52, nacht ? '#3a2e28' : '#8a7050');
+    for (let y = 22; y < 70; y += 12) bpx(g, x0, y, 44, 2, '#3a2614');
+    for (let x = x0 + 4; x < x0 + 44; x += 10) bpx(g, x, 18, 2, 52, '#3a2614');
+    for (let i = 0; i < 4; i++) {
+      const wx = x0 + 6 + (i % 2) * 22,
+        wy = 26 + Math.floor(i / 2) * 22;
+      bpx(g, wx, wy, 6, 6, bhash(i + x0, Math.floor(t * 0.3)) > 0.3 ? '#e8b04a' : '#2a1e14');
+    }
+    for (let r = 0; r < 8; r++) bpx(g, x0 + (dir > 0 ? 0 : r), 10 + r, 44 - r, 1, '#4a2a22');
+  }
+  bpx(g, 0, 70, W, H - 70, nacht ? '#3a3640' : '#6a6070');
+  for (let x = 0; x < W; x += 6) for (let y = 71; y < H; y += 3) bpx(g, x + ((y / 3) % 2) * 3, y, 5, 2, nacht ? '#423e48' : '#7a7080');
+}
+
+/* wk61 – Das Lächeln im Lager: ein Fremder zahlt euren Leuten Lohn, am Kragen ein Lächeln; Saria mit gefälschten Papieren */
+EVBILD.wk61 = {
+  n: 'Das Lächeln im Lager',
+  draw(g, W, H, t) {
+    wkbLager(g, W, H, t, false);
+    /* Zahlmeister der Bruderschaft mit Beutel, Münzen wandern */
+    evbFig(g, 92, 84, { dir: -1, lang: 1, rock: '#e8e0d8', schatten: '#b8b0a8', saum: '#c9a8f0', hut: 'kapuze', kc: '#c8c0b8', arm: 'vor' });
+    EVB_ZEICHEN.laecheln(g, 91, 71);
+    for (let i = 0; i < 2; i++) evbWurf(g, 84, 74, 70, 74, (t * 0.9 + i * 0.5) % 1);
+    /* das Regiment mit neuen Klingen und Lächeln am Kragen */
+    for (let i = 0; i < 4; i++) {
+      const x = 30 + i * 11,
+        y = 82 + (i % 2) * 4;
+      evbKrieger(g, x, y, t, 1, i);
+      bpx(g, x + 1, y - 13, 3, 1, '#e8e0d0');
+      if (Math.floor(t * 3 + i) % 4 === 0) bpx(g, x + 5, y - 29, 1, 2, '#ffffff');
+    }
+    /* Saria Velm mit einem Stapel Papiere */
+    evbFig(g, 140, 84, { dir: -1, lang: 1, rock: '#6a3a2a', schatten: '#4a2a1c', saum: '#c0443a', haar: '#c0602a', arm: 'vor' });
+    for (let i = 0; i < 3; i++) bpx(g, 132 - i, 72 - i * 2, 6, 2, '#e8dcc0');
+  }
+};
+
+/* wk62 – Der Siegelring: ein Bote kniet mit einer Truhe Gold – sie gehört euch, wenn ihr verliert */
+EVBILD.wk62 = {
+  n: 'Der Siegelring',
+  draw(g, W, H, t) {
+    /* im Zelt: Stoffbahnen, Laterne */
+    bpx(g, 0, 0, W, 70, '#4a3a2c');
+    for (let x = 0; x < W; x += 16) bpx(g, x, 0, 3, 70, '#3a2c20');
+    for (let r = 0; r < 12; r++) bpx(g, 0, r, W, 1, r % 3 ? '#3a2c20' : '#5a4636');
+    evbP(g, 30, 14, 14, 22, '#9c2f2c');
+    evbP(g, 30, 34, 14, 2, '#d9a441');
+    bpx(g, 0, 70, W, H - 70, '#4a3a28');
+    bglow(g, 100, 18, 40, 0.6);
+    bpx(g, 98, 12, 5, 7, '#d9a441');
+    bflame(g, 100, 18, t, 0);
+    /* Kartentisch */
+    bpx(g, 20, 62, 50, 4, '#6a4a2c');
+    bpx(g, 24, 66, 3, 14, '#4a3420');
+    bpx(g, 62, 66, 3, 14, '#4a3420');
+    bpx(g, 26, 59, 30, 3, '#e8dcc0');
+    /* Hauptmann, der Bote kniet mit der Truhe */
+    evbFig(g, 84, 86, { p: evbP, dir: 1, rock: '#9c2f2c', schatten: '#6e2420', saum: '#d9a441', hut: 'helm' });
+    evbFig(g, 124, 88, { dir: -1, rock: '#3e6a3a', schatten: '#2a4a28', saum: '#d9a441', hut: 'kapuze', kc: '#2a4a28', arm: 'vor' });
+    bpx(g, 98, 76, 18, 10, '#5a3a20');
+    bpx(g, 99, 72, 16, 4, '#d9a441');
+    for (let i = 0; i < 3; i++) if (bhash(i, Math.floor(t * 4)) > 0.5) bpx(g, 101 + i * 5, 71, 1, 1, '#ffffff');
+    /* der Siegelring groß im Bild: Zeichen der Fülle, glänzt */
+    const rx = 160,
+      ry = 28;
+    bpx(g, rx - 8, ry - 8, 17, 17, '#d9a441');
+    bpx(g, rx - 6, ry - 6, 13, 13, '#8a5a1c');
+    bpx(g, rx - 4, ry - 4, 9, 9, '#3e6a3a');
+    EVB_ZEICHEN.fuelle(g, rx - 2, ry - 3);
+    if (Math.floor(t * 2) % 3 === 0) bglow(g, rx - 5, ry - 5, 10, 0.6);
+  }
+};
+
+/* wk63 – Die Nacht der Fälligkeit: unter vollem Mond steht das Heer des Hauses der Waage vor eurem Lager */
+EVBILD.wk63 = {
+  n: 'Die Nacht der Fälligkeit',
+  draw(g, W, H, t) {
+    wkbLager(g, W, H, t, true);
+    bglow(g, 60, 16, 26, 0.25);
+    for (let r = 0; r < 12; r++) {
+      const w = Math.round(2 * Math.sqrt(36 - (r - 5.5) ** 2));
+      bpx(g, 60 - w / 2, 10 + r, w, 1, '#e8e4d0');
+    }
+    bpx(g, 57, 13, 3, 2, '#c8c4b0');
+    bpx(g, 62, 17, 2, 2, '#c8c4b0');
+    evbReihe(g, 100, 84, 7, 13, t, -1, WKB_WAAGE);
+    evbFahne(g, 186, 46, 34, t, '#7a2430', false, EVB_ZEICHEN.waage);
+    /* ein Schreiber hält das Schuldbuch hoch */
+    evbFig(g, 84, 86, { dir: -1, lang: 1, rock: '#2a2a36', schatten: '#1a1a24', saum: '#d9a441', hut: 'hoch', arm: 'hoch' });
+    bpx(g, 85, 64, 6, 6, '#e8dcc0');
+    bpx(g, 85, 64, 6, 1, '#7a2430');
+    evbReihe(g, 24, 84, 3, 12, t, 1, {});
+  }
+};
+
+/* wk71 – Der Sturm auf die Kontore: die Menge stürmt das Kontor, will Brot statt Gold; Münzen lösen sich auf */
+EVBILD.wk71 = {
+  n: 'Der Sturm auf die Kontore',
+  draw(g, W, H, t) {
+    evbHimmel(g, W, 50, ['#4a3a3a', '#6a4a40', '#8a5a40']);
+    evbHalle(g, 50, 100, 68, 40, { zeichen: EVB_ZEICHEN.muenze, c: '#a09890', d: '#6a645e', l: '#c8c0b8' });
+    bpx(g, 0, 68, W, H - 68, '#6a6070');
+    for (let x = 0; x < W; x += 8) for (let y = 69; y < H; y += 4) bpx(g, x + ((y / 4) % 2) * 4, y, 7, 3, '#7a7080');
+    /* Wachen auf den Stufen */
+    evbReihe(g, 84, 74, 3, 14, t, 1, { rock: '#d8d0b8', schatten: '#a89c80', saum: '#d9a441' });
+    /* die Menge: viele, wackeln, Fäuste und Brote hoch */
+    for (let i = 0; i < 12; i++) {
+      const x = 6 + i * 16 + (i % 2) * 4,
+        y = 86 + (i % 3),
+        hoch = Math.floor(t * 3 + i) % 2;
+      evbFig(g, x, y, { dir: x < 100 ? 1 : -1, rock: ['#6a5a3a', '#5a4a5a', '#4a5a4a', '#7a4a3a'][i % 4], schatten: '#3a3028', arm: 'hoch', ah: hoch ? -1 : 0, haar: ['#3a2a1c', '#8a6a3a', '#2a2a2a'][i % 3] });
+      if (i % 3 === 0) bpx(g, x + (x < 100 ? 4 : -1), y - 19 + (hoch ? -1 : 0), 3, 2, '#c89a5a');
+    }
+    /* Münzen, die sich in der Luft auflösen */
+    for (let i = 0; i < 6; i++) {
+      const p = (t * 0.6 + i / 6) % 1;
+      evbMuenze(g, 40 + i * 22, 60 - p * 30, 1 - p);
+    }
+  }
+};
+
+/* wk72 – Die Hüterinnen greifen ein: verschleierte Flammenhüterinnen treten mit Feuer in den Händen zwischen die Menge */
+EVBILD.wk72 = {
+  n: 'Die Hüterinnen greifen ein',
+  draw(g, W, H, t) {
+    wkbGasse(g, W, H, t, true);
+    for (let i = 0; i < 3; i++) evbHueterin(g, 74 + i * 20, 84 - (i % 2) * 2, t, i < 1 ? -1 : 1, { arm: 'hoch' });
+    /* die Menge weicht zurück */
+    for (let i = 0; i < 4; i++) {
+      evbFig(g, 8 + i * 12, 88 - (i % 2), { dir: 1, rock: ['#6a5a3a', '#5a4a5a', '#4a5a4a', '#7a4a3a'][i], arm: 'vor' });
+      evbFig(g, 150 + i * 12, 88 - (i % 2), { dir: -1, rock: ['#4a5a4a', '#7a4a3a', '#6a5a3a', '#5a4a5a'][i], arm: 'vor' });
+    }
+    /* Funken über der Gasse */
+    for (let i = 0; i < 8; i++) bpx(g, 70 + Math.floor(bhash(i, 1) * 60), Math.floor(60 - ((t * 12 + bhash(i, 2) * 40) % 40)), 1, 1, '#ffd27a');
+  }
+};
+
+/* wk73 – Die Lichtgarde: ein Heer in weißen Mänteln marschiert auf die Barrikaden der Unterstadt */
+EVBILD.wk73 = {
+  n: 'Die Lichtgarde',
+  draw(g, W, H, t) {
+    wkbGasse(g, W, H, t, false);
+    /* Barrikade aus Karren, Fässern, Brettern */
+    bpx(g, 10, 70, 60, 12, '#4a3420');
+    for (let i = 0; i < 6; i++) bpx(g, 12 + i * 10, 62 - (i % 2) * 4, 8, 10 + (i % 2) * 4, ['#6a4a2a', '#5a3a20', '#7a5a32'][i % 3]);
+    bpx(g, 20, 56, 30, 2, '#6a4a2a');
+    bpx(g, 48, 50, 2, 14, '#4a3420');
+    evbFahne(g, 48, 40, 12, t, '#c0443a', false);
+    for (let i = 0; i < 3; i++) evbFern(g, 20 + i * 14, 60, { rock: '#5a4a3a', dir: 1 });
+    /* die Lichtgarde in Weiß */
+    evbReihe(g, 104, 86, 7, 12, t, -1, { rock: '#ece8dc', schatten: '#bcb6a4', saum: '#d9a441', geht: 1 });
+    evbFahne(g, 186, 40, 34, t, '#ece8dc', false, EVB_ZEICHEN.flamme);
+  }
+};
+
+/* wk81 – Gesandte aus Kaalth: die Kommune vor den Mauern, ihre Gesandten tragen Listen; ein Gildenbote bietet Gold */
+EVBILD.wk81 = {
+  n: 'Gesandte aus Kaalth',
+  draw(g, W, H, t) {
+    evbHimmel(g, W, 60, ['#3a3a50', '#5a5060', '#8a6a60', '#b08060']);
+    evbWrack(g, 0, W, 44, t, { tx: 40, top: 4, c: '#3a3650', l: '#4e4a66' });
+    evbMauer(g, 0, 90, 40, 60);
+    evbBoden(g, W, H, 60, '#4a4430', '#5a5438', '#5a6034');
+    /* Lager der Kommune rechts, rote Zelte, Fahne mit Liste */
+    evbZelt(g, 120, 66, 18, 12, '#8a2a2a', '#5a1a1a');
+    evbZelt(g, 146, 64, 18, 12, '#8a2a2a', '#5a1a1a');
+    evbZelt(g, 172, 66, 20, 13, '#8a2a2a', '#5a1a1a');
+    evbFahne(g, 140, 38, 30, t, '#8a2a2a', false, EVB_ZEICHEN.liste);
+    /* Gesandte der Kommune mit Listen, euer Hauptmann in der Mitte, Bote der Gilden mit Gold */
+    for (let i = 0; i < 2; i++) {
+      evbFig(g, 120 + i * 12, 88, { dir: -1, rock: '#8a2a2a', schatten: '#5a1a1a', saum: '#e8dcc0', hut: 'kapuze', kc: '#5a1a1a', arm: 'vor' });
+      evbListe(g, 112 + i * 12, 76, 8);
+    }
+    evbFig(g, 96, 88, { p: evbP, dir: 1, rock: '#9c2f2c', schatten: '#6e2420', saum: '#d9a441', hut: 'helm' });
+    evbFig(g, 72, 88, { dir: 1, lang: 1, rock: '#33384e', schatten: '#232636', saum: '#d9a441', hut: 'hoch', arm: 'vor' });
+    bpx(g, 79, 75, 5, 4, '#d9a441');
+    if (Math.floor(t * 3) % 2) bpx(g, 80, 74, 1, 1, '#ffffff');
+  }
+};
+
+/* wk82 – Hunger in der Unterstadt: nachts fliegen Brote mit Zetteln über die Mauer zu Leuten mit vollen Geldbeuteln */
+EVBILD.wk82 = {
+  n: 'Hunger in der Unterstadt',
+  draw(g, W, H, t) {
+    evbHimmel(g, W, 40, ['#0e1020', '#161a2e', '#1e2238']);
+    evbSterne(g, W, 24, t, 20);
+    evbMauer(g, 0, W, 30, 70, { a: '#34343f', b: '#3c3c4a', d: '#28282f' });
+    bpx(g, 0, 70, W, H - 70, '#2e2a30');
+    /* Brote im Bogen über die Mauer, mit weißem Zettel */
+    for (let i = 0; i < 3; i++) {
+      const p = (t * 0.5 + i / 3) % 1,
+        x = 40 + i * 50 + p * 20,
+        y = 24 + p * 60 - Math.sin(p * Math.PI) * 20;
+      bpx(g, x, y, 5, 3, '#c89a5a');
+      bpx(g, x + 1, y, 3, 1, '#e0b878');
+      bpx(g, x + 2, y + 1, 2, 1, '#f0ece0');
+    }
+    /* Hungernde mit Geldbeuteln, ein Kind */
+    for (let i = 0; i < 5; i++) {
+      const x = 20 + i * 36,
+        y = 88;
+      evbFig(g, x, y, { dir: i % 2 ? -1 : 1, rock: ['#5a4a3a', '#4a4a5a', '#5a4a4a'][i % 3], schatten: '#2a2428', arm: 'hoch', haar: '#3a2a1c' });
+      bpx(g, x + (i % 2 ? 4 : -2), y - 8, 3, 3, '#a8803a');
+      bpx(g, x + (i % 2 ? 4 : -2), y - 9, 3, 1, '#d9a441');
+    }
+    bpx(g, 104, 82, 3, 6, '#5a4a3a');
+    bpx(g, 104, 79, 3, 3, '#d9a67a');
+    /* Wache mit Fackel oben auf der Mauer */
+    evbFig(g, 150, 30, { dir: 1, rock: '#4a4a58', schatten: '#2e2e3a', hut: 'helm' });
+    bglow(g, 156, 12, 12, 0.6);
+    bflame(g, 156, 14, t, 2);
+  }
+};
+
+/* wk83 – Die Mauern von Wrack: Sturm mit Leitern, Feuer auf der Mauer */
+EVBILD.wk83 = {
+  n: 'Die Mauern von Wrack',
+  draw(g, W, H, t) {
+    evbHimmel(g, W, 40, ['#2a1a1a', '#4a2a20', '#7a3a24', '#a05028']);
+    evbWrack(g, 0, W, 34, t, { tx: 120, top: 0, c: '#2a1e22', l: '#3a2a2e' });
+    evbMauer(g, 0, W, 30, 66);
+    evbTor(g, 150, 18, 44, 66, t);
+    evbBoden(g, W, H, 66, '#3a3020', '#4a3a26', '#4a4a2a');
+    /* Leitern */
+    for (const lx of [30, 80, 112]) {
+      for (let y = 28; y < 70; y++) {
+        bpx(g, lx + Math.floor((70 - y) / 6), y, 1, 1, '#5a3a20');
+        bpx(g, lx + 5 + Math.floor((70 - y) / 6), y, 1, 1, '#5a3a20');
+        if (y % 4 === 0) bpx(g, lx + Math.floor((70 - y) / 6), y, 6, 1, '#5a3a20');
+      }
+    }
+    /* Kletterer und Verteidiger */
+    evbFig(g, 34, 56 - (Math.floor(t * 2) % 2) * 2, { dir: 1, rock: '#8a2a2a', schatten: '#5a1a1a', hut: 'kapuze', kc: '#5a1a1a', arm: 'hoch' });
+    evbFig(g, 30, 28, { dir: -1, rock: '#5a5e6a', schatten: '#3a3e48', hut: 'helm', arm: 'vor' });
+    evbFig(g, 116, 28, { dir: -1, rock: '#5a5e6a', schatten: '#3a3e48', hut: 'helm', arm: 'hoch' });
+    /* Sturmreihe der Kommune und euer Heer */
+    evbReihe(g, 10, 86, 5, 12, t, 1, { rock: '#8a2a2a', schatten: '#5a1a1a', saum: '#e8dcc0', hut: 'kapuze', kc: '#5a1a1a', geht: 1 });
+    evbReihe(g, 90, 88, 5, 12, t, 1, { geht: 1 });
+    /* Feuer auf der Mauer, Pfeile */
+    for (const [fx, k] of [[60, 0], [100, 1], [170, 2]]) {
+      bglow(g, fx, 26, 14, 0.7);
+      bflame(g, fx, 28, t, k);
+      bflame(g, fx + 3, 28, t, k + 3);
+    }
+    for (let i = 0; i < 4; i++) {
+      const p = (t * 1.5 + i / 4) % 1;
+      bpx(g, 40 + i * 40 + p * 10, 20 + p * 50, 1, 3, '#3a2a1c');
+    }
+  }
+};
+
+/* wk91 – Die sechste Hüterin: sechs Hüterinnen um die Flamme im Turm; der Teil der sechsten flackert */
+EVBILD.wk91 = {
+  n: 'Die sechste Hüterin',
+  draw(g, W, H, t) {
+    bpx(g, 0, 0, W, H, '#14121e');
+    /* Prismenfenster, bunte Lichtflecken */
+    for (let k = 0; k < 5; k++) {
+      const x = 14 + k * 40;
+      bpx(g, x, 6, 12, 26, '#1e1c2c');
+      for (let r = 0; r < 4; r++) bpx(g, x + 2, 8 + r * 6, 8, 5, EVB_PRISMA[(k + r + Math.floor(t)) % EVB_PRISMA.length]);
+    }
+    bpx(g, 0, 70, W, H - 70, '#2a2636');
+    for (let x = 0; x < W; x += 10) bpx(g, x, 70, 1, H - 70, '#201c2c');
+    evbBecken(g, 100, 70, t, 1.5);
+    /* sechs Teile der Flamme: der sechste (rechts) flackert und setzt aus */
+    const aus = Math.floor(t * 6) % 5 === 0;
+    if (!aus) {
+      bflame(g, 108, 60, t, 7);
+      evbA(g, 106, 52, 5, 8, '#c9a8f0', 0.4);
+    } else bpx(g, 108, 58, 1, 1, '#6a5a7a');
+    /* sechs Hüterinnen im Halbkreis; die sechste mit gesenktem Arm, abgewandt */
+    const P = [[40, 88], [58, 84], [76, 80], [124, 80], [142, 84]];
+    P.forEach(([x, y], i) => evbHueterin(g, x, y, t, x < 100 ? 1 : -1, { arm: 'vor', flamme: false }));
+    evbHueterin(g, 162, 88, t, 1, { arm: null, flamme: false, kc: '#c8bce0' });
+  }
+};
+
+/* wk92 – Wer darf es wissen?: Aurum-Khars Gesicht aus Münzen am Himmel; Saria, Velra und die Hüterin darunter */
+EVBILD.wk92 = {
+  n: 'Wer darf es wissen?',
+  draw(g, W, H, t) {
+    evbHimmel(g, W, H, ['#0c0a14', '#14101c', '#1e1620', '#2a1c20']);
+    /* Gesicht aus Münzen: Umriss, zwei Augen, Mund */
+    const cx = 100,
+      cy = 32,
+      puls = 0.55 + 0.3 * Math.sin(t * 1.5);
+    for (let i = 0; i < 40; i++) {
+      const a = (i / 40) * Math.PI * 2;
+      evbMuenze(g, cx + Math.cos(a) * 34 - 1, cy + Math.sin(a) * 24 - 1, puls * (0.6 + 0.4 * bhash(i, Math.floor(t * 4))));
+    }
+    for (const ex of [-12, 10]) {
+      bglow(g, cx + ex, cy - 6, 10, 0.5 * puls);
+      bpx(g, cx + ex - 3, cy - 7, 7, 3, '#f0c860');
+      bpx(g, cx + ex, cy - 7, 1, 3, '#1a1010');
+    }
+    for (let i = 0; i < 9; i++) evbMuenze(g, cx - 16 + i * 4, cy + 10 + Math.round(Math.sin(i / 2.6) * 2), puls);
+    /* Dächer der Stadt */
+    evbWrack(g, 0, W, 72, t, { tx: 186, top: 40, c: '#1a141c', l: '#261c26' });
+    bpx(g, 0, 72, W, H - 72, '#1a141c');
+    /* drei Frauen auf dem Dach: Saria (rot), Velra (violett), die Hüterin */
+    evbFig(g, 60, 88, { dir: 1, lang: 1, rock: '#6a3a2a', schatten: '#4a2a1c', saum: '#c0443a', haar: '#c0602a', arm: 'hoch' });
+    evbFig(g, 98, 88, { dir: 1, lang: 1, rock: '#4a3a5a', schatten: '#2e2440', saum: '#c8b48a', haar: '#d8d0c0', arm: 'vor' });
+    bpx(g, 104, 77, 3, 2, '#c89a5a');
+    evbHueterin(g, 136, 88, t, -1, { arm: 'vor', kc: '#c8bce0' });
+  }
+};
+
+/* wk93 – Der Prismatische Turm: Schlacht am Fuß des Turms, das Prisma lodert, dahinter atmet der Gott */
+EVBILD.wk93 = {
+  n: 'Der Prismatische Turm',
+  draw(g, W, H, t) {
+    evbHimmel(g, W, H, ['#1a0e14', '#2a141a', '#3e1c1c', '#5a2a1c']);
+    /* Schatten des Gottes atmet hinter dem Turm */
+    const a = 0.18 + 0.1 * Math.sin(t * 1.2);
+    for (let r = 0; r < 30; r++) evbA(g, 100 - (40 - r), 6 + r, (40 - r) * 2, 1, '#d9a441', a * (r / 30));
+    evbA(g, 86, 18, 6, 3, '#f0c860', a * 3);
+    evbA(g, 108, 18, 6, 3, '#f0c860', a * 3);
+    /* der Turm, groß */
+    for (let y = 14; y < 70; y++) {
+      const w = y < 30 ? 7 : y < 50 ? 11 : 15;
+      bpx(g, 100 - Math.floor(w / 2), y, w, 1, '#3a3450');
+    }
+    bpx(g, 100, 16, 1, 54, '#5a5276');
+    for (let y = 22; y < 66; y += 8) bpx(g, 97, y, 7, 1, '#e8b04a');
+    evbPrisma(g, 99, 4, t, 1.6);
+    for (let i = 0; i < 6; i++) bflame(g, 94 + i * 2, 70 - ((i * 7) % 9), t, i);
+    evbBoden(g, W, H, 68, '#3a2a22', '#4a3428', '#4a3a26');
+    /* zwei Heere prallen aufeinander */
+    evbReihe(g, 10, 86, 6, 12, t, 1, { geht: 1 });
+    evbReihe(g, 112, 86, 6, 13, t, -1, { rock: '#8a7a3a', schatten: '#5a4a24', saum: '#f0c860', geht: 1 });
+    /* Gold regnet, flackert */
+    for (let i = 0; i < 10; i++) evbMuenze(g, Math.floor(bhash(i, 3) * W), Math.floor((bhash(i, 4) * 60 + t * 10) % 70), bhash(i, Math.floor(t * 6)) > 0.3 ? 1 : 0.2);
   }
 };
 

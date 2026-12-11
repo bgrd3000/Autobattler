@@ -159,6 +159,21 @@ const EVB_ZEICHEN = {
     bpx(g, x + 1, y + 1, 3, 3, '#f08a2c');
     bpx(g, x + 2, y + 2, 1, 2, '#ffe08a');
     bpx(g, x, y + 4, 5, 2, '#d9a441');
+  },
+  fuelle(g, x, y) {
+    bpx(g, x, y + 1, 2, 2, '#6a9a3a');
+    bpx(g, x + 1, y + 3, 3, 2, '#d9a441');
+    bpx(g, x + 3, y + 1, 2, 2, '#c0443a');
+    bpx(g, x + 2, y + 5, 2, 1, '#d9a441');
+  },
+  laecheln(g, x, y) {
+    bpx(g, x, y + 2, 1, 1, '#e8e0d0');
+    bpx(g, x + 4, y + 2, 1, 1, '#e8e0d0');
+    bpx(g, x + 1, y + 3, 3, 1, '#e8e0d0');
+  },
+  liste(g, x, y) {
+    bpx(g, x, y, 5, 6, '#e8dcc0');
+    for (let r = 1; r < 6; r += 2) bpx(g, x + 1, y + r, 3, 1, '#7a2430');
   }
 };
 /* Figur, etwa 18 hoch: (x, y) = links am Kopf, Fußpunkt; o = { haut, haar, rock, schatten, saum, hut, dir, lang, beine,
@@ -240,14 +255,170 @@ function evbFern(g, x, y, o = {}) {
   bpx(g, x + (o.dir < 0 ? 0 : 2), y - 7, 1, 1, o.haut || '#d9a67a');
 }
 /* Krieger des eigenen Heeres: Helm, Speer, Schild in den Farben des Volkes */
-function evbKrieger(g, x, y, t, dir, k = 0) {
-  const f = Math.floor(t * 4 + k) % 2;
-  evbFig(g, x, y, { p: evbP, dir, rock: '#9c2f2c', schatten: '#6e2420', saum: '#d9a441', hut: 'helm', f: 0 });
+function evbKrieger(g, x, y, t, dir, k = 0, o = {}) {
+  const P = o.rock ? bpx : evbP,
+    rock = o.rock || '#9c2f2c',
+    sch = o.schatten || '#6e2420',
+    saum = o.saum || '#d9a441',
+    f = o.geht ? Math.floor(t * 4 + k) % 2 : 0;
+  evbFig(g, x, y, { p: P, dir, rock, schatten: sch, saum, hut: o.hut || 'helm', f, kc: o.kc });
   const sx = dir > 0 ? x + 5 : x - 2;
-  bpx(g, sx, y - 27 + f * 0, 1, 25, '#4a3a28');
-  bpx(g, sx, y - 29, 1, 2, '#c8ccd4');
-  evbP(g, dir > 0 ? x - 3 : x + 4, y - 12, 3, 6, '#9c2f2c');
-  evbP(g, dir > 0 ? x - 3 : x + 4, y - 10, 3, 1, '#d9a441');
+  if (o.waffe !== 'keine') {
+    bpx(g, sx, y - 27, 1, 25, '#4a3a28');
+    bpx(g, sx, y - 29, 1, 2, '#c8ccd4');
+  }
+  P(g, dir > 0 ? x - 3 : x + 4, y - 12, 3, 6, rock);
+  P(g, dir > 0 ? x - 3 : x + 4, y - 10, 3, 1, saum);
+}
+/* Reihe von Kriegern (Heer): n Mann ab x, Abstand d, zwei Glieder versetzt */
+function evbReihe(g, x, y, n, d, t, dir, o = {}) {
+  for (let i = 0; i < n; i++) evbKrieger(g, x + i * d + (i % 2) * 2, y + (i % 2) * 5, t, dir, i, o);
+}
+/* Fahne an Stange; c Grund, z Zeichen (EVB_ZEICHEN), eigene = Farben des Volkes */
+function evbFahne(g, x, y, h, t, c, eigene, z) {
+  bpx(g, x, y, 1, h, '#2a2018');
+  const P = eigene ? evbP : bpx;
+  for (let j = 0; j < 10; j++) {
+    const yy = y + 1 + Math.round(Math.sin(t * 4 - j * 0.7) * (j / 6));
+    P(g, x + 1 + j, yy, 1, 7, j % 4 === 2 && eigene ? '#d9a441' : c);
+  }
+  if (z) z(g, x + 3, y + 1 + Math.round(Math.sin(t * 4 - 2) * 0.4));
+}
+/* Boden mit Grasbüscheln; y = Oberkante */
+function evbBoden(g, W, H, y, c = '#3a3a2a', d = '#4a4a32', gras = '#55603a') {
+  bpx(g, 0, y, W, H - y, c);
+  for (let x = 0; x < W; x += 2) bpx(g, x, y + (x % 4 ? 0 : 1), 1, 1, d);
+  for (let i = 0; i < 30; i++) bpx(g, Math.floor(bhash(i, 31) * W), y + 2 + Math.floor(bhash(i, 33) * (H - y - 3)), 1, 2, gras);
+}
+/* Hügelkette am Horizont */
+function evbHuegel(g, W, y, c, a = 3, f = 0.05) {
+  for (let x = 0; x < W; x++) bpx(g, x, y + Math.round(Math.sin(x * f + a) * a + Math.sin(x * f * 2.6) * 1.5), 1, 30, c);
+}
+/* Baum: Stamm, Krone aus Klecksen; kahl = Winter */
+function evbBaum(g, x, base, h, t, o = {}) {
+  bpx(g, x, base - h, 2, h, o.stamm || '#3a2a1c');
+  if (o.kahl) {
+    bpx(g, x - 3, base - h + 2, 3, 1, o.stamm || '#3a2a1c');
+    bpx(g, x + 2, base - h + 4, 3, 1, o.stamm || '#3a2a1c');
+    return;
+  }
+  const c = o.c || '#2e4a2a',
+    l = o.l || '#3e5e34';
+  for (let i = 0; i < 7; i++) {
+    const dx = Math.round((bhash(x, i) - 0.5) * 10),
+      dy = Math.round(bhash(i, x) * 8),
+      w = Math.round(Math.sin(t * 1.3 + x + i) * 0.6);
+    bpx(g, x - 3 + dx + w, base - h - 5 + dy, 7, 5, c);
+    bpx(g, x - 2 + dx + w, base - h - 5 + dy, 4, 1, l);
+  }
+}
+/* zerbrochene Säule (Ruinen im Splitterwald) */
+function evbRuine(g, x, base, h, o = {}) {
+  const c = o.c || '#6a6a78',
+    d = o.d || '#4a4a58';
+  bpx(g, x - 1, base - 2, 7, 2, d);
+  bpx(g, x, base - h, 5, h - 2, c);
+  bpx(g, x + 3, base - h, 2, h - 2, d);
+  bpx(g, x, base - h - 1, 2, 1, c);
+  bpx(g, x + 2, base - h + 1, 1, 2, d);
+}
+/* Säulenhalle von vorn: Giebel, Säulen, Stufen; x, Breite w, Fuß base, Höhe h */
+function evbHalle(g, x, w, base, h, o = {}) {
+  const c = o.c || '#8a8494',
+    d = o.d || '#5e5a6a',
+    l = o.l || '#b0a8b8';
+  bpx(g, x, base - h, w, h, o.innen || '#2a2634');
+  const n = Math.max(3, Math.floor(w / 9));
+  for (let i = 0; i <= n; i++) {
+    const sx = x + Math.round((i * (w - 4)) / n);
+    bpx(g, sx, base - h + 4, 4, h - 6, c);
+    bpx(g, sx + 3, base - h + 4, 1, h - 6, d);
+    bpx(g, sx - 1, base - h + 4, 6, 1, l);
+  }
+  bpx(g, x - 2, base - h, w + 4, 4, c);
+  bpx(g, x - 2, base - h + 3, w + 4, 1, d);
+  const gh = Math.round(w / 6);
+  for (let r = 0; r < gh; r++) bpx(g, x - 2 + Math.round((r * (w / 2 + 2)) / gh), base - h - gh + r, w + 4 - 2 * Math.round((r * (w / 2 + 2)) / gh), 1, r === gh - 1 ? d : c);
+  bpx(g, x - 4, base - 2, w + 8, 2, d);
+  bpx(g, x - 3, base - 3, w + 6, 1, c);
+  if (o.zeichen) o.zeichen(g, x + Math.round(w / 2) - 2, base - h - gh + 1);
+}
+/* verschleierte Flammenhüterin (lang, weiß-gold, Schleier) */
+function evbHueterin(g, x, y, t, dir = 1, o = {}) {
+  evbFig(g, x, y, { dir, lang: 1, rock: o.rock || '#ece4d0', schatten: '#bfb294', saum: '#d9a441', hut: 'schleier', kc: o.kc || '#f4efe2', arm: o.arm || 'hoch', haut: '#d9b090' });
+  if (o.flamme !== false) {
+    const hx = dir > 0 ? x + 4 : x - 1;
+    bglow(g, hx, y - 19, 8, 0.7);
+    bflame(g, hx, y - 17, t, x);
+  }
+}
+/* großes Feuerbecken mit heiliger Flamme */
+function evbBecken(g, x, y, t, k = 1) {
+  bglow(g, x, y - 8, 26 * k, 0.9);
+  bpx(g, x - 6, y - 4, 13, 3, '#8a6238');
+  bpx(g, x - 5, y - 1, 11, 1, '#5a3a22');
+  bpx(g, x - 1, y, 3, 4, '#5a3a22');
+  for (let i = -2; i <= 2; i++) bflame(g, x + i * 2, y - 4, t, i + 5);
+  bflame(g, x, y - 7, t, 9);
+  bpx(g, x, y - 10 - (Math.floor(t * 8) % 2), 1, 2, '#ffe08a');
+}
+/* Fernkampf-Hilfen: fliegende Münze im Bogen (p 0..1) */
+function evbWurf(g, x0, y0, x1, y1, p, a = 1) {
+  const x = x0 + (x1 - x0) * p,
+    y = y0 + (y1 - y0) * p - Math.sin(p * Math.PI) * 14;
+  evbMuenze(g, x, y, a);
+}
+/* Innenraum: Wand aus Quadern, Boden aus Dielen */
+function evbRaum(g, W, H, boden, o = {}) {
+  bpx(g, 0, 0, W, boden, o.wand || '#2a2a36');
+  for (let r = 0; r * 6 < boden; r++)
+    for (let k = -1; k * 12 < W; k++) bpx(g, k * 12 + (r % 2 ? 6 : 0) + 1, r * 6 + 1, 11, 5, bhash(r, k + 3) < 0.5 ? o.a || '#32323f' : o.b || '#2e2e3a');
+  bpx(g, 0, boden, W, H - boden, o.boden || '#3a2a1c');
+  for (let x = 0; x < W; x += 9) bpx(g, x, boden, 1, H - boden, '#2a1e14');
+  bpx(g, 0, boden, W, 1, '#4a3622');
+}
+/* Bücherregal */
+function evbRegal(g, x, y, w, h) {
+  bpx(g, x, y, w, h, '#3a2614');
+  for (let r = y + 2; r < y + h - 2; r += 7) {
+    for (let bx = x + 2; bx < x + w - 2; bx += 2) {
+      const c = ['#7a2430', '#2a4a5a', '#5a4a2a', '#3a5a3a', '#6a5a7a'][Math.floor(bhash(bx, r) * 5)];
+      bpx(g, bx, r + Math.floor(bhash(r, bx) * 2), 2, 5 - Math.floor(bhash(r, bx) * 2), c);
+    }
+    bpx(g, x + 1, r + 5, w - 2, 1, '#5a3a20');
+  }
+}
+/* Kerze mit Schein */
+function evbKerze(g, x, y, t, k = 0) {
+  bglow(g, x, y - 3, 10, 0.55);
+  bpx(g, x - 1, y - 2, 2, 3, '#efe6d0');
+  bflame(g, x, y - 2, t, k);
+}
+/* Schriftrolle/Liste, die bis zum Boden hängt */
+function evbListe(g, x, y, len) {
+  bpx(g, x, y, 6, len, '#e8dcc0');
+  bpx(g, x + 5, y, 1, len, '#c0b090');
+  for (let r = y + 2; r < y + len - 1; r += 2) bpx(g, x + 1, r, 2 + Math.floor(bhash(r, x) * 3), 1, '#5a5048');
+  bpx(g, x - 1, y - 1, 8, 2, '#c0a070');
+}
+/* Wagen mit Plane und Ochse (Karawane); c = Farbe der Plane */
+function evbWagen(g, x, base, t, c = '#c8b48a', dir = 1) {
+  bpx(g, x, base - 8, 18, 4, '#5a3a22');
+  for (let r = 0; r < 6; r++) bpx(g, x + 1 + (r < 2 ? 1 : 0), base - 14 + r, 16 - (r < 2 ? 2 : 0), 1, c);
+  bpx(g, x + 2, base - 14, 1, 6, '#00000033');
+  for (const wx of [x + 2, x + 13]) {
+    bpx(g, wx, base - 5, 4, 4, '#3a2614');
+    bpx(g, wx + 1, base - 4, 2, 2, '#6a4a2a');
+  }
+  /* Ochse */
+  const ox = dir > 0 ? x + 20 : x - 12;
+  bpx(g, ox, base - 8, 9, 5, '#6a4a32');
+  bpx(g, ox + (dir > 0 ? 8 : -2), base - 9, 3, 4, '#5a3c28');
+  bpx(g, ox + (dir > 0 ? 9 : -2), base - 10, 1, 1, '#d8d0c0');
+  const f = Math.floor(t * 3) % 2;
+  bpx(g, ox + 1, base - 3, 1, 3 - f, '#3a2818');
+  bpx(g, ox + 7, base - 3, 1, 2 + f, '#3a2818');
+  bpx(g, dir > 0 ? x + 18 : x - 3, base - 7, 3, 1, '#4a3a28');
 }
 /* Münze 3 × 3; a = Deckkraft (flackernde Münzen) */
 function evbMuenze(g, x, y, a = 1) {

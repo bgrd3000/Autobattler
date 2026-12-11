@@ -2,7 +2,8 @@
 const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; } else console.log('ok', m); };
 {
   const ids = Object.keys(EVBILD);
-  chk(ids.length >= 2, 'Bilder angemeldet: ' + ids.join(', '));
+  chk(ids.length >= 30, 'Bilder angemeldet: ' + ids.length);
+  chk(SAGA.wrack.kap.every(c => EVBILD[c.id]), 'jedes Kapitel der Hauptstory hat ein Bild');
   chk(ids.every(id => EVT[id]), 'jedes Bild gehört zu einer Ereigniskarte');
   chk(ids.every(id => EVBILD[id].n && typeof EVBILD[id].draw === 'function'), 'jedes Bild hat Titel und Zeichnung');
   /* Zeichnen auf einer Attrappe: kein Fehler, nichts außerhalb der Leinwand in großen Mengen */
@@ -25,6 +26,10 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
   S.evt = { id: ids[0], why: 'Hauptstory' };
   const h = evtModal();
   chk(/<p class="rkick">[^]*?<\/p><canvas class="evbild"/.test(h), 'Bild steht gleich unter der Kopfzeile');
+  S.evt = null;
+  S.evRes = { id: ids[0], o: 0, fx: [] };
+  chk(/<canvas class="evbild"/.test(evtResModal()), 'auch das Ergebnisfenster zeigt das Bild');
+  S.evRes = null;
   const ohne = Object.keys(EVT).find(k => !EVBILD[k] && !sagaVon(k));
   S.evt = { id: ohne };
   chk(!/evbild/.test(evtModal()), 'Karte ohne Bild bleibt ohne Leinwand (' + ohne + ')');
