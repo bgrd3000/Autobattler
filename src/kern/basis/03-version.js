@@ -1,6 +1,20 @@
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.24.0';
+const VERSION = '0.25.0';
 const CHANGES = [
+  {
+    v: '0.25.0',
+    t: [
+      'Die Kompanie: Dein Heer ist eine Söldnerkompanie, die zwischen den Feldzügen weiterlebt. Kriegserfahrung aus jedem Feldzug baut Talente aus, Meilensteine schalten Völker und Helden frei. Die Feldzüge werden früher hart – ein frisches Heer verliert meist nach einigen Schlachten',
+      'Heeresbuch: Charaktere, Regimenter und das ganze Heer mit Gesinnung, Werten, Erfolgen und Statistiken',
+      'Kollision der Regimenter: Reiterei bricht in feindliche Reihen ein, Fußvolk mischt sich im Nahkampf, Kanonenkugeln schlagen eine Bahn durch Regimenter',
+      'Ereignisse aus der Schlacht: 22 neue Ereignisse, die sich auf den Verlauf der Schlacht, deine Steine und deine Picks beziehen',
+      'Helden stehen als eigene Pixel-Figur vorne neben ihrem Regiment; Zauberwaffen leuchten und Zauberrüstungen schimmern im Element, auch an Helden',
+      'Elementarwesen leichter: Arkan und zwei gleiche Grundsteine beschwören das Wesen der Stufe 2',
+      'Tränke und Zauber heißen nach ihrer Gestalt (Buch, Schriftrolle, Runenstein, Trank, Gift, Krug)',
+      'Grafik immer in voller Schärfe – der Schalter „Scharf · Flüssig“ entfällt',
+      'Behoben: Ereignis-, Helden- und andere Fenster flackerten auf dem Handy beim Ein- und Ausblenden der Adressleiste; der Text im Heldenfenster sprang'
+    ]
+  },
   {
     v: '0.24.0',
     t: [
