@@ -727,14 +727,14 @@ function paintMarks(g, R, PX) {
   };
   /* eigene Wahrzeichen (regWahrzeichen, 20-schauplatz-register.js) bekommen dieselben Zeichenhilfen */
   const H = { g, P, PX, BI, shadow, poly, circ, rect, INK };
-  for (const k in WAHRZ) if (WAHRZ[k].draw && !DRAW[k]) DRAW[k] = z => WAHRZ[k].draw(z, H);
-  for (const [k, x, y, z, rot, mf] of R.marks || []) {
+  for (const k in WAHRZ) if (WAHRZ[k].draw && !DRAW[k]) DRAW[k] = (z, rot, zy) => WAHRZ[k].draw(z, H, zy);
+  for (const [k, x, y, z, rot, mf, zy] of R.marks || []) {
     if (!DRAW[k]) continue;
     g.save();
     g.translate(P(x), P(y));
     g.rotate(((rot || 0) * Math.PI) / 180);
     if (mf) g.scale(-1, 1);
-    DRAW[k](z, rot);
+    DRAW[k](z, rot, zy);
     g.restore();
   }
 }

@@ -1168,14 +1168,14 @@ tab MAPS 241 Das Herz des Berges 240f376ea1e4
 tab MAPS 242 Das Herz des Berges 0cf0860cb0db
 tab MAPS 243 Der Schattenbrunnen 88536c5309d1
 tab MAPS 244 Der Schattenbrunnen 795f59a24254
-tab MAPS 245 Das Tor von Wrack fbce82a38add
-tab MAPS 246 Das Tor von Wrack 0ec1448fa59b
-tab MAPS 247 Die Unterstadt von Wrack 9d6aadcd32fd
-tab MAPS 248 Die Unterstadt von Wrack c40243cf4ec1
-tab MAPS 249 Die Mauern von Wrack 878685efbd24
-tab MAPS 250 Die Mauern von Wrack 0d70bba41332
-tab MAPS 251 Der Prismatische Turm 4a8bfefd2868
-tab MAPS 252 Der Prismatische Turm e7987edf319d
+tab MAPS 245 Das Tor von Wrack 3974da89e029
+tab MAPS 246 Das Tor von Wrack f7ac8ae8bcbf
+tab MAPS 247 Die Unterstadt von Wrack 69862f156d03
+tab MAPS 248 Die Unterstadt von Wrack b72a7e09306b
+tab MAPS 249 Die Mauern von Wrack bbe9254fab83
+tab MAPS 250 Die Mauern von Wrack cb57278584c8
+tab MAPS 251 Der Prismatische Turm 8f8585cd16ac
+tab MAPS 252 Der Prismatische Turm 89e728fadfd4
 tab MAPS 253 Die Grenzmühle 113510a6c907
 tab MAPS 254 Die Grenzmühle d982a22e17fc
 tab MAPS 255 Der Splitterwald 277867a05de8

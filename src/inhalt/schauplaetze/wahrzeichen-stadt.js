@@ -9,7 +9,8 @@
      halle_*      Gildenhäuser: ordinal (Schiefer, Siegel), kontor (Ziegel, Kisten), formarch (Säulen), glas (Glasdach)
      haeuser      Häuserblock, zwei Reihen Rücken an Rücken (Fachwerk, verschiedene Dächer)
      strasse      gepflasterte Straße, Länge 2z; macht das Gelände frei
-     platz        gepflasterter Platz; macht das Gelände darunter frei */
+     platz        gepflasterter Platz; macht das Gelände darunter frei
+   Alle Bauten außer dem Prismatischen Turm leuchten nicht (aura: false). Ganze Viertel: wahrzeichen-viertel.js. */
 {
   const STEIN = '#d6cfbd',
     STEIN_D = '#bdb4a0',
@@ -43,6 +44,7 @@
     };
 
   regWahrzeichen('stadtmauer', {
+    aura: false,
     ter: (u, v, rr, z) => (Math.abs(u) < z && Math.abs(v) < 1.3 ? TC.ruins : undefined),
     draw(z, H) {
       const { rect, shadow } = H,
@@ -59,6 +61,7 @@
   });
 
   regWahrzeichen('bresche', {
+    aura: false,
     ter: (u, v, rr, z) => (rr < z ? TC.rubble : undefined),
     draw(z, H) {
       const { circ, rect } = H;
@@ -74,6 +77,7 @@
   });
 
   regWahrzeichen('mauerturm', {
+    aura: false,
     ter: (u, v, rr, z) => (rr < z * 0.9 ? TC.ruins : undefined),
     draw(z, H) {
       const { circ, poly, shadow } = H,
@@ -93,6 +97,7 @@
   });
 
   regWahrzeichen('stadttor', {
+    aura: false,
     /* Türme seitlich, Durchgang in der Mitte frei (auch wenn eine Mauer darunter liegt) */
     ter: (u, v, rr, z) => {
       const s = z * 0.36;
@@ -159,6 +164,8 @@
 
   /* Gildenhäuser: Haus mit Walmdach, je Gilde Dach und Beiwerk */
   const halle = (dach, extra) => ({
+    aura: false,
+    eigen: true,
     ter: (u, v, rr, z) => (Math.abs(u) < z - 1 && Math.abs(v) < z * 0.6 - 1 ? TC.village : undefined),
     draw(z, H) {
       const w = 2 * z,
@@ -217,6 +224,8 @@
      Das Gelände (Dorf) liegt nur unter den Dächern, damit die gewöhnlichen Dorfhäuser darunter verdeckt bleiben. */
   const BLOCK = 2.8;
   regWahrzeichen('haeuser', {
+    aura: false,
+    eigen: true,
     ter: (u, v, rr, z) => (Math.abs(u) < z - 1 && Math.abs(v) < BLOCK - 1 ? TC.village : undefined),
     draw(z, H) {
       const F = [DACH.ziegel, DACH.braun, DACH.schiefer, DACH.ziegel, DACH.gruen, DACH.braun, DACH.ziegel];
@@ -244,6 +253,7 @@
 
   /* gepflasterte Straße, Länge 2z, Breite 2,6 Schritt; macht das Gelände darunter frei */
   regWahrzeichen('strasse', {
+    aura: false,
     ter: (u, v, rr, z) => (Math.abs(u) < z && Math.abs(v) < 1.3 ? TC.plain : undefined),
     draw(z, H) {
       H.rect(0, 0, 2 * z, 2.6, '#b3a68c', 'rgba(90,76,56,.45)', 0.08);
@@ -253,6 +263,7 @@
   });
 
   regWahrzeichen('platz', {
+    aura: false,
     ter: (u, v, rr, z) => (Math.abs(u) < z && Math.abs(v) < z ? TC.plain : undefined),
     draw(z, H) {
       H.rect(0, 0, 2 * z, 2 * z, '#bfb39a', 'rgba(90,76,56,.5)', 0.1);

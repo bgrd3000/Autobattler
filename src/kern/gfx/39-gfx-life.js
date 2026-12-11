@@ -45,13 +45,14 @@ function lifeCanvas(id) {
 function lifeHouses(R) {
   if (R.town) return R.town.houses.map(([x, y]) => [x, y]);
   const Jd = (a, b) => hsh((a * 7) | 0, (b * 13) | 0),
+    E = typeof wahrzEigen === 'function' ? wahrzEigen(R) : null,
     out = [];
   for (let y = 1.6; y < GH; y += 4)
     for (let x = 1.6; x < GW; x += 4) {
       const jx = x + (Jd(x, y) - 0.5) * 1.4,
         jy = y + (Jd(y, x) - 0.5) * 1.4,
         i = ci(jx, jy);
-      if (R.ter[i] !== TC.village || R.dep[i] > 0.15 || Jd(x + 5, y) < 0.22) continue;
+      if (R.ter[i] !== TC.village || R.dep[i] > 0.15 || (E && E[i]) || Jd(x + 5, y) < 0.22) continue;
       out.push([jx, jy]);
     }
   return out;
@@ -141,6 +142,8 @@ function lifeSetup(R) {
   (R.marks || []).forEach(([k, x, y, z, rot]) => {
     /* Brücken (20-bruecken.js) sind Bauwerke, keine Wahrzeichen mit Aura */
     if (k === 'bruecke') return;
+    /* Bauten der Stadt (regWahrzeichen mit aura: false) leuchten nicht */
+    if (WAHRZ[k] && WAHRZ[k].aura === false) return;
     st.marks.push({ k, x, y, z, ph: zufallBild() * 6, motes: [] });
     if (k === 'muehle') st.mills.push({ x, y, z, a: zufallBild() * 6, v: lr(0.5, 0.9) });
     if (k === 'turm') st.flags.push({ x, y: y - z * 0.1, h: z * 0.9, c: '#9a2c34', ph: zufallBild() * 6 });

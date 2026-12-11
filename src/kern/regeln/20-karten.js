@@ -25,7 +25,8 @@ function mapScale(M) {
     if (M[k]) M[k] = M[k].map(v => v.map(c => c * s));
   });
   if (M.hills) M.hills = M.hills.map(([x, y, r, hh, ...e]) => [x * s, y * s, r * s, hh, ...e]);
-  if (M.marks) M.marks = M.marks.map(([k, x, y, z, r = 0]) => [k, x * s, y * s, z * s, r]);
+  /* Wahrzeichen [Art, x, y, z, Drehung, zy]: zy = zweite Halbachse rechteckiger Bausteine (Häuserblock, Pflaster) */
+  if (M.marks) M.marks = M.marks.map(([k, x, y, z, r = 0, ...e]) => [k, x * s, y * s, z * s, r, ...e.map(v => v * s)]);
   if (M.lakes) M.lakes = M.lakes.map(([x, y, rx, ry, d]) => [x * s, y * s, rx * s, ry * s, d]);
   if (M.rivers) M.rivers = M.rivers.map(R => ({ w: R.w * s, p: p(R.p) }));
 }
@@ -128,7 +129,7 @@ function bakeBase(mi) {
           q = Math.max(0, Math.min(1, ((cx - x1) * vx + (cy - y1) * vy) / (vx * vx + vy * vy || 1)));
         if (Math.hypot(cx - x1 - q * vx, cy - y1 - q * vy) < 0.8) t = TC.hedge;
       }
-      for (const [k, a, b, z, rot] of M.marks || []) {
+      for (const [k, a, b, z, rot, zy] of M.marks || []) {
         const dx = cx - a,
           dy = cy - b,
           co = Math.cos((rot * Math.PI) / 180),
@@ -153,7 +154,7 @@ function bakeBase(mi) {
         else if (k === 'wrack' && Math.abs(u) < z * 1.1 && Math.abs(v) < z * 0.4) t = TC.ruins;
         else if (k === 'brunnen' && rr < z * 0.6) t = TC.ruins;
         else if (k === 'statue' && rr < z * 0.45) t = TC.rubble;
-        else if (WAHRZ[k] && WAHRZ[k].ter) t = WAHRZ[k].ter(u, v, rr, z) ?? t;
+        else if (WAHRZ[k] && WAHRZ[k].ter) t = WAHRZ[k].ter(u, v, rr, z, zy) ?? t;
         else if (k === 'pyramide') {
           /* Stufenpyramide: Terrassen als Anhöhe (fünf Stufen) */
           const m = Math.max(Math.abs(dx), Math.abs(dy)) / (z * 0.8);
@@ -279,10 +280,10 @@ function bake(m, frost, extra) {
       dead: new Uint8Array(GW * GH),
       forts: [],
       bio: M.bio || 'gras',
-      /* Wahrzeichen [Art, x, y, Größe, Drehung, gespiegelt] */
-      marks: (M.marks || []).map(([k, x, y, z, r]) => {
+      /* Wahrzeichen [Art, x, y, Größe, Drehung, gespiegelt, zy] */
+      marks: (M.marks || []).map(([k, x, y, z, r, zy]) => {
         const [a, b, rr, mf] = P(x, y, r);
-        return [k, a, b, z, rr, mf];
+        return zy ? [k, a, b, z, rr, mf, zy] : [k, a, b, z, rr, mf];
       }),
       /* Flussläufe (für fließendes Wasser) */
       riv: (M.rivers || []).map(F => ({ w: F.w, p: F.p.map(([x, y, d]) => [...P(x, y).slice(0, 2), d]) }))

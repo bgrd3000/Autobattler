@@ -119,6 +119,7 @@
   "inhalt/orte/ort-eldunkel.js",
   "kern/regeln/20-schauplatz-register.js",
   "inhalt/schauplaetze/wahrzeichen-stadt.js",
+  "inhalt/schauplaetze/wahrzeichen-viertel.js",
   "inhalt/schauplaetze/schauplatz-wrack.js",
   "kern/regeln/20-karten-natur.js",
   "kern/regeln/20-bruecken.js",

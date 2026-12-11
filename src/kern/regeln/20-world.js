@@ -219,9 +219,9 @@ const WX = {
 /* Kartenhilfen (Koordinaten im 80×100-Raster): Spiegelpaare um die Mitte (40|50) – damit jede Karte punktsymmetrisch und fair bleibt */
 const mir = (...a) => a.flatMap(v => [v, [80 - v[0], 100 - v[1], ...v.slice(2)]]),
   mirL = (...a) => a.flatMap(v => [v, [80 - v[0], 100 - v[1], 80 - v[2], 100 - v[3]]]),
-  mirM = (...a) => a.flatMap(([k, x, y, z, r = 0]) => [
-    [k, x, y, z, r],
-    [k, 80 - x, 100 - y, z, r + 180]
+  mirM = (...a) => a.flatMap(([k, x, y, z, r = 0, ...e]) => [
+    [k, x, y, z, r, ...e],
+    [k, 80 - x, 100 - y, z, r + 180, ...e]
   ]),
   /* Fluss vom Rand bis zur Mitte angeben, die zweite Hälfte entsteht gespiegelt */
   riv = (w, ...h) => ({ w, p: [...h, ...h.slice(0, -1).reverse().map(([x, y, d]) => [80 - x, 100 - y, d])] }),

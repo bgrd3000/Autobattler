@@ -4,18 +4,24 @@
    Raster 80 × 100, Gegner oben, eigenes Heer unten. Die Marken werden in ihrer Reihenfolge gemalt und ins Gelände
    gelegt: erst Mauern und Plätze, dann Tore, Breschen und Häuser darüber. */
 
-/* Vor dem Haupttor: Stadtmauer hinter dem Gegner, Vorstadt mit Zollhaus, davor Felder (Akt I, Eintreiber im Umland) */
+/* Vor dem Haupttor: Stadtmauer hinter dem Gegner, dahinter die Dächer der Stadt; davor die Vorstadt mit Zollhaus und
+   Markt an der Torstraße, weiter unten Felder (Akt VII Nacht der Fälligkeit). Viertel: wahrzeichen-viertel.js */
 regSchauplatz({
   schau: 'wrack-tor',
   n: 'Das Tor von Wrack',
   nd: 'dem Tor von Wrack',
-  d: 'Vor dem Haupttor der Gildenstadt. Hinter dem Gegner steht die weiße Mauer mit ihren Türmen, davor liegen Zollhaus, Vorstadt und ein Marktplatz. Weiter unten Felder und Hecken.',
+  d: 'Vor dem Haupttor der Gildenstadt. Hinter dem Gegner steht die weiße Mauer mit ihren Türmen, dahinter die Dächer der Stadt. Davor liegt die Vorstadt mit Zollhaus und Markt an der Torstraße, weiter unten Felder und Hecken.',
   marks: [
-    ['haeuser', 11, 1, 10],
-    ['haeuser', 69, 1, 10],
-    ['strasse', 40, 13, 6, 90],
-    ['strasse', 40, 33, 9, 90],
-    ['strasse', 52, 22, 9],
+    /* Grund: Pflaster in der Stadt, Lehm und Flickpflaster in der Vorstadt, die Torstraße gepflastert */
+    ['pflaster_buerger', 40, 3, 40, 0, 3],
+    ['pflaster_arm', 40, 21.5, 27, 0, 14.5],
+    ['pflaster_buerger', 40, 22, 4, 0, 16],
+    ['pflaster_buerger', 40, 22, 8, 0, 5.5],
+    /* hinter der Mauer: Dächer der Stadt */
+    ['block_reich', 9, 2, 9, 0, 3],
+    ['block_reich', 27, 2, 7, 0, 3],
+    ['block_reich', 53, 2, 7, 0, 3],
+    ['block_reich', 71, 2, 9, 0, 3],
     ['stadtmauer', 16.5, 6, 16.5],
     ['stadtmauer', 63.5, 6, 16.5],
     ['stadttor', 40, 6, 8],
@@ -23,13 +29,18 @@ regSchauplatz({
     ['mauerturm', 22, 6.5, 2.4],
     ['mauerturm', 58, 6.5, 2.4],
     ['mauerturm', 76, 6.5, 2.4],
-    ['platz', 40, 22, 4.5],
-    ['brunnen', 40, 22, 2.2],
-    ['halle_kontor', 24, 21, 5],
-    ['haeuser', 58, 16, 6],
-    ['haeuser', 58, 28, 6],
-    ['haeuser', 33, 34, 4, 90],
-    ['haeuser', 14, 33, 5]
+    /* Vorstadt: Häuserblöcke an der Torstraße, Zollhaus, Markt mit Brunnen */
+    ['block_arm', 21, 13.5, 7, 0, 4.5],
+    ['block_arm', 59, 13.5, 7, 0, 4.5],
+    ['block_arm', 21.5, 30.5, 7.5, 0, 5],
+    ['block_arm', 58.5, 30.5, 7.5, 0, 5],
+    ['block_arm', 61, 22, 5, 0, 2.6],
+    ['halle_kontor', 22, 22, 4],
+    ['markt', 40, 19.5, 6.5, 0, 2.4],
+    ['brunnen', 40, 25, 1.8],
+    ['karren', 33, 27, 1],
+    ['stadtbaum', 30.5, 22, 1.2],
+    ['stadtbaum', 49.5, 22, 1.2]
   ],
   fields: [
     [12, 64, 11, 8],
@@ -45,43 +56,64 @@ regSchauplatz({
   ]
 });
 
-/* Die Unterstadt: enge Häuserzeilen um einen Platz, Gassen dazwischen (Akt VII Lichtgarde, Nacht der Fälligkeit) */
+/* Die Unterstadt: das ganze Feld ist Stadt. Enge Blöcke mit Höfen, Gassen dazwischen, zwei gepflasterte Straßen kreuzen
+   sich auf dem Marktplatz (Akt VI Krieg der Häuser, Akt VIII Lichtgarde) */
 regSchauplatz({
   schau: 'wrack-unterstadt',
   n: 'Die Unterstadt von Wrack',
   nd: 'der Unterstadt von Wrack',
-  d: 'Fachwerkhäuser stehen dicht an dicht, dazwischen Gassen, Höfe und Gärten. In der Mitte liegt ein Platz mit Brunnen. Reiterei hat es hier schwer.',
+  d: 'Hier stehen die Häuser dicht an dicht, dahinter Höfe mit Schuppen und Wäscheleinen. Zwei gepflasterte Straßen kreuzen sich auf dem Marktplatz, sonst gibt es nur Gassen. Reiterei hat es hier schwer.',
   marks: [
-    ['strasse', 40, 50, 40],
-    ['strasse', 40, 50, 30, 90],
-    ['platz', 40, 50, 7],
+    ['pflaster_arm', 40, 50, 40, 0, 50],
+    ['pflaster_buerger', 40, 50, 5, 0, 50],
+    ['pflaster_buerger', 40, 50, 40, 0, 4],
+    ['pflaster_buerger', 40, 50, 11, 0, 9],
     ['brunnen', 40, 50, 2.2],
     ...mirM(
-      ['haeuser', 14, 28, 9],
-      ['haeuser', 14, 39, 9],
-      ['haeuser', 30, 34, 4, 90],
-      ['haeuser', 58, 24, 9],
-      ['haeuser', 70, 38, 6],
-      ['halle_kontor', 56, 38, 4]
+      ['block_arm', 9, 7, 8, 0, 6],
+      ['block_arm', 27, 7, 7, 0, 6],
+      ['block_arm', 9, 25, 8, 0, 6],
+      ['block_arm', 27, 26.5, 7, 0, 4.5],
+      ['block_arm', 11.5, 39, 10.5, 0, 5],
+      ['block_arm', 29.5, 40, 4.5, 0, 4],
+      ['block_arm', 53, 8, 7, 0, 7],
+      ['block_arm', 71, 6, 8, 0, 5],
+      ['block_arm', 71, 21, 8, 0, 7],
+      ['block_arm', 52.5, 25, 6.5, 0, 6],
+      ['block_arm', 63.5, 39, 15.5, 0, 5],
+      ['markt', 33, 45, 4, 0, 2.2],
+      ['karren', 27, 18.5, 1],
+      ['stadtbaum', 27, 20.5, 1]
     )
-  ],
-  fields: [
-    [8, 86, 8, 5],
-    [64, 9, 8, 5]
-  ],
-  forest: [
-    [72, 84, 3],
-    [8, 16, 3]
   ]
 });
 
-/* Die Mauern: die Stadtmauer quer übers Feld, ein Tor und zwei Breschen (Akt IX, die Belagerung) */
+/* Die Mauern: die Stadtmauer quer übers Feld, ein Tor und zwei Breschen. Hinter der Mauer die Stadt mit Platz und
+   Ordinalistenhaus, davor das Lager der Belagerer (Akt IX, die Belagerung) */
 regSchauplatz({
   schau: 'wrack-mauern',
   n: 'Die Mauern von Wrack',
   nd: 'den Mauern von Wrack',
-  d: 'Die Stadtmauer läuft quer über das Feld. Durch das Tor in der Mitte und zwei frische Breschen kommt man auf die andere Seite. Hinter der Mauer stehen Häuser, davor das Lager der Belagerer.',
+  d: 'Die Stadtmauer läuft quer über das Feld. Durch das Tor in der Mitte und zwei frische Breschen kommt man auf die andere Seite. Hinter der Mauer liegt die Stadt mit Gassen und einem Platz, davor das Lager der Belagerer.',
   marks: [
+    ['pflaster_buerger', 40, 24.5, 40, 0, 24.5],
+    ['pflaster_platz', 40, 28, 9, 0, 5],
+    ['block_buerger', 9.5, 7.5, 8.5, 0, 6.5],
+    ['block_buerger', 28.5, 7.5, 6.5, 0, 6.5],
+    ['block_buerger', 51.5, 7.5, 6.5, 0, 6.5],
+    ['block_buerger', 70.5, 7.5, 8.5, 0, 6.5],
+    ['halle_ordinal', 40, 8, 4.5],
+    ['block_buerger', 7.5, 26, 6.5, 0, 7],
+    ['block_buerger', 24.5, 26, 6.5, 0, 7],
+    ['block_buerger', 55.5, 26, 6.5, 0, 7],
+    ['block_buerger', 72.5, 26, 6.5, 0, 7],
+    ['block_buerger', 6, 41.5, 5, 0, 4.5],
+    ['block_buerger', 27.5, 41.5, 5.5, 0, 4.5],
+    ['block_buerger', 52.5, 41.5, 5.5, 0, 4.5],
+    ['block_buerger', 74, 41.5, 5, 0, 4.5],
+    ['markt', 40, 27, 7, 0, 3],
+    ['stadtbaum', 33, 33.5, 1.1],
+    ['stadtbaum', 47, 33.5, 1.1],
     ['stadtmauer', 20, 50, 20],
     ['stadtmauer', 60, 50, 20],
     ['stadttor', 40, 50, 7],
@@ -91,10 +123,6 @@ regSchauplatz({
     ['mauerturm', 28, 50.5, 2.6],
     ['mauerturm', 52, 50.5, 2.6],
     ['mauerturm', 76, 50.5, 2.6],
-    ['haeuser', 14, 38, 7],
-    ['haeuser', 64, 36, 6],
-    ['halle_ordinal', 40, 32, 5],
-    ['haeuser', 30, 24, 5],
     ['statue', 30, 60, 1.5],
     ['statue', 50, 60, 1.5]
   ],
@@ -108,27 +136,43 @@ regSchauplatz({
   forest: [[8, 92, 4]]
 });
 
-/* Der Prismatische Turm im Gildenviertel: der Turm auf dem großen Platz, um ihn die Häuser der Gilden
-   (Akt IV Archiv, Akt VI Krieg der Häuser, Akt X die Flamme) */
+/* Der Prismatische Turm im Gildenviertel: der Turm auf dem großen Platz, um ihn die Häuser der Gilden, dahinter
+   vornehme Blöcke mit Ziergärten, Alleen zum Platz (Akt V Archiv, Akt X die Flamme) */
 regSchauplatz({
   schau: 'wrack-turm',
   n: 'Der Prismatische Turm',
   nd: 'dem Prismatischen Turm',
-  d: 'Der weiße Turm der Luminarchen steht auf dem großen Platz von Wrack. Ringsum liegen die Häuser der Gilden: Ordinalisten, Formarchen, Gläserne und das Kontor.',
+  d: 'Der weiße Turm der Luminarchen steht auf dem großen Platz von Wrack. Ringsum liegen die Häuser der Gilden: Ordinalisten, Formarchen, Gläserne und das Kontor. Breite Alleen führen auf den Platz.',
   marks: [
-    ['strasse', 40, 50, 40],
-    ['strasse', 40, 50, 50, 90],
-    ['platz', 40, 50, 12],
-    ['prismaturm', 40, 50, 6.5],
+    ['pflaster_buerger', 40, 50, 40, 0, 50],
+    ['pflaster_platz', 40, 50, 5, 0, 50],
+    ['pflaster_platz', 40, 50, 40, 0, 4],
+    ['pflaster_platz', 40, 50, 14, 0, 12],
+    ['prismaturm', 40, 50, 8],
     ['statue', 30, 50, 1.4],
     ['statue', 50, 50, 1.4],
     ['halle_ordinal', 20, 32, 6],
     ['halle_glas', 60, 32, 5.5],
     ['halle_formarch', 20, 68, 5.5],
     ['halle_kontor', 60, 68, 6],
-    ...mirM(['haeuser', 16, 14, 9], ['haeuser', 64, 16, 9], ['haeuser', 33, 17, 4, 90])
-  ],
-  forest: mir([6, 42, 3])
+    ...mirM(
+      ['block_reich', 8.5, 7.5, 7.5, 0, 6.5],
+      ['block_reich', 26, 6.5, 7, 0, 5.5],
+      ['block_reich', 6, 26, 5, 0, 8],
+      ['block_reich', 12.5, 42, 11.5, 0, 3],
+      ['block_reich', 54.5, 7.5, 7.5, 0, 6.5],
+      ['block_reich', 72, 10.5, 7, 0, 9.5],
+      ['block_reich', 72.5, 30, 6.5, 0, 6],
+      ['block_reich', 67.5, 42, 11.5, 0, 3],
+      ['markt', 30.5, 41.5, 3.5, 0, 2.5],
+      ['stadtbaum', 36.5, 6, 1.3],
+      ['stadtbaum', 43.5, 6, 1.3],
+      ['stadtbaum', 36.5, 16, 1.3],
+      ['stadtbaum', 43.5, 16, 1.3],
+      ['stadtbaum', 36.5, 26, 1.3],
+      ['stadtbaum', 43.5, 26, 1.3]
+    )
+  ]
 });
 
 /* Die Grenzmühle zwischen Wrack und Kaalth: Steppe, die Mühle auf einem flachen Hügel, Grenzsteine (Akt II) */

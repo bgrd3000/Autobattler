@@ -182,7 +182,9 @@ function paintDetail(g, R, PX) {
    Dorfflächen mit Platz in der Mitte; ab einer gewissen Größe gibt es dort einen Markt. Ergebnis landet in R.town. */
 function townPlan(R) {
   const J = (a, b) => hsh((a * 7) | 0, (b * 13) | 0),
-    isV = i => R.ter[i] === TC.village && R.dep[i] <= 0.15,
+    /* Dorf ohne die Flächen, deren Bauten ihr Bild selbst mitbringen (Häuserblöcke der Stadt, 20-schauplatz-register.js) */
+    E = typeof wahrzEigen === 'function' ? wahrzEigen(R) : null,
+    isV = i => R.ter[i] === TC.village && R.dep[i] <= 0.15 && !(E && E[i]),
     seen = new Uint8Array(GW * GH),
     plazas = [],
     houses = [];
