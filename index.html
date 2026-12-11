@@ -11369,6 +11369,23 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 
 </style>
     <style>
+/* Bild zum Ereignis (kern/ui/42-ev-bild.js, Doc claude/story-bilder.md): 200 × 90 Pixel, scharf vergrößert;
+   das Ereignisfenster (.rwin.evw, 03-tutorial-bericht.css) wird dafür breiter */
+.smin.rwin.evw:has(.evbild) {
+  width: min(440px, 100%);
+}
+.evw .evbild {
+  display: block;
+  width: 100%;
+  aspect-ratio: 20 / 9;
+  margin: 6px 0 4px;
+  border: 2px solid var(--gold-d);
+  image-rendering: pixelated;
+  background: var(--s0);
+}
+
+</style>
+    <style>
 /* Autobattler · Spieloberfläche im Pixel-Stil, dunkler Stein – liegt über css/stil/
    Grafiken: „Free Basic Pixel Art UI for RPG“ von craftpix.net (freie Lizenz, Einsatz im Spiel erlaubt), zugeschnitten
    und umgefärbt nach css/ui/ (Skript tools/uikit/cut.py). Als 9-Slice-Rahmen gestreckt, 1 Grafikpixel = 3 CSS-Pixel:
@@ -34871,8 +34888,14 @@ hookOn('render', () => {
     M.setAttribute('aria-label', 'Ereignis');
     ref.parentNode.insertBefore(M, ref);
   }
-  const on = evtShow();
-  M.innerHTML = on ? (S.evt ? evtModal() : evtResModal()) : '';
+  const on = evtShow(),
+    html = on ? (S.evt ? evtModal() : evtResModal()) : '';
+  /* nur bei geändertem Inhalt neu aufbauen: sonst begann bei jedem Zeichnen das Einblenden (rareIn) von vorn und der
+     Bildlauf sprang nach oben – das Fenster flackerte (Florens, 11.12., 22:22: „Die Kampagnentexte flickern öfter“) */
+  if (M.evH !== html) {
+    M.innerHTML = html;
+    M.evH = html;
+  }
   M.classList.toggle('on', on);
 });
 
@@ -72162,6 +72185,474 @@ function tsRotte(g, volk, W, y, t, n, tint) {
   g.restore();
   return true;
 }
+
+/* Autobattler · Bilder zu Ereignissen (Florens, 11.12., 22:22: „Ich brauche dazu Bilder, zu dem was passiert.“).
+   Doc: claude/story-bilder.md
+   Über dem Text eines Ereignisfensters (33-events.js evtModal/evtResModal) steht ein kleines, lebendes Pixelbild der
+   Szene: fest 200 × 90 Bildpunkte, per CSS vergrößert (image-rendering: pixelated), gezeichnet im Takt der Burg
+   (47-burg.js burgLayer, 14 Bilder/s, Standbild bei „Bewegung reduzieren“).
+   Neues Bild = Eintrag in EVBILD (inhalt/ereignisse/bilder/): EVBILD[Karten-id] = { n: Bildtitel, draw(g, W, H, t) }.
+   Gemeinsame Bausteine (Himmel, Stadt, Figuren, Münzen …) in evb-motive.js. Karten ohne Eintrag bleiben ohne Bild. */
+const EVBILDQ = { w: 200, h: 90 };
+const EVBILD = {};
+/* Bild zur Karte des offenen Fensters (Ereignis oder Ergebnis) */
+const evbId = () => (typeof S !== 'undefined' && S ? (S.evt && S.evt.id) || (S.evRes && S.evRes.id) : null),
+  evbVon = id => (id && EVBILD[id]) || null,
+  evbTag = id => (evbVon(id) ? `<canvas class="evbild" width="${EVBILDQ.w}" height="${EVBILDQ.h}" aria-hidden="true" title="${EVBILD[id].n || ''}"></canvas>` : '');
+/* Leinwand gleich unter die Zeile „Ereignis · …“ setzen */
+const evbRein = (html, id) => (evbVon(id) ? html.replace(/(<p class="rkick">[\s\S]*?<\/p>)/, `$1${evbTag(id)}`) : html);
+{
+  evtModal = huelle('evtModal', evtModal, function (weiter) {
+    return evbRein(weiter.apply(this, arguments), S.evt && S.evt.id);
+  });
+  evtResModal = huelle('evtResModal', evtResModal, function (weiter) {
+    return evbRein(weiter.apply(this, arguments), S.evRes && S.evRes.id);
+  });
+}
+/* Zeichen-Ebene: nur solange ein Fenster mit Bild offen ist */
+const evbCv = () => {
+  if (typeof document === 'undefined' || !document.querySelector) return null;
+  const c = document.querySelector('#evtM.on canvas.evbild');
+  return c && evbVon(evbId()) && c.offsetParent ? c : null;
+};
+if (typeof burgLayer === 'function')
+  burgLayer({
+    cv: evbCv,
+    /* feste Bildgröße: so viele Bildschirmpunkte je Pixel, wie die Leinwand breit ist */
+    px: cw => cw / EVBILDQ.w,
+    draw(g, W, H, t) {
+      const B = evbVon(evbId());
+      if (!B) return;
+      g.clearRect(0, 0, W, H);
+      try {
+        B.draw(g, W, H, t);
+      } catch (e) {
+        /* Schmuck darf das Spiel nie aufhalten */
+      }
+    },
+    ev: []
+  });
+hookOn('render', () => {
+  if (evbVon(evbId()) && typeof burgKick === 'function') burgKick();
+});
+
+/* Autobattler · Bausteine für die Ereignisbilder (kern/ui/42-ev-bild.js, Doc claude/story-bilder.md).
+   Alles in Bildpunkten einer Leinwand von 200 × 90, Fußpunkt unten. Werkzeug aus 47-burg.js (bpx, bhash, bglow, bflame).
+   evbP: Farbe des eigenen Heeres über die Farbtafel des Volkes (42-tabscene-volk.js, Schlüssel wie in den Bildstreifen:
+   '#9c2f2c' Banner/Kleidung, '#d9a441' Gold, '#8a8e98' Helm …). Neue Bausteine hier, Szenen in evb-<sage>.js. */
+const evbP = (g, x, y, w, h, c) => (typeof tpx === 'function' ? tpx : bpx)(g, x, y, w, h, c);
+/* halb durchsichtig (Licht, Schleier, Strahlen) */
+const evbA = (g, x, y, w, h, c, a) => {
+  g.globalAlpha = Math.max(0, Math.min(1, a));
+  bpx(g, x, y, w, h, c);
+  g.globalAlpha = 1;
+};
+/* Himmel in Bändern; zwischen zwei Bändern eine Zeile Schachbrett (Pixel-Verlauf) */
+function evbHimmel(g, W, H, F) {
+  const n = F.length,
+    b = Math.ceil(H / n);
+  for (let i = 0; i < n; i++) {
+    bpx(g, 0, i * b, W, b, F[i]);
+    if (i + 1 < n) for (let x = (i % 2); x < W; x += 2) bpx(g, x, (i + 1) * b - 1, 1, 1, F[i + 1]);
+  }
+}
+/* Sterne, einige funkeln; h = bis zu welcher Höhe */
+function evbSterne(g, W, h, t, n = 26) {
+  for (let i = 0; i < n; i++) {
+    const x = Math.floor(bhash(i, 7) * W),
+      y = Math.floor(bhash(i, 11) * h),
+      on = bhash(i, Math.floor(t * 1.5 + i)) > 0.15;
+    if (on) bpx(g, x, y, 1, 1, bhash(i, 3) < 0.2 ? '#fff4c8' : '#b8c0dc');
+  }
+}
+/* Prisma auf der Turmspitze: wechselt langsam durch die Farben des Lichts */
+const EVB_PRISMA = ['#f0c860', '#ffe9a8', '#9fe0e8', '#c9a8f0', '#f0a0b8', '#ffd27a'];
+function evbPrisma(g, x, y, t, k = 1) {
+  const i = Math.floor(t * 1.2) % EVB_PRISMA.length,
+    c = EVB_PRISMA[i],
+    d = EVB_PRISMA[(i + 2) % EVB_PRISMA.length];
+  bglow(g, x + 1, y + 3, 14 * k, 0.55 + 0.15 * Math.sin(t * 3));
+  bpx(g, x + 1, y, 1, 1, '#fff8e0');
+  bpx(g, x, y + 1, 3, 1, c);
+  bpx(g, x - 1, y + 2, 5, 2, c);
+  bpx(g, x + 2, y + 2, 2, 2, d);
+  bpx(g, x, y + 4, 3, 1, d);
+  bpx(g, x + 1, y + 5, 1, 1, c);
+  bpx(g, x, y + 2, 1, 1, '#ffffff');
+}
+/* Wrack von fern: Säulenhallen, Fachwerk, Kuppeln, der Prismatische Turm (tx); unten bei base, Fenster flackern warm.
+   c = Grundfarbe, l = Lichtkante */
+function evbWrack(g, x0, x1, base, t, o = {}) {
+  const c = o.c || '#262640',
+    l = o.l || '#3a3a5a',
+    win = o.win || '#e8b04a',
+    tx = o.tx == null ? Math.round((x0 + x1) * 0.62) : o.tx;
+  /* Häuserreihe: abwechselnd Halle mit Giebel und Säulen, Fachwerkhaus mit Spitzdach, Kuppel */
+  let x = x0,
+    i = 0;
+  while (x < x1) {
+    const art = Math.floor(bhash(i, 21) * 3),
+      w = art === 0 ? 14 : art === 1 ? 8 : 10,
+      h = art === 0 ? 12 : art === 1 ? 14 + Math.floor(bhash(i, 4) * 6) : 10;
+    if (art === 0) {
+      /* Säulenhalle */
+      bpx(g, x, base - h, w, h, c);
+      for (let r = 0; r < 4; r++) bpx(g, x + r, base - h - 4 + r, w - 2 * r, 1, c);
+      bpx(g, x + 4, base - h - 3, w - 8, 1, l);
+      for (let s = x + 1; s < x + w - 1; s += 3) bpx(g, s, base - h + 2, 1, h - 2, l);
+    } else if (art === 1) {
+      /* Fachwerkhaus mit Spitzdach */
+      bpx(g, x, base - h, w, h, c);
+      for (let r = 0; r < w / 2; r++) bpx(g, x + r, base - h - w / 2 + r, w - 2 * r, 1, c);
+      bpx(g, x, base - h + 3, w, 1, l);
+      bpx(g, x + 3, base - h, 1, h, l);
+      for (let k = 0; k < 2; k++) {
+        const on = bhash(i * 3 + k, Math.floor(t * 0.4 + k)) > 0.25;
+        if (on) bpx(g, x + 1 + k * 4, base - h + 5, 2, 2, win);
+      }
+    } else {
+      /* Kuppelbau */
+      bpx(g, x, base - h, w, h, c);
+      for (let r = 0; r < 4; r++) bpx(g, x + 1 + r, base - h - 4 + r, w - 2 - 2 * r, 1, c);
+      bpx(g, x + w / 2 - 1, base - h - 6, 1, 2, l);
+      if (bhash(i, Math.floor(t * 0.5)) > 0.3) bpx(g, x + 3, base - h + 4, 1, 2, win);
+    }
+    x += w + 1;
+    i++;
+  }
+  /* Prismatischer Turm: schlank, nach oben schmaler, mit Lichtfugen */
+  const top = o.top == null ? 6 : o.top;
+  for (let y = top + 6; y < base; y++) {
+    const w = y < top + 20 ? 3 : y < top + 34 ? 5 : 7;
+    bpx(g, tx - Math.floor(w / 2), y, w, 1, c);
+  }
+  bpx(g, tx, top + 8, 1, base - top - 8, l);
+  for (let y = top + 12; y < base - 4; y += 8) bpx(g, tx - 1, y, 3, 1, win);
+  evbPrisma(g, tx - 1, top, t, o.k || 1);
+}
+/* Mauer mit Zinnen von x0 bis x1, Krone bei top, Fuß bei base; Steine mit festem Zufall */
+function evbMauer(g, x0, x1, top, base, o = {}) {
+  const a = o.a || '#4a4a5c',
+    b = o.b || '#55566a',
+    d = o.d || '#383848';
+  bpx(g, x0, top, x1 - x0, base - top, a);
+  for (let r = 0; top + 2 + r * 4 < base; r++)
+    for (let k = -1; x0 + k * 7 < x1; k++) {
+      const x = x0 + k * 7 + (r % 2 ? 3 : 0);
+      bpx(g, x, top + 2 + r * 4, 6, 3, bhash(r, k + 9) < 0.5 ? b : a);
+      bpx(g, x, top + 5 + r * 4, 6, 1, d);
+    }
+  for (let x = x0; x < x1; x += 6) bpx(g, x, top - 3, 4, 3, b);
+  bpx(g, x0, top, x1 - x0, 1, '#6a6b80');
+}
+/* offenes Tor in der Mauer: Bogen mit warmem Licht dahinter, hochgezogenes Fallgitter */
+function evbTor(g, x, w, top, base, t) {
+  const h = base - top;
+  bpx(g, x - 2, top - 2, w + 4, h + 2, '#2e2e3c');
+  for (let y = top; y < base; y++) {
+    const r = y - top,
+      ein = r < w / 2 ? Math.round(w / 2 - Math.sqrt(Math.max(0, (w / 2) ** 2 - (w / 2 - r) ** 2))) : 0;
+    bpx(g, x + ein, y, w - 2 * ein, 1, y < top + h * 0.5 ? '#c98a3a' : '#e8b04a');
+  }
+  bglow(g, x + w / 2, base - 4, w * 0.9, 0.7 + 0.1 * Math.sin(t * 2));
+  for (let s = x + 2; s < x + w - 1; s += 3) bpx(g, s, top + 1, 1, 4, '#2a2a30');
+  bpx(g, x + 1, top + 4, w - 2, 1, '#2a2a30');
+  /* Torbogen-Steine */
+  for (let k = 0; k < 7; k++) {
+    const a = Math.PI * (k / 6);
+    bpx(g, Math.round(x + w / 2 - 1 - Math.cos(a) * (w / 2 + 1)), Math.round(top + w / 2 - 1 - Math.sin(a) * (w / 2 + 1)), 2, 2, '#6a6b80');
+  }
+}
+/* hängendes Banner an der Mauer: Grund c, Zeichen z (Funktion g, x, y), schwingt leicht */
+function evbBanner(g, x, y, t, c, z, k = 0) {
+  bpx(g, x - 1, y, 9, 1, '#2a2018');
+  for (let r = 0; r < 14; r++) {
+    const dx = Math.round(Math.sin(t * 1.6 + k + r * 0.3) * (r / 14));
+    bpx(g, x + dx, y + 1 + r, 7, 1, c);
+  }
+  const dx = Math.round(Math.sin(t * 1.6 + k + 4) * 0.8);
+  bpx(g, x + dx, y + 15, 3, 1, c);
+  bpx(g, x + 4 + dx, y + 15, 3, 1, c);
+  bpx(g, x + dx, y + 1, 1, 14, '#00000033');
+  if (z) z(g, x + 1, y + 4);
+}
+/* Zeichen der Gilden für Banner (5 × 6) */
+const EVB_ZEICHEN = {
+  waage(g, x, y) {
+    bpx(g, x + 2, y, 1, 6, '#d9a441');
+    bpx(g, x, y + 1, 5, 1, '#d9a441');
+    bpx(g, x, y + 2, 1, 2, '#f0c860');
+    bpx(g, x + 4, y + 2, 1, 2, '#f0c860');
+    bpx(g, x + 1, y + 5, 3, 1, '#d9a441');
+  },
+  muenze(g, x, y) {
+    bpx(g, x + 1, y, 3, 1, '#d9a441');
+    bpx(g, x, y + 1, 5, 3, '#d9a441');
+    bpx(g, x + 1, y + 4, 3, 1, '#d9a441');
+    bpx(g, x + 2, y + 1, 1, 3, '#8a5a1c');
+    bpx(g, x + 1, y + 1, 1, 1, '#ffe9a8');
+  },
+  flamme(g, x, y) {
+    bpx(g, x + 2, y, 1, 1, '#ffe08a');
+    bpx(g, x + 1, y + 1, 3, 3, '#f08a2c');
+    bpx(g, x + 2, y + 2, 1, 2, '#ffe08a');
+    bpx(g, x, y + 4, 5, 2, '#d9a441');
+  }
+};
+/* Figur, etwa 18 hoch: (x, y) = links am Kopf, Fußpunkt; o = { haut, haar, rock, schatten, saum, hut, dir, lang, beine,
+   arm: 'vor' | 'hoch' | null, ah: Armhöhe-Versatz, f: Schritt 0/1, p: Farbfunktion (evbP für das eigene Heer) } */
+function evbFig(g, x, y, o = {}) {
+  const P = o.p || bpx,
+    dir = o.dir || 1,
+    R = (dx, dy, w, h, c) => P(g, x + (dir > 0 ? dx : 3 - dx - w), y + dy, w, h, c),
+    rock = o.rock || '#5a4a3a',
+    sch = o.schatten || '#3e3428',
+    haut = o.haut || '#d9a67a';
+  /* Beine oder langes Gewand */
+  if (o.lang) {
+    R(-1, -7, 6, 6, rock);
+    R(-2, -3, 8, 2, rock);
+    R(-2, -7, 1, 6, sch);
+    if (o.saum) R(-2, -2, 8, 1, o.saum);
+    R(-1, -1, 2, 1, '#1a1614');
+    R(3, -1, 2, 1, '#1a1614');
+  } else {
+    const b = o.beine || '#3a3230';
+    R(-0, -6, 2, o.f ? 5 : 6, b);
+    R(2, -6, 2, o.f ? 6 : 5, b);
+    R(-1, o.f ? -2 : -1, 2, 1, '#1a1614');
+    R(2, o.f ? -1 : -2, 3, 1, '#1a1614');
+  }
+  /* Rumpf */
+  R(-1, -13, 6, 6, rock);
+  R(-1, -13, 1, 6, sch);
+  R(-1, -8, 6, 1, o.saum || sch);
+  /* hinterer Arm */
+  R(-2, -12, 1, 4, sch);
+  /* Kopf */
+  R(0, -17, 4, 4, haut);
+  R(3, -16, 1, 1, '#1a1614');
+  R(0, -17, 4, 1, o.haar || '#3a2a1c');
+  R(0, -16, 1, 2, o.haar || '#3a2a1c');
+  R(1, -13, 3, 1, haut);
+  /* Kopfbedeckung */
+  const hut = o.hut;
+  if (hut === 'hoch') {
+    R(-1, -18, 6, 1, '#1e1c24');
+    R(0, -22, 4, 4, '#1e1c24');
+    R(0, -19, 4, 1, '#d9a441');
+  } else if (hut === 'kapuze') {
+    R(-1, -18, 5, 2, o.kc || sch);
+    R(-1, -16, 1, 3, o.kc || sch);
+    R(0, -18, 4, 1, o.kc || rock);
+  } else if (hut === 'helm') {
+    R(-1, -18, 6, 2, '#8a8e98');
+    R(0, -19, 4, 1, '#b0b4be');
+    R(4, -16, 1, 1, '#8a8e98');
+  } else if (hut === 'schleier') {
+    R(-1, -18, 6, 6, o.kc || '#e8e0d0');
+    R(3, -16, 1, 1, '#1a1614');
+  }
+  /* vorderer Arm */
+  const ah = o.ah || 0;
+  if (o.arm === 'vor') {
+    R(4, -12, 1, 2, rock);
+    R(4, -11 + ah, 3, 1, rock);
+    R(7, -11 + ah, 1, 1, haut);
+  } else if (o.arm === 'hoch') {
+    R(4, -14, 1, 3, rock);
+    R(4, -16 + ah, 1, 2, haut);
+  } else {
+    R(4, -12, 1, 4, rock);
+    R(4, -8, 1, 1, haut);
+  }
+}
+/* Figur in der Ferne, etwa 9 hoch: Kapuze/Kopf, Gewand; (x, y) = links, Fußpunkt */
+function evbFern(g, x, y, o = {}) {
+  const P = o.p || bpx,
+    rock = o.rock || '#5a4a3a';
+  P(g, x, y - 6, 3, 5, rock);
+  P(g, x - 1, y - 2, 5, 2, rock);
+  P(g, x, y - 6, 1, 6, o.schatten || '#3e3428');
+  bpx(g, x, y - 8, 3, 2, o.kc || o.haut || '#d9a67a');
+  bpx(g, x + (o.dir < 0 ? 0 : 2), y - 7, 1, 1, o.haut || '#d9a67a');
+}
+/* Krieger des eigenen Heeres: Helm, Speer, Schild in den Farben des Volkes */
+function evbKrieger(g, x, y, t, dir, k = 0) {
+  const f = Math.floor(t * 4 + k) % 2;
+  evbFig(g, x, y, { p: evbP, dir, rock: '#9c2f2c', schatten: '#6e2420', saum: '#d9a441', hut: 'helm', f: 0 });
+  const sx = dir > 0 ? x + 5 : x - 2;
+  bpx(g, sx, y - 27 + f * 0, 1, 25, '#4a3a28');
+  bpx(g, sx, y - 29, 1, 2, '#c8ccd4');
+  evbP(g, dir > 0 ? x - 3 : x + 4, y - 12, 3, 6, '#9c2f2c');
+  evbP(g, dir > 0 ? x - 3 : x + 4, y - 10, 3, 1, '#d9a441');
+}
+/* Münze 3 × 3; a = Deckkraft (flackernde Münzen) */
+function evbMuenze(g, x, y, a = 1) {
+  evbA(g, x, y, 3, 3, '#d9a441', a);
+  evbA(g, x, y, 1, 1, '#ffe9a8', a);
+  evbA(g, x + 2, y + 2, 1, 1, '#8a5a1c', a);
+}
+/* Zelt, Fuß bei base, Spitze h darüber; Farbe über das Volk */
+function evbZelt(g, x, base, w, h, c, s) {
+  for (let r = 0; r < h; r++) {
+    const ww = Math.max(1, Math.round((w * (r + 1)) / h)),
+      xx = x + Math.round((w - ww) / 2);
+    evbP(g, xx, base - h + r, ww, 1, c);
+    evbP(g, xx, base - h + r, Math.ceil(ww / 3), 1, s);
+  }
+  bpx(g, x + Math.floor(w / 2) - 1, base - Math.round(h * 0.45), 3, Math.round(h * 0.45), '#1a1410');
+  bpx(g, x + Math.floor(w / 2), base - h - 3, 1, 3, '#4a3a28');
+}
+/* Lagerfeuer mit Schein */
+function evbFeuer(g, x, y, t) {
+  bglow(g, x, y - 3, 22, 0.8 + 0.15 * Math.sin(t * 7));
+  bpx(g, x - 3, y, 7, 1, '#3a2a1c');
+  bpx(g, x - 2, y - 1, 5, 1, '#5a3a22');
+  bflame(g, x, y - 1, t, 0);
+  bflame(g, x - 2, y, t, 1);
+  bflame(g, x + 2, y, t, 2);
+}
+
+/* Autobattler · Bilder zur Hauptstory „Das Gold von Wrack“ (inhalt/ereignisse/33-saga-wrack.js). Doc: claude/story-bilder.md
+   Je Kapitel-Karte ein Eintrag in EVBILD; Bausteine aus evb-motive.js. Leinwand 200 × 90. */
+
+/* wk01 – Vor den Toren von Wrack: Schreibpult der Ordinalisten vor dem offenen Tor, euer Heer kommt von rechts */
+EVBILD.wk01 = {
+  n: 'Vor den Toren von Wrack',
+  draw(g, W, H, t) {
+    evbHimmel(g, W, 46, ['#191b30', '#232643', '#34304f', '#503c55', '#7a5150', '#a86c48']);
+    evbSterne(g, W, 22, t, 18);
+    evbWrack(g, 0, W, 46, t, { tx: 132, top: 4, c: '#2e2c48', l: '#4a4668' });
+    evbMauer(g, 0, W, 44, 68);
+    evbTor(g, 88, 22, 48, 68, t);
+    evbBanner(g, 58, 44, t, '#7a2430', EVB_ZEICHEN.waage, 0);
+    evbBanner(g, 136, 44, t, '#2a4a5a', EVB_ZEICHEN.muenze, 2);
+    /* Boden und Straße zum Tor */
+    bpx(g, 0, 68, W, H - 68, '#3a3a2a');
+    for (let x = 0; x < W; x += 2) bpx(g, x, 68 + (x % 4 ? 0 : 1), 1, 1, '#4a4a32');
+    for (let y = 68; y < H; y++) {
+      const w = 22 + (y - 68) * 2.6,
+        x = 99 - w / 2;
+      bpx(g, x, y, w, 1, '#6a5a40');
+      if (y % 3 === 0) bpx(g, x + ((y * 7) % Math.max(1, Math.floor(w))), y, 2, 1, '#7a6a4c');
+    }
+    /* Grasbüschel */
+    for (let i = 0; i < 26; i++) {
+      const x = Math.floor(bhash(i, 31) * W),
+        y = 70 + Math.floor(bhash(i, 33) * 18);
+      if (Math.abs(x - 99) > 12 + (y - 68) * 1.4) bpx(g, x, y, 1, 2, '#55603a');
+    }
+    /* Schreibpult: schräges Pult, aufgeschlagenes Register, Tintenfass, Kerze */
+    const px = 70,
+      py = 80;
+    bpx(g, px + 2, py - 10, 2, 10, '#4a3420');
+    bpx(g, px + 10, py - 10, 2, 10, '#4a3420');
+    bpx(g, px, py - 12, 14, 2, '#6a4a2c');
+    bpx(g, px, py - 13, 14, 1, '#8a6238');
+    bpx(g, px + 1, py - 15, 6, 2, '#efe6d0');
+    bpx(g, px + 7, py - 15, 6, 2, '#e2d8c0');
+    bpx(g, px + 7, py - 15, 1, 2, '#9a8e78');
+    for (let i = 0; i < 4; i++) bpx(g, px + 2 + (i % 2) * 6, py - 15 + (i > 1 ? 1 : 0), 3, 1, '#5a5048');
+    bpx(g, px + 12, py - 16, 2, 2, '#1a1a2a');
+    bpx(g, px + 13, py - 19, 1, 3, '#e8e0d0');
+    bglow(g, px - 1, py - 18, 12, 0.6);
+    bpx(g, px - 2, py - 16, 2, 3, '#efe6d0');
+    bflame(g, px - 1, py - 16, t, 3);
+    /* Beamter der Ordinalisten: dunkles Gewand, Goldsaum, hoher Hut; stempelt alle paar Sekunden */
+    const st = t % 3.2,
+      ah = st > 2.6 && st < 2.9 ? -3 : st >= 2.9 ? 0 : -1;
+    evbFig(g, px - 6, py, { dir: 1, lang: 1, rock: '#33384e', schatten: '#232636', saum: '#d9a441', hut: 'hoch', haar: '#6a6a70', arm: 'vor', ah });
+    bpx(g, px + 1, py - 13 + ah, 2, 2, '#9c2f2c');
+    if (st >= 2.9 && st < 3.1) bpx(g, px + 1, py - 14, 3, 1, '#c0443a');
+    /* euer Heer von rechts: Hauptmann am Pult, dahinter die Rotte mit Fahne */
+    evbFig(g, px + 22, py, { p: evbP, dir: -1, rock: '#9c2f2c', schatten: '#6e2420', saum: '#d9a441', hut: 'helm', arm: 'vor' });
+    for (let i = 0; i < 6; i++) {
+      const x = 126 + i * 11 + (i % 2) * 3,
+        y = 76 + (i % 2) * 6;
+      evbKrieger(g, x, y, t, -1, i);
+    }
+    /* Fahne des Heeres */
+    const fx = 150,
+      fy = 50;
+    bpx(g, fx, fy, 1, 32, '#2a2018');
+    for (let j = 0; j < 10; j++) {
+      const yy = fy + 1 + Math.round(Math.sin(t * 4 - j * 0.7) * (j / 6));
+      evbP(g, fx - 1 - j, yy, 1, 6, j % 4 === 2 ? '#d9a441' : '#9c2f2c');
+    }
+  }
+};
+
+/* wk22 – Yema Sol: Nacht im Lager, die Gläserne richtet ihr Prisma auf die Soldtruhe – im Strahl flackern die Münzen */
+EVBILD.wk22 = {
+  n: 'Yema Sol',
+  draw(g, W, H, t) {
+    evbHimmel(g, W, H, ['#0e1020', '#141830', '#1c2140', '#262a4a', '#2e2e4e']);
+    evbSterne(g, W, 40, t, 34);
+    /* Wrack in der Ferne links, der Turm glimmt */
+    for (let x = 0; x < W; x++) bpx(g, x, 54 + Math.round(Math.sin(x * 0.05) * 2 + Math.sin(x * 0.13) * 1), 1, 10, '#1a1c30');
+    evbWrack(g, 4, 62, 54, t, { c: '#20203a', l: '#2c2c48', tx: 30, top: 24, k: 0.6 });
+    /* Boden */
+    bpx(g, 0, 62, W, H - 62, '#22261e');
+    for (let i = 0; i < 40; i++) bpx(g, Math.floor(bhash(i, 41) * W), 63 + Math.floor(bhash(i, 43) * 26), 2, 1, '#2c3226');
+    /* Zelte und Feuer */
+    evbZelt(g, 66, 66, 22, 14, '#9c2f2c', '#6e2420');
+    evbZelt(g, 150, 64, 18, 12, '#9c2f2c', '#6e2420');
+    evbZelt(g, 176, 66, 22, 15, '#9c2f2c', '#6e2420');
+    evbFeuer(g, 50, 74, t);
+    /* zwei Luminarchen kommen mit Laternen von hinten rechts */
+    const lx = 186 - ((t * 1.5) % 30);
+    for (let i = 0; i < 2; i++) {
+      const x = Math.round(lx + i * 6),
+        y = 65 + i;
+      evbFern(g, x, y, { dir: -1, rock: '#e8e0c8', schatten: '#b8ac90', kc: '#d8cfb4', haut: '#c8966a' });
+      bglow(g, x - 2, y - 6, 8, 0.6 + 0.1 * Math.sin(t * 6 + i));
+      bpx(g, x - 2, y - 6, 1, 2, '#ffe08a');
+    }
+    /* Soldtruhe, offen, voller Münzen */
+    const cx = 124,
+      cy = 84;
+    bpx(g, cx, cy - 8, 22, 8, '#5a3a20');
+    bpx(g, cx, cy - 8, 22, 1, '#8a6238');
+    bpx(g, cx, cy - 5, 22, 1, '#3a2614');
+    bpx(g, cx + 10, cy - 6, 2, 3, '#d9a441');
+    bpx(g, cx, cy - 16, 22, 6, '#4a2e18');
+    bpx(g, cx, cy - 16, 22, 1, '#7a5230');
+    bpx(g, cx + 1, cy - 10, 20, 2, '#c8902c');
+    /* Strahl aus dem Prisma: ein Fächer in den Farben des Lichts */
+    const ox = 104,
+      oy = 66,
+      puls = 0.22 + 0.08 * Math.sin(t * 5);
+    for (let s = 0; s < 5; s++)
+      for (let k = 0; k <= 22; k++) {
+        const x = ox + k,
+          y = oy + Math.round((k * (2 + s * 1.6)) / 10) - 1;
+        evbA(g, x, y, 1, 1, EVB_PRISMA[s], puls + 0.1 * (k / 22));
+      }
+    /* Münzen: außerhalb des Strahls ruhig, im Strahl flackern sie und sind manchmal fort */
+    for (let i = 0; i < 9; i++) {
+      const mx = cx + 1 + (i % 5) * 4 + (i > 4 ? 2 : 0),
+        my = cy - 12 - (i > 4 ? 2 : 0),
+        imStrahl = mx < cx + 14,
+        a = imStrahl ? (bhash(i, Math.floor(t * 8)) < 0.3 ? 0 : 0.35 + 0.65 * bhash(i + 5, Math.floor(t * 10))) : 1;
+      evbMuenze(g, mx, my, a);
+    }
+    /* Yema Sol: Gläserne mit gesprungenem Prisma vor dem Auge, das Prisma in der erhobenen Hand */
+    const yx = 90,
+      yy = 84;
+    evbFig(g, yx, yy, { dir: 1, lang: 1, rock: '#2f5e66', schatten: '#1f4048', saum: '#9fe0e8', haar: '#c8b08a', arm: 'vor', ah: -2 });
+    bpx(g, yx + 3, yy - 16, 2, 2, '#9fe0e8');
+    bpx(g, yx + 4, yy - 16, 1, 1, '#ffffff');
+    bpx(g, yx + 3, yy - 17, 1, 1, '#2a4a50');
+    for (let i = 0; i < 3; i++) bpx(g, yx + (i * 2) - 1, yy - 10 + i * 2, 1, 1, '#9fe0e8');
+    /* Prisma in der Hand */
+    const pz = Math.floor(t * 3) % 2;
+    bpx(g, ox - 2, oy - 2, 3, 3, '#c8f0f4');
+    bpx(g, ox - 1, oy - 3, 1, 1, '#ffffff');
+    bpx(g, ox, oy - 1 + pz, 1, 1, EVB_PRISMA[2 + pz]);
+    bglow(g, ox, oy - 1, 6, 0.35);
+  }
+};
 
 /* Autobattler · he: marschierende Rotte im Bildstreifen „Armeelager“, Seitenansicht (hPI)
    (ERZEUGT von tools/sprites/seite.py – nicht von Hand ändern). Bilder 0 Stehen, 1/2 Gehen; b × h je Bild,

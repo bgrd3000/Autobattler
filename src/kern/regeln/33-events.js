@@ -394,8 +394,14 @@ hookOn('render', () => {
     M.setAttribute('aria-label', 'Ereignis');
     ref.parentNode.insertBefore(M, ref);
   }
-  const on = evtShow();
-  M.innerHTML = on ? (S.evt ? evtModal() : evtResModal()) : '';
+  const on = evtShow(),
+    html = on ? (S.evt ? evtModal() : evtResModal()) : '';
+  /* nur bei geändertem Inhalt neu aufbauen: sonst begann bei jedem Zeichnen das Einblenden (rareIn) von vorn und der
+     Bildlauf sprang nach oben – das Fenster flackerte (Florens, 11.12., 22:22: „Die Kampagnentexte flickern öfter“) */
+  if (M.evH !== html) {
+    M.innerHTML = html;
+    M.evH = html;
+  }
   M.classList.toggle('on', on);
 });
 

@@ -1,0 +1,14 @@
+/* Bild zum Ereignis (kern/ui/42-ev-bild.js, Doc claude/story-bilder.md): 200 × 90 Pixel, scharf vergrößert;
+   das Ereignisfenster (.rwin.evw, 03-tutorial-bericht.css) wird dafür breiter */
+.smin.rwin.evw:has(.evbild) {
+  width: min(440px, 100%);
+}
+.evw .evbild {
+  display: block;
+  width: 100%;
+  aspect-ratio: 20 / 9;
+  margin: 6px 0 4px;
+  border: 2px solid var(--gold-d);
+  image-rendering: pixelated;
+  background: var(--s0);
+}
