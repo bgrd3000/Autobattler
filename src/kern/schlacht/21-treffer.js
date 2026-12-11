@@ -147,6 +147,8 @@ function hitMods(u, t, us, B, T, ranged, ev, a) {
       chg = 1;
       if (ev) ev.charge = 1;
       if ((u.den || 2) > tDen && !t.flee && ck >= CHGRUN.show) t.mtq = t.mtq || 'charge';
+      /* Reiterei bricht in den Block ein (21-kollision.js) */
+      kollEinbruch(u, t, B, ck, ev);
     }
   }
   if (B.warcry && !ranged && !u.wcU) {
