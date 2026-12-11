@@ -48,6 +48,13 @@ const KF=['headMan','headWoman','headElf','headElfW','headDwarf','headOrc','head
 chk(KF.every(k=>CPX_ART[k].f48&&CPX_ART[k].f48.L.every(r=>r.length===24)&&CPX_ART[k].f48.L.join('').includes('e')&&CPX_ART[k].f48.L.join('').includes('r')),'feine Köpfe mit Augen und Mund ('+KF.length+')');
 {const cm=Object.keys(CHR).find(c=>{const B=cpxSpec(c,1);return B&&B.p.head==='headMan';});
  const B=cpxSpec(cm,1),P={...B.p,hat:null,shade:false},sm=cpxKlein(cpxMale(P,B.K,true),CPX_FEIN.n);cpxKopfFein(sm,P,B.K);const m=cpxModell(sm,B.K);chk(m.includes(cpxHex('#e8e0d0',0.82)),'Augenweiß im Gesicht ('+cm+')');}
+// Rümpfe und Waffen im 48er-Raster (tools/portraet/ruempfe.py, waffen.py): ersetzen das grobe Teil im Bild
+{const RU=Object.keys(CPX_ART).filter(k=>/^body/.test(k)&&CPX_ART[k].f48);
+ chk(RU.length>=18&&RU.every(k=>CPX_ART[k].f48.L.length===20&&CPX_ART[k].f48.L.every(r=>r.length===24)),'feine Rümpfe ('+RU.length+')');
+ let cb=null,id0=0;for(const c in CHR){if(HERO[c]||cb)continue;for(let id=0;id<30&&!cb;id++){const B=cpxSpec(c,id);if(B&&B.p.body==='bodyChain'&&!B.p.shield)(cb=c),(id0=id);}}
+ if(cb){const B=cpxSpec(cb,id0),sm=cpxKlein(cpxMale(B.p,B.K,true),CPX_FEIN.n);cpxRumpfFein(sm,B.p,B.K);cpxWaffeFein(sm,B.p,B.K);
+  const F=CPX_ART.bodyChain.f48,i=(F.y+8)*48+2;chk(sm.rumpfNeu&&sm.teil[i]===B.p.body&&sm.rolle[i]===F.L[8][2],'feiner Rumpf eingesetzt ('+cb+')');}
+ else chk(false,'Charakter mit Kettenhemd gefunden');}
 // Baukasten malt dasselbe feine Bild
 chk(bauRaster(bauAusHeld(Object.keys(HERO)[0])).length===cpxN()*cpxN(),'Baukasten im feinen Raster');
 }

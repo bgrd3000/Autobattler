@@ -89,6 +89,7 @@ function cpxKlein(b, n) {
     uh = new Array(n * n).fill(null),
     ub = new Array(n * n).fill(null),
     ug = new Array(n * n).fill(null),
+    ur = new Array(n * n).fill(null),
     q = i => Math.min(M - 1, Math.floor(((i + 0.5) * M) / n));
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
@@ -100,6 +101,7 @@ function cpxKlein(b, n) {
       if (b.unterH) uh[y * n + x] = b.unterH[j];
       if (b.unterB) ub[y * n + x] = b.unterB[j];
       if (b.unterG) ug[y * n + x] = b.unterG[j];
+      if (b.unterR) ur[y * n + x] = b.unterR[j];
     }
   o.rolle = r;
   if (b.teil) o.teil = t;
@@ -107,10 +109,12 @@ function cpxKlein(b, n) {
   if (b.unterH) o.unterH = uh;
   if (b.unterB) o.unterB = ub;
   if (b.unterG) o.unterG = ug;
+  if (b.unterR) o.unterR = ur;
   o.kopf = b.kopf;
   o.haar = b.haar;
   o.bart = b.bart;
   o.waffe = b.waffe;
+  o.rumpf = b.rumpf;
   return o;
 }
 const cpxFeinAn = () => typeof CPX_FEIN !== 'undefined' && CPX_FEIN.an;
@@ -125,7 +129,7 @@ function cpxPutFein(a, k, K, f, v) {
   /* unter Kopf und Haar: was dort vorher lag (Haar, Kragen) – für neu gezeichnete Köpfe und Frisuren, die schmaler sind
      als die groben; beim Haar zählt das erste Auflegen (Elfenhaar wird zweimal gelegt) */
   const kopf = k === a.kopf && a.unter,
-    uh = (k === a.haar && a.unterH) || (k === a.bart && a.unterB) || (k === a.waffe && a.unterG) || null,
+    uh = (k === a.haar && a.unterH) || (k === a.bart && a.unterB) || (k === a.waffe && a.unterG) || (k === a.rumpf && a.unterR) || null,
     haar = !!uh;
   for (let i = 0; i < M * M; i++)
     if (h[i]) {
@@ -227,6 +231,39 @@ function cpxBartFein(b, p, K) {
   }
   return b;
 }
+/* Rumpf im 48er-Raster neu gezeichnet (f48, linke Hälfte gespiegelt, tools/portraet/ruempfe.py): ersetzt den verkleinerten
+   Rumpf; liegt nur auf freiem Grund, Umhang hinten, Schild dahinter und dem alten Rumpf – Kopf, Haar, Bart, Zier und Waffe
+   bleiben davor. Läuft als Erstes nach cpxKlein; cpxMuster mustert einen so gezeichneten Rumpf nicht noch einmal. */
+function cpxRumpfFein(b, p, K) {
+  const A = p && p.body && CPX_ART[p.body],
+    n = Math.round(Math.sqrt(b.length)),
+    F = A && A.f48;
+  if (!F || n !== 48 || !b.teil) return b;
+  const schild = p.shield === true ? 'shield' : p.shield,
+    hinten = schild && CPX_ART[schild] && !CPX_ART[schild].vorn ? schild : null,
+    darf = t => t == null || t === p.body || t === p.back || (hinten && t === hinten),
+    neu = new Array(n * n).fill(undefined);
+  F.L.forEach((row, j) => {
+    for (let i = 0; i < row.length; i++) neu[(F.y + j) * n + i] = neu[(F.y + j) * n + n - 1 - i] = row[i];
+  });
+  b.rumpfNeu = true;
+  for (let i = 0; i < n * n; i++) {
+    const ch = neu[i],
+      t = b.teil[i];
+    if (!ch || ch === '.') {
+      if (t !== p.body) continue;
+      const u = b.unterR && b.unterR[i];
+      b[i] = u ? u[0] : null;
+      b.rolle[i] = u ? u[1] : null;
+      b.teil[i] = u ? u[2] : null;
+      continue;
+    }
+    if (!darf(t)) continue;
+    const c = cpxCol(ch, K);
+    if (c) (b[i] = c), (b.rolle[i] = ch), (b.teil[i] = p.body);
+  }
+  return b;
+}
 /* Waffe im 48er-Raster neu gezeichnet (f48, volle Zeilen, tools/portraet/waffen.py): ersetzt die verkleinerte Waffe;
    liegt wie sie vor allem außer dem Edelstein. Wo die grobe Waffe breiter war, kommt zurück, was darunter lag. */
 function cpxWaffeFein(b, p, K) {
@@ -279,7 +316,7 @@ function cpxMuster(b, p) {
     const x = i % M,
       y = (i / M) | 0,
       ch = R[i];
-    if (T[i] === p.body && art) {
+    if (T[i] === p.body && art && !b.rumpfNeu) {
       if (art === 'kette' && metall(ch)) {
         if ((y % 2 === 0 && (x + (y >> 1)) % 2 === 0) || (y % 2 === 1 && (x + (y >> 1)) % 2 === 1)) ton(i, 0.72);
       } else if (art === 'schuppe' && (metall(ch) || stoff(ch))) {
