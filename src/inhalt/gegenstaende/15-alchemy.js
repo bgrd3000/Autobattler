@@ -3,6 +3,7 @@
    · TRC/STN: Texte der Fähigkeiten und Werte (auch für Charaktere, Wesen und Gegenstände der Schmiede)
    · ESS1: Einzelstein als Fähigkeit (Charakter-Verzauberung, Pulverkammer III)
    · WESENREZ: feste Wesen-Rezepte – Arkan + genau diese Element-Steine ergeben ein Elementarwesen (17-forge.js forgeWesen)
+   · WESENGLEICH: einfache Beschwörung – Arkan + zwei gleiche Grundsteine ergeben das Stufe-2-Wesen ihres Elements
    Die alten Rezept-Gegenstände, Talismane und Reliquien (ALCR, ALC, al…/ar…/tl…) sind am 10.12. entfernt; die Wesen-Rezepte
    stehen seitdem als feste Tabelle hier, genau so, wie die alte Verteilung sie ergab (claude/aufraeumen-code-stile.md). */
 
@@ -79,11 +80,19 @@ const WESENREZ = {
   fff: 'f2', ffy: 'f3', fba: 'b3', fbg: 'fr', frg: 'r3', iby: 'ib', irr: 'r2', irv: 'i3', idc: 'rd', idv: 'ir',
   bby: 'fb', bdg: 'id', rrd: 'd2', ddx: 'd3'
 };
+/* Einfache Beschwörung (Florens, 11.12., claude/wesen-einfach.md): Arkan + n gleiche Grundsteine → das Wesen der Stufe
+   `stufe` ihres Elements (2× Feuer = Feuerelementar, 2× Wasser = Flutgolem …), jeder Stein ab Güte minQ. Die festen
+   Rezepte oben gehen vor; Elemente ohne Wesen dieser Stufe (seltene Steine) ergeben nichts. */
+const WESENGLEICH = { n: 2, stufe: 2, minQ: 1 };
+const wesenGleich = k =>
+  k && k.length === WESENGLEICH.n && [...k].every(e => e === k[0]) && !WESENREZ[k] ? CREC[k[0] + WESENGLEICH.stufe] || null : null;
 /* Elementarwesen zu einer Mischung (Schlüssel aus Element-Steinen) oder null */
 const wesenVon = key => {
   const k = essKey(key);
-  return k && WESENREZ[k] ? CREC[WESENREZ[k]] : null;
+  return k && WESENREZ[k] ? CREC[WESENREZ[k]] : wesenGleich(k);
 };
+/* Mindestgüte je Stein für eine Mischung: einfache Beschwörung WESENGLEICH.minQ, feste Rezepte FORGE.wesenQ (17-forge.js) */
+const wesenMinQ = key => (wesenGleich(essKey(key)) ? WESENGLEICH.minQ : FORGE.wesenQ);
 /* Elementar-Charaktere: für jedes Volk. Keiner gleicht einem Volks-Charakter oder einer Einheit: jeder wirkt einen eigenen
    Schlachtfeldzauber (SPL in 16-magic.js) aus seinem Regiment heraus. Früher aus der alten Alchemie (ALC); die Schmiede gibt
    sie nicht – zurzeit kommt kein Weg im Spiel zu ihnen (offen, claude/aufraeumen-code-stile.md). */

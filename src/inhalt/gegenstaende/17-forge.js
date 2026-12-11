@@ -34,8 +34,9 @@ const FORGE = {
   qb: [0.5, 1, 1.8, 2.5, 3.3],
   qr: [1, 1.5, 2.1, 2.8, 3.6],
   gdiv: 30,
-  /* Elementarwesen aus der Schmiede: Arkan + genau die Steine eines Wesen-Rezepts (WESENREZ, 15-alchemy.js), alle ab dieser Güte */
-  wesenQ: 3
+  /* Elementarwesen aus der Schmiede: Arkan + genau die Steine eines Wesen-Rezepts (WESENREZ, 15-alchemy.js), alle ab dieser Güte
+     (11.12. von 3 auf 2 – Florens: „Beides“, claude/wesen-einfach.md) */
+  wesenQ: 2
 };
 /* Wert einer Basis je Größe (für den Werkstoff, Talisman-Aura und Trank) */
 const FGU = { atk: 0.35, hp: 0.32, arm: 2.6, ini: 1.7, ld: 4, heal: 1 };
@@ -176,12 +177,15 @@ function forgeOk(stones) {
 }
 const forgeSlots = w => Math.min(FORGE.slots, Math.max(1, stQ(w)));
 /* Wesen-Rezept (WESENREZ, 15-alchemy.js): Arkan + genau diese 2–3 Element-Steine, alle ab Güte FORGE.wesenQ → Schlüssel, sonst null.
+   Dazu die einfache Beschwörung (WESENGLEICH): Arkan + zwei gleiche Grundsteine, jede Güte ab WESENGLEICH.minQ.
    Elementarwesen gibt es nur noch so (Florens, 9.12., „Feste Wesen-Rezepte"; vorher als Zufall eines Artefakts) */
 function forgeWesen(w, es) {
   if (!w || w.k !== 'a' || es.length < 2 || es.length > 3) return null;
   const k = essKey(es.map(st => RES[st.k].el).join('')),
     t = k.length === es.length ? wesenVon(k) : null;
-  return t ? { k, ok: es.every(st => stQ(st) >= FORGE.wesenQ), t } : null;
+  if (!t) return null;
+  const minQ = wesenMinQ(k);
+  return { k, ok: es.every(st => stQ(st) >= minQ), t, minQ };
 }
 /* Was beim Schmieden entsteht – ohne etwas zu verbrauchen (Vorschau in der Fassung, 42-forge-wahl.js; und forgeMake).
    pw = Wahl der Paar-Fähigkeit. → { wesen } | { id, q, rez, rezSchwach, paar } */
@@ -216,7 +220,7 @@ function forgeMake(stones, stash, units, chr, pw) {
     n: RELI[P.id].n,
     d: `${P.rez >= 0 ? '✦✦ Artefakt · ' : ''}${SLN[slotOf(P.id)]} · Güte ${P.G} · ${relDescQ(P.id, P.q)}${
       P.rezSchwach >= 0 ? ` · Die Steine glühen auf – das Rezept stimmt, aber jeder Stein braucht mindestens Güte ${SECQ}.` : ''
-    }${P.wesenSchwach && !P.wesenSchwach.ok ? ` · Ein Wesen regt sich – das Rezept stimmt, aber jeder Stein braucht mindestens Güte ${FORGE.wesenQ}.` : ''}`,
+    }${P.wesenSchwach && !P.wesenSchwach.ok ? ` · Ein Wesen regt sich – das Rezept stimmt, aber jeder Stein braucht mindestens Güte ${P.wesenSchwach.minQ}.` : ''}`,
     q: P.q,
     art: P.rez >= 0,
     secret: rz >= 0 ? { i: rz, hit: P.rez >= 0 } : null

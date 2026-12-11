@@ -23,7 +23,7 @@ function forgeWahlHTML(sel) {
     paarTxt = P.paar ? `<p class="note">${esc(paarName(P.paar.k))}: wähle eine Fähigkeit.</p>` : '',
     warn = [
       P.rezSchwach >= 0 ? `Die Mischung ist ein Artefakt-Rezept (${esc(SECRET[P.rezSchwach].n)}) – jeder Stein braucht mindestens Güte ${SECQ}.` : '',
-      P.wesenSchwach && !P.wesenSchwach.ok ? `Die Mischung ist ein Wesen-Rezept – jeder Stein braucht mindestens Güte ${FORGE.wesenQ}.` : ''
+      P.wesenSchwach && !P.wesenSchwach.ok ? `Die Mischung ist ein Wesen-Rezept – jeder Stein braucht mindestens Güte ${P.wesenSchwach.minQ}.` : ''
     ]
       .filter(Boolean)
       .map(t => `<p class="note">${t}</p>`)
