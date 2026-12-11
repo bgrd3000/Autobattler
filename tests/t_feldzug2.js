@@ -120,7 +120,8 @@ const start = f => {
   chk(S.hortOn, 'auf dem Drachenhort');
   const n0 = S.stash.length;
   S.heroNew = null;
-  hookEmit('battle', { out: 'win', casU: [] });
+  /* nur der Hort-Haken: andere Sieg-Haken (z. B. zufälliger Held) belegen sonst je nach Zufallsfolge das Fenster */
+  HOOKS.battle.filter(f => /hortOn/.test(String(f))).forEach(f => f({ out: 'win', casU: [] }));
   chk(S.stash.length >= n0 + 5 && S.tmap === 0 && S.heroNew && S.heroNew.hort && /Hort/.test(heroModal()) && !/undefined|NaN/.test(heroModal()), 'Hort gewonnen: Schätze, Karte verbraucht, Fenster');
   S.heroNew = null;
 }

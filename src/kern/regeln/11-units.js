@@ -285,6 +285,11 @@ const SKSP = 1.5; /* Abstand der Plänkler */
 /* Abstandsfaktor einer Formation: Plänkler locker, Reiter-Plänkler nur wenig (sonst nehmen sie zu viel Raum ein) */
 const skSp = (t, fm) => (fm === 'skirm' ? (U[t].cls === 'cav' || U[t].cls === 'beast' ? 1.2 : SKSP) : 1);
 const WDSP = 0.6; /* Keil: Reiter versetzt, dicht hintereinander */
+/* Leichte Reiterei als Pulk statt in zwei langen Gliedern (Florens, 11.12., 22:29: „Leichte Reiterei nicht als Reihe,
+   sondern als pulk“): Front so breit, dass der Haufen etwa so breit wie tief ist (× PULK.breit), Figuren versetzt
+   und stark gestreut (48-gfx-units.js, pulkVon). PULK.on = 0 → zwei Glieder wie bisher. */
+const PULK = { on: 1, breit: 1.2, jit: 2.6 };
+const pulkVon = t => PULK.on && typeof ROLE !== 'undefined' && ROLE[t] === 'leicht' && fmOf(t) === 'horde';
 function formOf(t, n, fmax) {
   const T = U[t];
   if (T.king) return { w: 12, d: 8, f: 1, rk: 1, fm: '' };
@@ -307,6 +312,10 @@ function formOf(t, n, fmax) {
   const sp = skSp(t, fm);
   let rk = Math.min(T.rk + (fm === 'skirm' ? 1 : 0), n),
     f = Math.ceil(n / rk);
+  if (!col && pulkVon(t)) {
+    f = Math.max(1, Math.ceil(Math.sqrt((n * sy * PULK.breit) / sx)));
+    rk = Math.ceil(n / f);
+  }
   const fx = fmax || 16;
   while (f > fx) {
     rk++;
