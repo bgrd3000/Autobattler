@@ -172,6 +172,11 @@ function burgKick() {
 }
 
 /* ---------- Ebene 2: Burgsaal hinter Übersicht und Lobby ---------- */
+/* Einheitenbaum offen (49-tree.js, <details id="treeD">)? */
+function burgBaumOffen() {
+  const d = typeof document !== 'undefined' && document.getElementById && document.getElementById('treeD');
+  return !!(d && d.open);
+}
 /* erste freie Mauerzeile unter den Menüpunkten (Leinwand-Pixel); die Übersicht scrollt, darum je Bild neu */
 function hallFree(H, L) {
   const m = document.querySelector('body.lobbyOn #lobbyP, body.menuOn #menuP'),
@@ -349,8 +354,11 @@ function burgInit() {
   burgLayer({
     cv: () => ((cls('menuOn') || cls('lobbyOn')) && !cls('startOn') ? bg : null),
     px: w => Math.max(3, Math.min(5, Math.round(w / 130))),
-    /* im Feldzug der Ort des gespielten Volkes (inhalt/voelker/alle/42-kulissen.js), sonst der Burgsaal */
-    draw: (g, W, H, t, L) => (typeof kulZeichne === 'function' && kulZeichne('saal', g, W, H, t)) || hallDraw(g, W, H, t, L),
+    /* im Feldzug der Ort des gespielten Volkes (inhalt/voelker/alle/42-kulissen.js), sonst der Burgsaal.
+       Offener Einheitenbaum: immer der ruhige Saal aus Schiefer (Florens, 11.12.: „Der Hintergrund wenn man den
+       Einheitenbaum öffnet ist eine Vergrößerung des Bildstreifens das passt nicht“) */
+    draw: (g, W, H, t, L) =>
+      (!burgBaumOffen() && typeof kulZeichne === 'function' && kulZeichne('saal', g, W, H, t)) || hallDraw(g, W, H, t, L),
     ev: HALL_EV
   });
   burgLayer({
