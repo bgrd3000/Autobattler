@@ -48,7 +48,7 @@
   fehlt(NK.filter(f => !NEUF[f].names || !NEUF[f].names.length || !Object.keys(NEUF[f].w).length || !Object.keys(NEUF[f].w).every(t => U[t] && U[t].fac === f)), 'jedes neutrale Heer hat Namen und Gewichte für seine Einheiten');
   fehlt(NK.filter(f => !VOLK[f].gfx || !VOLK[f].gfx.pal || !VOLK[f].nem), 'jedes neutrale Heer hat Figuren und Anführer-Namen');
   /* jeder angemeldete Teil gehört zu einem bekannten Paket und wird gelesen */
-  const BEKANNT = new Set([...ALLE, ...GRUND, ...NT, 'hilfe', 'neufarben', 'stufe3stein', 'startheer', 'heerregel']);
+  const BEKANNT = new Set([...ALLE, ...GRUND, ...NT, 'hilfe', 'neufarben', 'stufe3stein', 'nebenstein', 'startheer', 'heerregel']);
   fehlt(Object.keys(VTEIL).filter(t => !BEKANNT.has(t)), 'kein unbekannter Teil (Tippfehler im Namen?)');
   fehlt(Object.keys(VTEIL).flatMap(t => Object.keys(VTEIL[t]).filter(f => !FK.includes(f) && !NEUF[f]).map(f => f + '.' + t)), 'kein Teil für ein nicht angemeldetes Volk');
 }

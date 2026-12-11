@@ -4,14 +4,14 @@ click('restart');click('fac','zw');click('autoD');
 /* Seit 10.12. gibt es nur noch geschmiedete Gegenstände (17-forge.js) und Artefakte; die alten Rezept-Gegenstände
    (gearMake, gq…/al…/ar…/tl…) sind entfernt. Gegenstände je Platz: Werkstoff + ein Element-Stein, Artefakt aus RELI. */
 const st=(k,q)=>({type:'st',k,q:q||1});
-const FORM={w:'k',r:'t',b:'s',t:'a',c:'u'};
+const FORM={w:'k',r:'t',b:'s',t:'c',c:'u'}; // Talisman seit 12.12. aus Knochen
 const byS=(s,e)=>s==='a'?Object.keys(RELI).find(id=>slotOf(id)==='a'):forgeDef(fgKey(FORM[s],2,[st(e||'F',2)],-1));
 // Namen der Güte 4–6
 chk(stNameQ({type:'st',k:'s',q:6}).length>0&&stName({type:'st',k:'s',q:5,n:1}).length>0,'Namen für Güte 5/6');
 chk(stNameQ({type:'st',k:'s',q:3})==='Feinsilber'&&stNameQ({type:'st',k:'s',q:4})==='Mithril'&&stNameQ({type:'st',k:'s',q:6})==='Orichalkum','Silbernamen 3–6');
 // Schmiede-Knopf mit Rohstoff
 {chk(['w','r','b','t','c','a'].every(s=>byS(s)&&slotOf(byS(s))===s),'jeder Platz hat Gegenstände (Schmiede bzw. Artefakt)');
- S.phase='build';S.stash=[{type:'st',k:'u',q:5},{type:'st',k:'a',q:4}];S.alc=[];click('alcPick','0');click('alcPick','1');
+ S.phase='build';S.stash=[{type:'st',k:'u',q:5},{type:'st',k:'c',q:4}];S.alc=[];click('alcPick','0');click('alcPick','1');
  chk(S.alc.length===1,'4.12.: zu einem Werkstoff passt kein zweiter Werkstoff');S.alc=[0,1];click('alcCombine');
  chk(!S.alcOut&&S.stash.length===2&&!S.stash.some(x=>x.type==='rel')&&/Werkstoff.*Element-Stein/.test(S.msg),'4.12.: zwei Werkstoffe ohne Element-Stein ergeben nichts (Hinweis)');
  S.stash=[{type:'st',k:'k',q:2},{type:'st',k:'F',q:1}];S.alc=[];S.alcOut=null;click('alcPick','0');click('alcPick','1');click('alcCombine');

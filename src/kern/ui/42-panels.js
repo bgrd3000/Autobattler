@@ -158,7 +158,7 @@ function actButtons(B, su) {
         const hs = heerSperre(S.fac, S.units, [...S.units.filter(u => u !== a && u !== c), { t: k }]);
         if (hs) b.push(btn('x', `Kombinieren → ${U[k].n}`, true), `<p class="prev">${hs}</p>`);
         else b.push(
-          btn('combineA', `Kombinieren → ${U[k].n}${U[k].needEl ? ` + ${RES[U[k].needEl].n}-Stein${s3BonusTxt(volkNeedSt(k, S.stash)) ? ` (${s3BonusTxt(volkNeedSt(k, S.stash))})` : ''}` : ''}${volkSperre(k, S.stash) ? ' (einzigartig – schon im Heer)' : ''}`, !volkNeedOk(k, S.stash)),
+          btn('combineA', `Kombinieren → ${U[k].n}${U[k].needEl ? ` + ${RES[U[k].needEl].n}-Stein${s3BonusTxt(volkNeedSt(k, S.stash)) ? ` (${s3BonusTxt(volkNeedSt(k, S.stash))})` : ''}` : ''}${kombiNeben(k) ? ` + ${RES[U[k].neben].n} (Nebenstein)` : ''}${volkSperre(k, S.stash) ? ' (einzigartig – schon im Heer)' : ''}`, !volkNeedOk(k, S.stash)),
           `<p class="prev">→ ${prevComb(a, c, k)} Eigene Fähigkeit: ${ownAb(k)}</p>`
         );
       } else b.push(btn('x', 'Keine Kombination', true));
@@ -360,8 +360,8 @@ function buildOpts(B, prs) {
       ...op
     ];
     /* Gegenstände anlegen und Charaktere zuweisen: im Reiter „Armeelager“ (42-armeelager.js) */
-    /* Stufe 3 der neuen Völker braucht einen Element-Stein (19-volk.js): nennen, ohne ihn gesperrt */
-    const pkNeed = p => p.k === 'c' && U[p.res].needEl && RES[U[p.res].needEl];
+    /* Stufe 3 braucht einen Element-Stein, Stufe 2 einen Nebenstein (19-volk.js, 19-nebenstein.js): nennen, ohne ihn gesperrt */
+    const pkNeed = p => p.k === 'c' && RES[kombiStein(p.res)];
     /* dieselbe Kombination nur einmal (Fehlerrunde 10.12.: A + B und B + A standen doppelt) – freie Paare vor
        gesperrten (Bewährt, 42-bewaehrt.js), damit die nutzbare Möglichkeit stehen bleibt */
     const frei = p => (typeof bewOpt === 'function' && bewOpt(p).cls ? 1 : 0);
@@ -384,7 +384,7 @@ function buildOpts(B, prs) {
   }
   return op;
 }
-/* Reiter des Bauens (Truppen, Alchemie, Armeelager) und die Liste „Jetzt möglich“ mit Filter.
+/* Reiter des Bauens (Truppen, Alchemie, Magie, Armeelager) und die Liste „Jetzt möglich“ mit Filter.
    Charaktere werden seit 2.12. im Reiter Truppen angeworben; der Reiter „Armeelager“ heißt Armeelager und zeigt das
    ganze Heer (Schlüssel bleibt 'gear'). Ein alter Stand mit btab 'off' landet bei den Truppen. */
 function renderTabs(B, op) {
@@ -403,10 +403,14 @@ function renderTabs(B, op) {
   const enH = B && S.step === 'build' ? tafel('Alchemie', enchPanel) : '',
     nReady = h => (h.match(/class="offc ready/g) || []).length,
     grH = B && S.step === 'build' && S.btab === 'gear' ? (typeof campPanel === 'function' ? tafel('Armeelager', campPanel) : '') : '',
+    /* Reiter „Magie“ (42-magie.js, seit 12.12.): Arkan + Element-Steine → Spruchrolle oder Bannstein */
+    mgH = B && S.step === 'build' && S.btab === 'magie' && typeof magiePanel === 'function' ? tafel('Magie', magiePanel) : '',
     /* gelbe Zahl am Armeelager: Gegenstände im Lager und Charaktere ohne Regiment */
     TN = {
       units: op.length,
       ench: nReady(enH),
+      /* gelbe Zahl an Magie: Arkan im Lager */
+      magie: typeof isArkan === 'function' ? S.stash.filter(isArkan).length : 0,
       gear: S.stash.filter(x => x.type === 'rel').length + allCh().filter(ch => !CHR[ch.c].free && !chHost(ch)).length
     };
   $('btabs').innerHTML =
@@ -414,18 +418,20 @@ function renderTabs(B, op) {
       ? [
           ['units', 'Truppen'],
           ['ench', 'Alchemie'],
+          ['magie', 'Magie'],
           ['gear', 'Armeelager']
         ]
+          .filter(([k]) => k !== 'magie' || typeof magiePanel === 'function')
           .map(
             ([k, n]) =>
               `<button class="${S.btab === k ? 'on' : ''}" data-a="btab" data-v="${k}">${n}${TN[k] ? `<b class="tbn">${TN[k]}</b>` : ''}</button>`
           )
           .join('')
       : '';
-  $('offP').innerHTML = B && S.step === 'build' && S.btab === 'ench' ? enH : grH;
+  $('offP').innerHTML = B && S.step === 'build' && S.btab === 'ench' ? enH : S.btab === 'magie' ? mgH : grH;
   /* Bildstreifen und Farben des Reiters (42-tabscene.js) */
   if (typeof tabScene === 'function') tabScene();
-  if ((S.btab === 'ench' || S.btab === 'gear') && S.step === 'build') op = [];
+  if ((S.btab === 'ench' || S.btab === 'gear' || S.btab === 'magie') && S.step === 'build') op = [];
   /* Filter über der Liste: Bauen / Kombinieren – kurze Liste statt langer Seite */
   const OK = { b: /<span>(Bauen|Beschwören|Anwerben)/, k: /<span>Kombinieren/ },
     ocnt = k => op.filter(x => OK[k].test(x)).length,

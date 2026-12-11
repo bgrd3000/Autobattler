@@ -11,7 +11,7 @@ const SECQ = 2 /* Mindestgüte jedes Steins im Rezept */,
   SECA = 100,
   SECF = 1.5,
   SECAURA = 2.5;
-/* [Form, Steine (Element-Kürzel), Name, Fähigkeiten]. Formen: k Waffe, t Rüstung, s Banner, a Talisman (Aura ×SECAURA).
+/* [Form, Steine (Element-Kürzel), Name, Fähigkeiten]. Formen: k Waffe, t Rüstung, s Banner, c Talisman (Knochen, seit 12.12.; Aura ×SECAURA).
    Keine drei gleichen Steine (die würden in der Fassung veredelt). */
 const SECRET = [
   /* Waffen (Kristall) */
@@ -51,22 +51,22 @@ const SECRET = [
   ['s', 'ccv', 'Banner der stillstehenden Zeit', { echo: 0.3, haste: 0.25, rewind: 5 }],
   ['s', 'rrl', 'Wappen des ewigen Walls', { steady: 1, shield: 1, holy: 1 }],
   ['s', 'ggx', 'Totenwimpel', { soul: 1, sap: 1 }],
-  /* Talismane (Arkan): Aura ×SECAURA */
-  ['a', 'ffdb', 'Herz des Vulkans', {}],
-  ['a', 'iiyl', 'Träne der Mondgöttin', {}],
-  ['a', 'rrtd', 'Stein der Ahnen', {}],
-  ['a', 'bbzc', 'Feder des Sturmkönigs', {}],
-  ['a', 'ddvg', 'Auge der Finsternis', {}],
-  ['a', 'lyzc', 'Weltenkristall', {}],
+  /* Talismane (Knochen, bis 11.12. Arkan): Aura ×SECAURA */
+  ['c', 'ffdb', 'Herz des Vulkans', {}],
+  ['c', 'iiyl', 'Träne der Mondgöttin', {}],
+  ['c', 'rrtd', 'Stein der Ahnen', {}],
+  ['c', 'bbzc', 'Feder des Sturmkönigs', {}],
+  ['c', 'ddvg', 'Auge der Finsternis', {}],
+  ['c', 'lyzc', 'Weltenkristall', {}],
   /* 9.12.: die benannten Artefakte der seltenen Steine (vorher Zufall mit seltenem Stein ab Güte 4) als feste Rezepte */
-  ['a', 'lli', 'Sonnenkrone', { holy: 1, guard: 0.3 }],
+  ['c', 'lli', 'Sonnenkrone', { holy: 1, guard: 0.3 }],
   ['k', 'zzb', 'Donnerkeil der Alten', { chain: 1, chF: 1, stun: 1 }],
   ['t', 'yyr', 'Weltenbaumherz', { rg: 6, steady: 1, rebirth: 1 }],
   ['k', 'xxr', 'Sense des Fährmanns', { hunt: 8, soul: 1 }],
   ['s', 'ggd', 'Geisterlaterne', { dread: 1, dcd: 1.5, mist: 1 }],
-  ['a', 'ttr', 'Abgrundanker', { gravity: 1, crush: 4 }],
-  ['a', 'vvb', 'Leerenauge', { dispel: 1, drain: 1, drN: 3 }],
-  ['a', 'ccb', 'Stundenglas der Ewigkeit', { rewind: 5, haste: 0.2 }],
+  ['c', 'ttr', 'Abgrundanker', { gravity: 1, crush: 4 }],
+  ['c', 'vvb', 'Leerenauge', { dispel: 1, drain: 1, drN: 3 }],
+  ['c', 'ccb', 'Stundenglas der Ewigkeit', { rewind: 5, haste: 0.2 }],
   ['k', 'aai', 'Blutschwur', { ls: 1, lsF: 0.5, bloodP: 1 }]
 ].map(([w, e, n, tr], i) => ({ i, w, e: [...e].sort().join(''), n, tr }));
 

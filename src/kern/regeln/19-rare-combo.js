@@ -51,7 +51,7 @@ function strMake(r, s, a, p, n, x, dx) {
     src: [],
     ab: U[r].ab
   });
-  for (const k of ['d', 'cre', 'unik', 'needEl', 'beiname', 'gabe']) delete u[k];
+  for (const k of ['d', 'cre', 'unik', 'needEl', 'neben', 'beiname', 'gabe']) delete u[k];
   /* Stufe 3 braucht einen Stein wie jede Stufe-3-Einheit (19-stufe3.js: nach Rolle) */
   if (s === 3) {
     const k = S3ROLLE[roleKey(r)] || 'R';

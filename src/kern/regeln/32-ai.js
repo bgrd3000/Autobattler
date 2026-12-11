@@ -66,6 +66,8 @@ const aiGenMiss = ai => {
 };
 /* Wie viele Rezepte eines Volkes einen Rohstoff brauchen (Draft der KI: wenig gebrauchte Steine nur mit Partner) */
 const recUse = (f, k) => Object.entries(RECF[facOf(f)] || {}).filter(([r, t]) => U[t] && r.includes(k)).length;
+/* Zusatzwerte für den Draft der KI aus späteren Modulen: f(ai, it) → Punkte (z. B. Nebensteine, 32-ai-neben.js) */
+const AIWERT = [];
 const aiScore = (ai, it) => {
   const need = cap() - (ai.units.length + ai.stash.length / 2) > 0;
   /* Rohstoff ohne Partner im Lager: nach seinem Bedarf in den Rezepten des Volkes werten (3 Rezepte = neutral) */
@@ -88,6 +90,7 @@ const aiScore = (ai, it) => {
     (AIPAY.on && it.type === 'st' && aiGenMiss(ai).includes(it.k) ? 3 : 0) +
     (need ? (it.type === 'st' ? 1.5 : -1) : 0) +
     use +
+    AIWERT.reduce((a, f) => a + f(ai, it), 0) +
     Math.random() * 0.6
   );
 };
@@ -107,7 +110,7 @@ const AIPAY = { on: false };
 /* Rohstoffe aus dem Lager der KI nehmen: need = geforderte Sorten, extra = beliebige weitere (billigste zuerst).
    Liefert die Güte-Punkte der Steine oder -1, wenn es nicht reicht (dann bleibt das Lager unberührt). */
 function aiPay(ai, need, extra) {
-  const free = i => ai.stash[i].type === 'st' && !RES[ai.stash[i].k].el,
+  const free = i => ai.stash[i].type === 'st' && !RES[ai.stash[i].k].el && !ai.stash[i].nb,
     idx = [];
   for (const k of need) {
     const i = ai.stash.findIndex((st, i) => free(i) && st.k === k && !idx.includes(i));
@@ -190,6 +193,8 @@ function aiBuild(ai, r) {
         const r0 = fromStones(ai.stash[i], ai.stash[j], ai.fac),
           ex = r0.t ? sumExtra(ai.stash, i, j, ai.fac) : -1;
         if (!r0.t || ex === -2) continue;
+        /* aufgehobene Steine (nb: Nebenstein für eine Kombination, 32-ai-neben.js) baut die KI nicht ein */
+        if (ai.stash[i].nb || ai.stash[j].nb || (ex >= 0 && ai.stash[ex].nb)) continue;
         if (heerSperre(ai.fac, us, [...us, { t: r0.t }])) continue;
         const v = U[r0.t].val * (1 + Math.max(-0.5, Math.min(1.5, nd[roleG(r0.t)] * 4)));
         if (!best || v > best.v) best = { i, j, r0, ex, v };
@@ -244,8 +249,12 @@ function aiBuild(ai, r) {
   /* Verschmelzen gibt es nicht mehr; Sterne kommen aus Erfahrung (31-erfahrung.js) – kombiniert wird nur mit ★ wie beim Spieler */
   if (r >= 3)
     pass(
-      (a, b) => bewPair(a, b) && comboOf(a, b) && U[a.t].tier === 1 && Math.random() < aiComboP(ai, Math.min(0.7, 0.12 * r)),
-      combine
+      (a, b) => bewPair(a, b) && comboOf(a, b) && U[a.t].tier === 1 && volkNeedOk(comboOf(a, b), ai.stash) && Math.random() < aiComboP(ai, Math.min(0.7, 0.12 * r)),
+      (a, b) => {
+        /* Stufe 2: Nebenstein aus dem Lager (19-nebenstein.js) */
+        volkNeedPay(comboOf(a, b), ai.stash);
+        combine(a, b);
+      }
     );
   if (r >= 5)
     pass(
@@ -372,7 +381,7 @@ function aiForge(ai, us, r) {
   for (let guard = 0; guard < 12; guard++) {
     const el = ai.stash.filter(isElSt).sort((a, b) => stV(b) - stV(a));
     if (!el.length) return;
-    const ws = ai.stash.filter(isForm).sort((a, b) => forgeSlots(b) - forgeSlots(a) || stQ(b) - stQ(a));
+    const ws = ai.stash.filter(st => isForm(st) && !st.nb).sort((a, b) => forgeSlots(b) - forgeSlots(a) || stQ(b) - stQ(a));
     let pick = null;
     for (const w of ws) {
       const sl = FORGE.form[w.k].sl,

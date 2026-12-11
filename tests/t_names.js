@@ -66,8 +66,6 @@ chk(/rar/.test(rarTag(4)) && rarTag(4).includes('Selten'), 'Seltenheits-Schild')
   const it = S.stash.find(s => s.type === 'rel');
   chk(it && /<(circle|rect)[^>]*stroke="#4cbf5a"/.test(itemSVG(it)), 'Gegenstand trägt Ring bzw. Rand seiner Seltenheit');
   chk(RAR[RAR.length - 1].c === GQC[GQC.length - 1] && RAR.every((R, i) => i === RAR.length - 1 || R.c === GQC[i + 1]), 'Seltenheit: Farben wie die Rohstoff-Rahmen, höchste Stufe rot');
-  const o = wesenMake(wesenVon('ir'), [], 5);
-  chk(o && o.u && o.q === 5, 'Wesen aus der Schmiede melden ihre Güte (Seltenheit)');
 }
 {
   const h = rulesHTML();

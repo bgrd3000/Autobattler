@@ -50,6 +50,6 @@
   chk(a.q === 2 && /gibt \+1 ◆/.test(S.msg), 'Stein Güte 1: +1 (Eltern 0/1 → 2)');
 
   /* KI und Texte */
-  chk(/s3Guete/.test(String(aiBuild)), 'KI: Güte des Steins zählt beim Kombinieren');
+  chk(/s3Guete/.test(String(HUELLEN.aiBuild ? HUELLEN.aiBuild.kern : aiBuild)), 'KI: Güte des Steins zählt beim Kombinieren');
   { const h = rulesHTML(); chk(/Güte \(◆\) mehr/.test(h), 'Regeltext nennt die Regel'); }
 }

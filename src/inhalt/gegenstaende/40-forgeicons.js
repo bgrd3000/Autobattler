@@ -49,8 +49,12 @@ function fgBase(P, R) {
   return T[dom] != null ? T[dom] : T._;
 }
 /* Bild aus dem Fundus-Sammelbild (40-forgespr.js): [Feld, Spalten] oder null */
+/* Die Bildtafeln (40-forgespr.js, erzeugt) tragen die alten Werkstoff-Kennungen: Talismane stehen unter 'a' (Arkan),
+   werden seit 12.12. aber aus Knochen ('c') geschmiedet – Arkan gehört der Magie */
+const FGSPRW = { c: 'a' };
 function fgFund(P, R) {
-  const L = typeof FGSPR !== 'undefined' && FGSPR.m[P.w] && FGSPR.m[P.w][R.fx.top && R.fx.top[0]];
+  const T = typeof FGSPR !== 'undefined' && FGSPR.m[FGSPRW[P.w] || P.w],
+    L = T && T[R.fx.top && R.fx.top[0]];
   return L && L.length ? L[Math.min(L.length - 1, Math.max(1, Math.min(6, P.wq)) - 1)] : null;
 }
 function fgFundImg(k, x, y, w) {

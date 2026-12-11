@@ -11,17 +11,21 @@ const volkNeedList = f =>
   Object.keys(U)
     .filter(c => U[c].fac === f && U[c].needEl && RES[U[c].needEl] && !U[c].rsec)
     .map(c => `${U[c].n}: ${RES[U[c].needEl].n}-Stein`);
+/* Stufe-2-Kombinationen mit Nebenstein (19-nebenstein.js) */
+const volkNebenList = f => nebenListe(f).map(([c, k]) => `${U[c].n}: ${RES[k].n}`);
 /* ganze Erklärung als HTML; kurz = nur Kern und Abschnitte (Volkswahl) */
 function volkHelpHTML(f, kurz) {
   const V = VOLK[f];
   if (!V || !VHELP[f]) return '';
   const H = VHELP[f](V.q || {}),
     st = volkNeedList(f),
+    nb = volkNebenList(f),
     tk = Object.values(V.tasks || {});
   const ul = L => `<ul>${L.map(x => `<li>${x}</li>`).join('')}</ul>`;
   return (
     `<div class="vhelp"><p class="vkern">${H.kern}</p>` +
     H.teile.map(([h, L]) => `<h4>${h}</h4>${ul(L)}`).join('') +
+    (nb.length ? `<h4>Stufe 2 braucht einen Nebenstein</h4>${ul(['ein Rohstoff, den das Volk sonst wenig nutzt; er wird beim Kombinieren verbraucht', ...nb])}` : '') +
     (st.length ? `<h4>Stufe 3 braucht einen Stein</h4>${ul(['beim Kombinieren wird er aus dem Lager verbraucht', ...st])}` : '') +
     (kurz
       ? ''

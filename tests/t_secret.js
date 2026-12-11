@@ -16,11 +16,11 @@
   /* Daten */
   const keys = SECRET.map(s => s.w + s.e);
   chk(SECRET.length === 49 && new Set(keys).size === 49, '49 Artefakt-Rezepte, keines doppelt');
-  /* kein Rezept-Artefakt mit Arkan darf ein Wesen-Rezept überdecken (das Wesen hätte Vorrang) */
-  chk(SECRET.every(s => s.w !== 'a' || !forgeWesen(st('a', 3), els(s))), 'kein Artefakt-Rezept gleicht einem Wesen-Rezept');
+  /* Arkan ist seit 12.12. kein Werkstoff mehr: die Talisman-Rezepte brauchen Knochen */
+  chk(SECRET.every(s => s.w !== 'a'), 'kein Artefakt-Rezept braucht Arkan (Talismane aus Knochen)');
   chk(SECRET.every(s => s.e.length >= 2 && s.e.length <= 4 && ![...s.e].some(e => s.e.split(e).length > 3)), 'je 2–4 Steine, nie drei gleiche (würden veredelt)');
   chk(SECRET.every(s => Object.keys(s.tr).every(t => TRC[t] || FGP.includes(t))), 'alle Fähigkeiten bekannt');
-  chk(SECRET.slice(0, 40).every(s => s.w !== 'a' || !Object.keys(s.tr).length) && SECRET.every(s => FORGE.form[s.w]), 'Formen gültig, alte Talismane nur mit Aura');
+  chk(SECRET.slice(0, 40).every(s => s.w !== 'c' || !Object.keys(s.tr).length) && SECRET.every(s => FORGE.form[s.w]), 'Formen gültig, alte Talismane nur mit Aura');
   chk(SECRET.slice(40).every(s => [...s.e].some(e => isRareEl(e))), 'neue Rezepte: je ein seltener Stein');
 
   /* Treffer – auch bei jedem Zufall: einmaliges Artefakt, Güte 6, eigener Name, Fähigkeiten, Werte × SECF */
@@ -47,9 +47,9 @@
   chk(secretFind(st('k', 3), [st('Z'), st('X')]) < 0 && secretFind(st('t', 3), els(S0)) < 0, 'nur genau diese Mischung in genau dieser Form');
 
   /* Talisman: Aura × SECAURA */
-  const T0 = SECRET.find(s => s.w === 'a');
-  const ta = RELI[forgeDef(fgKey('a', 4, els(T0), SECA + T0.i))],
-    tb = RELI[forgeDef(fgKey('a', 4, els(T0), -1))],
+  const T0 = SECRET.find(s => s.w === 'c');
+  const ta = RELI[forgeDef(fgKey('c', 4, els(T0), SECA + T0.i))],
+    tb = RELI[forgeDef(fgKey('c', 4, els(T0), -1))],
     k = Object.keys(ta.fx.aura).find(x => tb.fx.aura[x] > 0);
   chk(k && ta.fx.aura[k] > tb.fx.aura[k] * 3, 'Talisman: Aura viel stärker (' + T0.n + ')');
 

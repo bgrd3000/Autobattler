@@ -42,7 +42,9 @@ function equipSlot(o, i) {
     who = isChr(o) ? CHR[o.c].n : uSubj(o.t),
     tr = isChr(o) ? 'trägt' : uV(o.t, 'trägt');
   if (!slotsOf(o).includes(sl)) {
-    S.msg = isChr(o)
+    S.msg = sl === 'm'
+      ? `${SLN[sl]} tragen nur Magier – Charaktere der Klasse Magier und Regimenter mit der Rolle Magier.`
+      : isChr(o)
       ? CHR[o.c].free
         ? `${who} ${tr} keine Ausrüstung – erst ein angeworbener General hat Plätze.`
         : `${SLN[sl]} tragen nur Regimenter – Charaktere tragen Talisman, Artefakt und Trank/Zauber.`
@@ -231,7 +233,7 @@ function combineA() {
   const zur = gearPut(a, mit);
   S.units = S.units.filter(u => u !== b);
   S.selU = [a.uid];
-  S.msg = `Kombiniert: ${uname(a.t, a.el)} (Stufe ${U[a.t].tier}) – neu, ohne Stern; Erfahrung sammelt es in der Schlacht.${s3Bonus(st) ? ` Der ${RES[st.k].n}-Stein (Güte ${stQ(st)}) gibt +${s3Bonus(st)} ◆.` : ''}${gearMsg(zur)}`;
+  S.msg = `Kombiniert: ${uname(a.t, a.el)} (Stufe ${U[a.t].tier}) – neu, ohne Stern; Erfahrung sammelt es in der Schlacht.${s3Bonus(st) ? ` Der ${RES[st.k].n}-Stein (Güte ${stQ(st)}) gibt +${s3Bonus(st)} ◆.` : ''}${st && st.type === 'st' && kombiNeben(k) ? ` ${RES[st.k].n} als Nebenstein verbraucht.` : ''}${gearMsg(zur)}`;
   /* Steine hoher Güte: auch beim Kombinieren Chance auf eine seltene Einheit (18-rare.js) */
   if (rareKombi(a, S.units)) {
     S.rareNew = { uid: a.uid, base: k };
@@ -555,7 +557,7 @@ function clear() {
   S.msg = '';
 }
 
-/* Alchemie: 1–3 Element-Steine wählen und kombinieren – heraus kommt ein Wesen, ein Charakter oder ein Gegenstand */
+/* Alchemie: Werkstoff und Element-Steine wählen und schmieden bzw. brauen – heraus kommt ein Gegenstand */
 function alcPick(v) {
   const i = +v,
     st = S.stash[i];
@@ -568,14 +570,6 @@ function alcPick(v) {
   S.alcOut = null; /* neues Rezept beginnt: altes Ergebnis ausblenden */
   S.msg = '';
 }
-/* Elementarwesen aus einem Wesen-Rezept der Schmiede (auch für die KI) ins Heer legen.
-   q = Güte der Mischung (2–6); ab Güte 5 ist das Wesen stärker */
-function wesenMake(t, units, q) {
-  const Q = q || 3,
-    u = mk(t, U[t].el || '', Math.max(1, Q - 3));
-  units.push(u);
-  return { R: { type: 'u', t }, n: U[t].n, d: 'Elementarwesen – steht jetzt in deinem Heer.', u, q: Q };
-}
 function alcCombine() {
   const idx = (S.alc || []).filter(i => alcOk(S.stash[i]));
   if (!idx.length || idx.length !== S.alc.length || S.phase !== 'build') return;
@@ -584,7 +578,7 @@ function alcCombine() {
   /* Verbinden lässt sich nur ein Werkstoff mit mindestens einem Element-Stein (Florens, 4.12.) – Element-Steine allein
      und Werkstoffe ohne Element-Stein ergeben nichts (die alte einfache Ausrüstung aus Werkstoffen, gearMake, ist raus) */
   if (!forgeOk(stones)) {
-    S.msg = 'Verbinden lässt sich nur ein Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter) mit mindestens einem Element-Stein.';
+    S.msg = 'Verbinden lässt sich nur ein Werkstoff (Kristall, Stein, Silber, Knochen, Kräuter) mit mindestens einem Element-Stein.';
     return;
   }
   const used = stones.map(st => ({ k: st.k, q: st.q }));

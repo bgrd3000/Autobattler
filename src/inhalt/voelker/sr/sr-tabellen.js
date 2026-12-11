@@ -6,6 +6,10 @@ regVolkTeil('sr', {
   namensformen: { n: 'das Sonnenreich', g: 'des Sonnenreichs', d: 'dem Sonnenreich', a: 'das Sonnenreich', pl: false },
   /* Stufe 3: die Steine stehen an den Einheiten (needEl); einzigartig ist die Garde */
   einzigartig: 'sES',
+  /* Nebenstein je Stufe-2-Kombination (19-nebenstein.js): ein Rohstoff, den das Volk sonst wenig nutzt; er wird beim
+     Kombinieren verbraucht (e Eisen, h Holz, l Leder, o Pferde, n Hanf, t Stein, p Pulver, k Kristall, a Arkan,
+     u Kräuter, c Knochen, s Silber) */
+  nebenstein: { sPW: 'e', sPS: 'n', sKS: 's', sSW: 't', sRR: 'c', sPR: 'e', sSO: 'a' },
   /* Start-Armee (30-state.js: startHeer) */
   startheer: ['sSP', 'sDW'],
   /* Fähigkeit je Helden-Artefakt (33-held-art.js) */

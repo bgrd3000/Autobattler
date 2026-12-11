@@ -1,13 +1,12 @@
-/* Autobattler · Kräuter-Rezepte: mehr Zaubersprüche (Florens, 4.12., 21:56: „Ich hätte gerne bei den Kräuter Rezepten mehr
-   Zaubersprüche"; Multiple-Choice: Sprüche aus seltenen Steinen UND aus Paaren von Grundsteinen; Würfe nach Güte).
+/* Autobattler · Kräuter-Rezepte: Tränke (Florens, 4.12.: Wirkungen aus seltenen Steinen und Paaren von Grundsteinen).
+   Seit 12.12. (Florens: „Tränke bleiben bei Alchemie“, Zauber kommen aus dem Reiter Magie, claude/magie-reiter.md) geben
+   Kräuter nur noch Tränke. Die zwölf früheren Kräuter-Zauber (KZS mit art 'z', dazu Schattenfeuer) stehen weiter hier als
+   Daten und Texte – im Spiel entstehen sie als Meistersprüche in der Magie (18-magie.js, MEISTER).
    Welche Wirkung ein Trank aus Kräutern hat (forgeDef, 17-forge.js → kzWahl):
-     1. ein seltener Stein dabei → sein Zauber (der stärkste seltene Stein geht vor),
-     2. sonst zwei verschiedene Grundsteine → der Zauber des Paars (die zwei stärksten),
-     3. sonst wie bisher der Trank des Grundsteins (FORGE.potion: Heil-, Eil-, Wut-, Steinhauttrank, Feuerbuch).
+     1. ein seltener Stein mit Trank dabei (Leben, Blut, Zeit) → sein Trank (der stärkste geht vor),
+     2. sonst zwei verschiedene Grundsteine mit Trank-Paar → der Trank des Paars (die zwei stärksten),
+     3. sonst der Trank des stärksten Grundsteins (FORGE.potion: Heil-, Eil-, Wut-, Steinhauttrank, Trank der Unerschütterlichen).
    Würfe je Schlacht nach Güte des Werkstoffs (KZ.wurf): 1, ab Güte 4 zwei, bei Güte 6 drei; zwischen zwei Würfen KZ.cd Sekunden.
-   Etwa je zur Hälfte Zauber und Tränke (Florens, 4.12., 22:24: „Es sollten etwa hälfte Zauber, hälfte Tränke entstehen.
-   Evtl. Noch weitere tränke entwerfen."): 12 Zauber (6 seltene Steine, 5 Paare, Feuerbuch), 12 Tränke (3 seltene Steine,
-   5 neue aus Paaren, 4 alte aus einem Grundstein).
    Wirkung in der Schlacht: 21-zauber.js (zbCast, zbTick). Daten je Wirkung (KZS): art, n Name, v Stärke je Basis, max, d Text. */
 
 /* Zahl im Text: deutsches Komma */
@@ -16,25 +15,14 @@ const kzZ = v => String(v).replace('.', ',');
 const KZ = {
   wurf: wq => (wq >= 6 ? 3 : wq >= 4 ? 2 : 1),
   cd: 6,
-  /* seltene Steine: sechs Zauber, drei Tränke */
+  /* seltene Steine mit Trank (die übrigen seltenen Steine geben ihre Zauber nur noch in der Magie) */
   rare: {
-    l: 'licht',
-    z: 'blitz',
-    x: 'tod',
-    g: 'geist',
-    t: 'tiefe',
-    v: 'leere',
     y: 'leben',
     a: 'blut',
     c: 'zeit'
   },
-  /* Paare von Grundsteinen (Schlüssel alphabetisch sortiert): fünf Zauber, fünf Tränke */
+  /* Paare von Grundsteinen mit Trank (Schlüssel alphabetisch sortiert) */
   pair: {
-    bf: 'sturmfeuer',
-    fr: 'lava',
-    df: 'hoellenfeuer',
-    bi: 'eissturm',
-    br: 'steinhagel',
     fi: 'regen',
     bd: 'sturmlauf',
     ir: 'zaeh',
@@ -89,7 +77,7 @@ function kzWahl(P, basis) {
       .sort(stark)
       .map(([e]) => e)
       .filter((e, i, A) => A.indexOf(e) === i),
-    k = rare ? KZ.rare[rare[0]] : grund.length >= 2 ? KZ.pair[grund.slice(0, 2).sort().join('')] : null;
+    k = rare ? KZ.rare[rare[0]] : grund.length >= 2 ? KZ.pair[grund.slice(0, 2).sort().join('')] || null : null;
   /* Obergrenze max, bei Güte 6 doppelt – aber nie über cap (z. B. Dampfwolke höchstens 60 % weniger Schaden) */
   if (k && KZS[k]) return { k, v: kzRund(k, Math.max(KZS[k].r || 1, Math.min(KZS[k].cap || Infinity, KZS[k].max * x, KZS[k].v * basis * x))) };
   const Pt = FORGE.potion[grund[0] || 'i'];
@@ -100,7 +88,7 @@ function kzWahl(P, basis) {
 for (const k in KZS) USEN[k] = v => `${KZS[k].n}: ${KZS[k].d(v)}`;
 Object.assign(USEN, {
   heal: v => `Heiltrank: wenn das Regiment unter 40 % fällt, heilt er ${v} % der LP`,
-  fire: v => `Feuerbuch: ein Feuerball auf den ersten Gegner in 30 Schritt (${v} Schaden im Umkreis von 5)`,
+  fire: v => `Schattenfeuer: eine Kugel aus schwarzem Feuer auf den ersten Gegner in 30 Schritt (${v} Schaden im Umkreis von 5)`,
   frost: v => `Frostrolle: ein Eisstoß auf den ersten Gegner in 30 Schritt (${v} Schaden, erstarren 2 s)`,
   rage: v => `Wuttrank: im Nahkampf +${v} Angriff für 8 s`,
   ward: v => `Steinhaut: wird das Regiment getroffen, +${v} Rüstung für 8 s`,
