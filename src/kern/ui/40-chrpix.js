@@ -306,6 +306,7 @@ function cpxMale(p, K, fein) {
   a.waffe = p.gear;
   a.rumpf = p.body;
   a.hut = p.hat;
+  if (fein) (a.zier = new Set([p.top, ...(p.x || [])].filter(Boolean))), (a.unterX = {});
   const put = (k, f, v) => k && CPX_ART[k] && (fein ? cpxPutFein(a, k, K, f, v) : cpxPut(a, k, K, f, v));
   /* Augen unter Helm und Kapuze im Schatten – nur das Auge selbst bleibt hell */
   const dim = { S: 's', s: 'z', H: 'h', h: 'j', w: 'z' },
@@ -342,6 +343,7 @@ function cpxFinish(a0, p, K) {
   /* fein: im 64er-Raster geschichtet, auf CPX_FEIN.n verkleinert, Kopf dort neu gezeichnet, dann modelliert */
   const src = fein ? cpxKlein(fertig, CPX_FEIN.n) : fertig;
   if (fein && p && K) cpxHutFein(src, p, K);
+  if (fein && p && K) cpxZierFein(src, p, K);
   if (fein && p && K) cpxRumpfFein(src, p, K);
   if (fein && p && K) cpxHaarFein(src, p, K);
   if (fein && p && K) cpxBartFein(src, p, K);

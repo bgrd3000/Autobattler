@@ -51232,6 +51232,101 @@ if (CPX_ART.helmZwKrone) CPX_ART.helmZwKrone.f48 = { y: 0, L: [
   '.......................oo.......................'
 ] };
 
+/* Autobattler · Schmuck der Charakterbilder im 48er-Raster, ERZEUGT von tools/portraet/schmuck.py – nicht von
+   Hand ändern. Volle Zeilen (48 Zeichen); ersetzt im feinen Bild den groben Schmuck (40-chrpix-fein.js, cpxZierFein). */
+if (CPX_ART.necklace) CPX_ART.necklace.f48 = { y: 28, L: [
+  '..............o..................o..............',
+  '.............oYo................oyo.............',
+  '.............oYoo..............ooyo.............',
+  '..............oywoo.o......o.ooByo..............',
+  '...............oYyYowoo..ooBoyyyo...............',
+  '................ooYyYoYooyoyyyoo................',
+  '..................oooyYyyyyooo..................',
+  '.....................oowBoo.....................',
+  '......................oaao......................',
+  '.......................oo.......................'
+] };
+if (CPX_ART.chainNeck) CPX_ART.chainNeck.f48 = { y: 29, L: [
+  '.............oo..................oo.............',
+  '............onMo................oMno............',
+  '.............oMmo..............omMo.............',
+  '..............oMnooo........ooonMo..............',
+  '...............oonMmo.oooo.omMnoo...............',
+  '.................oMMnoMmmMonMMo.................',
+  '..................ooonMMMMnooo..................',
+  '.....................oooooo.....................'
+] };
+if (CPX_ART.amulet) CPX_ART.amulet.f48 = { y: 30, L: [
+  '...............oo..............oo...............',
+  '..............oWWo............oWWo..............',
+  '...............ooWo..........oWoo...............',
+  '.................oWoo......ooWo.................',
+  '..................oWWo....oWWo..................',
+  '...................ooWooooWoo...................',
+  '.....................oYYyyo.....................',
+  '....................oYwGGByo....................',
+  '....................oYGGGGyo....................',
+  '.....................oYYyyo.....................',
+  '......................oyyo......................',
+  '.......................oo.......................'
+] };
+if (CPX_ART.earring) CPX_ART.earring.f48 = { y: 22, L: [
+  '..........o..........................o..........',
+  '.........oYo........................oyo.........',
+  '........owoYo......................oyoBo........',
+  '........oYoYo......................oyoyo........',
+  '.........oYo........................oyo.........',
+  '.........oAo........................oao.........',
+  '..........o..........................o..........'
+] };
+if (CPX_ART.schulterGold) CPX_ART.schulterGold.f48 = { y: 28, L: [
+  '...ooooooo............................ooooooo...',
+  '.ooYYYYYYyoo........................ooyyyyyyyoo.',
+  'oYYYYYwYYyyyo......................oyyyyyByyyyyo',
+  'YYYwYYYYYwyyyo....................oyyyByyyyyByyy',
+  'yyyyyyyyyyyyyo....................oyyyyyyyyyyyyy',
+  'yyyyywXyyyyyyo....................oyyyyyyXByyyyy',
+  'yyyyyXXyyyyyyo....................oyyyyyyXXyyyyy',
+  'oyyyyyyyyyyyo......................oyyyyyyyyyyyo',
+  '.ooyyyyyyyoo........................ooyyyyyyyoo.',
+  'oYoYoYoYoYoYo......................oyoyoyoyoyoyo',
+  'oyoyoyoyoyoyo......................oyoyoyoyoyoyo',
+  '.o.o.o.o.o.o........................o.o.o.o.o.o.'
+] };
+if (CPX_ART.skullPauldron) CPX_ART.skullPauldron.f48 = { y: 27, L: [
+  '...ooooo........................................',
+  '..oBBBbbo.......................................',
+  '.owBBBbbbo......................................',
+  'oBBBBBbbbbo.....................................',
+  'oBBooBoobbo.....................................',
+  'oBBoBBbobbo.....................................',
+  '.oBBBobbbo......................................',
+  '..oBBBbbo.......................................',
+  '..owowowo.......................................',
+  '...ooooo........................................'
+] };
+if (CPX_ART.kragenDe) CPX_ART.kragenDe.f48 = { y: 18, L: [
+  '.o............................................o.',
+  'oqo..........................................oqo',
+  'oQqo........................................oqQo',
+  'oQqo........................................oqQo',
+  '.oQYoo....................................ooyQo.',
+  '.oQYoqo..................................oqoyQo.',
+  '..oQYQqo................................oqQyQo..',
+  '..oQYQqo................................oqQyQo..',
+  '...oQYQqo..............................oqQyQo...',
+  '...oQYQqo..............................oqQyQo...',
+  '...oQQYQqo............................oqQyQQo...',
+  '....oQYYqqo..........................oqqyyQo....',
+  '....oQQYQqqo........................oqqQyQQo....',
+  '.....oQqYQqo........................oqQyqQo.....',
+  '.....oQQYYQqo......................oqQyyQQo.....',
+  '.ooooooQqYQqqo....................oqqQyqQoooooo.',
+  'oYYYYYYYYYYYYo....................oyyyyyyyyyyyyo',
+  'oyyyyyyyyyyyyo....................oyyyyyyyyyyyyo',
+  '.oooooooooooo......................oooooooooooo.'
+] };
+
 /* Autobattler · Pixelbilder der Charaktere (32 × 32, Brustbild von vorn) für Menüs und Leisten.
    Jedes Bild wird beim ersten Gebrauch aus von Hand gepixelten Bausteinen (40-chrpix-art.js) zusammengesetzt – Volk (Haut, Haar, Helmform, Farben), Aufgabe
    (General, Magier, Heiler, Kämpfer, Verteidiger, Bannerträger, Schütze, Tiermeister, Tüftler, Späher) und Rang –
@@ -51540,6 +51635,7 @@ function cpxMale(p, K, fein) {
   a.waffe = p.gear;
   a.rumpf = p.body;
   a.hut = p.hat;
+  if (fein) (a.zier = new Set([p.top, ...(p.x || [])].filter(Boolean))), (a.unterX = {});
   const put = (k, f, v) => k && CPX_ART[k] && (fein ? cpxPutFein(a, k, K, f, v) : cpxPut(a, k, K, f, v));
   /* Augen unter Helm und Kapuze im Schatten – nur das Auge selbst bleibt hell */
   const dim = { S: 's', s: 'z', H: 'h', h: 'j', w: 'z' },
@@ -51576,6 +51672,7 @@ function cpxFinish(a0, p, K) {
   /* fein: im 64er-Raster geschichtet, auf CPX_FEIN.n verkleinert, Kopf dort neu gezeichnet, dann modelliert */
   const src = fein ? cpxKlein(fertig, CPX_FEIN.n) : fertig;
   if (fein && p && K) cpxHutFein(src, p, K);
+  if (fein && p && K) cpxZierFein(src, p, K);
   if (fein && p && K) cpxRumpfFein(src, p, K);
   if (fein && p && K) cpxHaarFein(src, p, K);
   if (fein && p && K) cpxBartFein(src, p, K);
@@ -51983,6 +52080,14 @@ function cpxKlein(b, n) {
   if (b.unterG) o.unterG = ug;
   if (b.unterR) o.unterR = ur;
   if (b.unterK) o.unterK = uk;
+  if (b.unterX) {
+    o.unterX = {};
+    for (const k in b.unterX) {
+      const a = (o.unterX[k] = new Array(n * n).fill(null));
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) a[y * n + x] = b.unterX[k][q(y) * M + q(x)];
+    }
+  }
+  o.zier = b.zier;
   o.kopf = b.kopf;
   o.haar = b.haar;
   o.bart = b.bart;
@@ -52003,7 +52108,7 @@ function cpxPutFein(a, k, K, f, v) {
   /* unter Kopf und Haar: was dort vorher lag (Haar, Kragen) – für neu gezeichnete Köpfe und Frisuren, die schmaler sind
      als die groben; beim Haar zählt das erste Auflegen (Elfenhaar wird zweimal gelegt) */
   const kopf = k === a.kopf && a.unter,
-    uh = (k === a.haar && a.unterH) || (k === a.bart && a.unterB) || (k === a.waffe && a.unterG) || (k === a.rumpf && a.unterR) || (k === a.hut && a.unterK) || null,
+    uh = (k === a.haar && a.unterH) || (k === a.bart && a.unterB) || (k === a.waffe && a.unterG) || (k === a.rumpf && a.unterR) || (k === a.hut && a.unterK) || (a.zier && a.zier.has(k) && (a.unterX[k] = a.unterX[k] || new Array(M * M).fill(null))) || null,
     haar = !!uh;
   for (let i = 0; i < M * M; i++)
     if (h[i]) {
@@ -52135,6 +52240,40 @@ function cpxHutFein(b, p, K) {
     if (t != null && vorn.has(t)) continue;
     const c = cpxCol(ch, K);
     if (c) (b[i] = c), (b.rolle[i] = ch), (b.teil[i] = p.hat);
+  }
+  return b;
+}
+/* Schmuck und Aufsatz im 48er-Raster neu gezeichnet (f48, volle Zeilen, tools/portraet/schmuck.py; die Krone als Aufsatz
+   aus huete.py): ersetzt den verkleinerten; liegt über allem außer Waffe und Edelstein. Läuft wie cpxHutFein vor den
+   anderen feinen Schritten, damit diese wieder malen, was die grobe Zier verdeckt hatte. */
+function cpxZierFein(b, p, K) {
+  const n = Math.round(Math.sqrt(b.length));
+  if (n !== 48 || !b.teil || !p) return b;
+  const vorn = new Set([p.gear, 'gem'].filter(Boolean));
+  for (const k of [p.top, ...(p.x || [])]) {
+    const F = k && CPX_ART[k] && CPX_ART[k].f48;
+    if (!F || !F.L || !F.L[0] || F.L[0].length !== n) continue;
+    const neu = new Array(n * n).fill(undefined),
+      U = b.unterX && b.unterX[k];
+    F.L.forEach((row, j) => {
+      const y = F.y + j;
+      if (y >= 0 && y < n) for (let i = 0; i < row.length; i++) neu[y * n + i] = row[i];
+    });
+    for (let i = 0; i < n * n; i++) {
+      const ch = neu[i],
+        t = b.teil[i];
+      if (!ch || ch === '.') {
+        if (t !== k) continue;
+        const u = U && U[i];
+        b[i] = u ? u[0] : null;
+        b.rolle[i] = u ? u[1] : null;
+        b.teil[i] = u ? u[2] : null;
+        continue;
+      }
+      if (t != null && vorn.has(t)) continue;
+      const c = cpxCol(ch, K);
+      if (c) (b[i] = c), (b.rolle[i] = ch), (b.teil[i] = k);
+    }
   }
   return b;
 }

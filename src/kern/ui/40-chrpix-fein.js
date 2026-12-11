@@ -113,6 +113,14 @@ function cpxKlein(b, n) {
   if (b.unterG) o.unterG = ug;
   if (b.unterR) o.unterR = ur;
   if (b.unterK) o.unterK = uk;
+  if (b.unterX) {
+    o.unterX = {};
+    for (const k in b.unterX) {
+      const a = (o.unterX[k] = new Array(n * n).fill(null));
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) a[y * n + x] = b.unterX[k][q(y) * M + q(x)];
+    }
+  }
+  o.zier = b.zier;
   o.kopf = b.kopf;
   o.haar = b.haar;
   o.bart = b.bart;
@@ -133,7 +141,7 @@ function cpxPutFein(a, k, K, f, v) {
   /* unter Kopf und Haar: was dort vorher lag (Haar, Kragen) – für neu gezeichnete Köpfe und Frisuren, die schmaler sind
      als die groben; beim Haar zählt das erste Auflegen (Elfenhaar wird zweimal gelegt) */
   const kopf = k === a.kopf && a.unter,
-    uh = (k === a.haar && a.unterH) || (k === a.bart && a.unterB) || (k === a.waffe && a.unterG) || (k === a.rumpf && a.unterR) || (k === a.hut && a.unterK) || null,
+    uh = (k === a.haar && a.unterH) || (k === a.bart && a.unterB) || (k === a.waffe && a.unterG) || (k === a.rumpf && a.unterR) || (k === a.hut && a.unterK) || (a.zier && a.zier.has(k) && (a.unterX[k] = a.unterX[k] || new Array(M * M).fill(null))) || null,
     haar = !!uh;
   for (let i = 0; i < M * M; i++)
     if (h[i]) {
@@ -265,6 +273,40 @@ function cpxHutFein(b, p, K) {
     if (t != null && vorn.has(t)) continue;
     const c = cpxCol(ch, K);
     if (c) (b[i] = c), (b.rolle[i] = ch), (b.teil[i] = p.hat);
+  }
+  return b;
+}
+/* Schmuck und Aufsatz im 48er-Raster neu gezeichnet (f48, volle Zeilen, tools/portraet/schmuck.py; die Krone als Aufsatz
+   aus huete.py): ersetzt den verkleinerten; liegt über allem außer Waffe und Edelstein. Läuft wie cpxHutFein vor den
+   anderen feinen Schritten, damit diese wieder malen, was die grobe Zier verdeckt hatte. */
+function cpxZierFein(b, p, K) {
+  const n = Math.round(Math.sqrt(b.length));
+  if (n !== 48 || !b.teil || !p) return b;
+  const vorn = new Set([p.gear, 'gem'].filter(Boolean));
+  for (const k of [p.top, ...(p.x || [])]) {
+    const F = k && CPX_ART[k] && CPX_ART[k].f48;
+    if (!F || !F.L || !F.L[0] || F.L[0].length !== n) continue;
+    const neu = new Array(n * n).fill(undefined),
+      U = b.unterX && b.unterX[k];
+    F.L.forEach((row, j) => {
+      const y = F.y + j;
+      if (y >= 0 && y < n) for (let i = 0; i < row.length; i++) neu[y * n + i] = row[i];
+    });
+    for (let i = 0; i < n * n; i++) {
+      const ch = neu[i],
+        t = b.teil[i];
+      if (!ch || ch === '.') {
+        if (t !== k) continue;
+        const u = U && U[i];
+        b[i] = u ? u[0] : null;
+        b.rolle[i] = u ? u[1] : null;
+        b.teil[i] = u ? u[2] : null;
+        continue;
+      }
+      if (t != null && vorn.has(t)) continue;
+      const c = cpxCol(ch, K);
+      if (c) (b[i] = c), (b.rolle[i] = ch), (b.teil[i] = k);
+    }
   }
   return b;
 }
