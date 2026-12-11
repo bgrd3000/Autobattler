@@ -10,7 +10,7 @@ Größen im Verhältnis zum Menschen (≈ 25 hoch): Hund Schulter ≈ 8, Bär �
 """
 import math
 import numpy as np
-from raster import ell, kugel, kapsel, kasten, dreh_x, dreh_y, dreh_z, bewege, skaliere
+from raster import ell, kugel, kapsel, kasten, zyl, dreh_x, dreh_y, dreh_z, bewege, skaliere
 from reittiere import fluegel, _schlag, pferd
 
 # Maße: L halbe Rumpflänge, H Rumpfmitte über dem Boden, B halbe Breite, T halbe Höhe, bl Beinlänge (Hüfte → Boden
@@ -46,6 +46,13 @@ def _bein(oben, huf, stoff, bd, huf_stoff, knick=0.9):
     return [kapsel(oben, knie, bd * 1.45, stoff, bd), kapsel(knie, huf, bd, stoff, bd * 0.8), kugel(huf, bd * 0.85, huf_stoff)]
 
 
+def _flamme(c, stoff, takt, r):
+    """Züngelnde Flamme (Leuchtstoff): Kern und nach hinten wehende Zunge, Höhe flackert mit dem Bild."""
+    c = np.asarray(c, float)
+    h = 2.6 + 0.9 * ((takt * 7) % 3) / 2
+    return [kugel(c, r, stoff), kapsel(c, c + np.array([0, -h * 0.6, h]), r * 0.85, stoff, 0.06)]
+
+
 def vierbeiner(bild, P, reiter=False):
     s = P.get('stoff', 'fell')
     L, H, B, T, bd = P['L'], P['H'], P['B'], P['T'], P['bd']
@@ -68,6 +75,7 @@ def vierbeiner(bild, P, reiter=False):
         F.append(ell((0, L * 0.75 + vor, z0 + T * 0.35), (B * 1.15, L * 0.35, T * 1.1), 'fellhell'))
     # Beine
     bodenz = 0.5 * bd + 0.1
+    hufe = []
     for vorn in (True, False):
         for k in (-1, 1):
             spreiz = B * 1.25 if P.get('breit_beine') else B * 0.55
@@ -78,11 +86,17 @@ def vierbeiner(bild, P, reiter=False):
                 huf = np.array([k * spreiz, oben[1] + (-L * 0.25 if vorn else L * 0.3), bodenz + 0.8])
             else:
                 huf = np.array([k * spreiz, oben[1] - vor * 0.6 + (0.2 if vorn else -0.2), bodenz])
+            hufe.append(huf)
             if P.get('breit_beine'):  # Echsen: Beine seitlich ausgestellt
                 mitte = np.array([k * (B + 1.0), (oben[1] + huf[1]) / 2, oben[2] * 0.7])
                 F += [kapsel(oben, mitte, bd * 1.3, s, bd), kapsel(mitte, huf, bd, s, bd * 0.8), ell(huf, (bd * 1.2, bd * 1.6, bd * 0.6), s)]
             else:
                 F += _bein(oben, huf, s, bd, P.get('huf', 'huf' if P.get('hoerner') in ('geweih', 'stier', 'widder') or P.get('hauer') else s))
+    if P.get('flammen'):  # Geisterfeuer (Wilde Jagd, Florens 10.12.): Hufe und Rücken brennen in fahlem Licht
+        for i, h in enumerate(hufe):
+            F += _flamme(h + np.array([0, 0, 0.5]), P['flammen'], bild + i, 0.85)
+        for i in range(4):
+            F += _flamme(np.array([0.5 * (i % 2 - 0.5), L * (0.7 - i * 0.5) + vor, z0 + T * 0.9]), P['flammen'], bild + i, 1.0)
     # Hals und Kopf (um den Halsansatz gedreht: Ausholen hebt, Zubeißen senkt und streckt)
     hl, hw = P['hals']
     hw = math.radians(hw)
@@ -114,6 +128,8 @@ def vierbeiner(bild, P, reiter=False):
             a = kc + np.array([k * rk * 0.5, -ry * 0.1, rz * 0.8])
             b = a + np.array([k * 1.8, -1.0, 3.0])
             c = b + np.array([k * 1.4, -0.6, 2.2])
+            if P.get('flammen'):  # Geisterfeuer an den Geweihspitzen
+                K += _flamme(c, P['flammen'], bild + k, 0.8)
             K += [kapsel(a, b, 0.4, P.get('geweih', 'horn'), 0.3), kapsel(b, c, 0.3, P.get('geweih', 'horn'), 0.1),
                   kapsel(b, b + np.array([k * 0.3, 1.3, 1.4]), 0.25, P.get('geweih', 'horn'), 0.08),
                   kapsel(a + (b - a) * 0.4, a + (b - a) * 0.4 + np.array([0, 1.2, 0.9]), 0.25, P.get('geweih', 'horn'), 0.08)]
@@ -363,6 +379,8 @@ def schwarm(bild, spec=None, reiter=False):
     s = P.get('stoff', 'dunkel')
     F = []
     lage = P.get('lage', ((0, 0, 2), (-4.5, -2, 0), (4.0, -3, 3), (-2.0, -6, 4.5), (3.0, 3.5, -0.5), (-5.0, 3.0, 3.5), (1.0, -8.0, 1.0)))
+    if P.get('gross'):  # ein einzelner großer Vogel (Krähenfürst, Florens 10.12.: „eine große krähe“)
+        lage = ((0, 0, 0),)
     for i, (x, y, z) in enumerate(lage):
         b = (bild + i) % 3 if bild in (0, 1, 2) else (bild + i) % 2 + 1
         a = _schlag(b)
@@ -374,7 +392,14 @@ def schwarm(bild, spec=None, reiter=False):
             d = np.array([k * math.cos(a), -0.2, math.sin(a)])
             F.append(ell(c + d * 2.0, (2.0, 0.9, 0.2), s, dreh_y(-k * a)))
         if P.get('augen'):
-            F.append(kugel(c + np.array([0.4, 2.0, 0.7]), 0.25, P['augen']))
+            F += [kugel(c + np.array([k * 0.4, 2.0, 0.7]), 0.25, P['augen']) for k in ((1,) if not P.get('gross') else (-1, 1))]
+    if P.get('krone'):  # kleine Goldkrone auf dem Kopf
+        c = np.array([0, 1.6, 9.6])
+        F += [zyl(c, 0.55, 0.18, P['krone'])] + [kapsel(c + np.array([math.cos(w) * 0.5, math.sin(w) * 0.5, 0]),
+                                                      c + np.array([math.cos(w) * 0.55, math.sin(w) * 0.55, 0.55]), 0.14, P['krone'], 0.06)
+                                              for w in np.linspace(0, 2 * math.pi, 5, endpoint=False)]
+    if P.get('gross'):
+        F = skaliere(F, P['gross'])
     return F, None
 
 

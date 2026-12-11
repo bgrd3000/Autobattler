@@ -12,8 +12,14 @@ FARBEN = {
 }
 _Z = dict(gestalt='zwerg', beine='weiss')
 _GARDE = dict(_Z, art='fuss', ruestung='voll', helm='zwergenhelm', kamm=True, umhang='stoff')
+# Steinkrieger ganz aus Stein (Florens 10.12.: „Steinkrieger aus Stein“): Rüstung, Helm, Schild und Waffe gemeißelt,
+# Kanten und Runen in hellerem Stein, glühende Augen
 _STEIN = dict(_Z, art='fuss', ruestung='halb', helm='zwergenhelm', augen='glut', wappen=False,
-              stoffe={'haut': 'stein', 'bart': 'stein', 'haar': 'stein', 'auge': 'glut'})
+              farben={'knochen': '#aaa496'},
+              stoffe={'haut': 'stein', 'bart': 'stein', 'haar': 'stein', 'auge': 'glut', 'metall': 'stein', 'eisen': 'stein',
+                      'gold': 'knochen', 'bronze': 'knochen', 'stoff': 'stein', 'leder': 'stein',
+                      'holz': 'stein', 'akzent': 'knochen', 'beine': 'stein', 'weiss': 'stein', 'fell': 'stein'},
+              wappenrock=True)  # Saum in der Seitenfarbe, damit Freund und Feind zu unterscheiden sind
 _CREW = dict(_Z, waffe='hammer', ruestung='stoff', helm='zwergenhelm', waffe_st={'lang': 7.0})
 
 EINHEITEN = {
@@ -28,8 +34,8 @@ EINHEITEN = {
     'zGD': dict(_GARDE, n='Bergkönigsgarde', waffe='streitaxt', bart='zopf'),
     # Stufe 2
     'zPS': dict(_Z, art='fuss', n='Pavesenschützen', waffe='armbrust', schild='turm', ruestung='halb', helm='zwergenhelm'),
-    'zDW': dict(art='fuss', n='Dampfwagen', gestalt='zwergling', mass=dict(gross=0.95), waffe='hammer', ruestung='halb', wappen=False,
-                stoffe={'haut': 'bronze', 'auge': 'feuer'}, augen='feuer', waffe_st={'lang': 8.0}),
+    # Dampfwagen (Florens 10.12.: „Der Dampfwagen ist genau das“): Kessel auf Rädern mit Fahrer, Bezug wie Fußvolk
+    'zDW': dict(art='geraet', n='Dampfwagen', geraet='dampfwagen', skala=2.0, bezug=6.5, bedienung=_CREW),
     'zFB': dict(art='geraet', n='Orgelgeschütz', geraet='kanone', laeufe=7, lauf='eisen', skala=2.0, bedienung=_CREW),
     'zES': dict(_Z, art='fuss', n='Eisenschildwall', waffe='speer', schild='turm', ruestung='voll', helm='zwergenhelm'),
     'zDG': dict(_GARDE, n='Königliche Leibwache', waffe='hellebarde', hoerner=True),
@@ -38,8 +44,10 @@ EINHEITEN = {
     'zJG': dict(_STEIN, n='Granitgarde', waffe='speer', schild='turm', kamm=True),
     'zKK': dict(_Z, art='fuss', n='Königliche Kanonade', waffe='buechse', schild='turm', ruestung='voll', helm='zwergenhelm',
                 kamm=True, waffe_st={'lauf': 'bronze'}),
-    'zWF': dict(_STEIN, n='Wandelnde Festung', waffe='hammer', schild='turm', ruestung='voll', kamm=True,
-                waffe_st={'lang': 9.0}),
+    # Wandelnde Festung (Florens 10.12.: „ein dampf Wagen voller schützen“): Dampfwagen mit Plattform und drei
+    # Armbrustschützen; Bezug wie schweres Fußvolk, damit die Schützen Zwergengröße haben
+    'zWF': dict(art='geraet', n='Wandelnde Festung', geraet='festungswagen', skala=2.0, bezug=7.0,
+                schuetzen=dict(_Z, waffe='armbrust', ruestung='voll', helm='zwergenhelm', kamm=True)),
     # seltene
     'zPR': dict(_Z, art='reiter', n='Panzerreiter', tier='bock', waffe='lanze', ruestung='voll', helm='zwergenhelm',
                 busch='stoff', tier_mass=dict(schabracke=True), waffe_st={'wimpel': 'stoff'}, tier_gross=1.2),
