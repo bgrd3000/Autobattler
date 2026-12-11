@@ -5133,6 +5133,9 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* Die fallenden Sterne laufen bis unter den Rand (rareFall). Ohne Beschnitt verlängerten sie dabei die Scrollhöhe
+     des Fensters: Bildlaufleiste kam und ging, der Text sprang hoch und runter (Florens, 11.12.) */
+  overflow: hidden;
 }
 .rwin .rsp i {
   position: absolute;
