@@ -3,11 +3,10 @@
    filigranen stadt voller licht. […] Moorvolk im Moor in hütten etc. zwerge in blockigen hallen aus stein mit hohen
    säulen, die bis weit in die ferne reichen. barbaren in Fellzelten etc.“)
 
-   Jedes Volk hat seinen Ort, an vier Stellen:
+   Jedes Volk hat seinen Ort, an drei Stellen (dazu Himmel und Ferne im Draft-Streifen, kern/ui/42-markt.js):
      platz   Bildstreifen „Truppen“      – der Ort unter freiem Himmel (statt der Palisade)
      werk    Bildstreifen „Alchemie“     – die Wand der Werkstatt (statt der Quaderwand)
      lager   Bildstreifen „Armeelager“   – derselbe Ort bei Nacht, hinter Zelten und Feuer
-     saal    Hintergrund der Menüs       – derselbe Ort groß, abgedunkelt, mit zwei Wachen des Volkes
    Die Orte stehen je Volk in einer eigenen Datei: inhalt/voelker/<kürzel>/<kürzel>-kulisse.js.
 
    Neues Volk: regKulisse('xy', {
@@ -197,24 +196,6 @@ function kulZeichne(ort, g, W, H, t) {
   const Wp = W * k,
     Hp = H * k;
   try {
-    if (ort === 'saal') {
-      /* groß: Einheit so wählen, dass rund 64 Einheiten in die Breite passen (Handy 2, PC 4–6 Pixel) */
-      const u = Math.max(1, Math.min(6, Math.round(Wp / 64))),
-        UH = Math.ceil(Hp / u),
-        gy = UH - Math.max(5, Math.round(UH * 0.08)),
-        o = kulO(g, Wp, Hp, t, u, gy, Math.min(gy - 6, Math.max(34, Math.round(UH * 0.42))), KULP.R);
-      kulBuehne(S.fac, Sz, ort, o, Wp, Hp);
-      kulWachen(o);
-      /* abdunkeln, damit die Menüpunkte davor lesbar bleiben; unten dunkler */
-      g.fillStyle = 'rgba(8,8,14,.5)';
-      g.fillRect(0, 0, Wp, Hp);
-      const gr = g.createLinearGradient(0, Hp * 0.7, 0, Hp);
-      gr.addColorStop(0, 'rgba(0,0,0,0)');
-      gr.addColorStop(1, 'rgba(0,0,0,.5)');
-      g.fillStyle = gr;
-      g.fillRect(0, Math.round(Hp * 0.7), Wp, Hp);
-      return true;
-    }
     /* Streifen: u = Feinraster der Ebene, Boden 4 Einheiten hoch */
     const UH = Math.ceil(Hp / k),
       o = kulO(g, Wp, Hp, t, k, UH - 4, UH - 4, KULP.R);
@@ -228,29 +209,6 @@ function kulZeichne(ort, g, W, H, t) {
   } finally {
     if (k > 1) g.restore();
   }
-}
-/* Kleinigkeiten der Kulisse (Liste wie in 47-burg.js) – für den Saal */
-function kulEv() {
-  const K = kulVolk();
-  return (K && K.ev) || null;
-}
-/* zwei Wachen des Volkes im Saal: stehen links und rechts, eine geht auf und ab */
-function kulWachen(o) {
-  if (typeof tsManFolk !== 'function' || typeof tsFolk !== 'function') return;
-  o.ebene('nah');
-  const F = tsFolk(),
-    px = (g, x, y, w, h, c) => o.P(x, y, w, h, c),
-    speer = x => {
-      o.P(x + 4, o.gy - 14, 1, 14, '#6b5433');
-      o.P(x + 4, o.gy - 16, 1, 2, '#c9ccd6');
-    },
-    ph = (o.t * 0.1) % 2,
-    lx = o.R + Math.round(o.Wv * 0.12),
-    wx = o.R + Math.round(o.Wv * 0.62 + (ph < 1 ? ph : 2 - ph) * o.Wv * 0.2);
-  tsManFolk(o.g, px, F, lx, o.gy, F.cloth[0], 0, F.helm);
-  speer(lx);
-  tsManFolk(o.g, px, F, wx, o.gy, F.cloth[1], Math.floor(o.t * 3) % 2, F.helm);
-  speer(wx);
 }
 /* fester Zufall je Stelle (0..1) */
 const kulH = (a, b) => bhash(a, b + 11);
