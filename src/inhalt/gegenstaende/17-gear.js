@@ -155,6 +155,15 @@ const eqCol = (o, sl) => {
   const e = eqOf(o)[sl];
   return e && RELI[e.r] ? RELI[e.r].c : '';
 };
+/* Element eines Gegenstands für den Zauberschein (48-gfx-zauberschein.js): Artefakt mit Element, sonst der stärkste
+   Stein eines geschmiedeten Stücks (fx.top); '' = keins */
+const eqEl = (o, sl) => {
+  const e = eqOf(o)[sl],
+    R = e && RELI[e.r];
+  return (R && (R.el || (R.fx && R.fx.top && R.fx.top[0]))) || '';
+};
+/* Element eines Charakters für den Zauberschein: Artefakt, sonst Talisman */
+const chEl = c => (c && (eqEl(c, 'a') || eqEl(c, 't'))) || '';
 /* Rüstungs-Werkstoffe: wie das Regiment auf der Karte aussieht
    t = Färbung der Figuren, g = Farbe des Glanzes (leer = matt), r = Glanz-Takt (Blitzer je Sekunde und Regiment) */
 const MAT = {

@@ -280,4 +280,7 @@ def waffe(name, G, u, w, bild, st=None):
     u = norm(u)
     w = np.asarray(w, float)
     w = norm(w - np.dot(w, u) * u)
-    return WAFFEN[name](np.asarray(G, float), u, w, bild, st or {})
+    F = WAFFEN[name](np.asarray(G, float), u, w, bild, st or {})
+    for f in F:  # Maske: Waffe leuchtet, wenn sie im Spiel verzaubert ist (bild.maske)
+        f.teil = 'waffe'
+    return F

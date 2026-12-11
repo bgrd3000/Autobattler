@@ -159,6 +159,9 @@ function gfxModels(o, deg, ms, seen) {
       m.me = EK.includes(m.mg[0]) ? m.mg[0] : 'x';
       m.gc = geHex(EL[m.mg[m.mg.length - 1]].c);
     }
+    /* verzauberte Rüstung: Element und Farbe für den Zauberschein (48-gfx-zauberschein.js) */
+    m.re = o.ere ? (EK.includes(o.ere) ? o.ere : 'x') : '';
+    m.rc = o.ere && EL[o.ere] ? geHex(EL[o.ere].c) : 0;
     /* Rüstung färbt die Figuren (17-gear.js MAT) */
     m.tn = o.erm && MAT[o.erm] ? MAT[o.erm].t : 0xffffff;
     /* vorne steht, wer im ersten oder zweiten Glied ist; lockere Ordnungen kämpfen alle */

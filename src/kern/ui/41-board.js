@@ -259,7 +259,9 @@ function boardRender(B) {
         ebc: eqCol(u, 'b'),
         ewc: eqCol(u, 'w'),
         erm: eqMat(u),
+        ere: eqEl(u, 'r') || undefined /* verzauberte Rüstung: Zauberschein (48-gfx-zauberschein.js) */,
         tac: u.ch ? eqCol(u.ch, 't') : '',
+        che: chEl(u.ch) || undefined /* Element am Helden: Zauberschein (48-gfx-zauberschein.js) */,
         chp: u.ch ? 100 : -1,
         fa: -Math.PI / 2
       }));
@@ -315,7 +317,9 @@ function boardRender(B) {
         ebc: u.ebc,
         ewc: u.ewc,
         erm: u.erm,
+        ere: u.ere,
         tac: u.tac,
+        che: u.che,
         chp: u.chp,
         sx: u.sx,
         mt: u.mt,
