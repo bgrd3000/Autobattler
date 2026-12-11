@@ -395,7 +395,9 @@ hookOn('render', () => {
     ref.parentNode.insertBefore(M, ref);
   }
   const on = evtShow();
-  M.innerHTML = on ? (S.evt ? evtModal() : evtResModal()) : '';
+  /* nur bei geändertem Inhalt neu: jeder Neuaufbau startet die Einblend-Animation (rareIn) neu – das Fenster flackerte
+     bei jedem render(), auf dem Handy schon beim Ein-/Ausblenden der Adressleiste (resize) */
+  setHTML(M, on ? (S.evt ? evtModal() : evtResModal()) : '');
   M.classList.toggle('on', on);
 });
 

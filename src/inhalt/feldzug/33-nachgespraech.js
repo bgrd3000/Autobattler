@@ -125,6 +125,6 @@ regAct({
 hookOn('render', () => {
   if (typeof document === 'undefined' || !$('talkM')) return;
   const on = !!(S && S.ngA && S.phase === 'route');
-  $('talkM').innerHTML = on ? ngHTML() : '';
+  setHTML($('talkM'), on ? ngHTML() : '');
   $('talkM').classList.toggle('on', on);
 });

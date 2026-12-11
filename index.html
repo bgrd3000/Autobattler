@@ -33865,7 +33865,7 @@ hookOn('render', () => {
   let M = document.getElementById('heroM');
   if (!M || !M.classList) return;
   const on = heroShow();
-  M.innerHTML = on ? heroModal() : '';
+  setHTML(M, on ? heroModal() : '');
   M.classList.toggle('on', on);
 });
 regAct({
@@ -34283,7 +34283,9 @@ hookOn('render', () => {
     ref.parentNode.insertBefore(M, ref);
   }
   const on = evtShow();
-  M.innerHTML = on ? (S.evt ? evtModal() : evtResModal()) : '';
+  /* nur bei geändertem Inhalt neu: jeder Neuaufbau startet die Einblend-Animation (rareIn) neu – das Fenster flackerte
+     bei jedem render(), auf dem Handy schon beim Ein-/Ausblenden der Adressleiste (resize) */
+  setHTML(M, on ? (S.evt ? evtModal() : evtResModal()) : '');
   M.classList.toggle('on', on);
 });
 
@@ -36919,7 +36921,7 @@ hookOn('render', () => {
     ref.parentNode.insertBefore(M, ref);
   }
   const on = foeShow();
-  M.innerHTML = on ? foeModal() : '';
+  setHTML(M, on ? foeModal() : '');
   M.classList.toggle('on', on);
   /* Sprechblase in der Schlacht: einmal je Schlacht, verblasst von selbst (CSS) */
   let Q = document.getElementById('foeQ');
@@ -63235,7 +63237,7 @@ regAct({
 hookOn('render', () => {
   if (typeof document === 'undefined' || !$('talkM')) return;
   const on = !!(S && S.ngA && S.phase === 'route');
-  $('talkM').innerHTML = on ? ngHTML() : '';
+  setHTML($('talkM'), on ? ngHTML() : '');
   $('talkM').classList.toggle('on', on);
 });
 
@@ -63323,13 +63325,14 @@ function renderStatus() {
   const bwrap = $('board').parentElement;
   if (bwrap) bwrap.classList.toggle('half', mapHalf());
   if (bwrap) bwrap.classList.toggle('spec', !!(S.map && S.map.hsite && S.phase === 'build'));
-  $('stratM').innerHTML = S.stratM && S.phase === 'build' && S.step === 'deploy' ? stratModal() : '';
+  /* Fenster nur bei geändertem Inhalt neu (setHTML): ein Neuaufbau startet ihre Einblend-Animation neu – sie flackerten */
+  setHTML($('stratM'), S.stratM && S.phase === 'build' && S.step === 'deploy' ? stratModal() : '');
   $('stratM').classList.toggle('on', !!(S.stratM && S.phase === 'build' && S.step === 'deploy'));
   const rn = !!(S.rareNew && S.phase === 'build' && gu(S.rareNew.uid));
-  $('rareM').innerHTML = rn ? rareModal() : '';
+  setHTML($('rareM'), rn ? rareModal() : '');
   $('rareM').classList.toggle('on', rn);
   const rm = S.phase === 'route' && !S.routeHide && !!(S.ropts && S.ropts.length);
-  $('routeM').innerHTML = rm ? routeModal() : '';
+  setHTML($('routeM'), rm ? routeModal() : '');
   $('routeM').classList.toggle('on', rm);
   $('rep').innerHTML = S.showRep && S.phase === 'result' ? repPage() : '';
   $('rep').classList.toggle('on', !!(S.showRep && S.phase === 'result'));

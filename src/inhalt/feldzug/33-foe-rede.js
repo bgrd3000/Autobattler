@@ -188,7 +188,7 @@ hookOn('render', () => {
     ref.parentNode.insertBefore(M, ref);
   }
   const on = foeShow();
-  M.innerHTML = on ? foeModal() : '';
+  setHTML(M, on ? foeModal() : '');
   M.classList.toggle('on', on);
   /* Sprechblase in der Schlacht: einmal je Schlacht, verblasst von selbst (CSS) */
   let Q = document.getElementById('foeQ');

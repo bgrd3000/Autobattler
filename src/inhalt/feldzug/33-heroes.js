@@ -495,7 +495,7 @@ hookOn('render', () => {
   let M = document.getElementById('heroM');
   if (!M || !M.classList) return;
   const on = heroShow();
-  M.innerHTML = on ? heroModal() : '';
+  setHTML(M, on ? heroModal() : '');
   M.classList.toggle('on', on);
 });
 regAct({

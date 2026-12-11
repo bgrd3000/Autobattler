@@ -82,13 +82,14 @@ function renderStatus() {
   const bwrap = $('board').parentElement;
   if (bwrap) bwrap.classList.toggle('half', mapHalf());
   if (bwrap) bwrap.classList.toggle('spec', !!(S.map && S.map.hsite && S.phase === 'build'));
-  $('stratM').innerHTML = S.stratM && S.phase === 'build' && S.step === 'deploy' ? stratModal() : '';
+  /* Fenster nur bei geändertem Inhalt neu (setHTML): ein Neuaufbau startet ihre Einblend-Animation neu – sie flackerten */
+  setHTML($('stratM'), S.stratM && S.phase === 'build' && S.step === 'deploy' ? stratModal() : '');
   $('stratM').classList.toggle('on', !!(S.stratM && S.phase === 'build' && S.step === 'deploy'));
   const rn = !!(S.rareNew && S.phase === 'build' && gu(S.rareNew.uid));
-  $('rareM').innerHTML = rn ? rareModal() : '';
+  setHTML($('rareM'), rn ? rareModal() : '');
   $('rareM').classList.toggle('on', rn);
   const rm = S.phase === 'route' && !S.routeHide && !!(S.ropts && S.ropts.length);
-  $('routeM').innerHTML = rm ? routeModal() : '';
+  setHTML($('routeM'), rm ? routeModal() : '');
   $('routeM').classList.toggle('on', rm);
   $('rep').innerHTML = S.showRep && S.phase === 'result' ? repPage() : '';
   $('rep').classList.toggle('on', !!(S.showRep && S.phase === 'result'));
