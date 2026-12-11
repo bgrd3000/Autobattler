@@ -299,3 +299,29 @@
   }
   SAGAQ.mem = null;
 }
+
+/* ── Schlachtfelder passend zur Geschichte (Florens, 21:29) ── */
+{
+  const click = (a, v) => CLICK({ target: { closest: () => ({ dataset: { a, v } }) } });
+  const chk = (c, m) => (c ? console.log('ok', m) : (console.log('FAIL', m), (process.exitCode = 1)));
+  click('restart');
+  click('fac', 'zw');
+  click('autoD');
+  const ort = st => {
+    SAGAQ.mem = { s: { wrack: { st, seg: st - (st % 3), f: {}, vers: 1, log: [] } } };
+    S.sagaL = { wrack: st - (st % 3) };
+    return mapRoute(S.map.i, 4, 12);
+  };
+  let o = ort(11);
+  chk(o.length === 3 && o.every(i => ['herbst'].includes(bioOf(i))), 'Akt IV im Splitterwald: alle Felder im Herbstland');
+  o = ort(2);
+  chk(S.sagaZiel && S.sagaZiel.i === o[0] && /wald|hain|lichtung/i.test(MAPS[o[0]].n) && /Hauptstory/.test(routeTag(o[0])), 'vor der Entscheidung: der Ort selbst zuerst, mit Schild');
+  o = ort(5);
+  chk(MAPS[o[0]].marks.some(m => m[0] === 'muehle') && new Set(o).size === 3, 'Grenzmühle: ein Feld mit Mühle, drei verschiedene Felder');
+  o = ort(26);
+  chk(/mauer|feste|burg/i.test(MAPS[o[0]].n), 'Belagerung: ein Feld mit Mauer oder Feste');
+  SAGAQ.mem = null;
+  S.sagaL = {};
+  o = mapRoute(S.map.i, 4, 12);
+  chk(!S.sagaZiel && o.length === 3, 'ohne Sage: Kartenwahl wie immer');
+}

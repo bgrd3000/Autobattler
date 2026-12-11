@@ -217,6 +217,58 @@ hookOn('battle', r => {
   }
 });
 
+/* ── Schlachtfelder passend zur Geschichte (Florens, 11.12., 21:29: „Die Auswahl der Schlachtfelder muss zur Geschichte
+   passen.“) ── Eine Sage kann je Kapitel einen Ort nennen: SAGA[k].ort(i) → { bio: [Landschaften], ziel: M => bool, n }.
+   Steht das Kapitel i in der nächsten Schlacht an (Abschnitt läuft oder beginnt jetzt), kommen alle Felder der
+   Kartenwahl aus diesen Landschaften (die Geschichte darf weiter springen als die Nachbarschaft), und vor einer
+   Entscheidung ist das erste Feld der Ort selbst (ziel), mit Schild. Nur die Hauptstory lenkt die Kartenwahl. */
+function sagaOrt(r) {
+  if (!sagaOn()) return null;
+  const k = Object.keys(SAGA).find(x => SAGA[x].haupt && SAGA[x].ort && !sagaZu(x));
+  if (!k) return null;
+  const G = SAGA[k],
+    M = sagaM(k),
+    C = G.kap[M.st],
+    L = S.sagaL || {};
+  if (!C) return null;
+  const neu = sagaNeu(k, M.st);
+  if (neu ? k in L || r < (C.ab || 0) : !(k in L)) return null;
+  return G.ort(M.st) || null;
+}
+const SAGAORT = { pool: (r, nb) => MAPS.map((_, i) => i).filter(i => !MAPS[i].site && !!MAPS[i].big === lateBattle(r, nb)) };
+{
+  mapRoute = huelle('mapRoute', mapRoute, function (weiter, cur, r, nb) {
+    let out = weiter(cur, r, nb);
+    if (S.sagaZiel) S.sagaZiel = null;
+    const O = sagaOrt(r);
+    if (!O) return out;
+    const bioIn = i => !O.bio || O.bio.includes(bioOf(i)),
+      shuf = L => L.sort(() => Math.random() - 0.5),
+      /* erst die richtige Größe, sonst jede */
+      such = f => {
+        const a = shuf(SAGAORT.pool(r, nb).filter(i => i !== cur && f(i)));
+        return a.length ? a : shuf(MAPS.map((_, i) => i).filter(i => !MAPS[i].site && i !== cur && f(i)));
+      },
+      L = such(bioIn);
+    const neu = [];
+    for (const i of out) {
+      const j = bioIn(i) && !neu.includes(i) ? i : L.find(x => !neu.includes(x) && !out.includes(x));
+      neu.push(j ?? i);
+    }
+    out = neu;
+    if (O.ziel) {
+      const z = out.find(i => O.ziel(MAPS[i])) ?? such(i => bioIn(i) && O.ziel(MAPS[i]))[0] ?? such(i => O.ziel(MAPS[i]))[0];
+      if (z !== undefined) {
+        const n = out.length;
+        out = [z, ...out.filter(i => i !== z)].slice(0, n);
+        S.sagaZiel = { i: z, n: O.n || '' };
+      }
+    }
+    return out;
+  });
+}
+ROUTETAGS.push(i => (S && S.sagaZiel && S.sagaZiel.i === i ? `<span class="hspec">★ <b>Hauptstory:</b> ${S.sagaZiel.n}</span>` : ''));
+
 /* ── Sagenbuch (Regeln und Ende des Feldzugs) ── */
 function sagaBuchHTML() {
   const K = Object.keys(SAGA).filter(k => sagaM(k).st > 0 || sagaM(k).ende || (sagaM(k).log || []).length);
