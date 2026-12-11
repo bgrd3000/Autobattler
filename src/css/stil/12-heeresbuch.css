@@ -1,0 +1,442 @@
+/* Heeresbuch (inhalt/feldzug/44-heeresbuch-ansicht.js, Florens 11.12.): Charaktere, Regimenter, Heer – Statistiken.
+   Stil „Schiefer & Gold“ (claude/stil-leitfaden.md): Variablen aus 00-grundlagen.css, eckig, Überschriften Pixelify.
+   Handy zuerst (360 px); alles bricht um, keine festen Breiten außer den Symbolen. */
+
+/* Fenster aus dem Armeelager */
+.hbM {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8px;
+  background: #000b;
+}
+.hbM.on {
+  display: flex;
+}
+.hbM .hbbox {
+  width: min(620px, 100%);
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 10px 10px 14px;
+  border: 2px solid var(--gold-d);
+  background: var(--s2);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--s0);
+}
+.hbM .hbhd {
+  position: sticky;
+  top: -10px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: -10px -10px 8px;
+  padding: 8px 10px;
+  background: var(--s2);
+  border-bottom: 1px solid var(--ln);
+  font: 18px var(--pix);
+  color: var(--gold);
+}
+/* Knopf im Kopf des Armeelagers */
+.panel h3.hbh3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.panel h3.hbh3 .hbknopf {
+  font-family: var(--txt);
+  font-size: 13px;
+}
+
+/* Reiter */
+.hb .hbtabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 8px;
+}
+.hb .hbtabs button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 4px;
+  border: 1px solid var(--ln);
+  border-radius: 0;
+  background: var(--s1);
+  color: var(--mut);
+  font: 14px var(--pix);
+  cursor: pointer;
+}
+.hb .hbtabs button.on {
+  border-color: var(--gold);
+  background: var(--s3);
+  color: var(--gold);
+}
+.hb h4,
+.hb h3.hbh {
+  margin: 12px 0 5px;
+  font: 15px var(--pix);
+  color: var(--gold);
+}
+.hb h3.hbh {
+  margin-top: 16px;
+  font-size: 17px;
+  border-top: 1px solid var(--ln);
+  padding-top: 10px;
+}
+.hb p {
+  margin: 4px 0;
+  line-height: 1.35;
+}
+.hb small {
+  color: var(--mut);
+}
+.hb .hbleer,
+.hb .hbnote {
+  color: var(--mut);
+  font-style: italic;
+  font-size: 14px;
+}
+
+/* Karte (Charakter, Regiment) */
+.hb .hbk {
+  margin: 0 0 6px;
+  border: 1px solid var(--ln);
+  background: var(--s1);
+}
+.hb .hbk[open] {
+  border-color: var(--gold-d);
+}
+.hb .hbk > summary {
+  display: grid;
+  grid-template-columns: 10px 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 15px;
+}
+/* Pfeil der Menü-Abschnitte (theme.css) als schmale erste Spalte */
+.hb .hbk > summary::before {
+  margin: 0;
+  width: 10px;
+  font-size: 13px;
+}
+.hb .hbk > summary::-webkit-details-marker {
+  display: none;
+}
+.hb .hbk .ti {
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+.hb .hbk .ti svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.hb .hbkn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.hb .hbkn b {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.hb .hbkn small {
+  font-size: 12.5px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.hb .hbkn .hbwo {
+  color: var(--eis-h);
+}
+.hb .hbkb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 52px;
+}
+.hb .hbkb b {
+  font: 20px var(--pix);
+  color: var(--gold);
+}
+.hb .hbkb small {
+  font-size: 11px;
+}
+.hb .hbkin {
+  padding: 0 8px 8px;
+  border-top: 1px solid var(--ln);
+}
+.hb .hblore {
+  margin-top: 6px;
+  font-style: italic;
+  color: var(--mut);
+}
+
+/* Kennzahlen als Kacheln */
+.hb .hbkz {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 4px;
+}
+.hb .hbkz.klein {
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+}
+.hb .hbkz > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 3px;
+  border: 1px solid var(--ln);
+  background: var(--s2);
+  text-align: center;
+}
+.hb .hbkz b {
+  font: 17px var(--pix);
+  color: var(--ink);
+}
+.hb .hbkz b small {
+  font: 12px var(--txt);
+}
+.hb .hbkz span {
+  font-size: 11.5px;
+  line-height: 1.15;
+  color: var(--mut);
+}
+
+/* Vernichtete je Einheitentyp */
+.hb .hbkt {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hb .hbkt li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+.hb .hbkt .ti {
+  width: 30px;
+  height: 30px;
+}
+.hb .hbktn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  min-width: 0;
+}
+.hb .hbktn b {
+  font-weight: 600;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.hb .hbktn small {
+  font-size: 11.5px;
+}
+.hb .hbktn i,
+.hb .hbvolk i {
+  display: block;
+  flex-basis: 100%;
+  height: 4px;
+  margin-top: 2px;
+  background: var(--rot);
+}
+.hb .hbktz {
+  font: 15px var(--pix);
+  color: var(--gold);
+}
+.hb .hbkt .hbrest {
+  display: block;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+/* Gesinnung */
+.hb .hbges {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hb .hbsk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(90px, 2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.hb .hbskl {
+  text-align: right;
+}
+.hb .hbskb {
+  position: relative;
+  height: 10px;
+  border: 1px solid var(--ln);
+  background: linear-gradient(90deg, var(--s4), var(--s1) 50%, var(--s4));
+}
+.hb .hbskb::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  border-left: 1px solid var(--s5);
+}
+.hb .hbskb i {
+  position: absolute;
+  top: -3px;
+  width: 6px;
+  height: 14px;
+  margin-left: -3px;
+  background: var(--gold);
+  box-shadow: 0 0 0 1px var(--s0);
+}
+.hb .hbsk small {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 12px;
+}
+.hb .hbhal {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hb .hbhal li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+  padding: 3px 0;
+  border-bottom: 1px dotted var(--ln);
+}
+.hb .hbhal em {
+  font-style: normal;
+  font-size: 12px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+}
+.hb .hbhal em.einig {
+  color: var(--gut);
+}
+.hb .hbhal em.uneins {
+  color: var(--rot-h);
+}
+
+/* Verlauf */
+.hb .hblog {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hb .hblog li {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  padding: 4px 0 4px 8px;
+  border-left: 3px solid var(--rot);
+  margin-bottom: 3px;
+  background: var(--s2);
+}
+.hb .hblog li.w {
+  border-left-color: var(--gut);
+}
+.hb .hblog li b {
+  font-size: 14px;
+}
+.hb .hblog li span {
+  font-size: 13.5px;
+}
+.hb .hblog li small {
+  flex-basis: 100%;
+  font-size: 12.5px;
+}
+
+/* Seite Heer */
+.hb .hbtitel {
+  text-align: center;
+  font-size: 14px;
+}
+.hb .hbtitel b {
+  font: 17px var(--pix);
+  color: var(--gold);
+}
+.hb .hbvolk {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hb .hbvolk li {
+  display: grid;
+  grid-template-columns: minmax(0, 7em) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  padding: 2px 0;
+}
+.hb .hbvolk i {
+  height: 8px;
+  margin: 0;
+}
+.hb .hbvs {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.hb .hbvs th,
+.hb .hbvs td {
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--ln);
+  text-align: right;
+}
+.hb .hbvs th:first-child,
+.hb .hbvs td:first-child {
+  text-align: left;
+}
+.hb .hbvs th {
+  color: var(--mut);
+  font-weight: 600;
+}
+.hb .hbrek {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hb .hbrek li {
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+  padding: 3px 0;
+  font-size: 13.5px;
+}
+.hb .hbrek li > b {
+  font: 18px var(--pix);
+  color: var(--gold);
+  text-align: right;
+}
+.hb .hbrek small {
+  display: block;
+}
+
+/* breiter: Karten zweispaltig im Inneren */
+@media (min-width: 720px) {
+  .hb .hbkin {
+    padding: 0 12px 10px;
+  }
+  .hb .hbkz {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  }
+}

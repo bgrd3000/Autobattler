@@ -258,6 +258,9 @@ function morTest(o, us, why, xm) {
 /* Der Held fällt: seine Boni für das Regiment gehen verloren */
 function champFall(t, src) {
   t.chHP = 0;
+  /* Heeresbuch: Held gefallen bzw. feindlichen Helden gefällt */
+  t.chF = 1;
+  if (src && src.side !== t.side) src.chk = (src.chk || 0) + 1;
   t.gAura = 0;
   const b = t.chBuf || {};
   t.atk = Math.max(1, t.atk - (b.atk || 0));
@@ -287,8 +290,12 @@ function hurt(t, v, us, src) {
   const real = Math.max(0, Math.min(v, t.hp));
   t.dmgT = (t.dmgT || 0) + real;
   if (src && src.side !== t.side) src.dmgD = (src.dmgD || 0) + real;
+  /* Heeresbuch (33-heeresbuch.js): erschlagene Krieger und vernichtete Regimenter je Einheitentyp */
+  if (src && t.hp > 0 && src.side !== t.side && !UB(t).king && t.hpp > 0)
+    src.kmd = (src.kmd || 0) + Math.ceil(t.hp / t.hpp) - Math.ceil(Math.max(0, t.hp - v) / t.hpp);
   if (src && t.hp > 0 && t.hp - v <= 0 && !UB(t).king && src.side !== t.side) {
     src.kl = (src.kl || 0) + 1;
+    (src.klL = src.klL || {})[t.t] = (src.klL[t.t] || 0) + 1;
     /* Zeitpunkt der ersten Vernichtung (Taten, 33-taten.js) */
     if (src.klT == null) src.klT = CTX.t;
   }

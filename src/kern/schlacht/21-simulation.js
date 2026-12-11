@@ -202,6 +202,11 @@ function simResult(us, frames, o) {
           dt: Math.round(o.dmgT || 0),
           kl: o.kl || 0,
           klT: o.klT == null ? -1 : Math.round(o.klT),
+          /* Heeresbuch (33-heeresbuch.js): Vernichtete je Einheitentyp, erschlagene Krieger, Helden gefällt / gefallen */
+          kt: o.klL || null,
+          km: o.kmd || 0,
+          chk: o.chk || 0,
+          chf: o.chF ? 1 : 0,
           /* Regiment im Heer (Taten, Chronik) */
           id: o.src && o.src.uid != null ? o.src.uid : null,
           /* Nummer in der Schlacht (Bilder der Wiedergabe, Rufe in 33-rufe.js) */
