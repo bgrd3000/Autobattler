@@ -40034,9 +40034,16 @@ REAKX.push(
    protagonist, sondern ein am konflikt beteiligtes heer.“). Doc: claude/hauptstory.md
    Eine Sage (kern/regeln/33-saga.js) mit fünf Akten, ein Akt je Feldzug, je drei Kapitel (Runde 2, 4, 6 oder später).
    Die Welt: Azhur-Nem, der Ungestorbene, hat sich in Sarnoth zum Gott erhoben und zwingt die Völker unter sein Joch.
-   Zwei Menschen tragen den Widerstand – Urgunde (Freiheitskampf) und Ulric, der Aschegraf von Valdrun
-   (Rache). Dein Heer ist eines von vielen: es hilft, verkauft sich, bleibt fern – der Krieg geht auch ohne es weiter.
-   Merker (sagaF('gott', …)): frei / joch = Waage des Krieges, urgunde / graf = Gunst der beiden, weg = 'frei' | 'rache'
+   Florens, 18:37: „die freiheitskämpferin heißt Urgunde“; „auf rache sinnt ihr geliebter. gegen sie! wegen seines
+   zwillingbruders. sein vater: der gottkönig! sie hat ihn hintergangen“.
+   18:39: „er heißt Fordoroch. er glaubt nur sie habe ihn hintergangen, aber sie liebt ihn wirklich. ihr stiefvater aber,
+   hat das gerücht verbreitet.“
+   Urgunde führt den Freiheitskampf. Ihr Geliebter Fordoroch, abtrünniger Sohn des Gottkönigs, kämpft an ihrer Seite –
+   bis ihr Stiefvater Odric das Gerücht streut, Urgunde habe Fordorochs Zwillingsbruder Kaedor dem Gottkönig
+   ausgeliefert (GKGERUECHT). In Wahrheit war es Odric. Fordoroch sinnt auf Rache an Urgunde, die ihn wirklich liebt.
+   Das Heer kann die Wahrheit aufdecken (Merker wahrheit) und die beiden versöhnen (Ende frei + versoehnt).
+   Namen in GKN. Dein Heer ist eines von vielen: es hilft, verkauft sich, bleibt fern – der Krieg geht auch ohne es weiter.
+   Merker (sagaF('gott', …)): frei / joch = Waage des Krieges, urgunde / varek = Gunst der beiden, weg = 'frei' | 'rache'
    (wem das Heer am Ende folgt), dazu einzelne Taten (fluecht, verrat, pakt …).
    Entscheidungsschlacht: „In die Schlacht“ → Ausgang der Schlacht dieser Runde; „Fernbleiben“ → die Waage entscheidet.
    Endet ein Feldzug mitten im Akt, entscheidet ebenfalls die Waage (verpasst), und der nächste Feldzug erzählt den
@@ -40046,12 +40053,20 @@ const GK = 'gott';
 const GKQ = { lohnQ: 3, lohnQ5: 5 };
 const GKAKT = ['Die Asche von Valdrun', 'Die Kettenbrecher', 'Der Preis der Rache', 'Der Marsch auf Sarnoth', 'Der Ungestorbene'];
 EWK.welt = 'Der Krieg';
+/* Namen (Florens: Urgunde, Fordoroch; Kaedor und Odric sind Platzhalter) */
+const GKN = { frei: 'Urgunde', rache: 'Fordoroch', zwilling: 'Kaedor', stief: 'Odric', gott: 'Azhur-Nem' };
+/* das Gerücht (was Fordoroch glaubt) und die Wahrheit (was das Heer aufdecken kann) */
+const GKGERUECHT = {
+  tat: `${GKN.frei} lieferte ${GKN.zwilling} heimlich dem Gottkönig aus – sein Leben gegen das der tausend Gebundenen in den Salzgruben`,
+  kurz: `${GKN.frei} habe ${GKN.zwilling} verkauft`,
+  wahr: `Nicht Urgunde hat ${GKN.zwilling} verkauft, sondern ihr Stiefvater ${GKN.stief}, ein Ältester der Kettenbrecher, im Sold des Bleichen Herolds. Er hat auch das Gerücht gestreut.`
+};
 const gkF = (f, v) => sagaF(GK, f, v),
   gkAdd = (f, d) => gkF(f, (gkF(f) || 0) + d),
   gkWaage = () => (gkF('frei') || 0) - (gkF('joch') || 0),
   gkFrei = (d = 1) => (gkAdd('frei', d), ewLog('welt', `Der Freiheitskampf gewinnt an Kraft (+${d})`)),
   gkJoch = (d = 1) => (gkAdd('joch', d), ewLog('welt', `Die Macht des Gottkönigs wächst (+${d})`)),
-  gkGunst = (wer, d) => (gkAdd(wer, d), ewLog('welt', `${wer === 'urgunde' ? 'Urgunde' : 'Der Aschegraf'} ${d > 0 ? 'vertraut euch' : 'misstraut euch'}`)),
+  gkGunst = (wer, d) => (gkAdd(wer, d), ewLog('welt', `${wer === 'urgunde' ? GKN.frei : GKN.rache} ${d > 0 ? 'vertraut euch' : 'misstraut euch'}`)),
   /* das Volk, das dem Gottkönig gerade dient: der Gegner dieser Runde, sonst ein fremdes */
   gkV = () => (S.opp && FAC[S.opp.fac] && S.opp.fac !== S.fac ? S.opp.fac : stFremde()[0]),
   gkLohn = (q = GKQ.lohnQ) => stRel(q),
@@ -40109,21 +40124,21 @@ const GKFIN = {
     schlecht: () => (gkAdd('joch', 1), gkWeiter('Die Aschenen Priester nahmen ihren Tribut. Valdrun ist leer.'))
   },
   gk23: {
-    sieg: () => (gkAdd('frei', 2), gkF('urgunde_lebt', 1), gkWeiter(`Die Salzmauer ist gefallen. Urgunde führt tausend Befreite aus den Gruben – und schickt euch ${gkLohn()}.`)),
-    niederlage: () => (gkAdd('joch', 1), gkF('urgunde_lebt', 1), gkWeiter('Die Salzmauer hält. Urgunde entkommt mit einer Handvoll Getreuer in die Berge.')),
-    gut: () => (gkAdd('frei', 1), gkF('urgunde_lebt', 1), gkWeiter('Die Gruben sind frei – Urgunde hat es ohne fremde Heere geschafft.')),
-    schlecht: () => (gkAdd('joch', 2), gkF('urgunde_lebt', 1), gkWeiter('Der Aufstand in den Salzgruben ist niedergeschlagen. Urgunde ist auf der Flucht.'))
+    sieg: () => (gkAdd('frei', 2), gkF('urgunde_lebt', 1), gkWeiter(`Die Salzmauer ist gefallen. Urgunde führt tausend Befreite aus den Gruben – und schickt euch ${gkLohn()}. Nur ${GKN.zwilling}, Vareks Zwillingsbruder, kehrt nicht zurück.`)),
+    niederlage: () => (gkAdd('joch', 1), gkF('urgunde_lebt', 1), gkWeiter(`Die Salzmauer hält. Urgunde entkommt mit einer Handvoll Getreuer in die Berge. ${GKN.zwilling} bleibt verschollen.`)),
+    gut: () => (gkAdd('frei', 1), gkF('urgunde_lebt', 1), gkWeiter(`Die Gruben sind frei – Urgunde hat es ohne fremde Heere geschafft. ${GKN.zwilling} gilt als vermisst.`)),
+    schlecht: () => (gkAdd('joch', 2), gkF('urgunde_lebt', 1), gkWeiter(`Der Aufstand in den Salzgruben ist niedergeschlagen. Urgunde ist auf der Flucht, ${GKN.zwilling} verschollen.`))
   },
   gk33: {
     sieg: () => {
       gkAdd('frei', 1);
-      const w = (gkF('graf') || 0) > (gkF('urgunde') || 0) ? 'rache' : 'frei';
+      const w = (gkF('fordoroch') || 0) > (gkF('urgunde') || 0) ? 'rache' : 'frei';
       gkF('weg', w);
-      return gkWeiter(`Die Nacht der Feuer ist überstanden. ${w === 'rache' ? 'Der Aschegraf führt nun das Bündnis – und schwört, Sarnoth bis auf den letzten Stein zu verbrennen.' : 'Urgunde führt nun das Bündnis. Ihr Ruf: keine Ketten, auch nicht für die Besiegten.'} Als Dank: ${gkLohn()}.`);
+      return gkWeiter(`Die Nacht der Feuer ist überstanden. ${w === 'rache' ? `Euer Heer folgt ${GKN.rache}. Er hat ein Heer um sich gesammelt und schwört, Urgunde zu finden – vor oder hinter den Mauern seines Vaters.` : 'Euer Heer bleibt bei Urgunde. Sie führt das Bündnis, gejagt vom Mann, den sie liebt.'} Als Dank: ${gkLohn()}.`);
     },
     niederlage: () => (gkAdd('joch', 1), gkF('weg', gkWaage() >= 0 ? 'frei' : 'rache'), gkWeiter('Die Feuer brennen bis zum Morgen. Das Bündnis zerbricht fast – am Ende führt, wer übrig ist.')),
-    gut: () => (gkF('weg', (gkF('graf') || 0) > (gkF('urgunde') || 0) ? 'rache' : 'frei'), gkWeiter('Die Nacht der Feuer ging vorbei. Das Bündnis hält, mit Mühe.')),
-    schlecht: () => (gkAdd('joch', 1), gkF('weg', 'rache'), gkWeiter('Der Herold hat das Bündnis gespalten. Nur der Aschegraf kämpft weiter – aus Hass.'))
+    gut: () => (gkF('weg', (gkF('fordoroch') || 0) > (gkF('urgunde') || 0) ? 'rache' : 'frei'), gkWeiter('Die Nacht der Feuer ging vorbei. Das Bündnis hält, mit Mühe.')),
+    schlecht: () => (gkAdd('joch', 1), gkF('weg', 'rache'), gkWeiter(`Der Herold hat das Bündnis gespalten. ${GKN.rache} jagt Urgunde, und das Bündnis jagt mit ihm.`))
   },
   gk43: {
     sieg: () => (gkAdd('frei', 2), gkF('herold_tot', 1), gkWeiter(`Der Bleiche Herold ist gefallen, die Tore Sarnoths stehen offen. Seine Klinge: ${gkLohn(GKQ.lohnQ + 1)}.`)),
@@ -40143,12 +40158,12 @@ const gkSchluss = (sieg, lohn) => {
   const e = !sieg ? 'nacht' : gkF('weg') === 'rache' ? 'rache' : 'frei';
   gkF('ende', e);
   sagaWeiter(GK);
-  return `Ende der Geschichte: ${GKENDE[e]}${lohn ? ` Aus dem Thronsaal: ${gkLohn(GKQ.lohnQ5)}.` : ''}`;
+  return `Ende der Geschichte: ${GKENDE[e]()}${lohn ? ` Aus dem Thronsaal: ${gkLohn(GKQ.lohnQ5)}.` : ''}`;
 };
 const GKENDE = {
-  frei: 'Azhur-Nem liegt in Ketten aus Licht unter seinem eigenen Thron. Urgunde zerbricht die Seelenkäfige von Sarnoth; die Gebundenen kehren heim. Die Völker sind frei – zum ersten Mal seit dreihundert Jahren.',
-  rache: 'Sarnoth brennt sieben Tage. Der Aschegraf stirbt in den Flammen, die Hand um die Kehle des Ungestorbenen. Die Welt ist frei – aber in den Ruinen klagen die Gebundenen, die niemand befreit hat.',
-  nacht: 'Die Ewige Nacht senkt sich über Sarnoth. Azhur-Nem bleibt – geschwächt, aber ungestorben. In den Bergen sammelt Urgunde die Letzten. Der Krieg wird weitergehen, ohne Ende in Sicht.'
+  frei: () => `Azhur-Nem liegt in Ketten aus Licht unter seinem eigenen Thron. Urgunde zerbricht die Seelenkäfige von Sarnoth; im letzten findet sie ${GKN.zwilling}, lebend. ${gkF('versoehnt') ? `${GKN.rache} kniet neben ihr; ${GKN.stief} hängt am Tor von Sarnoth.` : `${GKN.rache} nimmt seinen Bruder und geht, ohne ein Wort – er glaubt ihr noch immer nicht.`} Die Völker sind frei – zum ersten Mal seit dreihundert Jahren.`,
+  rache: () => `Auf der Treppe zum Thron stellt ${GKN.rache} Urgunde – und tötet sie. Dann wendet er sich seinem Vater zu. In den Trümmern findet er ${GKN.stief}s Briefe an den Herold – zu spät. Sarnoth brennt sieben Tage; als das Feuer erlischt, sitzt ${GKN.rache} auf einem Thron aus Asche. Die Völker sind frei. Noch.`,
+  nacht: () => `Die Ewige Nacht senkt sich über Sarnoth. Azhur-Nem bleibt – geschwächt, aber ungestorben. In den Bergen sammelt Urgunde die Letzten; ${GKN.rache} ist nicht unter ihnen. Der Krieg wird weitergehen, ohne Ende in Sicht.`
 };
 
 /* ── Rundenzeile: wo der Krieg steht ── */
@@ -40173,13 +40188,13 @@ Object.assign(EVT, {
     ]
   }),
   gk12: gkK({
-    n: 'Der Bote des Aschegrafen',
+    n: 'Der Sohn des Gottkönigs',
     t: () =>
-      `Ein Reiter mit verbrannten Händen bringt einen Brief von Ulric, dem Aschegrafen von Valdrun. Er sammelt Heere gegen den Gottkönig – und verlangt einen Schwur. ${gkF('fluecht') ? 'Er weiß, dass ihr seine Leute aufgenommen habt.' : gkF('pluender') ? 'Er weiß auch, wer seine Flüchtlinge ausgeraubt hat.' : ''}`,
+      `Zwei Reiter in schwarzem Stahl halten vor eurem Lager, so gleich, dass die Wachen sich die Augen reiben: ${GKN.rache} und ${GKN.zwilling}, die Zwillingssöhne von Azhur-Nem. Sie haben ihrem Vater abgeschworen und sammeln Heere gegen ihn. ${GKN.rache} verlangt einen Schwur. ${gkF('fluecht') ? 'Er weiß, dass ihr die Flüchtlinge aus Valdrun aufgenommen habt.' : gkF('pluender') ? 'Er weiß auch, wer die Flüchtlinge aus Valdrun ausgeraubt hat.' : ''}`,
     o: [
-      { n: 'Den Schwur leisten', d: () => `${ewD.big(ewTop(evRegs(), 2), 'atk', 3)}. Der Aschegraf vertraut euch. Ehre +1.`, go: () => (ew.big(ewTop(evRegs(), 2), 'atk', 3), gkGunst('graf', 1), gkG('eh', 1), sagaWeiter(GK), 'Ihr schwört bei der Asche von Valdrun.') },
-      { n: 'Ihn an den Herold verraten', d: () => '3 Rohstoffe vom Bleichen Herold, der Stimme des Gottkönigs. Der Gottkönig +2. List +1.', go: () => (gkF('verrat', 1), gkJoch(2), gkG('eh', -1), sagaWeiter(GK), `Der Herold zahlt in kaltem Silber: ${evGain(3)}.`) },
-      { n: 'Höflich ablehnen', d: () => 'Kein Schwur, kein Verrat.', go: () => (sagaWeiter(GK), 'Der Bote reitet weiter, zum nächsten Heer.') }
+      { n: 'Den Schwur leisten', d: () => `${ewD.big(ewTop(evRegs(), 2), 'atk', 3)}. ${GKN.rache} vertraut euch. Ehre +1.`, go: () => (ew.big(ewTop(evRegs(), 2), 'atk', 3), gkGunst('fordoroch', 1), gkG('eh', 1), sagaWeiter(GK), 'Ihr schwört bei der Asche von Valdrun. Die Brüder schwören mit.') },
+      { n: 'Sie an den Herold verraten', d: () => '3 Rohstoffe vom Bleichen Herold, der Stimme des Gottkönigs. Der Gottkönig +2. List +1.', go: () => (gkF('verrat', 1), gkJoch(2), gkG('eh', -1), sagaWeiter(GK), `Der Herold zahlt in kaltem Silber: ${evGain(3)}. „Der Vater vergibt seinen Söhnen nicht“, sagt er.`) },
+      { n: 'Höflich ablehnen', d: () => 'Kein Schwur, kein Verrat.', go: () => (sagaWeiter(GK), 'Die Brüder reiten weiter, zum nächsten Heer.') }
     ]
   }),
   gk13: gkK({
@@ -40196,7 +40211,7 @@ Object.assign(EVT, {
   gk21: gkK({
     n: 'Aufstand in den Salzgruben',
     t: () =>
-      `Ein Jahr ist vergangen. In den Salzgruben vor Sarnoth haben die Gebundenen ihre Ketten zerschlagen. Ihre Anführerin heißt Urgunde – man nennt sie Kettenbrecherin. ${gkF('fluecht') ? 'Unter ihren Leuten sind Flüchtlinge aus Valdrun, die euch wiedererkennen.' : 'Sie braucht Waffen, und sie braucht sie jetzt.'}`,
+      `Ein Jahr ist vergangen. In den Salzgruben vor Sarnoth haben die Gebundenen ihre Ketten zerschlagen. Ihre Anführerin heißt Urgunde – man nennt sie Kettenbrecherin. Ihr Stiefvater ${GKN.stief}, ein Ältester der Gruben, weicht ihr nicht von der Seite. An ihrer Seite kämpfen die Söhne des Gottkönigs, und jeder im Lager weiß, dass ${GKN.rache} sie liebt. ${gkF('fluecht') ? 'Unter ihren Leuten sind Flüchtlinge aus Valdrun, die euch wiedererkennen.' : 'Sie braucht Waffen, und sie braucht sie jetzt.'}`,
     o: [
       { n: 'Waffen schicken', d: () => '2 Rohstoffe. Freiheitskampf +1, Urgunde vertraut euch. Freiheit +1.', ok: () => evRawN() >= 2, go: () => (evPayAny(2), gkFrei(1), gkGunst('urgunde', 1), gkG('or', -1), sagaWeiter(GK), 'Eure Wagen rollen nachts zu den Gruben.') },
       { n: 'Dem Herold helfen', d: () => `Der Bleiche Herold zahlt in Kriegern: ${ewD.merc(ewMercT('linie'))}. Der Gottkönig +2.`, go: () => (gkF('herold', 1), gkJoch(2), gkGunst('urgunde', -1), ew.merc(ewMercT('linie')), sagaWeiter(GK), 'Gebundene Krieger mit leeren Augen reihen sich bei euch ein.') },
@@ -40210,7 +40225,7 @@ Object.assign(EVT, {
     o: [
       { n: 'Die Ketten sprengen', d: () => `${ewD.out(1)}; die Befreiten laufen über. Freiheitskampf +1.`, ok: () => evFoe().length > 1, go: () => (ew.out(1), gkFrei(1), gkGunst('urgunde', 1), sagaWeiter(GK), 'Mitten im Aufmarsch fallen die Ketten. Die Gebundenen drehen sich um.') },
       { n: 'Sie als Träger nehmen', d: () => '2 Rohstoffe. Die Ketten bleiben dran. Gier +1.', go: () => (gkJoch(1), gkG('gi', -1), sagaWeiter(GK), `Sie tragen, was ihr erbeutet: ${evGain(2)}.`) },
-      { n: 'Die Priester zuerst treffen', d: () => `${ewD.big(evRegs().filter(u => ['schuetzen', 'plaenkler', 'artillerie'].includes(roleKey(u.t))), 'atk', 3, 'Deine Schützen')}. Der Aschegraf wäre zufrieden.`, go: () => (ew.big(evRegs().filter(u => ['schuetzen', 'plaenkler', 'artillerie'].includes(roleKey(u.t))), 'atk', 3), gkGunst('graf', 1), sagaWeiter(GK), 'Wer die Ketten hält, fällt zuerst.') }
+      { n: 'Die Priester zuerst treffen', d: () => `${ewD.big(evRegs().filter(u => ['schuetzen', 'plaenkler', 'artillerie'].includes(roleKey(u.t))), 'atk', 3, 'Deine Schützen')}. ${GKN.rache} vertraut euch.`, go: () => (ew.big(evRegs().filter(u => ['schuetzen', 'plaenkler', 'artillerie'].includes(roleKey(u.t))), 'atk', 3), gkGunst('fordoroch', 1), sagaWeiter(GK), 'Wer die Ketten hält, fällt zuerst.') }
     ]
   }),
   gk23: gkK({
@@ -40220,52 +40235,54 @@ Object.assign(EVT, {
   }),
   /* ══ Akt III · Der Preis der Rache ══ */
   gk31: gkK({
-    n: 'Der Aschegraf',
+    n: 'Der verschwundene Bruder',
     t: () =>
-      `Ulric, der Aschegraf, hat ein Dorf ${stGen(gkV())} niedergebrannt – Leute, die dem Gottkönig nur dienen, weil sie müssen. „Asche für Asche“, sagt er. Urgunde nennt ihn einen zweiten Azhur-Nem. Beide erwarten, dass ihr euch entscheidet.`,
+      `Seit der Schlacht an der Salzmauer sucht ${GKN.rache} seinen Zwillingsbruder ${GKN.zwilling}. Er lässt Gefangene ${stGen(gkV())} verhören, Tag und Nacht. Urgunde bittet ihn aufzuhören; sie hat Kaedor geliebt wie einen Bruder. ${GKN.rache} bittet euch um Hilfe bei der Suche.`,
     o: [
-      { n: 'Zum Aschegrafen stehen', d: () => `${ewD.fear(ewTop(evRegs(), 2))}. Rache +1 im Bündnis. List +1.`, go: () => (ew.fear(ewTop(evRegs(), 2)), gkGunst('graf', 2), gkG('eh', -1), sagaWeiter(GK), 'Ihr reitet mit Ulric. Hinter euch brennt es.') },
-      { n: 'Zu Urgunde stehen', d: () => `${ewD.calm(evRegs(), 'Alle Regimenter')}. Freiheitskampf +1. Ehre +1.`, go: () => (ew.calm(evRegs()), gkGunst('urgunde', 2), gkFrei(1), gkG('eh', 1), sagaWeiter(GK), 'Ihr löscht, was Ulric angezündet hat.') },
-      { n: 'Beide gegeneinander ausspielen', d: () => '3 Rohstoffe – von beiden Seiten. Das Bündnis wird schwächer (der Gottkönig +1).', go: () => (gkJoch(1), sagaWeiter(GK), `Beide zahlen für eure Treue: ${evGain(3)}.`) }
+      { n: `${GKN.rache} bei der Suche helfen`, d: () => `${ewD.route('four')}. ${GKN.rache} vertraut euch. Ehre +1.`, go: () => (ew.route('four'), gkGunst('fordoroch', 2), gkG('eh', 1), sagaWeiter(GK), 'Eure Späher reiten in alle Richtungen.') },
+      { n: 'Urgunde beistehen', d: () => `${ewD.calm(evRegs(), 'Alle Regimenter')}. Freiheitskampf +1, Urgunde vertraut euch.`, go: () => (ew.calm(evRegs()), gkGunst('urgunde', 2), gkFrei(1), sagaWeiter(GK), 'Urgunde dankt euch. Später, als sie glaubt, dass niemand hinsieht, weint sie.') },
+      { n: 'Dem Herold verkaufen, was ihr hört', d: () => '3 Rohstoffe. Der Gottkönig +1.', go: () => (gkJoch(1), sagaWeiter(GK), `Der Herold zahlt: ${evGain(3)}. Er lächelt, als wüsste er mehr.`) }
     ]
   }),
   gk32: gkK({
     n: 'Der Bleiche Herold',
     t: () =>
-      `Ein Mann ohne Schatten steht in eurem Lager. Die Wachen haben ihn nicht kommen sehen. „Der Gott in Sarnoth vergisst seine Freunde nicht“, sagt der Bleiche Herold${gkF('verrat') || gkF('herold') ? ' und lächelt, als kenne er euch schon' : ''}. „Kniet – und eure Toten stehen wieder auf.“`,
+      `Ein Mann ohne Schatten steht in eurem Lager. Die Wachen haben ihn nicht kommen sehen. „Ihr sucht ${GKN.zwilling}?“, sagt der Bleiche Herold${gkF('verrat') || gkF('herold') ? ' und lächelt, als kenne er euch schon' : ''}. „Er lebt – in einem Seelenkäfig meines Herrn. Fragt euch, wer ihn verkauft hat. Man sagt: ${GKGERUECHT.tat}.“ Dann bietet er euch einen Pakt an: „Kniet – und eure Toten stehen wieder auf.“`,
     o: [
       { n: 'Den Pakt annehmen', d: () => `${ewD.calm(evRegs(), 'Alle Regimenter')}, ${ewD.big(evRegs(), 'hpP', 20, 'alle Regimenter')}. Der Gottkönig +2.`, go: () => (gkF('pakt', 1), ew.calm(evRegs()), ew.big(evRegs(), 'hpP', 20), gkJoch(2), gkGunst('urgunde', -2), sagaWeiter(GK), 'Eure Verwundeten schließen die Augen – und öffnen sie wieder. Kalt.') },
-      { n: 'Ihn hinauswerfen', d: () => 'Nichts geschieht – vorerst. Ehre +1.', go: () => (gkG('eh', 1), sagaWeiter(GK), 'Er geht, ohne sich umzudrehen. Am Morgen ist das Gras, wo er stand, weiß.') },
-      { n: 'Den Gesandten erschlagen', d: () => `${ewD.wnd(ewTop(evRegs(), 1), 30)} – er wehrt sich. Freiheitskampf +1, der Aschegraf ist begeistert.`, go: () => (ew.wnd(ewTop(evRegs(), 1), 30), gkFrei(1), gkGunst('graf', 1), gkF('herold_hass', 1), sagaWeiter(GK), 'Er fällt. Er steht wieder auf. Er geht. Aber er blutet.') }
+      { n: `Es ${GKN.rache} sagen`, d: () => `${GKN.rache} hört es von euch. ${GKN.rache} vertraut euch, Urgunde nicht mehr.`, go: () => (gkF('gesagt', 1), gkGunst('fordoroch', 2), gkGunst('urgunde', -2), sagaWeiter(GK), `${GKN.rache} hört zu, ohne ein Wort. Dann zerbricht er sein Schwert.`) },
+      { n: 'Den Gesandten erschlagen', d: () => `${ewD.wnd(ewTop(evRegs(), 1), 30)} – er wehrt sich. Freiheitskampf +1. Was er sagte, behaltet ihr für euch.`, go: () => (ew.wnd(ewTop(evRegs(), 1), 30), gkFrei(1), gkGunst('urgunde', 1), gkF('herold_hass', 1), sagaWeiter(GK), 'Er fällt. Er steht wieder auf. Er geht. Aber er blutet.') }
     ]
   }),
   gk33: gkK({
     n: 'Die Nacht der Feuer',
-    t: () => `In einer Nacht greifen die Vasallen des Gottkönigs alle Lager des Bündnisses zugleich an – auch eures. Ein Heer ${stGen(gkV())} steht vor euren Feuern. Wer diese Nacht übersteht, wird das Bündnis führen.`,
-    o: [gkSchlacht('gk33', `Sieg in dieser Schlacht: Freiheitskampf +1, ein Gegenstand der Güte ${GKQ.lohnQ}, und wem ihr gefolgt seid, führt das Bündnis. Niederlage: der Gottkönig +1.`), gkFern('gk33')]
+    t: () =>
+      `${gkF('gesagt') ? `${GKN.rache} hat es von euch gehört` : `Im Lager flüstert man es überall`}: ${GKGERUECHT.kurz}. ${GKN.rache} glaubt es. In derselben Nacht, in der er Urgunde mit gezogenem Schwert sucht, greifen die Vasallen des Gottkönigs alle Lager des Bündnisses an – auch eures. Ein Heer ${stGen(gkV())} steht vor euren Feuern. Wem ihr nach dieser Nacht folgt, entscheidet, wem ihr bisher beigestanden habt.`,
+    o: [gkSchlacht('gk33', `Sieg in dieser Schlacht: Freiheitskampf +1, ein Gegenstand der Güte ${GKQ.lohnQ}. Wem ihr mehr beigestanden habt – Urgunde oder ${GKN.rache} –, dem folgt euer Heer. Niederlage: der Gottkönig +1.`), gkFern('gk33')]
   }),
   /* ══ Akt IV · Der Marsch auf Sarnoth ══ */
   gk41: gkK({
     n: 'Das Heerlager der Völker',
     t: () =>
-      `Vor Sarnoth lagern die Heere des Bündnisses: ${gkF('weg') === 'rache' ? 'Der Aschegraf führt sie, und er will keine Gefangenen.' : 'Urgunde führt sie, und sie zählt jeden Befreiten.'} ${gkWaage() >= 2 ? 'Es sind viele – mehr, als irgendwer gehofft hat.' : gkWaage() < 0 ? 'Es sind wenige. Zu wenige, sagen manche.' : ''}`,
+      `Vor Sarnoth lagern zwei Heere, die einander mehr hassen als den Gottkönig: Urgundes Kettenbrecher und ${GKN.rache}s Rächer. ${gkF('weg') === 'rache' ? `Ihr reitet mit ${GKN.rache}. Er sagt, er werde Urgunde töten und danach seinen Vater.` : `Ihr steht bei Urgunde. Nachts sieht man sie auf der Mauer stehen und nach ${GKN.rache}s Feuern schauen.`} ${gkWaage() >= 2 ? 'Gemeinsam wären sie stark genug.' : gkWaage() < 0 ? 'Getrennt sind sie zu wenige.' : ''}`,
     o: [
-      { n: 'Das Banner einreihen', d: () => `${ewD.merc(ewMercT('linie'))} – Waffenbrüder aus dem Bündnis. Freiheitskampf +1.`, go: () => (ew.merc(ewMercT('linie')), gkFrei(1), sagaWeiter(GK), 'Euer Banner weht zwischen hundert anderen.') },
-      { n: 'Einen eigenen Weg suchen', d: () => `${ewD.route('site')}. Ihr umgeht die Mauern.`, go: () => (ew.route('site'), sagaWeiter(GK), 'Ein alter Schmugglerpfad führt um Sarnoth herum.') },
+      { n: 'Das Banner einreihen', d: () => `${ewD.merc(ewMercT('linie'))} – Waffenbrüder aus eurem Lager. Freiheitskampf +1.`, go: () => (ew.merc(ewMercT('linie')), gkFrei(1), sagaWeiter(GK), 'Euer Banner weht zwischen hundert anderen.') },
+      { n: 'Zwischen den Lagern vermitteln', d: () => `1 Rohstoff als Geschenk an jedes Lager. Urgunde und ${GKN.rache} vertrauen euch beide ein wenig.`, ok: () => evRawN() >= 2, go: () => (evPayAny(2), gkGunst('urgunde', 1), gkGunst('fordoroch', 1), sagaWeiter(GK), 'Sie reden nicht miteinander. Aber sie reden mit euch.') },
+      { n: 'Dem Gerücht nachgehen', d: () => '1 Arkan (oder 2 Rohstoffe) für Spitzel und Bestechung. Ihr erfahrt, wer das Gerücht gestreut hat.', ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), gkF('wahrheit', 1), ewLog('welt', 'Ihr kennt die Wahrheit über Kaedor'), sagaWeiter(GK), GKGERUECHT.wahr) },
       /* nur, wer sich schon mit dem Herold eingelassen hat */
       { n: 'Dem Herold Bericht erstatten', d: () => '3 Rohstoffe. Der Gottkönig +2. Ihr seid nicht der Einzige im Lager, der das tut.', ok: () => !!(gkF('pakt') || gkF('verrat') || gkF('herold')), go: () => (gkJoch(2), sagaWeiter(GK), `Der Herold zahlt: ${evGain(3)}.`) }
     ]
   }),
   gk42: gkK({
-    n: 'Verrat im Lager',
+    n: 'Der Meuchler',
     t: () =>
       gkF('weg') === 'rache'
-        ? 'Der Aschegraf lässt Gefangene hinrichten – auch Gebundene, die nur gezwungen kämpften. In der Nacht laufen ganze Regimenter des Bündnisses zum Feind über.'
-        : 'Ein Spion des Herolds hat die Brunnen des Bündnisses vergiftet. Urgunde lässt ihn laufen – „keine Ketten, auch nicht für ihn“. Nicht alle sind einverstanden.',
+        ? `${GKN.rache} schickt einen Meuchler zu Urgunde. Er bittet euch, ihm den Weg durch die Wachen freizuhalten.`
+        : `Ein Meuchler aus ${GKN.rache}s Lager ist bis vor Urgundes Zelt gekommen. Eure Wachen haben ihn gefasst.`,
     o: [
-      { n: 'Wache halten', d: () => `${ewD.calm(evRegs(), 'Alle Regimenter')}. Ordnung +1.`, go: () => (ew.calm(evRegs()), gkG('or', 1), sagaWeiter(GK), 'Niemand schläft. Niemand läuft über.') },
-      { n: 'Die Überläufer jagen', d: () => `${ewD.out(1)}. Der Aschegraf vertraut euch.`, ok: () => evFoe().length > 1, go: () => (ew.out(1), gkGunst('graf', 1), sagaWeiter(GK), 'Ihr holt sie ein, bevor sie die Mauern erreichen.') },
-      { n: 'Mit den Überläufern reden', d: () => `Urgunde vertraut euch, Freiheitskampf +1; ${ewD.wnd(ewTop(evRegs(), 1), 20)}.`, go: () => (ew.wnd(ewTop(evRegs(), 1), 20), gkGunst('urgunde', 1), gkFrei(1), sagaWeiter(GK), 'Einige kommen zurück. Einer hatte ein Messer.') }
+      { n: 'Wache halten', d: () => `${ewD.calm(evRegs(), 'Alle Regimenter')}. Urgunde vertraut euch. Ordnung +1.`, go: () => (ew.calm(evRegs()), gkGunst('urgunde', 1), gkG('or', 1), sagaWeiter(GK), 'Der Meuchler kommt nicht durch. Urgunde lebt.') },
+      { n: `${GKN.rache} gewähren lassen`, d: () => `${ewD.out(1)} – ${GKN.rache} zahlt mit Kriegern seines Vaters, die zu ihm übergelaufen sind. ${GKN.rache} vertraut euch.`, ok: () => evFoe().length > 1, go: () => (ew.out(1), gkGunst('fordoroch', 2), gkGunst('urgunde', -1), sagaWeiter(GK), 'Am Morgen ist Urgunde verwundet, aber am Leben. Sie weiß, wer die Wachen abzog.') },
+      { n: 'Den Meuchler zurückschicken', d: () => `Mit einer Botschaft: „Sprecht miteinander.“ ${ewD.wnd(ewTop(evRegs(), 1), 20)} – nicht alle sind einverstanden.`, go: () => (ew.wnd(ewTop(evRegs(), 1), 20), gkF('botschaft', 1), gkFrei(1), sagaWeiter(GK), 'Der Meuchler geht. Ob die Botschaft ankommt, weiß niemand.') }
     ]
   }),
   gk43: gkK({
@@ -40284,12 +40301,18 @@ Object.assign(EVT, {
     ]
   }),
   gk52: gkK({
-    n: 'Urgunde und der Graf',
+    n: `Urgunde und ${GKN.rache}`,
     t: () =>
-      'In der letzten Nacht vor dem Sturm streiten die beiden Anführer vor allen Heeren. Ulric will Sarnoth verbrennen, mit allem, was darin ist – den Gottkönig und seine Gebundenen. Urgunde will die Seelenkäfige öffnen, auch wenn der Ungestorbene dabei entkommen könnte. Euer Wort hat Gewicht.',
+      `In der letzten Nacht vor dem Sturm stehen sie sich vor allen Heeren gegenüber. ${GKN.rache} will Urgundes Kopf – für ${GKN.zwilling}, für jede Lüge. Urgunde sagt nur: „Er lebt. Er ist dort drin, bei deinem Vater. Hilf mir, die Käfige zu öffnen.“ ${gkF('botschaft') ? 'Eure Botschaft hat beide erreicht. Sie hören auf euch.' : 'Euer Wort hat Gewicht.'}`,
     o: [
-      { n: 'Mit Urgunde: die Ketten brechen', d: () => `${ewD.calm(evRegs(), 'Alle Regimenter')}. Das Ende wird ein freies. Ehre +1.`, go: () => (gkF('weg', 'frei'), ew.calm(evRegs()), gkG('eh', 1), sagaWeiter(GK), 'Urgunde nickt euch zu. Ulric spuckt in die Asche.') },
-      { n: 'Mit dem Grafen: Rache', d: () => `${ewD.big(evRegs(), 'atk', 3, 'Alle Regimenter')}. Das Ende wird ein brennendes.`, go: () => (gkF('weg', 'rache'), ew.big(evRegs(), 'atk', 3), gkG('eh', -1), sagaWeiter(GK), 'Ulric umarmt euch. Er riecht nach Rauch.') }
+      { n: 'Mit Urgunde: die Ketten brechen', d: () => `${ewD.calm(evRegs(), 'Alle Regimenter')}. Das Ende wird ein freies. Ehre +1.`, go: () => (gkF('weg', 'frei'), ew.calm(evRegs()), gkG('eh', 1), sagaWeiter(GK), `Urgunde nickt euch zu. ${GKN.rache} wendet sich ab – aber er bleibt.`) },
+      {
+        n: 'Die Wahrheit enthüllen',
+        d: () => `Ihr legt ${GKN.stief}s Briefe vor beide Heere. ${ewD.calm(evRegs(), 'Alle Regimenter')}, ${ewD.big(evRegs(), 'atk', 3, 'alle Regimenter')}. Das Ende wird ein freies – und ein gemeinsames.`,
+        ok: () => !!gkF('wahrheit'),
+        go: () => (gkF('weg', 'frei'), gkF('versoehnt', 1), ew.calm(evRegs()), ew.big(evRegs(), 'atk', 3), gkFrei(2), sagaWeiter(GK), `${GKN.rache} liest. Lange. Dann lässt er sein Schwert fallen und geht zu Urgunde. ${GKN.stief} versucht zu fliehen; er kommt nicht weit.`)
+      },
+      { n: `Mit ${GKN.rache}: Rache`, d: () => `${ewD.big(evRegs(), 'atk', 3, 'Alle Regimenter')}. Das Ende wird ein blutiges.`, go: () => (gkF('weg', 'rache'), ew.big(evRegs(), 'atk', 3), gkG('eh', -1), sagaWeiter(GK), `${GKN.rache} umarmt euch. Seine Hände sind kalt wie die seines Vaters.`) }
     ]
   }),
   gk53: gkK({
