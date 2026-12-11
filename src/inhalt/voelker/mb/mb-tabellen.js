@@ -10,6 +10,10 @@ regVolkTeil('mb', {
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   stufe3stein: { rFW: 'B', rGA: 'I' },
   einzigartig: 'rKT',
+  /* Nebenstein je Stufe-2-Kombination (19-nebenstein.js): ein Rohstoff, den das Volk sonst wenig nutzt; er wird beim
+     Kombinieren verbraucht (e Eisen, h Holz, l Leder, o Pferde, n Hanf, t Stein, p Pulver, k Kristall, a Arkan,
+     u Kräuter, c Knochen, s Silber) */
+  nebenstein: { rSF: 'a', rKK: 'o', rBP: 's', rGS: 'h', rFG: 't' },
   /* Start-Armee (30-state.js: startHeer) */
   startheer: ['rMR', 'rBR'],
   /* Fähigkeit je Helden-Artefakt (33-held-art.js) */

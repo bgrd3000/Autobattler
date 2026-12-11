@@ -11,6 +11,10 @@ regVolkTeil('ba', {
   stufe3stein: { bBE: 'F', bKW: 'R', bSB: 'R' },
   /* keine einzigartige Einheit (Florens, 10.12.: „Keine“) */
   einzigartig: '',
+  /* Nebenstein je Stufe-2-Kombination (19-nebenstein.js): ein Rohstoff, den das Volk sonst wenig nutzt; er wird beim
+     Kombinieren verbraucht (e Eisen, h Holz, l Leder, o Pferde, n Hanf, t Stein, p Pulver, k Kristall, a Arkan,
+     u Kräuter, c Knochen, s Silber) */
+  nebenstein: { bWU: 'a', bHZ: 'o', bAR: 'k', bKH: 's', bSD: 'n', bBA: 't' },
   /* Startheer (30-state.js startHeer): Plünderer und Speerträger */
   startheer: ['bAX', 'bSP'],
   /* Charaktere (14-chars.js): rk Rang (1 Unteroffizier, 2 Held/Spezialist, 3 General), need Rezept, fx Wirkung je Stufe */

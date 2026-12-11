@@ -233,7 +233,7 @@ function combineA() {
   const zur = gearPut(a, mit);
   S.units = S.units.filter(u => u !== b);
   S.selU = [a.uid];
-  S.msg = `Kombiniert: ${uname(a.t, a.el)} (Stufe ${U[a.t].tier}) – neu, ohne Stern; Erfahrung sammelt es in der Schlacht.${s3Bonus(st) ? ` Der ${RES[st.k].n}-Stein (Güte ${stQ(st)}) gibt +${s3Bonus(st)} ◆.` : ''}${gearMsg(zur)}`;
+  S.msg = `Kombiniert: ${uname(a.t, a.el)} (Stufe ${U[a.t].tier}) – neu, ohne Stern; Erfahrung sammelt es in der Schlacht.${s3Bonus(st) ? ` Der ${RES[st.k].n}-Stein (Güte ${stQ(st)}) gibt +${s3Bonus(st)} ◆.` : ''}${st && st.type === 'st' && kombiNeben(k) ? ` ${RES[st.k].n} als Nebenstein verbraucht.` : ''}${gearMsg(zur)}`;
   /* Steine hoher Güte: auch beim Kombinieren Chance auf eine seltene Einheit (18-rare.js) */
   if (rareKombi(a, S.units)) {
     S.rareNew = { uid: a.uid, base: k };

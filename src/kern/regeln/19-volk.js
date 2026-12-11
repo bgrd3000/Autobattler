@@ -117,12 +117,23 @@ const COMBOSPERRE = [],
   };
 /* Index des Steins, den die Kombination verbraucht: der beste passende (seine Güte zählt für die Einheit, 19-stufe3.js);
    -1 = gesperrt oder kein Stein, -2 = braucht keinen */
+/* Stein, den eine Kombination verbraucht: Element-Stein (needEl, Stufe 3) oder Nebenstein (neben, Stufe 2,
+   19-nebenstein.js); dazu sein Name im Satz („Erde-Stein“ bzw. „Hanf als Nebenstein“) */
+const kombiStein = k => (U[k] && (U[k].needEl || U[k].neben)) || '',
+  kombiNeben = k => !!(U[k] && !U[k].needEl && U[k].neben),
+  kombiSteinTxt = k => {
+    const e = kombiStein(k);
+    return !RES[e] ? '' : kombiNeben(k) ? `${RES[e].n} als Nebenstein` : `einen ${RES[e].n}-Stein`;
+  };
+/* Element-Stein: der beste (seine Güte hebt die Einheit); Nebenstein: der schwächste (seine Güte zählt nicht) */
 const volkNeedIx = (k, stash) => {
     if (volkSperre(k, stash)) return -1;
-    if (!U[k] || !U[k].needEl) return -2;
+    const e = kombiStein(k);
+    if (!e) return -2;
+    const besser = kombiNeben(k) ? (a, b) => stQ(a) < stQ(b) : (a, b) => stQ(a) > stQ(b);
     let b = -1;
     (stash || []).forEach((s, i) => {
-      if (s && s.type === 'st' && s.k === U[k].needEl && (b < 0 || stQ(s) > stQ(stash[b]))) b = i;
+      if (s && s.type === 'st' && s.k === e && (b < 0 || besser(s, stash[b]))) b = i;
     });
     return b;
   },
@@ -132,7 +143,7 @@ const volkNeedIx = (k, stash) => {
     return i >= 0 ? stash[i] : null;
   },
   /* warum nicht: Sperre oder fehlender Stein */
-  volkNeedWhy = (k, stash) => volkSperre(k, stash) || (U[k] && U[k].needEl && RES[U[k].needEl] ? `${uSatz(k, 'braucht')} einen ${RES[U[k].needEl].n}-Stein im Lager.` : ''),
+  volkNeedWhy = (k, stash) => volkSperre(k, stash) || (kombiSteinTxt(k) ? `${uSatz(k, 'braucht')} ${kombiSteinTxt(k)} im Lager.` : ''),
   volkNeedOk = (k, stash) => volkNeedIx(k, stash) !== -1,
   /* nimmt den Stein aus dem Lager; gibt ihn zurück (true, wenn keiner nötig ist, false, wenn es nicht geht) */
   volkNeedPay = (k, stash) => {

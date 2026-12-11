@@ -9,6 +9,10 @@ regVolkTeil('gr', {
   /* Stufe 3 (19-stufe3.js): Element-Stein je Stufe-3-Einheit (F Feuer, I Wasser, B Luft, R Erde, D Dunkelheit;
      ohne Eintrag nach Rolle) und die einzigartige Einheit des Volkes */
   einzigartig: 'gUR',
+  /* Nebenstein je Stufe-2-Kombination (19-nebenstein.js): ein Rohstoff, den das Volk sonst wenig nutzt; er wird beim
+     Kombinieren verbraucht (e Eisen, h Holz, l Leder, o Pferde, n Hanf, t Stein, p Pulver, k Kristall, a Arkan,
+     u Kräuter, c Knochen, s Silber) */
+  nebenstein: { gDW: 'n', gFJ: 's', gMH: 'p', gBS: 't', gKW: 'k' },
   /* Start-Armee (30-state.js: startHeer) */
   startheer: ['gTS', 'gDB'],
   /* Fähigkeit je Helden-Artefakt (33-held-art.js) */
