@@ -452,7 +452,7 @@ function cpxKopfFein(b, p, K) {
      F.frei – überall, nicht nur im äußeren Drittel, bis Zeile 36 auch vor dem Rumpf (Kamm, Ohren, breites Maul); F.durch – Ohren ragen durch die Kapuze */
   const kapuze = p.hat === 'hood' || !!(CPX_ART[p.hat] && CPX_ART[p.hat].kap),
     leicht = p.hat && !cpxDeckt(p.hat),
-    frei = t => (!kapuze || F.durch) && (t == null || t === p.hair || (leicht && t === p.hat) || (kapuze && t === p.hat) || (F.frei && t === p.body)),
+    frei = t => (!kapuze || F.durch) && (t == null || (t === p.hair && !b.haarNeu) || (leicht && t === p.hat) || (kapuze && t === p.hat) || (F.frei && t === p.body)),
     unten = F.frei ? 36 : 24;
   for (let i = 0; i < n * n; i++) {
     if (b.teil[i] !== p.head) {

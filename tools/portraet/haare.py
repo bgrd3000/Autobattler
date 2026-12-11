@@ -415,6 +415,20 @@ def buendel(g, k, breite=4.6):
                 g.pop((x, y - 1), None)
 
 
+def ohren(k):
+    """Punkte der Ohren des Kopfes (koepfe.py: ohr, ohrspitze, ohr_hoch), linke Hälfte – dort bleibt das Haar frei,
+    damit Ohren sichtbar bleiben, ohne dass der Kopf über das Haar malt (sonst Hautecken neben dem Pony, 11.12.)"""
+    m = KOEPFE[k.name]
+    P = set()
+    for (x0, y0, x1, y1) in m.get('ohr', []):
+        P |= {(x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)}
+    for (xs, y) in m.get('ohrspitze', []):
+        P |= {(x, y) for x in range(xs, int(MITTE)) if not k.drin(x, y)}
+    for (y, x0, x1) in m.get('ohr_hoch', []):
+        P |= {(x, y) for x in range(x0, int(MITTE) if x1 is None else x1 + 1) if not k.drin(x, y)}
+    return P | {(N - 1 - x, y) for (x, y) in P}
+
+
 def male(frisur, kopf):
     """(vorn, hinten): vorn = (y, Zeilen) über dem Kopf; hinten = (y, Zeilen) hinter Kopf und Rumpf oder None"""
     k = Kopf(kopf)
@@ -425,7 +439,9 @@ def male(frisur, kopf):
     if frisur not in OHNE_BUENDEL:
         buendel(g, k)
         buendel(HINTEN, k)
-    hinten = {p: ch for p, ch in HINTEN.items() if p not in g}
+    frei = ohren(k)  # Ohren liegen vor dem Haar (der Kopf malt nicht mehr über das feine Haar)
+    g = {p: ch for p, ch in g.items() if p not in frei}
+    hinten = {p: ch for p, ch in HINTEN.items() if p not in g and p not in frei}
     v = frisur in UNSYM
     return halb(g, k, voll=v), halb(hinten, k)
 
