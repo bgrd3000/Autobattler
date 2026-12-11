@@ -14,7 +14,11 @@ const SLU = grpListe(g => g.traeger === 'regiment'),
 const isChr = o => !!(o && o.c && CHR[o.c] && o.uid == null);
 /* der Feldhauptmann (CHR.free) hat keine Plätze */
 /* seltene Einheiten (18-rare.js) können einen Platz mehr haben (U[t].xs, z. B. ✦ Artefakt) */
-const slotsOf = o => (isChr(o) ? (CHR[o.c].free ? [] : SLC) : U[o.t] && U[o.t].xs ? [...SLU, ...U[o.t].xs] : SLU);
+/* Magier (Charakter oder Regiment) haben dazu den Platz „Zauber“ (magSlot, 18-magie.js) */
+const slotsOf = o => {
+  const L = isChr(o) ? (CHR[o.c].free ? [] : SLC) : U[o.t] && U[o.t].xs ? [...SLU, ...U[o.t].xs] : SLU;
+  return typeof magSlot === 'function' && magSlot(o) ? [...L, 'm'] : L;
+};
 /* fehlende Merkmal-Texte (Fähigkeiten, die es bisher nur angeboren gab) */
 Object.assign(TRC, {
   aura: v => `Kriegsbanner: +${v} Angriff für Verbündete im Umkreis von 12`,
@@ -191,6 +195,7 @@ const eqMat = o => {
 function relDescQ(r, q) {
   const R = RELI[r];
   if (!R) return '';
+  if (R.mag) return magDesc(r);
   if (R.fx) return forgeDesc(r);
   if (R.use) {
     const v = Math.round(R.use.v * rqF(q));
@@ -221,15 +226,15 @@ const USEN = {
   frost: v => `Frostrolle: einmal ein Eisstoß auf den ersten Gegner in 30 Schritt (${v} Schaden, erstarren 2 s)`
 };
 
-/* ── Güte 4–6 für Kristall, Arkan, Kräuter, Silber, Stein ───────────────────────────────────────── */
-const GQ6 = ['k', 'a', 'u', 's', 't'];
+/* ── Güte 4–6 für Kristall, Knochen (seit 12.12., vorher Arkan), Kräuter, Silber, Stein ───────────────────────────────────────── */
+const GQ6 = ['k', 'c', 'u', 's', 't'];
 /* Die Namen für Güte 4–6 aller Rohstoffe stehen im Paket des Rohstoffs (guete, steine-rohstoffe.js). Als edle Zutat der
    Ausrüstungs-Alchemie zählen weiter nur die Steine aus GQ6. */
 /* Name je Güte (stName in 10-resources kennt nur 1–3) */
 const stNameQ = st => (!RES[st.k].el && GRN[st.k] && GRN[st.k][stQ(st) - 1]) || stName(st);
 
 /* ── Werkstoffe ──────────────────────────────────────────────────────────────────────────────── */
-/* Werkstoffe (Rohstoffe mit eigener Ziffer in den Gruppen): Kristall, Arkan, Kräuter, Silber, Stein */
+/* Werkstoffe (Rohstoffe mit eigener Ziffer in den Gruppen): Kristall, Knochen, Kräuter, Silber, Stein */
 const GRK = Object.fromEntries(Object.entries(grpTeil('ziffer', 'stoff')).map(([w, z]) => [w, z[0]]));
 const isGearRes = st => !!(st && st.type === 'st' && GRK[st.k]);
 /* ── Seltenheit einer Zutat (Anzeige beim Veredeln, 19-refine.js) ───────────────────────────────────

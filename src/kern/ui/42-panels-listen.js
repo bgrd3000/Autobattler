@@ -77,7 +77,7 @@ const tagsHTML = tags => tags.map(x => `<span class="mtag" style="--eb:${elBg(x.
 /* Reiter „Alchemie“ (für alle Völker gleich): 1–3 Element-Steine wählen und kombinieren.
    Was entsteht – Wesen, Charakter oder Gegenstand –, zeigt sich erst danach. */
 function enchPanel() {
-  /* Element-Steine und (seit 0.15) Kristall, Arkan, Kräuter, Silber, Stein; andere Rohstoffe nur, wenn drei gleiche
+  /* Element-Steine und (seit 0.15) Kristall, Knochen, Kräuter, Silber, Stein; andere Rohstoffe nur, wenn drei gleiche
      zum Veredeln da sind (0.18, 19-refine.js) */
   const okA = st => alcOk(st) || refinable(st),
     el = S.stash.map((s, i) => ({ s, i })).filter(x => okA(x.s));
@@ -120,10 +120,10 @@ function enchPanel() {
     )
     .join('');
   return (
-    `<h3>Schmiede und Alchemie</h3><details class="alchelp"><summary>So geht’s</summary><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Arkan → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt – manchmal sogar ein Elementarwesen.</p></details>` +
+    `<h3>Schmiede und Alchemie</h3><details class="alchelp"><summary>So geht’s</summary><p class="note">Schmieden: ein Werkstoff (Kristall → Waffe, Stein → Rüstung, Silber → Banner, Knochen → Talisman, Kräuter → Trank) und so viele Element-Steine, wie seine Güte Plätze öffnet (bis 5). Grundsteine geben Werte, seltene Fähigkeiten. Mit Glück entsteht ein Artefakt. Arkan gehört in den Reiter Magie.</p></details>` +
     (el.length || S.alcOut
       ? /* die Steine liegen über der Fassung, damit man Lager und Schmiede zugleich sieht (Florens, 10.12.) */
-        `${chips ? (typeof alcChipsHTML === 'function' ? `<div class="echoben">${alcChipsHTML(el, sel)}</div>` : `<div class="echips">${chips}</div>`) : ''}${alcSchmiedeHTML(typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`, knopf)}${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Arkan, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}`
+        `${chips ? (typeof alcChipsHTML === 'function' ? `<div class="echoben">${alcChipsHTML(el, sel)}</div>` : `<div class="echips">${chips}</div>`) : ''}${alcSchmiedeHTML(typeof forgeMountHTML === 'function' ? forgeMountHTML(S.alc, sel) : `<div class="eslots">${slots}</div>`, knopf)}${forgeHint(sel)}${elOnly && !refOk ? '<p class="note">Element-Steine brauchen einen Werkstoff (Kristall, Stein, Silber, Knochen, Kräuter). Drei gleiche lassen sich veredeln.</p>' : ''}${alcOutHTML()}`
       : '<p class="note">Keine Element-Steine im Lager – sie kommen im Draft; seltene (goldener Rand beim Kauf) etwa einmal je vier bis fünf Drafts.</p>') +
     `<h3>Ausgerüstet</h3>` +
     (its || '<p class="note">Noch kein Regiment trägt einen Gegenstand aus der Alchemie.</p>')

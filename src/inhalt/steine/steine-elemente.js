@@ -37,7 +37,8 @@ regStein('D', {
   veredelt: ['Schattenstein', 'Nachtherz'],
   beiwort: 'Finster', beiname: 'der Nacht',
   schmiede: { v: { ld: 4, atk: 0.15, hp: 0.12 }, g6: { fear: 1 } },
-  trank: { k: 'fire', v: 6, max: 60 }
+  /* bis 11.12. Schattenfeuer (ein Zauber, jetzt Meisterspruch der Magie, 18-magie.js) */
+  trank: { k: 'standhaft', v: 2, max: 12 }
 });
 regStein('L', {
   n: 'Licht', c: '#ffe27a', v: 3, el: 'l', selten: 1,

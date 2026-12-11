@@ -382,7 +382,7 @@ function buildOpts(B, prs) {
   }
   return op;
 }
-/* Reiter des Bauens (Truppen, Alchemie, Armeelager) und die Liste „Jetzt möglich“ mit Filter.
+/* Reiter des Bauens (Truppen, Alchemie, Magie, Armeelager) und die Liste „Jetzt möglich“ mit Filter.
    Charaktere werden seit 2.12. im Reiter Truppen angeworben; der Reiter „Armeelager“ heißt Armeelager und zeigt das
    ganze Heer (Schlüssel bleibt 'gear'). Ein alter Stand mit btab 'off' landet bei den Truppen. */
 function renderTabs(B, op) {
@@ -401,10 +401,14 @@ function renderTabs(B, op) {
   const enH = B && S.step === 'build' ? tafel('Alchemie', enchPanel) : '',
     nReady = h => (h.match(/class="offc ready/g) || []).length,
     grH = B && S.step === 'build' && S.btab === 'gear' ? (typeof campPanel === 'function' ? tafel('Armeelager', campPanel) : '') : '',
+    /* Reiter „Magie“ (42-magie.js, seit 12.12.): Arkan + Element-Steine → Spruchrolle oder Bannstein */
+    mgH = B && S.step === 'build' && S.btab === 'magie' && typeof magiePanel === 'function' ? tafel('Magie', magiePanel) : '',
     /* gelbe Zahl am Armeelager: Gegenstände im Lager und Charaktere ohne Regiment */
     TN = {
       units: op.length,
       ench: nReady(enH),
+      /* gelbe Zahl an Magie: Arkan im Lager */
+      magie: typeof isArkan === 'function' ? S.stash.filter(isArkan).length : 0,
       gear: S.stash.filter(x => x.type === 'rel').length + allCh().filter(ch => !CHR[ch.c].free && !chHost(ch)).length
     };
   $('btabs').innerHTML =
@@ -412,18 +416,20 @@ function renderTabs(B, op) {
       ? [
           ['units', 'Truppen'],
           ['ench', 'Alchemie'],
+          ['magie', 'Magie'],
           ['gear', 'Armeelager']
         ]
+          .filter(([k]) => k !== 'magie' || typeof magiePanel === 'function')
           .map(
             ([k, n]) =>
               `<button class="${S.btab === k ? 'on' : ''}" data-a="btab" data-v="${k}">${n}${TN[k] ? `<b class="tbn">${TN[k]}</b>` : ''}</button>`
           )
           .join('')
       : '';
-  $('offP').innerHTML = B && S.step === 'build' && S.btab === 'ench' ? enH : grH;
+  $('offP').innerHTML = B && S.step === 'build' && S.btab === 'ench' ? enH : S.btab === 'magie' ? mgH : grH;
   /* Bildstreifen und Farben des Reiters (42-tabscene.js) */
   if (typeof tabScene === 'function') tabScene();
-  if ((S.btab === 'ench' || S.btab === 'gear') && S.step === 'build') op = [];
+  if ((S.btab === 'ench' || S.btab === 'gear' || S.btab === 'magie') && S.step === 'build') op = [];
   /* Filter über der Liste: Bauen / Kombinieren – kurze Liste statt langer Seite */
   const OK = { b: /<span>(Bauen|Beschwören|Anwerben)/, k: /<span>Kombinieren/ },
     ocnt = k => op.filter(x => OK[k].test(x)).length,

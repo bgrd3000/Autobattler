@@ -37,9 +37,9 @@
         for (const b of ['F', 'I', 'R', 'D'])
           if (!(f(w, 2, [st(r), st(r)]).fx[k] > f(w, 2, [st(b), st(b)]).fx[k])) chk(false, `${RES[r].n} ×2 schwächer als ${RES[b].n} ×2 in ${RES[w].n}`);
     chk(true, 'zwei seltene Steine schlagen zwei Grundsteine auf dem Hauptwert (Waffe, Rüstung, Banner)');
-    const tt = f('a', 2, [st('X'), st('X')]), tf = f('a', 2, [st('F'), st('F')]);
-    chk(tt.fx.aura.atk > tf.fx.aura.atk && tt.tr.hunt && /Regiment des Trägers: Hetzjagd/.test(forgeDesc(forgeDef(fgKey('a', 2, [st('X'), st('X')], -1)))), 'Talisman aus Arkan + Tod + Tod: mehr Aura als Feuer + Feuer, Hetzjagd im Text (' + Math.round(tt.fx.aura.atk) + ' gegen ' + Math.round(tf.fx.aura.atk) + ')');
-    const ch = { c: Object.keys(CHR)[0], q: 1, eq: { t: { r: forgeDef(fgKey('a', 2, [st('X'), st('X')], -1)), q: 2 } } };
+    const tt = f('c', 2, [st('X'), st('X')]), tf = f('c', 2, [st('F'), st('F')]);
+    chk(tt.fx.aura.atk > tf.fx.aura.atk && tt.tr.hunt && /Regiment des Trägers: Hetzjagd/.test(forgeDesc(forgeDef(fgKey('c', 2, [st('X'), st('X')], -1)))), 'Talisman aus Knochen + Tod + Tod: mehr Aura als Feuer + Feuer, Hetzjagd im Text (' + Math.round(tt.fx.aura.atk) + ' gegen ' + Math.round(tf.fx.aura.atk) + ')');
+    const ch = { c: Object.keys(CHR)[0], q: 1, eq: { t: { r: forgeDef(fgKey('c', 2, [st('X'), st('X')], -1)), q: 2 } } };
     chk(chFx(ch).tr && chFx(ch).tr.hunt === 5, 'Talisman: Fähigkeit des seltenen Steins wirkt auf das Regiment des Trägers');
     const q1 = f('k', 3, [st('F', 1), st('F', 1), st('F', 1)]).fx.atkP, q4 = f('k', 3, [st('F', 4), st('F', 4), st('F', 4)]).fx.atkP;
     chk(q4 > 4 * q1, 'Güte 4 gegen Güte 1: mehr als viermal so stark (' + Math.round(q1 * 100) + ' gegen ' + Math.round(q4 * 100) + ' %)');
@@ -63,8 +63,9 @@
   /* Formen */
   o = forgeMake([st('u', 2), st('I', 2), st('I', 1)], L);
   chk(RELI[o.R.r].use && RELI[o.R.r].use.k === 'heal' && RELI[o.R.r].use.v > 0, 'Kräuter + Wasser: Heiltrank');
-  o = forgeMake([st('a', 1), st('F', 1)], L);
-  chk(slotOf(o.R.r) === 't' && /Aura/.test(relDescQ(o.R.r, 3)), 'Arkan: Talisman mit Aura');
+  o = forgeMake([st('c', 1), st('F', 1)], L);
+  chk(slotOf(o.R.r) === 't' && /Aura/.test(relDescQ(o.R.r, 3)), 'Knochen: Talisman mit Aura (seit 12.12.)');
+  chk(!isForm(st('a', 3)) && !forgeOk([st('a', 3), st('F', 1)]), 'Arkan ist kein Werkstoff mehr (gehört der Magie)');
   o = forgeMake([st('s', 1), st('D', 2)], L);
   chk(slotOf(o.R.r) === 'b' && RELI[o.R.r].fx.ld > 2, 'Silber: Banner mit Standhaftigkeit');
 
@@ -76,7 +77,7 @@
     const all = FORMK.flatMap(w => [1, 2, 3, 4, 5, 6].map(q => nm(w, q)));
     chk(!all.some(n => FORMK.some(w => (GRN[w] || []).some(g => n.includes(g)))), 'kein Name nach dem Werkstoff (z. B. ' + nm('t', 1) + ', ' + nm('s', 4) + ')');
     chk(FORMK.every(w => new Set([1, 2, 3, 4, 5, 6].map(q => nm(w, q))).size === 6), 'jede Güte des Werkstoffs ein eigener Name');
-    chk(nm('s', 1) === 'Glühender Wimpel' && nm('s', 4) === 'Glühende Standarte' && nm('a', 2) === 'Glühendes Amulett', 'Beiwort folgt dem Geschlecht');
+    chk(nm('s', 1) === 'Glühender Wimpel' && nm('s', 4) === 'Glühende Standarte' && nm('c', 2) === 'Glühendes Amulett', 'Beiwort folgt dem Geschlecht');
   }
 
   /* Kennungen entstehen bei Bedarf (Spielstand, Mehrspieler) */
@@ -155,41 +156,21 @@
   /* Draft-Wert: Element-Stein mit Werkstoff im Lager so viel wert wie ein Einheiten-Stein mit Partner */
   chk(itemVal(st('F'), {}, [st('k', 1)], 'zw') >= 4.5 && itemVal(st('L'), {}, [st('k', 1)], 'zw') > itemVal(st('F'), {}, [st('k', 1)], 'zw'), 'KI: Element-Stein mit Werkstoff ≥ 4,5, seltener mehr');
 
-  /* 1.12.: Luft gibt Tempo, Werkstoff Güte 6 bei Arkan und Kräuter verdoppelt */
+  /* 1.12.: Luft gibt Tempo, Werkstoff Güte 6 bei Talisman (seit 12.12. Knochen) und Kräuter verdoppelt */
   {
     const a = RELI[forgeDef(fgKey('k', 1, [st('B', 1)], -1))];
     chk(near(a.fx.spdP, FORGE.base.b.v.spd * FORGE.qb[0] * fgM(1)) && FORGE.base.b.v.spd > 0.19, 'Luft: +20 % Tempo je Basis (' + a.fx.spdP + ')');
-    const t5 = RELI[forgeDef(fgKey('a', 5, [st('F', 2)], -1))].fx.aura, t6 = RELI[forgeDef(fgKey('a', 6, [st('F', 2)], -1))].fx.aura;
+    const t5 = RELI[forgeDef(fgKey('c', 5, [st('F', 2)], -1))].fx.aura, t6 = RELI[forgeDef(fgKey('c', 6, [st('F', 2)], -1))].fx.aura;
     const k = Object.keys(t6)[0];
-    chk(k && t6[k] > t5[k] * 1.9, 'Arkan Güte 6: Aura doppelt (' + t5[k] + ' → ' + t6[k] + ')');
+    chk(k && t6[k] > t5[k] * 1.9, 'Knochen Güte 6: Aura doppelt (' + t5[k] + ' → ' + t6[k] + ')');
     const p5 = RELI[forgeDef(fgKey('u', 5, [st('I', 2)], -1))].use, p6 = RELI[forgeDef(fgKey('u', 6, [st('I', 2)], -1))].use;
     chk(p6.v >= p5.v * 2 - 1, 'Kräuter Güte 6: Trank doppelt (' + p5.v + ' → ' + p6.v + ')');
   }
-  /* 9.12.: Wesen-Rezept – Arkan + genau die Steine des Rezepts, alle ab Güte FORGE.wesenQ */
+  /* 12.12.: Wesen ruft nur noch die Magie (Bannstein, t_magie.js) – die Schmiede macht keine Wesen mehr */
   {
-    const kU = Object.keys(WESENREZ).find(k => k.length === 2);
-    const mk = q => [st('a', 5), ...[...kU].map(e => st(e.toUpperCase(), q))];
-    const us = [], o = forgeMake(mk(FORGE.wesenQ), [], us, []);
-    chk(o && o.art && /Wesen-Rezept/.test(o.d) && us.length === 1 && us[0].t === wesenVon(kU), 'Wesen-Rezept gibt das Wesen (' + (o && o.n) + ')');
-    const L2 = [], o2 = forgeMake(mk(FORGE.wesenQ - 1), L2, [], []);
-    chk(o2 && !o2.art && o2.R.type === 'rel' && /Ein Wesen regt sich/.test(o2.d), 'Steine zu schwach: Gegenstand mit Hinweis');
-    chk(forgeWesen(st('a', 3), [st('F', 3)]) === null && forgeWesen(st('k', 3), mk(3).slice(1)) === null, 'ein Stein oder andere Form: kein Wesen');
-    chk(forgeWesen(st('a', 3), [...mk(3).slice(1), st('F', 3), st('F', 3)].slice(0, 4)) === null, 'mehr Steine als das Rezept: kein Wesen');
-  }
-  /* 11.12.: einfache Beschwörung – Arkan + zwei gleiche Grundsteine jeder Güte → Stufe-2-Wesen ihres Elements (WESENGLEICH) */
-  {
-    const soll = { F: 'Feuerelementar', I: 'Flutgolem', B: 'Sturmgeist', R: 'Waldhüter', D: 'Nachtmahr' };
-    for (const [K, n] of Object.entries(soll)) {
-      const us = [], o = forgeMake([st('a', 2), st(K, 1), st(K, 1)], [], us, []);
-      chk(o && us.length === 1 && U[us[0].t].n === n && U[us[0].t].tier === 2, 'Arkanum + 2× ' + RES[K].n + ' (Güte 1) → ' + n + ' (' + (o && o.n) + ')');
-    }
-    chk(!wesenGleich('ll') && !wesenGleich('fi') && !wesenGleich('fff') && wesenVon('fff') === CREC.f2, 'seltene Steine, gemischte und drei gleiche: keine einfache Beschwörung (drei Feuer bleibt Rezept)');
-    chk(forgeWesen(st('k', 3), [st('F', 1), st('F', 1)]) === null, 'nur mit Arkan');
-    const u1 = [], u5 = [];
-    forgeMake([st('a', 2), st('F', 1), st('F', 1)], [], u1, []);
-    forgeMake([st('a', 2), st('F', 5), st('F', 5)], [], u5, []);
-    chk(u5[0].q > u1[0].q, 'höhere Steingüte gibt dem Wesen mehr Güte (' + u1[0].q + ' → ' + u5[0].q + ')');
-    chk(FORGE.wesenQ === 2 && forgePlan([st('a', 2), st('I', 2), st('B', 2)]).wesen, 'feste Rezepte ab Güte 2 (Wasser + Luft = Sturmgeist)');
+    const us = [], o = forgeMake([st('c', 2), st('F', 1), st('F', 1)], [], us, []);
+    chk(o && !us.length && o.R.type === 'rel', 'Schmiede: zwei gleiche Grundsteine geben kein Wesen mehr');
+    chk(typeof forgeWesen === 'undefined' && wesenGleich('ff') && !wesenGleich('fi') && wesenVon('fff') === CREC.f2, 'Wesen-Tabellen bleiben für die Magie');
   }
 
   /* 9.12.: Steinpaare – zwei verschiedene Grundsteine, Fähigkeit nach Wahl; Stärke nach dem schwächeren */
@@ -219,9 +200,9 @@
   {
     const t1 = Object.keys(U).find(t => U[t].fac === 'zw' && U[t].tier === 1), gc = Object.keys(CHR).find(c => !CHR[c].free);
     const us = [{ uid: 1, t: t1, s: 1, b: {}, f: 0 }], ch = { id: 9, c: gc, lv: CHLV, q: 2 };
-    const ai = { fac: 'zw', stash: [st('a', 2), st('F', 1), st('I', 1)], chr: [ch] };
+    const ai = { fac: 'zw', stash: [st('c', 2), st('F', 1), st('I', 1)], chr: [ch] };
     aiForge(ai, us, 6);
-    chk(ch.eq && ch.eq.t && /^fxa/.test(ch.eq.t.r), 'KI schmiedet Talisman für den Charakter');
+    chk(ch.eq && ch.eq.t && /^fxc/.test(ch.eq.t.r), 'KI schmiedet Talisman (Knochen) für den Charakter');
     const ai2 = { fac: 'zw', stash: [st('k', 3), st('F', 1)], chr: [] }, us2 = [{ uid: 2, t: t1, s: 1, b: {}, f: 0 }];
     aiForge(ai2, us2, 1);
     chk(!eqOf(us2[0]).w && ai2.stash.length === 2, 'KI wartet früh mit 1 Stein für 3 Plätze');
@@ -236,7 +217,7 @@
     chk(fgFund(fgParse(a), RELI[a]) !== fgFund(fgParse(b), RELI[b]), 'Werkstoff Güte 6 hat ein prächtigeres Bild als Güte 2');
     chk(['k', 't', 's', 'a', 'u'].every(w => Object.keys(EL).filter(e => e.length === 1).every(e => FGSPR.m[w][e] && FGSPR.m[w][e].length === 6)), 'jede Form hat für jeden Stein sechs Bilder');
     /* 4.12. (Florens: „jede Gütestufe pro Grundstein ein eigenes Icon"): je Werkstoff und Stein sechs verschiedene Bilder, eins je Güte */
-    chk(['k', 't', 's', 'a', 'u'].every(w => ['f', 'i', 'z'].every(e => new Set([1, 2, 3, 4, 5, 6].map(q => fgFund(fgParse(forgeDef('fx' + w + q + '_' + e.toUpperCase() + '1')), RELI[forgeDef('fx' + w + q + '_' + e.toUpperCase() + '1')]))).size === 6)), 'jede Güte des Werkstoffs hat ein eigenes Bild');
+    chk(['k', 't', 's', 'c', 'u'].every(w => ['f', 'i', 'z'].every(e => new Set([1, 2, 3, 4, 5, 6].map(q => fgFund(fgParse(forgeDef('fx' + w + q + '_' + e.toUpperCase() + '1')), RELI[forgeDef('fx' + w + q + '_' + e.toUpperCase() + '1')]))).size === 6)), 'jede Güte des Werkstoffs hat ein eigenes Bild');
   }
 
   /* 4.12. (Florens: „Einige Gegenstände … haben kein Symbol"): jeder Gegenstand ohne Bild im Sammelbild bekommt eines aus dem Fundus */

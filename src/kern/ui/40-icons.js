@@ -334,6 +334,8 @@ const icRef = ic => (ic.startsWith('u-') ? ic : 'ic-' + ic);
 const relSVG = (ic, c, id, q) => {
   /* geschmiedete Gegenstände: Bild aus Form und Steinen (40-forgeicons.js) */
   if (typeof id === 'string' && id.startsWith('fx') && typeof forgeSVG === 'function') return forgeSVG(id, q);
+  /* Magie: Spruchrolle oder Bannstein (42-magie.js) */
+  if (typeof id === 'string' && id.startsWith('mg') && typeof magSVG === 'function') return magSVG(id, q);
   const k = id != null && typeof ISPR !== 'undefined' ? ISPR.m[id] : null;
   if (k == null) {
     /* ohne Bild im Sammelbild: Bild aus dem Fundus nach Art und Farbe (40-forgeicons.js), sonst Zeichen */

@@ -54,8 +54,14 @@ SZENEN = {
 SZENEN['strategie'] = ("__start(window.__VOLK); autoDraft(); __k('go', 'deploy'); autoPlace(); S.stratM = true; render(); __zu();", None, 1200)
 SZENEN['alchemie'] = ("__start(window.__VOLK); autoDraft(); S.btab = 'ench'; render(); __zu();", None, 800)
 SZENEN['armeelager'] = ("__start(window.__VOLK); autoDraft(); S.btab = 'gear'; render(); __zu();", None, 800)
+# Reiter Magie (42-magie.js, 12.12.): Lager mit Arkan und Element-Steinen; leer, gefüllter Kreis, Ergebnis und Fehlschlag
+MAGIE_LAGER = "S.stash.push({type:'st',k:'a',q:4},{type:'st',k:'a',q:2},...['F','F','Z','L','D','I'].map(k => ({type:'st',k,q:2})));"
+SZENEN['magie'] = ("__start(window.__VOLK); autoDraft(); " + MAGIE_LAGER + " S.btab = 'magie'; render(); __zu();", None, 800)
+SZENEN['magie_kreis'] = ("__start(window.__VOLK); autoDraft(); " + MAGIE_LAGER + " S.btab = 'magie'; render(); const L = S.stash.length; [L-8, L-6, L-5, L-4].forEach(i => __k('mgPick', i)); render(); __zu();", None, 800)
+SZENEN['magie_ergebnis'] = ("__start(window.__VOLK); autoDraft(); " + MAGIE_LAGER + " S.btab = 'magie'; render(); const L = S.stash.length; [L-8, L-6, L-5, L-4].forEach(i => __k('mgPick', i)); __k('mgGo'); render(); __zu();", None, 800)
+SZENEN['magie_fehl'] = ("__start(window.__VOLK); autoDraft(); " + MAGIE_LAGER + " S.btab = 'magie'; render(); const L = S.stash.length; [L-7, L-3, L-2].forEach(i => __k('mgPick', i)); __k('mgGo'); render(); __zu();", None, 800)
 # nur der Bildstreifen beim Rüsten (Kulisse des Volkes, claude/kulissen-detail.md) – am PC mit BREITE=1920 DPR=1
-for _n, _t in (('streifen', 'units'), ('streifen_alchemie', 'ench'), ('streifen_lager', 'gear')):
+for _n, _t in (('streifen', 'units'), ('streifen_alchemie', 'ench'), ('streifen_lager', 'gear'), ('streifen_magie', 'magie')):
     SZENEN[_n] = (f"__start(window.__VOLK); autoDraft(); S.btab = '{_t}'; render(); __zu(); scrollTo(0, 0);", '#tabScene', 900)
 # Leisten, die beim Scrollen stehen bleiben müssen (sticky/fest), wenn sie oben sichtbar sind
 STEHEND = ['#steps', '#btabs', '#navb']

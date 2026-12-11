@@ -371,6 +371,7 @@ function startRound() {
   S.picks = dr ? DRP * DRS : 0;
   S.dr = { p: 0, packs: [], pk: 0 };
   S.alcOut = null;
+  S.mgOut = null;
   S.wx = S.mp ? S.mpWx || 'klar' : rollWx();
   S.phase = 'build';
   S.step = 'draft';

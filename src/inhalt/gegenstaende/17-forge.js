@@ -8,8 +8,8 @@
    · Güte 6: zusätzliche Sonderfähigkeit des Steins bzw. der Form (zählt nicht weiter zur Güte).
    · Steinpaare: zwei verschiedene Grundsteine geben eine Fähigkeit zur Wahl (17-paare.js; Wahl in der Kennung ~<0–2>).
    · Artefakte nur über feste Rezepte (17-secret.js, kein Zufall mehr – Florens, 9.12., „40 Geheimrezepte + 9 neue");
-     Elementarwesen über feste Wesen-Rezepte: Arkan + genau die Steine des Rezepts, alle ab Güte FORGE.wesenQ
-     (Florens, 9.12., „Feste Wesen-Rezepte"). Doc claude/schmiede-rezepte.md.
+     Doc claude/schmiede-rezepte.md. Arkan ist seit 12.12. kein Werkstoff mehr: Wesen und Sprüche entstehen im Reiter Magie
+     (18-magie.js, claude/magie-reiter.md), Talismane aus Knochen.
    Gegenstände heißen fx…; ihre Einträge in RELI/RS entstehen bei Bedarf (forgeDef) und tragen exakte Werte (R.fx),
    die 17-gear.js ohne Gütefaktor übernimmt. Kennung: fx<Werkstoff><Güte>_<Stein><Güte>…[~<Paar-Wahl>][!<Artefakt>] */
 
@@ -33,10 +33,7 @@ const FORGE = {
   /* Basis je Stein nach Güte 1–5 (3.12., vorher 1 + 0,5 je Stufe): Grundsteine, seltene Steine (Hauptwert der Form) */
   qb: [0.5, 1, 1.8, 2.5, 3.3],
   qr: [1, 1.5, 2.1, 2.8, 3.6],
-  gdiv: 30,
-  /* Elementarwesen aus der Schmiede: Arkan + genau die Steine eines Wesen-Rezepts (WESENREZ, 15-alchemy.js), alle ab dieser Güte
-     (11.12. von 3 auf 2 – Florens: „Beides“, claude/wesen-einfach.md) */
-  wesenQ: 2
+  gdiv: 30
 };
 /* Wert einer Basis je Größe (für den Werkstoff, Talisman-Aura und Trank) */
 const FGU = { atk: 0.35, hp: 0.32, arm: 2.6, ini: 1.7, ld: 4, heal: 1 };
@@ -148,20 +145,23 @@ function forgeDef(id) {
   RS[id] = {};
   return id;
 }
-/* Kennungen fx… entstehen beim ersten Zugriff (gespeicherte Spielstände, Mehrspieler, Kampf) */
+/* Kennungen entstehen beim ersten Zugriff (gespeicherte Spielstände, Mehrspieler, Kampf): je Vorsilbe (zwei Buchstaben)
+   eine Funktion, die den Eintrag anlegt und die Kennung (oder null) zurückgibt – fx Schmiede, mg Magie (18-magie.js) */
+const RELIDEF = { fx: id => forgeDef(id) };
 {
-  const lazy = (obj, mk) =>
-    Object.setPrototypeOf(
-      obj,
-      new Proxy(
-        {},
-        {
-          /* andere Schlüssel wie bei einem gewöhnlichen Objekt (hasOwnProperty, toString …) */
-          get: (t, k) => (typeof k === 'string' && k.startsWith('fx') ? (forgeDef(k) ? mk(k) : undefined) : Reflect.get(Object.prototype, k)),
-          has: (t, k) => (typeof k === 'string' && k.startsWith('fx') ? !!forgeDef(k) : k in Object.prototype)
-        }
-      )
-    );
+  const def = k => typeof k === 'string' && RELIDEF[k.slice(0, 2)],
+    lazy = (obj, mk) =>
+      Object.setPrototypeOf(
+        obj,
+        new Proxy(
+          {},
+          {
+            /* andere Schlüssel wie bei einem gewöhnlichen Objekt (hasOwnProperty, toString …) */
+            get: (t, k) => (def(k) ? (def(k)(k) ? mk(k) : undefined) : Reflect.get(Object.prototype, k)),
+            has: (t, k) => (def(k) ? !!def(k)(k) : k in Object.prototype)
+          }
+        )
+      );
   lazy(RELI, k => RELI[k]);
   lazy(RS, k => RS[k]);
 }
@@ -176,25 +176,12 @@ function forgeOk(stones) {
   return w.length === 1 && e.length >= 1 && e.length + w.length === stones.length && e.length <= forgeSlots(w[0]);
 }
 const forgeSlots = w => Math.min(FORGE.slots, Math.max(1, stQ(w)));
-/* Wesen-Rezept (WESENREZ, 15-alchemy.js): Arkan + genau diese 2–3 Element-Steine, alle ab Güte FORGE.wesenQ → Schlüssel, sonst null.
-   Dazu die einfache Beschwörung (WESENGLEICH): Arkan + zwei gleiche Grundsteine, jede Güte ab WESENGLEICH.minQ.
-   Elementarwesen gibt es nur noch so (Florens, 9.12., „Feste Wesen-Rezepte"; vorher als Zufall eines Artefakts) */
-function forgeWesen(w, es) {
-  if (!w || w.k !== 'a' || es.length < 2 || es.length > 3) return null;
-  const k = essKey(es.map(st => RES[st.k].el).join('')),
-    t = k.length === es.length ? wesenVon(k) : null;
-  if (!t) return null;
-  const minQ = wesenMinQ(k);
-  return { k, ok: es.every(st => stQ(st) >= minQ), t, minQ };
-}
 /* Was beim Schmieden entsteht – ohne etwas zu verbrauchen (Vorschau in der Fassung, 42-forge-wahl.js; und forgeMake).
-   pw = Wahl der Paar-Fähigkeit. → { wesen } | { id, q, rez, rezSchwach, paar } */
+   pw = Wahl der Paar-Fähigkeit. → { id, q, rez, rezSchwach, paar }. Elementarwesen entstehen seit 12.12. im Reiter Magie (18-magie.js). */
 function forgePlan(stones, pw) {
   const w = stones.find(isForm),
     es = stones.filter(isElSt);
   if (!w || !es.length) return null;
-  const ws = forgeWesen(w, es);
-  if (ws && ws.ok) return { wesen: ws };
   const els = es.map(st => [RES[st.k].el, Math.min(6, stQ(st))]),
     G = fgG(els),
     /* Rezept-Artefakt (17-secret.js): gelingt immer, wenn alle Steine die Mindestgüte haben */
@@ -202,16 +189,11 @@ function forgePlan(stones, pw) {
     art = rz && rz.ok ? SECA + rz.i : -1,
     pr = typeof paarVon === 'function' ? paarVon(w.k, els) : null,
     id = forgeDef(fgKey(w.k, stQ(w), es, art, pr ? pw | 0 : 0));
-  return { id, G, q: Math.min(6, art >= 0 ? 6 : fgRarQ(G)), rez: rz && rz.ok ? rz.i : -1, rezSchwach: rz && !rz.ok ? rz.i : -1, paar: pr, wesenSchwach: ws };
+  return { id, G, q: Math.min(6, art >= 0 ? 6 : fgRarQ(G)), rez: rz && rz.ok ? rz.i : -1, rezSchwach: rz && !rz.ok ? rz.i : -1, paar: pr };
 }
 function forgeMake(stones, stash, units, chr, pw) {
   const P = forgePlan(stones, pw);
   if (!P) return null;
-  /* Elementarwesen */
-  if (P.wesen && units && chr) {
-    const o = wesenMake(P.wesen.t, units, Math.min(6, 2 + Math.round(stones.filter(isElSt).reduce((a, st) => a + stQ(st), 0) / 3)));
-    if (o) return Object.assign(o, { art: true, d: '✦ Wesen-Rezept · ' + o.d });
-  }
   if (!P.id) return null;
   const rz = P.rez >= 0 ? P.rez : P.rezSchwach;
   stash.push({ type: 'rel', r: P.id, q: P.q });
@@ -220,7 +202,7 @@ function forgeMake(stones, stash, units, chr, pw) {
     n: RELI[P.id].n,
     d: `${P.rez >= 0 ? '✦✦ Artefakt · ' : ''}${SLN[slotOf(P.id)]} · Güte ${P.G} · ${relDescQ(P.id, P.q)}${
       P.rezSchwach >= 0 ? ` · Die Steine glühen auf – das Rezept stimmt, aber jeder Stein braucht mindestens Güte ${SECQ}.` : ''
-    }${P.wesenSchwach && !P.wesenSchwach.ok ? ` · Ein Wesen regt sich – das Rezept stimmt, aber jeder Stein braucht mindestens Güte ${P.wesenSchwach.minQ}.` : ''}`,
+    }`,
     q: P.q,
     art: P.rez >= 0,
     secret: rz >= 0 ? { i: rz, hit: P.rez >= 0 } : null

@@ -9,6 +9,7 @@
      bilder = Bild je Element im Sammelbild der Schmiede (_ = Grundbild)
    kraefte = Fähigkeiten, an denen man den Platz eines Gegenstands ohne festen Platz erkennt (slotOf)
    bildform = Werkstoff, dessen Bilder die Gruppe zeigt, wenn sie keinen eigenen hat
+   traeger 'magier' (Zauber, 18-magie.js): nur Magier-Charaktere und Magier-Regimenter haben diesen Platz (magSlot)
    Neue Gruppe: Block anhängen – die Reihenfolge hier ist die Reihenfolge der Plätze im Spiel. */
 regGruppe('b', {
   n: 'Banner', zeichen: '⚑', traeger: 'regiment',
@@ -45,7 +46,8 @@ regGruppe('w', {
 });
 regGruppe('t', {
   n: 'Talisman', zeichen: '✧', traeger: 'charakter',
-  werkstoff: 'a', ziffer: ['2', '7'],
+  /* aus Knochen seit 12.12. (Florens, Karte: „Nein, Talisman aus Knochen“) – Arkan gehört dem Reiter Magie (18-magie.js) */
+  werkstoff: 'c', ziffer: ['2', '7'],
   schmiede: {
     main: 'atk', ic: 'u-star', g6: {  }, x2: 'aura',
     fn: [['Glücksbringer', 'm'], ['Amulett', 'n'], ['Talisman', 'm'], ['Zauberreif', 'm'], ['Seherauge', 'n'], ['Weisenkrone', 'f']]
@@ -68,4 +70,8 @@ regGruppe('c', {
   },
   bilder: { _: 0 },
   stimmen: ['Hoffentlich schmeckt es nicht so, wie es riecht.', 'Für den Notfall.']
+});
+regGruppe('m', {
+  n: 'Zauber', zeichen: '✶', traeger: 'magier',
+  stimmen: ['Die Worte sitzen. Jetzt brauche ich nur noch einen Feind.', 'Ich habe die Zeichen dreimal geprüft.', 'Wehe dem, der als Erster vor mir steht.']
 });

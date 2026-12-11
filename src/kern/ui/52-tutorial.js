@@ -121,7 +121,7 @@ const TUTC = [
         h: 'Alchemie',
         el: '#offP',
         t: () =>
-          'Zum <b>Schmieden</b> legst du einen Werkstoff und Element-Steine in die Fassungen: <b>Kristall</b> wird eine Waffe, <b>Stein</b> eine Rüstung, <b>Silber</b> ein Banner, <b>Arkan</b> ein Talisman, <b>Kräuter</b> ein Trank. Die Güte des Werkstoffs öffnet die Plätze (bis 5). Feuer, Wasser, Erde, Luft und Dunkelheit geben Werte, seltene Steine mehr Werte und dazu Fähigkeiten – einfache Steine der Güte 1 geben wenig, gute Steine viel. Verbinden lässt sich nur ein Werkstoff mit mindestens einem Element-Stein; Element-Steine allein oder mehrere Werkstoffe ergeben nichts. Zwei verschiedene Grundsteine ergeben eine <b>Fähigkeit nach Wahl</b> – du wählst beim Schmieden eine von drei und siehst vorher, was entsteht. <b>Artefakte</b> gibt es nur aus Rezepten: ganz bestimmte Mischungen ergeben immer ein einmaliges Artefakt, Elementarwesen entstehen aus Arkan und den Steinen ihres Rezepts. Das <b>Rezeptbuch</b> merkt sich alles.'
+          'Zum <b>Schmieden</b> legst du einen Werkstoff und Element-Steine in die Fassungen: <b>Kristall</b> wird eine Waffe, <b>Stein</b> eine Rüstung, <b>Silber</b> ein Banner, <b>Knochen</b> ein Talisman, <b>Kräuter</b> ein Trank. Die Güte des Werkstoffs öffnet die Plätze (bis 5). Feuer, Wasser, Erde, Luft und Dunkelheit geben Werte, seltene Steine mehr Werte und dazu Fähigkeiten – einfache Steine der Güte 1 geben wenig, gute Steine viel. Verbinden lässt sich nur ein Werkstoff mit mindestens einem Element-Stein; Element-Steine allein oder mehrere Werkstoffe ergeben nichts. Zwei verschiedene Grundsteine ergeben eine <b>Fähigkeit nach Wahl</b> – du wählst beim Schmieden eine von drei und siehst vorher, was entsteht. <b>Artefakte</b> gibt es nur aus Rezepten: ganz bestimmte Mischungen ergeben immer ein einmaliges Artefakt. <b>Arkan</b> gehört in den Reiter <b>Magie</b>: Mit Element-Steinen im Bannkreis wird daraus eine Spruchrolle oder ein Bannstein, der ein Wesen ruft. Dort zählt die genaue Mischung, und manche Steine verpuffen zusammen. Beides tragen nur Magier.'
       },
       {
         h: 'Je seltener, desto besser',
@@ -163,7 +163,7 @@ const TUTC = [
         h: 'Was die Plätze tun',
         el: '#offP',
         t: () =>
-          'Banner, Rüstung und Waffe stärken ihr Regiment – und man sieht sie in der Schlacht. Angriff und LP geben sie in Prozent, sie lohnen sich also auch bei großen Regimentern. Ein <b>Talisman</b> wirkt als Aura auf alle Regimenter in der Nähe. Ein <b>Trank oder Zauber</b> wirkt im passenden Moment von selbst – gute Kräuter auch zwei- oder dreimal je Schlacht. Seltene Steine und Paare von Grundsteinen geben eigene Zauber wie Kettenblitz oder Feuersturm und eigene Tränke wie Klingengift oder den Zeittrank.'
+          'Banner, Rüstung und Waffe stärken ihr Regiment – und man sieht sie in der Schlacht. Angriff und LP geben sie in Prozent, sie lohnen sich also auch bei großen Regimentern. Ein <b>Talisman</b> wirkt als Aura auf alle Regimenter in der Nähe. Ein <b>Trank</b> wirkt im passenden Moment von selbst – gute Kräuter auch zwei- oder dreimal je Schlacht. Seltene Steine und Paare von Grundsteinen geben eigene Tränke wie Klingengift oder den Zeittrank. Zauber wie Kettenblitz oder Feuersturm schreiben Magier im Reiter Magie.'
       }
     ]
   },
