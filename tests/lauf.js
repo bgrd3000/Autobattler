@@ -18,7 +18,7 @@ globalThis.setInterval=()=>0;globalThis.clearInterval=()=>0;globalThis.setTimeou
    zufällig ins Pack, nach Siegen und auf besonderen Feldern; damit die übrigen Tests nicht zufällig scheitern, sind diese
    Funde im Testlauf aus. t_heroes.js stellt sie wieder her. Ebenso neutrale Heere und Boss-Schlachten. */
 const HOFF =
-  "const HEROQ0 = typeof HEROQ !== 'undefined' ? { ...HEROQ } : {}; if (typeof HEROQ !== 'undefined') Object.assign(HEROQ, { pack: 0, rec: 0, win: 0, spec: 0 }); const EVQ0 = typeof EVQ !== 'undefined' ? { ...EVQ } : {}; if (typeof EVQ !== 'undefined') EVQ.p = 0; if (typeof TMQ !== 'undefined') TMQ.win = 0; if (typeof GLQ !== 'undefined') GLQ.scar = 0; if (typeof NEUQ !== 'undefined') NEUQ.p = 0; if (typeof BOSSQ !== 'undefined') BOSSQ.on = 0;";
+  "const HEROQ0 = typeof HEROQ !== 'undefined' ? { ...HEROQ } : {}; if (typeof HEROQ !== 'undefined') Object.assign(HEROQ, { pack: 0, rec: 0, win: 0, spec: 0 }); const EVQ0 = typeof EVQ !== 'undefined' ? { ...EVQ } : {}; if (typeof EVQ !== 'undefined') EVQ.p = 0; if (typeof TMQ !== 'undefined') TMQ.win = 0; if (typeof GLQ !== 'undefined') GLQ.scar = 0; if (typeof NEUQ !== 'undefined') NEUQ.p = 0; if (typeof BOSSQ !== 'undefined') BOSSQ.on = 0; if (typeof KOMPQ !== 'undefined') KOMPQ.aus = 1;";
 
 /* Saat je Datei: Standard 1, gemischt mit dem Dateinamen (jede Datei bekommt ihre eigene, feste Folge) */
 const SAAT = process.env.SAAT || '1';

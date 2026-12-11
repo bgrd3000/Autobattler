@@ -140,3 +140,7 @@
 .kab {
   padding: 0 4px;
 }
+/* gesperrte Völker stehen am Ende (facReihe): der erste beginnt eine neue Reihe */
+.facs > .facc:not(.dim) + .facc.dim {
+  grid-column-start: 1;
+}

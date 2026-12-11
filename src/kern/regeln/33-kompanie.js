@@ -12,7 +12,8 @@
    - Meilensteine (Register KMEIL): schalten Völker und Helden frei (inhalt/feldzug/33-kompanie-meilensteine.js).
      Was kein Meilenstein sperrt, ist immer offen.
    Oberfläche: kern/ui/44-kompanie.js. Hier kein HTML. */
-const KOMPQ = { key: 'kampagne.kompanie', schlacht: 2, sieg: 3, troph: 1, rekord: 2, kosten: [10, 25, 50] };
+/* aus = 1: Kompanie ruht (Testlauf, tests/lauf.js; t_kompanie.js schaltet sie wieder an) */
+const KOMPQ = { aus: 0, key: 'kampagne.kompanie', schlacht: 2, sieg: 3, troph: 1, rekord: 2, kosten: [10, 25, 50] };
 const KTAL = {},
   KZWEIG = {},
   KMEIL = {},
@@ -43,6 +44,7 @@ const kompOn = () =>
   !!(
     typeof S !== 'undefined' &&
     S &&
+    !KOMPQ.aus &&
     !S.mp &&
     typeof SERVER === 'undefined' &&
     typeof localStorage !== 'undefined' &&
@@ -101,6 +103,10 @@ function facZu(f) {
   if (!M) return '';
   const offen = ((S.cfg && S.cfg.facs) || FK).filter(x => FAC[x] && !kompSperre('volk', x));
   return offen.length ? M.d : '';
+}
+/* Reihenfolge der Volkswahl: freie Völker zuerst, gesperrte alle zusammen unten (Florens, 11.12., 23:08) */
+function facReihe() {
+  return FK.filter(f => !facZu(f)).concat(FK.filter(f => facZu(f)));
 }
 /* Held frei? (33-heroes.js heroFree) */
 function heroOffen(c) {

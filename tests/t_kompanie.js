@@ -4,9 +4,10 @@ const click=(a,v)=>CLICK({target:{closest:()=>({dataset:{a,v}})}});
 const chk=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
 // ohne Speicher (Testlauf, Server): alles ruht
 cfgStore({n:4,nb:0,lives:3,rek:0,facs:FK.slice(),seat:[],army:'T'});newRun();
-chk(!kompOn()&&facZu('de')===''&&heroOffen('wPL')&&kompHQHTML()==='','ohne Speicher: keine Kompanie, nichts gesperrt');
-click('fac','de');chk(S.fac==='de'&&!S.kompE,'ohne Speicher: jedes Volk wählbar, keine Kriegserfahrung');
-// mit Speicher
+chk(!kompOn()&&facZu('mb')===''&&heroOffen('wPL')&&kompHQHTML()==='','ohne Speicher: keine Kompanie, nichts gesperrt');
+click('fac','mb');chk(S.fac==='mb'&&!S.kompE,'ohne Speicher: jedes Volk wählbar, keine Kriegserfahrung');
+// mit Speicher (im Testlauf ruht die Kompanie sonst: tests/lauf.js)
+KOMPQ.aus=0;
 globalThis.clearTimeout=()=>0;const LS={};globalThis.localStorage={getItem:k=>(k in LS?LS[k]:null),setItem:(k,v)=>{LS[k]=String(v)},removeItem:k=>delete LS[k]};
 const run=f=>{cfgStore({n:4,nb:0,lives:3,rek:0,facs:FK.slice(),seat:[],army:'T'});newRun();click('fac',f||'zw');};
 const rep=win=>({out:win?'win':'loss',kd:0,casU:[],mods:[],all:[],frames:[{t:140}],rep:[{side:0,id:1,t:Object.keys(U)[0],n0:20,n:15,alive:true},{side:1,id:3,t:Object.keys(U)[0],n0:20,n:10,alive:true}]});
@@ -14,11 +15,12 @@ const fake=win=>{S.round++;applyRes(rep(win));};
 const ende=()=>{S.tab['']=S.tab['']||{w:0,l:0};S.tab[''].l=lives();next();};
 newRun();
 chk(kompOn()&&kompLoad().xp===0&&kompStufe()===1,'neue Kompanie: Stufe 1, keine Kriegserfahrung');
-chk(['de','gr','mb','sr'].every(f=>facZu(f))&&['ba','zw','or','he'].every(f=>!facZu(f)),'gesperrt: Dunkelelfen, Hain, Moorbrut, Sonnenreich – offen: Barbaren, Zwerge, Orks, Hochelfen');
-click('fac','de');chk(!S.fac&&S.step==='fac'&&/nicht freigeschaltet/.test(S.msg),'gesperrtes Volk lässt sich nicht wählen');
+chk(['or','gr','mb','sr'].every(f=>facZu(f))&&['ba','de','zw','he'].every(f=>!facZu(f)),'gesperrt: Orks, Hain, Moorbrut, Sonnenreich – offen: Barbaren, Dunkelelfen, Zwerge, Hochelfen');
+chk(facReihe().slice(-4).every(f=>facZu(f))&&facReihe().slice(0,4).every(f=>!facZu(f))&&facReihe().length===FK.length,'Volkswahl: gesperrte Völker alle zusammen unten ('+facReihe().join(',')+')');
+click('fac','mb');chk(!S.fac&&S.step==='fac'&&/nicht freigeschaltet/.test(S.msg),'gesperrtes Volk lässt sich nicht wählen');
 chk(Object.keys(HELDW).every(c=>!heroOffen(c))&&!heroFree('zw').some(c=>HELDW[c])&&heroOffen(Object.keys(HERO).find(c=>!HELDW[c])),'Wanderer der Ferne gesperrt, andere Helden frei');
 // alle Völker der Spieloptionen gesperrt → alles offen
-S.cfg.facs=['de','gr'];chk(!facZu('de'),'nur gesperrte Völker in den Spieloptionen: offen');
+S.cfg.facs=['mb','gr'];chk(!facZu('mb'),'nur gesperrte Völker in den Spieloptionen: offen');
 run('zw');chk(S.fac==='zw','offenes Volk wählbar');
 // Kriegserfahrung im Feldzug
 fake(true);chk(kompSumme()===KOMPQ.schlacht+KOMPQ.sieg,'Sieg: Schlacht + Sieg ('+kompSumme()+')');
@@ -30,9 +32,9 @@ ende();
 const K1=kompLoad();
 chk(S.phase==='over'&&S.kompBank&&K1.runs===1&&K1.best===S.round&&K1.siege===S.tab[''].w&&K1.gold===1,'Ende: Feldzug, Rekord, Siege, Gold-Trophäe in der Kompanie');
 {const ts=Object.values(S.troph).reduce((a,x)=>a+x.s,0);chk(K1.xp===22+ts+S.round*KOMPQ.rekord&&K1.xp===K1.ges,'Kriegserfahrung: Schlachten, Siege, Trophäen, Rekord ('+K1.xp+')');}
-chk(K1.ms.gold&&!facZu('sr')&&S.kompNeu.includes('gold'),'Gold-Trophäe schaltet das Sonnenreich frei');
+chk(K1.ms.gold&&!facZu('gr')&&S.kompNeu.includes('gold'),'Gold-Trophäe schaltet den Welkenden Hain frei');
 const n1=K1.xp;kompBank();chk(kompLoad().xp===n1&&kompLoad().runs===1,'Abrechnung nur einmal');
-const ov=lbOver();chk(/Die Kompanie/.test(ov)&&/Trophäen/.test(ov)&&/Neuer Rekord/.test(ov)&&/Sonnenreich/.test(ov),'Abrechnung am Ende: Gründe, Freischaltung');
+const ov=lbOver();chk(/Die Kompanie/.test(ov)&&/Trophäen/.test(ov)&&/Neuer Rekord/.test(ov)&&/Welkender Hain/.test(ov),'Abrechnung am Ende: Gründe, Freischaltung');
 chk(runRes().ko===kompStufe()&&kompStufe()>1,'Bestenliste: Stufe der Kompanie ('+kompStufe()+')');
 // Talente kaufen
 LS[KOMPQ.key]=JSON.stringify({...kompLoad(),xp:5});
@@ -70,9 +72,9 @@ chk(Object.values(KTAL).every(T=>hq.includes(T.n))&&Object.values(KMEIL).every(M
  chk(['narben','zehnsiege','dreifeld','ferne'].every(k=>kompLoad().ms[k])&&FK.every(f=>!facZu(f))&&Object.keys(HELDW).every(heroOffen),'alle Meilensteine: alle Völker und Wanderer frei');}
 // auflösen
 click('kompReset');chk(S.kompResetQ===1&&kompLoad().runs>0,'Auflösen fragt erst nach');
-click('kompReset','1');chk(kompLoad().runs===0&&kompLoad().xp===0&&facZu('de'),'Kompanie aufgelöst: von vorn');
+click('kompReset','1');chk(kompLoad().runs===0&&kompLoad().xp===0&&facZu('mb'),'Kompanie aufgelöst: von vorn');
 // Mehrspieler: keine Kompanie
-S.mp={};chk(!kompOn()&&!facZu('de'),'Mehrspieler: keine Kompanie');S.mp=null;
+S.mp={};chk(!kompOn()&&!facZu('mb'),'Mehrspieler: keine Kompanie');S.mp=null;
 // Kurve: Druck ab Schlacht 3
 chk(!aiPress(2)&&aiPress(3).hpP===8&&!aiPress(3).atk&&aiPress(5).atk===1&&!aiPress(5).ld&&aiPress(6).ld===1&&aiPress(7).hpP===40,'Kurve: ab Schlacht 3 +8 % je Schlacht, Angriff ab 5, Mut ab 6');
 // Regeltext
