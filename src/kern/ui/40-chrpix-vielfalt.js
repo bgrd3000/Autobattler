@@ -41,8 +41,8 @@ const CPX_VIEL = {
       de: ['helmDe', 'helmDe', 'helmSkull', 'helmCrest', null, 'helmDeMaske', 'helmDeDrache', 'helmDeDrache'],
       /* Hochelfen (Florens, 10.12.: „hohe helme“): hohe Helme vor dem Barett */
       /* 22:32 Seegarde-Vorlage: der hohe Silberhelm ist der Standard der Krieger */
-      /* 11.12.: „Es fehlt noch der typische konische Elfenhelm und seine Varianten“ – Kegelhelm (huete_selten.py) */
-      he: ['helmHeKegel', 'helmHeKegel', 'helmHeKegel', 'helmHeKegelBusch', 'helmHeKegelFluegel', 'helmHeSee', 'helmHeSee', 'helmHeKamm', 'helmHeSchwan', 'helmHeLoewe', 'beret', 'helmWinged'],
+      /* 11.12.: „Es fehlt noch der typische konische Elfenhelm und seine Varianten“ – Kegelhelm (huete_selten.py), geschlossener Mandelhelm nach seinem Foto */
+      he: ['helmHeKegel', 'helmHeKegel', 'helmHeMandel', 'helmHeMandel', 'helmHeKegelBusch', 'helmHeKegelFluegel', 'helmHeSee', 'helmHeSee', 'helmHeKamm', 'helmHeSchwan', 'helmHeLoewe', 'beret', 'helmWinged'],
       sr: [null, 'helmSrFeder'],
       mb: [null, 'helmMbRost', 'helmMbRost']
     },

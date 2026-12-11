@@ -419,8 +419,41 @@ def hs_kegelfluegel():
     return h
 
 
+def hs_mandel():
+    """geschlossener Mandelhelm der Elfen nach Florens' Vorlage (11.12., Foto): eine Silberschale in Spitzbogenform,
+    die Seiten gewölbt bis zur runden Spitze, Wangen bis zum Kinn geschlossen; Gesichtsöffnung als T – gewölbte
+    Augenöffnungen mit Nasensteg, darunter ein Schlitz vor dem Mund; Halsberge darunter"""
+    h = Hut()
+    for y in range(0, 28):
+        if y < 14:
+            t = (y + 1) / 14
+            hw = 1.3 + 10.9 * (1 - (1 - t) ** 1.9)
+        else:
+            hw = 12.2 - max(0, y - 21) * 0.9
+        h.zeile(y, hw, 'M')
+    for y in range(2, 15):  # Grat; Glanz nur auf der Lichtseite
+        h.p(23, y, 'm')
+        hw = 1.3 + 10.9 * (1 - max(0.0, 1 - (y + 1) / 14) ** 1.9)
+        h.links(int(MITTE - hw * 0.55), y, 'w')
+    for y in range(15, 20):  # Augenöffnungen, oben gewölbt, innen im Schatten
+        for x in range(14, 22):
+            if y > 15 or 15 < x < 21:
+                h.p(x, y, 'q')
+    for (x, y) in ((17, 17), (18, 17)):  # Augen im Dunkel
+        h.p(x, y, 'e')
+    for y in range(21, 27):  # Schlitz vor dem Mund
+        h.p(23, y, 'q')
+    for y in range(15, 20):  # Nasensteg
+        h.p(23, y, 'M')
+    h.p(23, 20, 'Y')  # kleiner Goldring am Steg
+    h.p(22, 20, 'Y')
+    h.zeile(27, 9.5, 'n')
+    h.kragen(28, 5, 9.5, 14)
+    return h
+
+
 # NEU: Hüte, die es im groben Raster noch nicht gab – js() schreibt dafür einen groben Baustein aus dem feinen
-NEU = {'helmHeKegel', 'helmHeKegelBusch', 'helmHeKegelFluegel'}
+NEU = {'helmHeKegel': '', 'helmHeKegelBusch': '', 'helmHeKegelFluegel': '', 'helmHeMandel': 'kap: 1, '}  # Zusatz im groben Baustein (kap: deckt Ohren und Haar)
 
 SELTEN = {
     'helmBa': hs_ba, 'helmBaStier': hs_stier, 'bandana': hs_bandana, 'helmWinged': hs_fluegel,
@@ -429,4 +462,5 @@ SELTEN = {
     'helmZw': hs_zw, 'helmZwRune': hs_zwrune, 'helmMorion': hs_morion, 'hat': hs_hut, 'helmOrKeiler': hs_keiler,
     'helmHeKamm': hs_hekamm, 'helmHeSee': hs_see, 'helmHeLoewe': hs_loewe, 'helmHeSchwan': hs_schwan,
     'helmHeKegel': hs_kegel, 'helmHeKegelBusch': hs_kegelbusch, 'helmHeKegelFluegel': hs_kegelfluegel,
+    'helmHeMandel': hs_mandel,
 }

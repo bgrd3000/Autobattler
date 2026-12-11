@@ -528,7 +528,7 @@ def alle():
     return {**HUETE, **SELTEN}
 
 
-def grob(k, y0, L):
+def grob(k, y0, L, zusatz=''):
     """grober Baustein (32er-Raster, linke Hälfte, gespiegelt) aus dem feinen Bild für Hüte, die es grob noch nicht gab:
     je grober Punkt der feine Punkt an seiner Mitte, Umriss bleibt Umriss"""
     zeilen = {}
@@ -538,7 +538,7 @@ def grob(k, y0, L):
             zeilen[y] = ''.join(L[fy][int(x * 1.5 + 0.75)] for x in range(16))
     ys = [y for y, r in zeilen.items() if r.strip('.')]
     rows = ',\n'.join(f"    '{zeilen[y]}'" for y in range(ys[0], ys[-1] + 1))
-    return f'CPX_ART.{k} = CPX_ART.{k} || {{ sym: 1, sh: 1, y: {ys[0]}, L: [\n{rows}\n] }};'
+    return f'CPX_ART.{k} = CPX_ART.{k} || {{ {zusatz}sym: 1, sh: 1, y: {ys[0]}, L: [\n{rows}\n] }};'
 
 
 def js():
@@ -549,7 +549,7 @@ def js():
     for k, fn in alle().items():
         y0, L = fn().fertig()
         if k in NEU:
-            out.append(grob(k, y0, L))
+            out.append(grob(k, y0, L, NEU[k]))
         out.append(f'if (CPX_ART.{k}) CPX_ART.{k}.f48 = {{ y: {y0}, L: [\n' + ',\n'.join(f"  '{r}'" for r in L) + '\n] };')
     return '\n'.join(out) + '\n'
 
