@@ -33,13 +33,13 @@ Object.assign(EVT, {
     n: 'Die Silberäugige',
     t: () =>
       ({
-        auf: 'Das Mädchen aus dem verbrannten Dorf ist gewachsen. Nachts spricht sie im Schlaf – und am Morgen geschieht, was sie gesagt hat.',
+        auf: 'Das Mädchen aus dem verbrannten Dorf ist gewachsen. Nachts spricht sie im Schlaf. Was sie sagt, geschieht am Morgen darauf.',
         priester: 'Die Priester schicken Nachricht: Das Mädchen, das ihr ihnen gabt, liest in den Sternen wie andere in Büchern. Sie fürchten sich vor ihr.',
         allein: 'Man erzählt von einem Mädchen mit Silberaugen, das mit den Wölfen zieht. Wo sie war, wächst kein Gras.'
       })[kindF('weg')] || 'Man erzählt von einem Mädchen mit Silberaugen.',
     o: [
       { n: 'Einen Lehrmeister suchen', d: () => '1 Arkan (oder 2 Rohstoffe). Ihre Gabe soll ihr dienen, nicht sie beherrschen. Wissen +1.', ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), kindF('lehre', 1), sagaG('kind', 'gl', -1), sagaWeiter('kind'), 'Ein alter Magier willigt ein. Er sagt, er habe so etwas zuletzt in Korsval gesehen.') },
-      { n: 'Ihre Gabe nutzen', d: () => `${ewD.big(evRegs(), 'ini', 3, 'Alle Regimenter')} – sie sagt, woher der Feind kommt.`, go: () => (ew.big(evRegs(), 'ini', 3), kindF('nutz', 1), sagaWeiter('kind'), 'Sie zeigt auf die Karte. Sie hat recht.') },
+      { n: 'Ihre Gabe nutzen', d: () => `${ewD.big(evRegs(), 'ini', 3, 'Alle Regimenter')}. Sie sagt euch, woher der Feind kommt.`, go: () => (ew.big(evRegs(), 'ini', 3), kindF('nutz', 1), sagaWeiter('kind'), 'Sie zeigt auf die Karte. Sie hat recht.') },
       { n: 'Sich fernhalten', d: () => 'Manche Gaben sind Flüche.', go: () => (kindF('furcht', 1), sagaWeiter('kind'), 'Ihr lasst sie ziehen. Ihre Augen folgen euch lange.') }
     ]
   }),
@@ -62,14 +62,14 @@ Object.assign(EVT, {
       },
       {
         n: 'Sich ihr stellen',
-        d: () => `${ewD.big(evFoe(), 'atk', 3, 'Der Gegner')} – sie sieht jeden eurer Schritte. Sieg in dieser Schlacht: ein Gegenstand der Güte ${NEBQ.kindQ + 1}.`,
+        d: () => `${ewD.big(evFoe(), 'atk', 3, 'Der Gegner')}. Sie sieht jeden eurer Schritte. Sieg in dieser Schlacht: ein Gegenstand der Güte ${NEBQ.kindQ + 1}.`,
         ok: () => !(kindF('lehre') || (kindF('weg') === 'auf' && !kindF('furcht'))),
         go: () => {
           ew.big(evFoe(), 'atk', 3);
           sagaFinale(
             'kind',
             () => (sagaEnde('kind'), `Die Silberäugige ist geschlagen und verschwindet im Nebel. Zurück bleibt ${stRel(NEBQ.kindQ + 1)}.`),
-            () => (sagaEnde('kind'), 'Die Silberäugige lacht. Ihr werdet sie wiedersehen – irgendwann.')
+            () => (sagaEnde('kind'), 'Die Silberäugige lacht. Sie winkt zum Abschied.')
           );
           return 'Ihr wisst nicht, ob sie euch sieht. Ihr wisst, dass sie es tut.';
         }
@@ -79,15 +79,15 @@ Object.assign(EVT, {
   /* ── Der Schuldschein ── */
   schuld1: nebK({
     n: 'Der Wechsler Ossric',
-    t: () => 'Ein dicker Mann in Samt lädt eure Hauptleute zu Wein. Ossric, Wechsler aus Azurell – „das sicherste Gold der Welt“, sagt er. Er bietet Kredit an. Zurückzuzahlen „wann immer euer Banner wieder durchs Land zieht. Mit bescheidenem Zins.“',
+    t: () => 'Ein dicker Mann in Samt lädt eure Hauptleute zu Wein. Er heißt Ossric und ist Wechsler aus Azurell. Sein Gold sei das sicherste der Welt, sagt er. Er bietet Kredit an. Zurückzuzahlen „wann immer euer Banner wieder durchs Land zieht. Mit bescheidenem Zins.“',
     o: [
-      { n: 'Den Schuldschein unterschreiben', d: () => `${NEBQ.schuld} Rohstoffe – jetzt. Zurück im nächsten Feldzug: ${NEBQ.zins}. Gier +1.`, go: () => (schuldF('offen', 1), sagaG('schuld', 'gi', -1), sagaWeiter('schuld'), `Ossric zählt euch vor: ${evGain(NEBQ.schuld)}.`) },
+      { n: 'Den Schuldschein unterschreiben', d: () => `${NEBQ.schuld} Rohstoffe sofort. Zurück im nächsten Feldzug: ${NEBQ.zins}. Gier +1.`, go: () => (schuldF('offen', 1), sagaG('schuld', 'gi', -1), sagaWeiter('schuld'), `Ossric zählt euch vor: ${evGain(NEBQ.schuld)}.`) },
       { n: 'Ablehnen', d: () => 'Kein Gold, keine Schuld.', go: () => (sagaEnde('schuld', 'Das Heer lehnte Ossrics Kredit ab.'), 'Ossric zuckt mit den Schultern. „Andere sind weniger stolz.“') }
     ]
   }),
   schuld2: nebK({
     n: 'Ossric kommt eintreiben',
-    t: () => 'Euer Heer ist ein anderes als damals – aber der Schuldschein trägt euer Banner. Ossric lächelt. Hinter ihm stehen Männer mit Knüppeln.',
+    t: () => 'Euer Heer ist ein anderes als damals, doch der Schuldschein trägt euer Banner. Ossric lächelt. Hinter ihm stehen Männer mit Knüppeln.',
     o: [
       { n: 'Bezahlen', d: () => `${NEBQ.zins} Rohstoffe. Ehre +1.`, ok: () => evRawN() >= NEBQ.zins, go: () => (evPayAny(NEBQ.zins), sagaG('schuld', 'eh', 1), sagaEnde('schuld', 'Das Heer zahlte Ossric auf Heller und Pfennig.'), `${typeof rufAdd === 'function' ? rufAdd(1, 'Zahlt seine Schulden') + ' ' : ''}Ossric verneigt sich tief.`) },
       { n: 'Ihn auslachen', d: () => 'Ossric vergisst nicht. List +1.', go: () => (schuldF('verweigert', 1), sagaG('schuld', 'eh', -1), sagaWeiter('schuld'), 'Ossric schreibt etwas in sein Buch. Dann geht er.') }
@@ -95,7 +95,7 @@ Object.assign(EVT, {
   }),
   schuld3: nebK({
     n: 'Die Schuldeneintreiber',
-    t: () => 'Ossric hat eure Schuld verkauft – an einen Söldnerhauptmann, der sie mit Zinseszins eintreibt. Sein Heer steht zwischen euch und dem nächsten Feld.',
+    t: () => 'Ossric hat eure Schuld an einen Söldnerhauptmann verkauft, der sie mit Zinseszins eintreibt. Sein Heer steht zwischen euch und dem nächsten Feld.',
     o: [
       {
         n: 'Kämpfen',
@@ -109,13 +109,13 @@ Object.assign(EVT, {
               const n = Math.min(2, evRawN());
               if (n) evPayAny(n);
               sagaEnde('schuld');
-              return `Die Söldner nehmen, was sie finden${n ? ` (${n} Rohstoffe)` : ''}. Die Schuld ist bezahlt – mit Blut.`;
+              return `Die Söldner nehmen, was sie finden${n ? ` (${n} Rohstoffe)` : ''}. Damit ist die Schuld beglichen.`;
             }
           ),
           'Das Gold wird mit Eisen bezahlt.'
         )
       },
-      { n: 'Doch bezahlen', d: () => `${NEBQ.zins + 2} Rohstoffe.`, ok: () => evRawN() >= NEBQ.zins + 2, go: () => (evPayAny(NEBQ.zins + 2), sagaEnde('schuld', 'Das Heer zahlte am Ende doch – teurer als nötig.'), 'Der Hauptmann steckt das Geld ein und zieht ab.') }
+      { n: 'Doch bezahlen', d: () => `${NEBQ.zins + 2} Rohstoffe.`, ok: () => evRawN() >= NEBQ.zins + 2, go: () => (evPayAny(NEBQ.zins + 2), sagaEnde('schuld', 'Das Heer zahlte am Ende doch, mit Aufschlag.'), 'Der Hauptmann steckt das Geld ein und zieht ab.') }
     ]
   }),
   /* ── Die namenlose Klinge ── */
@@ -129,16 +129,16 @@ Object.assign(EVT, {
   }),
   klinge2: nebK({
     n: 'Ein Griff für die Klinge',
-    t: () => 'Die Bruchstücke der Klinge summen, seit euer Heer wieder marschiert. Ein Zwergenschmied am Weg sagt, er könne einen Griff fertigen – aus Eisen und Silber.',
+    t: () => 'Die Bruchstücke der Klinge summen, seit euer Heer wieder marschiert. Ein Zwergenschmied am Weg sagt, er könne aus Eisen und Silber einen Griff fertigen.',
     o: [
-      { n: 'Den Griff schmieden lassen', d: () => '1 Eisen und 1 Silber (oder 3 Rohstoffe).', ok: () => (evStone('e').length > 0 && evStone('s').length > 0) || evRawN() >= 3, go: () => (evStone('e').length && evStone('s').length ? (evPay('e'), evPay('s')) : evPayAny(3), klingeF('griff', 1), sagaWeiter('klinge'), 'Der Zwerg arbeitet die Nacht durch. Am Morgen hat die Klinge einen Griff – aber noch keinen Namen.') },
+      { n: 'Den Griff schmieden lassen', d: () => '1 Eisen und 1 Silber (oder 3 Rohstoffe).', ok: () => (evStone('e').length > 0 && evStone('s').length > 0) || evRawN() >= 3, go: () => (evStone('e').length && evStone('s').length ? (evPay('e'), evPay('s')) : evPayAny(3), klingeF('griff', 1), sagaWeiter('klinge'), 'Der Zwerg arbeitet die Nacht durch. Am Morgen hat die Klinge einen Griff. Einen Namen hat sie noch nicht.') },
       { n: 'Die Bruchstücke verkaufen', d: () => '3 Rohstoffe. Die Geschichte endet. Gier +1.', go: () => (sagaG('klinge', 'gi', -1), sagaEnde('klinge', 'Das Heer verkaufte die Bruchstücke der namenlosen Klinge.'), `Der Zwerg zahlt gern: ${evGain(3)}.`) }
     ]
   }),
   klinge3: nebK({
     n: 'Die Klinge erwacht',
     t: () =>
-      `Nach der Schlacht leuchtet die Klinge. Wer sie hält, hört das Klirren vergangener Kämpfe – auch jener aus früheren Feldzügen eures Banners.${sagaF('wrack', 'ende') ? ' Sie erinnert sich an den Prismatischen Turm – und dürstet nach mehr.' : ''}`,
+      `Nach der Schlacht leuchtet die Klinge. Wer sie hält, hört das Klirren alter Kämpfe, auch aus früheren Feldzügen eures Banners.${sagaF('wrack', 'ende') ? ' Manchmal summt sie, wenn der Prismatische Turm erwähnt wird.' : ''}`,
     o: [
       {
         n: 'Ihr einen Namen geben',
@@ -152,7 +152,7 @@ Object.assign(EVT, {
       {
         n: 'Sie dem Schmied zurückgeben',
         d: () => 'Ihr legt die Klinge auf sein Grab. Ehre +2, Glaube +1.',
-        go: () => (sagaG('klinge', 'eh', 2), sagaG('klinge', 'gl', 1), sagaEnde('klinge', 'Das Heer gab die vollendete Klinge ihrem Schmied zurück.'), 'Am Morgen ist das Grab mit Raureif bedeckt – mitten im Sommer.')
+        go: () => (sagaG('klinge', 'eh', 2), sagaG('klinge', 'gl', 1), sagaEnde('klinge', 'Das Heer gab die vollendete Klinge ihrem Schmied zurück.'), 'Am Morgen ist das Grab mit Raureif bedeckt, obwohl Sommer ist.')
       }
     ]
   })

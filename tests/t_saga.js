@@ -198,7 +198,7 @@
     const log = sagaM('wrack').log.map(l => l.t).join(' ');
     chk(sagaZu('wrack') && sagaF('wrack', 'ende') === 'kommune', 'Sieg mit Bresche: Ende „kommune“');
     chk(/Ende der Geschichte/.test(log) && /Kaalth/.test(log), 'Sagenbuch: Ende der Geschichte');
-    chk(/Sold aus Wrack zerfällt/.test(log) && evRawN() < r0 + 1, 'die Wahrheit ist heraus: der Sold in Münzen zerfällt');
+    chk(/Sold aus Wrack ist aus euren Truhen verschwunden/.test(log) && evRawN() < r0 + 1, 'die Wahrheit ist heraus: der Sold in Münzen zerfällt');
     start('or');
     chk(runde(2) === '', 'nach dem Ende: keine Hauptstory mehr');
     /* die anderen Enden */
