@@ -40120,9 +40120,9 @@ const wkFern = id => ({
    „gut“ heißt hier nur: der Zweifel gewinnt – ob das gut ist, entscheidet erst das Ende. */
 const WKFIN = {
   wk13: {
-    sieg: () => (wkAdd('zweifel', 1), wkWeiter(`Die Eintreiber des ${WKN.kontorG} sind verjagt. In ihrer Kasse liegen Münzen, die beim Zählen flackern, und ${wkLohn()}.`)),
+    sieg: () => (wkAdd('zweifel', 1), wkWeiter(`Die Eintreiber des ${WKN.kontorG} sind verjagt. In ihrer Kasse liegt Gold, das glänzt wie jedes Gold, und ${wkLohn()}.`)),
     niederlage: () => (wkAdd('glaube', 1), wkWeiter(`Die Eintreiber nehmen die Abgabe. Die Bauern vor Wrack zahlen jetzt dem ${WKN.kontor}, nicht mehr den Ordinalisten.`)),
-    gut: () => (wkAdd('zweifel', 1), wkWeiter('Ein Bauer hat den Eintreibern eine Münze ins Gesicht geworfen. Sie ist in der Luft verschwunden. Seitdem wird auf den Märkten geflüstert.')),
+    gut: () => (wkAdd('zweifel', 1), wkWeiter('Die Bauern haben die Eintreiber mit Mistgabeln verjagt. Seitdem flüstert man auf den Märkten, das Kontor sei nicht so mächtig, wie es tut.')),
     schlecht: () => (wkAdd('glaube', 1), wkWeiter(`Die Bauern haben gezahlt. Das ${WKN.kontor} verleiht ihnen jetzt das Saatgut zurück – gegen Zins.`))
   },
   wk23: {
@@ -40219,7 +40219,7 @@ Object.assign(EVT, {
   wk12: wkK({
     n: 'Yema Sol',
     t: () =>
-      `Eine Gläserne mit einem gesprungenen Prisma im Auge stolpert in euer Lager. Yema Sol, Messkünstlerin. ${wkF('sold') ? 'Sie starrt auf eure Soldtruhe' : 'Sie starrt auf den Geldbeutel eines Händlers im Tross'} und flüstert: „Sie flackern. Die Münzen flackern. Entweder ist mein Auge kaputt – oder das Gold.“ Zwei Luminarchen suchen sie bereits.`,
+      `Eine Gläserne mit einem gesprungenen Prisma im Auge stolpert in euer Lager. Yema Sol, Messkünstlerin. ${wkF('sold') ? 'Sie starrt auf eure Soldtruhe' : 'Sie starrt auf den Geldbeutel eines Händlers im Tross'} und flüstert: „Sie flackern. In meinem Prisma flackern die Münzen – wie eine Kerze, an die jemand nicht mehr glaubt. Entweder ist mein Auge kaputt – oder das Gold.“ Für alle anderen glänzt es wie immer. Zwei Luminarchen suchen sie bereits.`,
     o: [
       { n: 'Sie messen lassen', d: () => '1 Arkan (oder 2 Rohstoffe) für ihre Instrumente. Ein Weg zur Wahrheit: die Störung des Zaubers. Der Zweifel wächst (+1). Wissen +1.', ok: () => evStone('a').length > 0 || evRawN() >= 2, go: () => (evStone('a').length ? evPay('a') : evPayAny(2), wkF('yema', 1), wkZw(1), wkG('gl', -1), wkWeiter('Yema richtet ihr Prisma auf eine Münze und dreht es um ein Haar. Die Münze ist fort. Kein Rauch, kein Klang. Fort.')) },
       { n: 'Sie den Luminarchen übergeben', d: () => `2 Rohstoffe Belohnung. ${WKN.gott} wird satter (+1). Ordnung +1.`, go: () => (wkGl(1), wkG('or', 1), wkWeiter(`Die Luminarchen danken höflich und zahlen: ${evGain(2)}. Yema sieht sich nicht um.`)) },
@@ -40238,7 +40238,7 @@ Object.assign(EVT, {
   wk21: wkK({
     n: 'Der Flüchtling aus dem Goldkreis',
     t: () =>
-      `Ein Jahr später. Ein Mann in verbrannter Priesterrobe bittet um Schutz: Caelis Vorr, einst Luminarch im inneren Goldkreis. Er wurde ins Kodexexil gestoßen – er steht in keinem Register mehr, kein Wirt darf ihn bewirten. „Ich weiß, wie die Flamme gebaut ist“, sagt er. „Und ich weiß, was in ihr wohnt.“${wkF('yema') ? ' Er erkennt Yema Sols Instrumente in eurem Tross und wird bleich.' : ''}`,
+      `Ein Jahr später. Ein Mann in verbrannter Priesterrobe bittet um Schutz: Caelis Vorr, einst Luminarch im inneren Goldkreis. Er wurde ins Kodexexil gestoßen – er steht in keinem Register mehr, kein Wirt darf ihn bewirten. „Ich weiß, wie die Flamme gebaut ist“, sagt er. „Und ich weiß, was in ihr wohnt. Eine der sechs Hüterinnen glaubt nicht mehr an das Gold. Ihr Teil der Flamme flackert.“${wkF('yema') ? ' Er erkennt Yema Sols Instrumente in eurem Tross und wird bleich.' : ''}`,
     o: [
       { n: 'Ihn aufnehmen', d: () => `${ewD.calm(evRegs(), 'Alle Regimenter')}. Ein Weg zur Wahrheit: die Flammenhüterinnen. Der Zweifel wächst (+1). Großzügigkeit +1.`, go: () => (wkF('caelis', 1), ew.calm(evRegs()), wkZw(1), wkG('gi', 1), wkWeiter(`Nachts erzählt er, leise: Der Glaube an das Gold nährt etwas. Es hat einen Namen – ${WKN.gott}. Und es hat Söhne.`)) },
       { n: 'Ihn ausliefern', d: () => `3 Rohstoffe Kopfgeld (Sold aus Wrack). ${WKN.gott} wird satter (+2). Gier +1.`, go: () => (wkGl(2), wkG('gi', -1), wkWeiter(`Die Luminarchen zahlen pünktlich: ${wkSold(3)}. Caelis sagt kein Wort, als man ihn abführt.`)) },
@@ -40322,7 +40322,7 @@ Object.assign(EVT, {
     n: 'Die sechste Hüterin',
     t: () => {
       const n = wkWege();
-      return `${wkF('bresche') ? 'Die Unterstadt gehört der Kommune. ' : ''}Im Prismatischen Turm flackert die Flamme. Eine der sechs Flammenhüterinnen, eine Zweiflerin, schickt euch eine Botschaft: ${WKN.gott} ist so satt, dass er die Flamme selbst halten will. Danach braucht er die Hüterinnen nicht mehr. ${n ? `Ihr kennt ${['', 'einen Weg', 'zwei Wege', 'alle drei Wege'][n]} zur Wahrheit.` : 'Ihr kennt keinen Weg zur Wahrheit. Sie bittet euch trotzdem.'}`;
+      return `${wkF('bresche') ? 'Die Unterstadt gehört der Kommune. ' : ''}Im Prismatischen Turm flackert die Flamme. Die sechste Hüterin – die, deren Zweifel die Münzen flackern ließ – schickt euch eine Botschaft: ${WKN.gott} ist so satt, dass er die Flamme selbst halten will. Danach braucht er die Hüterinnen nicht mehr. ${n ? `Ihr kennt ${['', 'einen Weg', 'zwei Wege', 'alle drei Wege'][n]} zur Wahrheit.` : 'Ihr kennt keinen Weg zur Wahrheit. Sie bittet euch trotzdem.'}`;
     },
     o: [
       { n: 'Was ihr wisst, zusammentragen', d: () => `${ewD.big(evRegs(), 'atk', wkWege() + 1, 'Alle Regimenter')} – je mehr Wege zur Wahrheit, desto mehr. Der Zweifel wächst (+1).`, go: () => (ew.big(evRegs(), 'atk', wkWege() + 1), wkZw(1), wkWeiter(['Yema misst', 'Velra liest', 'Caelis erinnert sich'].filter((_, i) => wkF(['yema', 'velra', 'caelis'][i])).join(', ') + (wkWege() ? '. Zum ersten Mal sieht jemand das ganze Bild.' : 'Ihr tappt im Dunkeln. Aber ihr tappt.'))) },
