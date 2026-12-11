@@ -3,10 +3,10 @@
    Welche Wirkung ein Trank aus Kräutern hat (forgeDef, 17-forge.js → kzWahl):
      1. ein seltener Stein dabei → sein Zauber (der stärkste seltene Stein geht vor),
      2. sonst zwei verschiedene Grundsteine → der Zauber des Paars (die zwei stärksten),
-     3. sonst wie bisher der Trank des Grundsteins (FORGE.potion: Heil-, Eil-, Wut-, Steinhauttrank, Feuerbuch).
+     3. sonst wie bisher der Trank des Grundsteins (FORGE.potion: Heil-, Eil-, Wut-, Steinhauttrank, Schattenfeuer; bis 11.12. „Feuerbuch“).
    Würfe je Schlacht nach Güte des Werkstoffs (KZ.wurf): 1, ab Güte 4 zwei, bei Güte 6 drei; zwischen zwei Würfen KZ.cd Sekunden.
    Etwa je zur Hälfte Zauber und Tränke (Florens, 4.12., 22:24: „Es sollten etwa hälfte Zauber, hälfte Tränke entstehen.
-   Evtl. Noch weitere tränke entwerfen."): 12 Zauber (6 seltene Steine, 5 Paare, Feuerbuch), 12 Tränke (3 seltene Steine,
+   Evtl. Noch weitere tränke entwerfen."): 12 Zauber (6 seltene Steine, 5 Paare, Schattenfeuer), 12 Tränke (3 seltene Steine,
    5 neue aus Paaren, 4 alte aus einem Grundstein).
    Wirkung in der Schlacht: 21-zauber.js (zbCast, zbTick). Daten je Wirkung (KZS): art, n Name, v Stärke je Basis, max, d Text. */
 
@@ -100,7 +100,7 @@ function kzWahl(P, basis) {
 for (const k in KZS) USEN[k] = v => `${KZS[k].n}: ${KZS[k].d(v)}`;
 Object.assign(USEN, {
   heal: v => `Heiltrank: wenn das Regiment unter 40 % fällt, heilt er ${v} % der LP`,
-  fire: v => `Feuerbuch: ein Feuerball auf den ersten Gegner in 30 Schritt (${v} Schaden im Umkreis von 5)`,
+  fire: v => `Schattenfeuer: eine Kugel aus schwarzem Feuer auf den ersten Gegner in 30 Schritt (${v} Schaden im Umkreis von 5)`,
   frost: v => `Frostrolle: ein Eisstoß auf den ersten Gegner in 30 Schritt (${v} Schaden, erstarren 2 s)`,
   rage: v => `Wuttrank: im Nahkampf +${v} Angriff für 8 s`,
   ward: v => `Steinhaut: wird das Regiment getroffen, +${v} Rüstung für 8 s`,

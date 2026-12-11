@@ -5,7 +5,7 @@
    · WESENREZ: feste Wesen-Rezepte – Arkan + genau diese Element-Steine ergeben ein Elementarwesen (17-forge.js forgeWesen)
    · WESENGLEICH: einfache Beschwörung – Arkan + zwei gleiche Grundsteine ergeben das Stufe-2-Wesen ihres Elements
    Die alten Rezept-Gegenstände, Talismane und Reliquien (ALCR, ALC, al…/ar…/tl…) sind am 10.12. entfernt; die Wesen-Rezepte
-   stehen seitdem als feste Tabelle hier, genau so, wie die alte Verteilung sie ergab (claude/aufraeumen-code-stile.md). */
+   stehen seitdem als feste Tabelle hier (claude/aufraeumen-code-stile.md); am 11.12. so neu geordnet, dass Steine und Name zusammenpassen. */
 
 /* Reihenfolge der Elemente in einem Rezept-Schlüssel (sortiert) */
 const ELS = ['f', 'i', 'b', 'r', 'd', 'l', 'z', 'y', 'x', 'g', 't', 'v', 'c', 'a'];
@@ -74,11 +74,29 @@ const ESS1 = {
 };
 
 /* ── Wesen-Rezepte ──────────────────────────────────────────────────────────────────────────────────
-   Schlüssel (essKey) → Elementarwesen (CREC-Schlüssel). Nur Rezepte aus 2–3 Element-Steinen zählen (forgeWesen). */
+   Schlüssel (essKey) → Elementarwesen (CREC-Schlüssel). Nur Rezepte aus 2–3 Element-Steinen zählen (forgeWesen).
+   11.12. (Florens: „unpassende Wesennamen bereinigen“, claude/wesen-namen.md): die Steine passen zum Wesen – jedes Mischwesen
+   enthält seine beiden Grundelemente (CREC-Schlüssel) und einen passenden seltenen Stein, Stufe 3 zwei gleiche + einen seltenen. */
 const WESENREZ = {
-  ib: 'b2', ir: 'i2', ia: 'fi', dc: 'fd', dv: 'bd', bt: 'br',
-  fff: 'f2', ffy: 'f3', fba: 'b3', fbg: 'fr', frg: 'r3', iby: 'ib', irr: 'r2', irv: 'i3', idc: 'rd', idv: 'ir',
-  bby: 'fb', bdg: 'id', rrd: 'd2', ddx: 'd3'
+  /* Stufe 2 (dazu die einfache Beschwörung WESENGLEICH) */
+  ib: 'b2', ir: 'i2', fff: 'f2', irr: 'r2', ddg: 'd2' /* Nachtmahr: Dunkelheit + Dunkelheit + Geist */,
+  /* Mischwesen: zwei Grundelemente + seltener Stein */
+  fig: 'fi' /* Nebelgeist: Feuer + Wasser + Geist */,
+  fbz: 'fb' /* Feuerwirbel: Feuer + Luft + Blitz */,
+  fry: 'fr' /* Lavagolem: Feuer + Erde + Leben */,
+  fda: 'fd' /* Höllenhund: Feuer + Dunkelheit + Blut */,
+  iby: 'ib' /* Sturmwolke: Wasser + Luft + Leben */,
+  irt: 'ir' /* Schlammkoloss: Wasser + Erde + Tiefe */,
+  idx: 'id' /* Moorgeist: Wasser + Dunkelheit + Tod */,
+  brv: 'br' /* Windhose: Luft + Erde + Leere */,
+  bdg: 'bd' /* Klagegeist: Luft + Dunkelheit + Geist */,
+  rdx: 'rd' /* Gruftkoloss: Erde + Dunkelheit + Tod */,
+  /* Stufe 3: zwei gleiche Grundsteine + seltener Stein */
+  ffy: 'f3' /* Phönix */,
+  bbz: 'b3' /* Sturmvogel */,
+  iit: 'i3' /* Seeschlange */,
+  rrc: 'r3' /* Berggigant */,
+  ddx: 'd3' /* Schattendrache */
 };
 /* Einfache Beschwörung (Florens, 11.12., claude/wesen-einfach.md): Arkan + n gleiche Grundsteine → das Wesen der Stufe
    `stufe` ihres Elements (2× Feuer = Feuerelementar, 2× Wasser = Flutgolem …), jeder Stein ab Güte minQ. Die festen

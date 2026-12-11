@@ -12,7 +12,7 @@ const trank = (wq, ...els) => forgeDef(`fxu${wq}_${els.map(e => KRK(e) + '2').jo
   chk(Object.values(KZFORM).every(F => F.fn.length === 6 && F.fn.every(([n, g]) => n && ADJE[g]) && F.stimmen.length >= 2), 'jede Gestalt: 6 Namen mit Geschlecht, Sprüche');
   /* Namen nach Gestalt */
   const n = (wq, ...els) => RELI[trank(wq, ...els)].n;
-  chk(/Foliant/.test(n(3, 'd')), 'Dunkelheit allein (Feuerbuch, Bild Buch) heißt Foliant: ' + n(3, 'd'));
+  chk(/Foliant/.test(n(3, 'd')), 'Dunkelheit allein (Schattenfeuer, Bild Buch) heißt Foliant: ' + n(3, 'd'));
   chk(/Weltenbuch/.test(n(6, 'i', 'l')), 'Licht (Buch) auf Güte 6: ' + n(6, 'i', 'l'));
   chk(/Zauberrolle/.test(n(2, 'i', 'z')), 'Kettenblitz (Schriftrolle) auf Güte 2: ' + n(2, 'i', 'z'));
   chk(/rune|Runenstein/i.test(n(4, 'f', 'b')), 'Feuersturm (Runenstein): ' + n(4, 'f', 'b'));
