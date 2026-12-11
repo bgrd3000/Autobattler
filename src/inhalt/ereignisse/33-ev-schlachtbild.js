@@ -1,7 +1,8 @@
 /* Autobattler · Gedächtnis des Lagers für die Ereignisse (Florens, 11.12., 16:42: „mehr unterschiedliche ereignisse.
    basierend auf dem, was in der schlacht passiert ist, vorhandenen steinen, vorherigen picks“). Doc: claude/ereignisse-schlacht.md
    Zwei Aufzeichnungen, beide nur Daten (keine Karten – die stehen in 33-ev-schlacht.js und 33-ev-picks.js):
-   - S.evB  Bild der letzten Schlacht (nach dem Haken 'battle', aus dem Bericht r.rep und den Bildern r.frames):
+   - S.evB  Bild der letzten Schlacht (nach dem Haken 'battle', aus dem Bericht r.rep und den Bildern r.frames; führt
+            der Bericht Vernichtungen je Einheitentyp (kt), werden sie mitgenommen):
             Ausgang, Gegnervolk, Verluste, je eigenes Regiment Vernichtungen/Schaden/Fluchten, gefallene Helden beider
             Seiten (Ereignis 'chfall'), erschlagene Ungeheuer und seltene Einheiten des Gegners, Elemente des Gegners.
    - S.evPk Draft-Picks des ganzen Feldzugs: [{ r: Runde, k: Stein, q: Güte, n: Anzahl }] (take aus 30-state.js umhüllt).
@@ -30,7 +31,7 @@ function batRecord(r) {
     /* eigene Regimenter (nur solche aus dem Heer, mit Nummer) */
     reg: own
       .filter(o => o.id != null)
-      .map(o => ({ id: o.id, t: o.t, ch: o.ch, kl: o.kl, dd: o.dd, dt: o.dt, fl: o.fl, alive: o.alive, rng: isRanged(o.t) ? 1 : 0, bid: o.bid })),
+      .map(o => ({ id: o.id, t: o.t, ch: o.ch, kl: o.kl, dd: o.dd, dt: o.dt, fl: o.fl, alive: o.alive, rng: isRanged(o.t) ? 1 : 0, bid: o.bid, kt: o.kt || null })),
     /* vom Gegner vernichtet: Einheitentyp (für Ungeheuer, seltene, Helden) */
     foeDead: foe.filter(o => !o.alive).map(o => ({ t: o.t, ch: o.ch })),
     foeEl: [...new Set(foe.map(o => o.el).filter(Boolean))],
@@ -84,7 +85,11 @@ function batView(B) {
     rngShare: dd ? mine.filter(o => o.rng).reduce((a, o) => a + o.dd, 0) / dd : 0,
     myFall: B.fall.filter(o => o.side === 0 && myCh.has(o.c)),
     foeFall: B.fall.filter(o => o.side === 1 && CHR[o.c]),
-    foeBig: B.foeDead.filter(o => U[o.t] && (U[o.t].rare || roleKey(o.t) === 'monster')),
+    /* erschlagene Ungeheuer und seltene Einheiten; by = Regiment, das sie vernichtet hat (wenn der Bericht Vernichtungen
+       je Einheitentyp führt – r.rep[].kt aus dem Heeresbuch, feature/charakter-statistik) */
+    foeBig: B.foeDead
+      .filter(o => U[o.t] && (U[o.t].rare || roleKey(o.t) === 'monster'))
+      .map(o => ({ t: o.t, by: (mine.find(m => m.kt && m.kt[o.t]) || {}).id ?? null })),
     foeN: B.foeDead.length,
     foeEl: B.foeEl.filter(k => RES[k]),
     flawless: B.out === 'win' && !B.reg.some(o => !o.alive || o.fl > 0),

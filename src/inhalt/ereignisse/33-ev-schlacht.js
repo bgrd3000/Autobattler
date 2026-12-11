@@ -108,11 +108,16 @@ Object.assign(EVT, {
     need: X => !!X.bat && X.bat.foeBig.length > 0,
     ok: X => !!X.bat && X.bat.foeBig.length > 0,
     why: X => `${evTN(X.bat.foeBig[0].t)} erschlagen`,
-    prep: (E, X) => (E.t = X.bat.foeBig[0].t),
-    t: E => `Auf dem Schlachtfeld liegt, was von ${uFall(E.t, 'd', 1)} übrig ist. Die Krähen trauen sich noch nicht heran.`,
+    prep: (E, X) => {
+      const o = X.bat.foeBig.find(f => f.by != null && evU(f.by)) || X.bat.foeBig[0];
+      E.t = o.t;
+      E.by = o.by != null && evU(o.by) ? o.by : null;
+    },
+    t: E => `Auf dem Schlachtfeld liegt, was von ${uFall(E.t, 'd', 1)} übrig ist${E.by ? ` – erschlagen ${evPr('von', E.by)}` : ''}. Die Krähen trauen sich noch nicht heran.`,
     o: [
       { n: 'Ausschlachten', d: () => '2 Knochen und 1 Leder (Güte 2).', go: () => `Zerlegt: ${evGain(2, 'c', 2)} und ${evGain(1, 'l', 2)}.` },
-      { n: 'Zähne als Talismane', d: () => ewD.calm(ewTop(evRegs(), 3)), go: () => (ew.calm(ewTop(evRegs(), 3)), 'Jeder will einen Zahn am Gürtel.') },
+      /* mit bekanntem Bezwinger: er trägt die Trophäe und verbreitet Furcht; sonst Talismane für die Besten */
+      { n: 'Zähne als Trophäe', d: E => (E.by ? ewD.fear([evU(E.by)]) : ewD.calm(ewTop(evRegs(), 3))), go: E => (E.by ? (ew.fear([evU(E.by)]), 'Die Bezwinger tragen die Zähne an den Helmen.') : (ew.calm(ewTop(evRegs(), 3)), 'Jeder will einen Zahn am Gürtel.')) },
       { n: 'Das Herz verbrennen', d: () => 'Nur mit Magier: ein Element-Stein (Güte 2).', ok: () => evRole('magier').length > 0, go: () => `Aus der Asche: ${evGain(1, evElK(), 2)}.` }
     ]
   },

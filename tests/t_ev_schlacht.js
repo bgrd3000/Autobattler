@@ -60,7 +60,7 @@ const reich = () => {
 };
 /* Bild einer Schlacht der letzten Runde mit allem, was Karten auslöst */
 const bild = (out, f) => {
-  const R = regs.map((u, i) => ({ id: u.uid, t: u.t, ch: u.ch ? u.ch.c : '', kl: i === 1 ? 3 : 0, dt: i < 5 ? 100 : 0, dd: i < 2 ? 500 : i < 5 && isRanged(u.t) ? 900 : 0, fl: i === 2 || i === 3 ? 1 : 0, alive: i !== 4, rng: isRanged(u.t) ? 1 : 0 }));
+  const R = regs.map((u, i) => ({ id: u.uid, t: u.t, ch: u.ch ? u.ch.c : '', kl: i === 1 ? 3 : 0, dt: i < 5 ? 100 : 0, dd: i < 2 ? 500 : i < 5 && isRanged(u.t) ? 900 : 0, fl: i === 2 || i === 3 ? 1 : 0, alive: i !== 4, rng: isRanged(u.t) ? 1 : 0, kt: i === 0 ? { [monster]: 1 } : null }));
   S.evB = Object.assign({ r: S.round - 1, out, fac: S.opp.fac, to: true, mor: 20, share: 0.6, reg: R, foeDead: [{ t: monster, ch: '' }], foeEl: ['F'], fall: [{ c: held.c, side: 0, by: monster }, { c: foeHero, side: 1, by: regs[0].t }] }, f || {});
 };
 S.round = 5;
@@ -132,6 +132,15 @@ chk(X.bat === null, 'Bild älter als eine Runde zählt nicht');
 /* Ausgang: makelloser Sieg nur ohne Verluste und Flucht */
 bild('win', { reg: regs.map(u => ({ id: u.uid, t: u.t, ch: '', kl: 0, dd: 1, dt: 1, fl: 0, alive: true, rng: 0 })) });
 chk(evCtx().bat.flawless && !EVT.sbFlucht.need(evCtx()), 'makelloser Sieg erkannt, keine Fluchtkarte');
+/* Bezwinger des Ungeheuers aus den Vernichtungen je Einheitentyp (kt, Heeresbuch) */
+bild('win');
+X = evCtx();
+chk(X.bat.foeBig[0].by === regs[0].uid, 'Kadaver: Bezwinger erkannt');
+{
+  const E = { id: 'sbKadaver' };
+  EVT.sbKadaver.prep(E, X);
+  chk(E.by === regs[0].uid && /erschlagen von/.test(EVT.sbKadaver.t(E)) && /Furcht/.test(EVT.sbKadaver.o[1].d(E)), 'Kadaver nennt den Bezwinger: ' + EVT.sbKadaver.t(E).slice(0, 90));
+}
 /* Auslöser bevorzugen: die Karte kommt mit Gewicht EVQ.wt */
 bild('win');
 chk(evWeight('sbSchlaechter', EVT.sbSchlaechter, evCtx()) >= EVQ.wt, 'ausgelöste Karte mit vollem Gewicht');
