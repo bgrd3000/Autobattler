@@ -34072,7 +34072,7 @@ const heroRules = ul =>
    Zu Beginn einer Runde (ab Runde 2; im Mehrspieler nach dem Draft, 46-mp-feld.js) zieht der Feldzug mit EVQ.p ein Ereignis: eine Karte mit zwei
    oder drei Wahlmöglichkeiten. Viele Karten haben einen Auslöser (need): das Schlachtfeld, auf dem das Heer lagert
    (Gelände, Landschaft, Wetter, Name), Regimenter und Rollen im Heer, angelegte Gegenstände, Steine im Lager oder die
-   letzten Schlachten. Ausgelöste Karten werden bevorzugt gezogen (Gewicht EVQ.wt statt 1) – so erzählt das Lager,
+   letzten Schlachten (Schlachtbild X.bat und Draft-Picks X.pk: 33-ev-schlachtbild.js). Ausgelöste Karten werden bevorzugt gezogen (Gewicht EVQ.wt statt 1) – so erzählt das Lager,
    was das Heer gerade erlebt. Im Fenster steht, woher die Karte kommt (why).
    Wirkungen „für die nächste Schlacht“ stehen am Regiment (u.ev = { atk, arm, ini, ld, hpP }) – auch an den Regimentern
    des nächsten Gegners – und gelten nur dort (bu wird umhüllt, nach der Schlacht gelöscht).
@@ -34094,6 +34094,8 @@ const EVQ = { p: 0.6, ai: 0.5, wt: 8, keep: 8, base: 3, cap: 8 };
 const EVT = {};
 /* Gewicht einer Karte anpassen: f(id, T, X, w) → neues Gewicht (oder undefined = unverändert) */
 const EVWF = [];
+/* Lage des Heeres erweitern: f(X) hängt weitere Felder an X (Schlachtbild, Picks: 33-ev-schlachtbild.js) */
+const EVX = [];
 /* Protokoll der gewählten Möglichkeit (Florens, 2.12.: „Feedback über die Auswirkungen – ein zweites Dialogfeld mit
    meiner Entscheidung“). Während go() läuft, schreibt jede Wirkung eine Zeile hinein: { k: Bereich, t: Text }.
    Bereiche: feld (Schlachtfeld), feind (Gegner), heer (dein Heer), karte (Kartenwahl), lager (Steine, Gegenstände). */
@@ -34128,7 +34130,7 @@ function evCtx() {
   regs.forEach(u => gear.push(...eqOfAny(u)));
   const chars = allCh();
   chars.forEach(ch => gear.push(...eqOfAny(ch)));
-  return {
+  const X = {
     M,
     n: (S.map && S.map.n) || M.n || '',
     has: k => !!(M[k] && (!Array.isArray(M[k]) || M[k].length)),
@@ -34151,6 +34153,8 @@ function evCtx() {
     last: S.evLast || { out: 'any' },
     streak: S.evStreak || 0
   };
+  for (const f of EVX) f(X);
+  return X;
 }
 
 /* ── Helfer für die Karten ── */
@@ -34468,7 +34472,7 @@ hookOn('render', () => {
 /* Regeltext (43-rules, über evRules) */
 const evRules = ul =>
   ul([
-    `<b>Ereignisse:</b> Zu Beginn einer Runde (ab der zweiten) kommt mit ${Math.round(EVQ.p * 100)} % ein Ereignis – eine Karte mit zwei oder drei Wahlmöglichkeiten. Es gibt ${Object.keys(EVT).length} Karten. Die meisten haben einen <b>Auslöser</b>: das Schlachtfeld, auf dem ihr lagert (Sumpf, Ruinen, Dorf, Friedhof, Wüste, Frost …), Regimenter im Heer (Ungeheuer, Magier, Reiterei, Schützen, fremde oder seltene Einheiten, Helden), angelegte Gegenstände, Steine im Lager oder eure letzten Schlachten. Passt ein Auslöser, kommt die Karte ${EVQ.wt}-mal so oft. Oben im Fenster steht, was sie ausgelöst hat.`,
+    `<b>Ereignisse:</b> Zu Beginn einer Runde (ab der zweiten) kommt mit ${Math.round(EVQ.p * 100)} % ein Ereignis – eine Karte mit zwei oder drei Wahlmöglichkeiten. Es gibt ${Object.keys(EVT).length} Karten. Die meisten haben einen <b>Auslöser</b>: das Schlachtfeld, auf dem ihr lagert (Sumpf, Ruinen, Dorf, Friedhof, Wüste, Frost …), Regimenter im Heer (Ungeheuer, Magier, Reiterei, Schützen, fremde oder seltene Einheiten, Helden), angelegte Gegenstände, Steine im Lager, eure Picks im Draft oder was in der letzten Schlacht geschah (Gefallene, Geflohene, Heldentaten, erschlagene Ungeheuer, teure oder makellose Siege). Passt ein Auslöser, kommt die Karte ${EVQ.wt}-mal so oft. Oben im Fenster steht, was sie ausgelöst hat.`,
     `<b>Was eine Wahl bewirkt</b>, ist in der nächsten Schlacht oder der nächsten Kartenwahl zu sehen: das <b>Wetter</b>, <b>Gelände</b> (Palisaden, Wald, ein Hügel, Sumpf vor einer Front), Regimenter des Gegners, die <b>fehlen</b> oder <b>angeschlagen</b> beginnen, eigene Regimenter, die <b>nicht fliehen</b> oder <b>Furcht verbreiten</b>, große Zuschläge (±3 Angriff, ±2 Rüstung, ±3 Initiative, +20 % LP), <b>Söldner</b> für eine Schlacht, und in der Kartenwahl ein <b>besonderer Ort</b>, <b>vier Felder</b> statt drei oder ein Weg in eine bestimmte Landschaft. Nach der Wahl zeigt ein zweites Fenster deine Entscheidung und alle Folgen.`,
     `Wirkungen „in der nächsten Schlacht“ gelten nur für diese eine Schlacht – auch, wenn sie den Gegner treffen; in der Heeresliste stehen sie am Regiment. Dieselbe Karte kommt erst nach ${EVQ.keep} anderen wieder. Zum Ausgleich bekommen die KI-Heere ab und zu einen Rohstoff. Im Mehrspieler gibt es keine Ereignisse.`
   ]);
@@ -37785,6 +37789,506 @@ Object.assign(EVT, {
 });
 const spRules = () =>
   `<b>Das Lager spiegelt deinen Draft:</b> Welche Ereignisse kommen, hängt davon ab, wie du draftest und baust. Ein Heer mit viel Reiterei erlebt öfter Pferde-Ereignisse und Turniere, ein Fußvolk-Heer Manöver, wer viele Feuer-Steine nimmt, erlebt das Feuer (bis ${SPQ.max}-mal so oft). Ein Händler bietet genau das an, was du sammelst.`;
+
+/* Autobattler · Gedächtnis des Lagers für die Ereignisse (Florens, 11.12., 16:42: „mehr unterschiedliche ereignisse.
+   basierend auf dem, was in der schlacht passiert ist, vorhandenen steinen, vorherigen picks“). Doc: claude/ereignisse-schlacht.md
+   Zwei Aufzeichnungen, beide nur Daten (keine Karten – die stehen in 33-ev-schlacht.js und 33-ev-picks.js):
+   - S.evB  Bild der letzten Schlacht (nach dem Haken 'battle', aus dem Bericht r.rep und den Bildern r.frames; führt
+            der Bericht Vernichtungen je Einheitentyp (kt), werden sie mitgenommen):
+            Ausgang, Gegnervolk, Verluste, je eigenes Regiment Vernichtungen/Schaden/Fluchten, gefallene Helden beider
+            Seiten (Ereignis 'chfall'), erschlagene Ungeheuer und seltene Einheiten des Gegners, Elemente des Gegners.
+   - S.evPk Draft-Picks des ganzen Feldzugs: [{ r: Runde, k: Stein, q: Güte, n: Anzahl }] (take aus 30-state.js umhüllt).
+   Beides liest jede Karte über evCtx(): X.bat (oder null vor der ersten Schlacht) und X.pk (siehe unten).
+   Neue Auswertung = ein Feld in batView/pkView; neue Karte = Eintrag in EVT mit need: X => X.bat && …
+   Andere Module dürfen S.evB lesen (z. B. Statistiken je Charakter) – es wird nur hier geschrieben. */
+
+const EVBQ = { top: 2, bloody: 0.45, close: 30, idle: 0, keepPk: 200 };
+
+/* ── Bild der Schlacht aufnehmen ── */
+function batRecord(r) {
+  const rep = (r.rep || []).filter(o => !o.sg),
+    own = rep.filter(o => o.side === 0),
+    foe = rep.filter(o => o.side === 1),
+    fall = [];
+  for (const f of r.frames || []) for (const e of f.ev || []) if (e.k === 'chfall' && e.c) fall.push({ c: e.c, side: e.side, by: e.by || '', bid: e.id });
+  const n0 = own.reduce((a, o) => a + (o.n0 || 0), 0),
+    n1 = own.reduce((a, o) => a + (o.n || 0), 0);
+  return {
+    r: S.round,
+    out: r.out === 'win' ? 'win' : 'loss',
+    fac: S.opp ? S.opp.fac : '',
+    to: !!r.timeout,
+    mor: r.mor ? Math.round(r.mor[0]) : 100,
+    share: n0 ? +((n0 - n1) / n0).toFixed(2) : 0,
+    /* eigene Regimenter (nur solche aus dem Heer, mit Nummer) */
+    reg: own
+      .filter(o => o.id != null)
+      .map(o => ({ id: o.id, t: o.t, ch: o.ch, kl: o.kl, dd: o.dd, dt: o.dt, fl: o.fl, alive: o.alive, rng: isRanged(o.t) ? 1 : 0, bid: o.bid, kt: o.kt || null })),
+    /* vom Gegner vernichtet: Einheitentyp (für Ungeheuer, seltene, Helden) */
+    foeDead: foe.filter(o => !o.alive).map(o => ({ t: o.t, ch: o.ch })),
+    foeEl: [...new Set(foe.map(o => o.el).filter(Boolean))],
+    /* gefallene Helden: side 0 = unsere, 1 = feindliche; by = Einheitentyp, der den Schlag führte */
+    fall: fall.filter((o, i) => fall.findIndex(p => p.c === o.c && p.side === o.side) === i)
+  };
+}
+hookOn('battle', r => {
+  if (!S || mpOff('events') || !S.fac || !r) return;
+  S.evB = batRecord(r);
+});
+
+/* ── Picks aufnehmen ── */
+{
+  take = huelle('take', take, function (weiter, it) {
+    if (S && it && it.type === 'st' && RES[it.k]) {
+      S.evPk = S.evPk || [];
+      S.evPk.push({ r: S.round, k: it.k, q: it.q || 1, n: it.n || 1 });
+      if (S.evPk.length > EVBQ.keepPk) S.evPk.splice(0, S.evPk.length - EVBQ.keepPk);
+    }
+    return weiter(it);
+  });
+}
+hookOn('newRun', () => {
+  S.evB = null;
+  S.evPk = [];
+});
+
+/* ── Sicht für die Karten (in evCtx: X.bat, X.pk) ── */
+/* Regimenter aus dem Bild, die es im Heer noch gibt (Söldner sind weg) */
+const batU = o => (o ? evU(o.id) : null);
+function batView(B) {
+  if (!B || B.r !== S.round - 1) return null;
+  const mine = B.reg.filter(o => batU(o)),
+    by = f => mine.filter(f).map(batU),
+    top = mine.filter(o => o.kl >= EVBQ.top).sort((a, b) => b.kl - a.kl || b.dd - a.dd)[0] || null,
+    dd = mine.reduce((a, o) => a + o.dd, 0),
+    myCh = new Set(allCh().map(ch => ch.c));
+  return {
+    B,
+    out: B.out,
+    fac: B.fac,
+    share: B.share,
+    dead: by(o => !o.alive),
+    fled: by(o => o.fl > 0),
+    idle: by(o => o.alive && !o.dd && !o.dt),
+    top: top ? batU(top) : null,
+    topKl: top ? top.kl : 0,
+    /* Held, dessen Regiment am meisten vernichtet hat */
+    champ: mine.filter(o => o.ch && o.kl >= 1 && myCh.has(o.ch)).sort((a, b) => b.kl - a.kl || b.dd - a.dd)[0] || null,
+    rngShare: dd ? mine.filter(o => o.rng).reduce((a, o) => a + o.dd, 0) / dd : 0,
+    myFall: B.fall.filter(o => o.side === 0 && myCh.has(o.c)),
+    foeFall: B.fall.filter(o => o.side === 1 && CHR[o.c]),
+    /* erschlagene Ungeheuer und seltene Einheiten; by = Regiment, das sie vernichtet hat (wenn der Bericht Vernichtungen
+       je Einheitentyp führt – r.rep[].kt aus dem Heeresbuch, feature/charakter-statistik) */
+    foeBig: B.foeDead
+      .filter(o => U[o.t] && (U[o.t].rare || roleKey(o.t) === 'monster'))
+      .map(o => ({ t: o.t, by: (mine.find(m => m.kt && m.kt[o.t]) || {}).id ?? null })),
+    foeN: B.foeDead.length,
+    foeEl: B.foeEl.filter(k => RES[k]),
+    flawless: B.out === 'win' && !B.reg.some(o => !o.alive || o.fl > 0),
+    bloody: B.share >= EVBQ.bloody,
+    close: B.out === 'win' && B.mor <= EVBQ.close,
+    to: B.to
+  };
+}
+function pkView(L) {
+  L = L || [];
+  const cnt = {},
+    by = {};
+  L.forEach(p => {
+    cnt[p.k] = (cnt[p.k] || 0) + p.n;
+    (by[p.r] = by[p.r] || []).push(p);
+  });
+  const total = L.reduce((a, p) => a + p.n, 0),
+    top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || '',
+    last = by[S.round - 1] || [],
+    stash = k => S.stash.filter(s => s.type === 'st' && s.k === k).length;
+  return {
+    L,
+    total,
+    n: k => cnt[k] || 0,
+    kinds: Object.keys(cnt).length,
+    top,
+    topShare: total ? (cnt[top] || 0) / total : 0,
+    last,
+    /* bester Stein der letzten Runde */
+    lastBest: last.slice().sort((a, b) => b.q - a.q)[0] || null,
+    /* Sorte, die in jeder der letzten n Runden genommen wurde */
+    every: n => Object.keys(cnt).find(k => [...Array(n)].every((_, i) => (by[S.round - 1 - i] || []).some(p => p.k === k))) || '',
+    /* Element-Stein, der seit mindestens zwei Runden unberührt im Lager liegt */
+    oldEl: ESK.find(k => stash(k) > 0 && cnt[k] && L.filter(p => p.k === k).every(p => p.r <= S.round - 2) && stash(k) >= cnt[k]) || '',
+    /* Rohstoff, von dem nichts verbaut wurde, obwohl viel genommen */
+    hoard: Object.keys(cnt).find(k => RES[k] && !RES[k].el && cnt[k] >= 4 && stash(k) >= cnt[k]) || '',
+    firstR: k => (L.find(p => p.k === k) || { r: 0 }).r
+  };
+}
+EVX.push(X => {
+  X.bat = batView(S.evB);
+  X.pk = pkView(S.evPk);
+});
+
+/* Autobattler · Ereignis-Karten: was in der letzten Schlacht geschah (Florens, 11.12., 16:42). Doc: claude/ereignisse-schlacht.md
+   Auslöser ist das Bild der letzten Schlacht X.bat (33-ev-schlachtbild.js): aufgeriebene, geflohene, untätige Regimenter,
+   ein Regiment mit vielen Vernichtungen, gestürzte Helden beider Seiten, erschlagene Ungeheuer, Magie des Feindes,
+   teure, knappe und makellose Siege, Schlachten bis in die Dämmerung.
+   Regimenter, um die es geht, legt prep in E fest (E.u = Nummer), damit Text und Wirkung zum selben Regiment passen.
+   Aufbau einer Karte: siehe 33-events.js. */
+
+/* Hilfen: Regiment eines Charakters (Kürzel c), Fernkämpfer im Heer, Text „gegen die Orks“ */
+const sbChU = c => S.units.find(u => u.ch && u.ch.c === c) || null,
+  sbRng = () => evRegs().filter(u => isRanged(u.t)),
+  sbGegen = f => (FAC[f] ? prVolk('gegen', f) : 'gegen den Feind'),
+  sbIds = L => L.filter(Boolean).map(u => u.uid),
+  sbUs = ids => (ids || []).map(evU).filter(Boolean);
+
+Object.assign(EVT, {
+  sbGefallen: {
+    n: 'Bis auf den letzten Mann',
+    when: 'any',
+    need: X => !!X.bat && X.bat.dead.length > 0,
+    ok: X => !!X.bat && X.bat.dead.length > 0,
+    why: X => `aufgerieben ${sbGegen(X.bat.fac)}`,
+    prep: (E, X) => (E.u = evPickU(X.bat.dead).uid),
+    t: E => `${gross(evDer(E.u))} ${evV(E.u, 'wurde', 'wurden')} in der letzten Schlacht aufgerieben. Aus dem Tross rücken Rekruten in die Lücken, die Namen der Toten noch auf den Lippen.`,
+    o: [
+      { n: 'Ehrenvoll bestatten', d: E => `Gib 1 Stein ab (Grabsteine): ${ewD.calm([evU(E.u)])}.`, ok: () => evStone('t').length > 0, go: E => (evPay('t'), ew.calm([evU(E.u)]), 'Die Neuen schwören an den Gräbern, nicht zu weichen.') },
+      { n: 'Rache schwören', d: E => `${ewD.big([evU(E.u)], 'atk', 3)}, aber −2 Rüstung (blind vor Wut).`, go: E => (ew.big([evU(E.u)], 'atk', 3), ew.big([evU(E.u)], 'arm', -2), 'Sie schärfen die Klingen bis tief in die Nacht.') },
+      { n: 'Die Habe verteilen', d: E => `2 Rohstoffe aus dem Nachlass; die Rekruten sind ungeübt: ${ewD.wnd([evU(E.u)], 20)}.`, go: E => (ew.wnd([evU(E.u)], 20), `Aus den Bündeln der Gefallenen: ${evGain(2)}.`) }
+    ]
+  },
+  sbFlucht: {
+    n: 'Feiglinge in den Reihen',
+    when: 'any',
+    need: X => !!X.bat && X.bat.fled.length > 0,
+    ok: X => !!X.bat && X.bat.fled.length > 0,
+    why: X => `Flucht ${sbGegen(X.bat.fac)}`,
+    prep: (E, X) => (E.u = evPickU(X.bat.fled).uid),
+    t: E => `${gross(evDer(E.u))} ${evV(E.u, 'ist', 'sind')} in der letzten Schlacht geflohen. Das Heer wartet, was du tust.`,
+    o: [
+      { n: 'Dezimieren', d: E => `Jeder Zehnte fällt durchs Los: ${ewD.wnd([evU(E.u)], 25)}, dafür ${ewD.calm([evU(E.u)], 'die Übrigen')}.`, go: E => (ew.wnd([evU(E.u)], 25), ew.calm([evU(E.u)]), 'Das Los fällt. Die Übrigen werden nie wieder laufen.') },
+      { n: 'In die erste Reihe', d: E => `Wiedergutmachung: ${ewD.big([evU(E.u)], 'atk', 3)} und +3 Initiative.`, go: E => (ew.big([evU(E.u)], 'atk', 3), ew.big([evU(E.u)], 'ini', 3), `${gross(evDer(E.u))} ${evV(E.u, 'will', 'wollen')} die Schande abwaschen.`) },
+      { n: 'Vergeben', d: () => 'Nichts geschieht.', go: () => 'Jeder läuft einmal. Hoffentlich nur einmal.' }
+    ]
+  },
+  sbSchlaechter: {
+    n: 'Ein Regiment macht von sich reden',
+    when: 'any',
+    need: X => !!X.bat && !!X.bat.top,
+    ok: X => !!X.bat && !!X.bat.top,
+    why: X => `${X.bat.topKl} Regimenter vernichtet`,
+    prep: (E, X) => ((E.u = X.bat.top.uid), (E.k = X.bat.topKl)),
+    t: E => `${gross(evDer(E.u))} ${evV(E.u, 'hat', 'haben')} in der letzten Schlacht ${E.k} feindliche Regimenter vernichtet. Am Feuer will jeder neben ${evEs(E.u, 'd')} sitzen.`,
+    o: [
+      { n: 'Den Ruhm feiern', d: E => ewD.fear([evU(E.u)]), go: E => (ew.fear([evU(E.u)]), 'Ihr Name eilt dem Heer voraus.') },
+      { n: 'Als Vorbild vorführen', d: E => ewD.big(ewLow(evRegs().filter(u => u.uid !== E.u), 3), 'ld', 3), ok: E => evRegs().some(u => u.uid !== E.u), go: E => (ew.big(ewLow(evRegs().filter(u => u.uid !== E.u), 3), 'ld', 3), 'Die Jungen wollen es ihnen gleichtun.') },
+      { n: 'Die Beute teilen', d: () => '2 Rohstoffe der Güte 2.', go: () => `Aus der Beute: ${evGain(2, null, 2)}.` }
+    ]
+  },
+  sbHeldenlied: {
+    n: 'Das Lied vom Helden',
+    when: 'any',
+    need: X => !!X.bat && !!X.bat.champ && X.bat.champ.kl >= 2,
+    ok: X => !!X.bat && !!X.bat.champ && !!sbChU(X.bat.champ.ch),
+    why: X => `${gross(chFall(X.bat.champ.ch, 'n'))} in der Schlacht`,
+    prep: (E, X) => ((E.c = X.bat.champ.ch), (E.k = X.bat.champ.kl), (E.u = (sbChU(E.c) || {}).uid)),
+    t: E => `${gross(chFall(E.c, 'n'))} stand in vorderster Reihe. ${E.k} feindliche Regimenter fielen vor ${evDer(E.u, 'd')}. Ein Spielmann sucht schon nach Reimen.`,
+    o: [
+      { n: 'Das Lied singen lassen', d: () => ewD.big(evRegs(), 'ld', 3, 'Alle Regimenter'), go: () => (ew.big(evRegs(), 'ld', 3), 'Das ganze Lager singt mit.') },
+      { n: 'Eine Klinge schmieden', d: E => `Gib 1 Eisen ab: ${ewD.big([evU(E.u)], 'atk', 3)}.`, ok: () => evStone('e').length > 0, go: E => (evPay('e'), ew.big([evU(E.u)], 'atk', 3), 'Die Klinge glänzt im Feuer.') },
+      { n: 'Bescheiden bleiben', d: E => `Statt Ehren: Übung mit dem eigenen Regiment – ${ewD.big([evU(E.u)], 'ini', 3)}.`, go: E => (ew.big([evU(E.u)], 'ini', 3), 'Ruhm vergeht, Übung bleibt.') }
+    ]
+  },
+  sbHeldWunde: {
+    n: 'Der Held ist gestürzt',
+    when: 'any',
+    need: X => !!X.bat && X.bat.myFall.length > 0,
+    ok: X => !!X.bat && X.bat.myFall.some(o => sbChU(o.c)),
+    why: X => `${gross(chFall(X.bat.myFall[0].c, 'n'))} gestürzt`,
+    prep: (E, X) => {
+      const f = X.bat.myFall.find(o => sbChU(o.c));
+      E.c = f.c;
+      E.by = U[f.by] ? f.by : '';
+      E.u = sbChU(f.c).uid;
+    },
+    t: E => `In der letzten Schlacht stürzte ${chFall(E.c, 'n')}${E.by ? ` – niedergestreckt ${prU('von', E.by, 'd', 1)} des Feindes` : ''}. Die Wunde ist tief, doch der Held lebt.`,
+    o: [
+      { n: 'Kräuter auflegen', d: () => 'Gib 1 Kräuter ab – die Wunde heilt.', ok: () => evStone('u').length > 0, go: () => (evPay('u'), 'Am Morgen steht der Held wieder.') },
+      { n: 'Verbunden in die Schlacht', d: E => ewD.wnd([evU(E.u)], 20), go: E => (ew.wnd([evU(E.u)], 20), 'Die Wunde wird fest verbunden – weiter geht es.') },
+      { n: 'Rache schwören', d: E => `${ewD.big([evU(E.u)], 'atk', 3)}, aber ${ewD.wnd([evU(E.u)], 20)}.`, go: E => (ew.big([evU(E.u)], 'atk', 3), ew.wnd([evU(E.u)], 20), 'Wer diesen Schlag geführt hat, wird es bereuen.') }
+    ]
+  },
+  sbFeindheld: {
+    n: 'Der feindliche Champion',
+    when: 'win',
+    need: X => !!X.bat && X.bat.foeFall.length > 0,
+    ok: X => !!X.bat && X.bat.foeFall.length > 0,
+    why: X => `${gross(chFall(X.bat.foeFall[0].c, 'n'))} des Feindes gefallen`,
+    prep: (E, X) => (E.c = X.bat.foeFall[0].c),
+    t: E => `${gross(chFall(E.c, 'n'))} des Feindes liegt auf dem Feld. Rüstung und Waffen sind noch an ihm.`,
+    o: [
+      { n: 'Die Ausrüstung nehmen', d: () => 'Ein Gegenstand (Güte 2).', go: () => `Vom Champion: ${evGiveRel(evRel('', 2), 2)}.` },
+      { n: 'Den Helm aufspießen', d: () => ewD.fear(ewTop(evRegs(), 2)), go: () => (ew.fear(ewTop(evRegs(), 2)), 'Der Helm wird vorangetragen.') },
+      { n: 'Mit Ehren bestatten', d: () => `Der Feind achtet euch – und zögert: ${ewD.big(evFoe(), 'ini', -3, 'seine Regimenter')}.`, ok: () => evFoe().length > 0, go: () => (ew.big(evFoe(), 'ini', -3), 'Selbst seine Feinde haben ihn geehrt, heißt es drüben.') }
+    ]
+  },
+  sbKadaver: {
+    n: 'Der Kadaver',
+    when: 'win',
+    need: X => !!X.bat && X.bat.foeBig.length > 0,
+    ok: X => !!X.bat && X.bat.foeBig.length > 0,
+    why: X => `${evTN(X.bat.foeBig[0].t)} erschlagen`,
+    prep: (E, X) => {
+      const o = X.bat.foeBig.find(f => f.by != null && evU(f.by)) || X.bat.foeBig[0];
+      E.t = o.t;
+      E.by = o.by != null && evU(o.by) ? o.by : null;
+    },
+    t: E => `Auf dem Schlachtfeld liegt, was von ${uFall(E.t, 'd', 1)} übrig ist${E.by ? ` – erschlagen ${evPr('von', E.by)}` : ''}. Die Krähen trauen sich noch nicht heran.`,
+    o: [
+      { n: 'Ausschlachten', d: () => '2 Knochen und 1 Leder (Güte 2).', go: () => `Zerlegt: ${evGain(2, 'c', 2)} und ${evGain(1, 'l', 2)}.` },
+      /* mit bekanntem Bezwinger: er trägt die Trophäe und verbreitet Furcht; sonst Talismane für die Besten */
+      { n: 'Zähne als Trophäe', d: E => (E.by ? ewD.fear([evU(E.by)]) : ewD.calm(ewTop(evRegs(), 3))), go: E => (E.by ? (ew.fear([evU(E.by)]), 'Die Bezwinger tragen die Zähne an den Helmen.') : (ew.calm(ewTop(evRegs(), 3)), 'Jeder will einen Zahn am Gürtel.')) },
+      { n: 'Das Herz verbrennen', d: () => 'Nur mit Magier: ein Element-Stein (Güte 2).', ok: () => evRole('magier').length > 0, go: () => `Aus der Asche: ${evGain(1, evElK(), 2)}.` }
+    ]
+  },
+  sbPyrrhus: {
+    n: 'Teuer erkaufter Sieg',
+    when: 'win',
+    need: X => !!X.bat && X.bat.bloody,
+    ok: X => !!X.bat,
+    why: X => `${Math.round(X.bat.share * 100)} % Verluste`,
+    t: () => 'Das Feld ist gewonnen, aber das Lazarett quillt über. Die Feldscher bitten um alles, was heilt.',
+    o: [
+      { n: 'Ein Lazarett', d: () => 'Gib 2 Kräuter ab – alle werden versorgt.', ok: () => evStone('u').length >= 2, go: () => (evPay('u', 2), 'Die Feldscher arbeiten die Nacht durch.') },
+      { n: 'Weiterziehen', d: () => ewD.wnd(ewLow(evRegs(), 3), 25), go: () => (ew.wnd(ewLow(evRegs(), 3), 25), 'Die Verwundeten humpeln hinterher.') },
+      { n: 'Die Toten plündern', d: () => `2 Rohstoffe; die Truppe ist erschöpft: ${ewD.big(evRegs(), 'ini', -3, 'alle Regimenter')}.`, go: () => (ew.big(evRegs(), 'ini', -3), `Vom Feld: ${evGain(2)}.`) }
+    ]
+  },
+  sbMakellos: {
+    n: 'Ein makelloser Sieg',
+    when: 'win',
+    need: X => !!X.bat && X.bat.flawless,
+    ok: X => !!X.bat,
+    why: () => 'kein Regiment verloren, keins geflohen',
+    t: () => 'Kein Regiment fiel, keins wich. Das Heer hält sich für unbesiegbar.',
+    o: [
+      { n: 'Ein Siegesfest', d: () => `${ewD.big(evRegs(), 'atk', 3, 'Alle Regimenter')}, aber −2 Rüstung (übermütig).`, go: () => (ew.big(evRegs(), 'atk', 3), ew.big(evRegs(), 'arm', -2), 'Man feiert bis zum Morgengrauen.') },
+      { n: 'Wachsam bleiben', d: () => 'Nichts geschieht.', go: () => 'Hochmut kommt vor dem Fall.' },
+      { n: 'Den Sieg verkünden', d: () => ewD.route('four'), go: () => (ew.route('four'), 'Boten tragen die Nachricht in alle Richtungen – und bringen Kunde von den Wegen.') }
+    ]
+  },
+  sbVersprengt: {
+    n: 'Versprengte',
+    when: 'loss',
+    need: X => !!X.bat && X.bat.fled.length >= 2,
+    ok: X => !!X.bat && X.bat.fled.length > 0,
+    why: X => `${X.bat.fled.length} Regimenter geflohen`,
+    prep: (E, X) => (E.L = sbIds(X.bat.fled)),
+    t: () => 'Nach der Niederlage irren Versprengte durch die Wälder. Manche finden zurück, manche nicht.',
+    o: [
+      { n: 'Suchtrupps ausschicken', d: E => `Nur mit Reiterei: ${ewD.calm(sbUs(E.L))} (beschämt zurück).`, ok: () => evRole('reiter').length + evRole('leicht').length > 0, go: E => (ew.calm(sbUs(E.L)), 'Die Reiter bringen sie zurück.') },
+      { n: 'Ein Sammelfeuer', d: () => 'Gib 1 Holz ab – alle finden heim.', ok: () => evStone('h').length > 0, go: () => (evPay('h'), 'Das Feuer brennt weithin sichtbar.') },
+      { n: 'Zurücklassen', d: E => ewD.wnd(sbUs(E.L), 25), go: E => (ew.wnd(sbUs(E.L), 25), 'Das Heer zieht ohne sie weiter.') }
+    ]
+  },
+  sbMuessig: {
+    n: 'Müßige Klingen',
+    when: 'any',
+    need: X => !!X.bat && X.bat.idle.length >= 2,
+    ok: X => !!X.bat && X.bat.idle.length > 0,
+    why: X => `${X.bat.idle.length} Regimenter ohne Kampf`,
+    prep: (E, X) => (E.L = sbIds(X.bat.idle)),
+    t: E => `${E.L.length} Regimenter haben in der letzten Schlacht keinen einzigen Streich geführt. Sie murren über die anderen, die den Ruhm einstreichen.`,
+    o: [
+      { n: 'Nach vorn stellen', d: E => ewD.big(sbUs(E.L), 'ini', 3), go: E => (ew.big(sbUs(E.L), 'ini', 3), 'Diesmal wollen sie die Ersten sein.') },
+      { n: 'Hart drillen', d: E => `${ewD.big(sbUs(E.L), 'atk', 3)}; die Übung kostet Kraft: −2 Rüstung.`, go: E => (ew.big(sbUs(E.L), 'atk', 3), ew.big(sbUs(E.L), 'arm', -2), 'Der Exerzierplatz staubt bis zum Abend.') },
+      { n: 'Murren lassen', d: () => 'Nichts geschieht.', go: () => 'Wer wartet, lebt länger.' }
+    ]
+  },
+  sbKoecher: {
+    n: 'Leere Köcher',
+    when: 'any',
+    need: X => !!X.bat && X.bat.rngShare >= 0.5 && sbRng().length > 0,
+    ok: X => !!X.bat && sbRng().length > 0,
+    why: X => `${Math.round(X.bat.rngShare * 100)} % des Schadens aus der Ferne`,
+    t: () => 'Die Schützen haben die Schlacht getragen – und jeden Pfeil, jeden Bolzen verschossen.',
+    o: [
+      { n: 'Neue Schäfte schnitzen', d: () => 'Gib 1 Holz ab – die Köcher sind voll.', ok: () => evStone('h').length > 0, go: () => (evPay('h'), 'Die Pfeilmacher schnitzen bis tief in die Nacht.') },
+      { n: 'Auf dem Feld aufsammeln', d: () => ewD.big(sbRng(), 'ini', -3, 'Die Schützen'), go: () => (ew.big(sbRng(), 'ini', -3), 'Sie suchen bis zum Morgen zwischen den Toten.') },
+      { n: 'Mit halben Köchern', d: () => ewD.big(sbRng(), 'atk', -3, 'Die Schützen'), go: () => (ew.big(sbRng(), 'atk', -3), 'Jeder Schuss muss sitzen.') }
+    ]
+  },
+  sbDaemmerung: {
+    n: 'Bis in die Dämmerung',
+    when: 'any',
+    need: X => !!X.bat && X.bat.to,
+    ok: X => !!X.bat,
+    why: () => 'Schlacht bis zur Dunkelheit',
+    t: () => 'Die Schlacht zog sich bis in die Dunkelheit. Keiner hat geschlafen, und Nebel steigt aus den Senken.',
+    o: [
+      { n: 'Im Nebel marschieren', d: () => `Ihr nutzt die Deckung: ${ewD.wx('nebel')}.`, go: () => (ew.wx('nebel'), 'Lautlos zieht das Heer durch den Nebel.') },
+      { n: 'Ausschlafen', d: () => ewD.big(evFoe(), 'ini', 3, 'Der Feind'), ok: () => evFoe().length > 0, go: () => (ew.big(evFoe(), 'ini', 3), 'Ihr schlaft, der Feind nicht.') },
+      { n: 'Wachen verdoppeln', d: () => ewD.big(evRegs(), 'ini', -3, 'Alle Regimenter'), go: () => (ew.big(evRegs(), 'ini', -3), 'Müde, aber sicher.') }
+    ]
+  },
+  sbNachhall: {
+    n: 'Nachhall der Magie',
+    when: 'any',
+    need: X => !!X.bat && X.bat.foeEl.length > 0,
+    ok: X => !!X.bat && X.bat.foeEl.length > 0,
+    why: X => `Element ${RES[X.bat.foeEl[0]].n} beim Feind`,
+    prep: (E, X) => (E.k = X.bat.foeEl[rnd(X.bat.foeEl.length)]),
+    t: E => `Der Feind kämpfte mit der Kraft des Elements ${RES[E.k].n}. Wo seine Zauber einschlugen, glimmen noch Splitter im Boden.`,
+    o: [
+      { n: 'Splitter sammeln', d: E => `Ein Element-Stein (${RES[E.k].n}).`, go: E => `Gesammelt: ${evGain(1, E.k)}.` },
+      { n: 'Einen Bannkreis ziehen', d: () => `Nur mit Magier: ${ewD.big(evFoe(), 'atk', -3, 'der Feind')}.`, ok: () => evRole('magier').length > 0 && evFoe().length > 0, go: () => (ew.big(evFoe(), 'atk', -3), 'Die Zeichen im Boden halten.') }
+    ]
+  },
+  sbSeidenfaden: {
+    n: 'Am seidenen Faden',
+    when: 'win',
+    need: X => !!X.bat && X.bat.close,
+    ok: X => !!X.bat,
+    why: () => 'Heer fast gebrochen',
+    t: () => 'Der Sieg hing an einem Faden – noch ein Augenblick, und das Heer wäre gebrochen. Das wissen alle.',
+    o: [
+      { n: 'Die Standhaften ehren', d: () => ewD.calm(ewTop(evRegs(), 3)), go: () => (ew.calm(ewTop(evRegs(), 3)), 'Die Besten bekommen Bänder an die Fahnen.') },
+      { n: 'Einen Schwur ablegen', d: () => ewD.big(evRegs(), 'ld', 3, 'Alle Regimenter'), go: () => (ew.big(evRegs(), 'ld', 3), 'Nie wieder so knapp.') },
+      { n: 'Schweigen', d: () => 'Nichts geschieht.', go: () => 'Man spricht nicht darüber.' }
+    ]
+  }
+});
+
+/* Autobattler · Ereignis-Karten: was ihr im Draft genommen habt und was davon im Lager liegt (Florens, 11.12., 16:42).
+   Doc: claude/ereignisse-schlacht.md. Auslöser ist X.pk (33-ev-schlachtbild.js): Picks des ganzen Feldzugs mit Runde
+   und Güte – ein Hort, der nie verbaut wurde, ein Element-Stein, der seit Runden unberührt liegt, ein edler Fund im
+   letzten Draft, dieselbe Sorte Runde für Runde, ein einseitiger oder ein bunter Draft, Elemente, die sich nicht vertragen.
+   (Nicht hier: Alchemist, Notizbuch, Gerüchte – am 10.12. bewusst entfernt.)
+   Aufbau einer Karte: siehe 33-events.js. */
+
+const pkSt = (k, q = 1) => stName({ type: 'st', k, q }),
+  /* Gegensätze unter den Element-Steinen */
+  PKFEIND = [
+    ['F', 'I'],
+    ['B', 'R'],
+    ['L', 'D']
+  ],
+  pkFeind = () => PKFEIND.find(([a, b]) => evStone(a).length && evStone(b).length) || null,
+  /* den besten Stein einer Sorte abgeben (evPay nimmt den schlechtesten) */
+  pkPayBest = k => {
+    const L = evStone(k).sort((a, b) => stQ(b[0]) - stQ(a[0]));
+    if (!L.length) return '';
+    const n = stName(L[0][0]);
+    S.stash.splice(L[0][1], 1);
+    ewLog('lager', `− ${n}`);
+    return n;
+  };
+
+Object.assign(EVT, {
+  pkHort: {
+    n: 'Der Hort',
+    when: 'any',
+    need: X => !!X.pk.hoard,
+    ok: X => !!X.pk.hoard,
+    why: X => `${X.pk.n(X.pk.hoard)} ${RES[X.pk.hoard].n} genommen, nichts verbaut`,
+    prep: (E, X) => ((E.k = X.pk.hoard), (E.n = X.pk.n(E.k))),
+    t: E => `${E.n}-mal habt ihr im Draft ${RES[E.k].n} gegriffen – verbaut ist davon nichts. Der Quartiermeister fragt, wozu ihr das alles schleppt.`,
+    o: [
+      { n: 'Eintauschen', d: E => `Gib 3 ${RES[E.k].n} ab: ein Element-Stein (Güte 2).`, ok: E => evStone(E.k).length >= 3, go: E => (evPay(E.k, 3), `Getauscht gegen ${evGain(1, evElK(), 2)}.`) },
+      { n: 'Das Beste veredeln', d: E => `Gib 1 ${RES[E.k].n} ab: der beste Stein wird um eine Güte besser.`, ok: E => evStone(E.k).length >= 2, go: E => (evPay(E.k), `Veredelt: ${evRaise(E.k)}.`) },
+      { n: 'Weiter sammeln', d: () => 'Nichts geschieht.', go: () => 'Wer weiß, wofür es noch gut ist.' }
+    ]
+  },
+  pkVergessen: {
+    n: 'Der vergessene Stein',
+    when: 'any',
+    need: X => !!X.pk.oldEl,
+    ok: X => !!X.pk.oldEl,
+    why: X => `${RES[X.pk.oldEl].n} seit Runde ${X.pk.firstR(X.pk.oldEl)} im Lager`,
+    prep: (E, X) => ((E.k = X.pk.oldEl), (E.r = X.pk.firstR(E.k))),
+    t: E => `Seit Runde ${E.r} liegt ein Stein des Elements ${RES[E.k].n} unberührt in der Truhe. Nachts glimmt er, als wolle er gebraucht werden.`,
+    o: [
+      { n: 'Ihn wecken', d: () => 'Er wird um eine Güte besser.', go: E => `Er leuchtet auf: ${evRaise(E.k)}.` },
+      { n: 'Seine Kraft entfesseln', d: () => `Gib ihn ab: ${ewD.fear(ewTop(evRegs(), 2))}.`, go: E => (pkPayBest(E.k), ew.fear(ewTop(evRegs(), 2)), 'Ein greller Schlag – und die Kraft des Elements fährt in die Fahnen.') },
+      { n: 'Zudecken', d: () => 'Nichts geschieht.', go: () => 'Ein Tuch darüber, und Ruhe ist.' }
+    ]
+  },
+  pkEdel: {
+    n: 'Ein edler Fund',
+    when: 'any',
+    need: X => !!X.pk.lastBest && X.pk.lastBest.q >= 3 && evStone(X.pk.lastBest.k).length > 0,
+    ok: X => !!X.pk.lastBest && evStone(X.pk.lastBest.k).length > 0,
+    why: X => `${pkSt(X.pk.lastBest.k, X.pk.lastBest.q)} im letzten Draft`,
+    prep: (E, X) => ((E.k = X.pk.lastBest.k), (E.q = X.pk.lastBest.q)),
+    t: E => `Im letzten Draft habt ihr ${pkSt(E.k, E.q)} gezogen. Ein Händler hat es gesehen und folgt dem Heer seit zwei Tagen.`,
+    o: [
+      { n: 'Verkaufen', d: E => `Gib das beste Stück (${RES[E.k].n}) ab: 3 Rohstoffe der Güte 2.`, go: E => (pkPayBest(E.k), `Der Händler zahlt mit ${evGain(3, null, 2)}.`) },
+      { n: 'Schleifen lassen', d: () => 'Er wird um eine Güte besser.', go: E => `Geschliffen: ${evRaise(E.k)}.` },
+      { n: 'Den Händler fortjagen', d: () => 'Nichts geschieht.', go: () => 'Der Händler zieht beleidigt ab.' }
+    ]
+  },
+  pkLieferant: {
+    n: 'Ein treuer Lieferant',
+    when: 'any',
+    need: X => !!X.pk.every(3),
+    ok: X => !!X.pk.every(3),
+    why: X => `drei Runden in Folge ${RES[X.pk.every(3)].n}`,
+    prep: (E, X) => (E.k = X.pk.every(3)),
+    t: E => `Drei Runden in Folge habt ihr ${RES[E.k].n} genommen. Die Lieferanten kennen euer Heer inzwischen beim Namen.`,
+    o: [
+      { n: 'Vertrag schließen', d: E => `2 ${RES[E.k].n} der Güte 2.`, go: E => `Geliefert: ${evGain(2, E.k, 2)}.` },
+      { n: 'Nur das Beste', d: E => `1 ${RES[E.k].n} der Güte 3.`, go: E => `Geliefert: ${evGain(1, E.k, 3)}.` }
+    ]
+  },
+  pkEinseitig: {
+    n: 'Ein einseitiger Tross',
+    when: 'any',
+    need: X => X.pk.total >= 6 && X.pk.topShare >= 0.5,
+    ok: X => !!X.pk.top && evStone(X.pk.top).length >= 2,
+    why: X => `${Math.round(X.pk.topShare * 100)} % aller Picks ${RES[X.pk.top].n}`,
+    prep: (E, X) => (E.k = X.pk.top),
+    t: E => `Fast alles, was ihr im Draft genommen habt, war ${RES[E.k].n}. Die Handwerker im Tross beschweren sich, dass ihnen alles andere fehlt.`,
+    o: [
+      { n: 'Auf dem Markt tauschen', d: E => `Gib 2 ${RES[E.k].n} ab: 3 andere Rohstoffe.`, go: E => (evPay(E.k, 2), `Getauscht: ${evGain(3)}.`) },
+      { n: 'Meister anwerben', d: E => `Gib 1 ${RES[E.k].n} ab: zweimal veredelt.`, go: E => (evPay(E.k), evRaise(E.k), `Die Meister kennen sich aus: ${evRaise(E.k)}.`) },
+      { n: 'Dabei bleiben', d: () => 'Nichts geschieht.', go: () => 'Wer sich festlegt, wird Meister.' }
+    ]
+  },
+  pkBunt: {
+    n: 'Die bunte Truhe',
+    when: 'any',
+    /* der Auto-Draft nimmt schnell 9–11 Sorten – erst ab 12 ist es wirklich bunt; halbes Gewicht */
+    need: X => X.pk.kinds >= 12,
+    w: 4,
+    why: X => `${X.pk.kinds} verschiedene Steine im Draft`,
+    t: () => 'Von fast allem habt ihr etwas genommen. Die Truhe ist ein Durcheinander, aber für jeden ist etwas dabei.',
+    o: [
+      { n: 'Einen Kartographen bezahlen', d: () => `Gib 2 Rohstoffe ab: ${ewD.route('four')}.`, ok: () => evRawN() >= 2, go: () => (evPayAny(2), ew.route('four'), 'Er zeichnet euch die Wege ein.') },
+      { n: 'Einen Schmied bezahlen', d: () => (evSmithT() ? `Gib 2 Rohstoffe ab: ${RELI[evSmithT().e.r].n} wird um eine Güte besser.` : 'Keine Waffe oder Rüstung angelegt.'), ok: () => evRawN() >= 2 && !!evSmithT(), go: () => {
+          evPayAny(2);
+          const T = evSmithT();
+          T.e.q = (T.e.q || 2) + 1;
+          ewLog('lager', `${RELI[T.e.r].n}: Güte ${T.e.q}`);
+          return `Frisch gehärtet: ${RELI[T.e.r].n}.`;
+        } },
+      { n: 'Ordnung schaffen', d: () => 'Nichts geschieht.', go: () => 'Ein Nachmittag Sortieren.' }
+    ]
+  },
+  pkUnruhe: {
+    n: 'Unruhige Steine',
+    when: 'any',
+    /* Element-Steine liegen oft gemischt im Lager – halbes Gewicht, damit die Karte nicht ständig kommt */
+    need: () => !!pkFeind(),
+    w: 4,
+    ok: () => !!pkFeind(),
+    why: () => `${RES[pkFeind()[0]].n} und ${RES[pkFeind()[1]].n} in einer Truhe`,
+    prep: E => ([E.a, E.b] = pkFeind()),
+    t: E => `${RES[E.a].n} und ${RES[E.b].n} liegen in derselben Truhe. Nachts knistert es, der Deckel springt auf.`,
+    o: [
+      { n: 'Gegeneinander reiben', d: E => `Gib je einen ${RES[E.a].n}- und ${RES[E.b].n}-Stein ab: 1 Arkan der Güte 3.`, go: E => (pkPayBest(E.a), pkPayBest(E.b), `Aus dem Funkenregen: ${evGain(1, 'a', 3)}.`) },
+      { n: 'Getrennt verpacken', d: () => 'Gib 1 Leder ab – Ruhe in der Truhe.', ok: () => evStone('l').length > 0, go: () => (evPay('l'), 'In Leder gewickelt, schweigen sie.') },
+      { n: 'Abwarten', d: E => `Halb und halb: nichts – oder ein ${RES[E.a].n}-Stein zerspringt.`, go: E => (pct(0.5) ? 'Es knistert nur.' : (pkPayBest(E.a), 'Ein Knall, und Splitter fliegen durchs Zelt.')) }
+    ]
+  }
+});
 
 /* Autobattler · Die KI kontert deinen Stil (Florens, 2.12., 23:02 – Vorschlag 5). Doc: claude/reaktionen.md
    Ab Schlacht KONQ.from schauen die KI-Heere auf dein Heer: Ist eine Rollengruppe (33-ev-spiegel.js: Fußvolk,
