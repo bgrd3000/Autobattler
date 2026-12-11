@@ -270,6 +270,10 @@
     margin-top: calc(var(--cut) * -1 * ((100% - 20px) * 1.25 + 20px) + 4px);
     box-shadow: none;
   }
+  /* Test „Karten 4×“ (20-karten-gross.js): Aufstellung nur im unteren Sechstel – mehr abschneiden */
+  .bwrap.half.k4 {
+    --cut: 0.58;
+  }
 }
 @media (max-width: 600px) {
   /* Befehlsknöpfe teilen sich eine Zeile */

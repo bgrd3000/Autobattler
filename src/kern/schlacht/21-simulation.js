@@ -234,6 +234,7 @@ function simResult(us, frames, o) {
     };
   return res;
 }
+const SIMLIM = { takte: 600, t0: 60 };
 /* Eine Schlacht ausrechnen (Takt DT = 0,5 s); frames = Bilder für die Wiedergabe */
 function simulate(pl, en, noFrames, b0, b1, opt) {
   if (opt && opt.map && !LATF.on) mapDims(opt.map);
@@ -249,7 +250,9 @@ function simulate(pl, en, noFrames, b0, b1, opt) {
   /* Ereignisse aus simSetup (Volksregeln: Morast, Kaltblüter …) stehen im ersten Bild */
   const frames = noFrames ? null : [simSnap(us, CTX.ev || [])];
   let lastD = 0;
-  for (let k = 0; k < 600 && simAlive(us, 0) && simAlive(us, 1); k++) {
+  /* Grenzen: höchstens 600 Takte, Abbruch bei Stillstand erst nach 60 s. Test „Karten 4×“: längerer Anmarsch (KGR.sim) */
+  const LIM = kgrAn() && Math.max(GW, GH) > 200 ? KGR.sim : SIMLIM;
+  for (let k = 0; k < LIM.takte && simAlive(us, 0) && simAlive(us, 1); k++) {
     CTX.t += DT;
     computeV(us);
     if (k % 4 === 0) assess(us);
@@ -272,7 +275,7 @@ function simulate(pl, en, noFrames, b0, b1, opt) {
     CTX.lastD = lastD;
     if (frames) frames.push(simSnap(us, ev));
     /* Abbruch erst deutlich nach dem Stillstands-Vorstoß (STALL_T), sonst käme er nie an */
-    if (CTX.t > 60 && CTX.t - lastD > STALL_T + 30) break;
+    if (CTX.t > LIM.t0 && CTX.t - lastD > STALL_T + 30) break;
   }
   const res = simResult(us, frames, simOutcome(us));
   CTX = null;

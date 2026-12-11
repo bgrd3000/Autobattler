@@ -4925,6 +4925,10 @@ body.typing .navb, body.typing #acts {
     margin-top: calc(var(--cut) * -1 * ((100% - 20px) * 1.25 + 20px) + 4px);
     box-shadow: none;
   }
+  /* Test „Karten 4×“ (20-karten-gross.js): Aufstellung nur im unteren Sechstel – mehr abschneiden */
+  .bwrap.half.k4 {
+    --cut: 0.58;
+  }
 }
 @media (max-width: 600px) {
   /* Befehlsknöpfe teilen sich eine Zeile */
@@ -21357,6 +21361,65 @@ function strMake(r, s, a, p, n, x, dx) {
 for (const t in U) wpnOf(t), bodyOf(t);
 const isSecretU = t => !!(U[t] && U[t].rsec);
 
+/* Autobattler · Test „Karten 4×“ (Florens, 11.12.: „Ich würde gerne größere Karten testen.“ – „4x so groß,
+   Startzone bleibt ähnlich“). Doc: claude/karten-4x.md.
+   Ein Schalter in den Spieloptionen (47-setup.js) oder ?karte4=1 / ?karte4=0 in der Adresse. Ist er an:
+   - wird jede Schlacht auf einer großen Karte geschlagen (lateBattle, 20-world.js),
+   - haben große Karten vierfache Fläche, 240 × 300 statt 170 × 212 (mapWH/mapK). Das Gelände liegt weiter auseinander,
+     jedes Stück bleibt so groß wie bisher (mapSpread, mapScale in 20-karten.js) – mehr freies Feld dazwischen,
+   - bleiben Aufstellung und Lager so tief wie auf normalen Karten (frameDims, 20-world.js),
+   - darf die Schlacht länger dauern (KGR.sim, 21-simulation.js) und die Kamera weiter zoomen (KGR.cam).
+   Ist er aus, ist alles bitgleich wie vorher. Gemerkt in localStorage (KGR.mem). Mehrspieler: nur, wenn beide ihn
+   gleich gestellt haben – darum dort nicht anbieten. */
+const KGR = {
+  an: false,
+  /* Seitenfaktor gegenüber normalen Karten (2 → vierfache Fläche) */
+  k: 2,
+  /* Tiefe der Aufstellungszone und Abstand der Lagerlinie vom eigenen Rand (normal: 150 − 102 und 150 − 129) */
+  zone: 48,
+  lager: 21,
+  /* Schlacht: höchstens so viele Takte (je 0,5 s), Abbruch bei Stillstand frühestens nach t0 Sekunden */
+  sim: { takte: 1200, t0: 150 },
+  /* größter Zoom in Schlacht und Aufstellung (normal 3,5 bzw. 3) */
+  cam: 6,
+  mem: 'kampagne.karte4'
+};
+/* Schalter umlegen (zur Laufzeit; nutzt MAPS, BASE, mapScale aus späteren Modulen): große Karten neu spreizen,
+   Zwischenspeicher leeren, merken (Mehrspieler schaltet nur für die Sitzung ab: merken = false) */
+function kgrSet(an, merken = true) {
+  an = !!an;
+  if (KGR.an === an) return;
+  KGR.an = an;
+  for (const M of MAPS) {
+    if (!M.big || !M._roh) continue;
+    const R = JSON.parse(M._roh);
+    for (const k of ['forest', 'swamp', 'rubble', 'ruins', 'village', 'lava', 'ash', 'fields', 'hedges', 'hills', 'marks', 'lakes', 'rivers'])
+      if (k in R) M[k] = R[k];
+    mapScale(M);
+  }
+  for (const k in BASE) delete BASE[k];
+  if (typeof paintKey !== 'undefined') paintKey = '';
+  /* Maße neu setzen (mapDims vergleicht nur mit den alten Maßen) */
+  GWD = GHD = 0;
+  mapDims(typeof S !== 'undefined' && S && S.map ? S.map : { i: -1 });
+  if (GWD === 0) (GWD = 120), (GHD = 150), frameDims(LATF.on);
+  if (merken)
+    try {
+      localStorage.setItem(KGR.mem, an ? '1' : '0');
+    } catch (e) {}
+}
+/* beim Laden: Adresse vor gemerktem Wert */
+(function kgrLaden() {
+  let v = null;
+  try {
+    const q = typeof location !== 'undefined' && location.search ? new URLSearchParams(location.search).get('karte4') : null;
+    v = q != null ? q !== '0' : localStorage.getItem(KGR.mem) === '1';
+    if (q != null) localStorage.setItem(KGR.mem, v ? '1' : '0');
+  } catch (e) {}
+  /* nur merken: lädt vor 20-world.js/20-karten.js, die großen Karten werden danach gleich richtig gespreizt */
+  KGR.an = !!v;
+})();
+
 /* Autobattler · Welt: Karten, Gelände, Wetter, Wegfindung */
 /* Kartenvariante v (0–3): Bit 1 = links/rechts gespiegelt, Bit 2 = um 180° gedreht – jede Karte gibt es viermal */
 /* Bit 4 = seitliche Aufstellung (etwa jede dritte Karte; im Mehrspieler noch nicht) */
@@ -21392,7 +21455,13 @@ let GWD = 120,
   GHD = 150;
 const MAPK = Math.SQRT2,
   mapBig = m => !!(m && typeof MAPS !== 'undefined' && MAPS[m.i] && MAPS[m.i].big),
-  mapWH = big => (big ? [Math.round(120 * MAPK), Math.round(150 * MAPK)] : [120, 150]);
+  /* Test „Karten 4×“ (20-karten-gross.js, KGR): große Karten mit vierfacher Fläche statt doppelter */
+  kgrAn = () => typeof KGR !== 'undefined' && KGR.an,
+  mapK = () => (kgrAn() ? KGR.k : MAPK),
+  mapWH = big => (big ? [Math.round(120 * mapK()), Math.round(150 * mapK())] : [120, 150]),
+  /* Spreizung des Rasters [Lage, Größe]: normal 1, große Karten MAPK; im Test liegt das Gelände weiter auseinander,
+     bleibt aber so groß wie auf den bisherigen großen Karten */
+  mapSpread = M => (!M.big ? [1, 1] : kgrAn() ? [KGR.k, MAPK] : [MAPK, MAPK]);
 /* Maße der Karte m übernehmen (Bildschirm und, falls gerade aktiv, gedrehter Rahmen) */
 function mapDims(m) {
   if (!m) return;
@@ -21405,7 +21474,7 @@ function mapDims(m) {
 /* Große Karten in späten Schlachten: das letzte Drittel des Feldzugs (Schlacht r von nb) wird auf großen Feldern
    geschlagen, alle anderen auf normalen. mapPool liefert die Kartennummern, die für Schlacht r infrage kommen
    (ohne die besonderen Schlachtfelder, MAPS[i].site – die setzt nur 33-heroes in die Auswahl). */
-const lateBattle = (r, nb) => r > nb - Math.ceil(nb / 3),
+const lateBattle = (r, nb) => kgrAn() || r > nb - Math.ceil(nb / 3),
   mapPool = (r, nb) =>
     MAPS.map((_, i) => i).filter(i => !MAPS[i].site && !!MAPS[i].big === lateBattle(r, nb));
 /* ── Seitliche Aufstellung (0.14) ────────────────────────────────────────────────────────────────
@@ -21427,6 +21496,11 @@ function frameDims(on) {
      Nicht durch GHD teilen – auf großen Karten (GHD 212) stünde die Zone sonst bei 102, also in der Feldmitte. */
   ZY = (GH * 102) / 150;
   ZC = (GH * 129) / 150;
+  /* Test „Karten 4×“: Aufstellung und Lager bleiben so tief wie auf normalen Karten (Florens: „Startzone bleibt ähnlich“) */
+  if (kgrAn() && GH > 200) {
+    ZY = GH - KGR.zone;
+    ZC = GH - KGR.lager;
+  }
   NX = Math.round(GW / NC);
   NY = Math.round(GH / NC);
 }
@@ -26034,18 +26108,34 @@ MAPS.forEach(M => {
    z. B. 20-sites2.js) */
 function mapScale(M) {
   if (!M.d) M.d = '';
-  const s = WS * (M.big ? MAPK : 1),
-    p = a => a.map(v => [v[0] * s, v[1] * s, ...v.slice(2)]);
+  /* große Karten: Rohfassung (Raster) merken, damit der Test „Karten 4×“ (20-karten-gross.js) neu spreizen kann */
+  if (M.big && !M._roh) Object.defineProperty(M, '_roh', { value: JSON.stringify(M), configurable: true, enumerable: false });
+  /* s: Lage (Mittelpunkte, Wegpunkte); z: Größe (Radien, Breiten). Bisher immer gleich; nur der Test „Karten 4×“
+     spreizt die Lage weiter als die Größe (mapSpread, 20-world.js) */
+  const [ks, kz] = mapSpread(M),
+    s = WS * ks,
+    z = WS * kz,
+    p = a => a.map(v => [v[0] * s, v[1] * s, ...v.slice(2)]),
+    /* Vieleck/Linie: Schwerpunkt mit s, Form um ihn mit z */
+    poly = v => {
+      const n = v.length >> 1;
+      let cx = 0,
+        cy = 0;
+      for (let i = 0; i < n; i++) (cx += v[2 * i]), (cy += v[2 * i + 1]);
+      cx /= n;
+      cy /= n;
+      return v.map((c, i) => (i & 1 ? cy * s + (c - cy) * z : cx * s + (c - cx) * z));
+    };
   ['forest', 'swamp', 'rubble', 'ruins', 'village', 'lava', 'ash'].forEach(k => {
-    if (M[k]) M[k] = M[k].map(([x, y, r, ...e]) => [x * s, y * s, r * s, ...e]);
+    if (M[k]) M[k] = M[k].map(([x, y, r, ...e]) => [x * s, y * s, r * z, ...e]);
   });
   ['fields', 'hedges'].forEach(k => {
-    if (M[k]) M[k] = M[k].map(v => v.map(c => c * s));
+    if (M[k]) M[k] = M[k].map(v => (s === z ? v.map(c => c * s) : poly(v)));
   });
-  if (M.hills) M.hills = M.hills.map(([x, y, r, hh, ...e]) => [x * s, y * s, r * s, hh, ...e]);
-  if (M.marks) M.marks = M.marks.map(([k, x, y, z, r = 0]) => [k, x * s, y * s, z * s, r]);
-  if (M.lakes) M.lakes = M.lakes.map(([x, y, rx, ry, d]) => [x * s, y * s, rx * s, ry * s, d]);
-  if (M.rivers) M.rivers = M.rivers.map(R => ({ w: R.w * s, p: p(R.p) }));
+  if (M.hills) M.hills = M.hills.map(([x, y, r, hh, ...e]) => [x * s, y * s, r * z, hh, ...e]);
+  if (M.marks) M.marks = M.marks.map(([k, x, y, zz, r = 0]) => [k, x * s, y * s, zz * z, r]);
+  if (M.lakes) M.lakes = M.lakes.map(([x, y, rx, ry, d]) => [x * s, y * s, rx * z, ry * z, d]);
+  if (M.rivers) M.rivers = M.rivers.map(R => ({ w: R.w * z, p: p(R.p) }));
 }
 /* Rauschen fürs Gelände je Kartengröße (einmal berechnet) */
 const NZC = {};
@@ -26312,7 +26402,7 @@ function baked(m, frost) {
   if (!LATF.on) mapDims(m);
   /* im gedrehten Rahmen: dasselbe Gelände, gedreht (eigener Zwischenspeicher) */
   if (LATF.on) {
-    const k = (frost ? 'f' : 'n') + (m.flip ? 'r' : '') + 'v' + (m.v || 0) + (m.mods || []).length + 'L';
+    const k = (frost ? 'f' : 'n') + (m.flip ? 'r' : '') + 'v' + (m.v || 0) + (m.mods || []).length + 'g' + GWD + 'L';
     if (!m._cl || m._cl.k !== k)
       Object.defineProperty(m, '_cl', {
         value: { k, R: rotR(withDisp(() => baked(m, frost))) },
@@ -26322,7 +26412,7 @@ function baked(m, frost) {
       });
     return m._cl.R;
   }
-  const k = (frost ? 'f' : 'n') + (m.flip ? 'r' : '') + 'v' + (m.v || 0) + (m.mods || []).length;
+  const k = (frost ? 'f' : 'n') + (m.flip ? 'r' : '') + 'v' + (m.v || 0) + (m.mods || []).length + 'g' + GWD;
   if (!m._c || m._c.k !== k)
     Object.defineProperty(m, '_c', {
       value: { k, R: bake(m, frost) },
@@ -29428,6 +29518,7 @@ function simResult(us, frames, o) {
     };
   return res;
 }
+const SIMLIM = { takte: 600, t0: 60 };
 /* Eine Schlacht ausrechnen (Takt DT = 0,5 s); frames = Bilder für die Wiedergabe */
 function simulate(pl, en, noFrames, b0, b1, opt) {
   if (opt && opt.map && !LATF.on) mapDims(opt.map);
@@ -29443,7 +29534,9 @@ function simulate(pl, en, noFrames, b0, b1, opt) {
   /* Ereignisse aus simSetup (Volksregeln: Morast, Kaltblüter …) stehen im ersten Bild */
   const frames = noFrames ? null : [simSnap(us, CTX.ev || [])];
   let lastD = 0;
-  for (let k = 0; k < 600 && simAlive(us, 0) && simAlive(us, 1); k++) {
+  /* Grenzen: höchstens 600 Takte, Abbruch bei Stillstand erst nach 60 s. Test „Karten 4×“: längerer Anmarsch (KGR.sim) */
+  const LIM = kgrAn() && Math.max(GW, GH) > 200 ? KGR.sim : SIMLIM;
+  for (let k = 0; k < LIM.takte && simAlive(us, 0) && simAlive(us, 1); k++) {
     CTX.t += DT;
     computeV(us);
     if (k % 4 === 0) assess(us);
@@ -29466,7 +29559,7 @@ function simulate(pl, en, noFrames, b0, b1, opt) {
     CTX.lastD = lastD;
     if (frames) frames.push(simSnap(us, ev));
     /* Abbruch erst deutlich nach dem Stillstands-Vorstoß (STALL_T), sonst käme er nie an */
-    if (CTX.t > 60 && CTX.t - lastD > STALL_T + 30) break;
+    if (CTX.t > LIM.t0 && CTX.t - lastD > STALL_T + 30) break;
   }
   const res = simResult(us, frames, simOutcome(us));
   CTX = null;
@@ -44326,19 +44419,21 @@ if (typeof SERVER === 'undefined' && typeof window !== 'undefined' && typeof doc
    Wird vor 39-gfx geladen; nutzt GFX erst zur Laufzeit. */
 const CAM = { s: 1, x: 0, y: 0, ts: 1, tx: 0, ty: 0, max: 3.5, P: new Map(), pan: null, pinch: null, last: '', tap: 0 };
 
+/* größter Zoom; auf den Testkarten „Karten 4×“ (KGR, 20-karten-gross.js) weiter */
+const camMax = () => (kgrAn() && GWD > 200 ? KGR.cam : CAM.max);
 const camOn = () =>
   typeof GFX !== 'undefined' && GFX.ok && typeof S !== 'undefined' && (S.phase === 'battle' || S.phase === 'result') && !!S.frames;
 
 /* Ziel in die Grenzen bringen: das Feld füllt immer die ganze Fläche */
 function camClamp() {
-  CAM.ts = Math.max(1, Math.min(CAM.max, CAM.ts));
+  CAM.ts = Math.max(1, Math.min(camMax(), CAM.ts));
   CAM.tx = Math.max(0, Math.min(GW - GW / CAM.ts, CAM.tx));
   CAM.ty = Math.max(0, Math.min(GH - GH / CAM.ts, CAM.ty));
 }
 /* Zoom um einen Punkt (Spielkoordinaten): der Punkt bleibt unter Finger bzw. Maus */
 function camZoomAt(f, wx, wy) {
   const s0 = CAM.ts,
-    s1 = Math.max(1, Math.min(CAM.max, s0 * f));
+    s1 = Math.max(1, Math.min(camMax(), s0 * f));
   CAM.tx = wx - (wx - CAM.tx) * (s0 / s1);
   CAM.ty = wy - (wy - CAM.ty) * (s0 / s1);
   CAM.ts = s1;
@@ -65606,6 +65701,8 @@ function renderStatus() {
   /* der Server rechnet mit einer Attrappe ohne Elternknoten (mp.js) – dort nichts umschalten */
   const bwrap = $('board').parentElement;
   if (bwrap) bwrap.classList.toggle('half', mapHalf());
+  /* Test „Karten 4×“: am Handy beim Aufstellen mehr von oben abschneiden (die Zone ist nur ein schmaler Streifen) */
+  if (bwrap) bwrap.classList.toggle('k4', kgrAn() && GWD > 200);
   if (bwrap) bwrap.classList.toggle('spec', !!(S.map && S.map.hsite && S.phase === 'build'));
   /* Fenster nur bei geändertem Inhalt neu (setHTML): ein Neuaufbau startet ihre Einblend-Animation neu – sie flackerten */
   setHTML($('stratM'), S.stratM && S.phase === 'build' && S.step === 'deploy' ? stratModal() : '');
@@ -67578,6 +67675,8 @@ if (typeof regAct === 'function') regAct(DPA);
    Die Zuhörer sitzen in der Fangphase am Rahmen (.bwrap), also vor denen des Spielfelds (41-board.js): Zoomen und
    Verschieben verschlucken ihre Ereignisse, damit dabei nichts aufgestellt wird. */
 const DZ = { s: 1, x: 0, y: 0, max: 3, P: new Map(), pinch: null, pan: null, ate: false, ui: null, bw: null };
+/* größter Zoom; auf den Testkarten „Karten 4×“ (KGR, 20-karten-gross.js) weiter */
+const dzMax = () => (kgrAn() && GWD > 200 ? KGR.cam : DZ.max);
 const dzOn = () => typeof S !== 'undefined' && S && S.phase === 'build' && S.step === 'deploy';
 /* Zustand in die Grenzen bringen und anwenden; die Karte füllt den Rahmen immer ganz */
 function dzApply() {
@@ -67585,7 +67684,7 @@ function dzApply() {
   if (!bw) return;
   const W = bw.clientWidth,
     H = bw.clientHeight;
-  DZ.s = Math.max(1, Math.min(DZ.max, DZ.s));
+  DZ.s = Math.max(1, Math.min(dzMax(), DZ.s));
   DZ.x = Math.min(0, Math.max(W - W * DZ.s, DZ.x));
   DZ.y = Math.min(0, Math.max(H - H * DZ.s, DZ.y));
   const z = DZ.s > 1.001 && dzOn();
@@ -67596,7 +67695,7 @@ function dzApply() {
   if (DZ.ui) {
     DZ.ui.hidden = !dzOn();
     DZ.ui.querySelector('[data-dz="out"]').disabled = DZ.ui.querySelector('[data-dz="reset"]').disabled = !z;
-    DZ.ui.querySelector('[data-dz="in"]').disabled = DZ.s >= DZ.max - 0.001;
+    DZ.ui.querySelector('[data-dz="in"]').disabled = DZ.s >= dzMax() - 0.001;
     const mb = DZ.ui.querySelector('[data-dz="map"]'),
       half = typeof mapHalfOk === 'function' && mapHalfOk();
     mb.hidden = !half;
@@ -67606,7 +67705,7 @@ function dzApply() {
 /* um den Faktor f zoomen; (px, py) = fester Punkt in Bildpunkten des Rahmens */
 function dzZoomAt(f, px, py) {
   const s0 = DZ.s,
-    s1 = Math.max(1, Math.min(DZ.max, s0 * f));
+    s1 = Math.max(1, Math.min(dzMax(), s0 * f));
   DZ.x = px - ((px - DZ.x) / s0) * s1;
   DZ.y = py - ((py - DZ.y) / s0) * s1;
   DZ.s = s1;
@@ -69893,6 +69992,8 @@ async function mpEnter(id, t) {
       mpPoll(true);
       return;
     }
+    /* Test „Karten 4×“ gilt nur im Einzelspiel: beide Seiten müssen dieselben Karten rechnen */
+    if (KGR.an) kgrSet(false, false);
     let sv = null;
     try {
       sv = await mpApi(`g/${id}/sav?t=${t}`);
@@ -76226,8 +76327,10 @@ function setupPage() {
       ${typeof REKO !== 'undefined' ? `${row('Rekruten', chips('suR', REKOPT, v => v === (c.rek || 0), v => REKO.lv[v].n))}<p class="note">${REKO.lv[c.rek || 0].d}</p>` : ''}
       ${row('Völker', chips('suF', FK, v => c.facs.includes(v), v => FAC[v].n))}
       <div class="suseats">${seats}</div>
+      ${row('Karten (Test)', chips('suK4', ['normal', '4x'], v => (v === '4x') === KGR.an, v => (v === '4x' ? '4× groß' : 'normal')))}
+      ${KGR.an ? '<p class="note">Test: jede Schlacht auf einer großen Karte mit vierfacher Fläche; die Aufstellung bleibt so tief wie sonst.</p>' : ''}
     </div>
-    <button class="btn main stbig" data-a="suGo">Weiter: Volk wählen<small>${c.n} Heere · ${c.lives} Leben${c.rek && typeof REKO !== 'undefined' ? ` · Rekruten: ${REKO.lv[c.rek].n}` : ''} · Gegner: ${seatSum(c)}</small></button></div>`;
+    <button class="btn main stbig" data-a="suGo">Weiter: Volk wählen<small>${c.n} Heere · ${c.lives} Leben${c.rek && typeof REKO !== 'undefined' ? ` · Rekruten: ${REKO.lv[c.rek].n}` : ''} · Gegner: ${seatSum(c)}${KGR.an ? ' · Karten 4×' : ''}</small></button></div>`;
 }
 /* Eingaben ohne Neuzeichnen übernehmen: so bleibt die Handy-Tastatur offen */
 if (typeof document !== 'undefined') {
@@ -76270,6 +76373,11 @@ const SETUPA = {
   /* Rekruten: aus, großzügig, spürbar (33-rekruten.js) */
   suR: v => {
     SETUP.c.rek = +v;
+    startRender();
+  },
+  /* Test „Karten 4×“ (20-karten-gross.js): gilt sofort und bleibt gemerkt */
+  suK4: v => {
+    kgrSet(v === '4x');
     startRender();
   },
   /* Volk an- oder abwählen; mindestens eines bleibt. Abgewählte Völker verschwinden auch von den Gegnerplätzen */

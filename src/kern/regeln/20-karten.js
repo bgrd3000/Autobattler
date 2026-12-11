@@ -14,18 +14,34 @@ MAPS.forEach(M => {
    z. B. 20-sites2.js) */
 function mapScale(M) {
   if (!M.d) M.d = '';
-  const s = WS * (M.big ? MAPK : 1),
-    p = a => a.map(v => [v[0] * s, v[1] * s, ...v.slice(2)]);
+  /* große Karten: Rohfassung (Raster) merken, damit der Test „Karten 4×“ (20-karten-gross.js) neu spreizen kann */
+  if (M.big && !M._roh) Object.defineProperty(M, '_roh', { value: JSON.stringify(M), configurable: true, enumerable: false });
+  /* s: Lage (Mittelpunkte, Wegpunkte); z: Größe (Radien, Breiten). Bisher immer gleich; nur der Test „Karten 4×“
+     spreizt die Lage weiter als die Größe (mapSpread, 20-world.js) */
+  const [ks, kz] = mapSpread(M),
+    s = WS * ks,
+    z = WS * kz,
+    p = a => a.map(v => [v[0] * s, v[1] * s, ...v.slice(2)]),
+    /* Vieleck/Linie: Schwerpunkt mit s, Form um ihn mit z */
+    poly = v => {
+      const n = v.length >> 1;
+      let cx = 0,
+        cy = 0;
+      for (let i = 0; i < n; i++) (cx += v[2 * i]), (cy += v[2 * i + 1]);
+      cx /= n;
+      cy /= n;
+      return v.map((c, i) => (i & 1 ? cy * s + (c - cy) * z : cx * s + (c - cx) * z));
+    };
   ['forest', 'swamp', 'rubble', 'ruins', 'village', 'lava', 'ash'].forEach(k => {
-    if (M[k]) M[k] = M[k].map(([x, y, r, ...e]) => [x * s, y * s, r * s, ...e]);
+    if (M[k]) M[k] = M[k].map(([x, y, r, ...e]) => [x * s, y * s, r * z, ...e]);
   });
   ['fields', 'hedges'].forEach(k => {
-    if (M[k]) M[k] = M[k].map(v => v.map(c => c * s));
+    if (M[k]) M[k] = M[k].map(v => (s === z ? v.map(c => c * s) : poly(v)));
   });
-  if (M.hills) M.hills = M.hills.map(([x, y, r, hh, ...e]) => [x * s, y * s, r * s, hh, ...e]);
-  if (M.marks) M.marks = M.marks.map(([k, x, y, z, r = 0]) => [k, x * s, y * s, z * s, r]);
-  if (M.lakes) M.lakes = M.lakes.map(([x, y, rx, ry, d]) => [x * s, y * s, rx * s, ry * s, d]);
-  if (M.rivers) M.rivers = M.rivers.map(R => ({ w: R.w * s, p: p(R.p) }));
+  if (M.hills) M.hills = M.hills.map(([x, y, r, hh, ...e]) => [x * s, y * s, r * z, hh, ...e]);
+  if (M.marks) M.marks = M.marks.map(([k, x, y, zz, r = 0]) => [k, x * s, y * s, zz * z, r]);
+  if (M.lakes) M.lakes = M.lakes.map(([x, y, rx, ry, d]) => [x * s, y * s, rx * z, ry * z, d]);
+  if (M.rivers) M.rivers = M.rivers.map(R => ({ w: R.w * z, p: p(R.p) }));
 }
 /* Rauschen fürs Gelände je Kartengröße (einmal berechnet) */
 const NZC = {};
@@ -292,7 +308,7 @@ function baked(m, frost) {
   if (!LATF.on) mapDims(m);
   /* im gedrehten Rahmen: dasselbe Gelände, gedreht (eigener Zwischenspeicher) */
   if (LATF.on) {
-    const k = (frost ? 'f' : 'n') + (m.flip ? 'r' : '') + 'v' + (m.v || 0) + (m.mods || []).length + 'L';
+    const k = (frost ? 'f' : 'n') + (m.flip ? 'r' : '') + 'v' + (m.v || 0) + (m.mods || []).length + 'g' + GWD + 'L';
     if (!m._cl || m._cl.k !== k)
       Object.defineProperty(m, '_cl', {
         value: { k, R: rotR(withDisp(() => baked(m, frost))) },
@@ -302,7 +318,7 @@ function baked(m, frost) {
       });
     return m._cl.R;
   }
-  const k = (frost ? 'f' : 'n') + (m.flip ? 'r' : '') + 'v' + (m.v || 0) + (m.mods || []).length;
+  const k = (frost ? 'f' : 'n') + (m.flip ? 'r' : '') + 'v' + (m.v || 0) + (m.mods || []).length + 'g' + GWD;
   if (!m._c || m._c.k !== k)
     Object.defineProperty(m, '_c', {
       value: { k, R: bake(m, frost) },
