@@ -94,7 +94,7 @@ function renderStatus() {
   $('rep').classList.toggle('on', !!(S.showRep && S.phase === 'result'));
   $('facP').innerHTML =
     S.step === 'fac'
-      ? `${S.mp ? '' : '<button class="btn mpgo" data-a="mpLobby">👥 Mehrspieler – mit Freunden spielen</button>' + cfgHTML() + (typeof kompFacHTML === 'function' ? kompFacHTML() : '')}<h2>Volk wählen</h2><div class="facs">${FK.map(
+      ? `${S.mp ? '' : '<button class="btn mpgo" data-a="mpLobby">👥 Mehrspieler – mit Freunden spielen</button>' + cfgHTML() + (typeof kompFacHTML === 'function' ? kompFacHTML() : '')}<h2>Volk wählen</h2><div class="facs">${(!S.mp && typeof facReihe === 'function' ? facReihe() : FK).map(
           f =>
             `<button class="facc${S.finf === f ? ' open' : ''}${mpTaken(f) || (!S.mp && S.cfg && !S.cfg.facs.includes(f)) || (!S.mp && typeof facZu === 'function' && facZu(f)) ? ' dim' : ''}${S.fac === f ? ' sel' : ''}" data-a="fac" data-v="${f}"${mpTaken(f) || (S.mp && S.fac) || (!S.mp && S.cfg && !S.cfg.facs.includes(f)) ? ' disabled' : ''}><strong>${FAC[f].n}${mpTaken(f) ? ` <small>· ${esc(mpTaken(f))}</small>` : ''}</strong><p>${FAC[f].d}</p>${!S.mp && typeof kompFacZu === 'function' ? kompFacZu(f) : ''}<span class="pinf" data-a="finf" data-v="${f}">${S.finf === f ? '× weniger' : 'ⓘ Einheiten & Besonderheiten'}</span>${
               S.finf !== f

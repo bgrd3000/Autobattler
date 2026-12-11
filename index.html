@@ -10918,6 +10918,10 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 .kab {
   padding: 0 4px;
 }
+/* gesperrte Völker stehen am Ende (facReihe): der erste beginnt eine neue Reihe */
+.facs > .facc:not(.dim) + .facc.dim {
+  grid-column-start: 1;
+}
 
 </style>
     <style>
@@ -40979,7 +40983,8 @@ REAKX.push(() =>
    - Meilensteine (Register KMEIL): schalten Völker und Helden frei (inhalt/feldzug/33-kompanie-meilensteine.js).
      Was kein Meilenstein sperrt, ist immer offen.
    Oberfläche: kern/ui/44-kompanie.js. Hier kein HTML. */
-const KOMPQ = { key: 'kampagne.kompanie', schlacht: 2, sieg: 3, troph: 1, rekord: 2, kosten: [10, 25, 50] };
+/* aus = 1: Kompanie ruht (Testlauf, tests/lauf.js; t_kompanie.js schaltet sie wieder an) */
+const KOMPQ = { aus: 0, key: 'kampagne.kompanie', schlacht: 2, sieg: 3, troph: 1, rekord: 2, kosten: [10, 25, 50] };
 const KTAL = {},
   KZWEIG = {},
   KMEIL = {},
@@ -41010,6 +41015,7 @@ const kompOn = () =>
   !!(
     typeof S !== 'undefined' &&
     S &&
+    !KOMPQ.aus &&
     !S.mp &&
     typeof SERVER === 'undefined' &&
     typeof localStorage !== 'undefined' &&
@@ -41068,6 +41074,10 @@ function facZu(f) {
   if (!M) return '';
   const offen = ((S.cfg && S.cfg.facs) || FK).filter(x => FAC[x] && !kompSperre('volk', x));
   return offen.length ? M.d : '';
+}
+/* Reihenfolge der Volkswahl: freie Völker zuerst, gesperrte alle zusammen unten (Florens, 11.12., 23:08) */
+function facReihe() {
+  return FK.filter(f => !facZu(f)).concat(FK.filter(f => facZu(f)));
 }
 /* Held frei? (33-heroes.js heroFree) */
 function heroOffen(c) {
@@ -41201,13 +41211,15 @@ EVB.push((u, b, side) => {
 });
 
 /* Autobattler · Meilensteine der Kompanie: schalten Völker und Helden frei (Gerüst: kern/regeln/33-kompanie.js,
-   Doc claude/kompanie.md). Eine neue Kompanie führt Barbaren, Zwerge, Orks und Hochelfen; als Gegner treten alle Völker
+   Doc claude/kompanie.md). Eine neue Kompanie führt die einfacheren Völker Barbaren, Dunkelelfen, Zwerge und Hochelfen; gesperrt sind
+   die komplexeren (Florens, 11.12., 23:08: „Gesperrt am Anfang die komplexeren völker.“): Orks (Ritterstand), Moorbrut,
+   Sonnenreich, Welkender Hain (eigene Mechaniken, der Hain mit den meisten); als Gegner treten alle Völker
    an. Neuer Meilenstein: regMeilenstein(Kürzel, { n, d, ok: K → bool, frei: { volk: [...], held: [...] } }).
    K = Stand der Kompanie nach dem Feldzug: runs, best (meiste Schlachten in einem Feldzug), siege, gold (Gold-Trophäen). */
-regMeilenstein('narben', { n: 'Erste Narben', d: 'Halte 6 Schlachten in einem Feldzug durch.', ok: K => K.best >= 6, frei: { volk: ['de'] } });
-regMeilenstein('zehnsiege', { n: 'Zehn Siege', d: 'Gewinne insgesamt 10 Schlachten.', ok: K => K.siege >= 10, frei: { volk: ['gr'] } });
+regMeilenstein('narben', { n: 'Erste Narben', d: 'Halte 6 Schlachten in einem Feldzug durch.', ok: K => K.best >= 6, frei: { volk: ['or'] } });
+regMeilenstein('zehnsiege', { n: 'Zehn Siege', d: 'Gewinne insgesamt 10 Schlachten.', ok: K => K.siege >= 10, frei: { volk: ['sr'] } });
 regMeilenstein('dreifeld', { n: 'Drei Feldzüge', d: 'Beende 3 Feldzüge.', ok: K => K.runs >= 3, frei: { volk: ['mb'] } });
-regMeilenstein('gold', { n: 'Gold im Saal', d: 'Erringe eine Gold-Trophäe.', ok: K => K.gold >= 1, frei: { volk: ['sr'] } });
+regMeilenstein('gold', { n: 'Gold im Saal', d: 'Erringe eine Gold-Trophäe.', ok: K => K.gold >= 1, frei: { volk: ['gr'] } });
 regMeilenstein('ferne', {
   n: 'Ruf in der Ferne',
   d: 'Halte 10 Schlachten in einem Feldzug durch.',
@@ -63072,7 +63084,7 @@ function renderStatus() {
   $('rep').classList.toggle('on', !!(S.showRep && S.phase === 'result'));
   $('facP').innerHTML =
     S.step === 'fac'
-      ? `${S.mp ? '' : '<button class="btn mpgo" data-a="mpLobby">👥 Mehrspieler – mit Freunden spielen</button>' + cfgHTML() + (typeof kompFacHTML === 'function' ? kompFacHTML() : '')}<h2>Volk wählen</h2><div class="facs">${FK.map(
+      ? `${S.mp ? '' : '<button class="btn mpgo" data-a="mpLobby">👥 Mehrspieler – mit Freunden spielen</button>' + cfgHTML() + (typeof kompFacHTML === 'function' ? kompFacHTML() : '')}<h2>Volk wählen</h2><div class="facs">${(!S.mp && typeof facReihe === 'function' ? facReihe() : FK).map(
           f =>
             `<button class="facc${S.finf === f ? ' open' : ''}${mpTaken(f) || (!S.mp && S.cfg && !S.cfg.facs.includes(f)) || (!S.mp && typeof facZu === 'function' && facZu(f)) ? ' dim' : ''}${S.fac === f ? ' sel' : ''}" data-a="fac" data-v="${f}"${mpTaken(f) || (S.mp && S.fac) || (!S.mp && S.cfg && !S.cfg.facs.includes(f)) ? ' disabled' : ''}><strong>${FAC[f].n}${mpTaken(f) ? ` <small>· ${esc(mpTaken(f))}</small>` : ''}</strong><p>${FAC[f].d}</p>${!S.mp && typeof kompFacZu === 'function' ? kompFacZu(f) : ''}<span class="pinf" data-a="finf" data-v="${f}">${S.finf === f ? '× weniger' : 'ⓘ Einheiten & Besonderheiten'}</span>${
               S.finf !== f
