@@ -10,7 +10,7 @@ Feinstufen-Licht (Gold, Knochen, Wappenfarbe) dunkler. Metall, Stoff und Fell sc
 Ausgabe: volle Zeilen (48 Zeichen) nach src/kern/ui/40-chrpix-huete.js (ERZEUGT – dort nicht von Hand ändern);
 eingesetzt von cpxHutFein (40-chrpix-fein.js), als Erstes nach dem Verkleinern.
 Aufruf:  python3 tools/portraet/huete.py [bild.png]
-Neuer Hut: Funktion h_… und Eintrag in HUETE (Name = Baustein aus CPX_ART)."""
+Neuer Hut: Funktion h_… und Eintrag in HUETE (Name = Baustein aus CPX_ART); seltene Hüte in huete_selten.py (SELTEN)."""
 import math, os, sys
 
 N, W = 48, 24
@@ -505,11 +505,17 @@ HUETE = {
 }
 
 
+def alle():
+    """häufige Hüte (hier) und seltene (huete_selten.py) – erst beim Schreiben laden, kein Kreisimport"""
+    from huete_selten import SELTEN
+    return {**HUETE, **SELTEN}
+
+
 def js():
     out = ['/* Autobattler · Helme und Hüte der Charakterbilder im 48er-Raster, ERZEUGT von tools/portraet/huete.py – nicht',
            '   von Hand ändern. Volle Zeilen (48 Zeichen); ersetzt im feinen Bild die grobe Kopfbedeckung (40-chrpix-fein.js,',
            '   cpxHutFein). */']
-    for k, fn in HUETE.items():
+    for k, fn in alle().items():
         y0, L = fn().fertig()
         out.append(f'if (CPX_ART.{k}) CPX_ART.{k}.f48 = {{ y: {y0}, L: [\n' + ',\n'.join(f"  '{r}'" for r in L) + '\n] };')
     return '\n'.join(out) + '\n'
@@ -522,17 +528,18 @@ def vorschau(datei, s=5):
          'L': (150, 110, 70), 'l': (122, 88, 56), 'k': (84, 60, 38), 'Y': (232, 192, 80), 'y': (160, 122, 40),
          'B': (224, 212, 184), 'b': (154, 140, 112), 'w': (240, 236, 226), 'V': (46, 42, 51), 'v': (26, 23, 30),
          'X': (200, 40, 60), 'G': (120, 220, 120), 'e': (240, 200, 60), 'Q': (60, 52, 72), 'q': (38, 34, 44)}
+    A = alle()
     cols = 9
-    rows = (len(HUETE) + cols - 1) // cols
+    rows = (len(A) + cols - 1) // cols
     im = Image.new('RGB', (cols * 50 * s, rows * 50 * s), (60, 66, 80))
-    for i, k in enumerate(HUETE):
+    for i, k in enumerate(A):
         ox, oy = (i % cols) * 50 * s, (i // cols) * 50 * s
         # Kopf als Bezug (Umriss des Menschenkopfs, Augen bei 19)
         for y in range(7, 33):
             for x in range(N):
                 if abs(x + 0.5 - 24) < 11:
                     im.paste((214, 170, 136), (ox + x * s, oy + y * s, ox + (x + 1) * s, oy + (y + 1) * s))
-        y0, L = HUETE[k]().fertig()
+        y0, L = A[k]().fertig()
         for j, row in enumerate(L):
             for x, ch in enumerate(row):
                 if ch != '.' and 0 <= y0 + j < N:
@@ -545,4 +552,4 @@ if __name__ == '__main__':
     open(ziel, 'w').write(js())
     if len(sys.argv) > 1:
         vorschau(sys.argv[1])
-    print('Hüte:', len(HUETE))
+    print('Hüte:', len(alle()))
