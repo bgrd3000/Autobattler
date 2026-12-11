@@ -1,4 +1,9 @@
-// Kollision der Regimenter (21-kollision.js, claude/kollision.md): Einbruch, Gedränge, Piken, Kugelbahn
+// Kollision der Regimenter (21-kollision.js, claude/kollision.md): Einbruch, Gedränge, Piken (im Spiel aus, hier eingeschaltet geprüft), Kugelbahn
+{
+  /* Grundstellung: Pikenabstand aus (Florens 11.12.) */
+  const chk0 = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; } else console.log('ok', m); };
+  chk0(KOLL.reiter && KOLL.misch && KOLL.kugel && !KOLL.piken && nahR({ t: 'hPI', fa: 0, x: 0, y: 0 }, { x: 1, y: 0 }) === NAHR, 'im Spiel: Einbruch, Gedränge, Kugelbahn an, Pikenabstand aus');
+}
 const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; } else console.log('ok', m); };
 {
   const m = mkMap(0); mapDims(m);
@@ -101,6 +106,6 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
     u.run = 40;
     hitMods(u, t, CTX.us, UB(u), UB(t), false, {}, 100);
     chk(!u.kb, 'aus: kein Einbruch');
-    an();
+    Object.assign(KOLL, { reiter: 1, misch: 1, piken: 0, kugel: 1 });
   }
 }

@@ -26423,12 +26423,14 @@ function fixPos(o, us) {
       s Druck (Monster, Riesen und Tiere schneller) arbeitet sich der Feind hinein.
    4. Kugelbahn (KOLL.kugel): Geschütze mit Durchschlag (line + thru) treffen auf ihrer Bahn das Ziel und alles dahinter;
       Schaden je Block nach der Strecke durch ihn (tiefe Blöcke und Kolonnen mehr), jeder Block bremst die Kugel.
-   Alles aus (KOLL.reiter = KOLL.misch = KOLL.piken = KOLL.kugel = 0) = Verhalten wie vorher, Schlachten bitgleich.
+   Pikenabstand ist aus (KOLL.piken = 0, Balance). Alles aus (KOLL.reiter = KOLL.misch = KOLL.piken = KOLL.kugel = 0) = Verhalten wie vorher, Schlachten bitgleich.
    Darstellung (Figuren weichen, mischen sich, fallen entlang der Bahn): 48-gfx-gedraenge.js. */
 const KOLL = {
   reiter: 1,
   misch: 1,
-  piken: 1,
+  /* Pikenabstand aus (Florens, 11.12., 22:05: „Pikenabstand ganz aus“) – Hochelfen, Orks und Zwerge wurden damit um
+     10–16 Punkte stärker (claude/kollision.md); der Teil bleibt zum Einschalten im Code */
+  piken: 0,
   kugel: 1,
   /* Einbruch: ab diesem Anteil des vollen Anlaufs (chgK), Anteil der Zieltiefe, Höchsttiefe, Dauer, Lösen, Tempo */
   kbAb: 0.5,
