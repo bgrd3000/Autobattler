@@ -53,9 +53,9 @@ EINHEITEN = {
     # seltene
     'gPK': dict(_H, art='fuss', n='Pilzkönigin', waffe='stab', ruestung='robe', helm='krone', haar=True, umhang='pilz',
                 waffe_st={'kopf': 'pilz', 'licht': 'glut'}),
-    # Krähenfürst (Florens 10.12.: „eine große krähe“): ein einzelner großer Rabe mit Goldkrone
-    'gKF': dict(art='tier', n='Krähenfürst', tier='schwarm', schwebe=6.0, bezug=10.0, liegt='flach',
-                tier_mass=dict(stoff='feder', augen='rotauge', gross=2.6, krone='gold'), farben={'gold': '#d9b040'}),
+    # Krähenfürst (Florens 10.12.: „eine große krähe“; 11.12. Einzelmodell in Monstergröße): ein riesiger Rabe mit Goldkrone
+    'gKF': dict(art='tier', n='Krähenfürst', tier='schwarm', schwebe=6.0, bezug=27.0, liegt='flach',
+                tier_mass=dict(stoff='feder', augen='rotauge', gross=7.0, krone='gold'), farben={'gold': '#d9b040'}),
     'gWH': dict(art='tier', n='Weißer Geisterhirsch', tier='hirsch', tier_gross=1.3,
                 tier_mass=dict(stoff='weiss', auge='glut', geweih='knochen'), farben={'weiss': '#eef4ee'}),
     'gMR': dict(_H, **_HIRSCH, art='reiter', n='Moorleichen-Ritter', waffe='speer', ruestung='voll', helm='topfhelm',

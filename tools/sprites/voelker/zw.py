@@ -35,7 +35,9 @@ EINHEITEN = {
     # Stufe 2
     'zPS': dict(_Z, art='fuss', n='Pavesenschützen', waffe='armbrust', schild='turm', ruestung='halb', helm='zwergenhelm'),
     # Dampfwagen (Florens 10.12.: „Der Dampfwagen ist genau das“): Kessel auf Rädern mit Fahrer, Bezug wie Fußvolk
-    'zDW': dict(art='geraet', n='Dampfwagen', geraet='dampfwagen', skala=2.0, bezug=6.5, bedienung=_CREW),
+    # Einzelmodell in Monstergröße (Werte-Thread 11.12.: tr 1), etwa so groß wie der Hügelriese; bezug gilt nur, solange
+    # sie noch ein Regiment sind (Einzelmodelle zeichnet das Spiel im festen Maßstab, pxSoloSz)
+    'zDW': dict(art='geraet', n='Dampfwagen', geraet='dampfwagen', skala=1.25, gross=3.0, bezug=19.5, bedienung=_CREW),
     'zFB': dict(art='geraet', n='Orgelgeschütz', geraet='kanone', laeufe=7, lauf='eisen', skala=2.0, bedienung=_CREW),
     'zES': dict(_Z, art='fuss', n='Eisenschildwall', waffe='speer', schild='turm', ruestung='voll', helm='zwergenhelm'),
     'zDG': dict(_GARDE, n='Königliche Leibwache', waffe='hellebarde', hoerner=True),
@@ -46,7 +48,8 @@ EINHEITEN = {
                 kamm=True, waffe_st={'lauf': 'bronze'}),
     # Wandelnde Festung (Florens 10.12.: „ein dampf Wagen voller schützen“): Dampfwagen mit Plattform und drei
     # Armbrustschützen; Bezug wie schweres Fußvolk, damit die Schützen Zwergengröße haben
-    'zWF': dict(art='geraet', n='Wandelnde Festung', geraet='festungswagen', skala=2.0, bezug=7.0,
+    # Einzelmodell in Monstergröße (Werte-Thread 11.12.: tr 1), etwa so groß wie Der Uralte
+    'zWF': dict(art='geraet', n='Wandelnde Festung', geraet='festungswagen', skala=1.25, gross=3.2, bezug=22.4,
                 schuetzen=dict(_Z, waffe='armbrust', ruestung='voll', helm='zwergenhelm', kamm=True)),
     # seltene
     'zPR': dict(_Z, art='reiter', n='Panzerreiter', tier='bock', waffe='lanze', ruestung='voll', helm='zwergenhelm',

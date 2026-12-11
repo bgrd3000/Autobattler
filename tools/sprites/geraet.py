@@ -328,8 +328,21 @@ def dampfwagen(bild, spec):
         F += [kugel((0.4 * (bild - 1), 3.8 - i * 1.8, 17.4 + i * 1.8), 1.4 + i * 0.5, 'rauch') for i in range(3)]
     if bild == 5:
         F += [kugel((0, 12.6, 7.4), 1.6, 'weiss'), kugel((0, 14.8, 7.0), 2.0, 'rauch')]
-    F = skaliere(F, GROESSE)
-    F += [f.bewegt(np.eye(3), np.array([0, -5.0, 11.4])) for f in mensch(spec['bedienung'], {4: 4, 3: 3}.get(bild, 0))]
+    g = spec.get('gross', 1.0)  # Einzelmodell in Monstergröße: Gerät größer, Fahrer in Zwergengröße
+    if g > 1.5:  # bei Monstergröße mehr Einzelheiten: Bänder, Nieten, Rohre, Kolben, Kabine hinten
+        F += [zyl((0, y, 7.6), 4.55, 0.22, 'eisen', (0, 1, 0)) for y in (-3.6, -1.2, 1.4, 3.8)]
+        F += [kugel((k * 4.35 * math.cos(w), y, 7.6 + 4.35 * math.sin(w)), 0.28, 'gold')
+              for k in (-1, 1) for y in (-5.0, -2.4, 0.2, 2.6, 5.2) for w in (0.3, 0.9)]
+        for k in (-1, 1):
+            F += [kapsel((k * 4.6, -6.0, 9.6), (k * 4.6, 6.0, 9.6), 0.35, 'bronze', 0.35),  # Dampfrohr
+                  kapsel((k * 5.4, -1.0, 6.6), (k * 5.6, 3.2, 3.6 + 0.8 * math.sin(bild)), 0.3, 'eisen', 0.3)]  # Kolben
+        F += [kasten((0, -7.6, 10.6), (3.8, 1.4, 3.2), 'holz', rund=0.2), kasten((0, -7.6, 14.0), (4.2, 1.8, 0.3), 'eisen', rund=0.1),
+              zyl((2.4, 4.4, 12.2), 0.6, 1.6, 'eisen'), kugel((-2.2, 6.2, 9.8), 0.7, 'feuer')]
+    F = skaliere(F, GROESSE * g)
+    if g > 1.5:  # zwei Heizer in der Kabine
+        F += _mann(spec['bedienung'], (-2.0 * GROESSE * g * 0.5, -7.6 * GROESSE * g, 7.0 * GROESSE * g), 3.14, {4: 4, 3: 3}.get(bild, 0))
+        F += _mann(spec['bedienung'], (2.0 * GROESSE * g * 0.5, -7.6 * GROESSE * g, 7.0 * GROESSE * g), 3.14, {4: 3, 3: 4}.get(bild, 0))
+    F += [f.bewegt(np.eye(3), np.array([0, -5.0 * GROESSE * g * 0.75, 11.4 * GROESSE * g * 0.95])) for f in mensch(spec['bedienung'], {4: 4, 3: 3}.get(bild, 0))]
     return F
 
 
@@ -364,8 +377,15 @@ def festungswagen(bild, spec):
     b = 0 if gang else bild
     sch = spec['schuetzen']
     g = spec.get('gross', 1.0)
-    for x, y in ((-2.6, -1.0), (2.6, -1.0), (0.0, -4.6)):
-        F += _mann(sch, (x * g, y * g, 6.3 * g), 0, b)
+    # Schützen in Zwergengröße dicht an dicht auf der Plattform (bei Monstergröße viele: „voller schützen“)
+    # (Rechenzeit wächst mit jeder Figur: höchstens 4 × 3)
+    nx = min(4, max(2, int((10.4 * g - 3.0) // 5.0) + 1))
+    ny = min(3, max(1, int((9.6 * g - 3.0) // 5.0) + 1))
+    for i in range(nx):
+        for j in range(ny):
+            x = (i - (nx - 1) / 2) * (10.4 * g - 4.0) / max(1, nx - 1)
+            y = -2.4 * g + (j - (ny - 1) / 2) * (9.6 * g - 4.0) / max(1, ny - 1)
+            F += _mann(sch, (x, y, 6.3 * g), 0, b if (i + j) % 2 == 0 else {5: 8, 8: 5}.get(b, b))
     return F
 
 
