@@ -55,6 +55,8 @@ chk(KF.every(k=>CPX_ART[k].f48&&CPX_ART[k].f48.L.every(r=>r.length===24)&&CPX_AR
  if(cb){const B=cpxSpec(cb,id0),sm=cpxKlein(cpxMale(B.p,B.K,true),CPX_FEIN.n);cpxRumpfFein(sm,B.p,B.K);cpxWaffeFein(sm,B.p,B.K);
   const F=CPX_ART.bodyChain.f48,i=(F.y+8)*48+2;chk(sm.rumpfNeu&&sm.teil[i]===B.p.body&&sm.rolle[i]===F.L[8][2],'feiner Rumpf eingesetzt ('+cb+')');}
  else chk(false,'Charakter mit Kettenhemd gefunden');}
+// Tierköpfe (tools/portraet/tierkoepfe.py): Ratte mit rosa Nase und Ohren durch die Kapuze, Echse mit Kamm
+chk(CPX_ART.headRat.f48&&CPX_ART.headRat.f48.durch&&CPX_ART.headRat.f48.L.join('').includes('p')&&CPX_ART.headLizard.f48&&CPX_ART.headLizard.f48.L.join('').includes('F')&&cpxCol('p',CPX_FAC['*'])&&cpxCol('F',CPX_FAC['*']),'Ratten- und Echsenkopf im 48er-Raster');
 // Baukasten malt dasselbe feine Bild
 chk(bauRaster(bauAusHeld(Object.keys(HERO)[0])).length===cpxN()*cpxN(),'Baukasten im feinen Raster');
 }

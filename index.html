@@ -44809,7 +44809,7 @@ const CPX_ART = {
   gem: { x: 14, y: 24, L: ['.YY.', 'YXXY', 'YXXY', '.YY.'] }
 };
 /* Spiegeln: rechte Hälfte eine Stufe dunkler */
-const CPX_DARK = { S: 's', s: 'z', H: 'h', h: 'j', M: 'm', m: 'n', C: 'c', c: 'd', A: 'a', L: 'l', l: 'k', Y: 'y', B: 'b', G: 'g', V: 'v' };
+const CPX_DARK = { S: 's', s: 'z', H: 'h', h: 'j', M: 'm', m: 'n', C: 'c', c: 'd', A: 'a', L: 'l', l: 'k', Y: 'y', B: 'b', G: 'g', V: 'v', F: 'f' };
 
 /* Autobattler · Weitere Bausteine der Charakterbilder (Florens, 6.12.: „Wesentlich mehr Bauteile für Charakter-Portraits“,
    Multiple-Choice „~100 neue Teile“). Gleiches Format wie 40-chrpix-art.js (sym/raw, Farbrollen siehe dort).
@@ -49693,6 +49693,9 @@ function cpxCol(ch, K) {
     case 'q': return '#26222c';
     case 'V': return '#2e2a33'; /* schwarzer Samt (Magierrobe) */
     case 'v': return '#1a171e';
+    case 'p': return '#c8847c'; /* Rosa: Rattennase, Innenohr (tools/portraet/tierkoepfe.py) */
+    case 'F': return '#d8602c'; /* Echsenkamm */
+    case 'f': return '#8a3418';
   }
   return null;
 }
@@ -50521,15 +50524,17 @@ function cpxKopfFein(b, p, K) {
     }
   });
   /* über den groben Umriss hinaus (hohe Elfenohren) auf freiem Grund, über dem Haar und über leichtem Kopfputz
-     (Reif, Krone, Kopftuch) – nie über Helm, Hut, Kapuze oder Rumpf */
+     (Reif, Krone, Kopftuch) – nie über Helm, Hut, Kapuze oder Rumpf. Tierköpfe (tools/portraet/tierkoepfe.py):
+     F.frei – überall, nicht nur im äußeren Drittel, bis Zeile 36 auch vor dem Rumpf (Kamm, Ohren, breites Maul); F.durch – Ohren ragen durch die Kapuze */
   const kapuze = p.hat === 'hood' || !!(CPX_ART[p.hat] && CPX_ART[p.hat].kap),
     leicht = p.hat && !cpxDeckt(p.hat),
-    frei = t => !kapuze && (t == null || t === p.hair || (leicht && t === p.hat));
+    frei = t => (!kapuze || F.durch) && (t == null || t === p.hair || (leicht && t === p.hat) || (kapuze && t === p.hat) || (F.frei && t === p.body)),
+    unten = F.frei ? 36 : 24;
   for (let i = 0; i < n * n; i++) {
     if (b.teil[i] !== p.head) {
       const ch = neu[i];
       const x = i % n;
-      if (ch && ch !== '.' && (x < n / 3 || x >= n - n / 3) && frei(b.teil[i]) && (i / n | 0) < 24) {
+      if (ch && ch !== '.' && frei(b.teil[i]) && (x < n / 3 || x >= n - n / 3 || (F.frei && b.teil[i] !== p.hat)) && (i / n | 0) < unten) {
         const c = cpxCol(ch, K);
         if (c) (b[i] = c), (b.rolle[i] = ch), (b.teil[i] = p.head);
       }
@@ -69858,6 +69863,88 @@ RF('sBB', srGeschuetz('balli'));
 RF('sSW', srGeschuetz('cata', 1));
 RF('sGG', srGeschuetz('balli', 1, 1));
 
+
+/* Autobattler · Moorbrut: Rattenkopf der Porträts im 48er-Raster, ERZEUGT von tools/portraet/tierkoepfe.py – nicht von Hand
+   ändern. Linke Hälfte (24 Zeichen, gespiegelt); setzt cpxKopfFein ein (40-chrpix-fein.js). */
+if (CPX_ART.headRat) CPX_ART.headRat.f48 = { y: 1, frei: 1, durch: 1, L: [
+  '....oo..................',
+  '..oossoo................',
+  '.ossssSso...............',
+  '.ossSpssso..............',
+  'osSpppppsso.............',
+  'ossppppppsso............',
+  '.ospppppppsso.......oooo',
+  '.ossppppzzpsso...ooossSS',
+  '.osspppzzzppss..osssSSSS',
+  '..osspppzzzzss.ossssSSSS',
+  '...ossppzzzzssosssSSSsSS',
+  '....ossppzzzssosssSSSSSS',
+  '.....ossppzpsossSSSSsSSS',
+  '......osssssssssSSSSSSSS',
+  '.......ooosssszzzSsSSSSS',
+  '..........oooseeeozSSSSS',
+  '..........ossszeeoSSSSSS',
+  '...........ooszzzsSSSSSS',
+  '..........osossSSSSSSSSS',
+  '...........o.osszsssSSSS',
+  '............ossszsssSSSS',
+  '..........B..oosszssSSSS',
+  '...........BBB.oszssSSSS',
+  '..............BBoszsSSSS',
+  '................oszsSSSS',
+  '.............BBB.oszSSSS',
+  '...........BB....oszSopp',
+  '..........B.......osSppp',
+  '..................osSppp',
+  '..................ossozp',
+  '...................ossoo',
+  '...................oszww',
+  '....................ozww',
+  '.....................owB',
+  '......................oo'
+] };
+
+/* Autobattler · Sonnenreich: Echsenkopf der Porträts im 48er-Raster, ERZEUGT von tools/portraet/tierkoepfe.py – nicht von Hand
+   ändern. Linke Hälfte (24 Zeichen, gespiegelt); setzt cpxKopfFein ein (40-chrpix-fein.js). */
+if (CPX_ART.headLizard) CPX_ART.headLizard.f48 = { y: -1, frei: 1, L: [
+  '......................oo',
+  '.....................oFF',
+  '....................ooFf',
+  '...................oFoFf',
+  '.................o.oFoFf',
+  '................oFooFfFf',
+  '................oFfoFfFf',
+  '...............ooFfoFffF',
+  '..............oFoFffFffF',
+  '..............oFoFfffFfF',
+  '..............oFfFfffFfF',
+  '..............oFffssSSSS',
+  '.............oosssSSSSSS',
+  '............oSSSsSSSsSSS',
+  '...........oSSSSSSSSSSSS',
+  '...........oSzzzzzsSSSsS',
+  '...........ozeeoeSSSSSSS',
+  '...........ozeeoeSSSsSSS',
+  '...........oSzzzzSSSsSSS',
+  '...........ossSSSSsSsSSS',
+  '...........ossSSSSSSsSSS',
+  '...........ossSSsSSSsSSS',
+  '...........ossSSSSSSsSSS',
+  '..........ossSsSSSsSzoSS',
+  '..........ossSSSSSSSSSSS',
+  '..........ossSSSsSSSsSSS',
+  '..........ossSSSSSSSSSSS',
+  '..........oosSsSSSsSSSsS',
+  '..........osooSSSSSSSSSS',
+  '...........owsoooooooooo',
+  '...........oszwzwzwzwzwz',
+  '...........ossssssssssss',
+  '............ossbbbbbbbbb',
+  '.............ossbbbBBBBB',
+  '..............oossbbbBBB',
+  '................oossbbbb',
+  '..................oooooo'
+] };
 
 /* Autobattler · Figuren der Strang-Einheiten sichtbar steigern (Florens, 10.12.: „Für die neuen Einheiten neue Grafiken
    erstellen“ – Multiple-Choice „Stränge sichtbar steigern“; Doc claude/grafik-neu-12.md).
