@@ -107,7 +107,7 @@
     chk(runde(2) === 'gk31', 'Feldzug ohne Entscheidung: Akt II ist trotzdem vorbei, Akt III beginnt (Hintergrund)');
     const M = sagaM('gott');
     chk(/Ohne euch/.test(M.log.map(l => l.t).join(' ')), 'Sagenbuch: „Ohne euch …“');
-    chk(sagaF('gott', 'mara_lebt') === 1, 'die Waage hat entschieden (Mara lebt)');
+    chk(sagaF('gott', 'urgunde_lebt') === 1, 'die Waage hat entschieden (Urgunde lebt)');
   }
 
   /* ── Fernbleiben, Pakt, Ende ── */
@@ -136,7 +136,7 @@
     wahl(0);
     runde(4);
     wahl(0);
-    chk(sagaF('gott', 'weg') === 'frei', 'mit Mara');
+    chk(sagaF('gott', 'weg') === 'frei', 'mit Urgunde');
     runde(6);
     wahl(0);
     schlacht('win');
