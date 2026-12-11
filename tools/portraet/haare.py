@@ -74,7 +74,12 @@ def kappe(k, g, fuelle, mitte, seite, unten=None, rnd=None, rand=0.0, kurve=2.0,
                 ansatz = mitte + (seite - mitte) * min(1, dx / k.hmax) ** kurve
                 if pony is not None:
                     # Bündel mit Spitzen (Vorlagen 23:34); schraeg > 0: Pony fällt von links oben nach rechts unten
-                    ansatz = max(ansatz, pony + schraeg * (x - MITTE) + 2 * zacke(x + schraeg * 3, zahn))
+                    # an den Schläfen weich zum seitlichen Haaransatz hinab, ohne Stufe (Florens, 11.12.: „Ecken neben
+                    # dem Pony“): Übergang ab 55 % der Kopfbreite, Strähnenspitzen laufen dort aus
+                    t = min(1.0, max(0.0, (dx / k.hmax - 0.55) / 0.45))
+                    t = t * t * (3 - 2 * t)
+                    p = pony + schraeg * (x - MITTE)
+                    ansatz = max(ansatz, p + (max(seite, unten) - p) * t + 2 * (1 - t) * zacke(x + schraeg * 3, zahn))
                 if y < ansatz:
                     g[(x, y)] = 'H'
             elif y < unten:
@@ -112,8 +117,10 @@ def nacken(k, von, bis, breite, rnd, zipfel=3):
     w = 0
     for y in range(von, max(ende.values()) + 1):
         w = max(w, k.hw(y) or 0)
+        # oben gerundet aus dem Kopf heraus statt mit voller Breite (Florens, 11.12.: „Ecken neben dem Pony“)
+        b = breite * math.sqrt(min(1.0, (y - von + 1) / 6))
         for x in range(N):
-            if y > ende[x] or abs(x - MITTE) > w + breite:
+            if y > ende[x] or abs(x - MITTE) > w + b:
                 continue
             s_ = (x + 0.5 * math.sin(y / 6.0)) / 2.4
             f = s_ - math.floor(s_)
