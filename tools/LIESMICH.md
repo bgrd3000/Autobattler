@@ -19,6 +19,7 @@ Alle Werkzeuge laden das Spiel über `tools/lade.js` aus `src/` (Umgebung `RD=` 
 | `golden.js` | Prüfstand: Kampagnen und Schlachten mit festem Zufall gehasht (`tests/golden/basis.txt`) |
 | `volk-export.js` | Soll-Tabelle der Einheiten je Volk; `pruef` vergleicht |
 | `sprache.js` | rohe Einsetzungen hinter Präposition/Artikel und rohe Verben hinter Einheitennamen |
+| `anlauf.js` | Stillstand am Schlachtanfang messen: `node tools/anlauf.js [runden] [saaten]` – je Schlacht (Spieler-Ersatz und KI gegen KI) Zeit bis zur ersten Bewegung, bis das halbe Heer läuft, und „Totzeit“ (niemand geht sichtbar, schießt oder kämpft). `VERB=1` jede Schlacht, `DBG=1` mit Befehl/Grund der Späten, `FACS=…`, `KI=0` ohne KI-Duelle, `MV` Schwelle für sichtbares Gehen |
 | `fuzz.js` | Zufallsprüfung: Feldzüge mit zufälligen Klicks (Auslieferungsstand, ohne `hold`); `RT=1` Spielstand-Probe |
 | `vergleich.js` | `npm run vergleich`: derselbe Messlauf auf Vergleichsstand und Arbeitsstand |
 | `bild.py` | `npm run bilder`: Bildschirmfotos in festen Spielständen (auch gescrollt, `gescrollt`) |

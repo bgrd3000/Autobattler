@@ -17,7 +17,7 @@ const AUFV = [
   'Formiert euch! Heute schreiben wir Geschichte.',
   'Zu viele Worte für einen, der gleich läuft.'
 ];
-const AUF = { an: false, bereit: false, weg: false, t0: 0, T: null, el: null };
+const AUF = { an: false, bereit: false, weg: false, zeit: false, t0: 0, T: null, el: null };
 const aufWahl = (L, k) => L[Math.abs(k) % L.length];
 /* Wer spricht: Name und Bild beider Generäle, ohne zu würfeln */
 function aufTexte() {
@@ -37,9 +37,13 @@ function aufTexte() {
 }
 const aufNoetig = () =>
   !S.mp && S.phase === 'build' && S.opp && S.opp.fac && typeof requestAnimationFrame === 'function' && !document.hidden && onboard().length > 0;
-/* Wiedergabe starten, sobald die Schlacht steht und die Zeit um ist (oder getippt wurde) */
+/* Wiedergabe starten, sobald die Schlacht steht und die Zeit um ist (oder getippt wurde).
+   „Zeit um“ meldet der Zeitgeber selbst (AUF.zeit) statt performance.now() nachzurechnen: setTimeout rundet die
+   Wartezeit ab und kam darum oft knapp 1 ms vor AUFQ.ms – dann startete die Schlacht nie, bis man „Schneller“ oder
+   aufs Feld tippte (Florens, 11.12.: „Heere stehen am Anfang teilweise länger still … Wenn ich auf schneller tippe,
+   geht es plötzlich los“; im Browser gemessen: 80 von 300 Zeitgebern zu früh) */
 function aufEnde() {
-  if (!AUF.an || !AUF.bereit || !(AUF.weg || performance.now() - AUF.t0 >= AUFQ.ms)) return;
+  if (!AUF.an || !AUF.bereit || !(AUF.weg || AUF.zeit)) return;
   AUF.an = false;
   AUF.T = null;
   if (S.phase === 'battle' && !S.fi) play();
@@ -49,7 +53,7 @@ fight = huelle('fight', fight, function (weiter) {
   if (AUF.an) return; /* zweiter Klick während des Auftakts */
   if (!aufNoetig()) return weiter();
   AUF.an = true;
-  AUF.bereit = AUF.weg = false;
+  AUF.bereit = AUF.weg = AUF.zeit = false;
   AUF.t0 = performance.now();
   AUF.T = aufTexte();
   render();
@@ -62,9 +66,13 @@ fight = huelle('fight', fight, function (weiter) {
         clearInterval(timer); /* Wiedergabe wartet auf das Ende des Auftakts */
         S.foeTaunt = null; /* der Spott ist schon gesagt */
         AUF.bereit = true;
-        render();
+        /* Zeitgeber vor dem Zeichnen stellen: scheitert render(), startet die Schlacht trotzdem */
         const rest = AUFQ.ms - (performance.now() - AUF.t0);
-        setTimeout(aufEnde, Math.max(0, rest));
+        setTimeout(() => {
+          AUF.zeit = true;
+          aufEnde();
+        }, Math.max(0, Math.ceil(rest)));
+        render();
       }
     }, 0)
   );

@@ -229,6 +229,9 @@ function guFrame(m, moving, now) {
     const p = (tsec * GU_FLUG + m.cp) % 1;
     return p < 0.3 ? 1 : p < 0.55 ? 2 : 0;
   }
+  /* Nahkampf vorn: Gedränge schiebt die Figuren ständig ein wenig – das soll nicht als Gehen erscheinen (Florens 11.12.:
+     „Kampfanimationen sehe ich nicht“); nur der Sturmangriff (cg) läuft weiter mit gesenkter Waffe */
+  if (moving && m.ac === 'm' && m.front && !m.cg) moving = false;
   if (m.px) return guFramePx(m, moving, tsec);
   if (moving) {
     if (m.cg && !m.ranged && (m.w === 'spear' || m.w === 'sspear' || m.w === 'pike' || m.w === 'lance')) return 4;

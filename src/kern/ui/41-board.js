@@ -309,6 +309,8 @@ function boardRender(B) {
         en: u.en,
         bn: u.bn,
         cg: u.cg,
+        /* Tätigkeit (Nahkampf m, Schießen s, Flucht f …): wählt die Kampfbilder der Figuren (guFrame, 48-gfx-units.js) */
+        ac: u.ac,
         rl: u.rl,
         ebc: u.ebc,
         ewc: u.ewc,
