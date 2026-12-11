@@ -241,7 +241,7 @@
     chk(S.evt.id === 'schuld1', 'Der Wechsler Ossric');
     const r0 = evRawN();
     wahl(0);
-    chk(evRawN() === r0 + NEBQ.schuld, `Kredit: ${NEBQ.schuld} Rohstoffe`);
+    chk(evRawN() === r0 + NSAGQ.schuld, `Kredit: ${NSAGQ.schuld} Rohstoffe`);
     start('zw');
     runde(3);
     chk(S.evt.id === 'schuld2', 'nächster Feldzug: Ossric treibt ein');

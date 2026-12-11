@@ -43134,8 +43134,8 @@ REAKX.push(
    nächsten Feldzug. Sie spielen in der Welt der Hauptstory (Wrack und seine Nachbarn), hängen aber nicht von ihr ab.
    Neue Nebensage: Eintrag in SAGA (kap mit neu: 1 → ein Kapitel je Feldzug) und die Karten in EVT (sagaKarte). */
 
-const NEBQ = { ab: 3, kindQ: 4, klingeQ: 4, schuld: 4, zins: 6 };
-const nebKap = ids => ids.map(id => ({ id, neu: 1, ab: NEBQ.ab }));
+const NSAGQ = { ab: 3, kindQ: 4, klingeQ: 4, schuld: 4, zins: 6 };
+const nebKap = ids => ids.map(id => ({ id, neu: 1, ab: NSAGQ.ab }));
 Object.assign(SAGA, {
   kind: { n: 'Das Findelkind', kap: nebKap(['kind1', 'kind2', 'kind3']) },
   schuld: { n: 'Der Schuldschein', kap: nebKap(['schuld1', 'schuld2', 'schuld3']) },
@@ -43182,23 +43182,23 @@ Object.assign(EVT, {
     o: [
       {
         n: 'Sie willkommen heißen',
-        d: () => `Ein Regiment ${evTN(nebMagier())} zieht mit ihr zu euch, dazu ein Gegenstand der Güte ${NEBQ.kindQ}.`,
+        d: () => `Ein Regiment ${evTN(nebMagier())} zieht mit ihr zu euch, dazu ein Gegenstand der Güte ${NSAGQ.kindQ}.`,
         ok: () => !!(kindF('lehre') || (kindF('weg') === 'auf' && !kindF('furcht'))),
         go: () => {
           const t = nebMagier();
           sagaEnde('kind', 'Die Silberäugige kehrte zurück und zog mit dem Heer.');
-          return `${t ? evNeuSatz(t, 'folgt') + ' ihr. ' : ''}Sie bringt ${stRel(NEBQ.kindQ)}.`;
+          return `${t ? evNeuSatz(t, 'folgt') + ' ihr. ' : ''}Sie bringt ${stRel(NSAGQ.kindQ)}.`;
         }
       },
       {
         n: 'Sich ihr stellen',
-        d: () => `${ewD.big(evFoe(), 'atk', 3, 'Der Gegner')} – sie sieht jeden eurer Schritte. Sieg in dieser Schlacht: ein Gegenstand der Güte ${NEBQ.kindQ + 1}.`,
+        d: () => `${ewD.big(evFoe(), 'atk', 3, 'Der Gegner')} – sie sieht jeden eurer Schritte. Sieg in dieser Schlacht: ein Gegenstand der Güte ${NSAGQ.kindQ + 1}.`,
         ok: () => !(kindF('lehre') || (kindF('weg') === 'auf' && !kindF('furcht'))),
         go: () => {
           ew.big(evFoe(), 'atk', 3);
           sagaFinale(
             'kind',
-            () => (sagaEnde('kind'), `Die Silberäugige ist geschlagen und verschwindet im Nebel. Zurück bleibt ${stRel(NEBQ.kindQ + 1)}.`),
+            () => (sagaEnde('kind'), `Die Silberäugige ist geschlagen und verschwindet im Nebel. Zurück bleibt ${stRel(NSAGQ.kindQ + 1)}.`),
             () => (sagaEnde('kind'), 'Die Silberäugige lacht. Ihr werdet sie wiedersehen – irgendwann.')
           );
           return 'Ihr wisst nicht, ob sie euch sieht. Ihr wisst, dass sie es tut.';
@@ -43211,7 +43211,7 @@ Object.assign(EVT, {
     n: 'Der Wechsler Ossric',
     t: () => 'Ein dicker Mann in Samt lädt eure Hauptleute zu Wein. Ossric, Wechsler aus Azurell – „das sicherste Gold der Welt“, sagt er. Er bietet Kredit an. Zurückzuzahlen „wann immer euer Banner wieder durchs Land zieht. Mit bescheidenem Zins.“',
     o: [
-      { n: 'Den Schuldschein unterschreiben', d: () => `${NEBQ.schuld} Rohstoffe – jetzt. Zurück im nächsten Feldzug: ${NEBQ.zins}. Gier +1.`, go: () => (schuldF('offen', 1), sagaG('schuld', 'gi', -1), sagaWeiter('schuld'), `Ossric zählt euch vor: ${evGain(NEBQ.schuld)}.`) },
+      { n: 'Den Schuldschein unterschreiben', d: () => `${NSAGQ.schuld} Rohstoffe – jetzt. Zurück im nächsten Feldzug: ${NSAGQ.zins}. Gier +1.`, go: () => (schuldF('offen', 1), sagaG('schuld', 'gi', -1), sagaWeiter('schuld'), `Ossric zählt euch vor: ${evGain(NSAGQ.schuld)}.`) },
       { n: 'Ablehnen', d: () => 'Kein Gold, keine Schuld.', go: () => (sagaEnde('schuld', 'Das Heer lehnte Ossrics Kredit ab.'), 'Ossric zuckt mit den Schultern. „Andere sind weniger stolz.“') }
     ]
   }),
@@ -43219,7 +43219,7 @@ Object.assign(EVT, {
     n: 'Ossric kommt eintreiben',
     t: () => 'Euer Heer ist ein anderes als damals – aber der Schuldschein trägt euer Banner. Ossric lächelt. Hinter ihm stehen Männer mit Knüppeln.',
     o: [
-      { n: 'Bezahlen', d: () => `${NEBQ.zins} Rohstoffe. Ehre +1.`, ok: () => evRawN() >= NEBQ.zins, go: () => (evPayAny(NEBQ.zins), sagaG('schuld', 'eh', 1), sagaEnde('schuld', 'Das Heer zahlte Ossric auf Heller und Pfennig.'), `${typeof rufAdd === 'function' ? rufAdd(1, 'Zahlt seine Schulden') + ' ' : ''}Ossric verneigt sich tief.`) },
+      { n: 'Bezahlen', d: () => `${NSAGQ.zins} Rohstoffe. Ehre +1.`, ok: () => evRawN() >= NSAGQ.zins, go: () => (evPayAny(NSAGQ.zins), sagaG('schuld', 'eh', 1), sagaEnde('schuld', 'Das Heer zahlte Ossric auf Heller und Pfennig.'), `${typeof rufAdd === 'function' ? rufAdd(1, 'Zahlt seine Schulden') + ' ' : ''}Ossric verneigt sich tief.`) },
       { n: 'Ihn auslachen', d: () => 'Ossric vergisst nicht. List +1.', go: () => (schuldF('verweigert', 1), sagaG('schuld', 'eh', -1), sagaWeiter('schuld'), 'Ossric schreibt etwas in sein Buch. Dann geht er.') }
     ]
   }),
@@ -43245,7 +43245,7 @@ Object.assign(EVT, {
           'Das Gold wird mit Eisen bezahlt.'
         )
       },
-      { n: 'Doch bezahlen', d: () => `${NEBQ.zins + 2} Rohstoffe.`, ok: () => evRawN() >= NEBQ.zins + 2, go: () => (evPayAny(NEBQ.zins + 2), sagaEnde('schuld', 'Das Heer zahlte am Ende doch – teurer als nötig.'), 'Der Hauptmann steckt das Geld ein und zieht ab.') }
+      { n: 'Doch bezahlen', d: () => `${NSAGQ.zins + 2} Rohstoffe.`, ok: () => evRawN() >= NSAGQ.zins + 2, go: () => (evPayAny(NSAGQ.zins + 2), sagaEnde('schuld', 'Das Heer zahlte am Ende doch – teurer als nötig.'), 'Der Hauptmann steckt das Geld ein und zieht ab.') }
     ]
   }),
   /* ── Die namenlose Klinge ── */
@@ -43272,9 +43272,9 @@ Object.assign(EVT, {
     o: [
       {
         n: 'Ihr einen Namen geben',
-        d: () => `Eine Waffe der Güte ${NEBQ.klingeQ + (sagaF('wrack', 'ende') ? 1 : 0)} kommt ins Lager.`,
+        d: () => `Eine Waffe der Güte ${NSAGQ.klingeQ + (sagaF('wrack', 'ende') ? 1 : 0)} kommt ins Lager.`,
         go: () => {
-          const q = NEBQ.klingeQ + (sagaF('wrack', 'ende') ? 1 : 0);
+          const q = NSAGQ.klingeQ + (sagaF('wrack', 'ende') ? 1 : 0);
           sagaEnde('klinge', 'Die namenlose Klinge bekam einen Namen.');
           return `Die Klinge ist vollendet: ${stRel(q, 'w')}.`;
         }
