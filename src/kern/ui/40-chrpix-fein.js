@@ -271,10 +271,18 @@ function cpxHutFein(b, p, K) {
 /* Rumpf im 48er-Raster neu gezeichnet (f48, linke Hälfte gespiegelt, tools/portraet/ruempfe.py): ersetzt den verkleinerten
    Rumpf; liegt nur auf freiem Grund, Umhang hinten, Schild dahinter und dem alten Rumpf – Kopf, Haar, Bart, Zier und Waffe
    bleiben davor. Läuft als Erstes nach cpxKlein; cpxMuster mustert einen so gezeichneten Rumpf nicht noch einmal. */
+/* Statur nach dem Kopf (Florens, 11.12.: „Elfen schmal, Zwerge breit, orks muskulös. Menschen normal“) */
+const CPX_STATUR = {
+  headElf: 'schmal', headElfW: 'schmal', headRat: 'schmal', headGoblin: 'schmal', headSkull: 'schmal',
+  headDwarf: 'breit', headDwarfOld: 'breit',
+  headOrc: 'musk', headOrcOld: 'musk', headLizard: 'musk'
+};
 function cpxRumpfFein(b, p, K) {
   const A = p && p.body && CPX_ART[p.body],
     n = Math.round(Math.sqrt(b.length)),
-    F = A && A.f48;
+    F0 = A && A.f48,
+    st = F0 && F0.statur && F0.statur[CPX_STATUR[p.head]],
+    F = st ? { y: F0.y, L: st } : F0;
   if (!F || n !== 48 || !b.teil) return b;
   const schild = p.shield === true ? 'shield' : p.shield,
     hinten = schild && CPX_ART[schild] && !CPX_ART[schild].vorn ? schild : null,

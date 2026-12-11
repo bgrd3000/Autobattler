@@ -51,6 +51,7 @@ chk(KF.every(k=>CPX_ART[k].f48&&CPX_ART[k].f48.L.every(r=>r.length===24)&&CPX_AR
 // Rümpfe und Waffen im 48er-Raster (tools/portraet/ruempfe.py, waffen.py): ersetzen das grobe Teil im Bild
 {const RU=Object.keys(CPX_ART).filter(k=>/^body/.test(k)&&CPX_ART[k].f48);
  chk(RU.length>=18&&RU.every(k=>CPX_ART[k].f48.L.length===20&&CPX_ART[k].f48.L.every(r=>r.length===24)),'feine Rümpfe ('+RU.length+')');
+ chk(RU.every(k=>['schmal','breit','musk'].every(st=>CPX_ART[k].f48.statur[st].length===20))&&CPX_STATUR.headElf==='schmal'&&CPX_STATUR.headDwarf==='breit'&&CPX_STATUR.headOrc==='musk','Rümpfe je Statur (Elfen schmal, Zwerge breit, Orks muskulös)');
  let cb=null,id0=0;for(const c in CHR){if(HERO[c]||cb)continue;for(let id=0;id<30&&!cb;id++){const B=cpxSpec(c,id);if(B&&B.p.body==='bodyChain'&&!B.p.shield)(cb=c),(id0=id);}}
  if(cb){const B=cpxSpec(cb,id0),sm=cpxKlein(cpxMale(B.p,B.K,true),CPX_FEIN.n);cpxRumpfFein(sm,B.p,B.K);cpxWaffeFein(sm,B.p,B.K);
   const F=CPX_ART.bodyChain.f48,i=(F.y+8)*48+2;chk(sm.rumpfNeu&&sm.teil[i]===B.p.body&&sm.rolle[i]===F.L[8][2],'feiner Rumpf eingesetzt ('+cb+')');}

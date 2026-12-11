@@ -18,6 +18,7 @@ import os, sys
 
 N, H, Y0 = 24, 20, 28  # halbe Breite, Höhe, erste Zeile im 48er-Bild
 HALS = 18              # ab hier Halsmitte (x 18–23)
+MITTE = 23.5           # Bildmitte (zwischen Spalte 23 und 24)
 
 
 # ---------- Umriss ----------
@@ -476,6 +477,45 @@ def r_magier():
     return r
 
 
+# ---------- Statur je Volk (Florens, 11.12.: „Pro Volk 4-5 Körper, passend zur Gesichtsform. Elfen schmal, Zwerge
+# breit, orks muskulös. Menschen normal“) ----------
+# f: Breite (von der Mitte aus), hub: Schultern höher (+) oder tiefer (−) am Nacken, hals: erste Spalte des Halses
+STATUR = {
+    'schmal': dict(f=0.84, hub=1, hals=20),
+    'breit': dict(f=1.12, hub=-2, hals=16),
+    'musk': dict(f=1.16, hub=4, hals=15),
+}
+
+
+def statur(L, f, hub, hals):
+    """Rumpf umformen: von der Mitte aus breiter/schmaler, Schultern zum Nacken hin anheben (Trapez), Hals neu"""
+    G = {(x, y): ch for y, row in enumerate(L) for x, ch in enumerate(row) if ch != '.'}
+    out = []
+    for y in range(H):
+        row = ''
+        for x in range(N):
+            if y < 3:  # Hals
+                row += 'z' if x >= hals else 'o' if x == hals - 1 else '.'
+                continue
+            sx = int(round(MITTE - (MITTE - x) / f))
+            # Anheben: am stärksten zwischen Schulter und Nacken, außen und am Hals nicht
+            w = max(0.0, 1 - abs(x - (hals - 5)) / 7) * max(0.0, 1 - (y - 3) / 9)  # nur oben (Gürtel bleibt gerade)
+            sy = y + int(round(hub * w))
+            ch = G.get((sx, min(H - 1, max(0, sy))), '.') if sx >= 0 else '.'
+            if ch == 'z':
+                ch = 'o' if x == hals - 1 else '.' if x < hals else ch
+            row += ch
+        out.append(row)
+    # Oberkante: eine Randlinie, wo der Hals in die Schultern geht
+    for y in range(3, H):
+        r = list(out[y])
+        for x in range(N):
+            if r[x] != '.' and r[x] != 'o' and (y == 3 or out[y - 1][x] == '.'):
+                r[x] = 'o'
+        out[y] = ''.join(r)
+    return out
+
+
 RUEMPFE = {
     'bodyArmor': r_ruestung, 'bodyChain': r_kette, 'bodyScale': r_schuppe, 'bodyLeather': r_leder,
     'bodyTabard': r_wappenrock, 'bodyPlate': r_platte, 'bodyFurCollar': r_fellkragen, 'bodyRags': r_lumpen,
@@ -488,9 +528,11 @@ RUEMPFE = {
 def js():
     out = ['/* Autobattler · Rümpfe der Charakterbilder im 48er-Raster, ERZEUGT von tools/portraet/ruempfe.py – nicht von Hand',
            '   ändern. Linke Hälfte (24 Zeichen, gespiegelt); ersetzt im feinen Bild den groben Rumpf (40-chrpix-fein.js, cpxRumpfFein). */']
+    zeilen = lambda L: '[\n' + ',\n'.join(f"  '{r}'" for r in L) + '\n]'  # noqa: E731
     for k, fn in RUEMPFE.items():
         L = fn().zeilen()
-        out.append(f'if (CPX_ART.{k}) CPX_ART.{k}.f48 = {{ y: {Y0}, L: [\n' + ',\n'.join(f"  '{r}'" for r in L) + '\n] };')
+        st = ', '.join(f'{n}: {zeilen(statur(L, **P))}' for n, P in STATUR.items())
+        out.append(f'if (CPX_ART.{k}) CPX_ART.{k}.f48 = {{ y: {Y0}, L: {zeilen(L)}, statur: {{ {st} }} }};')
     return '\n'.join(out) + '\n'
 
 
@@ -501,15 +543,17 @@ def vorschau(datei, s=6):
          'L': (150, 110, 70), 'l': (122, 88, 56), 'k': (84, 60, 38), 'Y': (232, 192, 80), 'y': (160, 122, 40),
          'B': (224, 212, 184), 'b': (154, 140, 112), 'w': (232, 224, 208), 'V': (46, 42, 51), 'v': (26, 23, 30),
          'z': (160, 110, 90)}
-    im = Image.new('RGB', (len(RUEMPFE) * 52 * s, (H + 2) * s), (60, 66, 80))
+    im = Image.new('RGB', (len(RUEMPFE) * 52 * s, 4 * (H + 2) * s), (60, 66, 80))
     for i, k in enumerate(RUEMPFE):
-        L = RUEMPFE[k]().zeilen()
+      L0 = RUEMPFE[k]().zeilen()
+      for zi, L in enumerate([L0] + [statur(L0, **P) for P in STATUR.values()]):
+        oy = zi * (H + 2)
         for y, row in enumerate(L):
             for x, ch in enumerate(row):
                 if ch == '.':
                     continue
                 for xx in (x, 2 * N - 1 - x):
-                    im.paste(F.get(ch, (255, 0, 255)), (i * 52 * s + (xx + 2) * s, (y + 1) * s, i * 52 * s + (xx + 3) * s, (y + 2) * s))
+                    im.paste(F.get(ch, (255, 0, 255)), (i * 52 * s + (xx + 2) * s, (oy + y + 1) * s, i * 52 * s + (xx + 3) * s, (oy + y + 2) * s))
     im.save(datei)
 
 
