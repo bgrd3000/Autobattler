@@ -62,7 +62,9 @@ def rahmen(u, hilf=(1.0, 0.0, 0.0)):
 
 
 class Form:
-    """Eine Form. Punkte p (N,3) → Abstand (N,). Lage über Mittelpunkt c und Drehung R (lokal → Welt)."""
+    """Eine Form. Punkte p (N,3) → Abstand (N,). Lage über Mittelpunkt c und Drehung R (lokal → Welt).
+    teil: Rolle der Form für die Maske (bild.maske): 'waffe' = Teil einer Waffe (Schein verzauberter Waffen im Spiel)."""
+    teil = ''
 
     def __init__(self, art, stoff, c=(0, 0, 0), R=None, **k):
         self.art, self.stoff = art, stoff
@@ -75,6 +77,7 @@ class Form:
         f = Form(self.art, self.stoff, R @ self.c + t, R @ self.R, **self.k)
         if self.art == 'kapsel':
             f.k = dict(self.k, a=R @ self.k['a'] + t, b=R @ self.k['b'] + t)
+        f.teil = self.teil
         return f
 
     def huelle(self):
@@ -150,6 +153,7 @@ def skaliere(formen, f):
             if n in k:
                 k[n] = k[n] * f
         neu.append(Form(x.art, x.stoff, x.c * f, x.R, **k))
+        neu[-1].teil = x.teil
     return neu
 
 

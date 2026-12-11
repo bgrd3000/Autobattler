@@ -6,7 +6,8 @@ Je Einheit ein Blatt: Zeilen = 8 Blickrichtungen (0 Norden/vom Betrachter weg, i
 Spalten = 9 Bilder (0 Stehen, 1/2 Gehen, 3 Ausholen, 4 Schlagen, 5 Schießen, 6 Gefallen, 7 Nachschwung/Nachladen,
 8 Deckung/Anlegen); je Seite (Spieler, Gegner)
 ein Blatt <kürzel>-<seite>.png. Alle Zellen einer Einheit gleich groß (gemeinsamer Ausschnitt), Fußpunkt in
-<volk>.json (Zelle b×h, Fußpunkt fx, fy).
+<volk>.json (Zelle b×h, Fußpunkt fx, fy). Dazu je Einheit die Maske <kürzel>-m.png (bild.MASKE: Waffe, Metall,
+Körper), aus der atlas.py die Maskenseiten für den Zauberschein packt.
 """
 import argparse
 import importlib
@@ -64,7 +65,7 @@ def male_einheit(args):
         for r in range(RICHTUNGEN):
             dreh = math.radians(GEFALLEN_DREH[r]) if b == 6 else -r * math.pi / 4
             F = bewege(F0, dreh_z(dreh))
-            roh[r, b] = zeichne(F, P, B, H, ax, ay, sch)
+            roh[r, b] = zeichne(F, P, B, H, ax, ay, sch, mit_maske=True)  # [Seite 0, Seite 1, Maske]
     # gemeinsamer Ausschnitt aller Bilder
     box = None
     for bilder in roh.values():
@@ -79,6 +80,11 @@ def male_einheit(args):
         for (r, b), bilder in roh.items():
             bl.paste(bilder[s].crop(box), (b * zb, r * zh))
         blaetter.append(bl)
+    # Maske (bild.MASKE; gleich für beide Seiten): Waffe, Metall, Körper – für den Zauberschein im Spiel
+    mk = Image.new('L', (zb * BILDER, zh * RICHTUNGEN))
+    for (r, b), bilder in roh.items():
+        mk.paste(bilder[2].crop(box), (b * zb, r * zh))
+    blaetter.append(mk)
     return k, blaetter, (zb, zh), (ax - x0, ay - y0)
 
 
@@ -89,8 +95,9 @@ def baue(volk, aus, nur=None, prozesse=None):
     meta = {}
     with Pool(prozesse or os.cpu_count()) as pool:
         for k, blaetter, (zb, zh), (fx, fy) in pool.imap_unordered(male_einheit, [(volk, k) for k in liste]):
-            for s, bl in enumerate(blaetter):
+            for s, bl in enumerate(blaetter[:2]):
                 bl.save(os.path.join(aus, f'{k}-{s}.png'), optimize=True)
+            blaetter[2].save(os.path.join(aus, f'{k}-m.png'), optimize=True)
             sp = E[k]
             meta[k] = {'b': zb, 'h': zh, 'fx': fx, 'fy': fy, 'bezug': sp.get('bezug', BEZUG[sp['art']]), 'px': sp.get('skala', SKALA_GRUND), 'n': sp['n']}
             if sp.get('waffe') in FERN:

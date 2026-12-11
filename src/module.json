@@ -368,6 +368,7 @@
   "kern/gfx/48-gfx-monsters.js",
   "kern/gfx/48-gfx-gear.js",
   "kern/gfx/48-gfx-held.js",
+  "kern/gfx/48-gfx-zauberschein.js",
   "kern/gfx/48-gfx-zurueck.js",
   "kern/ui/49-tree.js",
   "kern/ui/49-artefakt-glueck.js",

@@ -79,6 +79,13 @@ function heldModel(o, deg, ms, seen) {
   m.ranged = !!(F.fk || (!F.held && GU_RANGED[wpnOf(o.t)]));
   m.w = '';
   m.tn = o.erm && MAT[o.erm] ? MAT[o.erm].t : 0xffffff;
+  /* Gegenstand des Helden mit Element: Zauberschein an Saum, Rüstung und Waffe (48-gfx-zauberschein.js) */
+  m.held = true;
+  m.mg = o.che || '';
+  if (m.mg) {
+    m.me = EK.includes(m.mg[0]) ? m.mg[0] : 'x';
+    m.gc = geHex(EL[m.mg[m.mg.length - 1]].c);
+  }
 }
 function heldSweep(seen) {
   if (!HELD.M.size) return;

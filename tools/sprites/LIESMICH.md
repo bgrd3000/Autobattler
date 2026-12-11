@@ -19,7 +19,7 @@ Erzeugt Pixel-Sprites der Einheiten Pixel für Pixel aus einfachen 3D-Formen: sc
 | `waffen.py`, `haltung.py` | Waffen in Lebensgröße; Haltung je Waffe und Bild |
 | `reittiere.py`, `geraet.py` | Pferd, Adler, Phönix; Geschütze und Geräte (`GERAETE`: Kanone, Katapult, Balliste, Mörser …) |
 | `figur.py` | Arten `fuss`, `reiter`, `flieger`, `geraet`, `tier`, `riese`, `kentaur`, `wesen`, `schwebend`; `BEZUG` je Art; Gefallene hinlegen |
-| `atlas.py` | Atlas (Palettenbild) und `<k>-sprites.js`; `ne` → inhalt/neutrale, `we` → inhalt/wesen |
+| `atlas.py` | Atlas (Palettenbild) und `<k>-sprites.js`; `ne` → inhalt/neutrale, `we` → inhalt/wesen; dazu Maskenseiten `<k>-m<n>.png` (rot Waffe, grün Metall, blau Körper) für den Zauberschein (`48-gfx-zauberschein.js`). `--masken`: nur die Maskenseiten zum bestehenden Atlas, Bildseiten bleiben unberührt |
 | `voelker/<kürzel>.py` | Farben des Volkes und eine Beschreibung je Einheit |
 | `uebersicht.py`, `feld.py` | Bilder zum Ansehen (Übersicht, Regimenter in Feldgröße) |
 
@@ -28,3 +28,7 @@ Neues Volk: `voelker/<kürzel>.py` mit `FARBEN` und `EINHEITEN` anlegen.
 Helden (Charaktere, `CHR`): `HELDEN` in `voelker/<kürzel>.py` (Wanderer und freie Charaktere: `voelker/wa.py`), Bau als Gruppe `held-<kürzel>`:
 `python3 tools/sprites/bau.py held-he --atlas` → `src/css/ui-sprites/held-he-0.png` + `held-he-sprites.js` (`regPixelHelden`). Neuer Charakter: Eintrag in `HELDEN`, Gruppe neu bauen; `tests/t_helden_pixel.js` prüft, dass jeder Charakter eine Figur hat. Neue Waffe: `waffen.py` + `haltung.py`.
 Braucht `numpy` und `Pillow`. Ein Volk mit ≈ 22 Einheiten braucht 1–2,5 Minuten (4 Prozesse).
+
+Zauberschein (verzauberte Waffen und Rüstungen, claude/zauberschein-pixel.md): Formen einer Waffe tragen `teil = 'waffe'`
+(`waffen.waffe`), `bild.maske` macht daraus je Bild eine Maske, `bau.py` schreibt sie als `<kürzel>-m.png`. Nach einer
+neuen Waffe oder neuen Einheit genügt `bau.py <volk> --atlas` (Bild- und Maskenseiten zusammen).
