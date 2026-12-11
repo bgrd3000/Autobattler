@@ -130,8 +130,10 @@ function gfxModels(o, deg, ms, seen) {
       if (!m.px) m.sp.zIndex = 0;
     }
     const [cx, cy] = guSlot(o.fm, GP.P ? GP.P[i] : i, n, f, rk),
-      jit = o.fm === 'skirm' ? (big ? 1.2 : 2.2) : o.fm === 'horde' ? 1.4 : 1,
-      lx = (cx + m.jx * jit) * cw - o.w / 2,
+      pk = o.fm === 'horde' && pulkVon(o.t),
+      jit = o.fm === 'skirm' ? (big ? 1.2 : 2.2) : pk ? PULK.jit : o.fm === 'horde' ? 1.4 : 1,
+      /* Pulk (11-units.js): jede zweite Reihe um eine halbe Zelle versetzt – keine geraden Glieder */
+      lx = (cx + m.jx * jit + (pk && Math.floor(cy) % 2 ? 0.5 : 0)) * cw - o.w / 2,
       ly = (cy + m.jy * jit) * chh - o.d / 2,
       gx = o.x + lx * ca - ly * sa,
       gy = o.y + lx * sa + ly * ca,
