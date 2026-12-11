@@ -8,6 +8,8 @@
    Die Zuhörer sitzen in der Fangphase am Rahmen (.bwrap), also vor denen des Spielfelds (41-board.js): Zoomen und
    Verschieben verschlucken ihre Ereignisse, damit dabei nichts aufgestellt wird. */
 const DZ = { s: 1, x: 0, y: 0, max: 3, P: new Map(), pinch: null, pan: null, ate: false, ui: null, bw: null };
+/* größter Zoom; auf den Testkarten „Karten 4×“ (KGR, 20-karten-gross.js) weiter */
+const dzMax = () => (kgrAn() && GWD > 200 ? KGR.cam : DZ.max);
 const dzOn = () => typeof S !== 'undefined' && S && S.phase === 'build' && S.step === 'deploy';
 /* Zustand in die Grenzen bringen und anwenden; die Karte füllt den Rahmen immer ganz */
 function dzApply() {
@@ -15,7 +17,7 @@ function dzApply() {
   if (!bw) return;
   const W = bw.clientWidth,
     H = bw.clientHeight;
-  DZ.s = Math.max(1, Math.min(DZ.max, DZ.s));
+  DZ.s = Math.max(1, Math.min(dzMax(), DZ.s));
   DZ.x = Math.min(0, Math.max(W - W * DZ.s, DZ.x));
   DZ.y = Math.min(0, Math.max(H - H * DZ.s, DZ.y));
   const z = DZ.s > 1.001 && dzOn();
@@ -26,7 +28,7 @@ function dzApply() {
   if (DZ.ui) {
     DZ.ui.hidden = !dzOn();
     DZ.ui.querySelector('[data-dz="out"]').disabled = DZ.ui.querySelector('[data-dz="reset"]').disabled = !z;
-    DZ.ui.querySelector('[data-dz="in"]').disabled = DZ.s >= DZ.max - 0.001;
+    DZ.ui.querySelector('[data-dz="in"]').disabled = DZ.s >= dzMax() - 0.001;
     const mb = DZ.ui.querySelector('[data-dz="map"]'),
       half = typeof mapHalfOk === 'function' && mapHalfOk();
     mb.hidden = !half;
@@ -36,7 +38,7 @@ function dzApply() {
 /* um den Faktor f zoomen; (px, py) = fester Punkt in Bildpunkten des Rahmens */
 function dzZoomAt(f, px, py) {
   const s0 = DZ.s,
-    s1 = Math.max(1, Math.min(DZ.max, s0 * f));
+    s1 = Math.max(1, Math.min(dzMax(), s0 * f));
   DZ.x = px - ((px - DZ.x) / s0) * s1;
   DZ.y = py - ((py - DZ.y) / s0) * s1;
   DZ.s = s1;

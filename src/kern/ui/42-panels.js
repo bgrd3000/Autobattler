@@ -81,6 +81,8 @@ function renderStatus() {
   /* der Server rechnet mit einer Attrappe ohne Elternknoten (mp.js) – dort nichts umschalten */
   const bwrap = $('board').parentElement;
   if (bwrap) bwrap.classList.toggle('half', mapHalf());
+  /* Test „Karten 4×“: am Handy beim Aufstellen mehr von oben abschneiden (die Zone ist nur ein schmaler Streifen) */
+  if (bwrap) bwrap.classList.toggle('k4', kgrAn() && GWD > 200);
   if (bwrap) bwrap.classList.toggle('spec', !!(S.map && S.map.hsite && S.phase === 'build'));
   /* Fenster nur bei geändertem Inhalt neu (setHTML): ein Neuaufbau startet ihre Einblend-Animation neu – sie flackerten */
   setHTML($('stratM'), S.stratM && S.phase === 'build' && S.step === 'deploy' ? stratModal() : '');

@@ -42,8 +42,10 @@ function setupPage() {
       ${typeof REKO !== 'undefined' ? `${row('Rekruten', chips('suR', REKOPT, v => v === (c.rek || 0), v => REKO.lv[v].n))}<p class="note">${REKO.lv[c.rek || 0].d}</p>` : ''}
       ${row('Völker', chips('suF', FK, v => c.facs.includes(v), v => FAC[v].n))}
       <div class="suseats">${seats}</div>
+      ${row('Karten (Test)', chips('suK4', ['normal', '4x'], v => (v === '4x') === KGR.an, v => (v === '4x' ? '4× groß' : 'normal')))}
+      ${KGR.an ? '<p class="note">Test: jede Schlacht auf einer großen Karte mit vierfacher Fläche; die Aufstellung bleibt so tief wie sonst.</p>' : ''}
     </div>
-    <button class="btn main stbig" data-a="suGo">Weiter: Volk wählen<small>${c.n} Heere · ${c.lives} Leben${c.rek && typeof REKO !== 'undefined' ? ` · Rekruten: ${REKO.lv[c.rek].n}` : ''} · Gegner: ${seatSum(c)}</small></button></div>`;
+    <button class="btn main stbig" data-a="suGo">Weiter: Volk wählen<small>${c.n} Heere · ${c.lives} Leben${c.rek && typeof REKO !== 'undefined' ? ` · Rekruten: ${REKO.lv[c.rek].n}` : ''} · Gegner: ${seatSum(c)}${KGR.an ? ' · Karten 4×' : ''}</small></button></div>`;
 }
 /* Eingaben ohne Neuzeichnen übernehmen: so bleibt die Handy-Tastatur offen */
 if (typeof document !== 'undefined') {
@@ -86,6 +88,11 @@ const SETUPA = {
   /* Rekruten: aus, großzügig, spürbar (33-rekruten.js) */
   suR: v => {
     SETUP.c.rek = +v;
+    startRender();
+  },
+  /* Test „Karten 4×“ (20-karten-gross.js): gilt sofort und bleibt gemerkt */
+  suK4: v => {
+    kgrSet(v === '4x');
     startRender();
   },
   /* Volk an- oder abwählen; mindestens eines bleibt. Abgewählte Völker verschwinden auch von den Gegnerplätzen */
