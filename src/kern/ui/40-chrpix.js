@@ -162,6 +162,11 @@ function cpxCol(ch, K) {
     case 'q': return '#26222c';
     case 'V': return '#2e2a33'; /* schwarzer Samt (Magierrobe) */
     case 'v': return '#1a171e';
+    case 'I': return x(K.sk, 1.12); /* Glanzlicht auf Stirn, Nase, Wangenknochen (tools/portraet/koepfe.py) */
+    case 'u': return K.sk; /* warme Wange: cpxModell färbt sie rötlich */
+    case 'p': return '#c8847c'; /* Rosa: Rattennase, Innenohr (tools/portraet/tierkoepfe.py) */
+    case 'F': return '#d8602c'; /* Echsenkamm */
+    case 'f': return '#8a3418';
   }
   return null;
 }
@@ -294,8 +299,14 @@ function cpxMale(p, K, fein) {
   const N = CPX.n * (fein ? 2 : 1),
     a = new Array(N * N).fill(null);
   a.rolle = new Array(N * N).fill(null);
-  if (fein) (a.teil = new Array(N * N).fill(null)), (a.unter = new Array(N * N).fill(null));
+  if (fein) (a.teil = new Array(N * N).fill(null)), (a.unter = new Array(N * N).fill(null)), (a.unterH = new Array(N * N).fill(null)), (a.unterB = new Array(N * N).fill(null)), (a.unterG = new Array(N * N).fill(null)), (a.unterR = new Array(N * N).fill(null)), (a.unterK = new Array(N * N).fill(null));
   a.kopf = p.head;
+  a.haar = p.hair;
+  a.bart = p.beard;
+  a.waffe = p.gear;
+  a.rumpf = p.body;
+  a.hut = p.hat;
+  if (fein) (a.zier = new Set([p.top, ...(p.x || [])].filter(Boolean))), (a.unterX = {});
   const put = (k, f, v) => k && CPX_ART[k] && (fein ? cpxPutFein(a, k, K, f, v) : cpxPut(a, k, K, f, v));
   /* Augen unter Helm und Kapuze im Schatten – nur das Auge selbst bleibt hell */
   const dim = { S: 's', s: 'z', H: 'h', h: 'j', w: 'z' },
@@ -331,8 +342,15 @@ function cpxFinish(a0, p, K) {
     fertig = !fein ? a0 : a0.length > CPX.n * CPX.n ? (CPX_FEIN.duenn ? cpxDuenn(a0) : a0) : cpxFein(a0);
   /* fein: im 64er-Raster geschichtet, auf CPX_FEIN.n verkleinert, Kopf dort neu gezeichnet, dann modelliert */
   const src = fein ? cpxKlein(fertig, CPX_FEIN.n) : fertig;
+  if (fein && p && K) cpxHutFein(src, p, K);
+  if (fein && p && K) cpxZierFein(src, p, K);
+  if (fein && p && K) cpxRumpfFein(src, p, K);
+  if (fein && p && K) cpxHaarFein(src, p, K);
+  if (fein && p && K) cpxBartFein(src, p, K);
+  if (fein && p && K) cpxWaffeFein(src, p, K);
   if (fein && p && K) cpxKopfFein(src, p, K);
   if (fein && K) cpxModell(src, K);
+  if (fein && p && K) cpxMuster(src, p);
   if (fein && p && K) cpxFeinTeile(src, p, K);
   const N = Math.round(Math.sqrt(src.length)),
     a = src.map(c => c && cpxTone(c)),

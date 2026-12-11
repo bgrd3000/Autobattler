@@ -41,7 +41,8 @@ const CPX_VIEL = {
       de: ['helmDe', 'helmDe', 'helmSkull', 'helmCrest', null, 'helmDeMaske', 'helmDeDrache', 'helmDeDrache'],
       /* Hochelfen (Florens, 10.12.: „hohe helme“): hohe Helme vor dem Barett */
       /* 22:32 Seegarde-Vorlage: der hohe Silberhelm ist der Standard der Krieger */
-      he: ['helmHeSee', 'helmHeSee', 'helmHeSee', 'helmHeSee', 'helmHeKamm', 'helmHeSchwan', 'helmHeLoewe', 'beret', 'helmWinged'],
+      /* 11.12.: „Es fehlt noch der typische konische Elfenhelm und seine Varianten“ – Kegelhelm (huete_selten.py), geschlossener Mandelhelm nach seinem Foto */
+      he: ['helmHeKegel', 'helmHeKegel', 'helmHeMandel', 'helmHeMandel', 'helmHeKegelBusch', 'helmHeKegelFluegel', 'helmHeSee', 'helmHeSee', 'helmHeKamm', 'helmHeSchwan', 'helmHeLoewe', 'beret', 'helmWinged'],
       sr: [null, 'helmSrFeder'],
       mb: [null, 'helmMbRost', 'helmMbRost']
     },
@@ -50,7 +51,7 @@ const CPX_VIEL = {
       or: ['helmOr', 'helmSpiked', 'helmSkull', 'helmOrHauer'],
       de: ['helmDeHexer', 'helmDeHexer', 'crownSpiked', 'helmDe', 'helmDeDrache'],
       zw: ['crown', 'helmZwKrone', 'helmZwKrone', 'helmZwRune'],
-      he: ['helmHeArkan', 'helmHeArkan', 'helmHeArkan', 'helmHeKamm', 'helmHeSchwan'],
+      he: ['helmHeArkan', 'helmHeArkan', 'helmHeArkan', 'helmHeKamm', 'helmHeSchwan', 'helmHeKegelFluegel', 'helmHeKegelBusch'],
       ba: ['crown', 'helmBaStier', 'helmBaMaske'],
       sr: ['crown', 'helmSrFeder'],
       mb: ['crown', 'helmMbRost']
@@ -101,7 +102,7 @@ const CPX_VIEL = {
     he: ['earring', 'amulet', 'necklace', 'hairFeathers', 'monocle', 'schulterGold', 'schulterGold'],
     gr: ['eyesGlow', 'skullPauldron', 'chainNeck'],
     mb: ['eyepatch', 'bandage', 'chainNeck', 'skullPauldron'],
-    mage: ['eyesGlow', 'amulet', 'tattoo', 'blindfold']
+    mage: ['eyesGlow', 'amulet', 'tattoo'] /* Augenbinde nur noch im Baukasten: im Bild ein Balken (Florens 10.12.) */
   }
 };
 /* fester Zufall aus einem Text (FNV-1a), Folge mit xorshift */

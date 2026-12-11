@@ -374,7 +374,7 @@ Object.assign(CPX_ART, {
     '.........o......'
   ], fein: [[29, 2, 'w'], [28, 8, 'w'], [22, 14, 'w'], [14, 22, 'w']] },
   /* Hochelfen: hohes Diadem mit Mittelspitze und Seitenzacken */
-  helmHeDiadem: { sym: 1, y: 2, L: [
+  helmHeDiadem: { leicht: 1, sym: 1, y: 2, L: [
     '..............oY',
     '..........o...oY',
     '.........oYo.oYY',
