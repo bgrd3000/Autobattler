@@ -4,7 +4,6 @@ const CHANGES = [
   {
     v: '0.25.0',
     t: [
-      'Die Kompanie: Dein Heer ist eine Söldnerkompanie, die zwischen den Feldzügen weiterlebt. Kriegserfahrung aus jedem Feldzug baut Talente aus, Meilensteine schalten Völker und Helden frei. Die Feldzüge werden früher hart – ein frisches Heer verliert meist nach einigen Schlachten',
       'Heeresbuch: Charaktere, Regimenter und das ganze Heer mit Gesinnung, Werten, Erfolgen und Statistiken',
       'Kollision der Regimenter: Reiterei bricht in feindliche Reihen ein, Fußvolk mischt sich im Nahkampf, Kanonenkugeln schlagen eine Bahn durch Regimenter',
       'Ereignisse aus der Schlacht: 22 neue Ereignisse, die sich auf den Verlauf der Schlacht, deine Steine und deine Picks beziehen',

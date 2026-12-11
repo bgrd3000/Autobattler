@@ -7,13 +7,13 @@
 const AIX = {
   smart: 1 /* 0 = altes Verhalten (für die Messung) */,
   keep: 6 /* klüger: Reserve bis Feld + keep */,
-  /* Rogue-like-Kurve (Florens, 11.12., 19:50: eine junge Kompanie verliert etwa in Schlacht 5–7, 33-kompanie.js);
-     vorher: ab 8, +4 % LP, +1 Angriff alle 4, +1 Mut ab der 5. Druck-Schlacht */
-  from: 3 /* Druck ab dieser Schlacht */,
-  hp: 8 /* % LP je Schlacht ab „from“ */,
+  /* Rogue-like-Kurve (11.12.: ab 3, +8 % LP, +1 Angriff alle 3, +1 Mut ab der 4.) mit der Kompanie zurückgenommen
+     (Florens, 11.12., 23:49: „Ich möchte die roguelike teile rausnehmen“; Kompanie unter "hold" in module.json) */
+  from: 8 /* Druck ab dieser Schlacht */,
+  hp: 4 /* % LP je Schlacht ab „from“ */,
   atk: 1 /* so viel Angriff mehr … */,
-  atkEvery: 3 /* … alle so viele Schlachten ab „from“ (0 = aus) */,
-  ldAb: 4 /* +1 Mut ab der so vielten Druck-Schlacht */,
+  atkEvery: 4 /* … alle so viele Schlachten ab „from“ (0 = aus) */,
+  ldAb: 5 /* +1 Mut ab der so vielten Druck-Schlacht */,
   cap: 400 /* höchstens so viel % LP */
 };
 /* baut diese KI klüger? (ai.smart überschreibt die Vorgabe, z. B. in der Messung) */

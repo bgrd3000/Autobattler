@@ -1,7 +1,11 @@
 {
  "_": "Ladeliste des Spiels in Ladereihenfolge (Pfade unter src/). hold = Module, die im Release noch fehlen sollen (bleiben im Repo, fehlen in Paket, Tests und Werkzeugen); ihr Code prüft selbst, ob sie geladen sind. Lesen über tools/lade.js bzw. tools/build.py; Skript-Tags in src/index.html erzeugt tools/liste.py. Aufbau: claude/umbau-geruest-module.md.",
  "hold": [
-  "inhalt/feldzug/33-rekruten.js"
+  "inhalt/feldzug/33-rekruten.js",
+  "kern/regeln/33-kompanie.js",
+  "inhalt/feldzug/33-kompanie-talente.js",
+  "inhalt/feldzug/33-kompanie-meilensteine.js",
+  "kern/ui/44-kompanie.js"
  ],
  "module": [
   "kern/basis/01-util.js",

@@ -1,5 +1,6 @@
 // Die Kompanie (33-kompanie.js, 33-kompanie-talente.js, 33-kompanie-meilensteine.js, 44-kompanie.js) und die Kurve (AIX)
-{
+if (typeof KOMPQ === 'undefined') console.log('ok Kompanie zurückgehalten (module.json hold, Florens 11.12.: Rogue-like-Teile raus)');
+else {
 const click=(a,v)=>CLICK({target:{closest:()=>({dataset:{a,v}})}});
 const chk=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok',m)};
 // ohne Speicher (Testlauf, Server): alles ruht
