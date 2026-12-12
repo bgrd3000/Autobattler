@@ -3,13 +3,13 @@
 
 Quelle (nicht im Repo): /mnt/project-files/midjourney/bilder/streifen/<volk>-<ort>.png, Varianten <volk>-<ort>-2.png …,
   ort = platz | werk | magie | lager | markt; dazu start.png (Startbildschirm, 16:9).
-Ziel: src/css/ui-streifen/<name>.png (eigene Farbtafel je Bild, 48 Farben, keine Streuung) und die Liste
+Ziel: src/css/ui-streifen/<name>.png (eigene Farbtafel je Bild, 48 Farben plus Glut, keine Streuung) und die Liste
   src/inhalt/voelker/alle/streifen-bilder.js (ERZEUGT – nicht von Hand ändern).
 Höhe in Bildpunkten = Streifenhöhe am PC / 2 (zwei Bildschirmpunkte je Pixel): Reiter 150 px -> 75, Draft 120 px -> 60.
 Von den breiten Bildern (--ar 4:1) bleibt das untere Stück (UNTEN, Anteil der Höhe): dort steht das Wichtige, und der
   Streifen wird breiter, wiederholt sich also seltener.
 Aufruf im Repo-Ordner: python3 -I tools/streifen/pixeln.py [Quellordner]"""
-import sys, os, re, json
+import sys, os, re, json, colorsys
 from PIL import Image
 
 Q = sys.argv[1] if len(sys.argv) > 1 else '/mnt/project-files/midjourney/bilder/streifen/'
@@ -25,8 +25,36 @@ OBEN = {'ba-platz': 224 / 544}
 N = 48
 NAME = re.compile(r'^(?:([a-z]{2})-(platz|werk|magie|lager|markt)|start)(?:-(\d+))?\.(png|jpe?g|webp)$')
 
+def glut(c):
+    """heller, satter Ton zwischen Rot und Gelb: Flamme, Fackel, Glut"""
+    h, sa, v = colorsys.rgb_to_hsv(*[x / 255 for x in c])
+    return sa > 0.8 and v > 0.55 and 0.02 < h < 0.16  # Stoff und Holz liegen bei Sättigung 0,6–0,66
+
+def feuer(im):
+    """Fackeln und Feuer im verkleinerten Bild (vor der Farbtafel, sonst gehen die kleinen Flammen in den Mischfarben
+    unter): Glut-Bildpunkte, zu Stellen in 6er-Zellen zusammengefasst -> [[x, y], …]. Das Spiel lässt dort flackern
+    und glühen (42-streifen-bild.js)."""
+    w, h = im.size
+    d = im.load()
+    zellen = {}
+    for y in range(h):
+        for x in range(w):
+            if glut(d[x, y]):
+                zellen.setdefault((x // 6, y // 6), []).append((x, y))
+    st = [[round(sum(p[0] for p in pts) / len(pts)), min(p[1] for p in pts)] for pts in zellen.values() if len(pts) >= 1]
+    return sorted(st)[:60]
+
 def pixeln(im, w, h):
-    return im.resize((w, h), Image.BOX).quantize(colors=N, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    """verkleinern, eigene Farbtafel; Glut-Bildpunkte behalten ihre Farbe (auf 16er-Stufen), sonst schluckt die
+    Farbtafel die kleinen Flammen. Ergebnis: (Pixelbild, verkleinertes Bild vor der Farbtafel)"""
+    klein = im.resize((w, h), Image.BOX)
+    px = klein.quantize(colors=N, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB')
+    a, b = klein.load(), px.load()
+    for y in range(h):
+        for x in range(w):
+            if glut(a[x, y]):
+                b[x, y] = tuple(min(255, (c // 16) * 16 + 8) for c in a[x, y])
+    return px, klein
 
 os.makedirs(AUS, exist_ok=True)
 liste = {}
@@ -56,12 +84,14 @@ for f in sorted(os.listdir(Q)) if os.path.isdir(Q) else []:
         z = min(w / 16, h / 9)
         bw, bh = round(16 * z), round(9 * z)
         im = im.crop(((w - bw) // 2, (h - bh) // 2, (w - bw) // 2 + bw, (h - bh) // 2 + bh))
-    pixeln(im, W, H).save(os.path.join(AUS, name + '.png'), optimize=True)
-    liste.setdefault(schluessel, []).append([name, W, H])
-    print(name, W, 'x', H)
+    px, klein = pixeln(im, W, H)
+    px.save(os.path.join(AUS, name + '.png'), optimize=True)
+    fs = feuer(klein) if volk else []
+    liste.setdefault(schluessel, []).append([name, W, H, fs])
+    print(name, W, 'x', H, len(fs), 'Feuerstellen')
 
 with open(LISTE, 'w') as o:
     o.write('/* ERZEUGT von tools/streifen/pixeln.py – nicht von Hand ändern. Midjourney-Bilder der Bildstreifen:\n'
-            '   Schlüssel <volk>-<ort> oder start -> Varianten [Datei unter css/ui-streifen/, Breite, Höhe]. */\n')
+            '   Schlüssel <volk>-<ort> oder start -> Varianten [Datei unter css/ui-streifen/, Breite, Höhe, Feuerstellen [[x, y] …]]. */\n')
     o.write('const STREIFEN_BILDER = ' + json.dumps(liste, ensure_ascii=False) + ';\n')
 print(len(liste), 'Schlüssel ->', LISTE)

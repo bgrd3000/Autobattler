@@ -73788,8 +73788,8 @@ function tsRotte(g, volk, W, y, t, n, tint) {
 }
 
 /* ERZEUGT von tools/streifen/pixeln.py – nicht von Hand ändern. Midjourney-Bilder der Bildstreifen:
-   Schlüssel <volk>-<ort> oder start -> Varianten [Datei unter css/ui-streifen/, Breite, Höhe]. */
-const STREIFEN_BILDER = {"ba-platz": [["ba-platz", 428, 75]]};
+   Schlüssel <volk>-<ort> oder start -> Varianten [Datei unter css/ui-streifen/, Breite, Höhe, Feuerstellen [[x, y] …]]. */
+const STREIFEN_BILDER = {"ba-platz": [["ba-platz", 428, 75, [[10, 43], [76, 57], [98, 47], [98, 48], [322, 48], [359, 51], [360, 51]]]]};
 
 /* Autobattler · Midjourney-Bilder für die Bildstreifen und den Startbildschirm (Florens, 12.12.: „hochwertigere Grafiken
    überall wo es noch keine gibt. Die Bildstreifen etc.“; Karte: „Midjourney je Ort und Volk“; Doc claude/bilder-schrift.md).
@@ -73814,10 +73814,10 @@ function sbBild(schluessel) {
   const V = typeof STREIFEN_BILDER !== 'undefined' && STREIFEN_BILDER[schluessel];
   if (!V || !V.length || typeof Image === 'undefined') return null;
   if (!SBLD.wahl) SBLD.wahl = Date.now();
-  const [name, w, h] = V[SBLD.wahl % V.length];
+  const [name, w, h, feuer] = V[SBLD.wahl % V.length];
   let e = SBLD.img[name];
   if (!e) {
-    e = SBLD.img[name] = { im: new Image(), w, h, ok: false };
+    e = SBLD.img[name] = { im: new Image(), w, h, feuer: feuer || [], ok: false };
     e.im.onload = () => (e.ok = true);
     e.im.src = `css/ui-streifen/${name}.png`;
   }
@@ -73839,6 +73839,79 @@ function sbMalen(g, e, Wp, Hp, decken) {
     w = Math.round(e.w * s);
   for (let x = 0; x < Wp; x += w) g.drawImage(e.im, x, 0, w, Hp);
 }
+
+/* Das Bild lebt (Florens, 12.12.: „Wird es auch animiert?“): an den Feuerstellen, die tools/streifen/pixeln.py im Bild
+   findet, flackern Schein und Flammenspitze, über manchen steigt Rauch; dazu Wetter je Volk (SB_WETTER).
+   Alles in Pixeln der Leinwand (ohne Transform); s = Leinwand-Pixel je Bildpunkt, w = Breite einer Kachel. */
+function sbFeuer(g, e, t, s, w, Wp) {
+  e.feuer.forEach(([fx, fy], i) => {
+    const flack = 0.55 + 0.25 * Math.sin(t * (7 + (i % 5)) + i * 1.7) + 0.2 * Math.sin(t * 13 + i);
+    for (let x0 = 0; x0 < Wp; x0 += w) {
+      const x = x0 + fx * s,
+        y = fy * s;
+      bglow(g, x, y + s, Math.max(4, Math.round(7 * s)), flack * 0.8);
+      /* Flammenspitze springt: ein heller Bildpunkt darüber, mal links, mal rechts */
+      const k = Math.floor(t * 8 + i * 3) % 3;
+      if (k < 2) bpx(g, Math.round(x + (k - 0.5) * s), Math.round(y - s), Math.ceil(s), Math.ceil(s), k ? '#ffe08a' : '#ffb347');
+      /* Rauch über jeder dritten Stelle */
+      if (i % 3 === 0)
+        for (let r = 0; r < 3; r++) {
+          const p = (t * 0.25 + r / 3 + i * 0.13) % 1;
+          g.globalAlpha = 0.35 * (1 - p);
+          bpx(g, Math.round(x + Math.sin(p * 5 + i) * 2 * s), Math.round(y - s * (2 + p * 14)), Math.ceil(s), Math.ceil(s), '#8a8e98');
+        }
+      g.globalAlpha = 1;
+    }
+  });
+}
+/* Wetter je Volk über dem ganzen Bild */
+const SB_WETTER = {
+  /* Schneeflocken fallen schräg */
+  schnee(g, Wp, Hp, t, s) {
+    for (let i = 0, n = Math.round(Wp / (6 * s)); i < n; i++) {
+      const v = 0.4 + bhash(i, 7) * 0.6,
+        y = ((t * 9 * v + bhash(i, 8) * Hp) % Hp) | 0,
+        x = ((bhash(i, 9) * Wp + y * 0.4 + Math.sin(t + i) * 2 * s) % Wp) | 0;
+      g.globalAlpha = 0.5 + 0.4 * v;
+      bpx(g, x, y, Math.ceil(s * (v > 0.8 ? 1 : 0.5)) || 1, Math.ceil(s * (v > 0.8 ? 1 : 0.5)) || 1, '#e8e4f0');
+    }
+    g.globalAlpha = 1;
+  },
+  /* Nebelbänke ziehen langsam unten durchs Bild */
+  nebel(g, Wp, Hp, t, s) {
+    for (let k = 0; k < 4; k++) {
+      const w = Wp * 0.45,
+        x = ((t * (3 + k) * s + k * Wp * 0.3) % (Wp + w)) - w,
+        y = Hp * (0.55 + k * 0.1);
+      g.globalAlpha = 0.12;
+      g.fillStyle = '#c8d0d8';
+      g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(3 * s));
+      g.fillRect(Math.round(x + w * 0.15), Math.round(y - 2 * s), Math.round(w * 0.6), Math.round(2 * s));
+    }
+    g.globalAlpha = 1;
+  },
+  /* Lichtfunken schweben */
+  funkeln(g, Wp, Hp, t, s) {
+    for (let i = 0, n = Math.round(Wp / (25 * s)); i < n; i++) {
+      const a = Math.sin(t * (0.8 + bhash(i, 4)) + i * 2);
+      if (a < 0.3) continue;
+      g.globalAlpha = a * 0.8;
+      bpx(g, Math.round(bhash(i, 5) * Wp), Math.round(bhash(i, 6) * Hp * 0.8 + Math.sin(t * 0.5 + i) * 3 * s), Math.ceil(s), Math.ceil(s), '#fff2b0');
+    }
+    g.globalAlpha = 1;
+  }
+};
+/* welches Wetter wo: Volk → Ort → Wetter ('*' = alle Orte); ohne Eintrag keins. Innen (werk, magie) meist keins. */
+const SB_WETTER_VON = {
+  ba: { platz: 'schnee', lager: 'schnee', markt: 'schnee' },
+  gr: { platz: 'nebel', lager: 'nebel', markt: 'nebel', magie: 'funkeln' },
+  mb: { platz: 'nebel', lager: 'nebel', markt: 'nebel' },
+  he: { platz: 'funkeln', magie: 'funkeln' },
+  de: { magie: 'funkeln' },
+  zw: { magie: 'funkeln' },
+  or: {},
+  sr: { magie: 'funkeln' }
+};
 
 /* lebendige Schicht je Ort; W, H, gy in Einheiten der Ebene (Transform wie in den Szenen, 42-tabscene.js) */
 const SB_LEBEN = {
@@ -73909,9 +73982,16 @@ function sbZeichne(ort, g, W, H, t) {
   SBLD.gezeichnet = !!e;
   if (!e || !g.drawImage) return false;
   const k = (g.getTransform && g.getTransform().a) || 1;
+  const Wp = W * k,
+    Hp = H * k,
+    sk = Hp / e.h,
+    w = Math.round(e.w * sk),
+    wetter = SB_WETTER[(SB_WETTER_VON[f] || {})[ort]];
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
-  sbMalen(g, e, W * k, H * k);
+  sbMalen(g, e, Wp, Hp);
+  sbFeuer(g, e, t, sk, w, Wp);
+  if (wetter) wetter(g, Wp, Hp, t, sk);
   g.restore();
   const L = SB_LEBEN[ort];
   if (L) L(g, W, H, t, H - 4);
