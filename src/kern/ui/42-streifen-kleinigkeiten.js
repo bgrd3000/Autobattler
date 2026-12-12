@@ -50,11 +50,11 @@ const SBK_LISTE = [
   },
   {
     n: 'Bote eilt mit Nachricht durch',
-    dur: 4,
+    dur: 11, /* Florens, 12.12.: „Der Bote ist zu schnell“ – vorher 4 s über die ganze Breite */
     draw(g, K, p, m) {
       if (m.l == null) m.l = brand() < 0.5;
       const x = m.l ? K.Wp + 20 * K.s - p * (K.Wp + 40 * K.s) : p * (K.Wp + 40 * K.s) - 20 * K.s,
-        sch = Math.floor(K.t * 10) % 4;
+        sch = Math.floor(K.t * 7) % 4;
       sbFigur(g, 'nah', sch === 1 ? 1 : sch === 3 ? 2 : 0, x, K.y + K.s, K.s, m.l);
     }
   },
