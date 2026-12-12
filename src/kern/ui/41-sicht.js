@@ -6,7 +6,10 @@
    Sprünge (Vorspulen, Ende, neue Schlacht) und Neuzeichnen im selben Schritt setzen sie sofort.
    Leistung (3.12., Haker-Protokoll): Im Browser liegt der Nebel nicht mehr als SVG-Maske in #ovl, sondern auf einer
    eigenen Zeichenfläche #fogc direkt unter #ovl (FOGC). Die SVG-Maske über dem ganzen Feld musste der Browser bei jedem
-   Gleit-Bild neu rastern – das halbierte die Bildrate. Ohne DOM (Server, Tests) bleibt die SVG-Fassung. */
+   Gleit-Bild neu rastern – das halbierte die Bildrate. Ohne DOM (Server, Tests) bleibt die SVG-Fassung.
+   Sichtlinien (12.12., 21-sichtlinien.js): Statt Kegel und Nahsicht wird das Sichtfeld jedes eigenen Regiments als
+   Vieleck ausgestanzt (Ecken rundum, an Hindernissen dicht – scharfe Schattenkanten). Es wird beim Abspielen gerechnet,
+   einmal je gezeigtem Schritt (fogPts); zwischen den Schritten gleiten die Längen auf gemeinsamen Winkeln (fogMisch). */
 const FOGGL = { fps: 30 };
 /* px: Bildpunkte je Schritt; col: Farbe wie .fogm (#1a0a0d, Deckkraft 0,5); want: dieses Bild zeigt Nebel */
 const FOGC = { px: 4, col: 'rgba(26,10,13,0.5)', el: null, want: 0 };
@@ -28,8 +31,23 @@ const FG = { cur: null, from: null, to: null, t0: 0, dur: 0, fi: -1, fid: null, 
 /* Maß der Maske je eigenem Regiment: Lage, Blick, Tiefe, Sichtweite, Größe */
 function fogPts(fr) {
   const m = new Map();
-  for (const u of fr.us) if (u.side === 0) m.set(u.id, { x: u.x, y: u.y, fa: u.fa || 0, d: u.d || 0, vr: u.vr || 0, r: u.r || 0, k: U[u.t].king ? 1 : 0 });
+  /* Sichtlinien (21-sichtlinien.js): Sichtfeld je eigenem Regiment, einmal je gezeigtem Schritt */
+  const R = typeof SICHT !== 'undefined' && SICHT.on ? fogR(fr) : null,
+    blk = R ? sichtBlocker(fr.us, R) : null;
+  for (const u of fr.us)
+    if (u.side === 0) {
+      const sl = R ? sichtStrahlen(u, blk, { R, neb: S.wx === 'nebel' ? sichtNebelW(u) : 0 }) : null;
+      m.set(u.id, { x: u.x, y: u.y, fa: u.fa || 0, d: u.d || 0, vr: u.vr || 0, r: u.r || 0, k: U[u.t].king ? 1 : 0, sl });
+    }
   return m;
+}
+/* Gelände des gezeigten Schritts (41-board-details.js frameR, mit Veränderungen in der Schlacht); ohne Karte null */
+function fogR(fr) {
+  try {
+    return typeof frameR === 'function' && S.bmap ? frameR(fr) : null;
+  } catch (e) {
+    return null;
+  }
 }
 /* kürzester Weg zwischen zwei Winkeln */
 const fogAng = (a, b, t) => a + ((((b - a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) * t;
@@ -40,12 +58,63 @@ function fogLerp(A, B, t) {
     const a = A.get(id);
     if (!a || a.k !== b.k) return m.set(id, b);
     const L = k => a[k] + (b[k] - a[k]) * t;
-    m.set(id, { x: L('x'), y: L('y'), fa: fogAng(a.fa, b.fa, t), d: L('d'), vr: L('vr'), r: L('r'), k: b.k });
+    /* Sichtlinien (21-sichtlinien.js): jede Strahlenlänge gleitet für sich */
+    let sl = b.sl;
+    if (a.sl && b.sl) {
+      /* beide Sichtfelder auf denselben Winkeln (Vereinigung ihrer Ecken), einmal je Schritt gerechnet */
+      if (!b.mix || b.mix.von !== a.sl) b.mix = fogMisch(a.sl, b.sl);
+      const M = b.mix,
+        l = new Float32Array(M.a.length);
+      for (let j = 0; j < l.length; j++) l[j] = M.la[j] + (M.lb[j] - M.la[j]) * t;
+      sl = { a: M.a, l };
+    }
+    m.set(id, { x: L('x'), y: L('y'), fa: fogAng(a.fa, b.fa, t), d: L('d'), vr: L('vr'), r: L('r'), k: b.k, sl });
   });
   return m;
 }
 /* SVG der Löcher im Nebel (wie bisher in boardRender) */
+/* Ecken des Sichtfelds (Sichtlinien): Ecke j liegt in Richtung fa + sl.a[j] im Abstand sl.l[j] */
+function fogPoly(u) {
+  const { a, l } = u.sl,
+    P = [];
+  for (let j = 0; j < a.length; j++) P.push([u.x + Math.cos(u.fa + a[j]) * l[j], u.y + Math.sin(u.fa + a[j]) * l[j]]);
+  return P;
+}
+/* Länge des Sichtfelds sl in Richtung w: Schnitt des Strahls mit der Kante zwischen den beiden umgebenden Ecken */
+function fogBei(sl, w) {
+  const { a, l } = sl,
+    n = a.length;
+  let lo = 0,
+    hi = n;
+  while (hi - lo > 1) {
+    const m = (lo + hi) >> 1;
+    if (a[m] <= w) lo = m;
+    else hi = m;
+  }
+  const i = a[0] <= w ? lo : n - 1,
+    j = (i + 1) % n,
+    px = Math.cos(a[i]) * l[i],
+    py = Math.sin(a[i]) * l[i],
+    ex = Math.cos(a[j]) * l[j] - px,
+    ey = Math.sin(a[j]) * l[j] - py,
+    dx = Math.cos(w),
+    dy = Math.sin(w),
+    den = dx * ey - dy * ex;
+  if (Math.abs(den) < 1e-9) return l[i];
+  const r = (px * ey - py * ex) / den;
+  return r > 0 ? r : l[i];
+}
+/* zwei Sichtfelder auf gemeinsame Winkel bringen (zum Gleiten) */
+function fogMisch(A, B) {
+  const w = [...new Set([...A.a, ...B.a])].sort((p, q) => p - q),
+    a = Float32Array.from(w);
+  return { von: A, a, la: a.map(x => fogBei(A, x)), lb: a.map(x => fogBei(B, x)) };
+}
 function fogShape(u) {
+  if (u.sl) {
+    const P = fogPoly(u);
+    return `<path d="M${P.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L')}Z" fill="#000"/><circle cx="${u.x.toFixed(1)}" cy="${u.y.toFixed(1)}" r="${(NEAR + u.r).toFixed(1)}" fill="#000"/>`;
+  }
   if (u.k) return `<circle cx="${u.x.toFixed(1)}" cy="${u.y.toFixed(1)}" r="${u.vr.toFixed(1)}" fill="#000"/>`;
   const ax = u.x - (Math.cos(u.fa) * u.d) / 2,
     ay = u.y - (Math.sin(u.fa) * u.d) / 2,
@@ -60,8 +129,10 @@ const fogNow = () => (typeof performance !== 'undefined' && performance.now ? pe
 
 /* Maske für das aktuelle Schlachtbild; legt fest, ob sie gleitet oder springt */
 function fogSVG(fr) {
-  const to = fogPts(fr);
-  if (FG.fid === S.fid && FG.fi === S.fi && FG.to) {
+  /* Sichtfelder nur für einen neuen Schritt rechnen (Sichtlinien kosten etwas) */
+  const same = FG.fid === S.fid && FG.fi === S.fi && FG.to,
+    to = same ? FG.to : fogPts(fr);
+  if (same) {
     /* derselbe Schritt neu gezeichnet (Auswahl, Größe): weitergleiten bzw. stehen lassen */
   } else if (FG.fid === S.fid && S.fi === FG.fi + 1 && FG.cur) {
     FG.from = FG.cur;
@@ -123,6 +194,15 @@ function fogHole(g, u) {
     g.arc(x, y, Math.max(0, r), 0, 2 * Math.PI);
     g.fill();
   };
+  if (u.sl) {
+    const P = fogPoly(u);
+    g.beginPath();
+    g.moveTo(P[0][0], P[0][1]);
+    for (let j = 1; j < P.length; j++) g.lineTo(P[j][0], P[j][1]);
+    g.closePath();
+    g.fill();
+    return circ(u.x, u.y, NEAR + u.r);
+  }
   if (u.k) return circ(u.x, u.y, u.vr);
   const ax = u.x - (Math.cos(u.fa) * u.d) / 2,
     ay = u.y - (Math.sin(u.fa) * u.d) / 2;
