@@ -11747,6 +11747,57 @@ body[data-bt='magie'] #offP .cbt .btn.pri::before {
 
 </style>
     <style>
+/* ═══ Armeebilder je Volk (42-armeebild.js, 12.12.): Pixelbild 480 × 270, scharf vergrößert ═══
+   Volkswahl: schmaler Streifen oben in jeder Karte (randlos bis an den Rahmen), aufgeklappt das ganze Bild.
+   Heeresbuch, Seite Heer: das ganze Bild des eigenen Volkes über dem Titel. Handy zuerst (360 px). */
+.armb {
+  display: block;
+  overflow: hidden;
+  background: #0f1416;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold, #e8c46a) 45%, transparent);
+}
+.armb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.armb.streifen {
+  aspect-ratio: 480 / 150;
+}
+.armb.voll {
+  aspect-ratio: 480 / 270;
+}
+/* in der Karte der Volkswahl: bis an den Rahmen (Polster 8px 10px aus 01-uebersicht-menue.css) */
+.facc > .armb {
+  margin: -8px -10px 6px;
+}
+.facc.dim > .armb img {
+  filter: grayscale(0.7) brightness(0.7);
+}
+.facc.sel > .armb {
+  border-bottom-color: var(--gut, #7fc48c);
+}
+/* Heeresbuch: Bild über dem Titel, mit Rahmenlinie */
+.hbheer > .armb {
+  margin: 0 0 8px;
+  border: 1px solid color-mix(in srgb, var(--gold, #e8c46a) 45%, transparent);
+}
+/* PC: ganzes Bild nicht breiter als nötig, damit es scharf bleibt (2 Bildschirmpunkte je Pixel) */
+@media (min-width: 1000px) {
+  .facc.open > .armb.voll,
+  .hbheer > .armb {
+    max-width: 960px;
+  }
+}
+/* Karten oben bündig: ein Knopf mittelt seinen Inhalt sonst senkrecht, die Bildstreifen stünden auf verschiedener Höhe */
+.facs > .facc {
+  align-self: start;
+}
+
+</style>
+    <style>
 /* Autobattler · Spieloberfläche im Pixel-Stil, dunkler Stein – liegt über css/stil/
    Grafiken: „Free Basic Pixel Art UI for RPG“ von craftpix.net (freie Lizenz, Einsatz im Spiel erlaubt), zugeschnitten
    und umgefärbt nach css/ui/ (Skript tools/uikit/cut.py). Als 9-Slice-Rahmen gestreckt, 1 Grafikpixel = 3 CSS-Pixel:
@@ -67311,7 +67362,7 @@ function renderStatus() {
     S.step === 'fac'
       ? `${S.mp ? '' : '<button class="btn mpgo" data-a="mpLobby">👥 Mehrspieler – mit Freunden spielen</button>' + cfgHTML() + (typeof kompFacHTML === 'function' ? kompFacHTML() : '')}<h2>Volk wählen</h2><div class="facs">${(!S.mp && typeof facReihe === 'function' ? facReihe() : FK).map(
           f =>
-            `<button class="facc${S.finf === f ? ' open' : ''}${mpTaken(f) || (!S.mp && S.cfg && !S.cfg.facs.includes(f)) || (!S.mp && typeof facZu === 'function' && facZu(f)) ? ' dim' : ''}${S.fac === f ? ' sel' : ''}" data-a="fac" data-v="${f}"${mpTaken(f) || (S.mp && S.fac) || (!S.mp && S.cfg && !S.cfg.facs.includes(f)) ? ' disabled' : ''}><strong>${FAC[f].n}${mpTaken(f) ? ` <small>· ${esc(mpTaken(f))}</small>` : ''}</strong><p>${FAC[f].d}</p>${!S.mp && typeof kompFacZu === 'function' ? kompFacZu(f) : ''}<span class="pinf" data-a="finf" data-v="${f}">${S.finf === f ? '× weniger' : 'ⓘ Einheiten & Besonderheiten'}</span>${
+            `<button class="facc${S.finf === f ? ' open' : ''}${mpTaken(f) || (!S.mp && S.cfg && !S.cfg.facs.includes(f)) || (!S.mp && typeof facZu === 'function' && facZu(f)) ? ' dim' : ''}${S.fac === f ? ' sel' : ''}" data-a="fac" data-v="${f}"${mpTaken(f) || (S.mp && S.fac) || (!S.mp && S.cfg && !S.cfg.facs.includes(f)) ? ' disabled' : ''}>${typeof armeeBildHTML === 'function' ? armeeBildHTML(f, S.finf === f ? 'voll' : 'streifen') : ''}<strong>${FAC[f].n}${mpTaken(f) ? ` <small>· ${esc(mpTaken(f))}</small>` : ''}</strong><p>${FAC[f].d}</p>${!S.mp && typeof kompFacZu === 'function' ? kompFacZu(f) : ''}<span class="pinf" data-a="finf" data-v="${f}">${S.finf === f ? '× weniger' : 'ⓘ Einheiten & Besonderheiten'}</span>${
               S.finf !== f
                 ? ''
                 : `<small><b>Element-Steine:</b> ${FAC[f].el}</small><small><b>Einheiten:</b> ${
@@ -67715,6 +67766,24 @@ function render0() {
   $('bench').innerHTML = S.units.length
     ? `<div class="abtw">${abT()}</div>` + S.units.map(u => urow(u, bRow)).join('')
     : '<p class="note">Noch keine Einheiten. Wähle zwei Lagersteine und baue eine.</p>';
+}
+
+/* Autobattler · Armeebilder je Volk (Florens, 12.12.: Midjourney-Bilder, selbst erzeugt; Doc claude/armeebilder.md).
+   Je Volk ein Pixelbild 480 × 270 mit 48 eigenen Farben (tools/armeebild/pixeln.py) unter css/ui-armee/<volk>.png –
+   der Server liefert es aus (server.js ASSET), das Ein-Datei-Paket bettet es nicht ein.
+   Ein Volk meldet sein Bild als Teil „armeebild“ an (inhalt/voelker/alle/armeebilder.js):
+     regVolkTeil('zw', { armeebild: { y: 70 } })   y = senkrechter Bildpunkt in %, den der schmale Streifen zeigt
+   Zu sehen: Volkswahl (Streifen über jeder Karte, aufgeklappt das ganze Bild; 42-panels.js) und Heeresbuch, Seite Heer.
+   Fehlt einem Volk der Teil, bleibt die Stelle leer. Stil: css/stil/16-armeebild.css. */
+
+const armeeBildPfad = f => `css/ui-armee/${f}.png`;
+
+/* art: 'streifen' (schmal, Ausschnitt um y) oder 'voll' (16:9) */
+function armeeBildHTML(f, art) {
+  const T = (VTEIL.armeebild || {})[f];
+  if (!T) return '';
+  const y = art === 'voll' ? 50 : T.y == null ? 50 : T.y;
+  return `<span class="armb ${art === 'voll' ? 'voll' : 'streifen'}"><img src="${armeeBildPfad(f)}" alt="" width="480" height="270" loading="lazy" decoding="async" style="object-position:50% ${y}%"></span>`;
 }
 
 /* Autobattler · Gelbe Zahl an den Reitern des Bauens (Florens, 12.12.: „Nur gelben Zähler anzeigen, wenn wirklich was
@@ -70773,7 +70842,7 @@ function hbSeiteHeer() {
       ['ckl', 'Meiste Vernichtungen eines Charakters in einer Schlacht']
     ].filter(([k]) => A.rek && A.rek[k]),
     titel = typeof chronTitle === 'function' && A.s ? chronTitle() : '';
-  return `<div class="hbheer"><p class="hbtitel">${titel ? `<b>${esc(titel)}</b><br>` : ''}${S.fac && FAC[S.fac] ? FAC[S.fac].n : ''} · ${A.s} Schlacht${A.s === 1 ? '' : 'en'}, ${A.w} Sieg${A.w === 1 ? '' : 'e'}${A.s ? ` (${hbQuote(A)} %)` : ''}</p>${hbKacheln(A)}${
+  return `<div class="hbheer">${typeof armeeBildHTML === 'function' && S.fac ? armeeBildHTML(S.fac, 'voll') : ''}<p class="hbtitel">${titel ? `<b>${esc(titel)}</b><br>` : ''}${S.fac && FAC[S.fac] ? FAC[S.fac].n : ''} · ${A.s} Schlacht${A.s === 1 ? '' : 'en'}, ${A.w} Sieg${A.w === 1 ? '' : 'e'}${A.s ? ` (${hbQuote(A)} %)` : ''}</p>${hbKacheln(A)}${
     ges || ruf ? `<h4>Gesinnung des Heeres</h4><div class="hbges">${ruf}${ges}</div>` : ''
   }<h4>Vernichtet nach Volk</h4>${
     Object.keys(KV).length
@@ -74955,6 +75024,19 @@ function KUL_WERK_VORN(o) {
     }
   }
 }
+
+/* Autobattler · Armeebilder der acht Völker (Teil „armeebild“, 42-armeebild.js). Bilder: css/ui-armee/<volk>.png,
+   gepixelt mit tools/armeebild/pixeln.py aus Florens' Midjourney-Bildern (12.12.).
+   y: welcher Bildstreifen in der Volkswahl zu sehen ist (0 = oben, 100 = unten). Neues Volk: Bild ablegen, Zeile hier
+   oder in seinem eigenen Paket. */
+regVolkTeil('ba', { armeebild: { y: 78 } });
+regVolkTeil('de', { armeebild: { y: 62 } });
+regVolkTeil('zw', { armeebild: { y: 75 } });
+regVolkTeil('or', { armeebild: { y: 45 } });
+regVolkTeil('he', { armeebild: { y: 85 } }); /* Musketen-Fußvolk vorn, Reiter weniger (Florens, NOTIZEN.md) */
+regVolkTeil('gr', { armeebild: { y: 80 } });
+regVolkTeil('mb', { armeebild: { y: 60 } });
+regVolkTeil('sr', { armeebild: { y: 75 } });
 
 /* Autobattler · Kulisse der Orks (Ebenen und Werkzeug: inhalt/voelker/alle/42-kulissen.js)
    Platz: grobe Burg vor rauchigem Abendhimmel – fern ein Vulkan und gezackte Berge, davor die Ringmauer aus
