@@ -405,13 +405,12 @@ function renderTabs(B, op) {
     grH = B && S.step === 'build' && S.btab === 'gear' ? (typeof campPanel === 'function' ? tafel('Armeelager', campPanel) : '') : '',
     /* Reiter „Magie“ (42-magie.js, seit 12.12.): Arkan + Element-Steine → Spruchrolle oder Bannstein */
     mgH = B && S.step === 'build' && S.btab === 'magie' && typeof magiePanel === 'function' ? tafel('Magie', magiePanel) : '',
-    /* gelbe Zahl am Armeelager: Gegenstände im Lager und Charaktere ohne Regiment */
+    /* nur, was ein Tipp jetzt wirklich baut (42-reiter-zahl.js) */
     TN = {
-      units: op.length,
+      units: rzTruppen(op),
       ench: nReady(enH),
-      /* gelbe Zahl an Magie: Arkan im Lager */
-      magie: typeof isArkan === 'function' ? S.stash.filter(isArkan).length : 0,
-      gear: S.stash.filter(x => x.type === 'rel').length + allCh().filter(ch => !CHR[ch.c].free && !chHost(ch)).length
+      magie: rzMagie(),
+      gear: rzLager()
     };
   $('btabs').innerHTML =
     S.step === 'build'

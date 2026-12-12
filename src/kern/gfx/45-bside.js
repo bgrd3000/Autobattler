@@ -74,8 +74,10 @@ function bsLog(fi) {
 
 /* Kopf einer Seite: Moral, Gesamtstärke, Regimenter */
 function bsHead(s, fr, f0, name) {
-  const cur = fr.us.filter(o => o.side === s),
-    st0 = f0.us.filter(o => o.side === s),
+  /* nur Regimenter vom Schlachtbeginn: gerufene Wesen, Spiegelbilder und Rattenfluten zählen nicht mit (sonst „14 von 8“) */
+  const st0 = f0.us.filter(o => o.side === s),
+    ids0 = new Set(st0.map(o => o.id)),
+    cur = fr.us.filter(o => o.side === s && ids0.has(o.id)),
     hp = cur.reduce((a, o) => a + o.hp, 0),
     hp0 = st0.reduce((a, o) => a + o.max, 0) || 1,
     m = Math.round(fr.mor[s]),

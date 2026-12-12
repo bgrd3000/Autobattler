@@ -6,6 +6,13 @@ const TESTB = typeof document !== 'undefined' && !!(document.currentScript && do
 /* Messzeile und Haker-Protokoll mit Gegenprobe (39-gfx-perf*.js): im Test-Build immer, sonst mit „?messen“ an der Adresse
    (z. B. https://die-kampagne-test-production.up.railway.app/?messen) – Test-Builds werden inzwischen meist gebündelt
    ausgeliefert, dann ist TESTB falsch (Leistung, Runde 3) */
+/* Testschalter (Draft-Formen, Karten 4×) gibt es nur hier (Florens, 12.12.: „Draft Varianten und große Karte raus aus
+   live“): im Test-Build, auf der Test-Adresse (Hostname mit „test“), lokal (localhost, file://) oder mit „?test“ an der
+   Adresse. Live sind die Schalter unsichtbar und aus, auch wenn localStorage noch „an“ gemerkt hat. */
+const TESTORT =
+  TESTB ||
+  (typeof location !== 'undefined' &&
+    (/test|localhost|127\.0\.0\.1/.test(location.hostname || '') || location.protocol === 'file:' || /[?&]test\b/.test(location.search || '')));
 const MESSEN = TESTB || (typeof location !== 'undefined' && /[?&]messen\b/.test(location.search || ''));
 const $ = id => document.getElementById(id),
   rnd = n => Math.floor(Math.random() * n);

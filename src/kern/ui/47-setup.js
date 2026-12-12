@@ -42,8 +42,8 @@ function setupPage() {
       ${typeof REKO !== 'undefined' ? `${row('Rekruten', chips('suR', REKOPT, v => v === (c.rek || 0), v => REKO.lv[v].n))}<p class="note">${REKO.lv[c.rek || 0].d}</p>` : ''}
       ${row('Völker', chips('suF', FK, v => c.facs.includes(v), v => FAC[v].n))}
       <div class="suseats">${seats}</div>
-      ${row('Karten (Test)', chips('suK4', ['normal', '4x'], v => (v === '4x') === KGR.an, v => (v === '4x' ? '4× groß' : 'normal')))}
-      ${KGR.an ? '<p class="note">Test: jede Schlacht auf einer großen Karte mit vierfacher Fläche; die Aufstellung bleibt so tief wie sonst.</p>' : ''}
+      ${TESTORT ? row('Karten (Test)', chips('suK4', ['normal', '4x'], v => (v === '4x') === KGR.an, v => (v === '4x' ? '4× groß' : 'normal'))) : ''}
+      ${TESTORT && KGR.an ? '<p class="note">Test: jede Schlacht auf einer großen Karte mit vierfacher Fläche; die Aufstellung bleibt so tief wie sonst.</p>' : ''}
     </div>
     <button class="btn main stbig" data-a="suGo">Weiter: Volk wählen<small>${c.n} Heere · ${c.lives} Leben${c.rek && typeof REKO !== 'undefined' ? ` · Rekruten: ${REKO.lv[c.rek].n}` : ''} · Gegner: ${seatSum(c)}${KGR.an ? ' · Karten 4×' : ''}</small></button></div>`;
 }

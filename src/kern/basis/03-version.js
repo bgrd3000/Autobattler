@@ -15,8 +15,16 @@ const CHANGES = [
       'Elementarwesen: Die Rezepte passen jetzt zu den Namen. Jedes Mischwesen braucht seine beiden Elemente und einen passenden seltenen Stein (z. B. Feuerwirbel = Arkan + Feuer + Luft + Blitz)',
       'Leichte Reiterei reitet als lockerer Pulk statt in zwei langen Gliedern',
       'Feindliche Generäle tragen keine Namen fester Charaktere mehr, Gefährten als Feldherren sind erkennbar',
-      'Test in den Spieloptionen: zwei neue Draft-Formen (nur Einzelspiel), Rochester mit einem offenen Pack für alle und Stapel, bei dem man ganze Stapel nimmt',
-      'Test in den Spieloptionen: Karten 4×, jede Schlacht auf einer großen Karte mit vierfacher Fläche'
+      'Spruchrollen und Bannsteine lassen sich im Armeelager anlegen, Magier-Charaktere haben dort ihren Zauber-Platz',
+      'Magier handeln nach ihrem Spruch: Kampfmagier zaubern aus der zweiten Reihe, Heiler und Beschwörer bleiben hinter der Front',
+      'Sprüche wirken je nach Güte des Arkans bis zu fünfmal in einer Schlacht',
+      'Acht neue Wesen aus zwei seltenen Steinen: Einhorn, Donnervogel, Todesross, Schlundwurm, Riesenegel, Blutwyvern, Sonnensphinx und Leerenwandler',
+      'Gerufene Wesen sind gut zu sehen, die Seitenleiste zählt sie nicht als Regiment',
+      'Neue Strategien: Gralsritt, Letzte Ernte, Sonnenaufgang, Schilfhinterhalt und für alle Völker Arkaner Sturm',
+      'Charaktere lassen sich auf der Armeeliste merken',
+      'Gelbe Zahlen an den Reitern erscheinen nur, wenn dort wirklich etwas geht. Der Alchemie-Bildstreifen ist am Handy wieder zu sehen',
+      'Spuren: Wagen hinterlassen Räder, Schlangen Schleifspuren, Flieger und Geister gar keine',
+      'Völkerbeschreibungen überarbeitet'
     ]
   },
   {

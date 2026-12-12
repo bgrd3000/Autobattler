@@ -185,6 +185,52 @@
 .marks .mk.ok b {
   color: var(--gut);
 }
+/* Charaktere auf der Armeeliste (49-merk-chars.js): Liste unter dem Einheitenbaum */
+.tchars {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+.tchars h4 {
+  margin: 0;
+  color: var(--gold-h);
+}
+.tchr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border: 1px solid #ffffff1a;
+  min-width: 0;
+}
+.tchr.bm {
+  box-shadow: 0 0 0 2px var(--gold) inset;
+}
+.tchr .ti {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.tchr .tchn {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 140px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tchr .tchn small {
+  color: var(--mut);
+  overflow-wrap: anywhere;
+}
+.tchr .btn.bmbtn {
+  flex: none;
+  align-self: center;
+  min-height: 36px;
+  margin-left: auto;
+  padding: 6px 10px;
+  font-size: 13px;
+}
 .pki {
   display: grid;
   text-align: left;

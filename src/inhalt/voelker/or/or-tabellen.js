@@ -73,11 +73,12 @@ regVolkTeil('or', {
     ic: 'b-wedge',
     place: 'linie',
     n: 'Lanzenwelle',
-    d: 'Das Fußvolk rückt vor und bindet den Feind, die Ritter warten dahinter, bis die Front steht, und reiten dann in die gebundenen Feinde. +5 Moral.',
-    fit: R => svOk(R.cav >= 1 && R.foot >= 2, 2 + 1.5 * R.cav + R.foot / 2, `${R.foot} Regimenter Fußvolk binden, ${R.cav} Reiterregiment${R.cav > 1 ? 'er brechen' : ' bricht'} ein`, 'braucht 1 Reiterregiment und 2 Regimenter Fußvolk'),
+    d: 'Keilerreiter und Fußvolk binden den Feind, die Ritter warten dahinter, bis die Front steht, und reiten dann in die gebundenen Feinde. +5 Moral.',
+    fit: R => svOk(R.cav >= 2, 2 + 1.2 * R.cav + R.foot / 2, `${R.cav} Reiterregimenter: die ersten binden, die Ritter brechen ein`, 'braucht 2 Reiterregimenter'),
     pk: u => {
       const r = roleOf(u);
-      if (r === 'cav') return 'welle';
+      /* Ork-Ritter haben kaum Fußvolk (12.12.): leichte Reiter binden vorn, Ritter folgen als Welle */
+      if (r === 'cav' && U[u.t].cls !== 'fly') return ROLE[u.t] === 'leicht' ? 'line' : 'welle';
       if (r === 'line' || r === 'pike') return 'line';
       return null;
     },

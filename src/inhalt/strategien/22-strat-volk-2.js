@@ -41,7 +41,7 @@ Object.assign(STRAT, {
     ic: 'b-pincer',
     place: 'linie',
     n: 'Sklavenschild',
-    d: 'Das Fußvolk geht voran und bindet den Feind. Reiterei, Wagen und Ungeheuer warten dahinter, bis vorn gekämpft wird – dann fallen sie über die gebundenen Feinde her.',
+    d: 'Das Fußvolk geht voran und bindet den Feind. Reiterei, Minotauren und Bronzestiere warten dahinter, bis vorn gekämpft wird – dann fallen sie über die gebundenen Feinde her.',
     fit: R => svOk(R.foot >= 2 && R.cav + R.mon >= 1, 2 + R.cav + R.mon + R.foot / 3, `${R.foot} Regimenter binden, ${R.cav + R.mon} schlagen danach zu`, 'braucht 2 Regimenter Fußvolk und 1 Reiter- oder Ungeheuerregiment'),
     pk: u => {
       const r = roleOf(u);

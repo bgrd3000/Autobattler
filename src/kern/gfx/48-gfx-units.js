@@ -98,7 +98,7 @@ function gfxModels(o, deg, ms, seen) {
     sx = (GFX.app.screen.width || 1) / GW,
     /* im Keil stehen Reiter versetzt dicht hintereinander: Größe nach der Breite, damit sie nicht schrumpfen */
     /* Einzelmodell als Pixel-Figur: fester Maßstab statt der Markengröße (pxSoloSz, 48-gfx-pixel.js) */
-    sz = o.solo && F.px ? pxSoloSz(F) : Math.max(1.6 / sx, ((o.fm === 'wedge' ? cw : Math.min(cw, chh)) / skSp(o.t, o.fm)) * (big ? 0.8 : 0.74)),
+    sz = o.solo && F.px ? pxSoloSz(F) * (o.gross || 1) : Math.max(1.6 / sx, ((o.fm === 'wedge' ? cw : Math.min(cw, chh)) / skSp(o.t, o.fm)) * (big ? 0.8 : 0.74)),
     w = wpnOf(o.t),
     side = o.side === 1 ? 1 : 0,
     loose = o.fm === 'skirm' || o.fm === 'horde',

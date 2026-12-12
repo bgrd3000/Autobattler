@@ -1,6 +1,6 @@
 // Zweite Strategien der Völker (22-strat-volk-2.js) auf 22-strat-volk.js: Schaubilder, Wirkungen, ganze Schlachten
 const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; } else console.log('ok', m); };
-const V2 = ['blutrausch', 'sklavenschild', 'grollschwur', 'tercio'];
+const V2 = ['blutrausch', 'sklavenschild', 'grollschwur', 'tercio', 'gralsritt', 'ernte', 'sonnenaufgang', 'schilf'];
 {
   const VS = Object.keys(STRAT).filter(k => STRAT[k].fac);
   chk(VS.length === FK.length + V2.length && V2.every(k => VS.includes(k)), 'je Volk eine Strategie plus die zweiten (' + VS.length + ': ' + VS.join(', ') + ')');
@@ -8,7 +8,7 @@ const V2 = ['blutrausch', 'sklavenschild', 'grollschwur', 'tercio'];
   chk(Object.keys(STRAT).every(k => !STRAT[k].hist), 'keine historischen Vorbilder');
   const by = {};
   VS.forEach(k => (by[STRAT[k].fac] = (by[STRAT[k].fac] || 0) + 1));
-  chk(by.ba === 2 && by.de === 2 && by.zw === 2 && by.he === 2 && by.or === 1 && by.gr === 1 && by.mb === 1, 'Barbaren, Dunkelelfen, Zwerge, Hochelfen je zwei, die übrigen eine');
+  chk(FK.every(f => by[f] === 2), 'jedes Volk hat zwei Strategien (12.12.: Ork-Ritter, Grabhain, Sonnenreich, Moorbrut dazu)');
 }
 /* Heer eines Volkes: je Rolle Einheiten der Stufe 1–2 (ohne seltene) */
 const army = (f, want) => {

@@ -2,7 +2,7 @@
    48-gfx-units meldet je Bild den Weg jedes laufenden Modells (gfxTrack); alle paar Schritte entsteht ein Abdruck,
    abwechselnd links und rechts. Nur ein Teil der Modelle hinterlässt Spuren (rund TRK.per je Regiment), Abdrucke
    werden wiederverwendet (Obergrenze TRK.max) und verblassen nach TRK.life Sekunden.
-   Keine Spuren: Flieger, Geister, Armeelager, Windhose, tiefes Wasser, Lava, Dörfer und Ruinen. Feuerwesen hinterlassen Brandspuren;
+   Keine Spuren: Flieger, Geister und schwebende Wesen, Armeelager, Windhose, tiefes Wasser, Lava, Dörfer und Ruinen. Feuerwesen hinterlassen Brandspuren;
    bei Regen und im Sumpf sind Spuren dunkler, bei Frost heller (Raureif).
    Neue Spurart: Bild in trkTex ergänzen, Schrittmaß in TRK_STEP, Zuordnung in trkKind. */
 /* off: vom Leistungswächter (39-gfx-perf.js) abgeschaltet */
@@ -21,12 +21,29 @@ const TRK_STEP = {
 };
 /* Sonderfälle nach Einheit: null = keine Spur */
 const TRK_UNIT = { MGO: null, WYR: 'snake' };
+/* Sonderfälle nach Name (Florens, 12.12.: „Fußspuren von z.b. Dampfwagen klären. (Flieger? Monster?)“):
+   Fahrzeuge mit Rüstungs-Körper (Dampfwagen, Kanonade) rollen statt zu laufen; Schlangen und Würmer kriechen;
+   Stiere treten Hufe. Erste passende Zeile gilt. Flieger hinterlassen weiter nichts, schwebende Wesen auch nicht. */
+const TRK_NAME = [
+  [/wagen|karren|kanonade/i, 'wheel'],
+  [/schlange|wurm|wyrm/i, 'snake'],
+  [/stier|bulle/i, 'hoof'],
+  [/festung/i, 'giant']
+];
 
 /* Spurart eines Einheitentyps (einmal je Modell beim Aufstellen, aus 48-gfx-units) */
 function trkKind(t, ghost) {
   const u = U[t];
   if (!u || ghost || u.fly || u.cls === 'camp' || u.cls === 'fly') return null;
   if (t in TRK_UNIT) return TRK_UNIT[t];
+  /* Wesen mit eigener Gestalt (48-gfx-mon-art.js): schwebende lassen keine Spur, kriechende eine Schlangenspur */
+  const D = typeof GMD !== 'undefined' && GMD[t];
+  if (D && D.mo === 'float') return null;
+  if (D && D.mo === 'slither') return 'snake';
+  /* Geister unter den Beschwörungen ohne eigene Gestalt (Rolle wie Fußvolk, Symbol Irrlicht) schweben ebenso */
+  if (u.cre && u.ic === 'wisp') return null;
+  const nm = TRK_NAME.find(([re]) => re.test(u.n));
+  if (nm) return nm[1];
   const b = bodyOf(t);
   if (b === 'cannon' || b === 'balli' || b === 'cata') return 'wheel';
   if (b === 'cav') return /wagen/i.test(u.n) ? 'chariot' : 'hoof';

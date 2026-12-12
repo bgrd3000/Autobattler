@@ -77,6 +77,7 @@ foesHTML = huelle('foesHTML', foesHTML, function (weiter, ...a) {
 });
 /* Spieloptionen: Zeile „Draft (Test)“ */
 function drfRow() {
+  if (!TESTORT) return '';
   return `<div class="cfgr"><span class="lbl">Draft (Test)</span>${DRF.arten
     .map(v => `<button class="fch${DRF.art === v ? ' on' : ''}" data-a="suDrf" data-v="${v}">${DRFN[v]}</button>`)
     .join('')}</div>${DRF.art ? `<p class="note">${DRFD[DRF.art]}</p>` : ''}`;

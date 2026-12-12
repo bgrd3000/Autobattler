@@ -16,7 +16,7 @@ Neue Art: Funktion hier und Eintrag in ARTEN.
 """
 import math
 import numpy as np
-from raster import dreh_x, dreh_y, dreh_z, bewege
+from raster import skaliere, dreh_x, dreh_y, dreh_z, bewege
 from koerper import mensch
 import reittiere
 import geraet
@@ -40,7 +40,7 @@ def _reittier(spec, bild):
     t = spec.get('tier', 'pferd')
     o = spec.get('ross', {})
     if t == 'pferd':
-        return reittiere.pferd(bild, o.get('decke'), o.get('rossstirn'), o.get('stoff', 'pferd'), o.get('schwingen'))
+        return reittiere.pferd(bild, o.get('decke'), o.get('rossstirn'), o.get('stoff', 'pferd'), o.get('schwingen'), o.get('horn', False), o.get('sattel', True))
     if t == 'adler':
         return reittiere.adler(bild, reiter='waffe' in spec)
     if t == 'phoenix':
@@ -99,6 +99,9 @@ ARTEN = {'schwebend': _schwebend, 'fuss': _fuss, 'reiter': _reiter, 'flieger': _
 def figur(spec, bild):
     art = spec['art']
     F, sch = ARTEN[art](spec, bild)
+    if spec.get('skal'):  # ganze Figur größer (Wesen der Magie, 12.12.: „etwas imposanter“)
+        k = spec['skal']
+        F, sch = skaliere(F, k), (sch[0] * k, sch[1] * k)
     sch = spec.get('schatten', sch)
     if art in ('tier', 'wesen') and spec.get('schwebe') and bild != 6:
         F = bewege(F, t=(0, 0, spec['schwebe']))

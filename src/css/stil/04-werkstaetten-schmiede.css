@@ -502,10 +502,11 @@ body[data-bt='units'] #opts .opt {
 .echoben .echg h5 {
   margin: 0;
 }
-/* schmal: in der Alchemie weicht der Bildstreifen, und jede Stein-Gruppe ist eine Zeile zum seitlichen Wischen –
-   so bleiben Steine, Fassung und der Knopf „Schmieden“ zusammen im Bild */
+/* schmal: jede Stein-Gruppe ist eine Zeile zum seitlichen Wischen – so bleiben Steine, Fassung und der Knopf
+   „Schmieden“ zusammen im Bild. Die Tafel darüber zeigt nur den Bildstreifen (Florens, 12.12.: „Alchemie Bildstreifen
+   ist weg“ – er war hier ganz ausgeblendet) */
 @media (max-width: 700px) {
-  body[data-bt='ench'] #resP {
+  body[data-bt='ench'] #resP > :not(.tabsc) {
     display: none;
   }
   .echoben {

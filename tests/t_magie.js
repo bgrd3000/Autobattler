@@ -28,7 +28,8 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
   chk(Object.keys(WESENREZ).every(k => RELI[mgId('r', 3, [...k].map(e => st(KK(e), 2)))]), 'jedes Wesen-Rezept gibt einen Bannstein');
   /* Stärke und Würfe */
   chk(RELI[id('s', 3, 4, 'f', 'f')].mag.v > RELI[id('s', 3, 1, 'f', 'f')].mag.v, 'bessere Steine: stärkerer Spruch');
-  chk(RELI[id('s', 3, 2, 'f')].mag.x === 1 && RELI[id('s', 4, 2, 'f')].mag.x === 2 && RELI[id('s', 6, 2, 'f')].mag.x === 3, 'Würfe nach Güte des Arkans');
+  /* Florens 12.12.: „Sprüche mehrfach pro Schlacht“ – Güte 1 zweimal, je zwei Güte einmal mehr, höchstens fünfmal */
+  chk(RELI[id('s', 1, 2, 'f')].mag.x === 2 && RELI[id('s', 3, 2, 'f')].mag.x === 3 && RELI[id('s', 4, 2, 'f')].mag.x === 4 && RELI[id('s', 6, 2, 'f')].mag.x === 5, 'Würfe nach Güte des Arkans (mehrmals je Schlacht)');
   chk(!mgParse('mgs1_F2F2') && mgParse('mgs2_F2F2'), 'nicht mehr Steine als Plätze');
   /* Zählen: alle Steinfolgen 1–5 aus 14 */
   const E = [...ESK, ...ESR].map(k => RES[k].el);
@@ -74,7 +75,7 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
 
   /* Schlacht */
   const m = mkMap(0);
-  const lauf = (rid, chItem, A0) => {
+  const lauf = (rid, chItem, A0, G) => {
     mapDims(m);
     const A = A0 || [0, 1, 2].map(() => Object.assign(mk(FUSS), { pos: { x: 0, y: 0 } })),
       B = [0, 1, 2, 3].map(() => Object.assign(mk(FUSS), { pos: { x: 0, y: 0 } }));
@@ -84,22 +85,43 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
       else Mg.eq = { m: { r: rid, q: 4 } };
       A.push(Mg);
     }
-    place(A, 0, m);
-    place(B, 1, m);
-    const r = simulate(A, B, false, null, null, { map: m, w: 'klar', genFree: [0, 0] });
+    /* G: mit Lager und freiem General (Befehle wie im Feldzug, 22-command.js) */
+    const K = () => Object.assign(mk('KNG', ''), { kr: 1, ins: [], pos: { x: 0, y: 0 } }),
+      A1 = G ? [K(), ...A] : A,
+      B1 = G ? [K(), ...B] : B;
+    place(A1, 0, m);
+    place(B1, 1, m);
+    const r = simulate(A1, B1, false, null, null, { map: m, w: 'klar', genFree: G || [0, 0] });
     const evs = r.frames.flatMap(f => f.ev || []).filter(e => e.k === 'zaub' && e.side === 0);
     return { r, evs, A };
   };
   const sp = lauf(id('s', 4, 3, 'f', 'f', 'z'));
-  chk(sp.evs.filter(e => e.nm === 'Knisternder Feuerkreis').length === 2, 'Spruch wird gewirkt, zweimal bei Arkan Güte 4 (' + sp.evs.length + ')');
+  chk(sp.evs.filter(e => e.nm === 'Knisternder Feuerkreis').length >= 2, 'Spruch wird mehrmals gewirkt bei Arkan Güte 4 (' + sp.evs.length + ')');
+  /* Florens 12.12.: Rolle des Magiers nach seinem Spruch – Angriffsspruch hält Abstand und zaubert, Bannstein ruft von hinten */
+  const tkM = r => r.frames.flatMap(f => (f.us || []).filter(o => o.side === 0 && o.t === MAGT).map(o => o.tkk));
+  chk(tkM(lauf(id('s', 4, 3, 'f', 'f', 'z'), false, null, [1, 1]).r).includes('zaub'), 'Magier mit Angriffsspruch: Aufgabe „Zaubert aus der zweiten Reihe“');
   const ch = lauf(id('s', 3, 3, 'r', 'r', 'y'), true);
   chk(ch.evs.some(e => e.nm === 'Wurzelgriff'), 'Magier-Charakter wirkt einen Meisterspruch (Wurzelgriff)');
   const kz = lauf(id('s', 3, 3, 'b', 'z', 'z'));
   chk(kz.evs.some(e => e.nm === 'Kettenblitz'), 'früherer Kräuter-Zauber wirkt als Meisterspruch');
   const ws = lauf(id('r', 3, 3, 'f', 'f'));
   chk(ws.evs.some(e => e.z === 'mgRuf') && ws.r.rep.some(o => o.side === 0 && o.t === CREC.f2), 'Bannstein: das Wesen erscheint in der Schlacht');
+  const wsG = tkM(lauf(id('r', 3, 3, 'f', 'f'), false, null, [1, 1]).r);
+  chk(wsG.includes('zaubR') && !wsG.includes('zaub'), 'Magier mit Bannstein: Aufgabe „Ruft ein Wesen“');
+  chk(tkM(lauf(id('s', 3, 3, 'y', 'y'), false, null, [1, 1]).r).includes('zaubS'), 'Magier mit Heilspruch: Aufgabe „Stärkt die eigenen Reihen“');
   const vorher = S.units.length;
   chk(S.units.length === vorher && !S.units.some(u => u.t === CREC.f2 && u.uid == null), 'das Wesen bleibt nicht im Heer');
+  /* Florens 12.12., 05:47 „Mehr Wesen erschaffen.“: zwei verschiedene seltene Steine rufen ein Stufe-3-Wesen mit eigener Figur */
+  {
+    const neuW = { ly: 'Einhorn', lz: 'Donnervogel', xg: 'Todesross', tv: 'Schlundwurm', ya: 'Riesenegel', xa: 'Blutwyvern', lc: 'Sonnensphinx', gv: 'Leerenwandler' };
+    const falsch = Object.entries(neuW).filter(([k, n]) => {
+      const W = mgWas('r', k);
+      return !W || !W.ok || U[W.t].n !== n || U[W.t].tier !== 3 || !PXS.V.we.einheiten[W.t];
+    });
+    chk(!falsch.length, 'neue Wesen aus zwei seltenen Steinen, je mit Pixel-Figur' + (falsch.length ? ' – fehlt: ' + falsch.map(x => x[0]).join(', ') : ''));
+    const wn = lauf(id('r', 3, 3, 'l', 'y'));
+    chk(wn.evs.some(e => e.z === 'mgRuf') && wn.r.rep.some(o => o.side === 0 && U[o.t].n === 'Einhorn'), 'Bannstein Licht + Leben: das Einhorn erscheint in der Schlacht');
+  }
   /* jeder Kern einmal: wird gewirkt, ohne Fehler */
   const nie = [];
   for (const e of Object.keys(MKERN)) {

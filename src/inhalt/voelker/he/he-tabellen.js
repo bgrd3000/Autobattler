@@ -57,7 +57,7 @@ regVolkTeil('he', {
       const r = roleOf(u);
       if (r === 'line' || r === 'pike') return 'slow';
       if (r === 'shoot') return 'kite';
-      return null;
+      return r === 'cav' ? 'hunt' : null;
     }
   }
   },
