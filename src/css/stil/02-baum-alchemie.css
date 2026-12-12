@@ -14,7 +14,7 @@
 .thead {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
   margin: 6px 0;
 }
@@ -64,7 +64,7 @@
   height: 100%;
 }
 .tnode .tn {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.15;
   overflow: hidden;
   display: -webkit-box;
@@ -83,7 +83,7 @@
 .tsep {
   position: absolute;
   left: 0;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
   border-top: 1px dashed var(--ln);
   padding-top: 3px;
@@ -126,7 +126,7 @@
   border-radius: 0;
 }
 .tleg {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
   margin: 0 0 6px;
 }
@@ -265,7 +265,7 @@
 }
 .tinf .tinh p {
   margin: 2px 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .tlv {
   display: flex;
@@ -284,7 +284,7 @@
   min-width: 42px;
 }
 .tstat small {
-  font-size: 10.5px;
+  font-size: 12px;
   opacity: 0.75;
 }
 .tnode.mk {
@@ -312,7 +312,7 @@
 }
 .foes .foe p {
   margin: 3px 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .foes .tag.nx {
   background: var(--gold);
@@ -320,7 +320,7 @@
 }
 /* Einheitenbaum: Fähigkeiten, Bauweg nach Lesezeichen */
 .tnode .tab {
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.15;
   color: var(--mut);
   overflow: hidden;
@@ -331,7 +331,7 @@
   position: absolute;
   top: -7px;
   right: 4px;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
   padding: 2px 5px;
   border-radius: 0;
@@ -364,7 +364,7 @@
   padding: 0 6px;
   margin-left: 4px;
   border-radius: 0;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .tmap > svg path.pm {
   stroke: var(--gold);
@@ -408,14 +408,14 @@
   position: absolute;
   top: -4px;
   left: 62%;
-  font: 700 9px/1 sans-serif;
+  font: 700 11px/1 sans-serif;
   color: var(--gold-h);
   text-shadow: 0 0 2px #000, 0 0 2px #000;
   white-space: nowrap;
   pointer-events: none;
 }
 .bst {
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -434,14 +434,14 @@
 }
 .bslh {
   margin: 10px 0 4px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
 }
 .bslog {
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.3;
   max-height: 190px;
   overflow-y: auto;
@@ -492,7 +492,7 @@
   cursor: pointer;
 }
 .eslot small {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
   text-align: center;
   overflow-wrap: anywhere;
@@ -589,7 +589,7 @@
   gap: 2px;
 }
 .gm small {
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.25;
   color: var(--mut);
 }
@@ -604,7 +604,7 @@
   border-radius: 50%;
   background: #0006;
   color: var(--ink);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 18px;
   cursor: pointer;
 }
@@ -793,7 +793,7 @@
 .eoh small {
   display: block;
   color: var(--mut);
-  font-size: 12px;
+  font-size: 13px;
 }
 .eout p {
   margin: 6px 0 0;
@@ -894,7 +894,7 @@
   padding: 4px 24px 4px 5px;
   border-radius: 0;
   border: 1px dashed color-mix(in srgb, var(--gold-d) 60%, transparent);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.25;
   cursor: pointer;
   touch-action: pan-y;
@@ -931,7 +931,7 @@
 }
 .gstash h5 {
   margin: 6px 0 4px;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
 }
 /* Namen im Ausrüsten-Reiter: lieber Silbentrennung als Bruch mitten im Wort */
@@ -941,7 +941,7 @@
 }
 .gq {
   font-style: normal;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--gold);
   white-space: nowrap;
 }

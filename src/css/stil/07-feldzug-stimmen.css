@@ -15,7 +15,7 @@
 .evres .evfx > b {
   display: block;
   color: var(--gold);
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -60,7 +60,7 @@
 .foew .foeinfo > div > b {
   display: block;
   color: var(--gold);
-  font-size: 12px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -90,7 +90,7 @@
 .foew .foeinfo li small {
   grid-column: 2;
   opacity: 0.85;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .foew .foeinfo li:not(:has(.ti)) small {
   grid-column: 1 / -1;
@@ -255,7 +255,7 @@
   margin-top: 8px;
   color: var(--gold);
   font-weight: 600;
-  font-size: 12px;
+  font-size: 13px;
 }
 .chron .chri {
   display: inline-block;
@@ -319,7 +319,7 @@
   margin: 8px 0 0 auto;
   padding: 6px 10px;
   min-height: 32px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut, #9aa3ad);
   background: none;
   border: 1px solid var(--br);
@@ -332,7 +332,7 @@
   align-items: center;
   margin-top: 8px;
   padding: 8px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
   border: 1px solid var(--rot);
   border-radius: 0;
@@ -357,7 +357,7 @@
   border-radius: 0;
   background: color-mix(in srgb, var(--gut) 12%, transparent);
   color: var(--gut-h);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
 }
 /* Armeelager: höherer Bildstreifen, das Lager wächst (42-lager-waechst.js) */
@@ -392,7 +392,7 @@ body[data-bt='gear'] .tabsc {
 }
 .mkch .btn small {
   font-weight: normal;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.2;
 }
 .alcn .mkln {
@@ -597,7 +597,7 @@ body.typing #fbBtn {
 #barkQ b {
   display: block;
   color: var(--gold);
-  font-size: 12px;
+  font-size: 13px;
 }
 #barkQ small {
   display: block;
@@ -686,12 +686,12 @@ body.typing #fbBtn {
   justify-content: space-between;
   gap: 6px;
   margin-bottom: 3px;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.2;
   color: var(--gold-h);
 }
 .fgtxt small {
-  font-size: 10px;
+  font-size: 12px;
   color: #a89c84;
   text-align: right;
 }

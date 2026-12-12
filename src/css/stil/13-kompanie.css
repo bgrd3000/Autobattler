@@ -26,7 +26,7 @@
   margin: 10px 0 4px;
   color: var(--gold);
   font-family: var(--pix);
-  font-weight: 400;
+  font-weight: 500;
 }
 .kzws {
   display: grid;
@@ -91,7 +91,7 @@
 .kms li small {
   display: block;
   margin-left: 1.6em;
-  font-size: 12px;
+  font-size: 13px;
   opacity: 0.85;
 }
 .kreset {
@@ -108,7 +108,7 @@
   display: block;
   margin-top: 4px;
   color: var(--gold);
-  font-size: 12px;
+  font-size: 13px;
 }
 /* Abrechnung am Ende */
 .kab ul {

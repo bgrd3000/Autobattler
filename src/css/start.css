@@ -226,7 +226,7 @@ body.startOn #burgBg {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.25;
 }
 :root body .sth-menu .stbig[data-a='stCont'] small i {
@@ -257,15 +257,15 @@ body.startOn #burgBg {
   min-height: 0;
   padding-top: 2px;
   padding-bottom: 2px;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 .sth .stfoot.in .ver {
-  font-size: 11.5px;
+  font-size: 13px;
   opacity: 0.75;
 }
 .sth .stfoot.in .credit {
   flex-basis: 100%;
-  font-size: 10px;
+  font-size: 12px;
   opacity: 0.6;
 }
 

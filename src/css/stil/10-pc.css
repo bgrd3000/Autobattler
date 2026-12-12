@@ -209,7 +209,7 @@
     justify-content: flex-start;
     flex-wrap: wrap;
     gap: 0 10px;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.35;
   }
   :root body[data-st='battle'] .top .menub,

@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <!-- Kein Flackern beim Laden: Solange <body class="boot"> gilt, bleibt die Seite dunkel und leer. Die Klasse fällt,
@@ -91,8 +91,10 @@ body {
   background: radial-gradient(ellipse at 30% 0, var(--s3), var(--bg) 60%);
   background-attachment: fixed;
   color: var(--ink);
+  /* Grundschrift 500 statt 400: am PC (1 Bildschirmpunkt je CSS-Pixel) wirkte die dünne Schrift unscharf
+     (Florens, 12.12.: „Die Schrift etwas hochauflösender“) */
   font:
-  16px/1.5 'Barlow Semi Condensed',
+  500 16px/1.5 'Barlow Semi Condensed',
   system-ui,
   sans-serif;
   overflow-x: clip;
@@ -131,7 +133,7 @@ h1 {
   gap: 4px;
 }
 .side h2 span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
   font-weight: 600;
 }
@@ -152,7 +154,7 @@ h1 {
   height: 32px;
 }
 .gems.xs .gem small {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.1;
 }
 .side .opts {
@@ -168,10 +170,10 @@ h1 {
 }
 .side .opt em {
   display: block;
-  font-size: 10.5px;
+  font-size: 12px;
 }
 .side .opts .lbl {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
 }
 .side .chip small {
@@ -387,7 +389,7 @@ h1 {
   padding: 3px 7px;
 }
 .props small {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
 }
 .props b {
@@ -408,7 +410,7 @@ h1 {
   border-radius: 0;
   background: var(--s2);
   color: var(--gold);
-  font: 700 11px/16px sans-serif;
+  font: 700 12.5px/16px sans-serif;
   text-align: center;
   border: 1px solid var(--gold);
   z-index: 2;
@@ -497,7 +499,7 @@ h1 {
   height: 46px;
 }
 .chip small {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.1;
   text-align: center;
   color: var(--mut);
@@ -533,7 +535,7 @@ h1 {
   position: absolute;
   top: 1px;
   left: 4px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--br);
   font-weight: 700;
 }
@@ -549,7 +551,7 @@ h1 {
   height: 32px;
 }
 .gems.sm .gem small {
-  font-size: 12px;
+  font-size: 13px;
 }
 @media (max-width: 440px) {
 }
@@ -570,7 +572,7 @@ h1 {
 }
 .pki small {
   display: block;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--mut);
   line-height: 1.25;
   margin-top: 2px;
@@ -603,7 +605,7 @@ h1 {
 }
 .opt em {
   font-style: normal;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--mut);
 }
 .cmb {
@@ -641,7 +643,7 @@ h1 {
   color: var(--mut);
 }
 .dir {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
   text-align: center;
   margin-bottom: 3px;
@@ -870,7 +872,7 @@ summary {
 }
 h2 span {
   color: var(--mut);
-  font-weight: 400;
+  font-weight: 500;
   font-size: 15px;
 }
 h3 {
@@ -1016,7 +1018,7 @@ div.urow {
 .side .chip .cb {
   width: 15px;
   height: 15px;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 15px;
   top: -3px;
   right: -3px;
@@ -1028,7 +1030,7 @@ div.urow {
 }
 .side .opt {
   line-height: 1.2;
-  font-size: 12px;
+  font-size: 13px;
 }
 .side .opts .lbl {
   display: block;
@@ -1037,7 +1039,7 @@ div.urow {
 .side .chip .fd {
   position: static;
   order: 3;
-  font-size: 9.5px;
+  font-size: 11px;
   flex: none;
   display: none;
 }
@@ -1054,10 +1056,10 @@ div.urow {
   -webkit-hyphens: manual;
   overflow-wrap: normal;
   word-break: normal;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .tag {
-  font-size: 12px;
+  font-size: 13px;
   border: 1px solid var(--ln);
   border-radius: 0;
   padding: 0 5px;
@@ -1265,14 +1267,14 @@ div.urow {
     font-size: 24px !important;
   }
   .stats {
-    font-size: 12.5px;
+    font-size: 13.5px;
     gap: 2px 10px;
   }
   .top {
     padding: 8px 12px 4px !important;
   }
   .steps button {
-    font-size: 11.5px;
+    font-size: 13px;
     padding: 6px 2px;
   }
 }
@@ -1300,7 +1302,7 @@ div.urow {
 }
 .odesc {
   margin: 2px 0 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--mut);
   width: 100%;
 }
@@ -1392,7 +1394,7 @@ div.urow {
   font-size: 13px;
 }
 .gc {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--gold);
   margin-left: 4px;
@@ -1469,7 +1471,7 @@ div.urow {
   background: var(--s2);
   border: 1px solid var(--br);
   color: var(--gold);
-  font: 700 11px/16px sans-serif;
+  font: 700 12.5px/16px sans-serif;
   text-align: center;
 }
 /* Charaktere */
@@ -1483,7 +1485,7 @@ div.urow {
   margin-top: 6px;
 }
 .olab {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
   align-self: center;
   margin: 0 2px;
@@ -1492,7 +1494,7 @@ div.urow {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   align-self: center;
 }
@@ -1523,7 +1525,7 @@ div.urow {
   font-size: 15px;
 }
 .sbh span {
-  font: 400 12px sans-serif;
+  font: 400 13px sans-serif;
   color: var(--mut);
 }
 
@@ -1531,7 +1533,7 @@ div.urow {
   border: 1px solid var(--ln);
   border-radius: 0;
   padding: 2px 6px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.3;
   color: var(--mut);
 }
@@ -1558,7 +1560,7 @@ div.urow {
 .sbl {
   display: block;
   margin-top: 5px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--mut);
 }
 .sbl.up {
@@ -1570,7 +1572,7 @@ div.urow {
 .itl {
   display: block;
   margin-top: 5px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
   line-height: 1.35;
 }
@@ -1590,7 +1592,7 @@ div.urow {
   padding-bottom: 2px;
 }
 .fl .none {
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--mut);
 }
 .fchip {
@@ -1618,7 +1620,7 @@ div.urow {
   display: block;
 }
 .fchip small {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.2;
   text-align: left;
   overflow: hidden;
@@ -1627,7 +1629,7 @@ div.urow {
   display: block;
   font-style: normal;
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12.5px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1711,7 +1713,7 @@ div.urow {
 .aw small {
   display: block;
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .rsum b {
   font-size: 17px;
@@ -1719,7 +1721,7 @@ div.urow {
 .rsum em {
   display: block;
   font-style: normal;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
 }
 .aws {
@@ -1758,7 +1760,7 @@ div.urow {
 .aw em {
   white-space: normal;
   font-style: normal;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
 }
 .rfoe summary {
@@ -1799,7 +1801,7 @@ div.urow {
 }
 .btn.cmd small {
   display: block;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--mut);
 }
@@ -1870,7 +1872,7 @@ div.urow {
   height: 20px;
 }
 .scard .sh small {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
   border: 1px solid var(--ln);
   border-radius: 0;
@@ -1884,7 +1886,7 @@ div.urow {
   font-size: 13px;
 }
 .scard .sv {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
 }
 .reph {
@@ -1928,7 +1930,7 @@ div.urow {
 }
 .rept .rn small {
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .rept .bar {
   display: block;
@@ -1997,7 +1999,7 @@ div.urow {
   list-style: none;
   margin: 0 0 4px;
   padding: 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .kbl li {
   padding: 2px 0;
@@ -2008,7 +2010,7 @@ div.urow {
 }
 .kbr {
   margin: 0 0 8px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--mut);
 }
 [data-st='deploy'] .fbar {
@@ -2019,13 +2021,13 @@ div.urow {
 .acts .prev {
   flex-basis: 100%;
   margin: -2px 0 2px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.35;
   color: var(--mut);
 }
 .opt em.pv {
   font-style: normal;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--gut-h);
 }
 .sbl.gq {
@@ -2043,7 +2045,7 @@ div.urow {
 .rtab {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 13.5px;
   margin: 6px 0 10px;
 }
 .rtab th, .rtab td {
@@ -2236,7 +2238,7 @@ div.urow {
   margin: 3px 0;
 }
 .mtag {
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.2;
   padding: 2px 6px 2px 16px;
   border-radius: 0;
@@ -2283,7 +2285,7 @@ div.urow {
   background: #00000033;
 }
 .sblk small {
-  font-size: 10px;
+  font-size: 12px;
   opacity: 0.75;
   white-space: nowrap;
 }
@@ -2307,7 +2309,7 @@ div.urow {
   margin: 3px 0 6px;
 }
 .chlv span {
-  font-size: 12.5px;
+  font-size: 13.5px;
   padding: 2px 6px;
   border-radius: 0;
   background: #00000026;
@@ -2395,14 +2397,14 @@ div.urow {
   grid-template-columns: 96px minmax(0, 1fr);
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
 }
 .bsk b {
   color: var(--ink);
 }
 .bsh small {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
 }
 .bbar {
@@ -2474,7 +2476,7 @@ div.urow {
   gap: 5px;
 }
 .bsl small {
-  font-size: 11px;
+  font-size: 11px; /* größer passt die Zeile „45/45 Mann · ➶28“ am Handy (360 px) nicht mehr neben den Balken */
   color: var(--mut);
   white-space: nowrap;
 }
@@ -2504,7 +2506,7 @@ div.urow {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 10px;
-  font-size: 12px;
+  font-size: 13px;
   padding: 2px 6px 6px 40px;
   color: var(--mut);
 }
@@ -2512,7 +2514,7 @@ div.urow {
   color: var(--ink);
 }
 .bsx {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
   padding: 2px 4px;
 }
@@ -2539,7 +2541,7 @@ div.urow {
   gap: 4px;
 }
 .abl.kurz b {
-  font-size: 12px;
+  font-size: 13px;
   padding: 1px 7px;
   border-radius: 0;
   background: #0003;
@@ -2548,7 +2550,7 @@ div.urow {
 .abt {
   float: right;
   margin: 0 0 4px 8px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   padding: 2px 9px;
   border-radius: 0;
@@ -2582,7 +2584,7 @@ div.urow {
 .fsec h4 span {
   color: var(--mut);
   font-weight: 600;
-  font-size: 12px;
+  font-size: 13px;
 }
 .fsec h4 .full {
   color: var(--gold-h);
@@ -2642,7 +2644,7 @@ div.urow {
   border-radius: 0;
   background: var(--gold);
   color: var(--s2);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 800;
   line-height: 18px;
   text-align: center;
@@ -2685,12 +2687,12 @@ div.urow {
 .num.cmd {
   color: var(--gold);
   font-weight: 800;
-  font-size: 11px;
+  font-size: 12.5px;
   white-space: nowrap;
   text-shadow: 0 1px 3px #000;
 }
 .bss {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
   margin: -2px 0 4px;
 }
@@ -2722,7 +2724,7 @@ h1 {
   flex-wrap: wrap;
   color: var(--mut);
   gap: 2px 10px;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .stats b {
   font-size: 14px;
@@ -2748,7 +2750,7 @@ h1 {
   justify-content: center;
   gap: 2px;
   padding: 5px 3px;
-  font-size: 12px;
+  font-size: 13px;
 }
 /* Meldung: höchstens drei Zeilen */
 .status {
@@ -2847,7 +2849,7 @@ body.menuOn {
 }
 .pks {
   display: block;
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.3;
   color: var(--mut);
   margin-top: 2px;
@@ -2858,7 +2860,7 @@ body.menuOn {
 .pinf {
   display: inline-block;
   margin-top: 3px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--br);
   text-decoration: underline dotted;
 }
@@ -2899,7 +2901,7 @@ body.menuOn {
   border-radius: 0;
   background: #ffffff0a;
   color: var(--mut);
-  font: 600 12px sans-serif;
+  font: 600 13px sans-serif;
   padding: 4px 9px;
   cursor: pointer;
 }
@@ -2924,7 +2926,7 @@ body.menuOn {
   min-height: 0;
 }
 .opt em {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .opt em.pv {
   display: block;
@@ -2937,7 +2939,7 @@ body.menuOn {
   margin: 2px 0;
 }
 #council .note {
-  font-size: 12.5px;
+  font-size: 13.5px;
   margin: 3px 0;
 }
 .opts, .opt {
@@ -3000,7 +3002,7 @@ body.menuOn {
 #offP .cbt .btn {
   padding: 4px 9px;
   min-height: 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 #offP .offc {
   padding: 7px;
@@ -3010,7 +3012,7 @@ body.menuOn {
 }
 .pku {
   color: var(--ink);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
   margin-bottom: 1px;
   display: flex;
@@ -3084,7 +3086,7 @@ body.menuOn {
   flex-wrap: wrap;
   gap: 2px 10px;
   margin: 0 0 6px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--mut);
 }
 .rleg span {
@@ -3207,7 +3209,7 @@ body.lobbyOn {
 }
 .lgl small {
   color: var(--mut);
-  font-size: 12px;
+  font-size: 13px;
 }
 .lgl .btn {
   flex: 0 0 auto;
@@ -3232,7 +3234,7 @@ body.lobbyOn {
 }
 .lk {
   display: block;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--mut);
   margin: 8px 0;
 }
@@ -3268,7 +3270,7 @@ body.lobbyOn {
 }
 .btn.sm {
   padding: 4px 9px;
-  font-size: 12px;
+  font-size: 13px;
   min-height: 0;
 }
 .btn.mpgo {
@@ -3278,7 +3280,7 @@ body.lobbyOn {
 .mpbar {
   margin: 6px auto 0;
   max-width: 980px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   background: #00000030;
   border: 1px solid var(--ln);
   border-radius: 0;
@@ -3315,7 +3317,7 @@ body.lobbyOn {
   outline: 2px solid var(--br);
 }
 .mpbar summary b, .mpbar summary span {
-  font: 600 12.5px/1.5 sans-serif;
+  font: 600 13.5px/1.5 sans-serif;
 }
 .mpbar summary b {
   color: var(--br);
@@ -3595,7 +3597,7 @@ body.lobbyOn {
 }
 #offP .cbt .btn small {
   display: block;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 500;
   opacity: 0.85;
   margin-top: 1px;
@@ -3619,9 +3621,9 @@ body.lobbyOn {
   font-size: 14px;
 }
 .cfg summary span {
-  font-weight: 400;
+  font-weight: 500;
   color: var(--mut);
-  font-size: 12px;
+  font-size: 13px;
 }
 .cfgr {
   display: flex;
@@ -3691,7 +3693,7 @@ body.startOn {
 }
 .ver {
   color: var(--mut);
-  font-size: 12px;
+  font-size: 13px;
 }
 .stbox {
   max-width: 520px;
@@ -3712,8 +3714,8 @@ body.startOn {
   font-size: 18px;
 }
 .stbig small {
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 13px;
+  font-weight: 500;
   opacity: 0.8;
   margin-top: 3px;
 }
@@ -3766,7 +3768,7 @@ body.typing .navb, body.typing #acts {
 .thead {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
   margin: 6px 0;
 }
@@ -3816,7 +3818,7 @@ body.typing .navb, body.typing #acts {
   height: 100%;
 }
 .tnode .tn {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.15;
   overflow: hidden;
   display: -webkit-box;
@@ -3835,7 +3837,7 @@ body.typing .navb, body.typing #acts {
 .tsep {
   position: absolute;
   left: 0;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
   border-top: 1px dashed var(--ln);
   padding-top: 3px;
@@ -3878,7 +3880,7 @@ body.typing .navb, body.typing #acts {
   border-radius: 0;
 }
 .tleg {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
   margin: 0 0 6px;
 }
@@ -4017,7 +4019,7 @@ body.typing .navb, body.typing #acts {
 }
 .tinf .tinh p {
   margin: 2px 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .tlv {
   display: flex;
@@ -4036,7 +4038,7 @@ body.typing .navb, body.typing #acts {
   min-width: 42px;
 }
 .tstat small {
-  font-size: 10.5px;
+  font-size: 12px;
   opacity: 0.75;
 }
 .tnode.mk {
@@ -4064,7 +4066,7 @@ body.typing .navb, body.typing #acts {
 }
 .foes .foe p {
   margin: 3px 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .foes .tag.nx {
   background: var(--gold);
@@ -4072,7 +4074,7 @@ body.typing .navb, body.typing #acts {
 }
 /* Einheitenbaum: Fähigkeiten, Bauweg nach Lesezeichen */
 .tnode .tab {
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.15;
   color: var(--mut);
   overflow: hidden;
@@ -4083,7 +4085,7 @@ body.typing .navb, body.typing #acts {
   position: absolute;
   top: -7px;
   right: 4px;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
   padding: 2px 5px;
   border-radius: 0;
@@ -4116,7 +4118,7 @@ body.typing .navb, body.typing #acts {
   padding: 0 6px;
   margin-left: 4px;
   border-radius: 0;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .tmap > svg path.pm {
   stroke: var(--gold);
@@ -4160,14 +4162,14 @@ body.typing .navb, body.typing #acts {
   position: absolute;
   top: -4px;
   left: 62%;
-  font: 700 9px/1 sans-serif;
+  font: 700 11px/1 sans-serif;
   color: var(--gold-h);
   text-shadow: 0 0 2px #000, 0 0 2px #000;
   white-space: nowrap;
   pointer-events: none;
 }
 .bst {
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4186,14 +4188,14 @@ body.typing .navb, body.typing #acts {
 }
 .bslh {
   margin: 10px 0 4px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
 }
 .bslog {
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.3;
   max-height: 190px;
   overflow-y: auto;
@@ -4244,7 +4246,7 @@ body.typing .navb, body.typing #acts {
   cursor: pointer;
 }
 .eslot small {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
   text-align: center;
   overflow-wrap: anywhere;
@@ -4341,7 +4343,7 @@ body.typing .navb, body.typing #acts {
   gap: 2px;
 }
 .gm small {
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.25;
   color: var(--mut);
 }
@@ -4356,7 +4358,7 @@ body.typing .navb, body.typing #acts {
   border-radius: 50%;
   background: #0006;
   color: var(--ink);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 18px;
   cursor: pointer;
 }
@@ -4545,7 +4547,7 @@ body.typing .navb, body.typing #acts {
 .eoh small {
   display: block;
   color: var(--mut);
-  font-size: 12px;
+  font-size: 13px;
 }
 .eout p {
   margin: 6px 0 0;
@@ -4646,7 +4648,7 @@ body.typing .navb, body.typing #acts {
   padding: 4px 24px 4px 5px;
   border-radius: 0;
   border: 1px dashed color-mix(in srgb, var(--gold-d) 60%, transparent);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.25;
   cursor: pointer;
   touch-action: pan-y;
@@ -4683,7 +4685,7 @@ body.typing .navb, body.typing #acts {
 }
 .gstash h5 {
   margin: 6px 0 4px;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
 }
 /* Namen im Ausrüsten-Reiter: lieber Silbentrennung als Bruch mitten im Wort */
@@ -4693,7 +4695,7 @@ body.typing .navb, body.typing #acts {
 }
 .gq {
   font-style: normal;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--gold);
   white-space: nowrap;
 }
@@ -4807,7 +4809,7 @@ body.typing .navb, body.typing #acts {
 }
 .tross p {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--mut);
 }
 .tross p b {
@@ -4849,7 +4851,7 @@ body.typing .navb, body.typing #acts {
   height: 13px;
   line-height: 13px;
   text-align: center;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--s0);
   background: var(--gold);
@@ -4862,7 +4864,7 @@ body.typing .navb, body.typing #acts {
   background: #8d8078;
 }
 .scard .sw {
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: color-mix(in srgb, var(--gut) 62%, var(--ink)); /* mischt sich zur Schriftfarbe des Themas: hell auf dunklen, dunkel auf hellen Karten */
 }
@@ -4872,7 +4874,7 @@ body.typing .navb, body.typing #acts {
 .scard .sh small.rec {
   background: var(--gut);
   color: #fff !important; /* das Pixel-Thema färbt small sonst gedämpft */
-  font-size: 12px;
+  font-size: 13px;
   border-radius: 0;
   padding: 1px 7px;
   font-weight: 700;
@@ -4886,7 +4888,7 @@ body.typing .navb, body.typing #acts {
 /* Namensnennung der Oberflächen-Grafik auf dem Startbildschirm */
 .stfoot .credit {
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12.5px;
   text-align: center;
 }
 
@@ -4908,7 +4910,7 @@ body.typing .navb, body.typing #acts {
 }
 .rsvh small {
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .rsvl {
   display: grid;
@@ -4944,7 +4946,7 @@ body.typing .navb, body.typing #acts {
 }
 .rsvc small {
   max-width: 100%;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.15;
   color: var(--mut);
   white-space: nowrap;
@@ -4993,7 +4995,7 @@ body.typing .navb, body.typing #acts {
   left: 4px;
   bottom: 3px;
   z-index: 6;
-  font-size: 10px;
+  font-size: 12px;
   color: #fff;
   opacity: 0.75;
   text-shadow: 0 0 2px #000, 0 0 2px #000;
@@ -5002,7 +5004,7 @@ body.typing .navb, body.typing #acts {
 /* Schlachtbericht auf schmalen Schirmen: die Heerestabelle passt in das Fenster, statt rechts hinauszulaufen */
 @media (max-width: 480px) {
   .rept {
-    font-size: 11.5px;
+    font-size: 13px;
     table-layout: fixed;
   }
   .rept th,
@@ -5066,7 +5068,7 @@ em.rar {
 .rolt {
   display: inline-block;
   font-style: normal;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   line-height: 1.5;
   padding: 0 6px;
@@ -5085,7 +5087,7 @@ em.rar {
   vertical-align: middle;
 }
 .svc {
-  font-size: 11px;
+  font-size: 12.5px;
   font-style: normal;
   line-height: 1.5;
   padding: 0 4px;
@@ -5128,7 +5130,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 }
 .rwin .rkick {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--gold-h);
@@ -5146,7 +5148,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 }
 .rwin p {
   margin: 3px 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .rwin .rtok {
   display: flex;
@@ -5423,7 +5425,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   min-width: 0;
 }
 .tphc small {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
 }
 /* Statistik über der Liste */
@@ -5447,7 +5449,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   font-size: 19px;
 }
 .lbk small {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
   line-height: 1.2;
 }
@@ -5459,7 +5461,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 }
 .lbv th {
   text-align: right;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--mut);
   padding: 3px 4px;
@@ -5515,13 +5517,13 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   border-radius: 0;
   background: color-mix(in srgb, var(--gold) 12%, transparent);
   color: var(--gold-h);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
 }
 .hpk {
   display: block;
   color: var(--gold-h);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.3;
 }
 .pki:has(.hpk) {
@@ -5547,7 +5549,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   gap: 2px;
 }
 .evw .evo small {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
   opacity: 0.9;
 }
@@ -5614,7 +5616,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   flex: 1;
   min-width: 0;
   margin: 0 0 4px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.25;
   color: var(--mut);
 }
@@ -5710,14 +5712,14 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 .dpc .dpk {
   right: 3px;
   top: 2px;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--gut);
 }
 .dpc .dph {
   right: 3px;
   top: 16px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--gold);
 }
 /* gewählte Einheit auf der Karte deutlich: pulsierender Ring ums Feldzeichen */
@@ -5784,7 +5786,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   display: grid;
   place-items: center;
   padding: 0;
-  font: 700 9px/1 sans-serif;
+  font: 700 11px/1 sans-serif;
 }
 .dzui button[data-dz='map'] svg {
   width: 16px;
@@ -5826,7 +5828,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    font-size: 12px;
+    font-size: 13px;
   }
   /* Zoom-Knöpfe als Reihe am oberen Rand des sichtbaren Ausschnitts: dort wird nicht aufgestellt */
   .dzui {
@@ -5854,14 +5856,14 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 @media (max-width: 600px) {
   /* Befehlsknöpfe zweizeilig halten (Oberzeile + ein Wortlaut ohne Umbruch), Schritt-Leiste ohne Symbole */
   :root body[data-st='deploy'] .cmdb > .btn.cmd span {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.15;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   :root body[data-st='deploy'] .cmdb > .btn.cmd span small {
-    font-size: 11px;
+    font-size: 12.5px;
   }
   :root body[data-st='deploy'] .steps:not(#x) button svg {
     display: none;
@@ -6075,7 +6077,7 @@ body[data-bt='units'] #opts .opt {
   border-radius: 0;
   background: var(--gold-d);
   color: var(--ink);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
@@ -6116,7 +6118,7 @@ body[data-bt='units'] #opts .opt {
   max-width: 460px;
   margin: 0;
   padding: 5px 8px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.3;
 }
 .fmwerte strong {
@@ -6126,7 +6128,7 @@ body[data-bt='units'] #opts .opt {
 .fmwerte small {
   display: block;
   color: #b9b4a6;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 /* Knopf zum Herstellen in der Fassung, über der Werkbank (42-panels-listen.js alcSchmiedeHTML) – nur die Lage */
 .fmount .fmknopf {
@@ -6192,7 +6194,7 @@ body[data-bt='units'] #opts .opt {
 }
 .fmn {
   margin: 6px 0 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.35;
   color: var(--mut);
 }
@@ -6225,7 +6227,7 @@ body[data-bt='units'] #opts .opt {
   opacity: 0.8;
   z-index: 9998;
   padding: 2px 6px;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.2;
   color: #fff;
   background: rgba(20, 24, 30, 0.7);
@@ -6253,7 +6255,7 @@ body[data-bt='units'] #opts .opt {
   min-height: 0;
   width: 100%;
   box-sizing: border-box;
-  font: 11px/1.35 ui-monospace, Menlo, Consolas, monospace;
+  font: 12.5px/1.35 ui-monospace, Menlo, Consolas, monospace;
   color: #e8e8e8;
   background: #0b0d10;
   border: 1px solid #3a4048;
@@ -6298,13 +6300,13 @@ body[data-bt='units'] #opts .opt {
   color: var(--gut-h);
 }
 .svc.up s {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--mut);
   text-decoration: none;
 }
 .svo {
   display: block;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--mut);
 }
 
@@ -6473,9 +6475,9 @@ body[data-bt='units'] #opts .opt {
 .echoben .echg h5 {
   align-self: flex-start;
   flex: none;
-  width: 46px;
+  width: 56px; /* „Werkstoffe“ passt in einer Zeile (Schrift 11 px, 12.12.) */
   margin-top: 4px;
-  font-size: 9.5px;
+  font-size: 11px;
   line-height: 1.15;
   overflow-wrap: anywhere;
   hyphens: manual;
@@ -6499,7 +6501,7 @@ body[data-bt='units'] #opts .opt {
   border-radius: 0;
   background: none;
   box-shadow: none;
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.15;
 }
 .echoben .echip:not(:disabled):hover {
@@ -6525,7 +6527,7 @@ body[data-bt='units'] #opts .opt {
   right: 2px;
   margin: 0;
   padding: 0 3px;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 14px;
 }
 /* Pfeil: drei gleiche – antippen legt sie zum Veredeln in die Fassung */
@@ -6540,7 +6542,7 @@ body[data-bt='units'] #opts .opt {
   border-radius: 50%;
   background: var(--eis-h);
   color: var(--s1);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 16px;
   cursor: pointer;
   box-shadow: 0 0 6px color-mix(in srgb, var(--eis-h) 67%, transparent);
@@ -6770,7 +6772,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   padding: 1px 6px;
   border: 1px solid var(--gold-d);
   border-radius: 0;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--gold-h);
 }
 .tag.gltag {
@@ -6813,7 +6815,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   border-radius: 0;
   background: var(--gold);
   color: #1a1408;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 18px;
 }
@@ -6823,7 +6825,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
 .invq.leer {
   background: none;
   color: var(--mut);
-  font-weight: 400;
+  font-weight: 500;
 }
 /* Stapel: Bild, Kürzel, Anzahl */
 .invc {
@@ -6844,13 +6846,13 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   flex: none;
 }
 .invc b {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--ink);
 }
 .invc i {
   font-style: normal;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--gold-h);
 }
@@ -6883,7 +6885,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
 .gqm em {
   grid-column: 1 / -1;
   font-style: normal;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--ink);
 }
 .gqb {
@@ -6976,8 +6978,8 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
 }
 .opt em.min u {
   text-decoration: none;
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--mut);
   white-space: nowrap;
 }
@@ -7001,7 +7003,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   text-align: center;
 }
 .dpc .dpq b {
-  font-size: 12.5px;
+  font-size: 13.5px;
   letter-spacing: -2px;
   padding-right: 2px;
   color: var(--gold);
@@ -7016,7 +7018,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   background: color-mix(in srgb, var(--gc) 22%, #0b0e11);
   color: var(--gc);
   font-style: normal;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1.15;
   white-space: nowrap;
@@ -7038,7 +7040,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   letter-spacing: -1px;
 }
 .dps .dpg {
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 /* Paar-Liste: Kombination, für die ein Element-Stein fehlt (19-volk.js, needEl) */
@@ -7092,7 +7094,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   border-radius: 0;
   text-align: center;
   text-decoration: none;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 /* mehrere Güten vorhanden: als Knopf erkennbar */
@@ -7142,7 +7144,7 @@ button.bpb.multi i {
   font-size: 14px;
 }
 .alsec > h4 small {
-  font-weight: 400;
+  font-weight: 500;
   color: var(--mut);
 }
 .alr {
@@ -7200,7 +7202,7 @@ button.bpb.multi i {
   border-radius: 0;
   background: color-mix(in srgb, var(--gut) 20%, transparent);
   color: var(--gut-h);
-  font-size: 12px;
+  font-size: 13px;
 }
 .alr .svs {
   margin: 0;
@@ -7235,7 +7237,7 @@ button.bpb.multi i {
 }
 .alcn small {
   color: var(--mut);
-  font-size: 12px;
+  font-size: 13px;
 }
 button.alch {
   cursor: pointer;
@@ -7269,7 +7271,7 @@ button.alch {
   padding: 2px 8px;
   border: 1px solid var(--gold);
   border-radius: 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--gold);
 }
 .alr.sel .alpk {
@@ -7315,7 +7317,7 @@ button.alch {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .alcs {
   margin-left: 0;
@@ -7327,7 +7329,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
 /* Alchemie: Steine in Gruppen und Stapeln (42-alc-list.js) */
 .echg h5 {
   margin: 8px 0 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--mut);
   text-transform: none;
@@ -7341,7 +7343,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   border-radius: 0;
   background: var(--gold);
   color: #1a1408;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 /* (Die gedrehte Aufstell-Ansicht seitlicher Karten ist wieder entfernt – Florens, 2.12.: „Die Karte drehen ist nicht gut“) */
@@ -7428,7 +7430,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
 }
 .alpv small,
 .alpv0 {
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.3;
   color: var(--mut);
 }
@@ -7444,7 +7446,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   color: var(--rot-h);
 }
 .svc.dn s {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--mut);
   text-decoration: none;
 }
@@ -7488,7 +7490,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
 }
 .facc .vhelp {
   margin-top: 6px;
-  font-weight: 400;
+  font-weight: 500;
 }
 .vhbtn {
   margin-left: 6px;
@@ -7580,7 +7582,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   min-width: 0;
 }
 .alvc small {
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.2;
   color: var(--mut);
   white-space: nowrap;
@@ -7804,14 +7806,14 @@ body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac'])
   hyphens: auto;
 }
 .altiles .aln .dpq b {
-  font-size: 12px;
+  font-size: 13px;
 }
 .altiles .alr:not(.open) .rolt {
   display: none;
 }
 .altiles .alf {
   padding: 0 4px;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 /* Werte: zugeklappt vier je Reihe, aufgeklappt eine Reihe */
 .altiles .alr:not(.open) .alv {
@@ -7832,7 +7834,7 @@ body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac'])
 }
 .altiles .almc {
   height: 29px;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .altiles .almc .ti svg,
 .altiles .almc .ti img {
@@ -7846,18 +7848,18 @@ body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac'])
   width: 100%;
   min-height: 24px;
   padding: 0 6px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--mut);
 }
 .altiles .alpv {
   padding: 3px 5px;
 }
 .altiles .alpvh {
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .altiles .alpv .svc.up,
 .altiles .alpv .svc.dn {
-  font-size: 12px;
+  font-size: 13px;
   padding: 0 4px;
 }
 .altiles .alpv .svc b {
@@ -7880,7 +7882,7 @@ body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac'])
 }
 .altiles .alr.als .alcn .tag,
 .altiles .alr.als .alcn small {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 .altiles .alr.als .alpk {
   flex: 1 1 100%;
@@ -7921,7 +7923,7 @@ body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac'])
   justify-content: center;
 }
 .altiles .alr:not(.open) .alvc small {
-  font-size: 9px;
+  font-size: 10.5px;
   letter-spacing: -0.3px;
 }
 .altiles .alr.als .alcn small {
@@ -7945,7 +7947,7 @@ body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac'])
   justify-content: center;
 }
 .altiles .almc.add:not(.ctgt) .alplus {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .altiles .almc:not(.add) {
   height: 27px;
@@ -8011,14 +8013,14 @@ body[data-bt='units'] #opts .opt .svs {
 }
 body[data-bt='units'] #opts .opt .svc {
   padding: 0 2px;
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: -0.2px;
   text-align: center;
   overflow: hidden;
 }
 body[data-bt='units'] #opts .opt .svc.big,
 body[data-bt='units'] #opts .opt .svc.up {
-  font-size: 10.5px;
+  font-size: 12px;
   padding: 0 2px;
 }
 body[data-bt='units'] #opts .opt .svc.big b,
@@ -8026,7 +8028,7 @@ body[data-bt='units'] #opts .opt .svc.up b {
   font-size: 13px;
 }
 body[data-bt='units'] #opts .opt .svc.up s {
-  font-size: 9.5px;
+  font-size: 11px;
 }
 body[data-bt='units'] #opts .opt .gqm {
   display: block;
@@ -8034,14 +8036,14 @@ body[data-bt='units'] #opts .opt .gqm {
   margin-top: 2px;
 }
 body[data-bt='units'] #opts .opt .gqm b {
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 body[data-bt='units'] #opts .opt .gqm em {
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.2;
 }
 body[data-bt='units'] #opts .opt .bpn {
-  font-size: 11.5px;
+  font-size: 13px;
   padding: 1px 4px 1px 2px;
   gap: 3px;
   flex-wrap: wrap;
@@ -8053,17 +8055,17 @@ body[data-bt='units'] #opts .opt .bpn img {
   height: 20px;
 }
 body[data-bt='units'] #opts .opt .svo {
-  font-size: 10.5px;
+  font-size: 12px;
 }
 /* Kachel: Zutaten in einer Reihe; Werte als Kästchen (Name klein oben, Zahl darunter), vier je Reihe; Güte nur Zahl und Leiste */
 body[data-bt='units'] #opts .opt .bpp {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 body[data-bt='units'] #opts .opt .svc:not(.up) {
   display: grid;
   justify-items: center;
   padding: 1px 0;
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.15;
   letter-spacing: -0.3px;
   overflow: visible;
@@ -8082,7 +8084,7 @@ body[data-bt='units'] #opts .opt .gqm em {
   display: none;
 }
 body[data-bt='units'] #opts .opt .rolt {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 body[data-bt='units'] #opts .opt .svs {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -8103,7 +8105,7 @@ body[data-bt='units'] #opts .opt .bpb {
 body[data-bt='units'] #opts .opt .bpb u {
   min-width: 15px;
   padding: 1px 2px;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 /* der Pfeil „→“ vor der Vorschau entfällt in der Kachel (Textknoten: Schrift 0, die Teile setzen ihre Größe selbst) */
 body[data-bt='units'] #opts .opt em.pv {
@@ -8114,15 +8116,15 @@ body[data-bt='units'] #opts .opt em.pv {
 body[data-bt='units'] #opts .opt em.pv .rolt {
   display: inline-block;
   max-width: 100%;
-  font-size: 10.5px;
+  font-size: 12px;
   white-space: normal;
   line-height: 1.15;
 }
 body[data-bt='units'] #opts .opt em.pv .gqm b {
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 body[data-bt='units'] #opts .opt em.pv .svo {
-  font-size: 10.5px;
+  font-size: 12px;
 }
 body[data-bt='units'] #opts .opt .bpb svg,
 body[data-bt='units'] #opts .opt .bpb img {
@@ -8130,7 +8132,7 @@ body[data-bt='units'] #opts .opt .bpb img {
   height: 20px;
 }
 body[data-bt='units'] #opts .opt .bpb.multi i {
-  font-size: 10px;
+  font-size: 12px;
   margin-left: 0;
 }
 body[data-bt='units'] #opts .opt .bpb {
@@ -8365,7 +8367,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   hyphens: auto;
   overflow-wrap: normal;
   word-break: normal;
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.15;
 }
 </style>
@@ -8387,7 +8389,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
 .evres .evfx > b {
   display: block;
   color: var(--gold);
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -8432,7 +8434,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
 .foew .foeinfo > div > b {
   display: block;
   color: var(--gold);
-  font-size: 12px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -8462,7 +8464,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
 .foew .foeinfo li small {
   grid-column: 2;
   opacity: 0.85;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .foew .foeinfo li:not(:has(.ti)) small {
   grid-column: 1 / -1;
@@ -8627,7 +8629,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   margin-top: 8px;
   color: var(--gold);
   font-weight: 600;
-  font-size: 12px;
+  font-size: 13px;
 }
 .chron .chri {
   display: inline-block;
@@ -8691,7 +8693,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   margin: 8px 0 0 auto;
   padding: 6px 10px;
   min-height: 32px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut, #9aa3ad);
   background: none;
   border: 1px solid var(--br);
@@ -8704,7 +8706,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   align-items: center;
   margin-top: 8px;
   padding: 8px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
   border: 1px solid var(--rot);
   border-radius: 0;
@@ -8729,7 +8731,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   border-radius: 0;
   background: color-mix(in srgb, var(--gut) 12%, transparent);
   color: var(--gut-h);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
 }
 /* Armeelager: höherer Bildstreifen, das Lager wächst (42-lager-waechst.js) */
@@ -8764,7 +8766,7 @@ body[data-bt='gear'] .tabsc {
 }
 .mkch .btn small {
   font-weight: normal;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.2;
 }
 .alcn .mkln {
@@ -8969,7 +8971,7 @@ body.typing #fbBtn {
 #barkQ b {
   display: block;
   color: var(--gold);
-  font-size: 12px;
+  font-size: 13px;
 }
 #barkQ small {
   display: block;
@@ -9058,12 +9060,12 @@ body.typing #fbBtn {
   justify-content: space-between;
   gap: 6px;
   margin-bottom: 3px;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.2;
   color: var(--gold-h);
 }
 .fgtxt small {
-  font-size: 10px;
+  font-size: 12px;
   color: #a89c84;
   text-align: right;
 }
@@ -9210,7 +9212,7 @@ body[data-bt='units'] #opts .ogr.bm {
   padding: 0 7px;
   font-style: normal;
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: 13.5px;
   border: 1px solid currentColor;
   border-radius: 0;
   opacity: 0.9;
@@ -9237,7 +9239,7 @@ body[data-bt='units'] #opts .ogr.bm {
   color: var(--gold-h);
 }
 .marks .mk0 {
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.3;
   color: var(--mut, #b4aa98);
 }
@@ -9464,14 +9466,14 @@ body[data-bt='units'] #opts .opt.bm::after {
 }
 .gwn small {
   display: block;
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--gold-h);
 }
 .gwh,
 .gwm {
   margin: 8px 0 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--gold-h);
 }
 .gwm {
@@ -9503,12 +9505,12 @@ body[data-bt='units'] #opts .opt.bm::after {
   margin: 0 0 4px;
 }
 .hainb .hainm {
-  font-size: 12px;
+  font-size: 13px;
   opacity: 0.85;
 }
 .hainb small {
   flex-basis: 100%;
-  font-size: 11px;
+  font-size: 12.5px;
   opacity: 0.8;
 }
 .hainb .btn.on {
@@ -9666,7 +9668,7 @@ body[data-bt='units'] #fbBtn {
 .invbar .invq.leer {
   height: auto;
   line-height: 1.2;
-  font-size: 11px;
+  font-size: 12.5px;
   text-align: center;
 }
 .invbar .invc {
@@ -9682,7 +9684,7 @@ body[data-bt='units'] #fbBtn {
   height: 30px;
 }
 .invbar .invc b {
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.2;
 }
 .invbar .invc i {
@@ -9692,7 +9694,7 @@ body[data-bt='units'] #fbBtn {
   padding: 0 3px;
   border-radius: 0;
   background: #14181ce6;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 15px;
 }
 /* Ende Steine-Spalte */
@@ -9837,11 +9839,11 @@ body.menuOn .menu {
     gap: 0 9px;
     max-height: 51px;
     overflow: hidden;
-    font-size: 11.5px;
+    font-size: 13px;
     line-height: 17px;
   }
   .top .stats b {
-    font-size: 12.5px;
+    font-size: 13.5px;
   }
 }
 /* Ende Leisten fest */
@@ -10218,7 +10220,7 @@ body[data-bt='gear'] #fbBtn {
     justify-content: flex-start;
     flex-wrap: wrap;
     gap: 0 10px;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.35;
   }
   :root body[data-st='battle'] .top .menub,
@@ -10309,7 +10311,7 @@ body[data-bt='gear'] #fbBtn {
   min-width: 0;
   min-height: 32px;
   padding: 2px 3px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.15;
   white-space: normal;
 }
@@ -10328,7 +10330,7 @@ body[data-bt='gear'] #fbBtn {
 .stafel p {
   margin: 3px 0;
   color: var(--gold-h);
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.35;
 }
 .stafel b,
@@ -10362,7 +10364,7 @@ body[data-inv] #offP {
 .invbar.quer .invt {
   flex: none;
   color: var(--mut);
-  font-size: 12px;
+  font-size: 13px;
 }
 .invbar.quer .invg {
   flex-direction: row;
@@ -10407,7 +10409,7 @@ body[data-inv] #fbBtn {
   width: auto;
   min-width: 16px;
   padding: 0 3px;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 16px;
   font-style: normal;
   white-space: nowrap;
@@ -10423,12 +10425,12 @@ body[data-inv] #fbBtn {
   width: auto;
   height: 12px;
   padding: 0 2px;
-  font-size: 9px;
+  font-size: 11px;
   line-height: 12px;
 }
 .xpl {
   margin: 4px 0;
-  font-size: 12px;
+  font-size: 13px;
   opacity: 0.85;
 }
 /* … dafür ein Balken mit Zahl am unteren Rand: Erfahrung bis zum nächsten Stern (42-bewaehrt.js xpBalken) */
@@ -10542,7 +10544,7 @@ body[data-bt='units'] #opts .opt .bpz .bps {
   flex: none;
   padding: 1px 4px;
   border-radius: 0;
-  font: 700 11px/14px system-ui, sans-serif;
+  font: 700 12.5px/14px system-ui, sans-serif;
   font-style: normal;
   background: #5a4a32;
   color: var(--gold-h);
@@ -10595,7 +10597,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   align-items: baseline;
   gap: 6px;
   margin: 0 0 4px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--gold-h);
@@ -10611,7 +10613,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   text-overflow: ellipsis;
   text-transform: none;
   letter-spacing: 0;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 /* Gegenstände im Lager: Bilder auf Regalbrettern (je Reihe ein Brett) */
 .al.alk .gstash.alregal {
@@ -10660,7 +10662,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.2;
   color: var(--gold-h);
 }
@@ -10668,7 +10670,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   position: absolute;
   top: 1px;
   left: 3px;
-  font-size: 10px;
+  font-size: 12px;
   font-style: normal;
   opacity: 0.6;
 }
@@ -10716,7 +10718,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   border: 0;
   background: none;
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .al.alk .alr.als .alpk {
   flex: none;
@@ -10728,14 +10730,14 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   height: 26px;
 }
 .al.alk .alr.als .alcn small {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .al.alk .alr.als .chd {
   flex: 1 1 100%;
 }
 .al.alk .alr.als .chd > summary {
   padding: 0 2px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .al.alk .alr.als .chd:not([open]) {
   flex: 0 0 auto;
@@ -10776,7 +10778,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   margin-left: auto;
   padding: 0;
   border-radius: 50%;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
   color: var(--mut);
 }
@@ -10822,7 +10824,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   border-left: 0;
 }
 .al.alk .alv.altf .alvc small {
-  font-size: 9px;
+  font-size: 10.5px; /* Kurzbeschriftungen (Tempo, Reichw.) stoßen sonst aneinander */
   letter-spacing: -0.2px;
   color: #b9c2bc;
 }
@@ -10914,7 +10916,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   border-radius: 0;
   background: var(--s1);
   color: var(--mut);
-  font: 14px var(--pix);
+  font: 16px var(--pix);
   cursor: pointer;
 }
 .hb .hbtabs button.on {
@@ -10925,7 +10927,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 .hb h4,
 .hb h3.hbh {
   margin: 12px 0 5px;
-  font: 15px var(--pix);
+  font: 16px var(--pix);
   color: var(--gold);
 }
 .hb h3.hbh {
@@ -10996,7 +10998,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   overflow-wrap: anywhere;
 }
 .hb .hbkn small {
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
@@ -11014,7 +11016,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   color: var(--gold);
 }
 .hb .hbkb small {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .hb .hbkin {
   padding: 0 8px 8px;
@@ -11050,10 +11052,10 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   color: var(--ink);
 }
 .hb .hbkz b small {
-  font: 12px var(--txt);
+  font: 13px var(--txt);
 }
 .hb .hbkz span {
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.15;
   color: var(--mut);
 }
@@ -11088,7 +11090,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   overflow-wrap: anywhere;
 }
 .hb .hbktn small {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 .hb .hbktn i,
 .hb .hbvolk i {
@@ -11099,7 +11101,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   background: var(--rot);
 }
 .hb .hbktz {
-  font: 15px var(--pix);
+  font: 16px var(--pix);
   color: var(--gold);
 }
 .hb .hbkt .hbrest {
@@ -11150,7 +11152,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 .hb .hbsk small {
   grid-column: 1 / -1;
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
 }
 .hb .hbhal {
   list-style: none;
@@ -11167,7 +11169,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 }
 .hb .hbhal em {
   font-style: normal;
-  font-size: 12px;
+  font-size: 13px;
   padding: 0 4px;
   border: 1px solid currentColor;
 }
@@ -11204,7 +11206,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 }
 .hb .hblog li small {
   flex-basis: 100%;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 /* Seite Heer */
@@ -11314,7 +11316,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   margin: 10px 0 4px;
   color: var(--gold);
   font-family: var(--pix);
-  font-weight: 400;
+  font-weight: 500;
 }
 .kzws {
   display: grid;
@@ -11379,7 +11381,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 .kms li small {
   display: block;
   margin-left: 1.6em;
-  font-size: 12px;
+  font-size: 13px;
   opacity: 0.85;
 }
 .kreset {
@@ -11396,7 +11398,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   display: block;
   margin-top: 4px;
   color: var(--gold);
-  font-size: 12px;
+  font-size: 13px;
 }
 /* Abrechnung am Ende */
 .kab ul {
@@ -11451,7 +11453,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   gap: 3px;
 }
 .drfT.roch .dfk b {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -11481,7 +11483,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   box-shadow: inset 0 0 0 2px var(--gold);
 }
 .dfw {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
 }
 .dfz.jetzt .dfw {
@@ -11494,7 +11496,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   align-items: center;
   min-width: 0;
   max-width: 100%;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.1;
   color: var(--ink);
 }
@@ -11530,11 +11532,11 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   display: flex;
   justify-content: space-between;
   gap: 2px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .dfph span {
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .dfpl {
   flex: 1;
@@ -11555,7 +11557,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 .dfp .btn small,
 .drfT .dfbl small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   opacity: 0.8;
 }
 .drfT .dfbl {
@@ -11563,7 +11565,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 }
 .dflog {
   margin-top: 6px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .dflog p {
   margin: 2px 0;
@@ -11684,7 +11686,7 @@ body[data-bt='magie'] #offP h3 {
 }
 .mgleer {
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .mgvor {
   min-height: 2.6em;
@@ -11910,7 +11912,7 @@ body {
 }
 .btn small {
   font-family: 'Barlow Semi Condensed', sans-serif;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0;
 }
 .btn.sm {
@@ -12352,7 +12354,7 @@ body.startOn .startP,
 #booster .pku {
   flex-flow: row wrap;
   gap: 0 8px;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 #booster .pun {
   hyphens: manual;
@@ -12366,7 +12368,7 @@ body.startOn .startP,
 }
 #booster .pks,
 #booster .pinf {
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.25;
 }
 .pki.rare,
@@ -12391,7 +12393,7 @@ body.startOn .startP,
   color: #2a1e04;
   bottom: 2px;
   right: 4px;
-  font-size: 10.5px;
+  font-size: 12px;
   padding: 0 6px;
 }
 .pki.want {
@@ -12413,7 +12415,7 @@ body.startOn .startP,
     gap: 6px;
   }
   .btabs button {
-    font-size: 12px;
+    font-size: 13px;
     padding: 0 1px;
     border-width: 8px 5px 10px !important;
     border-image-width: 8px 5px 10px !important;
@@ -12492,7 +12494,7 @@ body.startOn .startP,
     border-width: 10px 7px 12px !important;
     border-image-width: 10px 7px 12px !important;
     padding: 0;
-    font-size: 12px;
+    font-size: 13px;
     letter-spacing: -0.01em;
   }
   .steps button span {
@@ -12507,7 +12509,7 @@ body.startOn .startP,
     border-width: 8px 5px 10px !important;
     border-image-width: 8px 5px 10px !important;
     padding: 0 1px;
-    font-size: 12.5px;
+    font-size: 13.5px;
     min-width: 0;
   }
 }
@@ -12568,7 +12570,7 @@ body.startOn .startP,
   white-space: nowrap;
 }
 .rept th {
-  font-size: 11.5px;
+  font-size: 13px;
   padding-right: 6px;
 }
 #booster .pki.open .sbl {
@@ -12581,7 +12583,7 @@ body.startOn .startP,
 }
 @media (max-width: 380px) {
   :root body .btabs:not(#x) button {
-    font-size: 11.5px;
+    font-size: 13px;
     letter-spacing: -0.02em;
     border-width: 8px 4px 10px !important;
     border-image-width: 8px 4px 10px !important;
@@ -12593,7 +12595,7 @@ body.startOn .startP,
 @media (max-width: 480px) {
   /* Ergebnis-Tabelle: Spaltenköpfe laufen nicht ineinander */
   .rept th {
-    font-size: 10.5px;
+    font-size: 12px;
     overflow: hidden;
     text-overflow: clip;
   }
@@ -12839,7 +12841,7 @@ body.skin-mix .opt.sel {
   font-size: 13px;
 }
 :root body.skin-mix .chip .fd {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 :root body.skin-mix .echip,
 :root body.skin-mix .fch.more {
@@ -12864,31 +12866,31 @@ body.skin-mix .opt.sel {
   font-size: 14px;
 }
 :root body.skin-mix .opt > span > em:not(.pv) {
-  font-size: 12px;
+  font-size: 13px;
 }
 :root body.skin-mix .fchip small {
   font-size: 13px;
 }
 :root body.skin-mix .fchip small em {
-  font-size: 12px;
+  font-size: 13px;
 }
 :root body.skin-mix .btn.cmd span small {
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 :root body.skin-mix .scard .sv {
-  font-size: 12px;
+  font-size: 13px;
 }
 :root body.skin-mix .facc p {
   font-size: 14px;
 }
 :root body.skin-mix .facc .pinf,
 :root body.skin-mix .pki .pinf {
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 :root body.skin-mix .bside .bss,
 :root body.skin-mix .bside .bsx,
 :root body.skin-mix .bside .bsh small {
-  font-size: 12px;
+  font-size: 13px;
 }
 /* Rangliste: die Spalte „Heer“ bekommt die Breite, Platz und Zahlen bleiben schmal (vorher brachen Heernamen in 3–4 Zeilen) */
 :root body .rept.rank th:first-child,
@@ -12906,7 +12908,7 @@ body.skin-mix .opt.sel {
   text-align: center;
 }
 :root body .rept.rank small {
-  font-size: 11.5px;
+  font-size: 13px;
   display: block;
 }
 
@@ -13322,7 +13324,7 @@ body.startOn #burgBg {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.25;
 }
 :root body .sth-menu .stbig[data-a='stCont'] small i {
@@ -13353,15 +13355,15 @@ body.startOn #burgBg {
   min-height: 0;
   padding-top: 2px;
   padding-bottom: 2px;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 .sth .stfoot.in .ver {
-  font-size: 11.5px;
+  font-size: 13px;
   opacity: 0.75;
 }
 .sth .stfoot.in .credit {
   flex-basis: 100%;
-  font-size: 10px;
+  font-size: 12px;
   opacity: 0.6;
 }
 
