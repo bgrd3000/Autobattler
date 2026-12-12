@@ -86,5 +86,5 @@ regNeutral('nm', {
       return true;
     }
   },
-  nem: ['Grauzahn', 'Der Alte vom Berg', 'Moosbart', 'Knochenbrecher']
+  nem: ['Grauzahn', 'Der Alte vom Berg', 'Moosbart', 'Knochenbrecher', 'Schlammmaul', 'Die Steinmutter']
 });

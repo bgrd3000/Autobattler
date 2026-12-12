@@ -93,5 +93,5 @@ regNeutral('nk', {
       return true;
     }
   },
-  nem: ['Ritter Kuno', 'Burgvogt Hagen', 'Die Herrin von Rabeneck', 'Eberhard Eisenzoll']
+  nem: ['Ritter Kuno', 'Burgvogt Hagen', 'Die Herrin von Rabeneck', 'Eberhard Eisenzoll', 'Junker Wolfram', 'Die Zöllnerin']
 });

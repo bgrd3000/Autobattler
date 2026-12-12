@@ -49,12 +49,13 @@ def main():
     a.add_argument('--kontrast', type=float, default=1.25)
     a.add_argument('--hell', type=float, default=1.12)
     a.add_argument('--vorschau', default='')
+    a.add_argument('--ohne', default='', help='Kürzel mit Komma, die (noch) nicht im Spiel sind')
     o = a.parse_args()
     aus = json.load(open(AUS, encoding='utf-8')) if os.path.exists(AUS) else {}
     bilder = {}
     for f in sorted(os.listdir(o.ein)):
         k, e = os.path.splitext(f)
-        if e.lower() in ('.png', '.jpg', '.jpeg', '.webp') and KUERZEL.match(k):
+        if e.lower() in ('.png', '.jpg', '.jpeg', '.webp') and KUERZEL.match(k) and k not in o.ohne.split(','):
             bilder[k] = pixeln(quadrat(Image.open(os.path.join(o.ein, f)), aus.get(k)), o.groesse, o.farben, o.kontrast, o.hell)
     n, N = len(bilder), o.groesse
     zeilen = max(1, (n + SPALTEN - 1) // SPALTEN)
