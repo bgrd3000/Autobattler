@@ -639,11 +639,15 @@ function findList(R) {
 }
 /* ein Fundstück zeichnen, um seine Mitte vergrößert (FIND_K) */
 function findDraw(g, o, P) {
+  /* Gebäude stehen mit Grafik-Engine aufrecht auf der Bühne (details-bauten-3d.js): hier nur ihr Boden */
+  o.C.steh = typeof stehBau === 'function' && stehBau(o);
   g.save();
   g.translate(o.x * P, o.y * P);
   g.scale(FIND_K, FIND_K);
   g.translate(-o.x * P, -o.y * P);
-  o.f.d(g, o.x, o.y, o.r, P, o.C);
+  /* kleine stehende Dinge (details-klein-3d.js) malen hier nur ihren Boden */
+  const K3 = o.C.steh && typeof KLEIN3 !== 'undefined' && KLEIN3[o.f.k];
+  (K3 ? K3.boden : o.f.d)(g, o.x, o.y, o.r, P, o.C);
   g.restore();
 }
 const gfxFindsOn = () => typeof GFX !== 'undefined' && GFX.ok && GFX.L.finds;
@@ -669,10 +673,12 @@ function gfxFinds(R) {
     /* Ortsbezug bleibt (x, y in Schritten), nur verschoben: so zeichnet d() dasselbe wie ins Kartenbild */
     g.translate((B - o.x) * FIND_PX, (B - o.y) * FIND_PX);
     findDraw(g, o, FIND_PX);
-    const s = new PIXI.Sprite(PIXI.Texture.from(c));
-    s.x = o.x - B;
-    s.y = o.y - B;
-    s.width = s.height = 2 * B;
+    const s = new PIXI.Sprite(PIXI.Texture.from(c)),
+      /* stehende Gebäude dürfen größer sein (STEH.gross): ihr Boden wächst mit */
+      G = o.C.steh ? STEH.gross : 1;
+    s.x = o.x - B * G;
+    s.y = o.y - B * G;
+    s.width = s.height = 2 * B * G;
     L.addChild(s);
   }
 }

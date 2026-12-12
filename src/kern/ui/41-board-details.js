@@ -3,7 +3,9 @@
    tiefen Wasser, Ackerfurchen und Garben, Gärten und Zäune im Dorf, Säulenstümpfe in Ruinen, verkohlte Stümpfe
    und Glut in der Asche, Unterholz im Wald. Alles aus festen Zufallswerten je Ort – jede Karte sieht immer gleich aus. */
 function paintDetail(g, R, PX) {
-  const J = (a, b) => hsh((a * 17) | 0, (b * 29) | 0),
+  /* Faux-3D: Häuser stehen auf der Bühne (41-haeuser-3d.js) – keine flachen Dachreste, Gärten legt paintDeco an die Häuser */
+  const steh = typeof stehAn === 'function' && stehAn(),
+    J = (a, b) => hsh((a * 17) | 0, (b * 29) | 0),
     T = (x, y) => (R.dep[ci(x, y)] > 0.15 ? -1 : R.ter[ci(x, y)]),
     dot = (x, y, r, c) => {
       g.fillStyle = c;
@@ -134,7 +136,13 @@ function paintDetail(g, R, PX) {
           dot(jx - 0.1, jy - 0.1, 0.22, '#cfc8ba');
         }
       } else if (t === TC.village) {
-        if (r < 0.04) {
+        if (steh) {
+          /* nur Brunnen, Gärten kommen an die Häuser */
+          if (r > 0.99) {
+            dot(jx, jy, 0.42, '#6c6a66');
+            dot(jx, jy, 0.24, '#2c4a5a');
+          }
+        } else if (r < 0.04) {
           /* Gartenbeet mit Zaun */
           g.fillStyle = 'rgba(92,70,40,.55)';
           g.fillRect((jx - 0.9) * PX, (jy - 0.6) * PX, 1.8 * PX, 1.2 * PX);
@@ -155,8 +163,8 @@ function paintDetail(g, R, PX) {
       if (T(x, y) !== TC.field) continue;
       if (Math.abs(Math.sin(x * 2.1 + y * 0.5)) < 0.12) dot(x, y, 0.14, 'rgba(110,84,30,.55)');
     }
-  /* Dorf: Dachfirst und Schornstein auf den Häusern (gleiche Lagen wie in paintDeco) */
-  for (let y = 1.6; y < GH; y += 4) if (!paintRowOut(y))
+  /* Dorf: Dachfirst und Schornstein auf den Häusern (gleiche Lagen wie in paintDeco) – nur flach */
+  if (!steh) for (let y = 1.6; y < GH; y += 4) if (!paintRowOut(y))
     for (let x = 1.6; x < GW; x += 4) {
       if (paintOut(x, y)) continue;
       const Jd = (a, b) => hsh((a * 7) | 0, (b * 13) | 0),
@@ -209,14 +217,17 @@ function townPlan(R) {
     }
     if (n >= 20) plazas.push({ x: sx / n, y: sy / n, r: Math.min(6, 1.4 + Math.sqrt(n) * 0.2), n, market: n >= 45 });
   }
-  for (let y = 1.6; y < GH; y += 4)
-    for (let x = 1.6; x < GW; x += 4) {
-      const jx = x + (J(x, y) - 0.5) * 1.4,
-        jy = y + (J(y, x) - 0.5) * 1.4,
+  /* stehende Häuser größer (STEH.gross, 41-stehend.js) → weiteres Raster, sonst stoßen sie zusammen */
+  const G = typeof stehAn === 'function' && stehAn() ? STEH.gross : 1,
+    D = 4 * G;
+  for (let y = 1.6; y < GH; y += D)
+    for (let x = 1.6; x < GW; x += D) {
+      const jx = x + (J(x, y) - 0.5) * 1.4 * G,
+        jy = y + (J(y, x) - 0.5) * 1.4 * G,
         i = ci(jx, jy);
       if (!isV(i) || J(x + 5, y) < 0.22) continue;
       /* Häuser nicht mitten auf den Platz stellen */
-      if (plazas.some(p => Math.hypot(p.x - jx, p.y - jy) < p.r + 0.6)) continue;
+      if (plazas.some(p => Math.hypot(p.x - jx, p.y - jy) < p.r + 0.6 * G)) continue;
       houses.push([jx, jy, x, y]);
     }
   return { plazas, houses };
@@ -416,7 +427,11 @@ function paintDeco(g, R, PX) {
     snow = bio === 'winter',
     flat = bio === 'wueste',
     thatch = bio === 'heide' || bio === 'herbst';
+  /* Faux-3D (41-haeuser-3d.js): die Häuser stehen auf der Bühne, hier nur ihr Schatten */
+  const steh = typeof stehAn === 'function' && stehAn();
+  if (!steh && typeof STEH !== 'undefined' && STEH.on && town.houses.length) STEH.flach = true;
   town.houses.forEach(([jx, jy, x, y]) => {
+    if (steh) return h3Grund(g, jx, jy, bio, PX);
     const w = (2 + J(x, y + 1) * 0.8) * PX,
       hh = (1.5 + J(x + 1, y) * 0.5) * PX,
       rf = flat ? ['#d2b688', '#c0a274'] : thatch ? ['#c4a462', '#a88a4c'] : J(x + 7, y) > 0.35 ? ['#9a4a36', '#b85c40'] : ['#6c6a66', '#8a8682'],
@@ -479,7 +494,9 @@ function paintDeco(g, R, PX) {
     roof(0, 0, w, hh);
     g.restore();
   });
-  townMarket(g, town, PX);
+  /* Faux-3D: Markt, Ware und Gärten stehen auf der Bühne (details-dorf-3d.js), hier nur ihr Boden */
+  if (steh) dorf3Boden(g, R, town, PX);
+  else townMarket(g, town, PX);
   for (let y = 0.5; y < GH; y += 1.1) if (!paintRowOut(y))
     for (let x = 0.5; x < GW; x += 1.1) {
       if (paintOut(x, y)) continue;

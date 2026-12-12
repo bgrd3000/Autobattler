@@ -16,13 +16,11 @@ regVolkTeil('nr', {
   wappen: { f: '#5a2a26', s: '#d8d0c0', r: '#7a7a82' },
   /* Lager des Heeres auf dem Feld */
   /* Söldnerlager: Zelte im Viereck, zerrissene Fahne, Waffenständer */
-  lager: () =>
-      [[11, 12], [29, 12], [11, 28], [29, 28]]
-        .map(([x, y]) => `<path d="M${x - 5} ${y + 3.4}L${x} ${y - 3.6}L${x + 5} ${y + 3.4}Z" fill="#8a8470" stroke="#000" stroke-width=".5"/><path d="M${x - 1.4} ${y + 3.4}L${x} ${y - 1}L${x + 1.4} ${y + 3.4}Z" fill="#3a3428"/>`)
-        .join('') +
-      `<path d="M14 20H26" stroke="#4a4038" stroke-width="1.2"/>` +
-      [16, 19, 22, 25].map(x => `<path d="M${x} 16V24" stroke="#9aa0a8" stroke-width=".9"/>`).join('') +
-      `<path d="M30 20V31" stroke="#3b2a18" stroke-width=".8"/><path d="M30 20.4H36L34 22.4 36.4 24.6H30Z" fill="#8a3a2a" stroke="#000" stroke-width=".4"/>`,
+  lager: ({ zelt, staender, fahne }) =>
+    [[11, 12], [29, 12], [11, 28], [29, 28]].map(([x, y]) => zelt(x, y, 7, 10, '#8a8470', '#6a6458', 90, '#3a3428')).join('') +
+    `<path d="M14 20H26" stroke="#4a4038" stroke-width="1.2"/>` +
+    staender(20, 20, 4, '#9aa0a8') +
+    fahne(30, 31, '#8a3a2a', 1.1),
   /* Farben der Anführer-Bilder (wie CPX_FAC in 40-chrpix.js) */
   portraitfarben: { sk: '#d0a080', hr: '#5a4a3a', mt: '#8a8a92', cl: '#5a2a26', fur: '#4a3a34', ac: '#d8c8a0', ey: '#4a6a8a' },
   /* Bauteile der Anführer-Bilder */

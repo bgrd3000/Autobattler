@@ -9,7 +9,10 @@ function lfxSetup(R) {
     L = LIFE.st || {};
   /* Schornsteine: Häuser wie in paintDeco, jedes zweite raucht */
   lifeHouses(R).forEach(([jx, jy], k) => {
-    if (k % 2 === 0) st.chim.push({ x: jx - 0.5, y: jy - 0.7, t: zufallBild() * 2 });
+    if (k % 2 !== 0) return;
+    /* stehende Häuser (41-haeuser-3d.js): Rauch aus dem Schornstein auf dem hohen Dach */
+    const [x, y] = typeof stehAn === 'function' && stehAn() ? h3Rauch(jx, jy, R.bio || 'gras') : [jx - 0.5, jy - 0.7];
+    st.chim.push({ x, y, t: zufallBild() * 2 });
   });
   st.chim = st.chim.slice(0, 14);
   /* Lava: Stellen für Blasen */

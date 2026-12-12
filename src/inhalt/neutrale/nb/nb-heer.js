@@ -16,12 +16,11 @@ regVolkTeil('nb', {
   wappen: { f: '#2e3a22', s: '#c8463a', r: '#8a7a54' },
   /* Lager des Heeres auf dem Feld */
   /* Räuberlager: Unterstände aus Ästen im Kreis, Feuer, ein geraubter Wagen */
-  lager: () =>
-      [[10, 12], [30, 12], [8, 26], [32, 26], [20, 31]]
-        .map(([x, y]) => `<path d="M${x - 4} ${y + 3}L${x} ${y - 3.4}L${x + 4} ${y + 3}Z" fill="#3c4a2c" stroke="#000" stroke-width=".5"/><path d="M${x} ${y - 3.4}V${y + 3}" stroke="#1e2414" stroke-width=".6"/>`)
-        .join('') +
-      `<rect x="15.4" y="7.6" width="9" height="5.4" rx=".8" fill="#7a5430" stroke="#000" stroke-width=".5"/><circle cx="16.6" cy="13.4" r="1.4" fill="#2a1e14"/><circle cx="23.2" cy="13.4" r="1.4" fill="#2a1e14"/>` +
-      `<circle cx="20" cy="21" r="2.6" fill="#3a2a1a"/><path d="M20 17.6C21.6 19.4 22 20.8 20 22.8 18 20.8 18.4 19.4 20 17.6Z" fill="#f08a2a"/>`,
+  lager: ({ zelt, fire, kiste }) =>
+    [[10, 12], [30, 12], [8, 26], [32, 26], [20, 31]].map(([x, y]) => zelt(x, y, 6.8, 8, '#3c4a2c', '#2c3820', 90, '#1e2414')).join('') +
+    kiste(20, 10.3, 9, 5.4, '#7a5430') +
+    `<circle cx="16.6" cy="13.4" r="1.4" fill="#2a1e14"/><circle cx="23.2" cy="13.4" r="1.4" fill="#2a1e14"/>` +
+    fire(20, 21),
   /* Farben der Anführer-Bilder (wie CPX_FAC in 40-chrpix.js) */
   portraitfarben: { sk: '#c89a76', hr: '#4a3a2a', mt: '#6a6458', cl: '#3c4a2c', fur: '#5a4a30', ac: '#a83a2e', ey: '#c8b060' },
   /* Bauteile der Anführer-Bilder */

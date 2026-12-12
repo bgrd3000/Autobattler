@@ -49,18 +49,7 @@ function paintDeadGround(g, R, PX, glow) {
 function paintTrees(g, R, PX) {
   const J = (a, b, s = 0) => hsh(((a + s * 13.7) * 9) | 0, ((b - s * 7.3) * 11) | 0),
     isF = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH && R.ter[ci(x, y)] === TC.forest && R.dep[ci(x, y)] <= 0.15,
-    L = TREES[R.bio] || TREES.gras,
-    snowy = R.bio === 'winter',
-    T = [];
-  /* Dichte des Waldes um einen Punkt (0 = Rand, 1 = tief drinnen) */
-  const depth = (x, y) => {
-    let n = 0;
-    for (let k = 0; k < 8; k++) {
-      const a = (k * Math.PI) / 4;
-      if (isF(x + Math.cos(a) * 2.6, y + Math.sin(a) * 2.6)) n++;
-    }
-    return n / 8;
-  };
+    snowy = R.bio === 'winter';
   paintDeadGround(g, R, PX);
   /* Boden: Farnwedel, Totholz, bemooste Steine */
   for (let y = 0.6; y < GH; y += 1.3) if (!paintRowOut(y))
@@ -117,26 +106,15 @@ function paintTrees(g, R, PX) {
         g.fill();
       }
     }
-  /* Bäume sammeln: Raster 1,9 Schritte mit Versatz; Büsche knapp außerhalb des Waldrands */
-  for (let y = 1.4; y < GH; y += 2.8) if (!paintRowOut(y, 2.5))
-    for (let x = 1.4; x < GW; x += 2.8) {
-      const jx = x + (J(x, y, 4) - 0.5) * 2.2,
-        jy = y + (J(y, x, 4) - 0.5) * 2.2;
-      if (paintOut(jx, jy)) continue;
-      if (isF(jx, jy)) {
-        const dp = depth(jx, jy),
-          sp = R.dead && R.dead[ci(jx, jy)] ? TA_DEAD : taPick(L, J(x, y, 5)),
-          s = (1.3 + dp * 0.8 + J(y, x, 6) * 0.7) * (sp.k === 'birke' ? 0.7 : 1);
-        T.push({ x: jx, y: jy, s, sp, c: sp.c[(J(x, y, 7) * sp.c.length) | 0], r: J(x, y, 8) });
-      } else if (
-        R.ter[ci(jx, jy)] === TC.plain &&
-        R.dep[ci(jx, jy)] <= 0.1 &&
-        J(x, y, 9) < 0.55 &&
-        (isF(jx + 2, jy) || isF(jx - 2, jy) || isF(jx, jy + 2) || isF(jx, jy - 2))
-      )
-        T.push({ x: jx, y: jy, s: 0.7 + J(x, y, 10) * 0.4, sp: { k: 'busch' }, c: L[0].c[0], r: J(y, x, 8) });
-    }
+  const T = taSammeln(R);
   T.sort((a, b) => a.y - b.y);
+  /* Faux-3D (41-stehend.js): die Bäume stehen auf der Bühne, hier nur ihr Schatten am Boden */
+  if (typeof stehAn === 'function' && stehAn()) {
+    taSchattenStehend(g, T, PX);
+    paintDeadGround(g, R, PX, true);
+    return;
+  }
+  if (typeof STEH !== 'undefined' && STEH.on) STEH.flach = true;
   /* erst alle Schatten, dann die Kronen – so fällt kein Schatten auf eine Krone weiter oben */
   g.fillStyle = 'rgba(10,22,8,.32)';
   for (const t of T) {
@@ -147,6 +125,80 @@ function paintTrees(g, R, PX) {
   for (const t of T) taTree(g, t, PX, snowy);
   /* grünes Leuchten über dem Totholz, nach den Kronen */
   paintDeadGround(g, R, PX, true);
+}
+/* Bäume und Büsche des Waldes: { x, y, s, sp, c, r } (Fuß bzw. Kronenmitte in Schritten). alle: auch außerhalb des
+   gerade neu gemalten Ausschnitts (für die stehenden Bäume der Bühne) */
+function taSammeln(R, alle) {
+  const J = (a, b, s = 0) => hsh(((a + s * 13.7) * 9) | 0, ((b - s * 7.3) * 11) | 0),
+    isF = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH && R.ter[ci(x, y)] === TC.forest && R.dep[ci(x, y)] <= 0.15,
+    L = TREES[R.bio] || TREES.gras,
+    T = [],
+    out = (x, y) => !alle && paintOut(x, y),
+    rowOut = y => !alle && paintRowOut(y, 2.5);
+  /* Dichte des Waldes um einen Punkt (0 = Rand, 1 = tief drinnen) */
+  const depth = (x, y) => {
+    let n = 0;
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      if (isF(x + Math.cos(a) * 2.6, y + Math.sin(a) * 2.6)) n++;
+    }
+    return n / 8;
+  };
+  /* Stehende Bäume (Faux-3D) sind STEH.gross-mal so groß: Raster und Versatz wachsen halb so stark mit (Wald bleibt dicht)
+     bleibt, und Randbäume werden so weit verkleinert, dass ihre Krone nicht über den Waldrand hinausragt */
+  const G = typeof stehAn === 'function' && stehAn() ? STEH.gross : 1,
+    D = 2.8 * (1 + (G - 1) * 0.5),
+    /* Platz zum Waldrand: kleinster Abstand (in Schritten, bis max) zu einer Nicht-Wald-Stelle links, rechts, unten */
+    platz = (x, y, max) => {
+      for (let d = 0.5; d <= max; d += 0.5) if (!isF(x - d, y) || !isF(x + d, y) || !isF(x, y + d * 0.5)) return d;
+      return max;
+    };
+  /* Bäume sammeln: Raster mit Versatz; Büsche knapp außerhalb des Waldrands */
+  for (let y = 1.4; y < GH; y += D) if (!rowOut(y))
+    for (let x = 1.4; x < GW; x += D) {
+      const jx = x + (J(x, y, 4) - 0.5) * 2.2 * G,
+        jy = y + (J(y, x, 4) - 0.5) * 2.2 * G;
+      if (out(jx, jy)) continue;
+      if (isF(jx, jy)) {
+        const dp = depth(jx, jy),
+          sp = R.dead && R.dead[ci(jx, jy)] ? TA_DEAD : taPick(L, J(x, y, 5));
+        let s = (1.3 + dp * 0.8 + J(y, x, 6) * 0.7) * (sp.k === 'birke' ? 0.7 : 1);
+        if (G !== 1) {
+          /* Krone (Halbmesser ≈ s · G) höchstens 30 % über den Rand; zu kleine Randbäume werden Büsche */
+          const p = platz(jx, jy, s * G);
+          if (p < s * G * 0.7) s = (p / 0.7) / G;
+          if (s < 0.9) {
+            T.push({ x: jx, y: jy, s: 0.8 + J(x, y, 10) * 0.3, sp: { k: 'busch' }, c: L[0].c[0], r: J(y, x, 8) });
+            continue;
+          }
+        }
+        T.push({ x: jx, y: jy, s, sp, c: sp.c[(J(x, y, 7) * sp.c.length) | 0], r: J(x, y, 8) });
+      } else if (
+        R.ter[ci(jx, jy)] === TC.plain &&
+        R.dep[ci(jx, jy)] <= 0.1 &&
+        J(x, y, 9) < 0.55 &&
+        (isF(jx + 2, jy) || isF(jx - 2, jy) || isF(jx, jy + 2) || isF(jx, jy - 2))
+      )
+        T.push({ x: jx, y: jy, s: 0.7 + J(x, y, 10) * 0.4, sp: { k: 'busch' }, c: L[0].c[0], r: J(y, x, 8) });
+    }
+  return T;
+}
+/* Schatten stehender Bäume: die Krone steht hoch, ihr Schatten fällt nach unten rechts neben den Fuß */
+function taSchattenStehend(g, T, PX) {
+  g.fillStyle = 'rgba(10,22,8,.3)';
+  const G = STEH.gross;
+  for (const t of T) {
+    const s = t.s * G * (t.sp.k === 'busch' ? 0.8 : 1);
+    g.beginPath();
+    g.ellipse((t.x + 0.75 * s) * PX, (t.y + 0.2 * s) * PX, s * 0.95 * PX, s * 0.62 * PX, 0.35, 0, 7);
+    g.fill();
+  }
+  g.fillStyle = 'rgba(10,22,8,.22)';
+  for (const t of T) {
+    g.beginPath();
+    g.ellipse(t.x * PX, (t.y + 0.05) * PX, t.s * G * 0.32 * PX, t.s * G * 0.16 * PX, 0, 0, 7);
+    g.fill();
+  }
 }
 
 function taTree(g, t, PX, snowy) {
