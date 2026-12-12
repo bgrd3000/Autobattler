@@ -11748,7 +11748,7 @@ body[data-bt='magie'] #offP .cbt .btn.pri::before {
 </style>
     <style>
 /* ═══ Armeebilder je Volk (42-armeebild.js, 12.12.): Pixelbild 480 × 270, scharf vergrößert ═══
-   Volkswahl: schmaler Streifen oben in jeder Karte (randlos bis an den Rahmen), aufgeklappt das ganze Bild.
+   Volkswahl: ganzes Bild oben in jeder Karte (randlos bis an den Rahmen); der schmale Streifen (Teil y) bleibt für andere Stellen.
    Heeresbuch, Seite Heer: das ganze Bild des eigenen Volkes über dem Titel. Handy zuerst (360 px). */
 .armb {
   display: block;
@@ -11791,9 +11791,24 @@ body[data-bt='magie'] #offP .cbt .btn.pri::before {
     max-width: 960px;
   }
 }
-/* Karten oben bündig: ein Knopf mittelt seinen Inhalt sonst senkrecht, die Bildstreifen stünden auf verschiedener Höhe */
+/* Volkswahl (Florens, 12.12., 15:06: „armeebilder größer und kacheln gleich groß“): jede Karte zeigt das ganze Bild
+   (16:9), Kacheln breiter und gleich hoch – Inhalt oben, „Einheiten & Besonderheiten“ unten. Aufgeklappt bleibt
+   die Karte über die ganze Breite. */
+.facs {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+.facs:not(:has(.facc.open)) {
+  grid-auto-rows: 1fr;
+}
 .facs > .facc {
-  align-self: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.facs > .facc > .pinf {
+  margin-top: auto;
+  padding-top: 6px;
+  align-self: flex-start;
 }
 
 </style>
@@ -66524,7 +66539,7 @@ function renderStatus() {
     S.step === 'fac'
       ? `${S.mp ? '' : '<button class="btn mpgo" data-a="mpLobby">👥 Mehrspieler – mit Freunden spielen</button>' + cfgHTML() + (typeof kompFacHTML === 'function' ? kompFacHTML() : '')}<h2>Volk wählen</h2><div class="facs">${(!S.mp && typeof facReihe === 'function' ? facReihe() : FK).map(
           f =>
-            `<button class="facc${S.finf === f ? ' open' : ''}${mpTaken(f) || (!S.mp && S.cfg && !S.cfg.facs.includes(f)) || (!S.mp && typeof facZu === 'function' && facZu(f)) ? ' dim' : ''}${S.fac === f ? ' sel' : ''}" data-a="fac" data-v="${f}"${mpTaken(f) || (S.mp && S.fac) || (!S.mp && S.cfg && !S.cfg.facs.includes(f)) ? ' disabled' : ''}>${typeof armeeBildHTML === 'function' ? armeeBildHTML(f, S.finf === f ? 'voll' : 'streifen') : ''}<strong>${FAC[f].n}${mpTaken(f) ? ` <small>· ${esc(mpTaken(f))}</small>` : ''}</strong><p>${FAC[f].d}</p>${!S.mp && typeof kompFacZu === 'function' ? kompFacZu(f) : ''}<span class="pinf" data-a="finf" data-v="${f}">${S.finf === f ? '× weniger' : 'ⓘ Einheiten & Besonderheiten'}</span>${
+            `<button class="facc${S.finf === f ? ' open' : ''}${mpTaken(f) || (!S.mp && S.cfg && !S.cfg.facs.includes(f)) || (!S.mp && typeof facZu === 'function' && facZu(f)) ? ' dim' : ''}${S.fac === f ? ' sel' : ''}" data-a="fac" data-v="${f}"${mpTaken(f) || (S.mp && S.fac) || (!S.mp && S.cfg && !S.cfg.facs.includes(f)) ? ' disabled' : ''}>${typeof armeeBildHTML === 'function' ? armeeBildHTML(f, 'voll') : ''}<strong>${FAC[f].n}${mpTaken(f) ? ` <small>· ${esc(mpTaken(f))}</small>` : ''}</strong><p>${FAC[f].d}</p>${!S.mp && typeof kompFacZu === 'function' ? kompFacZu(f) : ''}<span class="pinf" data-a="finf" data-v="${f}">${S.finf === f ? '× weniger' : 'ⓘ Einheiten & Besonderheiten'}</span>${
               S.finf !== f
                 ? ''
                 : `<small><b>Element-Steine:</b> ${FAC[f].el}</small><small><b>Einheiten:</b> ${
