@@ -67,6 +67,24 @@
     simSetup([b], { form: ['arkan', 'linie'] });
     chk(b.mags[0].left === w0 + 1 && MAGIE.pause(b.mags[0]) < p0, 'Arkaner Sturm: ein Wurf mehr, kürzere Pause');
   }
+  /* Florens 12.12., 07:54: aus Magiern kombinierte Einheiten behalten den Zauber-Platz – und den angelegten Spruch */
+  {
+    const T = n => Object.keys(U).find(t => U[t].n === n);
+    chk(['Paladine', 'Dampfwagen', 'Silberbüchsen', 'Orden der Zauberklinge'].every(n => isMagier({ t: T(n) }) && slotsOf({ t: T(n) }).includes('m')) && !isMagier({ t: T('Hauerritter') }), 'Kombiniert aus Magier: Zauber-Platz bleibt (Paladine, Dampfwagen …), ohne Magier keiner');
+    newRun();
+    setFac('or');
+    const KP = mk(T('Feldkaplan')), HR = mk(T('Hauerritter'));
+    KP.eq = { m: { r: magDef(mgId('s', 3, [st(KK('f'), 3), st(KK('f'), 3)])), q: 3 } };
+    S.units = [HR, KP];
+    S.stash = [];
+    const k = comboOf(HR, KP);
+    if (U[k].needEl) S.stash.push(st(U[k].needEl, 2));
+    if (kombiNeben(k)) S.stash.push(st(kombiStein(k), 2));
+    HR.s = KP.s = 2;
+    S.selU = [HR.uid, KP.uid];
+    combineA();
+    chk(U[HR.t].n === 'Paladine' && HR.eq && HR.eq.m && !S.stash.some(x => x.type === 'rel'), 'Hauerritter + Feldkaplan → Paladine: die Spruchrolle bleibt angelegt');
+  }
   /* Testschalter: im Testlauf ist TESTORT an (Test-Build) */
   chk(TESTORT === true && /Karten \(Test\)/.test(setupPage()) && /Draft \(Test\)/.test(setupPage()), 'Testschalter im Test-Build sichtbar');
 }
