@@ -156,11 +156,11 @@ function hitMods(u, t, us, B, T, ranged, ev, a) {
     if (!t.flee) t.mtq = t.mtq || 'fear';
   }
   if (CTX && CTX.form[u.side] === 'sturm' && CTX.t < 20) a += 1;
-  /* Flanke ×1,5 (Hammer und Amboss ×1,75), Rücken ×2 */
+  /* Flanke ×1,5 (Hammer und Amboss ×1,75), Rücken ×2 – Werte in TAKT (21-taktik.js) */
   if (!ranged && !T.king && t.fm !== 'square' && angD(Math.atan2(u.y - t.y, u.x - t.x), t.fa) > 1.4) {
     const rear = angD(Math.atan2(u.y - t.y, u.x - t.x), t.fa) > 2.4;
     a = Math.round(
-      a * (rear ? 2 : CTX && CTX.form[u.side] === 'amboss' ? 1.75 : 1.5) * (t.fm === 'wedge' ? 1.25 : 1)
+      a * (rear ? TAKT.ruecken : CTX && CTX.form[u.side] === 'amboss' ? TAKT.amboss : TAKT.flanke) * (t.fm === 'wedge' ? 1.25 : 1)
     );
     if (ev) ev[rear ? 'rear' : 'flank'] = 1;
     if (!t.flee && CTX && CTX.t >= (t.fT || 0)) {
@@ -343,6 +343,8 @@ function hit(u, t, us, pierce, ev, ranged, mult) {
     crush = us
       .filter(o => o.hp > 0 && o.side !== t.side && UB(o).crush && gapAB(o, t) <= 12)
       .reduce((s, o) => Math.max(s, UB(o).crush), 0);
+  /* Überzahl (21-taktik.js): mehrere Regimenter auf einem Gegner treffen härter */
+  if (!ranged && TAKT.ueber && !T.king) mult = (mult || 1) * (1 + TAKT.ueber * taktUeber(u, t, us));
   let a = hitAttack(u, t, us, B, T, ranged, (mult || 1) * brkMult(u, ranged, B));
   /* Tränke beim ersten Nahkampf: Wut (Angreifer), Steinhaut (Ziel) */
   if (!ranged && CTX) {

@@ -9,7 +9,7 @@
 
    Aufruf: node tools/feldherr.js [feldzüge je Volk] [schlachten]       (Standard 2, 6)
    Umgebung: SEED (Startwert), FK=ba,de,… (Völker), JOBS=k/n (Teilauftrag), OUT (JSON), RD (Spielstand),
-             SET=GKI.res=0,… (Werte des klugen Generals setzen, für Versuche)
+             SET=res=0,TAKT.flanke=2,… (Werte des klugen Generals oder anderer Schalter setzen, für Versuche)
            node tools/feldherr.js report a.json b.json …   (Teilergebnisse zusammenfassen) */
 const fs = require('fs'),
   path = require('path'),
@@ -62,6 +62,8 @@ globalThis.A = {
   click: (a, v) => CLICK({ target: { closest: () => ({ dataset: { a, v } }) } }),
   S: () => S,
   gki: () => (typeof GKI !== 'undefined' ? GKI : null),
+  /* Schalter des Spiels für SET=NAME.feld=wert (z. B. TAKT.flanke=2) */
+  cfg: n => ({ TAKT: typeof TAKT !== 'undefined' ? TAKT : null, LANE, LINEX, BEFK }[n]),
   vs: (i, j) => {
     const a = S.ai[i], b = S.ai[j];
     if (!a.army || !b.army) return null;
@@ -81,8 +83,9 @@ if (!G) {
 }
 for (const kv of (process.env.SET || '').split(',').filter(Boolean)) {
   const [p, v] = kv.split('='),
-    f = p.replace(/^GKI\./, '');
-  G[f] = Array.isArray(G[f]) ? G[f].map(() => +v) : +v;
+    [o, f] = p.includes('.') ? p.split('.') : ['GKI', p],
+    Z = o === 'GKI' ? G : A.cfg(o);
+  Z[f] = Array.isArray(Z[f]) ? Z[f].map(() => +v) : +v;
 }
 
 const FK = (process.env.FK || 'ba,de,he,or,zw,gr,mb,sr').split(',');

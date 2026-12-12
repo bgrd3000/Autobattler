@@ -28863,6 +28863,26 @@ function hurt(t, v, us, src) {
   }
 }
 
+/* Autobattler · Taktik zählt (Florens, 12.12.: „Ja, Taktik stärker gewichten“ – damit kluge Generäle auch gewinnen;
+   Doc claude/general-ki.md). Stellschrauben des Nahkampfs, die Führung belohnen:
+   – flanke / ruecken / amboss: Angriff in Flanke und Rücken (hitMods, 21-treffer.js); Hammer und Amboss in die Flanke.
+   – ueber: Überzahl – steht ein Regiment mit mehreren feindlichen Regimentern im Nahkampf, trifft jeder Angreifer
+     um diesen Anteil je weiterem Gegner härter (höchstens ueberMax weitere). Wer allein gegen zwei steht, verliert.
+   Mit den Werten flanke 1,5 · ruecken 2 · amboss 1,75 · ueber 0 ist alles wie vor dem 12.12. (bitgleich). */
+const TAKT = {
+  flanke: 1.5,
+  ruecken: 2,
+  amboss: 1.75,
+  ueber: 0,
+  ueberMax: 2
+};
+/* Zahl der weiteren Gegner, die mit t im Nahkampf stehen (außer u) */
+function taktUeber(u, t, us) {
+  let n = 0;
+  for (const o of us) if (o !== u && o.hp > 0 && o.side === u.side && !o.flee && !UB(o).king && !o.sg && gapAB(o, t) <= 1.5) n++;
+  return Math.min(TAKT.ueberMax, n);
+}
+
 /* Autobattler · Teil von 21-combat.js (Umbau Stufe 6, claude/umbau-stufe-6.md) */
 const effIni = o => o.ini - (inSwamp(o) ? 2 : 0);
 /* Fernkampf: bis zur halben Reichweite voller Schaden, danach fällt er bis auf RFMIN an der Grenze; RBASE dämpft allgemein */
@@ -29021,11 +29041,11 @@ function hitMods(u, t, us, B, T, ranged, ev, a) {
     if (!t.flee) t.mtq = t.mtq || 'fear';
   }
   if (CTX && CTX.form[u.side] === 'sturm' && CTX.t < 20) a += 1;
-  /* Flanke ×1,5 (Hammer und Amboss ×1,75), Rücken ×2 */
+  /* Flanke ×1,5 (Hammer und Amboss ×1,75), Rücken ×2 – Werte in TAKT (21-taktik.js) */
   if (!ranged && !T.king && t.fm !== 'square' && angD(Math.atan2(u.y - t.y, u.x - t.x), t.fa) > 1.4) {
     const rear = angD(Math.atan2(u.y - t.y, u.x - t.x), t.fa) > 2.4;
     a = Math.round(
-      a * (rear ? 2 : CTX && CTX.form[u.side] === 'amboss' ? 1.75 : 1.5) * (t.fm === 'wedge' ? 1.25 : 1)
+      a * (rear ? TAKT.ruecken : CTX && CTX.form[u.side] === 'amboss' ? TAKT.amboss : TAKT.flanke) * (t.fm === 'wedge' ? 1.25 : 1)
     );
     if (ev) ev[rear ? 'rear' : 'flank'] = 1;
     if (!t.flee && CTX && CTX.t >= (t.fT || 0)) {
@@ -29208,6 +29228,8 @@ function hit(u, t, us, pierce, ev, ranged, mult) {
     crush = us
       .filter(o => o.hp > 0 && o.side !== t.side && UB(o).crush && gapAB(o, t) <= 12)
       .reduce((s, o) => Math.max(s, UB(o).crush), 0);
+  /* Überzahl (21-taktik.js): mehrere Regimenter auf einem Gegner treffen härter */
+  if (!ranged && TAKT.ueber && !T.king) mult = (mult || 1) * (1 + TAKT.ueber * taktUeber(u, t, us));
   let a = hitAttack(u, t, us, B, T, ranged, (mult || 1) * brkMult(u, ranged, B));
   /* Tränke beim ersten Nahkampf: Wut (Angreifer), Steinhaut (Ziel) */
   if (!ranged && CTX) {
@@ -33490,6 +33512,8 @@ const GKI = {
   paarOffen: 0.3,
   paarWeg: 0.02,
   paarN: 2,
+  /* nur Regimenter, vor denen noch kein Feind näher als so viele Schritt steht */
+  paarNah: 24,
   /* Lage prüfen alle blick s; Bedenkzeit bis zum neuen Plan: denk[0] − denk[1] × Stufe (mindestens 0,2 s) */
   blick: 0.5,
   denk: [0.9, 0.2]
@@ -33572,7 +33596,7 @@ function gkiDrohungen(own, foes) {
 const gkiTakt = o => (1.2 + (8 - effIni(o)) * 0.15) * (1 - Math.min(0.5, UB(o).haste || 0));
 const gkiSchlag = (a, d) => Math.max(Math.ceil(a.atk / 2), a.atk - (d.arm || 0)) / gkiTakt(a);
 function gkiDuell(L, f) {
-  const aus = L.reduce((x, o) => x + gkiSchlag(o, f), 0) * (L.length > 1 ? 1.25 : 1),
+  const aus = L.reduce((x, o) => x + gkiSchlag(o, f), 0) * (L.length > 1 ? 1 + Math.max(0.25, TAKT.ueber) * (L.length - 1) : 1),
     ein = gkiSchlag(f, L[0]);
   return (L.reduce((x, o) => x + o.hp, 0) / L.length / Math.max(0.1, ein)) / (f.hp / Math.max(0.1, aus));
 }
@@ -33581,7 +33605,7 @@ function gkiDuell(L, f) {
    je Feind höchstens GKI.paarN eigene. Geht es nicht auf (mehr eigene, als hineinpassen), bleibt alles, wie es ist. */
 function gkiPaarung(own, foes) {
   if (!GKI.paar || !LANE.on) return;
-  const vorn = o => foes.some(f => gapAB(o, f) <= LANE.near);
+  const vorn = o => foes.some(f => gapAB(o, f) <= GKI.paarNah);
   const L = own.filter(o => laneUnit(o) && o.ord === 'auto' && o.inCmd && o.task && !o.pin && o.lx != null && !vorn(o) && !['res', 'hilf', 'abw'].includes(o.task.k)).sort((a, b) => a.lx - b.lx || a.id - b.id),
     E = foes.filter(f => !isRanged(f.t) && roleOf(f) !== 'cav' && !f.flee && !f.sg).sort((a, b) => a.x - b.x || a.id - b.id);
   const n = L.length,

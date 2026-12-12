@@ -54,6 +54,8 @@ const GKI = {
   paarOffen: 0.3,
   paarWeg: 0.02,
   paarN: 2,
+  /* nur Regimenter, vor denen noch kein Feind näher als so viele Schritt steht */
+  paarNah: 24,
   /* Lage prüfen alle blick s; Bedenkzeit bis zum neuen Plan: denk[0] − denk[1] × Stufe (mindestens 0,2 s) */
   blick: 0.5,
   denk: [0.9, 0.2]
@@ -136,7 +138,7 @@ function gkiDrohungen(own, foes) {
 const gkiTakt = o => (1.2 + (8 - effIni(o)) * 0.15) * (1 - Math.min(0.5, UB(o).haste || 0));
 const gkiSchlag = (a, d) => Math.max(Math.ceil(a.atk / 2), a.atk - (d.arm || 0)) / gkiTakt(a);
 function gkiDuell(L, f) {
-  const aus = L.reduce((x, o) => x + gkiSchlag(o, f), 0) * (L.length > 1 ? 1.25 : 1),
+  const aus = L.reduce((x, o) => x + gkiSchlag(o, f), 0) * (L.length > 1 ? 1 + Math.max(0.25, TAKT.ueber) * (L.length - 1) : 1),
     ein = gkiSchlag(f, L[0]);
   return (L.reduce((x, o) => x + o.hp, 0) / L.length / Math.max(0.1, ein)) / (f.hp / Math.max(0.1, aus));
 }
@@ -145,7 +147,7 @@ function gkiDuell(L, f) {
    je Feind höchstens GKI.paarN eigene. Geht es nicht auf (mehr eigene, als hineinpassen), bleibt alles, wie es ist. */
 function gkiPaarung(own, foes) {
   if (!GKI.paar || !LANE.on) return;
-  const vorn = o => foes.some(f => gapAB(o, f) <= LANE.near);
+  const vorn = o => foes.some(f => gapAB(o, f) <= GKI.paarNah);
   const L = own.filter(o => laneUnit(o) && o.ord === 'auto' && o.inCmd && o.task && !o.pin && o.lx != null && !vorn(o) && !['res', 'hilf', 'abw'].includes(o.task.k)).sort((a, b) => a.lx - b.lx || a.id - b.id),
     E = foes.filter(f => !isRanged(f.t) && roleOf(f) !== 'cav' && !f.flee && !f.sg).sort((a, b) => a.x - b.x || a.id - b.id);
   const n = L.length,
