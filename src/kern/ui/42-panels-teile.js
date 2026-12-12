@@ -7,7 +7,7 @@ function abilH(T, u) {
      den Regeln der Einheit angefügt (gearRules, 42-unit-rules.js) */
   if (u) (typeof gearRules === 'function' ? gearRules(u) : eqList(u).map(([sl, r, q]) => [SLI[sl] + ' ' + RELI[r].n, relDescQ(r, q)])).forEach(x => L.push(x));
   if ((T.meta || []).includes('recon') && !T.king)
-    L.push(['Aufklärer', `darf beim Aufstellen ${SCOUT_Y} Schritt vor dem Streifen stehen (Vorfeld)`]);
+    L.push(['👁 Kundschafter', `darf beim Aufstellen ${SCOUT_Y} Schritt vor dem Streifen stehen (Vorfeld) und zählt für die Aufklärung: wer besser aufklärt, stellt nach dem Feind auf und sieht ihn`]);
   if (KETTE.on && hasNCO(Object.keys(U).find(k => U[k] === T)))
     L.push(['Unteroffizier', `gibt die Aura des Generals weiter, wenn es höchstens ${KETTE.r} Schritt neben dem General oder einem anderen Regiment mit Unteroffizier steht`]);
   const desc = [T.dx, T.d].filter(Boolean).join(' ');

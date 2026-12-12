@@ -86,7 +86,7 @@ function tapBoard(x, y) {
       (isLat(S.map)
         ? 'Nur der Streifen links der gestrichelten Linie gehört dir'
         : 'Nur der Streifen unter der gestrichelten Linie gehört dir') +
-      (y >= ZY - SCOUT_Y ? ' – ins Vorfeld dürfen nur Aufklärer.' : '.');
+      (y >= ZY - SCOUT_Y ? ' – ins Vorfeld dürfen nur Kundschafter (👁).' : '.');
     return;
   }
   if (S.selU.length !== 1 || S.selS.length) {
@@ -223,8 +223,9 @@ function boardRender(B) {
     let ob = '',
       L = [];
     const mkB = () => {
-    ob += `<rect x="0" y="${ZY}" width="${GW}" height="${GH - ZY}" class="zn"/><line x1="0" y1="${ZY}" x2="${GW}" y2="${ZY}" class="znl"/><text x="${GW - 1.5}" y="${ZY + 3.6}" class="znt" text-anchor="end">Aufstellung</text><line x1="0" y1="${ZY - SCOUT_Y}" x2="${GW}" y2="${ZY - SCOUT_Y}" class="znc"/><text x="${GW - 1.5}" y="${ZY - SCOUT_Y + 3.6}" class="znt" text-anchor="end">Aufklärer</text>${planSVG()}<line x1="0" y1="${GH - ZY}" x2="${GW}" y2="${GH - ZY}" class="znl e"/>`;
-    ob += `<rect x="0" y="0" width="${GW}" height="${GH / 2}" class="fogb"/>`;
+    ob += `<rect x="0" y="${ZY}" width="${GW}" height="${GH - ZY}" class="zn"/><line x1="0" y1="${ZY}" x2="${GW}" y2="${ZY}" class="znl"/><text x="${GW - 1.5}" y="${ZY + 3.6}" class="znt" text-anchor="end">Aufstellung</text><line x1="0" y1="${ZY - SCOUT_Y}" x2="${GW}" y2="${ZY - SCOUT_Y}" class="znc"/><text x="${GW - 1.5}" y="${ZY - SCOUT_Y + 3.6}" class="znt" text-anchor="end">Kundschafter</text>${planSVG()}<line x1="0" y1="${GH - ZY}" x2="${GW}" y2="${GH - ZY}" class="znl e"/>`;
+    /* abwechselnde Aufstellung (42-aufstell-reihe.js): stand der Feind zuerst, ist seine Hälfte offen */
+    if (!(typeof arOffen === 'function' && arOffen())) ob += `<rect x="0" y="0" width="${GW}" height="${GH / 2}" class="fogb"/>`;
     const sel = su && su.pos ? su : null;
     if (sel) {
       const P = U[sel.t],
@@ -265,10 +266,14 @@ function boardRender(B) {
         chp: u.ch ? 100 : -1,
         fa: -Math.PI / 2
       }));
+      /* Feind, dessen Aufstellung man sieht, und Zeichen 👁 an Kundschaftern (42-aufstell-reihe.js) */
+      if (typeof arFeindFig === 'function') L.push(...arFeindFig(fo));
+      if (typeof arKundSVG === 'function') ob += arKundSVG(L);
     };
     if (lat) withFrame(S.map, mkB);
     else mkB();
     o += lat ? `<g transform="matrix(0 1 -1 0 ${GWD} 0)">${ob}</g>` : ob;
+    if (typeof arBanner === 'function') o += arBanner(lat); /* Hinweis aufrecht, auch auf seitlichen Karten */
     const list = lat
       ? L.map(u => {
           const [x, y] = toDisp(u.x, u.y);

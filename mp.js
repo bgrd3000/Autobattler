@@ -337,6 +337,7 @@ function newRound(G) {
   });
   G.next = {};
   G.sub = {};
+  G.aufk = {}; /* Aufklärungswerte der Menschen (abwechselnde Aufstellung, aufkSetze) */
   G.routeOpts = {};
   G.log = [];
   G.seats.forEach(x => {
@@ -422,12 +423,34 @@ function draftDone(G) {
 }
 /* „Bereit“: Heer eines Menschen in eigenen Koordinaten, dazu seine Kartenänderungen (Schanzen).
    o (nur gegen KI-Heere): fev = Wirkungen seiner Ereignisse auf Regimenter des KI-Heeres, wx = Wetterwunsch */
+/* ---------- Abwechselnde Aufstellung (Mensch gegen Mensch; Regel src/kern/regeln/32-aufklaerung.js) ----------
+   Jeder Mensch meldet beim Bauen seinen Aufklärungswert (Aktion aufk). Wer den niedrigeren hat (Gleichstand: Los je
+   Runde und Karte), stellt zuerst auf und meldet bereit; erst dann darf der andere bereit melden – er sieht vorher
+   die Aufstellung des Ersten (view: pair.aufk.foeUs). */
+const aufkN = v => Math.max(0, Math.min(20, Math.round(+v || 0)));
+function aufkSetze(G, s, v) {
+  if (G.phase !== 'build' || G.sub[s]) return;
+  (G.aufk = G.aufk || {})[s] = aufkN(v);
+}
+/* Platz, der zuerst aufstellt (null = Regel aus, kein Menschenpaar oder noch nicht beide Werte gemeldet) */
+function aufkErster(G, p) {
+  if (!isH(G, p.a) || !isH(G, p.b) || !X.MPX.aufkOn()) return null;
+  if (G.sub[p.a] && !G.sub[p.b]) return p.a;
+  if (G.sub[p.b] && !G.sub[p.a]) return p.b;
+  const A = G.aufk || {};
+  /* erst wenn beide ihren Wert gemeldet haben; bis dahin darf jeder bereit melden (wie bisher) */
+  if (A[p.a] == null || A[p.b] == null) return null;
+  return X.MPX.aufkErster0(A[p.a] || 0, A[p.b] || 0, G.round, p.map.i) ? p.a : p.b;
+}
 function ready(G, s, side, mods, o = {}) {
   if (G.phase !== 'build') throw new Error('Gerade keine Schlacht vorzubereiten.');
   const p = pairOf(G, s);
   if (!p) throw new Error('Du setzt diese Runde aus.');
   if (G.sub[s]) throw new Error('Du bist schon bereit.');
   if (!side || !Array.isArray(side.us)) throw new Error('Heer fehlt.');
+  if (side.aufk != null) aufkSetze(G, s, side.aufk);
+  if (aufkErster(G, p) === opp(p, s) && !G.sub[opp(p, s)])
+    throw new Error(`Du stellst als Zweiter auf: warte, bis ${G.seats[opp(p, s)].name} aufgestellt hat – dann siehst du seine Aufstellung.`);
   side.abs = 0;
   side.O = Array.isArray(side.O) ? side.O : [];
   side.M = side.M || {};
@@ -580,6 +603,15 @@ function view(G, s) {
       done: p.done,
       foeReady: !!G.sub[o] || !isH(G, o)
     };
+    const fz = aufkErster(G, p);
+    if (fz != null)
+      v.pair.aufk = {
+        me: (G.aufk || {})[s] || 0,
+        foe: (G.aufk || {})[o] || 0,
+        first: fz === s ? 'me' : 'foe',
+        /* Aufstellung des Ersten, sobald er bereit ist (in seiner eigenen Lage; der Browser dreht sie) */
+        foeUs: fz === o && G.sub[o] && !p.done ? G.sub[o].side.us.filter(u => u && u.pos) : null
+      };
     if (!isH(G, o) && G.phase !== 'draft') {
       const a = G.ai[o];
       v.pair.foeAI = {
@@ -685,6 +717,7 @@ async function handle(req, res, url) {
     else if (act === 'pick') out.it = pick(G, s, b.pid, b.i | 0);
     else if (act === 'ready') ready(G, s, b.side, b.mods, { fev: b.fev, wx: b.wx });
     else if (act === 'route') route(G, s, b.i | 0);
+    else if (act === 'aufk') aufkSetze(G, s, b.v);
     else if (act === 'leave') {
       leave(G, s);
       saveG(G);
@@ -711,5 +744,5 @@ function init(dir, dataDir) {
 module.exports = {
   init,
   handle,
-  _t: { games, prune, solo, create, join, start, setFac, pick, ready, route, view, leave, X: () => X }
+  _t: { games, prune, solo, create, join, start, setFac, pick, ready, route, view, leave, aufkSetze, X: () => X }
 };

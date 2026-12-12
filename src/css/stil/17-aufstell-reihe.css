@@ -1,0 +1,57 @@
+/* Abwechselnde Aufstellung und Kundschafter-Zeichen (kern/ui/42-aufstell-reihe.js, claude/aufstell-reihe.md) */
+/* Hinweis auf der Karte (SVG, Maße in Feldschritten wie .znt) */
+.arb {
+  font: 700 3px sans-serif;
+  fill: #fff;
+  opacity: 0.9;
+  paint-order: stroke;
+  stroke: #000a;
+  stroke-width: 0.5;
+}
+.arb.gross {
+  font-size: 4.2px;
+  fill: var(--gold);
+}
+/* 👁 über Kundschaftern auf der Karte */
+.kundm {
+  font: 3.6px sans-serif;
+  paint-order: stroke;
+  stroke: #000c;
+  stroke-width: 0.5;
+}
+/* 👁 in der Heerliste: links unter dem Rollenzeichen */
+.dpc .dpkund {
+  position: absolute;
+  left: 1px;
+  top: 16px;
+  font-style: normal;
+  font-size: 11px;
+  line-height: 1;
+}
+/* „👁 Kundschafter“ neben der Rolle */
+.kundt {
+  display: inline-block;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 0 6px;
+  margin: 1px 5px 1px 0;
+  background: color-mix(in srgb, #7fd0ff 22%, transparent);
+  border: 1px solid #7fd0ff;
+  color: var(--br);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.kundt b {
+  font-weight: 400;
+}
+/* enge Kopfzeile im Armeelager: nur das Auge, der Name steht im Tooltip und auf der Einheitenkarte */
+.alh .kundt {
+  flex-shrink: 0;
+  padding: 0 4px;
+  margin: 0;
+}
+.alh .kundt span {
+  display: none;
+}
