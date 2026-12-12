@@ -515,6 +515,17 @@ function tabFest() {
   if (kopf && typeof getComputedStyle === 'function') set('--toph', (getComputedStyle(kopf).position === 'sticky' ? kopf.offsetHeight : 0) + 'px');
 }
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', tabFest);
+/* Bildstreifen von Rand zu Rand: aus der Spalte (.flow) bis an beide Bildschirmränder ziehen, ohne Bildlaufleiste */
+function tsBreit() {
+  const c = TSC.cv,
+    f = c && c.parentElement,
+    w = document.documentElement && document.documentElement.clientWidth;
+  if (!c || !f || !f.getBoundingClientRect || !w) return;
+  const x = Math.round(f.getBoundingClientRect().left);
+  c.style.width = w + 'px';
+  c.style.marginLeft = -x + 'px';
+}
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => TSC.cv && tsBreit());
 /* nach jedem Zeichnen der Reiter (renderTabs): Reiter am body vermerken (Farben in css/stil/), Bild anstoßen */
 function tabScene() {
   if (typeof document === 'undefined' || !document.body || !document.body.dataset) return;
@@ -525,15 +536,16 @@ function tabScene() {
   if (typeof draftScene === 'function') draftScene();
   if (typeof burgLayer !== 'function' || typeof document.createElement !== 'function') return;
   if (!TSC.cv) {
-    /* Bildstreifen als erstes Kind der Tafel (die Reiter stehen seit 0.22.1 als eigene Leiste darüber) */
-    const tafel = document.getElementById('resP');
-    if (!tafel || !tafel.prepend) return;
+    /* Bildstreifen direkt unter der Reiter-Leiste, über die ganze Bildschirmbreite (Florens, 12.12.: „Bildleiste in allen
+       Reitern bildschirmbreit“; vorher erstes Kind der Tafel #resP und so breit wie sie – je Reiter verschieden) */
+    const reiter = document.getElementById('btabs');
+    if (!reiter || !reiter.after) return;
     const c = document.createElement('canvas');
     if (!c.getContext) return;
     c.id = 'tabScene';
     c.className = 'tabsc';
     c.setAttribute('aria-hidden', 'true');
-    tafel.prepend(c);
+    reiter.after(c);
     TSC.cv = c;
     burgLayer({
       /* erst die billige Prüfung (nur beim Rüsten), dann offsetParent: das zwingt den Browser, die Seite zu vermessen –
@@ -566,5 +578,6 @@ function tabScene() {
     });
   }
   TSC.cv.title = on ? TABSC[S.btab].n : '';
+  if (on) tsBreit();
   if (on && typeof burgKick === 'function') burgKick();
 }
