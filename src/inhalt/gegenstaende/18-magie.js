@@ -20,9 +20,12 @@ const MAGIE = {
   /* Gegensätze: beide im selben Spruch → Fehlschlag (außer Meistersprüche) */
   gegen: ['ld', 'yx', 'cv', 'fi'],
   slots: 5,
-  /* Sprüche je Schlacht nach Güte des Arkans (1, ab Güte 4 zwei, Güte 6 drei); Pause dazwischen, frühester Einsatz */
-  wurf: wq => (wq >= 6 ? 3 : wq >= 4 ? 2 : 1),
-  cd: 8,
+  /* Sprüche je Schlacht nach Güte des Arkans (Florens, 12.12.: „Sprüche mehrfach pro Schlacht“): Güte 1 zweimal,
+     je zwei Güte einmal mehr, höchstens fünfmal. Pause dazwischen: cd s, große Sprüche je Stein mehr cdGr s länger */
+  wurf: wq => Math.min(5, 2 + Math.floor(wq / 2)),
+  cd: 6,
+  cdGr: 1.5,
+  pause: M => MAGIE.cd + MAGIE.cdGr * (Math.min(5, M.gr || 3) - 1),
   start: 3,
   reich: 32,
   /* Umkreis je Zahl der Steine (1 = ein Ziel) */

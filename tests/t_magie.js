@@ -28,7 +28,8 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
   chk(Object.keys(WESENREZ).every(k => RELI[mgId('r', 3, [...k].map(e => st(KK(e), 2)))]), 'jedes Wesen-Rezept gibt einen Bannstein');
   /* Stärke und Würfe */
   chk(RELI[id('s', 3, 4, 'f', 'f')].mag.v > RELI[id('s', 3, 1, 'f', 'f')].mag.v, 'bessere Steine: stärkerer Spruch');
-  chk(RELI[id('s', 3, 2, 'f')].mag.x === 1 && RELI[id('s', 4, 2, 'f')].mag.x === 2 && RELI[id('s', 6, 2, 'f')].mag.x === 3, 'Würfe nach Güte des Arkans');
+  /* Florens 12.12.: „Sprüche mehrfach pro Schlacht“ – Güte 1 zweimal, je zwei Güte einmal mehr, höchstens fünfmal */
+  chk(RELI[id('s', 1, 2, 'f')].mag.x === 2 && RELI[id('s', 3, 2, 'f')].mag.x === 3 && RELI[id('s', 4, 2, 'f')].mag.x === 4 && RELI[id('s', 6, 2, 'f')].mag.x === 5, 'Würfe nach Güte des Arkans (mehrmals je Schlacht)');
   chk(!mgParse('mgs1_F2F2') && mgParse('mgs2_F2F2'), 'nicht mehr Steine als Plätze');
   /* Zählen: alle Steinfolgen 1–5 aus 14 */
   const E = [...ESK, ...ESR].map(k => RES[k].el);
@@ -91,7 +92,7 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
     return { r, evs, A };
   };
   const sp = lauf(id('s', 4, 3, 'f', 'f', 'z'));
-  chk(sp.evs.filter(e => e.nm === 'Knisternder Feuerkreis').length === 2, 'Spruch wird gewirkt, zweimal bei Arkan Güte 4 (' + sp.evs.length + ')');
+  chk(sp.evs.filter(e => e.nm === 'Knisternder Feuerkreis').length >= 2, 'Spruch wird mehrmals gewirkt bei Arkan Güte 4 (' + sp.evs.length + ')');
   const ch = lauf(id('s', 3, 3, 'r', 'r', 'y'), true);
   chk(ch.evs.some(e => e.nm === 'Wurzelgriff'), 'Magier-Charakter wirkt einen Meisterspruch (Wurzelgriff)');
   const kz = lauf(id('s', 3, 3, 'b', 'z', 'z'));

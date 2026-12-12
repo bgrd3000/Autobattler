@@ -3937,6 +3937,52 @@ body.typing .navb, body.typing #acts {
 .marks .mk.ok b {
   color: var(--gut);
 }
+/* Charaktere auf der Armeeliste (49-merk-chars.js): Liste unter dem Einheitenbaum */
+.tchars {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+.tchars h4 {
+  margin: 0;
+  color: var(--gold-h);
+}
+.tchr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border: 1px solid #ffffff1a;
+  min-width: 0;
+}
+.tchr.bm {
+  box-shadow: 0 0 0 2px var(--gold) inset;
+}
+.tchr .ti {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.tchr .tchn {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 140px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tchr .tchn small {
+  color: var(--mut);
+  overflow-wrap: anywhere;
+}
+.tchr .btn.bmbtn {
+  flex: none;
+  align-self: center;
+  min-height: 36px;
+  margin-left: auto;
+  padding: 6px 10px;
+  font-size: 13px;
+}
 .pki {
   display: grid;
   text-align: left;
@@ -6367,10 +6413,11 @@ body[data-bt='units'] #opts .opt {
 .echoben .echg h5 {
   margin: 0;
 }
-/* schmal: in der Alchemie weicht der Bildstreifen, und jede Stein-Gruppe ist eine Zeile zum seitlichen Wischen –
-   so bleiben Steine, Fassung und der Knopf „Schmieden“ zusammen im Bild */
+/* schmal: jede Stein-Gruppe ist eine Zeile zum seitlichen Wischen – so bleiben Steine, Fassung und der Knopf
+   „Schmieden“ zusammen im Bild. Die Tafel darüber zeigt nur den Bildstreifen (Florens, 12.12.: „Alchemie Bildstreifen
+   ist weg“ – er war hier ganz ausgeblendet) */
 @media (max-width: 700px) {
-  body[data-bt='ench'] #resP {
+  body[data-bt='ench'] #resP > :not(.tabsc) {
     display: none;
   }
   .echoben {
@@ -14458,6 +14505,13 @@ const TESTB = typeof document !== 'undefined' && !!(document.currentScript && do
 /* Messzeile und Haker-Protokoll mit Gegenprobe (39-gfx-perf*.js): im Test-Build immer, sonst mit „?messen“ an der Adresse
    (z. B. https://die-kampagne-test-production.up.railway.app/?messen) – Test-Builds werden inzwischen meist gebündelt
    ausgeliefert, dann ist TESTB falsch (Leistung, Runde 3) */
+/* Testschalter (Draft-Formen, Karten 4×) gibt es nur hier (Florens, 12.12.: „Draft Varianten und große Karte raus aus
+   live“): im Test-Build, auf der Test-Adresse (Hostname mit „test“), lokal (localhost, file://) oder mit „?test“ an der
+   Adresse. Live sind die Schalter unsichtbar und aus, auch wenn localStorage noch „an“ gemerkt hat. */
+const TESTORT =
+  TESTB ||
+  (typeof location !== 'undefined' &&
+    (/test|localhost|127\.0\.0\.1/.test(location.hostname || '') || location.protocol === 'file:' || /[?&]test\b/.test(location.search || '')));
 const MESSEN = TESTB || (typeof location !== 'undefined' && /[?&]messen\b/.test(location.search || ''));
 const $ = id => document.getElementById(id),
   rnd = n => Math.floor(Math.random() * n);
@@ -15568,7 +15622,7 @@ const volkTeil = k => ({ ...(VTEIL[k] || {}) }),
    waffe (Figur), eigen (eigene Fähigkeit der Kombination, für die Regeln), bild (Wappenbild), gabe und beiname (seltene).
    Balance ändern = die Zahl in der Zeile ändern. Danach: node tools/volk-export.js und node tools/golden.js > tests/golden/basis.txt */
 regEinheiten('ba', {
-  volk: { n: 'Barbaren', d: 'Raubzüge, Bestien und Raserei. Wenig Rüstung, viel Wucht.', dis: -1 },
+  volk: { n: 'Barbaren', d: 'Raubzüge, Bestien und Raserei: Berserker, Steppenreiter, Kriegshunde und Bären, dazu Schildwälle aus Eiche und Adlerreiter. Wenig Rüstung, viel Wucht.', dis: -1 },
   /* Grundeinheiten: r = Rezept (zwei Rohstoffe) */
   grund: {
     bAX: { r: 'ee', role: 'linie', fm: 'line', n: 'Axtkrieger', fac: 'ba', tier: 1, hp: 31, atk: 7, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 45, rk: 5, sym: 'u-axe', meta: ['drill'], br: 1, lpm: 0.69, den: 2, dis: 4, wp: 'axe', bd: 'inf' },
@@ -15779,7 +15833,7 @@ regVolkTeil('ba', {
    waffe (Figur), eigen (eigene Fähigkeit der Kombination, für die Regeln), bild (Wappenbild), gabe und beiname (seltene).
    Balance ändern = die Zahl in der Zeile ändern. Danach: node tools/volk-export.js und node tools/golden.js > tests/golden/basis.txt */
 regEinheiten('de', {
-  volk: { n: 'Dunkelelfen', d: 'Speerwälle, Streitwagen und Magie. Schnell, präzise, zerbrechlich.', dis: 1 },
+  volk: { n: 'Dunkelelfen', d: 'Klingen, Bögen und Magie: Klingentänzer, Nachtbogner und Hexenreiterinnen, hinter Speerwällen Arkanisten und Feuerkatapulte, vorn Minotauren und Bronzestiere. Schnell, präzise, zerbrechlich.', dis: 1 },
   /* Grundeinheiten: r = Rezept (zwei Rohstoffe) */
   grund: {
     ePE: { r: 'hl', role: 'plaenkler', fm: 'skirm', waffe: 'jav', n: 'Dornwerfer', fac: 'de', tier: 1, hp: 22, atk: 2, arm: 0, ini: 6, val: 2, spd: 5.5, cls: 'foot', tr: 45, rk: 4, sym: 'ic-BS', meta: ['hunt'], rng: 1.8, hunt: 1, vis: 3, lpm: 0.49, skir: 1, dx: 'leichte Speerwerfer mit Weidenschild, plänkeln vor der Linie', den: 1, dis: 7 },
@@ -15982,7 +16036,7 @@ regVolkTeil('de', {
    waffe (Figur), eigen (eigene Fähigkeit der Kombination, für die Regeln), bild (Wappenbild), gabe und beiname (seltene).
    Balance ändern = die Zahl in der Zeile ändern. Danach: node tools/volk-export.js und node tools/golden.js > tests/golden/basis.txt */
 regEinheiten('zw', {
-  volk: { n: 'Zwerge', d: 'Pulver, Armbrust und Maschinen. Langsam, zäh, mit großer Reichweite.', dis: 1 },
+  volk: { n: 'Zwerge', d: 'Pulver, Armbrust und Maschinen: Hellebarden und Eisenschildwälle, Kanonen, Orgelgeschütze und Dampfwagen, dazu Greifenreiter. Langsam, zäh, mit großer Reichweite.', dis: 1 },
   /* Grundeinheiten: r = Rezept (zwei Rohstoffe) */
   grund: {
     zHB: { r: 'el', role: 'speere', fm: 'line', n: 'Hellebardiere', fac: 'zw', tier: 1, hp: 49, atk: 5, arm: 1, ini: 3, val: 3, spd: 3.5, cls: 'heavy', tr: 45, rk: 5, sym: 'u-lance', meta: ['camp'], pike: 3, lpm: 1.08, den: 5, dis: 7, wp: 'pike', bd: 'hvy' },
@@ -16198,7 +16252,7 @@ regVolkTeil('zw', {
    waffe (Figur), eigen (eigene Fähigkeit der Kombination, für die Regeln), bild (Wappenbild), gabe und beiname (seltene).
    Balance ändern = die Zahl in der Zeile ändern. Danach: node tools/volk-export.js und node tools/golden.js > tests/golden/basis.txt */
 regEinheiten('or', {
-  volk: { n: 'Orks', d: 'Ritterheer: Ritter und ihre Knappen, getragen von Fußknechten mit Spieß, Axt und Langbogen. Ritterstand: höchstens ein Ritter je zwei Regimenter Fußvolk, höchstens ein Knappe je Ritter.' },
+  volk: { n: 'Orks', d: 'Ritterheer: Ritter und ihre Knappen, getragen von Fußknechten mit Spieß, Axt und Langbogen, dazu Keiler, Wyvernritter und Speerschleudern. Ritterstand: höchstens ein Ritter je zwei Regimenter Fußvolk, höchstens ein Knappe je Ritter.' },
   /* Grundeinheiten: r = Rezept (zwei Rohstoffe) */
   grund: {
     oBW: { r: 'hn', role: 'schuetzen', fm: 'line', waffe: 'bow', n: 'Langbogenschützen', fac: 'or', tier: 1, hp: 18, atk: 1, arm: 1, ini: 4, val: 2, spd: 4, cls: 'foot', tr: 45, rk: 4, sym: 'u-arrows', meta: ['hunt'], rng: 2.4, volley: 1, vis: 3, lpm: 0.4, dx: 'Ork-Bauern mit Langbögen hinter Pfahlreihen', den: 2, dis: 4 },
@@ -16418,7 +16472,7 @@ regVolkTeil('or', {
    waffe (Figur), eigen (eigene Fähigkeit der Kombination, für die Regeln), bild (Wappenbild), gabe und beiname (seltene).
    Balance ändern = die Zahl in der Zeile ändern. Danach: node tools/volk-export.js und node tools/golden.js > tests/golden/basis.txt */
 regEinheiten('he', {
-  volk: { n: 'Hochelfen', d: 'Pike und Pulver: dichte Pikenblöcke, Büchsenschützen und schnelle Reiter. Diszipliniert, stark auf Distanz.', dis: 1 },
+  volk: { n: 'Hochelfen', d: 'Pike und Pulver: dichte Pikenblöcke, Büchsenschützen und schnelle Reiter, dazu Sternmagier, Phönixreiter und Bolzenorgeln. Diszipliniert, stark auf Distanz.', dis: 1 },
   /* Grundeinheiten: r = Rezept (zwei Rohstoffe) */
   grund: {
     hPI: { r: 'eh', role: 'karree', fm: 'square', n: 'Langpikeniere', fac: 'he', tier: 1, hp: 38, atk: 2, arm: 2, ini: 3, val: 3, spd: 3.5, cls: 'heavy', tr: 54, rk: 6, sym: 'u-lance', meta: ['drill'], pike: 3, lpm: 0.7, dx: 'Pikenblock, das Herz des Heeres', den: 5, dis: 8, wp: 'pike', bd: 'hvy' },
@@ -17186,9 +17240,9 @@ const FAC = {},
   FK = [],
   /* Disziplin des Volkes: Zuschlag für alle seine Regimenter (dis im Paket; setDens) */
   FDIS = {},
-  /* Text zur Alchemie in der Volkswahl – bei allen Völkern gleich */
+  /* Text zu den Element-Steinen in der Volkswahl – bei allen Völkern gleich (Stand 0.25.1: Magie-Reiter, Stufe 3) */
   FACEL =
-    'Element-Steine werden in der Alchemie kombiniert – bei allen Völkern gleich. Heraus kommen Elementarwesen, Charaktere oder Gegenstände; was genau, zeigt erst der Versuch.';
+    'Element-Steine braucht jede Stufe-3-Einheit, die Schmiede setzt sie in die freien Plätze eines Gegenstands, und die Magie macht aus Arkan und Element-Steinen Spruchrollen und Bannsteine für die Magier des Heeres – bei allen Völkern gleich. Was genau entsteht, zeigt erst der Versuch.';
 let U = {};
 const RECF = {},
   /* Grundeinheiten: [Volk, Kürzel, Name, Rezept] */
@@ -19209,9 +19263,12 @@ const MAGIE = {
   /* Gegensätze: beide im selben Spruch → Fehlschlag (außer Meistersprüche) */
   gegen: ['ld', 'yx', 'cv', 'fi'],
   slots: 5,
-  /* Sprüche je Schlacht nach Güte des Arkans (1, ab Güte 4 zwei, Güte 6 drei); Pause dazwischen, frühester Einsatz */
-  wurf: wq => (wq >= 6 ? 3 : wq >= 4 ? 2 : 1),
-  cd: 8,
+  /* Sprüche je Schlacht nach Güte des Arkans (Florens, 12.12.: „Sprüche mehrfach pro Schlacht“): Güte 1 zweimal,
+     je zwei Güte einmal mehr, höchstens fünfmal. Pause dazwischen: cd s, große Sprüche je Stein mehr cdGr s länger */
+  wurf: wq => Math.min(5, 2 + Math.floor(wq / 2)),
+  cd: 6,
+  cdGr: 1.5,
+  pause: M => MAGIE.cd + MAGIE.cdGr * (Math.min(5, M.gr || 3) - 1),
   start: 3,
   reich: 32,
   /* Umkreis je Zahl der Steine (1 = ein Ziel) */
@@ -22204,7 +22261,7 @@ function kgrSet(an, merken = true) {
     if (q != null) localStorage.setItem(KGR.mem, v ? '1' : '0');
   } catch (e) {}
   /* nur merken: lädt vor 20-world.js/20-karten.js, die großen Karten werden danach gleich richtig gespreizt */
-  KGR.an = !!v;
+  KGR.an = TESTORT && !!v;
 })();
 
 /* Autobattler · Welt: Karten, Gelände, Wetter, Wegfindung */
@@ -30633,7 +30690,7 @@ if (typeof VTXT !== 'undefined') VTXT.zaub = (e, who, n) => `${who}: ${uNSatz(n,
 /* Autobattler · Magie in der Schlacht (Regeln und Gegenstände: 18-magie.js, Doc claude/magie-reiter.md).
    Ein Magier (Charakter der Klasse Magier oder Regiment mit Rolle Magier) trägt Spruchrolle oder Bannstein auf dem Platz
    „Zauber“. In der Schlacht (Hülle um turnFx):
-   · Spruch: frühestens nach MAGIE.start s, sobald ein Ziel da ist; so oft wie die Güte des Arkans erlaubt, mit MAGIE.cd s Pause.
+   · Spruch: frühestens nach MAGIE.start s, sobald ein Ziel da ist; so oft wie die Güte des Arkans erlaubt (MAGIE.wurf), mit Pause MAGIE.pause.
    · Bannstein: nach MAGIE.ruf s erscheint das Wesen neben dem Magier und kämpft bis zum Ende der Schlacht.
    Trägt ein Charakter den Gegenstand, wirkt er nur, solange der Charakter lebt (chHP), wie die Tränke.
    Wirkungen je Element: MGFX; Meistersprüche: frühere Kräuter-Zauber über ZB (21-zauber.js), neue in MZB.
@@ -30887,7 +30944,7 @@ function mgWirk(u, us, ev, M) {
   const ok = M.art === 'wesen' ? mgRuf(u, us, ev, M) : M.art === 'meister' ? (MZB[M.k] ? MZB[M.k](u, us, ev, M) : mgKz(u, us, ev, M)) : mgSpruch(u, us, ev, M);
   if (!ok) return;
   M.left--;
-  M.cdT = CTX.t + MAGIE.cd;
+  M.cdT = CTX.t + MAGIE.pause(M);
   /* Schlachtbericht: wie oft gewirkt */
   u.mgN = (u.mgN || 0) + 1;
 }
@@ -34169,7 +34226,7 @@ const DRF = {
   pile: { n: 3, ki: 1.8 }
 };
 /* aktive Form für einen neuen Draft: nur im Einzelspiel */
-const drfArt = () => (typeof S !== 'undefined' && S && !S.mp && DRF.arten.includes(DRF.art) ? DRF.art : ''),
+const drfArt = () => (TESTORT && typeof S !== 'undefined' && S && !S.mp && DRF.arten.includes(DRF.art) ? DRF.art : ''),
   drfAn = () => !!(typeof S !== 'undefined' && S && S.dr && S.dr.f);
 function drfSet(a, merken = true) {
   DRF.art = DRF.arten.includes(a) ? a : '';
@@ -45152,7 +45209,7 @@ hookOn('paint', (cv, R, part) => part || gxClearMarks());
    48-gfx-units meldet je Bild den Weg jedes laufenden Modells (gfxTrack); alle paar Schritte entsteht ein Abdruck,
    abwechselnd links und rechts. Nur ein Teil der Modelle hinterlässt Spuren (rund TRK.per je Regiment), Abdrucke
    werden wiederverwendet (Obergrenze TRK.max) und verblassen nach TRK.life Sekunden.
-   Keine Spuren: Flieger, Geister, Armeelager, Windhose, tiefes Wasser, Lava, Dörfer und Ruinen. Feuerwesen hinterlassen Brandspuren;
+   Keine Spuren: Flieger, Geister und schwebende Wesen, Armeelager, Windhose, tiefes Wasser, Lava, Dörfer und Ruinen. Feuerwesen hinterlassen Brandspuren;
    bei Regen und im Sumpf sind Spuren dunkler, bei Frost heller (Raureif).
    Neue Spurart: Bild in trkTex ergänzen, Schrittmaß in TRK_STEP, Zuordnung in trkKind. */
 /* off: vom Leistungswächter (39-gfx-perf.js) abgeschaltet */
@@ -45171,12 +45228,29 @@ const TRK_STEP = {
 };
 /* Sonderfälle nach Einheit: null = keine Spur */
 const TRK_UNIT = { MGO: null, WYR: 'snake' };
+/* Sonderfälle nach Name (Florens, 12.12.: „Fußspuren von z.b. Dampfwagen klären. (Flieger? Monster?)“):
+   Fahrzeuge mit Rüstungs-Körper (Dampfwagen, Kanonade) rollen statt zu laufen; Schlangen und Würmer kriechen;
+   Stiere treten Hufe. Erste passende Zeile gilt. Flieger hinterlassen weiter nichts, schwebende Wesen auch nicht. */
+const TRK_NAME = [
+  [/wagen|karren|kanonade/i, 'wheel'],
+  [/schlange|wurm|wyrm/i, 'snake'],
+  [/stier|bulle/i, 'hoof'],
+  [/festung/i, 'giant']
+];
 
 /* Spurart eines Einheitentyps (einmal je Modell beim Aufstellen, aus 48-gfx-units) */
 function trkKind(t, ghost) {
   const u = U[t];
   if (!u || ghost || u.fly || u.cls === 'camp' || u.cls === 'fly') return null;
   if (t in TRK_UNIT) return TRK_UNIT[t];
+  /* Wesen mit eigener Gestalt (48-gfx-mon-art.js): schwebende lassen keine Spur, kriechende eine Schlangenspur */
+  const D = typeof GMD !== 'undefined' && GMD[t];
+  if (D && D.mo === 'float') return null;
+  if (D && D.mo === 'slither') return 'snake';
+  /* Geister unter den Beschwörungen ohne eigene Gestalt (Rolle wie Fußvolk, Symbol Irrlicht) schweben ebenso */
+  if (u.cre && u.ic === 'wisp') return null;
+  const nm = TRK_NAME.find(([re]) => re.test(u.n));
+  if (nm) return nm[1];
   const b = bodyOf(t);
   if (b === 'cannon' || b === 'balli' || b === 'cata') return 'wheel';
   if (b === 'cav') return /wagen/i.test(u.n) ? 'chariot' : 'hoof';
@@ -66230,13 +66304,12 @@ function renderTabs(B, op) {
     grH = B && S.step === 'build' && S.btab === 'gear' ? (typeof campPanel === 'function' ? tafel('Armeelager', campPanel) : '') : '',
     /* Reiter „Magie“ (42-magie.js, seit 12.12.): Arkan + Element-Steine → Spruchrolle oder Bannstein */
     mgH = B && S.step === 'build' && S.btab === 'magie' && typeof magiePanel === 'function' ? tafel('Magie', magiePanel) : '',
-    /* gelbe Zahl am Armeelager: Gegenstände im Lager und Charaktere ohne Regiment */
+    /* nur, was ein Tipp jetzt wirklich baut (42-reiter-zahl.js) */
     TN = {
-      units: op.length,
+      units: rzTruppen(op),
       ench: nReady(enH),
-      /* gelbe Zahl an Magie: Arkan im Lager */
-      magie: typeof isArkan === 'function' ? S.stash.filter(isArkan).length : 0,
-      gear: S.stash.filter(x => x.type === 'rel').length + allCh().filter(ch => !CHR[ch.c].free && !chHost(ch)).length
+      magie: rzMagie(),
+      gear: rzLager()
     };
   $('btabs').innerHTML =
     S.step === 'build'
@@ -66329,6 +66402,38 @@ function render0() {
   $('bench').innerHTML = S.units.length
     ? `<div class="abtw">${abT()}</div>` + S.units.map(u => urow(u, bRow)).join('')
     : '<p class="note">Noch keine Einheiten. Wähle zwei Lagersteine und baue eine.</p>';
+}
+
+/* Autobattler · Gelbe Zahl an den Reitern des Bauens (Florens, 12.12.: „Nur gelben Zähler anzeigen, wenn wirklich was
+   gebaut werden kann“). Gezählt wird nur, was jetzt ein Tipp wirklich tut:
+   · Truppen: Einträge der Bauliste, die nicht gesperrt sind (fehlender Stein, Stern, Heer-Regel),
+   · Magie: Arkan im Lager, aber nur, wenn auch ein Element-Stein da ist (ohne ihn bleibt der Bannkreis leer),
+   · Armeelager: Gegenstände, für die ein Träger einen freien passenden Platz hat, und Charaktere ohne Regiment,
+     wenn ein Regiment frei ist.
+   Alchemie zählt weiter ihre bereiten Rezepte (enchPanel). Benutzt von renderTabs (42-panels.js). */
+
+/* ein Eintrag der Bauliste (HTML) ist gesperrt */
+const RZSPERRE = /\sdisabled[\s>]|aria-disabled="true"|class="[^"]*\b(nostone|bwlock|hslock)\b/;
+const rzTruppen = op => op.filter(h => !RZSPERRE.test(h.slice(0, h.indexOf('>') + 1))).length;
+
+function rzMagie() {
+  if (typeof isArkan !== 'function' || !S.stash.some(isElSt)) return 0;
+  return S.stash.filter(isArkan).length;
+}
+
+/* Träger im Heer: Regimenter (ohne Lager) und ihre Charaktere sowie Charaktere in Reserve mit Plätzen */
+function rzTraeger() {
+  const L = S.units.filter(u => !isK(u));
+  for (const ch of allCh()) if (CHR[ch.c] && !CHR[ch.c].free) L.push(ch);
+  return L;
+}
+function rzLager() {
+  const T = rzTraeger(),
+    frei = sl => T.some(o => slotsOf(o).includes(sl) && !eqOf(o)[sl]);
+  const it = S.stash.filter(x => x.type === 'rel' && RELI[x.r] && frei(slotOf(x.r))).length,
+    offen = S.units.some(u => !isK(u) && !u.ch),
+    ch = offen ? allCh().filter(ch => !CHR[ch.c].free && !chHost(ch)).length : 0;
+  return it + ch;
 }
 
 /* Autobattler · Teil von 42-panels.js (Umbau Stufe 6, claude/umbau-stufe-6.md) */
@@ -66636,6 +66741,7 @@ foesHTML = huelle('foesHTML', foesHTML, function (weiter, ...a) {
 });
 /* Spieloptionen: Zeile „Draft (Test)“ */
 function drfRow() {
+  if (!TESTORT) return '';
   return `<div class="cfgr"><span class="lbl">Draft (Test)</span>${DRF.arten
     .map(v => `<button class="fch${DRF.art === v ? ' on' : ''}" data-a="suDrf" data-v="${v}">${DRFN[v]}</button>`)
     .join('')}</div>${DRF.art ? `<p class="note">${DRFD[DRF.art]}</p>` : ''}`;
@@ -67557,8 +67663,8 @@ function alUnit(u, selSl, selCh, selIt, freeN) {
     head = `<div class="alh"><span class="ti">${tokSVG(u.t, 0, u.s, u.ench || u.el)}</span><span class="aln"><strong>${uname(u.t, u.el)}</strong>${rank}${typeof bewMark === 'function' ? bewMark(u) : ''}</span>${typeof roleTag === 'function' ? roleTag(u.t) : ''}${u.pos ? '<span class="alf">Feld</span>' : ''}<button class="almore kopf${open ? ' on' : ''}" data-a="alMore" data-v="${u.uid}" aria-expanded="${open}" title="${open ? 'weniger' : 'mehr: Regeln, Charakter, Plätze'}" aria-label="${open ? 'weniger' : 'mehr'}">${open ? '▴' : '▾'}</button></div>`,
     /* „Charakter zuweisen“: groß, wenn einer gewählt ist; klein, solange einer im Stab wartet */
     addCh = !ch && lead && (selCh || freeN) ? `<button class="almc add${selCh ? ' ctgt' : ''}" data-a="alCh" data-v="${u.uid}" title="Charakter zuweisen" aria-label="Charakter zuweisen"><span class="alplus">＋♛</span><span class="alt">${selCh ? 'zuweisen' : 'Charakter'}</span></button>` : '',
-    mini = `<div class="almr">${ch ? `<button class="almc" data-a="alMore" data-v="${u.uid}" title="${esc(CHR[ch.c].n)}"><span class="ti">${chSVG(ch.c, 0, ch.id)}</span>${CHR[ch.c].free ? `<b>${CHR[ch.c].n}</b>` : ''}</button>${CHR[ch.c].free ? '' : SLC.map(sl => alMini(ch, sl, selSl)).join('')}<i class="alsep"></i>` : addCh}${slotsOf(u).map(sl => alMini(u, sl, selSl)).join('')}</div>`,
-    full = `<div class="alx">${alRules(u)}${ch ? `<div class="alch on">${alChHead(ch)}<button class="gx" data-a="alDet" data-v="${ch.id}" aria-label="zurück in den Stab" title="zurück in den Stab">✕</button></div>${CHR[ch.c].free ? '' : `<div class="gslots alcs">${SLC.map(sl => alSlot(ch, sl, selSl)).join('')}</div>`}` : addCh}<div class="gslots">${slotsOf(u).map(sl => alSlot(u, sl, selSl)).join('')}</div>${alDisBtn(u)}</div>`;
+    mini = `<div class="almr">${ch ? `<button class="almc" data-a="alMore" data-v="${u.uid}" title="${esc(CHR[ch.c].n)}"><span class="ti">${chSVG(ch.c, 0, ch.id)}</span>${CHR[ch.c].free ? `<b>${CHR[ch.c].n}</b>` : ''}</button>${CHR[ch.c].free ? '' : slotsOf(ch).map(sl => alMini(ch, sl, selSl)).join('')}<i class="alsep"></i>` : addCh}${slotsOf(u).map(sl => alMini(u, sl, selSl)).join('')}</div>`,
+    full = `<div class="alx">${alRules(u)}${ch ? `<div class="alch on">${alChHead(ch)}<button class="gx" data-a="alDet" data-v="${ch.id}" aria-label="zurück in den Stab" title="zurück in den Stab">✕</button></div>${CHR[ch.c].free ? '' : `<div class="gslots alcs">${slotsOf(ch).map(sl => alSlot(ch, sl, selSl)).join('')}</div>`}` : addCh}<div class="gslots">${slotsOf(u).map(sl => alSlot(u, sl, selSl)).join('')}</div>${alDisBtn(u)}</div>`;
   return `<div data-u="${u.uid}" class="alr${u.pos ? ' onf' : ''}${open ? ' open' : ''} ro-${typeof roleOf === 'function' ? roleOf(u) || 'x' : 'x'} st${u.s || 1}">${head}${alVals(u)}${alPrev(u, selCh, selIt, selSl)}${open ? full : mini}</div>`;
 }
 function campPanel() {
@@ -67568,8 +67674,9 @@ function campPanel() {
     us = S.units.filter(u => u && U[u.t] && !isK(u)),
     chs = allCh().filter(ch => ch && CHR[ch.c]),
     free = chs.filter(ch => !chHost(ch)),
-    /* Gegenstände im Lager, nach Platz geordnet */
-    grp = [...SLU, ...SLC]
+    /* Gegenstände im Lager, nach Platz geordnet; zuletzt Spruchrollen und Bannsteine (Platz „Zauber“, 18-magie.js –
+       Florens, 12.12.: „Sprüche und Wesen ins Lager“; Magier-Charaktere zeigen den Platz über slotsOf) */
+    grp = [...new Set([...SLU, ...SLC, 'm'])]
       .map(sl => {
         const L = its.filter(([st]) => slotOf(st.r) === sl);
         return L.map(
@@ -67582,7 +67689,7 @@ function campPanel() {
     stab = free
       .map(
         ch =>
-          `<div class="alr als${S.selC === ch.id ? ' sel' : ''}"><button class="alch pick" data-a="alSel" data-v="${ch.id}">${alChHead(ch)}<span class="alpk">${S.selC === ch.id ? 'gewählt' : 'wählen'}</span></button>${CHR[ch.c].free ? '' : `<div class="almr">${SLC.map(sl => alMini(ch, sl, selSl)).join('')}</div>`}<details class="chd"><summary>Wirkung</summary>${chExplain(ch.c, ch.q)}</details></div>`
+          `<div class="alr als${S.selC === ch.id ? ' sel' : ''}"><button class="alch pick" data-a="alSel" data-v="${ch.id}">${alChHead(ch)}<span class="alpk">${S.selC === ch.id ? 'gewählt' : 'wählen'}</span></button>${CHR[ch.c].free ? '' : `<div class="almr">${slotsOf(ch).map(sl => alMini(ch, sl, selSl)).join('')}</div>`}<details class="chd"><summary>Wirkung</summary>${chExplain(ch.c, ch.q)}</details></div>`
       )
       .join(''),
     onF = us.filter(u => u.pos).length,
@@ -68508,7 +68615,7 @@ function rulesHTML() {
             `<b>Die genaue Mischung zählt:</b> welche Steine liegen und wie viele von jeder Sorte, nicht die Reihenfolge. Der häufigste Stein bestimmt die Wirkung, der zweite gibt eine Beiwirkung dazu, die Zahl der Steine die Größe – ein Stein trifft ein Ziel, mehr Steine einen größeren Kreis. Bei Gleichstand führt der seltene Stein. Bessere Steine machen den Spruch stärker.`,
             `<b>Meistersprüche:</b> ${Object.keys(MEISTER).length} ganz bestimmte Mischungen ergeben Sprüche mit eigenem Namen und eigener Wirkung, eine Seltenheit höher. Sie stehen nirgends.`,
             `<b>Fehlschlag:</b> ${MAGIE.gegen.map(p => `${EL[p[0]].n} und ${EL[p[1]].n}`).join(', ')} stoßen sich ab. Liegen beide im Kreis, verpufft alles – nur Meistersprüche halten solche Steine zusammen. Beim Rufen antwortet ein Wesen nur auf einen einzelnen Stein (jedes Element hat sein Wesen, auch die seltenen: ${['l', 'z', 'y', 'x', 'g', 't', 'v', 'c', 'a'].map(e => (CREC[e + '2'] ? `${EL[e].n} ${U[CREC[e + '2']].n}` : '')).filter(Boolean).join(', ')}) oder auf die Steine seines Rezepts; sonst verpufft der Ruf. Der Kreis merkt sich jede Mischung, ob gelungen oder nicht, und nennt sie beim nächsten Mal vorher.`,
-            `<b>In der Schlacht:</b> Eine ${MGART.s} wirkt ab Sekunde ${MAGIE.start} von selbst auf Feinde in ${MAGIE.reich} Schritt – einmal, ab Arkan-Güte 4 zweimal, bei Güte 6 dreimal, mit ${MAGIE.cd} s Pause dazwischen. Ein ${MGART.r} ruft ab Sekunde ${MAGIE.ruf} sein Wesen neben den Magier; es kämpft diese Schlacht mit und geht danach wieder. Spruchrollen und Bannsteine werden nicht verbraucht: Sie bleiben am Magier und wirken in jeder Schlacht neu. Auch die KI-Heere rüsten ihre Magier so aus.`,
+            `<b>In der Schlacht:</b> Eine ${MGART.s} wirkt ab Sekunde ${MAGIE.start} von selbst auf Feinde in ${MAGIE.reich} Schritt – mehrmals je Schlacht: ${[1, 2, 4, 6].map(q => `Arkan-Güte ${q} ${MAGIE.wurf(q)}-mal`).join(', ')}, mit ${MAGIE.cd} s Pause dazwischen (große Sprüche etwas länger). Ein ${MGART.r} ruft ab Sekunde ${MAGIE.ruf} sein Wesen neben den Magier; es kämpft diese Schlacht mit und geht danach wieder. Spruchrollen und Bannsteine werden nicht verbraucht: Sie bleiben am Magier und wirken in jeder Schlacht neu. Auch die KI-Heere rüsten ihre Magier so aus.`,
             `<b>Nur Magier</b> tragen Spruchrollen und Bannsteine: Charaktere der Klasse Magier und Regimenter mit der Rolle Magier. Sie haben dafür den Platz ✶ Zauber.`
           ])
         )
@@ -69739,8 +69846,10 @@ function bsLog(fi) {
 
 /* Kopf einer Seite: Moral, Gesamtstärke, Regimenter */
 function bsHead(s, fr, f0, name) {
-  const cur = fr.us.filter(o => o.side === s),
-    st0 = f0.us.filter(o => o.side === s),
+  /* nur Regimenter vom Schlachtbeginn: gerufene Wesen, Spiegelbilder und Rattenfluten zählen nicht mit (sonst „14 von 8“) */
+  const st0 = f0.us.filter(o => o.side === s),
+    ids0 = new Set(st0.map(o => o.id)),
+    cur = fr.us.filter(o => o.side === s && ids0.has(o.id)),
     hp = cur.reduce((a, o) => a + o.hp, 0),
     hp0 = st0.reduce((a, o) => a + o.max, 0) || 1,
     m = Math.round(fr.mor[s]),
@@ -76889,7 +76998,7 @@ if (typeof dpPut === 'function') {
 const START = { v: 'title' }; /* title | mode | setup (47-setup.js) | log | lb | quit | '' (im Spiel) */
 /* Startbildschirm: Titel und Hauptmenü auf einer Seite über dem gezeichneten Heerlager (47-start-bg.js) */
 const startHome = () => `<div class="sth">
-    <header class="sth-title"><h1>Die Kampagne</h1><p>Sieben Völker · ein Feldzug</p></header>
+    <header class="sth-title"><h1>Die Kampagne</h1><p>${['Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn'][FK.length - 5] || FK.length} Völker · ein Feldzug</p></header>
     <nav class="sth-menu">
       ${startCont()}
       <button class="btn ${saveInfo() ? '' : 'main '}stbig" data-a="stSP">⚔ ${saveInfo() ? 'Neuer Feldzug' : 'Einzelspiel'}<small>${saveInfo() ? 'Ersetzt den gespeicherten, sobald du ein Volk wählst' : 'Gegen KI-Heere, Feldzug selbst einrichten'}</small></button>
@@ -77061,8 +77170,8 @@ function setupPage() {
       ${typeof REKO !== 'undefined' ? `${row('Rekruten', chips('suR', REKOPT, v => v === (c.rek || 0), v => REKO.lv[v].n))}<p class="note">${REKO.lv[c.rek || 0].d}</p>` : ''}
       ${row('Völker', chips('suF', FK, v => c.facs.includes(v), v => FAC[v].n))}
       <div class="suseats">${seats}</div>
-      ${row('Karten (Test)', chips('suK4', ['normal', '4x'], v => (v === '4x') === KGR.an, v => (v === '4x' ? '4× groß' : 'normal')))}
-      ${KGR.an ? '<p class="note">Test: jede Schlacht auf einer großen Karte mit vierfacher Fläche; die Aufstellung bleibt so tief wie sonst.</p>' : ''}
+      ${TESTORT ? row('Karten (Test)', chips('suK4', ['normal', '4x'], v => (v === '4x') === KGR.an, v => (v === '4x' ? '4× groß' : 'normal'))) : ''}
+      ${TESTORT && KGR.an ? '<p class="note">Test: jede Schlacht auf einer großen Karte mit vierfacher Fläche; die Aufstellung bleibt so tief wie sonst.</p>' : ''}
     </div>
     <button class="btn main stbig" data-a="suGo">Weiter: Volk wählen<small>${c.n} Heere · ${c.lives} Leben${c.rek && typeof REKO !== 'undefined' ? ` · Rekruten: ${REKO.lv[c.rek].n}` : ''} · Gegner: ${seatSum(c)}${KGR.an ? ' · Karten 4×' : ''}</small></button></div>`;
 }
@@ -81191,7 +81300,10 @@ RF('gUR', (g, r, s, fr) => {
    gsoloModel(o, ms, seen) stellt solche Einzelmodelle wie ein Regiment mit einem Mann auf die Bühne (gfxModels aus
    48-gfx-units.js, Figur aus 48-gfx-figures/-rare/-neutral/-volk-neu): gleiches Gleiten, Schritt- und Kampfbilder,
    Gefallene am Boden. Die Marke wird zum Abzeichen (Klasse gmon). Größe: Körper ≈ GSOLO.k × Halbmesser der Marke. */
-const GSOLO = { k: 0.8 };
+/* gross: Beschwörungen (Elementarwesen) als Pixel-Figur größer – ihr Atlas (we) ist im Maßstab des Fußvolks gezeichnet,
+   auf dem Feld waren sie kaum zu sehen (Florens, 12.12.: „Wesen ohne Modell“). Große Gestalten (Bezug ≥ 17: Golems,
+   Riesen, Drachen) etwas weniger. Wirkt nur auf das Bild, nicht auf die Regeln. */
+const GSOLO = { k: 0.8, gross: bez => (bez >= 17 ? 1.3 : 1.8) };
 function gsoloModel(o, ms, seen) {
   /* Beschwörungen (U[t].cre) nur, wenn ihre Pixel-Figur geladen ist – sonst malt sie gmonModel (48-gfx-monsters.js) */
   if (!gfxUnitsOn() || !U[o.t] || U[o.t].king || !o.r || (U[o.t].cre && !gsoloPixel(o))) return false;
@@ -81199,7 +81311,8 @@ function gsoloModel(o, ms, seen) {
     /* Figurgröße sz = Zellbreite × 0,8 (große Klassen, gfxModels); der Körper misst sz/2 im Halbmesser */
     const s = (o.r * GSOLO.k * 2) / 0.8,
       deg = ((o.fa ?? (o.side ? Math.PI / 2 : -Math.PI / 2)) * 180) / Math.PI + 90;
-    gfxModels({ ...o, w: s, d: s, f: 1, rk: 1, n: 1, fm: 'line', solo: 1 }, deg, ms, seen);
+    const F = U[o.t].cre && gsoloPixel(o) ? pxFrames(o.t, o.side === 1 ? 1 : 0) : null;
+    gfxModels({ ...o, w: s, d: s, f: 1, rk: 1, n: 1, fm: 'line', solo: 1, gross: F ? GSOLO.gross(F.bez) : 1 }, deg, ms, seen);
     return true;
   } catch (e) {
     console.warn('Einzelfigur fehlgeschlagen', o.t, e);
@@ -81309,7 +81422,7 @@ function gfxModels(o, deg, ms, seen) {
     sx = (GFX.app.screen.width || 1) / GW,
     /* im Keil stehen Reiter versetzt dicht hintereinander: Größe nach der Breite, damit sie nicht schrumpfen */
     /* Einzelmodell als Pixel-Figur: fester Maßstab statt der Markengröße (pxSoloSz, 48-gfx-pixel.js) */
-    sz = o.solo && F.px ? pxSoloSz(F) : Math.max(1.6 / sx, ((o.fm === 'wedge' ? cw : Math.min(cw, chh)) / skSp(o.t, o.fm)) * (big ? 0.8 : 0.74)),
+    sz = o.solo && F.px ? pxSoloSz(F) * (o.gross || 1) : Math.max(1.6 / sx, ((o.fm === 'wedge' ? cw : Math.min(cw, chh)) / skSp(o.t, o.fm)) * (big ? 0.8 : 0.74)),
     w = wpnOf(o.t),
     side = o.side === 1 ? 1 : 0,
     loose = o.fm === 'skirm' || o.fm === 'horde',
@@ -86442,6 +86555,113 @@ if (typeof document !== 'undefined' && typeof SERVER === 'undefined') {
       const w = $('tree').clientWidth;
       if (w && Math.abs(w - TREE.w) > 4) treeRender();
     }).observe($('tree'));
+}
+
+/* Autobattler · Charaktere auf der Armeeliste (Florens, 12.12.: „Charaktere möglich auf der Merkliste“).
+   Wie die Lesezeichen der Einheiten (49-tree.js), aber für Charaktere des eigenen Volkes: Unter dem Einheitenbaum steht
+   die Liste der Charaktere mit Rezept und Knopf „Auf die Armeeliste“. Gemerkte Charaktere
+   · stehen im Überblick der Armeeliste (marksHTML) mit den fehlenden Steinen,
+   · markieren diese Steine im Draft (markNeeds),
+   · sind in „Jetzt möglich“ als vorgemerkt hervorgehoben (bpChars, Klasse bm).
+   Angeworben (im Heer) ist das Lesezeichen erfüllt; es bleibt stehen, bis man es entfernt.
+   Speicher: S.markC (Liste der Charakter-Schlüssel), je Feldzug wie S.marks. */
+const mcList = () => (S ? (S.markC = S.markC || []) : []);
+const mcHat = c => mcList().includes(c);
+function mcSet(c, an) {
+  const L = mcList(),
+    i = L.indexOf(c);
+  if (an && i < 0 && CHR[c]) L.push(c);
+  if (!an && i >= 0) L.splice(i, 1);
+}
+/* Charaktere eines Volkes, die man anwerben kann (ohne Feldhauptmann) */
+const mcVolk = f => Object.keys(CHR).filter(c => CHR[c].fac === f && !CHR[c].free && (CHR[c].need || []).length);
+/* fehlende Steine eines Charakters: {Rohstoff: Anzahl} (Element-Steine zählen nicht, wie chAuto) */
+function mcFehlt(c) {
+  const L = {};
+  for (const st of S.stash || []) if (st.type === 'st' && RES[st.k] && !RES[st.k].el) L[st.k] = (L[st.k] || 0) + 1;
+  const miss = {};
+  for (const k of CHR[c].need) {
+    if (L[k] > 0) L[k]--;
+    else miss[k] = (miss[k] || 0) + 1;
+  }
+  return miss;
+}
+const mcImHeer = c => allCh().some(ch => ch.c === c);
+/* Karte im Überblick: wie eine Einheiten-Karte (.mk) */
+function mcKarte(c) {
+  const C = CHR[c],
+    da = mcImHeer(c),
+    ms = Object.entries(mcFehlt(c));
+  return `<span class="mk mkc${da ? ' ok' : !ms.length ? ' go' : ''}"><span class="mkh"><b>${bmSVG()} ${C.n}</b> <small>${RKN[C.rk]}</small><em class="mkp">${da ? 'im Heer ✓' : ms.length ? 'Charakter' : 'bereit'}</em></span>${
+    da
+      ? ''
+      : ms.length
+        ? `<span class="mkm">fehlt: ${ms.map(([k, n]) => `<span class="mkr"><i style="--c:${RES[k].c}"></i>${n > 1 ? n + '× ' : ''}${RES[k].n}</span>`).join('')}</span>`
+        : `<span class="mkn">➜ als Nächstes: <u>${C.n}</u> anwerben</span>`
+  }</span>`;
+}
+/* Liste unter dem Einheitenbaum (nur eigenes Volk im Feldzug) */
+function mcBaum(f) {
+  if (!S || S.fac !== f) return '';
+  const L = mcVolk(f);
+  if (!L.length) return '';
+  return `<div class="tchars"><h4>Charaktere</h4>${L.map(c => {
+    const C = CHR[c],
+      an = mcHat(c);
+    return `<div class="tchr${an ? ' bm' : ''}"><span class="ti">${chSVG(c)}</span><span class="tchn"><b>${C.n}</b> <small>${RKN[C.rk]}</small><small>Rezept: ${C.need.map(k => RES[k].n).join(' + ')}</small></span><button class="btn bmbtn${an ? ' on' : ''}" data-tcm="${c}">${bmSVG()} ${an ? 'Gemerkt ✓' : 'Merken'}</button></div>`;
+  }).join('')}</div>`;
+}
+
+{
+  /* Überblick: Einheiten-Karten, danach die Charaktere */
+  marksHTML = huelle('marksHTML', marksHTML, function (weiter) {
+    const h = weiter();
+    if (!S || !S.fac) return h;
+    const L = mcList().filter(c => CHR[c] && CHR[c].fac === S.fac);
+    if (!L.length) return h;
+    const leer = /class="mk0"/.test(h);
+    return (leer ? '' : h) + L.map(mcKarte).join('');
+  });
+  /* Draft: fehlende Steine der gemerkten Charaktere mit markieren */
+  markNeeds = huelle('markNeeds', markNeeds, function (weiter) {
+    const L = weiter();
+    if (!S || !S.fac) return L;
+    for (const c of mcList()) if (CHR[c] && CHR[c].fac === S.fac && !mcImHeer(c)) L.push({ t: c, miss: mcFehlt(c) });
+    return L;
+  });
+  /* „Jetzt möglich“: vorgemerkte Charaktere hervorheben (wie Einheiten auf dem Bauweg) */
+  bpChars = huelle('bpChars', bpChars, function (weiter) {
+    return weiter().map(h => {
+      const m = /data-v="([^"|]+)\|auto"/.exec(h);
+      return m && mcHat(m[1]) ? h.replace('class="opt bopt bchr', 'class="opt bopt bchr bm') : h;
+    });
+  });
+  /* Einheitenbaum: Liste der Charaktere anhängen (ersetzt eine schon stehende). 49-tree.js ruft treeRender teils über
+     den Namen (Hülle greift), teils über früh gemerkte Verweise (toggle, menu) – dafür eigene Anmeldungen unten */
+  const mcAnhaengen = () => {
+    const box = typeof document !== 'undefined' && $('tree');
+    if (!box || !box.querySelector || !$('treeD') || !$('treeD').open) return;
+    const alt = box.querySelector('.tchars');
+    if (alt) alt.remove();
+    box.insertAdjacentHTML('beforeend', mcBaum(TREE.f));
+  };
+  treeRender = huelle('treeRender', treeRender, function (weiter) {
+    weiter();
+    mcAnhaengen();
+  });
+  hookOn('menu', mcAnhaengen);
+  if (typeof document !== 'undefined' && typeof SERVER === 'undefined' && $('treeD') && $('treeD').addEventListener)
+    $('treeD').addEventListener('toggle', mcAnhaengen);
+  if (typeof document !== 'undefined' && typeof SERVER === 'undefined' && $('tree') && $('tree').addEventListener)
+    $('tree').addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('[data-tcm]');
+      if (!b) return;
+      mcSet(b.dataset.tcm, !mcHat(b.dataset.tcm));
+      const sy = window.scrollY;
+      if (S && S.fac) render();
+      treeRender();
+      window.scrollTo(0, sy);
+    });
 }
 
 /* Autobattler · Glückwunsch-Fenster für ein geschmiedetes Rezept-Artefakt (17-secret.js)

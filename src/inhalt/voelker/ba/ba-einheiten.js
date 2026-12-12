@@ -5,7 +5,7 @@
    waffe (Figur), eigen (eigene Fähigkeit der Kombination, für die Regeln), bild (Wappenbild), gabe und beiname (seltene).
    Balance ändern = die Zahl in der Zeile ändern. Danach: node tools/volk-export.js und node tools/golden.js > tests/golden/basis.txt */
 regEinheiten('ba', {
-  volk: { n: 'Barbaren', d: 'Raubzüge, Bestien und Raserei. Wenig Rüstung, viel Wucht.', dis: -1 },
+  volk: { n: 'Barbaren', d: 'Raubzüge, Bestien und Raserei: Berserker, Steppenreiter, Kriegshunde und Bären, dazu Schildwälle aus Eiche und Adlerreiter. Wenig Rüstung, viel Wucht.', dis: -1 },
   /* Grundeinheiten: r = Rezept (zwei Rohstoffe) */
   grund: {
     bAX: { r: 'ee', role: 'linie', fm: 'line', n: 'Axtkrieger', fac: 'ba', tier: 1, hp: 31, atk: 7, arm: 1, ini: 4, val: 3, spd: 4.5, cls: 'foot', tr: 45, rk: 5, sym: 'u-axe', meta: ['drill'], br: 1, lpm: 0.69, den: 2, dis: 4, wp: 'axe', bd: 'inf' },

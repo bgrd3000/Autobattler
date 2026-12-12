@@ -20,7 +20,7 @@ const DRF = {
   pile: { n: 3, ki: 1.8 }
 };
 /* aktive Form für einen neuen Draft: nur im Einzelspiel */
-const drfArt = () => (typeof S !== 'undefined' && S && !S.mp && DRF.arten.includes(DRF.art) ? DRF.art : ''),
+const drfArt = () => (TESTORT && typeof S !== 'undefined' && S && !S.mp && DRF.arten.includes(DRF.art) ? DRF.art : ''),
   drfAn = () => !!(typeof S !== 'undefined' && S && S.dr && S.dr.f);
 function drfSet(a, merken = true) {
   DRF.art = DRF.arten.includes(a) ? a : '';

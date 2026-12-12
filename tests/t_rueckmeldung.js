@@ -1,0 +1,51 @@
+// Florens' Rückmeldungen zu 0.25.1 (12.12.): Zähler an den Reitern, Magie im Armeelager, Charaktere auf der
+// Armeeliste, Spuren, Seitenleiste ohne gerufene Wesen, Testschalter nur im Test
+{
+  const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; } else console.log('ok', m); };
+  const LS = {};
+  globalThis.localStorage = { getItem: k => (k in LS ? LS[k] : null), setItem: (k, v) => { LS[k] = String(v); }, removeItem: k => delete LS[k] };
+  const KK = e => Object.keys(RES).find(k => RES[k].el === e);
+  const st = (k, q) => ({ type: 'st', k, q });
+  newRun();
+  setFac('de');
+  S.stash = [];
+  /* gelbe Zahl Truppen: gesperrte Einträge zählen nicht */
+  chk(rzTruppen(['<div class="opt bopt hslock" aria-disabled="true">x</div>', '<button class="opt nostone" data-a="pku">y</button>', '<button class="opt" data-a="pku" disabled>z</button>', '<div class="opt bopt" data-a="pkb">ok</div>']) === 1, 'Truppen: nur baubare Einträge zählen');
+  /* Magie: Arkan allein zählt nicht, mit Element-Stein schon */
+  S.stash = [st('a', 2)];
+  chk(rzMagie() === 0, 'Magie: Arkan ohne Element-Stein – keine Zahl');
+  S.stash.push(st(KK('f'), 2));
+  chk(rzMagie() === 1, 'Magie: Arkan und Element-Stein – Zahl 1');
+  /* Armeelager: Spruchrolle ohne Magier zählt nicht, mit Magier schon; sie steht im Regal */
+  const MT = Object.keys(U).find(t => ROLE[t] === 'magier' && U[t].fac === 'de' && U[t].tier === 1),
+    FUSS = Object.keys(U).find(t => U[t].fac === 'de' && U[t].cls === 'foot' && ROLE[t] !== 'magier');
+  S.units = [mk(FUSS)];
+  S.chr = [];
+  const rid = magDef(mgId('r', 3, [st(KK('l'), 3)]));
+  S.stash = [{ type: 'rel', r: rid, q: 3 }];
+  chk(rzLager() === 0, 'Armeelager: Bannstein ohne Magier – keine Zahl');
+  S.units.push(mk(MT));
+  chk(rzLager() === 1, 'Armeelager: Bannstein mit freiem Magier – Zahl 1');
+  S.step = 'build';
+  chk(campPanel().includes('data-a="fitem"') && campPanel().includes(RELI[rid].n), 'Armeelager: Bannstein steht im Regal „Gegenstände im Lager“');
+  /* Charaktere auf der Armeeliste */
+  const C = mcVolk('de')[0];
+  mcSet(C, true);
+  chk(mcHat(C) && markNeeds().some(x => x.t === C) && marksHTML().includes(CHR[C].n), 'Charakter gemerkt: steht im Überblick, fehlende Steine im Draft markiert');
+  S.stash = CHR[C].need.map(k => st(k, 2));
+  chk(Object.keys(mcFehlt(C)).length === 0 && /anwerben/.test(marksHTML()), 'Charakter gemerkt, Steine da: „anwerben“');
+  chk(bpChars().some(h => /bchr bm/.test(h)), 'Jetzt möglich: gemerkter Charakter hervorgehoben');
+  mcSet(C, false);
+  chk(!mcHat(C), 'Charakter von der Liste genommen');
+  /* Spuren */
+  const T = n => Object.keys(U).find(t => U[t].n === n);
+  chk(trkKind(T('Dampfwagen')) === 'wheel' && trkKind(T('Königliche Kanonade')) === 'wheel', 'Spuren: Dampfwagen und Kanonade rollen');
+  chk(trkKind(T('Greifenreiter')) === null && trkKind(T('Moorgeist')) === null && trkKind(T('Feuerelementar')) === null, 'Spuren: Flieger und schwebende Wesen ohne Spur');
+  chk(trkKind(T('Knochenwyrm')) === 'snake' && trkKind(T('Wandelnde Festung')) === 'giant' && trkKind(T('Bronzestiere')) === 'hoof', 'Spuren: Wyrm kriecht, Festung stampft, Stiere mit Hufen');
+  /* Seitenleiste: gerufene Wesen zählen nicht als Regiment */
+  const f0 = { us: [{ id: 1, side: 0, t: FUSS, hp: 10, max: 10 }], mor: [100, 100] },
+    fr = { us: [{ id: 1, side: 0, t: FUSS, hp: 10, max: 10 }, { id: 9, side: 0, t: 'LHI', hp: 50, max: 50 }], mor: [100, 100] };
+  chk(/1 von 1 Regimentern/.test(bsHead(0, fr, f0, 'x')) && /Stärke <b>100 %/.test(bsHead(0, fr, f0, 'x')), 'Seitenleiste: gerufenes Wesen zählt nicht mit (1 von 1, 100 %)');
+  /* Testschalter: im Testlauf ist TESTORT an (Test-Build) */
+  chk(TESTORT === true && /Karten \(Test\)/.test(setupPage()) && /Draft \(Test\)/.test(setupPage()), 'Testschalter im Test-Build sichtbar');
+}

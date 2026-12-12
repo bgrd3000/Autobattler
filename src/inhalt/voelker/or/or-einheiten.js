@@ -5,7 +5,7 @@
    waffe (Figur), eigen (eigene Fähigkeit der Kombination, für die Regeln), bild (Wappenbild), gabe und beiname (seltene).
    Balance ändern = die Zahl in der Zeile ändern. Danach: node tools/volk-export.js und node tools/golden.js > tests/golden/basis.txt */
 regEinheiten('or', {
-  volk: { n: 'Orks', d: 'Ritterheer: Ritter und ihre Knappen, getragen von Fußknechten mit Spieß, Axt und Langbogen. Ritterstand: höchstens ein Ritter je zwei Regimenter Fußvolk, höchstens ein Knappe je Ritter.' },
+  volk: { n: 'Orks', d: 'Ritterheer: Ritter und ihre Knappen, getragen von Fußknechten mit Spieß, Axt und Langbogen, dazu Keiler, Wyvernritter und Speerschleudern. Ritterstand: höchstens ein Ritter je zwei Regimenter Fußvolk, höchstens ein Knappe je Ritter.' },
   /* Grundeinheiten: r = Rezept (zwei Rohstoffe) */
   grund: {
     oBW: { r: 'hn', role: 'schuetzen', fm: 'line', waffe: 'bow', n: 'Langbogenschützen', fac: 'or', tier: 1, hp: 18, atk: 1, arm: 1, ini: 4, val: 2, spd: 4, cls: 'foot', tr: 45, rk: 4, sym: 'u-arrows', meta: ['hunt'], rng: 2.4, volley: 1, vis: 3, lpm: 0.4, dx: 'Ork-Bauern mit Langbögen hinter Pfahlreihen', den: 2, dis: 4 },

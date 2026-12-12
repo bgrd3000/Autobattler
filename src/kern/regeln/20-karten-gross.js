@@ -54,5 +54,5 @@ function kgrSet(an, merken = true) {
     if (q != null) localStorage.setItem(KGR.mem, v ? '1' : '0');
   } catch (e) {}
   /* nur merken: lädt vor 20-world.js/20-karten.js, die großen Karten werden danach gleich richtig gespreizt */
-  KGR.an = !!v;
+  KGR.an = TESTORT && !!v;
 })();

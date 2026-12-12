@@ -9,9 +9,9 @@ const FAC = {},
   FK = [],
   /* Disziplin des Volkes: Zuschlag für alle seine Regimenter (dis im Paket; setDens) */
   FDIS = {},
-  /* Text zur Alchemie in der Volkswahl – bei allen Völkern gleich */
+  /* Text zu den Element-Steinen in der Volkswahl – bei allen Völkern gleich (Stand 0.25.1: Magie-Reiter, Stufe 3) */
   FACEL =
-    'Element-Steine werden in der Alchemie kombiniert – bei allen Völkern gleich. Heraus kommen Elementarwesen, Charaktere oder Gegenstände; was genau, zeigt erst der Versuch.';
+    'Element-Steine braucht jede Stufe-3-Einheit, die Schmiede setzt sie in die freien Plätze eines Gegenstands, und die Magie macht aus Arkan und Element-Steinen Spruchrollen und Bannsteine für die Magier des Heeres – bei allen Völkern gleich. Was genau entsteht, zeigt erst der Versuch.';
 let U = {};
 const RECF = {},
   /* Grundeinheiten: [Volk, Kürzel, Name, Rezept] */

@@ -1,7 +1,7 @@
 /* Autobattler · Magie in der Schlacht (Regeln und Gegenstände: 18-magie.js, Doc claude/magie-reiter.md).
    Ein Magier (Charakter der Klasse Magier oder Regiment mit Rolle Magier) trägt Spruchrolle oder Bannstein auf dem Platz
    „Zauber“. In der Schlacht (Hülle um turnFx):
-   · Spruch: frühestens nach MAGIE.start s, sobald ein Ziel da ist; so oft wie die Güte des Arkans erlaubt, mit MAGIE.cd s Pause.
+   · Spruch: frühestens nach MAGIE.start s, sobald ein Ziel da ist; so oft wie die Güte des Arkans erlaubt (MAGIE.wurf), mit Pause MAGIE.pause.
    · Bannstein: nach MAGIE.ruf s erscheint das Wesen neben dem Magier und kämpft bis zum Ende der Schlacht.
    Trägt ein Charakter den Gegenstand, wirkt er nur, solange der Charakter lebt (chHP), wie die Tränke.
    Wirkungen je Element: MGFX; Meistersprüche: frühere Kräuter-Zauber über ZB (21-zauber.js), neue in MZB.
@@ -255,7 +255,7 @@ function mgWirk(u, us, ev, M) {
   const ok = M.art === 'wesen' ? mgRuf(u, us, ev, M) : M.art === 'meister' ? (MZB[M.k] ? MZB[M.k](u, us, ev, M) : mgKz(u, us, ev, M)) : mgSpruch(u, us, ev, M);
   if (!ok) return;
   M.left--;
-  M.cdT = CTX.t + MAGIE.cd;
+  M.cdT = CTX.t + MAGIE.pause(M);
   /* Schlachtbericht: wie oft gewirkt */
   u.mgN = (u.mgN || 0) + 1;
 }
