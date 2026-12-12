@@ -99,20 +99,41 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
     chk(sichtPunkt(0, 60, 100) && !sichtPunkt(0, 60, 40), 'sichtPunkt: vor dem Hügel ja, dahinter nein');
     chk(!sichtFrei(a, b) && sichtFrei(a, mkB(T.fuss, 1, 100, 100)), 'sichtFrei zwischen zwei Regimentern');
   }
-  // 8. Sichtfeld für die Nebelmaske: Strahlen enden am Hindernis
+  // 8. Sichtfeld für die Nebelmaske: Strahlen enden am Hindernis, Kanten scharf
   {
     neu();
     flaeche(0, 90, GW - 1, 95, i => (CTX.R.ter[i] = TC.forest));
     const a = mkB(T.fuss, 0, 60, 120, -Math.PI / 2);
-    const L = sichtLaengen(sichtStrahlen(a, sichtBlocker([a])));
-    chk(L.length === SICHT.strahlen, `${L.length} Strahlen`);
-    chk(L[0] > 25 && L[0] < 34, `Strahl nach vorn endet kurz hinter dem Waldrand (${L[0]})`);
-    const hinten = L[SICHT.strahlen / 2];
-    chk(Math.abs(hinten - (GH - 120)) < 1, `Strahl nach hinten bis zum Kartenrand (${hinten})`);
+    const bei = (S, w) => { let j = 0, d = 9; S.a.forEach((x, k) => { if (Math.abs(x - w) < d) { d = Math.abs(x - w); j = k; } }); return S.l[j]; };
+    const S1 = sichtStrahlen(a, sichtBlocker([a]));
+    chk(S1.a.length >= SICHT.strahlen, `${S1.a.length} Ecken`);
+    chk([...S1.a].every((x, k) => !k || x > S1.a[k - 1]), 'Winkel aufsteigend');
+    chk(bei(S1, 0) > 22 && bei(S1, 0) < 27, `Strahl nach vorn endet am Waldrand (${bei(S1, 0)})`);
+    chk(Math.abs(bei(S1, Math.PI) - (GH - 120)) < 1, `Strahl nach hinten bis zum Kartenrand (${bei(S1, Math.PI)})`);
+    /* ein Regiment rechts: sein Schatten hat scharfe Kanten (Nachbarecken an der Kante liegen dicht beieinander) */
     const wand1 = mkB(T.fuss, 1, 80, 120, 0);
-    const L2 = sichtLaengen(sichtStrahlen(a, sichtBlocker([a, wand1])));
-    const re = L2[SICHT.strahlen / 4];
+    const S2 = sichtStrahlen(a, sichtBlocker([a, wand1]));
+    const re = bei(S2, Math.PI / 2);
     chk(re > 15 && re < 26, `Strahl nach rechts endet hinter dem Regiment (${re})`);
+    let schaerfe = 9;
+    for (let k = 1; k < S2.a.length; k++) if (Math.abs(S2.l[k] - S2.l[k - 1]) > 10) schaerfe = Math.min(schaerfe, S2.a[k] - S2.a[k - 1]);
+    chk(schaerfe < 0.01, `Schattenkante auf ${(schaerfe * 180 / Math.PI).toFixed(2)}° genau`);
+    chk(S2.a.length < SICHT.strahlen * 3, `nur an Kanten verfeinert (${S2.a.length} Ecken)`);
+    /* Gleiten: Mischung zweier Sichtfelder mit verschiedenen Ecken */
+    const M = fogMisch(S1, S2);
+    chk(M.a.length >= Math.max(S1.a.length, S2.a.length) && Math.abs(fogBei(S1, 0) - bei(S1, 0)) < 0.01, 'Gleiten: gemeinsame Ecken, Längen an den alten Ecken unverändert');
+  }
+  // 8b. Nebelmaske rechnet das Sichtfeld beim Abspielen aus dem gezeigten Schritt (fogPts → sichtStrahlen mit frameR)
+  {
+    const m2 = mkMap(0); mapDims(m2);
+    S.bmap = m2; S.bmods = []; S.fid = 4711; S.wx = 'klar';
+    const fu = (id, side, x, y) => { const o = mkB(T.fuss, side, x, y); return { id, side, t: o.t, x, y, fa: o.fa, w: o.w, d: o.d, r: o.r, hp: o.hp, sg: 0 }; };
+    const fr = { mi: 0, us: [fu(1, 0, 60, 120), fu(2, 1, 60, 30)] };
+    const P = fogPts(fr);
+    chk(P.get(1).sl && P.get(1).sl.a.length >= SICHT.strahlen && !P.has(2), 'fogPts: Sichtfeld je eigenem Regiment');
+    SICHT.on = 0;
+    chk(!fogPts(fr).get(1).sl, 'Schalter aus: Nebelmaske mit alten Kegeln');
+    SICHT.on = 1;
   }
   // 9. Schalter aus: alte Kegel
   {

@@ -17,7 +17,7 @@
      sichtbar(seite, ziel)           sieht diese Seite das Regiment gerade? (nach dem letzten Sichtschritt)
      sichtFrei(a, b)                 freie Sichtlinie zwischen zwei Regimentern (ohne Versteck-Regeln)
      sichtPunkt(seite, x, y, h)      sieht irgendein Regiment der Seite den Punkt (Höhe h über Boden, Standard 1)?
-     sichtStrahlen(o, blk)           Sichtfeld eines Regiments als Strahlenlängen (für die Nebelmaske, 41-sicht.js)
+     sichtStrahlen(o, blk, opt)      Sichtfeld eines Regiments, scharf an Hindernissen (Nebelmaske, 41-sicht.js)
 */
 const SICHT = {
   on: 1,
@@ -36,6 +36,11 @@ const SICHT = {
   /* Strahlen je Regiment für die Nebelmaske; ihr Prüfabstand wächst mit der Entfernung (fern um weit × Abstand) */
   strahlen: 40,
   weit: 0.04,
+  /* Kanten: zwischen Nachbarstrahlen, die mehr als kante Schritt (fern: kanteRel × Abstand) verschieden weit reichen,
+     bis zu tiefe mal teilen */
+  kante: 1.5,
+  kanteRel: 0.03,
+  tiefe: 5,
   /* je Sicht-Punkt über 2: so viele Schritt weiter ins Versteck */
   spaeher: 2
 };
@@ -46,23 +51,24 @@ const SICHTDECKE = (() => {
 })();
 const sichtKoerper = o => SICHT.koerper[o.cls || UB(o).cls] || 1;
 /* Bodenhöhe an einer Stelle (nur Hügel innerhalb der Höhenlinie) */
-function sichtBoden(x, y) {
-  if (!RX()) return 0;
-  const h = CTX.R.hgt[ci(x, y)];
+function sichtBoden(x, y, R) {
+  R = R || (RX() ? CTX.R : null);
+  if (!R) return 0;
+  const h = R.hgt[ci(x, y)];
   return h > 0.5 ? h * SICHT.huegel : 0;
 }
 /* Oberkante eines Regiments (so hoch verdeckt es, bis dahin sieht man es) und seine Augenhöhe (SICHT.auge der Körperhöhe):
    gleich große Regimenter verdecken einander, Größere ragen darüber */
-const sichtKopf = o => sichtBoden(o.x, o.y) + sichtKoerper(o),
-  sichtAuge = o => sichtBoden(o.x, o.y) + sichtKoerper(o) * SICHT.auge;
+const sichtKopf = (o, R) => sichtBoden(o.x, o.y, R) + sichtKoerper(o),
+  sichtAuge = (o, R) => sichtBoden(o.x, o.y, R) + sichtKoerper(o) * SICHT.auge;
 /* Wer verdeckt: lebende Regimenter am Boden; Einzelkämpfer, Plänkler und Flieger nicht */
-function sichtBlocker(us) {
+function sichtBlocker(us, R) {
   const B = [];
   for (const o of us) {
     if (o.hp <= 0 || o.sg || o.cls === 'fly' || UB(o).fly || UB(o).skir) continue;
     const w = (o.w || 2 * o.r || 2) * SICHT.dicht,
       d = o.d || w;
-    B.push({ o, x: o.x, y: o.y, ax: Math.cos(o.fa || 0), ay: Math.sin(o.fa || 0), hw: w / 2, hd: d / 2, rr: Math.hypot(w, d) / 2, top: sichtKopf(o) });
+    B.push({ o, x: o.x, y: o.y, ax: Math.cos(o.fa || 0), ay: Math.sin(o.fa || 0), hw: w / 2, hd: d / 2, rr: Math.hypot(w, d) / 2, top: sichtKopf(o, R) });
   }
   return B;
 }
@@ -200,54 +206,91 @@ function sichtPunkt(seite, x, y, h) {
   }
   return false;
 }
-/* Sichtfeld eines Regiments für die Nebelmaske: SICHT.strahlen Strahlen rundum, Winkel relativ zur Blickrichtung
-   (so dreht die seitliche Aufstellung sie mit, 20-world.js rotRes). Je Strahl die Länge, bis zu der ein stehender
-   Mann (Höhe 1) noch zu sehen wäre – Horizont-Verfahren: steilster Blockwinkel bisher. Kodiert als Zeichenkette
-   (Länge × 2 je Zeichen), damit die Bilder der Schlacht klein bleiben. */
-function sichtStrahlen(o, blk) {
+/* Sichtfeld eines Regiments für die Nebelmaske (41-sicht.js): Strahlen rundum, Winkel relativ zur Blickrichtung.
+   Je Strahl die Länge, bis zu der ein stehender Mann (Höhe 1) noch zu sehen wäre. Scharfe Kanten (Florens, 12.12.:
+   „Die Sichtlinie sollte scharf an den Hindernissen gezeichnet sein.“): Wo zwei Nachbarstrahlen verschieden weit reichen
+   und die Mitte nicht auf der geraden Kante dazwischen liegt, wird geteilt (SICHT.tiefe mal), bis die Schattengrenze auf
+   Bruchteile eines Grads sitzt. Ergebnis { a: Winkel aufsteigend, l: Längen }.
+   Gerechnet wird beim Abspielen, nur für den gezeigten Schritt (nicht in der Simulation): opt.R = Gelände dieses
+   Schritts (frameR), opt.neb = Sichtweite bei Nebelwetter. Ohne opt: Gelände und Wetter der laufenden Schlacht (CTX). */
+function sichtStrahlen(o, blk, opt) {
   /* Felder des Regiments einmal lesen: Regimenter haben viele Formen, Zugriffe in der Schleife wären langsam */
   const K = SICHT.strahlen,
     ox = o.x,
     oy = o.y,
     fa = o.fa || 0,
     fly = UB(o).fly || o.cls === 'fly',
-    eh = sichtAuge(o),
-    neb = CTX && CTX.w === 'nebel' ? visC(o) : 1e9,
+    R0 = (opt && opt.R) || (RX() ? CTX.R : null),
+    eh = sichtAuge(o, R0),
+    neb = opt ? opt.neb || 1e9 : CTX && CTX.w === 'nebel' ? visC(o) : 1e9,
     s0 = Math.max(1, o.r * 0.6),
     near = (blk || []).filter(q => q.o !== o),
-    R = RX() && !fly ? CTX.R : null,
-    BO = R ? sichtBloecke() : null,
+    R = fly ? null : R0,
+    BO = R ? sichtBloecke(R) : null,
     BWs = (GW + 3) >> 2,
-    raus = R ? SICHTDECKE[R.ter[ci(ox, oy)]] > 0 : false;
-  let out = '';
-  for (let k = 0; k < K; k++) {
-    const a = fa + (k * 2 * Math.PI) / K,
+    raus = R ? SICHTDECKE[R.ter[ci(ox, oy)]] > 0 : false,
+    PI2 = 2 * Math.PI;
+  /* ein Strahl im Winkel rel (zur Blickrichtung) */
+  const strahl = rel => {
+    const a = fa + rel,
       cx = Math.cos(a),
       cy = Math.sin(a);
     /* bis zum Kartenrand (im Nebelwetter höchstens visC) */
     const Lm = Math.max(0, Math.min(cx > 1e-9 ? (GW - ox) / cx : cx < -1e-9 ? -ox / cx : 1e9, cy > 1e-9 ? (GH - oy) / cy : cy < -1e-9 ? -oy / cy : 1e9, neb));
-    let L = Lm;
-    if (R) {
-      /* Regimenter auf diesem Strahl: [Anfang, Ende, Steigung des Schattens] */
-      const iv = [];
-      for (const q of near) {
-        const rx = q.x - ox,
-          ry = q.y - oy,
-          along = rx * cx + ry * cy;
-        if (along < -q.rr || along > Lm + q.rr || Math.abs(-rx * cy + ry * cx) > q.rr) continue;
-        const kk = sichtKlipp(q, ox, oy, cx * Lm, cy * Lm);
-        if (!kk) continue;
-        const a0 = Math.max(s0, kk[0] * Lm),
-          a1 = Math.max(a0 + 0.01, kk[1] * Lm),
-          dz = q.top - eh;
-        iv.push([a0, a1, dz > 0 ? dz / a0 : dz / a1]);
-      }
-      if (iv.length > 1) iv.sort((p, q) => p[0] - q[0]);
-      L = sichtMarsch(R.hgt, R.ter, BO, BWs, GW, GH, ox, oy, cx, cy, s0, Lm, eh, iv, raus);
+    if (!R) return Lm;
+    /* Regimenter auf diesem Strahl: [Anfang, Ende, Steigung des Schattens] */
+    const iv = [];
+    for (const q of near) {
+      const rx = q.x - ox,
+        ry = q.y - oy,
+        along = rx * cx + ry * cy;
+      if (along < -q.rr || along > Lm + q.rr || Math.abs(-rx * cy + ry * cx) > q.rr) continue;
+      const kk = sichtKlipp(q, ox, oy, cx * Lm, cy * Lm);
+      if (!kk) continue;
+      const a0 = Math.max(s0, kk[0] * Lm),
+        a1 = Math.max(a0 + 0.01, kk[1] * Lm),
+        dz = q.top - eh;
+      iv.push([a0, a1, dz > 0 ? dz / a0 : dz / a1]);
     }
-    out += String.fromCharCode(Math.max(1, Math.min(60000, Math.round(L * 2))));
+    if (iv.length > 1) iv.sort((p, q) => p[0] - q[0]);
+    return sichtMarsch(R.hgt, R.ter, BO, BWs, GW, GH, ox, oy, cx, cy, s0, Lm, eh, iv, raus);
+  };
+  const A = [],
+    L = [];
+  for (let k = 0; k < K; k++) {
+    A.push((k * PI2) / K);
+    L.push(strahl(A[k]));
   }
-  return out;
+  /* Kanten verfeinern: teilen, solange die Mitte nicht auf der Geraden zwischen den Nachbarn liegt */
+  const kante = SICHT.kante,
+    VA = [],
+    VL = [];
+  const teile = (a, la, b, lb, t) => {
+    const tol = Math.max(kante, SICHT.kanteRel * Math.min(la, lb));
+    if (t <= 0 || Math.abs(la - lb) <= tol) return;
+    const m = (a + b) / 2,
+      lm = strahl(m);
+    /* glatt: die Mitte liegt (fast) auf der geraden Kante zwischen den Nachbarecken – Waldrand, Hügelkante */
+    const px = Math.cos(a) * la,
+      py = Math.sin(a) * la,
+      ex = Math.cos(b) * lb - px,
+      ey = Math.sin(b) * lb - py,
+      dx = Math.cos(m),
+      dy = Math.sin(m),
+      den = dx * ey - dy * ex,
+      sehne = Math.abs(den) > 1e-9 ? (px * ey - py * ex) / den : (la + lb) / 2,
+      glatt = Math.abs(lm - sehne) <= tol;
+    if (!glatt) teile(a, la, m, lm, t - 1);
+    VA.push(m);
+    VL.push(lm);
+    if (!glatt) teile(m, lm, b, lb, t - 1);
+  };
+  for (let k = 0; k < K; k++) {
+    VA.push(A[k]);
+    VL.push(L[k]);
+    teile(A[k], L[k], k + 1 < K ? A[k + 1] : PI2, L[(k + 1) % K], SICHT.tiefe);
+  }
+  return { a: Float32Array.from(VA), l: Float32Array.from(VL) };
 }
 /* ein Strahl der Nebelmaske (aus sichtStrahlen): nur Zahlen und Felder, damit die Schleife schnell übersetzt bleibt.
    Horizont-Verfahren: m = steilster Blockwinkel bisher; ein stehender Mann (Höhe 1) ist sichtbar, solange sein
@@ -259,10 +302,12 @@ function sichtMarsch(HG, TR, BO, BWs, gw, gh, ox, oy, cx, cy, s0, Lm, eh, iv, ra
     D = SICHTDECKE,
     nv = iv.length;
   let m = -1e9,
-    vi = 0;
+    vi = 0,
+    sPrev = s0;
   for (let s = s0; s < Lm; ) {
     while (vi < nv && iv[vi][1] <= s) {
       if (iv[vi][2] > m) m = iv[vi][2];
+      if (iv[vi][1] > sPrev) sPrev = iv[vi][1]; /* Schatten beginnt frühestens am Ende des Regiments */
       vi++;
     }
     const auf = vi < nv && iv[vi][0] <= s; /* auf dem Regiment selbst: sichtbar */
@@ -274,7 +319,7 @@ function sichtMarsch(HG, TR, BO, BWs, gw, gh, ox, oy, cx, cy, s0, Lm, eh, iv, ra
       i = yi * gw + xi,
       hg = HG[i],
       g = hg > 0.5 ? hg * hu : 0;
-    if (!auf && (g + 1 - eh) / s < m - 1e-6) return s;
+    if (!auf && (g + 1 - eh) / s < m - 1e-6) return sichtGenau(HG, TR, gw, gh, ox, oy, cx, cy, sPrev, s, eh, m, hu);
     const dk = D[TR[i]];
     if (raus && dk === 0) raus = false;
     if (!auf) {
@@ -295,15 +340,31 @@ function sichtMarsch(HG, TR, BO, BWs, gw, gh, ox, oy, cx, cy, s0, Lm, eh, iv, ra
         if (l2 < nx) nx = l2;
       }
     }
+    sPrev = s;
     s = nx;
   }
   return Lm;
 }
+/* Schattenanfang zwischen zwei Prüfpunkten genauer suchen (Halbieren, 4 Schritte): ab wo ist ein stehender Mann bei
+   gleichem Blockwinkel m nicht mehr zu sehen? Ohne das sprang die Grenze mit dem Prüfabstand (bis 4 Schritt). */
+function sichtGenau(HG, TR, gw, gh, ox, oy, cx, cy, a, b, eh, m, hu) {
+  for (let k = 0; k < 4; k++) {
+    const s = (a + b) / 2,
+      X = ox + cx * s,
+      Y = oy + cy * s,
+      xi = X < gw ? (X > 0 ? X | 0 : 0) : gw - 1,
+      yi = Y < gh ? (Y > 0 ? Y | 0 : 0) : gh - 1,
+      hg = HG[yi * gw + xi],
+      g = hg > 0.5 ? hg * hu : 0;
+    if ((g + 1 - eh) / s < m - 1e-6) b = s;
+    else a = s;
+  }
+  return b;
+}
 /* Blöcke 4 × 4 Zellen: 1 = darin liegt Hügel oder Deckung. Je Karte einmal, neu, wenn sich das Gelände in der
-   Schlacht ändert (CTX.mods: Wald wächst, Hügel entsteht) */
-function sichtBloecke() {
-  const R = CTX.R,
-    key = (CTX.mods ? CTX.mods.length : 0) + ':' + GW + 'x' + GH;
+   Schlacht ändert (CTX.mods: Wald wächst, Hügel entsteht; beim Abspielen hat jeder Geländestand sein eigenes R) */
+function sichtBloecke(R) {
+  const key = (CTX && CTX.R === R && CTX.mods ? CTX.mods.length : 0) + ':' + GW + 'x' + GH;
   if (R._sb && R._sbk === key) return R._sb;
   const bw = (GW + 3) >> 2,
     bh = (GH + 3) >> 2,
@@ -317,9 +378,5 @@ function sichtBloecke() {
   Object.defineProperty(R, '_sbk', { value: key, writable: true, configurable: true, enumerable: false });
   return B;
 }
-/* Strahlenlängen aus der Zeichenkette (41-sicht.js) */
-function sichtLaengen(sl) {
-  const a = new Float32Array(sl.length);
-  for (let k = 0; k < sl.length; k++) a[k] = sl.charCodeAt(k) / 2;
-  return a;
-}
+/* Sichtweite bei Nebelwetter beim Abspielen (wie visC, ohne Schlachtzustand: Sicht-Wert minus Nebel, ohne Hügel) */
+const sichtNebelW = o => Math.min(95, Math.round(Math.max(8, ((U[o.t] && U[o.t].vis) || 2) * 10 - 10) * 1.8));

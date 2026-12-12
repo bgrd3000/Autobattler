@@ -1,7 +1,7 @@
 /* Messung Sichtlinien (12.12., claude/sichtlinien.md): Rechenzeit und Sicht je Schlacht, Sichtlinien an/aus.
    Je Karte dieselbe gemischte Aufstellung auf beiden Seiten (wie tools/karten4x.js), mehrere Saaten. Gemessen:
-     ms – Rechenzeit je Schlacht ohne Bilder (KI-Schlachten, Balance), msB – mit Bildern (eigene Schlacht, mit
-     Nebelmaske), sicht% – Anteil der Feinde, die Seite 0 im Mittel sieht, erst – Sekunde, ab der Seite 0 den ersten
+     ms – Rechenzeit je Schlacht ohne Bilder (KI-Schlachten, Balance), msB – mit Bildern (eigene Schlacht; die
+     Nebelmaske rechnet ihr Sichtfeld erst beim Abspielen), sicht% – Anteil der Feinde, die Seite 0 im Mittel sieht, erst – Sekunde, ab der Seite 0 den ersten
      Feind sieht, Dauer – Schlachtlänge (s), KB – Größe der Schlachtbilder.
    Aufruf: node tools/sicht.js [saaten=2] [karten=12]   Umgebung: AUS=1 (Sichtlinien aus = alte Kegel), RD (Spielstand),
    GROSS=1 (Test „Karten 4×“) */
