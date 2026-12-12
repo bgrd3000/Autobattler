@@ -208,6 +208,8 @@ function aiBuild(ai, r) {
     }
   }
   if (!AIPAY.on) aiChars(ai, r);
+  /* Magie vor der Schmiede: Arkan + Element-Steine für Magier ohne Zauber-Gegenstand (18-magie-ki.js) */
+  if (typeof aiMagie === 'function') aiMagie(ai, us, r);
   /* Schmiede zuerst: Werkstoff + Element-Steine für freie Plätze der stärksten Regimenter (17-forge.js) */
   aiForge(ai, us, r);
   /* Alchemie: Element-Steine in Dreier- (sonst Zweier-)Gruppen kombinieren; Gegenstände bekommt die stärkste Einheit ohne */

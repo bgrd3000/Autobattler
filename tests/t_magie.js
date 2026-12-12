@@ -22,7 +22,8 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
   chk(Object.keys(MEISTER).every(k => mgWas('s', k).ok && RELI[mgId('s', 5, [...k].map(e => st(KK(e), 3)))]), 'alle ' + Object.keys(MEISTER).length + ' Meistersprüche entstehen');
   chk(Object.keys(MEISTER).every(k => essKey(k) === k && (MZB[k] || ZB[MEISTER[k].kz])), 'Meistersprüche: Schlüssel sortiert, jede Wirkung vorhanden');
   /* Wesen */
-  chk(mgWesen('f') === CREC.f1 && mgWesen('ff') === CREC.f2 && mgWesen('fbz') === CREC.fb && !mgWesen('ra') && !mgWesen('l'), 'Rufen: Grundstein → Stufe 1, Rezepte, sonst Fehlruf');
+  chk(mgWesen('f') === CREC.f1 && mgWesen('ff') === CREC.f2 && mgWesen('fbz') === CREC.fb && !mgWesen('ra') && !mgWesen('rl'), 'Rufen: Grundstein → Stufe 1, Rezepte, sonst Fehlruf');
+  chk(['l', 'z', 'y', 'x', 'g', 't', 'v', 'c', 'a'].every(e => { const t = mgWesen(e); return t && U[t].cre && U[t].tier === 2 && U[t].el === e && typeof PSPR !== 'undefined' ? true : t && U[t].el === e; }) && new Set(['l', 'z', 'y', 'x', 'g', 't', 'v', 'c', 'a'].map(mgWesen)).size === 9, 'jeder seltene Stein ruft sein eigenes Wesen (9 neue)');
   chk(RELI[id('r', 2, 2, 'f')].n === 'Bannstein: Salamander' && !RELI[id('r', 2, 2, 'r', 'a')], 'Bannstein und Fehlruf');
   chk(Object.keys(WESENREZ).every(k => RELI[mgId('r', 3, [...k].map(e => st(KK(e), 2)))]), 'jedes Wesen-Rezept gibt einen Bannstein');
   /* Stärke und Würfe */
@@ -73,19 +74,21 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
 
   /* Schlacht */
   const m = mkMap(0);
-  const lauf = (rid, chItem) => {
+  const lauf = (rid, chItem, A0) => {
     mapDims(m);
-    const A = [0, 1, 2].map(() => Object.assign(mk(FUSS), { pos: { x: 0, y: 0 } })),
+    const A = A0 || [0, 1, 2].map(() => Object.assign(mk(FUSS), { pos: { x: 0, y: 0 } })),
       B = [0, 1, 2, 3].map(() => Object.assign(mk(FUSS), { pos: { x: 0, y: 0 } }));
-    const Mg = Object.assign(mk(MAGT), { pos: { x: 0, y: 0 } });
-    if (chItem) Mg.ch = { id: 991, c: CMA, lv: 3, q: 0, eq: { m: { r: rid, q: 4 } } };
-    else Mg.eq = { m: { r: rid, q: 4 } };
-    A.push(Mg);
+    if (!A0) {
+      const Mg = Object.assign(mk(MAGT), { pos: { x: 0, y: 0 } });
+      if (chItem) Mg.ch = { id: 991, c: CMA, lv: 3, q: 0, eq: { m: { r: rid, q: 4 } } };
+      else Mg.eq = { m: { r: rid, q: 4 } };
+      A.push(Mg);
+    }
     place(A, 0, m);
     place(B, 1, m);
     const r = simulate(A, B, false, null, null, { map: m, w: 'klar', genFree: [0, 0] });
     const evs = r.frames.flatMap(f => f.ev || []).filter(e => e.k === 'zaub' && e.side === 0);
-    return { r, evs };
+    return { r, evs, A };
   };
   const sp = lauf(id('s', 4, 3, 'f', 'f', 'z'));
   chk(sp.evs.filter(e => e.nm === 'Knisternder Feuerkreis').length === 2, 'Spruch wird gewirkt, zweimal bei Arkan Güte 4 (' + sp.evs.length + ')');
@@ -105,12 +108,50 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
     if (!ok) nie.push(e);
   }
   chk(!nie.length, 'jeder Kern wird in der Schlacht gewirkt' + (nie.length ? ' – nie: ' + nie.join(', ') : ''));
-  const neu = ['bvc', 'gv', 'xca', 'yaa'].filter(k => {
-    for (let i = 0; i < 6; i++) if (lauf(mgId('s', 3, [...k].map(e => st(KK(e), 3)))).evs.some(ev => ev.nm === mgMeisterN(k))) return false;
+  const neu = ['bvc', 'gv', 'xca', 'yaa', 'ilgg'].filter(k => {
+    for (let i = 0; i < 6; i++) if (lauf(mgId('s', 5, [...k].map(e => st(KK(e), 3)))).evs.some(ev => ev.nm === mgMeisterN(k))) return false;
     return true;
   });
   chk(!neu.length, 'neue Meistersprüche werden gewirkt' + (neu.length ? ' – nie: ' + neu.join(', ') : ''));
 
+  /* Ruf der Toten: braucht Gefallene – ein Feind liegt schon, ein zweiter steht daneben */
+  {
+    const m = mkMap(0);
+    mapDims(m);
+    CTX = Object.assign(simCtx(m, 'klar', {}), { t: 10 });
+    const mkB = (side, x, y) => { const o = bu(Object.assign(mk('bAX'), { pos: { x, y } }), side, {}); o.x = x; o.y = y; return o; };
+    const a = mkB(0, 60, 80), tot = mkB(1, 62, 86), e = mkB(1, 60, 90);
+    tot.hp = 0;
+    const us = [a, tot, e], ev = [], h0 = e.hp;
+    const M = Object.assign({ n: 'Ruf der Toten' }, RELI[mgId('s', 4, [...'xxgg'].map(x => st(KK(x), 3)))].mag);
+    chk(MZB.xxgg(a, us, ev, M) && e.hp < h0 && ev.some(x => x.nm === 'Ruf der Toten'), 'Ruf der Toten: der Gefallene schlägt auf den Feind (' + Math.round(h0 - e.hp) + ')');
+    const ev2 = [], n0 = us.length;
+    chk(MZB.ilgg(a, us, ev2, Object.assign({}, RELI[mgId('s', 4, [...'ilgg'].map(x => st(KK(x), 3)))].mag)) && us.length === n0 + 1 && us[n0].side === 0 && us[n0].t === e.t && us[n0].hp < us[n0].max, 'Spiegelheer: Spiegelbild des Feindes kämpft für den Zauberer');
+  }
+  /* Florens 12.12.: Bannsteine und Spruchrollen werden nicht verbraucht – in jeder Schlacht wieder */
+  {
+    const r1 = lauf(id('r', 3, 3, 'f', 'f')), A0 = r1.A, Mg = A0[A0.length - 1];
+    const r2 = lauf(null, false, A0);
+    chk(r1.evs.some(e => e.z === 'mgRuf') && Mg.eq.m && r2.evs.some(e => e.z === 'mgRuf'), 'Bannstein bleibt angelegt und ruft in der nächsten Schlacht wieder');
+  }
+  /* KI (18-magie-ki.js): Magier rüsten sich, Fehlschläge vermeidet sie, die Liste des Spielers bleibt unberührt */
+  {
+    const MT = Object.keys(U).find(t => ROLE[t] === 'magier' && !U[t].rare && U[t].tier === 1);
+    S.mgFund = {};
+    const u1 = mk(MT), ai1 = { fac: U[MT].fac, stash: [st('a', 3), ...es(2, 'f', 'f', 'z')], chr: [] };
+    aiMagie(ai1, [u1], 6);
+    chk(u1.eq && u1.eq.m && RELI[u1.eq.m.r].mag.art === 'wesen' && ai1.stash.length === 1 && !Object.keys(S.mgFund).length, 'KI: Magier-Regiment ruft ein Wesen (' + (u1.eq && u1.eq.m && RELI[u1.eq.m.r].n) + ')');
+    const ch = { id: 77, c: CMA, lv: 3, q: 0 }, ai2 = { fac: 'zw', stash: [st('a', 3), ...es(2, 'l', 'd', 'f')], chr: [ch] };
+    aiMagie(ai2, [], 6);
+    chk(ch.eq && ch.eq.m && RELI[ch.eq.m.r].mag.art === 'spruch' && !/Fehl/.test(JSON.stringify(ai2.mgFund)) && Object.values(ai2.mgFund).every(f => f.ok), 'KI: Magier-Charakter schreibt einen Spruch ohne Gegensatz (' + (ch.eq && ch.eq.m && RELI[ch.eq.m.r].n) + ')');
+    const ai3 = { fac: 'zw', stash: [st('a', 3), ...es(2, 'r', 'r', 'y')], chr: [{ id: 78, c: CMA, lv: 3, q: 0 }] };
+    aiMagie(ai3, [], 6);
+    chk(RELI[ai3.chr[0].eq.m.r].n === 'Wurzelgriff', 'KI: Meisterspruch, wenn die Steine da sind');
+    const ai4 = { fac: 'zw', stash: [st('a', 4), ...es(2, 'f')], chr: [{ id: 79, c: CMA, lv: 3, q: 0 }] };
+    aiMagie(ai4, [], 2);
+    chk(!(ai4.chr[0].eq || {}).m && ai4.stash.length === 2, 'KI wartet früh, bis der Arkan voll belegt werden kann');
+    chk(itemVal(st('a', 2), {}, [st(KK('f'), 1)], 'zw') > itemVal(st('a', 2), {}, [], 'zw'), 'Draft: Arkan mit Element-Stein ist mehr wert');
+  }
   /* Reiter Magie (42-magie.js): Kreis füllen, schreiben, Fehlschlag verpufft, Ergebnis und Liste */
   {
     const click = (a, v) => CLICK({ target: { closest: () => ({ dataset: { a, v } }) } });
