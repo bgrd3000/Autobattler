@@ -1,5 +1,5 @@
 /* ═══ Armeebilder je Volk (42-armeebild.js, 12.12.): Pixelbild 480 × 270, scharf vergrößert ═══
-   Volkswahl: schmaler Streifen oben in jeder Karte (randlos bis an den Rahmen), aufgeklappt das ganze Bild.
+   Volkswahl: ganzes Bild oben in jeder Karte (randlos bis an den Rahmen); der schmale Streifen (Teil y) bleibt für andere Stellen.
    Heeresbuch, Seite Heer: das ganze Bild des eigenen Volkes über dem Titel. Handy zuerst (360 px). */
 .armb {
   display: block;
@@ -42,7 +42,22 @@
     max-width: 960px;
   }
 }
-/* Karten oben bündig: ein Knopf mittelt seinen Inhalt sonst senkrecht, die Bildstreifen stünden auf verschiedener Höhe */
+/* Volkswahl (Florens, 12.12., 15:06: „armeebilder größer und kacheln gleich groß“): jede Karte zeigt das ganze Bild
+   (16:9), Kacheln breiter und gleich hoch – Inhalt oben, „Einheiten & Besonderheiten“ unten. Aufgeklappt bleibt
+   die Karte über die ganze Breite. */
+.facs {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+.facs:not(:has(.facc.open)) {
+  grid-auto-rows: 1fr;
+}
 .facs > .facc {
-  align-self: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.facs > .facc > .pinf {
+  margin-top: auto;
+  padding-top: 6px;
+  align-self: flex-start;
 }
