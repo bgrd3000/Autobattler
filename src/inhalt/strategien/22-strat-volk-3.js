@@ -15,7 +15,7 @@ const SVX3 = {
 SV2K.push('gralsritt', 'ernte', 'sonnenaufgang', 'schilf');
 const sv3Leicht = u => ROLE[u.t] === 'leicht' || ROLE[u.t] === 'plaenkler';
 /* Zahl der Regimenter mit Magie-Gegenstand (Spruchrolle oder Bannstein, am Regiment oder an seinem Charakter) */
-const sv3Magier = units => units.filter(u => !U[u.t].king && ROLE[u.t] === 'magier' && mgVon(u)).length;
+const sv3Magier = units => units.filter(u => !U[u.t].king && isMagier(u) && mgVon(u)).length;
 
 Object.assign(STRAT, {
   gralsritt: {

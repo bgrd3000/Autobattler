@@ -234,14 +234,24 @@ function magDesc(id) {
 }
 
 /* ── Wer trägt Magie ───────────────────────────────────────────────────────────────────────────── */
-/* Magier: Charaktere der Klasse Magier (33-klassen.js) oder mit Zauber (bolt, spell), Regimenter mit Rolle Magier */
+/* Magier: Charaktere der Klasse Magier (33-klassen.js) oder mit Zauber (bolt, spell), Regimenter mit Rolle Magier
+   und alles, was aus ihnen kombiniert ist (mgErbt) */
 function isMagier(o) {
   if (!o) return false;
   if (isChr(o)) {
     const C = CHR[o.c];
     return !!C && !C.free && ((typeof klOf === 'function' && klOf(o.c) === 'ma') || !!(C.fx && (C.fx.bolt || C.fx.spell)));
   }
-  return !!(o.t && ROLE[o.t] === 'magier');
+  return !!(o.t && mgErbt(o.t));
+}
+/* Regiment mit Rolle Magier – oder aus einem Magier-Regiment kombiniert bzw. als seltene Form daraus entstanden
+   (Florens, 12.12.: „Einheiten, die aus Magiern kombiniert werden, behalten den Zauber-Slot“): par und src rückwärts */
+const MGERB = {};
+function mgErbt(t) {
+  if (t in MGERB) return MGERB[t];
+  MGERB[t] = false; /* gegen Kreise */
+  const T = U[t];
+  return (MGERB[t] = !!T && (ROLE[t] === 'magier' || [...(T.par || []), ...(T.src || [])].some(p => U[p] && mgErbt(p))));
 }
 const magSlot = o => isMagier(o);
 

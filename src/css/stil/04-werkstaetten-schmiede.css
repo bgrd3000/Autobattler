@@ -16,6 +16,21 @@ body[data-bt='ench'] .tabsc,
 body[data-bt='gear'] .tabsc {
   display: block;
 }
+/* Reiter-Streifen (#tabScene) direkt unter der Reiter-Leiste und von Rand zu Rand (Breite und Versatz: tsBreit in
+   42-tabscene.js; Florens, 12.12.: „Bildleiste in allen Reitern bildschirmbreit“) */
+.flow > #tabScene {
+  order: -3;
+  max-width: none;
+  margin-top: -10px;
+  box-shadow: 0 1px 0 #000a, 0 2px 0 #ffffff14;
+}
+/* in Alchemie, Magie und Armeelager steht in der Tafel #resP nichts mehr (Steine zeigt dort die Werkstatt selbst) –
+   ohne den Streifen bliebe nur ein leerer Rahmen */
+body[data-bt='ench'] #resP,
+body[data-bt='magie'] #resP,
+body[data-bt='gear'] #resP {
+  display: none;
+}
 /* Draft: Steinbruch und Markt (42-markt.js), oben in der Draft-Tafel; am PC hoch wie die Reiter-Streifen */
 .tabsc.dsc {
   display: block;
@@ -503,12 +518,8 @@ body[data-bt='units'] #opts .opt {
   margin: 0;
 }
 /* schmal: jede Stein-Gruppe ist eine Zeile zum seitlichen Wischen – so bleiben Steine, Fassung und der Knopf
-   „Schmieden“ zusammen im Bild. Die Tafel darüber zeigt nur den Bildstreifen (Florens, 12.12.: „Alchemie Bildstreifen
-   ist weg“ – er war hier ganz ausgeblendet) */
+   „Schmieden“ zusammen im Bild. Die Tafel #resP bleibt aus; der Bildstreifen steht seit 12.12. außerhalb, unter den Reitern */
 @media (max-width: 700px) {
-  body[data-bt='ench'] #resP > :not(.tabsc) {
-    display: none;
-  }
   .echoben {
     flex-direction: column;
     max-width: 100%;
