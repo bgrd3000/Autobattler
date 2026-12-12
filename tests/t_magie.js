@@ -75,7 +75,7 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
 
   /* Schlacht */
   const m = mkMap(0);
-  const lauf = (rid, chItem, A0) => {
+  const lauf = (rid, chItem, A0, G) => {
     mapDims(m);
     const A = A0 || [0, 1, 2].map(() => Object.assign(mk(FUSS), { pos: { x: 0, y: 0 } })),
       B = [0, 1, 2, 3].map(() => Object.assign(mk(FUSS), { pos: { x: 0, y: 0 } }));
@@ -85,20 +85,30 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
       else Mg.eq = { m: { r: rid, q: 4 } };
       A.push(Mg);
     }
-    place(A, 0, m);
-    place(B, 1, m);
-    const r = simulate(A, B, false, null, null, { map: m, w: 'klar', genFree: [0, 0] });
+    /* G: mit Lager und freiem General (Befehle wie im Feldzug, 22-command.js) */
+    const K = () => Object.assign(mk('KNG', ''), { kr: 1, ins: [], pos: { x: 0, y: 0 } }),
+      A1 = G ? [K(), ...A] : A,
+      B1 = G ? [K(), ...B] : B;
+    place(A1, 0, m);
+    place(B1, 1, m);
+    const r = simulate(A1, B1, false, null, null, { map: m, w: 'klar', genFree: G || [0, 0] });
     const evs = r.frames.flatMap(f => f.ev || []).filter(e => e.k === 'zaub' && e.side === 0);
     return { r, evs, A };
   };
   const sp = lauf(id('s', 4, 3, 'f', 'f', 'z'));
   chk(sp.evs.filter(e => e.nm === 'Knisternder Feuerkreis').length >= 2, 'Spruch wird mehrmals gewirkt bei Arkan Güte 4 (' + sp.evs.length + ')');
+  /* Florens 12.12.: Rolle des Magiers nach seinem Spruch – Angriffsspruch hält Abstand und zaubert, Bannstein ruft von hinten */
+  const tkM = r => r.frames.flatMap(f => (f.us || []).filter(o => o.side === 0 && o.t === MAGT).map(o => o.tkk));
+  chk(tkM(lauf(id('s', 4, 3, 'f', 'f', 'z'), false, null, [1, 1]).r).includes('zaub'), 'Magier mit Angriffsspruch: Aufgabe „Zaubert aus der zweiten Reihe“');
   const ch = lauf(id('s', 3, 3, 'r', 'r', 'y'), true);
   chk(ch.evs.some(e => e.nm === 'Wurzelgriff'), 'Magier-Charakter wirkt einen Meisterspruch (Wurzelgriff)');
   const kz = lauf(id('s', 3, 3, 'b', 'z', 'z'));
   chk(kz.evs.some(e => e.nm === 'Kettenblitz'), 'früherer Kräuter-Zauber wirkt als Meisterspruch');
   const ws = lauf(id('r', 3, 3, 'f', 'f'));
   chk(ws.evs.some(e => e.z === 'mgRuf') && ws.r.rep.some(o => o.side === 0 && o.t === CREC.f2), 'Bannstein: das Wesen erscheint in der Schlacht');
+  const wsG = tkM(lauf(id('r', 3, 3, 'f', 'f'), false, null, [1, 1]).r);
+  chk(wsG.includes('zaubR') && !wsG.includes('zaub'), 'Magier mit Bannstein: Aufgabe „Ruft ein Wesen“');
+  chk(tkM(lauf(id('s', 3, 3, 'y', 'y'), false, null, [1, 1]).r).includes('zaubS'), 'Magier mit Heilspruch: Aufgabe „Stärkt die eigenen Reihen“');
   const vorher = S.units.length;
   chk(S.units.length === vorher && !S.units.some(u => u.t === CREC.f2 && u.uid == null), 'das Wesen bleibt nicht im Heer');
   /* jeder Kern einmal: wird gewirkt, ohne Fehler */
