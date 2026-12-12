@@ -1,6 +1,16 @@
 /* Autobattler · Version und Änderungsliste (neueste zuerst) – bei jedem Release oben ergänzen; reine Fixes erhöhen die Nummer nicht */
-const VERSION = '0.25.1';
+const VERSION = '0.26.0';
 const CHANGES = [
+  {
+    v: '0.26.0',
+    t: [
+      'Jedes Volk hat ein Armeebild: als Streifen in der Volkswahl, ganz beim Aufklappen und im Heeresbuch auf der Seite Heer',
+      'Neue Porträts für alle Charaktere und Helden',
+      'Neuer Wanderer: Octave, das Wunderkind. Er wirkt jeden Zauber nach, den er in der Schlacht sieht, und steigt doppelt so schnell auf',
+      'Befehlskette: Offiziere geben die Befehle des Generals an die Regimenter in ihrem Befehlsradius weiter, dort kommen sie schneller an. Wer allein steht, wartet auf einen Melder',
+      'Fällt der General, übernimmt der ranghöchste Offizier den Befehl und plant weiter'
+    ]
+  },
   {
     v: '0.25.1',
     t: [
