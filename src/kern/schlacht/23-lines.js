@@ -177,7 +177,10 @@ function chainRoot(us, s) {
   if (g) return { o: g, aura: g.gAura || 0 };
   const fg = (CTX.genFree || [0, 0])[s],
     camp = fg && us.find(o => o.side === s && UB(o).king && o.hp > 0);
-  return camp ? { o: camp, aura: 0 } : null;
+  if (camp) return { o: camp, aura: 0 };
+  /* Befehlskette (22-befehlskette.js): fällt der General, ist sein Nachfolger der Ausgangspunkt – ohne Aura */
+  const nf = typeof befNachfolger === 'function' ? befNachfolger(us, s) : null;
+  return nf ? { o: nf, aura: 0 } : null;
 }
 /* Glieder der Kette einer Seite (ohne den General selbst), einmal je Takt berechnet */
 function chainOf(us, s) {

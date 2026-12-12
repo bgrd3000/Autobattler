@@ -142,6 +142,7 @@
   "kern/schlacht/21-lager.js",
   "kern/schlacht/21-flug.js",
   "kern/schlacht/21-bewegung.js",
+  "kern/schlacht/22-befehlskette.js",
   "kern/schlacht/22-command.js",
   "kern/schlacht/22-reiter.js",
   "kern/schlacht/22-munition.js",

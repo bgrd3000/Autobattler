@@ -31466,6 +31466,83 @@ function bewWideLine(u, px, py) {
   return true;
 }
 
+/* Autobattler · Befehlskette (Florens, 12.12.: „Ja, Befehlskette bauen“; Doc claude/befehlskette.md)
+   Der General gibt den Plan, seine Offiziere tragen ihn weiter:
+   – Offiziere (Regimenter mit Charakter) lesen die Signale des Generals (Horn, Fahne) und haben den Befehl rasch.
+   – Ein Offizier ruft ihn den Regimentern in seinem Befehlsradius zu – dort kommt er schnell an.
+   – Regimenter ohne Offizier in der Nähe (und außerhalb des Radius des Generals) erreicht nur ein Melder: langsam.
+   – Glieder der Kette aus 23-lines.js (Regimenter mit Unteroffizier, die am General hängen) hören das Signal wie Offiziere.
+   – Fällt der General, übernimmt der ranghöchste Offizier (Rang, dann Stufe, dann Lebenspunkte) und plant weiter.
+   BEFK.on = 0: alles wie vorher (Melder-Formel von früher, keine Nachfolge) – bitgleich. Test: t_befehlskette. */
+
+/* Zeiten: [Grundzeit in s, Schritt je Sekunde und Stufe des Senders] */
+const BEFK = {
+  on: 1,
+  /* General → Offizier und Glied der Kette */
+  signal: [0.2, 120],
+  /* Befehlshaber → Regiment in seinem Befehlsradius */
+  ruf: [0.1, 120],
+  /* Melder des Generals → Regiment ohne Offizier in der Nähe */
+  bote: [0.3, 40],
+  /* Glieder der Kette (Unteroffiziere) hören das Signal */
+  kette: 1,
+  /* Nachfolge: Sekunden, bis der neue Befehlshaber seinen ersten Plan gibt */
+  nachfolge: 1,
+  uebergabe: 2
+};
+/* Laufzeit eines Befehls über eine Strecke d mit Sender der Stufe lv */
+const befDauer = (Z, d, lv) => Z[0] + d / (Z[1] * (lv || 1));
+
+/* Nachfolger des gefallenen Generals: ranghöchster Offizier der Seite, solange er lebt.
+   Einmal gewählt, bleibt er es (CTX.cmd[s].nf), bis er selbst fällt. */
+function befNachfolger(us, s) {
+  if (!BEFK.on || !BEFK.nachfolge || !CTX || !CTX.cmd || !CTX.cmd[s]) return null;
+  const C = CTX.cmd[s];
+  /* nur wer einen General hatte, hat Offiziere, die seinen Plan kennen */
+  if (!C.genA) return null;
+  const alive = o => o && o.hp > 0 && !o.flee && o.side === s && o.ch && CHR[o.ch] && o.chHP !== 0;
+  let o = C.nf != null && us.find(x => x.id === C.nf);
+  if (!alive(o)) {
+    o = us
+      .filter(alive)
+      .sort((a, b) => CHR[b.ch].rk - CHR[a.ch].rk || (b.chl || 1) - (a.chl || 1) || b.hp - a.hp || a.id - b.id)[0];
+    C.nf = o ? o.id : null;
+  }
+  return o || null;
+}
+/* Wer führt die Seite jetzt? Der General (Charakter oder Feldhauptmann im Lager), sonst sein Nachfolger.
+   Liefert einen Eintrag wie commanders() (x, y, id, gen, lv, r) mit nf = true für den Nachfolger, oder null. */
+function befFuehrer(us, s, cms) {
+  cms = cms || commanders(us, s);
+  const g = cms.find(c => c.gen);
+  if (g) return g;
+  const o = befNachfolger(us, s);
+  if (!o) return null;
+  const c = cms.find(c => c.id === o.id);
+  return c ? { ...c, gen: true, nf: true } : null;
+}
+/* Wann ein Befehl des Führers f bei Regiment u ankommt (Sekunden ab jetzt) und wer ihn überbringt (via: id oder null) */
+function befWeg(f, cms, u, us) {
+  if (!BEFK.on) return { dt: 0.3 + dist(f, u) / (60 * (f.lv || 1)), via: null };
+  if (u.id === f.id) return { dt: BEFK.ruf[0], via: null };
+  /* der Führer selbst: Zuruf im eigenen Radius, sonst Melder */
+  const d0 = dist(f, u);
+  let best = { dt: d0 <= f.r ? befDauer(BEFK.ruf, d0, f.lv) : befDauer(BEFK.bote, d0, f.lv), via: null };
+  const sig = o => befDauer(BEFK.signal, dist(f, o), f.lv);
+  /* Glied der Kette: hört das Signal selbst */
+  if (BEFK.kette && typeof inChain === 'function' && inChain(u, us)) {
+    const t = sig(u);
+    if (t < best.dt) best = { dt: t, via: null };
+  }
+  for (const c of cms) {
+    if (c.id === f.id) continue;
+    /* der Offizier führt sein eigenes Regiment: es hat den Befehl, sobald er ihn hat */
+    const t = c.id === u.id ? sig(c) : dist(c, u) <= c.r ? sig(c) + befDauer(BEFK.ruf, dist(c, u), c.lv) : Infinity;
+    if (t < best.dt) best = { dt: t, via: c.id };
+  }
+  return best;
+}
+
 /* Autobattler · Befehlsführung: General und Offiziere geben Befehle, sobald neue Feinde sichtbar werden.
    Regimenter im Befehlsradius eines Befehlshabers bekommen eine Aufgabe nach ihrer Rolle.
    Alle anderen handeln selbst: sie reagieren später, wählen nur alle 2,5 s ein Ziel (meist den nächsten Feind)
@@ -31695,6 +31772,8 @@ function commanders(us, s) {
   const L = [];
   for (const o of us) {
     if (o.hp <= 0 || o.side !== s) continue;
+    /* Befehlskette: ein gefallener Held (Regiment lebt weiter) führt nicht mehr */
+    if (BEFK.on && o.chHP === 0) continue;
     if (o.ch && CHR[o.ch]) {
       const C = CHR[o.ch];
       L.push({ x: o.x, y: o.y, id: o.id, gen: !!C.gen, lv: o.chl || 1, r: (CMDR[C.rk] || 15) + 5 * ((o.chl || 1) - 1) });
@@ -31722,6 +31801,10 @@ function cmdInit(us) {
       due: -1,
       next: 0,
       gen: hasGeneral(us, s),
+      /* Befehlskette (22-befehlskette.js): genA = hatte einen General, lead = wer führt, nf = Nachfolger */
+      genA: hasGeneral(us, s),
+      lead: null,
+      nf: null,
       /* had: es gab je einen Plan – fällt der General, gelten die letzten Befehle weiter; lv = Stufe des Generals */
       had: false,
       lv: 1,
@@ -31742,10 +31825,21 @@ function commandTick(us, ev) {
   for (const s of [0, 1]) {
     const C = CTX.cmd[s];
     const was = C.gen,
-      gen = commanders(us, s).find(c => c.gen);
+      cms = commanders(us, s),
+      gen = BEFK.on ? befFuehrer(us, s, cms) : cms.find(c => c.gen);
     C.gen = !!gen;
     if (gen) C.lv = gen.lv || 1;
-    /* General gefallen: keine neuen Befehle mehr, die letzten gelten weiter */
+    if (gen && !gen.nf) C.genA = true;
+    /* Befehlskette: der ranghöchste Offizier übernimmt und plant nach kurzer Übergabe neu */
+    if (gen && gen.nf && C.lead !== gen.id) {
+      const o = us.find(x => x.id === gen.id),
+        erst = C.log.genT == null;
+      if (C.had && erst) C.log.genT = CTX.t;
+      if (C.had && ev) ev.push({ k: 'plan', side: s, w: erst ? 'gen' : 'nf', a: [o.x, o.y], b: [o.x, o.y], id: o.id, n: o.t, c: o.ch });
+      C.due = CTX.t + BEFK.uebergabe;
+    }
+    if (gen) C.lead = gen.id;
+    /* General gefallen (und kein Offizier übrig): keine neuen Befehle mehr, die letzten gelten weiter */
     if (was && !C.gen && C.had && C.log.genT == null) {
       C.log.genT = CTX.t;
       const cp = us.find(o => o.side === s && U[o.t].king) || { x: 0, y: 0 };
@@ -31773,6 +31867,7 @@ function commandTick(us, ev) {
    Höchstens zwei eigene Regimenter auf dasselbe Ziel, damit nicht alle das erste sichtbare jagen. */
 function plan(us, s, ev) {
   const cms = commanders(us, s),
+    fu = BEFK.on ? befFuehrer(us, s, cms) : cms.find(c => c.gen),
     V = CTX.V[s],
     foes = us.filter(o => o.hp > 0 && o.side !== s && V.has(o.id) && !U[o.t].king),
     own = us.filter(o => o.hp > 0 && o.side === s && !U[o.t].king && !o.flee);
@@ -31796,7 +31891,7 @@ function plan(us, s, ev) {
     I = { foes, us, pick, near1, eLine, eCav, eRng };
   for (const u of own) {
     /* der General führt das ganze Heer; ohne ihn nur, wer nah bei einem Befehlshaber steht */
-    const cmd = cms.find(c => c.gen) || cms.find(c => c.id === u.id || dist(c, u) <= c.r);
+    const cmd = fu || cms.find(c => c.id === u.id || dist(c, u) <= c.r);
     u.inCmd = !!cmd;
     if (!cmd || u.ord !== 'auto') continue;
     const r = roleOf(u),
@@ -31861,7 +31956,9 @@ function plan(us, s, ev) {
        merkt sich tkLast den alten Befehl. */
     const prev = u.task || u.tkLast,
       same = prev && prev.k === k;
-    u.task = { k, tid: tg.id, at: same ? prev.at : CTX.t + 0.3 + dist(cmd, u) / (60 * (cmd.lv || 1)), t0: same ? prev.t0 : CTX.t };
+    /* Befehlskette (22-befehlskette.js): über den schnellsten Weg – Zuruf, Offizier oder Melder */
+    const weg = befWeg(cmd, cms, u, us);
+    u.task = { k, tid: tg.id, at: same ? prev.at : CTX.t + weg.dt, t0: same ? prev.t0 : CTX.t, via: weg.via };
     u.tkLast = null;
     u.ledF = 1; /* für planReport: bekam in dieser Schlacht einen Befehl (task selbst fällt weg, wenn das Ziel vernichtet ist) */
     n++;
@@ -31871,7 +31968,7 @@ function plan(us, s, ev) {
     if (CTX.cmd[s].log.t0 == null) CTX.cmd[s].log.t0 = CTX.t;
   }
   if (n && ev) {
-    const g = cms.find(c => c.gen) || cms[0];
+    const g = fu || cms[0];
     ev.push({ k: 'cmd', a: [g.x, g.y], b: [g.x, g.y], side: s, n });
   }
 }
@@ -33213,7 +33310,10 @@ function chainRoot(us, s) {
   if (g) return { o: g, aura: g.gAura || 0 };
   const fg = (CTX.genFree || [0, 0])[s],
     camp = fg && us.find(o => o.side === s && UB(o).king && o.hp > 0);
-  return camp ? { o: camp, aura: 0 } : null;
+  if (camp) return { o: camp, aura: 0 };
+  /* Befehlskette (22-befehlskette.js): fällt der General, ist sein Nachfolger der Ausgangspunkt – ohne Aura */
+  const nf = typeof befNachfolger === 'function' ? befNachfolger(us, s) : null;
+  return nf ? { o: nf, aura: 0 } : null;
 }
 /* Glieder der Kette einer Seite (ohne den General selbst), einmal je Takt berechnet */
 function chainOf(us, s) {
@@ -60983,6 +61083,11 @@ function fx(f) {
       fxRing(ev.a[0], ev.a[1], 9, armF(ev.side).mk);
       num(ev.a[0], ev.a[1] - 3, 'Flanke steht!', 'cmd');
     }
+    /* Befehlskette: der Nachfolger des Generals übernimmt */
+    if (ev.k === 'plan' && (ev.w === 'nf' || (ev.w === 'gen' && ev.c)) && ev.a) {
+      fxRing(ev.a[0], ev.a[1], 9, armF(ev.side).mk);
+      num(ev.a[0], ev.a[1] - 3, 'Übernimmt den Befehl!', 'cmd');
+    }
     if (ev.k === 'cmd') {
       fxRing(ev.a[0], ev.a[1], 10, armF(ev.side).mk);
       num(ev.a[0], ev.a[1] - 3, `Befehle ${prUN('an', ev.n, 'a', 1)}`, 'cmd');
@@ -66657,10 +66762,14 @@ function evTxt(e) {
     ziel = e.tn && U[e.tn] ? uFall(e.tn, 'a', 1) : tn;
   /* Ereignisse der neuen Völker (19-volk-*.js) */
   if (typeof VTXT !== 'undefined' && VTXT[e.k]) return VTXT[e.k](e, who, n, tn);
-  if (e.k === 'plan')
+  if (e.k === 'plan') {
+    /* Befehlskette (22-befehlskette.js): e.c = Charakter des Nachfolgers */
+    const nf = CHR[e.c] ? `${CHR[e.c].n}${n ? ` (${n})` : ''} übernimmt den Befehl.` : '';
+    if (e.w === 'nf') return `${who}: ${nf}`;
     return e.w === 'gen'
-      ? `${who}: Der General ist gefallen – die letzten Befehle gelten weiter.`
+      ? `${who}: Der General ist gefallen – ${nf || 'die letzten Befehle gelten weiter.'}`
       : `${who}: Plan geht auf – die Flanke steht.`;
+  }
   if (e.k === 'cmd') return `${who}: Der General gibt ${e.n} ${e.n === 1 ? 'Regiment' : 'Regimentern'} neue Befehle.`;
   if (e.k === 'flee') return `${who}: ${s('verliert')} den Mut und ${v('flieht')}!`;
   if (e.k === 'rally') return `${who}: ${s('sammelt')} sich wieder.`;
@@ -69997,7 +70106,15 @@ function rulesHTML() {
         `<b>Formationen</b> stehen fest im Profil jeder Einheit: ${Object.keys(FM).map(k => `<b>${FM[k].n}</b> – ${FM[k].d}`).join(' ')}`,
         `<b>Schlachtplan:</b> Steht dein General auf dem Feld, wählst du eine Strategie. Das Fenster <b>empfiehlt</b> bis zu drei, die zu deinen aufgestellten Regimentern passen, und sagt warum; unpassende tragen einen Hinweis, was fehlt. Ein kleines Schaubild auf jeder Karte erklärt die Strategie. Die Wahl stellt deine Regimenter nicht um – die Aufstellung bleibt deine. Die Karte zeigt den Plan: Pfeil = Angriff, Bogen = Flanke, Balken = halten, kurzer Pfeil = langsam nach, gestrichelt = schießen – dazu die Aufgabe unter jedem Regiment.`,
         `<b>Woran du den Plan in der Schlacht erkennst:</b> Jedes Regiment trägt das Zeichen seiner Aufgabe am Feldzeichen (⚔ Linie, » Durchbruch, ↷ Flanke, ■ hält, … wartet ab, ◎ schießt, › rückt langsam nach, ? ohne Befehl). Die Seitenleiste nennt die Aufgabe, das Kampflog meldet neue Befehle und „die Flanke steht“. Nach der Schlacht steht im Ergebnis, wie viele Regimenter ihren Befehl ausgeführt haben.`,
-        `<b>Der General führt das ganze Heer</b>, egal wie weit ein Regiment entfernt steht. Seine Stufe schaltet keine Strategien frei, sie macht ihn schneller: Befehle kommen rascher an, und er steuert alle 6,5 / 5 / 3,5 Sekunden nach. Fällt der General, gelten die letzten Befehle weiter. <b>Halten heißt nicht zusehen:</b> Wer hält oder abwartet, greift ein, sobald ein Nachbar im Nahkampf steht oder der Feind ${HOLD_T} Sekunden lang nicht gekommen ist.`,
+        `<b>Der General führt das ganze Heer</b>, egal wie weit ein Regiment entfernt steht. ${
+          BEFK.on
+            ? `Seine Befehle laufen über die <b>Befehlskette</b>: Offiziere (Regimenter mit Charakter) und Regimenter mit Unteroffizier, die in der Kette am General hängen, lesen seine Signale und haben den Befehl rasch. Jeder Offizier ruft ihn den Regimentern in seinem Befehlsradius zu. Wer weder im Radius des Generals noch bei einem Offizier steht, wartet auf einen Melder – das dauert etwa dreimal so lange. `
+            : ''
+        }Seine Stufe schaltet keine Strategien frei, sie macht ihn schneller: Befehle kommen rascher an, und er steuert alle 6,5 / 5 / 3,5 Sekunden nach. ${
+          BEFK.on
+            ? `Fällt der General, übernimmt der ranghöchste Offizier (Rang, dann Stufe) und plant nach ${BEFK.uebergabe} Sekunden mit seiner eigenen Stufe weiter; er hält auch die Kette zusammen, gibt aber keine Aura. Erst wenn kein Offizier mehr lebt, gelten die letzten Befehle weiter.`
+            : 'Fällt der General, gelten die letzten Befehle weiter.'
+        } <b>Halten heißt nicht zusehen:</b> Wer hält oder abwartet, greift ein, sobald ein Nachbar im Nahkampf steht oder der Feind ${HOLD_T} Sekunden lang nicht gekommen ist.`,
         `<b>Die Strategien</b> (statt Befehlen an einzelne Regimenter): ${Object.values(STRAT)
           .filter(f => !f.fac)
           .map(f => `<b>${f.n}</b> – ${f.d} <i>Voraussetzung: ${f.fit({ n: 0, melee: 0, foot: 0, cav: 0, rng: 0 }).ok ? 'keine' : f.fit({ n: 0, melee: 0, foot: 0, cav: 0, rng: 0 }).why}.</i>`)

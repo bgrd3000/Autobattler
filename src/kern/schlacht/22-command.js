@@ -227,6 +227,8 @@ function commanders(us, s) {
   const L = [];
   for (const o of us) {
     if (o.hp <= 0 || o.side !== s) continue;
+    /* Befehlskette: ein gefallener Held (Regiment lebt weiter) führt nicht mehr */
+    if (BEFK.on && o.chHP === 0) continue;
     if (o.ch && CHR[o.ch]) {
       const C = CHR[o.ch];
       L.push({ x: o.x, y: o.y, id: o.id, gen: !!C.gen, lv: o.chl || 1, r: (CMDR[C.rk] || 15) + 5 * ((o.chl || 1) - 1) });
@@ -254,6 +256,10 @@ function cmdInit(us) {
       due: -1,
       next: 0,
       gen: hasGeneral(us, s),
+      /* Befehlskette (22-befehlskette.js): genA = hatte einen General, lead = wer führt, nf = Nachfolger */
+      genA: hasGeneral(us, s),
+      lead: null,
+      nf: null,
       /* had: es gab je einen Plan – fällt der General, gelten die letzten Befehle weiter; lv = Stufe des Generals */
       had: false,
       lv: 1,
@@ -274,10 +280,21 @@ function commandTick(us, ev) {
   for (const s of [0, 1]) {
     const C = CTX.cmd[s];
     const was = C.gen,
-      gen = commanders(us, s).find(c => c.gen);
+      cms = commanders(us, s),
+      gen = BEFK.on ? befFuehrer(us, s, cms) : cms.find(c => c.gen);
     C.gen = !!gen;
     if (gen) C.lv = gen.lv || 1;
-    /* General gefallen: keine neuen Befehle mehr, die letzten gelten weiter */
+    if (gen && !gen.nf) C.genA = true;
+    /* Befehlskette: der ranghöchste Offizier übernimmt und plant nach kurzer Übergabe neu */
+    if (gen && gen.nf && C.lead !== gen.id) {
+      const o = us.find(x => x.id === gen.id),
+        erst = C.log.genT == null;
+      if (C.had && erst) C.log.genT = CTX.t;
+      if (C.had && ev) ev.push({ k: 'plan', side: s, w: erst ? 'gen' : 'nf', a: [o.x, o.y], b: [o.x, o.y], id: o.id, n: o.t, c: o.ch });
+      C.due = CTX.t + BEFK.uebergabe;
+    }
+    if (gen) C.lead = gen.id;
+    /* General gefallen (und kein Offizier übrig): keine neuen Befehle mehr, die letzten gelten weiter */
     if (was && !C.gen && C.had && C.log.genT == null) {
       C.log.genT = CTX.t;
       const cp = us.find(o => o.side === s && U[o.t].king) || { x: 0, y: 0 };
@@ -305,6 +322,7 @@ function commandTick(us, ev) {
    Höchstens zwei eigene Regimenter auf dasselbe Ziel, damit nicht alle das erste sichtbare jagen. */
 function plan(us, s, ev) {
   const cms = commanders(us, s),
+    fu = BEFK.on ? befFuehrer(us, s, cms) : cms.find(c => c.gen),
     V = CTX.V[s],
     foes = us.filter(o => o.hp > 0 && o.side !== s && V.has(o.id) && !U[o.t].king),
     own = us.filter(o => o.hp > 0 && o.side === s && !U[o.t].king && !o.flee);
@@ -328,7 +346,7 @@ function plan(us, s, ev) {
     I = { foes, us, pick, near1, eLine, eCav, eRng };
   for (const u of own) {
     /* der General führt das ganze Heer; ohne ihn nur, wer nah bei einem Befehlshaber steht */
-    const cmd = cms.find(c => c.gen) || cms.find(c => c.id === u.id || dist(c, u) <= c.r);
+    const cmd = fu || cms.find(c => c.id === u.id || dist(c, u) <= c.r);
     u.inCmd = !!cmd;
     if (!cmd || u.ord !== 'auto') continue;
     const r = roleOf(u),
@@ -393,7 +411,9 @@ function plan(us, s, ev) {
        merkt sich tkLast den alten Befehl. */
     const prev = u.task || u.tkLast,
       same = prev && prev.k === k;
-    u.task = { k, tid: tg.id, at: same ? prev.at : CTX.t + 0.3 + dist(cmd, u) / (60 * (cmd.lv || 1)), t0: same ? prev.t0 : CTX.t };
+    /* Befehlskette (22-befehlskette.js): über den schnellsten Weg – Zuruf, Offizier oder Melder */
+    const weg = befWeg(cmd, cms, u, us);
+    u.task = { k, tid: tg.id, at: same ? prev.at : CTX.t + weg.dt, t0: same ? prev.t0 : CTX.t, via: weg.via };
     u.tkLast = null;
     u.ledF = 1; /* für planReport: bekam in dieser Schlacht einen Befehl (task selbst fällt weg, wenn das Ziel vernichtet ist) */
     n++;
@@ -403,7 +423,7 @@ function plan(us, s, ev) {
     if (CTX.cmd[s].log.t0 == null) CTX.cmd[s].log.t0 = CTX.t;
   }
   if (n && ev) {
-    const g = cms.find(c => c.gen) || cms[0];
+    const g = fu || cms[0];
     ev.push({ k: 'cmd', a: [g.x, g.y], b: [g.x, g.y], side: s, n });
   }
 }
