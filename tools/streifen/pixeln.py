@@ -19,9 +19,13 @@ LISTE = os.path.join(ROOT, 'src/inhalt/voelker/alle/streifen-bilder.js')
 HOEHE = {'platz': 75, 'werk': 75, 'magie': 75, 'lager': 75, 'markt': 60}
 UNTEN = 0.7
 START = (320, 180)
-# Midjourney --tile kachelt auch senkrecht: liegt der Boden nicht unten, Bild hier um einen Anteil der Höhe nach oben
-# rollen (Zeile y = OBEN*h wird die oberste). Gemessen an der Naht zwischen Boden und Himmel.
-OBEN = {'ba-platz': 224 / 544}
+# Midjourney --tile kachelt auch senkrecht: der Boden liegt oft mitten im Bild. Dann wird gerollt, bis er unten liegt:
+# die Naht (Zeile mit dem größten Sprung zur nächsten, zwischen 18 und 87 % der Höhe) wird die oberste Zeile.
+# Wo die Suche danebenliegt, steht der Anteil hier fest (Zeile y = OBEN*h wird die oberste; None = nicht rollen).
+OBEN = {'ba-platz': 224 / 544, 'ba-magie': 47 / 544, 'ba-markt-2': 218 / 544, 'ba-lager-6': 240 / 544}
+# Wind nur draußen: drinnen würden Vorhänge und Wände wackeln
+WIND_ORTE = ('platz', 'lager', 'markt')
+FEUER_MAX = 10
 N = 48
 NAME = re.compile(r'^(?:([a-z]{2})-(platz|werk|magie|lager|markt)|start)(?:-(\d+))?\.(png|jpe?g|webp)$')
 
@@ -41,8 +45,29 @@ def feuer(im):
         for x in range(w):
             if glut(d[x, y]):
                 zellen.setdefault((x // 6, y // 6), []).append((x, y))
-    st = [[round(sum(p[0] for p in pts) / len(pts)), min(p[1] for p in pts)] for pts in zellen.values() if len(pts) >= 1]
-    return sorted(st)[:60]
+    # die hellsten Stellen zuerst, höchstens FEUER_MAX, mit Abstand – sonst glüht in warmen Innenräumen alles
+    kand = sorted(zellen.values(), key=lambda pts: -len(pts))
+    st = []
+    for pts in kand:
+        x, y = round(sum(p[0] for p in pts) / len(pts)), min(p[1] for p in pts)
+        if all(abs(x - a) + abs(y - b) > 14 for a, b in st):
+            st.append([x, y])
+        if len(st) >= FEUER_MAX:
+            break
+    return sorted(st)
+
+def naht(im):
+    """Zeile, an der das senkrecht gekachelte Bild aneinanderstößt (Boden über Himmel): größter mittlerer Sprung"""
+    w, h = im.size
+    g = im.convert('L').resize((min(w, 512), h))
+    d = g.load()
+    W = g.size[0]
+    best, by = -1, None
+    for y in range(int(h * 0.18), int(h * 0.87)):
+        s = sum(abs(d[x, y] - d[x, y + 1]) for x in range(W)) / W
+        if s > best:
+            best, by = s, y + 1
+    return by
 
 def baum(c):
     """Laub und Nadeln: Grün (auch hell) oder dunkles Blaugrün der Tannen; Fels und Himmel nicht"""
@@ -88,8 +113,11 @@ for f in sorted(os.listdir(Q)) if os.path.isdir(Q) else []:
     name = schluessel + (f'-{nr}' if nr else '')
     im = Image.open(os.path.join(Q, f)).convert('RGB')
     w, h = im.size
-    if name in OBEN or schluessel in OBEN:
-        y = round(h * OBEN.get(name, OBEN.get(schluessel)))
+    if volk:
+        y = naht(im) if name not in OBEN else (None if OBEN[name] is None else round(h * OBEN[name]))
+    else:
+        y = None
+    if y:
         r = Image.new('RGB', (w, h))
         r.paste(im.crop((0, y, w, h)), (0, 0))
         r.paste(im.crop((0, 0, w, y)), (0, h - y))
@@ -107,7 +135,7 @@ for f in sorted(os.listdir(Q)) if os.path.isdir(Q) else []:
     px, klein = pixeln(im, W, H)
     px.save(os.path.join(AUS, name + '.png'), optimize=True)
     fs = feuer(klein) if volk else []
-    wd = wind(px) if volk else None
+    wd = wind(px) if volk and ort in WIND_ORTE else None
     if wd:
         wd.save(os.path.join(AUS, name + '-wind.png'), optimize=True)
     liste.setdefault(schluessel, []).append([name, W, H, fs, 1 if wd else 0])
