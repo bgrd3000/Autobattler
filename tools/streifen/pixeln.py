@@ -19,6 +19,9 @@ LISTE = os.path.join(ROOT, 'src/inhalt/voelker/alle/streifen-bilder.js')
 HOEHE = {'platz': 75, 'werk': 75, 'magie': 75, 'lager': 75, 'markt': 60}
 UNTEN = 0.7
 START = (320, 180)
+# Midjourney --tile kachelt auch senkrecht: liegt der Boden nicht unten, Bild hier um einen Anteil der Höhe nach oben
+# rollen (Zeile y = OBEN*h wird die oberste). Gemessen an der Naht zwischen Boden und Himmel.
+OBEN = {'ba-platz': 224 / 544}
 N = 48
 NAME = re.compile(r'^(?:([a-z]{2})-(platz|werk|magie|lager|markt)|start)(?:-(\d+))?\.(png|jpe?g|webp)$')
 
@@ -37,6 +40,12 @@ for f in sorted(os.listdir(Q)) if os.path.isdir(Q) else []:
     name = schluessel + (f'-{nr}' if nr else '')
     im = Image.open(os.path.join(Q, f)).convert('RGB')
     w, h = im.size
+    if name in OBEN or schluessel in OBEN:
+        y = round(h * OBEN.get(name, OBEN.get(schluessel)))
+        r = Image.new('RGB', (w, h))
+        r.paste(im.crop((0, y, w, h)), (0, 0))
+        r.paste(im.crop((0, 0, w, y)), (0, h - y))
+        im = r
     if volk:
         im = im.crop((0, round(h * (1 - UNTEN)), w, h))
         H = HOEHE[ort]
