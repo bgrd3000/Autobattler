@@ -22,10 +22,10 @@ function sbBild(schluessel) {
   const V = typeof STREIFEN_BILDER !== 'undefined' && STREIFEN_BILDER[schluessel];
   if (!V || !V.length || typeof Image === 'undefined') return null;
   if (!SBLD.wahl) SBLD.wahl = Date.now();
-  const [name, w, h, feuer, wind] = V[SBLD.wahl % V.length];
+  const [name, w, h, feuer, wind, sterne] = V[SBLD.wahl % V.length];
   let e = SBLD.img[name];
   if (!e) {
-    e = SBLD.img[name] = { im: new Image(), w, h, feuer: feuer || [], wind: null, ok: false };
+    e = SBLD.img[name] = { im: new Image(), w, h, feuer: feuer || [], sterne: sterne || [], wind: null, ok: false };
     e.im.onload = () => (e.ok = true);
     e.im.src = `css/ui-streifen/${name}.png`;
     if (wind) {
@@ -319,13 +319,98 @@ function sbZeichne(ort, g, W, H, t) {
   return true;
 }
 /* Startbildschirm: Bild deckt die Fläche; true = gezeichnet */
-function sbStart(g, W, H) {
+/* Startbildschirm (Florens, 12.12.: „Ja“ zu belebtem Startbild): Bild deckend, darüber Sterne funkeln, Fackeln und
+   Fenster flackern (Orte aus pixeln.py), dünne Wolkenbänder ziehen, ab und zu Sternschnuppe und Vogelzug.
+   Maßstab: s Bildschirmpunkte je Bildpunkt, (ox, oy) linke obere Ecke des Bildes */
+const SB_START = { wolken: 3, schnuppe: 14, voegel: 19 };
+function sbStart(g, W, H, t) {
   const e = sbBild('start');
   if (!e || !g.drawImage) return false;
-  const k = (g.getTransform && g.getTransform().a) || 1;
+  const k = (g.getTransform && g.getTransform().a) || 1,
+    Wp = W * k,
+    Hp = H * k;
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
-  sbMalen(g, e, W * k, H * k, true);
+  sbMalen(g, e, Wp, Hp, true);
+  if (t !== undefined) {
+    const s = Math.max(Wp / e.w, Hp / e.h),
+      ox = Math.floor((Wp - Math.ceil(e.w * s)) / 2),
+      oy = Math.floor((Hp - Math.ceil(e.h * s)) / 2);
+    sbStartSterne(g, e, t, s, ox, oy);
+    if (!(typeof BURG !== 'undefined' && BURG.calm)) sbStartHimmel(g, e, t, s, ox, oy);
+    g.translate(ox, oy);
+    sbFeuer(g, e, t, s, Wp + 1, Wp);
+  }
   g.restore();
   return true;
+}
+function sbStartSterne(g, e, t, s, ox, oy) {
+  const p = Math.max(1, Math.round(s * 0.5));
+  e.sterne.forEach(([x, y], i) => {
+    const a = 0.5 + 0.5 * Math.sin(t * (0.5 + bhash(i, 11) * 1.5) + i * 2.3);
+    if (a < 0.15) return;
+    const cx = ox + (x + 0.5) * s,
+      cy = oy + (y + 0.5) * s;
+    g.globalAlpha = a * (0.45 + bhash(i, 12) * 0.5);
+    bpx(g, Math.round(cx - p / 2), Math.round(cy - p / 2), p, p, '#eae4d2');
+    /* die hellsten blitzen kurz als Kreuz auf */
+    if (bhash(i, 13) > 0.8 && a > 0.92) {
+      g.globalAlpha = (a - 0.92) * 8;
+      bpx(g, Math.round(cx - p * 1.5), Math.round(cy - p / 2), p * 3, p, '#fff6dc');
+      bpx(g, Math.round(cx - p / 2), Math.round(cy - p * 1.5), p, p * 3, '#fff6dc');
+    }
+  });
+  g.globalAlpha = 1;
+}
+function sbStartHimmel(g, e, t, s, ox, oy) {
+  const W = e.w * s,
+    q = Math.max(1, Math.round(s));
+  /* Wolkenbänder: wandern langsam nach rechts; Umriss aus Bildpunkt-Säulen, in der Mitte dicker, oben heller Saum */
+  for (let i = 0; i < SB_START.wolken; i++) {
+    const nc = Math.round(e.w * (0.12 + bhash(i, 21) * 0.1)),
+      bw = nc * q,
+      x = ox + (((t * (1.2 + i * 0.5) * s + bhash(i, 22) * W) % (W + bw)) - bw),
+      y = oy + Math.round(e.h * (0.36 + i * 0.07)) * s;
+    for (let c = 0; c < nc; c++) {
+      const u = c / nc,
+        hh = Math.round(Math.sin(Math.PI * u) * (2 + bhash(i, 23) * 2) + Math.sin(u * 17 + i) * 0.8);
+      if (hh < 1) continue;
+      const cx = Math.round(x + c * q);
+      g.globalAlpha = 0.5;
+      bpx(g, cx, Math.round(y - hh * q), q, hh * q + q, '#262d40');
+      g.globalAlpha = 0.35;
+      bpx(g, cx, Math.round(y - hh * q), q, q, '#6a6e86');
+    }
+  }
+  /* Sternschnuppe: alle SB_START.schnuppe Sekunden eine, knapp eine Sekunde lang */
+  const n = Math.floor(t / SB_START.schnuppe),
+    f = t / SB_START.schnuppe - n;
+  if (f < 0.07) {
+    const p = f / 0.07,
+      x0 = ox + (0.15 + bhash(n, 31) * 0.6) * W,
+      y0 = oy + (0.05 + bhash(n, 32) * 0.2) * e.h * s,
+      L = 40 * s;
+    for (let j = 0; j < 8; j++) {
+      g.globalAlpha = (1 - j / 8) * (1 - p) * 0.9;
+      bpx(g, Math.round(x0 + (p * L) - j * q * 1.5), Math.round(y0 + (p * L) * 0.35 - j * q * 0.5), q, q, '#fff2c8');
+    }
+  }
+  /* Vogelzug: ein kleiner Schwarm quert den Abendhimmel */
+  const m = Math.floor(t / SB_START.voegel),
+    v = (t - m * SB_START.voegel) / 9;
+  if (v < 1) {
+    const y0 = oy + e.h * (0.42 + bhash(m, 41) * 0.12) * s,
+      x0 = ox - 20 * s + v * (W + 40 * s);
+    g.globalAlpha = 0.85;
+    for (let j = 0; j < 5; j++) {
+      const bx = Math.round(x0 - j * 5 * q - (j % 2) * 2 * q),
+        by = Math.round(y0 + (j % 2 ? 3 : -j) * q),
+        auf = Math.floor(t * 6 + j) % 2;
+      bpx(g, bx, by, q, q, '#141820');
+      bpx(g, bx - q, by - auf * q, q, q, '#141820');
+      bpx(g, bx + q, by - auf * q, q, q, '#141820');
+    }
+    g.globalAlpha = 1;
+  }
+  g.globalAlpha = 1;
 }

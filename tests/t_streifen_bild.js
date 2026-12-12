@@ -11,5 +11,7 @@ chk(Object.values(SB_ORT).every(o=>ORTE.includes(o)),'jeder Reiter mit Bild hat 
 const g={drawImage(){throw new Error('ohne Bild nichts malen')},getTransform:()=>({a:2})};
 chk(sbZeichne('platz',g,100,40,0)===false&&SBLD.gezeichnet===false,'ohne Bild: false, alte Zeichnung bleibt');
 chk(sbZeichne(undefined,g,100,40,0)===false,'Reiter ohne Ort: false');
-chk(sbStart(g,100,60)===false,'Startbild ohne Bild: false');
+chk(sbStart(g,100,60)===false&&sbStart(g,100,60,3)===false,'Startbild ohne Bild: false');
+chk((STREIFEN_BILDER.start||[]).every(v=>Array.isArray(v[5])&&v[5].every(([x,y])=>x>=0&&x<v[1]&&y>=0&&y<v[2])),'Startbild: Sterne im Bild');
+chk(Object.values(STREIFEN_BILDER).every(V=>V.every(v=>v[3].every(([x,y])=>x>=0&&x<v[1]&&y>=0&&y<v[2]))),'Feuerstellen im Bild');
 }

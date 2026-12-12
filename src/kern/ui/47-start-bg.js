@@ -127,7 +127,7 @@ function sbgFlag() {
 function sbgDraw(g, W, H, t, L) {
   /* Midjourney-Bild „start“ (42-streifen-bild.js); die Kleinigkeiten (Wache auf der Mauer, Reiter am Tor …) gehören
      zur gezeichneten Burg und ruhen dann */
-  const bild = typeof sbStart === 'function' && sbStart(g, W, H);
+  const bild = typeof sbStart === 'function' && sbStart(g, W, H, t);
   if (L) {
     L.ev = bild ? [] : SBG_EV;
     if (bild) L.cur = null;

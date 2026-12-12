@@ -9,6 +9,7 @@ Höhe in Bildpunkten = Streifenhöhe am PC / 2 (zwei Bildschirmpunkte je Pixel):
 Von den breiten Bildern (--ar 4:1) bleibt das untere Stück (UNTEN, Anteil der Höhe): dort steht das Wichtige, und der
   Streifen wird breiter, wiederholt sich also seltener.
 Aufruf im Repo-Ordner: python3 -I tools/streifen/pixeln.py [Quellordner]"""
+import random
 import sys, os, re, json, colorsys
 from PIL import Image
 
@@ -56,6 +57,42 @@ def feuer(im):
         if len(st) >= FEUER_MAX:
             break
     return sorted(st)
+
+def start_lichter(im):
+    """Startbild (Abend): Fackeln und Fenster = warme helle Punkte in dunkler Umgebung (der Abendhimmel ist ringsum hell
+    und fällt so heraus); Sterne = feste Zufallsorte im oberen Himmel, wo das Bild dunkel und ruhig ist (keine Wolke,
+    kein Mond). -> (feuer, sterne), je [[x, y], …]"""
+    w, h = im.size
+    g = im.convert('L').load()
+    d = im.load()
+    def umg(x, y, r):
+        v = [g[x + a, y + b] for a in range(-r, r + 1) for b in range(-r, r + 1) if 0 <= x + a < w and 0 <= y + b < h]
+        return sum(v) / len(v), max(v) - min(v)
+    kand = []
+    for y in range(round(h * 0.4), h):
+        for x in range(w):
+            hh, sa, v = colorsys.rgb_to_hsv(*[c / 255 for c in d[x, y]])
+            if sa > 0.4 and v > 0.55 and 0.02 < hh < 0.18:
+                m, _ = umg(x, y, 3)
+                if m < 75:
+                    kand.append((v, x, y))
+    kand.sort(reverse=True)
+    fs = []
+    for _, x, y in kand:
+        if all(abs(x - a) + abs(y - b) > 5 for a, b in fs):
+            fs.append([x, y])
+        if len(fs) >= FEUER_MAX:
+            break
+    rnd = random.Random(7)
+    st = []
+    for _ in range(4000):
+        x, y = rnd.randrange(2, w - 2), rnd.randrange(1, round(h * 0.55))
+        m, sp = umg(x, y, 2)
+        if m < 70 and sp < 14 and all(abs(x - a) + abs(y - b) > 6 for a, b in st):
+            st.append([x, y])
+        if len(st) >= 70:
+            break
+    return sorted(fs), sorted(st)
 
 def naht(im):
     """Zeile, an der das senkrecht gekachelte Bild aneinanderstößt (Boden über Himmel): größter mittlerer Sprung"""
@@ -135,15 +172,15 @@ for f in sorted(os.listdir(Q)) if os.path.isdir(Q) else []:
         im = im.crop(((w - bw) // 2, (h - bh) // 2, (w - bw) // 2 + bw, (h - bh) // 2 + bh))
     px, klein = pixeln(im, W, H)
     px.save(os.path.join(AUS, name + '.png'), optimize=True)
-    fs = feuer(klein) if volk else []
+    fs, sterne = (feuer(klein), []) if volk else start_lichter(klein)
     wd = wind(px) if volk and ort in WIND_ORTE else None
     if wd:
         wd.save(os.path.join(AUS, name + '-wind.png'), optimize=True)
-    liste.setdefault(schluessel, []).append([name, W, H, fs, 1 if wd else 0])
-    print(name, W, 'x', H, len(fs), 'Feuerstellen', 'Wind' if wd else '')
+    liste.setdefault(schluessel, []).append([name, W, H, fs, 1 if wd else 0] + ([sterne] if sterne else []))
+    print(name, W, 'x', H, len(fs), 'Feuerstellen', 'Wind' if wd else '', f'{len(sterne)} Sterne' if sterne else '')
 
 with open(LISTE, 'w') as o:
     o.write('/* ERZEUGT von tools/streifen/pixeln.py – nicht von Hand ändern. Midjourney-Bilder der Bildstreifen:\n'
-            '   Schlüssel <volk>-<ort> oder start -> Varianten [Datei unter css/ui-streifen/, Breite, Höhe, Feuerstellen [[x, y] …], Wind 0/1 (<Datei>-wind.png)]. */\n')
+            '   Schlüssel <volk>-<ort> oder start -> Varianten [Datei unter css/ui-streifen/, Breite, Höhe, Feuerstellen [[x, y] …], Wind 0/1 (<Datei>-wind.png), beim Startbild noch Sterne [[x, y] …]]. */\n')
     o.write('const STREIFEN_BILDER = ' + json.dumps(liste, ensure_ascii=False) + ';\n')
 print(len(liste), 'Schlüssel ->', LISTE)
