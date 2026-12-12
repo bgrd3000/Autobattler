@@ -1,0 +1,48 @@
+/* ═══ Armeebilder je Volk (42-armeebild.js, 12.12.): Pixelbild 480 × 270, scharf vergrößert ═══
+   Volkswahl: schmaler Streifen oben in jeder Karte (randlos bis an den Rahmen), aufgeklappt das ganze Bild.
+   Heeresbuch, Seite Heer: das ganze Bild des eigenen Volkes über dem Titel. Handy zuerst (360 px). */
+.armb {
+  display: block;
+  overflow: hidden;
+  background: #0f1416;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold, #e8c46a) 45%, transparent);
+}
+.armb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.armb.streifen {
+  aspect-ratio: 480 / 150;
+}
+.armb.voll {
+  aspect-ratio: 480 / 270;
+}
+/* in der Karte der Volkswahl: bis an den Rahmen (Polster 8px 10px aus 01-uebersicht-menue.css) */
+.facc > .armb {
+  margin: -8px -10px 6px;
+}
+.facc.dim > .armb img {
+  filter: grayscale(0.7) brightness(0.7);
+}
+.facc.sel > .armb {
+  border-bottom-color: var(--gut, #7fc48c);
+}
+/* Heeresbuch: Bild über dem Titel, mit Rahmenlinie */
+.hbheer > .armb {
+  margin: 0 0 8px;
+  border: 1px solid color-mix(in srgb, var(--gold, #e8c46a) 45%, transparent);
+}
+/* PC: ganzes Bild nicht breiter als nötig, damit es scharf bleibt (2 Bildschirmpunkte je Pixel) */
+@media (min-width: 1000px) {
+  .facc.open > .armb.voll,
+  .hbheer > .armb {
+    max-width: 960px;
+  }
+}
+/* Karten oben bündig: ein Knopf mittelt seinen Inhalt sonst senkrecht, die Bildstreifen stünden auf verschiedener Höhe */
+.facs > .facc {
+  align-self: start;
+}

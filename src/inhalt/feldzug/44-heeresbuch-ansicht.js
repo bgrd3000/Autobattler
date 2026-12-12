@@ -198,7 +198,7 @@ function hbSeiteHeer() {
       ['ckl', 'Meiste Vernichtungen eines Charakters in einer Schlacht']
     ].filter(([k]) => A.rek && A.rek[k]),
     titel = typeof chronTitle === 'function' && A.s ? chronTitle() : '';
-  return `<div class="hbheer"><p class="hbtitel">${titel ? `<b>${esc(titel)}</b><br>` : ''}${S.fac && FAC[S.fac] ? FAC[S.fac].n : ''} · ${A.s} Schlacht${A.s === 1 ? '' : 'en'}, ${A.w} Sieg${A.w === 1 ? '' : 'e'}${A.s ? ` (${hbQuote(A)} %)` : ''}</p>${hbKacheln(A)}${
+  return `<div class="hbheer">${typeof armeeBildHTML === 'function' && S.fac ? armeeBildHTML(S.fac, 'voll') : ''}<p class="hbtitel">${titel ? `<b>${esc(titel)}</b><br>` : ''}${S.fac && FAC[S.fac] ? FAC[S.fac].n : ''} · ${A.s} Schlacht${A.s === 1 ? '' : 'en'}, ${A.w} Sieg${A.w === 1 ? '' : 'e'}${A.s ? ` (${hbQuote(A)} %)` : ''}</p>${hbKacheln(A)}${
     ges || ruf ? `<h4>Gesinnung des Heeres</h4><div class="hbges">${ruf}${ges}</div>` : ''
   }<h4>Vernichtet nach Volk</h4>${
     Object.keys(KV).length
