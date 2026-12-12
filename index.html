@@ -11813,48 +11813,112 @@ body[data-bt='magie'] #offP .cbt .btn.pri::before {
 
 </style>
     <style>
-/* Porträts größer (Florens, 12.12.2026: „Die Portraits sollten im Spiel etwas größer sein, um besser zur Geltung zu kommen.“)
-   Die Midjourney-Bilder (96 × 96, inhalt/portraets/) wirken erst ab etwa 40 Pixel. Nur die Stellen mit Charakter-Porträts;
-   Einheiten-Zeichen bleiben, wie sie sind. Spätere Datei → überschreibt die Grundmaße bei gleicher Gewichtung. */
-:root {
-  --por-klein: 42px; /* Listen, Zeilen, Chips */
-  --por-mittel: 56px; /* Köpfe von Meldungen und Gesprächen */
-  --por-gross: 72px; /* Heeresbuch */
+/* Autobattler · Zauber auf dem Feld: Spruchband und Aufblitzen (kern/gfx/41-zauber-hall.js, Doc claude/zauber-hall.md).
+   Stil Schiefer & Gold: eckig mit Pixel-Stufen, Name in Pixelify; Rand in der Farbe des Zaubers (--zc),
+   Strich links in der Farbe der Seite (--zs). */
+.zhbaender {
+  position: absolute;
+  left: 50%;
+  top: 7%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  width: max-content;
+  max-width: 92%;
 }
-.opt.bchr .oi,
-.opt.bchr .oi svg,
-.alch .ti svg,
-.alch .ti img,
-.fchip.ch .ti svg,
-.tchr .ti {
-  width: var(--por-klein);
-  height: var(--por-klein);
+.zhband {
+  position: relative;
+  padding: 3px 12px 4px 14px;
+  background: #131820e8;
+  border: var(--px) solid var(--zc);
+  box-shadow:
+  0 0 0 var(--px) #0b0e12,
+  0 0 14px var(--zc),
+  inset 4px 0 0 var(--zs);
+  text-align: center;
+  line-height: 1.05;
+  white-space: nowrap;
+  animation: zhband 3.2s ease-out forwards;
 }
-.altiles .alr.als .alch .ti svg,
-.altiles .alr.als .alch .ti img {
-  width: 34px;
-  height: 34px;
+.zhband b {
+  display: block;
+  font: 600 20px/1.1 var(--pix);
+  color: #fff;
+  text-shadow:
+  0 0 6px var(--zc),
+  0 0 2px var(--zc),
+  0 2px 0 #000;
+  letter-spacing: 0.5px;
 }
-#foeQ .foeqp,
-#aufT .aufp,
-.gwp,
-.neuhead .neupor {
-  width: var(--por-mittel);
-  height: var(--por-mittel);
+.zhband small {
+  display: block;
+  font: 500 12px/1.2 var(--txt);
+  color: var(--mut);
 }
-.hb .hbk.hbch > summary {
-  grid-template-columns: 10px var(--por-gross) minmax(0, 1fr) auto;
+@keyframes zhband {
+  0% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+  6% {
+    opacity: 1;
+    transform: scale(0.96);
+  }
+  10% {
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
-.hb .hbk.hbch > summary > .ti {
-  width: var(--por-gross);
-  height: var(--por-gross);
+/* ganzes Feld blitzt kurz in der Farbe des Zaubers */
+.zhblitz {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, var(--zc), #0000 75%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: zhblitz 0.5s ease-out forwards;
 }
-/* Armeelager: Stab (kompakt). Das Charakterfeld in der Gegenstandsleiste unter dem Regiment bleibt so hoch wie die
-   Gegenstände daneben (sonst wird jede Leiste höher). */
-.al.alk .alr.als .alch .ti svg,
-.al.alk .alr.als .alch .ti img {
-  width: var(--por-klein);
-  height: var(--por-klein);
+@keyframes zhblitz {
+  15% {
+    opacity: var(--za);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (max-width: 560px) {
+  .zhband b {
+    font-size: 17px;
+  }
+  .zhband small {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zhband {
+    animation-name: zhband-ruhig;
+  }
+  @keyframes zhband-ruhig {
+    0%,
+    85% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
 }
 
 </style>
@@ -19403,244 +19467,6 @@ const isSecretArt = P => P && P.art >= SECA && SECRET[P.art - SECA];
 /* Zutaten als Text, z. B. „Kristall + Blitz + Blitz + Tod“ */
 const secretIng = s => [RES[s.w].n, ...[...s.e].map(e => EL[e].n)].join(' + ');
 
-/* Autobattler · Eigene Namen der Sprüche (Florens, 12.12., 14:30: „Die sprüche brauchen eigene Namen: perlender
-   bkendstoß ist nicht toll“; Karte 14:31: „Jeder Spruch einzeln“). Doc claude/spruch-namen.md.
-
-   Ein Spruch aus dem Magie-Reiter (18-magie.js) besteht aus Kern (häufigster Stein), Beistein (zweithäufigster) und
-   Größe (Zahl der Steine, 1–5). Bis 12.12. setzte mgName den Namen aus dem Beiwort des Beisteins und einem Grundnamen
-   des Kerns zusammen („Perlender Blendstoß“). Jetzt hat jeder Spruch einen eigenen Namen:
-   · MSPRUCH[kern][beistein] = [2 Steine, 3 Steine, 4 Steine, 5 Steine].
-     null = diese Größe gibt es mit diesem Paar nicht (bei zwei verschiedenen Steinen wird der seltenere Kern,
-     bei gleich seltenen der in ELS frühere – das andere Paar kommt nur mit 3 und mehr Steinen vor).
-   · Sprüche ohne Beistein (ein Stein, oder alle Steine gleich) heißen wie bisher nach MKERN[kern].namen.
-   · Gegensätze (MAGIE.gegen) fehlen hier – sie scheitern. Meistersprüche (MEISTER) gehen vor; ihre Paare stehen
-     an ihrer Stelle steht null (z. B. f/d mit 3 Steinen = ffd Höllenfeuer).
-   Neues Element: Block MSPRUCH[e] und in jedem anderen Block eine Zeile e. t_spruch_namen meldet Lücken und Doppelte.
-
-   Bild der Größen: 2 Steine = kleiner Stoß, 3 = Kreis, 4 = Sturm, 5 = ganze Feldhälfte. */
-
-const MSPRUCH = {
-  /* Feuer: Brand */
-  f: {
-    b: ['Funkenschauer', 'Flammenwirbel', 'Feuerwind', 'Glutorkan'],
-    r: ['Glutspalt', 'Schlackenring', 'Schmelzofen', 'Brennende Erde'],
-    d: ['Schwarzflamme', null, 'Rußsturm', 'Nacht der Feuer'],
-    l: [null, 'Weißglut', 'Sonnenfeuer', 'Brennender Mittag'],
-    z: [null, 'Zündschlag', 'Feuergewitter', 'Himmelsbrand'],
-    y: [null, 'Glut des Herdes', 'Phönixfeuer', 'Feuer der Erneuerung'],
-    x: [null, 'Leichenbrand', 'Scheiterhaufen', 'Totenfeuer'],
-    g: [null, 'Irrflamme', 'Geisterfeuer', 'Fackelzug der Toten'],
-    t: [null, 'Glutschlund', 'Höllenschlund', 'Brennender Abgrund'],
-    v: [null, 'Bannfeuer', 'Kalte Flamme', 'Brand des Nichts'],
-    c: [null, 'Stichflamme', 'Lauffeuer', 'Flächenbrand'],
-    a: [null, 'Brandmal', 'Blutfeuer', 'Rote Lohe']
-  },
-  /* Wasser: Erstarren */
-  i: {
-    b: ['Raureif', 'Schneegestöber', 'Eiswind', 'Weißer Tod'],
-    r: ['Eiszapfen', 'Frostboden', 'Gletscherbruch', 'Ewiger Gletscher'],
-    d: ['Schwarzeis', 'Winternacht', 'Mittwinternacht', 'Lange Nacht'],
-    l: [null, 'Eisglanz', 'Spiegeleis', 'Nordlicht'],
-    z: [null, 'Graupel', 'Hagelschlag', 'Eisgewitter'],
-    y: [null, 'Morgentau', 'Frühjahrsschnee', 'Schmelzwasser'],
-    x: [null, 'Leichenkälte', 'Grabfrost', 'Todeswinter'],
-    g: [null, 'Nebelhauch', 'Spukwinter', 'Winterjagd'],
-    t: [null, null, 'Packeis', 'Eismeer'],
-    v: [null, 'Bannfrost', 'Stummer Schnee', 'Kalte Stille'],
-    c: [null, 'Frostsprung', 'Eisgang', 'Eiszeit'],
-    a: [null, 'Blutfrost', 'Roter Schnee', 'Winter der Wölfe']
-  },
-  /* Luft: trägt weiter */
-  b: {
-    f: [null, 'Glutwind', 'Wüstenwind', 'Samum'],
-    i: [null, 'Graupelböe', 'Nordwind', 'Schneesturm'],
-    r: ['Sandstrahl', 'Staubteufel', 'Sandsturm', 'Gelber Himmel'],
-    d: ['Schattenwind', 'Rabenwind', 'Nachtsturm', 'Sturm der Krähen'],
-    l: [null, 'Blendböe', 'Sonnenwind', 'Himmelsglanz'],
-    z: [null, 'Gewitterböe', 'Unwetter', 'Donnerorkan'],
-    y: [null, 'Lauer Wind', 'Lebensatem', 'Atem der Welt'],
-    x: [null, 'Pesthauch', 'Seuchenwind', 'Schwarzer Wind'],
-    g: [null, 'Wispernder Wind', 'Heulsturm', 'Sturm der Seelen'],
-    t: [null, 'Fallwind', 'Wirbelschlot', 'Trichtersturm'],
-    v: [null, 'Atemraub', 'Würgender Wind', 'Erstickende Stille'],
-    c: [null, 'Rückenwind', 'Jagdwind', 'Zeitenwind'],
-    a: [null, 'Blutnebel', 'Roter Wind', 'Schlachtensturm']
-  },
-  /* Erde: Fesseln */
-  r: {
-    f: [null, null, 'Ascheregen', 'Feuerberg'],
-    i: [null, 'Schlammgrube', 'Morast', 'Sumpfland'],
-    b: [null, null, 'Geröllsturm', 'Steinregen'],
-    d: ['Grabgriff', 'Schwarzerde', 'Höhlennacht', 'Unterwelt'],
-    l: [null, 'Quarzsplitter', 'Kristallbruch', 'Kristallwüste'],
-    z: [null, 'Eisenstaub', 'Erzgewitter', 'Donnernder Berg'],
-    y: [null, null, 'Dornenwall', 'Urwald'],
-    x: [null, 'Grabhügel', 'Gräberfeld', 'Totenacker'],
-    g: [null, 'Menhir', 'Steinkreis', 'Hügel der Ahnen'],
-    t: [null, 'Treibsand', 'Erdspalte', 'Bodenloser Grund'],
-    v: [null, 'Stummer Fels', 'Ödnis', 'Totes Land'],
-    c: [null, 'Steinpfad', 'Erdrutsch', 'Lawine'],
-    a: [null, 'Blutlehm', 'Rote Erde', 'Feld der Gefallenen']
-  },
-  /* Dunkelheit: Furcht */
-  d: {
-    f: [null, null, 'Rauchnacht', 'Brennende Nacht'],
-    i: [null, 'Nachtfrost', 'Schwarznebel', 'Mondloser Winter'],
-    b: [null, 'Fledermäuse', 'Krähenflug', 'Schwarze Schwingen'],
-    r: [null, 'Kellerdunkel', 'Gruftnacht', 'Unterreich'],
-    z: [null, 'Schwarzer Blitz', 'Nachtgewitter', 'Gewitternacht'],
-    y: [null, 'Schlummer', 'Schutz der Nacht', 'Mantel der Nacht'],
-    x: [null, 'Leichentuch', 'Totenschatten', 'Reich der Toten'],
-    g: [null, 'Albdruck', 'Albtraum', 'Geisterstunde'],
-    t: [null, 'Brunnenschacht', 'Schwarze Tiefe', 'Bodenlose Nacht'],
-    v: [null, 'Blinde Nacht', 'Mondfinsternis', 'Sternenlose Nacht'],
-    c: [null, 'Dämmerung', 'Lange Schatten', 'Nacht ohne Ende'],
-    a: [null, 'Rote Augen', 'Wolfsnacht', 'Nacht der Messer']
-  },
-  /* Licht: Blenden */
-  l: {
-    f: ['Brennglas', 'Sonnenglut', 'Lichtbrand', 'Zorn der Sonne'],
-    i: ['Schneeblende', 'Glitzerfrost', 'Spiegelsee', 'Weißer Himmel'],
-    b: ['Flirren', 'Hitzeflimmern', 'Sonnenwirbel', 'Himmelsfeuer'],
-    r: ['Glimmer', 'Edelsteinglanz', 'Goldstaub', 'Goldene Ebene'],
-    z: ['Grelles Licht', 'Wetterleuchten', 'Elmsfeuer', 'Lichtgewitter'],
-    y: ['Morgenlicht', 'Lichtsegen', 'Morgenröte', 'Neuer Tag'],
-    x: ['Grablicht', 'Fahles Licht', 'Bleiche Sonne', 'Abendrot'],
-    g: ['Seelenschein', 'Geisterlicht', 'Heiliger Schein', 'Lichtgestalten'],
-    t: ['Grubenlicht', 'Lichtschacht', 'Lichtschlund', 'Sonnenschlund'],
-    v: ['Blendwerk', 'Lichtbann', 'Weißes Nichts', 'Gleißende Leere'],
-    c: ['Sonnenstrahl', 'Mittagssonne', 'Langer Tag', 'Tag ohne Nacht'],
-    a: ['Roter Schein', 'Blutlicht', 'Rote Sonne', 'Sonne der Schlacht']
-  },
-  /* Blitz: springt über */
-  z: {
-    f: ['Zündfunke', 'Funkenregen', 'Brandblitze', 'Flammengewitter'],
-    i: ['Hagelkorn', 'Eisblitz', 'Hagelwetter', 'Wintergewitter'],
-    b: ['Wetterstrahl', 'Sturmblitz', 'Sturmgewitter', 'Orkan der Blitze'],
-    r: ['Erdblitz', 'Kugelblitz', 'Felsspalter', 'Bergdonner'],
-    d: ['Schwarzer Funke', 'Nachtblitz', 'Gewitterwand', 'Schwarzes Wetter'],
-    l: [null, 'Grellblitz', 'Gleißender Schlag', 'Tausend Blitze'],
-    y: ['Lebensfunke', 'Herzschlag', 'Frühlingsgewitter', 'Gewitterregen'],
-    x: ['Todesfunke', 'Totenzucken', 'Leichenblitze', 'Himmel der Toten'],
-    g: ['Geisterfunke', 'Spukblitz', 'Geistergewitter', 'Donner der Ahnen'],
-    t: ['Fangblitz', 'Blitzstrudel', 'Mahlender Donner', 'Donnerschlund'],
-    v: ['Stummer Blitz', 'Bannblitz', 'Lautloses Gewitter', 'Donner aus dem Nichts'],
-    c: ['Geistesblitz', 'Sturmlauf', 'Gewitterfront', 'Zeitgewitter'],
-    a: ['Blutfunke', 'Roter Blitz', 'Blutgewitter', 'Roter Himmel']
-  },
-  /* Leben: Heilen (eigene) */
-  y: {
-    f: ['Herdwärme', 'Lagerfeuer', 'Hochsommer', 'Sonnwendfeuer'],
-    i: ['Quellwasser', 'Heilquelle', 'Landregen', 'Brunnen des Lebens'],
-    b: ['Atemzug', 'Frühlingsluft', 'Frühlingswind', 'Wind über den Feldern'],
-    r: ['Moosbett', 'Heilerde', 'Ackerkrume', 'Mutter Erde'],
-    d: ['Nachtruhe', 'Heilschlaf', 'Tiefer Schlaf', 'Schlaf der Bäume'],
-    l: [null, 'Sonnensegen', 'Lichtquell', 'Gnade des Himmels'],
-    z: [null, 'Weckruf', 'Neuer Mut', 'Funke des Lebens'],
-    g: ['Seelentrost', 'Ahnensegen', 'Geist der Wälder', 'Seelenheil'],
-    t: ['Wurzeltrunk', 'Tiefe Wurzeln', 'Grundwasser', 'Weltenwurzel'],
-    v: ['Reinigung', 'Läuterung', 'Klarer Geist', 'Erlösung'],
-    c: ['Zweiter Atem', 'Neue Kraft', 'Jungbrunnen', 'Ewiger Frühling'],
-    a: ['Wundschluss', 'Blutsbande', 'Starkes Herz', 'Herzblut']
-  },
-  /* Tod: Fluch */
-  x: {
-    f: ['Aschehauch', 'Pestfeuer', 'Brandseuche', 'Asche und Staub'],
-    i: ['Kalter Hauch', 'Fieberfrost', 'Schüttelfrost', 'Großer Frost'],
-    b: ['Miasma', 'Fauler Atem', 'Fliegenschwarm', 'Schwarzer Tod'],
-    r: ['Grabstaub', 'Moderboden', 'Leichenfeld', 'Verdorrtes Land'],
-    d: ['Böser Blick', 'Schwarzer Fluch', 'Unheil', 'Fluch der Väter'],
-    l: [null, 'Letztes Licht', 'Sterbende Sonne', 'Dunkler Mittag'],
-    z: [null, 'Stilles Herz', 'Totenblitz', 'Letztes Gewitter'],
-    g: ['Seelenfraß', 'Totenklage', 'Gespensterzug', 'Heer der Toten'],
-    t: ['Fäulnis', 'Sumpffieber', 'Pestgrube', 'Massengrab'],
-    v: ['Auszehrung', 'Verfall', 'Verwesung', 'Staub zu Staub'],
-    c: ['Welke', 'Altern', 'Zahn der Zeit', 'Ende aller Tage'],
-    a: ['Blutfluch', 'Blutsiechtum', 'Ausbluten', 'Rote Pest']
-  },
-  /* Geist: Spuk, erschwerte Mutprobe */
-  g: {
-    f: ['Spukfeuer', 'Feuergeister', 'Brennende Seelen', 'Hexenfeuer'],
-    i: ['Kalter Finger', 'Eisgeist', 'Weiße Frau', 'Winterspuk'],
-    b: ['Flüstern', 'Heulende Stimmen', 'Totenheulen', 'Wilder Spuk'],
-    r: ['Klopfen', 'Poltergeist', 'Hügelgeister', 'Ahnenheer'],
-    d: ['Schattenhand', 'Nachtgespenst', 'Dunkle Gestalten', 'Schattenreich'],
-    l: [null, 'Engelsschein', 'Heilige Erscheinung', 'Chor der Seligen'],
-    z: [null, 'Gespensterlicht', 'Geisterblitz', 'Donnernde Ahnen'],
-    y: [null, 'Ahnenruf', 'Hüter des Hains', 'Erwachte Wälder'],
-    x: [null, 'Totenruf', 'Wiedergänger', 'Nacht der Wiedergänger'],
-    t: ['Wasserleiche', 'Moorlicht', 'Ertrunkene', 'Die Versunkenen'],
-    v: [null, 'Leere Augen', 'Seelenlos', 'Großes Vergessen'],
-    c: ['Vorahnung', 'Zweites Gesicht', 'Prophezeiung', 'Weissagung'],
-    a: ['Rachegeist', 'Blutschuld', 'Blutrache', 'Rache der Erschlagenen']
-  },
-  /* Tiefe: Sog */
-  t: {
-    f: ['Glutgrube', 'Feuerschlund', 'Vulkanschlot', 'Feuer der Tiefe'],
-    i: ['Tiefes Wasser', 'Wasserstrudel', 'Sturmflut', 'Meeresgrund'],
-    b: ['Sogloch', 'Sogwind', 'Windschlund', 'Himmelsschlund'],
-    r: ['Fallgrube', 'Erdtrichter', 'Einsturz', 'Verschlungenes Land'],
-    d: ['Brackwasser', 'Dunkler Grund', 'Schwarzer Schlund', 'Lichtloses Meer'],
-    l: [null, 'Leuchtende Tiefe', 'Perlengrund', 'Versunkene Sonne'],
-    z: [null, 'Tiefendonner', 'Wetterschlund', 'Grollende Tiefe'],
-    y: [null, 'Wurzelgrund', 'Lebendiger Sumpf', 'Urschlamm'],
-    x: [null, 'Moorleiche', 'Totes Wasser', 'Gräber der Tiefe'],
-    g: [null, 'Brunnengeist', 'Rufende Tiefe', 'Sirenengesang'],
-    v: ['Hohlraum', 'Leerer Brunnen', 'Grundlos', 'Loch in der Welt'],
-    c: ['Strömung', 'Gezeiten', 'Springflut', 'Ebbe und Flut'],
-    a: ['Blutsog', 'Aderlass', 'Blutstrudel', 'Blutsee']
-  },
-  /* Leere: Bann */
-  v: {
-    f: ['Löschwort', 'Aschebann', 'Kalte Asche', 'Verbrannte Welt'],
-    i: ['Eisstille', 'Stilles Wasser', 'Toter See', 'Ewige Stille'],
-    b: ['Windstille', 'Atemnot', 'Flaute', 'Stiller Himmel'],
-    r: ['Staubwort', 'Zerfall', 'Wüste', 'Leeres Land'],
-    d: ['Schattenwort', 'Verdunkelung', 'Sternenfraß', 'Leere Nacht'],
-    l: [null, 'Blasses Licht', 'Verblassen', 'Weißes Schweigen'],
-    z: [null, 'Gebannter Blitz', 'Toter Himmel', 'Schweigender Donner'],
-    y: [null, 'Kahlschlag', 'Verdorren', 'Welkes Land'],
-    x: [null, 'Totenstille', 'Grabesruhe', 'Ewige Ruhe'],
-    g: [null, 'Seelenbann', 'Geisterbann', 'Austreibung'],
-    t: [null, 'Ausgeschöpft', 'Trockener Brunnen', 'Leerer Abgrund'],
-    a: ['Blutbann', 'Blutleere', 'Bleiche Adern', 'Blutlos']
-  },
-  /* Zeit: Eile (eigene) */
-  c: {
-    f: ['Zündschnur', 'Feuereifer', 'Fieberlauf', 'Kometenlauf'],
-    i: ['Bachlauf', 'Wildwasser', 'Stromschnelle', 'Fluss der Zeit'],
-    b: ['Windeseile', 'Federleicht', 'Sturmschritt', 'Flug der Jahre'],
-    r: ['Fester Schritt', 'Eilmarsch', 'Gewaltmarsch', 'Lauf der Zeitalter'],
-    d: ['Nachtmarsch', 'Schattensprung', 'Dämmerlauf', 'Mitternacht'],
-    l: [null, 'Morgengrauen', 'Erster Hahnenschrei', 'Tagesanbruch'],
-    z: [null, 'Blitzesschnelle', 'Donnerhall', 'Wettlauf mit dem Sturm'],
-    y: [null, 'Frische Beine', 'Jugendkraft', 'Zweite Jugend'],
-    x: [null, 'Galgenfrist', 'Letzte Stunde', 'Totentanz der Stunden'],
-    g: [null, 'Ahnenschritt', 'Geisterschritt', 'Lauf der Ahnen'],
-    t: [null, 'Sanduhr', 'Rinnender Sand', 'Ewiger Strom'],
-    a: ['Herzrasen', 'Pulsschlag', 'Berserkergang', 'Rote Stunde']
-  },
-  /* Blut: Rausch (eigene) */
-  a: {
-    f: ['Heißes Blut', 'Feuertaufe', 'Kampfesglut', 'Brennende Herzen'],
-    i: ['Kaltblut', 'Eiserner Wille', 'Stille Wut', 'Kalte Rache'],
-    b: ['Schlachtruf', 'Kriegshorn', 'Kriegsgeschrei', 'Sturmangriff'],
-    r: ['Standhaft', 'Eisenblut', 'Steinherz', 'Blut der Berge'],
-    d: ['Nachtblut', 'Wolfsblut', 'Mondsucht', 'Tier im Blut'],
-    l: [null, 'Heiliger Zorn', 'Glaubenseifer', 'Zorn der Gerechten'],
-    z: [null, 'Kampfesrausch', 'Donnerherz', 'Sturm im Blut'],
-    y: [null, null, 'Lebenssaft', 'Heiliges Blut'],
-    x: [null, 'Todesmut', 'Todesverachtung', 'Letztes Gefecht'],
-    g: [null, 'Ruf der Väter', 'Ahnenzorn', 'Kriegsgeister'],
-    t: [null, 'Blutgier', 'Tiefer Hass', 'Bodenlose Wut'],
-    v: [null, 'Kalte Wut', 'Leerer Blick', 'Taub vor Zorn'],
-    c: [null, 'Kampfeseile', 'Sturmlauf der Klingen', 'Blutige Stunde']
-  }
-};
-
-/* Name zu Kern, Beistein, Größe (2–5) oder null */
-const mgSpruchN = (kern, bei, gr) => (MSPRUCH[kern] && MSPRUCH[kern][bei] && MSPRUCH[kern][bei][Math.min(5, gr) - 2]) || null;
-
 /* Autobattler · Magie: eigener Reiter neben der Alchemie (Florens, 12.12., 00:07: „Ich hätte gerne, dass Magie ein eigener
    Reiter ist, neben schmieden/Alchemie. Dabei werden aus arkanum Wesen oder Schriftrollen. Tränke bleiben bei Alchemie.
    Dafür mehr Wesen und sprüche. Hier zählt die Exakte Kombi der Steine. Auch fehlschlag möglich. Viele viele kombis“;
@@ -19691,33 +19517,33 @@ const MGART = { s: 'Spruchrolle', r: 'Bannstein' };
    fx = Wirkung auf ein Ziel (21-magie-wirken.js MGFX), t = Text der Wirkung (v = Stärke) */
 const MKERN = {
   f: { ziel: 'feind', dmg: 1, fx: 'brand', t: v => `sie brennen 3 Züge (${Math.max(1, Math.round(v / 3))} je Zug)`,
-    namen: [['Feuerpfeil', 'm'], ['Flammenstoß', 'm'], ['Flammenring', 'm'], ['Feuersbrunst', 'f'], ['Feuerwalze', 'f']] },
+    namen: [['Feuerpfeil', 'm'], ['Flammenstoß', 'm'], ['Feuerkreis', 'm'], ['Feuersturm', 'm'], ['Feuerwalze', 'f']] },
   i: { ziel: 'feind', dmg: 0.7, fx: 'frost', t: () => 'sie erstarren 2 s',
-    namen: [['Frostdorn', 'm'], ['Eishauch', 'm'], ['Frostring', 'm'], ['Wintersturm', 'm'], ['Ewiges Eis', 'n']] },
+    namen: [['Frostdorn', 'm'], ['Kältestoß', 'm'], ['Frostkreis', 'm'], ['Wintersturm', 'm'], ['Ewiges Eis', 'n']] },
   b: { ziel: 'feind', dmg: 0.6, fx: 'weit', t: () => 'der Wind trägt den Spruch weiter (Umkreis +40 %)',
     namen: [['Windklinge', 'f'], ['Böe', 'f'], ['Wirbel', 'm'], ['Orkan', 'm'], ['Himmelssturm', 'm']] },
   r: { ziel: 'feind', dmg: 0.8, fx: 'fessel', t: () => 'sie können 3 s nicht laufen',
     namen: [['Steinsplitter', 'm'], ['Erdstoß', 'm'], ['Felsenring', 'm'], ['Erdbeben', 'n'], ['Bergsturz', 'm']] },
   d: { ziel: 'feind', dmg: 0.5, fx: 'furcht', t: () => 'sie müssen eine Mutprobe bestehen',
-    namen: [['Schattenpfeil', 'm'], ['Schattenschlag', 'm'], ['Schattenring', 'm'], ['Finsternis', 'f'], ['Ewige Nacht', 'f']] },
+    namen: [['Schattenpfeil', 'm'], ['Schattenstoß', 'm'], ['Schattenkreis', 'm'], ['Finsternis', 'f'], ['Ewige Nacht', 'f']] },
   l: { ziel: 'feind', dmg: 0.7, fx: 'blend', t: () => 'sie machen 4 s lang 30 % weniger Schaden',
-    namen: [['Lichtstrahl', 'm'], ['Blendlicht', 'n'], ['Strahlenkranz', 'm'], ['Sonnensturm', 'm'], ['Zweite Sonne', 'f']] },
+    namen: [['Lichtstrahl', 'm'], ['Blendstoß', 'm'], ['Lichtkreis', 'm'], ['Sonnensturm', 'm'], ['Zweite Sonne', 'f']] },
   z: { ziel: 'feind', dmg: 1, fx: 'kette', t: () => 'der Blitz springt auf zwei weitere Feinde über',
-    namen: [['Blitzschlag', 'm'], ['Donnerschlag', 'm'], ['Blitzkranz', 'm'], ['Gewitter', 'n'], ['Himmelszorn', 'm']] },
+    namen: [['Blitzschlag', 'm'], ['Donnerstoß', 'm'], ['Blitzkreis', 'm'], ['Gewitter', 'n'], ['Himmelszorn', 'm']] },
   y: { ziel: 'eigen', dmg: 0, fx: 'heil', t: v => `sie heilen um ${mgHeil(v)} % ihrer LP`,
-    namen: [['Heilhauch', 'm'], ['Heilende Hände', 'f'], ['Segenskreis', 'm'], ['Frühlingssturm', 'm'], ['Quell des Lebens', 'm']] },
+    namen: [['Heilhauch', 'm'], ['Lebensstoß', 'm'], ['Lebenskreis', 'm'], ['Frühlingssturm', 'm'], ['Quell des Lebens', 'm']] },
   x: { ziel: 'feind', dmg: 0, fx: 'fluch', t: v => `sie verlieren 6 s lang jeden Zug ${Math.max(1, Math.round(v / 4))} LP`,
-    namen: [['Todeshauch', 'm'], ['Siechtum', 'n'], ['Totentanz', 'm'], ['Seuchensturm', 'm'], ['Großes Sterben', 'n']] },
+    namen: [['Todeshauch', 'm'], ['Siechtum', 'n'], ['Todeskreis', 'm'], ['Seuchensturm', 'm'], ['Großes Sterben', 'n']] },
   g: { ziel: 'feind', dmg: 0, fx: 'spuk', t: v => `sie müssen eine Mutprobe bestehen, um ${1 + Math.round(v / 10)} erschwert`,
-    namen: [['Geisterruf', 'm'], ['Schreckgespenst', 'n'], ['Geisterreigen', 'm'], ['Geistersturm', 'm'], ['Geisterheer', 'n']] },
+    namen: [['Geisterruf', 'm'], ['Spukstoß', 'm'], ['Geisterkreis', 'm'], ['Geistersturm', 'm'], ['Wilde Jagd', 'f']] },
   t: { ziel: 'feind', dmg: 0.9, fx: 'sog', t: () => 'sie stecken 2 s fest',
-    namen: [['Tiefensog', 'm'], ['Untiefe', 'f'], ['Strudel', 'm'], ['Mahlstrom', 'm'], ['Schlund', 'm']] },
+    namen: [['Tiefensog', 'm'], ['Sogstoß', 'm'], ['Strudel', 'm'], ['Mahlstrom', 'm'], ['Schlund', 'm']] },
   v: { ziel: 'feind', dmg: 0.3, fx: 'bann', t: () => 'sie verlieren alle Fähigkeiten aus Gegenständen und Steinen und machen 6 s lang 25 % weniger Schaden',
-    namen: [['Bannwort', 'n'], ['Bannspruch', 'm'], ['Bannkreis', 'm'], ['Weltenbann', 'm'], ['Großes Nichts', 'n']] },
+    namen: [['Bannwort', 'n'], ['Leerenstoß', 'm'], ['Bannkreis', 'm'], ['Leerensturm', 'm'], ['Großes Nichts', 'n']] },
   c: { ziel: 'eigen', dmg: 0, fx: 'eile', t: () => 'sie sind 6 s lang 30 % schneller',
-    namen: [['Eilwort', 'n'], ['Flinke Füße', 'f'], ['Stundenglas', 'n'], ['Zeitsturm', 'm'], ['Zeitenwende', 'f']] },
+    namen: [['Eilwort', 'n'], ['Stundenhauch', 'm'], ['Stundenkreis', 'm'], ['Zeitsturm', 'm'], ['Zeitenwende', 'f']] },
   a: { ziel: 'eigen', dmg: 0, fx: 'rausch', t: v => `sie bekommen 8 s lang +${Math.max(1, Math.round(v / 5))} Angriff; der Zauberer zahlt 5 % seiner LP`,
-    namen: [['Blutwort', 'n'], ['Blutdurst', 'm'], ['Blutzirkel', 'm'], ['Blutwut', 'f'], ['Blutmond', 'm']] }
+    namen: [['Blutwort', 'n'], ['Blutstoß', 'm'], ['Blutkreis', 'm'], ['Blutrausch', 'm'], ['Blutmond', 'm']] }
 };
 /* Heilung in Prozent aus der Stärke */
 const mgHeil = v => Math.min(45, Math.round(v * 0.8));
@@ -19818,12 +19644,12 @@ const mgId = (mode, wq, es) =>
     .sort()
     .join('')}`;
 
-/* Name eines Spruchs: mit Beistein eigener Name je Kern, Beistein und Größe (MSPRUCH, 18-magie-namen.js),
-   ohne Beistein der Name des Kerns nach Größe */
+/* Name eines Spruchs: Kern nach Größe, Beiwort des zweiten Steins (Mehrwort-Namen: Beiname) */
 function mgName(W) {
   if (W.art === 'meister') return mgMeisterN(W.k);
   if (W.art === 'wesen') return `Bannstein: ${U[W.t].n}`;
-  return (W.bei && mgSpruchN(W.kern, W.bei, W.gr)) || MKERN[W.kern].namen[Math.min(5, W.gr) - 1][0];
+  const [base, g] = MKERN[W.kern].namen[Math.min(5, W.gr) - 1];
+  return W.bei ? (base.includes(' ') ? nameMod(base, g, [undefined, W.bei]) : nameMod(base, g, [W.bei])) : base;
 }
 
 /* Eintrag in RELI/RS (einmal je Kennung; Fehlschläge haben keinen) */
@@ -21971,7 +21797,7 @@ regNeutral('nb', {
       return true;
     }
   },
-  nem: ['Schwarzer Jorg', 'Grete Galgenstrick', 'Rotbart', 'Messer-Konz', 'Krähen-Lene', 'Der Stumme Ulf']
+  nem: ['Schwarzer Jorg', 'Grete Galgenstrick', 'Rotbart', 'Messer-Konz']
 });
 
 /* Autobattler · Neutrales Heer: Renegaten (Umbau Stufe 4, claude/umbau-stufe-4.md).
@@ -22056,7 +21882,7 @@ regNeutral('nr', {
       return true;
     }
   },
-  nem: ['Hauptmann Grauwolf', 'Feldwebel Ohnehand', 'Ritter Abgeschworen', 'Die Witwe vom Pass', 'Kanonier Brenner', 'Bruder Ohnegott']
+  nem: ['Hauptmann Grauwolf', 'Feldwebel Ohnehand', 'Ritter Abgeschworen', 'Die Witwe vom Pass']
 });
 
 /* Autobattler · Neutrales Heer: Raubritter (Umbau Stufe 4, claude/umbau-stufe-4.md).
@@ -22154,7 +21980,7 @@ regNeutral('nk', {
       return true;
     }
   },
-  nem: ['Ritter Kuno', 'Burgvogt Hagen', 'Die Herrin von Rabeneck', 'Eberhard Eisenzoll', 'Junker Wolfram', 'Die Zöllnerin']
+  nem: ['Ritter Kuno', 'Burgvogt Hagen', 'Die Herrin von Rabeneck', 'Eberhard Eisenzoll']
 });
 
 /* Autobattler · Neutrales Heer: Monster (Umbau Stufe 4, claude/umbau-stufe-4.md).
@@ -22245,7 +22071,7 @@ regNeutral('nm', {
       return true;
     }
   },
-  nem: ['Grauzahn', 'Der Alte vom Berg', 'Moosbart', 'Knochenbrecher', 'Schlammmaul', 'Die Steinmutter']
+  nem: ['Grauzahn', 'Der Alte vom Berg', 'Moosbart', 'Knochenbrecher']
 });
 
 /* Autobattler · Bilder der neutralen Heere (Florens, 3.12.2026, 19:05: „grafiken für die neutralen“; Multiple-Choice:
@@ -22325,16 +22151,7 @@ const NBILD = {
     Grauzahn: { sk: '#8a9a7a', hr: '#8a8a7a', p: { top: null } },
     'Der Alte vom Berg': { giant: 1, hr: '#c8c4b8', sk: '#c8a080' },
     Moosbart: { hr: '#4a6a2a' },
-    Knochenbrecher: { giant: 1, hr: '#5a3a1a', sk: '#b89070', p: { beard: null } },
-    /* 12.12.: weitere Anführer (Bilder aus Midjourney; Züge nur für den Generator als Ersatz) */
-    'Krähen-Lene': { sex: 'w', hr: '#1a1614', p: { hat: 'hood', gear: 'spear' } },
-    'Der Stumme Ulf': { hr: '#1a1614', p: { hat: null, hair: null, gear: 'axe' } },
-    'Kanonier Brenner': { hr: '#6a5a3a', p: { hat: 'hat', top: null, gear: 'gun' } },
-    'Bruder Ohnegott': { hr: '#5a5a5a', p: { hat: null, hair: 'hairShort', gear: 'hammer' } },
-    'Junker Wolfram': { hr: '#c8a050', p: { hat: 'helmZw', top: 'feather' } },
-    'Die Zöllnerin': { sex: 'w', hr: '#8a8a8a', p: { hat: null, hair: 'hairLong', shield: false, gear: 'gun' } },
-    Schlammmaul: { sk: '#6a7a4a', hr: '#3a4a2a' },
-    'Die Steinmutter': { giant: 1, sex: 'w', hr: '#9a9a9a', sk: '#9a9a90', p: { beard: null } }
+    Knochenbrecher: { giant: 1, hr: '#5a3a1a', sk: '#b89070', p: { beard: null } }
   }
 };
 /* an die Völker-Einträge der neutralen Heere hängen */
@@ -57918,7 +57735,7 @@ const chPix = (c, x, y, w, id) => {
 /* Autobattler · Porträts aus fertigen Bildern (Midjourney): Feld im Sammelbild css/ui/portraets.png.
    ERZEUGT von tools/portraet/bilder.py – nicht von Hand ändern. chPix (40-chrpix.js) zeigt diese Felder
    statt des gezeichneten Porträts; Charaktere ohne Feld behalten den Generator. */
-const PBILD = { cols: 16, rows: 9, px: 96, m: {"aBF": 0, "aCH": 1, "aDR": 2, "aGS": 3, "aLB": 4, "aLW": 5, "aSR": 6, "aTB": 7, "aTW": 8, "bFH": 9, "bHT": 10, "bRF": 11, "bRK": 12, "bSA": 13, "bTM": 14, "eFH": 15, "eHR": 16, "eLO": 17, "eSE": 18, "eST": 19, "eZA": 20, "gDR": 21, "gFH": 22, "gGG": 23, "gHK": 24, "gKU": 25, "gSH": 26, "hBA1": 27, "hBA2": 28, "hBA3": 29, "hBM": 30, "hDE1": 31, "hDE2": 32, "hDE3": 33, "hFC": 34, "hFH": 35, "hGR1": 36, "hGR2": 37, "hGR3": 38, "hHE1": 39, "hHE2": 40, "hHE3": 41, "hLM": 42, "hMB1": 43, "hMB2": 44, "hMB3": 45, "hMS": 46, "hOR1": 47, "hOR2": 48, "hOR3": 49, "hRM": 50, "hSR1": 51, "hSR2": 52, "hSR3": 53, "hZW1": 54, "hZW2": 55, "hZW3": 56, "nb0": 57, "nb1": 58, "nb2": 59, "nb3": 60, "nb4": 61, "nb5": 62, "nk0": 63, "nk1": 64, "nk2": 65, "nk3": 66, "nk4": 67, "nk5": 68, "nm0": 69, "nm1": 70, "nm2": 71, "nm3": 72, "nm4": 73, "nm5": 74, "nr0": 75, "nr1": 76, "nr2": 77, "nr3": 78, "nr4": 79, "nr5": 80, "oBF": 81, "oBT": 82, "oCH": 83, "oFH": 84, "oHM": 85, "oKA": 86, "rEM": 87, "rFH": 88, "rKB": 89, "rMF": 90, "rPP": 91, "rSC": 92, "sBO": 93, "sEP": 94, "sFC": 95, "sFH": 96, "sGF": 97, "sRA": 98, "wAN": 99, "wBE": 100, "wFL": 101, "wFR": 102, "wGE": 103, "wGU": 104, "wIL": 105, "wKA": 106, "wKV": 107, "wLR": 108, "wMC": 109, "wMH": 110, "wMI": 111, "wMT": 112, "wNA": 113, "wNI": 114, "wOC": 115, "wOT": 116, "wPH": 117, "wPL": 118, "wQU": 119, "wRE": 120, "wRS": 121, "wSI": 122, "zFH": 123, "zFW": 124, "zIN": 125, "zKP": 126, "zPM": 127, "zZF": 128} };
+const PBILD = { cols: 16, rows: 7, px: 96, m: {"aBF": 0, "aCH": 1, "aDR": 2, "aGS": 3, "aLB": 4, "aLW": 5, "aSR": 6, "aTB": 7, "aTW": 8, "bFH": 9, "bHT": 10, "bRF": 11, "bRK": 12, "bSA": 13, "bTM": 14, "eFH": 15, "eHR": 16, "eLO": 17, "eSE": 18, "eST": 19, "eZA": 20, "gDR": 21, "gFH": 22, "gGG": 23, "gHK": 24, "gKU": 25, "gSH": 26, "hBA1": 27, "hBA2": 28, "hBA3": 29, "hBM": 30, "hDE1": 31, "hDE2": 32, "hDE3": 33, "hFC": 34, "hFH": 35, "hGR1": 36, "hGR2": 37, "hGR3": 38, "hHE1": 39, "hHE2": 40, "hHE3": 41, "hLM": 42, "hMB1": 43, "hMB2": 44, "hMB3": 45, "hMS": 46, "hOR1": 47, "hOR2": 48, "hOR3": 49, "hRM": 50, "hSR1": 51, "hSR2": 52, "hSR3": 53, "hZW1": 54, "hZW2": 55, "hZW3": 56, "oBF": 57, "oBT": 58, "oCH": 59, "oFH": 60, "oHM": 61, "oKA": 62, "rEM": 63, "rFH": 64, "rKB": 65, "rMF": 66, "rPP": 67, "rSC": 68, "sBO": 69, "sEP": 70, "sFC": 71, "sFH": 72, "sGF": 73, "sRA": 74, "wAN": 75, "wBE": 76, "wFL": 77, "wFR": 78, "wGE": 79, "wGU": 80, "wIL": 81, "wKA": 82, "wKV": 83, "wLR": 84, "wMC": 85, "wMH": 86, "wMI": 87, "wMT": 88, "wNA": 89, "wNI": 90, "wOC": 91, "wOT": 92, "wPH": 93, "wPL": 94, "wQU": 95, "wRE": 96, "wRS": 97, "wSI": 98, "zFH": 99, "zFW": 100, "zKP": 101, "zPM": 102, "zZF": 103} };
 
 /* Autobattler · Porträts aus fertigen Bildern (Florens, 12.12.: „von Grund auf neu gebaut“).
    porPic zeigt das Feld eines Charakters aus css/ui/portraets.png (PBILD, erzeugt von tools/portraet/bilder.py) als
@@ -65738,6 +65555,251 @@ hookOn('fx', f => {
     });
 });
 
+/* Autobattler · Zauber sind auf dem Feld nicht zu übersehen und klingen nach (Florens, 12.12., 16:50: „Ich hätte gerne,
+   dass Zaubersprüche sehr auffällig sind, und evtl. kurz nach klingen, so dass man sie sieht.“; Doc claude/zauber-hall.md).
+   Nur Darstellung: liest die Ereignisse 'zaub' (21-magie-wirken.js, 21-zauber.js, Wanderer) und 'spell' (16-magic.js)
+   im Hook 'fx' und legt sich über die Bilder je Zauber (KZFX in 41-gfx-kraeuter.js/42-magie.js, MGX in 41-gfx-magic.js):
+   1. Vorzeichen am Zauberer: Lichtsäule und ein Runenkreis, der sich dreht.
+   2. Einschlag am Ziel: weißer Blitz und eine große Druckwelle in der Farbe des Zaubers.
+   3. Nachhall: zwei Echo-Ringe kurz danach; Brandmal, Glut und ein pulsierender Runenkreis am Boden, aus dem in
+      Wellen Funken steigen, dazu glühen die Getroffenen – steht ZH_K.hall Sekunden und verblasst dann (zhHall/zhTick).
+   4. Spruchband oben im Feld (DOM, auch ohne Grafik-Engine): Name des Spruchs (ev.nm, also auch die eigenen Namen aus
+      18-magie-namen.js) mit Zauberer darunter, Rand in der Farbe des Zaubers und der Farbe der Seite.
+   5. Das ganze Feld blitzt kurz in der Farbe des Zaubers auf (nicht bei „Bewegung reduzieren“).
+   Würfelt nur mit zufallBild – die Schlacht selbst bleibt bitgleich (tools/golden.js). Stil: css/stil/17-zauber-hall.css.
+   Stellschrauben in ZH_K. */
+const ZH_K = {
+  hall: 4 /* s: so lange glüht der Runenkreis am Boden nach (steht bis 55 %, verblasst dann) */,
+  band: 3200 /* ms: so lange steht das Spruchband */,
+  rMin: 5 /* Mindestgröße des Nachhalls (Einzelziel-Sprüche wie Blitz haben r 3) */,
+  baender: 3 /* höchstens so viele Spruchbänder zugleich */,
+  proBild: 3 /* höchstens so viele Zauber je Kampfbild */,
+  funken: 4 /* aufsteigende Funken je Welle (alle 0,35 s) */,
+  getroffen: 8 /* höchstens so viele nachglühende Getroffene */,
+  echo: [550, 1150] /* ms: Echo-Ringe nach dem Einschlag */,
+  blitz: 0.3 /* Deckkraft des Feld-Aufblitzens */
+};
+const ZH = { band: null, blitzT: 0, hall: [] };
+
+/* Farbe als Zahl aus '#rrggbb' oder Zahl */
+const zhZahl = c => (typeof c === 'number' ? c : parseInt(String(c || '#b48cff').replace('#', ''), 16) || 0xb48cff);
+const zhR = (a, b) => a + zufallBild() * (b - a);
+const zhHex = c => '#' + zhZahl(c).toString(16).padStart(6, '0');
+
+/* Zauber-Ereignis → gemeinsame Beschreibung { nm, wer, c, r, p: Ziel, q: Zauberer, H: Getroffene, side } oder null */
+function zhVon(ev, f) {
+  if (ev.k === 'zaub' && typeof KZFX !== 'undefined' && KZFX[ev.z]) {
+    const Z = KZFX[ev.z],
+      src = (f.us || []).find(o => o.id === ev.id);
+    return { nm: ev.nm || 'Zauber', wer: ev.n, c: Z.c, r: Z.r, p: ev.b, q: src ? [src.x, src.y] : null, H: ev.area || [], side: ev.side };
+  }
+  if (ev.k === 'spell' && typeof SPL !== 'undefined' && SPL[ev.s]) {
+    const P = SPL[ev.s];
+    return { nm: P.n, wer: ev.n, c: zhZahl(P.col), r: Math.max(4, ev.r || 4), p: ev.b, q: ev.a, H: ev.hits || [], side: ev.side };
+  }
+  return null;
+}
+
+/* ---------- Texturen (Pixel, weiß – Farbe über tint) ---------- */
+function zhTexturen() {
+  if (typeof GX === 'undefined' || GX.tex.zhRune) return;
+  gxTextures();
+  const pix = t => {
+    if (t && t.source) t.source.scaleMode = 'nearest';
+    return t;
+  };
+  /* Runenkreis: zwei Ringe aus Pixeln, dazwischen acht Runen aus Strichen */
+  GX.tex.zhRune = pix(
+    gxCanvas(48, 48, (g, w) => {
+      g.fillStyle = '#fff';
+      const m = w / 2,
+        punkt = (x, y) => g.fillRect(Math.round(x), Math.round(y), 1, 1);
+      for (let i = 0; i < 160; i++) {
+        const a = (i / 160) * 6.2832;
+        punkt(m + Math.cos(a) * 22.5 - 0.5, m + Math.sin(a) * 22.5 - 0.5);
+        if (i % 2 === 0) punkt(m + Math.cos(a) * 15.5 - 0.5, m + Math.sin(a) * 15.5 - 0.5);
+      }
+      const RUNEN = [
+        [[0, -2], [0, -1], [0, 0], [0, 1], [0, 2], [1, -1], [-1, 1]],
+        [[-1, -2], [-1, -1], [-1, 0], [-1, 1], [-1, 2], [0, 0], [1, -1], [1, 1]],
+        [[0, -2], [-1, -1], [1, -1], [0, 0], [0, 1], [0, 2]],
+        [[-1, -2], [1, -2], [0, -1], [0, 0], [0, 1], [-1, 2], [1, 2]]
+      ];
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * 6.2832,
+          cx = m + Math.cos(a) * 19,
+          cy = m + Math.sin(a) * 19;
+        RUNEN[i % 4].forEach(([dx, dy]) => punkt(cx + dx - 0.5, cy + dy - 0.5));
+      }
+    })
+  );
+  /* Lichtsäule: unten hell, nach oben und zu den Seiten auslaufend, in Pixelstufen */
+  GX.tex.zhSaeule = pix(
+    gxCanvas(8, 32, (g, w, h) => {
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          const sx = 1 - Math.abs(x + 0.5 - w / 2) / (w / 2),
+            a = Math.round(sx * sx * (0.25 + (0.75 * y) / h) * 4) / 4;
+          if (a > 0) {
+            g.fillStyle = `rgba(255,255,255,${a})`;
+            g.fillRect(x, y, 1, 1);
+          }
+        }
+    })
+  );
+}
+
+/* ---------- Nachhall: Bilder, die eine Weile stehen bleiben, pulsieren und erst am Ende verblassen ---------- */
+/* tex, s Größe, asp Höhe/Breite, c Farbe, a Deckkraft, add leuchtend, vr Drehung/s → Eintrag (funken = { r, c } lässt
+   in Wellen Funken aufsteigen) */
+function zhHall(x, y, tex, s, asp, c, a, add, vr) {
+  if (!GFX.L.fx || ZH.hall.length > 60) return {};
+  const sp = new PIXI.Sprite(GX.tex[tex]);
+  sp.anchor.set(0.5);
+  sp.tint = c;
+  if (add) sp.blendMode = 'add';
+  Object.assign(sp, { x, y, width: s, height: s * asp, alpha: a });
+  /* Bodenbilder unter die Teilchen */
+  GFX.L.fx.addChildAt(sp, 0);
+  const h = { sp, a, vr: vr || 0, t: 0, life: ZH_K.hall, fw: 0 };
+  ZH.hall.push(h);
+  return h;
+}
+function zhTick(tk) {
+  if (!ZH.hall.length) return;
+  const dt = Math.min(0.1, tk.deltaMS / 1000);
+  for (let i = ZH.hall.length - 1; i >= 0; i--) {
+    const h = ZH.hall[i];
+    h.t += dt;
+    if (h.t >= h.life || h.sp.destroyed) {
+      if (!h.sp.destroyed) h.sp.destroy();
+      ZH.hall.splice(i, 1);
+      continue;
+    }
+    const k = h.t / h.life,
+      /* steht bis 55 %, verblasst dann; pulsiert dabei langsamer werdend nach („Nachklingen“) */
+      stehen = k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45,
+      puls = 0.8 + 0.2 * Math.cos(h.t * 7 * (1 - k * 0.6));
+    h.sp.alpha = h.a * stehen * puls;
+    h.sp.rotation += h.vr * dt;
+    if (h.funken && (h.fw += dt) >= 0.35 && k < 0.8) {
+      h.fw = 0;
+      const { r, c } = h.funken;
+      for (let j = 0; j < ZH_K.funken; j++)
+        gxSpawn({ tex: 'spark', add: true, x: h.sp.x + zhR(-r, r), y: h.sp.y + zhR(-r, r) * 0.8, z: zhR(0, 2), vz: zhR(3, 7), life: zhR(0.8, 1.4), s0: zhR(1, 1.8), s1: 0.3, a0: 1, a1: 0, tint: j % 3 ? c : 0xffffff });
+    }
+  }
+}
+if (typeof hookOn === 'function') {
+  hookOn('gfxReady', () => GFX.app.ticker.add(zhTick));
+  /* neue Schlacht oder neues Feld: Nachhall weg */
+  hookOn('paint', (cv, R, part) => {
+    if (part) return;
+    ZH.hall.forEach(h => h.sp.destroyed || h.sp.destroy());
+    ZH.hall = [];
+  });
+}
+
+/* ---------- Bild mit Grafik-Engine ---------- */
+function zhBild(Z) {
+  zhTexturen();
+  const [x, y] = Z.p,
+    c = Z.c,
+    r = Z.r;
+  /* 1. Vorzeichen am Zauberer */
+  if (Z.q) {
+    const [qx, qy] = Z.q;
+    gxSpawn({ tex: 'zhSaeule', add: true, x: qx, y: qy, z: 9, life: 1.3, s0: 5, s1: 3, asp: 4, a0: 0.95, a1: 0, tint: c, rot: 1e-6 });
+    gxSpawn({ tex: 'zhRune', add: true, x: qx, y: qy, life: 1.4, s0: 9, s1: 12, a0: 1, a1: 0, tint: c, vr: 2.4 });
+  }
+  /* 2. Einschlag */
+  gxFlash(x, y, r * 2.4, 0xffffff);
+  gxSpawn({ tex: 'ring', add: true, x, y, life: 0.7, s0: r * 0.5, s1: r * 4.2, a0: 1, a1: 0, tint: c });
+  gxSpawn({ tex: 'ring', x, y, life: 0.5, s0: r * 0.3, s1: r * 3, a0: 0.9, a1: 0, tint: 0xffffff });
+  /* 3. Nachhall: Brandmal, Runenkreis und Glut am Boden, Funken in Wellen, Getroffene glühen nach */
+  const rh = Math.max(r, ZH_K.rMin);
+  zhHall(x, y, 'mark', rh * 3.4, 0.8, 0x0a0608, 0.55, false);
+  zhHall(x, y, 'puff', rh * 3.4, 0.8, c, 0.7, true);
+  zhHall(x, y, 'zhRune', rh * 3, 1, c, 1, true, 0.6).funken = { r: rh, c };
+  Z.H.slice(0, ZH_K.getroffen).forEach(([hx, hy]) => zhHall(hx, hy, 'puff', 7, 0.8, c, 0.8, true));
+  ZH_K.echo.forEach((ms, i) =>
+    setTimeout(() => {
+      if (!gfxFxOn()) return;
+      gxSpawn({ tex: 'ring', add: true, x, y, life: 0.8, s0: r * 0.8, s1: r * 3.2, a0: 0.6 - i * 0.2, a1: 0, tint: c });
+      gxFlash(x, y, r * (1.4 - i * 0.4), c);
+    }, ms)
+  );
+}
+
+/* ---------- ohne Grafik-Engine: Ringe, die nachhallen ---------- */
+function zhRinge(Z) {
+  const col = zhHex(Z.c),
+    [x, y] = Z.p;
+  if (Z.q) fxRing(Z.q[0], Z.q[1], 3, col);
+  [0, ...ZH_K.echo].forEach((ms, i) => setTimeout(() => fxRing(x, y, Z.r * (1.8 - i * 0.3), col), ms));
+}
+
+/* ---------- Spruchband und Aufblitzen (DOM) ---------- */
+function zhBuehne() {
+  if (ZH.band && ZH.band.isConnected) return ZH.band;
+  /* Rahmen des Schlachtfelds (Eltern von #layer) – nicht #layer selbst, das zoomt mit der Kamera */
+  const L = typeof document !== 'undefined' && document.getElementById('layer'),
+    w = L && L.parentNode;
+  if (!w) return null;
+  ZH.band = document.createElement('div');
+  ZH.band.className = 'zhbaender';
+  ZH.band.setAttribute('aria-live', 'polite');
+  w.appendChild(ZH.band);
+  return ZH.band;
+}
+function zhBand(Z) {
+  const B = zhBuehne();
+  if (!B) return;
+  while (B.children.length >= ZH_K.baender) B.firstChild.remove();
+  const d = document.createElement('div'),
+    wer = Z.wer && typeof U !== 'undefined' && U[Z.wer] ? U[Z.wer].n : '',
+    seite = typeof armF === 'function' ? armF(Z.side).fl : Z.side ? '#b0303a' : '#2f5fa8';
+  d.className = 'zhband' + (Z.side ? ' feind' : '');
+  d.style.setProperty('--zc', zhHex(Z.c));
+  d.style.setProperty('--zs', seite);
+  d.style.animationDuration = ZH_K.band + 'ms';
+  d.innerHTML = `<b>${esc(Z.nm)}</b>${wer ? `<small>${esc(wer)}</small>` : ''}`;
+  B.appendChild(d);
+  setTimeout(() => d.remove(), ZH_K.band);
+}
+function zhBlitz(Z) {
+  const now = Date.now();
+  if (now - ZH.blitzT < 400 || (typeof pulseCalm === 'function' && pulseCalm())) return;
+  ZH.blitzT = now;
+  const B = zhBuehne();
+  if (!B) return;
+  const d = document.createElement('div');
+  d.className = 'zhblitz';
+  d.style.setProperty('--zc', zhHex(Z.c));
+  d.style.setProperty('--za', ZH_K.blitz);
+  B.parentNode.appendChild(d);
+  setTimeout(() => d.remove(), 520);
+}
+
+if (typeof hookOn === 'function')
+  hookOn('fx', f => {
+    (f.ev || [])
+      .filter(ev => ev.k === 'zaub' || ev.k === 'spell')
+      .slice(0, ZH_K.proBild)
+      .forEach(ev => {
+        const Z = zhVon(ev, f);
+        if (!Z || !Z.p) return;
+        try {
+          if (gfxFxOn()) zhBild(Z);
+          else zhRinge(Z);
+          zhBand(Z);
+          zhBlitz(Z);
+        } catch (e) {
+          /* Darstellung darf die Schlacht nie anhalten */
+        }
+      });
+  });
+
 /* Autobattler · Aufstellen: Bildschirmpunkt → Stelle auf der Karte
    bdFrac(b, cx, cy) rechnet einen Bildschirmpunkt in den Anteil (0…1) der Karte um; b = getBoundingClientRect des Felds.
    Benutzt von 41-board.js (Tippen, Ziehen), 50-main.js (Ablegen aus der Heerliste), 42-deploy-zoom.js (Zoom). */
@@ -70259,7 +70321,7 @@ function hbCharKarte(ch, E, wo, offen) {
   const regs = Object.entries(E.reg || {})
     .filter(([t]) => U[t])
     .sort((a, b) => b[1] - a[1]);
-  return `<details class="hbk hbch"${offen ? ' open' : ''}><summary><span class="ti">${chSVG(c, 0, ch ? ch.id : undefined)}</span><span class="hbkn"><b>${esc(hbNameCh(c))}</b><small>${hbRangCh(c)}${ch && typeof mkTag === 'function' ? mkTag(ch) : ''}</small><small class="hbwo">${wo}</small></span><span class="hbkb"><b>${E.kl}</b><small>vernichtet</small></span></summary><div class="hbkin">${
+  return `<details class="hbk"${offen ? ' open' : ''}><summary><span class="ti">${chSVG(c, 0, ch ? ch.id : undefined)}</span><span class="hbkn"><b>${esc(hbNameCh(c))}</b><small>${hbRangCh(c)}${ch && typeof mkTag === 'function' ? mkTag(ch) : ''}</small><small class="hbwo">${wo}</small></span><span class="hbkb"><b>${E.kl}</b><small>vernichtet</small></span></summary><div class="hbkin">${
     lore ? `<p class="hblore">${esc(lore)}</p>` : ''
   }<h4>Erfolge</h4>${hbKacheln(E, ['Schlachten', 'Siege', 'Regimenter vernichtet', 'Krieger erschlagen', 'Helden gefällt', 'Schaden ausgeteilt'])}${E.chf ? `<p class="hbnote">${E.chf}× verwundet aus der Schlacht getragen.</p>` : ''}<h4>Vernichtete Einheiten</h4>${hbKtHTML(E.kt)}${
     ch ? `<h4>Werte</h4>${hbWerte(ch)}` : ''
@@ -77125,12 +77187,8 @@ const neuLeadK = f => {
   return `nl:${f}:${(typeof S !== 'undefined' && S ? S.round || 0 : 0) % n}`;
 };
 const neuLeadN = k => (NLEAD[k] ? NLEAD[k].n : '');
-/* Feld im Porträt-Sammelbild (40-portraet.js): 'nl:nb:0' → Bild midjourney/bilder/nb0.png */
-const neuBildK = k => k.slice(3).replace(':', '');
-/* Porträt: fertiges Bild aus dem Sammelbild, sonst Generator als <img> (ohne DOM leer) */
+/* Porträt als <img> (ohne DOM leer) */
 const neuPor = (k, cls = 'neupor') => {
-  const b = typeof porPic === 'function' ? porPic(neuBildK(k), 0, 0, 40) : '';
-  if (b) return b.replace('<svg ', `<svg class="${cls}" `);
   const u = typeof cpxURL === 'function' ? cpxURL(k) : null;
   return u ? `<img class="${cls}" src="${u}" alt="">` : '';
 };

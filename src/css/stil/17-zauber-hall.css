@@ -1,0 +1,107 @@
+/* Autobattler · Zauber auf dem Feld: Spruchband und Aufblitzen (kern/gfx/41-zauber-hall.js, Doc claude/zauber-hall.md).
+   Stil Schiefer & Gold: eckig mit Pixel-Stufen, Name in Pixelify; Rand in der Farbe des Zaubers (--zc),
+   Strich links in der Farbe der Seite (--zs). */
+.zhbaender {
+  position: absolute;
+  left: 50%;
+  top: 7%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  width: max-content;
+  max-width: 92%;
+}
+.zhband {
+  position: relative;
+  padding: 3px 12px 4px 14px;
+  background: #131820e8;
+  border: var(--px) solid var(--zc);
+  box-shadow:
+  0 0 0 var(--px) #0b0e12,
+  0 0 14px var(--zc),
+  inset 4px 0 0 var(--zs);
+  text-align: center;
+  line-height: 1.05;
+  white-space: nowrap;
+  animation: zhband 3.2s ease-out forwards;
+}
+.zhband b {
+  display: block;
+  font: 600 20px/1.1 var(--pix);
+  color: #fff;
+  text-shadow:
+  0 0 6px var(--zc),
+  0 0 2px var(--zc),
+  0 2px 0 #000;
+  letter-spacing: 0.5px;
+}
+.zhband small {
+  display: block;
+  font: 500 12px/1.2 var(--txt);
+  color: var(--mut);
+}
+@keyframes zhband {
+  0% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+  6% {
+    opacity: 1;
+    transform: scale(0.96);
+  }
+  10% {
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+/* ganzes Feld blitzt kurz in der Farbe des Zaubers */
+.zhblitz {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, var(--zc), #0000 75%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: zhblitz 0.5s ease-out forwards;
+}
+@keyframes zhblitz {
+  15% {
+    opacity: var(--za);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (max-width: 560px) {
+  .zhband b {
+    font-size: 17px;
+  }
+  .zhband small {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zhband {
+    animation-name: zhband-ruhig;
+  }
+  @keyframes zhband-ruhig {
+    0%,
+    85% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+}
