@@ -57367,11 +57367,29 @@ function cpxBild(px, bg0, cv) {
 }
 /* Bild als SVG-Teil für chSVG (x, y, Breite in viewBox-Einheiten) */
 const chPix = (c, x, y, w, id) => {
+  /* fertiges Bild (inhalt/portraets/40-portraet.js) vor dem gezeichneten */
+  const b = typeof porPic === 'function' ? porPic(c, x, y, w) : '';
+  if (b) return b;
   const u = cpxURL(c, id);
   return u
     ? `<clipPath id="cpxc"><rect x="3" y="3" width="34" height="34" rx="1.5"/></clipPath><image href="${u}" x="${x}" y="${y}" width="${w}" height="${w}" clip-path="url(#cpxc)" style="image-rendering:pixelated"/>`
     : '';
 };
+
+/* Autobattler · Porträts aus fertigen Bildern (Midjourney): Feld im Sammelbild css/ui/portraets.png.
+   ERZEUGT von tools/portraet/bilder.py – nicht von Hand ändern. chPix (40-chrpix.js) zeigt diese Felder
+   statt des gezeichneten Porträts; Charaktere ohne Feld behalten den Generator. */
+const PBILD = { cols: 16, rows: 1, px: 48, m: {} };
+
+/* Autobattler · Porträts aus fertigen Bildern (Florens, 12.12.: „von Grund auf neu gebaut“).
+   porPic zeigt das Feld eines Charakters aus css/ui/portraets.png (PBILD, erzeugt von tools/portraet/bilder.py) als
+   SVG-Teil; '' ohne Bild – dann zeichnet der Generator (40-chrpix*.js) wie bisher. Aufgerufen von chPix. */
+function porPic(c, x, y, w) {
+  if (typeof PBILD === 'undefined' || PBILD.m[c] == null) return '';
+  const i = PBILD.m[c],
+    p = PBILD.px;
+  return `<svg x="${x}" y="${y}" width="${w}" height="${w}" style="width:${w}px;height:${w}px;overflow:hidden;filter:none" viewBox="${(i % PBILD.cols) * p} ${((i / PBILD.cols) | 0) * p} ${p} ${p}"><image href="css/ui/portraets.png" width="${PBILD.cols * p}" height="${PBILD.rows * p}" style="image-rendering:pixelated"/></svg>`;
+}
 
 /* Autobattler · Armee-Farbe (Florens 5.12., Ideenliste Prio 8 – MC: Fahnen und Plaketten, Lager, Markierungen färben;
    8 feste Farben in den Spieloptionen; der Feind bleibt rot und weicht aus, wenn du Rot wählst).

@@ -256,6 +256,8 @@
   "kern/ui/40-chrpix-huete.js",
   "kern/ui/40-chrpix-schmuck.js",
   "kern/ui/40-chrpix.js",
+    "inhalt/portraets/40-portraet-bilder.js",
+    "inhalt/portraets/40-portraet.js",
   "kern/ui/40-armeefarbe.js",
   "kern/ui/40-chrpix-vielfalt.js",
   "kern/ui/40-chrpix-fein.js",

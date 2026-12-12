@@ -54,6 +54,7 @@ Alle Werkzeuge laden das Spiel über `tools/lade.js` aus `src/` (Umgebung `RD=` 
 | `karten_neu.py` | neue Karten für Landschaften erzeugen (schreibt `src/inhalt/biome/`) |
 | `uikit/` | Bilder und Sammelbilder (Schmiede, Kräuter, Zuordner) |
 | `uikit-cc/` | Hilfsdateien für Bilder der Canvas-Coven-Sammlung |
+| `portraet/bilder.py` | Charakter-Porträts aus fertigen Bildern (Midjourney, `<Kürzel>.png`) pixeln → `src/css/ui/portraets.png` + `inhalt/portraets/40-portraet-bilder.js`; Charaktere ohne Bild behalten den Generator (`portraet/*.py` übrige) |
 | `sprites/` | Pixel-Sprites der Einheiten erzeugen (Entwurf, Hochelfen; `sprites/LIESMICH.md`) |
 
 Fehlerrunde 10.12.: diese Liste neu; `e2e.py` gibt es im Repo nicht mehr – das Tutorial prüft `bild.py` bzw. das Skript der Hauptthread-Sitzung.
