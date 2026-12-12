@@ -22,7 +22,8 @@ START = (320, 180)
 # Midjourney --tile kachelt auch senkrecht: der Boden liegt oft mitten im Bild. Dann wird gerollt, bis er unten liegt:
 # die Naht (Zeile mit dem größten Sprung zur nächsten, zwischen 18 und 87 % der Höhe) wird die oberste Zeile.
 # Wo die Suche danebenliegt, steht der Anteil hier fest (Zeile y = OBEN*h wird die oberste; None = nicht rollen).
-OBEN = {'ba-platz': 224 / 544, 'ba-magie': 47 / 544, 'ba-markt-2': 218 / 544, 'ba-lager-6': 240 / 544}
+OBEN = {'ba-platz': 224 / 544, 'ba-magie': 47 / 544, 'ba-markt-2': 218 / 544, 'ba-lager-6': 240 / 544,
+        'he-platz': 236 / 544, 'he-markt': 210 / 544, 'he-markt-2': 262 / 544, 'or-markt': 188 / 544}
 # Wind nur draußen: drinnen würden Vorhänge und Wände wackeln
 WIND_ORTE = ('platz', 'lager', 'markt')
 FEUER_MAX = 10
