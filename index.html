@@ -57379,7 +57379,7 @@ const chPix = (c, x, y, w, id) => {
 /* Autobattler · Porträts aus fertigen Bildern (Midjourney): Feld im Sammelbild css/ui/portraets.png.
    ERZEUGT von tools/portraet/bilder.py – nicht von Hand ändern. chPix (40-chrpix.js) zeigt diese Felder
    statt des gezeichneten Porträts; Charaktere ohne Feld behalten den Generator. */
-const PBILD = { cols: 16, rows: 1, px: 48, m: {} };
+const PBILD = { cols: 16, rows: 1, px: 96, m: {"hZW1": 0, "hZW2": 1, "hZW3": 2} };
 
 /* Autobattler · Porträts aus fertigen Bildern (Florens, 12.12.: „von Grund auf neu gebaut“).
    porPic zeigt das Feld eines Charakters aus css/ui/portraets.png (PBILD, erzeugt von tools/portraet/bilder.py) als
@@ -57387,8 +57387,10 @@ const PBILD = { cols: 16, rows: 1, px: 48, m: {} };
 function porPic(c, x, y, w) {
   if (typeof PBILD === 'undefined' || PBILD.m[c] == null) return '';
   const i = PBILD.m[c],
-    p = PBILD.px;
-  return `<svg x="${x}" y="${y}" width="${w}" height="${w}" style="width:${w}px;height:${w}px;overflow:hidden;filter:none" viewBox="${(i % PBILD.cols) * p} ${((i / PBILD.cols) | 0) * p} ${p} ${p}"><image href="css/ui/portraets.png" width="${PBILD.cols * p}" height="${PBILD.rows * p}" style="image-rendering:pixelated"/></svg>`;
+    p = PBILD.px,
+    /* kleiner als das Bild: weich verkleinern (pixelated ließe einzelne Pixelreihen fallen), sonst scharf vergrößern */
+    ir = w < p ? 'auto' : 'pixelated';
+  return `<svg x="${x}" y="${y}" width="${w}" height="${w}" style="width:${w}px;height:${w}px;overflow:hidden;filter:none" viewBox="${(i % PBILD.cols) * p} ${((i / PBILD.cols) | 0) * p} ${p} ${p}"><image href="css/ui/portraets.png" width="${PBILD.cols * p}" height="${PBILD.rows * p}" style="image-rendering:${ir}"/></svg>`;
 }
 
 /* Autobattler · Armee-Farbe (Florens 5.12., Ideenliste Prio 8 – MC: Fahnen und Plaketten, Lager, Markierungen färben;

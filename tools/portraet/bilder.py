@@ -11,10 +11,10 @@ Im Spiel zeigt chPix (40-chrpix.js) dann das Feld statt des gezeichneten Porträ
 Ausschnitt je Bild (optional) in tools/portraet/bilder-ausschnitt.json: { "hZW1": [x, y, breite] } in Anteilen
 des Bildes (0–1), z. B. [0.15, 0.05, 0.7] = Quadrat ab 15 % / 5 % mit 70 % der Bildbreite.
 
-Aufruf:  python3 tools/portraet/bilder.py [EINGABEORDNER] [--groesse 48] [--farben 32] [--vorschau bild.png]
+Aufruf:  python3 tools/portraet/bilder.py [EINGABEORDNER] [--groesse 48] [--farben 32] [--kontrast 1.25] [--hell 1.12] [--vorschau bild.png]
 Braucht Pillow."""
 import argparse, json, os, re
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageEnhance
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PNG = os.path.join(ROOT, 'src', 'css', 'ui', 'portraets.png')
@@ -34,16 +34,20 @@ def quadrat(img, aus):
     return img.crop(((W - s) // 2, (H - s) // 2, (W - s) // 2 + s, (H - s) // 2 + s))
 
 
-def pixeln(img, n, farben):
+def pixeln(img, n, farben, kontrast=1.0, hell=1.0):
     k = img.convert('RGB').resize((n, n), Image.BOX)
+    # Midjourney-Bilder sind dunkel; nach dem Mitteln wirken sie neben dem Spiel flau (Florens' Zwerge, 12.12.)
+    k = ImageEnhance.Brightness(ImageEnhance.Contrast(k).enhance(kontrast)).enhance(hell)
     return k.quantize(colors=farben, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB')
 
 
 def main():
     a = argparse.ArgumentParser()
     a.add_argument('ein', nargs='?', default='/mnt/project-files/midjourney/bilder')
-    a.add_argument('--groesse', type=int, default=48)
+    a.add_argument('--groesse', type=int, default=96)
     a.add_argument('--farben', type=int, default=32)
+    a.add_argument('--kontrast', type=float, default=1.25)
+    a.add_argument('--hell', type=float, default=1.12)
     a.add_argument('--vorschau', default='')
     o = a.parse_args()
     aus = json.load(open(AUS, encoding='utf-8')) if os.path.exists(AUS) else {}
@@ -51,7 +55,7 @@ def main():
     for f in sorted(os.listdir(o.ein)):
         k, e = os.path.splitext(f)
         if e.lower() in ('.png', '.jpg', '.jpeg', '.webp') and KUERZEL.match(k):
-            bilder[k] = pixeln(quadrat(Image.open(os.path.join(o.ein, f)), aus.get(k)), o.groesse, o.farben)
+            bilder[k] = pixeln(quadrat(Image.open(os.path.join(o.ein, f)), aus.get(k)), o.groesse, o.farben, o.kontrast, o.hell)
     n, N = len(bilder), o.groesse
     zeilen = max(1, (n + SPALTEN - 1) // SPALTEN)
     blatt = Image.new('RGBA', (SPALTEN * N, zeilen * N), (0, 0, 0, 0))
