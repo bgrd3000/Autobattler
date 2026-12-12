@@ -290,7 +290,8 @@ function draftScene() {
       /* wie die Reiter-Streifen: am PC (hoher Streifen) zwei Bildschirmpunkte je Pixel, am Handy einer */
       px: () => (DSC.cv && DSC.cv.clientHeight >= 100 ? 2 : 1),
       k: () => 2,
-      draw: marktZeichne,
+      /* Midjourney-Bild „markt“ des Volkes (42-streifen-bild.js), sonst gezeichnet */
+      draw: (g, W, H, t) => (typeof sbZeichne === 'function' && sbZeichne('markt', g, W, H, t)) || marktZeichne(g, W, H, t),
       ev: []
     });
   }

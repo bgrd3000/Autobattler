@@ -110,7 +110,7 @@ body {
 }
 .btn small {
   font-family: 'Barlow Semi Condensed', sans-serif;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0;
 }
 .btn.sm {
@@ -552,7 +552,7 @@ body.startOn .startP,
 #booster .pku {
   flex-flow: row wrap;
   gap: 0 8px;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 #booster .pun {
   hyphens: manual;
@@ -566,7 +566,7 @@ body.startOn .startP,
 }
 #booster .pks,
 #booster .pinf {
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.25;
 }
 .pki.rare,
@@ -591,7 +591,7 @@ body.startOn .startP,
   color: #2a1e04;
   bottom: 2px;
   right: 4px;
-  font-size: 10.5px;
+  font-size: 12px;
   padding: 0 6px;
 }
 .pki.want {
@@ -613,7 +613,7 @@ body.startOn .startP,
     gap: 6px;
   }
   .btabs button {
-    font-size: 12px;
+    font-size: 13px;
     padding: 0 1px;
     border-width: 8px 5px 10px !important;
     border-image-width: 8px 5px 10px !important;
@@ -692,7 +692,7 @@ body.startOn .startP,
     border-width: 10px 7px 12px !important;
     border-image-width: 10px 7px 12px !important;
     padding: 0;
-    font-size: 12px;
+    font-size: 13px;
     letter-spacing: -0.01em;
   }
   .steps button span {
@@ -707,7 +707,7 @@ body.startOn .startP,
     border-width: 8px 5px 10px !important;
     border-image-width: 8px 5px 10px !important;
     padding: 0 1px;
-    font-size: 12.5px;
+    font-size: 13.5px;
     min-width: 0;
   }
 }
@@ -768,7 +768,7 @@ body.startOn .startP,
   white-space: nowrap;
 }
 .rept th {
-  font-size: 11.5px;
+  font-size: 13px;
   padding-right: 6px;
 }
 #booster .pki.open .sbl {
@@ -781,7 +781,7 @@ body.startOn .startP,
 }
 @media (max-width: 380px) {
   :root body .btabs:not(#x) button {
-    font-size: 11.5px;
+    font-size: 13px;
     letter-spacing: -0.02em;
     border-width: 8px 4px 10px !important;
     border-image-width: 8px 4px 10px !important;
@@ -793,7 +793,7 @@ body.startOn .startP,
 @media (max-width: 480px) {
   /* Ergebnis-Tabelle: Spaltenköpfe laufen nicht ineinander */
   .rept th {
-    font-size: 10.5px;
+    font-size: 12px;
     overflow: hidden;
     text-overflow: clip;
   }

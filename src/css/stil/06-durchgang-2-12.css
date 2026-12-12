@@ -218,6 +218,6 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   hyphens: auto;
   overflow-wrap: normal;
   word-break: normal;
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.15;
 }

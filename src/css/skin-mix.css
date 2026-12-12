@@ -211,7 +211,7 @@ body.skin-mix .opt.sel {
   font-size: 13px;
 }
 :root body.skin-mix .chip .fd {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 :root body.skin-mix .echip,
 :root body.skin-mix .fch.more {
@@ -236,31 +236,31 @@ body.skin-mix .opt.sel {
   font-size: 14px;
 }
 :root body.skin-mix .opt > span > em:not(.pv) {
-  font-size: 12px;
+  font-size: 13px;
 }
 :root body.skin-mix .fchip small {
   font-size: 13px;
 }
 :root body.skin-mix .fchip small em {
-  font-size: 12px;
+  font-size: 13px;
 }
 :root body.skin-mix .btn.cmd span small {
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 :root body.skin-mix .scard .sv {
-  font-size: 12px;
+  font-size: 13px;
 }
 :root body.skin-mix .facc p {
   font-size: 14px;
 }
 :root body.skin-mix .facc .pinf,
 :root body.skin-mix .pki .pinf {
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 :root body.skin-mix .bside .bss,
 :root body.skin-mix .bside .bsx,
 :root body.skin-mix .bside .bsh small {
-  font-size: 12px;
+  font-size: 13px;
 }
 /* Rangliste: die Spalte „Heer“ bekommt die Breite, Platz und Zahlen bleiben schmal (vorher brachen Heernamen in 3–4 Zeilen) */
 :root body .rept.rank th:first-child,
@@ -278,6 +278,6 @@ body.skin-mix .opt.sel {
   text-align: center;
 }
 :root body .rept.rank small {
-  font-size: 11.5px;
+  font-size: 13px;
   display: block;
 }

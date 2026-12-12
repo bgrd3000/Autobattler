@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <!-- Kein Flackern beim Laden: Solange <body class="boot"> gilt, bleibt die Seite dunkel und leer. Die Klasse fällt,
@@ -91,8 +91,10 @@ body {
   background: radial-gradient(ellipse at 30% 0, var(--s3), var(--bg) 60%);
   background-attachment: fixed;
   color: var(--ink);
+  /* Grundschrift 500 statt 400: am PC (1 Bildschirmpunkt je CSS-Pixel) wirkte die dünne Schrift unscharf
+     (Florens, 12.12.: „Die Schrift etwas hochauflösender“) */
   font:
-  16px/1.5 'Barlow Semi Condensed',
+  500 16px/1.5 'Barlow Semi Condensed',
   system-ui,
   sans-serif;
   overflow-x: clip;
@@ -131,7 +133,7 @@ h1 {
   gap: 4px;
 }
 .side h2 span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
   font-weight: 600;
 }
@@ -152,7 +154,7 @@ h1 {
   height: 32px;
 }
 .gems.xs .gem small {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.1;
 }
 .side .opts {
@@ -168,10 +170,10 @@ h1 {
 }
 .side .opt em {
   display: block;
-  font-size: 10.5px;
+  font-size: 12px;
 }
 .side .opts .lbl {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
 }
 .side .chip small {
@@ -387,7 +389,7 @@ h1 {
   padding: 3px 7px;
 }
 .props small {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
 }
 .props b {
@@ -408,7 +410,7 @@ h1 {
   border-radius: 0;
   background: var(--s2);
   color: var(--gold);
-  font: 700 11px/16px sans-serif;
+  font: 700 12.5px/16px sans-serif;
   text-align: center;
   border: 1px solid var(--gold);
   z-index: 2;
@@ -497,7 +499,7 @@ h1 {
   height: 46px;
 }
 .chip small {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.1;
   text-align: center;
   color: var(--mut);
@@ -533,7 +535,7 @@ h1 {
   position: absolute;
   top: 1px;
   left: 4px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--br);
   font-weight: 700;
 }
@@ -549,7 +551,7 @@ h1 {
   height: 32px;
 }
 .gems.sm .gem small {
-  font-size: 12px;
+  font-size: 13px;
 }
 @media (max-width: 440px) {
 }
@@ -570,7 +572,7 @@ h1 {
 }
 .pki small {
   display: block;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--mut);
   line-height: 1.25;
   margin-top: 2px;
@@ -603,7 +605,7 @@ h1 {
 }
 .opt em {
   font-style: normal;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--mut);
 }
 .cmb {
@@ -641,7 +643,7 @@ h1 {
   color: var(--mut);
 }
 .dir {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
   text-align: center;
   margin-bottom: 3px;
@@ -870,7 +872,7 @@ summary {
 }
 h2 span {
   color: var(--mut);
-  font-weight: 400;
+  font-weight: 500;
   font-size: 15px;
 }
 h3 {
@@ -1016,7 +1018,7 @@ div.urow {
 .side .chip .cb {
   width: 15px;
   height: 15px;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 15px;
   top: -3px;
   right: -3px;
@@ -1028,7 +1030,7 @@ div.urow {
 }
 .side .opt {
   line-height: 1.2;
-  font-size: 12px;
+  font-size: 13px;
 }
 .side .opts .lbl {
   display: block;
@@ -1037,7 +1039,7 @@ div.urow {
 .side .chip .fd {
   position: static;
   order: 3;
-  font-size: 9.5px;
+  font-size: 11px;
   flex: none;
   display: none;
 }
@@ -1054,10 +1056,10 @@ div.urow {
   -webkit-hyphens: manual;
   overflow-wrap: normal;
   word-break: normal;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .tag {
-  font-size: 12px;
+  font-size: 13px;
   border: 1px solid var(--ln);
   border-radius: 0;
   padding: 0 5px;
@@ -1265,14 +1267,14 @@ div.urow {
     font-size: 24px !important;
   }
   .stats {
-    font-size: 12.5px;
+    font-size: 13.5px;
     gap: 2px 10px;
   }
   .top {
     padding: 8px 12px 4px !important;
   }
   .steps button {
-    font-size: 11.5px;
+    font-size: 13px;
     padding: 6px 2px;
   }
 }
@@ -1300,7 +1302,7 @@ div.urow {
 }
 .odesc {
   margin: 2px 0 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--mut);
   width: 100%;
 }
@@ -1392,7 +1394,7 @@ div.urow {
   font-size: 13px;
 }
 .gc {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--gold);
   margin-left: 4px;
@@ -1469,7 +1471,7 @@ div.urow {
   background: var(--s2);
   border: 1px solid var(--br);
   color: var(--gold);
-  font: 700 11px/16px sans-serif;
+  font: 700 12.5px/16px sans-serif;
   text-align: center;
 }
 /* Charaktere */
@@ -1483,7 +1485,7 @@ div.urow {
   margin-top: 6px;
 }
 .olab {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
   align-self: center;
   margin: 0 2px;
@@ -1492,7 +1494,7 @@ div.urow {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   align-self: center;
 }
@@ -1523,7 +1525,7 @@ div.urow {
   font-size: 15px;
 }
 .sbh span {
-  font: 400 12px sans-serif;
+  font: 400 13px sans-serif;
   color: var(--mut);
 }
 
@@ -1531,7 +1533,7 @@ div.urow {
   border: 1px solid var(--ln);
   border-radius: 0;
   padding: 2px 6px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.3;
   color: var(--mut);
 }
@@ -1558,7 +1560,7 @@ div.urow {
 .sbl {
   display: block;
   margin-top: 5px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--mut);
 }
 .sbl.up {
@@ -1570,7 +1572,7 @@ div.urow {
 .itl {
   display: block;
   margin-top: 5px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
   line-height: 1.35;
 }
@@ -1590,7 +1592,7 @@ div.urow {
   padding-bottom: 2px;
 }
 .fl .none {
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--mut);
 }
 .fchip {
@@ -1618,7 +1620,7 @@ div.urow {
   display: block;
 }
 .fchip small {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.2;
   text-align: left;
   overflow: hidden;
@@ -1627,7 +1629,7 @@ div.urow {
   display: block;
   font-style: normal;
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12.5px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1711,7 +1713,7 @@ div.urow {
 .aw small {
   display: block;
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .rsum b {
   font-size: 17px;
@@ -1719,7 +1721,7 @@ div.urow {
 .rsum em {
   display: block;
   font-style: normal;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
 }
 .aws {
@@ -1758,7 +1760,7 @@ div.urow {
 .aw em {
   white-space: normal;
   font-style: normal;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
 }
 .rfoe summary {
@@ -1799,7 +1801,7 @@ div.urow {
 }
 .btn.cmd small {
   display: block;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--mut);
 }
@@ -1870,7 +1872,7 @@ div.urow {
   height: 20px;
 }
 .scard .sh small {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
   border: 1px solid var(--ln);
   border-radius: 0;
@@ -1884,7 +1886,7 @@ div.urow {
   font-size: 13px;
 }
 .scard .sv {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
 }
 .reph {
@@ -1928,7 +1930,7 @@ div.urow {
 }
 .rept .rn small {
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .rept .bar {
   display: block;
@@ -1997,7 +1999,7 @@ div.urow {
   list-style: none;
   margin: 0 0 4px;
   padding: 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .kbl li {
   padding: 2px 0;
@@ -2008,7 +2010,7 @@ div.urow {
 }
 .kbr {
   margin: 0 0 8px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--mut);
 }
 [data-st='deploy'] .fbar {
@@ -2019,13 +2021,13 @@ div.urow {
 .acts .prev {
   flex-basis: 100%;
   margin: -2px 0 2px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.35;
   color: var(--mut);
 }
 .opt em.pv {
   font-style: normal;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--gut-h);
 }
 .sbl.gq {
@@ -2043,7 +2045,7 @@ div.urow {
 .rtab {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 13.5px;
   margin: 6px 0 10px;
 }
 .rtab th, .rtab td {
@@ -2236,7 +2238,7 @@ div.urow {
   margin: 3px 0;
 }
 .mtag {
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.2;
   padding: 2px 6px 2px 16px;
   border-radius: 0;
@@ -2283,7 +2285,7 @@ div.urow {
   background: #00000033;
 }
 .sblk small {
-  font-size: 10px;
+  font-size: 12px;
   opacity: 0.75;
   white-space: nowrap;
 }
@@ -2307,7 +2309,7 @@ div.urow {
   margin: 3px 0 6px;
 }
 .chlv span {
-  font-size: 12.5px;
+  font-size: 13.5px;
   padding: 2px 6px;
   border-radius: 0;
   background: #00000026;
@@ -2395,14 +2397,14 @@ div.urow {
   grid-template-columns: 96px minmax(0, 1fr);
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
 }
 .bsk b {
   color: var(--ink);
 }
 .bsh small {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
 }
 .bbar {
@@ -2474,7 +2476,7 @@ div.urow {
   gap: 5px;
 }
 .bsl small {
-  font-size: 11px;
+  font-size: 11px; /* größer passt die Zeile „45/45 Mann · ➶28“ am Handy (360 px) nicht mehr neben den Balken */
   color: var(--mut);
   white-space: nowrap;
 }
@@ -2504,7 +2506,7 @@ div.urow {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 10px;
-  font-size: 12px;
+  font-size: 13px;
   padding: 2px 6px 6px 40px;
   color: var(--mut);
 }
@@ -2512,7 +2514,7 @@ div.urow {
   color: var(--ink);
 }
 .bsx {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
   padding: 2px 4px;
 }
@@ -2539,7 +2541,7 @@ div.urow {
   gap: 4px;
 }
 .abl.kurz b {
-  font-size: 12px;
+  font-size: 13px;
   padding: 1px 7px;
   border-radius: 0;
   background: #0003;
@@ -2548,7 +2550,7 @@ div.urow {
 .abt {
   float: right;
   margin: 0 0 4px 8px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   padding: 2px 9px;
   border-radius: 0;
@@ -2582,7 +2584,7 @@ div.urow {
 .fsec h4 span {
   color: var(--mut);
   font-weight: 600;
-  font-size: 12px;
+  font-size: 13px;
 }
 .fsec h4 .full {
   color: var(--gold-h);
@@ -2642,7 +2644,7 @@ div.urow {
   border-radius: 0;
   background: var(--gold);
   color: var(--s2);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 800;
   line-height: 18px;
   text-align: center;
@@ -2685,12 +2687,12 @@ div.urow {
 .num.cmd {
   color: var(--gold);
   font-weight: 800;
-  font-size: 11px;
+  font-size: 12.5px;
   white-space: nowrap;
   text-shadow: 0 1px 3px #000;
 }
 .bss {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
   margin: -2px 0 4px;
 }
@@ -2722,7 +2724,7 @@ h1 {
   flex-wrap: wrap;
   color: var(--mut);
   gap: 2px 10px;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .stats b {
   font-size: 14px;
@@ -2748,7 +2750,7 @@ h1 {
   justify-content: center;
   gap: 2px;
   padding: 5px 3px;
-  font-size: 12px;
+  font-size: 13px;
 }
 /* Meldung: höchstens drei Zeilen */
 .status {
@@ -2847,7 +2849,7 @@ body.menuOn {
 }
 .pks {
   display: block;
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.3;
   color: var(--mut);
   margin-top: 2px;
@@ -2858,7 +2860,7 @@ body.menuOn {
 .pinf {
   display: inline-block;
   margin-top: 3px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--br);
   text-decoration: underline dotted;
 }
@@ -2899,7 +2901,7 @@ body.menuOn {
   border-radius: 0;
   background: #ffffff0a;
   color: var(--mut);
-  font: 600 12px sans-serif;
+  font: 600 13px sans-serif;
   padding: 4px 9px;
   cursor: pointer;
 }
@@ -2924,7 +2926,7 @@ body.menuOn {
   min-height: 0;
 }
 .opt em {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .opt em.pv {
   display: block;
@@ -2937,7 +2939,7 @@ body.menuOn {
   margin: 2px 0;
 }
 #council .note {
-  font-size: 12.5px;
+  font-size: 13.5px;
   margin: 3px 0;
 }
 .opts, .opt {
@@ -3000,7 +3002,7 @@ body.menuOn {
 #offP .cbt .btn {
   padding: 4px 9px;
   min-height: 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 #offP .offc {
   padding: 7px;
@@ -3010,7 +3012,7 @@ body.menuOn {
 }
 .pku {
   color: var(--ink);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
   margin-bottom: 1px;
   display: flex;
@@ -3084,7 +3086,7 @@ body.menuOn {
   flex-wrap: wrap;
   gap: 2px 10px;
   margin: 0 0 6px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--mut);
 }
 .rleg span {
@@ -3207,7 +3209,7 @@ body.lobbyOn {
 }
 .lgl small {
   color: var(--mut);
-  font-size: 12px;
+  font-size: 13px;
 }
 .lgl .btn {
   flex: 0 0 auto;
@@ -3232,7 +3234,7 @@ body.lobbyOn {
 }
 .lk {
   display: block;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--mut);
   margin: 8px 0;
 }
@@ -3268,7 +3270,7 @@ body.lobbyOn {
 }
 .btn.sm {
   padding: 4px 9px;
-  font-size: 12px;
+  font-size: 13px;
   min-height: 0;
 }
 .btn.mpgo {
@@ -3278,7 +3280,7 @@ body.lobbyOn {
 .mpbar {
   margin: 6px auto 0;
   max-width: 980px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   background: #00000030;
   border: 1px solid var(--ln);
   border-radius: 0;
@@ -3315,7 +3317,7 @@ body.lobbyOn {
   outline: 2px solid var(--br);
 }
 .mpbar summary b, .mpbar summary span {
-  font: 600 12.5px/1.5 sans-serif;
+  font: 600 13.5px/1.5 sans-serif;
 }
 .mpbar summary b {
   color: var(--br);
@@ -3595,7 +3597,7 @@ body.lobbyOn {
 }
 #offP .cbt .btn small {
   display: block;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 500;
   opacity: 0.85;
   margin-top: 1px;
@@ -3619,9 +3621,9 @@ body.lobbyOn {
   font-size: 14px;
 }
 .cfg summary span {
-  font-weight: 400;
+  font-weight: 500;
   color: var(--mut);
-  font-size: 12px;
+  font-size: 13px;
 }
 .cfgr {
   display: flex;
@@ -3691,7 +3693,7 @@ body.startOn {
 }
 .ver {
   color: var(--mut);
-  font-size: 12px;
+  font-size: 13px;
 }
 .stbox {
   max-width: 520px;
@@ -3712,8 +3714,8 @@ body.startOn {
   font-size: 18px;
 }
 .stbig small {
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 13px;
+  font-weight: 500;
   opacity: 0.8;
   margin-top: 3px;
 }
@@ -3766,7 +3768,7 @@ body.typing .navb, body.typing #acts {
 .thead {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
   margin: 6px 0;
 }
@@ -3816,7 +3818,7 @@ body.typing .navb, body.typing #acts {
   height: 100%;
 }
 .tnode .tn {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.15;
   overflow: hidden;
   display: -webkit-box;
@@ -3835,7 +3837,7 @@ body.typing .navb, body.typing #acts {
 .tsep {
   position: absolute;
   left: 0;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
   border-top: 1px dashed var(--ln);
   padding-top: 3px;
@@ -3878,7 +3880,7 @@ body.typing .navb, body.typing #acts {
   border-radius: 0;
 }
 .tleg {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
   margin: 0 0 6px;
 }
@@ -4017,7 +4019,7 @@ body.typing .navb, body.typing #acts {
 }
 .tinf .tinh p {
   margin: 2px 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .tlv {
   display: flex;
@@ -4036,7 +4038,7 @@ body.typing .navb, body.typing #acts {
   min-width: 42px;
 }
 .tstat small {
-  font-size: 10.5px;
+  font-size: 12px;
   opacity: 0.75;
 }
 .tnode.mk {
@@ -4064,7 +4066,7 @@ body.typing .navb, body.typing #acts {
 }
 .foes .foe p {
   margin: 3px 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .foes .tag.nx {
   background: var(--gold);
@@ -4072,7 +4074,7 @@ body.typing .navb, body.typing #acts {
 }
 /* Einheitenbaum: Fähigkeiten, Bauweg nach Lesezeichen */
 .tnode .tab {
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.15;
   color: var(--mut);
   overflow: hidden;
@@ -4083,7 +4085,7 @@ body.typing .navb, body.typing #acts {
   position: absolute;
   top: -7px;
   right: 4px;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
   padding: 2px 5px;
   border-radius: 0;
@@ -4116,7 +4118,7 @@ body.typing .navb, body.typing #acts {
   padding: 0 6px;
   margin-left: 4px;
   border-radius: 0;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .tmap > svg path.pm {
   stroke: var(--gold);
@@ -4160,14 +4162,14 @@ body.typing .navb, body.typing #acts {
   position: absolute;
   top: -4px;
   left: 62%;
-  font: 700 9px/1 sans-serif;
+  font: 700 11px/1 sans-serif;
   color: var(--gold-h);
   text-shadow: 0 0 2px #000, 0 0 2px #000;
   white-space: nowrap;
   pointer-events: none;
 }
 .bst {
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4186,14 +4188,14 @@ body.typing .navb, body.typing #acts {
 }
 .bslh {
   margin: 10px 0 4px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
 }
 .bslog {
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.3;
   max-height: 190px;
   overflow-y: auto;
@@ -4244,7 +4246,7 @@ body.typing .navb, body.typing #acts {
   cursor: pointer;
 }
 .eslot small {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
   text-align: center;
   overflow-wrap: anywhere;
@@ -4341,7 +4343,7 @@ body.typing .navb, body.typing #acts {
   gap: 2px;
 }
 .gm small {
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.25;
   color: var(--mut);
 }
@@ -4356,7 +4358,7 @@ body.typing .navb, body.typing #acts {
   border-radius: 50%;
   background: #0006;
   color: var(--ink);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 18px;
   cursor: pointer;
 }
@@ -4545,7 +4547,7 @@ body.typing .navb, body.typing #acts {
 .eoh small {
   display: block;
   color: var(--mut);
-  font-size: 12px;
+  font-size: 13px;
 }
 .eout p {
   margin: 6px 0 0;
@@ -4646,7 +4648,7 @@ body.typing .navb, body.typing #acts {
   padding: 4px 24px 4px 5px;
   border-radius: 0;
   border: 1px dashed color-mix(in srgb, var(--gold-d) 60%, transparent);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.25;
   cursor: pointer;
   touch-action: pan-y;
@@ -4683,7 +4685,7 @@ body.typing .navb, body.typing #acts {
 }
 .gstash h5 {
   margin: 6px 0 4px;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
 }
 /* Namen im Ausrüsten-Reiter: lieber Silbentrennung als Bruch mitten im Wort */
@@ -4693,7 +4695,7 @@ body.typing .navb, body.typing #acts {
 }
 .gq {
   font-style: normal;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--gold);
   white-space: nowrap;
 }
@@ -4807,7 +4809,7 @@ body.typing .navb, body.typing #acts {
 }
 .tross p {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--mut);
 }
 .tross p b {
@@ -4849,7 +4851,7 @@ body.typing .navb, body.typing #acts {
   height: 13px;
   line-height: 13px;
   text-align: center;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--s0);
   background: var(--gold);
@@ -4862,7 +4864,7 @@ body.typing .navb, body.typing #acts {
   background: #8d8078;
 }
 .scard .sw {
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: color-mix(in srgb, var(--gut) 62%, var(--ink)); /* mischt sich zur Schriftfarbe des Themas: hell auf dunklen, dunkel auf hellen Karten */
 }
@@ -4872,7 +4874,7 @@ body.typing .navb, body.typing #acts {
 .scard .sh small.rec {
   background: var(--gut);
   color: #fff !important; /* das Pixel-Thema färbt small sonst gedämpft */
-  font-size: 12px;
+  font-size: 13px;
   border-radius: 0;
   padding: 1px 7px;
   font-weight: 700;
@@ -4886,7 +4888,7 @@ body.typing .navb, body.typing #acts {
 /* Namensnennung der Oberflächen-Grafik auf dem Startbildschirm */
 .stfoot .credit {
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12.5px;
   text-align: center;
 }
 
@@ -4908,7 +4910,7 @@ body.typing .navb, body.typing #acts {
 }
 .rsvh small {
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .rsvl {
   display: grid;
@@ -4944,7 +4946,7 @@ body.typing .navb, body.typing #acts {
 }
 .rsvc small {
   max-width: 100%;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.15;
   color: var(--mut);
   white-space: nowrap;
@@ -4993,7 +4995,7 @@ body.typing .navb, body.typing #acts {
   left: 4px;
   bottom: 3px;
   z-index: 6;
-  font-size: 10px;
+  font-size: 12px;
   color: #fff;
   opacity: 0.75;
   text-shadow: 0 0 2px #000, 0 0 2px #000;
@@ -5002,7 +5004,7 @@ body.typing .navb, body.typing #acts {
 /* Schlachtbericht auf schmalen Schirmen: die Heerestabelle passt in das Fenster, statt rechts hinauszulaufen */
 @media (max-width: 480px) {
   .rept {
-    font-size: 11.5px;
+    font-size: 13px;
     table-layout: fixed;
   }
   .rept th,
@@ -5066,7 +5068,7 @@ em.rar {
 .rolt {
   display: inline-block;
   font-style: normal;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   line-height: 1.5;
   padding: 0 6px;
@@ -5085,7 +5087,7 @@ em.rar {
   vertical-align: middle;
 }
 .svc {
-  font-size: 11px;
+  font-size: 12.5px;
   font-style: normal;
   line-height: 1.5;
   padding: 0 4px;
@@ -5128,7 +5130,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 }
 .rwin .rkick {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--gold-h);
@@ -5146,7 +5148,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 }
 .rwin p {
   margin: 3px 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .rwin .rtok {
   display: flex;
@@ -5423,7 +5425,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   min-width: 0;
 }
 .tphc small {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
 }
 /* Statistik über der Liste */
@@ -5447,7 +5449,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   font-size: 19px;
 }
 .lbk small {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
   line-height: 1.2;
 }
@@ -5459,7 +5461,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 }
 .lbv th {
   text-align: right;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--mut);
   padding: 3px 4px;
@@ -5515,13 +5517,13 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   border-radius: 0;
   background: color-mix(in srgb, var(--gold) 12%, transparent);
   color: var(--gold-h);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
 }
 .hpk {
   display: block;
   color: var(--gold-h);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.3;
 }
 .pki:has(.hpk) {
@@ -5547,7 +5549,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   gap: 2px;
 }
 .evw .evo small {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
   opacity: 0.9;
 }
@@ -5614,7 +5616,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   flex: 1;
   min-width: 0;
   margin: 0 0 4px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.25;
   color: var(--mut);
 }
@@ -5710,14 +5712,14 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 .dpc .dpk {
   right: 3px;
   top: 2px;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--gut);
 }
 .dpc .dph {
   right: 3px;
   top: 16px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--gold);
 }
 /* gewählte Einheit auf der Karte deutlich: pulsierender Ring ums Feldzeichen */
@@ -5784,7 +5786,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   display: grid;
   place-items: center;
   padding: 0;
-  font: 700 9px/1 sans-serif;
+  font: 700 11px/1 sans-serif;
 }
 .dzui button[data-dz='map'] svg {
   width: 16px;
@@ -5826,7 +5828,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    font-size: 12px;
+    font-size: 13px;
   }
   /* Zoom-Knöpfe als Reihe am oberen Rand des sichtbaren Ausschnitts: dort wird nicht aufgestellt */
   .dzui {
@@ -5854,14 +5856,14 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 @media (max-width: 600px) {
   /* Befehlsknöpfe zweizeilig halten (Oberzeile + ein Wortlaut ohne Umbruch), Schritt-Leiste ohne Symbole */
   :root body[data-st='deploy'] .cmdb > .btn.cmd span {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.15;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   :root body[data-st='deploy'] .cmdb > .btn.cmd span small {
-    font-size: 11px;
+    font-size: 12.5px;
   }
   :root body[data-st='deploy'] .steps:not(#x) button svg {
     display: none;
@@ -6075,7 +6077,7 @@ body[data-bt='units'] #opts .opt {
   border-radius: 0;
   background: var(--gold-d);
   color: var(--ink);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
@@ -6116,7 +6118,7 @@ body[data-bt='units'] #opts .opt {
   max-width: 460px;
   margin: 0;
   padding: 5px 8px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.3;
 }
 .fmwerte strong {
@@ -6126,7 +6128,7 @@ body[data-bt='units'] #opts .opt {
 .fmwerte small {
   display: block;
   color: #b9b4a6;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 /* Knopf zum Herstellen in der Fassung, über der Werkbank (42-panels-listen.js alcSchmiedeHTML) – nur die Lage */
 .fmount .fmknopf {
@@ -6192,7 +6194,7 @@ body[data-bt='units'] #opts .opt {
 }
 .fmn {
   margin: 6px 0 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.35;
   color: var(--mut);
 }
@@ -6225,7 +6227,7 @@ body[data-bt='units'] #opts .opt {
   opacity: 0.8;
   z-index: 9998;
   padding: 2px 6px;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.2;
   color: #fff;
   background: rgba(20, 24, 30, 0.7);
@@ -6253,7 +6255,7 @@ body[data-bt='units'] #opts .opt {
   min-height: 0;
   width: 100%;
   box-sizing: border-box;
-  font: 11px/1.35 ui-monospace, Menlo, Consolas, monospace;
+  font: 12.5px/1.35 ui-monospace, Menlo, Consolas, monospace;
   color: #e8e8e8;
   background: #0b0d10;
   border: 1px solid #3a4048;
@@ -6298,13 +6300,13 @@ body[data-bt='units'] #opts .opt {
   color: var(--gut-h);
 }
 .svc.up s {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--mut);
   text-decoration: none;
 }
 .svo {
   display: block;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--mut);
 }
 
@@ -6473,9 +6475,9 @@ body[data-bt='units'] #opts .opt {
 .echoben .echg h5 {
   align-self: flex-start;
   flex: none;
-  width: 46px;
+  width: 56px; /* „Werkstoffe“ passt in einer Zeile (Schrift 11 px, 12.12.) */
   margin-top: 4px;
-  font-size: 9.5px;
+  font-size: 11px;
   line-height: 1.15;
   overflow-wrap: anywhere;
   hyphens: manual;
@@ -6499,7 +6501,7 @@ body[data-bt='units'] #opts .opt {
   border-radius: 0;
   background: none;
   box-shadow: none;
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.15;
 }
 .echoben .echip:not(:disabled):hover {
@@ -6525,7 +6527,7 @@ body[data-bt='units'] #opts .opt {
   right: 2px;
   margin: 0;
   padding: 0 3px;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 14px;
 }
 /* Pfeil: drei gleiche – antippen legt sie zum Veredeln in die Fassung */
@@ -6540,7 +6542,7 @@ body[data-bt='units'] #opts .opt {
   border-radius: 50%;
   background: var(--eis-h);
   color: var(--s1);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 16px;
   cursor: pointer;
   box-shadow: 0 0 6px color-mix(in srgb, var(--eis-h) 67%, transparent);
@@ -6770,7 +6772,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   padding: 1px 6px;
   border: 1px solid var(--gold-d);
   border-radius: 0;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--gold-h);
 }
 .tag.gltag {
@@ -6813,7 +6815,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   border-radius: 0;
   background: var(--gold);
   color: #1a1408;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 18px;
 }
@@ -6823,7 +6825,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
 .invq.leer {
   background: none;
   color: var(--mut);
-  font-weight: 400;
+  font-weight: 500;
 }
 /* Stapel: Bild, Kürzel, Anzahl */
 .invc {
@@ -6844,13 +6846,13 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   flex: none;
 }
 .invc b {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--ink);
 }
 .invc i {
   font-style: normal;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--gold-h);
 }
@@ -6883,7 +6885,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
 .gqm em {
   grid-column: 1 / -1;
   font-style: normal;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--ink);
 }
 .gqb {
@@ -6976,8 +6978,8 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
 }
 .opt em.min u {
   text-decoration: none;
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--mut);
   white-space: nowrap;
 }
@@ -7001,7 +7003,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   text-align: center;
 }
 .dpc .dpq b {
-  font-size: 12.5px;
+  font-size: 13.5px;
   letter-spacing: -2px;
   padding-right: 2px;
   color: var(--gold);
@@ -7016,7 +7018,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   background: color-mix(in srgb, var(--gc) 22%, #0b0e11);
   color: var(--gc);
   font-style: normal;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1.15;
   white-space: nowrap;
@@ -7038,7 +7040,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   letter-spacing: -1px;
 }
 .dps .dpg {
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 /* Paar-Liste: Kombination, für die ein Element-Stein fehlt (19-volk.js, needEl) */
@@ -7092,7 +7094,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri[data-wk='schleif']::before {
   border-radius: 0;
   text-align: center;
   text-decoration: none;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 /* mehrere Güten vorhanden: als Knopf erkennbar */
@@ -7142,7 +7144,7 @@ button.bpb.multi i {
   font-size: 14px;
 }
 .alsec > h4 small {
-  font-weight: 400;
+  font-weight: 500;
   color: var(--mut);
 }
 .alr {
@@ -7200,7 +7202,7 @@ button.bpb.multi i {
   border-radius: 0;
   background: color-mix(in srgb, var(--gut) 20%, transparent);
   color: var(--gut-h);
-  font-size: 12px;
+  font-size: 13px;
 }
 .alr .svs {
   margin: 0;
@@ -7235,7 +7237,7 @@ button.bpb.multi i {
 }
 .alcn small {
   color: var(--mut);
-  font-size: 12px;
+  font-size: 13px;
 }
 button.alch {
   cursor: pointer;
@@ -7269,7 +7271,7 @@ button.alch {
   padding: 2px 8px;
   border: 1px solid var(--gold);
   border-radius: 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--gold);
 }
 .alr.sel .alpk {
@@ -7315,7 +7317,7 @@ button.alch {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .alcs {
   margin-left: 0;
@@ -7327,7 +7329,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
 /* Alchemie: Steine in Gruppen und Stapeln (42-alc-list.js) */
 .echg h5 {
   margin: 8px 0 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--mut);
   text-transform: none;
@@ -7341,7 +7343,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   border-radius: 0;
   background: var(--gold);
   color: #1a1408;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 /* (Die gedrehte Aufstell-Ansicht seitlicher Karten ist wieder entfernt – Florens, 2.12.: „Die Karte drehen ist nicht gut“) */
@@ -7428,7 +7430,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
 }
 .alpv small,
 .alpv0 {
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.3;
   color: var(--mut);
 }
@@ -7444,7 +7446,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   color: var(--rot-h);
 }
 .svc.dn s {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--mut);
   text-decoration: none;
 }
@@ -7488,7 +7490,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
 }
 .facc .vhelp {
   margin-top: 6px;
-  font-weight: 400;
+  font-weight: 500;
 }
 .vhbtn {
   margin-left: 6px;
@@ -7580,7 +7582,7 @@ body[data-bt='gear'] #resP [data-a='tree'] {
   min-width: 0;
 }
 .alvc small {
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.2;
   color: var(--mut);
   white-space: nowrap;
@@ -7804,14 +7806,14 @@ body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac'])
   hyphens: auto;
 }
 .altiles .aln .dpq b {
-  font-size: 12px;
+  font-size: 13px;
 }
 .altiles .alr:not(.open) .rolt {
   display: none;
 }
 .altiles .alf {
   padding: 0 4px;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 /* Werte: zugeklappt vier je Reihe, aufgeklappt eine Reihe */
 .altiles .alr:not(.open) .alv {
@@ -7832,7 +7834,7 @@ body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac'])
 }
 .altiles .almc {
   height: 29px;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .altiles .almc .ti svg,
 .altiles .almc .ti img {
@@ -7846,18 +7848,18 @@ body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac'])
   width: 100%;
   min-height: 24px;
   padding: 0 6px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--mut);
 }
 .altiles .alpv {
   padding: 3px 5px;
 }
 .altiles .alpvh {
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .altiles .alpv .svc.up,
 .altiles .alpv .svc.dn {
-  font-size: 12px;
+  font-size: 13px;
   padding: 0 4px;
 }
 .altiles .alpv .svc b {
@@ -7880,7 +7882,7 @@ body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac'])
 }
 .altiles .alr.als .alcn .tag,
 .altiles .alr.als .alcn small {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 .altiles .alr.als .alpk {
   flex: 1 1 100%;
@@ -7921,7 +7923,7 @@ body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac'])
   justify-content: center;
 }
 .altiles .alr:not(.open) .alvc small {
-  font-size: 9px;
+  font-size: 10.5px;
   letter-spacing: -0.3px;
 }
 .altiles .alr.als .alcn small {
@@ -7945,7 +7947,7 @@ body[data-st]:not([data-st='draft']):not([data-st='build']):not([data-st='fac'])
   justify-content: center;
 }
 .altiles .almc.add:not(.ctgt) .alplus {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .altiles .almc:not(.add) {
   height: 27px;
@@ -8011,14 +8013,14 @@ body[data-bt='units'] #opts .opt .svs {
 }
 body[data-bt='units'] #opts .opt .svc {
   padding: 0 2px;
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: -0.2px;
   text-align: center;
   overflow: hidden;
 }
 body[data-bt='units'] #opts .opt .svc.big,
 body[data-bt='units'] #opts .opt .svc.up {
-  font-size: 10.5px;
+  font-size: 12px;
   padding: 0 2px;
 }
 body[data-bt='units'] #opts .opt .svc.big b,
@@ -8026,7 +8028,7 @@ body[data-bt='units'] #opts .opt .svc.up b {
   font-size: 13px;
 }
 body[data-bt='units'] #opts .opt .svc.up s {
-  font-size: 9.5px;
+  font-size: 11px;
 }
 body[data-bt='units'] #opts .opt .gqm {
   display: block;
@@ -8034,14 +8036,14 @@ body[data-bt='units'] #opts .opt .gqm {
   margin-top: 2px;
 }
 body[data-bt='units'] #opts .opt .gqm b {
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 body[data-bt='units'] #opts .opt .gqm em {
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.2;
 }
 body[data-bt='units'] #opts .opt .bpn {
-  font-size: 11.5px;
+  font-size: 13px;
   padding: 1px 4px 1px 2px;
   gap: 3px;
   flex-wrap: wrap;
@@ -8053,17 +8055,17 @@ body[data-bt='units'] #opts .opt .bpn img {
   height: 20px;
 }
 body[data-bt='units'] #opts .opt .svo {
-  font-size: 10.5px;
+  font-size: 12px;
 }
 /* Kachel: Zutaten in einer Reihe; Werte als Kästchen (Name klein oben, Zahl darunter), vier je Reihe; Güte nur Zahl und Leiste */
 body[data-bt='units'] #opts .opt .bpp {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 body[data-bt='units'] #opts .opt .svc:not(.up) {
   display: grid;
   justify-items: center;
   padding: 1px 0;
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.15;
   letter-spacing: -0.3px;
   overflow: visible;
@@ -8082,7 +8084,7 @@ body[data-bt='units'] #opts .opt .gqm em {
   display: none;
 }
 body[data-bt='units'] #opts .opt .rolt {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 body[data-bt='units'] #opts .opt .svs {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -8103,7 +8105,7 @@ body[data-bt='units'] #opts .opt .bpb {
 body[data-bt='units'] #opts .opt .bpb u {
   min-width: 15px;
   padding: 1px 2px;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 /* der Pfeil „→“ vor der Vorschau entfällt in der Kachel (Textknoten: Schrift 0, die Teile setzen ihre Größe selbst) */
 body[data-bt='units'] #opts .opt em.pv {
@@ -8114,15 +8116,15 @@ body[data-bt='units'] #opts .opt em.pv {
 body[data-bt='units'] #opts .opt em.pv .rolt {
   display: inline-block;
   max-width: 100%;
-  font-size: 10.5px;
+  font-size: 12px;
   white-space: normal;
   line-height: 1.15;
 }
 body[data-bt='units'] #opts .opt em.pv .gqm b {
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 body[data-bt='units'] #opts .opt em.pv .svo {
-  font-size: 10.5px;
+  font-size: 12px;
 }
 body[data-bt='units'] #opts .opt .bpb svg,
 body[data-bt='units'] #opts .opt .bpb img {
@@ -8130,7 +8132,7 @@ body[data-bt='units'] #opts .opt .bpb img {
   height: 20px;
 }
 body[data-bt='units'] #opts .opt .bpb.multi i {
-  font-size: 10px;
+  font-size: 12px;
   margin-left: 0;
 }
 body[data-bt='units'] #opts .opt .bpb {
@@ -8365,7 +8367,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   hyphens: auto;
   overflow-wrap: normal;
   word-break: normal;
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.15;
 }
 </style>
@@ -8387,7 +8389,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
 .evres .evfx > b {
   display: block;
   color: var(--gold);
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -8432,7 +8434,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
 .foew .foeinfo > div > b {
   display: block;
   color: var(--gold);
-  font-size: 12px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -8462,7 +8464,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
 .foew .foeinfo li small {
   grid-column: 2;
   opacity: 0.85;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .foew .foeinfo li:not(:has(.ti)) small {
   grid-column: 1 / -1;
@@ -8627,7 +8629,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   margin-top: 8px;
   color: var(--gold);
   font-weight: 600;
-  font-size: 12px;
+  font-size: 13px;
 }
 .chron .chri {
   display: inline-block;
@@ -8691,7 +8693,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   margin: 8px 0 0 auto;
   padding: 6px 10px;
   min-height: 32px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut, #9aa3ad);
   background: none;
   border: 1px solid var(--br);
@@ -8704,7 +8706,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   align-items: center;
   margin-top: 8px;
   padding: 8px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
   border: 1px solid var(--rot);
   border-radius: 0;
@@ -8729,7 +8731,7 @@ body[data-bt='ench'] #offP .cbt .btn.pri:not(:disabled) {
   border-radius: 0;
   background: color-mix(in srgb, var(--gut) 12%, transparent);
   color: var(--gut-h);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
 }
 /* Armeelager: höherer Bildstreifen, das Lager wächst (42-lager-waechst.js) */
@@ -8764,7 +8766,7 @@ body[data-bt='gear'] .tabsc {
 }
 .mkch .btn small {
   font-weight: normal;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.2;
 }
 .alcn .mkln {
@@ -8969,7 +8971,7 @@ body.typing #fbBtn {
 #barkQ b {
   display: block;
   color: var(--gold);
-  font-size: 12px;
+  font-size: 13px;
 }
 #barkQ small {
   display: block;
@@ -9058,12 +9060,12 @@ body.typing #fbBtn {
   justify-content: space-between;
   gap: 6px;
   margin-bottom: 3px;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.2;
   color: var(--gold-h);
 }
 .fgtxt small {
-  font-size: 10px;
+  font-size: 12px;
   color: #a89c84;
   text-align: right;
 }
@@ -9210,7 +9212,7 @@ body[data-bt='units'] #opts .ogr.bm {
   padding: 0 7px;
   font-style: normal;
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: 13.5px;
   border: 1px solid currentColor;
   border-radius: 0;
   opacity: 0.9;
@@ -9237,7 +9239,7 @@ body[data-bt='units'] #opts .ogr.bm {
   color: var(--gold-h);
 }
 .marks .mk0 {
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.3;
   color: var(--mut, #b4aa98);
 }
@@ -9464,14 +9466,14 @@ body[data-bt='units'] #opts .opt.bm::after {
 }
 .gwn small {
   display: block;
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--gold-h);
 }
 .gwh,
 .gwm {
   margin: 8px 0 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--gold-h);
 }
 .gwm {
@@ -9503,12 +9505,12 @@ body[data-bt='units'] #opts .opt.bm::after {
   margin: 0 0 4px;
 }
 .hainb .hainm {
-  font-size: 12px;
+  font-size: 13px;
   opacity: 0.85;
 }
 .hainb small {
   flex-basis: 100%;
-  font-size: 11px;
+  font-size: 12.5px;
   opacity: 0.8;
 }
 .hainb .btn.on {
@@ -9666,7 +9668,7 @@ body[data-bt='units'] #fbBtn {
 .invbar .invq.leer {
   height: auto;
   line-height: 1.2;
-  font-size: 11px;
+  font-size: 12.5px;
   text-align: center;
 }
 .invbar .invc {
@@ -9682,7 +9684,7 @@ body[data-bt='units'] #fbBtn {
   height: 30px;
 }
 .invbar .invc b {
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.2;
 }
 .invbar .invc i {
@@ -9692,7 +9694,7 @@ body[data-bt='units'] #fbBtn {
   padding: 0 3px;
   border-radius: 0;
   background: #14181ce6;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 15px;
 }
 /* Ende Steine-Spalte */
@@ -9837,11 +9839,11 @@ body.menuOn .menu {
     gap: 0 9px;
     max-height: 51px;
     overflow: hidden;
-    font-size: 11.5px;
+    font-size: 13px;
     line-height: 17px;
   }
   .top .stats b {
-    font-size: 12.5px;
+    font-size: 13.5px;
   }
 }
 /* Ende Leisten fest */
@@ -10218,7 +10220,7 @@ body[data-bt='gear'] #fbBtn {
     justify-content: flex-start;
     flex-wrap: wrap;
     gap: 0 10px;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.35;
   }
   :root body[data-st='battle'] .top .menub,
@@ -10309,7 +10311,7 @@ body[data-bt='gear'] #fbBtn {
   min-width: 0;
   min-height: 32px;
   padding: 2px 3px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.15;
   white-space: normal;
 }
@@ -10328,7 +10330,7 @@ body[data-bt='gear'] #fbBtn {
 .stafel p {
   margin: 3px 0;
   color: var(--gold-h);
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.35;
 }
 .stafel b,
@@ -10362,7 +10364,7 @@ body[data-inv] #offP {
 .invbar.quer .invt {
   flex: none;
   color: var(--mut);
-  font-size: 12px;
+  font-size: 13px;
 }
 .invbar.quer .invg {
   flex-direction: row;
@@ -10407,7 +10409,7 @@ body[data-inv] #fbBtn {
   width: auto;
   min-width: 16px;
   padding: 0 3px;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 16px;
   font-style: normal;
   white-space: nowrap;
@@ -10423,12 +10425,12 @@ body[data-inv] #fbBtn {
   width: auto;
   height: 12px;
   padding: 0 2px;
-  font-size: 9px;
+  font-size: 11px;
   line-height: 12px;
 }
 .xpl {
   margin: 4px 0;
-  font-size: 12px;
+  font-size: 13px;
   opacity: 0.85;
 }
 /* … dafür ein Balken mit Zahl am unteren Rand: Erfahrung bis zum nächsten Stern (42-bewaehrt.js xpBalken) */
@@ -10542,7 +10544,7 @@ body[data-bt='units'] #opts .opt .bpz .bps {
   flex: none;
   padding: 1px 4px;
   border-radius: 0;
-  font: 700 11px/14px system-ui, sans-serif;
+  font: 700 12.5px/14px system-ui, sans-serif;
   font-style: normal;
   background: #5a4a32;
   color: var(--gold-h);
@@ -10595,7 +10597,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   align-items: baseline;
   gap: 6px;
   margin: 0 0 4px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--gold-h);
@@ -10611,7 +10613,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   text-overflow: ellipsis;
   text-transform: none;
   letter-spacing: 0;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 /* Gegenstände im Lager: Bilder auf Regalbrettern (je Reihe ein Brett) */
 .al.alk .gstash.alregal {
@@ -10660,7 +10662,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.2;
   color: var(--gold-h);
 }
@@ -10668,7 +10670,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   position: absolute;
   top: 1px;
   left: 3px;
-  font-size: 10px;
+  font-size: 12px;
   font-style: normal;
   opacity: 0.6;
 }
@@ -10716,7 +10718,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   border: 0;
   background: none;
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .al.alk .alr.als .alpk {
   flex: none;
@@ -10728,14 +10730,14 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   height: 26px;
 }
 .al.alk .alr.als .alcn small {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .al.alk .alr.als .chd {
   flex: 1 1 100%;
 }
 .al.alk .alr.als .chd > summary {
   padding: 0 2px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .al.alk .alr.als .chd:not([open]) {
   flex: 0 0 auto;
@@ -10776,7 +10778,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   margin-left: auto;
   padding: 0;
   border-radius: 50%;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
   color: var(--mut);
 }
@@ -10822,7 +10824,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   border-left: 0;
 }
 .al.alk .alv.altf .alvc small {
-  font-size: 9px;
+  font-size: 10.5px; /* Kurzbeschriftungen (Tempo, Reichw.) stoßen sonst aneinander */
   letter-spacing: -0.2px;
   color: #b9c2bc;
 }
@@ -10914,7 +10916,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   border-radius: 0;
   background: var(--s1);
   color: var(--mut);
-  font: 14px var(--pix);
+  font: 16px var(--pix);
   cursor: pointer;
 }
 .hb .hbtabs button.on {
@@ -10925,7 +10927,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 .hb h4,
 .hb h3.hbh {
   margin: 12px 0 5px;
-  font: 15px var(--pix);
+  font: 16px var(--pix);
   color: var(--gold);
 }
 .hb h3.hbh {
@@ -10996,7 +10998,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   overflow-wrap: anywhere;
 }
 .hb .hbkn small {
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
@@ -11014,7 +11016,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   color: var(--gold);
 }
 .hb .hbkb small {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .hb .hbkin {
   padding: 0 8px 8px;
@@ -11050,10 +11052,10 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   color: var(--ink);
 }
 .hb .hbkz b small {
-  font: 12px var(--txt);
+  font: 13px var(--txt);
 }
 .hb .hbkz span {
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.15;
   color: var(--mut);
 }
@@ -11088,7 +11090,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   overflow-wrap: anywhere;
 }
 .hb .hbktn small {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 .hb .hbktn i,
 .hb .hbvolk i {
@@ -11099,7 +11101,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   background: var(--rot);
 }
 .hb .hbktz {
-  font: 15px var(--pix);
+  font: 16px var(--pix);
   color: var(--gold);
 }
 .hb .hbkt .hbrest {
@@ -11150,7 +11152,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 .hb .hbsk small {
   grid-column: 1 / -1;
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
 }
 .hb .hbhal {
   list-style: none;
@@ -11167,7 +11169,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 }
 .hb .hbhal em {
   font-style: normal;
-  font-size: 12px;
+  font-size: 13px;
   padding: 0 4px;
   border: 1px solid currentColor;
 }
@@ -11204,7 +11206,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 }
 .hb .hblog li small {
   flex-basis: 100%;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 /* Seite Heer */
@@ -11314,7 +11316,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   margin: 10px 0 4px;
   color: var(--gold);
   font-family: var(--pix);
-  font-weight: 400;
+  font-weight: 500;
 }
 .kzws {
   display: grid;
@@ -11379,7 +11381,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 .kms li small {
   display: block;
   margin-left: 1.6em;
-  font-size: 12px;
+  font-size: 13px;
   opacity: 0.85;
 }
 .kreset {
@@ -11396,7 +11398,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   display: block;
   margin-top: 4px;
   color: var(--gold);
-  font-size: 12px;
+  font-size: 13px;
 }
 /* Abrechnung am Ende */
 .kab ul {
@@ -11451,7 +11453,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   gap: 3px;
 }
 .drfT.roch .dfk b {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -11481,7 +11483,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   box-shadow: inset 0 0 0 2px var(--gold);
 }
 .dfw {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--mut);
 }
 .dfz.jetzt .dfw {
@@ -11494,7 +11496,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   align-items: center;
   min-width: 0;
   max-width: 100%;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.1;
   color: var(--ink);
 }
@@ -11530,11 +11532,11 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
   display: flex;
   justify-content: space-between;
   gap: 2px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .dfph span {
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .dfpl {
   flex: 1;
@@ -11555,7 +11557,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 .dfp .btn small,
 .drfT .dfbl small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   opacity: 0.8;
 }
 .drfT .dfbl {
@@ -11563,7 +11565,7 @@ body[data-bt='units'] #opts .opt.bpo em.pv {
 }
 .dflog {
   margin-top: 6px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .dflog p {
   margin: 2px 0;
@@ -11684,7 +11686,7 @@ body[data-bt='magie'] #offP h3 {
 }
 .mgleer {
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .mgvor {
   min-height: 2.6em;
@@ -11925,7 +11927,7 @@ body {
 }
 .btn small {
   font-family: 'Barlow Semi Condensed', sans-serif;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0;
 }
 .btn.sm {
@@ -12367,7 +12369,7 @@ body.startOn .startP,
 #booster .pku {
   flex-flow: row wrap;
   gap: 0 8px;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 #booster .pun {
   hyphens: manual;
@@ -12381,7 +12383,7 @@ body.startOn .startP,
 }
 #booster .pks,
 #booster .pinf {
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.25;
 }
 .pki.rare,
@@ -12406,7 +12408,7 @@ body.startOn .startP,
   color: #2a1e04;
   bottom: 2px;
   right: 4px;
-  font-size: 10.5px;
+  font-size: 12px;
   padding: 0 6px;
 }
 .pki.want {
@@ -12428,7 +12430,7 @@ body.startOn .startP,
     gap: 6px;
   }
   .btabs button {
-    font-size: 12px;
+    font-size: 13px;
     padding: 0 1px;
     border-width: 8px 5px 10px !important;
     border-image-width: 8px 5px 10px !important;
@@ -12507,7 +12509,7 @@ body.startOn .startP,
     border-width: 10px 7px 12px !important;
     border-image-width: 10px 7px 12px !important;
     padding: 0;
-    font-size: 12px;
+    font-size: 13px;
     letter-spacing: -0.01em;
   }
   .steps button span {
@@ -12522,7 +12524,7 @@ body.startOn .startP,
     border-width: 8px 5px 10px !important;
     border-image-width: 8px 5px 10px !important;
     padding: 0 1px;
-    font-size: 12.5px;
+    font-size: 13.5px;
     min-width: 0;
   }
 }
@@ -12583,7 +12585,7 @@ body.startOn .startP,
   white-space: nowrap;
 }
 .rept th {
-  font-size: 11.5px;
+  font-size: 13px;
   padding-right: 6px;
 }
 #booster .pki.open .sbl {
@@ -12596,7 +12598,7 @@ body.startOn .startP,
 }
 @media (max-width: 380px) {
   :root body .btabs:not(#x) button {
-    font-size: 11.5px;
+    font-size: 13px;
     letter-spacing: -0.02em;
     border-width: 8px 4px 10px !important;
     border-image-width: 8px 4px 10px !important;
@@ -12608,7 +12610,7 @@ body.startOn .startP,
 @media (max-width: 480px) {
   /* Ergebnis-Tabelle: Spaltenköpfe laufen nicht ineinander */
   .rept th {
-    font-size: 10.5px;
+    font-size: 12px;
     overflow: hidden;
     text-overflow: clip;
   }
@@ -12854,7 +12856,7 @@ body.skin-mix .opt.sel {
   font-size: 13px;
 }
 :root body.skin-mix .chip .fd {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 :root body.skin-mix .echip,
 :root body.skin-mix .fch.more {
@@ -12879,31 +12881,31 @@ body.skin-mix .opt.sel {
   font-size: 14px;
 }
 :root body.skin-mix .opt > span > em:not(.pv) {
-  font-size: 12px;
+  font-size: 13px;
 }
 :root body.skin-mix .fchip small {
   font-size: 13px;
 }
 :root body.skin-mix .fchip small em {
-  font-size: 12px;
+  font-size: 13px;
 }
 :root body.skin-mix .btn.cmd span small {
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 :root body.skin-mix .scard .sv {
-  font-size: 12px;
+  font-size: 13px;
 }
 :root body.skin-mix .facc p {
   font-size: 14px;
 }
 :root body.skin-mix .facc .pinf,
 :root body.skin-mix .pki .pinf {
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 :root body.skin-mix .bside .bss,
 :root body.skin-mix .bside .bsx,
 :root body.skin-mix .bside .bsh small {
-  font-size: 12px;
+  font-size: 13px;
 }
 /* Rangliste: die Spalte „Heer“ bekommt die Breite, Platz und Zahlen bleiben schmal (vorher brachen Heernamen in 3–4 Zeilen) */
 :root body .rept.rank th:first-child,
@@ -12921,7 +12923,7 @@ body.skin-mix .opt.sel {
   text-align: center;
 }
 :root body .rept.rank small {
-  font-size: 11.5px;
+  font-size: 13px;
   display: block;
 }
 
@@ -13337,7 +13339,7 @@ body.startOn #burgBg {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.25;
 }
 :root body .sth-menu .stbig[data-a='stCont'] small i {
@@ -13368,15 +13370,15 @@ body.startOn #burgBg {
   min-height: 0;
   padding-top: 2px;
   padding-bottom: 2px;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 .sth .stfoot.in .ver {
-  font-size: 11.5px;
+  font-size: 13px;
   opacity: 0.75;
 }
 .sth .stfoot.in .credit {
   flex-basis: 100%;
-  font-size: 10px;
+  font-size: 12px;
   opacity: 0.6;
 }
 
@@ -74484,7 +74486,15 @@ function sbgFlag() {
   }
   return SBG_FLAG.c;
 }
-function sbgDraw(g, W, H, t) {
+function sbgDraw(g, W, H, t, L) {
+  /* Midjourney-Bild „start“ (42-streifen-bild.js); die Kleinigkeiten (Wache auf der Mauer, Reiter am Tor …) gehören
+     zur gezeichneten Burg und ruhen dann */
+  const bild = typeof sbStart === 'function' && sbStart(g, W, H, t);
+  if (L) {
+    L.ev = bild ? [] : SBG_EV;
+    if (bild) L.cur = null;
+  }
+  if (bild) return;
   const G = sbgGeo(W, H);
   sbgSky(g, W, H);
   /* Sterne: funkeln langsam, jeder in seinem Takt */
@@ -75172,12 +75182,16 @@ function tabScene() {
           L.cur = null;
           L.next = 0;
         }
-        TABSC[S.btab].draw(g, W, H, t);
+        /* Midjourney-Bild des Ortes (42-streifen-bild.js); sonst die gezeichnete Szene mit ihren Kleinigkeiten */
+        const bild = typeof sbZeichne === 'function' && sbZeichne(SB_ORT[S.btab], g, W, H, t);
+        L.ev = bild ? [] : TABSC[S.btab].ev;
+        if (bild) L.cur = null; /* Kleinigkeiten passen zur Zeichnung, nicht zum Bild */
+        if (!bild) TABSC[S.btab].draw(g, W, H, t);
       },
       /* vordere Schicht der Kulisse vor Figuren und Kleinigkeiten (42-kulissen.js kulVorn) */
       after(g, W, H, t) {
         const ort = { units: 'platz', ench: 'werk', gear: 'lager' }[S.btab];
-        if (ort && typeof kulVorn === 'function') kulVorn(ort, g, W, H, t);
+        if (ort && typeof kulVorn === 'function' && !(typeof SBLD !== 'undefined' && SBLD.gezeichnet)) kulVorn(ort, g, W, H, t);
       },
       ev: []
     });
@@ -76414,6 +76428,689 @@ function tsRotte(g, volk, W, y, t, n, tint) {
   g.restore();
   return true;
 }
+
+/* ERZEUGT von tools/streifen/pixeln.py – nicht von Hand ändern. Midjourney-Bilder der Bildstreifen:
+   Schlüssel <volk>-<ort> oder start -> Varianten [Datei unter css/ui-streifen/, Breite, Höhe, Feuerstellen [[x, y] …], Wind 0/1 (<Datei>-wind.png), beim Startbild noch Sterne [[x, y] …]]. */
+const STREIFEN_BILDER = {"ba-lager": [["ba-lager-2", 428, 75, [[7, 70], [74, 62], [141, 72], [146, 60], [158, 66], [222, 60], [301, 66], [333, 68], [340, 60], [350, 66]], 1], ["ba-lager-3", 428, 75, [[63, 66], [80, 66], [92, 54], [100, 42], [105, 66], [109, 54], [116, 73], [140, 74], [272, 73], [285, 66]], 0], ["ba-lager-4", 428, 75, [[28, 68], [37, 54], [43, 66], [127, 54], [131, 69], [236, 61], [249, 66], [272, 69], [412, 72], [427, 49]], 1], ["ba-lager-5", 428, 75, [[81, 52], [127, 45]], 1], ["ba-lager-6", 428, 75, [], 1], ["ba-lager-7", 428, 75, [], 0], ["ba-lager", 428, 75, [[9, 69], [27, 66], [38, 60], [44, 72], [51, 63], [68, 67], [215, 60], [247, 72], [266, 66], [425, 60]], 1]], "ba-magie": [["ba-magie-2", 428, 75, [[81, 20], [94, 66], [105, 61], [115, 18], [131, 18], [164, 18], [170, 32], [184, 18], [212, 7], [386, 66]], 0], ["ba-magie-3", 428, 75, [[145, 13], [164, 1], [202, 24], [314, 6], [321, 25], [326, 15], [334, 0], [338, 24], [345, 6], [409, 66]], 0], ["ba-magie-4", 428, 75, [[14, 60], [27, 48], [105, 66], [111, 42], [332, 42], [350, 42], [351, 66], [367, 48], [380, 18], [405, 60]], 0], ["ba-magie", 428, 75, [[33, 60], [38, 42], [58, 69], [63, 55], [75, 36], [75, 66], [79, 54], [86, 42], [165, 28], [301, 38]], 0]], "ba-markt": [["ba-markt-2", 343, 60, [[68, 25], [106, 53]], 1], ["ba-markt-3", 343, 60, [[62, 51], [191, 48], [218, 51], [255, 49], [298, 42]], 1], ["ba-markt-4", 343, 60, [], 0], ["ba-markt", 343, 60, [[273, 54], [318, 52]], 0]], "ba-platz": [["ba-platz", 428, 75, [[10, 43], [76, 57], [98, 48], [322, 48], [359, 51]], 1]], "ba-werk": [["ba-werk-2", 428, 75, [[2, 60], [45, 66], [50, 54], [79, 60], [85, 48], [183, 60], [337, 48], [339, 62], [351, 54], [424, 60]], 0], ["ba-werk-3", 428, 75, [[131, 30], [134, 12], [164, 60], [170, 18], [176, 54], [209, 66], [219, 72], [229, 67], [274, 50], [285, 66]], 0], ["ba-werk-4", 428, 75, [[28, 54], [236, 68], [296, 43], [326, 60], [338, 50], [344, 36], [356, 30], [357, 67], [363, 42], [381, 56]], 0], ["ba-werk", 428, 75, [[64, 9], [66, 30], [279, 42], [298, 44], [302, 10], [304, 30], [319, 44], [327, 7], [336, 13], [342, 22]], 0]], "de-lager": [["de-lager-2", 428, 75, [[14, 71], [25, 66], [100, 67], [118, 68], [226, 67], [237, 18], [259, 72], [272, 9], [290, 7], [373, 1]], 0], ["de-lager-3", 428, 75, [[87, 73], [225, 69], [260, 43], [276, 59], [314, 68], [331, 42], [369, 65], [387, 53], [407, 66], [417, 53]], 1], ["de-lager-4", 428, 75, [], 1], ["de-lager", 428, 75, [[57, 67], [85, 42], [167, 36], [185, 37], [188, 69], [254, 46], [266, 54], [283, 71], [307, 21], [357, 16]], 1]], "de-magie": [["de-magie-2", 428, 75, [[75, 36], [106, 42], [158, 39], [265, 42], [265, 57], [278, 36], [282, 48], [316, 42], [335, 37], [350, 38]], 0], ["de-magie-3", 428, 75, [[5, 36], [250, 25]], 0], ["de-magie-4", 428, 75, [[91, 66], [110, 30], [181, 1], [189, 26], [206, 7], [277, 0], [324, 51], [397, 48], [398, 66], [399, 32]], 0], ["de-magie", 428, 75, [[4, 7], [67, 7], [126, 7], [167, 1], [189, 7], [236, 0], [254, 0], [286, 0], [322, 7], [360, 8]], 0]], "de-markt": [["de-markt-2", 343, 60, [[35, 10], [38, 42], [79, 38], [95, 38], [141, 31], [166, 21], [172, 43], [257, 39], [278, 33], [297, 42]], 0], ["de-markt-3", 343, 60, [[30, 0], [42, 12], [77, 25], [86, 19], [95, 4], [106, 43], [166, 52], [177, 12], [185, 44], [188, 30]], 1], ["de-markt-4", 343, 60, [[69, 10], [108, 33], [127, 33], [129, 55], [244, 55], [335, 43]], 0], ["de-markt", 343, 60, [[18, 20], [34, 42], [45, 37], [48, 49], [56, 42], [74, 50], [146, 52], [238, 44], [270, 58], [311, 36]], 0]], "de-platz": [["de-platz-2", 428, 75, [[27, 57], [50, 61], [143, 61], [247, 17], [291, 61], [302, 9], [337, 64], [357, 17]], 0], ["de-platz-3", 428, 75, [], 0], ["de-platz-4", 428, 75, [[12, 62], [39, 63], [142, 63], [195, 61], [226, 36], [240, 37], [304, 21], [343, 67], [376, 62], [425, 41]], 1], ["de-platz", 428, 75, [[48, 27], [126, 59], [206, 68], [256, 59], [314, 37], [356, 21], [399, 30], [402, 62]], 1]], "de-werk": [["de-werk-2", 428, 75, [[110, 73], [129, 73], [178, 26], [197, 23], [260, 6], [328, 6], [404, 72], [418, 71]], 0], ["de-werk-3", 428, 75, [[160, 73], [254, 30], [272, 24], [284, 33], [314, 74], [332, 74], [350, 8], [350, 60], [356, 74], [411, 39]], 0], ["de-werk-4", 428, 75, [[45, 8], [60, 11], [199, 73], [360, 22], [368, 70], [376, 20], [380, 59]], 0], ["de-werk", 428, 75, [[49, 50], [369, 60]], 0]], "gr-lager": [["gr-lager-2", 428, 75, [], 1], ["gr-lager-3", 428, 75, [[142, 43], [339, 30]], 1], ["gr-lager-4", 428, 75, [[81, 51]], 1], ["gr-lager", 428, 75, [[40, 17], [68, 71], [74, 48], [78, 19], [79, 37], [85, 70], [106, 52], [271, 1], [295, 53], [387, 17]], 1]], "gr-magie": [["gr-magie-2", 428, 75, [[8, 62], [51, 72], [56, 60], [74, 72], [86, 63], [98, 67], [202, 67], [376, 54], [380, 67], [412, 66]], 0], ["gr-magie-3", 428, 75, [[1, 66], [10, 72], [86, 12], [92, 67], [158, 73], [254, 4], [397, 73]], 0], ["gr-magie-4", 428, 75, [[58, 51], [67, 60], [75, 50], [106, 64], [121, 67], [212, 64], [302, 62], [332, 66], [361, 62], [400, 60]], 0], ["gr-magie", 428, 75, [[10, 63], [27, 72], [60, 72], [172, 58], [247, 74], [268, 70], [280, 66], [298, 65], [326, 58], [427, 62]], 0]], "gr-markt": [["gr-markt-2", 343, 60, [[4, 37], [22, 24], [134, 39], [152, 52], [164, 25], [170, 48], [182, 36], [187, 49], [219, 54], [339, 57]], 0], ["gr-markt-3", 343, 60, [[7, 42], [20, 49], [45, 36], [130, 45], [163, 49], [218, 46]], 1], ["gr-markt-4", 343, 60, [[116, 53]], 0], ["gr-markt", 343, 60, [[53, 40], [230, 47], [259, 48]], 1]], "gr-platz": [["gr-platz-2", 428, 75, [[26, 73], [104, 49], [117, 67], [134, 74], [284, 73], [292, 62], [310, 44], [314, 73], [332, 73], [373, 29]], 1], ["gr-platz-3", 428, 75, [[16, 0], [37, 6], [54, 13], [134, 26], [309, 0], [339, 12], [344, 29], [345, 69], [372, 2], [399, 1]], 0], ["gr-platz-4", 428, 75, [[58, 48], [75, 54], [128, 71], [162, 50], [189, 69], [299, 56], [308, 69], [309, 48], [390, 48], [424, 49]], 1], ["gr-platz", 428, 75, [[102, 12], [108, 24], [189, 51], [204, 3], [245, 34], [247, 19], [257, 9], [316, 21], [345, 6], [370, 37]], 1]], "gr-werk": [["gr-werk-2", 428, 75, [[3, 44], [14, 66], [117, 24], [135, 7], [350, 48], [356, 12], [362, 45], [374, 49], [397, 60], [422, 66]], 0], ["gr-werk-3", 428, 75, [[20, 36], [33, 34], [37, 54], [44, 30], [110, 66], [140, 42], [153, 54], [159, 66], [310, 7], [339, 6]], 0], ["gr-werk-4", 428, 75, [[45, 66], [50, 44], [68, 49], [75, 37], [86, 66], [99, 48], [110, 54], [308, 66], [339, 60], [385, 66]], 0], ["gr-werk", 428, 75, [[29, 64], [62, 16], [174, 60], [251, 55], [292, 57], [313, 66], [320, 39], [325, 0], [328, 63], [357, 32]], 0]], "he-lager": [["he-lager-2", 428, 75, [[32, 58], [73, 37], [105, 60], [122, 56], [134, 40], [169, 55], [270, 54], [284, 60], [315, 54], [373, 57]], 1], ["he-lager-3", 428, 75, [[25, 29], [129, 59], [199, 27], [220, 15], [252, 20], [256, 40], [337, 10], [354, 51], [396, 19], [423, 66]], 1], ["he-lager-4", 428, 75, [[37, 66], [73, 46], [182, 51], [212, 16], [232, 66], [272, 48], [296, 72], [340, 50], [352, 42], [392, 61]], 1], ["he-lager", 428, 75, [[26, 66], [76, 67], [165, 43], [169, 60], [189, 67], [266, 68], [316, 63], [320, 48], [345, 66], [404, 45]], 1]], "he-magie": [["he-magie-2", 428, 75, [], 0], ["he-magie-3", 428, 75, [[136, 70], [265, 42], [265, 61], [267, 23], [268, 73], [319, 36], [370, 32], [382, 18], [387, 38], [419, 33]], 0], ["he-magie-4", 428, 75, [[76, 12], [81, 30], [92, 18], [93, 55], [99, 30], [105, 0], [109, 57], [118, 8], [330, 60], [350, 72]], 0], ["he-magie", 428, 75, [[8, 12], [21, 49], [27, 0], [28, 66], [38, 18], [38, 54], [50, 48], [57, 18], [61, 36], [190, 13]], 0]], "he-markt": [["he-markt-2", 343, 60, [[187, 45], [307, 27]], 0], ["he-markt-3", 343, 60, [[3, 48], [21, 48], [61, 42], [106, 38], [138, 36], [188, 41], [212, 45], [255, 51], [266, 47], [333, 55]], 0], ["he-markt-4", 343, 60, [[86, 37], [146, 48], [160, 55], [165, 42], [181, 57], [189, 48], [253, 48], [308, 46]], 0], ["he-markt", 343, 60, [], 1]], "he-platz": [["he-platz-2", 428, 75, [[58, 2], [58, 48], [59, 19], [128, 42], [180, 30], [211, 31], [211, 49], [236, 34], [297, 30], [394, 24]], 0], ["he-platz-3", 428, 75, [[58, 42]], 0], ["he-platz-4", 428, 75, [[124, 53], [164, 64], [299, 51], [304, 2]], 1], ["he-platz", 428, 75, [[41, 61], [277, 3], [297, 36], [320, 42], [331, 16], [333, 3], [405, 40]], 0]], "he-werk": [["he-werk-2", 428, 75, [[27, 56], [86, 54], [142, 49], [214, 61], [218, 42], [273, 38], [280, 2], [332, 7], [370, 2], [412, 63]], 0], ["he-werk-3", 428, 75, [[9, 0], [147, 72], [152, 18], [152, 54], [202, 42], [207, 0], [232, 0], [272, 6], [301, 0], [392, 61]], 0], ["he-werk-4", 428, 75, [[176, 9], [266, 51], [321, 20], [338, 60], [339, 18], [340, 39], [374, 30], [375, 66], [400, 71], [423, 62]], 0], ["he-werk", 428, 75, [[108, 48], [144, 50], [179, 46], [234, 35], [290, 62], [357, 28], [360, 52], [382, 66], [386, 49], [404, 37]], 0]], "mb-lager": [["mb-lager-2", 428, 75, [[42, 48], [114, 41], [145, 43], [152, 57], [208, 45], [237, 51], [304, 36], [373, 46], [387, 50], [414, 54]], 1], ["mb-lager-3", 428, 75, [[2, 39], [25, 43], [25, 67], [124, 42], [274, 43], [290, 45], [297, 34], [302, 18], [305, 42], [394, 32]], 1], ["mb-lager-4", 428, 75, [[25, 36], [25, 61], [43, 22], [46, 40], [86, 36], [202, 27], [257, 27], [300, 28], [343, 30], [422, 26]], 1], ["mb-lager", 428, 75, [[44, 48], [44, 67], [87, 46], [124, 58], [136, 49], [191, 43], [201, 49], [285, 42], [301, 42]], 1]], "mb-magie": [["mb-magie-2", 428, 75, [[2, 48], [27, 42], [57, 60], [200, 60], [261, 42], [273, 24], [284, 42], [356, 66], [411, 7], [423, 43]], 0], ["mb-magie-3", 428, 75, [[33, 6], [76, 3], [79, 60], [92, 63], [176, 22], [248, 71], [280, 40], [395, 66], [414, 60], [426, 0]], 0], ["mb-magie-4", 428, 75, [[34, 12], [133, 48], [146, 12], [152, 48], [164, 12], [309, 14], [319, 1], [327, 66], [358, 0], [381, 12]], 0], ["mb-magie", 428, 75, [[21, 39], [92, 39], [106, 30], [109, 60], [223, 42], [332, 24], [344, 30], [393, 54], [423, 39], [426, 60]], 0]], "mb-markt": [["mb-markt-2", 343, 60, [[93, 56], [158, 40], [264, 36], [280, 53]], 1], ["mb-markt-3", 343, 60, [[26, 34], [184, 51], [215, 20], [236, 48]], 1], ["mb-markt-4", 343, 60, [[85, 42], [93, 34], [98, 48], [112, 42], [141, 36], [157, 36], [294, 34]], 0], ["mb-markt", 343, 60, [[64, 51], [293, 30]], 1]], "mb-platz": [["mb-platz-2", 428, 75, [[54, 47], [67, 40], [70, 53], [88, 26], [109, 36], [113, 2], [119, 46], [133, 36], [187, 42], [288, 38]], 0], ["mb-platz-3", 428, 75, [[10, 61], [58, 26], [60, 58], [152, 33], [164, 4], [243, 54], [411, 47]], 1], ["mb-platz-4", 428, 75, [], 0], ["mb-platz", 428, 75, [[315, 60], [344, 66], [360, 66], [373, 68]], 1]], "mb-werk": [["mb-werk-2", 428, 75, [[64, 44], [79, 19], [292, 66], [314, 37], [341, 48], [345, 60], [382, 30], [387, 12], [391, 0], [393, 25]], 0], ["mb-werk-3", 428, 75, [[50, 24], [74, 62], [121, 18], [129, 66], [206, 74], [213, 48], [218, 66], [236, 30], [279, 37], [302, 66]], 0], ["mb-werk-4", 428, 75, [[2, 68], [10, 24], [14, 7], [129, 66], [140, 60], [152, 66], [365, 1], [410, 8], [422, 12], [423, 30]], 0], ["mb-werk", 428, 75, [[7, 60], [37, 68], [51, 14], [98, 66], [106, 52], [120, 74], [236, 51], [288, 68], [305, 60], [343, 63]], 0]], "or-lager": [["or-lager-2", 428, 75, [[32, 62], [68, 66], [116, 60], [128, 66], [153, 66], [333, 66], [344, 60], [355, 12], [411, 66], [422, 61]], 0], ["or-lager-3", 428, 75, [[8, 54], [26, 66], [38, 54], [45, 69], [57, 66], [136, 31], [153, 67], [302, 66], [326, 66], [339, 60]], 1], ["or-lager-4", 428, 75, [[21, 60], [33, 67], [93, 62], [152, 60], [195, 66], [214, 62], [274, 55], [339, 66], [380, 42], [416, 61]], 0], ["or-lager", 428, 75, [[32, 60], [68, 66], [104, 60], [152, 66], [165, 60], [200, 66], [273, 66], [315, 66], [368, 42], [422, 60]], 1]], "or-magie": [["or-magie-2", 428, 75, [[7, 18], [91, 63], [168, 6], [173, 61], [211, 60], [213, 7], [352, 0], [381, 20], [404, 31], [404, 60]], 0], ["or-magie-3", 428, 75, [[25, 44], [180, 0], [187, 66], [219, 60], [241, 60], [302, 60], [321, 60], [342, 60], [393, 66], [411, 60]], 0], ["or-magie-4", 428, 75, [[63, 44], [80, 4], [104, 48], [141, 43], [164, 20], [193, 48], [206, 18], [208, 45], [366, 66], [400, 44]], 0], ["or-magie", 428, 75, [[27, 66], [67, 66], [125, 0], [147, 45], [169, 1], [206, 36], [315, 66], [326, 60], [339, 66], [352, 61]], 0]], "or-markt": [["or-markt-2", 343, 60, [[2, 48], [20, 55], [100, 48], [118, 49], [128, 54], [148, 55], [177, 19], [235, 55], [320, 56], [339, 57]], 0], ["or-markt-3", 343, 60, [[16, 50], [28, 46], [69, 48], [80, 38], [98, 38], [130, 53], [339, 48]], 0], ["or-markt-4", 343, 60, [[4, 35], [56, 24], [82, 39], [98, 44], [115, 44], [169, 33], [256, 53], [308, 42], [324, 2], [331, 44]], 0], ["or-markt", 343, 60, [[115, 49], [176, 42], [253, 51], [266, 33], [293, 55]], 0]], "or-platz": [["or-platz-2", 428, 75, [[50, 66], [213, 0], [242, 49], [308, 0]], 0], ["or-platz-3", 428, 75, [[2, 15], [17, 4], [27, 73], [31, 1], [269, 12], [322, 50], [362, 49], [426, 12]], 0], ["or-platz-4", 428, 75, [[56, 36], [74, 1], [179, 42], [230, 1], [265, 0], [273, 12], [278, 24], [297, 17], [306, 0], [367, 6]], 0], ["or-platz", 428, 75, [[62, 62], [81, 0], [99, 21], [114, 24], [124, 71], [220, 71], [382, 37]], 0]], "or-werk": [["or-werk-2", 428, 75, [[87, 3], [195, 48], [218, 6], [291, 4], [303, 63], [369, 36], [382, 24], [384, 60], [386, 42], [392, 30]], 0], ["or-werk-3", 428, 75, [[3, 72], [46, 72], [62, 72], [116, 0], [176, 43], [199, 0], [218, 8], [265, 60], [308, 49], [411, 72]], 0], ["or-werk-4", 428, 75, [[63, 48], [200, 6], [225, 42], [236, 36], [266, 12], [297, 13], [302, 30], [321, 30], [332, 12], [338, 36]], 0], ["or-werk", 428, 75, [[8, 4], [104, 6], [134, 21], [158, 13], [202, 42], [202, 60], [269, 66], [278, 12], [321, 8], [367, 51]], 0]], "sr-lager": [["sr-lager-2", 428, 75, [[45, 54], [87, 43], [104, 48], [111, 60], [122, 55], [146, 54], [249, 37], [261, 56], [266, 66], [285, 54]], 0], ["sr-lager-3", 428, 75, [[9, 54], [87, 66], [176, 60], [182, 48], [266, 67], [296, 56], [345, 60], [369, 66], [375, 54], [409, 62]], 1], ["sr-lager-4", 428, 75, [[3, 54], [14, 66], [63, 60], [86, 66], [140, 66], [159, 48], [290, 54], [404, 48], [411, 36], [411, 60]], 1], ["sr-lager", 428, 75, [[87, 64], [176, 62], [212, 44], [212, 66], [218, 54], [235, 66], [297, 60], [308, 66], [325, 66], [395, 55]], 0]], "sr-magie": [["sr-magie-2", 428, 75, [[32, 0], [52, 36], [91, 42], [141, 12], [147, 1], [243, 0], [262, 42], [333, 44], [338, 0], [399, 48]], 0], ["sr-magie-3", 428, 75, [[3, 19], [98, 60], [189, 12], [189, 27], [190, 51], [248, 0], [248, 18], [248, 49], [305, 21], [369, 56]], 0], ["sr-magie-4", 428, 75, [[116, 66], [118, 42], [141, 12], [146, 32], [153, 24], [237, 24], [242, 6], [344, 24], [351, 32], [380, 66]], 0], ["sr-magie", 428, 75, [[27, 44], [33, 12], [82, 21], [105, 31], [122, 36], [154, 44], [346, 45], [375, 36], [392, 31], [415, 21]], 0]], "sr-markt": [["sr-markt-2", 343, 60, [[2, 54], [62, 57], [136, 56], [159, 48], [170, 54], [240, 42], [250, 48], [266, 50], [302, 55]], 0], ["sr-markt-3", 343, 60, [[3, 39], [32, 30], [32, 48], [57, 48], [147, 42], [267, 58], [278, 52], [320, 55], [340, 39], [340, 56]], 0], ["sr-markt-4", 343, 60, [[74, 49], [88, 50], [105, 49], [122, 51], [135, 49], [177, 50], [212, 51], [218, 36], [224, 24], [260, 30]], 0], ["sr-markt", 343, 60, [[44, 19], [72, 54], [101, 53], [117, 55], [164, 50], [324, 43]], 0]], "sr-platz": [["sr-platz-2", 428, 75, [[14, 5], [70, 51]], 0], ["sr-platz-3", 428, 75, [[20, 36], [21, 18], [30, 42], [33, 24], [49, 36], [52, 24]], 0], ["sr-platz-4", 428, 75, [[6, 30], [42, 18], [60, 12], [80, 24], [86, 12], [92, 3], [247, 7], [265, 14], [271, 5], [300, 70]], 0], ["sr-platz", 428, 75, [[67, 0], [88, 15], [92, 0]], 0]], "sr-werk": [["sr-werk-2", 428, 75, [[38, 54], [88, 36], [109, 30], [140, 0], [147, 14], [164, 19], [176, 3], [178, 24], [362, 36], [422, 63]], 0], ["sr-werk-3", 428, 75, [[8, 12], [104, 7], [116, 0], [176, 61], [225, 60], [230, 15], [249, 0], [290, 0], [302, 19], [422, 6]], 0], ["sr-werk-4", 428, 75, [[69, 45], [72, 66], [76, 54], [104, 61], [227, 24], [236, 1], [237, 18], [248, 12], [308, 28], [308, 66]], 0], ["sr-werk", 428, 75, [[260, 54], [408, 70]], 0]], "start": [["start-2", 320, 180, [[49, 95], [159, 152], [212, 132], [222, 132], [243, 108], [264, 122], [269, 124], [278, 127], [285, 131], [303, 136]], 0, [[22, 86], [26, 10], [29, 59], [31, 65], [32, 28], [32, 73], [32, 80], [35, 8], [43, 22], [46, 56], [49, 35], [51, 71], [62, 66], [62, 74], [65, 29], [72, 56], [79, 11], [88, 79], [92, 20], [94, 14], [95, 34], [98, 48], [107, 64], [111, 5], [120, 85], [125, 12], [128, 51], [129, 24], [146, 1], [149, 17], [150, 54], [159, 72], [160, 83], [162, 44], [162, 60], [167, 20], [177, 20], [179, 3], [187, 39], [189, 75], [196, 30], [199, 86], [202, 64], [204, 84], [205, 7], [214, 46], [216, 9], [216, 22], [231, 37], [231, 52], [235, 9], [238, 46], [250, 76], [252, 54], [256, 75], [270, 64], [274, 55], [275, 48], [276, 13], [283, 36], [284, 55], [287, 18], [287, 74], [288, 51], [296, 39], [297, 75], [300, 8], [301, 59], [313, 10], [314, 73]]], ["start-3", 320, 180, [[169, 159], [239, 114], [251, 109], [251, 119], [252, 114], [255, 140], [261, 140], [298, 138], [310, 143], [316, 145]], 0, [[22, 86], [26, 10], [29, 59], [31, 65], [35, 8], [43, 22], [49, 35], [51, 71], [62, 66], [62, 74], [65, 29], [72, 56], [75, 70], [79, 11], [88, 79], [92, 20], [94, 14], [95, 34], [98, 48], [107, 64], [111, 5], [120, 85], [121, 2], [125, 12], [129, 24], [146, 1], [149, 17], [150, 54], [159, 72], [160, 83], [162, 44], [162, 60], [167, 20], [177, 20], [179, 3], [181, 77], [189, 75], [196, 30], [199, 86], [202, 64], [203, 14], [204, 84], [205, 7], [205, 52], [214, 46], [216, 9], [216, 22], [231, 37], [231, 52], [238, 46], [244, 90], [250, 76], [256, 75], [265, 80], [270, 64], [274, 55], [275, 48], [276, 13], [283, 36], [284, 55], [287, 18], [287, 74], [288, 51], [296, 39], [297, 75], [297, 88], [300, 8], [301, 59], [313, 10], [314, 73]]], ["start-4", 320, 180, [[177, 159], [187, 156], [213, 145], [228, 136], [233, 129], [235, 144], [240, 126], [240, 145], [275, 134], [281, 137]], 0, [[26, 10], [29, 59], [31, 65], [32, 28], [32, 73], [35, 8], [41, 98], [43, 22], [46, 56], [49, 35], [51, 71], [62, 66], [62, 74], [65, 29], [72, 56], [75, 70], [79, 11], [88, 79], [92, 20], [94, 14], [95, 34], [98, 48], [107, 64], [120, 85], [121, 2], [125, 12], [128, 51], [129, 24], [146, 1], [149, 17], [150, 54], [159, 72], [160, 83], [162, 44], [162, 60], [167, 20], [177, 20], [177, 94], [179, 3], [181, 77], [187, 39], [189, 75], [196, 30], [199, 86], [202, 64], [204, 84], [205, 7], [205, 52], [214, 46], [216, 9], [216, 22], [231, 37], [231, 52], [235, 9], [238, 46], [244, 90], [250, 76], [252, 54], [256, 75], [265, 80], [270, 64], [274, 55], [275, 48], [276, 13], [284, 55], [287, 74], [288, 51], [296, 39], [297, 75], [314, 73]]], ["start", 320, 180, [[4, 121], [82, 167], [88, 166], [207, 130], [212, 128], [233, 133], [234, 119], [267, 125], [278, 129], [281, 133]], 0, [[2, 73], [13, 27], [26, 10], [29, 59], [32, 28], [38, 27], [43, 22], [46, 56], [49, 35], [51, 71], [53, 47], [62, 66], [65, 29], [72, 56], [75, 70], [79, 11], [85, 15], [92, 20], [94, 14], [98, 48], [99, 9], [107, 64], [108, 57], [111, 5], [121, 2], [125, 12], [128, 51], [131, 45], [137, 62], [146, 1], [149, 17], [150, 54], [159, 72], [162, 44], [162, 60], [167, 20], [177, 20], [179, 3], [187, 39], [196, 30], [202, 64], [203, 14], [205, 7], [205, 52], [214, 46], [216, 9], [216, 22], [231, 37], [231, 52], [238, 46], [240, 62], [244, 16], [249, 40], [252, 54], [270, 64], [272, 39], [274, 55], [275, 48], [280, 4], [283, 36], [284, 55], [287, 18], [288, 51], [296, 39], [300, 8], [301, 59], [310, 47], [313, 10], [314, 73], [316, 4]]]], "zw-lager": [["zw-lager-2", 428, 75, [[2, 54], [14, 48], [20, 60], [32, 66], [44, 72], [224, 54], [266, 60], [398, 72], [411, 66], [422, 60]], 1], ["zw-lager-3", 428, 75, [[27, 60], [31, 72], [68, 69], [80, 55], [86, 66], [110, 74], [159, 45], [166, 60], [172, 74], [330, 66]], 1], ["zw-lager-4", 428, 75, [[8, 72], [20, 66], [39, 66], [61, 62], [157, 60], [207, 66], [309, 67], [373, 43], [374, 60], [392, 67]], 1], ["zw-lager", 428, 75, [[68, 61], [93, 66], [99, 56], [110, 67], [118, 74], [125, 66], [134, 72], [151, 69], [290, 61], [296, 73]], 1]], "zw-magie": [["zw-magie-2", 428, 75, [[22, 48], [43, 48], [116, 48], [136, 48], [249, 64], [296, 48], [320, 48], [339, 56], [362, 59], [382, 57]], 0], ["zw-magie-3", 428, 75, [[15, 55], [26, 67], [63, 55], [73, 24], [117, 49], [130, 63], [245, 45], [292, 6], [308, 59], [380, 43]], 0], ["zw-magie-4", 428, 75, [[26, 60], [27, 0], [33, 18], [45, 0], [70, 6], [85, 12], [149, 48], [230, 42], [236, 54], [411, 12]], 0], ["zw-magie", 428, 75, [[8, 0], [20, 42], [38, 58], [67, 49], [87, 6], [104, 70], [117, 42], [244, 42], [381, 42], [411, 18]], 0]], "zw-markt": [["zw-markt-2", 343, 60, [[117, 43], [122, 56], [140, 59], [150, 43], [175, 51], [230, 35], [249, 55], [256, 42], [266, 54]], 1], ["zw-markt-3", 343, 60, [[63, 42], [98, 48], [138, 52], [152, 36], [166, 46], [238, 2], [285, 30]], 1], ["zw-markt-4", 343, 60, [[38, 25], [38, 45], [56, 25], [74, 24], [102, 49], [128, 48], [148, 32], [183, 48], [224, 52], [225, 30]], 1], ["zw-markt", 343, 60, [[112, 50], [128, 48], [182, 54], [187, 36], [196, 48], [206, 43], [254, 54], [272, 58], [291, 34], [304, 49]], 1]], "zw-platz": [["zw-platz-2", 428, 75, [[14, 54], [20, 36], [33, 42], [38, 54], [61, 30], [170, 60], [184, 54], [279, 55], [314, 2], [372, 0]], 0], ["zw-platz-3", 428, 75, [[33, 60], [74, 12], [97, 62], [103, 5], [118, 9], [226, 73], [280, 1], [377, 9], [399, 61], [422, 12]], 0], ["zw-platz-4", 428, 75, [[32, 48], [166, 30], [175, 60], [190, 43], [249, 43], [255, 30], [314, 18], [320, 60], [331, 54], [369, 60]], 1], ["zw-platz", 428, 75, [[5, 60], [26, 54], [38, 60], [44, 48], [51, 66], [92, 25], [140, 56], [249, 48], [356, 51], [391, 37]], 1]], "zw-werk": [["zw-werk-2", 428, 75, [[146, 42], [147, 72], [153, 54], [164, 30], [176, 49], [183, 24], [188, 42], [266, 54], [278, 42], [285, 54]], 0], ["zw-werk-3", 428, 75, [[109, 31], [197, 54], [243, 60], [248, 48], [266, 60], [272, 51], [340, 60], [350, 54], [362, 60], [397, 30]], 0], ["zw-werk-4", 428, 75, [[158, 60], [170, 54], [188, 54], [254, 61], [268, 44], [268, 60], [278, 30], [292, 66], [349, 30], [367, 60]], 0], ["zw-werk", 428, 75, [[136, 54], [146, 60], [195, 67], [220, 13], [261, 66], [272, 37], [278, 61], [296, 60], [386, 12], [386, 60]], 0]]};
+
+/* Autobattler · Midjourney-Bilder für die Bildstreifen und den Startbildschirm (Florens, 12.12.: „hochwertigere Grafiken
+   überall wo es noch keine gibt. Die Bildstreifen etc.“; Karte: „Midjourney je Ort und Volk“; Doc claude/bilder-schrift.md).
+
+   Liegt für das gespielte Volk und den Ort ein Bild vor (Liste STREIFEN_BILDER, erzeugt von tools/streifen/pixeln.py,
+   Dateien css/ui-streifen/<volk>-<ort>.png), ersetzt es die gezeichnete Kulisse samt Möbeln: das Bild steht fest
+   (kein Gleiten – Parallax gibt es nur bei gezeichnetem Himmel und Ferne), darüber läuft eine kleine lebendige Schicht
+   (Figuren, Funken, Feuer, Wind in den Bäumen; SB_LEBEN, sbWindBilder). Fehlt das Bild oder ist es noch nicht geladen, zeichnet alles wie bisher.
+
+   Orte: platz (Truppen), werk (Alchemie), magie, lager (Armeelager), markt (Draft); start (Startbildschirm, ohne Volk).
+   Größe: ein Bildpunkt = ein Pixel der Leinwand (am PC zwei Bildschirmpunkte). Ist die Leinwand niedriger oder höher
+   als das Bild, wird auf ihre Höhe gestreckt (Handy); in der Breite wiederholt es sich (Midjourney --tile: nahtlos).
+   Neuer Ort: Eintrag in SB_ORT (Reiter → Ort) und SB_LEBEN. Figuren: <volk>-streifenfiguren.js (tools/sprites/streifen.py)
+   laden nach diesem Modul. Lädt nach 47-burg.js (bpx, bglow, bflame, bhash). */
+
+const SBLD = { img: {}, gezeichnet: false, wahl: 0 };
+/* Reiter beim Rüsten → Ort */
+const SB_ORT = { units: 'platz', ench: 'werk', magie: 'magie', gear: 'lager' };
+
+/* Bild eines Schlüssels (z. B. 'zw-platz'); die Variante wird einmal je Feldzug gewählt und bleibt bis zum Ende
+   (Florens, 12.12.: „einmal im Feldzug, dann fest bis zum Ende“), gespeichert in S.sbw, also auch nach „Feldzug
+   fortsetzen“. Uhrzeit statt Math.random: der Zufall der Schlachten bleibt unberührt. Vor dem ersten Feldzug
+   (Startbildschirm) gilt die Uhrzeit des Seitenaufrufs. */
+hookOn('newRun', () => (S.sbw = (Date.now() % 9973) + 1));
+function sbWahl() {
+  if (typeof S !== 'undefined' && S && S.sbw) return S.sbw;
+  if (!SBLD.wahl) SBLD.wahl = Date.now();
+  return SBLD.wahl;
+}
+function sbBild(schluessel) {
+  const V = typeof STREIFEN_BILDER !== 'undefined' && STREIFEN_BILDER[schluessel];
+  if (!V || !V.length || typeof Image === 'undefined') return null;
+  const [name, w, h, feuer, wind, sterne] = V[sbWahl() % V.length];
+  let e = SBLD.img[name];
+  if (!e) {
+    e = SBLD.img[name] = { im: new Image(), w, h, feuer: feuer || [], sterne: sterne || [], wind: null, ok: false };
+    e.im.onload = () => (e.ok = true);
+    e.im.src = `css/ui-streifen/${name}.png`;
+    if (wind) {
+      /* Bäume allein (pixeln.py wind): daraus werden die Wind-Bilder (sbWindBilder); bis dahin stehen sie */
+      const wi = new Image();
+      wi.onload = () => (e.windIm = wi);
+      wi.src = `css/ui-streifen/${name}-wind.png`;
+    }
+  }
+  return e.ok ? e : null;
+}
+
+/* Bild über die ganze Leinwand: auf ihre Höhe gebracht, in der Breite wiederholt; g ohne Transform (Pixel) */
+function sbMalen(g, e, Wp, Hp, decken, quelle) {
+  const im = quelle || e.im;
+  g.imageSmoothingEnabled = false;
+  if (decken) {
+    /* Startbildschirm: füllt die Fläche ganz aus, Mitte bleibt sichtbar */
+    const s = Math.max(Wp / e.w, Hp / e.h),
+      w = Math.ceil(e.w * s),
+      h = Math.ceil(e.h * s);
+    g.drawImage(im, Math.floor((Wp - w) / 2), Math.floor((Hp - h) / 2), w, h);
+    return;
+  }
+  const s = Hp / e.h,
+    w = Math.round(e.w * s);
+  for (let x = 0; x < Wp; x += w) g.drawImage(im, x, 0, w, Hp);
+}
+
+/* Das Bild lebt (Florens, 12.12.: „Wird es auch animiert?“): an den Feuerstellen, die tools/streifen/pixeln.py im Bild
+   findet, flackern Schein und Flammenspitze, über manchen steigt Rauch; dazu Wetter je Volk (SB_WETTER).
+   Alles in Pixeln der Leinwand (ohne Transform); s = Leinwand-Pixel je Bildpunkt, w = Breite einer Kachel. */
+function sbFeuer(g, e, t, s, w, Wp) {
+  e.feuer.forEach(([fx, fy], i) => {
+    const flack = 0.55 + 0.25 * Math.sin(t * (7 + (i % 5)) + i * 1.7) + 0.2 * Math.sin(t * 13 + i);
+    for (let x0 = 0; x0 < Wp; x0 += w) {
+      const x = x0 + fx * s,
+        y = fy * s;
+      bglow(g, x, y + s, Math.max(4, Math.round(7 * s)), flack * 0.8);
+      /* Flammenspitze springt: ein heller Bildpunkt darüber, mal links, mal rechts */
+      const k = Math.floor(t * 8 + i * 3) % 3;
+      if (k < 2) bpx(g, Math.round(x + (k - 0.5) * s), Math.round(y - s), Math.ceil(s), Math.ceil(s), k ? '#ffe08a' : '#ffb347');
+      /* Rauch über jeder dritten Stelle */
+      if (i % 3 === 0)
+        for (let r = 0; r < 3; r++) {
+          const p = (t * 0.25 + r / 3 + i * 0.13) % 1;
+          g.globalAlpha = 0.35 * (1 - p);
+          bpx(g, Math.round(x + Math.sin(p * 5 + i) * 2 * s), Math.round(y - s * (2 + p * 14)), Math.ceil(s), Math.ceil(s), '#8a8e98');
+        }
+      g.globalAlpha = 1;
+    }
+  });
+}
+/* Wetter je Volk über dem ganzen Bild */
+const SB_WETTER = {
+  /* Schneeflocken fallen schräg */
+  schnee(g, Wp, Hp, t, s) {
+    for (let i = 0, n = Math.round(Wp / (6 * s)); i < n; i++) {
+      const v = 0.4 + bhash(i, 7) * 0.6,
+        y = ((t * 9 * v + bhash(i, 8) * Hp) % Hp) | 0,
+        x = ((bhash(i, 9) * Wp + y * 0.4 + Math.sin(t + i) * 2 * s) % Wp) | 0;
+      g.globalAlpha = 0.5 + 0.4 * v;
+      bpx(g, x, y, Math.ceil(s * (v > 0.8 ? 1 : 0.5)) || 1, Math.ceil(s * (v > 0.8 ? 1 : 0.5)) || 1, '#e8e4f0');
+    }
+    g.globalAlpha = 1;
+  },
+  /* Nebelbänke ziehen langsam unten durchs Bild */
+  nebel(g, Wp, Hp, t, s) {
+    for (let k = 0; k < 4; k++) {
+      const w = Wp * 0.45,
+        x = ((t * (3 + k) * s + k * Wp * 0.3) % (Wp + w)) - w,
+        y = Hp * (0.55 + k * 0.1);
+      g.globalAlpha = 0.12;
+      g.fillStyle = '#c8d0d8';
+      g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(3 * s));
+      g.fillRect(Math.round(x + w * 0.15), Math.round(y - 2 * s), Math.round(w * 0.6), Math.round(2 * s));
+    }
+    g.globalAlpha = 1;
+  },
+  /* Lichtfunken schweben */
+  funkeln(g, Wp, Hp, t, s) {
+    for (let i = 0, n = Math.round(Wp / (25 * s)); i < n; i++) {
+      const a = Math.sin(t * (0.8 + bhash(i, 4)) + i * 2);
+      if (a < 0.3) continue;
+      g.globalAlpha = a * 0.8;
+      bpx(g, Math.round(bhash(i, 5) * Wp), Math.round(bhash(i, 6) * Hp * 0.8 + Math.sin(t * 0.5 + i) * 3 * s), Math.ceil(s), Math.ceil(s), '#fff2b0');
+    }
+    g.globalAlpha = 1;
+  }
+};
+/* welches Wetter wo: Volk → Ort → Wetter ('*' = alle Orte); ohne Eintrag keins. Innen (werk, magie) meist keins. */
+const SB_WETTER_VON = {
+  ba: { platz: 'schnee', lager: 'schnee', markt: 'schnee' },
+  gr: { platz: 'nebel', lager: 'nebel', markt: 'nebel', magie: 'funkeln' },
+  mb: { platz: 'nebel', lager: 'nebel', markt: 'nebel' },
+  he: { platz: 'funkeln', magie: 'funkeln' },
+  de: { magie: 'funkeln' },
+  zw: { magie: 'funkeln' },
+  or: {},
+  sr: { magie: 'funkeln' }
+};
+
+/* Wind in den Bäumen (Florens, 12.12.: „Wind durch die Bäume wehen lassen“; „sieht noch nicht smooth aus“): einmal
+   SB_WIND.n fertige Bilder rechnen (Bild + Bäume, jeder Baum-Bildpunkt einzeln versetzt), dann je Takt nur eines
+   zeigen. Versatz dx(x, y) = gerundete Welle, die schräg durch die Kronen läuft: die Grenze zwischen 0 und ±1 wandert
+   Bildpunkt für Bildpunkt weiter – das Laub wogt, statt in Blöcken zu springen. Oben schwingt es mehr als unten. */
+const SB_WIND = { n: 32, dauer: 4, welle: 0.05 };
+function sbWindBilder(e) {
+  if (e.frames || !e.windIm || !e.ok || typeof document === 'undefined' || !document.createElement) return;
+  const w = e.w,
+    h = e.h,
+    mk = () => {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      return c;
+    },
+    c0 = mk(),
+    g0 = c0.getContext && c0.getContext('2d');
+  if (!g0 || !g0.getImageData) return (e.frames = []);
+  let basis, baum;
+  try {
+    g0.drawImage(e.im, 0, 0);
+    basis = g0.getImageData(0, 0, w, h);
+    g0.clearRect(0, 0, w, h);
+    g0.drawImage(e.windIm, 0, 0);
+    baum = g0.getImageData(0, 0, w, h).data;
+  } catch (err) {
+    /* Bild aus fremder Quelle (z. B. file://): Pixel nicht lesbar – dann ohne Wind */
+    return (e.frames = []);
+  }
+  const yMax = h * 0.8;
+  e.frames = [];
+  for (let f = 0; f < SB_WIND.n; f++) {
+    const c = mk(),
+      g = c.getContext('2d'),
+      out = new ImageData(new Uint8ClampedArray(basis.data), w, h),
+      o = out.data,
+      ph = (f / SB_WIND.n) * Math.PI * 2;
+    for (let y = 0; y < yMax; y++) {
+      const amp = 1.25 * Math.pow(1 - y / yMax, 0.6);
+      for (let x = 0; x < w; x++) {
+        const q = (y * w + x) * 4;
+        if (!baum[q + 3]) continue;
+        /* Welle läuft nach rechts; zweite, langsamere Welle macht Böen. Ganze Kachel: Phase passt an den Rändern */
+        const dx = Math.round(amp * (0.75 * Math.sin(ph - ((x * Math.PI * 2) / w) * Math.round(w * SB_WIND.welle / 6)) + 0.35 * Math.sin(ph * 2 + y * 0.3)));
+        const xn = x + dx;
+        if (!dx || xn < 0 || xn >= w) continue;
+        const z = (y * w + xn) * 4;
+        o[z] = baum[q];
+        o[z + 1] = baum[q + 1];
+        o[z + 2] = baum[q + 2];
+      }
+    }
+    g.putImageData(out, 0, 0);
+    e.frames.push(c);
+  }
+}
+/* aktuelles Bild des Streifens: mit Wind das passende vorgerechnete, sonst das Bild selbst */
+function sbBildJetzt(e, t) {
+  sbWindBilder(e);
+  return e.frames && e.frames.length ? e.frames[Math.floor((t / SB_WIND.dauer) * SB_WIND.n) % SB_WIND.n] : e.im;
+}
+
+/* ── Figuren: Pixel-Sprites der Einheiten in Seitenansicht (tools/sprites/streifen.py, <volk>-streifenfiguren.js;
+   Florens, 12.12.: „Die Figuren wirken jetzt sehr albern. Ich brauche dann hochwertigere, oder besser animierte“) ──
+   Rollen: nah (übt den Kampf), fern (schießt), geher. Bilder: 0 Stehen · 1/2 Gehen · 3 Ausholen · 4 Schlagen · 5 Schießen. */
+const SB_FIG = {};
+function regStreifenFiguren(volk, d) {
+  SB_FIG[volk] = d;
+}
+function sbFigBild(d) {
+  if (!d.img) {
+    d.img = new Image();
+    d.img.src = d.src;
+  }
+  return d.img.complete && d.img.naturalWidth ? d.img : null;
+}
+/* Figur zeichnen: (x, y) = Fußpunkt in Pixeln der Leinwand, s = Maßstab (Bildhöhe zu Leinwand), links = gespiegelt */
+function sbFigur(g, rolle, bild, x, y, s, links) {
+  const D = SB_FIG[typeof S !== 'undefined' && S && S.fac],
+    d = D && D[rolle],
+    im = d && sbFigBild(d);
+  if (!im) return false;
+  const b = Math.round(d.b * s),
+    h = Math.round(d.h * s);
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  if (links) g.scale(-1, 1);
+  g.drawImage(im, bild * d.b, 0, d.b, d.h, -Math.round(d.fx * s), -Math.round(d.fy * s), b, h);
+  g.restore();
+  return true;
+}
+/* Gehen über die ganze Breite: Bild 1/2 im Wechsel, dazwischen 0; v = Anteil der Breite je Sekunde (negativ: links) */
+function sbGeht(g, rolle, Wp, y, t, v, ph, s) {
+  const span = Wp + 60 * s,
+    p = (((t * v + ph) % 1) + 1) % 1,
+    x = v > 0 ? p * span - 30 * s : Wp + 30 * s - p * span,
+    sch = Math.floor(t * 5 + ph * 7) % 4;
+  sbFigur(g, rolle, sch === 1 ? 1 : sch === 3 ? 2 : 0, x, y, s, v < 0);
+}
+/* Kampfübung: zwei stehen sich gegenüber, holen abwechselnd aus und schlagen */
+function sbUeben(g, x, y, t, s) {
+  const takt = (t * 1.6) % 2,
+    a = takt < 0.5 ? 3 : takt < 0.8 ? 4 : 0,
+    b = takt >= 1 && takt < 1.5 ? 3 : takt >= 1.5 && takt < 1.8 ? 4 : 0;
+  sbFigur(g, 'nah', a, x - 9 * s, y, s, false);
+  sbFigur(g, 'nah', b, x + 9 * s, y, s, true);
+  if (a === 4 || b === 4) {
+    /* Funke, wo die Klingen sich treffen */
+    bpx(g, Math.round(x), Math.round(y - 20 * s), Math.ceil(s), Math.ceil(s), '#fff2b0');
+    bpx(g, Math.round(x + s), Math.round(y - 21 * s), Math.ceil(s), Math.ceil(s), '#ffe08a');
+  }
+}
+/* lebendige Schicht je Ort, in Pixeln der Leinwand: Wp, Hp, y = Boden (Fußlinie), s = Maßstab */
+const SB_LEBEN = {
+  platz(g, Wp, Hp, t, y, s) {
+    sbUeben(g, Wp * 0.42, y, t, s);
+    /* Schütze rechts: zielt, schießt alle vier Sekunden */
+    const z = (t % 4) / 4;
+    sbFigur(g, 'fern', z > 0.7 && z < 0.85 ? 5 : 0, Wp * 0.78, y, s, false);
+    /* der Pfeil fliegt nach rechts aus dem Bild */
+    if (z > 0.75) bpx(g, Wp * 0.78 + (10 + ((z - 0.75) / 0.25) * 160) * s, y - 17 * s, 5 * s, Math.max(1, Math.round(s * 0.5)), '#d8d0b8');
+    sbGeht(g, 'geher', Wp, y, t, 0.035, 0, s);
+  },
+  werk(g, Wp, Hp, t, y, s) {
+    /* einer schlägt am Amboss, Funken fliegen */
+    const takt = (t * 1.5) % 1;
+    sbFigur(g, 'nah', takt < 0.5 ? 3 : 4, Wp * 0.2, y, s, false);
+    if (takt >= 0.5 && takt < 0.75) sbFunken(g, Wp * 0.2 + 14 * s, y - 12 * s, t, s);
+    sbGeht(g, 'geher', Wp, y, t, 0.025, 0.3, s);
+  },
+  magie(g, Wp, Hp, t, y, s) {
+    sbGeht(g, 'geher', Wp, y, t, 0.02, 0.6, s);
+    for (let i = 0; i < 10; i++) {
+      const p = (t * 0.15 + i / 10) % 1;
+      g.globalAlpha = Math.sin(p * Math.PI) * 0.8;
+      bpx(g, Math.round((i * 137 + Math.sin(t + i) * 6) % Wp), Math.round(y - 8 * s - p * (Hp * 0.7)), Math.ceil(s), Math.ceil(s), ['#b07cff', '#5fb8ff', '#ffe08a'][i % 3]);
+    }
+    g.globalAlpha = 1;
+  },
+  lager(g, Wp, Hp, t, y, s) {
+    /* zwei stehen am Feuer, eine Wache geht langsam */
+    const fx = Wp * 0.55;
+    bglow(g, Math.round(fx), Math.round(y - 4 * s), Math.round(30 * s), 0.7 + 0.2 * Math.sin(t * 3));
+    for (let i = 0; i < 3; i++) bflame(g, Math.round(fx - 2 * s + i * 2 * s), Math.round(y - s), t, i);
+    sbFigur(g, 'geher', 0, fx - 14 * s, y, s, false);
+    sbFigur(g, 'nah', 0, fx + 14 * s, y, s, true);
+    sbGeht(g, 'fern', Wp, y, t, 0.015, 0.5, s);
+  },
+  markt(g, Wp, Hp, t, y, s) {
+    sbGeht(g, 'geher', Wp, y, t, 0.03, 0, s);
+    sbGeht(g, 'nah', Wp, y, t, -0.022, 0.4, s);
+    sbGeht(g, 'fern', Wp, y, t, 0.018, 0.75, s);
+  }
+};
+/* Funken an der Esse (Pixel der Leinwand) */
+function sbFunken(g, x, y, t, s) {
+  for (let i = 0; i < 5; i++) {
+    const p = (t * 2.3 + i / 5) % 1;
+    g.globalAlpha = 1 - p;
+    bpx(g, Math.round(x + Math.sin(i * 2.3 + t) * 4 * s), Math.round(y - p * 10 * s), Math.ceil(s), Math.ceil(s), p < 0.4 ? '#ffe08a' : '#ff9a3c');
+  }
+  g.globalAlpha = 1;
+}
+
+/* Streifen mit Bild zeichnen; true = gezeichnet (dann lässt der Aufrufer seine Zeichnung weg).
+   W, H in Einheiten der Ebene (Transform k aus burgLayer); ort wie oben. */
+function sbZeichne(ort, g, W, H, t) {
+  const f = typeof S !== 'undefined' && S && S.fac,
+    e = ort && f && sbBild(`${f}-${ort}`);
+  SBLD.gezeichnet = !!e;
+  if (!e || !g.drawImage) return false;
+  const k = (g.getTransform && g.getTransform().a) || 1;
+  const Wp = W * k,
+    Hp = H * k,
+    sk = Hp / e.h,
+    w = Math.round(e.w * sk),
+    wetter = SB_WETTER[(SB_WETTER_VON[f] || {})[ort]];
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  sbMalen(g, e, Wp, Hp, false, sbBildJetzt(e, t));
+  sbFeuer(g, e, t, sk, w, Wp);
+  /* Figuren auf dem Boden: drei Bildpunkte über dem unteren Rand */
+  const L = SB_LEBEN[ort];
+  if (L) L(g, Wp, Hp, t, Hp - Math.round(3 * sk), sk);
+  /* Kleinigkeiten (42-streifen-kleinigkeiten.js) */
+  if (typeof sbKleinigkeiten === 'function') sbKleinigkeiten(g, ort, e, Wp, Hp, t, Hp - Math.round(3 * sk), sk, w);
+  if (wetter) wetter(g, Wp, Hp, t, sk);
+  g.restore();
+  return true;
+}
+/* Startbildschirm: Bild deckt die Fläche; true = gezeichnet */
+/* Startbildschirm (Florens, 12.12.: „Ja“ zu belebtem Startbild): Bild deckend, darüber Sterne funkeln, Fackeln und
+   Fenster flackern (Orte aus pixeln.py), dünne Wolkenbänder ziehen, ab und zu Sternschnuppe und Vogelzug.
+   Maßstab: s Bildschirmpunkte je Bildpunkt, (ox, oy) linke obere Ecke des Bildes */
+const SB_START = { wolken: 3, schnuppe: 14, voegel: 19 };
+function sbStart(g, W, H, t) {
+  const e = sbBild('start');
+  if (!e || !g.drawImage) return false;
+  const k = (g.getTransform && g.getTransform().a) || 1,
+    Wp = W * k,
+    Hp = H * k;
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  sbMalen(g, e, Wp, Hp, true);
+  if (t !== undefined) {
+    const s = Math.max(Wp / e.w, Hp / e.h),
+      ox = Math.floor((Wp - Math.ceil(e.w * s)) / 2),
+      oy = Math.floor((Hp - Math.ceil(e.h * s)) / 2);
+    sbStartSterne(g, e, t, s, ox, oy);
+    if (!(typeof BURG !== 'undefined' && BURG.calm)) sbStartHimmel(g, e, t, s, ox, oy);
+    g.translate(ox, oy);
+    sbFeuer(g, e, t, s, Wp + 1, Wp);
+  }
+  g.restore();
+  return true;
+}
+function sbStartSterne(g, e, t, s, ox, oy) {
+  const p = Math.max(1, Math.round(s * 0.5));
+  e.sterne.forEach(([x, y], i) => {
+    const a = 0.5 + 0.5 * Math.sin(t * (0.5 + bhash(i, 11) * 1.5) + i * 2.3);
+    if (a < 0.15) return;
+    const cx = ox + (x + 0.5) * s,
+      cy = oy + (y + 0.5) * s;
+    g.globalAlpha = a * (0.45 + bhash(i, 12) * 0.5);
+    bpx(g, Math.round(cx - p / 2), Math.round(cy - p / 2), p, p, '#eae4d2');
+    /* die hellsten blitzen kurz als Kreuz auf */
+    if (bhash(i, 13) > 0.8 && a > 0.92) {
+      g.globalAlpha = (a - 0.92) * 8;
+      bpx(g, Math.round(cx - p * 1.5), Math.round(cy - p / 2), p * 3, p, '#fff6dc');
+      bpx(g, Math.round(cx - p / 2), Math.round(cy - p * 1.5), p, p * 3, '#fff6dc');
+    }
+  });
+  g.globalAlpha = 1;
+}
+function sbStartHimmel(g, e, t, s, ox, oy) {
+  const W = e.w * s,
+    q = Math.max(1, Math.round(s));
+  /* Wolkenbänder: wandern langsam nach rechts; Umriss aus Bildpunkt-Säulen, in der Mitte dicker, oben heller Saum */
+  for (let i = 0; i < SB_START.wolken; i++) {
+    const nc = Math.round(e.w * (0.12 + bhash(i, 21) * 0.1)),
+      bw = nc * q,
+      x = ox + (((t * (1.2 + i * 0.5) * s + bhash(i, 22) * W) % (W + bw)) - bw),
+      y = oy + Math.round(e.h * (0.36 + i * 0.07)) * s;
+    for (let c = 0; c < nc; c++) {
+      const u = c / nc,
+        hh = Math.round(Math.sin(Math.PI * u) * (2 + bhash(i, 23) * 2) + Math.sin(u * 17 + i) * 0.8);
+      if (hh < 1) continue;
+      const cx = Math.round(x + c * q);
+      g.globalAlpha = 0.5;
+      bpx(g, cx, Math.round(y - hh * q), q, hh * q + q, '#262d40');
+      g.globalAlpha = 0.35;
+      bpx(g, cx, Math.round(y - hh * q), q, q, '#6a6e86');
+    }
+  }
+  /* Sternschnuppe: alle SB_START.schnuppe Sekunden eine, knapp eine Sekunde lang */
+  const n = Math.floor(t / SB_START.schnuppe),
+    f = t / SB_START.schnuppe - n;
+  if (f < 0.07) {
+    const p = f / 0.07,
+      x0 = ox + (0.15 + bhash(n, 31) * 0.6) * W,
+      y0 = oy + (0.05 + bhash(n, 32) * 0.2) * e.h * s,
+      L = 40 * s;
+    for (let j = 0; j < 8; j++) {
+      g.globalAlpha = (1 - j / 8) * (1 - p) * 0.9;
+      bpx(g, Math.round(x0 + (p * L) - j * q * 1.5), Math.round(y0 + (p * L) * 0.35 - j * q * 0.5), q, q, '#fff2c8');
+    }
+  }
+  /* Vogelzug: ein kleiner Schwarm quert den Abendhimmel */
+  const m = Math.floor(t / SB_START.voegel),
+    v = (t - m * SB_START.voegel) / 9;
+  if (v < 1) {
+    const y0 = oy + e.h * (0.42 + bhash(m, 41) * 0.12) * s,
+      x0 = ox - 20 * s + v * (W + 40 * s);
+    g.globalAlpha = 0.85;
+    for (let j = 0; j < 5; j++) {
+      const bx = Math.round(x0 - j * 5 * q - (j % 2) * 2 * q),
+        by = Math.round(y0 + (j % 2 ? 3 : -j) * q),
+        auf = Math.floor(t * 6 + j) % 2;
+      bpx(g, bx, by, q, q, '#141820');
+      bpx(g, bx - q, by - auf * q, q, q, '#141820');
+      bpx(g, bx + q, by - auf * q, q, q, '#141820');
+    }
+    g.globalAlpha = 1;
+  }
+  g.globalAlpha = 1;
+}
+
+/* Autobattler · Kleinigkeiten vor den Midjourney-Bildstreifen (Florens, 12.12.: „Es muss außerdem noch viele
+   Kleinigkeiten geben“). Anders als im Burgleben (47-burg.js: eine alle 10–20 s) laufen hier bis zu zwei zugleich,
+   die nächste kommt nach SBK_TAKT Sekunden. Jede Kleinigkeit:
+     { n: Name, orte: ['platz', …] (fehlt = überall), nacht: true (nur im Lager), dur: Sekunden,
+       draw(g, K, p, m) }   p = 0 … 1 über die Dauer, m = freier Merker je Auftritt,
+   K = { Wp, Hp, y (Boden), s (Maßstab), t, e (Bild mit Feuerstellen), w (Kachelbreite), ort }, alles in Pixeln der
+   Leinwand (ohne Transform). Figuren über sbFigur/sbGeht (42-streifen-bild.js), Vögel über BSPR (47-burg.js).
+   Neue Kleinigkeit: Eintrag in SBK_LISTE. Zufall: brand() (Burg-Zufall, nicht Math.random – Schlachten unberührt). */
+
+const SBK = { akt: [], naechste: 0, ort: '' };
+const SBK_TAKT = [2, 6]; /* Sekunden bis zur nächsten */
+const SBK_DRAUSSEN = ['platz', 'lager', 'markt'];
+
+/* Sprite aus BSPR im Maßstab s zeichnen (bspr malt Einzelpixel) */
+function sbkSpr(g, rows, x, y, pal, s, flip) {
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  g.scale(s, s);
+  bspr(g, rows, 0, 0, pal, flip);
+  g.restore();
+}
+
+const SBK_LISTE = [
+  {
+    n: 'Rabenschwarm zieht über den Himmel',
+    orte: SBK_DRAUSSEN,
+    dur: 7,
+    draw(g, K, p, m) {
+      if (m.y == null) (m.y = K.Hp * (0.08 + brand() * 0.2)), (m.l = brand() < 0.5);
+      for (let i = 0; i < 5; i++) {
+        const x = (m.l ? 1 - p : p) * (K.Wp + 80 * K.s) - 40 * K.s + (i % 2 ? 6 : -4) * i * K.s,
+          y = m.y + Math.abs(i - 2) * 3 * K.s + Math.sin(K.t * 3 + i) * K.s;
+        sbkSpr(g, BSPR.rav[Math.floor(K.t * 6 + i) % 2], x, y, BPAL, K.s, m.l);
+      }
+    }
+  },
+  {
+    n: 'Patrouille marschiert vorbei',
+    orte: SBK_DRAUSSEN,
+    dur: 14,
+    draw(g, K, p, m) {
+      if (m.l == null) m.l = brand() < 0.5;
+      const span = K.Wp + 140 * K.s;
+      for (let i = 0; i < 4; i++) {
+        const x = (m.l ? K.Wp + 70 * K.s - p * span : p * span - 70 * K.s) - (m.l ? -1 : 1) * i * 16 * K.s,
+          sch = Math.floor(K.t * 5 + i * 2) % 4;
+        sbFigur(g, 'geher', sch === 1 ? 1 : sch === 3 ? 2 : 0, x, K.y - 2 * K.s, K.s * 0.85, m.l);
+      }
+    }
+  },
+  {
+    n: 'Bote eilt mit Nachricht durch',
+    dur: 11, /* Florens, 12.12.: „Der Bote ist zu schnell“ – vorher 4 s über die ganze Breite */
+    draw(g, K, p, m) {
+      if (m.l == null) m.l = brand() < 0.5;
+      const x = m.l ? K.Wp + 20 * K.s - p * (K.Wp + 40 * K.s) : p * (K.Wp + 40 * K.s) - 20 * K.s,
+        sch = Math.floor(K.t * 7) % 4;
+      sbFigur(g, 'nah', sch === 1 ? 1 : sch === 3 ? 2 : 0, x, K.y + K.s, K.s, m.l);
+    }
+  },
+  {
+    n: 'Zwei bleiben stehen und reden',
+    orte: ['platz', 'markt', 'lager'],
+    dur: 9,
+    draw(g, K, p, m) {
+      if (m.x == null) m.x = K.Wp * (0.15 + brand() * 0.7);
+      const da = Math.min(1, p * 6, (1 - p) * 6); /* ein- und ausblenden statt aufploppen */
+      g.globalAlpha = da;
+      sbFigur(g, 'fern', 0, m.x - 8 * K.s, K.y, K.s, false);
+      sbFigur(g, 'geher', Math.floor(K.t * 1.5) % 5 === 0 ? 3 : 0, m.x + 8 * K.s, K.y, K.s, true);
+      g.globalAlpha = 1;
+    }
+  },
+  {
+    n: 'Maus huscht über den Boden',
+    orte: ['werk', 'magie', 'lager', 'markt'],
+    dur: 3,
+    draw(g, K, p, m) {
+      if (m.l == null) m.l = brand() < 0.5;
+      const x = m.l ? K.Wp * (0.9 - p * 0.6) : K.Wp * (0.1 + p * 0.6);
+      sbkSpr(g, BSPR.mouse[Math.floor(K.t * 12) % 2], x, K.y - 3 * K.s, BPAL, K.s, m.l);
+    }
+  },
+  {
+    n: 'Ein Feuer lodert auf',
+    dur: 2.5,
+    ok: K => K.e.feuer.length > 0,
+    draw(g, K, p, m) {
+      if (m.i == null) m.i = Math.floor(brand() * K.e.feuer.length);
+      const [fx, fy] = K.e.feuer[m.i],
+        a = Math.sin(p * Math.PI);
+      for (let x0 = 0; x0 < K.Wp; x0 += K.w) {
+        bglow(g, x0 + fx * K.s, fy * K.s, Math.round(16 * K.s), a);
+        for (let i = 0; i < 6; i++) {
+          const q = (p * 2 + i / 6) % 1;
+          g.globalAlpha = a * (1 - q);
+          bpx(g, x0 + (fx + Math.sin(i * 2 + K.t * 4) * 3) * K.s, (fy - 2 - q * 12) * K.s, Math.ceil(K.s), Math.ceil(K.s), q < 0.4 ? '#ffe08a' : '#ff7a2c');
+        }
+        g.globalAlpha = 1;
+      }
+    }
+  },
+  {
+    n: 'Sternschnuppe',
+    orte: ['lager'],
+    dur: 1.2,
+    draw(g, K, p, m) {
+      if (m.x == null) (m.x = K.Wp * (0.2 + brand() * 0.6)), (m.y = K.Hp * (0.05 + brand() * 0.15));
+      for (let i = 0; i < 6; i++) {
+        g.globalAlpha = (1 - i / 6) * Math.sin(p * Math.PI);
+        bpx(g, m.x + (p * 50 - i * 2) * K.s, m.y + (p * 18 - i * 0.7) * K.s, Math.ceil(K.s), Math.ceil(K.s), '#fff6d0');
+      }
+      g.globalAlpha = 1;
+    }
+  },
+  {
+    n: 'Fledermäuse flattern',
+    orte: ['lager', 'magie'],
+    dur: 5,
+    draw(g, K, p, m) {
+      if (m.y == null) m.y = K.Hp * (0.15 + brand() * 0.25);
+      for (let i = 0; i < 3; i++) {
+        const x = p * (K.Wp + 60 * K.s) - 30 * K.s - i * 14 * K.s,
+          y = m.y + Math.sin(K.t * 5 + i * 2) * 5 * K.s + i * 3 * K.s;
+        sbkSpr(g, BSPR.bat[Math.floor(K.t * 10 + i) % 2], x, y, BPAL, K.s);
+      }
+    }
+  },
+  {
+    n: 'Windstoß treibt Flocken oder Blätter',
+    orte: SBK_DRAUSSEN,
+    dur: 3,
+    draw(g, K, p, m) {
+      const schnee = (SB_WETTER_VON[typeof S !== 'undefined' && S && S.fac] || {})[K.ort] === 'schnee';
+      for (let i = 0; i < 24; i++) {
+        const q = (p * 1.4 + bhash(i, 21) * 0.5) % 1,
+          x = q * K.Wp * 1.2 - K.Wp * 0.1 + bhash(i, 22) * 40 * K.s,
+          y = K.Hp * (0.2 + bhash(i, 23) * 0.6) + Math.sin(q * 9 + i) * 6 * K.s;
+        g.globalAlpha = Math.sin(p * Math.PI) * 0.85;
+        bpx(g, x, y, Math.ceil(K.s), Math.ceil(K.s), schnee ? '#eef0f6' : ['#c96f2a', '#d9a441', '#8a4a20'][i % 3]);
+      }
+      g.globalAlpha = 1;
+    }
+  },
+  {
+    n: 'Funken steigen aus dem Rauchloch',
+    orte: ['werk', 'magie'],
+    dur: 3,
+    draw(g, K, p, m) {
+      if (m.x == null) m.x = K.Wp * (0.1 + brand() * 0.8);
+      for (let i = 0; i < 8; i++) {
+        const q = (p + i / 8) % 1;
+        g.globalAlpha = (1 - q) * Math.sin(p * Math.PI);
+        bpx(g, m.x + Math.sin(i * 1.7 + K.t * 3) * 5 * K.s, K.y - (8 + q * 40) * K.s, Math.ceil(K.s), Math.ceil(K.s), K.ort === 'magie' ? ['#b07cff', '#5fb8ff'][i % 2] : '#ffb347');
+      }
+      g.globalAlpha = 1;
+    }
+  }
+];
+
+/* aus sbZeichne: Kleinigkeiten anstoßen und zeichnen */
+function sbKleinigkeiten(g, ort, e, Wp, Hp, t, y, s, w) {
+  if (typeof BURG !== 'undefined' && BURG.calm) return;
+  const K = { Wp, Hp, y, s, t, e, w, ort };
+  if (SBK.ort !== ort) {
+    /* anderer Reiter: neu anfangen, gleich etwas zeigen */
+    SBK.ort = ort;
+    SBK.akt = [];
+    SBK.naechste = t + 0.5;
+  }
+  if (t >= SBK.naechste && SBK.akt.length < 2) {
+    const pool = SBK_LISTE.filter(k => (!k.orte || k.orte.includes(ort)) && (!k.ok || k.ok(K)) && !SBK.akt.some(a => a.k === k));
+    if (pool.length) SBK.akt.push({ k: pool[Math.floor(brand() * pool.length)], t0: t, m: {} });
+    SBK.naechste = t + SBK_TAKT[0] + brand() * (SBK_TAKT[1] - SBK_TAKT[0]);
+  }
+  SBK.akt = SBK.akt.filter(a => {
+    const p = (t - a.t0) / a.k.dur;
+    if (p >= 1) return false;
+    a.k.draw(g, K, p, a.m);
+    return true;
+  });
+}
+
+/* Autobattler · ba: Figuren vor den Midjourney-Bildstreifen, Seitenansicht, Blick nach rechts
+   (ERZEUGT von tools/sprites/streifen.py – nicht von Hand ändern). Bilder 0 Stehen · 1/2 Gehen · 3 Ausholen ·
+   4 Schlagen · 5 Schießen; b × h je Bild, Fußpunkt fx, fy. Angemeldet über regStreifenFiguren (42-streifen-bild.js). */
+regStreifenFiguren('ba', {
+  nah: { einheit: 'bAX', b: 20, h: 30, fx: 6, fy: 28, src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAAeCAYAAADnydqVAAAEgElEQVR42u2aS2gcdRzHP7M0mWxM4kxMtrM2giumrJAHmkS0GPSSHHxASkHqwUuxYg81Bz0I4qUiihbqC+qhKDUERNB6bWo1JR6UXVuS9LElxq1t0l13S3abNI91reMhnXGfpbvzX/nn8YOBmdnZD78vv8f/9x8GiphHM0wE2iZPIp5HM8xQ8FtTFHSTJxHPoxnmpdCYUOdk42X+d73rdRW6OfzOmyK7i1Q8j2aYft3MCvJ61uvKFf/hp+8yOuti8Lntjvu+rLxnX963YfTmVfAXnx/lk/dfZXTWxcCufsdOysg7cWIUv25uCL1KZrYc2mkwu32A9Pkf+KP6fsLhy4yfDhFLRpVysk9WnkczzM5H/KTCF1B9D/HUtn/Wrd4tmRfHJ6NEf/wYgD29CoGFGOMOsk9WXiwZVcZPY/b56zl3JsCp39V1q7fgkLWnt51AKMZy1XUea0o7bjOy8s5djNCg1dHevHXd6t1S6OZEahGA4MX5W3eqHE2BMvP2b+vhpm+BQChWUf88mmGW06qd6s0K8M5nHgfg75Nphmemqbm7npXrC1nrQilOys5r0BsA+Or7GIDNWx3ASg/I7fw7MtjFSx/9+r/rzWrRh4Z+JnDhin2dmqvm0s06jgx24dEMc2+fUVJ7kJ23/94uhqenAYgsL9m83m4vuXvlUvw7dXUmyz+/bvLL+dmSK1eEXlfm4BGaMzk5ErcFA/h1k4NfBvHrJvGGjpIGGZl5AAfPThJZXrJZlo0FI/R2e0se3EJzJg9fNQBocasA+FD54LUX7PPcgHg0w7SOSugtOGRZGQjQ09QIwCtvv8d334yUNfLLzsu0F1t1R+tvpm+WfX30OACqvpK3FRrY1Y91FKtGJ3rzAvx6W3veQ73dXj57642yBMvKiyWjSpgUPY06PY3/BXVoKiH0NWOYFENTCcaCkbyqzXoufLkiegtW8Mxyyj5/8ukHVvt/oqZskbLzRFtgbjVJvO5adrh1fKikEjXct7WePn+dfeztM2ien6B5foJH70lWRG/Wm6znGw3bOcse9Fdx5c8FQgmlpPa3Vni5QbGqzqpykbw76Sqi9ebtg3sa9Szob6E0YZSy1zbZeZZ53bVZw5YsPKd6XcWgAE+01gppWbLzZDcnegsGmJY5ejpMfppaEuPhGuC1tC6Ki0gFeOXqVXLXkR1u3d53rag3iKSqym4vuTzAETOXV2+YTET/EuafaL0y8JRCUB8qrW1uoteWiCcWHTvZ36bZLMAxz4dK/a1dhgj/ROuViecqtj+U2VbUG3ayNOt3OWKJ1isbz7WWhg2PZpgHdnfa10bTxhiynNhtAyyivRzY3cnkVNxmOa24w8eCdpsXbU71ysireAWLCoiVLO2tzbbIkbPJzRItNcAezTC9aprotSXhAbF+62/TyvrK4fCxIJNTcbxqGpHfHYvQKyuvYAXv29ltDzFOqzc3IPHEYllBiiWjSiRVhXWISBjRemXkKcUyxjKna3BmgIrdc5LdHUa1o/VOpF4ZecqdBkbmydqpr6L1ysT7F1rKAn5VhwU9AAAAAElFTkSuQmCC' },
+  fern: { einheit: 'bSH', b: 20, h: 30, fx: 6, fy: 28, src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAAeCAYAAADnydqVAAAEsUlEQVR42u2aW2ibZRjHfwlLs9a2fqlt9sV1o4F1RugBegAVi96sNx5oGci88Ga44pDZC28E8WYiig7mCebFUGYpiKDzxottHlrqhSOx0sO6jLbLth4S09J07Zo2jfPzYs1nkiZjyftW3h4e+CDfm3w/nn+ew/u8IZDFnJpuINF2eArxnJpu+H3fG7KgOzyFeE5NN274+6Q6pxov+dmtrteaabH7vbdldheleE5NNzwOIyXIW1mvNV38x5+/T8+Ulc4XDgr3fVV5z3cc3zZ611XwV1+e47MP36Bnykrb4VZhJ1XkXbrUg8dhbAu9luRsOd2uM3WwjfjIL9wsqCIQuMVAv5/wfMiST/apynNqulHf4CEWuIrd/TjP7v1ny+rdlXxzYShE6NdPATjaYsG7GGZAIPtU5YXnQ5aBfoxDnhKu/Oml97p9y+rNOGQdbanF6w+zbLvNE+Vx4TajKu/KtSClWjG1FXu2rN5dmRYHY0sA+K4trK3YhKZAlXkn9jZz172I1x/eUP+cmm7k06pF9aYEuP25JwH4++c43ZPj7H64hJXbiyn7Qi5Oqs4rdZQC8M1PYQCTd28Ayz0g9/PvbGcjr37yx/+uN6VFn+76He/VCfPeXvUYN+4Wc7azEaemG8cO6Tm1B9V5Jx5tpHt8HIDgctTktTS5SD8r5+Jf7/Rkin8eh8HlkamcK1eGXmvy4OGfM/DOFpuCATwOg1Nf+/A4DGZK63IaZFTmAZwaHiK4HCW4HKW0wW2u9/mCtDS5ch7c/HMGNS++DkBloR0AN3Y+evNl83V6QJyabiSujdCbcchKZCBAc3kZAK+9+wE/fHcxr5FfZV5pgzsluK9UO4T238mJm+w/1gbAQn8AgG/PXbhXgY6VdUehtsOtJK5s1Siid12AO1aLTeEJa2ly8cU7b+UlWFVeeD5kCRCjY7UYt3u/ud41GhEKsPtHH2Nj1837ADG6RiP0+YLrqjb5uUDg1obozThFTy7HzOx7prOGyyNTxCK7gVh+Wa0wr3d6koLpSRbmxAKbzBsYHqK5zIGrsAgXRQSXo8QicMBjY9+e/z5bta8YFgYBqHiErGdcEb0pv2S9VKbjTRN6wGNj4q9F/BFLTu1vs/ASlswNrH1xsnkP0lVk611Xwc1ljhTomD9OAAv5nuFU5yXMVVhkDjK5BncjeaJ6rdmgAE9XF0lpW6rzVDcRvRkDTOUczXUGv41G5Xi4CXiV1UvyIrIBvHz1WtL3kacKHea5a8V+h2DMlnd7SecBQsx0XoluMBhaleafbL0q8CyZoG7sVNcUEpqNMhNZEnaytUYzWYAwz42dkrVThgz/ZOtViWfNdj5U2Vbsd8xkqXA8JMSSrVc1nnUzDRtOTTdOHqk37/Xy7TFkidh9AyyjvZw8Us/Q6IzJEq24M+d9ZpuXbaJ6VeRteAXLCkgiWWqrK0yRF4fnd0o01wA7Nd1w2eOEZqPSA5J4r7VGy+tfDmfO+xgancFljyPzf8cy9KrKy1jBx9ubzCFGtHrTAzITWcorSOH5kCUYs5G4ZCSMbL0q8izZMiZhontwcoCyrYlkd51eILTfydSrIs/yoIFRebIW9VW2XpV4/wKgPiW0/bBkywAAAABJRU5ErkJggg==' },
+  geher: { einheit: 'bRE', b: 47, h: 47, fx: 13, fy: 45, src: 'data:image/png;base64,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' }
+});
+
+/* Autobattler · de: Figuren vor den Midjourney-Bildstreifen, Seitenansicht, Blick nach rechts
+   (ERZEUGT von tools/sprites/streifen.py – nicht von Hand ändern). Bilder 0 Stehen · 1/2 Gehen · 3 Ausholen ·
+   4 Schlagen · 5 Schießen; b × h je Bild, Fußpunkt fx, fy. Angemeldet über regStreifenFiguren (42-streifen-bild.js). */
+regStreifenFiguren('de', {
+  nah: { einheit: 'eMY', b: 17, h: 29, fx: 6, fy: 27, src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGYAAAAdCAYAAABYOhlgAAAEKUlEQVR42u2aXWhbZRjHfzk5JVFSl6RZFrq1tCPZhaygsio6tpuKcxYmdGwwKIKgAx16I4i3grBdbBcVJigOL7QUESpUx9jUCxn4sVZ70Q5mP+i6JjUJsQ12S3LapPFinGOSntjz5uTjBPtA4OQN58fzf77OeV8COuZ3B/KYtB2GOYakB+jsOmDKmR2GeYakt7gcXTRbIA1jlIpvVi1SqahWuZMToRwDPXJFVdJIht8dyMtOB353IN/sWqRCwJvPXCItx5hY28/YrB1VpIgTjWTEk1FbNqMA0Oxaijrm6p0v6e87xXJ0EZdrF6MXuoVb1goMt8/P578NNbUWSc3sofYBvp8cYfL2LY49/RoAH4/2CbWsFRgAuaQTuzvD1R++alotktpuf8Qn2FjP8e4b5wE4/PgpRFvWKgyAY0+c09abUYscT0ZtH/36ju7Mu37rU0MQqzKuXTnJpucMH14YqboffncgH09GbbXSIqsg9YF087vpLTerTmznjNUYM+dnuDjdx5ITQwEV8WPw+BG+uHazZlp09zH9fcUtN3j8CH53IP9y/6Dht5JGM45Gv+HH5TC9Xk/RenCfV/i1t9QPR8smv0zdxgxjOy02vX3AiVAOgLFZO/Zcmo49PubCK1olGNlLNJLhdwfylw8e4uL0FABP9uQYm7WTzSgE93kBmAuvVORHNqPgaNnUfKmVFt2OkSM+Jqfs2velWALZ6RCqkEYzhufnH97jfBgMgP6j51iKJYRfeaNzrcgRHwDdOHjv7SvatdHuE9WyJTEdGTRBHRl4/tm3ePGFV7R1I9ZoRjwZtf2UXgVgKNhTxBO1oWAPf6ZTGmMBhfcvvc5SLMGrZ1q1rlA/1dJi0xsBw/PzmjMLKMhOB9mMsm3bWo1x2hsAYHxlVWOIjqHT3gDjK6v0ej2E00rR74HgGhNr+4vW7t2dKeJWqkUuXVDnsmqdXQeIRe6Q1Z96umYVhp4pG5KhpBRar9ejJVcNLMAAMvfuzmzp1mpokfScUO2T4ZMsRxdRNiRhIVZglBtzoozCTllA0RijU1nt+r+4lWiR9Frf3hUi4rTz87c3hGazFRm/P+bjvq9N+GFdyIjv2avLMDoKK9Gi20tP/Z1gXUnx2chaxZVZTcYHX6dMMcxatRgi8Sg75Ha3tRNx2k05s7ut3bSg55wedrncpjlmtVSDIRLTsokJPUibDkjoQZpqmZmgVEtLPRkSO2ZJk+oxAsyaK/EX60qqoV1Xb4a0XUD2ZnKWqKBHnS7TyTWrpZ6MnVHWrKNM1NYPHi57+FONP879LxMTTiucvfySttM9Oyj+FnJj/Hp5hsHklPPD7w0YTm41tDSSseUQs5t/j6IXbArkEToGKWUUni0Z2S2XY8QeaQEglblvyKdaaKknw6YHKj1bEq2SWjAq4VlVixHGP/6EHPL3blzHAAAAAElFTkSuQmCC' },
+  fern: { einheit: 'eTO', b: 15, h: 29, fx: 6, fy: 27, src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFoAAAAdCAYAAAAq9XvWAAAFkUlEQVR42t2azU8bZxCHH3sN/sD24i1xLeLQJAXlQnNo41ZCAjWXSlGVtFIkTvkLklN76DHnHhL1UOUW5dRIbSpVPTRqqXJJIiiCfqgBqkg1JQnGMTZZY7DXXr7cg7NbG+/auybFiJGQkOxnf69nZud9Z3bhEFq4O1Jup7aRvvMwOvnSueG2OFvTdnfs1Ok7DqOjOz0+RPc2mZxKejXl2G99d8cO6qazRtvV6Lazu8iDwAJslBRwu/XManQ9M91mXCM26POSyak133XtBi+/dx2AqcVxfuW7stUffVDYR/JPbJQUMjmVI2L9D7aiq5WAr358aLoOM7by/UpWVwfLaQQCZAoJAq4+S7XuILHurR7sBshId3Jm7pWuuWYznFocZ2pxnDXpewBGhs5bvn3bzT51/1PHioEuw43JCgvsiQ36vPWODndHygFXH9E3PGQKCR5OqKSUScuZcRDY2T+nkQspqmtmPCG3xO5F18xqir/PE0RR1wgIfXi6li3v2geFHRk6z90HN3Q23B0pHxHdhtczYwH6jw/CVpJ4QjbkAJrp9kelGt7wHD0ydB4x0NXS8aad7F8PbvLhyBXDpqFR/ay+7dOrKUf8yaxpYG8MnuEEbkPWKI013RpHK+oal9+9jiuQ48lKwdYPPQjsogfu/fIl/VFJ/zsrhOiPSnT3hOucXc2OTd201FXeTyYM2SFvqIZ9W+ls3BneffwNHzx9zIWB7YabgZG1kxWefc2FgW0+CvQST8jEEzKfdJ9kWs4ST8isrqQNy1E1q5cNE0uvphx35BQLqHVs1OtmVIroWT8tZ6H83/m6rmH57NgOAI+yQWDFVna1i5ULKX74u5OjpW1iEoxKEQBuz8+TF4GceRMkF1K4lrQjYQqtbCwurxhWVu2crbF/zAgAxKTK56NShNvz8yQ7irDpxLQzBLg2O1P5p8N+rdxv1ufx8/mbYSDM/WSCaTlLTAoBMFHM4t7aMR3paOy12RliUkivvTEpRGHwor45WtVdQGXIG2KimK1rllxmNSjZUbTtqHawSimvs9NyFoA7cuW4dencMN/eu2+JrbZpOctC1SnCqq4W3KYNS0Do06HeTS/qlvXhXjtZM5ucmasb7pixiWIl+xZQLQW7kW5/VGJNKZo7+lT4jH7bCdEuTpTdnMBtaWNqJ7vbtBKQWy9YYmNSiOdFRb8LGgXHii5Qdw3D1BGOD7Q8JtwLm+95rWX292BPDX/p3HBdVllhxyam9qRrFuAaR2cKCYjKfPFpJ7n1ArHT1mfnr4K9dTWyJ91bVyPETpdZ8giMTUw1zczdrBDtwp9rXRfgiOg2DLBjdw//ejRIeHmJ37ZeUBb8bJQUrMxld7O9m16WPEJT3ogNilEyK0nLum91rAPwvKiw5BHo6/EYts/N2GRH0VLZMNPdKCmYzdSd1R+sbz0jl5c5+X7l0C76u+n0+JrWSiN2ySNYygwjFrClO1HM8ryoIBwfQPR382ylZFlXY/MiBMXonnQ7PT7TBxd1NTqXX2VyZo5jR0/rTyusDuE1NihGK6yqWC4BGlsW/LZqpDZs17o1O2vWviNEuxBDA7ZZO7p1jh49+w6LyysM9p2ynFm72VZMYzdUBcfOjq0gadbKmrVxaiusHV2X2dlzYnacTDZV0683s8mZOcRAL+kXSb17Uop5rLLqlhPK2Gb1ZqGFNe8X66ou8P1RybTHb7Y5aGy1s+yylA/d2w/Gm2E8IaNuOsEBaZvRHTx5VndyzdPklxOtRmx8Sa6wL6m0nLId6FbWvJ+s02hz+Hj4Yt3gupn9PD2Gz+PH5/XXPobPphpeJ72aclAG7c9ukDRrZc37yZo+Svd5/SilvOUoG73j0Oq7Gpq+NryxsoZW1ryfbNMXS/b7TZ9GgbPKtLLm/5v9F8zF/bnjGAJqAAAAAElFTkSuQmCC' },
+  geher: { einheit: 'eHO', b: 39, h: 42, fx: 8, fy: 40, src: 'data:image/png;base64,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' }
+});
+
+/* Autobattler · gr: Figuren vor den Midjourney-Bildstreifen, Seitenansicht, Blick nach rechts
+   (ERZEUGT von tools/sprites/streifen.py – nicht von Hand ändern). Bilder 0 Stehen · 1/2 Gehen · 3 Ausholen ·
+   4 Schlagen · 5 Schießen; b × h je Bild, Fußpunkt fx, fy. Angemeldet über regStreifenFiguren (42-streifen-bild.js). */
+regStreifenFiguren('gr', {
+  nah: { einheit: 'gTS', b: 43, h: 43, fx: 9, fy: 41, src: 'data:image/png;base64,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' },
+  fern: { einheit: 'gDB', b: 15, h: 30, fx: 6, fy: 28, src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFoAAAAeCAYAAACsYQl4AAAFbUlEQVR42t2ZTWgbRxTH/9rI0Uo2a0m2rLWtOjYITBy7oSJOjDH04EOh5NSDT70oh/bkU0xPpYfSY06BHHopBHJoA4VCW3IoobgNxa5aBddpWoOCEluV1pIsrTfO6sOy1IMYVdoP7c46SKof6LLsb/7vvZl5O28EnEEbcfO1ETdf66a+8hlzFpO8Gl6Gh2PQjWSPuPlacIJTaTNncUV/+d3PGHIP9JRPdqNlnxYFm9Ut0y02kyljcIKFh2MA8LV2Y+npkudWWAAqbbsSvHn3CgDAvT2G73/4DRtbqJkJulfYu9/8hFhMRGxXQnCCQ16SqHUBYDW8jHtf/6g7UQY+1+qJ1igdzSAArMu/UtWlXmGH+12vRTeytXMqn5WlqyXtW5sJAMC3X/0NAPiz9o/poHuB3XyUarBpUbDFdqW2H0U9FgAeP31uSVfPbM2zxA7a0HehimtLo/j9XhqVyRN40/14IciGtarbbLMRFgCCExxiu5JqHDOsh2OQl6qW2IVQADuxZINvWdGyXAQAbD5KYcg9YCrYXmGJXbKNn5o1Y+1006Jg24gm9EuHy8Wi/LQEb7ofAEw73Css4ZtteJjTbSKU7MZWEgDg851vW5+n4NBk2/nckujaqwIA4KPhmYaDZq0X2GtlDvtbB6p3LvAufPLZh6pkN7Pjh45Gbc9kylgIBTSTvOLlNXWbJ3PEzdfuzF6BW+rTb1jGKoMAgP1ohrq76ia7nqxv1XmvB83BMn+9wgtBxqcff6654oguAEzB0aKrrM9pUbDdzwmIo6TSXfHyWHR6GroAIHLH+olem50DAPhDPurup1ssSS4xsupuPdlGqiAbNkDryQQCTodh2VCOQ3QjuTwAIOB0YMXLYz2ZwK0n2+07Q+IgAICjjrkr7NtjgRZ+3uvBipdHJJevryrJ/FiZTBkA8CyeMK0byeURyeVbEi9yxy07gtENFqdIVIdZYqPOerNyPycgkssjjpLhncfa7FxjRZLysej0YCDvsKRLSst0cEz7Y5gWBVupwloKsNvsejLRqJXE4ihhNbyMA/HIkFVa9WI/4ijplpt2uoTJZiX9FpzUNmKci1V9IPSOPL3Akno8BUejjdZqOJTsvNfTsqp3YklY1SU+KyeY0fqw3Fh7B/6QD4xwQv1R6gYLAHM3rsJ/eajlmXJVmWH9IZ/u5JjVXQgFVGO0JPqDO+8CALa/+O+S5PbtS6ac7TV2Nbys2XobsUar2YzPWhNsU26HqLeIUI5FdEDGyW6pUe+M7hxeJ3tcroARTkyzxBKFElIFGUe+GgadbNtEa7HVi/3Yj2Ys65J4tY6TqssSn+88BjI2iNwxOBdruh1Wsm6pD1X+nCleyU5P8Ujti6bZRacHqYIM/+UhpPZFSHLR1PbXYmnipWFVNVp6KeN6eAnLSzMY9btxgXeZ7tIIOz3Fo8qfo6qxzSztyeOXQv0oFxj3YtTvBudiqdjr4SXsxAWqeLV027GM6thStOPBw4i1o5aCFbI5aja1L9bPpn43lfZpzt8PHkawvDRjKWaz7zLK7UDOnoMDdP/bNrO01swK2Ryyhzk8201Sj0Prc/MfBFZYGl1VjSYX5cFJFnsJEaUKa7pmBSc4gCk3OJ8HyOSN/+B02It4Y2wEe8k0ShUWwUkWh4dFQ1alT+lzJ9mWhmUhFMCBeASHvUi9IglLBGnsrTeDOBCPGo7GntPr0/rcabalBd+IJpCXqpZEs7ksZFlWzarDXjT8uDz+IwZZlk29+381Rqu4v//eVewlRKqByPvNyZJeFg2TTe4NyI92kohZ8bmTrM1oO9DUaOWEaT0zuyV9HnLsKxr6YNXnTrI2s0nrtNH6cBqfO8H+C/oS+g6Wl7jJAAAAAElFTkSuQmCC' },
+  geher: { einheit: 'gDW', b: 43, h: 43, fx: 9, fy: 41, src: 'data:image/png;base64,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' }
+});
+
+/* Autobattler · he: Figuren vor den Midjourney-Bildstreifen, Seitenansicht, Blick nach rechts
+   (ERZEUGT von tools/sprites/streifen.py – nicht von Hand ändern). Bilder 0 Stehen · 1/2 Gehen · 3 Ausholen ·
+   4 Schlagen · 5 Schießen; b × h je Bild, Fußpunkt fx, fy. Angemeldet über regStreifenFiguren (42-streifen-bild.js). */
+regStreifenFiguren('he', {
+  nah: { einheit: 'hKG', b: 17, h: 28, fx: 6, fy: 26, src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGYAAAAcCAYAAACTZsrFAAAD50lEQVR42u2aXUgUURTH/06CWGnmg21fkBL1ErQwSFZIsQaRZFBbaR+6FWaQEApmJX2A2mIauIRLZFCsRQomRaZh4qaoaC0DCmb0UkEh4oMai4YPsj3EHXZ2ZnXunXF3ljwwsHvZ+c35n3vPmXMvCyxgSQkmHzTaMoONwSndSK583sfkTDgZ/r+LZC1cIGBvSTO6PYMAgF38GqYVES5GUoLJl2G1iYGIZC1cIOBu9mZ4vbNodbuxfc9WJifCxZiYHo/qanEBACJdiyRjvnm+AAB6B4fROzjMVEONwCi116K/oSaitXD+M/u+ahW83llse3MDAPB2LJd6dYSbAQDVjkaUFp1CRdXDiNUiZkx/Qw3mZ74jbuAcdhzczbQ6jMIAgLgPVzV1T+HWwpHajIlP4uBIxwAAQBCGVIOMyKjMW4F19nYJQ01HtJgfpLlYSi2ydrm3ewyNG7MlAOKE2lbRKIy5DQWyYHR7BqlaXiU/Mqw2Kg6LFk5p8JHjlqITNM6Em5Fu74PXOysbVxpbzHjejKJCmyYOrRbOP/XMB+rQHX8mqJj9qWn/UnSB9DUCg5jD6YLD6VLs2tSUIuJHetpOpneMFi2cmgc4nC5kWG2aXqahZrR3DsjGyL2sgSaMwOxZCi3Rsr67pQmX/D6nWHMAAF0tLlWr1AiMienxqOqyYl8yYrA+diViM49IGDR27OtnXLEcwgP3O/H5xB4XxONiPXyyl74OWmQZ89TTIwKI0a4QozBSE9diU2yMyCBBVSpvwaxn7JfkXVNqrwXPm8HzZnwUfqPV7ZZcSiWSRYtsYs6n7gMAcVaLCm1UQozECGY0mUsm2OF0QRCGIAhDqC4rRnVZMQAgy2KRXEpcFi1RgbvVk4kmeCankGLNQWXeCtxsmKcSYjQGAHgmpwAA3zEXtNzQMMj9SQkm32IsVi2ckhOkno60vZSkH40QPRgn7FWaGbkvX4icZMTowiDlSu2ksMQjWmnw2fHTGJ35CfvcauZyoQfjx/17GJ35iabD+QCamP3YUnJNU+nTi0ETj6Dtcu6dOqYuJpCh1ZK5JPC8WTNHqxY9GDQxDToxfRXlmgPSV1EOvUxLUPTSEkoGh2UzpHGhKAFarbnsetizLtSM6FAERA/jebNk1x2OyQ0lY7mURWopo7XLHa+DHv7p8b+s/8UkpezXnzmUPzkqfve0taH++TQVsL1zAAXOTEVGhtWGrhbXortlJT+mALS63ciyWHxqdu6EcfvCKwBAwdkEai16xIOVITuS8d8dp1hzqM+VAhn+RyFqj0OUGGTnLQhDqnxaCi2hZEQpgfy/0zixlAwWnlG1qGH8BWRp1jE8kqoXAAAAAElFTkSuQmCC' },
+  fern: { einheit: 'hAK', b: 23, h: 28, fx: 5, fy: 26, src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIoAAAAcCAYAAAC+uCc6AAAFGklEQVR42u2bb2gbZRzHP8k6ztQV0tCl1zq1ARHcUthoi0MUto4NfOFEphVHZVBmfTVw0E6YY512/xxjiqMMS5lu2k27OUEYgv/WWimZWWWzsRNryXR1SSu0gbRNz7U9X3SXps2lm717utzMFwLh7vJ5vve73/2eP3eBjHTldspqJgrTsqUKzEAkbBMV9HRnu52yumP/OxzauZ1MTKaUpYG7u78DYHtNI1cCPwKoZjRkVTZAKrZR7ly+05Vt0+D7K4vjG9/7fgSA/v7r1NYd4tDO7fNu5F5kq8pNwwluNbZd+/LGmV9pG1xB2+CK+M78/Afp7LxsuBRalR1ZXqXLNkOpfKcrO0v78nPrQSZGglza1cQLhVPbHjnaSv3BY4aNW5UNMO6QeOmvT+Psrb4xU/p8Pd/pzI5XlImRIJGLXyQd8O1nJwybtyo750ItJSUrhcwiUvlOV7Y91Y69v4wQjY4KORErsauf9sxgi9I+nyqc7XbKqt5Hb5wze/+MRGlvvSHMrJXYbqesNnhLOf71ItavepHfNh4Q7rvGW0yDt5RUF89oTDxIeJBo8JbS4C2lwiXT6vexbtOWpMTo/1Cm6WQjTScbqazajNspq1mzG1CGvQDUPgxL2+pNDYyV2G03+gCoWj+B61Qz+wIqNrIBxXTfzb29hGJd1HiLqXDJALTMY0rrdsrqkepV7N39CeDENVxEc28vp+tWck7aCMAft44tAn7ftoaSjQdmdK+dnZdhzWOEW8IA9PT0JC+4eZCo8RZzONDFB/426g8eM6WvtyJbu6sbvKUcDnTFtwdRTFvU03xPJcooQRQ8SJS5cuPHtQyGGYiEbamqzGwv2nEeJAoc2QAsc0i0DIaTfvv8E3lc6urnWnSRrsfHnyrjYrufgUjYNqOiaME2c0BoVfZcF0ekgigEB8PxhPHVrWX1mxfUVr8vfswyOQ+Aqz1/8kx5uZp4rppvLdn6Ygp9MSUpqe5k9fZiuz/OzkplWNRg0ypsbZyiJaCac4ub4u4zKjVnlIrFD9AXUyhctYgte1to913hHLBu00PxKnm7ipIoLUFS3QhnO1CLcua+WZLWURL7ZYATuypMDYQV2c29vRQ4sgnFRikcz2NSHuNaNCYkUQrH8/BHhwiiQAecLS//T0mhp2UOKZ4sHiRwyup8K+2MRPEPDk0PajqipgbCauyBSNjWAarWBWgBL8qZAOYf8ESVuXI5HOiiwJFNcHKAEItNfTgIEIqNMiYNG2bbZxsH2Fa9fLrUmiSrs0WpzJVLKDbKfcoSYW2YwbZr/bE2LTvf/eWMubfRAd1Csd9telUYe88Pp3j96Mv0ByexRbNNGf8ksjXvInybxU5amd3z5GY6AteFZLZIdvOOFqG+RckqbHuq/r762ZWmG9fYZtyVC+lb0yuVj95zbDlvyfwSpcyVS2dHlBVr1grpj80eyOr5FhH0t7d9JCQmVmHrPhTUVvREyKrs/7vsd6scitJrW9/n6JmfMt2PyeysuQJuVS3NvZ9Q+B8hSSgywdOZbc8U1YzSJlG8G/L1xxTSzcz/ZyyieNfTF1N46/hz09PN8+dp/DhiSiNnW69ypKFSl10g3TT0DELP9+lvhtjgdfJVAENL7Rp7d9XnU1PvSqdpMREZbxG+k95H0TQmDRNSFpv67kWiggkvABl9b2Q2O+dWkfp7aMTQOSxkTO4G2+2U1dUeB75g7Lbt6r70YsYF1DO/UGwz27nX/0HpvsNq/i9CDOjWTNi6YQAAAABJRU5ErkJggg==' },
+  geher: { einheit: 'hPI', b: 65, h: 61, fx: 9, fy: 59, src: 'data:image/png;base64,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' }
+});
+
+/* Autobattler · mb: Figuren vor den Midjourney-Bildstreifen, Seitenansicht, Blick nach rechts
+   (ERZEUGT von tools/sprites/streifen.py – nicht von Hand ändern). Bilder 0 Stehen · 1/2 Gehen · 3 Ausholen ·
+   4 Schlagen · 5 Schießen; b × h je Bild, Fußpunkt fx, fy. Angemeldet über regStreifenFiguren (42-streifen-bild.js). */
+regStreifenFiguren('mb', {
+  nah: { einheit: 'rMR', b: 21, h: 24, fx: 9, fy: 22, src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH4AAAAYCAYAAAA8jknPAAAEdElEQVR42u2aXUwcVRTHf7vibqnQTvkYZyHMghIhCo0CbWmaYtC+mdgmJn5ESChqotGYNPGhDY2vtE/1hcSHqk2s1ZCY+mCiiW0TIK2gcR9UEigQ3AUp8lVqaGAHZXzYzHWWz907C86CJ7kJmd355fzvOfecey8L/5swVdHMnaLVm+iEpHpS3MZUFc18rCBrRfC3q3ZvIsCXj5VzqkhP2YpwI3Nidtxze2xux2j3Jgr/ITua8nLjRmZ9dXDF5O0U7XGZ9MnZk+bgryGztfKgWVsaNJ2WKbczVUUzX3r2kLndtXs2gpbpuRytfYIbN3p4pLSEYl0F4GJ7pyiRyTrqdqbV7z0Z/m2rPaHAAxQV5DMyNin+BijWVS62dyY9qW5nqopm1lcH6f5lAF0LbEvtCQceoD8yveqmSCZD3cxUFc0839LMwLcf0TWZt6l++n0LRI1dW67duxGwufG4eOb3LcTBZJ10OxNgYGAQHn1arByA1xr3O2ICNDcej2Mu526Vdm+yjvt9CzSdqErpZYebmNZq7+rupau7V5ROgI7vbzvaKJfpubGEWmZOuLLaM9Y71wKm5Whk/I747NJXIWQyPl2Y312/Fb8R8kUp03P5m/vSwbD8PFob67s3Qz9TpgcApLlOtK9b6kvwA2BE5tCMbIq1QoJ5eY6y3u3Midlxz7XuPozIHO/uKSF3cono4KLonSX4kT0mtlXUcL29BwBdC9Afmea38d/5+OzjvF5tits3+9gs7euW+jdbXqWru/ffXvTKM4SnphyVoXRhvldRyWdDQyueDxNFtr/braggn2O15RRrhbzxfpghiqmvDorRdKIqoVYlq92zUTb59CwBvPjpN4Snpogau6TEpxOzraKGjrFRfpy5KwIuswFLhNl5qYq6ptB65Tzl2r1rAa993syBnH0Ykdj99fMn3+HJPMPRZKYTs2NsFIBA5m4AWhsedtSO1mPWNYXEDnz52Czta27ufOHY7c+BnH3sPVLIU/sPM2/4HJW5dGPa7czlP1zLlNGesVom9Vxu44sz50VJWgotkrH3IZhcdNTXrrZdiWNqRjZT+UuAZsqcYVfzUy0JEO6fll6ZK5hlWczMLMEk7mYmGaNVS310dIQLIxECmbtFWXJiqqKZnedOr2DGgi5va/mZnf+g9J1AqrW7leldLZOutl0B4Nb8XfFZTs4ex6t9ORPgr3v3pTN+OXNi+I6j5Ey19nRhoiqa2Vp5MO78qCqaWVdTagbVHOl/c/Z9+IF4186zRjJcVdHM4a+/FH6qima2vPWc4Mj6ulna3cr02F8+VaRzYSQiNgeqopmZPgNAasNklfi60+eYmB33qIpmlpfGjh59g3OUl2YRjswkzLay/VDD2+KZxZNlbqZ2NzO99vOiHWhZwwuHAcj0GSS7MtcKumXhyEzCbHvQ7cedvsE5rOHkOjWV2tOBmdAq0/Ie4N6f80mtzPYj1bx486e479udspIhkYsK+/sbfU/G361gpRtTgGV6Jv+RpfJXrNv1V7b/AKKD5UjZwEnIAAAAAElFTkSuQmCC' },
+  fern: { einheit: 'rBR', b: 24, h: 23, fx: 9, fy: 21, src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAAAXCAYAAADk88bYAAAEoklEQVR42u2aTUgcZxjHf7Oa1d1q2Gzc6ZjWjQFbAya9VNu0JUIp7aWHFArSg15sILSFgmDB0FsvsVBIL0Kh21z8aLJQEqH0EGNLFyqmIZd+iGF3UddEt6tuNuLXTlqnh+0M+2Uyuu9Ix/jAwrgz/p7nfeb/PO+77wyYNNmjaFho+3x78h1m4V11fssGsc+3L18yA2/0H+ZObAmARCouiQ5+n29ffrnZC7vq/PwgrQJoVgxkn28vvuxRtEQqLklm1Hn6VBP9167T8c5bxrlAMFRyRewlfr7tFX4xH7JH0c5e9hJ4L4kpAQFMx+9RrzwDQN0RHwD1fplAMLTjQdiVn71W0Pl1R3zMzi0Yx0efcwLwTf9vQuLP54vKj68GvO7DOcz+a9dx4MCv1DIdv0darczxsWMBpdXKgmtEVIBd+Lpw3u94AYCZsMr04jTllLOUWmF5eaPAh6j4AWOdIipH+XyAzo4zXOofzvFVjK9PYY9dA+lAEQkpFrxVfNHx69W6vLzBwJVf+eyTD3neDyOjMDu3gNddwcLikiX5CYcjDP8YwlcD3ec6+frKEK+3NPHTrT8zF0cyNzNb5Gbj6Ow4YxyHwxFDqI/7f/18+XbUaScTHX8mYYoGuR3mzTdezRGoaAuHI0zHEnSf62RkdIxL/cNEYhtEIrcLbqbsUbQK50ZOh3hUfs62tQIY8Z8+1UQ4HNGnZc2MCB1mq/eYv0Z4cuzGT6TiUn5Sdb7kTFsmonq/bIg1P5bseBKpuJRWKwvWLFuNJRAMGV0nFp8nEAwRCIZMdaBt/YyXnGlmYknAaUmC7MgfGR0jOj5F94mTDEajzK8/FB73xwePwcQaX/zxO7Rhanoxe+Nlj6L1nWiGiTUmFjZR1WqmSIvdBxoZHQNAUytQ/nMg0uzKT6Ti0o1xtL4TzQxGo5ZOxYPRKLUuN6PBmzj9VZbwS7FHTmHR8Snj2Irg7c4HeNZVwfz6mmUCyuZvZ2rZrfgdW7W3G9920uI9hBpb4R/nKmpshQvtTwt5HrNX+D/P3QWg1uUGeCL5W3Yg50xm4dbiPWR8d37gL2EVsFf42fYk8suLqfPmQB+Xz3/OreR9AMq8Eou+TVgQ1zqv9g3l8AGqfQcARSt1861Y/JuNVXCn9DVQMf5mYxXJpJj82I1ftAOl785ycTZGrctNrcvNw7KnhO7PhHp7CviLvk1hPraKv9p3QMgUkM8XbXbiO4qp82rfEABj6/eNc17vQaHdJ58P8PeDVSHVlc9PTM0LE7+V+bE7H9mjaBdOvqRlV6nsUbTW5gbtqOzVSq1e2aNok199aXCy2fpnpz5kj6JNff+dEb/sUbRPP3jbYIoYw27kx278nCesXXV+Ls7GcrbGXU4VgHXVWfKDwVBvD609vSRScUn2KNrxhsxP68nICscbqpiJJXfkR6+sl9s/Mr7T2SL4u5UfO/Id2Ztj2XDd2t99BQCXU6WU7rCVeHTL7BRv30+2eLK39ycjK+gfUZuHVuXHznxTr7QqNWU8WF7fcXcIvvYibb/cLninJHtw+X9v14eZN+hKGcduc/cK33BS6tqB/4GVOo7d5tqB/y8yvH6aJmu+HQAAAABJRU5ErkJggg==' },
+  geher: { einheit: 'rKR', b: 40, h: 39, fx: 11, fy: 36, src: 'data:image/png;base64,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' }
+});
+
+/* Autobattler · or: Figuren vor den Midjourney-Bildstreifen, Seitenansicht, Blick nach rechts
+   (ERZEUGT von tools/sprites/streifen.py – nicht von Hand ändern). Bilder 0 Stehen · 1/2 Gehen · 3 Ausholen ·
+   4 Schlagen · 5 Schießen; b × h je Bild, Fußpunkt fx, fy. Angemeldet über regStreifenFiguren (42-streifen-bild.js). */
+regStreifenFiguren('or', {
+  nah: { einheit: 'oHA', b: 23, h: 30, fx: 7, fy: 28, src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIoAAAAeCAYAAADzcIYxAAAE8klEQVR42u2bT4gTVxzHv5Mm2Z3NsibjJpn9011SV5bSRFe6S9FDl0IRe6g9CKVKsQctpVAoiNCDh9pDD4KXCgWheimth3ooWOjBg1QpWske1t1tD43bNTWaSbbGrNqMMej0MH1vJ8lMXPPebPOa/CDsJBs+85vv+73f7/deZoCO2VokqBodFVbN81+J1crsSFA1Xp8I2nLaVROPEzQSVI3JsV56zNNhEdhvfnQMqlyhAre7Jl478KE9W+n7VDppHgRVI1/UJFanRWDni5r08cEPjC2v7ADmLgPoaOJ52hc2jyqu1b1WZueLmjR3NYmwEuhoAkCyi0J1sAcA8Nr7gwCAC+fTeKc/hi9++B0sUS4iOxJUDVWuIPfoCaLRUNtq4rWbSYBq7P10DKlUkWtEi8oOKwGg8DeM0UrbauJ1+seF82l6/HxsA3Cf3wWIxM4XNWkeqpEYCiC+c4Ty200T29ITQxcAoLT9CQAgd6ViiVC25ko0diSoGl/GJ3F8Yd6WzdP3WvbR/RM4+vUsU9nkpYljM3s4nsCm2V70XPFQp8nyinX5JiJ7QDZrvZWtyhXKZw2SWr8B4OTZJDOflyYepwi0WgxdOHk2SYWx7i80E92isEk2+XZxkX6W1UuUDQA/z93gkgUv3s5U+c1j/4SnJrYZZUoJ4eLtDLJ6ic4kYqFXP4Sm+5pOh6KxCY8EiDW78LApJYTD8QQAYFheHdjodl/DQLRmhEYDzUsTT23jtoQypgeH62YQsdNfnWq6KRSNnS9q0ncFDUsoV31O2MaEKfwOOdRUeSB8azZZa7bYvW8frK/a8/PWZE2lh9i7n3yOuavJpma8qGySrgfknroZKc2WbAfgWf3O6GVk9HJVtiJNZ/it/roMUss5d+ZM3bXx1sS7liYuq5cQHw/jm2NHAPi4pV1R2KQ0WGd+Vi9B032IA1hCuekgJOzjC/O09AzIPRiAGTC/fHYTiSG/WY7Cq4Fa+u3HddXE61SXk4W7VJD39r/I1LSJzm5UGnLLJW7sjF6uyk605N0y/8zfetRgY81dTaRGewbEeocM6iTLml5kNhlQUiKyeokOJC82GVAwZik3NPFYwW8rKu2UqyJ2xGBasv0f2E69C0+2tQ+Koavp/RM3NKlbHo8f2UJPsGlChi4/wKm9CS6lQXS21U6ceEkYNg9NJKdItKZYXqmwwxaXXdfM1kK7t41jeTkHZHLMEV7LJtY/HAUApht11tPvdmR7a7vny4BBauTIrmnkcxqXNGhlT+/aiXxOM53mzI6hC93bxs09iHCUfKXpIFwvTVqd7XVcagVVo5uT01Z2bYNWyd3898jPzD+0ZytOn0sCCzMYjE9y9dtNTURgN7wV8o0XJLhhLwdycNsC9//Awz9/tQQiH3NLk1ZnN9yZvXRtEQ/v6vjrzmPmey5Ig0VnPYCVih+xjTIK93TuXLeMtyaisB0f19jgMzdlWAfR7cEk3EvXFqH0ya4FiRuaiMR2LD0Hdk8hlS5wD5LNowpWKn4a1cR58txJM/zvf1qgQhBRZq4/4B4sPDURjS09LQrJ7Gdd00+O9QIAUukClD4ZS3ceAwB4nMfuJ/ZIUDViG59D4Z7O7L8bmojGduxRlD65epYyPJCUL2rSzHUymH6sWOukZZBZ+I2uw3yahf2BKp6aiMaWnmWWQjCLcAjC9dKk1dn/AAN9Eav5MIMVAAAAAElFTkSuQmCC' },
+  fern: { einheit: 'oBW', b: 17, h: 33, fx: 7, fy: 31, src: 'data:image/png;base64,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' },
+  geher: { einheit: 'oKR', b: 50, h: 50, fx: 11, fy: 48, src: 'data:image/png;base64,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' }
+});
+
+/* Autobattler · sr: Figuren vor den Midjourney-Bildstreifen, Seitenansicht, Blick nach rechts
+   (ERZEUGT von tools/sprites/streifen.py – nicht von Hand ändern). Bilder 0 Stehen · 1/2 Gehen · 3 Ausholen ·
+   4 Schlagen · 5 Schießen; b × h je Bild, Fußpunkt fx, fy. Angemeldet über regStreifenFiguren (42-streifen-bild.js). */
+regStreifenFiguren('sr', {
+  nah: { einheit: 'sSP', b: 37, h: 35, fx: 9, fy: 33, src: 'data:image/png;base64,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' },
+  fern: { einheit: 'sDW', b: 19, h: 22, fx: 9, fy: 20, src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHIAAAAWCAYAAAAcuMgxAAAEn0lEQVR42u2ab0gbdxjHP5GYEA14iTQ7t0orSfdHY91adSWwljnZQGF7IymV7VVhEVo2Bh2MUPaiL92oFCbUF92LDl9UGBsbnTj7orJWJP2zbnGjMkW7FpPZGf8QzbJ2u72wd0tMTC6XE0/wgYMj97vPPc/9nu/z+5MzkcNcgijJ53OLURNF2A5rc1kluUBXu1r5xufkaldrGliLUzuszWWZ8gFPXjgKwPDQGBMD9zRn2w5rc1nmfMC7U78BUO2ppDpYyf3JeRhA0uKc0VguQZQO1VixX7kNgGdiierggW0Zo0lNsBXNds6/+RI3rk9ydjCiuf4bieUSRKm9QWB+OUH04QoLtcK2idEliBmdWZIPVIOVa59/xyNLKS+++kLGQFyIU0Zjtf3joSRahrirHIBjp38o+sXXYAUgeDrE2cGI5jFyPeurwVhaAsptVHUkwClvPYGmtwhV7uLjM9/T3iDw0bF9mjrAaKz+qSkiiVX+mIa6cKkus81T3nqF1ettxO8UM156vk7sCTTQ4XNSZSujLlzKQV85B33ldPicdPic/DL1Jxe7W9hrf6zEa1YDjyRWcYfuMhM3M/PTItesjzUHahTW3GLUNAoSQA1WIolV9LRpkpwYv4nfKdLrbWRk9gEDT56XK2HmFqOmD/rW2vlsDgBmf5QYTSwobcLjo9R7DwNmhZNXkZ+OhwG4Hr6vPGgpFNeUuUZk9Xob2UwbiEU5MX4TgJ5AAz2BBi52t+SsHLk6eW4xaqr3HlbOVa0jU4P07KnM+6Dtxkq1p2pIK1XFjI+ymnw2B4dqrFQ023F9coRz/bc413+LS/2387L8TpHdNqvqjjblmi29MWnnRmxN0pJ9hZm4WdOLNyrr5IWjXD7+NQBVtjL+FVcZm04WxaqylSllf5okhapOZs19OMKDxP/3jyYWcvq1oSLfCbQrL+u9wPNFlRejsgCanA6anA4iiVWiD1eKZkUSq2njrVwC1x9qeLtt1gye6o5M3VFocjpwB+vWpBsv11RujM4CiHU9jcUv6sJyB+uw+EXNy45sfqmxDRX5Rd9lAJznZ5UJhVbTizU8NKbsdujtV+W3y9uaZc6WETJIGYd+XmGhWYBQsuDsysYyUU5Fsx1Coqqtq1RWdGYeZ+yRwrL63fBkH7IYvyx+kdjMI11i3ApWyUbZsBSKM02SaZJY29xFZZjMcgfrsLa5iTWXas5SmZWwLLNQKwCszQoLmG1mi7FY9Ww1qyRbfZbXY7Ja3jaVI+6tLDi7hofGSF3bHZn6CwDbnXlsd+ZVs1qDB9L8kq/JjEJYesdoKJZLEKUzX74v7Xvdk7GV5BJEab/LIe13OQraZnrl3ZfT2qdy1PJSOXJblyBKfYEWqdO35munz6OapVeMRmSZ5Wz47PiljPWNSxAl0bIm7+jfVtSOZ8/59zAxcE9p7xJEqbXWDti58muc1lo745PzqtaM2Tgj4d81zQb1iNGorJz/GsjZX4iCOrvbMpTY6fMoh6yu1559Ji8z2zX5fvkoRJF6xGhUliqFFZpl69tk+/5E/k2Pb1sKztxNYBidlaYCDGp6+KdnjFvB+g+wraRhwZDYkgAAAABJRU5ErkJggg==' },
+  geher: { einheit: 'sAS', b: 45, h: 43, fx: 11, fy: 41, src: 'data:image/png;base64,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' }
+});
+
+/* Autobattler · zw: Figuren vor den Midjourney-Bildstreifen, Seitenansicht, Blick nach rechts
+   (ERZEUGT von tools/sprites/streifen.py – nicht von Hand ändern). Bilder 0 Stehen · 1/2 Gehen · 3 Ausholen ·
+   4 Schlagen · 5 Schießen; b × h je Bild, Fußpunkt fx, fy. Angemeldet über regStreifenFiguren (42-streifen-bild.js). */
+regStreifenFiguren('zw', {
+  nah: { einheit: 'zGD', b: 27, h: 31, fx: 8, fy: 29, src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKIAAAAfCAYAAABkphawAAAEwElEQVR42u2bb2gbdRjHP8laYlvBzM2Q1uI6FkhTWgmzWumEFuYLHSgNCB3OP8iwtTjRFxV9IUplgoIvVtyLprCpSKHdmxQRUTprQlEK5kUYbdKwDNlW2iN1NYM2tZIRX6R3Xto09M/9Lstxz6vk7rhPnm++v+f37w7M0CQcdmfWVGHvYTUl0MaErZ0dphlNI5Y+3n9i2RTBNGLpY+WpD/HaM2ZVNKP03fOpru6saUSzIpY8XG6PWRXNuD+qYk/7EbMqmhXx/gizKu4+LOrWnExJed/VF6rPaVE5jMiS79/VZGM8ur7lnNaszdxy1tAi37i1s4NwMEQyJVkcdmd2euwV5aLhT7/l8uwBTYBGZW3meu0Zjj9qoefj14WyZF65a6h0zfXJadSLspHvA8zyPFelVs1br1FZ6mioqwHQhWUEDRUjvvDJZTKRX5QTlS8OsygtAZB+5m1NEzMqS91VjUfXWc5WC2cZRUOrLNzZ7jNUeE/itWcAFNBMdI5EPKbpn2REVrHQg1XuGloKjW0A/vn3HvWPVHP4uTc5FPqOE48f5uUrNzUb4xiVpR7MXxobYVFaYiY6J4wl8549cgCgbDXcsnxT4T0JwFzahrvqAQDamm2EY5LmrdiILIfdmb00NsLp3reYmJxiJjonNC+5al29ea+sNbRs15q99gwnnA8BYKvMEL21wk93K4VUDqOwHHZn9vzgBaXbAkjEY7jcHup+/1pIXuqZbZsULlsNrcXWun6T7lLb9xkL7W8Ia8lGYiVTkuWjd99jPBBQjrncHgBhecnR19fD8YFh7nS8WpYabruz0th9jm+mZxkPBEjEYzQ99qAwEY3ESqYkSzgYYtQ/lHdcdF7qSUQ5amgtVH6PYtsyG4reWtE8IaOyAM4PXiARj9Hc1KhLXrIJy1VDa7FS/8PPvyrfRbYwI7KuDXxOl8+nVCiRrCcfPqh8VhtfNo/W+94iNKzY6YWTt1d3c/m+wigs9VhRdMisLp8vNy51ezi9ca7+9hW+/BFhe9FaaFhRbLwxHghwJzhNbVU1rtfOwdhFIuRvgGs1tjEa64/lv+n/a5XQwjwA82vr4BJjQjVrxj2XV4XDwRDyTLehrgZXQ27rcbMxd2NQERoWXL5przrI4loagNqq6hx8Lc2frGu+HGBk1pljxwgtzOdMqCNLzlHNUnfPm00JEEy35Bm30G8UqWHBiri4lqa/uYWQ9Rqwyvz1GnEzPQOzcv3iMvWgK4vrNf8fK1DpIjizkdQ6bDyq5rVneMffw1e93fSfchBMtxAOhgpWN1EaFjRibVU1IzduAHJCaWEimiz9WZsNFsGZnZic4qWBizk/+z8grHNelmLTdIC23tyC5ah/SNizdEexcXbwi7xNdPn5NxEsdV6JeEw3lmgN98Pa6cOuovKq2LbFbPywNsGzPTVLjzjU+bRiQHnXQ3ReemrYtp97lDCvou+stHZ25M3ARIT8kIBeSx0ut0eoAUuhoRFYRY3Y19ezZYFUyGBbWqLL5xMuYDIlWUb9Q4z6h5TZoejQS8NyZxVdhZyYnFKqiKg/buNBgexeu4q9dkEOuzPb3NRIIh5j452MrAimHhoagWXZ6QBW5BtopQo98tNTw3Jm/QddO4smTlfVCwAAAABJRU5ErkJggg==' },
+  fern: { einheit: 'zRA', b: 18, h: 22, fx: 6, fy: 20, src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGwAAAAWCAYAAAAl33lqAAAEr0lEQVR42u2aX0xTdxTHP7eAHVKhBdtVrVvcVIS0lCxtTNy/ZJvLwhIzwwNEn4gzSJZNE/ro0+IDSzTTLURxMT4YMllmfPNftkyymY3JA6NEYaMynK7Xom3ZWqCV7e6h3CuUItx7MVwWT9Lk3l+bT8753d/5nvP73QpkmcPqlOTrSFwU0GhPOU+GI2RDTnW0AxAWRzi4/4Amp55ynhzHlGswLI4AUN+4b8ZKUGtPOYvPyZ8L0nejn8GBm+h1xiiczxvryK9+k43lFcs6rlmS+NbzeQCsfmcvZZ1neLlqNbu+GlaV+kbiOKxOqaf/F1o+Pa6MLee4ZkhiJC4K3wz/Q3nhMwBsdZvpvimqXj1G4ci1onqLl4nvT7MjdhGAr++lDRuXw+qU5M+CJFG27W+8SpW3iduXv6P+Rj9n205IWgrsUnEcVqdU37iPPXW7aXX7sFWOcK33PjvfvcZal4kbtxNAgWZJK+s8Q0/BpMJxWJ2SmqzPxQnUPAvA7Z9WcKuqnO6rnVJ2F2nKBm3ATGV+BZebmvnivW28IvzM4MBNDh07uuDCaAROJC4KZ9tO0Or2cb44St76Yu6aJvny4q9Tk6ytFZf9GYmsUjitbh/bCm0ListhdUodzR46mj0KZ8feWhrefwl/xTr8FeuobbCzVezm0LGjVFsnZ3CFXA4F3B7aQyHC42PUbMmntT8JgGdjGcHBB/PqrJE4MsNbCdtNjzjlJQkujRaorj0bMOMvtXFnPKVwivPW8/paFwAf9HUz3/5K5qwpXKmMFa+IcGn0Ucaf6mhnT93uWZxZkhhwe+j88w4AtTVFmcH+JJG4KAQHWXDaG4UTiYsCVqcUMPky3dn4GAADoxYghV4bGLUwhMj1aAx/qY1ATSnjt1J0OX05JS07ruvR2JRfGX/k3+6p250zNtOcbef4GOcuJBn8PamkpZbaYyTO4b6gcl1ekmCx7Opnu2hp3kxtgx2AwhfMTPZ8m1PSZJMXoZxl2f7MFZspO00B5alvbWxg4m6Cnni+qjbaqBzZvJXa6ler26fcuwoz0gjQ8NE56o4EqTsS5PCFKHkuHx+2dXBw/4FZvsqc69GYEpcay3/cl11tpwH90mEkjr/URprYokiiPOFD06QM4JOTVyROXnnsopIl8c54SpVEm7Ih02WjxJrUFIhROXKzEBlaqfkhBdyeeTMjEhcFNXI9vflQfZYYcHvwV0m0NG/WtfqMyMEVxbUpiV7zV0ngiqqa6JymwZ8ZktgeCk1dFcF2GI0XafLDyJxMlzi2bDnCXAXaWwmhtGVB+6W5Cv2L29Zhid/lx/C/ANyLPdS075nuT+TBX7o4lo0WAF1xLSVn1lniECmGSBFKWzRnusx57blVCsc0pm01TpgTTJgTdIUSuv0Z0tlkGIGTs0tcY37I/T/kQ031520Oq1P6uN7L8fPd2G1Fmh8WgN2WkcGRWBIh8fcUS9sZoN64jMDJuXFu2unDs8muaxX90DeMZ5OdkVhS10rsFdP0imnCqQL02mLEtdQcIVd2VDlXKPe9Ylrza/Ccx0QazWF1Sm+7rQR/y7z4C6fUnwMuVlxLyRHmm2w9k7zYptev/8Mfcf4DoXcQa5JtbzQAAAAASUVORK5CYII=' },
+  geher: { einheit: 'zHB', b: 54, h: 42, fx: 17, fy: 40, src: 'data:image/png;base64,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' }
+});
 
 /* Autobattler · he: marschierende Rotte im Bildstreifen „Armeelager“, Seitenansicht (hPI)
    (ERZEUGT von tools/sprites/seite.py – nicht von Hand ändern). Bilder 0 Stehen, 1/2 Gehen; b × h je Bild,
@@ -79394,7 +80091,8 @@ function draftScene() {
       /* wie die Reiter-Streifen: am PC (hoher Streifen) zwei Bildschirmpunkte je Pixel, am Handy einer */
       px: () => (DSC.cv && DSC.cv.clientHeight >= 100 ? 2 : 1),
       k: () => 2,
-      draw: marktZeichne,
+      /* Midjourney-Bild „markt“ des Volkes (42-streifen-bild.js), sonst gezeichnet */
+      draw: (g, W, H, t) => (typeof sbZeichne === 'function' && sbZeichne('markt', g, W, H, t)) || marktZeichne(g, W, H, t),
       ev: []
     });
   }

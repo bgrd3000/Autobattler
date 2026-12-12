@@ -106,7 +106,7 @@
 }
 .tross p {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--mut);
 }
 .tross p b {
@@ -148,7 +148,7 @@
   height: 13px;
   line-height: 13px;
   text-align: center;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--s0);
   background: var(--gold);
@@ -161,7 +161,7 @@
   background: #8d8078;
 }
 .scard .sw {
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: color-mix(in srgb, var(--gut) 62%, var(--ink)); /* mischt sich zur Schriftfarbe des Themas: hell auf dunklen, dunkel auf hellen Karten */
 }
@@ -171,7 +171,7 @@
 .scard .sh small.rec {
   background: var(--gut);
   color: #fff !important; /* das Pixel-Thema färbt small sonst gedämpft */
-  font-size: 12px;
+  font-size: 13px;
   border-radius: 0;
   padding: 1px 7px;
   font-weight: 700;
@@ -185,7 +185,7 @@
 /* Namensnennung der Oberflächen-Grafik auf dem Startbildschirm */
 .stfoot .credit {
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12.5px;
   text-align: center;
 }
 
@@ -207,7 +207,7 @@
 }
 .rsvh small {
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .rsvl {
   display: grid;
@@ -243,7 +243,7 @@
 }
 .rsvc small {
   max-width: 100%;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.15;
   color: var(--mut);
   white-space: nowrap;
@@ -292,7 +292,7 @@
   left: 4px;
   bottom: 3px;
   z-index: 6;
-  font-size: 10px;
+  font-size: 12px;
   color: #fff;
   opacity: 0.75;
   text-shadow: 0 0 2px #000, 0 0 2px #000;
@@ -301,7 +301,7 @@
 /* Schlachtbericht auf schmalen Schirmen: die Heerestabelle passt in das Fenster, statt rechts hinauszulaufen */
 @media (max-width: 480px) {
   .rept {
-    font-size: 11.5px;
+    font-size: 13px;
     table-layout: fixed;
   }
   .rept th,
@@ -365,7 +365,7 @@ em.rar {
 .rolt {
   display: inline-block;
   font-style: normal;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   line-height: 1.5;
   padding: 0 6px;
@@ -384,7 +384,7 @@ em.rar {
   vertical-align: middle;
 }
 .svc {
-  font-size: 11px;
+  font-size: 12.5px;
   font-style: normal;
   line-height: 1.5;
   padding: 0 4px;
@@ -427,7 +427,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 }
 .rwin .rkick {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--gold-h);
@@ -445,7 +445,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 }
 .rwin p {
   margin: 3px 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .rwin .rtok {
   display: flex;
@@ -722,7 +722,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   min-width: 0;
 }
 .tphc small {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
 }
 /* Statistik über der Liste */
@@ -746,7 +746,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   font-size: 19px;
 }
 .lbk small {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mut);
   line-height: 1.2;
 }
@@ -758,7 +758,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 }
 .lbv th {
   text-align: right;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--mut);
   padding: 3px 4px;
@@ -814,13 +814,13 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   border-radius: 0;
   background: color-mix(in srgb, var(--gold) 12%, transparent);
   color: var(--gold-h);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
 }
 .hpk {
   display: block;
   color: var(--gold-h);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.3;
 }
 .pki:has(.hpk) {
@@ -846,7 +846,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   gap: 2px;
 }
 .evw .evo small {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
   opacity: 0.9;
 }
@@ -913,7 +913,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   flex: 1;
   min-width: 0;
   margin: 0 0 4px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.25;
   color: var(--mut);
 }
@@ -1009,14 +1009,14 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 .dpc .dpk {
   right: 3px;
   top: 2px;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--gut);
 }
 .dpc .dph {
   right: 3px;
   top: 16px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--gold);
 }
 /* gewählte Einheit auf der Karte deutlich: pulsierender Ring ums Feldzeichen */
@@ -1083,7 +1083,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
   display: grid;
   place-items: center;
   padding: 0;
-  font: 700 9px/1 sans-serif;
+  font: 700 11px/1 sans-serif;
 }
 .dzui button[data-dz='map'] svg {
   width: 16px;
@@ -1125,7 +1125,7 @@ body[data-bt='units'] #opts .opt em.pv.genw,
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    font-size: 12px;
+    font-size: 13px;
   }
   /* Zoom-Knöpfe als Reihe am oberen Rand des sichtbaren Ausschnitts: dort wird nicht aufgestellt */
   .dzui {
@@ -1153,14 +1153,14 @@ body[data-bt='units'] #opts .opt em.pv.genw,
 @media (max-width: 600px) {
   /* Befehlsknöpfe zweizeilig halten (Oberzeile + ein Wortlaut ohne Umbruch), Schritt-Leiste ohne Symbole */
   :root body[data-st='deploy'] .cmdb > .btn.cmd span {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.15;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   :root body[data-st='deploy'] .cmdb > .btn.cmd span small {
-    font-size: 11px;
+    font-size: 12.5px;
   }
   :root body[data-st='deploy'] .steps:not(#x) button svg {
     display: none;
