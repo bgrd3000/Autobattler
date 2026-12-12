@@ -412,6 +412,9 @@ function cpxBild(px, bg0, cv) {
 }
 /* Bild als SVG-Teil für chSVG (x, y, Breite in viewBox-Einheiten) */
 const chPix = (c, x, y, w, id) => {
+  /* fertiges Bild (inhalt/portraets/40-portraet.js) vor dem gezeichneten */
+  const b = typeof porPic === 'function' ? porPic(c, x, y, w) : '';
+  if (b) return b;
   const u = cpxURL(c, id);
   return u
     ? `<clipPath id="cpxc"><rect x="3" y="3" width="34" height="34" rx="1.5"/></clipPath><image href="${u}" x="${x}" y="${y}" width="${w}" height="${w}" clip-path="url(#cpxc)" style="image-rendering:pixelated"/>`
