@@ -52,7 +52,8 @@ const HKL = {
   wRS: ['Helmspalter', [['Spalthieb', { atk: 1 }, 1], ['Berufsehre', { tr: { hunt: 1 } }, 1], ['Durch Helm und Schädel', { tr: { pierceM: 1 } }, 2], ['Zweiter Spalt', { tr: { echo: 0.15 } }, 3], ['Meisterspalter', { tr: { stun: 1 } }, 4]]],
   wGU: ['Wirrkopf', [['Bessere Idee', { bolt: 1 }, 1], ['Pilzrausch', { ini: 1 }, 1], ['Funkensprung', { tr: { jump: 0.3 } }, 2], ['Abkürzung', { tr: { blink: 1 } }, 3], ['Geniestreich', { tr: { chain: 0.4 } }, 4]]],
   wOC: ['Panzer', [['Eisenhaut', { arm: 1 }, 1], ['Rammstoß', { atk: 1 }, 1], ['Bollwerk', { tr: { guard: 0.15 } }, 2], ['Niemand hält sie', { hpP: 10 }, 3], ['Der Panzer', { tr: { gravity: 1 } }, 4]]],
-  wIL: ['Ranger', [['Fährte', { vis: 1 }, 1], ['Hinter dem Feind', { tr: { shade: 1 } }, 1], ['Jägerpfeil', { atk: 1 }, 2], ['Wie vom Erdboden', { tr: { dodge: 0.15 } }, 3], ['Iltisbiss', { tr: { crit: 0.15 } }, 4]]]
+  wIL: ['Ranger', [['Fährte', { vis: 1 }, 1], ['Hinter dem Feind', { tr: { shade: 1 } }, 1], ['Jägerpfeil', { atk: 1 }, 2], ['Wie vom Erdboden', { tr: { dodge: 0.15 } }, 3], ['Iltisbiss', { tr: { crit: 0.15 } }, 4]]],
+  wOT: ['Wunderkind', [['Schnelle Auffassung', { ini: 1 }, 1], ['Funkenflug', { bolt: 1 }, 1], ['Gut zugesehen', { vis: 1 }, 2], ['Frühreif', { tr: { chain: 0.3 } }, 3], ['Meister vor der Zeit', { tr: { storm: 0.5 } }, 4]]]
 };
 for (const c in HKL) {
   if (!HERO[c]) continue;

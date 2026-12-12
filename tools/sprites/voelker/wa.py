@@ -71,4 +71,8 @@ HELDEN = {
                 farben={'metall': '#7a8a9a'}),
     'wIL': dict(_M, n='Der Iltis', waffe='bogen', ruestung='stoff', helm='kapuze', kapuze='moos', umhang='moos',
                 extra=['koecher']),
+    # Octave, das Wunderkind (12.12.): junger Magier, großer Hut des Lehrmeisters, grünes Licht im Stab
+    'wOT': dict(_MAGIER, n='Octave', mass=dict(gross=0.9), helm='magierhut', haar=True, umhang='dunkel',
+                farben={'haut': '#b07850', 'haar': '#1a1a1e', 'akzent': '#4a5450'},
+                waffe_st={'kopf': 'mond', 'licht': 'glut', 'schaft': 'holz'}),
 }
