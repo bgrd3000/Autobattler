@@ -170,7 +170,7 @@
   {
     const us = [], o = forgeMake([st('c', 2), st('F', 1), st('F', 1)], [], us, []);
     chk(o && !us.length && o.R.type === 'rel', 'Schmiede: zwei gleiche Grundsteine geben kein Wesen mehr');
-    chk(typeof forgeWesen === 'undefined' && wesenGleich('ff') && !wesenGleich('fi') && wesenVon('fff') === CREC.f2, 'Wesen-Tabellen bleiben für die Magie');
+    chk(typeof forgeWesen === 'undefined' && wesenGleich('ff') && wesenGleich('ll') === CREC.l2 && !wesenGleich('fi') && wesenVon('fff') === CREC.f2, 'Wesen-Tabellen bleiben für die Magie');
   }
 
   /* 9.12.: Steinpaare – zwei verschiedene Grundsteine, Fähigkeit nach Wahl; Stärke nach dem schwächeren */

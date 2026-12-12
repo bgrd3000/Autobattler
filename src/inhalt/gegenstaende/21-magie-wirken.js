@@ -185,6 +185,40 @@ const MZB = {
     u.mgEidT = o.mgEidT = CTX.t + 15;
     mgEv(u, ev, M, o, [u, o], 0, 'mgBlut');
     return true;
+  },
+  /* Spiegelheer: Spiegelbilder der drei nächsten Feinde in 40 Schritt kämpfen eine Weile für den Zauberer, dann zerspringen sie */
+  ilgg: (u, us, ev, M) => {
+    const F = mgFeinde(u, us, u, 40)
+      .filter(o => U[o.t] && !o.mgEnde)
+      .sort((p, q) => dist(p, u) - dist(q, u))
+      .slice(0, 3);
+    if (!F.length) return false;
+    const ende = CTX.t + mgSpiegelS(M.v),
+      neu = F.map((o, i) => {
+        const a = { uid: null, t: o.t, s: 1, b: zero(), f: 0, el: '', q: 0, pos: { x: u.x + (i - 1) * 5, y: u.y + (u.side ? -4 : 4) } };
+        const b = bu(a, u.side);
+        Object.assign(b, { x: a.pos.x, y: a.pos.y, mgRuf: 1, mgEnde: ende, ord: 'auto' });
+        b.hp = Math.max(1, Math.round(b.max * MAGIE.spiegel));
+        us.push(b);
+        return b;
+      });
+    mgEv(u, ev, M, neu[0], neu, 0, 'mgRuf');
+    return true;
+  },
+  /* Ruf der Toten: Gefallene beider Seiten in 60 Schritt schlagen je einmal auf den nächsten Feind des Zauberers */
+  xxgg: (u, us, ev, M) => {
+    const tote = us.filter(o => o.hp <= 0 && !UB(o).king && dist(o, u) <= 60).slice(0, 12),
+      v = mgTotS(M.v),
+      hl = [];
+    for (const o of tote) {
+      const tg = mgNah(o, mgFeinde(u, us, o, 15));
+      if (!tg) continue;
+      hurt(tg, v, us, u);
+      hl.push(tg);
+    }
+    if (!hl.length) return false;
+    mgEv(u, ev, M, hl[0], hl, v, 'tod');
+    return true;
   }
 };
 
@@ -238,6 +272,12 @@ function mgWirk(u, us, ev, M) {
   turnFx = huelle('turnFx', turnFx, function (weiter, u, us, ev) {
     weiter(u, us, ev);
     if (!CTX || u.hp <= 0) return;
+    /* Spiegelbild: Zeit um – es zerspringt */
+    if (u.mgEnde && CTX.t >= u.mgEnde) {
+      u.mgEnde = 0;
+      hurt(u, u.hp + 1, us);
+      return;
+    }
     if (u.mgTod && CTX.t >= u.mgTod) {
       u.mgTod = 0;
       hurt(u, u.hp + 1, us);

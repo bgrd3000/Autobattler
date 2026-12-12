@@ -129,12 +129,16 @@ function bezStell(id) {
   const p0 = EVQ.p,
     q0 = EVQ.ai;
   EVQ.p = EVQ.ai = 1;
+  /* Nebenstein-Hilfe der KI (32-ai-neben.js) gibt sonst zufällig einen zweiten Stein */
+  const nk = typeof NEBQ !== 'undefined' ? NEBQ.ki : 0;
+  if (typeof NEBQ !== 'undefined') NEBQ.ki = 0;
   S.evt = null;
   S.round = 3;
   const a0 = S.ai.map(a => a.stash.length);
   hookEmit('round');
   EVQ.p = p0;
   EVQ.ai = q0;
+  if (typeof NEBQ !== 'undefined') NEBQ.ki = nk;
   chk(S.evt && EVT[S.evt.id], 'Ereignis zu Beginn der Runde: ' + (S.evt && EVT[S.evt.id].n));
   chk(S.ai.every((a, i) => a.stash.length === a0[i] + 1), 'KI-Heere bekommen einen Rohstoff');
   S.phase = 'build';

@@ -34,7 +34,9 @@ const MAGIE = {
   bei: 0.5,
   max: 70,
   /* Bannstein: das Wesen erscheint nach ruf Sekunden neben dem Magier */
-  ruf: 4
+  ruf: 4,
+  /* Spiegelheer: Anteil der LP der Spiegelbilder */
+  spiegel: 0.4
 };
 const MGART = { s: 'Spruchrolle', r: 'Bannstein' };
 
@@ -96,8 +98,13 @@ const MEISTER = {
   bvc: { n: 'Umkehr', v: 1, d: () => 'das feindliche Regiment, das dem Zauberer am nächsten steht, tauscht den Platz mit dem fernsten Regiment seines eigenen Heeres' },
   gv: { n: 'Vergessen', v: 1, d: v => `das stärkste feindliche Regiment in 40 Schritt vergisst, wofür es kämpft, und steht ${Math.min(8, 3 + Math.round(v / 10))} s still` },
   xca: { n: 'Totenglocke', v: 1, d: v => `ein eigenes Regiment in 15 Schritt ist dem Tod geweiht: ${Math.min(20, 8 + Math.round(v / 3))} s lang doppelter Angriff, danach fällt es` },
-  yaa: { n: 'Bluteid', v: 1, d: () => 'das Regiment des Zauberers und das am schwersten verwundete eigene in 20 Schritt teilen sich 15 s lang jeden Schaden' }
+  yaa: { n: 'Bluteid', v: 1, d: () => 'das Regiment des Zauberers und das am schwersten verwundete eigene in 20 Schritt teilen sich 15 s lang jeden Schaden' },
+  /* Abschnitt 3 (12.12.) */
+  ilgg: { n: 'Spiegelheer', v: 1, d: v => `Spiegelbilder der drei nächsten feindlichen Regimenter in 40 Schritt kämpfen ${mgSpiegelS(v)} s lang für dich, mit ${Math.round(MAGIE.spiegel * 100)} % ihrer LP` },
+  xxgg: { n: 'Ruf der Toten', v: 1, d: v => `alle Gefallenen in 60 Schritt, Freund wie Feind, stehen kurz auf und schlagen einmal auf den nächsten Feind in 15 Schritt (je ${mgTotS(v)} Schaden)` }
 };
+const mgSpiegelS = v => Math.min(15, 8 + Math.round(v / 10)),
+  mgTotS = v => Math.min(30, Math.round(v * 0.6));
 /* Name eines Meisterspruchs */
 const mgMeisterN = k => MEISTER[k].n || (MEISTER[k].kz && KZS[MEISTER[k].kz] ? KZS[MEISTER[k].kz].n : k);
 
@@ -115,8 +122,9 @@ function mgTeile(key) {
   const ord = Object.keys(n).sort((a, b) => n[b] - n[a] || isRareEl(b) - isRareEl(a) || ELS.indexOf(a) - ELS.indexOf(b));
   return { kern: ord[0], bei: ord[1] || '', gr: key.length, rein: ord.length === 1 && key.length > 1 };
 }
-/* Wesen zu einer Ruf-Kombi (CREC-Einheit) oder null: ein Grundstein → Stufe 1, sonst die Wesen-Rezepte */
-const mgWesen = key => (key.length === 1 ? (EK.includes(key) && CREC[key + '1']) || null : wesenVon(key) || null);
+/* Wesen zu einer Ruf-Kombi (CREC-Einheit) oder null: ein Grundstein → sein Wesen der Stufe 1, ein seltener Stein →
+   sein Wesen (Stufe 2, seit 12.12.: Lichthirsch, Gewitterkrähe …), sonst die Wesen-Rezepte */
+const mgWesen = key => (key.length === 1 ? (EK.includes(key) ? CREC[key + '1'] : CREC[key + '2']) || null : wesenVon(key) || null);
 
 /* ── Ergebnis ──────────────────────────────────────────────────────────────────────────────────── */
 /* Was eine Kombi ergibt – ohne Güte: { ok, art: 'meister' | 'spruch' | 'wesen', … } oder { ok: false, warum } */
@@ -200,7 +208,7 @@ function magDesc(id) {
   const wie = M.x > 1 ? ` · ${M.x}-mal je Schlacht` : '';
   if (M.art === 'wesen') {
     const T = U[M.t];
-    return `Bannstein · ${T.n} ${'◆'.repeat(M.v)} erscheint nach ${MAGIE.ruf} s neben dem Magier und kämpft bis zum Ende der Schlacht${wie} · ${T.d || ''}`;
+    return `Bannstein · ${T.n} ${'◆'.repeat(M.v)} erscheint in jeder Schlacht nach ${MAGIE.ruf} s neben dem Magier und kämpft bis zu ihrem Ende${wie} · ${T.d || ''}`;
   }
   if (M.art === 'meister') {
     const Mm = MEISTER[M.k];
@@ -252,20 +260,21 @@ function mgBekannt(mode, stones) {
   return S.mgFund && k in S.mgFund ? S.mgFund[k] : null;
 }
 /* Wirken: verbraucht Arkan und Steine; → { ok, id, n, d } bzw. { ok: false, warum } */
-function mgMake(mode, stones, stash) {
+/* fund: wo sich der Kreis die Mischung merkt (Spieler S.mgFund; die KI ihr eigenes) */
+function mgMake(mode, stones, stash, fund) {
   if (!mgOk(stones)) return null;
   const w = stones.find(isArkan),
     es = stones.filter(isElSt),
     key = mgKey(mgEls(es)),
     W = mgWas(mode, key);
-  S.mgFund = S.mgFund || {};
+  if (!fund) fund = S.mgFund = S.mgFund || {};
   if (!W.ok) {
-    S.mgFund[mgFundK(mode, key)] = { ok: false, n: W.warum };
+    fund[mgFundK(mode, key)] = { ok: false, n: W.warum };
     return { ok: false, warum: W.warum };
   }
   const id = magDef(mgId(mode, stQ(w), es)),
     q = Math.min(6, fgRarQ(RELI[id].mag.G) + (W.art === 'meister' ? 1 : 0));
   stash.push({ type: 'rel', r: id, q });
-  S.mgFund[mgFundK(mode, key)] = { ok: true, n: RELI[id].n };
+  fund[mgFundK(mode, key)] = { ok: true, n: RELI[id].n };
   return { ok: true, id, n: RELI[id].n, d: magDesc(id), q };
 }

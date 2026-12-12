@@ -415,6 +415,8 @@ function itemVal(it, col, stash, f) {
       if (r.t) v = Math.max(v, R.v + 1.5 + U[r.t].val * 0.5);
       /* Schmiede (17-forge.js): Element-Stein und Werkstoff sind Partner – so viel wert wie ein Einheiten-Stein mit Partner */
       if ((R.el && isForm(o)) || (isForm(it) && isElSt(o))) v = Math.max(v, R.v + 2.5);
+      /* Magie (18-magie.js): Arkan und Element-Stein sind ebenfalls Partner */
+      if (typeof isArkan === 'function' && ((isArkan(it) && isElSt(o)) || (R.el && isArkan(o)))) v = Math.max(v, R.v + 2);
     }
     return v;
   }
