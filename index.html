@@ -19342,6 +19342,244 @@ const isSecretArt = P => P && P.art >= SECA && SECRET[P.art - SECA];
 /* Zutaten als Text, z. B. „Kristall + Blitz + Blitz + Tod“ */
 const secretIng = s => [RES[s.w].n, ...[...s.e].map(e => EL[e].n)].join(' + ');
 
+/* Autobattler · Eigene Namen der Sprüche (Florens, 12.12., 14:30: „Die sprüche brauchen eigene Namen: perlender
+   bkendstoß ist nicht toll“; Karte 14:31: „Jeder Spruch einzeln“). Doc claude/spruch-namen.md.
+
+   Ein Spruch aus dem Magie-Reiter (18-magie.js) besteht aus Kern (häufigster Stein), Beistein (zweithäufigster) und
+   Größe (Zahl der Steine, 1–5). Bis 12.12. setzte mgName den Namen aus dem Beiwort des Beisteins und einem Grundnamen
+   des Kerns zusammen („Perlender Blendstoß“). Jetzt hat jeder Spruch einen eigenen Namen:
+   · MSPRUCH[kern][beistein] = [2 Steine, 3 Steine, 4 Steine, 5 Steine].
+     null = diese Größe gibt es mit diesem Paar nicht (bei zwei verschiedenen Steinen wird der seltenere Kern,
+     bei gleich seltenen der in ELS frühere – das andere Paar kommt nur mit 3 und mehr Steinen vor).
+   · Sprüche ohne Beistein (ein Stein, oder alle Steine gleich) heißen wie bisher nach MKERN[kern].namen.
+   · Gegensätze (MAGIE.gegen) fehlen hier – sie scheitern. Meistersprüche (MEISTER) gehen vor; ihre Paare stehen
+     an ihrer Stelle steht null (z. B. f/d mit 3 Steinen = ffd Höllenfeuer).
+   Neues Element: Block MSPRUCH[e] und in jedem anderen Block eine Zeile e. t_spruch_namen meldet Lücken und Doppelte.
+
+   Bild der Größen: 2 Steine = kleiner Stoß, 3 = Kreis, 4 = Sturm, 5 = ganze Feldhälfte. */
+
+const MSPRUCH = {
+  /* Feuer: Brand */
+  f: {
+    b: ['Funkenschauer', 'Flammenwirbel', 'Feuerwind', 'Glutorkan'],
+    r: ['Glutspalt', 'Schlackenring', 'Schmelzofen', 'Brennende Erde'],
+    d: ['Schwarzflamme', null, 'Rußsturm', 'Nacht der Feuer'],
+    l: [null, 'Weißglut', 'Sonnenfeuer', 'Brennender Mittag'],
+    z: [null, 'Zündschlag', 'Feuergewitter', 'Himmelsbrand'],
+    y: [null, 'Glut des Herdes', 'Phönixfeuer', 'Feuer der Erneuerung'],
+    x: [null, 'Leichenbrand', 'Scheiterhaufen', 'Totenfeuer'],
+    g: [null, 'Irrflamme', 'Geisterfeuer', 'Fackelzug der Toten'],
+    t: [null, 'Glutschlund', 'Höllenschlund', 'Brennender Abgrund'],
+    v: [null, 'Bannfeuer', 'Kalte Flamme', 'Brand des Nichts'],
+    c: [null, 'Stichflamme', 'Lauffeuer', 'Flächenbrand'],
+    a: [null, 'Brandmal', 'Blutfeuer', 'Rote Lohe']
+  },
+  /* Wasser: Erstarren */
+  i: {
+    b: ['Raureif', 'Schneegestöber', 'Eiswind', 'Weißer Tod'],
+    r: ['Eiszapfen', 'Frostboden', 'Gletscherbruch', 'Ewiger Gletscher'],
+    d: ['Schwarzeis', 'Winternacht', 'Mittwinternacht', 'Lange Nacht'],
+    l: [null, 'Eisglanz', 'Spiegeleis', 'Nordlicht'],
+    z: [null, 'Graupel', 'Hagelschlag', 'Eisgewitter'],
+    y: [null, 'Morgentau', 'Frühjahrsschnee', 'Schmelzwasser'],
+    x: [null, 'Leichenkälte', 'Grabfrost', 'Todeswinter'],
+    g: [null, 'Nebelhauch', 'Spukwinter', 'Winterjagd'],
+    t: [null, null, 'Packeis', 'Eismeer'],
+    v: [null, 'Bannfrost', 'Stummer Schnee', 'Kalte Stille'],
+    c: [null, 'Frostsprung', 'Eisgang', 'Eiszeit'],
+    a: [null, 'Blutfrost', 'Roter Schnee', 'Winter der Wölfe']
+  },
+  /* Luft: trägt weiter */
+  b: {
+    f: [null, 'Glutwind', 'Wüstenwind', 'Samum'],
+    i: [null, 'Graupelböe', 'Nordwind', 'Schneesturm'],
+    r: ['Sandstrahl', 'Staubteufel', 'Sandsturm', 'Gelber Himmel'],
+    d: ['Schattenwind', 'Rabenwind', 'Nachtsturm', 'Sturm der Krähen'],
+    l: [null, 'Blendböe', 'Sonnenwind', 'Himmelsglanz'],
+    z: [null, 'Gewitterböe', 'Unwetter', 'Donnerorkan'],
+    y: [null, 'Lauer Wind', 'Lebensatem', 'Atem der Welt'],
+    x: [null, 'Pesthauch', 'Seuchenwind', 'Schwarzer Wind'],
+    g: [null, 'Wispernder Wind', 'Heulsturm', 'Sturm der Seelen'],
+    t: [null, 'Fallwind', 'Wirbelschlot', 'Trichtersturm'],
+    v: [null, 'Atemraub', 'Würgender Wind', 'Erstickende Stille'],
+    c: [null, 'Rückenwind', 'Jagdwind', 'Zeitenwind'],
+    a: [null, 'Blutnebel', 'Roter Wind', 'Schlachtensturm']
+  },
+  /* Erde: Fesseln */
+  r: {
+    f: [null, null, 'Ascheregen', 'Feuerberg'],
+    i: [null, 'Schlammgrube', 'Morast', 'Sumpfland'],
+    b: [null, null, 'Geröllsturm', 'Steinregen'],
+    d: ['Grabgriff', 'Schwarzerde', 'Höhlennacht', 'Unterwelt'],
+    l: [null, 'Quarzsplitter', 'Kristallbruch', 'Kristallwüste'],
+    z: [null, 'Eisenstaub', 'Erzgewitter', 'Donnernder Berg'],
+    y: [null, null, 'Dornenwall', 'Urwald'],
+    x: [null, 'Grabhügel', 'Gräberfeld', 'Totenacker'],
+    g: [null, 'Menhir', 'Steinkreis', 'Hügel der Ahnen'],
+    t: [null, 'Treibsand', 'Erdspalte', 'Bodenloser Grund'],
+    v: [null, 'Stummer Fels', 'Ödnis', 'Totes Land'],
+    c: [null, 'Steinpfad', 'Erdrutsch', 'Lawine'],
+    a: [null, 'Blutlehm', 'Rote Erde', 'Feld der Gefallenen']
+  },
+  /* Dunkelheit: Furcht */
+  d: {
+    f: [null, null, 'Rauchnacht', 'Brennende Nacht'],
+    i: [null, 'Nachtfrost', 'Schwarznebel', 'Mondloser Winter'],
+    b: [null, 'Fledermäuse', 'Krähenflug', 'Schwarze Schwingen'],
+    r: [null, 'Kellerdunkel', 'Gruftnacht', 'Unterreich'],
+    z: [null, 'Schwarzer Blitz', 'Nachtgewitter', 'Gewitternacht'],
+    y: [null, 'Schlummer', 'Schutz der Nacht', 'Mantel der Nacht'],
+    x: [null, 'Leichentuch', 'Totenschatten', 'Reich der Toten'],
+    g: [null, 'Albdruck', 'Albtraum', 'Geisterstunde'],
+    t: [null, 'Brunnenschacht', 'Schwarze Tiefe', 'Bodenlose Nacht'],
+    v: [null, 'Blinde Nacht', 'Mondfinsternis', 'Sternenlose Nacht'],
+    c: [null, 'Dämmerung', 'Lange Schatten', 'Nacht ohne Ende'],
+    a: [null, 'Rote Augen', 'Wolfsnacht', 'Nacht der Messer']
+  },
+  /* Licht: Blenden */
+  l: {
+    f: ['Brennglas', 'Sonnenglut', 'Lichtbrand', 'Zorn der Sonne'],
+    i: ['Schneeblende', 'Glitzerfrost', 'Spiegelsee', 'Weißer Himmel'],
+    b: ['Flirren', 'Hitzeflimmern', 'Sonnenwirbel', 'Himmelsfeuer'],
+    r: ['Glimmer', 'Edelsteinglanz', 'Goldstaub', 'Goldene Ebene'],
+    z: ['Grelles Licht', 'Wetterleuchten', 'Elmsfeuer', 'Lichtgewitter'],
+    y: ['Morgenlicht', 'Lichtsegen', 'Morgenröte', 'Neuer Tag'],
+    x: ['Grablicht', 'Fahles Licht', 'Bleiche Sonne', 'Abendrot'],
+    g: ['Seelenschein', 'Geisterlicht', 'Heiliger Schein', 'Lichtgestalten'],
+    t: ['Grubenlicht', 'Lichtschacht', 'Lichtschlund', 'Sonnenschlund'],
+    v: ['Blendwerk', 'Lichtbann', 'Weißes Nichts', 'Gleißende Leere'],
+    c: ['Sonnenstrahl', 'Mittagssonne', 'Langer Tag', 'Tag ohne Nacht'],
+    a: ['Roter Schein', 'Blutlicht', 'Rote Sonne', 'Sonne der Schlacht']
+  },
+  /* Blitz: springt über */
+  z: {
+    f: ['Zündfunke', 'Funkenregen', 'Brandblitze', 'Flammengewitter'],
+    i: ['Hagelkorn', 'Eisblitz', 'Hagelwetter', 'Wintergewitter'],
+    b: ['Wetterstrahl', 'Sturmblitz', 'Sturmgewitter', 'Orkan der Blitze'],
+    r: ['Erdblitz', 'Kugelblitz', 'Felsspalter', 'Bergdonner'],
+    d: ['Schwarzer Funke', 'Nachtblitz', 'Gewitterwand', 'Schwarzes Wetter'],
+    l: [null, 'Grellblitz', 'Gleißender Schlag', 'Tausend Blitze'],
+    y: ['Lebensfunke', 'Herzschlag', 'Frühlingsgewitter', 'Gewitterregen'],
+    x: ['Todesfunke', 'Totenzucken', 'Leichenblitze', 'Himmel der Toten'],
+    g: ['Geisterfunke', 'Spukblitz', 'Geistergewitter', 'Donner der Ahnen'],
+    t: ['Fangblitz', 'Blitzstrudel', 'Mahlender Donner', 'Donnerschlund'],
+    v: ['Stummer Blitz', 'Bannblitz', 'Lautloses Gewitter', 'Donner aus dem Nichts'],
+    c: ['Geistesblitz', 'Sturmlauf', 'Gewitterfront', 'Zeitgewitter'],
+    a: ['Blutfunke', 'Roter Blitz', 'Blutgewitter', 'Roter Himmel']
+  },
+  /* Leben: Heilen (eigene) */
+  y: {
+    f: ['Herdwärme', 'Lagerfeuer', 'Hochsommer', 'Sonnwendfeuer'],
+    i: ['Quellwasser', 'Heilquelle', 'Landregen', 'Brunnen des Lebens'],
+    b: ['Atemzug', 'Frühlingsluft', 'Frühlingswind', 'Wind über den Feldern'],
+    r: ['Moosbett', 'Heilerde', 'Ackerkrume', 'Mutter Erde'],
+    d: ['Nachtruhe', 'Heilschlaf', 'Tiefer Schlaf', 'Schlaf der Bäume'],
+    l: [null, 'Sonnensegen', 'Lichtquell', 'Gnade des Himmels'],
+    z: [null, 'Weckruf', 'Neuer Mut', 'Funke des Lebens'],
+    g: ['Seelentrost', 'Ahnensegen', 'Geist der Wälder', 'Seelenheil'],
+    t: ['Wurzeltrunk', 'Tiefe Wurzeln', 'Grundwasser', 'Weltenwurzel'],
+    v: ['Reinigung', 'Läuterung', 'Klarer Geist', 'Erlösung'],
+    c: ['Zweiter Atem', 'Neue Kraft', 'Jungbrunnen', 'Ewiger Frühling'],
+    a: ['Wundschluss', 'Blutsbande', 'Starkes Herz', 'Herzblut']
+  },
+  /* Tod: Fluch */
+  x: {
+    f: ['Aschehauch', 'Pestfeuer', 'Brandseuche', 'Asche und Staub'],
+    i: ['Kalter Hauch', 'Fieberfrost', 'Schüttelfrost', 'Großer Frost'],
+    b: ['Miasma', 'Fauler Atem', 'Fliegenschwarm', 'Schwarzer Tod'],
+    r: ['Grabstaub', 'Moderboden', 'Leichenfeld', 'Verdorrtes Land'],
+    d: ['Böser Blick', 'Schwarzer Fluch', 'Unheil', 'Fluch der Väter'],
+    l: [null, 'Letztes Licht', 'Sterbende Sonne', 'Dunkler Mittag'],
+    z: [null, 'Stilles Herz', 'Totenblitz', 'Letztes Gewitter'],
+    g: ['Seelenfraß', 'Totenklage', 'Gespensterzug', 'Heer der Toten'],
+    t: ['Fäulnis', 'Sumpffieber', 'Pestgrube', 'Massengrab'],
+    v: ['Auszehrung', 'Verfall', 'Verwesung', 'Staub zu Staub'],
+    c: ['Welke', 'Altern', 'Zahn der Zeit', 'Ende aller Tage'],
+    a: ['Blutfluch', 'Blutsiechtum', 'Ausbluten', 'Rote Pest']
+  },
+  /* Geist: Spuk, erschwerte Mutprobe */
+  g: {
+    f: ['Spukfeuer', 'Feuergeister', 'Brennende Seelen', 'Hexenfeuer'],
+    i: ['Kalter Finger', 'Eisgeist', 'Weiße Frau', 'Winterspuk'],
+    b: ['Flüstern', 'Heulende Stimmen', 'Totenheulen', 'Wilder Spuk'],
+    r: ['Klopfen', 'Poltergeist', 'Hügelgeister', 'Ahnenheer'],
+    d: ['Schattenhand', 'Nachtgespenst', 'Dunkle Gestalten', 'Schattenreich'],
+    l: [null, 'Engelsschein', 'Heilige Erscheinung', 'Chor der Seligen'],
+    z: [null, 'Gespensterlicht', 'Geisterblitz', 'Donnernde Ahnen'],
+    y: [null, 'Ahnenruf', 'Hüter des Hains', 'Erwachte Wälder'],
+    x: [null, 'Totenruf', 'Wiedergänger', 'Nacht der Wiedergänger'],
+    t: ['Wasserleiche', 'Moorlicht', 'Ertrunkene', 'Die Versunkenen'],
+    v: [null, 'Leere Augen', 'Seelenlos', 'Großes Vergessen'],
+    c: ['Vorahnung', 'Zweites Gesicht', 'Prophezeiung', 'Weissagung'],
+    a: ['Rachegeist', 'Blutschuld', 'Blutrache', 'Rache der Erschlagenen']
+  },
+  /* Tiefe: Sog */
+  t: {
+    f: ['Glutgrube', 'Feuerschlund', 'Vulkanschlot', 'Feuer der Tiefe'],
+    i: ['Tiefes Wasser', 'Wasserstrudel', 'Sturmflut', 'Meeresgrund'],
+    b: ['Sogloch', 'Sogwind', 'Windschlund', 'Himmelsschlund'],
+    r: ['Fallgrube', 'Erdtrichter', 'Einsturz', 'Verschlungenes Land'],
+    d: ['Brackwasser', 'Dunkler Grund', 'Schwarzer Schlund', 'Lichtloses Meer'],
+    l: [null, 'Leuchtende Tiefe', 'Perlengrund', 'Versunkene Sonne'],
+    z: [null, 'Tiefendonner', 'Wetterschlund', 'Grollende Tiefe'],
+    y: [null, 'Wurzelgrund', 'Lebendiger Sumpf', 'Urschlamm'],
+    x: [null, 'Moorleiche', 'Totes Wasser', 'Gräber der Tiefe'],
+    g: [null, 'Brunnengeist', 'Rufende Tiefe', 'Sirenengesang'],
+    v: ['Hohlraum', 'Leerer Brunnen', 'Grundlos', 'Loch in der Welt'],
+    c: ['Strömung', 'Gezeiten', 'Springflut', 'Ebbe und Flut'],
+    a: ['Blutsog', 'Aderlass', 'Blutstrudel', 'Blutsee']
+  },
+  /* Leere: Bann */
+  v: {
+    f: ['Löschwort', 'Aschebann', 'Kalte Asche', 'Verbrannte Welt'],
+    i: ['Eisstille', 'Stilles Wasser', 'Toter See', 'Ewige Stille'],
+    b: ['Windstille', 'Atemnot', 'Flaute', 'Stiller Himmel'],
+    r: ['Staubwort', 'Zerfall', 'Wüste', 'Leeres Land'],
+    d: ['Schattenwort', 'Verdunkelung', 'Sternenfraß', 'Leere Nacht'],
+    l: [null, 'Blasses Licht', 'Verblassen', 'Weißes Schweigen'],
+    z: [null, 'Gebannter Blitz', 'Toter Himmel', 'Schweigender Donner'],
+    y: [null, 'Kahlschlag', 'Verdorren', 'Welkes Land'],
+    x: [null, 'Totenstille', 'Grabesruhe', 'Ewige Ruhe'],
+    g: [null, 'Seelenbann', 'Geisterbann', 'Austreibung'],
+    t: [null, 'Ausgeschöpft', 'Trockener Brunnen', 'Leerer Abgrund'],
+    a: ['Blutbann', 'Blutleere', 'Bleiche Adern', 'Blutlos']
+  },
+  /* Zeit: Eile (eigene) */
+  c: {
+    f: ['Zündschnur', 'Feuereifer', 'Fieberlauf', 'Kometenlauf'],
+    i: ['Bachlauf', 'Wildwasser', 'Stromschnelle', 'Fluss der Zeit'],
+    b: ['Windeseile', 'Federleicht', 'Sturmschritt', 'Flug der Jahre'],
+    r: ['Fester Schritt', 'Eilmarsch', 'Gewaltmarsch', 'Lauf der Zeitalter'],
+    d: ['Nachtmarsch', 'Schattensprung', 'Dämmerlauf', 'Mitternacht'],
+    l: [null, 'Morgengrauen', 'Erster Hahnenschrei', 'Tagesanbruch'],
+    z: [null, 'Blitzesschnelle', 'Donnerhall', 'Wettlauf mit dem Sturm'],
+    y: [null, 'Frische Beine', 'Jugendkraft', 'Zweite Jugend'],
+    x: [null, 'Galgenfrist', 'Letzte Stunde', 'Totentanz der Stunden'],
+    g: [null, 'Ahnenschritt', 'Geisterschritt', 'Lauf der Ahnen'],
+    t: [null, 'Sanduhr', 'Rinnender Sand', 'Ewiger Strom'],
+    a: ['Herzrasen', 'Pulsschlag', 'Berserkergang', 'Rote Stunde']
+  },
+  /* Blut: Rausch (eigene) */
+  a: {
+    f: ['Heißes Blut', 'Feuertaufe', 'Kampfesglut', 'Brennende Herzen'],
+    i: ['Kaltblut', 'Eiserner Wille', 'Stille Wut', 'Kalte Rache'],
+    b: ['Schlachtruf', 'Kriegshorn', 'Kriegsgeschrei', 'Sturmangriff'],
+    r: ['Standhaft', 'Eisenblut', 'Steinherz', 'Blut der Berge'],
+    d: ['Nachtblut', 'Wolfsblut', 'Mondsucht', 'Tier im Blut'],
+    l: [null, 'Heiliger Zorn', 'Glaubenseifer', 'Zorn der Gerechten'],
+    z: [null, 'Kampfesrausch', 'Donnerherz', 'Sturm im Blut'],
+    y: [null, null, 'Lebenssaft', 'Heiliges Blut'],
+    x: [null, 'Todesmut', 'Todesverachtung', 'Letztes Gefecht'],
+    g: [null, 'Ruf der Väter', 'Ahnenzorn', 'Kriegsgeister'],
+    t: [null, 'Blutgier', 'Tiefer Hass', 'Bodenlose Wut'],
+    v: [null, 'Kalte Wut', 'Leerer Blick', 'Taub vor Zorn'],
+    c: [null, 'Kampfeseile', 'Sturmlauf der Klingen', 'Blutige Stunde']
+  }
+};
+
+/* Name zu Kern, Beistein, Größe (2–5) oder null */
+const mgSpruchN = (kern, bei, gr) => (MSPRUCH[kern] && MSPRUCH[kern][bei] && MSPRUCH[kern][bei][Math.min(5, gr) - 2]) || null;
+
 /* Autobattler · Magie: eigener Reiter neben der Alchemie (Florens, 12.12., 00:07: „Ich hätte gerne, dass Magie ein eigener
    Reiter ist, neben schmieden/Alchemie. Dabei werden aus arkanum Wesen oder Schriftrollen. Tränke bleiben bei Alchemie.
    Dafür mehr Wesen und sprüche. Hier zählt die Exakte Kombi der Steine. Auch fehlschlag möglich. Viele viele kombis“;
@@ -19392,33 +19630,33 @@ const MGART = { s: 'Spruchrolle', r: 'Bannstein' };
    fx = Wirkung auf ein Ziel (21-magie-wirken.js MGFX), t = Text der Wirkung (v = Stärke) */
 const MKERN = {
   f: { ziel: 'feind', dmg: 1, fx: 'brand', t: v => `sie brennen 3 Züge (${Math.max(1, Math.round(v / 3))} je Zug)`,
-    namen: [['Feuerpfeil', 'm'], ['Flammenstoß', 'm'], ['Feuerkreis', 'm'], ['Feuersturm', 'm'], ['Feuerwalze', 'f']] },
+    namen: [['Feuerpfeil', 'm'], ['Flammenstoß', 'm'], ['Flammenring', 'm'], ['Feuersbrunst', 'f'], ['Feuerwalze', 'f']] },
   i: { ziel: 'feind', dmg: 0.7, fx: 'frost', t: () => 'sie erstarren 2 s',
-    namen: [['Frostdorn', 'm'], ['Kältestoß', 'm'], ['Frostkreis', 'm'], ['Wintersturm', 'm'], ['Ewiges Eis', 'n']] },
+    namen: [['Frostdorn', 'm'], ['Eishauch', 'm'], ['Frostring', 'm'], ['Wintersturm', 'm'], ['Ewiges Eis', 'n']] },
   b: { ziel: 'feind', dmg: 0.6, fx: 'weit', t: () => 'der Wind trägt den Spruch weiter (Umkreis +40 %)',
     namen: [['Windklinge', 'f'], ['Böe', 'f'], ['Wirbel', 'm'], ['Orkan', 'm'], ['Himmelssturm', 'm']] },
   r: { ziel: 'feind', dmg: 0.8, fx: 'fessel', t: () => 'sie können 3 s nicht laufen',
     namen: [['Steinsplitter', 'm'], ['Erdstoß', 'm'], ['Felsenring', 'm'], ['Erdbeben', 'n'], ['Bergsturz', 'm']] },
   d: { ziel: 'feind', dmg: 0.5, fx: 'furcht', t: () => 'sie müssen eine Mutprobe bestehen',
-    namen: [['Schattenpfeil', 'm'], ['Schattenstoß', 'm'], ['Schattenkreis', 'm'], ['Finsternis', 'f'], ['Ewige Nacht', 'f']] },
+    namen: [['Schattenpfeil', 'm'], ['Schattenschlag', 'm'], ['Schattenring', 'm'], ['Finsternis', 'f'], ['Ewige Nacht', 'f']] },
   l: { ziel: 'feind', dmg: 0.7, fx: 'blend', t: () => 'sie machen 4 s lang 30 % weniger Schaden',
-    namen: [['Lichtstrahl', 'm'], ['Blendstoß', 'm'], ['Lichtkreis', 'm'], ['Sonnensturm', 'm'], ['Zweite Sonne', 'f']] },
+    namen: [['Lichtstrahl', 'm'], ['Blendlicht', 'n'], ['Strahlenkranz', 'm'], ['Sonnensturm', 'm'], ['Zweite Sonne', 'f']] },
   z: { ziel: 'feind', dmg: 1, fx: 'kette', t: () => 'der Blitz springt auf zwei weitere Feinde über',
-    namen: [['Blitzschlag', 'm'], ['Donnerstoß', 'm'], ['Blitzkreis', 'm'], ['Gewitter', 'n'], ['Himmelszorn', 'm']] },
+    namen: [['Blitzschlag', 'm'], ['Donnerschlag', 'm'], ['Blitzkranz', 'm'], ['Gewitter', 'n'], ['Himmelszorn', 'm']] },
   y: { ziel: 'eigen', dmg: 0, fx: 'heil', t: v => `sie heilen um ${mgHeil(v)} % ihrer LP`,
-    namen: [['Heilhauch', 'm'], ['Lebensstoß', 'm'], ['Lebenskreis', 'm'], ['Frühlingssturm', 'm'], ['Quell des Lebens', 'm']] },
+    namen: [['Heilhauch', 'm'], ['Heilende Hände', 'f'], ['Segenskreis', 'm'], ['Frühlingssturm', 'm'], ['Quell des Lebens', 'm']] },
   x: { ziel: 'feind', dmg: 0, fx: 'fluch', t: v => `sie verlieren 6 s lang jeden Zug ${Math.max(1, Math.round(v / 4))} LP`,
-    namen: [['Todeshauch', 'm'], ['Siechtum', 'n'], ['Todeskreis', 'm'], ['Seuchensturm', 'm'], ['Großes Sterben', 'n']] },
+    namen: [['Todeshauch', 'm'], ['Siechtum', 'n'], ['Totentanz', 'm'], ['Seuchensturm', 'm'], ['Großes Sterben', 'n']] },
   g: { ziel: 'feind', dmg: 0, fx: 'spuk', t: v => `sie müssen eine Mutprobe bestehen, um ${1 + Math.round(v / 10)} erschwert`,
-    namen: [['Geisterruf', 'm'], ['Spukstoß', 'm'], ['Geisterkreis', 'm'], ['Geistersturm', 'm'], ['Wilde Jagd', 'f']] },
+    namen: [['Geisterruf', 'm'], ['Schreckgespenst', 'n'], ['Geisterreigen', 'm'], ['Geistersturm', 'm'], ['Geisterheer', 'n']] },
   t: { ziel: 'feind', dmg: 0.9, fx: 'sog', t: () => 'sie stecken 2 s fest',
-    namen: [['Tiefensog', 'm'], ['Sogstoß', 'm'], ['Strudel', 'm'], ['Mahlstrom', 'm'], ['Schlund', 'm']] },
+    namen: [['Tiefensog', 'm'], ['Untiefe', 'f'], ['Strudel', 'm'], ['Mahlstrom', 'm'], ['Schlund', 'm']] },
   v: { ziel: 'feind', dmg: 0.3, fx: 'bann', t: () => 'sie verlieren alle Fähigkeiten aus Gegenständen und Steinen und machen 6 s lang 25 % weniger Schaden',
-    namen: [['Bannwort', 'n'], ['Leerenstoß', 'm'], ['Bannkreis', 'm'], ['Leerensturm', 'm'], ['Großes Nichts', 'n']] },
+    namen: [['Bannwort', 'n'], ['Bannspruch', 'm'], ['Bannkreis', 'm'], ['Weltenbann', 'm'], ['Großes Nichts', 'n']] },
   c: { ziel: 'eigen', dmg: 0, fx: 'eile', t: () => 'sie sind 6 s lang 30 % schneller',
-    namen: [['Eilwort', 'n'], ['Stundenhauch', 'm'], ['Stundenkreis', 'm'], ['Zeitsturm', 'm'], ['Zeitenwende', 'f']] },
+    namen: [['Eilwort', 'n'], ['Flinke Füße', 'f'], ['Stundenglas', 'n'], ['Zeitsturm', 'm'], ['Zeitenwende', 'f']] },
   a: { ziel: 'eigen', dmg: 0, fx: 'rausch', t: v => `sie bekommen 8 s lang +${Math.max(1, Math.round(v / 5))} Angriff; der Zauberer zahlt 5 % seiner LP`,
-    namen: [['Blutwort', 'n'], ['Blutstoß', 'm'], ['Blutkreis', 'm'], ['Blutrausch', 'm'], ['Blutmond', 'm']] }
+    namen: [['Blutwort', 'n'], ['Blutdurst', 'm'], ['Blutzirkel', 'm'], ['Blutwut', 'f'], ['Blutmond', 'm']] }
 };
 /* Heilung in Prozent aus der Stärke */
 const mgHeil = v => Math.min(45, Math.round(v * 0.8));
@@ -19519,12 +19757,12 @@ const mgId = (mode, wq, es) =>
     .sort()
     .join('')}`;
 
-/* Name eines Spruchs: Kern nach Größe, Beiwort des zweiten Steins (Mehrwort-Namen: Beiname) */
+/* Name eines Spruchs: mit Beistein eigener Name je Kern, Beistein und Größe (MSPRUCH, 18-magie-namen.js),
+   ohne Beistein der Name des Kerns nach Größe */
 function mgName(W) {
   if (W.art === 'meister') return mgMeisterN(W.k);
   if (W.art === 'wesen') return `Bannstein: ${U[W.t].n}`;
-  const [base, g] = MKERN[W.kern].namen[Math.min(5, W.gr) - 1];
-  return W.bei ? (base.includes(' ') ? nameMod(base, g, [undefined, W.bei]) : nameMod(base, g, [W.bei])) : base;
+  return (W.bei && mgSpruchN(W.kern, W.bei, W.gr)) || MKERN[W.kern].namen[Math.min(5, W.gr) - 1][0];
 }
 
 /* Eintrag in RELI/RS (einmal je Kennung; Fehlschläge haben keinen) */
