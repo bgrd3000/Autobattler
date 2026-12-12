@@ -8,7 +8,10 @@
      id    fester Name des Objekts auf dieser Karte (bleibt beim Teil-Neumalen gleich → Sprite bleibt stehen),
      bild  Schlüssel des Bildes aus stehBild(…) (gleiche Bilder teilen sich eine Stelle im Bildblatt),
      x, y  Fußpunkt in Spielschritten, k Maßstab (1 = STEH.px Bildpunkte je Schritt),
-     box   [links, rechts, oben] in Schritten relativ zum Fuß, ab wann eine Einheit „dahinter“ steht (sonst Bildmaße).
+     box   [links, rechts, oben] in Schritten relativ zum Fuß, ab wann eine Einheit „dahinter“ steht (sonst Bildmaße),
+     platt Bild, wenn eine Armee darüber gezogen ist (Sträucher, Marktstände, Zäune …; Florens 12.12.: „Bedenken, dass
+           manches plattgedrückt wird, wenn die Armee drüber zieht“), tritt Halbmesser in Schritten dafür (0,6).
+           Plattgedrücktes liegt unter den Figuren und bleibt so bis zur nächsten Schlacht (STEH.platt).
    Bilder: stehBild(key, b, h, fx, fy, malen) – malen(ImageData) zeichnet Bildpunkt für Bildpunkt, fx/fy = Fußpunkt.
    Alle Bilder einer Karte kommen in ein Bildblatt (eine Textur, ein Zeichenaufruf für viele Bäume).
    Ohne Grafik-Engine (oder ausgeschaltet: stehToggle() in der Konsole) bleibt alles flach wie bisher.
@@ -25,6 +28,7 @@ const STEH = {
   grid: null,
   last: 0,
   flach: false /* letztes Malen war flach (Bühne noch nicht bereit) → neu malen, sobald sie steht */,
+  platt: new Set() /* ids plattgedrückter Objekte in dieser Schlacht */,
   gross: 1.5 /* Florens 12.12.: „1.5 fach“ – Größe der stehenden Objekte gegenüber echt (Bäume, Häuser, Gebäude); stehGross(g) zum Ausprobieren */
 };
 STEH.on = (() => {
@@ -130,6 +134,29 @@ function stehBild(key, b, h, fx, fy, malen) {
   STEH.B.set(key, { F, fx, fy });
   return key;
 }
+/* Plattgedrückte Fassung eines Bildes: umgekippt (nach rechts geneigt, auf ein Drittel der Höhe gestaucht), dunkler
+   und zerrissen (einzelne Bildpunkte fehlen). Für alles, was die Armee niedertrampelt – eigene Bilder gehen auch. */
+function stehPlattBild(key) {
+  const k2 = key + '|platt',
+    Q = STEH.B.get(key);
+  if (STEH.B.has(k2) || !Q) return k2;
+  const { F, fx, fy } = Q,
+    hoch = Math.max(1, fy),
+    nh = Math.ceil(hoch * 0.3) + 3,
+    nb = F.b + Math.ceil(hoch * 0.4) + 2;
+  return stehBild(k2, nb, nh, fx, nh - 2, G => {
+    for (let y = 0; y < F.h; y++)
+      for (let x = 0; x < F.b; x++) {
+        const o = (y * F.b + x) * 4;
+        if (!F.D[o + 3] || stehZ(x, y, 77) < 0.14) continue;
+        const up = fy - y,
+          X = x + up * 0.38,
+          Y = nh - 2 - up * 0.28;
+        G.set(X, Y, [F.D[o] * 0.74, F.D[o + 1] * 0.72, F.D[o + 2] * 0.7]);
+      }
+    G.rand([30, 24, 18], 140, true);
+  });
+}
 
 /* ---------- Bildblatt: alle Bilder einer Karte in einer Textur ---------- */
 function stehBlatt(keys) {
@@ -208,13 +235,11 @@ function stehSync(R) {
       console.warn('Faux-3D: Quelle ' + k + ' fehlgeschlagen', e);
     }
   }
-  const BL = stehBlatt(O.map(o => o.bild)),
+  const BL = stehBlatt(O.flatMap(o => (o.platt ? [o.bild, o.platt] : [o.bild]))),
     neu = BL !== STEH.aktiv,
     seen = new Set();
   for (const o of O) {
     seen.add(o.id);
-    const B = STEH.B.get(o.bild),
-      k = (o.k || 1) / STEH.px;
     let e = STEH.S.get(o.id);
     if (e && !neu && e.o.bild === o.bild && e.o.x === o.x && e.o.y === o.y && e.o.k === o.k) continue;
     if (!e) {
@@ -224,17 +249,8 @@ function stehSync(R) {
       e = { sp, ziel: 1 };
       STEH.S.set(o.id, e);
     }
-    const sp = e.sp;
-    sp.texture = BL.T.get(o.bild);
-    sp.anchor.set(B.fx / B.F.b, B.fy / B.F.h);
-    sp.scale.set(k);
-    sp.x = o.x;
-    sp.y = o.y;
-    sp.zIndex = Math.round(o.y * 8);
     e.o = o;
-    /* Verdeckungsfeld in Schritten: [x0, x1, y0] (oben), unten = Fuß */
-    const bx = o.box || [-B.fx * k, (B.F.b - B.fx) * k, -B.fy * k];
-    e.box = [o.x + bx[0], o.x + bx[1], o.y + bx[2]];
+    stehZeigen(e, BL);
   }
   for (const [id, e] of STEH.S)
     if (!seen.has(id)) {
@@ -250,6 +266,46 @@ function stehSync(R) {
     BL.alt = null;
   }
   stehTicker();
+}
+
+/* Bild, Lage, Tiefe und Verdeckungsfeld eines Objekts setzen (stehend oder plattgedrückt) */
+function stehZeigen(e, BL) {
+  const o = e.o,
+    flach = !!o.platt && STEH.platt.has(o.id),
+    bild = flach ? o.platt : o.bild,
+    B = STEH.B.get(bild),
+    k = (o.k || 1) / STEH.px,
+    sp = e.sp;
+  sp.texture = BL.T.get(bild);
+  sp.anchor.set(B.fx / B.F.b, B.fy / B.F.h);
+  sp.scale.set(k);
+  sp.x = o.x;
+  sp.y = o.y;
+  /* plattgedrückt: unter allen Figuren */
+  sp.zIndex = flach ? -100000 + Math.round(o.y * 8) : Math.round(o.y * 8);
+  /* Verdeckungsfeld in Schritten: [x0, x1, y0] (oben), unten = Fuß; platt: nichts mehr zu verdecken */
+  const bx = flach ? [0, 0, 0] : o.box || [-B.fx * k, (B.F.b - B.fx) * k, -B.fy * k];
+  e.box = [o.x + bx[0], o.x + bx[1], o.y + bx[2]];
+}
+/* Eine Armee zieht darüber: Objekt plattdrücken (bleibt bis zur nächsten Schlacht) */
+function stehPlatt(e) {
+  STEH.platt.add(e.o.id);
+  stehZeigen(e, STEH.aktiv);
+  e.ziel = 1;
+  e.sp.alpha = 1;
+  STEH.wechsel.delete(e);
+  STEH.neuEimer = true;
+}
+/* Steht eine Figur auf dem Objekt? (Fußpunkt-Raster G wie in stehPruefen) */
+function stehGetreten(e, G, W, H) {
+  const r = e.o.tritt || 0.6,
+    { x, y } = e.o;
+  for (let yy = Math.max(0, (y - r) | 0); yy <= Math.min(H - 1, (y + r) | 0); yy++)
+    for (let xx = Math.max(0, (x - r) | 0); xx <= Math.min(W - 1, (x + r) | 0); xx++) {
+      const v = G[yy * W + xx];
+      if (v >= 0 && Math.abs(v - y) <= r + 0.5) return true;
+    }
+  return false;
 }
 
 /* ---------- Verdeckung: steht eine Einheit dahinter, wird das Objekt durchsichtig ---------- */
@@ -315,8 +371,10 @@ function stehPruefen() {
   /* nur Objekte in belegten Feldern genau prüfen; alle anderen werden wieder voll sichtbar */
   const pruef = new Set();
   if (STEH.eimer) for (const k of belegt) for (const e of STEH.eimer.get(k) || []) pruef.add(e);
+  const schlacht = typeof S !== 'undefined' && S && S.phase === 'battle';
   for (const e of STEH.S.values()) {
     let hinter = false;
+    if (schlacht && e.o.platt && pruef.has(e) && !STEH.platt.has(e.o.id) && stehGetreten(e, G, W, H)) stehPlatt(e);
     if (pruef.has(e)) {
       const [x0, x1, y0] = e.box,
         yf = e.o.y - 0.15,
@@ -340,10 +398,16 @@ function stehPruefen() {
       STEH.wechsel.add(e);
     }
   }
+  if (STEH.neuEimer) {
+    STEH.neuEimer = false;
+    stehEimer();
+  }
 }
 
 /* Nach jedem Malen (auch Teil-Neumalen: Brand, Krater) abgleichen. Das Ereignis 'paint' kommt nach gfxTerrain (39-gfx). */
-hookOn('paint', (cv, R) => {
+hookOn('paint', (cv, R, part) => {
+  /* neue Schlacht oder neues Feld: alles steht wieder */
+  if (!part) STEH.platt.clear();
   if (stehAn()) {
     STEH.flach = false;
     stehSync(R);

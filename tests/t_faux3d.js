@@ -84,4 +84,36 @@
   // Bäume stehen dort, wo der flache Wald sie malt
   const R6 = baked(mkMap(187));
   chk(taSammeln(R6, true).length === STEH.Q.find(q => q[0] === 'baeume')[1](R6).length, 'gleich viele Bäume wie im flachen Bild');
+
+  // Dorf (details-dorf-3d.js): Markt, Ware und Gärten stehen; was die Armee niedertrampeln kann, hat ein flacheres Plattbild
+  chk(Q.includes('dorf'), 'Dorf-Quelle angemeldet');
+  const Rd = baked(mkMap(6)),
+    town = townPlan(Rd),
+    Od = STEH.Q.find(q => q[0] === 'dorf')[1](Rd),
+    platt = Od.concat(STEH.Q.find(q => q[0] === 'baeume')[1](R6)).filter(o => o.platt);
+  chk(Od.some(o => o.id.startsWith('dstand')) && Od.some(o => o.id.startsWith('dzaun')), 'Dorf 6: Stände und Gartenzäune (' + Od.length + ' Dinge)');
+  chk(
+    platt.length > 20 && platt.every(o => STEH.B.has(o.platt) && STEH.B.get(o.platt).F.h < STEH.B.get(o.bild).F.h && o.tritt > 0),
+    'Plattbilder vorhanden und niedriger (' + platt.length + ')'
+  );
+  const Gd = dorf3Gaerten(Rd, town),
+    imDorf = (x, y) => Rd.ter[ci(x, y)] === TC.village,
+    stoss = Gd.filter(b =>
+      town.houses.some(([x, y]) => {
+        const m = h3Mass(x, y, Rd.bio || 'gras');
+        return Math.abs(x - b.x) < m.w / 2 + b.w / 2 && Math.abs(y - b.y) < m.d / 2 + b.d / 2;
+      })
+    );
+  chk(Gd.length > 0 && !stoss.length && Gd.every(b => imDorf(b.x - b.w / 2, b.y - b.d / 2) && imDorf(b.x + b.w / 2, b.y + b.d / 2)), 'Gärten im Dorf, nicht auf Häusern (' + Gd.length + ')');
+  // Trampeln: eine Figur auf dem Fuß zählt, eine weit weg nicht
+  const W = 20,
+    Hh = 20,
+    Gr = new Float32Array(W * Hh).fill(-1),
+    e = { o: { x: 10, y: 10, tritt: 0.6 } };
+  chk(!stehGetreten(e, Gr, W, Hh), 'ohne Figur nicht getreten');
+  Gr[10 * W + 10] = 10.2;
+  chk(stehGetreten(e, Gr, W, Hh), 'Figur auf dem Fuß tritt es platt');
+  Gr[10 * W + 10] = -1;
+  Gr[2 * W + 10] = 2.5;
+  chk(!stehGetreten(e, Gr, W, Hh), 'Figur weit dahinter tritt nichts');
 }

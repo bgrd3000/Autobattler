@@ -144,16 +144,34 @@ function taSammeln(R, alle) {
     }
     return n / 8;
   };
-  /* Bäume sammeln: Raster 1,9 Schritte mit Versatz; Büsche knapp außerhalb des Waldrands */
-  for (let y = 1.4; y < GH; y += 2.8) if (!rowOut(y))
-    for (let x = 1.4; x < GW; x += 2.8) {
-      const jx = x + (J(x, y, 4) - 0.5) * 2.2,
-        jy = y + (J(y, x, 4) - 0.5) * 2.2;
+  /* Stehende Bäume (Faux-3D) sind STEH.gross-mal so groß: Raster und Versatz wachsen halb so stark mit (Wald bleibt dicht)
+     bleibt, und Randbäume werden so weit verkleinert, dass ihre Krone nicht über den Waldrand hinausragt */
+  const G = typeof stehAn === 'function' && stehAn() ? STEH.gross : 1,
+    D = 2.8 * (1 + (G - 1) * 0.5),
+    /* Platz zum Waldrand: kleinster Abstand (in Schritten, bis max) zu einer Nicht-Wald-Stelle links, rechts, unten */
+    platz = (x, y, max) => {
+      for (let d = 0.5; d <= max; d += 0.5) if (!isF(x - d, y) || !isF(x + d, y) || !isF(x, y + d * 0.5)) return d;
+      return max;
+    };
+  /* Bäume sammeln: Raster mit Versatz; Büsche knapp außerhalb des Waldrands */
+  for (let y = 1.4; y < GH; y += D) if (!rowOut(y))
+    for (let x = 1.4; x < GW; x += D) {
+      const jx = x + (J(x, y, 4) - 0.5) * 2.2 * G,
+        jy = y + (J(y, x, 4) - 0.5) * 2.2 * G;
       if (out(jx, jy)) continue;
       if (isF(jx, jy)) {
         const dp = depth(jx, jy),
-          sp = R.dead && R.dead[ci(jx, jy)] ? TA_DEAD : taPick(L, J(x, y, 5)),
-          s = (1.3 + dp * 0.8 + J(y, x, 6) * 0.7) * (sp.k === 'birke' ? 0.7 : 1);
+          sp = R.dead && R.dead[ci(jx, jy)] ? TA_DEAD : taPick(L, J(x, y, 5));
+        let s = (1.3 + dp * 0.8 + J(y, x, 6) * 0.7) * (sp.k === 'birke' ? 0.7 : 1);
+        if (G !== 1) {
+          /* Krone (Halbmesser ≈ s · G) höchstens 30 % über den Rand; zu kleine Randbäume werden Büsche */
+          const p = platz(jx, jy, s * G);
+          if (p < s * G * 0.7) s = (p / 0.7) / G;
+          if (s < 0.9) {
+            T.push({ x: jx, y: jy, s: 0.8 + J(x, y, 10) * 0.3, sp: { k: 'busch' }, c: L[0].c[0], r: J(y, x, 8) });
+            continue;
+          }
+        }
         T.push({ x: jx, y: jy, s, sp, c: sp.c[(J(x, y, 7) * sp.c.length) | 0], r: J(x, y, 8) });
       } else if (
         R.ter[ci(jx, jy)] === TC.plain &&

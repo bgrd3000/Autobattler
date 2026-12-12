@@ -278,12 +278,10 @@ regSteh('baeume', R => {
     const k = B3_ART[t.sp.k] ? t.sp.k : 'laub',
       v = Math.floor(t.r * B3.abw) % B3.abw,
       ref = k === 'busch' ? 0.5 : 1;
-    return {
-      id: 'b' + t.x.toFixed(2) + ',' + t.y.toFixed(2),
-      bild: b3Bild(k, t.c, v, snowy || !!t.sp.snow),
-      x: t.x,
-      y: t.y,
-      k: t.s / (B3.ref * ref)
-    };
+    const bild = b3Bild(k, t.c, v, snowy || !!t.sp.snow),
+      o = { id: 'b' + t.x.toFixed(2) + ',' + t.y.toFixed(2), bild, x: t.x, y: t.y, k: t.s / (B3.ref * ref) };
+    /* Büsche werden niedergetrampelt, wenn eine Armee darüber zieht */
+    if (k === 'busch') Object.assign(o, { platt: stehPlattBild(bild), tritt: t.s * STEH.gross * 0.6 });
+    return o;
   });
 });

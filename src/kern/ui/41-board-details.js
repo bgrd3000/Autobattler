@@ -3,7 +3,9 @@
    tiefen Wasser, Ackerfurchen und Garben, Gärten und Zäune im Dorf, Säulenstümpfe in Ruinen, verkohlte Stümpfe
    und Glut in der Asche, Unterholz im Wald. Alles aus festen Zufallswerten je Ort – jede Karte sieht immer gleich aus. */
 function paintDetail(g, R, PX) {
-  const J = (a, b) => hsh((a * 17) | 0, (b * 29) | 0),
+  /* Faux-3D: Häuser stehen auf der Bühne (41-haeuser-3d.js) – keine flachen Dachreste, Gärten legt paintDeco an die Häuser */
+  const steh = typeof stehAn === 'function' && stehAn(),
+    J = (a, b) => hsh((a * 17) | 0, (b * 29) | 0),
     T = (x, y) => (R.dep[ci(x, y)] > 0.15 ? -1 : R.ter[ci(x, y)]),
     dot = (x, y, r, c) => {
       g.fillStyle = c;
@@ -134,7 +136,13 @@ function paintDetail(g, R, PX) {
           dot(jx - 0.1, jy - 0.1, 0.22, '#cfc8ba');
         }
       } else if (t === TC.village) {
-        if (r < 0.04) {
+        if (steh) {
+          /* nur Brunnen, Gärten kommen an die Häuser */
+          if (r > 0.99) {
+            dot(jx, jy, 0.42, '#6c6a66');
+            dot(jx, jy, 0.24, '#2c4a5a');
+          }
+        } else if (r < 0.04) {
           /* Gartenbeet mit Zaun */
           g.fillStyle = 'rgba(92,70,40,.55)';
           g.fillRect((jx - 0.9) * PX, (jy - 0.6) * PX, 1.8 * PX, 1.2 * PX);
@@ -155,8 +163,8 @@ function paintDetail(g, R, PX) {
       if (T(x, y) !== TC.field) continue;
       if (Math.abs(Math.sin(x * 2.1 + y * 0.5)) < 0.12) dot(x, y, 0.14, 'rgba(110,84,30,.55)');
     }
-  /* Dorf: Dachfirst und Schornstein auf den Häusern (gleiche Lagen wie in paintDeco) */
-  for (let y = 1.6; y < GH; y += 4) if (!paintRowOut(y))
+  /* Dorf: Dachfirst und Schornstein auf den Häusern (gleiche Lagen wie in paintDeco) – nur flach */
+  if (!steh) for (let y = 1.6; y < GH; y += 4) if (!paintRowOut(y))
     for (let x = 1.6; x < GW; x += 4) {
       if (paintOut(x, y)) continue;
       const Jd = (a, b) => hsh((a * 7) | 0, (b * 13) | 0),
@@ -486,7 +494,9 @@ function paintDeco(g, R, PX) {
     roof(0, 0, w, hh);
     g.restore();
   });
-  townMarket(g, town, PX);
+  /* Faux-3D: Markt, Ware und Gärten stehen auf der Bühne (details-dorf-3d.js), hier nur ihr Boden */
+  if (steh) dorf3Boden(g, R, town, PX);
+  else townMarket(g, town, PX);
   for (let y = 0.5; y < GH; y += 1.1) if (!paintRowOut(y))
     for (let x = 0.5; x < GW; x += 1.1) {
       if (paintOut(x, y)) continue;
