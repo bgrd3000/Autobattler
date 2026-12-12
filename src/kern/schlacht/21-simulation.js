@@ -61,6 +61,7 @@ const simKd = (us, s) => us.some(o => o.side === s && UB(o).king && o.hp <= 0),
   simAlive = (us, s) => CTX.mor[s] > 0 && us.some(o => o.side === s && o.hp > 0 && !UB(o).king);
 /* Bild eines Takts für die Wiedergabe und die Seitenleiste */
 function simSnap(us, ev) {
+  const sb = SICHT.on ? sichtBlocker(us.filter(o => o.hp > 0)) : null;
   return {
     t: CTX.t,
     us: us
@@ -103,6 +104,8 @@ function simSnap(us, ev) {
         au: UB(o).aura || o.raura || o.ban || (inChain(o, us) && chainOf(us, o.side).aura) ? 1 : 0,
         kt: inChain(o, us) ? 1 : 0,
         vr: UB(o).king ? visR(o) : visC(o),
+        /* Sichtfeld der eigenen Regimenter für die Nebelmaske (21-sichtlinien.js); nur wenn an */
+        sl: SICHT.on && o.side === 0 ? sichtStrahlen(o, sb) : undefined,
         n0: o.sg ? 0 : o.n0,
         ld: o.ld,
         atk: o.atk,

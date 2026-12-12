@@ -19,13 +19,16 @@ const aiantArt = u => {
 /* Gewicht eines Regiments (Stärke grob): Wert × Sterne */
 const aiantG = u => (U[u.t].val || 1) * (u.s || 1);
 
-/* ai: KI-Heer (Seite 1, oben), feind: Regimenter der anderen Seite mit pos (Seite 0, unten; absolute Lage), m: Karte.
+/* ai: KI-Heer (Seite 1, oben), feind: Regimenter der anderen Seite mit pos (Seite 0, unten; absolute Lage), m: Karte,
+   wx: Wetter (Nebel begrenzt die Sicht). Gezählt wird nur, wen die KI über Sichtlinien sieht.
    Gibt die Zahl der Tausche zurück und schreibt ai.antwort = [Text …] (für die Meldung). */
-function aiAntwort(ai, feind, m) {
+function aiAntwort(ai, feind, m, wx) {
   if (!AIANT.on || !ai || !ai.army) return 0;
-  if (isLat(m) && !LATF.on) return withFrame(m, () => aiAntwort(ai, feind, m));
+  if (isLat(m) && !LATF.on) return withFrame(m, () => aiAntwort(ai, feind, m, wx));
+  /* die KI antwortet nur auf das, was ihre aufgestellten Regimenter über Sichtlinien sehen (32-aufklaerung.js) */
+  const sieht = aufkSicht(ai.army, feind, m, wx === undefined ? S.wx : wx, 1);
   const R = m ? baked(m) : null,
-    F = (feind || []).filter(u => u && u.pos && U[u.t] && !isK(u)),
+    F = (feind || []).filter(u => u && u.pos && U[u.t] && !isK(u) && sieht.has(u.uid)),
     A = ai.army.filter(u => u.pos && !isK(u));
   if (!F.length || A.length < 2) return 0;
   /* Feind nach Art, mit Lage und Gewicht */

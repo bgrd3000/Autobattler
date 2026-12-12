@@ -60,3 +60,28 @@ function aufkLage() {
   const feind = aufkKI(S.opp);
   return { ich, feind, ichZuerst: aufkErster0(ich.v, feind.v, S.round, S.map ? S.map.i : 0) };
 }
+
+/* Sichtlinien beim Aufstellen (Florens, 12.12., 19:09: „Man sieht den Feind nur über Sichtlinie aufgestellter
+   Einheiten“): welche Regimenter der anderen Seite sieht Seite s mit ihren aufgestellten Regimentern? Gerechnet wie
+   im ersten Takt der Schlacht (computeV: Sichtlinien 21-sichtlinien.js mit Hügeln, Wald, Dorf, Regimentern, Verstecken,
+   Nebel). eigene/andere: Einheiten mit pos (absolute Lage, Seite 0 unten). Gibt die uids der gesehenen zurück.
+   Berührt den Zustand der Schlacht nicht (CTX und Regiment-Nummern werden zurückgesetzt). */
+function aufkSicht(eigene, andere, m, wx, s) {
+  if (m && isLat(m) && !LATF.on) return withFrame(m, () => aufkSicht(eigene, andere, m, wx, s));
+  const alt = CTX,
+    b0 = bid,
+    zu = (L, side) =>
+      (L || [])
+        .filter(u => u && u.pos && U[u.t])
+        .map(u => Object.assign(bu(u, side, null), { uid: u.uid }));
+  try {
+    CTX = simCtx(m, wx || 'klar', {});
+    const us = [...zu(eigene, s), ...zu(andere, 1 - s)];
+    CTX.us = us;
+    computeV(us);
+    return new Set(us.filter(o => o.side !== s && CTX.V[s].has(o.id)).map(o => o.uid));
+  } finally {
+    CTX = alt;
+    bid = b0;
+  }
+}

@@ -39,6 +39,7 @@ function seesO(w, o) {
   return true;
 }
 function computeV(us) {
+  if (SICHT.on) return sichtV(us); /* Sichtlinien statt Kegel (21-sichtlinien.js) */
   const al = us.filter(o => o.hp > 0);
   for (const s of [0, 1]) {
     const V = new Set(),

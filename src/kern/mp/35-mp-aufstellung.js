@@ -11,7 +11,7 @@ MPX.aufkErster0 = (a, b, r, mi) => aufkErster0(a, b, r, mi);
     if (AUFK.on && A && ai && ai.army) {
       const a = Math.max(0, Math.min(AUFK.max, Math.round(+A.aufk || 0))),
         b = aufkKI(ai, wx).v;
-      if (aufkErster0(a, b, S.round, map ? map.i : 0)) aiAntwort(ai, (A.us || []).filter(u => u && u.pos), map);
+      if (aufkErster0(a, b, S.round, map ? map.i : 0)) aiAntwort(ai, (A.us || []).filter(u => u && u.pos), map, wx);
     }
     return vs0.call(this, A, ai, map, wx, fev);
   };

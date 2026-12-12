@@ -1,21 +1,41 @@
 /* Autobattler · Oberfläche der abwechselnden Aufstellung (Florens, 12.12.; Regel kern/regeln/32-aufklaerung.js,
    Doc claude/aufstell-reihe.md):
-   - Stand der Feind zuerst, ist seine Hälfte beim Aufstellen offen: seine Regimenter stehen an ihren Plätzen
-     (arOffen, arFeindFig – 41-board.js zeichnet sie mit). Sonst bleibt der Nebel, darüber ein Hinweis (arBanner).
+   - Stand der Feind zuerst, ist seine Hälfte beim Aufstellen ohne Nebel; zu sehen sind die feindlichen Regimenter,
+     die eigene aufgestellte Regimenter über Sichtlinien sehen (aufkSicht, Florens 19:09: „Man sieht den Feind nur über
+     Sichtlinie aufgestellter Einheiten“) – arOffen, arFeindFig, 41-board.js zeichnet sie mit. Sonst bleibt der Nebel,
+     darüber ein Hinweis (arBanner).
    - Beim ersten Aufstellen der Runde sagt die Meldung, wer warum zuerst aufstellt (dpBar-Hülle).
    - Kundschafter sind überall klar gekennzeichnet (Florens: „Kundschafter müssen klar gekennzeichnet werden“):
      Zeichen 👁 an der Rolle (kundTag in roleTag, 43-rules.js), in der Heerliste (dpChipHTML-Hülle) und über dem
      Regiment auf der Karte (arKundSVG). */
 
-/* Feindliche Regimenter, deren Aufstellung man sieht – in eigener Lage (wie fielded()); [] = verdeckt */
-function arFeindListe() {
+/* Lage, wenn der Feind zuerst stand und seine Aufstellung bekannt ist (sonst null) */
+function arZweiter() {
   const L = AUFK.on && typeof dpOn === 'function' && dpOn() ? aufkLage() : null;
-  if (!L || L.ichZuerst) return [];
-  /* Mensch gegen Mensch: seine gemeldete Aufstellung (46-mp-aufstellung.js) */
+  return L && !L.ichZuerst && !L.warten ? L : null;
+}
+/* alle feindlichen Regimenter auf dem Feld (eigene Lage wie fielded()); Mensch gegen Mensch: seine gemeldete Aufstellung */
+function arFeindAlle(L) {
   if (L.feindUs) return L.feindUs;
   return (S.enemy || []).filter(u => u && u.pos && !(u.ev && u.ev.out));
 }
-const arOffen = () => arFeindListe().length > 0;
+/* davon die, die eigene aufgestellte Regimenter über Sichtlinien sehen (Florens, 12.12., 19:09). Zwischenspeicher:
+   neu gerechnet nur, wenn sich eine Lage ändert */
+const ARS = { key: '', ids: null };
+function arFeindListe() {
+  const L = arZweiter();
+  if (!L) return [];
+  const F = arFeindAlle(L),
+    E = fielded(),
+    key = [S.round, S.map && S.map.i, S.wx, ...E.map(u => `${u.uid}:${u.pos.x},${u.pos.y}`), '|', ...F.map(u => `${u.uid}:${u.pos.x},${u.pos.y}`)].join(';');
+  if (ARS.key !== key) {
+    ARS.key = key;
+    ARS.ids = aufkSicht(E, F, S.map, S.wx, 0);
+  }
+  return F.filter(u => ARS.ids.has(u.uid));
+}
+/* feindliche Hälfte ohne Nebel: der Feind stand zuerst (gesehen wird trotzdem nur über Sichtlinien) */
+const arOffen = () => !!arZweiter();
 
 /* Figuren des Feindes für drawLayer (gleicher Aufbau wie die eigenen in boardRender) */
 function arFeindFig(fo) {
@@ -61,7 +81,13 @@ function arBanner(lat) {
     zahl = `du ${L.ich.v} · ${L.feind ? L.feind.v : '?'} ${L.feindName || 'Feind'}`;
   if (L.ichZuerst) return t(-5, 'Verdeckt', 'gross') + t(0, 'Der Feind stellt nach dir auf') + t(4.5, 'Aufklärung ' + zahl);
   if (L.warten) return t(-5, 'Noch verdeckt', 'gross') + t(0, `${L.feindName || 'Der Gegner'} stellt zuerst auf`) + t(4.5, 'Aufklärung ' + zahl);
-  return '';
+  /* Feind stand zuerst: wie viel davon man über Sichtlinien sieht */
+  const n = arFeindListe().length,
+    m = arFeindAlle(L).length;
+  /* in der Mitte des Feldes, wo meist niemand steht (über der feindlichen Reihe würde der Text die Figuren verdecken) */
+  const [mx, my] = lat ? toDisp(GHD / 2, GWD / 2) : [GWD / 2, GHD / 2],
+    tm = (dy, s) => `<text x="${mx.toFixed(1)}" y="${(my + dy).toFixed(1)}" class="arb" text-anchor="middle">${esc(s)}</text>`;
+  return n < m ? tm(-2.5, `${n} von ${m} Feinden gesehen`) + tm(1.5, 'Weiter vorn oder auf Hügeln sieht man mehr') : tm(-0.5, `Alle ${m} Feinde gesehen`);
 }
 
 /* Meldung beim ersten Aufstellen der Runde: wer zuerst und warum – kurz, die Kopfzeile hat zwei Zeilen */
@@ -73,7 +99,7 @@ function arMeldung() {
     ? '<b>Du stellst zuerst auf</b>, der Feind antwortet.'
     : L.warten
       ? `<b>${esc(L.feindName || 'Der Gegner')} stellt zuerst auf</b>, du siehst ihn, wenn er bereit ist.`
-      : '<b>Der Feind stand zuerst</b>, du siehst ihn.';
+      : '<b>Der Feind stand zuerst</b>, du siehst, was deine Regimenter sehen.';
   return `${wer} 👁 Du ${L.ich.v} (${arTeile(L.ich)}) · Feind ${L.feind ? `${L.feind.v}${L.feind.teile ? ` (${arTeile(L.feind)})` : ''}` : '?'}`;
 }
 {

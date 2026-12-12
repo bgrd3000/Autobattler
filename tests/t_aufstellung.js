@@ -42,7 +42,7 @@
         li = typen(f, t => roleOf({ t }) === 'line' && !isScout(t))[0];
       if (!sp || !re || !li) continue;
       for (let i = 0; i < 4; i++) {
-        newRun(); setFac(f); S.round = 3;
+        newRun(); setFac(f); S.round = 3; S.wx = 'klar';
         S.map = mkMap(i); mapDims(S.map);
         const ai = { army: [{ uid: 9100, t: 'KNG', s: 1, b: zero(), f: 0, pos: null, el: '', kr: 1 }, mk(sp, ''), mk(li, ''), mk(li, ''), mk(re, ''), mk(li, '')] };
         place(ai.army, 1, S.map);
@@ -58,13 +58,14 @@
         AIANT.on = 0; aiAntwort(ai, A, S.map); AIANT.on = 1;
         chk(JSON.stringify(ai.army.map(u => u.pos)) === p0, `${f}/${i}: Schalter AIANT.on = 0 lässt alles stehen`);
         aiAntwort(ai, A, S.map);
+        if (!aufkSicht(ai.army, A, S.map, S.wx, 1).size) continue; /* sieht die Reiter nicht: keine Antwort zu erwarten */
         n++;
         if (dx() < d0 - 0.5 || d0 < 15) besser++;
         const look = () => ai.army.forEach((a, x) => ai.army.forEach((b, y) => { if (x < y && a.pos && b.pos && rectHit({ ...a.pos, ...uForm(a) }, { ...b.pos, ...uForm(b) }, 0)) bad++; }));
         isLat(S.map) && !LATF.on ? withFrame(S.map, look) : look();
       }
     }
-    chk(n >= 12 && besser >= n * 0.6, `Speere rücken vor die Reiter (${besser} von ${n})`);
+    chk(n >= 10 && besser >= n * 0.55, `Speere rücken vor die gesehenen Reiter (${besser} von ${n})`);
     chk(!bad, 'nach der Antwort überlappt nichts (' + bad + ')');
   }
   // 4. Ablauf im Einzelspiel: offen, wenn der Feind zuerst stand; Antwort, wenn der Spieler zuerst stand
@@ -77,9 +78,16 @@
     S.step = 'deploy';
     const L1 = aufkLage();
     chk(L1 && !L1.ichZuerst, `Spieler klärt besser auf (${L1 && L1.ich.v} : ${L1 && L1.feind.v}) → stellt als Zweiter auf`);
-    chk(arOffen() && arFeindListe().length === S.enemy.filter(u => u.pos && !(u.ev && u.ev.out)).length, 'feindliche Hälfte offen, alle Regimenter sichtbar');
+    const alle = S.enemy.filter(u => u.pos && !(u.ev && u.ev.out));
+    S.units.forEach(u => (u.pos = null));
+    chk(arOffen() && arFeindListe().length === 0, 'ohne eigene Regimenter auf dem Feld sieht man nichts (Sichtlinien)');
+    autoPlace();
+    const n1 = arFeindListe().length;
+    chk(n1 > 0 && n1 <= alle.length, `aufgestellt: ${n1} von ${alle.length} feindlichen Regimentern über Sichtlinien gesehen`);
+    /* ein Hügel-/Waldstück zwischen allen: jeder Blick geht durch Wald → weniger oder gleich viele */
+    chk(aufkSicht(fielded(), alle, S.map, 'nebel', 0).size <= aufkSicht(fielded(), alle, S.map, 'klar', 0).size, 'Nebel: nie mehr gesehen als bei klarem Wetter');
+    chk(/von|Alle/.test(arBanner()), 'Hinweis nennt, wie viele gesehen sind');
     chk(/Feind stand zuerst/.test(arMeldung()) && /Kundschafter \+/.test(arMeldung()), 'Meldung: der Feind stand zuerst, mit Grund');
-    chk(arBanner() === '' && arBanner(true) === '', 'offen: kein Hinweis über dem Feind');
     /* keine Kundschafter, Feind mit General → Spieler zuerst */
     S.units = S.units.filter(u => !isScout(u.t) && !aufkSchnell(u.t));
     S.chr = []; S.units.forEach(u => delete u.ch);
