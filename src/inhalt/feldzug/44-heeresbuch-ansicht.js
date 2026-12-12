@@ -137,7 +137,7 @@ function hbCharKarte(ch, E, wo, offen) {
   const regs = Object.entries(E.reg || {})
     .filter(([t]) => U[t])
     .sort((a, b) => b[1] - a[1]);
-  return `<details class="hbk"${offen ? ' open' : ''}><summary><span class="ti">${chSVG(c, 0, ch ? ch.id : undefined)}</span><span class="hbkn"><b>${esc(hbNameCh(c))}</b><small>${hbRangCh(c)}${ch && typeof mkTag === 'function' ? mkTag(ch) : ''}</small><small class="hbwo">${wo}</small></span><span class="hbkb"><b>${E.kl}</b><small>vernichtet</small></span></summary><div class="hbkin">${
+  return `<details class="hbk hbch"${offen ? ' open' : ''}><summary><span class="ti">${chSVG(c, 0, ch ? ch.id : undefined)}</span><span class="hbkn"><b>${esc(hbNameCh(c))}</b><small>${hbRangCh(c)}${ch && typeof mkTag === 'function' ? mkTag(ch) : ''}</small><small class="hbwo">${wo}</small></span><span class="hbkb"><b>${E.kl}</b><small>vernichtet</small></span></summary><div class="hbkin">${
     lore ? `<p class="hblore">${esc(lore)}</p>` : ''
   }<h4>Erfolge</h4>${hbKacheln(E, ['Schlachten', 'Siege', 'Regimenter vernichtet', 'Krieger erschlagen', 'Helden gefällt', 'Schaden ausgeteilt'])}${E.chf ? `<p class="hbnote">${E.chf}× verwundet aus der Schlacht getragen.</p>` : ''}<h4>Vernichtete Einheiten</h4>${hbKtHTML(E.kt)}${
     ch ? `<h4>Werte</h4>${hbWerte(ch)}` : ''

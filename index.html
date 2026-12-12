@@ -11747,6 +11747,52 @@ body[data-bt='magie'] #offP .cbt .btn.pri::before {
 
 </style>
     <style>
+/* Porträts größer (Florens, 12.12.2026: „Die Portraits sollten im Spiel etwas größer sein, um besser zur Geltung zu kommen.“)
+   Die Midjourney-Bilder (96 × 96, inhalt/portraets/) wirken erst ab etwa 40 Pixel. Nur die Stellen mit Charakter-Porträts;
+   Einheiten-Zeichen bleiben, wie sie sind. Spätere Datei → überschreibt die Grundmaße bei gleicher Gewichtung. */
+:root {
+  --por-klein: 42px; /* Listen, Zeilen, Chips */
+  --por-mittel: 56px; /* Köpfe von Meldungen und Gesprächen */
+  --por-gross: 72px; /* Heeresbuch */
+}
+.opt.bchr .oi,
+.opt.bchr .oi svg,
+.alch .ti svg,
+.alch .ti img,
+.fchip.ch .ti svg,
+.tchr .ti {
+  width: var(--por-klein);
+  height: var(--por-klein);
+}
+.altiles .alr.als .alch .ti svg,
+.altiles .alr.als .alch .ti img {
+  width: 34px;
+  height: 34px;
+}
+#foeQ .foeqp,
+#aufT .aufp,
+.gwp,
+.neuhead .neupor {
+  width: var(--por-mittel);
+  height: var(--por-mittel);
+}
+.hb .hbk.hbch > summary {
+  grid-template-columns: 10px var(--por-gross) minmax(0, 1fr) auto;
+}
+.hb .hbk.hbch > summary > .ti {
+  width: var(--por-gross);
+  height: var(--por-gross);
+}
+/* Armeelager: Stab (kompakt). Das Charakterfeld in der Gegenstandsleiste unter dem Regiment bleibt so hoch wie die
+   Gegenstände daneben (sonst wird jede Leiste höher). */
+.al.alk .alr.als .alch .ti svg,
+.al.alk .alr.als .alch .ti img {
+  width: var(--por-klein);
+  height: var(--por-klein);
+}
+
+</style>
+    <style>
 /* Autobattler · Spieloberfläche im Pixel-Stil, dunkler Stein – liegt über css/stil/
    Grafiken: „Free Basic Pixel Art UI for RPG“ von craftpix.net (freie Lizenz, Einsatz im Spiel erlaubt), zugeschnitten
    und umgefärbt nach css/ui/ (Skript tools/uikit/cut.py). Als 9-Slice-Rahmen gestreckt, 1 Grafikpixel = 3 CSS-Pixel:
@@ -69694,7 +69740,7 @@ function hbCharKarte(ch, E, wo, offen) {
   const regs = Object.entries(E.reg || {})
     .filter(([t]) => U[t])
     .sort((a, b) => b[1] - a[1]);
-  return `<details class="hbk"${offen ? ' open' : ''}><summary><span class="ti">${chSVG(c, 0, ch ? ch.id : undefined)}</span><span class="hbkn"><b>${esc(hbNameCh(c))}</b><small>${hbRangCh(c)}${ch && typeof mkTag === 'function' ? mkTag(ch) : ''}</small><small class="hbwo">${wo}</small></span><span class="hbkb"><b>${E.kl}</b><small>vernichtet</small></span></summary><div class="hbkin">${
+  return `<details class="hbk hbch"${offen ? ' open' : ''}><summary><span class="ti">${chSVG(c, 0, ch ? ch.id : undefined)}</span><span class="hbkn"><b>${esc(hbNameCh(c))}</b><small>${hbRangCh(c)}${ch && typeof mkTag === 'function' ? mkTag(ch) : ''}</small><small class="hbwo">${wo}</small></span><span class="hbkb"><b>${E.kl}</b><small>vernichtet</small></span></summary><div class="hbkin">${
     lore ? `<p class="hblore">${esc(lore)}</p>` : ''
   }<h4>Erfolge</h4>${hbKacheln(E, ['Schlachten', 'Siege', 'Regimenter vernichtet', 'Krieger erschlagen', 'Helden gefällt', 'Schaden ausgeteilt'])}${E.chf ? `<p class="hbnote">${E.chf}× verwundet aus der Schlacht getragen.</p>` : ''}<h4>Vernichtete Einheiten</h4>${hbKtHTML(E.kt)}${
     ch ? `<h4>Werte</h4>${hbWerte(ch)}` : ''
