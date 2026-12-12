@@ -439,6 +439,11 @@ function fx(f) {
       fxRing(ev.a[0], ev.a[1], 9, armF(ev.side).mk);
       num(ev.a[0], ev.a[1] - 3, 'Flanke steht!', 'cmd');
     }
+    /* Befehlskette: der Nachfolger des Generals übernimmt */
+    if (ev.k === 'plan' && (ev.w === 'nf' || (ev.w === 'gen' && ev.c)) && ev.a) {
+      fxRing(ev.a[0], ev.a[1], 9, armF(ev.side).mk);
+      num(ev.a[0], ev.a[1] - 3, 'Übernimmt den Befehl!', 'cmd');
+    }
     if (ev.k === 'cmd') {
       fxRing(ev.a[0], ev.a[1], 10, armF(ev.side).mk);
       num(ev.a[0], ev.a[1] - 3, `Befehle ${prUN('an', ev.n, 'a', 1)}`, 'cmd');

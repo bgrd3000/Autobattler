@@ -361,10 +361,14 @@ function evTxt(e) {
     ziel = e.tn && U[e.tn] ? uFall(e.tn, 'a', 1) : tn;
   /* Ereignisse der neuen Völker (19-volk-*.js) */
   if (typeof VTXT !== 'undefined' && VTXT[e.k]) return VTXT[e.k](e, who, n, tn);
-  if (e.k === 'plan')
+  if (e.k === 'plan') {
+    /* Befehlskette (22-befehlskette.js): e.c = Charakter des Nachfolgers */
+    const nf = CHR[e.c] ? `${CHR[e.c].n}${n ? ` (${n})` : ''} übernimmt den Befehl.` : '';
+    if (e.w === 'nf') return `${who}: ${nf}`;
     return e.w === 'gen'
-      ? `${who}: Der General ist gefallen – die letzten Befehle gelten weiter.`
+      ? `${who}: Der General ist gefallen – ${nf || 'die letzten Befehle gelten weiter.'}`
       : `${who}: Plan geht auf – die Flanke steht.`;
+  }
   if (e.k === 'cmd') return `${who}: Der General gibt ${e.n} ${e.n === 1 ? 'Regiment' : 'Regimentern'} neue Befehle.`;
   if (e.k === 'flee') return `${who}: ${s('verliert')} den Mut und ${v('flieht')}!`;
   if (e.k === 'rally') return `${who}: ${s('sammelt')} sich wieder.`;
