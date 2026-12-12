@@ -2,6 +2,7 @@
    10:53/11:42 „Der Iltis, ein Zwergen-Ranger“, „Raffax ist ein Wanderer“; MC 6.12.: Leopold Wanderer, „Es sind
    Wanderer“, Gurkolf „kleine Eigenheit“). Wanderer dienen jedem Volk (hf '*'), je einmal im Feldzug; gefunden werden
    sie wie die übrigen Helden (33-heroes.js: Draft-Pack, Anwerben, nach Siegen, besondere Orte).
+   Octave, das Wunderkind (12.12.): Daten hier, Fähigkeiten in 33-held-wunderkind.js.
    HELDW  – die Helden (Aufbau wie HERO in 33-heroes.js), HELDW_PIX – ihre Porträts (CPX_HERO, 40-chrpix.js)
    GURK   – Gurkolfs Eigenheit in der Schlacht: alle GURK.cd Sekunden hat er mit GURK.p eine eigene Idee – meist ein
             zufälliger Zauber (Glück), manchmal steht sein Regiment verwirrt still (Pech).
@@ -15,7 +16,10 @@ const HELDW = {
   /* Océane (Florens 6.12., 08:44: „Eine Orkin, bekannt als ‚der Panzer‘. Unaufhaltsam.“; Auswahl: Wanderer; flieht nie,
      bricht durch Linien, schwere Rüstung, Gelände hält sie nicht auf). Orks sind in Florens' Welt feudale Ritter. */
   wOC: { hf: '*', rk: 2, n: 'Océane', ti: 'Orkin, „der Panzer“', ic: 'ic-HE', fx: { arm: 3, atk: 1, tr: { unbr: 1, steady: 1, push: 1, impact: 1, tread: 1 } }, art: ['xOC', 'Bollwerk', { arm: 3, hp: 6 }, null, 'AR', '#7a8a6a'], lore: 'Man nennt sie „der Panzer“. Nicht wegen der Rüstung – sondern weil noch nie etwas sie aufgehalten hat.' },
-  wIL: { hf: '*', rk: 2, n: 'Der Iltis', ti: 'Zwergen-Ranger', ic: 'u-hood', fx: { atk: 1, ini: 2, vis: 2, tr: { hunt: 1 } }, art: ['xIL', 'Mantel aus Iltisfell', { ini: 2, hp: 4 }, null, 'GE', '#8a6a4a'], lore: 'Niemand hat ihn je kommen sehen. Er ist einfach da – meist hinter dem Feind.' }
+  wIL: { hf: '*', rk: 2, n: 'Der Iltis', ti: 'Zwergen-Ranger', ic: 'u-hood', fx: { atk: 1, ini: 2, vis: 2, tr: { hunt: 1 } }, art: ['xIL', 'Mantel aus Iltisfell', { ini: 2, hp: 4 }, null, 'GE', '#8a6a4a'], lore: 'Niemand hat ihn je kommen sehen. Er ist einfach da – meist hinter dem Feind.' },
+  /* Octave (Florens 12.12., 12:41: „ein neuer Wanderer, Octave, das Wunderkind“; Porträt aus Midjourney): junger Magier.
+     Schaut jeden Zauber ab, den er in der Schlacht sieht, und lernt doppelt so schnell (33-held-wunderkind.js). */
+  wOT: { hf: '*', rk: 2, n: 'Octave', ti: 'das Wunderkind', ic: 'ic-MA', fx: { bolt: 1, ini: 1, tr: { mimic: 1 } }, art: ['xOT', 'Lehrlingsstab', { ini: 2, hp: 4 }, null, 'MA', '#4ac070'], lore: 'Er hat jeden Zauber, den er je gesehen hat, beim ersten Versuch nachgemacht. Den Hut seines Lehrmeisters trägt er, bis er hineinwächst.' }
 };
 /* Fähigkeiten der Artefakte (HART, 33-held-art.js) – nie die eigene des Helden, Krit nur auf Waffen */
 const HELDW_ART = {
@@ -24,7 +28,8 @@ const HELDW_ART = {
   xRS: { stun: 1 } /* Schädelspalter: wer getroffen wird, taumelt */,
   xGU: { echo: 0.2 } /* Pilzstab: manchmal gleich noch einmal */,
   xIL: { rhalf: 1 } /* Mantel aus Iltisfell: Geschosse finden ihn schlecht */,
-  xOC: { rhalf: 1 } /* Bollwerk: Pfeile prallen ab */
+  xOC: { rhalf: 1 } /* Bollwerk: Pfeile prallen ab */,
+  xOT: { jump: 0.3 } /* Lehrlingsstab: Funken springen über */
 };
 const HELDW_PIX = {
   wPL: { hat: null, hr: '#6a4a2a', gear: 'sword', cl: '#8a3a2a', x: ['scarf'] },
@@ -32,11 +37,12 @@ const HELDW_PIX = {
   wRS: { hat: 'helmZw', beard: 'beardDwarf', hr: '#a04a20', gear: 'axe', cl: '#5a4a3a' },
   wGU: { sk: '#7a9a4a', hat: null, hair: null, gear: 'staff', cl: '#4a3a2a', x: ['tusks'] },
   wOC: { sk: '#7a9a5a', hat: 'helmGreat', hr: '#2a2a20', gear: 'hammer', cl: '#5a6a4a', x: ['tusks', 'scar'] },
-  wIL: { hat: 'furHood', fur: '#6a4a30', beard: 'beardDwarf', hr: '#5a3a20', gear: 'spyglass', cl: '#3a4a2a' }
+  wIL: { hat: 'furHood', fur: '#6a4a30', beard: 'beardDwarf', hr: '#5a3a20', gear: 'spyglass', cl: '#3a4a2a' },
+  wOT: { hat: 'hood', hr: '#1a1a1e', sk: '#b07850', gear: 'staff', cl: '#4a4e52', orb: '#4ac070' }
 };
 const NAMEN_FEST = [
   'Malte', 'René', 'Mathis', 'Philipp', 'Kevin', 'Silvia', 'Marcus', 'Frederick', 'Florens', 'Quarto', 'Berthold', 'Georg', 'Nils',
-  'Plagenpapst', 'Pierre', 'Leopold', 'Ranke', 'Raffax', 'Schädelspalter', 'Gurkolf', 'Iltis', 'Océane', 'Oceane'
+  'Plagenpapst', 'Pierre', 'Leopold', 'Ranke', 'Raffax', 'Schädelspalter', 'Gurkolf', 'Iltis', 'Océane', 'Oceane', 'Octave'
 ];
 
 /* ── Gurkolfs eigene Ideen ── */
