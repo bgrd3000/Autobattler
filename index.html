@@ -76538,8 +76538,12 @@ const neuLeadK = f => {
   return `nl:${f}:${(typeof S !== 'undefined' && S ? S.round || 0 : 0) % n}`;
 };
 const neuLeadN = k => (NLEAD[k] ? NLEAD[k].n : '');
-/* Porträt als <img> (ohne DOM leer) */
+/* Feld im Porträt-Sammelbild (40-portraet.js): 'nl:nb:0' → Bild midjourney/bilder/nb0.png */
+const neuBildK = k => k.slice(3).replace(':', '');
+/* Porträt: fertiges Bild aus dem Sammelbild, sonst Generator als <img> (ohne DOM leer) */
 const neuPor = (k, cls = 'neupor') => {
+  const b = typeof porPic === 'function' ? porPic(neuBildK(k), 0, 0, 40) : '';
+  if (b) return b.replace('<svg ', `<svg class="${cls}" `);
   const u = typeof cpxURL === 'function' ? cpxURL(k) : null;
   return u ? `<img class="${cls}" src="${u}" alt="">` : '';
 };
