@@ -21611,7 +21611,7 @@ regNeutral('nb', {
       return true;
     }
   },
-  nem: ['Schwarzer Jorg', 'Grete Galgenstrick', 'Rotbart', 'Messer-Konz']
+  nem: ['Schwarzer Jorg', 'Grete Galgenstrick', 'Rotbart', 'Messer-Konz', 'Krähen-Lene', 'Der Stumme Ulf']
 });
 
 /* Autobattler · Neutrales Heer: Renegaten (Umbau Stufe 4, claude/umbau-stufe-4.md).
@@ -21696,7 +21696,7 @@ regNeutral('nr', {
       return true;
     }
   },
-  nem: ['Hauptmann Grauwolf', 'Feldwebel Ohnehand', 'Ritter Abgeschworen', 'Die Witwe vom Pass']
+  nem: ['Hauptmann Grauwolf', 'Feldwebel Ohnehand', 'Ritter Abgeschworen', 'Die Witwe vom Pass', 'Kanonier Brenner', 'Bruder Ohnegott']
 });
 
 /* Autobattler · Neutrales Heer: Raubritter (Umbau Stufe 4, claude/umbau-stufe-4.md).
@@ -21794,7 +21794,7 @@ regNeutral('nk', {
       return true;
     }
   },
-  nem: ['Ritter Kuno', 'Burgvogt Hagen', 'Die Herrin von Rabeneck', 'Eberhard Eisenzoll']
+  nem: ['Ritter Kuno', 'Burgvogt Hagen', 'Die Herrin von Rabeneck', 'Eberhard Eisenzoll', 'Junker Wolfram', 'Die Zöllnerin']
 });
 
 /* Autobattler · Neutrales Heer: Monster (Umbau Stufe 4, claude/umbau-stufe-4.md).
@@ -21885,7 +21885,7 @@ regNeutral('nm', {
       return true;
     }
   },
-  nem: ['Grauzahn', 'Der Alte vom Berg', 'Moosbart', 'Knochenbrecher']
+  nem: ['Grauzahn', 'Der Alte vom Berg', 'Moosbart', 'Knochenbrecher', 'Schlammmaul', 'Die Steinmutter']
 });
 
 /* Autobattler · Bilder der neutralen Heere (Florens, 3.12.2026, 19:05: „grafiken für die neutralen“; Multiple-Choice:
@@ -21965,7 +21965,16 @@ const NBILD = {
     Grauzahn: { sk: '#8a9a7a', hr: '#8a8a7a', p: { top: null } },
     'Der Alte vom Berg': { giant: 1, hr: '#c8c4b8', sk: '#c8a080' },
     Moosbart: { hr: '#4a6a2a' },
-    Knochenbrecher: { giant: 1, hr: '#5a3a1a', sk: '#b89070', p: { beard: null } }
+    Knochenbrecher: { giant: 1, hr: '#5a3a1a', sk: '#b89070', p: { beard: null } },
+    /* 12.12.: weitere Anführer (Bilder aus Midjourney; Züge nur für den Generator als Ersatz) */
+    'Krähen-Lene': { sex: 'w', hr: '#1a1614', p: { hat: 'hood', gear: 'spear' } },
+    'Der Stumme Ulf': { hr: '#1a1614', p: { hat: null, hair: null, gear: 'axe' } },
+    'Kanonier Brenner': { hr: '#6a5a3a', p: { hat: 'hat', top: null, gear: 'gun' } },
+    'Bruder Ohnegott': { hr: '#5a5a5a', p: { hat: null, hair: 'hairShort', gear: 'hammer' } },
+    'Junker Wolfram': { hr: '#c8a050', p: { hat: 'helmZw', top: 'feather' } },
+    'Die Zöllnerin': { sex: 'w', hr: '#8a8a8a', p: { hat: null, hair: 'hairLong', shield: false, gear: 'gun' } },
+    Schlammmaul: { sk: '#6a7a4a', hr: '#3a4a2a' },
+    'Die Steinmutter': { giant: 1, sex: 'w', hr: '#9a9a9a', sk: '#9a9a90', p: { beard: null } }
   }
 };
 /* an die Völker-Einträge der neutralen Heere hängen */
@@ -57379,7 +57388,7 @@ const chPix = (c, x, y, w, id) => {
 /* Autobattler · Porträts aus fertigen Bildern (Midjourney): Feld im Sammelbild css/ui/portraets.png.
    ERZEUGT von tools/portraet/bilder.py – nicht von Hand ändern. chPix (40-chrpix.js) zeigt diese Felder
    statt des gezeichneten Porträts; Charaktere ohne Feld behalten den Generator. */
-const PBILD = { cols: 16, rows: 7, px: 96, m: {"aBF": 0, "aCH": 1, "aDR": 2, "aGS": 3, "aLB": 4, "aLW": 5, "aSR": 6, "aTB": 7, "aTW": 8, "bFH": 9, "bHT": 10, "bRF": 11, "bRK": 12, "bSA": 13, "bTM": 14, "eFH": 15, "eHR": 16, "eLO": 17, "eSE": 18, "eST": 19, "eZA": 20, "gDR": 21, "gFH": 22, "gGG": 23, "gHK": 24, "gKU": 25, "gSH": 26, "hBA1": 27, "hBA2": 28, "hBA3": 29, "hBM": 30, "hDE1": 31, "hDE2": 32, "hDE3": 33, "hFC": 34, "hFH": 35, "hGR1": 36, "hGR2": 37, "hGR3": 38, "hHE1": 39, "hHE2": 40, "hHE3": 41, "hLM": 42, "hMB1": 43, "hMB2": 44, "hMB3": 45, "hMS": 46, "hOR1": 47, "hOR2": 48, "hOR3": 49, "hRM": 50, "hSR1": 51, "hSR2": 52, "hSR3": 53, "hZW1": 54, "hZW2": 55, "hZW3": 56, "oBF": 57, "oBT": 58, "oCH": 59, "oFH": 60, "oHM": 61, "oKA": 62, "rEM": 63, "rFH": 64, "rKB": 65, "rMF": 66, "rPP": 67, "rSC": 68, "sBO": 69, "sEP": 70, "sFC": 71, "sFH": 72, "sGF": 73, "sRA": 74, "wAN": 75, "wBE": 76, "wFL": 77, "wFR": 78, "wGE": 79, "wGU": 80, "wIL": 81, "wKA": 82, "wKV": 83, "wLR": 84, "wMC": 85, "wMH": 86, "wMI": 87, "wMT": 88, "wNA": 89, "wNI": 90, "wOC": 91, "wPH": 92, "wPL": 93, "wQU": 94, "wRE": 95, "wRS": 96, "wSI": 97, "zFH": 98, "zFW": 99, "zIN": 100, "zKP": 101, "zPM": 102, "zZF": 103} };
+const PBILD = { cols: 16, rows: 8, px: 96, m: {"aBF": 0, "aCH": 1, "aDR": 2, "aGS": 3, "aLB": 4, "aLW": 5, "aSR": 6, "aTB": 7, "aTW": 8, "bFH": 9, "bHT": 10, "bRF": 11, "bRK": 12, "bSA": 13, "bTM": 14, "eFH": 15, "eHR": 16, "eLO": 17, "eSE": 18, "eST": 19, "eZA": 20, "gDR": 21, "gFH": 22, "gGG": 23, "gHK": 24, "gKU": 25, "gSH": 26, "hBA1": 27, "hBA2": 28, "hBA3": 29, "hBM": 30, "hDE1": 31, "hDE2": 32, "hDE3": 33, "hFC": 34, "hFH": 35, "hGR1": 36, "hGR2": 37, "hGR3": 38, "hHE1": 39, "hHE2": 40, "hHE3": 41, "hLM": 42, "hMB1": 43, "hMB2": 44, "hMB3": 45, "hMS": 46, "hOR1": 47, "hOR2": 48, "hOR3": 49, "hRM": 50, "hSR1": 51, "hSR2": 52, "hSR3": 53, "hZW1": 54, "hZW2": 55, "hZW3": 56, "nb0": 57, "nb1": 58, "nb2": 59, "nb3": 60, "nb4": 61, "nb5": 62, "nk0": 63, "nk1": 64, "nk2": 65, "nk3": 66, "nk4": 67, "nk5": 68, "nm0": 69, "nm1": 70, "nm2": 71, "nm3": 72, "nm4": 73, "nm5": 74, "nr0": 75, "nr1": 76, "nr2": 77, "nr3": 78, "nr4": 79, "nr5": 80, "oBF": 81, "oBT": 82, "oCH": 83, "oFH": 84, "oHM": 85, "oKA": 86, "rEM": 87, "rFH": 88, "rKB": 89, "rMF": 90, "rPP": 91, "rSC": 92, "sBO": 93, "sEP": 94, "sFC": 95, "sFH": 96, "sGF": 97, "sRA": 98, "wAN": 99, "wBE": 100, "wFL": 101, "wFR": 102, "wGE": 103, "wGU": 104, "wIL": 105, "wKA": 106, "wKV": 107, "wLR": 108, "wMC": 109, "wMH": 110, "wMI": 111, "wMT": 112, "wNA": 113, "wNI": 114, "wOC": 115, "wPH": 116, "wPL": 117, "wQU": 118, "wRE": 119, "wRS": 120, "wSI": 121, "zFH": 122, "zFW": 123, "zIN": 124, "zKP": 125, "zPM": 126, "zZF": 127} };
 
 /* Autobattler · Porträts aus fertigen Bildern (Florens, 12.12.: „von Grund auf neu gebaut“).
    porPic zeigt das Feld eines Charakters aus css/ui/portraets.png (PBILD, erzeugt von tools/portraet/bilder.py) als

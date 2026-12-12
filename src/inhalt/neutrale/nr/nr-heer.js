@@ -80,5 +80,5 @@ regNeutral('nr', {
       return true;
     }
   },
-  nem: ['Hauptmann Grauwolf', 'Feldwebel Ohnehand', 'Ritter Abgeschworen', 'Die Witwe vom Pass']
+  nem: ['Hauptmann Grauwolf', 'Feldwebel Ohnehand', 'Ritter Abgeschworen', 'Die Witwe vom Pass', 'Kanonier Brenner', 'Bruder Ohnegott']
 });
