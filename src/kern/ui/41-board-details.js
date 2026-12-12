@@ -209,14 +209,17 @@ function townPlan(R) {
     }
     if (n >= 20) plazas.push({ x: sx / n, y: sy / n, r: Math.min(6, 1.4 + Math.sqrt(n) * 0.2), n, market: n >= 45 });
   }
-  for (let y = 1.6; y < GH; y += 4)
-    for (let x = 1.6; x < GW; x += 4) {
-      const jx = x + (J(x, y) - 0.5) * 1.4,
-        jy = y + (J(y, x) - 0.5) * 1.4,
+  /* stehende Häuser größer (STEH.gross, 41-stehend.js) → weiteres Raster, sonst stoßen sie zusammen */
+  const G = typeof stehAn === 'function' && stehAn() ? STEH.gross : 1,
+    D = 4 * G;
+  for (let y = 1.6; y < GH; y += D)
+    for (let x = 1.6; x < GW; x += D) {
+      const jx = x + (J(x, y) - 0.5) * 1.4 * G,
+        jy = y + (J(y, x) - 0.5) * 1.4 * G,
         i = ci(jx, jy);
       if (!isV(i) || J(x + 5, y) < 0.22) continue;
       /* Häuser nicht mitten auf den Platz stellen */
-      if (plazas.some(p => Math.hypot(p.x - jx, p.y - jy) < p.r + 0.6)) continue;
+      if (plazas.some(p => Math.hypot(p.x - jx, p.y - jy) < p.r + 0.6 * G)) continue;
       houses.push([jx, jy, x, y]);
     }
   return { plazas, houses };

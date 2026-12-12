@@ -41,16 +41,17 @@ const H3_DACH = {
 function h3Mass(jx, jy, bio) {
   const J = k => hsh(((jx * 10) | 0) + k * 37, ((jy * 10) | 0) - k * 11),
     St = H3_STIL[bio] || H3_STIL.gras,
-    w = (2 + J(1) * 0.8) * H3.gross,
-    d = (1.5 + J(2) * 0.5) * H3.gross,
+    G = STEH.gross,
+    w = (2 + J(1) * 0.8) * H3.gross * G,
+    d = (1.5 + J(2) * 0.5) * H3.gross * G,
     dach = St.dach[(J(3) * St.dach.length) | 0];
   return {
     x: jx,
     y: jy,
     w,
     d,
-    hw: H3.hw * (0.9 + J(4) * 0.25),
-    hr: H3.hr * (0.85 + J(5) * 0.3),
+    hw: H3.hw * G * (0.9 + J(4) * 0.25),
+    hr: H3.hr * G * (0.85 + J(5) * 0.3),
     wand: St.wand[(J(6) * St.wand.length) | 0],
     dach,
     giebel: dach !== 'flach' && J(7) > 0.6,

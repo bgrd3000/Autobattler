@@ -394,9 +394,9 @@ regSteh('bauten', R =>
       BAU3[o.f.k](o).map((t, k) => ({
         id: 'f' + o.x.toFixed(2) + ',' + o.y.toFixed(2) + ':' + k,
         bild: t.bild,
-        x: o.x + t.dx * FIND_K,
-        y: o.y + t.dy * FIND_K,
-        k: FIND_K
+        x: o.x + t.dx * FIND_K * STEH.gross,
+        y: o.y + t.dy * FIND_K * STEH.gross,
+        k: FIND_K * STEH.gross
       }))
     )
 );

@@ -168,8 +168,9 @@ function taSammeln(R, alle) {
 /* Schatten stehender Bäume: die Krone steht hoch, ihr Schatten fällt nach unten rechts neben den Fuß */
 function taSchattenStehend(g, T, PX) {
   g.fillStyle = 'rgba(10,22,8,.3)';
+  const G = STEH.gross;
   for (const t of T) {
-    const s = t.s * (t.sp.k === 'busch' ? 0.8 : 1);
+    const s = t.s * G * (t.sp.k === 'busch' ? 0.8 : 1);
     g.beginPath();
     g.ellipse((t.x + 0.75 * s) * PX, (t.y + 0.2 * s) * PX, s * 0.95 * PX, s * 0.62 * PX, 0.35, 0, 7);
     g.fill();
@@ -177,7 +178,7 @@ function taSchattenStehend(g, T, PX) {
   g.fillStyle = 'rgba(10,22,8,.22)';
   for (const t of T) {
     g.beginPath();
-    g.ellipse(t.x * PX, (t.y + 0.05) * PX, t.s * 0.32 * PX, t.s * 0.16 * PX, 0, 0, 7);
+    g.ellipse(t.x * PX, (t.y + 0.05) * PX, t.s * G * 0.32 * PX, t.s * G * 0.16 * PX, 0, 0, 7);
     g.fill();
   }
 }

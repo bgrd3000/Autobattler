@@ -61274,14 +61274,17 @@ function townPlan(R) {
     }
     if (n >= 20) plazas.push({ x: sx / n, y: sy / n, r: Math.min(6, 1.4 + Math.sqrt(n) * 0.2), n, market: n >= 45 });
   }
-  for (let y = 1.6; y < GH; y += 4)
-    for (let x = 1.6; x < GW; x += 4) {
-      const jx = x + (J(x, y) - 0.5) * 1.4,
-        jy = y + (J(y, x) - 0.5) * 1.4,
+  /* stehende Häuser größer (STEH.gross, 41-stehend.js) → weiteres Raster, sonst stoßen sie zusammen */
+  const G = typeof stehAn === 'function' && stehAn() ? STEH.gross : 1,
+    D = 4 * G;
+  for (let y = 1.6; y < GH; y += D)
+    for (let x = 1.6; x < GW; x += D) {
+      const jx = x + (J(x, y) - 0.5) * 1.4 * G,
+        jy = y + (J(y, x) - 0.5) * 1.4 * G,
         i = ci(jx, jy);
       if (!isV(i) || J(x + 5, y) < 0.22) continue;
       /* Häuser nicht mitten auf den Platz stellen */
-      if (plazas.some(p => Math.hypot(p.x - jx, p.y - jy) < p.r + 0.6)) continue;
+      if (plazas.some(p => Math.hypot(p.x - jx, p.y - jy) < p.r + 0.6 * G)) continue;
       houses.push([jx, jy, x, y]);
     }
   return { plazas, houses };
@@ -62439,8 +62442,9 @@ function taSammeln(R, alle) {
 /* Schatten stehender Bäume: die Krone steht hoch, ihr Schatten fällt nach unten rechts neben den Fuß */
 function taSchattenStehend(g, T, PX) {
   g.fillStyle = 'rgba(10,22,8,.3)';
+  const G = STEH.gross;
   for (const t of T) {
-    const s = t.s * (t.sp.k === 'busch' ? 0.8 : 1);
+    const s = t.s * G * (t.sp.k === 'busch' ? 0.8 : 1);
     g.beginPath();
     g.ellipse((t.x + 0.75 * s) * PX, (t.y + 0.2 * s) * PX, s * 0.95 * PX, s * 0.62 * PX, 0.35, 0, 7);
     g.fill();
@@ -62448,7 +62452,7 @@ function taSchattenStehend(g, T, PX) {
   g.fillStyle = 'rgba(10,22,8,.22)';
   for (const t of T) {
     g.beginPath();
-    g.ellipse(t.x * PX, (t.y + 0.05) * PX, t.s * 0.32 * PX, t.s * 0.16 * PX, 0, 0, 7);
+    g.ellipse(t.x * PX, (t.y + 0.05) * PX, t.s * G * 0.32 * PX, t.s * G * 0.16 * PX, 0, 0, 7);
     g.fill();
   }
 }
@@ -63365,10 +63369,12 @@ function gfxFinds(R) {
     /* Ortsbezug bleibt (x, y in Schritten), nur verschoben: so zeichnet d() dasselbe wie ins Kartenbild */
     g.translate((B - o.x) * FIND_PX, (B - o.y) * FIND_PX);
     findDraw(g, o, FIND_PX);
-    const s = new PIXI.Sprite(PIXI.Texture.from(c));
-    s.x = o.x - B;
-    s.y = o.y - B;
-    s.width = s.height = 2 * B;
+    const s = new PIXI.Sprite(PIXI.Texture.from(c)),
+      /* stehende Gebäude dürfen größer sein (STEH.gross): ihr Boden wächst mit */
+      G = o.C.steh ? STEH.gross : 1;
+    s.x = o.x - B * G;
+    s.y = o.y - B * G;
+    s.width = s.height = 2 * B * G;
     L.addChild(s);
   }
 }
@@ -64452,7 +64458,8 @@ const STEH = {
   wechsel: new Set(),
   grid: null,
   last: 0,
-  flach: false /* letztes Malen war flach (Bühne noch nicht bereit) → neu malen, sobald sie steht */
+  flach: false /* letztes Malen war flach (Bühne noch nicht bereit) → neu malen, sobald sie steht */,
+  gross: 1 /* Größe der stehenden Objekte gegenüber echt (Bäume, Häuser, Gebäude); stehGross(g) zum Ausprobieren */
 };
 STEH.on = (() => {
   try {
@@ -64461,6 +64468,19 @@ STEH.on = (() => {
     return true;
   }
 })();
+
+try {
+  STEH.gross = +localStorage.getItem('faux3dGross') || STEH.gross;
+} catch (e) {}
+/* Größe umstellen (Konsole/Test): stehGross(1.5) – merkt sich den Wert und malt die Karte neu */
+function stehGross(g) {
+  STEH.gross = g > 0 ? g : 1;
+  try {
+    localStorage.setItem('faux3dGross', String(STEH.gross));
+  } catch (e) {}
+  if (typeof repaint === 'function') repaint(true);
+  return STEH.gross;
+}
 
 /* Stehen Bäume und Häuser auf der Bühne? (sonst malen die Quellen flach ins Kartenbild) */
 const stehAn = () => STEH.on && typeof GFX !== 'undefined' && GFX.ok && typeof gfxUnitsOn === 'function' && gfxUnitsOn();
@@ -65032,12 +65052,12 @@ const B3_ART = {
 /* Bild einer Baumart (Schlüssel für stehBild) */
 function b3Bild(k, c, v, schnee) {
   const A = B3_ART[k] || B3_ART.laub,
-    R = Math.round(B3.ref * STEH.px * (k === 'busch' ? 0.5 : 0.95)),
+    R = Math.round(B3.ref * STEH.px * STEH.gross * (k === 'busch' ? 0.5 : 0.95)),
     M = A.masse(R),
     cx = M.b / 2,
     cy = M.ky,
     fy = M.h - 3;
-  return stehBild('b3|' + k + '|' + c + '|' + v + '|' + (schnee ? 1 : 0) + '|' + STEH.px, M.b, M.h, cx, fy, F => A.malen(F, { R, cx, cy, fy }, c, v, schnee));
+  return stehBild('b3|' + k + '|' + c + '|' + v + '|' + (schnee ? 1 : 0) + '|' + STEH.px + '|' + STEH.gross, M.b, M.h, cx, fy, F => A.malen(F, { R, cx, cy, fy }, c, v, schnee));
 }
 
 /* Quelle für die Bühne: alle Bäume der Karte (Lage aus taSammeln) */
@@ -65101,16 +65121,17 @@ const H3_DACH = {
 function h3Mass(jx, jy, bio) {
   const J = k => hsh(((jx * 10) | 0) + k * 37, ((jy * 10) | 0) - k * 11),
     St = H3_STIL[bio] || H3_STIL.gras,
-    w = (2 + J(1) * 0.8) * H3.gross,
-    d = (1.5 + J(2) * 0.5) * H3.gross,
+    G = STEH.gross,
+    w = (2 + J(1) * 0.8) * H3.gross * G,
+    d = (1.5 + J(2) * 0.5) * H3.gross * G,
     dach = St.dach[(J(3) * St.dach.length) | 0];
   return {
     x: jx,
     y: jy,
     w,
     d,
-    hw: H3.hw * (0.9 + J(4) * 0.25),
-    hr: H3.hr * (0.85 + J(5) * 0.3),
+    hw: H3.hw * G * (0.9 + J(4) * 0.25),
+    hr: H3.hr * G * (0.85 + J(5) * 0.3),
     wand: St.wand[(J(6) * St.wand.length) | 0],
     dach,
     giebel: dach !== 'flach' && J(7) > 0.6,
@@ -65776,9 +65797,9 @@ regSteh('bauten', R =>
       BAU3[o.f.k](o).map((t, k) => ({
         id: 'f' + o.x.toFixed(2) + ',' + o.y.toFixed(2) + ':' + k,
         bild: t.bild,
-        x: o.x + t.dx * FIND_K,
-        y: o.y + t.dy * FIND_K,
-        k: FIND_K
+        x: o.x + t.dx * FIND_K * STEH.gross,
+        y: o.y + t.dy * FIND_K * STEH.gross,
+        k: FIND_K * STEH.gross
       }))
     )
 );

@@ -262,12 +262,12 @@ const B3_ART = {
 /* Bild einer Baumart (Schlüssel für stehBild) */
 function b3Bild(k, c, v, schnee) {
   const A = B3_ART[k] || B3_ART.laub,
-    R = Math.round(B3.ref * STEH.px * (k === 'busch' ? 0.5 : 0.95)),
+    R = Math.round(B3.ref * STEH.px * STEH.gross * (k === 'busch' ? 0.5 : 0.95)),
     M = A.masse(R),
     cx = M.b / 2,
     cy = M.ky,
     fy = M.h - 3;
-  return stehBild('b3|' + k + '|' + c + '|' + v + '|' + (schnee ? 1 : 0) + '|' + STEH.px, M.b, M.h, cx, fy, F => A.malen(F, { R, cx, cy, fy }, c, v, schnee));
+  return stehBild('b3|' + k + '|' + c + '|' + v + '|' + (schnee ? 1 : 0) + '|' + STEH.px + '|' + STEH.gross, M.b, M.h, cx, fy, F => A.malen(F, { R, cx, cy, fy }, c, v, schnee));
 }
 
 /* Quelle für die Bühne: alle Bäume der Karte (Lage aus taSammeln) */

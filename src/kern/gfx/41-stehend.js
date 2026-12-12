@@ -24,7 +24,8 @@ const STEH = {
   wechsel: new Set(),
   grid: null,
   last: 0,
-  flach: false /* letztes Malen war flach (Bühne noch nicht bereit) → neu malen, sobald sie steht */
+  flach: false /* letztes Malen war flach (Bühne noch nicht bereit) → neu malen, sobald sie steht */,
+  gross: 1 /* Größe der stehenden Objekte gegenüber echt (Bäume, Häuser, Gebäude); stehGross(g) zum Ausprobieren */
 };
 STEH.on = (() => {
   try {
@@ -33,6 +34,19 @@ STEH.on = (() => {
     return true;
   }
 })();
+
+try {
+  STEH.gross = +localStorage.getItem('faux3dGross') || STEH.gross;
+} catch (e) {}
+/* Größe umstellen (Konsole/Test): stehGross(1.5) – merkt sich den Wert und malt die Karte neu */
+function stehGross(g) {
+  STEH.gross = g > 0 ? g : 1;
+  try {
+    localStorage.setItem('faux3dGross', String(STEH.gross));
+  } catch (e) {}
+  if (typeof repaint === 'function') repaint(true);
+  return STEH.gross;
+}
 
 /* Stehen Bäume und Häuser auf der Bühne? (sonst malen die Quellen flach ins Kartenbild) */
 const stehAn = () => STEH.on && typeof GFX !== 'undefined' && GFX.ok && typeof gfxUnitsOn === 'function' && gfxUnitsOn();

@@ -671,10 +671,12 @@ function gfxFinds(R) {
     /* Ortsbezug bleibt (x, y in Schritten), nur verschoben: so zeichnet d() dasselbe wie ins Kartenbild */
     g.translate((B - o.x) * FIND_PX, (B - o.y) * FIND_PX);
     findDraw(g, o, FIND_PX);
-    const s = new PIXI.Sprite(PIXI.Texture.from(c));
-    s.x = o.x - B;
-    s.y = o.y - B;
-    s.width = s.height = 2 * B;
+    const s = new PIXI.Sprite(PIXI.Texture.from(c)),
+      /* stehende Gebäude dürfen größer sein (STEH.gross): ihr Boden wächst mit */
+      G = o.C.steh ? STEH.gross : 1;
+    s.x = o.x - B * G;
+    s.y = o.y - B * G;
+    s.width = s.height = 2 * B * G;
     L.addChild(s);
   }
 }
