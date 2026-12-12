@@ -4,12 +4,13 @@
    Liegt für das gespielte Volk und den Ort ein Bild vor (Liste STREIFEN_BILDER, erzeugt von tools/streifen/pixeln.py,
    Dateien css/ui-streifen/<volk>-<ort>.png), ersetzt es die gezeichnete Kulisse samt Möbeln: das Bild steht fest
    (kein Gleiten – Parallax gibt es nur bei gezeichnetem Himmel und Ferne), darüber läuft eine kleine lebendige Schicht
-   (Figuren, Funken, Feuer; SB_LEBEN). Fehlt das Bild oder ist es noch nicht geladen, zeichnet alles wie bisher.
+   (Figuren, Funken, Feuer, Wind in den Bäumen; SB_LEBEN, sbWind). Fehlt das Bild oder ist es noch nicht geladen, zeichnet alles wie bisher.
 
    Orte: platz (Truppen), werk (Alchemie), magie, lager (Armeelager), markt (Draft); start (Startbildschirm, ohne Volk).
    Größe: ein Bildpunkt = ein Pixel der Leinwand (am PC zwei Bildschirmpunkte). Ist die Leinwand niedriger oder höher
    als das Bild, wird auf ihre Höhe gestreckt (Handy); in der Breite wiederholt es sich (Midjourney --tile: nahtlos).
-   Neuer Ort: Eintrag in SB_ORT (Reiter → Ort) und SB_LEBEN. Lädt nach 42-tabscene-figuren.js (tsMan, tsFolk). */
+   Neuer Ort: Eintrag in SB_ORT (Reiter → Ort) und SB_LEBEN. Figuren: <volk>-streifenfiguren.js (tools/sprites/streifen.py)
+   laden nach diesem Modul. Lädt nach 47-burg.js (bpx, bglow, bflame, bhash). */
 
 const SBLD = { img: {}, gezeichnet: false, wahl: 0 };
 /* Reiter beim Rüsten → Ort */
@@ -21,12 +22,18 @@ function sbBild(schluessel) {
   const V = typeof STREIFEN_BILDER !== 'undefined' && STREIFEN_BILDER[schluessel];
   if (!V || !V.length || typeof Image === 'undefined') return null;
   if (!SBLD.wahl) SBLD.wahl = Date.now();
-  const [name, w, h, feuer] = V[SBLD.wahl % V.length];
+  const [name, w, h, feuer, wind] = V[SBLD.wahl % V.length];
   let e = SBLD.img[name];
   if (!e) {
-    e = SBLD.img[name] = { im: new Image(), w, h, feuer: feuer || [], ok: false };
+    e = SBLD.img[name] = { im: new Image(), w, h, feuer: feuer || [], wind: null, ok: false };
     e.im.onload = () => (e.ok = true);
     e.im.src = `css/ui-streifen/${name}.png`;
+    if (wind) {
+      /* Bäume allein (pixeln.py wind): schwingen in Böen; bis das Bild da ist, stehen sie */
+      const wi = new Image();
+      wi.onload = () => (e.wind = wi);
+      wi.src = `css/ui-streifen/${name}-wind.png`;
+    }
   }
   return e.ok ? e : null;
 }
@@ -120,63 +127,122 @@ const SB_WETTER_VON = {
   sr: { magie: 'funkeln' }
 };
 
-/* lebendige Schicht je Ort; W, H, gy in Einheiten der Ebene (Transform wie in den Szenen, 42-tabscene.js) */
+/* Wind in den Bäumen (Florens, 12.12.: „Wind durch die Bäume wehen lassen“): die Baum-Ebene wird in Streifen zu zwei
+   Bildpunkten Höhe und Blöcken zu einem Viertel der Breite gezeichnet, jeder Block um höchstens einen Bildpunkt
+   versetzt. Eine Böe läuft von links nach rechts durchs Bild; oben schwingen die Kronen mehr als unten. */
+function sbWind(g, e, t, s, w, Wp) {
+  if (!e.wind) return;
+  const H = e.h,
+    BL = 4,
+    bw = e.w / BL;
+  for (let y = 0; y < H * 0.8; y += 2) {
+    const oben = 1 - y / (H * 0.8);
+    for (let b = 0; b < BL; b++) {
+      const boe = Math.sin(t * 1.4 - b * 0.9 - y * 0.03) + 0.5 * Math.sin(t * 3.1 + b * 2);
+      const d = Math.round(boe * oben * 0.9); /* -1, 0 oder 1 Bildpunkt */
+      if (!d) continue;
+      for (let x0 = 0; x0 < Wp; x0 += w)
+        g.drawImage(e.wind, b * bw, y, bw, 2, Math.round(x0 + (b * bw + d) * s), Math.round(y * s), Math.ceil(bw * s), Math.ceil(2 * s));
+    }
+  }
+}
+
+/* ── Figuren: Pixel-Sprites der Einheiten in Seitenansicht (tools/sprites/streifen.py, <volk>-streifenfiguren.js;
+   Florens, 12.12.: „Die Figuren wirken jetzt sehr albern. Ich brauche dann hochwertigere, oder besser animierte“) ──
+   Rollen: nah (übt den Kampf), fern (schießt), geher. Bilder: 0 Stehen · 1/2 Gehen · 3 Ausholen · 4 Schlagen · 5 Schießen. */
+const SB_FIG = {};
+function regStreifenFiguren(volk, d) {
+  SB_FIG[volk] = d;
+}
+function sbFigBild(d) {
+  if (!d.img) {
+    d.img = new Image();
+    d.img.src = d.src;
+  }
+  return d.img.complete && d.img.naturalWidth ? d.img : null;
+}
+/* Figur zeichnen: (x, y) = Fußpunkt in Pixeln der Leinwand, s = Maßstab (Bildhöhe zu Leinwand), links = gespiegelt */
+function sbFigur(g, rolle, bild, x, y, s, links) {
+  const D = SB_FIG[typeof S !== 'undefined' && S && S.fac],
+    d = D && D[rolle],
+    im = d && sbFigBild(d);
+  if (!im) return false;
+  const b = Math.round(d.b * s),
+    h = Math.round(d.h * s);
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  if (links) g.scale(-1, 1);
+  g.drawImage(im, bild * d.b, 0, d.b, d.h, -Math.round(d.fx * s), -Math.round(d.fy * s), b, h);
+  g.restore();
+  return true;
+}
+/* Gehen über die ganze Breite: Bild 1/2 im Wechsel, dazwischen 0; v = Anteil der Breite je Sekunde (negativ: links) */
+function sbGeht(g, rolle, Wp, y, t, v, ph, s) {
+  const span = Wp + 60 * s,
+    p = (((t * v + ph) % 1) + 1) % 1,
+    x = v > 0 ? p * span - 30 * s : Wp + 30 * s - p * span,
+    sch = Math.floor(t * 5 + ph * 7) % 4;
+  sbFigur(g, rolle, sch === 1 ? 1 : sch === 3 ? 2 : 0, x, y, s, v < 0);
+}
+/* Kampfübung: zwei stehen sich gegenüber, holen abwechselnd aus und schlagen */
+function sbUeben(g, x, y, t, s) {
+  const takt = (t * 1.6) % 2,
+    a = takt < 0.5 ? 3 : takt < 0.8 ? 4 : 0,
+    b = takt >= 1 && takt < 1.5 ? 3 : takt >= 1.5 && takt < 1.8 ? 4 : 0;
+  sbFigur(g, 'nah', a, x - 9 * s, y, s, false);
+  sbFigur(g, 'nah', b, x + 9 * s, y, s, true);
+  if (a === 4 || b === 4) {
+    /* Funke, wo die Klingen sich treffen */
+    bpx(g, Math.round(x), Math.round(y - 20 * s), Math.ceil(s), Math.ceil(s), '#fff2b0');
+    bpx(g, Math.round(x + s), Math.round(y - 21 * s), Math.ceil(s), Math.ceil(s), '#ffe08a');
+  }
+}
+/* lebendige Schicht je Ort, in Pixeln der Leinwand: Wp, Hp, y = Boden (Fußlinie), s = Maßstab */
 const SB_LEBEN = {
-  platz(g, W, H, t, gy) {
-    const F = tsFolk();
-    /* zwei üben den Schwertkampf in der Mitte, ein Dritter geht über den Platz */
-    const m = Math.round(W * 0.5),
-      hieb = Math.sin(t * 4) > 0.6;
-    tsMan(g, m - 4, gy, F.cloth[0], 0, F.helm);
-    tsMan(g, m + 2, gy, F.cloth[1], 1, F.helm);
-    if (hieb) tpx(g, m, gy - 9, 1, 1, '#ffe08a');
-    sbGeher(g, W, gy, t, 0.11, F.cloth[2], F.helm, 0);
+  platz(g, Wp, Hp, t, y, s) {
+    sbUeben(g, Wp * 0.42, y, t, s);
+    /* Schütze rechts: zielt, schießt alle vier Sekunden */
+    const z = (t % 4) / 4;
+    sbFigur(g, 'fern', z > 0.7 && z < 0.85 ? 5 : 0, Wp * 0.78, y, s, false);
+    sbGeht(g, 'geher', Wp, y, t, 0.035, 0, s);
   },
-  werk(g, W, H, t, gy) {
-    const F = tsFolk();
-    sbGeher(g, W, gy, t, 0.07, F.cloth[3], null, 0.3);
-    sbFunken(g, Math.round(W * 0.18), gy - 6, t);
+  werk(g, Wp, Hp, t, y, s) {
+    /* einer schlägt am Amboss, Funken fliegen */
+    const takt = (t * 1.5) % 1;
+    sbFigur(g, 'nah', takt < 0.5 ? 3 : 4, Wp * 0.2, y, s, false);
+    if (takt >= 0.5 && takt < 0.75) sbFunken(g, Wp * 0.2 + 14 * s, y - 12 * s, t, s);
+    sbGeht(g, 'geher', Wp, y, t, 0.025, 0.3, s);
   },
-  magie(g, W, H, t, gy) {
-    const F = tsFolk();
-    sbGeher(g, W, gy, t, 0.05, F.cloth[1], null, 0.6);
-    /* Lichtfunken steigen auf */
+  magie(g, Wp, Hp, t, y, s) {
+    sbGeht(g, 'geher', Wp, y, t, 0.02, 0.6, s);
     for (let i = 0; i < 10; i++) {
       const p = (t * 0.15 + i / 10) % 1;
       g.globalAlpha = Math.sin(p * Math.PI) * 0.8;
-      tpx(g, Math.round((i * 37 + Math.sin(t + i) * 3) % W), Math.round(gy - 4 - p * (gy - 6)), 1, 1, ['#b07cff', '#5fb8ff', '#ffe08a'][i % 3]);
+      bpx(g, Math.round((i * 137 + Math.sin(t + i) * 6) % Wp), Math.round(y - 8 * s - p * (Hp * 0.7)), Math.ceil(s), Math.ceil(s), ['#b07cff', '#5fb8ff', '#ffe08a'][i % 3]);
     }
     g.globalAlpha = 1;
   },
-  lager(g, W, H, t, gy) {
-    const F = tsFolk(),
-      fx = Math.round(W * 0.55);
-    bglow(g, fx, gy - 3, 22, 0.7 + 0.2 * Math.sin(t * 3));
-    tsFeuerFein(g, fx, gy, t);
-    bflame(g, fx, gy - 1, t, 1);
-    tsMan(g, fx - 9, gy, F.cloth[0], 0, F.helm);
-    tsMan(g, fx + 6, gy, F.cloth[1], 0, null);
-    sbGeher(g, W, gy, t, 0.05, F.cloth[2], F.helm, 0.5); /* Wache */
+  lager(g, Wp, Hp, t, y, s) {
+    /* zwei stehen am Feuer, eine Wache geht langsam */
+    const fx = Wp * 0.55;
+    bglow(g, Math.round(fx), Math.round(y - 4 * s), Math.round(30 * s), 0.7 + 0.2 * Math.sin(t * 3));
+    for (let i = 0; i < 3; i++) bflame(g, Math.round(fx - 2 * s + i * 2 * s), Math.round(y - s), t, i);
+    sbFigur(g, 'geher', 0, fx - 14 * s, y, s, false);
+    sbFigur(g, 'nah', 0, fx + 14 * s, y, s, true);
+    sbGeht(g, 'fern', Wp, y, t, 0.015, 0.5, s);
   },
-  markt(g, W, H, t, gy) {
-    const F = tsFolk();
-    sbGeher(g, W, gy, t, 0.06, F.cloth[0], null, 0);
-    sbGeher(g, W, gy, t, -0.045, F.cloth[1], F.helm, 0.4);
-    sbGeher(g, W, gy, t, 0.035, F.cloth[3], null, 0.75);
+  markt(g, Wp, Hp, t, y, s) {
+    sbGeht(g, 'geher', Wp, y, t, 0.03, 0, s);
+    sbGeht(g, 'nah', Wp, y, t, -0.022, 0.4, s);
+    sbGeht(g, 'fern', Wp, y, t, 0.018, 0.75, s);
   }
 };
-/* Figur geht über die ganze Breite und kommt am anderen Rand wieder; v = Anteil der Breite je Sekunde (negativ: nach links) */
-function sbGeher(g, W, gy, t, v, c, hat, ph) {
-  const span = W + 12,
-    p = (((t * v + ph) % 1) + 1) % 1;
-  tsMan(g, Math.round(p * span) - 6, gy, c, Math.floor(t * 4) % 2, hat);
-}
-/* Funken an der Esse */
-function sbFunken(g, x, y, t) {
+/* Funken an der Esse (Pixel der Leinwand) */
+function sbFunken(g, x, y, t, s) {
   for (let i = 0; i < 5; i++) {
-    const p = (t * 1.3 + i / 5) % 1;
+    const p = (t * 2.3 + i / 5) % 1;
     g.globalAlpha = 1 - p;
-    tpx(g, x + Math.round(Math.sin(i * 2.3 + t) * 3), Math.round(y - p * 8), 1, 1, p < 0.4 ? '#ffe08a' : '#ff9a3c');
+    bpx(g, Math.round(x + Math.sin(i * 2.3 + t) * 4 * s), Math.round(y - p * 10 * s), Math.ceil(s), Math.ceil(s), p < 0.4 ? '#ffe08a' : '#ff9a3c');
   }
   g.globalAlpha = 1;
 }
@@ -197,11 +263,13 @@ function sbZeichne(ort, g, W, H, t) {
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
   sbMalen(g, e, Wp, Hp);
+  sbWind(g, e, t, sk, w, Wp);
   sbFeuer(g, e, t, sk, w, Wp);
+  /* Figuren auf dem Boden: drei Bildpunkte über dem unteren Rand */
+  const L = SB_LEBEN[ort];
+  if (L) L(g, Wp, Hp, t, Hp - Math.round(3 * sk), sk);
   if (wetter) wetter(g, Wp, Hp, t, sk);
   g.restore();
-  const L = SB_LEBEN[ort];
-  if (L) L(g, W, H, t, H - 4);
   return true;
 }
 /* Startbildschirm: Bild deckt die Fläche; true = gezeichnet */

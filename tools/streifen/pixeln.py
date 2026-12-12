@@ -44,6 +44,26 @@ def feuer(im):
     st = [[round(sum(p[0] for p in pts) / len(pts)), min(p[1] for p in pts)] for pts in zellen.values() if len(pts) >= 1]
     return sorted(st)[:60]
 
+def baum(c):
+    """Laub und Nadeln: Grün (auch hell) oder dunkles Blaugrün der Tannen; Fels und Himmel nicht"""
+    h, sa, v = colorsys.rgb_to_hsv(*[x / 255 for x in c])
+    return (0.2 < h < 0.45 and sa > 0.2 and v < 0.8) or (0.45 <= h < 0.62 and sa > 0.2 and v < 0.3)
+
+def wind(px):
+    """Ebene „Wind“: nur die Baum-Bildpunkte im oberen Teil (bis 80 % der Höhe, darunter Boden und Hütten) – das Spiel
+    lässt sie in Böen um einen Bildpunkt schwingen. None, wenn kaum Bäume im Bild sind."""
+    w, h = px.size
+    d = px.load()
+    m = Image.new('RGBA', (w, h))
+    md = m.load()
+    n = 0
+    for y in range(int(h * 0.8)):
+        for x in range(w):
+            if baum(d[x, y]):
+                md[x, y] = d[x, y] + (255,)
+                n += 1
+    return m if n > w * h * 0.05 else None
+
 def pixeln(im, w, h):
     """verkleinern, eigene Farbtafel; Glut-Bildpunkte behalten ihre Farbe (auf 16er-Stufen), sonst schluckt die
     Farbtafel die kleinen Flammen. Ergebnis: (Pixelbild, verkleinertes Bild vor der Farbtafel)"""
@@ -87,11 +107,14 @@ for f in sorted(os.listdir(Q)) if os.path.isdir(Q) else []:
     px, klein = pixeln(im, W, H)
     px.save(os.path.join(AUS, name + '.png'), optimize=True)
     fs = feuer(klein) if volk else []
-    liste.setdefault(schluessel, []).append([name, W, H, fs])
-    print(name, W, 'x', H, len(fs), 'Feuerstellen')
+    wd = wind(px) if volk else None
+    if wd:
+        wd.save(os.path.join(AUS, name + '-wind.png'), optimize=True)
+    liste.setdefault(schluessel, []).append([name, W, H, fs, 1 if wd else 0])
+    print(name, W, 'x', H, len(fs), 'Feuerstellen', 'Wind' if wd else '')
 
 with open(LISTE, 'w') as o:
     o.write('/* ERZEUGT von tools/streifen/pixeln.py – nicht von Hand ändern. Midjourney-Bilder der Bildstreifen:\n'
-            '   Schlüssel <volk>-<ort> oder start -> Varianten [Datei unter css/ui-streifen/, Breite, Höhe, Feuerstellen [[x, y] …]]. */\n')
+            '   Schlüssel <volk>-<ort> oder start -> Varianten [Datei unter css/ui-streifen/, Breite, Höhe, Feuerstellen [[x, y] …], Wind 0/1 (<Datei>-wind.png)]. */\n')
     o.write('const STREIFEN_BILDER = ' + json.dumps(liste, ensure_ascii=False) + ';\n')
 print(len(liste), 'Schlüssel ->', LISTE)
