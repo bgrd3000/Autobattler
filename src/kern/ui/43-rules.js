@@ -274,6 +274,11 @@ function rulesHTML() {
             ? `Fällt der General, übernimmt der ranghöchste Offizier (Rang, dann Stufe) und plant nach ${BEFK.uebergabe} Sekunden mit seiner eigenen Stufe weiter; er hält auch die Kette zusammen, gibt aber keine Aura. Erst wenn kein Offizier mehr lebt, gelten die letzten Befehle weiter.`
             : 'Fällt der General, gelten die letzten Befehle weiter.'
         } <b>Halten heißt nicht zusehen:</b> Wer hält oder abwartet, greift ein, sobald ein Nachbar im Nahkampf steht oder der Feind ${HOLD_T} Sekunden lang nicht gekommen ist.`,
+        ...(typeof GKI !== 'undefined' && GKI.on
+          ? [
+              `<b>Der General liest die Lage</b> (nur was seine Seite sieht): Hat er genug Fußvolk, hält er ein Regiment zurück (◇ Reserve, ab ${GKI.res[1]} Nahkämpfern zwei) – es folgt hinter der Mitte. Unterliegt ein eigenes Regiment im Nahkampf, schickt er die Reserve oder einen freien Nachbarn in die Flanke des Gegners (↷ eilt zu Hilfe); dauert der Nahkampf ${GKI.spaet} Sekunden, wirft er die Reserve ins größte Gefecht. Halten feindliche Reiter oder Ungeheuer frei auf seine Schützen, Geschütze oder Heiler zu, stellt sich ein Regiment dazwischen, das ihnen gewachsen ist (■ fängt ab). Vor dem Zusammenstoß verlegt er die Spuren seines Fußvolks (bis ${GKI.paarMax} Schritt seitwärts), damit starke Blöcke auf schwache treffen und keiner allein in die Elite des Feindes läuft. Schießt der Feind deutlich stärker, gibt er Halten und Abwarten auf und greift an. Neue Lagen beantwortet er nach kurzer Bedenkzeit (bessere Generäle schneller).`
+            ]
+          : []),
         `<b>Die Strategien</b> (statt Befehlen an einzelne Regimenter): ${Object.values(STRAT)
           .filter(f => !f.fac)
           .map(f => `<b>${f.n}</b> – ${f.d} <i>Voraussetzung: ${f.fit({ n: 0, melee: 0, foot: 0, cav: 0, rng: 0 }).ok ? 'keine' : f.fit({ n: 0, melee: 0, foot: 0, cav: 0, rng: 0 }).why}.</i>`)
