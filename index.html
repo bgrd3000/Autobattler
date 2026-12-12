@@ -73809,13 +73809,20 @@ const SBLD = { img: {}, gezeichnet: false, wahl: 0 };
 /* Reiter beim Rüsten → Ort */
 const SB_ORT = { units: 'platz', ench: 'werk', magie: 'magie', gear: 'lager' };
 
-/* Bild eines Schlüssels (z. B. 'zw-platz'); Varianten wechseln je Seitenaufruf (Uhrzeit, nicht Math.random: der
-   Zufall der Schlachten bleibt unberührt) */
+/* Bild eines Schlüssels (z. B. 'zw-platz'); die Variante wird einmal je Feldzug gewählt und bleibt bis zum Ende
+   (Florens, 12.12.: „einmal im Feldzug, dann fest bis zum Ende“), gespeichert in S.sbw, also auch nach „Feldzug
+   fortsetzen“. Uhrzeit statt Math.random: der Zufall der Schlachten bleibt unberührt. Vor dem ersten Feldzug
+   (Startbildschirm) gilt die Uhrzeit des Seitenaufrufs. */
+hookOn('newRun', () => (S.sbw = (Date.now() % 9973) + 1));
+function sbWahl() {
+  if (typeof S !== 'undefined' && S && S.sbw) return S.sbw;
+  if (!SBLD.wahl) SBLD.wahl = Date.now();
+  return SBLD.wahl;
+}
 function sbBild(schluessel) {
   const V = typeof STREIFEN_BILDER !== 'undefined' && STREIFEN_BILDER[schluessel];
   if (!V || !V.length || typeof Image === 'undefined') return null;
-  if (!SBLD.wahl) SBLD.wahl = Date.now();
-  const [name, w, h, feuer, wind, sterne] = V[SBLD.wahl % V.length];
+  const [name, w, h, feuer, wind, sterne] = V[sbWahl() % V.length];
   let e = SBLD.img[name];
   if (!e) {
     e = SBLD.img[name] = { im: new Image(), w, h, feuer: feuer || [], sterne: sterne || [], wind: null, ok: false };
