@@ -16,11 +16,12 @@ regVolkTeil('nk', {
   wappen: { f: '#1e1a18', s: '#c9a23a', r: '#c9a23a' },
   /* Lager des Heeres auf dem Feld */
   /* Raubritter: Bergfried mit Palisade, Wappen schwarz-gold */
-  lager: () =>
-      `<circle cx="20" cy="21" r="13.6" fill="none" stroke="#5a4228" stroke-width="2.4" stroke-dasharray="1.6 1"/>` +
-      `<rect x="13" y="13" width="14" height="14" fill="#7a746a" stroke="#000" stroke-width=".6"/>` +
-      [13, 17, 21, 25].map(x => `<rect x="${x}" y="11.4" width="2" height="2.4" fill="#7a746a" stroke="#000" stroke-width=".4"/>`).join('') +
-      `<rect x="16.6" y="17" width="6.8" height="6.8" fill="#1e1a18" stroke="#000" stroke-width=".4"/><path d="M16.6 17H20V20.4H16.6ZM20 20.4H23.4V23.8H20Z" fill="#c9a23a"/>`,
+  lager: ({ ring, pfahl, kiste, fahne }) =>
+    ring(30, 13.6, (x, y) => pfahl(x, y + 1, 0.8, '#5a4228'), 0.3) +
+    kiste(20, 20, 14, 14, '#7a746a') +
+    [13, 17, 21, 25].map(x => kiste(x + 1, 12.6, 2, 2.4, '#7a746a')).join('') +
+    `<rect x="16.6" y="17" width="6.8" height="6.8" fill="#1e1a18" stroke="#000" stroke-width=".4"/><path d="M16.6 17H20V20.4H16.6ZM20 20.4H23.4V23.8H20Z" fill="#c9a23a"/>` +
+    fahne(20, 13, '#c9a23a', 0.8),
   /* Farben der Anführer-Bilder (wie CPX_FAC in 40-chrpix.js) */
   portraitfarben: { sk: '#d4a684', hr: '#3a2a1a', mt: '#9a9aa4', cl: '#1e1a18', fur: '#3a3030', ac: '#c9a23a', ey: '#6a4a2a' },
   /* Bauteile der Anführer-Bilder */

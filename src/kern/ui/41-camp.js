@@ -13,8 +13,12 @@ function paintCamps(g, R, PX) {
     lat = isLat(m),
     rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`,
     wet = (x, y) => R.dep[ci(x, y)] > 0.1,
-    bushy = (x, y) => [TC.forest, TC.village, TC.ruins, TC.hedge].includes(R.ter[ci(x, y)]);
+    bushy = (x, y) => [TC.forest, TC.village, TC.ruins, TC.hedge].includes(R.ter[ci(x, y)]),
+    /* Faux-3D (details-lager-3d.js): Pfähle und Kleinzeug stehen auf der Bühne – hier nur ihr Schatten, Lage nach LAGER3.klein */
+    steh = typeof stehAn === 'function' && stehAn() && typeof LAGER3 !== 'undefined';
   for (const side of [0, 1]) {
+    const klein = steh && !(typeof PAINT !== 'undefined' && PAINT.box) ? (LAGER3.klein[side] = []) : null,
+      stell = (art, qx, qy) => klein && klein.push({ art, x: qx / PX, y: qy / PX });
     const p = campSpot(m, side);
     /* Rahmen → Bildschirm; „vorn“ zeigt zum Gegner */
     let [x, y] = lat ? toDisp(p.x, p.y) : [p.x, p.y],
@@ -101,6 +105,10 @@ function paintCamps(g, R, PX) {
       g.beginPath();
       g.arc(qx + PX * 0.35, qy + PX * 0.35, PX * 0.42, 0, 7);
       g.fill();
+      if (steh) {
+        stell('pfahl', qx, qy);
+        continue;
+      }
       g.fillStyle = '#6a4a2a';
       g.beginPath();
       g.arc(qx, qy, PX * 0.4, 0, 7);
@@ -133,7 +141,7 @@ function paintCamps(g, R, PX) {
       g.fillStyle = 'rgba(20,14,8,.3)';
       fn(true);
       g.restore();
-      fn(false);
+      if (!steh) fn(false);
     };
     let q = spot();
     if (q) {
@@ -158,6 +166,7 @@ function paintCamps(g, R, PX) {
     if ((q = spot())) {
       /* Holzstapel */
       const [qx, qy] = q;
+      stell('holz', qx, qy + PX * 0.9);
       shadow(sh => {
         for (let i = 0; i < 4; i++) {
           if (!sh) g.fillStyle = i % 2 ? '#7a5430' : '#8e6438';
@@ -169,6 +178,7 @@ function paintCamps(g, R, PX) {
       if ((q = spot())) {
         /* Fass */
         const [qx, qy] = q;
+        stell('fass', qx, qy + PX * 0.5);
         shadow(sh => {
           if (!sh) g.fillStyle = '#6e4a28';
           g.beginPath();
@@ -187,6 +197,7 @@ function paintCamps(g, R, PX) {
       if ((q = spot())) {
         /* Kiste */
         const [qx, qy] = q;
+        stell('kiste', qx, qy + PX * 0.6);
         shadow(sh => {
           if (!sh) g.fillStyle = '#9a7444';
           g.fillRect(qx - PX * 0.6, qy - PX * 0.6, PX * 1.2, PX * 1.2);
@@ -204,6 +215,7 @@ function paintCamps(g, R, PX) {
     if ((q = spot()) && R.bio !== 'winter' && R.bio !== 'asche') {
       /* Heuballen */
       const [qx, qy] = q;
+      stell('heu', qx, qy + PX * 0.6);
       shadow(sh => {
         if (!sh) g.fillStyle = '#d2b45a';
         g.beginPath();

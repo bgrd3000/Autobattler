@@ -21606,12 +21606,11 @@ regVolkTeil('nb', {
   wappen: { f: '#2e3a22', s: '#c8463a', r: '#8a7a54' },
   /* Lager des Heeres auf dem Feld */
   /* Räuberlager: Unterstände aus Ästen im Kreis, Feuer, ein geraubter Wagen */
-  lager: () =>
-      [[10, 12], [30, 12], [8, 26], [32, 26], [20, 31]]
-        .map(([x, y]) => `<path d="M${x - 4} ${y + 3}L${x} ${y - 3.4}L${x + 4} ${y + 3}Z" fill="#3c4a2c" stroke="#000" stroke-width=".5"/><path d="M${x} ${y - 3.4}V${y + 3}" stroke="#1e2414" stroke-width=".6"/>`)
-        .join('') +
-      `<rect x="15.4" y="7.6" width="9" height="5.4" rx=".8" fill="#7a5430" stroke="#000" stroke-width=".5"/><circle cx="16.6" cy="13.4" r="1.4" fill="#2a1e14"/><circle cx="23.2" cy="13.4" r="1.4" fill="#2a1e14"/>` +
-      `<circle cx="20" cy="21" r="2.6" fill="#3a2a1a"/><path d="M20 17.6C21.6 19.4 22 20.8 20 22.8 18 20.8 18.4 19.4 20 17.6Z" fill="#f08a2a"/>`,
+  lager: ({ zelt, fire, kiste }) =>
+    [[10, 12], [30, 12], [8, 26], [32, 26], [20, 31]].map(([x, y]) => zelt(x, y, 6.8, 8, '#3c4a2c', '#2c3820', 90, '#1e2414')).join('') +
+    kiste(20, 10.3, 9, 5.4, '#7a5430') +
+    `<circle cx="16.6" cy="13.4" r="1.4" fill="#2a1e14"/><circle cx="23.2" cy="13.4" r="1.4" fill="#2a1e14"/>` +
+    fire(20, 21),
   /* Farben der Anführer-Bilder (wie CPX_FAC in 40-chrpix.js) */
   portraitfarben: { sk: '#c89a76', hr: '#4a3a2a', mt: '#6a6458', cl: '#3c4a2c', fur: '#5a4a30', ac: '#a83a2e', ey: '#c8b060' },
   /* Bauteile der Anführer-Bilder */
@@ -21693,13 +21692,11 @@ regVolkTeil('nr', {
   wappen: { f: '#5a2a26', s: '#d8d0c0', r: '#7a7a82' },
   /* Lager des Heeres auf dem Feld */
   /* Söldnerlager: Zelte im Viereck, zerrissene Fahne, Waffenständer */
-  lager: () =>
-      [[11, 12], [29, 12], [11, 28], [29, 28]]
-        .map(([x, y]) => `<path d="M${x - 5} ${y + 3.4}L${x} ${y - 3.6}L${x + 5} ${y + 3.4}Z" fill="#8a8470" stroke="#000" stroke-width=".5"/><path d="M${x - 1.4} ${y + 3.4}L${x} ${y - 1}L${x + 1.4} ${y + 3.4}Z" fill="#3a3428"/>`)
-        .join('') +
-      `<path d="M14 20H26" stroke="#4a4038" stroke-width="1.2"/>` +
-      [16, 19, 22, 25].map(x => `<path d="M${x} 16V24" stroke="#9aa0a8" stroke-width=".9"/>`).join('') +
-      `<path d="M30 20V31" stroke="#3b2a18" stroke-width=".8"/><path d="M30 20.4H36L34 22.4 36.4 24.6H30Z" fill="#8a3a2a" stroke="#000" stroke-width=".4"/>`,
+  lager: ({ zelt, staender, fahne }) =>
+    [[11, 12], [29, 12], [11, 28], [29, 28]].map(([x, y]) => zelt(x, y, 7, 10, '#8a8470', '#6a6458', 90, '#3a3428')).join('') +
+    `<path d="M14 20H26" stroke="#4a4038" stroke-width="1.2"/>` +
+    staender(20, 20, 4, '#9aa0a8') +
+    fahne(30, 31, '#8a3a2a', 1.1),
   /* Farben der Anführer-Bilder (wie CPX_FAC in 40-chrpix.js) */
   portraitfarben: { sk: '#d0a080', hr: '#5a4a3a', mt: '#8a8a92', cl: '#5a2a26', fur: '#4a3a34', ac: '#d8c8a0', ey: '#4a6a8a' },
   /* Bauteile der Anführer-Bilder */
@@ -21778,11 +21775,12 @@ regVolkTeil('nk', {
   wappen: { f: '#1e1a18', s: '#c9a23a', r: '#c9a23a' },
   /* Lager des Heeres auf dem Feld */
   /* Raubritter: Bergfried mit Palisade, Wappen schwarz-gold */
-  lager: () =>
-      `<circle cx="20" cy="21" r="13.6" fill="none" stroke="#5a4228" stroke-width="2.4" stroke-dasharray="1.6 1"/>` +
-      `<rect x="13" y="13" width="14" height="14" fill="#7a746a" stroke="#000" stroke-width=".6"/>` +
-      [13, 17, 21, 25].map(x => `<rect x="${x}" y="11.4" width="2" height="2.4" fill="#7a746a" stroke="#000" stroke-width=".4"/>`).join('') +
-      `<rect x="16.6" y="17" width="6.8" height="6.8" fill="#1e1a18" stroke="#000" stroke-width=".4"/><path d="M16.6 17H20V20.4H16.6ZM20 20.4H23.4V23.8H20Z" fill="#c9a23a"/>`,
+  lager: ({ ring, pfahl, kiste, fahne }) =>
+    ring(30, 13.6, (x, y) => pfahl(x, y + 1, 0.8, '#5a4228'), 0.3) +
+    kiste(20, 20, 14, 14, '#7a746a') +
+    [13, 17, 21, 25].map(x => kiste(x + 1, 12.6, 2, 2.4, '#7a746a')).join('') +
+    `<rect x="16.6" y="17" width="6.8" height="6.8" fill="#1e1a18" stroke="#000" stroke-width=".4"/><path d="M16.6 17H20V20.4H16.6ZM20 20.4H23.4V23.8H20Z" fill="#c9a23a"/>` +
+    fahne(20, 13, '#c9a23a', 0.8),
   /* Farben der Anführer-Bilder (wie CPX_FAC in 40-chrpix.js) */
   portraitfarben: { sk: '#d4a684', hr: '#3a2a1a', mt: '#9a9aa4', cl: '#1e1a18', fur: '#3a3030', ac: '#c9a23a', ey: '#6a4a2a' },
   /* Bauteile der Anführer-Bilder */
@@ -21876,8 +21874,9 @@ regVolkTeil('nm', {
   wappen: { f: '#3a3028', s: '#d8c8a8', r: '#6a5a48' },
   /* Lager des Heeres auf dem Feld */
   /* Monsterhöhle: Felsen, Höhleneingang, Knochen */
-  lager: () =>
+  lager: ({ stein }) =>
       `<path d="M5 30C4 22 8 12 15 9 22 6 31 9 35 16 38 22 36 30 33 32Z" fill="#6a6258" stroke="#000" stroke-width=".6"/><path d="M14 30C14 24 16.6 20.4 20 20.4S26 24 26 30Z" fill="#1a1612"/>` +
+      stein(12, 16, 5, '#6a6258') + stein(27, 14, 6, '#6a6258') + stein(31, 25, 4, '#5e564c') +
       `<path d="M9 16L13 13 17 15M24 12L29 14 31 19" stroke="#4a443c" stroke-width="1"/>` +
       [[10, 34, 20], [26, 35, -30], [33, 30, 70]].map(([x, y, a]) => `<g transform="rotate(${a} ${x} ${y})"><path d="M${x - 3} ${y}H${x + 3}" stroke="#e8dcc0" stroke-width="1.1"/><circle cx="${x - 3}" cy="${y}" r=".9" fill="#e8dcc0"/><circle cx="${x + 3}" cy="${y}" r=".9" fill="#e8dcc0"/></g>`).join(''),
   /* Farben der Anführer-Bilder (wie CPX_FAC in 40-chrpix.js) */
@@ -63371,7 +63370,9 @@ function findDraw(g, o, P) {
   g.translate(o.x * P, o.y * P);
   g.scale(FIND_K, FIND_K);
   g.translate(-o.x * P, -o.y * P);
-  o.f.d(g, o.x, o.y, o.r, P, o.C);
+  /* kleine stehende Dinge (details-klein-3d.js) malen hier nur ihren Boden */
+  const K3 = o.C.steh && typeof KLEIN3 !== 'undefined' && KLEIN3[o.f.k];
+  (K3 ? K3.boden : o.f.d)(g, o.x, o.y, o.r, P, o.C);
   g.restore();
 }
 const gfxFindsOn = () => typeof GFX !== 'undefined' && GFX.ok && GFX.L.finds;
@@ -64472,7 +64473,7 @@ FINDS.push(
      x, y  Fußpunkt in Spielschritten, k Maßstab (1 = STEH.px Bildpunkte je Schritt),
      box   [links, rechts, oben] in Schritten relativ zum Fuß, ab wann eine Einheit „dahinter“ steht (sonst Bildmaße),
      platt Bild, wenn eine Armee darüber gezogen ist (Sträucher, Marktstände, Zäune …; Florens 12.12.: „Bedenken, dass
-           manches plattgedrückt wird, wenn die Armee drüber zieht“), tritt Halbmesser in Schritten dafür (0,6).
+           manches plattgedrückt wird, wenn die Armee drüber zieht“), tritt Halbmesser in Schritten dafür (0,6; negativ = nur von Hand, stehPlatt).
            Plattgedrücktes liegt unter den Figuren und bleibt so bis zur nächsten Schlacht (STEH.platt).
    Bilder: stehBild(key, b, h, fx, fy, malen) – malen(ImageData) zeichnet Bildpunkt für Bildpunkt, fx/fy = Fußpunkt.
    Alle Bilder einer Karte kommen in ein Bildblatt (eine Textur, ein Zeichenaufruf für viele Bäume).
@@ -64836,7 +64837,7 @@ function stehPruefen() {
   const schlacht = typeof S !== 'undefined' && S && S.phase === 'battle';
   for (const e of STEH.S.values()) {
     let hinter = false;
-    if (schlacht && e.o.platt && pruef.has(e) && !STEH.platt.has(e.o.id) && stehGetreten(e, G, W, H)) stehPlatt(e);
+    if (schlacht && e.o.platt && !(e.o.tritt < 0) && pruef.has(e) && !STEH.platt.has(e.o.id) && stehGetreten(e, G, W, H)) stehPlatt(e);
     if (pruef.has(e)) {
       const [x0, x1, y0] = e.box,
         yf = e.o.y - 0.15,
@@ -65877,7 +65878,7 @@ const BAU3 = {
   Götzenstatue: o => [{ dx: 0, dy: 1.3, bild: bau3Pyramide(o) }]
 };
 /* Steht dieses Fundstück als Gebäude auf der Bühne? (findDraw, 41-terrain-finds.js) */
-const stehBau = o => !!BAU3[o.f.k] && stehAn();
+const stehBau = o => !!(BAU3[o.f.k] || (typeof KLEIN3 !== 'undefined' && KLEIN3[o.f.k])) && stehAn();
 
 /* Quelle für die Bühne */
 regSteh('bauten', R =>
@@ -66027,6 +66028,45 @@ function dorf3Karren() {
     };
     rad(Math.round(w * 0.3));
     F.rand([38, 28, 22], 230);
+  });
+}
+/* Holzstapel: Scheite übereinander, Stirnseiten mit Jahresringen */
+function dorf3Holz() {
+  const P = STEH.px,
+    w = Math.round(1.6 * P),
+    r = Math.max(2, Math.round(0.14 * P)),
+    lagen = 4;
+  return stehBild('d3holz|' + P, w + 2, lagen * 2 * r + 4, w / 2 + 1, lagen * 2 * r + 2, F => {
+    const L = DORF3.holz;
+    for (let l = 0; l < lagen; l++) {
+      const y = lagen * 2 * r + 1 - l * 2 * r - r,
+        n = Math.floor((w - (l % 2) * r) / (2 * r));
+      for (let k = 0; k < n; k++) {
+        const cx = 1 + r + (l % 2) * r + k * 2 * r;
+        for (let dy = -r; dy < r; dy++)
+          for (let dx = -r; dx < r; dx++) {
+            const d = Math.hypot(dx + 0.5, dy + 0.5);
+            if (d < r) F.set(cx + dx, y + dy, d < r * 0.4 ? [200, 160, 110] : d < r - 1 ? [176, 132, 84] : L[2]);
+          }
+      }
+    }
+    F.rand([38, 28, 22], 230);
+  });
+}
+/* Heuballen: runder Ballen, oben hell */
+function dorf3Heu() {
+  const P = STEH.px,
+    R = Math.round(0.5 * P),
+    L = stehLeiter('#d2b45a');
+  return stehBild('d3heu|' + P, 2 * R + 2, Math.round(R * 1.7) + 3, R + 1, Math.round(R * 1.7) + 1, F => {
+    for (let y = 0; y < R * 1.7; y++)
+      for (let x = 0; x < 2 * R; x++) {
+        const dx = (x + 0.5 - R) / R,
+          dy = (y + 0.5 - R * 0.85) / (R * 0.85);
+        if (dx * dx + dy * dy > 1) continue;
+        F.set(x + 1, y + 1, L[Math.max(0, Math.min(6, Math.round(4 - dx * 1.4 - dy * 1.2 + (stehZ(x, y, 3) > 0.8 ? -1 : 0))))]);
+      }
+    F.rand([60, 44, 20], 220);
   });
 }
 /* Gartenzaun: Staketen rundum, vorn mit Tor; b × d Schritte Grundfläche */
@@ -66179,6 +66219,370 @@ regSteh('dorf', R => {
   }
   return out;
 });
+
+/* Autobattler · Kleine Fundstücke in Faux-3D (Florens, 12.12.: „Die Kleinigkeiten müssten dann auch faux-3d sein“).
+   Vogelscheuche, Heuhaufen, Bienenkörbe, Grenzstein, Holzstapel, Hochsitz, Steinmännchen, Baumstumpf, Ameisenhaufen,
+   Windgebeugter Baum, Schneemann, Schlitten, Kaktus, Tonkrüge, Verkohlter Karren, Zerbrochene Waffen, Hügelgrab mit
+   Schwert stehen aufrecht auf der Bühne. Liegendes (Schild, Wagenrad, Feuerstelle, Seerosen, Boot, Steg …) bleibt flach.
+   Je Fundstück: boden(g, x, y, r, P, C) malt statt des flachen Bildes nur Schatten/Boden (findDraw, 41-terrain-finds.js),
+   teile(o) liefert [{ dx, dy, bild, platt? }] – dx/dy = Fuß in Schritten vor der Vergrößerung (FIND_K · STEH.gross).
+   platt: wird niedergetrampelt, wenn eine Armee darüber zieht (41-stehend.js). Neues Fundstück: Eintrag in KLEIN3. */
+const klein3Schatten = (g, x, y, rx, ry, P) => fdE(g, x + rx * 0.3, y + ry * 0.4, rx, ry, 0, SHD, P);
+const klein3Ton = (L, t) => L[Math.max(0, Math.min(L.length - 1, Math.round(t)))];
+
+/* ---------- Grundformen (Bildpunkte, P = STEH.px je Schritt) ---------- */
+/* Walze: Halbmesser R, Höhe H (Schritte); Seite aus Leiter L, Deckel oben(dx, dy) */
+function klein3Walze(key, R, H, L, oben) {
+  const P = STEH.px,
+    r = Math.max(2, R * P),
+    ry = r * 0.6,
+    hh = Math.round(H * P),
+    b = Math.ceil(2 * r) + 2,
+    h = Math.ceil(hh + 2 * ry) + 3,
+    cx = b / 2,
+    fy = h - 2;
+  return stehBild(key, b, h, cx, fy, F => {
+    for (let x = 0; x < b; x++) {
+      const dx = (x + 0.5 - cx) / r;
+      if (Math.abs(dx) >= 1) continue;
+      const e = Math.sqrt(1 - dx * dx) * ry;
+      for (let y = Math.round(fy - ry - hh); y <= fy - ry + e; y++) F.set(x, y, klein3Ton(L, 4 - dx * 1.6 + stehRaster(x, y) * 0.5));
+      for (let y = Math.round(fy - ry - hh - e); y <= fy - ry - hh + e; y++) {
+        const dy = (y - (fy - ry - hh)) / ry;
+        F.set(x, y, oben(dx, dy));
+      }
+    }
+    F.rand([34, 26, 20], 220);
+  });
+}
+/* Kuppel (Hügel, Heuhaufen, Bienenkorb, Schneeball): Halbmesser R, Höhe H; farbe(dx, dy) mit dy −1 oben … 1 unten */
+function klein3Kuppel(F, cx, fy, R, H, farbe) {
+  const P = STEH.px,
+    r = R * P,
+    hh = H * P;
+  for (let y = Math.floor(fy - hh); y <= fy; y++)
+    for (let x = Math.floor(cx - r); x <= cx + r; x++) {
+      const dx = (x + 0.5 - cx) / r,
+        dy = (y + 0.5 - fy) / hh;
+      if (dx * dx + dy * dy > 1 || dy > 0) continue;
+      F.set(x, y, farbe(dx, dy + 1, x, y));
+    }
+}
+/* Linie aus Bildpunkten */
+function klein3Linie(F, x0, y0, x1, y1, c, d = 1) {
+  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 1.5 + 1;
+  for (let i = 0; i <= n; i++) {
+    const x = x0 + ((x1 - x0) * i) / n,
+      y = y0 + ((y1 - y0) * i) / n;
+    for (let k = 0; k < d; k++) F.set(x + k, y, c);
+  }
+}
+const klein3Rahmen = (F, a = 220) => F.rand([34, 26, 20], a);
+
+/* ---------- Maler ---------- */
+const K3L = {
+  holz: stehLeiter('#7a5a3a'),
+  dunkelholz: stehLeiter('#4a3420'),
+  stroh: stehLeiter('#c8a44a'),
+  stein: stehLeiter('#948e80'),
+  sand: stehLeiter('#b88458'),
+  schnee: stehLeiter('#eef2f6', [0.62, 0.74, 0.84, 0.92, 1, 1.03, 1.06]),
+  gruen: stehLeiter('#5a8040'),
+  ton: stehLeiter('#a8643a'),
+  huegel: stehLeiter('#6a7a44'),
+  kohle: stehLeiter('#3a2e26')
+};
+function klein3Vogelscheuche(kraehe) {
+  const P = STEH.px,
+    b = Math.round(2.2 * P),
+    h = Math.round(1.9 * P),
+    cx = Math.round(b / 2),
+    fy = h - 1;
+  return stehBild('k3scheuche|' + (kraehe ? 1 : 0) + '|' + P, b, h, cx, fy, F => {
+    const arm = fy - Math.round(1.25 * P);
+    klein3Linie(F, cx, fy, cx, fy - Math.round(1.7 * P), K3L.holz[2], 2);
+    klein3Linie(F, 2, arm, b - 3, arm, K3L.holz[3], 1);
+    /* Hemd */
+    for (let y = arm - 1; y < arm + Math.round(0.6 * P); y++) for (let x = cx - 4; x <= cx + 4; x++) F.set(x, y, stehTon([122, 90, 60], x < cx ? 1.1 : 0.9));
+    /* Strohbüschel an Ärmeln und Saum */
+    for (const sx of [2, b - 4]) for (let k = 0; k < 3; k++) F.set(sx + k, arm + 1 + (k % 2), K3L.stroh[5]);
+    for (let x = cx - 4; x <= cx + 4; x += 2) F.set(x, arm + Math.round(0.6 * P), K3L.stroh[4]);
+    /* Kopf (Sack) und Hut */
+    klein3Kuppel(F, cx + 0.5, arm - 1, 0.22, 0.38, dx => K3L.stroh[dx < 0 ? 5 : 4]);
+    for (let x = cx - 5; x <= cx + 5; x++) F.set(x, arm - Math.round(0.38 * P) - 1, [60, 44, 30]);
+    for (let y = 0; y < 3; y++) for (let x = cx - 2; x <= cx + 2; x++) F.set(x, arm - Math.round(0.38 * P) - 2 - y, [74, 54, 36]);
+    if (kraehe) for (const [dx, dy] of [[0, 0], [1, 0], [2, 0], [1, -1], [2, -1], [3, -1]]) F.set(b - 8 + dx, arm - 1 + dy, [26, 26, 30]);
+    klein3Rahmen(F);
+  });
+}
+function klein3Korb(n) {
+  const P = STEH.px,
+    w = Math.round((n * 0.8 + 0.3) * P),
+    h = Math.round(0.95 * P),
+    fy = h - 1;
+  return stehBild('k3koerbe|' + n + '|' + P, w + 2, h + 2, w / 2 + 1, fy, F => {
+    /* Bank */
+    for (let x = 1; x <= w; x++) F.set(x, fy - 3, K3L.holz[4]);
+    for (const x of [2, w - 1]) for (let y = fy - 3; y <= fy; y++) F.set(x, y, K3L.holz[2]);
+    for (let i = 0; i < n; i++)
+      klein3Kuppel(F, 1 + Math.round((i + 0.6) * 0.8 * P), fy - 3, 0.3, 0.55, (dx, dy, x, y) =>
+        y % 3 === 0 ? K3L.stroh[2] : (i === 1 && Math.abs(dx) < 0.2 && dy > 0.75 ? [40, 30, 20] : klein3Ton(K3L.stroh, 4.5 - dx * 1.5))
+      );
+    klein3Rahmen(F);
+  });
+}
+function klein3Grenzstein(sand, schnee) {
+  const P = STEH.px,
+    w = Math.round(0.5 * P),
+    hh = Math.round(0.8 * P),
+    L = sand ? K3L.sand : K3L.stein;
+  return stehBild('k3grenz|' + (sand ? 1 : 0) + (schnee ? 1 : 0) + '|' + P, w + 2, hh + 5, w / 2 + 1, hh + 3, F => {
+    bau3Kiste(F, 1, hh + 3, w, 3, hh - 2, L);
+    for (let x = 2; x < w; x++) F.set(x, Math.round(hh * 0.55), L[1]);
+    if (schnee) for (let x = 1; x <= w; x++) for (let y = 0; y < 3; y++) F.set(x, y + 1, K3L.schnee[5]);
+    klein3Rahmen(F);
+  });
+}
+function klein3Hochsitz() {
+  const P = STEH.px,
+    b = Math.round(1.3 * P),
+    h = Math.round(2.6 * P),
+    fy = h - 1,
+    kb = Math.round(0.9 * P),
+    ox = Math.round((b - kb) / 2),
+    ky = fy - Math.round(1.5 * P);
+  return stehBild('k3hochsitz|' + P, b + 2, h + 2, b / 2 + 1, fy, F => {
+    /* Beine (vorn gespreizt), Leiter vorn */
+    for (const [x0, x1] of [[ox, ox - 2], [ox + kb, ox + kb + 2]]) klein3Linie(F, x0, ky, x1, fy, K3L.dunkelholz[3], 2);
+    for (let y = ky + 4; y < fy; y += 4) klein3Linie(F, b / 2 - 3, y, b / 2 + 3, y, K3L.holz[4]);
+    klein3Linie(F, b / 2 - 3, ky, b / 2 - 4, fy, K3L.holz[3]);
+    klein3Linie(F, b / 2 + 3, ky, b / 2 + 4, fy, K3L.holz[3]);
+    /* Kanzel mit Sehschlitz und Pultdach */
+    bau3Kiste(F, ox, ky, kb, Math.round(P * 0.35), Math.round(P * 0.55), K3L.holz);
+    for (let x = ox + 2; x < ox + kb - 2; x++) F.set(x, ky - Math.round(P * 0.4), [30, 22, 16]);
+    for (let y = 0; y < 3; y++) for (let x = ox - 1; x <= ox + kb; x++) F.set(x, ky - Math.round(P * 0.9) - y + (x - ox) * 0.08, K3L.dunkelholz[y ? 4 : 5]);
+    klein3Rahmen(F);
+  });
+}
+function klein3Steinmann(sand, schnee) {
+  const P = STEH.px,
+    L = sand ? K3L.sand : K3L.stein,
+    b = Math.round(1 * P),
+    h = Math.round(1.1 * P),
+    fy = h - 1;
+  return stehBild('k3steinmann|' + (sand ? 1 : 0) + (schnee ? 1 : 0) + '|' + P, b + 2, h + 2, b / 2 + 1, fy, F => {
+    let y = fy;
+    for (const [r, hh] of [[0.45, 0.3], [0.34, 0.26], [0.24, 0.22], [0.14, 0.16]]) {
+      klein3Kuppel(F, b / 2 + 1, y, r, hh * 1.3, (dx, dy) => klein3Ton(L, 4.5 - dx * 1.5 - (1 - dy) * 0.6));
+      y -= Math.round(hh * P);
+    }
+    if (schnee) klein3Kuppel(F, b / 2 + 1, y + 2, 0.15, 0.12, () => K3L.schnee[5]);
+    klein3Rahmen(F);
+  });
+}
+function klein3Schneemann() {
+  const P = STEH.px,
+    b = Math.round(1.6 * P),
+    h = Math.round(1.6 * P),
+    cx = b / 2,
+    fy = h - 1;
+  return stehBild('k3schneemann|' + P, b, h, cx, fy, F => {
+    const S = K3L.schnee;
+    klein3Kuppel(F, cx, fy, 0.5, 0.75, dx => klein3Ton(S, 4.5 - dx * 2));
+    klein3Kuppel(F, cx, fy - Math.round(0.6 * P), 0.36, 0.55, dx => klein3Ton(S, 4.5 - dx * 2));
+    klein3Kuppel(F, cx, fy - Math.round(1.05 * P), 0.25, 0.38, dx => klein3Ton(S, 5 - dx * 2));
+    const ky = fy - Math.round(1.2 * P);
+    F.set(cx - 2, ky, [26, 26, 26]);
+    F.set(cx + 1, ky, [26, 26, 26]);
+    for (let k = 0; k < 3; k++) F.set(cx + k, ky + 2, [224, 112, 32]);
+    for (let x = cx - 4; x <= cx + 4; x++) F.set(x, fy - Math.round(0.88 * P), [176, 48, 48]);
+    klein3Linie(F, cx - 4, fy - Math.round(0.7 * P), cx - 9, fy - Math.round(1 * P), K3L.dunkelholz[3]);
+    klein3Linie(F, cx + 4, fy - Math.round(0.7 * P), cx + 9, fy - Math.round(0.95 * P), K3L.dunkelholz[3]);
+    klein3Rahmen(F, 160);
+  });
+}
+function klein3Schlitten() {
+  const P = STEH.px,
+    w = Math.round(1.1 * P),
+    d = Math.round(0.9 * P);
+  return stehBild('k3schlitten|' + P, w + 4, d + 10, w / 2 + 2, d + 8, F => {
+    bau3Kiste(F, 2, d + 6, w, d, 3, K3L.holz);
+    /* Kufen, vorn hochgebogen */
+    for (const y of [d + 7, 7]) {
+      for (let x = 1; x <= w + 1; x++) F.set(x, y, [58, 58, 64]);
+      F.set(w + 2, y - 1, [58, 58, 64]);
+      F.set(w + 3, y - 2, [58, 58, 64]);
+    }
+    klein3Rahmen(F, 160);
+  });
+}
+function klein3Kaktus(v) {
+  const P = STEH.px,
+    hh = Math.round((1.3 + (v % 3) * 0.25) * P),
+    b = Math.round(1.1 * P),
+    cx = Math.round(b / 2),
+    fy = hh + 1;
+  return stehBild('k3kaktus|' + v + '|' + P, b + 2, hh + 3, cx, fy, F => {
+    const L = K3L.gruen,
+      saeule = (x0, y0, y1, w) => {
+        for (let y = y1; y <= y0; y++)
+          for (let x = x0 - w; x <= x0 + w; x++) {
+            const t = 4 - ((x - x0) / w) * 1.6 + ((x - x0 + 10) % 2 ? 0 : -0.5);
+            F.set(x, y, klein3Ton(L, y === y1 ? t + 1 : t));
+          }
+      };
+    saeule(cx, fy, fy - hh + 2, 2);
+    const a = fy - Math.round(hh * (0.45 + (v % 2) * 0.1));
+    for (let x = cx - 6; x < cx - 2; x++) F.set(x, a, L[3]);
+    saeule(cx - 6, a, a - Math.round(P * 0.45), 1);
+    if (v % 3) {
+      for (let x = cx + 3; x < cx + 6; x++) F.set(x, a + 4, L[3]);
+      saeule(cx + 6, a + 4, a + 4 - Math.round(P * 0.35), 1);
+    }
+    if (v % 4 === 1) F.set(cx, fy - hh + 1, [224, 80, 128]);
+    klein3Rahmen(F);
+  });
+}
+function klein3Krug() {
+  const P = STEH.px,
+    b = Math.round(0.6 * P),
+    hh = Math.round(0.75 * P),
+    cx = b / 2;
+  return stehBild('k3krug|' + P, b + 2, hh + 3, cx + 1, hh + 1, F => {
+    for (let y = 0; y < hh; y++) {
+      const t = y / hh,
+        w = (t < 0.18 ? 0.45 : Math.sin(Math.PI * (0.15 + t * 0.85)) * 0.95 + 0.05) * cx;
+      for (let x = Math.round(cx - w); x <= cx + w; x++) F.set(x + 1, y + 1, y < 2 ? [58, 32, 20] : klein3Ton(K3L.ton, 4.5 - ((x - cx) / cx) * 1.6));
+    }
+    klein3Rahmen(F);
+  });
+}
+function klein3Waffen() {
+  const P = STEH.px,
+    b = Math.round(1.8 * P),
+    h = Math.round(1.3 * P),
+    fy = h - 1;
+  return stehBild('k3waffen|' + P, b, h, b / 2, fy, F => {
+    /* abgebrochener Speer schräg im Boden, Schwert senkrecht, Schild angelehnt */
+    klein3Linie(F, 3, fy - 2, Math.round(b * 0.45), fy - Math.round(1.1 * P), K3L.holz[3]);
+    klein3Linie(F, Math.round(b * 0.7), fy, Math.round(b * 0.7), fy - Math.round(0.9 * P), [160, 164, 168]);
+    klein3Linie(F, Math.round(b * 0.7) - 2, fy - Math.round(0.75 * P), Math.round(b * 0.7) + 2, fy - Math.round(0.75 * P), [122, 96, 64]);
+    klein3Kuppel(F, Math.round(b * 0.3), fy, 0.32, 0.6, (dx, dy) => (dx * dx + (dy - 0.5) ** 2 < 0.04 ? [170, 174, 178] : klein3Ton(stehLeiter('#6a6e72'), 4 - dx * 1.5)));
+    klein3Rahmen(F);
+  });
+}
+function klein3Grab() {
+  const P = STEH.px,
+    b = Math.round(2.1 * P),
+    h = Math.round(1.5 * P),
+    cx = b / 2,
+    fy = h - 1;
+  return stehBild('k3grab|' + P, b, h, cx, fy, F => {
+    klein3Kuppel(F, cx, fy, 0.95, 0.55, (dx, dy, x, y) => klein3Ton(K3L.huegel, 4.2 - dx * 1.4 - (1 - dy) * 0.4 + (stehZ(x, y, 4) > 0.85 ? -1 : 0)));
+    const top = fy - Math.round(0.5 * P);
+    klein3Linie(F, cx, top, cx, top - Math.round(0.8 * P), [176, 180, 184]);
+    klein3Linie(F, cx + 1, top, cx + 1, top - Math.round(0.8 * P), [120, 124, 128]);
+    klein3Linie(F, cx - 3, top - Math.round(0.55 * P), cx + 4, top - Math.round(0.55 * P), [122, 96, 64]);
+    F.set(cx, top - Math.round(0.8 * P) - 1, [217, 166, 60]);
+    klein3Rahmen(F);
+  });
+}
+/* dunkle (verkohlte) Fassung eines Bildes */
+function klein3Verkohlt(key) {
+  const k2 = key + '|kohle',
+    Q = STEH.B.get(key);
+  if (STEH.B.has(k2) || !Q) return k2;
+  return stehBild(k2, Q.F.b, Q.F.h, Q.fx, Q.fy, G => {
+    for (let i = 0; i < Q.F.D.length; i += 4) {
+      if (!Q.F.D[i + 3]) continue;
+      const p = i / 4,
+        x = p % Q.F.b,
+        y = (p / Q.F.b) | 0,
+        l = (Q.F.D[i] + Q.F.D[i + 1] + Q.F.D[i + 2]) / 3;
+      G.set(x, y, stehZ(x, y, 9) > 0.96 ? [240, 120, 40] : [l * 0.35 + 12, l * 0.3 + 8, l * 0.28 + 6]);
+    }
+  });
+}
+
+/* ---------- Einträge ---------- */
+const KLEIN3 = {
+  Vogelscheuche: {
+    boden: (g, x, y, r, P) => klein3Schatten(g, x, y + 0.6, 1.1, 0.35, P),
+    teile: o => [{ dx: 0, dy: 0.6, bild: klein3Vogelscheuche(o.r > 0.6), platt: 1 }]
+  },
+  Heuhaufen: {
+    boden: (g, x, y, r, P) => {
+      for (let i = 0; i < 1 + ((r * 2) | 0); i++) klein3Schatten(g, x - 0.6 + i * 1.5, y + (i % 2) * 0.8 + 0.4, 0.8, 0.4, P);
+    },
+    teile: o => [...Array(1 + ((o.r * 2) | 0))].map((_, i) => ({ dx: -0.6 + i * 1.5, dy: (i % 2) * 0.8 + 0.5, bild: dorf3Heu(), platt: 1 }))
+  },
+  Bienenkörbe: { boden: (g, x, y, r, P) => klein3Schatten(g, x + 0.4, y + 0.5, 1.2, 0.35, P), teile: () => [{ dx: 0.4, dy: 0.5, bild: klein3Korb(3), platt: 1 }] },
+  Grenzstein: { boden: (g, x, y, r, P) => klein3Schatten(g, x, y + 0.3, 0.35, 0.2, P), teile: o => [{ dx: 0, dy: 0.3, bild: klein3Grenzstein(o.C.sand, o.C.snow) }] },
+  Holzstapel: { boden: (g, x, y, r, P) => klein3Schatten(g, x, y + 0.4, 1, 0.35, P), teile: () => [{ dx: 0, dy: 0.4, bild: dorf3Holz(), platt: 1 }] },
+  Hochsitz: { boden: (g, x, y, r, P) => klein3Schatten(g, x + 0.6, y + 0.7, 1, 0.5, P), teile: () => [{ dx: 0, dy: 0.6, bild: klein3Hochsitz() }] },
+  Steinmännchen: { boden: (g, x, y, r, P) => klein3Schatten(g, x, y + 0.3, 0.5, 0.25, P), teile: o => [{ dx: 0, dy: 0.3, bild: klein3Steinmann(o.C.sand, o.C.snow), platt: 1 }] },
+  Baumstumpf: {
+    boden: (g, x, y, r, P) => klein3Schatten(g, x, y + 0.2, 0.6, 0.3, P),
+    teile: o => {
+      const s = 0.45 + o.r * 0.25;
+      return [{ dx: 0, dy: s * 0.6, bild: klein3Walze('k3stumpf|' + s.toFixed(2) + (o.C.snow ? 's' : ''), s, 0.35, K3L.dunkelholz, (dx, dy) => (o.C.snow ? K3L.schnee[5] : Math.abs(Math.hypot(dx, dy / 1) - 0.5) < 0.08 ? [110, 76, 40] : [200, 160, 112])) }];
+    }
+  },
+  Ameisenhaufen: {
+    boden: (g, x, y, r, P) => klein3Schatten(g, x, y + 0.2, 0.7, 0.3, P),
+    teile: () => [{ dx: 0, dy: 0.3, bild: stehBild('k3ameisen|' + STEH.px, Math.round(1.4 * STEH.px), Math.round(0.8 * STEH.px), 0.7 * STEH.px, 0.8 * STEH.px - 1, F => {
+      klein3Kuppel(F, 0.7 * STEH.px, 0.8 * STEH.px - 1, 0.6, 0.55, (dx, dy, x, y) => (stehZ(x, y, 2) > 0.9 ? [42, 26, 14] : klein3Ton(stehLeiter('#7a5a36'), 4.5 - dx * 1.5 - (1 - dy) * 0.5)));
+      klein3Rahmen(F, 160);
+    }), platt: 1 }]
+  },
+  'Windgebeugter Baum': {
+    boden: (g, x, y, r, P) => fdE(g, x + 1, y + 1.1, 1.3, 0.8, 0.6, 'rgba(10,22,8,.3)', P),
+    teile: o => {
+      const L = TREES[o.C.bio] || TREES.gras;
+      return [{ dx: 0.2, dy: 0.4, bild: b3Bild('akazie', L[0].c[0], Math.floor(o.r * 3) % 3, false), k: 0.28 }];
+    }
+  },
+  Schneemann: { boden: (g, x, y, r, P) => fdE(g, x + 0.2, y + 0.4, 0.6, 0.3, 0, 'rgba(80,100,120,.3)', P), teile: () => [{ dx: 0, dy: 0.4, bild: klein3Schneemann(), platt: 1 }] },
+  Schlitten: { boden: (g, x, y, r, P) => fdE(g, x + 0.15, y + 0.5, 0.7, 0.4, 0, 'rgba(80,100,120,.3)', P), teile: () => [{ dx: 0, dy: 0.5, bild: klein3Schlitten(), platt: 1 }] },
+  Kaktus: {
+    boden: (g, x, y, r, P) => {
+      for (let i = 0; i < 1 + ((r * 3) | 0); i++) klein3Schatten(g, x + i * 0.9 + 0.3, y + (i % 2) * 0.6 + 0.2, 0.5, 0.2, P);
+    },
+    teile: o => [...Array(1 + ((o.r * 3) | 0))].map((_, i) => ({ dx: i * 0.9, dy: (i % 2) * 0.6 + 0.2, bild: klein3Kaktus(i + ((o.r * 7) | 0)) }))
+  },
+  Tonkrüge: {
+    boden: (g, x, y, r, P) => {
+      for (let i = 0; i < 3; i++) klein3Schatten(g, x + i * 0.65, y + (i === 1 ? 0.4 : 0) + 0.25, 0.32, 0.16, P);
+      if (r > 0.5) [[0.4, 1.1, 0.12], [0.75, 1, 0.1], [0.55, 1.35, 0.08]].forEach(([a, b, c]) => fdC(g, x + a, y + b, c, '#a8643a', P));
+    },
+    teile: () => [0, 1, 2].map(i => ({ dx: i * 0.65, dy: (i === 1 ? 0.4 : 0) + 0.25, bild: klein3Krug(), platt: 1 }))
+  },
+  'Verkohlter Karren': {
+    boden: (g, x, y, r, P) => fdE(g, x + 0.3, y + 0.5, 1.2, 0.5, 0, 'rgba(0,0,0,.4)', P),
+    teile: () => [{ dx: 0, dy: 0.5, bild: klein3Verkohlt(dorf3Karren()), platt: 1 }]
+  },
+  'Zerbrochene Waffen': { boden: (g, x, y, r, P) => klein3Schatten(g, x, y + 0.5, 0.9, 0.3, P), teile: () => [{ dx: 0, dy: 0.5, bild: klein3Waffen(), platt: 1 }] },
+  'Hügelgrab mit Schwert': { boden: (g, x, y, r, P) => fdE(g, x + 0.25, y + 0.3, 1.05, 0.6, 0, SHD, P), teile: () => [{ dx: 0, dy: 0.45, bild: klein3Grab() }] }
+};
+
+/* Quelle für die Bühne */
+regSteh('klein', R =>
+  findList(R)
+    .filter(o => KLEIN3[o.f.k])
+    .flatMap(o =>
+      KLEIN3[o.f.k].teile(o).map((t, k) => {
+        const G = FIND_K * STEH.gross;
+        return {
+          id: 'k' + o.x.toFixed(2) + ',' + o.y.toFixed(2) + ':' + k,
+          bild: t.bild,
+          x: o.x + t.dx * G,
+          y: o.y + t.dy * G,
+          k: G * (t.k || 1),
+          ...(t.platt ? { platt: stehPlattBild(t.bild), tritt: 0.5 * G } : {})
+        };
+      })
+    )
+);
 
 /* Autobattler · Besondere Schlachtfelder: Ort und Stimmung ins Bild bringen.
    Der Ort (S.map.hsite, 33-heroes) kommt als eigenes Bild in die Fundstück-Ebene. Liegt er auf seiner eigenen Karte
@@ -66433,8 +66837,12 @@ function paintCamps(g, R, PX) {
     lat = isLat(m),
     rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`,
     wet = (x, y) => R.dep[ci(x, y)] > 0.1,
-    bushy = (x, y) => [TC.forest, TC.village, TC.ruins, TC.hedge].includes(R.ter[ci(x, y)]);
+    bushy = (x, y) => [TC.forest, TC.village, TC.ruins, TC.hedge].includes(R.ter[ci(x, y)]),
+    /* Faux-3D (details-lager-3d.js): Pfähle und Kleinzeug stehen auf der Bühne – hier nur ihr Schatten, Lage nach LAGER3.klein */
+    steh = typeof stehAn === 'function' && stehAn() && typeof LAGER3 !== 'undefined';
   for (const side of [0, 1]) {
+    const klein = steh && !(typeof PAINT !== 'undefined' && PAINT.box) ? (LAGER3.klein[side] = []) : null,
+      stell = (art, qx, qy) => klein && klein.push({ art, x: qx / PX, y: qy / PX });
     const p = campSpot(m, side);
     /* Rahmen → Bildschirm; „vorn“ zeigt zum Gegner */
     let [x, y] = lat ? toDisp(p.x, p.y) : [p.x, p.y],
@@ -66521,6 +66929,10 @@ function paintCamps(g, R, PX) {
       g.beginPath();
       g.arc(qx + PX * 0.35, qy + PX * 0.35, PX * 0.42, 0, 7);
       g.fill();
+      if (steh) {
+        stell('pfahl', qx, qy);
+        continue;
+      }
       g.fillStyle = '#6a4a2a';
       g.beginPath();
       g.arc(qx, qy, PX * 0.4, 0, 7);
@@ -66553,7 +66965,7 @@ function paintCamps(g, R, PX) {
       g.fillStyle = 'rgba(20,14,8,.3)';
       fn(true);
       g.restore();
-      fn(false);
+      if (!steh) fn(false);
     };
     let q = spot();
     if (q) {
@@ -66578,6 +66990,7 @@ function paintCamps(g, R, PX) {
     if ((q = spot())) {
       /* Holzstapel */
       const [qx, qy] = q;
+      stell('holz', qx, qy + PX * 0.9);
       shadow(sh => {
         for (let i = 0; i < 4; i++) {
           if (!sh) g.fillStyle = i % 2 ? '#7a5430' : '#8e6438';
@@ -66589,6 +67002,7 @@ function paintCamps(g, R, PX) {
       if ((q = spot())) {
         /* Fass */
         const [qx, qy] = q;
+        stell('fass', qx, qy + PX * 0.5);
         shadow(sh => {
           if (!sh) g.fillStyle = '#6e4a28';
           g.beginPath();
@@ -66607,6 +67021,7 @@ function paintCamps(g, R, PX) {
       if ((q = spot())) {
         /* Kiste */
         const [qx, qy] = q;
+        stell('kiste', qx, qy + PX * 0.6);
         shadow(sh => {
           if (!sh) g.fillStyle = '#9a7444';
           g.fillRect(qx - PX * 0.6, qy - PX * 0.6, PX * 1.2, PX * 1.2);
@@ -66624,6 +67039,7 @@ function paintCamps(g, R, PX) {
     if ((q = spot()) && R.bio !== 'winter' && R.bio !== 'asche') {
       /* Heuballen */
       const [qx, qy] = q;
+      stell('heu', qx, qy + PX * 0.6);
       shadow(sh => {
         if (!sh) g.fillStyle = '#d2b45a';
         g.beginPath();
@@ -78909,6 +79325,460 @@ function lgRules(ul) {
 }
 /* erst ab hier gibt es LGST – die Regeln, die 43-rules.js schon beim Laden baut, kommen beim nächsten Neuzeichnen */
 var lgReady = true;
+
+/* Autobattler · Armeelager in Faux-3D (Florens, 12.12.: „Die Lager auch!“ – „Die Kleinigkeiten müssten dann auch
+   faux-3d sein“). Die Lager der Völker sind Draufsichten (40 × 40, campObjSVG in 41-board-figuren.js) aus Hilfen wie
+   zelt, yurt, striped, poly, fass, pfahl, fahne … Mit stehender Grafik ersetzt dieses Modul diese Hilfen für einen
+   Aufruf durch Aufzeichner: Was ein Volk mit ihnen baut, steht als Pixelbild auf der Bühne (regSteh('lager')); was es
+   frei als SVG zeichnet (Wege, Mauern, Teiche, Felle …), bleibt als Bodenbild unter den Figuren liegen.
+   Dazu: Palisade und Banner je Lagerstufe (42-lager-waechst.js), Kleinzeug um das Lager (41-camp.js meldet es in
+   LAGER3.klein), kleine Dinge werden niedergetrampelt, Zelte fallen um, wenn das Lager fällt.
+   Neue Hilfe eines Volkes: Maler in LAGER3_MALER (Größen in Lager-Einheiten, s = Schritte je Einheit). */
+const LAGER3 = {
+  spanne: 2.3 /* Breite des Lagers = Halbmesser der Lager-Einheit · 2,3 (wie das Feldzeichen, 41-board-ebenen.js) */,
+  r0: 5 /* Halbmesser, falls noch keine Schlacht läuft */,
+  klein: [[], []] /* Kleinzeug aus paintCamps (41-camp.js): { art, x, y } in Schritten */,
+  boden: [null, null] /* Bodenbild je Seite: { key, sp } */,
+  fall: [false, false],
+  takt: 0,
+  tiefe: 0.55
+};
+/* Hilfen, die stehend gemalt werden (die übrigen bleiben im Bodenbild) */
+const LAGER3_HILFEN = ['fire', 'yurt', 'ridge', 'striped', 'poly', 'pagoda', 'fass', 'kiste', 'pfahl', 'zelt', 'kessel', 'staender', 'fahne', 'stein', 'rauch'];
+
+/* ---------- Maler ---------- */
+/* Rundbau (Jurte, Pavillon): Wand als Zylinder, Dach als Kegel; Farben je Winkel a (0 = rechts, π/2 = vorn).
+   Die Grundfläche ist in der Tiefe gestaucht (LAGER3.tiefe), sonst wirkt der Kegel von oben wie eine Scheibe. */
+function lager3Rund(key, R, wand, kegel, fWand, fDach, spitze) {
+  const P = STEH.px,
+    Rp = R * P,
+    Wp = Math.round(wand * P * H3.kv),
+    Kp = Math.round(kegel * P * H3.kv),
+    b = Math.ceil(2 * Rp) + 6,
+    T = LAGER3.tiefe,
+    h = Math.ceil(2 * Rp * T + Wp + Kp) + 8,
+    cx = b / 2,
+    cy = h - 3 - Rp * T;
+  return stehBild(key, b, h, cx, cy + Rp * T, F => {
+    const pts = [];
+    const st = 0.45 / Math.max(4, Rp);
+    for (let a = 0; a < 6.283; a += st) {
+      const ca = Math.cos(a),
+        sa = Math.sin(a);
+      for (let hh = 0; hh < Wp; hh += 0.6) pts.push([sa * Rp, cx + ca * Rp, cy + sa * Rp * T - hh, fWand(a, hh / Wp)]);
+      for (let r = 0; r <= Rp + 0.8; r += 0.6) pts.push([sa * r + 0.01, cx + ca * r, cy + sa * r * T - Wp - (1 - r / Rp) * Kp, fDach(a, r / Rp)]);
+    }
+    pts.sort((p, q) => p[0] - q[0]);
+    for (const [, x, y, c] of pts) if (c) F.set(x, y, c);
+    if (spitze) spitze(F, cx, cy - Wp - Kp);
+    F.rand([38, 28, 22], 230);
+  });
+}
+/* Licht je Winkel: links hinten hell, rechts vorn dunkel (0 … 1) */
+const lager3Licht = a => 0.5 - 0.5 * Math.cos(a + 0.75);
+const lager3Ton = (L, t) => L[Math.max(0, Math.min(L.length - 1, Math.round(t)))];
+
+/* Firstzelt: w quer, d tief (Schritte); quer = Giebel nach vorn */
+function lager3First(w, d, c, sh, quer) {
+  const P = STEH.px,
+    W = Math.round(w * P),
+    D = Math.round(d * P),
+    Hh = Math.round(Math.min(quer ? w : d, 1.6) * 0.75 * P),
+    b = W + 6,
+    h = D + Hh + 6,
+    ox = 3,
+    fy = h - 3,
+    Lc = stehLeiter(c),
+    Ls = stehLeiter(sh);
+  return stehBild('l3first|' + [W, D, c, sh, quer ? 1 : 0].join('|'), b, h, ox + W / 2, fy, F => {
+    if (!quer) {
+      /* First quer: vordere Dachfläche bis zum First, dahinter ein Streifen der hinteren */
+      const yR = fy - Math.round(D / 2) - Hh,
+        yB = fy - D;
+      if (yB < yR) h3Fuellen(F, [[ox, yR], [ox + W, yR], [ox + W, yB], [ox, yB]], (x, y) => lager3Ton(Ls, 3 + stehRaster(x, y)));
+      h3Fuellen(F, [[ox, fy], [ox + W, fy], [ox + W, yR], [ox, yR]], (x, y) => lager3Ton(Lc, 4 - ((y - yR) / (fy - yR)) * 1.2 + stehRaster(x, y) * 0.6));
+      for (let x = ox; x <= ox + W; x++) F.set(x, yR, Lc[6]);
+      /* Eingang: dunkler Spalt in der Mitte */
+      for (let y = fy - Math.round(Hh * 0.6); y <= fy; y++) F.set(ox + Math.round(W / 2), y, [40, 30, 24]);
+    } else {
+      /* Giebel vorn: Dachflächen laufen nach hinten, vorn das Giebeldreieck mit Eingang */
+      const mx = ox + W / 2,
+        hg = Hh;
+      h3Fuellen(F, [[ox, fy], [mx, fy - hg], [mx, fy - hg - D], [ox, fy - D]], (x, y) => lager3Ton(Lc, 4.5 + stehRaster(x, y) * 0.6));
+      h3Fuellen(F, [[mx, fy - hg], [ox + W, fy], [ox + W, fy - D], [mx, fy - hg - D]], (x, y) => lager3Ton(Ls, 3 + stehRaster(x, y) * 0.6));
+      h3Fuellen(F, [[ox, fy], [mx, fy - hg + 1], [ox + W, fy]], (x, y) => lager3Ton(Lc, 3 + stehRaster(x, y) * 0.5));
+      h3Fuellen(F, [[mx - W * 0.16, fy], [mx, fy - hg * 0.62], [mx + W * 0.16, fy]], () => [42, 32, 26]);
+    }
+    /* Spannseile zu den Heringen */
+    for (const [x0, x1] of [[ox, ox - 2], [ox + W, ox + W + 2]]) for (let t = 0; t <= 1; t += 0.2) F.set(x0 + (x1 - x0) * t, fy - 4 + 4 * t, [70, 56, 40]);
+    F.rand([38, 28, 22], 230);
+  });
+}
+/* Block (Mauerwerk): w breit, d tief, Höhe ≈ 0,8 · w (Schritte) */
+function lager3Block(w, d, c) {
+  const P = STEH.px,
+    W = Math.round(w * P),
+    D = Math.round(d * P * 0.5),
+    H = Math.round(Math.min(w, 3) * 0.8 * P * H3.kv),
+    L = stehLeiter(c);
+  return stehBild('l3block|' + [W, D, c].join('|'), W + 2, D + H + 3, W / 2 + 1, D + H + 1, F => {
+    bau3Kiste(F, 1, D + H + 1, W, D, H, L, (x, y, oben) => (!oben && (y % 4 === 3 || (x + (Math.floor(y / 4) % 2) * 3) % 6 === 0) ? -1 : 0));
+    F.rand([30, 26, 22], 230);
+  });
+}
+/* Pfahl (zugespitzt), Fahne, Waffenständer, Feuer (mit Kessel), Stein */
+function lager3Pfahl(r, c) {
+  const P = STEH.px,
+    w = Math.max(2, Math.round(r * P * 2)),
+    hh = Math.round(P * 1.1),
+    L = stehLeiter(c);
+  return stehBild('l3pfahl|' + w + '|' + c, w + 2, hh + 3, w / 2 + 1, hh + 1, F => {
+    for (let y = 0; y < hh; y++) {
+      const spitz = y < w ? Math.ceil(((w - y) / 2) * 0.9) : 0;
+      for (let x = spitz; x < w - spitz; x++) F.set(x + 1, y + 1, L[x === 0 ? 5 : x === w - 1 ? 2 : 4]);
+    }
+    F.rand([38, 28, 22], 200);
+  });
+}
+function lager3Fahne(c, gross) {
+  const P = STEH.px,
+    hh = Math.round(P * 2.2 * gross),
+    fb = Math.round(P * 1.2 * gross),
+    fh = Math.round(P * 0.7 * gross),
+    L = stehLeiter(c);
+  return stehBild('l3fahne|' + c + '|' + hh, fb + 4, hh + 3, 2, hh + 1, F => {
+    for (let y = 0; y < hh; y++) F.set(1, y + 1, [59, 42, 24]);
+    F.set(1, 0, [217, 166, 60]);
+    for (let y = 0; y < fh; y++)
+      for (let x = 0; x < fb; x++) {
+        /* Wimpel mit Schwalbenschwanz, leicht wehend */
+        if (x > fb - 4 && Math.abs(y - fh / 2) < (x - (fb - 4)) * 0.9) continue;
+        const wy = Math.round(Math.sin(x * 0.5) * 0.8);
+        F.set(x + 2, y + 2 + wy, L[y < 2 ? 5 : 4 - (x % 6 === 5 ? 1 : 0)]);
+      }
+    F.rand([30, 22, 16], 220);
+  });
+}
+function lager3Staender(n, c) {
+  const P = STEH.px,
+    w = Math.round(n * 1.4 * 0.29 * P) + 2,
+    hh = Math.round(P * 1.3),
+    Lc = stehRGB(c);
+  return stehBild('l3staender|' + n + '|' + c, w + 2, hh + 3, w / 2 + 1, hh + 1, F => {
+    for (let y = hh - 1; y >= 0; y--) {
+      F.set(1, y + 1, [90, 58, 26]);
+      F.set(w, y + 1, [90, 58, 26]);
+    }
+    for (let x = 1; x <= w; x++) F.set(x, Math.round(hh * 0.45), [110, 72, 34]);
+    for (let k = 0; k < n; k++) {
+      const x = 2 + Math.round(((k + 0.5) * (w - 2)) / n);
+      for (let y = 3; y < hh + 1; y++) F.set(x, y, [74, 52, 30]);
+      F.set(x, 2, Lc);
+      F.set(x, 1, stehTon(Lc, 1.2));
+      F.set(x - 1, 3, stehTon(Lc, 0.8));
+      F.set(x + 1, 3, stehTon(Lc, 0.8));
+    }
+  });
+}
+function lager3Feuer(kessel) {
+  const P = STEH.px,
+    r = Math.round(P * 0.55),
+    b = 2 * r + 4,
+    h = r + Math.round(P * (kessel ? 1.2 : 0.8)) + 4,
+    fy = h - 2;
+  return stehBild('l3feuer|' + (kessel || '') + '|' + P, b, h, b / 2, fy, F => {
+    /* Steinkreis */
+    for (let k = 0; k < 9; k++) {
+      const a = (k / 9) * 6.283,
+        x = b / 2 + Math.cos(a) * r,
+        y = fy - r / 2 + Math.sin(a) * r * 0.5;
+      F.set(x, y, k % 2 ? [138, 134, 128] : [168, 164, 156]);
+      F.set(x + 1, y, [110, 106, 100]);
+    }
+    /* Flammen */
+    for (let x = -2; x <= 2; x++) {
+      const hh = 4 + (2 - Math.abs(x)) * 2;
+      for (let y = 0; y < hh; y++) F.set(b / 2 + x, fy - r / 2 - y, y > hh - 2 ? [255, 214, 106] : y > hh / 2 ? [240, 138, 42] : [200, 70, 30]);
+    }
+    if (kessel) {
+      const L = stehLeiter('#2a2a2a'),
+        k = stehRGB(kessel);
+      for (let y = 0; y < 5; y++) for (let x = -4; x <= 4; x++) if (Math.abs(x) < 5 - (y > 3 ? 1 : 0)) F.set(b / 2 + x, fy - r / 2 - 4 - y, L[x < 0 ? 4 : 2]);
+      for (let x = -3; x <= 3; x++) F.set(b / 2 + x, fy - r / 2 - 9, k);
+      for (let y = 0; y < 12; y++) {
+        F.set(b / 2 - 6, fy - r / 2 - y, [74, 52, 30]);
+        F.set(b / 2 + 6, fy - r / 2 - y, [74, 52, 30]);
+      }
+      for (let x = -6; x <= 6; x++) F.set(b / 2 + x, fy - r / 2 - 12, [74, 52, 30]);
+    }
+    F.rand([30, 22, 16], 200);
+  });
+}
+function lager3Stein(r, c) {
+  const P = STEH.px,
+    R = Math.max(3, Math.round(r * P)),
+    L = stehLeiter(c);
+  return stehBild('l3stein|' + R + '|' + c, 2 * R + 2, Math.round(R * 1.4) + 3, R + 1, Math.round(R * 1.4) + 1, F => {
+    for (let y = 0; y < R * 1.4; y++)
+      for (let x = 0; x < 2 * R; x++) {
+        const dx = (x + 0.5 - R) / R,
+          dy = (y + 0.5 - R * 0.9) / (R * 0.9);
+        if (dx * dx + dy * dy > 1 || (y > R * 1.3 && Math.abs(dx) > 0.7)) continue;
+        F.set(x + 1, y + 1, lager3Ton(L, 4 - dx * 1.5 - dy * 1.2 + stehRaster(x, y)));
+      }
+    F.rand([30, 26, 22], 220);
+  });
+}
+
+/* Maler je Hilfe: (Argumente wie die Draufsicht-Hilfe, s) → [{ u, v, bild, k?, platt?, zelt? }] (u, v in Lager-Einheiten = Fuß) */
+const LAGER3_MALER = {
+  zelt: ([x, y, w, h, c, sh, d = 0], s) => {
+    const quer = Math.abs(Math.sin((d * Math.PI) / 180)) > 0.7,
+      [bw, bd] = quer ? [h, w] : [w, h];
+    return [{ u: x, v: y + bd / 2, bild: lager3First(bw * s, bd * s, c, sh, true), zelt: 1 }];
+  },
+  /* Firstzelte immer mit dem Giebel nach vorn: so liest man sie als Zelt (quer wirkte die Dachfläche wie eine Wand) */
+  ridge: ([x, y, w, h, c, sh], s) => [{ u: x, v: y + h / 2, bild: lager3First(w * s, h * s, c, sh, true), zelt: 1 }],
+  yurt: ([x, y, r, c, sh], s) => {
+    const Lw = stehLeiter(c),
+      Ld = stehLeiter(sh);
+    const key = 'l3yurt|' + (r * s).toFixed(2) + '|' + c + '|' + sh;
+    return [
+      {
+        u: x,
+        v: y + r * LAGER3.tiefe,
+        zelt: 1,
+        bild: lager3Rund(key, r * s, r * s * 0.55, r * s * 0.7, (a, t) => lager3Ton(Lw, 2.5 + lager3Licht(a) * 2.5 + (Math.round(a * 8) % 3 === 0 ? -1 : 0)), (a, q) =>
+          q < 0.18 ? [40, 30, 22] : lager3Ton(Ld, 2.5 + lager3Licht(a) * 3 + (q > 0.95 ? -1 : 0))
+        )
+      }
+    ];
+  },
+  striped: ([x, y, r, a1, a2, n = 12], s) => {
+    const A = stehLeiter(a1),
+      B = stehLeiter(a2),
+      seg = a => ((Math.floor((a / 6.2832) * n) % 2) + 2) % 2,
+      key = 'l3streif|' + (r * s).toFixed(2) + '|' + a1 + '|' + a2 + '|' + n;
+    return [
+      {
+        u: x,
+        v: y + r * LAGER3.tiefe,
+        zelt: 1,
+        bild: lager3Rund(key, r * s, r * s * 0.6, r * s * 1, (a, t) => lager3Ton(seg(a) ? A : B, 2.5 + lager3Licht(a) * 2.5), (a, q) =>
+          lager3Ton(seg(a) ? A : B, 3 + lager3Licht(a) * 2.6 + (q > 0.95 ? -1.5 : 0))
+        , (F, cx, ty) => {
+          for (let k = 0; k < 4; k++) F.set(cx, ty - k, [217, 166, 60]);
+          for (let k = 0; k < 4; k++) F.set(cx + 1 + k, ty - 3 + (k > 2 ? 1 : 0), stehRGB(a1));
+        })
+      }
+    ];
+  },
+  poly: ([x, y, r, n, c, sh, tr = '#000'], s) => {
+    const A = stehLeiter(c),
+      B = stehLeiter(sh),
+      Tr = stehRGB(tr),
+      seg = a => ((Math.floor((a / 6.2832) * n + 0.5) % 2) + 2) % 2,
+      key = 'l3poly|' + (r * s).toFixed(2) + '|' + n + '|' + c + '|' + sh + '|' + tr;
+    return [
+      {
+        u: x,
+        v: y + r * LAGER3.tiefe,
+        zelt: 1,
+        bild: lager3Rund(key, r * s, r * s * 0.5, r * s * 1.1, (a, t) => (t > 0.85 ? Tr : lager3Ton(A, 2.6 + lager3Licht(a) * 2.4)), (a, q) =>
+          q > 0.93 ? Tr : lager3Ton(seg(a) ? B : A, 3 + lager3Licht(a) * 2.6)
+        , (F, cx, ty) => {
+          for (let k = 0; k < 3; k++) F.set(cx, ty - k, Tr);
+        })
+      }
+    ];
+  },
+  pagoda: ([x, y, w, c, g], s) => {
+    const A = stehLeiter(c),
+      key = 'l3pagode|' + (w * s).toFixed(2) + '|' + c + '|' + g;
+    return [{ u: x, v: y + (w / 2) * LAGER3.tiefe, zelt: 1, bild: lager3Rund(key, (w / 2) * s, w * s * 0.35, w * s * 0.55, a => lager3Ton(A, 2 + lager3Licht(a) * 2.5), (a, q) => (q > 0.9 ? stehRGB(g) : lager3Ton(A, 3.2 + lager3Licht(a) * 2.4))) }];
+  },
+  fass: ([x, y, sc = 1], s) => [{ u: x, v: y + 1.2 * sc, bild: dorf3Fass(), k: (sc * 1.25 * s) / 0.3, platt: 1 }],
+  /* kleine Kiste wie im Dorf; groß (ab 4 Einheiten) ein gemauerter Block in der Farbe c (Bergfried, Wagen) */
+  kiste: ([x, y, w = 2.6, h = 2.2, c], s) =>
+    w < 4 ? [{ u: x, v: y + h / 2, bild: dorf3Kiste(), k: (w * s) / 0.56, platt: 1 }] : [{ u: x, v: y + h / 2, bild: lager3Block(w * s, h * s, c || '#a07a48') }],
+  pfahl: ([x, y, r = 0.8, c = '#6b4a2a'], s) => [{ u: x, v: y + r, bild: lager3Pfahl(r * s, c) }],
+  fahne: ([x, y, c, sc = 1]) => [{ u: x, v: y, bild: lager3Fahne(c, Math.max(0.55, sc * 0.8)), zelt: 1 }],
+  staender: ([x, y, n = 4, c = '#c8c8c8'], s) => [{ u: x, v: y + 0.4, bild: lager3Staender(n, c), platt: 1 }],
+  fire: ([x, y]) => [{ u: x, v: y + 1.5, bild: lager3Feuer() }],
+  kessel: ([x, y, c = '#6aa040']) => [{ u: x, v: y + 1.5, bild: lager3Feuer(c) }],
+  stein: ([x, y, r = 1, c = '#8d8a80'], s) => [{ u: x, v: y + r * 0.6, bild: lager3Stein(r * s, c) }],
+  /* Rauch steigt als Partikel (39-gfx-life-fx.js); im Bodenbild wäre er ein Fleck */
+  rauch: () => []
+};
+
+/* ---------- Lager eines Volkes aufnehmen: stehende Teile + Bodenbild (SVG) ---------- */
+function lager3Erfassen(fac, side) {
+  const K = typeof CAMPK !== 'undefined' && CAMPK;
+  if (!K) return { teile: [], svg: '' };
+  const f = CAMPO[fac] ? fac : 'ba',
+    /* wie campObjSVG (41-board-figuren.js): Lager der neuen Völker aus VOLK[fac].camp */
+    body = !CAMPO[fac] && VOLK[fac] && VOLK[fac].camp ? () => VOLK[fac].camp(K) : CAMPO[f],
+    teile = [],
+    alt = {};
+  for (const k of LAGER3_HILFEN) {
+    alt[k] = K[k];
+    K[k] = (...a) => {
+      teile.push([k, a]);
+      return '';
+    };
+  }
+  let svg = '';
+  try {
+    svg = body();
+  } finally {
+    Object.assign(K, alt);
+  }
+  return { teile, svg };
+}
+
+/* Lage und Größe des Lagers einer Seite (Bildschirm-Schritte): aus der laufenden Schlacht, sonst aus campSpot */
+function lager3Ort(side) {
+  const fr = typeof S !== 'undefined' && S && S.frames && S.frames[S.fi],
+    u = fr && fr.us && fr.us.find(q => q.side === side && U[q.t] && U[q.t].king);
+  if (u) return { x: u.x, y: u.y, b: u.r * LAGER3.spanne };
+  const m = typeof campMap === 'function' && campMap();
+  if (!m || typeof campSpot !== 'function') return null;
+  const p = campSpot(m, side),
+    [x, y] = isLat(m) ? toDisp(p.x, p.y) : [p.x, p.y];
+  return { x, y, b: LAGER3.r0 * LAGER3.spanne };
+}
+
+/* ---------- Quelle für die Bühne ---------- */
+regSteh('lager', R => {
+  const out = [];
+  if (typeof S === 'undefined' || !S) return out;
+  for (const side of [0, 1]) {
+    /* das feindliche Lager erst in der Schlacht (beim Aufstellen zeigt das Feldzeichen es auch nicht) */
+    if (side && S.phase !== 'battle') continue;
+    const fac = side ? S.opp && S.opp.fac : S.fac,
+      O = lager3Ort(side);
+    if (!fac || !O) continue;
+    const s = O.b / 40,
+      /* Seite 1 ist um 180° gedreht (wie das Feldzeichen) */
+      ort = (u, v) => (side ? [O.x - (u - 20) * s, O.y - (v - 20) * s] : [O.x + (u - 20) * s, O.y + (v - 20) * s]),
+      { teile, svg } = lager3Erfassen(fac, side);
+    /* Palisade und Banner je Lagerstufe (eigene Seite, nicht im Mehrspieler) */
+    const st = !side && !S.mp && typeof lgStage === 'function' ? lgStage(S) : 0,
+      ring = (n, r, gap) => {
+        for (let k = 0; k < n; k++) {
+          const t = -Math.PI / 2 + ((k + 0.5) * 2 * Math.PI) / n;
+          if (Math.abs(Math.atan2(Math.sin(t + Math.PI / 2), Math.cos(t + Math.PI / 2))) < gap) continue;
+          teile.push(['pfahl', [20 + Math.cos(t) * r, 20 + Math.sin(t) * r, 0.7, '#6b4a2a']]);
+        }
+      };
+    if (st >= 2) ring(32, 18, 0.3);
+    if (st >= 4) ring(28, 15.6, 0.34);
+    const fl = typeof TS_FOLK !== 'undefined' ? (TS_FOLK[fac] || TS_FOLK.ba).flag : null;
+    for (let i = 0; i < st; i++) {
+      const a = Math.PI * (0.8 + i * 0.47);
+      teile.push(['fahne', [20 + Math.cos(a) * 15, 20 + Math.sin(a) * 15 + 3, fl ? fl[0] : '#c0392b', 0.7]]);
+    }
+    /* Feldzeichen in Armeefarbe in der Mitte */
+    teile.push(['fahne', [20, 15, armF(side).fl, 1.4]]);
+    teile.forEach(([k, a], i) => {
+      for (const t of (LAGER3_MALER[k] || (() => []))(a, s)) {
+        const [x, y] = ort(t.u, t.v);
+        out.push({
+          id: 'L' + side + ':' + i + ':' + k,
+          bild: t.bild,
+          x,
+          y,
+          k: t.k || 1,
+          /* Kleinzeug wird niedergetrampelt, Zelte fallen erst, wenn das Lager fällt */
+          ...(t.platt || t.zelt ? { platt: stehPlattBild(t.bild), tritt: t.zelt ? -1 : 0.5 } : {}),
+          lager: side
+        });
+      }
+    });
+    lager3Boden(side, svg, O);
+  }
+  /* Kleinzeug um die Lager (41-camp.js) */
+  LAGER3.klein.forEach((L, side) =>
+    L.forEach((d, i) => {
+      const bild = d.art === 'pfahl' ? lager3Pfahl(0.2, '#6a4a2a') : d.art === 'holz' ? dorf3Holz() : d.art === 'heu' ? dorf3Heu() : d.art === 'kiste' ? dorf3Kiste() : dorf3Fass();
+      out.push({ id: 'Lk' + side + ':' + i, bild, x: d.x, y: d.y, k: d.art === 'pfahl' ? 1 : 1.3, ...(d.art === 'pfahl' ? {} : { platt: stehPlattBild(bild), tritt: 0.5 }) });
+    })
+  );
+  return out;
+});
+
+/* Bodenbild (freie SVG-Teile des Lagers) als Sprite unter allen stehenden Dingen */
+function lager3Boden(side, svg, O) {
+  if (typeof GFX === 'undefined' || !GFX.ok || !GFX.L.models) return;
+  const alt = LAGER3.boden[side],
+    key = svg + '|' + O.x + ',' + O.y + ',' + O.b;
+  if (alt && alt.key === key) return;
+  if (alt && alt.sp && !alt.sp.destroyed) alt.sp.destroy({ texture: true, textureSource: true });
+  LAGER3.boden[side] = { key, sp: null };
+  const N = Math.round(O.b * 16),
+    img = new Image();
+  img.onload = () => {
+    if (LAGER3.boden[side].key !== key || !GFX.L.models) return;
+    const c = document.createElement('canvas');
+    c.width = c.height = N;
+    c.getContext('2d').drawImage(img, 0, 0, N, N);
+    const sp = new PIXI.Sprite(PIXI.Texture.from(c)),
+      L = GFX.L.models,
+      par = L.parent,
+      ruhig = STEH.ruhig;
+    sp.anchor.set(0.5);
+    sp.x = O.x;
+    sp.y = O.y;
+    sp.width = sp.height = O.b;
+    if (side) sp.rotation = Math.PI;
+    par.addChildAt(sp, par.getChildIndex(ruhig && ruhig.parent === par ? ruhig : L));
+    LAGER3.boden[side].sp = sp;
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">${svg}</svg>`);
+}
+function lager3BodenWeg() {
+  LAGER3.boden.forEach((b, i) => {
+    if (b && b.sp && !b.sp.destroyed) b.sp.destroy({ texture: true, textureSource: true });
+    LAGER3.boden[i] = null;
+  });
+}
+/* Stehend: das Feldzeichen zeigt nur noch Lebensbalken und Auswahl, das Lager selbst steht auf der Bühne */
+campObjSVG = huelle('campObjSVG', campObjSVG, function (weiter, fac, side) {
+  return stehAn() ? '<svg viewBox="0 0 40 40" class="campo"></svg>' : weiter(fac, side);
+});
+/* Fällt ein Lager in der Schlacht, fallen seine Zelte und Fahnen um */
+function lager3Pruefen() {
+  if (typeof S === 'undefined' || !S || S.phase !== 'battle' || !S.frames) return;
+  const fr = S.frames[S.fi];
+  if (!fr || !fr.us) return;
+  for (const side of [0, 1]) {
+    if (LAGER3.fall[side]) continue;
+    const u = fr.us.find(q => q.side === side && U[q.t] && U[q.t].king);
+    if (u && u.hp > 0) continue;
+    if (!S.frames[0].us.some(q => q.side === side && U[q.t] && U[q.t].king)) continue;
+    LAGER3.fall[side] = true;
+    for (const e of STEH.S.values()) if (e.o.lager === side && e.o.platt && !STEH.platt.has(e.o.id)) stehPlatt(e);
+  }
+}
+hookOn('paint', (cv, R, part) => {
+  LAGER3.R = R;
+  LAGER3.phase = typeof S !== 'undefined' && S ? S.phase : '';
+  if (!part) LAGER3.fall = [false, false];
+  if (!stehAn()) lager3BodenWeg();
+});
+hookOn('gfxReady', () =>
+  GFX.app.ticker.add(() => {
+    const t = performance.now();
+    if (t - LAGER3.takt < 400 || !STEH.S.size) return;
+    LAGER3.takt = t;
+    /* Schlacht beginnt ohne Neumalen: jetzt das feindliche Lager aufstellen */
+    if (S && S.phase !== LAGER3.phase && LAGER3.R) {
+      LAGER3.phase = S.phase;
+      if (stehAn()) stehSync(LAGER3.R);
+    }
+    lager3Pruefen();
+  })
+);
 
 /* Autobattler · Beute im Bild (33-beute-arten.js; Florens, 9.12.: „vielfältigere Belohnungen“):
    · Trophäen im Lager („besondere Verzierung für's Lager“): im Bildstreifen „Heerlager“ (42-lager-waechst.js) stehen

@@ -384,7 +384,7 @@ const BAU3 = {
   Götzenstatue: o => [{ dx: 0, dy: 1.3, bild: bau3Pyramide(o) }]
 };
 /* Steht dieses Fundstück als Gebäude auf der Bühne? (findDraw, 41-terrain-finds.js) */
-const stehBau = o => !!BAU3[o.f.k] && stehAn();
+const stehBau = o => !!(BAU3[o.f.k] || (typeof KLEIN3 !== 'undefined' && KLEIN3[o.f.k])) && stehAn();
 
 /* Quelle für die Bühne */
 regSteh('bauten', R =>

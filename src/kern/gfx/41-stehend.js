@@ -10,7 +10,7 @@
      x, y  Fußpunkt in Spielschritten, k Maßstab (1 = STEH.px Bildpunkte je Schritt),
      box   [links, rechts, oben] in Schritten relativ zum Fuß, ab wann eine Einheit „dahinter“ steht (sonst Bildmaße),
      platt Bild, wenn eine Armee darüber gezogen ist (Sträucher, Marktstände, Zäune …; Florens 12.12.: „Bedenken, dass
-           manches plattgedrückt wird, wenn die Armee drüber zieht“), tritt Halbmesser in Schritten dafür (0,6).
+           manches plattgedrückt wird, wenn die Armee drüber zieht“), tritt Halbmesser in Schritten dafür (0,6; negativ = nur von Hand, stehPlatt).
            Plattgedrücktes liegt unter den Figuren und bleibt so bis zur nächsten Schlacht (STEH.platt).
    Bilder: stehBild(key, b, h, fx, fy, malen) – malen(ImageData) zeichnet Bildpunkt für Bildpunkt, fx/fy = Fußpunkt.
    Alle Bilder einer Karte kommen in ein Bildblatt (eine Textur, ein Zeichenaufruf für viele Bäume).
@@ -374,7 +374,7 @@ function stehPruefen() {
   const schlacht = typeof S !== 'undefined' && S && S.phase === 'battle';
   for (const e of STEH.S.values()) {
     let hinter = false;
-    if (schlacht && e.o.platt && pruef.has(e) && !STEH.platt.has(e.o.id) && stehGetreten(e, G, W, H)) stehPlatt(e);
+    if (schlacht && e.o.platt && !(e.o.tritt < 0) && pruef.has(e) && !STEH.platt.has(e.o.id) && stehGetreten(e, G, W, H)) stehPlatt(e);
     if (pruef.has(e)) {
       const [x0, x1, y0] = e.box,
         yf = e.o.y - 0.15,

@@ -133,6 +133,45 @@ function dorf3Karren() {
     F.rand([38, 28, 22], 230);
   });
 }
+/* Holzstapel: Scheite übereinander, Stirnseiten mit Jahresringen */
+function dorf3Holz() {
+  const P = STEH.px,
+    w = Math.round(1.6 * P),
+    r = Math.max(2, Math.round(0.14 * P)),
+    lagen = 4;
+  return stehBild('d3holz|' + P, w + 2, lagen * 2 * r + 4, w / 2 + 1, lagen * 2 * r + 2, F => {
+    const L = DORF3.holz;
+    for (let l = 0; l < lagen; l++) {
+      const y = lagen * 2 * r + 1 - l * 2 * r - r,
+        n = Math.floor((w - (l % 2) * r) / (2 * r));
+      for (let k = 0; k < n; k++) {
+        const cx = 1 + r + (l % 2) * r + k * 2 * r;
+        for (let dy = -r; dy < r; dy++)
+          for (let dx = -r; dx < r; dx++) {
+            const d = Math.hypot(dx + 0.5, dy + 0.5);
+            if (d < r) F.set(cx + dx, y + dy, d < r * 0.4 ? [200, 160, 110] : d < r - 1 ? [176, 132, 84] : L[2]);
+          }
+      }
+    }
+    F.rand([38, 28, 22], 230);
+  });
+}
+/* Heuballen: runder Ballen, oben hell */
+function dorf3Heu() {
+  const P = STEH.px,
+    R = Math.round(0.5 * P),
+    L = stehLeiter('#d2b45a');
+  return stehBild('d3heu|' + P, 2 * R + 2, Math.round(R * 1.7) + 3, R + 1, Math.round(R * 1.7) + 1, F => {
+    for (let y = 0; y < R * 1.7; y++)
+      for (let x = 0; x < 2 * R; x++) {
+        const dx = (x + 0.5 - R) / R,
+          dy = (y + 0.5 - R * 0.85) / (R * 0.85);
+        if (dx * dx + dy * dy > 1) continue;
+        F.set(x + 1, y + 1, L[Math.max(0, Math.min(6, Math.round(4 - dx * 1.4 - dy * 1.2 + (stehZ(x, y, 3) > 0.8 ? -1 : 0))))]);
+      }
+    F.rand([60, 44, 20], 220);
+  });
+}
 /* Gartenzaun: Staketen rundum, vorn mit Tor; b × d Schritte Grundfläche */
 function dorf3Zaun(gw, gd) {
   const P = STEH.px,

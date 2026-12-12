@@ -116,4 +116,19 @@
   Gr[10 * W + 10] = -1;
   Gr[2 * W + 10] = 2.5;
   chk(!stehGetreten(e, Gr, W, Hh), 'Figur weit dahinter tritt nichts');
+
+  // Lager (details-lager-3d.js): jedes Volk bekommt stehende Teile, jede Hilfe hat einen Maler, die Hilfen sind danach wieder die alten
+  const voelker = [...new Set(Object.keys(CAMPO).concat(Object.keys(VOLK).filter(f => VOLK[f].camp)))],
+    ohneTeile = voelker.filter(f => !lager3Erfassen(f, 0).teile.length);
+  chk(!ohneTeile.length, 'Lager aller ' + voelker.length + ' Völker haben stehende Teile' + (ohneTeile.length ? ': ' + ohneTeile.join(', ') : ''));
+  chk(LAGER3_HILFEN.every(k => LAGER3_MALER[k]), 'jede erfasste Lager-Hilfe hat einen Maler');
+  chk(typeof CAMPK.zelt(20, 20, 4, 3, '#fff', '#ccc') === 'string' && CAMPK.zelt(20, 20, 4, 3, '#fff', '#ccc').length > 20, 'Draufsicht-Hilfen nach dem Erfassen wieder hergestellt');
+  const lt = voelker.flatMap(f => lager3Erfassen(f, 0).teile.flatMap(([k, a]) => LAGER3_MALER[k](a, 11.5 / 40)));
+  chk(lt.every(t => STEH.B.has(t.bild) && isFinite(t.u) && isFinite(t.v)), 'Lagerteile haben Bild und Lage (' + lt.length + ')');
+  // Kleinigkeiten (details-klein-3d.js): nur echte Fundstücke, jedes mit Boden und Bild
+  const fkArten = new Set(FINDS.map(f => f.k)),
+    falsch = Object.keys(KLEIN3).filter(k => !fkArten.has(k));
+  chk(!falsch.length, 'Kleinigkeiten gehören zu Fundstücken' + (falsch.length ? ': ' + falsch.join(', ') : ''));
+  const kt = Object.entries(KLEIN3).flatMap(([k, e]) => e.teile({ r: 0.7, x: 10, y: 10, C: { bio: 'gras', snow: false, sand: false } }));
+  chk(Object.values(KLEIN3).every(e => typeof e.boden === 'function') && kt.every(t => STEH.B.has(t.bild)), 'Kleinigkeiten mit Boden und Bild (' + kt.length + ')');
 }

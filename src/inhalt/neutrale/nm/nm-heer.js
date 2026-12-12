@@ -16,8 +16,9 @@ regVolkTeil('nm', {
   wappen: { f: '#3a3028', s: '#d8c8a8', r: '#6a5a48' },
   /* Lager des Heeres auf dem Feld */
   /* Monsterhöhle: Felsen, Höhleneingang, Knochen */
-  lager: () =>
+  lager: ({ stein }) =>
       `<path d="M5 30C4 22 8 12 15 9 22 6 31 9 35 16 38 22 36 30 33 32Z" fill="#6a6258" stroke="#000" stroke-width=".6"/><path d="M14 30C14 24 16.6 20.4 20 20.4S26 24 26 30Z" fill="#1a1612"/>` +
+      stein(12, 16, 5, '#6a6258') + stein(27, 14, 6, '#6a6258') + stein(31, 25, 4, '#5e564c') +
       `<path d="M9 16L13 13 17 15M24 12L29 14 31 19" stroke="#4a443c" stroke-width="1"/>` +
       [[10, 34, 20], [26, 35, -30], [33, 30, 70]].map(([x, y, a]) => `<g transform="rotate(${a} ${x} ${y})"><path d="M${x - 3} ${y}H${x + 3}" stroke="#e8dcc0" stroke-width="1.1"/><circle cx="${x - 3}" cy="${y}" r=".9" fill="#e8dcc0"/><circle cx="${x + 3}" cy="${y}" r=".9" fill="#e8dcc0"/></g>`).join(''),
   /* Farben der Anführer-Bilder (wie CPX_FAC in 40-chrpix.js) */

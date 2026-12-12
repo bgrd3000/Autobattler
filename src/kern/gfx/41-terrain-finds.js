@@ -645,7 +645,9 @@ function findDraw(g, o, P) {
   g.translate(o.x * P, o.y * P);
   g.scale(FIND_K, FIND_K);
   g.translate(-o.x * P, -o.y * P);
-  o.f.d(g, o.x, o.y, o.r, P, o.C);
+  /* kleine stehende Dinge (details-klein-3d.js) malen hier nur ihren Boden */
+  const K3 = o.C.steh && typeof KLEIN3 !== 'undefined' && KLEIN3[o.f.k];
+  (K3 ? K3.boden : o.f.d)(g, o.x, o.y, o.r, P, o.C);
   g.restore();
 }
 const gfxFindsOn = () => typeof GFX !== 'undefined' && GFX.ok && GFX.L.finds;
