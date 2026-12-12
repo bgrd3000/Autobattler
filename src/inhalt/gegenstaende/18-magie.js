@@ -48,33 +48,33 @@ const MGART = { s: 'Spruchrolle', r: 'Bannstein' };
    fx = Wirkung auf ein Ziel (21-magie-wirken.js MGFX), t = Text der Wirkung (v = Stärke) */
 const MKERN = {
   f: { ziel: 'feind', dmg: 1, fx: 'brand', t: v => `sie brennen 3 Züge (${Math.max(1, Math.round(v / 3))} je Zug)`,
-    namen: [['Feuerpfeil', 'm'], ['Flammenstoß', 'm'], ['Feuerkreis', 'm'], ['Feuersturm', 'm'], ['Feuerwalze', 'f']] },
+    namen: [['Feuerpfeil', 'm'], ['Flammenstoß', 'm'], ['Flammenring', 'm'], ['Feuersbrunst', 'f'], ['Feuerwalze', 'f']] },
   i: { ziel: 'feind', dmg: 0.7, fx: 'frost', t: () => 'sie erstarren 2 s',
-    namen: [['Frostdorn', 'm'], ['Kältestoß', 'm'], ['Frostkreis', 'm'], ['Wintersturm', 'm'], ['Ewiges Eis', 'n']] },
+    namen: [['Frostdorn', 'm'], ['Eishauch', 'm'], ['Frostring', 'm'], ['Wintersturm', 'm'], ['Ewiges Eis', 'n']] },
   b: { ziel: 'feind', dmg: 0.6, fx: 'weit', t: () => 'der Wind trägt den Spruch weiter (Umkreis +40 %)',
     namen: [['Windklinge', 'f'], ['Böe', 'f'], ['Wirbel', 'm'], ['Orkan', 'm'], ['Himmelssturm', 'm']] },
   r: { ziel: 'feind', dmg: 0.8, fx: 'fessel', t: () => 'sie können 3 s nicht laufen',
     namen: [['Steinsplitter', 'm'], ['Erdstoß', 'm'], ['Felsenring', 'm'], ['Erdbeben', 'n'], ['Bergsturz', 'm']] },
   d: { ziel: 'feind', dmg: 0.5, fx: 'furcht', t: () => 'sie müssen eine Mutprobe bestehen',
-    namen: [['Schattenpfeil', 'm'], ['Schattenstoß', 'm'], ['Schattenkreis', 'm'], ['Finsternis', 'f'], ['Ewige Nacht', 'f']] },
+    namen: [['Schattenpfeil', 'm'], ['Schattenschlag', 'm'], ['Schattenring', 'm'], ['Finsternis', 'f'], ['Ewige Nacht', 'f']] },
   l: { ziel: 'feind', dmg: 0.7, fx: 'blend', t: () => 'sie machen 4 s lang 30 % weniger Schaden',
-    namen: [['Lichtstrahl', 'm'], ['Blendstoß', 'm'], ['Lichtkreis', 'm'], ['Sonnensturm', 'm'], ['Zweite Sonne', 'f']] },
+    namen: [['Lichtstrahl', 'm'], ['Blendlicht', 'n'], ['Strahlenkranz', 'm'], ['Sonnensturm', 'm'], ['Zweite Sonne', 'f']] },
   z: { ziel: 'feind', dmg: 1, fx: 'kette', t: () => 'der Blitz springt auf zwei weitere Feinde über',
-    namen: [['Blitzschlag', 'm'], ['Donnerstoß', 'm'], ['Blitzkreis', 'm'], ['Gewitter', 'n'], ['Himmelszorn', 'm']] },
+    namen: [['Blitzschlag', 'm'], ['Donnerschlag', 'm'], ['Blitzkranz', 'm'], ['Gewitter', 'n'], ['Himmelszorn', 'm']] },
   y: { ziel: 'eigen', dmg: 0, fx: 'heil', t: v => `sie heilen um ${mgHeil(v)} % ihrer LP`,
-    namen: [['Heilhauch', 'm'], ['Lebensstoß', 'm'], ['Lebenskreis', 'm'], ['Frühlingssturm', 'm'], ['Quell des Lebens', 'm']] },
+    namen: [['Heilhauch', 'm'], ['Heilende Hände', 'f'], ['Segenskreis', 'm'], ['Frühlingssturm', 'm'], ['Quell des Lebens', 'm']] },
   x: { ziel: 'feind', dmg: 0, fx: 'fluch', t: v => `sie verlieren 6 s lang jeden Zug ${Math.max(1, Math.round(v / 4))} LP`,
-    namen: [['Todeshauch', 'm'], ['Siechtum', 'n'], ['Todeskreis', 'm'], ['Seuchensturm', 'm'], ['Großes Sterben', 'n']] },
+    namen: [['Todeshauch', 'm'], ['Siechtum', 'n'], ['Totentanz', 'm'], ['Seuchensturm', 'm'], ['Großes Sterben', 'n']] },
   g: { ziel: 'feind', dmg: 0, fx: 'spuk', t: v => `sie müssen eine Mutprobe bestehen, um ${1 + Math.round(v / 10)} erschwert`,
-    namen: [['Geisterruf', 'm'], ['Spukstoß', 'm'], ['Geisterkreis', 'm'], ['Geistersturm', 'm'], ['Wilde Jagd', 'f']] },
+    namen: [['Geisterruf', 'm'], ['Schreckgespenst', 'n'], ['Geisterreigen', 'm'], ['Geistersturm', 'm'], ['Geisterheer', 'n']] },
   t: { ziel: 'feind', dmg: 0.9, fx: 'sog', t: () => 'sie stecken 2 s fest',
-    namen: [['Tiefensog', 'm'], ['Sogstoß', 'm'], ['Strudel', 'm'], ['Mahlstrom', 'm'], ['Schlund', 'm']] },
+    namen: [['Tiefensog', 'm'], ['Untiefe', 'f'], ['Strudel', 'm'], ['Mahlstrom', 'm'], ['Schlund', 'm']] },
   v: { ziel: 'feind', dmg: 0.3, fx: 'bann', t: () => 'sie verlieren alle Fähigkeiten aus Gegenständen und Steinen und machen 6 s lang 25 % weniger Schaden',
-    namen: [['Bannwort', 'n'], ['Leerenstoß', 'm'], ['Bannkreis', 'm'], ['Leerensturm', 'm'], ['Großes Nichts', 'n']] },
+    namen: [['Bannwort', 'n'], ['Bannspruch', 'm'], ['Bannkreis', 'm'], ['Weltenbann', 'm'], ['Großes Nichts', 'n']] },
   c: { ziel: 'eigen', dmg: 0, fx: 'eile', t: () => 'sie sind 6 s lang 30 % schneller',
-    namen: [['Eilwort', 'n'], ['Stundenhauch', 'm'], ['Stundenkreis', 'm'], ['Zeitsturm', 'm'], ['Zeitenwende', 'f']] },
+    namen: [['Eilwort', 'n'], ['Flinke Füße', 'f'], ['Stundenglas', 'n'], ['Zeitsturm', 'm'], ['Zeitenwende', 'f']] },
   a: { ziel: 'eigen', dmg: 0, fx: 'rausch', t: v => `sie bekommen 8 s lang +${Math.max(1, Math.round(v / 5))} Angriff; der Zauberer zahlt 5 % seiner LP`,
-    namen: [['Blutwort', 'n'], ['Blutstoß', 'm'], ['Blutkreis', 'm'], ['Blutrausch', 'm'], ['Blutmond', 'm']] }
+    namen: [['Blutwort', 'n'], ['Blutdurst', 'm'], ['Blutzirkel', 'm'], ['Blutwut', 'f'], ['Blutmond', 'm']] }
 };
 /* Heilung in Prozent aus der Stärke */
 const mgHeil = v => Math.min(45, Math.round(v * 0.8));
@@ -175,12 +175,12 @@ const mgId = (mode, wq, es) =>
     .sort()
     .join('')}`;
 
-/* Name eines Spruchs: Kern nach Größe, Beiwort des zweiten Steins (Mehrwort-Namen: Beiname) */
+/* Name eines Spruchs: mit Beistein eigener Name je Kern, Beistein und Größe (MSPRUCH, 18-magie-namen.js),
+   ohne Beistein der Name des Kerns nach Größe */
 function mgName(W) {
   if (W.art === 'meister') return mgMeisterN(W.k);
   if (W.art === 'wesen') return `Bannstein: ${U[W.t].n}`;
-  const [base, g] = MKERN[W.kern].namen[Math.min(5, W.gr) - 1];
-  return W.bei ? (base.includes(' ') ? nameMod(base, g, [undefined, W.bei]) : nameMod(base, g, [W.bei])) : base;
+  return (W.bei && mgSpruchN(W.kern, W.bei, W.gr)) || MKERN[W.kern].namen[Math.min(5, W.gr) - 1][0];
 }
 
 /* Eintrag in RELI/RS (einmal je Kennung; Fehlschläge haben keinen) */
