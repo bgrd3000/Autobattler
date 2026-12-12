@@ -264,7 +264,15 @@ function rulesHTML() {
         `<b>Formationen</b> stehen fest im Profil jeder Einheit: ${Object.keys(FM).map(k => `<b>${FM[k].n}</b> – ${FM[k].d}`).join(' ')}`,
         `<b>Schlachtplan:</b> Steht dein General auf dem Feld, wählst du eine Strategie. Das Fenster <b>empfiehlt</b> bis zu drei, die zu deinen aufgestellten Regimentern passen, und sagt warum; unpassende tragen einen Hinweis, was fehlt. Ein kleines Schaubild auf jeder Karte erklärt die Strategie. Die Wahl stellt deine Regimenter nicht um – die Aufstellung bleibt deine. Die Karte zeigt den Plan: Pfeil = Angriff, Bogen = Flanke, Balken = halten, kurzer Pfeil = langsam nach, gestrichelt = schießen – dazu die Aufgabe unter jedem Regiment.`,
         `<b>Woran du den Plan in der Schlacht erkennst:</b> Jedes Regiment trägt das Zeichen seiner Aufgabe am Feldzeichen (⚔ Linie, » Durchbruch, ↷ Flanke, ■ hält, … wartet ab, ◎ schießt, › rückt langsam nach, ? ohne Befehl). Die Seitenleiste nennt die Aufgabe, das Kampflog meldet neue Befehle und „die Flanke steht“. Nach der Schlacht steht im Ergebnis, wie viele Regimenter ihren Befehl ausgeführt haben.`,
-        `<b>Der General führt das ganze Heer</b>, egal wie weit ein Regiment entfernt steht. Seine Stufe schaltet keine Strategien frei, sie macht ihn schneller: Befehle kommen rascher an, und er steuert alle 6,5 / 5 / 3,5 Sekunden nach. Fällt der General, gelten die letzten Befehle weiter. <b>Halten heißt nicht zusehen:</b> Wer hält oder abwartet, greift ein, sobald ein Nachbar im Nahkampf steht oder der Feind ${HOLD_T} Sekunden lang nicht gekommen ist.`,
+        `<b>Der General führt das ganze Heer</b>, egal wie weit ein Regiment entfernt steht. ${
+          BEFK.on
+            ? `Seine Befehle laufen über die <b>Befehlskette</b>: Offiziere (Regimenter mit Charakter) und Regimenter mit Unteroffizier, die in der Kette am General hängen, lesen seine Signale und haben den Befehl rasch. Jeder Offizier ruft ihn den Regimentern in seinem Befehlsradius zu. Wer weder im Radius des Generals noch bei einem Offizier steht, wartet auf einen Melder – das dauert etwa dreimal so lange. `
+            : ''
+        }Seine Stufe schaltet keine Strategien frei, sie macht ihn schneller: Befehle kommen rascher an, und er steuert alle 6,5 / 5 / 3,5 Sekunden nach. ${
+          BEFK.on
+            ? `Fällt der General, übernimmt der ranghöchste Offizier (Rang, dann Stufe) und plant nach ${BEFK.uebergabe} Sekunden mit seiner eigenen Stufe weiter; er hält auch die Kette zusammen, gibt aber keine Aura. Erst wenn kein Offizier mehr lebt, gelten die letzten Befehle weiter.`
+            : 'Fällt der General, gelten die letzten Befehle weiter.'
+        } <b>Halten heißt nicht zusehen:</b> Wer hält oder abwartet, greift ein, sobald ein Nachbar im Nahkampf steht oder der Feind ${HOLD_T} Sekunden lang nicht gekommen ist.`,
         `<b>Die Strategien</b> (statt Befehlen an einzelne Regimenter): ${Object.values(STRAT)
           .filter(f => !f.fac)
           .map(f => `<b>${f.n}</b> – ${f.d} <i>Voraussetzung: ${f.fit({ n: 0, melee: 0, foot: 0, cav: 0, rng: 0 }).ok ? 'keine' : f.fit({ n: 0, melee: 0, foot: 0, cav: 0, rng: 0 }).why}.</i>`)
