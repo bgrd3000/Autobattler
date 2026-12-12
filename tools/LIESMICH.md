@@ -49,6 +49,7 @@ Alle Werkzeuge laden das Spiel über `tools/lade.js` aus `src/` (Umgebung `RD=` 
 
 | Werkzeug | Wozu |
 |---|---|
+| `armeebild/pixeln.py` | Midjourney-Armeebilder je Volk → `src/css/ui-armee/<volk>.png` (480 × 270, 48 Farben, Ausschnitt je Volk) |
 | `baukasten.js` | angenommene Charaktere aus dem Baukasten übernehmen |
 | `karten.py` | alle Karten als Bilder (Review) |
 | `karten_neu.py` | neue Karten für Landschaften erzeugen (schreibt `src/inhalt/biome/`) |
