@@ -5,7 +5,7 @@
    Bekannte Mischungen verrät der Kreis vorher (auch bekannte Fehlschläge), neue zeigen sich erst beim Wirken.
    Regeln und Namen: inhalt/gegenstaende/18-magie.js (mgOk, mgMake, mgBekannt, MAGIE); Wirkung in der Schlacht:
    21-magie-wirken.js. Hier: magiePanel (aus renderTabs, 42-panels.js), Aktionen mgPick/mgModus/mgGo, Bild magSVG,
-   Effekte KZFX.mg… für die neuen Kerne und Bildstreifen TABSC.magie (Turmstube). Stil: css/stil/14-magie.css. */
+   Effekte KZFX.mg… für die neuen Kerne. Bildstreifen (Turmstube): 42-magie-bild.js. Stil: css/stil/14-magie.css. */
 
 /* Steine, die in den Bannkreis dürfen: Arkan und Element-Steine */
 const mgStein = st => isArkan(st) || isElSt(st);
@@ -206,52 +206,3 @@ regAct({
     S.msg = r.ok ? `${r.n} – gelungen.` : 'Die Steine verpuffen.';
   }
 });
-
-/* ── Bildstreifen: Turmstube mit Bannkreis am Boden, Kerzen, ein Magier liest ── */
-if (typeof TABSC !== 'undefined') {
-  TABSC.magie = {
-    n: 'Turmstube',
-    draw(g, W, H, t) {
-      const gy = H - 4;
-      tsWall(g, W, H, '#1c1826', '#262033', '#2c2540', 6, 4);
-      tsFloor(g, W, H, '#2a2433', '#3a3248');
-      /* Fenster mit Sternen */
-      const fx = Math.round(W * 0.15);
-      tpx(g, fx, 6, 8, 12, '#0c0f24');
-      tpx(g, fx + 3, 6, 1, 12, '#3a3248');
-      tpx(g, fx, 11, 8, 1, '#3a3248');
-      if (Math.floor(t * 1.3) % 3) tpx(g, fx + 1, 8, 1, 1, '#e8e2ff');
-      tpx(g, fx + 6, 14, 1, 1, '#b8b0e0');
-      /* Bücherregal rechts */
-      const rx = W - 22;
-      tpx(g, rx, gy - 18, 16, 18, '#3a2a1c');
-      for (let r = 0; r < 3; r++)
-        for (let b = 0; b < 7; b++) tpx(g, rx + 1 + b * 2, gy - 17 + r * 6, 2, 5, ['#6b2a2a', '#2a4a6b', '#4a6b2a', '#6b5a2a', '#4a2a6b'][(b + r * 2) % 5]);
-      /* Bannkreis am Boden: pulsierende Runen */
-      const cx = Math.round(W * 0.5),
-        p = 0.5 + 0.5 * Math.sin(t * 2.2);
-      bglow(g, cx, gy - 1, 14, 0.25 + 0.25 * p);
-      for (let i = 0; i < 9; i++) {
-        const a = (i / 9) * 6.283 + t * 0.4;
-        tpx(g, Math.round(cx + Math.cos(a) * 12), Math.round(gy - 1 + Math.sin(a) * 2), 1, 1, i % 2 ? '#b48cff' : '#e0ccff');
-      }
-      /* schwebender Stein über dem Kreis */
-      const sy = Math.round(gy - 12 + Math.sin(t * 1.7) * 1.5);
-      tpx(g, cx - 1, sy, 3, 3, '#9a62d1');
-      tfd(g, cx - 0.5, sy, 1, 1, '#e0ccff');
-      /* Pult mit Buch, Magier daneben */
-      const mx = Math.round(W * 0.32);
-      tpx(g, mx + 4, gy - 6, 6, 1, '#5a4030');
-      tpx(g, mx + 6, gy - 5, 2, 5, '#3a2a1c');
-      tpx(g, mx + 4, gy - 7, 6, 1, '#e6d3a3');
-      tsMan(g, mx, gy, '#4a2a6b', Math.floor(t * 0.8) % 2, '#2a1a40');
-      /* Kerzen */
-      [cx - 18, cx + 18].forEach((x, k) => {
-        tpx(g, x, gy - 4, 1, 4, '#e8e2d0');
-        bflame(g, x, gy - 5, t, k);
-        bglow(g, x, gy - 6, 6, 0.4);
-      });
-    },
-    ev: []
-  };
-}

@@ -100,7 +100,7 @@ const WESENREZ = {
 };
 /* Einfache Beschwörung (Florens, 11.12., claude/wesen-einfach.md): n gleiche Grundsteine → das Wesen der Stufe
    `stufe` ihres Elements (2× Feuer = Feuerelementar, 2× Wasser = Flutgolem …). Die festen Rezepte oben gehen vor;
-   Elemente ohne Wesen dieser Stufe (seltene Steine) ergeben nichts. */
+   Seit 12.12. haben auch die seltenen Steine je ein Wesen der Stufe 2 (2× Licht = Lichthirsch …). */
 const WESENGLEICH = { n: 2, stufe: 2 };
 const wesenGleich = k =>
   k && k.length === WESENGLEICH.n && [...k].every(e => e === k[0]) && !WESENREZ[k] ? CREC[k[0] + WESENGLEICH.stufe] || null : null;
