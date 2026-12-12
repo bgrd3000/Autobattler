@@ -73797,7 +73797,7 @@ const STREIFEN_BILDER = {"ba-platz": [["ba-platz", 428, 75, [[10, 43], [76, 57],
    Liegt für das gespielte Volk und den Ort ein Bild vor (Liste STREIFEN_BILDER, erzeugt von tools/streifen/pixeln.py,
    Dateien css/ui-streifen/<volk>-<ort>.png), ersetzt es die gezeichnete Kulisse samt Möbeln: das Bild steht fest
    (kein Gleiten – Parallax gibt es nur bei gezeichnetem Himmel und Ferne), darüber läuft eine kleine lebendige Schicht
-   (Figuren, Funken, Feuer, Wind in den Bäumen; SB_LEBEN, sbWind). Fehlt das Bild oder ist es noch nicht geladen, zeichnet alles wie bisher.
+   (Figuren, Funken, Feuer, Wind in den Bäumen; SB_LEBEN, sbWindBilder). Fehlt das Bild oder ist es noch nicht geladen, zeichnet alles wie bisher.
 
    Orte: platz (Truppen), werk (Alchemie), magie, lager (Armeelager), markt (Draft); start (Startbildschirm, ohne Volk).
    Größe: ein Bildpunkt = ein Pixel der Leinwand (am PC zwei Bildschirmpunkte). Ist die Leinwand niedriger oder höher
@@ -73822,9 +73822,9 @@ function sbBild(schluessel) {
     e.im.onload = () => (e.ok = true);
     e.im.src = `css/ui-streifen/${name}.png`;
     if (wind) {
-      /* Bäume allein (pixeln.py wind): schwingen in Böen; bis das Bild da ist, stehen sie */
+      /* Bäume allein (pixeln.py wind): daraus werden die Wind-Bilder (sbWindBilder); bis dahin stehen sie */
       const wi = new Image();
-      wi.onload = () => (e.wind = wi);
+      wi.onload = () => (e.windIm = wi);
       wi.src = `css/ui-streifen/${name}-wind.png`;
     }
   }
@@ -73832,19 +73832,20 @@ function sbBild(schluessel) {
 }
 
 /* Bild über die ganze Leinwand: auf ihre Höhe gebracht, in der Breite wiederholt; g ohne Transform (Pixel) */
-function sbMalen(g, e, Wp, Hp, decken) {
+function sbMalen(g, e, Wp, Hp, decken, quelle) {
+  const im = quelle || e.im;
   g.imageSmoothingEnabled = false;
   if (decken) {
     /* Startbildschirm: füllt die Fläche ganz aus, Mitte bleibt sichtbar */
     const s = Math.max(Wp / e.w, Hp / e.h),
       w = Math.ceil(e.w * s),
       h = Math.ceil(e.h * s);
-    g.drawImage(e.im, Math.floor((Wp - w) / 2), Math.floor((Hp - h) / 2), w, h);
+    g.drawImage(im, Math.floor((Wp - w) / 2), Math.floor((Hp - h) / 2), w, h);
     return;
   }
   const s = Hp / e.h,
     w = Math.round(e.w * s);
-  for (let x = 0; x < Wp; x += w) g.drawImage(e.im, x, 0, w, Hp);
+  for (let x = 0; x < Wp; x += w) g.drawImage(im, x, 0, w, Hp);
 }
 
 /* Das Bild lebt (Florens, 12.12.: „Wird es auch animiert?“): an den Feuerstellen, die tools/streifen/pixeln.py im Bild
@@ -73920,24 +73921,66 @@ const SB_WETTER_VON = {
   sr: { magie: 'funkeln' }
 };
 
-/* Wind in den Bäumen (Florens, 12.12.: „Wind durch die Bäume wehen lassen“): die Baum-Ebene wird in Streifen zu zwei
-   Bildpunkten Höhe und Blöcken zu einem Viertel der Breite gezeichnet, jeder Block um höchstens einen Bildpunkt
-   versetzt. Eine Böe läuft von links nach rechts durchs Bild; oben schwingen die Kronen mehr als unten. */
-function sbWind(g, e, t, s, w, Wp) {
-  if (!e.wind) return;
-  const H = e.h,
-    BL = 4,
-    bw = e.w / BL;
-  for (let y = 0; y < H * 0.8; y += 2) {
-    const oben = 1 - y / (H * 0.8);
-    for (let b = 0; b < BL; b++) {
-      const boe = Math.sin(t * 1.4 - b * 0.9 - y * 0.03) + 0.5 * Math.sin(t * 3.1 + b * 2);
-      const d = Math.round(boe * oben * 0.9); /* -1, 0 oder 1 Bildpunkt */
-      if (!d) continue;
-      for (let x0 = 0; x0 < Wp; x0 += w)
-        g.drawImage(e.wind, b * bw, y, bw, 2, Math.round(x0 + (b * bw + d) * s), Math.round(y * s), Math.ceil(bw * s), Math.ceil(2 * s));
-    }
+/* Wind in den Bäumen (Florens, 12.12.: „Wind durch die Bäume wehen lassen“; „sieht noch nicht smooth aus“): einmal
+   SB_WIND.n fertige Bilder rechnen (Bild + Bäume, jeder Baum-Bildpunkt einzeln versetzt), dann je Takt nur eines
+   zeigen. Versatz dx(x, y) = gerundete Welle, die schräg durch die Kronen läuft: die Grenze zwischen 0 und ±1 wandert
+   Bildpunkt für Bildpunkt weiter – das Laub wogt, statt in Blöcken zu springen. Oben schwingt es mehr als unten. */
+const SB_WIND = { n: 32, dauer: 4, welle: 0.05 };
+function sbWindBilder(e) {
+  if (e.frames || !e.windIm || !e.ok || typeof document === 'undefined' || !document.createElement) return;
+  const w = e.w,
+    h = e.h,
+    mk = () => {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      return c;
+    },
+    c0 = mk(),
+    g0 = c0.getContext && c0.getContext('2d');
+  if (!g0 || !g0.getImageData) return (e.frames = []);
+  let basis, baum;
+  try {
+    g0.drawImage(e.im, 0, 0);
+    basis = g0.getImageData(0, 0, w, h);
+    g0.clearRect(0, 0, w, h);
+    g0.drawImage(e.windIm, 0, 0);
+    baum = g0.getImageData(0, 0, w, h).data;
+  } catch (err) {
+    /* Bild aus fremder Quelle (z. B. file://): Pixel nicht lesbar – dann ohne Wind */
+    return (e.frames = []);
   }
+  const yMax = h * 0.8;
+  e.frames = [];
+  for (let f = 0; f < SB_WIND.n; f++) {
+    const c = mk(),
+      g = c.getContext('2d'),
+      out = new ImageData(new Uint8ClampedArray(basis.data), w, h),
+      o = out.data,
+      ph = (f / SB_WIND.n) * Math.PI * 2;
+    for (let y = 0; y < yMax; y++) {
+      const amp = 1.25 * Math.pow(1 - y / yMax, 0.6);
+      for (let x = 0; x < w; x++) {
+        const q = (y * w + x) * 4;
+        if (!baum[q + 3]) continue;
+        /* Welle läuft nach rechts; zweite, langsamere Welle macht Böen. Ganze Kachel: Phase passt an den Rändern */
+        const dx = Math.round(amp * (0.75 * Math.sin(ph - ((x * Math.PI * 2) / w) * Math.round(w * SB_WIND.welle / 6)) + 0.35 * Math.sin(ph * 2 + y * 0.3)));
+        const xn = x + dx;
+        if (!dx || xn < 0 || xn >= w) continue;
+        const z = (y * w + xn) * 4;
+        o[z] = baum[q];
+        o[z + 1] = baum[q + 1];
+        o[z + 2] = baum[q + 2];
+      }
+    }
+    g.putImageData(out, 0, 0);
+    e.frames.push(c);
+  }
+}
+/* aktuelles Bild des Streifens: mit Wind das passende vorgerechnete, sonst das Bild selbst */
+function sbBildJetzt(e, t) {
+  sbWindBilder(e);
+  return e.frames && e.frames.length ? e.frames[Math.floor((t / SB_WIND.dauer) * SB_WIND.n) % SB_WIND.n] : e.im;
 }
 
 /* ── Figuren: Pixel-Sprites der Einheiten in Seitenansicht (tools/sprites/streifen.py, <volk>-streifenfiguren.js;
@@ -73997,6 +74040,8 @@ const SB_LEBEN = {
     /* Schütze rechts: zielt, schießt alle vier Sekunden */
     const z = (t % 4) / 4;
     sbFigur(g, 'fern', z > 0.7 && z < 0.85 ? 5 : 0, Wp * 0.78, y, s, false);
+    /* der Pfeil fliegt nach rechts aus dem Bild */
+    if (z > 0.75) bpx(g, Wp * 0.78 + (10 + ((z - 0.75) / 0.25) * 160) * s, y - 17 * s, 5 * s, Math.max(1, Math.round(s * 0.5)), '#d8d0b8');
     sbGeht(g, 'geher', Wp, y, t, 0.035, 0, s);
   },
   werk(g, Wp, Hp, t, y, s) {
@@ -74055,12 +74100,13 @@ function sbZeichne(ort, g, W, H, t) {
     wetter = SB_WETTER[(SB_WETTER_VON[f] || {})[ort]];
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
-  sbMalen(g, e, Wp, Hp);
-  sbWind(g, e, t, sk, w, Wp);
+  sbMalen(g, e, Wp, Hp, false, sbBildJetzt(e, t));
   sbFeuer(g, e, t, sk, w, Wp);
   /* Figuren auf dem Boden: drei Bildpunkte über dem unteren Rand */
   const L = SB_LEBEN[ort];
   if (L) L(g, Wp, Hp, t, Hp - Math.round(3 * sk), sk);
+  /* Kleinigkeiten (42-streifen-kleinigkeiten.js) */
+  if (typeof sbKleinigkeiten === 'function') sbKleinigkeiten(g, ort, e, Wp, Hp, t, Hp - Math.round(3 * sk), sk, w);
   if (wetter) wetter(g, Wp, Hp, t, sk);
   g.restore();
   return true;
@@ -74075,6 +74121,189 @@ function sbStart(g, W, H) {
   sbMalen(g, e, W * k, H * k, true);
   g.restore();
   return true;
+}
+
+/* Autobattler · Kleinigkeiten vor den Midjourney-Bildstreifen (Florens, 12.12.: „Es muss außerdem noch viele
+   Kleinigkeiten geben“). Anders als im Burgleben (47-burg.js: eine alle 10–20 s) laufen hier bis zu zwei zugleich,
+   die nächste kommt nach SBK_TAKT Sekunden. Jede Kleinigkeit:
+     { n: Name, orte: ['platz', …] (fehlt = überall), nacht: true (nur im Lager), dur: Sekunden,
+       draw(g, K, p, m) }   p = 0 … 1 über die Dauer, m = freier Merker je Auftritt,
+   K = { Wp, Hp, y (Boden), s (Maßstab), t, e (Bild mit Feuerstellen), w (Kachelbreite), ort }, alles in Pixeln der
+   Leinwand (ohne Transform). Figuren über sbFigur/sbGeht (42-streifen-bild.js), Vögel über BSPR (47-burg.js).
+   Neue Kleinigkeit: Eintrag in SBK_LISTE. Zufall: brand() (Burg-Zufall, nicht Math.random – Schlachten unberührt). */
+
+const SBK = { akt: [], naechste: 0, ort: '' };
+const SBK_TAKT = [2, 6]; /* Sekunden bis zur nächsten */
+const SBK_DRAUSSEN = ['platz', 'lager', 'markt'];
+
+/* Sprite aus BSPR im Maßstab s zeichnen (bspr malt Einzelpixel) */
+function sbkSpr(g, rows, x, y, pal, s, flip) {
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  g.scale(s, s);
+  bspr(g, rows, 0, 0, pal, flip);
+  g.restore();
+}
+
+const SBK_LISTE = [
+  {
+    n: 'Rabenschwarm zieht über den Himmel',
+    orte: SBK_DRAUSSEN,
+    dur: 7,
+    draw(g, K, p, m) {
+      if (m.y == null) (m.y = K.Hp * (0.08 + brand() * 0.2)), (m.l = brand() < 0.5);
+      for (let i = 0; i < 5; i++) {
+        const x = (m.l ? 1 - p : p) * (K.Wp + 80 * K.s) - 40 * K.s + (i % 2 ? 6 : -4) * i * K.s,
+          y = m.y + Math.abs(i - 2) * 3 * K.s + Math.sin(K.t * 3 + i) * K.s;
+        sbkSpr(g, BSPR.rav[Math.floor(K.t * 6 + i) % 2], x, y, BPAL, K.s, m.l);
+      }
+    }
+  },
+  {
+    n: 'Patrouille marschiert vorbei',
+    orte: SBK_DRAUSSEN,
+    dur: 14,
+    draw(g, K, p, m) {
+      if (m.l == null) m.l = brand() < 0.5;
+      const span = K.Wp + 140 * K.s;
+      for (let i = 0; i < 4; i++) {
+        const x = (m.l ? K.Wp + 70 * K.s - p * span : p * span - 70 * K.s) - (m.l ? -1 : 1) * i * 16 * K.s,
+          sch = Math.floor(K.t * 5 + i * 2) % 4;
+        sbFigur(g, 'geher', sch === 1 ? 1 : sch === 3 ? 2 : 0, x, K.y - 2 * K.s, K.s * 0.85, m.l);
+      }
+    }
+  },
+  {
+    n: 'Bote eilt mit Nachricht durch',
+    dur: 4,
+    draw(g, K, p, m) {
+      if (m.l == null) m.l = brand() < 0.5;
+      const x = m.l ? K.Wp + 20 * K.s - p * (K.Wp + 40 * K.s) : p * (K.Wp + 40 * K.s) - 20 * K.s,
+        sch = Math.floor(K.t * 10) % 4;
+      sbFigur(g, 'nah', sch === 1 ? 1 : sch === 3 ? 2 : 0, x, K.y + K.s, K.s, m.l);
+    }
+  },
+  {
+    n: 'Zwei bleiben stehen und reden',
+    orte: ['platz', 'markt', 'lager'],
+    dur: 9,
+    draw(g, K, p, m) {
+      if (m.x == null) m.x = K.Wp * (0.15 + brand() * 0.7);
+      const da = Math.min(1, p * 6, (1 - p) * 6); /* ein- und ausblenden statt aufploppen */
+      g.globalAlpha = da;
+      sbFigur(g, 'fern', 0, m.x - 8 * K.s, K.y, K.s, false);
+      sbFigur(g, 'geher', Math.floor(K.t * 1.5) % 5 === 0 ? 3 : 0, m.x + 8 * K.s, K.y, K.s, true);
+      g.globalAlpha = 1;
+    }
+  },
+  {
+    n: 'Maus huscht über den Boden',
+    orte: ['werk', 'magie', 'lager', 'markt'],
+    dur: 3,
+    draw(g, K, p, m) {
+      if (m.l == null) m.l = brand() < 0.5;
+      const x = m.l ? K.Wp * (0.9 - p * 0.6) : K.Wp * (0.1 + p * 0.6);
+      sbkSpr(g, BSPR.mouse[Math.floor(K.t * 12) % 2], x, K.y - 3 * K.s, BPAL, K.s, m.l);
+    }
+  },
+  {
+    n: 'Ein Feuer lodert auf',
+    dur: 2.5,
+    ok: K => K.e.feuer.length > 0,
+    draw(g, K, p, m) {
+      if (m.i == null) m.i = Math.floor(brand() * K.e.feuer.length);
+      const [fx, fy] = K.e.feuer[m.i],
+        a = Math.sin(p * Math.PI);
+      for (let x0 = 0; x0 < K.Wp; x0 += K.w) {
+        bglow(g, x0 + fx * K.s, fy * K.s, Math.round(16 * K.s), a);
+        for (let i = 0; i < 6; i++) {
+          const q = (p * 2 + i / 6) % 1;
+          g.globalAlpha = a * (1 - q);
+          bpx(g, x0 + (fx + Math.sin(i * 2 + K.t * 4) * 3) * K.s, (fy - 2 - q * 12) * K.s, Math.ceil(K.s), Math.ceil(K.s), q < 0.4 ? '#ffe08a' : '#ff7a2c');
+        }
+        g.globalAlpha = 1;
+      }
+    }
+  },
+  {
+    n: 'Sternschnuppe',
+    orte: ['lager'],
+    dur: 1.2,
+    draw(g, K, p, m) {
+      if (m.x == null) (m.x = K.Wp * (0.2 + brand() * 0.6)), (m.y = K.Hp * (0.05 + brand() * 0.15));
+      for (let i = 0; i < 6; i++) {
+        g.globalAlpha = (1 - i / 6) * Math.sin(p * Math.PI);
+        bpx(g, m.x + (p * 50 - i * 2) * K.s, m.y + (p * 18 - i * 0.7) * K.s, Math.ceil(K.s), Math.ceil(K.s), '#fff6d0');
+      }
+      g.globalAlpha = 1;
+    }
+  },
+  {
+    n: 'Fledermäuse flattern',
+    orte: ['lager', 'magie'],
+    dur: 5,
+    draw(g, K, p, m) {
+      if (m.y == null) m.y = K.Hp * (0.15 + brand() * 0.25);
+      for (let i = 0; i < 3; i++) {
+        const x = p * (K.Wp + 60 * K.s) - 30 * K.s - i * 14 * K.s,
+          y = m.y + Math.sin(K.t * 5 + i * 2) * 5 * K.s + i * 3 * K.s;
+        sbkSpr(g, BSPR.bat[Math.floor(K.t * 10 + i) % 2], x, y, BPAL, K.s);
+      }
+    }
+  },
+  {
+    n: 'Windstoß treibt Flocken oder Blätter',
+    orte: SBK_DRAUSSEN,
+    dur: 3,
+    draw(g, K, p, m) {
+      const schnee = (SB_WETTER_VON[typeof S !== 'undefined' && S && S.fac] || {})[K.ort] === 'schnee';
+      for (let i = 0; i < 24; i++) {
+        const q = (p * 1.4 + bhash(i, 21) * 0.5) % 1,
+          x = q * K.Wp * 1.2 - K.Wp * 0.1 + bhash(i, 22) * 40 * K.s,
+          y = K.Hp * (0.2 + bhash(i, 23) * 0.6) + Math.sin(q * 9 + i) * 6 * K.s;
+        g.globalAlpha = Math.sin(p * Math.PI) * 0.85;
+        bpx(g, x, y, Math.ceil(K.s), Math.ceil(K.s), schnee ? '#eef0f6' : ['#c96f2a', '#d9a441', '#8a4a20'][i % 3]);
+      }
+      g.globalAlpha = 1;
+    }
+  },
+  {
+    n: 'Funken steigen aus dem Rauchloch',
+    orte: ['werk', 'magie'],
+    dur: 3,
+    draw(g, K, p, m) {
+      if (m.x == null) m.x = K.Wp * (0.1 + brand() * 0.8);
+      for (let i = 0; i < 8; i++) {
+        const q = (p + i / 8) % 1;
+        g.globalAlpha = (1 - q) * Math.sin(p * Math.PI);
+        bpx(g, m.x + Math.sin(i * 1.7 + K.t * 3) * 5 * K.s, K.y - (8 + q * 40) * K.s, Math.ceil(K.s), Math.ceil(K.s), K.ort === 'magie' ? ['#b07cff', '#5fb8ff'][i % 2] : '#ffb347');
+      }
+      g.globalAlpha = 1;
+    }
+  }
+];
+
+/* aus sbZeichne: Kleinigkeiten anstoßen und zeichnen */
+function sbKleinigkeiten(g, ort, e, Wp, Hp, t, y, s, w) {
+  if (typeof BURG !== 'undefined' && BURG.calm) return;
+  const K = { Wp, Hp, y, s, t, e, w, ort };
+  if (SBK.ort !== ort) {
+    /* anderer Reiter: neu anfangen, gleich etwas zeigen */
+    SBK.ort = ort;
+    SBK.akt = [];
+    SBK.naechste = t + 0.5;
+  }
+  if (t >= SBK.naechste && SBK.akt.length < 2) {
+    const pool = SBK_LISTE.filter(k => (!k.orte || k.orte.includes(ort)) && (!k.ok || k.ok(K)) && !SBK.akt.some(a => a.k === k));
+    if (pool.length) SBK.akt.push({ k: pool[Math.floor(brand() * pool.length)], t0: t, m: {} });
+    SBK.naechste = t + SBK_TAKT[0] + brand() * (SBK_TAKT[1] - SBK_TAKT[0]);
+  }
+  SBK.akt = SBK.akt.filter(a => {
+    const p = (t - a.t0) / a.k.dur;
+    if (p >= 1) return false;
+    a.k.draw(g, K, p, a.m);
+    return true;
+  });
 }
 
 /* Autobattler · ba: Figuren vor den Midjourney-Bildstreifen, Seitenansicht, Blick nach rechts

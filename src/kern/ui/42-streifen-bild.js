@@ -4,7 +4,7 @@
    Liegt für das gespielte Volk und den Ort ein Bild vor (Liste STREIFEN_BILDER, erzeugt von tools/streifen/pixeln.py,
    Dateien css/ui-streifen/<volk>-<ort>.png), ersetzt es die gezeichnete Kulisse samt Möbeln: das Bild steht fest
    (kein Gleiten – Parallax gibt es nur bei gezeichnetem Himmel und Ferne), darüber läuft eine kleine lebendige Schicht
-   (Figuren, Funken, Feuer, Wind in den Bäumen; SB_LEBEN, sbWind). Fehlt das Bild oder ist es noch nicht geladen, zeichnet alles wie bisher.
+   (Figuren, Funken, Feuer, Wind in den Bäumen; SB_LEBEN, sbWindBilder). Fehlt das Bild oder ist es noch nicht geladen, zeichnet alles wie bisher.
 
    Orte: platz (Truppen), werk (Alchemie), magie, lager (Armeelager), markt (Draft); start (Startbildschirm, ohne Volk).
    Größe: ein Bildpunkt = ein Pixel der Leinwand (am PC zwei Bildschirmpunkte). Ist die Leinwand niedriger oder höher
@@ -29,9 +29,9 @@ function sbBild(schluessel) {
     e.im.onload = () => (e.ok = true);
     e.im.src = `css/ui-streifen/${name}.png`;
     if (wind) {
-      /* Bäume allein (pixeln.py wind): schwingen in Böen; bis das Bild da ist, stehen sie */
+      /* Bäume allein (pixeln.py wind): daraus werden die Wind-Bilder (sbWindBilder); bis dahin stehen sie */
       const wi = new Image();
-      wi.onload = () => (e.wind = wi);
+      wi.onload = () => (e.windIm = wi);
       wi.src = `css/ui-streifen/${name}-wind.png`;
     }
   }
@@ -39,19 +39,20 @@ function sbBild(schluessel) {
 }
 
 /* Bild über die ganze Leinwand: auf ihre Höhe gebracht, in der Breite wiederholt; g ohne Transform (Pixel) */
-function sbMalen(g, e, Wp, Hp, decken) {
+function sbMalen(g, e, Wp, Hp, decken, quelle) {
+  const im = quelle || e.im;
   g.imageSmoothingEnabled = false;
   if (decken) {
     /* Startbildschirm: füllt die Fläche ganz aus, Mitte bleibt sichtbar */
     const s = Math.max(Wp / e.w, Hp / e.h),
       w = Math.ceil(e.w * s),
       h = Math.ceil(e.h * s);
-    g.drawImage(e.im, Math.floor((Wp - w) / 2), Math.floor((Hp - h) / 2), w, h);
+    g.drawImage(im, Math.floor((Wp - w) / 2), Math.floor((Hp - h) / 2), w, h);
     return;
   }
   const s = Hp / e.h,
     w = Math.round(e.w * s);
-  for (let x = 0; x < Wp; x += w) g.drawImage(e.im, x, 0, w, Hp);
+  for (let x = 0; x < Wp; x += w) g.drawImage(im, x, 0, w, Hp);
 }
 
 /* Das Bild lebt (Florens, 12.12.: „Wird es auch animiert?“): an den Feuerstellen, die tools/streifen/pixeln.py im Bild
@@ -127,24 +128,66 @@ const SB_WETTER_VON = {
   sr: { magie: 'funkeln' }
 };
 
-/* Wind in den Bäumen (Florens, 12.12.: „Wind durch die Bäume wehen lassen“): die Baum-Ebene wird in Streifen zu zwei
-   Bildpunkten Höhe und Blöcken zu einem Viertel der Breite gezeichnet, jeder Block um höchstens einen Bildpunkt
-   versetzt. Eine Böe läuft von links nach rechts durchs Bild; oben schwingen die Kronen mehr als unten. */
-function sbWind(g, e, t, s, w, Wp) {
-  if (!e.wind) return;
-  const H = e.h,
-    BL = 4,
-    bw = e.w / BL;
-  for (let y = 0; y < H * 0.8; y += 2) {
-    const oben = 1 - y / (H * 0.8);
-    for (let b = 0; b < BL; b++) {
-      const boe = Math.sin(t * 1.4 - b * 0.9 - y * 0.03) + 0.5 * Math.sin(t * 3.1 + b * 2);
-      const d = Math.round(boe * oben * 0.9); /* -1, 0 oder 1 Bildpunkt */
-      if (!d) continue;
-      for (let x0 = 0; x0 < Wp; x0 += w)
-        g.drawImage(e.wind, b * bw, y, bw, 2, Math.round(x0 + (b * bw + d) * s), Math.round(y * s), Math.ceil(bw * s), Math.ceil(2 * s));
-    }
+/* Wind in den Bäumen (Florens, 12.12.: „Wind durch die Bäume wehen lassen“; „sieht noch nicht smooth aus“): einmal
+   SB_WIND.n fertige Bilder rechnen (Bild + Bäume, jeder Baum-Bildpunkt einzeln versetzt), dann je Takt nur eines
+   zeigen. Versatz dx(x, y) = gerundete Welle, die schräg durch die Kronen läuft: die Grenze zwischen 0 und ±1 wandert
+   Bildpunkt für Bildpunkt weiter – das Laub wogt, statt in Blöcken zu springen. Oben schwingt es mehr als unten. */
+const SB_WIND = { n: 32, dauer: 4, welle: 0.05 };
+function sbWindBilder(e) {
+  if (e.frames || !e.windIm || !e.ok || typeof document === 'undefined' || !document.createElement) return;
+  const w = e.w,
+    h = e.h,
+    mk = () => {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      return c;
+    },
+    c0 = mk(),
+    g0 = c0.getContext && c0.getContext('2d');
+  if (!g0 || !g0.getImageData) return (e.frames = []);
+  let basis, baum;
+  try {
+    g0.drawImage(e.im, 0, 0);
+    basis = g0.getImageData(0, 0, w, h);
+    g0.clearRect(0, 0, w, h);
+    g0.drawImage(e.windIm, 0, 0);
+    baum = g0.getImageData(0, 0, w, h).data;
+  } catch (err) {
+    /* Bild aus fremder Quelle (z. B. file://): Pixel nicht lesbar – dann ohne Wind */
+    return (e.frames = []);
   }
+  const yMax = h * 0.8;
+  e.frames = [];
+  for (let f = 0; f < SB_WIND.n; f++) {
+    const c = mk(),
+      g = c.getContext('2d'),
+      out = new ImageData(new Uint8ClampedArray(basis.data), w, h),
+      o = out.data,
+      ph = (f / SB_WIND.n) * Math.PI * 2;
+    for (let y = 0; y < yMax; y++) {
+      const amp = 1.25 * Math.pow(1 - y / yMax, 0.6);
+      for (let x = 0; x < w; x++) {
+        const q = (y * w + x) * 4;
+        if (!baum[q + 3]) continue;
+        /* Welle läuft nach rechts; zweite, langsamere Welle macht Böen. Ganze Kachel: Phase passt an den Rändern */
+        const dx = Math.round(amp * (0.75 * Math.sin(ph - ((x * Math.PI * 2) / w) * Math.round(w * SB_WIND.welle / 6)) + 0.35 * Math.sin(ph * 2 + y * 0.3)));
+        const xn = x + dx;
+        if (!dx || xn < 0 || xn >= w) continue;
+        const z = (y * w + xn) * 4;
+        o[z] = baum[q];
+        o[z + 1] = baum[q + 1];
+        o[z + 2] = baum[q + 2];
+      }
+    }
+    g.putImageData(out, 0, 0);
+    e.frames.push(c);
+  }
+}
+/* aktuelles Bild des Streifens: mit Wind das passende vorgerechnete, sonst das Bild selbst */
+function sbBildJetzt(e, t) {
+  sbWindBilder(e);
+  return e.frames && e.frames.length ? e.frames[Math.floor((t / SB_WIND.dauer) * SB_WIND.n) % SB_WIND.n] : e.im;
 }
 
 /* ── Figuren: Pixel-Sprites der Einheiten in Seitenansicht (tools/sprites/streifen.py, <volk>-streifenfiguren.js;
@@ -204,6 +247,8 @@ const SB_LEBEN = {
     /* Schütze rechts: zielt, schießt alle vier Sekunden */
     const z = (t % 4) / 4;
     sbFigur(g, 'fern', z > 0.7 && z < 0.85 ? 5 : 0, Wp * 0.78, y, s, false);
+    /* der Pfeil fliegt nach rechts aus dem Bild */
+    if (z > 0.75) bpx(g, Wp * 0.78 + (10 + ((z - 0.75) / 0.25) * 160) * s, y - 17 * s, 5 * s, Math.max(1, Math.round(s * 0.5)), '#d8d0b8');
     sbGeht(g, 'geher', Wp, y, t, 0.035, 0, s);
   },
   werk(g, Wp, Hp, t, y, s) {
@@ -262,12 +307,13 @@ function sbZeichne(ort, g, W, H, t) {
     wetter = SB_WETTER[(SB_WETTER_VON[f] || {})[ort]];
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
-  sbMalen(g, e, Wp, Hp);
-  sbWind(g, e, t, sk, w, Wp);
+  sbMalen(g, e, Wp, Hp, false, sbBildJetzt(e, t));
   sbFeuer(g, e, t, sk, w, Wp);
   /* Figuren auf dem Boden: drei Bildpunkte über dem unteren Rand */
   const L = SB_LEBEN[ort];
   if (L) L(g, Wp, Hp, t, Hp - Math.round(3 * sk), sk);
+  /* Kleinigkeiten (42-streifen-kleinigkeiten.js) */
+  if (typeof sbKleinigkeiten === 'function') sbKleinigkeiten(g, ort, e, Wp, Hp, t, Hp - Math.round(3 * sk), sk, w);
   if (wetter) wetter(g, Wp, Hp, t, sk);
   g.restore();
   return true;
