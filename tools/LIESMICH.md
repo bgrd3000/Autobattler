@@ -42,6 +42,7 @@ Alle Werkzeuge laden das Spiel über `tools/lade.js` aus `src/` (Umgebung `RD=` 
 | `endlos.js` | Wird der Endlos-Feldzug zu leicht? |
 | `moral.js` | Wie oft entscheidet Moral eine Schlacht? |
 | `strategie.js` | Dieselbe Schlacht je Strategie |
+| `feldherr.js` | Kluger General (23-feldherr.js, `GKI`) gegen den alten: dieselbe Schlacht alt/alt, klug/alt, alt/klug; `SET=paar=0,…` für Versuche, `report` fasst Teilergebnisse zusammen |
 | `selten.js` | Welche Ereignisse und Mechaniken selten vorkommen |
 | `gear-army.js`, `gear-army-report.py`, `gear-tune.js`, `gear-fit.js` | Stärke von Gegenständen messen und Werte suchen |
 
