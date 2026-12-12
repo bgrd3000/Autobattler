@@ -124,7 +124,15 @@ function sbgFlag() {
   }
   return SBG_FLAG.c;
 }
-function sbgDraw(g, W, H, t) {
+function sbgDraw(g, W, H, t, L) {
+  /* Midjourney-Bild „start“ (42-streifen-bild.js); die Kleinigkeiten (Wache auf der Mauer, Reiter am Tor …) gehören
+     zur gezeichneten Burg und ruhen dann */
+  const bild = typeof sbStart === 'function' && sbStart(g, W, H);
+  if (L) {
+    L.ev = bild ? [] : SBG_EV;
+    if (bild) L.cur = null;
+  }
+  if (bild) return;
   const G = sbgGeo(W, H);
   sbgSky(g, W, H);
   /* Sterne: funkeln langsam, jeder in seinem Takt */

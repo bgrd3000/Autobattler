@@ -330,6 +330,8 @@
   "kern/ui/42-magie-bild.js",
   "kern/ui/42-tabscene-volk.js",
   "kern/ui/42-tabscene-figuren.js",
+  "inhalt/voelker/alle/streifen-bilder.js",
+  "kern/ui/42-streifen-bild.js",
   "inhalt/voelker/he/he-rotte.js",
   "inhalt/voelker/alle/42-kulissen.js",
   "inhalt/voelker/alle/armeebilder.js",

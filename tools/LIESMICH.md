@@ -50,6 +50,7 @@ Alle Werkzeuge laden das Spiel über `tools/lade.js` aus `src/` (Umgebung `RD=` 
 | Werkzeug | Wozu |
 |---|---|
 | `armeebild/pixeln.py` | Midjourney-Armeebilder je Volk → `src/css/ui-armee/<volk>.png` (480 × 270, 48 Farben, Ausschnitt je Volk) |
+| `streifen/pixeln.py` | Midjourney-Bildstreifen (`midjourney/bilder/streifen/<volk>-<ort>.png`, `start.png`) → `src/css/ui-streifen/` (Höhe 75 bzw. Draft 60, 48 Farben) + Liste `inhalt/voelker/alle/streifen-bilder.js`; fehlt ein Bild, bleibt die Zeichnung |
 | `baukasten.js` | angenommene Charaktere aus dem Baukasten übernehmen |
 | `karten.py` | alle Karten als Bilder (Review) |
 | `karten_neu.py` | neue Karten für Landschaften erzeugen (schreibt `src/inhalt/biome/`) |

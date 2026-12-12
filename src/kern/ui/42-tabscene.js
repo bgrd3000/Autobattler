@@ -567,12 +567,16 @@ function tabScene() {
           L.cur = null;
           L.next = 0;
         }
-        TABSC[S.btab].draw(g, W, H, t);
+        /* Midjourney-Bild des Ortes (42-streifen-bild.js); sonst die gezeichnete Szene mit ihren Kleinigkeiten */
+        const bild = typeof sbZeichne === 'function' && sbZeichne(SB_ORT[S.btab], g, W, H, t);
+        L.ev = bild ? [] : TABSC[S.btab].ev;
+        if (bild) L.cur = null; /* Kleinigkeiten passen zur Zeichnung, nicht zum Bild */
+        if (!bild) TABSC[S.btab].draw(g, W, H, t);
       },
       /* vordere Schicht der Kulisse vor Figuren und Kleinigkeiten (42-kulissen.js kulVorn) */
       after(g, W, H, t) {
         const ort = { units: 'platz', ench: 'werk', gear: 'lager' }[S.btab];
-        if (ort && typeof kulVorn === 'function') kulVorn(ort, g, W, H, t);
+        if (ort && typeof kulVorn === 'function' && !(typeof SBLD !== 'undefined' && SBLD.gezeichnet)) kulVorn(ort, g, W, H, t);
       },
       ev: []
     });
