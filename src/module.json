@@ -133,6 +133,7 @@
   "kern/schlacht/21-marsch.js",
   "kern/schlacht/21-kollision.js",
   "kern/schlacht/21-moral.js",
+  "kern/schlacht/21-sichtlinien.js",
   "kern/schlacht/21-treffer.js",
   "kern/schlacht/21-handeln.js",
   "kern/schlacht/21-wehrgang.js",

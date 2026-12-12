@@ -173,9 +173,9 @@ const TER = {
   '.': { n: 'Ebene', d: 'Offenes Gelände.' },
   W: {
     n: 'Wald',
-    d: 'Deckung: halber Fernkampfschaden. Wer im Wald steht, ist nur aus 8 Schritt Nähe zu sehen. Bremst – Reiterei am stärksten.'
+    d: 'Deckung: halber Fernkampfschaden. Verdeckt die Sicht; wer im Wald steht, ist nur aus 8 Schritt Nähe zu sehen. Bremst – Reiterei am stärksten.'
   },
-  H: { n: 'Hügel', d: 'Anhöhe: +1 Angriff, +10 Reichweite, +10 Sicht. Es zählt, was innerhalb der dunklen Höhenlinie liegt – flache Bodenwellen ohne diese Linie sind nur Landschaft.' },
+  H: { n: 'Hügel', d: 'Anhöhe: +1 Angriff, +10 Reichweite. Verdeckt, was dahinter liegt; von oben sieht man über Regimenter hinweg. Es zählt, was innerhalb der dunklen Höhenlinie liegt – flache Bodenwellen ohne diese Linie sind nur Landschaft.' },
   F: {
     n: 'Flachwasser & Furt',
     d: 'Bremst. Nur wer genug Wattiefe hat, kommt hindurch. Furten haben in der Mitte flaches, am Rand mitteltiefes Wasser: dort kommen auch breite Regimenter durch, aber langsamer.'
@@ -196,7 +196,7 @@ const TER = {
   },
   V: {
     n: 'Dorf',
-    d: 'Häuser: halber Fernkampfschaden, +1 Rüstung, nur aus 8 Schritt Nähe zu sehen. Reiterei kann nicht hineinstürmen und kommt nur langsam voran.'
+    d: 'Häuser: halber Fernkampfschaden, +1 Rüstung, verdecken die Sicht; wer darin steht, ist nur aus 8 Schritt Nähe zu sehen. Reiterei kann nicht hineinstürmen und kommt nur langsam voran.'
   },
   K: {
     n: 'Felder',

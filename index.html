@@ -22566,9 +22566,9 @@ const TER = {
   '.': { n: 'Ebene', d: 'Offenes Gelände.' },
   W: {
     n: 'Wald',
-    d: 'Deckung: halber Fernkampfschaden. Wer im Wald steht, ist nur aus 8 Schritt Nähe zu sehen. Bremst – Reiterei am stärksten.'
+    d: 'Deckung: halber Fernkampfschaden. Verdeckt die Sicht; wer im Wald steht, ist nur aus 8 Schritt Nähe zu sehen. Bremst – Reiterei am stärksten.'
   },
-  H: { n: 'Hügel', d: 'Anhöhe: +1 Angriff, +10 Reichweite, +10 Sicht. Es zählt, was innerhalb der dunklen Höhenlinie liegt – flache Bodenwellen ohne diese Linie sind nur Landschaft.' },
+  H: { n: 'Hügel', d: 'Anhöhe: +1 Angriff, +10 Reichweite. Verdeckt, was dahinter liegt; von oben sieht man über Regimenter hinweg. Es zählt, was innerhalb der dunklen Höhenlinie liegt – flache Bodenwellen ohne diese Linie sind nur Landschaft.' },
   F: {
     n: 'Flachwasser & Furt',
     d: 'Bremst. Nur wer genug Wattiefe hat, kommt hindurch. Furten haben in der Mitte flaches, am Rand mitteltiefes Wasser: dort kommen auch breite Regimenter durch, aber langsamer.'
@@ -22589,7 +22589,7 @@ const TER = {
   },
   V: {
     n: 'Dorf',
-    d: 'Häuser: halber Fernkampfschaden, +1 Rüstung, nur aus 8 Schritt Nähe zu sehen. Reiterei kann nicht hineinstürmen und kommt nur langsam voran.'
+    d: 'Häuser: halber Fernkampfschaden, +1 Rüstung, verdecken die Sicht; wer darin steht, ist nur aus 8 Schritt Nähe zu sehen. Reiterei kann nicht hineinstürmen und kommt nur langsam voran.'
   },
   K: {
     n: 'Felder',
@@ -28481,6 +28481,7 @@ function seesO(w, o) {
   return true;
 }
 function computeV(us) {
+  if (SICHT.on) return sichtV(us); /* Sichtlinien statt Kegel (21-sichtlinien.js) */
   const al = us.filter(o => o.hp > 0);
   for (const s of [0, 1]) {
     const V = new Set(),
@@ -28861,6 +28862,332 @@ function hurt(t, v, us, src) {
       ord: 'auto'
     });
   }
+}
+
+/* Autobattler · Nebel des Krieges mit Sichtlinien (Florens, 12.12.: „alle Einheiten können unbegrenzt weit gucken.
+   Andere Einheiten, Hügel etc halten das auf.“) – Doc claude/sichtlinien.md
+
+   Regel (SICHT.on = 1):
+   • Jedes Regiment sieht rundum und unbegrenzt weit. Die Sicht ist je Seite geteilt (CTX.V wie bisher).
+   • Was dazwischen steht, verdeckt: Hügel, Wald, Dorf, Ruinen und andere Regimenter (eigene wie feindliche).
+     Gerechnet wird in 2½ D: Auge und Ziel haben eine Höhe (Boden + Körper), ein Hindernis verdeckt nur, wenn es
+     über die Linie zwischen beiden ragt. Wer auf dem Hügel steht, sieht über Regimenter hinweg; Reiter und Kolosse
+     ragen über Fußvolk; Flieger sieht man immer und sie sehen alles.
+   • Versteckt wie bisher: im Wald und im Dorf erst ab 8 Schritt, im Kornfeld ab 15, Schattenläufer im Wald ab 3.
+     Die Sicht-Werte der Einheiten (vis) zählen jetzt hier: je Punkt über 2 sieht man 2 Schritt weiter ins Versteck.
+   • Wetter Nebel: die Sichtweite ist begrenzt (der alte Kegel visC: 36–95 Schritt nach Sicht-Wert und Hügel).
+   • Nahkontakt (NEAR) sieht man immer.
+   SICHT.on = 0: alte Sichtkegel (21-moral.js, computeV), Schlachten bitgleich zum Stand vor diesem Modul.
+
+   Schnittstelle für KI und Aufstellung:
+     sichtbar(seite, ziel)           sieht diese Seite das Regiment gerade? (nach dem letzten Sichtschritt)
+     sichtFrei(a, b)                 freie Sichtlinie zwischen zwei Regimentern (ohne Versteck-Regeln)
+     sichtPunkt(seite, x, y, h)      sieht irgendein Regiment der Seite den Punkt (Höhe h über Boden, Standard 1)?
+     sichtStrahlen(o, blk)           Sichtfeld eines Regiments als Strahlenlängen (für die Nebelmaske, 41-sicht.js)
+*/
+const SICHT = {
+  on: 1,
+  /* Körperhöhe je Klasse (Schritt) = Oberkante; Lager zählt als Einzelstück und verdeckt nicht */
+  koerper: { foot: 1, heavy: 1.1, cav: 1.8, siege: 1.4, beast: 1.2, giant: 3.5, fly: 12, camp: 2 },
+  /* Augenhöhe als Anteil der Körperhöhe */
+  auge: 0.8,
+  /* Hügel: Höhe = hgt × huegel, aber nur innerhalb der Höhenlinie (hgt > 0,5); flache Bodenwellen zählen nicht */
+  huegel: 5,
+  /* Deckung über dem Boden je Geländecode (TC): Wald, Dorf, Ruinen */
+  decke: { 1: 4, 7: 3, 6: 1.5 },
+  /* Regimenter verdecken mit diesem Anteil ihrer Breite (Lücken zwischen den Rotten) */
+  dicht: 0.85,
+  /* Abstand der Prüfpunkte entlang einer Sichtlinie (Schritt) */
+  schritt: 1.5,
+  /* Strahlen je Regiment für die Nebelmaske; ihr Prüfabstand wächst mit der Entfernung (fern um weit × Abstand) */
+  strahlen: 40,
+  weit: 0.04,
+  /* je Sicht-Punkt über 2: so viele Schritt weiter ins Versteck */
+  spaeher: 2
+};
+const SICHTDECKE = (() => {
+  const a = new Float32Array(16);
+  for (const k in SICHT.decke) a[k] = SICHT.decke[k];
+  return a;
+})();
+const sichtKoerper = o => SICHT.koerper[o.cls || UB(o).cls] || 1;
+/* Bodenhöhe an einer Stelle (nur Hügel innerhalb der Höhenlinie) */
+function sichtBoden(x, y) {
+  if (!RX()) return 0;
+  const h = CTX.R.hgt[ci(x, y)];
+  return h > 0.5 ? h * SICHT.huegel : 0;
+}
+/* Oberkante eines Regiments (so hoch verdeckt es, bis dahin sieht man es) und seine Augenhöhe (SICHT.auge der Körperhöhe):
+   gleich große Regimenter verdecken einander, Größere ragen darüber */
+const sichtKopf = o => sichtBoden(o.x, o.y) + sichtKoerper(o),
+  sichtAuge = o => sichtBoden(o.x, o.y) + sichtKoerper(o) * SICHT.auge;
+/* Wer verdeckt: lebende Regimenter am Boden; Einzelkämpfer, Plänkler und Flieger nicht */
+function sichtBlocker(us) {
+  const B = [];
+  for (const o of us) {
+    if (o.hp <= 0 || o.sg || o.cls === 'fly' || UB(o).fly || UB(o).skir) continue;
+    const w = (o.w || 2 * o.r || 2) * SICHT.dicht,
+      d = o.d || w;
+    B.push({ o, x: o.x, y: o.y, ax: Math.cos(o.fa || 0), ay: Math.sin(o.fa || 0), hw: w / 2, hd: d / 2, rr: Math.hypot(w, d) / 2, top: sichtKopf(o) });
+  }
+  return B;
+}
+/* Strecke E + t·D (t in 0..1) gegen das gedrehte Rechteck eines Blockers: [t0, t1] oder null (Liang-Barsky) */
+function sichtKlipp(b, ex, ey, dx, dy) {
+  const rx = ex - b.x,
+    ry = ey - b.y;
+  let t0 = 0,
+    t1 = 1;
+  /* zwei Plattenpaare: entlang der Blickrichtung (halbe Tiefe hd) und quer (halbe Breite hw) */
+  for (let k = 0; k < 2; k++) {
+    const p0 = k ? -rx * b.ay + ry * b.ax : rx * b.ax + ry * b.ay,
+      pD = k ? -dx * b.ay + dy * b.ax : dx * b.ax + dy * b.ay,
+      h = k ? b.hw : b.hd;
+    if (Math.abs(pD) < 1e-9) {
+      if (Math.abs(p0) > h) return null;
+      continue;
+    }
+    let a = (-h - p0) / pD,
+      c = (h - p0) / pD;
+    if (a > c) {
+      const z = a;
+      a = c;
+      c = z;
+    }
+    if (a > t0) t0 = a;
+    if (c < t1) t1 = c;
+    if (t0 > t1) return null;
+  }
+  return [t0, t1];
+}
+/* Abstand Punkt–Strecke (zum Vorsortieren der Blocker) */
+function sichtAbst(px, py, ex, ey, dx, dy, L2) {
+  const t = L2 > 0 ? Math.max(0, Math.min(1, ((px - ex) * dx + (py - ey) * dy) / L2)) : 0;
+  return Math.hypot(px - ex - t * dx, py - ey - t * dy);
+}
+/* freie Linie von (ex, ey, eh) nach (tx, ty, th)? nahE/nahT: Gelände so nah an Auge/Ziel zählt nicht;
+   a, b: diese Regimenter verdecken nicht (Auge und Ziel selbst) */
+function sichtLinie(ex, ey, eh, tx, ty, th, nahE, nahT, blk, a, b) {
+  const dx = tx - ex,
+    dy = ty - ey,
+    L2 = dx * dx + dy * dy,
+    L = Math.sqrt(L2);
+  if (L < 1e-6) return true;
+  /* Regimenter zuerst (meist schneller entschieden) */
+  if (blk)
+    for (const q of blk) {
+      if (q.o === a || q.o === b) continue;
+      if (sichtAbst(q.x, q.y, ex, ey, dx, dy, L2) > q.rr) continue;
+      const k = sichtKlipp(q, ex, ey, dx, dy);
+      if (!k) continue;
+      /* die Linie steigt oder fällt gleichmäßig: tiefster Punkt über dem Rechteck an einem der Enden */
+      const lo = Math.min(eh + (th - eh) * k[0], eh + (th - eh) * k[1]);
+      if (q.top > lo) return false;
+    }
+  if (!RX()) return true;
+  const n = Math.ceil(L / SICHT.schritt);
+  /* wer selbst im Wald oder Dorf steht, sieht aus seiner Deckung hinaus: Deckung zählt erst nach ihrem Rand */
+  let raus = SICHTDECKE[CTX.R.ter[ci(ex, ey)]] > 0;
+  for (let j = 1; j < n; j++) {
+    const s = j / n,
+      dE = s * L,
+      i = ci(ex + dx * s, ey + dy * s),
+      dk = SICHTDECKE[CTX.R.ter[i]];
+    if (raus && !dk) raus = false;
+    if (dE < nahE || L - dE < nahT) continue;
+    const h = CTX.R.hgt[i],
+      g = (h > 0.5 ? h * SICHT.huegel : 0) + (raus ? 0 : dk);
+    if (g > eh + (th - eh) * s) return false;
+  }
+  return true;
+}
+/* freie Sichtlinie zwischen zwei Regimentern (ohne Versteck, Wetter und Nahkontakt) */
+function sichtFrei(w, o, blk, nahT) {
+  if (UB(w).fly || UB(o).fly || w.cls === 'fly' || o.cls === 'fly') return true;
+  return sichtLinie(w.x, w.y, sichtAuge(w), o.x, o.y, sichtKopf(o), w.r * 0.6, nahT === undefined ? o.r + 1 : nahT, blk || SL.blk, w, o);
+}
+/* Zustand des letzten Sichtschritts: Blocker und wer zuletzt wen gesehen hat (dieses Auge zuerst prüfen) */
+const SL = { blk: null, seer: [new Map(), new Map()] };
+/* Ersatz für computeV (21-moral.js) bei SICHT.on */
+function sichtV(us) {
+  const al = us.filter(o => o.hp > 0),
+    blk = sichtBlocker(al),
+    nebel = CTX && CTX.w === 'nebel';
+  SL.blk = blk;
+  if (CTX.t === 0 || !SL.ctx || SL.ctx !== CTX) {
+    SL.ctx = CTX;
+    SL.seer = [new Map(), new Map()];
+  }
+  for (const s of [0, 1]) {
+    const V = new Set(),
+      eyes = al.filter(o => o.side === s),
+      seer = SL.seer[s];
+    for (const o of al) {
+      if (o.side === s) continue;
+      const fo = inForest(o),
+        lim = fo && UB(o).stealth ? 3 : fo || inVillage(o) ? 8 : inField(o) ? 15 : 0,
+        last = seer.get(o.id),
+        order = last ? [last, ...eyes.filter(w => w !== last)] : eyes;
+      for (const w of order) {
+        if (w.hp <= 0 || w.side !== s) continue;
+        const d = dist(w, o),
+          near = d <= NEAR + o.r + w.r,
+          spae = Math.max(0, (UB(w).vis || 2) + (w.vx || 0) - 2) * SICHT.spaeher;
+        if (lim && d > lim + spae + o.r + w.r) continue;
+        if (o.shade && d > 15 + spae + o.r + w.r) continue;
+        if (!near) {
+          if (nebel && d > visC(w) + o.r) continue;
+          /* im Versteck: die Deckung um das Ziel selbst verdeckt nicht (die Versteck-Regel oben entscheidet) */
+          if (!sichtFrei(w, o, blk, o.r + 1 + (lim ? Math.min(d, lim + spae) : 0))) continue;
+        }
+        V.add(o.id);
+        seer.set(o.id, w);
+        break;
+      }
+    }
+    CTX.V[s] = V;
+    for (const o of al)
+      if (o.side !== s && V.has(o.id)) CTX.mem[s].set(o.id, { x: o.x, y: o.y, t: CTX.t, k: !!UB(o).king });
+  }
+}
+/* sieht die Seite das Regiment gerade? */
+const sichtbar = (seite, ziel) => !!(CTX && CTX.V && CTX.V[seite] && ziel && CTX.V[seite].has(ziel.id));
+/* sieht irgendein Regiment der Seite den Punkt (x, y) in Höhe h über dem Boden? (für KI: Deckung suchen, Späher) */
+function sichtPunkt(seite, x, y, h) {
+  const th = sichtBoden(x, y) + (h === undefined ? 1 : h),
+    us = (CTX && CTX.us) || [],
+    blk = SL.blk || sichtBlocker(us.filter(o => o.hp > 0));
+  for (const w of us) {
+    if (w.hp <= 0 || w.side !== seite) continue;
+    if (UB(w).fly || w.cls === 'fly') return true;
+    if (Math.hypot(w.x - x, w.y - y) <= NEAR + w.r) return true;
+    if (CTX.w === 'nebel' && Math.hypot(w.x - x, w.y - y) > visC(w)) continue;
+    if (sichtLinie(w.x, w.y, sichtAuge(w), x, y, th, w.r * 0.6, 0.5, blk, w, null)) return true;
+  }
+  return false;
+}
+/* Sichtfeld eines Regiments für die Nebelmaske: SICHT.strahlen Strahlen rundum, Winkel relativ zur Blickrichtung
+   (so dreht die seitliche Aufstellung sie mit, 20-world.js rotRes). Je Strahl die Länge, bis zu der ein stehender
+   Mann (Höhe 1) noch zu sehen wäre – Horizont-Verfahren: steilster Blockwinkel bisher. Kodiert als Zeichenkette
+   (Länge × 2 je Zeichen), damit die Bilder der Schlacht klein bleiben. */
+function sichtStrahlen(o, blk) {
+  /* Felder des Regiments einmal lesen: Regimenter haben viele Formen, Zugriffe in der Schleife wären langsam */
+  const K = SICHT.strahlen,
+    ox = o.x,
+    oy = o.y,
+    fa = o.fa || 0,
+    fly = UB(o).fly || o.cls === 'fly',
+    eh = sichtAuge(o),
+    neb = CTX && CTX.w === 'nebel' ? visC(o) : 1e9,
+    s0 = Math.max(1, o.r * 0.6),
+    near = (blk || []).filter(q => q.o !== o),
+    R = RX() && !fly ? CTX.R : null,
+    BO = R ? sichtBloecke() : null,
+    BWs = (GW + 3) >> 2,
+    raus = R ? SICHTDECKE[R.ter[ci(ox, oy)]] > 0 : false;
+  let out = '';
+  for (let k = 0; k < K; k++) {
+    const a = fa + (k * 2 * Math.PI) / K,
+      cx = Math.cos(a),
+      cy = Math.sin(a);
+    /* bis zum Kartenrand (im Nebelwetter höchstens visC) */
+    const Lm = Math.max(0, Math.min(cx > 1e-9 ? (GW - ox) / cx : cx < -1e-9 ? -ox / cx : 1e9, cy > 1e-9 ? (GH - oy) / cy : cy < -1e-9 ? -oy / cy : 1e9, neb));
+    let L = Lm;
+    if (R) {
+      /* Regimenter auf diesem Strahl: [Anfang, Ende, Steigung des Schattens] */
+      const iv = [];
+      for (const q of near) {
+        const rx = q.x - ox,
+          ry = q.y - oy,
+          along = rx * cx + ry * cy;
+        if (along < -q.rr || along > Lm + q.rr || Math.abs(-rx * cy + ry * cx) > q.rr) continue;
+        const kk = sichtKlipp(q, ox, oy, cx * Lm, cy * Lm);
+        if (!kk) continue;
+        const a0 = Math.max(s0, kk[0] * Lm),
+          a1 = Math.max(a0 + 0.01, kk[1] * Lm),
+          dz = q.top - eh;
+        iv.push([a0, a1, dz > 0 ? dz / a0 : dz / a1]);
+      }
+      if (iv.length > 1) iv.sort((p, q) => p[0] - q[0]);
+      L = sichtMarsch(R.hgt, R.ter, BO, BWs, GW, GH, ox, oy, cx, cy, s0, Lm, eh, iv, raus);
+    }
+    out += String.fromCharCode(Math.max(1, Math.min(60000, Math.round(L * 2))));
+  }
+  return out;
+}
+/* ein Strahl der Nebelmaske (aus sichtStrahlen): nur Zahlen und Felder, damit die Schleife schnell übersetzt bleibt.
+   Horizont-Verfahren: m = steilster Blockwinkel bisher; ein stehender Mann (Höhe 1) ist sichtbar, solange sein
+   Winkel nicht darunter liegt. iv = Regimenter auf dem Strahl [Anfang, Ende, Steigung ihres Schattens]. */
+function sichtMarsch(HG, TR, BO, BWs, gw, gh, ox, oy, cx, cy, s0, Lm, eh, iv, raus) {
+  const st = SICHT.schritt,
+    weit = SICHT.weit,
+    hu = SICHT.huegel,
+    D = SICHTDECKE,
+    nv = iv.length;
+  let m = -1e9,
+    vi = 0;
+  for (let s = s0; s < Lm; ) {
+    while (vi < nv && iv[vi][1] <= s) {
+      if (iv[vi][2] > m) m = iv[vi][2];
+      vi++;
+    }
+    const auf = vi < nv && iv[vi][0] <= s; /* auf dem Regiment selbst: sichtbar */
+    /* innerhalb der Karte (Lm endet am Rand): Zellindex direkt statt ci() */
+    const X = ox + cx * s,
+      Y = oy + cy * s,
+      xi = X < gw ? (X > 0 ? X | 0 : 0) : gw - 1,
+      yi = Y < gh ? (Y > 0 ? Y | 0 : 0) : gh - 1,
+      i = yi * gw + xi,
+      hg = HG[i],
+      g = hg > 0.5 ? hg * hu : 0;
+    if (!auf && (g + 1 - eh) / s < m - 1e-6) return s;
+    const dk = D[TR[i]];
+    if (raus && dk === 0) raus = false;
+    if (!auf) {
+      const q = (g + (raus ? 0 : dk) - eh) / s;
+      if (q > m) m = q;
+    }
+    let nx = s + (s * weit > st ? s * weit : st);
+    /* Block ohne Hügel und Deckung: flacher Boden wirft keinen Schatten auf flachen Boden – bis zum Blockrand
+       springen, aber nicht über Anfang oder Ende des nächsten Regiments hinweg */
+    if (BO[(yi >> 2) * BWs + (xi >> 2)] === 0) {
+      const ex = cx > 1e-9 ? (((xi >> 2) + 1) * 4 - X) / cx : cx < -1e-9 ? (X - (xi >> 2) * 4) / -cx : 1e9,
+        ey = cy > 1e-9 ? (((yi >> 2) + 1) * 4 - Y) / cy : cy < -1e-9 ? (Y - (yi >> 2) * 4) / -cy : 1e9,
+        j = s + (ex < ey ? ex : ey) + 0.05;
+      if (j > nx) nx = j;
+      if (vi < nv) {
+        const lim = auf ? iv[vi][1] : iv[vi][0],
+          l2 = lim > s + 0.05 ? lim : s + 0.05;
+        if (l2 < nx) nx = l2;
+      }
+    }
+    s = nx;
+  }
+  return Lm;
+}
+/* Blöcke 4 × 4 Zellen: 1 = darin liegt Hügel oder Deckung. Je Karte einmal, neu, wenn sich das Gelände in der
+   Schlacht ändert (CTX.mods: Wald wächst, Hügel entsteht) */
+function sichtBloecke() {
+  const R = CTX.R,
+    key = (CTX.mods ? CTX.mods.length : 0) + ':' + GW + 'x' + GH;
+  if (R._sb && R._sbk === key) return R._sb;
+  const bw = (GW + 3) >> 2,
+    bh = (GH + 3) >> 2,
+    B = new Uint8Array(bw * bh);
+  for (let y = 0; y < GH; y++)
+    for (let x = 0; x < GW; x++) {
+      const i = y * GW + x;
+      if (R.hgt[i] > 0.5 || SICHTDECKE[R.ter[i]]) B[(y >> 2) * bw + (x >> 2)] = 1;
+    }
+  Object.defineProperty(R, '_sb', { value: B, writable: true, configurable: true, enumerable: false });
+  Object.defineProperty(R, '_sbk', { value: key, writable: true, configurable: true, enumerable: false });
+  return B;
+}
+/* Strahlenlängen aus der Zeichenkette (41-sicht.js) */
+function sichtLaengen(sl) {
+  const a = new Float32Array(sl.length);
+  for (let k = 0; k < sl.length; k++) a[k] = sl.charCodeAt(k) / 2;
+  return a;
 }
 
 /* Autobattler · Teil von 21-combat.js (Umbau Stufe 6, claude/umbau-stufe-6.md) */
@@ -30318,6 +30645,7 @@ const simKd = (us, s) => us.some(o => o.side === s && UB(o).king && o.hp <= 0),
   simAlive = (us, s) => CTX.mor[s] > 0 && us.some(o => o.side === s && o.hp > 0 && !UB(o).king);
 /* Bild eines Takts für die Wiedergabe und die Seitenleiste */
 function simSnap(us, ev) {
+  const sb = SICHT.on ? sichtBlocker(us.filter(o => o.hp > 0)) : null;
   return {
     t: CTX.t,
     us: us
@@ -30360,6 +30688,8 @@ function simSnap(us, ev) {
         au: UB(o).aura || o.raura || o.ban || (inChain(o, us) && chainOf(us, o.side).aura) ? 1 : 0,
         kt: inChain(o, us) ? 1 : 0,
         vr: UB(o).king ? visR(o) : visC(o),
+        /* Sichtfeld der eigenen Regimenter für die Nebelmaske (21-sichtlinien.js); nur wenn an */
+        sl: SICHT.on && o.side === 0 ? sichtStrahlen(o, sb) : undefined,
         n0: o.sg ? 0 : o.n0,
         ld: o.ld,
         atk: o.atk,
@@ -62101,7 +62431,9 @@ function terrUp(g, im, M, s, box) {
    Sprünge (Vorspulen, Ende, neue Schlacht) und Neuzeichnen im selben Schritt setzen sie sofort.
    Leistung (3.12., Haker-Protokoll): Im Browser liegt der Nebel nicht mehr als SVG-Maske in #ovl, sondern auf einer
    eigenen Zeichenfläche #fogc direkt unter #ovl (FOGC). Die SVG-Maske über dem ganzen Feld musste der Browser bei jedem
-   Gleit-Bild neu rastern – das halbierte die Bildrate. Ohne DOM (Server, Tests) bleibt die SVG-Fassung. */
+   Gleit-Bild neu rastern – das halbierte die Bildrate. Ohne DOM (Server, Tests) bleibt die SVG-Fassung.
+   Sichtlinien (12.12., 21-sichtlinien.js): Bringt ein Regiment sein Sichtfeld mit (u.sl, Strahlen rundum), wird statt
+   Kegel und Nahsicht dieses Vieleck ausgestanzt; die Strahlenlängen gleiten zwischen den Schritten. */
 const FOGGL = { fps: 30 };
 /* px: Bildpunkte je Schritt; col: Farbe wie .fogm (#1a0a0d, Deckkraft 0,5); want: dieses Bild zeigt Nebel */
 const FOGC = { px: 4, col: 'rgba(26,10,13,0.5)', el: null, want: 0 };
@@ -62123,7 +62455,9 @@ const FG = { cur: null, from: null, to: null, t0: 0, dur: 0, fi: -1, fid: null, 
 /* Maß der Maske je eigenem Regiment: Lage, Blick, Tiefe, Sichtweite, Größe */
 function fogPts(fr) {
   const m = new Map();
-  for (const u of fr.us) if (u.side === 0) m.set(u.id, { x: u.x, y: u.y, fa: u.fa || 0, d: u.d || 0, vr: u.vr || 0, r: u.r || 0, k: U[u.t].king ? 1 : 0 });
+  for (const u of fr.us)
+    if (u.side === 0)
+      m.set(u.id, { x: u.x, y: u.y, fa: u.fa || 0, d: u.d || 0, vr: u.vr || 0, r: u.r || 0, k: U[u.t].king ? 1 : 0, sl: u.sl ? sichtLaengen(u.sl) : null });
   return m;
 }
 /* kürzester Weg zwischen zwei Winkeln */
@@ -62135,12 +62469,32 @@ function fogLerp(A, B, t) {
     const a = A.get(id);
     if (!a || a.k !== b.k) return m.set(id, b);
     const L = k => a[k] + (b[k] - a[k]) * t;
-    m.set(id, { x: L('x'), y: L('y'), fa: fogAng(a.fa, b.fa, t), d: L('d'), vr: L('vr'), r: L('r'), k: b.k });
+    /* Sichtlinien (21-sichtlinien.js): jede Strahlenlänge gleitet für sich */
+    let sl = b.sl;
+    if (a.sl && b.sl && a.sl.length === b.sl.length) {
+      sl = new Float32Array(b.sl.length);
+      for (let j = 0; j < sl.length; j++) sl[j] = a.sl[j] + (b.sl[j] - a.sl[j]) * t;
+    }
+    m.set(id, { x: L('x'), y: L('y'), fa: fogAng(a.fa, b.fa, t), d: L('d'), vr: L('vr'), r: L('r'), k: b.k, sl });
   });
   return m;
 }
 /* SVG der Löcher im Nebel (wie bisher in boardRender) */
+/* Ecken des Sichtfelds (Sichtlinien): Strahl j zeigt in Richtung fa + j·2π/n */
+function fogPoly(u) {
+  const n = u.sl.length,
+    P = [];
+  for (let j = 0; j < n; j++) {
+    const a = u.fa + (j * 2 * Math.PI) / n;
+    P.push([u.x + Math.cos(a) * u.sl[j], u.y + Math.sin(a) * u.sl[j]]);
+  }
+  return P;
+}
 function fogShape(u) {
+  if (u.sl) {
+    const P = fogPoly(u);
+    return `<path d="M${P.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L')}Z" fill="#000"/><circle cx="${u.x.toFixed(1)}" cy="${u.y.toFixed(1)}" r="${(NEAR + u.r).toFixed(1)}" fill="#000"/>`;
+  }
   if (u.k) return `<circle cx="${u.x.toFixed(1)}" cy="${u.y.toFixed(1)}" r="${u.vr.toFixed(1)}" fill="#000"/>`;
   const ax = u.x - (Math.cos(u.fa) * u.d) / 2,
     ay = u.y - (Math.sin(u.fa) * u.d) / 2,
@@ -62218,6 +62572,15 @@ function fogHole(g, u) {
     g.arc(x, y, Math.max(0, r), 0, 2 * Math.PI);
     g.fill();
   };
+  if (u.sl) {
+    const P = fogPoly(u);
+    g.beginPath();
+    g.moveTo(P[0][0], P[0][1]);
+    for (let j = 1; j < P.length; j++) g.lineTo(P[j][0], P[j][1]);
+    g.closePath();
+    g.fill();
+    return circ(u.x, u.y, NEAR + u.r);
+  }
   if (u.k) return circ(u.x, u.y, u.vr);
   const ax = u.x - (Math.cos(u.fa) * u.d) / 2,
     ay = u.y - (Math.sin(u.fa) * u.d) / 2;
@@ -69271,7 +69634,9 @@ function rulesHTML() {
         `<b>Bewegung:</b> Regimenter laufen auf den nächsten Feind zu, den ihre Seite sieht; das feindliche Lager kennen sie erst, wenn jemand es gesehen hat (sonst rücken sie vor). Zu tiefes Wasser umgehen sie über Furten oder Brücken (Flüsse mit Furten haben meist eine Steinbrücke nahe der Kartenmitte, so breit wie ein Regiment); im Wasser und auf Umwegen ziehen sie sich zur Marschkolonne zusammen. Auf dem Weg halten sie Abstand vom Ufer und von Hindernissen und planen den Umweg für die ganze Breite des Blocks. Kommt ein Regiment am Wasser oder an einem Hindernis nicht weiter, wird es schmal (Kolonne; nicht, wenn ein Feind näher als ${BEWX.kolFeind} Schritt ist), nach 2 s darf sein Rand kurz nass werden, nach ${BEWX.backT} s weicht es ein paar Schritte zurück und sucht einen neuen Weg.`,
         `<b>Schlachtlinie:</b> Fußvolk der Linie (auch Schildwall und Speere) marschiert geradeaus in seiner Spur aus der Aufstellung und schwenkt erst ${LANE.near} Schritt vor dem Feind auf sein Ziel ein. Dann greift es den Gegner auf seiner Höhe an – Block auf Block. Wer vorn liegt, wartet; wer zurückliegt, holt auf. Flankenbefehle gehen vor. <b>Front halten:</b> Liegt das Ziel schräg vorn, schwenkt der Block nicht, sondern rückt ausgerichtet vor und zieht seitwärts nach; steht er, richtet er sich wieder zum Feind aus. Ragt ein Regiment über den Flügel des Gegners hinaus, umfasst es erst, wenn der äußere Gegner im Nahkampf gebunden ist. <b>Gemeinsamer Vormarsch:</b> Marschiert die Hälfte der Linie, gehen auch Regimenter mit Haltebefehl mit (nicht bei Fester Stellung und Schiefer Schlachtordnung). Die KI stellt immer als Schlachtreihe auf: Fußvolk vorn, Reiterei an den Flügeln, Schützen dahinter.`,
         `<b>Drehen:</b> Ein Regiment schwenkt um seine vordere Ecke; die äußere Ecke läuft dabei je nach <b>Disziplin</b> (1–10) mit 22 bis 80 % des Höchsttempos – undisziplinierte Blöcke schwenken sehr träge. Auf der Stelle dreht es noch langsamer. Eine Wende um 90° oder 180° geht schneller (1–2,5 s, je nach Disziplin): Bei 180° bleibt die Front, bei 90° wird die Flanke zur Front und das Regiment steht als schmale, tiefe Kolonne. Zurück in die Linie formt es im Stand um (etwa 2–6 s), sobald ein Feind näher als ${TURN.near} Schritt ist oder keine Kolonne mehr gebraucht wird. Eine 90°-Wende macht nur ein stehendes Regiment, im Marsch schwenkt es; nahe am Feind gibt es sie nur im Nahkampf. Gewendet wird erst, wenn die neue Richtung ${BEWX.drehHalt} s lang gefragt ist, und eine 90°-Wende nur bei einem Ziel weiter als ${BEWX.qZiel} Schritt; eine Kolonne aus einer Wende bleibt mindestens ${BEWX.qHalt} s stehen, bevor sie zurück in die Linie formt. Beim Wenden um 180° dreht sich der Block sichtbar über die ganze Zeit; bei einer 90°-Wende bleiben die Männer an ihrem Platz und drehen sich auf der Stelle. Formt ein Regiment um (mehr oder weniger Glieder, andere Formation), laufen die Männer in ihrem Marschtempo an die neue Stelle; der Wechsel zwischen Linie und Marschkolonne dauert darum so lange, wie die äußeren Männer laufen müssen (höchstens ${BEWX.umMax} s), und das Regiment ist so lange wehrlos wie bei einer Wende. <i>Horden</i> und <i>leichte Reiterei</i> bilden keine Marschkolonne und brauchen keine Umformzeit – sie quetschen sich als Masse durch Engstellen und Furten. <i>Karrees</i> marschieren in jede Richtung, ohne sich zu drehen; sie drehen sich nur im Nahkampf, und dann in Vierteldrehungen zum Gegner, und lösen sich nur auf, um durch enges Gelände (Wasser, Hindernisse) zu kommen. Im Nahkampf schwenkt ein Regiment erst zu einem Gegner an Flanke oder Rücken um, wenn vorn eine knappe Sekunde lang niemand mehr steht, und frühestens ${BEWX.nahCd} s nach dem letzten Umschwenken; große Drehungen dauern länger (höchstens etwa 57° je Sekunde). Soll ein Regiment der Linie zurück in die Reihe, wartet es, bis die Linie herankommt (außer ein Feind ist nah); andere kurze Wege nach hinten (bis ${BEWX.rueckMax} Schritt, nicht zu einem Feind) gehen Regimenter rückwärts, mit Blick nach vorn, statt kehrtzumachen. Reiterei, Tiere und Flieger wenden und formen viermal so schnell um.`,
-        `<b>Sicht:</b> ein Kegel nach vorn (90°) mit der Sichtweite des Regiments, dazu 8 Schritt rundum; das Lager sieht rundum. Artillerie sieht mindestens so weit, wie sie schießt. Wald verbirgt (Schattenläufer bis auf 3 Schritt), Dunkelheit verbirgt bis auf 15 Schritt, Hügel verdecken, was dahinter liegt, und erhöhen die eigene Sicht.`,
+        SICHT.on
+          ? `<b>Sicht:</b> Jedes Regiment sieht rundum und unbegrenzt weit; was ein Regiment sieht, sieht das ganze Heer. Hügel, Wald, Dörfer, Ruinen und andere Regimenter verdecken, was dahinter steht – außer man ragt darüber: Wer auf dem Hügel steht, sieht über Regimenter hinweg, Reiter und Kolosse ragen über Fußvolk, Flieger sehen alles und sind immer zu sehen. Wer im Wald oder Dorf steht, ist erst aus 8 Schritt zu sehen (Schattenläufer 3), im Kornfeld ab 15; Dunkelheit verbirgt bis auf 15 Schritt. Jeder Punkt Sicht über 2 sieht ${SICHT.spaeher} Schritt weiter ins Versteck. Bei Nebel reicht die Sicht nur so weit wie die Sichtweite des Regiments.`
+          : `<b>Sicht:</b> ein Kegel nach vorn (90°) mit der Sichtweite des Regiments, dazu 8 Schritt rundum; das Lager sieht rundum. Artillerie sieht mindestens so weit, wie sie schießt. Wald verbirgt (Schattenläufer bis auf 3 Schritt), Dunkelheit verbirgt bis auf 15 Schritt, Hügel verdecken, was dahinter liegt, und erhöhen die eigene Sicht.`,
         `<b>Munition:</b> Bogen und Armbrust 28 Schuss, Büchsen, Kanonen und Plänkler 20, Geschütze 18 je Schlacht (Salven zählen als ein Schuss). Danach gehen Schützen auf den nächsten Feind los und kämpfen im Nahkampf (berittene Schützen als Reiterei; nicht bei „Halten“ oder Moral unter 25); reine Fernkämpfer ziehen sich zum Lager zurück, Geschütze bleiben Geschütze. Wer nur im Anmarsch feuert, hat ${APF.am} Schuss.`,
         `<b>Rollen:</b> Jede Einheit hat eine feste Rolle (steht oben auf der Einheitenkarte) – nach ihrem Namen, nicht nach den Einheiten, aus denen sie entstanden ist. ${Object.values(RL).map(r => `<i>${r.n}</i> ${r.d}`).join('; ')}. <b>Feuer im Anmarsch:</b> Reiterei, Linie, Horden und Flieger mit Fernwaffe schießen, ohne anzuhalten, und kämpfen dann im Nahkampf; ein Karree schießt aus der Stellung und weicht nicht. <b>Heilung nebenbei:</b> Kämpfer mit Heilung heilen alle ${HEALSIDE.t} s einen Verbündeten, ohne einen Schlag auszulassen.`,
         `<b>Befehle:</b> Sobald neue Feinde sichtbar werden, verteilt der General Aufgaben nach Rolle: Linie bindet die feindliche Linie, Speere stellen sich der Reiterei, Reiterei jagt Schützen und Gerät oder greift in die Flanke (nie frontal in Speere), Schützen halten Feuerstellung, Gerät bleibt zurück, Plänkler gehen auf feindliche Schützen. Höchstens zwei Regimenter auf dasselbe Ziel. Befehle erreichen nur Regimenter im Befehlsradius: General 30, Held 20, Unteroffizier 15 Schritt (+5 je Stufe); ein Regiment mit eigenem Charakter ist immer in Befehlsweite. Ein General ohne Regiment führt vom Lager aus.`,
