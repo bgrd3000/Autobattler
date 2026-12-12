@@ -33,7 +33,7 @@ def _schlag(bild):
     return {1: 1.05, 2: -0.4}.get(bild, 0.25)
 
 
-def pferd(bild, decke=None, rossstirn=False, stoff='pferd', schwingen=None):
+def pferd(bild, decke=None, rossstirn=False, stoff='pferd', schwingen=None, horn=False, sattel=True):
     hub = 0.6 if bild == 1 else 0.0
     z = lambda v: v + hub
     F = [ell((0, 0, z(12.5)), (3.0, 7.0, 3.5), stoff),
@@ -44,6 +44,8 @@ def pferd(bild, decke=None, rossstirn=False, stoff='pferd', schwingen=None):
          kugel((-0.75, 11.6, z(19.6)), 0.35, 'auge'), kugel((0.75, 11.6, z(19.6)), 0.35, 'auge'),
          kapsel((0, 6.4, z(16.6)), (0, 9.0, z(21.0)), 0.85, 'maehne', 0.6)]
     F += [kapsel((k * 0.6, 9.8, z(20.6)), (k * 0.7, 9.5, z(22.0)), 0.38, stoff, 0.12) for k in (-1, 1)]
+    if horn:  # Einhorn (Wesen der Magie, 12.12.): gedrehtes Horn auf der Stirn
+        F.append(kapsel((0, 11.4, z(20.6)), (0, 14.2, z(24.4)), 0.42, 'horn', 0.1))
     schweif = {1: (0, -11.5, z(10.5)), 2: (0, -10.6, z(8.0))}.get(bild, (0, -10.0, z(7.0)))
     F.append(kapsel((0, -8.2, z(14.5)), schweif, 1.1, 'maehne', 0.5))
     # Beine: oben am Rumpf, Huf am Boden; Galopp streckt bzw. sammelt
@@ -65,7 +67,8 @@ def pferd(bild, decke=None, rossstirn=False, stoff='pferd', schwingen=None):
     if rossstirn:
         F += [kapsel((0, 11.0, z(19.6)), (0, 13.4, z(17.1)), 1.25, 'metall', 1.05),
               kapsel((0, 11.6, z(20.3)), (0, 12.6, z(21.8)), 0.45, 'metall', 0.08)]
-    F.append(ell((0, 0.6, z(16.0)), (2.3, 2.6, 0.8), 'leder'))
+    if sattel:
+        F.append(ell((0, 0.6, z(16.0)), (2.3, 2.6, 0.8), 'leder'))
     if schwingen:
         a = _schlag(bild)
         for k in (-1, 1):

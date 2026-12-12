@@ -96,7 +96,16 @@ const WESENREZ = {
   bbz: 'b3' /* Sturmvogel */,
   iit: 'i3' /* Seeschlange */,
   rrc: 'r3' /* Berggigant */,
-  ddx: 'd3' /* Schattendrache */
+  ddx: 'd3' /* Schattendrache */,
+  /* Stufe 3 aus zwei verschiedenen seltenen Steinen (Florens, 12.12.: „Mehr Wesen erschaffen.“) */
+  ly: 'ly' /* Einhorn: Licht + Leben */,
+  lz: 'lz' /* Donnervogel: Licht + Blitz */,
+  xg: 'xg' /* Todesross: Tod + Geist */,
+  tv: 'tv' /* Schlundwurm: Tiefe + Leere */,
+  ya: 'ya' /* Riesenegel: Leben + Blut */,
+  xa: 'xa' /* Blutwyvern: Tod + Blut */,
+  lc: 'lc' /* Sonnensphinx: Licht + Zeit */,
+  gv: 'gv' /* Leerenwandler: Geist + Leere */
 };
 /* Einfache Beschwörung (Florens, 11.12., claude/wesen-einfach.md): n gleiche Grundsteine → das Wesen der Stufe
    `stufe` ihres Elements (2× Feuer = Feuerelementar, 2× Wasser = Flutgolem …). Die festen Rezepte oben gehen vor;

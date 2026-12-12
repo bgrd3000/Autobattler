@@ -46,6 +46,27 @@
   const f0 = { us: [{ id: 1, side: 0, t: FUSS, hp: 10, max: 10 }], mor: [100, 100] },
     fr = { us: [{ id: 1, side: 0, t: FUSS, hp: 10, max: 10 }, { id: 9, side: 0, t: 'LHI', hp: 50, max: 50 }], mor: [100, 100] };
   chk(/1 von 1 Regimentern/.test(bsHead(0, fr, f0, 'x')) && /Stärke <b>100 %/.test(bsHead(0, fr, f0, 'x')), 'Seitenleiste: gerufenes Wesen zählt nicht mit (1 von 1, 100 %)');
+  /* Strategien: jedes Volk hat zwei, die Ork-Lanzenwelle passt zu reinen Ritterheeren, Arkaner Sturm braucht Magie */
+  for (const f of ['ba', 'de', 'zw', 'he', 'or', 'gr', 'sr', 'mb']) {
+    const n = Object.keys(STRAT).filter(k => STRAT[k].fac === f).length;
+    chk(n === 2 && SBILD[Object.keys(STRAT).find(k => STRAT[k].fac === f && SV2K.includes(k))], 'Strategien ' + f + ': zwei mit Schaubild (' + n + ')');
+  }
+  const OT = r => Object.keys(U).find(t => U[t].fac === 'or' && ROLE[t] === r && U[t].tier === 1 && U[t].cls !== 'fly');
+  const ritter = [mk(OT('reiter')), mk(OT('reiter')), mk(OT('leicht'))];
+  chk(stratFit('lanzenwelle', ritter).ok && stratFit('gralsritt', ritter).ok, 'Ork-Ritter ohne Fußvolk: Lanzenwelle und Gralsritt passen');
+  chk(STRAT.lanzenwelle.pk(Object.assign(mk(OT('leicht')), {})) === 'line' && STRAT.lanzenwelle.pk(mk(OT('reiter'))) === 'welle', 'Lanzenwelle: Keiler binden, Ritter als Welle');
+  const MG = mk(MT);
+  chk(!stratFit('arkan', [mk(FUSS), MG]).ok, 'Arkaner Sturm: ohne Magie-Gegenstand nicht wählbar');
+  MG.eq = { m: { r: magDef(mgId('s', 3, [st(KK('f'), 3), st(KK('f'), 3)])), q: 3 } };
+  chk(stratFit('arkan', [mk(FUSS), MG]).ok && SBILD.arkan, 'Arkaner Sturm: mit Spruchrolle wählbar, mit Schaubild');
+  {
+    const m = mkMap(0);
+    mapDims(m);
+    CTX = simCtx(m, 'klar', { form: ['arkan', 'linie'] });
+    const b = bu(Object.assign(MG, { pos: { x: 60, y: 80 } }), 0, {}), w0 = b.mags[0].left, p0 = MAGIE.pause(b.mags[0]);
+    simSetup([b], { form: ['arkan', 'linie'] });
+    chk(b.mags[0].left === w0 + 1 && MAGIE.pause(b.mags[0]) < p0, 'Arkaner Sturm: ein Wurf mehr, kürzere Pause');
+  }
   /* Testschalter: im Testlauf ist TESTORT an (Test-Build) */
   chk(TESTORT === true && /Karten \(Test\)/.test(setupPage()) && /Draft \(Test\)/.test(setupPage()), 'Testschalter im Test-Build sichtbar');
 }

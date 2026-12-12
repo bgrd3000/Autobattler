@@ -25,7 +25,8 @@ const MAGIE = {
   wurf: wq => Math.min(5, 2 + Math.floor(wq / 2)),
   cd: 6,
   cdGr: 1.5,
-  pause: M => MAGIE.cd + MAGIE.cdGr * (Math.min(5, M.gr || 3) - 1),
+  /* pf: Faktor der Strategie Arkaner Sturm (22-strat-volk-3.js) */
+  pause: M => (MAGIE.cd + MAGIE.cdGr * (Math.min(5, M.gr || 3) - 1)) * (M.pf || 1),
   start: 3,
   reich: 32,
   /* Umkreis je Zahl der Steine (1 = ein Ziel) */

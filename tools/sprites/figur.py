@@ -40,7 +40,7 @@ def _reittier(spec, bild):
     t = spec.get('tier', 'pferd')
     o = spec.get('ross', {})
     if t == 'pferd':
-        return reittiere.pferd(bild, o.get('decke'), o.get('rossstirn'), o.get('stoff', 'pferd'), o.get('schwingen'))
+        return reittiere.pferd(bild, o.get('decke'), o.get('rossstirn'), o.get('stoff', 'pferd'), o.get('schwingen'), o.get('horn', False), o.get('sattel', True))
     if t == 'adler':
         return reittiere.adler(bild, reiter='waffe' in spec)
     if t == 'phoenix':

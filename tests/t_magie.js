@@ -111,6 +111,17 @@ const chk = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; 
   chk(tkM(lauf(id('s', 3, 3, 'y', 'y'), false, null, [1, 1]).r).includes('zaubS'), 'Magier mit Heilspruch: Aufgabe „Stärkt die eigenen Reihen“');
   const vorher = S.units.length;
   chk(S.units.length === vorher && !S.units.some(u => u.t === CREC.f2 && u.uid == null), 'das Wesen bleibt nicht im Heer');
+  /* Florens 12.12., 05:47 „Mehr Wesen erschaffen.“: zwei verschiedene seltene Steine rufen ein Stufe-3-Wesen mit eigener Figur */
+  {
+    const neuW = { ly: 'Einhorn', lz: 'Donnervogel', xg: 'Todesross', tv: 'Schlundwurm', ya: 'Riesenegel', xa: 'Blutwyvern', lc: 'Sonnensphinx', gv: 'Leerenwandler' };
+    const falsch = Object.entries(neuW).filter(([k, n]) => {
+      const W = mgWas('r', k);
+      return !W || !W.ok || U[W.t].n !== n || U[W.t].tier !== 3 || !PXS.V.we.einheiten[W.t];
+    });
+    chk(!falsch.length, 'neue Wesen aus zwei seltenen Steinen, je mit Pixel-Figur' + (falsch.length ? ' – fehlt: ' + falsch.map(x => x[0]).join(', ') : ''));
+    const wn = lauf(id('r', 3, 3, 'l', 'y'));
+    chk(wn.evs.some(e => e.z === 'mgRuf') && wn.r.rep.some(o => o.side === 0 && U[o.t].n === 'Einhorn'), 'Bannstein Licht + Leben: das Einhorn erscheint in der Schlacht');
+  }
   /* jeder Kern einmal: wird gewirkt, ohne Fehler */
   const nie = [];
   for (const e of Object.keys(MKERN)) {
