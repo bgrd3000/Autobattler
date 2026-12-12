@@ -49,18 +49,7 @@ function paintDeadGround(g, R, PX, glow) {
 function paintTrees(g, R, PX) {
   const J = (a, b, s = 0) => hsh(((a + s * 13.7) * 9) | 0, ((b - s * 7.3) * 11) | 0),
     isF = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH && R.ter[ci(x, y)] === TC.forest && R.dep[ci(x, y)] <= 0.15,
-    L = TREES[R.bio] || TREES.gras,
-    snowy = R.bio === 'winter',
-    T = [];
-  /* Dichte des Waldes um einen Punkt (0 = Rand, 1 = tief drinnen) */
-  const depth = (x, y) => {
-    let n = 0;
-    for (let k = 0; k < 8; k++) {
-      const a = (k * Math.PI) / 4;
-      if (isF(x + Math.cos(a) * 2.6, y + Math.sin(a) * 2.6)) n++;
-    }
-    return n / 8;
-  };
+    snowy = R.bio === 'winter';
   paintDeadGround(g, R, PX);
   /* Boden: Farnwedel, Totholz, bemooste Steine */
   for (let y = 0.6; y < GH; y += 1.3) if (!paintRowOut(y))
@@ -117,12 +106,50 @@ function paintTrees(g, R, PX) {
         g.fill();
       }
     }
+  const T = taSammeln(R);
+  T.sort((a, b) => a.y - b.y);
+  /* Faux-3D (41-stehend.js): die Bäume stehen auf der Bühne, hier nur ihr Schatten am Boden */
+  if (typeof stehAn === 'function' && stehAn()) {
+    taSchattenStehend(g, T, PX);
+    paintDeadGround(g, R, PX, true);
+    return;
+  }
+  if (typeof STEH !== 'undefined' && STEH.on) STEH.flach = true;
+  /* erst alle Schatten, dann die Kronen – so fällt kein Schatten auf eine Krone weiter oben */
+  g.fillStyle = 'rgba(10,22,8,.32)';
+  for (const t of T) {
+    g.beginPath();
+    g.ellipse((t.x + 0.45 * t.s) * PX, (t.y + 0.55 * t.s) * PX, t.s * PX, t.s * 0.85 * PX, 0.6, 0, 7);
+    g.fill();
+  }
+  for (const t of T) taTree(g, t, PX, snowy);
+  /* grünes Leuchten über dem Totholz, nach den Kronen */
+  paintDeadGround(g, R, PX, true);
+}
+/* Bäume und Büsche des Waldes: { x, y, s, sp, c, r } (Fuß bzw. Kronenmitte in Schritten). alle: auch außerhalb des
+   gerade neu gemalten Ausschnitts (für die stehenden Bäume der Bühne) */
+function taSammeln(R, alle) {
+  const J = (a, b, s = 0) => hsh(((a + s * 13.7) * 9) | 0, ((b - s * 7.3) * 11) | 0),
+    isF = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH && R.ter[ci(x, y)] === TC.forest && R.dep[ci(x, y)] <= 0.15,
+    L = TREES[R.bio] || TREES.gras,
+    T = [],
+    out = (x, y) => !alle && paintOut(x, y),
+    rowOut = y => !alle && paintRowOut(y, 2.5);
+  /* Dichte des Waldes um einen Punkt (0 = Rand, 1 = tief drinnen) */
+  const depth = (x, y) => {
+    let n = 0;
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      if (isF(x + Math.cos(a) * 2.6, y + Math.sin(a) * 2.6)) n++;
+    }
+    return n / 8;
+  };
   /* Bäume sammeln: Raster 1,9 Schritte mit Versatz; Büsche knapp außerhalb des Waldrands */
-  for (let y = 1.4; y < GH; y += 2.8) if (!paintRowOut(y, 2.5))
+  for (let y = 1.4; y < GH; y += 2.8) if (!rowOut(y))
     for (let x = 1.4; x < GW; x += 2.8) {
       const jx = x + (J(x, y, 4) - 0.5) * 2.2,
         jy = y + (J(y, x, 4) - 0.5) * 2.2;
-      if (paintOut(jx, jy)) continue;
+      if (out(jx, jy)) continue;
       if (isF(jx, jy)) {
         const dp = depth(jx, jy),
           sp = R.dead && R.dead[ci(jx, jy)] ? TA_DEAD : taPick(L, J(x, y, 5)),
@@ -136,17 +163,23 @@ function paintTrees(g, R, PX) {
       )
         T.push({ x: jx, y: jy, s: 0.7 + J(x, y, 10) * 0.4, sp: { k: 'busch' }, c: L[0].c[0], r: J(y, x, 8) });
     }
-  T.sort((a, b) => a.y - b.y);
-  /* erst alle Schatten, dann die Kronen – so fällt kein Schatten auf eine Krone weiter oben */
-  g.fillStyle = 'rgba(10,22,8,.32)';
+  return T;
+}
+/* Schatten stehender Bäume: die Krone steht hoch, ihr Schatten fällt nach unten rechts neben den Fuß */
+function taSchattenStehend(g, T, PX) {
+  g.fillStyle = 'rgba(10,22,8,.3)';
   for (const t of T) {
+    const s = t.s * (t.sp.k === 'busch' ? 0.8 : 1);
     g.beginPath();
-    g.ellipse((t.x + 0.45 * t.s) * PX, (t.y + 0.55 * t.s) * PX, t.s * PX, t.s * 0.85 * PX, 0.6, 0, 7);
+    g.ellipse((t.x + 0.75 * s) * PX, (t.y + 0.2 * s) * PX, s * 0.95 * PX, s * 0.62 * PX, 0.35, 0, 7);
     g.fill();
   }
-  for (const t of T) taTree(g, t, PX, snowy);
-  /* grünes Leuchten über dem Totholz, nach den Kronen */
-  paintDeadGround(g, R, PX, true);
+  g.fillStyle = 'rgba(10,22,8,.22)';
+  for (const t of T) {
+    g.beginPath();
+    g.ellipse(t.x * PX, (t.y + 0.05) * PX, t.s * 0.32 * PX, t.s * 0.16 * PX, 0, 0, 7);
+    g.fill();
+  }
 }
 
 function taTree(g, t, PX, snowy) {

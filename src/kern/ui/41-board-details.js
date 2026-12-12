@@ -416,7 +416,11 @@ function paintDeco(g, R, PX) {
     snow = bio === 'winter',
     flat = bio === 'wueste',
     thatch = bio === 'heide' || bio === 'herbst';
+  /* Faux-3D (41-haeuser-3d.js): die Häuser stehen auf der Bühne, hier nur ihr Schatten */
+  const steh = typeof stehAn === 'function' && stehAn();
+  if (!steh && typeof STEH !== 'undefined' && STEH.on && town.houses.length) STEH.flach = true;
   town.houses.forEach(([jx, jy, x, y]) => {
+    if (steh) return h3Grund(g, jx, jy, bio, PX);
     const w = (2 + J(x, y + 1) * 0.8) * PX,
       hh = (1.5 + J(x + 1, y) * 0.5) * PX,
       rf = flat ? ['#d2b688', '#c0a274'] : thatch ? ['#c4a462', '#a88a4c'] : J(x + 7, y) > 0.35 ? ['#9a4a36', '#b85c40'] : ['#6c6a66', '#8a8682'],
