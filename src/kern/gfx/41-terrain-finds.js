@@ -639,6 +639,8 @@ function findList(R) {
 }
 /* ein Fundstück zeichnen, um seine Mitte vergrößert (FIND_K) */
 function findDraw(g, o, P) {
+  /* Gebäude stehen mit Grafik-Engine aufrecht auf der Bühne (details-bauten-3d.js): hier nur ihr Boden */
+  o.C.steh = typeof stehBau === 'function' && stehBau(o);
   g.save();
   g.translate(o.x * P, o.y * P);
   g.scale(FIND_K, FIND_K);

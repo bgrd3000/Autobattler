@@ -83,8 +83,8 @@ function h3Fuellen(F, P, farbe) {
     }
 }
 /* Wandfläche (Rechteck x0..x1, y0..y1) im Stoff; licht: 1 Lichtseite, 0 Schattenseite */
-function h3Wand(F, x0, y0, x1, y1, art, licht, v) {
-  const W = H3_WAND[art] || H3_WAND.putz,
+function h3Wand(F, x0, y0, x1, y1, art, licht, v, farbe) {
+  const W = farbe ? { ...(H3_WAND[art] || H3_WAND.putz), c: farbe } : H3_WAND[art] || H3_WAND.putz,
     L = stehLeiter(W.c, [0.55, 0.7, 0.84, 0.94, 1, 1.08]),
     Lb = stehLeiter(W.b, [0.6, 0.8, 1, 1.15]),
     hoch = y1 - y0;
@@ -124,7 +124,8 @@ function h3Oeffnungen(F, x0, y0, x1, y1, m) {
   const b = x1 - x0,
     h = y1 - y0,
     J = k => stehZ(m.v, k, 5),
-    tuerX = Math.round(x0 + b * (0.3 + J(1) * 0.4)),
+    /* m.tuer: Lage der Tür (0–1), m.gitter: Gittertür (Gruft), m.fenster === false: keine Fenster */
+    tuerX = Math.round(x0 + b * (m.tuer != null ? m.tuer : 0.3 + J(1) * 0.4)),
     tb = Math.max(3, Math.round(b * 0.16)),
     th = Math.max(5, Math.round(h * 0.62)),
     holz = stehLeiter('#5a3a22', [0.6, 0.8, 1, 1.2]),
@@ -133,7 +134,7 @@ function h3Oeffnungen(F, x0, y0, x1, y1, m) {
   for (let y = y1 - th; y < y1; y++)
     for (let x = tuerX - (tb >> 1); x < tuerX - (tb >> 1) + tb; x++) {
       const rand = x === tuerX - (tb >> 1) || x === tuerX - (tb >> 1) + tb - 1 || y === y1 - th;
-      F.set(x, y, rand ? holz[0] : holz[(x + y) % 3 === 0 ? 1 : 2]);
+      F.set(x, y, rand ? holz[0] : m.gitter ? ((x - tuerX) & 1 ? [26, 26, 30] : [74, 74, 82]) : holz[(x + y) % 3 === 0 ? 1 : 2]);
     }
   F.set(tuerX + (tb >> 1) - 2, y1 - Math.round(th / 2), [214, 180, 90]);
   /* Fenster: dunkles Glas mit Lichtpunkt, Läden daneben */
@@ -148,6 +149,7 @@ function h3Oeffnungen(F, x0, y0, x1, y1, m) {
       F.set(fx + fw + 1, y, laden[0]);
     }
   };
+  if (m.fenster === false) return;
   for (const fx of [x0 + 3, x1 - 7]) if (Math.abs(fx + 1 - tuerX) > tb / 2 + 4 && fx > x0 + 1 && fx + 5 < x1) fenster(Math.round(fx));
 }
 /* Dachfläche: Ziegelreihen, Schiefer, Stroh, Bretter; licht 0..2 */
@@ -170,7 +172,7 @@ function h3DachFarbe(m, licht) {
     } else if (m.dach === 'holzdach') {
       if (x % 4 === 0) i -= 2;
     }
-    if (m.schnee && t > 0 && z > 0.12) return S[Math.max(0, Math.min(6, 2 + licht * 2))];
+    if (m.schnee && t > 0 && stehZ(x >> 1, y >> 1, m.v + 9) > 0.03) return S[Math.max(0, Math.min(6, 2 + licht * 2 - (z > 0.9 ? 1 : 0)))];
     return L[Math.max(0, Math.min(6, i))];
   };
 }
@@ -183,7 +185,7 @@ function h3Haus(F, m, ox, oy, P) {
     ov = Math.max(1, Math.round(P * 0.15)),
     yE = oy - HW;
   /* Vorderwand */
-  h3Wand(F, ox, yE, ox + W, oy, m.wand, 1, m.v);
+  h3Wand(F, ox, yE, ox + W, oy, m.wand, 1, m.v, m.wandFarbe);
   if (m.dach === 'flach') {
     /* Flachdach: Dachfläche von oben (Tiefe D), Brüstung, Treppe zum Dach */
     const df = h3DachFarbe(m, 1),
@@ -211,7 +213,7 @@ function h3Haus(F, m, ox, oy, P) {
       F.set(x, yR, stehTon(stehRGB((H3_DACH[m.dach] || H3_DACH.ziegel).c), m.schnee ? 1.5 : 1.3));
       F.set(x, yE + 1, stehTon(stehRGB((H3_DACH[m.dach] || H3_DACH.ziegel).c), 0.45));
     }
-    return { top: Math.min(yR, yB), sx: ox + W * 0.72, sy: yR + 2 };
+    return { top: Math.min(yR, yB), sx: ox + W * 0.72, sy: yR + 2, fx: ox + W / 2, fy: yR };
   }
   /* giebelseitig: Dachflächen links (Licht) und rechts (Schatten) laufen nach hinten, vorn der Giebel in Wandstoff */
   const hg = Math.round(W * 0.42 + HR * 0.4),
@@ -238,7 +240,7 @@ function h3Haus(F, m, ox, oy, P) {
   /* Luke im Giebel */
   F.set(mx - 1, yE - Math.round(hg * 0.45), [40, 34, 30]);
   F.set(mx, yE - Math.round(hg * 0.45), [40, 34, 30]);
-  return { top: yE - hg - D, sx: ox + W * 0.75, sy: yE - hg * 0.55 - D * 0.5 };
+  return { top: yE - hg - D, sx: ox + W * 0.75, sy: yE - hg * 0.55 - D * 0.5, fx: mx, fy: yE - hg - D / 2 };
 }
 /* Schornstein: Ziegelkasten, oben dunkle Öffnung */
 function h3Schlot(F, x, y, P) {
