@@ -1,0 +1,43 @@
+/* Porträts größer (Florens, 12.12.2026: „Die Portraits sollten im Spiel etwas größer sein, um besser zur Geltung zu kommen.“)
+   Die Midjourney-Bilder (96 × 96, inhalt/portraets/) wirken erst ab etwa 40 Pixel. Nur die Stellen mit Charakter-Porträts;
+   Einheiten-Zeichen bleiben, wie sie sind. Spätere Datei → überschreibt die Grundmaße bei gleicher Gewichtung. */
+:root {
+  --por-klein: 42px; /* Listen, Zeilen, Chips */
+  --por-mittel: 56px; /* Köpfe von Meldungen und Gesprächen */
+  --por-gross: 72px; /* Heeresbuch */
+}
+.opt.bchr .oi,
+.opt.bchr .oi svg,
+.alch .ti svg,
+.alch .ti img,
+.fchip.ch .ti svg,
+.tchr .ti {
+  width: var(--por-klein);
+  height: var(--por-klein);
+}
+.altiles .alr.als .alch .ti svg,
+.altiles .alr.als .alch .ti img {
+  width: 34px;
+  height: 34px;
+}
+#foeQ .foeqp,
+#aufT .aufp,
+.gwp,
+.neuhead .neupor {
+  width: var(--por-mittel);
+  height: var(--por-mittel);
+}
+.hb .hbk.hbch > summary {
+  grid-template-columns: 10px var(--por-gross) minmax(0, 1fr) auto;
+}
+.hb .hbk.hbch > summary > .ti {
+  width: var(--por-gross);
+  height: var(--por-gross);
+}
+/* Armeelager: Stab (kompakt). Das Charakterfeld in der Gegenstandsleiste unter dem Regiment bleibt so hoch wie die
+   Gegenstände daneben (sonst wird jede Leiste höher). */
+.al.alk .alr.als .alch .ti svg,
+.al.alk .alr.als .alch .ti img {
+  width: var(--por-klein);
+  height: var(--por-klein);
+}

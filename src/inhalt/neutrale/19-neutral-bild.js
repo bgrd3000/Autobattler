@@ -75,7 +75,16 @@ const NBILD = {
     Grauzahn: { sk: '#8a9a7a', hr: '#8a8a7a', p: { top: null } },
     'Der Alte vom Berg': { giant: 1, hr: '#c8c4b8', sk: '#c8a080' },
     Moosbart: { hr: '#4a6a2a' },
-    Knochenbrecher: { giant: 1, hr: '#5a3a1a', sk: '#b89070', p: { beard: null } }
+    Knochenbrecher: { giant: 1, hr: '#5a3a1a', sk: '#b89070', p: { beard: null } },
+    /* 12.12.: weitere Anführer (Bilder aus Midjourney; Züge nur für den Generator als Ersatz) */
+    'Krähen-Lene': { sex: 'w', hr: '#1a1614', p: { hat: 'hood', gear: 'spear' } },
+    'Der Stumme Ulf': { hr: '#1a1614', p: { hat: null, hair: null, gear: 'axe' } },
+    'Kanonier Brenner': { hr: '#6a5a3a', p: { hat: 'hat', top: null, gear: 'gun' } },
+    'Bruder Ohnegott': { hr: '#5a5a5a', p: { hat: null, hair: 'hairShort', gear: 'hammer' } },
+    'Junker Wolfram': { hr: '#c8a050', p: { hat: 'helmZw', top: 'feather' } },
+    'Die Zöllnerin': { sex: 'w', hr: '#8a8a8a', p: { hat: null, hair: 'hairLong', shield: false, gear: 'gun' } },
+    Schlammmaul: { sk: '#6a7a4a', hr: '#3a4a2a' },
+    'Die Steinmutter': { giant: 1, sex: 'w', hr: '#9a9a9a', sk: '#9a9a90', p: { beard: null } }
   }
 };
 /* an die Völker-Einträge der neutralen Heere hängen */

@@ -82,5 +82,5 @@ regNeutral('nb', {
       return true;
     }
   },
-  nem: ['Schwarzer Jorg', 'Grete Galgenstrick', 'Rotbart', 'Messer-Konz']
+  nem: ['Schwarzer Jorg', 'Grete Galgenstrick', 'Rotbart', 'Messer-Konz', 'Krähen-Lene', 'Der Stumme Ulf']
 });
