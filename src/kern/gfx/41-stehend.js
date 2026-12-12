@@ -25,7 +25,7 @@ const STEH = {
   grid: null,
   last: 0,
   flach: false /* letztes Malen war flach (Bühne noch nicht bereit) → neu malen, sobald sie steht */,
-  gross: 1 /* Größe der stehenden Objekte gegenüber echt (Bäume, Häuser, Gebäude); stehGross(g) zum Ausprobieren */
+  gross: 1.5 /* Florens 12.12.: „1.5 fach“ – Größe der stehenden Objekte gegenüber echt (Bäume, Häuser, Gebäude); stehGross(g) zum Ausprobieren */
 };
 STEH.on = (() => {
   try {
