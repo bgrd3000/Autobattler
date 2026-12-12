@@ -11813,112 +11813,62 @@ body[data-bt='magie'] #offP .cbt .btn.pri::before {
 
 </style>
     <style>
-/* Autobattler · Zauber auf dem Feld: Spruchband und Aufblitzen (kern/gfx/41-zauber-hall.js, Doc claude/zauber-hall.md).
-   Stil Schiefer & Gold: eckig mit Pixel-Stufen, Name in Pixelify; Rand in der Farbe des Zaubers (--zc),
-   Strich links in der Farbe der Seite (--zs). */
-.zhbaender {
-  position: absolute;
-  left: 50%;
-  top: 7%;
-  transform: translateX(-50%);
-  z-index: 6;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  pointer-events: none;
-  width: max-content;
-  max-width: 92%;
+/* Abwechselnde Aufstellung und Kundschafter-Zeichen (kern/ui/42-aufstell-reihe.js, claude/aufstell-reihe.md) */
+/* Hinweis auf der Karte (SVG, Maße in Feldschritten wie .znt) */
+.arb {
+  font: 700 3px sans-serif;
+  fill: #fff;
+  opacity: 0.9;
+  paint-order: stroke;
+  stroke: #000a;
+  stroke-width: 0.5;
 }
-.zhband {
-  position: relative;
-  padding: 3px 12px 4px 14px;
-  background: #131820e8;
-  border: var(--px) solid var(--zc);
-  box-shadow:
-  0 0 0 var(--px) #0b0e12,
-  0 0 14px var(--zc),
-  inset 4px 0 0 var(--zs);
-  text-align: center;
-  line-height: 1.05;
+.arb.gross {
+  font-size: 4.2px;
+  fill: var(--gold);
+}
+/* 👁 über Kundschaftern auf der Karte */
+.kundm {
+  font: 3.6px sans-serif;
+  paint-order: stroke;
+  stroke: #000c;
+  stroke-width: 0.5;
+}
+/* 👁 in der Heerliste: links unter dem Rollenzeichen */
+.dpc .dpkund {
+  position: absolute;
+  left: 1px;
+  top: 16px;
+  font-style: normal;
+  font-size: 11px;
+  line-height: 1;
+}
+/* „👁 Kundschafter“ neben der Rolle */
+.kundt {
+  display: inline-block;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 0 6px;
+  margin: 1px 5px 1px 0;
+  background: color-mix(in srgb, #7fd0ff 22%, transparent);
+  border: 1px solid #7fd0ff;
+  color: var(--br);
   white-space: nowrap;
-  animation: zhband 3.2s ease-out forwards;
+  vertical-align: middle;
 }
-.zhband b {
-  display: block;
-  font: 600 20px/1.1 var(--pix);
-  color: #fff;
-  text-shadow:
-  0 0 6px var(--zc),
-  0 0 2px var(--zc),
-  0 2px 0 #000;
-  letter-spacing: 0.5px;
+.kundt b {
+  font-weight: 400;
 }
-.zhband small {
-  display: block;
-  font: 500 12px/1.2 var(--txt);
-  color: var(--mut);
+/* enge Kopfzeile im Armeelager: nur das Auge, der Name steht im Tooltip und auf der Einheitenkarte */
+.alh .kundt {
+  flex-shrink: 0;
+  padding: 0 4px;
+  margin: 0;
 }
-@keyframes zhband {
-  0% {
-    opacity: 0;
-    transform: scale(1.5);
-  }
-  6% {
-    opacity: 1;
-    transform: scale(0.96);
-  }
-  10% {
-    transform: scale(1);
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-}
-/* ganzes Feld blitzt kurz in der Farbe des Zaubers */
-.zhblitz {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  background: radial-gradient(ellipse at 50% 50%, var(--zc), #0000 75%);
-  mix-blend-mode: screen;
-  opacity: 0;
-  animation: zhblitz 0.5s ease-out forwards;
-}
-@keyframes zhblitz {
-  15% {
-    opacity: var(--za);
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@media (max-width: 560px) {
-  .zhband b {
-    font-size: 17px;
-  }
-  .zhband small {
-    font-size: 11px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .zhband {
-    animation-name: zhband-ruhig;
-  }
-  @keyframes zhband-ruhig {
-    0%,
-    85% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-    }
-  }
+.alh .kundt span {
+  display: none;
 }
 
 </style>
@@ -28993,7 +28943,7 @@ function hurt(t, v, us, src) {
      sichtbar(seite, ziel)           sieht diese Seite das Regiment gerade? (nach dem letzten Sichtschritt)
      sichtFrei(a, b)                 freie Sichtlinie zwischen zwei Regimentern (ohne Versteck-Regeln)
      sichtPunkt(seite, x, y, h)      sieht irgendein Regiment der Seite den Punkt (Höhe h über Boden, Standard 1)?
-     sichtStrahlen(o, blk, opt)      Sichtfeld eines Regiments, scharf an Hindernissen (Nebelmaske, 41-sicht.js)
+     sichtStrahlen(o, blk)           Sichtfeld eines Regiments als Strahlenlängen (für die Nebelmaske, 41-sicht.js)
 */
 const SICHT = {
   on: 1,
@@ -29012,11 +28962,6 @@ const SICHT = {
   /* Strahlen je Regiment für die Nebelmaske; ihr Prüfabstand wächst mit der Entfernung (fern um weit × Abstand) */
   strahlen: 40,
   weit: 0.04,
-  /* Kanten: zwischen Nachbarstrahlen, die mehr als kante Schritt (fern: kanteRel × Abstand) verschieden weit reichen,
-     bis zu tiefe mal teilen */
-  kante: 1.5,
-  kanteRel: 0.03,
-  tiefe: 5,
   /* je Sicht-Punkt über 2: so viele Schritt weiter ins Versteck */
   spaeher: 2
 };
@@ -29027,24 +28972,23 @@ const SICHTDECKE = (() => {
 })();
 const sichtKoerper = o => SICHT.koerper[o.cls || UB(o).cls] || 1;
 /* Bodenhöhe an einer Stelle (nur Hügel innerhalb der Höhenlinie) */
-function sichtBoden(x, y, R) {
-  R = R || (RX() ? CTX.R : null);
-  if (!R) return 0;
-  const h = R.hgt[ci(x, y)];
+function sichtBoden(x, y) {
+  if (!RX()) return 0;
+  const h = CTX.R.hgt[ci(x, y)];
   return h > 0.5 ? h * SICHT.huegel : 0;
 }
 /* Oberkante eines Regiments (so hoch verdeckt es, bis dahin sieht man es) und seine Augenhöhe (SICHT.auge der Körperhöhe):
    gleich große Regimenter verdecken einander, Größere ragen darüber */
-const sichtKopf = (o, R) => sichtBoden(o.x, o.y, R) + sichtKoerper(o),
-  sichtAuge = (o, R) => sichtBoden(o.x, o.y, R) + sichtKoerper(o) * SICHT.auge;
+const sichtKopf = o => sichtBoden(o.x, o.y) + sichtKoerper(o),
+  sichtAuge = o => sichtBoden(o.x, o.y) + sichtKoerper(o) * SICHT.auge;
 /* Wer verdeckt: lebende Regimenter am Boden; Einzelkämpfer, Plänkler und Flieger nicht */
-function sichtBlocker(us, R) {
+function sichtBlocker(us) {
   const B = [];
   for (const o of us) {
     if (o.hp <= 0 || o.sg || o.cls === 'fly' || UB(o).fly || UB(o).skir) continue;
     const w = (o.w || 2 * o.r || 2) * SICHT.dicht,
       d = o.d || w;
-    B.push({ o, x: o.x, y: o.y, ax: Math.cos(o.fa || 0), ay: Math.sin(o.fa || 0), hw: w / 2, hd: d / 2, rr: Math.hypot(w, d) / 2, top: sichtKopf(o, R) });
+    B.push({ o, x: o.x, y: o.y, ax: Math.cos(o.fa || 0), ay: Math.sin(o.fa || 0), hw: w / 2, hd: d / 2, rr: Math.hypot(w, d) / 2, top: sichtKopf(o) });
   }
   return B;
 }
@@ -29182,91 +29126,54 @@ function sichtPunkt(seite, x, y, h) {
   }
   return false;
 }
-/* Sichtfeld eines Regiments für die Nebelmaske (41-sicht.js): Strahlen rundum, Winkel relativ zur Blickrichtung.
-   Je Strahl die Länge, bis zu der ein stehender Mann (Höhe 1) noch zu sehen wäre. Scharfe Kanten (Florens, 12.12.:
-   „Die Sichtlinie sollte scharf an den Hindernissen gezeichnet sein.“): Wo zwei Nachbarstrahlen verschieden weit reichen
-   und die Mitte nicht auf der geraden Kante dazwischen liegt, wird geteilt (SICHT.tiefe mal), bis die Schattengrenze auf
-   Bruchteile eines Grads sitzt. Ergebnis { a: Winkel aufsteigend, l: Längen }.
-   Gerechnet wird beim Abspielen, nur für den gezeigten Schritt (nicht in der Simulation): opt.R = Gelände dieses
-   Schritts (frameR), opt.neb = Sichtweite bei Nebelwetter. Ohne opt: Gelände und Wetter der laufenden Schlacht (CTX). */
-function sichtStrahlen(o, blk, opt) {
+/* Sichtfeld eines Regiments für die Nebelmaske: SICHT.strahlen Strahlen rundum, Winkel relativ zur Blickrichtung
+   (so dreht die seitliche Aufstellung sie mit, 20-world.js rotRes). Je Strahl die Länge, bis zu der ein stehender
+   Mann (Höhe 1) noch zu sehen wäre – Horizont-Verfahren: steilster Blockwinkel bisher. Kodiert als Zeichenkette
+   (Länge × 2 je Zeichen), damit die Bilder der Schlacht klein bleiben. */
+function sichtStrahlen(o, blk) {
   /* Felder des Regiments einmal lesen: Regimenter haben viele Formen, Zugriffe in der Schleife wären langsam */
   const K = SICHT.strahlen,
     ox = o.x,
     oy = o.y,
     fa = o.fa || 0,
     fly = UB(o).fly || o.cls === 'fly',
-    R0 = (opt && opt.R) || (RX() ? CTX.R : null),
-    eh = sichtAuge(o, R0),
-    neb = opt ? opt.neb || 1e9 : CTX && CTX.w === 'nebel' ? visC(o) : 1e9,
+    eh = sichtAuge(o),
+    neb = CTX && CTX.w === 'nebel' ? visC(o) : 1e9,
     s0 = Math.max(1, o.r * 0.6),
     near = (blk || []).filter(q => q.o !== o),
-    R = fly ? null : R0,
-    BO = R ? sichtBloecke(R) : null,
+    R = RX() && !fly ? CTX.R : null,
+    BO = R ? sichtBloecke() : null,
     BWs = (GW + 3) >> 2,
-    raus = R ? SICHTDECKE[R.ter[ci(ox, oy)]] > 0 : false,
-    PI2 = 2 * Math.PI;
-  /* ein Strahl im Winkel rel (zur Blickrichtung) */
-  const strahl = rel => {
-    const a = fa + rel,
+    raus = R ? SICHTDECKE[R.ter[ci(ox, oy)]] > 0 : false;
+  let out = '';
+  for (let k = 0; k < K; k++) {
+    const a = fa + (k * 2 * Math.PI) / K,
       cx = Math.cos(a),
       cy = Math.sin(a);
     /* bis zum Kartenrand (im Nebelwetter höchstens visC) */
     const Lm = Math.max(0, Math.min(cx > 1e-9 ? (GW - ox) / cx : cx < -1e-9 ? -ox / cx : 1e9, cy > 1e-9 ? (GH - oy) / cy : cy < -1e-9 ? -oy / cy : 1e9, neb));
-    if (!R) return Lm;
-    /* Regimenter auf diesem Strahl: [Anfang, Ende, Steigung des Schattens] */
-    const iv = [];
-    for (const q of near) {
-      const rx = q.x - ox,
-        ry = q.y - oy,
-        along = rx * cx + ry * cy;
-      if (along < -q.rr || along > Lm + q.rr || Math.abs(-rx * cy + ry * cx) > q.rr) continue;
-      const kk = sichtKlipp(q, ox, oy, cx * Lm, cy * Lm);
-      if (!kk) continue;
-      const a0 = Math.max(s0, kk[0] * Lm),
-        a1 = Math.max(a0 + 0.01, kk[1] * Lm),
-        dz = q.top - eh;
-      iv.push([a0, a1, dz > 0 ? dz / a0 : dz / a1]);
+    let L = Lm;
+    if (R) {
+      /* Regimenter auf diesem Strahl: [Anfang, Ende, Steigung des Schattens] */
+      const iv = [];
+      for (const q of near) {
+        const rx = q.x - ox,
+          ry = q.y - oy,
+          along = rx * cx + ry * cy;
+        if (along < -q.rr || along > Lm + q.rr || Math.abs(-rx * cy + ry * cx) > q.rr) continue;
+        const kk = sichtKlipp(q, ox, oy, cx * Lm, cy * Lm);
+        if (!kk) continue;
+        const a0 = Math.max(s0, kk[0] * Lm),
+          a1 = Math.max(a0 + 0.01, kk[1] * Lm),
+          dz = q.top - eh;
+        iv.push([a0, a1, dz > 0 ? dz / a0 : dz / a1]);
+      }
+      if (iv.length > 1) iv.sort((p, q) => p[0] - q[0]);
+      L = sichtMarsch(R.hgt, R.ter, BO, BWs, GW, GH, ox, oy, cx, cy, s0, Lm, eh, iv, raus);
     }
-    if (iv.length > 1) iv.sort((p, q) => p[0] - q[0]);
-    return sichtMarsch(R.hgt, R.ter, BO, BWs, GW, GH, ox, oy, cx, cy, s0, Lm, eh, iv, raus);
-  };
-  const A = [],
-    L = [];
-  for (let k = 0; k < K; k++) {
-    A.push((k * PI2) / K);
-    L.push(strahl(A[k]));
+    out += String.fromCharCode(Math.max(1, Math.min(60000, Math.round(L * 2))));
   }
-  /* Kanten verfeinern: teilen, solange die Mitte nicht auf der Geraden zwischen den Nachbarn liegt */
-  const kante = SICHT.kante,
-    VA = [],
-    VL = [];
-  const teile = (a, la, b, lb, t) => {
-    const tol = Math.max(kante, SICHT.kanteRel * Math.min(la, lb));
-    if (t <= 0 || Math.abs(la - lb) <= tol) return;
-    const m = (a + b) / 2,
-      lm = strahl(m);
-    /* glatt: die Mitte liegt (fast) auf der geraden Kante zwischen den Nachbarecken – Waldrand, Hügelkante */
-    const px = Math.cos(a) * la,
-      py = Math.sin(a) * la,
-      ex = Math.cos(b) * lb - px,
-      ey = Math.sin(b) * lb - py,
-      dx = Math.cos(m),
-      dy = Math.sin(m),
-      den = dx * ey - dy * ex,
-      sehne = Math.abs(den) > 1e-9 ? (px * ey - py * ex) / den : (la + lb) / 2,
-      glatt = Math.abs(lm - sehne) <= tol;
-    if (!glatt) teile(a, la, m, lm, t - 1);
-    VA.push(m);
-    VL.push(lm);
-    if (!glatt) teile(m, lm, b, lb, t - 1);
-  };
-  for (let k = 0; k < K; k++) {
-    VA.push(A[k]);
-    VL.push(L[k]);
-    teile(A[k], L[k], k + 1 < K ? A[k + 1] : PI2, L[(k + 1) % K], SICHT.tiefe);
-  }
-  return { a: Float32Array.from(VA), l: Float32Array.from(VL) };
+  return out;
 }
 /* ein Strahl der Nebelmaske (aus sichtStrahlen): nur Zahlen und Felder, damit die Schleife schnell übersetzt bleibt.
    Horizont-Verfahren: m = steilster Blockwinkel bisher; ein stehender Mann (Höhe 1) ist sichtbar, solange sein
@@ -29278,12 +29185,10 @@ function sichtMarsch(HG, TR, BO, BWs, gw, gh, ox, oy, cx, cy, s0, Lm, eh, iv, ra
     D = SICHTDECKE,
     nv = iv.length;
   let m = -1e9,
-    vi = 0,
-    sPrev = s0;
+    vi = 0;
   for (let s = s0; s < Lm; ) {
     while (vi < nv && iv[vi][1] <= s) {
       if (iv[vi][2] > m) m = iv[vi][2];
-      if (iv[vi][1] > sPrev) sPrev = iv[vi][1]; /* Schatten beginnt frühestens am Ende des Regiments */
       vi++;
     }
     const auf = vi < nv && iv[vi][0] <= s; /* auf dem Regiment selbst: sichtbar */
@@ -29295,7 +29200,7 @@ function sichtMarsch(HG, TR, BO, BWs, gw, gh, ox, oy, cx, cy, s0, Lm, eh, iv, ra
       i = yi * gw + xi,
       hg = HG[i],
       g = hg > 0.5 ? hg * hu : 0;
-    if (!auf && (g + 1 - eh) / s < m - 1e-6) return sichtGenau(HG, TR, gw, gh, ox, oy, cx, cy, sPrev, s, eh, m, hu);
+    if (!auf && (g + 1 - eh) / s < m - 1e-6) return s;
     const dk = D[TR[i]];
     if (raus && dk === 0) raus = false;
     if (!auf) {
@@ -29316,31 +29221,15 @@ function sichtMarsch(HG, TR, BO, BWs, gw, gh, ox, oy, cx, cy, s0, Lm, eh, iv, ra
         if (l2 < nx) nx = l2;
       }
     }
-    sPrev = s;
     s = nx;
   }
   return Lm;
 }
-/* Schattenanfang zwischen zwei Prüfpunkten genauer suchen (Halbieren, 4 Schritte): ab wo ist ein stehender Mann bei
-   gleichem Blockwinkel m nicht mehr zu sehen? Ohne das sprang die Grenze mit dem Prüfabstand (bis 4 Schritt). */
-function sichtGenau(HG, TR, gw, gh, ox, oy, cx, cy, a, b, eh, m, hu) {
-  for (let k = 0; k < 4; k++) {
-    const s = (a + b) / 2,
-      X = ox + cx * s,
-      Y = oy + cy * s,
-      xi = X < gw ? (X > 0 ? X | 0 : 0) : gw - 1,
-      yi = Y < gh ? (Y > 0 ? Y | 0 : 0) : gh - 1,
-      hg = HG[yi * gw + xi],
-      g = hg > 0.5 ? hg * hu : 0;
-    if ((g + 1 - eh) / s < m - 1e-6) b = s;
-    else a = s;
-  }
-  return b;
-}
 /* Blöcke 4 × 4 Zellen: 1 = darin liegt Hügel oder Deckung. Je Karte einmal, neu, wenn sich das Gelände in der
-   Schlacht ändert (CTX.mods: Wald wächst, Hügel entsteht; beim Abspielen hat jeder Geländestand sein eigenes R) */
-function sichtBloecke(R) {
-  const key = (CTX && CTX.R === R && CTX.mods ? CTX.mods.length : 0) + ':' + GW + 'x' + GH;
+   Schlacht ändert (CTX.mods: Wald wächst, Hügel entsteht) */
+function sichtBloecke() {
+  const R = CTX.R,
+    key = (CTX.mods ? CTX.mods.length : 0) + ':' + GW + 'x' + GH;
   if (R._sb && R._sbk === key) return R._sb;
   const bw = (GW + 3) >> 2,
     bh = (GH + 3) >> 2,
@@ -29354,8 +29243,12 @@ function sichtBloecke(R) {
   Object.defineProperty(R, '_sbk', { value: key, writable: true, configurable: true, enumerable: false });
   return B;
 }
-/* Sichtweite bei Nebelwetter beim Abspielen (wie visC, ohne Schlachtzustand: Sicht-Wert minus Nebel, ohne Hügel) */
-const sichtNebelW = o => Math.min(95, Math.round(Math.max(8, ((U[o.t] && U[o.t].vis) || 2) * 10 - 10) * 1.8));
+/* Strahlenlängen aus der Zeichenkette (41-sicht.js) */
+function sichtLaengen(sl) {
+  const a = new Float32Array(sl.length);
+  for (let k = 0; k < sl.length; k++) a[k] = sl.charCodeAt(k) / 2;
+  return a;
+}
 
 /* Autobattler · Teil von 21-combat.js (Umbau Stufe 6, claude/umbau-stufe-6.md) */
 const effIni = o => o.ini - (inSwamp(o) ? 2 : 0);
@@ -30812,6 +30705,7 @@ const simKd = (us, s) => us.some(o => o.side === s && UB(o).king && o.hp <= 0),
   simAlive = (us, s) => CTX.mor[s] > 0 && us.some(o => o.side === s && o.hp > 0 && !UB(o).king);
 /* Bild eines Takts für die Wiedergabe und die Seitenleiste */
 function simSnap(us, ev) {
+  const sb = SICHT.on ? sichtBlocker(us.filter(o => o.hp > 0)) : null;
   return {
     t: CTX.t,
     us: us
@@ -30854,6 +30748,8 @@ function simSnap(us, ev) {
         au: UB(o).aura || o.raura || o.ban || (inChain(o, us) && chainOf(us, o.side).aura) ? 1 : 0,
         kt: inChain(o, us) ? 1 : 0,
         vr: UB(o).king ? visR(o) : visC(o),
+        /* Sichtfeld der eigenen Regimenter für die Nebelmaske (21-sichtlinien.js); nur wenn an */
+        sl: SICHT.on && o.side === 0 ? sichtStrahlen(o, sb) : undefined,
         n0: o.sg ? 0 : o.n0,
         ld: o.ld,
         atk: o.atk,
@@ -35953,6 +35849,191 @@ function aiVorfeld(us, side, m) {
   }
 }
 
+/* Autobattler · Aufklärung entscheidet, wer zuerst aufstellt (Florens, 12.12., 16:48: „Beim Aufstellen stellt immer eine
+   Seite zuerst auf. Abhängig von verschiedenen Faktoren … Dadurch sieht man die Aufstellung des Feindes und kann darauf
+   reagieren.“; 16:51: „Wie vorgeschlagen, aber Kundschafter müssen klar gekennzeichnet werden“). Doc:
+   claude/aufstell-reihe.md.
+
+   Jede Seite hat einen Aufklärungswert aus ihrem ganzen Heer (nicht nur dem Feld – die Reihenfolge steht vor dem
+   Aufstellen fest):
+     Kundschafter (Merkmal recon, isScout)   je AUFK.kund, höchstens AUFK.kundMax (Nebel: je AUFK.kundNebel)
+     schnelle leichte Reiter / Flieger        je AUFK.schnell, höchstens AUFK.schnellMax
+     bester Charakter                         + sein Rang (CHR.rk, 1–3; General 3)
+     Ereignisse vor der Schlacht              S.evAufk (ew.aufk, inhalt/ereignisse/33-ev-aufklaerung.js)
+   Höherer Wert stellt als ZWEITER auf und sieht die feindliche Aufstellung. Gleichstand: Münze, fest je Schlacht
+   (Runde und Karte) – Neuladen ändert nichts, Server und Browser werfen gleich.
+   Kein DOM: läuft auch auf dem Mehrspieler-Server (35-mpcore.js). Schalter AUFK.on = 0 → wie vorher (Feind verdeckt,
+   KI stellt vor dir auf und antwortet nicht). */
+const AUFK = { on: 1, kund: 2, kundMax: 6, kundNebel: 1, schnell: 1, schnellMax: 2, max: 20 };
+
+/* schnell genug zum Aufklären: leichte Reiterei (ohne Fernwaffe zählt sie als Reiter) und Flieger */
+const aufkSchnell = t => !!U[t] && !U[t].king && !isScout(t) && (ROLE[t] === 'leicht' || ROLE[t] === 'flieger' || U[t].cls === 'fly');
+
+/* Wert einer Seite: us = Regimenter (ganzes Heer), chr = Charaktere ohne Regiment, ev = Bonus aus Ereignissen, wx = Wetter.
+   Gibt { v, teile: [[Text, Zahl]] } zurück – teile erklärt den Wert in der Oberfläche. */
+function aufkWert(us, chr, ev, wx) {
+  const L = (us || []).filter(u => u && U[u.t] && !isK(u)),
+    nK = L.filter(u => isScout(u.t)).length,
+    nS = L.filter(u => aufkSchnell(u.t)).length,
+    nebel = wx === 'nebel',
+    teile = [];
+  if (nK) teile.push([`Kundschafter${nebel ? ' im Nebel' : ''}`, Math.min(AUFK.kundMax, nK * (nebel ? AUFK.kundNebel : AUFK.kund))]);
+  if (nS) teile.push(['Reiter/Flieger', Math.min(AUFK.schnellMax, nS * AUFK.schnell)]);
+  const C = [...L.filter(u => u.ch).map(u => u.ch), ...(chr || [])].filter(c => c && CHR[c.c]),
+    best = C.sort((a, b) => (CHR[b.c].rk || 0) - (CHR[a.c].rk || 0))[0];
+  if (best && CHR[best.c].rk) teile.push([CHR[best.c].gen ? 'General' : 'Anführer', CHR[best.c].rk]);
+  if (ev) teile.push(['Ereignis', ev]);
+  const v = Math.max(0, Math.min(AUFK.max, teile.reduce((a, x) => a + x[1], 0)));
+  return { v, teile };
+}
+/* Münze bei Gleichstand: true = Seite 0 (Heim/Spieler) stellt zuerst auf. Fest je Runde und Karte. */
+function aufkMuenze(r, mi) {
+  let h = ((r | 0) * 2654435761 + (mi | 0) * 40503 + 0x9e37) >>> 0;
+  h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0;
+  return ((h ^ (h >>> 13)) & 1) === 0;
+}
+/* Wer stellt zuerst auf? a = Wert Seite 0, b = Wert Seite 1 → true: Seite 0 zuerst (sieht nichts) */
+const aufkErster0 = (a, b, r, mi) => (a !== b ? a < b : aufkMuenze(r, mi));
+
+/* Einzelspiel und Mehrspieler gegen KI: Werte beider Seiten und die Reihenfolge */
+function aufkSpieler() {
+  return aufkWert(S.units || [], S.chr || [], S.evAufk || 0, S.wx);
+}
+function aufkKI(ai, wx) {
+  return aufkWert(ai && (ai.army || ai.units), ai && ai.chr, 0, wx === undefined ? S.wx : wx);
+}
+/* { ich, feind, ichZuerst } oder null (Regel aus, kein Gegner) */
+function aufkLage() {
+  if (!AUFK.on || !S || !S.opp) return null;
+  const ich = aufkSpieler();
+  /* Mensch gegen Mensch: der Server entscheidet (er kennt den Wert des anderen) – siehe 46-mp-aufstellung.js */
+  if (S.mp && S.opp.human) return typeof mpAufkLage === 'function' ? mpAufkLage(ich) : null;
+  const feind = aufkKI(S.opp);
+  return { ich, feind, ichZuerst: aufkErster0(ich.v, feind.v, S.round, S.map ? S.map.i : 0) };
+}
+
+/* Sichtlinien beim Aufstellen (Florens, 12.12., 19:09: „Man sieht den Feind nur über Sichtlinie aufgestellter
+   Einheiten“): welche Regimenter der anderen Seite sieht Seite s mit ihren aufgestellten Regimentern? Gerechnet wie
+   im ersten Takt der Schlacht (computeV: Sichtlinien 21-sichtlinien.js mit Hügeln, Wald, Dorf, Regimentern, Verstecken,
+   Nebel). eigene/andere: Einheiten mit pos (absolute Lage, Seite 0 unten). Gibt die uids der gesehenen zurück.
+   Berührt den Zustand der Schlacht nicht (CTX und Regiment-Nummern werden zurückgesetzt). */
+function aufkSicht(eigene, andere, m, wx, s) {
+  if (m && isLat(m) && !LATF.on) return withFrame(m, () => aufkSicht(eigene, andere, m, wx, s));
+  const alt = CTX,
+    b0 = bid,
+    zu = (L, side) =>
+      (L || [])
+        .filter(u => u && u.pos && U[u.t])
+        .map(u => Object.assign(bu(u, side, null), { uid: u.uid }));
+  try {
+    CTX = simCtx(m, wx || 'klar', {});
+    const us = [...zu(eigene, s), ...zu(andere, 1 - s)];
+    CTX.us = us;
+    computeV(us);
+    return new Set(us.filter(o => o.side !== s && CTX.V[s].has(o.id)).map(o => o.uid));
+  } finally {
+    CTX = alt;
+    bid = b0;
+  }
+}
+
+/* Autobattler · KI antwortet auf eine Aufstellung, die sie gesehen hat (Florens, 12.12.: abwechselnde Aufstellung –
+   wer zuerst aufstellt, dessen Aufstellung sieht der andere; claude/aufstell-reihe.md). Stellt der Spieler zuerst auf,
+   stellt die KI nach „Schlacht“ um:
+     Speere/Piken      gegenüber feindlicher Reiterei und Ungeheuern
+     Reiterei/Tiere    an den Flügel, wo der Feind weich ist (keine Speere, wenig Fußvolk), lieber außen
+     Schützen          gegenüber leicht gerüsteten Regimentern, weg von feindlicher Reiterei
+     Linie/Ungeheuer   gegenüber der feindlichen Masse, Ungeheuer meiden Speere
+   Verfahren: Ausgangspunkt ist die Schlachtreihe (formPos 'linie', 32-ai.js). Zwei Regimenter derselben Gruppe (vorn:
+   Nahkampf; hinten: Fernkampf) tauschen ihre Plätze, wenn beide danach besser stehen und beide am neuen Platz passen
+   (Gelände, Abstand). Kundschafter im Vorfeld und der General bleiben stehen. Kein DOM (läuft auch auf dem Server).
+   Schalter AIANT.on = 0 → keine Antwort. Werte: rad = Umkreis, in dem feindliche Regimenter zählen. */
+const AIANT = { on: 1, rad: 26, runden: 4, eps: 0.5, aussen: 6 };
+
+/* Art eines Regiments für die Antwort */
+const aiantArt = u => {
+  const r = roleOf(u);
+  return r === 'pike' ? 'speer' : r === 'cav' ? 'reiter' : r === 'mon' ? 'monster' : r === 'shoot' || r === 'siege' || r === 'skir' ? 'fern' : 'linie';
+};
+/* Gewicht eines Regiments (Stärke grob): Wert × Sterne */
+const aiantG = u => (U[u.t].val || 1) * (u.s || 1);
+
+/* ai: KI-Heer (Seite 1, oben), feind: Regimenter der anderen Seite mit pos (Seite 0, unten; absolute Lage), m: Karte,
+   wx: Wetter (Nebel begrenzt die Sicht). Gezählt wird nur, wen die KI über Sichtlinien sieht.
+   Gibt die Zahl der Tausche zurück und schreibt ai.antwort = [Text …] (für die Meldung). */
+function aiAntwort(ai, feind, m, wx) {
+  if (!AIANT.on || !ai || !ai.army) return 0;
+  if (isLat(m) && !LATF.on) return withFrame(m, () => aiAntwort(ai, feind, m, wx));
+  /* die KI antwortet nur auf das, was ihre aufgestellten Regimenter über Sichtlinien sehen (32-aufklaerung.js) */
+  const sieht = aufkSicht(ai.army, feind, m, wx === undefined ? S.wx : wx, 1);
+  const R = m ? baked(m) : null,
+    F = (feind || []).filter(u => u && u.pos && U[u.t] && !isK(u) && sieht.has(u.uid)),
+    A = ai.army.filter(u => u.pos && !isK(u));
+  if (!F.length || A.length < 2) return 0;
+  /* Feind nach Art, mit Lage und Gewicht */
+  const fe = F.map(u => ({ x: u.pos.x, art: aiantArt(u), g: aiantG(u), arm: stats(u).arm }));
+  const nah = (x, f) => fe.reduce((a, e) => a + (f(e) ? e.g * Math.max(0, 1 - Math.abs(e.x - x) / AIANT.rad) : 0), 0);
+  const leicht = e => e.art !== 'fern' && e.arm <= 2;
+  /* Güte eines Platzes x für Regiment u */
+  const wert = (u, x) => {
+    const a = aiantArt(u),
+      aussen = Math.abs(x - GW / 2) / (GW / 2);
+    if (a === 'speer') return 2 * nah(x, e => e.art === 'reiter' || e.art === 'monster') + 0.3 * nah(x, e => e.art === 'linie');
+    if (a === 'reiter')
+      return -2 * nah(x, e => e.art === 'speer') - 0.6 * nah(x, e => e.art === 'linie') + 0.8 * nah(x, e => e.art === 'fern') + AIANT.aussen * aussen;
+    if (a === 'fern') return 1.2 * nah(x, leicht) + 0.5 * nah(x, e => e.art === 'linie') - 1.0 * nah(x, e => e.art === 'reiter');
+    if (a === 'monster') return 0.8 * nah(x, e => e.art === 'linie' || e.art === 'fern') - 2 * nah(x, e => e.art === 'speer');
+    return 0.6 * nah(x, e => e.art === 'linie' || e.art === 'monster') + 0.3 * nah(x, e => e.art === 'reiter');
+  };
+  const vorn = u => !isScout(u.t),
+    gruppe = u => (isRanged(u.t) ? 'h' : 'v'),
+    rect = (u, p) => ({ x: p.x, y: p.y, ...uForm(u) }),
+    passt = (u, p, ohne) => {
+      const f = uForm(u);
+      return (
+        p.x >= f.w / 2 &&
+        p.x <= GW - f.w / 2 &&
+        spotRect(R, U[u.t].cls, p.x, p.y, f.w, f.d) &&
+        !ai.army.some(o => o !== u && !ohne.includes(o) && o.pos && rectHit(rect(o, o.pos), rect(u, p), 0.4))
+      );
+    };
+  const L = A.filter(vorn);
+  let n = 0;
+  const log = [];
+  for (let runde = 0; runde < AIANT.runden; runde++) {
+    let neu = 0;
+    for (let i = 0; i < L.length; i++)
+      for (let j = i + 1; j < L.length; j++) {
+        const a = L[i],
+          b = L[j];
+        if (gruppe(a) !== gruppe(b) || aiantArt(a) === aiantArt(b)) continue;
+        const pa = a.pos,
+          pb = b.pos,
+          vor = wert(a, pa.x) + wert(b, pb.x),
+          nach = wert(a, pb.x) + wert(b, pa.x);
+        if (nach <= vor + AIANT.eps) continue;
+        /* gleiche Tiefe der Reihe: y des Mittelpunkts mitnehmen, aber Vorderkante halten (Seite 1: Front = größeres y) */
+        const qa = { x: pb.x, y: +(pb.y + (uForm(b).d - uForm(a).d) / 2).toFixed(1) },
+          qb = { x: pa.x, y: +(pa.y + (uForm(a).d - uForm(b).d) / 2).toFixed(1) };
+        if (!passt(a, qa, [b]) || !passt(b, qb, [a])) continue;
+        const ra = rect(a, qa),
+          rb = rect(b, qb);
+        if (rectHit(ra, rb, 0.4)) continue;
+        a.pos = qa;
+        b.pos = qb;
+        n++;
+        neu++;
+        log.push([a, b]);
+      }
+    if (!neu) break;
+  }
+  /* Meldung: nur die Arten, die gezielt umgestellt wurden */
+  const arten = new Set(log.flat().map(aiantArt)),
+    T = { speer: 'Speere gegen deine Reiter', reiter: 'Reiter an deine schwache Flanke', fern: 'Schützen gegen deine leicht Gerüsteten', monster: 'Ungeheuer weg von deinen Speeren', linie: 'Fußvolk gegen deine Mitte' };
+  ai.antwort = n ? [...arten].map(k => T[k]).filter(Boolean) : [];
+  return n;
+}
+
 /* Autobattler · Schlacht vorbereiten und rechnen (Seiten), Ergebnis, Rangliste, Feldzug */
 /* ── Schlacht zwischen zwei Seiten ─────────────────────────────────────────────────────────
    Eine Seite beschreibt ein Heer in eigenen Koordinaten (eigener Aufstellungsstreifen unten).
@@ -36239,6 +36320,33 @@ function restart() {
   clearInterval(timer);
   if (S.mp) return mpLeave();
   newRun();
+}
+
+/* Autobattler · Abwechselnde Aufstellung im Ablauf (Regel 32-aufklaerung.js, KI-Antwort 32-ai-antwort.js,
+   Doc claude/aufstell-reihe.md). Lädt nach 33-campaign.js.
+   Einzelspiel: Stellt der Spieler zuerst auf, antwortet die KI bei „Schlacht“ auf seine Aufstellung, bevor gerechnet
+   wird (einmal je Runde). Stand die KI zuerst, bleibt ihre Aufstellung, wie der Spieler sie gesehen hat.
+   Mehrspieler: gegen KI-Heere antwortet der Server (35-mp-aufstellung.js), Mensch gegen Mensch 46-mp-aufstellung.js. */
+{
+  fight = huelle('fight', fight, function (weiter, ...a) {
+    S.arAnt = null;
+    if (AUFK.on && !S.mp && S.phase === 'build' && S.opp && S.opp.army && onboard().length && S.arAntR !== S.round) {
+      const L = aufkLage();
+      if (L && L.ichZuerst) {
+        S.arAntR = S.round;
+        aiAntwort(S.opp, onboard(), S.map);
+        S.arAnt = S.opp.antwort || [];
+      }
+    }
+    return weiter(...a);
+  });
+}
+/* Zeile im Ergebnis: was die KI umgestellt hat */
+function arErgebnis() {
+  if (!S.arAnt || S.arAntR !== S.round) return '';
+  return S.arAnt.length
+    ? ` Der Feind hatte deine Aufstellung gesehen: ${S.arAnt.join(', ')}.`
+    : ' Der Feind hatte deine Aufstellung gesehen, blieb aber stehen.';
 }
 
 /* Autobattler · Die Gefährten: Malte, René, Mathis, Philipp, Kevin, Silvia, Marcus, Frederick (Florens, 2.12.,
@@ -38674,6 +38782,67 @@ Object.assign(EVT, {
     o: [
       { n: 'Zuhören lassen', d: () => ewD.xp(ausbJung(1), 3), go: () => (ew.xp(ausbJung(1), 3), 'Die Geschichten wirken.') },
       { n: 'Ins Bett schicken', d: () => `${ewD.calm(ausbJung(1))}.`, go: () => (ew.calm(ausbJung(1)), 'Ausgeschlafen und ruhig.') }
+    ]
+  }
+});
+
+/* Autobattler · Ereignis-Karten: Aufklärung vor der Schlacht (Florens, 12.12.: wer zuerst aufstellt, hängt auch von
+   Ereignissen vor der Schlacht ab; Regel: kern/regeln/32-aufklaerung.js, claude/aufstell-reihe.md).
+   Neue Wirkung ew.aufk(n): Aufklärung in der nächsten Schlacht ±n (S.evAufk; nach der Schlacht wieder 0).
+   Aufbau einer Karte: siehe 33-events.js. */
+EW.aufk = {
+  k: 'heer',
+  t: n => `Aufklärung in der nächsten Schlacht <b>${n > 0 ? '+' : '−'}${Math.abs(n)}</b> (wer besser aufklärt, stellt nach dem Feind auf und sieht ihn)`,
+  go: n => {
+    S.evAufk = (S.evAufk || 0) + n;
+  }
+};
+ewD.aufk = (...a) => EW.aufk.t(...a);
+ew.aufk = (...a) => (EW.aufk.go(...a), ewLog('heer', EW.aufk.t(...a)));
+/* gilt nur für die nächste Schlacht */
+hookOn('battle', () => {
+  if (S) S.evAufk = 0;
+});
+hookOn('newRun', () => {
+  if (S) S.evAufk = 0;
+});
+
+const evKund = () => evRegs().filter(u => isScout(u.t));
+/* „Augen am Himmel“ (33-ev-heer.js): Auskundschaften verrät jetzt auch die Aufstellung */
+{
+  const o = EVT.flieger && EVT.flieger.o.find(x => x.n === 'Auskundschaften');
+  if (o) {
+    const d0 = o.d,
+      go0 = o.go;
+    o.d = () => `${d0()}; ${ewD.aufk(3)}`;
+    o.go = () => {
+      const t = go0();
+      ew.aufk(3);
+      return t;
+    };
+  }
+}
+Object.assign(EVT, {
+  spaeher: {
+    n: 'Späher vor dem Lager',
+    when: 'any',
+    need: () => evKund().length > 0,
+    why: () => 'Kundschafter im Heer',
+    t: () => 'Die Kundschafter sind zurück, staubig und hungrig. Sie wollen noch einmal los, bevor der Feind seine Reihen ordnet.',
+    o: [
+      { n: 'Ausschwärmen', d: () => `${ewD.aufk(3)}; ${ewD.wnd(evKund(), 15)}.`, go: () => (ew.aufk(3), ew.wnd(evKund(), 15), 'Sie reiten in die Dämmerung. Nicht alle kommen heil zurück, aber alle haben etwas gesehen.') },
+      { n: 'Ruhen lassen', d: () => 'Nichts geschieht.', go: () => 'Sie schlafen. Der Feind auch, hoffentlich.' }
+    ]
+  },
+  fremdspaeher: {
+    n: 'Fremde Späher',
+    when: 'any',
+    need: () => evRegs().length >= 3,
+    why: () => 'Vor jeder Schlacht möglich',
+    t: () => 'Die Wache hat Hufspuren hinter dem Lager gefunden. Jemand hat eure Zelte gezählt.',
+    o: [
+      { n: 'Lager verlegen', d: () => `${ewD.aufk(2)}; ${ewD.wnd(ewTop(evRegs(), 2), 15)}.`, go: () => (ew.aufk(2), ew.wnd(ewTop(evRegs(), 2), 15), 'Ihr brecht nachts auf. Am Morgen stehen die Zelte eine Meile weiter, die Männer sind müde.') },
+      { n: 'Nicht beachten', d: () => ewD.aufk(-2) + '.', go: () => (ew.aufk(-2), 'Sollen sie zählen. Der Feind weiß jetzt, wo ihr steht.') }
     ]
   }
 });
@@ -45537,6 +45706,25 @@ function mpFevOn(ai, fev) {
   const army = (ai.army || []).map(u => (fev[u.uid] && !isK(u) ? { ...u, ev: fev[u.uid] } : u)),
     keep = army.filter(u => !(u.ev && u.ev.out));
   return { ...ai, army: keep.some(u => !isK(u)) ? keep : army };
+}
+
+/* Autobattler · Abwechselnde Aufstellung im Mehrspieler: Teil, den der Server mit derselben Engine rechnet (kein DOM).
+   Regel kern/regeln/32-aufklaerung.js, Doc claude/aufstell-reihe.md. Lädt nach 35-mpcore.js.
+   - Gegen ein KI-Heer: der Browser schickt seinen Aufklärungswert mit dem Heer (side.aufk, 46-mp-aufstellung.js).
+     Stellt der Mensch zuerst auf, antwortet das KI-Heer vor der Rechnung auf seine Aufstellung (aiAntwort).
+   - Mensch gegen Mensch: mp.js fragt aufkOn/aufkErster0, wer zuerst bereit melden darf. */
+MPX.aufkOn = () => !!AUFK.on;
+MPX.aufkErster0 = (a, b, r, mi) => aufkErster0(a, b, r, mi);
+{
+  const vs0 = MPX.vsAI;
+  MPX.vsAI = function (A, ai, map, wx, fev) {
+    if (AUFK.on && A && ai && ai.army) {
+      const a = Math.max(0, Math.min(AUFK.max, Math.round(+A.aufk || 0))),
+        b = aufkKI(ai, wx).v;
+      if (aufkErster0(a, b, S.round, map ? map.i : 0)) aiAntwort(ai, (A.us || []).filter(u => u && u.pos), map, wx);
+    }
+    return vs0.call(this, A, ai, map, wx, fev);
+  };
 }
 
 /* Autobattler · Spielstand des Einzelspiels: liegt im Browser (localStorage), nicht auf dem Server.
@@ -62189,7 +62377,7 @@ function tapBoard(x, y) {
       (isLat(S.map)
         ? 'Nur der Streifen links der gestrichelten Linie gehört dir'
         : 'Nur der Streifen unter der gestrichelten Linie gehört dir') +
-      (y >= ZY - SCOUT_Y ? ' – ins Vorfeld dürfen nur Aufklärer.' : '.');
+      (y >= ZY - SCOUT_Y ? ' – ins Vorfeld dürfen nur Kundschafter (👁).' : '.');
     return;
   }
   if (S.selU.length !== 1 || S.selS.length) {
@@ -62326,8 +62514,9 @@ function boardRender(B) {
     let ob = '',
       L = [];
     const mkB = () => {
-    ob += `<rect x="0" y="${ZY}" width="${GW}" height="${GH - ZY}" class="zn"/><line x1="0" y1="${ZY}" x2="${GW}" y2="${ZY}" class="znl"/><text x="${GW - 1.5}" y="${ZY + 3.6}" class="znt" text-anchor="end">Aufstellung</text><line x1="0" y1="${ZY - SCOUT_Y}" x2="${GW}" y2="${ZY - SCOUT_Y}" class="znc"/><text x="${GW - 1.5}" y="${ZY - SCOUT_Y + 3.6}" class="znt" text-anchor="end">Aufklärer</text>${planSVG()}<line x1="0" y1="${GH - ZY}" x2="${GW}" y2="${GH - ZY}" class="znl e"/>`;
-    ob += `<rect x="0" y="0" width="${GW}" height="${GH / 2}" class="fogb"/>`;
+    ob += `<rect x="0" y="${ZY}" width="${GW}" height="${GH - ZY}" class="zn"/><line x1="0" y1="${ZY}" x2="${GW}" y2="${ZY}" class="znl"/><text x="${GW - 1.5}" y="${ZY + 3.6}" class="znt" text-anchor="end">Aufstellung</text><line x1="0" y1="${ZY - SCOUT_Y}" x2="${GW}" y2="${ZY - SCOUT_Y}" class="znc"/><text x="${GW - 1.5}" y="${ZY - SCOUT_Y + 3.6}" class="znt" text-anchor="end">Kundschafter</text>${planSVG()}<line x1="0" y1="${GH - ZY}" x2="${GW}" y2="${GH - ZY}" class="znl e"/>`;
+    /* abwechselnde Aufstellung (42-aufstell-reihe.js): stand der Feind zuerst, ist seine Hälfte offen */
+    if (!(typeof arOffen === 'function' && arOffen())) ob += `<rect x="0" y="0" width="${GW}" height="${GH / 2}" class="fogb"/>`;
     const sel = su && su.pos ? su : null;
     if (sel) {
       const P = U[sel.t],
@@ -62368,10 +62557,14 @@ function boardRender(B) {
         chp: u.ch ? 100 : -1,
         fa: -Math.PI / 2
       }));
+      /* Feind, dessen Aufstellung man sieht, und Zeichen 👁 an Kundschaftern (42-aufstell-reihe.js) */
+      if (typeof arFeindFig === 'function') L.push(...arFeindFig(fo));
+      if (typeof arKundSVG === 'function') ob += arKundSVG(L);
     };
     if (lat) withFrame(S.map, mkB);
     else mkB();
     o += lat ? `<g transform="matrix(0 1 -1 0 ${GWD} 0)">${ob}</g>` : ob;
+    if (typeof arBanner === 'function') o += arBanner(lat); /* Hinweis aufrecht, auch auf seitlichen Karten */
     const list = lat
       ? L.map(u => {
           const [x, y] = toDisp(u.x, u.y);
@@ -62596,9 +62789,8 @@ function terrUp(g, im, M, s, box) {
    Leistung (3.12., Haker-Protokoll): Im Browser liegt der Nebel nicht mehr als SVG-Maske in #ovl, sondern auf einer
    eigenen Zeichenfläche #fogc direkt unter #ovl (FOGC). Die SVG-Maske über dem ganzen Feld musste der Browser bei jedem
    Gleit-Bild neu rastern – das halbierte die Bildrate. Ohne DOM (Server, Tests) bleibt die SVG-Fassung.
-   Sichtlinien (12.12., 21-sichtlinien.js): Statt Kegel und Nahsicht wird das Sichtfeld jedes eigenen Regiments als
-   Vieleck ausgestanzt (Ecken rundum, an Hindernissen dicht – scharfe Schattenkanten). Es wird beim Abspielen gerechnet,
-   einmal je gezeigtem Schritt (fogPts); zwischen den Schritten gleiten die Längen auf gemeinsamen Winkeln (fogMisch). */
+   Sichtlinien (12.12., 21-sichtlinien.js): Bringt ein Regiment sein Sichtfeld mit (u.sl, Strahlen rundum), wird statt
+   Kegel und Nahsicht dieses Vieleck ausgestanzt; die Strahlenlängen gleiten zwischen den Schritten. */
 const FOGGL = { fps: 30 };
 /* px: Bildpunkte je Schritt; col: Farbe wie .fogm (#1a0a0d, Deckkraft 0,5); want: dieses Bild zeigt Nebel */
 const FOGC = { px: 4, col: 'rgba(26,10,13,0.5)', el: null, want: 0 };
@@ -62620,23 +62812,10 @@ const FG = { cur: null, from: null, to: null, t0: 0, dur: 0, fi: -1, fid: null, 
 /* Maß der Maske je eigenem Regiment: Lage, Blick, Tiefe, Sichtweite, Größe */
 function fogPts(fr) {
   const m = new Map();
-  /* Sichtlinien (21-sichtlinien.js): Sichtfeld je eigenem Regiment, einmal je gezeigtem Schritt */
-  const R = typeof SICHT !== 'undefined' && SICHT.on ? fogR(fr) : null,
-    blk = R ? sichtBlocker(fr.us, R) : null;
   for (const u of fr.us)
-    if (u.side === 0) {
-      const sl = R ? sichtStrahlen(u, blk, { R, neb: S.wx === 'nebel' ? sichtNebelW(u) : 0 }) : null;
-      m.set(u.id, { x: u.x, y: u.y, fa: u.fa || 0, d: u.d || 0, vr: u.vr || 0, r: u.r || 0, k: U[u.t].king ? 1 : 0, sl });
-    }
+    if (u.side === 0)
+      m.set(u.id, { x: u.x, y: u.y, fa: u.fa || 0, d: u.d || 0, vr: u.vr || 0, r: u.r || 0, k: U[u.t].king ? 1 : 0, sl: u.sl ? sichtLaengen(u.sl) : null });
   return m;
-}
-/* Gelände des gezeigten Schritts (41-board-details.js frameR, mit Veränderungen in der Schlacht); ohne Karte null */
-function fogR(fr) {
-  try {
-    return typeof frameR === 'function' && S.bmap ? frameR(fr) : null;
-  } catch (e) {
-    return null;
-  }
 }
 /* kürzester Weg zwischen zwei Winkeln */
 const fogAng = (a, b, t) => a + ((((b - a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) * t;
@@ -62649,55 +62828,24 @@ function fogLerp(A, B, t) {
     const L = k => a[k] + (b[k] - a[k]) * t;
     /* Sichtlinien (21-sichtlinien.js): jede Strahlenlänge gleitet für sich */
     let sl = b.sl;
-    if (a.sl && b.sl) {
-      /* beide Sichtfelder auf denselben Winkeln (Vereinigung ihrer Ecken), einmal je Schritt gerechnet */
-      if (!b.mix || b.mix.von !== a.sl) b.mix = fogMisch(a.sl, b.sl);
-      const M = b.mix,
-        l = new Float32Array(M.a.length);
-      for (let j = 0; j < l.length; j++) l[j] = M.la[j] + (M.lb[j] - M.la[j]) * t;
-      sl = { a: M.a, l };
+    if (a.sl && b.sl && a.sl.length === b.sl.length) {
+      sl = new Float32Array(b.sl.length);
+      for (let j = 0; j < sl.length; j++) sl[j] = a.sl[j] + (b.sl[j] - a.sl[j]) * t;
     }
     m.set(id, { x: L('x'), y: L('y'), fa: fogAng(a.fa, b.fa, t), d: L('d'), vr: L('vr'), r: L('r'), k: b.k, sl });
   });
   return m;
 }
 /* SVG der Löcher im Nebel (wie bisher in boardRender) */
-/* Ecken des Sichtfelds (Sichtlinien): Ecke j liegt in Richtung fa + sl.a[j] im Abstand sl.l[j] */
+/* Ecken des Sichtfelds (Sichtlinien): Strahl j zeigt in Richtung fa + j·2π/n */
 function fogPoly(u) {
-  const { a, l } = u.sl,
+  const n = u.sl.length,
     P = [];
-  for (let j = 0; j < a.length; j++) P.push([u.x + Math.cos(u.fa + a[j]) * l[j], u.y + Math.sin(u.fa + a[j]) * l[j]]);
-  return P;
-}
-/* Länge des Sichtfelds sl in Richtung w: Schnitt des Strahls mit der Kante zwischen den beiden umgebenden Ecken */
-function fogBei(sl, w) {
-  const { a, l } = sl,
-    n = a.length;
-  let lo = 0,
-    hi = n;
-  while (hi - lo > 1) {
-    const m = (lo + hi) >> 1;
-    if (a[m] <= w) lo = m;
-    else hi = m;
+  for (let j = 0; j < n; j++) {
+    const a = u.fa + (j * 2 * Math.PI) / n;
+    P.push([u.x + Math.cos(a) * u.sl[j], u.y + Math.sin(a) * u.sl[j]]);
   }
-  const i = a[0] <= w ? lo : n - 1,
-    j = (i + 1) % n,
-    px = Math.cos(a[i]) * l[i],
-    py = Math.sin(a[i]) * l[i],
-    ex = Math.cos(a[j]) * l[j] - px,
-    ey = Math.sin(a[j]) * l[j] - py,
-    dx = Math.cos(w),
-    dy = Math.sin(w),
-    den = dx * ey - dy * ex;
-  if (Math.abs(den) < 1e-9) return l[i];
-  const r = (px * ey - py * ex) / den;
-  return r > 0 ? r : l[i];
-}
-/* zwei Sichtfelder auf gemeinsame Winkel bringen (zum Gleiten) */
-function fogMisch(A, B) {
-  const w = [...new Set([...A.a, ...B.a])].sort((p, q) => p - q),
-    a = Float32Array.from(w);
-  return { von: A, a, la: a.map(x => fogBei(A, x)), lb: a.map(x => fogBei(B, x)) };
+  return P;
 }
 function fogShape(u) {
   if (u.sl) {
@@ -62718,10 +62866,8 @@ const fogNow = () => (typeof performance !== 'undefined' && performance.now ? pe
 
 /* Maske für das aktuelle Schlachtbild; legt fest, ob sie gleitet oder springt */
 function fogSVG(fr) {
-  /* Sichtfelder nur für einen neuen Schritt rechnen (Sichtlinien kosten etwas) */
-  const same = FG.fid === S.fid && FG.fi === S.fi && FG.to,
-    to = same ? FG.to : fogPts(fr);
-  if (same) {
+  const to = fogPts(fr);
+  if (FG.fid === S.fid && FG.fi === S.fi && FG.to) {
     /* derselbe Schritt neu gezeichnet (Auswahl, Größe): weitergleiten bzw. stehen lassen */
   } else if (FG.fid === S.fid && S.fi === FG.fi + 1 && FG.cur) {
     FG.from = FG.cur;
@@ -66019,251 +66165,6 @@ hookOn('fx', f => {
     });
 });
 
-/* Autobattler · Zauber sind auf dem Feld nicht zu übersehen und klingen nach (Florens, 12.12., 16:50: „Ich hätte gerne,
-   dass Zaubersprüche sehr auffällig sind, und evtl. kurz nach klingen, so dass man sie sieht.“; Doc claude/zauber-hall.md).
-   Nur Darstellung: liest die Ereignisse 'zaub' (21-magie-wirken.js, 21-zauber.js, Wanderer) und 'spell' (16-magic.js)
-   im Hook 'fx' und legt sich über die Bilder je Zauber (KZFX in 41-gfx-kraeuter.js/42-magie.js, MGX in 41-gfx-magic.js):
-   1. Vorzeichen am Zauberer: Lichtsäule und ein Runenkreis, der sich dreht.
-   2. Einschlag am Ziel: weißer Blitz und eine große Druckwelle in der Farbe des Zaubers.
-   3. Nachhall: zwei Echo-Ringe kurz danach; Brandmal, Glut und ein pulsierender Runenkreis am Boden, aus dem in
-      Wellen Funken steigen, dazu glühen die Getroffenen – steht ZH_K.hall Sekunden und verblasst dann (zhHall/zhTick).
-   4. Spruchband oben im Feld (DOM, auch ohne Grafik-Engine): Name des Spruchs (ev.nm, also auch die eigenen Namen aus
-      18-magie-namen.js) mit Zauberer darunter, Rand in der Farbe des Zaubers und der Farbe der Seite.
-   5. Das ganze Feld blitzt kurz in der Farbe des Zaubers auf (nicht bei „Bewegung reduzieren“).
-   Würfelt nur mit zufallBild – die Schlacht selbst bleibt bitgleich (tools/golden.js). Stil: css/stil/17-zauber-hall.css.
-   Stellschrauben in ZH_K. */
-const ZH_K = {
-  hall: 4 /* s: so lange glüht der Runenkreis am Boden nach (steht bis 55 %, verblasst dann) */,
-  band: 3200 /* ms: so lange steht das Spruchband */,
-  rMin: 5 /* Mindestgröße des Nachhalls (Einzelziel-Sprüche wie Blitz haben r 3) */,
-  baender: 3 /* höchstens so viele Spruchbänder zugleich */,
-  proBild: 3 /* höchstens so viele Zauber je Kampfbild */,
-  funken: 4 /* aufsteigende Funken je Welle (alle 0,35 s) */,
-  getroffen: 8 /* höchstens so viele nachglühende Getroffene */,
-  echo: [550, 1150] /* ms: Echo-Ringe nach dem Einschlag */,
-  blitz: 0.3 /* Deckkraft des Feld-Aufblitzens */
-};
-const ZH = { band: null, blitzT: 0, hall: [] };
-
-/* Farbe als Zahl aus '#rrggbb' oder Zahl */
-const zhZahl = c => (typeof c === 'number' ? c : parseInt(String(c || '#b48cff').replace('#', ''), 16) || 0xb48cff);
-const zhR = (a, b) => a + zufallBild() * (b - a);
-const zhHex = c => '#' + zhZahl(c).toString(16).padStart(6, '0');
-
-/* Zauber-Ereignis → gemeinsame Beschreibung { nm, wer, c, r, p: Ziel, q: Zauberer, H: Getroffene, side } oder null */
-function zhVon(ev, f) {
-  if (ev.k === 'zaub' && typeof KZFX !== 'undefined' && KZFX[ev.z]) {
-    const Z = KZFX[ev.z],
-      src = (f.us || []).find(o => o.id === ev.id);
-    return { nm: ev.nm || 'Zauber', wer: ev.n, c: Z.c, r: Z.r, p: ev.b, q: src ? [src.x, src.y] : null, H: ev.area || [], side: ev.side };
-  }
-  if (ev.k === 'spell' && typeof SPL !== 'undefined' && SPL[ev.s]) {
-    const P = SPL[ev.s];
-    return { nm: P.n, wer: ev.n, c: zhZahl(P.col), r: Math.max(4, ev.r || 4), p: ev.b, q: ev.a, H: ev.hits || [], side: ev.side };
-  }
-  return null;
-}
-
-/* ---------- Texturen (Pixel, weiß – Farbe über tint) ---------- */
-function zhTexturen() {
-  if (typeof GX === 'undefined' || GX.tex.zhRune) return;
-  gxTextures();
-  const pix = t => {
-    if (t && t.source) t.source.scaleMode = 'nearest';
-    return t;
-  };
-  /* Runenkreis: zwei Ringe aus Pixeln, dazwischen acht Runen aus Strichen */
-  GX.tex.zhRune = pix(
-    gxCanvas(48, 48, (g, w) => {
-      g.fillStyle = '#fff';
-      const m = w / 2,
-        punkt = (x, y) => g.fillRect(Math.round(x), Math.round(y), 1, 1);
-      for (let i = 0; i < 160; i++) {
-        const a = (i / 160) * 6.2832;
-        punkt(m + Math.cos(a) * 22.5 - 0.5, m + Math.sin(a) * 22.5 - 0.5);
-        if (i % 2 === 0) punkt(m + Math.cos(a) * 15.5 - 0.5, m + Math.sin(a) * 15.5 - 0.5);
-      }
-      const RUNEN = [
-        [[0, -2], [0, -1], [0, 0], [0, 1], [0, 2], [1, -1], [-1, 1]],
-        [[-1, -2], [-1, -1], [-1, 0], [-1, 1], [-1, 2], [0, 0], [1, -1], [1, 1]],
-        [[0, -2], [-1, -1], [1, -1], [0, 0], [0, 1], [0, 2]],
-        [[-1, -2], [1, -2], [0, -1], [0, 0], [0, 1], [-1, 2], [1, 2]]
-      ];
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * 6.2832,
-          cx = m + Math.cos(a) * 19,
-          cy = m + Math.sin(a) * 19;
-        RUNEN[i % 4].forEach(([dx, dy]) => punkt(cx + dx - 0.5, cy + dy - 0.5));
-      }
-    })
-  );
-  /* Lichtsäule: unten hell, nach oben und zu den Seiten auslaufend, in Pixelstufen */
-  GX.tex.zhSaeule = pix(
-    gxCanvas(8, 32, (g, w, h) => {
-      for (let y = 0; y < h; y++)
-        for (let x = 0; x < w; x++) {
-          const sx = 1 - Math.abs(x + 0.5 - w / 2) / (w / 2),
-            a = Math.round(sx * sx * (0.25 + (0.75 * y) / h) * 4) / 4;
-          if (a > 0) {
-            g.fillStyle = `rgba(255,255,255,${a})`;
-            g.fillRect(x, y, 1, 1);
-          }
-        }
-    })
-  );
-}
-
-/* ---------- Nachhall: Bilder, die eine Weile stehen bleiben, pulsieren und erst am Ende verblassen ---------- */
-/* tex, s Größe, asp Höhe/Breite, c Farbe, a Deckkraft, add leuchtend, vr Drehung/s → Eintrag (funken = { r, c } lässt
-   in Wellen Funken aufsteigen) */
-function zhHall(x, y, tex, s, asp, c, a, add, vr) {
-  if (!GFX.L.fx || ZH.hall.length > 60) return {};
-  const sp = new PIXI.Sprite(GX.tex[tex]);
-  sp.anchor.set(0.5);
-  sp.tint = c;
-  if (add) sp.blendMode = 'add';
-  Object.assign(sp, { x, y, width: s, height: s * asp, alpha: a });
-  /* Bodenbilder unter die Teilchen */
-  GFX.L.fx.addChildAt(sp, 0);
-  const h = { sp, a, vr: vr || 0, t: 0, life: ZH_K.hall, fw: 0 };
-  ZH.hall.push(h);
-  return h;
-}
-function zhTick(tk) {
-  if (!ZH.hall.length) return;
-  const dt = Math.min(0.1, tk.deltaMS / 1000);
-  for (let i = ZH.hall.length - 1; i >= 0; i--) {
-    const h = ZH.hall[i];
-    h.t += dt;
-    if (h.t >= h.life || h.sp.destroyed) {
-      if (!h.sp.destroyed) h.sp.destroy();
-      ZH.hall.splice(i, 1);
-      continue;
-    }
-    const k = h.t / h.life,
-      /* steht bis 55 %, verblasst dann; pulsiert dabei langsamer werdend nach („Nachklingen“) */
-      stehen = k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45,
-      puls = 0.8 + 0.2 * Math.cos(h.t * 7 * (1 - k * 0.6));
-    h.sp.alpha = h.a * stehen * puls;
-    h.sp.rotation += h.vr * dt;
-    if (h.funken && (h.fw += dt) >= 0.35 && k < 0.8) {
-      h.fw = 0;
-      const { r, c } = h.funken;
-      for (let j = 0; j < ZH_K.funken; j++)
-        gxSpawn({ tex: 'spark', add: true, x: h.sp.x + zhR(-r, r), y: h.sp.y + zhR(-r, r) * 0.8, z: zhR(0, 2), vz: zhR(3, 7), life: zhR(0.8, 1.4), s0: zhR(1, 1.8), s1: 0.3, a0: 1, a1: 0, tint: j % 3 ? c : 0xffffff });
-    }
-  }
-}
-if (typeof hookOn === 'function') {
-  hookOn('gfxReady', () => GFX.app.ticker.add(zhTick));
-  /* neue Schlacht oder neues Feld: Nachhall weg */
-  hookOn('paint', (cv, R, part) => {
-    if (part) return;
-    ZH.hall.forEach(h => h.sp.destroyed || h.sp.destroy());
-    ZH.hall = [];
-  });
-}
-
-/* ---------- Bild mit Grafik-Engine ---------- */
-function zhBild(Z) {
-  zhTexturen();
-  const [x, y] = Z.p,
-    c = Z.c,
-    r = Z.r;
-  /* 1. Vorzeichen am Zauberer */
-  if (Z.q) {
-    const [qx, qy] = Z.q;
-    gxSpawn({ tex: 'zhSaeule', add: true, x: qx, y: qy, z: 9, life: 1.3, s0: 5, s1: 3, asp: 4, a0: 0.95, a1: 0, tint: c, rot: 1e-6 });
-    gxSpawn({ tex: 'zhRune', add: true, x: qx, y: qy, life: 1.4, s0: 9, s1: 12, a0: 1, a1: 0, tint: c, vr: 2.4 });
-  }
-  /* 2. Einschlag */
-  gxFlash(x, y, r * 2.4, 0xffffff);
-  gxSpawn({ tex: 'ring', add: true, x, y, life: 0.7, s0: r * 0.5, s1: r * 4.2, a0: 1, a1: 0, tint: c });
-  gxSpawn({ tex: 'ring', x, y, life: 0.5, s0: r * 0.3, s1: r * 3, a0: 0.9, a1: 0, tint: 0xffffff });
-  /* 3. Nachhall: Brandmal, Runenkreis und Glut am Boden, Funken in Wellen, Getroffene glühen nach */
-  const rh = Math.max(r, ZH_K.rMin);
-  zhHall(x, y, 'mark', rh * 3.4, 0.8, 0x0a0608, 0.55, false);
-  zhHall(x, y, 'puff', rh * 3.4, 0.8, c, 0.7, true);
-  zhHall(x, y, 'zhRune', rh * 3, 1, c, 1, true, 0.6).funken = { r: rh, c };
-  Z.H.slice(0, ZH_K.getroffen).forEach(([hx, hy]) => zhHall(hx, hy, 'puff', 7, 0.8, c, 0.8, true));
-  ZH_K.echo.forEach((ms, i) =>
-    setTimeout(() => {
-      if (!gfxFxOn()) return;
-      gxSpawn({ tex: 'ring', add: true, x, y, life: 0.8, s0: r * 0.8, s1: r * 3.2, a0: 0.6 - i * 0.2, a1: 0, tint: c });
-      gxFlash(x, y, r * (1.4 - i * 0.4), c);
-    }, ms)
-  );
-}
-
-/* ---------- ohne Grafik-Engine: Ringe, die nachhallen ---------- */
-function zhRinge(Z) {
-  const col = zhHex(Z.c),
-    [x, y] = Z.p;
-  if (Z.q) fxRing(Z.q[0], Z.q[1], 3, col);
-  [0, ...ZH_K.echo].forEach((ms, i) => setTimeout(() => fxRing(x, y, Z.r * (1.8 - i * 0.3), col), ms));
-}
-
-/* ---------- Spruchband und Aufblitzen (DOM) ---------- */
-function zhBuehne() {
-  if (ZH.band && ZH.band.isConnected) return ZH.band;
-  /* Rahmen des Schlachtfelds (Eltern von #layer) – nicht #layer selbst, das zoomt mit der Kamera */
-  const L = typeof document !== 'undefined' && document.getElementById('layer'),
-    w = L && L.parentNode;
-  if (!w) return null;
-  ZH.band = document.createElement('div');
-  ZH.band.className = 'zhbaender';
-  ZH.band.setAttribute('aria-live', 'polite');
-  w.appendChild(ZH.band);
-  return ZH.band;
-}
-function zhBand(Z) {
-  const B = zhBuehne();
-  if (!B) return;
-  while (B.children.length >= ZH_K.baender) B.firstChild.remove();
-  const d = document.createElement('div'),
-    wer = Z.wer && typeof U !== 'undefined' && U[Z.wer] ? U[Z.wer].n : '',
-    seite = typeof armF === 'function' ? armF(Z.side).fl : Z.side ? '#b0303a' : '#2f5fa8';
-  d.className = 'zhband' + (Z.side ? ' feind' : '');
-  d.style.setProperty('--zc', zhHex(Z.c));
-  d.style.setProperty('--zs', seite);
-  d.style.animationDuration = ZH_K.band + 'ms';
-  d.innerHTML = `<b>${esc(Z.nm)}</b>${wer ? `<small>${esc(wer)}</small>` : ''}`;
-  B.appendChild(d);
-  setTimeout(() => d.remove(), ZH_K.band);
-}
-function zhBlitz(Z) {
-  const now = Date.now();
-  if (now - ZH.blitzT < 400 || (typeof pulseCalm === 'function' && pulseCalm())) return;
-  ZH.blitzT = now;
-  const B = zhBuehne();
-  if (!B) return;
-  const d = document.createElement('div');
-  d.className = 'zhblitz';
-  d.style.setProperty('--zc', zhHex(Z.c));
-  d.style.setProperty('--za', ZH_K.blitz);
-  B.parentNode.appendChild(d);
-  setTimeout(() => d.remove(), 520);
-}
-
-if (typeof hookOn === 'function')
-  hookOn('fx', f => {
-    (f.ev || [])
-      .filter(ev => ev.k === 'zaub' || ev.k === 'spell')
-      .slice(0, ZH_K.proBild)
-      .forEach(ev => {
-        const Z = zhVon(ev, f);
-        if (!Z || !Z.p) return;
-        try {
-          if (gfxFxOn()) zhBild(Z);
-          else zhRinge(Z);
-          zhBand(Z);
-          zhBlitz(Z);
-        } catch (e) {
-          /* Darstellung darf die Schlacht nie anhalten */
-        }
-      });
-  });
-
 /* Autobattler · Aufstellen: Bildschirmpunkt → Stelle auf der Karte
    bdFrac(b, cx, cy) rechnet einen Bildschirmpunkt in den Anteil (0…1) der Karte um; b = getBoundingClientRect des Felds.
    Benutzt von 41-board.js (Tippen, Ziehen), 50-main.js (Ablegen aus der Heerliste), 42-deploy-zoom.js (Zoom). */
@@ -66346,7 +66247,7 @@ function abilH(T, u) {
      den Regeln der Einheit angefügt (gearRules, 42-unit-rules.js) */
   if (u) (typeof gearRules === 'function' ? gearRules(u) : eqList(u).map(([sl, r, q]) => [SLI[sl] + ' ' + RELI[r].n, relDescQ(r, q)])).forEach(x => L.push(x));
   if ((T.meta || []).includes('recon') && !T.king)
-    L.push(['Aufklärer', `darf beim Aufstellen ${SCOUT_Y} Schritt vor dem Streifen stehen (Vorfeld)`]);
+    L.push(['👁 Kundschafter', `darf beim Aufstellen ${SCOUT_Y} Schritt vor dem Streifen stehen (Vorfeld) und zählt für die Aufklärung: wer besser aufklärt, stellt nach dem Feind auf und sieht ihn`]);
   if (KETTE.on && hasNCO(Object.keys(U).find(k => U[k] === T)))
     L.push(['Unteroffizier', `gibt die Aura des Generals weiter, wenn es höchstens ${KETTE.r} Schritt neben dem General oder einem anderen Regiment mit Unteroffizier steht`]);
   const desc = [T.dx, T.d].filter(Boolean).join(' ');
@@ -67327,7 +67228,7 @@ function renderStatus() {
     /* Laufband der Schlüsselmomente (42-kampfbericht.js); sonst wie bisher das letzte Ereignis */
     st += typeof kbTicker === 'function' ? kbTicker(S.frames, S.fi) : `<span class="blog"><span class="tm">${Math.round(f.t)} s</span> ${e ? evTxt(e) : ''}</span>`;
     if (S.phase === 'result')
-      st = `<b>${S.res.out === 'win' ? 'Sieg!' : 'Niederlage.'}</b>${S.res.tb ? ' Knapp entschieden – nach verbliebener Kampfkraft.' : ''} ${S.res.kd === 1 ? 'Das gegnerische Lager ist gefallen. ' : S.res.kd === 0 ? 'Dein Lager ist gefallen. ' : ''}${S.res.kd < 0 && S.res.brk === 1 ? 'Die gegnerische Armee ist gebrochen und flieht. ' : S.res.kd < 0 && S.res.brk === 0 ? 'Deine Armee ist gebrochen und flieht. ' : ''}${S.res.timeout ? 'Zeitlimit: entschieden nach verbliebener Lebenskraft. ' : ''}${S.scB && S.scB[S.round] != null ? `<b>+${S.scB[S.round]} Score</b> (gesamt ${runScore()}). ` : ''}${typeof gwLine === 'function' ? gwLine() : ''}`;
+      st = `<b>${S.res.out === 'win' ? 'Sieg!' : 'Niederlage.'}</b>${S.res.tb ? ' Knapp entschieden – nach verbliebener Kampfkraft.' : ''} ${S.res.kd === 1 ? 'Das gegnerische Lager ist gefallen. ' : S.res.kd === 0 ? 'Dein Lager ist gefallen. ' : ''}${S.res.kd < 0 && S.res.brk === 1 ? 'Die gegnerische Armee ist gebrochen und flieht. ' : S.res.kd < 0 && S.res.brk === 0 ? 'Deine Armee ist gebrochen und flieht. ' : ''}${S.res.timeout ? 'Zeitlimit: entschieden nach verbliebener Lebenskraft. ' : ''}${S.scB && S.scB[S.round] != null ? `<b>+${S.scB[S.round]} Score</b> (gesamt ${runScore()}). ` : ''}${typeof gwLine === 'function' ? gwLine() : ''}${typeof arErgebnis === 'function' ? arErgebnis() : ''}`;
   }
   if (S.phase === 'route' || S.phase === 'over' || (S.phase === 'wait' && S.mp && S.mp.wait === 'route'))
     st += rankHTML();
@@ -69807,7 +69708,7 @@ const starFx = s =>
   `Mann und LP ×${String(+(MULT[s + 1] / MULT[s]).toFixed(2)).replace('.', ',')}, Angriff ×${String(+(MULT[s + 1] / MULT[s]).toFixed(2)).replace('.', ',')}, Rüstung bleibt`;
 /* Vorschauen für Entscheidungen: was genau herauskommt.
    Beim Bauen muss man Rolle und Werte auf einen Blick sehen: Rolle als Marke, Werte als kleine Kästchen. */
-const roleTag = t => (ROLE[t] ? `<i class="rolt" title="${RL[ROLE[t]].d}">${typeof rolSVG === 'function' ? rolSVG(t) : ''}${RL[ROLE[t]].n}</i>` : ''),
+const roleTag = t => (ROLE[t] ? `<i class="rolt" title="${RL[ROLE[t]].d}">${typeof rolSVG === 'function' ? rolSVG(t) : ''}${RL[ROLE[t]].n}</i>` : '') + (typeof kundTag === 'function' ? kundTag(t) : ''),
   svc = (k, v, big) => `<span class="svc${big ? ' big' : ''}">${k} <b>${v}</b></span>`,
   /* Werte eines Regiments als Kästchen; men = Mannzahl davor (0 = Einzelwesen); big = groß (Ergebnis einer Kombination) */
   sv = (u, men, big) => {
@@ -70058,7 +69959,8 @@ function rulesHTML() {
       'Aufstellen und Strategie',
       ul([
         `Aufstellen im hellen Streifen vor deinem Lager: Regiment in der Heerliste antippen und auf die Karte tippen (es rastet an der nächsten passenden Stelle ein) oder hinziehen. Charaktere und Gegenstände unter der Karte auf ein Regiment ziehen (ein Gegenstand kommt auf seinen Platz).`,
-        `<b>Aufklärer</b> (steht auf der Einheitenkarte – vor allem leichte Reiterei) dürfen ${SCOUT_Y} Schritt weiter vorn stehen, im Vorfeld bis zur gepunkteten Linie „Aufklärer“. So besetzen sie früh einen Hügel, Wald oder eine Furt. Auch die KI schiebt ihre Aufklärer ins Vorfeld, soweit dort Platz ist.`,
+        `<b>👁 Kundschafter</b> (Zeichen 👁 an der Einheit – vor allem leichte Reiterei) dürfen ${SCOUT_Y} Schritt weiter vorn stehen, im Vorfeld bis zur gepunkteten Linie „Kundschafter“. So besetzen sie früh einen Hügel, Wald oder eine Furt. Auch die KI schiebt ihre Kundschafter ins Vorfeld, soweit dort Platz ist.`,
+        ...(typeof aufkRegel === 'function' ? [aufkRegel()] : []),
         `<b>Formationen</b> stehen fest im Profil jeder Einheit: ${Object.keys(FM).map(k => `<b>${FM[k].n}</b> – ${FM[k].d}`).join(' ')}`,
         `<b>Schlachtplan:</b> Steht dein General auf dem Feld, wählst du eine Strategie. Das Fenster <b>empfiehlt</b> bis zu drei, die zu deinen aufgestellten Regimentern passen, und sagt warum; unpassende tragen einen Hinweis, was fehlt. Ein kleines Schaubild auf jeder Karte erklärt die Strategie. Die Wahl stellt deine Regimenter nicht um – die Aufstellung bleibt deine. Die Karte zeigt den Plan: Pfeil = Angriff, Bogen = Flanke, Balken = halten, kurzer Pfeil = langsam nach, gestrichelt = schießen – dazu die Aufgabe unter jedem Regiment.`,
         `<b>Woran du den Plan in der Schlacht erkennst:</b> Jedes Regiment trägt das Zeichen seiner Aufgabe am Feldzeichen (⚔ Linie, » Durchbruch, ↷ Flanke, ■ hält, … wartet ab, ◎ schießt, › rückt langsam nach, ? ohne Befehl). Die Seitenleiste nennt die Aufgabe, das Kampflog meldet neue Befehle und „die Flanke steht“. Nach der Schlacht steht im Ergebnis, wie viele Regimenter ihren Befehl ausgeführt haben.`,
@@ -72165,6 +72067,62 @@ const MPSUB = {
       return x ? D0[x[0]](...x.slice(1)) : D0[id](...a);
     };
   }
+}
+
+/* Autobattler · Abwechselnde Aufstellung im Mehrspieler-Browser (Regel kern/regeln/32-aufklaerung.js, Server mp.js
+   aufkSetze/aufkErster, Doc claude/aufstell-reihe.md). Lädt nach 46-mp-feld.js.
+   - Das Heer für den Server trägt den Aufklärungswert (side.aufk): gegen KI-Heere entscheidet der Server damit, ob
+     die KI antwortet (35-mp-aufstellung.js); gegen Menschen, wer zuerst bereit melden darf.
+   - Gegen Menschen meldet der Browser seinen Wert beim Bauen (Aktion aufk), sobald er sich ändert; die Ansicht sagt,
+     wer zuerst aufstellt (pair.aufk), und bringt die Aufstellung des Ersten, sobald er bereit ist (foeUs). */
+const MPAUFK = { last: null, t: 0, ms: 800 };
+
+/* Lage für aufkLage() bei Mensch gegen Mensch (null = Server kennt die Regel nicht → verdeckt wie bisher) */
+function mpAufkLage(ich) {
+  const p = MP.view && MP.view.pair,
+    A = p && p.aufk;
+  if (!A) return null;
+  const feindName = typeof S.ename === 'string' ? S.ename : '';
+  if (A.first === 'me') return { ich, feind: { v: A.foe }, ichZuerst: true, feindName };
+  const feindUs = A.foeUs ? A.foeUs.map(u => ({ ...u, pos: flipP(u.pos) })) : null;
+  return { ich, feind: { v: A.foe }, ichZuerst: false, warten: !feindUs, feindUs, feindName };
+}
+/* eigenen Wert melden (nur Mensch gegen Mensch, beim Bauen, bei Änderung) */
+function mpAufkMelde() {
+  if (!AUFK.on || !S || !S.mp || !S.opp || !S.opp.human || S.phase !== 'build' || S.step === 'draft' || MP.busy) return;
+  const v = aufkSpieler().v,
+    k = S.round + ':' + v;
+  if (MPAUFK.last === k) return;
+  MPAUFK.last = k;
+  clearTimeout(MPAUFK.t);
+  MPAUFK.t = setTimeout(
+    () =>
+      mpApi(`g/${S.mp.id}/aufk`, { t: S.mp.t, v })
+        .then(r => {
+          if (r && r.view) {
+            mpSync(r.view);
+            render();
+          }
+        })
+        .catch(() => (MPAUFK.last = null)),
+    MPAUFK.ms
+  );
+}
+{
+  mpSideOut = huelle('mpSideOut', mpSideOut, function (weiter, ...a) {
+    const A = weiter(...a);
+    if (AUFK.on && A) A.aufk = aufkSpieler().v;
+    return A;
+  });
+  renderSteps = huelle('renderSteps', renderSteps, function (weiter, ...a) {
+    const r = weiter(...a);
+    try {
+      mpAufkMelde();
+    } catch (e) {
+      /* Melden darf die Ansicht nie aufhalten */
+    }
+    return r;
+  });
 }
 
 /* Autobattler · Burgleben in den Menüs (Florens, 1.12.): die Menüs sollen wie die Schlachtkarten leben – dezent.
@@ -78859,6 +78817,134 @@ function dkDrag(u, dx, dy) {
     m.x = m.fx = m.tx = bx + ox;
     m.y = m.fy = m.ty = by + oy;
   }
+}
+
+/* Autobattler · Oberfläche der abwechselnden Aufstellung (Florens, 12.12.; Regel kern/regeln/32-aufklaerung.js,
+   Doc claude/aufstell-reihe.md):
+   - Stand der Feind zuerst, ist seine Hälfte beim Aufstellen ohne Nebel; zu sehen sind die feindlichen Regimenter,
+     die eigene aufgestellte Regimenter über Sichtlinien sehen (aufkSicht, Florens 19:09: „Man sieht den Feind nur über
+     Sichtlinie aufgestellter Einheiten“) – arOffen, arFeindFig, 41-board.js zeichnet sie mit. Sonst bleibt der Nebel,
+     darüber ein Hinweis (arBanner).
+   - Beim ersten Aufstellen der Runde sagt die Meldung, wer warum zuerst aufstellt (dpBar-Hülle).
+   - Kundschafter sind überall klar gekennzeichnet (Florens: „Kundschafter müssen klar gekennzeichnet werden“):
+     Zeichen 👁 an der Rolle (kundTag in roleTag, 43-rules.js), in der Heerliste (dpChipHTML-Hülle) und über dem
+     Regiment auf der Karte (arKundSVG). */
+
+/* Lage, wenn der Feind zuerst stand und seine Aufstellung bekannt ist (sonst null) */
+function arZweiter() {
+  const L = AUFK.on && typeof dpOn === 'function' && dpOn() ? aufkLage() : null;
+  return L && !L.ichZuerst && !L.warten ? L : null;
+}
+/* alle feindlichen Regimenter auf dem Feld (eigene Lage wie fielded()); Mensch gegen Mensch: seine gemeldete Aufstellung */
+function arFeindAlle(L) {
+  if (L.feindUs) return L.feindUs;
+  return (S.enemy || []).filter(u => u && u.pos && !(u.ev && u.ev.out));
+}
+/* davon die, die eigene aufgestellte Regimenter über Sichtlinien sehen (Florens, 12.12., 19:09). Zwischenspeicher:
+   neu gerechnet nur, wenn sich eine Lage ändert */
+const ARS = { key: '', ids: null };
+function arFeindListe() {
+  const L = arZweiter();
+  if (!L) return [];
+  const F = arFeindAlle(L),
+    E = fielded(),
+    key = [S.round, S.map && S.map.i, S.wx, ...E.map(u => `${u.uid}:${u.pos.x},${u.pos.y}`), '|', ...F.map(u => `${u.uid}:${u.pos.x},${u.pos.y}`)].join(';');
+  if (ARS.key !== key) {
+    ARS.key = key;
+    ARS.ids = aufkSicht(E, F, S.map, S.wx, 0);
+  }
+  return F.filter(u => ARS.ids.has(u.uid));
+}
+/* feindliche Hälfte ohne Nebel: der Feind stand zuerst (gesehen wird trotzdem nur über Sichtlinien) */
+const arOffen = () => !!arZweiter();
+
+/* Figuren des Feindes für drawLayer (gleicher Aufbau wie die eigenen in boardRender) */
+function arFeindFig(fo) {
+  return arFeindListe().map(u => ({
+    k: 'e' + u.uid,
+    ob: '',
+    ch: u.ch ? u.ch.c : '',
+    t: u.t,
+    side: 1,
+    st: u.s,
+    el: u.ench || u.el,
+    x: u.pos.x,
+    y: u.pos.y,
+    r: urad(u),
+    sel: false,
+    ...fo(u),
+    ...magOf(u),
+    ebc: eqCol(u, 'b'),
+    ewc: eqCol(u, 'w'),
+    erm: eqMat(u),
+    ere: eqEl(u, 'r') || undefined,
+    tac: u.ch ? eqCol(u.ch, 't') : '',
+    che: chEl(u.ch) || undefined,
+    chp: u.ch ? 100 : -1,
+    fa: Math.PI / 2
+  }));
+}
+
+/* Zeichen 👁 über jedem Kundschafter auf der Karte (eigene und sichtbare feindliche) */
+function arKundSVG(L) {
+  return L.filter(f => f && isScout(f.t))
+    .map(f => `<text x="${f.x.toFixed(1)}" y="${(f.y - (f.d || 3) / 2 - 1).toFixed(1)}" class="kundm" text-anchor="middle">👁</text>`)
+    .join('');
+}
+
+/* Hinweis auf der Karte, mitten in der feindlichen Hälfte: verdeckt (du zuerst), Warten (Mensch gegen Mensch) oder
+   oben offen (Feind zuerst). lat: seitliche Karte – Lage in Anzeige-Koordinaten (toDisp), Text bleibt aufrecht. */
+function arBanner(lat) {
+  const L = AUFK.on && dpOn() ? aufkLage() : null;
+  if (!L) return '';
+  const [cx, cy] = lat ? toDisp(GHD / 2, GWD / 4) : [GWD / 2, GHD / 4],
+    t = (dy, s, c) => `<text x="${cx.toFixed(1)}" y="${(cy + dy).toFixed(1)}" class="arb${c ? ' ' + c : ''}" text-anchor="middle">${esc(s)}</text>`,
+    zahl = `du ${L.ich.v} · ${L.feind ? L.feind.v : '?'} ${L.feindName || 'Feind'}`;
+  if (L.ichZuerst) return t(-5, 'Verdeckt', 'gross') + t(0, 'Der Feind stellt nach dir auf') + t(4.5, 'Aufklärung ' + zahl);
+  if (L.warten) return t(-5, 'Noch verdeckt', 'gross') + t(0, `${L.feindName || 'Der Gegner'} stellt zuerst auf`) + t(4.5, 'Aufklärung ' + zahl);
+  /* Feind stand zuerst: wie viel davon man über Sichtlinien sieht */
+  const n = arFeindListe().length,
+    m = arFeindAlle(L).length;
+  /* in der Mitte des Feldes, wo meist niemand steht (über der feindlichen Reihe würde der Text die Figuren verdecken) */
+  const [mx, my] = lat ? toDisp(GHD / 2, GWD / 2) : [GWD / 2, GHD / 2],
+    tm = (dy, s) => `<text x="${mx.toFixed(1)}" y="${(my + dy).toFixed(1)}" class="arb" text-anchor="middle">${esc(s)}</text>`;
+  return n < m ? tm(-2.5, `${n} von ${m} Feinden gesehen`) + tm(1.5, 'Weiter vorn oder auf Hügeln sieht man mehr') : tm(-0.5, `Alle ${m} Feinde gesehen`);
+}
+
+/* Meldung beim ersten Aufstellen der Runde: wer zuerst und warum – kurz, die Kopfzeile hat zwei Zeilen */
+const arTeile = W => (W.teile.length ? W.teile.map(([n, v]) => `${n} ${v > 0 ? '+' : '−'}${Math.abs(v)}`).join(', ') : 'nichts');
+function arMeldung() {
+  const L = aufkLage();
+  if (!L) return '';
+  const wer = L.ichZuerst
+    ? '<b>Du stellst zuerst auf</b>, der Feind antwortet.'
+    : L.warten
+      ? `<b>${esc(L.feindName || 'Der Gegner')} stellt zuerst auf</b>, du siehst ihn, wenn er bereit ist.`
+      : '<b>Der Feind stand zuerst</b>, du siehst, was deine Regimenter sehen.';
+  return `${wer} 👁 Du ${L.ich.v} (${arTeile(L.ich)}) · Feind ${L.feind ? `${L.feind.v}${L.feind.teile ? ` (${arTeile(L.feind)})` : ''}` : '?'}`;
+}
+{
+  dpBar = huelle('dpBar', dpBar, function (weiter, ...a) {
+    if (AUFK.on && dpOn() && S.arMsgR !== S.round && S.opp) {
+      S.arMsgR = S.round;
+      const m = arMeldung();
+      if (m) S.msg = m;
+    }
+    return weiter(...a);
+  });
+  /* Heerliste: 👁 an Kundschaftern */
+  dpChipHTML = huelle('dpChipHTML', dpChipHTML, function (weiter, u) {
+    const h = weiter(u);
+    return isScout(u.t) ? h.replace('<small>', '<i class="dpkund" title="Kundschafter">👁</i><small>') : h;
+  });
+}
+
+/* Rollen-Zeichen: Kundschafter klar benannt */
+const kundTag = t => (isScout(t) ? '<i class="kundt" title="Kundschafter: darf ins Vorfeld und zählt für die Aufklärung"><b>👁</b><span> Kundschafter</span></i>' : '');
+
+/* Regeltext (43-rules.js, Abschnitt Aufstellen) */
+function aufkRegel() {
+  return `<b>Wer zuerst aufstellt:</b> Jede Seite hat einen Aufklärungswert aus dem ganzen Heer – je 👁 Kundschafter +${AUFK.kund} (höchstens +${AUFK.kundMax}, im Nebel nur +${AUFK.kundNebel} je Kundschafter), je schneller leichter Reiter oder Flieger +${AUFK.schnell} (höchstens +${AUFK.schnellMax}), dazu der Rang des besten Charakters (General 3) und Ereignisse vor der Schlacht. Wer den höheren Wert hat, stellt als Zweiter auf und sieht die Aufstellung des Feindes; bei Gleichstand entscheidet das Los. Stellst du zuerst auf, antwortet die KI auf deine Aufstellung (Speere gegen Reiter, Reiter an die schwache Flanke, Schützen gegen leicht Gerüstete). Im Mehrspieler stellen zwei Menschen nacheinander auf: der Erste meldet bereit, dann sieht der Zweite seine Aufstellung.`;
 }
 
 /* Autobattler · Gemalte Figuren für die Grafik-Engine (PixiJS): Fußvolk, Schwere, Reiter, Tiere, Flieger, Riesen, Geschütze.

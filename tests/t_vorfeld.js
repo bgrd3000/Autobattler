@@ -62,5 +62,5 @@ chk(!foot, 'übrige Regimenter bleiben, wo sie stehen');
 // Aufstellungszone: keine Lagerlinie mehr, Aufklärer-Linie bleibt
 {
   const src = boardRender.toString();
-  chk(!/>Lager</.test(src) && />Aufklärer</.test(src) && />Aufstellung</.test(src), 'Zone: Beschriftung „Lager“ entfernt, „Aufstellung“ und „Aufklärer“ bleiben');
+  chk(!/>Lager</.test(src) && />Kundschafter</.test(src) && />Aufstellung</.test(src), 'Zone: Beschriftung „Lager“ entfernt, „Aufstellung“ und „Aufklärer“ bleiben');
 }
